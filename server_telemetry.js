@@ -2,8 +2,8 @@
  * 无限超载 (Overload) 轻量化零依赖 Node.js 数据回传 & 统计分析服务（安全加固版）
  * 环境变量：
  *   PORT=3880
- *   DATA_DIR=/var/lib/overload-data
- *   ALLOWED_ORIGIN=https://dshwake.ltd
+ *   DATA_DIR=./overload_data
+ *   ALLOWED_ORIGIN=https://example.com
  *   ADMIN_TOKEN=你的管理口令（设置后 /overload/api/stats 需带 ?token=... 或 Authorization: Bearer ...）
  *   ENABLE_CLOUD_SAVE=false（默认关闭云存档读写，设为 true 时启用 uid + saveSecret 双重校验）
  */
