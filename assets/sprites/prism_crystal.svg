@@ -1,7 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
-  <defs><filter id="gpc"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-  <polygon points="48,8 82,48 48,88 14,48" fill="#083842" stroke="#00ffd5" stroke-width="3.5" filter="url(#gpc)"/>
-  <polygon points="48,18 70,48 48,78 26,48" fill="#00ffd5" fill-opacity="0.38" stroke="#c8fff5" stroke-width="1.8"/>
-  <line x1="48" y1="8" x2="48" y2="88" stroke="#ffffff" stroke-opacity="0.7" stroke-width="1.6"/>
-  <circle cx="48" cy="48" r="8" fill="#ffffff" filter="url(#gpc)"/>
+  <polygon points="48,8 82,48 48,88 14,48" fill="#5ce8ff" stroke="#19112b" stroke-width="4.5" stroke-linejoin="round"/>
+  <polygon points="48,18 68,48 48,78 28,48" fill="#d4fcff"/>
+  <polygon points="48,30 52,44 66,48 52,52 48,66 44,52 30,48 44,44" fill="#ffffff"/>
 </svg>

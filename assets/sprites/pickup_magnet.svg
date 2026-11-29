@@ -1,7 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <defs><filter id="pmg"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-  <circle cx="32" cy="32" r="25" fill="#072236" stroke="#00f0ff" stroke-width="3" filter="url(#pmg)"/>
-  <path d="M20 20 V34 A12 12 0 0 0 44 34 V20" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
-  <rect x="17" y="16" width="6" height="8" rx="1" fill="#ff2a85"/>
-  <rect x="41" y="16" width="6" height="8" rx="1" fill="#00f0ff"/>
+  <circle cx="32" cy="32" r="26" fill="#e8f8ff" stroke="#19112b" stroke-width="4.2"/>
+  <path d="M20 18 V34 A12 12 0 0 0 44 34 V18" fill="none" stroke="#ff3366" stroke-width="8" stroke-linecap="round"/>
+  <rect x="15" y="14" width="10" height="9" rx="2" fill="#00f0ff" stroke="#19112b" stroke-width="2.5"/>
+  <rect x="39" y="14" width="10" height="9" rx="2" fill="#00f0ff" stroke="#19112b" stroke-width="2.5"/>
 </svg>

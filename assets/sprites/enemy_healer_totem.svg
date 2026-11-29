@@ -1,21 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <defs>
-    <radialGradient id="htCore" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="50%" stop-color="#00ff9d"/>
-      <stop offset="100%" stop-color="#007f5f"/>
-    </radialGradient>
-    <filter id="g5"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  </defs>
-  <!-- Outer nanite ring -->
-  <circle cx="64" cy="64" r="46" fill="none" stroke="#00ff9d" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="10 8"/>
-  <!-- Cruciform armored pylon -->
-  <path d="M50 18 H78 V50 H110 V78 H78 V110 H50 V78 H18 V50 H50 Z" fill="#0a2420" stroke="#00ff9d" stroke-width="3" stroke-linejoin="round"/>
-  <!-- Inner glowing cross -->
-  <path d="M58 28 H70 V58 H100 V70 H70 V100 H58 V70 H28 V58 H58 Z" fill="#00ff9d" fill-opacity="0.32"/>
-  <!-- Emitter nodes -->
-  <circle cx="64" cy="24" r="4" fill="#b8ffe5"/><circle cx="64" cy="104" r="4" fill="#b8ffe5"/>
-  <circle cx="24" cy="64" r="4" fill="#b8ffe5"/><circle cx="104" cy="64" r="4" fill="#b8ffe5"/>
-  <!-- Core -->
-  <circle cx="64" cy="64" r="14" fill="url(#htCore)" filter="url(#g5)"/>
+  <!-- Cute angel wings -->
+  <path d="M52 34 C24 14 10 34 26 52 C14 58 26 70 46 60 Z" fill="#eafff6" stroke="#19112b" stroke-width="3.6"/>
+  <path d="M52 94 C24 114 10 94 26 76 C14 70 26 58 46 68 Z" fill="#eafff6" stroke="#19112b" stroke-width="3.6"/>
+  <!-- Plump emerald nurse orb -->
+  <circle cx="66" cy="64" r="32" fill="#00ff9d" stroke="#19112b" stroke-width="4.4"/>
+  <!-- Nurse cap cross -->
+  <rect x="46" y="54" width="20" height="20" rx="5" fill="#ffffff" stroke="#19112b" stroke-width="2.6"/>
+  <path d="M56 58 V70 M50 64 H62" stroke="#ff3366" stroke-width="4" stroke-linecap="round"/>
+  <!-- Happy anime ^ ^ eyes -->
+  <path d="M74 50 Q80 44 86 50" fill="none" stroke="#19112b" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M74 78 Q80 84 86 78" fill="none" stroke="#19112b" stroke-width="3.6" stroke-linecap="round"/>
+  <ellipse cx="82" cy="43" rx="3" ry="4.5" fill="#ff7aa8" opacity="0.65"/>
+  <ellipse cx="82" cy="85" rx="3" ry="4.5" fill="#ff7aa8" opacity="0.65"/>
+  <path d="M88 60 Q92 64 88 68" fill="none" stroke="#19112b" stroke-width="2.8" stroke-linecap="round"/>
 </svg>

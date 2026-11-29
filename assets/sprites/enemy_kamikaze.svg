@@ -1,19 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <defs>
-    <radialGradient id="kbCore" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="45%" stop-color="#ffe66d"/>
-      <stop offset="100%" stop-color="#ff5400"/>
-    </radialGradient>
-    <filter id="g2"><feGaussianBlur stdDeviation="2.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  </defs>
-  <!-- Jagged warhead fins -->
-  <path d="M116 64 L28 20 L44 50 L18 64 L44 78 L28 108 Z" fill="#211208" stroke="#ff9f1c" stroke-width="3" stroke-linejoin="round"/>
-  <!-- Hazard chevrons -->
-  <path d="M54 42 L70 50 L54 58 M54 86 L70 78 L54 70" fill="none" stroke="#ffb800" stroke-width="2.4" stroke-linecap="round"/>
-  <!-- Exposed unstable fission core -->
-  <circle cx="66" cy="64" r="18" fill="#ff5400" fill-opacity="0.35" stroke="#ff9f1c" stroke-width="2" filter="url(#g2)"/>
-  <circle cx="66" cy="64" r="11" fill="url(#kbCore)" filter="url(#g2)"/>
-  <!-- Nose spike -->
-  <path d="M94 64 L118 64" stroke="#fff3c4" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Burning spark fuse at tail -->
+  <path d="M28 64 Q16 56 12 66" fill="none" stroke="#ffd166" stroke-width="5" stroke-linecap="round"/>
+  <polygon points="10,64 2,52 14,56 18,44 20,58 10,64 2,76 14,72 18,84 20,70" fill="#ffe66d" stroke="#ff5400" stroke-width="2"/>
+  <!-- Little devil horns -->
+  <path d="M62 32 L48 14 L74 28 Z" fill="#ff5400" stroke="#19112b" stroke-width="3.6" stroke-linejoin="round"/>
+  <path d="M62 96 L48 114 L74 100 Z" fill="#ff5400" stroke="#19112b" stroke-width="3.6" stroke-linejoin="round"/>
+  <!-- Plump bomb body -->
+  <circle cx="68" cy="64" r="34" fill="#ff9f1c" stroke="#19112b" stroke-width="4.5"/>
+  <ellipse cx="56" cy="48" rx="11" ry="6" transform="rotate(-25 56 48)" fill="#ffe699" opacity="0.8"/>
+  <!-- Panicked anime eyes O_O -->
+  <circle cx="80" cy="52" r="8.5" fill="#ffffff" stroke="#19112b" stroke-width="3.2"/>
+  <circle cx="80" cy="76" r="8.5" fill="#ffffff" stroke="#19112b" stroke-width="3.2"/>
+  <circle cx="82" cy="52" r="3.5" fill="#ff1e56"/>
+  <circle cx="82" cy="76" r="3.5" fill="#ff1e56"/>
+  <!-- Wide shouting mouth -->
+  <ellipse cx="92" cy="64" rx="5.5" ry="7" fill="#590d22" stroke="#19112b" stroke-width="2.5"/>
 </svg>

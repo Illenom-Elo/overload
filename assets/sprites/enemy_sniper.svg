@@ -1,21 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <defs>
-    <linearGradient id="snHull" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#1d0924"/>
-      <stop offset="70%" stop-color="#6b1046"/>
-      <stop offset="100%" stop-color="#ff2a85"/>
-    </linearGradient>
-    <filter id="g3"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  </defs>
-  <!-- Stabilizer wings -->
-  <path d="M62 64 L22 18 L34 52 L16 64 L34 76 L22 110 Z" fill="#170a22" stroke="#ff2a85" stroke-width="2.6" stroke-linejoin="round"/>
-  <!-- Twin long rail barrels -->
-  <rect x="64" y="54" width="54" height="5" rx="2" fill="#2a0d2e" stroke="#ff7ab6" stroke-width="1.6"/>
-  <rect x="64" y="69" width="54" height="5" rx="2" fill="#2a0d2e" stroke="#ff7ab6" stroke-width="1.6"/>
-  <line x1="70" y1="64" x2="118" y2="64" stroke="#ff2a85" stroke-width="2.6" filter="url(#g3)"/>
-  <!-- Chassis -->
-  <path d="M84 64 L54 44 L34 64 L54 84 Z" fill="url(#snHull)" stroke="#ff85c0" stroke-width="2.2"/>
-  <!-- Targeting optic -->
-  <circle cx="58" cy="64" r="9" fill="#ff2a85" filter="url(#g3)"/>
-  <circle cx="60" cy="64" r="4.2" fill="#ffffff"/>
+  <!-- Long pink anime sniper barrel -->
+  <rect x="66" y="56" width="54" height="16" rx="6" fill="#ff2a85" stroke="#19112b" stroke-width="3.8"/>
+  <rect x="82" y="60" width="32" height="5" rx="2" fill="#ffd6ea"/>
+  <!-- Cute cat ears -->
+  <polygon points="48,34 32,14 66,28" fill="#ff5ca8" stroke="#19112b" stroke-width="3.8" stroke-linejoin="round"/>
+  <polygon points="48,94 32,114 66,100" fill="#ff5ca8" stroke="#19112b" stroke-width="3.8" stroke-linejoin="round"/>
+  <!-- Round chibi head -->
+  <circle cx="56" cy="64" r="30" fill="#2d1842" stroke="#19112b" stroke-width="4.4"/>
+  <circle cx="56" cy="64" r="24" fill="#ff85c0"/>
+  <!-- Oversized glowing scope monocle -->
+  <circle cx="68" cy="53" r="11" fill="#00f0ff" stroke="#19112b" stroke-width="3.4"/>
+  <circle cx="70" cy="53" r="4.5" fill="#ffffff"/>
+  <!-- Winking eye -->
+  <path d="M62 74 Q68 79 74 74" fill="none" stroke="#19112b" stroke-width="3.5" stroke-linecap="round"/>
 </svg>

@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <defs><filter id="pgd"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-  <polygon points="32,6 54,19 54,45 32,58 10,45 10,19" fill="#d98a00" stroke="#fff3c4" stroke-width="3" filter="url(#pgd)"/>
-  <polygon points="32,14 46,22 46,42 32,50 18,42 18,22" fill="#ffb800"/>
-  <circle cx="32" cy="32" r="8" fill="#fff7d6"/>
+  <circle cx="32" cy="32" r="24" fill="#ffb800" stroke="#19112b" stroke-width="4.2"/>
+  <circle cx="32" cy="32" r="16" fill="#ffe66d"/>
+  <polygon points="32,18 36,28 46,32 36,36 32,46 28,36 18,32 28,28" fill="#ffffff"/>
 </svg>

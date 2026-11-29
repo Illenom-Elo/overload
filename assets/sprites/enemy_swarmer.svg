@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <defs>
-    <linearGradient id="swBody" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#220918"/>
-      <stop offset="65%" stop-color="#6b1434"/>
-      <stop offset="100%" stop-color="#ff5277"/>
-    </linearGradient>
-    <filter id="g1"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  </defs>
-  <!-- Swept cyber-wasp wings -->
-  <path d="M74 64 L44 20 L22 30 L42 56 L20 64 L42 72 L22 98 L44 108 Z" fill="#180b1c" stroke="#ff5277" stroke-width="2.6" stroke-linejoin="round"/>
-  <path d="M48 34 L30 34 M48 94 L30 94" stroke="#ff8fa8" stroke-width="2" stroke-linecap="round"/>
-  <!-- Diamond carapace -->
-  <path d="M110 64 L68 38 L34 64 L68 90 Z" fill="url(#swBody)" stroke="#ff85a1" stroke-width="2.4" stroke-linejoin="round"/>
-  <!-- Mandibles -->
-  <path d="M98 56 L116 54 L106 62 M98 72 L116 74 L106 66" fill="none" stroke="#ffd0dc" stroke-width="2.4" stroke-linecap="round"/>
-  <!-- Core optic -->
-  <ellipse cx="78" cy="64" rx="11" ry="6.5" fill="#ff2a6d" filter="url(#g1)"/>
-  <ellipse cx="81" cy="64" rx="5.5" ry="3.2" fill="#ffffff"/>
+  <!-- Cute flapping chibi wings -->
+  <ellipse cx="48" cy="28" rx="18" ry="12" transform="rotate(-24 48 28)" fill="#ffd1e6" stroke="#19112b" stroke-width="3.8"/>
+  <ellipse cx="48" cy="100" rx="18" ry="12" transform="rotate(24 48 100)" fill="#ffd1e6" stroke="#19112b" stroke-width="3.8"/>
+  <!-- Chubby round body -->
+  <ellipse cx="64" cy="64" rx="36" ry="30" fill="#ff5277" stroke="#19112b" stroke-width="4.4"/>
+  <!-- Glossy anime shine -->
+  <ellipse cx="52" cy="48" rx="12" ry="6" transform="rotate(-15 52 48)" fill="#ffa6be" opacity="0.75"/>
+  <!-- Cute stinger & antennae -->
+  <polygon points="28,64 12,56 16,64 12,72" fill="#ffe66d" stroke="#19112b" stroke-width="3"/>
+  <!-- Angry chibi eyes > < -->
+  <circle cx="78" cy="52" r="7" fill="#ffffff" stroke="#19112b" stroke-width="3"/>
+  <circle cx="78" cy="76" r="7" fill="#ffffff" stroke="#19112b" stroke-width="3"/>
+  <circle cx="80" cy="52" r="3.6" fill="#19112b"/>
+  <circle cx="80" cy="76" r="3.6" fill="#19112b"/>
+  <circle cx="81.5" cy="50.5" r="1.4" fill="#ffffff"/>
+  <circle cx="81.5" cy="74.5" r="1.4" fill="#ffffff"/>
+  <path d="M72 44 L85 48 M72 84 L85 80" stroke="#19112b" stroke-width="3.6" stroke-linecap="round"/>
+  <ellipse cx="90" cy="64" rx="4" ry="5.5" fill="#19112b"/>
 </svg>

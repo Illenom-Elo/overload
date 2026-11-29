@@ -1,29 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-  <defs>
-    <linearGradient id="b4Hull" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#241304"/>
-      <stop offset="55%" stop-color="#8a4b08"/>
-      <stop offset="100%" stop-color="#ffb800"/>
-    </linearGradient>
-    <radialGradient id="b4Core" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="45%" stop-color="#ffe66d"/>
-      <stop offset="100%" stop-color="#ff6d00"/>
-    </radialGradient>
-    <filter id="gb4"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  </defs>
-  <!-- Heavy triangular carrier hull -->
-  <path d="M234 128 L54 24 L30 62 L58 104 L28 128 L58 152 L30 194 L54 232 Z" fill="url(#b4Hull)" stroke="#ffd166" stroke-width="4.2" stroke-linejoin="round"/>
-  <!-- Twin drone launch bays -->
-  <polygon points="154,94 82,58 72,88 134,112" fill="#170c04" stroke="#ff9f1c" stroke-width="2.4"/>
-  <polygon points="154,162 82,198 72,168 134,144" fill="#170c04" stroke="#ff9f1c" stroke-width="2.4"/>
-  <!-- Bay glow strips -->
-  <line x1="88" y1="74" x2="136" y2="96" stroke="#ffe66d" stroke-width="3.5" filter="url(#gb4)"/>
-  <line x1="88" y1="182" x2="136" y2="160" stroke="#ffe66d" stroke-width="3.5" filter="url(#gb4)"/>
-  <!-- Armor spine -->
-  <path d="M64 128 L220 128" stroke="#fff3c4" stroke-width="3"/>
-  <!-- Molten hive core -->
-  <polygon points="186,128 134,98 102,128 134,158" fill="#1a0d04" stroke="#ffb800" stroke-width="3"/>
-  <circle cx="142" cy="128" r="20" fill="url(#b4Core)" filter="url(#gb4)"/>
-  <circle cx="148" cy="128" r="8" fill="#ffffff"/>
+  <!-- Cute golden bee wings -->
+  <ellipse cx="106" cy="48" rx="52" ry="30" transform="rotate(-18 106 48)" fill="#fff3b0" stroke="#19112b" stroke-width="7"/>
+  <ellipse cx="106" cy="208" rx="52" ry="30" transform="rotate(18 106 208)" fill="#fff3b0" stroke="#19112b" stroke-width="7"/>
+  <!-- Striped plump queen bee hull -->
+  <ellipse cx="128" cy="128" rx="84" ry="62" fill="#ffb800" stroke="#19112b" stroke-width="7"/>
+  <path d="M90 70 V186 M124 66 V190" stroke="#19112b" stroke-width="16"/>
+  <!-- Cute royal crown -->
+  <polygon points="154,66 178,42 174,76 196,68 184,92" fill="#ffe66d" stroke="#19112b" stroke-width="5.5" stroke-linejoin="round"/>
+  <!-- Cute angry queen eyes -->
+  <circle cx="176" cy="108" r="14" fill="#ffffff" stroke="#19112b" stroke-width="5"/>
+  <circle cx="176" cy="148" r="14" fill="#ffffff" stroke="#19112b" stroke-width="5"/>
+  <circle cx="180" cy="108" r="7" fill="#19112b"/>
+  <circle cx="180" cy="148" r="7" fill="#19112b"/>
+  <circle cx="183" cy="105" r="3" fill="#ffffff"/>
+  <circle cx="183" cy="145" r="3" fill="#ffffff"/>
+  <ellipse cx="164" cy="90" rx="6" ry="9" fill="#ff5c8a" opacity="0.7"/>
+  <ellipse cx="164" cy="166" rx="6" ry="9" fill="#ff5c8a" opacity="0.7"/>
 </svg>

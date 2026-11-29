@@ -1,25 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <defs>
-    <radialGradient id="spCore" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="45%" stop-color="#e0aaff"/>
-      <stop offset="100%" stop-color="#7b2cbf"/>
-    </radialGradient>
-    <filter id="g6"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  </defs>
-  <!-- Octagonal brood chassis -->
-  <polygon points="106,46 106,82 82,106 46,106 22,82 22,46 46,22 82,22" fill="#1b0d2e" stroke="#c77dff" stroke-width="3.2" stroke-linejoin="round"/>
-  <!-- 4 pulsing gestation pods -->
-  <circle cx="42" cy="42" r="10" fill="#5a189a" stroke="#e0aaff" stroke-width="2"/>
-  <circle cx="86" cy="42" r="10" fill="#5a189a" stroke="#e0aaff" stroke-width="2"/>
-  <circle cx="42" cy="86" r="10" fill="#5a189a" stroke="#e0aaff" stroke-width="2"/>
-  <circle cx="86" cy="86" r="10" fill="#5a189a" stroke="#e0aaff" stroke-width="2"/>
-  <circle cx="42" cy="42" r="4" fill="#f3d9ff"/><circle cx="86" cy="42" r="4" fill="#f3d9ff"/>
-  <circle cx="42" cy="86" r="4" fill="#f3d9ff"/><circle cx="86" cy="86" r="4" fill="#f3d9ff"/>
-  <!-- Neural connecting veins -->
-  <path d="M42 42 L86 86 M86 42 L42 86" stroke="#c77dff" stroke-opacity="0.65" stroke-width="2"/>
-  <!-- Central nucleus -->
-  <circle cx="64" cy="64" r="18" fill="url(#spCore)" stroke="#ffffff" stroke-width="1.8" filter="url(#g6)"/>
-  <circle cx="70" cy="64" r="6" fill="#3c096c"/>
-  <circle cx="72" cy="64" r="2.8" fill="#ffffff"/>
+  <!-- 4 baby slime buds -->
+  <circle cx="32" cy="32" r="13" fill="#e0aaff" stroke="#19112b" stroke-width="3.5"/>
+  <circle cx="32" cy="96" r="13" fill="#e0aaff" stroke="#19112b" stroke-width="3.5"/>
+  <circle cx="92" cy="30" r="11" fill="#e0aaff" stroke="#19112b" stroke-width="3.5"/>
+  <circle cx="92" cy="98" r="11" fill="#e0aaff" stroke="#19112b" stroke-width="3.5"/>
+  <!-- Main jelly queen body -->
+  <circle cx="64" cy="64" r="36" fill="#c77dff" stroke="#19112b" stroke-width="4.6"/>
+  <ellipse cx="52" cy="46" rx="13" ry="7" transform="rotate(-20 52 46)" fill="#f3d9ff" opacity="0.8"/>
+  <!-- Tiny golden crown -->
+  <polygon points="34,52 24,58 30,64 24,70 34,76 42,64" fill="#ffe66d" stroke="#19112b" stroke-width="3"/>
+  <!-- Starry anime eyes -->
+  <circle cx="76" cy="52" r="7.5" fill="#19112b"/>
+  <circle cx="76" cy="76" r="7.5" fill="#19112b"/>
+  <circle cx="78" cy="50" r="3" fill="#ffffff"/>
+  <circle cx="78" cy="74" r="3" fill="#ffffff"/>
+  <circle cx="74" cy="54" r="1.8" fill="#ff7ab6"/>
+  <circle cx="74" cy="78" r="1.8" fill="#ff7ab6"/>
+  <!-- Cute cat mouth :3 -->
+  <path d="M88 58 Q92 61 88 64 Q92 67 88 70" fill="none" stroke="#19112b" stroke-width="3" stroke-linecap="round"/>
 </svg>
