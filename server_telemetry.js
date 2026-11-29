@@ -1,0 +1,332 @@
+/**
+ * 无限超载 (Overload) 轻量化零依赖 Node.js 数据回传 & 统计分析服务（安全加固版）
+ * 环境变量：
+ *   PORT=3880
+ *   DATA_DIR=/var/lib/overload-data
+ *   ALLOWED_ORIGIN=https://dshwake.ltd
+ *   ADMIN_TOKEN=你的管理口令（设置后 /overload/api/stats 需带 ?token=... 或 Authorization: Bearer ...）
+ *   ENABLE_CLOUD_SAVE=false（默认关闭云存档读写，设为 true 时启用 uid + saveSecret 双重校验）
+ */
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const PORT = Number(process.env.PORT || 3880);
+const DATA_DIR = process.env.DATA_DIR || path.resolve(__dirname, 'overload_data');
+const SAVES_DIR = path.join(DATA_DIR, 'saves');
+const ALLOWED_ORIGIN = (process.env.ALLOWED_ORIGIN || 'https://dshwake.ltd').replace(/\/+$/, '');
+const ADMIN_TOKEN = (process.env.ADMIN_TOKEN || '').trim();
+const ENABLE_CLOUD_SAVE = String(process.env.ENABLE_CLOUD_SAVE || 'false').toLowerCase() === 'true';
+const MAX_DAILY_BYTES = Number(process.env.MAX_DAILY_BYTES || 50 * 1024 * 1024); // 50MB/天防刷盘
+const ALLOWED_EVENTS = new Set(['run_start', 'stage_clear', 'run_end', 'client_error']);
+
+fs.mkdirSync(SAVES_DIR, { recursive: true });
+
+// 轻量级内存 IP 限速器（每 5 分钟清理过期桶，防内存泄漏）
+const rateBuckets = new Map();
+function checkRateLimit(ip, scope, maxPerMin) {
+  const now = Date.now();
+  const key = `${scope}:${ip}`;
+  let b = rateBuckets.get(key);
+  if (!b || now - b.start >= 60000) {
+    b = { start: now, count: 0 };
+    rateBuckets.set(key, b);
+  }
+  b.count++;
+  return b.count <= maxPerMin;
+}
+setInterval(() => {
+  const cutoff = Date.now() - 120000;
+  for (const [k, v] of rateBuckets) {
+    if (v.start < cutoff) rateBuckets.delete(k);
+  }
+}, 300000).unref();
+
+function getClientIp(req) {
+  const xri = req.headers['x-real-ip'];
+  if (typeof xri === 'string' && xri.trim()) return xri.trim().slice(0, 64);
+  return (req.socket?.remoteAddress || 'unknown').slice(0, 64);
+}
+
+function isAllowedOrigin(req) {
+  const origin = String(req.headers['origin'] || '').replace(/\/+$/, '');
+  const referer = String(req.headers['referer'] || '');
+  const remote = req.socket?.remoteAddress || '';
+  const isLocal = remote === '127.0.0.1' || remote === '::1' || remote === '::ffff:127.0.0.1';
+  if (origin) return origin === ALLOWED_ORIGIN;
+  if (referer) return referer.startsWith(ALLOWED_ORIGIN + '/') || referer === ALLOWED_ORIGIN;
+  // 本机 curl 自检放行（无 X-Real-IP 且来源为回环地址）
+  if (isLocal && !req.headers['x-real-ip']) return true;
+  return false;
+}
+
+function safeEqual(a, b) {
+  const ba = Buffer.from(String(a || ''));
+  const bb = Buffer.from(String(b || ''));
+  if (ba.length !== bb.length || ba.length === 0) return false;
+  return crypto.timingSafeEqual(ba, bb);
+}
+
+function checkAdminAuth(req, parsedUrl) {
+  if (!ADMIN_TOKEN) return true;
+  const qToken = parsedUrl.searchParams.get('token') || '';
+  const authHdr = String(req.headers['authorization'] || '');
+  const bToken = authHdr.startsWith('Bearer ') ? authHdr.slice(7).trim() : '';
+  return safeEqual(qToken, ADMIN_TOKEN) || safeEqual(bToken, ADMIN_TOKEN);
+}
+
+function todayFile() {
+  const d = new Date().toISOString().slice(0, 10);
+  return path.join(DATA_DIR, `telemetry_${d}.jsonl`);
+}
+
+function appendEvents(items) {
+  const fp = todayFile();
+  try {
+    if (fs.existsSync(fp) && fs.statSync(fp).size >= MAX_DAILY_BYTES) return false;
+  } catch {}
+  const lines = items.map(it => JSON.stringify({ ...it, serverTs: Date.now() })).join('\n') + '\n';
+  fs.appendFileSync(fp, lines, 'utf8');
+  return true;
+}
+
+function sanitizeEvent(it) {
+  if (!it || typeof it !== 'object') return null;
+  if (!ALLOWED_EVENTS.has(it.event)) return null;
+  const uid = String(it.uid || '').replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 48);
+  if (!uid) return null;
+  return { ...it, uid };
+}
+
+function computeStats() {
+  const files = fs.readdirSync(DATA_DIR).filter(f => f.startsWith('telemetry_') && f.endsWith('.jsonl')).sort().slice(-14);
+  const players = new Set();
+  const runs = { total: 0, byDiff: {}, byWeapon: {} };
+  const runTracker = {};
+  const deaths = {};
+  const stageTTK = {};
+  const errors = [];
+
+  for (const f of files) {
+    const raw = fs.readFileSync(path.join(DATA_DIR, f), 'utf8').trim();
+    if (!raw) continue;
+    for (const line of raw.split('\n')) {
+      try {
+        const ev = JSON.parse(line);
+        if (ev.uid) players.add(ev.uid);
+        const rid = ev.runId && ev.runId !== 'none' ? ev.runId : `${ev.uid || 'anon'}_${ev.serverTs || 0}`;
+        if (ev.event === 'run_start') {
+          runs.total++;
+          runs.byDiff[ev.diff] = (runs.byDiff[ev.diff] || 0) + 1;
+          runTracker[rid] ||= { weapon: ev.startWeapon || 'unknown', maxStage: 1, scored: false };
+          if (ev.startWeapon) runTracker[rid].weapon = ev.startWeapon;
+        } else if (ev.event === 'stage_clear') {
+          const st = Number(ev.stage || 1);
+          const k = `${ev.diff || 'n1'}_S${st}`;
+          stageTTK[k] ||= { cnt: 0, sumTTK: 0, sumSec: 0 };
+          stageTTK[k].cnt++;
+          stageTTK[k].sumTTK += Number(ev.bossTTK || 0);
+          stageTTK[k].sumSec += Number(ev.stageSec || 0);
+          runTracker[rid] ||= { weapon: ev.startWeapon || 'unknown', maxStage: st, scored: true };
+          if (ev.startWeapon) runTracker[rid].weapon = ev.startWeapon;
+          if (st > runTracker[rid].maxStage) runTracker[rid].maxStage = st;
+          runTracker[rid].scored = true;
+        } else if (ev.event === 'run_end') {
+          const st = Number(ev.stage || 1);
+          runTracker[rid] ||= { weapon: ev.startWeapon || 'unknown', maxStage: st, scored: true };
+          if (ev.startWeapon) runTracker[rid].weapon = ev.startWeapon;
+          if (st > runTracker[rid].maxStage) runTracker[rid].maxStage = st;
+          runTracker[rid].scored = true;
+          const ds = ev.deathSource || 'unknown';
+          deaths[ds] = (deaths[ds] || 0) + 1;
+        } else if (ev.event === 'client_error') {
+          errors.push({ ts: ev.serverTs, stage: ev.stage, mode: ev.mode, msg: ev.msg, src: ev.src });
+        }
+      } catch {}
+    }
+  }
+  for (const r of Object.values(runTracker)) {
+    if (!r.scored) continue;
+    const w = r.weapon || 'unknown';
+    runs.byWeapon[w] ||= { cnt: 0, maxStage: 0, sumStage: 0 };
+    runs.byWeapon[w].cnt++;
+    runs.byWeapon[w].sumStage += r.maxStage;
+    if (r.maxStage > runs.byWeapon[w].maxStage) runs.byWeapon[w].maxStage = r.maxStage;
+  }
+
+  const avgTTK = {};
+  for (const [k, v] of Object.entries(stageTTK)) {
+    avgTTK[k] = { clears: v.cnt, avgBossTTK: Number((v.sumTTK / v.cnt).toFixed(1)), avgStageSec: Number((v.sumSec / v.cnt).toFixed(1)) };
+  }
+  const weaponPerf = {};
+  for (const [w, v] of Object.entries(runs.byWeapon)) {
+    weaponPerf[w] = { runs: v.cnt, avgStage: Number((v.sumStage / v.cnt).toFixed(1)), maxStage: v.maxStage };
+  }
+  const topDeaths = Object.entries(deaths).sort((a, b) => b[1] - a[1]).slice(0, 12);
+
+  return {
+    uniquePlayers: players.size,
+    totalRuns: runs.total,
+    runsByDiff: runs.byDiff,
+    weaponPerf,
+    topDeaths,
+    stagePacing: avgTTK,
+    recentErrors: errors.slice(-20)
+  };
+}
+
+function readBody(req, maxBytes) {
+  return new Promise((resolve, reject) => {
+    let body = '';
+    let aborted = false;
+    req.on('data', chunk => {
+      body += chunk;
+      if (body.length > maxBytes) {
+        aborted = true;
+        reject(new Error('payload_too_large'));
+        req.destroy();
+      }
+    });
+    req.on('end', () => { if (!aborted) resolve(body); });
+    req.on('error', reject);
+  });
+}
+
+const server = http.createServer(async (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
+  res.setHeader('Vary', 'Origin');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Save-Secret');
+  if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
+
+  const parsedUrl = new URL(req.url, `http://127.0.0.1:${PORT}`);
+  const pathname = parsedUrl.pathname;
+  const ip = getClientIp(req);
+
+  if (req.method === 'POST' && pathname === '/overload/api/telemetry') {
+    if (!isAllowedOrigin(req)) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'forbidden_origin' }));
+      return;
+    }
+    if (!checkRateLimit(ip, 'tel', 30)) {
+      res.writeHead(429, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'rate_limited' }));
+      return;
+    }
+    try {
+      const body = await readBody(req, 64 * 1024);
+      const data = JSON.parse(body);
+      const rawItems = data.event === 'batch' && Array.isArray(data.items) ? data.items.slice(0, 25) : [data];
+      const validItems = rawItems.map(sanitizeEvent).filter(Boolean);
+      if (!validItems.length) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: 'invalid_event' }));
+        return;
+      }
+      const written = appendEvents(validItems);
+      if (!written) {
+        res.writeHead(507, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: 'daily_quota_exceeded' }));
+        return;
+      }
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: true, count: validItems.length }));
+    } catch (e) {
+      res.writeHead(e.message === 'payload_too_large' ? 413 : 400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: e.message || 'bad_request' }));
+    }
+    return;
+  }
+
+  if (req.method === 'GET' && pathname === '/overload/api/stats') {
+    if (!checkRateLimit(ip, 'stats', 30)) {
+      res.writeHead(429, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'rate_limited' }));
+      return;
+    }
+    if (!checkAdminAuth(req, parsedUrl)) {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'unauthorized' }));
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify(computeStats(), null, 2));
+    return;
+  }
+
+  if (pathname === '/overload/api/save' || pathname.startsWith('/overload/api/save/')) {
+    if (!ENABLE_CLOUD_SAVE) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'cloud_save_disabled' }));
+      return;
+    }
+    if (!isAllowedOrigin(req)) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'forbidden_origin' }));
+      return;
+    }
+    if (!checkRateLimit(ip, 'save', 10)) {
+      res.writeHead(429, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'rate_limited' }));
+      return;
+    }
+
+    if (req.method === 'POST' && pathname === '/overload/api/save') {
+      try {
+        const body = await readBody(req, 512 * 1024);
+        const data = JSON.parse(body);
+        const uid = String(data.uid || '').replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 48);
+        const secret = String(req.headers['x-save-secret'] || data.saveSecret || '').trim();
+        if (!uid || secret.length < 16) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'invalid_uid_or_secret' }));
+          return;
+        }
+        const fp = path.join(SAVES_DIR, `${uid}.json`);
+        if (fs.existsSync(fp)) {
+          const prev = JSON.parse(fs.readFileSync(fp, 'utf8'));
+          if (!safeEqual(prev.saveSecret, secret)) {
+            res.writeHead(403, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: 'secret_mismatch' }));
+            return;
+          }
+        }
+        fs.writeFileSync(fp, JSON.stringify({ uid, saveSecret: secret, updatedAt: Date.now(), bundle: data.bundle }), 'utf8');
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: true, uid }));
+      } catch (e) {
+        res.writeHead(e.message === 'payload_too_large' ? 413 : 400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false }));
+      }
+      return;
+    }
+
+    if (req.method === 'GET' && pathname.startsWith('/overload/api/save/')) {
+      const uid = pathname.slice('/overload/api/save/'.length).replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 48);
+      const secret = String(req.headers['x-save-secret'] || parsedUrl.searchParams.get('secret') || '').trim();
+      const fp = path.join(SAVES_DIR, `${uid}.json`);
+      if (!uid || !fs.existsSync(fp)) {
+        res.writeHead(404, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: 'not_found' }));
+        return;
+      }
+      const saved = JSON.parse(fs.readFileSync(fp, 'utf8'));
+      if (!safeEqual(saved.saveSecret, secret)) {
+        res.writeHead(403, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: 'secret_mismatch' }));
+        return;
+      }
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: true, uid: saved.uid, updatedAt: saved.updatedAt, bundle: saved.bundle }));
+      return;
+    }
+  }
+
+  res.writeHead(404); res.end('Not Found');
+});
+
+server.listen(PORT, '127.0.0.1', () => {
+  console.log(`Overload telemetry server listening on http://127.0.0.1:${PORT} (origin=${ALLOWED_ORIGIN}, adminToken=${ADMIN_TOKEN ? 'ON' : 'OFF'}, cloudSave=${ENABLE_CLOUD_SAVE ? 'ON' : 'OFF'})`);
+});
