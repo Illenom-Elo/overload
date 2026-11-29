@@ -718,6 +718,366 @@ html, body {
 .codex-add-btn.added { border-color: var(--green); background: rgba(0, 255, 157, 0.18); color: #72ffca; }
 .codex-add-btn.banned { border-color: var(--red); background: rgba(255, 51, 85, 0.18); color: #ff8fa8; }
 
+
+/* ==================== V1.04 Q-ANIME STARLIGHT MOE GLOBAL UI THEME ==================== */
+:root {
+  --bg: #0c0e22;
+  --panel: rgba(20, 23, 48, 0.90);
+  --panel-light: rgba(31, 35, 70, 0.92);
+  --border: rgba(168, 194, 255, 0.36);
+  --cyan: #7dd3fc;
+  --pink: #ff8ec6;
+  --amber: #ffd56b;
+  --green: #6ef3c5;
+  --purple: #c495ff;
+  --red: #ff6b98;
+  --text: #f3f6ff;
+  --muted: #a6b4db;
+  --glow-cyan: 0 4px 18px rgba(125, 211, 252, 0.24);
+  --glow-pink: 0 4px 18px rgba(255, 142, 198, 0.26);
+  --glow-amber: 0 4px 18px rgba(255, 213, 107, 0.28);
+}
+
+html, body {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Rounded Mplus 1c", -apple-system, BlinkMacSystemFont, sans-serif;
+  background: radial-gradient(circle at 50% 25%, #161938 0%, #0b0d1f 100%);
+  color: var(--text);
+}
+
+/* 1. 胶囊化柔光血条 / 护盾 / 经验条 */
+.bar-wrap {
+  height: 16px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(16, 18, 40, 0.90), rgba(26, 30, 62, 0.88));
+  border: 1.5px solid rgba(186, 206, 255, 0.36);
+  box-shadow: 0 3px 10px rgba(8, 10, 26, 0.55), inset 0 1px 3px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+.bar-hp {
+  background: linear-gradient(90deg, #ff5d9e 0%, #ff85b8 55%, #ffb3d4 100%);
+  box-shadow: 0 0 12px rgba(255, 120, 178, 0.52);
+  border-radius: 999px;
+}
+.bar-sh {
+  background: linear-gradient(90deg, rgba(114, 214, 255, 0.55), rgba(190, 240, 255, 0.82));
+  border-right: 1.5px solid rgba(255, 255, 255, 0.9);
+  border-radius: 999px;
+  box-shadow: 0 0 10px rgba(125, 211, 252, 0.55);
+}
+.bar-xp {
+  height: 8px;
+  border-radius: 999px;
+  border-color: rgba(138, 240, 208, 0.38);
+}
+.bar-xp .bar-fill {
+  background: linear-gradient(90deg, #7dd3fc 0%, #86efac 55%, #fde68a 100%);
+  border-radius: 999px;
+  box-shadow: 0 0 10px rgba(125, 232, 205, 0.45);
+}
+.bar-txt {
+  padding: 0 8px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  text-shadow: 0 1px 3px rgba(15, 12, 34, 0.92);
+}
+
+/* 2. 左上三维属性胶囊 & 顶部关卡/BOSS条 */
+.mini-stats {
+  background: linear-gradient(135deg, rgba(24, 27, 58, 0.86), rgba(36, 36, 76, 0.80));
+  backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(176, 198, 255, 0.30);
+  border-radius: 12px;
+  padding: 4px 10px;
+  box-shadow: 0 4px 14px rgba(8, 10, 26, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.st-fp { color: #ff8fa8; }
+.st-ag { color: #7bf2cb; }
+.st-en { color: #d5b4ff; }
+.st-gold { color: #ffe07d; }
+
+.stage-pill {
+  background: linear-gradient(135deg, rgba(26, 30, 64, 0.90), rgba(44, 38, 86, 0.86));
+  backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(182, 206, 255, 0.44);
+  border-radius: 999px;
+  padding: 5px 16px;
+  box-shadow: 0 4px 18px rgba(114, 152, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.boss-bar-wrap {
+  background: linear-gradient(135deg, rgba(46, 18, 44, 0.92), rgba(26, 18, 50, 0.92));
+  border: 1.5px solid rgba(255, 134, 184, 0.65);
+  border-radius: 14px;
+  padding: 6px 12px;
+  box-shadow: 0 6px 22px rgba(255, 92, 156, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.boss-title { color: #ffb3d4; font-size: 12px; }
+.boss-bar { height: 10px; background: rgba(18, 10, 28, 0.85); border-radius: 999px; border: 1px solid rgba(255, 170, 210, 0.25); }
+.boss-fill { background: linear-gradient(90deg, #ff5d9e 0%, #ff9966 55%, #ffe07d 100%); border-radius: 999px; }
+.boss-timer {
+  color: #dff4ff;
+  background: rgba(125, 211, 252, 0.18);
+  border: 1px solid rgba(165, 224, 255, 0.42);
+  border-radius: 999px;
+  padding: 1px 9px;
+}
+
+#stageClearBanner {
+  background: linear-gradient(135deg, rgba(48, 34, 18, 0.94), rgba(38, 24, 52, 0.92));
+  border: 1.5px solid rgba(255, 213, 107, 0.72);
+  border-radius: 14px;
+  box-shadow: 0 6px 24px rgba(255, 200, 92, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+#challengeBanner {
+  background: linear-gradient(135deg, rgba(48, 24, 68, 0.92), rgba(28, 26, 62, 0.92));
+  border: 1.5px solid rgba(196, 149, 255, 0.62);
+  color: #f0dbff;
+  box-shadow: 0 4px 16px rgba(176, 120, 255, 0.28);
+}
+
+/* 3. 右上角糖果胶囊感功能按钮 */
+.hud-btn {
+  background: linear-gradient(180deg, rgba(36, 42, 84, 0.90) 0%, rgba(22, 26, 54, 0.92) 100%);
+  color: #eef4ff;
+  border: 1.5px solid rgba(176, 200, 255, 0.36);
+  border-radius: 10px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 800;
+  box-shadow: 0 2px 0 rgba(10, 12, 30, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+  transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.hud-btn:hover {
+  border-color: #a8dcff;
+  background: linear-gradient(180deg, rgba(54, 64, 118, 0.94) 0%, rgba(34, 40, 82, 0.94) 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(125, 211, 252, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+.hud-btn:active { transform: translateY(1px) scale(0.96); }
+.hud-btn.highlight {
+  border-color: #ffd56b;
+  color: #ffe89e;
+  background: linear-gradient(180deg, rgba(84, 58, 28, 0.92), rgba(52, 34, 18, 0.94));
+}
+.hud-btn.purple {
+  border-color: #c495ff;
+  color: #ebd6ff;
+  background: linear-gradient(180deg, rgba(64, 38, 98, 0.92), rgba(38, 24, 68, 0.94));
+}
+
+/* 4. 左下武器栏徽章格 & 右下星环冲刺球 */
+.w-slot {
+  width: 48px; height: 48px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, rgba(30, 35, 72, 0.88), rgba(18, 21, 46, 0.92));
+  border: 1.5px solid rgba(176, 198, 255, 0.26);
+  box-shadow: 0 3px 10px rgba(8, 10, 26, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.w-slot.filled {
+  border-color: rgba(125, 211, 252, 0.72);
+  box-shadow: 0 3px 14px rgba(125, 211, 252, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+.w-slot.evo {
+  border-color: #ffd56b;
+  background: linear-gradient(180deg, rgba(68, 48, 24, 0.90), rgba(38, 26, 20, 0.94));
+  box-shadow: 0 0 14px rgba(255, 213, 107, 0.42), inset 0 1px 0 rgba(255, 245, 200, 0.35);
+}
+.w-slot .w-lv { color: #bae6fd; font-weight: 800; }
+
+.dash-btn {
+  width: 68px; height: 68px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, rgba(162, 226, 255, 0.42), rgba(132, 118, 255, 0.28) 65%, rgba(28, 30, 68, 0.88) 100%);
+  border: 2.5px solid rgba(190, 232, 255, 0.88);
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(18, 20, 52, 0.9);
+  box-shadow: 0 6px 20px rgba(125, 190, 255, 0.36), inset 0 2px 6px rgba(255, 255, 255, 0.36);
+}
+.dash-btn.cd {
+  border-color: rgba(130, 148, 195, 0.42);
+  color: #9baad0;
+  background: rgba(20, 24, 50, 0.82);
+  box-shadow: none;
+}
+
+/* 5. 右侧 PC 实时伤害看板（星夜柔光毛玻璃） */
+#pcDmgPanel {
+  background: linear-gradient(160deg, rgba(22, 26, 56, 0.86), rgba(30, 26, 62, 0.84));
+  backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(176, 200, 255, 0.34);
+  border-radius: 15px;
+  padding: 10px 12px;
+  box-shadow: 0 8px 26px rgba(8, 10, 28, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.dmg-p-title { color: #b8e4ff; font-size: 12px; }
+.dmg-p-btn {
+  background: rgba(152, 186, 255, 0.16);
+  border: 1px solid rgba(176, 206, 255, 0.38);
+  color: #e2eeff;
+  border-radius: 8px;
+  padding: 2px 7px;
+}
+.dmg-p-btn:hover { background: rgba(152, 186, 255, 0.30); }
+.dmg-p-summary {
+  background: linear-gradient(90deg, rgba(125, 211, 252, 0.12), rgba(196, 149, 255, 0.12));
+  border: 1px solid rgba(176, 206, 255, 0.24);
+  border-radius: 10px;
+  padding: 5px 9px;
+}
+.dmg-p-dps { color: #7bf2cb; }
+.dmg-p-track { height: 5px; background: rgba(255, 255, 255, 0.10); }
+
+/* 6. 全局弹窗（启动页 / 升级 / 黑市 / 配装 / 图鉴 / 暂停） */
+#lootModal, .overlay {
+  background: rgba(10, 12, 30, 0.72);
+  backdrop-filter: blur(8px);
+}
+.panel {
+  position: relative;
+  background: linear-gradient(165deg, rgba(24, 28, 58, 0.95) 0%, rgba(18, 20, 44, 0.96) 100%);
+  border: 1.5px solid rgba(182, 206, 255, 0.40);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 16px 48px rgba(6, 8, 24, 0.72), 0 0 28px rgba(150, 175, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.panel::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 24px; right: 24px; height: 2.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #7dd3fc 25%, #ff8ec6 55%, #ffd56b 80%, transparent);
+  pointer-events: none;
+}
+.overlay .panel-head {
+  background: rgba(24, 28, 58, 0.96);
+  border-bottom: 1px solid rgba(182, 206, 255, 0.20);
+}
+.panel-title {
+  background: linear-gradient(90deg, #bae6fd 0%, #f5d0fe 55%, #fde68a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: 19px;
+  font-weight: 900;
+}
+
+/* 7. 卡片与主按钮（柔和二次元糖果立体风） */
+.card {
+  background: linear-gradient(160deg, rgba(34, 39, 78, 0.92), rgba(24, 27, 56, 0.94));
+  border: 1.5px solid rgba(176, 198, 255, 0.24);
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: 0 4px 14px rgba(8, 10, 26, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.card:hover {
+  border-color: #9ad8ff;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(125, 211, 252, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.card.selected {
+  border-color: #7bf2cb;
+  background: linear-gradient(160deg, rgba(28, 58, 66, 0.92), rgba(22, 38, 56, 0.94));
+  box-shadow: 0 0 18px rgba(110, 243, 197, 0.34);
+}
+.card.evo-card {
+  border-color: rgba(255, 213, 107, 0.72);
+  background: linear-gradient(160deg, rgba(58, 42, 26, 0.92), rgba(36, 26, 36, 0.94));
+}
+.card.curse-card {
+  border-color: rgba(255, 142, 198, 0.55);
+  background: linear-gradient(160deg, rgba(54, 22, 48, 0.92), rgba(30, 18, 42, 0.94));
+}
+.card.relic-card {
+  border-color: rgba(255, 130, 175, 0.72);
+  background: linear-gradient(160deg, rgba(64, 24, 48, 0.94), rgba(34, 22, 62, 0.94));
+}
+
+.btn {
+  border: 1.5px solid rgba(154, 216, 255, 0.65);
+  background: linear-gradient(180deg, rgba(56, 78, 134, 0.42), rgba(34, 46, 88, 0.52));
+  color: #f4f8ff;
+  border-radius: 11px;
+  padding: 8px 16px;
+  font-weight: 800;
+  box-shadow: 0 2px 0 rgba(10, 12, 30, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, rgba(84, 118, 190, 0.54), rgba(50, 70, 130, 0.62));
+  box-shadow: 0 4px 16px rgba(125, 211, 252, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.30);
+  transform: translateY(-1px);
+}
+.btn-primary {
+  background: linear-gradient(90deg, #6ec6ff 0%, #9b8cff 52%, #ff8ec6 100%);
+  color: #ffffff;
+  border: none;
+  text-shadow: 0 1px 3px rgba(24, 16, 52, 0.55);
+  box-shadow: 0 4px 18px rgba(155, 140, 255, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 6px 24px rgba(255, 142, 198, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.50);
+}
+.btn-amber {
+  border-color: rgba(255, 213, 107, 0.78);
+  background: linear-gradient(180deg, rgba(255, 200, 92, 0.24), rgba(186, 122, 36, 0.26));
+  color: #ffe69a;
+}
+.btn-danger {
+  border-color: rgba(255, 118, 158, 0.72);
+  background: linear-gradient(180deg, rgba(255, 92, 144, 0.24), rgba(164, 42, 84, 0.28));
+  color: #ffc2d4;
+}
+.btn-purple {
+  border-color: rgba(196, 149, 255, 0.72);
+  background: linear-gradient(180deg, rgba(182, 126, 255, 0.24), rgba(108, 62, 178, 0.28));
+  color: #edd9ff;
+}
+
+.tab-btn, .pill-opt {
+  border-radius: 999px;
+  padding: 5px 13px;
+  border: 1.5px solid rgba(176, 198, 255, 0.24);
+  background: rgba(24, 28, 58, 0.85);
+  color: var(--muted);
+}
+.tab-btn.active, .pill-opt.active {
+  border-color: #9ad8ff;
+  color: #ffffff;
+  background: linear-gradient(90deg, rgba(110, 198, 255, 0.30), rgba(196, 149, 255, 0.30));
+  box-shadow: 0 2px 10px rgba(125, 211, 252, 0.24);
+}
+
+.tag {
+  border-radius: 999px;
+  padding: 2px 8px;
+  background: rgba(125, 211, 252, 0.16);
+  border: 1px solid rgba(154, 216, 255, 0.38);
+}
+.toast {
+  background: linear-gradient(90deg, rgba(28, 32, 68, 0.94), rgba(44, 30, 74, 0.94));
+  border: 1.5px solid rgba(182, 206, 255, 0.62);
+  box-shadow: 0 6px 20px rgba(125, 170, 255, 0.32);
+}
+#neonTooltip {
+  background: rgba(22, 26, 56, 0.96);
+  border: 1.5px solid rgba(182, 206, 255, 0.58);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(8, 10, 28, 0.6);
+}
+.pause-build-box {
+  background: rgba(24, 28, 60, 0.88);
+  border: 1.5px solid rgba(176, 198, 255, 0.28);
+  border-radius: 14px;
+}
+.pb-stat-cell {
+  background: rgba(16, 19, 42, 0.72);
+  border: 1px solid rgba(176, 198, 255, 0.16);
+  border-radius: 9px;
+}
+::-webkit-scrollbar-track { background: rgba(16, 19, 42, 0.85); }
+::-webkit-scrollbar-thumb { background: linear-gradient(180deg, rgba(125, 211, 252, 0.52), rgba(196, 149, 255, 0.52)); }
+
+
 </style>
 </head>
 <body>
@@ -2357,10 +2717,10 @@ const GAME_DATA = {
   ],
 
   BOSS_ARCHETYPES: [
-    { id: 'omega_fan',   name: 'Ω-扇幕守卫',   color: '#ff1e56', shape: 'boss', skills: ['boss_fan', 'boss_bomb', 'dash'] },
-    { id: 'sigma_prism', name: 'Σ-棱镜矩阵',   color: '#00ffd5', shape: 'hex',  skills: ['boss_cross_laser', 'boss_bomb', 'boss_summon'] },
-    { id: 'psi_gravity', name: 'Ψ-引力吞噬者', color: '#b84dff', shape: 'oct',  skills: ['boss_pull_nova', 'boss_bomb', 'dash'] },
-    { id: 'delta_hive',  name: 'Δ-裂变蜂母',   color: '#ff9f1c', shape: 'tri',  skills: ['boss_swarm_burst', 'boss_summon', 'boss_fan'] }
+    { id: 'omega_fan',   name: '白龙娘',   color: '#ff1e56', shape: 'boss', skills: ['boss_fan', 'boss_bomb', 'dash'] },
+    { id: 'sigma_prism', name: '克劳德',   color: '#00ffd5', shape: 'hex',  skills: ['boss_cross_laser', 'boss_bomb', 'boss_summon'] },
+    { id: 'psi_gravity', name: '吸血鬼', color: '#b84dff', shape: 'oct',  skills: ['boss_pull_nova', 'boss_bomb', 'dash'] },
+    { id: 'delta_hive',  name: '哈基米',   color: '#ff9f1c', shape: 'tri',  skills: ['boss_swarm_burst', 'boss_summon', 'boss_fan'] }
   ],
 
   ENEMIES: {
@@ -5276,7 +5636,10 @@ function updateWeapons(dt) {
         const best = findNearestEnemyGrid(t.x, t.y, range);
         if (best) {
           t.cd = (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.4);
-          state.beams.push({ x1: t.x, y1: t.y, x2: best.x, y2: best.y, color: cfg.color, life: 0.14, maxLife: 0.14, w: 3.2 });
+          const isFreezeSummon = (w.evo3 === 'cryo_turret') || (p.weapons.tesla_tower && p.weapons.tesla_tower.evo3 === 'frost_coil') || !!p.weapons.frost_nova_orb || !!p.relics.frostCore;
+          const fa = angleTo(t.x, t.y, best.x, best.y);
+          state.projectiles.push({ kind: 'summon_fx', sprKey: isFreezeSummon ? 'proj_ds_snowflake' : 'proj_ds_whale', x: t.x, y: t.y, vx: Math.cos(fa) * 680, vy: Math.sin(fa) * 680, r: 12, dmg: 0, source: cfg.name, color: isFreezeSummon ? '#7ce8ff' : '#4ea8de', life: clamp(dist(t.x, t.y, best.x, best.y) / 680, 0.08, 0.65), pierce: 0, hitSet: new Set() });
+          state.beams.push({ x1: t.x, y1: t.y, x2: best.x, y2: best.y, color: isFreezeSummon ? '#7ce8ff' : cfg.color, life: 0.11, maxLife: 0.11, w: 2.2 });
           dealDamage(best, dmg, cfg.name, { color: cfg.color, fromX: t.x, fromY: t.y });
           if (w.evo3 === 'bastion_beam' || s.tags.beamDmgPct > 0) applyStatus(best, 'sunder', 1);
           if (w.evo3 === 'cryo_turret') applyStatus(best, 'freeze', 2);
@@ -7538,6 +7901,7 @@ function updateProjectiles(dt) {
     const pr = state.projectiles[i];
     pr.life -= dt;
     if (pr.life <= 0) { state.projectiles.splice(i, 1); continue; }
+    if (pr.kind === 'summon_fx') { pr.x += pr.vx * dt; pr.y += pr.vy * dt; }
 
     if (pr.kind === 'seeker') {
       pr._retargetCd = (pr._retargetCd || 0) - dt;
@@ -8008,6 +8372,44 @@ const ART_ENGINE = (() => {
     proj_conch: 'assets/sprites/proj_conch.svg',
     proj_carrot: 'assets/sprites/proj_carrot.svg',
     proj_infinity: 'assets/sprites/proj_infinity.svg',
+    weapon_baguette_sword: 'assets/sprites/weapon_baguette_sword.webp',
+    proj_muse_jolly: 'assets/sprites/proj_muse_jolly.webp',
+    proj_longcat_roo: 'assets/sprites/proj_longcat_roo.webp',
+    proj_mimo_bunny: 'assets/sprites/proj_mimo_bunny.webp',
+    proj_doubao_doll: 'assets/sprites/proj_doubao_doll.webp',
+    proj_gemini_star: 'assets/sprites/proj_gemini_star.webp',
+    proj_ds_snowflake: 'assets/sprites/proj_ds_snowflake.webp',
+    proj_ds_whale: 'assets/sprites/proj_ds_whale.webp',
+    char_boss_1_front: 'assets/sprites/char_boss_1_front.webp',
+    char_boss_1_back: 'assets/sprites/char_boss_1_back.webp',
+    char_boss_2_front: 'assets/sprites/char_boss_2_front.webp',
+    char_boss_2_back: 'assets/sprites/char_boss_2_back.webp',
+    char_elite_1_front: 'assets/sprites/char_elite_1_front.webp',
+    char_elite_1_back: 'assets/sprites/char_elite_1_back.webp',
+    char_elite_2_front: 'assets/sprites/char_elite_2_front.webp',
+    char_elite_2_back: 'assets/sprites/char_elite_2_back.webp',
+    char_challenge_6_front: 'assets/sprites/char_challenge_6_front.webp',
+    char_challenge_6_back: 'assets/sprites/char_challenge_6_back.webp',
+    char_minimax_front: 'assets/sprites/char_minimax_front.webp',
+    char_minimax_back: 'assets/sprites/char_minimax_back.webp',
+    char_mob_7_front: 'assets/sprites/char_mob_7_front.webp',
+    char_mob_7_back: 'assets/sprites/char_mob_7_back.webp',
+    char_mob_8_front: 'assets/sprites/char_mob_8_front.webp',
+    char_mob_8_back: 'assets/sprites/char_mob_8_back.webp',
+    char_mob_9_front: 'assets/sprites/char_mob_9_front.webp',
+    char_mob_9_back: 'assets/sprites/char_mob_9_back.webp',
+    char_wenxin_front: 'assets/sprites/char_wenxin_front.webp',
+    char_wenxin_back: 'assets/sprites/char_wenxin_back.webp',
+    char_mistral_front: 'assets/sprites/char_mistral_front.webp',
+    char_mistral_back: 'assets/sprites/char_mistral_back.webp',
+    char_muse_front: 'assets/sprites/char_muse_front.webp',
+    char_muse_back: 'assets/sprites/char_muse_back.webp',
+    char_longcat_front: 'assets/sprites/char_longcat_front.webp',
+    char_longcat_back: 'assets/sprites/char_longcat_back.webp',
+    char_mimo_front: 'assets/sprites/char_mimo_front.webp',
+    char_mimo_back: 'assets/sprites/char_mimo_back.webp',
+    char_mimo_maid_front: 'assets/sprites/char_mimo_maid_front.webp',
+    char_mimo_maid_back: 'assets/sprites/char_mimo_maid_back.webp',
     enemy_swarmer: 'assets/sprites/enemy_swarmer.svg',
     enemy_kamikaze: 'assets/sprites/enemy_kamikaze.svg',
     enemy_sniper: 'assets/sprites/enemy_sniper.svg',
@@ -8255,39 +8657,42 @@ function getEnemyCharKey(e) {
     const eHash = ((e.id || '').charCodeAt(0) + (e.affixes ? e.affixes.length : 0)) % 3;
     return elitePool[eHash];
   }
-  // 小兵池：文心(轮椅) / 16号MiMo女仆 / 15号MiMo机能 / LongCat / Mistral / Muse(运动装奔跑)
+  // 小兵池：Mistral(近战法棍剑) / 文心(轮椅撞击自爆) / 15号MiMo机能(远程) / LongCat(远程) / 16号MiMo女仆(红萝卜远程) / Muse(远程奔跑)
   const mobMap = {
-    swarmer: 'char_wenxin', kamikaze: 'char_mimo_maid', sniper: 'char_mimo',
-    shield_guard: 'char_longcat', healer_totem: 'char_mistral', splitter_mother: 'char_muse'
+    swarmer: 'char_mistral', kamikaze: 'char_wenxin', sniper: 'char_mimo',
+    shield_guard: 'char_longcat', healer_totem: 'char_mimo_maid', splitter_mother: 'char_muse'
   };
-  return mobMap[e.id] || 'char_wenxin';
+  return mobMap[e.id] || 'char_mistral';
 }
 
 const CHAR_PROJ_MAP = {
-  char_boss_1: 'proj_dragon',      // GPT娘 -> 小白龙玩偶
-  char_boss_2: 'proj_sunflower',   // Claude娘 -> 向日葵抱枕
-  char_elite_1: 'proj_bat',        // Grok娘 -> 小恶魔蝙蝠玩偶
-  char_elite_2: 'proj_starcat',    // Gemini娘 -> 紫星猫玩偶
-  char_challenge_6: 'proj_bean',   // 豆包Seed娘 -> 青色豆包玩偶
-  char_minimax: 'proj_conch',      // MiniMax娘(试炼Boss) -> 粉橙小海螺
-  char_mob_7: 'proj_moon',         // Kimi娘 -> 银月抱枕
-  char_mob_8: 'proj_fox',          // 智谱GLM娘 -> 黑白小狐玩偶
-  char_mob_9: 'proj_cloud',        // 通义千问娘 -> 蓝紫云朵抱枕
-  char_wenxin: 'proj_infinity',    // 文心一言娘(轮椅) -> 蓝星光环
-  char_mimo: 'proj_carrot',        // 15号MiMo机能 -> 橙白胡萝卜镖
-  char_mimo_maid: 'proj_carrot',   // 16号MiMo女仆 -> 同款橙白胡萝卜镖
-  char_longcat: 'proj_infinity',   // LongCat娘 -> 能量环
-  char_mistral: 'proj_baguette',   // Mistral娘 -> 金黄小法棍
-  char_muse: 'proj_infinity'       // Muse娘(运动装) -> Meta无限环
+  char_boss_1: 'proj_dragon',          // 白龙娘(GPT) -> 小白龙玩偶
+  char_boss_2: 'proj_sunflower',       // 克劳德(Claude) -> 向日葵抱枕
+  char_elite_1: 'proj_bat',            // 吸血鬼(Grok) -> 小恶魔蝙蝠玩偶
+  char_elite_2: 'proj_gemini_star',    // 哈基米(Gemini) -> 官方四角星芒弹
+  char_challenge_6: 'proj_doubao_doll',// 07豆包Seed娘 -> 官方豆包玩偶
+  char_minimax: 'proj_conch',          // 08MiniMax娘(试炼Boss) -> 粉橙小海螺
+  char_mob_7: 'proj_moon',             // 06Kimi娘 -> 银月抱枕
+  char_mob_8: 'proj_fox',              // 01智谱GLM娘 -> 黑白小狐玩偶
+  char_mob_9: 'proj_cloud',            // 05通义千问娘 -> 蓝紫云朵抱枕
+  char_wenxin: 'proj_infinity',        // 04文心轮椅少女 -> 近战撞击/自爆
+  char_mimo: 'proj_mimo_bunny',        // 15号MiMo机能 -> 官方白兔玩偶
+  char_mimo_maid: 'proj_carrot',       // 16号MiMo女仆 -> 红萝卜弹道
+  char_longcat: 'proj_longcat_roo',    // 17号LongCat娘 -> 官方袋鼠公仔
+  char_mistral: 'proj_baguette',       // 18号Mistral娘 -> 近战法棍剑
+  char_muse: 'proj_muse_jolly'         // 19号Muse娘 -> 官方Jolly抱球玩偶
 };
 
 // 浮空/轮椅滑行系（不触发双脚迈步；Muse 运动装已移出，改为高速奔跑！）
 const HOVER_CHARS = new Set(['char_boss_1', 'char_boss_2', 'char_elite_1', 'char_wenxin']);
 
+const NO_MELEE_WEAPON_CHARS = new Set(['char_wenxin', 'char_muse', 'char_longcat', 'char_mimo', 'char_mimo_maid', 'char_challenge_6']);
 function drawEnemyMeleeAction(e, charKey, p) {
-  const mr = e.r + 98;
+  if (NO_MELEE_WEAPON_CHARS.has(charKey)) return;
+  const isCastAnim = (charKey === 'char_minimax' || charKey === 'char_boss_2');
+  const mr = e.r + (isCastAnim ? 280 : 108);
   const mdx = p.x - e.x, mdy = p.y - e.y;
-  const inMelee = (mdx * mdx + mdy * mdy < mr * mr) || (e.telegraph && e.telegraph.kind === 'dash');
+  const inMelee = (mdx * mdx + mdy * mdy < mr * mr) || (e.telegraph && (e.telegraph.kind === 'dash' || isCastAnim));
   if (!inMelee) return;
   const dirToP = p.x >= e.x ? 1 : -1;
   const cyc = (state.time * (e.isBoss ? 5.8 : 7.2) + (e.r * 0.6)) % (Math.PI * 2);
@@ -8303,23 +8708,56 @@ function drawEnemyMeleeAction(e, charKey, p) {
   ctx.scale(dirToP, 1);
 
   if (charKey === 'char_elite_1') {
-    // Grok娘：标志性红黑 X 战斧（自然握柄前劈）
-    ctx.strokeStyle = '#1b1024'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-4, 14); ctx.lineTo(10, -18); ctx.stroke();
+    // 吸血鬼(Grok)：红黑 X 战斧三段变式近战动作（横劈 / 竖砍 / 交叉斜斩）
+    const styleIdx = Math.floor(state.time * 1.15) % 3;
+    ctx.save();
+    if (styleIdx === 0) ctx.rotate(-0.85 + strike * 1.9);
+    else if (styleIdx === 1) { ctx.translate(0, -12 + strike * 18); ctx.rotate(-1.35 + strike * 2.15); }
+    else ctx.rotate(0.75 - strike * 2.1);
+    ctx.strokeStyle = '#1b1024'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-5, 16); ctx.lineTo(12, -22); ctx.stroke();
     ctx.fillStyle = '#ff2a6d'; ctx.strokeStyle = '#1b1024'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(6, -16); ctx.quadraticCurveTo(22, -14, 18, -2); ctx.lineTo(6, -6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(8, -20); ctx.quadraticCurveTo(28, -16, 22, 0); ctx.lineTo(7, -6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.arc(10, -12, 3, 0, Math.PI * 2); ctx.fill();
+    if (strike > 0.55) {
+      ctx.strokeStyle = styleIdx === 1 ? 'rgba(255, 209, 102, 0.85)' : 'rgba(255, 42, 109, 0.85)';
+      ctx.lineWidth = 4.2; ctx.beginPath();
+      if (styleIdx === 0) ctx.arc(0, 0, 34, -0.8, 0.8);
+      else if (styleIdx === 1) ctx.arc(4, 2, 36, -1.4, 0.2);
+      else { ctx.moveTo(-18, -18); ctx.lineTo(28, 22); ctx.moveTo(-14, 18); ctx.lineTo(26, -16); }
+      ctx.stroke();
+    }
+    ctx.restore();
   } else if (charKey === 'char_boss_1') {
-    // GPT白龙娘：优雅白紫龙晶短杖
-    ctx.strokeStyle = '#efe8ff'; ctx.lineWidth = 3.6; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-2, 12); ctx.lineTo(10, -16); ctx.stroke();
-    ctx.fillStyle = '#c77dff'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.arc(11, -18, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // 白龙娘(GPT)：白紫龙尾前方小范围横扫
+    ctx.save(); ctx.rotate((-1.1 + strike * 2.2) * 0.45);
+    ctx.strokeStyle = 'rgba(235, 220, 255, 0.92)'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-8, 8); ctx.quadraticCurveTo(18, 2, 34, -10); ctx.stroke();
+    ctx.strokeStyle = '#c77dff'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-8, 8); ctx.quadraticCurveTo(18, 2, 34, -10); ctx.stroke();
+    if (strike > 0.5) { ctx.strokeStyle = 'rgba(210, 160, 255, 0.78)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(2, 0, 38, -0.95, 0.75); ctx.stroke(); }
+    ctx.restore();
+  } else if (charKey === 'char_boss_2') {
+    // 克劳德(Claude)：身前翻开魔法典籍，书页飘散召唤地火/弹幕
+    const pageFlap = Math.sin(state.time * 12) * 3.5;
+    ctx.save(); ctx.translate(6, -6);
+    ctx.fillStyle = '#fff5e6'; ctx.strokeStyle = '#7a3e0a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, 4); ctx.quadraticCurveTo(-10, -4 - pageFlap, -14, 2); ctx.lineTo(-10, 12); ctx.lineTo(0, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, 4); ctx.quadraticCurveTo(10, -4 + pageFlap, 14, 2); ctx.lineTo(10, 12); ctx.lineTo(0, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255, 195, 70, 0.85)'; ctx.beginPath(); ctx.arc(0, -4 - Math.abs(pageFlap), 4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
   } else if (charKey === 'char_mistral') {
-    // Mistral娘：自然手握金黄法棍轻敲
-    ctx.fillStyle = '#f4a261'; ctx.strokeStyle = '#2d1908'; ctx.lineWidth = 2.2;
-    ctx.beginPath(); ctx.roundRect(-2, -16, 9, 24, 4.5); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = '#ffe5b4'; ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(5, -8); ctx.moveTo(0, -4); ctx.lineTo(5, -1); ctx.stroke();
+    // 18号Mistral法棍猫猫：使用官方高精法棍剑贴图挥砍
+    const bSword = ART_ENGINE.get('weapon_baguette_sword');
+    if (bSword) {
+      ctx.save(); ctx.rotate(-0.35);
+      const swSz = Math.max(30, e.r * 2.45);
+      ctx.drawImage(bSword, -swSz * 0.25, -swSz * 0.88, swSz, swSz);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = '#f4a261'; ctx.strokeStyle = '#2d1908'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.roundRect(-2, -16, 9, 24, 4.5); ctx.fill(); ctx.stroke();
+    }
   } else if (charKey === 'char_longcat') {
     // LongCat娘：手持绿黑猫爪小盾前顶
     ctx.fillStyle = '#18241e'; ctx.strokeStyle = '#00e676'; ctx.lineWidth = 2.4;
@@ -8333,11 +8771,14 @@ function drawEnemyMeleeAction(e, charKey, p) {
     ctx.strokeStyle = '#e8f1ff'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(-2, 10); ctx.lineTo(10, -14); ctx.stroke();
   } else if (charKey === 'char_minimax') {
-    // MiniMax娘：珊瑚海螺话筒前挥
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-1, 10); ctx.lineTo(6, -8); ctx.stroke();
-    ctx.fillStyle = '#ff7b72'; ctx.strokeStyle = '#19112b'; ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.arc(8, -11, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // MiniMax娘(试炼Boss)：吹响粉橙海螺，释放扩散范围声波环
+    ctx.save();
+    ctx.fillStyle = '#ff8c7a'; ctx.strokeStyle = '#3b1822'; ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(-2, 0); ctx.lineTo(12, -7); ctx.lineTo(14, 5); ctx.closePath(); ctx.fill(); ctx.stroke();
+    const wR1 = 16 + ((state.time * 55) % 42), wR2 = 16 + (((state.time * 55) + 21) % 42);
+    ctx.strokeStyle = 'rgba(255, 150, 130, 0.72)'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(14, -1, wR1, -0.75, 0.75); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255, 220, 140, 0.58)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(14, -1, wR2, -0.65, 0.65); ctx.stroke();
+    ctx.restore();
   } else if (charKey === 'char_mimo' || charKey === 'char_mimo_maid') {
     // MiMo双兔娘：手握胡萝卜短棒轻敲
     ctx.fillStyle = '#ff8c2b'; ctx.strokeStyle = '#19112b'; ctx.lineWidth = 2;
@@ -9169,16 +9610,25 @@ function getFlamePaletteSprites(pal) {
         ctx.restore();
       }
 
-      // 始终先渲染本体，受击瞬间仅以 0.55 透明度叠加高光剪影（不遮挡角色细节）
+      // 支持四向三视图(正/侧/背)全员15位AI娘按朝向切换贴图（完整保留 liteWalk 性能优化）
+      const fSpr3 = ART_ENGINE.get(charKey + '_front');
+      const bSpr3 = ART_ENGINE.get(charKey + '_back');
+      let renderKey = charKey, renderSpr = charSpr, renderFaceSx = faceSx;
+      if (fSpr3 && bSpr3) {
+        const sinF = Math.sin(e.facing);
+        if (sinF < -0.62) { renderKey = charKey + '_back'; renderSpr = bSpr3; renderFaceSx = 1; }
+        else if (sinF > 0.62) { renderKey = charKey + '_front'; renderSpr = fSpr3; renderFaceSx = 1; }
+      }
+      e._chibiTopOff = sz * 0.66 + 8;
       const liteWalk = useMobTex && !e.isElite && state.enemies.length > 50;
-      drawWalkingChibi(charSpr, sz, walkPhase, !isHoverChar && !isSnipePaused && e.frozenTime <= 0, faceSx, liteWalk);
+      drawWalkingChibi(renderSpr, sz, walkPhase, !isHoverChar && !isSnipePaused && e.frozenTime <= 0, renderFaceSx, liteWalk);
       if (showHitFlash) {
-        const hitC = ART_ENGINE.getHit(charKey);
+        const hitC = ART_ENGINE.getHit(renderKey) || ART_ENGINE.getHit(charKey);
         if (hitC) {
           ctx.save();
           ctx.globalAlpha = 0.55;
-          ctx.scale(faceSx, 1);
-          const iw = charSpr.naturalWidth || 256, ih = charSpr.naturalHeight || 256;
+          ctx.scale(renderFaceSx, 1);
+          const iw = renderSpr.naturalWidth || 256, ih = renderSpr.naturalHeight || 256;
           const dw = sz * (iw / ih), dh = sz;
           ctx.drawImage(hitC, -dw / 2, -dh * 0.64, dw, dh);
           ctx.restore();
@@ -9227,20 +9677,21 @@ function getFlamePaletteSprites(pal) {
       ctx.strokeStyle = 'rgba(0, 240, 255, 0.82)'; ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 7, 0, Math.PI * 2); ctx.stroke();
     }
+    const hpTopY = e._chibiTopOff ? (e.y - e._chibiTopOff) : (e.y - e.r - 13);
     if (e.hp < e.maxHp || e.isElite) {
-      const bw = e.r * 2.2;
-      ctx.fillStyle = 'rgba(4,8,18,0.82)'; ctx.fillRect(e.x - bw / 2, e.y - e.r - 13, bw, 4.5);
+      const bw = Math.max(30, e.r * 2.2);
+      ctx.fillStyle = 'rgba(4,8,18,0.82)'; ctx.fillRect(e.x - bw / 2, hpTopY, bw, 4.5);
       ctx.fillStyle = e.isBoss ? '#ff1e56' : (e.isChallenge ? '#ffb800' : '#ff4d7d');
-      ctx.fillRect(e.x - bw / 2, e.y - e.r - 13, bw * clamp(e.hp / e.maxHp, 0, 1), 4.5);
+      ctx.fillRect(e.x - bw / 2, hpTopY, bw * clamp(e.hp / e.maxHp, 0, 1), 4.5);
     }
     if ((e.isElite || e.isChallenge) && !e.isBoss) {
       ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
       const lbl = e._affixLabel || (e._affixLabel = (e.isChallenge ? `★${e.name}` : e.affixes.map(a => GAME_DATA.ELITE_AFFIXES[a].name).join('·')));
       if (lbl) {
         ctx.strokeStyle = 'rgba(4,8,18,0.85)'; ctx.lineWidth = 3;
-        ctx.strokeText(lbl, e.x, e.y - e.r - 17);
+        ctx.strokeText(lbl, e.x, hpTopY - 4);
         ctx.fillStyle = e.isChallenge ? '#ffb800' : '#ffe66d';
-        ctx.fillText(lbl, e.x, e.y - e.r - 17);
+        ctx.fillText(lbl, e.x, hpTopY - 4);
       }
     }
     let dotX = e.x - 12;
@@ -9253,8 +9704,15 @@ function getFlamePaletteSprites(pal) {
     }
   }
 
-  // 7. 友方浮游炮与环绕光刃
-  const summonSprs = [ART_ENGINE.get('char_ds_maid'), ART_ENGINE.get('char_ds_winter1'), ART_ENGINE.get('char_ds_winter2'), ART_ENGINE.get('char_ds_work')].filter(Boolean);
+  // 7. 友方召唤物严格分工：冻结限定12A/12B冬装小肥鱼(雪花弹)、其余远程14工牌工作服(蓝鲸弹)、近战环绕DeepSeek娘(鲸尾横扫/冲撞)
+  const isFreezeSummonMode = !!(
+    (p.weapons.float_turret && p.weapons.float_turret.evo3 === 'cryo_turret') ||
+    (p.weapons.tesla_tower && p.weapons.tesla_tower.evo3 === 'frost_coil') ||
+    p.weapons.frost_nova_orb || p.relics.frostCore
+  );
+  const freezeSummonSprs = [ART_ENGINE.get('char_ds_winter1'), ART_ENGINE.get('char_ds_winter2')].filter(Boolean);
+  const workSummonSpr = ART_ENGINE.get('char_ds_work');
+  const meleeDsSpr = ART_ENGINE.get('char_ds_maid');
   const turretSpr = ART_ENGINE.get('turret');
   const bladeSpr = ART_ENGINE.get('orbit_blade');
   if (p.weapons.float_turret && p.weapons.float_turret.evo6 === 'orbital_grid' && state.turrets.length >= 2) {
@@ -9267,9 +9725,12 @@ function getFlamePaletteSprites(pal) {
   for (let ti = 0; ti < state.turrets.length; ti++) {
     const t = state.turrets[ti];
     ctx.save(); ctx.translate(t.x, t.y);
-    const sImg = summonSprs.length ? summonSprs[ti % summonSprs.length] : null;
+    const sImg = isFreezeSummonMode
+      ? (freezeSummonSprs.length ? freezeSummonSprs[ti % freezeSummonSprs.length] : workSummonSpr)
+      : (workSummonSpr || freezeSummonSprs[0]);
     if (sImg) {
-      ctx.fillStyle = 'rgba(0,240,255,0.22)'; ctx.beginPath(); ctx.arc(0, 6, 17, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = isFreezeSummonMode ? 'rgba(124,232,255,0.28)' : 'rgba(78,168,222,0.24)';
+      ctx.beginPath(); ctx.arc(0, 6, 17, 0, Math.PI * 2); ctx.fill();
       drawWalkingChibi(sImg, 60, state.time * 11 + ti * 1.9, true, false);
     } else {
       ctx.rotate(state.time * 3);
@@ -9279,12 +9740,34 @@ function getFlamePaletteSprites(pal) {
     ctx.restore();
   }
   if (p.weapons.orbit_blade && p.weapons.orbit_blade.blades) {
-    for (const bl of p.weapons.orbit_blade.blades) {
-      ctx.save(); ctx.translate(bl.x, bl.y); ctx.rotate(bl.a + Math.PI / 2);
-      if (bladeSpr) {
+    for (let bi = 0; bi < p.weapons.orbit_blade.blades.length; bi++) {
+      const bl = p.weapons.orbit_blade.blades[bi];
+      ctx.save(); ctx.translate(bl.x, bl.y);
+      if (meleeDsSpr) {
+        const moveDir = Math.cos(bl.a + Math.PI / 2) >= 0 ? -1 : 1;
+        const atkPulse = Math.pow(Math.max(0, Math.sin(state.time * 8.5 + bi * 1.6)), 2);
+        const isTailSweep = (bi % 2 === 0);
+        if (isTailSweep && atkPulse > 0.35) {
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = 'rgba(92, 225, 255, 0.85)'; ctx.lineWidth = 4.5;
+          ctx.beginPath(); ctx.arc(0, 0, bl.r * 1.55, bl.a - 0.65, bl.a + 0.95); ctx.stroke();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(0, 0, bl.r * 1.35, bl.a - 0.5, bl.a + 0.8); ctx.stroke();
+          ctx.restore();
+        } else if (!isTailSweep && atkPulse > 0.35) {
+          ctx.save(); ctx.globalCompositeOperation = 'lighter';
+          ctx.strokeStyle = 'rgba(0, 240, 255, 0.82)'; ctx.lineWidth = 3.2;
+          ctx.beginPath(); ctx.arc(0, 0, bl.r * (0.95 + atkPulse * 0.5), 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
+        ctx.translate((!isTailSweep ? atkPulse * 6 : 0) * (-moveDir), 0);
+        drawWalkingChibi(meleeDsSpr, 54, state.time * 14 + bi, true, moveDir);
+      } else if (bladeSpr) {
+        ctx.rotate(bl.a + Math.PI / 2);
         const s = bl.r * 2.5;
         ctx.drawImage(bladeSpr, -s / 2, -s / 2, s, s);
       } else {
+        ctx.rotate(bl.a + Math.PI / 2);
         ctx.strokeStyle = '#ff2a85'; ctx.fillStyle = 'rgba(255, 42, 133, 0.32)'; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.moveTo(bl.r, 0); ctx.lineTo(-bl.r * 0.6, bl.r * 0.55); ctx.lineTo(-bl.r * 0.3, 0); ctx.lineTo(-bl.r * 0.6, -bl.r * 0.55); ctx.closePath();
         ctx.fill(); ctx.stroke();
@@ -9428,7 +9911,15 @@ function getFlamePaletteSprites(pal) {
   ctx.globalCompositeOperation = 'lighter';
   for (const pr of state.projectiles) {
     if (Math.abs(pr.x - state.cam.x) > cullW || Math.abs(pr.y - state.cam.y) > cullH) continue;
-    if (pr.kind === 'saw') {
+    if (pr.kind === 'summon_fx') {
+      const sSpr = ART_ENGINE.get(pr.sprKey);
+      if (sSpr) {
+        const sAng = pr.sprKey === 'proj_ds_snowflake' ? state.time * 7 : Math.atan2(pr.vy || 0, pr.vx || 1);
+        ctx.save(); ctx.translate(pr.x, pr.y); ctx.rotate(sAng);
+        if (pr.sprKey === 'proj_ds_whale') ctx.scale(Math.cos(sAng) >= 0 ? -1 : 1, 1);
+        ctx.drawImage(sSpr, -14, -14, 28, 28); ctx.restore();
+      }
+    } else if (pr.kind === 'saw') {
       ctx.save(); ctx.translate(pr.x, pr.y); ctx.rotate(pr.sawSpin || state.time * 16);
       ctx.strokeStyle = pr.color; ctx.fillStyle = pr.color + '44'; ctx.lineWidth = 2.4;
       ctx.beginPath();

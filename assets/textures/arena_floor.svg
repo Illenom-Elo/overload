@@ -1,12 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
-  <rect x="8" y="8" width="104" height="104" rx="18" fill="#171b3b" fill-opacity="0.24" stroke="#6ee7ff" stroke-opacity="0.16" stroke-width="1.6"/>
-  <rect x="128" y="8" width="104" height="104" rx="18" fill="#1b183d" fill-opacity="0.22" stroke="#ff8fd8" stroke-opacity="0.14" stroke-width="1.6"/>
-  <rect x="8" y="128" width="104" height="104" rx="18" fill="#1b183d" fill-opacity="0.22" stroke="#ff8fd8" stroke-opacity="0.14" stroke-width="1.6"/>
-  <rect x="128" y="128" width="104" height="104" rx="18" fill="#171b3b" fill-opacity="0.24" stroke="#6ee7ff" stroke-opacity="0.16" stroke-width="1.6"/>
-  <!-- Cute 4-point anime star markers at intersections -->
-  <path d="M120 112 Q120 120 128 120 Q120 120 120 128 Q120 120 112 120 Q120 120 120 112 Z" fill="#80f5ff" fill-opacity="0.34"/>
-  <path d="M60 56 Q60 60 64 60 Q60 60 60 64 Q60 60 56 60 Q60 60 60 56 Z" fill="#ffb3e6" fill-opacity="0.26"/>
-  <path d="M180 176 Q180 180 184 180 Q180 180 180 184 Q180 180 176 180 Q180 180 180 176 Z" fill="#80f5ff" fill-opacity="0.26"/>
-  <circle cx="120" cy="0" r="2.2" fill="#80f5ff" fill-opacity="0.28"/>
-  <circle cx="0" cy="120" r="2.2" fill="#ffb3e6" fill-opacity="0.28"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <path d="M 160 0 L 0 0 0 160" fill="none" stroke="rgba(130, 165, 235, 0.055)" stroke-width="1"/>
+  <path d="M 76 80 L 84 80 M 80 76 L 80 84" stroke="rgba(165, 200, 255, 0.14)" stroke-width="1"/>
+  <circle cx="0" cy="0" r="1.4" fill="rgba(170, 210, 255, 0.18)"/>
+  <circle cx="38" cy="118" r="0.9" fill="rgba(210, 225, 255, 0.14)"/>
+  <circle cx="126" cy="42" r="0.8" fill="rgba(165, 195, 255, 0.12)"/>
 </svg>
