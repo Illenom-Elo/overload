@@ -1,17 +1,18 @@
 # 无限超载
 
-单文件 HTML 页（赛博霓虹肉鸽割草），外加一支零依赖的数据回传服务 `server_telemetry.js`。
+赛博霓虹肉鸽割草页（`index.html` 单页 + `assets/` 外置素材），外加一支零依赖的数据回传服务 `server_telemetry.js`。
 
 ## 线上
 
 - 页面：https://dshwake.ltd/overload/
-- 服务器每 12 分钟从本仓 `main` 分支 ff-only 拉取并发布（systemd timer `site-mirror-overload.timer`）
+- 服务器每 12 分钟从本仓 `main` 分支拉取并发布（systemd timer `site-mirror-overload.timer`）
+- 同步方式是**硬同步**（`git fetch` + `git checkout -B main origin/main`），不是 ff-only 校验；远端历史被重写也能跟上
 - 服务器不持有写权限，代码方向固定为：本仓 → 服务器
 - 发布目录：`/srv/taskshop/_sites/www/overload/`，`.mirrored-at` 记录同步时间与 commit
 
 ## 更新流程
 
-1. 改 `index.html` 或 `server_telemetry.js`，提交到 `main`
+1. 改 `index.html`、`assets/` 或 `server_telemetry.js`，提交到 `main`
 2. 推送到本仓
 3. 12 分钟内服务器自动同步
 4. **改了 `server_telemetry.js` 必须重启服务**（镜像只换文件，Node 进程仍是旧代码）：
@@ -21,6 +22,25 @@
    systemctl is-active overload-telemetry
    tail -2 /var/lib/overload-data/server.log   # 应出现 listening 行与新配置回显
    ```
+
+## 外置素材
+
+美术资源走 `assets/` 目录，页面启动时由内置加载器并发拉取（美术包 v2.0.0 / Cyberpunk Neon Overdrive）：
+
+```
+assets/
+  manifest.json          # 键 → 路径清单，供人工/工具核对
+  ui/title_hero.webp     # 首页英雄横幅（CSS background）
+  bg/cyber_nebula.webp   # 背景星云
+  textures/arena_floor.svg
+  sprites/*.svg          # 玩家 3 形态、6 杂兵、4 Boss、8 拾取物、炮塔/棱晶/环刃
+```
+
+- 加载器真源是 `index.html` 里的 `ASSET_PATHS`（26 项），**加素材要同时改 `ASSET_PATHS` 和 `manifest.json`**
+- 路径全为相对路径，页面挂在 `/overload/` 子路径下可直接用
+- 任一图 `onerror` 会计入失败数；全部失败时自动回落到 `procedural_canvas2d` 内置画法，页面不会白屏
+- 手动切回内置美术：`localStorage.setItem('overload_art_fallback','1')` 后刷新；清除该键即恢复外置
+- 首页横幅右下角有美术状态角标，显示 `外置高清美术 (n/26)` 或兜底提示
 
 ## 数据回传服务
 
