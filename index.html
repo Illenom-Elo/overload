@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>无限超载 V1.03 — 赛博霓虹肉鸽割草</title>
+<title>无限超载 V1.04 — 赛博霓虹肉鸽割草</title>
 <style>
 :root {
   --bg: #05070d;
@@ -1063,7 +1063,7 @@ html, body {
 
 <script>
 /* ============================================================================
- * 1. GAME_DATA — 数据驱动核心配置中心 (难度/暗金/盲盒/10诅咒/6试炼/22武器/33组合/11对互斥)
+ * 1. GAME_DATA — 数据驱动核心配置中心 (难度/暗金/盲盒/10诅咒/6试炼/22武器/44组合/11对互斥)
  * ============================================================================ */
 const GAME_DATA = {
   VIEWS: [
@@ -1831,7 +1831,7 @@ const GAME_DATA = {
     { id: 'pc_regen_shred',      name: '量子穿甲护盾', req: ['p_shd_regen',   'p_armor_shred'],color: '#00e5ff', desc: '全伤+16%，护盾上限+20%，对破甲目标伤再+12%', b: { dmg: 0.16, shdPct: 0.20 } },
     { id: 'pc_thorns_elem',      name: '元素高压反震', req: ['p_thorns_aura', 'p_elem_master'],color: '#ff9f1c', desc: '异常伤害+35%，全局减伤评级+26', b: { status: 35, dr: 26 } },
     { id: 'pc_berserk_boss',     name: '绝境猎杀脉动', req: ['p_berserk_pulse','p_boss_shred'],color: '#ff3355', desc: '全伤+20%，攻速评级+35，高压攻坚特化', b: { dmg: 0.20, as: 35 } },
-    { id: 'pc_summon_cd',        name: '同频量子指挥', req: ['p_summon_sync', 'p_cd_surge'],   color: '#ffb800', desc: '冷却评级+35，召唤伤害额外+25%，异能+10%', b: { cdr: 35, enPct: 10, dmg: 0.14 } },
+    { id: 'pc_summon_cd',        name: '同频量子指挥', req: ['p_summon_sync', 'p_cd_surge'],   color: '#ffb800', desc: '冷却评级+35，异能+10%，全伤+14%', b: { cdr: 35, enPct: 10, dmg: 0.14 } },
     { id: 'pc_gold_frost',       name: '极寒黄金矿脉', req: ['p_gold_power',  'p_frost_vuln'], color: '#7ce8ff', desc: '全伤+18%，异常伤害+28%，暴伤评级+30', b: { dmg: 0.18, status: 28, cd: 30 } },
     { id: 'pc_overclock_shatter',name: '超载碎冰矩阵', req: ['p_fp',          'p_shatter'],    color: '#7ce8ff', desc: '全伤+18%，异常伤害+30%，暴击评级+24', b: { dmg: 0.18, status: 30, cr: 24 } }
   ],
@@ -2184,7 +2184,7 @@ const GAME_DATA = {
     }
   ],
 
-  /* 11 对主动武器互斥协议 + 33 组武器羁绊组合技（覆盖全部 22 把武器，每把固定 3 组羁绊） */
+  /* 11 对主动武器互斥协议 + 44 组武器羁绊组合技（覆盖全部 22 把武器，每把固定 4 组羁绊，0 互斥冲突） */
   WEAPON_EXCLUSIONS: [
     ['blood_reaver', 'void_scythe'],     // 献祭血刃 ⇄ 虚空死神镰
     ['chain_arc', 'tesla_coil'],         // 连锁电弧 ⇄ 特斯拉雷塔
@@ -2249,11 +2249,11 @@ const GAME_DATA = {
   MILESTONES: [50, 120, 240, 400, 620, 900, 1250],
 
   META_UPGRADES: [
-    { id: 'meta_fp',         name: '火力基因超频', max: 100, baseCost: 30,  step: 45,  growth: 1.15, desc: '每级开局永久 +8 火力，且全局火力百分比 +2.5%' },
-    { id: 'meta_ag',         name: '迅捷神经突触', max: 100, baseCost: 30,  step: 45,  growth: 1.15, desc: '每级开局永久 +8 迅捷，且全局迅捷百分比 +2.5%' },
-    { id: 'meta_en',         name: '异能谐振芯片', max: 100, baseCost: 30,  step: 45,  growth: 1.15, desc: '每级开局永久 +8 异能，且全局异能百分比 +2.5%' },
-    { id: 'meta_hp',         name: '基因装甲矩阵', max: 100, baseCost: 35,  step: 50,  growth: 1.15, desc: '每级开局最大生命 +65，且最大生命上限 +4.5%、减伤评级 +4' },
-    { id: 'meta_dmg',        name: '终极超载核芯', max: 100, baseCost: 60,  step: 80,  growth: 1.16, desc: '每级永久提供 +5% 独立全局总伤害（Lv.100 达 +500%）' },
+    { id: 'meta_fp',         name: '火力基因超频', max: 100, baseCost: 30,  step: 45,  growth: 1.15, desc: '每级满解放 +8 火力与 +2.5% 全局火力（S1 生效15% → S80 满100%）' },
+    { id: 'meta_ag',         name: '迅捷神经突触', max: 100, baseCost: 30,  step: 45,  growth: 1.15, desc: '每级满解放 +8 迅捷与 +2.5% 全局迅捷（S1 生效15% → S80 满100%）' },
+    { id: 'meta_en',         name: '异能谐振芯片', max: 100, baseCost: 30,  step: 45,  growth: 1.15, desc: '每级满解放 +8 异能与 +2.5% 全局异能（S1 生效15% → S80 满100%）' },
+    { id: 'meta_hp',         name: '基因装甲矩阵', max: 100, baseCost: 35,  step: 50,  growth: 1.15, desc: '每级满解放 +65 生命、+4.5% 生命上限与 +4 减伤评级（随关卡解放）' },
+    { id: 'meta_dmg',        name: '终极超载核芯', max: 100, baseCost: 60,  step: 80,  growth: 1.16, desc: '每级满解放 +5% 独立全局总伤（Lv.100 满解放达 +500%，随关卡解放）' },
     { id: 'meta_boss_slayer',name: '弑神猎手协议', max: 60,  baseCost: 90,  step: 110, growth: 1.17, desc: '每级对精英与 Boss 独立伤害 +4.5%，专克深层限时与 N5' },
     { id: 'meta_artifact',   name: '神器超维共鸣', max: 60,  baseCost: 95,  step: 120, growth: 1.17, desc: '每级所有融合神器与武器组合技独立伤害 +5%' },
     { id: 'meta_crit_cap',   name: '超暴临界基因', max: 40,  baseCost: 85,  step: 110, growth: 1.18, desc: '每级暴击率 +3.5%、暴伤评级 +10，助你直冲 4重/5重超暴' },
@@ -2362,7 +2362,7 @@ function getFusionArchetype(fw) {
   const has = id => r.includes(id);
   if (has('frost_nova_orb') || has('venom_spitter')) return 'frost_venom';
   if (has('prism_laser') || has('chain_arc') || has('plasma_nova')) return 'beam_arc';
-  if (has('orbit_blade') || has('gravity_saw') || has('blood_reaver')) return 'blade_saw';
+  if (has('orbit_blade') || has('phantom_chakram') || has('blood_reaver') || has('void_scythe')) return 'blade_saw';
   if (has('float_turret') || has('seeker_swarm')) return 'swarm';
   return 'general';
 }
@@ -6207,7 +6207,7 @@ function openFusionBranchModal(fw) {
     const has = id => r.includes(id);
     const isBeamArc = has('prism_laser') || has('chain_arc') || has('plasma_nova');
     const isFrostVenom = has('frost_nova_orb') || has('venom_spitter');
-    const isBladeSaw = has('orbit_blade') || has('gravity_saw') || has('blood_reaver');
+    const isBladeSaw = has('orbit_blade') || has('phantom_chakram') || has('blood_reaver') || has('void_scythe');
     const isSwarm = has('float_turret') || has('seeker_swarm');
     if (fw.lv === 3) {
       if (isFrostVenom) return [
@@ -8800,6 +8800,7 @@ function startGame(isResuming = false) {
   state.banishesLeft = 4 + initRerollGrant; state.banishedIds = new Set(); state.lockedChoice = null;
   state.bossTTKHistory = []; state.autoLogs = []; state.lastBossTTK = 0; state.lastStageSec = 0;
   state.rerollsUsed = 0; state.banishesUsed = 0; state.overloadBuys = 0; state.hitstop = 0; state.dmgFlash = 0; state.bossSpawnTime = 0; state._bossTimeoutEnded = false;
+  state._metaStartLvGranted = 0; state.pendingRelicPicks = 0; state.stageWeakenMult = 1; state.activeMapEvent = null; state.mapEventTimer = 18; state.comboCastCount = 0; state.lastDamageSource = '';
   state.activeCurses = []; state.allPickCount = 0;
   state.activeChallenges = []; state.challengeCds = {}; state.challengeTiers = {}; state.trialMarks = 0; state.riftStacks = 0; state.realmTier = 0; state.vaultGears = []; state.sacrificedUniques = new Set(); state.currentWaveTrait = null; state.nextWaveTrait = null; state._txSrcIdx = 0; state._txAffIdx = 0; state._txDstSlot = 'core'; state._txDstAffIdx = 0; state._oilWeaponId = null;
   state.noHitStreak = 0; state.streakBuffTimer = 0; state.milestoneIdx = 0; state.milestoneTarget = GAME_DATA.MILESTONES[0];
@@ -8834,6 +8835,8 @@ function startGame(isResuming = false) {
     state._metaStartLvGranted = initGrant;
   }
   recalcPlayerStats();
+  state.player.hp = state.player.stats.maxHp;
+  state.player.shield = Math.min(state.player.stats.maxShield, Math.max(20, Math.round(state.player.stats.maxShield * 0.5)));
   state.cam.x = 0; state.cam.y = 0;
 
   document.querySelectorAll('.overlay, #lootModal').forEach(el => el.classList.remove('show'));
@@ -10314,16 +10317,18 @@ function confirmCursesAndStartNext(forceAll = false) {
     toast(`✦ 命运重随模块补发：重随/封印各 +${addR}！`, '#c77dff');
   }
   const totalStartLv = (state.meta?.lv?.meta_start_lv || 0);
-  if (totalStartLv > (state._metaStartLvGranted || 0) && state.stage % 3 === 0) {
-    state._metaStartLvGranted = (state._metaStartLvGranted || 0) + 1;
-    state.player.lv++; state.pendingLevelUps++;
-    toast(`✦ 先驱基因跃迁补发：免费升级 +1（已领 ${state._metaStartLvGranted}/${totalStartLv}）！`, '#c77dff');
+  const startLvSteps = Math.floor(state.stage / 3) - Math.floor(prevStage / 3);
+  if (totalStartLv > (state._metaStartLvGranted || 0) && startLvSteps > 0) {
+    const addLv = Math.min(startLvSteps, totalStartLv - (state._metaStartLvGranted || 0));
+    state._metaStartLvGranted = (state._metaStartLvGranted || 0) + addLv;
+    state.player.lv += addLv; state.pendingLevelUps += addLv;
+    toast(`✦ 先驱基因跃迁补发：免费升级 +${addLv}（已领 ${state._metaStartLvGranted}/${totalStartLv}）！`, '#c77dff');
   }
-  if (state.stage === 10 || state.stage === 30 || state.stage === 60 || state.stage === 80) {
+  if ([10, 30, 60, 80].some(m => prevStage < m && state.stage >= m)) {
     toast(`✦ 局外基因库解放率提升至 ${Math.round(getMetaUnlockRatio() * 100)}%！`, '#c77dff');
   }
   state.stageProgress = 0; state.stageGoal = calcStageGoal(state.stage); state.stageStartTime = state.time;
-  state.currentWaveTrait = state.nextWaveTrait; state.nextWaveTrait = null; saveRunState();
+  state.currentWaveTrait = state.nextWaveTrait; state.nextWaveTrait = null;
   state.bossSpawned = false; state.bossDefeated = false; state.marketAutoTimer = 0;
   state.enemies = []; state.enemyBullets = []; state.spawnTimer = 0.2; state.eliteTimer = 12; state.stageWeakenMult = 1;
   if (!state.player.relics.glassCannon && !state.player.relics.bloodOath) healPlayer(state.player.stats.maxHp * 0.35);
@@ -10332,6 +10337,7 @@ function confirmCursesAndStartNext(forceAll = false) {
   if (state.player.nextStageBuff.invuln > 0) state.player.invuln = Math.max(state.player.invuln, state.player.nextStageBuff.invuln);
   state.player.nextStageBuff = { dmg: 0, spd: 0, status: 0, invuln: 0 };
   recalcPlayerStats();
+  saveRunState();
 
   document.getElementById('btnMarket').style.display = 'none';
   document.getElementById('stageClearBanner').classList.remove('active');
@@ -10869,7 +10875,7 @@ function openBuildModal() {
 const ANALYTICS_CONFIG = {
   endpoint: '/overload/api/telemetry',   // 同源数据回传地址（Nginx反代至分析服务）
   cloudSaveUrl: '/overload/api/save',    // 可选云存档接口
-  version: 'V1.03',
+  version: 'V1.04',
   maxQueue: 25
 };
 const UID_KEY = 'neon_overdrive_uid_v1';
@@ -10988,7 +10994,7 @@ function importSaveCode(rawCode) {
     const bundle = JSON.parse(decodeURIComponent(escape(atob(code))));
     if (!bundle || !bundle.schema) throw new Error('无效存档格式');
     if (bundle.uid) _cacheSet(UID_KEY, bundle.uid);
-    if (bundle.meta) { state.meta = bundle.meta; saveMeta(); }
+    if (bundle.meta && typeof bundle.meta === 'object') { const cleanLv = {}; for (const [mk, mv] of Object.entries(bundle.meta.lv || {})) { if (typeof mv === 'number' && Number.isFinite(mv) && mv >= 0) cleanLv[mk] = Math.floor(mv); } state.meta = { shards: (typeof bundle.meta.shards === 'number' && Number.isFinite(bundle.meta.shards) && bundle.meta.shards >= 0) ? Math.floor(bundle.meta.shards) : 0, lv: cleanLv }; saveMeta(); }
     if (bundle.settings) { state.settings = { ...state.settings, ...bundle.settings }; saveSettings(); }
     if (bundle.history) _cacheSet(HISTORY_KEY, JSON.stringify(bundle.history));
     if (bundle.run) _cacheSet(RUN_SAVE_KEY, JSON.stringify(bundle.run));
@@ -11033,7 +11039,7 @@ function saveRunState() {
       pendingRelicPicks: state.pendingRelicPicks || 0, banishesLeft: state.banishesLeft ?? 4,
       banishedIds: [...(state.banishedIds || [])], lockedChoice: state.lockedChoice || null,
       rerollsUsed: state.rerollsUsed || 0, banishesUsed: state.banishesUsed || 0, overloadBuys: state.overloadBuys || 0,
-      bossTTKHistory: (state.bossTTKHistory || []).slice(-10), metaRerollGranted: state._metaRerollGranted || 0,
+      bossTTKHistory: (state.bossTTKHistory || []).slice(-10), metaRerollGranted: state._metaRerollGranted || 0, metaStartLvGranted: state._metaStartLvGranted || 0,
       bossSnap: (() => { const b = (state.enemies || []).find(e => e.isBoss && !e.dead); return b ? { archId: b.archId, hp: b.hp, maxHp: b.maxHp, shield: b.shield, maxShield: b.maxShield, phase: b.phase, eSkills: b.eSkills, x: b.x, y: b.y } : null; })(),
       dmgBreakdown: state.dmgBreakdown || {}, pendingLevelUps: state.pendingLevelUps || 0,
       player: {
@@ -11091,7 +11097,8 @@ function resumeSavedRun() {
   state.rerollsUsed = snap.rerollsUsed || 0; state.banishesUsed = snap.banishesUsed || 0; state.overloadBuys = snap.overloadBuys || 0;
   state.bossTTKHistory = Array.isArray(snap.bossTTKHistory) ? snap.bossTTKHistory.slice(-10) : [];
   state._metaRerollGranted = snap.metaRerollGranted || state._metaRerollGranted || 0;
-  state.dmgBreakdown = {}; state.dmgWindow = {}; state.peakDps = 0; state._dmgPanelLastT = -99; for (const [dk, dv] of Object.entries(snap.dmgBreakdown || {})) recordDmg(dk, dv); state.pendingLevelUps = snap.pendingLevelUps || 0;
+  state._metaStartLvGranted = snap.metaStartLvGranted ?? Math.min((state.meta?.lv?.meta_start_lv || 0), 3 + Math.floor((state.stage || 1) / 3));
+  state.dmgBreakdown = {}; state.dmgWindow = {}; state.peakDps = 0; state._dmgPanelLastT = -99; for (const [dk, dv] of Object.entries(snap.dmgBreakdown || {})) { if (Number.isFinite(dv) && dv > 0) { const k = String(dk || '未知').replace(/\s+Lv\.\d+$/, ''); state.dmgBreakdown[k] = (state.dmgBreakdown[k] || 0) + dv; } } state.pendingLevelUps = snap.pendingLevelUps || 0;
 
   const sp = snap.player, p = state.player;
   p.lv = sp.lv; p.xp = sp.xp; p.xpNext = sp.xpNext;
