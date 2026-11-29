@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="b1Hull" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1e0610"/>
+      <stop offset="55%" stop-color="#6e0d2a"/>
+      <stop offset="100%" stop-color="#ff1e56"/>
+    </linearGradient>
+    <radialGradient id="b1Core" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="40%" stop-color="#ff8fa8"/>
+      <stop offset="80%" stop-color="#ff1e56"/>
+      <stop offset="100%" stop-color="#4a0518"/>
+    </radialGradient>
+    <filter id="gb1"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <!-- Sweeping outer fortress wings -->
+  <path d="M180 128 L124 22 L42 46 L68 96 L28 128 L68 160 L42 210 L124 234 Z" fill="#170712" stroke="#ff1e56" stroke-width="4.5" stroke-linejoin="round"/>
+  <!-- Twin fan-array emitter banks -->
+  <path d="M126 36 L196 58 L172 88 L112 70 Z" fill="url(#b1Hull)" stroke="#ff7597" stroke-width="2.5"/>
+  <path d="M126 220 L196 198 L172 168 L112 186 Z" fill="url(#b1Hull)" stroke="#ff7597" stroke-width="2.5"/>
+  <!-- Emitter barrels -->
+  <g stroke="#ffd6e0" stroke-width="3.5" stroke-linecap="round" filter="url(#gb1)">
+    <line x1="178" y1="62" x2="214" y2="54"/>
+    <line x1="184" y1="76" x2="222" y2="74"/>
+    <line x1="178" y1="194" x2="214" y2="202"/>
+    <line x1="184" y1="180" x2="222" y2="182"/>
+  </g>
+  <!-- Central armored octagon citadel -->
+  <polygon points="222,128 182,78 106,78 66,128 106,178 182,178" fill="url(#b1Hull)" stroke="#ff9ebb" stroke-width="3.5"/>
+  <polygon points="196,128 168,94 114,94 86,128 114,162 168,162" fill="#14050c" stroke="#ff1e56" stroke-width="2.5"/>
+  <!-- Energy conduits -->
+  <path d="M54 58 L108 98 M54 198 L108 158 M44 128 L86 128" stroke="#ff3366" stroke-width="3" filter="url(#gb1)"/>
+  <!-- Reactor core -->
+  <circle cx="144" cy="128" r="28" fill="url(#b1Core)" stroke="#ffffff" stroke-width="2.5" filter="url(#gb1)"/>
+  <circle cx="154" cy="128" r="10" fill="#ffffff"/>
+</svg>

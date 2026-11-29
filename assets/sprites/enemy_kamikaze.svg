@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="kbCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#ffe66d"/>
+      <stop offset="100%" stop-color="#ff5400"/>
+    </radialGradient>
+    <filter id="g2"><feGaussianBlur stdDeviation="2.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <!-- Jagged warhead fins -->
+  <path d="M116 64 L28 20 L44 50 L18 64 L44 78 L28 108 Z" fill="#211208" stroke="#ff9f1c" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Hazard chevrons -->
+  <path d="M54 42 L70 50 L54 58 M54 86 L70 78 L54 70" fill="none" stroke="#ffb800" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Exposed unstable fission core -->
+  <circle cx="66" cy="64" r="18" fill="#ff5400" fill-opacity="0.35" stroke="#ff9f1c" stroke-width="2" filter="url(#g2)"/>
+  <circle cx="66" cy="64" r="11" fill="url(#kbCore)" filter="url(#g2)"/>
+  <!-- Nose spike -->
+  <path d="M94 64 L118 64" stroke="#fff3c4" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

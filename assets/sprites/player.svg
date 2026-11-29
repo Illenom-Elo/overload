@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="hull" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#08182e"/>
+      <stop offset="55%" stop-color="#0e4d7a"/>
+      <stop offset="100%" stop-color="#9cf2ff"/>
+    </linearGradient>
+    <linearGradient id="wing" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#08182e"/>
+      <stop offset="100%" stop-color="#0e4d7a"/>
+    </linearGradient>
+    <radialGradient id="canopy" cx="55%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#72efdd"/>
+      <stop offset="100%" stop-color="#00f0ff"/>
+    </radialGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <!-- Swept outer wings -->
+  <path d="M84 64 L54 34 L18 14 L30 44 L16 54 L26 64 L16 74 L30 84 L18 114 L54 94 Z" fill="url(#wing)" stroke="#a8f9ff" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Wingtip rail pods -->
+  <rect x="20" y="13" width="24" height="6" rx="2" fill="#08182e" stroke="#00f0ff" stroke-width="1.5"/>
+  <rect x="20" y="109" width="24" height="6" rx="2" fill="#08182e" stroke="#00f0ff" stroke-width="1.5"/>
+  <circle cx="45" cy="16" r="2.6" fill="#fff" filter="url(#glow)"/>
+  <circle cx="45" cy="112" r="2.6" fill="#fff" filter="url(#glow)"/>
+  <!-- Wing energy veins -->
+  <path d="M56 38 L28 24 M56 90 L28 104" stroke="#00f0ff" stroke-width="2.4" stroke-linecap="round" filter="url(#glow)"/>
+  <!-- Twin rear thruster housings -->
+  <path d="M22 44 L38 42 L38 56 L22 54 Z" fill="#0b1324" stroke="#00f0ff" stroke-width="1.6"/>
+  <path d="M22 74 L38 72 L38 86 L22 84 Z" fill="#0b1324" stroke="#00f0ff" stroke-width="1.6"/>
+  <!-- Forward armored fuselage -->
+  <path d="M116 64 L82 46 L46 48 L32 64 L46 80 L82 82 Z" fill="url(#hull)" stroke="#a8f9ff" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Forward dual cannon barrels -->
+  <path d="M86 50 L106 53 L106 57 L84 56 Z" fill="#08182e" stroke="#00f0ff" stroke-width="1.2"/>
+  <path d="M86 78 L106 75 L106 71 L84 72 Z" fill="#08182e" stroke="#00f0ff" stroke-width="1.2"/>
+  <!-- Dorsal spine & panel seams -->
+  <path d="M40 64 L108 64" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.4"/>
+  <path d="M54 50 L62 64 L54 78" fill="none" stroke="#00f0ff" stroke-opacity="0.7" stroke-width="1.4"/>
+  <!-- Glowing holographic cockpit -->
+  <ellipse cx="76" cy="64" rx="16" ry="7.5" fill="url(#canopy)" stroke="#ffffff" stroke-width="1.5" filter="url(#glow)"/>
+  <ellipse cx="81" cy="62" rx="6" ry="2.2" fill="#ffffff" fill-opacity="0.85"/>
+  <!-- Reactor intake dot -->
+  <circle cx="48" cy="64" r="4.5" fill="#00f0ff" filter="url(#glow)"/>
+  <circle cx="48" cy="64" r="2.2" fill="#ffffff"/>
+</svg>

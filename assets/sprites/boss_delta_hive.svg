@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="b4Hull" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#241304"/>
+      <stop offset="55%" stop-color="#8a4b08"/>
+      <stop offset="100%" stop-color="#ffb800"/>
+    </linearGradient>
+    <radialGradient id="b4Core" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#ffe66d"/>
+      <stop offset="100%" stop-color="#ff6d00"/>
+    </radialGradient>
+    <filter id="gb4"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <!-- Heavy triangular carrier hull -->
+  <path d="M234 128 L54 24 L30 62 L58 104 L28 128 L58 152 L30 194 L54 232 Z" fill="url(#b4Hull)" stroke="#ffd166" stroke-width="4.2" stroke-linejoin="round"/>
+  <!-- Twin drone launch bays -->
+  <polygon points="154,94 82,58 72,88 134,112" fill="#170c04" stroke="#ff9f1c" stroke-width="2.4"/>
+  <polygon points="154,162 82,198 72,168 134,144" fill="#170c04" stroke="#ff9f1c" stroke-width="2.4"/>
+  <!-- Bay glow strips -->
+  <line x1="88" y1="74" x2="136" y2="96" stroke="#ffe66d" stroke-width="3.5" filter="url(#gb4)"/>
+  <line x1="88" y1="182" x2="136" y2="160" stroke="#ffe66d" stroke-width="3.5" filter="url(#gb4)"/>
+  <!-- Armor spine -->
+  <path d="M64 128 L220 128" stroke="#fff3c4" stroke-width="3"/>
+  <!-- Molten hive core -->
+  <polygon points="186,128 134,98 102,128 134,158" fill="#1a0d04" stroke="#ffb800" stroke-width="3"/>
+  <circle cx="142" cy="128" r="20" fill="url(#b4Core)" filter="url(#gb4)"/>
+  <circle cx="148" cy="128" r="8" fill="#ffffff"/>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="b2Hull" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#051c24"/>
+      <stop offset="50%" stop-color="#0c5c63"/>
+      <stop offset="100%" stop-color="#00ffd5"/>
+    </linearGradient>
+    <radialGradient id="b2Core" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#9bf6ff"/>
+      <stop offset="100%" stop-color="#00ffd5"/>
+    </radialGradient>
+    <filter id="gb2"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <!-- Outer hexagonal prism frame -->
+  <polygon points="228,128 178,41 78,41 28,128 78,215 178,215" fill="#061821" stroke="#00ffd5" stroke-width="4.5" stroke-linejoin="round"/>
+  <!-- Inner rotated counter-hexagon -->
+  <polygon points="128,36 208,82 208,174 128,220 48,174 48,82" fill="url(#b2Hull)" fill-opacity="0.72" stroke="#80ffea" stroke-width="2.5"/>
+  <!-- 6 Refractive laser mirror pylons -->
+  <g fill="#0c2d38" stroke="#00ffd5" stroke-width="2.5">
+    <circle cx="222" cy="128" r="12"/><circle cx="175" cy="47" r="12"/>
+    <circle cx="81" cy="47" r="12"/><circle cx="34" cy="128" r="12"/>
+    <circle cx="81" cy="209" r="12"/><circle cx="175" cy="209" r="12"/>
+  </g>
+  <g fill="#ffffff" filter="url(#gb2)">
+    <circle cx="222" cy="128" r="5"/><circle cx="175" cy="47" r="5"/>
+    <circle cx="81" cy="47" r="5"/><circle cx="34" cy="128" r="5"/>
+    <circle cx="81" cy="209" r="5"/><circle cx="175" cy="209" r="5"/>
+  </g>
+  <!-- Geometric prism facets -->
+  <path d="M128 36 L128 220 M48 82 L208 174 M208 82 L48 174" stroke="#00ffd5" stroke-opacity="0.5" stroke-width="2"/>
+  <!-- Core crystal -->
+  <polygon points="168,128 128,94 88,128 128,162" fill="url(#b2Core)" stroke="#ffffff" stroke-width="2.5" filter="url(#gb2)"/>
+  <circle cx="136" cy="128" r="9" fill="#ffffff"/>
+</svg>

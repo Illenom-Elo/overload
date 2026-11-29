@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="spCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#e0aaff"/>
+      <stop offset="100%" stop-color="#7b2cbf"/>
+    </radialGradient>
+    <filter id="g6"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <!-- Octagonal brood chassis -->
+  <polygon points="106,46 106,82 82,106 46,106 22,82 22,46 46,22 82,22" fill="#1b0d2e" stroke="#c77dff" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- 4 pulsing gestation pods -->
+  <circle cx="42" cy="42" r="10" fill="#5a189a" stroke="#e0aaff" stroke-width="2"/>
+  <circle cx="86" cy="42" r="10" fill="#5a189a" stroke="#e0aaff" stroke-width="2"/>
+  <circle cx="42" cy="86" r="10" fill="#5a189a" stroke="#e0aaff" stroke-width="2"/>
+  <circle cx="86" cy="86" r="10" fill="#5a189a" stroke="#e0aaff" stroke-width="2"/>
+  <circle cx="42" cy="42" r="4" fill="#f3d9ff"/><circle cx="86" cy="42" r="4" fill="#f3d9ff"/>
+  <circle cx="42" cy="86" r="4" fill="#f3d9ff"/><circle cx="86" cy="86" r="4" fill="#f3d9ff"/>
+  <!-- Neural connecting veins -->
+  <path d="M42 42 L86 86 M86 42 L42 86" stroke="#c77dff" stroke-opacity="0.65" stroke-width="2"/>
+  <!-- Central nucleus -->
+  <circle cx="64" cy="64" r="18" fill="url(#spCore)" stroke="#ffffff" stroke-width="1.8" filter="url(#g6)"/>
+  <circle cx="70" cy="64" r="6" fill="#3c096c"/>
+  <circle cx="72" cy="64" r="2.8" fill="#ffffff"/>
+</svg>

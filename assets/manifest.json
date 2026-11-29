@@ -1,0 +1,33 @@
+{
+  "version": "2.0.0",
+  "theme": "Cyberpunk Neon Overdrive",
+  "fallback": "procedural_canvas2d",
+  "assets": {
+    "ui_title_hero": "assets/ui/title_hero.webp",
+    "bg_cyber_nebula": "assets/bg/cyber_nebula.webp",
+    "tex_arena_floor": "assets/textures/arena_floor.svg",
+    "player": "assets/sprites/player.svg",
+    "player_overdrive": "assets/sprites/player_overdrive.svg",
+    "player_chrono": "assets/sprites/player_chrono.svg",
+    "enemy_swarmer": "assets/sprites/enemy_swarmer.svg",
+    "enemy_kamikaze": "assets/sprites/enemy_kamikaze.svg",
+    "enemy_sniper": "assets/sprites/enemy_sniper.svg",
+    "enemy_shield_guard": "assets/sprites/enemy_shield_guard.svg",
+    "enemy_healer_totem": "assets/sprites/enemy_healer_totem.svg",
+    "enemy_splitter_mother": "assets/sprites/enemy_splitter_mother.svg",
+    "boss_omega_fan": "assets/sprites/boss_omega_fan.svg",
+    "boss_sigma_prism": "assets/sprites/boss_sigma_prism.svg",
+    "boss_psi_gravity": "assets/sprites/boss_psi_gravity.svg",
+    "boss_delta_hive": "assets/sprites/boss_delta_hive.svg",
+    "turret": "assets/sprites/turret.svg",
+    "orbit_blade": "assets/sprites/orbit_blade.svg",
+    "prism_crystal": "assets/sprites/prism_crystal.svg",
+    "pickup_xp": "assets/sprites/pickup_xp.svg",
+    "pickup_gold": "assets/sprites/pickup_gold.svg",
+    "pickup_magnet": "assets/sprites/pickup_magnet.svg",
+    "pickup_essence": "assets/sprites/pickup_essence.svg",
+    "pickup_revive": "assets/sprites/pickup_revive.svg",
+    "pickup_shield": "assets/sprites/pickup_shield.svg",
+    "pickup_gear": "assets/sprites/pickup_gear.svg"
+  }
+}

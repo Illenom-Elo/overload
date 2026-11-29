@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <radialGradient id="b3Void" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#05010a"/>
+      <stop offset="55%" stop-color="#240046"/>
+      <stop offset="82%" stop-color="#b84dff"/>
+      <stop offset="100%" stop-color="#e0aaff"/>
+    </radialGradient>
+    <filter id="gb3"><feGaussianBlur stdDeviation="4.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <!-- 4 Curved magnetic containment claws -->
+  <g fill="#160726" stroke="#c77dff" stroke-width="3.5" stroke-linejoin="round">
+    <path d="M128 22 C188 22 226 62 232 110 L198 110 C192 78 166 54 128 52 Z"/>
+    <path d="M234 128 C234 188 194 226 146 232 L146 198 C178 192 202 166 204 128 Z"/>
+    <path d="M128 234 C68 234 30 194 24 146 L58 146 C64 178 90 202 128 204 Z"/>
+    <path d="M22 128 C22 68 62 30 110 24 L110 58 C78 64 54 90 52 128 Z"/>
+  </g>
+  <!-- Accretion energy ring -->
+  <circle cx="128" cy="128" r="68" fill="none" stroke="#e0aaff" stroke-width="4" stroke-dasharray="28 12" filter="url(#gb3)"/>
+  <circle cx="128" cy="128" r="54" fill="url(#b3Void)" stroke="#ffffff" stroke-width="2" filter="url(#gb3)"/>
+  <!-- Singularity eye -->
+  <circle cx="128" cy="128" r="24" fill="#040008" stroke="#e0aaff" stroke-width="3"/>
+  <circle cx="140" cy="128" r="7" fill="#ffffff" filter="url(#gb3)"/>
+</svg>

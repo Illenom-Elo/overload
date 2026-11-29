@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs><filter id="pxp"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <polygon points="32,6 52,32 32,58 12,32" fill="#00d68f" stroke="#b8ffe5" stroke-width="2.5" filter="url(#pxp)"/>
+  <polygon points="32,16 42,32 32,48 22,32" fill="#eafff6"/>
+</svg>
