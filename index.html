@@ -2358,7 +2358,7 @@ const GAME_DATA = {
 
   BOSS_ARCHETYPES: [
     { id: 'omega_fan',   name: 'Ω-扇幕守卫',   color: '#ff1e56', shape: 'boss', skills: ['boss_fan', 'boss_bomb', 'dash'] },
-    { id: 'sigma_prism', name: 'Σ-棱镜矩阵',   color: '#00ffd5', shape: 'hex',  skills: ['boss_cross_laser', 'boss_summon', 'boss_fan'] },
+    { id: 'sigma_prism', name: 'Σ-棱镜矩阵',   color: '#00ffd5', shape: 'hex',  skills: ['boss_cross_laser', 'boss_bomb', 'boss_summon'] },
     { id: 'psi_gravity', name: 'Ψ-引力吞噬者', color: '#b84dff', shape: 'oct',  skills: ['boss_pull_nova', 'boss_bomb', 'dash'] },
     { id: 'delta_hive',  name: 'Δ-裂变蜂母',   color: '#ff9f1c', shape: 'tri',  skills: ['boss_swarm_burst', 'boss_summon', 'boss_fan'] }
   ],
@@ -5097,16 +5097,18 @@ function updateWeapons(dt) {
       const count = cfg.count + Math.floor((w.lv - 1) / 2) + s.tags.projCount + (w.evo3 === 'scatter_arc' ? 2 : 0) + (w.evo9 === 'omega_barrage' ? 3 : 0);
       const dmg = (cfg.baseDmg + (w.lv - 1) * 7) * s.dmgMult * (w.evo6 === 'rail_overload' ? 1.95 : 1) * (w.evo9 === 'hyper_rail' ? 1.65 : 1);
       const spread = count > 1 ? 0.14 : 0;
+      const pCol = w.evo3 === 'cryo_slug' ? '#7ce8ff' : cfg.color;
+      if (state.zones.length < 44) state.zones.push({ kind: 'muzzle_blast', x: p.x, y: p.y, r: 28, ang: aim, spread: 0.32, color: pCol, life: 0.09, maxLife: 0.09 });
       for (let i = 0; i < count; i++) {
         const a = aim + (i - (count - 1) / 2) * spread;
         state.projectiles.push({
-          kind: 'bullet', x: p.x, y: p.y, vx: Math.cos(a) * cfg.speed, vy: Math.sin(a) * cfg.speed,
-          dmg, source: cfg.name, r: w.evo6 === 'rail_overload' ? 9 : 5, color: w.evo3 === 'cryo_slug' ? '#7ce8ff' : cfg.color, life: 1.15, pierce: cfg.pierce + Math.floor(w.lv / 3) + (w.evo3 === 'cryo_slug' ? 2 : 0) + (w.evo9 === 'omega_barrage' ? 3 : (w.evo9 === 'hyper_rail' ? 9 : 0)),
+          kind: 'bullet', vfx: 'pulse', x: p.x, y: p.y, vx: Math.cos(a) * cfg.speed, vy: Math.sin(a) * cfg.speed,
+          dmg, source: cfg.name, r: w.evo6 === 'rail_overload' ? 10 : 6.5, color: pCol, life: 1.15, pierce: cfg.pierce + Math.floor(w.lv / 3) + (w.evo3 === 'cryo_slug' ? 2 : 0) + (w.evo9 === 'omega_barrage' ? 3 : (w.evo9 === 'hyper_rail' ? 9 : 0)),
           hitSet: new Set(), weaponState: w
         });
       }
       if (w.evo9 === 'omega_barrage' && w.shots % 5 === 0) {
-        for (let k = 0; k < 8; k++) { const ra = (Math.PI * 2 * k) / 8; state.projectiles.push({ kind: 'bullet', x: p.x, y: p.y, vx: Math.cos(ra) * cfg.speed, vy: Math.sin(ra) * cfg.speed, dmg: dmg * 0.75, source: cfg.name, r: 5, color: '#00f0ff', life: 0.95, pierce: 2, hitSet: new Set(), weaponState: w }); }
+        for (let k = 0; k < 8; k++) { const ra = (Math.PI * 2 * k) / 8; state.projectiles.push({ kind: 'bullet', vfx: 'pulse', x: p.x, y: p.y, vx: Math.cos(ra) * cfg.speed, vy: Math.sin(ra) * cfg.speed, dmg: dmg * 0.75, source: cfg.name, r: 6.5, color: '#00f0ff', life: 0.95, pierce: 2, hitSet: new Set(), weaponState: w }); }
       }
       if (w.evo6 === 'overdrive_beam' && w.shots % 3 === 0) {
         const len = 950, ex = p.x + Math.cos(aim) * len, ey = p.y + Math.sin(aim) * len;
@@ -5348,11 +5350,12 @@ function updateWeapons(dt) {
       const aim = getAimAngle();
       const cnt = cfg.count + Math.floor((w.lv - 1) / 3) + s.tags.projCount + (w.evo3 === 'venom_fan' ? 2 : 0) + (w.evo9 === 'bio_cataclysm' ? 3 : 0);
       const dmg = (cfg.baseDmg + (w.lv - 1) * 7.5) * s.dmgMult * (w.evo3 === 'toxic_burst' ? 1.35 : 1);
+      if (state.zones.length < 44) state.zones.push({ kind: 'muzzle_blast', x: p.x, y: p.y, r: 30, ang: aim, spread: 0.42, color: cfg.color, life: 0.10, maxLife: 0.10 });
       for (let i = 0; i < cnt; i++) {
         const a = aim + (i - (cnt - 1) / 2) * 0.16;
         state.projectiles.push({
-          kind: 'bullet', x: p.x, y: p.y, vx: Math.cos(a) * cfg.speed, vy: Math.sin(a) * cfg.speed,
-          dmg, source: cfg.name, r: w.evo9 === 'viper_king' ? 9 : 6, color: cfg.color,
+          kind: 'bullet', vfx: 'venom', x: p.x, y: p.y, vx: Math.cos(a) * cfg.speed, vy: Math.sin(a) * cfg.speed,
+          dmg, source: cfg.name, r: w.evo9 === 'viper_king' ? 11.5 : 8.5, color: cfg.color,
           life: 1.15, pierce: cfg.pierce + (w.evo9 === 'viper_king' ? 4 : 0), hitSet: new Set(), weaponState: w, applyPoison: true
         });
       }
@@ -5371,14 +5374,16 @@ function updateWeapons(dt) {
       const cnt = cfg.count + Math.floor((w.lv - 1) / 4) + (w.evo3 === 'twin_lance' ? 1 : 0) + (w.evo9 === 'lance_rain' ? 4 : 0);
       const dmg = (cfg.baseDmg + (w.lv - 1) * 11) * s.dmgMult * (w.evo9 === 'omega_lance' ? 2.0 : 1);
       const life = cfg.range / cfg.speed;
+      const lCol = w.evo6 === 'frost_lance' ? '#7ce8ff' : cfg.color;
       for (let i = 0; i < cnt; i++) {
         const a = aim + (i - (cnt - 1) / 2) * 0.12;
         state.projectiles.push({
-          kind: 'bullet', x: p.x, y: p.y, vx: Math.cos(a) * cfg.speed, vy: Math.sin(a) * cfg.speed,
-          dmg, source: cfg.name, r: w.evo6 === 'frost_lance' ? 9.5 : 6.5, color: w.evo6 === 'frost_lance' ? '#7ce8ff' : cfg.color, life,
+          kind: 'bullet', vfx: 'lance', x: p.x, y: p.y, vx: Math.cos(a) * cfg.speed, vy: Math.sin(a) * cfg.speed,
+          dmg, source: cfg.name, r: w.evo6 === 'frost_lance' ? 11 : 8.5, color: lCol, life,
           pierce: cfg.pierce + (w.evo6 === 'void_pierce' ? 4 : 0) + (s.pCombos.has('pc_kinetic_storm') ? 1 : 0),
           hitSet: new Set(), weaponState: w, forceCrit: w.evo9 === 'omega_lance', applyFreeze: w.evo6 === 'frost_lance'
         });
+        state.beams.push({ x1: p.x, y1: p.y, x2: p.x + Math.cos(a) * Math.min(cfg.range * 0.52, 360), y2: p.y + Math.sin(a) * Math.min(cfg.range * 0.52, 360), color: lCol, life: 0.15, maxLife: 0.15, w: 6 });
       }
       if (w.evo3 === 'chrono_aegis') {
         if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.04));
@@ -5404,6 +5409,9 @@ function updateWeapons(dt) {
         if (!t) break;
         const tx = t.x + (i > 0 ? rand(-70, 70) : 0), ty = t.y + (i > 0 ? rand(-70, 70) : 0);
         aoeDamage(tx, ty, rad, dmg, cfg.name, cfg.color, 'burn', w.evo3 === 'thermite_shell' ? 3 : 2);
+        if (w.evo9 === 'orbital_nuke' && state.zones.length < 44) {
+          state.zones.push({ kind: 'friendly_fire', x: tx, y: ty, r: rad * 0.78, color: '#ff5400', life: 3.4, maxLife: 3.4, tick: 0.1, dmg: dmg * 0.36, source: cfg.name });
+        }
         if (w.evo3 === 'gravity_well') spawnBlackHole(tx, ty, rad * 0.72, 2.2, dmg * 0.28, cfg.name);
         if (w.evo6 === 'quake_mortar') aoeDamage(tx, ty, rad, 1, cfg.name, '#ffd166', 'sunder', 2);
         if (w.evo6 === 'plasma_mortar') { aoeDamage(tx, ty, rad, 1, cfg.name, '#00e5ff', 'shock', 2); fireChainLightning(tx, ty, dmg * 0.45, 3 + s.extraBounce, cfg.name, '#00e5ff'); }
@@ -5430,8 +5438,8 @@ function updateWeapons(dt) {
       for (let i = 0; i < cnt; i++) {
         const a = aim + (i - (cnt - 1) / 2) * 0.24;
         state.projectiles.push({
-          kind: 'seeker', x: p.x, y: p.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
-          dmg, source: cfg.name, r: w.evo9 === 'omega_chakram' ? 10 : 7, color: w.evo6 === 'frost_chakram' ? '#7ce8ff' : cfg.color,
+          kind: 'seeker', vfx: 'chakram', x: p.x, y: p.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, speed: spd,
+          dmg, source: cfg.name, r: w.evo9 === 'omega_chakram' ? 12 : 9, color: w.evo6 === 'frost_chakram' ? '#7ce8ff' : cfg.color,
           life, pierce: cfg.pierce + (w.evo6 === 'hyper_bounce' ? 5 : 0), hitSet: new Set(), weaponState: w,
           applyFreeze: w.evo6 === 'frost_chakram'
         });
@@ -5454,11 +5462,13 @@ function updateWeapons(dt) {
       const cnt = cfg.count + Math.floor((w.lv - 1) / 2) + s.tags.projCount + (w.evo3 === 'wide_barrage' ? 4 : 0) + (w.evo9 === 'omega_hellfire' ? 6 : 0);
       const dmg = (cfg.baseDmg + (w.lv - 1) * 7.5) * s.dmgMult * (w.evo3 === 'heavy_buckshot' ? 1.55 : 1) * (w.evo9 === 'omega_hellfire' ? 1.80 : (w.evo9 === 'vamp_buckshot' ? 1.45 : 1));
       const life = cfg.range / cfg.speed;
+      const sCol = w.evo3 === 'cryo_buckshot' ? '#7ce8ff' : cfg.color;
+      if (state.zones.length < 44) state.zones.push({ kind: 'muzzle_blast', x: p.x, y: p.y, r: 84, ang: aim, spread: Math.min(0.75, 0.28 + cnt * 0.045), color: sCol, life: 0.14, maxLife: 0.14 });
       for (let i = 0; i < cnt; i++) {
         const a = aim + (i - (cnt - 1) / 2) * 0.085 + rand(-0.02, 0.02);
         state.projectiles.push({
-          kind: 'bullet', x: p.x, y: p.y, vx: Math.cos(a) * cfg.speed, vy: Math.sin(a) * cfg.speed,
-          dmg, source: cfg.name, r: 5.5, color: w.evo3 === 'cryo_buckshot' ? '#7ce8ff' : cfg.color, life,
+          kind: 'bullet', vfx: 'shotgun', x: p.x, y: p.y, vx: Math.cos(a) * cfg.speed, vy: Math.sin(a) * cfg.speed,
+          dmg, source: cfg.name, r: 7.5, color: sCol, life,
           pierce: cfg.pierce + (w.evo3 === 'heavy_buckshot' ? 2 : 0) + (w.evo9 === 'vamp_buckshot' ? 3 : 0) + (s.pCombos.has('pc_kinetic_storm') ? 1 : 0),
           hitSet: new Set(), weaponState: w, applyFreeze: w.evo3 === 'cryo_buckshot'
         });
@@ -5481,9 +5491,11 @@ function updateWeapons(dt) {
       const cnt = cfg.count + (w.evo3 === 'twin_rail' ? 1 : 0) + (w.evo9 === 'triple_rail' ? 2 : 0);
       const dmg = (cfg.baseDmg + (w.lv - 1) * 16) * s.dmgMult * (w.evo9 === 'omega_sniper' ? 2.1 : 1);
       const life = cfg.range / cfg.speed;
+      const rCol = w.evo3 === 'cryo_rail' ? '#7ce8ff' : cfg.color;
       for (let i = 0; i < cnt; i++) {
         const a = aim + (i - (cnt - 1) / 2) * 0.06;
-        state.projectiles.push({ kind: 'bullet', x: p.x, y: p.y, vx: Math.cos(a) * cfg.speed, vy: Math.sin(a) * cfg.speed, dmg, source: cfg.name, r: 6, color: w.evo3 === 'cryo_rail' ? '#7ce8ff' : cfg.color, life, pierce: cfg.pierce + (w.evo6 === 'overclock_mag' ? 4 : 0), hitSet: new Set(), weaponState: w, forceCrit: w.evo9 === 'omega_sniper', applyFreeze: w.evo3 === 'cryo_rail' });
+        state.projectiles.push({ kind: 'bullet', vfx: 'sniper', x: p.x, y: p.y, vx: Math.cos(a) * cfg.speed, vy: Math.sin(a) * cfg.speed, dmg, source: cfg.name, r: 8, color: rCol, life, pierce: cfg.pierce + (w.evo6 === 'overclock_mag' ? 4 : 0), hitSet: new Set(), weaponState: w, forceCrit: w.evo9 === 'omega_sniper', applyFreeze: w.evo3 === 'cryo_rail' });
+        state.beams.push({ x1: p.x, y1: p.y, x2: p.x + Math.cos(a) * cfg.range, y2: p.y + Math.sin(a) * cfg.range, color: rCol, life: 0.48, maxLife: 0.48, w: 11, railRings: true });
       }
       if (w.evo3 === 'cryo_rail') p.dashTimer = Math.max(0, p.dashTimer - 0.30);
       if (w.evo6 === 'sniper_aegis') {
@@ -5495,21 +5507,79 @@ function updateWeapons(dt) {
     }
   }
 
-  // 16. 炼狱喷火器 (range 360)
+  // 16. 炼狱喷火器 (range 360) — 真正连续扇形体积烈焰喷射流（非离散弹幕）
   if (p.weapons.flame_thrower) {
     const w = p.weapons.flame_thrower, cfg = GAME_DATA.WEAPONS.flame_thrower;
     w.cdTimer -= dt * getWeaponHasteMult(w);
     const rng = cfg.range * (w.evo6 === 'blue_flame' ? 1.25 : 1) * (w.evo9 === 'solar_flare' ? 1.40 : 1);
     if (w.cdTimer <= 0 && hasTargetInRange(rng)) {
-      w.cdTimer = Math.max(0.10, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.35) * (w.evo9 === 'solar_flare' ? 0.75 : 1));
+      const cdVal = Math.max(0.10, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.35) * (w.evo9 === 'solar_flare' ? 0.75 : 1));
+      w.cdTimer = cdVal;
       w.casts = (w.casts || 0) + 1;
       const aim = getAimAngle();
       const cnt = cfg.count + Math.floor((w.lv - 1) / 3) + (w.evo3 === 'wide_flame' ? 3 : 0) + (w.evo9 === 'dragon_storm' ? 3 : 0);
       const dmg = (cfg.baseDmg + (w.lv - 1) * 5.5) * s.dmgMult * (w.evo3 === 'napalm_jet' ? 1.40 : 1) * (w.evo9 === 'omega_inferno' ? 1.85 : 1);
-      const life = rng / cfg.speed;
-      for (let i = 0; i < cnt; i++) {
-        const a = w.evo9 === 'dragon_storm' ? ((Math.PI * 2 * i) / cnt + state.time) : (aim + (i - (cnt - 1) / 2) * 0.14 + rand(-0.04, 0.04));
-        state.projectiles.push({ kind: 'bullet', x: p.x, y: p.y, vx: Math.cos(a) * cfg.speed, vy: Math.sin(a) * cfg.speed, dmg, source: cfg.name, r: 7, color: w.evo6 === 'blue_flame' ? '#38b6ff' : (w.evo3 === 'toxic_flame' ? '#9ef01a' : cfg.color), life, pierce: cfg.pierce + (w.evo9 === 'omega_inferno' ? 4 : 0), hitSet: new Set(), weaponState: w, applyBurn: true, applyPoison: w.evo3 === 'toxic_flame' });
+      const fCol = w.evo6 === 'blue_flame' ? '#38b6ff' : (w.evo3 === 'toxic_flame' ? '#9ef01a' : cfg.color);
+      const fPal = w.evo6 === 'blue_flame' ? 'blue' : (w.evo3 === 'toxic_flame' ? 'toxic' : 'inferno');
+      const halfSpread = Math.min(0.68, 0.30 + Math.min(cnt, 10) * 0.036 + (w.evo3 === 'wide_flame' ? 0.14 : 0));
+      const burnStacks = w.evo3 === 'napalm_jet' ? 2 : 1;
+      const maxHits = 12 + (cfg.pierce + (w.evo9 === 'omega_inferno' ? 4 : 0)) * 2;
+      const jetDur = Math.max(cdVal * 1.65, 0.38);
+
+      const applyConeHit = (coneAng, coneHalf, coneRng, perHitDmg) => {
+        let hits = 0;
+        forEachEnemyNear(p.x, p.y, coneRng, (e) => {
+          if (e.dead) return;
+          const dx = e.x - p.x, dy = e.y - p.y;
+          const d = Math.hypot(dx, dy);
+          if (d > coneRng + e.r) return;
+          let diff = Math.atan2(dy, dx) - coneAng;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          const angPad = Math.atan2(e.r, Math.max(24, d));
+          if (Math.abs(diff) <= coneHalf + angPad) {
+            dealDamage(e, perHitDmg, cfg.name, { color: fCol, fromX: p.x, fromY: p.y });
+            applyStatus(e, 'burn', burnStacks);
+            if (w.evo6 === 'blue_flame' || w.evo9 === 'omega_inferno') applyStatus(e, 'sunder', 1);
+            if (w.evo3 === 'toxic_flame') applyStatus(e, 'poison', 2);
+            if (++hits >= maxHits) return false;
+          }
+        });
+      };
+
+      if (w.evo9 === 'dragon_storm') {
+        const jetCount = 6;
+        const baseA = state.time * 1.6;
+        for (let k = 0; k < jetCount; k++) {
+          const ja = baseA + (Math.PI * 2 * k) / jetCount;
+          applyConeHit(ja, 0.24, rng, dmg * 0.85);
+          if (state.zones.length < 48) {
+            state.zones.push({ kind: 'flame_jet', followPlayer: true, x: p.x, y: p.y, r: rng, ang: ja, halfSpread: 0.24, color: fCol, palette: fPal, life: jetDur, maxLife: jetDur, seed: k * 1.7 });
+          }
+        }
+      } else {
+        applyConeHit(aim, halfSpread, rng, dmg * Math.min(2.6, 1 + (cnt - 3) * 0.22));
+        // 复用并平滑刷新玩家主喷火锥，呈现连绵不绝的体积火焰流
+        let existing = null;
+        for (let zi = 0; zi < state.zones.length; zi++) {
+          const zz = state.zones[zi];
+          if (zz.kind === 'flame_jet' && zz.followPlayer && zz.primaryFlame) { existing = zz; break; }
+        }
+        if (existing) {
+          existing.x = p.x; existing.y = p.y; existing.r = rng; existing.ang = aim;
+          existing.halfSpread = halfSpread; existing.color = fCol; existing.palette = fPal;
+          existing.life = jetDur; existing.maxLife = jetDur;
+        } else {
+          state.zones.push({ kind: 'flame_jet', followPlayer: true, primaryFlame: true, x: p.x, y: p.y, r: rng, ang: aim, halfSpread, color: fCol, palette: fPal, life: jetDur, maxLife: jetDur, seed: 0 });
+        }
+        // 轻量余烬火花点缀
+        if (state.particles.length < 180) {
+          for (let sp = 0; sp < 2; sp++) {
+            const sa = aim + rand(-halfSpread * 0.85, halfSpread * 0.85);
+            const spSpd = rand(rng * 0.9, rng * 1.45);
+            state.particles.push({ x: p.x + Math.cos(sa) * 18, y: p.y + Math.sin(sa) * 18, vx: Math.cos(sa) * spSpd, vy: Math.sin(sa) * spSpd, r: rand(2.2, 4.2), color: fPal === 'blue' ? '#b8f2ff' : (fPal === 'toxic' ? '#d9ff66' : '#ffe066'), life: rand(0.18, 0.34) });
+          }
+        }
       }
       if (w.evo6 === 'inferno_ring' && w.casts % 8 === 0) aoeDamage(p.x, p.y, 190 * s.aoeMult, dmg * 2.4, cfg.name, '#ff5400', 'burn', 3);
       if (w.evo6 === 'flame_aegis' && w.casts % 6 === 0) {
@@ -5956,7 +6026,27 @@ function updateCombos(dt) {
         } else if (cb.id === 'combo_chakram_shotgun') {
           const aim = getAimAngle();
           for (let k = 0; k < 10; k++) { const a = aim + (k - 4.5) * 0.11; state.projectiles.push({ kind: k % 2 === 0 ? 'seeker' : 'bullet', x: p.x, y: p.y, vx: Math.cos(a) * 700, vy: Math.sin(a) * 700, dmg: 38 * dm, source: src, r: 7, color: cb.color, life: 0.85, pierce: 5, hitSet: new Set() }); }
-        } else if (['combo_lance_frost','combo_lance_sniper','combo_mortar_plasma','combo_mortar_flame','combo_chakram_venom','combo_chakram_scythe','combo_shotgun_flame','combo_shotgun_sniper','combo_sniper_ion','combo_flame_nanite','combo_tesla_cryo','combo_tesla_scythe','combo_tesla_ion','combo_cryo_scythe','combo_cryo_nanite','combo_nanite_ion','combo_blood_arc','combo_scythe_frost','combo_tesla_venom','combo_cryo_plasma','combo_nanite_prism','combo_flame_ion','combo_pulse_lance','combo_sniper_blade','combo_shotgun_turret','combo_chakram_hole','combo_swarm_mortar'].includes(cb.id)) {
+        } else if (cb.id === 'combo_mortar_flame') {
+          const t = findNearestEnemy(p.x, p.y, 660) || p;
+          for (let m = 0; m < 4; m++) {
+            const bx = t.x + rand(-140, 140), by = t.y + rand(-140, 140);
+            aoeDamage(bx, by, 145 * s.aoeMult, 52 * dm, src, '#ff5400', 'burn', 3);
+            if (state.zones.length < 48) state.zones.push({ kind: 'friendly_fire', x: bx, y: by, r: 105 * s.aoeMult, color: '#ff5400', life: 3.2, maxLife: 3.2, tick: 0.1, dmg: 26 * dm, source: src });
+          }
+          for (let k = 0; k < 6; k++) {
+            const ja = (Math.PI * 2 * k) / 6 + state.time;
+            if (state.zones.length < 48) state.zones.push({ kind: 'flame_jet', followPlayer: true, x: p.x, y: p.y, r: 320 * s.aoeMult, ang: ja, halfSpread: 0.24, color: '#ff5400', palette: 'inferno', life: 0.55, maxLife: 0.55, seed: k * 1.3 });
+          }
+          aoeDamage(p.x, p.y, 260 * s.aoeMult, 48 * dm, src, '#ff6b2b', 'burn', 3);
+        } else if (cb.id === 'combo_shotgun_flame') {
+          const aim = getAimAngle();
+          if (state.zones.length < 48) state.zones.push({ kind: 'muzzle_blast', x: p.x, y: p.y, r: 110, ang: aim, spread: 0.72, color: '#ff6b2b', life: 0.18, maxLife: 0.18 });
+          for (let k = 0; k < 12; k++) {
+            const a = aim + (k - 5.5) * 0.09;
+            state.projectiles.push({ kind: 'bullet', vfx: 'shotgun', x: p.x, y: p.y, vx: Math.cos(a) * 760, vy: Math.sin(a) * 760, dmg: 38 * dm, source: src, r: 8, color: '#ff6b2b', life: 0.72, pierce: 4, hitSet: new Set(), applyBurn: true, fusionFw: fw });
+          }
+          aoeDamage(p.x, p.y, 220 * s.aoeMult, 58 * dm, src, '#ff5400', 'burn', 3);
+        } else if (['combo_lance_frost','combo_lance_sniper','combo_mortar_plasma','combo_chakram_venom','combo_chakram_scythe','combo_shotgun_sniper','combo_sniper_ion','combo_flame_nanite','combo_tesla_cryo','combo_tesla_scythe','combo_tesla_ion','combo_cryo_scythe','combo_cryo_nanite','combo_nanite_ion','combo_blood_arc','combo_scythe_frost','combo_tesla_venom','combo_cryo_plasma','combo_nanite_prism','combo_flame_ion','combo_pulse_lance','combo_sniper_blade','combo_shotgun_turret','combo_chakram_hole','combo_swarm_mortar'].includes(cb.id)) {
           const aim = getAimAngle(), tgt = findNearestEnemy(p.x, p.y, 700) || p;
           if (cb.id.includes('ion') || cb.id.includes('sniper') || cb.id.includes('lance')) {
             const ex = p.x + Math.cos(aim) * 760, ey = p.y + Math.sin(aim) * 760;
@@ -7226,15 +7316,36 @@ function executeTelegraph(e, tg) {
     if (pointToSegDist(p.x, p.y, e.x, e.y, nx, ny) <= e.r + p.r) damagePlayer(e.dmg * 1.2, e);
     e.x = nx; e.y = ny;
   } else if (tg.kind === 'boss_fan') {
-    const cnt = Math.round((e.phase === 2 ? 13 : 9) * bMult);
-    for (let i = 0; i < cnt; i++) {
-      const a = tg.ang + (i - (cnt - 1) / 2) * 0.14;
-      state.enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 390, vy: Math.sin(a) * 390, r: 7, dmg: e.dmg, color: '#ff4d6d', life: 3.2, eChar: getEnemyCharKey(e) });
+    const cKey = getEnemyCharKey(e);
+    if (cKey === 'char_boss_1') {
+      // GPT白龙娘：真正连续锥形龙息喷火（非散射弹幕），与龙娘喷火设定一致
+      const fRng = e.phase === 2 ? 500 : 450;
+      const halfSp = e.phase === 2 ? 0.68 : 0.56;
+      state.zones.push({
+        kind: 'enemy_flame_jet', owner: e, x: e.x, y: e.y, r: fRng, ang: tg.ang, halfSpread: halfSp,
+        color: '#ff4d6d', palette: 'dragon', life: 0.85, maxLife: 0.85, tick: 0, dmg: e.dmg * 0.72, source: '白龙娘·龙息喷火'
+      });
+    } else {
+      const cnt = Math.round((e.phase === 2 ? 13 : 9) * bMult);
+      for (let i = 0; i < cnt; i++) {
+        const a = tg.ang + (i - (cnt - 1) / 2) * 0.14;
+        state.enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 390, vy: Math.sin(a) * 390, r: 7, dmg: e.dmg, color: '#ff4d6d', life: 3.2, eChar: cKey });
+      }
     }
   } else if (tg.kind === 'boss_bomb') {
+    const cKey = getEnemyCharKey(e);
+    const isClaude = cKey === 'char_boss_2';
+    const fCol = isClaude ? '#ff8c2b' : '#ff3d00';
     for (const sp of tg.spots) {
-      state.zones.push({ kind: 'ring', x: sp.x, y: sp.y, r: sp.r, color: '#ff1e56', life: 0.35, maxLife: 0.35 });
-      if (dist(sp.x, sp.y, p.x, p.y) <= sp.r + p.r) damagePlayer(e.dmg * 1.3, e);
+      state.zones.push({ kind: 'ring', x: sp.x, y: sp.y, r: sp.r, color: fCol, life: 0.38, maxLife: 0.38 });
+      if (state.zones.length < 48) {
+        state.zones.push({
+          kind: 'enemy_fire', x: sp.x, y: sp.y, r: sp.r, color: fCol,
+          life: 2.6, maxLife: 2.6, tick: 0.42, dmg: e.dmg * 0.45,
+          source: isClaude ? '克劳德·烈焰地火' : 'Boss·烈焰地火'
+        });
+      }
+      if (dist(sp.x, sp.y, p.x, p.y) <= sp.r + p.r) damagePlayer(e.dmg * 1.25, e, isClaude ? '克劳德·烈焰地火' : 'Boss·烈焰地火');
     }
   } else if (tg.kind === 'boss_cross_laser') {
     const rays = e.phase === 2 ? 6 : 4;
@@ -7394,7 +7505,8 @@ function updateProjectiles(dt) {
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
         const na = cur + clamp(diff, -8.5 * dt, 8.5 * dt);
-        pr.vx = Math.cos(na) * pr.speed; pr.vy = Math.sin(na) * pr.speed;
+        const spd = pr.speed || (pr.speed = Math.hypot(pr.vx, pr.vy) || 640);
+        pr.vx = Math.cos(na) * spd; pr.vy = Math.sin(na) * spd;
       }
     }
 
@@ -7448,7 +7560,12 @@ function updateProjectiles(dt) {
           if (w && w.evo6 === 'neuro_toxin') applyStatus(e, 'shock', 1);
           if (w && w.evo6 === 'melt_armor') applyStatus(e, 'sunder', 2);
           if (w && w.evo6 === 'plague_cloud' && e.dead) { for (let pc = 0; pc < 3; pc++) spawnSeekerMissile(e.x, e.y, pr.dmg * 0.55, pr.source, false, false); }
-          if (w && w.evo3 === 'acid_pool') state.zones.push({ kind: 'friendly_poison', x: e.x, y: e.y, r: 72 * p.stats.aoeMult, color: '#70e000', life: 3.0, maxLife: 3.0, tick: 0, dmg: pr.dmg * 0.45 });
+          if (w && w.evo3 === 'acid_pool') {
+            if (state.zones.length < 44) state.zones.push({ kind: 'friendly_poison', x: e.x, y: e.y, r: 76 * p.stats.aoeMult, color: '#70e000', life: 3.2, maxLife: 3.2, tick: 0, dmg: pr.dmg * 0.48 });
+          } else if (!pr._poolSpawned && state.zones.length < 36) {
+            pr._poolSpawned = true;
+            state.zones.push({ kind: 'friendly_poison', x: e.x, y: e.y, r: 56 * p.stats.aoeMult, color: '#70e000', life: 2.2, maxLife: 2.2, tick: 0.25, dmg: pr.dmg * 0.30 });
+          }
           if (w && w.evo9 === 'corrosive_leech') healPlayer(Math.min(p.stats.maxHp * 0.02, dealt * 0.04));
         }
         if (w && w.id === 'chrono_lance') {
@@ -7544,7 +7661,46 @@ function updateZonesAndPickups(dt) {
   for (let i = state.zones.length - 1; i >= 0; i--) {
     const z = state.zones[i];
     z.life -= dt;
-    if (z.kind === 'friendly_poison') {
+    if (z.kind === 'flame_jet') {
+      if (z.followPlayer) { z.x = p.x; z.y = p.y; }
+    } else if (z.kind === 'enemy_flame_jet') {
+      if (z.owner && !z.owner.dead) { z.x = z.owner.x; z.y = z.owner.y; }
+      z.tick -= dt;
+      if (z.tick <= 0) {
+        z.tick = 0.24;
+        const dx = p.x - z.x, dy = p.y - z.y;
+        const d = Math.hypot(dx, dy);
+        if (d <= z.r + p.r) {
+          let diff = Math.atan2(dy, dx) - z.ang;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          if (Math.abs(diff) <= z.halfSpread + Math.atan2(p.r, Math.max(24, d))) {
+            damagePlayer(z.dmg || 16, z.owner || null, z.source || '白龙娘·龙息喷火');
+          }
+        }
+      }
+    } else if (z.kind === 'friendly_fire') {
+      z.tick -= dt;
+      if (z.tick <= 0) {
+        z.tick = 0.45;
+        forEachEnemyNear(z.x, z.y, z.r, (en) => {
+          const dx = en.x - z.x, dy = en.y - z.y, rr = z.r + en.r;
+          if (dx * dx + dy * dy <= rr * rr) {
+            dealDamage(en, z.dmg, z.source || '烈焰焦土', { color: z.color || '#ff5400', ignoreFront: true });
+            applyStatus(en, 'burn', 1);
+          }
+        });
+      }
+    } else if (z.kind === 'enemy_fire') {
+      z.tick -= dt;
+      if (z.tick <= 0) {
+        z.tick = 0.45;
+        if (dist(z.x, z.y, p.x, p.y) <= z.r + p.r) {
+          const dotMult = Math.pow(0.75, p.passives.dotResStacks || 0);
+          damagePlayer(Math.max(1, Math.round((z.dmg || (10 * getStageDmgScale())) * dotMult)), null, z.source || '克劳德·烈焰地火');
+        }
+      }
+    } else if (z.kind === 'friendly_poison') {
       z.tick -= dt;
       if (z.tick <= 0) { z.tick = 0.5; forEachEnemyNear(z.x, z.y, z.r, (en) => { const dx = en.x - z.x, dy = en.y - z.y, rr = z.r + en.r; if (dx * dx + dy * dy <= rr * rr) { dealDamage(en, z.dmg, '腐蚀毒炮', { color: '#70e000', ignoreFront: true }); applyStatus(en, 'poison', 1); applyStatus(en, 'sunder', 1); } }); }
     } else if (z.kind === 'enemy_poison') {
@@ -8339,13 +8495,165 @@ function render() {
       ctx.strokeStyle = '#e0aaff'; ctx.lineWidth = 1.6; ctx.setLineDash([14, 10]);
       ctx.beginPath(); ctx.arc(0, 0, z.r * 0.42, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
+    } else if (z.kind === 'flame_jet' || z.kind === 'enemy_flame_jet') {
+      const alpha = clamp(z.life / Math.max(0.08, z.maxLife * 0.45), 0, 1);
+      const rng = z.r || 340, hs = z.halfSpread || 0.36;
+      const t = state.time * 14 + (z.seed || 0);
+      const pal = z.palette || (z.kind === 'enemy_flame_jet' ? 'dragon' : 'inferno');
+      const outerC = pal === 'blue' ? 'rgba(0, 140, 255, 0.42)' : (pal === 'toxic' ? 'rgba(112, 224, 0, 0.42)' : (pal === 'dragon' ? 'rgba(195, 60, 255, 0.46)' : 'rgba(255, 58, 0, 0.46)'));
+      const midC   = pal === 'blue' ? 'rgba(56, 200, 255, 0.68)' : (pal === 'toxic' ? 'rgba(190, 255, 45, 0.68)' : (pal === 'dragon' ? 'rgba(255, 72, 130, 0.72)' : 'rgba(255, 142, 18, 0.74)'));
+      const coreC  = pal === 'blue' ? 'rgba(215, 250, 255, 0.90)' : (pal === 'toxic' ? 'rgba(244, 255, 168, 0.88)' : (pal === 'dragon' ? 'rgba(255, 232, 255, 0.92)' : 'rgba(255, 244, 178, 0.92)'));
+      ctx.save();
+      ctx.translate(z.x, z.y);
+      ctx.rotate(z.ang || 0);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = alpha;
+      // 1. 有机翻涌外层火焰云团（避免生硬平切三角形边缘）
+      for (let bi = 0; bi < 12; bi++) {
+        const prog = ((state.time * 2.6 + bi * 0.0833 + (z.seed || 0)) % 1);
+        const distX = 16 + prog * (rng * 0.92);
+        const sway = Math.sin(bi * 2.35 + t * 0.45) * Math.sin(hs) * distX * 0.72;
+        const puffR = (12 + prog * rng * 0.16) * (1 - prog * 0.28);
+        ctx.fillStyle = prog < 0.32 ? coreC : (prog < 0.68 ? midC : outerC);
+        ctx.globalAlpha = alpha * (0.85 * (1 - prog * 0.78));
+        ctx.beginPath();
+        ctx.arc(distX, sway, puffR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // 2. 五道交错跃动的有机长火舌（末端自然收尖卷曲）
+      ctx.globalAlpha = alpha * 0.88;
+      for (let ti = -2; ti <= 2; ti++) {
+        const subA = ti * (hs * 0.40) + Math.sin(t * 1.15 + ti * 1.9) * 0.07;
+        const subLen = rng * (0.76 + 0.18 * Math.sin(t * 1.6 + ti * 2.3) + (ti === 0 ? 0.12 : 0));
+        const subW = rng * (0.105 + (ti === 0 ? 0.035 : 0));
+        const tx = Math.cos(subA) * subLen, ty = Math.sin(subA) * subLen;
+        const nx = -Math.sin(subA) * subW, ny = Math.cos(subA) * subW;
+        ctx.fillStyle = Math.abs(ti) === 2 ? outerC : midC;
+        ctx.beginPath();
+        ctx.moveTo(10, 0);
+        ctx.quadraticCurveTo(tx * 0.46 + nx, ty * 0.46 + ny, tx, ty);
+        ctx.quadraticCurveTo(tx * 0.46 - nx, ty * 0.46 - ny, 10, 0);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // 3. 喷口炽白高温焰心
+      ctx.globalAlpha = alpha * 0.96;
+      ctx.fillStyle = coreC;
+      const coreLen = rng * (0.46 + Math.sin(t * 2.1) * 0.06);
+      const coreW = Math.max(13, Math.sin(hs) * rng * 0.24);
+      ctx.beginPath();
+      ctx.moveTo(10, 0);
+      ctx.quadraticCurveTo(coreLen * 0.45, -coreW, coreLen, Math.sin(t * 2.4) * 6);
+      ctx.quadraticCurveTo(coreLen * 0.45, coreW, 10, 0);
+      ctx.closePath();
+      ctx.fill();
+      // 5. 喷口点火辉光
+      ctx.globalAlpha = alpha * 0.95;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(14, 0, 9 + Math.sin(t * 3) * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else if (z.kind === 'friendly_fire' || z.kind === 'enemy_fire') {
+      const alpha = clamp(z.life / Math.min(0.6, z.maxLife), 0, 1);
+      const isEnemy = z.kind === 'enemy_fire';
+      const fCol = z.color || (isEnemy ? '#ff3d00' : '#ff5400');
+      const pulse = 0.88 + Math.sin(state.time * 11 + z.x * 0.05) * 0.12;
+      ctx.save();
+      ctx.translate(z.x, z.y);
+      ctx.globalAlpha = alpha;
+      // 焦土熔岩底盘
+      ctx.fillStyle = isEnemy ? 'rgba(255, 52, 16, 0.24)' : 'rgba(255, 96, 18, 0.22)';
+      ctx.beginPath(); ctx.arc(0, 0, z.r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = isEnemy ? '#ff3355' : fCol; ctx.lineWidth = isEnemy ? 2.8 : 2.2;
+      if (isEnemy) ctx.setLineDash([10, 5]);
+      ctx.beginPath(); ctx.arc(0, 0, z.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      // 内圈熔火裂纹环
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = '#ffaa22'; ctx.lineWidth = 1.8; ctx.globalAlpha = alpha * 0.65 * pulse;
+      ctx.beginPath(); ctx.arc(0, 0, z.r * 0.66, 0, Math.PI * 2); ctx.stroke();
+      // 6 道跃动升腾地火火舌
+      for (let fi = 0; fi < 6; fi++) {
+        const fa = (Math.PI * 2 * fi) / 6 + z.x * 0.01;
+        const fr = z.r * (0.22 + (fi % 2) * 0.34);
+        const fx = Math.cos(fa) * fr, fy = Math.sin(fa) * fr;
+        const fh = (16 + (fi % 3) * 7) * (0.82 + 0.28 * Math.sin(state.time * 15 + fi * 1.9));
+        const fw = 7 + (fi % 2) * 3;
+        ctx.fillStyle = fCol; ctx.globalAlpha = alpha * 0.72;
+        ctx.beginPath();
+        ctx.moveTo(fx - fw, fy + 3);
+        ctx.quadraticCurveTo(fx - fw * 0.4, fy - fh * 0.6, fx + Math.sin(state.time * 18 + fi) * 4, fy - fh);
+        ctx.quadraticCurveTo(fx + fw * 0.4, fy - fh * 0.6, fx + fw, fy + 3);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fff0a8'; ctx.globalAlpha = alpha * 0.85;
+        ctx.beginPath();
+        ctx.moveTo(fx - fw * 0.45, fy + 2);
+        ctx.quadraticCurveTo(fx, fy - fh * 0.55, fx + fw * 0.45, fy + 2);
+        ctx.closePath(); ctx.fill();
+      }
+      // 刚喷发瞬间（前0.32秒）追加锥形冲天地火火柱（自然收尖）
+      const age = (z.maxLife || 2.6) - z.life;
+      if (age < 0.32) {
+        const erA = 1 - age / 0.32;
+        const pH = z.r * 1.65 * erA;
+        ctx.fillStyle = '#ff7b00'; ctx.globalAlpha = erA * 0.58;
+        ctx.beginPath();
+        ctx.moveTo(-z.r * 0.42, 6);
+        ctx.quadraticCurveTo(-z.r * 0.24, -pH * 0.55, 0, -pH);
+        ctx.quadraticCurveTo(z.r * 0.24, -pH * 0.55, z.r * 0.42, 6);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#fff6cc'; ctx.globalAlpha = erA * 0.88;
+        ctx.beginPath();
+        ctx.moveTo(-z.r * 0.18, 4);
+        ctx.quadraticCurveTo(-z.r * 0.08, -pH * 0.5, 0, -pH * 0.82);
+        ctx.quadraticCurveTo(z.r * 0.08, -pH * 0.5, z.r * 0.18, 4);
+        ctx.closePath(); ctx.fill();
+      }
+      if (isEnemy) {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = alpha * 0.92;
+        ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd166';
+        ctx.fillText('🔥地火', 0, 5);
+      }
+      ctx.restore();
+    } else if (z.kind === 'muzzle_blast') {
+      const alpha = clamp(z.life / z.maxLife, 0, 1);
+      const sp = z.spread || 0.42;
+      ctx.save();
+      ctx.translate(z.x, z.y);
+      ctx.rotate(z.ang || 0);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = alpha * 0.82;
+      ctx.fillStyle = z.color || '#ffb800';
+      ctx.beginPath();
+      ctx.moveTo(6, 0);
+      ctx.arc(6, 0, z.r * (1.12 - 0.25 * alpha), -sp, sp);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.globalAlpha = alpha * 0.95;
+      ctx.beginPath();
+      ctx.moveTo(6, 0);
+      ctx.arc(6, 0, z.r * 0.48, -sp * 0.65, sp * 0.65);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
     } else if (z.kind === 'friendly_poison') {
       ctx.save(); ctx.translate(z.x, z.y); ctx.scale(z.r, z.r);
       ctx.fillStyle = _poisonUnitGrad;
       ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
-      ctx.strokeStyle = 'rgba(112, 224, 0, 0.72)'; ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(112, 224, 0, 0.78)'; ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.stroke();
+      // 冒泡酸液气泡
+      ctx.fillStyle = 'rgba(195, 255, 80, 0.65)';
+      for (let bi = 0; bi < 3; bi++) {
+        const bp = ((state.time * 1.8 + bi * 0.33 + z.x * 0.01) % 1);
+        const bx = z.x + Math.cos(bi * 2.1 + z.y) * z.r * 0.52;
+        const by = z.y + Math.sin(bi * 2.1 + z.x) * z.r * 0.42 - bp * 8;
+        ctx.beginPath(); ctx.arc(bx, by, 2.2 + (1 - bp) * 3.2, 0, Math.PI * 2); ctx.fill();
+      }
     } else if (z.kind === 'enemy_poison') {
       ctx.save();
       ctx.fillStyle = 'rgba(255, 51, 85, 0.16)'; ctx.strokeStyle = '#ff3355'; ctx.lineWidth = 2.8; ctx.setLineDash([8, 5]);
@@ -8502,8 +8810,15 @@ function render() {
         ctx.strokeStyle = '#ff3355'; ctx.lineWidth = e.r * 1.25; ctx.globalAlpha = 0.20 + prog * 0.12;
         ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(tg.tx, tg.ty); ctx.stroke();
       } else if (tg.kind === 'boss_fan') {
-        ctx.fillStyle = `rgba(255, 30, 86, ${(0.15 + prog * 0.15).toFixed(2)})`; ctx.strokeStyle = '#ff3355'; ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.arc(e.x, e.y, 460, tg.ang - 0.8, tg.ang + 0.8); ctx.closePath(); ctx.fill(); ctx.stroke();
+        const isDragon = getEnemyCharKey(e) === 'char_boss_1';
+        const halfA = isDragon ? (e.phase === 2 ? 0.68 : 0.56) : 0.8;
+        ctx.fillStyle = isDragon ? `rgba(255, 72, 130, ${(0.18 + prog * 0.22).toFixed(2)})` : `rgba(255, 30, 86, ${(0.15 + prog * 0.15).toFixed(2)})`;
+        ctx.strokeStyle = isDragon ? '#ff99c8' : '#ff3355'; ctx.lineWidth = isDragon ? 2.8 : 2.4;
+        ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.arc(e.x, e.y, 460, tg.ang - halfA, tg.ang + halfA); ctx.closePath(); ctx.fill(); ctx.stroke();
+        if (isDragon) {
+          ctx.strokeStyle = '#ffe5ff'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.arc(e.x, e.y, 460 * prog, tg.ang - halfA, tg.ang + halfA); ctx.closePath(); ctx.stroke();
+        }
       } else if (tg.kind === 'boss_cross_laser') {
         const rays = e.phase === 2 ? 6 : 4;
         ctx.strokeStyle = 'rgba(0, 255, 213, 0.82)'; ctx.lineWidth = 3.2; ctx.setLineDash([12, 6]);
@@ -8927,35 +9242,170 @@ function render() {
       ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2); ctx.stroke();
       ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.r * 0.48, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
-    } else {
-      // 精致二次元星芒光梭弹道（锐利菱形光刃 + 柔和渐变拖尾 + 前端十字星光）
+    } else if (pr.vfx === 'chakram') {
+      // 相位星轮：高速自旋四刃月牙能量星轮 + 相位外环 + 炽白核心
+      const rad = Math.max(15, pr.r * 2.15);
+      const spin = state.time * 22 + pr.x * 0.03;
+      ctx.save();
+      ctx.translate(pr.x, pr.y);
+      // 柔和尾迹光弧
+      const mvAng = Math.atan2(pr.vy || 0, pr.vx || 1);
+      ctx.strokeStyle = pr.color + '66'; ctx.lineWidth = rad * 0.55; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-Math.cos(mvAng) * rad * 1.9, -Math.sin(mvAng) * rad * 1.9); ctx.stroke();
+      ctx.rotate(spin);
+      // 外层相位光晕与能量环
+      ctx.fillStyle = pr.color + '33'; ctx.beginPath(); ctx.arc(0, 0, rad * 1.18, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = pr.color; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.arc(0, 0, rad * 0.88, 0, Math.PI * 2); ctx.stroke();
+      // 四枚弯曲星轮光刃
+      for (let b = 0; b < 4; b++) {
+        ctx.rotate(Math.PI * 0.5);
+        ctx.fillStyle = pr.color;
+        ctx.beginPath();
+        ctx.moveTo(rad * 0.25, -rad * 0.18);
+        ctx.quadraticCurveTo(rad * 0.95, -rad * 0.55, rad * 1.28, rad * 0.08);
+        ctx.quadraticCurveTo(rad * 0.72, rad * 0.18, rad * 0.25, rad * 0.18);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(rad * 0.35, -rad * 0.14); ctx.quadraticCurveTo(rad * 0.92, -rad * 0.45, rad * 1.24, rad * 0.06); ctx.stroke();
+      }
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, rad * 0.30, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else if (pr.vfx === 'lance') {
+      // 量子光矛：修长高能晶刃矛头 + 护手光翼 + 炽亮尾光长柄
       const ang = Math.atan2(pr.vy || 0, pr.vx || 1);
-      const tailLen = Math.min(24, Math.max(9, pr.r * 2.5));
-      const bw = Math.max(2.6, pr.r * 0.72);
+      const len = Math.max(68, pr.r * 8.0);
+      const bw = Math.max(8.5, pr.r * 1.15);
+      ctx.save(); ctx.translate(pr.x, pr.y); ctx.rotate(ang);
+      // 外层等离子光鞘
+      ctx.fillStyle = pr.color + '44';
+      ctx.beginPath();
+      ctx.moveTo(len * 0.48, 0);
+      ctx.lineTo(len * 0.08, bw * 1.65);
+      ctx.lineTo(-len * 0.85, 0);
+      ctx.lineTo(len * 0.08, -bw * 1.65);
+      ctx.closePath(); ctx.fill();
+      // 主矛身与量子护手翼
+      ctx.fillStyle = pr.color;
+      ctx.beginPath();
+      ctx.moveTo(len * 0.46, 0);
+      ctx.lineTo(len * 0.10, bw * 0.95);
+      ctx.lineTo(len * 0.02, bw * 1.55);
+      ctx.lineTo(-len * 0.10, bw * 0.48);
+      ctx.lineTo(-len * 0.76, 0);
+      ctx.lineTo(-len * 0.10, -bw * 0.48);
+      ctx.lineTo(len * 0.02, -bw * 1.55);
+      ctx.lineTo(len * 0.10, -bw * 0.95);
+      ctx.closePath(); ctx.fill();
+      // 炽白矛脊
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(len * 0.42, 0);
+      ctx.lineTo(len * 0.06, bw * 0.36);
+      ctx.lineTo(-len * 0.56, 0);
+      ctx.lineTo(len * 0.06, -bw * 0.36);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    } else if (pr.vfx === 'sniper') {
+      // 电磁狙击枪：超高速磁轨穿甲标枪 + 长电磁尾焰
+      const ang = Math.atan2(pr.vy || 0, pr.vx || 1);
+      const len = Math.max(68, pr.r * 8.5);
+      const bw = Math.max(6.5, pr.r * 0.92);
+      ctx.save(); ctx.translate(pr.x, pr.y); ctx.rotate(ang);
+      ctx.strokeStyle = pr.color + '66'; ctx.lineWidth = bw * 2.4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(len * 0.3, 0); ctx.lineTo(-len * 0.85, 0); ctx.stroke();
+      ctx.fillStyle = pr.color;
+      ctx.beginPath();
+      ctx.moveTo(len * 0.45, 0); ctx.lineTo(-len * 0.15, bw); ctx.lineTo(-len * 0.72, 0); ctx.lineTo(-len * 0.15, -bw);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(len * 0.42, 0); ctx.lineTo(-len * 0.12, bw * 0.42); ctx.lineTo(-len * 0.55, 0); ctx.lineTo(-len * 0.12, -bw * 0.42);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    } else if (pr.vfx === 'shotgun') {
+      // 聚变霰弹炮：炽热熔融散弹破片流 + 强光弹头
+      const ang = Math.atan2(pr.vy || 0, pr.vx || 1);
+      const tailLen = Math.max(24, pr.r * 3.6);
+      const bw = Math.max(5.2, pr.r * 0.85);
+      ctx.save(); ctx.translate(pr.x, pr.y); ctx.rotate(ang);
+      ctx.fillStyle = pr.color + '55';
+      ctx.beginPath(); ctx.ellipse(-tailLen * 0.18, 0, tailLen * 0.62, bw * 1.45, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = pr.color;
+      ctx.beginPath();
+      ctx.moveTo(pr.r * 1.6, 0);
+      ctx.quadraticCurveTo(pr.r * 0.3, bw * 1.25, -tailLen, 0);
+      ctx.quadraticCurveTo(pr.r * 0.3, -bw * 1.25, pr.r * 1.6, 0);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fff9d6';
+      ctx.beginPath(); ctx.arc(pr.r * 0.45, 0, bw * 0.62, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else if (pr.vfx === 'venom') {
+      // 腐蚀毒炮：高能荧光剧毒酸液球 + 尾随酸滴
+      const ang = Math.atan2(pr.vy || 0, pr.vx || 1);
+      const rad = Math.max(8, pr.r * 1.15);
+      ctx.save(); ctx.translate(pr.x, pr.y); ctx.rotate(ang);
+      ctx.fillStyle = pr.color + '44'; ctx.beginPath(); ctx.arc(0, 0, rad * 1.85, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = pr.color;
+      ctx.beginPath();
+      ctx.moveTo(rad * 1.35, 0);
+      ctx.quadraticCurveTo(rad * 0.4, rad * 1.15, -rad * 1.5, 0);
+      ctx.quadraticCurveTo(rad * 0.4, -rad * 1.15, rad * 1.35, 0);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ecffb0'; ctx.beginPath(); ctx.arc(rad * 0.28, 0, rad * 0.52, 0, Math.PI * 2); ctx.fill();
+      // 尾随腐蚀酸液滴
+      ctx.fillStyle = pr.color;
+      ctx.beginPath(); ctx.arc(-rad * 1.9, Math.sin(state.time * 24 + pr.x) * 3.5, rad * 0.36, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-rad * 2.8, -Math.sin(state.time * 24 + pr.y) * 3.0, rad * 0.24, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else if (pr.vfx === 'pulse') {
+      // 脉冲主炮：高辨识度霓虹等离子光弹 + 外辉光晕
+      const ang = Math.atan2(pr.vy || 0, pr.vx || 1);
+      const tailLen = Math.max(28, pr.r * 4.4);
+      const bw = Math.max(5.2, pr.r * 0.88);
+      ctx.save(); ctx.translate(pr.x, pr.y); ctx.rotate(ang);
+      ctx.fillStyle = pr.color + '44';
+      ctx.beginPath();
+      ctx.moveTo(pr.r * 2.1, 0); ctx.lineTo(0, bw * 1.85); ctx.lineTo(-tailLen * 1.1, 0); ctx.lineTo(0, -bw * 1.85);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = pr.color;
+      ctx.beginPath();
+      ctx.moveTo(pr.r * 1.9, 0); ctx.lineTo(pr.r * 0.15, bw * 1.15); ctx.lineTo(-tailLen, 0); ctx.lineTo(pr.r * 0.15, -bw * 1.15);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(pr.r * 1.6, 0); ctx.lineTo(pr.r * 0.15, bw * 0.48); ctx.lineTo(-tailLen * 0.62, 0); ctx.lineTo(pr.r * 0.15, -bw * 0.48);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    } else {
+      // 通用增强星芒光梭弹道（提升辨识度与拖尾存在感）
+      const ang = Math.atan2(pr.vy || 0, pr.vx || 1);
+      const tailLen = Math.min(34, Math.max(16, pr.r * 3.4));
+      const bw = Math.max(4.0, pr.r * 0.92);
       ctx.save(); ctx.translate(pr.x, pr.y); ctx.rotate(ang);
       let tg = _projGradCache[pr.color];
       if (!tg) {
-        tg = ctx.createLinearGradient(-18, 0, 8, 0);
+        tg = ctx.createLinearGradient(-26, 0, 12, 0);
         tg.addColorStop(0, pr.color + '00');
-        tg.addColorStop(0.65, pr.color + '88');
+        tg.addColorStop(0.55, pr.color + 'aa');
         tg.addColorStop(1, '#ffffff');
         _projGradCache[pr.color] = tg;
       }
       ctx.fillStyle = tg;
       ctx.beginPath();
-      ctx.moveTo(pr.r * 1.65, 0);
-      ctx.lineTo(0, bw * 1.25);
+      ctx.moveTo(pr.r * 1.9, 0);
+      ctx.lineTo(0, bw * 1.35);
       ctx.lineTo(-tailLen, 0);
-      ctx.lineTo(0, -bw * 1.25);
+      ctx.lineTo(0, -bw * 1.35);
       ctx.closePath();
       ctx.fill();
       // 炽白星核
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.moveTo(pr.r * 1.4, 0);
-      ctx.lineTo(pr.r * 0.1, bw * 0.55);
-      ctx.lineTo(-pr.r * 0.85, 0);
-      ctx.lineTo(pr.r * 0.1, -bw * 0.55);
+      ctx.moveTo(pr.r * 1.55, 0);
+      ctx.lineTo(pr.r * 0.15, bw * 0.58);
+      ctx.lineTo(-pr.r * 1.15, 0);
+      ctx.lineTo(pr.r * 0.15, -bw * 0.58);
       ctx.closePath();
       ctx.fill();
       ctx.restore();
@@ -9003,6 +9453,27 @@ function render() {
     ctx.strokeStyle = bm.color; ctx.globalAlpha = a * 0.36; ctx.lineWidth = bm.w * 2.8; ctx.stroke();
     ctx.strokeStyle = bm.color; ctx.globalAlpha = a * 0.92; ctx.lineWidth = bm.w; ctx.stroke();
     ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = a; ctx.lineWidth = Math.max(1.5, bm.w * 0.38); ctx.stroke();
+    if (bm.railRings) {
+      const ba = Math.atan2(bm.y2 - bm.y1, bm.x2 - bm.x1);
+      const bLen = Math.hypot(bm.x2 - bm.x1, bm.y2 - bm.y1);
+      const exp = 1 + (1 - a) * 0.55;
+      ctx.save();
+      ctx.strokeStyle = bm.color;
+      ctx.lineWidth = 2.2;
+      ctx.globalAlpha = a * 0.85;
+      for (let ri = 1; ri <= 5; ri++) {
+        const d = bLen * (ri / 6);
+        const rx = bm.x1 + Math.cos(ba) * d, ry = bm.y1 + Math.sin(ba) * d;
+        ctx.save();
+        ctx.translate(rx, ry);
+        ctx.rotate(ba);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 5.5 * exp, (15 + ri * 1.4) * exp, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
   }
   // 发光火花粒子
   for (const pt of state.particles) {
@@ -9295,7 +9766,7 @@ function updatePlayer(dt) {
       let ax = 0, ay = 0;
       // 优先规避地面毒池与危险预警区（解决 V1.03 混沌事件踩毒白给）
       for (const z of state.zones) {
-        if (z.kind === 'enemy_poison' || z.kind === 'boss_bomb' || z.kind === 'hazard') {
+        if (z.kind === 'enemy_poison' || z.kind === 'enemy_fire' || z.kind === 'enemy_flame_jet' || z.kind === 'boss_bomb' || z.kind === 'hazard') {
           const d = dist(p.x, p.y, z.x, z.y);
           const safeR = (z.r || 85) + 48;
           if (d < safeR) {
