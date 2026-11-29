@@ -3363,7 +3363,7 @@ function loadSettings() {
     autoVaultProtected: true, autoBranchPref: 'dmg', bannedRelics: ['r_glass_cannon', 'r_speed_demon'],
     autoFusionBreak: false, autoRealmAscend: false, autoWarp: true, autoRestartOnDeath: false,
     sfxOn: true, telemetryOn: true,
-    plannedWCombos: [], plannedPCombos: [], plannedWeapons: [], bannedWeapons: [], plannedPassives: [], bannedPassives: [], keepSetIds: [], keepUniqueIds: [], plannedRelics: [],
+    plannedWCombos: [], plannedPCombos: [], plannedRCombos: [], plannedWeapons: [], bannedWeapons: [], plannedPassives: [], bannedPassives: [], keepSetIds: [], keepUniqueIds: [], plannedRelics: [], weaponEvoPresets: {},
     autoPrepOpts: { elixirs: true, skills: true, plannedOnlyNew: true, books: true, lifeCores: true, forgeScroll: true, overloadCore: false, cleanse: false, autoInfuse: false, goldReserve: 5000 }
   };
   try {
@@ -4121,7 +4121,9 @@ function recalcPlayerStats() {
   const trialDmgAdd = diminishSum(state.trialMarks, 0.08, 0.82);
   const pComboLvBonus = Object.values(state.pComboLevels || {}).reduce((acc, lv) => acc + diminishSum(Math.max(0, lv - 1), 0.18, 0.78), 0);
   const ovBuysStat = state.overloadBuys || 0;
-  const overloadMult = (1 + diminishSum(Math.min(10, ovBuysStat), 0.08, 0.92)) * (1 + Math.max(0, ovBuysStat - 10) * 0.05);
+  const overloadMult = 1 + ovBuysStat * 0.12;
+  s.critDmg += ovBuysStat * 16;
+  s.statusDmg += ovBuysStat * 12;
   const curseDmgAdd = (state.stageMods.pDmgAdd || 0) + pComboLvBonus + (s.uniques.has('u_combo_eng') ? (state.activeCombos.length + s.pCombos.size) * 0.06 : 0);
   const titanBloodCap = s.rCombos.has('rc_titan_fortress') ? 1.00 : 0.65;
   const titanBloodMult = p.relics.titanBlood ? (1 + Math.min(titanBloodCap, (s.maxHp / 1000) * 0.015)) : 1;
@@ -4242,7 +4244,8 @@ function recalcPlayerStats() {
     + ((s.setCounts.crimson_inferno || 0) >= 4 ? 4 : 0)
     + ((s.setCounts.crimson_inferno || 0) >= 6 ? 6 : 0)
     + ((s.setCounts.spacetime_gravity || 0) >= 4 ? 4 : 0)
-    + Math.floor(getEffMetaLv('meta_res') / 10);
+    + Math.floor(getEffMetaLv('meta_res') / 10)
+    + ovBuysStat;
   const cdSurgeDash = 1 - Math.min(0.30, diminishSum(nCdSurge, 0.08, 0.75));
   s.dashCd = Math.max(0.75, (3.2 * (1 - s.cdr)) * cdSurgeDash * (s.uniques.has('u_chrono') ? 0.6 : 1) * (p.relics.extraCore ? 1.25 : 1) * (p.relics.entropyEngine ? 1.20 : 1));
   if (p.relics.bloodOath) s.leech = 0;
@@ -4581,7 +4584,7 @@ function triggerElementalReaction(enemy, triggerType) {
     const k = chosenRx.kind;
     if (k === 'blast' || k === 'cloud' || k === 'smoke' || k === 'corrupt' || k === 'bleed') {
       aoeDamage(enemy.x, enemy.y, rad, baseReactDmg, src, chosenRx.color, chosenRx.addSt, chosenRx.addN || 1, rxCap);
-      if (k === 'smoke') { for (const o of state.enemies) if (!o.dead && dist(enemy.x, enemy.y, o.x, o.y) <= rad) { o.status.oil = Math.min(5, (o.status.oil || 0) + 2); o.statusTimers.oil = 5.0; } }
+      if (k === 'smoke') { const r2 = rad * rad; forEachEnemyNear(enemy.x, enemy.y, rad, (o) => { const dx = o.x - enemy.x, dy = o.y - enemy.y; if (dx * dx + dy * dy <= r2) { o.status.oil = Math.min(5, (o.status.oil || 0) + 2); o.statusTimers.oil = 5.0; } }); }
     } else if (k === 'stun_ch' || k === 'chain') {
       if (k === 'stun_ch') enemy.frozenTime = Math.max(enemy.frozenTime || 0, enemy.isBoss ? 0.35 : 0.9);
       fireChainLightning(enemy.x, enemy.y, baseReactDmg * 0.85, (k === 'chain' ? 6 : 5) + s.extraBounce, src, chosenRx.color);
@@ -4591,9 +4594,9 @@ function triggerElementalReaction(enemy, triggerType) {
       aoeDamage(enemy.x, enemy.y, rad, baseReactDmg, src, chosenRx.color, chosenRx.addSt, chosenRx.addN || 2, rxCap);
     } else if (k === 'push') {
       aoeDamage(enemy.x, enemy.y, rad, baseReactDmg, src, chosenRx.color, chosenRx.addSt, chosenRx.addN || 2, rxCap);
-      for (const o of state.enemies) if (!o.dead && !o.isBoss) { const d = dist(enemy.x, enemy.y, o.x, o.y); if (d > 1 && d <= rad) { o.x += ((o.x - enemy.x) / d) * 65; o.y += ((o.y - enemy.y) / d) * 65; } }
+      const pushR2 = rad * rad; forEachEnemyNear(enemy.x, enemy.y, rad, (o) => { if (o.isBoss) return; const dx = o.x - enemy.x, dy = o.y - enemy.y, d2 = dx * dx + dy * dy; if (d2 > 1 && d2 <= pushR2) { const inv = 65 / Math.sqrt(d2); o.x += dx * inv; o.y += dy * inv; } });
     } else if (k === 'pull') {
-      for (const o of state.enemies) if (!o.dead && !o.isBoss) { const d = dist(enemy.x, enemy.y, o.x, o.y); if (d > 24 && d <= rad) { o.x -= ((o.x - enemy.x) / d) * Math.min(95, d * 0.45); o.y -= ((o.y - enemy.y) / d) * Math.min(95, d * 0.45); } }
+      const pullR2 = rad * rad; forEachEnemyNear(enemy.x, enemy.y, rad, (o) => { if (o.isBoss) return; const dx = o.x - enemy.x, dy = o.y - enemy.y, d2 = dx * dx + dy * dy; if (d2 > 576 && d2 <= pullR2) { const d = Math.sqrt(d2), step = Math.min(95, d * 0.45) / d; o.x -= dx * step; o.y -= dy * step; } });
       aoeDamage(enemy.x, enemy.y, rad, baseReactDmg, src, chosenRx.color, chosenRx.addSt, chosenRx.addN || 2, rxCap);
       if (chosenRx.id === 'rx_void_shock') fireChainLightning(enemy.x, enemy.y, baseReactDmg * 0.7, 6 + s.extraBounce, src, chosenRx.color);
     } else if (k === 'crit') {
@@ -4649,9 +4652,9 @@ function applyStatus(enemy, type, stacks = 1) {
     const dmg = (55 + Math.pow(p.stats.en, 0.82) * 5.2 + Math.pow(p.stats.fp, 0.82) * 2.4) * p.stats.statusMult * mult;
     dealDamage(enemy, dmg, '异常·碎冰爆裂', { color: '#9ef5ff', ignoreFront: true, isStatus: true });
     spawnParticles(enemy.x, enemy.y, '#7ce8ff', 12, 220);
-    if (p.stats.pCombos.has('pc_elem_lord')) { for (const o of state.enemies) if (!o.dead && dist(enemy.x, enemy.y, o.x, o.y) < 160) { applyStatus(o, 'burn', 1); applyStatus(o, 'shock', 1); } }
+    if (p.stats.pCombos.has('pc_elem_lord')) { forEachEnemyNear(enemy.x, enemy.y, 160, (o) => { const dx = o.x - enemy.x, dy = o.y - enemy.y; if (dx * dx + dy * dy < 25600) { applyStatus(o, 'burn', 1); applyStatus(o, 'shock', 1); } }); }
     if (p.stats.rCombos.has('rc_cryo_void') && (state._statusDepth || 0) <= 1) aoeDamage(enemy.x, enemy.y, 165 * p.stats.aoeMult, dmg * 0.55, '秘宝组合·虚空碎冰震波', '#7ce8ff', 'freeze', 1);
-    if (p.passives.shatterSpread && Math.random() < 0.4) { for (const o of state.enemies) if (!o.dead && o !== enemy && dist(enemy.x, enemy.y, o.x, o.y) < 150) o.status.freeze = Math.min(4, (o.status.freeze || 0) + 2); }
+    if (p.passives.shatterSpread && Math.random() < 0.4) { forEachEnemyNear(enemy.x, enemy.y, 150, (o) => { if (o === enemy) return; const dx = o.x - enemy.x, dy = o.y - enemy.y; if (dx * dx + dy * dy < 22500) o.status.freeze = Math.min(4, (o.status.freeze || 0) + 2); }); }
     if (p.weapons.seeker_swarm && p.weapons.seeker_swarm.evo6 === 'cryo_swarm') {
       for (let i = 0; i < 4; i++) spawnSeekerMissile(enemy.x, enemy.y, 20 * p.stats.dmgMult, '追踪蜂群', false, true);
     }
@@ -4746,6 +4749,10 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
   if (p.passives.pierceBoost && enemy.isBoss && !opts.isStatus) dmg *= 1.20;
   const effBossMeta = getEffMetaLv('meta_boss_slayer');
   if (effBossMeta > 0 && (enemy.isElite || enemy.isBoss)) dmg *= (1 + effBossMeta * 0.045);
+  if ((enemy.isElite || enemy.isBoss) && !(sourceName && sourceName.includes('剧毒'))) {
+    const endBreak = Math.min(2.6, getEndlessTier() * 0.12 + (state.overloadBuys || 0) * 0.05);
+    if (endBreak > 0) dmg *= (1 + endBreak);
+  }
   if (p.passives.bossShred && !opts.isStatus && (enemy.isElite || enemy.isBoss)) {
     const maxShred = s.pCombos.has('pc_apex_hunter') ? 20 : 15;
     enemy._bossShred = Math.min(maxShred, (enemy._bossShred || 0) + 1);
@@ -5145,9 +5152,10 @@ function updateWeapons(dt) {
           if (dist(bx, by, b.x, b.y) < bladeR + b.r + 6) { state.enemyBullets.splice(j, 1); spawnParticles(b.x, b.y, '#ff2a85', 4, 120); if (w.evo9 === 'aegis_vortex' && !p.relics.speedDemon) { p.shield = Math.min(p.stats.maxShield, p.shield + Math.max(10, Math.round(p.stats.maxShield * 0.025))); spawnSeekerMissile(bx, by, dmg * 0.6, cfg.name); } }
         }
       }
-      for (const e of state.enemies) {
-        if (e.dead || (e.orbitCd || 0) > 0) continue;
-        if (dist(bx, by, e.x, e.y) <= bladeR + e.r) {
+      forEachEnemyNear(bx, by, bladeR, (e) => {
+        if ((e.orbitCd || 0) > 0) return;
+        const dx = e.x - bx, dy = e.y - by, rr = bladeR + e.r;
+        if (dx * dx + dy * dy <= rr * rr) {
           e.orbitCd = 0.22;
           dealDamage(e, dmg, cfg.name, { color: cfg.color, fromX: bx, fromY: by, bonusCrit: w.evo3 === 'phase_shift' ? 30 : 0, weaponLeech: w.evo6 === 'blood_ring' ? 0.06 : 0 });
           if (w.evo3 === 'phase_shift') { applyStatus(e, 'shock', 1); p.dashTimer = Math.max(0, p.dashTimer - 0.18); }
@@ -5159,7 +5167,7 @@ function updateWeapons(dt) {
             state.projectiles.push({ kind: 'bullet', x: bx, y: by, vx: Math.cos(ang) * 680, vy: Math.sin(ang) * 680, dmg: dmg * 0.65, source: cfg.name, r: 4, color: '#ff7ab6', life: 0.7, pierce: 1, hitSet: new Set() });
           }
         }
-      }
+      });
     }
   }
 
@@ -5210,17 +5218,53 @@ function updateWeapons(dt) {
   if (p.weapons.float_turret) {
     const w = p.weapons.float_turret, cfg = GAME_DATA.WEAPONS.float_turret;
     const cap = cfg.maxTurrets + Math.floor(w.lv / 2) + s.extraSummon + (w.evo6 === 'orbital_grid' ? 2 : 0) + (w.evo9 === 'aegis_fleet' ? 2 : 0);
-    while (state.turrets.length < cap) state.turrets.push({ angle: (Math.PI * 2 * state.turrets.length) / Math.max(1, cap), cd: rand(0, 0.3), droneCd: 1.8, shieldCd: 4.0, x: p.x, y: p.y });
+    while (state.turrets.length < cap) state.turrets.push({ angle: 0, cd: rand(0, 0.3), droneCd: 1.8, shieldCd: 4.0, x: p.x, y: p.y, r: 23 });
     if (state.turrets.length > cap) state.turrets.length = cap;
     const mechBonus = ((s.setCounts.mech_swarm || 0) >= 4 ? 1.45 : 1) * (s.summonDmgMult || 1);
     const beamMult = 1 + s.tags.beamDmgPct / 100;
     const dmg = (cfg.baseDmg + (w.lv - 1) * 6.5) * s.dmgMult * mechBonus * beamMult * (w.evo3 === 'bastion_beam' ? 1.55 : 1) * (w.evo9 === 'siege_orbit' ? 1.6 : 1);
 
+    // 召唤物碰撞体积 + 数量增加时自动扩大外圈（按最小间距 48px 分配多层同心环并做两两防重叠推开）
+    w._orbitPhase = ((w._orbitPhase || 0) + 0.9 * dt) % (Math.PI * 2);
+    const minSep = 48;
+    const ringSlots = [];
+    let rem = cap, ringIdx = 0;
+    while (rem > 0) {
+      const baseR = 76 + ringIdx * 54;
+      const maxFit = Math.max(6, Math.floor((Math.PI * 2 * baseR) / minSep));
+      const cntInRing = Math.min(rem, maxFit);
+      const rRing = Math.max(baseR, (cntInRing * minSep) / (Math.PI * 2));
+      for (let slot = 0; slot < cntInRing; slot++) {
+        ringSlots.push({ r: rRing, ang: w._orbitPhase + ringIdx * 0.45 + (Math.PI * 2 * slot) / cntInRing });
+      }
+      rem -= cntInRing;
+      ringIdx++;
+    }
+    for (let idx = 0; idx < state.turrets.length; idx++) {
+      const t = state.turrets[idx], sl = ringSlots[idx] || { r: 80, ang: 0 };
+      t.r = 23;
+      t.x = p.x + Math.cos(sl.ang) * sl.r;
+      t.y = p.y + Math.sin(sl.ang) * sl.r;
+    }
+    // 碰撞体积分离兜底，保证任意时刻绝不叠堆
+    for (let i = 0; i < state.turrets.length; i++) {
+      const a = state.turrets[i];
+      for (let j = i + 1; j < state.turrets.length; j++) {
+        const b = state.turrets[j];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const d2 = dx * dx + dy * dy;
+        const minD = (a.r || 23) + (b.r || 23);
+        if (d2 < minD * minD) {
+          const d = Math.sqrt(d2) || 0.01;
+          const push = (minD - d) * 0.5;
+          const nx = dx / d, ny = dy / d;
+          a.x -= nx * push; a.y -= ny * push;
+          b.x += nx * push; b.y += ny * push;
+        }
+      }
+    }
+
     state.turrets.forEach((t, idx) => {
-      t.angle += 0.9 * dt;
-      const orbitR = 72 + (idx % 2) * 28;
-      t.x = p.x + Math.cos(t.angle + (Math.PI * 2 * idx) / cap) * orbitR;
-      t.y = p.y + Math.sin(t.angle + (Math.PI * 2 * idx) / cap) * orbitR;
       t.cd -= dt;
       if ((w.evo3 === 'bastion_beam' || w.evo9 === 'aegis_fleet') && !p.relics.speedDemon) { t.shieldCd -= dt; if (t.shieldCd <= 0) { t.shieldCd = 3.6; p.shield = Math.min(p.stats.maxShield, p.shield + Math.max(30, Math.round(p.stats.maxShield * 0.07))); } }
       if (w.evo6 === 'drone_carrier' || w.evo9 === 'siege_orbit' || s.uniques.has('u_kamikaze')) {
@@ -5228,8 +5272,8 @@ function updateWeapons(dt) {
         if (t.droneCd <= 0 && state.enemies.length > 0) { t.droneCd = s.uniques.has('u_kamikaze') ? 1.6 : 2.1; spawnSeekerMissile(t.x, t.y, dmg * 1.1, cfg.name, true); }
       }
       if (t.cd <= 0 && state.enemies.length > 0) {
-        let best = null, bestD = cfg.range * s.aoeMult * (w.evo3 === 'cryo_turret' ? 1.35 : 1);
-        for (const e of state.enemies) { if (!e.dead) { const d = dist(t.x, t.y, e.x, e.y); if (d < bestD) { bestD = d; best = e; } } }
+        const range = cfg.range * s.aoeMult * (w.evo3 === 'cryo_turret' ? 1.35 : 1);
+        const best = findNearestEnemyGrid(t.x, t.y, range);
         if (best) {
           t.cd = (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.4);
           state.beams.push({ x1: t.x, y1: t.y, x2: best.x, y2: best.y, color: cfg.color, life: 0.14, maxLife: 0.14, w: 3.2 });
@@ -6741,14 +6785,11 @@ function openFusionBranchModal(fw) {
     const pref = state.settings.autoBranchPref || 'dmg';
     const prefIdx = pref === 'surv' ? Math.min(2, brs.length - 1) : (pref === 'elem' ? Math.min(1, brs.length - 1) : 0);
     const chosen = brs[prefIdx] || brs[0];
-    let left = 3;
     const subEl = document.getElementById('lvModalSub');
-    if (subEl) subEl.textContent = `自动挂机将在 ${left}s 后按偏好觉醒【${chosen.name}】（点击卡片可手动改选）`;
-    state._lvAutoTimer = setInterval(() => {
-      left--;
-      if (left <= 0) pickBranch(chosen.id, chosen.name);
-      else if (subEl) subEl.textContent = `自动挂机将在 ${left}s 后按偏好觉醒【${chosen.name}】（点击卡片可手动改选）`;
-    }, 1000);
+    if (subEl) subEl.textContent = `自动挂机将在 0.45s 后按偏好觉醒【${chosen.name}】`;
+    _lvAutoTimer = setTimeout(() => {
+      if (document.getElementById('levelOverlay').classList.contains('show')) pickBranch(chosen.id, chosen.name);
+    }, 450);
   }
 }
 
@@ -6973,11 +7014,19 @@ function killEnemy(e) {
   const dSk = e.isBoss ? e.eSkills : e.skills;
   if (dSk?.includes('poison_nova')) state.zones.push({ kind: 'enemy_poison', x: e.x, y: e.y, r: 84, color: '#70e000', life: 3.5, maxLife: 3.5, tick: 0 });
   if (dSk?.includes('soul_link')) {
-    for (const o of state.enemies) if (!o.dead && o !== e && dist(e.x, e.y, o.x, o.y) < 210) {
-      o.shield = Math.min(o.maxHp * 0.5, (o.shield || 0) + Math.round(o.maxHp * 0.18));
-    }
+    forEachEnemyNear(e.x, e.y, 210, (o) => {
+      if (o === e) return;
+      const dx = o.x - e.x, dy = o.y - e.y;
+      if (dx * dx + dy * dy < 44100) o.shield = Math.min(o.maxHp * 0.5, (o.shield || 0) + Math.round(o.maxHp * 0.18));
+    });
   }
-  if (e.status.poison > 0 && state.player.stats.uniques.has('u_venom_core')) { for (const o of state.enemies) if (!o.dead && o !== e && dist(e.x, e.y, o.x, o.y) < 170) applyStatus(o, 'poison', 2); }
+  if (e.status.poison > 0 && state.player.stats.uniques.has('u_venom_core')) {
+    forEachEnemyNear(e.x, e.y, 170, (o) => {
+      if (o === e) return;
+      const dx = o.x - e.x, dy = o.y - e.y;
+      if (dx * dx + dy * dy < 28900) applyStatus(o, 'poison', 2);
+    });
+  }
   tryTriggerSetFusion(e.isBoss);
   emitTrigger('onKill', { target: e });
 }
@@ -8139,6 +8188,8 @@ const _ENEMY_DOT_KEYS = ['burn', 'shock', 'freeze', 'sunder', 'poison', 'bleed']
 const _projGradCache = Object.create(null);
 const _bhUnitGradCache = Object.create(null);
 const _playerGlowCache = Object.create(null);
+const _slashUnitGradCache = Object.create(null);
+const _bossUnitGradCache = Object.create(null);
 function getBiomePalette() {
   const idx = Math.floor((Math.max(1, state.stage || 1) - 1) / 5) % BIOME_PALETTES.length;
   return { idx, pal: BIOME_PALETTES[idx] };
@@ -8820,11 +8871,17 @@ function getFlamePaletteSprites(pal) {
       const sCol = z.color || '#ff3355';
       ctx.save(); ctx.translate(z.x, z.y); ctx.rotate(z.ang); ctx.globalAlpha = alpha;
       ctx.globalCompositeOperation = 'lighter';
-      const sg = ctx.createRadialGradient(0, 0, z.r * 0.42, 0, 0, z.r);
-      sg.addColorStop(0, 'rgba(0,0,0,0)'); sg.addColorStop(0.62, sCol + '66'); sg.addColorStop(1, sCol + 'dd');
+      let sg = _slashUnitGradCache[sCol];
+      if (!sg) {
+        sg = ctx.createRadialGradient(0, 0, 0.42, 0, 0, 1);
+        sg.addColorStop(0, 'rgba(0,0,0,0)'); sg.addColorStop(0.62, sCol + '66'); sg.addColorStop(1, sCol + 'dd');
+        _slashUnitGradCache[sCol] = sg;
+      }
+      ctx.save(); ctx.scale(z.r, z.r);
       ctx.fillStyle = sg;
-      ctx.beginPath(); ctx.arc(0, 0, z.r, -Math.PI * 0.72, Math.PI * 0.72); ctx.arc(0, 0, z.r * 0.54, Math.PI * 0.72, -Math.PI * 0.72, true); ctx.closePath();
+      ctx.beginPath(); ctx.arc(0, 0, 1, -Math.PI * 0.72, Math.PI * 0.72); ctx.arc(0, 0, 0.54, Math.PI * 0.72, -Math.PI * 0.72, true); ctx.closePath();
       ctx.fill();
+      ctx.restore();
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.8;
       ctx.beginPath(); ctx.arc(0, 0, z.r, -Math.PI * 0.70, Math.PI * 0.70); ctx.stroke();
       ctx.restore();
@@ -9034,10 +9091,17 @@ function getFlamePaletteSprites(pal) {
 
     if (e.isBoss) {
       // Boss 霓虹底光 + 双层反向全息战术环
-      const bg = ctx.createRadialGradient(0, 0, e.r * 0.25, 0, 0, e.r * 1.85);
-      bg.addColorStop(0, (e.phase === 2 ? '#ff1e56' : e.color) + '44');
-      bg.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(0, 0, e.r * 1.85, 0, Math.PI * 2); ctx.fill();
+      const bCol = e.phase === 2 ? '#ff1e56' : e.color;
+      let bg = _bossUnitGradCache[bCol];
+      if (!bg) {
+        bg = ctx.createRadialGradient(0, 0, 0.14, 0, 0, 1);
+        bg.addColorStop(0, bCol + '44'); bg.addColorStop(1, 'rgba(0,0,0,0)');
+        _bossUnitGradCache[bCol] = bg;
+      }
+      const br = e.r * 1.85;
+      ctx.save(); ctx.scale(br, br);
+      ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
 
       ctx.save(); ctx.rotate(state.time * (e.phase === 2 ? 2.4 : 1.0));
       ctx.strokeStyle = e.phase === 2 ? 'rgba(255, 30, 86, 0.88)' : (e.color + 'aa');
@@ -9899,40 +9963,113 @@ function updatePlayer(dt) {
   if (ks['KeyD'] || ks['ArrowRight']) mx += 1;
   if (state.input.joy.active) { mx += state.input.joy.dx; my += state.input.joy.dy; }
 
-  let mag = Math.hypot(mx, my);
+  let mag = Math.sqrt(mx * mx + my * my);
   if (mag <= 0.05 && state.settings.lightAutoMove && p.dashActive <= 0) {
     p._idleAiCd = (p._idleAiCd || 0) - dt;
     if (p._idleAiCd <= 0) {
-      p._idleAiCd = 0.22;
-      const stance = state.settings.aiStance || 'kite';
+      p._idleAiCd = 0.08;
+      const rawStance = state.settings.aiStance || 'kite';
+      const hpRatio = p.stats && p.stats.maxHp > 0 ? (p.hp / p.stats.maxHp) : 1;
+      const lowHpEmergency = hpRatio < 0.45 || (p.stats.maxShield > 0 && p.shield <= 0 && hpRatio < 0.72);
+      const stance = (rawStance === 'turret' && lowHpEmergency) ? 'kite' : rawStance;
       let ax = 0, ay = 0;
-      // 优先规避地面毒池与危险预警区（解决 V1.03 混沌事件踩毒白给）
-      for (const z of state.zones) {
+      let urgentTelegraph = false;
+      for (let zi = 0, zn = state.zones.length; zi < zn; zi++) {
+        const z = state.zones[zi];
         if (z.kind === 'enemy_poison' || z.kind === 'enemy_fire' || z.kind === 'enemy_flame_jet' || z.kind === 'boss_bomb' || z.kind === 'hazard') {
-          const d = dist(p.x, p.y, z.x, z.y);
-          const safeR = (z.r || 85) + 48;
-          if (d < safeR) {
-            const dx = d > 1 ? (p.x - z.x) / d : Math.cos(state.time);
-            const dy = d > 1 ? (p.y - z.y) / d : Math.sin(state.time);
-            const w = ((safeR - d) / safeR) * 2.8;
+          const dxp = p.x - z.x, dyp = p.y - z.y;
+          const safeR = (z.r || 85) + 52;
+          const d2 = dxp * dxp + dyp * dyp;
+          if (d2 < safeR * safeR) {
+            const d = Math.sqrt(d2);
+            const dx = d > 1 ? dxp / d : Math.cos(state.time);
+            const dy = d > 1 ? dyp / d : Math.sin(state.time);
+            const w = ((safeR - d) / safeR) * 3.2;
             ax += dx * w; ay += dy * w;
           }
         }
       }
-      const enemyR = stance === 'turret' ? 88 : (stance === 'looter' ? 140 : 195);
-      const bulletR = stance === 'turret' ? 72 : 115;
-      for (const e of state.enemies) {
-        if (e.dead) continue;
-        const d = dist(p.x, p.y, e.x, e.y);
-        if (d < enemyR && d > 1) { const w = (enemyR - d) / enemyR * (e.isBoss ? 2.4 : 1); ax += ((p.x - e.x) / d) * w; ay += ((p.y - e.y) / d) * w; }
+      for (let ei = 0, en = state.enemies.length; ei < en; ei++) {
+        const e = state.enemies[ei];
+        if (e.dead || !e.telegraph) continue;
+        const tg = e.telegraph;
+        if (tg.kind === 'boss_bomb' && tg.spots) {
+          for (let si = 0; si < tg.spots.length; si++) {
+            const sp = tg.spots[si];
+            const dxp = p.x - sp.x, dyp = p.y - sp.y;
+            const sr = (sp.r || 78) + 46;
+            const d2 = dxp * dxp + dyp * dyp;
+            if (d2 < sr * sr) {
+              const d = Math.sqrt(d2);
+              const w = ((sr - d) / sr) * 4.5;
+              ax += (d > 1 ? dxp / d : Math.cos(state.time + si)) * w;
+              ay += (d > 1 ? dyp / d : Math.sin(state.time + si)) * w;
+              if (tg.t <= 0.38) urgentTelegraph = true;
+            }
+          }
+        } else if (tg.kind === 'explode' || tg.kind === 'boss_pull_nova') {
+          const dxp = p.x - e.x, dyp = p.y - e.y;
+          const sr = (tg.r || 120) + 52;
+          const d2 = dxp * dxp + dyp * dyp;
+          if (d2 < sr * sr) {
+            const d = Math.sqrt(d2);
+            const w = ((sr - d) / sr) * 4.2;
+            ax += (d > 1 ? dxp / d : Math.cos(state.time)) * w;
+            ay += (d > 1 ? dyp / d : Math.sin(state.time)) * w;
+            if (tg.t <= 0.35) urgentTelegraph = true;
+          }
+        } else if (tg.kind === 'snipe' || tg.kind === 'dash') {
+          const x2 = tg.kind === 'dash' ? tg.tx : (e.x + Math.cos(tg.ang) * (tg.len || 680));
+          const y2 = tg.kind === 'dash' ? tg.ty : (e.y + Math.sin(tg.ang) * (tg.len || 680));
+          if (pointToSegDist(p.x, p.y, e.x, e.y, x2, y2) < 62) {
+            const ldx = x2 - e.x, ldy = y2 - e.y, ll = Math.sqrt(ldx * ldx + ldy * ldy) || 1;
+            const nx = -ldy / ll, ny = ldx / ll;
+            const side = ((p.x - e.x) * nx + (p.y - e.y) * ny) >= 0 ? 1 : -1;
+            ax += nx * side * 3.8; ay += ny * side * 3.8;
+            if (tg.t <= 0.35) urgentTelegraph = true;
+          }
+        } else if (tg.kind === 'boss_cross_laser') {
+          const rays = e.phase === 2 ? 6 : 4;
+          for (let ri = 0; ri < rays; ri++) {
+            const a = tg.baseAng + (Math.PI * 2 * ri) / rays;
+            const lx2 = e.x + Math.cos(a) * 720, ly2 = e.y + Math.sin(a) * 720;
+            if (pointToSegDist(p.x, p.y, e.x, e.y, lx2, ly2) < 58) {
+              const nx = -Math.sin(a), ny = Math.cos(a);
+              const side = ((p.x - e.x) * nx + (p.y - e.y) * ny) >= 0 ? 1 : -1;
+              ax += nx * side * 4.2; ay += ny * side * 4.2;
+              if (tg.t <= 0.38) urgentTelegraph = true;
+            }
+          }
+        }
       }
-      for (const b of state.enemyBullets) {
-        const d = dist(p.x, p.y, b.x, b.y);
-        if (d < bulletR && d > 1) { const w = (bulletR - d) / bulletR * 1.6; ax += ((p.x - b.x) / d) * w; ay += ((p.y - b.y) / d) * w; }
+      const enemyR = stance === 'turret' ? 96 : (stance === 'looter' ? 148 : 205);
+      const enemyR2 = enemyR * enemyR;
+      const bulletR = stance === 'turret' ? 88 : 130;
+      const bulletR2 = bulletR * bulletR;
+      forEachEnemyNear(p.x, p.y, enemyR, (e) => {
+        const dxp = p.x - e.x, dyp = p.y - e.y;
+        const d2 = dxp * dxp + dyp * dyp;
+        if (d2 < enemyR2 && d2 > 1) {
+          const d = Math.sqrt(d2);
+          const w = ((enemyR - d) / enemyR) * (e.isBoss ? 2.6 : (e.thornsActive ? 2.2 : 1));
+          ax += (dxp / d) * w; ay += (dyp / d) * w;
+        }
+      });
+      for (let bi = 0, bn = state.enemyBullets.length; bi < bn; bi++) {
+        const b = state.enemyBullets[bi];
+        const dxp = p.x - b.x, dyp = p.y - b.y;
+        const d2 = dxp * dxp + dyp * dyp;
+        if (d2 < bulletR2 && d2 > 1) {
+          const d = Math.sqrt(d2);
+          const w = ((bulletR - d) / bulletR) * 2.0;
+          ax += (dxp / d) * w; ay += (dyp / d) * w;
+        }
       }
-      if (stance !== 'turret' && Math.hypot(ax, ay) < (stance === 'looter' ? 0.55 : 0.14) && state.pickups.length > 0) {
+      const threatMag = Math.sqrt(ax * ax + ay * ay);
+      if (stance !== 'turret' && threatMag < (stance === 'looter' ? 0.55 : 0.16) && state.pickups.length > 0) {
         let bestPk = null, bestD = stance === 'looter' ? 780 : 420;
-        for (const pk of state.pickups) {
+        for (let pi = 0, pn = state.pickups.length; pi < pn; pi++) {
+          const pk = state.pickups[pi];
           const prio = (pk.kind === 'gear' || pk.kind === 'life_item' || pk.kind === 'essence') ? 0.55 : 1;
           const d = dist(p.x, p.y, pk.x, pk.y) * prio;
           if (d < bestD) { bestD = d; bestPk = pk; }
@@ -9942,20 +10079,37 @@ function updatePlayer(dt) {
           if (rd > 12) { ax += (bestPk.x - p.x) / rd * 0.85; ay += (bestPk.y - p.y) / rd * 0.85; }
         }
       }
-      if (Math.hypot(p.x, p.y) > ARENA_RADIUS - 320) { ax -= p.x * 0.002; ay -= p.y * 0.002; }
-      const am = Math.hypot(ax, ay);
-      p._idleVx = am > 0.08 ? ax / am * (stance === 'turret' ? 0.95 : 0.88) : 0;
-      p._idleVy = am > 0.08 ? ay / am * (stance === 'turret' ? 0.95 : 0.88) : 0;
+      if (p.x * p.x + p.y * p.y > (ARENA_RADIUS - 320) * (ARENA_RADIUS - 320)) { ax -= p.x * 0.0025; ay -= p.y * 0.0025; }
+      const am = Math.sqrt(ax * ax + ay * ay);
+      p._idleVx = am > 0.08 ? ax / am * (stance === 'turret' ? 0.95 : 0.92) : 0;
+      p._idleVy = am > 0.08 ? ay / am * (stance === 'turret' ? 0.95 : 0.92) : 0;
+      p._urgentTelegraph = urgentTelegraph;
     }
     mx = p._idleVx || 0; my = p._idleVy || 0;
-    mag = Math.hypot(mx, my);
+    mag = Math.sqrt(mx * mx + my * my);
   }
   if (mag > 0.05) { mx /= Math.max(1, mag); my /= Math.max(1, mag); p.facing = Math.atan2(my, mx); }
-  // 自动化：自动冲刺（冷却完毕且附近有威胁或持有冲刺增益时触发）
+  // 自动化：自动冲刺（冷却完毕且面临预警秒杀/近身威胁/冲刺增益时沿安全逃逸方向冲刺）
   if (state.settings.autoDash && p.dashTimer <= 0 && p.dashActive <= 0 && state.enemies.length > 0) {
-    const hasThreat = state.enemies.some(e => !e.dead && dist(p.x, p.y, e.x, e.y) < 145) || state.enemyBullets.some(b => dist(p.x, p.y, b.x, b.y) < 95);
+    let hasThreat = !!p._urgentTelegraph;
+    if (!hasThreat) {
+      forEachEnemyNear(p.x, p.y, 145, (e) => {
+        const dx = e.x - p.x, dy = e.y - p.y;
+        if (dx * dx + dy * dy < 21025) { hasThreat = true; return false; }
+      });
+    }
+    if (!hasThreat) {
+      for (let bi = 0, bn = state.enemyBullets.length; bi < bn; bi++) {
+        const b = state.enemyBullets[bi];
+        const dx = b.x - p.x, dy = b.y - p.y;
+        if (dx * dx + dy * dy < 9604) { hasThreat = true; break; }
+      }
+    }
     const hasDashBuff = p.stats.uniques.has('u_chrono') || p.stats.uniques.has('u_sanctuary') || p.stats.uniques.has('u_phoenix_eng') || p.passives.dashShield;
-    if (hasThreat || hasDashBuff) triggerDash();
+    if (hasThreat || hasDashBuff) {
+      if (hasThreat && (p._idleVx || p._idleVy)) p.facing = Math.atan2(p._idleVy, p._idleVx);
+      triggerDash();
+    }
   }
   // 自动化：自动合成融合神器（双Lv.8满足即合并腾出槽位）
   if (state.settings.autoFuse) {
@@ -9982,7 +10136,7 @@ function updatePlayer(dt) {
   const dashMult = p.dashActive > 0 ? 3.2 : 1;
   if (p.dashActive > 0) { p.dashActive -= dt; if (mag < 0.05) { mx = Math.cos(p.facing); my = Math.sin(p.facing); } }
   p.vx = mx * p.stats.moveSpeed * dashMult; p.vy = my * p.stats.moveSpeed * dashMult;
-  const stepDist = Math.hypot(p.vx * dt, p.vy * dt);
+  const stepDist = Math.sqrt(p.vx * p.vx + p.vy * p.vy) * dt;
   p.x = clamp(p.x + p.vx * dt, -ARENA_RADIUS + 28, ARENA_RADIUS - 28);
   p.y = clamp(p.y + p.vy * dt, -ARENA_RADIUS + 28, ARENA_RADIUS - 28);
   if (p.phantomCritBuff > 0) p.phantomCritBuff -= dt;
@@ -10152,6 +10306,7 @@ function gameLoop(ts) {
       }
       const steps = Math.max(1, Math.ceil(state.gameSpeed || 1));
       const dt = (rawDt * (state.gameSpeed || 1)) / steps;
+      const _perfL0 = performance.now();
       for (let st = 0; st < steps; st++) {
         if (state.mode !== 'play') break;
         state.time += dt;
@@ -10173,9 +10328,19 @@ function gameLoop(ts) {
           if (state.marketAutoTimer <= 0) { if (state.settings.skipMarket) { state.market.boughtConsumables = new Set(); prepareNextStageMarketHooks(); refreshMarketItems(true); if (state.settings.autoMarketBuy) runMarketAutoPrep(true); if (state.settings.autoEnhanceAll) runAutoEnhanceAll(true); openCurseSelect(); } else openMarket(); }
         }
       }
+      const _perfLMs = performance.now() - _perfL0;
       updateHUD();
+      const _perfR0 = performance.now();
+      render();
+      const _perfRMs = performance.now() - _perfR0;
+      const pm = state._perf || (state._perf = { fps: 60, logicMs: 0, renderMs: 0 });
+      const instFps = rawDt > 0 ? Math.min(240, 1 / rawDt) : 60;
+      pm.fps = pm.fps * 0.92 + instFps * 0.08;
+      pm.logicMs = pm.logicMs * 0.90 + _perfLMs * 0.10;
+      pm.renderMs = pm.renderMs * 0.90 + _perfRMs * 0.10;
+    } else {
+      render();
     }
-    render();
   } catch (err) {
     state._dmgDepth = 0;
     const nowTs = Date.now();
@@ -10307,7 +10472,7 @@ function addWeapon(id) {
 }
 
 let _lvAutoTimer = null;
-function clearLvAutoTimer() { if (_lvAutoTimer) { clearTimeout(_lvAutoTimer); _lvAutoTimer = null; } }
+function clearLvAutoTimer() { if (_lvAutoTimer) { clearTimeout(_lvAutoTimer); _lvAutoTimer = null; } if (state._lvAutoTimer) { clearInterval(state._lvAutoTimer); clearTimeout(state._lvAutoTimer); state._lvAutoTimer = null; } }
 
 function getExcludedWeaponIds(wid) {
   const res = [];
@@ -10414,6 +10579,14 @@ function getRelicComboCat(rc) {
   return 'dmg';
 }
 
+function getRelicKeyToIdMap() {
+  const map = {};
+  for (const r of GAME_DATA.RELIC_UPGRADES) {
+    const m = r.key || (r.apply.toString().match(/p\.relics\.(\w+)/) || [])[1];
+    if (m) map[m] = r.id;
+  }
+  return map;
+}
 function renderPlannedComboBar(containerId) {
   const el = document.getElementById(containerId);
   if (!el) return;
@@ -10421,10 +10594,13 @@ function renderPlannedComboBar(containerId) {
   const flt = window._planFilterState;
   const planW = new Set(state.settings.plannedWCombos || []);
   const planP = new Set(state.settings.plannedPCombos || []);
+  const planR = new Set(state.settings.plannedRCombos || []);
+  const kSets = new Set(state.settings.keepSetIds || []);
+  const kUniq = new Set(state.settings.keepUniqueIds || []);
   const q = (flt.q || '').trim().toLowerCase();
 
-  const wCats = [['all','全部(44)'],['proj','弹道·射线'],['thunder','雷电·连锁'],['cryo','冰霜·奇点'],['blast','烈焰·爆破'],['venom','剧毒·血镰'],['summon','召唤·光刃'],['sel',`已选(${planW.size})`]];
-  const pCats = [['all','全部(47)'],['dmg','输出·暴击'],['elem','元素·异常'],['surv','生存·护盾'],['util','召唤·资源'],['sel',`已选(${planP.size})`]];
+  const wCats = [['all',`全部(${GAME_DATA.COMBO_SKILLS.length})`],['proj','弹道·射线'],['thunder','雷电·连锁'],['cryo','冰霜·奇点'],['blast','烈焰·爆破'],['venom','剧毒·血镰'],['summon','召唤·光刃'],['sel',`已选(${planW.size})`]];
+  const pCats = [['all',`全部(${GAME_DATA.PASSIVE_COMBOS.length})`],['dmg','输出·暴击'],['elem','元素·异常'],['surv','生存·护盾'],['util','召唤·资源'],['sel',`已选(${planP.size})`]];
 
   const matchQ = (str) => !q || str.toLowerCase().includes(q);
   const wList = GAME_DATA.COMBO_SKILLS.filter(cb => {
@@ -10469,20 +10645,38 @@ function renderPlannedComboBar(containerId) {
     const h0 = p && p.ownedPassives.has(pc.req[0]), h1 = p && p.ownedPassives.has(pc.req[1]);
     selectedDetails.push(`<div style="font-size:11px;line-height:1.5;color:#dbeafe;"><b style="color:${pc.color};">✦ ${pc.name}</b>（<span style="color:${h0 ? '#00ff9d' : '#94a3b8'};">${p0?.name || pc.req[0]}${h0 ? ' ✓' : ' ○'}</span> + <span style="color:${h1 ? '#00ff9d' : '#94a3b8'};">${p1?.name || pc.req[1]}${h1 ? ' ✓' : ' ○'}</span>）：${pc.desc}</div>`);
   }
+  const relKeyToId = getRelicKeyToIdMap();
+  for (const rc of GAME_DATA.RELIC_COMBOS) {
+    if (!planR.has(rc.id)) continue;
+    const r0 = GAME_DATA.RELIC_UPGRADES.find(x => x.id === relKeyToId[rc.req[0]]);
+    const r1 = GAME_DATA.RELIC_UPGRADES.find(x => x.id === relKeyToId[rc.req[1]]);
+    const h0 = p && p.relics && p.relics[rc.req[0]], h1 = p && p.relics && p.relics[rc.req[1]];
+    selectedDetails.push(`<div style="font-size:11px;line-height:1.5;color:#ffe4e6;"><b style="color:${rc.color || '#ff5964'};">🔮 ${rc.name}</b>（<span style="color:${h0 ? '#00ff9d' : '#94a3b8'};">${r0?.name || rc.req[0]}${h0 ? ' ✓' : ' ○'}</span> + <span style="color:${h1 ? '#00ff9d' : '#94a3b8'};">${r1?.name || rc.req[1]}${h1 ? ' ✓' : ' ○'}</span>）：${rc.desc}</div>`);
+  }
+  if (kSets.size > 0 || kUniq.size > 0) {
+    const setNames = [...kSets].map(id => GAME_DATA.SETS[id]?.name || id).join(' / ');
+    const uniqNames = [...kUniq].slice(0, 8).map(uid => GAME_DATA.MYTHIC_ITEMS.find(x => x.uniqueId === uid)?.name || uid).join(' / ') + (kUniq.size > 8 ? ` 等${kUniq.size}件` : '');
+    selectedDetails.push(`<div style="font-size:11px;line-height:1.5;color:#fef3c7;"><b style="color:#ffb800;">💎 暗金保留目标</b>：${kSets.size ? `套装(${kSets.size})【${setNames}】` : ''}${kSets.size && kUniq.size ? ' · ' : ''}${kUniq.size ? `暗金(${kUniq.size})【${uniqNames}】` : ''}</div>`);
+  }
+  const rTags = GAME_DATA.RELIC_COMBOS.filter(rc => matchQ(rc.name + ' ' + rc.desc)).map(rc => {
+    const on = planR.has(rc.id);
+    return `<button class="pill-opt plan-r-btn ${on ? 'active' : ''}" data-id="${rc.id}" data-k0="${rc.req[0]}" data-k1="${rc.req[1]}" title="${rc.desc}" style="font-size:10.5px;">${on ? '🔮' : ''}${rc.name}</button>`;
+  }).join('') || '<span style="font-size:10.5px;color:var(--muted);">无匹配秘宝共鸣</span>';
+
   const detailBox = selectedDetails.length
-    ? `<div style="margin-top:6px;padding:6px 8px;border-radius:6px;background:rgba(0,240,255,0.07);border:1px solid rgba(0,240,255,0.22);max-height:110px;overflow-y:auto;">${selectedDetails.join('')}</div>`
-    : `<div style="margin-top:5px;font-size:11px;color:var(--muted);">按类型筛选或搜索后点击勾选组合，自动升级将优先凑齐目标羁绊。</div>`;
+    ? `<div style="margin-top:6px;padding:6px 8px;border-radius:6px;background:rgba(0,240,255,0.07);border:1px solid rgba(0,240,255,0.22);max-height:120px;overflow-y:auto;">${selectedDetails.join('')}</div>`
+    : `<div style="margin-top:5px;font-size:11px;color:var(--muted);">按类型筛选或搜索后点击勾选组合（或在图鉴一键同步），自动升级/秘宝/入库将优先凑齐目标。</div>`;
 
   el.innerHTML = `
     <div class="plan-drawer-head" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;gap:6px;user-select:none;">
-      <b style="color:var(--cyan);font-size:11.5px;">🎯 预选组合目标（武器 ${planW.size}/44 · 被动 ${planP.size}/47）</b>
+      <b style="color:var(--cyan);font-size:11.5px;">🎯 预选组合目标（武器 ${planW.size}/${GAME_DATA.COMBO_SKILLS.length} · 被动 ${planP.size}/${GAME_DATA.PASSIVE_COMBOS.length} · 秘宝 ${planR.size}/${GAME_DATA.RELIC_COMBOS.length} · 暗金 ${kSets.size}套/${kUniq.size}件）</b>
       <span class="pill-opt active" style="font-size:10.5px;padding:2px 8px;">${isOpen ? '收起抽屉 ▴' : '展开配置 ▾'}</span>
     </div>
     ${isOpen ? `
     <div style="margin-top:7px;">
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap;">
-        <input type="text" class="flt-search plan-search-inp" placeholder="🔍 搜组合名/武器/效果..." value="${(flt.q || '').replace(/"/g, '&quot;')}" style="padding:3px 8px;font-size:11px;">
-        ${(planW.size + planP.size) > 0 ? '<button class="pill-opt plan-clear-btn" style="color:#ff8fa8;border-color:rgba(255,51,85,0.4);">清空规划</button>' : ''}
+        <input type="text" class="flt-search plan-search-inp" placeholder="🔍 搜组合名/武器/秘宝/效果..." value="${(flt.q || '').replace(/"/g, '&quot;')}" style="padding:3px 8px;font-size:11px;">
+        ${(planW.size + planP.size + planR.size) > 0 ? '<button class="pill-opt plan-clear-btn" style="color:#ff8fa8;border-color:rgba(255,51,85,0.4);">清空组合规划</button>' : ''}
       </div>
       <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px;align-items:center;">
         <span style="color:var(--amber);font-size:11px;font-weight:700;">⚔ 武器(${wList.length})：</span>
@@ -10493,7 +10687,11 @@ function renderPlannedComboBar(containerId) {
         <span style="color:var(--green);font-size:11px;font-weight:700;">✦ 被动(${pList.length})：</span>
         ${pCats.map(([k, lbl]) => `<button class="pill-opt plan-pcat-btn ${flt.pCat === k ? 'active' : ''}" data-cat="${k}" style="font-size:10px;padding:1px 6px;">${lbl}</button>`).join('')}
       </div>
-      <div style="display:flex;gap:4px;flex-wrap:wrap;max-height:86px;overflow-y:auto;">${pTags}</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:7px;max-height:86px;overflow-y:auto;">${pTags}</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px;align-items:center;">
+        <span style="color:#ff85a1;font-size:11px;font-weight:700;">🔮 秘宝共鸣(${planR.size}/${GAME_DATA.RELIC_COMBOS.length})：</span>
+      </div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;max-height:76px;overflow-y:auto;">${rTags}</div>
       ${detailBox}
     </div>` : ''}
   `;
@@ -10506,7 +10704,20 @@ function renderPlannedComboBar(containerId) {
     inp.oninput = () => { flt.q = inp.value; renderPlannedComboBar(containerId); const ni = el.querySelector('.plan-search-inp'); if (ni) { ni.focus(); ni.setSelectionRange(ni.value.length, ni.value.length); } };
   }
   el.querySelector('.plan-clear-btn')?.addEventListener('click', () => {
-    state.settings.plannedWCombos = []; state.settings.plannedPCombos = []; saveSettings(); renderPlannedComboBar(containerId);
+    state.settings.plannedWCombos = []; state.settings.plannedPCombos = []; state.settings.plannedRCombos = []; saveSettings(); renderPlannedComboBar(containerId);
+  });
+  el.querySelectorAll('.plan-r-btn').forEach(b => {
+    b.onclick = () => {
+      const s = new Set(state.settings.plannedRCombos || []);
+      const pr = new Set(state.settings.plannedRelics || []);
+      const br = new Set(state.settings.bannedRelics || []);
+      const map = getRelicKeyToIdMap();
+      const id0 = map[b.dataset.k0], id1 = map[b.dataset.k1];
+      if (s.has(b.dataset.id)) s.delete(b.dataset.id);
+      else { s.add(b.dataset.id); if (id0) { pr.add(id0); br.delete(id0); } if (id1) { pr.add(id1); br.delete(id1); } }
+      state.settings.plannedRCombos = [...s]; state.settings.plannedRelics = [...pr]; state.settings.bannedRelics = [...br];
+      saveSettings(); renderPlannedComboBar(containerId);
+    };
   });
   el.querySelectorAll('.plan-wcat-btn').forEach(b => b.onclick = () => { flt.wCat = b.dataset.cat; renderPlannedComboBar(containerId); });
   el.querySelectorAll('.plan-pcat-btn').forEach(b => b.onclick = () => { flt.pCat = b.dataset.cat; renderPlannedComboBar(containerId); });
@@ -10593,21 +10804,48 @@ function openLevelUpModal() {
 
   if (evoReady) {
     const cfg = GAME_DATA.WEAPONS[evoReady.id], isLv9 = evoReady.lv === 8, isLv6 = evoReady.lv === 5;
+    const tierKey = isLv9 ? 'evo9' : (isLv6 ? 'evo6' : 'evo3');
     const branches = isLv9 ? cfg.lv9 : (isLv6 ? cfg.lv6 : cfg.lv3);
+    const presetId = state.settings.weaponEvoPresets?.[evoReady.id]?.[tierKey] || null;
+    const pref = state.settings.autoBranchPref || 'dmg';
+    const scoreBr = (br) => {
+      if (presetId && br.id === presetId) return 1e6;
+      const txt = `${br.name} ${br.desc} ${(br.addTags || []).join(' ')}`;
+      let sc = 0;
+      if (pref === 'surv') { if (/盾|护|回|吸|减伤|格挡|反击|减速|冻结|冰/.test(txt)) sc += 50; }
+      else if (pref === 'elem') { if (/灼|感电|冰|毒|流血|破甲|异常|反应|连锁|黑洞|虚空|诅咒|元素/.test(txt)) sc += 50; }
+      else { if (/爆|暴|伤|穿|连射|齐射|倍率|处决|高能|超载/.test(txt)) sc += 50; }
+      return sc;
+    };
+    const autoChosen = branches.length ? [...branches].sort((a, b) => scoreBr(b) - scoreBr(a))[0] : null;
     titleEl.textContent = `${cfg.icon} ${cfg.name} · ${isLv9 ? 'Lv.9 终极觉醒质变' : (isLv6 ? 'Lv.6 二阶形态质变' : 'Lv.3 核心分支改造')}`;
-    subEl.textContent = '彻底改变武器机制与标签联动（三选一深度质变）'; badgeEl.textContent = '三选一质变'; box.className = 'grid-3';
+    subEl.textContent = (state.settings.autoPickSkill && autoChosen)
+      ? `自动挂机将在 0.45s 后按${presetId === autoChosen.id ? '图鉴预设' : '全局偏好'}选择【${autoChosen.name}】`
+      : '彻底改变武器机制与标签联动（三选一深度质变，可在图鉴预设）';
+    badgeEl.textContent = '三选一质变'; box.className = 'grid-3';
     box.innerHTML = branches.map(br => `
-      <div class="card evo-card" data-br="${br.id}">
-        <div style="font-size:15px;font-weight:800;color:var(--amber);">${br.name}</div>
+      <div class="card evo-card" data-br="${br.id}" style="${presetId === br.id ? 'border-color:#00ff9d;box-shadow:0 0 12px rgba(0,255,157,0.28);' : ''}">
+        <div style="font-size:15px;font-weight:800;color:var(--amber);">${br.name}${presetId === br.id ? ' <span class="tag tag-green">🎯预设</span>' : ''}</div>
         <div class="tag-row">${[...cfg.tags, ...br.addTags].map(t => `<span class="tag tag-amber">${t}</span>`).join('')}</div>
         <div style="font-size:12.5px;color:#f4e6c8;line-height:1.5;">${br.desc}</div>
       </div>`).join('');
+    const applyEvo = (brId, isAuto = false) => {
+      clearLvAutoTimer();
+      evoReady.lv++;
+      if (isLv9) evoReady.evo9 = brId; else if (isLv6) evoReady.evo6 = brId; else evoReady.evo3 = brId;
+      const bObj = branches.find(b => b.id === brId);
+      toast(`${isAuto ? '⚡ 自动质变' : '★ 质变完成'}：${cfg.name} → ${bObj ? bObj.name : brId}！`, isAuto ? '#00f0ff' : '#ffb800');
+      if (isAuto) pushAutoLog(`自动武器质变：${cfg.name} · ${bObj ? bObj.name : brId}`, '#ffb800');
+      closeLevelModal();
+    };
     box.querySelectorAll('.card').forEach(el => {
-      el.addEventListener('click', () => {
-        evoReady.lv++; if (isLv9) evoReady.evo9 = el.dataset.br; else if (isLv6) evoReady.evo6 = el.dataset.br; else evoReady.evo3 = el.dataset.br;
-        toast(`${cfg.name} 质变完成！`, '#ffb800'); closeLevelModal();
-      });
+      el.addEventListener('click', () => applyEvo(el.dataset.br, false));
     });
+    if (state.settings.autoPickSkill && autoChosen) {
+      _lvAutoTimer = setTimeout(() => {
+        if (document.getElementById('levelOverlay').classList.contains('show')) applyEvo(autoChosen.id, true);
+      }, 450);
+    }
   } else {
     titleEl.textContent = `神经超频升级 (Lv.${p.lv})`;
     subEl.textContent = '解锁新武器、强化已有武器或选择被动联动（秘宝已移至独立秘宝殿堂）'; badgeEl.textContent = '3选1'; box.className = 'grid-3';
@@ -10769,9 +11007,13 @@ function closeLevelModal() {
 
 function openRelicSelectModal() {
   const p = state.player;
+  const _relIdToKey = {};
+  for (const r of GAME_DATA.RELIC_UPGRADES) {
+    _relIdToKey[r.id] = r.key || (r.apply.toString().match(/p\.relics\.(\w+)/) || [])[1] || r.id.replace('r_', '').replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+  }
   const avail = GAME_DATA.RELIC_UPGRADES.filter(r => {
-    const k = r.id.replace('r_', '').replace(/_([a-z])/g, (_, c) => c.toUpperCase());
-    if (p.relics[k]) return false;
+    const k = _relIdToKey[r.id];
+    if (k && p.relics[k]) return false;
     if (p.relics.glassCannon && r.id === 'r_speed_demon') return false;
     if (p.relics.speedDemon && r.id === 'r_glass_cannon') return false;
     return true;
@@ -10781,7 +11023,15 @@ function openRelicSelectModal() {
   const picks = [];
   const pool = [...avail];
   while (picks.length < 3 && pool.length) picks.push(pool.splice(randInt(0, pool.length - 1), 1)[0]);
-  const plannedR = state.settings.plannedRelics || [];
+  const plannedRSet = new Set(state.settings.plannedRelics || []);
+  const _rMap = getRelicKeyToIdMap();
+  for (const rc of GAME_DATA.RELIC_COMBOS) {
+    if ((state.settings.plannedRCombos || []).includes(rc.id)) {
+      if (_rMap[rc.req[0]]) plannedRSet.add(_rMap[rc.req[0]]);
+      if (_rMap[rc.req[1]]) plannedRSet.add(_rMap[rc.req[1]]);
+    }
+  }
+  const plannedR = [...plannedRSet];
   const bannedR = new Set(state.settings.bannedRelics || []);
   const applyRelicChoice = (rObj, autoTag = false) => {
     if (state._relicAutoTimer) { clearInterval(state._relicAutoTimer); state._relicAutoTimer = null; }
@@ -10812,30 +11062,28 @@ function openRelicSelectModal() {
     const safePicks = picks.filter(r => !bannedR.has(r.id));
     const scoreRelic = (r) => {
       let sc = 0;
-      for (const rc of GAME_DATA.RELIC_COMBOS) {
-        if (rc.req.includes(r.key) && p.relics[rc.req[0] === r.key ? rc.req[1] : rc.req[0]]) sc += 500;
+      const rk = _relIdToKey[r.id];
+      if (rk) {
+        for (const rc of GAME_DATA.RELIC_COMBOS) {
+          if (rc.req.includes(rk) && p.relics[rc.req[0] === rk ? rc.req[1] : rc.req[0]]) sc += 500;
+        }
       }
       return sc;
     };
     const best = safePicks.length ? [...safePicks].sort((a, b) => scoreRelic(b) - scoreRelic(a))[0] : null;
-    let left = 3;
     const skipBtn = document.getElementById('btnSkipRelic');
-    if (state._relicAutoTimer) clearInterval(state._relicAutoTimer);
-    state._relicAutoTimer = setInterval(() => {
-      left--;
-      if (left <= 0) {
-        clearInterval(state._relicAutoTimer); state._relicAutoTimer = null;
-        if (best) applyRelicChoice(best, true);
-        else {
-          document.getElementById('relicOverlay').classList.remove('show');
-          state.mode = 'play';
-          pushAutoLog('秘宝全在黑名单中，自动跳过', '#ffb800');
-          toast('⚡ 秘宝全在黑名单，已自动跳过', '#ffb800');
-        }
-      } else if (skipBtn) {
-        skipBtn.textContent = best ? `暂不获取 (${left}s自动选${best.name.slice(0,4)})` : `暂不获取 (${left}s自动跳过)`;
+    if (skipBtn) skipBtn.textContent = best ? `暂不获取 (0.5s自动选${best.name.slice(0,4)})` : `暂不获取 (0.5s自动跳过)`;
+    if (state._relicAutoTimer) { clearInterval(state._relicAutoTimer); clearTimeout(state._relicAutoTimer); }
+    state._relicAutoTimer = setTimeout(() => {
+      state._relicAutoTimer = null;
+      if (best) applyRelicChoice(best, true);
+      else {
+        document.getElementById('relicOverlay').classList.remove('show');
+        state.mode = 'play';
+        pushAutoLog('秘宝全在黑名单中，自动跳过', '#ffb800');
+        toast('⚡ 秘宝全在黑名单，已自动跳过', '#ffb800');
       }
-    }, 1000);
+    }, 500);
   }
 }
 
@@ -10930,9 +11178,26 @@ function openNextLoot() {
       else { state.gold += skipped.salvage; toast(`自动分解 ${skipped.name} +¥${skipped.salvage}`, '#ffb800'); }
       continue;
     }
+    if (state.settings.autoPickSkill && isIdleAutoActive()) {
+      const autoG = state.lootQueue.shift();
+      const curG = state.player.equip[autoG.slot];
+      if (!curG || (!isGearProtected(curG) && calcGearPower(autoG) > calcGearPower(curG))) {
+        if (curG) state.gold += curG.salvage;
+        state.player.equip[autoG.slot] = autoG;
+        recalcPlayerStats();
+        pushAutoLog(`自动换装：${autoG.name} (战力${calcGearPower(autoG)})`, '#00ff9d');
+      } else {
+        autoStoreGearToVault(autoG, true);
+      }
+      continue;
+    }
     break;
   }
-  if (!state.lootQueue.length) { state.mode = 'play'; return; }
+  if (!state.lootQueue.length) {
+    if ((state.pendingRelicPicks || 0) > 0) { state.pendingRelicPicks--; openRelicSelectModal(); }
+    else state.mode = 'play';
+    return;
+  }
   state.mode = 'modal';
   const g = state.lootQueue.shift();
   state.currentLoot = g;
@@ -10980,6 +11245,7 @@ function handleLootAction(equipIt, targetSlotOverride = null) {
   updateHUD();
   if (state.pendingLevelUps > 0) { state.pendingLevelUps--; openLevelUpModal(); }
   else if (state.lootQueue.length > 0) openNextLoot();
+  else if ((state.pendingRelicPicks || 0) > 0) { state.pendingRelicPicks--; openRelicSelectModal(); }
   else state.mode = 'play';
 }
 
@@ -11155,14 +11421,18 @@ function runMarketAutoPrep(silent = false) {
     let ovCnt = 0;
     for (let oi = 0; oi < 3; oi++) {
       const buys = state.overloadBuys || 0;
-      const cost = Math.round((2500 + state.stage * 320) * Math.pow(1.22, Math.min(45, buys)) * disc);
+      const cost = Math.round((1800 + state.stage * 220) * Math.pow(1.16, Math.min(40, buys)) * disc);
       if (state.gold - cost < reserve) break;
       state.gold -= cost; state.overloadBuys = buys + 1;
-      const add = Math.max(12, Math.round(28 * Math.pow(0.94, buys) * alchMult));
+      const add = Math.round(18 * alchMult);
       p.bonusStats.fp += add; p.bonusStats.ag += add; p.bonusStats.en += add;
+      if (state.overloadBuys % 3 === 0) {
+        state.rerollsLeft = (state.rerollsLeft || 0) + 1;
+        for (const sl of getActiveSlots()) { if (p.equip[sl.id]) enhanceGearOnce(p.equip[sl.id], true); }
+      }
       ovCnt++;
     }
-    if (ovCnt > 0) boughtList.push(`超载晶核x${ovCnt}`);
+    if (ovCnt > 0) boughtList.push(`奇点突破矩阵x${ovCnt}`);
   }
   if (boughtList.length) pushAutoLog(`黑市自动采购：${boughtList.slice(0, 4).join('、')}`, '#00ff9d');
   if (boughtList.length) {
@@ -11244,18 +11514,20 @@ function renderMarket() {
     const bCost = Math.round(state.market.bookCost * effBookDisc);
     const rCost = getMarketRefreshCost();
     const ovBuys = state.overloadBuys || 0;
-    const ovCost = Math.round((2500 + state.stage * 320) * Math.pow(1.22, Math.min(45, ovBuys)) * disc);
-    body.innerHTML = `
+    const ovCost = Math.round((1800 + state.stage * 220) * Math.pow(1.16, Math.min(40, ovBuys)) * disc);
+    const vUpgrades = getVaultUpgradeSuggestions();
+    const vAlertBanner = vUpgrades.length ? `<div style="margin-bottom:8px;padding:7px 10px;border-radius:8px;background:rgba(255,184,0,0.12);border:1px solid rgba(255,184,0,0.45);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:11.5px;color:#ffe66d;">★ 仓库检测到 <b>${vUpgrades.length}</b> 件更优装备（${vUpgrades.map(u => u.gear.name).slice(0, 3).join(' / ')}）</span><button id="mkEquipVaultBest" class="btn btn-amber btn-sm">一键换装(旧装入库)</button></div>` : '';
+    body.innerHTML = `${vAlertBanner}
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
         <button id="mkBuyBook" class="btn btn-amber btn-sm">属性书 x1 · ¥${bCost}</button>
         <button id="mkBuyBook5" class="btn btn-amber btn-sm">一键连买(最多x10)</button>
-        <button id="mkOverloadCore" class="btn btn-sm" style="border-color:var(--purple);color:#e0aaff;" title="后期金币回收口：永久全三围强化 + 全伤边际递增（当前已购 ${ovBuys} 次）">◈ 超载晶核(${ovBuys}) · ¥${ovCost}</button>
+        <button id="mkOverloadCore" class="btn btn-sm" style="border-color:var(--purple);color:#e0aaff;" title="高收益终局突破：每次永久独立终伤+12% · 反应目标上限+1 · 暴伤+16 · 异常+12% · 全三围+18；每购3次免费全身装备+1并赠重随+1（当前已购 ${ovBuys} 次，独立终伤 x${(1 + ovBuys * 0.12).toFixed(2)}）">◈ 奇点突破矩阵(${ovBuys}) · ¥${ovCost}</button>
         <button id="mkRefresh" class="btn btn-sm">刷新技能商店 · ¥${rCost}</button>
         <button id="mkAutoPrep" class="btn btn-primary btn-sm" title="按下方勾选范围一键采购（跳过黑市亦生效）">⚡ 一键采购</button>
       </div>
       <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:8px;font-size:11px;color:#9ec5e8;">
         <span>自动采购范围:</span>
-        ${[['elixirs','属性药剂'],['skills','商店技能'],['plannedOnlyNew','仅买预设新技'],['books','属性书x5'],['lifeCores','保命核心'],['forgeScroll','强化卷/盾包'],['autoInfuse','自动灌注'],['overloadCore','超载晶核'],['cleanse','净化诅咒']].map(([k, lbl]) => {
+        ${[['elixirs','属性药剂'],['skills','商店技能'],['plannedOnlyNew','仅买预设新技'],['books','属性书x5'],['lifeCores','保命核心'],['forgeScroll','强化卷/盾包'],['autoInfuse','自动灌注'],['overloadCore','奇点突破矩阵'],['cleanse','净化诅咒']].map(([k, lbl]) => {
           const on = !!(state.settings.autoPrepOpts ? state.settings.autoPrepOpts[k] : (k !== 'overloadCore' && k !== 'cleanse' && k !== 'autoInfuse'));
           return `<button class="pill-opt mk-prep-opt ${on ? 'active' : ''}" data-pk="${k}" style="padding:2px 7px;font-size:10.5px;">${on ? '✓ ' : ''}${lbl}</button>`;
         }).join('')}
@@ -11309,17 +11581,28 @@ function renderMarket() {
       toast(`连购 ${bought} 本属性书：火+${gains.fp} 迅+${gains.ag} 异+${gains.en}`, '#00ff9d');
       renderMarket();
     };
+    document.getElementById('mkEquipVaultBest')?.addEventListener('click', () => {
+      const n = equipAllVaultUpgrades();
+      if (n > 0) { toast(`★ 已从仓库一键换上 ${n} 件更优装备（旧装已安全存入仓库）！`, '#00ff9d'); renderMarket(); }
+    });
     document.getElementById('mkBuyBook').onclick = () => buyBooks(1);
     document.getElementById('mkBuyBook5').onclick = () => { buyBooks(10); playSfx('buy'); };
     document.getElementById('mkOverloadCore').onclick = () => {
       const buys = state.overloadBuys || 0;
-      const cost = Math.round((2500 + state.stage * 320) * Math.pow(1.22, Math.min(45, buys)) * disc);
+      const cost = Math.round((1800 + state.stage * 220) * Math.pow(1.16, Math.min(40, buys)) * disc);
       if (state.gold < cost) return toast('金币不足！', '#ff3355');
       state.gold -= cost; state.overloadBuys = buys + 1;
-      const add = Math.max(12, Math.round(28 * Math.pow(0.94, buys) * alchMult));
+      const add = Math.round(18 * alchMult);
       state.player.bonusStats.fp += add; state.player.bonusStats.ag += add; state.player.bonusStats.en += add;
+      let bonusMsg = '';
+      if (state.overloadBuys % 3 === 0) {
+        state.rerollsLeft = (state.rerollsLeft || 0) + 1;
+        let eqCnt = 0;
+        for (const sl of getActiveSlots()) { if (state.player.equip[sl.id]) { enhanceGearOnce(state.player.equip[sl.id], true); eqCnt++; } }
+        bonusMsg = ` · 触发3次突破：全身${eqCnt}件装备免费+1 & 重随+1！`;
+      }
       recalcPlayerStats(); playSfx('buy');
-      toast(`◈ 吸收超载晶核 #${state.overloadBuys}：全三围 +${add}，全局伤害边际递增！`, '#e0aaff');
+      toast(`◈ 奇点突破矩阵 #${state.overloadBuys}：独立终伤 x${(1 + state.overloadBuys * 0.12).toFixed(2)} · 反应上限+1 · 暴伤+16/异常+12% · 全三围+${add}${bonusMsg}`, '#e0aaff');
       renderMarket();
     };
     document.getElementById('mkRefresh').onclick = () => refreshMarketItems(false);
@@ -11703,15 +11986,16 @@ function openCurseSelect() {
     const bannedC = new Set(state.settings.bannedCurses || []);
     const ttk = state.lastBossTTK || 0;
     const idxs = [];
-    if (cMode === 'adaptive' && ttk >= 35) {
-      // 熔断：优先挑非血量且非黑名单的最安全 1 项
+    const hpRatioNow = state.player?.stats?.maxHp > 0 ? (state.player.hp / state.player.stats.maxHp) : 1;
+    const highRiskStack = (state.activeCurses || []).length >= 24 && (getDiff().stageHpGrowth || 1.32) >= 1.45;
+    if (cMode === 'adaptive' && (ttk >= 30 || hpRatioNow < 0.55 || highRiskStack)) {
       let bestI = 0, bestScore = 1e9;
       state.pendingCursePicks.forEach((c, i) => {
-        const sc = (bannedC.has(c.id) ? 100 : 0) + (c.mods?.bossHpAdd ? 60 : 0) + (c.mods?.eHpAdd ? 30 : 0);
+        const sc = (bannedC.has(c.id) ? 120 : 0) + (c.mods?.bossHpAdd ? 60 : 0) + (c.mods?.eHpAdd ? 35 : 0) + (c.mods?.eDmgAdd ? 45 : 0) + (c.mods?.bulletAdd ? 40 : 0) + (c.mods?.vampFrenzy ? 35 : 0);
         if (sc < bestScore) { bestScore = sc; bestI = i; }
       });
       idxs.push(bestI);
-      pushAutoLog(`自适应诅咒熔断(Boss ${ttk}s)：仅选【${state.pendingCursePicks[bestI]?.name}】`, '#ffb800');
+      pushAutoLog(`自适应诅咒熔断(Boss ${ttk}s · 血${Math.round(hpRatioNow * 100)}%)：仅选【${state.pendingCursePicks[bestI]?.name}】`, '#ffb800');
     } else {
       state.pendingCursePicks.forEach((c, i) => { if (!bannedC.has(c.id)) idxs.push(i); });
       if (!idxs.length) idxs.push(0);
@@ -11825,6 +12109,47 @@ function confirmCursesAndStartNext(forceAll = false) {
 }
 
 /* ---------------- 暂停流派面板（含自动分解 & 黑市等待时间设置） ---------------- */
+function getVaultUpgradeSuggestions() {
+  const p = state.player;
+  if (!p || !state.vaultGears || !state.vaultGears.length) return [];
+  const rarRank = { common: 1, rare: 2, epic: 3, legendary: 4, mythic: 5 };
+  const bestBySlot = {};
+  for (const sl of getActiveSlots()) {
+    const cur = p.equip[sl.id];
+    const curR = cur ? (rarRank[cur.rarity] || 0) : 0;
+    const curP = cur ? calcGearPower(cur) : 0;
+    let best = null, bestScore = 0;
+    for (let vi = 0; vi < state.vaultGears.length; vi++) {
+      const vg = state.vaultGears[vi];
+      if (!vg || (!sl.anySlot && vg.slot !== sl.id)) continue;
+      const vR = rarRank[vg.rarity] || 0;
+      const vP = calcGearPower(vg);
+      const isUpgrade = !cur || (vR > curR && vP >= curP * 0.85) || (vR >= curR && vP >= curP * 1.15);
+      if (isUpgrade) {
+        const sc = vR * 1e6 + vP;
+        if (sc > bestScore) { bestScore = sc; best = { slotId: sl.id, vaultIdx: vi, gear: vg, cur }; }
+      }
+    }
+    if (best) bestBySlot[sl.id] = best;
+  }
+  return Object.values(bestBySlot);
+}
+function equipAllVaultUpgrades() {
+  const p = state.player;
+  const sugs = getVaultUpgradeSuggestions();
+  let changed = 0;
+  for (const u of sugs) {
+    const idx = state.vaultGears.indexOf(u.gear);
+    if (idx < 0) continue;
+    const old = p.equip[u.slotId];
+    p.equip[u.slotId] = u.gear;
+    state.vaultGears.splice(idx, 1);
+    if (old) state.vaultGears.push(old);
+    changed++;
+  }
+  if (changed > 0) { recalcPlayerStats(); saveRunState(); }
+  return changed;
+}
 function getActiveTriggersAndRelics() {
   const p = state.player, s = p.stats;
   const triggers = [];
@@ -11832,7 +12157,10 @@ function getActiveTriggersAndRelics() {
   if (p.passives.dodgeToCrit || s.synergyDodgeToCrit) triggers.push('[联动] 闪避转暴击');
   if (p.passives.shockDashCd) triggers.push('[攻击] 感电减冲刺CD');
   const uniques = [...s.uniques].map(uid => { const m = GAME_DATA.MYTHIC_ITEMS.find(x => x.uniqueId === uid); return m ? { label: `★ ${m.name}`, tip: m.uniqueDesc || m.name } : null; }).filter(Boolean);
-  const relics = GAME_DATA.RELIC_UPGRADES.filter(r => p.relics[r.id.replace('r_', '').replace(/_([a-z])/g, (_, c) => c.toUpperCase())]).map(r => ({ label: `✦ ${r.name}`, tip: `⚠ 代价：${r.risk} ｜ ✦ 回报：${r.reward}` }));
+  const relics = GAME_DATA.RELIC_UPGRADES.filter(r => {
+    const k = r.key || (r.apply.toString().match(/p\.relics\.(\w+)/) || [])[1] || r.id.replace('r_', '').replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+    return !!(k && p.relics[k]);
+  }).map(r => ({ label: `✦ ${r.name}`, tip: `⚠ 代价：${r.risk} ｜ ✦ 回报：${r.reward}` }));
   return { triggers, uniques, relics };
 }
 
@@ -11864,6 +12192,10 @@ function renderPauseBuildPanel() {
         <div class="pb-stat-cell"><b class="st-ag">迅捷 ${s.ag}</b><div style="font-size:10.5px;color:#b8cceb;">暴击 ${s.critRate.toFixed(1)}% · 闪避 ${s.dodge.toFixed(1)}%</div><div style="font-size:9.5px;color:#80ffca;margin-top:2px;">${GAME_DATA.STAT_TRAITS.ag.map(t => s.ag >= t.th ? '✓'+t.name : t.th+t.name).join(' · ')}</div></div>
         <div class="pb-stat-cell"><b class="st-en">异能 ${s.en}</b><div style="font-size:10.5px;color:#b8cceb;">冷却 -${Math.round(s.cdr * 100)}% · 范围 x${s.aoeMult.toFixed(2)}</div><div style="font-size:9.5px;color:#dfb3ff;margin-top:2px;">${GAME_DATA.STAT_TRAITS.en.map(t => s.en >= t.th ? '✓'+t.name : t.th+t.name).join(' · ')}</div></div>
       </div>
+    </div>
+    <div style="padding:6px 9px;border-radius:7px;background:rgba(0,240,255,0.06);border:1px solid rgba(0,240,255,0.2);font-size:11px;color:#bfe6ff;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+      <span>📊 实时监控：<b>${Math.round(state._perf?.fps || 60)} FPS</b> · 逻辑 <b>${(state._perf?.logicMs || 0).toFixed(2)}ms</b> · 渲染 <b>${(state._perf?.renderMs || 0).toFixed(1)}ms</b> · 怪 ${state.enemies.length} · 弹道 ${state.projectiles.length}</span>
+      <span>◈ 奇点矩阵 x${state.overloadBuys || 0}（终伤 x${(1 + (state.overloadBuys || 0) * 0.12).toFixed(2)}）· 反应上限 <b>${s.reactTargetCap || 8}</b></span>
     </div>
     <div>
       <div class="pb-section-title">武器组合技 · 下个征途里程碑 (${state.kills}/${state.milestoneTarget}杀)</div>
@@ -12034,11 +12366,12 @@ function renderCodexHtml() {
   else if (cs.tab === 'mythic') catDefs = [['all','全部套装'], ...Object.values(GAME_DATA.SETS).map(st => [st.id, st.name]), ['planned',`已加保留(${kUniq.size})`]];
   else if (cs.tab === 'rules') catDefs = [['all','全部反应(48)'], ...Object.values(GAME_DATA.STATUSES).map(st => [st.id, `先手·${st.name}`])];
 
-  const showSyncPlanBtn = cs.tab === 'weapon' || cs.tab === 'passive';
+  const showSyncPlanBtn = ['weapon', 'passive', 'relic', 'mythic'].includes(cs.tab);
+  const syncBtnLabel = cs.tab === 'mythic' ? '🎯 一键同步到暗金保留目标' : '🎯 一键同步到预选组合目标';
   const toolbar = `<div class="flt-toolbar">
     <input type="text" class="flt-search cx-search-inp" placeholder="🔍 搜索名称、所需组件或效果关键词..." value="${(cs.q || '').replace(/"/g, '&quot;')}">
     <button class="pill-opt cx-only-act ${cs.onlyActive ? 'active' : ''}">✓ 仅看本局已激活</button>
-    ${showSyncPlanBtn ? `<button class="pill-opt cx-sync-plan" style="border-color:rgba(0,255,157,0.55);color:#72ffca;" title="无关键词/分类筛选时：按已标「优先」的武器/被动自动匹配双组件组合并同步；有筛选时：将当前筛选出的组合及其双组件一键同步到预选组合目标">🎯 一键同步到预选组合目标</button>` : ''}
+    ${showSyncPlanBtn ? `<button class="pill-opt cx-sync-plan" style="border-color:rgba(0,255,157,0.55);color:#72ffca;" title="将当前图鉴已优先项或筛选结果一键同步到预选组合/保留目标">${syncBtnLabel}</button>` : ''}
     <div style="width:100%;display:flex;flex-wrap:wrap;gap:4px;">
       ${catDefs.map(([k, lbl]) => `<button class="pill-opt cx-cat-btn ${cs.cat === k ? 'active' : ''}" data-cat="${k}" style="font-size:10.5px;">${lbl}</button>`).join('')}
     </div>
@@ -12055,9 +12388,18 @@ function renderCodexHtml() {
       if (!['all','planned','banned'].includes(cs.cat) && getWeaponCat(w) !== cs.cat) return false;
       return matchQ(w.name + ' ' + (w.desc || '') + ' ' + (w.tags || []).join(' '));
     };
+    const evoPresets = state.settings.weaponEvoPresets || {};
     const renderWepCard = (w, dimmed = false) => {
       if (!w) return '';
       const isP = pWep.has(w.id), isB = bWep.has(w.id), ownedW = p.weapons[w.id];
+      const wp = evoPresets[w.id] || {};
+      const evoRow = (tierKey, lvLbl, arr) => {
+        if (!arr || !arr.length) return '';
+        return `<div style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;margin-top:3px;"><span style="font-size:9.5px;color:#8fb0d8;min-width:26px;">${lvLbl}</span>${arr.map(br => {
+          const on = wp[tierKey] === br.id;
+          return `<button class="codex-add-btn cx-evo-btn ${on ? 'added' : ''}" data-wid="${w.id}" data-tier="${tierKey}" data-bid="${br.id}" title="${br.desc}" style="font-size:9.5px;padding:1px 5px;">${on ? '🎯' : ''}${br.name}</button>`;
+        }).join('')}</div>`;
+      };
       return `<div class="rule-card ${isP ? 'is-keep' : (isB ? 'is-ban' : '')} ${dimmed ? 'mutex-pair-card-dim' : ''}">
         <div class="rule-card-head">
           <b style="color:${w.color || '#00f0ff'};font-size:12px;">${ownedW ? '✓ ' : ''}${w.icon || ''} ${w.name}${ownedW ? ' Lv.' + ownedW.lv : ''}</b>
@@ -12067,6 +12409,11 @@ function renderCodexHtml() {
           </div>
         </div>
         <div class="rule-card-desc">${w.desc || ''}</div>
+        <div style="margin-top:4px;padding-top:4px;border-top:1px dashed rgba(255,255,255,0.08);">
+          ${evoRow('evo3', 'Lv3:', w.lv3)}
+          ${evoRow('evo6', 'Lv6:', w.lv6)}
+          ${evoRow('evo9', 'Lv9:', w.lv9)}
+        </div>
       </div>`;
     };
     const pairRows = (GAME_DATA.WEAPON_EXCLUSIONS || []).map(([a, b]) => {
@@ -12169,11 +12516,9 @@ function renderCodexHtml() {
       if (!['all','planned','banned'].includes(cs.cat) && getRelicComboCat(rc) !== cs.cat) return false;
       return matchQ(rc.name + ' ' + rc.desc);
     });
-    const relKeyToId = {};
-    for (const r of GAME_DATA.RELIC_UPGRADES) {
-      const m = r.key || (r.apply.toString().match(/p\.relics\.(\w+)/) || [])[1];
-      if (m) relKeyToId[m] = r.id;
-    }
+    const relKeyToId = getRelicKeyToIdMap();
+    window._codexFilteredRelics = rList.map(r => r.id);
+    window._codexFilteredRCombos = rcList.map(rc => rc.id);
     bodyHtml = `<div style="font-size:11.5px;font-weight:800;color:#ff5964;margin-bottom:6px;">秘宝总池（显示 ${rList.length} / ${GAME_DATA.RELIC_UPGRADES.length} 个 · 可直接一键加入优先或屏蔽）：</div>
     <div class="flt-grid" style="margin-bottom:12px;">${rList.map(r => {
       const isP = pRel.has(r.id), isB = bRel.has(r.id);
@@ -12212,6 +12557,8 @@ function renderCodexHtml() {
       const stName = GAME_DATA.SETS[m.set]?.name || '';
       return matchQ(m.name + ' ' + m.uniqueDesc + ' ' + stName);
     });
+    window._codexFilteredSets = setList.map(st => st.id);
+    window._codexFilteredUniques = uList.map(m => m.uniqueId);
     bodyHtml = `<div style="font-size:11.5px;font-weight:800;color:var(--cyan);margin-bottom:6px;">暗金套装总览（${Object.keys(GAME_DATA.SETS).length} 套 · 点击加入自动保留名单）：</div>
     <div class="grid-3" style="margin-bottom:12px;">${setList.map(st => {
       const on = kSets.has(st.id), cnt = (s && s.setCounts && s.setCounts[st.id]) || 0;
@@ -12321,6 +12668,58 @@ function bindCodexControls() {
       if (document.getElementById('lvPlanBox')) renderPlannedComboBar('lvPlanBox'); if (document.getElementById('pausePlanBox')) renderPlannedComboBar('pausePlanBox');
       toast(targetCombos.length ? `已同步 ${targetCombos.length} 组被动组合到预选组合目标！` : '当前筛选/优先被动未构成任何双被动组合，已清空被动预选组合目标', targetCombos.length ? '#00ff9d' : '#ffb800');
       rerender();
+    } else if (cs.tab === 'relic') {
+      const ps = new Set(state.settings.plannedRelics || []);
+      const bs = new Set(state.settings.bannedRelics || []);
+      const map = getRelicKeyToIdMap();
+      let targetCombos = [];
+      if (hasFilter) {
+        const fIds = new Set(window._codexFilteredRCombos || []);
+        targetCombos = GAME_DATA.RELIC_COMBOS.filter(rc => fIds.has(rc.id));
+        targetCombos.forEach(rc => {
+          const i0 = map[rc.req[0]], i1 = map[rc.req[1]];
+          if (i0) { ps.add(i0); bs.delete(i0); }
+          if (i1) { ps.add(i1); bs.delete(i1); }
+        });
+        if (!targetCombos.length) {
+          (window._codexFilteredRelics || []).forEach(id => { ps.add(id); bs.delete(id); });
+        }
+      } else {
+        targetCombos = GAME_DATA.RELIC_COMBOS.filter(rc => {
+          const i0 = map[rc.req[0]], i1 = map[rc.req[1]];
+          return !!(i0 && i1 && ps.has(i0) && ps.has(i1));
+        });
+      }
+      state.settings.plannedRCombos = targetCombos.map(rc => rc.id);
+      state.settings.plannedRelics = [...ps];
+      state.settings.bannedRelics = [...bs];
+      saveSettings();
+      if (document.getElementById('lvPlanBox')) renderPlannedComboBar('lvPlanBox');
+      if (document.getElementById('pausePlanBox')) renderPlannedComboBar('pausePlanBox');
+      toast(targetCombos.length ? `已同步 ${targetCombos.length} 组秘宝共鸣（${ps.size} 个优先秘宝）到预选组合目标！` : `已同步 ${ps.size} 个优先秘宝（当前未构成双秘宝共鸣）`, targetCombos.length ? '#00ff9d' : '#ffb800');
+      rerender();
+    } else if (cs.tab === 'mythic') {
+      const ks = new Set(state.settings.keepSetIds || []);
+      const ku = new Set(state.settings.keepUniqueIds || []);
+      if (hasFilter) {
+        if (cs.cat !== 'all' && cs.cat !== 'planned' && GAME_DATA.SETS[cs.cat]) ks.add(cs.cat);
+        else if ((cs.q || '').trim()) (window._codexFilteredSets || []).forEach(id => ks.add(id));
+        const fUniqs = window._codexFilteredUniques || [];
+        fUniqs.forEach(uid => ku.add(uid));
+      } else {
+        if (ks.size > 0) {
+          GAME_DATA.MYTHIC_ITEMS.forEach(m => { if (ks.has(m.set)) ku.add(m.uniqueId); });
+        } else if (ku.size > 0) {
+          GAME_DATA.MYTHIC_ITEMS.forEach(m => { if (ku.has(m.uniqueId) && m.set) ks.add(m.set); });
+        }
+      }
+      state.settings.keepSetIds = [...ks];
+      state.settings.keepUniqueIds = [...ku];
+      saveSettings();
+      if (document.getElementById('lvPlanBox')) renderPlannedComboBar('lvPlanBox');
+      if (document.getElementById('pausePlanBox')) renderPlannedComboBar('pausePlanBox');
+      toast((ks.size || ku.size) ? `已同步 ${ks.size} 套暗金套装与 ${ku.size} 件暗金唯一效果到保留目标！` : '请先在图鉴勾选保留套装/暗金或输入筛选条件后再同步', (ks.size || ku.size) ? '#00ff9d' : '#ffb800');
+      rerender();
     }
   });
   const inp = root.querySelector('.cx-search-inp');
@@ -12335,6 +12734,16 @@ function bindCodexControls() {
     toast(added ? `已加入筛选：${label}` : `已移出筛选：${label}`, added ? '#00ff9d' : '#ffb800');
     rerender();
   };
+  root.querySelectorAll('.cx-evo-btn').forEach(b => b.onclick = () => {
+    const { wid, tier, bid } = b.dataset;
+    const all = { ...(state.settings.weaponEvoPresets || {}) };
+    const cur = { ...(all[wid] || {}) };
+    if (cur[tier] === bid) delete cur[tier]; else cur[tier] = bid;
+    if (Object.keys(cur).length) all[wid] = cur; else delete all[wid];
+    state.settings.weaponEvoPresets = all;
+    saveSettings();
+    rerender();
+  });
   root.querySelectorAll('.cx-add-wep').forEach(b => b.onclick = () => {
     const id = b.dataset.id, ps = new Set(state.settings.plannedWeapons || []), bs = new Set(state.settings.bannedWeapons || []);
     if (ps.has(id)) ps.delete(id); else { ps.add(id); bs.delete(id); }
@@ -12820,14 +13229,32 @@ function endGame() {
   const earnedShards = Math.max(8, Math.round((state.stage * 14 + Math.floor(state.kills / 12) + state.activeCurses.length * 4) * getDiff().gold * metaShardMult));
   state.meta.shards += earnedShards; saveMeta();
   document.getElementById('overSummary').textContent = `获得 +${earnedShards} 基因碎片 · ${getDiff().name} · 抵达第 ${state.stage} 关 · 累计诅咒 ${state.activeCurses.length} 层 · 击杀 ${state.kills} · 存活 ${Math.floor(state.time)} 秒`;
+  const majorRows = [], minorRows = [];
+  for (const r of rows) {
+    if ((r[1] / totalDmg) * 100 >= 1.0) majorRows.push(r);
+    else minorRows.push(r);
+  }
+  const minorSum = minorRows.reduce((a, r) => a + r[1], 0);
+  const minorPct = (minorSum / totalDmg * 100).toFixed(1);
+  const minorHtml = minorRows.length ? `
+    <details style="margin-top:8px;padding:6px 8px;border-radius:6px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.10);">
+      <summary style="cursor:pointer;font-size:11.5px;font-weight:700;color:#8fb0d8;user-select:none;">▸ 折叠低占比 / 0% 来源（共 ${minorRows.length} 项 · 合计 ${Math.round(minorSum).toLocaleString()} · ${minorPct}%）</summary>
+      <div style="margin-top:6px;">
+        ${minorRows.map(([name, val], i) => {
+          const pct = (val / totalDmg * 100).toFixed(2);
+          return `<div class="dmg-row" style="margin-bottom:4px;"><div class="dmg-row-top" style="font-size:11px;color:#9eb5d4;"><span>${name}</span><span>${Math.round(val).toLocaleString()} (${pct}%)</span></div>
+            <div class="dmg-track" style="height:4px;"><div class="dmg-fill" style="width:${Math.min(100, Number(pct))}%;background:${colors[(majorRows.length + i) % colors.length]};"></div></div></div>`;
+        }).join('')}
+      </div>
+    </details>` : '';
   const dmgHtml = `
     <div class="card card-static">
-      <div style="font-weight:800;color:var(--cyan);margin-bottom:8px;">伤害构成分析（总伤害 ${Math.round(totalDmg).toLocaleString()}）</div>
-      ${rows.map(([name, val], i) => {
+      <div style="font-weight:800;color:var(--cyan);margin-bottom:8px;">伤害构成分析（总伤害 ${Math.round(totalDmg).toLocaleString()} · 主力 ${majorRows.length} 项）</div>
+      ${majorRows.map(([name, val], i) => {
         const pct = (val / totalDmg * 100).toFixed(1);
         return `<div class="dmg-row"><div class="dmg-row-top"><span>${name}</span><span>${Math.round(val).toLocaleString()} (${pct}%)</span></div>
           <div class="dmg-track"><div class="dmg-fill" style="width:${pct}%;background:${colors[i % colors.length]};"></div></div></div>`;
-      }).join('')}
+      }).join('')}${minorHtml}
     </div>`;
   const buildMini = `
     <div class="card card-static">
@@ -12841,7 +13268,7 @@ function endGame() {
       <div class="grid-2">${getActiveSlots().map(sl => renderGearCardHtml(state.player.equip[sl.id], sl.name)).join('')}</div>
     </div>`;
   const fatal = state.lastFatalHit;
-  const advice = (fatal && fatal.source.includes('超时')) ? 'Boss 战超出 180s 限时（输出已触及当前关卡天花板），建议调整武器融合路线、投资黑市「超载晶核」或减少敌方血量类诅咒' :
+  const advice = (fatal && fatal.source.includes('超时')) ? 'Boss 战超出 180s 限时（输出已触及当前关卡天花板），建议调整武器融合路线、投资黑市「奇点突破矩阵」或减少敌方血量类诅咒' :
     state.player.relics.glassCannon ? '你携带了[玻璃大炮]，需留意护盾真空期及时冲刺规避' :
     (fatal && fatal.source.includes('Boss') ? '建议利用广角视野预判 Boss 红圈/激光，并优先堆破甲或感电' :
     (fatal && fatal.source.includes('毒') ? '注意远离死亡毒雾池并提升移速/冲刺冷却' : '建议在黑市适当投资护盾消耗品或提升迅捷闪避与吸血'));
@@ -12934,7 +13361,7 @@ function renderEcoDashboard() {
   }
   const ttkList = (state.bossTTKHistory || []).slice(-6);
   const lastTtk = ttkList.length ? ttkList[ttkList.length - 1].ttk : 0;
-  const warnTxt = lastTtk >= 90 ? '⚠ 撞墙预警：Boss 耗时已超 90s，建议开启自适应诅咒熔断或投资超载晶核' : (lastTtk >= 45 ? '⚡ 节奏提示：Boss 耗时上升，留意穿甲与融合突破' : '✓ 推关状态健康：火力充裕');
+  const warnTxt = lastTtk >= 90 ? '⚠ 撞墙预警：Boss 耗时已超 90s，建议开启自适应诅咒熔断或投资奇点突破矩阵' : (lastTtk >= 45 ? '⚡ 节奏提示：Boss 耗时上升，留意穿甲与融合突破' : '✓ 推关状态健康：火力充裕');
   const warnCol = lastTtk >= 90 ? '#ff3355' : (lastTtk >= 45 ? '#ffb800' : '#00ff9d');
   const logs = (state.autoLogs || []).slice(0, 8);
   body.innerHTML = `
@@ -13385,7 +13812,7 @@ function renderAutoRulesModal(focusSearch = false) {
   });
   body.querySelectorAll('.ar-preset-save').forEach(b => b.onclick = () => {
     const ps = loadAutoPresets();
-    const keys = ['plannedWCombos','plannedPCombos','plannedWeapons','bannedWeapons','plannedPassives','bannedPassives','plannedRelics','bannedRelics','keepSetIds','keepUniqueIds','autoPrepOpts','aiStance','autoCurseMode','autoAllCurses','bannedCurses','autoBranchPref','autoSalvage','autoVaultProtected','autoWarp','autoFusionBreak','autoRealmAscend'];
+    const keys = ['plannedWCombos','plannedPCombos','plannedRCombos','plannedWeapons','bannedWeapons','plannedPassives','bannedPassives','plannedRelics','bannedRelics','keepSetIds','keepUniqueIds','weaponEvoPresets','autoPrepOpts','aiStance','autoCurseMode','autoAllCurses','bannedCurses','autoBranchPref','autoSalvage','autoVaultProtected','autoWarp','autoFusionBreak','autoRealmAscend'];
     const snap = { savedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) };
     for (const k of keys) snap[k] = JSON.parse(JSON.stringify(state.settings[k] ?? null));
     ps[b.dataset.slot] = snap; saveAutoPresets(ps);
@@ -13445,6 +13872,7 @@ document.getElementById('btnLootVault')?.addEventListener('click', () => {
   updateHUD();
   if (state.pendingLevelUps > 0) { state.pendingLevelUps--; openLevelUpModal(); }
   else if (state.lootQueue.length > 0) openNextLoot();
+  else if ((state.pendingRelicPicks || 0) > 0) { state.pendingRelicPicks--; openRelicSelectModal(); }
   else state.mode = 'play';
 });
 document.getElementById('btnLootSacrifice')?.addEventListener('click', () => {
@@ -13465,6 +13893,7 @@ document.getElementById('btnLootSacrifice')?.addEventListener('click', () => {
   updateHUD();
   if (state.pendingLevelUps > 0) { state.pendingLevelUps--; openLevelUpModal(); }
   else if (state.lootQueue.length > 0) openNextLoot();
+  else if ((state.pendingRelicPicks || 0) > 0) { state.pendingRelicPicks--; openRelicSelectModal(); }
   else state.mode = 'play';
 });
 document.querySelectorAll('.auto-salv-btn').forEach(btn => {
