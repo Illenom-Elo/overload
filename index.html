@@ -3177,7 +3177,7 @@ function loadSettings() {
     autoVaultProtected: true, autoBranchPref: 'dmg', bannedRelics: ['r_glass_cannon', 'r_speed_demon'],
     autoFusionBreak: false, autoRealmAscend: false, autoWarp: true, autoRestartOnDeath: false,
     sfxOn: true, telemetryOn: true,
-    plannedWCombos: [], plannedPCombos: [], keepSetIds: [], keepUniqueIds: [], plannedRelics: [],
+    plannedWCombos: [], plannedPCombos: [], plannedWeapons: [], bannedWeapons: [], plannedPassives: [], bannedPassives: [], keepSetIds: [], keepUniqueIds: [], plannedRelics: [],
     autoPrepOpts: { elixirs: true, skills: true, plannedOnlyNew: true, books: true, lifeCores: true, forgeScroll: true, overloadCore: false, cleanse: false, autoInfuse: false, goldReserve: 5000 }
   };
   try {
@@ -8917,6 +8917,22 @@ function getComboPreviewHtml(kind, id) {
 window._planDrawerOpen = window._planDrawerOpen || {};
 window._planFilterState = window._planFilterState || { wCat: 'all', pCat: 'all', q: '' };
 
+function getWeaponCat(w) {
+  const s = ((w.id || '') + ' ' + (w.name || '') + ' ' + (w.desc || '') + ' ' + (w.tags || []).join(' ')).toLowerCase();
+  if (s.includes('arc') || s.includes('tesla') || s.includes('雷') || s.includes('电')) return 'thunder';
+  if (s.includes('frost') || s.includes('cryo') || s.includes('hole') || s.includes('冰') || s.includes('寒') || s.includes('黑洞') || s.includes('奇点')) return 'cryo';
+  if (s.includes('venom') || s.includes('nanite') || s.includes('blood') || s.includes('scythe') || s.includes('毒') || s.includes('血') || s.includes('镰')) return 'venom';
+  if (s.includes('turret') || s.includes('swarm') || s.includes('blade') || s.includes('chakram') || s.includes('浮游') || s.includes('蜂') || s.includes('刃') || s.includes('星轮')) return 'summon';
+  if (s.includes('flame') || s.includes('mortar') || s.includes('plasma') || s.includes('焰') || s.includes('核爆') || s.includes('重炮') || s.includes('聚变')) return 'blast';
+  return 'proj';
+}
+function getPassiveCat(pa) {
+  const s = ((pa.id || '') + ' ' + (pa.name || '') + ' ' + (pa.desc || '')).toLowerCase();
+  if (s.includes('盾') || s.includes('生') || s.includes('血') || s.includes('减伤') || s.includes('闪避') || s.includes('免死') || s.includes('抗')) return 'surv';
+  if (s.includes('异常') || s.includes('元素') || s.includes('毒') || s.includes('冰') || s.includes('灼') || s.includes('雷') || s.includes('感电') || s.includes('异能')) return 'elem';
+  if (s.includes('召唤') || s.includes('炮台') || s.includes('金币') || s.includes('掉宝') || s.includes('经验') || s.includes('冷却') || s.includes('暗金')) return 'util';
+  return 'dmg';
+}
 function getWeaponComboCat(cb) {
   const s = (cb.id + ' ' + cb.name + ' ' + cb.desc).toLowerCase();
   if (s.includes('arc') || s.includes('tesla') || s.includes('雷') || s.includes('电')) return 'thunder';
@@ -9064,25 +9080,30 @@ function scoreChoiceForAutoPick(c) {
   const p = state.player;
   const planW = new Set(state.settings.plannedWCombos || []);
   const planP = new Set(state.settings.plannedPCombos || []);
-  const plannedWeapons = new Set();
+  const plannedWeapons = new Set(state.settings.plannedWeapons || []);
+  const bannedWeapons = new Set(state.settings.bannedWeapons || []);
   for (const cb of GAME_DATA.COMBO_SKILLS) if (planW.has(cb.id)) { plannedWeapons.add(cb.req[0]); plannedWeapons.add(cb.req[1]); }
-  const plannedPassives = new Set();
+  const plannedPassives = new Set(state.settings.plannedPassives || []);
+  const bannedPassives = new Set(state.settings.bannedPassives || []);
   for (const pc of GAME_DATA.PASSIVE_COMBOS) if (planP.has(pc.id)) { plannedPassives.add(pc.req[0]); plannedPassives.add(pc.req[1]); }
 
   let sc = 0;
   if (c.type === 'new_w') {
-    if (plannedWeapons.has(c.id)) sc += 1000;
+    if (bannedWeapons.has(c.id)) sc -= 2000;
+    else if (plannedWeapons.has(c.id)) sc += 1000;
     const completes = GAME_DATA.COMBO_SKILLS.some(cb => cb.req.includes(c.id) && p.weapons[cb.req[0] === c.id ? cb.req[1] : cb.req[0]]);
     if (completes) sc += plannedWeapons.has(c.id) ? 350 : 280;
     else sc += 80;
   } else if (c.type === 'up_w') {
     const w = p.weapons[c.id];
-    if (plannedWeapons.has(c.id)) sc += (w && w.lv < 8 ? 880 : 600);
+    if (bannedWeapons.has(c.id)) sc -= 1200;
+    else if (plannedWeapons.has(c.id)) sc += (w && w.lv < 8 ? 880 : 600);
     else sc += 220;
   } else if (c.type === 'passive') {
     const pid = c.obj.id;
     const isNew = !p.ownedPassives.has(pid);
-    if (plannedPassives.has(pid) && isNew) sc += 950;
+    if (bannedPassives.has(pid)) sc -= 2000;
+    else if (plannedPassives.has(pid) && isNew) sc += 950;
     else if (plannedPassives.has(pid)) sc += 320;
     const completes = isNew && GAME_DATA.PASSIVE_COMBOS.some(pc => pc.req.includes(pid) && p.ownedPassives.has(pc.req[0] === pid ? pc.req[1] : pc.req[0]));
     if (completes) sc += 300;
@@ -9190,7 +9211,8 @@ function openLevelUpModal() {
       if (p.ownedPassives.has(pc.req[0]) && !p.ownedPassives.has(pc.req[1])) comboWantedP.add(pc.req[1]);
       if (p.ownedPassives.has(pc.req[1]) && !p.ownedPassives.has(pc.req[0])) comboWantedP.add(pc.req[0]);
     }
-    const planWSet = new Set(), planPSet = new Set();
+    const planWSet = new Set(state.settings.plannedWeapons || []), banWSet = new Set(state.settings.bannedWeapons || []);
+    const planPSet = new Set(state.settings.plannedPassives || []), banPSet = new Set(state.settings.bannedPassives || []);
     for (const cb of GAME_DATA.COMBO_SKILLS) if ((state.settings.plannedWCombos || []).includes(cb.id)) { planWSet.add(cb.req[0]); planWSet.add(cb.req[1]); }
     for (const pc of GAME_DATA.PASSIVE_COMBOS) if ((state.settings.plannedPCombos || []).includes(pc.id)) { planPSet.add(pc.req[0]); planPSet.add(pc.req[1]); }
     if (state.lockedChoice) {
@@ -9207,7 +9229,9 @@ function openLevelUpModal() {
       const ws = pool.map(it => {
         let base = it.type === 'up_w' ? (activePairW.has(it.id) && p.weapons[it.id].lv < 8 ? 3.8 : 2.4) : (it.type === 'new_w' && comboWantedW.has(it.id) ? 3.2 : (it.type === 'passive' && comboWantedP.has(it.obj.id) ? 2.6 : 1.0));
         if ((it.type === 'new_w' || it.type === 'up_w') && planWSet.has(it.id)) base *= 1.8;
+        if ((it.type === 'new_w' || it.type === 'up_w') && banWSet.has(it.id)) base *= 0.25;
         if (it.type === 'passive' && planPSet.has(it.obj.id)) base *= 1.8;
+        if (it.type === 'passive' && banPSet.has(it.obj.id)) base *= 0.25;
         return base;
       });
       let r = Math.random() * ws.reduce((a, b) => a + b, 0), pickIdx = 0;
@@ -9223,7 +9247,7 @@ function openLevelUpModal() {
         <div style="font-size:11.5px;color:#00ff9d;line-height:1.4;">✦ 回报：${c.reward}</div>
       </div>` : `
       <div class="card" data-idx="${idx}">
-        <div style="font-size:14px;font-weight:800;color:${c.color};">${c.title}</div>
+        <div style="font-size:14px;font-weight:800;color:${c.color};">${c.title}${((c.type === 'new_w' || c.type === 'up_w') && banWSet.has(c.id)) || (c.type === 'passive' && banPSet.has(c.obj.id)) ? ' <span class="tag tag-red">黑名单</span>' : (((c.type === 'new_w' || c.type === 'up_w') && planWSet.has(c.id)) || (c.type === 'passive' && planPSet.has(c.obj.id)) ? ' <span class="tag tag-green">⚡优先</span>' : '')}</div>
         <div class="tag-row">${c.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
         <div style="font-size:12px;color:#c7d9f2;line-height:1.45;">${c.desc}</div>
         ${(c.type === 'new_w' || c.type === 'up_w') ? getComboPreviewHtml('weapon', c.id) : (c.type === 'passive' ? getComboPreviewHtml('passive', c.obj.id) : '')}
@@ -9588,9 +9612,9 @@ function runMarketAutoPrep(silent = false) {
   };
   const opts = Object.assign({ elixirs: true, skills: true, plannedOnlyNew: true, books: true, lifeCores: true, forgeScroll: true, overloadCore: false, cleanse: false, autoInfuse: false, goldReserve: 5000 }, state.settings.autoPrepOpts || {});
   const reserve = Math.max(0, Number(opts.goldReserve) || 0);
-  const planW = new Set();
+  const planW = new Set(state.settings.plannedWeapons || []), banW = new Set(state.settings.bannedWeapons || []);
   for (const cb of GAME_DATA.COMBO_SKILLS) if ((state.settings.plannedWCombos || []).includes(cb.id)) { planW.add(cb.req[0]); planW.add(cb.req[1]); }
-  const planP = new Set();
+  const planP = new Set(state.settings.plannedPassives || []), banP = new Set(state.settings.bannedPassives || []);
   for (const pc of GAME_DATA.PASSIVE_COMBOS) if ((state.settings.plannedPCombos || []).includes(pc.id)) { planP.add(pc.req[0]); planP.add(pc.req[1]); }
   if (opts.elixirs) ['con_elixir_fp', 'con_elixir_ag', 'con_elixir_en'].forEach(tryCon);
   if (opts.forgeScroll) ['con_forge_scroll', 'con_shield_pack'].forEach(tryCon);
@@ -9602,7 +9626,7 @@ function runMarketAutoPrep(silent = false) {
     if (!sk) continue;
     const ownedCnt = Object.keys(p.weapons).length + p.ownedPassives.size;
     if (sk.kind === 'new_w') {
-      if (p.weapons[sk.id] || p.fusedSourceWeapons.has(sk.id) || isWeaponExcludedByOwned(sk.id)) continue;
+      if (p.weapons[sk.id] || p.fusedSourceWeapons.has(sk.id) || isWeaponExcludedByOwned(sk.id) || banW.has(sk.id)) continue;
       if (Object.values(p.weapons).filter(x => !x.mergedInto).length >= 6) continue;
       if (opts.plannedOnlyNew && planW.size > 0 && !planW.has(sk.id)) continue;
       const price = Math.round((68 + ownedCnt * 26 + state.stage * 15) * disc);
@@ -9636,6 +9660,7 @@ function runMarketAutoPrep(silent = false) {
     } else if (sk.kind === 'passive') {
       const stk = p.passiveCounts[sk.obj.id] || 0;
       if (sk.obj.stackable && stk >= PASSIVE_STACK_CAP) continue;
+      if (banP.has(sk.obj.id)) continue;
       if (!p.ownedPassives.has(sk.obj.id) && p.ownedPassives.size >= getPassiveSlotCap()) continue;
       if (opts.plannedOnlyNew && !p.ownedPassives.has(sk.obj.id) && planP.size > 0 && !planP.has(sk.obj.id)) continue;
       const price = Math.round((68 + ownedCnt * 26 + state.stage * 15 + stk * 42) * Math.pow(1.07, Math.min(20, stk)) * disc);
@@ -10531,6 +10556,10 @@ function renderCodexHtml() {
   const fuseReady = getFuseableCombos();
   const planW = new Set(state.settings.plannedWCombos || []);
   const planP = new Set(state.settings.plannedPCombos || []);
+  const pWep = new Set(state.settings.plannedWeapons || []);
+  const bWep = new Set(state.settings.bannedWeapons || []);
+  const pPas = new Set(state.settings.plannedPassives || []);
+  const bPas = new Set(state.settings.bannedPassives || []);
   const pRel = new Set(state.settings.plannedRelics || []);
   const bRel = new Set(state.settings.bannedRelics || []);
   const kSets = new Set(state.settings.keepSetIds || []);
@@ -10539,8 +10568,8 @@ function renderCodexHtml() {
   const fuseBanner = fuseReady.length ? `<div style="margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;">${fuseReady.map(cb => `<button class="btn btn-danger btn-sm fuse-now-btn" data-cbid="${cb.id}">★ 立即融合满级组合：【${cb.name}】(合占1槽)</button>`).join('')}</div>` : '';
 
   const tabs = [
-    ['weapon', `⚔ 武器组合 (${GAME_DATA.COMBO_SKILLS.length})`],
-    ['passive', `✦ 被动组合 (${GAME_DATA.PASSIVE_COMBOS.length})`],
+    ['weapon', `⚔ 武器与组合 (${Object.keys(GAME_DATA.WEAPONS).length}/${GAME_DATA.COMBO_SKILLS.length})`],
+    ['passive', `✦ 被动与组合 (${GAME_DATA.PASSIVE_UPGRADES.length}/${GAME_DATA.PASSIVE_COMBOS.length})`],
     ['relic', `🔮 秘宝与共鸣 (${GAME_DATA.RELIC_UPGRADES.length}/${GAME_DATA.RELIC_COMBOS.length})`],
     ['mythic', `💎 套装与暗金 (${Object.keys(GAME_DATA.SETS).length}/${GAME_DATA.MYTHIC_ITEMS.length})`],
     ['rules', `⛔ 互斥与异常`]
@@ -10549,9 +10578,9 @@ function renderCodexHtml() {
   const tabBar = `<div class="flt-tabs">${tabs.map(([k, lbl]) => `<button class="tab-btn cx-tab-btn ${cs.tab === k ? 'active' : ''}" data-tab="${k}">${lbl}</button>`).join('')}</div>`;
 
   let catDefs = [];
-  if (cs.tab === 'weapon') catDefs = [['all','全部'],['proj','弹道·射线'],['thunder','雷电·连锁'],['cryo','冰霜·奇点'],['blast','烈焰·爆破'],['venom','剧毒·血镰'],['summon','召唤·光刃'],['planned',`已加筛选(${planW.size})`]];
-  else if (cs.tab === 'passive') catDefs = [['all','全部'],['dmg','输出·暴击'],['elem','元素·异常'],['surv','生存·护盾'],['util','召唤·资源'],['planned',`已加筛选(${planP.size})`]];
-  else if (cs.tab === 'relic') catDefs = [['all','全部'],['dmg','输出·暴击'],['elem','元素·范围'],['surv','生存·护盾'],['util','召唤·资源'],['planned',`已加优先(${pRel.size})`]];
+  if (cs.tab === 'weapon') catDefs = [['all','全部'],['proj','弹道·射线'],['thunder','雷电·连锁'],['cryo','冰霜·奇点'],['blast','烈焰·爆破'],['venom','剧毒·血镰'],['summon','召唤·光刃'],['planned',`⚡ 优先(${pWep.size})`],['banned',`✕ 屏蔽(${bWep.size})`]];
+  else if (cs.tab === 'passive') catDefs = [['all','全部'],['dmg','输出·暴击'],['elem','元素·异常'],['surv','生存·护盾'],['util','召唤·资源'],['planned',`⚡ 优先(${pPas.size})`],['banned',`✕ 屏蔽(${bPas.size})`]];
+  else if (cs.tab === 'relic') catDefs = [['all','全部'],['dmg','输出·暴击'],['elem','元素·范围'],['surv','生存·护盾'],['util','召唤·资源'],['planned',`⚡ 优先(${pRel.size})`],['banned',`✕ 屏蔽(${bRel.size})`]];
   else if (cs.tab === 'mythic') catDefs = [['all','全部套装'], ...Object.values(GAME_DATA.SETS).map(st => [st.id, st.name]), ['planned',`已加保留(${kUniq.size})`]];
 
   const toolbar = cs.tab === 'rules' ? '' : `<div class="flt-toolbar">
@@ -10564,47 +10593,102 @@ function renderCodexHtml() {
 
   let bodyHtml = '';
   if (cs.tab === 'weapon') {
+    const mutexMap = {};
+    for (const [a, b] of (GAME_DATA.WEAPON_EXCLUSIONS || [])) { mutexMap[a] = b; mutexMap[b] = a; }
+    const wList = Object.values(GAME_DATA.WEAPONS).filter(w => {
+      const owned = !!(p.weapons[w.id] || p.fusedSourceWeapons.has(w.id));
+      if (cs.onlyActive && !owned) return false;
+      if (cs.cat === 'planned' && !pWep.has(w.id)) return false;
+      if (cs.cat === 'banned' && !bWep.has(w.id)) return false;
+      if (!['all','planned','banned'].includes(cs.cat) && getWeaponCat(w) !== cs.cat) return false;
+      return matchQ(w.name + ' ' + (w.desc || '') + ' ' + (w.tags || []).join(' '));
+    });
     const list = GAME_DATA.COMBO_SKILLS.filter(cb => {
       const act = activeWIds.has(cb.id);
       if (cs.onlyActive && !act) return false;
-      if (cs.cat === 'planned' && !planW.has(cb.id)) return false;
-      if (cs.cat !== 'all' && cs.cat !== 'planned' && getWeaponComboCat(cb) !== cs.cat) return false;
+      const bothP = pWep.has(cb.req[0]) && pWep.has(cb.req[1]);
+      if (cs.cat === 'planned' && !(planW.has(cb.id) || bothP)) return false;
+      if (cs.cat === 'banned' && !(bWep.has(cb.req[0]) || bWep.has(cb.req[1]))) return false;
+      if (!['all','planned','banned'].includes(cs.cat) && getWeaponComboCat(cb) !== cs.cat) return false;
       const w1 = GAME_DATA.WEAPONS[cb.req[0]]?.name || '', w2 = GAME_DATA.WEAPONS[cb.req[1]]?.name || '';
       return matchQ(cb.name + ' ' + cb.desc + ' ' + w1 + ' ' + w2);
     });
-    bodyHtml = `<div style="font-size:11.5px;color:var(--cyan);margin-bottom:6px;">当前显示 ${list.length} / ${GAME_DATA.COMBO_SKILLS.length} 套双武器羁绊（每把武器固定 4 组 · 双Lv.8可融合神器）：</div>
-    <div class="grid-3">${list.map(cb => {
-      const w1 = GAME_DATA.WEAPONS[cb.req[0]], w2 = GAME_DATA.WEAPONS[cb.req[1]];
-      const act = activeWIds.has(cb.id), on = planW.has(cb.id);
-      const lv = (state.comboLevels && state.comboLevels[cb.id]) || 1;
-      return `<div class="rule-card ${on ? 'is-keep' : ''}" style="border-color:${act ? cb.color : (on ? 'var(--green)' : 'rgba(255,255,255,0.14)')};">
+    bodyHtml = `<div style="font-size:11.5px;font-weight:800;color:var(--cyan);margin-bottom:6px;">主动武器总池（显示 ${wList.length} / ${Object.keys(GAME_DATA.WEAPONS).length} 把 · 可一键设为优先或屏蔽）：</div>
+    <div class="flt-grid" style="margin-bottom:12px;">${wList.map(w => {
+      const isP = pWep.has(w.id), isB = bWep.has(w.id);
+      const ownedW = p.weapons[w.id], mx = mutexMap[w.id] ? GAME_DATA.WEAPONS[mutexMap[w.id]]?.name : '';
+      return `<div class="rule-card ${isP ? 'is-keep' : (isB ? 'is-ban' : '')}">
         <div class="rule-card-head">
-          <b style="color:${cb.color};font-size:12px;">${act ? '✓ ' : ''}${cb.name}${act && lv > 1 ? ' Lv.' + lv : ''}</b>
-          <button class="codex-add-btn cx-add-w ${on ? 'added' : ''}" data-id="${cb.id}">${on ? '🎯 已加筛选' : '+ 加入筛选'}</button>
+          <b style="color:${w.color || '#00f0ff'};font-size:12px;">${ownedW ? '✓ ' : ''}${w.icon || ''} ${w.name}${ownedW ? ' Lv.' + ownedW.lv : ''}</b>
+          <div style="display:flex;gap:4px;">
+            <button class="codex-add-btn cx-add-wep ${isP ? 'added' : ''}" data-id="${w.id}">${isP ? '⚡ 已优先' : '+ 优先'}</button>
+            <button class="codex-add-btn cx-ban-wep ${isB ? 'banned' : ''}" data-id="${w.id}">${isB ? '✕ 已屏蔽' : '屏蔽'}</button>
+          </div>
+        </div>
+        ${mx ? `<div style="font-size:10px;color:#ff8fa3;">⛔ 互斥：${mx}</div>` : ''}
+        <div class="rule-card-desc">${w.desc || ''}</div>
+      </div>`;
+    }).join('') || '<div style="color:var(--muted);padding:12px;">无匹配的主动武器</div>'}</div>
+    <div style="font-size:11.5px;font-weight:800;color:var(--amber);margin-bottom:6px;">双武器羁绊组合（显示 ${list.length} / ${GAME_DATA.COMBO_SKILLS.length} 套 · 每把固定 4 组 · 双Lv.8可融合神器）：</div>
+    <div class="flt-grid">${list.map(cb => {
+      const w1 = GAME_DATA.WEAPONS[cb.req[0]], w2 = GAME_DATA.WEAPONS[cb.req[1]];
+      const act = activeWIds.has(cb.id);
+      const bothP = pWep.has(cb.req[0]) && pWep.has(cb.req[1]) && planW.has(cb.id);
+      const lv = (state.comboLevels && state.comboLevels[cb.id]) || 1;
+      return `<div class="rule-card ${bothP ? 'is-keep' : ''}" style="border-color:${act ? cb.color : (bothP ? 'var(--green)' : 'rgba(255,255,255,0.14)')};">
+        <div class="rule-card-head">
+          <b style="color:${cb.color};font-size:12px;">${act ? '✓ ' : ''}★ ${cb.name}${act && lv > 1 ? ' Lv.' + lv : ''}</b>
+          <button class="codex-add-btn cx-add-w ${bothP ? 'added' : ''}" data-id="${cb.id}" data-w0="${cb.req[0]}" data-w1="${cb.req[1]}">${bothP ? '⚡ 双武器已选' : '+ 双武器入筛'}</button>
         </div>
         <div style="font-size:10px;color:#8fb0d8;">${w1?.name || cb.req[0]} + ${w2?.name || cb.req[1]}</div>
         <div class="rule-card-desc">${cb.desc}</div>
       </div>`;
     }).join('') || '<div style="color:var(--muted);padding:12px;">无匹配的武器组合</div>'}</div>`;
   } else if (cs.tab === 'passive') {
+    const pList = GAME_DATA.PASSIVE_UPGRADES.filter(pa => {
+      const owned = p.ownedPassives.has(pa.id);
+      if (cs.onlyActive && !owned) return false;
+      if (cs.cat === 'planned' && !pPas.has(pa.id)) return false;
+      if (cs.cat === 'banned' && !bPas.has(pa.id)) return false;
+      if (!['all','planned','banned'].includes(cs.cat) && getPassiveCat(pa) !== cs.cat) return false;
+      return matchQ(pa.name + ' ' + (pa.desc || ''));
+    });
     const list = GAME_DATA.PASSIVE_COMBOS.filter(pc => {
       const act = !!(s && s.pCombos && s.pCombos.has(pc.id));
       if (cs.onlyActive && !act) return false;
-      if (cs.cat === 'planned' && !planP.has(pc.id)) return false;
-      if (cs.cat !== 'all' && cs.cat !== 'planned' && getPassiveComboCat(pc) !== cs.cat) return false;
+      const bothP = pPas.has(pc.req[0]) && pPas.has(pc.req[1]);
+      if (cs.cat === 'planned' && !(planP.has(pc.id) || bothP)) return false;
+      if (cs.cat === 'banned' && !(bPas.has(pc.req[0]) || bPas.has(pc.req[1]))) return false;
+      if (!['all','planned','banned'].includes(cs.cat) && getPassiveComboCat(pc) !== cs.cat) return false;
       const p1 = GAME_DATA.PASSIVE_UPGRADES.find(x => x.id === pc.req[0])?.name || '';
       const p2 = GAME_DATA.PASSIVE_UPGRADES.find(x => x.id === pc.req[1])?.name || '';
       return matchQ(pc.name + ' ' + pc.desc + ' ' + p1 + ' ' + p2);
     });
-    bodyHtml = `<div style="font-size:11.5px;color:var(--green);margin-bottom:6px;">当前显示 ${list.length} / ${GAME_DATA.PASSIVE_COMBOS.length} 套双被动羁绊：</div>
-    <div class="grid-3">${list.map(pc => {
+    bodyHtml = `<div style="font-size:11.5px;font-weight:800;color:var(--green);margin-bottom:6px;">被动技能总池（显示 ${pList.length} / ${GAME_DATA.PASSIVE_UPGRADES.length} 个 · 可一键设为优先或屏蔽）：</div>
+    <div class="flt-grid" style="margin-bottom:12px;">${pList.map(pa => {
+      const isP = pPas.has(pa.id), isB = bPas.has(pa.id);
+      const stk = (p.passiveCounts && p.passiveCounts[pa.id]) || 0;
+      return `<div class="rule-card ${isP ? 'is-keep' : (isB ? 'is-ban' : '')}">
+        <div class="rule-card-head">
+          <b style="color:${isP ? '#72ffca' : (isB ? '#ff8fa8' : '#b6f8ff')};font-size:12px;">${stk > 0 ? '✓ ' : ''}${pa.name}${stk > 0 ? ' x' + stk : ''}</b>
+          <div style="display:flex;gap:4px;">
+            <button class="codex-add-btn cx-add-pas ${isP ? 'added' : ''}" data-id="${pa.id}">${isP ? '⚡ 已优先' : '+ 优先'}</button>
+            <button class="codex-add-btn cx-ban-pas ${isB ? 'banned' : ''}" data-id="${pa.id}">${isB ? '✕ 已屏蔽' : '屏蔽'}</button>
+          </div>
+        </div>
+        <div class="rule-card-desc">${pa.desc || ''}</div>
+      </div>`;
+    }).join('') || '<div style="color:var(--muted);padding:12px;">无匹配的被动技能</div>'}</div>
+    <div style="font-size:11.5px;font-weight:800;color:var(--amber);margin-bottom:6px;">双被动羁绊组合（显示 ${list.length} / ${GAME_DATA.PASSIVE_COMBOS.length} 套）：</div>
+    <div class="flt-grid">${list.map(pc => {
       const p1 = GAME_DATA.PASSIVE_UPGRADES.find(x => x.id === pc.req[0]);
       const p2 = GAME_DATA.PASSIVE_UPGRADES.find(x => x.id === pc.req[1]);
-      const act = !!(s && s.pCombos && s.pCombos.has(pc.id)), on = planP.has(pc.id);
-      return `<div class="rule-card ${on ? 'is-keep' : ''}" style="border-color:${act ? pc.color : (on ? 'var(--green)' : 'rgba(255,255,255,0.14)')};">
+      const act = !!(s && s.pCombos && s.pCombos.has(pc.id));
+      const bothP = pPas.has(pc.req[0]) && pPas.has(pc.req[1]) && planP.has(pc.id);
+      return `<div class="rule-card ${bothP ? 'is-keep' : ''}" style="border-color:${act ? pc.color : (bothP ? 'var(--green)' : 'rgba(255,255,255,0.14)')};">
         <div class="rule-card-head">
-          <b style="color:${pc.color};font-size:12px;">${act ? '✓ ' : ''}${pc.name}</b>
-          <button class="codex-add-btn cx-add-p ${on ? 'added' : ''}" data-id="${pc.id}">${on ? '🎯 已加筛选' : '+ 加入筛选'}</button>
+          <b style="color:${pc.color};font-size:12px;">${act ? '✓ ' : ''}★ ${pc.name}</b>
+          <button class="codex-add-btn cx-add-p ${bothP ? 'added' : ''}" data-id="${pc.id}" data-p0="${pc.req[0]}" data-p1="${pc.req[1]}">${bothP ? '⚡ 双被动已选' : '+ 双被动入筛'}</button>
         </div>
         <div style="font-size:10px;color:#8fb0d8;">${p1?.name || pc.req[0]} + ${p2?.name || pc.req[1]}</div>
         <div class="rule-card-desc">${pc.desc}</div>
@@ -10615,13 +10699,14 @@ function renderCodexHtml() {
       const owned = !!(r.key ? p.relics[r.key] : Object.keys(p.relics || {}).some(k => r.apply.toString().includes('.' + k)));
       if (cs.onlyActive && !owned) return false;
       if (cs.cat === 'planned' && !pRel.has(r.id)) return false;
-      if (cs.cat !== 'all' && cs.cat !== 'planned' && getRelicCat(r) !== cs.cat) return false;
+      if (cs.cat === 'banned' && !bRel.has(r.id)) return false;
+      if (!['all','planned','banned'].includes(cs.cat) && getRelicCat(r) !== cs.cat) return false;
       return matchQ(r.name + ' ' + r.reward + ' ' + r.risk);
     });
     const rcList = GAME_DATA.RELIC_COMBOS.filter(rc => {
       const act = !!(s && s.rCombos && s.rCombos.has(rc.id));
       if (cs.onlyActive && !act) return false;
-      if (cs.cat !== 'all' && cs.cat !== 'planned' && getRelicComboCat(rc) !== cs.cat) return false;
+      if (!['all','planned','banned'].includes(cs.cat) && getRelicComboCat(rc) !== cs.cat) return false;
       return matchQ(rc.name + ' ' + rc.desc);
     });
     const relKeyToId = {};
@@ -10735,8 +10820,46 @@ function bindCodexControls() {
     toast(added ? `已加入筛选：${label}` : `已移出筛选：${label}`, added ? '#00ff9d' : '#ffb800');
     rerender();
   };
-  root.querySelectorAll('.cx-add-w').forEach(b => b.onclick = () => toggleArr('plannedWCombos', b.dataset.id, GAME_DATA.COMBO_SKILLS.find(x => x.id === b.dataset.id)?.name || b.dataset.id));
-  root.querySelectorAll('.cx-add-p').forEach(b => b.onclick = () => toggleArr('plannedPCombos', b.dataset.id, GAME_DATA.PASSIVE_COMBOS.find(x => x.id === b.dataset.id)?.name || b.dataset.id));
+  root.querySelectorAll('.cx-add-wep').forEach(b => b.onclick = () => {
+    const id = b.dataset.id, ps = new Set(state.settings.plannedWeapons || []), bs = new Set(state.settings.bannedWeapons || []);
+    if (ps.has(id)) ps.delete(id); else { ps.add(id); bs.delete(id); }
+    state.settings.plannedWeapons = [...ps]; state.settings.bannedWeapons = [...bs]; saveSettings(); rerender();
+  });
+  root.querySelectorAll('.cx-ban-wep').forEach(b => b.onclick = () => {
+    const id = b.dataset.id, ps = new Set(state.settings.plannedWeapons || []), bs = new Set(state.settings.bannedWeapons || []);
+    if (bs.has(id)) bs.delete(id); else { bs.add(id); ps.delete(id); }
+    state.settings.plannedWeapons = [...ps]; state.settings.bannedWeapons = [...bs]; saveSettings(); rerender();
+  });
+  root.querySelectorAll('.cx-add-w').forEach(b => b.onclick = () => {
+    const { id, w0, w1 } = b.dataset;
+    const csW = new Set(state.settings.plannedWCombos || []), ps = new Set(state.settings.plannedWeapons || []), bs = new Set(state.settings.bannedWeapons || []);
+    const both = csW.has(id) && ps.has(w0) && ps.has(w1);
+    if (both) { csW.delete(id); ps.delete(w0); ps.delete(w1); }
+    else { csW.add(id); ps.add(w0); ps.add(w1); bs.delete(w0); bs.delete(w1); }
+    state.settings.plannedWCombos = [...csW]; state.settings.plannedWeapons = [...ps]; state.settings.bannedWeapons = [...bs]; saveSettings();
+    toast(both ? '已移出双武器组合优先筛选' : '已将双武器与组合加入优先筛选！', both ? '#ffb800' : '#00ff9d');
+    rerender();
+  });
+  root.querySelectorAll('.cx-add-pas').forEach(b => b.onclick = () => {
+    const id = b.dataset.id, ps = new Set(state.settings.plannedPassives || []), bs = new Set(state.settings.bannedPassives || []);
+    if (ps.has(id)) ps.delete(id); else { ps.add(id); bs.delete(id); }
+    state.settings.plannedPassives = [...ps]; state.settings.bannedPassives = [...bs]; saveSettings(); rerender();
+  });
+  root.querySelectorAll('.cx-ban-pas').forEach(b => b.onclick = () => {
+    const id = b.dataset.id, ps = new Set(state.settings.plannedPassives || []), bs = new Set(state.settings.bannedPassives || []);
+    if (bs.has(id)) bs.delete(id); else { bs.add(id); ps.delete(id); }
+    state.settings.plannedPassives = [...ps]; state.settings.bannedPassives = [...bs]; saveSettings(); rerender();
+  });
+  root.querySelectorAll('.cx-add-p').forEach(b => b.onclick = () => {
+    const { id, p0, p1 } = b.dataset;
+    const csP = new Set(state.settings.plannedPCombos || []), ps = new Set(state.settings.plannedPassives || []), bs = new Set(state.settings.bannedPassives || []);
+    const both = csP.has(id) && ps.has(p0) && ps.has(p1);
+    if (both) { csP.delete(id); ps.delete(p0); ps.delete(p1); }
+    else { csP.add(id); ps.add(p0); ps.add(p1); bs.delete(p0); bs.delete(p1); }
+    state.settings.plannedPCombos = [...csP]; state.settings.plannedPassives = [...ps]; state.settings.bannedPassives = [...bs]; saveSettings();
+    toast(both ? '已移出双被动组合优先筛选' : '已将双被动与组合加入优先筛选！', both ? '#ffb800' : '#00ff9d');
+    rerender();
+  });
   root.querySelectorAll('.cx-add-set').forEach(b => b.onclick = () => toggleArr('keepSetIds', b.dataset.id, GAME_DATA.SETS[b.dataset.id]?.name || b.dataset.id));
   root.querySelectorAll('.cx-add-uniq').forEach(b => b.onclick = () => toggleArr('keepUniqueIds', b.dataset.id, GAME_DATA.MYTHIC_ITEMS.find(x => x.uniqueId === b.dataset.id)?.name || b.dataset.id));
   root.querySelectorAll('.cx-add-rel').forEach(b => b.onclick = () => {
@@ -11458,7 +11581,7 @@ document.getElementById('btnDash').addEventListener('click', triggerDash);
 document.getElementById('btnDash').addEventListener('touchstart', e => { e.preventDefault(); triggerDash(); });
 document.getElementById('btnPause').addEventListener('click', togglePause);
 document.getElementById('btnResume').addEventListener('click', togglePause);
-window._arUiState = window._arUiState || { tab: 'presets', q: '', setFlt: 'all', relCat: 'all', onlySel: false };
+window._arUiState = window._arUiState || { tab: 'presets', q: '', setFlt: 'all', wepCat: 'all', pasCat: 'all', relCat: 'all', onlySel: false };
 
 function renderAutoRulesModal(focusSearch = false) {
   const body = document.getElementById('autoRulesBody');
@@ -11469,6 +11592,10 @@ function renderAutoRulesModal(focusSearch = false) {
 
   const kSets = new Set(state.settings.keepSetIds || []);
   const kUniq = new Set(state.settings.keepUniqueIds || []);
+  const pWep = new Set(state.settings.plannedWeapons || []);
+  const bWep = new Set(state.settings.bannedWeapons || []);
+  const pPas = new Set(state.settings.plannedPassives || []);
+  const bPas = new Set(state.settings.bannedPassives || []);
   const pRel = new Set(state.settings.plannedRelics || []);
   const bRel = new Set(state.settings.bannedRelics || []);
   const bCur = new Set(state.settings.bannedCurses || []);
@@ -11476,10 +11603,12 @@ function renderAutoRulesModal(focusSearch = false) {
   const brPref = state.settings.autoBranchPref || 'dmg';
 
   const tabs = [
-    ['presets', `⚡ 方案与套装 (${kSets.size}/${Object.keys(GAME_DATA.SETS).length})`],
-    ['uniques', `💎 暗金唯一 (${kUniq.size}/${GAME_DATA.MYTHIC_ITEMS.length})`],
-    ['relics',  `🔮 秘宝白/黑名单 (⚡${pRel.size} / ✕${bRel.size})`],
-    ['curses',  `☠ 诅咒与觉醒 (✕${bCur.size})`]
+    ['presets',  `⚡ 方案与套装 (${kSets.size}/${Object.keys(GAME_DATA.SETS).length})`],
+    ['uniques',  `💎 暗金唯一 (${kUniq.size}/${GAME_DATA.MYTHIC_ITEMS.length})`],
+    ['weapons',  `⚔ 武器白/黑名单 (⚡${pWep.size} / ✕${bWep.size})`],
+    ['passives', `✦ 被动白/黑名单 (⚡${pPas.size} / ✕${bPas.size})`],
+    ['relics',   `🔮 秘宝白/黑名单 (⚡${pRel.size} / ✕${bRel.size})`],
+    ['curses',   `☠ 诅咒与觉醒 (✕${bCur.size})`]
   ];
 
   const tabHeader = `<div class="flt-tabs" style="position:sticky;top:0;z-index:5;background:rgba(8,14,28,0.96);padding:4px 0 6px;margin-bottom:4px;border-bottom:1px solid rgba(0,240,255,0.18);">
@@ -11545,6 +11674,72 @@ function renderAutoRulesModal(focusSearch = false) {
           </div>`;
         }).join('') || '<div style="color:var(--muted);padding:12px;">无匹配的暗金唯一效果</div>'}
       </div>`;
+  } else if (ui.tab === 'weapons') {
+    const cats = [['all',`全部(${Object.keys(GAME_DATA.WEAPONS).length})`],['proj','弹道·射线'],['thunder','雷电·连锁'],['cryo','冰霜·奇点'],['blast','烈焰·爆破'],['venom','剧毒·血镰'],['summon','召唤·光刃'],['prio',`⚡ 优先(${pWep.size})`],['ban',`✕ 屏蔽(${bWep.size})`]];
+    const list = Object.values(GAME_DATA.WEAPONS).filter(w => {
+      if (ui.wepCat === 'prio' && !pWep.has(w.id)) return false;
+      if (ui.wepCat === 'ban' && !bWep.has(w.id)) return false;
+      if (!['all','prio','ban'].includes(ui.wepCat) && getWeaponCat(w) !== ui.wepCat) return false;
+      return matchQ(w.name + ' ' + (w.desc || '') + ' ' + (w.tags || []).join(' '));
+    });
+    contentHtml = `
+      <div class="flt-toolbar">
+        <input type="text" class="flt-search ar-search-inp" placeholder="🔍 搜索武器名称、标签或效果..." value="${(ui.q || '').replace(/"/g, '&quot;')}">
+        ${pWep.size ? '<button class="pill-opt ar-clear-pwep" style="color:#ffd166;">清空优先</button>' : ''}
+        ${bWep.size ? '<button class="pill-opt ar-clear-bwep" style="color:#ff8fa8;">清空屏蔽</button>' : ''}
+        <div style="width:100%;display:flex;flex-wrap:wrap;gap:4px;">
+          ${cats.map(([k, lbl]) => `<button class="pill-opt ar-wepcat-btn ${ui.wepCat === k ? 'active' : ''}" data-cat="${k}" style="font-size:10.5px;">${lbl}</button>`).join('')}
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:2px;">每把武器可一键设为【⚡ 优先自动选】或【✕ 挂机屏蔽】（两者互斥，同步影响升级三选一与黑市一键采购）</div>
+      <div class="flt-grid">
+        ${list.map(w => {
+          const isP = pWep.has(w.id), isB = bWep.has(w.id);
+          return `<div class="rule-card ${isP ? 'is-keep' : (isB ? 'is-ban' : '')}">
+            <div class="rule-card-head">
+              <b style="color:${isP ? '#72ffca' : (isB ? '#ff8fa8' : (w.color || '#00f0ff'))};font-size:12px;">${w.icon || ''} ${w.name}</b>
+              <div style="display:flex;gap:4px;">
+                <button class="codex-add-btn ar-wep-btn ${isP ? 'added' : ''}" data-id="${w.id}">${isP ? '⚡ 已优先' : '⚡ 优先'}</button>
+                <button class="codex-add-btn ar-bwep-btn ${isB ? 'banned' : ''}" data-id="${w.id}">${isB ? '✕ 已屏蔽' : '✕ 屏蔽'}</button>
+              </div>
+            </div>
+            <div class="rule-card-desc">${w.desc || ''}</div>
+          </div>`;
+        }).join('') || '<div style="color:var(--muted);padding:12px;">无匹配的武器</div>'}
+      </div>`;
+  } else if (ui.tab === 'passives') {
+    const cats = [['all',`全部(${GAME_DATA.PASSIVE_UPGRADES.length})`],['dmg','输出·暴击'],['elem','元素·异常'],['surv','生存·护盾'],['util','召唤·资源'],['prio',`⚡ 优先(${pPas.size})`],['ban',`✕ 屏蔽(${bPas.size})`]];
+    const list = GAME_DATA.PASSIVE_UPGRADES.filter(pa => {
+      if (ui.pasCat === 'prio' && !pPas.has(pa.id)) return false;
+      if (ui.pasCat === 'ban' && !bPas.has(pa.id)) return false;
+      if (!['all','prio','ban'].includes(ui.pasCat) && getPassiveCat(pa) !== ui.pasCat) return false;
+      return matchQ(pa.name + ' ' + (pa.desc || ''));
+    });
+    contentHtml = `
+      <div class="flt-toolbar">
+        <input type="text" class="flt-search ar-search-inp" placeholder="🔍 搜索被动名称或效果关键词..." value="${(ui.q || '').replace(/"/g, '&quot;')}">
+        ${pPas.size ? '<button class="pill-opt ar-clear-ppas" style="color:#ffd166;">清空优先</button>' : ''}
+        ${bPas.size ? '<button class="pill-opt ar-clear-bpas" style="color:#ff8fa8;">清空屏蔽</button>' : ''}
+        <div style="width:100%;display:flex;flex-wrap:wrap;gap:4px;">
+          ${cats.map(([k, lbl]) => `<button class="pill-opt ar-pascat-btn ${ui.pasCat === k ? 'active' : ''}" data-cat="${k}" style="font-size:10.5px;">${lbl}</button>`).join('')}
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:2px;">每个被动可一键设为【⚡ 优先自动选】或【✕ 挂机屏蔽】（两者互斥，同步影响升级三选一与黑市一键采购）</div>
+      <div class="flt-grid">
+        ${list.map(pa => {
+          const isP = pPas.has(pa.id), isB = bPas.has(pa.id);
+          return `<div class="rule-card ${isP ? 'is-keep' : (isB ? 'is-ban' : '')}">
+            <div class="rule-card-head">
+              <b style="color:${isP ? '#72ffca' : (isB ? '#ff8fa8' : '#b6f8ff')};font-size:12px;">${pa.name}</b>
+              <div style="display:flex;gap:4px;">
+                <button class="codex-add-btn ar-pas-btn ${isP ? 'added' : ''}" data-id="${pa.id}">${isP ? '⚡ 已优先' : '⚡ 优先'}</button>
+                <button class="codex-add-btn ar-bpas-btn ${isB ? 'banned' : ''}" data-id="${pa.id}">${isB ? '✕ 已屏蔽' : '✕ 屏蔽'}</button>
+              </div>
+            </div>
+            <div class="rule-card-desc">${pa.desc || ''}</div>
+          </div>`;
+        }).join('') || '<div style="color:var(--muted);padding:12px;">无匹配的被动技能</div>'}
+      </div>`;
   } else if (ui.tab === 'relics') {
     const cats = [['all',`全部(${GAME_DATA.RELIC_UPGRADES.length})`],['dmg','输出·暴击'],['elem','异常·范围'],['surv','生存·护盾'],['util','召唤·资源'],['prio',`⚡ 优先(${pRel.size})`],['ban',`✕ 屏蔽(${bRel.size})`]];
     const list = GAME_DATA.RELIC_UPGRADES.filter(r => {
@@ -11607,6 +11802,8 @@ function renderAutoRulesModal(focusSearch = false) {
 
   body.querySelectorAll('.ar-tab-btn').forEach(b => b.onclick = () => { ui.tab = b.dataset.tab; ui.q = ''; renderAutoRulesModal(); });
   body.querySelectorAll('.ar-setflt-btn').forEach(b => b.onclick = () => { ui.setFlt = b.dataset.set; renderAutoRulesModal(); });
+  body.querySelectorAll('.ar-wepcat-btn').forEach(b => b.onclick = () => { ui.wepCat = b.dataset.cat; renderAutoRulesModal(); });
+  body.querySelectorAll('.ar-pascat-btn').forEach(b => b.onclick = () => { ui.pasCat = b.dataset.cat; renderAutoRulesModal(); });
   body.querySelectorAll('.ar-relcat-btn').forEach(b => b.onclick = () => { ui.relCat = b.dataset.cat; renderAutoRulesModal(); });
   body.querySelector('.ar-only-sel')?.addEventListener('click', () => { ui.onlySel = !ui.onlySel; renderAutoRulesModal(); });
   const inp = body.querySelector('.ar-search-inp');
@@ -11616,6 +11813,10 @@ function renderAutoRulesModal(focusSearch = false) {
   }
   body.querySelector('.ar-clear-sets')?.addEventListener('click', () => { state.settings.keepSetIds = []; saveSettings(); renderAutoRulesModal(); });
   body.querySelector('.ar-clear-uniques')?.addEventListener('click', () => { state.settings.keepUniqueIds = []; saveSettings(); renderAutoRulesModal(); });
+  body.querySelector('.ar-clear-pwep')?.addEventListener('click', () => { state.settings.plannedWeapons = []; saveSettings(); renderAutoRulesModal(); });
+  body.querySelector('.ar-clear-bwep')?.addEventListener('click', () => { state.settings.bannedWeapons = []; saveSettings(); renderAutoRulesModal(); });
+  body.querySelector('.ar-clear-ppas')?.addEventListener('click', () => { state.settings.plannedPassives = []; saveSettings(); renderAutoRulesModal(); });
+  body.querySelector('.ar-clear-bpas')?.addEventListener('click', () => { state.settings.bannedPassives = []; saveSettings(); renderAutoRulesModal(); });
   body.querySelector('.ar-clear-prel')?.addEventListener('click', () => { state.settings.plannedRelics = []; saveSettings(); renderAutoRulesModal(); });
 
   body.querySelectorAll('.ar-set-btn').forEach(b => b.onclick = () => {
@@ -11627,6 +11828,26 @@ function renderAutoRulesModal(focusSearch = false) {
     const s = new Set(state.settings.keepUniqueIds || []);
     s.has(b.dataset.id) ? s.delete(b.dataset.id) : s.add(b.dataset.id);
     state.settings.keepUniqueIds = [...s]; saveSettings(); renderAutoRulesModal();
+  });
+  body.querySelectorAll('.ar-wep-btn').forEach(b => b.onclick = () => {
+    const s = new Set(state.settings.plannedWeapons || []), bs = new Set(state.settings.bannedWeapons || []);
+    if (s.has(b.dataset.id)) s.delete(b.dataset.id); else { s.add(b.dataset.id); bs.delete(b.dataset.id); }
+    state.settings.plannedWeapons = [...s]; state.settings.bannedWeapons = [...bs]; saveSettings(); renderAutoRulesModal();
+  });
+  body.querySelectorAll('.ar-bwep-btn').forEach(b => b.onclick = () => {
+    const s = new Set(state.settings.bannedWeapons || []), ps = new Set(state.settings.plannedWeapons || []);
+    if (s.has(b.dataset.id)) s.delete(b.dataset.id); else { s.add(b.dataset.id); ps.delete(b.dataset.id); }
+    state.settings.bannedWeapons = [...s]; state.settings.plannedWeapons = [...ps]; saveSettings(); renderAutoRulesModal();
+  });
+  body.querySelectorAll('.ar-pas-btn').forEach(b => b.onclick = () => {
+    const s = new Set(state.settings.plannedPassives || []), bs = new Set(state.settings.bannedPassives || []);
+    if (s.has(b.dataset.id)) s.delete(b.dataset.id); else { s.add(b.dataset.id); bs.delete(b.dataset.id); }
+    state.settings.plannedPassives = [...s]; state.settings.bannedPassives = [...bs]; saveSettings(); renderAutoRulesModal();
+  });
+  body.querySelectorAll('.ar-bpas-btn').forEach(b => b.onclick = () => {
+    const s = new Set(state.settings.bannedPassives || []), ps = new Set(state.settings.plannedPassives || []);
+    if (s.has(b.dataset.id)) s.delete(b.dataset.id); else { s.add(b.dataset.id); ps.delete(b.dataset.id); }
+    state.settings.bannedPassives = [...s]; state.settings.plannedPassives = [...ps]; saveSettings(); renderAutoRulesModal();
   });
   body.querySelectorAll('.ar-rel-btn').forEach(b => b.onclick = () => {
     const s = new Set(state.settings.plannedRelics || []), bs = new Set(state.settings.bannedRelics || []);
@@ -11648,7 +11869,7 @@ function renderAutoRulesModal(focusSearch = false) {
   });
   body.querySelectorAll('.ar-preset-save').forEach(b => b.onclick = () => {
     const ps = loadAutoPresets();
-    const keys = ['plannedWCombos','plannedPCombos','plannedRelics','bannedRelics','keepSetIds','keepUniqueIds','autoPrepOpts','aiStance','autoCurseMode','autoAllCurses','bannedCurses','autoBranchPref','autoSalvage','autoVaultProtected','autoWarp','autoFusionBreak','autoRealmAscend'];
+    const keys = ['plannedWCombos','plannedPCombos','plannedWeapons','bannedWeapons','plannedPassives','bannedPassives','plannedRelics','bannedRelics','keepSetIds','keepUniqueIds','autoPrepOpts','aiStance','autoCurseMode','autoAllCurses','bannedCurses','autoBranchPref','autoSalvage','autoVaultProtected','autoWarp','autoFusionBreak','autoRealmAscend'];
     const snap = { savedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) };
     for (const k of keys) snap[k] = JSON.parse(JSON.stringify(state.settings[k] ?? null));
     ps[b.dataset.slot] = snap; saveAutoPresets(ps);
