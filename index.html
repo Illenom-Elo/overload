@@ -675,6 +675,44 @@ html, body {
   .start-hero-title { font-size: 20px; }
 }
 
+
+/* ==================== FILTER & CODEX OVERHAUL V2.1 ==================== */
+.flt-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  padding: 8px 10px; border-radius: 8px;
+  background: rgba(8, 15, 32, 0.88); border: 1px solid rgba(0, 240, 255, 0.24);
+  margin-bottom: 8px;
+}
+.flt-search {
+  flex: 1 1 180px; min-width: 140px;
+  background: rgba(4, 9, 20, 0.92); color: var(--text);
+  border: 1px solid rgba(0, 240, 255, 0.32); border-radius: 6px;
+  padding: 5px 10px; font-size: 12px; outline: none;
+}
+.flt-search:focus { border-color: var(--cyan); box-shadow: 0 0 10px rgba(0, 240, 255, 0.25); }
+.flt-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.flt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.flt-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+@media (max-width: 760px) { .flt-grid, .flt-grid-3 { grid-template-columns: 1fr; } }
+.rule-card {
+  background: linear-gradient(160deg, rgba(13, 22, 42, 0.92), rgba(7, 12, 26, 0.96));
+  border: 1px solid rgba(110, 180, 255, 0.18); border-radius: 8px;
+  padding: 7px 9px; display: flex; flex-direction: column; gap: 4px;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+.rule-card.is-keep { border-color: var(--green); box-shadow: 0 0 12px rgba(0, 255, 157, 0.22); background: linear-gradient(160deg, rgba(8, 36, 32, 0.92), rgba(7, 16, 28, 0.96)); }
+.rule-card.is-ban { border-color: var(--red); box-shadow: 0 0 10px rgba(255, 51, 85, 0.22); background: linear-gradient(160deg, rgba(38, 10, 20, 0.92), rgba(14, 7, 16, 0.96)); }
+.rule-card-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.rule-card-desc { font-size: 10.5px; color: #9db7d8; line-height: 1.38; }
+.codex-add-btn {
+  padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 700; cursor: pointer;
+  border: 1px solid rgba(0, 240, 255, 0.35); background: rgba(0, 240, 255, 0.10); color: #bfefff;
+  white-space: nowrap; transition: all 0.1s;
+}
+.codex-add-btn:hover { background: rgba(0, 240, 255, 0.24); color: #fff; }
+.codex-add-btn.added { border-color: var(--green); background: rgba(0, 255, 157, 0.18); color: #72ffca; }
+.codex-add-btn.banned { border-color: var(--red); background: rgba(255, 51, 85, 0.18); color: #ff8fa8; }
+
 </style>
 </head>
 <body>
@@ -781,11 +819,11 @@ html, body {
       <div class="start-hero-top">
         <div>
           <div class="start-hero-title">无限超载 <span class="start-hero-ver">V1.04 · NEON OVERDRIVE</span></div>
-          <div class="start-hero-sub" style="margin-top:4px;">22大武器(11对互斥) · 6套装 · 32暗金 · 24秘宝/36秘宝组合 · 33武器组合 · 47被动组合 · YouTD无尽阶位</div>
+          <div class="start-hero-sub" style="margin-top:4px;">22大武器(11对互斥) · 9套装 · 48暗金 · 36秘宝/48秘宝组合 · 44武器组合 · 47被动组合 · YouTD无尽阶位</div>
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
           <div class="tag-row">
-            <span class="tag">6大套装 · 32暗金</span>
+            <span class="tag">9大套装 · 48暗金</span>
             <span class="tag tag-purple">轻度挂机 · 自动化托管</span>
             <span class="tag tag-amber">进度自动缓存续关</span>
           </div>
@@ -967,7 +1005,7 @@ html, body {
       </div>
       <button id="btnCloseAutoRules" class="btn btn-sm">完成返回</button>
     </div>
-    <div id="autoRulesBody" style="display:flex;flex-direction:column;gap:12px;max-height:70vh;overflow-y:auto;"></div>
+    <div id="autoRulesBody" style="display:flex;flex-direction:column;gap:12px;max-height:76vh;overflow-y:auto;padding-right:4px;"></div>
   </div>
 </div>
 
@@ -1664,6 +1702,24 @@ const GAME_DATA = {
       p2: '2件：全异常伤害+30%，敌人每带1种异常受到全伤额外+5%',
       p4: '4件：每3秒对周围带异常敌人引爆「元素坍缩」并叠加随机异常',
       p6: '6件：全元素异常层数上限+3，异常持续时间+35%+六件融合'
+    },
+    quantum_overclock: {
+      id: 'quantum_overclock', name: '量子超频套', color: '#38b6ff',
+      p2: '2件：冷却评级+45、攻速评级+35、全三围+8%',
+      p4: '4件：全范围+25%、[弹道]+1、[连锁]+1、独立全伤+18%',
+      p6: '6件：暴伤评级+70、冷却评级+55、减伤评级+30+六件融合'
+    },
+    void_reaper: {
+      id: 'void_reaper', name: '虚空收割套', color: '#ff2a85',
+      p2: '2件：暴击评级+35、暴伤评级+55，攻击附加流血与破甲',
+      p4: '4件：闪避评级+40、攻速评级+30，独立全伤+20%',
+      p6: '6件：暴伤评级+90、吸血+2.5%、独立全伤+15%+六件融合'
+    },
+    stellar_prism: {
+      id: 'stellar_prism', name: '星辉棱镜套', color: '#ffe66d',
+      p2: '2件：[射线]伤害+35%、异能+12%、异常伤害+35%',
+      p4: '4件：护盾上限+35%、减伤评级+35、独立全伤+16%',
+      p6: '6件：全三围+15%、[连锁]+2、全范围+35%+六件融合'
     }
   },
 
@@ -1699,7 +1755,23 @@ const GAME_DATA = {
     { id: 'm_phoenix_eng',   slot: 'engine', set: 'aegis_regen',       name: '不死鸟再生引擎', uniqueId: 'u_phoenix_eng',uniqueDesc: '唯一：生命低于50%时每秒回血效率翻倍，冲刺立即回复10%最大生命' },
     { id: 'm_inferno_core',  slot: 'core',   set: 'crimson_inferno',   name: '灾厄熔核',       uniqueId: 'u_inferno_core',uniqueDesc: '唯一：全异常伤害+35%，灼烧与剧毒目标受到直接伤害额外+18%' },
     { id: 'm_plague_chip',   slot: 'chip',   set: 'crimson_inferno',   name: '瘟疫扩散芯片',   uniqueId: 'u_plague_chip',uniqueDesc: '唯一：敌人身上存在3种以上异常时，每2秒触发一次65%异能元素震爆' },
-    { id: 'm_catalyst_eng',  slot: 'engine', set: 'crimson_inferno',   name: '元素触媒引擎',   uniqueId: 'u_catalyst_eng',uniqueDesc: '唯一：移动每240像素在脚下展开元素裂隙，持续叠加灼烧与感电' }
+    { id: 'm_catalyst_eng',  slot: 'engine', set: 'crimson_inferno',   name: '元素触媒引擎',   uniqueId: 'u_catalyst_eng',uniqueDesc: '唯一：移动每240像素在脚下展开元素裂隙，持续叠加灼烧与感电' },
+    { id: 'm_q_pulse_core',   slot: 'core',   set: 'quantum_overclock', name: '量子脉冲核心',   uniqueId: 'u_q_pulse',       uniqueDesc: '唯一：冷却评级+50，独立全伤+15%，技能循环大幅提速', b: { cdr: 50, dmgMult: 1.15 } },
+    { id: 'm_q_beam_chip',    slot: 'chip',   set: 'quantum_overclock', name: '折射超频芯片',   uniqueId: 'u_q_beam',        uniqueDesc: '唯一：[射线]伤害+45%，[弹道]+2，大幅强化穿透光束流', b: { beamDmgPct: 45, projCount: 2 } },
+    { id: 'm_q_phase_arm',    slot: 'armor',  set: 'quantum_overclock', name: '相位折跃装甲',   uniqueId: 'u_q_phase',       uniqueDesc: '唯一：护盾上限+35%，全局减伤评级+40，高频稳态防护', b: { shdPct: 0.35, dr: 40 } },
+    { id: 'm_q_warp_eng',     slot: 'engine', set: 'quantum_overclock', name: '曲率推进引擎',   uniqueId: 'u_q_warp',        uniqueDesc: '唯一：攻速评级+55，闪避评级+35，高机动速射核心', b: { as: 55, dg: 35 } },
+    { id: 'm_v_reap_core',    slot: 'core',   set: 'void_reaper',       name: '虚空死神核心',   uniqueId: 'u_v_reap',        uniqueDesc: '唯一：暴击评级+40，暴伤评级+75，极致处决爆发', b: { cr: 40, cd: 75 } },
+    { id: 'm_v_fang_chip',    slot: 'chip',   set: 'void_reaper',       name: '噬血裂刃芯片',   uniqueId: 'u_v_fang',        uniqueDesc: '唯一：全攻击吸血+2.5%，独立全伤+18%，持续嗜血续航', b: { leech: 2.5, dmgMult: 1.18 } },
+    { id: 'm_v_shroud_arm',   slot: 'armor',  set: 'void_reaper',       name: '暗影帷幕装甲',   uniqueId: 'u_v_shroud',      uniqueDesc: '唯一：闪避评级+50，最大生命+30%，高闪高血双容错', b: { dg: 50, hpPct: 30 } },
+    { id: 'm_v_blink_eng',    slot: 'engine', set: 'void_reaper',       name: '瞬影突袭引擎',   uniqueId: 'u_v_blink',       uniqueDesc: '唯一：攻速评级+45，暴伤评级+55，全三围+8%', b: { as: 45, cd: 55, allPct: 8 } },
+    { id: 'm_s_star_core',    slot: 'core',   set: 'stellar_prism',     name: '恒星棱镜核心',   uniqueId: 'u_s_star',        uniqueDesc: '唯一：全范围+40%，异常伤害+50%，全域折射清图', b: { aoePct: 40, status: 50 } },
+    { id: 'm_s_ray_chip',     slot: 'chip',   set: 'stellar_prism',     name: '光谱增幅芯片',   uniqueId: 'u_s_ray',         uniqueDesc: '唯一：[连锁]+2，[射线]伤害+35%，异能+15%', b: { chainBounce: 2, beamDmgPct: 35, enPct: 15 } },
+    { id: 'm_s_corona_arm',   slot: 'armor',  set: 'stellar_prism',     name: '日冕圣盾装甲',   uniqueId: 'u_s_corona',      uniqueDesc: '唯一：护盾上限+45%，全局减伤评级+45，重装圣盾壁垒', b: { shdPct: 0.45, dr: 45 } },
+    { id: 'm_s_nova_eng',     slot: 'engine', set: 'stellar_prism',     name: '超新星引擎',     uniqueId: 'u_s_nova',        uniqueDesc: '唯一：独立全伤+16%，冷却评级+40，全三围+10%', b: { dmgMult: 1.16, cdr: 40, allPct: 10 } },
+    { id: 'm_arc_dynamo',     slot: 'core',   set: 'thunder_chain',     name: '弧光聚能核',     uniqueId: 'u_arc_dynamo',    uniqueDesc: '唯一：[连锁]+2，攻速评级+45，异常伤害+35%', b: { chainBounce: 2, as: 45, status: 35 } },
+    { id: 'm_crimson_aegis',  slot: 'armor',  set: 'berserk_leech',     name: '血狱重装核',     uniqueId: 'u_crimson_aegis', uniqueDesc: '唯一：最大生命+45%，全局减伤评级+45，全攻击吸血+2%', b: { hpPct: 45, dr: 45, leech: 2 } },
+    { id: 'm_hive_overmind',  slot: 'core',   set: 'mech_swarm',        name: '主宰蜂巢核',     uniqueId: 'u_hive_overmind', uniqueDesc: '唯一：[召唤]上限+2，全三围+12%，独立全伤+15%', b: { summonCap: 2, allPct: 12, dmgMult: 1.15 } },
+    { id: 'm_entropy_crown',  slot: 'chip',   set: 'crimson_inferno',   name: '灾厄熵增芯片',   uniqueId: 'u_entropy_crown', uniqueDesc: '唯一：异常伤害+65%，全范围+30%，冷却评级+35', b: { status: 65, aoePct: 30, cdr: 35 } }
   ],
 
   CONSUMABLES: [
@@ -1799,7 +1871,19 @@ const GAME_DATA = {
     { id: 'rc_entropy_swarm',     name: '熵增蜂群主宰', req: ['entropyEngine', 'swarmOverlord'],color: '#ffb800', desc: '独立全伤+22%，异常伤害+40%，冷却评级+35', b: { dmgMult: 1.22, status: 40, cdr: 35 } },
     { id: 'rc_frost_chalice',     name: '极寒猩红圣杯', req: ['frostCore',     'bloodChalice'], color: '#7ce8ff', desc: '异常伤害+45%，最大生命+25%，独立全伤+18%', b: { status: 45, hpPct: 25, dmgMult: 1.18 } },
     { id: 'rc_frost_echo',        name: '零度量子回响', req: ['frostCore',     'echoPrism'],    color: '#00e5ff', desc: '独立全伤+20%，异常伤害+40%，暴伤评级+45', b: { dmgMult: 1.20, status: 40, cd: 45 } },
-    { id: 'rc_swarm_titan',       name: '泰坦蜂群母舰', req: ['swarmOverlord', 'titanBlood'],   color: '#ff9f1c', desc: '最大生命+30%，独立全伤+22%，全局减伤评级级+30', b: { hpPct: 30, dmgMult: 1.22, dr: 30 } }
+    { id: 'rc_swarm_titan',       name: '泰坦蜂群母舰', req: ['swarmOverlord', 'titanBlood'],   color: '#ff9f1c', desc: '最大生命+30%，独立全伤+22%，全局减伤评级级+30', b: { hpPct: 30, dmgMult: 1.22, dr: 30 } },
+    { id: 'rc_quantum_aegis',     name: '量子圣盾矩阵', req: ['quantumCap',     'aegisPrism'],    color: '#00f0ff', desc: '护盾上限+50%，独立全伤+20%，暴伤评级+50', b: { shdPct: 0.50, dmgMult: 1.20, cd: 50 } },
+    { id: 'rc_hyper_chrono',      name: '超频时序引擎', req: ['hyperOverclock', 'chronoLoop'],    color: '#38b6ff', desc: '冷却评级+65，攻速评级+55，独立全伤+18%', b: { cdr: 65, as: 55, dmgMult: 1.18 } },
+    { id: 'rc_plague_venom',      name: '百疫剧毒王座', req: ['plagueCrown',    'venomHeart'],    color: '#80ed99', desc: '异常伤害+85%，全范围+30%，独立全伤+16%', b: { status: 85, aoePct: 30, dmgMult: 1.16 } },
+    { id: 'rc_berserk_blood',     name: '狂怒血祭堆',   req: ['berserkReactor', 'bloodOath'],     color: '#ff3355', desc: '独立全伤+26%，暴伤评级+70，全三围+10%', b: { dmgMult: 1.26, cd: 70, allPct: 10 } },
+    { id: 'rc_phase_speed',       name: '相位极速幻影', req: ['phaseCloak',     'speedDemon'],    color: '#00ff9d', desc: '闪避评级+55，攻速评级+50，独立全伤+20%', b: { dg: 55, as: 50, dmgMult: 1.20 } },
+    { id: 'rc_orbital_swarm',     name: '轨道蜂巢天网', req: ['orbitalRelay',   'swarmOverlord'], color: '#ffb800', desc: '[召唤]上限+2，独立全伤+22%，攻速评级+45', b: { summonCap: 2, dmgMult: 1.22, as: 45 } },
+    { id: 'rc_prism_echo',        name: '折光量子共鸣', req: ['prismMirror',    'echoPrism'],     color: '#00ffd5', desc: '[射线]伤害+45%，独立全伤+20%，暴伤评级+55', b: { beamDmgPct: 45, dmgMult: 1.20, cd: 55 } },
+    { id: 'rc_abyss_titan',       name: '深渊泰坦之心', req: ['abyssHeart',     'titanBlood'],    color: '#ff5964', desc: '最大生命+45%，全局减伤评级+45，独立全伤+20%', b: { hpPct: 45, dr: 45, dmgMult: 1.20 } },
+    { id: 'rc_compass_greed',     name: '时序黄金罗盘', req: ['chronoCompass',  'greedPact'],     color: '#ffd166', desc: '全三围+16%，冷却评级+45，独立全伤+18%', b: { allPct: 16, cdr: 45, dmgMult: 1.18 } },
+    { id: 'rc_sunder_multicrit',  name: '碎甲极暴铁砧', req: ['sunderAnvil',    'multicritLens'], color: '#ff9f1c', desc: '暴击评级+40，暴伤评级+85，独立全伤+20%', b: { cr: 40, cd: 85, dmgMult: 1.20 } },
+    { id: 'rc_bastion_regen',     name: '绝对不朽堡垒', req: ['aegisBastion',   'regenHeart'],    color: '#00ff9d', desc: '全局减伤评级+65，最大生命+40%，护盾上限+40%', b: { dr: 65, hpPct: 40, shdPct: 0.40 } },
+    { id: 'rc_stellar_void',      name: '恒星虚空奇点', req: ['stellarEngine',  'voidPact'],      color: '#c77dff', desc: '全范围+45%，独立全伤+22%，异常伤害+50%', b: { aoePct: 45, dmgMult: 1.22, status: 50 } }
   ],
 
   FUSION_BRANCHES: {
@@ -1964,6 +2048,90 @@ const GAME_DATA = {
       risk: '护盾回复速度 -30%',
       reward: '最大生命 +55%，每 1000 点最大生命转化为 +1.5% 独立全伤（上限 +65%）',
       apply: p => { p.relics.titanBlood = true; }
+    },
+    {
+      id: 'r_quantum_capacitor', name: '量子电容核心', key: 'quantumCap',
+      risk: '冲刺冷却 +22%',
+      reward: '护盾上限 +40%、暴伤评级 +55、独立全伤 +16%',
+      b: { shdPct: 0.40, cd: 55, dmgMult: 1.16 },
+      apply: p => { p.relics.quantumCap = true; }
+    },
+    {
+      id: 'r_hyper_overclock', name: '神经超频芯片', key: 'hyperOverclock',
+      risk: '最大生命上限 -18%',
+      reward: '攻速评级 +65、冷却评级 +55、全三围 +10%',
+      b: { hpPct: -18, as: 65, cdr: 55, allPct: 10 },
+      apply: p => { p.relics.hyperOverclock = true; }
+    },
+    {
+      id: 'r_plague_crown', name: '百疫灾厄王冠', key: 'plagueCrown',
+      risk: '暴击评级 -20',
+      reward: '异常伤害 +70%、全范围 +25%、异能 +35',
+      b: { cr: -20, status: 70, aoePct: 25 },
+      apply: p => { p.relics.plagueCrown = true; p.bonusStats.en += 35; }
+    },
+    {
+      id: 'r_berserk_reactor', name: '狂怒裂变堆', key: 'berserkReactor',
+      risk: '全局减伤评级 -20',
+      reward: '独立全伤 +22%、火力 +45、暴击评级 +35',
+      b: { dr: -20, dmgMult: 1.22, cr: 35 },
+      apply: p => { p.relics.berserkReactor = true; p.bonusStats.fp += 45; }
+    },
+    {
+      id: 'r_phase_cloak', name: '相位幻影斗篷', key: 'phaseCloak',
+      risk: '最大护盾上限 -25%',
+      reward: '闪避评级 +55、冷却评级 +45、迅捷 +35',
+      b: { shdPct: -0.25, dg: 55, cdr: 45 },
+      apply: p => { p.relics.phaseCloak = true; p.bonusStats.ag += 35; }
+    },
+    {
+      id: 'r_orbital_relay', name: '轨道中继矩阵', key: 'orbitalRelay',
+      risk: '暴伤评级 -20',
+      reward: '[召唤]上限 +2、[连锁] +2、攻速评级 +40、异常伤害 +35%',
+      b: { cd: -20, summonCap: 2, chainBounce: 2, as: 40, status: 35 },
+      apply: p => { p.relics.orbitalRelay = true; }
+    },
+    {
+      id: 'r_prism_mirror', name: '折光增幅镜', key: 'prismMirror',
+      risk: '闪避评级 -18',
+      reward: '[弹道] +2、[射线]伤害 +40%、独立全伤 +16%',
+      b: { dg: -18, projCount: 2, beamDmgPct: 40, dmgMult: 1.16 },
+      apply: p => { p.relics.prismMirror = true; }
+    },
+    {
+      id: 'r_abyss_heart', name: '深渊噬魂核', key: 'abyssHeart',
+      risk: '冷却评级 -15',
+      reward: '全攻击吸血 +3%、最大生命 +40%、全局减伤评级 +40',
+      b: { cdr: -15, leech: 3, hpPct: 40, dr: 40 },
+      apply: p => { p.relics.abyssHeart = true; }
+    },
+    {
+      id: 'r_chrono_compass', name: '时序罗盘秘宝', key: 'chronoCompass',
+      risk: '全局减伤评级 -15',
+      reward: '冷却评级 +60、全三围 +12%、暴击评级 +25',
+      b: { dr: -15, cdr: 60, allPct: 12, cr: 25 },
+      apply: p => { p.relics.chronoCompass = true; }
+    },
+    {
+      id: 'r_sunder_anvil', name: '碎甲锻造砧', key: 'sunderAnvil',
+      risk: '攻速评级 -15',
+      reward: '暴伤评级 +80、独立全伤 +20%、火力 +30',
+      b: { as: -15, cd: 80, dmgMult: 1.20 },
+      apply: p => { p.relics.sunderAnvil = true; p.bonusStats.fp += 30; }
+    },
+    {
+      id: 'r_aegis_bastion', name: '绝对零伤壁垒', key: 'aegisBastion',
+      risk: '暴伤评级 -30',
+      reward: '全局减伤评级 +85、最大生命 +35%、护盾上限 +35%',
+      b: { cd: -30, dr: 85, hpPct: 35, shdPct: 0.35 },
+      apply: p => { p.relics.aegisBastion = true; }
+    },
+    {
+      id: 'r_stellar_engine', name: '恒星聚变引擎', key: 'stellarEngine',
+      risk: '冲刺冷却 +18%',
+      reward: '全范围 +35%、独立全伤 +18%、暴击评级 +30、异能 +40',
+      b: { aoePct: 35, dmgMult: 1.18, cr: 30 },
+      apply: p => { p.relics.stellarEngine = true; p.bonusStats.en += 40; }
     }
   ],
 
@@ -2063,7 +2231,18 @@ const GAME_DATA = {
     { id: 'combo_tesla_ion', name: '磁暴离子天罚', req: ['tesla_coil', 'ion_cannon'], cd: 3.3, color: '#ffe66d', desc: '离子光柱轰击并从落点引爆全屏10弹射天罚雷网' },
     { id: 'combo_cryo_scythe', name: '永冬收割之镰', req: ['cryo_beam', 'void_scythe'], cd: 3.1, color: '#7ce8ff', desc: '极寒射线深度冻结后挥出死神镰刀引爆碎冰斩杀' },
     { id: 'combo_cryo_nanite', name: '冰封灰蛊瘟疫', req: ['cryo_beam', 'nanite_cloud'], cd: 3.1, color: '#5ce1e6', desc: '极寒冻束与纳米毒云共振，冻结+剧毒双重收割' },
-    { id: 'combo_nanite_ion', name: '离子灰蛊净化', req: ['nanite_cloud', 'ion_cannon'], cd: 3.3, color: '#80ed99', desc: '离子光柱引爆纳米毒云，大范围破甲剧毒核爆' }
+    { id: 'combo_nanite_ion', name: '离子灰蛊净化', req: ['nanite_cloud', 'ion_cannon'], cd: 3.3, color: '#80ed99', desc: '离子光柱引爆纳米毒云，大范围破甲剧毒核爆' },
+    { id: 'combo_blood_arc',      name: '血雷链刃',     req: ['blood_reaver',    'chain_arc'],      cd: 3.0, color: '#ff3366', desc: '挥出猩红电弧斩波并引爆高压连锁雷电，叠加流血感电并回复10%护盾' },
+    { id: 'combo_scythe_frost',   name: '永冬死神镰',   req: ['void_scythe',     'frost_nova_orb'], cd: 3.1, color: '#7ce8ff', desc: '极寒冰核引爆冻结震波并挥出虚空死神镰收割碎冰' },
+    { id: 'combo_tesla_venom',    name: '雷毒高压阵',   req: ['tesla_coil',      'venom_spitter'],  cd: 3.0, color: '#80ed99', desc: '释放剧毒磁暴链雷，在敌群间高速弹射扩散剧毒与感电' },
+    { id: 'combo_cryo_plasma',    name: '冰核聚变星',   req: ['cryo_beam',       'plasma_nova'],    cd: 3.2, color: '#5ce1e6', desc: '发射极寒冷冻射线并八向引爆等离子星弹触发冰火双爆' },
+    { id: 'combo_nanite_prism',   name: '灰蛊棱镜阵',   req: ['nanite_cloud',    'prism_laser'],    cd: 3.2, color: '#00ffd5', desc: '棱镜折射激光引燃纳米毒云，大范围破甲折射毒爆' },
+    { id: 'combo_flame_ion',      name: '天基焚天炮',   req: ['flame_thrower',   'ion_cannon'],     cd: 3.3, color: '#ff6b2b', desc: '降下天基离子光柱并向外席卷360度炼狱烈焰冲击环' },
+    { id: 'combo_pulse_lance',    name: '超频脉冲矛',   req: ['pulse_cannon',    'chrono_lance'],   cd: 2.9, color: '#00e5ff', desc: '贯通量子光矛叠加高速穿透脉冲弹幕齐射，极速破甲清线' },
+    { id: 'combo_sniper_blade',   name: '电磁斩星刃',   req: ['rail_sniper',     'orbit_blade'],    cd: 3.0, color: '#ff7ab6', desc: '电磁狙击锁定高血弱点并令环绕光刃迸发穿透剑气收割' },
+    { id: 'combo_shotgun_turret', name: '炮台霰弹风暴', req: ['nova_shotgun',    'float_turret'],   cd: 3.0, color: '#ffb800', desc: '全场浮游炮同步倾泻聚变霰弹幕并触发破甲震荡波' },
+    { id: 'combo_chakram_hole',   name: '引力回旋星轮', req: ['phantom_chakram', 'void_hole'],      cd: 3.1, color: '#c77dff', desc: '黑洞奇点聚怪并向四周甩出8枚高穿透回旋星轮切割' },
+    { id: 'combo_swarm_mortar',   name: '天基蜂群轰炸', req: ['seeker_swarm',    'gravity_mortar'], cd: 3.2, color: '#ff9f1c', desc: '轨道重炮轰炸落点并同步空投6架追踪高爆蜂群清图' }
   ],
 
   MILESTONES: [50, 120, 240, 400, 620, 900, 1250],
@@ -2747,6 +2926,193 @@ const UNIQUE_FUSION_BRANCHES = {
       { id: 'fb_god_mode', name: '离子灰蛊·Ω 终焉神权', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
       { id: 'fb_reaper',   name: '离子灰蛊·Ω 斩首收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并触发清弹反击+20%护盾回复', fx: { clearReflect: true, shdPct: 0.20 } },
       { id: 'fb_immortal', name: '离子灰蛊·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+2.5s高额减伤+清弹反击+刷新冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true } }
+    ]
+  },
+  combo_blood_arc: {
+    lv3: [
+      { id: 'fb_overpower', name: '血雷链刃·超频倍增', desc: '特色机制：按击杀数放大释放高能撕裂震波，伤害+45%', fx: { killRamp: true } },
+      { id: 'fb_elem_all',  name: '血雷链刃·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } },
+      { id: 'fb_vamp_shd',  name: '血雷链刃·燃盾护体', desc: '特色机制：施放回复14%护盾并触发清弹反击', fx: { shdPct: 0.14, clearReflect: true } }
+    ],
+    lv6: [
+      { id: 'fb_echo',   name: '血雷链刃·双重回响', desc: '二阶质变：48%双重施放并触发攻速爆发与冲刺刷新', fx: { echo: 0.48, dashReset: true, asBurst: true } },
+      { id: 'fb_sunder', name: '血雷链刃·聚怪奇点', desc: '二阶质变：生成聚怪黑洞并附加破甲与天罚链雷', fx: { bh: true, st: 'sunder', chain: 5 } },
+      { id: 'fb_nova',   name: '血雷链刃·三维共振', desc: '二阶质变：释放三维共鸣冲击波与6枚追踪飞弹齐射', fx: { triWave: true, missiles: 6 } }
+    ],
+    lv9: [
+      { id: 'fb_god_mode', name: '血雷链刃·Ω 终焉超载', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
+      { id: 'fb_reaper',   name: '血雷链刃·Ω 绝命收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆全域异常+回复12%生命', fx: { detonate: true, healPct: 0.12 } },
+      { id: 'fb_immortal', name: '血雷链刃·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+清弹反击+重置炮台与冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true, turretReset: true } }
+    ]
+  },
+  combo_scythe_frost: {
+    lv3: [
+      { id: 'fb_overpower', name: '永冬死神·超频倍增', desc: '特色机制：按击杀数放大释放高能撕裂震波，伤害+45%', fx: { killRamp: true } },
+      { id: 'fb_elem_all',  name: '永冬死神·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } },
+      { id: 'fb_vamp_shd',  name: '永冬死神·燃盾护体', desc: '特色机制：施放回复14%护盾并触发清弹反击', fx: { shdPct: 0.14, clearReflect: true } }
+    ],
+    lv6: [
+      { id: 'fb_echo',   name: '永冬死神·双重回响', desc: '二阶质变：48%双重施放并触发攻速爆发与冲刺刷新', fx: { echo: 0.48, dashReset: true, asBurst: true } },
+      { id: 'fb_sunder', name: '永冬死神·聚怪奇点', desc: '二阶质变：生成聚怪黑洞并附加破甲与天罚链雷', fx: { bh: true, st: 'sunder', chain: 5 } },
+      { id: 'fb_nova',   name: '永冬死神·三维共振', desc: '二阶质变：释放三维共鸣冲击波与6枚追踪飞弹齐射', fx: { triWave: true, missiles: 6 } }
+    ],
+    lv9: [
+      { id: 'fb_god_mode', name: '永冬死神·Ω 终焉超载', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
+      { id: 'fb_reaper',   name: '永冬死神·Ω 绝命收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆全域异常+回复12%生命', fx: { detonate: true, healPct: 0.12 } },
+      { id: 'fb_immortal', name: '永冬死神·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+清弹反击+重置炮台与冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true, turretReset: true } }
+    ]
+  },
+  combo_tesla_venom: {
+    lv3: [
+      { id: 'fb_overpower', name: '雷毒高压·超频倍增', desc: '特色机制：按击杀数放大释放高能撕裂震波，伤害+45%', fx: { killRamp: true } },
+      { id: 'fb_elem_all',  name: '雷毒高压·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } },
+      { id: 'fb_vamp_shd',  name: '雷毒高压·燃盾护体', desc: '特色机制：施放回复14%护盾并触发清弹反击', fx: { shdPct: 0.14, clearReflect: true } }
+    ],
+    lv6: [
+      { id: 'fb_echo',   name: '雷毒高压·双重回响', desc: '二阶质变：48%双重施放并触发攻速爆发与冲刺刷新', fx: { echo: 0.48, dashReset: true, asBurst: true } },
+      { id: 'fb_sunder', name: '雷毒高压·聚怪奇点', desc: '二阶质变：生成聚怪黑洞并附加破甲与天罚链雷', fx: { bh: true, st: 'sunder', chain: 5 } },
+      { id: 'fb_nova',   name: '雷毒高压·三维共振', desc: '二阶质变：释放三维共鸣冲击波与6枚追踪飞弹齐射', fx: { triWave: true, missiles: 6 } }
+    ],
+    lv9: [
+      { id: 'fb_god_mode', name: '雷毒高压·Ω 终焉超载', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
+      { id: 'fb_reaper',   name: '雷毒高压·Ω 绝命收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆全域异常+回复12%生命', fx: { detonate: true, healPct: 0.12 } },
+      { id: 'fb_immortal', name: '雷毒高压·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+清弹反击+重置炮台与冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true, turretReset: true } }
+    ]
+  },
+  combo_cryo_plasma: {
+    lv3: [
+      { id: 'fb_overpower', name: '冰核聚变·超频倍增', desc: '特色机制：按击杀数放大释放高能撕裂震波，伤害+45%', fx: { killRamp: true } },
+      { id: 'fb_elem_all',  name: '冰核聚变·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } },
+      { id: 'fb_vamp_shd',  name: '冰核聚变·燃盾护体', desc: '特色机制：施放回复14%护盾并触发清弹反击', fx: { shdPct: 0.14, clearReflect: true } }
+    ],
+    lv6: [
+      { id: 'fb_echo',   name: '冰核聚变·双重回响', desc: '二阶质变：48%双重施放并触发攻速爆发与冲刺刷新', fx: { echo: 0.48, dashReset: true, asBurst: true } },
+      { id: 'fb_sunder', name: '冰核聚变·聚怪奇点', desc: '二阶质变：生成聚怪黑洞并附加破甲与天罚链雷', fx: { bh: true, st: 'sunder', chain: 5 } },
+      { id: 'fb_nova',   name: '冰核聚变·三维共振', desc: '二阶质变：释放三维共鸣冲击波与6枚追踪飞弹齐射', fx: { triWave: true, missiles: 6 } }
+    ],
+    lv9: [
+      { id: 'fb_god_mode', name: '冰核聚变·Ω 终焉超载', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
+      { id: 'fb_reaper',   name: '冰核聚变·Ω 绝命收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆全域异常+回复12%生命', fx: { detonate: true, healPct: 0.12 } },
+      { id: 'fb_immortal', name: '冰核聚变·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+清弹反击+重置炮台与冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true, turretReset: true } }
+    ]
+  },
+  combo_nanite_prism: {
+    lv3: [
+      { id: 'fb_overpower', name: '灰蛊棱镜·超频倍增', desc: '特色机制：按击杀数放大释放高能撕裂震波，伤害+45%', fx: { killRamp: true } },
+      { id: 'fb_elem_all',  name: '灰蛊棱镜·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } },
+      { id: 'fb_vamp_shd',  name: '灰蛊棱镜·燃盾护体', desc: '特色机制：施放回复14%护盾并触发清弹反击', fx: { shdPct: 0.14, clearReflect: true } }
+    ],
+    lv6: [
+      { id: 'fb_echo',   name: '灰蛊棱镜·双重回响', desc: '二阶质变：48%双重施放并触发攻速爆发与冲刺刷新', fx: { echo: 0.48, dashReset: true, asBurst: true } },
+      { id: 'fb_sunder', name: '灰蛊棱镜·聚怪奇点', desc: '二阶质变：生成聚怪黑洞并附加破甲与天罚链雷', fx: { bh: true, st: 'sunder', chain: 5 } },
+      { id: 'fb_nova',   name: '灰蛊棱镜·三维共振', desc: '二阶质变：释放三维共鸣冲击波与6枚追踪飞弹齐射', fx: { triWave: true, missiles: 6 } }
+    ],
+    lv9: [
+      { id: 'fb_god_mode', name: '灰蛊棱镜·Ω 终焉超载', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
+      { id: 'fb_reaper',   name: '灰蛊棱镜·Ω 绝命收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆全域异常+回复12%生命', fx: { detonate: true, healPct: 0.12 } },
+      { id: 'fb_immortal', name: '灰蛊棱镜·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+清弹反击+重置炮台与冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true, turretReset: true } }
+    ]
+  },
+  combo_flame_ion: {
+    lv3: [
+      { id: 'fb_overpower', name: '天基焚天·超频倍增', desc: '特色机制：按击杀数放大释放高能撕裂震波，伤害+45%', fx: { killRamp: true } },
+      { id: 'fb_elem_all',  name: '天基焚天·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } },
+      { id: 'fb_vamp_shd',  name: '天基焚天·燃盾护体', desc: '特色机制：施放回复14%护盾并触发清弹反击', fx: { shdPct: 0.14, clearReflect: true } }
+    ],
+    lv6: [
+      { id: 'fb_echo',   name: '天基焚天·双重回响', desc: '二阶质变：48%双重施放并触发攻速爆发与冲刺刷新', fx: { echo: 0.48, dashReset: true, asBurst: true } },
+      { id: 'fb_sunder', name: '天基焚天·聚怪奇点', desc: '二阶质变：生成聚怪黑洞并附加破甲与天罚链雷', fx: { bh: true, st: 'sunder', chain: 5 } },
+      { id: 'fb_nova',   name: '天基焚天·三维共振', desc: '二阶质变：释放三维共鸣冲击波与6枚追踪飞弹齐射', fx: { triWave: true, missiles: 6 } }
+    ],
+    lv9: [
+      { id: 'fb_god_mode', name: '天基焚天·Ω 终焉超载', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
+      { id: 'fb_reaper',   name: '天基焚天·Ω 绝命收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆全域异常+回复12%生命', fx: { detonate: true, healPct: 0.12 } },
+      { id: 'fb_immortal', name: '天基焚天·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+清弹反击+重置炮台与冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true, turretReset: true } }
+    ]
+  },
+  combo_pulse_lance: {
+    lv3: [
+      { id: 'fb_overpower', name: '超频脉冲·超频倍增', desc: '特色机制：按击杀数放大释放高能撕裂震波，伤害+45%', fx: { killRamp: true } },
+      { id: 'fb_elem_all',  name: '超频脉冲·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } },
+      { id: 'fb_vamp_shd',  name: '超频脉冲·燃盾护体', desc: '特色机制：施放回复14%护盾并触发清弹反击', fx: { shdPct: 0.14, clearReflect: true } }
+    ],
+    lv6: [
+      { id: 'fb_echo',   name: '超频脉冲·双重回响', desc: '二阶质变：48%双重施放并触发攻速爆发与冲刺刷新', fx: { echo: 0.48, dashReset: true, asBurst: true } },
+      { id: 'fb_sunder', name: '超频脉冲·聚怪奇点', desc: '二阶质变：生成聚怪黑洞并附加破甲与天罚链雷', fx: { bh: true, st: 'sunder', chain: 5 } },
+      { id: 'fb_nova',   name: '超频脉冲·三维共振', desc: '二阶质变：释放三维共鸣冲击波与6枚追踪飞弹齐射', fx: { triWave: true, missiles: 6 } }
+    ],
+    lv9: [
+      { id: 'fb_god_mode', name: '超频脉冲·Ω 终焉超载', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
+      { id: 'fb_reaper',   name: '超频脉冲·Ω 绝命收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆全域异常+回复12%生命', fx: { detonate: true, healPct: 0.12 } },
+      { id: 'fb_immortal', name: '超频脉冲·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+清弹反击+重置炮台与冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true, turretReset: true } }
+    ]
+  },
+  combo_sniper_blade: {
+    lv3: [
+      { id: 'fb_overpower', name: '电磁斩星·超频倍增', desc: '特色机制：按击杀数放大释放高能撕裂震波，伤害+45%', fx: { killRamp: true } },
+      { id: 'fb_elem_all',  name: '电磁斩星·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } },
+      { id: 'fb_vamp_shd',  name: '电磁斩星·燃盾护体', desc: '特色机制：施放回复14%护盾并触发清弹反击', fx: { shdPct: 0.14, clearReflect: true } }
+    ],
+    lv6: [
+      { id: 'fb_echo',   name: '电磁斩星·双重回响', desc: '二阶质变：48%双重施放并触发攻速爆发与冲刺刷新', fx: { echo: 0.48, dashReset: true, asBurst: true } },
+      { id: 'fb_sunder', name: '电磁斩星·聚怪奇点', desc: '二阶质变：生成聚怪黑洞并附加破甲与天罚链雷', fx: { bh: true, st: 'sunder', chain: 5 } },
+      { id: 'fb_nova',   name: '电磁斩星·三维共振', desc: '二阶质变：释放三维共鸣冲击波与6枚追踪飞弹齐射', fx: { triWave: true, missiles: 6 } }
+    ],
+    lv9: [
+      { id: 'fb_god_mode', name: '电磁斩星·Ω 终焉超载', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
+      { id: 'fb_reaper',   name: '电磁斩星·Ω 绝命收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆全域异常+回复12%生命', fx: { detonate: true, healPct: 0.12 } },
+      { id: 'fb_immortal', name: '电磁斩星·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+清弹反击+重置炮台与冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true, turretReset: true } }
+    ]
+  },
+  combo_shotgun_turret: {
+    lv3: [
+      { id: 'fb_overpower', name: '炮台霰弹·超频倍增', desc: '特色机制：按击杀数放大释放高能撕裂震波，伤害+45%', fx: { killRamp: true } },
+      { id: 'fb_elem_all',  name: '炮台霰弹·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } },
+      { id: 'fb_vamp_shd',  name: '炮台霰弹·燃盾护体', desc: '特色机制：施放回复14%护盾并触发清弹反击', fx: { shdPct: 0.14, clearReflect: true } }
+    ],
+    lv6: [
+      { id: 'fb_echo',   name: '炮台霰弹·双重回响', desc: '二阶质变：48%双重施放并触发攻速爆发与冲刺刷新', fx: { echo: 0.48, dashReset: true, asBurst: true } },
+      { id: 'fb_sunder', name: '炮台霰弹·聚怪奇点', desc: '二阶质变：生成聚怪黑洞并附加破甲与天罚链雷', fx: { bh: true, st: 'sunder', chain: 5 } },
+      { id: 'fb_nova',   name: '炮台霰弹·三维共振', desc: '二阶质变：释放三维共鸣冲击波与6枚追踪飞弹齐射', fx: { triWave: true, missiles: 6 } }
+    ],
+    lv9: [
+      { id: 'fb_god_mode', name: '炮台霰弹·Ω 终焉超载', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
+      { id: 'fb_reaper',   name: '炮台霰弹·Ω 绝命收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆全域异常+回复12%生命', fx: { detonate: true, healPct: 0.12 } },
+      { id: 'fb_immortal', name: '炮台霰弹·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+清弹反击+重置炮台与冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true, turretReset: true } }
+    ]
+  },
+  combo_chakram_hole: {
+    lv3: [
+      { id: 'fb_overpower', name: '引力星轮·超频倍增', desc: '特色机制：按击杀数放大释放高能撕裂震波，伤害+45%', fx: { killRamp: true } },
+      { id: 'fb_elem_all',  name: '引力星轮·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } },
+      { id: 'fb_vamp_shd',  name: '引力星轮·燃盾护体', desc: '特色机制：施放回复14%护盾并触发清弹反击', fx: { shdPct: 0.14, clearReflect: true } }
+    ],
+    lv6: [
+      { id: 'fb_echo',   name: '引力星轮·双重回响', desc: '二阶质变：48%双重施放并触发攻速爆发与冲刺刷新', fx: { echo: 0.48, dashReset: true, asBurst: true } },
+      { id: 'fb_sunder', name: '引力星轮·聚怪奇点', desc: '二阶质变：生成聚怪黑洞并附加破甲与天罚链雷', fx: { bh: true, st: 'sunder', chain: 5 } },
+      { id: 'fb_nova',   name: '引力星轮·三维共振', desc: '二阶质变：释放三维共鸣冲击波与6枚追踪飞弹齐射', fx: { triWave: true, missiles: 6 } }
+    ],
+    lv9: [
+      { id: 'fb_god_mode', name: '引力星轮·Ω 终焉超载', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
+      { id: 'fb_reaper',   name: '引力星轮·Ω 绝命收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆全域异常+回复12%生命', fx: { detonate: true, healPct: 0.12 } },
+      { id: 'fb_immortal', name: '引力星轮·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+清弹反击+重置炮台与冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true, turretReset: true } }
+    ]
+  },
+  combo_swarm_mortar: {
+    lv3: [
+      { id: 'fb_overpower', name: '天基蜂群·超频倍增', desc: '特色机制：按击杀数放大释放高能撕裂震波，伤害+45%', fx: { killRamp: true } },
+      { id: 'fb_elem_all',  name: '天基蜂群·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } },
+      { id: 'fb_vamp_shd',  name: '天基蜂群·燃盾护体', desc: '特色机制：施放回复14%护盾并触发清弹反击', fx: { shdPct: 0.14, clearReflect: true } }
+    ],
+    lv6: [
+      { id: 'fb_echo',   name: '天基蜂群·双重回响', desc: '二阶质变：48%双重施放并触发攻速爆发与冲刺刷新', fx: { echo: 0.48, dashReset: true, asBurst: true } },
+      { id: 'fb_sunder', name: '天基蜂群·聚怪奇点', desc: '二阶质变：生成聚怪黑洞并附加破甲与天罚链雷', fx: { bh: true, st: 'sunder', chain: 5 } },
+      { id: 'fb_nova',   name: '天基蜂群·三维共振', desc: '二阶质变：释放三维共鸣冲击波与6枚追踪飞弹齐射', fx: { triWave: true, missiles: 6 } }
+    ],
+    lv9: [
+      { id: 'fb_god_mode', name: '天基蜂群·Ω 终焉超载', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
+      { id: 'fb_reaper',   name: '天基蜂群·Ω 绝命收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆全域异常+回复12%生命', fx: { detonate: true, healPct: 0.12 } },
+      { id: 'fb_immortal', name: '天基蜂群·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+清弹反击+重置炮台与冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true, turretReset: true } }
     ]
   }
 };
@@ -3434,6 +3800,39 @@ function recalcPlayerStats() {
       if (rc.b) { const b = rc.b; if (b.dmgMult) cbB.dmgMult *= b.dmgMult; cbB.as += b.as||0; cbB.cr += b.cr||0; cbB.cd += b.cd||0; cbB.cdr += b.cdr||0; cbB.dr += b.dr||0; cbB.dg += b.dg||0; cbB.status += b.status||0; cbB.hpPct += b.hpPct||0; cbB.shdPct += b.shdPct||0; cbB.allPct += b.allPct||0; }
     }
   }
+  // Data-driven bonuses for expanded Relics (12 new), Unique Effects (16 new), and Sets (3 new)
+  const applyDataB = (b) => {
+    if (!b) return;
+    if (b.dmgMult) cbB.dmgMult *= b.dmgMult;
+    cbB.dmg += b.dmg || 0; cbB.as += b.as || 0; cbB.cr += b.cr || 0; cbB.cd += b.cd || 0;
+    cbB.cdr += b.cdr || 0; cbB.dr += b.dr || 0; cbB.dg += b.dg || 0; cbB.status += b.status || 0;
+    cbB.hpPct += b.hpPct || 0; cbB.shdPct += b.shdPct || 0; cbB.enPct += b.enPct || 0; cbB.allPct += b.allPct || 0;
+    if (b.leech) s.leech += b.leech;
+    if (b.aoePct) s.tags.aoePct += b.aoePct;
+    if (b.projCount) s.tags.projCount += b.projCount;
+    if (b.chainBounce) s.tags.chainBounce += b.chainBounce;
+    if (b.summonCap) s.tags.summonCap += b.summonCap;
+    if (b.beamDmgPct) s.tags.beamDmgPct += b.beamDmgPct;
+  };
+  for (const r of GAME_DATA.RELIC_UPGRADES) {
+    if (r.key && r.b && p.relics[r.key]) applyDataB(r.b);
+  }
+  for (const m of GAME_DATA.MYTHIC_ITEMS) {
+    if (m.b && s.uniques.has(m.uniqueId)) applyDataB(m.b);
+  }
+  const qcCnt = s.setCounts.quantum_overclock || 0;
+  if (qcCnt >= 2) applyDataB({ cdr: 45, as: 35, allPct: 8 });
+  if (qcCnt >= 4) applyDataB({ aoePct: 25, projCount: 1, chainBounce: 1, dmgMult: 1.18 });
+  if (qcCnt >= 6) applyDataB({ cd: 70, cdr: 55, dr: 30 });
+  const vrCnt = s.setCounts.void_reaper || 0;
+  if (vrCnt >= 2) applyDataB({ cr: 35, cd: 55 });
+  if (vrCnt >= 4) applyDataB({ dg: 40, as: 30, dmgMult: 1.20 });
+  if (vrCnt >= 6) applyDataB({ cd: 90, leech: 2.5, dmgMult: 1.15 });
+  const spCnt = s.setCounts.stellar_prism || 0;
+  if (spCnt >= 2) applyDataB({ beamDmgPct: 35, enPct: 12, status: 35 });
+  if (spCnt >= 4) applyDataB({ shdPct: 0.35, dr: 35, dmgMult: 1.16 });
+  if (spCnt >= 6) applyDataB({ allPct: 15, chainBounce: 2, aoePct: 35 });
+
   const mInf = getEffMetaLv('meta_infinity');
   s.pctBonus.fp += getEffMetaLv('meta_fp') * 2.5 + cbB.allPct;
   s.pctBonus.ag += getEffMetaLv('meta_ag') * 2.5 + cbB.allPct;
@@ -5212,15 +5611,17 @@ function updateCombos(dt) {
         } else if (cb.id === 'combo_chakram_shotgun') {
           const aim = getAimAngle();
           for (let k = 0; k < 10; k++) { const a = aim + (k - 4.5) * 0.11; state.projectiles.push({ kind: k % 2 === 0 ? 'seeker' : 'bullet', x: p.x, y: p.y, vx: Math.cos(a) * 700, vy: Math.sin(a) * 700, dmg: 38 * dm, source: src, r: 7, color: cb.color, life: 0.85, pierce: 5, hitSet: new Set() }); }
-        } else if (['combo_lance_frost','combo_lance_sniper','combo_mortar_plasma','combo_mortar_flame','combo_chakram_venom','combo_chakram_scythe','combo_shotgun_flame','combo_shotgun_sniper','combo_sniper_ion','combo_flame_nanite','combo_tesla_cryo','combo_tesla_scythe','combo_tesla_ion','combo_cryo_scythe','combo_cryo_nanite','combo_nanite_ion'].includes(cb.id)) {
+        } else if (['combo_lance_frost','combo_lance_sniper','combo_mortar_plasma','combo_mortar_flame','combo_chakram_venom','combo_chakram_scythe','combo_shotgun_flame','combo_shotgun_sniper','combo_sniper_ion','combo_flame_nanite','combo_tesla_cryo','combo_tesla_scythe','combo_tesla_ion','combo_cryo_scythe','combo_cryo_nanite','combo_nanite_ion','combo_blood_arc','combo_scythe_frost','combo_tesla_venom','combo_cryo_plasma','combo_nanite_prism','combo_flame_ion','combo_pulse_lance','combo_sniper_blade','combo_shotgun_turret','combo_chakram_hole','combo_swarm_mortar'].includes(cb.id)) {
           const aim = getAimAngle(), tgt = findNearestEnemy(p.x, p.y, 700) || p;
           if (cb.id.includes('ion') || cb.id.includes('sniper') || cb.id.includes('lance')) {
             const ex = p.x + Math.cos(aim) * 760, ey = p.y + Math.sin(aim) * 760;
             state.beams.push({ x1: p.x, y1: p.y, x2: ex, y2: ey, color: cb.color, life: 0.28, maxLife: 0.28, w: 14 });
             for (const e of state.enemies) if (!e.dead && pointToSegDist(e.x, e.y, p.x, p.y, ex, ey) <= e.r + 26) dealDamage(e, 64 * dm, src, { color: cb.color, ignoreFront: true });
           }
-          if (cb.id.includes('tesla') || cb.id.includes('ion')) fireChainLightning(tgt.x, tgt.y, 48 * dm, 6 + s.extraBounce, src, cb.color);
-          if (cb.id.includes('chakram') || cb.id.includes('shotgun')) {
+          if (cb.id.includes('tesla') || cb.id.includes('ion') || cb.id.includes('arc')) fireChainLightning(tgt.x, tgt.y, 48 * dm, 6 + s.extraBounce, src, cb.color);
+          if (cb.id.includes('hole')) state.zones.push({ kind: 'blackhole', x: tgt.x, y: tgt.y, r: 150 * s.aoeMult, life: 2.2, maxLife: 2.2, color: cb.color, pull: 240, dps: 26 * dm, source: src });
+          if (cb.id.includes('blood') && !p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.max(30, Math.round(s.maxShield * 0.10)));
+          if (cb.id.includes('chakram') || cb.id.includes('shotgun') || cb.id.includes('swarm') || cb.id.includes('blade') || cb.id.includes('pulse')) {
             for (let k = 0; k < 8; k++) { const a = aim + (k - 3.5) * 0.12; state.projectiles.push({ kind: cb.id.includes('chakram') ? 'seeker' : 'bullet', x: p.x, y: p.y, vx: Math.cos(a) * 740, vy: Math.sin(a) * 740, dmg: 40 * dm, source: src, r: 7, color: cb.color, life: 0.85, pierce: 5, hitSet: new Set() }); }
           }
           const stKey = cb.id.includes('cryo') || cb.id.includes('frost') ? 'freeze' : (cb.id.includes('nanite') || cb.id.includes('venom') ? 'poison' : (cb.id.includes('flame') || cb.id.includes('mortar') ? 'burn' : (cb.id.includes('scythe') ? 'bleed' : 'shock')));
@@ -8506,24 +8907,79 @@ function getComboPreviewHtml(kind, id) {
 }
 
 window._planDrawerOpen = window._planDrawerOpen || {};
+window._planFilterState = window._planFilterState || { wCat: 'all', pCat: 'all', q: '' };
+
+function getWeaponComboCat(cb) {
+  const s = (cb.id + ' ' + cb.name + ' ' + cb.desc).toLowerCase();
+  if (s.includes('arc') || s.includes('tesla') || s.includes('雷') || s.includes('电')) return 'thunder';
+  if (s.includes('frost') || s.includes('cryo') || s.includes('hole') || s.includes('冰') || s.includes('寒') || s.includes('黑洞') || s.includes('奇点')) return 'cryo';
+  if (s.includes('venom') || s.includes('nanite') || s.includes('blood') || s.includes('scythe') || s.includes('毒') || s.includes('血') || s.includes('镰')) return 'venom';
+  if (s.includes('turret') || s.includes('swarm') || s.includes('blade') || s.includes('chakram') || s.includes('浮游') || s.includes('蜂') || s.includes('刃') || s.includes('星轮')) return 'summon';
+  if (s.includes('flame') || s.includes('mortar') || s.includes('plasma') || s.includes('焰') || s.includes('核爆') || s.includes('重炮') || s.includes('聚变')) return 'blast';
+  return 'proj';
+}
+function getPassiveComboCat(pc) {
+  const s = (pc.id + ' ' + pc.name + ' ' + pc.desc).toLowerCase();
+  if (s.includes('盾') || s.includes('生') || s.includes('血') || s.includes('减伤') || s.includes('闪避') || s.includes('免死')) return 'surv';
+  if (s.includes('异常') || s.includes('元素') || s.includes('毒') || s.includes('冰') || s.includes('灼') || s.includes('雷') || s.includes('感电')) return 'elem';
+  if (s.includes('召唤') || s.includes('炮台') || s.includes('金币') || s.includes('掉宝') || s.includes('经验')) return 'util';
+  return 'dmg';
+}
+function getRelicCat(r) {
+  const s = (r.name + ' ' + r.reward).toLowerCase();
+  if (s.includes('护盾') || s.includes('生命') || s.includes('减伤') || s.includes('吸血') || s.includes('闪避')) return 'surv';
+  if (s.includes('异常') || s.includes('冻结') || s.includes('剧毒') || s.includes('范围')) return 'elem';
+  if (s.includes('召唤') || s.includes('金币') || s.includes('掉宝') || s.includes('扩展槽') || s.includes('涂油') || s.includes('诅咒')) return 'util';
+  return 'dmg';
+}
+function getRelicComboCat(rc) {
+  const s = (rc.name + ' ' + rc.desc).toLowerCase();
+  if (s.includes('护盾') || s.includes('生命') || s.includes('减伤') || s.includes('吸血') || s.includes('闪避')) return 'surv';
+  if (s.includes('异常') || s.includes('冻结') || s.includes('剧毒') || s.includes('范围')) return 'elem';
+  if (s.includes('召唤') || s.includes('金币') || s.includes('扩展槽') || s.includes('掉宝') || s.includes('诅咒')) return 'util';
+  return 'dmg';
+}
+
 function renderPlannedComboBar(containerId) {
   const el = document.getElementById(containerId);
   if (!el) return;
   const isOpen = !!window._planDrawerOpen[containerId];
+  const flt = window._planFilterState;
   const planW = new Set(state.settings.plannedWCombos || []);
   const planP = new Set(state.settings.plannedPCombos || []);
-  const wTags = GAME_DATA.COMBO_SKILLS.map(cb => {
+  const q = (flt.q || '').trim().toLowerCase();
+
+  const wCats = [['all','全部(44)'],['proj','弹道·射线'],['thunder','雷电·连锁'],['cryo','冰霜·奇点'],['blast','烈焰·爆破'],['venom','剧毒·血镰'],['summon','召唤·光刃'],['sel',`已选(${planW.size})`]];
+  const pCats = [['all','全部(47)'],['dmg','输出·暴击'],['elem','元素·异常'],['surv','生存·护盾'],['util','召唤·资源'],['sel',`已选(${planP.size})`]];
+
+  const matchQ = (str) => !q || str.toLowerCase().includes(q);
+  const wList = GAME_DATA.COMBO_SKILLS.filter(cb => {
+    if (flt.wCat === 'sel' && !planW.has(cb.id)) return false;
+    if (flt.wCat !== 'all' && flt.wCat !== 'sel' && getWeaponComboCat(cb) !== flt.wCat) return false;
+    const r0 = GAME_DATA.WEAPONS[cb.req[0]]?.name || '';
+    const r1 = GAME_DATA.WEAPONS[cb.req[1]]?.name || '';
+    return matchQ(cb.name + ' ' + cb.desc + ' ' + r0 + ' ' + r1);
+  });
+  const pList = GAME_DATA.PASSIVE_COMBOS.filter(pc => {
+    if (flt.pCat === 'sel' && !planP.has(pc.id)) return false;
+    if (flt.pCat !== 'all' && flt.pCat !== 'sel' && getPassiveComboCat(pc) !== flt.pCat) return false;
+    return matchQ(pc.name + ' ' + pc.desc);
+  });
+
+  const wTags = wList.map(cb => {
     const on = planW.has(cb.id);
     const r0 = GAME_DATA.WEAPONS[cb.req[0]]?.name || cb.req[0];
     const r1 = GAME_DATA.WEAPONS[cb.req[1]]?.name || cb.req[1];
     return `<button class="pill-opt plan-w-btn ${on ? 'active' : ''}" data-id="${cb.id}" title="${r0} + ${r1}：${cb.desc}" style="font-size:10.5px;">${on ? '🎯' : ''}${cb.name}</button>`;
-  }).join('');
-  const pTags = GAME_DATA.PASSIVE_COMBOS.map(pc => {
+  }).join('') || '<span style="font-size:10.5px;color:var(--muted);">无匹配武器组合</span>';
+
+  const pTags = pList.map(pc => {
     const on = planP.has(pc.id);
     const r0 = GAME_DATA.PASSIVE_UPGRADES.find(x => x.id === pc.req[0])?.name || pc.req[0];
     const r1 = GAME_DATA.PASSIVE_UPGRADES.find(x => x.id === pc.req[1])?.name || pc.req[1];
     return `<button class="pill-opt plan-p-btn ${on ? 'active' : ''}" data-id="${pc.id}" title="${r0} + ${r1}：${pc.desc}" style="font-size:10.5px;">${on ? '🎯' : ''}${pc.name}</button>`;
-  }).join('');
+  }).join('') || '<span style="font-size:10.5px;color:var(--muted);">无匹配被动组合</span>';
+
   const p = state.player;
   const selectedDetails = [];
   for (const cb of GAME_DATA.COMBO_SKILLS) {
@@ -8540,17 +8996,30 @@ function renderPlannedComboBar(containerId) {
     selectedDetails.push(`<div style="font-size:11px;line-height:1.5;color:#dbeafe;"><b style="color:${pc.color};">✦ ${pc.name}</b>（<span style="color:${h0 ? '#00ff9d' : '#94a3b8'};">${p0?.name || pc.req[0]}${h0 ? ' ✓' : ' ○'}</span> + <span style="color:${h1 ? '#00ff9d' : '#94a3b8'};">${p1?.name || pc.req[1]}${h1 ? ' ✓' : ' ○'}</span>）：${pc.desc}</div>`);
   }
   const detailBox = selectedDetails.length
-    ? `<div style="margin-top:6px;padding:6px 8px;border-radius:6px;background:rgba(0,240,255,0.07);border:1px solid rgba(0,240,255,0.22);max-height:120px;overflow-y:auto;">${selectedDetails.join('')}</div>`
-    : `<div style="margin-top:5px;font-size:11px;color:var(--muted);">点击上方任意组合标签勾选后，将在此展开所需主/被动词条与完整组合效果说明。</div>`;
+    ? `<div style="margin-top:6px;padding:6px 8px;border-radius:6px;background:rgba(0,240,255,0.07);border:1px solid rgba(0,240,255,0.22);max-height:110px;overflow-y:auto;">${selectedDetails.join('')}</div>`
+    : `<div style="margin-top:5px;font-size:11px;color:var(--muted);">按类型筛选或搜索后点击勾选组合，自动升级将优先凑齐目标羁绊。</div>`;
+
   el.innerHTML = `
     <div class="plan-drawer-head" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;gap:6px;user-select:none;">
-      <b style="color:var(--cyan);font-size:11.5px;">🎯 预选组合目标（武器 ${planW.size} · 被动 ${planP.size}）</b>
+      <b style="color:var(--cyan);font-size:11.5px;">🎯 预选组合目标（武器 ${planW.size}/44 · 被动 ${planP.size}/47）</b>
       <span class="pill-opt active" style="font-size:10.5px;padding:2px 8px;">${isOpen ? '收起抽屉 ▴' : '展开配置 ▾'}</span>
     </div>
     ${isOpen ? `
     <div style="margin-top:7px;">
-      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:5px;"><span style="color:var(--amber);font-size:11px;line-height:22px;">武器组合：</span>${wTags}</div>
-      <div style="display:flex;gap:4px;flex-wrap:wrap;"><span style="color:var(--green);font-size:11px;line-height:22px;">被动组合：</span>${pTags}</div>
+      <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap;">
+        <input type="text" class="flt-search plan-search-inp" placeholder="🔍 搜组合名/武器/效果..." value="${(flt.q || '').replace(/"/g, '&quot;')}" style="padding:3px 8px;font-size:11px;">
+        ${(planW.size + planP.size) > 0 ? '<button class="pill-opt plan-clear-btn" style="color:#ff8fa8;border-color:rgba(255,51,85,0.4);">清空规划</button>' : ''}
+      </div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px;align-items:center;">
+        <span style="color:var(--amber);font-size:11px;font-weight:700;">⚔ 武器(${wList.length})：</span>
+        ${wCats.map(([k, lbl]) => `<button class="pill-opt plan-wcat-btn ${flt.wCat === k ? 'active' : ''}" data-cat="${k}" style="font-size:10px;padding:1px 6px;">${lbl}</button>`).join('')}
+      </div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:7px;max-height:92px;overflow-y:auto;">${wTags}</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px;align-items:center;">
+        <span style="color:var(--green);font-size:11px;font-weight:700;">✦ 被动(${pList.length})：</span>
+        ${pCats.map(([k, lbl]) => `<button class="pill-opt plan-pcat-btn ${flt.pCat === k ? 'active' : ''}" data-cat="${k}" style="font-size:10px;padding:1px 6px;">${lbl}</button>`).join('')}
+      </div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap;max-height:86px;overflow-y:auto;">${pTags}</div>
       ${detailBox}
     </div>` : ''}
   `;
@@ -8558,6 +9027,15 @@ function renderPlannedComboBar(containerId) {
     window._planDrawerOpen[containerId] = !window._planDrawerOpen[containerId];
     renderPlannedComboBar(containerId);
   });
+  const inp = el.querySelector('.plan-search-inp');
+  if (inp) {
+    inp.oninput = () => { flt.q = inp.value; renderPlannedComboBar(containerId); const ni = el.querySelector('.plan-search-inp'); if (ni) { ni.focus(); ni.setSelectionRange(ni.value.length, ni.value.length); } };
+  }
+  el.querySelector('.plan-clear-btn')?.addEventListener('click', () => {
+    state.settings.plannedWCombos = []; state.settings.plannedPCombos = []; saveSettings(); renderPlannedComboBar(containerId);
+  });
+  el.querySelectorAll('.plan-wcat-btn').forEach(b => b.onclick = () => { flt.wCat = b.dataset.cat; renderPlannedComboBar(containerId); });
+  el.querySelectorAll('.plan-pcat-btn').forEach(b => b.onclick = () => { flt.pCat = b.dataset.cat; renderPlannedComboBar(containerId); });
   el.querySelectorAll('.plan-w-btn').forEach(b => {
     b.onclick = () => {
       const s = new Set(state.settings.plannedWCombos || []);
@@ -10030,61 +10508,251 @@ function renderBuildHtml() {
 }
 
 
+window._codexState = window._codexState || { tab: 'weapon', cat: 'all', q: '', onlyActive: false };
+
 function renderCodexHtml() {
   const p = state.player, s = p.stats;
+  const cs = window._codexState;
+  const q = (cs.q || '').trim().toLowerCase();
+  const matchQ = (str) => !q || str.toLowerCase().includes(q);
+
   const activeWIds = new Set(getActiveWeaponCombos().map(c => c.id));
   const fuseReady = getFuseableCombos();
-  const fuseBanner = fuseReady.length ? `<div style="margin-bottom:10px;display:flex;gap:8px;flex-wrap:wrap;">${fuseReady.map(cb => `<button class="btn btn-danger btn-sm fuse-now-btn" data-cbid="${cb.id}">★ 立即融合满级组合：【${cb.name}】(合占1槽)</button>`).join('')}</div>` : '';
-  const wHtml = GAME_DATA.COMBO_SKILLS.map(cb => {
-    const w1 = GAME_DATA.WEAPONS[cb.req[0]], w2 = GAME_DATA.WEAPONS[cb.req[1]];
-    const act = activeWIds.has(cb.id);
-    const lv = (state.comboLevels && state.comboLevels[cb.id]) || 1;
-    return `<div class="card card-static" style="padding:8px;border-color:${act ? cb.color : 'rgba(255,255,255,0.12)'};opacity:${act ? 1 : 0.78};">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <b style="color:${cb.color};font-size:12.5px;">${act ? '✓ ' : ''}${cb.name}${act && lv > 1 ? ' Lv.' + lv : ''}</b>
-        <span style="font-size:10px;color:var(--muted);">${w1?.name || cb.req[0]} + ${w2?.name || cb.req[1]}</span>
-      </div>
-      <div style="font-size:11px;color:#b8cceb;">${cb.desc}</div>
-    </div>`;
-  }).join('');
-  const pHtml = GAME_DATA.PASSIVE_COMBOS.map(pc => {
-    const p1 = GAME_DATA.PASSIVE_UPGRADES.find(x => x.id === pc.req[0]);
-    const p2 = GAME_DATA.PASSIVE_UPGRADES.find(x => x.id === pc.req[1]);
-    const act = !!(s && s.pCombos && s.pCombos.has(pc.id));
-    return `<div class="card card-static" style="padding:8px;border-color:${act ? pc.color : 'rgba(255,255,255,0.12)'};opacity:${act ? 1 : 0.78};">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <b style="color:${pc.color};font-size:12.5px;">${act ? '✓ ' : ''}${pc.name}</b>
-        <span style="font-size:10px;color:var(--muted);">${p1?.name || pc.req[0]} + ${p2?.name || pc.req[1]}</span>
-      </div>
-      <div style="font-size:11px;color:#b8cceb;">${pc.desc}</div>
-    </div>`;
-  }).join('');
-  const rHtml = GAME_DATA.RELIC_COMBOS.map(rc => {
-    const act = s.rCombos.has(rc.id);
-    return `<div class="card card-static" style="padding:8px;border-color:${act ? rc.color : 'rgba(255,255,255,0.12)'};opacity:${act ? 1 : 0.78};">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <b style="color:${rc.color};font-size:12.5px;">${act ? '✓ ' : ''}★ ${rc.name}</b>
-        <span style="font-size:10px;color:var(--red);">秘宝共鸣</span>
-      </div>
-      <div style="font-size:11px;color:#b8cceb;">${rc.desc}</div>
-    </div>`;
-  }).join('');
-  const exHtml = (GAME_DATA.WEAPON_EXCLUSIONS || []).map(([a, b]) => {
-    const wa = GAME_DATA.WEAPONS[a], wb = GAME_DATA.WEAPONS[b];
-    const hasA = !!(p.weapons[a] || p.fusedSourceWeapons.has(a));
-    const hasB = !!(p.weapons[b] || p.fusedSourceWeapons.has(b));
-    return `<span class="tag" style="border-color:${(hasA || hasB) ? '#ff5964' : 'rgba(255,255,255,0.18)'};color:${(hasA || hasB) ? '#ffd6de' : '#9fb8dc'};">${hasA ? '✓' : ''}${wa?.name || a} ⇄ ${hasB ? '✓' : ''}${wb?.name || b}</span>`;
-  }).join('');
-  return fuseBanner + `<div style="font-size:12px;font-weight:800;color:#ff8fa3;margin-bottom:6px;">⛔ 主动武器互斥协议（共 ${(GAME_DATA.WEAPON_EXCLUSIONS || []).length} 对 · 每把武器固定 3 组羁绊 · 拥有其一后刷新池不再出现互斥武器）：</div>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">${exHtml}</div>
-    <div style="font-size:12px;font-weight:800;color:var(--cyan);margin-bottom:6px;">双武器羁绊组合技（${GAME_DATA.COMBO_SKILLS.length}套 · 每把主动武器固定 3 组 · 双Lv.8可融合神器）：</div>
-    <div class="grid-3" style="margin-bottom:12px;">${wHtml}</div>
-    <div style="font-size:12px;font-weight:800;color:var(--green);margin-bottom:6px;">双被动羁绊组合（${GAME_DATA.PASSIVE_COMBOS.length}套 · 集齐两项被动自动生效）：</div>
-    <div class="grid-3" style="margin-bottom:12px;">${pHtml}</div>
-    <div style="font-size:12px;font-weight:800;color:var(--red);margin-bottom:6px;">双秘宝羁绊组合（${GAME_DATA.RELIC_COMBOS.length}套）：</div>
-    <div class="grid-2" style="margin-bottom:12px;">${rHtml}</div>
+  const planW = new Set(state.settings.plannedWCombos || []);
+  const planP = new Set(state.settings.plannedPCombos || []);
+  const pRel = new Set(state.settings.plannedRelics || []);
+  const bRel = new Set(state.settings.bannedRelics || []);
+  const kSets = new Set(state.settings.keepSetIds || []);
+  const kUniq = new Set(state.settings.keepUniqueIds || []);
+
+  const fuseBanner = fuseReady.length ? `<div style="margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;">${fuseReady.map(cb => `<button class="btn btn-danger btn-sm fuse-now-btn" data-cbid="${cb.id}">★ 立即融合满级组合：【${cb.name}】(合占1槽)</button>`).join('')}</div>` : '';
+
+  const tabs = [
+    ['weapon', `⚔ 武器组合 (${GAME_DATA.COMBO_SKILLS.length})`],
+    ['passive', `✦ 被动组合 (${GAME_DATA.PASSIVE_COMBOS.length})`],
+    ['relic', `🔮 秘宝与共鸣 (${GAME_DATA.RELIC_UPGRADES.length}/${GAME_DATA.RELIC_COMBOS.length})`],
+    ['mythic', `💎 套装与暗金 (${Object.keys(GAME_DATA.SETS).length}/${GAME_DATA.MYTHIC_ITEMS.length})`],
+    ['rules', `⛔ 互斥与异常`]
+  ];
+
+  const tabBar = `<div class="flt-tabs">${tabs.map(([k, lbl]) => `<button class="tab-btn cx-tab-btn ${cs.tab === k ? 'active' : ''}" data-tab="${k}">${lbl}</button>`).join('')}</div>`;
+
+  let catDefs = [];
+  if (cs.tab === 'weapon') catDefs = [['all','全部'],['proj','弹道·射线'],['thunder','雷电·连锁'],['cryo','冰霜·奇点'],['blast','烈焰·爆破'],['venom','剧毒·血镰'],['summon','召唤·光刃'],['planned',`已加筛选(${planW.size})`]];
+  else if (cs.tab === 'passive') catDefs = [['all','全部'],['dmg','输出·暴击'],['elem','元素·异常'],['surv','生存·护盾'],['util','召唤·资源'],['planned',`已加筛选(${planP.size})`]];
+  else if (cs.tab === 'relic') catDefs = [['all','全部'],['dmg','输出·暴击'],['elem','元素·范围'],['surv','生存·护盾'],['util','召唤·资源'],['planned',`已加优先(${pRel.size})`]];
+  else if (cs.tab === 'mythic') catDefs = [['all','全部套装'], ...Object.values(GAME_DATA.SETS).map(st => [st.id, st.name]), ['planned',`已加保留(${kUniq.size})`]];
+
+  const toolbar = cs.tab === 'rules' ? '' : `<div class="flt-toolbar">
+    <input type="text" class="flt-search cx-search-inp" placeholder="🔍 搜索名称、所需组件或效果关键词..." value="${(cs.q || '').replace(/"/g, '&quot;')}">
+    <button class="pill-opt cx-only-act ${cs.onlyActive ? 'active' : ''}">✓ 仅看本局已激活</button>
+    <div style="width:100%;display:flex;flex-wrap:wrap;gap:4px;">
+      ${catDefs.map(([k, lbl]) => `<button class="pill-opt cx-cat-btn ${cs.cat === k ? 'active' : ''}" data-cat="${k}" style="font-size:10.5px;">${lbl}</button>`).join('')}
+    </div>
+  </div>`;
+
+  let bodyHtml = '';
+  if (cs.tab === 'weapon') {
+    const list = GAME_DATA.COMBO_SKILLS.filter(cb => {
+      const act = activeWIds.has(cb.id);
+      if (cs.onlyActive && !act) return false;
+      if (cs.cat === 'planned' && !planW.has(cb.id)) return false;
+      if (cs.cat !== 'all' && cs.cat !== 'planned' && getWeaponComboCat(cb) !== cs.cat) return false;
+      const w1 = GAME_DATA.WEAPONS[cb.req[0]]?.name || '', w2 = GAME_DATA.WEAPONS[cb.req[1]]?.name || '';
+      return matchQ(cb.name + ' ' + cb.desc + ' ' + w1 + ' ' + w2);
+    });
+    bodyHtml = `<div style="font-size:11.5px;color:var(--cyan);margin-bottom:6px;">当前显示 ${list.length} / ${GAME_DATA.COMBO_SKILLS.length} 套双武器羁绊（每把武器固定 4 组 · 双Lv.8可融合神器）：</div>
+    <div class="grid-3">${list.map(cb => {
+      const w1 = GAME_DATA.WEAPONS[cb.req[0]], w2 = GAME_DATA.WEAPONS[cb.req[1]];
+      const act = activeWIds.has(cb.id), on = planW.has(cb.id);
+      const lv = (state.comboLevels && state.comboLevels[cb.id]) || 1;
+      return `<div class="rule-card ${on ? 'is-keep' : ''}" style="border-color:${act ? cb.color : (on ? 'var(--green)' : 'rgba(255,255,255,0.14)')};">
+        <div class="rule-card-head">
+          <b style="color:${cb.color};font-size:12px;">${act ? '✓ ' : ''}${cb.name}${act && lv > 1 ? ' Lv.' + lv : ''}</b>
+          <button class="codex-add-btn cx-add-w ${on ? 'added' : ''}" data-id="${cb.id}">${on ? '🎯 已加筛选' : '+ 加入筛选'}</button>
+        </div>
+        <div style="font-size:10px;color:#8fb0d8;">${w1?.name || cb.req[0]} + ${w2?.name || cb.req[1]}</div>
+        <div class="rule-card-desc">${cb.desc}</div>
+      </div>`;
+    }).join('') || '<div style="color:var(--muted);padding:12px;">无匹配的武器组合</div>'}</div>`;
+  } else if (cs.tab === 'passive') {
+    const list = GAME_DATA.PASSIVE_COMBOS.filter(pc => {
+      const act = !!(s && s.pCombos && s.pCombos.has(pc.id));
+      if (cs.onlyActive && !act) return false;
+      if (cs.cat === 'planned' && !planP.has(pc.id)) return false;
+      if (cs.cat !== 'all' && cs.cat !== 'planned' && getPassiveComboCat(pc) !== cs.cat) return false;
+      const p1 = GAME_DATA.PASSIVE_UPGRADES.find(x => x.id === pc.req[0])?.name || '';
+      const p2 = GAME_DATA.PASSIVE_UPGRADES.find(x => x.id === pc.req[1])?.name || '';
+      return matchQ(pc.name + ' ' + pc.desc + ' ' + p1 + ' ' + p2);
+    });
+    bodyHtml = `<div style="font-size:11.5px;color:var(--green);margin-bottom:6px;">当前显示 ${list.length} / ${GAME_DATA.PASSIVE_COMBOS.length} 套双被动羁绊：</div>
+    <div class="grid-3">${list.map(pc => {
+      const p1 = GAME_DATA.PASSIVE_UPGRADES.find(x => x.id === pc.req[0]);
+      const p2 = GAME_DATA.PASSIVE_UPGRADES.find(x => x.id === pc.req[1]);
+      const act = !!(s && s.pCombos && s.pCombos.has(pc.id)), on = planP.has(pc.id);
+      return `<div class="rule-card ${on ? 'is-keep' : ''}" style="border-color:${act ? pc.color : (on ? 'var(--green)' : 'rgba(255,255,255,0.14)')};">
+        <div class="rule-card-head">
+          <b style="color:${pc.color};font-size:12px;">${act ? '✓ ' : ''}${pc.name}</b>
+          <button class="codex-add-btn cx-add-p ${on ? 'added' : ''}" data-id="${pc.id}">${on ? '🎯 已加筛选' : '+ 加入筛选'}</button>
+        </div>
+        <div style="font-size:10px;color:#8fb0d8;">${p1?.name || pc.req[0]} + ${p2?.name || pc.req[1]}</div>
+        <div class="rule-card-desc">${pc.desc}</div>
+      </div>`;
+    }).join('') || '<div style="color:var(--muted);padding:12px;">无匹配的被动组合</div>'}</div>`;
+  } else if (cs.tab === 'relic') {
+    const rList = GAME_DATA.RELIC_UPGRADES.filter(r => {
+      const owned = !!(r.key ? p.relics[r.key] : Object.keys(p.relics || {}).some(k => r.apply.toString().includes('.' + k)));
+      if (cs.onlyActive && !owned) return false;
+      if (cs.cat === 'planned' && !pRel.has(r.id)) return false;
+      if (cs.cat !== 'all' && cs.cat !== 'planned' && getRelicCat(r) !== cs.cat) return false;
+      return matchQ(r.name + ' ' + r.reward + ' ' + r.risk);
+    });
+    const rcList = GAME_DATA.RELIC_COMBOS.filter(rc => {
+      const act = !!(s && s.rCombos && s.rCombos.has(rc.id));
+      if (cs.onlyActive && !act) return false;
+      if (cs.cat !== 'all' && cs.cat !== 'planned' && getRelicComboCat(rc) !== cs.cat) return false;
+      return matchQ(rc.name + ' ' + rc.desc);
+    });
+    const relKeyToId = {};
+    for (const r of GAME_DATA.RELIC_UPGRADES) {
+      const m = r.key || (r.apply.toString().match(/p\.relics\.(\w+)/) || [])[1];
+      if (m) relKeyToId[m] = r.id;
+    }
+    bodyHtml = `<div style="font-size:11.5px;font-weight:800;color:#ff5964;margin-bottom:6px;">秘宝总池（显示 ${rList.length} / ${GAME_DATA.RELIC_UPGRADES.length} 个 · 可直接一键加入优先或屏蔽）：</div>
+    <div class="flt-grid" style="margin-bottom:12px;">${rList.map(r => {
+      const isP = pRel.has(r.id), isB = bRel.has(r.id);
+      return `<div class="rule-card ${isP ? 'is-keep' : (isB ? 'is-ban' : '')}">
+        <div class="rule-card-head">
+          <b style="color:#ff85a1;font-size:12px;">${r.name}</b>
+          <div style="display:flex;gap:4px;">
+            <button class="codex-add-btn cx-add-rel ${isP ? 'added' : ''}" data-id="${r.id}">${isP ? '⚡ 已优先' : '+ 优先'}</button>
+            <button class="codex-add-btn cx-ban-rel ${isB ? 'banned' : ''}" data-id="${r.id}">${isB ? '✕ 已屏蔽' : '屏蔽'}</button>
+          </div>
+        </div>
+        <div class="rule-card-desc"><span style="color:#72ffca;">增益：</span>${r.reward}</div>
+        <div class="rule-card-desc"><span style="color:#ff758f;">代价：</span>${r.risk}</div>
+      </div>`;
+    }).join('')}</div>
+    <div style="font-size:11.5px;font-weight:800;color:var(--amber);margin-bottom:6px;">双秘宝共鸣组合（显示 ${rcList.length} / ${GAME_DATA.RELIC_COMBOS.length} 套）：</div>
+    <div class="flt-grid">${rcList.map(rc => {
+      const act = !!(s && s.rCombos && s.rCombos.has(rc.id));
+      const id0 = relKeyToId[rc.req[0]], id1 = relKeyToId[rc.req[1]];
+      const bothP = !!(id0 && id1 && pRel.has(id0) && pRel.has(id1));
+      return `<div class="rule-card ${bothP ? 'is-keep' : ''}" style="border-color:${act ? rc.color : (bothP ? 'var(--green)' : 'rgba(255,255,255,0.14)')};">
+        <div class="rule-card-head">
+          <b style="color:${rc.color};font-size:12px;">${act ? '✓ ' : ''}★ ${rc.name}</b>
+          ${id0 && id1 ? `<button class="codex-add-btn cx-add-rc ${bothP ? 'added' : ''}" data-r0="${id0}" data-r1="${id1}">${bothP ? '⚡ 双秘宝已选' : '+ 双秘宝入筛'}</button>` : ''}
+        </div>
+        <div class="rule-card-desc">${rc.desc}</div>
+      </div>`;
+    }).join('')}</div>`;
+  } else if (cs.tab === 'mythic') {
+    const setList = Object.values(GAME_DATA.SETS).filter(st => matchQ(st.name + ' ' + st.p2 + ' ' + st.p4 + ' ' + st.p6));
+    const uList = GAME_DATA.MYTHIC_ITEMS.filter(m => {
+      const act = !!(s && s.uniques && s.uniques.has(m.uniqueId));
+      if (cs.onlyActive && !act) return false;
+      if (cs.cat === 'planned' && !kUniq.has(m.uniqueId)) return false;
+      if (cs.cat !== 'all' && cs.cat !== 'planned' && m.set !== cs.cat) return false;
+      const stName = GAME_DATA.SETS[m.set]?.name || '';
+      return matchQ(m.name + ' ' + m.uniqueDesc + ' ' + stName);
+    });
+    bodyHtml = `<div style="font-size:11.5px;font-weight:800;color:var(--cyan);margin-bottom:6px;">暗金套装总览（${Object.keys(GAME_DATA.SETS).length} 套 · 点击加入自动保留名单）：</div>
+    <div class="grid-3" style="margin-bottom:12px;">${setList.map(st => {
+      const on = kSets.has(st.id), cnt = (s && s.setCounts && s.setCounts[st.id]) || 0;
+      return `<div class="rule-card ${on ? 'is-keep' : ''}" style="border-color:${on ? 'var(--green)' : st.color + '88'};">
+        <div class="rule-card-head">
+          <b style="color:${st.color};font-size:12px;">${st.name}${cnt ? ` (${cnt}件)` : ''}</b>
+          <button class="codex-add-btn cx-add-set ${on ? 'added' : ''}" data-id="${st.id}">${on ? '★ 已保留' : '+ 保留套装'}</button>
+        </div>
+        <div class="rule-card-desc">${st.p2}<br>${st.p4}<br>${st.p6}</div>
+      </div>`;
+    }).join('')}</div>
+    <div style="font-size:11.5px;font-weight:800;color:var(--amber);margin-bottom:6px;">暗金唯一效果池（显示 ${uList.length} / ${GAME_DATA.MYTHIC_ITEMS.length} 件 · 点击直接加入暗金保留过滤）：</div>
+    <div class="grid-3">${uList.map(m => {
+      const on = kUniq.has(m.uniqueId), st = GAME_DATA.SETS[m.set];
+      const act = !!(s && s.uniques && s.uniques.has(m.uniqueId));
+      return `<div class="rule-card ${on ? 'is-keep' : ''}" style="border-color:${act ? 'var(--amber)' : (on ? 'var(--green)' : 'rgba(255,255,255,0.14)')};">
+        <div class="rule-card-head">
+          <b style="color:${act ? '#ffe66d' : '#f0f6ff'};font-size:12px;">${act ? '✓ ' : ''}${m.name}</b>
+          <button class="codex-add-btn cx-add-uniq ${on ? 'added' : ''}" data-id="${m.uniqueId}">${on ? '★ 已保留' : '+ 保留过滤'}</button>
+        </div>
+        <div style="font-size:10px;color:${st ? st.color : '#8fb0d8'};">${st ? st.name : m.set} · ${m.slot.toUpperCase()}</div>
+        <div class="rule-card-desc">${m.uniqueDesc}</div>
+      </div>`;
+    }).join('') || '<div style="color:var(--muted);padding:12px;">无匹配的暗金唯一效果</div>'}</div>`;
+  } else {
+    const exHtml = (GAME_DATA.WEAPON_EXCLUSIONS || []).map(([a, b]) => {
+      const wa = GAME_DATA.WEAPONS[a], wb = GAME_DATA.WEAPONS[b];
+      const hasA = !!(p.weapons[a] || p.fusedSourceWeapons.has(a));
+      const hasB = !!(p.weapons[b] || p.fusedSourceWeapons.has(b));
+      return `<span class="tag" style="border-color:${(hasA || hasB) ? '#ff5964' : 'rgba(255,255,255,0.18)'};color:${(hasA || hasB) ? '#ffd6de' : '#9fb8dc'};">${hasA ? '✓' : ''}${wa?.name || a} ⇄ ${hasB ? '✓' : ''}${wb?.name || b}</span>`;
+    }).join('');
+    bodyHtml = `<div style="font-size:12px;font-weight:800;color:#ff8fa3;margin-bottom:6px;">⛔ 主动武器互斥协议（共 ${(GAME_DATA.WEAPON_EXCLUSIONS || []).length} 对 · 每把武器固定 4 组羁绊）：</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">${exHtml}</div>
     <div style="font-size:12px;font-weight:800;color:var(--amber);margin-bottom:6px;">六大元素异常状态机制说明：</div>
     <div class="grid-3">${Object.values(GAME_DATA.STATUSES).map(st => `<div class="card card-static" style="padding:7px;border-color:${st.color}55;"><b style="color:${st.color};font-size:12px;">● ${st.name} (上限${st.maxStacks}层)</b><div style="font-size:10.5px;color:#b8cceb;">${st.desc}</div></div>`).join('')}</div>`;
+  }
+
+  return fuseBanner + tabBar + toolbar + bodyHtml;
+}
+
+function bindCodexControls() {
+  const root = document.getElementById('buildBody');
+  if (!root || state.buildTab !== 'codex') return;
+  const cs = window._codexState;
+  const rerender = (focusSearch = false) => {
+    root.innerHTML = renderCodexHtml();
+    root.querySelectorAll('.fuse-now-btn').forEach(b => { b.onclick = () => { fuseWeaponCombo(b.dataset.cbid); openBuildModal(); }; });
+    bindCodexControls();
+    if (focusSearch) {
+      const ni = root.querySelector('.cx-search-inp');
+      if (ni) { ni.focus(); ni.setSelectionRange(ni.value.length, ni.value.length); }
+    }
+  };
+  root.querySelectorAll('.cx-tab-btn').forEach(b => b.onclick = () => { cs.tab = b.dataset.tab; cs.cat = 'all'; rerender(); });
+  root.querySelectorAll('.cx-cat-btn').forEach(b => b.onclick = () => { cs.cat = b.dataset.cat; rerender(); });
+  root.querySelector('.cx-only-act')?.addEventListener('click', () => { cs.onlyActive = !cs.onlyActive; rerender(); });
+  const inp = root.querySelector('.cx-search-inp');
+  if (inp) inp.oninput = () => { cs.q = inp.value; rerender(true); };
+
+  const toggleArr = (key, id, label) => {
+    const set = new Set(state.settings[key] || []);
+    const added = !set.has(id);
+    if (added) set.add(id); else set.delete(id);
+    state.settings[key] = [...set];
+    saveSettings();
+    toast(added ? `已加入筛选：${label}` : `已移出筛选：${label}`, added ? '#00ff9d' : '#ffb800');
+    rerender();
+  };
+  root.querySelectorAll('.cx-add-w').forEach(b => b.onclick = () => toggleArr('plannedWCombos', b.dataset.id, GAME_DATA.COMBO_SKILLS.find(x => x.id === b.dataset.id)?.name || b.dataset.id));
+  root.querySelectorAll('.cx-add-p').forEach(b => b.onclick = () => toggleArr('plannedPCombos', b.dataset.id, GAME_DATA.PASSIVE_COMBOS.find(x => x.id === b.dataset.id)?.name || b.dataset.id));
+  root.querySelectorAll('.cx-add-set').forEach(b => b.onclick = () => toggleArr('keepSetIds', b.dataset.id, GAME_DATA.SETS[b.dataset.id]?.name || b.dataset.id));
+  root.querySelectorAll('.cx-add-uniq').forEach(b => b.onclick = () => toggleArr('keepUniqueIds', b.dataset.id, GAME_DATA.MYTHIC_ITEMS.find(x => x.uniqueId === b.dataset.id)?.name || b.dataset.id));
+  root.querySelectorAll('.cx-add-rel').forEach(b => b.onclick = () => {
+    const id = b.dataset.id;
+    const ps = new Set(state.settings.plannedRelics || []), bs = new Set(state.settings.bannedRelics || []);
+    const add = !ps.has(id);
+    if (add) { ps.add(id); bs.delete(id); } else ps.delete(id);
+    state.settings.plannedRelics = [...ps]; state.settings.bannedRelics = [...bs]; saveSettings();
+    rerender();
+  });
+  root.querySelectorAll('.cx-ban-rel').forEach(b => b.onclick = () => {
+    const id = b.dataset.id;
+    const ps = new Set(state.settings.plannedRelics || []), bs = new Set(state.settings.bannedRelics || []);
+    const add = !bs.has(id);
+    if (add) { bs.add(id); ps.delete(id); } else bs.delete(id);
+    state.settings.plannedRelics = [...ps]; state.settings.bannedRelics = [...bs]; saveSettings();
+    rerender();
+  });
+  root.querySelectorAll('.cx-add-rc').forEach(b => b.onclick = () => {
+    const { r0, r1 } = b.dataset;
+    const ps = new Set(state.settings.plannedRelics || []), bs = new Set(state.settings.bannedRelics || []);
+    const both = ps.has(r0) && ps.has(r1);
+    if (both) { ps.delete(r0); ps.delete(r1); } else { ps.add(r0); ps.add(r1); bs.delete(r0); bs.delete(r1); }
+    state.settings.plannedRelics = [...ps]; state.settings.bannedRelics = [...bs]; saveSettings();
+    toast(both ? '已移出双秘宝优先筛选' : '已将共鸣双秘宝加入优先筛选！', both ? '#ffb800' : '#00ff9d');
+    rerender();
+  });
 }
 
 function getMetaUpgradeCost(u, lv) {
@@ -10188,6 +10856,7 @@ function openBuildModal() {
     document.getElementById('buildBody').innerHTML = `<div style="color:#ff5964;padding:12px;">渲染异常已自动拦截：${e.message}</div>`;
   }
   document.querySelectorAll('.fuse-now-btn').forEach(b => { b.onclick = () => { fuseWeaponCombo(b.dataset.cbid); openBuildModal(); }; });
+  if (state.buildTab === 'codex') bindCodexControls();
   ov.classList.add('show');
   ov.scrollTop = 0;
 }
@@ -10777,9 +11446,15 @@ document.getElementById('btnDash').addEventListener('click', triggerDash);
 document.getElementById('btnDash').addEventListener('touchstart', e => { e.preventDefault(); triggerDash(); });
 document.getElementById('btnPause').addEventListener('click', togglePause);
 document.getElementById('btnResume').addEventListener('click', togglePause);
-function renderAutoRulesModal() {
+window._arUiState = window._arUiState || { tab: 'presets', q: '', setFlt: 'all', relCat: 'all', onlySel: false };
+
+function renderAutoRulesModal(focusSearch = false) {
   const body = document.getElementById('autoRulesBody');
   if (!body) return;
+  const ui = window._arUiState;
+  const q = (ui.q || '').trim().toLowerCase();
+  const matchQ = (str) => !q || str.toLowerCase().includes(q);
+
   const kSets = new Set(state.settings.keepSetIds || []);
   const kUniq = new Set(state.settings.keepUniqueIds || []);
   const pRel = new Set(state.settings.plannedRelics || []);
@@ -10787,50 +11462,150 @@ function renderAutoRulesModal() {
   const bCur = new Set(state.settings.bannedCurses || []);
   const presets = loadAutoPresets();
   const brPref = state.settings.autoBranchPref || 'dmg';
-  body.innerHTML = `
-    <div class="card card-static" style="border-color:rgba(0,255,157,0.35);">
-      <div style="font-weight:800;color:var(--green);margin-bottom:6px;">0. 流派自动化模板（一键保存/读取全部构筑清单、过滤与挂机规则）</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        ${['A', 'B', 'C'].map(slot => {
-          const has = !!presets[slot];
-          return `<button class="pill-opt ar-preset-save" data-slot="${slot}">💾 存为方案${slot}</button><button class="pill-opt ar-preset-load ${has ? 'active' : ''}" data-slot="${slot}" ${has ? '' : 'disabled'}>▶ 读取方案${slot}${has ? ' (' + (presets[slot].savedAt || '已存') + ')' : '(空)'}</button>`;
-        }).join('')}
+
+  const tabs = [
+    ['presets', `⚡ 方案与套装 (${kSets.size}/${Object.keys(GAME_DATA.SETS).length})`],
+    ['uniques', `💎 暗金唯一 (${kUniq.size}/${GAME_DATA.MYTHIC_ITEMS.length})`],
+    ['relics',  `🔮 秘宝白/黑名单 (⚡${pRel.size} / ✕${bRel.size})`],
+    ['curses',  `☠ 诅咒与觉醒 (✕${bCur.size})`]
+  ];
+
+  const tabHeader = `<div class="flt-tabs" style="position:sticky;top:0;z-index:5;background:rgba(8,14,28,0.96);padding:4px 0 6px;margin-bottom:4px;border-bottom:1px solid rgba(0,240,255,0.18);">
+    ${tabs.map(([k, lbl]) => `<button class="tab-btn ar-tab-btn ${ui.tab === k ? 'active' : ''}" data-tab="${k}">${lbl}</button>`).join('')}
+  </div>`;
+
+  let contentHtml = '';
+  if (ui.tab === 'presets') {
+    contentHtml = `
+      <div class="card card-static" style="border-color:rgba(0,255,157,0.35);">
+        <div style="font-weight:800;color:var(--green);margin-bottom:6px;">0. 流派自动化模板（一键保存/读取全部构筑清单、过滤与挂机规则）</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${['A', 'B', 'C'].map(slot => {
+            const has = !!presets[slot];
+            return `<button class="pill-opt ar-preset-save" data-slot="${slot}">💾 存为方案${slot}</button><button class="pill-opt ar-preset-load ${has ? 'active' : ''}" data-slot="${slot}" ${has ? '' : 'disabled'}>▶ 读取方案${slot}${has ? ' (' + (presets[slot].savedAt || '已存') + ')' : '(空)'}</button>`;
+          }).join('')}
+        </div>
       </div>
-    </div>
-    <div class="card card-static">
-      <div style="font-weight:800;color:var(--cyan);margin-bottom:6px;">1. 指定保留套装（命中绝不自动分解，挂机时静默存入 12 格保险箱，已选 ${kSets.size} 个）</div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;">
-        ${Object.values(GAME_DATA.SETS).map(st => `<button class="pill-opt ar-set-btn ${kSets.has(st.id) ? 'active' : ''}" data-id="${st.id}" style="border-color:${st.color};">${kSets.has(st.id) ? '★ ' : ''}${st.name}</button>`).join('')}
+      <div class="card card-static">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+          <b style="color:var(--cyan);">1. 指定保留套装（命中绝不自动分解，静默存入 12 格保险箱 · 已选 ${kSets.size}/${Object.keys(GAME_DATA.SETS).length}）</b>
+          ${kSets.size ? '<button class="pill-opt ar-clear-sets" style="color:#ff8fa8;">清空已选</button>' : ''}
+        </div>
+        <div class="flt-grid-3">
+          ${Object.values(GAME_DATA.SETS).map(st => {
+            const on = kSets.has(st.id);
+            return `<div class="rule-card ar-set-btn ${on ? 'is-keep' : ''}" data-id="${st.id}" style="cursor:pointer;border-color:${on ? 'var(--green)' : st.color + '88'};">
+              <div class="rule-card-head">
+                <b style="color:${st.color};font-size:12px;">${on ? '★ ' : ''}${st.name}</b>
+                <span class="codex-add-btn ${on ? 'added' : ''}">${on ? '已保留' : '保留'}</span>
+              </div>
+              <div class="rule-card-desc">${st.p2}<br>${st.p4}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  } else if (ui.tab === 'uniques') {
+    const list = GAME_DATA.MYTHIC_ITEMS.filter(m => {
+      if (ui.onlySel && !kUniq.has(m.uniqueId)) return false;
+      if (ui.setFlt !== 'all' && m.set !== ui.setFlt) return false;
+      const stName = GAME_DATA.SETS[m.set]?.name || '';
+      return matchQ(m.name + ' ' + m.uniqueDesc + ' ' + stName);
+    });
+    contentHtml = `
+      <div class="flt-toolbar">
+        <input type="text" class="flt-search ar-search-inp" placeholder="🔍 搜索暗金名称或唯一效果关键词..." value="${(ui.q || '').replace(/"/g, '&quot;')}">
+        <button class="pill-opt ar-only-sel ${ui.onlySel ? 'active' : ''}">★ 仅看已选(${kUniq.size})</button>
+        ${kUniq.size ? '<button class="pill-opt ar-clear-uniques" style="color:#ff8fa8;">清空已选</button>' : ''}
+        <div style="width:100%;display:flex;flex-wrap:wrap;gap:4px;">
+          <button class="pill-opt ar-setflt-btn ${ui.setFlt === 'all' ? 'active' : ''}" data-set="all" style="font-size:10.5px;">全部(${GAME_DATA.MYTHIC_ITEMS.length})</button>
+          ${Object.values(GAME_DATA.SETS).map(st => `<button class="pill-opt ar-setflt-btn ${ui.setFlt === st.id ? 'active' : ''}" data-set="${st.id}" style="font-size:10.5px;border-color:${st.color}88;">${st.name}</button>`).join('')}
+        </div>
       </div>
-    </div>
-    <div class="card card-static">
-      <div style="font-weight:800;color:var(--amber);margin-bottom:6px;">2. 指定保留暗金唯一效果（未选中的暗金将自动献祭入图鉴/转碎片，已选 ${kUniq.size} 个）</div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;">
-        ${GAME_DATA.MYTHIC_ITEMS.map(m => `<button class="pill-opt ar-uniq-btn ${kUniq.has(m.uniqueId) ? 'active' : ''}" data-id="${m.uniqueId}" title="${m.uniqueDesc}">${kUniq.has(m.uniqueId) ? '★ ' : ''}${m.name}</button>`).join('')}
+      <div class="flt-grid-3">
+        ${list.map(m => {
+          const on = kUniq.has(m.uniqueId), st = GAME_DATA.SETS[m.set];
+          return `<div class="rule-card ar-uniq-btn ${on ? 'is-keep' : ''}" data-id="${m.uniqueId}" style="cursor:pointer;">
+            <div class="rule-card-head">
+              <b style="color:${on ? '#72ffca' : '#eef6ff'};font-size:12px;">${on ? '★ ' : ''}${m.name}</b>
+              <span style="font-size:9.5px;color:${st ? st.color : '#8fb0d8'};">${st ? st.name : ''}</span>
+            </div>
+            <div class="rule-card-desc">${m.uniqueDesc.replace(/^唯一：/, '')}</div>
+          </div>`;
+        }).join('') || '<div style="color:var(--muted);padding:12px;">无匹配的暗金唯一效果</div>'}
+      </div>`;
+  } else if (ui.tab === 'relics') {
+    const cats = [['all',`全部(${GAME_DATA.RELIC_UPGRADES.length})`],['dmg','输出·暴击'],['elem','异常·范围'],['surv','生存·护盾'],['util','召唤·资源'],['prio',`⚡ 优先(${pRel.size})`],['ban',`✕ 屏蔽(${bRel.size})`]];
+    const list = GAME_DATA.RELIC_UPGRADES.filter(r => {
+      if (ui.relCat === 'prio' && !pRel.has(r.id)) return false;
+      if (ui.relCat === 'ban' && !bRel.has(r.id)) return false;
+      if (!['all','prio','ban'].includes(ui.relCat) && getRelicCat(r) !== ui.relCat) return false;
+      return matchQ(r.name + ' ' + r.reward + ' ' + r.risk);
+    });
+    contentHtml = `
+      <div class="flt-toolbar">
+        <input type="text" class="flt-search ar-search-inp" placeholder="🔍 搜索秘宝名称、增益或代价..." value="${(ui.q || '').replace(/"/g, '&quot;')}">
+        ${pRel.size ? '<button class="pill-opt ar-clear-prel" style="color:#ffd166;">清空优先</button>' : ''}
+        <div style="width:100%;display:flex;flex-wrap:wrap;gap:4px;">
+          ${cats.map(([k, lbl]) => `<button class="pill-opt ar-relcat-btn ${ui.relCat === k ? 'active' : ''}" data-cat="${k}" style="font-size:10.5px;">${lbl}</button>`).join('')}
+        </div>
       </div>
-    </div>
-    <div class="card card-static">
-      <div style="font-weight:800;color:#ff5964;margin-bottom:6px;">3. 指定优先自动选择秘宝（命中即刻激活；未命中时 3s 后自动避开黑名单择优激活，已选 ${pRel.size} 个）</div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;">
-        ${GAME_DATA.RELIC_UPGRADES.map(r => `<button class="pill-opt ar-rel-btn ${pRel.has(r.id) ? 'active' : ''}" data-id="${r.id}" title="${r.reward}">${pRel.has(r.id) ? '⚡ ' : ''}${r.name}</button>`).join('')}
+      <div style="font-size:11px;color:var(--muted);margin-bottom:2px;">每张秘宝卡可一键设为【⚡ 优先自动选】或【✕ 挂机屏蔽】（两者互斥，命中优先即刻激活，未命中 3s 后避开黑名单择优激活）</div>
+      <div class="flt-grid">
+        ${list.map(r => {
+          const isP = pRel.has(r.id), isB = bRel.has(r.id);
+          return `<div class="rule-card ${isP ? 'is-keep' : (isB ? 'is-ban' : '')}">
+            <div class="rule-card-head">
+              <b style="color:${isP ? '#72ffca' : (isB ? '#ff8fa8' : '#ffd6e0')};font-size:12px;">${r.name}</b>
+              <div style="display:flex;gap:4px;">
+                <button class="codex-add-btn ar-rel-btn ${isP ? 'added' : ''}" data-id="${r.id}">${isP ? '⚡ 已优先' : '⚡ 优先'}</button>
+                <button class="codex-add-btn ar-brel-btn ${isB ? 'banned' : ''}" data-id="${r.id}">${isB ? '✕ 已屏蔽' : '✕ 屏蔽'}</button>
+              </div>
+            </div>
+            <div class="rule-card-desc"><span style="color:#72ffca;">+</span> ${r.reward}</div>
+            <div class="rule-card-desc"><span style="color:#ff758f;">−</span> ${r.risk}</div>
+          </div>`;
+        }).join('') || '<div style="color:var(--muted);padding:12px;">无匹配的秘宝</div>'}
+      </div>`;
+  } else {
+    contentHtml = `
+      <div class="card card-static">
+        <div style="font-weight:800;color:var(--pink);margin-bottom:8px;">诅咒黑名单（挂机绝不自动选择的诅咒 · 已屏蔽 ${bCur.size}/${GAME_DATA.STAGE_CURSES.length}）</div>
+        <div class="flt-grid">
+          ${GAME_DATA.STAGE_CURSES.map(c => {
+            const on = bCur.has(c.id);
+            return `<div class="rule-card ar-bcur-btn ${on ? 'is-ban' : ''}" data-id="${c.id}" style="cursor:pointer;">
+              <div class="rule-card-head">
+                <b style="color:${on ? '#ff8fa8' : '#f0d9ff'};font-size:12px;">${on ? '✕ ' : ''}${c.name}</b>
+                <span class="codex-add-btn ${on ? 'banned' : ''}">${on ? '已屏蔽' : '允许'}</span>
+              </div>
+              <div class="rule-card-desc"><span style="color:#ff758f;">风险：</span>${c.risk} · <span style="color:#ffd166;">收益：</span>${c.reward}</div>
+            </div>`;
+          }).join('')}
+        </div>
       </div>
-    </div>
-    <div class="card card-static">
-      <div style="font-weight:800;color:#ff9aa8;margin-bottom:6px;">4. 秘宝黑名单（挂机绝不自动选取的高危秘宝，已屏蔽 ${bRel.size} 个）</div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;">
-        ${GAME_DATA.RELIC_UPGRADES.map(r => `<button class="pill-opt ar-brel-btn ${bRel.has(r.id) ? 'active' : ''}" data-id="${r.id}" title="${r.risk}">${bRel.has(r.id) ? '✕ ' : ''}${r.name}</button>`).join('')}
-      </div>
-    </div>
-    <div class="card card-static">
-      <div style="font-weight:800;color:var(--pink);margin-bottom:6px;">5. 诅咒黑名单 & 融合神器自动觉醒偏好（已屏蔽 ${bCur.size} 个诅咒）</div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-        ${GAME_DATA.STAGE_CURSES.map(c => `<button class="pill-opt ar-bcur-btn ${bCur.has(c.id) ? 'active' : ''}" data-id="${c.id}" title="${c.risk}">${bCur.has(c.id) ? '✕ ' : ''}${c.name}</button>`).join('')}
-      </div>
-      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:11.5px;color:#ffd166;">
-        <span>神器 Lv.3/6/9 自动觉醒偏好：</span>
-        ${[['dmg','输出强化(默认)'],['elem','元素异常/穿透'],['surv','护盾/生存']].map(([k, lbl]) => `<button class="pill-opt ar-brpref-btn ${brPref === k ? 'active' : ''}" data-pref="${k}">${lbl}</button>`).join('')}
-      </div>
-    </div>`;
+      <div class="card card-static" style="border-color:rgba(255,184,0,0.35);">
+        <div style="font-weight:800;color:#ffd166;margin-bottom:6px;">融合神器 Lv.3 / Lv.6 / Lv.9 自动觉醒偏好</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          ${[['dmg','⚔ 输出强化（默认）'],['elem','⚡ 元素异常 / 穿透'],['surv','🛡 护盾 / 生存容错']].map(([k, lbl]) => `<button class="pill-opt ar-brpref-btn ${brPref === k ? 'active' : ''}" data-pref="${k}" style="padding:5px 12px;font-size:12px;">${lbl}</button>`).join('')}
+        </div>
+      </div>`;
+  }
+
+  body.innerHTML = tabHeader + contentHtml;
+
+  body.querySelectorAll('.ar-tab-btn').forEach(b => b.onclick = () => { ui.tab = b.dataset.tab; ui.q = ''; renderAutoRulesModal(); });
+  body.querySelectorAll('.ar-setflt-btn').forEach(b => b.onclick = () => { ui.setFlt = b.dataset.set; renderAutoRulesModal(); });
+  body.querySelectorAll('.ar-relcat-btn').forEach(b => b.onclick = () => { ui.relCat = b.dataset.cat; renderAutoRulesModal(); });
+  body.querySelector('.ar-only-sel')?.addEventListener('click', () => { ui.onlySel = !ui.onlySel; renderAutoRulesModal(); });
+  const inp = body.querySelector('.ar-search-inp');
+  if (inp) {
+    inp.oninput = () => { ui.q = inp.value; renderAutoRulesModal(true); };
+    if (focusSearch) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+  }
+  body.querySelector('.ar-clear-sets')?.addEventListener('click', () => { state.settings.keepSetIds = []; saveSettings(); renderAutoRulesModal(); });
+  body.querySelector('.ar-clear-uniques')?.addEventListener('click', () => { state.settings.keepUniqueIds = []; saveSettings(); renderAutoRulesModal(); });
+  body.querySelector('.ar-clear-prel')?.addEventListener('click', () => { state.settings.plannedRelics = []; saveSettings(); renderAutoRulesModal(); });
+
   body.querySelectorAll('.ar-set-btn').forEach(b => b.onclick = () => {
     const s = new Set(state.settings.keepSetIds || []);
     s.has(b.dataset.id) ? s.delete(b.dataset.id) : s.add(b.dataset.id);
@@ -10842,14 +11617,14 @@ function renderAutoRulesModal() {
     state.settings.keepUniqueIds = [...s]; saveSettings(); renderAutoRulesModal();
   });
   body.querySelectorAll('.ar-rel-btn').forEach(b => b.onclick = () => {
-    const s = new Set(state.settings.plannedRelics || []);
-    s.has(b.dataset.id) ? s.delete(b.dataset.id) : s.add(b.dataset.id);
-    state.settings.plannedRelics = [...s]; saveSettings(); renderAutoRulesModal();
+    const s = new Set(state.settings.plannedRelics || []), bs = new Set(state.settings.bannedRelics || []);
+    if (s.has(b.dataset.id)) s.delete(b.dataset.id); else { s.add(b.dataset.id); bs.delete(b.dataset.id); }
+    state.settings.plannedRelics = [...s]; state.settings.bannedRelics = [...bs]; saveSettings(); renderAutoRulesModal();
   });
   body.querySelectorAll('.ar-brel-btn').forEach(b => b.onclick = () => {
-    const s = new Set(state.settings.bannedRelics || []);
-    s.has(b.dataset.id) ? s.delete(b.dataset.id) : s.add(b.dataset.id);
-    state.settings.bannedRelics = [...s]; saveSettings(); renderAutoRulesModal();
+    const s = new Set(state.settings.bannedRelics || []), ps = new Set(state.settings.plannedRelics || []);
+    if (s.has(b.dataset.id)) s.delete(b.dataset.id); else { s.add(b.dataset.id); ps.delete(b.dataset.id); }
+    state.settings.bannedRelics = [...s]; state.settings.plannedRelics = [...ps]; saveSettings(); renderAutoRulesModal();
   });
   body.querySelectorAll('.ar-bcur-btn').forEach(b => b.onclick = () => {
     const s = new Set(state.settings.bannedCurses || []);
