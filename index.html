@@ -8475,7 +8475,7 @@ function getFlamePaletteSprites(pal) {
     : pal === 'toxic'
     ? { smoke: ['rgba(20,62,12,0.44)','rgba(46,118,10,0.20)'], outer: ['rgba(95,195,0,0.72)','rgba(45,120,0,0.28)'], mid: ['rgba(186,255,48,0.86)','rgba(120,220,0,0.34)'], hot: ['rgba(252,255,220,0.96)','rgba(204,255,72,0.58)'], spark: '#f2ff99', ring: '#b5ff4d', coreStops: ['#ffffff','#eaff9e','#70e000'] }
     : pal === 'dragon'
-    ? { smoke: ['rgba(72,10,118,0.48)','rgba(128,18,165,0.22)'], outer: ['rgba(182,38,255,0.76)','rgba(255,36,120,0.32)'], mid: ['rgba(255,82,162,0.88)','rgba(210,52,255,0.36)'], hot: ['rgba(255,255,255,0.98)','rgba(255,198,255,0.62)'], spark: '#ffe0ff', ring: '#f09eff', coreStops: ['#ffffff','#ffd9ff','#ff4da6'] }
+    ? { smoke: ['rgba(95,12,48,0.52)','rgba(165,24,62,0.24)'], outer: ['rgba(255,54,88,0.84)','rgba(185,22,138,0.38)'], mid: ['rgba(255,148,56,0.92)','rgba(255,58,118,0.48)'], hot: ['rgba(255,255,242,0.98)','rgba(255,224,148,0.72)'], spark: '#fff4b8', ring: '#ff94c2', coreStops: ['#ffffff','#ffe7a8','#ff4d79'] }
     : { smoke: ['rgba(68,14,4,0.46)','rgba(120,24,6,0.20)'], outer: ['rgba(238,44,0,0.76)','rgba(175,18,0,0.30)'], mid: ['rgba(255,132,14,0.88)','rgba(255,66,0,0.36)'], hot: ['rgba(255,255,230,0.98)','rgba(255,214,88,0.62)'], spark: '#fff0a6', ring: '#ffae33', coreStops: ['#ffffff','#fff1a8','#ff6b00'] };
 
   function makePuff(c0, c1) {
@@ -8545,6 +8545,78 @@ function getFlamePaletteSprites(pal) {
       ctx.save();
       ctx.translate(z.x, z.y);
       ctx.rotate(z.ang || 0);
+
+      if (isDragon) {
+        // GPT白龙娘专属：高密度连贯咆哮龙息喷火（近口炽白高压焰核 -> 中段滔天翻涌红金龙焰 -> 末端滚滚热浪火星）
+        // 1. 底层暗红焦烟铺底
+        ctx.globalCompositeOperation = 'source-over';
+        for (let si = 0; si < 14; si++) {
+          const prog = ((t * 1.9 + si * 0.0714 + seed) % 1);
+          const px = 26 + prog * (rng * 0.98);
+          const lane = ((si % 5) - 2) * 0.36 + Math.sin(si * 2.4 + t * 2.8) * 0.16;
+          const py = lane * spreadSin * px;
+          const sz = 78 + prog * rng * 0.54;
+          ctx.globalAlpha = alpha * 0.62 * Math.sin(prog * Math.PI);
+          ctx.drawImage(sp.smoke, px - sz * 0.5, py - sz * 0.5, sz, sz);
+        }
+        ctx.globalCompositeOperation = 'lighter';
+        // 2. 44 团纯柔边高密度饱满重叠龙息火球（零硬边几何，自然翻腾铺满整片扇区）
+        for (let bi = 0; bi < 44; bi++) {
+          const speedMul = 2.4 + (bi % 3) * 0.34;
+          const prog = ((t * speedMul + bi * 0.02272 + seed) % 1);
+          const ease = Math.pow(prog, 0.84);
+          const px = 14 + ease * (rng * 0.96);
+          const lanePos = ((bi % 9) - 4) / 4.0;
+          const jitter = Math.sin(bi * 12.9898 + seed * 78.233) * 0.18;
+          const curl = Math.sin(prog * 8.0 - t * 15 + bi * 1.7) * (6 + prog * 18);
+          const py = (lanePos * 0.76 + jitter) * spreadSin * px + curl * 0.45;
+          const baseSz = (52 + ease * (rng * 0.42)) * (0.86 + (bi % 3) * 0.12);
+          const sx = baseSz * (1.28 - prog * 0.16);
+          const sy = baseSz * (0.94 + prog * 0.20);
+          const fade = prog < 0.07 ? (prog / 0.07) : Math.pow(1 - prog, 0.56);
+          const img = prog < 0.28 ? sp.hot : (prog < 0.68 ? sp.mid : sp.outer);
+          ctx.globalAlpha = alpha * fade * (prog < 0.28 ? 0.94 : 0.84);
+          ctx.drawImage(img, px - sx * 0.5, py - sy * 0.5, sx, sy);
+        }
+
+        // 4. 龙口连续炽白高温内焰流（14 团紧密衔接，零断层）
+        for (let ci = 0; ci < 14; ci++) {
+          const cp = ((t * 3.2 + ci * 0.0714 + seed) % 1);
+          const cx = 14 + cp * (rng * 0.58);
+          const cy = Math.sin(cp * 7.5 - t * 22 + ci * 1.6) * (3 + cp * 24) + (((ci % 3) - 1) * cp * 22);
+          const cSz = (38 + cp * rng * 0.24) * (1 - cp * 0.18);
+          ctx.globalAlpha = alpha * (1 - cp * 0.72) * 0.92;
+          ctx.drawImage(sp.hot, cx - cSz * 0.62, cy - cSz * 0.48, cSz * 1.24, cSz * 0.96);
+        }
+
+        // 5. 龙息咆哮冲击环 + 高速飞溅龙炎火星
+        ctx.strokeStyle = sp.ring;
+        for (let ri = 0; ri < 3; ri++) {
+          const rp = ((t * 3.0 + ri * 0.333 + seed) % 1);
+          const rx = 24 + rp * (rng * 0.74);
+          const ryR = 16 + rp * spreadSin * rng * 0.56;
+          ctx.lineWidth = 3.0 * (1 - rp * 0.55);
+          ctx.globalAlpha = alpha * (1 - rp) * 0.68;
+          ctx.beginPath();
+          ctx.ellipse(rx, Math.sin(rp * 6 - t * 12) * 5, Math.max(5, ryR * 0.24), ryR, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = sp.spark;
+        ctx.lineWidth = 2.1;
+        for (let ki = 0; ki < 20; ki++) {
+          const kp = ((t * (3.2 + (ki % 3) * 0.5) + ki * 0.05 + seed) % 1);
+          const kx = 20 + kp * (rng * 1.08);
+          const ky = Math.sin(ki * 9.1 + seed) * spreadSin * kx * 0.82 + Math.sin(kp * 10 + ki) * 12;
+          const kLen = 12 + (1 - kp) * 16;
+          ctx.globalAlpha = alpha * (1 - kp) * 0.94;
+          ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(kx - kLen, ky * 0.94); ctx.stroke();
+        }
+        const mSz = 88 + Math.sin(t * 30) * 10;
+        ctx.globalAlpha = alpha * 0.98;
+        ctx.drawImage(sp.hot, 16 - mSz * 0.5, -mSz * 0.5, mSz, mSz);
+        ctx.restore();
+        continue;
+      }
 
       // 1. 底层灼热浓烟与火光铺底（赋予宽幅龙息的厚重体积感，彻底告别细激光感）
       ctx.globalCompositeOperation = 'source-over';
