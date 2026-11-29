@@ -3236,7 +3236,7 @@ const angleTo = (ax, ay, bx, by) => Math.atan2(by - ay, bx - ax);
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
-let W = window.innerWidth, H = window.innerHeight, DPR = Math.min(window.devicePixelRatio || 1, 2);
+let W = window.innerWidth, H = window.innerHeight, DPR = Math.min(window.devicePixelRatio || 1, 1.5);
 let _cachedBgGrad = null;
 function resizeCanvas() {
   W = window.innerWidth; H = window.innerHeight;
@@ -7826,8 +7826,21 @@ const ART_ENGINE = (() => {
   };
 
   const imgs = {};
+  const mobCanvases = {};
+  const mobCanvasesFlip = {};
   const hitCanvases = {};
   const status = {};
+  function bakeBitmap(img, targetW, targetH, flipX = false) {
+    try {
+      const c = document.createElement('canvas');
+      c.width = targetW; c.height = targetH;
+      const g = c.getContext('2d');
+      if (flipX) { g.translate(targetW, 0); g.scale(-1, 1); }
+      g.drawImage(img, 0, 0, targetW, targetH);
+      c.complete = true; c.naturalWidth = targetW; c.naturalHeight = targetH;
+      return c;
+    } catch { return img; }
+  }
   let floorPattern = null;
   let loadedCount = 0;
   let failedCount = 0;
@@ -7877,13 +7890,21 @@ const ART_ENGINE = (() => {
       img.decoding = 'async';
       img.onload = () => {
         if (img.naturalWidth > 0) {
-          imgs[key] = img;
+          let stored = img;
+          if (src.endsWith('.svg') || src.startsWith('data:image/svg+xml')) {
+            const sz = key === 'tex_arena_floor' ? 256 : ((key.startsWith('proj_') || key.startsWith('pickup_') || key === 'turret' || key === 'orbit_blade' || key === 'prism_crystal') ? 64 : 128);
+            stored = bakeBitmap(img, sz, sz);
+          } else if (key.startsWith('char_')) {
+            mobCanvases[key] = bakeBitmap(img, 128, 128, false);
+            mobCanvasesFlip[key] = bakeBitmap(img, 128, 128, true);
+          }
+          imgs[key] = stored;
           status[key] = 'ok';
           loadedCount++;
           if (key === 'tex_arena_floor') {
-            try { floorPattern = ctx.createPattern(img, 'repeat'); } catch { floorPattern = null; }
+            try { floorPattern = ctx.createPattern(stored, 'repeat'); } catch { floorPattern = null; }
           } else if (key.startsWith('enemy_') || key.startsWith('boss_') || key.startsWith('player') || key.startsWith('char_')) {
-            hitCanvases[key] = buildHitCanvas(img);
+            hitCanvases[key] = buildHitCanvas(mobCanvases[key] || stored);
           }
         } else {
           status[key] = 'error';
@@ -7919,6 +7940,11 @@ const ART_ENGINE = (() => {
     return (im && im.complete && im.naturalWidth > 0) ? im : null;
   }
 
+  function getMob(key, flipX = false) {
+    if (forceFallback) return null;
+    return (flipX ? mobCanvasesFlip[key] : mobCanvases[key]) || mobCanvases[key] || get(key);
+  }
+
   function getHit(key) {
     if (forceFallback) return null;
     return hitCanvases[key] || null;
@@ -7937,7 +7963,7 @@ const ART_ENGINE = (() => {
   }
 
   loadAll();
-  return { get, getHit, getFloorPattern, setFallbackOnly, getStats, updateBadgeUI };
+  return { get, getMob, getHit, getFloorPattern, setFallbackOnly, getStats, updateBadgeUI };
 })();
 window.ART_ENGINE = ART_ENGINE;
 
@@ -7954,6 +7980,9 @@ let _nebulaGradCache = { idx: -1, w: 0, h: 0, grad: null };
 let _vigGradCache = { w: 0, h: 0, grad: null };
 let _poisonUnitGrad = null;
 const _ENEMY_DOT_KEYS = ['burn', 'shock', 'freeze', 'sunder', 'poison', 'bleed'];
+const _projGradCache = Object.create(null);
+const _bhUnitGradCache = Object.create(null);
+const _playerGlowCache = Object.create(null);
 function getBiomePalette() {
   const idx = Math.floor((Math.max(1, state.stage || 1) - 1) / 5) % BIOME_PALETTES.length;
   return { idx, pal: BIOME_PALETTES[idx] };
@@ -8049,8 +8078,9 @@ const CHAR_PROJ_MAP = {
 const HOVER_CHARS = new Set(['char_boss_1', 'char_boss_2', 'char_elite_1', 'char_wenxin']);
 
 function drawEnemyMeleeAction(e, charKey, p) {
-  const d = dist(e.x, e.y, p.x, p.y);
-  const inMelee = d < e.r + 98 || (e.telegraph && e.telegraph.kind === 'dash');
+  const mr = e.r + 98;
+  const mdx = p.x - e.x, mdy = p.y - e.y;
+  const inMelee = (mdx * mdx + mdy * mdy < mr * mr) || (e.telegraph && e.telegraph.kind === 'dash');
   if (!inMelee) return;
   const dirToP = p.x >= e.x ? 1 : -1;
   const cyc = (state.time * (e.isBoss ? 5.8 : 7.2) + (e.r * 0.6)) % (Math.PI * 2);
@@ -8122,7 +8152,7 @@ function drawEnemyMeleeAction(e, charKey, p) {
   ctx.restore();
 }
 
-function drawWalkingChibi(img, sz, phase, isMoving, scaleX) {
+function drawWalkingChibi(img, sz, phase, isMoving, scaleX, lite = false) {
   ctx.save();
   const sx = typeof scaleX === 'boolean' ? (scaleX ? -1 : 1) : (scaleX || 1);
   ctx.scale(sx, 1);
@@ -8131,6 +8161,12 @@ function drawWalkingChibi(img, sz, phase, isMoving, scaleX) {
   const dx = -dw / 2, dy = -dh * 0.64;
   if (!isMoving || !img.naturalWidth) {
     ctx.drawImage(img, dx, dy, dw, dh);
+    ctx.restore();
+    return;
+  }
+  if (lite) {
+    const hop = Math.abs(Math.sin(phase)) * dh * 0.045;
+    ctx.drawImage(img, dx, dy - hop, dw, dh);
     ctx.restore();
     return;
   }
@@ -8283,12 +8319,18 @@ function render() {
     if (Math.abs(z.x - state.cam.x) > cullW + (z.r || 60) || Math.abs(z.y - state.cam.y) > cullH + (z.r || 60)) continue;
     if (z.kind === 'blackhole') {
       ctx.save();
-      const g = ctx.createRadialGradient(z.x, z.y, 4, z.x, z.y, z.r);
-      g.addColorStop(0, 'rgba(0,0,0,0.96)');
-      g.addColorStop(0.45, z.color + '55');
-      g.addColorStop(0.78, z.color + '22');
-      g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.fill();
+      let bg = _bhUnitGradCache[z.color];
+      if (!bg) {
+        bg = ctx.createRadialGradient(0, 0, 0.05, 0, 0, 1);
+        bg.addColorStop(0, 'rgba(0,0,0,0.96)');
+        bg.addColorStop(0.45, z.color + '55');
+        bg.addColorStop(0.78, z.color + '22');
+        bg.addColorStop(1, 'rgba(0,0,0,0)');
+        _bhUnitGradCache[z.color] = bg;
+      }
+      ctx.save(); ctx.translate(z.x, z.y); ctx.scale(z.r, z.r);
+      ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
       ctx.globalCompositeOperation = 'lighter';
       ctx.strokeStyle = z.color; ctx.lineWidth = 2.4;
       const pullR = z.r * (0.28 + 0.72 * (1 - ((state.time * 1.4) % 1)));
@@ -8490,6 +8532,44 @@ function render() {
       ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 68, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
     }
 
+    const _fastMob = !e.isBoss && !e.isElite && !e.isChallenge && e.id !== 'shield_guard' && state.enemies.length > 50;
+    const _fastKey = _fastMob ? (e._charKey || (e._charKey = getEnemyCharKey(e))) : null;
+    if (_fastMob) {
+      const cosF = Math.cos(e.facing);
+      if (e._faceDir === undefined) e._faceDir = cosF >= 0 ? -1 : 1;
+      if (cosF > 0.24) e._faceDir = -1;
+      else if (cosF < -0.24) e._faceDir = 1;
+      const fSpr = ART_ENGINE.getMob(_fastKey, e._faceDir < 0);
+      if (fSpr) {
+        const sz = e.r * 4.15;
+        const hop = (e.frozenTime <= 0 && !HOVER_CHARS.has(_fastKey)) ? (Math.abs(Math.sin(state.time * 12.5 + e.r * 1.3)) * sz * 0.04) : 0;
+        ctx.drawImage(fSpr, e.x - sz * 0.5, e.y - sz * 0.64 - hop, sz, sz);
+        if (e.hitFlash > 0 && state.time >= (e._flashNextAt || 0)) { e._flashShowUntil = state.time + 0.065; e._flashNextAt = state.time + 0.26; }
+        if (state.time < (e._flashShowUntil || 0)) {
+          const hitC = ART_ENGINE.getHit(_fastKey);
+          if (hitC) { ctx.globalAlpha = 0.52; ctx.drawImage(hitC, e.x - sz * 0.5, e.y - sz * 0.64 - hop, sz, sz); ctx.globalAlpha = 1; }
+        }
+        if (e.frozenTime > 0) {
+          ctx.fillStyle = 'rgba(110, 232, 255, 0.32)';
+          ctx.beginPath(); ctx.arc(e.x, e.y - sz * 0.08, e.r * 1.25, 0, Math.PI * 2); ctx.fill();
+        }
+        if (e.shield > 0) {
+          ctx.strokeStyle = 'rgba(0, 240, 255, 0.82)'; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 7, 0, Math.PI * 2); ctx.stroke();
+        }
+        if (e.hp < e.maxHp) {
+          const bw = e.r * 2.2;
+          ctx.fillStyle = 'rgba(4,8,18,0.82)'; ctx.fillRect(e.x - bw * 0.5, e.y - e.r - 13, bw, 4.5);
+          ctx.fillStyle = '#ff4d7d'; ctx.fillRect(e.x - bw * 0.5, e.y - e.r - 13, bw * clamp(e.hp / e.maxHp, 0, 1), 4.5);
+        }
+        let dotX = e.x - 12;
+        for (let di = 0; di < 6; di++) {
+          const st = _ENEMY_DOT_KEYS[di];
+          if (e.status[st] > 0) { ctx.fillStyle = GAME_DATA.STATUSES[st].color; ctx.fillRect(dotX - 3, e.y + e.r + 5, 6, 6); dotX += 8; }
+        }
+        continue;
+      }
+    }
     ctx.save(); ctx.translate(e.x, e.y);
     // 地面柔光阴影盘
     ctx.fillStyle = e.isBoss ? 'rgba(0,0,0,0.56)' : 'rgba(0,0,0,0.36)';
@@ -8518,8 +8598,9 @@ function render() {
       ctx.restore();
     }
 
-    const charKey = getEnemyCharKey(e);
-    const charSpr = ART_ENGINE.get(charKey);
+    const charKey = e._charKey || (e._charKey = getEnemyCharKey(e));
+    const useMobTex = !e.isBoss && !e.isChallenge;
+    const charSpr = useMobTex ? ART_ENGINE.getMob(charKey) : ART_ENGINE.get(charKey);
     if (charSpr) {
       // 整体放大模型尺寸，确保 Q 版表情与服饰清晰醒目
       const sz = e.r * (e.isBoss ? 4.15 : (e.isChallenge ? 4.35 : (e.isElite ? 4.20 : 4.15)));
@@ -8568,7 +8649,8 @@ function render() {
       }
 
       // 始终先渲染本体，受击瞬间仅以 0.55 透明度叠加高光剪影（不遮挡角色细节）
-      drawWalkingChibi(charSpr, sz, walkPhase, !isHoverChar && !isSnipePaused && e.frozenTime <= 0, faceSx);
+      const liteWalk = useMobTex && !e.isElite && state.enemies.length > 50;
+      drawWalkingChibi(charSpr, sz, walkPhase, !isHoverChar && !isSnipePaused && e.frozenTime <= 0, faceSx, liteWalk);
       if (showHitFlash) {
         const hitC = ART_ENGINE.getHit(charKey);
         if (hitC) {
@@ -8632,7 +8714,7 @@ function render() {
     }
     if ((e.isElite || e.isChallenge) && !e.isBoss) {
       ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
-      const lbl = e.isChallenge ? `★${e.name}` : e.affixes.map(a => GAME_DATA.ELITE_AFFIXES[a].name).join('·');
+      const lbl = e._affixLabel || (e._affixLabel = (e.isChallenge ? `★${e.name}` : e.affixes.map(a => GAME_DATA.ELITE_AFFIXES[a].name).join('·')));
       if (lbl) {
         ctx.strokeStyle = 'rgba(4,8,18,0.85)'; ctx.lineWidth = 3;
         ctx.strokeText(lbl, e.x, e.y - e.r - 17);
@@ -8698,7 +8780,7 @@ function render() {
 
   // 根据移动/朝向选择四向直立贴图（上=背面、下=正面、左=侧面、右=镜像侧面）
   const mvDx = p.x - (p._prevX ?? p.x), mvDy = p.y - (p._prevY ?? p.y);
-  const mvSpd = Math.hypot(mvDx, mvDy);
+  const mvSpd = Math.sqrt(mvDx * mvDx + mvDy * mvDy);
   p._prevX = p.x; p._prevY = p.y;
   const dirAng = mvSpd > 0.35 ? Math.atan2(mvDy, mvDx) : p.facing;
   const pickChibiView = (ang) => {
@@ -8764,10 +8846,15 @@ function render() {
     ctx.lineWidth = 1.8 + 1.8 * shdPct;
     ctx.beginPath(); ctx.arc(0, 0, p.r + 14, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * shdPct); ctx.stroke();
   }
-  // 主角焦点柔和底光
-  const pg = ctx.createRadialGradient(0, 0, 4, 0, 0, p.r * 2.6);
-  pg.addColorStop(0, p.dashActive > 0 ? 'rgba(255, 42, 133, 0.40)' : (p.chronoBuff > 0 ? 'rgba(199, 125, 255, 0.36)' : 'rgba(56, 182, 255, 0.34)'));
-  pg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  // 主角焦点柔和底光（缓存渐变避免每帧分配）
+  const pgMode = p.dashActive > 0 ? 'dash' : (p.chronoBuff > 0 ? 'chrono' : 'norm');
+  let pg = _playerGlowCache[pgMode];
+  if (!pg) {
+    pg = ctx.createRadialGradient(0, 0, 4, 0, 0, p.r * 2.6);
+    pg.addColorStop(0, pgMode === 'dash' ? 'rgba(255, 42, 133, 0.40)' : (pgMode === 'chrono' ? 'rgba(199, 125, 255, 0.36)' : 'rgba(56, 182, 255, 0.34)'));
+    pg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    _playerGlowCache[pgMode] = pg;
+  }
   ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(0, 0, p.r * 2.6, 0, Math.PI * 2); ctx.fill();
 
   if (hasChibi3) {
@@ -8846,10 +8933,14 @@ function render() {
       const tailLen = Math.min(24, Math.max(9, pr.r * 2.5));
       const bw = Math.max(2.6, pr.r * 0.72);
       ctx.save(); ctx.translate(pr.x, pr.y); ctx.rotate(ang);
-      const tg = ctx.createLinearGradient(-tailLen, 0, pr.r * 1.5, 0);
-      tg.addColorStop(0, pr.color + '00');
-      tg.addColorStop(0.65, pr.color + '88');
-      tg.addColorStop(1, '#ffffff');
+      let tg = _projGradCache[pr.color];
+      if (!tg) {
+        tg = ctx.createLinearGradient(-18, 0, 8, 0);
+        tg.addColorStop(0, pr.color + '00');
+        tg.addColorStop(0.65, pr.color + '88');
+        tg.addColorStop(1, '#ffffff');
+        _projGradCache[pr.color] = tg;
+      }
       ctx.fillStyle = tg;
       ctx.beginPath();
       ctx.moveTo(pr.r * 1.65, 0);
@@ -8924,9 +9015,10 @@ function render() {
 
   // 12. 清晰描边伤害飘字
   ctx.globalAlpha = 1; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  let lastTxSz = -1;
   for (const tx of state.texts) {
     if (Math.abs(tx.x - state.cam.x) > cullW || Math.abs(tx.y - state.cam.y) > cullH) continue;
-    ctx.font = `900 ${tx.size}px system-ui, sans-serif`;
+    if (tx.size !== lastTxSz) { ctx.font = `900 ${tx.size}px system-ui, sans-serif`; lastTxSz = tx.size; }
     ctx.globalAlpha = clamp(tx.life * 2.1, 0, 1);
     ctx.strokeStyle = 'rgba(4, 8, 18, 0.92)'; ctx.lineWidth = 3.2;
     ctx.strokeText(tx.txt, tx.x, tx.y);
@@ -11329,9 +11421,11 @@ function renderCodexHtml() {
   else if (cs.tab === 'mythic') catDefs = [['all','全部套装'], ...Object.values(GAME_DATA.SETS).map(st => [st.id, st.name]), ['planned',`已加保留(${kUniq.size})`]];
   else if (cs.tab === 'rules') catDefs = [['all','全部反应(48)'], ...Object.values(GAME_DATA.STATUSES).map(st => [st.id, `先手·${st.name}`])];
 
+  const showSyncPlanBtn = cs.tab === 'weapon' || cs.tab === 'passive';
   const toolbar = `<div class="flt-toolbar">
     <input type="text" class="flt-search cx-search-inp" placeholder="🔍 搜索名称、所需组件或效果关键词..." value="${(cs.q || '').replace(/"/g, '&quot;')}">
     <button class="pill-opt cx-only-act ${cs.onlyActive ? 'active' : ''}">✓ 仅看本局已激活</button>
+    ${showSyncPlanBtn ? `<button class="pill-opt cx-sync-plan" style="border-color:rgba(0,255,157,0.55);color:#72ffca;" title="无关键词/分类筛选时：按已标「优先」的武器/被动自动匹配双组件组合并同步；有筛选时：将当前筛选出的组合及其双组件一键同步到预选组合目标">🎯 一键同步到预选组合目标</button>` : ''}
     <div style="width:100%;display:flex;flex-wrap:wrap;gap:4px;">
       ${catDefs.map(([k, lbl]) => `<button class="pill-opt cx-cat-btn ${cs.cat === k ? 'active' : ''}" data-cat="${k}" style="font-size:10.5px;">${lbl}</button>`).join('')}
     </div>
@@ -11378,6 +11472,7 @@ function renderCodexHtml() {
       const w1 = GAME_DATA.WEAPONS[cb.req[0]]?.name || '', w2 = GAME_DATA.WEAPONS[cb.req[1]]?.name || '';
       return matchQ(cb.name + ' ' + cb.desc + ' ' + w1 + ' ' + w2);
     });
+    window._codexFilteredWCombos = list.map(cb => cb.id);
     bodyHtml = `<div style="font-size:11.5px;font-weight:800;color:var(--cyan);margin-bottom:6px;">主动武器总池（共 ${(GAME_DATA.WEAPON_EXCLUSIONS || []).length} 对左右互斥分布 · 显示 ${pairRows.length} 对 · 左右同局二选一）：</div>
     <div class="mutex-pair-list">${pairRows.join('') || '<div style="color:var(--muted);padding:12px;">无匹配的主动武器</div>'}</div>
     <div style="font-size:11.5px;font-weight:800;color:var(--amber);margin-bottom:6px;">双武器羁绊组合（显示 ${list.length} / ${GAME_DATA.COMBO_SKILLS.length} 套 · 每把固定 4 组 · 双Lv.8可融合神器）：</div>
@@ -11415,6 +11510,7 @@ function renderCodexHtml() {
       const p2 = GAME_DATA.PASSIVE_UPGRADES.find(x => x.id === pc.req[1])?.name || '';
       return matchQ(pc.name + ' ' + pc.desc + ' ' + p1 + ' ' + p2);
     });
+    window._codexFilteredPCombos = list.map(pc => pc.id);
     bodyHtml = `<div style="font-size:11.5px;font-weight:800;color:var(--green);margin-bottom:6px;">被动技能总池（显示 ${pList.length} / ${GAME_DATA.PASSIVE_UPGRADES.length} 个 · 可一键设为优先或屏蔽）：</div>
     <div class="flt-grid" style="margin-bottom:12px;">${pList.map(pa => {
       const isP = pPas.has(pa.id), isB = bPas.has(pa.id);
@@ -11574,6 +11670,46 @@ function bindCodexControls() {
   root.querySelectorAll('.cx-tab-btn').forEach(b => b.onclick = () => { cs.tab = b.dataset.tab; cs.cat = 'all'; rerender(); });
   root.querySelectorAll('.cx-cat-btn').forEach(b => b.onclick = () => { cs.cat = b.dataset.cat; rerender(); });
   root.querySelector('.cx-only-act')?.addEventListener('click', () => { cs.onlyActive = !cs.onlyActive; rerender(); });
+  root.querySelector('.cx-sync-plan')?.addEventListener('click', () => {
+    const hasFilter = !!((cs.q || '').trim() || cs.onlyActive || !['all', 'planned'].includes(cs.cat));
+    if (cs.tab === 'weapon') {
+      const ps = new Set(state.settings.plannedWeapons || []);
+      const bs = new Set(state.settings.bannedWeapons || []);
+      let targetCombos = [];
+      if (hasFilter) {
+        const fIds = new Set(window._codexFilteredWCombos || []);
+        targetCombos = GAME_DATA.COMBO_SKILLS.filter(cb => fIds.has(cb.id));
+        targetCombos.forEach(cb => { ps.add(cb.req[0]); ps.add(cb.req[1]); bs.delete(cb.req[0]); bs.delete(cb.req[1]); });
+      } else {
+        targetCombos = GAME_DATA.COMBO_SKILLS.filter(cb => ps.has(cb.req[0]) && ps.has(cb.req[1]));
+      }
+      state.settings.plannedWCombos = targetCombos.map(cb => cb.id);
+      state.settings.plannedWeapons = [...ps];
+      state.settings.bannedWeapons = [...bs];
+      saveSettings();
+      if (document.getElementById('lvPlanBox')) renderPlannedComboBar('lvPlanBox'); if (document.getElementById('pausePlanBox')) renderPlannedComboBar('pausePlanBox');
+      toast(targetCombos.length ? `已同步 ${targetCombos.length} 组武器组合到预选组合目标！` : '当前筛选/优先武器未构成任何双武器组合，已清空武器预选组合目标', targetCombos.length ? '#00ff9d' : '#ffb800');
+      rerender();
+    } else if (cs.tab === 'passive') {
+      const ps = new Set(state.settings.plannedPassives || []);
+      const bs = new Set(state.settings.bannedPassives || []);
+      let targetCombos = [];
+      if (hasFilter) {
+        const fIds = new Set(window._codexFilteredPCombos || []);
+        targetCombos = GAME_DATA.PASSIVE_COMBOS.filter(pc => fIds.has(pc.id));
+        targetCombos.forEach(pc => { ps.add(pc.req[0]); ps.add(pc.req[1]); bs.delete(pc.req[0]); bs.delete(pc.req[1]); });
+      } else {
+        targetCombos = GAME_DATA.PASSIVE_COMBOS.filter(pc => ps.has(pc.req[0]) && ps.has(pc.req[1]));
+      }
+      state.settings.plannedPCombos = targetCombos.map(pc => pc.id);
+      state.settings.plannedPassives = [...ps];
+      state.settings.bannedPassives = [...bs];
+      saveSettings();
+      if (document.getElementById('lvPlanBox')) renderPlannedComboBar('lvPlanBox'); if (document.getElementById('pausePlanBox')) renderPlannedComboBar('pausePlanBox');
+      toast(targetCombos.length ? `已同步 ${targetCombos.length} 组被动组合到预选组合目标！` : '当前筛选/优先被动未构成任何双被动组合，已清空被动预选组合目标', targetCombos.length ? '#00ff9d' : '#ffb800');
+      rerender();
+    }
+  });
   const inp = root.querySelector('.cx-search-inp');
   if (inp) inp.oninput = () => { cs.q = inp.value; rerender(true); };
 
