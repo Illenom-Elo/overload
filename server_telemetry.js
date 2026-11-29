@@ -69,7 +69,11 @@ function safeEqual(a, b) {
 }
 
 function checkAdminAuth(req, parsedUrl) {
-  if (!ADMIN_TOKEN) return true;
+  if (!ADMIN_TOKEN) {
+    const remote = req.socket?.remoteAddress || '';
+    const isLocal = remote === '127.0.0.1' || remote === '::1' || remote === '::ffff:127.0.0.1';
+    return isLocal && !req.headers['x-real-ip'];
+  }
   const qToken = parsedUrl.searchParams.get('token') || '';
   const authHdr = String(req.headers['authorization'] || '');
   const bToken = authHdr.startsWith('Bearer ') ? authHdr.slice(7).trim() : '';
@@ -92,20 +96,40 @@ function appendEvents(items) {
 }
 
 function sanitizeEvent(it) {
-  if (!it || typeof it !== 'object') return null;
+  if (!it || typeof it !== 'object' || Array.isArray(it)) return null;
   if (!ALLOWED_EVENTS.has(it.event)) return null;
   const uid = String(it.uid || '').replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 48);
   if (!uid) return null;
-  return { ...it, uid };
+  const out = { event: it.event, uid };
+  if (it.runId != null) out.runId = String(it.runId).replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 64);
+  if (it.diff != null) out.diff = String(it.diff).replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 24);
+  if (it.startWeapon != null) out.startWeapon = String(it.startWeapon).replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 40);
+  if (it.stage != null && Number.isFinite(Number(it.stage))) out.stage = Math.max(0, Math.min(9999, Number(it.stage)));
+  if (it.bossTTK != null && Number.isFinite(Number(it.bossTTK))) out.bossTTK = Math.max(0, Math.min(86400, Number(it.bossTTK)));
+  if (it.stageSec != null && Number.isFinite(Number(it.stageSec))) out.stageSec = Math.max(0, Math.min(86400, Number(it.stageSec)));
+  if (it.deathSource != null) out.deathSource = String(it.deathSource).slice(0, 80);
+  if (it.mode != null) out.mode = String(it.mode).slice(0, 32);
+  if (it.msg != null) out.msg = String(it.msg).slice(0, 240);
+  if (it.src != null) out.src = String(it.src).slice(0, 64);
+  if (it.kills != null && Number.isFinite(Number(it.kills))) out.kills = Math.max(0, Number(it.kills));
+  if (it.lv != null && Number.isFinite(Number(it.lv))) out.lv = Math.max(0, Number(it.lv));
+  if (it.v != null) out.v = String(it.v).slice(0, 24);
+  return out;
 }
 
+let _statsCache = null;
+let _statsCacheTs = 0;
+const STATS_CACHE_MS = 30000;
+
 function computeStats() {
+  const now = Date.now();
+  if (_statsCache && now - _statsCacheTs < STATS_CACHE_MS) return _statsCache;
   const files = fs.readdirSync(DATA_DIR).filter(f => f.startsWith('telemetry_') && f.endsWith('.jsonl')).sort().slice(-14);
   const players = new Set();
-  const runs = { total: 0, byDiff: {}, byWeapon: {} };
-  const runTracker = {};
-  const deaths = {};
-  const stageTTK = {};
+  const runs = { total: 0, byDiff: Object.create(null), byWeapon: Object.create(null) };
+  const runTracker = Object.create(null);
+  const deaths = Object.create(null);
+  const stageTTK = Object.create(null);
   const errors = [];
 
   for (const f of files) {
@@ -165,30 +189,37 @@ function computeStats() {
   }
   const topDeaths = Object.entries(deaths).sort((a, b) => b[1] - a[1]).slice(0, 12);
 
-  return {
+  const resObj = {
     uniquePlayers: players.size,
     totalRuns: runs.total,
-    runsByDiff: runs.byDiff,
+    runsByDiff: { ...runs.byDiff },
     weaponPerf,
     topDeaths,
     stagePacing: avgTTK,
     recentErrors: errors.slice(-20)
   };
+  _statsCache = resObj;
+  _statsCacheTs = Date.now();
+  return resObj;
 }
 
 function readBody(req, maxBytes) {
   return new Promise((resolve, reject) => {
-    let body = '';
+    const chunks = [];
+    let totalBytes = 0;
     let aborted = false;
     req.on('data', chunk => {
-      body += chunk;
-      if (body.length > maxBytes) {
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      totalBytes += buf.length;
+      if (totalBytes > maxBytes) {
         aborted = true;
         reject(new Error('payload_too_large'));
         req.destroy();
+        return;
       }
+      chunks.push(buf);
     });
-    req.on('end', () => { if (!aborted) resolve(body); });
+    req.on('end', () => { if (!aborted) resolve(Buffer.concat(chunks).toString('utf8')); });
     req.on('error', reject);
   });
 }
@@ -293,7 +324,9 @@ const server = http.createServer(async (req, res) => {
             return;
           }
         }
-        fs.writeFileSync(fp, JSON.stringify({ uid, saveSecret: secret, updatedAt: Date.now(), bundle: data.bundle }), 'utf8');
+        const tmpFp = `${fp}.${process.pid}.${Date.now()}.tmp`;
+        fs.writeFileSync(tmpFp, JSON.stringify({ uid, saveSecret: secret, updatedAt: Date.now(), bundle: data.bundle }), 'utf8');
+        fs.renameSync(tmpFp, fp);
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ ok: true, uid }));
       } catch (e) {
@@ -312,14 +345,19 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify({ ok: false, error: 'not_found' }));
         return;
       }
-      const saved = JSON.parse(fs.readFileSync(fp, 'utf8'));
-      if (!safeEqual(saved.saveSecret, secret)) {
-        res.writeHead(403, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ ok: false, error: 'secret_mismatch' }));
-        return;
+      try {
+        const saved = JSON.parse(fs.readFileSync(fp, 'utf8'));
+        if (!safeEqual(saved.saveSecret, secret)) {
+          res.writeHead(403, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'secret_mismatch' }));
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: true, uid: saved.uid, updatedAt: saved.updatedAt, bundle: saved.bundle }));
+      } catch {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: 'corrupted_save' }));
       }
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ ok: true, uid: saved.uid, updatedAt: saved.updatedAt, bundle: saved.bundle }));
       return;
     }
   }

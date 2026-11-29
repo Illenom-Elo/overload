@@ -819,7 +819,7 @@ html, body {
       <div class="start-hero-top">
         <div>
           <div class="start-hero-title">无限超载 <span class="start-hero-ver">V1.04 · NEON OVERDRIVE</span></div>
-          <div class="start-hero-sub" style="margin-top:4px;">22大武器(11对互斥) · 9套装 · 48暗金 · 36秘宝/48秘宝组合 · 44武器组合 · 47被动组合 · YouTD无尽阶位</div>
+          <div class="start-hero-sub" style="margin-top:4px;">22大武器(11对互斥) · 9套装 · 48暗金 · 36秘宝/48秘宝组合 · 44武器组合 · 48被动组合 · YouTD无尽阶位</div>
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
           <div class="tag-row">
@@ -1675,7 +1675,7 @@ const GAME_DATA = {
     },
     berserk_leech: {
       id: 'berserk_leech', name: '血战壁垒套', color: '#ff3355',
-      p2: '2件：每秒回血+1.8%、攻击吸血+1.5%、减伤评级级+25，已损生命转为增伤与减伤',
+      p2: '2件：每秒回血+1.8%、攻击吸血+1.5%、减伤评级+25，已损生命转为增伤与减伤',
       p4: '4件：击杀叠火力(上限40)并回护盾，受击触发血爆反伤',
       p6: '6件：全攻击附加流血、无视30%护甲且致命伤触发1次免死护盾(30s冷却)+六件融合'
     },
@@ -1683,7 +1683,7 @@ const GAME_DATA = {
       id: 'mech_swarm', name: '机械海套', color: '#ffb800',
       p2: '2件：所有[召唤]上限+2，召唤物暴伤+25%并附加剧毒',
       p4: '4件：每攻击4次生成高爆无人机，召唤与炮台伤害+40%',
-      p6: '6件：召唤命中引爆剧毒感电脉冲，每座炮台额外+12减伤评级级+六件融合'
+      p6: '6件：召唤命中引爆剧毒感电脉冲，每座炮台额外+12减伤评级+六件融合'
     },
     spacetime_gravity: {
       id: 'spacetime_gravity', name: '时空引力套', color: '#b84dff',
@@ -1693,7 +1693,7 @@ const GAME_DATA = {
     },
     aegis_regen: {
       id: 'aegis_regen', name: '圣盾再生套', color: '#00ff9d',
-      p2: '2件：每秒回复2.2%最大生命与2.0%最大护盾，全局减伤评级级+20',
+      p2: '2件：每秒回复2.2%最大生命与2.0%最大护盾，全局减伤评级+20',
       p4: '4件：每2.5秒将高额回复转为过载生命震波（随最大生命与异能成长）',
       p6: '6件：每秒生命/护盾恢复效率再+40%，受击低盾触发3秒圣盾反推+六件融合'
     },
@@ -1748,8 +1748,8 @@ const GAME_DATA = {
     { id: 'm_bleed_blade',   slot: 'core',   set: 'berserk_leech',     name: '猩红锯齿核心',   uniqueId: 'u_bleed_core', uniqueDesc: '唯一：暴击必定叠加2层流血，流血目标移动伤害翻倍并回复玩家生命' },
     { id: 'm_combo_eng',     slot: 'engine', set: 'thunder_chain',     name: '羁绊共振引擎',   uniqueId: 'u_combo_eng',  uniqueDesc: '唯一：每激活1个武器/被动组合技，全武器伤害+6%且组合技冷却-15%' },
     { id: 'm_fusion_arm',    slot: 'armor',  set: 'spacetime_gravity', name: '奇点融合装甲',   uniqueId: 'u_fusion_arm', uniqueDesc: '唯一：大幅提升六件套终极融合触发率，且每件暗金提供+5%最大护盾上限' },
-    { id: 'm_bulwark_arm',   slot: 'armor',  set: 'berserk_leech',     name: '不朽壁垒装甲',   uniqueId: 'u_bulwark',    uniqueDesc: '唯一：全局减伤评级级+45，每次受击额外+20减伤评级级持续3秒(最高叠3层)' },
-    { id: 'm_sanctuary_eng', slot: 'engine', set: 'aegis_regen',       name: '圣域相位引擎',   uniqueId: 'u_sanctuary',  uniqueDesc: '唯一：冲刺后展开3秒圣域力场（减伤评级级+50且每秒回复4%最大生命与护盾）' },
+    { id: 'm_bulwark_arm',   slot: 'armor',  set: 'berserk_leech',     name: '不朽壁垒装甲',   uniqueId: 'u_bulwark',    uniqueDesc: '唯一：全局减伤评级+45，每次受击额外+20减伤评级持续3秒(最高叠3层)' },
+    { id: 'm_sanctuary_eng', slot: 'engine', set: 'aegis_regen',       name: '圣域相位引擎',   uniqueId: 'u_sanctuary',  uniqueDesc: '唯一：冲刺后展开3秒圣域力场（减伤评级+50且每秒回复4%最大生命与护盾）' },
     { id: 'm_regen_heart',   slot: 'core',   set: 'aegis_regen',       name: '永生再生核心',   uniqueId: 'u_regen_heart',uniqueDesc: '唯一：每秒额外回复3.0%最大生命；生命>70%时全武器伤害+22%' },
     { id: 'm_aegis_prism',   slot: 'armor',  set: 'aegis_regen',       name: '相变圣盾装甲',   uniqueId: 'u_aegis_prism',uniqueDesc: '唯一：每秒额外回复3.0%最大护盾；持有护盾时每2秒向周围释放脉冲震荡' },
     { id: 'm_phoenix_eng',   slot: 'engine', set: 'aegis_regen',       name: '不死鸟再生引擎', uniqueId: 'u_phoenix_eng',uniqueDesc: '唯一：生命低于50%时每秒回血效率翻倍，冲刺立即回复10%最大生命' },
@@ -1792,14 +1792,14 @@ const GAME_DATA = {
     { id: 'pc_shield_react',  name: '护盾反应堆', req: ['p_shd_ov',   'p_fp_to_sh'],color: '#00f0ff', desc: '护盾>30时每秒自动向周围释放过载电弧' },
     { id: 'pc_plague_fire',   name: '炼狱瘟疫',   req: ['p_burn_spr', 'p_shk_cd'],  color: '#ff6b2b', desc: '灼烧蔓延同时附加感电并缩短冲刺CD' },
     { id: 'pc_toxic_bleed',   name: '毒血腐蚀',   req: ['p_venom',    'p_bleed'],   color: '#70e000', desc: '同时带有剧毒和流血的目标受到全伤害+22%' },
-    { id: 'pc_iron_wall',     name: '钢铁再生壁', req: ['p_aegis_pl', 'p_regen_na'],color: '#38b6ff', desc: '每秒自动回复4%最大护盾(保底15)并额外+35减伤评级级' },
+    { id: 'pc_iron_wall',     name: '钢铁再生壁', req: ['p_aegis_pl', 'p_regen_na'],color: '#38b6ff', desc: '每秒自动回复4%最大护盾(保底15)并额外+35减伤评级' },
     { id: 'pc_phoenix_guard',   name: '不死鸟护心',   req: ['p_last_st',    'p_vital'],     color: '#ff758f', desc: '绝境力场触发时同时回复35%生命并清空周围弹幕' },
     { id: 'pc_aegis_fortress',  name: '圣盾堡垒',     req: ['p_shd_bulwark','p_iron_sk'],   color: '#38b6ff', desc: '护盾上限再+30%，受击后3秒内每秒自动回复4%最大护盾' },
     { id: 'pc_shield_nova',     name: '超载盾暴',     req: ['p_shd_surge',  'p_shd_thorns'],color: '#00f0ff', desc: '护盾>50%时暴伤额外+40%，每3秒释放等离子护盾震波' },
     { id: 'pc_energy_siphon',   name: '永动虹吸核',   req: ['p_shd_leech',  'p_vamp_au'],   color: '#00ff9d', desc: '生命虹吸力场同时等额回复护盾，满护盾时全伤+18%' },
     { id: 'pc_kinetic_storm',   name: '动能穿刺风暴', req: ['p_pierce_d',   'p_fp'],        color: '#ffb800', desc: '所有弹道额外穿透+1，暴伤评级额外+35' },
     { id: 'pc_neural_overdrive',name: '神经异能超频', req: ['p_en_to_ag',   'p_en'],        color: '#b84dff', desc: '异能转迅捷比例提升至40%，异常伤害额外+25%' },
-    { id: 'pc_adapt_guardian',  name: '自适应守护者', req: ['p_adapt_ar',   'p_dash_shd'],  color: '#7ce8ff', desc: '每次冲刺回复20%最大护盾并获得2.5秒+25减伤评级级' },
+    { id: 'pc_adapt_guardian',  name: '自适应守护者', req: ['p_adapt_ar',   'p_dash_shd'],  color: '#7ce8ff', desc: '每次冲刺回复20%最大护盾并获得2.5秒+25减伤评级' },
     { id: 'pc_quantum_aegis',   name: '量子圣盾矩阵', req: ['p_shd_regen',  'p_aegis_pl'],  color: '#00f0ff', desc: '护盾>30%时每秒回血效率+45%，破盾释放清弹震波' },
     { id: 'pc_lethal_shred',    name: '致命穿甲核心', req: ['p_over_crit',  'p_armor_shred'],color: '#ffd166', desc: '2重以上多重暴击额外附加目标8%当前护盾/生命真实穿刺' },
     { id: 'pc_thorns_fortress', name: '反伤狂战堡垒', req: ['p_thorns_aura','p_berserk_pulse'],color: '#ff5964', desc: '低血/低盾时反伤翻倍且每秒额外回复3.5%最大护盾' },
@@ -1811,28 +1811,29 @@ const GAME_DATA = {
     { id: 'pc_time_dilation',   name: '时空跃迁加速', req: ['p_cd_surge',   'p_dash_shd'],  color: '#00f0ff', desc: '冲刺后2.5秒全武器攻速+25%，冲刺充能护盾回复量翻倍' },
     { id: 'pc_golden_armory',   name: '黄金军火库',   req: ['p_gold_power', 'p_myth_ec'],   color: '#ffd166', desc: '资本火力金币增伤上限提至+75%，每件暗金额外+10%金币收益' },
     { id: 'pc_absolute_zero',   name: '绝对零度崩解', req: ['p_frost_vuln', 'p_shatter'],   color: '#7ce8ff', desc: '碎冰伤害再+55%，暴击命中冻结目标额外引爆一次冰晶震伤' },
-    { id: 'pc_immortal_protocol',name:'不朽应急协议', req: ['p_second_wind','p_shd_barrier'],color: '#00ff9d', desc: '脉冲护盾屏障冷却缩至5.5秒，触发时同步回复10%最大生命并获得2秒+30减伤评级级' },
+    { id: 'pc_immortal_protocol',name:'不朽应急协议', req: ['p_second_wind','p_shd_barrier'],color: '#00ff9d', desc: '脉冲护盾屏障冷却缩至5.5秒，触发时同步回复10%最大生命并获得2秒+30减伤评级' },
     { id: 'pc_fp_overdrive',     name: '超频火力共振', req: ['p_fp',          'p_sunder'],     color: '#ff6b6b', desc: '全伤+16%，火力联动穿甲效率额外+15%', b: { dmg: 0.16 } },
     { id: 'pc_ag_blitz',         name: '极速神经脉冲', req: ['p_ag',          'p_crit_echo'],  color: '#00ff9d', desc: '攻速评级+35，暴击评级+25，暴击回响伤害再+20%', b: { as: 35, cr: 25 } },
     { id: 'pc_en_singularity',   name: '异能异常奇点', req: ['p_en',          'p_multi_el'],   color: '#c77dff', desc: '异常伤害+35%，异能百分比+12%', b: { status: 35, enPct: 12 } },
     { id: 'pc_vital_regen',      name: '纳米血盾共生', req: ['p_vital',       'p_regen_na'],   color: '#00ff9d', desc: '最大生命+18%，护盾上限+18%最大生命', b: { hpPct: 18, shdPct: 0.18 } },
-    { id: 'pc_inferno_execute',  name: '烈焰绝杀协议', req: ['p_burn_spr',    'p_execute'],    color: '#ff6b2b', desc: '异常伤害+28%，对低血量目标伤害再+18%', b: { status: 28, dmg: 0.14 } },
+    { id: 'pc_inferno_execute',  name: '烈焰绝杀协议', req: ['p_burn_spr',    'p_execute'],    color: '#ff6b2b', desc: '异常伤害+28%，对低血量斩杀线目标伤害再+18%', b: { status: 28 } },
     { id: 'pc_overclock_pierce', name: '力场动能穿刺', req: ['p_shd_ov',      'p_pierce_d'],   color: '#00f0ff', desc: '持有护盾时全伤+18%，暴伤评级+30', b: { dmg: 0.18, cd: 30 } },
     { id: 'pc_neural_shield',    name: '异能火力护盾', req: ['p_en_to_ag',    'p_fp_to_sh'],   color: '#38b6ff', desc: '最大护盾+20%，三围全属性+8%', b: { shdPct: 0.20, allPct: 8 } },
-    { id: 'pc_venom_antidote',   name: '生化毒抗共生', req: ['p_venom',       'p_dot_res'],    color: '#70e000', desc: '异常伤害+30%，全局减伤评级级+28，抗毒强化', b: { status: 30, dr: 28 } },
+    { id: 'pc_venom_antidote',   name: '生化毒抗共生', req: ['p_venom',       'p_dot_res'],    color: '#70e000', desc: '异常伤害+30%，全局减伤评级+28，抗毒强化', b: { status: 30, dr: 28 } },
     { id: 'pc_bleed_amp',        name: '猩红羁绊刃鸣', req: ['p_bleed',       'p_combo_a'],    color: '#ff4d6d', desc: '全伤+16%，暴伤评级+35，组合技威力再提升', b: { dmg: 0.16, cd: 35 } },
-    { id: 'pc_mythic_laststand', name: '暗金绝境壁垒', req: ['p_myth_ec',     'p_last_st'],    color: '#ffd166', desc: '最大生命+15%，全局减伤评级级+32，暗金全伤+14%', b: { hpPct: 15, dr: 32, dmg: 0.14 } },
-    { id: 'pc_iron_vamp',        name: '血钢硬化吸收', req: ['p_iron_sk',     'p_vamp_au'],    color: '#ff5964', desc: '全局减伤评级级+30，最大生命+16%，吸血效率提升', b: { dr: 30, hpPct: 16 } },
-    { id: 'pc_adapt_bulwark',    name: '适应性巨盾阵', req: ['p_adapt_ar',    'p_shd_bulwark'],color: '#4ea8de', desc: '全局减伤评级级+38，护盾上限+22%最大生命', b: { dr: 38, shdPct: 0.22 } },
+    { id: 'pc_mythic_laststand', name: '暗金绝境壁垒', req: ['p_myth_ec',     'p_last_st'],    color: '#ffd166', desc: '最大生命+15%，全局减伤评级+32，暗金全伤+14%', b: { hpPct: 15, dr: 32, dmg: 0.14 } },
+    { id: 'pc_iron_vamp',        name: '血钢硬化吸收', req: ['p_iron_sk',     'p_vamp_au'],    color: '#ff5964', desc: '全局减伤评级+30，最大生命+16%，吸血效率提升', b: { dr: 30, hpPct: 16 } },
+    { id: 'pc_adapt_bulwark',    name: '适应性巨盾阵', req: ['p_adapt_ar',    'p_shd_bulwark'],color: '#4ea8de', desc: '全局减伤评级+38，护盾上限+22%最大生命', b: { dr: 38, shdPct: 0.22 } },
     { id: 'pc_surge_leech',      name: '聚能虹吸超载', req: ['p_shd_surge',   'p_shd_leech'],  color: '#00f0ff', desc: '全伤+18%，攻速评级+32，冷却评级+28', b: { dmg: 0.18, as: 32, cdr: 28 } },
-    { id: 'pc_thorns_cap',       name: '过载反伤容器', req: ['p_shd_thorns',  'p_status_cap'], color: '#c77dff', desc: '异常伤害+28%，护盾上限+18%，减伤评级级+24', b: { status: 28, shdPct: 0.18, dr: 24 } },
-    { id: 'pc_dot_barrier',      name: '生化脉冲护膜', req: ['p_dot_res',     'p_shd_barrier'],color: '#00ff9d', desc: '全局减伤评级级+35，最大生命+18%，抗毒与护盾强化', b: { dr: 35, hpPct: 18 } },
+    { id: 'pc_thorns_cap',       name: '过载反伤容器', req: ['p_shd_thorns',  'p_status_cap'], color: '#c77dff', desc: '异常伤害+28%，护盾上限+18%，减伤评级+24', b: { status: 28, shdPct: 0.18, dr: 24 } },
+    { id: 'pc_dot_barrier',      name: '生化脉冲护膜', req: ['p_dot_res',     'p_shd_barrier'],color: '#00ff9d', desc: '全局减伤评级+35，最大生命+18%，抗毒与护盾强化', b: { dr: 35, hpPct: 18 } },
     { id: 'pc_wind_overcrit',    name: '应急致命超频', req: ['p_second_wind', 'p_over_crit'],  color: '#ffe66d', desc: '暴击评级+28，暴伤评级+35，最大生命+12%', b: { cr: 28, cd: 35, hpPct: 12 } },
-    { id: 'pc_regen_shred',      name: '量子穿甲护盾', req: ['p_shd_regen',   'p_armor_shred'],color: '#00e5ff', desc: '穿甲强化，全伤+16%，护盾上限+20%', b: { dmg: 0.16, shdPct: 0.20 } },
-    { id: 'pc_thorns_elem',      name: '元素高压反震', req: ['p_thorns_aura', 'p_elem_master'],color: '#ff9f1c', desc: '异常伤害+35%，全局减伤评级级+26', b: { status: 35, dr: 26 } },
+    { id: 'pc_regen_shred',      name: '量子穿甲护盾', req: ['p_shd_regen',   'p_armor_shred'],color: '#00e5ff', desc: '全伤+16%，护盾上限+20%，对破甲目标伤再+12%', b: { dmg: 0.16, shdPct: 0.20 } },
+    { id: 'pc_thorns_elem',      name: '元素高压反震', req: ['p_thorns_aura', 'p_elem_master'],color: '#ff9f1c', desc: '异常伤害+35%，全局减伤评级+26', b: { status: 35, dr: 26 } },
     { id: 'pc_berserk_boss',     name: '绝境猎杀脉动', req: ['p_berserk_pulse','p_boss_shred'],color: '#ff3355', desc: '全伤+20%，攻速评级+35，高压攻坚特化', b: { dmg: 0.20, as: 35 } },
     { id: 'pc_summon_cd',        name: '同频量子指挥', req: ['p_summon_sync', 'p_cd_surge'],   color: '#ffb800', desc: '冷却评级+35，召唤伤害额外+25%，异能+10%', b: { cdr: 35, enPct: 10, dmg: 0.14 } },
-    { id: 'pc_gold_frost',       name: '极寒黄金矿脉', req: ['p_gold_power',  'p_frost_vuln'], color: '#7ce8ff', desc: '全伤+18%，异常伤害+28%，暴伤评级+30', b: { dmg: 0.18, status: 28, cd: 30 } }
+    { id: 'pc_gold_frost',       name: '极寒黄金矿脉', req: ['p_gold_power',  'p_frost_vuln'], color: '#7ce8ff', desc: '全伤+18%，异常伤害+28%，暴伤评级+30', b: { dmg: 0.18, status: 28, cd: 30 } },
+    { id: 'pc_overclock_shatter',name: '超载碎冰矩阵', req: ['p_fp',          'p_shatter'],    color: '#7ce8ff', desc: '全伤+18%，异常伤害+30%，暴击评级+24', b: { dmg: 0.18, status: 30, cr: 24 } }
   ],
 
   RELIC_COMBOS: [
@@ -1845,7 +1846,7 @@ const GAME_DATA = {
     { id: 'rc_chrono_overload',   name: '时空超载引擎', req: ['chronoLoop',    'overloadCore'], color: '#b84dff', desc: '冷却上限再+5%，每施放3次组合技回复15%最大护盾并清弹' },
     { id: 'rc_void_plague',       name: '虚空瘟疫领域', req: ['voidPact',      'venomHeart'],   color: '#c77dff', desc: '全元素异常层数上限+4，异常持续时间额外+35%' },
     { id: 'rc_greed_crown',       name: '黄金霸主法则', req: ['greedPact',     'bountyCrown'],  color: '#ffb800', desc: '贪婪魔方金币增伤上限提至+120%，Boss额外+1件掉落' },
-    { id: 'rc_catalyst_fortress', name: '重装超导堡垒', req: ['oilCatalyst',   'ironFortress'], color: '#38b6ff', desc: '抵消移速与物价负面，每涂抹1瓶超导油减伤评级级+8' },
+    { id: 'rc_catalyst_fortress', name: '重装超导堡垒', req: ['oilCatalyst',   'ironFortress'], color: '#38b6ff', desc: '抵消移速与物价负面，每涂抹1瓶超导油减伤评级+8' },
     { id: 'rc_echo_overclock',    name: '回响超频风暴', req: ['echoPrism',     'overloadCore'], color: '#00f0ff', desc: '量子回响触发率提至35%，抵消回响棱镜冷却上限惩罚' },
     { id: 'rc_apex_bounty',       name: '绝世赏金猎皇', req: ['apexPredator',  'bountyCrown'],  color: '#ff5964', desc: '对精英与Boss伤害再+30%，击杀精英/Boss永久三围增益翻倍(+12)' },
     { id: 'rc_entropy_greed',     name: '诅咒资本霸权', req: ['entropyEngine', 'greedPact'],    color: '#c77dff', desc: '熵增诅咒增伤上限提至+120%，抵消贪婪魔方敌方移速负面' },
@@ -1857,21 +1858,21 @@ const GAME_DATA = {
     { id: 'rc_glass_overload',    name: '超载玻璃奇点', req: ['glassCannon',   'overloadCore'], color: '#00f0ff', desc: '独立全伤+22%，冷却评级+45，护盾上限+35%', b: { dmgMult: 1.22, cdr: 45, shdPct: 0.35 } },
     { id: 'rc_glass_prism',       name: '相变玻璃圣盾', req: ['glassCannon',   'aegisPrism'],   color: '#7ce8ff', desc: '护盾上限+55%，暴伤评级+50，大幅强化玻璃炮容错', b: { shdPct: 0.55, cd: 50 } },
     { id: 'rc_blood_speed',       name: '狂血极速猎手', req: ['bloodOath',     'speedDemon'],   color: '#ff3355', desc: '独立全伤+24%，攻速评级+50，闪避评级+30', b: { dmgMult: 1.24, as: 50, dg: 30 } },
-    { id: 'rc_blood_regen',       name: '永动血祭心脏', req: ['bloodOath',     'regenHeart'],   color: '#ff5964', desc: '最大生命+35%，独立全伤+18%，全局减伤评级级+30', b: { hpPct: 35, dmgMult: 1.18, dr: 30 } },
+    { id: 'rc_blood_regen',       name: '永动血祭心脏', req: ['bloodOath',     'regenHeart'],   color: '#ff5964', desc: '最大生命+35%，独立全伤+18%，全局减伤评级+30', b: { hpPct: 35, dmgMult: 1.18, dr: 30 } },
     { id: 'rc_extra_gambler',     name: '命运扩展核心', req: ['extraCore',     'gamblerDie'],   color: '#ffb800', desc: '暴伤评级+55，全三围+12%，掉宝与爆发双升', b: { cd: 55, allPct: 12 } },
     { id: 'rc_extra_chrono',      name: '时空双核插槽', req: ['extraCore',     'chronoLoop'],   color: '#b84dff', desc: '冷却评级+50，冲刺加速，独立全伤+16%', b: { cdr: 50, dmgMult: 1.16 } },
-    { id: 'rc_omni_bounty',       name: '全装赏金霸主', req: ['omniRig',       'bountyCrown'],  color: '#ffd166', desc: '独立全伤+22%，全局减伤评级级+35，全三围+10%', b: { dmgMult: 1.22, dr: 35, allPct: 10 } },
+    { id: 'rc_omni_bounty',       name: '全装赏金霸主', req: ['omniRig',       'bountyCrown'],  color: '#ffd166', desc: '独立全伤+22%，全局减伤评级+35，全三围+10%', b: { dmgMult: 1.22, dr: 35, allPct: 10 } },
     { id: 'rc_omni_apex',         name: '外骨骼顶掠者', req: ['omniRig',       'apexPredator'], color: '#ff2a85', desc: '暴伤评级+60，独立全伤+20%，精英攻坚利器', b: { cd: 60, dmgMult: 1.20 } },
     { id: 'rc_speed_chrono',      name: '时空极速狂魔', req: ['speedDemon',    'chronoLoop'],   color: '#00ff9d', desc: '攻速评级+55，冷却评级+45，闪避评级+28', b: { as: 55, cdr: 45, dg: 28 } },
     { id: 'rc_gambler_greed',     name: '混沌黄金赌徒', req: ['gamblerDie',    'greedPact'],    color: '#ffe66d', desc: '独立全伤+20%，暴伤评级+55，金币增幅强化', b: { dmgMult: 1.20, cd: 55 } },
-    { id: 'rc_aegis_prism_void',  name: '虚空相变圣盾', req: ['aegisPrism',    'voidPact'],     color: '#38b6ff', desc: '护盾上限+40%，异常伤害+45%，全局减伤评级级+35', b: { shdPct: 0.40, status: 45, dr: 35 } },
-    { id: 'rc_regen_venom',       name: '再生剧毒熔炉', req: ['regenHeart',    'venomHeart'],   color: '#70e000', desc: '最大生命+35%，异常伤害+50%，全局减伤评级级+28', b: { hpPct: 35, status: 50, dr: 28 } },
+    { id: 'rc_aegis_prism_void',  name: '虚空相变圣盾', req: ['aegisPrism',    'voidPact'],     color: '#38b6ff', desc: '护盾上限+40%，异常伤害+45%，全局减伤评级+35', b: { shdPct: 0.40, status: 45, dr: 35 } },
+    { id: 'rc_regen_venom',       name: '再生剧毒熔炉', req: ['regenHeart',    'venomHeart'],   color: '#70e000', desc: '最大生命+35%，异常伤害+50%，全局减伤评级+28', b: { hpPct: 35, status: 50, dr: 28 } },
     { id: 'rc_multicrit_apex',    name: '超维顶掠棱镜', req: ['multicritLens', 'apexPredator'], color: '#ff5964', desc: '暴击评级+40，暴伤评级+65，独立全伤+18%', b: { cr: 40, cd: 65, dmgMult: 1.18 } },
     { id: 'rc_entropy_oil',       name: '熵增催化魔方', req: ['entropyEngine', 'oilCatalyst'],  color: '#c77dff', desc: '独立全伤+20%，全三围+12%，异常伤害+35%', b: { dmgMult: 1.20, allPct: 12, status: 35 } },
     { id: 'rc_entropy_swarm',     name: '熵增蜂群主宰', req: ['entropyEngine', 'swarmOverlord'],color: '#ffb800', desc: '独立全伤+22%，异常伤害+40%，冷却评级+35', b: { dmgMult: 1.22, status: 40, cdr: 35 } },
     { id: 'rc_frost_chalice',     name: '极寒猩红圣杯', req: ['frostCore',     'bloodChalice'], color: '#7ce8ff', desc: '异常伤害+45%，最大生命+25%，独立全伤+18%', b: { status: 45, hpPct: 25, dmgMult: 1.18 } },
     { id: 'rc_frost_echo',        name: '零度量子回响', req: ['frostCore',     'echoPrism'],    color: '#00e5ff', desc: '独立全伤+20%，异常伤害+40%，暴伤评级+45', b: { dmgMult: 1.20, status: 40, cd: 45 } },
-    { id: 'rc_swarm_titan',       name: '泰坦蜂群母舰', req: ['swarmOverlord', 'titanBlood'],   color: '#ff9f1c', desc: '最大生命+30%，独立全伤+22%，全局减伤评级级+30', b: { hpPct: 30, dmgMult: 1.22, dr: 30 } },
+    { id: 'rc_swarm_titan',       name: '泰坦蜂群母舰', req: ['swarmOverlord', 'titanBlood'],   color: '#ff9f1c', desc: '最大生命+30%，独立全伤+22%，全局减伤评级+30', b: { hpPct: 30, dmgMult: 1.22, dr: 30 } },
     { id: 'rc_quantum_aegis',     name: '量子圣盾矩阵', req: ['quantumCap',     'aegisPrism'],    color: '#00f0ff', desc: '护盾上限+50%，独立全伤+20%，暴伤评级+50', b: { shdPct: 0.50, dmgMult: 1.20, cd: 50 } },
     { id: 'rc_hyper_chrono',      name: '超频时序引擎', req: ['hyperOverclock', 'chronoLoop'],    color: '#38b6ff', desc: '冷却评级+65，攻速评级+55，独立全伤+18%', b: { cdr: 65, as: 55, dmgMult: 1.18 } },
     { id: 'rc_plague_venom',      name: '百疫剧毒王座', req: ['plagueCrown',    'venomHeart'],    color: '#80ed99', desc: '异常伤害+85%，全范围+30%，独立全伤+16%', b: { status: 85, aoePct: 30, dmgMult: 1.16 } },
@@ -1956,7 +1957,7 @@ const GAME_DATA = {
     {
       id: 'r_iron_fortress', name: '钢铁堡垒秘宝',
       risk: '移动速度 -18%',
-      reward: '全局减伤评级级 +65、最大生命 +45%、护盾上限额外 +25% 最大生命',
+      reward: '全局减伤评级 +65、最大生命 +45%、护盾上限额外 +25% 最大生命',
       apply: p => { p.relics.ironFortress = true; p.bonusStats.dr += 65; }
     },
     {
@@ -2251,7 +2252,7 @@ const GAME_DATA = {
     { id: 'meta_fp',         name: '火力基因超频', max: 100, baseCost: 30,  step: 45,  growth: 1.15, desc: '每级开局永久 +8 火力，且全局火力百分比 +2.5%' },
     { id: 'meta_ag',         name: '迅捷神经突触', max: 100, baseCost: 30,  step: 45,  growth: 1.15, desc: '每级开局永久 +8 迅捷，且全局迅捷百分比 +2.5%' },
     { id: 'meta_en',         name: '异能谐振芯片', max: 100, baseCost: 30,  step: 45,  growth: 1.15, desc: '每级开局永久 +8 异能，且全局异能百分比 +2.5%' },
-    { id: 'meta_hp',         name: '基因装甲矩阵', max: 100, baseCost: 35,  step: 50,  growth: 1.15, desc: '每级开局最大生命 +65，且最大生命上限 +4.5%、减伤评级级 +4' },
+    { id: 'meta_hp',         name: '基因装甲矩阵', max: 100, baseCost: 35,  step: 50,  growth: 1.15, desc: '每级开局最大生命 +65，且最大生命上限 +4.5%、减伤评级 +4' },
     { id: 'meta_dmg',        name: '终极超载核芯', max: 100, baseCost: 60,  step: 80,  growth: 1.16, desc: '每级永久提供 +5% 独立全局总伤害（Lv.100 达 +500%）' },
     { id: 'meta_boss_slayer',name: '弑神猎手协议', max: 60,  baseCost: 90,  step: 110, growth: 1.17, desc: '每级对精英与 Boss 独立伤害 +4.5%，专克深层限时与 N5' },
     { id: 'meta_artifact',   name: '神器超维共鸣', max: 60,  baseCost: 95,  step: 120, growth: 1.17, desc: '每级所有融合神器与武器组合技独立伤害 +5%' },
@@ -2316,14 +2317,14 @@ const GAME_DATA = {
     { id: 'p_bleed',    name: '锯齿撕裂刃口', desc: '攻击35%附加流血（克制高速怪），火力 +5', apply: p => { p.passives.hitBleed = true; p.bonusStats.fp += 5; } },
     { id: 'p_combo_a',  name: '羁绊共振放大器', desc: '所有武器/被动组合技伤害 +45%，异能 +8', apply: p => { p.passives.comboAmp = true; p.bonusStats.en += 8; } },
     { id: 'p_myth_ec',  stackable: true, stackDesc: n => `每件暗金全三围 +${Math.round(diminishSum(n,10,0.78))} 且 +${diminishSum(n,6,0.72).toFixed(1)}%（边际递减）`, name: '暗金共鸣核心', desc: '每穿戴1件暗金装备全三围额外 +6% 且基础全三围 +10（可叠加·边际递减）', apply: p => { p.passives.mythicEcho = (p.passives.mythicEcho || 0) + 1; } },
-    { id: 'p_aegis_pl', stackable: true, stackDesc: n => `全局减伤评级级 +${Math.round(diminishSum(n,28,0.76))}，最大生命 +${Math.round(diminishSum(n,80,0.82))} 且 +${Math.round(diminishSum(n,8,0.75))}%（边际递减）`, name: '相变减伤装甲', desc: '全局减伤评级级 +28，最大生命 +80 且生命+8%（可叠加·边际递减）', apply: p => {} },
+    { id: 'p_aegis_pl', stackable: true, stackDesc: n => `全局减伤评级 +${Math.round(diminishSum(n,28,0.76))}，最大生命 +${Math.round(diminishSum(n,80,0.82))} 且 +${Math.round(diminishSum(n,8,0.75))}%（边际递减）`, name: '相变减伤装甲', desc: '全局减伤评级 +28，最大生命 +80 且生命+8%（可叠加·边际递减）', apply: p => {} },
     { id: 'p_regen_na', stackable: true, stackDesc: n => `每秒回血 ${diminishSum(n,2.5,0.72).toFixed(1)}%，护盾上限 +${Math.round(diminishSum(n,8,0.74))}%最大生命（边际递减）`, name: '纳米再生矩阵', desc: '每秒自动回复 2.5% 最大生命，护盾上限 +8% 最大生命（可叠加·边际递减）', apply: p => { p.passives.regenStacks = (p.passives.regenStacks || 0) + 1; } },
     { id: 'p_last_st',  name: '绝境力场护盾', desc: '生命<35%受击立即获得45%最大生命护盾并+20%减伤(15s冷却)', apply: p => { p.passives.lastStand = true; p.bonusStats.dr += 10; } },
-    { id: 'p_iron_sk',  name: '相变硬化护板', desc: '受击后3秒内额外+30减伤评级级，最大生命+30', apply: p => { p.passives.ironSkin = true; p.bonusStats.maxHp += 30; } },
+    { id: 'p_iron_sk',  name: '相变硬化护板', desc: '受击后3秒内额外+30减伤评级，最大生命+30', apply: p => { p.passives.ironSkin = true; p.bonusStats.maxHp += 30; } },
     { id: 'p_dash_shd', name: '冲刺充能护盾', desc: '每次冲刺立即回复12%最大护盾(保底35)并清除身边敌方弹幕', apply: p => { p.passives.dashShield = true; } },
     { id: 'p_vamp_au',  name: '生命虹吸力场', desc: '每3.5秒对周围敌人造成高额虹吸伤害并回复10%最大生命', apply: p => { p.passives.vampAura = true; } },
-    { id: 'p_adapt_ar',    name: '适应性装甲',   desc: '全局减伤评级级+18，敌方虚弱/异常持续时间-35%', apply: p => { p.passives.adaptArmor = true; p.bonusStats.dr += 18; } },
-    { id: 'p_shd_bulwark', name: '相变巨盾核心', desc: '护盾上限额外 +25% 最大生命，持有护盾时全局减伤评级级 +35', apply: p => { p.passives.shdBulwark = true; } },
+    { id: 'p_adapt_ar',    name: '适应性装甲',   desc: '全局减伤评级+18，敌方虚弱/异常持续时间-35%', apply: p => { p.passives.adaptArmor = true; p.bonusStats.dr += 18; } },
+    { id: 'p_shd_bulwark', name: '相变巨盾核心', desc: '护盾上限额外 +25% 最大生命，持有护盾时全局减伤评级 +35', apply: p => { p.passives.shdBulwark = true; } },
     { id: 'p_shd_surge',   name: '力场聚能炮',   desc: '持有护盾时全伤害 +24%、暴击率 +10%，暴击回复 2% 最大护盾', apply: p => { p.passives.shdSurge = true; } },
     { id: 'p_shd_thorns',  name: '等离子盾反震', desc: '护盾上限 +15% 最大生命，持有护盾受击时释放高压电弧反震击退周围敌人', apply: p => { p.passives.shdThorns = true; } },
     { id: 'p_shd_leech',   name: '护盾虹吸矩阵', desc: '击杀回复 3% 最大护盾，持有护盾时攻速评级 +45、冷却评级 +35', apply: p => { p.passives.shdLeech = true; } },
@@ -2332,7 +2333,7 @@ const GAME_DATA = {
     { id: 'p_shd_barrier', name: '脉冲护盾屏障', desc: '每8秒自动回复 18% 最大护盾并清除身边 160px 敌方弹幕', apply: p => { p.passives.shdBarrier = true; } },
     { id: 'p_second_wind', name: '纳米应急复苏', desc: '受击后4秒内持续回复 12% 最大生命与 12% 最大护盾（12秒冷却）', apply: p => { p.passives.secondWind = true; } },
     { id: 'p_over_crit',   stackable: true, stackDesc: n => `暴击评级 +${Math.round(diminishSum(n,24,0.82))}，暴伤评级 +${Math.round(diminishSum(n,18,0.82))}（上限25层·递减）`, name: '超频致命棱镜', desc: '暴击评级 +24，暴伤评级 +18（可叠加25层·边际递减）', apply: p => {} },
-    { id: 'p_shd_regen',   stackable: true, stackDesc: n => `每秒回复 ${diminishSum(n,2.2,0.74).toFixed(1)}% 最大护盾，减伤评级级 +${Math.round(diminishSum(n,12,0.78))}（上限25层·递减）`, name: '量子护盾再生', desc: '每秒自动回复 2.2% 最大护盾，减伤评级级 +12（可叠加25层·边际递减）', apply: p => {} },
+    { id: 'p_shd_regen',   stackable: true, stackDesc: n => `每秒回复 ${diminishSum(n,2.2,0.74).toFixed(1)}% 最大护盾，减伤评级 +${Math.round(diminishSum(n,12,0.78))}（上限25层·递减）`, name: '量子护盾再生', desc: '每秒自动回复 2.2% 最大护盾，减伤评级 +12（可叠加25层·边际递减）', apply: p => {} },
     { id: 'p_armor_shred', name: '纳米穿甲弹芯', desc: '攻击额外无视 18% 敌方护甲，破甲持续时间 +40%', apply: p => { p.passives.armorShred = true; p.bonusStats.fp += 6; } },
     { id: 'p_thorns_aura', name: '高压反伤力场', desc: '受击时向周围反弹基于当前护盾与生命的电弧反伤', apply: p => { p.passives.thornsAura = true; p.bonusStats.dr += 12; } },
     { id: 'p_elem_master', stackable: true, stackDesc: n => `全异常伤害 +${Math.round(diminishSum(n,18,0.80))}%，减益强度 +${Math.round(diminishSum(n,6,0.78))}%（上限25层·递减）`, name: '元素亲和矩阵', desc: '全异常伤害 +18%，减益强度 +6%（可叠加25层·边际递减）', apply: p => {} },
@@ -3443,12 +3444,14 @@ function getGambleMythicChance() {
 
 function rollRarity(minRarity = 'common', mythicMult = 1, opts = {}) {
   // 独立暗金判定（不受 minRarity 截断池放大影响；常规商店禁出暗金，1-2关普通怪禁出暗金）
+  // 暗金奇点雷达（meta_mythic）：每级掉落暗金率 +5%，与外部 mythicMult 相乘
+  const effMythicDropMult = mythicMult * (1 + getEffMetaLv('meta_mythic') * 0.05);
   if (opts.allowMythic !== false) {
     let mythicProb = 0;
     if (opts.isBossDrop) {
-      mythicProb = clamp((0.005 + Math.max(0, state.stage - 1) * 0.0035) * mythicMult, 0, 0.038);
+      mythicProb = clamp((0.005 + Math.max(0, state.stage - 1) * 0.0035) * effMythicDropMult, 0, 0.055);
     } else if (state.stage >= 3) {
-      mythicProb = clamp((0.0015 + (state.stage - 3) * 0.0012) * mythicMult, 0, 0.012);
+      mythicProb = clamp((0.0015 + (state.stage - 3) * 0.0012) * effMythicDropMult, 0, 0.020);
     }
     if (mythicProb > 0 && Math.random() < mythicProb) return 'mythic';
   }
@@ -4396,6 +4399,8 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
   if (critTier >= 2 && s.pCombos.has('pc_lethal_shred') && !opts.isStatus && (state.time - (enemy._shredCd || 0)) >= (enemy.isBoss ? 0.35 : 0.12)) { enemy._shredCd = state.time; const rawCut = Math.round(((enemy.shield || 0) + enemy.hp) * (enemy.isBoss ? 0.015 : 0.04)); const capCut = Math.max(1, Math.round(dmg * (enemy.isBoss ? 0.45 : 0.85))); const shdCut = Math.max(1, Math.min(rawCut, capCut)); enemy.hp -= Math.min(enemy.hp, shdCut); recordDmg('被动组合·致命穿甲', shdCut); }
   const execLine = s.traits.fp8 ? 0.32 : (s.traits.fp7 ? 0.28 : 0.25);
   if (p.passives.executeDmg && enemy.hp / enemy.maxHp < execLine) dmg *= (1 + 0.38 * (s.fpLink || 1));
+  if (s.pCombos.has('pc_inferno_execute') && enemy.hp / enemy.maxHp < execLine) dmg *= 1.18;
+  if (s.pCombos.has('pc_regen_shred') && (enemy.status?.sunder || 0) > 0) dmg *= 1.12;
   if (!effCrit && p.relics.multicritLens) dmg *= (s.rCombos.has('rc_echo_multicrit') ? 0.85 : 0.70);
   if (p.relics.voidPact && Object.values(enemy.status).some(v => v > 0)) dmg *= 1.24;
   if (p.relics.bountyCrown && (enemy.isElite || enemy.isBoss)) dmg *= 1.32;
@@ -5819,7 +5824,7 @@ function openChallengeModal() {
   const realmCanStart = curRt < maxRt && state.stage >= nextRealmStage && !state.activeChallenges.some(a => a.id === 'ch_realm_ascend');
   const realmCard = curRt < maxRt ? `<div class="card card-static" style="grid-column:1/-1;border-color:#ffd166;background:rgba(44,32,8,0.92);">
     <div style="display:flex;justify-content:space-between;align-items:center;"><b style="color:#ffd166;">✦ 超载境界渡劫 · 第 ${curRt + 1}/${maxRt} 境（需第 ${nextRealmStage} 关${realmCost > 0 ? ` · 消耗 ¥${realmCost.toLocaleString()}` : ''}）</b><span class="tag tag-amber">永久+1被动槽</span></div>
-    <div style="font-size:11.5px;color:#fff0c2;">开启 40 秒超高压渡劫（召唤多词缀+多技能渡劫守卫），通关永久：被动槽上限 +1（当前 ${getPassiveSlotCap()}/25）、减伤评级级 +15、全三围 +5%(递减)！</div>
+    <div style="font-size:11.5px;color:#fff0c2;">开启 40 秒超高压渡劫（召唤多词缀+多技能渡劫守卫），通关永久：被动槽上限 +1（当前 ${getPassiveSlotCap()}/25）、减伤评级 +15、全三围 +5%(递减)！</div>
     <button class="btn btn-amber btn-sm ch-start-btn" data-cid="ch_realm_ascend" ${realmCanStart ? '' : 'disabled'} style="margin-top:6px;">${realmCanStart ? `开启第 ${curRt + 1} 境渡劫${realmCost > 0 ? ` · ¥${realmCost.toLocaleString()}` : ''}` : (state.stage < nextRealmStage ? `到达第 ${nextRealmStage} 关解锁` : '渡劫进行中...')}</button>
   </div>` : `<div class="card card-static" style="grid-column:1/-1;border-color:#00ff9d;background:rgba(10,36,24,0.85);"><b style="color:#00ff9d;">✦ 超载境界已臻至满境（${maxRt}/${maxRt} 境 · 当前被动槽上限 ${getPassiveSlotCap()}/25）</b></div>`;
   const allChAuto = GAME_DATA.CHALLENGES.every(ch => state.settings.autoChallenges && state.settings.autoChallenges[ch.id]);
