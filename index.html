@@ -8466,6 +8466,43 @@ function render() {
   // 4. 地面领域 / 冲击波 / 斩击 / 棱镜水晶
   const prismSprite = ART_ENGINE.get('prism_crystal');
   const cullW = halfW + 95, cullH = halfH + 95;
+
+const _flameSpriteCache = {};
+function getFlamePaletteSprites(pal) {
+  if (_flameSpriteCache[pal]) return _flameSpriteCache[pal];
+  const cfg = pal === 'blue'
+    ? { smoke: ['rgba(0,48,140,0.42)','rgba(0,95,210,0.20)'], outer: ['rgba(0,130,255,0.72)','rgba(0,68,210,0.28)'], mid: ['rgba(85,222,255,0.88)','rgba(0,150,255,0.34)'], hot: ['rgba(255,255,255,0.96)','rgba(175,246,255,0.58)'], spark: '#d6fbff', ring: '#7ce8ff', coreStops: ['#ffffff','#c2f5ff','#1fb6ff'] }
+    : pal === 'toxic'
+    ? { smoke: ['rgba(20,62,12,0.44)','rgba(46,118,10,0.20)'], outer: ['rgba(95,195,0,0.72)','rgba(45,120,0,0.28)'], mid: ['rgba(186,255,48,0.86)','rgba(120,220,0,0.34)'], hot: ['rgba(252,255,220,0.96)','rgba(204,255,72,0.58)'], spark: '#f2ff99', ring: '#b5ff4d', coreStops: ['#ffffff','#eaff9e','#70e000'] }
+    : pal === 'dragon'
+    ? { smoke: ['rgba(72,10,118,0.48)','rgba(128,18,165,0.22)'], outer: ['rgba(182,38,255,0.76)','rgba(255,36,120,0.32)'], mid: ['rgba(255,82,162,0.88)','rgba(210,52,255,0.36)'], hot: ['rgba(255,255,255,0.98)','rgba(255,198,255,0.62)'], spark: '#ffe0ff', ring: '#f09eff', coreStops: ['#ffffff','#ffd9ff','#ff4da6'] }
+    : { smoke: ['rgba(68,14,4,0.46)','rgba(120,24,6,0.20)'], outer: ['rgba(238,44,0,0.76)','rgba(175,18,0,0.30)'], mid: ['rgba(255,132,14,0.88)','rgba(255,66,0,0.36)'], hot: ['rgba(255,255,230,0.98)','rgba(255,214,88,0.62)'], spark: '#fff0a6', ring: '#ffae33', coreStops: ['#ffffff','#fff1a8','#ff6b00'] };
+
+  function makePuff(c0, c1) {
+    const cv = document.createElement('canvas');
+    cv.width = 64; cv.height = 64;
+    const g = cv.getContext('2d');
+    const rg = g.createRadialGradient(32, 32, 2, 32, 32, 31);
+    rg.addColorStop(0, c0);
+    rg.addColorStop(0.42, c1);
+    rg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = rg;
+    g.fillRect(0, 0, 64, 64);
+    return cv;
+  }
+  const out = {
+    smoke: makePuff(cfg.smoke[0], cfg.smoke[1]),
+    outer: makePuff(cfg.outer[0], cfg.outer[1]),
+    mid:   makePuff(cfg.mid[0],   cfg.mid[1]),
+    hot:   makePuff(cfg.hot[0],   cfg.hot[1]),
+    spark: cfg.spark,
+    ring:  cfg.ring,
+    coreStops: cfg.coreStops
+  };
+  _flameSpriteCache[pal] = out;
+  return out;
+}
+
   if (!_poisonUnitGrad) {
     _poisonUnitGrad = ctx.createRadialGradient(0, 0, 0.1, 0, 0, 1);
     _poisonUnitGrad.addColorStop(0, 'rgba(112, 224, 0, 0.24)');
@@ -8496,63 +8533,96 @@ function render() {
       ctx.beginPath(); ctx.arc(0, 0, z.r * 0.42, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     } else if (z.kind === 'flame_jet' || z.kind === 'enemy_flame_jet') {
-      const alpha = clamp(z.life / Math.max(0.08, z.maxLife * 0.45), 0, 1);
+      const alpha = clamp(z.life / Math.max(0.08, z.maxLife * 0.42), 0, 1);
       const rng = z.r || 340, hs = z.halfSpread || 0.36;
-      const t = state.time * 14 + (z.seed || 0);
+      const t = state.time;
+      const seed = z.seed || 0;
       const pal = z.palette || (z.kind === 'enemy_flame_jet' ? 'dragon' : 'inferno');
-      const outerC = pal === 'blue' ? 'rgba(0, 140, 255, 0.42)' : (pal === 'toxic' ? 'rgba(112, 224, 0, 0.42)' : (pal === 'dragon' ? 'rgba(195, 60, 255, 0.46)' : 'rgba(255, 58, 0, 0.46)'));
-      const midC   = pal === 'blue' ? 'rgba(56, 200, 255, 0.68)' : (pal === 'toxic' ? 'rgba(190, 255, 45, 0.68)' : (pal === 'dragon' ? 'rgba(255, 72, 130, 0.72)' : 'rgba(255, 142, 18, 0.74)'));
-      const coreC  = pal === 'blue' ? 'rgba(215, 250, 255, 0.90)' : (pal === 'toxic' ? 'rgba(244, 255, 168, 0.88)' : (pal === 'dragon' ? 'rgba(255, 232, 255, 0.92)' : 'rgba(255, 244, 178, 0.92)'));
+      const sp = getFlamePaletteSprites(pal);
+      const isDragon = (pal === 'dragon');
+      const spreadSin = Math.sin(hs);
+
       ctx.save();
       ctx.translate(z.x, z.y);
       ctx.rotate(z.ang || 0);
+
+      // 1. 底层灼热浓烟与火光铺底（赋予宽幅龙息的厚重体积感，彻底告别细激光感）
+      ctx.globalCompositeOperation = 'source-over';
+      for (let si = 0; si < 10; si++) {
+        const prog = ((t * 2.0 + si * 0.10 + seed) % 1);
+        const px = 22 + prog * (rng * 0.98);
+        const lane = Math.sin(si * 2.75 + seed * 3.1 + t * 2.2);
+        const py = lane * spreadSin * px * 0.72 + Math.sin(prog * 6.5 + si) * 10;
+        const sz = (48 + prog * rng * 0.56);
+        ctx.globalAlpha = alpha * 0.62 * Math.sin(prog * Math.PI);
+        ctx.drawImage(sp.smoke, px - sz * 0.5, py - sz * 0.5, sz, sz);
+      }
+
+      // 2. 宽幅翻涌龙息烈焰洪流（28 团饱满重叠柔边火球由窄喷口剧烈扩张为吞没前排的滔天火海）
       ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = alpha;
-      // 1. 有机翻涌外层火焰云团（避免生硬平切三角形边缘）
-      for (let bi = 0; bi < 12; bi++) {
-        const prog = ((state.time * 2.6 + bi * 0.0833 + (z.seed || 0)) % 1);
-        const distX = 16 + prog * (rng * 0.92);
-        const sway = Math.sin(bi * 2.35 + t * 0.45) * Math.sin(hs) * distX * 0.72;
-        const puffR = (12 + prog * rng * 0.16) * (1 - prog * 0.28);
-        ctx.fillStyle = prog < 0.32 ? coreC : (prog < 0.68 ? midC : outerC);
-        ctx.globalAlpha = alpha * (0.85 * (1 - prog * 0.78));
-        ctx.beginPath();
-        ctx.arc(distX, sway, puffR, 0, Math.PI * 2);
-        ctx.fill();
+      for (let bi = 0; bi < 28; bi++) {
+        const speedMul = 2.4 + (bi % 3) * 0.38;
+        const prog = ((t * speedMul + bi * 0.0357 + seed) % 1);
+        const ease = Math.pow(prog, 0.86);
+        const px = 12 + ease * (rng * 0.96);
+        // 均匀铺满整个扇形锥角，同时带涡流卷动
+        const lanePos = ((bi % 7) - 3) / 3.0;
+        const jitter = Math.sin(bi * 12.9898 + seed * 78.233) * 0.26;
+        const curl = Math.sin(prog * 7.5 - t * 13 + bi * 1.9) * (5 + prog * 16);
+        const py = (lanePos * 0.78 + jitter) * spreadSin * px + curl * 0.5;
+        // 越往前翻腾膨胀越大，形成真正龙息喷火的宽阔火浪
+        const baseSz = (32 + ease * (rng * 0.44)) * (0.86 + (bi % 3) * 0.12);
+        const sx = baseSz * (1.22 - prog * 0.14);
+        const sy = baseSz * (0.94 + prog * 0.22);
+        const fade = prog < 0.08 ? (prog / 0.08) : Math.pow(1 - prog, 0.62);
+        const img = prog < 0.30 ? sp.hot : (prog < 0.68 ? sp.mid : sp.outer);
+        ctx.globalAlpha = alpha * fade * (prog < 0.30 ? 0.92 : 0.84);
+        ctx.drawImage(img, px - sx * 0.5, py - sy * 0.5, sx, sy);
       }
-      // 2. 五道交错跃动的有机长火舌（末端自然收尖卷曲）
-      ctx.globalAlpha = alpha * 0.88;
-      for (let ti = -2; ti <= 2; ti++) {
-        const subA = ti * (hs * 0.40) + Math.sin(t * 1.15 + ti * 1.9) * 0.07;
-        const subLen = rng * (0.76 + 0.18 * Math.sin(t * 1.6 + ti * 2.3) + (ti === 0 ? 0.12 : 0));
-        const subW = rng * (0.105 + (ti === 0 ? 0.035 : 0));
-        const tx = Math.cos(subA) * subLen, ty = Math.sin(subA) * subLen;
-        const nx = -Math.sin(subA) * subW, ny = Math.cos(subA) * subW;
-        ctx.fillStyle = Math.abs(ti) === 2 ? outerC : midC;
-        ctx.beginPath();
-        ctx.moveTo(10, 0);
-        ctx.quadraticCurveTo(tx * 0.46 + nx, ty * 0.46 + ny, tx, ty);
-        ctx.quadraticCurveTo(tx * 0.46 - nx, ty * 0.46 - ny, 10, 0);
-        ctx.closePath();
-        ctx.fill();
+
+      // 3. 喷口高温锥形炽白焰心（由窄渐宽后自然融散，绝不出现生硬等宽激光条）
+      for (let ci = 0; ci < 7; ci++) {
+        const cp = ((t * 3.4 + ci * 0.1428 + seed) % 1);
+        const cx = 14 + cp * (rng * 0.54);
+        const cy = Math.sin(cp * 8.5 - t * 20 + ci * 2.1) * (4 + cp * 18);
+        const cSz = (26 + cp * rng * 0.24) * (1 - cp * 0.22);
+        ctx.globalAlpha = alpha * (1 - cp * 0.78) * 0.90;
+        ctx.drawImage(sp.hot, cx - cSz * 0.62, cy - cSz * 0.46, cSz * 1.24, cSz * 0.92);
       }
-      // 3. 喷口炽白高温焰心
-      ctx.globalAlpha = alpha * 0.96;
-      ctx.fillStyle = coreC;
-      const coreLen = rng * (0.46 + Math.sin(t * 2.1) * 0.06);
-      const coreW = Math.max(13, Math.sin(hs) * rng * 0.24);
-      ctx.beginPath();
-      ctx.moveTo(10, 0);
-      ctx.quadraticCurveTo(coreLen * 0.45, -coreW, coreLen, Math.sin(t * 2.4) * 6);
-      ctx.quadraticCurveTo(coreLen * 0.45, coreW, 10, 0);
-      ctx.closePath();
-      ctx.fill();
-      // 5. 喷口点火辉光
+
+      // 4. 龙息高压冲击气浪环（沿喷流高速推进并扩张）
+      ctx.strokeStyle = sp.ring;
+      for (let ri = 0; ri < 3; ri++) {
+        const rp = ((t * 3.1 + ri * 0.333 + seed) % 1);
+        const rx = 20 + rp * (rng * 0.76);
+        const ryR = (10 + rp * spreadSin * rng * 0.52) * (isDragon ? 1.15 : 0.92);
+        const rxR = Math.max(4, ryR * 0.28);
+        ctx.lineWidth = 2.6 * (1 - rp * 0.6);
+        ctx.globalAlpha = alpha * (1 - rp) * 0.72;
+        ctx.beginPath();
+        ctx.ellipse(rx, Math.sin(rp * 6 - t * 12) * 5, rxR, ryR, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 5. 高速飞溅炽热火星流（细长动势火花线）
+      ctx.strokeStyle = sp.spark;
+      ctx.lineWidth = 1.8;
+      for (let ki = 0; ki < 14; ki++) {
+        const kp = ((t * (3.4 + (ki % 3) * 0.55) + ki * 0.071 + seed) % 1);
+        const kx = 18 + kp * (rng * 1.08);
+        const ky = Math.sin(ki * 9.1 + seed) * spreadSin * kx * 0.78 + Math.sin(kp * 10 + ki) * 10;
+        const kLen = 10 + (1 - kp) * 14;
+        ctx.globalAlpha = alpha * (1 - kp) * 0.92;
+        ctx.beginPath();
+        ctx.moveTo(kx, ky);
+        ctx.lineTo(kx - kLen, ky * 0.94);
+        ctx.stroke();
+      }
+
+      // 6. 喷口/龙口炽白爆燃辉光球
+      const mSz = (isDragon ? 72 : 54) + Math.sin(t * 32) * 8;
       ctx.globalAlpha = alpha * 0.95;
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(14, 0, 9 + Math.sin(t * 3) * 2.2, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.drawImage(sp.hot, 14 - mSz * 0.5, -mSz * 0.5, mSz, mSz);
       ctx.restore();
     } else if (z.kind === 'friendly_fire' || z.kind === 'enemy_fire') {
       const alpha = clamp(z.life / Math.min(0.6, z.maxLife), 0, 1);
