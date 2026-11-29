@@ -1787,8 +1787,8 @@ const GAME_DATA = {
     crimson_inferno: {
       id: 'crimson_inferno', name: '灾厄元素套', color: '#ff6b2b',
       p2: '2件：全异常伤害+30%，敌人每带1种异常受到全伤额外+5%',
-      p4: '4件：每3秒对周围带异常敌人引爆「元素坍缩」，全元素反应伤害+35%',
-      p6: '6件：全元素异常上限+3、持续+35%、反应冷却-25%且反应范围+30%+六件融合'
+      p4: '4件：每3秒引爆「元素坍缩」，全元素反应伤害+35%、反应目标上限+4',
+      p6: '6件：全异常上限+3、反应目标上限再+6、反应冷却-25%且范围+30%+六件融合'
     },
     quantum_overclock: {
       id: 'quantum_overclock', name: '量子超频套', color: '#38b6ff',
@@ -2092,7 +2092,7 @@ const GAME_DATA = {
     {
       id: 'r_void_pact', name: '虚空坍缩契约',
       risk: '移动速度 -12%',
-      reward: '全范围 +35%，带异常目标伤 +24%，元素反应范围 +25% 且反应冷却 -20%',
+      reward: '全范围 +35%，带异常目标伤 +24%，反应目标上限 +4、反应范围 +25% 且冷却 -20%',
       apply: p => { p.relics.voidPact = true; p.bonusStats.aoePct = (p.bonusStats.aoePct || 0) + 35; }
     },
     {
@@ -2154,7 +2154,7 @@ const GAME_DATA = {
     {
       id: 'r_plague_crown', name: '百疫灾厄王冠', key: 'plagueCrown',
       risk: '暴击评级 -20',
-      reward: '异常伤 +70%、元素反应伤 +35%（反应额外叠加随机先手）、全范围 +25%、异能 +35',
+      reward: '异常伤 +70%、元素反应伤 +35%、反应目标上限 +6（反应额外叠加随机先手）、范围 +25%、异能 +35',
       b: { cr: -20, status: 70, aoePct: 25 },
       apply: p => { p.relics.plagueCrown = true; p.bonusStats.en += 35; }
     },
@@ -2409,15 +2409,15 @@ const GAME_DATA = {
     { id: 'p_last_st',  name: '不朽绝境壁垒', desc: '减伤评级+22；生命<40%受击获65%最大护盾并清屏敌弹(10s冷却)', apply: p => { p.passives.lastStand = true; p.bonusStats.dr += 22; } },
     { id: 'p_iron_sk',  name: '相变反震护板', desc: '受击后3秒内额外+35减伤评级并向周围引爆[虚空坍缩]+[衰变诅咒]震波，最大生命+45', apply: p => { p.passives.ironSkin = true; p.bonusStats.maxHp += 45; } },
     { id: 'p_dash_shd', name: '相位冲刺矩阵', desc: '冲刺回复20%最大护盾、清220px敌弹并在起点引爆[潮湿]+[虚空坍缩]反应波', apply: p => { p.passives.dashShield = true; } },
-    { id: 'p_vamp_au',  name: '深渊血盾虹吸', desc: '每2.5秒对260px敌群释放血咒虹吸附加[流血]+[衰变诅咒]，回复12%生命与10%护盾', apply: p => { p.passives.vampAura = true; } },
+    { id: 'p_vamp_au',  name: '深渊血盾虹吸', desc: '每2.5秒对260px敌群释放血咒虹吸附加[流血]+[衰变诅咒]，回复8%生命与6%护盾', apply: p => { p.passives.vampAura = true; } },
     { id: 'p_adapt_ar',    name: '熵减抗性矩阵', desc: '全局减伤评级+24，敌方异常持续-35%，且我方元素反应冷却缩短22%', apply: p => { p.passives.adaptArmor = true; p.bonusStats.dr += 24; } },
     { id: 'p_shd_bulwark', name: '相变巨盾核心', desc: '护盾上限额外 +25% 最大生命，持有护盾时全局减伤评级 +35', apply: p => { p.passives.shdBulwark = true; } },
     { id: 'p_shd_surge',   name: '力场聚能炮',   desc: '持有护盾时全伤害 +24%、暴击率 +10%，暴击回复 2% 最大护盾', apply: p => { p.passives.shdSurge = true; } },
     { id: 'p_shd_thorns',  name: '等离子脉冲盾阵', desc: '护盾上限 +25% 最大生命，持盾时全伤 +15%，受击释放240px感电+破甲高压反震', apply: p => { p.passives.shdThorns = true; } },
     { id: 'p_shd_leech',   name: '护盾虹吸矩阵', desc: '击杀回复 3% 最大护盾，持有护盾时攻速评级 +45、冷却评级 +35', apply: p => { p.passives.shdLeech = true; } },
-    { id: 'p_status_cap',  stackable: true, stackDesc: n => `全部10种异常层数上限 +${Math.round(diminishSum(n,2,0.72))}，异能 +${Math.round(diminishSum(n,8,0.80))}（边际递减）`, name: '异常过载容器', desc: '全部10种元素异常最大层数上限 +2，异能 +8（可叠加·边际递减）', apply: p => {} },
+    { id: 'p_status_cap',  stackable: true, stackDesc: n => `全部10种异常层数上限 +${Math.round(diminishSum(n,2,0.72))}，异能 +${Math.round(diminishSum(n,8,0.80))}（边际递减）`, name: '异常过载容器', desc: '全部10种异常层数上限 +2、反应目标上限 +1（至多+6），异能 +8（可叠加·边际递减）', apply: p => {} },
     { id: 'p_dot_res',     stackable: true, stackDesc: n => `攻击26%附加[潮湿/油污]，元素反应伤 +${Math.round(diminishSum(n,22,0.78))}%，持续伤减免 ${Math.round((1-Math.pow(0.75,n))*100)}%，生命 +${Math.round(diminishSum(n,60,0.82))}`, name: '潮油催化矩阵', desc: '攻击26%随机附加[潮湿]或[油污]，元素反应伤害 +22% 且敌方持续伤减免 25%，最大生命 +60（可叠加·边际递减）', apply: p => { p.passives.dotResStacks = (p.passives.dotResStacks || 0) + 1; } },
-    { id: 'p_shd_barrier', name: '量子绝对屏障', desc: '每6秒回复 24% 最大护盾、清除 220px 敌弹并引爆全屏元素催化波', apply: p => { p.passives.shdBarrier = true; } },
+    { id: 'p_shd_barrier', name: '量子绝对屏障', desc: '每6秒回复 18% 最大护盾、清除 220px 敌弹并引爆全屏元素催化波', apply: p => { p.passives.shdBarrier = true; } },
     { id: 'p_second_wind', name: '超载应急协议', desc: '最大生命+15%；受击后4秒持续回复20%生命与20%护盾并+30%攻速（9秒冷却）', apply: p => { p.passives.secondWind = true; } },
     { id: 'p_over_crit',   stackable: true, stackDesc: n => `暴击评级 +${Math.round(diminishSum(n,24,0.82))}，暴伤评级 +${Math.round(diminishSum(n,18,0.82))}（上限25层·递减）`, name: '超频致命棱镜', desc: '暴击评级 +24，暴伤评级 +18（可叠加25层·边际递减）', apply: p => {} },
     { id: 'p_shd_regen',   stackable: true, stackDesc: n => `每秒回复 ${diminishSum(n,2.2,0.74).toFixed(1)}% 最大护盾，减伤评级 +${Math.round(diminishSum(n,12,0.78))}（上限25层·递减）`, name: '量子护盾再生', desc: '每秒自动回复 2.2% 最大护盾，减伤评级 +12（可叠加25层·边际递减）', apply: p => {} },
@@ -2431,7 +2431,7 @@ const GAME_DATA = {
     { id: 'p_cd_surge',     stackable: true, stackDesc: n => `冷却评级 +${Math.round(diminishSum(n,26,0.80))}，冲刺冷却 -${Math.min(30, Math.round(diminishSum(n,8,0.75)))}%（上限25层·递减）`, name: '量子冷却加速', desc: '冷却评级 +26，冲刺冷却 -8%（可叠加25层·边际递减）', apply: p => {} },
     { id: 'p_gold_power',   name: '黄金超载财阀', desc: '金币获取 +25%，每拥有5000金币提供+4%全伤(上限+72%，组合上限+110%)', apply: p => { p.passives.goldPower = true; } },
     { id: 'p_frost_vuln',   name: '绝对零度力场', desc: '全攻击25%附加[冻结]与[潮湿]，冻结/减速目标受全伤+28%，冰/湿系反应伤+25%', apply: p => { p.passives.frostVuln = true; p.bonusStats.en += 10; } },
-    { id: 'p_react_amp',    stackable: true, stackDesc: n => `元素反应伤害 +${Math.round(diminishSum(n,28,0.80))}%，反应时25%连锁附加[虚空坍缩]或[衰变诅咒]（上限25层·递减）`, name: '超导反应奇点', desc: '元素反应伤害 +28%，反应时25%概率连锁附加[虚空坍缩]或[衰变诅咒]（可叠加25层·边际递减）', apply: p => { p.passives.reactAmp = true; } }
+    { id: 'p_react_amp',    stackable: true, stackDesc: n => `元素反应伤害 +${Math.round(diminishSum(n,28,0.80))}%，反应时25%连锁附加[虚空坍缩]或[衰变诅咒]（上限25层·递减）`, name: '超导反应奇点', desc: '元素反应伤害 +24%、反应目标上限 +1（至多+10），反应时25%连锁附加[虚空/衰变]（可叠加25层）', apply: p => { p.passives.reactAmp = true; } }
   ]
 };
 
@@ -3231,7 +3231,7 @@ const diminishSum = (n, base, decay = 0.78) => n <= 0 ? 0 : base * (1 - Math.pow
 const rand = (a, b) => a + Math.random() * (b - a);
 const randInt = (a, b) => Math.floor(rand(a, b + 1));
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-const dist = (ax, ay, bx, by) => Math.hypot(bx - ax, by - ay);
+const dist = (ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay; return Math.sqrt(dx * dx + dy * dy); };
 const angleTo = (ax, ay, bx, by) => Math.atan2(by - ay, bx - ax);
 
 const canvas = document.getElementById('gameCanvas');
@@ -3248,6 +3248,104 @@ function resizeCanvas() {
   _cachedBgGrad.addColorStop(1, '#03050a');
 }
 const dist2 = (ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay; return dx * dx + dy * dy; };
+const _GRID_CELL = 128;
+const _GRID_INV = 1 / _GRID_CELL;
+const _enemyGrid = new Map();
+const _gridBucketPool = [];
+let _enemyGridBuilt = false;
+let _enemyGridMaxR = 48;
+function _gridKey(cx, cy) { return (cx + 32768) * 65536 + (cy + 32768); }
+function rebuildEnemyGrid() {
+  for (const b of _enemyGrid.values()) { b.length = 0; _gridBucketPool.push(b); }
+  _enemyGrid.clear();
+  let maxR = 32;
+  const list = state.enemies;
+  for (let i = 0, n = list.length; i < n; i++) {
+    const e = list[i];
+    if (e.dead) continue;
+    if (e.r > maxR) maxR = e.r;
+    const cx = Math.floor(e.x * _GRID_INV);
+    const cy = Math.floor(e.y * _GRID_INV);
+    const k = _gridKey(cx, cy);
+    let b = _enemyGrid.get(k);
+    if (!b) { b = _gridBucketPool.length ? _gridBucketPool.pop() : []; _enemyGrid.set(k, b); }
+    b.push(e);
+  }
+  _enemyGridMaxR = maxR;
+  _enemyGridBuilt = true;
+}
+function forEachEnemyNear(x, y, radius, cb) {
+  if (!_enemyGridBuilt) {
+    const list = state.enemies;
+    for (let i = 0, n = list.length; i < n; i++) {
+      const e = list[i];
+      if (!e.dead && cb(e) === false) return;
+    }
+    return;
+  }
+  const pad = radius + _enemyGridMaxR;
+  const minCx = Math.floor((x - pad) * _GRID_INV);
+  const maxCx = Math.floor((x + pad) * _GRID_INV);
+  const minCy = Math.floor((y - pad) * _GRID_INV);
+  const maxCy = Math.floor((y + pad) * _GRID_INV);
+  for (let cx = minCx; cx <= maxCx; cx++) {
+    const base = (cx + 32768) * 65536;
+    for (let cy = minCy; cy <= maxCy; cy++) {
+      const b = _enemyGrid.get(base + (cy + 32768));
+      if (!b) continue;
+      for (let i = 0, n = b.length; i < n; i++) {
+        const e = b[i];
+        if (!e.dead && cb(e) === false) return;
+      }
+    }
+  }
+}
+function findNearestEnemyGrid(x, y, maxDist = Infinity, excludeSet = null, eliteWeight = 1) {
+  const finite = maxDist < 1e9;
+  const maxD2 = finite ? maxDist * maxDist : Infinity;
+  if (_enemyGridBuilt && state.enemies.length > 24) {
+    const baseCx = Math.floor(x * _GRID_INV);
+    const baseCy = Math.floor(y * _GRID_INV);
+    const maxRing = finite ? Math.min(12, Math.ceil((maxDist + _enemyGridMaxR) * _GRID_INV)) : 8;
+    let best = null, bestScore2 = maxD2;
+    for (let ring = 0; ring <= maxRing; ring++) {
+      if (best && ring > 0) {
+        const minPoss = Math.max(0, (ring - 1) * _GRID_CELL - _enemyGridMaxR);
+        const effMin = minPoss * (eliteWeight < 1 ? eliteWeight : 1);
+        if (effMin * effMin >= bestScore2) break;
+      }
+      for (let dx = -ring; dx <= ring; dx++) {
+        const cx = baseCx + dx;
+        const base = (cx + 32768) * 65536;
+        const stepY = (dx === -ring || dx === ring) ? 1 : (ring === 0 ? 1 : ring * 2);
+        for (let dy = -ring; dy <= ring; dy += stepY) {
+          const b = _enemyGrid.get(base + (baseCy + dy + 32768));
+          if (!b) continue;
+          for (let i = 0, n = b.length; i < n; i++) {
+            const e = b[i];
+            if (e.dead || (excludeSet && excludeSet.has(e))) continue;
+            const ex = e.x - x, ey = e.y - y;
+            let s2 = ex * ex + ey * ey;
+            if (eliteWeight !== 1 && e.isElite) s2 *= eliteWeight * eliteWeight;
+            if (s2 < bestScore2) { bestScore2 = s2; best = e; }
+          }
+        }
+      }
+    }
+    if (best || finite) return best;
+  }
+  let best = null, bestScore2 = maxD2;
+  const list = state.enemies;
+  for (let i = 0, n = list.length; i < n; i++) {
+    const e = list[i];
+    if (e.dead || (excludeSet && excludeSet.has(e))) continue;
+    const ex = e.x - x, ey = e.y - y;
+    let s2 = ex * ex + ey * ey;
+    if (eliteWeight !== 1 && e.isElite) s2 *= eliteWeight * eliteWeight;
+    if (s2 < bestScore2) { bestScore2 = s2; best = e; }
+  }
+  return best;
+}
 function markStatsDirty() { state._statsDirty = true; }
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
@@ -4134,6 +4232,17 @@ function recalcPlayerStats() {
   const entShdMult = p.relics.entropyEngine ? (1 + Math.min(0.60, (state.activeCurses || []).length * 0.02)) : 1;
   const enShdBonus = (1 + Math.max(0, s.enTier - 2) * 0.08) * (1 + getEffMetaLv('meta_shield') * 0.06 + getEffMetaLv('meta_infinity') * 0.02);
   s.maxShield = p.relics.speedDemon ? 0 : Math.round(baseShieldPool * (s.pCombos.has('pc_aegis_fortress') ? 1.3 : 1) * (s.rCombos.has('rc_immortal_cannon') ? 2 : 1) * entShdMult * enShdBonus * (1 + (s.triResMult - 1) * 0.35));
+  s.reactTargetCap = 8
+    + Math.max(0, (s.enTier || 1) - 1) * 2
+    + Math.min(10, (pc.p_react_amp || 0))
+    + Math.min(6, (pc.p_status_cap || 0))
+    + (p.passives.thornsAura ? 3 : 0)
+    + (p.relics.voidPact ? 4 : 0)
+    + (p.relics.plagueCrown ? 6 : 0)
+    + ((s.setCounts.crimson_inferno || 0) >= 4 ? 4 : 0)
+    + ((s.setCounts.crimson_inferno || 0) >= 6 ? 6 : 0)
+    + ((s.setCounts.spacetime_gravity || 0) >= 4 ? 4 : 0)
+    + Math.floor(getEffMetaLv('meta_res') / 10);
   const cdSurgeDash = 1 - Math.min(0.30, diminishSum(nCdSurge, 0.08, 0.75));
   s.dashCd = Math.max(0.75, (3.2 * (1 - s.cdr)) * cdSurgeDash * (s.uniques.has('u_chrono') ? 0.6 : 1) * (p.relics.extraCore ? 1.25 : 1) * (p.relics.entropyEngine ? 1.20 : 1));
   if (p.relics.bloodOath) s.leech = 0;
@@ -4440,25 +4549,26 @@ function triggerElementalReaction(enemy, triggerType) {
     enemy.status[firstKey] = Math.max(0, fStacks - Math.min(2, fStacks));
     if (enemy.status[firstKey] <= 0 && enemy._statusOrder) enemy._statusOrder = enemy._statusOrder.filter(x => x !== firstKey);
 
-    const wetAmp = 1 + (enemy.status.wet || 0) * 0.08;
-    const curseAmp = 1 + (enemy.status.curse || 0) * 0.12;
-    const stackScale = 1 + Math.min(8, fStacks) * 0.14;
+    const curseRxAmp = 1 + (enemy.status.curse || 0) * 0.08;
+    const stackScale = 1 + Math.min(6, fStacks) * 0.10;
     const nReactAmp = (p.passiveCounts && p.passiveCounts.p_react_amp) || 0;
     const nDotRes = (p.passiveCounts && p.passiveCounts.p_dot_res) || 0;
     const nElemM = (p.passiveCounts && p.passiveCounts.p_elem_master) || 0;
     const rxHas = (k1, k2) => chosenRx.first === k1 || chosenRx.trigger === k1 || (k2 && (chosenRx.first === k2 || chosenRx.trigger === k2));
-    const passiveReactMult = (1 + diminishSum(nReactAmp, 0.28, 0.80)) * (1 + diminishSum(nDotRes, 0.22, 0.78)) * (1 + diminishSum(nElemM, 0.08, 0.80))
-      * (p.passives.shieldOverclock && p.shield > 0 ? 1.24 : 1)
-      * (p.passives.dodgeToCrit && ((p.dashAsBuff || 0) > 0 || (p.phantomReflexBuff || 0) > 0) ? 1.35 : 1)
-      * (p.passives.shockDashCd && rxHas('shock', 'wet') ? 1.30 : 1)
-      * (p.passives.hitSunder && rxHas('sunder') ? 1.25 : 1)
-      * (p.passives.burnSpread && rxHas('burn') ? 1.28 : 1)
-      * (p.passives.hitPoison && rxHas('poison') ? 1.32 : 1)
-      * (p.passives.hitBleed && rxHas('bleed') ? 1.32 : 1)
-      * (p.passives.frostVuln && rxHas('freeze', 'wet') ? 1.25 : 1);
-    const relicReactMult = (p.relics.venomHeart ? 1.30 : 1) * (p.relics.plagueCrown ? 1.35 : 1) * (p.relics.frostCore && (chosenRx.first === 'freeze' || chosenRx.trigger === 'freeze' || chosenRx.first === 'wet' || chosenRx.trigger === 'wet') ? 1.30 : 1);
-    const setReactMult = ((s.setCounts.crimson_inferno || 0) >= 4 ? 1.35 : 1) * ((s.setCounts.thunder_chain || 0) >= 4 && (chosenRx.first === 'shock' || chosenRx.trigger === 'shock' || chosenRx.first === 'wet' || chosenRx.trigger === 'wet') ? 1.25 : 1) * ((s.setCounts.spacetime_gravity || 0) >= 4 && (chosenRx.first === 'void' || chosenRx.trigger === 'void' || chosenRx.first === 'freeze' || chosenRx.trigger === 'freeze') ? 1.30 : 1);
-    const baseReactDmg = (42 + Math.pow(s.en, 0.85) * 4.4 + Math.pow(s.fp, 0.80) * 2.1) * s.statusMult * (chosenRx.mult || 1.8) * stackScale * wetAmp * curseAmp * passiveReactMult * relicReactMult * setReactMult;
+    const passiveReactAdd = diminishSum(nReactAmp, 0.24, 0.78) + diminishSum(nDotRes, 0.18, 0.76) + diminishSum(nElemM, 0.06, 0.78)
+      + (p.passives.shieldOverclock && p.shield > 0 ? 0.24 : 0)
+      + (p.passives.dodgeToCrit && ((p.dashAsBuff || 0) > 0 || (p.phantomReflexBuff || 0) > 0) ? 0.35 : 0)
+      + (p.passives.shockDashCd && rxHas('shock', 'wet') ? 0.30 : 0)
+      + (p.passives.hitSunder && rxHas('sunder') ? 0.25 : 0)
+      + (p.passives.burnSpread && rxHas('burn') ? 0.28 : 0)
+      + (p.passives.hitPoison && rxHas('poison') ? 0.32 : 0)
+      + (p.passives.hitBleed && rxHas('bleed') ? 0.32 : 0)
+      + (p.passives.frostVuln && rxHas('freeze', 'wet') ? 0.25 : 0);
+    const passiveReactMult = 1 + passiveReactAdd;
+    const relicReactMult = 1 + (p.relics.venomHeart ? 0.30 : 0) + (p.relics.plagueCrown ? 0.35 : 0) + (p.relics.frostCore && rxHas('freeze', 'wet') ? 0.30 : 0);
+    const setReactMult = 1 + ((s.setCounts.crimson_inferno || 0) >= 4 ? 0.35 : 0) + ((s.setCounts.thunder_chain || 0) >= 4 && rxHas('shock', 'wet') ? 0.25 : 0) + ((s.setCounts.spacetime_gravity || 0) >= 4 && rxHas('void', 'freeze') ? 0.30 : 0);
+    const baseReactDmg = (14 + Math.pow(s.en, 0.72) * 1.35 + Math.pow(s.fp, 0.68) * 0.65) * Math.pow(Math.max(1, s.statusMult), 0.45) * (chosenRx.mult || 1.8) * stackScale * curseRxAmp * passiveReactMult * relicReactMult * setReactMult;
+    const rxCap = s.reactTargetCap || 8;
     const rxAoeMult = (p.passives.thornsAura ? 1.20 : 1) * (p.relics.voidPact ? 1.25 : 1) * ((s.setCounts.crimson_inferno || 0) >= 6 ? 1.30 : 1);
     const rad = (chosenRx.rad || 200) * s.aoeMult * rxAoeMult;
     const src = '反应·' + chosenRx.name;
@@ -4470,7 +4580,7 @@ function triggerElementalReaction(enemy, triggerType) {
 
     const k = chosenRx.kind;
     if (k === 'blast' || k === 'cloud' || k === 'smoke' || k === 'corrupt' || k === 'bleed') {
-      aoeDamage(enemy.x, enemy.y, rad, baseReactDmg, src, chosenRx.color, chosenRx.addSt, chosenRx.addN || 1);
+      aoeDamage(enemy.x, enemy.y, rad, baseReactDmg, src, chosenRx.color, chosenRx.addSt, chosenRx.addN || 1, rxCap);
       if (k === 'smoke') { for (const o of state.enemies) if (!o.dead && dist(enemy.x, enemy.y, o.x, o.y) <= rad) { o.status.oil = Math.min(5, (o.status.oil || 0) + 2); o.statusTimers.oil = 5.0; } }
     } else if (k === 'stun_ch' || k === 'chain') {
       if (k === 'stun_ch') enemy.frozenTime = Math.max(enemy.frozenTime || 0, enemy.isBoss ? 0.35 : 0.9);
@@ -4478,13 +4588,13 @@ function triggerElementalReaction(enemy, triggerType) {
       if (chosenRx.addSt) applyStatus(enemy, chosenRx.addSt, chosenRx.addN || 1);
     } else if (k === 'shatter') {
       enemy.frozenTime = Math.max(enemy.frozenTime || 0, enemy.isBoss ? 0.5 : 1.25);
-      aoeDamage(enemy.x, enemy.y, rad, baseReactDmg, src, chosenRx.color, chosenRx.addSt, chosenRx.addN || 2);
+      aoeDamage(enemy.x, enemy.y, rad, baseReactDmg, src, chosenRx.color, chosenRx.addSt, chosenRx.addN || 2, rxCap);
     } else if (k === 'push') {
-      aoeDamage(enemy.x, enemy.y, rad, baseReactDmg, src, chosenRx.color, chosenRx.addSt, chosenRx.addN || 2);
+      aoeDamage(enemy.x, enemy.y, rad, baseReactDmg, src, chosenRx.color, chosenRx.addSt, chosenRx.addN || 2, rxCap);
       for (const o of state.enemies) if (!o.dead && !o.isBoss) { const d = dist(enemy.x, enemy.y, o.x, o.y); if (d > 1 && d <= rad) { o.x += ((o.x - enemy.x) / d) * 65; o.y += ((o.y - enemy.y) / d) * 65; } }
     } else if (k === 'pull') {
       for (const o of state.enemies) if (!o.dead && !o.isBoss) { const d = dist(enemy.x, enemy.y, o.x, o.y); if (d > 24 && d <= rad) { o.x -= ((o.x - enemy.x) / d) * Math.min(95, d * 0.45); o.y -= ((o.y - enemy.y) / d) * Math.min(95, d * 0.45); } }
-      aoeDamage(enemy.x, enemy.y, rad, baseReactDmg, src, chosenRx.color, chosenRx.addSt, chosenRx.addN || 2);
+      aoeDamage(enemy.x, enemy.y, rad, baseReactDmg, src, chosenRx.color, chosenRx.addSt, chosenRx.addN || 2, rxCap);
       if (chosenRx.id === 'rx_void_shock') fireChainLightning(enemy.x, enemy.y, baseReactDmg * 0.7, 6 + s.extraBounce, src, chosenRx.color);
     } else if (k === 'crit') {
       dealDamage(enemy, baseReactDmg * 1.25, src, { color: chosenRx.color, forceCrit: true, ignoreFront: true, isStatus: true });
@@ -4492,9 +4602,9 @@ function triggerElementalReaction(enemy, triggerType) {
       if (chosenRx.id === 'rx_bleed_freeze') enemy.frozenTime = Math.max(enemy.frozenTime || 0, enemy.isBoss ? 0.35 : 0.8);
       if (chosenRx.addSt) applyStatus(enemy, chosenRx.addSt, chosenRx.addN || 2);
     } else if (k === 'sunder') {
-      aoeDamage(enemy.x, enemy.y, rad, baseReactDmg, src, chosenRx.color, chosenRx.addSt || 'sunder', chosenRx.addN || 3);
+      aoeDamage(enemy.x, enemy.y, rad, baseReactDmg, src, chosenRx.color, chosenRx.addSt || 'sunder', chosenRx.addN || 3, rxCap);
     } else if (k === 'vamp') {
-      aoeDamage(enemy.x, enemy.y, rad, baseReactDmg, src, chosenRx.color, chosenRx.addSt, chosenRx.addN || 2);
+      aoeDamage(enemy.x, enemy.y, rad, baseReactDmg, src, chosenRx.color, chosenRx.addSt, chosenRx.addN || 2, rxCap);
       if (!p.relics.glassCannon && !p.relics.bloodOath) healPlayer(s.maxHp * 0.05);
       if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.07));
     } else if (k === 'clear') {
@@ -4502,7 +4612,7 @@ function triggerElementalReaction(enemy, triggerType) {
         const eb = state.enemyBullets[bi];
         if (dist(enemy.x, enemy.y, eb.x, eb.y) <= rad) state.enemyBullets.splice(bi, 1);
       }
-      aoeDamage(enemy.x, enemy.y, rad, baseReactDmg, src, chosenRx.color, chosenRx.addSt, chosenRx.addN || 2);
+      aoeDamage(enemy.x, enemy.y, rad, baseReactDmg, src, chosenRx.color, chosenRx.addSt, chosenRx.addN || 2, rxCap);
     }
     if (!enemy.dead && p.passives.reactAmp && Math.random() < 0.25) applyStatus(enemy, Math.random() < 0.5 ? 'void' : 'curse', 1);
     if (!enemy.dead && p.relics.plagueCrown) applyStatus(enemy, pick(['wet', 'oil', 'void', 'curse', 'burn', 'shock']), 1);
@@ -4513,9 +4623,11 @@ function triggerElementalReaction(enemy, triggerType) {
 }
 
 function applyStatus(enemy, type, stacks = 1) {
-  if (!enemy || enemy.dead) return;
+  if (!enemy || enemy.dead || (state._statusDepth || 0) >= 3) return;
   const cfg = GAME_DATA.STATUSES[type];
   if (!cfg) return;
+  state._statusDepth = (state._statusDepth || 0) + 1;
+  try {
   const p = state.player;
   const durMult = (p.stats.uniques.has('u_omni') ? 1.6 : 1) * (p.stats.traits.en1 ? 1.3 : 1) * (p.stats.rCombos.has('rc_void_plague') ? 1.35 : 1) * (type === 'sunder' && p.passives.armorShred ? 1.4 : 1);
   const maxCap = cfg.maxStacks + Math.round(diminishSum((p.passiveCounts && p.passiveCounts.p_status_cap) || 0, 2, 0.72)) + ((p.stats.setCounts.crimson_inferno || 0) >= 6 ? 3 : 0) + (p.stats.rCombos.has('rc_void_plague') ? 4 : 0) + (p.stats.traits.en4 ? 2 : 0) + Math.max(0, (p.stats.enTier || 1) - 2) * 2;
@@ -4538,7 +4650,7 @@ function applyStatus(enemy, type, stacks = 1) {
     dealDamage(enemy, dmg, '异常·碎冰爆裂', { color: '#9ef5ff', ignoreFront: true, isStatus: true });
     spawnParticles(enemy.x, enemy.y, '#7ce8ff', 12, 220);
     if (p.stats.pCombos.has('pc_elem_lord')) { for (const o of state.enemies) if (!o.dead && dist(enemy.x, enemy.y, o.x, o.y) < 160) { applyStatus(o, 'burn', 1); applyStatus(o, 'shock', 1); } }
-    if (p.stats.rCombos.has('rc_cryo_void')) aoeDamage(enemy.x, enemy.y, 165 * p.stats.aoeMult, dmg * 0.55, '秘宝组合·虚空碎冰震波', '#7ce8ff', 'freeze', 1);
+    if (p.stats.rCombos.has('rc_cryo_void') && (state._statusDepth || 0) <= 1) aoeDamage(enemy.x, enemy.y, 165 * p.stats.aoeMult, dmg * 0.55, '秘宝组合·虚空碎冰震波', '#7ce8ff', 'freeze', 1);
     if (p.passives.shatterSpread && Math.random() < 0.4) { for (const o of state.enemies) if (!o.dead && o !== enemy && dist(enemy.x, enemy.y, o.x, o.y) < 150) o.status.freeze = Math.min(4, (o.status.freeze || 0) + 2); }
     if (p.weapons.seeker_swarm && p.weapons.seeker_swarm.evo6 === 'cryo_swarm') {
       for (let i = 0; i < 4; i++) spawnSeekerMissile(enemy.x, enemy.y, 20 * p.stats.dmgMult, '追踪蜂群', false, true);
@@ -4549,6 +4661,7 @@ function applyStatus(enemy, type, stacks = 1) {
     enemy.zeusCd = 2.2;
     aoeDamage(enemy.x, enemy.y, 130 * p.stats.aoeMult, (p.stats.en * 3.2 + 45) * p.stats.statusMult, '暗金·宙斯天罚', '#00e5ff', 'sunder', 2);
   }
+  } finally { state._statusDepth = Math.max(0, (state._statusDepth || 1) - 1); }
 }
 
 function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
@@ -4845,14 +4958,25 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
   } finally { state._dmgDepth = Math.max(0, state._dmgDepth - 1); }
 }
 
-function aoeDamage(x, y, radius, dmg, source, color, statusType = null, statusStacks = 1) {
+function aoeDamage(x, y, radius, dmg, source, color, statusType = null, statusStacks = 1, maxTargets = 0) {
   if (state.zones.length < 80) state.zones.push({ kind: 'ring', x, y, r: radius, color, life: 0.28, maxLife: 0.28 });
-  for (const e of state.enemies) {
+  const isStAoe = typeof source === 'string' && (source.startsWith('反应·') || source.startsWith('异常·') || source.startsWith('秘宝组合·') || source.startsWith('被动·') || source.startsWith('暗金·'));
+  const hits = [];
+  forEachEnemyNear(x, y, radius, (e) => {
+    const dx = e.x - x, dy = e.y - y;
+    const rr = radius + e.r;
+    const d2 = dx * dx + dy * dy;
+    if (d2 <= rr * rr) hits.push({ e, d2, prio: e.isBoss ? 2 : (e.isElite ? 1 : 0) });
+  });
+  if (maxTargets > 0 && hits.length > maxTargets) {
+    hits.sort((a, b) => (b.prio - a.prio) || (a.d2 - b.d2));
+    hits.length = maxTargets;
+  }
+  for (let i = 0, n = hits.length; i < n; i++) {
+    const e = hits[i].e;
     if (e.dead) continue;
-    if (dist(x, y, e.x, e.y) <= radius + e.r) {
-      dealDamage(e, dmg, source, { color, ignoreFront: true });
-      if (statusType) applyStatus(e, statusType, statusStacks);
-    }
+    dealDamage(e, dmg, source, { color, ignoreFront: true, isStatus: isStAoe });
+    if (statusType && !e.dead) applyStatus(e, statusType, statusStacks);
   }
 }
 
@@ -4863,12 +4987,7 @@ function fireChainLightning(startX, startY, dmg, bounces, source, color, weaponS
   const range = 350 * state.player.stats.aoeMult;
 
   for (let b = 0; b < bounces; b++) {
-    let best = null, bestD = range;
-    for (const e of state.enemies) {
-      if (e.dead || hitSet.has(e)) continue;
-      const d = dist(cx, cy, e.x, e.y);
-      if (d < bestD) { bestD = d; best = e; }
-    }
+    const best = findNearestEnemyGrid(cx, cy, range, hitSet);
     if (!best) break;
     hitSet.add(best);
     state.beams.push({ x1: cx, y1: cy, x2: best.x, y2: best.y, color, life: 0.18, maxLife: 0.18, w: 2.6, zig: true });
@@ -4899,12 +5018,7 @@ function firePrismLaser(startX, startY, dmg, bounces, weaponState, isSub = false
   const color = isSub ? '#7ce8ff' : '#00ffd5';
 
   for (let b = 0; b < bounces; b++) {
-    let best = null, bestD = range;
-    for (const e of state.enemies) {
-      if (e.dead || hitSet.has(e)) continue;
-      const d = dist(cx, cy, e.x, e.y);
-      if (d < bestD) { bestD = d; best = e; }
-    }
+    const best = findNearestEnemyGrid(cx, cy, range, hitSet);
     if (!best) break;
     hitSet.add(best);
     lastTarget = best;
@@ -4959,23 +5073,12 @@ function spawnBlackHole(x, y, radius, duration, tickDmg, source, weaponState = n
 }
 
 function findNearestEnemy(x, y, maxDist = Infinity) {
-  let best = null, bestD = maxDist;
-  for (const e of state.enemies) {
-    if (e.dead) continue;
-    const d = dist(x, y, e.x, e.y);
-    if (d < bestD) { bestD = d; best = e; }
-  }
-  return best;
+  return findNearestEnemyGrid(x, y, maxDist);
 }
 function getAimAngle() {
   const p = state.player;
   if (!state.autoAim) return angleTo(p.x, p.y, state.input.mouseWorldX, state.input.mouseWorldY);
-  let best = null, bestD = 900;
-  for (const e of state.enemies) {
-    if (e.dead) continue;
-    const d = dist(p.x, p.y, e.x, e.y);
-    if (d < bestD) { bestD = d; best = e; }
-  }
+  const best = findNearestEnemyGrid(p.x, p.y, 900);
   return best ? angleTo(p.x, p.y, best.x, best.y) : p.facing;
 }
 
@@ -6791,7 +6894,13 @@ function killEnemy(e) {
 
 function updateEnemies(dt) {
   const p = state.player;
-  const hasteSources = state.enemies.filter(a => !a.dead && (a.isBoss ? a.eSkills : a.skills)?.includes('haste_aura'));
+  const px = p.x, py = p.y;
+  const hasteSources = [];
+  for (let i = 0, n = state.enemies.length; i < n; i++) {
+    const a = state.enemies[i];
+    if (!a.dead && (a.isBoss ? a.eSkills : a.skills)?.includes('haste_aura')) hasteSources.push(a);
+  }
+  const hasHaste = hasteSources.length > 0;
   for (let i = state.enemies.length - 1; i >= 0; i--) {
     const e = state.enemies[i];
     if (e.dead) { state.enemies.splice(i, 1); continue; }
@@ -6800,7 +6909,7 @@ function updateEnemies(dt) {
     if (e.zeusCd > 0) e.zeusCd -= dt;
     if (e._reactCd > 0) e._reactCd -= dt;
 
-    for (const k of Object.keys(e.statusTimers)) {
+    for (const k in e.statusTimers) {
       e.statusTimers[k] -= dt;
       if (e.statusTimers[k] <= 0) { delete e.statusTimers[k]; e.status[k] = 0; if (e._statusOrder) e._statusOrder = e._statusOrder.filter(x => x !== k); }
     }
@@ -6842,11 +6951,12 @@ function updateEnemies(dt) {
     // YouTD 怪物多技能系统生效
     const eSk = e.isBoss ? (e.eSkills || []) : (e.skills || []);
     if (e.blinkCd > 0) e.blinkCd -= dt;
+    if (e.ironSkinBuff > 0) e.ironSkinBuff = Math.max(0, e.ironSkinBuff - dt);
+    if (eSk.length > 0) {
     if (eSk.includes('regen_shell')) {
       const poisonCut = e.status.poison ? Math.max(0.15, 1 - e.status.poison * 0.18) : 1;
       e.hp = Math.min(e.maxHp, e.hp + e.maxHp * (e.isBoss ? 0.012 : 0.022) * poisonCut * dt);
     }
-    if (e.ironSkinBuff > 0) e.ironSkinBuff = Math.max(0, e.ironSkinBuff - dt);
     if (eSk.includes('frost_armor')) {
       e.skillCd = (e.skillCd || 0) - dt;
       if (e.skillCd <= 0) { e.skillCd = e.isBoss ? 8.0 : 6.5; if (!(e.status.curse > 0)) e.shield = Math.min(e.maxHp * 0.35, e.shield + e.maxHp * (e.isBoss ? 0.08 : 0.12)); }
@@ -6929,6 +7039,8 @@ function updateEnemies(dt) {
       }
     }
 
+    }
+    if (e.affixes.length > 0) {
     if (e.affixes.includes('shield') && e.shield < e.maxShield) e.shield = Math.min(e.maxShield, e.shield + e.maxShield * 0.04 * dt);
     if (e.affixes.includes('thorns')) {
       e.thornsTimer -= dt;
@@ -6939,17 +7051,20 @@ function updateEnemies(dt) {
       if (e.bwCd <= 0) {
         e.bwCd = 6.0;
         state.zones.push({ kind: 'ring', x: e.x, y: e.y, r: 180, color: '#38b6ff', life: 0.35, maxLife: 0.35 });
-        for (const ally of state.enemies) {
-          if (!ally.dead && dist(e.x, e.y, ally.x, ally.y) <= 180) {
+        forEachEnemyNear(e.x, e.y, 180, (ally) => {
+          const adx = ally.x - e.x, ady = ally.y - e.y;
+          if (adx * adx + ady * ady <= 32400) {
             const cap = Math.round(ally.maxHp * 0.45);
             ally.maxShield = Math.max(ally.maxShield || 0, cap);
             ally.shield = Math.min(ally.maxShield, (ally.shield || 0) + Math.round(ally.maxHp * 0.10));
           }
-        }
+        });
       }
     }
+    }
 
-    const d = dist(e.x, e.y, p.x, p.y);
+    const dxp = px - e.x, dyp = py - e.y;
+    const d = Math.sqrt(dxp * dxp + dyp * dyp);
     const ang = angleTo(e.x, e.y, p.x, p.y);
     e.facing = ang;
 
@@ -6957,7 +7072,13 @@ function updateEnemies(dt) {
     const slowMult = Math.max(0.28, 1 - (e.status.freeze || 0) * 0.11 - (e.status.oil || 0) * 0.14);
     const lowHpFrenzy = (e.hp < e.maxHp * 0.5 && (e.affixes.includes('frenzy') || state.stageMods.vampFrenzy)) ? 1.35 : 1;
     let auraSpd = 1;
-    if (hasteSources.length && hasteSources.some(a => dist(e.x, e.y, a.x, a.y) < 190)) auraSpd = 1.25;
+    if (hasHaste) {
+      for (let hi = 0, hn = hasteSources.length; hi < hn; hi++) {
+        const a = hasteSources[hi];
+        const hdx = a.x - e.x, hdy = a.y - e.y;
+        if (hdx * hdx + hdy * hdy < 36100) { auraSpd = 1.25; break; }
+      }
+    }
     const spd = e.spd * slowMult * lowHpFrenzy * auraSpd;
 
     if (e.telegraph) {
@@ -7003,9 +7124,10 @@ function updateEnemies(dt) {
       if (e.aiTimer <= 0) {
         e.aiTimer = 2.5;
         state.zones.push({ kind: 'ring', x: e.x, y: e.y, r: 185, color: '#00ff9d', life: 0.35, maxLife: 0.35 });
-        for (const ally of state.enemies) {
-          if (!ally.dead && dist(e.x, e.y, ally.x, ally.y) <= 185) { const hCut = ally.status.poison > 0 ? 0.4 : 1; ally.hp = Math.min(ally.maxHp, ally.hp + ally.maxHp * 0.14 * hCut); }
-        }
+        forEachEnemyNear(e.x, e.y, 185, (ally) => {
+          const adx = ally.x - e.x, ady = ally.y - e.y;
+          if (adx * adx + ady * ady <= 34225) { const hCut = ally.status.poison > 0 ? 0.4 : 1; ally.hp = Math.min(ally.maxHp, ally.hp + ally.maxHp * 0.14 * hCut); }
+        });
       }
     } else {
       if (e.affixes.includes('dash_lock')) {
@@ -7258,11 +7380,12 @@ function updateProjectiles(dt) {
     if (pr.life <= 0) { state.projectiles.splice(i, 1); continue; }
 
     if (pr.kind === 'seeker') {
-      let best = null, bestD = 750;
-      for (const e of state.enemies) {
-        if (e.dead) continue;
-        const d = dist(pr.x, pr.y, e.x, e.y) * (e.isElite ? 0.75 : 1);
-        if (d < bestD) { bestD = d; best = e; }
+      pr._retargetCd = (pr._retargetCd || 0) - dt;
+      let best = pr._target;
+      if (!best || best.dead || pr._retargetCd <= 0) {
+        best = findNearestEnemyGrid(pr.x, pr.y, 750, null, 0.75);
+        pr._target = best;
+        pr._retargetCd = 0.14;
       }
       if (best) {
         const desired = angleTo(pr.x, pr.y, best.x, best.y);
@@ -7295,17 +7418,26 @@ function updateProjectiles(dt) {
         if (dist(pr.x, pr.y, p.x, p.y) < 28) { pr.life = 0; }
       }
       if (pr.weaponState?.evo3 === 'magnet_saw') {
-        for (const en of state.enemies) if (!en.dead && !en.isBoss && dist(pr.x, pr.y, en.x, en.y) < 110) {
-          const pa = angleTo(en.x, en.y, pr.x, pr.y); en.x += Math.cos(pa) * 90 * dt; en.y += Math.sin(pa) * 90 * dt;
-        }
+        forEachEnemyNear(pr.x, pr.y, 110, (en) => {
+          if (en.isBoss) return;
+          const mdx = pr.x - en.x, mdy = pr.y - en.y;
+          const md2 = mdx * mdx + mdy * mdy;
+          if (md2 > 1 && md2 < 12100) {
+            const inv = 90 * dt / Math.sqrt(md2);
+            en.x += mdx * inv; en.y += mdy * inv;
+          }
+        });
       }
     }
     pr.x += pr.vx * dt; pr.y += pr.vy * dt;
 
-    for (const e of state.enemies) {
-      if (e.dead || (pr.hitSet && pr.hitSet.has(e))) continue;
-      if (dist(pr.x, pr.y, e.x, e.y) <= pr.r + e.r) {
-        if ((e.isBoss ? e.eSkills : e.skills)?.includes('evade_step') && Math.random() < 0.15) { if (pr.hitSet) pr.hitSet.add(e); continue; }
+    let projDead = false;
+    forEachEnemyNear(pr.x, pr.y, pr.r, (e) => {
+      if (pr.hitSet && pr.hitSet.has(e)) return;
+      const dx = e.x - pr.x, dy = e.y - pr.y;
+      const rr = pr.r + e.r;
+      if (dx * dx + dy * dy <= rr * rr) {
+        if ((e.isBoss ? e.eSkills : e.skills)?.includes('evade_step') && Math.random() < 0.15) { if (pr.hitSet) pr.hitSet.add(e); return; }
         if (pr.hitSet) pr.hitSet.add(e);
         const w = pr.weaponState;
         const pierceMult = (p.passives.pierceBoost && pr.hitSet) ? (1 + (pr.hitSet.size - 1) * 0.28 * (p.stats.fpLink || 1)) : 1;
@@ -7382,13 +7514,14 @@ function updateProjectiles(dt) {
           if (w && w.evo6 === 'brood_split' && !pr.isSplit) {
             for (let k = 0; k < 2; k++) state.projectiles.push({ kind: 'seeker', x: pr.x, y: pr.y, vx: rand(-300, 300), vy: rand(-300, 300), speed: 600, dmg: pr.dmg * 0.5, source: pr.source, r: 3.5, color: '#00ff9d', life: 1.6, pierce: 0, isSplit: true });
           }
-          if (w && w.evo3 === 'hunter_killer' && e.dead) { pr.life = 1.5; continue; }
+          if (w && w.evo3 === 'hunter_killer' && e.dead) { pr.life = 1.5; return; }
         }
 
         if (pr.pierce > 0) pr.pierce--;
-        else { state.projectiles.splice(i, 1); break; }
+        else { projDead = true; return false; }
       }
-    }
+    });
+    if (projDead) state.projectiles.splice(i, 1);
   }
 
   for (let i = state.enemyBullets.length - 1; i >= 0; i--) {
@@ -7413,7 +7546,7 @@ function updateZonesAndPickups(dt) {
     z.life -= dt;
     if (z.kind === 'friendly_poison') {
       z.tick -= dt;
-      if (z.tick <= 0) { z.tick = 0.5; for (const en of state.enemies) if (!en.dead && dist(z.x, z.y, en.x, en.y) <= z.r + en.r) { dealDamage(en, z.dmg, '腐蚀毒炮', { color: '#70e000', ignoreFront: true }); applyStatus(en, 'poison', 1); applyStatus(en, 'sunder', 1); } }
+      if (z.tick <= 0) { z.tick = 0.5; forEachEnemyNear(z.x, z.y, z.r, (en) => { const dx = en.x - z.x, dy = en.y - z.y, rr = z.r + en.r; if (dx * dx + dy * dy <= rr * rr) { dealDamage(en, z.dmg, '腐蚀毒炮', { color: '#70e000', ignoreFront: true }); applyStatus(en, 'poison', 1); applyStatus(en, 'sunder', 1); } }); }
     } else if (z.kind === 'enemy_poison') {
       z.tick -= dt;
       if (z.tick <= 0) { z.tick = 0.5; if (dist(z.x, z.y, p.x, p.y) <= z.r + p.r) { const dotMult = Math.pow(0.75, p.passives.dotResStacks || 0); damagePlayer(Math.max(1, Math.round(8 * getStageDmgScale() * dotMult)), null, '怪物毒雾池'); } }
@@ -7422,31 +7555,33 @@ function updateZonesAndPickups(dt) {
       if (z.tickTimer <= 0) {
         z.tickTimer = 0.45;
         let fired = 0;
-        for (const e of state.enemies) {
-          if (e.dead || dist(z.x, z.y, e.x, e.y) > 320) continue;
+        forEachEnemyNear(z.x, z.y, 320, (e) => {
+          const dx = e.x - z.x, dy = e.y - z.y;
+          if (dx * dx + dy * dy > 102400) return;
           state.beams.push({ x1: z.x, y1: z.y, x2: e.x, y2: e.y, color: '#00ffd5', life: 0.14, maxLife: 0.14, w: 2.5 });
           dealDamage(e, z.dmg, '棱镜折射激光', { color: '#00ffd5', ignoreFront: true });
-          if (++fired >= 3) break;
-        }
+          if (++fired >= 3) return false;
+        });
       }
     } else if (z.kind === 'blackhole') {
       blackholes.push(z);
       z.tickTimer -= dt;
       const pullStr = (z.weaponState && z.weaponState.evo3 === 'execute_pull') ? 360 : 225;
-      for (const e of state.enemies) {
-        if (e.dead) continue;
-        const d = dist(z.x, z.y, e.x, e.y);
-        if (d <= z.r * 1.35 && d > 8) {
-          const a = angleTo(e.x, e.y, z.x, z.y);
-          const mult = e.isBoss ? 0.18 : 1;
-          e.x += Math.cos(a) * pullStr * mult * dt; e.y += Math.sin(a) * pullStr * mult * dt;
+      const pullRad = z.r * 1.35, pullRad2 = pullRad * pullRad;
+      forEachEnemyNear(z.x, z.y, pullRad, (e) => {
+        const dx = z.x - e.x, dy = z.y - e.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 <= pullRad2 && d2 > 64) {
+          const inv = (pullStr * (e.isBoss ? 0.18 : 1) * dt) / Math.sqrt(d2);
+          e.x += dx * inv; e.y += dy * inv;
         }
-      }
+      });
       if (z.tickTimer <= 0) {
         z.tickTimer = 0.32;
         let cnt = 0;
-        for (const e of state.enemies) {
-          if (e.dead || dist(z.x, z.y, e.x, e.y) > z.r + e.r) continue;
+        forEachEnemyNear(z.x, z.y, z.r, (e) => {
+          const dx = e.x - z.x, dy = e.y - z.y, rr = z.r + e.r;
+          if (dx * dx + dy * dy > rr * rr) return;
           cnt++;
           const crushMult = (z.weaponState && z.weaponState.evo3 === 'gravity_crush' && (e.isElite || e.isBoss)) ? 1.65 : 1;
           dealDamage(e, z.tickDmg * crushMult, z.source, { color: z.color, ignoreFront: true });
@@ -7459,7 +7594,7 @@ function updateZonesAndPickups(dt) {
               if (!p.relics.bloodOath) healPlayer(3);
             }
           }
-        }
+        });
         z.pulledCount = Math.max(z.pulledCount, cnt);
         if (z.weaponState && z.weaponState.evo6 === 'abyss_rift' && state.enemies.length > 0) spawnSeekerMissile(z.x, z.y, z.tickDmg * 1.4, z.source);
         if (z.weaponState && z.weaponState.evo9 === 'quasar_burst') { const qa = state.time * 3; const qx = z.x + Math.cos(qa)*340, qy = z.y + Math.sin(qa)*340; state.beams.push({ x1: z.x, y1: z.y, x2: qx, y2: qy, color: '#d896ff', life: 0.2, maxLife: 0.2, w: 6 }); for (const en of state.enemies) if (!en.dead && pointToSegDist(en.x, en.y, z.x, z.y, qx, qy) <= en.r + 14) dealDamage(en, z.tickDmg * 1.8, z.source, { color: '#d896ff', ignoreFront: true }); }
@@ -7815,6 +7950,10 @@ const BIOME_PALETTES = [
 ];
 
 let _biomeGradCache = { idx: -1, w: 0, h: 0, grad: null };
+let _nebulaGradCache = { idx: -1, w: 0, h: 0, grad: null };
+let _vigGradCache = { w: 0, h: 0, grad: null };
+let _poisonUnitGrad = null;
+const _ENEMY_DOT_KEYS = ['burn', 'shock', 'freeze', 'sunder', 'poison', 'bleed'];
 function getBiomePalette() {
   const idx = Math.floor((Math.max(1, state.stage || 1) - 1) / 5) % BIOME_PALETTES.length;
   return { idx, pal: BIOME_PALETTES[idx] };
@@ -8050,11 +8189,12 @@ function render() {
     ctx.drawImage(nebulaImg, (W - nw) * 0.5 + ox, (H - nh) * 0.5 + oy, nw, nh);
     ctx.restore();
   } else {
-    ctx.save();
-    const ng = ctx.createRadialGradient(W * 0.25, H * 0.3, 10, W * 0.25, H * 0.3, Math.max(W, H) * 0.42);
-    ng.addColorStop(0, biome.glow); ng.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = ng; ctx.fillRect(0, 0, W, H);
-    ctx.restore();
+    if (_nebulaGradCache.idx !== biomeIdx || _nebulaGradCache.w !== W || _nebulaGradCache.h !== H) {
+      const ng = ctx.createRadialGradient(W * 0.25, H * 0.3, 10, W * 0.25, H * 0.3, Math.max(W, H) * 0.42);
+      ng.addColorStop(0, biome.glow); ng.addColorStop(1, 'rgba(0,0,0,0)');
+      _nebulaGradCache = { idx: biomeIdx, w: W, h: H, grad: ng };
+    }
+    ctx.fillStyle = _nebulaGradCache.grad; ctx.fillRect(0, 0, W, H);
   }
 
   // 2. 双层深空视差星尘（远景微星 + 近景能量尘）
@@ -8133,7 +8273,14 @@ function render() {
 
   // 4. 地面领域 / 冲击波 / 斩击 / 棱镜水晶
   const prismSprite = ART_ENGINE.get('prism_crystal');
+  const cullW = halfW + 95, cullH = halfH + 95;
+  if (!_poisonUnitGrad) {
+    _poisonUnitGrad = ctx.createRadialGradient(0, 0, 0.1, 0, 0, 1);
+    _poisonUnitGrad.addColorStop(0, 'rgba(112, 224, 0, 0.24)');
+    _poisonUnitGrad.addColorStop(1, 'rgba(112, 224, 0, 0.05)');
+  }
   for (const z of state.zones) {
+    if (Math.abs(z.x - state.cam.x) > cullW + (z.r || 60) || Math.abs(z.y - state.cam.y) > cullH + (z.r || 60)) continue;
     if (z.kind === 'blackhole') {
       ctx.save();
       const g = ctx.createRadialGradient(z.x, z.y, 4, z.x, z.y, z.r);
@@ -8151,10 +8298,12 @@ function render() {
       ctx.beginPath(); ctx.arc(0, 0, z.r * 0.42, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     } else if (z.kind === 'friendly_poison') {
-      const g = ctx.createRadialGradient(z.x, z.y, z.r * 0.1, z.x, z.y, z.r);
-      g.addColorStop(0, 'rgba(112, 224, 0, 0.24)'); g.addColorStop(1, 'rgba(112, 224, 0, 0.05)');
-      ctx.fillStyle = g; ctx.strokeStyle = 'rgba(112, 224, 0, 0.72)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.save(); ctx.translate(z.x, z.y); ctx.scale(z.r, z.r);
+      ctx.fillStyle = _poisonUnitGrad;
+      ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(112, 224, 0, 0.72)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.stroke();
     } else if (z.kind === 'enemy_poison') {
       ctx.save();
       ctx.fillStyle = 'rgba(255, 51, 85, 0.16)'; ctx.strokeStyle = '#ff3355'; ctx.lineWidth = 2.8; ctx.setLineDash([8, 5]);
@@ -8209,7 +8358,6 @@ function render() {
   const pkRevive = ART_ENGINE.get('pickup_revive');
   const pkShield = ART_ENGINE.get('pickup_shield');
   const pkGear = ART_ENGINE.get('pickup_gear');
-  const cullW = halfW + 95, cullH = halfH + 95;
 
   for (const pk of state.pickups) {
     if (pk.kind !== 'gear' && (Math.abs(pk.x - state.cam.x) > cullW || Math.abs(pk.y - state.cam.y) > cullH)) continue;
@@ -8493,7 +8641,7 @@ function render() {
       }
     }
     let dotX = e.x - 12;
-    for (const st of ['burn', 'shock', 'freeze', 'sunder', 'poison', 'bleed']) {
+    for (let di = 0; di < 6; di++) { const st = _ENEMY_DOT_KEYS[di];
       if (e.status[st] > 0) {
         ctx.fillStyle = GAME_DATA.STATUSES[st].color;
         ctx.beginPath(); ctx.arc(dotX, e.y + e.r + 8, 3.6, 0, Math.PI * 2); ctx.fill();
@@ -8767,6 +8915,7 @@ function render() {
   }
   // 发光火花粒子
   for (const pt of state.particles) {
+    if (Math.abs(pt.x - state.cam.x) > cullW || Math.abs(pt.y - state.cam.y) > cullH) continue;
     ctx.fillStyle = pt.color; ctx.globalAlpha = clamp(pt.life * 2.2, 0, 1);
     const pr = Math.max(1.3, pt.r * 0.72);
     ctx.beginPath(); ctx.arc(pt.x, pt.y, pr, 0, Math.PI * 2); ctx.fill();
@@ -8776,6 +8925,7 @@ function render() {
   // 12. 清晰描边伤害飘字
   ctx.globalAlpha = 1; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
   for (const tx of state.texts) {
+    if (Math.abs(tx.x - state.cam.x) > cullW || Math.abs(tx.y - state.cam.y) > cullH) continue;
     ctx.font = `900 ${tx.size}px system-ui, sans-serif`;
     ctx.globalAlpha = clamp(tx.life * 2.1, 0, 1);
     ctx.strokeStyle = 'rgba(4, 8, 18, 0.92)'; ctx.lineWidth = 3.2;
@@ -8791,11 +8941,15 @@ function render() {
   const lowHpRatio = (!p.relics.glassCannon && p.stats && p.stats.maxHp > 0) ? (p.hp / p.stats.maxHp) : 1;
   const vigAlpha = Math.max(state.dmgFlash || 0, lowHpRatio < 0.30 ? (0.14 + Math.sin(state.time * 6) * 0.08) : 0);
   if (vigAlpha > 0.01) {
+    if (_vigGradCache.w !== W || _vigGradCache.h !== H) {
+      const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.28, W / 2, H / 2, Math.max(W, H) * 0.65);
+      vg.addColorStop(0, 'rgba(255,30,65,0)');
+      vg.addColorStop(1, 'rgba(255,30,65,1)');
+      _vigGradCache = { w: W, h: H, grad: vg };
+    }
     ctx.save();
-    const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.28, W / 2, H / 2, Math.max(W, H) * 0.65);
-    vg.addColorStop(0, 'rgba(255,30,65,0)');
-    vg.addColorStop(1, `rgba(255,30,65,${clamp(vigAlpha, 0, 0.54).toFixed(2)})`);
-    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = clamp(vigAlpha, 0, 0.54);
+    ctx.fillStyle = _vigGradCache.grad; ctx.fillRect(0, 0, W, H);
     ctx.restore();
   }
 
@@ -8995,7 +9149,7 @@ function updatePlayer(dt) {
     if (p.shdBarrierCd <= 0) {
       const imm = p.stats.pCombos.has('pc_immortal_protocol');
       p.shdBarrierCd = imm ? 4.5 : 6.0;
-      p.shield = Math.min(p.stats.maxShield, p.shield + Math.round(p.stats.maxShield * 0.24));
+      p.shield = Math.min(p.stats.maxShield, p.shield + Math.round(p.stats.maxShield * 0.18));
       if (imm) { healPlayer(p.stats.maxHp * 0.12); p.immortalDrTimer = 2.0; recalcPlayerStats(); }
       state.enemyBullets = state.enemyBullets.filter(b => dist(p.x, p.y, b.x, b.y) > 220);
       const catSt = pick(['wet', 'oil', 'void', 'curse']);
@@ -9010,7 +9164,7 @@ function updatePlayer(dt) {
   }
   if (p.secondWindCd > 0) p.secondWindCd = Math.max(0, p.secondWindCd - dt);
   if (p.passives.killShield && !p.relics.speedDemon) { p._killShdTick = (p._killShdTick || 0) - dt; if (p._killShdTick <= 0) { p._killShdTick = 4.0; p.shield = Math.min(p.stats.maxShield, p.shield + Math.round(p.stats.fp * 0.25 + p.stats.maxShield * 0.12)); } }
-  if (p.passives.vampAura) { p.vampAuraTimer -= dt; if (p.vampAuraTimer <= 0 && state.enemies.length > 0) { p.vampAuraTimer = 2.5; aoeDamage(p.x, p.y, 260 * p.stats.aoeMult, (48 + p.stats.en * 1.8) * p.stats.dmgMult, '深渊血盾虹吸', '#ff3355', 'bleed', 2); for (const e of state.enemies) if (!e.dead && dist(p.x, p.y, e.x, e.y) <= 260 * p.stats.aoeMult) applyStatus(e, 'curse', 1); healPlayer(p.stats.maxHp * 0.12); if (!p.relics.speedDemon) p.shield = Math.min(p.stats.maxShield, p.shield + Math.round(p.stats.maxShield * 0.10)); } }
+  if (p.passives.vampAura) { p.vampAuraTimer -= dt; if (p.vampAuraTimer <= 0 && state.enemies.length > 0) { p.vampAuraTimer = 2.5; aoeDamage(p.x, p.y, 260 * p.stats.aoeMult, (48 + p.stats.en * 1.8) * p.stats.dmgMult, '深渊血盾虹吸', '#ff3355', 'bleed', 2); for (const e of state.enemies) if (!e.dead && dist(p.x, p.y, e.x, e.y) <= 260 * p.stats.aoeMult) applyStatus(e, 'curse', 1); healPlayer(p.stats.maxHp * 0.08); if (!p.relics.speedDemon) p.shield = Math.min(p.stats.maxShield, p.shield + Math.round(p.stats.maxShield * 0.06)); } }
   if (p.stats.traits.en3) { p.enPulseTimer = (p.enPulseTimer || 0) - dt; if (p.enPulseTimer <= 0 && state.enemies.length > 0) { p.enPulseTimer = p.stats.traits.en5 ? 3.0 : 4.0; aoeDamage(p.x, p.y, (p.stats.traits.en5 ? 340 : 260) * p.stats.aoeMult, (p.stats.traits.en5 ? 55 : 28) * p.stats.statusMult * (p.stats.en5ComboMult || 1), p.stats.traits.en5 ? '异能5阶·奇点共鸣脉冲' : '异能特性·共鸣脉冲', '#c77dff', 'shock', p.stats.traits.en5 ? 2 : 1); } }
   if (state.streakBuffTimer > 0) { state.streakBuffTimer -= dt; if (state.streakBuffTimer <= 0) recalcPlayerStats(); }
   if (state.beaconCritTimer > 0) { state.beaconCritTimer -= dt; if (state.beaconCritTimer <= 0) recalcPlayerStats(); }
@@ -9296,13 +9450,15 @@ function gameLoop(ts) {
       for (let st = 0; st < steps; st++) {
         if (state.mode !== 'play') break;
         state.time += dt;
+        rebuildEnemyGrid();
         updatePlayer(dt);
         updateWeapons(dt);
         updateCombos(dt);
         updateSpawner(dt);
         updateChallenge(dt);
-      updateMapEvents(dt);
+        updateMapEvents(dt);
         updateEnemies(dt);
+        rebuildEnemyGrid();
         updateProjectiles(dt);
         updateZonesAndPickups(dt);
         if (state.bossDefeated && state.settings.marketDelay > 0 && state.marketAutoTimer > 0) {
@@ -11117,7 +11273,7 @@ function renderBuildHtml() {
           <b class="st-fp">火力 ${s.fp}</b>（伤害 x${s.dmgMult.toFixed(2)} · 暴伤 ${Math.round(s.critMult * 100)}% · 破甲 ${Math.round(s.armorPen * 100)}%）<br>
           <b class="st-ag">迅捷 ${s.ag}</b>（攻速 x${s.atkSpeed.toFixed(2)} · 暴击 ${s.critRate.toFixed(1)}%${s.overflowCrit > 0 ? ` 溢出+${s.overflowCrit.toFixed(1)}%` : ''} · 闪避 ${s.dodge.toFixed(1)}%）<br>
           <b class="st-en">异能 ${s.en}</b>（范围 x${s.aoeMult.toFixed(2)} · 冷却 -${Math.round(s.cdr * 100)}% · 异常 x${s.statusMult.toFixed(2)}）<br>
-          全局减伤 <b>${(s.damageReduction * 100).toFixed(1)}%</b>(当前软上限${Math.round(Math.min(80, 65 + capT * 2.5))}%) · 护盾上限 ${s.maxShield} · 上限阶位 T${capT}（每5关开放） · 试炼印记 x${state.trialMarks}<br>掉宝倍率 x${sm.lootRate.toFixed(2)}(上限${(2.6 + capT * 0.45 + (state.allPickCount > 0 ? 0.4 : 0)).toFixed(2)}x) · 金币倍率 x${sm.goldMult.toFixed(2)}(上限${(2.0 + capT * 0.55 + (state.allPickCount > 0 ? 0.35 : 0)).toFixed(2)}x) · 击杀叠火 ${p.killFpStacks}/${killFpCap}
+          全局减伤 <b>${(s.damageReduction * 100).toFixed(1)}%</b>(当前软上限${Math.round(Math.min(80, 65 + capT * 2.5))}%) · 护盾上限 ${s.maxShield} · 元素反应上限 <b>${s.reactTargetCap || 8}目标</b> · 上限阶位 T${capT}（每5关开放） · 试炼印记 x${state.trialMarks}<br>掉宝倍率 x${sm.lootRate.toFixed(2)}(上限${(2.6 + capT * 0.45 + (state.allPickCount > 0 ? 0.4 : 0)).toFixed(2)}x) · 金币倍率 x${sm.goldMult.toFixed(2)}(上限${(2.0 + capT * 0.55 + (state.allPickCount > 0 ? 0.35 : 0)).toFixed(2)}x) · 击杀叠火 ${p.killFpStacks}/${killFpCap}
         </div>
       </div>
       <div class="card card-static">
@@ -12104,9 +12260,10 @@ document.addEventListener('visibilitychange', () => {
       for (let i = 0; i < simSteps && state.mode === 'play'; i++) {
         const dt = 0.05;
         state.time += dt;
+        rebuildEnemyGrid();
         updatePlayer(dt); updateWeapons(dt); updateCombos(dt);
         updateSpawner(dt); updateChallenge(dt); updateMapEvents(dt);
-        updateEnemies(dt); updateProjectiles(dt); updateZonesAndPickups(dt);
+        updateEnemies(dt); rebuildEnemyGrid(); updateProjectiles(dt); updateZonesAndPickups(dt);
       }
       const extraSec = Math.max(0, awaySec - simSteps * 0.05);
       if (extraSec > 3 && state.mode === 'play' && !state.bossSpawned) {
