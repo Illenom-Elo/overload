@@ -4809,7 +4809,7 @@ function emitTrigger(hook, ctxData = {}) {
     if (p.passives.shdLeech && !p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.max(5, Math.round(s.maxShield * 0.03)));
     if (p.passives.killShield && state.kills % 5 === 0 && !p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.fp * 0.25 + s.maxShield * 0.12));
     if (s.uniques.has('u_reaper_chip') && t && (t.isElite || t.isBoss) && !p.relics.speedDemon) { p.shield = Math.min(s.maxShield, p.shield + Math.max(20, Math.round(s.maxShield * 0.12))); p.reaperCritReady = true; }
-    if (t && t.status.burn > 0 && p.passives.burnSpread) { aoeDamage(t.x, t.y, 130 * s.aoeMult, (18 + t.status.burn * 10) * s.statusMult, '被动·烈焰蔓延爆裂', '#ff6b2b', 'burn', 1); let sc=0; for (const o of state.enemies) if (!o.dead && o!==t && dist(t.x,t.y,o.x,o.y)<200) { applyStatus(o, 'burn', Math.max(1, Math.floor(t.status.burn/2))); if (s.pCombos.has('pc_plague_fire')) { applyStatus(o, 'shock', 1); p.dashTimer = Math.max(0, p.dashTimer - 0.25); } if (++sc>=4) break; } }
+    if (t && t.status.burn > 0 && p.passives.burnSpread) { aoeDamage(t.x, t.y, 130 * s.aoeMult, (18 + t.status.burn * 10) * Math.pow(Math.max(1, s.dmgMult), 0.72) * Math.pow(Math.max(1, s.statusMult), 0.72), '被动·烈焰蔓延爆裂', '#ff6b2b', 'burn', 1); let sc=0; for (const o of state.enemies) if (!o.dead && o!==t && dist(t.x,t.y,o.x,o.y)<200) { applyStatus(o, 'burn', Math.max(1, Math.floor(t.status.burn/2))); if (s.pCombos.has('pc_plague_fire')) { applyStatus(o, 'shock', 1); p.dashTimer = Math.max(0, p.dashTimer - 0.25); } if (++sc>=4) break; } }
     if (t && t.status.burn > 0 && s.triggers.has('tr_burn_boom')) {
       aoeDamage(t.x, t.y, 110 * s.aoeMult, (24 + t.status.burn * 12) * s.statusMult, '触发·灼烧殉爆', '#ff6b2b', 'burn', 1);
     }
@@ -4849,7 +4849,7 @@ function emitTrigger(hook, ctxData = {}) {
       const lowV = (p.hp < s.maxHp * 0.5 || (s.maxShield > 0 && p.shield < s.maxShield * 0.5));
       const tfMult = (s.pCombos.has('pc_thorns_fortress') && lowV) ? 2.0 : 1.0;
       const tRad = 185 * s.aoeMult * (tfMult > 1 ? 1.35 : 1);
-      const tDmg = Math.max(30, (p.shield + p.hp) * 0.55) * tfMult;
+      const tDmg = Math.max(30, (36 + Math.pow(Math.max(1, p.shield + p.hp), 0.50) * 0.65) * s.dmgMult) * tfMult;
       for (const e of state.enemies) if (!e.dead && dist(p.x, p.y, e.x, e.y) <= tRad) applyStatus(e, 'wet', 1);
       aoeDamage(p.x, p.y, tRad, tDmg, '被动·元素反伤力场', '#ff5964', 'shock', 1);
     }
@@ -6389,7 +6389,7 @@ function updateCombos(dt) {
         }
         if (fx.shdBurn && p.shield > 20) {
           const burn = Math.round(p.shield * 0.18); p.shield -= burn;
-          aoeDamage(p.x, p.y, 300 * s.aoeMult, Math.max(80, burn * 14), `★燃盾爆裂·${label}`, cb.color, 'shock', 2);
+          aoeDamage(p.x, p.y, 300 * s.aoeMult, Math.max(80, (48 + Math.pow(Math.max(1, burn), 0.58) * 1.4) * s.dmgMult), `★燃盾爆裂·${label}`, cb.color, 'shock', 2);
         }
         if (fx.hpSac && p.hp > 20 && !p.relics.glassCannon) {
           const sac = Math.round(p.hp * 0.08); p.hp = Math.max(1, p.hp - sac);
@@ -8106,7 +8106,7 @@ function damagePlayer(rawDmg, attacker = null, hitLabel = null) {
     if (hadShd > 0 && p.shield <= 0) { playSfx('shield_break'); state.cam.shake = Math.max(state.cam.shake, 11); }
     if (hadShd > 0 && p.shield <= 0 && p.stats.pCombos.has('pc_quantum_aegis')) {
       state.enemyBullets = state.enemyBullets.filter(b => dist(p.x, p.y, b.x, b.y) > 220);
-      aoeDamage(p.x, p.y, 220, Math.max(40, p.stats.maxShield * 0.35), '被动组合·量子破盾震波', '#00f0ff', 'shock', 2);
+      aoeDamage(p.x, p.y, 220 * p.stats.aoeMult, Math.max(40, (32 + Math.pow(Math.max(1, p.stats.maxShield), 0.52) * 0.8) * p.stats.dmgMult), '被动组合·量子破盾震波', '#00f0ff', 'shock', 2);
     }
   }
   if (dmg > 0) { p.hp -= dmg; state.noHitStreak = 0; }
@@ -10929,10 +10929,10 @@ function updatePlayer(dt) {
     p.shieldNovaTick = (p.shieldNovaTick || 0) - dt;
     if (p.shieldNovaTick <= 0 && state.enemies.length > 0) {
       p.shieldNovaTick = 3.0;
-      aoeDamage(p.x, p.y, 210 * p.stats.aoeMult, 48 * p.stats.dmgMult, '被动组合·超载盾暴', '#00f0ff', 'shock', 2);
+      aoeDamage(p.x, p.y, 220 * p.stats.aoeMult, 68 * p.stats.dmgMult, '被动组合·超载盾暴', '#00f0ff', 'shock', 2);
     }
   }
-  if (p.stats.pCombos.has('pc_shield_react') && p.shield > 30) { p.shieldReactTick = (p.shieldReactTick || 0) - dt; if (p.shieldReactTick <= 0 && state.enemies.length > 0) { p.shieldReactTick = 1.0; fireChainLightning(p.x, p.y, 24 * p.stats.dmgMult, 3, '被动组合·护盾反应堆', '#00f0ff'); } }
+  if (p.stats.pCombos.has('pc_shield_react') && p.shield > 30) { p.shieldReactTick = (p.shieldReactTick || 0) - dt; if (p.shieldReactTick <= 0 && state.enemies.length > 0) { p.shieldReactTick = 1.0; fireChainLightning(p.x, p.y, 38 * p.stats.dmgMult, 3 + Math.min(6, Math.floor((p.stats.extraBounce || 0) / 2)), '被动组合·护盾反应堆', '#00f0ff'); } }
 
   const zoom = GAME_DATA.VIEWS[state.viewIdx].zoom * (W < H ? 0.78 : 1);
   state.input.mouseWorldX = (state.input.mouseX - W / 2) / zoom + state.cam.x;
