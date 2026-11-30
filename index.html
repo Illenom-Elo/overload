@@ -2897,7 +2897,7 @@ const GAME_DATA = {
     { id: 'combo_blood_swarm', name: '嗜血自爆蜂潮', req: ['blood_reaver', 'seeker_swarm'], cd: 3.3, color: '#ff2a85', desc: '释放4架猩红自爆血蜂，破甲爆炸并转化护盾' },
     { id: 'combo_hole_swarm', name: '虚空蜂巢爆', req: ['void_hole', 'seeker_swarm'], cd: 3.5, color: '#b84dff', desc: '在最近黑洞中心爆发6枚虚空追踪导弹' },
     { id: 'combo_crimson_vortex', name: '猩红引力锯', req: ['blood_reaver', 'void_hole'], cd: 3.0, color: '#ff3355', desc: '黑洞周围爆发猩红血刃风暴，切割破甲并吸血' },
-    { id: 'combo_cryo_singularity', name: '绝对零度奇点', req: ['void_hole', 'prism_laser'], cd: 1.1, color: '#7ce8ff', desc: '释放全屏极寒折射波叠加2层冻结引爆碎冰' },
+    { id: 'combo_cryo_singularity', name: '绝对零度奇点', req: ['void_hole', 'prism_laser'], cd: 0.72, color: '#7ce8ff', desc: '释放全屏极寒折射波叠加2层冻结引爆碎冰' },
     { id: 'combo_prism_matrix', name: '棱镜浮游合击', req: ['prism_laser', 'float_turret'], cd: 3.2, color: '#00ffd5', desc: '浮游炮同步向高血目标发射聚焦折射棱镜合击束' },
     { id: 'combo_plasma_prism', name: '聚变棱镜星爆', req: ['plasma_nova', 'prism_laser'], cd: 3.1, color: '#ffd166', desc: '发射8向穿透等离子星弹并折射高能棱镜激光清场' },
     { id: 'combo_venom_blood', name: '腐血收割斩', req: ['venom_spitter', 'blood_reaver'], cd: 3.2, color: '#ff4d6d', desc: '挥出大范围腐血十字斩，引爆剧毒流血并回复12%护盾' },
@@ -5029,10 +5029,10 @@ function emitTrigger(hook, ctxData = {}) {
       aoeDamage(p.x, p.y, 340 * s.aoeMult, (360 + Math.pow(Math.max(1, s.maxShield || 1), 0.62) * 8) * s.dmgMult, '套装·荆棘反震波', '#00f0ff', 'shock', 1);
     }
     if ((s.setCounts.frost_superconduct || 0) >= 4 && (p.triggerCd.fsPulse || 0) <= 0) {
-      p.triggerCd.fsPulse = 0.26;
-      const ft = findNearestEnemy(p.x, p.y, 560) || p;
-      aoeDamage(ft.x, ft.y, 320 * s.aoeMult, 520 * s.dmgMult, '套装·永冬超导震爆', '#7ce8ff', 'freeze', 2);
-      fireChainLightning(ft.x, ft.y, 440 * s.dmgMult, 8 + (s.extraBounce || 0), '套装·永冬超导电链', '#4deeea');
+      p.triggerCd.fsPulse = 0.22;
+      const ft = findNearestEnemy(p.x, p.y, 580) || p;
+      aoeDamage(ft.x, ft.y, 340 * s.aoeMult, 980 * s.dmgMult, '套装·永冬超导震爆', '#7ce8ff', 'freeze', 2);
+      fireChainLightning(ft.x, ft.y, 860 * s.dmgMult, 10 + (s.extraBounce || 0), '套装·永冬超导电链', '#4deeea');
     }
     if ((s.setCounts.plague_catalyst || 0) >= 4 && (p.triggerCd.pcPulse || 0) <= 0) {
       p.triggerCd.pcPulse = 0.30;
@@ -5821,7 +5821,7 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
     dmg *= directBoost;
     if ((s.setCounts.quantum_overclock || 0) >= 4 || (s.setCounts.void_reaper || 0) >= 4) dmg *= 22.0;
     if ((s.setCounts.thorns_bulwark || 0) >= 4) dmg *= 36.0;
-    if ((s.setCounts.frost_superconduct || 0) >= 4 || (s.setCounts.thunder_chain || 0) >= 4) dmg *= 24.0;
+    if ((s.setCounts.frost_superconduct || 0) >= 4 || (s.setCounts.thunder_chain || 0) >= 4) dmg *= 36.0;
     if ((s.setCounts.entropy_fission || 0) >= 4 || (s.setCounts.spacetime_gravity || 0) >= 4) dmg *= 14.5;
     if ((s.setCounts.plague_catalyst || 0) >= 4) dmg *= 20.0;
     if ((s.setCounts.scorched_earth || 0) >= 4) dmg *= 1.02;
@@ -5834,7 +5834,7 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
   }
   if (opts.isStatus) {
     if ((s.setCounts.entropy_fission || 0) >= 4) dmg *= 6.2;
-    if ((s.setCounts.frost_superconduct || 0) >= 4) dmg *= 6.8;
+    if ((s.setCounts.frost_superconduct || 0) >= 4) dmg *= 15.5;
     if ((s.setCounts.plague_catalyst || 0) >= 4) dmg *= 4.6;
     if ((s.setCounts.scorched_earth || 0) >= 4) dmg *= 0.96;
   }
