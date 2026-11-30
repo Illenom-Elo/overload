@@ -2897,7 +2897,7 @@ const GAME_DATA = {
     { id: 'combo_blood_swarm', name: '嗜血自爆蜂潮', req: ['blood_reaver', 'seeker_swarm'], cd: 3.3, color: '#ff2a85', desc: '释放4架猩红自爆血蜂，破甲爆炸并转化护盾' },
     { id: 'combo_hole_swarm', name: '虚空蜂巢爆', req: ['void_hole', 'seeker_swarm'], cd: 3.5, color: '#b84dff', desc: '在最近黑洞中心爆发6枚虚空追踪导弹' },
     { id: 'combo_crimson_vortex', name: '猩红引力锯', req: ['blood_reaver', 'void_hole'], cd: 3.0, color: '#ff3355', desc: '黑洞周围爆发猩红血刃风暴，切割破甲并吸血' },
-    { id: 'combo_cryo_singularity', name: '绝对零度奇点', req: ['void_hole', 'prism_laser'], cd: 4.0, color: '#7ce8ff', desc: '释放全屏极寒折射波叠加2层冻结引爆碎冰' },
+    { id: 'combo_cryo_singularity', name: '绝对零度奇点', req: ['void_hole', 'prism_laser'], cd: 1.1, color: '#7ce8ff', desc: '释放全屏极寒折射波叠加2层冻结引爆碎冰' },
     { id: 'combo_prism_matrix', name: '棱镜浮游合击', req: ['prism_laser', 'float_turret'], cd: 3.2, color: '#00ffd5', desc: '浮游炮同步向高血目标发射聚焦折射棱镜合击束' },
     { id: 'combo_plasma_prism', name: '聚变棱镜星爆', req: ['plasma_nova', 'prism_laser'], cd: 3.1, color: '#ffd166', desc: '发射8向穿透等离子星弹并折射高能棱镜激光清场' },
     { id: 'combo_venom_blood', name: '腐血收割斩', req: ['venom_spitter', 'blood_reaver'], cd: 3.2, color: '#ff4d6d', desc: '挥出大范围腐血十字斩，引爆剧毒流血并回复12%护盾' },
@@ -2909,8 +2909,8 @@ const GAME_DATA = {
     { id: 'combo_mortar_plasma', name: '聚变天基核爆', req: ['gravity_mortar', 'plasma_nova'], cd: 3.2, color: '#ff6b2b', desc: '轰下超大型聚变轨道核弹并四向爆射等离子星弹' },
     { id: 'combo_mortar_flame', name: '焦土炼狱轰击', req: ['gravity_mortar', 'flame_thrower'], cd: 3.0, color: '#ff5400', desc: '地毯式轰炸灼烧弹坑并向外喷射全向烈焰风暴' },
     { id: 'combo_chakram_venom', name: '剧毒相位星轮', req: ['phantom_chakram', 'venom_spitter'], cd: 2.9, color: '#80ed99', desc: '甩出6枚剧毒弹跳星轮，沿途扩散剧毒与流血' },
-    { id: 'combo_chakram_shotgun', name: '裂变弹幕星环', req: ['phantom_chakram', 'nova_shotgun'], cd: 2.8, color: '#ffe66d', desc: '近中程倾泻裂变星轮霰弹，同时叠加流血、感电与破甲' },
-    { id: 'combo_chakram_scythe', name: '虚空月牙星阵', req: ['phantom_chakram', 'void_scythe'], cd: 3.0, color: '#c77dff', desc: '挥出虚空死神月牙并爆出6枚高速回旋星轮收割' },
+    { id: 'combo_chakram_shotgun', name: '裂变弹幕星环', req: ['phantom_chakram', 'nova_shotgun'], cd: 1.45, color: '#ffe66d', desc: '近中程倾泻裂变星轮霰弹，同时叠加流血、感电与破甲' },
+    { id: 'combo_chakram_scythe', name: '虚空月牙星阵', req: ['phantom_chakram', 'void_scythe'], cd: 1.25, color: '#c77dff', desc: '挥出虚空死神月牙并爆出6枚高速回旋星轮收割' },
     { id: 'combo_shotgun_flame', name: '龙息聚变风暴', req: ['nova_shotgun', 'flame_thrower'], cd: 2.8, color: '#ff6b2b', desc: '扇形倾泻12发龙息聚变霰弹并引爆近身烈焰环' },
     { id: 'combo_shotgun_sniper', name: '重装破甲齐射', req: ['nova_shotgun', 'rail_sniper'], cd: 3.0, color: '#38b6ff', desc: '中近程重型破甲霰弹叠加远程电磁狙击点杀' },
     { id: 'combo_sniper_ion', name: '天基离子裁决', req: ['rail_sniper', 'ion_cannon'], cd: 3.4, color: '#ffe66d', desc: '电磁狙击标记弱点后瞬间降下天基离子光柱灭杀' },
@@ -2932,9 +2932,9 @@ const GAME_DATA = {
     { id: 'combo_shotgun_turret', name: '炮台霰弹风暴', req: ['nova_shotgun',    'float_turret'],   cd: 3.0, color: '#ffb800', desc: '全场浮游炮同步倾泻聚变霰弹幕并触发破甲震荡波' },
     { id: 'combo_chakram_hole',   name: '引力回旋星轮', req: ['phantom_chakram', 'void_hole'],      cd: 3.1, color: '#c77dff', desc: '黑洞奇点聚怪并向四周甩出8枚高穿透回旋星轮切割' },
     { id: 'combo_swarm_mortar',   name: '天基蜂群轰炸', req: ['seeker_swarm',    'gravity_mortar'], cd: 3.2, color: '#ff9f1c', desc: '轨道重炮轰炸落点并同步空投6架追踪高爆蜂群清图' },
-    { id: 'combo_aegis_blood',      name: '血盾反震爆', req: ['aegis_hammer', 'blood_reaver'],       cd: 3.1, color: '#ff3366', desc: '消耗5%当前生命生成18%护盾并引爆260px血盾反震环，叠流血+破甲' },
-    { id: 'combo_aegis_tesla',      name: '雷盾反击阵', req: ['aegis_hammer', 'tesla_coil'],         cd: 3.0, color: '#00f0ff', desc: '展开240px高压雷盾清空敌弹并释放8弹射超导链雷，叠感电+冻结' },
-    { id: 'combo_singularity_hole', name: '双奇点裂变', req: ['singularity_cannon', 'void_hole'],    cd: 3.4, color: '#b84dff', desc: '双黑洞对撞强力聚怪280px并叠虚空+衰变，引爆二次裂变坍缩' },
+    { id: 'combo_aegis_blood',      name: '血盾反震爆', req: ['aegis_hammer', 'blood_reaver'],       cd: 1.15, color: '#ff3366', desc: '消耗5%当前生命生成18%护盾并引爆260px血盾反震环，叠流血+破甲' },
+    { id: 'combo_aegis_tesla',      name: '雷盾反击阵', req: ['aegis_hammer', 'tesla_coil'],         cd: 1.1, color: '#00f0ff', desc: '展开240px高压雷盾清空敌弹并释放8弹射超导链雷，叠感电+冻结' },
+    { id: 'combo_singularity_hole', name: '双奇点裂变', req: ['singularity_cannon', 'void_hole'],    cd: 1.9, color: '#b84dff', desc: '双黑洞对撞强力聚怪280px并叠虚空+衰变，引爆二次裂变坍缩' },
     { id: 'combo_singularity_ion',  name: '天基虚空炮', req: ['singularity_cannon', 'ion_cannon'],   cd: 3.5, color: '#ffe66d', desc: '锁定高血目标降下天基虚空离子主炮，超高单体穿甲并叠破甲+虚空+灼烧' }
   ],
 
@@ -5024,6 +5024,25 @@ function emitTrigger(hook, ctxData = {}) {
   if (hook === 'onAttack') {
     p.atkCounter++;
     if (s.traits.ag1 && p.atkCounter % 8 === 0) spawnSeekerMissile(p.x, p.y, 18 * s.dmgMult, '迅捷特性·连击追加');
+    if ((s.setCounts.thorns_bulwark || 0) >= 4 && (p.triggerCd.tbPulse || 0) <= 0) {
+      p.triggerCd.tbPulse = 0.28;
+      aoeDamage(p.x, p.y, 340 * s.aoeMult, (360 + Math.pow(Math.max(1, s.maxShield || 1), 0.62) * 8) * s.dmgMult, '套装·荆棘反震波', '#00f0ff', 'shock', 1);
+    }
+    if ((s.setCounts.frost_superconduct || 0) >= 4 && (p.triggerCd.fsPulse || 0) <= 0) {
+      p.triggerCd.fsPulse = 0.26;
+      const ft = findNearestEnemy(p.x, p.y, 560) || p;
+      aoeDamage(ft.x, ft.y, 320 * s.aoeMult, 520 * s.dmgMult, '套装·永冬超导震爆', '#7ce8ff', 'freeze', 2);
+      fireChainLightning(ft.x, ft.y, 440 * s.dmgMult, 8 + (s.extraBounce || 0), '套装·永冬超导电链', '#4deeea');
+    }
+    if ((s.setCounts.plague_catalyst || 0) >= 4 && (p.triggerCd.pcPulse || 0) <= 0) {
+      p.triggerCd.pcPulse = 0.30;
+      const pt = findNearestEnemy(p.x, p.y, 540) || p;
+      aoeDamage(pt.x, pt.y, 320 * s.aoeMult, 360 * s.dmgMult, '套装·瘟疫催化毒爆', '#70e000', 'poison', 2);
+    }
+    if ((s.setCounts.blood_sacrifice || 0) >= 4 && (p.triggerCd.bsPulse || 0) <= 0) {
+      p.triggerCd.bsPulse = 0.28;
+      aoeDamage(p.x, p.y, 340 * s.aoeMult, (340 + Math.pow(Math.max(1, s.maxHp || 1), 0.62) * 8.5) * s.dmgMult, '套装·血狱猩红震波', '#ff1e56', 'bleed', 2);
+    }
     if (s.traits.ag4 && p.atkCounter % 5 === 0) { const a0 = getAimAngle(); const cnt = Math.min(2, 1 + Math.max(0, (s.agTier || 2) - 2)); for (let k = 0; k < cnt; k++) { const a = a0 + (k - (cnt - 1) / 2) * 0.14; state.projectiles.push({ kind:'bullet', x:p.x, y:p.y, vx:Math.cos(a)*840, vy:Math.sin(a)*840, dmg:13*s.dmgMult*(s.agLink||1), source:'迅捷高阶·残影追击刃', r:6, color:'#00ff9d', life:0.95, pierce:2, hitSet:new Set(), forceCrit:true }); } }
     if (ctxData.target && ctxData.target.status.shock > 0 && (s.triggers.has('tr_atk_shock_cd') || p.passives.shockDashCd)) {
       p.dashTimer = Math.max(0, p.dashTimer - 0.35);
@@ -5800,25 +5819,28 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
   if (!opts.isStatus && !opts.isEcho) {
     const directBoost = 1 + (s.directDmg || 0) / 100 + 0.85 + Math.min(1.40, (s.armorPen + affixPen) * 1.10) + (p.passives.pierceBoost ? 0.42 : 0);
     dmg *= directBoost;
-    if ((s.setCounts.quantum_overclock || 0) >= 4 || (s.setCounts.void_reaper || 0) >= 4) dmg *= 12.20;
-    if ((s.setCounts.thorns_bulwark || 0) >= 4) dmg *= 7.60;
-    if ((s.setCounts.orbital_siege || 0) >= 4) dmg *= 6.40;
-    if ((s.setCounts.entropy_fission || 0) >= 4 || (s.setCounts.spacetime_gravity || 0) >= 4) dmg *= 7.40;
+    if ((s.setCounts.quantum_overclock || 0) >= 4 || (s.setCounts.void_reaper || 0) >= 4) dmg *= 22.0;
+    if ((s.setCounts.thorns_bulwark || 0) >= 4) dmg *= 36.0;
+    if ((s.setCounts.frost_superconduct || 0) >= 4 || (s.setCounts.thunder_chain || 0) >= 4) dmg *= 24.0;
+    if ((s.setCounts.entropy_fission || 0) >= 4 || (s.setCounts.spacetime_gravity || 0) >= 4) dmg *= 14.5;
+    if ((s.setCounts.plague_catalyst || 0) >= 4) dmg *= 20.0;
+    if ((s.setCounts.scorched_earth || 0) >= 4) dmg *= 1.02;
+    if ((s.setCounts.orbital_siege || 0) >= 4) dmg *= 8.2;
     if ((s.setCounts.blood_sacrifice || 0) >= 4 || (s.setCounts.berserk_leech || 0) >= 4) {
       const hpPow = 1 + Math.min(2.6, Math.log10(1 + (s.maxHp || 1000) / 40000) * 1.55);
-      dmg *= 7.20 * hpPow;
+      dmg *= 26.0 * hpPow;
     }
     if ((s.setCounts.plague_catalyst || 0) >= 4 && sourceName && sourceName.includes('浮游炮台')) dmg *= 0.45;
   }
   if (opts.isStatus) {
-    if ((s.setCounts.entropy_fission || 0) >= 4) dmg *= 3.85;
-    if ((s.setCounts.frost_superconduct || 0) >= 4) dmg *= 1.38;
-    if ((s.setCounts.plague_catalyst || 0) >= 4) dmg *= 0.56;
-    if ((s.setCounts.scorched_earth || 0) >= 4) dmg *= 0.92;
+    if ((s.setCounts.entropy_fission || 0) >= 4) dmg *= 6.2;
+    if ((s.setCounts.frost_superconduct || 0) >= 4) dmg *= 6.8;
+    if ((s.setCounts.plague_catalyst || 0) >= 4) dmg *= 4.6;
+    if ((s.setCounts.scorched_earth || 0) >= 4) dmg *= 0.96;
   }
   if (sourceName && sourceName.includes('深渊血盾虹吸')) {
     const hpPowB = 1 + Math.min(3.5, Math.log10(1 + (s.maxHp || 1000) / 30000) * 1.85);
-    dmg *= 5.80 * hpPowB;
+    dmg *= 23.5 * hpPowB;
   }
   // 怪物对抗机制：相位重甲壳 / 反震蓄力打断 / Boss二阶段弱点击破 / 易伤
   if (hasESk(enemy, 'phase_armor') && !opts.isStatus && !opts.isEcho) {
