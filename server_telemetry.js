@@ -9,6 +9,8 @@
  */
 const http = require('http');
 const fs = require('fs');
+const fsp = fs.promises;
+const readline = require('readline');
 const path = require('path');
 const crypto = require('crypto');
 
@@ -70,7 +72,7 @@ function isAllowedOrigin(req) {
   if (origin) return origin === ALLOWED_ORIGIN;
   if (referer) return referer.startsWith(ALLOWED_ORIGIN + '/') || referer === ALLOWED_ORIGIN;
   // 本机 curl 自检放行（无 X-Real-IP 且来源为回环地址）
-  if (isLocal && !req.headers['x-real-ip']) return true;
+  if (isLocal && !req.headers['x-real-ip'] && !req.headers['x-forwarded-for']) return true;
   return false;
 }
 
@@ -85,7 +87,7 @@ function checkAdminAuth(req, parsedUrl) {
   if (!ADMIN_TOKEN) {
     const remote = req.socket?.remoteAddress || '';
     const isLocal = remote === '127.0.0.1' || remote === '::1' || remote === '::ffff:127.0.0.1';
-    return isLocal && !req.headers['x-real-ip'];
+    return isLocal && !req.headers['x-real-ip'] && !req.headers['x-forwarded-for'];
   }
   const qToken = parsedUrl.searchParams.get('token') || '';
   const authHdr = String(req.headers['authorization'] || '');
@@ -98,13 +100,28 @@ function todayFile() {
   return path.join(DATA_DIR, `telemetry_${d}.jsonl`);
 }
 
+const _dailyBytesMap = new Map();
+
 function appendEvents(items) {
   const fp = todayFile();
+  let curBytes = _dailyBytesMap.get(fp);
+  if (curBytes === undefined) {
+    try { curBytes = fs.existsSync(fp) ? fs.statSync(fp).size : 0; } catch { curBytes = 0; }
+    if (_dailyBytesMap.size > 20) _dailyBytesMap.clear();
+    _dailyBytesMap.set(fp, curBytes);
+  }
+  if (curBytes >= MAX_DAILY_BYTES) return false;
+  const nowTs = Date.now();
+  const lines = items.map(it => JSON.stringify({ ...it, serverTs: nowTs })).join('\n') + '\n';
+  const addBytes = Buffer.byteLength(lines, 'utf8');
+  if (curBytes + addBytes > MAX_DAILY_BYTES) return false;
   try {
-    if (fs.existsSync(fp) && fs.statSync(fp).size >= MAX_DAILY_BYTES) return false;
-  } catch {}
-  const lines = items.map(it => JSON.stringify({ ...it, serverTs: Date.now() })).join('\n') + '\n';
-  fs.appendFileSync(fp, lines, 'utf8');
+    fs.appendFileSync(fp, lines, 'utf8');
+  } catch (err) {
+    _dailyBytesMap.set(fp, curBytes);
+    throw err;
+  }
+  _dailyBytesMap.set(fp, curBytes + addBytes);
   return true;
 }
 
@@ -124,8 +141,8 @@ function sanitizeEvent(it) {
   if (it.mode != null) out.mode = String(it.mode).slice(0, 32);
   if (it.msg != null) out.msg = String(it.msg).slice(0, 240);
   if (it.src != null) out.src = String(it.src).slice(0, 64);
-  if (it.kills != null && Number.isFinite(Number(it.kills))) out.kills = Math.max(0, Number(it.kills));
-  if (it.lv != null && Number.isFinite(Number(it.lv))) out.lv = Math.max(0, Number(it.lv));
+  if (it.kills != null && Number.isFinite(Number(it.kills))) out.kills = Math.max(0, Math.min(1e9, Math.round(Number(it.kills))));
+  if (it.lv != null && Number.isFinite(Number(it.lv))) out.lv = Math.max(0, Math.min(10000, Math.round(Number(it.lv))));
   const verVal = it.ver != null ? it.ver : it.v;
   if (verVal != null) out.ver = String(verVal).slice(0, 24);
   if (it.device != null) out.device = (it.device === 'mobile' ? 'mobile' : 'desktop');
@@ -134,7 +151,7 @@ function sanitizeEvent(it) {
   if (it.ecoUsed != null) out.ecoUsed = !!it.ecoUsed;
   if (it.avgFps != null && Number.isFinite(Number(it.avgFps))) out.avgFps = Math.max(0, Math.min(240, Math.round(Number(it.avgFps))));
   if (it.timeSec != null && Number.isFinite(Number(it.timeSec))) out.timeSec = Math.max(0, Math.min(864000, Math.round(Number(it.timeSec))));
-  if (it.gold != null && Number.isFinite(Number(it.gold))) out.gold = Math.max(0, Math.round(Number(it.gold)));
+  if (it.gold != null && Number.isFinite(Number(it.gold))) out.gold = Math.max(0, Math.min(1e12, Math.round(Number(it.gold))));
   if (it.curses != null && Number.isFinite(Number(it.curses))) out.curses = Math.max(0, Math.min(500, Math.round(Number(it.curses))));
   if (it.allPicks != null && Number.isFinite(Number(it.allPicks))) out.allPicks = Math.max(0, Math.min(500, Math.round(Number(it.allPicks))));
   const _pickStr = (x, lim) => (typeof x === 'string' ? x : (x && typeof x.id === 'string' ? x.id : '')).replace(/[^a-zA-Z0-9_]/g, '').slice(0, lim);
@@ -152,20 +169,34 @@ function sanitizeEvent(it) {
   if (Array.isArray(it.topDmg)) {
     out.topDmg = it.topDmg.slice(0, 5).map(d => ({
       src: String(d && d.src || '').slice(0, 48),
-      pct: Math.max(0, Math.min(100, Math.round(Number(d && d.pct || 0))))
+      pct: Number.isFinite(Number(d && d.pct)) ? Math.max(0, Math.min(100, Math.round(Number(d.pct)))) : 0
     })).filter(d => d.src);
   }
   return out;
 }
 
-let _statsCache = null;
+let _statsCacheBuf = null;
 let _statsCacheTs = 0;
+let _statsInFlight = null;
 const STATS_CACHE_MS = 30000;
 
-function computeStats() {
+async function computeStatsBuf() {
   const now = Date.now();
-  if (_statsCache && now - _statsCacheTs < STATS_CACHE_MS) return _statsCache;
-  const files = fs.readdirSync(DATA_DIR).filter(f => f.startsWith('telemetry_') && f.endsWith('.jsonl')).sort().slice(-14);
+  if (_statsCacheBuf && now - _statsCacheTs < STATS_CACHE_MS) return _statsCacheBuf;
+  if (_statsInFlight) return _statsInFlight;
+  _statsInFlight = (async () => {
+    const obj = await computeStatsAsync();
+    const buf = Buffer.from(JSON.stringify(obj, null, 2), 'utf8');
+    _statsCacheBuf = buf;
+    _statsCacheTs = Date.now();
+    return buf;
+  })().finally(() => { _statsInFlight = null; });
+  return _statsInFlight;
+}
+
+async function computeStatsAsync() {
+  const dirFiles = await fsp.readdir(DATA_DIR).catch(() => []);
+  const files = dirFiles.filter(f => f.startsWith('telemetry_') && f.endsWith('.jsonl')).sort().slice(-14);
   const players = new Set();
   const sessionPlayers = new Set();
   const daily = Object.create(null);
@@ -183,9 +214,11 @@ function computeStats() {
   for (const f of files) {
     const day = f.replace('telemetry_', '').replace('.jsonl', '');
     daily[day] ||= { dau: new Set(), sessions: 0, runs: 0 };
-    const raw = fs.readFileSync(path.join(DATA_DIR, f), 'utf8').trim();
-    if (!raw) continue;
-    for (const line of raw.split('\n')) {
+    const fp = path.join(DATA_DIR, f);
+    const rl = readline.createInterface({ input: fs.createReadStream(fp, { encoding: 'utf8' }), crlfDelay: Infinity });
+    for await (const rawLine of rl) {
+      const line = rawLine.trim();
+      if (!line) continue;
       try {
         const ev = JSON.parse(line);
         const dev = (ev.device === 'mobile' || ev.isMobile) ? 'mobile' : 'desktop';
@@ -288,8 +321,6 @@ function computeStats() {
     topErrors,
     recentErrors: errors.slice(-20)
   };
-  _statsCache = resObj;
-  _statsCacheTs = Date.now();
   return resObj;
 }
 
@@ -373,8 +404,8 @@ const server = http.createServer(async (req, res) => {
       res.end(JSON.stringify({ ok: true, count: validItems.length }));
     } catch (e) {
       const isLarge = e && e.message === 'payload_too_large';
-      res.writeHead(isLarge ? 413 : 400, { 'Content-Type': 'application/json', ...(isLarge ? { Connection: 'close' } : {}) });
-      res.end(JSON.stringify({ ok: false, error: isLarge ? 'payload_too_large' : 'bad_request' }));
+      res.writeHead(isLarge ? 413 : 500, { 'Content-Type': 'application/json', ...(isLarge ? { Connection: 'close' } : {}) });
+      res.end(JSON.stringify({ ok: false, error: isLarge ? 'payload_too_large' : 'internal_error' }));
       if (isLarge) res.on('finish', () => { try { req.destroy(); } catch {} });
     }
     return;
@@ -391,8 +422,14 @@ const server = http.createServer(async (req, res) => {
       res.end(JSON.stringify({ ok: false, error: 'unauthorized' }));
       return;
     }
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify(computeStats(), null, 2));
+    try {
+      const buf = await computeStatsBuf();
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': buf.length });
+      res.end(buf);
+    } catch {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'stats_failed' }));
+    }
     return;
   }
 
@@ -431,7 +468,7 @@ const server = http.createServer(async (req, res) => {
           res.end(JSON.stringify({ ok: false, error: 'invalid_bundle' }));
           return;
         }
-        await _withUidLock(uid, async () => {
+        await _withUidLock(uid.toLowerCase(), async () => {
           const fp = path.join(SAVES_DIR, `${uid}.json`);
           if (fs.existsSync(fp)) {
             const prev = JSON.parse(fs.readFileSync(fp, 'utf8'));
@@ -455,8 +492,8 @@ const server = http.createServer(async (req, res) => {
       } catch (e) {
         const isLarge = e && e.message === 'payload_too_large';
         if (!res.headersSent) {
-          res.writeHead(isLarge ? 413 : 400, { 'Content-Type': 'application/json', ...(isLarge ? { Connection: 'close' } : {}) });
-          res.end(JSON.stringify({ ok: false, error: isLarge ? 'payload_too_large' : 'bad_request' }));
+          res.writeHead(isLarge ? 413 : 500, { 'Content-Type': 'application/json', ...(isLarge ? { Connection: 'close' } : {}) });
+          res.end(JSON.stringify({ ok: false, error: isLarge ? 'payload_too_large' : 'internal_error' }));
         }
         if (isLarge) res.on('finish', () => { try { req.destroy(); } catch {} });
       }
@@ -467,13 +504,15 @@ const server = http.createServer(async (req, res) => {
       const uid = pathname.slice('/overload/api/save/'.length).replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 48);
       const secret = String(req.headers['x-save-secret'] || parsedUrl.searchParams.get('secret') || '').trim();
       const fp = path.join(SAVES_DIR, `${uid}.json`);
-      if (!uid || !fs.existsSync(fp)) {
+      let rawSaved = null;
+      if (uid) { try { rawSaved = await fsp.readFile(fp, 'utf8'); } catch {} }
+      if (!uid || rawSaved === null) {
         res.writeHead(404, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ ok: false, error: 'not_found' }));
         return;
       }
       try {
-        const saved = JSON.parse(fs.readFileSync(fp, 'utf8'));
+        const saved = JSON.parse(rawSaved);
         if (!safeEqual(saved.saveSecret, secret)) {
           res.writeHead(403, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ ok: false, error: 'secret_mismatch' }));
@@ -498,6 +537,8 @@ const server = http.createServer(async (req, res) => {
  }
 });
 
+server.headersTimeout = 15000;
+server.requestTimeout = 30000;
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`Overload telemetry server listening on http://127.0.0.1:${PORT} (origin=${ALLOWED_ORIGIN}, adminToken=${ADMIN_TOKEN ? 'ON' : 'OFF'}, cloudSave=${ENABLE_CLOUD_SAVE ? 'ON' : 'OFF'})`);
 });
