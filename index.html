@@ -1078,6 +1078,62 @@ html, body {
 ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, rgba(125, 211, 252, 0.52), rgba(196, 149, 255, 0.52)); }
 
 
+
+/* ==================== ECO IDLE CONTROL CENTER (省电挂机中控台 V2) ==================== */
+#ecoOverlay { background: rgba(3, 6, 12, 0.98) !important; z-index: 25 !important; }
+.eco-panel {
+  border-color: rgba(0, 255, 157, 0.38) !important;
+  background: linear-gradient(180deg, rgba(6, 11, 20, 0.99), rgba(4, 7, 14, 0.99)) !important;
+  box-shadow: 0 0 32px rgba(0, 255, 157, 0.12) !important;
+}
+.eco-live-dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: #00ff9d; box-shadow: 0 0 8px #00ff9d; margin-right: 6px;
+  animation: ecoPulse 1.6s ease-in-out infinite;
+}
+@keyframes ecoPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.82); } }
+.eco-head-ops { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.eco-quick-bar {
+  display: flex; flex-wrap: wrap; gap: 5px; align-items: center;
+  padding: 7px 9px; border-radius: 8px;
+  background: rgba(10, 18, 32, 0.85); border: 1px solid rgba(0, 240, 255, 0.20);
+}
+.eco-q-btn {
+  padding: 4px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.16); background: rgba(6,11,22,0.85); color: #9eb5d4;
+  transition: border-color 0.12s, background 0.12s, color 0.12s;
+}
+.eco-q-btn.active { border-color: var(--green); color: var(--green); background: rgba(0,255,157,0.12); }
+.eco-q-btn.amber.active { border-color: var(--amber); color: var(--amber); background: rgba(255,184,0,0.14); }
+.eco-alert-strip {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+}
+.eco-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.eco-kpi {
+  background: rgba(9, 15, 28, 0.9); border: 1px solid rgba(110, 180, 255, 0.16);
+  border-radius: 8px; padding: 9px 10px; display: flex; flex-direction: column; gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.eco-kpi-lbl { font-size: 10.5px; color: var(--muted); display: flex; justify-content: space-between; }
+.eco-kpi-val { font-size: 16px; font-weight: 900; line-height: 1.2; }
+.eco-kpi-sub { font-size: 11px; color: #b5cbe8; }
+.eco-bar-wrap { display: flex; flex-direction: column; gap: 6px; background: rgba(9, 15, 28, 0.9); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: 8px; padding: 9px 11px; }
+.eco-bar-row { display: flex; flex-direction: column; gap: 3px; }
+.eco-bar-top { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.eco-track { height: 8px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; position: relative; }
+.eco-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
+.eco-ttk-chart { display: flex; align-items: flex-end; gap: 6px; height: 68px; padding: 8px 6px 2px; background: rgba(4, 8, 16, 0.72); border-radius: 6px; border: 1px solid rgba(255,255,255,0.07); overflow-x: auto; }
+.eco-ttk-col { flex: 1 0 36px; max-width: 54px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 2px; font-variant-numeric: tabular-nums; }
+.eco-ttk-bar { width: 100%; max-width: 26px; border-radius: 4px 4px 1px 1px; min-height: 4px; }
+.eco-ttk-val { font-size: 9.5px; font-weight: 800; }
+.eco-ttk-st { font-size: 9px; color: var(--muted); }
+.eco-log-list { display: flex; flex-direction: column; gap: 4px; font-size: 11px; max-height: 168px; overflow-y: auto; padding-right: 4px; font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) {
+  .eco-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .eco-q-btn { padding: 6px 10px; font-size: 11.5px; min-height: 32px; }
+  .eco-head-ops .btn { min-height: 34px; padding: 5px 10px; }
+}
+
 </style>
 </head>
 <body>
@@ -1393,19 +1449,23 @@ html, body {
 </div>
 
 <!-- Eco Idle Dashboard Overlay (省电挂机中控台) -->
-<div id="ecoOverlay" class="overlay" style="background:rgba(4,7,14,0.96);z-index:180;">
-  <div class="panel panel-lg" style="border-color:rgba(0,255,157,0.45);background:rgba(8,14,24,0.98);">
-    <div class="panel-head">
+<div id="ecoOverlay" class="overlay">
+  <div class="panel panel-lg eco-panel">
+    <div class="panel-head" style="margin-bottom:8px;">
       <div>
-        <div class="panel-title" style="color:var(--green)">⚡ 省电挂机中控台 · 低功耗模拟运行中</div>
-        <div id="ecoSub" class="panel-sub">已关闭弹幕/粒子渲染以降低发热与耗电，核心战斗与自动化逻辑全速运行</div>
+        <div class="panel-title" style="color:var(--green);display:flex;align-items:center;"><span class="eco-live-dot"></span>省电挂机中控台</div>
+        <div id="ecoSub" class="panel-sub">已暂停全屏画布渲染以降耗降热 · 核心战斗与自动化托管全速运行</div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <button id="btnEcoSpeed" class="btn btn-sm">1x</button>
-        <button id="btnEcoExit" class="btn btn-primary btn-sm">退出省电视图</button>
+      <div class="eco-head-ops">
+        <button id="btnEcoSpeed" class="btn btn-sm" style="min-width:44px;">1x</button>
+        <button id="btnEcoBuild" class="btn btn-sm" style="border-color:var(--cyan);color:var(--cyan);">配装/图鉴</button>
+        <button id="btnEcoRules" class="btn btn-sm" style="border-color:var(--amber);color:var(--amber);">自动规则</button>
+        <button id="btnEcoSave" class="btn btn-sm">导出存档</button>
+        <button id="btnEcoExit" class="btn btn-primary btn-sm">退出省电</button>
       </div>
     </div>
-    <div id="ecoBody" style="display:flex;flex-direction:column;gap:10px;"></div>
+    <div id="ecoControls" class="eco-quick-bar" style="margin-bottom:8px;"></div>
+    <div id="ecoBody" style="display:flex;flex-direction:column;gap:9px;"></div>
   </div>
 </div>
 
@@ -8964,7 +9024,7 @@ function drawWalkingChibi(img, sz, phase, isMoving, scaleX, lite = false) {
 function render() {
   if (state.ecoMode && state.mode === 'play') {
     const nowMs = performance.now();
-    if (!state._ecoLastDraw || nowMs - state._ecoLastDraw > 250) {
+    if (!state._ecoLastDraw || nowMs - state._ecoLastDraw > 500) {
       state._ecoLastDraw = nowMs;
       renderEcoDashboard();
     }
@@ -14012,59 +14072,188 @@ function cycleSpeed() {
   const es = document.getElementById('btnEcoSpeed'); if (es) es.textContent = `${state.gameSpeed}x`;
   toast(`战斗倍速切换为 ${state.gameSpeed}x`, '#00ff9d');
 }
+function renderEcoControls() {
+  const ctl = document.getElementById('ecoControls');
+  if (!ctl) return;
+  const st = state.settings || {};
+  const stanceMap = { kite: '风筝', turret: '站撸', looter: '拾荒' };
+  const cMode = st.autoCurseMode || (st.autoAllCurses ? 'all' : 'off');
+  const cLbl = { off: '关', safe: '稳健', all: '全选' }[cMode] || '关';
+  ctl.innerHTML = `
+    <span style="font-size:10.5px;color:var(--muted);font-weight:700;margin-right:2px;">挂机快捷控制:</span>
+    <button class="eco-q-btn ${st.lightAutoMove ? 'active' : ''}" data-ecoa="move">走位:${st.lightAutoMove ? '开' : '关'}</button>
+    <button class="eco-q-btn amber active" data-ecoa="stance">姿态:${stanceMap[st.aiStance] || '风筝'}</button>
+    <button class="eco-q-btn ${st.autoDash ? 'active' : ''}" data-ecoa="dash">冲刺:${st.autoDash ? '开' : '关'}</button>
+    <button class="eco-q-btn ${st.autoPickSkill ? 'active' : ''}" data-ecoa="skill">选技:${st.autoPickSkill ? '开' : '关'}</button>
+    <button class="eco-q-btn amber ${cMode !== 'off' ? 'active' : ''}" data-ecoa="curse">诅咒:${cLbl}</button>
+    <button class="eco-q-btn ${st.autoFuse ? 'active' : ''}" data-ecoa="fuse">融合:${st.autoFuse ? '开' : '关'}</button>
+    <button class="eco-q-btn ${st.autoMarketBuy ? 'active' : ''}" data-ecoa="buy">采购:${st.autoMarketBuy ? '开' : '关'}</button>
+    <button class="eco-q-btn ${st.skipMarket ? 'active' : ''}" data-ecoa="skipmk">跳黑市:${st.skipMarket ? '开' : '关'}</button>
+    <button class="eco-q-btn ${st.autoWarp !== false ? 'active' : ''}" data-ecoa="warp">跳关:${st.autoWarp !== false ? '开' : '关'}</button>
+  `;
+  ctl.querySelectorAll('[data-ecoa]').forEach(b => b.onclick = () => {
+    const a = b.dataset.ecoa;
+    if (a === 'move') st.lightAutoMove = !st.lightAutoMove;
+    else if (a === 'stance') { const ord = ['kite','turret','looter']; st.aiStance = ord[(ord.indexOf(st.aiStance || 'kite') + 1) % ord.length]; }
+    else if (a === 'dash') st.autoDash = !st.autoDash;
+    else if (a === 'skill') st.autoPickSkill = !st.autoPickSkill;
+    else if (a === 'curse') { const ord = ['off','safe','all']; const nxt = ord[(ord.indexOf(cMode) + 1) % ord.length]; st.autoCurseMode = nxt; st.autoAllCurses = (nxt !== 'off'); }
+    else if (a === 'fuse') st.autoFuse = !st.autoFuse;
+    else if (a === 'buy') st.autoMarketBuy = !st.autoMarketBuy;
+    else if (a === 'skipmk') st.skipMarket = !st.skipMarket;
+    else if (a === 'warp') st.autoWarp = st.autoWarp === false ? true : false;
+    saveSettings();
+    renderEcoControls();
+  });
+}
+
 function renderEcoDashboard() {
   const body = document.getElementById('ecoBody');
   if (!body || !state.player) return;
   const es = document.getElementById('btnEcoSpeed'); if (es) es.textContent = `${state.gameSpeed}x`;
   const p = state.player, s = p.stats || {};
+  const mm = String(Math.floor((state.time || 0) / 60)).padStart(2, '0');
+  const ss = String(Math.floor((state.time || 0) % 60)).padStart(2, '0');
+  const subEl = document.getElementById('ecoSub');
+  if (subEl) subEl.textContent = `低功耗挂机中 · 已运行 ${mm}:${ss} · 敌群 ${state.enemies.length} · 弹幕 ${state.enemyBullets.length} · 逻辑全速模拟`;
+
+  // Live HP / Shield / Wave or Boss status
+  const hpPct = clamp(Math.round((p.hp / Math.max(1, s.maxHp || 1)) * 100), 0, 100);
+  const shdPct = clamp(Math.round((p.shield / Math.max(1, s.maxShield || 1)) * 100), 0, 100);
+  const wavePct = Math.min(100, Math.round((state.stageProgress / Math.max(1, state.stageGoal)) * 100));
+  const boss = state.enemies.find(e => e.isBoss && !e.dead);
+  const bossHpPct = boss ? clamp(Math.round((boss.hp / Math.max(1, boss.maxHp)) * 100), 0, 100) : 0;
+  const bossRem = boss ? Math.max(0, Math.ceil((typeof BOSS_TIMEOUT_SEC !== 'undefined' ? BOSS_TIMEOUT_SEC : 180) - (state.time - (state.bossSpawnTime || state.time)))) : 0;
+  const bossRemCol = bossRem <= 30 ? '#ff4d6d' : (bossRem <= 60 ? '#ffb800' : '#7ce8ff');
+  const revCnt = p.lifeSlots?.revive || 0, invCnt = p.lifeSlots?.invuln || 0;
+
+  // Actionable alerts (fuseable artifacts, market ready, vault upgrades)
+  const fuseReady = typeof getFuseableCombos === 'function' ? getFuseableCombos() : [];
+  const vUp = typeof getVaultUpgradeSuggestions === 'function' ? getVaultUpgradeSuggestions() : [];
+  const alerts = [];
+  if (fuseReady.length) alerts.push(`<button class="btn btn-amber btn-sm eco-act-fuse">★ 可合成融合神器 (${fuseReady.length})</button>`);
+  if (state.bossDefeated) alerts.push(`<button class="btn btn-primary btn-sm eco-act-market">🛒 本关已通关 · 进入黑市</button>`);
+  if (vUp.length) alerts.push(`<button class="btn btn-sm eco-act-build" style="border-color:#e0aaff;color:#e0aaff;">📦 保险箱有 ${vUp.length} 件高阶可换装</button>`);
+
+  // Damage breakdown (4 color-coded categories + top 3 individual sources)
   const cumTotal = Object.values(state.dmgBreakdown || {}).reduce((a, b) => a + b, 0) || 1;
-  const cats = { '★ 融合神器与武器组合': 0, '☣ 元素异常与反应': 0, '✦ 秘宝·被动·暗金触发': 0, '⚔ 基础主动武器与事件': 0 };
+  const catDefs = [
+    { name: '★ 融合神器与武器组合', color: '#c77dff', val: 0 },
+    { name: '☣ 元素异常与反应',     color: '#70e000', val: 0 },
+    { name: '✦ 秘宝·被动·暗金触发', color: '#ffb800', val: 0 },
+    { name: '⚔ 基础主动武器与事件', color: '#00f0ff', val: 0 },
+  ];
   for (const [k, v] of Object.entries(state.dmgBreakdown || {})) {
-    if (k.startsWith('★神器') || k.startsWith('组合技')) cats['★ 融合神器与武器组合'] += v;
-    else if (k.startsWith('异常·') || k.includes('剧毒') || k.includes('碎冰') || k.includes('灼烧') || k.includes('流血')) cats['☣ 元素异常与反应'] += v;
-    else if (k.startsWith('秘宝') || k.startsWith('被动组合') || k.startsWith('暗金') || k.startsWith('套装')) cats['✦ 秘宝·被动·暗金触发'] += v;
-    else cats['⚔ 基础主动武器与事件'] += v;
+    if (k.startsWith('★') || k.startsWith('组合技')) catDefs[0].val += v;
+    else if (k.startsWith('异常·') || k.includes('剧毒') || k.includes('碎冰') || k.includes('灼烧') || k.includes('流血')) catDefs[1].val += v;
+    else if (k.startsWith('秘宝') || k.startsWith('被动组合') || k.startsWith('暗金') || k.startsWith('套装')) catDefs[2].val += v;
+    else catDefs[3].val += v;
   }
-  const ttkList = (state.bossTTKHistory || []).slice(-6);
+  catDefs.sort((a, b) => b.val - a.val);
+  const top3 = Object.entries(state.dmgBreakdown || {}).sort((a, b) => b[1] - a[1]).slice(0, 3);
+
+  // Boss TTK visual bar chart (last 10)
+  const ttkList = (state.bossTTKHistory || []).slice(-10);
   const lastTtk = ttkList.length ? ttkList[ttkList.length - 1].ttk : 0;
-  const warnTxt = lastTtk >= 90 ? '⚠ 撞墙预警：Boss 耗时已超 90s，建议开启自适应诅咒熔断或投资奇点突破矩阵' : (lastTtk >= 45 ? '⚡ 节奏提示：Boss 耗时上升，留意穿甲与融合突破' : '✓ 推关状态健康：火力充裕');
+  const avgTtk = ttkList.length ? (ttkList.reduce((a, b) => a + b.ttk, 0) / ttkList.length).toFixed(1) : '0';
+  const maxTtk = Math.max(30, ...ttkList.map(x => x.ttk));
+  const warnTxt = lastTtk >= 90 ? '⚠ 撞墙预警：Boss 超 90s，建议切「稳健诅咒」或买奇点矩阵' : (lastTtk >= 45 ? '⚡ 节奏提示：Boss 耗时上升，留意穿甲与融合突破' : '✓ 推关健康：火力充裕');
   const warnCol = lastTtk >= 90 ? '#ff3355' : (lastTtk >= 45 ? '#ffb800' : '#00ff9d');
-  const logs = (state.autoLogs || []).slice(0, 8);
+
+  // Weapons & Fused summary chips
+  const fwChips = Object.values(p.fusedWeapons || {}).map(fw => `<span class="tag tag-amber">★${fw.name} Lv.${fw.lv}</span>`);
+  const wChips = Object.values(p.weapons || {}).filter(w => !w.mergedInto).map(w => {
+    const cfg = GAME_DATA.WEAPONS[w.id];
+    return cfg ? `<span class="tag" style="color:${cfg.color};border-color:${cfg.color}66;">${cfg.icon}${cfg.name} Lv.${w.lv}</span>` : '';
+  });
+
+  // Preserve log scroll position across refreshes
+  const prevLogEl = body.querySelector('.eco-log-list');
+  const prevScrollTop = prevLogEl ? prevLogEl.scrollTop : 0;
+  const logs = (state.autoLogs || []).slice(0, 16);
+
   body.innerHTML = `
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;">
-      <div class="card card-static" style="padding:8px;"><div style="font-size:11px;color:var(--muted);">当前进度</div><b style="color:var(--cyan);font-size:16px;">第 ${state.stage} 关 · ${getDiff().name}</b><div style="font-size:11px;color:#9ec5e8;">波次 ${Math.min(100, Math.round((state.stageProgress / Math.max(1, state.stageGoal)) * 100))}% · Lv.${p.lv}</div></div>
-      <div class="card card-static" style="padding:8px;"><div style="font-size:11px;color:var(--muted);">生存与资源</div><b style="color:var(--amber);font-size:16px;">¥${Math.round(state.gold).toLocaleString()}</b><div style="font-size:11px;color:#00ff9d;">盾 ${Math.round(p.shield)} / 血 ${Math.round(p.hp)}</div></div>
-      <div class="card card-static" style="padding:8px;"><div style="font-size:11px;color:var(--muted);">挂机效率</div><b style="color:var(--green);font-size:16px;">峰值 ${fmtCompactDmg(state.peakDps || 0)}/s</b><div style="font-size:11px;color:#c7d9f2;">击杀 ${state.kills.toLocaleString()} · 诅咒 ${state.activeCurses.length}层</div></div>
-      <div class="card card-static" style="padding:8px;"><div style="font-size:11px;color:var(--muted);">保险箱 & 暗金图鉴</div><b style="color:#e0aaff;font-size:16px;">入库 ${(state.vaultGears || []).length}/${VAULT_CAP} 件</b><div style="font-size:11px;color:#ff9aa8;">已献祭暗金 ${state.sacrificedUniques ? state.sacrificedUniques.size : 0} 件</div></div>
-    </div>
-    <div class="card card-static" style="padding:10px;border-color:${warnCol}66;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><b style="color:${warnCol};font-size:12.5px;">最近 Boss 击杀耗时趋势</b><span style="font-size:11px;color:${warnCol};">${warnTxt}</span></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:11.5px;">
-        ${ttkList.length ? ttkList.map(x => `<span class="tag" style="border-color:${x.ttk >= 60 ? '#ff3355' : (x.ttk >= 30 ? '#ffb800' : '#00ff9d')};color:#e2eeff;">S${x.stage}: ${x.ttk}s</span>`).join('') : '<span style="color:var(--muted);">等待首关 Boss 击杀数据...</span>'}
+    ${alerts.length ? `<div class="eco-alert-strip">${alerts.join('')}</div>` : ''}
+    <div class="eco-bar-wrap">
+      <div class="eco-bar-row">
+        <div class="eco-bar-top">
+          <span><b style="color:#ff5964;">生命</b> ${Math.round(p.hp).toLocaleString()}/${Math.round(s.maxHp||0).toLocaleString()} (${hpPct}%) · <b style="color:#00f0ff;">护盾</b> ${Math.round(p.shield).toLocaleString()}/${Math.round(s.maxShield||0).toLocaleString()} (${shdPct}%)</span>
+          <span style="color:#ffd166;font-weight:700;">减伤 ${Math.round((s.damageReduction||0)*100)}% · 无敌x${invCnt} · 复x${revCnt}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <div class="eco-track"><div class="eco-fill" style="width:${hpPct}%;background:linear-gradient(90deg,#ff2a85,#ff5964);"></div></div>
+          <div class="eco-track"><div class="eco-fill" style="width:${shdPct}%;background:linear-gradient(90deg,#00a8ff,#00f0ff);"></div></div>
+        </div>
+      </div>
+      <div class="eco-bar-row">
+        ${boss ? `
+          <div class="eco-bar-top">
+            <span style="color:#ff7ab6;font-weight:800;">👹 BOSS ${boss.name || '首领'}（阶段 ${boss.phase || 1}）· ${bossHpPct}%</span>
+            <span style="color:${bossRemCol};font-weight:800;">⏱ 剩余 ${Math.floor(bossRem/60)}:${String(bossRem%60).padStart(2,'0')}</span>
+          </div>
+          <div class="eco-track"><div class="eco-fill" style="width:${bossHpPct}%;background:linear-gradient(90deg,#ff1e56,#ffb800);"></div></div>
+        ` : `
+          <div class="eco-bar-top">
+            <span style="color:#7ce8ff;font-weight:700;">🌊 第 ${state.stage} 关波次进度 · ${wavePct}% ${state.currentWaveTrait ? `· ${state.currentWaveTrait.name}` : ''}</span>
+            <span style="color:var(--muted);">Lv.${p.lv} · 境界 ${state.realmTier || 0}</span>
+          </div>
+          <div class="eco-track"><div class="eco-fill" style="width:${wavePct}%;background:linear-gradient(90deg,#00f0ff,#00ff9d);"></div></div>
+        `}
       </div>
     </div>
+
+    <div class="eco-kpi-grid">
+      <div class="eco-kpi"><div class="eco-kpi-lbl"><span>当前进度</span><span>${getDiff().name}</span></div><div class="eco-kpi-val" style="color:var(--cyan);">第 ${state.stage} 关</div><div class="eco-kpi-sub">击杀 ${state.kills.toLocaleString()} · 诅咒 ${state.activeCurses.length}层</div></div>
+      <div class="eco-kpi"><div class="eco-kpi-lbl"><span>金币与仓库</span><span>暗金献祭 ${state.sacrificedUniques ? state.sacrificedUniques.size : 0}</span></div><div class="eco-kpi-val" style="color:var(--amber);">¥${Math.round(state.gold).toLocaleString()}</div><div class="eco-kpi-sub">保险箱 ${(state.vaultGears || []).length}/${VAULT_CAP} 件</div></div>
+      <div class="eco-kpi"><div class="eco-kpi-lbl"><span>实时火力</span><span>均耗 ${avgTtk}s</span></div><div class="eco-kpi-val" style="color:var(--green);">${fmtCompactDmg(state.peakDps || 0)}/s</div><div class="eco-kpi-sub">总伤害 ${fmtCompactDmg(cumTotal)}</div></div>
+      <div class="eco-kpi"><div class="eco-kpi-lbl"><span>核心三围</span><span>暴击 ${(s.critRate||0).toFixed(0)}%</span></div><div class="eco-kpi-val" style="color:#e0aaff;font-size:13.5px;">火${s.fp||0} · 迅${s.ag||0} · 异${s.en||0}</div><div class="eco-kpi-sub">全伤 x${(s.dmgMult||1).toFixed(2)} · 组合 ${(state.activeCombos||[]).length}</div></div>
+    </div>
+
+    <div class="card card-static" style="padding:10px;border-color:${warnCol}55;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;margin-bottom:6px;">
+        <b style="color:${warnCol};font-size:12px;">Boss 击杀耗时趋势（近 ${ttkList.length} 关 · 均 ${avgTtk}s）</b>
+        <span style="font-size:11px;color:${warnCol};">${warnTxt}</span>
+      </div>
+      ${ttkList.length ? `<div class="eco-ttk-chart">${ttkList.map(x => {
+        const hPct = Math.max(10, Math.min(100, Math.round((x.ttk / maxTtk) * 100)));
+        const bc = x.ttk >= 90 ? '#ff3355' : (x.ttk >= 45 ? '#ffb800' : '#00ff9d');
+        return `<div class="eco-ttk-col"><span class="eco-ttk-val" style="color:${bc};">${x.ttk}s</span><div class="eco-ttk-bar" style="height:${hPct}%;background:${bc};"></div><span class="eco-ttk-st">S${x.stage}</span></div>`;
+      }).join('')}</div>` : `<div style="font-size:11.5px;color:var(--muted);padding:6px 2px;">等待本局首关 Boss 击杀数据...</div>`}
+    </div>
+
     <div class="grid-2">
       <div class="card card-static" style="padding:10px;">
-        <b style="color:var(--cyan);font-size:12.5px;margin-bottom:6px;display:block;">4 大类折叠伤害构成（总伤 ${fmtCompactDmg(cumTotal)}）</b>
-        ${Object.entries(cats).sort((a,b) => b[1]-a[1]).map(([name, val]) => {
-          const pct = (val / cumTotal * 100).toFixed(1);
-          return `<div style="margin-bottom:5px;"><div style="display:flex;justify-content:space-between;font-size:11.5px;"><span>${name}</span><span>${pct}%</span></div><div class="dmg-p-track"><div class="dmg-p-fill" style="width:${pct}%;background:var(--cyan);"></div></div></div>`;
+        <b style="color:var(--cyan);font-size:12px;margin-bottom:6px;display:block;">4 大类伤害构成 & Top3 主力</b>
+        ${catDefs.map(c => {
+          const pct = (c.val / cumTotal * 100).toFixed(1);
+          return `<div style="margin-bottom:5px;"><div style="display:flex;justify-content:space-between;font-size:11px;font-variant-numeric:tabular-nums;"><span>${c.name}</span><span style="color:${c.color};font-weight:700;">${pct}%</span></div><div class="dmg-p-track"><div class="dmg-p-fill" style="width:${pct}%;background:${c.color};"></div></div></div>`;
         }).join('')}
+        ${top3.length ? `<div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(255,255,255,0.1);font-size:10.5px;color:#b8d0ec;">主力 Top3：${top3.map(([k, v]) => `${k}(${Math.round(v/cumTotal*100)}%)`).join(' · ')}</div>` : ''}
       </div>
       <div class="card card-static" style="padding:10px;">
-        <b style="color:var(--amber);font-size:12.5px;margin-bottom:6px;display:block;">最近自动化托管日志</b>
-        <div style="display:flex;flex-direction:column;gap:4px;font-size:11px;max-height:130px;overflow-y:auto;">
-          ${logs.length ? logs.map(l => `<div style="color:${l.color};"><span style="color:var(--muted);">[${l.t}]</span> ${l.msg}</div>`).join('') : '<div style="color:var(--muted);">暂无自动操作记录</div>'}
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <b style="color:var(--amber);font-size:12px;">自动化托管日志 (${logs.length}/16)</b>
+          <span style="font-size:10px;color:var(--muted);">构筑 ${fwChips.length}神器 / ${wChips.length}武器</span>
+        </div>
+        <div class="tag-row" style="margin-bottom:6px;">${[...fwChips, ...wChips].slice(0, 6).join('')}</div>
+        <div class="eco-log-list">
+          ${logs.length ? logs.map(l => `<div style="color:${l.color};line-height:1.35;"><span style="color:var(--muted);">[${l.t}]</span> ${l.msg}</div>`).join('') : '<div style="color:var(--muted);">暂无自动操作记录</div>'}
         </div>
       </div>
     </div>`;
+
+  const newLogEl = body.querySelector('.eco-log-list');
+  if (newLogEl && prevScrollTop > 0) newLogEl.scrollTop = prevScrollTop;
+  body.querySelector('.eco-act-fuse')?.addEventListener('click', () => openQuickFuseModal());
+  body.querySelector('.eco-act-market')?.addEventListener('click', () => openMarket());
+  body.querySelector('.eco-act-build')?.addEventListener('click', () => openBuildModal());
 }
 function toggleEcoMode() {
   if (!state.player || state.mode === 'start' || state.mode === 'over') return;
   state.ecoMode = !state.ecoMode;
   const ov = document.getElementById('ecoOverlay');
   if (ov) ov.classList.toggle('show', !!state.ecoMode);
-  if (state.ecoMode) renderEcoDashboard();
+  if (state.ecoMode) { renderEcoControls(); renderEcoDashboard(); }
 }
 function cycleView() {
   state.viewIdx = (state.viewIdx + 1) % GAME_DATA.VIEWS.length;
@@ -14126,6 +14315,9 @@ document.addEventListener('visibilitychange', () => {
 document.getElementById('btnEco')?.addEventListener('click', toggleEcoMode);
 document.getElementById('btnEcoExit')?.addEventListener('click', toggleEcoMode);
 document.getElementById('btnEcoSpeed')?.addEventListener('click', () => { cycleSpeed(); renderEcoDashboard(); });
+document.getElementById('btnEcoBuild')?.addEventListener('click', () => openBuildModal());
+document.getElementById('btnEcoRules')?.addEventListener('click', () => openAutoRulesModal());
+document.getElementById('btnEcoSave')?.addEventListener('click', () => exportSaveCode());
 document.getElementById('btnCancelAutoRestart')?.addEventListener('click', () => {
   if (state._autoRestartTimer) { clearInterval(state._autoRestartTimer); state._autoRestartTimer = null; }
   const b = document.getElementById('btnCancelAutoRestart'); if (b) b.style.display = 'none';
