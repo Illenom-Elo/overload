@@ -25,11 +25,20 @@ fs.mkdirSync(SAVES_DIR, { recursive: true });
 
 // 轻量级内存 IP 限速器（每 5 分钟清理过期桶，防内存泄漏）
 const rateBuckets = new Map();
+const MAX_RATE_BUCKETS = 10000;
 function checkRateLimit(ip, scope, maxPerMin) {
   const now = Date.now();
   const key = `${scope}:${ip}`;
   let b = rateBuckets.get(key);
   if (!b || now - b.start >= 60000) {
+    if (rateBuckets.size >= MAX_RATE_BUCKETS) {
+      const cutoff = now - 60000;
+      for (const [k, v] of rateBuckets) { if (v.start < cutoff) rateBuckets.delete(k); }
+      if (rateBuckets.size >= MAX_RATE_BUCKETS) {
+        const oldest = rateBuckets.keys().next().value;
+        if (oldest !== undefined) rateBuckets.delete(oldest);
+      }
+    }
     b = { start: now, count: 0 };
     rateBuckets.set(key, b);
   }
@@ -43,10 +52,14 @@ setInterval(() => {
   }
 }, 300000).unref();
 
+const TRUST_PROXY = process.env.TRUST_PROXY === 'true';
 function getClientIp(req) {
-  const xri = req.headers['x-real-ip'];
-  if (typeof xri === 'string' && xri.trim()) return xri.trim().slice(0, 64);
-  return (req.socket?.remoteAddress || 'unknown').slice(0, 64);
+  const remote = (req.socket?.remoteAddress || 'unknown').slice(0, 64);
+  if (TRUST_PROXY && (remote === '127.0.0.1' || remote === '::1' || remote === '::ffff:127.0.0.1')) {
+    const xri = req.headers['x-real-ip'];
+    if (typeof xri === 'string' && xri.trim()) return xri.trim().slice(0, 64);
+  }
+  return remote;
 }
 
 function isAllowedOrigin(req) {
@@ -124,9 +137,10 @@ function sanitizeEvent(it) {
   if (it.gold != null && Number.isFinite(Number(it.gold))) out.gold = Math.max(0, Math.round(Number(it.gold)));
   if (it.curses != null && Number.isFinite(Number(it.curses))) out.curses = Math.max(0, Math.min(500, Math.round(Number(it.curses))));
   if (it.allPicks != null && Number.isFinite(Number(it.allPicks))) out.allPicks = Math.max(0, Math.min(500, Math.round(Number(it.allPicks))));
-  if (Array.isArray(it.weapons)) out.weapons = it.weapons.slice(0, 12).map(w => String(w && w.id || w).replace(/[^a-zA-Z0-9_]/g, '').slice(0, 32)).filter(Boolean);
-  if (Array.isArray(it.fused)) out.fused = it.fused.slice(0, 10).map(f => String(f && f.id || f).replace(/[^a-zA-Z0-9_]/g, '').slice(0, 36)).filter(Boolean);
-  if (Array.isArray(it.relics)) out.relics = it.relics.slice(0, 20).map(r => String(r).replace(/[^a-zA-Z0-9_]/g, '').slice(0, 32)).filter(Boolean);
+  const _pickStr = (x, lim) => (typeof x === 'string' ? x : (x && typeof x.id === 'string' ? x.id : '')).replace(/[^a-zA-Z0-9_]/g, '').slice(0, lim);
+  if (Array.isArray(it.weapons)) out.weapons = it.weapons.slice(0, 12).map(w => _pickStr(w, 32)).filter(Boolean);
+  if (Array.isArray(it.fused)) out.fused = it.fused.slice(0, 10).map(f => _pickStr(f, 36)).filter(Boolean);
+  if (Array.isArray(it.relics)) out.relics = it.relics.slice(0, 20).map(r => _pickStr(r, 32)).filter(Boolean);
   if (it.sets && typeof it.sets === 'object' && !Array.isArray(it.sets)) {
     const cleanSets = {};
     for (const [sk, sv] of Object.entries(it.sets).slice(0, 12)) {
@@ -163,6 +177,7 @@ function computeStats() {
   const relicPick = Object.create(null);
   const fusedPick = Object.create(null);
   const errAgg = Object.create(null);
+  const seenRunEnds = new Set();
   const errors = [];
 
   for (const f of files) {
@@ -181,22 +196,27 @@ function computeStats() {
           if (ev.uid) sessionPlayers.add(ev.uid);
         } else if (ev.event === 'run_start') {
           runs.total++; daily[day].runs++; byDevice[dev].runs++;
-          runs.byDiff[ev.diff] = (runs.byDiff[ev.diff] || 0) + 1;
+          const dk = ev.diff || 'unknown';
+          runs.byDiff[dk] = (runs.byDiff[dk] || 0) + 1;
           runTracker[rid] ||= { weapon: ev.startWeapon || 'unknown', maxStage: 1, scored: false, dev };
           if (ev.startWeapon) runTracker[rid].weapon = ev.startWeapon;
         } else if (ev.event === 'stage_clear') {
           const st = Number(ev.stage || 1);
           const k = `${ev.diff || 'n1'}_S${st}`;
-          stageTTK[k] ||= { cnt: 0, sumTTK: 0, sumSec: 0 };
+          stageTTK[k] ||= { cnt: 0, ttkCnt: 0, secCnt: 0, sumTTK: 0, sumSec: 0 };
           stageTTK[k].cnt++;
-          stageTTK[k].sumTTK += Number(ev.bossTTK || 0);
-          stageTTK[k].sumSec += Number(ev.stageSec || 0);
+          if (ev.bossTTK > 0) { stageTTK[k].sumTTK += Number(ev.bossTTK); stageTTK[k].ttkCnt++; }
+          if (ev.stageSec > 0) { stageTTK[k].sumSec += Number(ev.stageSec); stageTTK[k].secCnt++; }
           if (ev.avgFps > 0) { byDevice[dev].fpsSum += ev.avgFps; byDevice[dev].fpsCnt++; }
           runTracker[rid] ||= { weapon: ev.startWeapon || 'unknown', maxStage: st, scored: true, dev };
           if (ev.startWeapon) runTracker[rid].weapon = ev.startWeapon;
           if (st > runTracker[rid].maxStage) runTracker[rid].maxStage = st;
           runTracker[rid].scored = true;
         } else if (ev.event === 'run_end') {
+          if (ev.runId && ev.runId !== 'none') {
+            if (seenRunEnds.has(ev.runId)) continue;
+            seenRunEnds.add(ev.runId);
+          }
           const st = Number(ev.stage || 1);
           if (ev.avgFps > 0) { byDevice[dev].fpsSum += ev.avgFps; byDevice[dev].fpsCnt++; }
           runTracker[rid] ||= { weapon: ev.startWeapon || 'unknown', maxStage: st, scored: true, dev };
@@ -213,6 +233,7 @@ function computeStats() {
           errAgg[ek] ||= { src: ev.src || 'unknown', msg: (ev.msg || '').slice(0, 120), cnt: 0, uvs: new Set(), lastTs: 0 };
           errAgg[ek].cnt++; if (ev.uid) errAgg[ek].uvs.add(ev.uid); errAgg[ek].lastTs = Math.max(errAgg[ek].lastTs, ev.serverTs || 0);
           errors.push({ ts: ev.serverTs, stage: ev.stage, mode: ev.mode, dev, ver: ev.ver || '', msg: ev.msg, src: ev.src });
+          if (errors.length > 20) errors.shift();
         }
       } catch {}
     }
@@ -235,7 +256,7 @@ function computeStats() {
 
   const avgTTK = {};
   for (const [k, v] of Object.entries(stageTTK)) {
-    avgTTK[k] = { clears: v.cnt, avgBossTTK: Number((v.sumTTK / v.cnt).toFixed(1)), avgStageSec: Number((v.sumSec / v.cnt).toFixed(1)) };
+    avgTTK[k] = { clears: v.cnt, avgBossTTK: v.ttkCnt ? Number((v.sumTTK / v.ttkCnt).toFixed(1)) : 0, avgStageSec: v.secCnt ? Number((v.sumSec / v.secCnt).toFixed(1)) : 0 };
   }
   const weaponPerf = {};
   for (const [w, v] of Object.entries(runs.byWeapon)) {
@@ -245,7 +266,7 @@ function computeStats() {
   const dailyTrend = Object.entries(daily).map(([day, d]) => ({ day, dau: d.dau.size, sessions: d.sessions, runs: d.runs }));
   const deviceSplit = {};
   for (const [dk, dv] of Object.entries(byDevice)) {
-    deviceSplit[dk] = { uv: dv.uv.size, runs: Math.max(dv.runs, dv.scoredRuns), avgStage: dv.scoredRuns ? Number((dv.sumStage / dv.scoredRuns).toFixed(1)) : 0, avgFps: dv.fpsCnt ? Math.round(dv.fpsSum / dv.fpsCnt) : null, errors: dv.errors };
+    deviceSplit[dk] = { uv: dv.uv.size, runs: Math.max(dv.runs, dv.scoredRuns), scoredRuns: dv.scoredRuns, avgStage: dv.scoredRuns ? Number((dv.sumStage / dv.scoredRuns).toFixed(1)) : 0, avgFps: dv.fpsCnt ? Math.round(dv.fpsSum / dv.fpsCnt) : null, errors: dv.errors };
   }
   const topErrors = Object.values(errAgg).sort((a, b) => b.cnt - a.cnt).slice(0, 12).map(e => ({ src: e.src, msg: e.msg, cnt: e.cnt, uv: e.uvs.size, lastTs: e.lastTs }));
   const topRelics = Object.entries(relicPick).sort((a, b) => b[1].cnt - a[1].cnt).slice(0, 12).map(([id, v]) => ({ id, cnt: v.cnt, avgStage: Number((v.sumSt / v.cnt).toFixed(1)) }));
@@ -278,29 +299,41 @@ function readBody(req, maxBytes) {
     let totalBytes = 0;
     let aborted = false;
     req.on('data', chunk => {
+      if (aborted) return;
       const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
       totalBytes += buf.length;
       if (totalBytes > maxBytes) {
         aborted = true;
+        req.pause();
         reject(new Error('payload_too_large'));
-        req.destroy();
         return;
       }
       chunks.push(buf);
     });
     req.on('end', () => { if (!aborted) resolve(Buffer.concat(chunks).toString('utf8')); });
-    req.on('error', reject);
+    req.on('error', err => { if (!aborted) reject(err); });
   });
 }
 
+const _saveLocks = new Map();
+function _withUidLock(uid, fn) {
+  const prev = _saveLocks.get(uid) || Promise.resolve();
+  const next = prev.then(fn, fn);
+  _saveLocks.set(uid, next.finally(() => { if (_saveLocks.get(uid) === next) _saveLocks.delete(uid); }));
+  return next;
+}
+
 const server = http.createServer(async (req, res) => {
+ try {
   res.setHeader('Access-Control-Allow-Origin', ALLOWED_ORIGIN);
   res.setHeader('Vary', 'Origin');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Save-Secret');
   if (req.method === 'OPTIONS') { res.writeHead(204); res.end(); return; }
 
-  const parsedUrl = new URL(req.url, `http://127.0.0.1:${PORT}`);
+  let parsedUrl;
+  try { parsedUrl = new URL(req.url, `http://127.0.0.1:${PORT}`); }
+  catch { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'bad_url' })); return; }
   const pathname = parsedUrl.pathname;
   const ip = getClientIp(req);
 
@@ -317,7 +350,9 @@ const server = http.createServer(async (req, res) => {
     }
     try {
       const body = await readBody(req, 64 * 1024);
-      const data = JSON.parse(body);
+      let data;
+      try { data = JSON.parse(body); } catch { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'invalid_json' })); return; }
+      if (!data || typeof data !== 'object' || Array.isArray(data)) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'invalid_payload' })); return; }
       const rawItems = data.event === 'batch' && Array.isArray(data.items) ? data.items.slice(0, 25) : [data];
       const validItems = rawItems.map(sanitizeEvent).filter(Boolean);
       if (!validItems.length) {
@@ -334,8 +369,10 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ ok: true, count: validItems.length }));
     } catch (e) {
-      res.writeHead(e.message === 'payload_too_large' ? 413 : 400, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ ok: false, error: e.message || 'bad_request' }));
+      const isLarge = e && e.message === 'payload_too_large';
+      res.writeHead(isLarge ? 413 : 400, { 'Content-Type': 'application/json', ...(isLarge ? { Connection: 'close' } : {}) });
+      res.end(JSON.stringify({ ok: false, error: isLarge ? 'payload_too_large' : 'bad_request' }));
+      if (isLarge) res.on('finish', () => { try { req.destroy(); } catch {} });
     }
     return;
   }
@@ -376,7 +413,9 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && pathname === '/overload/api/save') {
       try {
         const body = await readBody(req, 512 * 1024);
-        const data = JSON.parse(body);
+        let data;
+        try { data = JSON.parse(body); } catch { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'invalid_json' })); return; }
+        if (!data || typeof data !== 'object' || Array.isArray(data)) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'invalid_payload' })); return; }
         const uid = String(data.uid || '').replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 48);
         const secret = String(req.headers['x-save-secret'] || data.saveSecret || '').trim();
         if (!uid || secret.length < 16) {
@@ -384,23 +423,39 @@ const server = http.createServer(async (req, res) => {
           res.end(JSON.stringify({ ok: false, error: 'invalid_uid_or_secret' }));
           return;
         }
-        const fp = path.join(SAVES_DIR, `${uid}.json`);
-        if (fs.existsSync(fp)) {
-          const prev = JSON.parse(fs.readFileSync(fp, 'utf8'));
-          if (!safeEqual(prev.saveSecret, secret)) {
-            res.writeHead(403, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({ ok: false, error: 'secret_mismatch' }));
-            return;
-          }
+        if (!data.bundle || typeof data.bundle !== 'object' || Array.isArray(data.bundle)) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'invalid_bundle' }));
+          return;
         }
-        const tmpFp = `${fp}.${process.pid}.${Date.now()}.tmp`;
-        fs.writeFileSync(tmpFp, JSON.stringify({ uid, saveSecret: secret, updatedAt: Date.now(), bundle: data.bundle }), 'utf8');
-        fs.renameSync(tmpFp, fp);
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ ok: true, uid }));
+        await _withUidLock(uid, async () => {
+          const fp = path.join(SAVES_DIR, `${uid}.json`);
+          if (fs.existsSync(fp)) {
+            const prev = JSON.parse(fs.readFileSync(fp, 'utf8'));
+            if (!safeEqual(prev.saveSecret, secret)) {
+              res.writeHead(403, { 'Content-Type': 'application/json' });
+              res.end(JSON.stringify({ ok: false, error: 'secret_mismatch' }));
+              return;
+            }
+          }
+          const tmpFp = `${fp}.${process.pid}.${Date.now()}.${crypto.randomBytes(6).toString('hex')}.tmp`;
+          try {
+            fs.writeFileSync(tmpFp, JSON.stringify({ uid, saveSecret: secret, updatedAt: Date.now(), bundle: data.bundle }), 'utf8');
+            fs.renameSync(tmpFp, fp);
+          } catch (err) {
+            try { if (fs.existsSync(tmpFp)) fs.unlinkSync(tmpFp); } catch {}
+            throw err;
+          }
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: true, uid }));
+        });
       } catch (e) {
-        res.writeHead(e.message === 'payload_too_large' ? 413 : 400, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ ok: false }));
+        const isLarge = e && e.message === 'payload_too_large';
+        if (!res.headersSent) {
+          res.writeHead(isLarge ? 413 : 400, { 'Content-Type': 'application/json', ...(isLarge ? { Connection: 'close' } : {}) });
+          res.end(JSON.stringify({ ok: false, error: isLarge ? 'payload_too_large' : 'bad_request' }));
+        }
+        if (isLarge) res.on('finish', () => { try { req.destroy(); } catch {} });
       }
       return;
     }
@@ -432,6 +487,12 @@ const server = http.createServer(async (req, res) => {
   }
 
   res.writeHead(404); res.end('Not Found');
+ } catch (err) {
+  if (!res.headersSent) {
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ ok: false, error: 'internal_error' }));
+  }
+ }
 });
 
 server.listen(PORT, '127.0.0.1', () => {
