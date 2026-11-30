@@ -2818,752 +2818,752 @@ function getFusionArchetype(fw) {
 const UNIQUE_FUSION_BRANCHES = {
   combo_rail_storm: {
     lv3: [
-      { id: 'fb_overpower', name: '磁轨雷暴·燃盾核爆', desc: '特色机制：消耗18%护盾引爆14倍高压震波，伤害+45%', fx: { shdBurn: true } },
-      { id: 'fb_elem_all',  name: '磁轨雷暴·炮台超频', desc: '特色机制：瞬间重置全炮台冷却并永久+15%炮台威力', fx: { turretReset: true } },
-      { id: 'fb_vamp_shd',  name: '磁轨雷暴·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } }
+      { id: 'fb_overpower', name: '磁轨雷暴·超频脉冲', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时追加2道高能穿透脉冲光束', fx: { railSalvo: 2 } },
+      { id: 'fb_elem_all',  name: '磁轨雷暴·感电共振',  desc: '一阶机制：强化【链雷】联动，施放时引爆460px内全部感电/异常层数', fx: { detonate: true } },
+      { id: 'fb_vamp_shd',  name: '磁轨雷暴·脉冲突进',  desc: '一阶生存：强化【脉冲】续航，施放时刷新冲刺CD并获1.1s无敌', fx: { dashReset: true } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '磁轨雷暴·双重回响', desc: '二阶质变：48%概率立即双重施放并触发暴击阶数跃迁', fx: { echo: 0.48, critSurge: true } },
-      { id: 'fb_sunder', name: '磁轨雷暴·清弹风暴', desc: '二阶质变：清空280px弹幕并转化为高爆追踪反击飞弹群', fx: { clearReflect: true, missiles: 3 } },
-      { id: 'fb_nova',   name: '磁轨雷暴·黄金超频', desc: '二阶质变：按金币倍率释放必暴黄金裁决并重置全炮台CD', fx: { goldHit: true, turretReset: true } }
+      { id: 'fb_echo',   name: '磁轨雷暴·双发链雷', desc: '二阶连发：48%双重施放，并同步触发【天罚链雷】(追加7弹射高压连锁雷电)', fx: { echo: 0.48, chain: 7 } },
+      { id: 'fb_sunder', name: '磁轨雷暴·贯甲脉冲', desc: '二阶穿甲：无视55%护甲，并触发【电离破甲】(施加破甲并触发暴击跃迁)', fx: { aoeSt: 'sunder', st: 'shock' } },
+      { id: 'fb_nova',   name: '磁轨雷暴·磁暴护罩环',   desc: '二阶震爆：爆发250px元素震波，并触发【磁暴护罩】(回14%护盾并清240px弹幕)', fx: { novaSt: 'shock', shieldMatrix: {shdPct:0.14,clearR:240} } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '磁轨雷暴·Ω 终焉神权', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
-      { id: 'fb_reaper',   name: '磁轨雷暴·Ω 斩首收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并触发清弹反击+20%护盾回复', fx: { clearReflect: true, shdPct: 0.20 } },
-      { id: 'fb_immortal', name: '磁轨雷暴·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+2.5s高额减伤+清弹反击+刷新冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true } }
+      { id: 'fb_god_mode', name: '磁轨雷暴·Ω 脉冲链雷神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：追加2道高能穿透脉冲光束 + 追加7弹射高压连锁雷电', fx: { railSalvo: 2, chain: 7 } },
+      { id: 'fb_reaper',   name: '磁轨雷暴·Ω 脉冲链雷处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：施加破甲并触发暴击跃迁 + 引爆460px内全部感电/异常层数', fx: { aoeSt: 'sunder', detonate: true } },
+      { id: 'fb_immortal', name: '磁轨雷暴·Ω 脉冲链雷圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得刷新冲刺CD并获1.1s无敌与回14%护盾并清240px弹幕', fx: { dashReset: true, shieldMatrix: {shdPct:0.14,clearR:240}, shdPct: 0.16 } }
     ]
   },
   combo_pulse_turret: {
     lv3: [
-      { id: 'fb_overpower', name: '齐射火力·超暴跃迁', desc: '特色机制：施放后2.2秒暴击率+100%(必升1重超暴)，CD-20%', fx: { critSurge: true } },
-      { id: 'fb_elem_all',  name: '齐射火力·资本裁决', desc: '特色机制：按持有金币倍率发射必暴黄金重击', fx: { goldHit: true } },
-      { id: 'fb_vamp_shd',  name: '齐射火力·黑洞坍缩', desc: '特色机制：在敌群召唤聚怪坍缩黑洞并叠2层破甲', fx: { bh: true, st: 'sunder' } }
+      { id: 'fb_overpower', name: '齐射火力·超频脉冲', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时追加2道高能穿透脉冲光束', fx: { railSalvo: 2 } },
+      { id: 'fb_elem_all',  name: '齐射火力·协同锁定',  desc: '一阶机制：强化【炮台】联动，施放时标记最高血精英/Boss叠3层破甲暴击', fx: { bossMark: 1.6 } },
+      { id: 'fb_vamp_shd',  name: '齐射火力·脉冲突进',  desc: '一阶生存：强化【脉冲】续航，施放时刷新冲刺CD并获1.1s无敌', fx: { dashReset: true } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '齐射火力·异常核爆', desc: '二阶质变：爆发250px震波并直接引爆全场460px全部异常层数', fx: { novaSt: 'shock', detonate: true } },
-      { id: 'fb_sunder', name: '齐射火力·时停天雷', desc: '二阶质变：440px全域时间停滞并降下5弹射天罚链雷', fx: { timeSlow: true, chain: 5 } },
-      { id: 'fb_nova',   name: '齐射火力·瞬移连斩', desc: '二阶质变：48%双重施放并立即刷新冲刺CD与攻速爆发', fx: { echo: 0.48, dashReset: true, asBurst: true } }
+      { id: 'fb_echo',   name: '齐射火力·双发炮台', desc: '二阶连发：48%双重施放，并同步触发【天网齐射】(重置全部炮台CD并齐射聚焦光束)', fx: { echo: 0.48, turretReset: true, railSalvo: 1 } },
+      { id: 'fb_sunder', name: '齐射火力·贯甲脉冲', desc: '二阶穿甲：无视55%护甲，并触发【电离破甲】(施加破甲并触发暴击跃迁)', fx: { aoeSt: 'sunder', st: 'shock' } },
+      { id: 'fb_nova',   name: '齐射火力·防空矩阵环',   desc: '二阶震爆：爆发250px元素震波，并触发【防空矩阵】(回15%护盾+260px防空清弹)', fx: { novaSt: 'shock', shieldMatrix: {shdPct:0.15,clearR:260} } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '齐射火力·Ω 灭世引爆', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放引爆全场异常+杀意倍增波', fx: { detonate: true, killRamp: true } },
-      { id: 'fb_reaper',   name: '齐射火力·Ω 血神处决', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆血祭超载+回复10%生命', fx: { hpSac: true, healPct: 0.10 } },
-      { id: 'fb_immortal', name: '齐射火力·Ω 燃盾天网', desc: '终极质变：施放回16%护盾+燃盾核爆+重置全炮台并齐射6枚飞弹', fx: { shdPct: 0.16, shdBurn: true, turretReset: true, missiles: 6 } }
+      { id: 'fb_god_mode', name: '齐射火力·Ω 脉冲炮台神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：追加2道高能穿透脉冲光束 + 重置全部炮台CD并齐射聚焦光束', fx: { railSalvo: 1, turretReset: true } },
+      { id: 'fb_reaper',   name: '齐射火力·Ω 脉冲炮台处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：施加破甲并触发暴击跃迁 + 标记最高血精英/Boss叠3层破甲暴击', fx: { aoeSt: 'sunder', bossMark: 1.6 } },
+      { id: 'fb_immortal', name: '齐射火力·Ω 脉冲炮台圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得刷新冲刺CD并获1.1s无敌与回15%护盾+260px防空清弹', fx: { dashReset: true, shieldMatrix: {shdPct:0.15,clearR:260}, shdPct: 0.16 } }
     ]
   },
   combo_pulse_blade: {
     lv3: [
-      { id: 'fb_overpower', name: '剑气弹幕·瞬雷冲刺', desc: '特色机制：瞬间刷新冲刺CD并获1.1s无敌帧+攻速超频', fx: { dashReset: true, asBurst: true } },
-      { id: 'fb_elem_all',  name: '剑气弹幕·三维共鸣', desc: '特色机制：释放受三维共鸣倍率增幅的330px真伤破甲波', fx: { triWave: true } },
-      { id: 'fb_vamp_shd',  name: '剑气弹幕·清弹反击', desc: '特色机制：清空280px敌方弹幕并按清弹数发射追踪反击弹', fx: { clearReflect: true } }
+      { id: 'fb_overpower', name: '剑气弹幕·超频脉冲', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时追加2道高能穿透脉冲光束', fx: { railSalvo: 2 } },
+      { id: 'fb_elem_all',  name: '剑气弹幕·锯齿碎甲',  desc: '一阶机制：强化【光刃】联动，施放时按击杀数放大剑刃撕裂波', fx: { killRamp: true } },
+      { id: 'fb_vamp_shd',  name: '剑气弹幕·脉冲突进',  desc: '一阶生存：强化【脉冲】续航，施放时刷新冲刺CD并获1.1s无敌', fx: { dashReset: true } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '剑气弹幕·血祭黑洞', desc: '二阶质变：献祭8%生命生成聚怪黑洞并引爆高伤血环', fx: { hpSac: true, bh: true } },
-      { id: 'fb_sunder', name: '剑气弹幕·杀意共振', desc: '二阶质变：释放杀意倍增波与三维共鸣冲击波双连爆', fx: { killRamp: true, triWave: true } },
-      { id: 'fb_nova',   name: '剑气弹幕·燃盾穿甲', desc: '二阶质变：无视55%护甲并燃盾18%引爆14倍破甲震波', fx: { shdBurn: true, st: 'sunder' } }
+      { id: 'fb_echo',   name: '剑气弹幕·双发光刃', desc: '二阶连发：48%双重施放，并同步触发【裂空光刃】(爆发260px环形剑气并叠流血)', fx: { echo: 0.48, slashNova: {r:260,st:'bleed'} } },
+      { id: 'fb_sunder', name: '剑气弹幕·贯甲脉冲', desc: '二阶穿甲：无视55%护甲，并触发【电离破甲】(施加破甲并触发暴击跃迁)', fx: { aoeSt: 'sunder', st: 'shock' } },
+      { id: 'fb_nova',   name: '剑气弹幕·刃幕格挡环',   desc: '二阶震爆：爆发250px元素震波，并触发【刃幕格挡】(清空280px弹幕化作反击飞弹)', fx: { novaSt: 'bleed', clearReflect: true } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '剑气弹幕·Ω 黄金天罚', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放降下黄金裁决+6弹射天罚雷暴', fx: { goldHit: true, chain: 6 } },
-      { id: 'fb_reaper',   name: '剑气弹幕·Ω 斩首收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并触发清弹反击+20%护盾回复', fx: { clearReflect: true, shdPct: 0.20 } },
-      { id: 'fb_immortal', name: '剑气弹幕·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+2.5s高额减伤+清弹反击+刷新冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true } }
+      { id: 'fb_god_mode', name: '剑气弹幕·Ω 脉冲光刃神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：追加2道高能穿透脉冲光束 + 爆发260px环形剑气并叠流血', fx: { railSalvo: 2, slashNova: {r:260,st:'bleed'} } },
+      { id: 'fb_reaper',   name: '剑气弹幕·Ω 脉冲光刃处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：施加破甲并触发暴击跃迁 + 按击杀数放大剑刃撕裂波', fx: { aoeSt: 'sunder', killRamp: true } },
+      { id: 'fb_immortal', name: '剑气弹幕·Ω 脉冲光刃圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得刷新冲刺CD并获1.1s无敌与清空280px弹幕化作反击飞弹', fx: { dashReset: true, clearReflect: true, shdPct: 0.16 } }
     ]
   },
   combo_arc_blade: {
     lv3: [
-      { id: 'fb_overpower', name: '雷刃超频·杀意倍增', desc: '特色机制：按本局击杀数对数放大释放杀意撕裂波', fx: { killRamp: true } },
-      { id: 'fb_elem_all',  name: '雷刃超频·血祭超载', desc: '特色机制：献祭8%当前生命引爆320px超载血爆，伤害+45%', fx: { hpSac: true } },
-      { id: 'fb_vamp_shd',  name: '雷刃超频·时间停滞', desc: '特色机制：令440px内敌人时间冻结定身，伤害+45%', fx: { timeSlow: true } }
+      { id: 'fb_overpower', name: '雷刃超频·天罚链雷', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时追加7弹射高压连锁雷电', fx: { chain: 7 } },
+      { id: 'fb_elem_all',  name: '雷刃超频·锯齿碎甲',  desc: '一阶机制：强化【光刃】联动，施放时按击杀数放大剑刃撕裂波', fx: { killRamp: true } },
+      { id: 'fb_vamp_shd',  name: '雷刃超频·磁暴护罩',  desc: '一阶生存：强化【链雷】续航，施放时回14%护盾并清240px弹幕', fx: { shieldMatrix: {shdPct:0.14,clearR:240} } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '雷刃超频·黄金超频', desc: '二阶质变：按金币倍率释放必暴黄金裁决并重置全炮台CD', fx: { goldHit: true, turretReset: true } },
-      { id: 'fb_sunder', name: '雷刃超频·双重回响', desc: '二阶质变：48%概率立即双重施放并触发暴击阶数跃迁', fx: { echo: 0.48, critSurge: true } },
-      { id: 'fb_nova',   name: '雷刃超频·清弹风暴', desc: '二阶质变：清空280px弹幕并转化为高爆追踪反击飞弹群', fx: { clearReflect: true, missiles: 3 } }
+      { id: 'fb_echo',   name: '雷刃超频·双发光刃', desc: '二阶连发：48%双重施放，并同步触发【裂空光刃】(爆发260px环形剑气并叠流血)', fx: { echo: 0.48, slashNova: {r:260,st:'bleed'} } },
+      { id: 'fb_sunder', name: '雷刃超频·贯甲链雷', desc: '二阶穿甲：无视55%护甲，并触发【感电共振】(引爆460px内全部感电/异常层数)', fx: { detonate: true, st: 'shock' } },
+      { id: 'fb_nova',   name: '雷刃超频·刃幕格挡环',   desc: '二阶震爆：爆发250px元素震波，并触发【刃幕格挡】(清空280px弹幕化作反击飞弹)', fx: { novaSt: 'bleed', clearReflect: true } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '雷刃超频·Ω 绝对零域', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放440px全域时停+黑洞坍缩', fx: { timeSlow: true, bh: true } },
-      { id: 'fb_reaper',   name: '雷刃超频·Ω 血神处决', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆血祭超载+回复10%生命', fx: { hpSac: true, healPct: 0.10 } },
-      { id: 'fb_immortal', name: '雷刃超频·Ω 燃盾天网', desc: '终极质变：施放回16%护盾+燃盾核爆+重置全炮台并齐射6枚飞弹', fx: { shdPct: 0.16, shdBurn: true, turretReset: true, missiles: 6 } }
+      { id: 'fb_god_mode', name: '雷刃超频·Ω 链雷光刃神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：追加7弹射高压连锁雷电 + 爆发260px环形剑气并叠流血', fx: { chain: 7, slashNova: {r:260,st:'bleed'} } },
+      { id: 'fb_reaper',   name: '雷刃超频·Ω 链雷光刃处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：引爆460px内全部感电/异常层数 + 按击杀数放大剑刃撕裂波', fx: { detonate: true, killRamp: true } },
+      { id: 'fb_immortal', name: '雷刃超频·Ω 链雷光刃圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得回14%护盾并清240px弹幕与清空280px弹幕化作反击飞弹', fx: { shieldMatrix: {shdPct:0.14,clearR:240}, clearReflect: true, shdPct: 0.16 } }
     ]
   },
   combo_arc_turret: {
     lv3: [
-      { id: 'fb_overpower', name: '特斯拉炮·燃盾核爆', desc: '特色机制：消耗18%护盾引爆14倍高压震波，伤害+45%', fx: { shdBurn: true } },
-      { id: 'fb_elem_all',  name: '特斯拉炮·炮台超频', desc: '特色机制：瞬间重置全炮台冷却并永久+15%炮台威力', fx: { turretReset: true } },
-      { id: 'fb_vamp_shd',  name: '特斯拉炮·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } }
+      { id: 'fb_overpower', name: '特斯拉炮·天罚链雷', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时追加7弹射高压连锁雷电', fx: { chain: 7 } },
+      { id: 'fb_elem_all',  name: '特斯拉炮·协同锁定',  desc: '一阶机制：强化【炮台】联动，施放时标记最高血精英/Boss叠3层破甲暴击', fx: { bossMark: 1.6 } },
+      { id: 'fb_vamp_shd',  name: '特斯拉炮·磁暴护罩',  desc: '一阶生存：强化【链雷】续航，施放时回14%护盾并清240px弹幕', fx: { shieldMatrix: {shdPct:0.14,clearR:240} } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '特斯拉炮·瞬移连斩', desc: '二阶质变：48%双重施放并立即刷新冲刺CD与攻速爆发', fx: { echo: 0.48, dashReset: true, asBurst: true } },
-      { id: 'fb_sunder', name: '特斯拉炮·异常核爆', desc: '二阶质变：爆发250px震波并直接引爆全场460px全部异常层数', fx: { novaSt: 'shock', detonate: true } },
-      { id: 'fb_nova',   name: '特斯拉炮·时停天雷', desc: '二阶质变：440px全域时间停滞并降下5弹射天罚链雷', fx: { timeSlow: true, chain: 5 } }
+      { id: 'fb_echo',   name: '特斯拉炮·双发炮台', desc: '二阶连发：48%双重施放，并同步触发【天网齐射】(重置全部炮台CD并齐射聚焦光束)', fx: { echo: 0.48, turretReset: true, railSalvo: 1 } },
+      { id: 'fb_sunder', name: '特斯拉炮·贯甲链雷', desc: '二阶穿甲：无视55%护甲，并触发【感电共振】(引爆460px内全部感电/异常层数)', fx: { detonate: true, st: 'shock' } },
+      { id: 'fb_nova',   name: '特斯拉炮·防空矩阵环',   desc: '二阶震爆：爆发250px元素震波，并触发【防空矩阵】(回15%护盾+260px防空清弹)', fx: { novaSt: 'shock', shieldMatrix: {shdPct:0.15,clearR:260} } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '特斯拉炮·Ω 终焉神权', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
-      { id: 'fb_reaper',   name: '特斯拉炮·Ω 斩首收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并触发清弹反击+20%护盾回复', fx: { clearReflect: true, shdPct: 0.20 } },
-      { id: 'fb_immortal', name: '特斯拉炮·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+2.5s高额减伤+清弹反击+刷新冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true } }
+      { id: 'fb_god_mode', name: '特斯拉炮·Ω 链雷炮台神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：追加7弹射高压连锁雷电 + 重置全部炮台CD并齐射聚焦光束', fx: { chain: 7, turretReset: true, railSalvo: 1 } },
+      { id: 'fb_reaper',   name: '特斯拉炮·Ω 链雷炮台处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：引爆460px内全部感电/异常层数 + 标记最高血精英/Boss叠3层破甲暴击', fx: { detonate: true, bossMark: 1.6 } },
+      { id: 'fb_immortal', name: '特斯拉炮·Ω 链雷炮台圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得回14%护盾并清240px弹幕与回15%护盾+260px防空清弹', fx: { shieldMatrix: {shdPct:0.15,clearR:260}, shdPct: 0.16 } }
     ]
   },
   combo_thermite_blades: {
     lv3: [
-      { id: 'fb_overpower', name: '熔火蜂刃·超暴跃迁', desc: '特色机制：施放后2.2秒暴击率+100%(必升1重超暴)，CD-20%', fx: { critSurge: true } },
-      { id: 'fb_elem_all',  name: '熔火蜂刃·资本裁决', desc: '特色机制：按持有金币倍率发射必暴黄金重击', fx: { goldHit: true } },
-      { id: 'fb_vamp_shd',  name: '熔火蜂刃·黑洞坍缩', desc: '特色机制：在敌群召唤聚怪坍缩黑洞并叠2层破甲', fx: { bh: true, st: 'sunder' } }
+      { id: 'fb_overpower', name: '熔火蜂刃·裂空光刃', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时爆发260px环形剑气并叠流血', fx: { slashNova: {r:260,st:'bleed'} } },
+      { id: 'fb_elem_all',  name: '熔火蜂刃·蚀骨蜂毒',  desc: '一阶机制：强化【蜂群】联动，施放时令320px敌群感染剧毒腐蚀', fx: { poisonR: 320 } },
+      { id: 'fb_vamp_shd',  name: '熔火蜂刃·刃幕格挡',  desc: '一阶生存：强化【光刃】续航，施放时清空280px弹幕化作反击飞弹', fx: { clearReflect: true } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '熔火蜂刃·燃盾穿甲', desc: '二阶质变：无视55%护甲并燃盾18%引爆14倍破甲震波', fx: { shdBurn: true, st: 'sunder' } },
-      { id: 'fb_sunder', name: '熔火蜂刃·血祭黑洞', desc: '二阶质变：献祭8%生命生成聚怪黑洞并引爆高伤血环', fx: { hpSac: true, bh: true } },
-      { id: 'fb_nova',   name: '熔火蜂刃·杀意共振', desc: '二阶质变：释放杀意倍增波与三维共鸣冲击波双连爆', fx: { killRamp: true, triWave: true } }
+      { id: 'fb_echo',   name: '熔火蜂刃·双发蜂群', desc: '二阶连发：48%双重施放，并同步触发【蜂巢齐射】(齐射6枚高爆追踪微蜂导弹)', fx: { echo: 0.48, missiles: 6 } },
+      { id: 'fb_sunder', name: '熔火蜂刃·贯甲光刃', desc: '二阶穿甲：无视55%护甲，并触发【锯齿碎甲】(按击杀数放大剑刃撕裂波)', fx: { killRamp: true, st: 'bleed' } },
+      { id: 'fb_nova',   name: '熔火蜂刃·蜂群护航环',   desc: '二阶震爆：爆发250px元素震波，并触发【蜂群护航】(重置炮台CD并放出3枚护航蜂弹)', fx: { novaSt: 'poison', turretReset: true, missiles: 3 } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '熔火蜂刃·Ω 灭世引爆', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放引爆全场异常+杀意倍增波', fx: { detonate: true, killRamp: true } },
-      { id: 'fb_reaper',   name: '熔火蜂刃·Ω 血神处决', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆血祭超载+回复10%生命', fx: { hpSac: true, healPct: 0.10 } },
-      { id: 'fb_immortal', name: '熔火蜂刃·Ω 燃盾天网', desc: '终极质变：施放回16%护盾+燃盾核爆+重置全炮台并齐射6枚飞弹', fx: { shdPct: 0.16, shdBurn: true, turretReset: true, missiles: 6 } }
+      { id: 'fb_god_mode', name: '熔火蜂刃·Ω 光刃蜂群神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：爆发260px环形剑气并叠流血 + 齐射6枚高爆追踪微蜂导弹', fx: { slashNova: {r:260,st:'bleed'}, missiles: 6 } },
+      { id: 'fb_reaper',   name: '熔火蜂刃·Ω 光刃蜂群处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：按击杀数放大剑刃撕裂波 + 令320px敌群感染剧毒腐蚀', fx: { killRamp: true, poisonR: 320 } },
+      { id: 'fb_immortal', name: '熔火蜂刃·Ω 光刃蜂群圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得清空280px弹幕化作反击飞弹与重置炮台CD并放出3枚护航蜂弹', fx: { clearReflect: true, turretReset: true, missiles: 3, shdPct: 0.16 } }
     ]
   },
   combo_blood_swarm: {
     lv3: [
-      { id: 'fb_overpower', name: '嗜血自爆·瞬雷冲刺', desc: '特色机制：瞬间刷新冲刺CD并获1.1s无敌帧+攻速超频', fx: { dashReset: true, asBurst: true } },
-      { id: 'fb_elem_all',  name: '嗜血自爆·三维共鸣', desc: '特色机制：释放受三维共鸣倍率增幅的330px真伤破甲波', fx: { triWave: true } },
-      { id: 'fb_vamp_shd',  name: '嗜血自爆·清弹反击', desc: '特色机制：清空280px敌方弹幕并按清弹数发射追踪反击弹', fx: { clearReflect: true } }
+      { id: 'fb_overpower', name: '嗜血自爆·血祭狂斩', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时献祭8%生命挥出270px超载血斩', fx: { hpSac: true, slashNova: {r:270,st:'bleed'} } },
+      { id: 'fb_elem_all',  name: '嗜血自爆·蚀骨蜂毒',  desc: '一阶机制：强化【蜂群】联动，施放时令320px敌群感染剧毒腐蚀', fx: { poisonR: 320 } },
+      { id: 'fb_vamp_shd',  name: '嗜血自爆·猩红虹吸',  desc: '一阶生存：强化【血刃】续航，施放时290px吸血回8%生命+10%护盾', fx: { vampDrain: {r:290,healPct:0.08,shdPct:0.10} } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '嗜血自爆·清弹风暴', desc: '二阶质变：清空280px弹幕并转化为高爆追踪反击飞弹群', fx: { clearReflect: true, missiles: 3 } },
-      { id: 'fb_sunder', name: '嗜血自爆·黄金超频', desc: '二阶质变：按金币倍率释放必暴黄金裁决并重置全炮台CD', fx: { goldHit: true, turretReset: true } },
-      { id: 'fb_nova',   name: '嗜血自爆·双重回响', desc: '二阶质变：48%概率立即双重施放并触发暴击阶数跃迁', fx: { echo: 0.48, critSurge: true } }
+      { id: 'fb_echo',   name: '嗜血自爆·双发蜂群', desc: '二阶连发：48%双重施放，并同步触发【蜂巢齐射】(齐射6枚高爆追踪微蜂导弹)', fx: { echo: 0.48, missiles: 6 } },
+      { id: 'fb_sunder', name: '嗜血自爆·贯甲血刃', desc: '二阶穿甲：无视55%护甲，并触发【血爆收割】(按本局击杀放大猩红流血震波)', fx: { killRamp: true, st: 'bleed' } },
+      { id: 'fb_nova',   name: '嗜血自爆·蜂群护航环',   desc: '二阶震爆：爆发250px元素震波，并触发【蜂群护航】(重置炮台CD并放出3枚护航蜂弹)', fx: { novaSt: 'poison', turretReset: true, missiles: 3 } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '嗜血自爆·Ω 黄金天罚', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放降下黄金裁决+6弹射天罚雷暴', fx: { goldHit: true, chain: 6 } },
-      { id: 'fb_reaper',   name: '嗜血自爆·Ω 斩首收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并触发清弹反击+20%护盾回复', fx: { clearReflect: true, shdPct: 0.20 } },
-      { id: 'fb_immortal', name: '嗜血自爆·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+2.5s高额减伤+清弹反击+刷新冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true } }
+      { id: 'fb_god_mode', name: '嗜血自爆·Ω 血刃蜂群神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：献祭8%生命挥出270px超载血斩 + 齐射6枚高爆追踪微蜂导弹', fx: { hpSac: true, slashNova: {r:270,st:'bleed'}, missiles: 6 } },
+      { id: 'fb_reaper',   name: '嗜血自爆·Ω 血刃蜂群处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：按本局击杀放大猩红流血震波 + 令320px敌群感染剧毒腐蚀', fx: { killRamp: true, poisonR: 320 } },
+      { id: 'fb_immortal', name: '嗜血自爆·Ω 血刃蜂群圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得290px吸血回8%生命+10%护盾与重置炮台CD并放出3枚护航蜂弹', fx: { vampDrain: {r:290,healPct:0.08,shdPct:0.10}, turretReset: true, missiles: 3, shdPct: 0.16 } }
     ]
   },
   combo_hole_swarm: {
     lv3: [
-      { id: 'fb_overpower', name: '虚空蜂巢·杀意倍增', desc: '特色机制：按本局击杀数对数放大释放杀意撕裂波', fx: { killRamp: true } },
-      { id: 'fb_elem_all',  name: '虚空蜂巢·血祭超载', desc: '特色机制：献祭8%当前生命引爆320px超载血爆，伤害+45%', fx: { hpSac: true } },
-      { id: 'fb_vamp_shd',  name: '虚空蜂巢·时间停滞', desc: '特色机制：令440px内敌人时间冻结定身，伤害+45%', fx: { timeSlow: true } }
+      { id: 'fb_overpower', name: '虚空蜂巢·奇点坍缩', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时在敌群中心展开高伤聚怪黑洞', fx: { bh: true } },
+      { id: 'fb_elem_all',  name: '虚空蜂巢·蚀骨蜂毒',  desc: '一阶机制：强化【蜂群】联动，施放时令320px敌群感染剧毒腐蚀', fx: { poisonR: 320 } },
+      { id: 'fb_vamp_shd',  name: '虚空蜂巢·时空凝滞',  desc: '一阶生存：强化【黑洞】续航，施放时令440px内敌人时间冻结定身', fx: { timeSlow: true } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '虚空蜂巢·时停天雷', desc: '二阶质变：440px全域时间停滞并降下5弹射天罚链雷', fx: { timeSlow: true, chain: 5 } },
-      { id: 'fb_sunder', name: '虚空蜂巢·瞬移连斩', desc: '二阶质变：48%双重施放并立即刷新冲刺CD与攻速爆发', fx: { echo: 0.48, dashReset: true, asBurst: true } },
-      { id: 'fb_nova',   name: '虚空蜂巢·异常核爆', desc: '二阶质变：爆发250px震波并直接引爆全场460px全部异常层数', fx: { novaSt: 'shock', detonate: true } }
+      { id: 'fb_echo',   name: '虚空蜂巢·双发蜂群', desc: '二阶连发：48%双重施放，并同步触发【蜂巢齐射】(齐射6枚高爆追踪微蜂导弹)', fx: { echo: 0.48, missiles: 6 } },
+      { id: 'fb_sunder', name: '虚空蜂巢·贯甲黑洞', desc: '二阶穿甲：无视55%护甲，并触发【虚空引爆】(聚怪后引爆全场元素异常反应)', fx: { detonate: true, st: 'void' } },
+      { id: 'fb_nova',   name: '虚空蜂巢·蜂群护航环',   desc: '二阶震爆：爆发250px元素震波，并触发【蜂群护航】(重置炮台CD并放出3枚护航蜂弹)', fx: { novaSt: 'poison', turretReset: true, missiles: 3 } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '虚空蜂巢·Ω 绝对零域', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放440px全域时停+黑洞坍缩', fx: { timeSlow: true, bh: true } },
-      { id: 'fb_reaper',   name: '虚空蜂巢·Ω 血神处决', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆血祭超载+回复10%生命', fx: { hpSac: true, healPct: 0.10 } },
-      { id: 'fb_immortal', name: '虚空蜂巢·Ω 燃盾天网', desc: '终极质变：施放回16%护盾+燃盾核爆+重置全炮台并齐射6枚飞弹', fx: { shdPct: 0.16, shdBurn: true, turretReset: true, missiles: 6 } }
+      { id: 'fb_god_mode', name: '虚空蜂巢·Ω 黑洞蜂群神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：在敌群中心展开高伤聚怪黑洞 + 齐射6枚高爆追踪微蜂导弹', fx: { bh: true, missiles: 6 } },
+      { id: 'fb_reaper',   name: '虚空蜂巢·Ω 黑洞蜂群处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：聚怪后引爆全场元素异常反应 + 令320px敌群感染剧毒腐蚀', fx: { detonate: true, poisonR: 320 } },
+      { id: 'fb_immortal', name: '虚空蜂巢·Ω 黑洞蜂群圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得令440px内敌人时间冻结定身与重置炮台CD并放出3枚护航蜂弹', fx: { timeSlow: true, turretReset: true, missiles: 3, shdPct: 0.16 } }
     ]
   },
   combo_crimson_vortex: {
     lv3: [
-      { id: 'fb_overpower', name: '猩红引力·燃盾核爆', desc: '特色机制：消耗18%护盾引爆14倍高压震波，伤害+45%', fx: { shdBurn: true } },
-      { id: 'fb_elem_all',  name: '猩红引力·炮台超频', desc: '特色机制：瞬间重置全炮台冷却并永久+15%炮台威力', fx: { turretReset: true } },
-      { id: 'fb_vamp_shd',  name: '猩红引力·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } }
+      { id: 'fb_overpower', name: '猩红引力·血祭狂斩', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时献祭8%生命挥出270px超载血斩', fx: { hpSac: true, slashNova: {r:270,st:'bleed'} } },
+      { id: 'fb_elem_all',  name: '猩红引力·虚空引爆',  desc: '一阶机制：强化【黑洞】联动，施放时聚怪后引爆全场元素异常反应', fx: { detonate: true } },
+      { id: 'fb_vamp_shd',  name: '猩红引力·猩红虹吸',  desc: '一阶生存：强化【血刃】续航，施放时290px吸血回8%生命+10%护盾', fx: { vampDrain: {r:290,healPct:0.08,shdPct:0.10} } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '猩红引力·杀意共振', desc: '二阶质变：释放杀意倍增波与三维共鸣冲击波双连爆', fx: { killRamp: true, triWave: true } },
-      { id: 'fb_sunder', name: '猩红引力·燃盾穿甲', desc: '二阶质变：无视55%护甲并燃盾18%引爆14倍破甲震波', fx: { shdBurn: true, st: 'sunder' } },
-      { id: 'fb_nova',   name: '猩红引力·血祭黑洞', desc: '二阶质变：献祭8%生命生成聚怪黑洞并引爆高伤血环', fx: { hpSac: true, bh: true } }
+      { id: 'fb_echo',   name: '猩红引力·双发黑洞', desc: '二阶连发：48%双重施放，并同步触发【奇点坍缩】(在敌群中心展开高伤聚怪黑洞)', fx: { echo: 0.48, bh: true } },
+      { id: 'fb_sunder', name: '猩红引力·贯甲血刃', desc: '二阶穿甲：无视55%护甲，并触发【血爆收割】(按本局击杀放大猩红流血震波)', fx: { killRamp: true, st: 'bleed' } },
+      { id: 'fb_nova',   name: '猩红引力·时空凝滞环',   desc: '二阶震爆：爆发250px元素震波，并触发【时空凝滞】(令440px内敌人时间冻结定身)', fx: { novaSt: 'void', timeSlow: true } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '猩红引力·Ω 终焉神权', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
-      { id: 'fb_reaper',   name: '猩红引力·Ω 斩首收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并触发清弹反击+20%护盾回复', fx: { clearReflect: true, shdPct: 0.20 } },
-      { id: 'fb_immortal', name: '猩红引力·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+2.5s高额减伤+清弹反击+刷新冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true } }
+      { id: 'fb_god_mode', name: '猩红引力·Ω 血刃黑洞神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：献祭8%生命挥出270px超载血斩 + 在敌群中心展开高伤聚怪黑洞', fx: { hpSac: true, slashNova: {r:270,st:'bleed'}, bh: true } },
+      { id: 'fb_reaper',   name: '猩红引力·Ω 血刃黑洞处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：按本局击杀放大猩红流血震波 + 聚怪后引爆全场元素异常反应', fx: { killRamp: true, detonate: true } },
+      { id: 'fb_immortal', name: '猩红引力·Ω 血刃黑洞圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得290px吸血回8%生命+10%护盾与令440px内敌人时间冻结定身', fx: { vampDrain: {r:290,healPct:0.08,shdPct:0.10}, timeSlow: true, shdPct: 0.16 } }
     ]
   },
   combo_cryo_singularity: {
     lv3: [
-      { id: 'fb_overpower', name: '绝对零度·超暴跃迁', desc: '特色机制：施放后2.2秒暴击率+100%(必升1重超暴)，CD-20%', fx: { critSurge: true } },
-      { id: 'fb_elem_all',  name: '绝对零度·资本裁决', desc: '特色机制：按持有金币倍率发射必暴黄金重击', fx: { goldHit: true } },
-      { id: 'fb_vamp_shd',  name: '绝对零度·黑洞坍缩', desc: '特色机制：在敌群召唤聚怪坍缩黑洞并叠2层破甲', fx: { bh: true, st: 'sunder' } }
+      { id: 'fb_overpower', name: '绝对零度·奇点坍缩', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时在敌群中心展开高伤聚怪黑洞', fx: { bh: true } },
+      { id: 'fb_elem_all',  name: '绝对零度·全谱催化',  desc: '一阶机制：强化【棱镜】联动，施放时触发三维共鸣真伤破甲波', fx: { triWave: true } },
+      { id: 'fb_vamp_shd',  name: '绝对零度·时空凝滞',  desc: '一阶生存：强化【黑洞】续航，施放时令440px内敌人时间冻结定身', fx: { timeSlow: true } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '绝对零度·双重回响', desc: '二阶质变：48%概率立即双重施放并触发暴击阶数跃迁', fx: { echo: 0.48, critSurge: true } },
-      { id: 'fb_sunder', name: '绝对零度·清弹风暴', desc: '二阶质变：清空280px弹幕并转化为高爆追踪反击飞弹群', fx: { clearReflect: true, missiles: 3 } },
-      { id: 'fb_nova',   name: '绝对零度·黄金超频', desc: '二阶质变：按金币倍率释放必暴黄金裁决并重置全炮台CD', fx: { goldHit: true, turretReset: true } }
+      { id: 'fb_echo',   name: '绝对零度·双发棱镜', desc: '二阶连发：48%双重施放，并同步触发【光谱折射】(射出6次高速折射全光谱棱镜光束)', fx: { echo: 0.48, prismRefract: 6 } },
+      { id: 'fb_sunder', name: '绝对零度·贯甲黑洞', desc: '二阶穿甲：无视55%护甲，并触发【虚空引爆】(聚怪后引爆全场元素异常反应)', fx: { detonate: true, st: 'void' } },
+      { id: 'fb_nova',   name: '绝对零度·折射屏障环',   desc: '二阶震爆：爆发250px元素震波，并触发【折射屏障】(清280px弹幕反击并回10%护盾)', fx: { novaSt: 'sunder', clearReflect: true, shdPct: 0.10 } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '绝对零度·Ω 灭世引爆', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放引爆全场异常+杀意倍增波', fx: { detonate: true, killRamp: true } },
-      { id: 'fb_reaper',   name: '绝对零度·Ω 血神处决', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆血祭超载+回复10%生命', fx: { hpSac: true, healPct: 0.10 } },
-      { id: 'fb_immortal', name: '绝对零度·Ω 燃盾天网', desc: '终极质变：施放回16%护盾+燃盾核爆+重置全炮台并齐射6枚飞弹', fx: { shdPct: 0.16, shdBurn: true, turretReset: true, missiles: 6 } }
+      { id: 'fb_god_mode', name: '绝对零度·Ω 黑洞棱镜神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：在敌群中心展开高伤聚怪黑洞 + 射出6次高速折射全光谱棱镜光束', fx: { bh: true, prismRefract: 6 } },
+      { id: 'fb_reaper',   name: '绝对零度·Ω 黑洞棱镜处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：聚怪后引爆全场元素异常反应 + 触发三维共鸣真伤破甲波', fx: { detonate: true, triWave: true } },
+      { id: 'fb_immortal', name: '绝对零度·Ω 黑洞棱镜圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得令440px内敌人时间冻结定身与清280px弹幕反击并回10%护盾', fx: { timeSlow: true, clearReflect: true, shdPct: 0.16 } }
     ]
   },
   combo_prism_matrix: {
     lv3: [
-      { id: 'fb_overpower', name: '棱镜浮游·瞬雷冲刺', desc: '特色机制：瞬间刷新冲刺CD并获1.1s无敌帧+攻速超频', fx: { dashReset: true, asBurst: true } },
-      { id: 'fb_elem_all',  name: '棱镜浮游·三维共鸣', desc: '特色机制：释放受三维共鸣倍率增幅的330px真伤破甲波', fx: { triWave: true } },
-      { id: 'fb_vamp_shd',  name: '棱镜浮游·清弹反击', desc: '特色机制：清空280px敌方弹幕并按清弹数发射追踪反击弹', fx: { clearReflect: true } }
+      { id: 'fb_overpower', name: '棱镜浮游·光谱折射', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时射出6次高速折射全光谱棱镜光束', fx: { prismRefract: 6 } },
+      { id: 'fb_elem_all',  name: '棱镜浮游·协同锁定',  desc: '一阶机制：强化【炮台】联动，施放时标记最高血精英/Boss叠3层破甲暴击', fx: { bossMark: 1.6 } },
+      { id: 'fb_vamp_shd',  name: '棱镜浮游·折射屏障',  desc: '一阶生存：强化【棱镜】续航，施放时清280px弹幕反击并回10%护盾', fx: { clearReflect: true, shdPct: 0.10 } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '棱镜浮游·异常核爆', desc: '二阶质变：爆发250px震波并直接引爆全场460px全部异常层数', fx: { novaSt: 'shock', detonate: true } },
-      { id: 'fb_sunder', name: '棱镜浮游·时停天雷', desc: '二阶质变：440px全域时间停滞并降下5弹射天罚链雷', fx: { timeSlow: true, chain: 5 } },
-      { id: 'fb_nova',   name: '棱镜浮游·瞬移连斩', desc: '二阶质变：48%双重施放并立即刷新冲刺CD与攻速爆发', fx: { echo: 0.48, dashReset: true, asBurst: true } }
+      { id: 'fb_echo',   name: '棱镜浮游·双发炮台', desc: '二阶连发：48%双重施放，并同步触发【天网齐射】(重置全部炮台CD并齐射聚焦光束)', fx: { echo: 0.48, turretReset: true, railSalvo: 1 } },
+      { id: 'fb_sunder', name: '棱镜浮游·贯甲棱镜', desc: '二阶穿甲：无视55%护甲，并触发【全谱催化】(触发三维共鸣真伤破甲波)', fx: { triWave: true, st: 'sunder' } },
+      { id: 'fb_nova',   name: '棱镜浮游·防空矩阵环',   desc: '二阶震爆：爆发250px元素震波，并触发【防空矩阵】(回15%护盾+260px防空清弹)', fx: { novaSt: 'shock', shieldMatrix: {shdPct:0.15,clearR:260} } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '棱镜浮游·Ω 黄金天罚', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放降下黄金裁决+6弹射天罚雷暴', fx: { goldHit: true, chain: 6 } },
-      { id: 'fb_reaper',   name: '棱镜浮游·Ω 斩首收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并触发清弹反击+20%护盾回复', fx: { clearReflect: true, shdPct: 0.20 } },
-      { id: 'fb_immortal', name: '棱镜浮游·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+2.5s高额减伤+清弹反击+刷新冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true } }
+      { id: 'fb_god_mode', name: '棱镜浮游·Ω 棱镜炮台神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：射出6次高速折射全光谱棱镜光束 + 重置全部炮台CD并齐射聚焦光束', fx: { prismRefract: 6, turretReset: true, railSalvo: 1 } },
+      { id: 'fb_reaper',   name: '棱镜浮游·Ω 棱镜炮台处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：触发三维共鸣真伤破甲波 + 标记最高血精英/Boss叠3层破甲暴击', fx: { triWave: true, bossMark: 1.6 } },
+      { id: 'fb_immortal', name: '棱镜浮游·Ω 棱镜炮台圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得清280px弹幕反击并回10%护盾与回15%护盾+260px防空清弹', fx: { clearReflect: true, shdPct: 0.16, shieldMatrix: {shdPct:0.15,clearR:260} } }
     ]
   },
   combo_plasma_prism: {
     lv3: [
-      { id: 'fb_overpower', name: '聚变棱镜·杀意倍增', desc: '特色机制：按本局击杀数对数放大释放杀意撕裂波', fx: { killRamp: true } },
-      { id: 'fb_elem_all',  name: '聚变棱镜·血祭超载', desc: '特色机制：献祭8%当前生命引爆320px超载血爆，伤害+45%', fx: { hpSac: true } },
-      { id: 'fb_vamp_shd',  name: '聚变棱镜·时间停滞', desc: '特色机制：令440px内敌人时间冻结定身，伤害+45%', fx: { timeSlow: true } }
+      { id: 'fb_overpower', name: '聚变棱镜·星环齐射', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时爆射4枚星环弹并引爆240px聚变火环', fx: { chakramBurst: 4, flameRing: {r:240,mult:1.25} } },
+      { id: 'fb_elem_all',  name: '聚变棱镜·全谱催化',  desc: '一阶机制：强化【棱镜】联动，施放时触发三维共鸣真伤破甲波', fx: { triWave: true } },
+      { id: 'fb_vamp_shd',  name: '聚变棱镜·聚变超频',  desc: '一阶生存：强化【星环】续航，施放时全队超频缩CD+刷新冲刺+回10%护盾', fx: { overclockTeam: 2.5, shdPct: 0.10 } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '聚变棱镜·血祭黑洞', desc: '二阶质变：献祭8%生命生成聚怪黑洞并引爆高伤血环', fx: { hpSac: true, bh: true } },
-      { id: 'fb_sunder', name: '聚变棱镜·杀意共振', desc: '二阶质变：释放杀意倍增波与三维共鸣冲击波双连爆', fx: { killRamp: true, triWave: true } },
-      { id: 'fb_nova',   name: '聚变棱镜·燃盾穿甲', desc: '二阶质变：无视55%护甲并燃盾18%引爆14倍破甲震波', fx: { shdBurn: true, st: 'sunder' } }
+      { id: 'fb_echo',   name: '聚变棱镜·双发棱镜', desc: '二阶连发：48%双重施放，并同步触发【光谱折射】(射出6次高速折射全光谱棱镜光束)', fx: { echo: 0.48, prismRefract: 6 } },
+      { id: 'fb_sunder', name: '聚变棱镜·贯甲星环', desc: '二阶穿甲：无视55%护甲，并触发【恒星共鸣】(释放三维共鸣星环破甲震波)', fx: { triWave: true, st: 'burn' } },
+      { id: 'fb_nova',   name: '聚变棱镜·折射屏障环',   desc: '二阶震爆：爆发250px元素震波，并触发【折射屏障】(清280px弹幕反击并回10%护盾)', fx: { novaSt: 'sunder', clearReflect: true, shdPct: 0.10 } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '聚变棱镜·Ω 绝对零域', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放440px全域时停+黑洞坍缩', fx: { timeSlow: true, bh: true } },
-      { id: 'fb_reaper',   name: '聚变棱镜·Ω 血神处决', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆血祭超载+回复10%生命', fx: { hpSac: true, healPct: 0.10 } },
-      { id: 'fb_immortal', name: '聚变棱镜·Ω 燃盾天网', desc: '终极质变：施放回16%护盾+燃盾核爆+重置全炮台并齐射6枚飞弹', fx: { shdPct: 0.16, shdBurn: true, turretReset: true, missiles: 6 } }
+      { id: 'fb_god_mode', name: '聚变棱镜·Ω 星环棱镜神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：爆射4枚星环弹并引爆240px聚变火环 + 射出6次高速折射全光谱棱镜光束', fx: { chakramBurst: 4, flameRing: {r:240,mult:1.25}, prismRefract: 6 } },
+      { id: 'fb_reaper',   name: '聚变棱镜·Ω 星环棱镜处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：释放三维共鸣星环破甲震波 + 触发三维共鸣真伤破甲波', fx: { triWave: true } },
+      { id: 'fb_immortal', name: '聚变棱镜·Ω 星环棱镜圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得全队超频缩CD+刷新冲刺+回10%护盾与清280px弹幕反击并回10%护盾', fx: { overclockTeam: 2.5, shdPct: 0.16, clearReflect: true } }
     ]
   },
   combo_venom_blood: {
     lv3: [
-      { id: 'fb_overpower', name: '腐血收割·燃盾核爆', desc: '特色机制：消耗18%护盾引爆14倍高压震波，伤害+45%', fx: { shdBurn: true } },
-      { id: 'fb_elem_all',  name: '腐血收割·炮台超频', desc: '特色机制：瞬间重置全炮台冷却并永久+15%炮台威力', fx: { turretReset: true } },
-      { id: 'fb_vamp_shd',  name: '腐腐血收割·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } }
+      { id: 'fb_overpower', name: '腐血收割·酸液洪流', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时在敌群脚下铺设3滩高伤腐蚀毒潭', fx: { acidPools: 3 } },
+      { id: 'fb_elem_all',  name: '腐血收割·血爆收割',  desc: '一阶机制：强化【血刃】联动，施放时按本局击杀放大猩红流血震波', fx: { killRamp: true } },
+      { id: 'fb_vamp_shd',  name: '腐血收割·毒雾再生',  desc: '一阶生存：强化【毒炮】续航，施放时腐蚀汲取回6%生命+12%护盾', fx: { vampDrain: {r:260,healPct:0.06,shdPct:0.12} } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '腐血收割·黄金超频', desc: '二阶质变：按金币倍率释放必暴黄金裁决并重置全炮台CD', fx: { goldHit: true, turretReset: true } },
-      { id: 'fb_sunder', name: '腐血收割·双重回响', desc: '二阶质变：48%概率立即双重施放并触发暴击阶数跃迁', fx: { echo: 0.48, critSurge: true } },
-      { id: 'fb_nova',   name: '腐血收割·清弹风暴', desc: '二阶质变：清空280px弹幕并转化为高爆追踪反击飞弹群', fx: { clearReflect: true, missiles: 3 } }
+      { id: 'fb_echo',   name: '腐血收割·双发血刃', desc: '二阶连发：48%双重施放，并同步触发【血祭狂斩】(献祭8%生命挥出270px超载血斩)', fx: { echo: 0.48, hpSac: true, slashNova: {r:270,st:'bleed'} } },
+      { id: 'fb_sunder', name: '腐血收割·贯甲毒炮', desc: '二阶穿甲：无视55%护甲，并触发【瘟疫爆燃】(350px扩散剧毒并引爆全场异常)', fx: { poisonR: 350, detonate: true, st: 'poison' } },
+      { id: 'fb_nova',   name: '腐血收割·猩红虹吸环',   desc: '二阶震爆：爆发250px元素震波，并触发【猩红虹吸】(290px吸血回8%生命+10%护盾)', fx: { novaSt: 'bleed', vampDrain: {r:290,healPct:0.08,shdPct:0.10} } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '腐血收割·Ω 终焉神权', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
-      { id: 'fb_reaper',   name: '腐血收割·Ω 斩首收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并触发清弹反击+20%护盾回复', fx: { clearReflect: true, shdPct: 0.20 } },
-      { id: 'fb_immortal', name: '腐血收割·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+2.5s高额减伤+清弹反击+刷新冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true } }
+      { id: 'fb_god_mode', name: '腐血收割·Ω 毒炮血刃神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：在敌群脚下铺设3滩高伤腐蚀毒潭 + 献祭8%生命挥出270px超载血斩', fx: { acidPools: 3, hpSac: true, slashNova: {r:270,st:'bleed'} } },
+      { id: 'fb_reaper',   name: '腐血收割·Ω 毒炮血刃处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：350px扩散剧毒并引爆全场异常 + 按本局击杀放大猩红流血震波', fx: { poisonR: 350, detonate: true, killRamp: true } },
+      { id: 'fb_immortal', name: '腐血收割·Ω 毒炮血刃圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得腐蚀汲取回6%生命+12%护盾与290px吸血回8%生命+10%护盾', fx: { vampDrain: {r:290,healPct:0.08,shdPct:0.10}, shdPct: 0.16 } }
     ]
   },
   combo_frost_venom: {
     lv3: [
-      { id: 'fb_overpower', name: '极寒瘟疫·超暴跃迁', desc: '特色机制：施放后2.2秒暴击率+100%(必升1重超暴)，CD-20%', fx: { critSurge: true } },
-      { id: 'fb_elem_all',  name: '极寒瘟疫·资本裁决', desc: '特色机制：按持有金币倍率发射必暴黄金重击', fx: { goldHit: true } },
-      { id: 'fb_vamp_shd',  name: '极寒瘟疫·黑洞坍缩', desc: '特色机制：在敌群召唤聚怪坍缩黑洞并叠2层破甲', fx: { bh: true, st: 'sunder' } }
+      { id: 'fb_overpower', name: '极寒瘟疫·碎冰新星', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时310px深度冻结并引爆碎冰真伤', fx: { shatterPulse: 310 } },
+      { id: 'fb_elem_all',  name: '极寒瘟疫·瘟疫爆燃',  desc: '一阶机制：强化【毒炮】联动，施放时350px扩散剧毒并引爆全场异常', fx: { poisonR: 350, detonate: true } },
+      { id: 'fb_vamp_shd',  name: '极寒瘟疫·永冻冰铠',  desc: '一阶生存：强化【冰核】续航，施放时440px时停冻控并回14%护盾', fx: { timeSlow: true, shdPct: 0.14 } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '极寒瘟疫·瞬移连斩', desc: '二阶质变：48%双重施放并立即刷新冲刺CD与攻速爆发', fx: { echo: 0.48, dashReset: true, asBurst: true } },
-      { id: 'fb_sunder', name: '极寒瘟疫·异常核爆', desc: '二阶质变：爆发250px震波并直接引爆全场460px全部异常层数', fx: { novaSt: 'shock', detonate: true } },
-      { id: 'fb_nova',   name: '极寒瘟疫·时停天雷', desc: '二阶质变：440px全域时间停滞并降下5弹射天罚链雷', fx: { timeSlow: true, chain: 5 } }
+      { id: 'fb_echo',   name: '极寒瘟疫·双发毒炮', desc: '二阶连发：48%双重施放，并同步触发【酸液洪流】(在敌群脚下铺设3滩高伤腐蚀毒潭)', fx: { echo: 0.48, acidPools: 3 } },
+      { id: 'fb_sunder', name: '极寒瘟疫·贯甲冰核', desc: '二阶穿甲：无视55%护甲，并触发【极寒脆弱】(360px全域叠冻结+潮湿增伤)', fx: { freezeR: 360, st: 'freeze' } },
+      { id: 'fb_nova',   name: '极寒瘟疫·毒雾再生环',   desc: '二阶震爆：爆发250px元素震波，并触发【毒雾再生】(腐蚀汲取回6%生命+12%护盾)', fx: { novaSt: 'poison', vampDrain: {r:260,healPct:0.06,shdPct:0.12} } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '极寒瘟疫·Ω 灭世引爆', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放引爆全场异常+杀意倍增波', fx: { detonate: true, killRamp: true } },
-      { id: 'fb_reaper',   name: '极寒瘟疫·Ω 血神处决', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆血祭超载+回复10%生命', fx: { hpSac: true, healPct: 0.10 } },
-      { id: 'fb_immortal', name: '极寒瘟疫·Ω 燃盾天网', desc: '终极质变：施放回16%护盾+燃盾核爆+重置全炮台并齐射6枚飞弹', fx: { shdPct: 0.16, shdBurn: true, turretReset: true, missiles: 6 } }
+      { id: 'fb_god_mode', name: '极寒瘟疫·Ω 冰核毒炮神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：310px深度冻结并引爆碎冰真伤 + 在敌群脚下铺设3滩高伤腐蚀毒潭', fx: { shatterPulse: 310, acidPools: 3 } },
+      { id: 'fb_reaper',   name: '极寒瘟疫·Ω 冰核毒炮处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：360px全域叠冻结+潮湿增伤 + 350px扩散剧毒并引爆全场异常', fx: { freezeR: 360, poisonR: 350, detonate: true } },
+      { id: 'fb_immortal', name: '极寒瘟疫·Ω 冰核毒炮圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得440px时停冻控并回14%护盾与腐蚀汲取回6%生命+12%护盾', fx: { timeSlow: true, shdPct: 0.16, vampDrain: {r:260,healPct:0.06,shdPct:0.12} } }
     ]
   },
   combo_frost_plasma: {
     lv3: [
-      { id: 'fb_overpower', name: '冰火超新·瞬雷冲刺', desc: '特色机制：瞬间刷新冲刺CD并获1.1s无敌帧+攻速超频', fx: { dashReset: true, asBurst: true } },
-      { id: 'fb_elem_all',  name: '冰火超新·三维共鸣', desc: '特色机制：释放受三维共鸣倍率增幅的330px真伤破甲波', fx: { triWave: true } },
-      { id: 'fb_vamp_shd',  name: '冰火超新·清弹反击', desc: '特色机制：清空280px敌方弹幕并按清弹数发射追踪反击弹', fx: { clearReflect: true } }
+      { id: 'fb_overpower', name: '冰火超新·碎冰新星', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时310px深度冻结并引爆碎冰真伤', fx: { shatterPulse: 310 } },
+      { id: 'fb_elem_all',  name: '冰火超新·恒星共鸣',  desc: '一阶机制：强化【星环】联动，施放时释放三维共鸣星环破甲震波', fx: { triWave: true } },
+      { id: 'fb_vamp_shd',  name: '冰火超新·永冻冰铠',  desc: '一阶生存：强化【冰核】续航，施放时440px时停冻控并回14%护盾', fx: { timeSlow: true, shdPct: 0.14 } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '冰火超新·燃盾穿甲', desc: '二阶质变：无视55%护甲并燃盾18%引爆14倍破甲震波', fx: { shdBurn: true, st: 'sunder' } },
-      { id: 'fb_sunder', name: '冰火超新·血祭黑洞', desc: '二阶质变：献祭8%生命生成聚怪黑洞并引爆高伤血环', fx: { hpSac: true, bh: true } },
-      { id: 'fb_nova',   name: '冰火超新·杀意共振', desc: '二阶质变：释放杀意倍增波与三维共鸣冲击波双连爆', fx: { killRamp: true, triWave: true } }
+      { id: 'fb_echo',   name: '冰火超新·双发星环', desc: '二阶连发：48%双重施放，并同步触发【星环齐射】(爆射4枚星环弹并引爆240px聚变火环)', fx: { echo: 0.48, chakramBurst: 4, flameRing: {r:240,mult:1.25} } },
+      { id: 'fb_sunder', name: '冰火超新·贯甲冰核', desc: '二阶穿甲：无视55%护甲，并触发【极寒脆弱】(360px全域叠冻结+潮湿增伤)', fx: { freezeR: 360, st: 'freeze' } },
+      { id: 'fb_nova',   name: '冰火超新·聚变超频环',   desc: '二阶震爆：爆发250px元素震波，并触发【聚变超频】(全队超频缩CD+刷新冲刺+回10%护盾)', fx: { novaSt: 'burn', overclockTeam: 2.5, shdPct: 0.10 } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '冰火超新·Ω 黄金天罚', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放降下黄金裁决+6弹射天罚雷暴', fx: { goldHit: true, chain: 6 } },
-      { id: 'fb_reaper',   name: '冰火超新·Ω 斩首收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并触发清弹反击+20%护盾回复', fx: { clearReflect: true, shdPct: 0.20 } },
-      { id: 'fb_immortal', name: '冰火超新·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+2.5s高额减伤+清弹反击+刷新冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true } }
+      { id: 'fb_god_mode', name: '冰火超新·Ω 冰核星环神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：310px深度冻结并引爆碎冰真伤 + 爆射4枚星环弹并引爆240px聚变火环', fx: { shatterPulse: 310, chakramBurst: 4, flameRing: {r:240,mult:1.25} } },
+      { id: 'fb_reaper',   name: '冰火超新·Ω 冰核星环处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：360px全域叠冻结+潮湿增伤 + 释放三维共鸣星环破甲震波', fx: { freezeR: 360, triWave: true } },
+      { id: 'fb_immortal', name: '冰火超新·Ω 冰核星环圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得440px时停冻控并回14%护盾与全队超频缩CD+刷新冲刺+回10%护盾', fx: { timeSlow: true, shdPct: 0.16, overclockTeam: 2.5 } }
     ]
   },
   combo_lance_frost: {
     lv3: [
-      { id: 'fb_overpower', name: '极寒穿星·杀意倍增', desc: '特色机制：按本局击杀数对数放大释放杀意撕裂波', fx: { killRamp: true } },
-      { id: 'fb_elem_all',  name: '极寒穿星·血祭超载', desc: '特色机制：献祭8%当前生命引爆320px超载血爆，伤害+45%', fx: { hpSac: true } },
-      { id: 'fb_vamp_shd',  name: '极寒穿星·时间停滞', desc: '特色机制：令440px内敌人时间冻结定身，伤害+45%', fx: { timeSlow: true } }
+      { id: 'fb_overpower', name: '极寒穿星·穿星长矛', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时齐射3道带马赫环的穿透量子光矛', fx: { railSalvo: 3 } },
+      { id: 'fb_elem_all',  name: '极寒穿星·极寒脆弱',  desc: '一阶机制：强化【冰核】联动，施放时360px全域叠冻结+潮湿增伤', fx: { freezeR: 360 } },
+      { id: 'fb_vamp_shd',  name: '极寒穿星·时序跃迁',  desc: '一阶生存：强化【光矛】续航，施放时全队攻速超频+刷新冲刺+缩减组合CD', fx: { overclockTeam: 2.5 } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '极寒穿星·清弹风暴', desc: '二阶质变：清空280px弹幕并转化为高爆追踪反击飞弹群', fx: { clearReflect: true, missiles: 3 } },
-      { id: 'fb_sunder', name: '极寒穿星·黄金超频', desc: '二阶质变：按金币倍率释放必暴黄金裁决并重置全炮台CD', fx: { goldHit: true, turretReset: true } },
-      { id: 'fb_nova',   name: '极寒穿星·双重回响', desc: '二阶质变：48%概率立即双重施放并触发暴击阶数跃迁', fx: { echo: 0.48, critSurge: true } }
+      { id: 'fb_echo',   name: '极寒穿星·双发冰核', desc: '二阶连发：48%双重施放，并同步触发【碎冰新星】(310px深度冻结并引爆碎冰真伤)', fx: { echo: 0.48, shatterPulse: 310 } },
+      { id: 'fb_sunder', name: '极寒穿星·贯甲光矛', desc: '二阶穿甲：无视55%护甲，并触发【弱点破星】(锁定Boss弱点必暴斩首+3层破甲)', fx: { bossMark: 1.85, st: 'sunder' } },
+      { id: 'fb_nova',   name: '极寒穿星·永冻冰铠环',   desc: '二阶震爆：爆发250px元素震波，并触发【永冻冰铠】(440px时停冻控并回14%护盾)', fx: { novaSt: 'freeze', timeSlow: true, shdPct: 0.14 } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '极寒穿星·Ω 绝对零域', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放440px全域时停+黑洞坍缩', fx: { timeSlow: true, bh: true } },
-      { id: 'fb_reaper',   name: '极寒穿星·Ω 血神处决', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆血祭超载+回复10%生命', fx: { hpSac: true, healPct: 0.10 } },
-      { id: 'fb_immortal', name: '极寒穿星·Ω 燃盾天网', desc: '终极质变：施放回16%护盾+燃盾核爆+重置全炮台并齐射6枚飞弹', fx: { shdPct: 0.16, shdBurn: true, turretReset: true, missiles: 6 } }
+      { id: 'fb_god_mode', name: '极寒穿星·Ω 光矛冰核神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：齐射3道带马赫环的穿透量子光矛 + 310px深度冻结并引爆碎冰真伤', fx: { railSalvo: 3, shatterPulse: 310 } },
+      { id: 'fb_reaper',   name: '极寒穿星·Ω 光矛冰核处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：锁定Boss弱点必暴斩首+3层破甲 + 360px全域叠冻结+潮湿增伤', fx: { bossMark: 1.85, freezeR: 360 } },
+      { id: 'fb_immortal', name: '极寒穿星·Ω 光矛冰核圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得全队攻速超频+刷新冲刺+缩减组合CD与440px时停冻控并回14%护盾', fx: { overclockTeam: 2.5, timeSlow: true, shdPct: 0.16 } }
     ]
   },
   combo_lance_mortar: {
     lv3: [
-      { id: 'fb_overpower', name: '天基长矛·燃盾核爆', desc: '特色机制：消耗18%护盾引爆14倍高压震波，伤害+45%', fx: { shdBurn: true } },
-      { id: 'fb_elem_all',  name: '天基长矛·炮台超频', desc: '特色机制：瞬间重置全炮台冷却并永久+15%炮台威力', fx: { turretReset: true } },
-      { id: 'fb_vamp_shd',  name: '天基长矛·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } }
+      { id: 'fb_overpower', name: '天基长矛·穿星长矛', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时齐射3道带马赫环的穿透量子光矛', fx: { railSalvo: 3 } },
+      { id: 'fb_elem_all',  name: '天基长矛·铝热破甲',  desc: '一阶机制：强化【重炮】联动，施放时260px焦土火环叠加灼烧与破甲', fx: { flameRing: {r:260,mult:1.3} } },
+      { id: 'fb_vamp_shd',  name: '天基长矛·时序跃迁',  desc: '一阶生存：强化【光矛】续航，施放时全队攻速超频+刷新冲刺+缩减组合CD', fx: { overclockTeam: 2.5 } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '天基长矛·时停天雷', desc: '二阶质变：440px全域时间停滞并降下5弹射天罚链雷', fx: { timeSlow: true, chain: 5 } },
-      { id: 'fb_sunder', name: '天基长矛·瞬移连斩', desc: '二阶质变：48%双重施放并立即刷新冲刺CD与攻速爆发', fx: { echo: 0.48, dashReset: true, asBurst: true } },
-      { id: 'fb_nova',   name: '天基长矛·异常核爆', desc: '二阶质变：爆发250px震波并直接引爆全场460px全部异常层数', fx: { novaSt: 'shock', detonate: true } }
+      { id: 'fb_echo',   name: '天基长矛·双发重炮', desc: '二阶连发：48%双重施放，并同步触发【焦土洗地】(呼唤3发轨道重炮并留下持续燃烧弹坑)', fx: { echo: 0.48, mortarRain: 3 } },
+      { id: 'fb_sunder', name: '天基长矛·贯甲光矛', desc: '二阶穿甲：无视55%护甲，并触发【弱点破星】(锁定Boss弱点必暴斩首+3层破甲)', fx: { bossMark: 1.85, st: 'sunder' } },
+      { id: 'fb_nova',   name: '天基长矛·引力护垒环',   desc: '二阶震爆：爆发250px元素震波，并触发【引力护垒】(炮击聚怪黑洞并回复12%护盾)', fx: { novaSt: 'burn', bh: true, shdPct: 0.12 } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '天基长矛·Ω 终焉神权', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
-      { id: 'fb_reaper',   name: '天基长矛·Ω 斩首收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并触发清弹反击+20%护盾回复', fx: { clearReflect: true, shdPct: 0.20 } },
-      { id: 'fb_immortal', name: '天基长矛·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+2.5s高额减伤+清弹反击+刷新冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true } }
+      { id: 'fb_god_mode', name: '天基长矛·Ω 光矛重炮神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：齐射3道带马赫环的穿透量子光矛 + 呼唤3发轨道重炮并留下持续燃烧弹坑', fx: { railSalvo: 3, mortarRain: 3 } },
+      { id: 'fb_reaper',   name: '天基长矛·Ω 光矛重炮处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：锁定Boss弱点必暴斩首+3层破甲 + 260px焦土火环叠加灼烧与破甲', fx: { bossMark: 1.85, flameRing: {r:260,mult:1.3} } },
+      { id: 'fb_immortal', name: '天基长矛·Ω 光矛重炮圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得全队攻速超频+刷新冲刺+缩减组合CD与炮击聚怪黑洞并回复12%护盾', fx: { overclockTeam: 2.5, bh: true, shdPct: 0.16 } }
     ]
   },
   combo_lance_sniper: {
     lv3: [
-      { id: 'fb_overpower', name: '量子双轨·超暴跃迁', desc: '特色机制：施放后2.2秒暴击率+100%(必升1重超暴)，CD-20%', fx: { critSurge: true } },
-      { id: 'fb_elem_all',  name: '量子双轨·资本裁决', desc: '特色机制：按持有金币倍率发射必暴黄金重击', fx: { goldHit: true } },
-      { id: 'fb_vamp_shd',  name: '量子双轨·黑洞坍缩', desc: '特色机制：在敌群召唤聚怪坍缩黑洞并叠2层破甲', fx: { bh: true, st: 'sunder' } }
+      { id: 'fb_overpower', name: '量子双轨·穿星长矛', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时齐射3道带马赫环的穿透量子光矛', fx: { railSalvo: 3 } },
+      { id: 'fb_elem_all',  name: '量子双轨·弑神锁头',  desc: '一阶机制：强化【磁轨】联动，施放时专点Boss/精英弱点超高暴伤+3层破甲', fx: { bossMark: 2.1 } },
+      { id: 'fb_vamp_shd',  name: '量子双轨·时序跃迁',  desc: '一阶生存：强化【光矛】续航，施放时全队攻速超频+刷新冲刺+缩减组合CD', fx: { overclockTeam: 2.5 } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '量子双轨·杀意共振', desc: '二阶质变：释放杀意倍增波与三维共鸣冲击波双连爆', fx: { killRamp: true, triWave: true } },
-      { id: 'fb_sunder', name: '量子双轨·燃盾穿甲', desc: '二阶质变：无视55%护甲并燃盾18%引爆14倍破甲震波', fx: { shdBurn: true, st: 'sunder' } },
-      { id: 'fb_nova',   name: '量子双轨·血祭黑洞', desc: '二阶质变：献祭8%生命生成聚怪黑洞并引爆高伤血环', fx: { hpSac: true, bh: true } }
+      { id: 'fb_echo',   name: '量子双轨·双发磁轨', desc: '二阶连发：48%双重施放，并同步触发【马赫贯星】(双发马赫激波磁轨射线+2.2s超暴跃迁)', fx: { echo: 0.48, railSalvo: 2, critSurge: true } },
+      { id: 'fb_sunder', name: '量子双轨·贯甲光矛', desc: '二阶穿甲：无视55%护甲，并触发【弱点破星】(锁定Boss弱点必暴斩首+3层破甲)', fx: { bossMark: 1.85, st: 'sunder' } },
+      { id: 'fb_nova',   name: '量子双轨·磁轨力场环',   desc: '二阶震爆：爆发250px元素震波，并触发【磁轨力场】(清弹反击并立即刷新冲刺CD)', fx: { novaSt: 'sunder', clearReflect: true, dashReset: true } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '量子双轨·Ω 灭世引爆', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放引爆全场异常+杀意倍增波', fx: { detonate: true, killRamp: true } },
-      { id: 'fb_reaper',   name: '量子双轨·Ω 血神处决', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆血祭超载+回复10%生命', fx: { hpSac: true, healPct: 0.10 } },
-      { id: 'fb_immortal', name: '量子双轨·Ω 燃盾天网', desc: '终极质变：施放回16%护盾+燃盾核爆+重置全炮台并齐射6枚飞弹', fx: { shdPct: 0.16, shdBurn: true, turretReset: true, missiles: 6 } }
+      { id: 'fb_god_mode', name: '量子双轨·Ω 光矛磁轨神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：齐射3道带马赫环的穿透量子光矛 + 双发马赫激波磁轨射线+2.2s超暴跃迁', fx: { railSalvo: 2, critSurge: true } },
+      { id: 'fb_reaper',   name: '量子双轨·Ω 光矛磁轨处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：锁定Boss弱点必暴斩首+3层破甲 + 专点Boss/精英弱点超高暴伤+3层破甲', fx: { bossMark: 2.1 } },
+      { id: 'fb_immortal', name: '量子双轨·Ω 光矛磁轨圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得全队攻速超频+刷新冲刺+缩减组合CD与清弹反击并立即刷新冲刺CD', fx: { overclockTeam: 2.5, clearReflect: true, dashReset: true, shdPct: 0.16 } }
     ]
   },
   combo_mortar_plasma: {
     lv3: [
-      { id: 'fb_overpower', name: '聚变天基·瞬雷冲刺', desc: '特色机制：瞬间刷新冲刺CD并获1.1s无敌帧+攻速超频', fx: { dashReset: true, asBurst: true } },
-      { id: 'fb_elem_all',  name: '聚变天基·三维共鸣', desc: '特色机制：释放受三维共鸣倍率增幅的330px真伤破甲波', fx: { triWave: true } },
-      { id: 'fb_vamp_shd',  name: '聚变天基·清弹反击', desc: '特色机制：清空280px敌方弹幕并按清弹数发射追踪反击弹', fx: { clearReflect: true } }
+      { id: 'fb_overpower', name: '聚变天基·焦土洗地', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时呼唤3发轨道重炮并留下持续燃烧弹坑', fx: { mortarRain: 3 } },
+      { id: 'fb_elem_all',  name: '聚变天基·恒星共鸣',  desc: '一阶机制：强化【星环】联动，施放时释放三维共鸣星环破甲震波', fx: { triWave: true } },
+      { id: 'fb_vamp_shd',  name: '聚变天基·引力护垒',  desc: '一阶生存：强化【重炮】续航，施放时炮击聚怪黑洞并回复12%护盾', fx: { bh: true, shdPct: 0.12 } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '聚变天基·双重回响', desc: '二阶质变：48%概率立即双重施放并触发暴击阶数跃迁', fx: { echo: 0.48, critSurge: true } },
-      { id: 'fb_sunder', name: '聚变天基·清弹风暴', desc: '二阶质变：清空280px弹幕并转化为高爆追踪反击飞弹群', fx: { clearReflect: true, missiles: 3 } },
-      { id: 'fb_nova',   name: '聚变天基·黄金超频', desc: '二阶质变：按金币倍率释放必暴黄金裁决并重置全炮台CD', fx: { goldHit: true, turretReset: true } }
+      { id: 'fb_echo',   name: '聚变天基·双发星环', desc: '二阶连发：48%双重施放，并同步触发【星环齐射】(爆射4枚星环弹并引爆240px聚变火环)', fx: { echo: 0.48, chakramBurst: 4, flameRing: {r:240,mult:1.25} } },
+      { id: 'fb_sunder', name: '聚变天基·贯甲重炮', desc: '二阶穿甲：无视55%护甲，并触发【铝热破甲】(260px焦土火环叠加灼烧与破甲)', fx: { flameRing: {r:260,mult:1.3}, st: 'burn' } },
+      { id: 'fb_nova',   name: '聚变天基·聚变超频环',   desc: '二阶震爆：爆发250px元素震波，并触发【聚变超频】(全队超频缩CD+刷新冲刺+回10%护盾)', fx: { novaSt: 'burn', overclockTeam: 2.5, shdPct: 0.10 } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '聚变天基·Ω 黄金天罚', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放降下黄金裁决+6弹射天罚雷暴', fx: { goldHit: true, chain: 6 } },
-      { id: 'fb_reaper',   name: '聚变天基·Ω 斩首收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并触发清弹反击+20%护盾回复', fx: { clearReflect: true, shdPct: 0.20 } },
-      { id: 'fb_immortal', name: '聚变天基·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+2.5s高额减伤+清弹反击+刷新冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true } }
+      { id: 'fb_god_mode', name: '聚变天基·Ω 重炮星环神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：呼唤3发轨道重炮并留下持续燃烧弹坑 + 爆射4枚星环弹并引爆240px聚变火环', fx: { mortarRain: 3, chakramBurst: 4, flameRing: {r:240,mult:1.25} } },
+      { id: 'fb_reaper',   name: '聚变天基·Ω 重炮星环处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：260px焦土火环叠加灼烧与破甲 + 释放三维共鸣星环破甲震波', fx: { flameRing: {r:260,mult:1.3}, triWave: true } },
+      { id: 'fb_immortal', name: '聚变天基·Ω 重炮星环圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得炮击聚怪黑洞并回复12%护盾与全队超频缩CD+刷新冲刺+回10%护盾', fx: { bh: true, shdPct: 0.16, overclockTeam: 2.5 } }
     ]
   },
   combo_mortar_flame: {
     lv3: [
-      { id: 'fb_overpower', name: '焦土炼狱·杀意倍增', desc: '特色机制：按本局击杀数对数放大释放杀意撕裂波', fx: { killRamp: true } },
-      { id: 'fb_elem_all',  name: '焦土炼狱·血祭超载', desc: '特色机制：献祭8%当前生命引爆320px超载血爆，伤害+45%', fx: { hpSac: true } },
-      { id: 'fb_vamp_shd',  name: '焦土炼狱·时间停滞', desc: '特色机制：令440px内敌人时间冻结定身，伤害+45%', fx: { timeSlow: true } }
+      { id: 'fb_overpower', name: '焦土炼狱·焦土洗地', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时呼唤3发轨道重炮并留下持续燃烧弹坑', fx: { mortarRain: 3 } },
+      { id: 'fb_elem_all',  name: '焦土炼狱·焦土爆燃',  desc: '一阶机制：强化【烈焰】联动，施放时280px炼狱火环+引爆全场灼烧异常', fx: { flameRing: {r:280,mult:1.45}, detonate: true } },
+      { id: 'fb_vamp_shd',  name: '焦土炼狱·引力护垒',  desc: '一阶生存：强化【重炮】续航，施放时炮击聚怪黑洞并回复12%护盾', fx: { bh: true, shdPct: 0.12 } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '焦土炼狱·异常核爆', desc: '二阶质变：爆发250px震波并直接引爆全场460px全部异常层数', fx: { novaSt: 'shock', detonate: true } },
-      { id: 'fb_sunder', name: '焦土炼狱·时停天雷', desc: '二阶质变：440px全域时间停滞并降下5弹射天罚链雷', fx: { timeSlow: true, chain: 5 } },
-      { id: 'fb_nova',   name: '焦土炼狱·瞬移连斩', desc: '二阶质变：48%双重施放并立即刷新冲刺CD与攻速爆发', fx: { echo: 0.48, dashReset: true, asBurst: true } }
+      { id: 'fb_echo',   name: '焦土炼狱·双发烈焰', desc: '二阶连发：48%双重施放，并同步触发【火龙吐息】(向四周喷射4道体积烈焰喷流融化敌群)', fx: { echo: 0.48, flameJets: 4 } },
+      { id: 'fb_sunder', name: '焦土炼狱·贯甲重炮', desc: '二阶穿甲：无视55%护甲，并触发【铝热破甲】(260px焦土火环叠加灼烧与破甲)', fx: { flameRing: {r:260,mult:1.3}, st: 'burn' } },
+      { id: 'fb_nova',   name: '焦土炼狱·炎盾护体环',   desc: '二阶震爆：爆发250px元素震波，并触发【炎盾护体】(清250px弹幕+14%护盾+2.2s减伤)', fx: { novaSt: 'burn', shieldMatrix: {shdPct:0.14,clearR:250} } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '焦土炼狱·Ω 绝对零域', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放440px全域时停+黑洞坍缩', fx: { timeSlow: true, bh: true } },
-      { id: 'fb_reaper',   name: '焦土炼狱·Ω 血神处决', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆血祭超载+回复10%生命', fx: { hpSac: true, healPct: 0.10 } },
-      { id: 'fb_immortal', name: '焦土炼狱·Ω 燃盾天网', desc: '终极质变：施放回16%护盾+燃盾核爆+重置全炮台并齐射6枚飞弹', fx: { shdPct: 0.16, shdBurn: true, turretReset: true, missiles: 6 } }
+      { id: 'fb_god_mode', name: '焦土炼狱·Ω 重炮烈焰神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：呼唤3发轨道重炮并留下持续燃烧弹坑 + 向四周喷射4道体积烈焰喷流融化敌群', fx: { mortarRain: 3, flameJets: 4 } },
+      { id: 'fb_reaper',   name: '焦土炼狱·Ω 重炮烈焰处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：260px焦土火环叠加灼烧与破甲 + 280px炼狱火环+引爆全场灼烧异常', fx: { flameRing: {r:280,mult:1.45}, detonate: true } },
+      { id: 'fb_immortal', name: '焦土炼狱·Ω 重炮烈焰圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得炮击聚怪黑洞并回复12%护盾与清250px弹幕+14%护盾+2.2s减伤', fx: { bh: true, shdPct: 0.16, shieldMatrix: {shdPct:0.14,clearR:250} } }
     ]
   },
   combo_chakram_venom: {
     lv3: [
-      { id: 'fb_overpower', name: '剧毒相位·燃盾核爆', desc: '特色机制：消耗18%护盾引爆14倍高压震波，伤害+45%', fx: { shdBurn: true } },
-      { id: 'fb_elem_all',  name: '剧毒相位·炮台超频', desc: '特色机制：瞬间重置全炮台冷却并永久+15%炮台威力', fx: { turretReset: true } },
-      { id: 'fb_vamp_shd',  name: '剧毒相位·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } }
+      { id: 'fb_overpower', name: '剧毒相位·相位星阵', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时爆射6枚高速自旋追踪相位星轮', fx: { chakramBurst: 6 } },
+      { id: 'fb_elem_all',  name: '剧毒相位·瘟疫爆燃',  desc: '一阶机制：强化【毒炮】联动，施放时350px扩散剧毒并引爆全场异常', fx: { poisonR: 350, detonate: true } },
+      { id: 'fb_vamp_shd',  name: '剧毒相位·星环回护',  desc: '一阶生存：强化【星轮】续航，施放时刷新冲刺1.1s无敌并回12%护盾', fx: { dashReset: true, shdPct: 0.12 } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '剧毒相位·血祭黑洞', desc: '二阶质变：献祭8%生命生成聚怪黑洞并引爆高伤血环', fx: { hpSac: true, bh: true } },
-      { id: 'fb_sunder', name: '剧毒相位·杀意共振', desc: '二阶质变：释放杀意倍增波与三维共鸣冲击波双连爆', fx: { killRamp: true, triWave: true } },
-      { id: 'fb_nova',   name: '剧毒相位·燃盾穿甲', desc: '二阶质变：无视55%护甲并燃盾18%引爆14倍破甲震波', fx: { shdBurn: true, st: 'sunder' } }
+      { id: 'fb_echo',   name: '剧毒相位·双发毒炮', desc: '二阶连发：48%双重施放，并同步触发【酸液洪流】(在敌群脚下铺设3滩高伤腐蚀毒潭)', fx: { echo: 0.48, acidPools: 3 } },
+      { id: 'fb_sunder', name: '剧毒相位·贯甲星轮', desc: '二阶穿甲：无视55%护甲，并触发【电刃裂创】(星轮弹射追加5链高压感电流血)', fx: { chain: 5, st: 'bleed' } },
+      { id: 'fb_nova',   name: '剧毒相位·毒雾再生环',   desc: '二阶震爆：爆发250px元素震波，并触发【毒雾再生】(腐蚀汲取回6%生命+12%护盾)', fx: { novaSt: 'poison', vampDrain: {r:260,healPct:0.06,shdPct:0.12} } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '剧毒相位·Ω 终焉神权', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
-      { id: 'fb_reaper',   name: '剧毒相位·Ω 斩首收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并触发清弹反击+20%护盾回复', fx: { clearReflect: true, shdPct: 0.20 } },
-      { id: 'fb_immortal', name: '剧毒相位·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+2.5s高额减伤+清弹反击+刷新冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true } }
+      { id: 'fb_god_mode', name: '剧毒相位·Ω 星轮毒炮神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：爆射6枚高速自旋追踪相位星轮 + 在敌群脚下铺设3滩高伤腐蚀毒潭', fx: { chakramBurst: 6, acidPools: 3 } },
+      { id: 'fb_reaper',   name: '剧毒相位·Ω 星轮毒炮处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：星轮弹射追加5链高压感电流血 + 350px扩散剧毒并引爆全场异常', fx: { chain: 5, poisonR: 350, detonate: true } },
+      { id: 'fb_immortal', name: '剧毒相位·Ω 星轮毒炮圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得刷新冲刺1.1s无敌并回12%护盾与腐蚀汲取回6%生命+12%护盾', fx: { dashReset: true, shdPct: 0.16, vampDrain: {r:260,healPct:0.06,shdPct:0.12} } }
     ]
   },
   combo_chakram_shotgun: {
     lv3: [
-      { id: 'fb_overpower', name: '裂变弹幕·超暴跃迁', desc: '特色机制：施放后2.2秒暴击率+100%(必升1重超暴)，CD-20%', fx: { critSurge: true } },
-      { id: 'fb_elem_all',  name: '裂变弹幕·资本裁决', desc: '特色机制：按持有金币倍率发射必暴黄金重击', fx: { goldHit: true } },
-      { id: 'fb_vamp_shd',  name: '裂变弹幕·黑洞坍缩', desc: '特色机制：在敌群召唤聚怪坍缩黑洞并叠2层破甲', fx: { bh: true, st: 'sunder' } }
+      { id: 'fb_overpower', name: '裂变弹幕·相位星阵', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时爆射6枚高速自旋追踪相位星轮', fx: { chakramBurst: 6 } },
+      { id: 'fb_elem_all',  name: '裂变弹幕·破甲独头',  desc: '一阶机制：强化【霰弹】联动，施放时高血目标重甲粉碎+必暴穿刺', fx: { bossMark: 1.75 } },
+      { id: 'fb_vamp_shd',  name: '裂变弹幕·星环回护',  desc: '一阶生存：强化【星轮】续航，施放时刷新冲刺1.1s无敌并回12%护盾', fx: { dashReset: true, shdPct: 0.12 } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '裂变弹幕·黄金超频', desc: '二阶质变：按金币倍率释放必暴黄金裁决并重置全炮台CD', fx: { goldHit: true, turretReset: true } },
-      { id: 'fb_sunder', name: '裂变弹幕·双重回响', desc: '二阶质变：48%概率立即双重施放并触发暴击阶数跃迁', fx: { echo: 0.48, critSurge: true } },
-      { id: 'fb_nova',   name: '裂变弹幕·清弹风暴', desc: '二阶质变：清空280px弹幕并转化为高爆追踪反击飞弹群', fx: { clearReflect: true, missiles: 3 } }
+      { id: 'fb_echo',   name: '裂变弹幕·双发霰弹', desc: '二阶连发：48%双重施放，并同步触发【聚变轰击】(2.2s必升1重超暴+近中程聚变轰击)', fx: { echo: 0.48, critSurge: true } },
+      { id: 'fb_sunder', name: '裂变弹幕·贯甲星轮', desc: '二阶穿甲：无视55%护甲，并触发【电刃裂创】(星轮弹射追加5链高压感电流血)', fx: { chain: 5, st: 'bleed' } },
+      { id: 'fb_nova',   name: '裂变弹幕·震退防线环',   desc: '二阶震爆：爆发250px元素震波，并触发【震退防线】(清240px弹幕并回15%护盾)', fx: { novaSt: 'sunder', shieldMatrix: {shdPct:0.15,clearR:240} } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '裂变弹幕·Ω 灭世引爆', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放引爆全场异常+杀意倍增波', fx: { detonate: true, killRamp: true } },
-      { id: 'fb_reaper',   name: '裂变弹幕·Ω 血神处决', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆血祭超载+回复10%生命', fx: { hpSac: true, healPct: 0.10 } },
-      { id: 'fb_immortal', name: '裂变弹幕·Ω 燃盾天网', desc: '终极质变：施放回16%护盾+燃盾核爆+重置全炮台并齐射6枚飞弹', fx: { shdPct: 0.16, shdBurn: true, turretReset: true, missiles: 6 } }
+      { id: 'fb_god_mode', name: '裂变弹幕·Ω 星轮霰弹神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：爆射6枚高速自旋追踪相位星轮 + 2.2s必升1重超暴+近中程聚变轰击', fx: { chakramBurst: 6, critSurge: true } },
+      { id: 'fb_reaper',   name: '裂变弹幕·Ω 星轮霰弹处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：星轮弹射追加5链高压感电流血 + 高血目标重甲粉碎+必暴穿刺', fx: { chain: 5, bossMark: 1.75 } },
+      { id: 'fb_immortal', name: '裂变弹幕·Ω 星轮霰弹圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得刷新冲刺1.1s无敌并回12%护盾与清240px弹幕并回15%护盾', fx: { dashReset: true, shdPct: 0.16, shieldMatrix: {shdPct:0.15,clearR:240} } }
     ]
   },
   combo_chakram_scythe: {
     lv3: [
-      { id: 'fb_overpower', name: '虚空月牙·瞬雷冲刺', desc: '特色机制：瞬间刷新冲刺CD并获1.1s无敌帧+攻速超频', fx: { dashReset: true, asBurst: true } },
-      { id: 'fb_elem_all',  name: '虚空月牙·三维共鸣', desc: '特色机制：释放受三维共鸣倍率增幅的330px真伤破甲波', fx: { triWave: true } },
-      { id: 'fb_vamp_shd',  name: '虚空月牙·清弹反击', desc: '特色机制：清空280px敌方弹幕并按清弹数发射追踪反击弹', fx: { clearReflect: true } }
+      { id: 'fb_overpower', name: '虚空月牙·相位星阵', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时爆射6枚高速自旋追踪相位星轮', fx: { chakramBurst: 6 } },
+      { id: 'fb_elem_all',  name: '虚空月牙·死神收割',  desc: '一阶机制：强化【死神】联动，施放时按击杀放大收割波并斩首高血目标', fx: { killRamp: true, bossMark: 1.65 } },
+      { id: 'fb_vamp_shd',  name: '虚空月牙·星环回护',  desc: '一阶生存：强化【星轮】续航，施放时刷新冲刺1.1s无敌并回12%护盾', fx: { dashReset: true, shdPct: 0.12 } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '虚空月牙·瞬移连斩', desc: '二阶质变：48%双重施放并立即刷新冲刺CD与攻速爆发', fx: { echo: 0.48, dashReset: true, asBurst: true } },
-      { id: 'fb_sunder', name: '虚空月牙·异常核爆', desc: '二阶质变：爆发250px震波并直接引爆全场460px全部异常层数', fx: { novaSt: 'shock', detonate: true } },
-      { id: 'fb_nova',   name: '虚空月牙·时停天雷', desc: '二阶质变：440px全域时间停滞并降下5弹射天罚链雷', fx: { timeSlow: true, chain: 5 } }
+      { id: 'fb_echo',   name: '虚空月牙·双发死神', desc: '二阶连发：48%双重施放，并同步触发【断界月牙】(挥出310px超大虚空月牙强力撕裂)', fx: { echo: 0.48, slashNova: {r:310,st:'bleed'} } },
+      { id: 'fb_sunder', name: '虚空月牙·贯甲星轮', desc: '二阶穿甲：无视55%护甲，并触发【电刃裂创】(星轮弹射追加5链高压感电流血)', fx: { chain: 5, st: 'bleed' } },
+      { id: 'fb_nova',   name: '虚空月牙·噬魂护盾环',   desc: '二阶震爆：爆发250px元素震波，并触发【噬魂护盾】(300px噬魂回7%生命+14%护盾)', fx: { novaSt: 'bleed', vampDrain: {r:300,healPct:0.07,shdPct:0.14} } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '虚空月牙·Ω 黄金天罚', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放降下黄金裁决+6弹射天罚雷暴', fx: { goldHit: true, chain: 6 } },
-      { id: 'fb_reaper',   name: '虚空月牙·Ω 斩首收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并触发清弹反击+20%护盾回复', fx: { clearReflect: true, shdPct: 0.20 } },
-      { id: 'fb_immortal', name: '虚空月牙·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+2.5s高额减伤+清弹反击+刷新冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true } }
+      { id: 'fb_god_mode', name: '虚空月牙·Ω 星轮死神神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：爆射6枚高速自旋追踪相位星轮 + 挥出310px超大虚空月牙强力撕裂', fx: { chakramBurst: 6, slashNova: {r:310,st:'bleed'} } },
+      { id: 'fb_reaper',   name: '虚空月牙·Ω 星轮死神处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：星轮弹射追加5链高压感电流血 + 按击杀放大收割波并斩首高血目标', fx: { chain: 5, killRamp: true, bossMark: 1.65 } },
+      { id: 'fb_immortal', name: '虚空月牙·Ω 星轮死神圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得刷新冲刺1.1s无敌并回12%护盾与300px噬魂回7%生命+14%护盾', fx: { dashReset: true, shdPct: 0.16, vampDrain: {r:300,healPct:0.07,shdPct:0.14} } }
     ]
   },
   combo_shotgun_flame: {
     lv3: [
-      { id: 'fb_overpower', name: '龙息聚变·杀意倍增', desc: '特色机制：按本局击杀数对数放大释放杀意撕裂波', fx: { killRamp: true } },
-      { id: 'fb_elem_all',  name: '龙息聚变·血祭超载', desc: '特色机制：献祭8%当前生命引爆320px超载血爆，伤害+45%', fx: { hpSac: true } },
-      { id: 'fb_vamp_shd',  name: '龙息聚变·时间停滞', desc: '特色机制：令440px内敌人时间冻结定身，伤害+45%', fx: { timeSlow: true } }
+      { id: 'fb_overpower', name: '龙息聚变·聚变轰击', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时2.2s必升1重超暴+近中程聚变轰击', fx: { critSurge: true } },
+      { id: 'fb_elem_all',  name: '龙息聚变·焦土爆燃',  desc: '一阶机制：强化【烈焰】联动，施放时280px炼狱火环+引爆全场灼烧异常', fx: { flameRing: {r:280,mult:1.45}, detonate: true } },
+      { id: 'fb_vamp_shd',  name: '龙息聚变·震退防线',  desc: '一阶生存：强化【霰弹】续航，施放时清240px弹幕并回15%护盾', fx: { shieldMatrix: {shdPct:0.15,clearR:240} } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '龙息聚变·燃盾穿甲', desc: '二阶质变：无视55%护甲并燃盾18%引爆14倍破甲震波', fx: { shdBurn: true, st: 'sunder' } },
-      { id: 'fb_sunder', name: '龙息聚变·血祭黑洞', desc: '二阶质变：献祭8%生命生成聚怪黑洞并引爆高伤血环', fx: { hpSac: true, bh: true } },
-      { id: 'fb_nova',   name: '龙息聚变·杀意共振', desc: '二阶质变：释放杀意倍增波与三维共鸣冲击波双连爆', fx: { killRamp: true, triWave: true } }
+      { id: 'fb_echo',   name: '龙息聚变·双发烈焰', desc: '二阶连发：48%双重施放，并同步触发【火龙吐息】(向四周喷射4道体积烈焰喷流融化敌群)', fx: { echo: 0.48, flameJets: 4 } },
+      { id: 'fb_sunder', name: '龙息聚变·贯甲霰弹', desc: '二阶穿甲：无视55%护甲，并触发【破甲独头】(高血目标重甲粉碎+必暴穿刺)', fx: { bossMark: 1.75, st: 'sunder' } },
+      { id: 'fb_nova',   name: '龙息聚变·炎盾护体环',   desc: '二阶震爆：爆发250px元素震波，并触发【炎盾护体】(清250px弹幕+14%护盾+2.2s减伤)', fx: { novaSt: 'burn', shieldMatrix: {shdPct:0.14,clearR:250} } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '龙息聚变·Ω 绝对零域', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放440px全域时停+黑洞坍缩', fx: { timeSlow: true, bh: true } },
-      { id: 'fb_reaper',   name: '龙息聚变·Ω 血神处决', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆血祭超载+回复10%生命', fx: { hpSac: true, healPct: 0.10 } },
-      { id: 'fb_immortal', name: '龙息聚变·Ω 燃盾天网', desc: '终极质变：施放回16%护盾+燃盾核爆+重置全炮台并齐射6枚飞弹', fx: { shdPct: 0.16, shdBurn: true, turretReset: true, missiles: 6 } }
+      { id: 'fb_god_mode', name: '龙息聚变·Ω 霰弹烈焰神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：2.2s必升1重超暴+近中程聚变轰击 + 向四周喷射4道体积烈焰喷流融化敌群', fx: { critSurge: true, flameJets: 4 } },
+      { id: 'fb_reaper',   name: '龙息聚变·Ω 霰弹烈焰处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：高血目标重甲粉碎+必暴穿刺 + 280px炼狱火环+引爆全场灼烧异常', fx: { bossMark: 1.75, flameRing: {r:280,mult:1.45}, detonate: true } },
+      { id: 'fb_immortal', name: '龙息聚变·Ω 霰弹烈焰圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得清240px弹幕并回15%护盾与清250px弹幕+14%护盾+2.2s减伤', fx: { shieldMatrix: {shdPct:0.14,clearR:250}, shdPct: 0.16 } }
     ]
   },
   combo_shotgun_sniper: {
     lv3: [
-      { id: 'fb_overpower', name: '重装破甲·燃盾核爆', desc: '特色机制：消耗18%护盾引爆14倍高压震波，伤害+45%', fx: { shdBurn: true } },
-      { id: 'fb_elem_all',  name: '重装破甲·炮台超频', desc: '特色机制：瞬间重置全炮台冷却并永久+15%炮台威力', fx: { turretReset: true } },
-      { id: 'fb_vamp_shd',  name: '重装破甲·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } }
+      { id: 'fb_overpower', name: '重装破甲·聚变轰击', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时2.2s必升1重超暴+近中程聚变轰击', fx: { critSurge: true } },
+      { id: 'fb_elem_all',  name: '重装破甲·弑神锁头',  desc: '一阶机制：强化【磁轨】联动，施放时专点Boss/精英弱点超高暴伤+3层破甲', fx: { bossMark: 2.1 } },
+      { id: 'fb_vamp_shd',  name: '重装破甲·震退防线',  desc: '一阶生存：强化【霰弹】续航，施放时清240px弹幕并回15%护盾', fx: { shieldMatrix: {shdPct:0.15,clearR:240} } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '重装破甲·清弹风暴', desc: '二阶质变：清空280px弹幕并转化为高爆追踪反击飞弹群', fx: { clearReflect: true, missiles: 3 } },
-      { id: 'fb_sunder', name: '重装破甲·黄金超频', desc: '二阶质变：按金币倍率释放必暴黄金裁决并重置全炮台CD', fx: { goldHit: true, turretReset: true } },
-      { id: 'fb_nova',   name: '重装破甲·双重回响', desc: '二阶质变：48%概率立即双重施放并触发暴击阶数跃迁', fx: { echo: 0.48, critSurge: true } }
+      { id: 'fb_echo',   name: '重装破甲·双发磁轨', desc: '二阶连发：48%双重施放，并同步触发【马赫贯星】(双发马赫激波磁轨射线+2.2s超暴跃迁)', fx: { echo: 0.48, railSalvo: 2, critSurge: true } },
+      { id: 'fb_sunder', name: '重装破甲·贯甲霰弹', desc: '二阶穿甲：无视55%护甲，并触发【破甲独头】(高血目标重甲粉碎+必暴穿刺)', fx: { bossMark: 1.75, st: 'sunder' } },
+      { id: 'fb_nova',   name: '重装破甲·磁轨力场环',   desc: '二阶震爆：爆发250px元素震波，并触发【磁轨力场】(清弹反击并立即刷新冲刺CD)', fx: { novaSt: 'sunder', clearReflect: true, dashReset: true } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '重装破甲·Ω 终焉神权', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
-      { id: 'fb_reaper',   name: '重装破甲·Ω 斩首收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并触发清弹反击+20%护盾回复', fx: { clearReflect: true, shdPct: 0.20 } },
-      { id: 'fb_immortal', name: '重装破甲·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+2.5s高额减伤+清弹反击+刷新冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true } }
+      { id: 'fb_god_mode', name: '重装破甲·Ω 霰弹磁轨神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：2.2s必升1重超暴+近中程聚变轰击 + 双发马赫激波磁轨射线+2.2s超暴跃迁', fx: { critSurge: true, railSalvo: 2 } },
+      { id: 'fb_reaper',   name: '重装破甲·Ω 霰弹磁轨处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：高血目标重甲粉碎+必暴穿刺 + 专点Boss/精英弱点超高暴伤+3层破甲', fx: { bossMark: 2.1 } },
+      { id: 'fb_immortal', name: '重装破甲·Ω 霰弹磁轨圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得清240px弹幕并回15%护盾与清弹反击并立即刷新冲刺CD', fx: { shieldMatrix: {shdPct:0.15,clearR:240}, clearReflect: true, dashReset: true, shdPct: 0.16 } }
     ]
   },
   combo_sniper_ion: {
     lv3: [
-      { id: 'fb_overpower', name: '天基离子·超暴跃迁', desc: '特色机制：施放后2.2秒暴击率+100%(必升1重超暴)，CD-20%', fx: { critSurge: true } },
-      { id: 'fb_elem_all',  name: '天基离子·资本裁决', desc: '特色机制：按持有金币倍率发射必暴黄金重击', fx: { goldHit: true } },
-      { id: 'fb_vamp_shd',  name: '天基离子·黑洞坍缩', desc: '特色机制：在敌群召唤聚怪坍缩黑洞并叠2层破甲', fx: { bh: true, st: 'sunder' } }
+      { id: 'fb_overpower', name: '天基离子·马赫贯星', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时双发马赫激波磁轨射线+2.2s超暴跃迁', fx: { railSalvo: 2, critSurge: true } },
+      { id: 'fb_elem_all',  name: '天基离子·轨道裁决',  desc: '一阶机制：强化【离子】联动，施放时离子光柱破甲斩首并扩散5链电弧', fx: { bossMark: 2.0, chain: 5 } },
+      { id: 'fb_vamp_shd',  name: '天基离子·磁轨力场',  desc: '一阶生存：强化【磁轨】续航，施放时清弹反击并立即刷新冲刺CD', fx: { clearReflect: true, dashReset: true } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '天基离子·时停天雷', desc: '二阶质变：440px全域时间停滞并降下5弹射天罚链雷', fx: { timeSlow: true, chain: 5 } },
-      { id: 'fb_sunder', name: '天基离子·瞬移连斩', desc: '二阶质变：48%双重施放并立即刷新冲刺CD与攻速爆发', fx: { echo: 0.48, dashReset: true, asBurst: true } },
-      { id: 'fb_nova',   name: '天基离子·异常核爆', desc: '二阶质变：爆发250px震波并直接引爆全场460px全部异常层数', fx: { novaSt: 'shock', detonate: true } }
+      { id: 'fb_echo',   name: '天基离子·双发离子', desc: '二阶连发：48%双重施放，并同步触发【天基光柱】(锁定3名高血目标降下天基离子光柱)', fx: { echo: 0.48, ionPillars: 3 } },
+      { id: 'fb_sunder', name: '天基离子·贯甲磁轨', desc: '二阶穿甲：无视55%护甲，并触发【弑神锁头】(专点Boss/精英弱点超高暴伤+3层破甲)', fx: { bossMark: 2.1, st: 'sunder' } },
+      { id: 'fb_nova',   name: '天基离子·天基穹盾环',   desc: '二阶震爆：爆发250px元素震波，并触发【天基穹盾】(回18%护盾+280px天基清弹+减伤)', fx: { novaSt: 'shock', shieldMatrix: {shdPct:0.18,clearR:280} } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '天基离子·Ω 灭世引爆', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放引爆全场异常+杀意倍增波', fx: { detonate: true, killRamp: true } },
-      { id: 'fb_reaper',   name: '天基离子·Ω 血神处决', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆血祭超载+回复10%生命', fx: { hpSac: true, healPct: 0.10 } },
-      { id: 'fb_immortal', name: '天基离子·Ω 燃盾天网', desc: '终极质变：施放回16%护盾+燃盾核爆+重置全炮台并齐射6枚飞弹', fx: { shdPct: 0.16, shdBurn: true, turretReset: true, missiles: 6 } }
+      { id: 'fb_god_mode', name: '天基离子·Ω 磁轨离子神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：双发马赫激波磁轨射线+2.2s超暴跃迁 + 锁定3名高血目标降下天基离子光柱', fx: { railSalvo: 2, critSurge: true, ionPillars: 3 } },
+      { id: 'fb_reaper',   name: '天基离子·Ω 磁轨离子处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：专点Boss/精英弱点超高暴伤+3层破甲 + 离子光柱破甲斩首并扩散5链电弧', fx: { bossMark: 2.0, chain: 5 } },
+      { id: 'fb_immortal', name: '天基离子·Ω 磁轨离子圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得清弹反击并立即刷新冲刺CD与回18%护盾+280px天基清弹+减伤', fx: { clearReflect: true, dashReset: true, shieldMatrix: {shdPct:0.18,clearR:280}, shdPct: 0.16 } }
     ]
   },
   combo_flame_nanite: {
     lv3: [
-      { id: 'fb_overpower', name: '生化焚化·瞬雷冲刺', desc: '特色机制：瞬间刷新冲刺CD并获1.1s无敌帧+攻速超频', fx: { dashReset: true, asBurst: true } },
-      { id: 'fb_elem_all',  name: '生化焚化·三维共鸣', desc: '特色机制：释放受三维共鸣倍率增幅的330px真伤破甲波', fx: { triWave: true } },
-      { id: 'fb_vamp_shd',  name: '生化焚化·清弹反击', desc: '特色机制：清空280px敌方弹幕并按清弹数发射追踪反击弹', fx: { clearReflect: true } }
+      { id: 'fb_overpower', name: '生化焚化·火龙吐息', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时向四周喷射4道体积烈焰喷流融化敌群', fx: { flameJets: 4 } },
+      { id: 'fb_elem_all',  name: '生化焚化·生化瘟疫',  desc: '一阶机制：强化【灰蛊】联动，施放时380px剧毒蔓延并引爆全异常', fx: { poisonR: 380, detonate: true } },
+      { id: 'fb_vamp_shd',  name: '生化焚化·炎盾护体',  desc: '一阶生存：强化【烈焰】续航，施放时清250px弹幕+14%护盾+2.2s减伤', fx: { shieldMatrix: {shdPct:0.14,clearR:250} } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '生化焚化·杀意共振', desc: '二阶质变：释放杀意倍增波与三维共鸣冲击波双连爆', fx: { killRamp: true, triWave: true } },
-      { id: 'fb_sunder', name: '生化焚化·燃盾穿甲', desc: '二阶质变：无视55%护甲并燃盾18%引爆14倍破甲震波', fx: { shdBurn: true, st: 'sunder' } },
-      { id: 'fb_nova',   name: '生化焚化·血祭黑洞', desc: '二阶质变：献祭8%生命生成聚怪黑洞并引爆高伤血环', fx: { hpSac: true, bh: true } }
+      { id: 'fb_echo',   name: '生化焚化·双发灰蛊', desc: '二阶连发：48%双重施放，并同步触发【纳米蚀潮】(投放3片纳米蚀云并放出4枚蚀骨微蜂)', fx: { echo: 0.48, acidPools: 3, missiles: 4 } },
+      { id: 'fb_sunder', name: '生化焚化·贯甲烈焰', desc: '二阶穿甲：无视55%护甲，并触发【焦土爆燃】(280px炼狱火环+引爆全场灼烧异常)', fx: { flameRing: {r:280,mult:1.45}, detonate: true, st: 'burn' } },
+      { id: 'fb_nova',   name: '生化焚化·纳米修复环',   desc: '二阶震爆：爆发250px元素震波，并触发【纳米修复】(纳米回血8%+12%护盾+持续腐蚀)', fx: { novaSt: 'poison', vampDrain: {r:280,healPct:0.08,shdPct:0.12} } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '生化焚化·Ω 黄金天罚', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放降下黄金裁决+6弹射天罚雷暴', fx: { goldHit: true, chain: 6 } },
-      { id: 'fb_reaper',   name: '生化焚化·Ω 斩首收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并触发清弹反击+20%护盾回复', fx: { clearReflect: true, shdPct: 0.20 } },
-      { id: 'fb_immortal', name: '生化焚化·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+2.5s高额减伤+清弹反击+刷新冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true } }
+      { id: 'fb_god_mode', name: '生化焚化·Ω 烈焰灰蛊神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：向四周喷射4道体积烈焰喷流融化敌群 + 投放3片纳米蚀云并放出4枚蚀骨微蜂', fx: { flameJets: 4, acidPools: 3, missiles: 4 } },
+      { id: 'fb_reaper',   name: '生化焚化·Ω 烈焰灰蛊处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：280px炼狱火环+引爆全场灼烧异常 + 380px剧毒蔓延并引爆全异常', fx: { flameRing: {r:280,mult:1.45}, detonate: true, poisonR: 380 } },
+      { id: 'fb_immortal', name: '生化焚化·Ω 烈焰灰蛊圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得清250px弹幕+14%护盾+2.2s减伤与纳米回血8%+12%护盾+持续腐蚀', fx: { shieldMatrix: {shdPct:0.14,clearR:250}, vampDrain: {r:280,healPct:0.08,shdPct:0.12}, shdPct: 0.16 } }
     ]
   },
   combo_tesla_cryo: {
     lv3: [
-      { id: 'fb_overpower', name: '超导冰雷·杀意倍增', desc: '特色机制：按本局击杀数对数放大释放杀意撕裂波', fx: { killRamp: true } },
-      { id: 'fb_elem_all',  name: '超导冰雷·血祭超载', desc: '特色机制：献祭8%当前生命引爆320px超载血爆，伤害+45%', fx: { hpSac: true } },
-      { id: 'fb_vamp_shd',  name: '超导冰雷·时间停滞', desc: '特色机制：令440px内敌人时间冻结定身，伤害+45%', fx: { timeSlow: true } }
+      { id: 'fb_overpower', name: '超导冰雷·高压雷网', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时引爆8弹射全屏高压特斯拉链雷', fx: { chain: 8 } },
+      { id: 'fb_elem_all',  name: '超导冰雷·冰晶折射',  desc: '一阶机制：强化【冻束】联动，施放时5次折射寒霜光束并深度冻结', fx: { prismRefract: 5, freezeR: 300 } },
+      { id: 'fb_vamp_shd',  name: '超导冰雷·EMP静默',  desc: '一阶生存：强化【雷塔】续航，施放时EMP清空280px弹幕反击+回12%护盾', fx: { clearReflect: true, shdPct: 0.12 } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '超导冰雷·双重回响', desc: '二阶质变：48%概率立即双重施放并触发暴击阶数跃迁', fx: { echo: 0.48, critSurge: true } },
-      { id: 'fb_sunder', name: '超导冰雷·清弹风暴', desc: '二阶质变：清空280px弹幕并转化为高爆追踪反击飞弹群', fx: { clearReflect: true, missiles: 3 } },
-      { id: 'fb_nova',   name: '超导冰雷·黄金超频', desc: '二阶质变：按金币倍率释放必暴黄金裁决并重置全炮台CD', fx: { goldHit: true, turretReset: true } }
+      { id: 'fb_echo',   name: '超导冰雷·双发冻束', desc: '二阶连发：48%双重施放，并同步触发【绝对零束】(320px极寒冻束瞬间叠冻引爆碎冰)', fx: { echo: 0.48, shatterPulse: 320 } },
+      { id: 'fb_sunder', name: '超导冰雷·贯甲雷塔', desc: '二阶穿甲：无视55%护甲，并触发【超导磁爆】(引爆感电层数并再触发4链电弧)', fx: { detonate: true, chain: 4, st: 'shock' } },
+      { id: 'fb_nova',   name: '超导冰雷·寒渊停滞环',   desc: '二阶震爆：爆发250px元素震波，并触发【寒渊停滞】(440px全域时停冻结+2.4s高额减伤)', fx: { novaSt: 'freeze', timeSlow: true, dr: 2.4 } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '超导冰雷·Ω 绝对零域', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放440px全域时停+黑洞坍缩', fx: { timeSlow: true, bh: true } },
-      { id: 'fb_reaper',   name: '超导冰雷·Ω 血神处决', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆血祭超载+回复10%生命', fx: { hpSac: true, healPct: 0.10 } },
-      { id: 'fb_immortal', name: '超导冰雷·Ω 燃盾天网', desc: '终极质变：施放回16%护盾+燃盾核爆+重置全炮台并齐射6枚飞弹', fx: { shdPct: 0.16, shdBurn: true, turretReset: true, missiles: 6 } }
+      { id: 'fb_god_mode', name: '超导冰雷·Ω 雷塔冻束神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：引爆8弹射全屏高压特斯拉链雷 + 320px极寒冻束瞬间叠冻引爆碎冰', fx: { chain: 8, shatterPulse: 320 } },
+      { id: 'fb_reaper',   name: '超导冰雷·Ω 雷塔冻束处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：引爆感电层数并再触发4链电弧 + 5次折射寒霜光束并深度冻结', fx: { detonate: true, chain: 4, prismRefract: 5, freezeR: 300 } },
+      { id: 'fb_immortal', name: '超导冰雷·Ω 雷塔冻束圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得EMP清空280px弹幕反击+回12%护盾与440px全域时停冻结+2.4s高额减伤', fx: { clearReflect: true, shdPct: 0.16, timeSlow: true, dr: 2.4 } }
     ]
   },
   combo_tesla_scythe: {
     lv3: [
-      { id: 'fb_overpower', name: '雷神死神·燃盾核爆', desc: '特色机制：消耗18%护盾引爆14倍高压震波，伤害+45%', fx: { shdBurn: true } },
-      { id: 'fb_elem_all',  name: '雷神死神·炮台超频', desc: '特色机制：瞬间重置全炮台冷却并永久+15%炮台威力', fx: { turretReset: true } },
-      { id: 'fb_vamp_shd',  name: '雷神死神·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } }
+      { id: 'fb_overpower', name: '雷神死神·高压雷网', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时引爆8弹射全屏高压特斯拉链雷', fx: { chain: 8 } },
+      { id: 'fb_elem_all',  name: '雷神死神·死神收割',  desc: '一阶机制：强化【死神】联动，施放时按击杀放大收割波并斩首高血目标', fx: { killRamp: true, bossMark: 1.65 } },
+      { id: 'fb_vamp_shd',  name: '雷神死神·EMP静默',  desc: '一阶生存：强化【雷塔】续航，施放时EMP清空280px弹幕反击+回12%护盾', fx: { clearReflect: true, shdPct: 0.12 } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '雷神死神·异常核爆', desc: '二阶质变：爆发250px震波并直接引爆全场460px全部异常层数', fx: { novaSt: 'shock', detonate: true } },
-      { id: 'fb_sunder', name: '雷神死神·时停天雷', desc: '二阶质变：440px全域时间停滞并降下5弹射天罚链雷', fx: { timeSlow: true, chain: 5 } },
-      { id: 'fb_nova',   name: '雷神死神·瞬移连斩', desc: '二阶质变：48%双重施放并立即刷新冲刺CD与攻速爆发', fx: { echo: 0.48, dashReset: true, asBurst: true } }
+      { id: 'fb_echo',   name: '雷神死神·双发死神', desc: '二阶连发：48%双重施放，并同步触发【断界月牙】(挥出310px超大虚空月牙强力撕裂)', fx: { echo: 0.48, slashNova: {r:310,st:'bleed'} } },
+      { id: 'fb_sunder', name: '雷神死神·贯甲雷塔', desc: '二阶穿甲：无视55%护甲，并触发【超导磁爆】(引爆感电层数并再触发4链电弧)', fx: { detonate: true, chain: 4, st: 'shock' } },
+      { id: 'fb_nova',   name: '雷神死神·噬魂护盾环',   desc: '二阶震爆：爆发250px元素震波，并触发【噬魂护盾】(300px噬魂回7%生命+14%护盾)', fx: { novaSt: 'bleed', vampDrain: {r:300,healPct:0.07,shdPct:0.14} } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '雷神死神·Ω 终焉神权', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
-      { id: 'fb_reaper',   name: '雷神死神·Ω 斩首收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并触发清弹反击+20%护盾回复', fx: { clearReflect: true, shdPct: 0.20 } },
-      { id: 'fb_immortal', name: '雷神死神·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+2.5s高额减伤+清弹反击+刷新冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true } }
+      { id: 'fb_god_mode', name: '雷神死神·Ω 雷塔死神神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：引爆8弹射全屏高压特斯拉链雷 + 挥出310px超大虚空月牙强力撕裂', fx: { chain: 8, slashNova: {r:310,st:'bleed'} } },
+      { id: 'fb_reaper',   name: '雷神死神·Ω 雷塔死神处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：引爆感电层数并再触发4链电弧 + 按击杀放大收割波并斩首高血目标', fx: { detonate: true, chain: 4, killRamp: true, bossMark: 1.65 } },
+      { id: 'fb_immortal', name: '雷神死神·Ω 雷塔死神圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得EMP清空280px弹幕反击+回12%护盾与300px噬魂回7%生命+14%护盾', fx: { clearReflect: true, shdPct: 0.16, vampDrain: {r:300,healPct:0.07,shdPct:0.14} } }
     ]
   },
   combo_tesla_ion: {
     lv3: [
-      { id: 'fb_overpower', name: '磁暴离子·超暴跃迁', desc: '特色机制：施放后2.2秒暴击率+100%(必升1重超暴)，CD-20%', fx: { critSurge: true } },
-      { id: 'fb_elem_all',  name: '磁暴离子·资本裁决', desc: '特色机制：按持有金币倍率发射必暴黄金重击', fx: { goldHit: true } },
-      { id: 'fb_vamp_shd',  name: '磁暴离子·黑洞坍缩', desc: '特色机制：在敌群召唤聚怪坍缩黑洞并叠2层破甲', fx: { bh: true, st: 'sunder' } }
+      { id: 'fb_overpower', name: '磁暴离子·高压雷网', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时引爆8弹射全屏高压特斯拉链雷', fx: { chain: 8 } },
+      { id: 'fb_elem_all',  name: '磁暴离子·轨道裁决',  desc: '一阶机制：强化【离子】联动，施放时离子光柱破甲斩首并扩散5链电弧', fx: { bossMark: 2.0, chain: 5 } },
+      { id: 'fb_vamp_shd',  name: '磁暴离子·EMP静默',  desc: '一阶生存：强化【雷塔】续航，施放时EMP清空280px弹幕反击+回12%护盾', fx: { clearReflect: true, shdPct: 0.12 } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '磁暴离子·血祭黑洞', desc: '二阶质变：献祭8%生命生成聚怪黑洞并引爆高伤血环', fx: { hpSac: true, bh: true } },
-      { id: 'fb_sunder', name: '磁暴离子·杀意共振', desc: '二阶质变：释放杀意倍增波与三维共鸣冲击波双连爆', fx: { killRamp: true, triWave: true } },
-      { id: 'fb_nova',   name: '磁暴离子·燃盾穿甲', desc: '二阶质变：无视55%护甲并燃盾18%引爆14倍破甲震波', fx: { shdBurn: true, st: 'sunder' } }
+      { id: 'fb_echo',   name: '磁暴离子·双发离子', desc: '二阶连发：48%双重施放，并同步触发【天基光柱】(锁定3名高血目标降下天基离子光柱)', fx: { echo: 0.48, ionPillars: 3 } },
+      { id: 'fb_sunder', name: '磁暴离子·贯甲雷塔', desc: '二阶穿甲：无视55%护甲，并触发【超导磁爆】(引爆感电层数并再触发4链电弧)', fx: { detonate: true, chain: 4, st: 'shock' } },
+      { id: 'fb_nova',   name: '磁暴离子·天基穹盾环',   desc: '二阶震爆：爆发250px元素震波，并触发【天基穹盾】(回18%护盾+280px天基清弹+减伤)', fx: { novaSt: 'shock', shieldMatrix: {shdPct:0.18,clearR:280} } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '磁暴离子·Ω 灭世引爆', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放引爆全场异常+杀意倍增波', fx: { detonate: true, killRamp: true } },
-      { id: 'fb_reaper',   name: '磁暴离子·Ω 血神处决', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆血祭超载+回复10%生命', fx: { hpSac: true, healPct: 0.10 } },
-      { id: 'fb_immortal', name: '磁暴离子·Ω 燃盾天网', desc: '终极质变：施放回16%护盾+燃盾核爆+重置全炮台并齐射6枚飞弹', fx: { shdPct: 0.16, shdBurn: true, turretReset: true, missiles: 6 } }
+      { id: 'fb_god_mode', name: '磁暴离子·Ω 雷塔离子神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：引爆8弹射全屏高压特斯拉链雷 + 锁定3名高血目标降下天基离子光柱', fx: { chain: 8, ionPillars: 3 } },
+      { id: 'fb_reaper',   name: '磁暴离子·Ω 雷塔离子处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：引爆感电层数并再触发4链电弧 + 离子光柱破甲斩首并扩散5链电弧', fx: { detonate: true, chain: 5, bossMark: 2.0 } },
+      { id: 'fb_immortal', name: '磁暴离子·Ω 雷塔离子圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得EMP清空280px弹幕反击+回12%护盾与回18%护盾+280px天基清弹+减伤', fx: { clearReflect: true, shdPct: 0.16, shieldMatrix: {shdPct:0.18,clearR:280} } }
     ]
   },
   combo_cryo_scythe: {
     lv3: [
-      { id: 'fb_overpower', name: '永冬收割·瞬雷冲刺', desc: '特色机制：瞬间刷新冲刺CD并获1.1s无敌帧+攻速超频', fx: { dashReset: true, asBurst: true } },
-      { id: 'fb_elem_all',  name: '永冬收割·三维共鸣', desc: '特色机制：释放受三维共鸣倍率增幅的330px真伤破甲波', fx: { triWave: true } },
-      { id: 'fb_vamp_shd',  name: '永冬收割·清弹反击', desc: '特色机制：清空280px敌方弹幕并按清弹数发射追踪反击弹', fx: { clearReflect: true } }
+      { id: 'fb_overpower', name: '永冬收割·绝对零束', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时320px极寒冻束瞬间叠冻引爆碎冰', fx: { shatterPulse: 320 } },
+      { id: 'fb_elem_all',  name: '永冬收割·死神收割',  desc: '一阶机制：强化【死神】联动，施放时按击杀放大收割波并斩首高血目标', fx: { killRamp: true, bossMark: 1.65 } },
+      { id: 'fb_vamp_shd',  name: '永冬收割·寒渊停滞',  desc: '一阶生存：强化【冻束】续航，施放时440px全域时停冻结+2.4s高额减伤', fx: { timeSlow: true, dr: 2.4 } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '永冬收割·黄金超频', desc: '二阶质变：按金币倍率释放必暴黄金裁决并重置全炮台CD', fx: { goldHit: true, turretReset: true } },
-      { id: 'fb_sunder', name: '永冬收割·双重回响', desc: '二阶质变：48%概率立即双重施放并触发暴击阶数跃迁', fx: { echo: 0.48, critSurge: true } },
-      { id: 'fb_nova',   name: '永冬收割·清弹风暴', desc: '二阶质变：清空280px弹幕并转化为高爆追踪反击飞弹群', fx: { clearReflect: true, missiles: 3 } }
+      { id: 'fb_echo',   name: '永冬收割·双发死神', desc: '二阶连发：48%双重施放，并同步触发【断界月牙】(挥出310px超大虚空月牙强力撕裂)', fx: { echo: 0.48, slashNova: {r:310,st:'bleed'} } },
+      { id: 'fb_sunder', name: '永冬收割·贯甲冻束', desc: '二阶穿甲：无视55%护甲，并触发【冰晶折射】(5次折射寒霜光束并深度冻结)', fx: { prismRefract: 5, freezeR: 300, st: 'freeze' } },
+      { id: 'fb_nova',   name: '永冬收割·噬魂护盾环',   desc: '二阶震爆：爆发250px元素震波，并触发【噬魂护盾】(300px噬魂回7%生命+14%护盾)', fx: { novaSt: 'bleed', vampDrain: {r:300,healPct:0.07,shdPct:0.14} } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '永冬收割·Ω 黄金天罚', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放降下黄金裁决+6弹射天罚雷暴', fx: { goldHit: true, chain: 6 } },
-      { id: 'fb_reaper',   name: '永冬收割·Ω 斩首收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并触发清弹反击+20%护盾回复', fx: { clearReflect: true, shdPct: 0.20 } },
-      { id: 'fb_immortal', name: '永冬收割·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+2.5s高额减伤+清弹反击+刷新冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true } }
+      { id: 'fb_god_mode', name: '永冬收割·Ω 冻束死神神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：320px极寒冻束瞬间叠冻引爆碎冰 + 挥出310px超大虚空月牙强力撕裂', fx: { shatterPulse: 320, slashNova: {r:310,st:'bleed'} } },
+      { id: 'fb_reaper',   name: '永冬收割·Ω 冻束死神处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：5次折射寒霜光束并深度冻结 + 按击杀放大收割波并斩首高血目标', fx: { prismRefract: 5, freezeR: 300, killRamp: true, bossMark: 1.65 } },
+      { id: 'fb_immortal', name: '永冬收割·Ω 冻束死神圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得440px全域时停冻结+2.4s高额减伤与300px噬魂回7%生命+14%护盾', fx: { timeSlow: true, dr: 2.4, vampDrain: {r:300,healPct:0.07,shdPct:0.14}, shdPct: 0.16 } }
     ]
   },
   combo_cryo_nanite: {
     lv3: [
-      { id: 'fb_overpower', name: '冰封灰蛊·杀意倍增', desc: '特色机制：按本局击杀数对数放大释放杀意撕裂波', fx: { killRamp: true } },
-      { id: 'fb_elem_all',  name: '冰封灰蛊·血祭超载', desc: '特色机制：献祭8%当前生命引爆320px超载血爆，伤害+45%', fx: { hpSac: true } },
-      { id: 'fb_vamp_shd',  name: '冰封灰蛊·时间停滞', desc: '特色机制：令440px内敌人时间冻结定身，伤害+45%', fx: { timeSlow: true } }
+      { id: 'fb_overpower', name: '冰封灰蛊·绝对零束', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时320px极寒冻束瞬间叠冻引爆碎冰', fx: { shatterPulse: 320 } },
+      { id: 'fb_elem_all',  name: '冰封灰蛊·生化瘟疫',  desc: '一阶机制：强化【灰蛊】联动，施放时380px剧毒蔓延并引爆全异常', fx: { poisonR: 380, detonate: true } },
+      { id: 'fb_vamp_shd',  name: '冰封灰蛊·寒渊停滞',  desc: '一阶生存：强化【冻束】续航，施放时440px全域时停冻结+2.4s高额减伤', fx: { timeSlow: true, dr: 2.4 } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '冰封灰蛊·瞬移连斩', desc: '二阶质变：48%双重施放并立即刷新冲刺CD与攻速爆发', fx: { echo: 0.48, dashReset: true, asBurst: true } },
-      { id: 'fb_sunder', name: '冰封灰蛊·异常核爆', desc: '二阶质变：爆发250px震波并直接引爆全场460px全部异常层数', fx: { novaSt: 'shock', detonate: true } },
-      { id: 'fb_nova',   name: '冰封灰蛊·时停天雷', desc: '二阶质变：440px全域时间停滞并降下5弹射天罚链雷', fx: { timeSlow: true, chain: 5 } }
+      { id: 'fb_echo',   name: '冰封灰蛊·双发灰蛊', desc: '二阶连发：48%双重施放，并同步触发【纳米蚀潮】(投放3片纳米蚀云并放出4枚蚀骨微蜂)', fx: { echo: 0.48, acidPools: 3, missiles: 4 } },
+      { id: 'fb_sunder', name: '冰封灰蛊·贯甲冻束', desc: '二阶穿甲：无视55%护甲，并触发【冰晶折射】(5次折射寒霜光束并深度冻结)', fx: { prismRefract: 5, freezeR: 300, st: 'freeze' } },
+      { id: 'fb_nova',   name: '冰封灰蛊·纳米修复环',   desc: '二阶震爆：爆发250px元素震波，并触发【纳米修复】(纳米回血8%+12%护盾+持续腐蚀)', fx: { novaSt: 'poison', vampDrain: {r:280,healPct:0.08,shdPct:0.12} } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '冰封灰蛊·Ω 绝对零域', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放440px全域时停+黑洞坍缩', fx: { timeSlow: true, bh: true } },
-      { id: 'fb_reaper',   name: '冰封灰蛊·Ω 血神处决', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆血祭超载+回复10%生命', fx: { hpSac: true, healPct: 0.10 } },
-      { id: 'fb_immortal', name: '冰封灰蛊·Ω 燃盾天网', desc: '终极质变：施放回16%护盾+燃盾核爆+重置全炮台并齐射6枚飞弹', fx: { shdPct: 0.16, shdBurn: true, turretReset: true, missiles: 6 } }
+      { id: 'fb_god_mode', name: '冰封灰蛊·Ω 冻束灰蛊神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：320px极寒冻束瞬间叠冻引爆碎冰 + 投放3片纳米蚀云并放出4枚蚀骨微蜂', fx: { shatterPulse: 320, acidPools: 3, missiles: 4 } },
+      { id: 'fb_reaper',   name: '冰封灰蛊·Ω 冻束灰蛊处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：5次折射寒霜光束并深度冻结 + 380px剧毒蔓延并引爆全异常', fx: { prismRefract: 5, freezeR: 300, poisonR: 380, detonate: true } },
+      { id: 'fb_immortal', name: '冰封灰蛊·Ω 冻束灰蛊圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得440px全域时停冻结+2.4s高额减伤与纳米回血8%+12%护盾+持续腐蚀', fx: { timeSlow: true, dr: 2.4, vampDrain: {r:280,healPct:0.08,shdPct:0.12}, shdPct: 0.16 } }
     ]
   },
   combo_nanite_ion: {
     lv3: [
-      { id: 'fb_overpower', name: '离子灰蛊·燃盾核爆', desc: '特色机制：消耗18%护盾引爆14倍高压震波，伤害+45%', fx: { shdBurn: true } },
-      { id: 'fb_elem_all',  name: '离子灰蛊·炮台超频', desc: '特色机制：瞬间重置全炮台冷却并永久+15%炮台威力', fx: { turretReset: true } },
-      { id: 'fb_vamp_shd',  name: '离子灰蛊·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } }
+      { id: 'fb_overpower', name: '离子灰蛊·纳米蚀潮', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时投放3片纳米蚀云并放出4枚蚀骨微蜂', fx: { acidPools: 3, missiles: 4 } },
+      { id: 'fb_elem_all',  name: '离子灰蛊·轨道裁决',  desc: '一阶机制：强化【离子】联动，施放时离子光柱破甲斩首并扩散5链电弧', fx: { bossMark: 2.0, chain: 5 } },
+      { id: 'fb_vamp_shd',  name: '离子灰蛊·纳米修复',  desc: '一阶生存：强化【灰蛊】续航，施放时纳米回血8%+12%护盾+持续腐蚀', fx: { vampDrain: {r:280,healPct:0.08,shdPct:0.12} } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '离子灰蛊·燃盾穿甲', desc: '二阶质变：无视55%护甲并燃盾18%引爆14倍破甲震波', fx: { shdBurn: true, st: 'sunder' } },
-      { id: 'fb_sunder', name: '离子灰蛊·血祭黑洞', desc: '二阶质变：献祭8%生命生成聚怪黑洞并引爆高伤血环', fx: { hpSac: true, bh: true } },
-      { id: 'fb_nova',   name: '离子灰蛊·杀意共振', desc: '二阶质变：释放杀意倍增波与三维共鸣冲击波双连爆', fx: { killRamp: true, triWave: true } }
+      { id: 'fb_echo',   name: '离子灰蛊·双发离子', desc: '二阶连发：48%双重施放，并同步触发【天基光柱】(锁定3名高血目标降下天基离子光柱)', fx: { echo: 0.48, ionPillars: 3 } },
+      { id: 'fb_sunder', name: '离子灰蛊·贯甲灰蛊', desc: '二阶穿甲：无视55%护甲，并触发【生化瘟疫】(380px剧毒蔓延并引爆全异常)', fx: { poisonR: 380, detonate: true, st: 'poison' } },
+      { id: 'fb_nova',   name: '离子灰蛊·天基穹盾环',   desc: '二阶震爆：爆发250px元素震波，并触发【天基穹盾】(回18%护盾+280px天基清弹+减伤)', fx: { novaSt: 'shock', shieldMatrix: {shdPct:0.18,clearR:280} } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '离子灰蛊·Ω 终焉神权', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
-      { id: 'fb_reaper',   name: '离子灰蛊·Ω 斩首收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并触发清弹反击+20%护盾回复', fx: { clearReflect: true, shdPct: 0.20 } },
-      { id: 'fb_immortal', name: '离子灰蛊·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+2.5s高额减伤+清弹反击+刷新冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true } }
+      { id: 'fb_god_mode', name: '离子灰蛊·Ω 灰蛊离子神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：投放3片纳米蚀云并放出4枚蚀骨微蜂 + 锁定3名高血目标降下天基离子光柱', fx: { acidPools: 3, missiles: 4, ionPillars: 3 } },
+      { id: 'fb_reaper',   name: '离子灰蛊·Ω 灰蛊离子处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：380px剧毒蔓延并引爆全异常 + 离子光柱破甲斩首并扩散5链电弧', fx: { poisonR: 380, detonate: true, bossMark: 2.0, chain: 5 } },
+      { id: 'fb_immortal', name: '离子灰蛊·Ω 灰蛊离子圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得纳米回血8%+12%护盾+持续腐蚀与回18%护盾+280px天基清弹+减伤', fx: { vampDrain: {r:280,healPct:0.08,shdPct:0.12}, shieldMatrix: {shdPct:0.18,clearR:280}, shdPct: 0.16 } }
     ]
   },
   combo_blood_arc: {
     lv3: [
-      { id: 'fb_overpower', name: '血雷链刃·超频倍增', desc: '特色机制：按击杀数放大释放高能撕裂震波，伤害+45%', fx: { killRamp: true } },
-      { id: 'fb_elem_all',  name: '血雷链刃·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } },
-      { id: 'fb_vamp_shd',  name: '血雷链刃·燃盾护体', desc: '特色机制：施放回复14%护盾并触发清弹反击', fx: { shdPct: 0.14, clearReflect: true } }
+      { id: 'fb_overpower', name: '血雷链刃·血祭狂斩', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时献祭8%生命挥出270px超载血斩', fx: { hpSac: true, slashNova: {r:270,st:'bleed'} } },
+      { id: 'fb_elem_all',  name: '血雷链刃·感电共振',  desc: '一阶机制：强化【链雷】联动，施放时引爆460px内全部感电/异常层数', fx: { detonate: true } },
+      { id: 'fb_vamp_shd',  name: '血雷链刃·猩红虹吸',  desc: '一阶生存：强化【血刃】续航，施放时290px吸血回8%生命+10%护盾', fx: { vampDrain: {r:290,healPct:0.08,shdPct:0.10} } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '血雷链刃·双重回响', desc: '二阶质变：48%双重施放并触发攻速爆发与冲刺刷新', fx: { echo: 0.48, dashReset: true, asBurst: true } },
-      { id: 'fb_sunder', name: '血雷链刃·聚怪奇点', desc: '二阶质变：生成聚怪黑洞并附加破甲与天罚链雷', fx: { bh: true, st: 'sunder', chain: 5 } },
-      { id: 'fb_nova',   name: '血雷链刃·三维共振', desc: '二阶质变：释放三维共鸣冲击波与6枚追踪飞弹齐射', fx: { triWave: true, missiles: 6 } }
+      { id: 'fb_echo',   name: '血雷链刃·双发链雷', desc: '二阶连发：48%双重施放，并同步触发【天罚链雷】(追加7弹射高压连锁雷电)', fx: { echo: 0.48, chain: 7 } },
+      { id: 'fb_sunder', name: '血雷链刃·贯甲血刃', desc: '二阶穿甲：无视55%护甲，并触发【血爆收割】(按本局击杀放大猩红流血震波)', fx: { killRamp: true, st: 'bleed' } },
+      { id: 'fb_nova',   name: '血雷链刃·磁暴护罩环',   desc: '二阶震爆：爆发250px元素震波，并触发【磁暴护罩】(回14%护盾并清240px弹幕)', fx: { novaSt: 'shock', shieldMatrix: {shdPct:0.14,clearR:240} } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '血雷链刃·Ω 终焉超载', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
-      { id: 'fb_reaper',   name: '血雷链刃·Ω 绝命收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆全域异常+回复12%生命', fx: { detonate: true, healPct: 0.12 } },
-      { id: 'fb_immortal', name: '血雷链刃·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+清弹反击+重置炮台与冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true, turretReset: true } }
+      { id: 'fb_god_mode', name: '血雷链刃·Ω 血刃链雷神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：献祭8%生命挥出270px超载血斩 + 追加7弹射高压连锁雷电', fx: { hpSac: true, slashNova: {r:270,st:'bleed'}, chain: 7 } },
+      { id: 'fb_reaper',   name: '血雷链刃·Ω 血刃链雷处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：按本局击杀放大猩红流血震波 + 引爆460px内全部感电/异常层数', fx: { killRamp: true, detonate: true } },
+      { id: 'fb_immortal', name: '血雷链刃·Ω 血刃链雷圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得290px吸血回8%生命+10%护盾与回14%护盾并清240px弹幕', fx: { vampDrain: {r:290,healPct:0.08,shdPct:0.10}, shieldMatrix: {shdPct:0.14,clearR:240}, shdPct: 0.16 } }
     ]
   },
   combo_scythe_frost: {
     lv3: [
-      { id: 'fb_overpower', name: '永冬死神·超频倍增', desc: '特色机制：按击杀数放大释放高能撕裂震波，伤害+45%', fx: { killRamp: true } },
-      { id: 'fb_elem_all',  name: '永冬死神·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } },
-      { id: 'fb_vamp_shd',  name: '永冬死神·燃盾护体', desc: '特色机制：施放回复14%护盾并触发清弹反击', fx: { shdPct: 0.14, clearReflect: true } }
+      { id: 'fb_overpower', name: '永冬死神·断界月牙', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时挥出310px超大虚空月牙强力撕裂', fx: { slashNova: {r:310,st:'bleed'} } },
+      { id: 'fb_elem_all',  name: '永冬死神·极寒脆弱',  desc: '一阶机制：强化【冰核】联动，施放时360px全域叠冻结+潮湿增伤', fx: { freezeR: 360 } },
+      { id: 'fb_vamp_shd',  name: '永冬死神·噬魂护盾',  desc: '一阶生存：强化【死神】续航，施放时300px噬魂回7%生命+14%护盾', fx: { vampDrain: {r:300,healPct:0.07,shdPct:0.14} } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '永冬死神·双重回响', desc: '二阶质变：48%双重施放并触发攻速爆发与冲刺刷新', fx: { echo: 0.48, dashReset: true, asBurst: true } },
-      { id: 'fb_sunder', name: '永冬死神·聚怪奇点', desc: '二阶质变：生成聚怪黑洞并附加破甲与天罚链雷', fx: { bh: true, st: 'sunder', chain: 5 } },
-      { id: 'fb_nova',   name: '永冬死神·三维共振', desc: '二阶质变：释放三维共鸣冲击波与6枚追踪飞弹齐射', fx: { triWave: true, missiles: 6 } }
+      { id: 'fb_echo',   name: '永冬死神·双发冰核', desc: '二阶连发：48%双重施放，并同步触发【碎冰新星】(310px深度冻结并引爆碎冰真伤)', fx: { echo: 0.48, shatterPulse: 310 } },
+      { id: 'fb_sunder', name: '永冬死神·贯甲死神', desc: '二阶穿甲：无视55%护甲，并触发【死神收割】(按击杀放大收割波并斩首高血目标)', fx: { killRamp: true, bossMark: 1.65, st: 'bleed' } },
+      { id: 'fb_nova',   name: '永冬死神·永冻冰铠环',   desc: '二阶震爆：爆发250px元素震波，并触发【永冻冰铠】(440px时停冻控并回14%护盾)', fx: { novaSt: 'freeze', timeSlow: true, shdPct: 0.14 } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '永冬死神·Ω 终焉超载', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
-      { id: 'fb_reaper',   name: '永冬死神·Ω 绝命收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆全域异常+回复12%生命', fx: { detonate: true, healPct: 0.12 } },
-      { id: 'fb_immortal', name: '永冬死神·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+清弹反击+重置炮台与冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true, turretReset: true } }
+      { id: 'fb_god_mode', name: '永冬死神·Ω 死神冰核神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：挥出310px超大虚空月牙强力撕裂 + 310px深度冻结并引爆碎冰真伤', fx: { slashNova: {r:310,st:'bleed'}, shatterPulse: 310 } },
+      { id: 'fb_reaper',   name: '永冬死神·Ω 死神冰核处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：按击杀放大收割波并斩首高血目标 + 360px全域叠冻结+潮湿增伤', fx: { killRamp: true, bossMark: 1.65, freezeR: 360 } },
+      { id: 'fb_immortal', name: '永冬死神·Ω 死神冰核圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得300px噬魂回7%生命+14%护盾与440px时停冻控并回14%护盾', fx: { vampDrain: {r:300,healPct:0.07,shdPct:0.14}, timeSlow: true, shdPct: 0.16 } }
     ]
   },
   combo_tesla_venom: {
     lv3: [
-      { id: 'fb_overpower', name: '雷毒高压·超频倍增', desc: '特色机制：按击杀数放大释放高能撕裂震波，伤害+45%', fx: { killRamp: true } },
-      { id: 'fb_elem_all',  name: '雷毒高压·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } },
-      { id: 'fb_vamp_shd',  name: '雷毒高压·燃盾护体', desc: '特色机制：施放回复14%护盾并触发清弹反击', fx: { shdPct: 0.14, clearReflect: true } }
+      { id: 'fb_overpower', name: '雷毒高压·高压雷网', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时引爆8弹射全屏高压特斯拉链雷', fx: { chain: 8 } },
+      { id: 'fb_elem_all',  name: '雷毒高压·瘟疫爆燃',  desc: '一阶机制：强化【毒炮】联动，施放时350px扩散剧毒并引爆全场异常', fx: { poisonR: 350, detonate: true } },
+      { id: 'fb_vamp_shd',  name: '雷毒高压·EMP静默',  desc: '一阶生存：强化【雷塔】续航，施放时EMP清空280px弹幕反击+回12%护盾', fx: { clearReflect: true, shdPct: 0.12 } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '雷毒高压·双重回响', desc: '二阶质变：48%双重施放并触发攻速爆发与冲刺刷新', fx: { echo: 0.48, dashReset: true, asBurst: true } },
-      { id: 'fb_sunder', name: '雷毒高压·聚怪奇点', desc: '二阶质变：生成聚怪黑洞并附加破甲与天罚链雷', fx: { bh: true, st: 'sunder', chain: 5 } },
-      { id: 'fb_nova',   name: '雷毒高压·三维共振', desc: '二阶质变：释放三维共鸣冲击波与6枚追踪飞弹齐射', fx: { triWave: true, missiles: 6 } }
+      { id: 'fb_echo',   name: '雷毒高压·双发毒炮', desc: '二阶连发：48%双重施放，并同步触发【酸液洪流】(在敌群脚下铺设3滩高伤腐蚀毒潭)', fx: { echo: 0.48, acidPools: 3 } },
+      { id: 'fb_sunder', name: '雷毒高压·贯甲雷塔', desc: '二阶穿甲：无视55%护甲，并触发【超导磁爆】(引爆感电层数并再触发4链电弧)', fx: { detonate: true, chain: 4, st: 'shock' } },
+      { id: 'fb_nova',   name: '雷毒高压·毒雾再生环',   desc: '二阶震爆：爆发250px元素震波，并触发【毒雾再生】(腐蚀汲取回6%生命+12%护盾)', fx: { novaSt: 'poison', vampDrain: {r:260,healPct:0.06,shdPct:0.12} } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '雷毒高压·Ω 终焉超载', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
-      { id: 'fb_reaper',   name: '雷毒高压·Ω 绝命收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆全域异常+回复12%生命', fx: { detonate: true, healPct: 0.12 } },
-      { id: 'fb_immortal', name: '雷毒高压·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+清弹反击+重置炮台与冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true, turretReset: true } }
+      { id: 'fb_god_mode', name: '雷毒高压·Ω 雷塔毒炮神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：引爆8弹射全屏高压特斯拉链雷 + 在敌群脚下铺设3滩高伤腐蚀毒潭', fx: { chain: 8, acidPools: 3 } },
+      { id: 'fb_reaper',   name: '雷毒高压·Ω 雷塔毒炮处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：引爆感电层数并再触发4链电弧 + 350px扩散剧毒并引爆全场异常', fx: { detonate: true, chain: 4, poisonR: 350 } },
+      { id: 'fb_immortal', name: '雷毒高压·Ω 雷塔毒炮圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得EMP清空280px弹幕反击+回12%护盾与腐蚀汲取回6%生命+12%护盾', fx: { clearReflect: true, shdPct: 0.16, vampDrain: {r:260,healPct:0.06,shdPct:0.12} } }
     ]
   },
   combo_cryo_plasma: {
     lv3: [
-      { id: 'fb_overpower', name: '冰核聚变·超频倍增', desc: '特色机制：按击杀数放大释放高能撕裂震波，伤害+45%', fx: { killRamp: true } },
-      { id: 'fb_elem_all',  name: '冰核聚变·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } },
-      { id: 'fb_vamp_shd',  name: '冰核聚变·燃盾护体', desc: '特色机制：施放回复14%护盾并触发清弹反击', fx: { shdPct: 0.14, clearReflect: true } }
+      { id: 'fb_overpower', name: '冰核聚变·绝对零束', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时320px极寒冻束瞬间叠冻引爆碎冰', fx: { shatterPulse: 320 } },
+      { id: 'fb_elem_all',  name: '冰核聚变·恒星共鸣',  desc: '一阶机制：强化【星环】联动，施放时释放三维共鸣星环破甲震波', fx: { triWave: true } },
+      { id: 'fb_vamp_shd',  name: '冰核聚变·寒渊停滞',  desc: '一阶生存：强化【冻束】续航，施放时440px全域时停冻结+2.4s高额减伤', fx: { timeSlow: true, dr: 2.4 } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '冰核聚变·双重回响', desc: '二阶质变：48%双重施放并触发攻速爆发与冲刺刷新', fx: { echo: 0.48, dashReset: true, asBurst: true } },
-      { id: 'fb_sunder', name: '冰核聚变·聚怪奇点', desc: '二阶质变：生成聚怪黑洞并附加破甲与天罚链雷', fx: { bh: true, st: 'sunder', chain: 5 } },
-      { id: 'fb_nova',   name: '冰核聚变·三维共振', desc: '二阶质变：释放三维共鸣冲击波与6枚追踪飞弹齐射', fx: { triWave: true, missiles: 6 } }
+      { id: 'fb_echo',   name: '冰核聚变·双发星环', desc: '二阶连发：48%双重施放，并同步触发【星环齐射】(爆射4枚星环弹并引爆240px聚变火环)', fx: { echo: 0.48, chakramBurst: 4, flameRing: {r:240,mult:1.25} } },
+      { id: 'fb_sunder', name: '冰核聚变·贯甲冻束', desc: '二阶穿甲：无视55%护甲，并触发【冰晶折射】(5次折射寒霜光束并深度冻结)', fx: { prismRefract: 5, freezeR: 300, st: 'freeze' } },
+      { id: 'fb_nova',   name: '冰核聚变·聚变超频环',   desc: '二阶震爆：爆发250px元素震波，并触发【聚变超频】(全队超频缩CD+刷新冲刺+回10%护盾)', fx: { novaSt: 'burn', overclockTeam: 2.5, shdPct: 0.10 } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '冰核聚变·Ω 终焉超载', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
-      { id: 'fb_reaper',   name: '冰核聚变·Ω 绝命收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆全域异常+回复12%生命', fx: { detonate: true, healPct: 0.12 } },
-      { id: 'fb_immortal', name: '冰核聚变·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+清弹反击+重置炮台与冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true, turretReset: true } }
+      { id: 'fb_god_mode', name: '冰核聚变·Ω 冻束星环神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：320px极寒冻束瞬间叠冻引爆碎冰 + 爆射4枚星环弹并引爆240px聚变火环', fx: { shatterPulse: 320, chakramBurst: 4, flameRing: {r:240,mult:1.25} } },
+      { id: 'fb_reaper',   name: '冰核聚变·Ω 冻束星环处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：5次折射寒霜光束并深度冻结 + 释放三维共鸣星环破甲震波', fx: { prismRefract: 5, freezeR: 300, triWave: true } },
+      { id: 'fb_immortal', name: '冰核聚变·Ω 冻束星环圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得440px全域时停冻结+2.4s高额减伤与全队超频缩CD+刷新冲刺+回10%护盾', fx: { timeSlow: true, dr: 2.4, overclockTeam: 2.5, shdPct: 0.16 } }
     ]
   },
   combo_nanite_prism: {
     lv3: [
-      { id: 'fb_overpower', name: '灰蛊棱镜·超频倍增', desc: '特色机制：按击杀数放大释放高能撕裂震波，伤害+45%', fx: { killRamp: true } },
-      { id: 'fb_elem_all',  name: '灰蛊棱镜·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } },
-      { id: 'fb_vamp_shd',  name: '灰蛊棱镜·燃盾护体', desc: '特色机制：施放回复14%护盾并触发清弹反击', fx: { shdPct: 0.14, clearReflect: true } }
+      { id: 'fb_overpower', name: '灰蛊棱镜·纳米蚀潮', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时投放3片纳米蚀云并放出4枚蚀骨微蜂', fx: { acidPools: 3, missiles: 4 } },
+      { id: 'fb_elem_all',  name: '灰蛊棱镜·全谱催化',  desc: '一阶机制：强化【棱镜】联动，施放时触发三维共鸣真伤破甲波', fx: { triWave: true } },
+      { id: 'fb_vamp_shd',  name: '灰蛊棱镜·纳米修复',  desc: '一阶生存：强化【灰蛊】续航，施放时纳米回血8%+12%护盾+持续腐蚀', fx: { vampDrain: {r:280,healPct:0.08,shdPct:0.12} } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '灰蛊棱镜·双重回响', desc: '二阶质变：48%双重施放并触发攻速爆发与冲刺刷新', fx: { echo: 0.48, dashReset: true, asBurst: true } },
-      { id: 'fb_sunder', name: '灰蛊棱镜·聚怪奇点', desc: '二阶质变：生成聚怪黑洞并附加破甲与天罚链雷', fx: { bh: true, st: 'sunder', chain: 5 } },
-      { id: 'fb_nova',   name: '灰蛊棱镜·三维共振', desc: '二阶质变：释放三维共鸣冲击波与6枚追踪飞弹齐射', fx: { triWave: true, missiles: 6 } }
+      { id: 'fb_echo',   name: '灰蛊棱镜·双发棱镜', desc: '二阶连发：48%双重施放，并同步触发【光谱折射】(射出6次高速折射全光谱棱镜光束)', fx: { echo: 0.48, prismRefract: 6 } },
+      { id: 'fb_sunder', name: '灰蛊棱镜·贯甲灰蛊', desc: '二阶穿甲：无视55%护甲，并触发【生化瘟疫】(380px剧毒蔓延并引爆全异常)', fx: { poisonR: 380, detonate: true, st: 'poison' } },
+      { id: 'fb_nova',   name: '灰蛊棱镜·折射屏障环',   desc: '二阶震爆：爆发250px元素震波，并触发【折射屏障】(清280px弹幕反击并回10%护盾)', fx: { novaSt: 'sunder', clearReflect: true, shdPct: 0.10 } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '灰蛊棱镜·Ω 终焉超载', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
-      { id: 'fb_reaper',   name: '灰蛊棱镜·Ω 绝命收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆全域异常+回复12%生命', fx: { detonate: true, healPct: 0.12 } },
-      { id: 'fb_immortal', name: '灰蛊棱镜·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+清弹反击+重置炮台与冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true, turretReset: true } }
+      { id: 'fb_god_mode', name: '灰蛊棱镜·Ω 灰蛊棱镜神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：投放3片纳米蚀云并放出4枚蚀骨微蜂 + 射出6次高速折射全光谱棱镜光束', fx: { acidPools: 3, missiles: 4, prismRefract: 6 } },
+      { id: 'fb_reaper',   name: '灰蛊棱镜·Ω 灰蛊棱镜处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：380px剧毒蔓延并引爆全异常 + 触发三维共鸣真伤破甲波', fx: { poisonR: 380, detonate: true, triWave: true } },
+      { id: 'fb_immortal', name: '灰蛊棱镜·Ω 灰蛊棱镜圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得纳米回血8%+12%护盾+持续腐蚀与清280px弹幕反击并回10%护盾', fx: { vampDrain: {r:280,healPct:0.08,shdPct:0.12}, clearReflect: true, shdPct: 0.16 } }
     ]
   },
   combo_flame_ion: {
     lv3: [
-      { id: 'fb_overpower', name: '天基焚天·超频倍增', desc: '特色机制：按击杀数放大释放高能撕裂震波，伤害+45%', fx: { killRamp: true } },
-      { id: 'fb_elem_all',  name: '天基焚天·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } },
-      { id: 'fb_vamp_shd',  name: '天基焚天·燃盾护体', desc: '特色机制：施放回复14%护盾并触发清弹反击', fx: { shdPct: 0.14, clearReflect: true } }
+      { id: 'fb_overpower', name: '天基焚天·火龙吐息', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时向四周喷射4道体积烈焰喷流融化敌群', fx: { flameJets: 4 } },
+      { id: 'fb_elem_all',  name: '天基焚天·轨道裁决',  desc: '一阶机制：强化【离子】联动，施放时离子光柱破甲斩首并扩散5链电弧', fx: { bossMark: 2.0, chain: 5 } },
+      { id: 'fb_vamp_shd',  name: '天基焚天·炎盾护体',  desc: '一阶生存：强化【烈焰】续航，施放时清250px弹幕+14%护盾+2.2s减伤', fx: { shieldMatrix: {shdPct:0.14,clearR:250} } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '天基焚天·双重回响', desc: '二阶质变：48%双重施放并触发攻速爆发与冲刺刷新', fx: { echo: 0.48, dashReset: true, asBurst: true } },
-      { id: 'fb_sunder', name: '天基焚天·聚怪奇点', desc: '二阶质变：生成聚怪黑洞并附加破甲与天罚链雷', fx: { bh: true, st: 'sunder', chain: 5 } },
-      { id: 'fb_nova',   name: '天基焚天·三维共振', desc: '二阶质变：释放三维共鸣冲击波与6枚追踪飞弹齐射', fx: { triWave: true, missiles: 6 } }
+      { id: 'fb_echo',   name: '天基焚天·双发离子', desc: '二阶连发：48%双重施放，并同步触发【天基光柱】(锁定3名高血目标降下天基离子光柱)', fx: { echo: 0.48, ionPillars: 3 } },
+      { id: 'fb_sunder', name: '天基焚天·贯甲烈焰', desc: '二阶穿甲：无视55%护甲，并触发【焦土爆燃】(280px炼狱火环+引爆全场灼烧异常)', fx: { flameRing: {r:280,mult:1.45}, detonate: true, st: 'burn' } },
+      { id: 'fb_nova',   name: '天基焚天·天基穹盾环',   desc: '二阶震爆：爆发250px元素震波，并触发【天基穹盾】(回18%护盾+280px天基清弹+减伤)', fx: { novaSt: 'shock', shieldMatrix: {shdPct:0.18,clearR:280} } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '天基焚天·Ω 终焉超载', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
-      { id: 'fb_reaper',   name: '天基焚天·Ω 绝命收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆全域异常+回复12%生命', fx: { detonate: true, healPct: 0.12 } },
-      { id: 'fb_immortal', name: '天基焚天·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+清弹反击+重置炮台与冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true, turretReset: true } }
+      { id: 'fb_god_mode', name: '天基焚天·Ω 烈焰离子神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：向四周喷射4道体积烈焰喷流融化敌群 + 锁定3名高血目标降下天基离子光柱', fx: { flameJets: 4, ionPillars: 3 } },
+      { id: 'fb_reaper',   name: '天基焚天·Ω 烈焰离子处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：280px炼狱火环+引爆全场灼烧异常 + 离子光柱破甲斩首并扩散5链电弧', fx: { flameRing: {r:280,mult:1.45}, detonate: true, bossMark: 2.0, chain: 5 } },
+      { id: 'fb_immortal', name: '天基焚天·Ω 烈焰离子圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得清250px弹幕+14%护盾+2.2s减伤与回18%护盾+280px天基清弹+减伤', fx: { shieldMatrix: {shdPct:0.18,clearR:280}, shdPct: 0.16 } }
     ]
   },
   combo_pulse_lance: {
     lv3: [
-      { id: 'fb_overpower', name: '超频脉冲·超频倍增', desc: '特色机制：按击杀数放大释放高能撕裂震波，伤害+45%', fx: { killRamp: true } },
-      { id: 'fb_elem_all',  name: '超频脉冲·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } },
-      { id: 'fb_vamp_shd',  name: '超频脉冲·燃盾护体', desc: '特色机制：施放回复14%护盾并触发清弹反击', fx: { shdPct: 0.14, clearReflect: true } }
+      { id: 'fb_overpower', name: '超频脉冲·超频脉冲', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时追加2道高能穿透脉冲光束', fx: { railSalvo: 2 } },
+      { id: 'fb_elem_all',  name: '超频脉冲·弱点破星',  desc: '一阶机制：强化【光矛】联动，施放时锁定Boss弱点必暴斩首+3层破甲', fx: { bossMark: 1.85 } },
+      { id: 'fb_vamp_shd',  name: '超频脉冲·脉冲突进',  desc: '一阶生存：强化【脉冲】续航，施放时刷新冲刺CD并获1.1s无敌', fx: { dashReset: true } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '超频脉冲·双重回响', desc: '二阶质变：48%双重施放并触发攻速爆发与冲刺刷新', fx: { echo: 0.48, dashReset: true, asBurst: true } },
-      { id: 'fb_sunder', name: '超频脉冲·聚怪奇点', desc: '二阶质变：生成聚怪黑洞并附加破甲与天罚链雷', fx: { bh: true, st: 'sunder', chain: 5 } },
-      { id: 'fb_nova',   name: '超频脉冲·三维共振', desc: '二阶质变：释放三维共鸣冲击波与6枚追踪飞弹齐射', fx: { triWave: true, missiles: 6 } }
+      { id: 'fb_echo',   name: '超频脉冲·双发光矛', desc: '二阶连发：48%双重施放，并同步触发【穿星长矛】(齐射3道带马赫环的穿透量子光矛)', fx: { echo: 0.48, railSalvo: 3 } },
+      { id: 'fb_sunder', name: '超频脉冲·贯甲脉冲', desc: '二阶穿甲：无视55%护甲，并触发【电离破甲】(施加破甲并触发暴击跃迁)', fx: { aoeSt: 'sunder', st: 'shock' } },
+      { id: 'fb_nova',   name: '超频脉冲·时序跃迁环',   desc: '二阶震爆：爆发250px元素震波，并触发【时序跃迁】(全队攻速超频+刷新冲刺+缩减组合CD)', fx: { novaSt: 'sunder', overclockTeam: 2.5 } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '超频脉冲·Ω 终焉超载', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
-      { id: 'fb_reaper',   name: '超频脉冲·Ω 绝命收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆全域异常+回复12%生命', fx: { detonate: true, healPct: 0.12 } },
-      { id: 'fb_immortal', name: '超频脉冲·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+清弹反击+重置炮台与冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true, turretReset: true } }
+      { id: 'fb_god_mode', name: '超频脉冲·Ω 脉冲光矛神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：追加2道高能穿透脉冲光束 + 齐射3道带马赫环的穿透量子光矛', fx: { railSalvo: 3 } },
+      { id: 'fb_reaper',   name: '超频脉冲·Ω 脉冲光矛处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：施加破甲并触发暴击跃迁 + 锁定Boss弱点必暴斩首+3层破甲', fx: { aoeSt: 'sunder', bossMark: 1.85 } },
+      { id: 'fb_immortal', name: '超频脉冲·Ω 脉冲光矛圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得刷新冲刺CD并获1.1s无敌与全队攻速超频+刷新冲刺+缩减组合CD', fx: { dashReset: true, overclockTeam: 2.5, shdPct: 0.16 } }
     ]
   },
   combo_sniper_blade: {
     lv3: [
-      { id: 'fb_overpower', name: '电磁斩星·超频倍增', desc: '特色机制：按击杀数放大释放高能撕裂震波，伤害+45%', fx: { killRamp: true } },
-      { id: 'fb_elem_all',  name: '电磁斩星·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } },
-      { id: 'fb_vamp_shd',  name: '电磁斩星·燃盾护体', desc: '特色机制：施放回复14%护盾并触发清弹反击', fx: { shdPct: 0.14, clearReflect: true } }
+      { id: 'fb_overpower', name: '电磁斩星·马赫贯星', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时双发马赫激波磁轨射线+2.2s超暴跃迁', fx: { railSalvo: 2, critSurge: true } },
+      { id: 'fb_elem_all',  name: '电磁斩星·锯齿碎甲',  desc: '一阶机制：强化【光刃】联动，施放时按击杀数放大剑刃撕裂波', fx: { killRamp: true } },
+      { id: 'fb_vamp_shd',  name: '电磁斩星·磁轨力场',  desc: '一阶生存：强化【磁轨】续航，施放时清弹反击并立即刷新冲刺CD', fx: { clearReflect: true, dashReset: true } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '电磁斩星·双重回响', desc: '二阶质变：48%双重施放并触发攻速爆发与冲刺刷新', fx: { echo: 0.48, dashReset: true, asBurst: true } },
-      { id: 'fb_sunder', name: '电磁斩星·聚怪奇点', desc: '二阶质变：生成聚怪黑洞并附加破甲与天罚链雷', fx: { bh: true, st: 'sunder', chain: 5 } },
-      { id: 'fb_nova',   name: '电磁斩星·三维共振', desc: '二阶质变：释放三维共鸣冲击波与6枚追踪飞弹齐射', fx: { triWave: true, missiles: 6 } }
+      { id: 'fb_echo',   name: '电磁斩星·双发光刃', desc: '二阶连发：48%双重施放，并同步触发【裂空光刃】(爆发260px环形剑气并叠流血)', fx: { echo: 0.48, slashNova: {r:260,st:'bleed'} } },
+      { id: 'fb_sunder', name: '电磁斩星·贯甲磁轨', desc: '二阶穿甲：无视55%护甲，并触发【弑神锁头】(专点Boss/精英弱点超高暴伤+3层破甲)', fx: { bossMark: 2.1, st: 'sunder' } },
+      { id: 'fb_nova',   name: '电磁斩星·刃幕格挡环',   desc: '二阶震爆：爆发250px元素震波，并触发【刃幕格挡】(清空280px弹幕化作反击飞弹)', fx: { novaSt: 'bleed', clearReflect: true } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '电磁斩星·Ω 终焉超载', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
-      { id: 'fb_reaper',   name: '电磁斩星·Ω 绝命收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆全域异常+回复12%生命', fx: { detonate: true, healPct: 0.12 } },
-      { id: 'fb_immortal', name: '电磁斩星·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+清弹反击+重置炮台与冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true, turretReset: true } }
+      { id: 'fb_god_mode', name: '电磁斩星·Ω 磁轨光刃神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：双发马赫激波磁轨射线+2.2s超暴跃迁 + 爆发260px环形剑气并叠流血', fx: { railSalvo: 2, critSurge: true, slashNova: {r:260,st:'bleed'} } },
+      { id: 'fb_reaper',   name: '电磁斩星·Ω 磁轨光刃处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：专点Boss/精英弱点超高暴伤+3层破甲 + 按击杀数放大剑刃撕裂波', fx: { bossMark: 2.1, killRamp: true } },
+      { id: 'fb_immortal', name: '电磁斩星·Ω 磁轨光刃圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得清弹反击并立即刷新冲刺CD与清空280px弹幕化作反击飞弹', fx: { clearReflect: true, dashReset: true, shdPct: 0.16 } }
     ]
   },
   combo_shotgun_turret: {
     lv3: [
-      { id: 'fb_overpower', name: '炮台霰弹·超频倍增', desc: '特色机制：按击杀数放大释放高能撕裂震波，伤害+45%', fx: { killRamp: true } },
-      { id: 'fb_elem_all',  name: '炮台霰弹·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } },
-      { id: 'fb_vamp_shd',  name: '炮台霰弹·燃盾护体', desc: '特色机制：施放回复14%护盾并触发清弹反击', fx: { shdPct: 0.14, clearReflect: true } }
+      { id: 'fb_overpower', name: '炮台霰弹·聚变轰击', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时2.2s必升1重超暴+近中程聚变轰击', fx: { critSurge: true } },
+      { id: 'fb_elem_all',  name: '炮台霰弹·协同锁定',  desc: '一阶机制：强化【炮台】联动，施放时标记最高血精英/Boss叠3层破甲暴击', fx: { bossMark: 1.6 } },
+      { id: 'fb_vamp_shd',  name: '炮台霰弹·震退防线',  desc: '一阶生存：强化【霰弹】续航，施放时清240px弹幕并回15%护盾', fx: { shieldMatrix: {shdPct:0.15,clearR:240} } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '炮台霰弹·双重回响', desc: '二阶质变：48%双重施放并触发攻速爆发与冲刺刷新', fx: { echo: 0.48, dashReset: true, asBurst: true } },
-      { id: 'fb_sunder', name: '炮台霰弹·聚怪奇点', desc: '二阶质变：生成聚怪黑洞并附加破甲与天罚链雷', fx: { bh: true, st: 'sunder', chain: 5 } },
-      { id: 'fb_nova',   name: '炮台霰弹·三维共振', desc: '二阶质变：释放三维共鸣冲击波与6枚追踪飞弹齐射', fx: { triWave: true, missiles: 6 } }
+      { id: 'fb_echo',   name: '炮台霰弹·双发炮台', desc: '二阶连发：48%双重施放，并同步触发【天网齐射】(重置全部炮台CD并齐射聚焦光束)', fx: { echo: 0.48, turretReset: true, railSalvo: 1 } },
+      { id: 'fb_sunder', name: '炮台霰弹·贯甲霰弹', desc: '二阶穿甲：无视55%护甲，并触发【破甲独头】(高血目标重甲粉碎+必暴穿刺)', fx: { bossMark: 1.75, st: 'sunder' } },
+      { id: 'fb_nova',   name: '炮台霰弹·防空矩阵环',   desc: '二阶震爆：爆发250px元素震波，并触发【防空矩阵】(回15%护盾+260px防空清弹)', fx: { novaSt: 'shock', shieldMatrix: {shdPct:0.15,clearR:260} } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '炮台霰弹·Ω 终焉超载', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
-      { id: 'fb_reaper',   name: '炮台霰弹·Ω 绝命收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆全域异常+回复12%生命', fx: { detonate: true, healPct: 0.12 } },
-      { id: 'fb_immortal', name: '炮台霰弹·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+清弹反击+重置炮台与冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true, turretReset: true } }
+      { id: 'fb_god_mode', name: '炮台霰弹·Ω 霰弹炮台神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：2.2s必升1重超暴+近中程聚变轰击 + 重置全部炮台CD并齐射聚焦光束', fx: { critSurge: true, turretReset: true, railSalvo: 1 } },
+      { id: 'fb_reaper',   name: '炮台霰弹·Ω 霰弹炮台处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：高血目标重甲粉碎+必暴穿刺 + 标记最高血精英/Boss叠3层破甲暴击', fx: { bossMark: 1.6 } },
+      { id: 'fb_immortal', name: '炮台霰弹·Ω 霰弹炮台圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得清240px弹幕并回15%护盾与回15%护盾+260px防空清弹', fx: { shieldMatrix: {shdPct:0.15,clearR:260}, shdPct: 0.16 } }
     ]
   },
   combo_chakram_hole: {
     lv3: [
-      { id: 'fb_overpower', name: '引力星轮·超频倍增', desc: '特色机制：按击杀数放大释放高能撕裂震波，伤害+45%', fx: { killRamp: true } },
-      { id: 'fb_elem_all',  name: '引力星轮·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } },
-      { id: 'fb_vamp_shd',  name: '引力星轮·燃盾护体', desc: '特色机制：施放回复14%护盾并触发清弹反击', fx: { shdPct: 0.14, clearReflect: true } }
+      { id: 'fb_overpower', name: '引力回旋·相位星阵', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时爆射6枚高速自旋追踪相位星轮', fx: { chakramBurst: 6 } },
+      { id: 'fb_elem_all',  name: '引力回旋·虚空引爆',  desc: '一阶机制：强化【黑洞】联动，施放时聚怪后引爆全场元素异常反应', fx: { detonate: true } },
+      { id: 'fb_vamp_shd',  name: '引力回旋·星环回护',  desc: '一阶生存：强化【星轮】续航，施放时刷新冲刺1.1s无敌并回12%护盾', fx: { dashReset: true, shdPct: 0.12 } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '引力星轮·双重回响', desc: '二阶质变：48%双重施放并触发攻速爆发与冲刺刷新', fx: { echo: 0.48, dashReset: true, asBurst: true } },
-      { id: 'fb_sunder', name: '引力星轮·聚怪奇点', desc: '二阶质变：生成聚怪黑洞并附加破甲与天罚链雷', fx: { bh: true, st: 'sunder', chain: 5 } },
-      { id: 'fb_nova',   name: '引力星轮·三维共振', desc: '二阶质变：释放三维共鸣冲击波与6枚追踪飞弹齐射', fx: { triWave: true, missiles: 6 } }
+      { id: 'fb_echo',   name: '引力回旋·双发黑洞', desc: '二阶连发：48%双重施放，并同步触发【奇点坍缩】(在敌群中心展开高伤聚怪黑洞)', fx: { echo: 0.48, bh: true } },
+      { id: 'fb_sunder', name: '引力回旋·贯甲星轮', desc: '二阶穿甲：无视55%护甲，并触发【电刃裂创】(星轮弹射追加5链高压感电流血)', fx: { chain: 5, st: 'bleed' } },
+      { id: 'fb_nova',   name: '引力回旋·时空凝滞环',   desc: '二阶震爆：爆发250px元素震波，并触发【时空凝滞】(令440px内敌人时间冻结定身)', fx: { novaSt: 'void', timeSlow: true } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '引力星轮·Ω 终焉超载', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
-      { id: 'fb_reaper',   name: '引力星轮·Ω 绝命收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆全域异常+回复12%生命', fx: { detonate: true, healPct: 0.12 } },
-      { id: 'fb_immortal', name: '引力星轮·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+清弹反击+重置炮台与冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true, turretReset: true } }
+      { id: 'fb_god_mode', name: '引力回旋·Ω 星轮黑洞神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：爆射6枚高速自旋追踪相位星轮 + 在敌群中心展开高伤聚怪黑洞', fx: { chakramBurst: 6, bh: true } },
+      { id: 'fb_reaper',   name: '引力回旋·Ω 星轮黑洞处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：星轮弹射追加5链高压感电流血 + 聚怪后引爆全场元素异常反应', fx: { chain: 5, detonate: true } },
+      { id: 'fb_immortal', name: '引力回旋·Ω 星轮黑洞圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得刷新冲刺1.1s无敌并回12%护盾与令440px内敌人时间冻结定身', fx: { dashReset: true, shdPct: 0.16, timeSlow: true } }
     ]
   },
   combo_swarm_mortar: {
     lv3: [
-      { id: 'fb_overpower', name: '天基蜂群·超频倍增', desc: '特色机制：按击杀数放大释放高能撕裂震波，伤害+45%', fx: { killRamp: true } },
-      { id: 'fb_elem_all',  name: '天基蜂群·全屏引爆', desc: '特色机制：直接引爆460px内所有敌人身上的全部异常层数', fx: { detonate: true } },
-      { id: 'fb_vamp_shd',  name: '天基蜂群·燃盾护体', desc: '特色机制：施放回复14%护盾并触发清弹反击', fx: { shdPct: 0.14, clearReflect: true } }
+      { id: 'fb_overpower', name: '天基蜂群·蜂巢齐射', desc: '一阶爆发：神器伤害+45%、CD-20%，施放时齐射6枚高爆追踪微蜂导弹', fx: { missiles: 6 } },
+      { id: 'fb_elem_all',  name: '天基蜂群·铝热破甲',  desc: '一阶机制：强化【重炮】联动，施放时260px焦土火环叠加灼烧与破甲', fx: { flameRing: {r:260,mult:1.3} } },
+      { id: 'fb_vamp_shd',  name: '天基蜂群·蜂群护航',  desc: '一阶生存：强化【蜂群】续航，施放时重置炮台CD并放出3枚护航蜂弹', fx: { turretReset: true, missiles: 3 } }
     ],
     lv6: [
-      { id: 'fb_echo',   name: '天基蜂群·双重回响', desc: '二阶质变：48%双重施放并触发攻速爆发与冲刺刷新', fx: { echo: 0.48, dashReset: true, asBurst: true } },
-      { id: 'fb_sunder', name: '天基蜂群·聚怪奇点', desc: '二阶质变：生成聚怪黑洞并附加破甲与天罚链雷', fx: { bh: true, st: 'sunder', chain: 5 } },
-      { id: 'fb_nova',   name: '天基蜂群·三维共振', desc: '二阶质变：释放三维共鸣冲击波与6枚追踪飞弹齐射', fx: { triWave: true, missiles: 6 } }
+      { id: 'fb_echo',   name: '天基蜂群·双发重炮', desc: '二阶连发：48%双重施放，并同步触发【焦土洗地】(呼唤3发轨道重炮并留下持续燃烧弹坑)', fx: { echo: 0.48, mortarRain: 3 } },
+      { id: 'fb_sunder', name: '天基蜂群·贯甲蜂群', desc: '二阶穿甲：无视55%护甲，并触发【蚀骨蜂毒】(令320px敌群感染剧毒腐蚀)', fx: { poisonR: 320, st: 'poison' } },
+      { id: 'fb_nova',   name: '天基蜂群·引力护垒环',   desc: '二阶震爆：爆发250px元素震波，并触发【引力护垒】(炮击聚怪黑洞并回复12%护盾)', fx: { novaSt: 'burn', bh: true, shdPct: 0.12 } }
     ],
     lv9: [
-      { id: 'fb_god_mode', name: '天基蜂群·Ω 终焉超载', desc: '终极质变：全伤翻倍、全队组合CD-25%，施放触发三维共鸣波+超暴跃迁', fx: { triWave: true, critSurge: true } },
-      { id: 'fb_reaper',   name: '天基蜂群·Ω 绝命收割', desc: '终极质变：斩杀<25%杂兵/<12%Boss并引爆全域异常+回复12%生命', fx: { detonate: true, healPct: 0.12 } },
-      { id: 'fb_immortal', name: '天基蜂群·Ω 永生圣盾', desc: '终极质变：施放回18%护盾+清弹反击+重置炮台与冲刺', fx: { shdPct: 0.18, clearReflect: true, dashReset: true, turretReset: true } }
+      { id: 'fb_god_mode', name: '天基蜂群·Ω 蜂群重炮神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：齐射6枚高爆追踪微蜂导弹 + 呼唤3发轨道重炮并留下持续燃烧弹坑', fx: { missiles: 6, mortarRain: 3 } },
+      { id: 'fb_reaper',   name: '天基蜂群·Ω 蜂群重炮处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：令320px敌群感染剧毒腐蚀 + 260px焦土火环叠加灼烧与破甲', fx: { poisonR: 320, flameRing: {r:260,mult:1.3} } },
+      { id: 'fb_immortal', name: '天基蜂群·Ω 蜂群重炮圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得重置炮台CD并放出3枚护航蜂弹与炮击聚怪黑洞并回复12%护盾', fx: { turretReset: true, missiles: 3, bh: true, shdPct: 0.16 } }
     ]
-  }
+  },
 };
 function getFusionBranchObj(fw, lvKey, bid) {
   if (!fw || !bid) return null;
@@ -3723,7 +3723,7 @@ function loadSettings() {
     autoVaultProtected: true, autoBranchPref: 'dmg', bannedRelics: ['r_glass_cannon', 'r_speed_demon'],
     autoFusionBreak: false, autoRealmAscend: false, autoWarp: true, autoRestartOnDeath: false,
     sfxOn: true, telemetryOn: true,
-    plannedWCombos: [], plannedPCombos: [], plannedRCombos: [], plannedWeapons: [], bannedWeapons: [], plannedPassives: [], bannedPassives: [], keepSetIds: [], keepUniqueIds: [], plannedRelics: [], weaponEvoPresets: {},
+    plannedWCombos: [], plannedPCombos: [], plannedRCombos: [], plannedWeapons: [], bannedWeapons: [], plannedPassives: [], bannedPassives: [], keepSetIds: [], keepUniqueIds: [], plannedRelics: [], weaponEvoPresets: {}, fusionBranchPresets: {},
     autoPrepOpts: { elixirs: true, skills: true, plannedOnlyNew: true, books: true, lifeCores: true, forgeScroll: true, overloadCore: false, cleanse: false, autoInfuse: false, goldReserve: 5000 }
   };
   try {
@@ -6281,17 +6281,138 @@ function updateCombos(dt) {
         if (fx.chain) fireChainLightning(p.x, p.y, 44 * s.dmgMult * lvMult, fx.chain + (s.extraBounce || 0), `★神器·${label}`, cb.color);
         if (fx.bh) { const tgt = findNearestEnemy(p.x, p.y, 480) || p; spawnBlackHole(tgt.x, tgt.y, 130 * s.aoeMult, 2.8, 28 * s.dmgMult * lvMult, `★神器·${label}`); }
         if (fx.aoeSt) aoeDamage(p.x, p.y, 280 * s.aoeMult, 42 * s.dmgMult * lvMult, `★神器·${label}`, cb.color, fx.aoeSt, 2);
+        // 新增差异化双武基因战斗原语（全部走空间网格/轻量渲染，确保 396 条分支真实生效）
+        if (fx.railSalvo) {
+          const aim = getAimAngle(), cnt = fx.railSalvo;
+          for (let rk = 0; rk < cnt; rk++) {
+            const ra = aim + (rk - (cnt - 1) / 2) * 0.11;
+            const ex = p.x + Math.cos(ra) * 820, ey = p.y + Math.sin(ra) * 820;
+            state.beams.push({ x1: p.x, y1: p.y, x2: ex, y2: ey, color: cb.color, life: 0.36, maxLife: 0.36, w: 10, railRings: true });
+            forEachEnemyNear(p.x + Math.cos(ra) * 380, p.y + Math.sin(ra) * 380, 460, (en) => {
+              if (!en.dead && pointToSegDist(en.x, en.y, p.x, p.y, ex, ey) <= en.r + 22) {
+                dealDamage(en, 62 * s.dmgMult * lvMult, `★磁轨齐射·${label}`, { color: cb.color, ignoreFront: true });
+                applyStatus(en, 'sunder', 2);
+              }
+            });
+          }
+        }
+        if (fx.flameJets) {
+          const jc = fx.flameJets, baseA = state.time * 1.4;
+          for (let jk = 0; jk < jc; jk++) {
+            const ja = baseA + (Math.PI * 2 * jk) / jc;
+            if (state.zones.length < 48) state.zones.push({ kind: 'flame_jet', followPlayer: true, x: p.x, y: p.y, r: 300 * s.aoeMult, ang: ja, halfSpread: 0.28, color: '#ff5400', palette: 'inferno', life: 0.55, maxLife: 0.55, seed: jk * 1.9 });
+          }
+          aoeDamage(p.x, p.y, 290 * s.aoeMult, 58 * s.dmgMult * lvMult, `★烈焰喷流·${label}`, '#ff5400', 'burn', 3);
+        }
+        if (fx.flameRing) {
+          const fr = (fx.flameRing.r || 260) * s.aoeMult, fm = fx.flameRing.mult || 1.3;
+          aoeDamage(p.x, p.y, fr, 56 * fm * s.dmgMult * lvMult, `★焦土火环·${label}`, '#ff5400', 'burn', 3);
+          if (state.zones.length < 48) state.zones.push({ kind: 'friendly_fire', x: p.x, y: p.y, r: fr * 0.62, color: '#ff5400', life: 2.8, maxLife: 2.8, tick: 0.15, dmg: 26 * s.dmgMult * lvMult, source: `★焦土·${label}` });
+        }
+        if (fx.acidPools) {
+          let spawned = 0;
+          forEachEnemyNear(p.x, p.y, 460, (en) => {
+            if (en.dead || spawned >= fx.acidPools || state.zones.length >= 48) return false;
+            state.zones.push({ kind: 'friendly_poison', x: en.x, y: en.y, r: 78 * s.aoeMult, color: '#70e000', life: 3.2, maxLife: 3.2, tick: 0.1, dmg: 30 * s.dmgMult * lvMult });
+            applyStatus(en, 'poison', 3);
+            spawned++;
+          });
+        }
+        if (fx.chakramBurst) {
+          const cc = fx.chakramBurst;
+          for (let ck = 0; ck < cc; ck++) {
+            const ca = (Math.PI * 2 * ck) / cc + state.time;
+            state.projectiles.push({ kind: 'seeker', vfx: 'chakram', x: p.x, y: p.y, vx: Math.cos(ca) * 740, vy: Math.sin(ca) * 740, speed: 740, dmg: 44 * s.dmgMult * lvMult, source: `★星轮·${label}`, r: 10, color: cb.color, life: 1.05, pierce: 6, hitSet: new Set(), fusionFw: fw });
+          }
+        }
+        if (fx.slashNova) {
+          const sr = (fx.slashNova.r || 270) * s.aoeMult, sst = fx.slashNova.st || 'bleed';
+          const aim = getAimAngle();
+          state.zones.push({ kind: 'slash', x: p.x, y: p.y, r: sr, ang: aim, color: cb.color, life: 0.24, maxLife: 0.24 });
+          state.zones.push({ kind: 'slash', x: p.x, y: p.y, r: sr, ang: aim + Math.PI, color: cb.color, life: 0.24, maxLife: 0.24 });
+          aoeDamage(p.x, p.y, sr, 68 * s.dmgMult * lvMult, `★裂空斩·${label}`, cb.color, sst, 3);
+        }
+        if (fx.ionPillars) {
+          const cands = [];
+          forEachEnemyNear(p.x, p.y, 580, (en) => { if (!en.dead) cands.push(en); });
+          cands.sort((a, b) => b.hp - a.hp);
+          for (let ik = 0; ik < Math.min(fx.ionPillars, cands.length); ik++) {
+            const t = cands[ik];
+            state.beams.push({ x1: t.x, y1: t.y - 420, x2: t.x, y2: t.y, color: cb.color, life: 0.32, maxLife: 0.32, w: 22 });
+            aoeDamage(t.x, t.y, 135 * s.aoeMult, 72 * s.dmgMult * lvMult, `★天基光柱·${label}`, cb.color, 'shock', 2);
+          }
+        }
+        if (fx.prismRefract) {
+          let curX = p.x, curY = p.y;
+          const hit = new Set();
+          for (let pk = 0; pk < fx.prismRefract; pk++) {
+            const nt = findNearestEnemyGrid(curX, curY, 420, hit);
+            if (!nt) break;
+            hit.add(nt);
+            state.beams.push({ x1: curX, y1: curY, x2: nt.x, y2: nt.y, color: cb.color, life: 0.22, maxLife: 0.22, w: 6 });
+            dealDamage(nt, 56 * s.dmgMult * lvMult, `★棱镜折射·${label}`, { color: cb.color, ignoreFront: true });
+            applyStatus(nt, 'sunder', 2);
+            curX = nt.x; curY = nt.y;
+          }
+        }
+        if (fx.shatterPulse) {
+          const spr = fx.shatterPulse * s.aoeMult;
+          aoeDamage(p.x, p.y, spr, 58 * s.dmgMult * lvMult, `★极寒碎冰·${label}`, '#7ce8ff', 'freeze', 3);
+          forEachEnemyNear(p.x, p.y, spr, (en) => {
+            if (!en.dead && (en.frozenTime > 0 || (en.status && en.status.freeze >= 2))) {
+              dealDamage(en, 66 * s.dmgMult * lvMult * (s.statusMult || 1), `★碎冰真伤·${label}`, { color: '#7ce8ff', ignoreFront: true, isStatus: true });
+            }
+          });
+        }
+        if (fx.bossMark) {
+          let bestT = null;
+          forEachEnemyNear(p.x, p.y, 700, (en) => { if (!en.dead && (!bestT || en.hp > bestT.hp)) bestT = en; });
+          if (bestT) {
+            state.beams.push({ x1: p.x, y1: p.y, x2: bestT.x, y2: bestT.y, color: '#ffd166', life: 0.24, maxLife: 0.24, w: 8 });
+            applyStatus(bestT, 'sunder', 3); applyStatus(bestT, 'decay', 2);
+            dealDamage(bestT, 84 * fx.bossMark * s.dmgMult * lvMult, `★弱点斩首·${label}`, { color: '#ffd166', forceCrit: true, ignoreFront: true });
+          }
+        }
+        if (fx.shieldMatrix) {
+          const sm = fx.shieldMatrix;
+          if (sm.shdPct && !p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.max(40, Math.round(s.maxShield * sm.shdPct)));
+          if (sm.clearR) state.enemyBullets = state.enemyBullets.filter(b => dist(p.x, p.y, b.x, b.y) > sm.clearR);
+          p.ironSkinTimer = Math.max(p.ironSkinTimer || 0, 2.2);
+        }
+        if (fx.overclockTeam) {
+          p.timeDilBuff = Math.max(p.timeDilBuff || 0, fx.overclockTeam);
+          p.dashTimer = 0;
+          for (const oid of Object.keys(state.comboTimers || {})) { if (oid !== cb.id) state.comboTimers[oid] = Math.max(0, state.comboTimers[oid] - 0.8); }
+          recalcPlayerStats();
+        }
+        if (fx.vampDrain) {
+          const vd = fx.vampDrain;
+          aoeDamage(p.x, p.y, (vd.r || 280) * s.aoeMult, 52 * s.dmgMult * lvMult, `★虹吸收割·${label}`, cb.color, 'bleed', 2);
+          if (vd.healPct) healPlayer(s.maxHp * vd.healPct);
+          if (vd.shdPct && !p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.max(30, Math.round(s.maxShield * vd.shdPct)));
+        }
+        if (fx.mortarRain) {
+          const t0 = findNearestEnemy(p.x, p.y, 640) || p;
+          for (let mk = 0; mk < fx.mortarRain; mk++) {
+            const bx = t0.x + rand(-140, 140), by = t0.y + rand(-140, 140);
+            aoeDamage(bx, by, 140 * s.aoeMult, 58 * s.dmgMult * lvMult, `★轨道焦土·${label}`, '#ff6b2b', 'burn', 3);
+            if (state.zones.length < 48) state.zones.push({ kind: 'friendly_fire', x: bx, y: by, r: 95 * s.aoeMult, color: '#ff5400', life: 3.0, maxLife: 3.0, tick: 0.15, dmg: 24 * s.dmgMult * lvMult, source: `★焦土·${label}` });
+          }
+        }
       };
       if (b3 && b3.fx) runFx(b3.fx, b3.name);
-      if (fw && fw.br6 === 'fb_echo' && Math.random() < (b6?.fx?.echo || 0.45)) { casts++; if (b6?.fx?.bh) runFx({ bh: true }, b6.name); }
-      if (fw && fw.br6 === 'fb_sunder' && b6?.fx?.missiles) runFx({ missiles: b6.fx.missiles }, b6.name);
-      if (fw && fw.br6 === 'fb_nova') {
+      if (fw && fw.br6 === 'fb_echo') {
+        if (Math.random() < (b6?.fx?.echo || 0.48)) casts++;
+        if (b6?.fx) runFx(b6.fx, b6.name);
+      } else if (fw && fw.br6 === 'fb_sunder') {
+        if (b6?.fx) runFx(b6.fx, b6.name);
+      } else if (fw && fw.br6 === 'fb_nova') {
         const nSt = b6?.fx?.novaSt || 'shock';
         aoeDamage(p.x, p.y, 250 * s.aoeMult, 48 * s.dmgMult * lvMult, `★神器·${b6 ? b6.name : cb.name}`, cb.color, nSt, 2);
-        if (b6?.fx?.extraPoison) { for (const en of state.enemies) if (!en.dead && dist(p.x, p.y, en.x, en.y) <= 250 * s.aoeMult) applyStatus(en, 'poison', 2); }
-        if (b6?.fx) runFx({ clearB: b6.fx.clearB, missiles: b6.fx.missiles, bh: b6.fx.bh, healPct: b6.fx.healPct }, b6.name);
+        if (b6?.fx) runFx(b6.fx, b6.name);
       }
       if (fw && fw.br9 === 'fb_god_mode' && b9?.fx) runFx(b9.fx, b9.name);
+      if (fw && fw.br9 === 'fb_reaper' && b9?.fx) runFx(b9.fx, b9.name);
       if (fw && fw.br9 === 'fb_immortal') {
         p.ironSkinTimer = Math.max(p.ironSkinTimer || 0, 2.5);
         runFx(b9?.fx || { shdPct: 0.16 }, b9 ? b9.name : cb.name);
@@ -7123,13 +7244,18 @@ function openFusionBranchModal(fw) {
     ];
   };
   const brs = getExclusiveFusionBranches(fw);
+  const tierKey = fw.lv === 9 ? 'lv9' : (fw.lv === 6 ? 'lv6' : 'lv3');
+  const presetBid = state.settings.fusionBranchPresets?.[fw.id]?.[tierKey] || null;
   document.getElementById('lvModalTitle').textContent = `★ 融合武器【${fw.name}】Lv.${fw.lv} 分支觉醒`;
-  document.getElementById('lvModalSub').textContent = '三选一强化融合神器终极机制';
+  document.getElementById('lvModalSub').textContent = presetBid ? '已命中图鉴预设分支，可直接点击或等待自动觉醒' : '三选一强化融合神器终极机制（可在图鉴预先设置每阶预设）';
   document.getElementById('lvModalBadge').textContent = '融合质变';
   document.getElementById('btnLvReroll').style.display = 'none';
   const box = document.getElementById('lvChoices');
   box.className = 'grid-3';
-  box.innerHTML = brs.map(b => `<div class="card evo-card" data-bid="${b.id}"><b style="color:var(--amber);font-size:14px;">${b.name}</b><div style="font-size:12px;color:#f4e6c8;">${b.desc}</div></div>`).join('');
+  box.innerHTML = brs.map(b => {
+    const isPre = presetBid === b.id;
+    return `<div class="card evo-card ${isPre ? 'selected' : ''}" data-bid="${b.id}"><div style="display:flex;justify-content:space-between;align-items:center;gap:4px;"><b style="color:var(--amber);font-size:14px;">${b.name}</b>${isPre ? '<span class="tag tag-green">🎯 已预设</span>' : ''}</div><div style="font-size:12px;color:#f4e6c8;line-height:1.45;">${b.desc}</div></div>`;
+  }).join('');
   clearLvAutoTimer();
   const pickBranch = (bid, bName) => {
     clearLvAutoTimer();
@@ -7144,12 +7270,13 @@ function openFusionBranchModal(fw) {
     el.onclick = () => pickBranch(el.dataset.bid, el.querySelector('b').textContent);
   });
   document.getElementById('levelOverlay').classList.add('show');
-  if (state.settings.autoPickSkill && brs.length) {
+  const presetObj = presetBid ? brs.find(x => x.id === presetBid) : null;
+  if ((state.settings.autoPickSkill || (presetObj && isIdleAutoActive())) && brs.length) {
     const pref = state.settings.autoBranchPref || 'dmg';
     const prefIdx = pref === 'surv' ? Math.min(2, brs.length - 1) : (pref === 'elem' ? Math.min(1, brs.length - 1) : 0);
-    const chosen = brs[prefIdx] || brs[0];
+    const chosen = presetObj || brs[prefIdx] || brs[0];
     const subEl = document.getElementById('lvModalSub');
-    if (subEl) subEl.textContent = `自动挂机将在 0.45s 后按偏好觉醒【${chosen.name}】`;
+    if (subEl) subEl.textContent = presetObj ? `将在 0.45s 后按预设自动觉醒【${chosen.name}】` : `自动挂机将在 0.45s 后按偏好觉醒【${chosen.name}】`;
     _lvAutoTimer = setTimeout(() => {
       if (document.getElementById('levelOverlay').classList.contains('show')) pickBranch(chosen.id, chosen.name);
     }, 450);
@@ -11588,13 +11715,25 @@ function openQuickFuseModal() {
   document.getElementById('btnLvReroll').style.display = 'none';
   const box = document.getElementById('lvChoices');
   box.className = fList.length === 1 ? 'grid-2' : 'grid-3';
-  box.innerHTML = fList.map(cb => `
-    <div class="card evo-card" data-cbid="${cb.id}" style="border-color:${cb.color};">
+  const fPreAll = state.settings.fusionBranchPresets || {};
+  box.innerHTML = fList.map(cb => {
+    const spec = UNIQUE_FUSION_BRANCHES[cb.id];
+    const fp = fPreAll[cb.id] || {};
+    const tierPrev = (tk, lbl) => {
+      if (!spec || !spec[tk]) return '';
+      return `<div style="font-size:10.5px;color:#b8d0ec;line-height:1.4;"><b style="color:var(--amber);">${lbl}:</b> ${spec[tk].map(b => `<span style="${fp[tk]===b.id?'color:#00ff9d;font-weight:700;':''}" data-tip="${b.desc}">${fp[tk]===b.id?'🎯':''}${b.name.split('·')[1]||b.name}</span>`).join(' / ')}</div>`;
+    };
+    return `<div class="card evo-card" data-cbid="${cb.id}" style="border-color:${cb.color};">
       <div style="font-size:15px;font-weight:800;color:${cb.color};">★ ${cb.name}</div>
       <div class="tag-row"><span class="tag tag-red">终极神器</span><span class="tag tag-amber">释放1武器槽</span></div>
       <div style="font-size:12px;color:#f4e6c8;">合成素材：${GAME_DATA.WEAPONS[cb.req[0]].name} Lv.10 + ${GAME_DATA.WEAPONS[cb.req[1]].name} Lv.10</div>
       <div style="font-size:12px;color:#00ff9d;">${cb.desc}</div>
-    </div>`).join('');
+      <div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(255,255,255,0.14);display:flex;flex-direction:column;gap:2px;">
+        <div style="font-size:10px;color:var(--cyan);font-weight:700;">三阶觉醒分支预览（悬停/点击看详情）：</div>
+        ${tierPrev('lv3', 'Lv3')}${tierPrev('lv6', 'Lv6')}${tierPrev('lv9', 'Lv9')}
+      </div>
+    </div>`;
+  }).join('');
   box.querySelectorAll('.card').forEach(el => {
     el.onclick = () => {
       fuseWeaponCombo(el.dataset.cbid);
@@ -12932,13 +13071,34 @@ function renderCodexHtml() {
       const act = activeWIds.has(cb.id);
       const bothP = pWep.has(cb.req[0]) && pWep.has(cb.req[1]) && planW.has(cb.id);
       const lv = (state.comboLevels && state.comboLevels[cb.id]) || 1;
+      const spec = UNIQUE_FUSION_BRANCHES[cb.id];
+      const fPre = (state.settings.fusionBranchPresets || {})[cb.id] || {};
+      const fwOwned = p.fusedWeapons && p.fusedWeapons[cb.id];
+      const expOpen = !!(window._codexExpandFusion && window._codexExpandFusion[cb.id]);
+      const fRow = (tk, lbl) => {
+        if (!spec || !spec[tk]) return '';
+        const awId = fwOwned ? fwOwned[tk === 'lv9' ? 'br9' : (tk === 'lv6' ? 'br6' : 'br3')] : null;
+        return `<div style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;margin-top:3px;"><span style="font-size:9.5px;color:#ffd166;min-width:26px;">${lbl}</span>${spec[tk].map(br => {
+          const on = fPre[tk] === br.id;
+          const isAw = awId === br.id;
+          const shortNm = br.name.includes('·') ? br.name.split('·')[1] : br.name;
+          return `<button class="codex-add-btn cx-fbr-btn ${on ? 'added' : ''}" data-cbid="${cb.id}" data-tier="${tk}" data-bid="${br.id}" data-tip="${br.name}：${br.desc}" style="font-size:9.5px;padding:1px 5px;${isAw ? 'border-color:#ffb800;color:#ffd166;' : ''}">${on ? '🎯' : (isAw ? '★' : '')}${shortNm}</button>`;
+        }).join('')}</div>`;
+      };
+      const detailHtml = (expOpen && spec) ? `<div style="margin-top:5px;padding:6px 8px;border-radius:6px;background:rgba(5,10,22,0.82);border:1px solid rgba(255,184,0,0.28);display:flex;flex-direction:column;gap:4px;">
+        ${[['lv3','一阶 Lv.3'],['lv6','二阶 Lv.6'],['lv9','终极 Lv.9']].map(([tk, tl]) => `<div><div style="font-size:10px;font-weight:800;color:var(--amber);margin-bottom:2px;">${tl}</div>${(spec[tk]||[]).map(br => `<div style="font-size:10.5px;color:${fPre[tk]===br.id?'#00ff9d':'#c7d9f2'};line-height:1.4;">• <b>${br.name}</b>：${br.desc}</div>`).join('')}</div>`).join('')}
+      </div>` : '';
       return `<div class="rule-card ${bothP ? 'is-keep' : ''}" style="border-color:${act ? cb.color : (bothP ? 'var(--green)' : 'rgba(255,255,255,0.14)')};">
         <div class="rule-card-head">
           <b style="color:${cb.color};font-size:12px;">${act ? '✓ ' : ''}★ ${cb.name}${act && lv > 1 ? ' Lv.' + lv : ''}</b>
-          <button class="codex-add-btn cx-add-w ${bothP ? 'added' : ''}" data-id="${cb.id}" data-w0="${cb.req[0]}" data-w1="${cb.req[1]}">${bothP ? '⚡ 双武器已选' : '+ 双武器入筛'}</button>
+          <div style="display:flex;gap:4px;align-items:center;">
+            <button class="codex-add-btn cx-fbr-toggle ${expOpen ? 'added' : ''}" data-cbid="${cb.id}" style="font-size:9.5px;padding:1px 5px;">${expOpen ? '收起详览' : '分支详览'}</button>
+            <button class="codex-add-btn cx-add-w ${bothP ? 'added' : ''}" data-id="${cb.id}" data-w0="${cb.req[0]}" data-w1="${cb.req[1]}">${bothP ? '⚡ 双武器已选' : '+ 双武器入筛'}</button>
+          </div>
         </div>
         <div style="font-size:10px;color:#8fb0d8;">${w1?.name || cb.req[0]} + ${w2?.name || cb.req[1]}</div>
         <div class="rule-card-desc">${cb.desc}</div>
+        ${spec ? `<div style="margin-top:4px;padding-top:4px;border-top:1px dashed rgba(255,255,255,0.08);">${fRow('lv3','Lv3:')}${fRow('lv6','Lv6:')}${fRow('lv9','Lv9:')}${detailHtml}</div>` : ''}
       </div>`;
     }).join('') || '<div style="color:var(--muted);padding:12px;">无匹配的武器组合</div>'}</div>`;
   } else if (cs.tab === 'passive') {
@@ -13233,6 +13393,21 @@ function bindCodexControls() {
     if (Object.keys(cur).length) all[wid] = cur; else delete all[wid];
     state.settings.weaponEvoPresets = all;
     saveSettings();
+    rerender();
+  });
+  root.querySelectorAll('.cx-fbr-btn').forEach(b => b.onclick = () => {
+    const { cbid, tier, bid } = b.dataset;
+    const all = { ...(state.settings.fusionBranchPresets || {}) };
+    const cur = { ...(all[cbid] || {}) };
+    if (cur[tier] === bid) delete cur[tier]; else cur[tier] = bid;
+    if (Object.keys(cur).length) all[cbid] = cur; else delete all[cbid];
+    state.settings.fusionBranchPresets = all;
+    saveSettings();
+    rerender();
+  });
+  root.querySelectorAll('.cx-fbr-toggle').forEach(b => b.onclick = () => {
+    window._codexExpandFusion ||= {};
+    window._codexExpandFusion[b.dataset.cbid] = !window._codexExpandFusion[b.dataset.cbid];
     rerender();
   });
   root.querySelectorAll('.cx-add-wep').forEach(b => b.onclick = () => {
@@ -14303,7 +14478,7 @@ function renderAutoRulesModal(focusSearch = false) {
   });
   body.querySelectorAll('.ar-preset-save').forEach(b => b.onclick = () => {
     const ps = loadAutoPresets();
-    const keys = ['plannedWCombos','plannedPCombos','plannedRCombos','plannedWeapons','bannedWeapons','plannedPassives','bannedPassives','plannedRelics','bannedRelics','keepSetIds','keepUniqueIds','weaponEvoPresets','autoPrepOpts','aiStance','autoCurseMode','autoAllCurses','bannedCurses','autoBranchPref','autoSalvage','autoVaultProtected','autoWarp','autoFusionBreak','autoRealmAscend'];
+    const keys = ['plannedWCombos','plannedPCombos','plannedRCombos','plannedWeapons','bannedWeapons','plannedPassives','bannedPassives','plannedRelics','bannedRelics','keepSetIds','keepUniqueIds','weaponEvoPresets','fusionBranchPresets','autoPrepOpts','aiStance','autoCurseMode','autoAllCurses','bannedCurses','autoBranchPref','autoSalvage','autoVaultProtected','autoWarp','autoFusionBreak','autoRealmAscend'];
     const snap = { savedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) };
     for (const k of keys) snap[k] = JSON.parse(JSON.stringify(state.settings[k] ?? null));
     ps[b.dataset.slot] = snap; saveAutoPresets(ps);
