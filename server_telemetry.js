@@ -319,7 +319,10 @@ const _saveLocks = new Map();
 function _withUidLock(uid, fn) {
   const prev = _saveLocks.get(uid) || Promise.resolve();
   const next = prev.then(fn, fn);
-  _saveLocks.set(uid, next.finally(() => { if (_saveLocks.get(uid) === next) _saveLocks.delete(uid); }));
+  const cleanup = next.then(() => {}, () => {}).finally(() => {
+    if (_saveLocks.get(uid) === cleanup) _saveLocks.delete(uid);
+  });
+  _saveLocks.set(uid, cleanup);
   return next;
 }
 
