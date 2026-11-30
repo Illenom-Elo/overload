@@ -155,7 +155,7 @@ function computeStats() {
   const players = new Set();
   const sessionPlayers = new Set();
   const daily = Object.create(null);
-  const byDevice = { mobile: { uv: new Set(), runs: 0, sumStage: 0, fpsSum: 0, fpsCnt: 0, errors: 0 }, desktop: { uv: new Set(), runs: 0, sumStage: 0, fpsSum: 0, fpsCnt: 0, errors: 0 } };
+  const byDevice = { mobile: { uv: new Set(), runs: 0, scoredRuns: 0, sumStage: 0, fpsSum: 0, fpsCnt: 0, errors: 0 }, desktop: { uv: new Set(), runs: 0, scoredRuns: 0, sumStage: 0, fpsSum: 0, fpsCnt: 0, errors: 0 } };
   const runs = { total: 0, byDiff: Object.create(null), byWeapon: Object.create(null) };
   const runTracker = Object.create(null);
   const deaths = Object.create(null);
@@ -227,7 +227,9 @@ function computeStats() {
     runs.byWeapon[w].cnt++;
     runs.byWeapon[w].sumStage += r.maxStage;
     if (r.maxStage > runs.byWeapon[w].maxStage) runs.byWeapon[w].maxStage = r.maxStage;
-    byDevice[r.dev || 'desktop'].sumStage += r.maxStage;
+    const dBucket = byDevice[r.dev || 'desktop'];
+    dBucket.sumStage += r.maxStage;
+    dBucket.scoredRuns++;
     for (const ms of funnelMilestones) if (r.maxStage >= ms) stageFunnel[`S${ms}+`]++;
   }
 
@@ -243,7 +245,7 @@ function computeStats() {
   const dailyTrend = Object.entries(daily).map(([day, d]) => ({ day, dau: d.dau.size, sessions: d.sessions, runs: d.runs }));
   const deviceSplit = {};
   for (const [dk, dv] of Object.entries(byDevice)) {
-    deviceSplit[dk] = { uv: dv.uv.size, runs: dv.runs, avgStage: dv.runs ? Number((dv.sumStage / dv.runs).toFixed(1)) : 0, avgFps: dv.fpsCnt ? Math.round(dv.fpsSum / dv.fpsCnt) : null, errors: dv.errors };
+    deviceSplit[dk] = { uv: dv.uv.size, runs: Math.max(dv.runs, dv.scoredRuns), avgStage: dv.scoredRuns ? Number((dv.sumStage / dv.scoredRuns).toFixed(1)) : 0, avgFps: dv.fpsCnt ? Math.round(dv.fpsSum / dv.fpsCnt) : null, errors: dv.errors };
   }
   const topErrors = Object.values(errAgg).sort((a, b) => b.cnt - a.cnt).slice(0, 12).map(e => ({ src: e.src, msg: e.msg, cnt: e.cnt, uv: e.uvs.size, lastTs: e.lastTs }));
   const topRelics = Object.entries(relicPick).sort((a, b) => b[1].cnt - a[1].cnt).slice(0, 12).map(([id, v]) => ({ id, cnt: v.cnt, avgStage: Number((v.sumSt / v.cnt).toFixed(1)) }));

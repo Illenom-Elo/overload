@@ -2284,9 +2284,9 @@ const GAME_DATA = {
   ],
 
   CONSUMABLES: [
-    { id: 'con_elixir_fp',   name: '超载火力药剂',   cost: 240, oncePerMarket: true, color: '#ff6b6b', desc: '永久火力大幅提升（S26+温和递减），下关全伤+35%（限购1次）',     use: (p, m) => { const es = state.stage <= 25 ? state.stage : (25 + Math.pow(state.stage - 25, 0.86) * 1.65); const add = Math.round((11 + es * 2.45) * m); p.bonusStats.fp += add; p.nextStageBuff.dmg += 0.35; return `永久火力 +${add}，下关全伤 +35%`; } },
-    { id: 'con_elixir_ag',   name: '神经反射针剂',   cost: 240, oncePerMarket: true, color: '#00ff9d', desc: '永久迅捷大幅提升（S26+温和递减），下关移速/攻速+25%（限购1次）', use: (p, m) => { const es = state.stage <= 25 ? state.stage : (25 + Math.pow(state.stage - 25, 0.86) * 1.65); const add = Math.round((11 + es * 2.45) * m); p.bonusStats.ag += add; p.nextStageBuff.spd += 0.25; return `永久迅捷 +${add}，下关移速/攻速 +25%`; } },
-    { id: 'con_elixir_en',   name: '异能共振胶囊',   cost: 240, oncePerMarket: true, color: '#c77dff', desc: '永久异能大幅提升（S26+温和递减），下关异常伤+45%（限购1次）',   use: (p, m) => { const es = state.stage <= 25 ? state.stage : (25 + Math.pow(state.stage - 25, 0.86) * 1.65); const add = Math.round((11 + es * 2.45) * m); p.bonusStats.en += add; p.nextStageBuff.status += 45; return `永久异能 +${add}，下关异常伤 +45%`; } },
+    { id: 'con_elixir_fp',   name: '超载火力药剂',   cost: 240, oncePerMarket: true, color: '#ff6b6b', desc: '永久火力提升（S26+温和递减），下关全伤+35%（限购1次）',     use: (p, m) => { const es = state.stage <= 25 ? state.stage : (25 + Math.pow(state.stage - 25, 0.78) * 1.35); const add = Math.round((8 + es * 1.8) * m); p.bonusStats.fp += add; p.nextStageBuff.dmg += 0.35; return `永久火力 +${add}，下关全伤 +35%`; } },
+    { id: 'con_elixir_ag',   name: '神经反射针剂',   cost: 240, oncePerMarket: true, color: '#00ff9d', desc: '永久迅捷提升（S26+温和递减），下关移速/攻速+25%（限购1次）', use: (p, m) => { const es = state.stage <= 25 ? state.stage : (25 + Math.pow(state.stage - 25, 0.78) * 1.35); const add = Math.round((8 + es * 1.8) * m); p.bonusStats.ag += add; p.nextStageBuff.spd += 0.25; return `永久迅捷 +${add}，下关移速/攻速 +25%`; } },
+    { id: 'con_elixir_en',   name: '异能共振胶囊',   cost: 240, oncePerMarket: true, color: '#c77dff', desc: '永久异能提升（S26+温和递减），下关异常伤+45%（限购1次）',   use: (p, m) => { const es = state.stage <= 25 ? state.stage : (25 + Math.pow(state.stage - 25, 0.78) * 1.35); const add = Math.round((8 + es * 1.8) * m); p.bonusStats.en += add; p.nextStageBuff.status += 45; return `永久异能 +${add}，下关异常伤 +45%`; } },
     { id: 'con_forge_scroll',name: '大师强化卷轴',   cost: 460, oncePerMarket: true, color: '#ffb800', desc: '随机为1件已穿装备免费强化+2（+10以上+1，限购1次）', use: (p) => { const eq = getActiveSlots().map(sl => p.equip[sl.id]).filter(Boolean); if (!eq.length) return false; const g = pick(eq); const inc = g.level >= 10 ? 1 : 2; for (let i = 0; i < inc; i++) enhanceGearOnce(g, true); return `${g.name} 强化 +${inc} → 当前 +${g.level}`; } },
     { id: 'con_cleanse_orb', name: '诅咒净化核心',   cost: 480, oncePerMarket: true, color: '#00f0ff', desc: '清除1层诅咒并永久全三围+5（限购1次）', use: (p) => { p.bonusStats.fp += 5; p.bonusStats.ag += 5; p.bonusStats.en += 5; if (!state.activeCurses.length) { p.bonusStats.fp += 3; return '无诅咒，直接获得全三围强化！'; } const rm = state.activeCurses.splice(randInt(0, state.activeCurses.length - 1), 1)[0]; recalcStageMods(); return `净化【${rm.name}】并全三围+5`; } },
     { id: 'con_shield_pack', name: '战术纳米护盾包', cost: 280, oncePerMarket: true, color: '#38b6ff', desc: '回满生命与满护盾，下关开局5秒无敌（限购1次）',   use: (p) => { if (!p.relics.glassCannon) p.hp = p.stats.maxHp; p.shield = Math.max(p.shield, p.stats.maxShield || 150); p.nextStageBuff.invuln = 5; } },
@@ -4133,8 +4133,8 @@ function generateGear(stage, opts = {}) {
 
   const mainStatMap = { core: 'fp', chip: 'en', engine: 'ag', armor: 'maxHp' };
   const mainStat = mainStatMap[slotObj.id];
-  const baseMain = mainStat === 'maxHp' ? (32 + stage * 16) : (6 + stage * 2.55);
-  const endlessGearMult = stage <= 25 ? 1 : (1 + diminishSum(Math.floor((stage - 26) / 10) + 1, 0.18, 0.90));
+  const baseMain = mainStat === 'maxHp' ? (32 + stage * 16) : (6 + stage * 3.2);
+  const endlessGearMult = stage <= 25 ? 1 : (1 + diminishSum(Math.floor((stage - 26) / 10) + 1, 0.22, 0.90));
   const mainVal = Math.max(4, Math.round(baseMain * endlessGearMult * rCfg.mult * (state.stageMods.gearPowerMult || 1)));
 
   // 商店售价与分解价彻底解耦，防止分解刷金崩盘
@@ -4196,7 +4196,7 @@ function getGearEffLv(lv) {
 }
 function getGearMainVal(g) {
   const elv = getGearEffLv(g.level);
-  return g.mainVal + Math.max(Math.round(elv * 2.4), Math.round(g.mainVal * elv * 0.21));
+  return g.mainVal + Math.max(Math.round(elv * 2.4), Math.round(g.mainVal * elv * 0.26));
 }
 function getGearMainPct(g) { return (g.mainPct || 0) + Math.round(getGearEffLv(g.level) * 5.2); }
 
@@ -11079,6 +11079,9 @@ function initStartScreen() {
 
 function startGame(isResuming = false) {
   if (state._autoRestartTimer) { clearInterval(state._autoRestartTimer); state._autoRestartTimer = null; }
+  if (state._relicAutoTimer) { clearTimeout(state._relicAutoTimer); state._relicAutoTimer = null; }
+  if (typeof clearLvAutoTimer === 'function') clearLvAutoTimer();
+  state._vaultCmpIdx = 0; state._vaultCmpSlot = null; state._ecoUsed = false;
   if (!isResuming) {
     clearRunState();
   }
@@ -11679,13 +11682,17 @@ function openLevelUpModal() {
   document.getElementById('levelOverlay').classList.add('show');
 }
 
-function closeLevelModal() {
-  document.getElementById('levelOverlay').classList.remove('show');
-  recalcPlayerStats(); renderWeaponBar();
+function resumeNextPendingModal() {
   if (state.pendingLevelUps > 0) { state.pendingLevelUps--; openLevelUpModal(); }
   else if (state.lootQueue.length > 0) openNextLoot();
   else if ((state.pendingRelicPicks || 0) > 0) { state.pendingRelicPicks--; openRelicSelectModal(); }
   else state.mode = 'play';
+}
+
+function closeLevelModal() {
+  document.getElementById('levelOverlay').classList.remove('show');
+  recalcPlayerStats(); renderWeaponBar();
+  resumeNextPendingModal();
 }
 
 function openRelicSelectModal() {
@@ -11718,13 +11725,13 @@ function openRelicSelectModal() {
   const plannedR = [...plannedRSet].filter(id => !bannedR.has(id));
   const relicMode = state.settings.autoPickRelic || (state.settings.autoPickSkill ? 'auto' : 'off');
   const applyRelicChoice = (rObj, autoTag = false) => {
-    if (state._relicAutoTimer) { clearTimeout(state._relicAutoTimer); clearInterval(state._relicAutoTimer); state._relicAutoTimer = null; }
+    if (state._relicAutoTimer) { clearTimeout(state._relicAutoTimer); state._relicAutoTimer = null; }
     rObj.apply(p);
     recalcPlayerStats();
     toast(`${autoTag ? '⚡ 自动激活秘宝' : '★ 秘宝殿堂已激活'}：${rObj.name}！`, autoTag ? '#00ff9d' : '#ff3355');
     pushAutoLog(`${autoTag ? '自动' : '手动'}激活秘宝：${rObj.name}`, '#ff5964');
     document.getElementById('relicOverlay').classList.remove('show');
-    state.mode = 'play';
+    resumeNextPendingModal();
   };
   if (relicMode !== 'off' && plannedR.length > 0) {
     const hit = picks.find(r => plannedR.includes(r.id));
@@ -11757,16 +11764,16 @@ function openRelicSelectModal() {
     const best = (relicMode === 'auto' && safePicks.length) ? [...safePicks].sort((a, b) => scoreRelic(b) - scoreRelic(a))[0] : null;
     const skipBtn = document.getElementById('btnSkipRelic');
     if (skipBtn) skipBtn.textContent = best ? `暂不获取 (0.5s自动选${best.name.slice(0,4)})` : `暂不获取 (0.5s自动跳过)`;
-    if (state._relicAutoTimer) { clearInterval(state._relicAutoTimer); clearTimeout(state._relicAutoTimer); }
+    if (state._relicAutoTimer) { clearTimeout(state._relicAutoTimer); state._relicAutoTimer = null; }
     state._relicAutoTimer = setTimeout(() => {
       state._relicAutoTimer = null;
       if (best) applyRelicChoice(best, true);
       else {
         document.getElementById('relicOverlay').classList.remove('show');
-        state.mode = 'play';
         const reason = relicMode === 'planned' ? '未命中预设秘宝，已自动跳过' : '秘宝全在黑名单中，自动跳过';
         pushAutoLog(reason, '#ffb800');
         toast(`⚡ ${reason}`, '#ffb800');
+        resumeNextPendingModal();
       }
     }, 500);
   } else {
@@ -12097,8 +12104,8 @@ function runMarketAutoPrep(silent = false) {
       if (state.gold - cost < reserve) break;
       state.gold -= cost;
       const rCfg = GAME_DATA.RARITIES[g.rarity] || GAME_DATA.RARITIES.common;
-      const baseMain = g.mainStat === 'maxHp' ? (32 + state.stage * 16) : (6 + state.stage * 2.55);
-      const endlessMult = state.stage <= 25 ? 1 : (1 + diminishSum(Math.floor((state.stage - 26) / 10) + 1, 0.18, 0.90));
+      const baseMain = g.mainStat === 'maxHp' ? (32 + state.stage * 16) : (6 + state.stage * 3.2);
+      const endlessMult = state.stage <= 25 ? 1 : (1 + diminishSum(Math.floor((state.stage - 26) / 10) + 1, 0.22, 0.90));
       g.stageFound = state.stage;
       g.mainVal = Math.max(g.mainVal, Math.round(baseMain * endlessMult * rCfg.mult * (state.stageMods.gearPowerMult || 1)));
       infCnt++;
@@ -12112,7 +12119,7 @@ function runMarketAutoPrep(silent = false) {
       const bCost = Math.round(state.market.bookCost * effBookDisc);
       if (state.gold - bCost < reserve) break;
       state.gold -= bCost; state.market.bookCost += 20;
-      const st = pick(['fp', 'ag', 'en']); p.bonusStats[st] += Math.round((randInt(6, 9) + Math.min(44, state.stage * 0.58)) * alchMult);
+      const st = pick(['fp', 'ag', 'en']); p.bonusStats[st] += Math.round(randInt(5, 8) * alchMult);
       bkCnt++;
     }
     if (bkCnt > 0) boughtList.push(`属性书x${bkCnt}`);
@@ -12123,10 +12130,10 @@ function runMarketAutoPrep(silent = false) {
     let ovCnt = 0;
     for (let oi = 0; oi < ovMax; oi++) {
       const buys = state.overloadBuys || 0;
-      const cost = Math.round((1800 + state.stage * 220) * Math.pow(1.16, buys) * disc);
-      if (state.gold - cost < ovReserve) break;
+      const cost = Math.round((1800 + state.stage * 220) * Math.pow(1.16, Math.min(180, buys)) * disc);
+      if (!Number.isFinite(cost) || state.gold - cost < ovReserve) break;
       state.gold -= cost; state.overloadBuys = buys + 1;
-      const add = Math.round((20 + Math.min(60, state.stage * 0.7)) * alchMult);
+      const add = Math.round(18 * alchMult);
       p.bonusStats.fp += add; p.bonusStats.ag += add; p.bonusStats.en += add;
       if (state.overloadBuys % 3 === 0) {
         state.rerollsLeft = (state.rerollsLeft || 0) + 1;
@@ -12216,7 +12223,7 @@ function renderMarket() {
     const bCost = Math.round(state.market.bookCost * effBookDisc);
     const rCost = getMarketRefreshCost();
     const ovBuys = state.overloadBuys || 0;
-    const ovCost = Math.round((1800 + state.stage * 220) * Math.pow(1.16, ovBuys) * disc);
+    const ovCost = Math.round((1800 + state.stage * 220) * Math.pow(1.16, Math.min(180, ovBuys)) * disc);
     const vUpgrades = getVaultUpgradeSuggestions();
     const vAlertBanner = vUpgrades.length ? `<div style="margin-bottom:8px;padding:7px 10px;border-radius:8px;background:rgba(255,184,0,0.12);border:1px solid rgba(255,184,0,0.45);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:11.5px;color:#ffe66d;">★ 仓库检测到 <b>${vUpgrades.length}</b> 件更优装备（${vUpgrades.map(u => u.gear.name).slice(0, 3).join(' / ')}）</span><button id="mkEquipVaultBest" class="btn btn-amber btn-sm">一键换装(旧装入库)</button></div>` : '';
     body.innerHTML = `${vAlertBanner}
@@ -12287,7 +12294,7 @@ function renderMarket() {
         const curCost = Math.round(state.market.bookCost * effBookDisc);
         if (state.gold < curCost) break;
         state.gold -= curCost; state.market.bookCost += 20;
-        const st = pick(['fp', 'ag', 'en']), val = Math.round((randInt(6, 9) + Math.min(44, state.stage * 0.58)) * alchMult);
+        const st = pick(['fp', 'ag', 'en']), val = Math.round(randInt(5, 8) * alchMult);
         state.player.bonusStats[st] += val; gains[st] += val; bought++;
       }
       if (!bought) return toast('金币不足！', '#ff3355');
@@ -12303,10 +12310,10 @@ function renderMarket() {
     document.getElementById('mkBuyBook5').onclick = () => { buyBooks(10); playSfx('buy'); };
     document.getElementById('mkOverloadCore').onclick = () => {
       const buys = state.overloadBuys || 0;
-      const cost = Math.round((1800 + state.stage * 220) * Math.pow(1.16, buys) * disc);
-      if (state.gold < cost) return toast('金币不足！', '#ff3355');
+      const cost = Math.round((1800 + state.stage * 220) * Math.pow(1.16, Math.min(180, buys)) * disc);
+      if (!Number.isFinite(cost) || state.gold < cost) return toast('金币不足！', '#ff3355');
       state.gold -= cost; state.overloadBuys = buys + 1;
-      const add = Math.round((20 + Math.min(60, state.stage * 0.7)) * alchMult);
+      const add = Math.round(18 * alchMult);
       state.player.bonusStats.fp += add; state.player.bonusStats.ag += add; state.player.bonusStats.en += add;
       let bonusMsg = '';
       if (state.overloadBuys % 3 === 0) {
@@ -12321,30 +12328,38 @@ function renderMarket() {
     };
     document.getElementById('mkRefresh').onclick = () => refreshMarketItems(false);
     document.getElementById('mkAutoPrep').onclick = () => { runMarketAutoPrep(false); renderMarket(); };
+    const _ensureAutoPrepOpts = () => {
+      state.settings.autoPrepOpts = Object.assign({
+        elixirs: true, skills: true, plannedOnlyNew: true, books: true, lifeCores: true,
+        forgeScroll: true, overloadCore: false, cleanse: false, autoInfuse: false,
+        goldReserve: 5000, overloadReserve: 50000, overloadMaxPerMarket: 1
+      }, state.settings.autoPrepOpts || {});
+      return state.settings.autoPrepOpts;
+    };
     body.querySelectorAll('.mk-prep-opt').forEach(btn => btn.onclick = () => {
-      state.settings.autoPrepOpts = Object.assign({ elixirs: true, skills: true, plannedOnlyNew: true, books: true, lifeCores: true, forgeScroll: true, overloadCore: false, cleanse: false, autoInfuse: false, goldReserve: 5000 }, state.settings.autoPrepOpts || {});
-      state.settings.autoPrepOpts[btn.dataset.pk] = !state.settings.autoPrepOpts[btn.dataset.pk];
+      const o = _ensureAutoPrepOpts();
+      o[btn.dataset.pk] = !o[btn.dataset.pk];
       saveSettings(); renderMarket();
     });
     document.getElementById('mkReserveBtn')?.addEventListener('click', () => {
       const steps = [0, 5000, 20000, 80000, 200000];
-      state.settings.autoPrepOpts = Object.assign({ goldReserve: 5000 }, state.settings.autoPrepOpts || {});
-      const cur = state.settings.autoPrepOpts.goldReserve ?? 5000;
-      state.settings.autoPrepOpts.goldReserve = steps[(steps.indexOf(cur) + 1) % steps.length];
+      const o = _ensureAutoPrepOpts();
+      const cur = o.goldReserve ?? 5000;
+      o.goldReserve = steps[(steps.indexOf(cur) + 1) % steps.length];
       saveSettings(); renderMarket();
     });
     document.getElementById('mkOvReserveBtn')?.addEventListener('click', () => {
       const steps = [20000, 50000, 100000, 200000, 500000];
-      state.settings.autoPrepOpts = Object.assign({ overloadReserve: 50000 }, state.settings.autoPrepOpts || {});
-      const cur = state.settings.autoPrepOpts.overloadReserve ?? 50000;
-      state.settings.autoPrepOpts.overloadReserve = steps[(steps.indexOf(cur) + 1) % steps.length];
+      const o = _ensureAutoPrepOpts();
+      const cur = o.overloadReserve ?? 50000;
+      o.overloadReserve = steps[(steps.indexOf(cur) + 1) % steps.length];
       saveSettings(); renderMarket();
     });
     document.getElementById('mkOvMaxBtn')?.addEventListener('click', () => {
       const steps = [1, 2, 3];
-      state.settings.autoPrepOpts = Object.assign({ overloadMaxPerMarket: 1 }, state.settings.autoPrepOpts || {});
-      const cur = state.settings.autoPrepOpts.overloadMaxPerMarket ?? 1;
-      state.settings.autoPrepOpts.overloadMaxPerMarket = steps[(steps.indexOf(cur) + 1) % steps.length];
+      const o = _ensureAutoPrepOpts();
+      const cur = o.overloadMaxPerMarket ?? 1;
+      o.overloadMaxPerMarket = steps[(steps.indexOf(cur) + 1) % steps.length];
       saveSettings(); renderMarket();
     });
     body.querySelectorAll('.mk-buy').forEach(btn => {
@@ -12842,6 +12857,7 @@ function getVaultUpgradeSuggestions() {
   if (!p || !state.vaultGears || !state.vaultGears.length) return [];
   const rarRank = { common: 1, rare: 2, epic: 3, legendary: 4, mythic: 5 };
   const bestBySlot = {};
+  const usedVault = new Set();
   for (const sl of getActiveSlots()) {
     const cur = p.equip[sl.id];
     const curR = cur ? (rarRank[cur.rarity] || 0) : 0;
@@ -12849,7 +12865,7 @@ function getVaultUpgradeSuggestions() {
     let best = null, bestScore = 0;
     for (let vi = 0; vi < state.vaultGears.length; vi++) {
       const vg = state.vaultGears[vi];
-      if (!vg || (!sl.anySlot && vg.slot !== sl.id)) continue;
+      if (!vg || usedVault.has(vi) || (!sl.anySlot && vg.slot !== sl.id)) continue;
       const vR = rarRank[vg.rarity] || 0;
       const vP = calcGearPower(vg);
       let breaksSetOrUnique = false;
@@ -12867,7 +12883,7 @@ function getVaultUpgradeSuggestions() {
         if (sc > bestScore) { bestScore = sc; best = { slotId: sl.id, vaultIdx: vi, gear: vg, cur }; }
       }
     }
-    if (best) bestBySlot[sl.id] = best;
+    if (best) { bestBySlot[sl.id] = best; usedVault.add(best.vaultIdx); }
   }
   return Object.values(bestBySlot);
 }
@@ -14895,9 +14911,9 @@ document.getElementById('btnAutoAllCurses').addEventListener('click', () => {
 document.getElementById('btnCurseSelectAll').addEventListener('click', () => confirmCursesAndStartNext(true));
 document.getElementById('btnCurseConfirm').addEventListener('click', () => confirmCursesAndStartNext(false));
 document.getElementById('btnSkipRelic').addEventListener('click', () => {
-  if (state._relicAutoTimer) { clearTimeout(state._relicAutoTimer); clearInterval(state._relicAutoTimer); state._relicAutoTimer = null; }
+  if (state._relicAutoTimer) { clearTimeout(state._relicAutoTimer); state._relicAutoTimer = null; }
   document.getElementById('relicOverlay').classList.remove('show');
-  state.mode = 'play';
+  resumeNextPendingModal();
 });
 document.getElementById('btnFuseHud').addEventListener('click', openQuickFuseModal);
 document.querySelectorAll('#marketTabs .tab-btn').forEach(b => {
@@ -14957,7 +14973,7 @@ window.addEventListener('scroll', () => { if (tipEl.style.display === 'block') t
 window.onload = () => {
   resizeCanvas();
   initStartScreen();
-  Telemetry.send('session_start', { hasSave: !!_cacheGet('io_v3_run') });
+  Telemetry.send('session_start', { hasSave: !!_cacheGet(RUN_SAVE_KEY) });
 };
 </script>
 </body>
