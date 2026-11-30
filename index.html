@@ -1261,7 +1261,7 @@ html, body {
       <div class="start-hero-top">
         <div>
           <div class="start-hero-title">无限超载 <span class="start-hero-ver">V1.04 · AI娘超载版</span></div>
-          <div class="start-hero-sub" style="margin-top:4px;">22大武器(11对互斥) · 44武器组合 · 48被动组合 · 36秘宝/48共鸣 · 10异常/48元素反应 · 9套装/48暗金</div>
+          <div class="start-hero-sub" style="margin-top:4px;">8大流派 · 24武器(12对互斥)/48组合 · 48被动/48组合 · 36秘宝/48共鸣 · 16套装/48暗金 · 8异常/48反应(24双+24三)</div>
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
           <div class="tag-row">
@@ -1587,92 +1587,68 @@ const GAME_DATA = {
   ],
 
   STATUSES: {
-    burn:   { id: 'burn',   name: '灼烧',     color: '#ff6b2b', maxStacks: 8,  duration: 4.5, desc: '每0.5秒造成火焰持续伤害，可叠加8层，受异能加成；遇油/毒/冰触发强力反应' },
-    shock:  { id: 'shock',  name: '感电',     color: '#00e5ff', maxStacks: 5,  duration: 5.0, desc: '每层使目标受到全伤害+8%（雷霆套+11%），最高5层；遇潮湿/流血触发导电麻痹' },
-    freeze: { id: 'freeze', name: '冻结',     color: '#7ce8ff', maxStacks: 5,  duration: 4.5, desc: '每层减速11%，叠满5层引爆高额碎冰伤害并定身；遇破甲/虚空触发脆裂处决' },
-    sunder: { id: 'sunder', name: '破甲',     color: '#ffd166', maxStacks: 5,  duration: 6.0, desc: '每层削减15%正面重甲与基础护甲，最高5层；遇流血/冻结触发穿刺崩甲' },
-    poison: { id: 'poison', name: '剧毒',     color: '#70e000', maxStacks: 10, duration: 5.5, desc: '每0.5秒造成异能+当前生命腐蚀伤害，削减治疗60%；遇灼烧/油污引发剧毒轰燃' },
-    bleed:  { id: 'bleed',  name: '流血',     color: '#ff4d6d', maxStacks: 8,  duration: 5.0, desc: '目标移动时触发高频撕裂伤害（移速越快伤越高）；遇诅咒/感电触发血祭处决' },
-    wet:    { id: 'wet',    name: '潮湿',     color: '#38b6ff', maxStacks: 5,  duration: 5.5, desc: '每层令目标承受异常与元素反应伤害+8%，绝佳雷/冰/毒导电催化先手' },
-    oil:    { id: 'oil',    name: '油污',     color: '#d4a03e', maxStacks: 5,  duration: 6.0, desc: '每层强力减速14%，遇火即爆「燃油殉爆」，遇毒生成强腐蚀焦油' },
-    void:   { id: 'void',   name: '虚空坍缩', color: '#b84dff', maxStacks: 6,  duration: 5.0, desc: '每层使目标承受全伤+4%并削弱其攻击6%，遇火/雷/冰引发引力奇点聚怪爆破' },
-    curse:  { id: 'curse',  name: '衰变诅咒', color: '#ff2a85', maxStacks: 6,  duration: 5.5, desc: '每层令目标全伤易伤+6%、元素反应伤+12%，并彻底封锁怪物护盾回复' }
+    burn:   { id: 'burn',   name: '灼烧', color: '#ff6b2b', maxStacks: 5, duration: 4.0, desc: '每0.5秒造成持续火焰伤害，满层触发焦土殉爆' },
+    shock:  { id: 'shock',  name: '感电', color: '#4deeea', maxStacks: 5, duration: 4.0, desc: '每层使目标受到的所有伤害 +8%（雷霆链套+11%）' },
+    freeze: { id: 'freeze', name: '冻结', color: '#7ce8ff', maxStacks: 5, duration: 3.5, desc: '大幅减速，叠满触发[碎冰爆裂]并定身（旧潮湿无损并入）' },
+    sunder: { id: 'sunder', name: '破甲', color: '#ffd166', maxStacks: 5, duration: 5.0, desc: '削减护甲与正面重甲，每层额外 +6% 易伤' },
+    poison: { id: 'poison', name: '剧毒', color: '#70e000', maxStacks: 5, duration: 5.0, desc: '每0.5秒造成基于当前血量的腐蚀毒伤并削减敌方回复' },
+    bleed:  { id: 'bleed',  name: '流血', color: '#ff4d6d', maxStacks: 5, duration: 4.5, desc: '每0.4秒造成撕裂流血，敌方移速越快伤害越高' },
+    void:   { id: 'void',   name: '虚空', color: '#b84dff', maxStacks: 5, duration: 4.5, desc: '引力减速22%，每层使目标受到全伤 +4%' },
+    curse:  { id: 'curse',  name: '衰变', color: '#ff2a85', maxStacks: 5, duration: 5.0, desc: '每层使目标易伤 +6% 且抑制护盾/回血' }
   },
 
-  /* 48 组有向元素反应（参考《神界：原罪2》，先手异常 → 后手触发异常，顺序不同效果完全不同！） */
+  // 48 种元素反应 = 24 种双异常反应 + 24 种三异常终极三角共鸣（无序组合零重复）
   STATUS_REACTIONS: [
-    // 1. oil <-> burn
-    { id: 'rx_oil_burn',      first: 'oil',    trigger: 'burn',   name: '燃油殉爆',   color: '#ff5400', kind: 'blast',   mult: 2.35, rad: 230, addSt: 'burn',   addN: 2, desc: '先油后火：引爆230px高额烈焰核爆并扩散2层灼烧' },
-    { id: 'rx_burn_oil',      first: 'burn',   trigger: 'oil',    name: '焦油黑烟',   color: '#d4a03e', kind: 'smoke',   mult: 1.55, rad: 210, addSt: 'oil',    addN: 2, desc: '先火后油：生成滞留焦油黑烟，大幅减速并附加衰变与油污' },
-    // 2. wet <-> shock
-    { id: 'rx_wet_shock',     first: 'wet',    trigger: 'shock',  name: '导电麻痹',   color: '#00f0ff', kind: 'stun_ch', mult: 1.95, rad: 220, addSt: 'shock',  addN: 2, desc: '先湿后电：触发5弹射高压链雷并强制麻痹定身0.9秒' },
-    { id: 'rx_shock_wet',     first: 'shock',  trigger: 'wet',    name: '带电蒸汽云', color: '#4deeea', kind: 'cloud',   mult: 1.65, rad: 245, addSt: 'wet',    addN: 2, desc: '先电后湿：爆发245px导电蒸汽环，广域施加潮湿与感电' },
-    // 3. wet <-> freeze
-    { id: 'rx_wet_freeze',    first: 'wet',    trigger: 'freeze', name: '深寒冰封',   color: '#9ef5ff', kind: 'shatter', mult: 2.25, rad: 195, addSt: 'freeze', addN: 3, desc: '先湿后冰：瞬间深寒冻结定身1.2秒并引爆高倍碎冰震伤' },
-    { id: 'rx_freeze_wet',    first: 'freeze', trigger: 'wet',    name: '融冰洪流',   color: '#38b6ff', kind: 'push',    mult: 1.75, rad: 230, addSt: 'sunder', addN: 3, desc: '先冰后湿：化冰为高压洪流击退敌群并强制叠加3层破甲' },
-    // 4. poison <-> burn
-    { id: 'rx_poison_burn',   first: 'poison', trigger: 'burn',   name: '毒气轰燃',   color: '#9ef01a', kind: 'blast',   mult: 2.45, rad: 250, addSt: 'burn',   addN: 2, desc: '先毒后火：DOS2经典毒火连爆！引爆250px剧毒化学烈焰核爆' },
-    { id: 'rx_burn_poison',   first: 'burn',   trigger: 'poison', name: '瘟疫焦灰',   color: '#70e000', kind: 'corrupt', mult: 1.70, rad: 220, addSt: 'curse',  addN: 2, desc: '先火后毒：火焰转化为腐蚀瘟疫灰烬，广域附加2层衰变诅咒' },
-    // 5. wet <-> burn
-    { id: 'rx_wet_burn',      first: 'wet',    trigger: 'burn',   name: '灼热蒸汽爆', color: '#ff9f1c', kind: 'blast',   mult: 1.85, rad: 235, addSt: 'sunder', addN: 2, desc: '先湿后火：瞬间汽化爆发235px灼热蒸汽波并剥离2层护甲' },
-    { id: 'rx_burn_wet',      first: 'burn',   trigger: 'wet',    name: '淬火脆化',   color: '#7ce8ff', kind: 'sunder',  mult: 1.90, rad: 185, addSt: 'sunder', addN: 3, desc: '先火后湿：高温骤冷令装甲脆裂，叠加3层破甲并触发真实穿刺' },
-    // 6. freeze <-> burn
-    { id: 'rx_freeze_burn',   first: 'freeze', trigger: 'burn',   name: '融化重击',   color: '#ff6b2b', kind: 'crit',    mult: 2.50, rad: 150, addSt: 'wet',    addN: 2, desc: '先冰后火：2.5倍高温融化必定暴击重创单体并残留潮湿' },
-    { id: 'rx_burn_freeze',   first: 'burn',   trigger: 'freeze', name: '热震霜爆',   color: '#7ce8ff', kind: 'blast',   mult: 2.05, rad: 225, addSt: 'freeze', addN: 2, desc: '先火后冰：温差热震炸裂225px冰火环，范围减速并叠冻结' },
-    // 7. shock <-> burn
-    { id: 'rx_shock_burn',    first: 'shock',  trigger: 'burn',   name: '超载等离子爆',color: '#ff9f1c', kind: 'blast',   mult: 2.30, rad: 240, addSt: 'sunder', addN: 2, desc: '先电后火：电火超载引发240px等离子强震波并破甲击退' },
-    { id: 'rx_burn_shock',    first: 'burn',   trigger: 'shock',  name: '磁暴烈焰链', color: '#00e5ff', kind: 'chain',   mult: 1.95, rad: 220, addSt: 'burn',   addN: 2, desc: '先火后电：引爆6弹射炽热磁暴链雷，沿途传播灼烧' },
-    // 8. freeze <-> shock
-    { id: 'rx_freeze_shock',  first: 'freeze', trigger: 'shock',  name: '超导碎甲',   color: '#00f0ff', kind: 'sunder',  mult: 2.15, rad: 205, addSt: 'sunder', addN: 3, desc: '先冰后电：低温超导击穿护甲，施加3层破甲并无视正面重甲' },
-    { id: 'rx_shock_freeze',  first: 'shock',  trigger: 'freeze', name: '冰晶雷网',   color: '#7ce8ff', kind: 'stun_ch', mult: 1.90, rad: 220, addSt: 'freeze', addN: 2, desc: '先电后冰：释放5弹射冰雷链冻结周围敌群并定身0.8秒' },
-    // 9. bleed <-> shock
-    { id: 'rx_bleed_shock',   first: 'bleed',  trigger: 'shock',  name: '猩红电刑',   color: '#ff4d6d', kind: 'crit',    mult: 2.35, rad: 140, addSt: 'shock',  addN: 2, desc: '先血后电：血液导电触发高暴击电刑处决并回复6%最大护盾' },
-    { id: 'rx_shock_bleed',   first: 'shock',  trigger: 'bleed',  name: '高压裂伤',   color: '#ff2a85', kind: 'bleed',   mult: 1.85, rad: 200, addSt: 'bleed',  addN: 3, desc: '先电后血：高压电弧撕裂伤口，范围扩散3层高频流血' },
-    // 10. bleed <-> poison
-    { id: 'rx_bleed_poison',  first: 'bleed',  trigger: 'poison', name: '剧毒坏疽',   color: '#80ed99', kind: 'corrupt', mult: 2.10, rad: 190, addSt: 'poison', addN: 3, desc: '先血后毒：毒素顺伤口深入脏腑，叠3层剧毒并附加衰变诅咒' },
-    { id: 'rx_poison_bleed',  first: 'poison', trigger: 'bleed',  name: '腐血喷涌',   color: '#ff4d6d', kind: 'vamp',    mult: 1.95, rad: 215, addSt: 'bleed',  addN: 2, desc: '先毒后血：引爆腐血环收割并回复玩家5%生命与护盾' },
-    // 11. bleed <-> burn
-    { id: 'rx_bleed_burn',    first: 'bleed',  trigger: 'burn',   name: '焦血沸腾',   color: '#ff5400', kind: 'blast',   mult: 2.25, rad: 210, addSt: 'burn',   addN: 2, desc: '先血后火：沸腾血液引发猩红炎爆，对高移速目标伤害翻倍' },
-    { id: 'rx_burn_bleed',    first: 'burn',   trigger: 'bleed',  name: '烙铁裂创',   color: '#ff4d6d', kind: 'sunder',  mult: 2.00, rad: 165, addSt: 'sunder', addN: 3, desc: '先火后血：灼热撕裂装甲，叠加3层破甲并造成无视护甲真伤' },
-    // 12. bleed <-> freeze
-    { id: 'rx_bleed_freeze',  first: 'bleed',  trigger: 'freeze', name: '血晶穿刺',   color: '#7ce8ff', kind: 'crit',    mult: 2.30, rad: 165, addSt: 'freeze', addN: 2, desc: '先血后冰：凝固血液为致命冰刺，必定暴击并定身0.8秒' },
-    { id: 'rx_freeze_bleed',  first: 'freeze', trigger: 'bleed',  name: '冻裂失血',   color: '#ff4d6d', kind: 'bleed',   mult: 1.90, rad: 210, addSt: 'bleed',  addN: 3, desc: '先冰后血：冻脆肌体大面积龟裂，广域扩散3层撕裂流血' },
-    // 13. bleed <-> sunder
-    { id: 'rx_bleed_sunder',  first: 'bleed',  trigger: 'sunder', name: '断骨重创',   color: '#ffd166', kind: 'crit',    mult: 2.40, rad: 150, addSt: 'sunder', addN: 2, desc: '先血后破：直击露骨弱点，超高单体暴击爆发并刷新破甲' },
-    { id: 'rx_sunder_bleed',  first: 'sunder', trigger: 'bleed',  name: '破甲放血',   color: '#ff4d6d', kind: 'vamp',    mult: 2.05, rad: 195, addSt: 'bleed',  addN: 3, desc: '先破后血：无甲状态下疯狂放血，叠加3层流血并吸取护盾' },
-    // 14. oil <-> shock
-    { id: 'rx_oil_shock',     first: 'oil',    trigger: 'shock',  name: '焦油闪爆',   color: '#ffb800', kind: 'blast',   mult: 2.10, rad: 225, addSt: 'burn',   addN: 2, desc: '先油后电：电火花引燃重油，225px闪爆并转化为灼烧' },
-    { id: 'rx_shock_oil',     first: 'shock',  trigger: 'oil',    name: '静电泥沼',   color: '#d4a03e', kind: 'smoke',   mult: 1.65, rad: 220, addSt: 'oil',    addN: 2, desc: '先电后油：制造强减速静电泥沼，范围减速并弹射感电' },
-    // 15. oil <-> poison
-    { id: 'rx_oil_poison',    first: 'oil',    trigger: 'poison', name: '剧毒沥青',   color: '#70e000', kind: 'corrupt', mult: 1.85, rad: 230, addSt: 'poison', addN: 3, desc: '先油后毒：形成粘稠剧毒沥青，强减速并广域叠加3层剧毒' },
-    { id: 'rx_poison_oil',    first: 'poison', trigger: 'oil',    name: '酸蚀焦泥',   color: '#9ef01a', kind: 'sunder',  mult: 1.95, rad: 210, addSt: 'sunder', addN: 3, desc: '先毒后油：高浓度酸泥熔解护甲，叠加3层破甲与油污减速' },
-    // 16. wet <-> poison
-    { id: 'rx_wet_poison',    first: 'wet',    trigger: 'poison', name: '瘟疫稀释潮', color: '#70e000', kind: 'cloud',   mult: 1.80, rad: 255, addSt: 'poison', addN: 2, desc: '先湿后毒：剧毒随水流极速扩散255px，全场传染剧毒与潮湿' },
-    { id: 'rx_poison_wet',    first: 'poison', trigger: 'wet',    name: '酸雨冲刷',   color: '#38b6ff', kind: 'sunder',  mult: 1.95, rad: 230, addSt: 'sunder', addN: 2, desc: '先毒后湿：强酸暴雨冲刷敌阵，削减护甲并造成范围腐蚀伤' },
-    // 17. void <-> burn
-    { id: 'rx_void_burn',     first: 'void',   trigger: 'burn',   name: '恒星坍缩',   color: '#ff6b2b', kind: 'pull',    mult: 2.35, rad: 250, addSt: 'burn',   addN: 3, desc: '先虚后火：引力聚怪后引爆250px超新星火环并叠加灼烧' },
-    { id: 'rx_burn_void',     first: 'burn',   trigger: 'void',   name: '暗火吞噬',   color: '#b84dff', kind: 'vamp',    mult: 2.15, rad: 200, addSt: 'void',   addN: 2, desc: '先火后虚：吞噬火焰化为虚空能量，无视护甲并回复8%护盾' },
-    // 18. void <-> shock
-    { id: 'rx_void_shock',    first: 'void',   trigger: 'shock',  name: '奇点磁暴',   color: '#00f0ff', kind: 'pull',    mult: 2.20, rad: 245, addSt: 'shock',  addN: 2, desc: '先虚后电：强力聚怪并释放6弹射奇点高压磁暴链雷' },
-    { id: 'rx_shock_void',    first: 'shock',  trigger: 'void',   name: '相位消弹波', color: '#c77dff', kind: 'clear',   mult: 1.90, rad: 260, addSt: 'void',   addN: 2, desc: '先电后虚：扭曲电磁相位，清除260px敌方弹幕并引爆虚空震波' },
-    // 19. void <-> freeze
-    { id: 'rx_void_freeze',   first: 'void',   trigger: 'freeze', name: '绝对零域',   color: '#9ef5ff', kind: 'shatter', mult: 2.30, rad: 235, addSt: 'freeze', addN: 3, desc: '先虚后冰：空间冻结定身1.3秒并引发235px深寒空间碎裂' },
-    { id: 'rx_freeze_void',   first: 'freeze', trigger: 'void',   name: '维度碎冰',   color: '#b84dff', kind: 'pull',    mult: 2.40, rad: 220, addSt: 'sunder', addN: 3, desc: '先冰后虚：引力绞碎冰封目标，聚怪并触发3层破甲真实震伤' },
-    // 20. void <-> poison
-    { id: 'rx_void_poison',   first: 'void',   trigger: 'poison', name: '深渊毒巢',   color: '#70e000', kind: 'pull',    mult: 2.05, rad: 240, addSt: 'poison', addN: 3, desc: '先虚后毒：聚怪至毒巢中心并引爆3层高腐蚀深渊剧毒' },
-    { id: 'rx_poison_void',   first: 'poison', trigger: 'void',   name: '虚空蚀魂',   color: '#c77dff', kind: 'corrupt', mult: 2.20, rad: 205, addSt: 'curse',  addN: 3, desc: '先毒后虚：将剧毒坍缩为灵魂侵蚀，施加3层衰变诅咒' },
-    // 21. curse <-> burn
-    { id: 'rx_curse_burn',    first: 'curse',  trigger: 'burn',   name: '诅咒冥火',   color: '#ff2a85', kind: 'blast',   mult: 2.55, rad: 235, addSt: 'burn',   addN: 3, desc: '先咒后火：DOS2死灵冥火！2.55倍无视护甲冥火爆炸并封疗' },
-    { id: 'rx_burn_curse',    first: 'burn',   trigger: 'curse',  name: '业火焚魂',   color: '#ff5964', kind: 'crit',    mult: 2.40, rad: 185, addSt: 'curse',  addN: 2, desc: '先火后咒：焚烧灵魂触发必定暴击高伤并大幅削弱目标护盾' },
-    // 22. curse <-> bleed
-    { id: 'rx_curse_bleed',   first: 'curse',  trigger: 'bleed',  name: '鲜血献祭',   color: '#ff2a85', kind: 'vamp',    mult: 2.45, rad: 210, addSt: 'bleed',  addN: 3, desc: '先咒后血：DOS2血魔法献祭！高伤血爆并回复玩家7%生命与护盾' },
-    { id: 'rx_bleed_curse',   first: 'bleed',  trigger: 'curse',  name: '绝命瘟血',   color: '#ff3355', kind: 'corrupt', mult: 2.25, rad: 225, addSt: 'curse',  addN: 3, desc: '先血后咒：鲜血腐化为诅咒血雾，广域施加3层衰变诅咒' },
-    // 23. curse <-> void
-    { id: 'rx_curse_void',    first: 'curse',  trigger: 'void',   name: '终焉坍缩',   color: '#d90429', kind: 'pull',    mult: 2.70, rad: 255, addSt: 'sunder', addN: 3, desc: '先咒后虚：终极禁忌反应！强力聚怪并引爆2.7倍无视护甲坍缩' },
-    { id: 'rx_void_curse',    first: 'void',   trigger: 'curse',  name: '熵增寂灭',   color: '#c77dff', kind: 'clear',   mult: 2.45, rad: 270, addSt: 'curse',  addN: 2, desc: '先虚后咒：寂灭270px内一切敌弹并引爆高额熵增真实伤害' },
-    // 24. sunder <-> shock
-    { id: 'rx_sunder_shock',  first: 'sunder', trigger: 'shock',  name: '电磁穿甲雷', color: '#ffd166', kind: 'chain',   mult: 2.20, rad: 215, addSt: 'shock',  addN: 2, desc: '先破后电：穿透无甲防线触发6弹射暴击穿甲链雷' },
-    { id: 'rx_shock_sunder',  first: 'shock',  trigger: 'sunder', name: '过载震甲',   color: '#00e5ff', kind: 'sunder',  mult: 2.15, rad: 210, addSt: 'sunder', addN: 3, desc: '先电后破：电磁震碎210px内敌群护甲，强制叠加3层破甲与感电' }
+    // === 24 种双异常反应 ===
+    { id: 'rx2_burn_shock',    name: '超载等离子爆', req: ['burn','shock'],    kind: 'blast',   mult: 2.30, rad: 240, color: '#ff9f1c', addSt: 'sunder', addN: 2, desc: '电火超载引爆240px等离子震波并叠破甲×2' },
+    { id: 'rx2_burn_freeze',   name: '极温融化爆',   req: ['burn','freeze'],   kind: 'crit',    mult: 2.45, rad: 175, color: '#ff6b2b', addSt: 'burn',   addN: 2, desc: '冰火骤变2.45倍必定暴击重创并溅射灼烧×2' },
+    { id: 'rx2_burn_sunder',   name: '熔甲穿刺',     req: ['burn','sunder'],   kind: 'sunder',  mult: 2.05, rad: 190, color: '#ffd166', addSt: 'sunder', addN: 3, desc: '高温熔穿重甲，叠破甲×3并无视正面护甲' },
+    { id: 'rx2_burn_poison',   name: '毒气轰燃',     req: ['burn','poison'],   kind: 'blast',   mult: 2.45, rad: 250, color: '#9ef01a', addSt: 'burn',   addN: 2, desc: '引爆250px剧毒化学烈焰核爆并扩散灼烧×2' },
+    { id: 'rx2_burn_bleed',    name: '焦血沸腾',     req: ['burn','bleed'],    kind: 'blast',   mult: 2.25, rad: 215, color: '#ff5400', addSt: 'bleed',  addN: 2, desc: '沸腾血液引发猩红炎爆并扩散流血×2' },
+    { id: 'rx2_burn_void',     name: '恒星坍缩',     req: ['burn','void'],     kind: 'pull',    mult: 2.35, rad: 250, color: '#ff6b2b', addSt: 'burn',   addN: 3, desc: '引力聚怪后引爆250px超新星火环并叠灼烧×3' },
+    { id: 'rx2_burn_curse',    name: '诅咒冥火',     req: ['burn','curse'],    kind: 'blast',   mult: 2.55, rad: 235, color: '#ff2a85', addSt: 'burn',   addN: 3, desc: '2.55倍冥火爆炸，抑制回血并叠灼烧×3' },
+    { id: 'rx2_shock_freeze',  name: '极寒超导',     req: ['shock','freeze'],  kind: 'stun_ch', mult: 2.15, rad: 220, color: '#00f0ff', addSt: 'sunder', addN: 3, desc: '5弹射超导冰雷链、定身0.9s并叠破甲×3' },
+    { id: 'rx2_shock_sunder',  name: '电磁穿甲雷',   req: ['shock','sunder'],  kind: 'chain',   mult: 2.20, rad: 215, color: '#ffd166', addSt: 'sunder', addN: 2, desc: '6弹射穿甲链雷并扩散破甲×2' },
+    { id: 'rx2_shock_bleed',   name: '猩红电刑',     req: ['shock','bleed'],   kind: 'crit',    mult: 2.35, rad: 155, color: '#ff4d6d', addSt: 'bleed',  addN: 2, desc: '血液导电必暴电刑处决，回复6%护盾并叠流血×2' },
+    { id: 'rx2_shock_void',    name: '奇点磁暴',     req: ['shock','void'],    kind: 'pull',    mult: 2.25, rad: 245, color: '#00f0ff', addSt: 'shock',  addN: 2, desc: '强力聚怪并触发6弹射奇点高压磁暴链雷' },
+    { id: 'rx2_shock_curse',   name: '相位消弹雷',   req: ['shock','curse'],   kind: 'clear',   mult: 2.05, rad: 260, color: '#c77dff', addSt: 'shock',  addN: 2, desc: '清除260px敌方弹幕并释放衰变雷波' },
+    { id: 'rx2_freeze_sunder', name: '脆裂碎甲',     req: ['freeze','sunder'], kind: 'shatter', mult: 2.25, rad: 200, color: '#9ef5ff', addSt: 'sunder', addN: 3, desc: '深寒定身1.2s并震碎重甲，叠破甲×3' },
+    { id: 'rx2_freeze_poison', name: '冻瘴瘟疫',     req: ['freeze','poison'], kind: 'cloud',   mult: 1.95, rad: 245, color: '#5ce1e6', addSt: 'poison', addN: 3, desc: '爆发245px极寒毒雾环，广域减速并叠剧毒×3' },
+    { id: 'rx2_freeze_bleed',  name: '血晶穿刺',     req: ['freeze','bleed'],  kind: 'crit',    mult: 2.30, rad: 165, color: '#7ce8ff', addSt: 'bleed',  addN: 2, desc: '凝固血液化作冰刺必暴穿刺，定身0.8s' },
+    { id: 'rx2_freeze_void',   name: '绝对零域',     req: ['freeze','void'],   kind: 'shatter', mult: 2.35, rad: 235, color: '#9ef5ff', addSt: 'freeze', addN: 3, desc: '空间冻结定身1.3s并引发235px空间碎裂' },
+    { id: 'rx2_sunder_bleed',  name: '断骨重创',     req: ['sunder','bleed'],  kind: 'crit',    mult: 2.40, rad: 160, color: '#ffd166', addSt: 'bleed',  addN: 3, desc: '直击破甲弱点触发必暴重创并扩散流血×3' },
+    { id: 'rx2_sunder_void',   name: '重力崩甲',     req: ['sunder','void'],   kind: 'pull',    mult: 2.20, rad: 225, color: '#b84dff', addSt: 'sunder', addN: 3, desc: '引力碾碎护甲，聚怪并施加破甲×3' },
+    { id: 'rx2_poison_bleed',  name: '剧毒坏疽',     req: ['poison','bleed'],  kind: 'corrupt', mult: 2.15, rad: 215, color: '#80ed99', addSt: 'poison', addN: 3, desc: '毒素沿伤口深入脏腑，广域扩散剧毒×3' },
+    { id: 'rx2_poison_void',   name: '深渊毒巢',     req: ['poison','void'],   kind: 'pull',    mult: 2.10, rad: 240, color: '#70e000', addSt: 'poison', addN: 3, desc: '聚怪至毒巢中心引爆深渊剧毒×3' },
+    { id: 'rx2_poison_curse',  name: '瘟疫蚀魂',     req: ['poison','curse'],  kind: 'corrupt', mult: 2.25, rad: 225, color: '#9ef01a', addSt: 'curse',  addN: 3, desc: '剧毒衰变为灵魂侵蚀瘟疫，广域叠衰变×3' },
+    { id: 'rx2_bleed_void',    name: '暗血虹吸',     req: ['bleed','void'],    kind: 'vamp',    mult: 2.20, rad: 210, color: '#ff2a85', addSt: 'bleed',  addN: 2, desc: '虚空抽取血液爆发血环，回复5%生命与7%护盾' },
+    { id: 'rx2_bleed_curse',   name: '鲜血献祭',     req: ['bleed','curse'],   kind: 'vamp',    mult: 2.45, rad: 215, color: '#ff2a85', addSt: 'bleed',  addN: 3, desc: '血魔法献祭高伤血爆，回复6%生命与7%护盾' },
+    { id: 'rx2_void_curse',    name: '终焉坍缩',     req: ['void','curse'],    kind: 'pull',    mult: 2.70, rad: 260, color: '#d90429', addSt: 'sunder', addN: 3, desc: '强力聚怪并引爆2.7倍坍缩，叠破甲×3' },
+    // === 24 种三异常终极三角反应（每流派3组） ===
+    { id: 'rx3_superconduct_shatter', name: '绝对超导崩甲', req: ['freeze','shock','sunder'], kind: 'stun_ch', mult: 3.35, rad: 265, color: '#00f0ff', addSt: 'sunder', addN: 3, desc: '[三异常·冰雷] 7弹射超导链雷+1.2s深寒定身+破甲×3' },
+    { id: 'rx3_cryo_singularity_arc', name: '零度奇点雷暴', req: ['freeze','shock','void'],   kind: 'pull',    mult: 3.45, rad: 280, color: '#7ce8ff', addSt: 'freeze', addN: 3, desc: '[三异常·冰雷] 引力聚怪冻结并释放7弹射零度雷暴' },
+    { id: 'rx3_storm_entropy',        name: '极寒熵增雷狱', req: ['freeze','shock','curse'],  kind: 'shatter', mult: 3.40, rad: 275, color: '#4deeea', addSt: 'curse',  addN: 2, desc: '[三异常·冰雷] 冻结雷狱爆发275px碎冰真伤并叠衰变×2' },
+    { id: 'rx3_supernova_collapse',   name: '寂灭超新星',   req: ['void','curse','burn'],     kind: 'pull',    mult: 3.75, rad: 295, color: '#ff2a85', addSt: 'burn',   addN: 3, desc: '[三异常·虚空] 终极聚怪引爆295px超新星冥火核爆' },
+    { id: 'rx3_phase_annihilation',   name: '相位寂灭清屏', req: ['void','curse','shock'],    kind: 'clear',   mult: 3.50, rad: 330, color: '#c77dff', addSt: 'void',   addN: 3, desc: '[三异常·虚空] 清空330px内一切敌弹并释放虚空磁暴' },
+    { id: 'rx3_zero_dimension',       name: '零维终焉冻结', req: ['void','curse','freeze'],   kind: 'shatter', mult: 3.60, rad: 285, color: '#9ef5ff', addSt: 'curse',  addN: 3, desc: '[三异常·虚空] 空间定身1.5s并引爆零维碎冰坍缩' },
+    { id: 'rx3_plague_sacrifice',     name: '猩红瘟疫大祭', req: ['poison','bleed','curse'],  kind: 'vamp',    mult: 3.55, rad: 275, color: '#9ef01a', addSt: 'poison', addN: 3, desc: '[三异常·毒血] 瘟疫血祭核爆，回8%生命护盾并叠剧毒×3' },
+    { id: 'rx3_abyssal_necrosis',     name: '深渊腐血吞噬', req: ['poison','bleed','void'],   kind: 'pull',    mult: 3.45, rad: 270, color: '#80ed99', addSt: 'poison', addN: 3, desc: '[三异常·毒血] 聚怪引发深渊坏疽吞噬，叠剧毒×3' },
+    { id: 'rx3_blight_hellfire',      name: '凋零冥火毒爆', req: ['poison','burn','curse'],   kind: 'blast',   mult: 3.65, rad: 285, color: '#70e000', addSt: 'curse',  addN: 3, desc: '[三异常·毒血] 毒火衰变三连殉爆并扩散衰变×3' },
+    { id: 'rx3_plasma_overload',      name: '等离子穿甲核爆',req: ['burn','shock','sunder'],  kind: 'blast',   mult: 3.50, rad: 280, color: '#ff6b2b', addSt: 'sunder', addN: 3, desc: '[三异常·烈焰] 280px超载等离子核爆击穿重甲' },
+    { id: 'rx3_tri_element_nova',     name: '三相元素超新星',req: ['burn','freeze','shock'],  kind: 'blast',   mult: 3.60, rad: 290, color: '#ff9f1c', addSt: 'burn',   addN: 3, desc: '[三异常·烈焰] 冰火雷三相共鸣引爆290px全元素新星' },
+    { id: 'rx3_toxic_starfall',       name: '剧毒恒星轰燃', req: ['burn','poison','void'],    kind: 'pull',    mult: 3.55, rad: 285, color: '#ff5400', addSt: 'burn',   addN: 3, desc: '[三异常·烈焰] 聚怪降下剧毒恒星轰燃并叠灼烧×3' },
+    { id: 'rx3_blood_hellfire',       name: '业火血祭狂爆', req: ['bleed','burn','curse'],    kind: 'vamp',    mult: 3.70, rad: 265, color: '#ff1e56', addSt: 'bleed',  addN: 3, desc: '[三异常·爆血] 燃烧猩红之血3.7倍血爆，回8%生命护盾' },
+    { id: 'rx3_execution_ritual',     name: '断骨献祭处决', req: ['bleed','sunder','curse'],  kind: 'crit',    mult: 3.85, rad: 210, color: '#ff3355', addSt: 'bleed',  addN: 3, desc: '[三异常·爆血] 必暴断骨血祭处决并扩散流血×3' },
+    { id: 'rx3_crimson_singularity',  name: '猩红磁暴血涡', req: ['bleed','shock','void'],    kind: 'pull',    mult: 3.45, rad: 270, color: '#ff4d6d', addSt: 'bleed',  addN: 3, desc: '[三异常·爆血] 聚怪血涡引爆电刑吸血震荡，回7%护盾' },
+    { id: 'rx3_orbital_meltdown',     name: '轨道熔甲坍缩', req: ['sunder','void','burn'],    kind: 'sunder',  mult: 3.65, rad: 275, color: '#ffd166', addSt: 'sunder', addN: 4, desc: '[三异常·重炮] 熔解重甲引发引力穿刺核爆，叠破甲×4' },
+    { id: 'rx3_dimensional_shatter',  name: '维度碎甲穿刺', req: ['sunder','freeze','void'],  kind: 'crit',    mult: 3.70, rad: 220, color: '#b84dff', addSt: 'sunder', addN: 3, desc: '[三异常·重炮] 维度定身并触发必暴无视正面重甲穿刺' },
+    { id: 'rx3_emp_armor_break',      name: '电磁衰变破防', req: ['sunder','shock','curse'],  kind: 'chain',   mult: 3.40, rad: 255, color: '#ffe66d', addSt: 'sunder', addN: 3, desc: '[三异常·重炮] 7弹射破防电磁链雷彻底压制护盾' },
+    { id: 'rx3_thorns_counter',       name: '荆棘电刑反震', req: ['sunder','bleed','shock'],  kind: 'push',    mult: 3.30, rad: 260, color: '#00ff9d', addSt: 'bleed',  addN: 3, desc: '[三异常·反伤] 强力击退周围敌群并引爆荆棘电刑反震' },
+    { id: 'rx3_frost_spike_revenge',  name: '寒刺血晶反冲', req: ['freeze','bleed','sunder'], kind: 'shatter', mult: 3.35, rad: 245, color: '#7ce8ff', addSt: 'sunder', addN: 3, desc: '[三异常·反伤] 冻结击退并爆裂血晶冰刺反冲' },
+    { id: 'rx3_aegis_null_field',     name: '圣盾虚空清弹域',req: ['void','sunder','curse'],  kind: 'clear',   mult: 3.45, rad: 310, color: '#00ffd5', addSt: 'sunder', addN: 3, desc: '[三异常·反伤] 清空310px敌弹并回复10%最大护盾' },
+    { id: 'rx3_overcrit_barrage',     name: '炽血雷暴连斩', req: ['burn','bleed','shock'],    kind: 'crit',    mult: 3.60, rad: 225, color: '#ff7ab6', addSt: 'bleed',  addN: 2, desc: '[三异常·极速] 必暴连斩爆发并触发5弹射追击链雷' },
+    { id: 'rx3_thermal_shatter',      name: '热震碎甲暴击', req: ['burn','freeze','sunder'],  kind: 'crit',    mult: 3.65, rad: 230, color: '#ff9f1c', addSt: 'sunder', addN: 3, desc: '[三异常·极速] 温差热震必定暴击击穿重甲' },
+    { id: 'rx3_cryo_acid_chain',      name: '冰酸高压链爆', req: ['poison','shock','freeze'], kind: 'chain',   mult: 3.35, rad: 260, color: '#5ce1e6', addSt: 'poison', addN: 3, desc: '[三异常·极速] 6弹射冰酸高压链雷扩散减速与剧毒' }
   ],
 
   ENEMY_SKILLS: {
@@ -2164,6 +2140,47 @@ const GAME_DATA = {
         { id: 'quasar_core', name: '类星体坍缩弹', desc: '穿透上限+4且命中高概率生成小型聚怪黑洞', addTags: [] }
       ]
     }
+,
+    aegis_hammer: {
+      id: 'aegis_hammer', name: '圣盾脉冲锤', icon: '🛡', color: '#00ff9d',
+      tags: ['近战', '范围'], cd: 0.95, baseDmg: 48, radius: 195, range: 360,
+      desc: '近身砸出脉冲反震波叠[破甲]+[感电]并回6%护盾；受击自动免费反击(0.9s冷却)',
+      lv3: [
+        { id: 'ah_thorns',     name: '荆棘反震波', desc: '反击伤害+65%并附加2层流血', addTags: [] },
+        { id: 'ah_ward',       name: '圣盾清弹环', desc: '锤击清除180px敌弹，每清1弹回0.8%护盾', addTags: [] },
+        { id: 'ah_shock_slam', name: '感电震地',   desc: '附加2层感电并触发3弹射链雷', addTags: ['连锁'] }
+      ],
+      lv6: [
+        { id: 'ah_blood_shield', name: '血盾转换', desc: '消耗3%当前生命换取3倍等额护盾并触发血爆反伤', addTags: [] },
+        { id: 'ah_reflect_nova', name: '全向弹反波', desc: '受击反击CD降至0.45s，伤害+45%且击退敌群', addTags: [] },
+        { id: 'ah_gravity_slam', name: '聚怪重锤', desc: '锤击将260px内敌人拉至身周并定身0.6s', addTags: [] }
+      ],
+      lv9: [
+        { id: 'ah_omega_aegis',   name: 'Ω 圣盾神域', desc: '锤击范围+45%，受击触发280px反伤震爆+1.5s减伤评级+60', addTags: [] },
+        { id: 'ah_omega_blood',   name: 'Ω 血狱重锤', desc: '最大生命转为高额反震伤害，锤击必叠流血并血爆回血', addTags: [] },
+        { id: 'ah_omega_counter', name: 'Ω 终极弹反', desc: '格挡/闪避/受击均触发双重脉冲锤并缩减15%组合CD', addTags: [] }
+      ]
+    },
+    singularity_cannon: {
+      id: 'singularity_cannon', name: '奇点裂解炮', icon: '❂', color: '#b84dff',
+      tags: ['射线', '范围'], cd: 1.55, baseDmg: 76, radius: 175, range: 740,
+      desc: '发射贯通虚空裂解光束，在目标点留下微型引力奇点聚怪并叠[虚空]+[破甲]',
+      lv3: [
+        { id: 'sc_curse_core', name: '衰变裂核',   desc: '奇点持续附加衰变与虚空', addTags: [] },
+        { id: 'sc_ap_beam',    name: '贯甲重射线', desc: '光束无视50%重甲并叠3层破甲', addTags: [] },
+        { id: 'sc_cryo_well',  name: '零度奇点',   desc: '奇点持续叠加冻结，引爆碎冰伤+45%', addTags: [] }
+      ],
+      lv6: [
+        { id: 'sc_twin_rift',     name: '双生奇点', desc: '光束首尾各生成奇点并拉出虚空电弧', addTags: ['连锁'] },
+        { id: 'sc_fission_burst', name: '裂变二爆', desc: '奇点结束时引爆240px虚空裂变波并清空敌弹', addTags: [] },
+        { id: 'sc_siege_lock',    name: '重炮架设', desc: '静止>0.8s时冷却-35%、光束伤害+55%', addTags: [] }
+      ],
+      lv9: [
+        { id: 'sc_omega_collapse',   name: 'Ω 终焉奇点炮', desc: '伤害x2.1，奇点强制触发目标三异常反应', addTags: [] },
+        { id: 'sc_omega_prism',      name: 'Ω 虚空折射炮', desc: '主光束命中后向3名高血敌人折射次级裂解束', addTags: [] },
+        { id: 'sc_omega_annihilate', name: 'Ω 熵增寂灭炮', desc: '奇点坍缩清除全屏弹幕并按清弹数大幅增伤', addTags: [] }
+      ]
+    }
   },
 
   AFFIX_POOL: [
@@ -2207,111 +2224,161 @@ const GAME_DATA = {
   ],
 
   SETS: {
-    thunder_chain: {
-      id: 'thunder_chain', name: '雷霆链套', color: '#00e5ff',
-      p2: '2件：暴击附加感电，感电增伤效果提升',
-      p4: '4件：暴击或[连锁]命中35%触发全屏雷链并减冲刺CD，感电/潮湿系元素反应伤+25%',
-      p6: '6件：全屏雷链必暴且附带破甲，击杀极小概率触发[六件终极融合]'
-    },
-    berserk_leech: {
-      id: 'berserk_leech', name: '血战壁垒套', color: '#ff3355',
-      p2: '2件：每秒回血+1.8%、攻击吸血+1.5%、减伤评级+25，已损生命转为增伤与减伤',
-      p4: '4件：击杀叠火力(上限40)并回护盾，受击触发血爆反伤',
-      p6: '6件：全攻击附加流血、无视30%护甲且致命伤触发1次免死护盾(30s冷却)+六件融合'
-    },
-    mech_swarm: {
-      id: 'mech_swarm', name: '机械海套', color: '#ffb800',
-      p2: '2件：所有[召唤]上限+2，召唤物暴伤+25%并附加剧毒',
-      p4: '4件：每攻击5次生成高爆无人机，召唤与炮台伤害+45%',
-      p6: '6件：召唤命中引爆剧毒感电脉冲，每座炮台额外+12减伤评级+六件融合'
-    },
-    spacetime_gravity: {
-      id: 'spacetime_gravity', name: '时空引力套', color: '#b84dff',
-      p2: '2件：所有[范围]+28%，异能提供额外冷却与冻结效率',
-      p4: '4件：冲刺起点生成坍缩黑洞，碎冰伤害+65%，虚空/冰霜系元素反应伤+30%',
-      p6: '6件：奇点范围+35%且附带全元素异常，击杀极小概率触发[六件终极融合]'
-    },
+    // ① 反伤反击流（2套）
     aegis_regen: {
       id: 'aegis_regen', name: '圣盾再生套', color: '#00ff9d',
       p2: '2件：每秒回复2.2%最大生命与2.0%最大护盾，全局减伤评级+20',
-      p4: '4件：每2.5秒将高额回复转为过载生命震波（随最大生命与异能成长）',
-      p6: '6件：每秒生命/护盾恢复效率再+40%，受击低盾触发3秒圣盾反推+六件融合'
+      p4: '4件：每2.5秒将高额回复转为过载生命反震波（随最大生命与异能成长）',
+      p6: '6件：每秒生命/护盾回复效率+40%，受击低盾触发3秒圣盾反推清弹+六件融合'
     },
+    thorns_bulwark: {
+      id: 'thorns_bulwark', name: '荆棘反震套', color: '#38f9d7',
+      p2: '2件：受击或闪避释放180px荆棘刺环反伤并叠[破甲]',
+      p4: '4件：受击后3秒内减伤评级转反伤倍率+80%并清除160px敌弹',
+      p6: '6件：每承受3次攻击自动释放全向破甲反击风暴(附感电+流血)+六件融合'
+    },
+    // ② 冰雷超导反应流（2套）
+    thunder_chain: {
+      id: 'thunder_chain', name: '雷霆链套', color: '#00e5ff',
+      p2: '2件：暴击附加感电，感电每层易伤提至+11%',
+      p4: '4件：暴击或[连锁]命中35%触发全屏雷链并减冲刺CD，冰雷反应伤+25%',
+      p6: '6件：全屏雷链必暴且附带破甲，命中冻结目标直接引爆碎冰+六件融合'
+    },
+    frost_superconduct: {
+      id: 'frost_superconduct', name: '永冬超导套', color: '#7ce8ff',
+      p2: '2件：冻结引爆门槛降至4层，碎冰同时附加2层[感电]',
+      p4: '4件：触发碎冰或冰雷反应时释放5弹射超导冰雷并定身0.6s',
+      p6: '6件：场上每名冻结/感电敌人缩减冰雷反应CD 4%(上限-40%)+六件融合'
+    },
+    // ③ 虚空裂变反应流（2套）
+    spacetime_gravity: {
+      id: 'spacetime_gravity', name: '时空引力套', color: '#b84dff',
+      p2: '2件：所有[范围]+28%，异能提供额外冷却与冻结效率',
+      p4: '4件：冲刺起点生成坍缩黑洞叠[虚空]，虚空/冰系反应伤+30%',
+      p6: '6件：奇点范围+35%且每秒向黑洞内目标附加随机核心异常+六件融合'
+    },
+    entropy_fission: {
+      id: 'entropy_fission', name: '熵增裂变套', color: '#d896ff',
+      p2: '2件：触发双异常反应时50%概率额外附加[虚空]或[衰变]',
+      p4: '4件：触发三异常反应时生成微型奇点聚怪并清空220px敌弹',
+      p6: '6件：三异常反应伤害+28%，每第2次三异常免费缩减全组合CD 1.5s+六件融合'
+    },
+    // ④ 毒血瘟疫引爆流（2套）
+    mech_swarm: {
+      id: 'mech_swarm', name: '机械海套', color: '#ffb800',
+      p2: '2件：所有[召唤]上限+2，召唤物命中必定附加[剧毒]与[流血]',
+      p4: '4件：每攻击5次生成高爆生化无人机，召唤与炮台伤害+45%',
+      p6: '6件：召唤命中引爆剧毒感电脉冲，每座炮台+12减伤评级+六件融合'
+    },
+    plague_catalyst: {
+      id: 'plague_catalyst', name: '瘟疫触媒套', color: '#70e000',
+      p2: '2件：[剧毒]/[流血]叠满上限时立即结算1次腐蚀爆发伤害',
+      p4: '4件：带毒/流血敌人死亡时将层数传染给240px内3名敌人',
+      p6: '6件：敌人带≥3种异常时每1.8s自动触发瘟疫触媒引爆+六件融合'
+    },
+    // ⑤ 烈焰焦土引爆流（2套）
     crimson_inferno: {
       id: 'crimson_inferno', name: '灾厄元素套', color: '#ff6b2b',
       p2: '2件：全异常伤害+30%，敌人每带1种异常受到全伤额外+5%',
-      p4: '4件：每3秒引爆「元素坍缩」，全元素反应伤害+35%、反应目标上限+4',
-      p6: '6件：全异常上限+3、反应目标上限再+6、反应冷却-25%且范围+30%+六件融合'
+      p4: '4件：每3秒引爆「元素坍缩」，全元素反应伤+35%、反应目标上限+4',
+      p6: '6件：全异常上限+3、反应CD-25%、反应范围+30%+六件融合'
     },
+    scorched_earth: {
+      id: 'scorched_earth', name: '焦土烈焰套', color: '#ff5400',
+      p2: '2件：[灼烧]叠满上限自动触发200px焦土殉爆',
+      p4: '4件：移动每220px在路径留下3秒焦土烈焰带持续叠[灼烧]',
+      p6: '6件：火系反应命中立即额外引爆240px内全部灼烧层数+六件融合'
+    },
+    // ⑥ 极速多暴弹道流（2套）
     quantum_overclock: {
-      id: 'quantum_overclock', name: '量子超频套', color: '#38b6ff',
-      p2: '2件：冷却评级+45、攻速评级+35、全三围+8%',
-      p4: '4件：全范围+25%、[弹道]+1、[连锁]+1、独立全伤+18%',
-      p6: '6件：暴伤评级+70、冷却评级+55、减伤评级+30+六件融合'
+      id: 'quantum_overclock', name: '量子超频套', color: '#00f0ff',
+      p2: '2件：冷却评级+45，攻速评级+35，全三围+8%',
+      p4: '4件：[弹道]+1、[连锁]+1，每第6次攻击分裂3枚追踪量子弹',
+      p6: '6件：暴伤评级+70、冷却评级+55、暴击缩减冲刺与技能CD+六件融合'
     },
     void_reaper: {
-      id: 'void_reaper', name: '虚空收割套', color: '#ff2a85',
-      p2: '2件：暴击评级+35、暴伤评级+55，攻击附加流血与破甲',
-      p4: '4件：闪避评级+40、攻速评级+30，独立全伤+20%',
-      p6: '6件：暴伤评级+90、吸血+2.5%、独立全伤+15%+六件融合'
+      id: 'void_reaper', name: '虚空收割套', color: '#c77dff',
+      p2: '2件：暴击评级+35，暴伤评级+55，攻击附加[流血]与[破甲]',
+      p4: '4件：闪避评级+40，多重暴击(≥2阶)额外贯穿释放虚空刃波',
+      p6: '6件：暴伤评级+90，全攻击吸血+2.5%，击杀刷新冲刺冷却+六件融合'
     },
+    // ⑦ 重炮穿甲射线流（2套）
     stellar_prism: {
-      id: 'stellar_prism', name: '星辉棱镜套', color: '#ffe66d',
-      p2: '2件：[射线]伤害+35%、异能+12%、异常伤害+35%',
-      p4: '4件：护盾上限+35%、减伤评级+35、独立全伤+16%',
-      p6: '6件：全三围+15%、[连锁]+2、全范围+35%+六件融合'
+      id: 'stellar_prism', name: '星辉棱镜套', color: '#ffd166',
+      p2: '2件：[射线]伤害+35%，异能+12%，全异常伤+35%',
+      p4: '4件：护盾上限+35%，命中满层[破甲]目标无视正面重甲并增伤+16%',
+      p6: '6件：全三围+15%，[连锁]+2，[范围]+35%+六件融合'
+    },
+    orbital_siege: {
+      id: 'orbital_siege', name: '天基重炮套', color: '#ffe66d',
+      p2: '2件：静止>0.8秒进入架炮态：直伤+22%、护甲穿透+18%',
+      p4: '4件：每第4次暴击在目标处呼唤天基穿甲炮击并叠[破甲]×3',
+      p6: '6件：架炮态减伤评级+50且重炮/射线伤害独立提升+15%+六件融合'
+    },
+    // ⑧ 爆血流（2套）
+    berserk_leech: {
+      id: 'berserk_leech', name: '血战壁垒套', color: '#ff3355',
+      p2: '2件：每秒回血+1.8%、吸血+1.5%、减伤评级+25，已损生命转增伤与减伤',
+      p4: '4件：击杀叠火力(上限40)并回护盾，受击触发猩红血爆反伤',
+      p6: '6件：全攻击附加流血、无视30%护甲且致命伤触发免死护盾(30s冷却)+六件融合'
+    },
+    blood_sacrifice: {
+      id: 'blood_sacrifice', name: '血狱献祭套', color: '#ff1e56',
+      p2: '2件：最大生命+20%；主动耗血或受击掉血时回复等额50%护盾',
+      p4: '4件：每累计损失或消耗20%最大生命，自动引爆250px猩红血爆叠[流血]',
+      p6: '6件：每2500最大生命转化为+1.5%独立全伤(上限+45%)且吸血上限+2%+六件融合'
     }
   },
 
   MYTHIC_ITEMS: [
-    { id: 'm_zeus_core',     slot: 'core',   set: 'thunder_chain',     name: '宙斯超导核心',   uniqueId: 'u_zeus',       uniqueDesc: '唯一：感电目标叠满5层时自动降下天罚雷暴，造成320%异能伤害' },
-    { id: 'm_blood_core',    slot: 'core',   set: 'berserk_leech',     name: '猩红超载核心',   uniqueId: 'u_blood',      uniqueDesc: '唯一：吸血溢出时转化为护盾(受最大护盾上限加成)，有护盾时暴伤评级+45' },
-    { id: 'm_hive_chip',     slot: 'chip',   set: 'mech_swarm',        name: '蜂巢母体芯片',   uniqueId: 'u_hive',       uniqueDesc: '唯一：每存在1个[召唤]单位，全武器攻速+9%且暴击率+4%' },
-    { id: 'm_chrono_eng',    slot: 'engine', set: 'spacetime_gravity', name: '奇点跃迁引擎',   uniqueId: 'u_chrono',     uniqueDesc: '唯一：冲刺冷却-40%，冲刺结束后2.5秒内必定暴击且移速+40%' },
-    { id: 'm_storm_chip',    slot: 'chip',   set: 'thunder_chain',     name: '磁暴过载芯片',   uniqueId: 'u_storm',      uniqueDesc: '唯一：每10点迅捷使所有[连锁]额外+1弹射与+15%感电伤害' },
-    { id: 'm_titan_arm',     slot: 'armor',  set: 'berserk_leech',     name: '不灭荆棘装甲',   uniqueId: 'u_titan',      uniqueDesc: '唯一：将35%闪避转为暴击率；闪避成功时释放全向破甲飞刃' },
-    { id: 'm_omni_arm',      slot: 'armor',  set: 'spacetime_gravity', name: '星界视界模块',   uniqueId: 'u_omni',       uniqueDesc: '唯一：异能的35%同步转化为火力，所有异常持续时间+60%' },
-    { id: 'm_drone_eng',     slot: 'engine', set: 'mech_swarm',        name: '自律舰队引擎',   uniqueId: 'u_drone',      uniqueDesc: '唯一：移动时每1.8秒自动投放1枚追踪蜂群并强化所有[射线]伤害+35%' },
-    { id: 'm_kamikaze_chip', slot: 'chip',   set: 'mech_swarm',        name: '自爆协议芯片',   uniqueId: 'u_kamikaze',   uniqueDesc: '唯一：所有[召唤]单位转为高爆自爆单位，爆炸范围+45%、伤害翻倍并叠加灼烧破甲' },
-    { id: 'm_overcrit_core', slot: 'core',   set: 'thunder_chain',     name: '超临界真伤核心', uniqueId: 'u_overcrit',   uniqueDesc: '唯一：配合多重暴击，超过100%的溢出暴击率每1%额外附加0.8%基础伤害的真实伤害' },
-    { id: 'm_turret_eng',    slot: 'engine', set: 'spacetime_gravity', name: '静止奇点引擎',   uniqueId: 'u_standstill', uniqueDesc: '唯一：停止移动每秒叠+12%全伤与+7%攻速(最高5层)，移动后保留1.5秒并释放冲击波' },
-    { id: 'm_xp_missile',    slot: 'chip',   set: 'mech_swarm',        name: '晶体弹药库芯片', uniqueId: 'u_xp_missile', uniqueDesc: '唯一：每拾取1枚经验晶体自动发射2枚追踪高能飞弹，经验吸附范围+80%' },
-    { id: 'm_hp_to_fp_arm',  slot: 'armor',  set: 'berserk_leech',     name: '血肉熔炉装甲',   uniqueId: 'u_hp_to_fp',   uniqueDesc: '唯一：每10点最大生命转化为+2火力与+1异能；受击时瞬间回复18%已损生命(4秒冷却)' },
-    { id: 'm_status_cdr',    slot: 'core',   set: 'spacetime_gravity', name: '熵增共振核心',   uniqueId: 'u_status_cdr', uniqueDesc: '唯一：场上每存在1名异常状态敌人，冷却缩减+1.2%(最高+22%)且异常伤害+4%(最高+60%)' },
-    { id: 'm_void_mirror',   slot: 'core',   set: 'spacetime_gravity', name: '虚空回响核心',   uniqueId: 'u_void_mirror',uniqueDesc: '唯一：每第3次触发组合技时免费双重施放一次（威力65%）' },
-    { id: 'm_reaper_chip',   slot: 'chip',   set: 'berserk_leech',     name: '死神收割芯片',   uniqueId: 'u_reaper_chip',uniqueDesc: '唯一：击杀精英或斩杀敌人回复15%护盾，并令下次攻击必定暴击' },
-    { id: 'm_volt_eng',      slot: 'engine', set: 'thunder_chain',     name: '超导步频引擎',   uniqueId: 'u_volt_eng',   uniqueDesc: '唯一：每移动260像素自动向最近敌人释放一道3弹射感电电弧弧' },
-    { id: 'm_swarm_arm',     slot: 'armor',  set: 'mech_swarm',        name: '纳米蜂盾装甲',   uniqueId: 'u_swarm_arm',  uniqueDesc: '唯一：受击时消耗12护盾自动召唤3架自爆反击蜂群（2秒冷却）' },
-    { id: 'm_prism_core',    slot: 'core',   set: 'thunder_chain',     name: '星棱共振核心',   uniqueId: 'u_prism_core', uniqueDesc: '唯一：所有[射线]与[连锁]伤害+28%，命中冻结目标直接引爆碎冰' },
-    { id: 'm_alch_chip',     slot: 'chip',   set: 'spacetime_gravity', name: '炼金奇点芯片',   uniqueId: 'u_alch_chip',  uniqueDesc: '唯一：黑市消耗品与属性书收益+35%，每次进入黑市免费获赠+3随机三围' },
-    { id: 'm_venom_core',    slot: 'core',   set: 'mech_swarm',        name: '蚀骨毒核',       uniqueId: 'u_venom_core', uniqueDesc: '唯一：全攻击附加剧毒，剧毒目标死亡引发剧毒新星传染周围敌人' },
-    { id: 'm_bleed_blade',   slot: 'core',   set: 'berserk_leech',     name: '猩红锯齿核心',   uniqueId: 'u_bleed_core', uniqueDesc: '唯一：暴击必定叠加2层流血，流血目标移动伤害翻倍并回复玩家生命' },
-    { id: 'm_combo_eng',     slot: 'engine', set: 'thunder_chain',     name: '羁绊共振引擎',   uniqueId: 'u_combo_eng',  uniqueDesc: '唯一：每激活1个武器/被动组合技，全武器伤害+6%且组合技冷却-15%' },
-    { id: 'm_fusion_arm',    slot: 'armor',  set: 'spacetime_gravity', name: '奇点融合装甲',   uniqueId: 'u_fusion_arm', uniqueDesc: '唯一：大幅提升六件套终极融合触发率，且每件暗金提供+5%最大护盾上限' },
-    { id: 'm_bulwark_arm',   slot: 'armor',  set: 'berserk_leech',     name: '不朽壁垒装甲',   uniqueId: 'u_bulwark',    uniqueDesc: '唯一：全局减伤评级+45，每次受击额外+20减伤评级持续3秒(最高叠3层)' },
     { id: 'm_sanctuary_eng', slot: 'engine', set: 'aegis_regen',       name: '圣域相位引擎',   uniqueId: 'u_sanctuary',  uniqueDesc: '唯一：冲刺后展开3秒圣域力场（减伤评级+50且每秒回复4%最大生命与护盾）' },
     { id: 'm_regen_heart',   slot: 'core',   set: 'aegis_regen',       name: '永生再生核心',   uniqueId: 'u_regen_heart',uniqueDesc: '唯一：每秒额外回复3.0%最大生命；生命>70%时全武器伤害+22%' },
     { id: 'm_aegis_prism',   slot: 'armor',  set: 'aegis_regen',       name: '相变圣盾装甲',   uniqueId: 'u_aegis_prism',uniqueDesc: '唯一：每秒额外回复3.0%最大护盾；持有护盾时每2秒向周围释放脉冲震荡' },
-    { id: 'm_phoenix_eng',   slot: 'engine', set: 'aegis_regen',       name: '不死鸟再生引擎', uniqueId: 'u_phoenix_eng',uniqueDesc: '唯一：生命低于50%时每秒回血效率翻倍，冲刺立即回复10%最大生命' },
+    { id: 'm_status_cdr',    slot: 'core',   set: 'thorns_bulwark', name: '熵增共振核心',   uniqueId: 'u_status_cdr', uniqueDesc: '唯一：场上每存在1名异常状态敌人，冷却缩减+1.2%(最高+22%)且异常伤害+4%(最高+60%)' },
+    { id: 'm_swarm_arm',     slot: 'armor',  set: 'thorns_bulwark',        name: '纳米蜂盾装甲',   uniqueId: 'u_swarm_arm',  uniqueDesc: '唯一：受击时消耗12护盾自动召唤3架自爆反击蜂群（2秒冷却）' },
+    { id: 'm_alch_chip',     slot: 'chip',   set: 'thorns_bulwark', name: '炼金奇点芯片',   uniqueId: 'u_alch_chip',  uniqueDesc: '唯一：黑市消耗品与属性书收益+35%，每次进入黑市免费获赠+3随机三围' },
+    { id: 'm_zeus_core',     slot: 'core',   set: 'thunder_chain',     name: '宙斯超导核心',   uniqueId: 'u_zeus',       uniqueDesc: '唯一：感电目标叠满5层时自动降下天罚雷暴，造成320%异能伤害' },
+    { id: 'm_storm_chip',    slot: 'chip',   set: 'thunder_chain',     name: '磁暴过载芯片',   uniqueId: 'u_storm',      uniqueDesc: '唯一：每10点迅捷使所有[连锁]额外+1弹射与+15%感电伤害' },
+    { id: 'm_overcrit_core', slot: 'core',   set: 'thunder_chain',     name: '超临界真伤核心', uniqueId: 'u_overcrit',   uniqueDesc: '唯一：配合多重暴击，超过100%的溢出暴击率每1%额外附加0.8%基础伤害的真实伤害' },
+    { id: 'm_volt_eng',      slot: 'engine', set: 'frost_superconduct',     name: '超导步频引擎',   uniqueId: 'u_volt_eng',   uniqueDesc: '唯一：每移动260像素自动向最近敌人释放一道3弹射感电电弧弧' },
+    { id: 'm_fusion_arm',    slot: 'armor',  set: 'frost_superconduct', name: '奇点融合装甲',   uniqueId: 'u_fusion_arm', uniqueDesc: '唯一：大幅提升六件套终极融合触发率，且每件暗金提供+5%最大护盾上限' },
+    { id: 'm_bulwark_arm',   slot: 'armor',  set: 'frost_superconduct',     name: '不朽壁垒装甲',   uniqueId: 'u_bulwark',    uniqueDesc: '唯一：全局减伤评级+45，每次受击额外+20减伤评级持续3秒(最高叠3层)' },
+    { id: 'm_chrono_eng',    slot: 'engine', set: 'spacetime_gravity', name: '奇点跃迁引擎',   uniqueId: 'u_chrono',     uniqueDesc: '唯一：冲刺冷却-40%，冲刺结束后2.5秒内必定暴击且移速+40%' },
+    { id: 'm_omni_arm',      slot: 'armor',  set: 'spacetime_gravity', name: '星界视界模块',   uniqueId: 'u_omni',       uniqueDesc: '唯一：异能的35%同步转化为火力，所有异常持续时间+60%' },
+    { id: 'm_turret_eng',    slot: 'engine', set: 'spacetime_gravity', name: '静止奇点引擎',   uniqueId: 'u_standstill', uniqueDesc: '唯一：停止移动每秒叠+12%全伤与+7%攻速(最高5层)，移动后保留1.5秒并释放冲击波' },
+    { id: 'm_void_mirror',   slot: 'core',   set: 'entropy_fission', name: '虚空回响核心',   uniqueId: 'u_void_mirror',uniqueDesc: '唯一：每第3次触发组合技时免费双重施放一次（威力65%）' },
+    { id: 'm_combo_eng',     slot: 'engine', set: 'entropy_fission',     name: '羁绊共振引擎',   uniqueId: 'u_combo_eng',  uniqueDesc: '唯一：每激活1个武器/被动组合技，全武器伤害+6%且组合技冷却-15%' },
+    { id: 'm_phoenix_eng',   slot: 'engine', set: 'entropy_fission',       name: '不死鸟再生引擎', uniqueId: 'u_phoenix_eng',uniqueDesc: '唯一：生命低于50%时每秒回血效率翻倍，冲刺立即回复10%最大生命' },
+    { id: 'm_hive_chip',     slot: 'chip',   set: 'mech_swarm',        name: '蜂巢母体芯片',   uniqueId: 'u_hive',       uniqueDesc: '唯一：每存在1个[召唤]单位，全武器攻速+9%且暴击率+4%' },
+    { id: 'm_drone_eng',     slot: 'engine', set: 'mech_swarm',        name: '自律舰队引擎',   uniqueId: 'u_drone',      uniqueDesc: '唯一：移动时每1.8秒自动投放1枚追踪蜂群并强化所有[射线]伤害+35%' },
+    { id: 'm_kamikaze_chip', slot: 'chip',   set: 'mech_swarm',        name: '自爆协议芯片',   uniqueId: 'u_kamikaze',   uniqueDesc: '唯一：所有[召唤]单位转为高爆自爆单位，爆炸范围+45%、伤害翻倍并叠加灼烧破甲' },
+    { id: 'm_xp_missile',    slot: 'chip',   set: 'plague_catalyst',        name: '晶体弹药库芯片', uniqueId: 'u_xp_missile', uniqueDesc: '唯一：每拾取1枚经验晶体自动发射2枚追踪高能飞弹，经验吸附范围+80%' },
+    { id: 'm_venom_core',    slot: 'core',   set: 'plague_catalyst',        name: '蚀骨毒核',       uniqueId: 'u_venom_core', uniqueDesc: '唯一：全攻击附加剧毒，剧毒目标死亡引发剧毒新星传染周围敌人' },
+    { id: 'm_q_warp_eng',     slot: 'engine', set: 'plague_catalyst', name: '曲率推进引擎',   uniqueId: 'u_q_warp',        uniqueDesc: '唯一：攻速评级+55，闪避评级+35，高机动速射核心', b: { as: 55, dg: 35 } },
     { id: 'm_inferno_core',  slot: 'core',   set: 'crimson_inferno',   name: '灾厄熔核',       uniqueId: 'u_inferno_core',uniqueDesc: '唯一：全异常伤害+35%，灼烧与剧毒目标受到直接伤害额外+18%' },
     { id: 'm_plague_chip',   slot: 'chip',   set: 'crimson_inferno',   name: '瘟疫扩散芯片',   uniqueId: 'u_plague_chip',uniqueDesc: '唯一：敌人身上存在3种以上异常时，每2秒触发一次65%异能元素震爆' },
     { id: 'm_catalyst_eng',  slot: 'engine', set: 'crimson_inferno',   name: '元素触媒引擎',   uniqueId: 'u_catalyst_eng',uniqueDesc: '唯一：移动每240像素在脚下展开元素裂隙，持续叠加灼烧与感电' },
+    { id: 'm_v_blink_eng',    slot: 'engine', set: 'scorched_earth',       name: '瞬影突袭引擎',   uniqueId: 'u_v_blink',       uniqueDesc: '唯一：攻速评级+45，暴伤评级+55，全三围+8%', b: { as: 45, cd: 55, allPct: 8 } },
+    { id: 'm_arc_dynamo',     slot: 'core',   set: 'scorched_earth',     name: '弧光聚能核',     uniqueId: 'u_arc_dynamo',    uniqueDesc: '唯一：[连锁]+2，攻速评级+45，异常伤害+35%', b: { chainBounce: 2, as: 45, status: 35 } },
+    { id: 'm_crimson_aegis',  slot: 'armor',  set: 'scorched_earth',     name: '血狱重装核',     uniqueId: 'u_crimson_aegis', uniqueDesc: '唯一：最大生命+45%，全局减伤评级+45，全攻击吸血+2%', b: { hpPct: 45, dr: 45, leech: 2 } },
     { id: 'm_q_pulse_core',   slot: 'core',   set: 'quantum_overclock', name: '量子脉冲核心',   uniqueId: 'u_q_pulse',       uniqueDesc: '唯一：冷却评级+50，独立全伤+15%，技能循环大幅提速', b: { cdr: 50, dmgMult: 1.15 } },
     { id: 'm_q_beam_chip',    slot: 'chip',   set: 'quantum_overclock', name: '折射超频芯片',   uniqueId: 'u_q_beam',        uniqueDesc: '唯一：[射线]伤害+45%，[弹道]+2，大幅强化穿透光束流', b: { beamDmgPct: 45, projCount: 2 } },
     { id: 'm_q_phase_arm',    slot: 'armor',  set: 'quantum_overclock', name: '相位折跃装甲',   uniqueId: 'u_q_phase',       uniqueDesc: '唯一：护盾上限+35%，全局减伤评级+40，高频稳态防护', b: { shdPct: 0.35, dr: 40 } },
-    { id: 'm_q_warp_eng',     slot: 'engine', set: 'quantum_overclock', name: '曲率推进引擎',   uniqueId: 'u_q_warp',        uniqueDesc: '唯一：攻速评级+55，闪避评级+35，高机动速射核心', b: { as: 55, dg: 35 } },
     { id: 'm_v_reap_core',    slot: 'core',   set: 'void_reaper',       name: '虚空死神核心',   uniqueId: 'u_v_reap',        uniqueDesc: '唯一：暴击评级+40，暴伤评级+75，极致处决爆发', b: { cr: 40, cd: 75 } },
     { id: 'm_v_fang_chip',    slot: 'chip',   set: 'void_reaper',       name: '噬血裂刃芯片',   uniqueId: 'u_v_fang',        uniqueDesc: '唯一：全攻击吸血+2.5%，独立全伤+18%，持续嗜血续航', b: { leech: 2.5, dmgMult: 1.18 } },
     { id: 'm_v_shroud_arm',   slot: 'armor',  set: 'void_reaper',       name: '暗影帷幕装甲',   uniqueId: 'u_v_shroud',      uniqueDesc: '唯一：闪避评级+50，最大生命+30%，高闪高血双容错', b: { dg: 50, hpPct: 30 } },
-    { id: 'm_v_blink_eng',    slot: 'engine', set: 'void_reaper',       name: '瞬影突袭引擎',   uniqueId: 'u_v_blink',       uniqueDesc: '唯一：攻速评级+45，暴伤评级+55，全三围+8%', b: { as: 45, cd: 55, allPct: 8 } },
     { id: 'm_s_star_core',    slot: 'core',   set: 'stellar_prism',     name: '恒星棱镜核心',   uniqueId: 'u_s_star',        uniqueDesc: '唯一：全范围+40%，异常伤害+50%，全域折射清图', b: { aoePct: 40, status: 50 } },
     { id: 'm_s_ray_chip',     slot: 'chip',   set: 'stellar_prism',     name: '光谱增幅芯片',   uniqueId: 'u_s_ray',         uniqueDesc: '唯一：[连锁]+2，[射线]伤害+35%，异能+15%', b: { chainBounce: 2, beamDmgPct: 35, enPct: 15 } },
     { id: 'm_s_corona_arm',   slot: 'armor',  set: 'stellar_prism',     name: '日冕圣盾装甲',   uniqueId: 'u_s_corona',      uniqueDesc: '唯一：护盾上限+45%，全局减伤评级+45，重装圣盾壁垒', b: { shdPct: 0.45, dr: 45 } },
-    { id: 'm_s_nova_eng',     slot: 'engine', set: 'stellar_prism',     name: '超新星引擎',     uniqueId: 'u_s_nova',        uniqueDesc: '唯一：独立全伤+16%，冷却评级+40，全三围+10%', b: { dmgMult: 1.16, cdr: 40, allPct: 10 } },
-    { id: 'm_arc_dynamo',     slot: 'core',   set: 'thunder_chain',     name: '弧光聚能核',     uniqueId: 'u_arc_dynamo',    uniqueDesc: '唯一：[连锁]+2，攻速评级+45，异常伤害+35%', b: { chainBounce: 2, as: 45, status: 35 } },
-    { id: 'm_crimson_aegis',  slot: 'armor',  set: 'berserk_leech',     name: '血狱重装核',     uniqueId: 'u_crimson_aegis', uniqueDesc: '唯一：最大生命+45%，全局减伤评级+45，全攻击吸血+2%', b: { hpPct: 45, dr: 45, leech: 2 } },
-    { id: 'm_hive_overmind',  slot: 'core',   set: 'mech_swarm',        name: '主宰蜂巢核',     uniqueId: 'u_hive_overmind', uniqueDesc: '唯一：[召唤]上限+2，全三围+12%，独立全伤+15%', b: { summonCap: 2, allPct: 12, dmgMult: 1.15 } },
-    { id: 'm_entropy_crown',  slot: 'chip',   set: 'crimson_inferno',   name: '灾厄熵增芯片',   uniqueId: 'u_entropy_crown', uniqueDesc: '唯一：异常伤害+65%，全范围+30%，冷却评级+35', b: { status: 65, aoePct: 30, cdr: 35 } }
+    { id: 'm_prism_core',    slot: 'core',   set: 'orbital_siege',     name: '星棱共振核心',   uniqueId: 'u_prism_core', uniqueDesc: '唯一：所有[射线]与[连锁]伤害+28%，命中冻结目标直接引爆碎冰' },
+    { id: 'm_s_nova_eng',     slot: 'engine', set: 'orbital_siege',     name: '超新星引擎',     uniqueId: 'u_s_nova',        uniqueDesc: '唯一：独立全伤+16%，冷却评级+40，全三围+10%', b: { dmgMult: 1.16, cdr: 40, allPct: 10 } },
+    { id: 'm_hive_overmind',  slot: 'core',   set: 'orbital_siege',        name: '主宰蜂巢核',     uniqueId: 'u_hive_overmind', uniqueDesc: '唯一：[召唤]上限+2，全三围+12%，独立全伤+15%', b: { summonCap: 2, allPct: 12, dmgMult: 1.15 } },
+    { id: 'm_blood_core',    slot: 'core',   set: 'berserk_leech',     name: '猩红超载核心',   uniqueId: 'u_blood',      uniqueDesc: '唯一：吸血溢出时转化为护盾(受最大护盾上限加成)，有护盾时暴伤评级+45' },
+    { id: 'm_titan_arm',     slot: 'armor',  set: 'berserk_leech',     name: '不灭荆棘装甲',   uniqueId: 'u_titan',      uniqueDesc: '唯一：将35%闪避转为暴击率；闪避成功时释放全向破甲飞刃' },
+    { id: 'm_hp_to_fp_arm',  slot: 'armor',  set: 'berserk_leech',     name: '血肉熔炉装甲',   uniqueId: 'u_hp_to_fp',   uniqueDesc: '唯一：每10点最大生命转化为+2火力与+1异能；受击时瞬间回复18%已损生命(4秒冷却)' },
+    { id: 'm_reaper_chip',   slot: 'chip',   set: 'blood_sacrifice',     name: '死神收割芯片',   uniqueId: 'u_reaper_chip',uniqueDesc: '唯一：击杀精英或斩杀敌人回复15%护盾，并令下次攻击必定暴击' },
+    { id: 'm_bleed_blade',   slot: 'core',   set: 'blood_sacrifice',     name: '猩红锯齿核心',   uniqueId: 'u_bleed_core', uniqueDesc: '唯一：暴击必定叠加2层流血，流血目标移动伤害翻倍并回复玩家生命' },
+    { id: 'm_entropy_crown',  slot: 'chip',   set: 'blood_sacrifice',   name: '灾厄熵增芯片',   uniqueId: 'u_entropy_crown', uniqueDesc: '唯一：异常伤害+65%，全范围+30%，冷却评级+35', b: { status: 65, aoePct: 30, cdr: 35 } }
   ],
 
   CONSUMABLES: [
@@ -2591,14 +2658,14 @@ const GAME_DATA = {
       apply: p => { p.relics.titanBlood = true; }
     },
     {
-      id: 'r_quantum_capacitor', retiredFromRoll: true, name: '量子电容核心', key: 'quantumCap',
+      id: 'r_quantum_capacitor', name: '量子电容核心', key: 'quantumCap',
       risk: '冲刺冷却 +22%',
       reward: '护盾上限 +40%、暴伤评级 +55、独立全伤 +16%',
       b: { shdPct: 0.40, cd: 55, dmgMult: 1.16 },
       apply: p => { p.relics.quantumCap = true; }
     },
     {
-      id: 'r_hyper_overclock', retiredFromRoll: true, name: '神经超频芯片', key: 'hyperOverclock',
+      id: 'r_hyper_overclock', name: '神经超频芯片', key: 'hyperOverclock',
       risk: '最大生命上限 -18%',
       reward: '攻速评级 +65、冷却评级 +55、全三围 +10%',
       b: { hpPct: -18, as: 65, cdr: 55, allPct: 10 },
@@ -2612,7 +2679,7 @@ const GAME_DATA = {
       apply: p => { p.relics.plagueCrown = true; p.bonusStats.en += 35; }
     },
     {
-      id: 'r_berserk_reactor', retiredFromRoll: true, name: '狂怒裂变堆', key: 'berserkReactor',
+      id: 'r_berserk_reactor', name: '狂怒裂变堆', key: 'berserkReactor',
       risk: '全局减伤评级 -20',
       reward: '独立全伤 +22%、火力 +45、暴击评级 +35',
       b: { dr: -20, dmgMult: 1.22, cr: 35 },
@@ -2626,21 +2693,21 @@ const GAME_DATA = {
       apply: p => { p.relics.phaseCloak = true; p.bonusStats.ag += 35; }
     },
     {
-      id: 'r_orbital_relay', retiredFromRoll: true, name: '轨道中继矩阵', key: 'orbitalRelay',
+      id: 'r_orbital_relay', name: '轨道中继矩阵', key: 'orbitalRelay',
       risk: '暴伤评级 -20',
       reward: '[召唤]上限 +2、[连锁] +2、攻速评级 +40、异常伤害 +35%',
       b: { cd: -20, summonCap: 2, chainBounce: 2, as: 40, status: 35 },
       apply: p => { p.relics.orbitalRelay = true; }
     },
     {
-      id: 'r_prism_mirror', retiredFromRoll: true, name: '折光增幅镜', key: 'prismMirror',
+      id: 'r_prism_mirror', name: '折光增幅镜', key: 'prismMirror',
       risk: '闪避评级 -18',
       reward: '[弹道] +2、[射线]伤害 +40%、独立全伤 +16%',
       b: { dg: -18, projCount: 2, beamDmgPct: 40, dmgMult: 1.16 },
       apply: p => { p.relics.prismMirror = true; }
     },
     {
-      id: 'r_abyss_heart', retiredFromRoll: true, name: '深渊噬魂核', key: 'abyssHeart',
+      id: 'r_abyss_heart', name: '深渊噬魂核', key: 'abyssHeart',
       risk: '冷却评级 -15',
       reward: '全攻击吸血 +3%、最大生命 +40%、全局减伤评级 +40',
       b: { cdr: -15, leech: 3, hpPct: 40, dr: 40 },
@@ -2654,21 +2721,21 @@ const GAME_DATA = {
       apply: p => { p.relics.chronoCompass = true; }
     },
     {
-      id: 'r_sunder_anvil', retiredFromRoll: true, name: '碎甲锻造砧', key: 'sunderAnvil',
+      id: 'r_sunder_anvil', name: '碎甲锻造砧', key: 'sunderAnvil',
       risk: '攻速评级 -15',
       reward: '暴伤评级 +80、独立全伤 +20%、火力 +30',
       b: { as: -15, cd: 80, dmgMult: 1.20 },
       apply: p => { p.relics.sunderAnvil = true; p.bonusStats.fp += 30; }
     },
     {
-      id: 'r_aegis_bastion', retiredFromRoll: true, name: '绝对零伤壁垒', key: 'aegisBastion',
+      id: 'r_aegis_bastion', name: '绝对零伤壁垒', key: 'aegisBastion',
       risk: '暴伤评级 -30',
       reward: '全局减伤评级 +85、最大生命 +35%、护盾上限 +35%',
       b: { cd: -30, dr: 85, hpPct: 35, shdPct: 0.35 },
       apply: p => { p.relics.aegisBastion = true; }
     },
     {
-      id: 'r_stellar_engine', retiredFromRoll: true, name: '恒星聚变引擎', key: 'stellarEngine',
+      id: 'r_stellar_engine', name: '恒星聚变引擎', key: 'stellarEngine',
       risk: '冲刺冷却 +18%',
       reward: '全范围 +35%、独立全伤 +18%、暴击评级 +30、异能 +40',
       b: { aoePct: 35, dmgMult: 1.18, cr: 30 },
@@ -2736,7 +2803,8 @@ const GAME_DATA = {
     ['chrono_lance', 'nova_shotgun'],    // 量子光矛 ⇄ 聚变霰弹炮
     ['orbit_blade', 'phantom_chakram'],  // 环绕光刃 ⇄ 相位星轮
     ['float_turret', 'seeker_swarm'],    // 浮游炮台 ⇄ 追踪蜂群
-    ['void_hole', 'gravity_mortar']      // 坍缩黑洞 ⇄ 轨道重炮
+    ['void_hole', 'gravity_mortar'],     // 坍缩黑洞 ⇄ 轨道重炮
+    ['aegis_hammer', 'singularity_cannon'] // 圣盾脉冲锤 ⇄ 奇点裂解炮
   ],
 
   COMBO_SKILLS: [
@@ -2783,7 +2851,11 @@ const GAME_DATA = {
     { id: 'combo_sniper_blade',   name: '电磁斩星刃',   req: ['rail_sniper',     'orbit_blade'],    cd: 3.0, color: '#ff7ab6', desc: '电磁狙击锁定高血弱点并令环绕光刃迸发穿透剑气收割' },
     { id: 'combo_shotgun_turret', name: '炮台霰弹风暴', req: ['nova_shotgun',    'float_turret'],   cd: 3.0, color: '#ffb800', desc: '全场浮游炮同步倾泻聚变霰弹幕并触发破甲震荡波' },
     { id: 'combo_chakram_hole',   name: '引力回旋星轮', req: ['phantom_chakram', 'void_hole'],      cd: 3.1, color: '#c77dff', desc: '黑洞奇点聚怪并向四周甩出8枚高穿透回旋星轮切割' },
-    { id: 'combo_swarm_mortar',   name: '天基蜂群轰炸', req: ['seeker_swarm',    'gravity_mortar'], cd: 3.2, color: '#ff9f1c', desc: '轨道重炮轰炸落点并同步空投6架追踪高爆蜂群清图' }
+    { id: 'combo_swarm_mortar',   name: '天基蜂群轰炸', req: ['seeker_swarm',    'gravity_mortar'], cd: 3.2, color: '#ff9f1c', desc: '轨道重炮轰炸落点并同步空投6架追踪高爆蜂群清图' },
+    { id: 'combo_aegis_blood',      name: '血盾反震爆', req: ['aegis_hammer', 'blood_reaver'],       cd: 3.1, color: '#ff3366', desc: '消耗5%当前生命生成18%护盾并引爆260px血盾反震环，叠流血+破甲' },
+    { id: 'combo_aegis_tesla',      name: '雷盾反击阵', req: ['aegis_hammer', 'tesla_coil'],         cd: 3.0, color: '#00f0ff', desc: '展开240px高压雷盾清空敌弹并释放8弹射超导链雷，叠感电+冻结' },
+    { id: 'combo_singularity_hole', name: '双奇点裂变', req: ['singularity_cannon', 'void_hole'],    cd: 3.4, color: '#b84dff', desc: '双黑洞对撞强力聚怪280px并叠虚空+衰变，引爆二次裂变坍缩' },
+    { id: 'combo_singularity_ion',  name: '天基虚空炮', req: ['singularity_cannon', 'ion_cannon'],   cd: 3.5, color: '#ffe66d', desc: '锁定高血目标降下天基虚空离子主炮，超高单体穿甲并叠破甲+虚空+灼烧' }
   ],
 
   MILESTONES: [50, 120, 240, 400, 620, 900, 1250],
@@ -3657,6 +3729,74 @@ const UNIQUE_FUSION_BRANCHES = {
       { id: 'fb_immortal', name: '天基蜂群·Ω 蜂群重炮圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得重置炮台CD并放出3枚护航蜂弹与炮击聚怪黑洞并回复12%护盾', fx: { turretReset: true, missiles: 3, bh: true, shdPct: 0.16 } }
     ]
   },
+  combo_aegis_blood: {
+    lv3: [
+      { id: 'fb_overpower', name: '血盾重锤压制', desc: '血盾反震伤害+55%并叠流血×2', fx: { dmgPct: 0.55, st: 'bleed' } },
+      { id: 'fb_elem_all',  name: '猩红破甲引爆', desc: '施放引爆240px流血+破甲冲击', fx: { aoeSt: 'bleed', st2: 'sunder' } },
+      { id: 'fb_vamp_shd',  name: '血盾清弹壁垒', desc: '回复10%护盾与6%生命并清220px弹幕', fx: { shdPct: 0.10, healPct: 0.06, clearRad: 220 } }
+    ],
+    lv6: [
+      { id: 'fb_echo',   name: '双重血盾震荡', desc: '46%概率连续引爆两次血盾反震', fx: { echo: 0.46, st: 'bleed' } },
+      { id: 'fb_sunder', name: '衰变贯甲血震', desc: '无视55%重甲并附加衰变+破甲', fx: { st: 'curse', st2: 'sunder' } },
+      { id: 'fb_nova',   name: '血盾反伤神环', desc: '展开250px血盾新星震波并回盾', fx: { novaSt: 'bleed', shdPct: 0.08 } }
+    ],
+    lv9: [
+      { id: 'fb_god_mode', name: 'Ω 血狱反震神威', desc: '神器伤害x2且附带全向猩红链雷', fx: { chain: 6, st: 'bleed' } },
+      { id: 'fb_reaper',   name: 'Ω 猩红残血斩',   desc: '残血斩杀并引爆220px流血血爆', fx: { aoeSt: 'bleed', healPct: 0.06 } },
+      { id: 'fb_immortal', name: 'Ω 不朽血盾域',   desc: '回16%护盾+8%生命+清空全屏弹幕', fx: { shdPct: 0.16, healPct: 0.08, clearRad: 320 } }
+    ]
+  },
+  combo_aegis_tesla: {
+    lv3: [
+      { id: 'fb_overpower', name: '高压超导雷盾', desc: '伤害+50%并额外释放5弹射链雷', fx: { chain: 5, st: 'shock' } },
+      { id: 'fb_elem_all',  name: '冰雷双极震荡', desc: '施放附加感电+冻结触发极寒超导', fx: { st1: 'shock', st2: 'freeze' } },
+      { id: 'fb_vamp_shd',  name: '电磁护盾充能', desc: '回复14%护盾并缩减冲刺冷却', fx: { shdPct: 0.14, clearRad: 200 } }
+    ],
+    lv6: [
+      { id: 'fb_echo',   name: '双重雷盾反击', desc: '48%概率触发双重高压雷盾', fx: { echo: 0.48, chain: 4 } },
+      { id: 'fb_sunder', name: '电磁破甲脉冲', desc: '无视55%重甲并叠破甲+感电', fx: { st: 'sunder', st2: 'shock' } },
+      { id: 'fb_nova',   name: '反击雷域风暴', desc: '引爆260px高压雷环并定身', fx: { novaSt: 'shock', clearRad: 240 } }
+    ],
+    lv9: [
+      { id: 'fb_god_mode', name: 'Ω 雷神圣盾阵', desc: '神器伤害x2并释放10弹射神雷', fx: { chain: 10, st: 'shock' } },
+      { id: 'fb_reaper',   name: 'Ω 麻痹雷刑斩', desc: '斩杀残血并扩散感电冻结爆裂', fx: { aoeSt: 'freeze', chain: 5 } },
+      { id: 'fb_immortal', name: 'Ω 绝对雷盾界', desc: '回18%护盾+清300px敌弹+高额减伤', fx: { shdPct: 0.18, clearRad: 300 } }
+    ]
+  },
+  combo_singularity_hole: {
+    lv3: [
+      { id: 'fb_overpower', name: '双核引力裂变', desc: '裂变范围+35%并强力叠虚空×2', fx: { aoeSt: 'void', st: 'void' } },
+      { id: 'fb_elem_all',  name: '虚空衰变共鸣', desc: '施放同时叠虚空+衰变+冻结', fx: { st1: 'void', st2: 'curse', aoeSt: 'freeze' } },
+      { id: 'fb_vamp_shd',  name: '事件视界清弹', desc: '清空260px敌弹并回复10%护盾', fx: { clearRad: 260, shdPct: 0.10 } }
+    ],
+    lv6: [
+      { id: 'fb_echo',   name: '二次奇点对撞', desc: '44%概率触发二次双黑洞对撞', fx: { echo: 0.44, aoeSt: 'void' } },
+      { id: 'fb_sunder', name: '重力碾碎重甲', desc: '无视55%重甲并叠破甲+衰变', fx: { st: 'sunder', st2: 'curse' } },
+      { id: 'fb_nova',   name: '奇点星弹分裂', desc: '对撞后分裂4枚虚空追踪星弹', fx: { novaSt: 'void', missiles: 4 } }
+    ],
+    lv9: [
+      { id: 'fb_god_mode', name: 'Ω 终焉奇点神域', desc: '神器伤害x2+全队组合CD-25%+虚空链', fx: { chain: 7, aoeSt: 'curse' } },
+      { id: 'fb_reaper',   name: 'Ω 熵增吞噬斩',   desc: '斩杀残血并引爆全范围虚空坍缩', fx: { aoeSt: 'void', missiles: 4 } },
+      { id: 'fb_immortal', name: 'Ω 相位护界',     desc: '2.5s高额减伤+清全屏弹幕+回15%盾', fx: { shdPct: 0.15, clearRad: 360 } }
+    ]
+  },
+  combo_singularity_ion: {
+    lv3: [
+      { id: 'fb_overpower', name: '天基过载主炮', desc: '主炮核心穿甲爆发并叠破甲×2', fx: { st: 'sunder', st2: 'burn' } },
+      { id: 'fb_elem_all',  name: '三相轨道轰炸', desc: '落点叠加破甲+虚空+灼烧触发三反应', fx: { st1: 'sunder', st2: 'void', aoeSt: 'burn' } },
+      { id: 'fb_vamp_shd',  name: '天基护盾同步', desc: '回复12%护盾并清200px敌弹', fx: { shdPct: 0.12, clearRad: 200 } }
+    ],
+    lv6: [
+      { id: 'fb_echo',   name: '双轨天基齐射', desc: '45%概率降下第二道天基虚空炮', fx: { echo: 0.45, st: 'sunder' } },
+      { id: 'fb_sunder', name: '绝对贯甲射线', desc: '无视70%正面重甲并叠破甲+虚空', fx: { st: 'sunder', st2: 'void' } },
+      { id: 'fb_nova',   name: '引力射线焦土', desc: '落点留下持续焦土火域并叠灼烧', fx: { novaSt: 'burn', fireZone: true } }
+    ],
+    lv9: [
+      { id: 'fb_god_mode', name: 'Ω 歼星轨道炮', desc: '神器伤害x2并齐射5枚天基追踪弹', fx: { missiles: 5, st: 'sunder' } },
+      { id: 'fb_reaper',   name: 'Ω 斩首射线炮', desc: 'Boss残血斩杀并引爆260px熔甲震波', fx: { aoeSt: 'burn', st: 'sunder' } },
+      { id: 'fb_immortal', name: 'Ω 轨道壁垒',   desc: '回16%护盾+清280px敌弹+高额减伤', fx: { shdPct: 0.16, clearRad: 280 } }
+    ]
+  }
 };
 function getFusionBranchObj(fw, lvKey, bid) {
   if (!fw || !bid) return null;
@@ -4488,6 +4628,24 @@ function recalcPlayerStats() {
   if (spCnt >= 2) applyDataB({ beamDmgPct: 35, enPct: 12, status: 35 });
   if (spCnt >= 4) applyDataB({ shdPct: 0.35, dr: 35, dmgMult: 1.16 });
   if (spCnt >= 6) applyDataB({ allPct: 15, chainBounce: 2, aoePct: 35 });
+  // 新增 7 套主题套装属性与条件机制挂钩
+  const tbCnt = s.setCounts.thorns_bulwark || 0;
+  if (tbCnt >= 2) applyDataB({ dr: 24, shdPct: 0.15 });
+  if (tbCnt >= 4) applyDataB({ dr: 32 });
+  const fsCnt = s.setCounts.frost_superconduct || 0;
+  if (fsCnt >= 2) applyDataB({ status: 28, cdr: 18 });
+  const efCnt = s.setCounts.entropy_fission || 0;
+  if (efCnt >= 2) applyDataB({ status: 24, aoePct: 16 });
+  const pcSetCnt = s.setCounts.plague_catalyst || 0;
+  if (pcSetCnt >= 2) applyDataB({ status: 30 });
+  const seCnt = s.setCounts.scorched_earth || 0;
+  if (seCnt >= 2) applyDataB({ status: 28, aoePct: 18 });
+  const osCnt = s.setCounts.orbital_siege || 0;
+  if (osCnt >= 2 && (p.standStillStacks || 0) >= 2) { s.directDmg += 22; s.armorPenPct += 18; }
+  if (osCnt >= 6 && (p.standStillStacks || 0) >= 2) applyDataB({ dr: 50, dmgMult: 1.15 });
+  const bsCnt = s.setCounts.blood_sacrifice || 0;
+  if (bsCnt >= 2) applyDataB({ hpPct: 20 });
+  if (bsCnt >= 6) { applyDataB({ leech: 2.0 }); }
 
   const mInf = getEffMetaLv('meta_infinity');
   s.pctBonus.fp += getEffMetaLv('meta_fp') * 2.5 + cbB.allPct;
@@ -4606,6 +4764,7 @@ function recalcPlayerStats() {
   const curseDmgAdd = (state.stageMods.pDmgAdd || 0) + pComboLvBonus + (s.uniques.has('u_combo_eng') ? (state.activeCombos.length + s.pCombos.size) * 0.06 : 0);
   const titanBloodCap = s.rCombos.has('rc_titan_fortress') ? 1.00 : 0.65;
   const titanBloodMult = p.relics.titanBlood ? (1 + Math.min(titanBloodCap, (s.maxHp / 1000) * 0.015)) : 1;
+  const bs6Add = (s.setCounts.blood_sacrifice || 0) >= 6 ? Math.min(0.45, (s.maxHp / 2500) * 0.015) : 0;
   const glassMult = (p.relics.glassCannon ? 1.65 : 1) * (p.relics.bloodOath ? 1.22 : 1) * (p.relics.speedDemon ? 1.20 : 1) * titanBloodMult;
 
   const summonCnt = state.turrets.length;
@@ -4631,7 +4790,8 @@ function recalcPlayerStats() {
   const hasShield = p.shield > 0;
   const shieldDmgAdd = (hasShield && p.passives.shdSurge ? 0.24 * s.enLink : 0) + (hasShield && p.passives.shdThorns ? 0.15 : 0) + (hasShield && s.pCombos.has('pc_energy_siphon') && p.shield >= (p.stats?.maxShield || 1) * 0.95 ? 0.18 * s.enLink : 0) + (s.uniques.has('u_regen_heart') && p.hp >= s.maxHp * 0.70 ? 0.22 : 0) + (s.rCombos.has('rc_blood_titan') && p.hp >= s.maxHp * 0.60 ? 0.24 : 0) + goldPowAdd + entropyRelicAdd + oilCatAdd;
   const metaDmgMult = (1 + getEffMetaLv('meta_dmg') * 0.05) * (1 + getEffMetaLv('meta_infinity') * 0.03);
-  s.dmgMult = Math.min(1e9, (1 + fpDmgCurve + berserkDmgAdd + standDmgAdd + greedDmgAdd + trialDmgAdd + curseDmgAdd + shieldDmgAdd + cbB.dmg + (p.stageBuff.dmg || 0)) * glassMult * overloadMult * fp5Mult * s.triResMult * cbB.dmgMult * metaDmgMult);
+  const safeCbDmgMult = cbB.dmgMult > 1.60 ? (1.60 + Math.pow(cbB.dmgMult - 1.60, 0.70) * 0.55) : cbB.dmgMult;
+  s.dmgMult = Math.min(1e9, (1 + fpDmgCurve + berserkDmgAdd + standDmgAdd + greedDmgAdd + trialDmgAdd + curseDmgAdd + shieldDmgAdd + bs6Add + cbB.dmg + (p.stageBuff.dmg || 0)) * glassMult * overloadMult * fp5Mult * s.triResMult * safeCbDmgMult * metaDmgMult);
   s.armorPen = Math.min(0.88, 0.52 * (s.fp / (s.fp + 260)) + Math.min(0.36, Math.log10(1 + s.fp / 200) * 0.11));
 
   // 二级属性双乘区重构：最终上限 = (1 + A) * B（B 为非一级属性加成且带独立上限，A 为一级属性独立乘区，确保一级属性永不失效）
@@ -4777,6 +4937,13 @@ function emitTrigger(hook, ctxData = {}) {
     if (s.triggers.has('tr_summon_oc') && p.atkCounter % 6 === 0) {
       p.summonOcTimer = Math.max(p.summonOcTimer || 0, 2.0);
     }
+    if (p.relics.hyperOverclock && p.atkCounter % 10 === 0) {
+      p.timeDilBuff = Math.max(p.timeDilBuff || 0, 2.0);
+      spawnSeekerMissile(p.x, p.y, 26 * s.dmgMult, '秘宝·神经超频微弹', false, true);
+    }
+    if ((s.setCounts.quantum_overclock || 0) >= 4 && p.atkCounter % 6 === 0) {
+      for (let q = 0; q < 3; q++) spawnSeekerMissile(p.x, p.y, 20 * s.dmgMult, '套装·量子分裂弹', false, true);
+    }
     if ((s.setCounts.mech_swarm || 0) >= 4 && p.atkCounter % 5 === 0) {
       spawnSeekerMissile(p.x, p.y, 26 * s.dmgMult, '机械海自爆机', true);
     }
@@ -4788,6 +4955,35 @@ function emitTrigger(hook, ctxData = {}) {
     if (t && !t.dead && (ctxData.critTier || 1) >= 2 && s.triggers.has('tr_multicrit_burst') && (p.triggerCd.mcBurst || 0) <= 0) {
       p.triggerCd.mcBurst = 0.28;
       aoeDamage(t.x, t.y, 130 * s.aoeMult, Math.max(24, 34 * s.dmgMult * Math.min(2.0, s.agLink || 1)), '词条·多暴贯穿冲击', '#ffe66d', 'sunder', 2);
+    }
+    if (t && !t.dead && s.pCombos.has('pc_fp_overdrive') && (t.status.sunder || 0) >= 5 && (p.triggerCd.fpOv || 0) <= 0) {
+      p.triggerCd.fpOv = 0.35;
+      aoeDamage(t.x, t.y, 155 * s.aoeMult, 44 * s.dmgMult, '被动组合·穿甲震荡波', '#ffd166', 'sunder', 1);
+    }
+    if (t && !t.dead && s.pCombos.has('pc_ag_blitz') && (p.triggerCd.agBlitz || 0) <= 0) {
+      p._agBlitzCnt = (p._agBlitzCnt || 0) + 1;
+      if (p._agBlitzCnt % 3 === 0) { p.triggerCd.agBlitz = 0.25; for (let b = 0; b < 2; b++) spawnSeekerMissile(p.x, p.y, 28 * s.dmgMult, '被动组合·疾速追击弹', false, true); }
+    }
+    if (t && !t.dead && p.relics.sunderAnvil && (t.status.sunder || 0) >= 2 && (p.triggerCd.anvil || 0) <= 0) {
+      p.triggerCd.anvil = 0.60;
+      if (!((ctxData.critTier || 1) >= 2 && s.rCombos.has('rc_sunder_multicrit'))) t.status.sunder = Math.max(0, t.status.sunder - 2);
+      aoeDamage(t.x, t.y, 180 * s.aoeMult, 58 * s.dmgMult, '秘宝·碎甲震爆', '#ffd166', 'sunder', 1);
+    }
+    if (t && !t.dead && p.relics.berserkReactor && (p._bloodPool || 0) > 0 && (p.triggerCd.bReact || 0) <= 0) {
+      p.triggerCd.bReact = 0.65;
+      const bp = p._bloodPool; p._bloodPool = 0;
+      aoeDamage(t.x, t.y, 220 * s.aoeMult, (46 + Math.pow(bp, 0.55) * 1.6) * Math.pow(Math.max(1, s.dmgMult), 0.72), '秘宝·血怒核爆', '#ff3355', 'bleed', 2);
+    }
+    if (t && !t.dead && (s.setCounts.orbital_siege || 0) >= 4) {
+      p._osCritCnt = (p._osCritCnt || 0) + 1;
+      if (p._osCritCnt % 4 === 0 && (p.triggerCd.osStrike || 0) <= 0) {
+        p.triggerCd.osStrike = 0.50;
+        aoeDamage(t.x, t.y, 175 * s.aoeMult, 64 * s.dmgMult, '套装·天基穿甲炮击', '#ffe66d', 'sunder', 3);
+      }
+    }
+    if (t && !t.dead && (ctxData.critTier || 1) >= 2 && (s.setCounts.void_reaper || 0) >= 4 && (p.triggerCd.vrWave || 0) <= 0) {
+      p.triggerCd.vrWave = 0.35;
+      aoeDamage(t.x, t.y, 150 * s.aoeMult, 46 * s.dmgMult, '套装·虚空刃波', '#c77dff', 'bleed', 2);
     }
     if (t && !t.dead && s.triggers.has('tr_dot_detonate') && ((t.status.burn || 0) > 0 || (t.status.bleed || 0) > 0) && Math.random() < 0.25 && (p.triggerCd.dotDet || 0) <= 0) {
       p.triggerCd.dotDet = 0.30;
@@ -4808,6 +5004,19 @@ function emitTrigger(hook, ctxData = {}) {
   }
 
   if (hook === 'onKill') {
+    const kt = ctxData.target;
+    if ((s.setCounts.void_reaper || 0) >= 6) p.dashTimer = Math.max(0, p.dashTimer - 0.8);
+    if (kt && ((s.setCounts.plague_catalyst || 0) >= 4 || p.relics.plagueCrown)) {
+      const activeSt = Object.entries(kt.status || {}).filter(([, v]) => v > 0);
+      if (activeSt.length >= 1) {
+        let sp = 0;
+        forEachEnemyNear(kt.x, kt.y, 240 * s.aoeMult, (o) => {
+          if (o === kt || sp >= 3) return;
+          for (const [sk, sv] of activeSt) applyStatus(o, sk, Math.min(3, sv));
+          sp++;
+        });
+      }
+    }
     const t = ctxData.target;
     if ((s.setCounts.berserk_leech || 0) >= 4 || (s.triggers.has('tr_kill_fp') && Math.random() < 0.25)) {
       if (p.killFpStacks < 40 + (p.stats.capTier || 0) * 45) { p.killFpStacks += 1; markStatsDirty(); }
@@ -4829,6 +5038,13 @@ function emitTrigger(hook, ctxData = {}) {
   }
 
   if (hook === 'onDash') {
+    if (s.pCombos.has('pc_summon_cd')) {
+      p.summonOcTimer = Math.max(p.summonOcTimer || 0, 3.0);
+      for (const tr of state.turrets) tr.cd = 0;
+    }
+    if (s.rCombos.has('rc_extra_chrono')) {
+      for (const cid in state.comboTimers) state.comboTimers[cid] = Math.max(0, (state.comboTimers[cid] || 0) - 1.0);
+    }
     if (s.triggers.has('tr_dash_nova')) {
       aoeDamage(p.x, p.y, 175 * s.aoeMult, 32 * s.statusMult, '触发·冰霜新星', '#7ce8ff', 'freeze', 3);
     }
@@ -4853,14 +5069,55 @@ function emitTrigger(hook, ctxData = {}) {
   }
 
   if (hook === 'onHit') {
+    const ahW = p.weapons && p.weapons.aegis_hammer;
+    if (ahW && (p.triggerCd.ahCounter || 0) <= 0) {
+      p.triggerCd.ahCounter = ahW.evo6 === 'ah_reflect_nova' ? 0.45 : 0.90;
+      const ahRad = 200 * s.aoeMult * (ahW.evo9 === 'ah_omega_aegis' ? 1.4 : 1);
+      const ahDmg = (52 + Math.pow(Math.max(1, s.maxShield + s.maxHp), 0.52) * 0.6) * Math.pow(Math.max(1, s.dmgMult), 0.72) * (ahW.evo3 === 'ah_thorns' ? 1.65 : 1);
+      aoeDamage(p.x, p.y, ahRad, ahDmg, '圣盾脉冲锤·反击', '#00ff9d', 'sunder', 2);
+      if (ahW.evo9 === 'ah_omega_aegis') p.ironSkinTimer = Math.max(p.ironSkinTimer || 0, 1.5);
+    }
     if (p.passives.thornsAura && (p.triggerCd.thornsAura || 0) <= 0) {
       p.triggerCd.thornsAura = 0.8;
       const lowV = (p.hp < s.maxHp * 0.5 || (s.maxShield > 0 && p.shield < s.maxShield * 0.5));
       const tfMult = (s.pCombos.has('pc_thorns_fortress') && lowV) ? 2.0 : 1.0;
       const tRad = 185 * s.aoeMult * (tfMult > 1 ? 1.35 : 1);
-      const tDmg = Math.max(30, (36 + Math.pow(Math.max(1, p.shield + p.hp), 0.50) * 0.65) * s.dmgMult) * tfMult;
+      const drFactor = 1 + (s.damageReduction || 0) * (p.relics.aegisBastion ? 1.20 : 0.70);
+      const tbMult = (s.setCounts.thorns_bulwark || 0) >= 4 ? 1.80 : 1.0;
+      const mythBonus = s.pCombos.has('pc_mythic_laststand') ? Math.min(0.60, getActiveSlots().filter(sl => p.equip[sl.id]?.rarity === 'mythic').length * 0.10) : 0;
+      const bastionBonus = s.rCombos.has('rc_bastion_regen') ? 0.35 : 0;
+      const totalThornsMult = Math.min(3.20, tfMult * tbMult + mythBonus + bastionBonus);
+      const tDmg = Math.max(30, (36 + Math.pow(Math.max(1, s.maxHp), 0.54) * 0.85 + Math.pow(Math.max(1, s.maxShield), 0.54) * 0.95) * drFactor * Math.pow(Math.max(1, s.dmgMult), 0.72) * totalThornsMult);
       for (const e of state.enemies) if (!e.dead && dist(p.x, p.y, e.x, e.y) <= tRad) applyStatus(e, 'wet', 1);
       aoeDamage(p.x, p.y, tRad, tDmg, '被动·元素反伤力场', '#ff5964', 'shock', 1);
+    }
+    if ((s.setCounts.thorns_bulwark || 0) >= 2 && (p.triggerCd.tbRing || 0) <= 0) {
+      p.triggerCd.tbRing = 0.55;
+      const tbDmg = (40 + Math.pow(Math.max(1, s.maxShield + s.maxHp), 0.52) * 0.75) * (1 + (s.damageReduction || 0)) * Math.pow(Math.max(1, s.dmgMult), 0.72);
+      aoeDamage(p.x, p.y, 195 * s.aoeMult, tbDmg, '套装·荆棘反震刺环', '#38f9d7', 'sunder', 2);
+      if ((s.setCounts.thorns_bulwark || 0) >= 4) { for (let bi = state.enemyBullets.length - 1; bi >= 0; bi--) if (dist(p.x, p.y, state.enemyBullets[bi].x, state.enemyBullets[bi].y) <= 160 * s.aoeMult) state.enemyBullets.splice(bi, 1); }
+      if ((s.setCounts.thorns_bulwark || 0) >= 6) {
+        p._tbHitCnt = (p._tbHitCnt || 0) + 1;
+        if (p._tbHitCnt % 3 === 0) aoeDamage(p.x, p.y, 260 * s.aoeMult, tbDmg * 1.45, '套装·全向反击风暴', '#00ff9d', 'bleed', 3);
+      }
+    }
+    if (p.relics.aegisBastion && (p.triggerCd.abWave || 0) <= 0) {
+      p.triggerCd.abWave = 0.45;
+      for (let bi = state.enemyBullets.length - 1; bi >= 0; bi--) if (dist(p.x, p.y, state.enemyBullets[bi].x, state.enemyBullets[bi].y) <= 200 * s.aoeMult) state.enemyBullets.splice(bi, 1);
+      const abDmg = (44 + Math.pow(Math.max(1, s.maxHp + s.maxShield), 0.54) * 0.85) * (1 + (s.damageReduction || 0) * 1.2) * Math.pow(Math.max(1, s.dmgMult), 0.72);
+      aoeDamage(p.x, p.y, 230 * s.aoeMult, abDmg, '秘宝·壁垒反伤震波', '#00ff9d', 'sunder', 2);
+      if (s.rCombos.has('rc_bastion_regen')) { healPlayer(s.maxHp * 0.06); if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.06)); }
+    }
+    if (p.relics.berserkReactor) p._bloodPool = Math.min(s.maxHp * 2.0, (p._bloodPool || 0) + Math.max(20, (ctxData.dmg || 40) * 2.0));
+    if ((s.setCounts.blood_sacrifice || 0) >= 2 && (ctxData.dmg || 0) > 0) {
+      if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(Math.min(s.maxShield * 0.15, (ctxData.dmg || 0) * 0.5)));
+      if ((s.setCounts.blood_sacrifice || 0) >= 4) {
+        p._bsLoss = (p._bsLoss || 0) + (ctxData.dmg || 0);
+        if (p._bsLoss >= s.maxHp * 0.20 && (p.triggerCd.bsBurst || 0) <= 0) {
+          p._bsLoss = 0; p.triggerCd.bsBurst = 0.8;
+          aoeDamage(p.x, p.y, 250 * s.aoeMult, (55 + Math.pow(s.maxHp, 0.55) * 1.1) * Math.pow(Math.max(1, s.dmgMult), 0.72), '套装·血狱献祭血爆', '#ff1e56', 'bleed', 3);
+        }
+      }
     }
     if (p.passives.secondWind && (p.secondWindCd || 0) <= 0) {
       p.secondWindCd = 9.0; p.secondWindTimer = 4.0; recalcPlayerStats();
@@ -4887,6 +5144,60 @@ function emitTrigger(hook, ctxData = {}) {
     }
     if (p.weapons.orbit_blade && p.weapons.orbit_blade.evo3 === 'titan_reflect') {
       aoeDamage(p.x, p.y, 170 * s.aoeMult, 48 * s.dmgMult, '环绕光刃', '#ff2a85', 'sunder', 2);
+    }
+  }
+
+  if (hook === 'onDodge') {
+    if (p.relics.phaseCloak && (p.triggerCd.phaseEcho || 0) <= 0) {
+      p.triggerCd.phaseEcho = 0.45;
+      const pcDmg = (42 + Math.pow(Math.max(1, s.ag), 0.65) * 2.2) * Math.pow(Math.max(1, s.dmgMult), 0.72);
+      aoeDamage(p.x, p.y, 195 * s.aoeMult, pcDmg, '秘宝·相位残影反击', '#00f0ff', 'shock', 2);
+      if (s.rCombos.has('rc_phase_speed')) fireChainLightning(p.x, p.y, pcDmg * 0.65, 3 + s.extraBounce, '共鸣·相位电刑反击', '#00f0ff');
+    }
+    if ((s.setCounts.thorns_bulwark || 0) >= 2 && (p.triggerCd.tbRing || 0) <= 0) {
+      p.triggerCd.tbRing = 0.55;
+      aoeDamage(p.x, p.y, 180 * s.aoeMult, (38 + Math.pow(Math.max(1, s.maxShield + s.maxHp), 0.52) * 0.7) * Math.pow(Math.max(1, s.dmgMult), 0.72), '套装·荆棘闪避反震', '#38f9d7', 'sunder', 2);
+    }
+    if (s.rCombos.has('rc_blood_speed')) healPlayer(s.maxHp * 0.04);
+  }
+
+  if (hook === 'onReact') {
+    const rt = ctxData.target, rx = ctxData.rx, isTri = !!ctxData.isTriple;
+    if (s.triggers.has('tr_react_surge') && (p.triggerCd.reactSurge || 0) <= 0) {
+      p.triggerCd.reactSurge = 0.6;
+      if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.03));
+      p.dashTimer = Math.max(0, p.dashTimer - 0.30);
+    }
+    if (s.pCombos.has('pc_neural_shield') && (p.triggerCd.nShd || 0) <= 0 && !p.relics.speedDemon) {
+      p.triggerCd.nShd = 0.45;
+      p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.04));
+    }
+    if (p.relics.chronoCompass && (p.triggerCd.cComp || 0) <= 0) {
+      p.triggerCd.cComp = 0.25;
+      p.dashTimer = Math.max(0, p.dashTimer - 0.25);
+      for (const cid in state.comboTimers) state.comboTimers[cid] = Math.max(0, (state.comboTimers[cid] || 0) - 0.25);
+    }
+    if (isTri && s.rCombos.has('rc_compass_greed')) state.gold += (15 + state.stage * 4);
+    if (isTri && s.pCombos.has('pc_overclock_shatter') && rt) {
+      for (let bi = state.enemyBullets.length - 1; bi >= 0; bi--) if (dist(rt.x, rt.y, state.enemyBullets[bi].x, state.enemyBullets[bi].y) <= 160 * s.aoeMult) state.enemyBullets.splice(bi, 1);
+    }
+    if ((s.setCounts.entropy_fission || 0) >= 2 && !isTri && rt && !rt.dead && Math.random() < 0.5) {
+      applyStatus(rt, Math.random() < 0.5 ? 'void' : 'curse', 1);
+    }
+    if ((s.setCounts.entropy_fission || 0) >= 4 && isTri && rt) {
+      for (let bi = state.enemyBullets.length - 1; bi >= 0; bi--) if (dist(rt.x, rt.y, state.enemyBullets[bi].x, state.enemyBullets[bi].y) <= 220 * s.aoeMult) state.enemyBullets.splice(bi, 1);
+      if ((s.setCounts.entropy_fission || 0) >= 6) {
+        p._efTriCnt = (p._efTriCnt || 0) + 1;
+        if (p._efTriCnt % 2 === 0) for (const cid in state.comboTimers) state.comboTimers[cid] = Math.max(0, (state.comboTimers[cid] || 0) - 1.5);
+      }
+    }
+    if ((s.setCounts.frost_superconduct || 0) >= 4 && rt && rx && (rx.req.includes('freeze') || rx.req.includes('shock')) && (p.triggerCd.fsArc || 0) <= 0) {
+      p.triggerCd.fsArc = 0.65;
+      fireChainLightning(rt.x, rt.y, Math.max(30, (ctxData.dmg || 60) * 0.45), 5 + s.extraBounce, '套装·永冬超导链', '#7ce8ff');
+    }
+    if ((s.setCounts.scorched_earth || 0) >= 6 && rt && rx && rx.req.includes('burn') && (p.triggerCd.seNova || 0) <= 0) {
+      p.triggerCd.seNova = 0.85;
+      aoeDamage(rt.x, rt.y, 240 * s.aoeMult, Math.max(40, (ctxData.dmg || 60) * 0.50), '套装·焦土烈焰核爆', '#ff5400', 'burn', 2);
     }
   }
 }
@@ -5019,113 +5330,142 @@ function renderPcDmgPanel(force = false) {
   }
 }
 
-const _REACTION_MAP = new Map();
-for (const rx of (GAME_DATA.STATUS_REACTIONS || [])) _REACTION_MAP.set(rx.first + '>' + rx.trigger, rx);
+const STATUS_ALIAS = { wet: 'freeze', oil: 'burn' };
+const CORE_STATUS_KEYS = ['burn', 'shock', 'freeze', 'sunder', 'poison', 'bleed', 'void', 'curse'];
+function normalizeStatusKey(k) { return STATUS_ALIAS[k] || k; }
+const _RX2_MAP = new Map();
+const _RX3_MAP = new Map();
+for (const rx of (GAME_DATA.STATUS_REACTIONS || [])) {
+  const key = [...rx.req].sort().join('+');
+  if (rx.req.length === 3) _RX3_MAP.set(key, rx);
+  else if (rx.req.length === 2) _RX2_MAP.set(key, rx);
+}
 
-function triggerElementalReaction(enemy, triggerType) {
+function triggerElementalReaction(enemy, rawTriggerType) {
+  const triggerType = normalizeStatusKey(rawTriggerType);
   if (!enemy || enemy.dead || (state._reactDepth || 0) >= 2) return false;
   if ((enemy._reactCd || 0) > 0) return false;
-  // 按施加顺序（先手优先）或最高层数寻找可与 triggerType 反应的先手状态
+
   const order = Array.isArray(enemy._statusOrder) ? enemy._statusOrder : Object.keys(enemy.status || {});
-  let chosenRx = null, firstKey = null;
-  for (const k of order) {
-    if (k === triggerType || !(enemy.status[k] > 0)) continue;
-    const rx = _REACTION_MAP.get(k + '>' + triggerType);
-    if (rx) { chosenRx = rx; firstKey = k; break; }
+  const others = [];
+  for (const rawK of order) {
+    const k = normalizeStatusKey(rawK);
+    if (k !== triggerType && (enemy.status[k] || 0) > 0 && !others.includes(k)) others.push(k);
+  }
+  for (const rawK of Object.keys(enemy.status || {})) {
+    const k = normalizeStatusKey(rawK);
+    if (k !== triggerType && (enemy.status[k] || 0) > 0 && !others.includes(k)) others.push(k);
+  }
+  if (!others.length) return false;
+
+  let chosenRx = null, consumedKeys = [];
+  if (others.length >= 2 && (enemy._tripleCd || 0) <= 0) {
+    outer3: for (let i = 0; i < others.length; i++) {
+      for (let j = i + 1; j < others.length; j++) {
+        const key3 = [others[i], others[j], triggerType].sort().join('+');
+        const rx3 = _RX3_MAP.get(key3);
+        if (rx3) { chosenRx = rx3; consumedKeys = [others[i], others[j]]; break outer3; }
+      }
+    }
   }
   if (!chosenRx) {
-    for (const k of Object.keys(enemy.status || {})) {
-      if (k === triggerType || !(enemy.status[k] > 0)) continue;
-      const rx = _REACTION_MAP.get(k + '>' + triggerType);
-      if (rx) { chosenRx = rx; firstKey = k; break; }
+    for (let i = 0; i < others.length; i++) {
+      const key2 = [others[i], triggerType].sort().join('+');
+      const rx2 = _RX2_MAP.get(key2);
+      if (rx2) { chosenRx = rx2; consumedKeys = [others[i]]; break; }
     }
   }
   if (!chosenRx) return false;
 
-  const p = state.player, s = p.stats;
-  const cdMult = (p.passives.adaptArmor ? 0.78 : 1) * (p.relics.voidPact ? 0.80 : 1) * ((s.setCounts.crimson_inferno || 0) >= 6 ? 0.75 : 1);
-  enemy._reactCd = Math.max(0.14, 0.35 * cdMult);
   state._reactDepth = (state._reactDepth || 0) + 1;
   try {
-    const fStacks = enemy.status[firstKey] || 1;
-    enemy.status[firstKey] = Math.max(0, fStacks - Math.min(2, fStacks));
-    if (enemy.status[firstKey] <= 0 && enemy._statusOrder) enemy._statusOrder = enemy._statusOrder.filter(x => x !== firstKey);
+    const p = state.player, s = p.stats;
+    const isTri = chosenRx.req.length === 3;
+    const baseCd = ((s.setCounts.crimson_inferno || 0) >= 6 ? 0.42 : 0.56);
+    const fsRed = ((s.setCounts.frost_superconduct || 0) >= 6) ? Math.max(0.60, 1 - Math.min(10, state.enemies.filter(e => !e.dead && ((e.status.freeze || 0) > 0 || (e.status.shock || 0) > 0)).length) * 0.04) : 1;
+    enemy._reactCd = Math.max(0.28, baseCd * fsRed * (p.passives.reactAmp ? 0.82 : 1));
+    if (isTri) enemy._tripleCd = 0.80;
 
-    const curseRxAmp = 1 + (enemy.status.curse || 0) * 0.08;
-    const stackScale = 1 + Math.min(6, fStacks) * 0.10;
-    const nReactAmp = (p.passiveCounts && p.passiveCounts.p_react_amp) || 0;
-    const nDotRes = (p.passiveCounts && p.passiveCounts.p_dot_res) || 0;
-    const nElemM = (p.passiveCounts && p.passiveCounts.p_elem_master) || 0;
-    const rxHas = (k1, k2) => chosenRx.first === k1 || chosenRx.trigger === k1 || (k2 && (chosenRx.first === k2 || chosenRx.trigger === k2));
-    const passiveReactAdd = diminishSum(nReactAmp, 0.24, 0.78) + diminishSum(nDotRes, 0.18, 0.76) + diminishSum(nElemM, 0.06, 0.78)
+    let fStacks = 0;
+    for (const ck of consumedKeys) {
+      const cur = enemy.status[ck] || 1;
+      fStacks += cur;
+      enemy.status[ck] = Math.max(0, cur - Math.min(2, cur));
+      if (enemy.status[ck] <= 0 && enemy._statusOrder) {
+        enemy._statusOrder = enemy._statusOrder.filter(x => normalizeStatusKey(x) !== ck);
+      }
+    }
+    const stackScale = 1 + Math.min(1.2, fStacks * 0.14);
+    const rxHas = (...ks) => ks.some(k => chosenRx.req.includes(normalizeStatusKey(k)));
+    const curseRxAmp = 1 + Math.min(0.60, (state.activeCurses || []).length * 0.025);
+    const passiveReactAdd = diminishSum((p.passiveCounts && p.passiveCounts.p_react_amp) || 0, 0.24, 0.78)
+      + diminishSum((p.passiveCounts && p.passiveCounts.p_dot_res) || 0, 0.22, 0.78)
       + (p.passives.shieldOverclock && p.shield > 0 ? 0.24 : 0)
       + (p.passives.dodgeToCrit && ((p.dashAsBuff || 0) > 0 || (p.phantomReflexBuff || 0) > 0) ? 0.35 : 0)
-      + (p.passives.shockDashCd && rxHas('shock', 'wet') ? 0.30 : 0)
+      + (p.passives.shockDashCd && rxHas('shock', 'freeze') ? 0.30 : 0)
       + (p.passives.hitSunder && rxHas('sunder') ? 0.25 : 0)
       + (p.passives.burnSpread && rxHas('burn') ? 0.28 : 0)
       + (p.passives.hitPoison && rxHas('poison') ? 0.32 : 0)
       + (p.passives.hitBleed && rxHas('bleed') ? 0.32 : 0)
-      + (p.passives.frostVuln && rxHas('freeze', 'wet') ? 0.25 : 0);
+      + (p.passives.frostVuln && rxHas('freeze') ? 0.25 : 0)
+      + (isTri && s.pCombos.has('pc_overclock_shatter') ? 0.35 : 0);
     const passiveReactMult = 1 + passiveReactAdd;
-    const relicReactMult = 1 + (p.relics.venomHeart ? 0.30 : 0) + (p.relics.plagueCrown ? 0.35 : 0) + (p.relics.frostCore && rxHas('freeze', 'wet') ? 0.30 : 0);
-    const setReactMult = 1 + ((s.setCounts.crimson_inferno || 0) >= 4 ? 0.35 : 0) + ((s.setCounts.thunder_chain || 0) >= 4 && rxHas('shock', 'wet') ? 0.25 : 0) + ((s.setCounts.spacetime_gravity || 0) >= 4 && rxHas('void', 'freeze') ? 0.30 : 0);
+    const relicReactMult = 1 + (p.relics.venomHeart ? 0.30 : 0) + (p.relics.plagueCrown ? 0.35 : 0) + (p.relics.frostCore && rxHas('freeze') ? 0.30 : 0);
+    const setReactMult = 1 + ((s.setCounts.crimson_inferno || 0) >= 4 ? 0.35 : 0) + ((s.setCounts.thunder_chain || 0) >= 4 && rxHas('shock', 'freeze') ? 0.25 : 0) + ((s.setCounts.spacetime_gravity || 0) >= 4 && rxHas('void', 'freeze') ? 0.30 : 0);
     const reactAffixMult = 1 + (s.reactDmg || 0) / 100;
     const debuffPowMult = 0.65 + 0.35 * (s.debuffPow || 1);
+    const triMult = isTri ? 1.15 : 1.0;
     const rxDmgScale = Math.pow(Math.max(1, s.dmgMult), 0.64) * Math.pow(Math.max(1, s.statusMult), 0.65);
-    const baseReactDmg = (12 + Math.pow(s.en, 0.56) * 0.85 + Math.pow(s.fp, 0.50) * 0.35) * rxDmgScale * (chosenRx.mult || 1.8) * stackScale * curseRxAmp * passiveReactMult * relicReactMult * setReactMult * reactAffixMult * debuffPowMult;
-    if (s.triggers.has('tr_react_surge') && (p.triggerCd.reactSurge || 0) <= 0) {
-      p.triggerCd.reactSurge = 0.6;
-      if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.03));
-      p.dashTimer = Math.max(0, p.dashTimer - 0.30);
-    }
+    const baseReactDmg = (12 + Math.pow(s.en, 0.56) * 0.85 + Math.pow(s.fp, 0.50) * 0.35) * rxDmgScale * (chosenRx.mult || 1.8) * triMult * stackScale * curseRxAmp * passiveReactMult * relicReactMult * setReactMult * reactAffixMult * debuffPowMult;
     const rxCap = s.reactTargetCap || 8;
     const rxAoeMult = (p.passives.thornsAura ? 1.20 : 1) * (p.relics.voidPact ? 1.25 : 1) * ((s.setCounts.crimson_inferno || 0) >= 6 ? 1.30 : 1);
     const rad = (chosenRx.rad || 200) * s.aoeMult * rxAoeMult;
-    const src = '反应·' + chosenRx.name;
+    const src = (isTri ? '三反应·' : '反应·') + chosenRx.name;
 
-    if (state.texts.length < 48) {
-      state.texts.push({ x: enemy.x, y: enemy.y - enemy.r - 14, txt: `⚗ ${chosenRx.name}!`, color: chosenRx.color, size: 12.5, life: 0.95, vy: -42 });
+    if (state.texts.length < (W <= 780 ? 28 : 48)) {
+      state.texts.push({ x: enemy.x, y: enemy.y - enemy.r - 14, txt: `${isTri ? '✦' : '⚗'} ${chosenRx.name}!`, color: chosenRx.color, size: isTri ? 14 : 12.5, life: 0.95, vy: -42 });
     }
-    spawnParticles(enemy.x, enemy.y, chosenRx.color, 9, 200);
+    spawnParticles(enemy.x, enemy.y, chosenRx.color, isTri ? 13 : 9, 210);
 
     const k = chosenRx.kind;
-    if (k === 'blast' || k === 'cloud' || k === 'smoke' || k === 'corrupt' || k === 'bleed') {
+    if (k === 'blast' || k === 'cloud' || k === 'corrupt') {
       aoeDamage(enemy.x, enemy.y, rad, baseReactDmg, src, chosenRx.color, chosenRx.addSt, chosenRx.addN || 1, rxCap);
-      if (k === 'smoke') { const r2 = rad * rad; forEachEnemyNear(enemy.x, enemy.y, rad, (o) => { const dx = o.x - enemy.x, dy = o.y - enemy.y; if (dx * dx + dy * dy <= r2) { o.status.oil = Math.min(5, (o.status.oil || 0) + 2); o.statusTimers.oil = 5.0; } }); }
     } else if (k === 'stun_ch' || k === 'chain') {
-      if (k === 'stun_ch') enemy.frozenTime = Math.max(enemy.frozenTime || 0, enemy.isBoss ? 0.35 : 0.9);
-      fireChainLightning(enemy.x, enemy.y, baseReactDmg * 0.85, (k === 'chain' ? 6 : 5) + s.extraBounce, src, chosenRx.color);
+      if (k === 'stun_ch') enemy.frozenTime = Math.max(enemy.frozenTime || 0, enemy.isBoss ? 0.35 : 0.95);
+      fireChainLightning(enemy.x, enemy.y, baseReactDmg * 0.85, (isTri ? 7 : (k === 'chain' ? 6 : 5)) + s.extraBounce, src, chosenRx.color);
       if (chosenRx.addSt) applyStatus(enemy, chosenRx.addSt, chosenRx.addN || 1);
     } else if (k === 'shatter') {
-      enemy.frozenTime = Math.max(enemy.frozenTime || 0, enemy.isBoss ? 0.5 : 1.25);
+      enemy.frozenTime = Math.max(enemy.frozenTime || 0, enemy.isBoss ? 0.5 : 1.3);
       aoeDamage(enemy.x, enemy.y, rad, baseReactDmg, src, chosenRx.color, chosenRx.addSt, chosenRx.addN || 2, rxCap);
     } else if (k === 'push') {
       aoeDamage(enemy.x, enemy.y, rad, baseReactDmg, src, chosenRx.color, chosenRx.addSt, chosenRx.addN || 2, rxCap);
-      const pushR2 = rad * rad; forEachEnemyNear(enemy.x, enemy.y, rad, (o) => { if (o.isBoss) return; const dx = o.x - enemy.x, dy = o.y - enemy.y, d2 = dx * dx + dy * dy; if (d2 > 1 && d2 <= pushR2) { const inv = 65 / Math.sqrt(d2); o.x += dx * inv; o.y += dy * inv; } });
+      const pushR2 = rad * rad; forEachEnemyNear(enemy.x, enemy.y, rad, (o) => { if (o.isBoss) return; const dx = o.x - enemy.x, dy = o.y - enemy.y, d2 = dx * dx + dy * dy; if (d2 > 1 && d2 <= pushR2) { const inv = 70 / Math.sqrt(d2); o.x += dx * inv; o.y += dy * inv; } });
     } else if (k === 'pull') {
       const pullR2 = rad * rad; forEachEnemyNear(enemy.x, enemy.y, rad, (o) => { if (o.isBoss) return; const dx = o.x - enemy.x, dy = o.y - enemy.y, d2 = dx * dx + dy * dy; if (d2 > 576 && d2 <= pullR2) { const d = Math.sqrt(d2), step = Math.min(95, d * 0.45) / d; o.x -= dx * step; o.y -= dy * step; } });
       aoeDamage(enemy.x, enemy.y, rad, baseReactDmg, src, chosenRx.color, chosenRx.addSt, chosenRx.addN || 2, rxCap);
-      if (chosenRx.id === 'rx_void_shock') fireChainLightning(enemy.x, enemy.y, baseReactDmg * 0.7, 6 + s.extraBounce, src, chosenRx.color);
+      if (chosenRx.id === 'rx2_shock_void' || chosenRx.id === 'rx3_cryo_singularity_arc') fireChainLightning(enemy.x, enemy.y, baseReactDmg * 0.65, 6 + s.extraBounce, src, chosenRx.color);
     } else if (k === 'crit') {
-      dealDamage(enemy, baseReactDmg * 1.25, src, { color: chosenRx.color, forceCrit: true, ignoreFront: true, isStatus: true });
-      if (chosenRx.id === 'rx_bleed_shock' && !p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.06));
-      if (chosenRx.id === 'rx_bleed_freeze') enemy.frozenTime = Math.max(enemy.frozenTime || 0, enemy.isBoss ? 0.35 : 0.8);
+      dealDamage(enemy, baseReactDmg * 1.25, src, { color: chosenRx.color, forceCrit: true, maxCritTier: 1, ignoreFront: true, isStatus: true });
+      if ((chosenRx.id === 'rx2_shock_bleed' || chosenRx.id === 'rx3_crimson_singularity') && !p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.06));
+      if (chosenRx.id === 'rx2_freeze_bleed' || chosenRx.id === 'rx3_dimensional_shatter') enemy.frozenTime = Math.max(enemy.frozenTime || 0, enemy.isBoss ? 0.35 : 0.8);
       if (chosenRx.addSt) applyStatus(enemy, chosenRx.addSt, chosenRx.addN || 2);
     } else if (k === 'sunder') {
       aoeDamage(enemy.x, enemy.y, rad, baseReactDmg, src, chosenRx.color, chosenRx.addSt || 'sunder', chosenRx.addN || 3, rxCap);
     } else if (k === 'vamp') {
       aoeDamage(enemy.x, enemy.y, rad, baseReactDmg, src, chosenRx.color, chosenRx.addSt, chosenRx.addN || 2, rxCap);
-      if (!p.relics.glassCannon && !p.relics.bloodOath) healPlayer(s.maxHp * 0.05);
-      if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.07));
+      if (!p.relics.glassCannon && !p.relics.bloodOath) healPlayer(s.maxHp * (isTri ? 0.08 : 0.05));
+      if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * (isTri ? 0.08 : 0.07)));
     } else if (k === 'clear') {
       for (let bi = state.enemyBullets.length - 1; bi >= 0; bi--) {
         const eb = state.enemyBullets[bi];
         if (dist(enemy.x, enemy.y, eb.x, eb.y) <= rad) state.enemyBullets.splice(bi, 1);
       }
+      if (chosenRx.id === 'rx3_aegis_null_field' && !p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.10));
       aoeDamage(enemy.x, enemy.y, rad, baseReactDmg, src, chosenRx.color, chosenRx.addSt, chosenRx.addN || 2, rxCap);
     }
+    emitTrigger('onReact', { target: enemy, rx: chosenRx, isTriple: isTri, dmg: baseReactDmg });
     if (!enemy.dead && p.passives.reactAmp && Math.random() < 0.25) applyStatus(enemy, Math.random() < 0.5 ? 'void' : 'curse', 1);
-    if (!enemy.dead && p.relics.plagueCrown) applyStatus(enemy, pick(['wet', 'oil', 'void', 'curse', 'burn', 'shock']), 1);
+    if (!enemy.dead && p.relics.plagueCrown) applyStatus(enemy, pick(CORE_STATUS_KEYS), 1);
     return true;
   } finally {
     state._reactDepth = Math.max(0, (state._reactDepth || 1) - 1);
@@ -5133,6 +5473,7 @@ function triggerElementalReaction(enemy, triggerType) {
 }
 
 function applyStatus(enemy, type, stacks = 1) {
+  type = normalizeStatusKey(type);
   if (!enemy || enemy.dead || (state._statusDepth || 0) >= 3) return;
   const cfg = GAME_DATA.STATUSES[type];
   if (!cfg) return;
@@ -5152,7 +5493,17 @@ function applyStatus(enemy, type, stacks = 1) {
   triggerElementalReaction(enemy, type);
   if (enemy.dead) return;
 
-  if (type === 'freeze' && enemy.status.freeze >= cfg.maxStacks) {
+  const freezeTrig = (p.stats.setCounts.frost_superconduct || 0) >= 2 ? Math.max(3, cfg.maxStacks - 1) : cfg.maxStacks;
+  if (type === 'burn' && enemy.status.burn >= maxCap && (p.stats.setCounts.scorched_earth || 0) >= 2 && (enemy._seCd || 0) <= state.time) {
+    enemy._seCd = state.time + 1.2;
+    aoeDamage(enemy.x, enemy.y, 200 * p.stats.aoeMult, (42 + enemy.status.burn * 12) * Math.pow(Math.max(1, p.stats.dmgMult), 0.72) * Math.pow(Math.max(1, p.stats.statusMult), 0.68), '套装·焦土殉爆', '#ff5400', 'burn', 1);
+  }
+  if ((type === 'poison' || type === 'bleed') && enemy.status[type] >= maxCap && (p.stats.setCounts.plague_catalyst || 0) >= 2 && (enemy._pcCd || 0) <= state.time) {
+    enemy._pcCd = state.time + 1.2;
+    dealDamage(enemy, (46 + enemy.status[type] * 14) * Math.pow(Math.max(1, p.stats.dmgMult), 0.72) * Math.pow(Math.max(1, p.stats.statusMult), 0.68), '套装·瘟疫触媒爆发', { color: '#70e000', noCrit: true, ignoreFront: true, isStatus: true });
+  }
+  if (type === 'freeze' && enemy.status.freeze >= freezeTrig) {
+    if ((p.stats.setCounts.frost_superconduct || 0) >= 2) applyStatus(enemy, 'shock', 2);
     enemy.status.freeze = 0;
     enemy.frozenTime = enemy.isBoss ? 0.6 : 1.5;
     let mult = (1 + diminishSum((p.passiveCounts && p.passiveCounts.p_shatter) || 0, 0.45, 0.72)) * ((p.stats.setCounts.spacetime_gravity || 0) >= 4 ? 1.65 : 1) * (p.relics.frostCore ? 1.75 : 1) * (p.stats.pCombos.has('pc_absolute_zero') ? 1.55 : 1);
@@ -5495,7 +5846,7 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
 
 function aoeDamage(x, y, radius, dmg, source, color, statusType = null, statusStacks = 1, maxTargets = 0) {
   if (state.zones.length < 80) state.zones.push({ kind: 'ring', x, y, r: radius, color, life: 0.28, maxLife: 0.28 });
-  const isStAoe = typeof source === 'string' && (source.startsWith('反应·') || source.startsWith('异常·') || source.startsWith('秘宝组合·') || source.startsWith('被动·') || source.startsWith('暗金·'));
+  const isStAoe = typeof source === 'string' && (source.startsWith('反应·') || source.startsWith('三反应·') || source.startsWith('异常·') || source.startsWith('秘宝组合·') || source.startsWith('被动·') || source.startsWith('暗金·'));
   const hits = [];
   forEachEnemyNear(x, y, radius, (e) => {
     const dx = e.x - x, dy = e.y - y;
@@ -5528,7 +5879,7 @@ function fireChainLightning(startX, startY, dmg, bounces, source, color, weaponS
     state.beams.push({ x1: cx, y1: cy, x2: best.x, y2: best.y, color, life: 0.18, maxLife: 0.18, w: 2.6, zig: true });
     const bonusCrit = (weaponState && weaponState.evo3 === 'high_volt' && best.status.shock > 0) ? 35 : 0;
     const tc6 = (state.player.stats.setCounts.thunder_chain || 0) >= 6;
-    const isStChain = typeof source === 'string' && (source.startsWith('反应·') || source.startsWith('异常·') || source.startsWith('秘宝组合·') || source.startsWith('被动·') || source.startsWith('暗金·'));
+    const isStChain = typeof source === 'string' && (source.startsWith('反应·') || source.startsWith('三反应·') || source.startsWith('异常·') || source.startsWith('秘宝组合·') || source.startsWith('被动·') || source.startsWith('暗金·'));
     dealDamage(best, curDmg, source, { color, bonusCrit, forceCrit: tc6, ignoreFront: true, isStatus: isStChain });
     if (tc6) applyStatus(best, 'sunder', 2);
     applyStatus(best, 'shock', 1);
@@ -5730,6 +6081,67 @@ function updateWeapons(dt) {
     }
   }
 
+  if (p.weapons.aegis_hammer) {
+    const w = p.weapons.aegis_hammer, cfg = GAME_DATA.WEAPONS.aegis_hammer;
+    w.cdTimer = (w.cdTimer || 0) - dt * s.atkSpeed * getWeaponHasteMult(w);
+    if (w.cdTimer <= 0 && state.enemies.length) {
+      w.cdTimer = Math.max(0.28, cfg.cd * (1 - s.cdr * 0.5));
+      const dmg = cfg.baseDmg * (1 + (w.lv - 1) * 0.24) * s.dmgMult;
+      const rad = cfg.radius * s.aoeMult * (w.evo9 === 'ah_omega_aegis' ? 1.45 : 1);
+      const shdBonus = Math.min(dmg * 1.4, (p.shield || 0) * 0.06 * Math.pow(Math.max(1, s.dmgMult), 0.55));
+      const hpBonus = (w.evo9 === 'ah_omega_blood') ? Math.min(dmg * 1.5, s.maxHp * 0.08 * Math.pow(Math.max(1, s.dmgMult), 0.55)) : 0;
+      if (w.evo6 === 'ah_blood_shield' && p.hp > 20) { const sp = Math.max(1, Math.round(p.hp * 0.03)); p.hp = Math.max(1, p.hp - sp); if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + sp * 3); }
+      aoeDamage(p.x, p.y, rad, dmg + shdBonus + hpBonus, cfg.name, cfg.color, 'sunder', 2);
+      forEachEnemyNear(p.x, p.y, rad, (en) => {
+        applyStatus(en, 'shock', w.evo3 === 'ah_shock_slam' ? 2 : 1);
+        if (w.evo3 === 'ah_thorns' || w.evo9 === 'ah_omega_blood') applyStatus(en, 'bleed', 2);
+        if (w.evo6 === 'ah_gravity_slam' && !en.isBoss) { const dx = p.x - en.x, dy = p.y - en.y, d = Math.hypot(dx, dy) || 1; en.x += (dx / d) * Math.min(85, d * 0.45); en.y += (dy / d) * Math.min(85, d * 0.45); en.frozenTime = Math.max(en.frozenTime || 0, 0.6); }
+      });
+      if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.06));
+      if (w.evo3 === 'ah_ward') {
+        let clr = 0;
+        for (let bi = state.enemyBullets.length - 1; bi >= 0; bi--) { if (dist(p.x, p.y, state.enemyBullets[bi].x, state.enemyBullets[bi].y) <= 180 * s.aoeMult) { state.enemyBullets.splice(bi, 1); clr++; } }
+        if (clr > 0 && !p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * Math.min(0.12, clr * 0.008)));
+      }
+      if (w.evo3 === 'ah_shock_slam') fireChainLightning(p.x, p.y, dmg * 0.55, 3 + s.extraBounce, cfg.name, '#4deeea', w);
+    }
+  }
+  if (p.weapons.singularity_cannon) {
+    const w = p.weapons.singularity_cannon, cfg = GAME_DATA.WEAPONS.singularity_cannon;
+    const siegeCd = (w.evo6 === 'sc_siege_lock' && (p.standStillStacks || 0) >= 2) ? 1.54 : 1;
+    w.cdTimer = (w.cdTimer || 0) - dt * s.atkSpeed * getWeaponHasteMult(w) * siegeCd;
+    if (w.cdTimer <= 0 && state.enemies.length) {
+      w.cdTimer = Math.max(0.35, cfg.cd * (1 - s.cdr * 0.5));
+      const dmg = cfg.baseDmg * (1 + (w.lv - 1) * 0.25) * s.dmgMult;
+      const tgt = findNearestEnemyGrid(p.x, p.y, cfg.range);
+      const ang = tgt ? angleTo(p.x, p.y, tgt.x, tgt.y) : getAimAngle();
+      const ex = p.x + Math.cos(ang) * cfg.range, ey = p.y + Math.sin(ang) * cfg.range;
+      const siegeMult = (w.evo6 === 'sc_siege_lock' && (p.standStillStacks || 0) >= 2) ? 1.55 : 1;
+      const omMult = w.evo9 === 'sc_omega_collapse' ? 2.1 : 1;
+      const beamDmg = dmg * (1 + (s.tags.beamDmgPct || 0) / 100) * siegeMult * omMult;
+      state.beams.push({ x1: p.x, y1: p.y, x2: ex, y2: ey, color: cfg.color, life: 0.24, maxLife: 0.24, w: w.evo6 === 'sc_siege_lock' ? 11 : 7 });
+      for (const en of state.enemies) {
+        if (!en.dead && pointToSegDist(en.x, en.y, p.x, p.y, ex, ey) <= en.r + 20) {
+          dealDamage(en, beamDmg, cfg.name, { color: cfg.color, ignoreFront: w.evo3 === 'sc_ap_beam' });
+          applyStatus(en, 'void', 2);
+          applyStatus(en, 'sunder', w.evo3 === 'sc_ap_beam' ? 3 : 1);
+          if (w.evo3 === 'sc_curse_core') applyStatus(en, 'curse', 2);
+          if (w.evo3 === 'sc_cryo_well') applyStatus(en, 'freeze', 2);
+        }
+      }
+      const sx = tgt ? tgt.x : (p.x + Math.cos(ang) * 320), sy = tgt ? tgt.y : (p.y + Math.sin(ang) * 320);
+      if (state.zones.length < 60) state.zones.push({ kind: 'void_hole', x: sx, y: sy, r: cfg.radius * s.aoeMult, color: cfg.color, life: 1.8, maxLife: 1.8, tick: 0.25, dmg: beamDmg * 0.32, source: cfg.name, weaponState: w });
+      if (w.evo6 === 'sc_fission_burst' || w.evo9 === 'sc_omega_annihilate') {
+        let clr = 0; const cr = (w.evo9 === 'sc_omega_annihilate' ? 360 : 240) * s.aoeMult;
+        for (let bi = state.enemyBullets.length - 1; bi >= 0; bi--) { if (dist(sx, sy, state.enemyBullets[bi].x, state.enemyBullets[bi].y) <= cr) { state.enemyBullets.splice(bi, 1); clr++; } }
+        aoeDamage(sx, sy, 240 * s.aoeMult, beamDmg * (0.55 + Math.min(0.90, clr * 0.015)), cfg.name, cfg.color, 'void', 2);
+      }
+      if (w.evo9 === 'sc_omega_prism' && tgt) {
+        let cnt = 0;
+        for (const en of state.enemies) { if (!en.dead && en !== tgt && dist(tgt.x, tgt.y, en.x, en.y) <= 380) { state.beams.push({ x1: tgt.x, y1: tgt.y, x2: en.x, y2: en.y, color: '#e0aaff', life: 0.20, maxLife: 0.20, w: 4 }); dealDamage(en, beamDmg * 0.55, cfg.name, { color: '#e0aaff', ignoreFront: true }); applyStatus(en, 'sunder', 2); if (++cnt >= 3) break; } }
+      }
+    }
+  }
   if (p.weapons.void_hole) {
     const w = p.weapons.void_hole, cfg = GAME_DATA.WEAPONS.void_hole;
     w.cdTimer -= dt * getWeaponHasteMult(w);
@@ -6593,7 +7005,26 @@ function updateCombos(dt) {
         const dm = s.dmgMult * lvMult * stageComboScale * (p.passives.comboAmp ? 1.55 : 1) * (s.pCombos.has('pc_mech_overlord') ? 1.30 : 1) * (ci >= 1 ? 0.7 : 1);
         const src = (fw ? `★神器·${cb.name} Lv.${fw.lv}` : `组合技·${cb.name}` + (cLv > 1 ? ` Lv.${cLv}` : ''));
         state._activeFusionFw = fw || null;
-        if (cb.id === 'combo_rail_storm') {
+        if (cb.id === 'combo_aegis_blood') {
+          if (p.hp > 20) { const sp = Math.max(1, Math.round(p.hp * 0.05)); p.hp = Math.max(1, p.hp - sp); }
+          if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.18));
+          aoeDamage(p.x, p.y, 260 * s.aoeMult, 64 * dm, src, cb.color, 'bleed', 3);
+          forEachEnemyNear(p.x, p.y, 260 * s.aoeMult, en => applyStatus(en, 'sunder', 2));
+        } else if (cb.id === 'combo_aegis_tesla') {
+          for (let bi = state.enemyBullets.length - 1; bi >= 0; bi--) { if (dist(p.x, p.y, state.enemyBullets[bi].x, state.enemyBullets[bi].y) <= 240 * s.aoeMult) state.enemyBullets.splice(bi, 1); }
+          aoeDamage(p.x, p.y, 240 * s.aoeMult, 52 * dm, src, cb.color, 'freeze', 2);
+          fireChainLightning(p.x, p.y, 42 * dm, 8 + s.extraBounce, src, cb.color);
+        } else if (cb.id === 'combo_singularity_hole') {
+          const t = findNearestEnemyGrid(p.x, p.y, 650) || { x: p.x + 180, y: p.y };
+          forEachEnemyNear(t.x, t.y, 280 * s.aoeMult, en => { if (!en.isBoss) { const dx = t.x - en.x, dy = t.y - en.y, d = Math.hypot(dx, dy) || 1; en.x += (dx / d) * Math.min(110, d * 0.55); en.y += (dy / d) * Math.min(110, d * 0.55); } applyStatus(en, 'curse', 2); });
+          aoeDamage(t.x, t.y, 280 * s.aoeMult, 68 * dm, src, cb.color, 'void', 3);
+        } else if (cb.id === 'combo_singularity_ion') {
+          const t = findNearestEnemyGrid(p.x, p.y, 720) || { x: p.x + 220, y: p.y };
+          state.beams.push({ x1: p.x, y1: p.y, x2: t.x, y2: t.y, color: cb.color, life: 0.30, maxLife: 0.30, w: 14 });
+          if (t.hp) dealDamage(t, 86 * dm, src, { color: cb.color, ignoreFront: true });
+          aoeDamage(t.x, t.y, 250 * s.aoeMult, 58 * dm, src, cb.color, 'sunder', 3);
+          forEachEnemyNear(t.x, t.y, 250 * s.aoeMult, en => { applyStatus(en, 'void', 2); applyStatus(en, 'burn', 2); });
+        } else if (cb.id === 'combo_rail_storm') {
           const aim = getAimAngle(), ex = p.x + Math.cos(aim) * 950, ey = p.y + Math.sin(aim) * 950;
           state.beams.push({ x1: p.x, y1: p.y, x2: ex, y2: ey, color: cb.color, life: 0.28, maxLife: 0.28, w: 12 });
           for (const e of state.enemies) if (!e.dead && pointToSegDist(e.x, e.y, p.x, p.y, ex, ey) <= e.r + 24) { dealDamage(e, 58 * dm, src, { color: cb.color, ignoreFront: true }); applyStatus(e, 'shock', 2); }
@@ -7710,6 +8141,7 @@ function updateEnemies(dt) {
     if (e.orbitCd > 0) e.orbitCd -= dt;
     if (e.zeusCd > 0) e.zeusCd -= dt;
     if (e._reactCd > 0) e._reactCd -= dt;
+    if (e._tripleCd > 0) e._tripleCd = Math.max(0, e._tripleCd - dt);
 
     for (const k in e.statusTimers) {
       e.statusTimers[k] -= dt;
@@ -8095,6 +8527,7 @@ function damagePlayer(rawDmg, attacker = null, hitLabel = null) {
   if (p.invuln > 0 || state.mode !== 'play') return;
   if (Math.random() * 100 < p.stats.dodge) {
     state.texts.push({ x: p.x, y: p.y - 24, txt: '闪避!', color: '#00ff9d', size: 13, life: 0.6, vy: -40 });
+    emitTrigger('onDodge', { rawDmg });
     p.invuln = Math.max(0.20, 0.28 - Math.max(0, state.stage - 30) * 0.002);
     if (p.stats.pCombos.has('pc_phantom_edge')) p.phantomCritBuff = 2.0;
     if (p.stats.pCombos.has('pc_phantom_reflex')) { p.phantomReflexBuff = 2.0; fireChainLightning(p.x, p.y, 26 * p.stats.dmgMult, 3 + (p.stats.extraBounce || 0), '被动组合·超频残影', '#00ff9d'); recalcPlayerStats(); }
@@ -13289,7 +13722,7 @@ function renderCodexHtml() {
   else if (cs.tab === 'passive') catDefs = [['all','全部'],['dmg','输出·暴击'],['elem','元素·异常'],['surv','生存·护盾'],['util','召唤·资源'],['planned',`⚡ 优先(${pPas.size})`],['banned',`✕ 屏蔽(${bPas.size})`]];
   else if (cs.tab === 'relic') catDefs = [['all','全部'],['dmg','输出·暴击'],['elem','元素·范围'],['surv','生存·护盾'],['util','召唤·资源'],['planned',`⚡ 优先(${pRel.size})`],['banned',`✕ 屏蔽(${bRel.size})`]];
   else if (cs.tab === 'mythic') catDefs = [['all','全部套装'], ...Object.values(GAME_DATA.SETS).map(st => [st.id, st.name]), ['planned',`已加保留(${kUniq.size})`]];
-  else if (cs.tab === 'rules') catDefs = [['all','全部反应(48)'], ...Object.values(GAME_DATA.STATUSES).map(st => [st.id, `先手·${st.name}`])];
+  else if (cs.tab === 'rules') catDefs = [['all','全部反应(48)'], ['rx2','双异常反应(24)'], ['rx3','三异常三角共鸣(24)'], ...Object.values(GAME_DATA.STATUSES).map(st => [st.id, `含·${st.name}`])];
 
   const showSyncPlanBtn = ['weapon', 'passive', 'relic', 'mythic'].includes(cs.tab);
   const syncBtnLabel = cs.tab === 'mythic' ? '🎯 一键同步到暗金保留目标' : '🎯 一键同步到预选组合目标';
@@ -13532,26 +13965,25 @@ function renderCodexHtml() {
   } else {
     const stList = Object.values(GAME_DATA.STATUSES).filter(st => cs.cat === 'all' || cs.cat === st.id || matchQ(st.name + ' ' + st.desc));
     const rxList = (GAME_DATA.STATUS_REACTIONS || []).filter(rx => {
-      if (cs.cat !== 'all' && rx.first !== cs.cat) return false;
-      const s1 = GAME_DATA.STATUSES[rx.first]?.name || rx.first;
-      const s2 = GAME_DATA.STATUSES[rx.trigger]?.name || rx.trigger;
-      return matchQ(rx.name + ' ' + rx.desc + ' ' + s1 + ' ' + s2);
+      const reqArr = rx.req || [rx.first, rx.trigger];
+      if (cs.cat === 'rx2' && reqArr.length !== 2) return false;
+      if (cs.cat === 'rx3' && reqArr.length !== 3) return false;
+      if (!['all','rx2','rx3'].includes(cs.cat) && !reqArr.includes(cs.cat)) return false;
+      const names = reqArr.map(id => GAME_DATA.STATUSES[id]?.name || id).join(' ');
+      return matchQ(rx.name + ' ' + rx.desc + ' ' + names);
     });
-    bodyHtml = `<div style="font-size:11.5px;font-weight:800;color:var(--amber);margin-bottom:6px;">十大元素异常状态池（共 ${Object.keys(GAME_DATA.STATUSES).length} 种 · 支持先手/后手有向元素反应）：</div>
+    bodyHtml = `<div style="font-size:11.5px;font-weight:800;color:var(--amber);margin-bottom:6px;">八大核心异常状态池（共 ${Object.keys(GAME_DATA.STATUSES).length} 种 · 支持 24 双异常 + 24 三异常三角共鸣）：</div>
     <div class="grid-3" style="margin-bottom:12px;">${stList.map(st => `<div class="card card-static" style="padding:7px;border-color:${st.color}55;"><b style="color:${st.color};font-size:12px;">● ${st.name} (上限${st.maxStacks}层)</b><div style="font-size:10.5px;color:#b8cceb;margin-top:2px;">${st.desc}</div></div>`).join('')}</div>
-    <div style="font-size:11.5px;font-weight:800;color:var(--cyan);margin-bottom:6px;">有向元素反应图鉴（显示 ${rxList.length} / ${(GAME_DATA.STATUS_REACTIONS || []).length} 组 · 先手异常 → 后手触发异常，顺序不同效果完全不同）：</div>
+    <div style="font-size:11.5px;font-weight:800;color:var(--cyan);margin-bottom:6px;">元素反应图鉴（显示 ${rxList.length} / ${(GAME_DATA.STATUS_REACTIONS || []).length} 组 · 24 双异常 + 24 三异常优先触发）：</div>
     <div class="grid-3">${rxList.map(rx => {
-      const fSt = GAME_DATA.STATUSES[rx.first], tSt = GAME_DATA.STATUSES[rx.trigger];
+      const reqArr = rx.req || [rx.first, rx.trigger];
+      const reqHtml = reqArr.map(id => { const st = GAME_DATA.STATUSES[id]; return `<span style="color:${st?.color || '#fff'};">${st?.name || id}</span>`; }).join('<span style="color:#8fa8c8;"> + </span>');
       return `<div class="rule-card" style="border-color:${rx.color}66;">
         <div class="rule-card-head">
-          <b style="color:${rx.color};font-size:12px;">⚗ ${rx.name}</b>
-          <span class="tag" style="font-size:9.5px;border-color:${rx.color}66;color:${rx.color};">x${rx.mult.toFixed(2)}</span>
+          <b style="color:${rx.color};font-size:12px;">${reqArr.length === 3 ? '✦' : '⚗'} ${rx.name}</b>
+          <span class="tag" style="font-size:9.5px;border-color:${rx.color}66;color:${rx.color};">${reqArr.length === 3 ? '三异常 ' : ''}x${rx.mult.toFixed(2)}</span>
         </div>
-        <div style="font-size:10.5px;font-weight:700;margin:2px 0;">
-          <span style="color:${fSt?.color || '#fff'};">${fSt?.name || rx.first}</span>
-          <span style="color:#8fa8c8;"> → </span>
-          <span style="color:${tSt?.color || '#fff'};">${tSt?.name || rx.trigger}</span>
-        </div>
+        <div style="font-size:10.5px;font-weight:700;margin:2px 0;">${reqHtml} · 半径 ${rx.rad}px</div>
         <div class="rule-card-desc">${rx.desc}</div>
       </div>`;
     }).join('') || '<div style="color:var(--muted);padding:12px;">无匹配的元素反应</div>'}</div>`;
