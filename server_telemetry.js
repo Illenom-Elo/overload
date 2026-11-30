@@ -19,7 +19,7 @@ const ALLOWED_ORIGIN = (process.env.ALLOWED_ORIGIN || 'https://dshwake.ltd').rep
 const ADMIN_TOKEN = (process.env.ADMIN_TOKEN || '').trim();
 const ENABLE_CLOUD_SAVE = String(process.env.ENABLE_CLOUD_SAVE || 'false').toLowerCase() === 'true';
 const MAX_DAILY_BYTES = Number(process.env.MAX_DAILY_BYTES || 50 * 1024 * 1024); // 50MB/天防刷盘
-const ALLOWED_EVENTS = new Set(['run_start', 'stage_clear', 'run_end', 'client_error']);
+const ALLOWED_EVENTS = new Set(['session_start', 'run_start', 'stage_clear', 'run_end', 'client_error']);
 
 fs.mkdirSync(SAVES_DIR, { recursive: true });
 
@@ -113,7 +113,34 @@ function sanitizeEvent(it) {
   if (it.src != null) out.src = String(it.src).slice(0, 64);
   if (it.kills != null && Number.isFinite(Number(it.kills))) out.kills = Math.max(0, Number(it.kills));
   if (it.lv != null && Number.isFinite(Number(it.lv))) out.lv = Math.max(0, Number(it.lv));
-  if (it.v != null) out.v = String(it.v).slice(0, 24);
+  const verVal = it.ver != null ? it.ver : it.v;
+  if (verVal != null) out.ver = String(verVal).slice(0, 24);
+  if (it.device != null) out.device = (it.device === 'mobile' ? 'mobile' : 'desktop');
+  if (it.screen != null) out.screen = String(it.screen).replace(/[^0-9x]/g, '').slice(0, 16);
+  if (it.isMobile != null) out.isMobile = !!it.isMobile;
+  if (it.ecoUsed != null) out.ecoUsed = !!it.ecoUsed;
+  if (it.avgFps != null && Number.isFinite(Number(it.avgFps))) out.avgFps = Math.max(0, Math.min(240, Math.round(Number(it.avgFps))));
+  if (it.timeSec != null && Number.isFinite(Number(it.timeSec))) out.timeSec = Math.max(0, Math.min(864000, Math.round(Number(it.timeSec))));
+  if (it.gold != null && Number.isFinite(Number(it.gold))) out.gold = Math.max(0, Math.round(Number(it.gold)));
+  if (it.curses != null && Number.isFinite(Number(it.curses))) out.curses = Math.max(0, Math.min(500, Math.round(Number(it.curses))));
+  if (it.allPicks != null && Number.isFinite(Number(it.allPicks))) out.allPicks = Math.max(0, Math.min(500, Math.round(Number(it.allPicks))));
+  if (Array.isArray(it.weapons)) out.weapons = it.weapons.slice(0, 12).map(w => String(w && w.id || w).replace(/[^a-zA-Z0-9_]/g, '').slice(0, 32)).filter(Boolean);
+  if (Array.isArray(it.fused)) out.fused = it.fused.slice(0, 10).map(f => String(f && f.id || f).replace(/[^a-zA-Z0-9_]/g, '').slice(0, 36)).filter(Boolean);
+  if (Array.isArray(it.relics)) out.relics = it.relics.slice(0, 20).map(r => String(r).replace(/[^a-zA-Z0-9_]/g, '').slice(0, 32)).filter(Boolean);
+  if (it.sets && typeof it.sets === 'object' && !Array.isArray(it.sets)) {
+    const cleanSets = {};
+    for (const [sk, sv] of Object.entries(it.sets).slice(0, 12)) {
+      const k = String(sk).replace(/[^a-zA-Z0-9_]/g, '').slice(0, 32);
+      if (k && Number(sv) >= 2) cleanSets[k] = Math.min(12, Math.round(Number(sv)));
+    }
+    if (Object.keys(cleanSets).length) out.sets = cleanSets;
+  }
+  if (Array.isArray(it.topDmg)) {
+    out.topDmg = it.topDmg.slice(0, 5).map(d => ({
+      src: String(d && d.src || '').slice(0, 48),
+      pct: Math.max(0, Math.min(100, Math.round(Number(d && d.pct || 0))))
+    })).filter(d => d.src);
+  }
   return out;
 }
 
@@ -126,24 +153,36 @@ function computeStats() {
   if (_statsCache && now - _statsCacheTs < STATS_CACHE_MS) return _statsCache;
   const files = fs.readdirSync(DATA_DIR).filter(f => f.startsWith('telemetry_') && f.endsWith('.jsonl')).sort().slice(-14);
   const players = new Set();
+  const sessionPlayers = new Set();
+  const daily = Object.create(null);
+  const byDevice = { mobile: { uv: new Set(), runs: 0, sumStage: 0, fpsSum: 0, fpsCnt: 0, errors: 0 }, desktop: { uv: new Set(), runs: 0, sumStage: 0, fpsSum: 0, fpsCnt: 0, errors: 0 } };
   const runs = { total: 0, byDiff: Object.create(null), byWeapon: Object.create(null) };
   const runTracker = Object.create(null);
   const deaths = Object.create(null);
   const stageTTK = Object.create(null);
+  const relicPick = Object.create(null);
+  const fusedPick = Object.create(null);
+  const errAgg = Object.create(null);
   const errors = [];
 
   for (const f of files) {
+    const day = f.replace('telemetry_', '').replace('.jsonl', '');
+    daily[day] ||= { dau: new Set(), sessions: 0, runs: 0 };
     const raw = fs.readFileSync(path.join(DATA_DIR, f), 'utf8').trim();
     if (!raw) continue;
     for (const line of raw.split('\n')) {
       try {
         const ev = JSON.parse(line);
-        if (ev.uid) players.add(ev.uid);
+        const dev = (ev.device === 'mobile' || ev.isMobile) ? 'mobile' : 'desktop';
+        if (ev.uid) { players.add(ev.uid); daily[day].dau.add(ev.uid); byDevice[dev].uv.add(ev.uid); }
         const rid = ev.runId && ev.runId !== 'none' ? ev.runId : `${ev.uid || 'anon'}_${ev.serverTs || 0}`;
-        if (ev.event === 'run_start') {
-          runs.total++;
+        if (ev.event === 'session_start') {
+          daily[day].sessions++;
+          if (ev.uid) sessionPlayers.add(ev.uid);
+        } else if (ev.event === 'run_start') {
+          runs.total++; daily[day].runs++; byDevice[dev].runs++;
           runs.byDiff[ev.diff] = (runs.byDiff[ev.diff] || 0) + 1;
-          runTracker[rid] ||= { weapon: ev.startWeapon || 'unknown', maxStage: 1, scored: false };
+          runTracker[rid] ||= { weapon: ev.startWeapon || 'unknown', maxStage: 1, scored: false, dev };
           if (ev.startWeapon) runTracker[rid].weapon = ev.startWeapon;
         } else if (ev.event === 'stage_clear') {
           const st = Number(ev.stage || 1);
@@ -152,24 +191,35 @@ function computeStats() {
           stageTTK[k].cnt++;
           stageTTK[k].sumTTK += Number(ev.bossTTK || 0);
           stageTTK[k].sumSec += Number(ev.stageSec || 0);
-          runTracker[rid] ||= { weapon: ev.startWeapon || 'unknown', maxStage: st, scored: true };
+          if (ev.avgFps > 0) { byDevice[dev].fpsSum += ev.avgFps; byDevice[dev].fpsCnt++; }
+          runTracker[rid] ||= { weapon: ev.startWeapon || 'unknown', maxStage: st, scored: true, dev };
           if (ev.startWeapon) runTracker[rid].weapon = ev.startWeapon;
           if (st > runTracker[rid].maxStage) runTracker[rid].maxStage = st;
           runTracker[rid].scored = true;
         } else if (ev.event === 'run_end') {
           const st = Number(ev.stage || 1);
-          runTracker[rid] ||= { weapon: ev.startWeapon || 'unknown', maxStage: st, scored: true };
+          if (ev.avgFps > 0) { byDevice[dev].fpsSum += ev.avgFps; byDevice[dev].fpsCnt++; }
+          runTracker[rid] ||= { weapon: ev.startWeapon || 'unknown', maxStage: st, scored: true, dev };
           if (ev.startWeapon) runTracker[rid].weapon = ev.startWeapon;
           if (st > runTracker[rid].maxStage) runTracker[rid].maxStage = st;
           runTracker[rid].scored = true;
           const ds = ev.deathSource || 'unknown';
           deaths[ds] = (deaths[ds] || 0) + 1;
+          if (Array.isArray(ev.relics)) for (const r of ev.relics) { relicPick[r] ||= { cnt: 0, sumSt: 0 }; relicPick[r].cnt++; relicPick[r].sumSt += st; }
+          if (Array.isArray(ev.fused)) for (const fid of ev.fused) { fusedPick[fid] ||= { cnt: 0, sumSt: 0 }; fusedPick[fid].cnt++; fusedPick[fid].sumSt += st; }
         } else if (ev.event === 'client_error') {
-          errors.push({ ts: ev.serverTs, stage: ev.stage, mode: ev.mode, msg: ev.msg, src: ev.src });
+          byDevice[dev].errors++;
+          const ek = `${ev.src || 'unknown'}|${(ev.msg || '').slice(0, 80)}`;
+          errAgg[ek] ||= { src: ev.src || 'unknown', msg: (ev.msg || '').slice(0, 120), cnt: 0, uvs: new Set(), lastTs: 0 };
+          errAgg[ek].cnt++; if (ev.uid) errAgg[ek].uvs.add(ev.uid); errAgg[ek].lastTs = Math.max(errAgg[ek].lastTs, ev.serverTs || 0);
+          errors.push({ ts: ev.serverTs, stage: ev.stage, mode: ev.mode, dev, ver: ev.ver || '', msg: ev.msg, src: ev.src });
         }
       } catch {}
     }
   }
+  const funnelMilestones = [1, 5, 10, 20, 30, 50];
+  const stageFunnel = {};
+  for (const ms of funnelMilestones) stageFunnel[`S${ms}+`] = 0;
   for (const r of Object.values(runTracker)) {
     if (!r.scored) continue;
     const w = r.weapon || 'unknown';
@@ -177,6 +227,8 @@ function computeStats() {
     runs.byWeapon[w].cnt++;
     runs.byWeapon[w].sumStage += r.maxStage;
     if (r.maxStage > runs.byWeapon[w].maxStage) runs.byWeapon[w].maxStage = r.maxStage;
+    byDevice[r.dev || 'desktop'].sumStage += r.maxStage;
+    for (const ms of funnelMilestones) if (r.maxStage >= ms) stageFunnel[`S${ms}+`]++;
   }
 
   const avgTTK = {};
@@ -188,14 +240,29 @@ function computeStats() {
     weaponPerf[w] = { runs: v.cnt, avgStage: Number((v.sumStage / v.cnt).toFixed(1)), maxStage: v.maxStage };
   }
   const topDeaths = Object.entries(deaths).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  const dailyTrend = Object.entries(daily).map(([day, d]) => ({ day, dau: d.dau.size, sessions: d.sessions, runs: d.runs }));
+  const deviceSplit = {};
+  for (const [dk, dv] of Object.entries(byDevice)) {
+    deviceSplit[dk] = { uv: dv.uv.size, runs: dv.runs, avgStage: dv.runs ? Number((dv.sumStage / dv.runs).toFixed(1)) : 0, avgFps: dv.fpsCnt ? Math.round(dv.fpsSum / dv.fpsCnt) : null, errors: dv.errors };
+  }
+  const topErrors = Object.values(errAgg).sort((a, b) => b.cnt - a.cnt).slice(0, 12).map(e => ({ src: e.src, msg: e.msg, cnt: e.cnt, uv: e.uvs.size, lastTs: e.lastTs }));
+  const topRelics = Object.entries(relicPick).sort((a, b) => b[1].cnt - a[1].cnt).slice(0, 12).map(([id, v]) => ({ id, cnt: v.cnt, avgStage: Number((v.sumSt / v.cnt).toFixed(1)) }));
+  const topFused = Object.entries(fusedPick).sort((a, b) => b[1].cnt - a[1].cnt).slice(0, 12).map(([id, v]) => ({ id, cnt: v.cnt, avgStage: Number((v.sumSt / v.cnt).toFixed(1)) }));
 
   const resObj = {
     uniquePlayers: players.size,
+    sessionPlayers: sessionPlayers.size,
     totalRuns: runs.total,
     runsByDiff: { ...runs.byDiff },
+    deviceSplit,
+    dailyTrend,
+    stageFunnel,
     weaponPerf,
+    topRelics,
+    topFused,
     topDeaths,
     stagePacing: avgTTK,
+    topErrors,
     recentErrors: errors.slice(-20)
   };
   _statsCache = resObj;

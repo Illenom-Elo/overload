@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>无限超载 V1.04 — AI娘赛博肉鸽割草</title>
 <style>
 :root {
@@ -218,7 +218,9 @@ html, body {
   .hud-left { order: 1; flex: 1 1 46%; min-width: 140px; max-width: none; }
   .hud-center { order: 2; flex: 1 1 50%; max-width: none; align-items: flex-end; }
   .hud-right { order: 3; width: 100%; justify-content: flex-start; gap: 4px; }
-  .hud-btn { padding: 4px 7px; font-size: 10.5px; }
+  .hud-btn { padding: 5px 8px; min-height: 30px; font-size: 10.5px; }
+  .desk-only-hint { display: none !important; }
+  .lv-op-btn { min-height: 32px; padding: 4px 8px; }
   .hud-right.mob-folded .hud-sec-btn { display: none !important; }
   #btnHudMore { display: inline-flex !important; }
   .stage-pill { padding: 2px 8px; font-size: 11px; gap: 5px; }
@@ -226,10 +228,10 @@ html, body {
   .w-slot .w-ic { font-size: 11px; }
   .dash-btn { width: 52px; height: 52px; font-size: 11px; }
   #dashSub { display: none; }
-  #toastBox { top: 112px; max-width: 92vw; }
+  #toastBox { top: auto !important; bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; max-width: 92vw; }
   #enemyModPill { font-size: 9.5px !important; padding: 1px 7px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .mobile-actions { flex-direction: column; align-items: flex-end; gap: 4px; }
-  .pb-stat-grid { grid-template-columns: 1fr; }
+  .pb-stat-grid { grid-template-columns: 1fr !important; }
 }
 .card {
   background: var(--panel-light); border: 1px solid rgba(255,255,255,0.14);
@@ -1403,7 +1405,7 @@ html, body {
   <div class="panel panel-sm" style="text-align:center;">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:8px;">
       <div class="panel-title">战斗已暂停 · 当前流派与设置</div>
-      <span style="font-size:11px;color:var(--muted);">WASD移动 · Space冲刺 · V视野</span>
+      <span class="desk-only-hint" style="font-size:11px;color:var(--muted);">WASD移动 · Space冲刺 · V视野</span>
     </div>
     <div id="pauseBuildPanel" class="pause-build-box"></div>
     <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
@@ -2282,9 +2284,9 @@ const GAME_DATA = {
   ],
 
   CONSUMABLES: [
-    { id: 'con_elixir_fp',   name: '超载火力药剂',   cost: 240, oncePerMarket: true, color: '#ff6b6b', desc: '永久火力提升（S26+温和递减），下关全伤+35%（限购1次）',     use: (p, m) => { const es = state.stage <= 25 ? state.stage : (25 + Math.pow(state.stage - 25, 0.78) * 1.35); const add = Math.round((8 + es * 1.8) * m); p.bonusStats.fp += add; p.nextStageBuff.dmg += 0.35; return `永久火力 +${add}，下关全伤 +35%`; } },
-    { id: 'con_elixir_ag',   name: '神经反射针剂',   cost: 240, oncePerMarket: true, color: '#00ff9d', desc: '永久迅捷提升（S26+温和递减），下关移速/攻速+25%（限购1次）', use: (p, m) => { const es = state.stage <= 25 ? state.stage : (25 + Math.pow(state.stage - 25, 0.78) * 1.35); const add = Math.round((8 + es * 1.8) * m); p.bonusStats.ag += add; p.nextStageBuff.spd += 0.25; return `永久迅捷 +${add}，下关移速/攻速 +25%`; } },
-    { id: 'con_elixir_en',   name: '异能共振胶囊',   cost: 240, oncePerMarket: true, color: '#c77dff', desc: '永久异能提升（S26+温和递减），下关异常伤+45%（限购1次）',   use: (p, m) => { const es = state.stage <= 25 ? state.stage : (25 + Math.pow(state.stage - 25, 0.78) * 1.35); const add = Math.round((8 + es * 1.8) * m); p.bonusStats.en += add; p.nextStageBuff.status += 45; return `永久异能 +${add}，下关异常伤 +45%`; } },
+    { id: 'con_elixir_fp',   name: '超载火力药剂',   cost: 240, oncePerMarket: true, color: '#ff6b6b', desc: '永久火力大幅提升（S26+温和递减），下关全伤+35%（限购1次）',     use: (p, m) => { const es = state.stage <= 25 ? state.stage : (25 + Math.pow(state.stage - 25, 0.86) * 1.65); const add = Math.round((11 + es * 2.45) * m); p.bonusStats.fp += add; p.nextStageBuff.dmg += 0.35; return `永久火力 +${add}，下关全伤 +35%`; } },
+    { id: 'con_elixir_ag',   name: '神经反射针剂',   cost: 240, oncePerMarket: true, color: '#00ff9d', desc: '永久迅捷大幅提升（S26+温和递减），下关移速/攻速+25%（限购1次）', use: (p, m) => { const es = state.stage <= 25 ? state.stage : (25 + Math.pow(state.stage - 25, 0.86) * 1.65); const add = Math.round((11 + es * 2.45) * m); p.bonusStats.ag += add; p.nextStageBuff.spd += 0.25; return `永久迅捷 +${add}，下关移速/攻速 +25%`; } },
+    { id: 'con_elixir_en',   name: '异能共振胶囊',   cost: 240, oncePerMarket: true, color: '#c77dff', desc: '永久异能大幅提升（S26+温和递减），下关异常伤+45%（限购1次）',   use: (p, m) => { const es = state.stage <= 25 ? state.stage : (25 + Math.pow(state.stage - 25, 0.86) * 1.65); const add = Math.round((11 + es * 2.45) * m); p.bonusStats.en += add; p.nextStageBuff.status += 45; return `永久异能 +${add}，下关异常伤 +45%`; } },
     { id: 'con_forge_scroll',name: '大师强化卷轴',   cost: 460, oncePerMarket: true, color: '#ffb800', desc: '随机为1件已穿装备免费强化+2（+10以上+1，限购1次）', use: (p) => { const eq = getActiveSlots().map(sl => p.equip[sl.id]).filter(Boolean); if (!eq.length) return false; const g = pick(eq); const inc = g.level >= 10 ? 1 : 2; for (let i = 0; i < inc; i++) enhanceGearOnce(g, true); return `${g.name} 强化 +${inc} → 当前 +${g.level}`; } },
     { id: 'con_cleanse_orb', name: '诅咒净化核心',   cost: 480, oncePerMarket: true, color: '#00f0ff', desc: '清除1层诅咒并永久全三围+5（限购1次）', use: (p) => { p.bonusStats.fp += 5; p.bonusStats.ag += 5; p.bonusStats.en += 5; if (!state.activeCurses.length) { p.bonusStats.fp += 3; return '无诅咒，直接获得全三围强化！'; } const rm = state.activeCurses.splice(randInt(0, state.activeCurses.length - 1), 1)[0]; recalcStageMods(); return `净化【${rm.name}】并全三围+5`; } },
     { id: 'con_shield_pack', name: '战术纳米护盾包', cost: 280, oncePerMarket: true, color: '#38b6ff', desc: '回满生命与满护盾，下关开局5秒无敌（限购1次）',   use: (p) => { if (!p.relics.glassCannon) p.hp = p.stats.maxHp; p.shield = Math.max(p.shield, p.stats.maxShield || 150); p.nextStageBuff.invuln = 5; } },
@@ -3778,13 +3780,13 @@ function loadSettings() {
   const def = {
     autoSalvage: 'by_power', marketDelay: 15, autoChallenges: {}, skipMarket: false, allowSetFusion: true,
     autoAllCurses: false, autoCurseMode: 'off', bannedCurses: [],
-    lightAutoMove: false, aiStance: 'kite', autoPickSkill: false, autoDash: false, autoFuse: false,
+    lightAutoMove: false, aiStance: 'kite', autoPickSkill: false, autoPickRelic: 'planned', autoDash: false, autoFuse: false,
     autoMarketBuy: false, autoEnhanceAll: false, autoEnhanceCap: 10,
     autoVaultProtected: true, autoBranchPref: 'dmg', bannedRelics: ['r_glass_cannon', 'r_speed_demon'],
     autoFusionBreak: false, autoRealmAscend: false, autoWarp: true, autoRestartOnDeath: false,
     sfxOn: true, telemetryOn: true,
     plannedWCombos: [], plannedPCombos: [], plannedRCombos: [], plannedWeapons: [], bannedWeapons: [], plannedPassives: [], bannedPassives: [], keepSetIds: [], keepUniqueIds: [], plannedRelics: [], weaponEvoPresets: {}, fusionBranchPresets: {},
-    autoPrepOpts: { elixirs: true, skills: true, plannedOnlyNew: true, books: true, lifeCores: true, forgeScroll: true, overloadCore: false, cleanse: false, autoInfuse: false, goldReserve: 5000 }
+    autoPrepOpts: { elixirs: true, skills: true, plannedOnlyNew: true, books: true, lifeCores: true, forgeScroll: true, overloadCore: false, cleanse: false, autoInfuse: false, goldReserve: 5000, overloadReserve: 50000, overloadMaxPerMarket: 1 }
   };
   try {
     const raw = _cacheGet('io_v3_settings');
@@ -4131,8 +4133,8 @@ function generateGear(stage, opts = {}) {
 
   const mainStatMap = { core: 'fp', chip: 'en', engine: 'ag', armor: 'maxHp' };
   const mainStat = mainStatMap[slotObj.id];
-  const baseMain = mainStat === 'maxHp' ? (32 + stage * 16) : (6 + stage * 3.2);
-  const endlessGearMult = stage <= 25 ? 1 : (1 + diminishSum(Math.floor((stage - 26) / 10) + 1, 0.22, 0.90));
+  const baseMain = mainStat === 'maxHp' ? (32 + stage * 16) : (6 + stage * 2.55);
+  const endlessGearMult = stage <= 25 ? 1 : (1 + diminishSum(Math.floor((stage - 26) / 10) + 1, 0.18, 0.90));
   const mainVal = Math.max(4, Math.round(baseMain * endlessGearMult * rCfg.mult * (state.stageMods.gearPowerMult || 1)));
 
   // 商店售价与分解价彻底解耦，防止分解刷金崩盘
@@ -4194,7 +4196,7 @@ function getGearEffLv(lv) {
 }
 function getGearMainVal(g) {
   const elv = getGearEffLv(g.level);
-  return g.mainVal + Math.max(Math.round(elv * 2.4), Math.round(g.mainVal * elv * 0.26));
+  return g.mainVal + Math.max(Math.round(elv * 2.4), Math.round(g.mainVal * elv * 0.21));
 }
 function getGearMainPct(g) { return (g.mainPct || 0) + Math.round(getGearEffLv(g.level) * 5.2); }
 
@@ -5199,11 +5201,11 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
   if (p.weakenTimer > 0) dmg *= 0.85;
   if (p.relics.gamblerDie) dmg *= (critTier >= 2 && s.rCombos.has('rc_multicrit_storm')) ? rand(1.40, 1.85) : rand(0.60, 1.70);
   if (s.pCombos.has('pc_toxic_bleed') && enemy.status.poison > 0 && enemy.status.bleed > 0) dmg *= 1.22;
-  const stageDR = clamp((state.stage - 2) * 0.045, 0, 0.58);
+  const stageDR = clamp((state.stage - 2) * 0.028, 0, 0.42);
   const innateArmor = (enemy.isBoss ? 0.20 : (enemy.isElite ? 0.12 : (enemy.id === 'shield_guard' ? 0.15 : 0)))
     + (enemy.ironSkinBuff > 0 ? 0.35 : 0)
     + (enemy.affixes && enemy.affixes.includes('berserk_armor') ? 0.18 : 0);
-  const baseArmor = Math.min(0.55, (state.stageMods.eArmor || 0) + stageDR + innateArmor + (state.currentWaveTrait?.id === 'wt_armor' ? 0.18 : 0));
+  const baseArmor = Math.min(0.72, (state.stageMods.eArmor || 0) + stageDR + innateArmor + (state.currentWaveTrait?.id === 'wt_armor' ? 0.18 : 0));
   const fwCtx = opts.fusionFw || state._activeFusionFw;
   const sunderPen = (enemy.status.sunder || 0) * 0.09 + s.armorPen * 0.75 + (p.passives.armorShred ? 0.30 : 0) + (isCrit && s.traits.fp4 ? 0.20 : 0) + (fwCtx && fwCtx.br6 === 'fb_sunder' ? baseArmor * 0.55 : 0);
   const effArmor = clamp(baseArmor * (1 - Math.min(1, sunderPen * 0.85)) - Math.max(0, sunderPen - 0.75) * 0.25, -0.12, 0.58);
@@ -5218,7 +5220,8 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
       const effDR = Math.max(0, enemy.frontDR - sunderRed);
       dmg *= (1 - effDR);
     }
-  } else if (enemy.status.sunder > 0) {
+  }
+  if (enemy.status.sunder > 0) {
     dmg *= (1 + enemy.status.sunder * 0.06);
   }
   if (enemy.status.sunder > 0) {
@@ -5260,7 +5263,8 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
     }
   }
   dmg = Number.isFinite(dmg) ? Math.max(1, Math.round(dmg)) : 1;
-  if (hasESk(enemy, 'dmg_cap')) dmg = Math.min(dmg, Math.max(1, Math.round(enemy.maxHp * 0.22)));
+  if (opts.curHpPctCap > 0) dmg = Math.min(dmg, Math.max(1, Math.round(Math.max(1, enemy.hp) * opts.curHpPctCap)));
+  if (hasESk(enemy, 'dmg_cap')) dmg = Math.min(dmg, Math.max(10, Math.round(Math.max(1, enemy.hp) * 0.22)));
   if (enemy.isBoss && state.stage >= 21 && sourceName) {
     enemy._adaptMap ||= {};
     enemy._adaptMap[sourceName] = (enemy._adaptMap[sourceName] || 0) + dmg;
@@ -5278,7 +5282,7 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
   if (enemy.isBoss && state.stage >= 8) {
     const secKey = Math.floor(state.time);
     if (enemy._dmgSecKey !== secKey) { enemy._dmgSecKey = secKey; enemy._dmgSecUsed = 0; }
-    const softCap = Math.max(200, Math.round((enemy.maxHp + (enemy.maxShield || 0)) * 0.10));
+    const softCap = Math.max(200, Math.round((Math.max(1, enemy.hp) + (enemy.shield || 0)) * 0.10));
     const used = enemy._dmgSecUsed || 0;
     if (used >= softCap) {
       dmg = Math.max(1, Math.round(dmg * 0.26));
@@ -7620,8 +7624,9 @@ function updateEnemies(dt) {
         const statCap = Math.max(flatPoison * 12, (p.stats.fp + p.stats.en) * p.stats.dmgMult * p.stats.statusMult * 1.8);
         const pctPoison = Math.min(e.hp * 0.004 * Math.min(5, e.status.poison) * toxicHasteMult, statCap);
         const rawPoison = flatPoison + pctPoison;
-        const pDmg = e.isBoss ? Math.min(rawPoison, Math.max(flatPoison, Math.min(e.maxHp * 0.022, statCap))) : (e.isElite ? Math.min(rawPoison, Math.max(flatPoison, Math.min(e.maxHp * 0.055, statCap))) : rawPoison);
-        dealDamage(e, pDmg, '异常·剧毒', { color: '#70e000', noCrit: true, ignoreFront: true, isStatus: true });
+        const curHpCap = e.isBoss ? e.hp * 0.018 : (e.isElite ? e.hp * 0.045 : rawPoison);
+        const pDmg = (e.isBoss || e.isElite) ? Math.min(rawPoison, Math.max(flatPoison, Math.min(curHpCap, statCap))) : rawPoison;
+        dealDamage(e, pDmg, '异常·剧毒', { color: '#70e000', noCrit: true, ignoreFront: true, isStatus: true, curHpPctCap: e.isBoss ? 0.018 : (e.isElite ? 0.045 : 0) });
         if (e.dead) continue;
       }
     }
@@ -7631,7 +7636,7 @@ function updateEnemies(dt) {
         e.bleedTick = 0.4;
         const moveFactor = clamp(e.spd / 100, 0.7, 2.6);
         const toxicHasteMultB = p.stats.rCombos.has('rc_toxic_haste') ? (1 + clamp((p.stats.moveSpeed - 220) / 360, 0, 0.65)) : 1;
-        const bDmg = (4 + e.status.bleed * 4.2) * moveFactor * p.stats.statusMult * toxicHasteMultB * (p.stats.uniques.has('u_bleed_core') ? 2.0 : 1);
+        const bDmg = (4 + e.status.bleed * 4.2 + Math.pow(p.stats.fp * 0.6 + p.stats.ag * 0.4, 0.80) * 0.95) * moveFactor * p.stats.statusMult * toxicHasteMultB * (p.stats.uniques.has('u_bleed_core') ? 2.0 : 1);
         dealDamage(e, bDmg, '异常·流血', { color: '#ff4d6d', noCrit: true, ignoreFront: true, isStatus: true });
         if (p.stats.uniques.has('u_bleed_core')) healPlayer(1.5);
         if (e.dead) continue;
@@ -11709,10 +11714,11 @@ function openRelicSelectModal() {
       if (_rMap[rc.req[1]]) plannedRSet.add(_rMap[rc.req[1]]);
     }
   }
-  const plannedR = [...plannedRSet];
   const bannedR = new Set(state.settings.bannedRelics || []);
+  const plannedR = [...plannedRSet].filter(id => !bannedR.has(id));
+  const relicMode = state.settings.autoPickRelic || (state.settings.autoPickSkill ? 'auto' : 'off');
   const applyRelicChoice = (rObj, autoTag = false) => {
-    if (state._relicAutoTimer) { clearInterval(state._relicAutoTimer); state._relicAutoTimer = null; }
+    if (state._relicAutoTimer) { clearTimeout(state._relicAutoTimer); clearInterval(state._relicAutoTimer); state._relicAutoTimer = null; }
     rObj.apply(p);
     recalcPlayerStats();
     toast(`${autoTag ? '⚡ 自动激活秘宝' : '★ 秘宝殿堂已激活'}：${rObj.name}！`, autoTag ? '#00ff9d' : '#ff3355');
@@ -11720,7 +11726,7 @@ function openRelicSelectModal() {
     document.getElementById('relicOverlay').classList.remove('show');
     state.mode = 'play';
   };
-  if (plannedR.length > 0) {
+  if (relicMode !== 'off' && plannedR.length > 0) {
     const hit = picks.find(r => plannedR.includes(r.id));
     if (hit) { applyRelicChoice(hit, true); return; }
   }
@@ -11736,7 +11742,7 @@ function openRelicSelectModal() {
     el.onclick = () => applyRelicChoice(picks[+el.dataset.ridx], false);
   });
   document.getElementById('relicOverlay').classList.add('show');
-  if (state.settings.autoPickSkill && picks.length) {
+  if (relicMode !== 'off' && picks.length) {
     const safePicks = picks.filter(r => !bannedR.has(r.id));
     const scoreRelic = (r) => {
       let sc = 0;
@@ -11748,7 +11754,7 @@ function openRelicSelectModal() {
       }
       return sc;
     };
-    const best = safePicks.length ? [...safePicks].sort((a, b) => scoreRelic(b) - scoreRelic(a))[0] : null;
+    const best = (relicMode === 'auto' && safePicks.length) ? [...safePicks].sort((a, b) => scoreRelic(b) - scoreRelic(a))[0] : null;
     const skipBtn = document.getElementById('btnSkipRelic');
     if (skipBtn) skipBtn.textContent = best ? `暂不获取 (0.5s自动选${best.name.slice(0,4)})` : `暂不获取 (0.5s自动跳过)`;
     if (state._relicAutoTimer) { clearInterval(state._relicAutoTimer); clearTimeout(state._relicAutoTimer); }
@@ -11758,10 +11764,14 @@ function openRelicSelectModal() {
       else {
         document.getElementById('relicOverlay').classList.remove('show');
         state.mode = 'play';
-        pushAutoLog('秘宝全在黑名单中，自动跳过', '#ffb800');
-        toast('⚡ 秘宝全在黑名单，已自动跳过', '#ffb800');
+        const reason = relicMode === 'planned' ? '未命中预设秘宝，已自动跳过' : '秘宝全在黑名单中，自动跳过';
+        pushAutoLog(reason, '#ffb800');
+        toast(`⚡ ${reason}`, '#ffb800');
       }
     }, 500);
+  } else {
+    const skipBtn = document.getElementById('btnSkipRelic');
+    if (skipBtn) skipBtn.textContent = '暂不获取（跳过秘宝）';
   }
 }
 
@@ -12016,7 +12026,7 @@ function runMarketAutoPrep(silent = false) {
     boughtList.push(c.name);
     return true;
   };
-  const opts = Object.assign({ elixirs: true, skills: true, plannedOnlyNew: true, books: true, lifeCores: true, forgeScroll: true, overloadCore: false, cleanse: false, autoInfuse: false, goldReserve: 5000 }, state.settings.autoPrepOpts || {});
+  const opts = Object.assign({ elixirs: true, skills: true, plannedOnlyNew: true, books: true, lifeCores: true, forgeScroll: true, overloadCore: false, cleanse: false, autoInfuse: false, goldReserve: 5000, overloadReserve: 50000, overloadMaxPerMarket: 1 }, state.settings.autoPrepOpts || {});
   const reserve = Math.max(0, Number(opts.goldReserve) || 0);
   const planW = new Set(state.settings.plannedWeapons || []), banW = new Set(state.settings.bannedWeapons || []);
   for (const cb of GAME_DATA.COMBO_SKILLS) if ((state.settings.plannedWCombos || []).includes(cb.id)) { planW.add(cb.req[0]); planW.add(cb.req[1]); }
@@ -12087,8 +12097,8 @@ function runMarketAutoPrep(silent = false) {
       if (state.gold - cost < reserve) break;
       state.gold -= cost;
       const rCfg = GAME_DATA.RARITIES[g.rarity] || GAME_DATA.RARITIES.common;
-      const baseMain = g.mainStat === 'maxHp' ? (32 + state.stage * 16) : (6 + state.stage * 3.2);
-      const endlessMult = state.stage <= 25 ? 1 : (1 + diminishSum(Math.floor((state.stage - 26) / 10) + 1, 0.22, 0.90));
+      const baseMain = g.mainStat === 'maxHp' ? (32 + state.stage * 16) : (6 + state.stage * 2.55);
+      const endlessMult = state.stage <= 25 ? 1 : (1 + diminishSum(Math.floor((state.stage - 26) / 10) + 1, 0.18, 0.90));
       g.stageFound = state.stage;
       g.mainVal = Math.max(g.mainVal, Math.round(baseMain * endlessMult * rCfg.mult * (state.stageMods.gearPowerMult || 1)));
       infCnt++;
@@ -12102,19 +12112,21 @@ function runMarketAutoPrep(silent = false) {
       const bCost = Math.round(state.market.bookCost * effBookDisc);
       if (state.gold - bCost < reserve) break;
       state.gold -= bCost; state.market.bookCost += 20;
-      const st = pick(['fp', 'ag', 'en']); p.bonusStats[st] += Math.round(randInt(5, 8) * alchMult);
+      const st = pick(['fp', 'ag', 'en']); p.bonusStats[st] += Math.round((randInt(6, 9) + Math.min(44, state.stage * 0.58)) * alchMult);
       bkCnt++;
     }
     if (bkCnt > 0) boughtList.push(`属性书x${bkCnt}`);
   }
   if (opts.overloadCore) {
+    const ovReserve = Math.max(reserve, Number(opts.overloadReserve) || 50000);
+    const ovMax = clamp(Number(opts.overloadMaxPerMarket) || 1, 1, 3);
     let ovCnt = 0;
-    for (let oi = 0; oi < 3; oi++) {
+    for (let oi = 0; oi < ovMax; oi++) {
       const buys = state.overloadBuys || 0;
-      const cost = Math.round((1800 + state.stage * 220) * Math.pow(1.16, Math.min(40, buys)) * disc);
-      if (state.gold - cost < reserve) break;
+      const cost = Math.round((1800 + state.stage * 220) * Math.pow(1.16, buys) * disc);
+      if (state.gold - cost < ovReserve) break;
       state.gold -= cost; state.overloadBuys = buys + 1;
-      const add = Math.round(18 * alchMult);
+      const add = Math.round((20 + Math.min(60, state.stage * 0.7)) * alchMult);
       p.bonusStats.fp += add; p.bonusStats.ag += add; p.bonusStats.en += add;
       if (state.overloadBuys % 3 === 0) {
         state.rerollsLeft = (state.rerollsLeft || 0) + 1;
@@ -12204,7 +12216,7 @@ function renderMarket() {
     const bCost = Math.round(state.market.bookCost * effBookDisc);
     const rCost = getMarketRefreshCost();
     const ovBuys = state.overloadBuys || 0;
-    const ovCost = Math.round((1800 + state.stage * 220) * Math.pow(1.16, Math.min(40, ovBuys)) * disc);
+    const ovCost = Math.round((1800 + state.stage * 220) * Math.pow(1.16, ovBuys) * disc);
     const vUpgrades = getVaultUpgradeSuggestions();
     const vAlertBanner = vUpgrades.length ? `<div style="margin-bottom:8px;padding:7px 10px;border-radius:8px;background:rgba(255,184,0,0.12);border:1px solid rgba(255,184,0,0.45);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span style="font-size:11.5px;color:#ffe66d;">★ 仓库检测到 <b>${vUpgrades.length}</b> 件更优装备（${vUpgrades.map(u => u.gear.name).slice(0, 3).join(' / ')}）</span><button id="mkEquipVaultBest" class="btn btn-amber btn-sm">一键换装(旧装入库)</button></div>` : '';
     body.innerHTML = `${vAlertBanner}
@@ -12215,14 +12227,26 @@ function renderMarket() {
         <button id="mkRefresh" class="btn btn-sm">刷新技能商店 · ¥${rCost}</button>
         <button id="mkAutoPrep" class="btn btn-primary btn-sm" title="按下方勾选范围一键采购（跳过黑市亦生效）">⚡ 一键采购</button>
       </div>
-      <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:8px;font-size:11px;color:#9ec5e8;">
-        <span>自动采购范围:</span>
-        ${[['elixirs','属性药剂'],['skills','商店技能'],['plannedOnlyNew','仅买预设新技'],['books','属性书x5'],['lifeCores','保命核心'],['forgeScroll','强化卷/盾包'],['autoInfuse','自动灌注'],['overloadCore','奇点突破矩阵'],['cleanse','净化诅咒']].map(([k, lbl]) => {
-          const on = !!(state.settings.autoPrepOpts ? state.settings.autoPrepOpts[k] : (k !== 'overloadCore' && k !== 'cleanse' && k !== 'autoInfuse'));
-          return `<button class="pill-opt mk-prep-opt ${on ? 'active' : ''}" data-pk="${k}" style="padding:2px 7px;font-size:10.5px;">${on ? '✓ ' : ''}${lbl}</button>`;
-        }).join('')}
-        <button id="mkReserveBtn" class="pill-opt active" style="padding:2px 7px;font-size:10.5px;" title="点击切换自动消费保留金币底仓（给融合突破留钱）">底仓:¥${((state.settings.autoPrepOpts?.goldReserve ?? 5000)).toLocaleString()}</button>
-      </div>
+      <details class="mk-prep-details" ${window.innerWidth > 780 ? 'open' : ''} style="margin-bottom:8px;background:rgba(10,16,32,0.55);border:1px solid rgba(0,240,255,0.18);border-radius:8px;padding:6px 8px;">
+        <summary style="cursor:pointer;font-size:11.5px;font-weight:700;color:#9ec5e8;list-style:none;display:flex;justify-content:space-between;align-items:center;">
+          <span>⚙ 自动采购设置（常规底仓 ¥${((state.settings.autoPrepOpts?.goldReserve ?? 5000)).toLocaleString()} · 奇点独立购:${state.settings.autoPrepOpts?.overloadCore ? '开' : '关'}）</span>
+          <span style="font-size:10px;color:var(--muted);">展开/收起</span>
+        </summary>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:11px;color:#9ec5e8;">
+          <span>常规采购:</span>
+          ${[['elixirs','属性药剂'],['skills','商店技能'],['plannedOnlyNew','仅买预设新技'],['books','属性书x5'],['lifeCores','保命核心'],['forgeScroll','强化卷/盾包'],['autoInfuse','自动灌注'],['cleanse','净化诅咒']].map(([k, lbl]) => {
+            const on = !!(state.settings.autoPrepOpts ? state.settings.autoPrepOpts[k] : (k !== 'cleanse' && k !== 'autoInfuse'));
+            return `<button class="pill-opt mk-prep-opt ${on ? 'active' : ''}" data-pk="${k}" style="padding:2px 7px;font-size:10.5px;">${on ? '✓ ' : ''}${lbl}</button>`;
+          }).join('')}
+          <button id="mkReserveBtn" class="pill-opt active" style="padding:2px 7px;font-size:10.5px;" title="常规采购保留底仓（给融合突破留钱）">常规底仓:¥${((state.settings.autoPrepOpts?.goldReserve ?? 5000)).toLocaleString()}</button>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:6px;padding-top:6px;border-top:1px dashed rgba(184,77,255,0.3);font-size:11px;color:#e0aaff;">
+          <span>◈ 奇点突破矩阵独立设置（排在常规项之后购买，避免挤占预算）:</span>
+          <button class="pill-opt mk-prep-opt ${state.settings.autoPrepOpts?.overloadCore ? 'active' : ''}" data-pk="overloadCore" style="padding:2px 7px;font-size:10.5px;border-color:var(--purple);">${state.settings.autoPrepOpts?.overloadCore ? '✓ ' : ''}自动购奇点:${state.settings.autoPrepOpts?.overloadCore ? '开' : '关'}</button>
+          <button id="mkOvReserveBtn" class="pill-opt active" style="padding:2px 7px;font-size:10.5px;border-color:var(--purple);color:#e0aaff;" title="仅当剩余金币高于此专属底仓时才自动购买奇点矩阵">奇点底仓:¥${((state.settings.autoPrepOpts?.overloadReserve ?? 50000)).toLocaleString()}</button>
+          <button id="mkOvMaxBtn" class="pill-opt active" style="padding:2px 7px;font-size:10.5px;border-color:var(--purple);color:#e0aaff;" title="每次黑市自动购买奇点矩阵的次数上限">单轮上限:${state.settings.autoPrepOpts?.overloadMaxPerMarket ?? 1}次</button>
+        </div>
+      </details>
       <div style="font-size:12px;font-weight:800;color:var(--green);margin-bottom:6px;">黑市技能刷新（价格随当前已拥有技能数 ${Object.keys(state.player.weapons).length + state.player.ownedPassives.size} 增长）：</div>
       <div class="grid-3" style="margin-bottom:12px;">
         ${(state.market.skills || []).map((sk, idx) => {
@@ -12263,7 +12287,7 @@ function renderMarket() {
         const curCost = Math.round(state.market.bookCost * effBookDisc);
         if (state.gold < curCost) break;
         state.gold -= curCost; state.market.bookCost += 20;
-        const st = pick(['fp', 'ag', 'en']), val = Math.round(randInt(5, 8) * alchMult);
+        const st = pick(['fp', 'ag', 'en']), val = Math.round((randInt(6, 9) + Math.min(44, state.stage * 0.58)) * alchMult);
         state.player.bonusStats[st] += val; gains[st] += val; bought++;
       }
       if (!bought) return toast('金币不足！', '#ff3355');
@@ -12279,10 +12303,10 @@ function renderMarket() {
     document.getElementById('mkBuyBook5').onclick = () => { buyBooks(10); playSfx('buy'); };
     document.getElementById('mkOverloadCore').onclick = () => {
       const buys = state.overloadBuys || 0;
-      const cost = Math.round((1800 + state.stage * 220) * Math.pow(1.16, Math.min(40, buys)) * disc);
+      const cost = Math.round((1800 + state.stage * 220) * Math.pow(1.16, buys) * disc);
       if (state.gold < cost) return toast('金币不足！', '#ff3355');
       state.gold -= cost; state.overloadBuys = buys + 1;
-      const add = Math.round(18 * alchMult);
+      const add = Math.round((20 + Math.min(60, state.stage * 0.7)) * alchMult);
       state.player.bonusStats.fp += add; state.player.bonusStats.ag += add; state.player.bonusStats.en += add;
       let bonusMsg = '';
       if (state.overloadBuys % 3 === 0) {
@@ -12307,6 +12331,20 @@ function renderMarket() {
       state.settings.autoPrepOpts = Object.assign({ goldReserve: 5000 }, state.settings.autoPrepOpts || {});
       const cur = state.settings.autoPrepOpts.goldReserve ?? 5000;
       state.settings.autoPrepOpts.goldReserve = steps[(steps.indexOf(cur) + 1) % steps.length];
+      saveSettings(); renderMarket();
+    });
+    document.getElementById('mkOvReserveBtn')?.addEventListener('click', () => {
+      const steps = [20000, 50000, 100000, 200000, 500000];
+      state.settings.autoPrepOpts = Object.assign({ overloadReserve: 50000 }, state.settings.autoPrepOpts || {});
+      const cur = state.settings.autoPrepOpts.overloadReserve ?? 50000;
+      state.settings.autoPrepOpts.overloadReserve = steps[(steps.indexOf(cur) + 1) % steps.length];
+      saveSettings(); renderMarket();
+    });
+    document.getElementById('mkOvMaxBtn')?.addEventListener('click', () => {
+      const steps = [1, 2, 3];
+      state.settings.autoPrepOpts = Object.assign({ overloadMaxPerMarket: 1 }, state.settings.autoPrepOpts || {});
+      const cur = state.settings.autoPrepOpts.overloadMaxPerMarket ?? 1;
+      state.settings.autoPrepOpts.overloadMaxPerMarket = steps[(steps.indexOf(cur) + 1) % steps.length];
       saveSettings(); renderMarket();
     });
     body.querySelectorAll('.mk-buy').forEach(btn => {
@@ -12814,7 +12852,16 @@ function getVaultUpgradeSuggestions() {
       if (!vg || (!sl.anySlot && vg.slot !== sl.id)) continue;
       const vR = rarRank[vg.rarity] || 0;
       const vP = calcGearPower(vg);
-      const isUpgrade = !cur || (vR > curR && vP >= curP * 0.85) || (vR >= curR && vP >= curP * 1.15);
+      let breaksSetOrUnique = false;
+      if (cur && p.stats) {
+        if (cur.set && cur.set !== vg.set) {
+          const sc0 = p.stats.setCounts[cur.set] || 0;
+          const sc1 = sc0 - (cur.setWeight || 1);
+          if ((sc0 >= 6 && sc1 < 6) || (sc0 >= 4 && sc1 < 4) || (sc0 >= 2 && sc1 < 2)) breaksSetOrUnique = true;
+        }
+        if (cur.uniqueId && cur.uniqueId !== vg.uniqueId && (state.settings.keepUniqueIds || []).includes(cur.uniqueId)) breaksSetOrUnique = true;
+      }
+      const isUpgrade = !cur || (!breaksSetOrUnique && ((vR > curR && vP >= curP * 0.85) || (vR >= curR && vP >= curP * 1.15)));
       if (isUpgrade) {
         const sc = vR * 1e6 + vP;
         if (sc > bestScore) { bestScore = sc; best = { slotId: sl.id, vaultIdx: vi, gear: vg, cur }; }
@@ -12915,6 +12962,7 @@ function renderPauseBuildPanel() {
         <button class="pill-opt ps-warp ${state.settings.autoWarp !== false ? 'active' : ''}">碾压跳关:${state.settings.autoWarp !== false ? '开' : '关'}</button>
         <button class="pill-opt ps-autorestart ${state.settings.autoRestartOnDeath ? 'active' : ''}">死亡自动重开:${state.settings.autoRestartOnDeath ? '开' : '关'}</button>
         <button class="pill-opt ps-autop ${state.settings.autoPickSkill ? 'active' : ''}">自动选技能:${state.settings.autoPickSkill ? '开' : '关'}</button>
+        <button class="pill-opt ps-autorel ${(state.settings.autoPickRelic || 'planned') !== 'off' ? 'active' : ''}">自动选秘宝:${({off:'关',planned:'仅预设',auto:'全自动'})[state.settings.autoPickRelic || 'planned'] || '仅预设'}</button>
         <button class="pill-opt ps-autod ${state.settings.autoDash ? 'active' : ''}">自动冲刺:${state.settings.autoDash ? '开' : '关'}</button>
         <button class="pill-opt ps-autof ${state.settings.autoFuse ? 'active' : ''}">自动融合神器:${state.settings.autoFuse ? '开' : '关'}</button>
         <button class="pill-opt ps-automk ${state.settings.autoMarketBuy ? 'active' : ''}">自动一键采购:${state.settings.autoMarketBuy ? '开' : '关'}</button>
@@ -12955,6 +13003,7 @@ function renderPauseBuildPanel() {
   document.querySelectorAll('.ps-autorestart').forEach(b => { b.onclick = () => { state.settings.autoRestartOnDeath = !state.settings.autoRestartOnDeath; saveSettings(); renderPauseBuildPanel(); }; });
   document.querySelectorAll('.ps-autom').forEach(b => { b.onclick = () => { state.settings.lightAutoMove = !state.settings.lightAutoMove; saveSettings(); renderPauseBuildPanel(); toast(state.settings.lightAutoMove ? '已开启轻度挂机走位（手动按方向键可随时接管，装备词条仍由你手动筛选）' : '已关闭轻度挂机走位', '#00f0ff'); }; });
   document.querySelectorAll('.ps-autop').forEach(b => { b.onclick = () => { state.settings.autoPickSkill = !state.settings.autoPickSkill; saveSettings(); renderPauseBuildPanel(); }; });
+  document.querySelectorAll('.ps-autorel').forEach(b => { b.onclick = () => { const ord = ['off', 'planned', 'auto']; const cur = state.settings.autoPickRelic || 'planned'; state.settings.autoPickRelic = ord[(ord.indexOf(cur) + 1) % ord.length]; saveSettings(); renderPauseBuildPanel(); }; });
   document.querySelectorAll('.ps-autod').forEach(b => { b.onclick = () => { state.settings.autoDash = !state.settings.autoDash; saveSettings(); renderPauseBuildPanel(); }; });
   document.querySelectorAll('.ps-autof').forEach(b => { b.onclick = () => { state.settings.autoFuse = !state.settings.autoFuse; saveSettings(); renderPauseBuildPanel(); }; });
   document.querySelectorAll('.ps-automk').forEach(b => { b.onclick = () => { state.settings.autoMarketBuy = !state.settings.autoMarketBuy; saveSettings(); renderPauseBuildPanel(); }; });
@@ -13012,6 +13061,49 @@ function renderBuildHtml() {
       </div>
     </div>
     <div class="grid-4">${getActiveSlots().map(sl => renderGearCardHtml(p.equip[sl.id], sl.name)).join('')}</div>
+    ${(() => {
+      const vault = state.vaultGears || [];
+      if (!vault.length) return '';
+      const vIdx = clamp(state._vaultCmpIdx || 0, 0, vault.length - 1);
+      state._vaultCmpIdx = vIdx;
+      const vg = vault[vIdx];
+      const compatSlots = getActiveSlots().filter(sl => sl.anySlot || sl.id === vg.slot);
+      if (!compatSlots.some(sl => sl.id === state._vaultCmpSlot)) state._vaultCmpSlot = compatSlots[0]?.id || vg.slot;
+      const targetSlot = state._vaultCmpSlot;
+      const cur = p.equip[targetSlot];
+      const warns = [];
+      if (cur && cur.set && cur.set !== vg.set) {
+        const sc0 = s.setCounts[cur.set] || 0;
+        const sc1 = sc0 - (cur.setWeight || 1);
+        for (const t of [6, 4, 2]) {
+          if (sc0 >= t && sc1 < t) { warns.push(`⚠ 替换将破坏【${GAME_DATA.SETS[cur.set]?.name || cur.set}】${t}件套效果`); break; }
+        }
+      }
+      if (cur && cur.uniqueId && cur.uniqueId !== vg.uniqueId) {
+        warns.push(`⚠ 替换将失去暗金特效：${cur.name}`);
+      }
+      return `
+        <div class="card card-static" style="margin-top:12px;border-color:var(--amber);">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+            <b style="color:var(--amber);">📦 仓库装备更换前后对比（共 ${vault.length}/${VAULT_CAP} 件）</b>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+              <span style="font-size:11px;color:var(--muted);">目标槽位:</span>
+              ${compatSlots.map(sl => `<button class="pill-opt vc-slot-btn ${sl.id === targetSlot ? 'active' : ''}" data-sl="${sl.id}">${sl.name}</button>`).join('')}
+            </div>
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;">
+            ${vault.map((g, i) => `<button class="pill-opt vc-item-btn ${i === vIdx ? 'active' : ''}" data-vi="${i}" style="border-color:${GAME_DATA.RARITIES[g.rarity]?.color || '#888'}88;">${g.name}${g.level > 0 ? ' +' + g.level : ''} (${g.slotName})</button>`).join('')}
+          </div>
+          ${warns.length ? `<div style="margin-bottom:8px;padding:5px 8px;border-radius:6px;background:rgba(255,51,85,0.14);border:1px solid rgba(255,51,85,0.45);font-size:11.5px;color:#ff9aa8;">${warns.join(' ｜ ')}</div>` : ''}
+          <div class="grid-2" style="margin-bottom:8px;">
+            ${renderGearCardHtml(cur, '当前穿戴')}
+            ${renderGearCardHtml(vg, '仓库备选', cur)}
+          </div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+            <button id="btnVaultSwapConfirm" class="btn btn-amber btn-sm">⇄ 确认换装（旧装安全入库）</button>
+          </div>
+        </div>`;
+    })()}
   `;
 }
 
@@ -13641,6 +13733,25 @@ function openBuildModal() {
   }
   document.querySelectorAll('.fuse-now-btn').forEach(b => { b.onclick = () => { fuseWeaponCombo(b.dataset.cbid); openBuildModal(); }; });
   if (state.buildTab === 'codex') bindCodexControls();
+  else {
+    document.querySelectorAll('.vc-item-btn').forEach(b => { b.onclick = () => { state._vaultCmpIdx = +b.dataset.vi; openBuildModal(); }; });
+    document.querySelectorAll('.vc-slot-btn').forEach(b => { b.onclick = () => { state._vaultCmpSlot = b.dataset.sl; openBuildModal(); }; });
+    document.getElementById('btnVaultSwapConfirm')?.addEventListener('click', () => {
+      const vault = state.vaultGears || [];
+      const vi = state._vaultCmpIdx || 0;
+      const vg = vault[vi];
+      const sl = state._vaultCmpSlot;
+      if (!vg || !sl) return;
+      const old = state.player.equip[sl];
+      state.player.equip[sl] = vg;
+      vault.splice(vi, 1);
+      if (old) vault.push(old);
+      state._vaultCmpIdx = 0;
+      recalcPlayerStats(); saveRunState();
+      toast(`⇄ 已换上 ${vg.name}${old ? `，原装备 ${old.name} 已安全存入仓库` : ''}`, '#00ff9d');
+      openBuildModal();
+    });
+  }
   ov.classList.add('show');
   ov.scrollTop = 0;
 }
@@ -13730,6 +13841,8 @@ const Telemetry = {
       rerollsUsed: state.rerollsUsed || 0,
       banishesUsed: state.banishesUsed || 0,
       isMobile: W < 640,
+      ecoUsed: !!state._ecoUsed,
+      avgFps: Math.round(state._perf?.fps || 60),
       topDmg
     };
   }
@@ -14078,13 +14191,16 @@ function renderEcoControls() {
   const st = state.settings || {};
   const stanceMap = { kite: '风筝', turret: '站撸', looter: '拾荒' };
   const cMode = st.autoCurseMode || (st.autoAllCurses ? 'all' : 'off');
-  const cLbl = { off: '关', safe: '稳健', all: '全选' }[cMode] || '关';
+  const cLbl = { off: '关', adaptive: '自适应', all: '全选' }[cMode] || '关';
+  const rMode = st.autoPickRelic || 'planned';
+  const rLbl = { off: '关', planned: '仅预设', auto: '全自动' }[rMode] || '仅预设';
   ctl.innerHTML = `
     <span style="font-size:10.5px;color:var(--muted);font-weight:700;margin-right:2px;">挂机快捷控制:</span>
     <button class="eco-q-btn ${st.lightAutoMove ? 'active' : ''}" data-ecoa="move">走位:${st.lightAutoMove ? '开' : '关'}</button>
     <button class="eco-q-btn amber active" data-ecoa="stance">姿态:${stanceMap[st.aiStance] || '风筝'}</button>
     <button class="eco-q-btn ${st.autoDash ? 'active' : ''}" data-ecoa="dash">冲刺:${st.autoDash ? '开' : '关'}</button>
     <button class="eco-q-btn ${st.autoPickSkill ? 'active' : ''}" data-ecoa="skill">选技:${st.autoPickSkill ? '开' : '关'}</button>
+    <button class="eco-q-btn ${rMode !== 'off' ? 'active' : ''}" data-ecoa="relic">秘宝:${rLbl}</button>
     <button class="eco-q-btn amber ${cMode !== 'off' ? 'active' : ''}" data-ecoa="curse">诅咒:${cLbl}</button>
     <button class="eco-q-btn ${st.autoFuse ? 'active' : ''}" data-ecoa="fuse">融合:${st.autoFuse ? '开' : '关'}</button>
     <button class="eco-q-btn ${st.autoMarketBuy ? 'active' : ''}" data-ecoa="buy">采购:${st.autoMarketBuy ? '开' : '关'}</button>
@@ -14097,7 +14213,8 @@ function renderEcoControls() {
     else if (a === 'stance') { const ord = ['kite','turret','looter']; st.aiStance = ord[(ord.indexOf(st.aiStance || 'kite') + 1) % ord.length]; }
     else if (a === 'dash') st.autoDash = !st.autoDash;
     else if (a === 'skill') st.autoPickSkill = !st.autoPickSkill;
-    else if (a === 'curse') { const ord = ['off','safe','all']; const nxt = ord[(ord.indexOf(cMode) + 1) % ord.length]; st.autoCurseMode = nxt; st.autoAllCurses = (nxt !== 'off'); }
+    else if (a === 'relic') { const ord = ['off','planned','auto']; st.autoPickRelic = ord[(ord.indexOf(rMode) + 1) % ord.length]; }
+    else if (a === 'curse') { const ord = ['off','adaptive','all']; const nxt = ord[(ord.indexOf(cMode) + 1) % ord.length]; st.autoCurseMode = nxt; st.autoAllCurses = (nxt !== 'off'); }
     else if (a === 'fuse') st.autoFuse = !st.autoFuse;
     else if (a === 'buy') st.autoMarketBuy = !st.autoMarketBuy;
     else if (a === 'skipmk') st.skipMarket = !st.skipMarket;
@@ -14251,6 +14368,7 @@ function renderEcoDashboard() {
 function toggleEcoMode() {
   if (!state.player || state.mode === 'start' || state.mode === 'over') return;
   state.ecoMode = !state.ecoMode;
+  if (state.ecoMode) state._ecoUsed = true;
   const ov = document.getElementById('ecoOverlay');
   if (ov) ov.classList.toggle('show', !!state.ecoMode);
   if (state.ecoMode) { renderEcoControls(); renderEcoDashboard(); }
@@ -14767,6 +14885,7 @@ document.getElementById('btnBannerMarket').addEventListener('click', openMarket)
 document.getElementById('btnNextStage').addEventListener('click', openCurseSelect);
 document.getElementById('btnAutoAllCurses').addEventListener('click', () => {
   state.settings.autoAllCurses = !state.settings.autoAllCurses;
+  state.settings.autoCurseMode = state.settings.autoAllCurses ? 'all' : 'off';
   saveSettings();
   const b = document.getElementById('btnAutoAllCurses');
   b.textContent = `下关自动全选:${state.settings.autoAllCurses ? '开' : '关'}`;
@@ -14776,6 +14895,7 @@ document.getElementById('btnAutoAllCurses').addEventListener('click', () => {
 document.getElementById('btnCurseSelectAll').addEventListener('click', () => confirmCursesAndStartNext(true));
 document.getElementById('btnCurseConfirm').addEventListener('click', () => confirmCursesAndStartNext(false));
 document.getElementById('btnSkipRelic').addEventListener('click', () => {
+  if (state._relicAutoTimer) { clearTimeout(state._relicAutoTimer); clearInterval(state._relicAutoTimer); state._relicAutoTimer = null; }
   document.getElementById('relicOverlay').classList.remove('show');
   state.mode = 'play';
 });
@@ -14784,37 +14904,60 @@ document.querySelectorAll('#marketTabs .tab-btn').forEach(b => {
   b.addEventListener('click', () => { state.market.tab = b.dataset.tab; renderMarket(); });
 });
 
-// (9) 全局标签浮窗提示系统
+// (9) 全局标签浮窗提示系统（支持真实尺寸测量、底部自动上翻、移动端原生 title 兜底与滚动隐藏）
 const tipEl = document.getElementById('neonTooltip');
+function positionNeonTip(anchorRect, cx, cy) {
+  tipEl.style.display = 'block';
+  const tw = tipEl.offsetWidth || 240;
+  const th = tipEl.offsetHeight || 56;
+  const vw = window.innerWidth || W;
+  const vh = window.innerHeight || H;
+  let left, top;
+  if (anchorRect) {
+    left = clamp(anchorRect.left + anchorRect.width * 0.5 - tw * 0.5, 8, Math.max(8, vw - tw - 8));
+    if (anchorRect.bottom + 8 + th <= vh - 8) {
+      top = anchorRect.bottom + 8;
+    } else if (anchorRect.top - th - 8 >= 8) {
+      top = anchorRect.top - th - 8;
+    } else {
+      top = clamp(anchorRect.top - th - 8, 8, Math.max(8, vh - th - 8));
+    }
+  } else {
+    left = (cx + 14 + tw <= vw - 8) ? (cx + 14) : Math.max(8, cx - tw - 12);
+    top = (cy + 16 + th <= vh - 8) ? (cy + 16) : Math.max(8, cy - th - 12);
+  }
+  tipEl.style.left = Math.round(left) + 'px';
+  tipEl.style.top = Math.round(top) + 'px';
+}
 document.addEventListener('mouseover', e => {
   const tgt = e.target.closest('[data-tip]');
-  if (tgt && tgt.dataset.tip) { tipEl.textContent = tgt.dataset.tip; tipEl.style.display = 'block'; }
+  if (tgt && tgt.dataset.tip) { tipEl.textContent = tgt.dataset.tip; positionNeonTip(null, e.clientX, e.clientY); }
 });
 document.addEventListener('mousemove', e => {
   if (tipEl.style.display === 'block') {
-    tipEl.style.left = Math.min(W - 270, e.clientX + 12) + 'px';
-    tipEl.style.top = Math.min(H - 80, e.clientY + 14) + 'px';
+    positionNeonTip(null, e.clientX, e.clientY);
   }
 });
 document.addEventListener('mouseout', e => {
   if (e.target.closest('[data-tip]')) tipEl.style.display = 'none';
 });
 document.addEventListener('click', e => {
-  const tgt = e.target.closest('[data-tip]');
-  if (tgt && tgt.dataset.tip && ('ontouchstart' in window || window.innerWidth <= 780)) {
-    tipEl.textContent = tgt.dataset.tip;
-    tipEl.style.display = 'block';
-    const r = tgt.getBoundingClientRect();
-    tipEl.style.left = clamp(r.left, 8, Math.max(8, W - 260)) + 'px';
-    tipEl.style.top = clamp(r.bottom + 8, 8, Math.max(8, H - 90)) + 'px';
+  const isTouchLike = ('ontouchstart' in window || window.innerWidth <= 780);
+  const tgt = isTouchLike ? e.target.closest('[data-tip], [title]') : e.target.closest('[data-tip]');
+  const tipText = tgt ? (tgt.dataset.tip || (isTouchLike ? tgt.getAttribute('title') : '')) : '';
+  if (tgt && tipText && isTouchLike) {
+    tipEl.textContent = tipText;
+    positionNeonTip(tgt.getBoundingClientRect(), e.clientX, e.clientY);
   } else if (tipEl.style.display === 'block' && !tgt) {
     tipEl.style.display = 'none';
   }
 });
+window.addEventListener('scroll', () => { if (tipEl.style.display === 'block') tipEl.style.display = 'none'; }, true);
 
 window.onload = () => {
   resizeCanvas();
   initStartScreen();
+  Telemetry.send('session_start', { hasSave: !!_cacheGet('io_v3_run') });
 };
 </script>
 </body>
