@@ -212,23 +212,41 @@ html, body {
   .panel { padding: 11px; }
   .hud-left { min-width: 128px; }
 }
+button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipulation; }
+@media (max-width: 780px) {
+  .overlay { padding: max(8px, env(safe-area-inset-top, 0px)) 6px max(10px, env(safe-area-inset-bottom, 0px)); -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .panel { max-height: 92dvh; }
+  .affix-lock-btn { min-width: 28px; min-height: 28px; padding: 2px 6px; font-size: 12px; }
+  .pill-opt { min-height: 30px; padding: 4px 9px; }
+  #toastBox .toast {
+    font-size: 11px; padding: 4px 10px; max-width: 88vw;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.92;
+  }
+}
 @media (max-aspect-ratio: 4/5), (max-width: 560px) {
-  #hud { padding: 6px; }
+  #hud { padding: calc(6px + env(safe-area-inset-top, 0px)) 6px calc(6px + env(safe-area-inset-bottom, 0px)); }
   .hud-top { flex-wrap: wrap; gap: 4px; }
   .hud-left { order: 1; flex: 1 1 46%; min-width: 140px; max-width: none; }
   .hud-center { order: 2; flex: 1 1 50%; max-width: none; align-items: flex-end; }
   .hud-right { order: 3; width: 100%; justify-content: flex-start; gap: 4px; }
-  .hud-btn { padding: 5px 8px; min-height: 30px; font-size: 10.5px; }
+  .hud-btn { padding: 5px 9px; min-height: 34px; font-size: 11px; }
+  #btnComboDrawer { min-height: 30px !important; padding: 4px 9px !important; font-size: 11px !important; }
   .desk-only-hint { display: none !important; }
-  .lv-op-btn { min-height: 32px; padding: 4px 8px; }
+  .lv-op-btn { min-height: 34px; padding: 4px 8px; }
   .hud-right.mob-folded .hud-sec-btn { display: none !important; }
   #btnHudMore { display: inline-flex !important; }
   .stage-pill { padding: 2px 8px; font-size: 11px; gap: 5px; }
-  .w-slot { width: 32px; height: 32px; }
-  .w-slot .w-ic { font-size: 11px; }
-  .dash-btn { width: 52px; height: 52px; font-size: 11px; }
+  #weaponBar {
+    flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; max-width: calc(100vw - 82px); padding-bottom: 2px;
+  }
+  #weaponBar::-webkit-scrollbar { display: none; }
+  .w-slot { width: 34px; height: 34px; flex: 0 0 auto; }
+  .w-slot .w-ic { font-size: 11.5px; }
+  .dash-btn { width: 54px; height: 54px; font-size: 11.5px; }
   #dashSub { display: none; }
-  #toastBox { top: auto !important; bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important; max-width: 92vw; }
+  #toastBox { top: auto !important; bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important; max-width: 90vw; gap: 4px; }
+  #toastBox.mob-modal-open { bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important; }
   #enemyModPill { font-size: 9.5px !important; padding: 1px 7px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   .mobile-actions { flex-direction: column; align-items: flex-end; gap: 4px; }
   .pb-stat-grid { grid-template-columns: 1fr !important; }
@@ -3662,6 +3680,7 @@ let W = window.innerWidth, H = window.innerHeight, DPR = Math.min(window.deviceP
 let _cachedBgGrad = null;
 function resizeCanvas() {
   W = window.innerWidth; H = window.innerHeight;
+  DPR = W <= 780 ? Math.min(window.devicePixelRatio || 1, 1.25) : Math.min(window.devicePixelRatio || 1, 1.5);
   canvas.width = Math.floor(W * DPR); canvas.height = Math.floor(H * DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   _cachedBgGrad = ctx.createRadialGradient(W * 0.5, H * 0.45, 40, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
@@ -4029,13 +4048,35 @@ function playSfx(kind) {
 }
 
 function toast(msg, color = '#00f0ff') {
+  const isAutoMsg = typeof msg === 'string' && (msg.startsWith('自动选技能') || msg.startsWith('⚡ 自动') || msg.startsWith('⚡ 未命中预设') || msg.startsWith('⚡ 秘宝全在'));
+  if (state.ecoMode && isAutoMsg) return;
   const box = document.getElementById('toastBox');
+  if (!box) return;
+  const isMob = window.innerWidth <= 780;
+  if (isMob) {
+    const anyModal = !!document.querySelector('.overlay.show, #lootModal.show');
+    box.classList.toggle('mob-modal-open', anyModal);
+    if (isAutoMsg) {
+      const prev = box.querySelector('.toast[data-auto-toast="1"]');
+      if (prev) {
+        prev.textContent = msg;
+        prev.style.borderColor = color;
+        prev.style.opacity = '0.92';
+        if (prev._rmT) clearTimeout(prev._rmT);
+        prev._rmT = setTimeout(() => { prev.style.opacity = '0'; prev.style.transition = 'opacity 0.2s'; setTimeout(() => prev.remove(), 220); }, 1400);
+        return;
+      }
+    }
+    while (box.children.length >= 2) box.firstElementChild.remove();
+  }
   const el = document.createElement('div');
   el.className = 'toast';
+  if (isAutoMsg) el.dataset.autoToast = '1';
   el.style.borderColor = color;
   el.textContent = msg;
   box.appendChild(el);
-  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 1900);
+  const ttl = (isMob && isAutoMsg) ? 1400 : 1900;
+  el._rmT = setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, ttl);
 }
 
 /* ============================================================================
@@ -5374,7 +5415,7 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
     if (isCrit) emitTrigger('onCrit', { target: enemy, dmg });
   }
 
-  if (state.texts.length < 75) {
+  if (state.texts.length < (W <= 780 ? 35 : 75)) {
     state.texts.push({
       x: enemy.x + rand(-10, 10), y: enemy.y - enemy.r - 4,
       txt: isCrit ? `${dmg}!` : `${dmg}`,
@@ -11528,6 +11569,7 @@ function openLevelUpModal() {
       el.addEventListener('click', () => applyEvo(el.dataset.br, false));
     });
     if (state.settings.autoPickSkill && autoChosen) {
+      if (state.ecoMode) { applyEvo(autoChosen.id, true); return; }
       _lvAutoTimer = setTimeout(() => {
         if (document.getElementById('levelOverlay').classList.contains('show')) applyEvo(autoChosen.id, true);
       }, 450);
@@ -11674,6 +11716,7 @@ function openLevelUpModal() {
     if (state.settings.autoPickSkill && choices.length) {
       let bestIdx = 0, bestSc = -1e9;
       choices.forEach((c, i) => { const sc = scoreChoiceForAutoPick(c); if (sc > bestSc) { bestSc = sc; bestIdx = i; } });
+      if (state.ecoMode) { pickChoiceAt(bestIdx, true); return; }
       _lvAutoTimer = setTimeout(() => {
         if (document.getElementById('levelOverlay').classList.contains('show')) pickChoiceAt(bestIdx, true);
       }, 450);
@@ -11762,6 +11805,14 @@ function openRelicSelectModal() {
       return sc;
     };
     const best = (relicMode === 'auto' && safePicks.length) ? [...safePicks].sort((a, b) => scoreRelic(b) - scoreRelic(a))[0] : null;
+    if (state.ecoMode) {
+      if (best) { applyRelicChoice(best, true); return; }
+      document.getElementById('relicOverlay').classList.remove('show');
+      const reason = relicMode === 'planned' ? '未命中预设秘宝，已自动跳过' : '秘宝全在黑名单中，自动跳过';
+      pushAutoLog(reason, '#ffb800');
+      resumeNextPendingModal();
+      return;
+    }
     const skipBtn = document.getElementById('btnSkipRelic');
     if (skipBtn) skipBtn.textContent = best ? `暂不获取 (0.5s自动选${best.name.slice(0,4)})` : `暂不获取 (0.5s自动跳过)`;
     if (state._relicAutoTimer) { clearTimeout(state._relicAutoTimer); state._relicAutoTimer = null; }
@@ -12237,7 +12288,7 @@ function renderMarket() {
       <details class="mk-prep-details" ${window.innerWidth > 780 ? 'open' : ''} style="margin-bottom:8px;background:rgba(10,16,32,0.55);border:1px solid rgba(0,240,255,0.18);border-radius:8px;padding:6px 8px;">
         <summary style="cursor:pointer;font-size:11.5px;font-weight:700;color:#9ec5e8;list-style:none;display:flex;justify-content:space-between;align-items:center;">
           <span>⚙ 自动采购设置（常规底仓 ¥${((state.settings.autoPrepOpts?.goldReserve ?? 5000)).toLocaleString()} · 奇点独立购:${state.settings.autoPrepOpts?.overloadCore ? '开' : '关'}）</span>
-          <span style="font-size:10px;color:var(--muted);">展开/收起</span>
+          <span style="font-size:10px;color:var(--muted);white-space:nowrap;flex-shrink:0;margin-left:6px;">展开/收起</span>
         </summary>
         <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:11px;color:#9ec5e8;">
           <span>常规采购:</span>
