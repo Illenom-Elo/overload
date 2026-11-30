@@ -2190,7 +2190,19 @@ const GAME_DATA = {
     { id: 'tr_atk_shock_cd', kind: 'trigger', hook: 'onAttack', label: '[攻击时] 命中感电目标缩减冲刺冷却0.35s' },
     { id: 'tr_dodge_crit',   kind: 'synergy', label: '[联动] 将30%闪避率转化为额外暴击率' },
     { id: 'tr_burn_boom',    kind: 'trigger', hook: 'onKill',   label: '[击杀时] 灼烧敌人死亡引发高额范围火爆' },
-    { id: 'tr_crit_shock',   kind: 'trigger', hook: 'onCrit',   label: '[暴击时] 必定附加1层感电与1层破甲' }
+    { id: 'tr_crit_shock',   kind: 'trigger', hook: 'onCrit',   label: '[暴击时] 必定附加1层感电与1层破甲' },
+    // 五大流派专属词条与深度构筑联动（直伤暴击 / 元素反应 / 持续异常 / 召唤炮台 / 护盾转化）
+    { id: 'directDmg',       kind: 'stat',    label: '直伤武器增伤 +{v}%',       stat: 'directDmg',   base: 8,   scale: 2.8 },
+    { id: 'armorPen',        kind: 'stat',    label: '护甲穿透评级 +{v}%',       stat: 'armorPenPct', base: 4,   scale: 1.2 },
+    { id: 'reactDmg',        kind: 'stat',    label: '元素反应伤害 +{v}%',       stat: 'reactDmg',    base: 10,  scale: 3.5 },
+    { id: 'dotDmg',          kind: 'stat',    label: '持续异常(烧/毒/血) +{v}%', stat: 'dotDmg',      base: 9,   scale: 3.2 },
+    { id: 'shieldPct',       kind: 'stat',    label: '护盾上限 +{v}%',           stat: 'shieldPct',   base: 8,   scale: 2.2 },
+    { id: 'tag_summon_dmg',  kind: 'tag',     label: '所有[召唤]攻速与伤害 +{v}%', tag: '召唤', key: 'summonDmgPct', base: 10, scale: 3.5 },
+    { id: 'tr_multicrit_burst', kind: 'trigger', hook: 'onCrit', label: '[多重暴击时] 释放贯穿冲击波并附加破甲' },
+    { id: 'tr_dot_detonate', kind: 'trigger', hook: 'onCrit',   label: '[暴击时] 25%概率提前结算1次灼烧/流血伤害' },
+    { id: 'tr_react_surge',  kind: 'trigger', hook: 'onReact',  label: '[元素反应时] 回复3%护盾并缩减冲刺冷却' },
+    { id: 'tr_summon_oc',    kind: 'trigger', hook: 'onAttack', label: '[攻击时] 每6次攻击触发召唤物超频2秒(+25%伤害)' },
+    { id: 'tr_shield_dmg',   kind: 'synergy',                   label: '[联动] 护盾>50%时全武器独立增伤+14%' }
   ],
 
   SETS: {
@@ -4388,14 +4400,16 @@ function recalcPlayerStats() {
     critDmg: 150 + p.bonusStats.critDmg + Math.round(diminishSum(nFp, 22, 0.80)),
     dodge: 5 + p.bonusStats.dodge + Math.round(diminishSum(nAg, 16, 0.80)),
     statusDmg: 100 + p.bonusStats.statusDmg + Math.round(diminishSum(nEn, 22, 0.78)),
+    directDmg: 0, armorPenPct: 0, reactDmg: 0, dotDmg: 0, shieldPct: 0,
     leech: p.bonusStats.leech,
     drRating: (p.bonusStats.dr || 0) + getEffMetaLv('meta_hp') * 4 + Math.round(diminishSum(nAeg, 28, 0.76)),
     pctBonus: { fp: 0, ag: 0, en: 0, maxHp: 0 },
-    tags: { projCount: 0, orbitCount: 0, chainBounce: 0, aoePct: p.bonusStats.aoePct || 0, summonCap: 0, beamDmgPct: 0 },
+    tags: { projCount: 0, orbitCount: 0, chainBounce: 0, aoePct: p.bonusStats.aoePct || 0, summonCap: 0, beamDmgPct: 0, summonDmgPct: 0 },
     triggers: new Set(),
     uniques: new Set(),
     setCounts: {},
-    synergyDodgeToCrit: !!p.passives.dodgeToCrit
+    synergyDodgeToCrit: !!p.passives.dodgeToCrit,
+    synergyShieldToDmg: false
   };
 
   for (const slot of getActiveSlots()) {
@@ -4409,6 +4423,7 @@ function recalcPlayerStats() {
       else if (a.kind === 'tag') s.tags[a.key] += a.key.includes('Pct') ? Math.round(a.val * lvMult) : a.val;
       else if (a.kind === 'trigger') s.triggers.add(a.id);
       else if (a.kind === 'synergy' && a.id === 'tr_dodge_crit') s.synergyDodgeToCrit = true;
+      else if (a.kind === 'synergy' && a.id === 'tr_shield_dmg') s.synergyShieldToDmg = true;
     }
     if (g.set) s.setCounts[g.set] = (s.setCounts[g.set] || 0) + (g.setWeight || 1);
     if (g.uniqueId) s.uniques.add(g.uniqueId);
@@ -4663,7 +4678,7 @@ function recalcPlayerStats() {
   const nCdSurge = (p.passiveCounts && p.passiveCounts.p_cd_surge) || 0;
   const nSummonSync = (p.passiveCounts && p.passiveCounts.p_summon_sync) || 0;
   s.en += Math.round(diminishSum(nSummonSync, 10, 0.80));
-  s.summonDmgMult = (1 + diminishSum(nSummonSync, 0.22, 0.78)) * (p.relics.swarmOverlord ? 1.55 : 1) * (s.pCombos.has('pc_mech_overlord') ? 1.30 : 1) * s.enLink;
+  s.summonDmgMult = (1 + diminishSum(nSummonSync, 0.22, 0.78) + (s.tags.summonDmgPct || 0) / 100) * (p.relics.swarmOverlord ? 1.55 : 1) * (s.pCombos.has('pc_mech_overlord') ? 1.30 : 1) * ((p.summonOcTimer || 0) > 0 ? 1.25 : 1) * s.enLink;
   const echoCdrPen = (p.relics.echoPrism && !s.rCombos.has('rc_echo_overclock')) ? 0.06 : 0;
   const cdrCap = Math.min(0.78, 0.56 + s.capTier * 0.025 + (p.relics.chronoLoop ? 0.10 : 0) + (s.rCombos.has('rc_chrono_overload') ? 0.05 : 0) - echoCdrPen);
   const otherCdrRating = cbB.cdr + (p.shield > 0 && p.passives.shdLeech ? 35 : 0) + (p.relics.overloadCore ? 55 : 0) + (p.relics.chronoLoop ? 50 : 0) + Math.round(diminishSum(nCdSurge, 26, 0.80)) + (p.timeDilBuff > 0 ? 35 : 0) + entropyCdr * 140 + ((s.setCounts.spacetime_gravity || 0) >= 2 ? Math.round(25 * s.setScale) : 0) + (s.traits.en3 ? 22 : 0);
@@ -4690,7 +4705,7 @@ function recalcPlayerStats() {
   s.debuffPow = Math.min(2.00, 1 + (p.debuffPowBonus || 0) + essDebuff + 0.65 * (s.en / (s.en + 240)));
   const mythicCnt = getActiveSlots().filter(sl => p.equip[sl.id]?.rarity === 'mythic').length;
   // 护盾上限与最大生命值挂钩：基础 45% 最大生命 + 被动/秘宝/组合百分比提升
-  const shdHpRatio = 0.45 + cbB.shdPct + (p.relics.ironFortress ? 0.25 : 0) + (p.relics.aegisPrism ? 0.35 : 0) + (p.passives.shdBulwark ? 0.25 : 0) + (p.passives.shdThorns ? 0.25 : 0) + (p.passives.killShield ? 0.20 : 0) + diminishSum(pc.p_regen_na || 0, 0.08, 0.74) + (s.uniques.has('u_fusion_arm') ? mythicCnt * 0.05 : 0);
+  const shdHpRatio = 0.45 + cbB.shdPct + Math.min(0.80, (s.shieldPct || 0) / 100) + (p.relics.ironFortress ? 0.25 : 0) + (p.relics.aegisPrism ? 0.35 : 0) + (p.passives.shdBulwark ? 0.25 : 0) + (p.passives.shdThorns ? 0.25 : 0) + (p.passives.killShield ? 0.20 : 0) + diminishSum(pc.p_regen_na || 0, 0.08, 0.74) + (s.uniques.has('u_fusion_arm') ? mythicCnt * 0.05 : 0);
   const shieldRefHp = p.relics.glassCannon ? (s.preGlassMaxHp || 200) : s.maxHp;
   const effShdRatio = p.relics.glassCannon ? (0.65 + shdHpRatio) : shdHpRatio;
   const baseShieldPool = Math.round(shieldRefHp * effShdRatio) + (p.relics.glassCannon ? 140 : 80);
@@ -4750,6 +4765,9 @@ function emitTrigger(hook, ctxData = {}) {
     if (ctxData.target && ctxData.target.status.shock > 0 && (s.triggers.has('tr_atk_shock_cd') || p.passives.shockDashCd)) {
       p.dashTimer = Math.max(0, p.dashTimer - 0.35);
     }
+    if (s.triggers.has('tr_summon_oc') && p.atkCounter % 6 === 0) {
+      p.summonOcTimer = Math.max(p.summonOcTimer || 0, 2.0);
+    }
     if ((s.setCounts.mech_swarm || 0) >= 4 && p.atkCounter % 5 === 0) {
       spawnSeekerMissile(p.x, p.y, 26 * s.dmgMult, '机械海自爆机', true);
     }
@@ -4758,6 +4776,15 @@ function emitTrigger(hook, ctxData = {}) {
   if (hook === 'onCrit') {
     const t = ctxData.target;
     if (t && s.uniques.has('u_bleed_core')) applyStatus(t, 'bleed', 2);
+    if (t && !t.dead && (ctxData.critTier || 1) >= 2 && s.triggers.has('tr_multicrit_burst') && (p.triggerCd.mcBurst || 0) <= 0) {
+      p.triggerCd.mcBurst = 0.28;
+      aoeDamage(t.x, t.y, 130 * s.aoeMult, Math.max(24, 34 * s.dmgMult * Math.min(2.0, s.agLink || 1)), '词条·多暴贯穿冲击', '#ffe66d', 'sunder', 2);
+    }
+    if (t && !t.dead && s.triggers.has('tr_dot_detonate') && ((t.status.burn || 0) > 0 || (t.status.bleed || 0) > 0) && Math.random() < 0.25 && (p.triggerCd.dotDet || 0) <= 0) {
+      p.triggerCd.dotDet = 0.30;
+      const detDmg = (12 + ((t.status.burn || 0) + (t.status.bleed || 0)) * 8) * Math.pow(Math.max(1, s.dmgMult), 0.68) * Math.pow(Math.max(1, s.statusMult), 0.72) * (1 + (s.dotDmg || 0) / 100);
+      dealDamage(t, detDmg, '词条·异常提前引爆', { color: '#ff6b2b', noCrit: true, ignoreFront: true, isStatus: true });
+    }
     if (t && s.traits.fp2 && p.triggerCd.fpWave <= 0) { p.triggerCd.fpWave = 0.45; aoeDamage(t.x, t.y, 75 * s.aoeMult, 20 * s.dmgMult, '火力特性·烈焰余波', '#ff6b2b', 'burn', 1); }
     if (t && (s.triggers.has('tr_crit_shock') || p.passives.critShock || (s.setCounts.thunder_chain || 0) >= 2)) {
       applyStatus(t, 'shock', 1);
@@ -5033,7 +5060,14 @@ function triggerElementalReaction(enemy, triggerType) {
     const passiveReactMult = 1 + passiveReactAdd;
     const relicReactMult = 1 + (p.relics.venomHeart ? 0.30 : 0) + (p.relics.plagueCrown ? 0.35 : 0) + (p.relics.frostCore && rxHas('freeze', 'wet') ? 0.30 : 0);
     const setReactMult = 1 + ((s.setCounts.crimson_inferno || 0) >= 4 ? 0.35 : 0) + ((s.setCounts.thunder_chain || 0) >= 4 && rxHas('shock', 'wet') ? 0.25 : 0) + ((s.setCounts.spacetime_gravity || 0) >= 4 && rxHas('void', 'freeze') ? 0.30 : 0);
-    const baseReactDmg = (14 + Math.pow(s.en, 0.72) * 1.35 + Math.pow(s.fp, 0.68) * 0.65) * Math.pow(Math.max(1, s.statusMult), 0.45) * (chosenRx.mult || 1.8) * stackScale * curseRxAmp * passiveReactMult * relicReactMult * setReactMult;
+    const reactAffixMult = 1 + (s.reactDmg || 0) / 100;
+    const rxDmgScale = Math.pow(Math.max(1, s.dmgMult), 0.74) * Math.pow(Math.max(1, s.statusMult), 0.76);
+    const baseReactDmg = (18 + Math.pow(s.en, 0.62) * 1.2 + Math.pow(s.fp, 0.55) * 0.5) * rxDmgScale * (chosenRx.mult || 1.8) * stackScale * curseRxAmp * passiveReactMult * relicReactMult * setReactMult * reactAffixMult;
+    if (s.triggers.has('tr_react_surge') && (p.triggerCd.reactSurge || 0) <= 0) {
+      p.triggerCd.reactSurge = 0.6;
+      if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.03));
+      p.dashTimer = Math.max(0, p.dashTimer - 0.30);
+    }
     const rxCap = s.reactTargetCap || 8;
     const rxAoeMult = (p.passives.thornsAura ? 1.20 : 1) * (p.relics.voidPact ? 1.25 : 1) * ((s.setCounts.crimson_inferno || 0) >= 6 ? 1.30 : 1);
     const rad = (chosenRx.rad || 200) * s.aoeMult * rxAoeMult;
@@ -5112,8 +5146,8 @@ function applyStatus(enemy, type, stacks = 1) {
     enemy.status.freeze = 0;
     enemy.frozenTime = enemy.isBoss ? 0.6 : 1.5;
     let mult = (1 + diminishSum((p.passiveCounts && p.passiveCounts.p_shatter) || 0, 0.45, 0.72)) * ((p.stats.setCounts.spacetime_gravity || 0) >= 4 ? 1.65 : 1) * (p.relics.frostCore ? 1.75 : 1) * (p.stats.pCombos.has('pc_absolute_zero') ? 1.55 : 1);
-    const dmg = (55 + Math.pow(p.stats.en, 0.82) * 5.2 + Math.pow(p.stats.fp, 0.82) * 2.4) * p.stats.statusMult * mult;
-    dealDamage(enemy, dmg, '异常·碎冰爆裂', { color: '#9ef5ff', ignoreFront: true, isStatus: true });
+    const dmg = (36 + Math.pow(p.stats.en, 0.76) * 2.4 + Math.pow(p.stats.fp, 0.74) * 1.2) * Math.pow(Math.max(1, p.stats.dmgMult), 0.62) * Math.pow(Math.max(1, p.stats.statusMult), 0.72) * mult;
+    dealDamage(enemy, dmg, '异常·碎冰爆裂', { color: '#9ef5ff', ignoreFront: true, isStatus: true, maxCritTier: 1 });
     spawnParticles(enemy.x, enemy.y, '#7ce8ff', 12, 220);
     if (p.stats.pCombos.has('pc_elem_lord')) { forEachEnemyNear(enemy.x, enemy.y, 160, (o) => { const dx = o.x - enemy.x, dy = o.y - enemy.y; if (dx * dx + dy * dy < 25600) { applyStatus(o, 'burn', 1); applyStatus(o, 'shock', 1); } }); }
     if (p.stats.rCombos.has('rc_cryo_void') && (state._statusDepth || 0) <= 1) aoeDamage(enemy.x, enemy.y, 165 * p.stats.aoeMult, dmg * 0.55, '秘宝组合·虚空碎冰震波', '#7ce8ff', 'freeze', 1);
@@ -5149,13 +5183,17 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
     critTier = Math.min(maxCritTier, baseTiers + (Math.random() * 100 < remChance ? 1 : 0));
     if (critTier === 0 && (opts.forceCrit || forcePhantom)) critTier = 1;
   }
+  if (opts.maxCritTier && critTier > opts.maxCritTier) critTier = opts.maxCritTier;
   const effCrit = critTier > 0;
   const isCrit = effCrit;
   if (effCrit) {
     if (critTier >= 2) { playSfx('multicrit'); if (critTier >= 3 && !opts.isStatus) { state.hitstop = Math.max(state.hitstop || 0, 0.022); state.cam.shake = Math.max(state.cam.shake, 3.2); } } else playSfx('crit');
     const baseCM = s.critMult + (p.passives.sunderCrit && (enemy.status.sunder || 0) >= 5 ? 0.35 * (s.fpLink || 1) : 0) + (s.pCombos.has('pc_apex_hunter') && (enemy.isElite || enemy.isBoss) ? 0.45 * (s.fpLink || 1) : 0);
-    const mcBonus = ((critTier >= 2 && p.relics.multicritLens) ? 1.25 : 1) * ((critTier >= 2 && s.traits.ag4) ? 1.12 : 1);
-    const tierScale = critTier === 1 ? 1 : (critTier === 2 ? 1.38 : (critTier === 3 ? 1.72 : (critTier === 4 ? 2.15 : 2.65)));
+    const mcBonus = ((critTier >= 2 && p.relics.multicritLens) ? 1.38 : 1) * ((critTier >= 2 && s.traits.ag4) ? 1.18 : 1);
+    const isDirectHit = !opts.isStatus && !opts.isEcho;
+    const tierScale = isDirectHit
+      ? (critTier === 1 ? 1.05 : (critTier === 2 ? 1.65 : (critTier === 3 ? 2.45 : (critTier === 4 ? 3.40 : 4.50))))
+      : (critTier === 1 ? 1 : (critTier === 2 ? 1.38 : (critTier === 3 ? 1.72 : (critTier === 4 ? 2.15 : 2.65))));
     const tierMult = baseCM * tierScale * mcBonus;
     dmg *= tierMult;
     if (critTier >= 2 && !opts.isStatus) {
@@ -5248,9 +5286,15 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
     + (enemy.affixes && enemy.affixes.includes('berserk_armor') ? 0.18 : 0);
   const baseArmor = Math.min(0.72, (state.stageMods.eArmor || 0) + stageDR + innateArmor + (state.currentWaveTrait?.id === 'wt_armor' ? 0.18 : 0));
   const fwCtx = opts.fusionFw || state._activeFusionFw;
-  const sunderPen = (enemy.status.sunder || 0) * 0.09 + s.armorPen * 0.75 + (p.passives.armorShred ? 0.30 : 0) + (isCrit && s.traits.fp4 ? 0.20 : 0) + (fwCtx && fwCtx.br6 === 'fb_sunder' ? baseArmor * 0.55 : 0);
-  const effArmor = clamp(baseArmor * (1 - Math.min(1, sunderPen * 0.85)) - Math.max(0, sunderPen - 0.75) * 0.25, -0.12, 0.58);
+  const affixPen = Math.min(0.45, (s.armorPenPct || 0) / 100);
+  const sunderPen = (enemy.status.sunder || 0) * 0.09 + (s.armorPen + affixPen) * 0.75 + (p.passives.armorShred ? 0.30 : 0) + (isCrit && s.traits.fp4 ? 0.20 : 0) + (fwCtx && fwCtx.br6 === 'fb_sunder' ? baseArmor * 0.55 : 0);
+  const effArmor = clamp(baseArmor * (1 - Math.min(1, sunderPen * 0.85)) - Math.max(0, sunderPen - 0.75) * 0.32, -0.22, 0.58);
   dmg *= (1 - effArmor);
+  if (!opts.isStatus && !opts.isEcho) {
+    const directBoost = 1 + (s.directDmg || 0) / 100 + Math.min(0.95, (s.armorPen + affixPen) * 0.65) + (p.passives.pierceBoost ? 0.28 : 0);
+    dmg *= directBoost;
+  }
+  if (s.synergyShieldToDmg && s.maxShield > 0 && p.shield > s.maxShield * 0.5) dmg *= 1.14;
 
   if (enemy.frontDR && !opts.ignoreFront) {
     const hitAngle = angleTo(enemy.x, enemy.y, opts.fromX ?? p.x, opts.fromY ?? p.y);
@@ -5290,7 +5334,7 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
         p.triggerCd.critEcho = Math.max(0.05, 0.15 / (s.agLink || 1));
         applyStatus(enemy, 'shock', 1);
         if (s.pCombos.has('pc_storm_echo')) p.dashTimer = Math.max(0, p.dashTimer - 0.15);
-        dealDamage(enemy, Math.max(1, Math.round(dmg * 0.65 * (s.agLink || 1))), '被动·超频暴击回响', { color: '#4deeea', isEcho: true, noCrit: true });
+        dealDamage(enemy, Math.max(1, Math.round(dmg * 0.45 * Math.min(1.6, s.agLink || 1))), '被动·超频暴击回响', { color: '#4deeea', isEcho: true, noCrit: true });
       }
     }
     if (p.relics.echoPrism && (p.triggerCd.echoPrism || 0) <= 0) {
@@ -5298,7 +5342,7 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
       const epChance = s.rCombos.has('rc_echo_overclock') ? 0.35 : 0.22;
       if (forceMcEcho || Math.random() < epChance) {
         p.triggerCd.echoPrism = Math.max(0.06, (forceMcEcho ? 0.25 : 0.18) / (s.agLink || 1));
-        const epMult = (forceMcEcho ? 0.50 : 0.65) * Math.min(2.2, (s.agLink || 1));
+        const epMult = (forceMcEcho ? 0.38 : 0.48) * Math.min(1.6, (s.agLink || 1));
         dealDamage(enemy, Math.max(1, Math.round(dmg * epMult)), '秘宝·量子回响', { color: '#00f0ff', isEcho: true, noCrit: true });
       }
     }
@@ -5412,7 +5456,7 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
       }
     }
     if (hasESk(enemy, 'blink') && (enemy.blinkCd || 0) <= 0 && !enemy.dead) { enemy.blinkCd = 4.8; const ba = angleTo(enemy.x, enemy.y, p.x, p.y) + rand(-0.45, 0.45); enemy.x = clamp(enemy.x + Math.cos(ba) * 130, -ARENA_RADIUS + 40, ARENA_RADIUS - 40); enemy.y = clamp(enemy.y + Math.sin(ba) * 130, -ARENA_RADIUS + 40, ARENA_RADIUS - 40); }
-    if (isCrit) emitTrigger('onCrit', { target: enemy, dmg });
+    if (isCrit) emitTrigger('onCrit', { target: enemy, dmg, critTier });
   }
 
   if (state.texts.length < (W <= 780 ? 35 : 75)) {
@@ -7652,7 +7696,9 @@ function updateEnemies(dt) {
       e.burnTick -= dt;
       if (e.burnTick <= 0) {
         e.burnTick = 0.5;
-        dealDamage(e, (6 + e.status.burn * 4.5 + Math.pow(p.stats.en, 0.82) * 1.1) * p.stats.statusMult, '异常·灼烧', { color: '#ff6b2b', noCrit: true, ignoreFront: true, isStatus: true });
+        const burnScale = Math.pow(Math.max(1, p.stats.dmgMult), 0.72) * Math.pow(Math.max(1, p.stats.statusMult), 0.72) * (1 + (p.stats.dotDmg || 0) / 100);
+        const burnDmg = (8 + e.status.burn * 5.2 + Math.pow(p.stats.en, 0.55) * 0.8) * burnScale;
+        dealDamage(e, burnDmg, '异常·灼烧', { color: '#ff6b2b', noCrit: true, ignoreFront: true, isStatus: true, curHpPctCap: e.isBoss ? 0.012 : (e.isElite ? 0.032 : 0) });
         if (e.dead) continue;
       }
     }
@@ -7661,7 +7707,7 @@ function updateEnemies(dt) {
       if (e.poisonTick <= 0) {
         e.poisonTick = 0.5;
         const toxicHasteMult = p.stats.rCombos.has('rc_toxic_haste') ? (1 + clamp((p.stats.moveSpeed - 220) / 360, 0, 0.65)) : 1;
-        const flatPoison = (5 + e.status.poison * 4.0 + p.stats.en * 0.6) * p.stats.statusMult * toxicHasteMult;
+        const flatPoison = (5 + e.status.poison * 4.0 + p.stats.en * 0.6) * p.stats.statusMult * toxicHasteMult * (1 + (p.stats.dotDmg || 0) / 100);
         const statCap = Math.max(flatPoison * 12, (p.stats.fp + p.stats.en) * p.stats.dmgMult * p.stats.statusMult * 1.8);
         const pctPoison = Math.min(e.hp * 0.004 * Math.min(5, e.status.poison) * toxicHasteMult, statCap);
         const rawPoison = flatPoison + pctPoison;
@@ -7677,8 +7723,10 @@ function updateEnemies(dt) {
         e.bleedTick = 0.4;
         const moveFactor = clamp(e.spd / 100, 0.7, 2.6);
         const toxicHasteMultB = p.stats.rCombos.has('rc_toxic_haste') ? (1 + clamp((p.stats.moveSpeed - 220) / 360, 0, 0.65)) : 1;
-        const bDmg = (4 + e.status.bleed * 4.2 + Math.pow(p.stats.fp * 0.6 + p.stats.ag * 0.4, 0.80) * 0.95) * moveFactor * p.stats.statusMult * toxicHasteMultB * (p.stats.uniques.has('u_bleed_core') ? 2.0 : 1);
-        dealDamage(e, bDmg, '异常·流血', { color: '#ff4d6d', noCrit: true, ignoreFront: true, isStatus: true });
+        const bleedScale = Math.pow(Math.max(1, p.stats.dmgMult), 0.72) * Math.pow(Math.max(1, p.stats.statusMult), 0.70) * (1 + (p.stats.dotDmg || 0) / 100);
+        const flatBleed = (6 + e.status.bleed * 5.0 + Math.pow(p.stats.fp * 0.6 + p.stats.ag * 0.4, 0.55) * 0.8) * moveFactor * bleedScale * toxicHasteMultB * (p.stats.uniques.has('u_bleed_core') ? 2.0 : 1);
+        const pctBleed = Math.min(e.hp * 0.0022 * Math.min(6, e.status.bleed) * moveFactor, flatBleed * 6);
+        dealDamage(e, flatBleed + pctBleed, '异常·流血', { color: '#ff4d6d', noCrit: true, ignoreFront: true, isStatus: true, curHpPctCap: e.isBoss ? 0.012 : (e.isElite ? 0.030 : 0) });
         if (p.stats.uniques.has('u_bleed_core')) healPlayer(1.5);
         if (e.dead) continue;
       }
@@ -10568,6 +10616,7 @@ function updatePlayer(dt) {
   if (p.dashTimer > 0) p.dashTimer = Math.max(0, p.dashTimer - dt);
   if (p.chronoBuff > 0) { p.chronoBuff -= dt; if (p.chronoBuff <= 0) recalcPlayerStats(); }
   if (p.dashAsBuff > 0) { p.dashAsBuff -= dt; if (p.dashAsBuff <= 0) recalcPlayerStats(); }
+  if (p.summonOcTimer > 0) { p.summonOcTimer -= dt; if (p.summonOcTimer <= 0) recalcPlayerStats(); }
   if (p.bulwarkTimer > 0) { p.bulwarkTimer -= dt; if (p.bulwarkTimer <= 0) { p.bulwarkStacks = 0; recalcPlayerStats(); } }
   if (p.lastStandCd > 0) p.lastStandCd -= dt;
   if (p.cheatDeathCd > 0) p.cheatDeathCd -= dt;
