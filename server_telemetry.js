@@ -101,6 +101,8 @@ function todayFile() {
 }
 
 const _dailyBytesMap = new Map();
+let _saveFileCount = -1;
+try { _saveFileCount = fs.readdirSync(SAVES_DIR).filter(f => f.endsWith('.json')).length; } catch { _saveFileCount = 0; }
 
 function appendEvents(items) {
   const fp = todayFile();
@@ -114,14 +116,8 @@ function appendEvents(items) {
   const nowTs = Date.now();
   const lines = items.map(it => JSON.stringify({ ...it, serverTs: nowTs })).join('\n') + '\n';
   const addBytes = Buffer.byteLength(lines, 'utf8');
-  if (curBytes + addBytes > MAX_DAILY_BYTES) return false;
-  try {
-    fs.appendFileSync(fp, lines, 'utf8');
-  } catch (err) {
-    _dailyBytesMap.set(fp, curBytes);
-    throw err;
-  }
   _dailyBytesMap.set(fp, curBytes + addBytes);
+  fsp.appendFile(fp, lines, 'utf8').catch(() => {});
   return true;
 }
 
@@ -152,12 +148,16 @@ function sanitizeEvent(it) {
   if (it.avgFps != null && Number.isFinite(Number(it.avgFps))) out.avgFps = Math.max(0, Math.min(240, Math.round(Number(it.avgFps))));
   if (it.timeSec != null && Number.isFinite(Number(it.timeSec))) out.timeSec = Math.max(0, Math.min(864000, Math.round(Number(it.timeSec))));
   if (it.gold != null && Number.isFinite(Number(it.gold))) out.gold = Math.max(0, Math.min(1e12, Math.round(Number(it.gold))));
-  if (it.curses != null && Number.isFinite(Number(it.curses))) out.curses = Math.max(0, Math.min(500, Math.round(Number(it.curses))));
+  if (it.curses != null && Number.isFinite(Number(it.curses))) out.curses = Math.max(0, Math.min(5000, Math.round(Number(it.curses))));
+  if (it.realm != null && Number.isFinite(Number(it.realm))) out.realm = Math.max(0, Math.min(100, Math.round(Number(it.realm))));
+  if (it.sacCount != null && Number.isFinite(Number(it.sacCount))) out.sacCount = Math.max(0, Math.min(200, Math.round(Number(it.sacCount))));
+  if (it.overloadBuys != null && Number.isFinite(Number(it.overloadBuys))) out.overloadBuys = Math.max(0, Math.min(9999, Math.round(Number(it.overloadBuys))));
+  if (it.endlessTier != null && Number.isFinite(Number(it.endlessTier))) out.endlessTier = Math.max(0, Math.min(999, Math.round(Number(it.endlessTier))));
   if (it.allPicks != null && Number.isFinite(Number(it.allPicks))) out.allPicks = Math.max(0, Math.min(500, Math.round(Number(it.allPicks))));
   const _pickStr = (x, lim) => (typeof x === 'string' ? x : (x && typeof x.id === 'string' ? x.id : '')).replace(/[^a-zA-Z0-9_]/g, '').slice(0, lim);
   if (Array.isArray(it.weapons)) out.weapons = it.weapons.slice(0, 12).map(w => _pickStr(w, 32)).filter(Boolean);
   if (Array.isArray(it.fused)) out.fused = it.fused.slice(0, 10).map(f => _pickStr(f, 36)).filter(Boolean);
-  if (Array.isArray(it.relics)) out.relics = it.relics.slice(0, 20).map(r => _pickStr(r, 32)).filter(Boolean);
+  if (Array.isArray(it.relics)) out.relics = it.relics.slice(0, 40).map(r => _pickStr(r, 32)).filter(Boolean);
   if (it.sets && typeof it.sets === 'object' && !Array.isArray(it.sets)) {
     const cleanSets = {};
     for (const [sk, sv] of Object.entries(it.sets).slice(0, 12)) {
@@ -271,7 +271,7 @@ async function computeStatsAsync() {
       } catch {}
     }
   }
-  const funnelMilestones = [1, 5, 10, 20, 30, 50];
+  const funnelMilestones = [1, 5, 10, 20, 30, 50, 80, 100, 150];
   const stageFunnel = {};
   for (const ms of funnelMilestones) stageFunnel[`S${ms}+`] = 0;
   for (const r of Object.values(runTracker)) {
@@ -404,8 +404,8 @@ const server = http.createServer(async (req, res) => {
       res.end(JSON.stringify({ ok: true, count: validItems.length }));
     } catch (e) {
       const isLarge = e && e.message === 'payload_too_large';
-      res.writeHead(isLarge ? 413 : 500, { 'Content-Type': 'application/json', ...(isLarge ? { Connection: 'close' } : {}) });
-      res.end(JSON.stringify({ ok: false, error: isLarge ? 'payload_too_large' : 'internal_error' }));
+      res.writeHead(isLarge ? 413 : 400, { 'Content-Type': 'application/json', ...(isLarge ? { Connection: 'close' } : {}) });
+      res.end(JSON.stringify({ ok: false, error: isLarge ? 'payload_too_large' : 'bad_request' }));
       if (isLarge) res.on('finish', () => { try { req.destroy(); } catch {} });
     }
     return;
@@ -468,10 +468,14 @@ const server = http.createServer(async (req, res) => {
           res.end(JSON.stringify({ ok: false, error: 'invalid_bundle' }));
           return;
         }
-        await _withUidLock(uid.toLowerCase(), async () => {
+        await _withUidLock(uid, async () => {
           const fp = path.join(SAVES_DIR, `${uid}.json`);
-          if (fs.existsSync(fp)) {
-            const prev = JSON.parse(fs.readFileSync(fp, 'utf8'));
+          let prevRaw = null;
+          try { prevRaw = await fsp.readFile(fp, 'utf8'); } catch {}
+          const _exExists = prevRaw !== null;
+          if (!_exExists && _saveFileCount >= 5000) { res.writeHead(507, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'save_quota_exceeded' })); return; }
+          if (_exExists) {
+            const prev = JSON.parse(prevRaw);
             if (!safeEqual(prev.saveSecret, secret)) {
               res.writeHead(403, { 'Content-Type': 'application/json' });
               res.end(JSON.stringify({ ok: false, error: 'secret_mismatch' }));
@@ -480,10 +484,11 @@ const server = http.createServer(async (req, res) => {
           }
           const tmpFp = `${fp}.${process.pid}.${Date.now()}.${crypto.randomBytes(6).toString('hex')}.tmp`;
           try {
-            fs.writeFileSync(tmpFp, JSON.stringify({ uid, saveSecret: secret, updatedAt: Date.now(), bundle: data.bundle }), 'utf8');
-            fs.renameSync(tmpFp, fp);
+            await fsp.writeFile(tmpFp, JSON.stringify({ uid, saveSecret: secret, updatedAt: Date.now(), bundle: data.bundle }), 'utf8');
+            await fsp.rename(tmpFp, fp);
+            if (!_exExists) _saveFileCount++;
           } catch (err) {
-            try { if (fs.existsSync(tmpFp)) fs.unlinkSync(tmpFp); } catch {}
+            try { await fsp.unlink(tmpFp); } catch {}
             throw err;
           }
           res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -492,8 +497,8 @@ const server = http.createServer(async (req, res) => {
       } catch (e) {
         const isLarge = e && e.message === 'payload_too_large';
         if (!res.headersSent) {
-          res.writeHead(isLarge ? 413 : 500, { 'Content-Type': 'application/json', ...(isLarge ? { Connection: 'close' } : {}) });
-          res.end(JSON.stringify({ ok: false, error: isLarge ? 'payload_too_large' : 'internal_error' }));
+          res.writeHead(isLarge ? 413 : 400, { 'Content-Type': 'application/json', ...(isLarge ? { Connection: 'close' } : {}) });
+          res.end(JSON.stringify({ ok: false, error: isLarge ? 'payload_too_large' : 'bad_request' }));
         }
         if (isLarge) res.on('finish', () => { try { req.destroy(); } catch {} });
       }
