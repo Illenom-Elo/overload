@@ -21,7 +21,7 @@ const ALLOWED_ORIGIN = (process.env.ALLOWED_ORIGIN || 'https://dshwake.ltd').rep
 const ADMIN_TOKEN = (process.env.ADMIN_TOKEN || '').trim();
 const ENABLE_CLOUD_SAVE = String(process.env.ENABLE_CLOUD_SAVE || 'false').toLowerCase() === 'true';
 const MAX_DAILY_BYTES = Number(process.env.MAX_DAILY_BYTES || 50 * 1024 * 1024); // 50MB/天防刷盘
-const ALLOWED_EVENTS = new Set(['session_start', 'run_start', 'stage_clear', 'run_end', 'client_error']);
+const ALLOWED_EVENTS = new Set(['session_start', 'run_start', 'stage_clear', 'run_end', 'run_heartbeat', 'client_error']);
 
 fs.mkdirSync(SAVES_DIR, { recursive: true });
 
@@ -177,7 +177,7 @@ function sanitizeEvent(it) {
     out.topDmg = it.topDmg.slice(0, 5).map(d => ({
       src: String(d && d.src || '').slice(0, 48),
       pct: Number.isFinite(Number(d && d.pct)) ? Math.max(0, Math.min(100, Math.round(Number(d.pct)))) : 0,
-      ...(Number.isFinite(Number(d && d.val)) ? { val: Math.max(0, Math.min(1e24, Number(d.val))) } : {})
+      ...(Number.isFinite(Number(d && d.val)) ? { val: Math.max(0, Math.min(1e300, Number(d.val))) } : {})
     })).filter(d => d.src);
   }
   return out;
@@ -305,7 +305,7 @@ async function computeStatsAsync() {
       } catch {}
     }
   }
-  const funnelMilestones = [1, 5, 10, 20, 30, 50, 80, 100, 150];
+  const funnelMilestones = [1, 5, 10, 20, 30, 50, 80, 100, 150, 200, 300, 500, 600];
   const stageFunnel = {};
   const stageFunnelByDiff = {};
   for (const ms of funnelMilestones) stageFunnel[`S${ms}+`] = 0;
