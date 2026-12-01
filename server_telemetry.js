@@ -158,7 +158,8 @@ function sanitizeEvent(it) {
   if (Array.isArray(it.weapons)) out.weapons = it.weapons.slice(0, 12).map(w => _pickStr(w, 32)).filter(Boolean);
   if (Array.isArray(it.fused)) out.fused = it.fused.slice(0, 10).map(f => _pickStr(f, 36)).filter(Boolean);
   if (Array.isArray(it.relics)) out.relics = it.relics.slice(0, 40).map(r => _pickStr(r, 32)).filter(Boolean);
-  if (Array.isArray(it.passives)) out.passives = it.passives.slice(0, 24).map(p => _pickStr(p, 32)).filter(Boolean);
+  if (Array.isArray(it.passives)) out.passives = it.passives.slice(0, 28).map(p => _pickStr(p, 32)).filter(Boolean);
+  else if (it.passives && typeof it.passives === 'object') out.passives = Object.keys(it.passives).slice(0, 28).map(p => _pickStr(p, 32)).filter(Boolean);
   if (Array.isArray(it.bannedWeapons)) out.bannedWeapons = it.bannedWeapons.slice(0, 24).map(w => _pickStr(w, 32)).filter(Boolean);
   if (Array.isArray(it.bannedPassives)) out.bannedPassives = it.bannedPassives.slice(0, 48).map(p => _pickStr(p, 32)).filter(Boolean);
   if (Array.isArray(it.bannedRelics)) out.bannedRelics = it.bannedRelics.slice(0, 36).map(r => _pickStr(r, 32)).filter(Boolean);
@@ -217,6 +218,10 @@ async function computeStatsAsync() {
   const errAgg = Object.create(null);
   const seenRunEnds = new Set();
   const seenStageClears = new Set();
+  const banCounts = { weapons: {}, passives: {}, relics: {}, runs: 0 };
+  const byVer = {};
+  const fpsDist = { desktop: { lt30: 0, mid: 0, ok: 0 }, mobile: { lt30: 0, mid: 0, ok: 0 } };
+  const userFirstDay = {};
   const errors = [];
 
   for (const f of files) {
@@ -230,7 +235,20 @@ async function computeStatsAsync() {
       try {
         const ev = JSON.parse(line);
         const dev = (ev.device === 'mobile' || ev.isMobile) ? 'mobile' : 'desktop';
-        if (ev.uid) { players.add(ev.uid); daily[day].dau.add(ev.uid); byDevice[dev].uv.add(ev.uid); }
+        if (ev.uid) { players.add(ev.uid); daily[day].dau.add(ev.uid); byDevice[dev].uv.add(ev.uid); if (!userFirstDay[ev.uid] || day < userFirstDay[ev.uid]) userFirstDay[ev.uid] = day; }
+        const verKey = ev.ver || 'unknown';
+        byVer[verKey] ||= { runs: 0, clears: 0, errors: 0 };
+        if (ev.event === 'run_start') {
+          byVer[verKey].runs++;
+          if (Array.isArray(ev.bannedWeapons) || Array.isArray(ev.bannedPassives) || Array.isArray(ev.bannedRelics)) {
+            banCounts.runs++;
+            for (const w of (ev.bannedWeapons || [])) banCounts.weapons[w] = (banCounts.weapons[w] || 0) + 1;
+            for (const p of (ev.bannedPassives || [])) banCounts.passives[p] = (banCounts.passives[p] || 0) + 1;
+            for (const r of (ev.bannedRelics || [])) banCounts.relics[r] = (banCounts.relics[r] || 0) + 1;
+          }
+        } else if (ev.event === 'stage_clear') byVer[verKey].clears++;
+        else if (ev.event === 'client_error') byVer[verKey].errors++;
+        if (ev.avgFps > 0) { const fb = fpsDist[dev] || fpsDist.desktop; if (ev.avgFps < 30) fb.lt30++; else if (ev.avgFps < 45) fb.mid++; else fb.ok++; }
         const rid = ev.runId && ev.runId !== 'none' ? ev.runId : `${ev.uid || 'anon'}_${ev.serverTs || 0}`;
         if (ev.event === 'session_start') {
           daily[day].sessions++;
@@ -255,7 +273,8 @@ async function computeStatsAsync() {
           if (ev.stageSec > 0 && ev.stageSec <= 3600) { stageTTK[k].sumSec += Number(ev.stageSec); stageTTK[k].secCnt++; }
           if (ev.bossTTK > 0 && ev.bossTTK <= 600) { (stageTTK[k].ttks ||= []).push(Number(ev.bossTTK)); }
           if (ev.avgFps > 0) { byDevice[dev].fpsSum += ev.avgFps; byDevice[dev].fpsCnt++; }
-          runTracker[rid] ||= { weapon: ev.startWeapon || 'unknown', maxStage: st, scored: true, dev };
+          runTracker[rid] ||= { weapon: ev.startWeapon || 'unknown', diff: ev.diff || 'n1', maxStage: st, scored: true, dev };
+          if (ev.diff) runTracker[rid].diff = ev.diff;
           if (ev.startWeapon) runTracker[rid].weapon = ev.startWeapon;
           if (st > runTracker[rid].maxStage) runTracker[rid].maxStage = st;
           runTracker[rid].scored = true;
@@ -266,7 +285,8 @@ async function computeStatsAsync() {
           }
           const st = Number(ev.stage || 1);
           if (ev.avgFps > 0) { byDevice[dev].fpsSum += ev.avgFps; byDevice[dev].fpsCnt++; }
-          runTracker[rid] ||= { weapon: ev.startWeapon || 'unknown', maxStage: st, scored: true, dev };
+          runTracker[rid] ||= { weapon: ev.startWeapon || 'unknown', diff: ev.diff || 'n1', maxStage: st, scored: true, dev };
+          if (ev.diff) runTracker[rid].diff = ev.diff;
           if (ev.startWeapon) runTracker[rid].weapon = ev.startWeapon;
           if (st > runTracker[rid].maxStage) runTracker[rid].maxStage = st;
           runTracker[rid].scored = true;
@@ -287,9 +307,13 @@ async function computeStatsAsync() {
   }
   const funnelMilestones = [1, 5, 10, 20, 30, 50, 80, 100, 150];
   const stageFunnel = {};
+  const stageFunnelByDiff = {};
   for (const ms of funnelMilestones) stageFunnel[`S${ms}+`] = 0;
   for (const r of Object.values(runTracker)) {
     if (!r.scored) continue;
+    const df = r.diff || 'unknown';
+    stageFunnelByDiff[df] ||= Object.fromEntries(funnelMilestones.map(ms => [`S${ms}+`, 0]));
+    for (const ms of funnelMilestones) if (r.maxStage >= ms) stageFunnelByDiff[df][`S${ms}+`]++;
     const w = r.weapon || 'unknown';
     runs.byWeapon[w] ||= { cnt: 0, maxStage: 0, sumStage: 0 };
     runs.byWeapon[w].cnt++;
@@ -330,6 +354,28 @@ async function computeStatsAsync() {
     deviceSplit,
     dailyTrend,
     stageFunnel,
+    stageFunnelByDiff,
+    byVer,
+    fpsDist,
+    banRate: {
+      sampledRuns: banCounts.runs,
+      topBannedWeapons: Object.entries(banCounts.weapons).sort((a, b) => b[1] - a[1]).slice(0, 12),
+      topBannedPassives: Object.entries(banCounts.passives).sort((a, b) => b[1] - a[1]).slice(0, 12),
+      topBannedRelics: Object.entries(banCounts.relics).sort((a, b) => b[1] - a[1]).slice(0, 12)
+    },
+    retention: (() => {
+      const days = Object.keys(daily).sort();
+      const addDay = (d, n) => { const dt = new Date(d + 'T00:00:00Z'); dt.setUTCDate(dt.getUTCDate() + n); return dt.toISOString().slice(0, 10); };
+      const calc = (offset) => {
+        let base = 0, ret = 0;
+        for (const [u, d0] of Object.entries(userFirstDay)) {
+          const td = addDay(d0, offset);
+          if (daily[td]) { base++; if (daily[td].dau.has(u)) ret++; }
+        }
+        return base ? { base, retained: ret, rate: Number((ret / base * 100).toFixed(1)) } : { base: 0, retained: 0, rate: 0 };
+      };
+      return { daysCovered: days.length, d1: calc(1), d3: calc(3), d7: calc(7) };
+    })(),
     weaponPerf,
     topRelics,
     topFused,
