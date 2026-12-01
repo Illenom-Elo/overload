@@ -158,6 +158,12 @@ function sanitizeEvent(it) {
   if (Array.isArray(it.weapons)) out.weapons = it.weapons.slice(0, 12).map(w => _pickStr(w, 32)).filter(Boolean);
   if (Array.isArray(it.fused)) out.fused = it.fused.slice(0, 10).map(f => _pickStr(f, 36)).filter(Boolean);
   if (Array.isArray(it.relics)) out.relics = it.relics.slice(0, 40).map(r => _pickStr(r, 32)).filter(Boolean);
+  if (Array.isArray(it.passives)) out.passives = it.passives.slice(0, 24).map(p => _pickStr(p, 32)).filter(Boolean);
+  if (Array.isArray(it.bannedWeapons)) out.bannedWeapons = it.bannedWeapons.slice(0, 24).map(w => _pickStr(w, 32)).filter(Boolean);
+  if (Array.isArray(it.bannedPassives)) out.bannedPassives = it.bannedPassives.slice(0, 48).map(p => _pickStr(p, 32)).filter(Boolean);
+  if (Array.isArray(it.bannedRelics)) out.bannedRelics = it.bannedRelics.slice(0, 36).map(r => _pickStr(r, 32)).filter(Boolean);
+  if (it.waveTrait != null) out.waveTrait = String(it.waveTrait).slice(0, 40);
+  if (it.metaTotalLv != null && Number.isFinite(Number(it.metaTotalLv))) out.metaTotalLv = Math.max(0, Math.min(5000, Math.round(Number(it.metaTotalLv))));
   if (it.sets && typeof it.sets === 'object' && !Array.isArray(it.sets)) {
     const cleanSets = {};
     for (const [sk, sv] of Object.entries(it.sets).slice(0, 12)) {
@@ -169,7 +175,8 @@ function sanitizeEvent(it) {
   if (Array.isArray(it.topDmg)) {
     out.topDmg = it.topDmg.slice(0, 5).map(d => ({
       src: String(d && d.src || '').slice(0, 48),
-      pct: Number.isFinite(Number(d && d.pct)) ? Math.max(0, Math.min(100, Math.round(Number(d.pct)))) : 0
+      pct: Number.isFinite(Number(d && d.pct)) ? Math.max(0, Math.min(100, Math.round(Number(d.pct)))) : 0,
+      ...(Number.isFinite(Number(d && d.val)) ? { val: Math.max(0, Math.min(1e24, Number(d.val))) } : {})
     })).filter(d => d.src);
   }
   return out;
@@ -209,6 +216,7 @@ async function computeStatsAsync() {
   const fusedPick = Object.create(null);
   const errAgg = Object.create(null);
   const seenRunEnds = new Set();
+  const seenStageClears = new Set();
   const errors = [];
 
   for (const f of files) {
@@ -235,11 +243,17 @@ async function computeStatsAsync() {
           if (ev.startWeapon) runTracker[rid].weapon = ev.startWeapon;
         } else if (ev.event === 'stage_clear') {
           const st = Number(ev.stage || 1);
+          if (ev.runId && ev.runId !== 'none') {
+            const scKey = `${ev.runId}_${st}`;
+            if (seenStageClears.has(scKey)) continue;
+            seenStageClears.add(scKey);
+          }
           const k = `${ev.diff || 'n1'}_S${st}`;
           stageTTK[k] ||= { cnt: 0, ttkCnt: 0, secCnt: 0, sumTTK: 0, sumSec: 0 };
           stageTTK[k].cnt++;
           if (ev.bossTTK > 0) { stageTTK[k].sumTTK += Number(ev.bossTTK); stageTTK[k].ttkCnt++; }
-          if (ev.stageSec > 0) { stageTTK[k].sumSec += Number(ev.stageSec); stageTTK[k].secCnt++; }
+          if (ev.stageSec > 0 && ev.stageSec <= 3600) { stageTTK[k].sumSec += Number(ev.stageSec); stageTTK[k].secCnt++; }
+          if (ev.bossTTK > 0 && ev.bossTTK <= 600) { (stageTTK[k].ttks ||= []).push(Number(ev.bossTTK)); }
           if (ev.avgFps > 0) { byDevice[dev].fpsSum += ev.avgFps; byDevice[dev].fpsCnt++; }
           runTracker[rid] ||= { weapon: ev.startWeapon || 'unknown', maxStage: st, scored: true, dev };
           if (ev.startWeapon) runTracker[rid].weapon = ev.startWeapon;
@@ -289,7 +303,10 @@ async function computeStatsAsync() {
 
   const avgTTK = {};
   for (const [k, v] of Object.entries(stageTTK)) {
-    avgTTK[k] = { clears: v.cnt, avgBossTTK: v.ttkCnt ? Number((v.sumTTK / v.ttkCnt).toFixed(1)) : 0, avgStageSec: v.secCnt ? Number((v.sumSec / v.secCnt).toFixed(1)) : 0 };
+    const arr = (v.ttks || []).slice().sort((a, b) => a - b);
+    const p50 = arr.length ? Number(arr[Math.floor(arr.length * 0.5)].toFixed(1)) : 0;
+    const p90 = arr.length ? Number(arr[Math.min(arr.length - 1, Math.floor(arr.length * 0.9))].toFixed(1)) : 0;
+    avgTTK[k] = { clears: v.cnt, avgBossTTK: v.ttkCnt ? Number((v.sumTTK / v.ttkCnt).toFixed(1)) : 0, p50BossTTK: p50, p90BossTTK: p90, avgStageSec: v.secCnt ? Number((v.sumSec / v.secCnt).toFixed(1)) : 0 };
   }
   const weaponPerf = {};
   for (const [w, v] of Object.entries(runs.byWeapon)) {
@@ -476,7 +493,9 @@ const server = http.createServer(async (req, res) => {
           if (!_exExists && _saveFileCount >= 5000) { res.writeHead(507, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'save_quota_exceeded' })); return; }
           if (_exExists) {
             const prev = JSON.parse(prevRaw);
-            if (!safeEqual(prev.saveSecret, secret)) {
+            const _secHash = crypto.createHash('sha256').update(secret).digest('hex');
+            const _okSec = prev.saveSecretHash ? safeEqual(prev.saveSecretHash, _secHash) : safeEqual(prev.saveSecret, secret);
+            if (!_okSec) {
               res.writeHead(403, { 'Content-Type': 'application/json' });
               res.end(JSON.stringify({ ok: false, error: 'secret_mismatch' }));
               return;
@@ -484,7 +503,8 @@ const server = http.createServer(async (req, res) => {
           }
           const tmpFp = `${fp}.${process.pid}.${Date.now()}.${crypto.randomBytes(6).toString('hex')}.tmp`;
           try {
-            await fsp.writeFile(tmpFp, JSON.stringify({ uid, saveSecret: secret, updatedAt: Date.now(), bundle: data.bundle }), 'utf8');
+            const _saveSecretHash = crypto.createHash('sha256').update(secret).digest('hex');
+            await fsp.writeFile(tmpFp, JSON.stringify({ uid, saveSecretHash: _saveSecretHash, updatedAt: Date.now(), bundle: data.bundle }), 'utf8');
             await fsp.rename(tmpFp, fp);
             if (!_exExists) _saveFileCount++;
           } catch (err) {
@@ -507,7 +527,7 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET' && pathname.startsWith('/overload/api/save/')) {
       const uid = pathname.slice('/overload/api/save/'.length).replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 48);
-      const secret = String(req.headers['x-save-secret'] || parsedUrl.searchParams.get('secret') || '').trim();
+      const secret = String(req.headers['x-save-secret'] || '').trim();
       const fp = path.join(SAVES_DIR, `${uid}.json`);
       let rawSaved = null;
       if (uid) { try { rawSaved = await fsp.readFile(fp, 'utf8'); } catch {} }
@@ -518,7 +538,9 @@ const server = http.createServer(async (req, res) => {
       }
       try {
         const saved = JSON.parse(rawSaved);
-        if (!safeEqual(saved.saveSecret, secret)) {
+        const _secHash = crypto.createHash('sha256').update(secret).digest('hex');
+        const _okSec = saved.saveSecretHash ? safeEqual(saved.saveSecretHash, _secHash) : safeEqual(saved.saveSecret, secret);
+        if (!_okSec) {
           res.writeHead(403, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ ok: false, error: 'secret_mismatch' }));
           return;

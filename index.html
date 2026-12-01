@@ -759,8 +759,8 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
 @media (max-width: 720px) { .mutex-pair-row { grid-template-columns: 1fr; } .mutex-pair-mid { padding: 2px 0; font-size: 11px; } }
 .flt-toolbar {
   display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
-  padding: 8px 10px; border-radius: 8px;
-  background: rgba(8, 15, 32, 0.88); border: 1px solid rgba(var(--cyan-rgb), 0.24);
+  padding: 8px 10px; border-radius: 12px;
+  background: rgba(24, 28, 62, 0.90); border: 1px solid rgba(196, 149, 255, 0.32);
   margin-bottom: 8px;
 }
 .flt-search {
@@ -1139,11 +1139,12 @@ html, body {
 
 
 /* ==================== ECO IDLE CONTROL CENTER (省电挂机中控台 V2) ==================== */
-#ecoOverlay { background: rgba(3, 6, 12, 0.98) !important; z-index: 25 !important; }
+#ecoOverlay { background: rgba(12, 13, 30, 0.96) !important; z-index: 25 !important; }
 .eco-panel {
-  border-color: rgba(var(--green-rgb), 0.38) !important;
-  background: linear-gradient(180deg, rgba(6, 11, 20, 0.99), rgba(4, 7, 14, 0.99)) !important;
-  box-shadow: 0 0 32px rgba(var(--green-rgb), 0.12) !important;
+  border: 1.5px solid rgba(196, 149, 255, 0.42) !important;
+  border-radius: 16px !important;
+  background: linear-gradient(165deg, rgba(22, 25, 56, 0.98), rgba(14, 16, 38, 0.99)) !important;
+  box-shadow: 0 12px 36px rgba(10, 8, 30, 0.78), 0 0 24px rgba(255, 93, 158, 0.14) !important;
 }
 .eco-live-dot {
   display: inline-block; width: 8px; height: 8px; border-radius: 50%;
@@ -1565,12 +1566,12 @@ const GAME_DATA = {
   ],
 
   DIFFICULTIES: [
-    { id: 'n1', name: 'N1 常规',     multLabel: '成长1.32x', color: '#6ef3c5', desc: '初期1.0x，逐关平稳成长 · 标准收益',                                       baseHp: 1.0,  stageHpGrowth: 1.32, baseDmg: 1.0,  stageDmgGrowth: 1.16, baseArmor: 0.00, spd: 1.0,  gold: 1.0,  xp: 1.0,  loot: 1.0,  mythic: 1.0,  extraAffix: 0 },
-    { id: 'n2', name: 'N2 噩梦',     multLabel: '成长1.37x', color: '#38b6ff', desc: '初期1.05x，中期渐强 · 基础护甲+3% · 金币/经验/掉宝 +12%',                 baseHp: 1.05, stageHpGrowth: 1.37, baseDmg: 1.04, stageDmgGrowth: 1.20, baseArmor: 0.03, spd: 1.03, gold: 1.12, xp: 1.12, loot: 1.12, mythic: 1.15, extraAffix: 0 },
-    { id: 'n3', name: 'N3 地狱',     multLabel: '成长1.42x', color: '#ffd56b', desc: '初期1.10x，后期高压/词缀+1 · 护甲+6% · 金币/掉宝 +24%',                  baseHp: 1.10, stageHpGrowth: 1.42, baseDmg: 1.08, stageDmgGrowth: 1.24, baseArmor: 0.06, spd: 1.06, gold: 1.24, xp: 1.22, loot: 1.24, mythic: 1.28, extraAffix: 1 },
-    { id: 'n4', name: 'N4 无尽炼狱', multLabel: '成长1.47x', color: '#ff6b98', desc: '初期1.15x，极限拉锯 · 护甲+10% · 金币+38%/经验+32%/暗金1.45x',            baseHp: 1.15, stageHpGrowth: 1.47, baseDmg: 1.12, stageDmgGrowth: 1.29, baseArmor: 0.10, spd: 1.10, gold: 1.38, xp: 1.32, loot: 1.35, mythic: 1.45, extraAffix: 1 },
-    { id: 'n5', name: 'N5 终焉超载', multLabel: '成长2.00x', color: '#ff5c8a', desc: '初期1.25x，2.0x极限成长 · 护甲+16%/词缀+2 · 金币+65%/经验+55%/暗金1.85x', baseHp: 1.25, stageHpGrowth: 2.00, baseDmg: 1.25, stageDmgGrowth: 1.42, baseArmor: 0.16, spd: 1.18, gold: 1.65, xp: 1.55, loot: 1.60, mythic: 1.85, extraAffix: 2 },
-    { id: 'n6', name: 'N6 绝望深渊', multLabel: '成长3.00x', color: '#c77dff', desc: '初期1.50x血伤，3.0x无尽深渊成长 · 护甲+24%/词缀+3 · 金币+110%/经验+85%/暗金2.40x', baseHp: 1.50, stageHpGrowth: 3.00, baseDmg: 1.50, stageDmgGrowth: 1.55, baseArmor: 0.24, spd: 1.24, gold: 2.10, xp: 1.85, loot: 2.00, mythic: 2.40, extraAffix: 3 }
+    { id: 'n1', name: 'N1 常规',     multLabel: '成长1.32x', color: '#6ef3c5', desc: '初期1.0x，逐关平稳成长 · 标准收益',                                        baseHp: 1.0,  stageHpGrowth: 1.32, baseDmg: 1.0,  stageDmgGrowth: 1.16, baseArmor: 0.00, spd: 1.0,  gold: 1.0,  xp: 1.0,  loot: 1.0,  mythic: 1.0,  extraAffix: 0 },
+    { id: 'n2', name: 'N2 噩梦',     multLabel: '成长1.42x', color: '#38b6ff', desc: '初期1.06x，中期渐强 · 基础护甲+3% · 金币/经验/掉宝 +18%',                  baseHp: 1.06, stageHpGrowth: 1.42, baseDmg: 1.05, stageDmgGrowth: 1.20, baseArmor: 0.03, spd: 1.03, gold: 1.18, xp: 1.18, loot: 1.18, mythic: 1.20, extraAffix: 0 },
+    { id: 'n3', name: 'N3 地狱',     multLabel: '成长1.54x', color: '#ffd56b', desc: '初期1.12x，后期高压/词缀+1 · 护甲+7% · 金币/掉宝 +38%/暗金1.45x',           baseHp: 1.12, stageHpGrowth: 1.54, baseDmg: 1.10, stageDmgGrowth: 1.25, baseArmor: 0.07, spd: 1.06, gold: 1.38, xp: 1.35, loot: 1.38, mythic: 1.45, extraAffix: 1 },
+    { id: 'n4', name: 'N4 无尽炼狱', multLabel: '成长1.68x', color: '#ff6b98', desc: '初期1.20x，高强拉锯 · 护甲+12%/词缀+1 · 金币+65%/经验+55%/暗金1.80x',        baseHp: 1.20, stageHpGrowth: 1.68, baseDmg: 1.16, stageDmgGrowth: 1.31, baseArmor: 0.12, spd: 1.10, gold: 1.65, xp: 1.55, loot: 1.60, mythic: 1.80, extraAffix: 1 },
+    { id: 'n5', name: 'N5 终焉超载', multLabel: '成长1.85x', color: '#ff5c8a', desc: '初期1.30x，1.85x终焉成长 · 护甲+17%/词缀+2 · 金币+110%/经验+85%/暗金2.25x', baseHp: 1.30, stageHpGrowth: 1.85, baseDmg: 1.25, stageDmgGrowth: 1.40, baseArmor: 0.17, spd: 1.16, gold: 2.10, xp: 1.85, loot: 2.00, mythic: 2.25, extraAffix: 2 },
+    { id: 'n6', name: 'N6 绝望深渊', multLabel: '成长2.05x', color: '#c77dff', desc: '初期1.50x血伤，2.05x深渊成长 · 护甲+24%/词缀+3 · 金币+180%/经验+130%/暗金3.00x', baseHp: 1.50, stageHpGrowth: 2.05, baseDmg: 1.45, stageDmgGrowth: 1.50, baseArmor: 0.24, spd: 1.22, gold: 2.80, xp: 2.30, loot: 2.50, mythic: 3.00, extraAffix: 3 }
   ],
 
   WEAPON_OILS: [
@@ -1618,9 +1619,9 @@ const GAME_DATA = {
   /* 三围明确职责与 30 / 75 / 130 阈值追加技能特性 */
   STAT_TRAITS: {
     fp: [
-      { th: 30,  name: '重击破防', desc: '对有护盾/重甲目标额外+25%伤害' },
+      { th: 30,  name: '重击破防', desc: '对有护盾/重甲目标额外+18%伤害' },
       { th: 75,  name: '烈焰余波', desc: '暴击时在目标处引发小型破甲灼烧震荡' },
-      { th: 130, name: '过载处决', desc: '攻击生命<18%普通怪/<8%Boss直接斩杀' }
+      { th: 130, name: '过载处决', desc: '攻击生命<18%普通怪/<5%无盾Boss直接斩杀' }
     ],
     ag: [
       { th: 30,  name: '连击追加', desc: '每命中8次自动追加1发免费追踪霓虹弹' },
@@ -2321,7 +2322,7 @@ const GAME_DATA = {
     { id: 'tr_crit_shock',   kind: 'trigger', hook: 'onCrit',   label: '[暴击时] 必定附加1层感电与1层破甲' },
     // 八大流派通用核心词条与深度构筑联动（直伤暴击 / 元素反应 / 持续异常 / 召唤炮台 / 护盾转化）
     { id: 'directDmg',       kind: 'stat',    label: '直伤武器增伤 +{v}%',       stat: 'directDmg',   base: 8,   scale: 2.8 },
-    { id: 'armorPen',        kind: 'stat',    label: '护甲穿透评级 +{v}%',       stat: 'armorPenPct', base: 4,   scale: 1.2 },
+    { id: 'armorPen',        kind: 'stat',    label: '护甲穿透评级 +{v}',        stat: 'armorPenPct', base: 4,   scale: 1.2 },
     { id: 'reactDmg',        kind: 'stat',    label: '元素反应伤害 +{v}%',       stat: 'reactDmg',    base: 10,  scale: 3.5 },
     { id: 'dotDmg',          kind: 'stat',    label: '持续异常(烧/毒/血) +{v}%', stat: 'dotDmg',      base: 9,   scale: 3.2 },
     { id: 'shieldPct',       kind: 'stat',    label: '护盾上限 +{v}%',           stat: 'shieldPct',   base: 8,   scale: 2.2 },
@@ -2357,7 +2358,7 @@ const GAME_DATA = {
     frost_superconduct: {
       id: 'frost_superconduct', name: '永冬超导套', color: '#7ce8ff',
       p2: '2件：全异常伤+28%、冷却+18；冻结引爆门槛降至4层，碎冰附加2层[感电]',
-      p4: '4件：攻击周期释放340px永冬超导震爆(叠[冻结])与10弹射电链；冰雷反应追加5弹射超导链',
+      p4: '4件：攻击周期释放340px永冬超导震爆(叠[冻结])与8弹射电链；冰雷反应追加5弹射超导链',
       p6: '6件：场上每名冻结/感电敌人缩减冰雷反应CD 4%(上限-40%)+六件融合'
     },
     // ③ 虚空裂变反应流（2套）
@@ -2402,15 +2403,15 @@ const GAME_DATA = {
     // ⑥ 极速多暴弹道流（2套）
     quantum_overclock: {
       id: 'quantum_overclock', name: '量子超频套', color: '#7dd3fc',
-      p2: '2件：冷却评级+45，攻速评级+35，全三围+8%',
-      p4: '4件：[弹道]+1、[连锁]+1，每第6次攻击分裂3枚追踪量子弹',
-      p6: '6件：暴伤评级+70、冷却评级+55、暴击缩减冲刺与技能CD+六件融合'
+      p2: '2件：冷却评级+45，攻速评级+45，全三围+12%',
+      p4: '4件：[弹道]+2、[连锁]+1、全范围+25%，每第6次攻击分裂3枚追踪量子弹',
+      p6: '6件：暴伤评级+85、减伤评级+35、冷却评级+55、暴击缩减冲刺与技能CD+六件融合'
     },
     void_reaper: {
       id: 'void_reaper', name: '虚空收割套', color: '#c77dff',
-      p2: '2件：暴击评级+35，暴伤评级+55，攻击附加[流血]与[破甲]',
-      p4: '4件：闪避评级+40，多重暴击(≥2阶)额外贯穿释放虚空刃波',
-      p6: '6件：暴伤评级+100，全攻击吸血+2.5%，击杀缩减冲刺冷却0.8s+六件融合'
+      p2: '2件：暴击评级+40，暴伤评级+65，攻击附加[流血]与[破甲]',
+      p4: '4件：闪避评级+45，攻速评级+35，多重暴击(≥2阶)额外贯穿释放虚空刃波',
+      p6: '6件：暴伤评级+90，全攻击吸血+2.5%，击杀缩减冲刺冷却0.8s+六件融合'
     },
     // ⑦ 重炮穿甲射线流（2套）
     stellar_prism: {
@@ -2508,7 +2509,7 @@ const GAME_DATA = {
     { id: 'pc_phantom_edge',  name: '幻影绝杀',   req: ['p_dodgec',   'p_execute'], color: '#6ef3c5', desc: '闪避后2秒内必定暴击且触发处决增伤' },
     { id: 'pc_shield_react',  name: '护盾反应堆', req: ['p_shd_ov',   'p_fp_to_sh'],color: '#7dd3fc', desc: '护盾>30时每秒自动向周围释放过载电弧' },
     { id: 'pc_plague_fire',   name: '炼狱瘟疫',   req: ['p_burn_spr', 'p_shk_cd'],  color: '#ff9666', desc: '灼烧蔓延同时附加感电并缩短冲刺CD' },
-    { id: 'pc_toxic_bleed',   name: '毒血腐蚀',   req: ['p_venom',    'p_bleed'],   color: '#8be87a', desc: '同时带有剧毒和流血的目标受到全伤害+22%' },
+    { id: 'pc_toxic_bleed',   name: '毒血腐蚀',   req: ['p_venom',    'p_bleed'],   color: '#8be87a', desc: '同时带有剧毒和流血的目标受到全伤害+18%' },
     { id: 'pc_iron_wall',     name: '钢铁再生壁', req: ['p_aegis_pl', 'p_regen_na'],color: '#38b6ff', desc: '每秒自动回复4%最大护盾(保底15)并额外+35减伤评级' },
     { id: 'pc_phoenix_guard',   name: '不死鸟护心',   req: ['p_last_st',    'p_vital'],     color: '#ff758f', desc: '绝境力场触发时同时回复35%生命并清空周围弹幕' },
     { id: 'pc_aegis_fortress',  name: '圣盾堡垒',     req: ['p_shd_bulwark','p_iron_sk'],   color: '#38b6ff', desc: '护盾上限再+30%，受击后3秒内每秒自动回复4%最大护盾' },
@@ -2617,7 +2618,7 @@ const GAME_DATA = {
     ],
     lv9: [
       { id: 'fb_god_mode',  name: 'Ω 终极神权', desc: '融合武器全伤害翻倍，并令全队组合技冷却 -25%' },
-      { id: 'fb_reaper',    name: '终末收割',   desc: '融合攻击对血量 <25% 普通怪 / <12% Boss 直接斩杀' },
+      { id: 'fb_reaper',    name: '终末收割',   desc: '融合攻击对血量 <25% 普通怪 / <5%无盾Boss 直接斩杀' },
       { id: 'fb_immortal',  name: '永恒壁垒',   desc: '融合技能每次施放回复 25 护盾并叠加 2 秒高额减伤' }
     ]
   },
@@ -3031,13 +3032,13 @@ const GAME_DATA = {
     { id: 'p_burn_spr', name: '炼狱燃爆核心', desc: '攻击32%附加[灼烧]，灼烧怪死亡引爆传染，火系反应伤害 +28%，异常伤 +35%', apply: p => { p.passives.burnSpread = true; p.bonusStats.statusDmg += 35; } },
     { id: 'p_execute',  name: '终焉处决协议', desc: '对生命<35%目标伤害 +55%（<15%非Boss直接斩杀），击杀回复5%最大护盾', apply: p => { p.passives.executeDmg = true; p.bonusStats.fp += 10; } },
     { id: 'p_shd_ov',   name: '力场超频矩阵', desc: '持有护盾时全三围 +20% 且元素反应伤害 +24%，立即获得30%最大护盾', apply: p => { p.passives.shieldOverclock = true; if (!p.relics.speedDemon) p.shield = Math.min(p.stats.maxShield, p.shield + Math.round(p.stats.maxShield * 0.3)); } },
-    { id: 'p_pierce_d', name: '超维贯通核心', desc: '[弹道]每穿透1目标增伤 +28%，单体Boss额外享 +20% 穿刺独立增伤，火力 +10%', apply: p => { p.passives.pierceBoost = true; p.bonusStats.fp += 12; } },
-    { id: 'p_boss_sl',  name: '弑神猎手核心', desc: '对精英与Boss独立伤害 +40%，命中Boss 25%附加[衰变]或[破甲]', apply: p => { p.passives.bossSlayer = true; p.bonusStats.fp += 10; } },
-    { id: 'p_en_to_ag', name: '三维超导映射', desc: '将35%异能转为迅捷、20%迅捷转为火力，且三维共鸣倍率额外 +18%', apply: p => { p.passives.enToAg = true; p.bonusStats.en += 10; } },
+    { id: 'p_pierce_d', name: '超维贯通核心', desc: '[弹道]每穿透1目标增伤 +28%，单体Boss额外 +12% 精英/Boss增伤（同池上限+100%），火力 +10%', apply: p => { p.passives.pierceBoost = true; p.bonusStats.fp += 12; } },
+    { id: 'p_boss_sl',  name: '弑神猎手核心', desc: '对精英与Boss增伤 +22%（同池上限+100%），命中Boss 25%附加[衰变]或[破甲]', apply: p => { p.passives.bossSlayer = true; p.bonusStats.fp += 10; } },
+    { id: 'p_en_to_ag', name: '三维超导映射', desc: '将35%异能转为迅捷、20%迅捷转为火力，且三维共鸣倍率额外 +12%', apply: p => { p.passives.enToAg = true; p.bonusStats.en += 10; } },
     { id: 'p_fp_to_sh', name: '火力护盾熔炉', desc: '护盾上限额外 +20% 且每击杀5怪/每4秒自动充能 12%最大护盾+25%火力护盾', apply: p => { p.passives.killShield = true; p.bonusStats.maxHp += 65; } },
     { id: 'p_venom',    name: '剧毒灾厄涂层', desc: '攻击45%附加[剧毒]且20%附加[灼烧]，毒系元素反应伤害 +32%，异能 +10%', apply: p => { p.passives.hitPoison = true; p.bonusStats.en += 10; } },
     { id: 'p_bleed',    name: '猩红撕裂刃口', desc: '攻击45%附加[流血]且20%附加[衰变]，血系元素反应伤害 +32%，火力 +10%', apply: p => { p.passives.hitBleed = true; p.bonusStats.fp += 10; } },
-    { id: 'p_combo_a',  name: '超维羁绊核芯', desc: '所有融合神器与武器组合技独立伤害 +55%，异能 +12%', apply: p => { p.passives.comboAmp = true; p.bonusStats.en += 12; } },
+    { id: 'p_combo_a',  name: '超维羁绊核芯', desc: '所有融合神器与武器组合技独立伤害 +30%，异能 +12%', apply: p => { p.passives.comboAmp = true; p.bonusStats.en += 12; } },
     { id: 'p_myth_ec',  stackable: true, stackDesc: n => `每件暗金全三围 +${Math.round(diminishSum(n,10,0.78))} 且 +${diminishSum(n,6,0.72).toFixed(1)}%（边际递减）`, name: '暗金共鸣核心', desc: '每穿戴1件暗金装备全三围额外 +6% 且基础全三围 +10（可叠加·边际递减）', apply: p => { p.passives.mythicEcho = (p.passives.mythicEcho || 0) + 1; } },
     { id: 'p_aegis_pl', stackable: true, stackDesc: n => `全局减伤评级 +${Math.round(diminishSum(n,28,0.76))}，最大生命 +${Math.round(diminishSum(n,80,0.82))} 且 +${Math.round(diminishSum(n,8,0.75))}%（边际递减）`, name: '相变减伤装甲', desc: '全局减伤评级 +28，最大生命 +80 且生命+8%（可叠加·边际递减）', apply: p => {} },
     { id: 'p_regen_na', stackable: true, stackDesc: n => `每秒回血 ${diminishSum(n,2.5,0.72).toFixed(1)}%，护盾上限 +${Math.round(diminishSum(n,8,0.74))}%最大生命（边际递减）`, name: '纳米再生矩阵', desc: '每秒自动回复 2.5% 最大生命，护盾上限 +8% 最大生命（可叠加·边际递减）', apply: p => { p.passives.regenStacks = (p.passives.regenStacks || 0) + 1; } },
@@ -3056,13 +3057,13 @@ const GAME_DATA = {
     { id: 'p_second_wind', name: '超载应急协议', desc: '最大生命+15%；受击后4秒持续回复20%生命与20%护盾并+30%攻速（9秒冷却）', apply: p => { p.passives.secondWind = true; } },
     { id: 'p_over_crit',   stackable: true, stackDesc: n => `暴击评级 +${Math.round(diminishSum(n,24,0.82))}，暴伤评级 +${Math.round(diminishSum(n,18,0.82))}（上限25层·递减）`, name: '超频致命棱镜', desc: '暴击评级 +24，暴伤评级 +18（可叠加25层·边际递减）', apply: p => {} },
     { id: 'p_shd_regen',   stackable: true, stackDesc: n => `每秒回复 ${diminishSum(n,2.2,0.74).toFixed(1)}% 最大护盾，减伤评级 +${Math.round(diminishSum(n,12,0.78))}（上限25层·递减）`, name: '量子护盾再生', desc: '每秒自动回复 2.2% 最大护盾，减伤评级 +12（可叠加25层·边际递减）', apply: p => {} },
-    { id: 'p_armor_shred', name: '绝对穿甲弹芯', desc: '攻击无视 30% 敌方护甲、破甲持续 +50%，对破甲目标独立增伤 +18%，火力 +8%', apply: p => { p.passives.armorShred = true; p.bonusStats.fp += 10; } },
+    { id: 'p_armor_shred', name: '绝对穿甲弹芯', desc: '攻击无视 25% 敌方护甲、破甲持续 +50%，对破甲目标独立增伤 +18%，火力 +8%', apply: p => { p.passives.armorShred = true; p.bonusStats.fp += 10; } },
     { id: 'p_thorns_aura', name: '元素反伤力场', desc: '受击时反弹高压电弧并强制附加[冻结]+[感电]触发冰雷反应，元素反应范围 +20%', apply: p => { p.passives.thornsAura = true; p.bonusStats.dr += 16; } },
     { id: 'p_elem_master', stackable: true, stackDesc: n => `全异常与反应伤害 +${Math.round(diminishSum(n,22,0.80))}%，减益强度 +${Math.round(diminishSum(n,8,0.78))}%（上限25层·递减）`, name: '元素亲和矩阵', desc: '全异常与元素反应伤害 +22%，减益强度 +8%（可叠加25层·边际递减）', apply: p => {} },
     { id: 'p_berserk_pulse', name: '超载狂战脉动', desc: '常驻攻速评级 +30；生命或护盾<60%时攻速、独立全伤与回复效率再 +35%', apply: p => { p.passives.berserkPulse = true; } },
-    { id: 'p_boss_shred',   name: '弱点析构矩阵', desc: '命中精英/Boss每层叠加+4%易伤(上限15层+60%)，满层暴击追加穿甲震伤，火力+8%', apply: p => { p.passives.bossShred = true; p.bonusStats.fp += 10; } },
+    { id: 'p_boss_shred',   name: '弱点析构矩阵', desc: '命中精英/Boss每层叠加+1.5%易伤(上限+28%，同池上限+100%)，满层暴击追加穿甲震伤，火力+8%', apply: p => { p.passives.bossShred = true; p.bonusStats.fp += 10; } },
     { id: 'p_crit_echo',    name: '超频暴击回响', desc: '暴击时35%概率触发65%威力超导雷弧追击并附[感电](0.15s冷却)，迅捷+8%', apply: p => { p.passives.critEcho = true; p.bonusStats.ag += 10; } },
-    { id: 'p_summon_sync',  stackable: true, stackDesc: n => `所有召唤与炮台伤害 +${Math.round(diminishSum(n,22,0.78))}%，异能 +${Math.round(diminishSum(n,10,0.80))}（上限25层·递减）`, name: '召唤同频芯片', desc: '所有召唤与炮台伤害 +22%，异能 +10（可叠加25层·边际递减）', apply: p => {} },
+    { id: 'p_summon_sync',  stackable: true, stackDesc: n => `所有召唤与炮台伤害 +${Math.round(diminishSum(n,16,0.78))}%，异能 +${Math.round(diminishSum(n,10,0.80))}（上限25层·递减）`, name: '召唤同频芯片', desc: '所有召唤与炮台伤害 +16%，异能 +10（可叠加25层·边际递减）', apply: p => {} },
     { id: 'p_cd_surge',     stackable: true, stackDesc: n => `冷却评级 +${Math.round(diminishSum(n,26,0.80))}，冲刺冷却 -${Math.min(30, Math.round(diminishSum(n,8,0.75)))}%（上限25层·递减）`, name: '量子冷却加速', desc: '冷却评级 +26，冲刺冷却 -8%（可叠加25层·边际递减）', apply: p => {} },
     { id: 'p_gold_power',   name: '黄金超载财阀', desc: '金币获取 +25%，每拥有5000金币提供+4%全伤(上限+72%，组合上限+110%)', apply: p => { p.passives.goldPower = true; } },
     { id: 'p_frost_vuln',   name: '绝对零度力场', desc: '全攻击25%附加[冻结]，冻结/减速目标受全伤+28%，冰系反应伤+25%', apply: p => { p.passives.frostVuln = true; p.bonusStats.en += 10; } },
@@ -3104,7 +3105,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '磁轨雷暴·Ω 脉冲链雷神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：追加2道高能穿透脉冲光束 + 追加7弹射高压连锁雷电', fx: { railSalvo: 2, chain: 7 } },
-      { id: 'fb_reaper',   name: '磁轨雷暴·Ω 脉冲链雷处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：施加破甲并触发暴击跃迁 + 引爆460px内全部感电/异常层数', fx: { aoeSt: 'sunder', detonate: true } },
+      { id: 'fb_reaper',   name: '磁轨雷暴·Ω 脉冲链雷处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：施加破甲并触发暴击跃迁 + 引爆460px内全部感电/异常层数', fx: { aoeSt: 'sunder', detonate: true } },
       { id: 'fb_immortal', name: '磁轨雷暴·Ω 脉冲链雷圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得刷新冲刺CD并获1.1s无敌与回14%护盾并清240px弹幕', fx: { dashReset: true, shieldMatrix: {shdPct:0.14,clearR:240}, shdPct: 0.16 } }
     ]
   },
@@ -3121,7 +3122,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '齐射火力·Ω 脉冲炮台神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：追加2道高能穿透脉冲光束 + 重置全部炮台CD并齐射聚焦光束', fx: { railSalvo: 1, turretReset: true } },
-      { id: 'fb_reaper',   name: '齐射火力·Ω 脉冲炮台处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：施加破甲并触发暴击跃迁 + 标记最高血精英/Boss叠3层破甲暴击', fx: { aoeSt: 'sunder', bossMark: 1.6 } },
+      { id: 'fb_reaper',   name: '齐射火力·Ω 脉冲炮台处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：施加破甲并触发暴击跃迁 + 标记最高血精英/Boss叠3层破甲暴击', fx: { aoeSt: 'sunder', bossMark: 1.6 } },
       { id: 'fb_immortal', name: '齐射火力·Ω 脉冲炮台圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得刷新冲刺CD并获1.1s无敌与回15%护盾+260px防空清弹', fx: { dashReset: true, shieldMatrix: {shdPct:0.15,clearR:260}, shdPct: 0.16 } }
     ]
   },
@@ -3138,7 +3139,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '剑气弹幕·Ω 脉冲光刃神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：追加2道高能穿透脉冲光束 + 爆发260px环形剑气并叠流血', fx: { railSalvo: 2, slashNova: {r:260,st:'bleed'} } },
-      { id: 'fb_reaper',   name: '剑气弹幕·Ω 脉冲光刃处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：施加破甲并触发暴击跃迁 + 按击杀数放大剑刃撕裂波', fx: { aoeSt: 'sunder', killRamp: true } },
+      { id: 'fb_reaper',   name: '剑气弹幕·Ω 脉冲光刃处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：施加破甲并触发暴击跃迁 + 按击杀数放大剑刃撕裂波', fx: { aoeSt: 'sunder', killRamp: true } },
       { id: 'fb_immortal', name: '剑气弹幕·Ω 脉冲光刃圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得刷新冲刺CD并获1.1s无敌与清空280px弹幕化作反击飞弹', fx: { dashReset: true, clearReflect: true, shdPct: 0.16 } }
     ]
   },
@@ -3155,7 +3156,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '雷刃超频·Ω 链雷光刃神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：追加7弹射高压连锁雷电 + 爆发260px环形剑气并叠流血', fx: { chain: 7, slashNova: {r:260,st:'bleed'} } },
-      { id: 'fb_reaper',   name: '雷刃超频·Ω 链雷光刃处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：引爆460px内全部感电/异常层数 + 按击杀数放大剑刃撕裂波', fx: { detonate: true, killRamp: true } },
+      { id: 'fb_reaper',   name: '雷刃超频·Ω 链雷光刃处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：引爆460px内全部感电/异常层数 + 按击杀数放大剑刃撕裂波', fx: { detonate: true, killRamp: true } },
       { id: 'fb_immortal', name: '雷刃超频·Ω 链雷光刃圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得回14%护盾并清240px弹幕与清空280px弹幕化作反击飞弹', fx: { shieldMatrix: {shdPct:0.14,clearR:240}, clearReflect: true, shdPct: 0.16 } }
     ]
   },
@@ -3172,7 +3173,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '特斯拉炮·Ω 链雷炮台神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：追加7弹射高压连锁雷电 + 重置全部炮台CD并齐射聚焦光束', fx: { chain: 7, turretReset: true, railSalvo: 1 } },
-      { id: 'fb_reaper',   name: '特斯拉炮·Ω 链雷炮台处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：引爆460px内全部感电/异常层数 + 标记最高血精英/Boss叠3层破甲暴击', fx: { detonate: true, bossMark: 1.6 } },
+      { id: 'fb_reaper',   name: '特斯拉炮·Ω 链雷炮台处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：引爆460px内全部感电/异常层数 + 标记最高血精英/Boss叠3层破甲暴击', fx: { detonate: true, bossMark: 1.6 } },
       { id: 'fb_immortal', name: '特斯拉炮·Ω 链雷炮台圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得回14%护盾并清240px弹幕与回15%护盾+260px防空清弹', fx: { shieldMatrix: {shdPct:0.15,clearR:260}, shdPct: 0.16 } }
     ]
   },
@@ -3189,7 +3190,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '熔火蜂刃·Ω 光刃蜂群神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：爆发260px环形剑气并叠流血 + 齐射6枚高爆追踪微蜂导弹', fx: { slashNova: {r:260,st:'bleed'}, missiles: 6 } },
-      { id: 'fb_reaper',   name: '熔火蜂刃·Ω 光刃蜂群处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：按击杀数放大剑刃撕裂波 + 令320px敌群感染剧毒腐蚀', fx: { killRamp: true, poisonR: 320 } },
+      { id: 'fb_reaper',   name: '熔火蜂刃·Ω 光刃蜂群处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：按击杀数放大剑刃撕裂波 + 令320px敌群感染剧毒腐蚀', fx: { killRamp: true, poisonR: 320 } },
       { id: 'fb_immortal', name: '熔火蜂刃·Ω 光刃蜂群圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得清空280px弹幕化作反击飞弹与重置炮台CD并放出3枚护航蜂弹', fx: { clearReflect: true, turretReset: true, missiles: 3, shdPct: 0.16 } }
     ]
   },
@@ -3206,7 +3207,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '嗜血自爆·Ω 血刃蜂群神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：献祭8%生命挥出270px超载血斩 + 齐射6枚高爆追踪微蜂导弹', fx: { hpSac: true, slashNova: {r:270,st:'bleed'}, missiles: 6 } },
-      { id: 'fb_reaper',   name: '嗜血自爆·Ω 血刃蜂群处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：按本局击杀放大猩红流血震波 + 令320px敌群感染剧毒腐蚀', fx: { killRamp: true, poisonR: 320 } },
+      { id: 'fb_reaper',   name: '嗜血自爆·Ω 血刃蜂群处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：按本局击杀放大猩红流血震波 + 令320px敌群感染剧毒腐蚀', fx: { killRamp: true, poisonR: 320 } },
       { id: 'fb_immortal', name: '嗜血自爆·Ω 血刃蜂群圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得290px吸血回8%生命+10%护盾与重置炮台CD并放出3枚护航蜂弹', fx: { vampDrain: {r:290,healPct:0.08,shdPct:0.10}, turretReset: true, missiles: 3, shdPct: 0.16 } }
     ]
   },
@@ -3223,7 +3224,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '虚空蜂巢·Ω 黑洞蜂群神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：在敌群中心展开高伤聚怪黑洞 + 齐射6枚高爆追踪微蜂导弹', fx: { bh: true, missiles: 6 } },
-      { id: 'fb_reaper',   name: '虚空蜂巢·Ω 黑洞蜂群处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：聚怪后引爆全场元素异常反应 + 令320px敌群感染剧毒腐蚀', fx: { detonate: true, poisonR: 320 } },
+      { id: 'fb_reaper',   name: '虚空蜂巢·Ω 黑洞蜂群处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：聚怪后引爆全场元素异常反应 + 令320px敌群感染剧毒腐蚀', fx: { detonate: true, poisonR: 320 } },
       { id: 'fb_immortal', name: '虚空蜂巢·Ω 黑洞蜂群圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得令440px内敌人时间冻结定身与重置炮台CD并放出3枚护航蜂弹', fx: { timeSlow: true, turretReset: true, missiles: 3, shdPct: 0.16 } }
     ]
   },
@@ -3240,7 +3241,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '猩红引力·Ω 血刃黑洞神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：献祭8%生命挥出270px超载血斩 + 在敌群中心展开高伤聚怪黑洞', fx: { hpSac: true, slashNova: {r:270,st:'bleed'}, bh: true } },
-      { id: 'fb_reaper',   name: '猩红引力·Ω 血刃黑洞处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：按本局击杀放大猩红流血震波 + 聚怪后引爆全场元素异常反应', fx: { killRamp: true, detonate: true } },
+      { id: 'fb_reaper',   name: '猩红引力·Ω 血刃黑洞处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：按本局击杀放大猩红流血震波 + 聚怪后引爆全场元素异常反应', fx: { killRamp: true, detonate: true } },
       { id: 'fb_immortal', name: '猩红引力·Ω 血刃黑洞圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得290px吸血回8%生命+10%护盾与令440px内敌人时间冻结定身', fx: { vampDrain: {r:290,healPct:0.08,shdPct:0.10}, timeSlow: true, shdPct: 0.16 } }
     ]
   },
@@ -3257,7 +3258,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '绝对零度·Ω 黑洞棱镜神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：在敌群中心展开高伤聚怪黑洞 + 射出6次高速折射全光谱棱镜光束', fx: { bh: true, prismRefract: 6 } },
-      { id: 'fb_reaper',   name: '绝对零度·Ω 黑洞棱镜处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：聚怪后引爆全场元素异常反应 + 触发三维共鸣真伤破甲波', fx: { detonate: true, triWave: true } },
+      { id: 'fb_reaper',   name: '绝对零度·Ω 黑洞棱镜处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：聚怪后引爆全场元素异常反应 + 触发三维共鸣真伤破甲波', fx: { detonate: true, triWave: true } },
       { id: 'fb_immortal', name: '绝对零度·Ω 黑洞棱镜圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得令440px内敌人时间冻结定身与清280px弹幕反击并回10%护盾', fx: { timeSlow: true, clearReflect: true, shdPct: 0.16 } }
     ]
   },
@@ -3274,7 +3275,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '棱镜浮游·Ω 棱镜炮台神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：射出6次高速折射全光谱棱镜光束 + 重置全部炮台CD并齐射聚焦光束', fx: { prismRefract: 6, turretReset: true, railSalvo: 1 } },
-      { id: 'fb_reaper',   name: '棱镜浮游·Ω 棱镜炮台处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：触发三维共鸣真伤破甲波 + 标记最高血精英/Boss叠3层破甲暴击', fx: { triWave: true, bossMark: 1.6 } },
+      { id: 'fb_reaper',   name: '棱镜浮游·Ω 棱镜炮台处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：触发三维共鸣真伤破甲波 + 标记最高血精英/Boss叠3层破甲暴击', fx: { triWave: true, bossMark: 1.6 } },
       { id: 'fb_immortal', name: '棱镜浮游·Ω 棱镜炮台圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得清280px弹幕反击并回10%护盾与回15%护盾+260px防空清弹', fx: { clearReflect: true, shdPct: 0.16, shieldMatrix: {shdPct:0.15,clearR:260} } }
     ]
   },
@@ -3291,7 +3292,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '聚变棱镜·Ω 星环棱镜神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：爆射4枚星环弹并引爆240px聚变火环 + 射出6次高速折射全光谱棱镜光束', fx: { chakramBurst: 4, flameRing: {r:240,mult:1.25}, prismRefract: 6 } },
-      { id: 'fb_reaper',   name: '聚变棱镜·Ω 星环棱镜处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：释放三维共鸣星环破甲震波 + 触发三维共鸣真伤破甲波', fx: { triWave: true } },
+      { id: 'fb_reaper',   name: '聚变棱镜·Ω 星环棱镜处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：释放三维共鸣星环破甲震波 + 触发三维共鸣真伤破甲波', fx: { triWave: true } },
       { id: 'fb_immortal', name: '聚变棱镜·Ω 星环棱镜圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得全队超频缩CD+刷新冲刺+回10%护盾与清280px弹幕反击并回10%护盾', fx: { overclockTeam: 2.5, shdPct: 0.16, clearReflect: true } }
     ]
   },
@@ -3308,7 +3309,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '腐血收割·Ω 毒炮血刃神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：在敌群脚下铺设3滩高伤腐蚀毒潭 + 献祭8%生命挥出270px超载血斩', fx: { acidPools: 3, hpSac: true, slashNova: {r:270,st:'bleed'} } },
-      { id: 'fb_reaper',   name: '腐血收割·Ω 毒炮血刃处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：350px扩散剧毒并引爆全场异常 + 按本局击杀放大猩红流血震波', fx: { poisonR: 350, detonate: true, killRamp: true } },
+      { id: 'fb_reaper',   name: '腐血收割·Ω 毒炮血刃处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：350px扩散剧毒并引爆全场异常 + 按本局击杀放大猩红流血震波', fx: { poisonR: 350, detonate: true, killRamp: true } },
       { id: 'fb_immortal', name: '腐血收割·Ω 毒炮血刃圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得腐蚀汲取回6%生命+12%护盾与290px吸血回8%生命+10%护盾', fx: { vampDrain: {r:290,healPct:0.08,shdPct:0.10}, shdPct: 0.16 } }
     ]
   },
@@ -3325,7 +3326,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '极寒瘟疫·Ω 冰核毒炮神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：310px深度冻结并引爆碎冰真伤 + 在敌群脚下铺设3滩高伤腐蚀毒潭', fx: { shatterPulse: 310, acidPools: 3 } },
-      { id: 'fb_reaper',   name: '极寒瘟疫·Ω 冰核毒炮处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：360px全域叠[冻结]并触发极寒易伤 + 350px扩散剧毒并引爆全场异常', fx: { freezeR: 360, poisonR: 350, detonate: true } },
+      { id: 'fb_reaper',   name: '极寒瘟疫·Ω 冰核毒炮处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：360px全域叠[冻结]并触发极寒易伤 + 350px扩散剧毒并引爆全场异常', fx: { freezeR: 360, poisonR: 350, detonate: true } },
       { id: 'fb_immortal', name: '极寒瘟疫·Ω 冰核毒炮圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得440px时停冻控并回14%护盾与腐蚀汲取回6%生命+12%护盾', fx: { timeSlow: true, shdPct: 0.16, vampDrain: {r:260,healPct:0.06,shdPct:0.12} } }
     ]
   },
@@ -3342,7 +3343,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '冰火超新·Ω 冰核星环神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：310px深度冻结并引爆碎冰真伤 + 爆射4枚星环弹并引爆240px聚变火环', fx: { shatterPulse: 310, chakramBurst: 4, flameRing: {r:240,mult:1.25} } },
-      { id: 'fb_reaper',   name: '冰火超新·Ω 冰核星环处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：360px全域叠[冻结]并触发极寒易伤 + 释放三维共鸣星环破甲震波', fx: { freezeR: 360, triWave: true } },
+      { id: 'fb_reaper',   name: '冰火超新·Ω 冰核星环处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：360px全域叠[冻结]并触发极寒易伤 + 释放三维共鸣星环破甲震波', fx: { freezeR: 360, triWave: true } },
       { id: 'fb_immortal', name: '冰火超新·Ω 冰核星环圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得440px时停冻控并回14%护盾与全队超频缩CD+刷新冲刺+回10%护盾', fx: { timeSlow: true, shdPct: 0.16, overclockTeam: 2.5 } }
     ]
   },
@@ -3359,7 +3360,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '极寒穿星·Ω 光矛冰核神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：齐射3道带马赫环的穿透量子光矛 + 310px深度冻结并引爆碎冰真伤', fx: { railSalvo: 3, shatterPulse: 310 } },
-      { id: 'fb_reaper',   name: '极寒穿星·Ω 光矛冰核处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：锁定Boss弱点必暴斩首+3层破甲 + 360px全域叠[冻结]并触发极寒易伤', fx: { bossMark: 1.85, freezeR: 360 } },
+      { id: 'fb_reaper',   name: '极寒穿星·Ω 光矛冰核处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：锁定Boss弱点必暴斩首+3层破甲 + 360px全域叠[冻结]并触发极寒易伤', fx: { bossMark: 1.85, freezeR: 360 } },
       { id: 'fb_immortal', name: '极寒穿星·Ω 光矛冰核圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得全队攻速超频+刷新冲刺+缩减组合CD与440px时停冻控并回14%护盾', fx: { overclockTeam: 2.5, timeSlow: true, shdPct: 0.16 } }
     ]
   },
@@ -3376,7 +3377,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '天基长矛·Ω 光矛重炮神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：齐射3道带马赫环的穿透量子光矛 + 呼唤3发轨道重炮并留下持续燃烧弹坑', fx: { railSalvo: 3, mortarRain: 3 } },
-      { id: 'fb_reaper',   name: '天基长矛·Ω 光矛重炮处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：锁定Boss弱点必暴斩首+3层破甲 + 260px焦土火环叠加灼烧与破甲', fx: { bossMark: 1.85, flameRing: {r:260,mult:1.3} } },
+      { id: 'fb_reaper',   name: '天基长矛·Ω 光矛重炮处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：锁定Boss弱点必暴斩首+3层破甲 + 260px焦土火环叠加灼烧与破甲', fx: { bossMark: 1.85, flameRing: {r:260,mult:1.3} } },
       { id: 'fb_immortal', name: '天基长矛·Ω 光矛重炮圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得全队攻速超频+刷新冲刺+缩减组合CD与炮击聚怪黑洞并回复12%护盾', fx: { overclockTeam: 2.5, bh: true, shdPct: 0.16 } }
     ]
   },
@@ -3393,7 +3394,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '量子双轨·Ω 光矛磁轨神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：齐射3道带马赫环的穿透量子光矛 + 双发马赫激波磁轨射线+2.2s超暴跃迁', fx: { railSalvo: 2, critSurge: true } },
-      { id: 'fb_reaper',   name: '量子双轨·Ω 光矛磁轨处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：锁定Boss弱点必暴斩首+3层破甲 + 专点Boss/精英弱点超高暴伤+3层破甲', fx: { bossMark: 2.1 } },
+      { id: 'fb_reaper',   name: '量子双轨·Ω 光矛磁轨处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：锁定Boss弱点必暴斩首+3层破甲 + 专点Boss/精英弱点超高暴伤+3层破甲', fx: { bossMark: 2.1 } },
       { id: 'fb_immortal', name: '量子双轨·Ω 光矛磁轨圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得全队攻速超频+刷新冲刺+缩减组合CD与清弹反击并立即刷新冲刺CD', fx: { overclockTeam: 2.5, clearReflect: true, dashReset: true, shdPct: 0.16 } }
     ]
   },
@@ -3410,7 +3411,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '聚变天基·Ω 重炮星环神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：呼唤3发轨道重炮并留下持续燃烧弹坑 + 爆射4枚星环弹并引爆240px聚变火环', fx: { mortarRain: 3, chakramBurst: 4, flameRing: {r:240,mult:1.25} } },
-      { id: 'fb_reaper',   name: '聚变天基·Ω 重炮星环处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：260px焦土火环叠加灼烧与破甲 + 释放三维共鸣星环破甲震波', fx: { flameRing: {r:260,mult:1.3}, triWave: true } },
+      { id: 'fb_reaper',   name: '聚变天基·Ω 重炮星环处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：260px焦土火环叠加灼烧与破甲 + 释放三维共鸣星环破甲震波', fx: { flameRing: {r:260,mult:1.3}, triWave: true } },
       { id: 'fb_immortal', name: '聚变天基·Ω 重炮星环圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得炮击聚怪黑洞并回复12%护盾与全队超频缩CD+刷新冲刺+回10%护盾', fx: { bh: true, shdPct: 0.16, overclockTeam: 2.5 } }
     ]
   },
@@ -3427,7 +3428,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '焦土炼狱·Ω 重炮烈焰神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：呼唤3发轨道重炮并留下持续燃烧弹坑 + 向四周喷射4道体积烈焰喷流融化敌群', fx: { mortarRain: 3, flameJets: 4 } },
-      { id: 'fb_reaper',   name: '焦土炼狱·Ω 重炮烈焰处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：260px焦土火环叠加灼烧与破甲 + 280px炼狱火环+引爆全场灼烧异常', fx: { flameRing: {r:280,mult:1.45}, detonate: true } },
+      { id: 'fb_reaper',   name: '焦土炼狱·Ω 重炮烈焰处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：260px焦土火环叠加灼烧与破甲 + 280px炼狱火环+引爆全场灼烧异常', fx: { flameRing: {r:280,mult:1.45}, detonate: true } },
       { id: 'fb_immortal', name: '焦土炼狱·Ω 重炮烈焰圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得炮击聚怪黑洞并回复12%护盾与清250px弹幕+14%护盾+2.2s减伤', fx: { bh: true, shdPct: 0.16, shieldMatrix: {shdPct:0.14,clearR:250} } }
     ]
   },
@@ -3444,7 +3445,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '剧毒相位·Ω 星轮毒炮神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：爆射6枚高速自旋追踪相位星轮 + 在敌群脚下铺设3滩高伤腐蚀毒潭', fx: { chakramBurst: 6, acidPools: 3 } },
-      { id: 'fb_reaper',   name: '剧毒相位·Ω 星轮毒炮处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：星轮弹射追加5链高压感电流血 + 350px扩散剧毒并引爆全场异常', fx: { chain: 5, poisonR: 350, detonate: true } },
+      { id: 'fb_reaper',   name: '剧毒相位·Ω 星轮毒炮处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：星轮弹射追加5链高压感电流血 + 350px扩散剧毒并引爆全场异常', fx: { chain: 5, poisonR: 350, detonate: true } },
       { id: 'fb_immortal', name: '剧毒相位·Ω 星轮毒炮圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得刷新冲刺1.1s无敌并回12%护盾与腐蚀汲取回6%生命+12%护盾', fx: { dashReset: true, shdPct: 0.16, vampDrain: {r:260,healPct:0.06,shdPct:0.12} } }
     ]
   },
@@ -3461,7 +3462,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '裂变弹幕·Ω 星轮霰弹神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：爆射6枚高速自旋追踪相位星轮 + 2.2s必升1重超暴+近中程聚变轰击', fx: { chakramBurst: 6, critSurge: true } },
-      { id: 'fb_reaper',   name: '裂变弹幕·Ω 星轮霰弹处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：星轮弹射追加5链高压感电流血 + 高血目标重甲粉碎+必暴穿刺', fx: { chain: 5, bossMark: 1.75 } },
+      { id: 'fb_reaper',   name: '裂变弹幕·Ω 星轮霰弹处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：星轮弹射追加5链高压感电流血 + 高血目标重甲粉碎+必暴穿刺', fx: { chain: 5, bossMark: 1.75 } },
       { id: 'fb_immortal', name: '裂变弹幕·Ω 星轮霰弹圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得刷新冲刺1.1s无敌并回12%护盾与清240px弹幕并回15%护盾', fx: { dashReset: true, shdPct: 0.16, shieldMatrix: {shdPct:0.15,clearR:240} } }
     ]
   },
@@ -3478,7 +3479,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '虚空月牙·Ω 星轮死神神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：爆射6枚高速自旋追踪相位星轮 + 挥出310px超大虚空月牙强力撕裂', fx: { chakramBurst: 6, slashNova: {r:310,st:'bleed'} } },
-      { id: 'fb_reaper',   name: '虚空月牙·Ω 星轮死神处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：星轮弹射追加5链高压感电流血 + 按击杀放大收割波并斩首高血目标', fx: { chain: 5, killRamp: true, bossMark: 1.65 } },
+      { id: 'fb_reaper',   name: '虚空月牙·Ω 星轮死神处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：星轮弹射追加5链高压感电流血 + 按击杀放大收割波并斩首高血目标', fx: { chain: 5, killRamp: true, bossMark: 1.65 } },
       { id: 'fb_immortal', name: '虚空月牙·Ω 星轮死神圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得刷新冲刺1.1s无敌并回12%护盾与300px噬魂回7%生命+14%护盾', fx: { dashReset: true, shdPct: 0.16, vampDrain: {r:300,healPct:0.07,shdPct:0.14} } }
     ]
   },
@@ -3495,7 +3496,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '龙息聚变·Ω 霰弹烈焰神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：2.2s必升1重超暴+近中程聚变轰击 + 向四周喷射4道体积烈焰喷流融化敌群', fx: { critSurge: true, flameJets: 4 } },
-      { id: 'fb_reaper',   name: '龙息聚变·Ω 霰弹烈焰处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：高血目标重甲粉碎+必暴穿刺 + 280px炼狱火环+引爆全场灼烧异常', fx: { bossMark: 1.75, flameRing: {r:280,mult:1.45}, detonate: true } },
+      { id: 'fb_reaper',   name: '龙息聚变·Ω 霰弹烈焰处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：高血目标重甲粉碎+必暴穿刺 + 280px炼狱火环+引爆全场灼烧异常', fx: { bossMark: 1.75, flameRing: {r:280,mult:1.45}, detonate: true } },
       { id: 'fb_immortal', name: '龙息聚变·Ω 霰弹烈焰圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得清240px弹幕并回15%护盾与清250px弹幕+14%护盾+2.2s减伤', fx: { shieldMatrix: {shdPct:0.14,clearR:250}, shdPct: 0.16 } }
     ]
   },
@@ -3512,7 +3513,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '重装破甲·Ω 霰弹磁轨神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：2.2s必升1重超暴+近中程聚变轰击 + 双发马赫激波磁轨射线+2.2s超暴跃迁', fx: { critSurge: true, railSalvo: 2 } },
-      { id: 'fb_reaper',   name: '重装破甲·Ω 霰弹磁轨处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：高血目标重甲粉碎+必暴穿刺 + 专点Boss/精英弱点超高暴伤+3层破甲', fx: { bossMark: 2.1 } },
+      { id: 'fb_reaper',   name: '重装破甲·Ω 霰弹磁轨处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：高血目标重甲粉碎+必暴穿刺 + 专点Boss/精英弱点超高暴伤+3层破甲', fx: { bossMark: 2.1 } },
       { id: 'fb_immortal', name: '重装破甲·Ω 霰弹磁轨圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得清240px弹幕并回15%护盾与清弹反击并立即刷新冲刺CD', fx: { shieldMatrix: {shdPct:0.15,clearR:240}, clearReflect: true, dashReset: true, shdPct: 0.16 } }
     ]
   },
@@ -3529,7 +3530,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '天基离子·Ω 磁轨离子神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：双发马赫激波磁轨射线+2.2s超暴跃迁 + 锁定3名高血目标降下天基离子光柱', fx: { railSalvo: 2, critSurge: true, ionPillars: 3 } },
-      { id: 'fb_reaper',   name: '天基离子·Ω 磁轨离子处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：专点Boss/精英弱点超高暴伤+3层破甲 + 离子光柱破甲斩首并扩散5链电弧', fx: { bossMark: 2.0, chain: 5 } },
+      { id: 'fb_reaper',   name: '天基离子·Ω 磁轨离子处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：专点Boss/精英弱点超高暴伤+3层破甲 + 离子光柱破甲斩首并扩散5链电弧', fx: { bossMark: 2.0, chain: 5 } },
       { id: 'fb_immortal', name: '天基离子·Ω 磁轨离子圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得清弹反击并立即刷新冲刺CD与回18%护盾+280px天基清弹+减伤', fx: { clearReflect: true, dashReset: true, shieldMatrix: {shdPct:0.18,clearR:280}, shdPct: 0.16 } }
     ]
   },
@@ -3546,7 +3547,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '生化焚化·Ω 烈焰灰蛊神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：向四周喷射4道体积烈焰喷流融化敌群 + 投放3片纳米蚀云并放出4枚蚀骨微蜂', fx: { flameJets: 4, acidPools: 3, missiles: 4 } },
-      { id: 'fb_reaper',   name: '生化焚化·Ω 烈焰灰蛊处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：280px炼狱火环+引爆全场灼烧异常 + 380px剧毒蔓延并引爆全异常', fx: { flameRing: {r:280,mult:1.45}, detonate: true, poisonR: 380 } },
+      { id: 'fb_reaper',   name: '生化焚化·Ω 烈焰灰蛊处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：280px炼狱火环+引爆全场灼烧异常 + 380px剧毒蔓延并引爆全异常', fx: { flameRing: {r:280,mult:1.45}, detonate: true, poisonR: 380 } },
       { id: 'fb_immortal', name: '生化焚化·Ω 烈焰灰蛊圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得清250px弹幕+14%护盾+2.2s减伤与纳米回血8%+12%护盾+持续腐蚀', fx: { shieldMatrix: {shdPct:0.14,clearR:250}, vampDrain: {r:280,healPct:0.08,shdPct:0.12}, shdPct: 0.16 } }
     ]
   },
@@ -3563,7 +3564,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '超导冰雷·Ω 雷塔冻束神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：引爆8弹射全屏高压特斯拉链雷 + 320px极寒冻束瞬间叠冻引爆碎冰', fx: { chain: 8, shatterPulse: 320 } },
-      { id: 'fb_reaper',   name: '超导冰雷·Ω 雷塔冻束处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：引爆感电层数并再触发4链电弧 + 5次折射寒霜光束并深度冻结', fx: { detonate: true, chain: 4, prismRefract: 5, freezeR: 300 } },
+      { id: 'fb_reaper',   name: '超导冰雷·Ω 雷塔冻束处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：引爆感电层数并再触发4链电弧 + 5次折射寒霜光束并深度冻结', fx: { detonate: true, chain: 4, prismRefract: 5, freezeR: 300 } },
       { id: 'fb_immortal', name: '超导冰雷·Ω 雷塔冻束圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得EMP清空280px弹幕反击+回12%护盾与440px全域时停冻结+2.4s高额减伤', fx: { clearReflect: true, shdPct: 0.16, timeSlow: true, dr: 2.4 } }
     ]
   },
@@ -3580,7 +3581,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '雷神死神·Ω 雷塔死神神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：引爆8弹射全屏高压特斯拉链雷 + 挥出310px超大虚空月牙强力撕裂', fx: { chain: 8, slashNova: {r:310,st:'bleed'} } },
-      { id: 'fb_reaper',   name: '雷神死神·Ω 雷塔死神处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：引爆感电层数并再触发4链电弧 + 按击杀放大收割波并斩首高血目标', fx: { detonate: true, chain: 4, killRamp: true, bossMark: 1.65 } },
+      { id: 'fb_reaper',   name: '雷神死神·Ω 雷塔死神处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：引爆感电层数并再触发4链电弧 + 按击杀放大收割波并斩首高血目标', fx: { detonate: true, chain: 4, killRamp: true, bossMark: 1.65 } },
       { id: 'fb_immortal', name: '雷神死神·Ω 雷塔死神圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得EMP清空280px弹幕反击+回12%护盾与300px噬魂回7%生命+14%护盾', fx: { clearReflect: true, shdPct: 0.16, vampDrain: {r:300,healPct:0.07,shdPct:0.14} } }
     ]
   },
@@ -3597,7 +3598,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '磁暴离子·Ω 雷塔离子神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：引爆8弹射全屏高压特斯拉链雷 + 锁定3名高血目标降下天基离子光柱', fx: { chain: 8, ionPillars: 3 } },
-      { id: 'fb_reaper',   name: '磁暴离子·Ω 雷塔离子处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：引爆感电层数并再触发4链电弧 + 离子光柱破甲斩首并扩散5链电弧', fx: { detonate: true, chain: 5, bossMark: 2.0 } },
+      { id: 'fb_reaper',   name: '磁暴离子·Ω 雷塔离子处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：引爆感电层数并再触发4链电弧 + 离子光柱破甲斩首并扩散5链电弧', fx: { detonate: true, chain: 5, bossMark: 2.0 } },
       { id: 'fb_immortal', name: '磁暴离子·Ω 雷塔离子圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得EMP清空280px弹幕反击+回12%护盾与回18%护盾+280px天基清弹+减伤', fx: { clearReflect: true, shdPct: 0.16, shieldMatrix: {shdPct:0.18,clearR:280} } }
     ]
   },
@@ -3614,7 +3615,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '永冬收割·Ω 冻束死神神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：320px极寒冻束瞬间叠冻引爆碎冰 + 挥出310px超大虚空月牙强力撕裂', fx: { shatterPulse: 320, slashNova: {r:310,st:'bleed'} } },
-      { id: 'fb_reaper',   name: '永冬收割·Ω 冻束死神处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：5次折射寒霜光束并深度冻结 + 按击杀放大收割波并斩首高血目标', fx: { prismRefract: 5, freezeR: 300, killRamp: true, bossMark: 1.65 } },
+      { id: 'fb_reaper',   name: '永冬收割·Ω 冻束死神处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：5次折射寒霜光束并深度冻结 + 按击杀放大收割波并斩首高血目标', fx: { prismRefract: 5, freezeR: 300, killRamp: true, bossMark: 1.65 } },
       { id: 'fb_immortal', name: '永冬收割·Ω 冻束死神圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得440px全域时停冻结+2.4s高额减伤与300px噬魂回7%生命+14%护盾', fx: { timeSlow: true, dr: 2.4, vampDrain: {r:300,healPct:0.07,shdPct:0.14}, shdPct: 0.16 } }
     ]
   },
@@ -3631,7 +3632,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '冰封灰蛊·Ω 冻束灰蛊神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：320px极寒冻束瞬间叠冻引爆碎冰 + 投放3片纳米蚀云并放出4枚蚀骨微蜂', fx: { shatterPulse: 320, acidPools: 3, missiles: 4 } },
-      { id: 'fb_reaper',   name: '冰封灰蛊·Ω 冻束灰蛊处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：5次折射寒霜光束并深度冻结 + 380px剧毒蔓延并引爆全异常', fx: { prismRefract: 5, freezeR: 300, poisonR: 380, detonate: true } },
+      { id: 'fb_reaper',   name: '冰封灰蛊·Ω 冻束灰蛊处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：5次折射寒霜光束并深度冻结 + 380px剧毒蔓延并引爆全异常', fx: { prismRefract: 5, freezeR: 300, poisonR: 380, detonate: true } },
       { id: 'fb_immortal', name: '冰封灰蛊·Ω 冻束灰蛊圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得440px全域时停冻结+2.4s高额减伤与纳米回血8%+12%护盾+持续腐蚀', fx: { timeSlow: true, dr: 2.4, vampDrain: {r:280,healPct:0.08,shdPct:0.12}, shdPct: 0.16 } }
     ]
   },
@@ -3648,7 +3649,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '离子灰蛊·Ω 灰蛊离子神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：投放3片纳米蚀云并放出4枚蚀骨微蜂 + 锁定3名高血目标降下天基离子光柱', fx: { acidPools: 3, missiles: 4, ionPillars: 3 } },
-      { id: 'fb_reaper',   name: '离子灰蛊·Ω 灰蛊离子处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：380px剧毒蔓延并引爆全异常 + 离子光柱破甲斩首并扩散5链电弧', fx: { poisonR: 380, detonate: true, bossMark: 2.0, chain: 5 } },
+      { id: 'fb_reaper',   name: '离子灰蛊·Ω 灰蛊离子处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：380px剧毒蔓延并引爆全异常 + 离子光柱破甲斩首并扩散5链电弧', fx: { poisonR: 380, detonate: true, bossMark: 2.0, chain: 5 } },
       { id: 'fb_immortal', name: '离子灰蛊·Ω 灰蛊离子圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得纳米回血8%+12%护盾+持续腐蚀与回18%护盾+280px天基清弹+减伤', fx: { vampDrain: {r:280,healPct:0.08,shdPct:0.12}, shieldMatrix: {shdPct:0.18,clearR:280}, shdPct: 0.16 } }
     ]
   },
@@ -3665,7 +3666,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '血雷链刃·Ω 血刃链雷神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：献祭8%生命挥出270px超载血斩 + 追加7弹射高压连锁雷电', fx: { hpSac: true, slashNova: {r:270,st:'bleed'}, chain: 7 } },
-      { id: 'fb_reaper',   name: '血雷链刃·Ω 血刃链雷处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：按本局击杀放大猩红流血震波 + 引爆460px内全部感电/异常层数', fx: { killRamp: true, detonate: true } },
+      { id: 'fb_reaper',   name: '血雷链刃·Ω 血刃链雷处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：按本局击杀放大猩红流血震波 + 引爆460px内全部感电/异常层数', fx: { killRamp: true, detonate: true } },
       { id: 'fb_immortal', name: '血雷链刃·Ω 血刃链雷圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得290px吸血回8%生命+10%护盾与回14%护盾并清240px弹幕', fx: { vampDrain: {r:290,healPct:0.08,shdPct:0.10}, shieldMatrix: {shdPct:0.14,clearR:240}, shdPct: 0.16 } }
     ]
   },
@@ -3682,7 +3683,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '永冬死神·Ω 死神冰核神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：挥出310px超大虚空月牙强力撕裂 + 310px深度冻结并引爆碎冰真伤', fx: { slashNova: {r:310,st:'bleed'}, shatterPulse: 310 } },
-      { id: 'fb_reaper',   name: '永冬死神·Ω 死神冰核处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：按击杀放大收割波并斩首高血目标 + 360px全域叠[冻结]并触发极寒易伤', fx: { killRamp: true, bossMark: 1.65, freezeR: 360 } },
+      { id: 'fb_reaper',   name: '永冬死神·Ω 死神冰核处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：按击杀放大收割波并斩首高血目标 + 360px全域叠[冻结]并触发极寒易伤', fx: { killRamp: true, bossMark: 1.65, freezeR: 360 } },
       { id: 'fb_immortal', name: '永冬死神·Ω 死神冰核圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得300px噬魂回7%生命+14%护盾与440px时停冻控并回14%护盾', fx: { vampDrain: {r:300,healPct:0.07,shdPct:0.14}, timeSlow: true, shdPct: 0.16 } }
     ]
   },
@@ -3699,7 +3700,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '雷毒高压·Ω 雷塔毒炮神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：引爆8弹射全屏高压特斯拉链雷 + 在敌群脚下铺设3滩高伤腐蚀毒潭', fx: { chain: 8, acidPools: 3 } },
-      { id: 'fb_reaper',   name: '雷毒高压·Ω 雷塔毒炮处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：引爆感电层数并再触发4链电弧 + 350px扩散剧毒并引爆全场异常', fx: { detonate: true, chain: 4, poisonR: 350 } },
+      { id: 'fb_reaper',   name: '雷毒高压·Ω 雷塔毒炮处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：引爆感电层数并再触发4链电弧 + 350px扩散剧毒并引爆全场异常', fx: { detonate: true, chain: 4, poisonR: 350 } },
       { id: 'fb_immortal', name: '雷毒高压·Ω 雷塔毒炮圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得EMP清空280px弹幕反击+回12%护盾与腐蚀汲取回6%生命+12%护盾', fx: { clearReflect: true, shdPct: 0.16, vampDrain: {r:260,healPct:0.06,shdPct:0.12} } }
     ]
   },
@@ -3716,7 +3717,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '冰核聚变·Ω 冻束星环神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：320px极寒冻束瞬间叠冻引爆碎冰 + 爆射4枚星环弹并引爆240px聚变火环', fx: { shatterPulse: 320, chakramBurst: 4, flameRing: {r:240,mult:1.25} } },
-      { id: 'fb_reaper',   name: '冰核聚变·Ω 冻束星环处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：5次折射寒霜光束并深度冻结 + 释放三维共鸣星环破甲震波', fx: { prismRefract: 5, freezeR: 300, triWave: true } },
+      { id: 'fb_reaper',   name: '冰核聚变·Ω 冻束星环处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：5次折射寒霜光束并深度冻结 + 释放三维共鸣星环破甲震波', fx: { prismRefract: 5, freezeR: 300, triWave: true } },
       { id: 'fb_immortal', name: '冰核聚变·Ω 冻束星环圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得440px全域时停冻结+2.4s高额减伤与全队超频缩CD+刷新冲刺+回10%护盾', fx: { timeSlow: true, dr: 2.4, overclockTeam: 2.5, shdPct: 0.16 } }
     ]
   },
@@ -3733,7 +3734,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '灰蛊棱镜·Ω 灰蛊棱镜神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：投放3片纳米蚀云并放出4枚蚀骨微蜂 + 射出6次高速折射全光谱棱镜光束', fx: { acidPools: 3, missiles: 4, prismRefract: 6 } },
-      { id: 'fb_reaper',   name: '灰蛊棱镜·Ω 灰蛊棱镜处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：380px剧毒蔓延并引爆全异常 + 触发三维共鸣真伤破甲波', fx: { poisonR: 380, detonate: true, triWave: true } },
+      { id: 'fb_reaper',   name: '灰蛊棱镜·Ω 灰蛊棱镜处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：380px剧毒蔓延并引爆全异常 + 触发三维共鸣真伤破甲波', fx: { poisonR: 380, detonate: true, triWave: true } },
       { id: 'fb_immortal', name: '灰蛊棱镜·Ω 灰蛊棱镜圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得纳米回血8%+12%护盾+持续腐蚀与清280px弹幕反击并回10%护盾', fx: { vampDrain: {r:280,healPct:0.08,shdPct:0.12}, clearReflect: true, shdPct: 0.16 } }
     ]
   },
@@ -3750,7 +3751,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '天基焚天·Ω 烈焰离子神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：向四周喷射4道体积烈焰喷流融化敌群 + 锁定3名高血目标降下天基离子光柱', fx: { flameJets: 4, ionPillars: 3 } },
-      { id: 'fb_reaper',   name: '天基焚天·Ω 烈焰离子处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：280px炼狱火环+引爆全场灼烧异常 + 离子光柱破甲斩首并扩散5链电弧', fx: { flameRing: {r:280,mult:1.45}, detonate: true, bossMark: 2.0, chain: 5 } },
+      { id: 'fb_reaper',   name: '天基焚天·Ω 烈焰离子处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：280px炼狱火环+引爆全场灼烧异常 + 离子光柱破甲斩首并扩散5链电弧', fx: { flameRing: {r:280,mult:1.45}, detonate: true, bossMark: 2.0, chain: 5 } },
       { id: 'fb_immortal', name: '天基焚天·Ω 烈焰离子圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得清250px弹幕+14%护盾+2.2s减伤与回18%护盾+280px天基清弹+减伤', fx: { shieldMatrix: {shdPct:0.18,clearR:280}, shdPct: 0.16 } }
     ]
   },
@@ -3767,7 +3768,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '超频脉冲·Ω 脉冲光矛神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：追加2道高能穿透脉冲光束 + 齐射3道带马赫环的穿透量子光矛', fx: { railSalvo: 3 } },
-      { id: 'fb_reaper',   name: '超频脉冲·Ω 脉冲光矛处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：施加破甲并触发暴击跃迁 + 锁定Boss弱点必暴斩首+3层破甲', fx: { aoeSt: 'sunder', bossMark: 1.85 } },
+      { id: 'fb_reaper',   name: '超频脉冲·Ω 脉冲光矛处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：施加破甲并触发暴击跃迁 + 锁定Boss弱点必暴斩首+3层破甲', fx: { aoeSt: 'sunder', bossMark: 1.85 } },
       { id: 'fb_immortal', name: '超频脉冲·Ω 脉冲光矛圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得刷新冲刺CD并获1.1s无敌与全队攻速超频+刷新冲刺+缩减组合CD', fx: { dashReset: true, overclockTeam: 2.5, shdPct: 0.16 } }
     ]
   },
@@ -3784,7 +3785,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '电磁斩星·Ω 磁轨光刃神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：双发马赫激波磁轨射线+2.2s超暴跃迁 + 爆发260px环形剑气并叠流血', fx: { railSalvo: 2, critSurge: true, slashNova: {r:260,st:'bleed'} } },
-      { id: 'fb_reaper',   name: '电磁斩星·Ω 磁轨光刃处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：专点Boss/精英弱点超高暴伤+3层破甲 + 按击杀数放大剑刃撕裂波', fx: { bossMark: 2.1, killRamp: true } },
+      { id: 'fb_reaper',   name: '电磁斩星·Ω 磁轨光刃处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：专点Boss/精英弱点超高暴伤+3层破甲 + 按击杀数放大剑刃撕裂波', fx: { bossMark: 2.1, killRamp: true } },
       { id: 'fb_immortal', name: '电磁斩星·Ω 磁轨光刃圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得清弹反击并立即刷新冲刺CD与清空280px弹幕化作反击飞弹', fx: { clearReflect: true, dashReset: true, shdPct: 0.16 } }
     ]
   },
@@ -3801,7 +3802,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '炮台霰弹·Ω 霰弹炮台神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：2.2s必升1重超暴+近中程聚变轰击 + 重置全部炮台CD并齐射聚焦光束', fx: { critSurge: true, turretReset: true, railSalvo: 1 } },
-      { id: 'fb_reaper',   name: '炮台霰弹·Ω 霰弹炮台处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：高血目标重甲粉碎+必暴穿刺 + 标记最高血精英/Boss叠3层破甲暴击', fx: { bossMark: 1.6 } },
+      { id: 'fb_reaper',   name: '炮台霰弹·Ω 霰弹炮台处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：高血目标重甲粉碎+必暴穿刺 + 标记最高血精英/Boss叠3层破甲暴击', fx: { bossMark: 1.6 } },
       { id: 'fb_immortal', name: '炮台霰弹·Ω 霰弹炮台圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得清240px弹幕并回15%护盾与回15%护盾+260px防空清弹', fx: { shieldMatrix: {shdPct:0.15,clearR:260}, shdPct: 0.16 } }
     ]
   },
@@ -3818,7 +3819,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '引力回旋·Ω 星轮黑洞神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：爆射6枚高速自旋追踪相位星轮 + 在敌群中心展开高伤聚怪黑洞', fx: { chakramBurst: 6, bh: true } },
-      { id: 'fb_reaper',   name: '引力回旋·Ω 星轮黑洞处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：星轮弹射追加5链高压感电流血 + 聚怪后引爆全场元素异常反应', fx: { chain: 5, detonate: true } },
+      { id: 'fb_reaper',   name: '引力回旋·Ω 星轮黑洞处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：星轮弹射追加5链高压感电流血 + 聚怪后引爆全场元素异常反应', fx: { chain: 5, detonate: true } },
       { id: 'fb_immortal', name: '引力回旋·Ω 星轮黑洞圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得刷新冲刺1.1s无敌并回12%护盾与令440px内敌人时间冻结定身', fx: { dashReset: true, shdPct: 0.16, timeSlow: true } }
     ]
   },
@@ -3835,7 +3836,7 @@ const UNIQUE_FUSION_BRANCHES = {
     ],
     lv9: [
       { id: 'fb_god_mode', name: '天基蜂群·Ω 蜂群重炮神权', desc: '终极神权：全伤x2、全队组合CD-25%，双武齐鸣：齐射6枚高爆追踪微蜂导弹 + 呼唤3发轨道重炮并留下持续燃烧弹坑', fx: { missiles: 6, mortarRain: 3 } },
-      { id: 'fb_reaper',   name: '天基蜂群·Ω 蜂群重炮处决', desc: '终极处决：斩杀<25%杂兵/<12%Boss，双核联动：令320px敌群感染剧毒腐蚀 + 260px焦土火环叠加灼烧与破甲', fx: { poisonR: 320, flameRing: {r:260,mult:1.3} } },
+      { id: 'fb_reaper',   name: '天基蜂群·Ω 蜂群重炮处决', desc: '终极处决：斩杀<25%杂兵/<5%无盾Boss，双核联动：令320px敌群感染剧毒腐蚀 + 260px焦土火环叠加灼烧与破甲', fx: { poisonR: 320, flameRing: {r:260,mult:1.3} } },
       { id: 'fb_immortal', name: '天基蜂群·Ω 蜂群重炮圣域', desc: '终极不朽：施放回16%护盾+2.5s高额减伤，兼得重置炮台CD并放出3枚护航蜂弹与炮击聚怪黑洞并回复12%护盾', fx: { turretReset: true, missiles: 3, bh: true, shdPct: 0.16 } }
     ]
   },
@@ -4693,7 +4694,7 @@ function enhanceGearOnce(g, silent = false) {
     }
   }
   recalcPlayerStats();
-  if (!silent && unlockedNew) toast(`暗金突破！${g.name} 解锁第 ${g.affixes.length} 条词条！`, '#ff6b98');
+  if (!silent && unlockedNew) toast(`暗金突破！${getGearDisplayName(g)} 解锁第 ${g.affixes.length} 条词条！`, '#ff6b98');
   return unlockedNew;
 }
 
@@ -4708,6 +4709,22 @@ function getGearMainVal(g) {
   return g.mainVal + Math.max(Math.round(elv * 2.4), Math.round(g.mainVal * elv * 0.26));
 }
 function getGearMainPct(g) { return (g.mainPct || 0) + Math.round(getGearEffLv(g.level) * 5.2); }
+function getGearDisplayName(g) {
+  if (!g) return '';
+  const base = g.name || '未知装备';
+  const setObj = g.set && GAME_DATA.SETS[g.set];
+  if (!setObj) return base;
+  if (base.includes(setObj.name)) return base;
+  return `【${setObj.name}】${base}`;
+}
+function fmtDmgShort(n) {
+  if (!Number.isFinite(n)) return '0';
+  if (n >= 1e12) return (n / 1e12).toFixed(1) + 'T';
+  if (n >= 1e9) return (n / 1e9).toFixed(1) + 'B';
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+  if (n >= 1e4) return (n / 1e3).toFixed(1) + 'K';
+  return String(Math.round(n));
+}
 
 function calcGearPower(g) {
   if (!g) return 0;
@@ -4781,11 +4798,12 @@ function autoSacrificeMythic(g, x, y, silent = false) {
     if (!silent) toast(`★ 自动献祭新暗金【${g.name}】入图鉴（永久光环+1）！`, '#ff6b98');
     if (x != null && state.texts.length < 75) state.texts.push({ x, y: y - 12, txt: `献祭入图鉴!`, color: '#ff6b98', size: 12, life: 0.9, vy: -34 });
   } else {
-    const shGain = Math.round(15 * shardMult);
+    const diffGold = (typeof getDiff === 'function' ? (getDiff().gold || 1) : 1);
+    const shGain = Math.round((15 + (state.stage || 1) * 1.5) * diffGold * shardMult);
     state.meta.shards = (state.meta.shards || 0) + shGain;
     saveMeta();
     state.gold += g.salvage;
-    if (!silent) toast(`★ 自动献祭重复暗金【${g.name}】+◆${shGain}碎片 +¥${g.salvage}`, '#ff9f1c');
+    if (!silent) toast(`★ 自动献祭重复暗金【${getGearDisplayName(g)}】+◆${shGain}碎片 +¥${g.salvage}`, '#ff9f1c');
     if (x != null && state.texts.length < 75) state.texts.push({ x, y: y - 12, txt: `献祭+◆${shGain}`, color: '#ff9f1c', size: 11, life: 0.8, vy: -34 });
   }
 }
@@ -4793,12 +4811,13 @@ const VAULT_CAP = 12;
 function autoStoreGearToVault(g, silent = false) {
   state.vaultGears ||= [];
   if (state.vaultGears.length >= VAULT_CAP) {
-    let worstIdx = 0, worstPwr = calcGearPower(state.vaultGears[0]);
-    for (let i = 1; i < state.vaultGears.length; i++) {
+    let worstIdx = -1, worstPwr = Infinity;
+    for (let i = 0; i < state.vaultGears.length; i++) {
+      if (state.vaultGears[i]?.vaultLocked) continue;
       const pw = calcGearPower(state.vaultGears[i]);
       if (pw < worstPwr) { worstPwr = pw; worstIdx = i; }
     }
-    if (calcGearPower(g) <= worstPwr) {
+    if (worstIdx < 0 || calcGearPower(g) <= worstPwr) {
       if (g.rarity === 'mythic') autoSacrificeMythic(g, null, null, true);
       else state.gold += g.salvage;
       return false;
@@ -4808,13 +4827,13 @@ function autoStoreGearToVault(g, silent = false) {
     else state.gold += old.salvage;
   }
   state.vaultGears.push(g);
-  pushAutoLog(`入库保留装备：${g.name} (S${g.stageFound || state.stage}) [${state.vaultGears.length}/${VAULT_CAP}]`, '#7dd3fc');
-  if (!silent) toast(`★ 自动入库保留装：${g.name} (${state.vaultGears.length}/${VAULT_CAP})`, '#7dd3fc');
+  pushAutoLog(`入库保留装备：${getGearDisplayName(g)} (S${g.stageFound || state.stage}) [${state.vaultGears.length}/${VAULT_CAP}]`, '#7dd3fc');
+  if (!silent) toast(`★ 自动入库保留装：${getGearDisplayName(g)} (${state.vaultGears.length}/${VAULT_CAP})`, '#7dd3fc');
   return true;
 }
 function isIdleAutoActive() {
   const s = state.settings || {};
-  return !!(s.autoVaultProtected && (s.skipMarket || s.autoPickSkill || s.lightAutoMove || s.autoSalvage !== 'off'));
+  return !!(state.ecoMode || s.skipMarket || s.autoPickSkill || s.lightAutoMove || s.autoSalvage !== 'off');
 }
 function dropGearOrAutoSalvage(x, y, gear) {
   if (gear && gear.rarity === 'mythic') playSfx('mythic_drop');
@@ -4827,13 +4846,18 @@ function dropGearOrAutoSalvage(x, y, gear) {
       if (emptySlot) {
         p.equip[emptySlot.id] = gear;
         recalcPlayerStats();
-        pushAutoLog(`空槽自动装备：${gear.name} → ${emptySlot.name}`, '#6ef3c5');
+        pushAutoLog(`空槽自动装备：${getGearDisplayName(gear)} → ${emptySlot.name}`, '#6ef3c5');
         if (state.texts.length < 75) state.texts.push({ x, y: y - 12, txt: `★装入:${emptySlot.name}`, color: '#6ef3c5', size: 11, life: 1.0, vy: -34 });
         return;
       }
     }
-    autoStoreGearToVault(gear, true);
-    if (state.texts.length < 75) state.texts.push({ x, y: y - 12, txt: `★入库:${gear.name.slice(0, 6)}`, color: '#7dd3fc', size: 11, life: 0.9, vy: -34 });
+    if (state.settings?.autoVaultProtected !== false) {
+      autoStoreGearToVault(gear, true);
+      if (state.texts.length < 75) state.texts.push({ x, y: y - 12, txt: `★入库:${getGearDisplayName(gear).slice(0, 8)}`, color: '#7dd3fc', size: 11, life: 0.9, vy: -34 });
+    } else {
+      if (gear.rarity === 'mythic') autoSacrificeMythic(gear, x, y, true);
+      else state.gold += Math.max(1, Math.round(gear.salvage * 0.75));
+    }
     return;
   }
   if (shouldAutoSalvage(gear)) {
@@ -5149,7 +5173,7 @@ function recalcPlayerStats() {
   const metaDmgMult = (1 + getEffMetaLv('meta_dmg') * 0.05) * (1 + getEffMetaLv('meta_infinity') * 0.03);
   const safeCbDmgMult = cbB.dmgMult > 1.45 ? (1.45 + Math.log10(1 + (cbB.dmgMult - 1.45)) * 0.45) : cbB.dmgMult;
   const _rawN1Scale = typeof getStageEnemyScale === 'function' ? getStageEnemyScale(1.32) : 1;
-  const _endParity = state.stage >= 20 ? Math.pow(Math.max(1, _rawN1Scale / 340), 0.69) : 1;
+  const _endParity = state.stage >= 20 ? Math.pow(Math.max(1, _rawN1Scale / 340), 0.76) : 1;
   s.dmgMult = clamp((1 + fpDmgCurve + berserkDmgAdd + standDmgAdd + greedDmgAdd + trialDmgAdd + curseDmgAdd + shieldDmgAdd + bs6Add + cbB.dmg + (p.stageBuff.dmg || 0)) * glassMult * overloadMult * fp5Mult * s.triResMult * safeCbDmgMult * metaDmgMult * _endParity * 0.045, 0.45, 1e18);
   s.armorPen = Math.min(0.88, 0.52 * (s.fp / (s.fp + 260)) + Math.min(0.36, Math.log10(1 + s.fp / 200) * 0.11));
 
@@ -5929,7 +5953,7 @@ function rollEnemySkills(tier, stage, opts = {}) {
     const sid = LEGACY_SKILL_ALIAS[rawId] || rawId;
     const d = GAME_DATA.ENEMY_SKILLS[sid];
     if (!d || used.has(sid)) return false;
-    const _isDef = !!(d.def || (tier === 'boss' && (sid === 'phase_armor' || sid === 'siege_bunker' || sid === 'bullet_deflector' || sid === 'elemental_aegis' || sid === 'reaction_dampener' || sid === 'void_dampener')));
+    const _isDef = !!(d.def || (tier === 'boss' && (sid === 'phase_armor' || sid === 'bullet_deflector' || sid === 'elem_aegis' || sid === 'reaction_capacitor' || sid === 'void_dampener')));
     if (!force) {
       if (d.mutEx && mutUsed.has(d.mutEx)) return false;
       if (_isDef && defCnt >= caps.def) return false;
@@ -6073,19 +6097,22 @@ function triggerElementalReaction(enemy, rawTriggerType) {
       if (_protectDot && (ck === 'burn' || ck === 'poison' || ck === 'bleed')) continue;
       const nv = Math.max(0, cur - Math.min(2, cur));
       setEnemyStatus(enemy, ck, nv);
-      if (nv <= 0 && enemy._statusOrder) {
+      if (enemy._statusOrder) {
         const oi = enemy._statusOrder.indexOf(ck);
-        if (oi >= 0) enemy._statusOrder.splice(oi, 1);
+        if (oi >= 0) {
+          enemy._statusOrder.splice(oi, 1);
+          if (nv > 0) enemy._statusOrder.push(ck);
+        }
       }
     }
     const stackScale = 1 + Math.min(1.2, fStacks * 0.14);
     const rxHas = (...ks) => ks.some(k => chosenRx.req.includes(normalizeStatusKey(k)));
-    const curseRxAmp = 1 + Math.min(0.60, getTotalCurseStacks() * 0.025);
+    const curseRxAmp = 1 + Math.min(0.30, getTotalCurseStacks() * 0.012);
     const passiveReactAdd = diminishSum((p.passiveCounts && p.passiveCounts.p_react_amp) || 0, 0.30, 0.78)
       + diminishSum((p.passiveCounts && p.passiveCounts.p_dot_res) || 0, 0.18, 0.78)
       + (p.passives.frostVuln && rxHas('freeze') ? 0.25 : 0)
       + (p.passives.shieldOverclock && p.shield > 0 ? 0.24 : 0)
-      + (p.passives.shockCd && rxHas('shock', 'freeze') ? 0.30 : 0)
+      + (p.passives.shockDashCd && rxHas('shock', 'freeze') ? 0.30 : 0)
       + (p.passives.hitSunder && rxHas('sunder') ? 0.25 : 0)
       + (p.passives.burnSpread && rxHas('burn') ? 0.28 : 0)
       + (p.passives.hitPoison && rxHas('poison') ? 0.32 : 0)
@@ -6160,7 +6187,7 @@ function triggerElementalReaction(enemy, rawTriggerType) {
       aoeDamage(enemy.x, enemy.y, rad, baseReactDmg, src, chosenRx.color, chosenRx.addSt, chosenRx.addN || 2, rxCap);
       if (chosenRx.id === 'rx2_shock_void' || chosenRx.id === 'rx3_cryo_singularity_arc') fireChainLightning(enemy.x, enemy.y, baseReactDmg * 0.65, 6 + s.extraBounce, src, chosenRx.color);
     } else if (k === 'crit') {
-      dealDamage(enemy, baseReactDmg * 1.25, src, { color: chosenRx.color, forceCrit: true, maxCritTier: 1, ignoreFront: true, isStatus: true });
+      dealDamage(enemy, baseReactDmg * 2.4, src, { color: chosenRx.color, forceCrit: true, maxCritTier: (s.reactInvest || 0) >= 0.65 ? 2 : 1, ignoreFront: true, isStatus: true });
       if ((chosenRx.id === 'rx2_shock_bleed' || chosenRx.id === 'rx3_crimson_singularity') && !p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.06));
       if (chosenRx.id === 'rx2_freeze_bleed' || chosenRx.id === 'rx3_dimensional_shatter') applyEnemyFreeze(enemy, enemy.isBoss ? 0.35 : 0.8);
       if (chosenRx.addSt) applyStatus(enemy, chosenRx.addSt, chosenRx.addN || 2);
@@ -6687,12 +6714,21 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
   let _bossHitCap = Infinity;
   if (enemy.isBoss) {
     const _capPct = state.selectedDiffId === 'n6' ? 0.06 : 0.075;
-    _bossHitCap = Math.max(200, Math.round(Math.max(1, enemy.maxHp || enemy.hp) * _capPct));
+    const _bMaxHp = Math.max(1, enemy.maxHp || enemy.hp);
+    _bossHitCap = Math.max(200, Math.round(_bMaxHp * _capPct));
     if (!enemy._inHit) { enemy._inHit = true; enemy._hitBudget = _bossHitCap; }
     const _availCap = Math.max(0, enemy._hitBudget || 0);
     if (dmg > _availCap) dmg = _availCap;
+    if (!enemy._dpsWinT || state.time - enemy._dpsWinT >= 1.0) { enemy._dpsWinT = state.time; enemy._dpsWinDmg = 0; }
+    const _secSoftCap = Math.max(600, Math.round(_bMaxHp * (state.selectedDiffId === 'n6' ? 0.12 : 0.15)));
+    if ((enemy._dpsWinDmg || 0) >= _secSoftCap) dmg = Math.max(1, Math.round(dmg * 0.22));
+    else if ((enemy._dpsWinDmg || 0) + dmg > _secSoftCap) {
+      const _head = _secSoftCap - (enemy._dpsWinDmg || 0);
+      dmg = Math.max(1, Math.round(_head + (dmg - _head) * 0.22));
+    }
     if ((enemy._phaseGateInv || 0) > 0) dmg = Math.max(1, Math.round(dmg * 0.15));
     enemy._hitBudget = Math.max(0, (enemy._hitBudget || 0) - dmg);
+    enemy._dpsWinDmg = (enemy._dpsWinDmg || 0) + dmg;
   }
   const effRecorded = Math.min(dmg, Math.max(0, Math.ceil((enemy.hp || 0) + (enemy.shield || 0))));
   recordDmg(sourceName, effRecorded);
@@ -6848,13 +6884,21 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
     }
   }
 
-  if (state.texts.length < (W <= 780 ? 35 : 75)) {
-    state.texts.push({
+  const _nowT = state.time || 0;
+  if (!isCrit && enemy._lastDmgTx && (_nowT - (enemy._lastDmgTxT || 0)) < 0.15 && enemy._lastDmgTx.life > 0.08) {
+    enemy._lastDmgTx._accVal = (enemy._lastDmgTx._accVal || 0) + dmg;
+    enemy._lastDmgTx.txt = fmtDmgShort(enemy._lastDmgTx._accVal);
+    enemy._lastDmgTx.life = Math.max(enemy._lastDmgTx.life, 0.45);
+    enemy._lastDmgTx.x = enemy.x; enemy._lastDmgTx.y = enemy.y - enemy.r - 6;
+  } else if (state.texts.length < (W <= 780 ? 35 : 75)) {
+    const _txObj = {
       x: enemy.x + rand(-10, 10), y: enemy.y - enemy.r - 4,
-      txt: isCrit ? `${dmg}!` : `${dmg}`,
+      txt: isCrit ? `${fmtDmgShort(dmg)}!` : fmtDmgShort(dmg),
       color: isCrit ? '#ffe66d' : (opts.color || '#ffffff'),
-      size: isCrit ? 15 : 11, life: 0.55, vy: -42
-    });
+      size: isCrit ? 15 : 11, life: 0.55, vy: -42, isDmgNum: !isCrit, _accVal: dmg
+    };
+    state.texts.push(_txObj);
+    if (!isCrit) { enemy._lastDmgTx = _txObj; enemy._lastDmgTxT = _nowT; }
   }
 
   if (!enemy.dead && s.traits.fp3 && (enemy.isBoss ? (enemy.shield <= 0 && enemy.hp / enemy.maxHp < 0.05) : (enemy.hp / enemy.maxHp < 0.18))) enemy.hp = 0;
@@ -6915,7 +6959,8 @@ function fireChainLightning(startX, startY, dmg, bounces, source, color, weaponS
     const _isThunderMain = !rawFinalDmg && !isStChain && !(typeof source === 'string' && (source.includes('炮台') || source.includes('永冬')));
     const _singleFocus = (_isThunderMain && b === 0 && best.isBoss && state.enemies.length <= 2 && bounces > 1)
       ? (1 + Math.min(4.2, (bounces - 1) * 0.38) * (tc6 ? 1.45 : 1.0)) : 1;
-    dealDamage(best, curDmg * _singleFocus, source, { color, bonusCrit, forceCrit: tc6 && !isStChain && !rawFinalDmg, ignoreFront: true, isStatus: isStChain, noCrit: isStChain || rawFinalDmg, rawFinalDmg });
+    const _allowStChainCrit = isStChain && (state.player.stats.reactInvest || 0) >= 0.65;
+    dealDamage(best, curDmg * _singleFocus, source, { color, bonusCrit, forceCrit: tc6 && !isStChain && !rawFinalDmg, ignoreFront: true, isStatus: isStChain, noCrit: (!_allowStChainCrit && isStChain) || rawFinalDmg, maxCritTier: _allowStChainCrit ? 2 : undefined, rawFinalDmg });
     if (tc6) applyStatus(best, 'sunder', 2);
     applyStatus(best, 'shock', 1);
     if (weaponState && weaponState.evo3 === 'frost_arc') applyStatus(best, 'freeze', 2);
@@ -8315,7 +8360,7 @@ function getEndlessTier() {
 function getStageEnemyScale(diffGrowthOverride = null) {
   const s = Math.max(0, state.stage - 1);
   const g = diffGrowthOverride != null ? diffGrowthOverride : getDiff().stageHpGrowth;
-  const gEarly = g <= 2.0 ? g : (2.0 + (g - 2.0) * 0.14);
+  const gEarly = g;
   if (s <= 10) return Math.pow(gEarly, s);
   const dEx = Math.log1p(Math.max(0, g - 1.32) * 2.0);
   const s25 = Math.pow(gEarly, 10) * Math.pow(1 + Math.min(15, s - 10) * (0.42 + 0.06 * dEx), 1.95);
@@ -8869,20 +8914,36 @@ function updateMapEvents(dt) {
   }
 }
 
-function getFuseableCombos() {
+function getFuseableCombos(forAuto = false) {
   const p = state.player;
-  return GAME_DATA.COMBO_SKILLS.filter(cb => {
+  const planList = (state.settings && state.settings.plannedWCombos) || [];
+  const planSet = new Set(planList);
+  const list = GAME_DATA.COMBO_SKILLS.filter(cb => {
     const w1 = p.weapons[cb.req[0]], w2 = p.weapons[cb.req[1]];
     if (!w1 || !w2 || w1.lv < 8 || w2.lv < 8 || p.fusedWeapons[cb.id]) return false;
     if (w1.mergedInto || w2.mergedInto || p.fusedSourceWeapons.has(cb.req[0]) || p.fusedSourceWeapons.has(cb.req[1])) return false;
+    if (forAuto && planSet.size > 0 && !planSet.has(cb.id)) return false;
     return true;
   });
+  if (planSet.size > 0) {
+    list.sort((a, b) => {
+      const ia = planList.indexOf(a.id), ib = planList.indexOf(b.id);
+      if (ia >= 0 && ib >= 0) return ia - ib;
+      if (ia >= 0) return -1;
+      if (ib >= 0) return 1;
+      return 0;
+    });
+  }
+  return list;
 }
 
 function fuseWeaponCombo(cbId) {
   const cb = GAME_DATA.COMBO_SKILLS.find(c => c.id === cbId);
   const p = state.player;
-  if (!cb || !p.weapons[cb.req[0]] || !p.weapons[cb.req[1]]) return;
+  if (!cb) return false;
+  const w1 = p.weapons[cb.req[0]], w2 = p.weapons[cb.req[1]];
+  if (!w1 || !w2 || w1.lv < 8 || w2.lv < 8 || p.fusedWeapons[cb.id]) return false;
+  if (w1.mergedInto || w2.mergedInto || p.fusedSourceWeapons.has(cb.req[0]) || p.fusedSourceWeapons.has(cb.req[1])) return false;
   p.fusedSourceWeapons.add(cb.req[0]);
   p.fusedSourceWeapons.add(cb.req[1]);
   const mergedOils = [...new Set([...(p.weapons[cb.req[0]].oils || []), ...(p.weapons[cb.req[1]].oils || [])])].slice(0, 3);
@@ -9001,27 +9062,27 @@ function openFusionBranchModal(fw, forceTier = null) {
     }
     if (isFrostVenom) return [
       { id: 'fb_god_mode', name: `${fw.name}·Ω灾厄终焉`, desc: '专属终极：全伤翻倍、全队组合技CD-25%，施放时全场叠加冻结+剧毒' },
-      { id: 'fb_reaper',   name: `${fw.name}·绝寒凋零`,  desc: '专属终极：斩杀 <25% 杂兵 / <12% Boss，并引爆大范围剧毒新星' },
+      { id: 'fb_reaper',   name: `${fw.name}·绝寒凋零`,  desc: '专属终极：斩杀 <25% 杂兵 / <5%无盾Boss，并引爆大范围剧毒新星' },
       { id: 'fb_immortal', name: `${fw.name}·永冻圣域`,  desc: '专属终极：施放回 15% 护盾 + 2s 高额减伤，并深度冻结周围敌人' }
     ];
     if (isBeamArc) return [
       { id: 'fb_god_mode', name: `${fw.name}·Ω伽马神权`, desc: '专属终极：全伤翻倍、全队组合技CD-25%，施放追加 5 弹射天罚雷暴' },
-      { id: 'fb_reaper',   name: `${fw.name}·光矛处决`,  desc: '专属终极：斩杀 <25% 杂兵 / <12% Boss，并触发 4 弹射折射电弧' },
+      { id: 'fb_reaper',   name: `${fw.name}·光矛处决`,  desc: '专属终极：斩杀 <25% 杂兵 / <5%无盾Boss，并触发 4 弹射折射电弧' },
       { id: 'fb_immortal', name: `${fw.name}·电磁力场`,  desc: '专属终极：施放回 15% 护盾 + 2s 高额减伤，并清空 240px 敌方弹幕' }
     ];
     if (isBladeSaw) return [
       { id: 'fb_god_mode', name: `${fw.name}·Ω猩红剑神`, desc: '专属终极：全伤翻倍、全队组合技CD-25%，施放回 6% 血并全场撕裂流血' },
-      { id: 'fb_reaper',   name: `${fw.name}·断界斩杀`,  desc: '专属终极：斩杀 <25% 杂兵 / <12% Boss，并立即回复 20% 最大护盾' },
+      { id: 'fb_reaper',   name: `${fw.name}·断界斩杀`,  desc: '专属终极：斩杀 <25% 杂兵 / <5%无盾Boss，并立即回复 20% 最大护盾' },
       { id: 'fb_immortal', name: `${fw.name}·不朽血铠`,  desc: '专属终极：施放回 15% 护盾 + 8% 最大生命 + 2s 高额减伤' }
     ];
     if (isSwarm) return [
       { id: 'fb_god_mode', name: `${fw.name}·Ω天网母舰`, desc: '专属终极：全伤翻倍、全队组合技CD-25%，施放追加 6 枚追踪飞弹齐射' },
-      { id: 'fb_reaper',   name: `${fw.name}·斩首集群`,  desc: '专属终极：斩杀 <25% 杂兵 / <12% Boss，并爆出 4 枚追踪蜂群飞弹' },
+      { id: 'fb_reaper',   name: `${fw.name}·斩首集群`,  desc: '专属终极：斩杀 <25% 杂兵 / <5%无盾Boss，并爆出 4 枚追踪蜂群飞弹' },
       { id: 'fb_immortal', name: `${fw.name}·自律矩阵`,  desc: '专属终极：施放回 15% 护盾 + 2s 高额减伤，并清空 240px 敌方弹幕' }
     ];
     return [
       { id: 'fb_god_mode', name: `${fw.name}·Ω终极神权`, desc: '专属终极：本神器全伤翻倍，且全队组合技冷却 -25%' },
-      { id: 'fb_reaper',   name: `${fw.name}·终末收割`,  desc: '专属终极：直接斩杀血量 <25% 杂兵 / <12% Boss' },
+      { id: 'fb_reaper',   name: `${fw.name}·终末收割`,  desc: '专属终极：直接斩杀血量 <25% 杂兵 / <5%无盾Boss' },
       { id: 'fb_immortal', name: `${fw.name}·永恒圣盾`,  desc: '专属终极：每次施放回复 15% 最大护盾并获得 2 秒高额减伤' }
     ];
   };
@@ -9093,7 +9154,8 @@ function updateChallenge(dt) {
     }
     if (!bossAliveNow && state.settings.autoFusionBreak && !state.activeChallenges.some(a => a.id === 'ch_fusion_break')) {
       repairMissingFusionBranches(true);
-      const fList = Object.values(state.player.fusedWeapons || {}).filter(fw => fw.lv < 9).sort((a, b) => a.lv - b.lv);
+      const _pWSet = new Set(state.settings.plannedWCombos || []);
+      const fList = Object.values(state.player.fusedWeapons || {}).filter(fw => fw.lv < 9).sort((a, b) => { const pa = _pWSet.has(a.id) ? 0 : 1, pb = _pWSet.has(b.id) ? 0 : 1; return pa !== pb ? pa - pb : a.lv - b.lv; });
       if (fList.length) {
         const targetFw = fList[0];
         const fwCost = getFusionBreakCost(targetFw);
@@ -9798,7 +9860,7 @@ function updateEnemies(dt) {
       if (e._rsCd <= 0 && dist(e.x, e.y, p.x, p.y) <= 1100) {
         if (_activeLrCount < _lrMaxConcurrent) {
           _activeLrCount++; e._rsCd = e.isElite ? 7.6 : 9.6;
-          e._sfMarks = { t: 1.1, maxT: 1.1, spots: [{ x: p.x, y: p.y, r: 78 }, { x: p.x + 120, y: p.y, r: 64 }, { x: p.x - 120, y: p.y, r: 64 }] };
+          e._sfMarks = { t: 1.1, maxT: 1.1, spots: [{ x: p.x, y: p.y, r: 72 }, { x: p.x + 115, y: p.y, r: 58 }, { x: p.x - 115, y: p.y, r: 58 }, { x: p.x, y: p.y + 115, r: 58 }, { x: p.x, y: p.y - 115, r: 58 }] };
         } else e._rsCd = 0.6;
       }
     }
@@ -10237,7 +10299,9 @@ function damagePlayer(rawDmg, attacker = null, hitLabel = null) {
     }
   }
   const _hitShieldOnly = dmg <= 0;
-  if (dmg > 0) { p.hp -= dmg; state.noHitStreak = 0; }
+  state.noHitStreak = 0;
+  p._shdHitDampT = Math.max(p._shdHitDampT || 0, 1.2);
+  if (dmg > 0) { p.hp -= dmg; }
   const _pEmDur = _hitShieldOnly ? 0.58 : 0.70;
   p._hitEmote = _hitShieldOnly ? 'guard' : ((p.hp / (p.stats.maxHp || 1)) < 0.35 ? 'cry' : (dmg >= (p.stats.maxHp || 100) * 0.18 ? 'dizzy' : 'ouch'));
   p._hitEmoteStart = state.time;
@@ -10273,7 +10337,7 @@ function damagePlayer(rawDmg, attacker = null, hitLabel = null) {
     toast('血战壁垒 6件套触发：致命伤免疫！', '#ff6b98');
   }
   if (p.passives.ironSkin) { p.ironSkinTimer = 3.0; aoeDamage(p.x, p.y, 220 * p.stats.aoeMult, (24 + p.stats.en * 1.4) * p.stats.statusMult, '相变反震护板', '#c495ff', 'void', 1); for (const e of state.enemies) if (!e.dead && dist(p.x, p.y, e.x, e.y) <= 220 * p.stats.aoeMult) applyStatus(e, 'curse', 1); }
-  if (attacker && hasEnemySkill(attacker, 'shield_break') && p.shield > 0 && state.time >= (p._shdBrkCd || 0)) { p._shdBrkCd = state.time + 2.2; p.shield = Math.max(0, p.shield - Math.round(p.shield * 0.08)); }
+  if (attacker && hasEnemySkill(attacker, 'shield_break') && p.shield > 0 && state.time >= (p._shdBrkCd || 0)) { p._shdBrkCd = state.time + 2.2; p.shield = Math.max(0, p.shield - Math.round(p.shield * 0.14)); p._shdHitDampT = Math.max(p._shdHitDampT || 0, 3.0); }
   if (attacker && hasEnemySkill(attacker, 'siphon_link') && !attacker.dead && state.time >= (attacker._siphCd || 0)) { attacker._siphCd = state.time + 1.8; const _sCut = attacker.status?.poison ? 0.4 : 1; attacker.hp = Math.min(attacker.maxHp, attacker.hp + attacker.maxHp * (attacker.isBoss ? 0.008 : 0.020) * _sCut); }
   if (attacker && hasEnemySkill(attacker, 'armor_corrode')) p.armorCorrodeTimer = Math.max(p.armorCorrodeTimer || 0, 3.0 * (p.passives.adaptArmor ? 0.65 : 1));
   if (attacker && hasEnemySkill(attacker, 'heal_block')) p.healBlockTimer = Math.max(p.healBlockTimer || 0, 4.0 * (p.passives.adaptArmor ? 0.65 : 1));
@@ -10790,7 +10854,6 @@ const ART_ENGINE = (() => {
     char_boss_2: 'assets/sprites/char_boss_2.webp',
     char_elite_1: 'assets/sprites/char_elite_1.webp',
     char_elite_2: 'assets/sprites/char_elite_2.webp',
-    char_summon_5: 'assets/sprites/char_summon_5.webp',
     char_challenge_6: 'assets/sprites/char_challenge_6.webp',
     char_mob_7: 'assets/sprites/char_mob_7.webp',
     char_mob_8: 'assets/sprites/char_mob_8.webp',
@@ -10809,8 +10872,6 @@ const ART_ENGINE = (() => {
     proj_dragon: 'assets/sprites/proj_dragon.svg',
     proj_sunflower: 'assets/sprites/proj_sunflower.svg',
     proj_bat: 'assets/sprites/proj_bat.svg',
-    proj_starcat: 'assets/sprites/proj_starcat.svg',
-    proj_bean: 'assets/sprites/proj_bean.svg',
     proj_moon: 'assets/sprites/proj_moon.svg',
     proj_fox: 'assets/sprites/proj_fox.svg',
     proj_cloud: 'assets/sprites/proj_cloud.svg',
@@ -10951,8 +11012,9 @@ const ART_ENGINE = (() => {
             const sz = key === 'tex_arena_floor' ? 256 : ((key.startsWith('proj_') || key.startsWith('pickup_') || key === 'turret' || key === 'orbit_blade' || key === 'prism_crystal') ? 64 : 128);
             stored = bakeBitmap(img, sz, sz);
           } else if (key.startsWith('char_')) {
-            mobCanvases[key] = bakeBitmap(img, 128, 128, false);
-            mobCanvasesFlip[key] = bakeBitmap(img, 128, 128, true);
+            const _bh = 128, _bw = Math.max(24, Math.round(_bh * (img.naturalWidth / Math.max(1, img.naturalHeight))));
+            mobCanvases[key] = bakeBitmap(img, _bw, _bh, false);
+            mobCanvasesFlip[key] = bakeBitmap(img, _bw, _bh, true);
           }
           imgs[key] = stored;
           status[key] = 'ok';
@@ -12068,11 +12130,12 @@ function render() {
       if (fSpr) {
         const sz = e.r * 4.15;
         const hop = (e.frozenTime <= 0 && !HOVER_CHARS.has(_fastKey)) ? (Math.abs(Math.sin(state.time * 12.5 + e.r * 1.3)) * sz * 0.04) : 0;
-        ctx.drawImage(fSpr, e.x - sz * 0.5, e.y - sz * 0.64 - hop, sz, sz);
+        const _fw = sz * ((fSpr.width || fSpr.naturalWidth || 128) / Math.max(1, fSpr.height || fSpr.naturalHeight || 128));
+        ctx.drawImage(fSpr, e.x - _fw * 0.5, e.y - sz * 0.64 - hop, _fw, sz);
         if (e.hitFlash > 0 && state.time >= (e._flashNextAt || 0)) { e._flashShowUntil = state.time + 0.065; e._flashNextAt = state.time + 0.26; }
         if (state.time < (e._flashShowUntil || 0)) {
           const hitC = ART_ENGINE.getHit(_fastKey, e._faceDir < 0);
-          if (hitC) { ctx.globalAlpha = 0.52; ctx.drawImage(hitC, e.x - sz * 0.5, e.y - sz * 0.64 - hop, sz, sz); ctx.globalAlpha = 1; }
+          if (hitC) { ctx.globalAlpha = 0.52; ctx.drawImage(hitC, e.x - _fw * 0.5, e.y - sz * 0.64 - hop, _fw, sz); ctx.globalAlpha = 1; }
         }
         if (e.frozenTime > 0) {
           ctx.fillStyle = 'rgba(110, 232, 255, 0.32)';
@@ -12452,7 +12515,8 @@ function render() {
       const dTint = ART_ENGINE.getDash(gk) || gv.img;
       if (gv.flip) ctx.scale(-1, 1);
       const sz = p.r * 5.2;
-      ctx.drawImage(dTint, -sz / 2, -sz * 0.62, sz, sz);
+      const _dw = sz * ((dTint.width || dTint.naturalWidth || 128) / Math.max(1, dTint.height || dTint.naturalHeight || 128));
+      ctx.drawImage(dTint, -_dw / 2, -sz * 0.62, _dw, sz);
     } else if (playerSpr) {
       ctx.rotate(g.facing);
       const sz = p.r * 2.9;
@@ -12550,8 +12614,9 @@ function render() {
 
   // 9. 玩家弹幕（柔雾星芒光效 · 零逐发 save/restore · 高密度自适应淡化防泛白）
   ctx.save();
+  const _tacFade = state.settings?.tacticalClarity ? 0.45 : 1.0;
   ctx.globalCompositeOperation = state.projectiles.length > 80 ? 'screen' : 'lighter';
-  ctx.globalAlpha = clamp(1 - Math.max(0, state.projectiles.length - 36) / 170, 0.32, 0.88);
+  ctx.globalAlpha = clamp(1 - Math.max(0, state.projectiles.length - 36) / 170, 0.32, 0.88) * _tacFade;
   const _tPr = ctx.getTransform ? ctx.getTransform() : null;
   const _bmPr = (_tPr && Number.isFinite(_tPr.a) && Number.isFinite(_tPr.d)) ? _tPr : null;
   for (const pr of state.projectiles) {
@@ -12758,10 +12823,11 @@ function render() {
 
   // 10. 三层高能激光与电弧（高密度自适应淡化防泛白）
   ctx.save();
-  const _beamFade = clamp(1 - Math.max(0, state.beams.length - 12) / 42, 0.28, 0.88);
+  const _beamFade = clamp(1 - Math.max(0, state.beams.length - 12) / 42, 0.28, 0.88) * (state.settings?.tacticalClarity ? 0.45 : 1.0);
   ctx.globalCompositeOperation = state.beams.length > 26 ? 'screen' : 'lighter';
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   for (const bm of state.beams) {
+    if ((Math.min(bm.x1, bm.x2) > state.cam.x + cullW) || (Math.max(bm.x1, bm.x2) < state.cam.x - cullW) || (Math.min(bm.y1, bm.y2) > state.cam.y + cullH) || (Math.max(bm.y1, bm.y2) < state.cam.y - cullH)) continue;
     const a = clamp(bm.life / bm.maxLife, 0, 1);
     ctx.beginPath();
     if (bm.zig) {
@@ -12959,28 +13025,46 @@ function render() {
   ctx.setLineDash([]);
   ctx.restore();
 
+  // 11.4 普通伤害数字置底于敌弹之下，防飘字遮挡高危弹幕
+  ctx.globalAlpha = 1; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(4, 8, 18, 0.85)'; ctx.lineWidth = 2.6;
+  const _txList = state.texts;
+  let lastTxSz = -1;
+  for (let ti = 0, tn = _txList.length; ti < tn; ti++) {
+    const tx = _txList[ti];
+    if (tx.size > 12) continue;
+    if (Math.abs(tx.x - state.cam.x) > cullW || Math.abs(tx.y - state.cam.y) > cullH) continue;
+    if (tx.size !== lastTxSz) { ctx.font = `900 ${tx.size}px system-ui, sans-serif`; lastTxSz = tx.size; }
+    ctx.globalAlpha = clamp(tx.life * 2.1, 0, 1) * (tx.isDmgNum ? 0.68 : 1);
+    ctx.strokeText(tx.txt, tx.x, tx.y);
+    ctx.fillStyle = tx.color;
+    ctx.fillText(tx.txt, tx.x, tx.y);
+  }
+  ctx.globalAlpha = 1;
+
   const _ebList = state.enemyBullets;
   const _tEb = ctx.getTransform ? ctx.getTransform() : null;
   const _bmEb = (_tEb && Number.isFinite(_tEb.a) && Number.isFinite(_tEb.d)) ? _tEb : null;
+  const _tacCrisp = !!state.settings?.tacticalClarity;
   if (_ebList.length > 0) {
-    ctx.fillStyle = 'rgba(20, 2, 10, 0.72)';
+    ctx.fillStyle = _tacCrisp ? 'rgba(18, 0, 10, 0.90)' : 'rgba(20, 2, 10, 0.72)';
     ctx.beginPath();
     for (let bi = 0, bn = _ebList.length; bi < bn; bi++) {
       const b = _ebList[bi];
       if (Math.abs(b.x - state.cam.x) > cullW || Math.abs(b.y - state.cam.y) > cullH) continue;
-      const rr = Math.max(9, b.r * 1.55);
+      const rr = _tacCrisp ? Math.max(5, b.r * 1.18) : Math.max(9, b.r * 1.55);
       ctx.moveTo(b.x + rr, b.y);
       ctx.arc(b.x, b.y, rr, 0, Math.PI * 2);
     }
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255, 42, 109, 0.88)';
-    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = _tacCrisp ? '#ff2a6d' : 'rgba(255, 42, 109, 0.88)';
+    ctx.lineWidth = _tacCrisp ? 2.2 : 1.8;
     ctx.stroke();
     for (let bi = 0, bn = _ebList.length; bi < bn; bi++) {
       const b = _ebList[bi];
       if (Math.abs(b.x - state.cam.x) > cullW || Math.abs(b.y - state.cam.y) > cullH) continue;
       const pKey = CHAR_PROJ_MAP[b.eChar] || 'proj_dragon';
-      const bSpr = ART_ENGINE.get(pKey);
+      const bSpr = _tacCrisp ? null : ART_ENGINE.get(pKey);
       if (bSpr) {
         const bSz = Math.max(20, b.r * 3.6);
         const ang = pKey === 'proj_carrot' ? Math.atan2(b.vy || 0, b.vx || 1) : (state.time * 4.5 + b.x * 0.02);
@@ -12993,30 +13077,25 @@ function render() {
         }
       } else {
         if (_bmEb) ctx.setTransform(_bmEb.a, _bmEb.b, _bmEb.c, _bmEb.d, _bmEb.e, _bmEb.f);
-        ctx.fillStyle = '#18040c'; ctx.beginPath(); ctx.arc(b.x, b.y, b.r * 1.15, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = b.color; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(b.x, b.y, Math.max(2.2, b.r * 0.5), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ff2a6d'; ctx.beginPath(); ctx.arc(b.x, b.y, Math.max(3.5, b.r * 0.88), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(b.x, b.y, Math.max(2.0, b.r * 0.45), 0, Math.PI * 2); ctx.fill();
       }
     }
     if (_bmEb) ctx.setTransform(_bmEb.a, _bmEb.b, _bmEb.c, _bmEb.d, _bmEb.e, _bmEb.f);
   }
 
-  // 12. 清晰描边伤害飘字（循环外设公共描边 + 按字号分趟减少 font 切换）
-  ctx.globalAlpha = 1; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
-  ctx.strokeStyle = 'rgba(4, 8, 18, 0.92)'; ctx.lineWidth = 3.2;
-  const _txList = state.texts;
-  let lastTxSz = -1;
-  for (let pass = 0; pass < 2; pass++) {
-    for (let ti = 0, tn = _txList.length; ti < tn; ti++) {
-      const tx = _txList[ti];
-      if ((pass === 0) !== (tx.size <= 12)) continue;
-      if (Math.abs(tx.x - state.cam.x) > cullW || Math.abs(tx.y - state.cam.y) > cullH) continue;
-      if (tx.size !== lastTxSz) { ctx.font = `900 ${tx.size}px system-ui, sans-serif`; lastTxSz = tx.size; }
-      ctx.globalAlpha = clamp(tx.life * 2.1, 0, 1);
-      ctx.strokeText(tx.txt, tx.x, tx.y);
-      ctx.fillStyle = tx.color;
-      ctx.fillText(tx.txt, tx.x, tx.y);
-    }
+  // 12. 暴击与状态飘字置顶
+  ctx.globalAlpha = 1; ctx.strokeStyle = 'rgba(4, 8, 18, 0.92)'; ctx.lineWidth = 3.2;
+  lastTxSz = -1;
+  for (let ti = 0, tn = _txList.length; ti < tn; ti++) {
+    const tx = _txList[ti];
+    if (tx.size <= 12) continue;
+    if (Math.abs(tx.x - state.cam.x) > cullW || Math.abs(tx.y - state.cam.y) > cullH) continue;
+    if (tx.size !== lastTxSz) { ctx.font = `900 ${tx.size}px system-ui, sans-serif`; lastTxSz = tx.size; }
+    ctx.globalAlpha = clamp(tx.life * 2.1, 0, 1);
+    ctx.strokeText(tx.txt, tx.x, tx.y);
+    ctx.fillStyle = tx.color;
+    ctx.fillText(tx.txt, tx.x, tx.y);
   }
   ctx.globalAlpha = 1; ctx.restore();
 
@@ -13179,6 +13258,7 @@ function triggerDash() {
 function updatePlayer(dt) {
   const p = state.player;
   if (p.invuln > 0) p.invuln -= dt;
+  if (p._shdHitDampT > 0) p._shdHitDampT = Math.max(0, p._shdHitDampT - dt);
   if (p.dashTimer > 0) p.dashTimer = Math.max(0, p.dashTimer - dt * ((p._manaDrainUntil || 0) > state.time ? 0.78 : 1));
   if (p.chronoBuff > 0) { p.chronoBuff -= dt; if (p.chronoBuff <= 0) recalcPlayerStats(); }
   if (p.dashAsBuff > 0) { p.dashAsBuff -= dt; if (p.dashAsBuff <= 0) recalcPlayerStats(); }
@@ -13208,7 +13288,7 @@ function updatePlayer(dt) {
   const curseShdMult = 1 - (state.stageMods.healCut || 0) * 0.5;
   const _oocShd = (state.time - (p._lastHitTime || -99)) >= 2.5 ? 0.012 : 0;
   const shdRegenRate = (_oocShd + (aegisCnt >= 2 ? 0.020 : 0) + (p.stats.uniques.has('u_aegis_prism') ? 0.030 : 0) + (p.relics.aegisPrism ? 0.035 : 0) + diminishSum(nShdReg, 0.022, 0.74) + (p.stats.pCombos.has('pc_thorns_fortress') && lowV ? 0.035 : 0)) * aegisMult * (p.passives.berserkPulse && lowV ? 1.25 : 1) * endlessShdMult * curseShdMult;
-  if (shdRegenRate > 0 && !p.relics.speedDemon) p.shield = Math.min(p.stats.maxShield, p.shield + p.stats.maxShield * shdRegenRate * dt);
+  if (shdRegenRate > 0 && !p.relics.speedDemon) p.shield = Math.min(p.stats.maxShield, p.shield + p.stats.maxShield * shdRegenRate * (p._shdHitDampT > 0 ? 0.45 : 1) * dt);
   // 新套装与暗金周期特效
   if (aegisCnt >= 4) {
     p._aegisWaveCd = (p._aegisWaveCd || 0) - dt;
@@ -13556,8 +13636,8 @@ function updatePlayer(dt) {
   }
   // 自动化：自动合成融合神器（双Lv.8满足即合并腾出槽位）
   if (state.settings.autoFuse) {
-    const readyF = getFuseableCombos();
-    if (readyF.length) { for (const cb of readyF) fuseWeaponCombo(cb.id); }
+    const readyF = getFuseableCombos(true);
+    if (readyF.length) { fuseWeaponCombo(readyF[0].id); }
   }
 
   if (p.stats.uniques.has('u_standstill') || (p.stats.setCounts.orbital_siege || 0) >= 2) {
@@ -13714,7 +13794,7 @@ function updateHUD() {
       if (state.stage >= 21 && boss._adaptSrc) {
         const rem = Math.max(0, Math.ceil((boss._adaptNext || state.time) - state.time));
         _hudDisp('bAdD', D.bossAdapt, 'block');
-        _hudText('bAdT', D.bossAdapt, `🛡 自适应抗性：【${boss._adaptSrc}】-25% (${rem}s)`);
+        _hudText('bAdT', D.bossAdapt, `🛡 自适应抗性：【${boss._adaptSrc}】-15% (${rem}s)`);
       } else _hudDisp('bAdD', D.bossAdapt, 'none');
     }
   } else if (_hudVal.bAct !== 0) { _hudVal.bAct = 0; D.bWrap?.classList.remove('active'); }
@@ -13821,7 +13901,7 @@ function gameLoop(ts) {
             const scEl = document.getElementById('stageClearTxt');
             if (scEl) scEl.textContent = state.settings.skipMarket ? `BOSS已击溃！${sec}s 后跳过黑市选诅咒` : `BOSS已击溃！${sec}s 后自动进入黑市`;
           }
-          if (state.marketAutoTimer <= 0) { if (state.settings.skipMarket) { state.market.boughtConsumables = new Set(); state.market.bookCost = 50 + state.stage * 22; prepareNextStageMarketHooks(); refreshMarketItems(true, true); if (state.settings.autoMarketBuy) runMarketAutoPrep(true); if (state.settings.autoEnhanceAll) runAutoEnhanceAll(true); if (state.settings.autoMarketBuy && typeof equipAllVaultUpgrades === 'function' && (state.vaultGears?.length || 0) > 0) equipAllVaultUpgrades(); openCurseSelect(); } else openMarket(); }
+          if (state.marketAutoTimer <= 0) { if (state.settings.skipMarket) { state.market.boughtConsumables = new Set(); state.market.bookCost = 50 + state.stage * 22; prepareNextStageMarketHooks(); refreshMarketItems(true, true); if (state.settings.autoMarketBuy) runMarketAutoPrep(true); if (state.settings.autoEnhanceAll) runAutoEnhanceAll(true); if (state.settings.autoEquipVault && typeof equipAllVaultUpgrades === 'function' && (state.vaultGears?.length || 0) > 0) { const _eqCnt = equipAllVaultUpgrades(); if (_eqCnt > 0) pushAutoLog(`仓库自动换装 ${_eqCnt} 件`, '#6ef3c5'); } openCurseSelect(); } else openMarket(); }
         }
       }
       if (state.projectiles.length > 160) state.projectiles.length = 160;
@@ -13963,7 +14043,7 @@ function startGame(isResuming = false) {
   state.enemies = []; state.projectiles = []; state.enemyBullets = []; state.zones = [];
   state.beams = []; state.turrets = []; state.pickups = []; state.particles = []; state.texts = [];
   state.lootQueue = []; state.currentLoot = null; state.pendingLevelUps = 0; state._dmgDepth = 0; state._reactDepth = 0; state._statusDepth = 0; state.dmgBreakdown = {}; state.dmgWindow = {}; state.peakDps = 0; state._dmgPanelLastT = -99; state.deathLog = []; state.lastFatalHit = null;
-  state.spawnTimer = 0.2; state.eliteTimer = 14;
+  state.spawnTimer = 0.2; state.eliteTimer = 26;
 
   state.player = {
     x: 0, y: 0, vx: 0, vy: 0, r: 14, facing: 0,
@@ -14296,12 +14376,14 @@ function scoreChoiceForAutoPick(c) {
   if (c.type === 'new_w') {
     const isPlan = plannedWeapons.has(c.id);
     if (isPlan) sc += 1000;
-    const completes = GAME_DATA.COMBO_SKILLS.some(cb => cb.req.includes(c.id) && p.weapons[cb.req[0] === c.id ? cb.req[1] : cb.req[0]]);
+    const _wCbPool = planW.size > 0 ? GAME_DATA.COMBO_SKILLS.filter(cb => planW.has(cb.id)) : GAME_DATA.COMBO_SKILLS;
+    const completes = _wCbPool.some(cb => cb.req.includes(c.id) && p.weapons[cb.req[0] === c.id ? cb.req[1] : cb.req[0]]);
     if (completes) sc += isPlan ? 420 : (plannedOnlyNew && plannedWeapons.size > 0 ? 120 : 280);
     else sc += (plannedOnlyNew && plannedWeapons.size > 0 && !isPlan) ? 25 : 80;
   } else if (c.type === 'up_w') {
     const w = p.weapons[c.id];
-    const inPair = GAME_DATA.COMBO_SKILLS.some(cb => cb.req.includes(c.id) && p.weapons[cb.req[0]] && p.weapons[cb.req[1]] && !p.fusedWeapons[cb.id]);
+    const _wCbPoolU = planW.size > 0 ? GAME_DATA.COMBO_SKILLS.filter(cb => planW.has(cb.id)) : GAME_DATA.COMBO_SKILLS;
+    const inPair = _wCbPoolU.some(cb => cb.req.includes(c.id) && p.weapons[cb.req[0]] && p.weapons[cb.req[1]] && !p.fusedWeapons[cb.id]);
     if (plannedWeapons.has(c.id)) sc += (w && w.lv < 8 ? 920 : 640);
     else sc += 240;
     if (inPair && w && w.lv < 8) sc += 160;
@@ -14440,13 +14522,15 @@ function openLevelUpModal() {
     const planPSet = new Set(state.settings.plannedPassives || []), banPSet = new Set(state.settings.bannedPassives || []);
     for (const cb of GAME_DATA.COMBO_SKILLS) if ((state.settings.plannedWCombos || []).includes(cb.id)) { planWSet.add(cb.req[0]); planWSet.add(cb.req[1]); }
     for (const pc of GAME_DATA.PASSIVE_COMBOS) if ((state.settings.plannedPCombos || []).includes(pc.id)) { planPSet.add(pc.req[0]); planPSet.add(pc.req[1]); }
+    const _planWCbIds = new Set(state.settings.plannedWCombos || []);
+    const _planPCbIds = new Set(state.settings.plannedPCombos || []);
     const comboWantedW = new Set();
-    for (const cb of GAME_DATA.COMBO_SKILLS) {
+    for (const cb of (_planWCbIds.size > 0 ? GAME_DATA.COMBO_SKILLS.filter(x => _planWCbIds.has(x.id)) : GAME_DATA.COMBO_SKILLS)) {
       if (p.weapons[cb.req[0]] && !p.weapons[cb.req[1]] && !banWSet.has(cb.req[1])) comboWantedW.add(cb.req[1]);
       if (p.weapons[cb.req[1]] && !p.weapons[cb.req[0]] && !banWSet.has(cb.req[0])) comboWantedW.add(cb.req[0]);
     }
     const comboWantedP = new Set();
-    for (const pc of GAME_DATA.PASSIVE_COMBOS) {
+    for (const pc of (_planPCbIds.size > 0 ? GAME_DATA.PASSIVE_COMBOS.filter(x => _planPCbIds.has(x.id)) : GAME_DATA.PASSIVE_COMBOS)) {
       if (p.ownedPassives.has(pc.req[0]) && !p.ownedPassives.has(pc.req[1]) && !banPSet.has(pc.req[1])) comboWantedP.add(pc.req[1]);
       if (p.ownedPassives.has(pc.req[1]) && !p.ownedPassives.has(pc.req[0]) && !banPSet.has(pc.req[0])) comboWantedP.add(pc.req[0]);
     }
@@ -14711,7 +14795,7 @@ function openQuickFuseModal() {
     return `<div class="card evo-card" data-cbid="${cb.id}" style="border-color:${cb.color};">
       <div style="font-size:15px;font-weight:800;color:${cb.color};">★ ${cb.name}</div>
       <div class="tag-row"><span class="tag tag-red">终极神器</span><span class="tag tag-amber">释放1武器槽</span></div>
-      <div style="font-size:12px;color:#f4e6c8;">合成素材：${GAME_DATA.WEAPONS[cb.req[0]].name} Lv.10 + ${GAME_DATA.WEAPONS[cb.req[1]].name} Lv.10</div>
+      <div style="font-size:12px;color:#f4e6c8;">合成素材：${GAME_DATA.WEAPONS[cb.req[0]].name} Lv.8 + ${GAME_DATA.WEAPONS[cb.req[1]].name} Lv.8</div>
       <div style="font-size:12px;color:#6ef3c5;">${cb.desc}</div>
       <div style="margin-top:6px;padding-top:5px;border-top:1px dashed rgba(255,255,255,0.14);display:flex;flex-direction:column;gap:2px;">
         <div style="font-size:10px;color:var(--cyan);font-weight:700;">三阶觉醒分支预览（悬停/点击看详情）：</div>
@@ -14746,14 +14830,27 @@ function renderGearCardHtml(g, label, compareTo = null) {
     const dp = pwr - calcGearPower(compareTo);
     deltaBadges.push(dp >= 0 ? `<span class="tag tag-green">战力 +${dp}</span>` : `<span class="tag tag-red">战力 ${dp}</span>`);
   }
+  if (compareTo && compareTo.set && compareTo.set !== g.set && state.player && state.player.stats) {
+    const oldCnt = state.player.stats.setCounts[compareTo.set] || 0;
+    const afterOld = oldCnt - (compareTo.setWeight || 1);
+    for (const t of [6, 4, 2]) {
+      if (oldCnt >= t && afterOld < t) { deltaBadges.push(`<span class="tag tag-red">-拆${GAME_DATA.SETS[compareTo.set]?.name || ''}${t}件</span>`); break; }
+    }
+  }
   if (g.set && state.player && state.player.stats) {
     const curSetCnt = (state.player.stats.setCounts[g.set] || 0) - (compareTo && compareTo.set === g.set ? (compareTo.setWeight || 1) : 0);
     const nextSetCnt = curSetCnt + (g.setWeight || 1);
-    if ([2, 4, 6].includes(nextSetCnt) && nextSetCnt > curSetCnt) deltaBadges.push(`<span class="tag tag-amber">★凑齐${nextSetCnt}件套</span>`);
+    if ([2, 4, 6].includes(nextSetCnt) && nextSetCnt > curSetCnt) deltaBadges.push(`<span class="tag tag-amber">★凑齐${setObj ? setObj.name : ''}${nextSetCnt}件</span>`);
   }
   if (g.rarity === 'mythic' && g.uniqueId && (!state.sacrificedUniques || !state.sacrificedUniques.has(g.uniqueId))) {
     deltaBadges.push('<span class="tag tag-pink">★未收录暗金</span>');
   }
+  let mainDiffHtml = '';
+  if (compareTo && compareTo.mainStat === g.mainStat) {
+    const dv = val - getGearMainVal(compareTo);
+    if (dv !== 0) mainDiffHtml = ` <span class="${dv > 0 ? 'diff-up' : 'diff-dn'}">(${dv > 0 ? '+' : ''}${dv})</span>`;
+  }
+  const dispName = getGearDisplayName(g);
   return `
     <div class="card card-static" style="border-color:${r.color};">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -14761,11 +14858,11 @@ function renderGearCardHtml(g, label, compareTo = null) {
         <span class="tag" style="color:${r.color};border-color:${r.color};background:rgba(0,0,0,0.4);">${r.name}${g.level > 0 ? ' +' + g.level : ''}</span>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;">
-        <span style="font-size:14.5px;font-weight:800;color:${r.color};">${g.name}</span>
-        <span style="font-size:11.5px;font-weight:800;color:var(--amber);">战力 ${pwr}${pwrDiffHtml}</span>
+        <span style="font-size:14px;font-weight:800;color:${r.color};">${dispName}</span>
+        <span style="font-size:11.5px;font-weight:800;color:var(--amber);flex-shrink:0;">战力 ${pwr}${pwrDiffHtml}</span>
       </div>
       ${deltaBadges.length ? `<div class="loot-delta-row">${deltaBadges.join('')}</div>` : ''}
-      <div style="font-size:12.5px;font-weight:700;color:#fff;">主属性：${statLabel} +${val} <span style="color:var(--green);">(+${getGearMainPct(g)}%)</span></div>
+      <div style="font-size:12.5px;font-weight:700;color:#fff;">主属性：${statLabel} +${val}${mainDiffHtml} <span style="color:var(--green);">(+${getGearMainPct(g)}%)</span></div>
       <ul class="affix-list">
         ${g.affixes.map(a => `<li class="${a.kind === 'trigger' || a.kind === 'synergy' ? 'affix-trigger' : (a.kind === 'tag' ? 'affix-tag' : '')}">• ${a.text}</li>`).join('')}
         ${g.uniqueDesc ? `<li class="affix-unique">★ ${g.uniqueDesc}</li>` : ''}
@@ -14809,34 +14906,46 @@ function openNextLoot() {
     break;
   }
   if (!state.lootQueue.length) {
-    if ((state.pendingRelicPicks || 0) > 0) { state.pendingRelicPicks--; openRelicSelectModal(); }
-    else state.mode = 'play';
+    resumeNextPendingModal();
     return;
   }
   state.mode = 'modal';
   const g = state.lootQueue.shift();
   state.currentLoot = g;
-  const cur = state.player.equip[g.slot];
+  const _compatLootSlots = getActiveSlots().filter(sl => (sl.id === g.slot || sl.anySlot) && !(state.player.equip[sl.id]?.lockedSlot || state.player.equip[sl.id]?.fused));
+  state._lootTargetSlot = _compatLootSlots.some(sl => sl.id === g.slot) ? g.slot : (_compatLootSlots[0]?.id || g.slot);
+  const renderLootCompare = () => {
+    const targetSl = state._lootTargetSlot || g.slot;
+    const cur = state.player.equip[targetSl];
+    const activeSetsBar = Object.entries(state.player.stats.setCounts).map(([sid, cnt]) => {
+      const st = GAME_DATA.SETS[sid];
+      const delta = (g.set === sid ? 1 : 0) - (cur && cur.set === sid ? 1 : 0);
+      const dStr = delta > 0 ? ' (+1)' : (delta < 0 ? ' (-1)' : '');
+      return `<span class="tag" data-tip="${st.p2} | ${st.p4} | ${st.p6}" style="color:${st.color};border-color:${st.color};">${st.name} ${cnt}/6${dStr}</span>`;
+    }).join('') || '<span style="font-size:11px;color:var(--muted);">当前暂无套装件数</span>';
+    const slotPickHtml = _compatLootSlots.length > 1
+      ? `<div style="grid-column:1/-1;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:11px;color:var(--amber);font-weight:700;">装备目标槽位:</span>${_compatLootSlots.map(sl => `<button class="pill-opt loot-sl-btn ${sl.id === targetSl ? 'active' : ''}" data-sl="${sl.id}">${sl.name}${state.player.equip[sl.id] ? '' : '(空)'}</button>`).join('')}</div>`
+      : '';
+    document.getElementById('lootCompareBody').innerHTML = slotPickHtml
+      + `<div style="grid-column:1/-1;display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:rgba(10,16,30,0.8);padding:6px 10px;border-radius:6px;border:1px solid rgba(196, 149, 255,0.25);"><span style="font-size:11px;color:#deb0ff;font-weight:700;">已激活套装:</span>${activeSetsBar}</div>`
+      + renderGearCardHtml(cur, `当前装备(${getActiveSlots().find(s => s.id === targetSl)?.name || targetSl})`)
+      + renderGearCardHtml(g, '新掉落装备', cur);
+    document.querySelectorAll('.loot-sl-btn').forEach(b => { b.onclick = () => { state._lootTargetSlot = b.dataset.sl; renderLootCompare(); }; });
+  };
   document.getElementById('lootQueueCount').textContent = state.lootQueue.length ? `队列还剩 ${state.lootQueue.length} 件` : '1 件待处理';
-  const activeSetsBar = Object.entries(state.player.stats.setCounts).map(([sid, cnt]) => {
-    const st = GAME_DATA.SETS[sid];
-    const delta = (g.set === sid ? 1 : 0) - (cur && cur.set === sid ? 1 : 0);
-    const dStr = delta > 0 ? ' (+1)' : (delta < 0 ? ' (-1)' : '');
-    return `<span class="tag" data-tip="${st.p2} | ${st.p4} | ${st.p6}" style="color:${st.color};border-color:${st.color};">${st.name} ${cnt}/6${dStr}</span>`;
-  }).join('') || '<span style="font-size:11px;color:var(--muted);">当前暂无套装件数</span>';
-  document.getElementById('lootCompareBody').innerHTML = `<div style="grid-column:1/-1;display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:rgba(10,16,30,0.8);padding:6px 10px;border-radius:6px;border:1px solid rgba(196, 149, 255,0.25);"><span style="font-size:11px;color:#deb0ff;font-weight:700;">已激活套装:</span>${activeSetsBar}</div>` + renderGearCardHtml(cur, '当前装备') + renderGearCardHtml(g, '新掉落装备', cur);
+  renderLootCompare();
   document.getElementById('btnLootSalvage').textContent = `分解 (+¥${g.salvage})`;
   const sacBtn = document.getElementById('btnLootSacrifice');
   if (sacBtn) {
     if (g.rarity === 'mythic' && g.uniqueId) {
       const dup = state.sacrificedUniques && state.sacrificedUniques.has(g.uniqueId);
       sacBtn.style.display = 'inline-flex';
-      sacBtn.textContent = dup ? '重复献祭(+15碎片)' : '献祭入图鉴(永久光环)';
+      sacBtn.textContent = dup ? '重复献祭(+碎片)' : '献祭入图鉴(永久光环)';
     } else sacBtn.style.display = 'none';
   }
   const extraBtn = document.getElementById('btnLootEquipExtra');
   const freeExtra = getActiveSlots().filter(sl => sl.anySlot && !state.player.equip[sl.id]);
-  if (freeExtra.length) { extraBtn.style.display = 'inline-flex'; extraBtn.textContent = `锁入${freeExtra[0].name}(不可换)`; } else { extraBtn.style.display = 'none'; }
+  if (freeExtra.length) { extraBtn.style.display = 'inline-flex'; extraBtn.textContent = `装入${freeExtra[0].name}`; } else { extraBtn.style.display = 'none'; }
   syncAutoSalvageButtons();
   document.getElementById('lootModal').classList.add('show');
 }
@@ -14845,12 +14954,13 @@ function handleLootAction(equipIt, targetSlotOverride = null) {
   const g = state.currentLoot;
   if (!g) return;
   if (equipIt) {
-    const targetSlot = targetSlotOverride || g.slot;
+    const targetSlot = targetSlotOverride || state._lootTargetSlot || g.slot;
     const old = state.player.equip[targetSlot];
+    if (old && (old.lockedSlot || old.fused)) { toast('该槽位为终极融合锁定槽，不可直接覆盖', '#ff6b98'); return; }
     if (old) state.gold += old.salvage;
     state.player.equip[targetSlot] = g;
     recalcPlayerStats();
-    toast(`已装备 ${g.name}` + (old ? `（旧装自动分解+¥${old.salvage}）` : ''), GAME_DATA.RARITIES[g.rarity].color);
+    toast(`已装备 ${getGearDisplayName(g)}` + (old ? `（旧装自动分解+¥${old.salvage}）` : ''), GAME_DATA.RARITIES[g.rarity].color);
   } else {
     state.gold += g.salvage;
     toast(`已分解获得 ¥${g.salvage}`, '#ffd56b');
@@ -14858,10 +14968,7 @@ function handleLootAction(equipIt, targetSlotOverride = null) {
   state.currentLoot = null;
   document.getElementById('lootModal').classList.remove('show');
   updateHUD();
-  if (state.pendingLevelUps > 0) { state.pendingLevelUps--; openLevelUpModal(); }
-  else if (state.lootQueue.length > 0) openNextLoot();
-  else if ((state.pendingRelicPicks || 0) > 0) { state.pendingRelicPicks--; openRelicSelectModal(); }
-  else state.mode = 'play';
+  resumeNextPendingModal();
 }
 
 /* ---------------- 黑市系统（固定盲盒价 + 随关卡递增暗金概率） ---------------- */
@@ -15029,7 +15136,7 @@ function runMarketAutoPrep(silent = false) {
   if (opts.books) {
     const effBookDisc = Math.max(0.72, Math.min(disc, state.stageMods.bookDiscount || 1));
     let bkCnt = 0;
-    for (let bi = 0; bi < 5; bi++) {
+    for (let bi = 0; bi < 20; bi++) {
       const bCost = Math.round(state.market.bookCost * effBookDisc);
       if (state.gold - bCost < reserve) break;
       state.gold -= bCost; state.market.bookCost += 20;
@@ -15366,7 +15473,7 @@ function renderMarket() {
       const mythicHint = g.rarity === 'mythic' ? ` <span style="font-size:10px;color:#ff758f;">(词条 ${g.affixes.length}/7)</span>` : '';
       return `<div class="card card-static" style="border-color:${r.color};">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <b style="color:${r.color};font-size:14px;">${g.name} +${g.level}${mythicHint}</b>
+          <b style="color:${r.color};font-size:14px;">${getGearDisplayName(g)} +${g.level}${mythicHint}</b>
           <span style="font-size:11px;color:var(--amber);">战力 ${calcGearPower(g)}</span>
         </div>
         ${(() => {
@@ -15411,7 +15518,7 @@ function renderMarket() {
         done++;
       }
       if (!done) return toast('金币不足！', '#ff6b98');
-      toast(`${g.name} 连续强化 +${done} → 当前 +${g.level}！`, '#6ef3c5');
+      toast(`${getGearDisplayName(g)} 连续强化 +${done} → 当前 +${g.level}！`, '#6ef3c5');
       renderMarket();
     };
     document.getElementById('mkEnhanceAllBtn')?.addEventListener('click', () => { runAutoEnhanceAll(false); renderMarket(); });
@@ -15436,7 +15543,7 @@ function renderMarket() {
         }
         g.affixes = newAffixes;
         recalcPlayerStats();
-        toast(`${g.name} 洗练完成（保留 ${locks} 条锁定词条）！`, '#c77dff');
+        toast(`${getGearDisplayName(g)} 洗练完成（保留 ${locks} 条锁定词条）！`, '#c77dff');
         renderMarket();
       };
     });
@@ -15460,7 +15567,7 @@ function renderMarket() {
           g.affixes.push(generateAffix(newCfg, Math.max(state.stage, g.stageFound || 1), used));
         }
         recalcPlayerStats();
-        toast(`${g.name} 已升阶为【${newCfg.name}】！`, newCfg.color);
+        toast(`${getGearDisplayName(g)} 已升阶为【${newCfg.name}】！`, newCfg.color);
         renderMarket();
       };
     });
@@ -15473,7 +15580,7 @@ function renderMarket() {
         g.infuseLv = (g.infuseLv || 0) + 1;
         g.mainVal += (g.mainStat === 'maxHp' ? 12 : 2);
         recalcPlayerStats();
-        toast(`扩展槽注能成功！${g.name} 主属性永久提升！`, '#7dd3fc');
+        toast(`扩展槽注能成功！${getGearDisplayName(g)} 主属性永久提升！`, '#7dd3fc');
         renderMarket();
       };
     });
@@ -15652,16 +15759,28 @@ function renderMarket() {
       }
       document.getElementById('marketGold').textContent = `¥${state.gold}`;
       const res = document.getElementById('gambleResult');
-      res.innerHTML = bonusRelicHtml + `<div class="grid-2">${renderGearCardHtml(state.player.equip[g.slot], '当前装备')}${renderGearCardHtml(g, '盲盒开出', state.player.equip[g.slot])}</div>
-        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
-          <button id="gbSalv" class="btn btn-amber btn-sm">分解 (+¥${g.salvage})</button>
-          <button id="gbEq" class="btn btn-primary btn-sm">一键装备</button>
-        </div>`;
-      document.getElementById('gbEq').onclick = () => {
-        const old = state.player.equip[g.slot]; if (old) state.gold += old.salvage;
-        state.player.equip[g.slot] = g; recalcPlayerStats(); toast(`已装备 ${g.name}！`, GAME_DATA.RARITIES[g.rarity].color); renderMarket();
+      const _gbSlots = getActiveSlots().filter(sl => (sl.id === g.slot || sl.anySlot) && !(state.player.equip[sl.id]?.lockedSlot || state.player.equip[sl.id]?.fused));
+      let _gbTarget = _gbSlots.some(sl => sl.id === g.slot) ? g.slot : (_gbSlots[0]?.id || g.slot);
+      const renderGb = () => {
+        const curG = state.player.equip[_gbTarget];
+        const slBar = _gbSlots.length > 1 ? `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;"><span style="font-size:11px;color:var(--amber);font-weight:700;">目标槽位:</span>${_gbSlots.map(sl => `<button class="pill-opt gb-sl-btn ${sl.id === _gbTarget ? 'active' : ''}" data-sl="${sl.id}">${sl.name}${state.player.equip[sl.id] ? '' : '(空)'}</button>`).join('')}</div>` : '';
+        res.innerHTML = bonusRelicHtml + slBar + `<div class="grid-2">${renderGearCardHtml(curG, '当前装备')}${renderGearCardHtml(g, '盲盒开出', curG)}</div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
+            <button id="gbVault" class="btn btn-sm">存入仓库</button>
+            <button id="gbSalv" class="btn btn-amber btn-sm">分解 (+¥${g.salvage})</button>
+            <button id="gbEq" class="btn btn-primary btn-sm">一键装备</button>
+          </div>`;
+        res.querySelectorAll('.gb-sl-btn').forEach(b => { b.onclick = () => { _gbTarget = b.dataset.sl; renderGb(); }; });
+        document.getElementById('gbEq').onclick = () => {
+          const old = state.player.equip[_gbTarget];
+          if (old && (old.lockedSlot || old.fused)) { toast('该槽位已锁定融合，不可覆盖', '#ff6b98'); return; }
+          if (old) state.gold += old.salvage;
+          state.player.equip[_gbTarget] = g; recalcPlayerStats(); toast(`已装备 ${getGearDisplayName(g)}！`, GAME_DATA.RARITIES[g.rarity].color); renderMarket();
+        };
+        document.getElementById('gbVault').onclick = () => { autoStoreGearToVault(g, false); renderMarket(); };
+        document.getElementById('gbSalv').onclick = () => { state.gold += g.salvage; toast(`分解+¥${g.salvage}`, '#ffd56b'); renderMarket(); };
       };
-      document.getElementById('gbSalv').onclick = () => { state.gold += g.salvage; toast(`分解+¥${g.salvage}`, '#ffd56b'); renderMarket(); };
+      renderGb();
       bindMiracle();
     };
   }
@@ -15814,7 +15933,8 @@ function confirmCursesAndStartNext(forceAll = false) {
     }
   }
   state.pickups = [];
-  state.enemies = []; state.enemyBullets = []; state.zones = []; state.beams = []; state.projectiles = []; state.activeChallenges = []; state.activeBoss = null; state.spawnTimer = 0.2; state.eliteTimer = 12; state.stageWeakenMult = 1;
+  const _carryCh = (state.activeChallenges || []).filter(ch => ch && (ch.id === 'ch_blood_altar' || ch.id === 'ch_overdrive_rift') && ch.timer > 0);
+  state.enemies = []; state.enemyBullets = []; state.zones = []; state.beams = []; state.projectiles = []; state.activeChallenges = _carryCh; state.activeBoss = null; state.spawnTimer = 0.2; state.eliteTimer = 14; state.stageWeakenMult = 1;
   if (!state.player.relics.glassCannon && !state.player.relics.bloodOath) healPlayer(state.player.stats.maxHp * 0.35);
   state.player.shield = Math.max(state.player.shield, Math.round((state.player.stats.maxShield || 100) * 0.5));
   state.player.stageBuff = { ...state.player.nextStageBuff };
@@ -15859,7 +15979,10 @@ function getVaultUpgradeSuggestions() {
         if (cur.set && cur.set !== vg.set) {
           const sc0 = simSets[cur.set] || 0;
           const sc1 = sc0 - (cur.setWeight || 1);
-          if ((sc0 >= 6 && sc1 < 6) || (sc0 >= 4 && sc1 < 4) || (sc0 >= 2 && sc1 < 2)) breaksSetOrUnique = true;
+          const n0 = vg.set ? (simSets[vg.set] || 0) : 0;
+          const n1 = vg.set ? (n0 + (vg.setWeight || 1)) : 0;
+          const activatesNew = [2, 4, 6].some(t => n0 < t && n1 >= t);
+          if (((sc0 >= 6 && sc1 < 6) || (sc0 >= 4 && sc1 < 4) || (sc0 >= 2 && sc1 < 2)) && !activatesNew) breaksSetOrUnique = true;
         }
         if (cur.uniqueId && cur.uniqueId !== vg.uniqueId && (state.settings.keepUniqueIds || []).includes(cur.uniqueId)) breaksSetOrUnique = true;
       }
@@ -15967,12 +16090,16 @@ function renderPauseBuildPanel() {
         <button class="pill-opt ps-autorel ${(state.settings.autoPickRelic || 'planned') !== 'off' ? 'active' : ''}">自动选秘宝:${({off:'关',planned:'仅预设',auto:'全自动'})[state.settings.autoPickRelic || 'planned'] || '仅预设'}</button>
         <button class="pill-opt ps-autod ${state.settings.autoDash ? 'active' : ''}">自动冲刺:${state.settings.autoDash ? '开' : '关'}</button>
         <button class="pill-opt ps-autof ${state.settings.autoFuse ? 'active' : ''}">自动融合神器:${state.settings.autoFuse ? '开' : '关'}</button>
+        <button class="pill-opt ps-autofb ${state.settings.autoFusionBreak ? 'active' : ''}">自动神器突破:${state.settings.autoFusionBreak ? '开' : '关'}</button>
+        <button class="pill-opt ps-autora ${state.settings.autoRealmAscend !== false ? 'active' : ''}">自动境界渡劫:${state.settings.autoRealmAscend !== false ? '开' : '关'}</button>
+        <button class="pill-opt ps-autoeqv ${state.settings.autoEquipVault ? 'active' : ''}">仓库自动换装:${state.settings.autoEquipVault ? '开' : '关'}</button>
         <button class="pill-opt ps-automk ${state.settings.autoMarketBuy ? 'active' : ''}">自动一键采购:${state.settings.autoMarketBuy ? '开' : '关'}</button>
         <button class="pill-opt ps-autoenh ${state.settings.autoEnhanceAll ? 'active' : ''}">自动全装强化:${state.settings.autoEnhanceAll ? '开' : '关'}</button>
         <button class="pill-opt ps-enhcap ${(state.settings.autoEnhanceCap ?? 10) > 0 ? 'active' : ''}">强化上限:${formatEnhanceCap(state.settings.autoEnhanceCap ?? 10)}</button>
+        <button class="pill-opt ps-tac ${state.settings.tacticalClarity ? 'active' : ''}">竞技降噪:${state.settings.tacticalClarity ? '开' : '关'}</button>
         <button class="pill-opt ps-sfx ${state.settings.sfxOn !== false ? 'active' : ''}">合成音效:${state.settings.sfxOn !== false ? '开' : '关'}</button>
         <button class="pill-opt ps-tel ${state.settings.telemetryOn !== false ? 'active' : ''}">数据回传:${state.settings.telemetryOn !== false ? '开' : '关'}</button>
-        <button class="pill-opt ps-exp">导出存档码</button><button class="pill-opt ps-exp-file">下载存档文件</button>
+        <button class="pill-opt ps-exp">导出存档码</button><button class="pill-opt ps-exp-file">下载存档文件</button><button class="pill-opt ps-bcode-exp">复制构筑码</button><button class="pill-opt ps-bcode-imp">导入构筑码</button>
       </div>
     </div>
     <div class="setting-row">
@@ -15987,6 +16114,39 @@ function renderPauseBuildPanel() {
     b.onclick = () => { state.settings.autoSalvage = b.dataset.mode; saveSettings(); sweepAutoSalvageFloor(); renderPauseBuildPanel(); };
   });
   document.querySelectorAll('.ps-skipm').forEach(b => { b.onclick = () => { state.settings.skipMarket = !state.settings.skipMarket; saveSettings(); renderPauseBuildPanel(); }; });
+  document.querySelectorAll('.ps-autofb').forEach(b => { b.onclick = () => { state.settings.autoFusionBreak = !state.settings.autoFusionBreak; saveSettings(); renderPauseBuildPanel(); }; });
+  document.querySelectorAll('.ps-autora').forEach(b => { b.onclick = () => { state.settings.autoRealmAscend = state.settings.autoRealmAscend === false ? true : false; saveSettings(); renderPauseBuildPanel(); }; });
+  document.querySelectorAll('.ps-autoeqv').forEach(b => { b.onclick = () => { state.settings.autoEquipVault = !state.settings.autoEquipVault; saveSettings(); renderPauseBuildPanel(); }; });
+  document.querySelectorAll('.ps-tac').forEach(b => { b.onclick = () => { state.settings.tacticalClarity = !state.settings.tacticalClarity; saveSettings(); renderPauseBuildPanel(); }; });
+  document.querySelectorAll('.ps-bcode-exp').forEach(b => { b.onclick = () => {
+    const s = state.settings || {};
+    const pack = { v: 1, pw: s.plannedWeapons||[], bw: s.bannedWeapons||[], pp: s.plannedPassives||[], bp: s.bannedPassives||[], pr: s.plannedRelics||[], br: s.bannedRelics||[], pwc: s.plannedWCombos||[], ppc: s.plannedPCombos||[], prc: s.plannedRCombos||[], evo: s.weaponEvoPresets||{}, fbr: s.fusionBranchPresets||{}, ks: s.keepSetIds||[], ku: s.keepUniqueIds||[] };
+    const code = 'OVB1:' + btoa(unescape(encodeURIComponent(JSON.stringify(pack))));
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(code).then(() => toast(`📋 已复制轻量构筑码 (${code.length}字符)`, '#6ef3c5')).catch(() => prompt('复制下方构筑码：', code));
+    else prompt('复制下方构筑码：', code);
+  }; });
+  document.querySelectorAll('.ps-bcode-imp').forEach(b => { b.onclick = () => {
+    const raw = prompt('粘贴 OVB1: 开头的轻量构筑码（仅导入预设与黑名单，不覆盖存档与装备）：');
+    if (!raw || !raw.trim().startsWith('OVB1:')) return;
+    try {
+      const pack = JSON.parse(decodeURIComponent(escape(atob(raw.trim().slice(5)))));
+      const s = state.settings;
+      if (Array.isArray(pack.pw)) s.plannedWeapons = pack.pw;
+      if (Array.isArray(pack.bw)) s.bannedWeapons = pack.bw;
+      if (Array.isArray(pack.pp)) s.plannedPassives = pack.pp;
+      if (Array.isArray(pack.bp)) s.bannedPassives = pack.bp;
+      if (Array.isArray(pack.pr)) s.plannedRelics = pack.pr;
+      if (Array.isArray(pack.br)) s.bannedRelics = pack.br;
+      if (Array.isArray(pack.pwc)) s.plannedWCombos = pack.pwc;
+      if (Array.isArray(pack.ppc)) s.plannedPCombos = pack.ppc;
+      if (Array.isArray(pack.prc)) s.plannedRCombos = pack.prc;
+      if (pack.evo && typeof pack.evo === 'object') s.weaponEvoPresets = pack.evo;
+      if (pack.fbr && typeof pack.fbr === 'object') s.fusionBranchPresets = pack.fbr;
+      if (Array.isArray(pack.ks)) s.keepSetIds = pack.ks;
+      if (Array.isArray(pack.ku)) s.keepUniqueIds = pack.ku;
+      saveSettings(); renderPauseBuildPanel(); toast('📥 构筑预设导入成功！', '#6ef3c5');
+    } catch { toast('构筑码格式无效', '#ff6b98'); }
+  }; });
   document.querySelectorAll('.ps-fuse').forEach(b => { b.onclick = () => { state.settings.allowSetFusion = !state.settings.allowSetFusion; saveSettings(); renderPauseBuildPanel(); }; });
   document.querySelectorAll('.ps-autoc').forEach(b => { b.onclick = () => {
     const modes = ['off', 'adaptive', 'all'];
@@ -16063,48 +16223,62 @@ function renderBuildHtml() {
         ${triggers.length ? `<div class="tag-row" style="margin-top:6px;">${triggers.map(t => `<span class="tag tag-green">${t}</span>`).join('')}</div>` : ''}
       </div>
     </div>
-    <div class="grid-4">${getActiveSlots().map(sl => renderGearCardHtml(p.equip[sl.id], sl.name)).join('')}</div>
+    <div class="grid-4">${getActiveSlots().map(sl => `<div class="eq-slot-pick" data-sl="${sl.id}" style="cursor:pointer;border-radius:12px;${state._vaultCmpSlot === sl.id ? 'outline:2px solid var(--amber);' : ''}" title="点击选中此槽位筛选仓库装备">${renderGearCardHtml(p.equip[sl.id], sl.name + (p.equip[sl.id]?.fused || p.equip[sl.id]?.lockedSlot ? ' 🔒融合锁定' : ' · 点选换装'))}</div>`).join('')}</div>
     ${(() => {
       const vault = state.vaultGears || [];
       if (!vault.length) return '';
-      const vIdx = clamp(state._vaultCmpIdx || 0, 0, vault.length - 1);
+      const vFilter = state._vaultFilter || 'all';
+      const vSort = state._vaultSort || 'power';
+      let indexed = vault.map((g, i) => ({ g, i, pwr: calcGearPower(g) }));
+      if (vFilter !== 'all') indexed = indexed.filter(x => x.g.slot === vFilter);
+      indexed.sort((a, b) => vSort === 'stage' ? ((b.g.stageFound || 0) - (a.g.stageFound || 0) || b.pwr - a.pwr) : (b.pwr - a.pwr));
+      const vIdx = indexed.some(x => x.i === state._vaultCmpIdx) ? state._vaultCmpIdx : (indexed[0]?.i ?? 0);
       state._vaultCmpIdx = vIdx;
       const vg = vault[vIdx];
-      const compatSlots = getActiveSlots().filter(sl => sl.anySlot || sl.id === vg.slot);
-      if (!compatSlots.some(sl => sl.id === state._vaultCmpSlot)) state._vaultCmpSlot = compatSlots[0]?.id || vg.slot;
+      const compatSlots = vg ? getActiveSlots().filter(sl => (sl.anySlot || sl.id === vg.slot) && !(p.equip[sl.id]?.lockedSlot || p.equip[sl.id]?.fused)) : [];
+      if (vg && !compatSlots.some(sl => sl.id === state._vaultCmpSlot)) state._vaultCmpSlot = compatSlots[0]?.id || vg.slot;
       const targetSlot = state._vaultCmpSlot;
       const cur = p.equip[targetSlot];
       const warns = [];
-      if (cur && cur.set && cur.set !== vg.set) {
+      if (vg && cur && cur.set && cur.set !== vg.set) {
         const sc0 = s.setCounts[cur.set] || 0;
         const sc1 = sc0 - (cur.setWeight || 1);
         for (const t of [6, 4, 2]) {
           if (sc0 >= t && sc1 < t) { warns.push(`⚠ 替换将破坏【${GAME_DATA.SETS[cur.set]?.name || cur.set}】${t}件套效果`); break; }
         }
       }
-      if (cur && cur.uniqueId && cur.uniqueId !== vg.uniqueId) {
-        warns.push(`⚠ 替换将失去暗金特效：${cur.name}`);
+      if (vg && cur && cur.uniqueId && cur.uniqueId !== vg.uniqueId) {
+        warns.push(`⚠ 替换将失去暗金特效：${getGearDisplayName(cur)}`);
       }
+      const filterOpts = [{ id: 'all', t: '全部' }, { id: 'core', t: '核心' }, { id: 'chip', t: '芯片' }, { id: 'engine', t: '引擎' }, { id: 'armor', t: '护甲' }];
       return `
-        <div class="card card-static" style="margin-top:12px;border-color:var(--amber);">
+        <div id="vaultCompareAnchor" class="card card-static" style="margin-top:12px;border-color:var(--amber);">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-            <b style="color:var(--amber);">📦 仓库装备更换前后对比（共 ${vault.length}/${VAULT_CAP} 件）</b>
+            <b style="color:var(--amber);">📦 仓库装备更换前后对比（${indexed.length}/${vault.length} · 上限 ${VAULT_CAP}）</b>
             <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
-              <span style="font-size:11px;color:var(--muted);">目标槽位:</span>
-              ${compatSlots.map(sl => `<button class="pill-opt vc-slot-btn ${sl.id === targetSlot ? 'active' : ''}" data-sl="${sl.id}">${sl.name}</button>`).join('')}
+              ${filterOpts.map(f => `<button class="pill-opt vc-flt-btn ${vFilter === f.id ? 'active' : ''}" data-flt="${f.id}">${f.t}</button>`).join('')}
+              <button class="pill-opt vc-sort-btn active" data-sort="${vSort === 'power' ? 'stage' : 'power'}">${vSort === 'power' ? '排序:战力↓' : '排序:关卡↓'}</button>
+              <button id="btnVaultDedupe" class="pill-opt" style="border-color:var(--pink);color:var(--pink);">🧹 清理重复暗金</button>
             </div>
           </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-bottom:6px;">
+            <span style="font-size:11px;color:var(--muted);">目标槽位:</span>
+            ${compatSlots.map(sl => `<button class="pill-opt vc-slot-btn ${sl.id === targetSlot ? 'active' : ''}" data-sl="${sl.id}">${sl.name}</button>`).join('')}
+          </div>
           <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;">
-            ${vault.map((g, i) => `<button class="pill-opt vc-item-btn ${i === vIdx ? 'active' : ''}" data-vi="${i}" style="border-color:${GAME_DATA.RARITIES[g.rarity]?.color || '#888'}88;">${g.name}${g.level > 0 ? ' +' + g.level : ''} (${g.slotName})</button>`).join('')}
+            ${indexed.map(({ g, i }) => `<button class="pill-opt vc-item-btn ${i === vIdx ? 'active' : ''}" data-vi="${i}" style="border-color:${GAME_DATA.RARITIES[g.rarity]?.color || '#888'}88;">${g.vaultLocked ? '🔒' : ''}${getGearDisplayName(g)}${g.level > 0 ? ' +' + g.level : ''} (${g.slotName})</button>`).join('') || '<span style="font-size:12px;color:var(--muted);">该筛选条件下暂无仓库装备</span>'}
           </div>
           ${warns.length ? `<div style="margin-bottom:8px;padding:5px 8px;border-radius:6px;background:rgba(255, 107, 152,0.14);border:1px solid rgba(255, 107, 152,0.45);font-size:11.5px;color:#ff9aa8;">${warns.join(' ｜ ')}</div>` : ''}
-          <div class="grid-2" style="margin-bottom:8px;">
+          ${vg ? `<div class="grid-2" style="margin-bottom:8px;">
             ${renderGearCardHtml(cur, '当前穿戴')}
             ${renderGearCardHtml(vg, '仓库备选', cur)}
           </div>
           <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+            <button id="btnVaultLockToggle" class="btn btn-sm">${vg.vaultLocked ? '🔓 取消锁定' : '🔒 锁定防淘汰'}</button>
+            ${vg.rarity === 'mythic' && vg.uniqueId ? '<button id="btnVaultSacOne" class="btn btn-sm" style="border-color:var(--pink);color:var(--pink);">★ 就地献祭</button>' : ''}
+            <button id="btnVaultSalvOne" class="btn btn-sm">🗑 分解 (+¥${vg.salvage})</button>
             <button id="btnVaultSwapConfirm" class="btn btn-amber btn-sm">⇄ 确认换装（旧装安全入库）</button>
-          </div>
+          </div>` : ''}
         </div>`;
     })()}
   `;
@@ -16636,7 +16810,10 @@ function getMetaUpgradeCost(u, lv) {
   const expFrom = u.expFrom !== undefined ? u.expFrom : 15;
   if (lv < expFrom) return Math.round(u.baseCost + lv * u.step);
   const anchor = u.baseCost + expFrom * u.step;
-  return Math.min(1e15, Math.round(anchor * Math.pow(u.growth || 1.16, Math.min(80, lv - expFrom))));
+  const hi = Math.max(0, lv - 30);
+  const mid = Math.min(Math.max(0, lv - expFrom), Math.max(0, 30 - expFrom));
+  const baseGrowth = u.growth || 1.16;
+  return Math.min(1e12, Math.round(anchor * Math.pow(baseGrowth, mid) * Math.pow(Math.min(1.07, baseGrowth), Math.min(70, hi))));
 }
 
 function renderMetaModal() {
@@ -16733,10 +16910,65 @@ function openBuildModal() {
     document.getElementById('buildBody').innerHTML = `<div style="color:#ff5964;padding:12px;">渲染异常已自动拦截：${e.message}</div>`;
   }
   document.querySelectorAll('.fuse-now-btn').forEach(b => { b.onclick = () => { fuseWeaponCombo(b.dataset.cbid); openBuildModal(); }; });
+  const _prevScroll = ov.classList.contains('show') ? ov.scrollTop : 0;
   if (state.buildTab === 'codex') bindCodexControls();
   else {
+    document.querySelectorAll('.eq-slot-pick').forEach(el => {
+      el.onclick = () => {
+        const sl = el.dataset.sl;
+        state._vaultCmpSlot = sl;
+        const slotMeta = getActiveSlots().find(x => x.id === sl);
+        state._vaultFilter = (slotMeta && !slotMeta.anySlot) ? sl : 'all';
+        openBuildModal();
+        document.getElementById('vaultCompareAnchor')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      };
+    });
+    document.querySelectorAll('.vc-flt-btn').forEach(b => { b.onclick = () => { state._vaultFilter = b.dataset.flt; openBuildModal(); }; });
+    document.querySelectorAll('.vc-sort-btn').forEach(b => { b.onclick = () => { state._vaultSort = b.dataset.sort; openBuildModal(); }; });
     document.querySelectorAll('.vc-item-btn').forEach(b => { b.onclick = () => { state._vaultCmpIdx = +b.dataset.vi; openBuildModal(); }; });
     document.querySelectorAll('.vc-slot-btn').forEach(b => { b.onclick = () => { state._vaultCmpSlot = b.dataset.sl; openBuildModal(); }; });
+    document.getElementById('btnVaultLockToggle')?.addEventListener('click', () => {
+      const vg = (state.vaultGears || [])[state._vaultCmpIdx || 0];
+      if (!vg) return;
+      vg.vaultLocked = !vg.vaultLocked; saveRunState(); openBuildModal();
+    });
+    document.getElementById('btnVaultSacOne')?.addEventListener('click', () => {
+      const vault = state.vaultGears || [], vi = state._vaultCmpIdx || 0, vg = vault[vi];
+      if (!vg || vg.rarity !== 'mythic') return;
+      if (vg.vaultLocked) { toast('该装备已锁定，请先取消锁定', '#ffd56b'); return; }
+      vault.splice(vi, 1); autoSacrificeMythic(vg, null, null, false);
+      state._vaultCmpIdx = Math.max(0, Math.min(vi, vault.length - 1));
+      saveRunState(); openBuildModal();
+    });
+    document.getElementById('btnVaultSalvOne')?.addEventListener('click', () => {
+      const vault = state.vaultGears || [], vi = state._vaultCmpIdx || 0, vg = vault[vi];
+      if (!vg) return;
+      if (vg.vaultLocked) { toast('该装备已锁定，请先取消锁定', '#ffd56b'); return; }
+      vault.splice(vi, 1); state.gold += vg.salvage;
+      toast(`已分解 ${getGearDisplayName(vg)} +¥${vg.salvage}`, '#ffd56b');
+      state._vaultCmpIdx = Math.max(0, Math.min(vi, vault.length - 1));
+      saveRunState(); openBuildModal();
+    });
+    document.getElementById('btnVaultDedupe')?.addEventListener('click', () => {
+      const vault = state.vaultGears || [];
+      const bestMap = new Map();
+      for (const g of vault) {
+        if (g.rarity === 'mythic' && g.uniqueId) {
+          const prev = bestMap.get(g.uniqueId);
+          if (!prev || calcGearPower(g) > calcGearPower(prev)) bestMap.set(g.uniqueId, g);
+        }
+      }
+      let cnt = 0;
+      for (let i = vault.length - 1; i >= 0; i--) {
+        const g = vault[i];
+        if (g.vaultLocked) continue;
+        if (g.rarity === 'mythic' && g.uniqueId && bestMap.get(g.uniqueId) !== g) {
+          vault.splice(i, 1); autoSacrificeMythic(g, null, null, true); cnt++;
+        }
+      }
+      toast(cnt > 0 ? `🧹 已清理 ${cnt} 件重复低战力暗金（自动献祭返还碎片）` : '仓库中暂无未锁定的重复暗金', cnt > 0 ? '#6ef3c5' : '#ffd56b');
+      if (cnt > 0) { saveRunState(); openBuildModal(); }
+    });
     document.getElementById('btnVaultSwapConfirm')?.addEventListener('click', () => {
       const vault = state.vaultGears || [];
       const vi = state._vaultCmpIdx || 0;
@@ -16744,23 +16976,24 @@ function openBuildModal() {
       const sl = state._vaultCmpSlot;
       if (!vg || !sl) return;
       const old = state.player.equip[sl];
+      if (old && (old.lockedSlot || old.fused)) { toast('该槽位为终极融合锁定槽，不可替换', '#ff6b98'); return; }
       state.player.equip[sl] = vg;
       vault.splice(vi, 1);
       if (old) vault.push(old);
-      state._vaultCmpIdx = 0;
+      state._vaultCmpIdx = Math.max(0, Math.min(vi, vault.length - 1));
       recalcPlayerStats(); saveRunState();
-      toast(`⇄ 已换上 ${vg.name}${old ? `，原装备 ${old.name} 已安全存入仓库` : ''}`, '#6ef3c5');
+      toast(`⇄ 已换上 ${getGearDisplayName(vg)}${old ? `，原装备 ${getGearDisplayName(old)} 已安全存入仓库` : ''}`, '#6ef3c5');
       openBuildModal();
     });
   }
   ov.classList.add('show');
-  ov.scrollTop = 0;
+  ov.scrollTop = _prevScroll;
 }
 
 const ANALYTICS_CONFIG = {
   endpoint: '/overload/api/telemetry',   // 同源数据回传地址（Nginx反代至分析服务）
   cloudSaveUrl: '/overload/api/save',    // 可选云存档接口
-  version: 'V1.04',
+  version: 'V1.05',
   maxQueue: 25
 };
 const UID_KEY = 'neon_overdrive_uid_v1';
@@ -16919,6 +17152,9 @@ function importSaveCode(rawCode) {
   }
 }
 
+window.addEventListener('unhandledrejection', (ev) => {
+  try { const r = ev && ev.reason; Telemetry.track('client_error', { src: 'promise', msg: String((r && (r.message || r)) || 'unhandledrejection').slice(0, 200), stage: state.stage, mode: state.mode }); } catch {}
+});
 window.addEventListener('error', (ev) => {
   if (Telemetry.errCount >= 5) return;
   Telemetry.errCount++;
@@ -17263,6 +17499,9 @@ function renderEcoControls() {
     <button class="eco-q-btn ${st.autoFuse ? 'active' : ''}" data-ecoa="fuse">融合:${st.autoFuse ? '开' : '关'}</button>
     <button class="eco-q-btn ${st.autoMarketBuy ? 'active' : ''}" data-ecoa="buy">采购:${st.autoMarketBuy ? '开' : '关'}</button>
     <button class="eco-q-btn ${st.skipMarket ? 'active' : ''}" data-ecoa="skipmk">跳黑市:${st.skipMarket ? '开' : '关'}</button>
+    <button class="eco-q-btn ${st.autoFusionBreak ? 'active' : ''}" data-ecoa="fbreak">突破:${st.autoFusionBreak ? '开' : '关'}</button>
+    <button class="eco-q-btn ${st.autoRealmAscend !== false ? 'active' : ''}" data-ecoa="ascend">渡劫:${st.autoRealmAscend !== false ? '开' : '关'}</button>
+    <button class="eco-q-btn ${st.autoEnhanceAll ? 'active' : ''}" data-ecoa="enh">强化:${st.autoEnhanceAll ? '开' : '关'}</button>
     <button class="eco-q-btn ${st.autoWarp !== false ? 'active' : ''}" data-ecoa="warp">跳关:${st.autoWarp !== false ? '开' : '关'}</button>
   `;
   ctl.querySelectorAll('[data-ecoa]').forEach(b => b.onclick = () => {
@@ -17276,6 +17515,9 @@ function renderEcoControls() {
     else if (a === 'fuse') st.autoFuse = !st.autoFuse;
     else if (a === 'buy') st.autoMarketBuy = !st.autoMarketBuy;
     else if (a === 'skipmk') st.skipMarket = !st.skipMarket;
+    else if (a === 'fbreak') st.autoFusionBreak = !st.autoFusionBreak;
+    else if (a === 'ascend') st.autoRealmAscend = st.autoRealmAscend === false ? true : false;
+    else if (a === 'enh') st.autoEnhanceAll = !st.autoEnhanceAll;
     else if (a === 'warp') st.autoWarp = st.autoWarp === false ? true : false;
     saveSettings();
     renderEcoControls();
@@ -17922,43 +18164,20 @@ document.getElementById('btnLootVault')?.addEventListener('click', () => {
   const g = state.currentLoot;
   if (!g) return;
   state.vaultGears ||= [];
-  if (state.vaultGears.length >= VAULT_CAP) {
-    const old = state.vaultGears.shift();
-    if (old.rarity === 'mythic') autoSacrificeMythic(old, null, null, true);
-    else state.gold += old.salvage;
-    toast(`移植库已满(${VAULT_CAP}/${VAULT_CAP})，已自动处理最早存入的 ${old.name}`, '#ffd56b');
-  }
-  state.vaultGears.push(g);
-  toast(`已将 ${g.name} 存入词条移植库 (${state.vaultGears.length}/${VAULT_CAP})`, '#7dd3fc');
+  autoStoreGearToVault(g, false);
   state.currentLoot = null;
   document.getElementById('lootModal').classList.remove('show');
   updateHUD();
-  if (state.pendingLevelUps > 0) { state.pendingLevelUps--; openLevelUpModal(); }
-  else if (state.lootQueue.length > 0) openNextLoot();
-  else if ((state.pendingRelicPicks || 0) > 0) { state.pendingRelicPicks--; openRelicSelectModal(); }
-  else state.mode = 'play';
+  resumeNextPendingModal();
 });
 document.getElementById('btnLootSacrifice')?.addEventListener('click', () => {
   const g = state.currentLoot;
   if (!g || g.rarity !== 'mythic' || !g.uniqueId) return;
-  state.sacrificedUniques ||= new Set();
-  if (state.sacrificedUniques.has(g.uniqueId)) {
-    const _sAdd = Math.round(15 * (1 + getEffMetaLv('meta_shards') * 0.15));
-    state.meta.shards = (state.meta.shards || 0) + _sAdd; saveMeta();
-    state.gold += g.salvage;
-    toast(`图鉴已收录 ${g.name}，重复献祭返还 +${_sAdd} 碎片 & +¥${g.salvage}！`, '#ffd56b');
-  } else {
-    state.sacrificedUniques.add(g.uniqueId);
-    recalcPlayerStats();
-    toast(`★ 已献祭【${g.name}】入暗金图鉴（累计 ${state.sacrificedUniques.size} 件，全局三围与回复光环提升）！`, '#ff6b98');
-  }
+  autoSacrificeMythic(g, null, null, false);
   state.currentLoot = null;
   document.getElementById('lootModal').classList.remove('show');
   updateHUD();
-  if (state.pendingLevelUps > 0) { state.pendingLevelUps--; openLevelUpModal(); }
-  else if (state.lootQueue.length > 0) openNextLoot();
-  else if ((state.pendingRelicPicks || 0) > 0) { state.pendingRelicPicks--; openRelicSelectModal(); }
-  else state.mode = 'play';
+  resumeNextPendingModal();
 });
 document.querySelectorAll('.auto-salv-btn').forEach(btn => {
   btn.addEventListener('click', () => {
