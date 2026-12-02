@@ -3058,12 +3058,12 @@ const GAME_DATA = {
   ],
 
   ENEMIES: {
-    swarmer:         { id: 'swarmer',         name: '霓虹蜂兵',   hp: 60,  spd: 122, dmg: 12, r: 12, color: '#ff5277', xp: 8,  gold: 1, shape: 'diamond' },
-    kamikaze:        { id: 'kamikaze',        name: '高速自爆怪', hp: 52,  spd: 196, dmg: 25, r: 13, color: '#ff9f1c', xp: 12, gold: 2, shape: 'tri', explodeR: 105 },
-    sniper:          { id: 'sniper',          name: '弹幕狙击手', hp: 110, spd: 84,  dmg: 16, r: 14, color: '#ff8ec6', xp: 15, gold: 2, shape: 'arrow', range: 640 },
-    shield_guard:    { id: 'shield_guard',    name: '重甲盾卫',   hp: 220, spd: 70,  dmg: 18, r: 19, color: '#4ea8de', xp: 20, gold: 3, shape: 'hex', frontDR: 0.72, range: 520 },
-    healer_totem:    { id: 'healer_totem',    name: '治疗图腾',   hp: 160, spd: 58,  dmg: 9,  r: 16, color: '#6ef3c5', xp: 22, gold: 3, shape: 'cross', healR: 240, range: 580 },
-    splitter_mother: { id: 'splitter_mother', name: '分裂母体',   hp: 260, spd: 64,  dmg: 16, r: 22, color: '#c77dff', xp: 26, gold: 4, shape: 'oct', splits: 3, range: 600 }
+    swarmer:         { id: 'swarmer',         name: '霓虹蜂兵',   hp: 60,  spd: 148, dmg: 12, r: 12, color: '#ff5277', xp: 8,  gold: 1, shape: 'diamond' },
+    kamikaze:        { id: 'kamikaze',        name: '高速自爆怪', hp: 52,  spd: 192, dmg: 25, r: 13, color: '#ff9f1c', xp: 12, gold: 2, shape: 'tri', explodeR: 105 },
+    sniper:          { id: 'sniper',          name: '弹幕狙击手', hp: 110, spd: 116,  dmg: 16, r: 14, color: '#ff8ec6', xp: 15, gold: 2, shape: 'arrow', range: 640 },
+    shield_guard:    { id: 'shield_guard',    name: '重甲盾卫',   hp: 220, spd: 108,  dmg: 18, r: 19, color: '#4ea8de', xp: 20, gold: 3, shape: 'hex', frontDR: 0.72, range: 520 },
+    healer_totem:    { id: 'healer_totem',    name: '治疗图腾',   hp: 160, spd: 98,  dmg: 9,  r: 16, color: '#6ef3c5', xp: 22, gold: 3, shape: 'cross', healR: 240, range: 580 },
+    splitter_mother: { id: 'splitter_mother', name: '分裂母体',   hp: 260, spd: 104,  dmg: 16, r: 22, color: '#c77dff', xp: 26, gold: 4, shape: 'oct', splits: 3, range: 600 }
   },
 
   ELITE_AFFIXES: {
@@ -4975,7 +4975,13 @@ function autoSacrificeMythic(g, x, y, silent = false) {
   }
 }
 const VAULT_CAP = 12;
-function autoStoreGearToVault(g, silent = false) {
+function autoStoreGearToVault(g, silent = false, forceManual = false) {
+  if (!g) return false;
+  if (!forceManual && !isGearProtected(g)) {
+    if (g.rarity === 'mythic') autoSacrificeMythic(g, null, null, true);
+    else state.gold += Math.max(1, Math.round((g.salvage || 10) * 0.75));
+    return false;
+  }
   state.vaultGears ||= [];
   if (state.vaultGears.length >= VAULT_CAP) {
     const _vScore = (item) => calcGearPresetAffixMatch(item).matched * 1e6 + calcGearBasePower(item);
@@ -5413,7 +5419,7 @@ function recalcPlayerStats() {
   const B_as = 1 + 0.85 * (otherAsRating / (otherAsRating + 260));
   const A_as = 0.85 * (s.ag / (s.ag + 380));
   s.atkSpeed = (1 + A_as) * B_as * (p.relics.aegisPrism ? 0.88 : 1);
-  s.moveSpeed = (232 + 135 * (s.ag / (s.ag + 320)) + (p.chronoBuff > 0 ? 75 : 0)) * (1 + (p.stageBuff.spd || 0) + (p.relics.speedDemon ? 0.30 : 0) - (p.relics.ironFortress && !s.rCombos.has('rc_catalyst_fortress') && !s.rCombos.has('rc_titan_fortress') ? 0.18 : 0) - (p.relics.voidPact ? 0.12 : 0));
+  s.moveSpeed = clamp((225 + 115 * (s.ag / (s.ag + 320)) + (p.chronoBuff > 0 ? 55 : 0)) * (1 + (p.stageBuff.spd || 0) + (p.relics.speedDemon ? 0.22 : 0) - (p.relics.ironFortress && !s.rCombos.has('rc_catalyst_fortress') && !s.rCombos.has('rc_titan_fortress') ? 0.15 : 0) - (p.relics.voidPact ? 0.10 : 0)), 175, 385);
 
   const dodgeCap = Math.min(72, 46 + s.capTier * 2.5 + (p.relics.speedDemon ? 10 : 0));
   const otherDodge = Math.max(0, (s.dodge - 5) * 1.6);
@@ -7171,7 +7177,9 @@ function aoeStatus(x, y, radius, statusType, statusStacks = 1) {
 function clampAoeRad(radius) { return radius > 320 ? Math.min(420, 320 + (radius - 320) * 0.35) : radius; }
 function aoeDamage(x, y, radius, dmg, source, color, statusType = null, statusStacks = 1, maxTargets = 0) {
   radius = clampAoeRad(radius);
-  if (state.zones.length < 84) state.zones.push({ kind: 'ring', x, y, r: radius, color, elem: statusType || null, life: 0.56, maxLife: 0.56 });
+  const _isSelfRing = state.player && Math.hypot(x - state.player.x, y - state.player.y) < 12;
+  const _selfRingOk = !_isSelfRing || state.zones.filter(zz => zz.kind === 'ring' && zz._selfAoe).length < 1;
+  if (state.zones.length < 84 && _selfRingOk) state.zones.push({ kind: 'ring', _selfAoe: _isSelfRing, x, y, r: radius, color, elem: statusType || null, life: 0.56, maxLife: 0.56 });
   const isRxAoe = typeof source === 'string' && (source.startsWith('反应·') || source.startsWith('三反应·'));
   const isStAoe = isRxAoe || (typeof source === 'string' && (source.startsWith('异常·') || source.startsWith('秘宝组合·') || source.startsWith('被动·') || source.startsWith('暗金·') || source.startsWith('套装·')));
   const hits = [];
@@ -8246,12 +8254,12 @@ function updateCombos(dt) {
         if (fx.dr) p.ironSkinTimer = Math.max(p.ironSkinTimer || 0, fx.dr);
         const _clrR = fx.clearB || fx.clearRad;
         if (_clrR) clearEnemyBulletsNear(p.x, p.y, _clrR);
-        if (fx.fireZone && state.zones.length < 78) { const _ft = findNearestEnemy(p.x, p.y, 480) || p; state.zones.push({ kind: 'friendly_fire', x: _ft.x, y: _ft.y, r: 150 * s.aoeMult, dmg: 38 * _fxDm, life: 3.5, maxLife: 3.5, tick: 0, color: '#ff9666', source: `★焦土火域·${label}` }); }
+        if (fx.fireZone && state.zones.length < 78) { const _ft = findNearestEnemy(p.x, p.y, 780); if (_ft) state.zones.push({ kind: 'friendly_fire', x: _ft.x, y: _ft.y, r: 150 * s.aoeMult, dmg: 38 * _fxDm, life: 3.5, maxLife: 3.5, tick: 0, color: '#ff9666', source: `★焦土火域·${label}` }); }
         if (fx.freezeR) { for (const en of state.enemies) if (!en.dead && dist(p.x, p.y, en.x, en.y) <= fx.freezeR) applyStatus(en, 'freeze', 2); }
         if (fx.poisonR) { for (const en of state.enemies) if (!en.dead && dist(p.x, p.y, en.x, en.y) <= fx.poisonR) applyStatus(en, 'poison', 2); }
         if (fx.missiles) { for (let sm = 0; sm < fx.missiles; sm++) spawnSeekerMissile(p.x, p.y, 28 * _fxDm, `★神器·${label}`, false, true); }
         if (fx.chain) fireChainLightning(p.x, p.y, 44 * _fxDm, fx.chain + (s.extraBounce || 0), `★神器·${label}`, cb.color);
-        if (fx.bh) { const tgt = findNearestEnemy(p.x, p.y, 480) || p; spawnBlackHole(tgt.x, tgt.y, 130 * s.aoeMult, 2.8, 28 * _fxDm, `★神器·${label}`); }
+        if (fx.bh) { const tgt = findNearestEnemy(p.x, p.y, 780); if (tgt) spawnBlackHole(tgt.x, tgt.y, 130 * s.aoeMult, 2.8, 28 * _fxDm, `★神器·${label}`); }
         if (fx.aoeSt) aoeDamage(p.x, p.y, 280 * s.aoeMult, 42 * _fxDm, `★神器·${label}`, cb.color, fx.aoeSt, 2);
         // 新增差异化双武基因战斗原语（全部走空间网格/轻量渲染，确保 396 条分支真实生效）
         if (fx.railSalvo) {
@@ -8365,7 +8373,7 @@ function updateCombos(dt) {
           if (vd.shdPct && !p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.max(30, Math.round(s.maxShield * vd.shdPct)));
         }
         if (fx.mortarRain) {
-          const t0 = findNearestEnemy(p.x, p.y, 640) || p;
+          const t0 = findNearestEnemy(p.x, p.y, 780); if (!t0) return;
           for (let mk = 0; mk < fx.mortarRain; mk++) {
             const bx = t0.x + rand(-140, 140), by = t0.y + rand(-140, 140);
             aoeDamage(bx, by, 140 * s.aoeMult, 58 * _fxDm, `★轨道焦土·${label}`, '#ff9666', 'burn', 3);
@@ -8522,7 +8530,7 @@ function updateCombos(dt) {
           for (let k = 0; k < 6; k++) { const a = aim + (k - 2.5) * 0.14; state.projectiles.push({ vfx: 'venom', kind: 'bullet', x: p.x, y: p.y, vx: Math.cos(a) * 960, vy: Math.sin(a) * 960, dmg: 44 * dm, source: src, r: 7, color: cb.color, life: 0.78, pierce: 6, hitSet: new Set() }); }
           aoeDamage(p.x, p.y, 240 * s.aoeMult, 42 * dm, src, cb.color, 'bleed', 2);
         } else if (cb.id === 'combo_mortar_hole') {
-          const tgt = findNearestEnemy(p.x, p.y, 660) || p;
+          const tgt = findNearestEnemy(p.x, p.y, 780); if (!tgt) continue;
           spawnBlackHole(tgt.x, tgt.y, 150 * s.aoeMult, 3.0, 32 * dm, src);
           aoeDamage(tgt.x, tgt.y, 175 * s.aoeMult, 68 * dm, src, cb.color, 'burn', 3);
         } else if (cb.id === 'combo_chakram_frost') {
@@ -8575,7 +8583,7 @@ function updateCombos(dt) {
           }
           aoeDamage(p.x, p.y, 220 * s.aoeMult, 58 * dm, src, '#ff9666', 'burn', 3);
         } else if (['combo_lance_frost','combo_lance_sniper','combo_mortar_plasma','combo_chakram_venom','combo_chakram_scythe','combo_shotgun_sniper','combo_sniper_ion','combo_flame_nanite','combo_tesla_cryo','combo_tesla_scythe','combo_tesla_ion','combo_cryo_scythe','combo_cryo_nanite','combo_nanite_ion','combo_blood_arc','combo_scythe_frost','combo_tesla_venom','combo_cryo_plasma','combo_nanite_prism','combo_flame_ion','combo_pulse_lance','combo_sniper_blade','combo_shotgun_turret','combo_chakram_hole','combo_swarm_mortar'].includes(cb.id)) {
-          const aim = getAimAngle(), tgt = findNearestEnemy(p.x, p.y, 700) || p;
+          const aim = getAimAngle(), tgt = findNearestEnemy(p.x, p.y, 780); if (!tgt) continue;
           if (cb.id.includes('ion')) {
             state.beams.push({ x1: tgt.x, y1: tgt.y - 440, x2: tgt.x, y2: tgt.y, color: cb.color, life: 0.36, maxLife: 0.36, w: 20 });
             if (state.zones.length < 84) state.zones.push({ kind: 'ring', spr: 'vfx_p_orbital_strike', x: tgt.x, y: tgt.y, r: clampAoeRad(130 * s.aoeMult), color: cb.color, life: 0.50, maxLife: 0.50 });
@@ -8787,7 +8795,7 @@ function spawnBoss(forcedArchId = null) {
   const boss = {
     id: 'boss', archId: arch.id, skills: arch.skills, name: `${arch.name} Mk.${state.stage}`, shape: arch.shape,
     x, y, r: 44, hp: maxHp, maxHp, shield: Math.round(maxHp * shieldRatio), maxShield: Math.round(maxHp * shieldRatio),
-    spd: 94 * state.stageMods.eSpd * (state.currentWaveTrait?.id === 'wt_haste' ? 1.22 : 1), dmg: Math.round(24 * getStageDmgScale() * state.stageMods.eDmg),
+    spd: 156 * state.stageMods.eSpd * (state.currentWaveTrait?.id === 'wt_haste' ? 1.18 : 1), dmg: Math.round(24 * getStageDmgScale() * state.stageMods.eDmg),
     color: arch.color, xp: Math.round(140 * (1 + (state.stage - 1) * 0.22)), gold: Math.round((28 + state.stage * 10) * state.stageMods.bossGoldMult),
     frontDR: 0.25, armorTag: rollEnemyArmorTag('boss', true, true, arch.id), facing: angleTo(x, y, p.x, p.y), _faceDir: p.x >= x ? -1 : 1, isElite: true, isBoss: true, affixes: [], _adaptNext: state.time + 12,
     phase: 1, skillTimer: 0.8, skillIdx: 0, telegraph: null, _ccImmuneUntil: state.time + 1.2,
@@ -10402,7 +10410,9 @@ function updateEnemies(dt) {
       }
     }
     const cmdSpdMult = (e._cmdBuffT || 0) > state.time ? 1.18 : 1;
-    const spd = e.spd * slowMult * lowHpFrenzy * auraSpd * cmdSpdMult;
+    const _pSpdRef = (p.stats && p.stats.moveSpeed) || 240;
+    const _rawSpd = e.spd * slowMult * lowHpFrenzy * auraSpd * cmdSpdMult;
+    const spd = e.isBoss ? clamp(_rawSpd, _pSpdRef * 0.58 * slowMult, _pSpdRef * 0.94) : Math.min(_rawSpd, _pSpdRef * (e.id === 'kamikaze' ? 1.08 : 0.92));
 
     if (e.telegraph) {
       if (e.telegraph.kind === 'boss_pull_nova' && p.dashActive <= 0) {
@@ -16212,7 +16222,7 @@ function handleLootAction(equipIt, targetSlotOverride = null) {
     if (old && (old.lockedSlot || old.fused)) { toast('该槽位为终极融合锁定槽，不可直接覆盖', '#ff6b98'); return; }
     let _oldMsg = '';
     if (old) {
-      if (old.rarity === 'mythic' || isGearProtected(old)) {
+      if (isGearProtected(old)) {
         autoStoreGearToVault(old, true);
         _oldMsg = '（旧装已安全存入仓库）';
       } else {
@@ -17043,7 +17053,7 @@ function renderMarket() {
           if (old) state.gold += old.salvage;
           state.player.equip[_gbTarget] = g; recalcPlayerStats(); toast(`已装备 ${getGearDisplayName(g)}！`, GAME_DATA.RARITIES[g.rarity].color); renderMarket();
         };
-        document.getElementById('gbVault').onclick = () => { autoStoreGearToVault(g, false); renderMarket(); };
+        document.getElementById('gbVault').onclick = () => { autoStoreGearToVault(g, false, true); renderMarket(); };
         document.getElementById('gbSalv').onclick = () => { state.gold += g.salvage; toast(`分解+¥${g.salvage}`, '#ffd56b'); renderMarket(); };
       };
       renderGb();
@@ -17279,7 +17289,7 @@ function equipAllVaultUpgrades() {
     const old = p.equip[u.slotId];
     p.equip[u.slotId] = u.gear;
     state.vaultGears.splice(idx, 1);
-    if (old) state.vaultGears.push(old);
+    if (old) autoStoreGearToVault(old, true);
     changed++;
   }
   if (changed > 0) { recalcPlayerStats(); saveRunState(); }
@@ -19620,7 +19630,7 @@ document.getElementById('btnLootVault')?.addEventListener('click', () => {
   const g = state.currentLoot;
   if (!g) return;
   state.vaultGears ||= [];
-  autoStoreGearToVault(g, false);
+  autoStoreGearToVault(g, false, true);
   state.currentLoot = null;
   document.getElementById('lootModal').classList.remove('show');
   updateHUD();
