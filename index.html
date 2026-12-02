@@ -4944,6 +4944,11 @@ function rebuildOilCache() {
 }
 function isGearProtected(g) {
   if (!g) return false;
+  const mode = state.settings?.autoSalvage;
+  // 「全部分解」最高优先级：禁止任何装备走保留保护误入保险箱
+  if (mode === 'all') return false;
+  // 「暗金以下全分」：非暗金装备（含黄装/紫装）即使命中保留套装也不再入库
+  if (mode === 'non_mythic' && g.rarity !== 'mythic') return false;
   const kSets = state.settings.keepSetIds || [];
   const kUniq = state.settings.keepUniqueIds || [];
   if (g.set && kSets.includes(g.set)) return true;
@@ -5194,10 +5199,12 @@ function recalcPlayerStats() {
 
   // 套装激活特效：复用圆形光环贴图作为2/4/6件套激活光环与脚底常驻套装法阵
   const _setHaloKey = (sid) => {
-    if (sid === 'blood_sacrifice' || sid === 'crimson_inferno' || sid === 'berserk_leech') return 'vfx_vampire_moon';
-    if (sid === 'frost_superconduct' || sid === 'aegis_regen' || sid === 'void_reaper') return 'vfx_elite_moonfox';
-    if (sid === 'scorched_earth' || sid === 'thorns_bulwark' || sid === 'orbital_siege') return 'vfx_trial_tribulation';
-    if (sid === 'plague_catalyst' || sid === 'entropy_fission') return 'vfx_boss_aura';
+    // 严格按套装中文名称与流派设定匹配对应光环（血系->血月阵、星棱->星盘阵、虚空/引力/熵裂/灾厄/瘟疫->极光星纱阵、寒冰/圣盾->银月环、焦土/天基/机械/荆棘->金辉圣环、雷霆/量子->冰蓝星环）
+    if (sid === 'blood_sacrifice' || sid === 'berserk_leech') return 'vfx_vampire_moon';
+    if (sid === 'stellar_prism') return 'vfx_mage_circle';
+    if (sid === 'frost_superconduct' || sid === 'aegis_regen') return 'vfx_elite_moonfox';
+    if (sid === 'scorched_earth' || sid === 'orbital_siege' || sid === 'mech_swarm' || sid === 'thorns_bulwark') return 'vfx_trial_tribulation';
+    if (sid === 'void_reaper' || sid === 'spacetime_gravity' || sid === 'entropy_fission' || sid === 'crimson_inferno' || sid === 'plague_catalyst') return 'vfx_boss_aura';
     return 'vfx_p_ring';
   };
   let _topSetId = null, _topSetTier = 0;
@@ -5579,7 +5586,7 @@ function emitTrigger(hook, ctxData = {}) {
       p.triggerCd.pcPulse = 0.30;
       const pt = findNearestEnemyGrid(p.x, p.y, 540) || p;
       const pcRad = 320 * s.aoeMult;
-      if (state.zones.length < 80) state.zones.push({ kind: 'ring', x: pt.x, y: pt.y, r: pcRad, color: '#8be87a', life: 0.28, maxLife: 0.28 });
+      if (state.zones.length < 80) state.zones.push({ kind: 'ring', x: pt.x, y: pt.y, r: pcRad, color: '#8be87a', life: 0.36, maxLife: 0.36 });
       forEachEnemyNear(pt.x, pt.y, pcRad, (e) => {
         if (e.dead) return;
         const dx = e.x - pt.x, dy = e.y - pt.y, rr = pcRad + e.r;
@@ -6372,8 +6379,21 @@ function triggerElementalReaction(enemy, rawTriggerType) {
     if (state.texts.length < (W <= 780 ? 28 : 48)) {
       state.texts.push({ x: enemy.x, y: enemy.y - enemy.r - 14, txt: `${isTri ? '✦' : '⚗'} ${chosenRx.name}!`, color: chosenRx.color, size: isTri ? 14 : 12.5, life: 0.95, vy: -42 });
     }
-    spawnParticles(enemy.x, enemy.y, chosenRx.color, isTri ? 13 : 9, 210, 'star');
-    if (chosenRx.kind === 'pull' || chosenRx.kind === 'shatter') state.zones.push({ kind: 'ring', rxKind: chosenRx.kind, x: enemy.x, y: enemy.y, r: Math.min(rad, 220), color: chosenRx.color, life: 0.34, maxLife: 0.34 });
+    spawnParticles(enemy.x, enemy.y, chosenRx.color, isTri ? 14 : 9, 210, 'star');
+    // 全 10 类元素反应专属特效（按 chosenRx.kind 严格匹配造型与运动方向；三元反应额外叠流光丝带）
+    if (state.zones.length < 86) {
+      const _rxR = Math.min(rad, isTri ? 245 : 205);
+      const _rxLife = isTri ? 0.56 : 0.44;
+      if (chosenRx.kind === 'crit') {
+        state.zones.push({ kind: 'crit_cross', x: enemy.x, y: enemy.y, r: isTri ? 86 : 64, ang: rand(-0.35, 0.35), life: isTri ? 0.46 : 0.36, maxLife: isTri ? 0.46 : 0.36 });
+      } else {
+        const _rxElemMap = { shatter: 'freeze', stun_ch: 'shock', chain: 'shock', vamp: 'bleed', blast: 'burn', cloud: 'poison', corrupt: 'poison' };
+        state.zones.push({ kind: 'ring', rxKind: chosenRx.kind, elem: _rxElemMap[chosenRx.kind] || chosenRx.addSt || null, x: enemy.x, y: enemy.y, r: _rxR, color: chosenRx.color, life: _rxLife, maxLife: _rxLife });
+      }
+      if (isTri && state.zones.length < 86) {
+        state.zones.push({ kind: 'combo_ribbon', x: enemy.x, y: enemy.y, r: Math.min(rad * 0.72, 138), ang: rand(-0.6, 0.6), life: 0.62, maxLife: 0.62 });
+      }
+    }
 
     const k = chosenRx.kind;
     if (k === 'blast' || k === 'cloud' || k === 'corrupt') {
@@ -6981,7 +7001,6 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
     enemy.hp -= dmg;
   }
 
-  if (isCrit && !opts.isStatus && state.time >= (state._critCrossCd || 0) && state.zones.length < 84) { state._critCrossCd = state.time + 0.08; state.zones.push({ kind: 'crit_cross', x: enemy.x, y: enemy.y, r: enemy.isBoss ? 58 : 38, ang: rand(-0.35, 0.35), life: 0.18, maxLife: 0.18 }); }
   if (isCrit && s.overflowCrit > 0 && !opts.isStatus && enemy.hp > 0 && (enemy.shield || 0) <= 0 && (enemy._phaseGateInv || 0) <= 0) {
     const _ovRem = enemy.isBoss ? Math.max(0, enemy._hitBudget || 0) : Infinity;
     const _ovCap = enemy.isBoss ? Math.min(_ovRem, Math.max(100, Math.round(enemy.maxHp * 0.05))) : Infinity;
@@ -7140,7 +7159,7 @@ function aoeStatus(x, y, radius, statusType, statusStacks = 1) {
 
 function aoeDamage(x, y, radius, dmg, source, color, statusType = null, statusStacks = 1, maxTargets = 0) {
   radius = radius > 320 ? Math.min(420, 320 + (radius - 320) * 0.35) : radius;
-  if (state.zones.length < 80) state.zones.push({ kind: 'ring', x, y, r: radius, color, life: 0.28, maxLife: 0.28 });
+  if (state.zones.length < 80) state.zones.push({ kind: 'ring', x, y, r: radius, color, elem: statusType || null, life: 0.44, maxLife: 0.44 });
   const isRxAoe = typeof source === 'string' && (source.startsWith('反应·') || source.startsWith('三反应·'));
   const isStAoe = isRxAoe || (typeof source === 'string' && (source.startsWith('异常·') || source.startsWith('秘宝组合·') || source.startsWith('被动·') || source.startsWith('暗金·') || source.startsWith('套装·')));
   const hits = [];
@@ -7174,7 +7193,7 @@ function fireChainLightning(startX, startY, dmg, bounces, source, color, weaponS
     const best = findNearestEnemyGrid(cx, cy, range, null, 1, stamp);
     if (!best) break;
     best._chainMark = stamp;
-    state.beams.push({ x1: cx, y1: cy, x2: best.x, y2: best.y, color, life: 0.18, maxLife: 0.18, w: 2.6, zig: true });
+    state.beams.push({ x1: cx, y1: cy, x2: best.x, y2: best.y, color, life: 0.28, maxLife: 0.28, w: 2.6, zig: true });
     const bonusCrit = (weaponState && weaponState.evo3 === 'high_volt' && best.status.shock > 0) ? 35 : 0;
     const tc6 = (state.player.stats.setCounts.thunder_chain || 0) >= 6;
     const isStChain = typeof source === 'string' && (source.startsWith('反应·') || source.startsWith('三反应·') || source.startsWith('异常·') || source.startsWith('秘宝组合·') || source.startsWith('被动·') || source.startsWith('暗金·'));
@@ -7212,7 +7231,7 @@ function firePrismLaser(startX, startY, dmg, bounces, weaponState, isSub = false
     if (!best) break;
     best._chainMark = stamp;
     lastTarget = best;
-    state.beams.push({ x1: cx, y1: cy, x2: best.x, y2: best.y, color, life: 0.2, maxLife: 0.2, w: isSub ? 2.4 : 4.2 });
+    state.beams.push({ x1: cx, y1: cy, x2: best.x, y2: best.y, color, life: 0.30, maxLife: 0.30, w: isSub ? 2.4 : 4.2 });
     const forceCrit = weaponState && weaponState.evo3 === 'focus_burn';
     dealDamage(best, curDmg, '棱镜折射激光', { color, forceCrit, ignoreFront: true });
     applyStatus(best, 'sunder', forceCrit ? 2 : 1);
@@ -7538,7 +7557,7 @@ function updateWeapons(dt) {
           const isFreezeSummon = (w.evo3 === 'cryo_turret') || (p.weapons.tesla_tower && p.weapons.tesla_tower.evo3 === 'frost_coil') || !!p.weapons.frost_nova_orb || !!p.relics.frostCore;
           const fa = angleTo(t.x, t.y, best.x, best.y);
           state.projectiles.push({ kind: 'summon_fx', sprKey: isFreezeSummon ? 'proj_ds_snowflake' : 'proj_ds_whale', x: t.x, y: t.y, vx: Math.cos(fa) * 680, vy: Math.sin(fa) * 680, r: 12, dmg: 0, source: cfg.name, color: isFreezeSummon ? '#7ce8ff' : '#4ea8de', life: clamp(dist(t.x, t.y, best.x, best.y) / 680, 0.08, 0.65), pierce: 0, hitSet: new Set() });
-          state.beams.push({ x1: t.x, y1: t.y, x2: best.x, y2: best.y, color: isFreezeSummon ? '#7ce8ff' : cfg.color, life: 0.11, maxLife: 0.11, w: 2.2 });
+          state.beams.push({ x1: t.x, y1: t.y, x2: best.x, y2: best.y, color: isFreezeSummon ? '#7ce8ff' : cfg.color, life: 0.19, maxLife: 0.19, w: 2.2 });
           const _tOc = (t.ocTimer || 0) > 0 ? 1.20 : 1; if (t.ocTimer > 0) t.ocTimer = Math.max(0, t.ocTimer - 0.15); dealDamage(best, dmg * _tOc, cfg.name, { color: cfg.color, fromX: t.x, fromY: t.y, isSummon: true });
           if (!best.dead && (s.setCounts.mech_swarm || 0) >= 2) { applyStatus(best, 'poison', 1); applyStatus(best, 'bleed', 1); }
           if (w.evo3 === 'bastion_beam' || s.tags.beamDmgPct > 0) applyStatus(best, 'sunder', 1);
@@ -7579,7 +7598,7 @@ function updateWeapons(dt) {
       const aim = getAimAngle();
       const rad = cfg.radius * s.aoeMult * (w.evo6 === 'abyss_reap' ? (1 + lostRatio * 0.45) : 1) * (w.evo9 === 'blood_god' ? 1.28 : 1);
       const dmg = (cfg.baseDmg + (w.lv - 1) * 14) * s.dmgMult * (w.evo3 === 'crimson_pact' ? 1.7 : 1) * (w.evo9 === 'blood_god' ? 1.55 : 1);
-      state.zones.push({ kind: 'slash', x: p.x, y: p.y, r: rad, ang: aim, color: cfg.color, life: 0.24, maxLife: 0.24 });
+      state.zones.push({ kind: 'slash', x: p.x, y: p.y, r: rad, ang: aim, color: cfg.color, life: 0.38, maxLife: 0.38 });
 
       for (const e of state.enemies) {
         if (e.dead || dist(p.x, p.y, e.x, e.y) > rad + e.r) continue;
@@ -7594,7 +7613,7 @@ function updateWeapons(dt) {
       if (w.evo9 === 'blood_god' && !p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.max(18, Math.round(s.maxShield * 0.06)));
       if (w.evo9 === 'crimson_storm') { for (let k = 0; k < 8; k++) { const ba = (Math.PI * 2 * k) / 8; state.projectiles.push({ kind: 'bullet', x: p.x, y: p.y, vx: Math.cos(ba) * 640, vy: Math.sin(ba) * 640, dmg: dmg * 0.5, source: cfg.name, r: 6, color: '#ff6b98', life: 0.85, pierce: 3, hitSet: new Set(), applyBurn: true }); } }
       if (w.evo3 === 'phantom_slash' || w.evo9 === 'soul_cleave') {
-        state.zones.push({ kind: 'slash', x: p.x, y: p.y, r: rad * 1.25, ang: aim + Math.PI, color: '#ff758f', life: 0.24, maxLife: 0.24 });
+        state.zones.push({ kind: 'slash', x: p.x, y: p.y, r: rad * 1.25, ang: aim + Math.PI, color: '#ff758f', life: 0.38, maxLife: 0.38 });
         for (const en of state.enemies) if (!en.dead && dist(p.x, p.y, en.x, en.y) <= rad * 1.25 + en.r) { dealDamage(en, dmg * 0.65, cfg.name, { color: '#ff758f', ignoreFront: true }); applyStatus(en, 'sunder', 1); }
       }
       if (w.evo3 === 'blood_wave') {
@@ -7658,7 +7677,7 @@ function updateWeapons(dt) {
       const aim = getAimAngle();
       const cnt = cfg.count + Math.floor((w.lv - 1) / 3) + s.tags.projCount + (w.evo3 === 'venom_fan' ? 2 : 0) + (w.evo9 === 'bio_cataclysm' ? 3 : 0);
       const dmg = (cfg.baseDmg + (w.lv - 1) * 7.5) * s.dmgMult * (w.evo3 === 'toxic_burst' ? 1.35 : 1);
-      if (state.zones.length < 44) state.zones.push({ kind: 'muzzle_blast', x: p.x, y: p.y, r: 30, ang: aim, spread: 0.42, color: cfg.color, life: 0.10, maxLife: 0.10 });
+      if (state.zones.length < 44) state.zones.push({ kind: 'muzzle_blast', x: p.x, y: p.y, r: 30, ang: aim, spread: 0.42, color: cfg.color, life: 0.24, maxLife: 0.24 });
       for (let i = 0; i < cnt; i++) {
         const a = aim + (i - (cnt - 1) / 2) * 0.16;
         state.projectiles.push({
@@ -7771,7 +7790,7 @@ function updateWeapons(dt) {
       const dmg = (cfg.baseDmg + (w.lv - 1) * 7.5) * s.dmgMult * (w.evo3 === 'heavy_buckshot' ? 1.55 : 1) * (w.evo9 === 'omega_hellfire' ? 1.80 : (w.evo9 === 'vamp_buckshot' ? 1.45 : 1));
       const life = cfg.range / cfg.speed;
       const sCol = w.evo3 === 'cryo_buckshot' ? '#7ce8ff' : cfg.color;
-      if (state.zones.length < 44) state.zones.push({ kind: 'muzzle_blast', x: p.x, y: p.y, r: 84, ang: aim, spread: Math.min(0.75, 0.28 + cnt * 0.045), color: sCol, life: 0.14, maxLife: 0.14 });
+      if (state.zones.length < 44) state.zones.push({ kind: 'muzzle_blast', x: p.x, y: p.y, r: 84, ang: aim, spread: Math.min(0.75, 0.28 + cnt * 0.045), color: sCol, life: 0.24, maxLife: 0.24 });
       for (let i = 0; i < cnt; i++) {
         const a = aim + (i - (cnt - 1) / 2) * 0.085 + rand(-0.02, 0.02);
         state.projectiles.push({
@@ -7934,7 +7953,7 @@ function updateWeapons(dt) {
       const inR = _queryBuf; inR.length = 0; const _cr2 = cfg.range * cfg.range; forEachEnemyNear(p.x, p.y, cfg.range, e => { const dx = e.x - p.x, dy = e.y - p.y, d2 = dx * dx + dy * dy; if (d2 <= _cr2) { e._qD2 = d2; inR.push(e); } }); inR.sort((a, b) => a._qD2 - b._qD2);
       for (let bi = 0; bi < Math.min(beams, inR.length); bi++) {
         const t = inR[bi];
-        state.beams.push({ x1: p.x, y1: p.y, x2: t.x, y2: t.y, color: cfg.color, life: 0.20, maxLife: 0.20, w: w.evo9 === 'omega_glacier' ? 10 : 5 });
+        state.beams.push({ x1: p.x, y1: p.y, x2: t.x, y2: t.y, color: cfg.color, life: 0.30, maxLife: 0.30, w: w.evo9 === 'omega_glacier' ? 10 : 5 });
         dealDamage(t, dmg, cfg.name, { color: cfg.color, ignoreFront: true });
         applyStatus(t, 'freeze', w.evo3 === 'deep_freeze' || w.evo9 === 'omega_glacier' ? 3 : 2);
         if (w.evo6 === 'zero_cd' || w.evo9 === 'glacier_nova_beam') applyStatus(t, 'sunder', w.evo9 === 'glacier_nova_beam' ? 2 : 1);
@@ -7956,10 +7975,10 @@ function updateWeapons(dt) {
       const rad = cfg.radius * s.aoeMult * (w.evo3 === 'reaper_bleed' ? 1.16 : 1) * (w.evo9 === 'void_storm_scythe' ? 1.22 : 1);
       const dmg = (cfg.baseDmg + (w.lv - 1) * 13) * s.dmgMult * (w.evo3 === 'venom_scythe' ? 1.30 : 1) * (w.evo9 === 'omega_reaper' ? 2.0 : 1);
       const aim = getAimAngle();
-      state.zones.push({ kind: 'slash', x: p.x, y: p.y, r: rad, ang: aim, life: 0.24, maxLife: 0.24 });
+      state.zones.push({ kind: 'slash', x: p.x, y: p.y, r: rad, ang: aim, life: 0.38, maxLife: 0.38 });
       aoeDamage(p.x, p.y, rad, dmg, cfg.name, cfg.color, 'bleed', w.evo3 === 'reaper_bleed' ? 3 : 2);
       if (w.evo3 === 'venom_scythe') { aoeStatus(p.x, p.y, rad, 'poison', 3); aoeStatus(p.x, p.y, rad, 'sunder', 1); }
-      if (w.evo3 === 'double_scythe') { state.zones.push({ kind: 'slash', x: p.x, y: p.y, r: rad, ang: aim + Math.PI, life: 0.24, maxLife: 0.24 }); aoeDamage(p.x, p.y, rad, dmg * 0.75, cfg.name, cfg.color, 'bleed', 1); }
+      if (w.evo3 === 'double_scythe') { state.zones.push({ kind: 'slash', x: p.x, y: p.y, r: rad, ang: aim + Math.PI, life: 0.38, maxLife: 0.38 }); aoeDamage(p.x, p.y, rad, dmg * 0.75, cfg.name, cfg.color, 'bleed', 1); }
       if (w.evo6 === 'void_pull') {
         for (const en of state.enemies) if (!en.dead && !en.isBoss && dist(p.x, p.y, en.x, en.y) <= rad * 1.15) { const pa = angleTo(en.x, en.y, p.x, p.y); en.x += Math.cos(pa) * 55; en.y += Math.sin(pa) * 55; applyStatus(en, 'sunder', 2); }
       }
@@ -8133,7 +8152,7 @@ function updateCombos(dt) {
         if (_tags.has('射线')) _fwTagMult = Math.max(_fwTagMult, Math.min(1.65, 1 + 0.65 * ((s.tags.beamDmgPct || 0) / ((s.tags.beamDmgPct || 0) + 350))));
         if (_tags.has('持续') || _tags.has('异常')) _fwTagMult = Math.max(_fwTagMult, Math.min(1.65, 1 + Math.log10(1 + Math.max(1, s.statusMult || 1)) * 0.22));
       }
-      state.comboCastCount = (state.comboCastCount || 0) + 1; if (state.time >= (state._comboRibCd || 0) && state.zones.length < 86) { state._comboRibCd = state.time + 0.35; state.zones.push({ kind: 'combo_ribbon', x: p.x, y: p.y, r: 128, ang: rand(-0.45, 0.45), life: 0.56, maxLife: 0.56 }); }
+      state.comboCastCount = (state.comboCastCount || 0) + 1;
       let casts = (s.uniques.has('u_void_mirror') && state.comboCastCount % 3 === 0) ? 2 : 1;
       if (s.rCombos.has('rc_chrono_overload') && state.comboCastCount % 3 === 0) { if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.max(30, Math.round(s.maxShield * 0.15))); clearEnemyBulletsNear(p.x, p.y, 180); }
       const b3 = fw ? getFusionBranchObj(fw, 'lv3', fw.br3) : null;
@@ -8260,8 +8279,8 @@ function updateCombos(dt) {
         if (fx.slashNova) {
           const sr = (fx.slashNova.r || 270) * s.aoeMult, sst = fx.slashNova.st || 'bleed';
           const aim = getAimAngle();
-          state.zones.push({ kind: 'slash', x: p.x, y: p.y, r: sr, ang: aim, color: cb.color, life: 0.24, maxLife: 0.24 });
-          state.zones.push({ kind: 'slash', x: p.x, y: p.y, r: sr, ang: aim + Math.PI, color: cb.color, life: 0.24, maxLife: 0.24 });
+          state.zones.push({ kind: 'slash', x: p.x, y: p.y, r: sr, ang: aim, color: cb.color, life: 0.38, maxLife: 0.38 });
+          state.zones.push({ kind: 'slash', x: p.x, y: p.y, r: sr, ang: aim + Math.PI, color: cb.color, life: 0.38, maxLife: 0.38 });
           aoeDamage(p.x, p.y, sr, 68 * _fxDm, `★裂空斩·${label}`, cb.color, sst, 3);
         }
         if (fx.ionPillars) {
@@ -8524,7 +8543,7 @@ function updateCombos(dt) {
           aoeDamage(p.x, p.y, 260 * s.aoeMult, 48 * dm, src, '#ff9666', 'burn', 3);
         } else if (cb.id === 'combo_shotgun_flame') {
           const aim = getAimAngle();
-          if (state.zones.length < 48) state.zones.push({ kind: 'muzzle_blast', x: p.x, y: p.y, r: 110, ang: aim, spread: 0.72, color: '#ff9666', life: 0.18, maxLife: 0.18 });
+          if (state.zones.length < 48) state.zones.push({ kind: 'muzzle_blast', x: p.x, y: p.y, r: 110, ang: aim, spread: 0.72, color: '#ff9666', life: 0.24, maxLife: 0.24 });
           for (let k = 0; k < 12; k++) {
             const a = aim + (k - 5.5) * 0.09;
             state.projectiles.push({ kind: 'bullet', vfx: 'shotgun', x: p.x, y: p.y, vx: Math.cos(a) * 760, vy: Math.sin(a) * 760, dmg: 38 * dm, source: src, r: 8, color: '#ff9666', life: 0.72, pierce: 4, hitSet: new Set(), applyBurn: true, fusionFw: fw });
@@ -9527,7 +9546,7 @@ function spawnEnemyDeathVfx(e) {
   if (isWenxin) {
     // 文心轮椅少女死亡专属：高能烈焰爆炸效果
     if (state.zones.length < 86) {
-      state.zones.push({ kind: 'boss_burst', spr: 'vfx_wenxin_boom', x: e.x, y: e.y, r: Math.max(68, e.r * 4.4), life: 0.44, maxLife: 0.44, rot: rand(0, Math.PI * 2) });
+      state.zones.push({ kind: 'boss_burst', spr: 'vfx_wenxin_boom', x: e.x, y: e.y, r: Math.max(40, e.r * 2.55), life: 0.40, maxLife: 0.40, rot: rand(0, Math.PI * 2) });
       state.zones.push({ kind: 'ring', x: e.x, y: e.y, r: Math.max(72, e.r * 4.2), color: '#ff7b29', life: 0.34, maxLife: 0.34 });
     }
     spawnParticles(e.x, e.y, '#ff9f1c', 18, 280, 'star');
@@ -9817,7 +9836,7 @@ function updateEnemies(dt) {
     if ((e._phaseGateInv || 0) > 0) e._phaseGateInv = Math.max(0, e._phaseGateInv - dt);
     const _isFrozen = e.frozenTime > 0;
     if (_isFrozen) e.frozenTime -= dt;
-    const _cdDt = dt * ((e._enraged || e._bfApplied) ? 1.32 : 1) * (_isFrozen ? 0.35 : 1);
+    const _cdDt = dt * ((e._enraged || e._bfApplied) ? 1.32 : 1) * (_isFrozen ? (e.isBoss ? 0.72 : 0.35) : 1);
     if (eSk.length > 0 || e._tempLrSkill) {
     if (hasEnemySkill(e, 'regen_shell')) {
       const _dotCut = (e.status.poison ? e.status.poison * 0.22 : 0) + (e.status.burn ? 0.20 : 0) + (e.status.bleed ? 0.20 : 0);
@@ -10018,7 +10037,7 @@ function updateEnemies(dt) {
         }
       } else {
         e.laserCd = (e.laserCd ?? 5.5) - _cdDt;
-        if (e.laserCd <= 0 && dist(e.x, e.y, p.x, p.y) < 620) {
+        if (e.laserCd <= 0 && dist(e.x, e.y, p.x, p.y) < (e.isBoss ? 820 : 620)) {
           e.laserCd = e.isBoss ? 7.5 : 9.5;
           e._laserAim = { ang: angleTo(e.x, e.y, p.x, p.y), t: e.isBoss ? 0.85 : 0.95 };
         }
@@ -10363,7 +10382,7 @@ function updateEnemies(dt) {
       } else continue;
     }
 
-    if (_isFrozen) continue;
+    if (_isFrozen && !e.isBoss) continue;
     if (e.isGoblin) {
       // 黄金财宝怪会绕圈逃窜并掉落金币
       const fleeAng = ang + Math.PI + Math.sin(state.time * 2.5) * 0.9;
@@ -10374,7 +10393,7 @@ function updateEnemies(dt) {
     }
 
     if (e.isBoss) {
-      updateBossAI(e, dt, d, ang, spd);
+      updateBossAI(e, dt, d, ang, _isFrozen ? spd * 0.30 : spd);
     } else if (e.id === 'kamikaze') {
       const kSpd = (d > 260 && d < 640) ? spd * 1.18 : spd;
       e.x += Math.cos(ang) * kSpd * dt; e.y += Math.sin(ang) * kSpd * dt;
@@ -10483,8 +10502,14 @@ function updateBossAI(b, dt, d, ang, spd) {
   b.x += Math.cos(ang) * spd * dt; b.y += Math.sin(ang) * spd * dt;
   b.skillTimer -= dt * (state.currentWaveTrait?.id === 'wt_haste' ? 1.15 : 1) * (bossRem <= 60 ? 1.35 : 1);
   if (b.skillTimer <= 0) {
-    b.skillTimer = b.phase === 2 ? 2.5 : 3.4;
-    const skName = (b.skills || ['boss_fan', 'boss_bomb', 'dash'])[b.skillIdx++ % 3];
+    b.skillTimer = b.phase === 2 ? 2.1 : 2.8;
+    const _bSkList = b.skills || ['boss_fan', 'boss_bomb', 'dash'];
+    let skName = _bSkList[b.skillIdx++ % _bSkList.length];
+    // 远程拉扯防空放：距离 > 480px 时跳过近身引力新星/短程扇形，自动切换冲锋拉近、全屏陨星或十字激光
+    if (d > 480 && (skName === 'boss_pull_nova' || skName === 'boss_fan')) {
+      const _longSk = _bSkList.find(s => s === 'dash' || s === 'boss_bomb' || s === 'boss_cross_laser');
+      skName = _longSk || 'dash';
+    }
     if (skName === 'boss_fan') b.telegraph = { kind: 'boss_fan', t: 0.8, maxT: 0.8, ang };
     else if (skName === 'boss_bomb') {
       const p = state.player;
@@ -10656,7 +10681,7 @@ function damagePlayer(rawDmg, attacker = null, hitLabel = null) {
     const shdTarget = Math.max(0, dmg - pierceDmg);
     const abs = Math.min(p.shield, shdTarget);
     p.shield -= abs; dmg = (shdTarget - abs) + pierceDmg;
-    if (hadShd > 0 && p.shield <= 0) { playSfx('shield_break'); state.cam.shake = Math.max(state.cam.shake, 11); if (state.zones.length < 88) state.zones.push({ kind: 'shield_shatter', x: p.x, y: p.y, r: 96, life: 0.46, maxLife: 0.46 }); }
+    if (hadShd > 0 && p.shield <= 0) { playSfx('shield_break'); state.cam.shake = Math.max(state.cam.shake, 11); if (state.zones.length < 88) state.zones.push({ kind: 'shield_shatter', x: p.x, y: p.y, r: 96, life: 0.62, maxLife: 0.62 }); }
     if ((p.stats.setCounts.aegis_regen || 0) >= 6 && p.shield < (p.stats.maxShield || 1) * 0.35 && (p._aegis6Cd || 0) <= 0) {
       p._aegis6Cd = 8.0; p.ironSkinTimer = Math.max(p.ironSkinTimer || 0, 3.0);
       clearEnemyBulletsNear(p.x, p.y, 260);
@@ -10715,7 +10740,7 @@ function damagePlayer(rawDmg, attacker = null, hitLabel = null) {
     p.lifeSlots.invuln--; p.hp = Math.max(1, Math.round(p.stats.maxHp * 0.2)); p.invuln = Math.min(6.0, 4.0 * (p.stats.buffDur || 1));
     state.enemyBullets = []; toast(`★ 绝对无敌核心触发：${p.invuln.toFixed(1)}秒无敌并清屏弹幕！`, '#7dd3fc');
   } else if (p.hp <= 0 && p.lifeSlots.revive > 0) {
-    p.lifeSlots.revive--; p.hp = p.stats.maxHp; p.shield = p.stats.maxShield; if (state.zones.length < 88) state.zones.push({ kind: 'levelup_wings', x: p.x, y: p.y, r: 130, life: 1.05, maxLife: 1.05 }); p.invuln = Math.min(4.5, 3.0 * (p.stats.buffDur || 1));
+    p.lifeSlots.revive--; p.hp = p.stats.maxHp; p.shield = p.stats.maxShield; p.invuln = Math.min(4.5, 3.0 * (p.stats.buffDur || 1));
     state.enemyBullets = []; aoeDamage(p.x, p.y, 320, 80 * p.stats.dmgMult, '复活核心·冲击波', '#ffd56b', 'sunder', 3);
     toast('★ 纳米复活核心自动触发：满血满盾原地复活！', '#ffd56b');
   }
@@ -11330,7 +11355,6 @@ const ART_ENGINE = (() => {
     vfx_p_turret_plume: 'assets/vfx/vfx_p_turret_plume.webp',
     vfx_p_dash_wing: 'assets/vfx/vfx_p_dash_wing.webp',
     vfx_p_orbit_blade: 'assets/vfx/vfx_p_orbit_blade.webp',
-    vfx_p_levelup_wings: 'assets/vfx/vfx_p_levelup_wings.webp',
     vfx_p_crit_cross: 'assets/vfx/vfx_p_crit_cross.webp',
     vfx_p_combo_ribbon: 'assets/vfx/vfx_p_combo_ribbon.webp',
     vfx_p_shield_shatter: 'assets/vfx/vfx_p_shield_shatter.webp',
@@ -12100,15 +12124,17 @@ function render() {
     const _zMul = _isFriendlyZone ? _fZoneFade : 1.0;
     if (_isFriendlyZone) { ctx.save(); ctx.globalAlpha = _zMul; }
     if (z.kind === 'blackhole') {
-      const _bhSpr = ART_ENGINE.get('vfx_p_blackhole');
-      if (_bhSpr) {
-        ctx.save(); ctx.translate(z.x, z.y); ctx.rotate(-state.time * 2.1);
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = clamp(z.life / z.maxLife, 0.25, 1) * 0.82 * _zMul;
-        const _bs = z.r * 2.18;
-        ctx.drawImage(_bhSpr, -_bs * 0.5, -_bs * 0.5, _bs, _bs);
-        ctx.restore();
-      }
+      // 我方常驻黑洞：克制极简透明环（华丽星系旋涡贴图留给元素反应 pull 引力坍缩）
+      ctx.save(); ctx.translate(z.x, z.y);
+      const _bhA = Math.pow(clamp(z.life / Math.max(0.1, z.maxLife), 0, 1), 0.5) * _zMul;
+      ctx.globalAlpha = _bhA * 0.48;
+      ctx.strokeStyle = '#c495ff'; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.arc(0, 0, z.r, 0, Math.PI * 2); ctx.stroke();
+      const _suckR = z.r * (0.96 - 0.58 * ((state.time * 1.6) % 1));
+      ctx.globalAlpha = _bhA * 0.36;
+      ctx.strokeStyle = '#7bf2e3'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(0, 0, _suckR, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
       ctx.save();
       let bg = _bhUnitGradCache[z.color];
       if (!bg) {
@@ -12143,11 +12169,11 @@ function render() {
       ctx.save();
       ctx.translate(z.x, z.y);
       ctx.rotate(z.ang || 0);
-      const _fjSpr = ART_ENGINE.get('vfx_p_flame_jet');
+      const _fjSpr = isDragon ? ART_ENGINE.get('vfx_p_flame_jet') : null;
       if (_fjSpr) {
         ctx.save();
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = alpha * (isDragon ? 0.58 : 0.68 * _zMul);
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = alpha * (isDragon ? 0.74 : 0.86 * _zMul);
         const _fjLen = rng * 1.06;
         const _fjH = Math.max(96, rng * spreadSin * 2.35);
         ctx.drawImage(_fjSpr, 8, -_fjH * 0.5, _fjLen, _fjH);
@@ -12312,45 +12338,30 @@ function render() {
       const pulse = 0.88 + Math.sin(state.time * 11 + z.x * 0.05) * 0.12;
       ctx.save();
       ctx.translate(z.x, z.y);
-      const _pfSpr = !isEnemy ? ART_ENGINE.get('vfx_p_fire') : null;
-      if (_pfSpr) {
-        ctx.save(); ctx.rotate(state.time * 0.9);
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = alpha * 0.84 * _zMul;
-        const _pfs = z.r * 2.25;
-        ctx.drawImage(_pfSpr, -_pfs * 0.5, -_pfs * 0.5, _pfs, _pfs);
-        ctx.restore();
-      }
-      ctx.globalAlpha = alpha * _zMul;
-      // 焦土熔岩底盘
-      ctx.fillStyle = isEnemy ? 'rgba(255, 28, 68, 0.30)' : (_pfSpr ? 'rgba(255, 128, 60, 0.05)' : 'rgba(255, 96, 18, 0.14)');
-      ctx.beginPath(); ctx.arc(0, 0, z.r, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = isEnemy ? '#ff6b98' : fCol; ctx.lineWidth = isEnemy ? 2.8 : 2.2;
-      if (isEnemy) ctx.setLineDash(_dashArr(10, 5));
-      ctx.beginPath(); ctx.arc(0, 0, z.r, 0, Math.PI * 2); ctx.stroke();
-      ctx.setLineDash(_DASH_EMPTY);
-      // 内圈熔火裂纹环
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.strokeStyle = '#ffaa22'; ctx.lineWidth = 1.5; ctx.globalAlpha = alpha * 0.48 * pulse * _zMul;
-      ctx.beginPath(); ctx.arc(0, 0, z.r * 0.66, 0, Math.PI * 2); ctx.stroke();
-      // 6 道跃动升腾地火火舌
-      for (let fi = 0; fi < 6; fi++) {
-        const fa = (Math.PI * 2 * fi) / 6 + z.x * 0.01;
-        const fr = z.r * (0.22 + (fi % 2) * 0.34);
-        const fx = Math.cos(fa) * fr, fy = Math.sin(fa) * fr;
-        const fh = (16 + (fi % 3) * 7) * (0.82 + 0.28 * Math.sin(state.time * 15 + fi * 1.9));
-        const fw = 7 + (fi % 2) * 3;
-        ctx.fillStyle = fCol; ctx.globalAlpha = alpha * 0.50 * _zMul;
-        ctx.beginPath();
-        ctx.moveTo(fx - fw, fy + 3);
-        ctx.quadraticCurveTo(fx - fw * 0.4, fy - fh * 0.6, fx + Math.sin(state.time * 18 + fi) * 4, fy - fh);
-        ctx.quadraticCurveTo(fx + fw * 0.4, fy - fh * 0.6, fx + fw, fy + 3);
-        ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#fff0a8'; ctx.globalAlpha = alpha * 0.55 * _zMul;
-        ctx.beginPath();
-        ctx.moveTo(fx - fw * 0.45, fy + 2);
-        ctx.quadraticCurveTo(fx, fy - fh * 0.55, fx + fw * 0.45, fy + 2);
-        ctx.closePath(); ctx.fill();
+      if (isEnemy) {
+        const _pfSpr = ART_ENGINE.get('vfx_p_fire');
+        if (_pfSpr) {
+          ctx.save(); ctx.rotate(-state.time * 0.7);
+          ctx.globalCompositeOperation = 'screen';
+          ctx.globalAlpha = alpha * 0.72;
+          const _pfs = z.r * 2.15;
+          ctx.drawImage(_pfSpr, -_pfs * 0.5, -_pfs * 0.5, _pfs, _pfs);
+          ctx.restore();
+        }
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = 'rgba(255, 24, 68, 0.20)';
+        ctx.beginPath(); ctx.arc(0, 0, z.r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ff4d7d'; ctx.lineWidth = 2.8;
+        ctx.setLineDash(_dashArr(10, 5));
+        ctx.beginPath(); ctx.arc(0, 0, z.r, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash(_DASH_EMPTY);
+      } else {
+        // 我方火海简化为清爽半透明柔光圆环（焰莲贴图留给元素反应 blast）
+        ctx.globalAlpha = alpha * _zMul;
+        ctx.fillStyle = 'rgba(255, 138, 91, 0.08)';
+        ctx.beginPath(); ctx.arc(0, 0, z.r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 166, 118, 0.58)'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(0, 0, z.r, 0, Math.PI * 2); ctx.stroke();
       }
       // 刚喷发瞬间（前0.32秒）追加锥形冲天地火火柱（自然收尖）
       const age = (z.maxLife || 2.6) - z.life;
@@ -12388,91 +12399,98 @@ function render() {
       ctx.rotate(z.ang || 0);
       const _mbSpr = ART_ENGINE.get('vfx_p_muzzle');
       if (_mbSpr) {
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = alpha * 0.88 * _zMul;
-        const _mbW = z.r * (1.42 - 0.22 * alpha);
-        const _mbH = _mbW * Math.max(0.75, sp * 2.1);
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = alpha * 0.46 * _zMul;
+        const _mbW = z.r * (1.15 - 0.18 * alpha);
+        const _mbH = _mbW * Math.max(0.82, sp * 2.2);
         ctx.drawImage(_mbSpr, 2, -_mbH * 0.5, _mbW, _mbH);
+      } else {
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = alpha * 0.62 * _zMul;
+        ctx.fillStyle = z.color || '#ffd56b';
+        ctx.beginPath(); ctx.moveTo(6, 0); ctx.arc(6, 0, z.r * (1.12 - 0.25 * alpha), -sp, sp); ctx.closePath(); ctx.fill();
       }
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = alpha * 0.62 * _zMul;
-      ctx.fillStyle = z.color || '#ffd56b';
-      ctx.beginPath();
-      ctx.moveTo(6, 0);
-      ctx.arc(6, 0, z.r * (1.12 - 0.25 * alpha), -sp, sp);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.globalAlpha = alpha * 0.65 * _zMul;
-      ctx.beginPath();
-      ctx.moveTo(6, 0);
-      ctx.arc(6, 0, z.r * 0.48, -sp * 0.65, sp * 0.65);
-      ctx.closePath();
-      ctx.fill();
       ctx.restore();
     } else if (z.kind === 'friendly_poison') {
-      const _ppSpr = ART_ENGINE.get('vfx_p_poison');
-      if (_ppSpr) {
-        ctx.save(); ctx.translate(z.x, z.y); ctx.rotate(state.time * 0.65);
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = clamp(z.life / z.maxLife, 0.25, 1) * 0.80 * _zMul;
-        const _pps = z.r * 2.18;
-        ctx.drawImage(_ppSpr, -_pps * 0.5, -_pps * 0.5, _pps, _pps);
-        ctx.restore();
-      }
-      ctx.save(); ctx.translate(z.x, z.y); ctx.scale(z.r, z.r);
-      ctx.fillStyle = _poisonUnitGrad;
-      ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-      ctx.strokeStyle = 'rgba(139, 232, 122, 0.78)'; ctx.lineWidth = 2.2;
+      // 我方毒池简化为清爽半透明薄荷圆环（毒雾丝带贴图留给元素反应 cloud/corrupt）
+      ctx.save();
+      ctx.globalAlpha = Math.pow(clamp(z.life / Math.max(0.1, z.maxLife), 0, 1), 0.5) * _zMul;
+      ctx.fillStyle = 'rgba(110, 243, 197, 0.07)';
+      ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(110, 243, 197, 0.52)'; ctx.lineWidth = 1.8;
       ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.stroke();
-      // 冒泡酸液气泡
-      ctx.fillStyle = 'rgba(195, 255, 80, 0.65)';
-      for (let bi = 0; bi < 3; bi++) {
-        const bp = ((state.time * 1.8 + bi * 0.33 + z.x * 0.01) % 1);
-        const bx = z.x + Math.cos(bi * 2.1 + z.y) * z.r * 0.52;
-        const by = z.y + Math.sin(bi * 2.1 + z.x) * z.r * 0.42 - bp * 8;
-        ctx.beginPath(); ctx.arc(bx, by, 2.2 + (1 - bp) * 3.2, 0, Math.PI * 2); ctx.fill();
-      }
+      ctx.restore();
     } else if (z.kind === 'enemy_poison') {
       ctx.save();
-      ctx.fillStyle = 'rgba(224, 40, 140, 0.22)'; ctx.strokeStyle = 'rgba(20, 4, 16, 0.75)'; ctx.lineWidth = 5.2;
-      ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = '#ff4d8d'; ctx.lineWidth = 2.6; ctx.setLineDash(_dashArr(9, 5));
-      ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.stroke();
-      ctx.setLineDash(_dashArr(5, 5)); ctx.strokeStyle = 'rgba(224, 64, 251, 0.82)'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(z.x, z.y, z.r * 0.76, 0, Math.PI * 2); ctx.stroke();
-      ctx.setLineDash(_DASH_EMPTY);
-      ctx.strokeStyle = 'rgba(255, 107, 152, 0.82)'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.moveTo(z.x, z.y - 7); ctx.lineTo(z.x + 7, z.y + 5); ctx.lineTo(z.x - 7, z.y + 5); ctx.closePath(); ctx.stroke();
-      ctx.restore();
-    } else if (z.kind === 'ring') {
-      const alpha = clamp(z.life / z.maxLife, 0, 1);
-      const _visR = Math.min(280, z.r);
-      const rad = z.rxKind === 'pull' ? (_visR * (0.28 + 0.82 * alpha)) : (_visR * (1.12 - 0.32 * alpha));
-      ctx.save();
-      ctx.globalCompositeOperation = 'source-over';
-      const _rc = (z.color || '').toLowerCase();
-      const _isFrostR = z.rxKind === 'shatter' || _rc === '#7ce8ff' || _rc === '#5ce1e6' || _rc === '#99f6e4' || _rc === '#7bf2e3';
-      const _isShockR = z.rxKind === 'chain' || z.rxKind === 'stun_ch' || _rc === '#4deeea' || _rc === '#ffd166' || _rc === '#ffe066' || _rc === '#c495ff';
-      const _isBloodR = z.rxKind === 'vamp' || _rc === '#ff3366' || _rc === '#ff4d6d' || _rc === '#ff6b98' || _rc === '#ff5277' || _rc === '#ff8ec6';
-      const _rKey = _isFrostR ? 'vfx_p_frost_shard' : (_isShockR ? 'vfx_p_thunder_strike' : (_isBloodR ? 'vfx_p_blood_bloom' : 'vfx_p_ring'));
-      const _prSpr = ART_ENGINE.get(_rKey);
-      if (_prSpr && (_visR >= 70 || _rKey !== 'vfx_p_ring')) {
-        ctx.save(); ctx.translate(z.x, z.y);
-        if (_rKey === 'vfx_p_frost_shard') ctx.rotate((1 - alpha) * 0.45);
-        else if (_rKey === 'vfx_p_ring') ctx.rotate((1 - alpha) * 0.8);
-        ctx.globalAlpha = alpha * (_rKey === 'vfx_p_ring' ? 0.68 : 0.78) * _zMul;
-        const _prs = rad * (_rKey === 'vfx_p_thunder_strike' ? 2.25 : 2.18);
-        ctx.drawImage(_prSpr, -_prs * 0.5, -_prs * 0.5, _prs, _prs);
+      const _epSpr = ART_ENGINE.get('vfx_boss_aura');
+      if (_epSpr) {
+        ctx.save(); ctx.translate(z.x, z.y); ctx.rotate(-state.time * 1.1);
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = 0.68;
+        const _eps = z.r * 2.12;
+        ctx.drawImage(_epSpr, -_eps * 0.5, -_eps * 0.5, _eps, _eps);
         ctx.restore();
       }
-      ctx.strokeStyle = z.color; ctx.globalAlpha = alpha * (_rKey === 'vfx_p_ring' ? 0.44 : 0.16) * _zMul; ctx.lineWidth = _rKey === 'vfx_p_ring' ? 3.2 : 1.6;
-      if (z.rxKind === 'pull') ctx.setLineDash(_dashArr(10, 6));
-      ctx.beginPath(); ctx.arc(z.x, z.y, rad, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(196, 32, 148, 0.16)';
+      ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ff4d8d'; ctx.lineWidth = 2.6; ctx.setLineDash(_dashArr(9, 5));
+      ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.stroke();
       ctx.setLineDash(_DASH_EMPTY);
-      ctx.strokeStyle = z.color; ctx.globalAlpha = alpha * 0.30 * _zMul; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.arc(z.x, z.y, rad * 0.82, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    } else if (z.kind === 'ring') {
+      const rawA = clamp(z.life / Math.max(0.05, z.maxLife), 0, 1);
+      const prog = 1 - rawA;
+      const easeOut = 1 - Math.pow(1 - prog, 2.3);
+      const alpha = Math.pow(rawA, 0.55); // 前亮后柔缓出曲线，防止刚出现就快速消散
+      const _visR = Math.min(280, z.r);
+      // 运动方向严格匹配机制：引力牵引(pull)由外向内收缩，冰环/火莲/血蝶/震波由内向外扩散
+      const rad = z.rxKind === 'pull' ? (_visR * (1.14 - 0.88 * easeOut)) : (_visR * (0.34 + 0.78 * easeOut));
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const _isFrostR = z.rxKind === 'shatter' || z.elem === 'freeze';
+      const _isShockR = z.rxKind === 'chain' || z.rxKind === 'stun_ch' || z.elem === 'shock';
+      const _isBloodR = z.rxKind === 'vamp' || z.elem === 'bleed';
+      const _isFireR  = z.elem === 'burn';
+      const _isPoisR  = z.elem === 'poison';
+      const _rKey = z.rxKind === 'pull' ? 'vfx_p_blackhole'
+        : (_isFrostR ? 'vfx_p_frost_shard'
+        : (_isShockR ? 'vfx_p_thunder_strike'
+        : (_isBloodR ? 'vfx_p_blood_bloom'
+        : (_isFireR ? 'vfx_p_fire'
+        : (_isPoisR ? 'vfx_p_poison' : 'vfx_p_ring')))));
+      // 元素反应(z.rxKind)保持完整华丽贴图；普通技能脉冲回归清爽圆环
+      const _isReaction = !!z.rxKind;
+      const _prSpr = _isReaction ? ART_ENGINE.get(_rKey) : null;
+      if (_prSpr) {
+        ctx.save();
+        if (_rKey === 'vfx_p_thunder_strike') {
+          // 天雷劈落：自上而下瞬降并横向收束
+          ctx.translate(z.x, z.y - (1 - easeOut) * 34);
+          ctx.scale(1.18 - prog * 0.34, 0.85 + easeOut * 0.35);
+          ctx.globalAlpha = alpha * 0.94 * _zMul;
+          const _ts = _visR * 2.25;
+          ctx.drawImage(_prSpr, -_ts * 0.5, -_ts * 0.55, _ts, _ts);
+        } else {
+          ctx.translate(z.x, z.y);
+          if (_rKey === 'vfx_p_frost_shard') ctx.rotate(prog * 0.45);
+          else if (_rKey === 'vfx_p_ring') ctx.rotate(prog * 0.85);
+          else if (_rKey === 'vfx_p_fire') ctx.rotate(prog * 0.55);
+          ctx.globalAlpha = alpha * (_rKey === 'vfx_p_ring' ? 0.82 : 0.94) * _zMul;
+          const _prs = rad * 2.28;
+          ctx.drawImage(_prSpr, -_prs * 0.5, -_prs * 0.5, _prs, _prs);
+        }
+        ctx.restore();
+      }
+      if (!_prSpr || _rKey === 'vfx_p_ring') {
+        ctx.strokeStyle = z.color; ctx.globalAlpha = alpha * (_isReaction ? 0.38 : 0.48) * _zMul; ctx.lineWidth = _isReaction ? 2.4 : 2.0;
+        if (z.rxKind === 'pull') ctx.setLineDash(_dashArr(10, 6));
+        ctx.beginPath(); ctx.arc(z.x, z.y, rad, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash(_DASH_EMPTY);
+        if (!_isReaction) {
+          ctx.globalAlpha = alpha * 0.18 * _zMul; ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.arc(z.x, z.y, rad * 0.84, 0, Math.PI * 2); ctx.stroke();
+        }
+      }
       if (z.r > 290) { ctx.setLineDash(_dashArr(8, 8)); ctx.strokeStyle = z.color; ctx.globalAlpha = alpha * 0.22 * _zMul; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash(_DASH_EMPTY); }
       if (z.rxKind === 'shatter') {
         ctx.strokeStyle = z.color; ctx.globalAlpha = alpha * 0.65; ctx.lineWidth = 2;
@@ -12486,7 +12504,7 @@ function render() {
       }
       ctx.restore();
     } else if (z.kind === 'slash') {
-      const alpha = clamp(z.life / z.maxLife, 0, 1);
+      const rawA = clamp(z.life / Math.max(0.05, z.maxLife), 0, 1); const prog = 1 - rawA; const alpha = Math.pow(rawA, 0.52);
       const sCol = z.color || '#ff6b98';
       const _psSpr = ART_ENGINE.get('vfx_p_slash');
       if (_psSpr) {
@@ -12545,8 +12563,8 @@ function render() {
       const _dpSpr = ART_ENGINE.get('vfx_death_petals');
       if (_dpSpr) {
         ctx.save();
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = da * (z.isBig ? 0.88 : 0.72);
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = da * (z.isBig ? 0.94 : 0.84);
         const _dpsz = z.r * (2.3 + p * 1.15);
         ctx.drawImage(_dpSpr, -_dpsz * 0.5, -_dpsz * 0.68 - p * 12, _dpsz, _dpsz);
         ctx.restore();
@@ -12565,19 +12583,6 @@ function render() {
         ctx.beginPath(); ctx.arc(px, py, Math.max(0.8, pr), 0, Math.PI * 2); ctx.fill();
       }
       ctx.restore();
-    } else if (z.kind === 'levelup_wings') {
-      const _lwSpr = ART_ENGINE.get('vfx_p_levelup_wings');
-      if (_lwSpr) {
-        const prog = 1 - clamp(z.life / Math.max(0.1, z.maxLife), 0, 1);
-        const la = Math.sin(Math.min(1, prog * 3.5) * Math.PI * 0.5) * Math.pow(1 - prog, 1.15);
-        ctx.save();
-        ctx.translate(z.x, z.y - prog * 38);
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = la * 0.92;
-        const _lwSz = (z.r || 95) * (1.85 + prog * 0.75);
-        ctx.drawImage(_lwSpr, -_lwSz * 0.5, -_lwSz * 0.58, _lwSz, _lwSz);
-        ctx.restore();
-      }
     } else if (z.kind === 'crit_cross') {
       const _ccSpr = ART_ENGINE.get('vfx_p_crit_cross');
       if (_ccSpr) {
@@ -12585,8 +12590,8 @@ function render() {
         ctx.save();
         ctx.translate(z.x, z.y);
         ctx.rotate(z.ang || 0);
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = a * 0.88 * _zMul;
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = a * 0.96 * _zMul;
         const _ccSz = (z.r || 42) * (1.45 - 0.35 * a);
         ctx.drawImage(_ccSpr, -_ccSz * 0.5, -_ccSz * 0.5, _ccSz, _ccSz);
         ctx.restore();
@@ -12599,8 +12604,8 @@ function render() {
         ctx.save();
         ctx.translate(z.x, z.y);
         ctx.rotate((z.ang || 0) + prog * 0.42);
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = ca * 0.90 * _zMul;
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = ca * 0.95 * _zMul;
         const _crSz = (z.r || 128) * (1.65 + prog * 0.85);
         ctx.drawImage(_crSpr, -_crSz * 0.5, -_crSz * 0.5, _crSz, _crSz);
         ctx.restore();
@@ -12613,8 +12618,8 @@ function render() {
         ctx.save();
         ctx.translate(z.x, z.y);
         ctx.rotate(prog * 0.25);
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = sa * 0.95;
+        ctx.globalCompositeOperation = 'screen';
+        ctx.globalAlpha = sa * 0.98;
         const _ssSz = (z.r || 96) * (1.25 + prog * 1.15);
         ctx.drawImage(_ssSpr, -_ssSz * 0.5, -_ssSz * 0.5, _ssSz, _ssSz);
         ctx.restore();
@@ -12626,7 +12631,7 @@ function render() {
       const sa = Math.sin(Math.min(1, prog * 3.6) * Math.PI * 0.5) * Math.pow(1 - prog, 1.15);
       ctx.save();
       ctx.translate(z.x, z.y);
-      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalCompositeOperation = 'screen';
       if (_shSpr) {
         ctx.save(); ctx.rotate(prog * 1.35);
         ctx.globalAlpha = sa * 0.88;
@@ -13117,10 +13122,12 @@ function render() {
     const t = state.turrets[ti];
     ctx.save(); ctx.translate(t.x, t.y);
     if (_turPlumeSpr) {
-      const _tpH = 38 * (0.90 + Math.sin(state.time * 13 + ti * 1.7) * 0.14);
-      ctx.globalAlpha = state.settings?.tacticalClarity ? 0.52 : 0.82;
-      ctx.drawImage(_turPlumeSpr, -20, 4, 40, _tpH);
-      ctx.globalAlpha = 1;
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const _tpH = 28 * (0.90 + Math.sin(state.time * 13 + ti * 1.7) * 0.12);
+      ctx.globalAlpha = state.settings?.tacticalClarity ? 0.28 : 0.46;
+      ctx.drawImage(_turPlumeSpr, -14, 2, 28, _tpH);
+      ctx.restore();
     }
     const sImg = isFreezeSummonMode
       ? (freezeSummonSprs.length ? freezeSummonSprs[ti % freezeSummonSprs.length] : workSummonSpr)
@@ -13143,9 +13150,10 @@ function render() {
       ctx.save(); ctx.translate(bl.x, bl.y);
       if (_obArcSpr) {
         ctx.save();
+        ctx.globalCompositeOperation = 'screen';
         ctx.rotate(bl.a + Math.PI * 0.5);
-        ctx.globalAlpha = state.settings?.tacticalClarity ? 0.50 : 0.82;
-        const _obSz = bl.r * 3.1;
+        ctx.globalAlpha = state.settings?.tacticalClarity ? 0.30 : 0.48;
+        const _obSz = bl.r * 2.5;
         ctx.drawImage(_obArcSpr, -_obSz * 0.5, -_obSz * 0.5, _obSz, _obSz);
         ctx.restore();
       }
@@ -13252,16 +13260,16 @@ function render() {
   const hpCol = hpPct > 0.6 ? '#6ef3c5' : (hpPct > 0.3 ? '#ffd56b' : `rgba(255, 107, 152, ${(0.55 + 0.45 * Math.sin(state.time * 12)).toFixed(2)})`);
   ctx.strokeStyle = hpCol; ctx.lineWidth = hpPct <= 0.3 ? 3.2 : 2.6;
   ctx.beginPath(); ctx.arc(0, 0, p.r + 9, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * hpPct); ctx.stroke();
-  // 套装常驻脚底光环（复用圆形法阵贴图，按2/4/6件套缩放与柔化）
+  // 套装常驻脚底光环（复用圆形法阵贴图，screen 滤色提亮并清晰透出角色脚下）
   if (p.stats?.activeSetHalo) {
     const _ash = p.stats.activeSetHalo;
     const _ashSpr = ART_ENGINE.get(_ash.key);
     if (_ashSpr) {
       ctx.save();
       ctx.rotate(state.time * (_ash.tier >= 6 ? 0.65 : 0.42));
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = (_ash.tier >= 6 ? 0.42 : (_ash.tier >= 4 ? 0.28 : 0.16)) * (state.settings?.tacticalClarity ? 0.55 : 1.0);
-      const _ashSz = p.r * (_ash.tier >= 6 ? 4.4 : (_ash.tier >= 4 ? 3.8 : 3.2));
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = (_ash.tier >= 6 ? 0.62 : (_ash.tier >= 4 ? 0.46 : 0.30)) * (state.settings?.tacticalClarity ? 0.55 : 1.0);
+      const _ashSz = p.r * (_ash.tier >= 6 ? 6.4 : (_ash.tier >= 4 ? 5.6 : 4.8));
       ctx.drawImage(_ashSpr, -_ashSz * 0.5, -_ashSz * 0.5, _ashSz, _ashSz);
       ctx.restore();
     }
@@ -13271,24 +13279,24 @@ function render() {
     if (_dwSpr) {
       ctx.save();
       ctx.rotate(dirAng);
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = clamp(p.dashActive * 4.5, 0.35, 0.92);
-      const _dwSz = p.r * 4.6;
-      ctx.drawImage(_dwSpr, -_dwSz * 0.72, -_dwSz * 0.5, _dwSz, _dwSz);
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = clamp(p.dashActive * 4.5, 0.55, 0.96);
+      const _dwSz = p.r * 6.0;
+      ctx.drawImage(_dwSpr, -_dwSz * 0.76, -_dwSz * 0.5, _dwSz, _dwSz);
       ctx.restore();
     }
   }
-  // 外环：护盾动态弧 + 棱镜轻纱双翼护盾贴图
+  // 外环：护盾动态弧 + 棱镜轻纱双翼护盾贴图（screen 滤色外展双翼）
   if (p.stats.maxShield > 0 && p.shield > 0) {
     const shdPct = clamp(p.shield / Math.max(1, p.stats.maxShield), 0, 1);
     const _swSpr = ART_ENGINE.get('vfx_p_shield_wings');
     if (_swSpr) {
       ctx.save();
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = (0.34 + 0.44 * shdPct) * (state.settings?.tacticalClarity ? 0.62 : 1.0);
-      const _swBreath = 1 + Math.sin(state.time * 3.4) * 0.04;
-      const _swSz = (p.r * 3.25) * _swBreath;
-      ctx.drawImage(_swSpr, -_swSz * 0.5, -_swSz * 0.52, _swSz, _swSz);
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = (0.24 + 0.22 * shdPct) * (state.settings?.tacticalClarity ? 0.55 : 1.0);
+      const _swBreath = 1 + Math.sin(state.time * 3.4) * 0.03;
+      const _swSz = (p.r * 3.65) * _swBreath;
+      ctx.drawImage(_swSpr, -_swSz * 0.5, -_swSz * 0.54, _swSz, _swSz);
       ctx.restore();
     }
     ctx.strokeStyle = `rgba(125, 211, 252, ${(0.45 + 0.50 * shdPct).toFixed(2)})`;
@@ -13574,7 +13582,8 @@ function render() {
   let _hsDrawn = 0;
   for (const bm of state.beams) {
     if ((Math.min(bm.x1, bm.x2) > state.cam.x + cullW) || (Math.max(bm.x1, bm.x2) < state.cam.x - cullW) || (Math.min(bm.y1, bm.y2) > state.cam.y + cullH) || (Math.max(bm.y1, bm.y2) < state.cam.y - cullH)) continue;
-    const a = clamp(bm.life / bm.maxLife, 0, 1);
+    const _rawBa = clamp(bm.life / Math.max(0.04, bm.maxLife), 0, 1);
+    const a = Math.pow(_rawBa, 0.58);
     ctx.beginPath();
     if (bm.zig) {
       ctx.moveTo(bm.x1, bm.y1);
@@ -13584,9 +13593,9 @@ function render() {
     if (state.beams.length <= 28) { ctx.strokeStyle = bm.color; ctx.globalAlpha = a * 0.32 * _beamFade; ctx.lineWidth = bm.w * 2.4; ctx.stroke(); }
     ctx.strokeStyle = bm.color; ctx.globalAlpha = a * 0.88 * _beamFade; ctx.lineWidth = bm.w; ctx.stroke();
     ctx.strokeStyle = bm.core || '#f0f9ff'; ctx.globalAlpha = a * 0.82 * _beamFade; ctx.lineWidth = Math.max(1.5, bm.w * 0.36); ctx.stroke();
-    if (_hsSpr && _hsDrawn < 14) {
-      const _hsSz = clamp(bm.w * 4.0, 24, 54) * (1.22 - 0.32 * a);
-      ctx.globalAlpha = a * 0.85 * _beamFade;
+    if (_hsSpr && _hsDrawn < 8) {
+      const _hsSz = clamp(bm.w * 3.0, 18, 38) * (0.64 + 0.55 * (1 - _rawBa));
+      ctx.globalAlpha = a * 0.48 * _beamFade;
       ctx.drawImage(_hsSpr, bm.x2 - _hsSz * 0.5, bm.y2 - _hsSz * 0.5, _hsSz, _hsSz);
       _hsDrawn++;
     }
@@ -13798,8 +13807,8 @@ function render() {
         const _vxSpr = ART_ENGINE.get(e.archId === 'psi_gravity' ? 'vfx_vampire_moon' : 'vfx_boss_vortex');
         if (_vxSpr) {
           ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(-state.time * 2.6);
-          ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.78 + prog * 0.20;
-          const _vSz = tg.r * 2.08;
+          ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.60 + prog * 0.24;
+          const _vSz = tg.r * (2.22 - prog * 0.36);
           ctx.drawImage(_vxSpr, -_vSz * 0.5, -_vSz * 0.5, _vSz, _vSz);
           ctx.restore();
         }
@@ -13827,7 +13836,7 @@ function render() {
         for (const sp of tg.spots) {
           if (_bSig) {
             ctx.save(); ctx.translate(sp.x, sp.y); ctx.rotate(state.time * 2.2);
-            ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.62 + prog * 0.35;
+            ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.56 + prog * 0.26;
             const _sSz = sp.r * 2.15;
             ctx.drawImage(_bSig, -_sSz * 0.5, -_sSz * 0.5, _sSz, _sSz);
             ctx.restore();
@@ -13943,7 +13952,7 @@ function render() {
       for (const sp of e._sfMarks.spots) {
         if (_sfVx) {
           ctx.save(); ctx.translate(sp.x, sp.y); ctx.rotate(-state.time * 2.4);
-          ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.65 + prog * 0.30;
+          ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = 0.56 + prog * 0.26;
           const _sSz = sp.r * 2.1;
           ctx.drawImage(_sfVx, -_sSz * 0.5, -_sSz * 0.5, _sSz, _sSz);
           ctx.restore();
@@ -15412,7 +15421,7 @@ function scoreChoiceForAutoPick(c) {
 }
 
 function openLevelUpModal() {
-  clearLvAutoTimer(); playSfx('levelup'); if (state.player && state.zones.length < 88) state.zones.push({ kind: 'levelup_wings', x: state.player.x, y: state.player.y, r: 105, life: 0.90, maxLife: 0.90 });
+  clearLvAutoTimer(); playSfx('levelup');
   state.mode = 'modal';
   const p = state.player, choices = [];
   const _lvBanW = new Set(state.settings.bannedWeapons || []);
