@@ -101,6 +101,7 @@ function todayFile() {
 }
 
 const _dailyBytesMap = new Map();
+let _appendChain = Promise.resolve();
 let _saveFileCount = -1;
 try { _saveFileCount = fs.readdirSync(SAVES_DIR).filter(f => f.endsWith('.json')).length; } catch { _saveFileCount = 0; }
 
@@ -117,7 +118,7 @@ function appendEvents(items) {
   const lines = items.map(it => JSON.stringify({ ...it, serverTs: nowTs })).join('\n') + '\n';
   const addBytes = Buffer.byteLength(lines, 'utf8');
   _dailyBytesMap.set(fp, curBytes + addBytes);
-  fsp.appendFile(fp, lines, 'utf8').catch(() => {});
+  _appendChain = _appendChain.then(() => fsp.appendFile(fp, lines, 'utf8')).catch(() => {});
   return true;
 }
 
@@ -236,6 +237,15 @@ async function computeStatsAsync() {
         const ev = JSON.parse(line);
         const dev = (ev.device === 'mobile' || ev.isMobile) ? 'mobile' : 'desktop';
         if (ev.uid) { players.add(ev.uid); daily[day].dau.add(ev.uid); byDevice[dev].uv.add(ev.uid); if (!userFirstDay[ev.uid] || day < userFirstDay[ev.uid]) userFirstDay[ev.uid] = day; }
+        // 先执行 stage_clear / run_end 去重，避免重复上报污染 byVer 与 fpsDist 统计
+        if (ev.event === 'stage_clear' && ev.runId && ev.runId !== 'none') {
+          const _scPreKey = `${ev.runId}_${Number(ev.stage || 1)}`;
+          if (seenStageClears.has(_scPreKey)) continue;
+          seenStageClears.add(_scPreKey);
+        } else if (ev.event === 'run_end' && ev.runId && ev.runId !== 'none') {
+          if (seenRunEnds.has(ev.runId)) continue;
+          seenRunEnds.add(ev.runId);
+        }
         const verKey = ev.ver || 'unknown';
         byVer[verKey] ||= { runs: 0, clears: 0, errors: 0 };
         if (ev.event === 'run_start') {
@@ -261,11 +271,6 @@ async function computeStatsAsync() {
           if (ev.startWeapon) runTracker[rid].weapon = ev.startWeapon;
         } else if (ev.event === 'stage_clear') {
           const st = Number(ev.stage || 1);
-          if (ev.runId && ev.runId !== 'none') {
-            const scKey = `${ev.runId}_${st}`;
-            if (seenStageClears.has(scKey)) continue;
-            seenStageClears.add(scKey);
-          }
           const k = `${ev.diff || 'n1'}_S${st}`;
           stageTTK[k] ||= { cnt: 0, ttkCnt: 0, secCnt: 0, sumTTK: 0, sumSec: 0 };
           stageTTK[k].cnt++;
@@ -279,10 +284,6 @@ async function computeStatsAsync() {
           if (st > runTracker[rid].maxStage) runTracker[rid].maxStage = st;
           runTracker[rid].scored = true;
         } else if (ev.event === 'run_end') {
-          if (ev.runId && ev.runId !== 'none') {
-            if (seenRunEnds.has(ev.runId)) continue;
-            seenRunEnds.add(ev.runId);
-          }
           const st = Number(ev.stage || 1);
           if (ev.avgFps > 0) { byDevice[dev].fpsSum += ev.avgFps; byDevice[dev].fpsCnt++; }
           runTracker[rid] ||= { weapon: ev.startWeapon || 'unknown', diff: ev.diff || 'n1', maxStage: st, scored: true, dev };
