@@ -5,7 +5,7 @@
  *   DATA_DIR=./overload_data
  *   ALLOWED_ORIGIN=https://example.com
  *   ADMIN_TOKEN=你的管理口令（设置后 /overload/api/stats 需带 ?token=... 或 Authorization: Bearer ...）
- *   ENABLE_CLOUD_SAVE=false（默认关闭云存档读写，设为 true 时启用 uid + saveSecret 双重校验）
+ *   ENABLE_CLOUD_SAVE=true（默认开启云存档与 6 位设备配对码，设为 false 可关闭）
  */
 const http = require('http');
 const fs = require('fs');
@@ -13,13 +13,14 @@ const fsp = fs.promises;
 const readline = require('readline');
 const path = require('path');
 const crypto = require('crypto');
+const zlib = require('zlib');
 
 const PORT = Number(process.env.PORT || 3880);
 const DATA_DIR = process.env.DATA_DIR || path.resolve(__dirname, 'overload_data');
 const SAVES_DIR = path.join(DATA_DIR, 'saves');
 const ALLOWED_ORIGIN = (process.env.ALLOWED_ORIGIN || 'https://dshwake.ltd').replace(/\/+$/, '');
 const ADMIN_TOKEN = (process.env.ADMIN_TOKEN || '').trim();
-const ENABLE_CLOUD_SAVE = String(process.env.ENABLE_CLOUD_SAVE || 'false').toLowerCase() === 'true';
+const ENABLE_CLOUD_SAVE = String(process.env.ENABLE_CLOUD_SAVE ?? 'true').toLowerCase() !== 'false';
 const MAX_DAILY_BYTES = Number(process.env.MAX_DAILY_BYTES || 50 * 1024 * 1024); // 50MB/天防刷盘
 const ALLOWED_EVENTS = new Set(['session_start', 'run_start', 'stage_clear', 'run_end', 'run_heartbeat', 'client_error']);
 
@@ -411,6 +412,67 @@ function readBody(req, maxBytes) {
 }
 
 const _saveLocks = new Map();
+
+// 方案1：6 位一次性设备配对码（10 分钟有效，零外部依赖内存池）
+const _pairCodes = new Map();
+const MAX_PAIR_CODES = 2000;
+const PAIR_TTL_MS = 10 * 60 * 1000;
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, v] of _pairCodes) { if (v.expiresAt <= now) _pairCodes.delete(k); }
+}, 60000).unref();
+
+function _buildSaveSummary(bundle, rev, updatedAt) {
+  const run = bundle && bundle.run && typeof bundle.run === 'object' ? bundle.run : null;
+  const meta = bundle && bundle.meta && typeof bundle.meta === 'object' ? bundle.meta : null;
+  const eq = run && run.player && run.player.equip ? Object.values(run.player.equip).filter(Boolean) : [];
+  const mythicCount = eq.filter(g => g && g.rarity === 'mythic').length;
+  return {
+    stage: run ? Number(run.stage || 0) : 0,
+    lv: run && run.player ? Number(run.player.lv || 0) : 0,
+    diff: run ? String(run.selectedDiffId || 'n1') : '',
+    timeSec: run ? Math.round(Number(run.time || 0)) : 0,
+    mythicCount,
+    shards: meta ? Math.floor(Number(meta.shards || 0)) : 0,
+    rev: Number(rev || 1),
+    updatedAt: Number(updatedAt || Date.now())
+  };
+}
+
+async function _readSavedRecord(uid) {
+  const fpGz = path.join(SAVES_DIR, `${uid}.json.gz`);
+  const fpJson = path.join(SAVES_DIR, `${uid}.json`);
+  try {
+    const buf = await fsp.readFile(fpGz);
+    return { record: JSON.parse(zlib.gunzipSync(buf).toString('utf8')), fp: fpGz, isGz: true };
+  } catch {}
+  try {
+    const raw = await fsp.readFile(fpJson, 'utf8');
+    return { record: JSON.parse(raw), fp: fpJson, isGz: false };
+  } catch {}
+  return null;
+}
+
+async function _writeSavedRecordAtomic(uid, obj) {
+  const fpGz = path.join(SAVES_DIR, `${uid}.json.gz`);
+  const bak1 = path.join(SAVES_DIR, `${uid}.bak1.json.gz`);
+  const bak2 = path.join(SAVES_DIR, `${uid}.bak2.json.gz`);
+  const bak3 = path.join(SAVES_DIR, `${uid}.bak3.json.gz`);
+  // 轮转 3 份环形备份
+  try { await fsp.rename(bak2, bak3); } catch {}
+  try { await fsp.rename(bak1, bak2); } catch {}
+  try { await fsp.copyFile(fpGz, bak1); } catch {}
+  const tmpFp = `${fpGz}.${process.pid}.${Date.now()}.${crypto.randomBytes(6).toString('hex')}.tmp`;
+  const gzBuf = zlib.gzipSync(Buffer.from(JSON.stringify(obj), 'utf8'), { level: 6 });
+  try {
+    await fsp.writeFile(tmpFp, gzBuf);
+    await fsp.rename(tmpFp, fpGz);
+  } catch (err) {
+    try { await fsp.unlink(tmpFp); } catch {}
+    throw err;
+  }
+}
+
 function _withUidLock(uid, fn) {
   const prev = _saveLocks.get(uid) || Promise.resolve();
   const next = prev.then(fn, fn);
@@ -508,15 +570,116 @@ const server = http.createServer(async (req, res) => {
       res.end(JSON.stringify({ ok: false, error: 'forbidden_origin' }));
       return;
     }
-    if (!checkRateLimit(ip, 'save', 10)) {
+
+    // 1. 生成 6 位一次性跨设备配对码（10 分钟有效）
+    if (req.method === 'POST' && pathname === '/overload/api/save/pair-create') {
+      if (!checkRateLimit(ip, 'pair_create', 10)) {
+        res.writeHead(429, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: 'rate_limited' }));
+        return;
+      }
+      try {
+        const body = await readBody(req, 16 * 1024);
+        let data;
+        try { data = JSON.parse(body); } catch { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'invalid_json' })); return; }
+        const uid = String(data.uid || '').replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 48);
+        const secret = String(req.headers['x-save-secret'] || data.saveSecret || '').trim();
+        if (!uid || secret.length < 16) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'invalid_uid_or_secret' }));
+          return;
+        }
+        const existing = await _readSavedRecord(uid);
+        if (!existing) {
+          res.writeHead(404, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'save_not_found_upload_first' }));
+          return;
+        }
+        const _secHash = crypto.createHash('sha256').update(secret).digest('hex');
+        const _okSec = existing.record.saveSecretHash ? safeEqual(existing.record.saveSecretHash, _secHash) : safeEqual(existing.record.saveSecret, secret);
+        if (!_okSec) {
+          res.writeHead(403, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'secret_mismatch' }));
+          return;
+        }
+        const now = Date.now();
+        if (_pairCodes.size >= MAX_PAIR_CODES) {
+          for (const [k, v] of _pairCodes) { if (v.expiresAt <= now) _pairCodes.delete(k); }
+          if (_pairCodes.size >= MAX_PAIR_CODES) {
+            const firstKey = _pairCodes.keys().next().value;
+            if (firstKey !== undefined) _pairCodes.delete(firstKey);
+          }
+        }
+        let code = '';
+        for (let tries = 0; tries < 20; tries++) {
+          const cand = String(crypto.randomInt(100000, 1000000));
+          if (!_pairCodes.has(cand)) { code = cand; break; }
+        }
+        if (!code) { res.writeHead(503, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'code_pool_busy' })); return; }
+        const expiresAt = now + PAIR_TTL_MS;
+        _pairCodes.set(code, { uid, saveSecret: secret, expiresAt });
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: true, code, expiresAt, ttlSec: Math.round(PAIR_TTL_MS / 1000) }));
+      } catch {
+        if (!res.headersSent) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'bad_request' })); }
+      }
+      return;
+    }
+
+    // 2. 新设备输入 6 位配对码领取云存档与凭证（一次性作废，严格限速防爆破）
+    if (req.method === 'POST' && pathname === '/overload/api/save/pair-claim') {
+      if (!checkRateLimit(ip, 'pair_claim', 6)) {
+        res.writeHead(429, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: 'rate_limited' }));
+        return;
+      }
+      try {
+        const body = await readBody(req, 4 * 1024);
+        let data;
+        try { data = JSON.parse(body); } catch { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'invalid_json' })); return; }
+        const code = String(data.code || '').replace(/[^0-9]/g, '').slice(0, 6);
+        const entry = _pairCodes.get(code);
+        if (!code || code.length !== 6 || !entry || entry.expiresAt <= Date.now()) {
+          if (entry && entry.expiresAt <= Date.now()) _pairCodes.delete(code);
+          res.writeHead(404, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'invalid_or_expired_code' }));
+          return;
+        }
+        _pairCodes.delete(code); // 一次性消耗
+        const existing = await _readSavedRecord(entry.uid);
+        if (!existing) {
+          res.writeHead(404, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'not_found' }));
+          return;
+        }
+        const saved = existing.record;
+        const rev = Number(saved.rev || 1);
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({
+          ok: true,
+          uid: saved.uid,
+          saveSecret: entry.saveSecret,
+          rev,
+          updatedAt: saved.updatedAt,
+          summary: _buildSaveSummary(saved.bundle, rev, saved.updatedAt),
+          bundle: saved.bundle
+        }));
+      } catch {
+        if (!res.headersSent) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'bad_request' })); }
+      }
+      return;
+    }
+
+    if (!checkRateLimit(ip, 'save', 20)) {
       res.writeHead(429, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ ok: false, error: 'rate_limited' }));
       return;
     }
 
+    // 3. 上传云存档（Gzip 原子落盘 + 3 份环形备份 + rev 乐观锁防多端互盖）
     if (req.method === 'POST' && pathname === '/overload/api/save') {
       try {
-        const body = await readBody(req, 512 * 1024);
+        const body = await readBody(req, 768 * 1024);
         let data;
         try { data = JSON.parse(body); } catch { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'invalid_json' })); return; }
         if (!data || typeof data !== 'object' || Array.isArray(data)) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'invalid_payload' })); return; }
@@ -527,19 +690,20 @@ const server = http.createServer(async (req, res) => {
           res.end(JSON.stringify({ ok: false, error: 'invalid_uid_or_secret' }));
           return;
         }
-        if (!data.bundle || typeof data.bundle !== 'object' || Array.isArray(data.bundle)) {
+        if (!data.bundle || typeof data.bundle !== 'object' || Array.isArray(data.bundle) || !data.bundle.schema) {
           res.writeHead(400, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ ok: false, error: 'invalid_bundle' }));
           return;
         }
+        const baseRev = (data.baseRev !== undefined && data.baseRev !== null) ? Number(data.baseRev) : null;
+        const force = !!data.force;
         await _withUidLock(uid, async () => {
-          const fp = path.join(SAVES_DIR, `${uid}.json`);
-          let prevRaw = null;
-          try { prevRaw = await fsp.readFile(fp, 'utf8'); } catch {}
-          const _exExists = prevRaw !== null;
+          const existing = await _readSavedRecord(uid);
+          const _exExists = !!existing;
           if (!_exExists && _saveFileCount >= 5000) { res.writeHead(507, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'save_quota_exceeded' })); return; }
+          let prevRev = 0;
           if (_exExists) {
-            const prev = JSON.parse(prevRaw);
+            const prev = existing.record;
             const _secHash = crypto.createHash('sha256').update(secret).digest('hex');
             const _okSec = prev.saveSecretHash ? safeEqual(prev.saveSecretHash, _secHash) : safeEqual(prev.saveSecret, secret);
             if (!_okSec) {
@@ -547,19 +711,38 @@ const server = http.createServer(async (req, res) => {
               res.end(JSON.stringify({ ok: false, error: 'secret_mismatch' }));
               return;
             }
+            prevRev = Number(prev.rev || 1);
+            if (!force && baseRev !== null && Number.isFinite(baseRev) && prevRev > baseRev) {
+              res.writeHead(409, { 'Content-Type': 'application/json; charset=utf-8' });
+              res.end(JSON.stringify({
+                ok: false,
+                error: 'rev_conflict',
+                cloudRev: prevRev,
+                updatedAt: prev.updatedAt,
+                cloudSummary: _buildSaveSummary(prev.bundle, prevRev, prev.updatedAt)
+              }));
+              return;
+            }
           }
-          const tmpFp = `${fp}.${process.pid}.${Date.now()}.${crypto.randomBytes(6).toString('hex')}.tmp`;
-          try {
-            const _saveSecretHash = crypto.createHash('sha256').update(secret).digest('hex');
-            await fsp.writeFile(tmpFp, JSON.stringify({ uid, saveSecretHash: _saveSecretHash, updatedAt: Date.now(), bundle: data.bundle }), 'utf8');
-            await fsp.rename(tmpFp, fp);
-            if (!_exExists) _saveFileCount++;
-          } catch (err) {
-            try { await fsp.unlink(tmpFp); } catch {}
-            throw err;
-          }
-          res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ ok: true, uid }));
+          const nextRev = prevRev + 1;
+          const nowTs = Date.now();
+          const _saveSecretHash = crypto.createHash('sha256').update(secret).digest('hex');
+          await _writeSavedRecordAtomic(uid, {
+            uid,
+            saveSecretHash: _saveSecretHash,
+            rev: nextRev,
+            updatedAt: nowTs,
+            bundle: data.bundle
+          });
+          if (!_exExists) _saveFileCount++;
+          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({
+            ok: true,
+            uid,
+            rev: nextRev,
+            updatedAt: nowTs,
+            summary: _buildSaveSummary(data.bundle, nextRev, nowTs)
+          }));
         });
       } catch (e) {
         const isLarge = e && e.message === 'payload_too_large';
@@ -572,19 +755,18 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    // 4. 拉取云存档
     if (req.method === 'GET' && pathname.startsWith('/overload/api/save/')) {
       const uid = pathname.slice('/overload/api/save/'.length).replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 48);
       const secret = String(req.headers['x-save-secret'] || '').trim();
-      const fp = path.join(SAVES_DIR, `${uid}.json`);
-      let rawSaved = null;
-      if (uid) { try { rawSaved = await fsp.readFile(fp, 'utf8'); } catch {} }
-      if (!uid || rawSaved === null) {
+      const existing = uid ? await _readSavedRecord(uid) : null;
+      if (!uid || !existing) {
         res.writeHead(404, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ ok: false, error: 'not_found' }));
         return;
       }
       try {
-        const saved = JSON.parse(rawSaved);
+        const saved = existing.record;
         const _secHash = crypto.createHash('sha256').update(secret).digest('hex');
         const _okSec = saved.saveSecretHash ? safeEqual(saved.saveSecretHash, _secHash) : safeEqual(saved.saveSecret, secret);
         if (!_okSec) {
@@ -592,8 +774,16 @@ const server = http.createServer(async (req, res) => {
           res.end(JSON.stringify({ ok: false, error: 'secret_mismatch' }));
           return;
         }
+        const rev = Number(saved.rev || 1);
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ ok: true, uid: saved.uid, updatedAt: saved.updatedAt, bundle: saved.bundle }));
+        res.end(JSON.stringify({
+          ok: true,
+          uid: saved.uid,
+          rev,
+          updatedAt: saved.updatedAt,
+          summary: _buildSaveSummary(saved.bundle, rev, saved.updatedAt),
+          bundle: saved.bundle
+        }));
       } catch {
         res.writeHead(500, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ ok: false, error: 'corrupted_save' }));

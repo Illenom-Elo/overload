@@ -1397,7 +1397,44 @@ html, body {
       <div style="font-size:11.5px;color:var(--muted);">
         三围联动：<b class="st-fp">火力</b>(伤害/暴伤/破甲) · <b class="st-ag">迅捷</b>(攻速/暴击/移速/闪避) · <b class="st-en">异能</b>(范围/冷却/异常/召唤上限)
       </div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><button id="btnOpenMeta" class="btn btn-purple">基因库 (<span id="startShards">0</span> 碎片)</button><button id="btnExportSave" class="btn btn-sm" title="复制存档码(进度/基因库/战绩)">导出存档</button><button id="btnExportSaveFile" class="btn btn-sm" title="下载完整 JSON 存档文件(防手机剪贴板截断)">下载存档文件</button><button id="btnImportSave" class="btn btn-sm" title="粘贴存档码跨设备恢复">导入存档</button><button id="btnImportSaveFile" class="btn btn-sm" title="从本地 JSON/TXT 存档文件恢复">导入文件</button><input id="inpImportSaveFile" type="file" accept=".json,.txt,application/json,text/plain" style="display:none"><button id="btnResumeRun" class="btn btn-amber" style="display:none;padding:10px 18px;font-size:14px;">▶ 继续上次进度</button><button id="btnStartGame" class="btn btn-primary" style="padding:10px 26px;font-size:15px;">启动超载协议</button></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><button id="btnOpenMeta" class="btn btn-purple">基因库 (<span id="startShards">0</span> 碎片)</button><button id="btnCloudSaveOpen" class="btn btn-sm" style="border-color:rgba(125,211,252,0.55);color:#7dd3fc;" title="零注册云存档与6位跨设备配对码">☁ 云存档/换机</button><button id="btnExportSave" class="btn btn-sm" title="复制存档码(进度/基因库/战绩)">导出存档</button><button id="btnExportSaveFile" class="btn btn-sm" title="下载完整 JSON 存档文件(防手机剪贴板截断)">下载存档文件</button><button id="btnImportSave" class="btn btn-sm" title="粘贴存档码跨设备恢复">导入存档</button><button id="btnImportSaveFile" class="btn btn-sm" title="从本地 JSON/TXT 存档文件恢复">导入文件</button><input id="inpImportSaveFile" type="file" accept=".json,.txt,application/json,text/plain" style="display:none"><button id="btnResumeRun" class="btn btn-amber" style="display:none;padding:10px 18px;font-size:14px;">▶ 继续上次进度</button><button id="btnStartGame" class="btn btn-primary" style="padding:10px 26px;font-size:15px;">启动超载协议</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Cloud Save & 6-Digit Device Pairing Modal (Scheme 1) -->
+<div id="cloudSaveOverlay" class="overlay">
+  <div class="modal" style="max-width:560px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h2 style="margin:0;color:var(--cyan);font-size:17px;">☁ 云存档同步 · 跨设备 6 位配对</h2>
+      <button id="btnCloseCloudSave" class="btn btn-sm">关闭</button>
+    </div>
+    <div id="cloudSaveStatusBox" style="font-size:12px;color:var(--muted);background:rgba(15,23,42,0.65);border:1px solid rgba(125,211,252,0.22);border-radius:8px;padding:10px;margin-bottom:10px;line-height:1.6;"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+      <button id="btnCloudUpload" class="btn btn-primary" style="flex:1;min-width:130px;">☁ 上传当前进度</button>
+      <button id="btnCloudDownload" class="btn btn-sm" style="flex:1;min-width:130px;border-color:rgba(110,243,197,0.5);color:#6ef3c5;">⬇ 拉取云端进度</button>
+      <button id="btnCopyRecoveryKey" class="btn btn-sm" title="复制 UID:Secret 应急恢复码，防全部设备清缓存">🔑 应急恢复码</button>
+      <button id="btnImportRecoveryKey" class="btn btn-sm" title="输入此前保存的 UID:Secret 应急恢复码">📥 恢复凭证</button>
+    </div>
+    <div id="cloudConflictBox" style="display:none;background:rgba(255,107,152,0.1);border:1px solid rgba(255,107,152,0.55);border-radius:8px;padding:10px;margin-bottom:12px;">
+      <div style="font-weight:800;color:#ff8fa8;font-size:12.5px;margin-bottom:6px;">⚠ 检测到多端版本冲突（请选择保留哪一份）</div>
+      <div id="cloudConflictCards" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;font-size:11.5px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button id="btnConflictUseLocal" class="btn btn-sm" style="flex:1;border-color:#ffd56b;color:#ffd56b;">保留本地并覆盖云端</button>
+        <button id="btnConflictUseCloud" class="btn btn-sm" style="flex:1;border-color:#6ef3c5;color:#6ef3c5;">拉取云端覆盖本地</button>
+      </div>
+    </div>
+    <div style="border-top:1px solid rgba(125,211,252,0.18);padding-top:10px;">
+      <div style="font-weight:800;color:var(--green);font-size:13px;margin-bottom:6px;">📱 6 位跨设备配对码（免注册 · 10 分钟内一次性有效）</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;">
+        <button id="btnGenPairCode" class="btn btn-sm" style="border-color:rgba(110,243,197,0.55);color:#6ef3c5;">生成 6 位配对码</button>
+        <span id="cloudPairCodeDisplay" style="font-family:monospace;font-size:20px;font-weight:900;letter-spacing:4px;color:#ffd56b;"></span>
+        <span id="cloudPairCodeTimer" style="font-size:11.5px;color:var(--muted);"></span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input id="inpPairCode" type="text" inputmode="numeric" maxlength="6" placeholder="在新设备输入 6 位配对码" style="flex:1;background:rgba(10,16,30,0.85);border:1px solid rgba(125,211,252,0.35);color:#fff;border-radius:6px;padding:7px 10px;font-family:monospace;font-size:14px;letter-spacing:2px;">
+        <button id="btnClaimPairCode" class="btn btn-sm" style="border-color:rgba(125,211,252,0.6);color:#7dd3fc;">🔗 绑定并拉取</button>
+      </div>
     </div>
   </div>
 </div>
@@ -12757,6 +12794,7 @@ function render() {
   if (!state.player) return;
 
   const p = state.player;
+  const camX = state.cam.x, camY = state.cam.y;
   const zoom = GAME_DATA.VIEWS[state.viewIdx].zoom * (W < H ? 0.78 : 1);
   const sx = state.cam.shake > 0 ? rand(-state.cam.shake, state.cam.shake) : 0;
   const sy = state.cam.shake > 0 ? rand(-state.cam.shake, state.cam.shake) : 0;
@@ -18389,7 +18427,7 @@ function renderPauseBuildPanel() {
         <button class="pill-opt ps-tac ${state.settings.tacticalClarity ? 'active' : ''}">竞技降噪:${state.settings.tacticalClarity ? '开' : '关'}</button>
         <button class="pill-opt ps-sfx ${state.settings.sfxOn !== false ? 'active' : ''}">合成音效:${state.settings.sfxOn !== false ? '开' : '关'}</button>
         <button class="pill-opt ps-tel ${state.settings.telemetryOn !== false ? 'active' : ''}">数据回传:${state.settings.telemetryOn !== false ? '开' : '关'}</button>
-        <button class="pill-opt ps-exp">导出存档码</button><button class="pill-opt ps-exp-file">下载存档文件</button><button class="pill-opt ps-bcode-exp">复制构筑码</button><button class="pill-opt ps-bcode-imp">导入构筑码</button>
+        <button class="pill-opt ps-cloud" style="border-color:rgba(125,211,252,0.55);color:#7dd3fc;">☁ 云存档/换机</button><button class="pill-opt ps-exp">导出存档码</button><button class="pill-opt ps-exp-file">下载存档文件</button><button class="pill-opt ps-bcode-exp">复制构筑码</button><button class="pill-opt ps-bcode-imp">导入构筑码</button>
       </div>
     </div>
     <div class="setting-row">
@@ -18473,6 +18511,8 @@ function renderPauseBuildPanel() {
   document.querySelectorAll('.ps-sfx').forEach(b => { b.onclick = () => { state.settings.sfxOn = state.settings.sfxOn === false ? true : false; saveSettings(); if (state.settings.sfxOn) playSfx('buy'); renderPauseBuildPanel(); }; });
   document.querySelectorAll('.ps-tel').forEach(b => { b.onclick = () => { state.settings.telemetryOn = state.settings.telemetryOn === false ? true : false; saveSettings(); renderPauseBuildPanel(); }; });
   document.querySelectorAll('.ps-exp').forEach(b => { b.onclick = () => exportSaveCode(); });
+  document.querySelectorAll('.ps-cloud').forEach(b => { b.onclick = () => openCloudSaveModal(); });
+  document.querySelectorAll('.ps-qpreset').forEach(b => { b.onclick = () => { applyAutoQuickPreset(b.dataset.qp); renderPauseBuildPanel(); }; });
   document.querySelectorAll('.ps-exp-file').forEach(b => { b.onclick = () => exportSaveFile(); });
   // pausePlanBox embedded directly in template above
   renderPlannedComboBar('pausePlanBox');
@@ -19466,6 +19506,191 @@ function importSaveCode(rawCode) {
   }
 }
 
+const SAVE_SECRET_KEY = 'neon_overdrive_save_secret_v1';
+const CLOUD_REV_KEY = 'neon_overdrive_cloud_rev_v1';
+const CLOUD_TS_KEY = 'neon_overdrive_cloud_ts_v1';
+let _pairCountdownTimer = null;
+
+function getSaveSecret() {
+  let sec = _cacheGet(SAVE_SECRET_KEY);
+  if (!sec || sec.length < 16) {
+    const arr = new Uint8Array(16);
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(arr);
+    else for (let i = 0; i < 16; i++) arr[i] = Math.floor(Math.random() * 256);
+    sec = Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+    _cacheSet(SAVE_SECRET_KEY, sec);
+  }
+  return sec;
+}
+function getCloudRev() { return Math.max(0, Number(_cacheGet(CLOUD_REV_KEY) || 0) || 0); }
+function setCloudRev(rev, ts) {
+  if (Number.isFinite(Number(rev))) _cacheSet(CLOUD_REV_KEY, String(Number(rev)));
+  if (ts) _cacheSet(CLOUD_TS_KEY, String(ts));
+}
+function getLocalSummary() {
+  const run = loadRunSnapshot();
+  const eq = run && run.player && run.player.equip ? Object.values(run.player.equip).filter(Boolean) : [];
+  return {
+    stage: run ? Number(run.stage || 0) : 0,
+    lv: run && run.player ? Number(run.player.lv || 0) : 0,
+    diff: run ? String(run.selectedDiffId || 'n1') : '',
+    timeSec: run ? Math.round(Number(run.time || 0)) : 0,
+    mythicCount: eq.filter(g => g && g.rarity === 'mythic').length,
+    shards: Math.floor(Number(state.meta?.shards || 0)),
+    rev: getCloudRev(),
+    updatedAt: (run && run.savedAt) || Date.now()
+  };
+}
+function _fmtSaveSummaryCard(title, s, accent) {
+  const tStr = s.updatedAt ? new Date(s.updatedAt).toLocaleString() : '未知';
+  const mMin = Math.floor((s.timeSec || 0) / 60);
+  return `<div style="background:rgba(10,16,30,0.75);border:1px solid ${accent};border-radius:6px;padding:8px;line-height:1.55;">
+    <div style="font-weight:800;color:${accent};margin-bottom:3px;">${title}</div>
+    <div>进度：<b>S${s.stage || 0}</b> ${s.diff ? '(' + s.diff.toUpperCase() + ')' : ''} · Lv.${s.lv || 0}</div>
+    <div>暗金装备：<b>${s.mythicCount || 0}</b> 件 · 时长 ${mMin}m</div>
+    <div>基因碎片：<b>${s.shards || 0}</b> · 版本 v${s.rev || 0}</div>
+    <div style="color:var(--muted);font-size:10.5px;">${tStr}</div>
+  </div>`;
+}
+function applyImportedBundle(bundle) {
+  if (!bundle || !bundle.schema) throw new Error('无效存档格式');
+  if (bundle.uid) _cacheSet(UID_KEY, bundle.uid);
+  if (bundle.meta && typeof bundle.meta === 'object') {
+    const cleanLv = {};
+    for (const [mk, mv] of Object.entries(bundle.meta.lv || {})) {
+      if (typeof mv === 'number' && Number.isFinite(mv) && mv >= 0) cleanLv[mk] = Math.floor(mv);
+    }
+    state.meta = { shards: (typeof bundle.meta.shards === 'number' && Number.isFinite(bundle.meta.shards) && bundle.meta.shards >= 0) ? Math.floor(bundle.meta.shards) : 0, lv: cleanLv };
+    saveMeta();
+  }
+  if (bundle.settings) { state.settings = { ...state.settings, ...bundle.settings }; syncPlannedBindings({ domain: 'all', mode: 'both' }); }
+  if (bundle.history) _cacheSet(HISTORY_KEY, JSON.stringify(bundle.history));
+  if (bundle.run) _cacheSet(RUN_SAVE_KEY, JSON.stringify(bundle.run));
+  refreshResumeBtn();
+}
+function renderCloudSaveModal(conflictCloudSummary = null) {
+  const box = document.getElementById('cloudSaveStatusBox');
+  const cBox = document.getElementById('cloudConflictBox');
+  const cCards = document.getElementById('cloudConflictCards');
+  if (!box) return;
+  const uid = getPlayerUid();
+  const rev = getCloudRev();
+  const ts = Number(_cacheGet(CLOUD_TS_KEY) || 0);
+  const localS = getLocalSummary();
+  box.innerHTML = `<div>游客 ID：<b style="color:#fff;font-family:monospace;">${uid}</b> · 云版本：<b>v${rev}</b></div>
+    <div>本地进度：<b>S${localS.stage}</b> (Lv.${localS.lv} / ${localS.mythicCount}暗金 / ${localS.shards}碎片) · 上次同步：<b>${ts ? new Date(ts).toLocaleString() : '尚未同步'}</b></div>`;
+  if (cBox && cCards) {
+    if (conflictCloudSummary) {
+      cBox.style.display = 'block';
+      cCards.innerHTML = _fmtSaveSummaryCard('本地存档', localS, '#ffd56b') + _fmtSaveSummaryCard('云端存档', conflictCloudSummary, '#6ef3c5');
+    } else {
+      cBox.style.display = 'none';
+    }
+  }
+}
+async function uploadCloudSave(force = false, silent = false) {
+  if (!location.protocol.startsWith('http')) { if (!silent) toast('本地离线打开无法连接云存档服务', '#ffd56b'); return false; }
+  try {
+    const bundle = buildSaveBundle();
+    const res = await fetch(ANALYTICS_CONFIG.cloudSaveUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-save-secret': getSaveSecret() },
+      body: JSON.stringify({ uid: getPlayerUid(), baseRev: getCloudRev(), force: !!force, bundle })
+    });
+    const d = await res.json().catch(() => ({}));
+    if (res.status === 409 && d.error === 'rev_conflict') {
+      renderCloudSaveModal(d.cloudSummary || null);
+      if (!silent) toast('云端有更新版本，请在弹窗中对比选择保留哪一份', '#ffd56b');
+      return false;
+    }
+    if (!res.ok || !d.ok) {
+      if (!silent) toast(`云存档上传失败：${d.error || res.status}`, '#ff6b98');
+      return false;
+    }
+    setCloudRev(d.rev, d.updatedAt || Date.now());
+    renderCloudSaveModal(null);
+    if (!silent) toast(`云存档已同步 (v${d.rev})！`, '#6ef3c5');
+    return true;
+  } catch {
+    if (!silent) toast('云存档请求失败，请检查网络连接', '#ff6b98');
+    return false;
+  }
+}
+async function downloadCloudSave() {
+  if (!location.protocol.startsWith('http')) return toast('本地离线打开无法连接云存档服务', '#ffd56b');
+  try {
+    const res = await fetch(`${ANALYTICS_CONFIG.cloudSaveUrl}/${encodeURIComponent(getPlayerUid())}`, {
+      method: 'GET',
+      headers: { 'x-save-secret': getSaveSecret() }
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok || !d.ok || !d.bundle) return toast(`云端拉取失败：${d.error || res.status}`, '#ff6b98');
+    applyImportedBundle(d.bundle);
+    setCloudRev(d.rev || 1, d.updatedAt || Date.now());
+    renderCloudSaveModal(null);
+    toast(`已拉取云端存档 (v${d.rev || 1})，可点击「继续上次进度」恢复！`, '#6ef3c5');
+    return true;
+  } catch {
+    toast('云端拉取失败，请检查网络连接', '#ff6b98');
+    return false;
+  }
+}
+async function generateDevicePairCode() {
+  const ok = await uploadCloudSave(false, false);
+  if (!ok) return;
+  try {
+    const res = await fetch(`${ANALYTICS_CONFIG.cloudSaveUrl}/pair-create`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-save-secret': getSaveSecret() },
+      body: JSON.stringify({ uid: getPlayerUid() })
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok || !d.ok || !d.code) return toast(`生成配对码失败：${d.error || res.status}`, '#ff6b98');
+    const disp = document.getElementById('cloudPairCodeDisplay');
+    const tmr = document.getElementById('cloudPairCodeTimer');
+    if (disp) disp.textContent = d.code;
+    if (_pairCountdownTimer) clearInterval(_pairCountdownTimer);
+    const upd = () => {
+      const left = Math.max(0, Math.ceil((d.expiresAt - Date.now()) / 1000));
+      if (tmr) tmr.textContent = left > 0 ? `(${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} 后失效)` : '(已失效)';
+      if (left <= 0 && _pairCountdownTimer) { clearInterval(_pairCountdownTimer); _pairCountdownTimer = null; }
+    };
+    upd();
+    _pairCountdownTimer = setInterval(upd, 1000);
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(d.code).catch(() => {});
+    toast(`已生成 6 位配对码 ${d.code}（10 分钟内有效，已复制）`, '#6ef3c5');
+  } catch {
+    toast('生成配对码失败，请检查网络', '#ff6b98');
+  }
+}
+async function claimDevicePairCode() {
+  const inp = document.getElementById('inpPairCode');
+  const code = String(inp?.value || '').replace(/[^0-9]/g, '').slice(0, 6);
+  if (code.length !== 6) return toast('请输入完整的 6 位数字配对码', '#ffd56b');
+  try {
+    const res = await fetch(`${ANALYTICS_CONFIG.cloudSaveUrl}/pair-claim`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code })
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok || !d.ok || !d.bundle) return toast(`配对失败：${d.error === 'invalid_or_expired_code' ? '配对码无效或已过期' : (d.error || res.status)}`, '#ff6b98');
+    _cacheSet(UID_KEY, d.uid);
+    _cacheSet(SAVE_SECRET_KEY, d.saveSecret);
+    applyImportedBundle(d.bundle);
+    setCloudRev(d.rev || 1, d.updatedAt || Date.now());
+    if (inp) inp.value = '';
+    renderCloudSaveModal(null);
+    toast(`设备配对成功！已同步云端进度 (S${d.summary?.stage || 0})`, '#6ef3c5');
+  } catch {
+    toast('配对请求失败，请检查网络', '#ff6b98');
+  }
+}
+function openCloudSaveModal() {
+  renderCloudSaveModal(null);
+  document.getElementById('cloudSaveOverlay')?.classList.add('show');
+}
+
 window.addEventListener('unhandledrejection', (ev) => {
   if (Telemetry.errCount >= 5) return;
   Telemetry.errCount++;
@@ -20425,6 +20650,74 @@ document.getElementById('btnPause').addEventListener('click', togglePause);
 document.getElementById('btnResume').addEventListener('click', togglePause);
 window._arUiState = window._arUiState || { tab: 'presets', q: '', setFlt: 'all', wepCat: 'all', pasCat: 'all', relCat: 'all', onlySel: false };
 
+const AUTO_QUICK_PRESETS = [
+  {
+    id: 'manual', name: '🌱 开荒手操', color: '#6ef3c5',
+    desc: '关闭自动走位/跳黑市/诅咒/换装，保留基础防误拆保护，适合新手与手操体验',
+    patch: {
+      lightAutoMove: false, aiStance: 'kite', autoPickSkill: false, autoPickRelic: 'off', autoDash: false, autoFuse: false,
+      skipMarket: false, marketDelay: 15, autoMarketBuy: false, autoEnhanceAll: false, autoEquipVault: false,
+      autoSalvage: 'by_power', autoVaultProtected: true, autoCurseMode: 'off', autoAllCurses: false,
+      autoFusionBreak: false, autoRealmAscend: false, autoWarp: false, autoRestartOnDeath: false,
+      autoChallenges: { ch_gold_goblin: false, ch_mirror_boss: false, ch_bounty_lord: false, ch_blood_altar: false, ch_weaken_core: false, ch_overdrive_rift: false }
+    }
+  },
+  {
+    id: 'balanced', name: '⚖️ 均衡半自动', color: '#7dd3fc',
+    desc: '风筝走位+自动选技融合+黑市5s可介入+自适应诅咒+低危试炼，省心不失控',
+    patch: {
+      lightAutoMove: true, aiStance: 'kite', autoPickSkill: true, autoPickRelic: 'planned', autoDash: true, autoFuse: true,
+      skipMarket: false, marketDelay: 5, autoMarketBuy: true, autoEnhanceAll: true, autoEquipVault: true,
+      autoSalvage: 'non_mythic', autoVaultProtected: true, autoCurseMode: 'adaptive', autoAllCurses: true,
+      autoFusionBreak: true, autoRealmAscend: true, autoWarp: true, autoRestartOnDeath: false,
+      autoChallenges: { ch_gold_goblin: true, ch_mirror_boss: false, ch_bounty_lord: true, ch_blood_altar: false, ch_weaken_core: true, ch_overdrive_rift: true }
+    }
+  },
+  {
+    id: 'afk_push', name: '⚡ 4倍速全自动冲层', color: '#ffd56b',
+    desc: '全自动炮台走位+跳过黑市+全强化换装+全选诅咒+6试炼全开，极限挂机推关',
+    patch: {
+      lightAutoMove: true, aiStance: 'turret', autoPickSkill: true, autoPickRelic: 'planned', autoDash: true, autoFuse: true,
+      skipMarket: true, marketDelay: 0, autoMarketBuy: true, autoEnhanceAll: true, autoEquipVault: true,
+      autoSalvage: 'non_mythic', autoVaultProtected: true, autoCurseMode: 'all', autoAllCurses: true,
+      autoFusionBreak: true, autoRealmAscend: true, autoWarp: true, autoRestartOnDeath: false,
+      autoChallenges: { ch_gold_goblin: true, ch_mirror_boss: true, ch_bounty_lord: true, ch_blood_altar: true, ch_weaken_core: true, ch_overdrive_rift: true }
+    }
+  },
+  {
+    id: 'farm_locked', name: '💎 毕业锁套打宝', color: '#c77dff',
+    desc: '与全自动冲层同速，但关闭自动换装防止顶掉毕业6件套，专注刷暗金与强化',
+    patch: {
+      lightAutoMove: true, aiStance: 'turret', autoPickSkill: true, autoPickRelic: 'planned', autoDash: true, autoFuse: true,
+      skipMarket: true, marketDelay: 0, autoMarketBuy: true, autoEnhanceAll: true, autoEquipVault: false,
+      autoSalvage: 'non_mythic', autoVaultProtected: true, autoCurseMode: 'all', autoAllCurses: true,
+      autoFusionBreak: true, autoRealmAscend: true, autoWarp: true, autoRestartOnDeath: false,
+      autoChallenges: { ch_gold_goblin: true, ch_mirror_boss: true, ch_bounty_lord: true, ch_blood_altar: true, ch_weaken_core: true, ch_overdrive_rift: true }
+    }
+  },
+  {
+    id: 'n6_safe', name: '🛡️ 高难稳健攻坚', color: '#ff8fa8',
+    desc: '风筝保命+自适应诅咒+关血祭/镜像高危试炼+黑市10s缓冲，适合N5/N6冲极限',
+    patch: {
+      lightAutoMove: true, aiStance: 'kite', autoPickSkill: true, autoPickRelic: 'planned', autoDash: true, autoFuse: true,
+      skipMarket: false, marketDelay: 10, autoMarketBuy: true, autoEnhanceAll: true, autoEquipVault: false,
+      autoSalvage: 'non_mythic', autoVaultProtected: true, autoCurseMode: 'adaptive', autoAllCurses: true,
+      autoFusionBreak: true, autoRealmAscend: true, autoWarp: false, autoRestartOnDeath: false,
+      autoChallenges: { ch_gold_goblin: true, ch_mirror_boss: false, ch_bounty_lord: false, ch_blood_altar: false, ch_weaken_core: true, ch_overdrive_rift: true }
+    }
+  }
+];
+
+function applyAutoQuickPreset(presetId) {
+  const p = AUTO_QUICK_PRESETS.find(x => x.id === presetId);
+  if (!p) return;
+  const copy = JSON.parse(JSON.stringify(p.patch));
+  Object.assign(state.settings, copy);
+  state.settings._activeQuickPreset = p.id;
+  saveSettings();
+  toast(`已切换自动化预设：${p.name}`, p.color || '#6ef3c5');
+}
+
 function renderAutoRulesModal(focusSearch = false) {
   const body = document.getElementById('autoRulesBody');
   if (!body) return;
@@ -20464,6 +20757,18 @@ function renderAutoRulesModal(focusSearch = false) {
   let contentHtml = '';
   if (ui.tab === 'presets') {
     contentHtml = `
+      <div class="card card-static" style="border-color:rgba(125, 211, 252,0.45);background:rgba(14,24,44,0.72);">
+        <div style="font-weight:800;color:var(--cyan);margin-bottom:6px;">⚡ 一键自动化预设方案（一键切换整套挂机与策略开关）</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:6px;">
+          ${AUTO_QUICK_PRESETS.map(p => {
+            const act = state.settings._activeQuickPreset === p.id;
+            return `<button class="pill-opt ar-qpreset-btn ${act ? 'active' : ''}" data-qp="${p.id}" style="text-align:left;padding:7px 9px;display:flex;flex-direction:column;gap:2px;height:auto;border-color:${act ? 'var(--green)' : p.color + '88'};">
+              <span style="font-weight:800;color:${p.color};font-size:12px;">${act ? '✔ ' : ''}${p.name}</span>
+              <span style="font-size:10.5px;color:var(--muted);line-height:1.35;white-space:normal;">${p.desc}</span>
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
       <div class="card card-static" style="border-color:rgba(110, 243, 197,0.35);">
         <div style="font-weight:800;color:var(--green);margin-bottom:6px;">0. 流派自动化模板（一键保存/读取全部构筑清单、过滤与挂机规则）</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -20878,6 +21183,7 @@ function renderAutoRulesModal(focusSearch = false) {
   body.querySelectorAll('.ar-brpref-btn').forEach(b => b.onclick = () => {
     state.settings.autoBranchPref = b.dataset.pref; saveSettings(); renderAutoRulesModal();
   });
+  body.querySelectorAll('.ar-qpreset-btn').forEach(b => b.onclick = () => { applyAutoQuickPreset(b.dataset.qp); renderAutoRulesModal(); });
   body.querySelectorAll('.ar-preset-save').forEach(b => b.onclick = () => {
     const ps = loadAutoPresets();
     const keys = ['plannedWCombos','plannedPCombos','plannedRCombos','plannedWeapons','bannedWeapons','plannedPassives','bannedPassives','plannedRelics','bannedRelics','keepSetIds','keepUniqueIds','fusionSetPresets','mythicTargetPresets','mythicWantedAffixes','autoSwapBetterMythic','weaponEvoPresets','fusionBranchPresets','autoPrepOpts','aiStance','autoCurseMode','autoAllCurses','bannedCurses','autoBranchPref','autoSalvage','autoVaultProtected','autoWarp','autoFusionBreak','autoRealmAscend'];
@@ -20897,6 +21203,29 @@ function renderAutoRulesModal(focusSearch = false) {
 document.getElementById('btnPauseAutoRules')?.addEventListener('click', () => {
   renderAutoRulesModal();
   document.getElementById('autoRulesOverlay').classList.add('show');
+});
+document.getElementById('btnCloudSaveOpen')?.addEventListener('click', openCloudSaveModal);
+document.getElementById('btnCloseCloudSave')?.addEventListener('click', () => {
+  document.getElementById('cloudSaveOverlay')?.classList.remove('show');
+});
+document.getElementById('btnCloudUpload')?.addEventListener('click', () => uploadCloudSave(false, false));
+document.getElementById('btnCloudDownload')?.addEventListener('click', downloadCloudSave);
+document.getElementById('btnConflictUseLocal')?.addEventListener('click', () => uploadCloudSave(true, false));
+document.getElementById('btnConflictUseCloud')?.addEventListener('click', downloadCloudSave);
+document.getElementById('btnGenPairCode')?.addEventListener('click', generateDevicePairCode);
+document.getElementById('btnClaimPairCode')?.addEventListener('click', claimDevicePairCode);
+document.getElementById('btnCopyRecoveryKey')?.addEventListener('click', () => {
+  const rk = `${getPlayerUid()}:${getSaveSecret()}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(rk).then(() => toast('应急恢复码 (UID:Secret) 已复制，请妥善保存！', '#6ef3c5')).catch(() => prompt('请复制应急恢复码：', rk));
+  else prompt('请复制应急恢复码：', rk);
+});
+document.getElementById('btnImportRecoveryKey')?.addEventListener('click', async () => {
+  const raw = (prompt('请粘贴此前保存的应急恢复码（格式 UID:Secret）：') || '').trim();
+  const idx = raw.indexOf(':');
+  if (idx <= 0 || raw.length - idx - 1 < 16) return toast('恢复码格式无效，应为 UID:Secret', '#ff6b98');
+  _cacheSet(UID_KEY, raw.slice(0, idx).trim());
+  _cacheSet(SAVE_SECRET_KEY, raw.slice(idx + 1).trim());
+  await downloadCloudSave();
 });
 document.getElementById('btnCloseAutoRules')?.addEventListener('click', () => {
   document.getElementById('autoRulesOverlay').classList.remove('show');
