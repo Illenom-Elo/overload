@@ -241,27 +241,29 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
 @media (max-aspect-ratio: 4/5), (max-width: 560px) {
   #hud { padding: calc(5px + env(safe-area-inset-top, 0px)) 6px calc(5px + env(safe-area-inset-bottom, 0px)); }
   .hud-top { flex-wrap: wrap; gap: 3px !important; align-items: flex-start; }
-  .hud-left { order: 1; flex: 1 1 48%; min-width: 132px; max-width: 52%; gap: 2px !important; }
-  .hud-left .bar-wrap { height: 16px; border-radius: 7px; background: rgba(7, 13, 28, 0.72); }
+  .hud-left { order: 1; flex: 1 1 50%; min-width: 132px; max-width: 53%; gap: 2px !important; }
+  .hud-left .bar-wrap { height: 18px; border-radius: 7px; background: rgba(7, 13, 28, 0.78); }
   .hud-left .bar-wrap.bar-xp { height: 3px; border-radius: 2px; }
-  .hud-left .bar-txt { font-size: 9.5px; padding: 0 5px; }
+  .hud-left .bar-txt { font-size: 9px; padding: 0 5px; gap: 4px; white-space: nowrap; }
+  .hud-left .bar-txt #hpTxt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .hud-left .bar-txt #lvTxt { flex: 0 0 auto; }
   .hud-left .mini-stats {
     padding: 1px 5px; gap: 5px; font-size: 9.5px; border-radius: 6px;
-    background: rgba(7, 13, 28, 0.56); border-color: rgba(125, 211, 252, 0.16);
+    background: rgba(7, 13, 28, 0.64); border-color: rgba(125, 211, 252, 0.16);
     flex-wrap: nowrap; overflow: hidden; white-space: nowrap;
   }
-  .hud-center { order: 2; flex: 1 1 46%; max-width: 48%; align-items: flex-end; gap: 2px !important; }
+  .hud-center { display: contents; }
   .stage-pill {
+    order: 2; flex: 0 1 45%; max-width: 46%; margin-left: auto;
     padding: 2px 6px; font-size: 9.5px; gap: 4px; border-radius: 8px;
-    background: rgba(7, 13, 28, 0.64); border-color: rgba(125, 211, 252, 0.22);
-    flex-wrap: wrap; justify-content: flex-end; line-height: 1.25;
+    background: rgba(7, 13, 28, 0.72); border-color: rgba(125, 211, 252, 0.22);
+    flex-wrap: wrap; justify-content: flex-end; line-height: 1.25; white-space: normal;
   }
   .stage-pill #diffBadge { font-size: 9.5px !important; }
-  .hud-right { order: 3; width: 100%; justify-content: flex-start; gap: 4px; margin-top: 1px; }
+  .hud-right { order: 3; width: 100%; justify-content: flex-start; gap: 4px; margin-top: 2px; }
   .hud-btn {
     min-height: 26px !important; padding: 2px 8px !important; font-size: 10.5px !important;
-    border-radius: 7px !important; background: rgba(8, 15, 32, 0.64) !important;
-    backdrop-filter: blur(4px);
+    border-radius: 7px !important; background: rgba(8, 15, 32, 0.84) !important;
   }
   #btnComboDrawer { min-height: 24px !important; padding: 2px 7px !important; font-size: 10px !important; }
   .desk-only-hint { display: none !important; }
@@ -272,24 +274,35 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   #hud:not(.mob-hud-expanded) #enemyModPill,
   #hud:not(.mob-hud-expanded) #curseActiveBar,
   #hud:not(.mob-hud-expanded) #comboHudBar { display: none !important; }
-  #hud.mob-hud-expanded .hud-center { flex: 1 1 100%; max-width: 100%; align-items: flex-start; }
-  #enemyModPill { font-size: 9.5px !important; padding: 1px 7px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; background: rgba(24,8,18,0.72) !important; }
+  #enemyModPill, #comboHudBar, #curseActiveBar, #challengeBanner, #eventBanner, #stageClearBanner, #bossBarWrap {
+    order: 4; width: 100%; max-width: 100%;
+  }
+  #enemyModPill { font-size: 9.5px !important; padding: 1px 7px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgba(24,8,18,0.78) !important; }
   .curse-active-bar { gap: 3px !important; margin-top: 1px !important; justify-content: flex-start !important; }
   .curse-active-bar .tag { font-size: 9px !important; padding: 1px 5px !important; }
   /* 移动端紧急横幅（Boss血条、试炼、随机事件、通关提示）轻量半透明且紧凑 */
-  #challengeBanner, #eventBanner { font-size: 9.5px !important; padding: 2px 7px !important; opacity: 0.90; max-width: 100%; }
-  #bossBarWrap { padding: 4px 8px !important; background: rgba(16, 6, 18, 0.72) !important; border-radius: 9px !important; max-width: 96vw !important; margin-top: 2px !important; }
-  #bossBarWrap .boss-title { font-size: 10.5px !important; gap: 4px !important; }
+  #challengeBanner, #eventBanner { font-size: 9.5px !important; padding: 2px 7px !important; opacity: 0.92; justify-content: center; }
+  #bossBarWrap { padding: 4px 8px !important; background: rgba(16, 6, 18, 0.78) !important; border-radius: 9px !important; margin-top: 2px !important; }
+  #bossBarWrap .boss-title {
+    font-size: 10.5px !important; gap: 3px 6px !important;
+    align-items: center !important; flex-wrap: wrap !important;
+  }
+  #bossBarWrap #bossName { flex: 0 1 auto; white-space: nowrap; }
+  #bossBarWrap #bossTimer { flex: 0 0 auto; white-space: nowrap; align-self: center; line-height: 1.25; padding: 1px 7px; font-size: 10px; }
+  #bossBarWrap #bossPhase { flex: 1 1 100%; font-size: 9.5px; color: #ffd1dc; opacity: 0.92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #bossBarWrap .boss-bar { height: 7px !important; }
   #bossBarWrap .boss-skill-toggle { font-size: 9.5px !important; padding: 2px 7px !important; }
+  .hud-bottom { gap: 6px; }
   #weaponBar {
+    flex: 1 1 auto; min-width: 0;
     flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch;
-    scrollbar-width: none; max-width: calc(100vw - 74px); padding-bottom: 1px; gap: 4px;
+    scrollbar-width: none; max-width: calc(100vw - 84px); padding-bottom: 1px; gap: 3px;
   }
   #weaponBar::-webkit-scrollbar { display: none; }
-  .w-slot { width: 32px; height: 32px; flex: 0 0 auto; border-radius: 7px; background: rgba(8, 15, 32, 0.68); }
+  .w-slot { width: 30px; height: 30px; flex: 0 0 auto; border-radius: 7px; background: rgba(8, 15, 32, 0.74); }
   .w-slot .w-ic { font-size: 11px; }
-  .dash-btn { width: 48px; height: 48px; font-size: 11px; background: rgba(12, 22, 46, 0.72); }
+  .w-slot .w-lv { font-size: 8.5px; }
+  .dash-btn { width: 48px; height: 48px; font-size: 11px; background: rgba(12, 22, 46, 0.78); }
   #dashSub { display: none; }
   #hudLifeInvuln, #hudLifeRevive { font-size: 9px !important; padding: 1px 5px !important; opacity: 0.88; }
   /* 移动端战斗提示精简：单条轻量居中于小地图与冲刺键之间，绝不遮挡小地图与武器栏 */
@@ -3278,50 +3291,146 @@ function redirectOutOfCornerZones(x, y) {
   }
   return { x: rx, y: ry };
 }
-// 四大特色区域障碍物：与精英怪同尺寸（r≈26~34px），每局/每关在四角区内随机散布（防重叠与防贴墙）
+// 四大特色区域障碍物：30%~50%覆盖率 + 可破坏 + 每关结束补充 + 空间网格加速
 let ARENA_OBSTACLES = [];
+const _OB_GRID_CELL = 256;
+const _OB_GRID_INV = 1 / _OB_GRID_CELL;
+const _obGrid = new Map();
+let _obMinimapCanvas = null;
+let _obMinimapDirty = true;
+
+function _obCellKey(cx, cy) { return (((cx + 4096) & 8191) << 13) | ((cy + 4096) & 8191); }
+function calcObstacleMaxHp(st = 1) {
+  const fp = (typeof state !== 'undefined' && state.player?.stats?.fp) ? state.player.stats.fp : 20;
+  return Math.max(120, Math.round(fp * 14 + st * 55));
+}
+function rebuildObstacleGrid() {
+  _obGrid.clear();
+  for (let i = 0; i < ARENA_OBSTACLES.length; i++) {
+    const ob = ARENA_OBSTACLES[i];
+    if (ob.dead) continue;
+    const br = (ob.shape === 'rect' ? Math.max(ob.hw, ob.hh) : ob.r) || 64;
+    const minCx = Math.floor((ob.x - br) * _OB_GRID_INV), maxCx = Math.floor((ob.x + br) * _OB_GRID_INV);
+    const minCy = Math.floor((ob.y - br) * _OB_GRID_INV), maxCy = Math.floor((ob.y + br) * _OB_GRID_INV);
+    for (let cx = minCx; cx <= maxCx; cx++) {
+      for (let cy = minCy; cy <= maxCy; cy++) {
+        const k = _obCellKey(cx, cy);
+        let b = _obGrid.get(k);
+        if (!b) { b = []; _obGrid.set(k, b); }
+        b.push(ob);
+      }
+    }
+  }
+  _obMinimapDirty = true;
+}
+function _forEachObstacleInBox(x0, y0, x1, y1, cb) {
+  const minCx = Math.floor(x0 * _OB_GRID_INV), maxCx = Math.floor(x1 * _OB_GRID_INV);
+  const minCy = Math.floor(y0 * _OB_GRID_INV), maxCy = Math.floor(y1 * _OB_GRID_INV);
+  const seen = new Set();
+  for (let cx = minCx; cx <= maxCx; cx++) {
+    for (let cy = minCy; cy <= maxCy; cy++) {
+      const b = _obGrid.get(_obCellKey(cx, cy));
+      if (!b) continue;
+      for (let i = 0; i < b.length; i++) {
+        const ob = b[i];
+        if (ob.dead || seen.has(ob)) continue;
+        seen.add(ob);
+        if (cb(ob) === false) return;
+      }
+    }
+  }
+}
+const _OB_ZONE_SPECS = [
+  { zone: 'cryo_spire',    shape: 'hex',     sprs: ['ob_cryo_spire', 'ob_cryo_spire_2', 'ob_cryo_spire_3', 'ob_cryo_spire_4', 'ob_cryo_spire_5'],             x0: -4640, x1: -1760, y0: -4640, y1: -1760, cols: 16, rMin: 60, rMax: 72, color: '#7ce8ff', core: '#e6fbff', dark: '#103554' },
+  { zone: 'magma_foundry', shape: 'rect',    sprs: ['ob_magma_foundry', 'ob_magma_foundry_2', 'ob_magma_foundry_3', 'ob_magma_foundry_4', 'ob_magma_foundry_5'], x0:  1760, x1:  4640, y0: -4640, y1: -1760, cols: 16, rMin: 56, rMax: 66, color: '#ff7640', core: '#ffd166', dark: '#461510' },
+  { zone: 'void_obelisk',  shape: 'diamond', sprs: ['ob_void_obelisk', 'ob_void_obelisk_2', 'ob_void_obelisk_3', 'ob_void_obelisk_4', 'ob_void_obelisk_5'],   x0: -4640, x1: -1760, y0:  1760, y1:  4640, cols: 16, rMin: 68, rMax: 80, color: '#c495ff', core: '#f3e8ff', dark: '#27104a' },
+  { zone: 'bio_vat',       shape: 'circle',  sprs: ['ob_bio_vat', 'ob_bio_vat_2', 'ob_bio_vat_3', 'ob_bio_vat_4', 'ob_bio_vat_5'],                         x0:  1760, x1:  4640, y0:  1760, y1:  4640, cols: 16, rMin: 58, rMax: 68, color: '#6ef3c5', core: '#d9fff1', dark: '#0c3b2e' }
+];
+function _makeZoneObstacle(si, sp, gx, gy, maxHp, avoidX, avoidY) {
+  const cellW = (sp.x1 - sp.x0) / sp.cols;
+  const cellH = (sp.y1 - sp.y0) / sp.cols;
+  const cx = sp.x0 + (gx + 0.5) * cellW;
+  const cy = sp.y0 + (gy + 0.5) * cellH;
+  const jitter = Math.max(4, Math.min(18, cellW * 0.10));
+  const ox = Math.round(cx + (Math.random() * 2 - 1) * jitter);
+  const oy = Math.round(cy + (Math.random() * 2 - 1) * jitter);
+  let rr = Math.round(sp.rMin + Math.random() * (sp.rMax - sp.rMin));
+  let hw = rr, hh = rr;
+  if (sp.shape === 'rect') {
+    const horiz = Math.random() < 0.5;
+    hw = horiz ? rr : Math.round(rr * 0.84);
+    hh = horiz ? Math.round(rr * 0.84) : rr;
+    rr = Math.round(Math.hypot(hw, hh));
+  }
+  if (avoidX !== null && avoidY !== null && Math.hypot(ox - avoidX, oy - avoidY) < rr + 170) return null;
+  const chosenSpr = sp.sprs[Math.floor(Math.random() * sp.sprs.length)];
+  const slotId = `${si}_${gx}_${gy}`;
+  return sp.shape === 'rect'
+    ? { slotId, zone: sp.zone, shape: sp.shape, spr: chosenSpr, x: ox, y: oy, hw, hh, r: rr, hp: maxHp, maxHp, color: sp.color, core: sp.core, dark: sp.dark }
+    : { slotId, zone: sp.zone, shape: sp.shape, spr: chosenSpr, x: ox, y: oy, r: rr, hp: maxHp, maxHp, color: sp.color, core: sp.core, dark: sp.dark };
+}
 function generateArenaObstacles(avoidX = null, avoidY = null) {
   const list = [];
-  const specs = [
-    { zone: 'cryo_spire',    shape: 'hex',     sprs: ['ob_cryo_spire', 'ob_cryo_spire_2', 'ob_cryo_spire_3', 'ob_cryo_spire_4', 'ob_cryo_spire_5'],             x0: -4640, x1: -1760, y0: -4640, y1: -1760, count: 36, rMin: 26, rMax: 34, color: '#7ce8ff', core: '#e6fbff', dark: '#103554' },
-    { zone: 'magma_foundry', shape: 'rect',    sprs: ['ob_magma_foundry', 'ob_magma_foundry_2', 'ob_magma_foundry_3', 'ob_magma_foundry_4', 'ob_magma_foundry_5'], x0:  1760, x1:  4640, y0: -4640, y1: -1760, count: 36, rMin: 25, rMax: 32, color: '#ff7640', core: '#ffd166', dark: '#461510' },
-    { zone: 'void_obelisk',  shape: 'diamond', sprs: ['ob_void_obelisk', 'ob_void_obelisk_2', 'ob_void_obelisk_3', 'ob_void_obelisk_4', 'ob_void_obelisk_5'],   x0: -4640, x1: -1760, y0:  1760, y1:  4640, count: 36, rMin: 27, rMax: 35, color: '#c495ff', core: '#f3e8ff', dark: '#27104a' },
-    { zone: 'bio_vat',       shape: 'circle',  sprs: ['ob_bio_vat', 'ob_bio_vat_2', 'ob_bio_vat_3', 'ob_bio_vat_4', 'ob_bio_vat_5'],                         x0:  1760, x1:  4640, y0:  1760, y1:  4640, count: 36, rMin: 26, rMax: 34, color: '#6ef3c5', core: '#d9fff1', dark: '#0c3b2e' }
-  ];
-  for (let si = 0; si < specs.length; si++) {
-    const sp = specs[si];
-    const placed = [];
-    for (let n = 0; n < sp.count; n++) {
-      let ok = false, ox = 0, oy = 0, rr = 30, hw = 28, hh = 24;
-      for (let att = 0; att < 40; att++) {
-        ox = Math.round(sp.x0 + Math.random() * (sp.x1 - sp.x0));
-        oy = Math.round(sp.y0 + Math.random() * (sp.y1 - sp.y0));
-        rr = Math.round(sp.rMin + Math.random() * (sp.rMax - sp.rMin));
-        if (sp.shape === 'rect') {
-          const horiz = Math.random() < 0.5;
-          hw = horiz ? rr : Math.round(rr * 0.82);
-          hh = horiz ? Math.round(rr * 0.82) : rr;
-          rr = Math.round(Math.hypot(hw, hh));
-        }
-        if (avoidX !== null && avoidY !== null && Math.hypot(ox - avoidX, oy - avoidY) < rr + 160) continue;
-        let clash = false;
-        for (let j = 0; j < placed.length; j++) {
-          const prev = placed[j];
-          if (Math.hypot(ox - prev.x, oy - prev.y) < rr + prev.r + 150) { clash = true; break; }
-        }
-        if (!clash) { ok = true; break; }
+  const st = (typeof state !== 'undefined' && state.stage) ? state.stage : 1;
+  const maxHp = calcObstacleMaxHp(st);
+  for (let si = 0; si < _OB_ZONE_SPECS.length; si++) {
+    const sp = _OB_ZONE_SPECS[si];
+    for (let gx = 0; gx < sp.cols; gx++) {
+      for (let gy = 0; gy < sp.cols; gy++) {
+        const ob = _makeZoneObstacle(si, sp, gx, gy, maxHp, avoidX, avoidY);
+        if (ob) list.push(ob);
       }
-      if (!ok) continue;
-      const chosenSpr = sp.sprs[Math.floor(Math.random() * sp.sprs.length)];
-      const ob = sp.shape === 'rect'
-        ? { zone: sp.zone, shape: sp.shape, spr: chosenSpr, x: ox, y: oy, hw, hh, r: rr, color: sp.color, core: sp.core, dark: sp.dark }
-        : { zone: sp.zone, shape: sp.shape, spr: chosenSpr, x: ox, y: oy, r: rr, color: sp.color, core: sp.core, dark: sp.dark };
-      placed.push(ob);
-      list.push(ob);
     }
   }
   ARENA_OBSTACLES = list;
+  rebuildObstacleGrid();
   return list;
+}
+function replenishArenaObstacles(avoidX = null, avoidY = null) {
+  const st = (typeof state !== 'undefined' && state.stage) ? state.stage : 1;
+  const maxHp = calcObstacleMaxHp(st);
+  const aliveSlots = new Set();
+  const kept = [];
+  for (let i = 0; i < ARENA_OBSTACLES.length; i++) {
+    const ob = ARENA_OBSTACLES[i];
+    if (!ob || ob.dead) continue;
+    ob.maxHp = maxHp;
+    ob.hp = maxHp;
+    if (ob.slotId) aliveSlots.add(ob.slotId);
+    kept.push(ob);
+  }
+  let added = 0;
+  for (let si = 0; si < _OB_ZONE_SPECS.length; si++) {
+    const sp = _OB_ZONE_SPECS[si];
+    for (let gx = 0; gx < sp.cols; gx++) {
+      for (let gy = 0; gy < sp.cols; gy++) {
+        const slotId = `${si}_${gx}_${gy}`;
+        if (aliveSlots.has(slotId)) continue;
+        const ob = _makeZoneObstacle(si, sp, gx, gy, maxHp, avoidX, avoidY);
+        if (ob) { kept.push(ob); added++; }
+      }
+    }
+  }
+  ARENA_OBSTACLES = kept;
+  rebuildObstacleGrid();
+  return added;
+}
+function damageObstacle(ob, dmg) {
+  if (!ob || ob.dead) return false;
+  ob.hp = (ob.hp || ob.maxHp || 120) - Math.max(1, dmg || 0);
+  ob._hitFlash = 0.10;
+  if (ob.hp <= 0) {
+    ob.dead = true;
+    rebuildObstacleGrid();
+    if (typeof state !== 'undefined') {
+      if (state.zones && state.zones.length < 84) {
+        state.zones.push({ kind: 'ring', x: ob.x, y: ob.y, r: (ob.r || 60) * 1.15, color: ob.color || '#7dd3fc', life: 0.24, maxLife: 0.24 });
+      }
+      if (typeof spawnParticles === 'function') spawnParticles(ob.x, ob.y, ob.color || '#7dd3fc', 6, 180, 'diamond');
+    }
+    return true;
+  }
+  return false;
 }
 generateArenaObstacles();
 const _OB_BAND = 1580; // 所有障碍物严格位于 |x|>=1650 && |y|>=1650，快速剔除中心与四翼走廊
@@ -3329,36 +3438,40 @@ function _segOutsideCorners(x1, y1, x2, y2) {
   return (Math.max(x1, x2) < _OB_BAND && Math.min(x1, x2) > -_OB_BAND) ||
          (Math.max(y1, y2) < _OB_BAND && Math.min(y1, y2) > -_OB_BAND);
 }
+function _pointHitsSingleObstacle(ob, x, y, pad = 0) {
+  if (ob.shape === 'rect') {
+    return Math.abs(x - ob.x) <= ob.hw + pad && Math.abs(y - ob.y) <= ob.hh + pad;
+  } else if (ob.shape === 'diamond') {
+    const dx = Math.abs(x - ob.x), dy = Math.abs(y - ob.y);
+    return dx + dy <= ob.r + pad * 1.41421356;
+  } else if (ob.shape === 'hex') {
+    const dx = Math.abs(x - ob.x), dy = Math.abs(y - ob.y);
+    const ir = ob.r * 0.8660254 + pad;
+    return dx <= ir && (dx * 0.5 + dy * 0.8660254) <= ir;
+  } else {
+    const dx = x - ob.x, dy = y - ob.y, rr = ob.r + pad;
+    return dx * dx + dy * dy <= rr * rr;
+  }
+}
 function pointHitsObstacle(x, y, pad = 0) {
   if (Math.abs(x) < _OB_BAND - pad || Math.abs(y) < _OB_BAND - pad) return null;
-  for (let i = 0; i < ARENA_OBSTACLES.length; i++) {
-    const ob = ARENA_OBSTACLES[i];
-    if (ob.shape === 'rect') {
-      if (Math.abs(x - ob.x) <= ob.hw + pad && Math.abs(y - ob.y) <= ob.hh + pad) return ob;
-    } else if (ob.shape === 'diamond') {
-      // 精准菱形（45°旋转正方形）距离检测
-      const dx = Math.abs(x - ob.x), dy = Math.abs(y - ob.y);
-      if (dx + dy <= ob.r + pad * 1.41421356) return ob;
-    } else if (ob.shape === 'hex') {
-      // 精准尖顶正六边形距离检测（内切圆半径 0.8660254*r）
-      const dx = Math.abs(x - ob.x), dy = Math.abs(y - ob.y);
-      const ir = ob.r * 0.8660254 + pad;
-      if (dx <= ir && (dx * 0.5 + dy * 0.8660254) <= ir) return ob;
-    } else {
-      const dx = x - ob.x, dy = y - ob.y, rr = ob.r + pad;
-      if (dx * dx + dy * dy <= rr * rr) return ob;
-    }
-  }
-  return null;
+  let hitOb = null;
+  _forEachObstacleInBox(x - pad - 85, y - pad - 85, x + pad + 85, y + pad + 85, (ob) => {
+    if (_pointHitsSingleObstacle(ob, x, y, pad)) { hitOb = ob; return false; }
+  });
+  return hitOb;
 }
 function resolveCircleObstacles(ent, rad = 16) {
   if (!ent) return false;
   if (Math.abs(ent.x) < _OB_BAND - rad || Math.abs(ent.y) < _OB_BAND - rad) return false;
   let moved = false;
   const INV_SQRT2 = 0.70710678;
+  const nearObs = [];
+  _forEachObstacleInBox(ent.x - rad - 90, ent.y - rad - 90, ent.x + rad + 90, ent.y + rad + 90, (ob) => { nearObs.push(ob); });
+  if (!nearObs.length) return false;
   for (let pass = 0; pass < 2; pass++) {
-    for (let i = 0; i < ARENA_OBSTACLES.length; i++) {
-      const ob = ARENA_OBSTACLES[i];
+    for (let i = 0; i < nearObs.length; i++) {
+      const ob = nearObs[i];
       if (ob.shape === 'rect') {
         const cx = Math.max(ob.x - ob.hw, Math.min(ent.x, ob.x + ob.hw));
         const cy = Math.max(ob.y - ob.hh, Math.min(ent.y, ob.y + ob.hh));
@@ -3378,7 +3491,6 @@ function resolveCircleObstacles(ent, rad = 16) {
           }
         }
       } else if (ob.shape === 'diamond') {
-        // 旋转45°至局部正交坐标系，执行精准圆形-正方形碰撞推出
         const lx = ent.x - ob.x, ly = ent.y - ob.y;
         const u = (lx + ly) * INV_SQRT2, v = (ly - lx) * INV_SQRT2;
         const hs = ob.r * INV_SQRT2;
@@ -3402,7 +3514,6 @@ function resolveCircleObstacles(ent, rad = 16) {
           ent.y = ob.y + (nu + nv) * INV_SQRT2;
         }
       } else if (ob.shape === 'hex') {
-        // 精准尖顶正六边形3组对边法线分离轴推出
         const dx = ent.x - ob.x, dy = ent.y - ob.y;
         const ir = ob.r * 0.8660254 + rad;
         const p0 = Math.abs(dx);
@@ -3423,70 +3534,69 @@ function resolveCircleObstacles(ent, rad = 16) {
         }
       } else {
         const dx = ent.x - ob.x, dy = ent.y - ob.y;
-        const rr = ob.r + rad;
+        const minR = ob.r + rad;
         const d2 = dx * dx + dy * dy;
-        if (d2 < rr * rr) {
+        if (d2 < minR * minR) {
           moved = true;
-          if (d2 > 1e-6) {
-            const d = Math.sqrt(d2);
-            ent.x = ob.x + (dx / d) * rr;
-            ent.y = ob.y + (dy / d) * rr;
-          } else {
-            ent.x = ob.x + rr;
-          }
+          const d = Math.sqrt(d2) || 0.001;
+          ent.x = ob.x + (dx / d) * minR;
+          ent.y = ob.y + (dy / d) * minR;
         }
       }
     }
-  }
-  if (moved) {
-    ent.x = clamp(ent.x, -ARENA_RADIUS + rad, ARENA_RADIUS - rad);
-    ent.y = clamp(ent.y, -ARENA_RADIUS + rad, ARENA_RADIUS - rad);
   }
   return moved;
 }
 function clipRayByObstacles(x1, y1, x2, y2, pad = 0) {
   if (_segOutsideCorners(x1, y1, x2, y2)) return { hit: false, x: x2, y: y2, t: 1, ob: null };
   const dx = x2 - x1, dy = y2 - y1;
-  const len2 = dx * dx + dy * dy;
-  if (len2 < 1e-6) return { hit: false, x: x2, y: y2, t: 1, ob: null };
-  let bestT = 1.0001, hitOb = null;
-  for (let i = 0; i < ARENA_OBSTACLES.length; i++) {
-    const ob = ARENA_OBSTACLES[i];
+  const minX = Math.min(x1, x2) - pad - 85, maxX = Math.max(x1, x2) + pad + 85;
+  const minY = Math.min(y1, y2) - pad - 85, maxY = Math.max(y1, y2) + pad + 85;
+  let bestT = 1.0001, bestOb = null;
+  _forEachObstacleInBox(minX, minY, maxX, maxY, (ob) => {
+    const br = (ob.shape === 'rect' ? Math.max(ob.hw, ob.hh) : ob.r) + pad;
+    if (ob.x + br < minX || ob.x - br > maxX || ob.y + br < minY || ob.y - br > maxY) return;
+    let tHit = -1;
     if (ob.shape === 'rect') {
-      const minX = ob.x - ob.hw - pad, maxX = ob.x + ob.hw + pad;
-      const minY = ob.y - ob.hh - pad, maxY = ob.y + ob.hh + pad;
+      const rx0 = ob.x - ob.hw - pad, rx1 = ob.x + ob.hw + pad;
+      const ry0 = ob.y - ob.hh - pad, ry1 = ob.y + ob.hh + pad;
       let tmin = 0, tmax = 1;
-      if (Math.abs(dx) < 1e-8) {
-        if (x1 < minX || x1 > maxX) continue;
-      } else {
-        let tx1 = (minX - x1) / dx, tx2 = (maxX - x1) / dx;
-        if (tx1 > tx2) { const tmp = tx1; tx1 = tx2; tx2 = tmp; }
-        tmin = Math.max(tmin, tx1); tmax = Math.min(tmax, tx2);
-        if (tmin > tmax) continue;
+      if (Math.abs(dx) < 1e-8) { if (x1 < rx0 || x1 > rx1) return; }
+      else {
+        const invD = 1 / dx;
+        let t1 = (rx0 - x1) * invD, t2 = (rx1 - x1) * invD;
+        if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
+        tmin = Math.max(tmin, t1); tmax = Math.min(tmax, t2);
+        if (tmin > tmax) return;
       }
-      if (Math.abs(dy) < 1e-8) {
-        if (y1 < minY || y1 > maxY) continue;
-      } else {
-        let ty1 = (minY - y1) / dy, ty2 = (maxY - y1) / dy;
-        if (ty1 > ty2) { const tmp = ty1; ty1 = ty2; ty2 = tmp; }
-        tmin = Math.max(tmin, ty1); tmax = Math.min(tmax, ty2);
-        if (tmin > tmax) continue;
+      if (Math.abs(dy) < 1e-8) { if (y1 < ry0 || y1 > ry1) return; }
+      else {
+        const invD = 1 / dy;
+        let t1 = (ry0 - y1) * invD, t2 = (ry1 - y1) * invD;
+        if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
+        tmin = Math.max(tmin, t1); tmax = Math.min(tmax, t2);
+        if (tmin > tmax) return;
       }
-      if (tmin >= 0 && tmin < bestT) { bestT = tmin; hitOb = ob; }
+      tHit = tmin;
     } else {
       const fx = x1 - ob.x, fy = y1 - ob.y;
-      const r = ob.r + pad;
+      const rr = ob.r + pad;
+      const a = dx * dx + dy * dy;
+      if (a < 1e-8) return;
       const b = 2 * (fx * dx + fy * dy);
-      const c = fx * fx + fy * fy - r * r;
-      if (c <= 0) { bestT = 0; hitOb = ob; break; }
-      const disc = b * b - 4 * len2 * c;
-      if (disc < 0) continue;
-      const t = (-b - Math.sqrt(disc)) / (2 * len2);
-      if (t >= 0 && t < bestT) { bestT = t; hitOb = ob; }
+      const c = fx * fx + fy * fy - rr * rr;
+      let disc = b * b - 4 * a * c;
+      if (disc < 0) return;
+      disc = Math.sqrt(disc);
+      const t1 = (-b - disc) / (2 * a);
+      const t2 = (-b + disc) / (2 * a);
+      if (t1 >= 0 && t1 <= 1) tHit = t1;
+      else if (t1 < 0 && t2 >= 0) tHit = 0;
     }
-  }
-  if (!hitOb || bestT > 1) return { hit: false, x: x2, y: y2, t: 1, ob: null };
-  return { hit: true, x: x1 + dx * bestT, y: y1 + dy * bestT, t: bestT, ob: hitOb };
+    if (tHit >= 0 && tHit < bestT) { bestT = tHit; bestOb = ob; }
+  });
+  if (bestOb) return { hit: true, x: x1 + dx * bestT, y: y1 + dy * bestT, t: bestT, ob: bestOb };
+  return { hit: false, x: x2, y: y2, t: 1, ob: null };
 }
 function hasLineOfSight(x1, y1, x2, y2, pad = 0) {
   return !clipRayByObstacles(x1, y1, x2, y2, pad).hit;
@@ -5964,8 +6074,7 @@ function recalcPlayerStats() {
     + ((s.setCounts.crimson_inferno || 0) >= 4 ? 4 : 0)
     + ((s.setCounts.crimson_inferno || 0) >= 6 ? 6 : 0)
     + ((s.setCounts.spacetime_gravity || 0) >= 4 ? 4 : 0)
-    + Math.floor(getEffMetaLv('meta_res') / 10)
-    + ovBuysStat;
+    + Math.floor(getEffMetaLv('meta_res') / 10);
   const cdSurgeDash = 1 - Math.min(0.30, diminishSum(nCdSurge, 0.08, 0.75));
   s.dashCd = Math.max(1.00, (3.2 * (1 - s.cdr)) * cdSurgeDash * (s.uniques.has('u_chrono') ? 0.6 : 1) * (p.relics.extraCore ? 1.25 : 1) * (p.relics.entropyEngine ? 1.20 : 1));
   if (p.relics.bloodOath) s.leech = 0;
@@ -7047,7 +7156,7 @@ function triggerElementalReaction(enemy, rawTriggerType) {
     const src = (isTri ? '三反应·' : '反应·') + chosenRx.name;
 
     if (state.texts.length < (W <= 780 ? 28 : 48)) {
-      state.texts.push({ x: enemy.x, y: enemy.y - enemy.r - 14, txt: `${isTri ? '✦' : '⚗'} ${chosenRx.name}!`, color: chosenRx.color, size: isTri ? 14 : 12.5, life: 0.95, vy: -42 });
+      if (state.texts.length < (W <= 780 ? 36 : 56)) state.texts.push({ x: enemy.x, y: enemy.y - enemy.r - 14, txt: `${isTri ? '✦' : '⚗'} ${chosenRx.name}!`, color: chosenRx.color, size: isTri ? 14 : 12.5, life: 0.95, vy: -42 });
     }
     spawnParticles(enemy.x, enemy.y, chosenRx.color, isTri ? 14 : 9, 210, 'star');
     // 全 10 类元素反应专属特效（按 chosenRx.kind 严格匹配造型与运动方向；三元反应额外叠流光丝带）
@@ -7852,11 +7961,20 @@ function aoeStatus(x, y, radius, statusType, statusStacks = 1) {
 }
 
 function clampAoeRad(radius) { return radius > 320 ? Math.min(420, 320 + (radius - 320) * 0.35) : radius; }
+function _countZoneKind(kind, extraCond) {
+  let c = 0;
+  const zs = state.zones;
+  for (let i = 0, n = zs.length; i < n; i++) {
+    const z = zs[i];
+    if (z.kind === kind && (!extraCond || extraCond(z))) c++;
+  }
+  return c;
+}
 function aoeDamage(x, y, radius, dmg, source, color, statusType = null, statusStacks = 1, maxTargets = 0) {
   radius = clampAoeRad(radius);
   const _isSelfRing = state.player && Math.hypot(x - state.player.x, y - state.player.y) < 12;
   const _selfHasHit = !_isSelfRing || hasEnemyInRange(x, y, radius + 36);
-  const _selfRingOk = !_isSelfRing || (_selfHasHit && state.zones.filter(zz => zz.kind === 'ring' && zz._selfAoe).length < 1);
+  const _selfRingOk = !_isSelfRing || (_selfHasHit && _countZoneKind('ring', zz => zz._selfAoe) < 1);
   if (state.zones.length < 84 && _selfRingOk) state.zones.push({ kind: 'ring', _selfAoe: _isSelfRing, x, y, r: radius, color, elem: _isSelfRing ? null : (statusType || null), life: 0.56, maxLife: 0.56 });
   const isRxAoe = typeof source === 'string' && (source.startsWith('反应·') || source.startsWith('三反应·'));
   const isSetAoe = typeof source === 'string' && source.startsWith('套装·');
@@ -7956,7 +8074,8 @@ function firePrismLaser(startX, startY, dmg, bounces, weaponState, isSub = false
       if (!isSub && Math.random() < 0.5) firePrismLaser(best.x, best.y, curDmg * 0.6, 2, weaponState, true);
     }
     if (!isSub && b < (weaponState && weaponState.evo9 === 'mirror_labyrinth' ? 2 : 1) && weaponState && (weaponState.evo6 === 'crystal_matrix' || weaponState.evo9 === 'mirror_labyrinth')) {
-      const _curPC = state.zones.filter(zz => zz.kind === 'prism_crystal');
+      const _curPC = [];
+      for (let zi = 0; zi < state.zones.length; zi++) if (state.zones[zi].kind === 'prism_crystal') _curPC.push(state.zones[zi]);
       if (_curPC.length < 4) {
         const _pRef = state.player || { x: best.x, y: best.y };
         const _maxTurR = (state.turrets || []).reduce((m, t) => Math.max(m, Math.hypot(t.x - _pRef.x, t.y - _pRef.y)), 0);
@@ -8040,7 +8159,7 @@ function updateWeapons(dt) {
       const dmg = (cfg.baseDmg + (w.lv - 1) * 7) * s.dmgMult * (w.evo6 === 'rail_overload' ? 1.95 : 1) * (w.evo9 === 'hyper_rail' ? 1.65 : 1);
       const spread = count > 1 ? 0.14 : 0;
       const pCol = w.evo3 === 'cryo_slug' ? '#7ce8ff' : cfg.color;
-      if (state.zones.filter(z => z.kind === 'muzzle_blast').length < 6) state.zones.push({ kind: 'muzzle_blast', x: p.x, y: p.y, r: 28, ang: aim, spread: 0.32, color: pCol, life: 0.16, maxLife: 0.16 });
+      if (_countZoneKind('muzzle_blast') < 6) state.zones.push({ kind: 'muzzle_blast', x: p.x, y: p.y, r: 28, ang: aim, spread: 0.32, color: pCol, life: 0.16, maxLife: 0.16 });
       for (let i = 0; i < count; i++) {
         const a = aim + (i - (count - 1) / 2) * spread;
         state.projectiles.push({
@@ -8218,7 +8337,7 @@ function updateWeapons(dt) {
       const count = w.evo6 === 'twin_singularity' ? 2 : 1;
       const dmg = (cfg.baseDmg + (w.lv - 1) * 6) * s.dmgMult;
       for (let i = 0; i < count; i++) {
-        const _vhNear = state.enemies.filter(en => !en.dead && dist(p.x, p.y, en.x, en.y) <= (cfg.range || 660)); const t = _vhNear.length ? pick(_vhNear) : findNearestEnemyGrid(p.x, p.y, 760);
+        const _vhNear = []; forEachEnemyNear(p.x, p.y, cfg.range || 660, en => { _vhNear.push(en); }); const t = _vhNear.length ? pick(_vhNear) : findNearestEnemyGrid(p.x, p.y, 760);
         spawnBlackHole(t ? t.x + rand(-40, 40) : p.x, t ? t.y + rand(-40, 40) : p.y, cfg.radius * s.aoeMult * (w.evo9 === 'event_horizon' ? 1.25 : 1), cfg.duration + (w.evo9 === 'event_horizon' ? 1.5 : 0), dmg * (w.evo9 === 'entropy_collapse' ? 1.35 : 1), cfg.name, w);
       }
     }
@@ -8415,7 +8534,7 @@ function updateWeapons(dt) {
       const aim = getAimAngle();
       const cnt = cfg.count + Math.floor((w.lv - 1) / 3) + s.tags.projCount + (w.evo3 === 'venom_fan' ? 2 : 0) + (w.evo9 === 'bio_cataclysm' ? 3 : 0);
       const dmg = (cfg.baseDmg + (w.lv - 1) * 7.5) * s.dmgMult * (w.evo3 === 'toxic_burst' ? 1.35 : 1);
-      if (state.zones.filter(z => z.kind === 'muzzle_blast').length < 6) state.zones.push({ kind: 'muzzle_blast', x: p.x, y: p.y, r: 30, ang: aim, spread: 0.42, color: cfg.color, life: 0.24, maxLife: 0.24 });
+      if (_countZoneKind('muzzle_blast') < 6) state.zones.push({ kind: 'muzzle_blast', x: p.x, y: p.y, r: 30, ang: aim, spread: 0.42, color: cfg.color, life: 0.24, maxLife: 0.24 });
       for (let i = 0; i < cnt; i++) {
         const a = aim + (i - (cnt - 1) / 2) * 0.16;
         state.projectiles.push({
@@ -8451,7 +8570,7 @@ function updateWeapons(dt) {
         });
         const _rl = clipRayByObstacles(p.x, p.y, p.x + Math.cos(a) * cfg.range, p.y + Math.sin(a) * cfg.range);
         state.beams.push({ x1: p.x, y1: p.y, x2: _rl.x, y2: _rl.y, color: lCol, life: 0.22, maxLife: 0.22, w: 6 });
-        if (state.zones.filter(z => z.kind === 'muzzle_blast').length < 6) state.zones.push({ kind: 'muzzle_blast', vfxKey: 'vfx_p_rail_pierce', x: p.x, y: p.y, r: 62, ang: a, spread: 0.35, color: lCol, life: 0.20, maxLife: 0.20 });
+        if (_countZoneKind('muzzle_blast') < 6) state.zones.push({ kind: 'muzzle_blast', vfxKey: 'vfx_p_rail_pierce', x: p.x, y: p.y, r: 62, ang: a, spread: 0.35, color: lCol, life: 0.20, maxLife: 0.20 });
       }
       if (w.evo3 === 'chrono_aegis') {
         if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.04));
@@ -8533,7 +8652,7 @@ function updateWeapons(dt) {
       const dmg = (cfg.baseDmg + (w.lv - 1) * 7.5) * s.dmgMult * (w.evo3 === 'heavy_buckshot' ? 1.55 : 1) * (w.evo9 === 'omega_hellfire' ? 1.80 : (w.evo9 === 'vamp_buckshot' ? 1.45 : 1));
       const life = cfg.range / cfg.speed;
       const sCol = w.evo3 === 'cryo_buckshot' ? '#7ce8ff' : cfg.color;
-      if (state.zones.filter(z => z.kind === 'muzzle_blast').length < 6) state.zones.push({ kind: 'muzzle_blast', x: p.x, y: p.y, r: 84, ang: aim, spread: Math.min(0.75, 0.28 + cnt * 0.045), color: sCol, life: 0.24, maxLife: 0.24 });
+      if (_countZoneKind('muzzle_blast') < 6) state.zones.push({ kind: 'muzzle_blast', x: p.x, y: p.y, r: 84, ang: aim, spread: Math.min(0.75, 0.28 + cnt * 0.045), color: sCol, life: 0.24, maxLife: 0.24 });
       for (let i = 0; i < cnt; i++) {
         const a = aim + (i - (cnt - 1) / 2) * 0.085 + rand(-0.02, 0.02);
         state.projectiles.push({
@@ -8648,7 +8767,7 @@ function updateWeapons(dt) {
           for (let sp = 0; sp < 2; sp++) {
             const sa = aim + rand(-halfSpread * 0.85, halfSpread * 0.85);
             const spSpd = rand(rng * 0.9, rng * 1.45);
-            state.particles.push({ x: p.x + Math.cos(sa) * 18, y: p.y + Math.sin(sa) * 18, vx: Math.cos(sa) * spSpd, vy: Math.sin(sa) * spSpd, r: rand(2.2, 4.2), color: fPal === 'blue' ? '#b8f2ff' : (fPal === 'toxic' ? '#d9ff66' : '#ffe066'), life: rand(0.18, 0.34) });
+            if (state.particles.length < (W <= 780 ? 48 : 80)) state.particles.push({ x: p.x + Math.cos(sa) * 18, y: p.y + Math.sin(sa) * 18, vx: Math.cos(sa) * spSpd, vy: Math.sin(sa) * spSpd, r: rand(2.2, 4.2), color: fPal === 'blue' ? '#b8f2ff' : (fPal === 'toxic' ? '#d9ff66' : '#ffe066'), life: rand(0.18, 0.34) });
           }
         }
       }
@@ -9301,7 +9420,7 @@ function updateCombos(dt) {
           aoeDamage(p.x, p.y, 260 * s.aoeMult, 48 * dm, src, '#ff9666', 'burn', 3);
         } else if (cb.id === 'combo_shotgun_flame') {
           const aim = getAimAngle();
-          if (state.zones.filter(z => z.kind === 'muzzle_blast').length < 6) state.zones.push({ kind: 'muzzle_blast', x: p.x, y: p.y, r: 110, ang: aim, spread: 0.72, color: '#ff9666', life: 0.24, maxLife: 0.24 });
+          if (_countZoneKind('muzzle_blast') < 6) state.zones.push({ kind: 'muzzle_blast', x: p.x, y: p.y, r: 110, ang: aim, spread: 0.72, color: '#ff9666', life: 0.24, maxLife: 0.24 });
           for (let k = 0; k < 12; k++) {
             const a = aim + (k - 5.5) * 0.09;
             state.projectiles.push({ kind: 'bullet', vfx: 'shotgun', x: p.x, y: p.y, vx: Math.cos(a) * 760, vy: Math.sin(a) * 760, dmg: 38 * dm, source: src, r: 8, color: '#ff9666', life: 0.72, pierce: 4, hitSet: new Set(), applyBurn: true, fusionFw: fw });
@@ -11705,6 +11824,7 @@ function updateProjectiles(dt) {
     if (!pr.returning) {
       const _obHit = clipRayByObstacles(_prevX, _prevY, pr.x, pr.y, Math.min(8, (pr.r || 6) * 0.45));
       if (_obHit.hit) {
+        if (_obHit.ob) damageObstacle(_obHit.ob, pr.dmg || 20);
         if (state.zones.length < 84) state.zones.push({ kind: 'ring', x: _obHit.x, y: _obHit.y, r: Math.max(14, (pr.r || 6) * 2.2), color: _obHit.ob?.color || pr.color || '#ffffff', life: 0.16, maxLife: 0.16 });
         swapPop(state.projectiles, i); continue;
       }
@@ -13038,14 +13158,13 @@ function render() {
   // 1. 外置深空赛博星云视差背景（失效时自动兜底为程序化柔和星云光晕）
   const nebulaImg = ART_ENGINE.get('bg_cyber_nebula');
   if (nebulaImg) {
-    ctx.save();
     ctx.globalAlpha = 0.28;
     const nw = Math.max(W * 1.18, H * 1.78 * 1.18);
     const nh = nw * (9 / 16);
     const ox = clamp(-state.cam.x * 0.035, -(nw - W) * 0.45, (nw - W) * 0.45);
     const oy = clamp(-state.cam.y * 0.035, -(nh - H) * 0.45, (nh - H) * 0.45);
     ctx.drawImage(nebulaImg, (W - nw) * 0.5 + ox, (H - nh) * 0.5 + oy, nw, nh);
-    ctx.restore();
+    ctx.globalAlpha = 1;
   } else {
     if (_nebulaGradCache.idx !== biomeIdx || _nebulaGradCache.w !== W || _nebulaGradCache.h !== H) {
       const ng = ctx.createRadialGradient(W * 0.25, H * 0.3, 10, W * 0.25, H * 0.3, Math.max(W, H) * 0.42);
@@ -13228,11 +13347,13 @@ function render() {
     ctx.fillText(cz.sub + ' · 掩体区', zcx, zcy + 34);
     ctx.globalAlpha = 1;
   }
-  // 渲染四角掩体区立体障碍物（优先外置高清美术素材，兜底程序化几何）
+  // 渲染四角掩体区立体障碍物（空间网格视口裁剪，优先外置高清美术素材，兜底程序化几何）
   const _obPulse = 0.5 + 0.5 * Math.sin(state.time * 2.4);
-  for (let oi = 0; oi < ARENA_OBSTACLES.length; oi++) {
-    const ob = ARENA_OBSTACLES[oi];
-    const br = (ob.shape === 'rect' ? Math.max(ob.hw, ob.hh) : ob.r) || 36;
+  const _visObs = [];
+  _forEachObstacleInBox(vLeft - 90, vTop - 90, vRight + 90, vBot + 90, (ob) => { _visObs.push(ob); });
+  for (let oi = 0; oi < _visObs.length; oi++) {
+    const ob = _visObs[oi];
+    const br = (ob.shape === 'rect' ? Math.max(ob.hw, ob.hh) : ob.r) || 64;
     if (ob.x + br < vLeft || ob.x - br > vRight || ob.y + br < vTop || ob.y - br > vBot) continue;
     ctx.save();
     ctx.translate(ob.x, ob.y);
@@ -14395,7 +14516,7 @@ function render() {
     (p.weapons.tesla_tower && p.weapons.tesla_tower.evo3 === 'frost_coil') ||
     p.weapons.frost_nova_orb || p.relics.frostCore
   );
-  const freezeSummonSprs = [ART_ENGINE.get('char_ds_winter1'), ART_ENGINE.get('char_ds_winter2')].filter(Boolean);
+  const freezeSummonSprs = state._freezeSummonSprs || (state._freezeSummonSprs = [ART_ENGINE.get('char_ds_winter1'), ART_ENGINE.get('char_ds_winter2')].filter(Boolean));
   const workSummonSpr = ART_ENGINE.get('char_ds_work');
   const meleeDsSpr = ART_ENGINE.get('char_ds_maid');
   const turretSpr = ART_ENGINE.get('turret');
@@ -15416,13 +15537,14 @@ function render() {
   ctx.strokeStyle = 'rgba(4, 8, 18, 0.85)'; ctx.lineWidth = 2.6;
   const _txList = state.texts;
   let lastTxSz = -1;
+  const _skipSmallStroke = W <= 780 || _txList.length > 26;
   for (let ti = 0, tn = _txList.length; ti < tn; ti++) {
     const tx = _txList[ti];
     if (tx.size > 12) continue;
     if (Math.abs(tx.x - state.cam.x) > cullW || Math.abs(tx.y - state.cam.y) > cullH) continue;
     if (tx.size !== lastTxSz) { ctx.font = `900 ${tx.size}px system-ui, sans-serif`; lastTxSz = tx.size; }
     ctx.globalAlpha = clamp(tx.life * 2.1, 0, 1) * (tx.isDmgNum ? 0.68 : 1);
-    ctx.strokeText(tx.txt, tx.x, tx.y);
+    if (!_skipSmallStroke) ctx.strokeText(tx.txt, tx.x, tx.y);
     ctx.fillStyle = tx.color;
     ctx.fillText(tx.txt, tx.x, tx.y);
   }
@@ -15554,15 +15676,24 @@ function render() {
     ctx.beginPath(); ctx.moveTo(mx0 + mg, my0); ctx.lineTo(mx0 + mg, my0 + mapSz); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(mx0, my0 + mg); ctx.lineTo(mx0 + mapSz, my0 + mg); ctx.stroke();
   }
-  for (let oi = 0; oi < ARENA_OBSTACLES.length; oi++) {
-    const ob = ARENA_OBSTACLES[oi];
-    ctx.fillStyle = ob.color;
-    if (ob.shape === 'rect') {
-      ctx.fillRect(mx0 + toMap(ob.x - ob.hw), my0 + toMap(ob.y - ob.hh), Math.max(2.2, ob.hw * 2 * _mapScale), Math.max(2.2, ob.hh * 2 * _mapScale));
-    } else {
-      ctx.beginPath(); ctx.arc(mx0 + toMap(ob.x), my0 + toMap(ob.y), Math.max(1.8, ob.r * _mapScale), 0, Math.PI * 2); ctx.fill();
+  if (!_obMinimapCanvas || _obMinimapDirty || _obMinimapCanvas._sz !== mapSz) {
+    if (!_obMinimapCanvas) _obMinimapCanvas = document.createElement('canvas');
+    _obMinimapCanvas.width = mapSz; _obMinimapCanvas.height = mapSz; _obMinimapCanvas._sz = mapSz;
+    const mctx = _obMinimapCanvas.getContext('2d');
+    mctx.clearRect(0, 0, mapSz, mapSz);
+    for (let oi = 0; oi < ARENA_OBSTACLES.length; oi++) {
+      const ob = ARENA_OBSTACLES[oi];
+      if (ob.dead) continue;
+      mctx.fillStyle = ob.color;
+      if (ob.shape === 'rect') {
+        mctx.fillRect(toMap(ob.x - ob.hw), toMap(ob.y - ob.hh), Math.max(1.5, ob.hw * 2 * _mapScale), Math.max(1.5, ob.hh * 2 * _mapScale));
+      } else {
+        mctx.beginPath(); mctx.arc(toMap(ob.x), toMap(ob.y), Math.max(1.3, ob.r * _mapScale), 0, Math.PI * 2); mctx.fill();
+      }
     }
+    _obMinimapDirty = false;
   }
+  ctx.drawImage(_obMinimapCanvas, mx0, my0);
   const _elList = state.enemies;
   ctx.fillStyle = 'rgba(255,82,119,0.62)';
   for (let i = 0, n = _elList.length; i < n; i++) {
@@ -16182,7 +16313,7 @@ function updateHUD() {
       killTxt: document.getElementById('killTxt'), invuln: document.getElementById('hudLifeInvuln'), revive: document.getElementById('hudLifeRevive'),
       modPill: document.getElementById('enemyModPill'), fuseBtn: document.getElementById('btnFuseHud'),
       bWrap: document.getElementById('bossBarWrap'), bossName: document.getElementById('bossName'), bossTimer: document.getElementById('bossTimer'),
-      bossPhase: document.getElementById('bossPhase'), bossFill: document.getElementById('bossFill'), bossAdapt: document.getElementById('bossAdaptTag'),
+      bossPhase: document.getElementById('bossPhase'), bossFill: document.getElementById('bossFill'), bossShieldFill: document.getElementById('bossShieldFill'), bossAdapt: document.getElementById('bossAdaptTag'),
       dashBtn: document.getElementById('btnDash'), cdFill: document.getElementById('dashCdFill'), dashSub: document.getElementById('dashSub')
     };
   }
@@ -16190,7 +16321,8 @@ function updateHUD() {
   _hudWidth('hpW', D.hpFill, clamp(p.hp / Math.max(1, s.maxHp) * 100, 0, 100));
   _hudWidth('shW', D.shFill, s.maxShield > 0 ? clamp(p.shield / s.maxShield * 100, 0, 100) : 0);
   const _fHp = v => (v >= 10000 ? fmtCompactDmg(v) : Math.ceil(v));
-  _hudText('hpT', D.hpTxt, `HP ${_fHp(p.hp)}/${_fHp(s.maxHp)}` + (p.shield > 0 ? ` (+${_fHp(p.shield)})` : ''));
+  const _hpStr = (W <= 560 && p.shield > 0) ? `${_fHp(p.hp)}/${_fHp(s.maxHp)} +${_fHp(p.shield)}` : (`HP ${_fHp(p.hp)}/${_fHp(s.maxHp)}` + (p.shield > 0 ? ` (+${_fHp(p.shield)})` : ''));
+  _hudText('hpT', D.hpTxt, _hpStr);
   _hudText('lvT', D.lvTxt, `Lv.${p.lv}`);
   _hudWidth('xpW', D.xpFill, clamp(p.xp / p.xpNext * 100, 0, 100));
   const fmtHud = n => n >= 100000 ? fmtCompactDmg(n) : String(Math.round(n));
@@ -16254,8 +16386,7 @@ function updateHUD() {
     if ((boss._counterVulnT || 0) > 0) _bTags.push(`💥易伤+30%`);
     _hudText('bPh', D.bossPhase, _bTags.join(' · '));
     _hudWidth('bFill', D.bossFill, clamp(boss.hp / boss.maxHp * 100, 0, 100));
-    const _bShEl = document.getElementById('bossShieldFill');
-    if (_bShEl) _bShEl.style.width = `${clamp((boss.shield || 0) / Math.max(1, boss.maxHp) * 100, 0, 100).toFixed(1)}%`;
+    _hudWidth('bShW', D.bossShieldFill, clamp((boss.shield || 0) / Math.max(1, boss.maxHp) * 100, 0, 100));
     if (D.bossAdapt) {
       if (state.stage >= 21 && boss._adaptSrc) {
         const rem = Math.max(0, Math.ceil((boss._adaptNext || state.time) - state.time));
@@ -16399,11 +16530,12 @@ function gameLoop(ts) {
     }
     if (state.mode !== 'play' && state.input && state.input.joy) state.input.joy.active = false;
     if (state.mode === 'play') {
-      state._autoSaveCd = (state._autoSaveCd || 8) - rawDt;
-      if (state._autoSaveCd <= 0) { state._autoSaveCd = 8; if (typeof requestIdleCallback === 'function') requestIdleCallback(() => saveRunState(), { timeout: 1500 }); else saveRunState(); }
-      if (state.projectiles.length > 160) state.projectiles.splice(0, state.projectiles.length - 160);
-      if (state.enemyBullets.length > 100) state.enemyBullets.splice(0, state.enemyBullets.length - 100);
-      if (state.beams.length > 128) state.beams.splice(0, state.beams.length - 128);
+      state._autoSaveCd = (state._autoSaveCd || 20) - rawDt;
+      if (state._autoSaveCd <= 0) { state._autoSaveCd = 20; if (typeof requestIdleCallback === 'function') requestIdleCallback(() => saveRunState(), { timeout: 1500 }); else saveRunState(); }
+      const _pCap = W <= 780 ? 120 : 160, _ebCap = W <= 780 ? 84 : 100, _bmCap = W <= 780 ? 72 : 128;
+      if (state.projectiles.length > _pCap) state.projectiles.splice(0, state.projectiles.length - _pCap);
+      if (state.enemyBullets.length > _ebCap) state.enemyBullets.splice(0, state.enemyBullets.length - _ebCap);
+      if (state.beams.length > _bmCap) state.beams.splice(0, state.beams.length - _bmCap);
       let effRawDt = rawDt;
       if (state.hitstop > 0) {
         const _hsUsed = Math.min(state.hitstop, rawDt);
@@ -16438,9 +16570,9 @@ function gameLoop(ts) {
           if (state.marketAutoTimer <= 0) { if (state.settings.skipMarket) { state.market.boughtConsumables = new Set(); state.market.bookCost = 50 + state.stage * 22; prepareNextStageMarketHooks(); refreshMarketItems(true, true); if (state.settings.autoMarketBuy) runMarketAutoPrep(true); if (state.settings.autoEnhanceAll) runAutoEnhanceAll(true); if (state.settings.autoEquipVault && typeof equipAllVaultUpgrades === 'function' && (state.vaultGears?.length || 0) > 0) { const _eqCnt = equipAllVaultUpgrades(); if (_eqCnt > 0) pushAutoLog(`仓库自动换装 ${_eqCnt} 件`, '#6ef3c5'); } openCurseSelect(); } else openMarket(); }
         }
       }
-      if (state.projectiles.length > 160) state.projectiles.splice(0, state.projectiles.length - 160);
-      if (state.enemyBullets.length > 100) state.enemyBullets.splice(0, state.enemyBullets.length - 100);
-      if (state.beams.length > 128) state.beams.splice(0, state.beams.length - 128);
+      if (state.projectiles.length > _pCap) state.projectiles.splice(0, state.projectiles.length - _pCap);
+      if (state.enemyBullets.length > _ebCap) state.enemyBullets.splice(0, state.enemyBullets.length - _ebCap);
+      if (state.beams.length > _bmCap) state.beams.splice(0, state.beams.length - _bmCap);
       if (state.zones.length > 88) {
         const keepZ = [];
         const _isPrioZ = (z) => z.kind === 'blackhole' || z.kind === 'enemy_fire' || z.kind === 'enemy_flame_jet' || z.kind === 'prism_crystal' || z.kind === 'slash' || z.kind === 'boss_burst' || z.kind === 'boss_pull_nova' || z.kind === 'enemy_nova_warn' || z.kind === 'combo_ribbon' || z.kind === 'crit_cross' || z.kind === 'shield_shatter' || z.kind === 'set_activate' || z.kind === 'flame_jet' || !!z.rxKind;
@@ -17865,7 +17997,7 @@ function renderMarket() {
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
         <button id="mkBuyBook" class="btn btn-amber btn-sm">属性书 x1 · ¥${bCost}</button>
         <button id="mkBuyBook5" class="btn btn-amber btn-sm">一键连买(最多x10)</button>
-        <button id="mkOverloadCore" class="btn btn-sm" style="border-color:var(--purple);color:#e0aaff;" title="高收益终局突破：递减曲线永久独立终伤 · 反应目标上限+1 · 暴伤+16 · 异常+12% · 全三围+18；每购3次免费全身装备+1并赠重随+1（当前已购 ${ovBuys} 次，独立终伤 x${getOverloadMult(ovBuys).toFixed(2)}）">◈ 奇点突破矩阵(${ovBuys}) · ¥${ovCost}</button>
+        <button id="mkOverloadCore" class="btn btn-sm" style="border-color:var(--purple);color:#e0aaff;" title="高收益终局突破：递减曲线永久独立终伤 · 暴伤+16 · 异常+12% · 全三围+18；每购3次免费全身装备+1并赠重随+1（当前已购 ${ovBuys} 次，独立终伤 x${getOverloadMult(ovBuys).toFixed(2)}）">◈ 奇点突破矩阵(${ovBuys}) · ¥${ovCost}</button>
         <button id="mkRefresh" class="btn btn-sm">刷新技能商店 · ¥${rCost}</button>
         <button id="mkAutoPrep" class="btn btn-primary btn-sm" title="按下方勾选范围一键采购（跳过黑市亦生效）">⚡ 一键采购</button>
       </div>
@@ -17958,7 +18090,7 @@ function renderMarket() {
         bonusMsg = ` · 触发3次突破：全身${eqCnt}件装备免费+1 & 重随+1！`;
       }
       recalcPlayerStats(); playSfx('buy');
-      toast(`◈ 奇点突破矩阵 #${state.overloadBuys}：独立终伤 x${getOverloadMult(state.overloadBuys).toFixed(2)} · 反应上限+1 · 暴伤/异常成长 · 全三围+${add}${bonusMsg}`, '#e0aaff');
+      toast(`◈ 奇点突破矩阵 #${state.overloadBuys}：独立终伤 x${getOverloadMult(state.overloadBuys).toFixed(2)} · 暴伤/异常成长 · 全三围+${add}${bonusMsg}`, '#e0aaff');
       renderMarket();
     };
     document.getElementById('mkRefresh').onclick = () => refreshMarketItems(false);
@@ -18501,7 +18633,8 @@ function confirmCursesAndStartNext(forceAll = false) {
   if ([10, 30, 60, 80].some(m => prevStage < m && state.stage >= m)) {
     toast(`✦ 局外基因库解放率提升至 ${Math.round(getMetaUnlockRatio() * 100)}%！`, '#c77dff');
   }
-  generateArenaObstacles(state.player ? state.player.x : 0, state.player ? state.player.y : 0);
+  const _obRep = replenishArenaObstacles(state.player ? state.player.x : 0, state.player ? state.player.y : 0);
+  if (_obRep > 0) pushAutoLog(`四大区域已补充 ${_obRep} 处被破坏掩体`, '#7ce8ff');
   state.stageProgress = 0; state.stageGoal = calcStageGoal(state.stage); state.stageStartTime = state.time;
   state.currentWaveTrait = state.nextWaveTrait; state.nextWaveTrait = null;
   state.bossSpawned = false; state.bossDefeated = false; state.marketAutoTimer = 0;
@@ -18812,12 +18945,31 @@ function renderBuildHtml() {
   return `
     <div class="grid-2" style="margin-bottom:12px;">
       <div class="card card-static">
-        <div style="font-weight:800;color:var(--cyan);margin-bottom:4px;">三围与派生战斗面板（${getDiff().name}）</div>
-        <div style="font-size:12px;line-height:1.7;color:#d6e4ff;">
-          <b class="st-fp">火力 ${s.fp}</b>（伤害 x${s.dmgMult.toFixed(2)} · 暴伤 ${Math.round(s.critMult * 100)}% · 破甲 ${Math.round(s.armorPen * 100)}%）<br>
-          <b class="st-ag">迅捷 ${s.ag}</b>（攻速 x${s.atkSpeed.toFixed(2)} · 暴击 ${s.critRate.toFixed(1)}%${s.overflowCrit > 0 ? ` 溢出+${s.overflowCrit.toFixed(1)}%` : ''} · 闪避 ${s.dodge.toFixed(1)}%）<br>
-          <b class="st-en">异能 ${s.en}</b>（范围 x${s.aoeMult.toFixed(2)} · 冷却 -${Math.round(s.cdr * 100)}% · 异常 x${s.statusMult.toFixed(2)}）<br>
-          全局减伤 <b>${(s.damageReduction * 100).toFixed(1)}%</b>(当前软上限${Math.round(Math.min(80, 65 + capT * 2.5))}%) · 护盾上限 ${s.maxShield} · 元素反应上限 <b>${s.reactTargetCap || 8}目标</b> · 上限阶位 T${capT}（每5关开放） · 试炼印记 x${state.trialMarks}<br>掉宝倍率 x${sm.lootRate.toFixed(2)}(上限${(2.6 + capT * 0.45 + (state.allPickCount > 0 ? 0.4 : 0)).toFixed(2)}x) · 金币倍率 x${sm.goldMult.toFixed(2)}(上限${(2.0 + capT * 0.55 + (state.allPickCount > 0 ? 0.35 : 0)).toFixed(2)}x) · 击杀叠火 ${p.killFpStacks}/${killFpCap}
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <span style="font-weight:800;color:var(--cyan);">三围与派生战斗面板（${getDiff().name}）</span>
+          <span style="font-size:10.5px;color:#bfe6ff;padding:2px 8px;border-radius:99px;background:rgba(125,211,252,0.10);border:1px solid rgba(125,211,252,0.28);">三维共鸣 x${(s.triResMult || 1).toFixed(2)} · 上限阶位 T${capT}</span>
+        </div>
+        <div class="pb-stat-grid" style="margin-bottom:8px;">
+          <div class="pb-stat-cell" style="border-color:rgba(255,107,107,0.32);">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;"><b class="st-fp">火力 ${s.fp >= 100000 ? fmtCompactDmg(s.fp) : s.fp}</b><span style="font-size:10px;color:#ff9aa8;">联动 x${(s.fpLink || 1).toFixed(2)}</span></div>
+            <div style="font-size:11px;color:#dce8ff;margin-top:3px;line-height:1.45;">伤害 <b>x${s.dmgMult.toFixed(2)}</b> · 暴伤 <b>${Math.round(s.critMult * 100)}%</b><br>破甲 <b>${Math.round(s.armorPen * 100)}%</b> · 叠火 <b>${p.killFpStacks}/${killFpCap}</b></div>
+          </div>
+          <div class="pb-stat-cell" style="border-color:rgba(110,243,197,0.32);">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;"><b class="st-ag">迅捷 ${s.ag >= 100000 ? fmtCompactDmg(s.ag) : s.ag}</b><span style="font-size:10px;color:#80ffca;">联动 x${(s.agLink || 1).toFixed(2)}</span></div>
+            <div style="font-size:11px;color:#dce8ff;margin-top:3px;line-height:1.45;">攻速 <b>x${s.atkSpeed.toFixed(2)}</b> · 闪避 <b>${s.dodge.toFixed(1)}%</b><br>暴击 <b>${s.critRate.toFixed(1)}%</b>${s.overflowCrit > 0 ? ` <span style="color:#ffd56b;">(+${s.overflowCrit.toFixed(1)}%)</span>` : ''}</div>
+          </div>
+          <div class="pb-stat-cell" style="border-color:rgba(199,125,255,0.32);">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;"><b class="st-en">异能 ${s.en >= 100000 ? fmtCompactDmg(s.en) : s.en}</b><span style="font-size:10px;color:#dfb3ff;">联动 x${(s.enLink || 1).toFixed(2)}</span></div>
+            <div style="font-size:11px;color:#dce8ff;margin-top:3px;line-height:1.45;">范围 <b>x${s.aoeMult.toFixed(2)}</b> · 冷却 <b>-${Math.round(s.cdr * 100)}%</b><br>异常 <b>x${s.statusMult.toFixed(2)}</b> · 反应 <b>${s.reactTargetCap || 8}目标</b></div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:11px;color:#cbe0ff;">
+          <div style="padding:5px 8px;border-radius:6px;background:rgba(8,14,28,0.68);border:1px solid rgba(125,211,252,0.16);">
+            🛡 减伤 <b>${(s.damageReduction * 100).toFixed(1)}%</b><span style="color:var(--muted);">/${Math.round(Math.min(80, 65 + capT * 2.5))}%</span> · 护盾 <b>${s.maxShield >= 10000 ? fmtCompactDmg(s.maxShield) : s.maxShield}</b>
+          </div>
+          <div style="padding:5px 8px;border-radius:6px;background:rgba(8,14,28,0.68);border:1px solid rgba(255,213,107,0.18);">
+            🎁 掉宝 <b>x${sm.lootRate.toFixed(2)}</b><span style="color:var(--muted);">/${(2.6 + capT * 0.45 + (state.allPickCount > 0 ? 0.4 : 0)).toFixed(2)}</span> · 金币 <b>x${sm.goldMult.toFixed(2)}</b><span style="color:var(--muted);">/${(2.0 + capT * 0.55 + (state.allPickCount > 0 ? 0.35 : 0)).toFixed(2)}</span>
+          </div>
         </div>
       </div>
       <div class="card card-static">
