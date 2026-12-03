@@ -3300,8 +3300,12 @@ let _obMinimapCanvas = null;
 let _obMinimapDirty = true;
 
 function _obCellKey(cx, cy) { return (((cx + 4096) & 8191) << 13) | ((cy + 4096) & 8191); }
+function _getSafeState() {
+  try { return state; } catch { return null; }
+}
 function calcObstacleMaxHp(st = 1) {
-  const fp = (typeof state !== 'undefined' && state.player?.stats?.fp) ? state.player.stats.fp : 20;
+  const _st = _getSafeState();
+  const fp = (_st && _st.player?.stats?.fp) ? _st.player.stats.fp : 20;
   return Math.max(120, Math.round(fp * 14 + st * 55));
 }
 function rebuildObstacleGrid() {
@@ -3371,7 +3375,7 @@ function _makeZoneObstacle(si, sp, gx, gy, maxHp, avoidX, avoidY) {
 }
 function generateArenaObstacles(avoidX = null, avoidY = null) {
   const list = [];
-  const st = (typeof state !== 'undefined' && state.stage) ? state.stage : 1;
+  const _st = _getSafeState(); const st = (_st && _st.stage) ? _st.stage : 1;
   const maxHp = calcObstacleMaxHp(st);
   for (let si = 0; si < _OB_ZONE_SPECS.length; si++) {
     const sp = _OB_ZONE_SPECS[si];
@@ -3387,7 +3391,7 @@ function generateArenaObstacles(avoidX = null, avoidY = null) {
   return list;
 }
 function replenishArenaObstacles(avoidX = null, avoidY = null) {
-  const st = (typeof state !== 'undefined' && state.stage) ? state.stage : 1;
+  const _st = _getSafeState(); const st = (_st && _st.stage) ? _st.stage : 1;
   const maxHp = calcObstacleMaxHp(st);
   const aliveSlots = new Set();
   const kept = [];
@@ -3422,9 +3426,10 @@ function damageObstacle(ob, dmg) {
   if (ob.hp <= 0) {
     ob.dead = true;
     rebuildObstacleGrid();
-    if (typeof state !== 'undefined') {
-      if (state.zones && state.zones.length < 84) {
-        state.zones.push({ kind: 'ring', x: ob.x, y: ob.y, r: (ob.r || 60) * 1.15, color: ob.color || '#7dd3fc', life: 0.24, maxLife: 0.24 });
+    const _st = _getSafeState();
+    if (_st) {
+      if (_st.zones && _st.zones.length < 84) {
+        _st.zones.push({ kind: 'ring', x: ob.x, y: ob.y, r: (ob.r || 60) * 1.15, color: ob.color || '#7dd3fc', life: 0.24, maxLife: 0.24 });
       }
       if (typeof spawnParticles === 'function') spawnParticles(ob.x, ob.y, ob.color || '#7dd3fc', 6, 180, 'diamond');
     }
