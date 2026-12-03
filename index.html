@@ -453,7 +453,7 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
 #pcDmgPanel {
   display: none;
   position: fixed; right: 12px; top: 62px; width: 284px; z-index: 12;
-  background: rgba(6, 12, 24, 0.84); backdrop-filter: blur(6px);
+  background: rgba(6, 12, 24, 0.84);
   border: 1px solid rgba(var(--cyan-rgb), 0.28); border-radius: 10px;
   padding: 8px 10px; pointer-events: auto; color: #dce8ff;
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
@@ -544,21 +544,18 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
 }
 .mini-stats {
   background: linear-gradient(135deg, rgba(6, 12, 26, 0.86), rgba(12, 22, 44, 0.78));
-  backdrop-filter: blur(8px);
   border: 1px solid rgba(var(--cyan-rgb), 0.28);
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   border-radius: 6px;
 }
 .stage-pill {
   background: linear-gradient(135deg, rgba(6, 14, 30, 0.90), rgba(14, 24, 48, 0.85));
-  backdrop-filter: blur(8px);
   border: 1px solid rgba(var(--cyan-rgb), 0.42);
   box-shadow: 0 2px 16px rgba(var(--cyan-rgb), 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.1);
   padding: 4px 14px;
 }
 .boss-bar-wrap {
   background: linear-gradient(135deg, rgba(28, 6, 18, 0.94), rgba(12, 6, 20, 0.92));
-  backdrop-filter: blur(8px);
   border: 1.5px solid rgba(var(--red-rgb), 0.85);
   box-shadow: 0 0 24px rgba(var(--red-rgb), 0.35), inset 0 0 14px rgba(var(--red-rgb), 0.14);
   border-radius: 7px;
@@ -578,7 +575,6 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
 
 .hud-btn {
   background: linear-gradient(180deg, rgba(12, 22, 42, 0.90), rgba(7, 13, 26, 0.92));
-  backdrop-filter: blur(6px);
   border: 1px solid rgba(var(--cyan-rgb), 0.34);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   border-radius: 6px;
@@ -592,7 +588,6 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
 
 .w-slot {
   background: linear-gradient(160deg, rgba(12, 22, 42, 0.90), rgba(5, 10, 22, 0.92));
-  backdrop-filter: blur(6px);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 8px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 3px 10px rgba(0, 0, 0, 0.45);
@@ -795,6 +790,48 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.52), 0 0 16px rgba(var(--cyan-rgb), 0.12);
 }
 #toastBox { top: 122px; }
+@media (min-width: 900px) {
+  #hud { padding: 10px 14px; }
+  .hud-top {
+    display: grid;
+    grid-template-columns: minmax(225px, 1fr) minmax(380px, 470px) minmax(225px, 1fr);
+    align-items: start;
+    gap: 10px;
+  }
+  .hud-left {
+    justify-self: start;
+    width: 100%;
+    min-width: 215px;
+    max-width: 268px;
+  }
+  .hud-center {
+    justify-self: center;
+    width: 100%;
+    max-width: 470px;
+    gap: 3px;
+  }
+  .hud-right {
+    justify-self: end;
+    max-width: 100%;
+    gap: 4px;
+  }
+  #challengeBanner { padding: 3px 10px; font-size: 11px; text-align: center; }
+  #bossBarWrap { padding: 5px 10px; }
+  #toastBox {
+    top: auto;
+    bottom: 78px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: min(560px, 60vw);
+  }
+  #pcDmgPanel {
+    top: 56px;
+    background: linear-gradient(160deg, rgba(16, 20, 44, 0.92), rgba(22, 20, 50, 0.92));
+  }
+}
+@media (min-width: 900px) and (max-width: 1380px) {
+  #pcDmgPanel { top: 88px; }
+}
 .toast {
   background: linear-gradient(135deg, rgba(8, 16, 34, 0.95), rgba(14, 24, 48, 0.92));
   border: 1px solid rgba(var(--cyan-rgb), 0.55);
@@ -899,7 +936,6 @@ html, body {
 /* 2. 左上三维属性胶囊 & 顶部关卡/BOSS条 */
 .mini-stats {
   background: linear-gradient(135deg, rgba(24, 27, 58, 0.86), rgba(36, 36, 76, 0.80));
-  backdrop-filter: blur(10px);
   border: 1.5px solid rgba(176, 198, 255, 0.30);
   border-radius: 12px;
   padding: 4px 10px;
@@ -912,7 +948,6 @@ html, body {
 
 .stage-pill {
   background: linear-gradient(135deg, rgba(26, 30, 64, 0.90), rgba(44, 38, 86, 0.86));
-  backdrop-filter: blur(10px);
   border: 1.5px solid rgba(182, 206, 255, 0.44);
   border-radius: 999px;
   padding: 5px 16px;
@@ -1017,7 +1052,6 @@ html, body {
 /* 5. 右侧 PC 实时伤害看板（星夜柔光毛玻璃） */
 #pcDmgPanel {
   background: linear-gradient(160deg, rgba(22, 26, 56, 0.86), rgba(30, 26, 62, 0.84));
-  backdrop-filter: blur(12px);
   border: 1.5px solid rgba(176, 200, 255, 0.34);
   border-radius: 15px;
   padding: 10px 12px;
@@ -4512,7 +4546,7 @@ let _cachedHudTopBottom = 66;
 const _gearBeamGradCache = {};
 function resizeCanvas() {
   W = window.innerWidth; H = window.innerHeight;
-  DPR = W <= 780 ? Math.min(window.devicePixelRatio || 1, 1.25) : Math.min(window.devicePixelRatio || 1, 1.5);
+  DPR = (W <= 780 || W * H > 2073600) ? Math.min(window.devicePixelRatio || 1, 1.25) : Math.min(window.devicePixelRatio || 1, 1.5);
   canvas.width = Math.floor(W * DPR); canvas.height = Math.floor(H * DPR);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const topEl = document.querySelector('.hud-top');
@@ -7320,13 +7354,19 @@ function applyStatus(enemy, type, stacks = 1, opts = null) {
       clearEnemyBulletsNear(p.x, p.y, 160);
     }
     enemy._seCd = state.time + 1.2;
-    aoeDamage(enemy.x, enemy.y, 200 * p.stats.aoeMult, (130 + enemy.status.burn * 26) * p.stats.dmgMult * (1 + Math.log10(1 + Math.max(1, p.stats.statusMult)) * 0.45), '套装·焦土殉爆', '#ff9666', 'burn', 1);
+    const _seDmg = (130 + enemy.status.burn * 26) * p.stats.dmgMult * (1 + Math.log10(1 + Math.max(1, p.stats.statusMult)) * 0.45);
+    state._frameSetBurstCnt = (state._frameSetBurstCnt || 0) + 1;
+    if (state._frameSetBurstCnt <= 5) aoeDamage(enemy.x, enemy.y, 200 * p.stats.aoeMult, _seDmg, '套装·焦土殉爆', '#ff9666', 'burn', 1, 16);
+    else dealDamage(enemy, _seDmg, '套装·焦土殉爆', { color: '#ff9666', ignoreFront: true, isAoe: true, maxCritTier: p.stats._hasSet6 ? 3 : 2 });
   }
   if ((type === 'poison' || type === 'bleed') && enemy.status[type] >= maxCap && (p.stats.setCounts.plague_catalyst || 0) >= 2 && (enemy._pcCd || 0) <= state.time) {
     enemy._pcCd = state.time + 1.1;
     const _pcRem = enemy._stTimers ? Math.max(0, enemy._stTimers[ST_IDX[type]] || 0) : 0;
     const _pcDurMult = 1 + Math.min(10, _pcRem / 0.45) * 0.16;
-    aoeDamage(enemy.x, enemy.y, 185 * p.stats.aoeMult, (165 + enemy.status[type] * 32) * _pcDurMult * p.stats.dmgMult * (1 + Math.log10(1 + Math.max(1, p.stats.statusMult)) * 0.45), '套装·瘟疫触媒爆发', '#8be87a', type, 1);
+    const _pcDmg = (165 + enemy.status[type] * 32) * _pcDurMult * p.stats.dmgMult * (1 + Math.log10(1 + Math.max(1, p.stats.statusMult)) * 0.45);
+    state._frameSetBurstCnt = (state._frameSetBurstCnt || 0) + 1;
+    if (state._frameSetBurstCnt <= 5) aoeDamage(enemy.x, enemy.y, 185 * p.stats.aoeMult, _pcDmg, '套装·瘟疫触媒爆发', '#8be87a', type, 1, 16);
+    else dealDamage(enemy, _pcDmg, '套装·瘟疫触媒爆发', { color: '#8be87a', ignoreFront: true, isAoe: true, maxCritTier: p.stats._hasSet6 ? 3 : 2 });
   }
   if (type === 'freeze' && enemy.status.freeze >= freezeTrig && state.time >= (enemy._shatterCd || 0)) {
     enemy._shatterCd = state.time + (enemy.isBoss ? 0.18 : 0.14);
@@ -8026,26 +8066,41 @@ function aoeDamage(x, y, radius, dmg, source, color, statusType = null, statusSt
   const isRxAoe = typeof source === 'string' && (source.startsWith('反应·') || source.startsWith('三反应·'));
   const isSetAoe = typeof source === 'string' && source.startsWith('套装·');
   const isStAoe = isRxAoe || (typeof source === 'string' && (source.startsWith('异常·') || source.startsWith('秘宝组合·') || source.startsWith('被动·') || source.startsWith('暗金·')));
+  const _nestedCascade = (state._statusDepth || 0) >= 2 || (state._reactDepth || 0) >= 1;
+  const _effMax = maxTargets > 0 ? maxTargets : (isSetAoe ? (_nestedCascade ? 12 : 22) : (_nestedCascade ? 14 : 0));
+  // Fast check: only run obstacle LOS raycast if any alive obstacle lies near this AoE bbox
+  let _needLos = false;
+  if (_obGrid.size > 0) {
+    _forEachObstacleInBox(x - radius, y - radius, x + radius, y + radius, (ob) => {
+      if (!ob.dead) _needLos = true;
+    });
+  }
   const hits = [];
   forEachEnemyNear(x, y, radius, (e) => {
     const dx = e.x - x, dy = e.y - y;
     const rr = radius + e.r;
     const d2 = dx * dx + dy * dy;
-    if (d2 <= rr * rr && hasLineOfSight(x, y, e.x, e.y)) hits.push({ e, d2, prio: e.isBoss ? 2 : (e.isElite ? 1 : 0) });
+    if (d2 <= rr * rr && (!_needLos || hasLineOfSight(x, y, e.x, e.y))) hits.push({ e, d2, prio: e.isBoss ? 2 : (e.isElite ? 1 : 0) });
   });
-  if (maxTargets > 0 && hits.length > maxTargets) {
+  if (_effMax > 0 && hits.length > _effMax) {
     hits.sort((a, b) => (b.prio - a.prio) || (a.d2 - b.d2));
-    hits.length = maxTargets;
+    hits.length = _effMax;
   }
+  const _rxCanCrit = isRxAoe && ((state.player.stats?.reactInvest || 0) >= 0.65);
+  const _setHas6 = !!(state.player.stats && state.player.stats._hasSet6);
+  const _maxCT = isSetAoe ? (_setHas6 ? 3 : 2) : (_rxCanCrit ? 2 : 0);
   for (let i = 0, n = hits.length; i < n; i++) {
     const e = hits[i].e;
     if (e.dead) continue;
-    const _rxCanCrit = isRxAoe && ((state.player.stats?.reactInvest || 0) >= 0.65);
-    const _setHas6 = !!(state.player.stats && state.player.stats._hasSet6);
-    const _effDmg = dmg;
-    const _maxCT = isSetAoe ? (_setHas6 ? 3 : 2) : (_rxCanCrit ? 2 : 0);
-    dealDamage(e, _effDmg, source, { color, ignoreFront: true, isAoe: true, isStatus: isStAoe, noCrit: isStAoe && !_rxCanCrit, maxCritTier: _maxCT });
-    if (statusType && !e.dead) applyStatus(e, statusType, statusStacks);
+    dealDamage(e, dmg, source, { color, ignoreFront: true, isAoe: true, isStatus: isStAoe, noCrit: isStAoe && !_rxCanCrit, maxCritTier: _maxCT });
+    if (statusType && !e.dead) {
+      if (_nestedCascade) {
+        state._frameAoeChainHits = (state._frameAoeChainHits || 0) + 1;
+        if (state._frameAoeChainHits <= 42) applyStatus(e, statusType, statusStacks, { noReact: state._frameAoeChainHits > 20 });
+      } else {
+        applyStatus(e, statusType, statusStacks);
+      }
+    }
   }
 }
 
@@ -10617,7 +10672,7 @@ function killEnemy(e) {
   if (state.kills >= state.milestoneTarget) {
     const mg = 15 + state.stage * 6; state.gold += mg;
     const st = pick(['fp', 'ag', 'en']); state.player.bonusStats[st] += 3; markStatsDirty();
-    toast(`征途里程碑(${state.milestoneTarget}杀)！+¥${mg} & ${{ fp: '火力', ag: '迅捷', en: '异能' }[st]}+3`, '#7dd3fc');
+    toast(`征途里程碑(${fmtNum(state.milestoneTarget)}杀)！+¥${fmtNum(mg)} & ${{ fp: '火力', ag: '迅捷', en: '异能' }[st]}+3`, '#7dd3fc');
     state.milestoneIdx++;
     state.milestoneTarget = state.milestoneIdx < GAME_DATA.MILESTONES.length ? GAME_DATA.MILESTONES[state.milestoneIdx] : state.milestoneTarget + 400;
   }
@@ -15880,36 +15935,61 @@ function updatePlayer(dt) {
       const stList = ['burn', 'poison', 'shock', 'bleed'];
       const _ciRad = clampAoeRad((_ci6 ? 400 : 340) * p.stats.aoeMult);
       const _ciScale = 1 + Math.log10(1 + Math.max(1, p.stats.statusMult)) * 0.45;
+      const _ciHits = [];
       forEachEnemyNear(p.x, p.y, _ciRad, (e) => {
         if (e.dead || (e._stMask || 0) === 0) return;
+        const dx = e.x - p.x, dy = e.y - p.y;
+        _ciHits.push({ e, d2: dx * dx + dy * dy, prio: e.isBoss ? 2 : (e.isElite ? 1 : 0) });
+      });
+      if (_ciHits.length > 24) { _ciHits.sort((a, b) => (b.prio - a.prio) || (a.d2 - b.d2)); _ciHits.length = 24; }
+      for (let i = 0; i < _ciHits.length; i++) {
+        const e = _ciHits[i].e;
+        if (e.dead) continue;
         const _sc = POPCNT256[e._stMask || 0];
         dealDamage(e, (_ci6 ? 920 : 220) * (1 + _sc * 0.18) * _ciScale * p.stats.dmgMult, '套装·灾厄元素·元素坍缩', { color: '#ff9666', ignoreFront: true, maxCritTier: _ci6 ? 3 : 2 });
-        applyStatus(e, pick(stList), 1);
-      });
+        if (!e.dead) applyStatus(e, pick(stList), 1, { noReact: i >= 10 });
+      }
     }
   }
   if ((p.stats.setCounts.plague_catalyst || 0) >= 6) {
     p._pc6Cd = (p._pc6Cd || 0) - dt;
     if (p._pc6Cd <= 0 && state.enemies.length > 0) {
       p._pc6Cd = 0.90;
+      const _pc6Hits = [];
       forEachEnemyNear(p.x, p.y, 620, (e) => {
         if (e.dead) return;
         const cnt = (e._stMask !== undefined) ? POPCNT256[e._stMask] : Object.values(e.status).filter(v => v > 0).length;
         if (cnt >= 3) {
-          dealDamage(e, 310 * (1 + cnt * 0.22) * p.stats.dmgMult, '套装·瘟疫触媒毒爆', { color: '#8be87a', ignoreFront: true, maxCritTier: 3 });
-          triggerEnemyDotPulse(e, 1.55);
+          const dx = e.x - p.x, dy = e.y - p.y;
+          _pc6Hits.push({ e, cnt, d2: dx * dx + dy * dy, prio: e.isBoss ? 2 : (e.isElite ? 1 : 0) });
         }
       });
+      if (_pc6Hits.length > 24) { _pc6Hits.sort((a, b) => (b.prio - a.prio) || (a.d2 - b.d2)); _pc6Hits.length = 24; }
+      for (let i = 0; i < _pc6Hits.length; i++) {
+        const { e, cnt } = _pc6Hits[i];
+        if (e.dead) continue;
+        dealDamage(e, 310 * (1 + cnt * 0.22) * p.stats.dmgMult, '套装·瘟疫触媒毒爆', { color: '#8be87a', ignoreFront: true, maxCritTier: 3 });
+        if (!e.dead) triggerEnemyDotPulse(e, 1.55);
+      }
     }
   }
   if (p.stats.uniques.has('u_plague_chip')) {
     p._plagueCd = (p._plagueCd || 0) - dt;
     if (p._plagueCd <= 0 && state.enemies.length > 0) {
       p._plagueCd = 2.0;
-      for (const e of state.enemies) {
-        if (e.dead || dist(p.x, p.y, e.x, e.y) > clampAoeRad(360 * p.stats.aoeMult)) continue;
+      const _upRad = clampAoeRad(360 * p.stats.aoeMult), _upR2 = _upRad * _upRad;
+      const _upHits = [];
+      forEachEnemyNear(p.x, p.y, _upRad, (e) => {
+        if (e.dead) return;
+        const dx = e.x - p.x, dy = e.y - p.y, d2 = dx * dx + dy * dy;
+        if (d2 > _upR2) return;
         const cnt = POPCNT256[e._stMask || 0];
-        if (cnt >= 3) dealDamage(e, p.stats.en * 0.65 * p.stats.statusMult, '暗金·瘟疫元素震爆', { color: '#8be87a', isStatus: true });
+        if (cnt >= 3) _upHits.push({ e, d2, prio: e.isBoss ? 2 : (e.isElite ? 1 : 0) });
+      });
+      if (_upHits.length > 24) { _upHits.sort((a, b) => (b.prio - a.prio) || (a.d2 - b.d2)); _upHits.length = 24; }
+      for (let i = 0; i < _upHits.length; i++) {
+        const e = _upHits[i].e;
+        if (!e.dead) dealDamage(e, p.stats.en * 0.65 * p.stats.statusMult, '暗金·瘟疫元素震爆', { color: '#8be87a', isStatus: true });
       }
     }
   }
@@ -15936,7 +16016,7 @@ function updatePlayer(dt) {
       if (imm) { healPlayer(p.stats.maxHp * 0.12); p.immortalDrTimer = 2.0; recalcPlayerStats(); }
       clearEnemyBulletsNear(p.x, p.y, 220);
       const catSt = pick(['wet', 'oil', 'void', 'curse']);
-      for (const e of state.enemies) if (!e.dead && dist(p.x, p.y, e.x, e.y) <= 260 * p.stats.aoeMult) applyStatus(e, catSt, 1);
+      const _catR = clampAoeRad(260 * p.stats.aoeMult), _catR2 = _catR * _catR; forEachEnemyNear(p.x, p.y, _catR, (e) => { const dx = e.x - p.x, dy = e.y - p.y; if (dx * dx + dy * dy <= _catR2) applyStatus(e, catSt, 1); });
     }
   }
   if (p.secondWindTimer > 0) {
@@ -15958,7 +16038,7 @@ function updatePlayer(dt) {
       forEachEnemyNear(p.x, p.y, _thRad, (en) => { if (!en.dead) applyStatus(en, 'sunder', 1); });
     }
   }
-  if (p.passives.vampAura) { p.vampAuraTimer -= dt; if (p.vampAuraTimer <= 0 && state.enemies.length > 0) { p.vampAuraTimer = 2.5; aoeDamage(p.x, p.y, 400 * p.stats.aoeMult, (48 + Math.pow(Math.max(1, p.stats.en), 0.36) * 12) * p.stats.dmgMult * 0.65, '被动·深渊血盾虹吸', '#ff6b98', 'bleed', 2, 16); for (const e of state.enemies) if (!e.dead && dist(p.x, p.y, e.x, e.y) <= 260 * p.stats.aoeMult) applyStatus(e, 'curse', 1); const _bLimV = getBossTimeoutSec(); const _enrCutV = (state.activeBoss && (_bLimV - Math.max(0, state.time - (state.bossSpawnTime || state.time))) <= 60) ? Math.max(0.25, 1 - (60 - Math.max(0, _bLimV - Math.max(0, state.time - (state.bossSpawnTime || state.time)))) * 0.012) : 1; healPlayer(p.stats.maxHp * 0.08 * _enrCutV); if (!p.relics.speedDemon) p.shield = Math.min(p.stats.maxShield, p.shield + Math.round(p.stats.maxShield * 0.06 * _enrCutV)); } }
+  if (p.passives.vampAura) { p.vampAuraTimer -= dt; if (p.vampAuraTimer <= 0 && state.enemies.length > 0) { p.vampAuraTimer = 2.5; aoeDamage(p.x, p.y, 400 * p.stats.aoeMult, (48 + Math.pow(Math.max(1, p.stats.en), 0.36) * 12) * p.stats.dmgMult * 0.65, '被动·深渊血盾虹吸', '#ff6b98', 'bleed', 2, 16); const _vampR = clampAoeRad(400 * p.stats.aoeMult), _vampR2 = _vampR * _vampR; forEachEnemyNear(p.x, p.y, _vampR, (e) => { const dx = e.x - p.x, dy = e.y - p.y; if (dx * dx + dy * dy <= _vampR2) applyStatus(e, 'curse', 1); }); const _bLimV = getBossTimeoutSec(); const _enrCutV = (state.activeBoss && (_bLimV - Math.max(0, state.time - (state.bossSpawnTime || state.time))) <= 60) ? Math.max(0.25, 1 - (60 - Math.max(0, _bLimV - Math.max(0, state.time - (state.bossSpawnTime || state.time)))) * 0.012) : 1; healPlayer(p.stats.maxHp * 0.08 * _enrCutV); if (!p.relics.speedDemon) p.shield = Math.min(p.stats.maxShield, p.shield + Math.round(p.stats.maxShield * 0.06 * _enrCutV)); } }
   if (p.stats.traits.en3) { p.enPulseTimer = (p.enPulseTimer || 0) - dt; if (p.enPulseTimer <= 0 && state.enemies.length > 0) { p.enPulseTimer = p.stats.traits.en5 ? 3.0 : 4.0; aoeDamage(p.x, p.y, (p.stats.traits.en5 ? 340 : 260) * p.stats.aoeMult, (p.stats.traits.en5 ? 55 : 28) * p.stats.statusMult * (p.stats.en5ComboMult || 1), p.stats.traits.en5 ? '异能5阶·奇点共鸣脉冲' : '异能特性·共鸣脉冲', '#c77dff', 'shock', p.stats.traits.en5 ? 2 : 1); } }
   if (state.streakBuffTimer > 0) { state.streakBuffTimer -= dt; if (state.streakBuffTimer <= 0) recalcPlayerStats(); }
   if (state.beaconCritTimer > 0) { state.beaconCritTimer -= dt; if (state.beaconCritTimer <= 0) recalcPlayerStats(); }
@@ -16297,7 +16377,7 @@ function updatePlayer(dt) {
   });
   if (p.stats.uniques.has('u_catalyst_eng')) {
       p._catDist = (p._catDist || 0) + stepDist;
-      if (p._catDist >= 240) { p._catDist = 0; aoeDamage(p.x, p.y, 130 * p.stats.aoeMult, 28 * p.stats.statusMult, '暗金·元素裂隙', '#ff9666', 'burn', 2); for (const e of state.enemies) if (!e.dead && dist(p.x, p.y, e.x, e.y) <= 130 * p.stats.aoeMult) applyStatus(e, 'shock', 1); }
+      if (p._catDist >= 240) { p._catDist = 0; aoeDamage(p.x, p.y, 130 * p.stats.aoeMult, 28 * p.stats.statusMult, '暗金·元素裂隙', '#ff9666', 'burn', 2); const _ceR = clampAoeRad(130 * p.stats.aoeMult), _ceR2 = _ceR * _ceR; forEachEnemyNear(p.x, p.y, _ceR, (e) => { const dx = e.x - p.x, dy = e.y - p.y; if (dx * dx + dy * dy <= _ceR2) applyStatus(e, 'shock', 1); }); }
     }
     if (p.stats.uniques.has('u_volt_eng')) { p.voltDist = (p.voltDist || 0) + stepDist; if (p.voltDist >= 260 && state.enemies.length > 0) { p.voltDist = 0; fireChainLightning(p.x, p.y, 22 * p.stats.dmgMult, 3, '暗金·超导步频', '#7dd3fc'); } }
   if (p.adaptDashTimer > 0) p.adaptDashTimer = Math.max(0, p.adaptDashTimer - dt);
@@ -16588,6 +16668,8 @@ function gameLoop(ts) {
         if (state.mode !== 'play') break;
         if (st > 0 && (performance.now() - _perfL0) > 10.5) break;
         state.time += dt;
+        state._frameSetBurstCnt = 0;
+        state._frameAoeChainHits = 0;
         if (!_enemyGridBuilt) rebuildEnemyGrid();
         updatePlayer(dt);
         updateWeapons(dt);
@@ -18829,7 +18911,7 @@ function renderPauseBuildPanel() {
       <span>◈ 奇点矩阵 x${state.overloadBuys || 0}（终伤 x${getOverloadMult(state.overloadBuys || 0).toFixed(2)}）· 反应上限 <b>${s.reactTargetCap || 8}</b></span>
     </div>
     <div>
-      <div class="pb-section-title">武器组合技 · 下个征途里程碑 (${state.kills}/${state.milestoneTarget}杀)</div>
+      <div class="pb-section-title">武器组合技 · 下个征途里程碑 (${fmtNum(state.kills)}/${fmtNum(state.milestoneTarget)}杀)</div>
       <div class="pb-chips" style="margin-bottom:6px;">${comboHtml}</div>
       <div class="pb-section-title">套装共鸣</div>
       <div class="pb-chips">${setsHtml}</div>
