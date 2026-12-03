@@ -1452,7 +1452,7 @@ html, body {
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
           <div class="tag-row">
-            <span class="tag">16大套装 · 48暗金</span>
+            <span class="tag">16大套装 · 64暗金</span>
             <span class="tag tag-purple">轻度挂机 · 自动化托管</span>
             <span class="tag tag-amber">进度自动缓存续关</span>
           </div>
@@ -1468,7 +1468,7 @@ html, body {
       <div style="font-size:11.5px;color:var(--muted);">
         三围联动：<b class="st-fp">火力</b>(伤害/暴伤/破甲) · <b class="st-ag">迅捷</b>(攻速/暴击/移速/闪避) · <b class="st-en">异能</b>(范围/冷却/异常/召唤上限)
       </div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><button id="btnOpenMeta" class="btn btn-purple">基因库 (<span id="startShards">0</span> 碎片)</button><button id="btnCloudSaveOpen" class="btn btn-sm" style="border-color:rgba(125,211,252,0.55);color:#7dd3fc;" title="零注册云存档与6位跨设备配对码">☁ 云存档/换机</button><button id="btnExportSave" class="btn btn-sm" title="复制存档码(进度/基因库/战绩)">导出存档</button><button id="btnExportSaveFile" class="btn btn-sm" title="下载完整 JSON 存档文件(防手机剪贴板截断)">下载存档文件</button><button id="btnImportSave" class="btn btn-sm" title="粘贴存档码跨设备恢复">导入存档</button><button id="btnImportSaveFile" class="btn btn-sm" title="从本地 JSON/TXT 存档文件恢复">导入文件</button><input id="inpImportSaveFile" type="file" accept=".json,.txt,application/json,text/plain" style="display:none"><button id="btnResumeRun" class="btn btn-amber" style="display:none;padding:10px 18px;font-size:14px;">▶ 继续上次进度</button><button id="btnStartGame" class="btn btn-primary" style="padding:10px 26px;font-size:15px;">启动超载协议</button></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><button id="btnOpenMeta" class="btn btn-purple">基因库 (<span id="startShards">0</span> 碎片)</button><button id="btnOpenArchive" class="btn btn-amber">⚔ 存档武器库 (<span id="startArchiveCnt">0</span>/24)</button><button id="btnCloudSaveOpen" class="btn btn-sm" style="border-color:rgba(125,211,252,0.55);color:#7dd3fc;" title="零注册云存档与6位跨设备配对码">☁ 云存档/换机</button><button id="btnExportSave" class="btn btn-sm" title="复制存档码(进度/基因库/战绩)">导出存档</button><button id="btnExportSaveFile" class="btn btn-sm" title="下载完整 JSON 存档文件(防手机剪贴板截断)">下载存档文件</button><button id="btnImportSave" class="btn btn-sm" title="粘贴存档码跨设备恢复">导入存档</button><button id="btnImportSaveFile" class="btn btn-sm" title="从本地 JSON/TXT 存档文件恢复">导入文件</button><input id="inpImportSaveFile" type="file" accept=".json,.txt,application/json,text/plain" style="display:none"><button id="btnResumeRun" class="btn btn-amber" style="display:none;padding:10px 18px;font-size:14px;">▶ 继续上次进度</button><button id="btnStartGame" class="btn btn-primary" style="padding:10px 26px;font-size:15px;">启动超载协议</button></div>
     </div>
   </div>
 </div>
@@ -1654,7 +1654,7 @@ html, body {
     <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
       <button id="btnResume" class="btn btn-primary">继续战斗</button>
       <button id="btnPauseBuild" class="btn">查看配装</button>
-      <button id="btnPauseAutoRules" class="btn btn-amber">保留与自动规则</button>
+      <button id="btnPauseAutoRules" class="btn btn-amber">保留与自动规则</button><button id="btnPauseArchive" class="btn btn-purple">⚔ 存档武器库</button>
       <button id="btnRestartFromPause" class="btn btn-danger">重新开始</button>
     </div>
   </div>
@@ -1672,6 +1672,23 @@ html, body {
       <button id="btnCloseAutoRules" class="btn btn-sm">完成返回</button>
     </div>
     <div id="autoRulesBody" style="display:flex;flex-direction:column;gap:12px;padding-right:4px;"></div>
+  </div>
+</div>
+
+<!-- Archive Weapons & Fragment Synthesis Modal -->
+<div id="archiveOverlay" class="overlay">
+  <div class="panel panel-lg">
+    <div class="panel-head">
+      <div>
+        <div class="panel-title" style="color:var(--amber)">⚔ 局外存档武器库 · 100级神器与碎片合成</div>
+        <div class="panel-sub" id="archiveModalSub">最多装备 6 把存档武器，局内同名映射生效（5级起每10级+1初始等级；10/20/30/40...级循环解锁3/6/9分支；100级进化随机神器）</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="tag tag-purple" id="archiveShardPill">基因碎片: ◆0</span>
+        <button id="btnCloseArchive" class="btn btn-sm">关闭返回</button>
+      </div>
+    </div>
+    <div id="archiveModalBody" style="display:flex;flex-direction:column;gap:10px;padding-right:4px;"></div>
   </div>
 </div>
 
@@ -2690,7 +2707,24 @@ const GAME_DATA = {
     { id: 'm_hp_to_fp_arm',  slot: 'armor',  set: 'berserk_leech',     name: '血肉熔炉装甲',   uniqueId: 'u_hp_to_fp',   uniqueDesc: '唯一：每10点最大生命转化为+2火力与+1异能；受击时瞬间回复18%已损生命(4秒冷却)' },
     { id: 'm_reaper_chip',   slot: 'chip',   set: 'blood_sacrifice',     name: '死神收割芯片',   uniqueId: 'u_reaper_chip',uniqueDesc: '唯一：击杀精英或Boss回复12%护盾，并令下次攻击必定暴击' },
     { id: 'm_bleed_blade',   slot: 'core',   set: 'blood_sacrifice',     name: '猩红锯齿核心',   uniqueId: 'u_bleed_core', uniqueDesc: '唯一：暴击必定叠加2层流血，流血目标移动伤害翻倍并回复玩家生命' },
-    { id: 'm_entropy_crown',  slot: 'chip',   set: 'blood_sacrifice',   name: '灾厄熵增芯片',   uniqueId: 'u_entropy_crown', uniqueDesc: '唯一：异常伤害+65%，全范围+30%，冷却评级+35', b: { status: 65, aoePct: 30, cdr: 35 } }
+    { id: 'm_entropy_crown',  slot: 'chip',   set: 'blood_sacrifice',   name: '灾厄熵增芯片',   uniqueId: 'u_entropy_crown', uniqueDesc: '唯一：异常伤害+65%，全范围+30%，冷却评级+35', b: { status: 65, aoePct: 30, cdr: 35 } },
+    // 第四件套装暗金（补齐 16 套装各 4 件唯一暗金，共 64 件）
+    { id: 'm_aegis_chip',     slot: 'chip',   set: 'aegis_regen',        name: '圣域调谐芯片',   uniqueId: 'u_aegis_chip',     uniqueDesc: '唯一：护盾上限+35%，全局减伤评级+35，全三围+8%', b: { shdPct: 0.35, dr: 35, allPct: 8 } },
+    { id: 'm_thorns_eng',     slot: 'engine', set: 'thorns_bulwark',     name: '荆棘反冲引擎',   uniqueId: 'u_thorns_eng',     uniqueDesc: '唯一：全局减伤评级+40，闪避评级+35，最大生命+30%', b: { dr: 40, dg: 35, hpPct: 30 } },
+    { id: 'm_thunder_eng',    slot: 'engine', set: 'thunder_chain',      name: '雷霆步频引擎',   uniqueId: 'u_thunder_eng',    uniqueDesc: '唯一：攻速评级+45，[连锁]+2，暴击评级+30', b: { as: 45, chainBounce: 2, cr: 30 } },
+    { id: 'm_frost_chip',     slot: 'chip',   set: 'frost_superconduct', name: '永冬晶核芯片',   uniqueId: 'u_frost_chip',     uniqueDesc: '唯一：异常伤害+45%，冷却评级+35，异能+12%', b: { status: 45, cdr: 35, enPct: 12 } },
+    { id: 'm_spacetime_core', slot: 'core',   set: 'spacetime_gravity',  name: '时空奇点核心',   uniqueId: 'u_spacetime_core', uniqueDesc: '唯一：全范围+35%，冷却评级+40，异能+14%', b: { aoePct: 35, cdr: 40, enPct: 14 } },
+    { id: 'm_entropy_chip',   slot: 'chip',   set: 'entropy_fission',    name: '熵裂共振芯片',   uniqueId: 'u_entropy_chip',   uniqueDesc: '唯一：异常伤害+50%，冷却评级+35，独立全伤+14%', b: { status: 50, cdr: 35, dmgMult: 1.14 } },
+    { id: 'm_mech_arm',       slot: 'armor',  set: 'mech_swarm',         name: '母舰自律装甲',   uniqueId: 'u_mech_arm',       uniqueDesc: '唯一：[召唤]上限+2，护盾上限+35%，全局减伤评级+35', b: { summonCap: 2, shdPct: 0.35, dr: 35 } },
+    { id: 'm_plague_arm',     slot: 'armor',  set: 'plague_catalyst',    name: '瘟疫共生装甲',   uniqueId: 'u_plague_arm',     uniqueDesc: '唯一：最大生命+40%，异常伤害+45%，全攻击吸血+2%', b: { hpPct: 40, status: 45, leech: 2.0 } },
+    { id: 'm_inferno_arm',    slot: 'armor',  set: 'crimson_inferno',    name: '灾厄炽焰装甲',   uniqueId: 'u_inferno_arm',    uniqueDesc: '唯一：异常伤害+45%，全范围+28%，全局减伤评级+35', b: { status: 45, aoePct: 28, dr: 35 } },
+    { id: 'm_scorch_chip',    slot: 'chip',   set: 'scorched_earth',     name: '焦土引燃芯片',   uniqueId: 'u_scorch_chip',    uniqueDesc: '唯一：异常伤害+50%，全范围+30%，暴伤评级+55', b: { status: 50, aoePct: 30, cd: 55 } },
+    { id: 'm_q_over_eng',     slot: 'engine', set: 'quantum_overclock',  name: '量子相位引擎',   uniqueId: 'u_q_over_eng',     uniqueDesc: '唯一：攻速评级+50，冷却评级+45，[弹道]+2', b: { as: 50, cdr: 45, projCount: 2 } },
+    { id: 'm_v_reap_eng',     slot: 'engine', set: 'void_reaper',        name: '虚空裂步引擎',   uniqueId: 'u_v_reap_eng',     uniqueDesc: '唯一：闪避评级+45，暴击评级+35，暴伤评级+60', b: { dg: 45, cr: 35, cd: 60 } },
+    { id: 'm_s_prism_eng',    slot: 'engine', set: 'stellar_prism',      name: '星辉折射引擎',   uniqueId: 'u_s_prism_eng',    uniqueDesc: '唯一：[射线]伤害+40%，全范围+30%，冷却评级+35', b: { beamDmgPct: 40, aoePct: 30, cdr: 35 } },
+    { id: 'm_orbital_arm',    slot: 'armor',  set: 'orbital_siege',      name: '天基堡垒装甲',   uniqueId: 'u_orbital_arm',    uniqueDesc: '唯一：护盾上限+40%，全局减伤评级+45，直接伤害+45%', b: { shdPct: 0.40, dr: 45, directDmg: 45 } },
+    { id: 'm_berserk_chip',   slot: 'chip',   set: 'berserk_leech',      name: '血战嗜刃芯片',   uniqueId: 'u_berserk_chip',   uniqueDesc: '唯一：全攻击吸血+2.5%，直接伤害+50%，暴伤评级+60', b: { leech: 2.5, directDmg: 50, cd: 60 } },
+    { id: 'm_blood_arm',      slot: 'armor',  set: 'blood_sacrifice',    name: '血狱献祭装甲',   uniqueId: 'u_blood_arm',      uniqueDesc: '唯一：最大生命+55%，全局减伤评级+38，独立全伤+15%', b: { hpPct: 55, dr: 38, dmgMult: 1.15 } }
   ],
 
   CONSUMABLES: [
@@ -4712,7 +4746,7 @@ function findNearestEnemyGrid(x, y, maxDist = Infinity, excludeSet = null, elite
           if (!b) continue;
           for (let i = 0, n = b.length; i < n; i++) {
             const e = b[i];
-            if (e.dead || (excludeStamp && e._chainMark === excludeStamp) || (excludeSet && excludeSet.has(e))) continue;
+            if (e.dead || e.isNeutral || (excludeStamp && e._chainMark === excludeStamp) || (excludeSet && excludeSet.has(e))) continue;
             const ex = e.x - x, ey = e.y - y;
             let s2 = ex * ex + ey * ey;
             if (eliteWeight !== 1 && e.isElite) s2 *= eliteWeight * eliteWeight;
@@ -4727,7 +4761,7 @@ function findNearestEnemyGrid(x, y, maxDist = Infinity, excludeSet = null, elite
   const list = state.enemies;
   for (let i = 0, n = list.length; i < n; i++) {
     const e = list[i];
-    if (e.dead || (excludeStamp && e._chainMark === excludeStamp) || (excludeSet && excludeSet.has(e))) continue;
+    if (e.dead || e.isNeutral || (excludeStamp && e._chainMark === excludeStamp) || (excludeSet && excludeSet.has(e))) continue;
     const ex = e.x - x, ey = e.y - y;
     let s2 = ex * ex + ey * ey;
     if (eliteWeight !== 1 && e.isElite) s2 *= eliteWeight * eliteWeight;
@@ -4767,11 +4801,21 @@ function loadSettings() {
   return def;
 }
 
+function normalizeMetaArchive(m) {
+  const out = {
+    shards: Number(m?.shards) || 0,
+    lv: (m?.lv && typeof m.lv === 'object') ? m.lv : {},
+    archiveWeapons: (m?.archiveWeapons && typeof m.archiveWeapons === 'object') ? m.archiveWeapons : {},
+    equippedArchiveWeapons: Array.isArray(m?.equippedArchiveWeapons) ? m.equippedArchiveWeapons.slice(0, 6) : [],
+    archiveFragments: (m?.archiveFragments && typeof m.archiveFragments === 'object') ? m.archiveFragments : {}
+  };
+  return out;
+}
 function loadMeta() {
-  const def = { shards: 0, lv: {} };
+  const def = normalizeMetaArchive({});
   try {
     const raw = _cacheGet('io_v3_meta');
-    if (raw) { const parsed = JSON.parse(raw); return { shards: parsed.shards || 0, lv: parsed.lv || {} }; }
+    if (raw) return normalizeMetaArchive(JSON.parse(raw));
   } catch (_) {}
   return def;
 }
@@ -4782,6 +4826,303 @@ function scheduleSaveMeta() {
 }
 function saveMeta() {
   try { _cacheSet('io_v3_meta', JSON.stringify(state.meta)); } catch (_) {}
+}
+
+/* ---------------- 存档武器（100级/神器/碎片合成）与四大区域中立Boss系统 ---------------- */
+const ARCHIVE_ARTIFACTS = [
+  { id: 'art_primordial', name: '太初超载圣核', color: '#ff6b98', desc: '对应武器伤害 +65%，全局独立全伤 +12%' },
+  { id: 'art_annihilate', name: '终焉湮灭矩阵', color: '#ffd56b', desc: '对应武器暴击率 +25%、暴伤 +80%，全冷却缩减 +8%' },
+  { id: 'art_chrono',     name: '时空重构遗物', color: '#7dd3fc', desc: '对应武器攻速 +45%、范围 +35%，全局移速 +10%' },
+  { id: 'art_abyss',      name: '星穹深渊增幅器', color: '#c77dff', desc: '对应武器附加全异常效率 +50%，全局异常伤 +25%' }
+];
+function getArchiveDiffNum() {
+  return Math.max(1, parseInt(String(state.selectedDiffId || 'n1').replace(/\D/g, ''), 10) || 1);
+}
+function getArchiveFragDropLevel(stage = state.stage, diffNum = getArchiveDiffNum()) {
+  const step = Math.max(40, 105 - diffNum * 5); // N1=100, N2=95, N3=90, N4=85, N5=80, N6=75
+  return diffNum + Math.floor(Math.max(0, (stage || 1) - 1) / step);
+}
+function getArchiveMaxAffixes(diffNum = getArchiveDiffNum()) {
+  return 3 + Math.floor(Math.max(0, diffNum - 1) / 2); // N1/N2:3, N3/N4:4, N5/N6:5
+}
+function getArchiveStartBonusLv(awLv) {
+  const lv = Math.max(1, Number(awLv) || 1);
+  return lv >= 5 ? Math.floor((lv + 5) / 10) : 0; // 5->1, 15->2, ..., 95->10
+}
+function getArchiveUnlockedBranchCount(awLv) {
+  return Math.floor(Math.max(0, Number(awLv) || 0) / 10); // 每10级获得1个循环分支效果
+}
+function getArchiveBranchTierForStep(stepIdx) {
+  // stepIdx: 1->3, 2->6, 3->9, 4->3, ...
+  const m = ((stepIdx - 1) % 3);
+  return m === 0 ? 'lv3' : (m === 1 ? 'lv6' : 'lv9');
+}
+function getArchiveUpgradeCost(awLv) {
+  const lv = Math.max(1, Number(awLv) || 1);
+  // 消耗基因库碎片（高增长）
+  return Math.round(35 * Math.pow(1.075, lv - 1) + lv * 14);
+}
+function addArchiveFragment(tierLv, count = 1) {
+  if (!state.meta) state.meta = loadMeta();
+  state.meta.archiveFragments ||= {};
+  const k = String(Math.max(1, Math.floor(tierLv)));
+  state.meta.archiveFragments[k] = (state.meta.archiveFragments[k] || 0) + count;
+  scheduleSaveMeta();
+}
+function findAvailableArchiveFragmentTier(minTier) {
+  const frags = state.meta?.archiveFragments || {};
+  const tiers = Object.keys(frags).map(k => parseInt(k, 10)).filter(t => t >= minTier && (frags[String(t)] || 0) > 0).sort((a, b) => a - b);
+  return tiers.length ? tiers[0] : null;
+}
+function mergeArchiveFragments(tierLv, batch = false) {
+  const frags = state.meta?.archiveFragments || {};
+  const k = String(tierLv);
+  const cnt = frags[k] || 0;
+  if (cnt < 2) return 0;
+  const times = batch ? Math.floor(cnt / 2) : 1;
+  frags[k] = cnt - times * 2;
+  if (frags[k] <= 0) delete frags[k];
+  const nk = String(tierLv + 1);
+  frags[nk] = (frags[nk] || 0) + times;
+  saveMeta();
+  return times;
+}
+function rollArchiveWeaponAffixes(weaponId, diffNum = getArchiveDiffNum()) {
+  const wCfg = GAME_DATA.WEAPONS[weaponId];
+  if (!wCfg) return [];
+  const allBr = [...(wCfg.lv3 || []), ...(wCfg.lv6 || []), ...(wCfg.lv9 || [])];
+  const maxAff = getArchiveMaxAffixes(diffNum);
+  const cnt = randInt(Math.max(1, maxAff - 1), maxAff);
+  const pool = [...allBr];
+  const out = [];
+  for (let i = 0; i < cnt && pool.length; i++) {
+    const br = pool.splice(randInt(0, pool.length - 1), 1)[0];
+    out.push({
+      branchId: br.id,
+      branchName: br.name,
+      bonusPct: Number((8 + diffNum * 2.5 + Math.random() * 6).toFixed(1))
+    });
+  }
+  return out;
+}
+function grantOrSalvageArchiveWeapon(weaponId, diffNum = getArchiveDiffNum(), stage = state.stage) {
+  if (!state.meta) state.meta = loadMeta();
+  state.meta.archiveWeapons ||= {};
+  const wCfg = GAME_DATA.WEAPONS[weaponId];
+  if (!wCfg) return null;
+  const fragLv = getArchiveFragDropLevel(stage, diffNum);
+  if (state.meta.archiveWeapons[weaponId]) {
+    // 重复获得的存档武器直接分解成碎片（基因库碎片 + 对应等级存档武器碎片）
+    const shardGain = 25 + diffNum * 15 + Math.floor((stage || 1) * 0.6);
+    state.meta.shards = (state.meta.shards || 0) + shardGain;
+    addArchiveFragment(fragLv, 1);
+    saveMeta();
+    return { duplicate: true, weaponId, name: wCfg.name, shardGain, fragLv };
+  }
+  const aw = {
+    id: weaponId,
+    lv: 1,
+    isArtifact: false,
+    artifactId: null,
+    affixes: rollArchiveWeaponAffixes(weaponId, diffNum),
+    branches: [] // 记录每10级解锁的循环分支 { step, tier, branchId, name }
+  };
+  state.meta.archiveWeapons[weaponId] = aw;
+  state.meta.equippedArchiveWeapons ||= [];
+  if (state.meta.equippedArchiveWeapons.length < 6 && !state.meta.equippedArchiveWeapons.includes(weaponId)) {
+    state.meta.equippedArchiveWeapons.push(weaponId);
+  }
+  saveMeta();
+  return { duplicate: false, weaponId, name: wCfg.name, aw };
+}
+function upgradeArchiveWeapon(weaponId) {
+  const aw = state.meta?.archiveWeapons?.[weaponId];
+  if (!aw) return { ok: false, msg: '未拥有该存档武器' };
+  if (aw.lv >= 100) return { ok: false, msg: '已达到最高 100 级' };
+  const fragTier = findAvailableArchiveFragmentTier(aw.lv);
+  if (fragTier === null) return { ok: false, msg: `缺少 ≥ ${aw.lv} 级的存档武器碎片` };
+  const shardCost = getArchiveUpgradeCost(aw.lv);
+  if ((state.meta.shards || 0) < shardCost) return { ok: false, msg: `基因库碎片不足（需 ◆${shardCost}）` };
+  // 扣除消耗
+  state.meta.shards -= shardCost;
+  state.meta.archiveFragments[String(fragTier)]--;
+  if (state.meta.archiveFragments[String(fragTier)] <= 0) delete state.meta.archiveFragments[String(fragTier)];
+  aw.lv++;
+  // 升级小幅度提升词条强化分支效果
+  for (const af of (aw.affixes || [])) {
+    af.bonusPct = Number(((af.bonusPct || 8) + 1.2).toFixed(1));
+  }
+  // 每10级获得1个主动武器分支技能效果（10->3级, 20->6级, 30->9级, 40->3级循环）
+  let unlockedMsg = '';
+  if (aw.lv % 10 === 0) {
+    const step = aw.lv / 10;
+    const tier = getArchiveBranchTierForStep(step);
+    const wCfg = GAME_DATA.WEAPONS[weaponId];
+    const brPool = wCfg?.[tier] || [];
+    if (brPool.length) {
+      const picked = brPool[(step - 1) % brPool.length];
+      aw.branches ||= [];
+      aw.branches.push({ step, tier, branchId: picked.id, name: picked.name });
+      unlockedMsg = ` · 解锁第${step}分支[${tier.toUpperCase()}]:${picked.name}`;
+    }
+  }
+  // 100级进化成随机神器
+  if (aw.lv >= 100 && !aw.isArtifact) {
+    const art = pick(ARCHIVE_ARTIFACTS);
+    aw.isArtifact = true;
+    aw.artifactId = art.id;
+    unlockedMsg += ` · ★进化神器【${art.name}】!`;
+  }
+  saveMeta();
+  if (state.running && state.player) { recalcPlayerStats(); applyArchiveEffectsToAllOwnedWeapons(); }
+  return { ok: true, lv: aw.lv, fragTier, shardCost, msg: `升至 Lv.${aw.lv}${unlockedMsg}` };
+}
+function toggleEquipArchiveWeapon(weaponId) {
+  if (!state.meta?.archiveWeapons?.[weaponId]) return { ok: false, msg: '未拥有该存档武器' };
+  state.meta.equippedArchiveWeapons ||= [];
+  const idx = state.meta.equippedArchiveWeapons.indexOf(weaponId);
+  if (idx >= 0) {
+    state.meta.equippedArchiveWeapons.splice(idx, 1);
+  } else {
+    if (state.meta.equippedArchiveWeapons.length >= 6) return { ok: false, msg: '最多只能装备 6 个存档武器' };
+    state.meta.equippedArchiveWeapons.push(weaponId);
+  }
+  saveMeta();
+  if (state.running && state.player) { recalcPlayerStats(); applyArchiveEffectsToAllOwnedWeapons(); }
+  return { ok: true };
+}
+function getEquippedArchiveWeapon(weaponId) {
+  const eq = state.meta?.equippedArchiveWeapons || [];
+  if (!eq.includes(weaponId)) return null;
+  return state.meta?.archiveWeapons?.[weaponId] || null;
+}
+function hasWBr(wObj, tierKey, brId) {
+  if (!wObj) return false;
+  if (wObj[tierKey] === brId) return true;
+  if (wObj._archiveBranchSet && wObj._archiveBranchSet.has(brId)) return true;
+  return false;
+}
+function applyArchiveEffectsToWeapon(w) {
+  if (!w) return;
+  const aw = getEquippedArchiveWeapon(w.id);
+  if (!aw) return;
+  const cfg = GAME_DATA.WEAPONS[w.id];
+  // 5级提升局内武器初始1级，15级+2级...（上限保持10级并自动激活未选分支）
+  const bonusLv = getArchiveStartBonusLv(aw.lv);
+  if (bonusLv > 0 && !w._archiveStartApplied) {
+    w._archiveStartApplied = true;
+    w.lv = Math.min(10, Math.max(w.lv, 1 + bonusLv));
+    if (cfg) {
+      if (w.lv >= 3 && !w.evo3 && cfg.lv3?.length) w.evo3 = cfg.lv3[0].id;
+      if (w.lv >= 6 && !w.evo6 && cfg.lv6?.length) w.evo6 = cfg.lv6[0].id;
+      if (w.lv >= 9 && !w.evo9 && cfg.lv9?.length) w.evo9 = cfg.lv9[0].id;
+    }
+  }
+  w._archiveBranchSet = new Set();
+  w._archiveExtraBranches = [];
+  for (const b of (aw.branches || [])) {
+    w._archiveExtraBranches.push(b);
+    w._archiveBranchSet.add(b.branchId);
+    if (b.tier === 'lv3' && !w.evo3) w.evo3 = b.branchId;
+    if (b.tier === 'lv6' && !w.evo6) w.evo6 = b.branchId;
+    if (b.tier === 'lv9' && !w.evo9) w.evo9 = b.branchId;
+  }
+  // 满100级时直接激活该武器所有分支效果
+  if (aw.lv >= 100 && cfg) {
+    w.lv = 10;
+    w._archiveMastered = true;
+    for (const tierKey of ['lv3', 'lv6', 'lv9']) {
+      for (const br of (cfg[tierKey] || [])) w._archiveBranchSet.add(br.id);
+    }
+    if (!w.evo3 && cfg.lv3?.length) w.evo3 = cfg.lv3[0].id;
+    if (!w.evo6 && cfg.lv6?.length) w.evo6 = cfg.lv6[0].id;
+    if (!w.evo9 && cfg.lv9?.length) w.evo9 = cfg.lv9[0].id;
+  }
+  // 计算词条对分支的强化倍率与神器独立伤害加成
+  let affixMult = 1 + Math.min(0.8, (aw.lv - 1) * 0.006);
+  for (const af of (aw.affixes || [])) {
+    affixMult += (af.bonusPct || 0) * 0.01;
+  }
+  if (aw.isArtifact) affixMult *= 1.65;
+  w._archiveDmgMult = affixMult;
+}
+function applyArchiveEffectsToAllOwnedWeapons() {
+  if (!state.player?.weapons) return;
+  for (const w of Object.values(state.player.weapons)) applyArchiveEffectsToWeapon(w);
+}
+function getActiveNeutralBlockedZoneIds() {
+  const blocked = new Set();
+  for (let i = 0; i < (state.enemies?.length || 0); i++) {
+    const e = state.enemies[i];
+    if (!e.dead && e.isNeutralZoneBoss && e.zoneId) blocked.add(e.zoneId);
+  }
+  return blocked;
+}
+function maybeSpawnCornerNeutralBoss() {
+  if (!state.cornerBossModels) return null;
+  state.cornerNeutralCounts ||= { cryo_spire: 0, magma_foundry: 0, void_obelisk: 0, bio_vat: 0 };
+  const activeZones = getActiveNeutralBlockedZoneIds();
+  const candZones = ARENA_CORNER_ZONES.filter(cz => !activeZones.has(cz.id) && (state.cornerNeutralCounts[cz.id] || 0) < 3);
+  if (!candZones.length) return null;
+  // 每关概率刷新1个中立Boss（第1关或后续关卡65%概率）
+  if (Math.random() > 0.65) return null;
+  const cz = pick(candZones);
+  state.cornerNeutralCounts[cz.id] = (state.cornerNeutralCounts[cz.id] || 0) + 1;
+  const archId = state.cornerBossModels[cz.id] || pick(GAME_DATA.BOSS_ARCHETYPES).id;
+  const arch = GAME_DATA.BOSS_ARCHETYPES.find(a => a.id === archId) || GAME_DATA.BOSS_ARCHETYPES[0];
+  const exclPair = pick(GAME_DATA.WEAPON_EXCLUSIONS);
+  const wA = GAME_DATA.WEAPONS[exclPair[0]], wB = GAME_DATA.WEAPONS[exclPair[1]];
+  const weaponTag = `${wA ? wA.name : exclPair[0]} / ${wB ? wB.name : exclPair[1]}`;
+
+  // 位于该区域中心附近并避开障碍物
+  const pos = { x: (cz.x0 + cz.x1) * 0.5 + rand(-420, 420), y: (cz.y0 + cz.y1) * 0.5 + rand(-420, 420) };
+  resolveCircleObstacles(pos, 58);
+
+  // 数值比当前关卡Boss强100关
+  const effStage = (state.stage || 1) + 100;
+  const stIdx = Math.max(0, effStage - 1);
+  const bossTierBase = 1280 * (1 + Math.min(3.8, stIdx * 0.30) + Math.min(1.5, Math.max(0, effStage - 15) * 0.018));
+  const _eHpMod = state.stageMods.eHp || 1;
+  const _bHpMod = state.stageMods.bossHpMult || 1;
+  const _endW = clamp((effStage - 50) / 50, 0, 1);
+  const _curseBossMult = (_eHpMod + Math.max(0, _bHpMod - 1) * 1.8) * (1 - _endW) + (_eHpMod * Math.pow(Math.max(1, _bHpMod), 0.85)) * _endW;
+  const _dExBoss = Math.log1p(Math.max(0, getDiff().stageHpGrowth - 1.32) * 2.0);
+  const _bossEndMult = (1 + 7.5 * Math.pow((effStage - 50) / 50, 1.84)) * (1 + 0.30 * _dExBoss * _endW);
+  const maxHp = Math.round(bossTierBase * getStageEnemyScale(null, effStage) * getEndlessHpMult(effStage) * _curseBossMult * _bossEndMult);
+  const dmgScale100 = getStageDmgScale() * Math.pow(1.032, 100);
+
+  const nb = {
+    id: 'neutral_boss',
+    archId: arch.id,
+    skills: arch.skills,
+    name: `${cz.name}守护者·${arch.name}`,
+    shape: arch.shape,
+    x: pos.x, y: pos.y, _homeX: pos.x, _homeY: pos.y, r: 46,
+    hp: maxHp, maxHp,
+    shield: Math.round(maxHp * 0.35), maxShield: Math.round(maxHp * 0.35),
+    spd: 148 * getStageSpdScale() * state.stageMods.eSpd,
+    dmg: Math.round(24 * dmgScale100 * state.stageMods.eDmg),
+    color: cz.border || arch.color,
+    xp: Math.round(280 * (1 + (state.stage - 1) * 0.25)),
+    gold: Math.round(120 + state.stage * 24),
+    frontDR: 0.25,
+    armorTag: rollEnemyArmorTag('boss', true, true, arch.id),
+    facing: 0, _faceDir: 1,
+    isElite: true, isBoss: false, isNeutralZoneBoss: true, isNeutral: true,
+    zoneId: cz.id, zoneName: cz.name,
+    exclPair: [...exclPair], weaponTag,
+    affixes: [], _adaptNext: state.time + 12,
+    phase: 1, skillTimer: 1.2, skillIdx: 0, telegraph: null,
+    eSkills: rollEnemySkills('boss', effStage, { isBoss: true }),
+    status: {}, statusTimers: {}, _stMask: 0, _stTotal: 0, _stTimers: new Float32Array(8),
+    frozenTime: 0, burnTick: 0, dead: false, hitFlash: 0, orbitCd: 0
+  };
+  syncEnemyMasks(nb);
+  applyEnemyHpPassives(nb);
+  state.enemies.push(nb);
+  _insertEnemyGrid(nb);
+  toast(`⚑ 【${cz.name}】出现中立首领（携带：${weaponTag}），本关关卡Boss禁止进入该区！`, cz.border || '#7dd3fc');
+  return nb;
 }
 
 function saveSettings() {
@@ -5820,6 +6161,14 @@ function recalcPlayerStats() {
   for (const m of GAME_DATA.MYTHIC_ITEMS) {
     if (m.b && s.uniques.has(m.uniqueId)) applyDataB(m.b);
   }
+  for (const wid of (state.meta?.equippedArchiveWeapons || [])) {
+    const aw = state.meta?.archiveWeapons?.[wid];
+    if (!aw || !aw.isArtifact) continue;
+    if (aw.artifactId === 'art_primordial') applyDataB({ dmgMult: 1.12 });
+    else if (aw.artifactId === 'art_annihilate') applyDataB({ cr: 25, cd: 80, cdr: 8 });
+    else if (aw.artifactId === 'art_chrono') applyDataB({ as: 45, aoePct: 35 });
+    else if (aw.artifactId === 'art_abyss') applyDataB({ status: 25 });
+  }
   const qcCnt = s.setCounts.quantum_overclock || 0;
   if (qcCnt >= 2) applyDataB({ cdr: 45, as: 45, allPct: 12, directDmg: 45 });
   if (qcCnt >= 4) applyDataB({ aoePct: 25, projCount: 2, chainBounce: 1, directDmg: 75, dmgMult: 1.22 });
@@ -6457,7 +6806,7 @@ function emitTrigger(hook, ctxData = {}) {
     if (t && t.status.burn > 0 && s.triggers.has('tr_burn_boom')) {
       aoeDamage(t.x, t.y, 110 * s.aoeMult, (24 + t.status.burn * 12) * s.statusMult, '触发·灼烧殉爆', '#ff9666', 'burn', 1);
     }
-    if (t && t.status.shock > 0 && p.weapons.chain_arc && p.weapons.chain_arc.evo6 === 'perma_storm') {
+    if (t && t.status.shock > 0 && p.weapons.chain_arc && hasWBr(p.weapons.chain_arc, 'evo6', 'perma_storm')) {
       fireChainLightning(t.x, t.y, 22 * s.dmgMult, 3 + s.extraBounce, '连锁电弧', '#4deeea');
       p.dashTimer = Math.max(0, p.dashTimer - 0.4);
     }
@@ -6497,12 +6846,12 @@ function emitTrigger(hook, ctxData = {}) {
   if (hook === 'onHit') {
     const ahW = p.weapons && p.weapons.aegis_hammer;
     if (ahW && (p.triggerCd.ahCounter || 0) <= 0) {
-      p.triggerCd.ahCounter = ahW.evo6 === 'ah_reflect_nova' ? 0.45 : 0.90;
-      const ahRad = 200 * s.aoeMult * (ahW.evo9 === 'ah_omega_aegis' ? 1.4 : 1);
-      const ahDmg = 115 * (1 + Math.log10(1 + Math.max(1, s.maxShield + s.maxHp) / 300) * 0.38) * s.dmgMult * (ahW.evo3 === 'ah_thorns' ? 1.45 : 1);
+      p.triggerCd.ahCounter = hasWBr(ahW, 'evo6', 'ah_reflect_nova') ? 0.45 : 0.90;
+      const ahRad = 200 * s.aoeMult * (hasWBr(ahW, 'evo9', 'ah_omega_aegis') ? 1.4 : 1);
+      const ahDmg = 115 * (1 + Math.log10(1 + Math.max(1, s.maxShield + s.maxHp) / 300) * 0.38) * s.dmgMult * (hasWBr(ahW, 'evo3', 'ah_thorns') ? 1.45 : 1);
       state.zones.push({ kind: 'slash', style: 'hammer', followPlayer: true, x: p.x, y: p.y, r: ahRad, ang: getAimAngle(), color: '#6ef3c5', life: 0.48, maxLife: 0.48, sweepDir: -1 });
       aoeDamage(p.x, p.y, ahRad, ahDmg, '圣盾脉冲锤·反击', '#6ef3c5', 'sunder', 2);
-      if (ahW.evo9 === 'ah_omega_aegis') p.ironSkinTimer = Math.max(p.ironSkinTimer || 0, 1.5);
+      if (hasWBr(ahW, 'evo9', 'ah_omega_aegis')) p.ironSkinTimer = Math.max(p.ironSkinTimer || 0, 1.5);
     }
     if (p.passives.thornsAura && (p.triggerCd.thornsAura || 0) <= 0) {
       p.triggerCd.thornsAura = 0.8;
@@ -6569,7 +6918,7 @@ function emitTrigger(hook, ctxData = {}) {
       aoeDamage(p.x, p.y, 180 * s.aoeMult, 45 * s.dmgMult, '狂战套·血爆反伤', '#ff6b98', 'sunder', 2);
       if (!p.relics.bloodOath && (p._blHealCd || 0) <= state.time) { p._blHealCd = state.time + 0.4; healPlayer(Math.max(10, s.maxHp * 0.015)); }
     }
-    if (p.weapons.orbit_blade && p.weapons.orbit_blade.evo3 === 'titan_reflect') {
+    if (p.weapons.orbit_blade && hasWBr(p.weapons.orbit_blade, 'evo3', 'titan_reflect')) {
       aoeDamage(p.x, p.y, 170 * s.aoeMult, 48 * s.dmgMult, '环绕光刃', '#ff8ec6', 'sunder', 2);
     }
   }
@@ -7440,7 +7789,7 @@ function applyStatus(enemy, type, stacks = 1, opts = null) {
     if (p.stats.pCombos.has('pc_elem_lord')) { forEachEnemyNear(enemy.x, enemy.y, 160, (o) => { const dx = o.x - enemy.x, dy = o.y - enemy.y; if (dx * dx + dy * dy < 25600) { applyStatus(o, 'burn', 1); applyStatus(o, 'shock', 1); } }); }
     if (p.stats.rCombos.has('rc_cryo_void') && (state._statusDepth || 0) <= 1) aoeDamage(enemy.x, enemy.y, 165 * p.stats.aoeMult, dmg * 0.55, '秘宝组合·虚空碎冰震波', '#7ce8ff', 'freeze', 1);
     if (p.passives.shatterSpread && Math.random() < 0.4) { forEachEnemyNear(enemy.x, enemy.y, 150, (o) => { if (o === enemy) return; const dx = o.x - enemy.x, dy = o.y - enemy.y; if (dx * dx + dy * dy < 22500) { setEnemyStatus(o, 'freeze', Math.min(4, (o.status.freeze || 0) + 2), Math.max((o._stTimers ? o._stTimers[2] : (o.statusTimers.freeze || 0)), GAME_DATA.STATUSES.freeze.duration)); } }); }
-    if (p.weapons.seeker_swarm && p.weapons.seeker_swarm.evo6 === 'cryo_swarm') {
+    if (p.weapons.seeker_swarm && hasWBr(p.weapons.seeker_swarm, 'evo6', 'cryo_swarm')) {
       for (let i = 0; i < 4; i++) spawnSeekerMissile(enemy.x, enemy.y, 20 * p.stats.dmgMult, '追踪蜂群', false, true);
     }
   }
@@ -7487,12 +7836,12 @@ function tryBreakBossP2(enemy, reason) {
 }
 
 function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
-  if (!enemy || enemy.dead || state._dmgDepth > 6) return 0;
+  if (!enemy || enemy.dead || enemy.isNeutral || state._dmgDepth > 6) return 0;
   state._dmgDepth++;
   try {
   const p = state.player;
   const s = p.stats;
-  let dmg = baseDmg;
+  let dmg = baseDmg * ((opts.weaponState && opts.weaponState._archiveDmgMult) ? opts.weaponState._archiveDmgMult : 1);
 
   const hasESk = hasEnemySkill;
   const fwCtx = opts.fusionFw || state._activeFusionFw;
@@ -8180,7 +8529,7 @@ function fireChainLightning(startX, startY, dmg, bounces, source, color, weaponS
     if (_cClip.hit) { state.beams.push({ x1: cx, y1: cy, x2: _cClip.x, y2: _cClip.y, color, life: 0.20, maxLife: 0.20, w: 2.2, zig: true }); break; }
     best._chainMark = stamp;
     state.beams.push({ x1: cx, y1: cy, x2: best.x, y2: best.y, color, life: 0.28, maxLife: 0.28, w: 2.6, zig: true });
-    const bonusCrit = (weaponState && weaponState.evo3 === 'high_volt' && best.status.shock > 0) ? 35 : 0;
+    const bonusCrit = (weaponState && hasWBr(weaponState, 'evo3', 'high_volt') && best.status.shock > 0) ? 35 : 0;
     const tc6 = (state.player.stats.setCounts.thunder_chain || 0) >= 6;
     const isStChain = typeof source === 'string' && (source.startsWith('反应·') || source.startsWith('三反应·') || source.startsWith('异常·') || source.startsWith('秘宝组合·') || source.startsWith('被动·') || source.startsWith('暗金·'));
     const _isThunderMain = !rawFinalDmg && !isStChain && !(typeof source === 'string' && (source.includes('炮台') || source.includes('永冬')));
@@ -8190,14 +8539,14 @@ function fireChainLightning(startX, startY, dmg, bounces, source, color, weaponS
     dealDamage(best, curDmg * _singleFocus, source, { color, bonusCrit, forceCrit: tc6 && !isStChain && !rawFinalDmg, ignoreFront: true, isStatus: isStChain, noCrit: (!_allowStChainCrit && isStChain) || rawFinalDmg, maxCritTier: _allowStChainCrit ? 2 : undefined, rawFinalDmg });
     if (tc6) applyStatus(best, 'sunder', 2);
     applyStatus(best, 'shock', 1);
-    if (weaponState && weaponState.evo3 === 'frost_arc') applyStatus(best, 'freeze', 2);
-    if (weaponState && weaponState.evo6 === 'arc_overclock') applyStatus(best, 'sunder', 2);
-    if (weaponState && weaponState.evo9 === 'superconductor' && (best.status.shock || 0) >= 5) { dealDamage(best, Math.max(1, Math.round(curDmg * 0.5)), `${source}·超导追伤`, { color, isStatus: true, noCrit: true, rawFinalDmg: true, ignoreFront: true }); }
-    if (weaponState && weaponState.evo9 === 'plasma_web') { applyStatus(best, 'burn', 1); state.player.dashTimer = Math.max(0, state.player.dashTimer - 0.12); }
-    if (weaponState && weaponState.evo3 === 'arc_web') {
+    if (weaponState && hasWBr(weaponState, 'evo3', 'frost_arc')) applyStatus(best, 'freeze', 2);
+    if (weaponState && hasWBr(weaponState, 'evo6', 'arc_overclock')) applyStatus(best, 'sunder', 2);
+    if (weaponState && hasWBr(weaponState, 'evo9', 'superconductor') && (best.status.shock || 0) >= 5) { dealDamage(best, Math.max(1, Math.round(curDmg * 0.5)), `${source}·超导追伤`, { color, isStatus: true, noCrit: true, rawFinalDmg: true, ignoreFront: true }); }
+    if (weaponState && hasWBr(weaponState, 'evo9', 'plasma_web')) { applyStatus(best, 'burn', 1); state.player.dashTimer = Math.max(0, state.player.dashTimer - 0.12); }
+    if (weaponState && hasWBr(weaponState, 'evo3', 'arc_web')) {
       aoeDamage(best.x, best.y, 75 * state.player.stats.aoeMult, curDmg * 0.45, source, color, 'shock', 1);
     }
-    if (weaponState && weaponState.evo3 === 'high_volt') curDmg *= 1.18;
+    if (weaponState && hasWBr(weaponState, 'evo3', 'high_volt')) curDmg *= 1.18;
     cx = best.x; cy = best.y;
   }
 }
@@ -8222,18 +8571,18 @@ function firePrismLaser(startX, startY, dmg, bounces, weaponState, isSub = false
     best._chainMark = stamp;
     lastTarget = best;
     state.beams.push({ x1: cx, y1: cy, x2: best.x, y2: best.y, color, life: 0.30, maxLife: 0.30, w: isSub ? 2.4 : 4.2 });
-    const forceCrit = weaponState && weaponState.evo3 === 'focus_burn';
+    const forceCrit = weaponState && hasWBr(weaponState, 'evo3', 'focus_burn');
     dealDamage(best, curDmg, '棱镜折射激光', { color, forceCrit, ignoreFront: true });
     applyStatus(best, 'sunder', forceCrit ? 2 : 1);
 
-    if (weaponState && weaponState.evo3 === 'thermal_prism') applyStatus(best, 'burn', 3);
-    if (weaponState && weaponState.evo9 === 'rainbow_cataclysm') { applyStatus(best, 'burn', 1); applyStatus(best, 'shock', 1); applyStatus(best, 'freeze', 1); applyStatus(best, 'sunder', 1); }
-    if (weaponState && weaponState.evo6 === 'orbital_prism') aoeDamage(best.x, best.y, 82 * s.aoeMult, curDmg * 0.5, '棱镜折射激光', '#7bf2e3', 'sunder', 1);
-    if (weaponState && weaponState.evo3 === 'chromatic_split') {
+    if (weaponState && hasWBr(weaponState, 'evo3', 'thermal_prism')) applyStatus(best, 'burn', 3);
+    if (weaponState && hasWBr(weaponState, 'evo9', 'rainbow_cataclysm')) { applyStatus(best, 'burn', 1); applyStatus(best, 'shock', 1); applyStatus(best, 'freeze', 1); applyStatus(best, 'sunder', 1); }
+    if (weaponState && hasWBr(weaponState, 'evo6', 'orbital_prism')) aoeDamage(best.x, best.y, 82 * s.aoeMult, curDmg * 0.5, '棱镜折射激光', '#7bf2e3', 'sunder', 1);
+    if (weaponState && hasWBr(weaponState, 'evo3', 'chromatic_split')) {
       applyStatus(best, pick(['burn', 'shock', 'freeze']), 1);
       if (!isSub && Math.random() < 0.5) firePrismLaser(best.x, best.y, curDmg * 0.6, 2, weaponState, true);
     }
-    if (!isSub && b < (weaponState && weaponState.evo9 === 'mirror_labyrinth' ? 2 : 1) && weaponState && (weaponState.evo6 === 'crystal_matrix' || weaponState.evo9 === 'mirror_labyrinth')) {
+    if (!isSub && b < (weaponState && hasWBr(weaponState, 'evo9', 'mirror_labyrinth') ? 2 : 1) && weaponState && (hasWBr(weaponState, 'evo6', 'crystal_matrix') || hasWBr(weaponState, 'evo9', 'mirror_labyrinth'))) {
       const _curPC = [];
       for (let zi = 0; zi < state.zones.length; zi++) if (state.zones[zi].kind === 'prism_crystal') _curPC.push(state.zones[zi]);
       if (_curPC.length < 4) {
@@ -8243,8 +8592,8 @@ function firePrismLaser(startX, startY, dmg, bounces, weaponState, isSub = false
         const _oR = Math.max(134, _maxTurR + 58, _maxBldR + 58);
         const _oAng = (state._prismOrbitPhase || 0) + (Math.PI * 2 * _curPC.length) / Math.max(1, _curPC.length + 1);
         const _freezeTur = !!(_pRef.weapons?.float_turret && (
-          _pRef.weapons.float_turret.evo3 === 'cryo_turret' ||
-          (_pRef.weapons.tesla_coil && _pRef.weapons.tesla_coil.evo3 === 'frost_coil') ||
+          hasWBr(_pRef.weapons.float_turret, 'evo3', 'cryo_turret') ||
+          (_pRef.weapons.tesla_coil && hasWBr(_pRef.weapons.tesla_coil, 'evo3', 'frost_coil')) ||
           _pRef.weapons.frost_nova_orb || _pRef.relics?.frostCore
         ));
         const _pcPool = _pRef.weapons?.float_turret
@@ -8258,7 +8607,7 @@ function firePrismLaser(startX, startY, dmg, bounces, weaponState, isSub = false
     cx = best.x; cy = best.y;
   }
 
-  if (!isSub && lastTarget && weaponState && weaponState.evo6 === 'gamma_nova') {
+  if (!isSub && lastTarget && weaponState && hasWBr(weaponState, 'evo6', 'gamma_nova')) {
     aoeDamage(lastTarget.x, lastTarget.y, 140 * s.aoeMult, s.en * 2.4 * s.statusMult + curDmg * 0.85, '棱镜折射激光', '#7bf2e3', 'shock', 2);
   }
 }
@@ -8271,12 +8620,12 @@ function spawnSeekerMissile(x, y, dmg, source, isSuicide = false, isCryo = false
   state.projectiles.push({
     kind: 'seeker', vfx: 'seeker_bee', x, y,
     vx: Math.cos(ang) * 260, vy: Math.sin(ang) * 260,
-    speed: (weaponState && weaponState.evo3 === 'hunter_killer') ? 680 : 540,
+    speed: (weaponState && hasWBr(weaponState, 'evo3', 'hunter_killer')) ? 680 : 540,
     dmg: kamikaze ? dmg * 2.0 : dmg,
     source, r: (isSuicide || kamikaze) ? 7 : 5,
     color: isCryo ? '#7ce8ff' : ((isSuicide || kamikaze) ? '#ff9666' : '#6ef3c5'),
     life: 1.35, pierce: 0, isSuicide: isSuicide || kamikaze, kamikazeBoost: kamikaze, isCryo, weaponState, fusionFw: state._activeFusionFw || null,
-    bonusCrit: (weaponState && weaponState.evo3 === 'hunter_killer') ? 25 : 0
+    bonusCrit: (weaponState && hasWBr(weaponState, 'evo3', 'hunter_killer')) ? 25 : 0
   });
 }
 
@@ -8288,7 +8637,7 @@ function spawnBlackHole(x, y, radius, duration, tickDmg, source, weaponState = n
   state.zones.push({
     kind: 'blackhole', x, y, r: radius, life: duration, maxLife: duration,
     tickDmg, tickTimer: 0, source, weaponState, pulledCount: 0,
-    color: (weaponState && weaponState.evo3 === 'frost_domain') ? '#6ee7ff' : '#c495ff'
+    color: (weaponState && hasWBr(weaponState, 'evo3', 'frost_domain')) ? '#6ee7ff' : '#c495ff'
   });
 }
 
@@ -8311,27 +8660,27 @@ function updateWeapons(dt) {
     const w = p.weapons.pulse_cannon, cfg = GAME_DATA.WEAPONS.pulse_cannon;
     w.cdTimer = Math.max(0, (w.cdTimer || 0) - (dt * getWeaponHasteMult(w)));
     if (w.cdTimer <= 0 && hasEnemyInRange(p.x, p.y, cfg.range || 620)) {
-      const rateMult = w.evo6 === 'bullet_storm' ? 1.55 : 1;
+      const rateMult = hasWBr(w, 'evo6', 'bullet_storm') ? 1.55 : 1;
       w.cdTimer = (cfg.cd / (s.atkSpeed * rateMult)) * (1 - s.cdr * 0.45);
       w.shots = (w.shots || 0) + 1;
       const aim = getAimAngle(cfg.range || 620);
-      const count = cfg.count + Math.floor((w.lv - 1) / 2) + s.tags.projCount + (w.evo3 === 'scatter_arc' ? 2 : 0) + (w.evo9 === 'omega_barrage' ? 3 : 0);
-      const dmg = (cfg.baseDmg + (w.lv - 1) * 7) * s.dmgMult * (w.evo6 === 'rail_overload' ? 1.95 : 1) * (w.evo9 === 'hyper_rail' ? 1.65 : 1);
+      const count = cfg.count + Math.floor((w.lv - 1) / 2) + s.tags.projCount + (hasWBr(w, 'evo3', 'scatter_arc') ? 2 : 0) + (hasWBr(w, 'evo9', 'omega_barrage') ? 3 : 0);
+      const dmg = (cfg.baseDmg + (w.lv - 1) * 7) * s.dmgMult * (hasWBr(w, 'evo6', 'rail_overload') ? 1.95 : 1) * (hasWBr(w, 'evo9', 'hyper_rail') ? 1.65 : 1);
       const spread = count > 1 ? 0.14 : 0;
-      const pCol = w.evo3 === 'cryo_slug' ? '#7ce8ff' : cfg.color;
+      const pCol = hasWBr(w, 'evo3', 'cryo_slug') ? '#7ce8ff' : cfg.color;
       if (_countZoneKind('muzzle_blast') < 6) state.zones.push({ kind: 'muzzle_blast', x: p.x, y: p.y, r: 28, ang: aim, spread: 0.32, color: pCol, life: 0.16, maxLife: 0.16 });
       for (let i = 0; i < count; i++) {
         const a = aim + (i - (count - 1) / 2) * spread;
         state.projectiles.push({
           kind: 'bullet', vfx: 'pulse', x: p.x, y: p.y, vx: Math.cos(a) * cfg.speed, vy: Math.sin(a) * cfg.speed,
-          dmg, source: cfg.name, r: w.evo6 === 'rail_overload' ? 10 : 6.5, color: pCol, life: 1.15, pierce: cfg.pierce + Math.floor(w.lv / 3) + (w.evo3 === 'cryo_slug' ? 2 : 0) + (w.evo9 === 'omega_barrage' ? 3 : (w.evo9 === 'hyper_rail' ? 9 : 0)),
+          dmg, source: cfg.name, r: hasWBr(w, 'evo6', 'rail_overload') ? 10 : 6.5, color: pCol, life: 1.15, pierce: cfg.pierce + Math.floor(w.lv / 3) + (hasWBr(w, 'evo3', 'cryo_slug') ? 2 : 0) + (hasWBr(w, 'evo9', 'omega_barrage') ? 3 : (hasWBr(w, 'evo9', 'hyper_rail') ? 9 : 0)),
           hitSet: new Set(), weaponState: w
         });
       }
-      if (w.evo9 === 'omega_barrage' && w.shots % 5 === 0) {
+      if (hasWBr(w, 'evo9', 'omega_barrage') && w.shots % 5 === 0) {
         for (let k = 0; k < 8; k++) { const ra = (Math.PI * 2 * k) / 8; state.projectiles.push({ kind: 'bullet', vfx: 'pulse', x: p.x, y: p.y, vx: Math.cos(ra) * cfg.speed, vy: Math.sin(ra) * cfg.speed, dmg: dmg * 0.75, source: cfg.name, r: 6.5, color: '#7dd3fc', life: 0.95, pierce: 2, hitSet: new Set(), weaponState: w }); }
       }
-      if (w.evo6 === 'overdrive_beam' && w.shots % 3 === 0) {
+      if (hasWBr(w, 'evo6', 'overdrive_beam') && w.shots % 3 === 0) {
         const len = 580, _r1 = clipRayByObstacles(p.x, p.y, p.x + Math.cos(aim) * len, p.y + Math.sin(aim) * len), ex = _r1.x, ey = _r1.y;
         const beamDmg = dmg * 1.9 * (1 + s.tags.beamDmgPct / 100);
         state.beams.push({ x1: p.x, y1: p.y, x2: ex, y2: ey, color: '#ff9666', life: 0.22, maxLife: 0.22, w: 9 });
@@ -8347,24 +8696,24 @@ function updateWeapons(dt) {
 
   if (p.weapons.orbit_blade) {
     const w = p.weapons.orbit_blade, cfg = GAME_DATA.WEAPONS.orbit_blade;
-    const speedMult = (w.evo6 === 'molten_saw' ? 1.45 : 1) * (s.tags.orbitCount > 0 ? 1.2 : 1);
+    const speedMult = (hasWBr(w, 'evo6', 'molten_saw') ? 1.45 : 1) * (s.tags.orbitCount > 0 ? 1.2 : 1);
     w.angle = ((w.angle || 0) + cfg.rotSpeed * speedMult * (1 + s.ag * 0.01) * dt) % (Math.PI * 2);
-    const cnt = cfg.count + Math.floor((w.lv - 1) / 2) + s.tags.orbitCount + (w.evo6 === 'blade_tempest' ? 3 : 0) + (w.evo9 === 'stellar_blades' ? 3 : 0);
-    const pulse = w.evo6 === 'blade_tempest' ? (1 + 0.65 * Math.sin(state.time * 2.4) + 0.55) : 1;
-    const rad = cfg.radius * s.aoeMult * pulse * (w.evo6 === 'blood_ring' ? 1.4 : 1);
-    const bladeR = w.evo3 === 'titan_reflect' ? 24 : 15;
-    const dmg = (cfg.baseDmg + (w.lv - 1) * 8) * s.dmgMult * (w.evo9 === 'stellar_blades' ? 1.45 : 1);
+    const cnt = cfg.count + Math.floor((w.lv - 1) / 2) + s.tags.orbitCount + (hasWBr(w, 'evo6', 'blade_tempest') ? 3 : 0) + (hasWBr(w, 'evo9', 'stellar_blades') ? 3 : 0);
+    const pulse = hasWBr(w, 'evo6', 'blade_tempest') ? (1 + 0.65 * Math.sin(state.time * 2.4) + 0.55) : 1;
+    const rad = cfg.radius * s.aoeMult * pulse * (hasWBr(w, 'evo6', 'blood_ring') ? 1.4 : 1);
+    const bladeR = hasWBr(w, 'evo3', 'titan_reflect') ? 24 : 15;
+    const dmg = (cfg.baseDmg + (w.lv - 1) * 8) * s.dmgMult * (hasWBr(w, 'evo9', 'stellar_blades') ? 1.45 : 1);
 
     w.blades = [];
     for (let i = 0; i < cnt; i++) {
       const a = w.angle + (Math.PI * 2 * i) / cnt;
-      const _bRad = w.evo9 === 'stellar_blades' ? rad * (i % 2 === 0 ? 0.78 : 1.18) : rad;
+      const _bRad = hasWBr(w, 'evo9', 'stellar_blades') ? rad * (i % 2 === 0 ? 0.78 : 1.18) : rad;
       const bx = p.x + Math.cos(a) * _bRad, by = p.y + Math.sin(a) * _bRad;
       w.blades.push({ x: bx, y: by, r: bladeR, a });
-      if (w.evo3 === 'titan_reflect' || w.evo9 === 'aegis_vortex') {
+      if (hasWBr(w, 'evo3', 'titan_reflect') || hasWBr(w, 'evo9', 'aegis_vortex')) {
         for (let j = state.enemyBullets.length - 1; j >= 0; j--) {
           const b = state.enemyBullets[j];
-          if (dist(bx, by, b.x, b.y) < bladeR + b.r + 6) { state.enemyBullets.splice(j, 1); spawnParticles(b.x, b.y, '#ff8ec6', 4, 120); if (w.evo9 === 'aegis_vortex' && !p.relics.speedDemon) { p.shield = Math.min(p.stats.maxShield, p.shield + Math.max(10, Math.round(p.stats.maxShield * 0.025))); spawnSeekerMissile(bx, by, dmg * 0.6, cfg.name); } }
+          if (dist(bx, by, b.x, b.y) < bladeR + b.r + 6) { state.enemyBullets.splice(j, 1); spawnParticles(b.x, b.y, '#ff8ec6', 4, 120); if (hasWBr(w, 'evo9', 'aegis_vortex') && !p.relics.speedDemon) { p.shield = Math.min(p.stats.maxShield, p.shield + Math.max(10, Math.round(p.stats.maxShield * 0.025))); spawnSeekerMissile(bx, by, dmg * 0.6, cfg.name); } }
         }
       }
       forEachEnemyNear(bx, by, bladeR, (e) => {
@@ -8372,12 +8721,12 @@ function updateWeapons(dt) {
         const dx = e.x - bx, dy = e.y - by, rr = bladeR + e.r;
         if (dx * dx + dy * dy <= rr * rr) {
           e.orbitCd = 0.22;
-          dealDamage(e, dmg, cfg.name, { color: cfg.color, fromX: bx, fromY: by, bonusCrit: w.evo3 === 'phase_shift' ? 30 : 0, weaponLeech: w.evo6 === 'blood_ring' ? 0.06 : 0 });
-          if (w.evo3 === 'phase_shift') { applyStatus(e, 'shock', 1); p.dashTimer = Math.max(0, p.dashTimer - 0.18); }
-          if (w.evo6 === 'blood_ring') applyStatus(e, 'sunder', 1);
-          if (w.evo9 === 'reaper_wheel') { applyStatus(e, 'burn', 1); applyStatus(e, 'sunder', 1); if (e.hp < e.maxHp * 0.5) dealDamage(e, dmg * 0.6, cfg.name, { color: '#ff6b98', ignoreFront: true, noCrit: true }); }
-          if (w.evo6 === 'molten_saw') { applyStatus(e, 'burn', 2); applyStatus(e, 'sunder', 1); }
-          if (w.evo3 === 'split_daggers') {
+          dealDamage(e, dmg, cfg.name, { color: cfg.color, fromX: bx, fromY: by, bonusCrit: hasWBr(w, 'evo3', 'phase_shift') ? 30 : 0, weaponLeech: hasWBr(w, 'evo6', 'blood_ring') ? 0.06 : 0 });
+          if (hasWBr(w, 'evo3', 'phase_shift')) { applyStatus(e, 'shock', 1); p.dashTimer = Math.max(0, p.dashTimer - 0.18); }
+          if (hasWBr(w, 'evo6', 'blood_ring')) applyStatus(e, 'sunder', 1);
+          if (hasWBr(w, 'evo9', 'reaper_wheel')) { applyStatus(e, 'burn', 1); applyStatus(e, 'sunder', 1); if (e.hp < e.maxHp * 0.5) dealDamage(e, dmg * 0.6, cfg.name, { color: '#ff6b98', ignoreFront: true, noCrit: true }); }
+          if (hasWBr(w, 'evo6', 'molten_saw')) { applyStatus(e, 'burn', 2); applyStatus(e, 'sunder', 1); }
+          if (hasWBr(w, 'evo3', 'split_daggers')) {
             const ang = angleTo(bx, by, e.x, e.y) + rand(-0.6, 0.6);
             state.projectiles.push({ vfx: 'sword_wave', kind: 'bullet', x: bx, y: by, vx: Math.cos(ang) * 680, vy: Math.sin(ang) * 680, dmg: dmg * 0.65, source: cfg.name, r: 4, color: '#ff7ab6', life: 0.7, pierce: 1, hitSet: new Set() });
           }
@@ -8390,13 +8739,13 @@ function updateWeapons(dt) {
     const w = p.weapons.chain_arc, cfg = GAME_DATA.WEAPONS.chain_arc;
     w.cdTimer = Math.max(0, (w.cdTimer || 0) - (dt * getWeaponHasteMult(w)));
     if (w.cdTimer <= 0 && hasEnemyInRange(p.x, p.y, (cfg.range || 620))) {
-      w.cdTimer = (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.5) * (w.evo6 === 'arc_overclock' ? 0.65 : 1);
+      w.cdTimer = (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.5) * (hasWBr(w, 'evo6', 'arc_overclock') ? 0.65 : 1);
       w.casts = (w.casts || 0) + 1;
-      const bounces = cfg.bounces + Math.floor(w.lv / 2) + s.extraBounce + (w.evo3 === 'arc_web' ? 4 : 0) + (w.evo9 === 'zeus_domain' ? 4 : 0);
+      const bounces = cfg.bounces + Math.floor(w.lv / 2) + s.extraBounce + (hasWBr(w, 'evo3', 'arc_web') ? 4 : 0) + (hasWBr(w, 'evo9', 'zeus_domain') ? 4 : 0);
       const dmg = (cfg.baseDmg + (w.lv - 1) * 8) * s.dmgMult;
       fireChainLightning(p.x, p.y, dmg, bounces, cfg.name, cfg.color, w);
-      if (w.evo9 === 'zeus_domain') { for (let k = 0; k < 3; k++) { const rt = pick(state.enemies); if (rt) { state.beams.push({ x1: rt.x, y1: rt.y - 420, x2: rt.x, y2: rt.y, color: '#7dd3fc', life: 0.28, maxLife: 0.28, w: 10 }); aoeDamage(rt.x, rt.y, 95 * s.aoeMult, dmg * 1.4, cfg.name, '#7dd3fc', 'shock', 2); } } }
-      if (w.evo6 === 'sky_smite' && w.casts % 3 === 0 && state.enemies[0]) {
+      if (hasWBr(w, 'evo9', 'zeus_domain')) { for (let k = 0; k < 3; k++) { const rt = pick(state.enemies); if (rt) { state.beams.push({ x1: rt.x, y1: rt.y - 420, x2: rt.x, y2: rt.y, color: '#7dd3fc', life: 0.28, maxLife: 0.28, w: 10 }); aoeDamage(rt.x, rt.y, 95 * s.aoeMult, dmg * 1.4, cfg.name, '#7dd3fc', 'shock', 2); } } }
+      if (hasWBr(w, 'evo6', 'sky_smite') && w.casts % 3 === 0 && state.enemies[0]) {
         const _st0 = state.enemies[0];
         state.beams.push({ x1: _st0.x, y1: _st0.y - 440, x2: _st0.x, y2: _st0.y, color: '#7ce8ff', life: 0.30, maxLife: 0.30, w: 12 });
         aoeDamage(_st0.x, _st0.y, 130 * s.aoeMult, dmg * 2.4, cfg.name, '#7ce8ff', 'sunder', 3);
@@ -8409,12 +8758,12 @@ function updateWeapons(dt) {
     w.cdTimer = Math.max(0, (w.cdTimer || 0) - (dt * getWeaponHasteMult(w)));
     if (w.cdTimer <= 0 && hasEnemyInRange(p.x, p.y, (cfg.range || 620))) {
       w.cdTimer = (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.45);
-      const bonus = w.evo3 === 'thermite_hive' ? Math.floor(s.en / 12) : 0;
-      const cnt = cfg.count + Math.floor((w.lv - 1) / 2) + s.tags.projCount + s.extraSummon + bonus + (w.evo3 === 'shock_swarm' ? 2 : 0) + (w.evo9 === 'nanite_cloud' ? 4 : 0);
+      const bonus = hasWBr(w, 'evo3', 'thermite_hive') ? Math.floor(s.en / 12) : 0;
+      const cnt = cfg.count + Math.floor((w.lv - 1) / 2) + s.tags.projCount + s.extraSummon + bonus + (hasWBr(w, 'evo3', 'shock_swarm') ? 2 : 0) + (hasWBr(w, 'evo9', 'nanite_cloud') ? 4 : 0);
       const mechBonus = (s.summonDmgMult || 1);
-      const dmg = (cfg.baseDmg + (w.lv - 1) * 5.5) * s.dmgMult * mechBonus * (w.evo6 === 'brood_split' ? 1.3 : 1) * (w.evo9 === 'nanite_cloud' ? 1.35 : 1);
-      for (let i = 0; i < Math.min(cnt, 18); i++) spawnSeekerMissile(p.x, p.y, dmg, cfg.name, w.evo9 === 'overlord_hive', w.evo6 === 'cryo_swarm' || w.evo9 === 'chrono_bees', w);
-      if (w.evo6 === 'swarm_king') spawnSeekerMissile(p.x, p.y, dmg * 2.8, cfg.name, true, false, w);
+      const dmg = (cfg.baseDmg + (w.lv - 1) * 5.5) * s.dmgMult * mechBonus * (hasWBr(w, 'evo6', 'brood_split') ? 1.3 : 1) * (hasWBr(w, 'evo9', 'nanite_cloud') ? 1.35 : 1);
+      for (let i = 0; i < Math.min(cnt, 18); i++) spawnSeekerMissile(p.x, p.y, dmg, cfg.name, hasWBr(w, 'evo9', 'overlord_hive'), hasWBr(w, 'evo6', 'cryo_swarm') || hasWBr(w, 'evo9', 'chrono_bees'), w);
+      if (hasWBr(w, 'evo6', 'swarm_king')) spawnSeekerMissile(p.x, p.y, dmg * 2.8, cfg.name, true, false, w);
     }
   }
 
@@ -8426,30 +8775,30 @@ function updateWeapons(dt) {
       const _ahEnd = 1 + diminishSum(getEndlessTier(), 0.12, 0.84);
       const _ahDr = 1 + (s.damageReduction || 0) * 0.45;
       const dmg = cfg.baseDmg * 0.88 * (1 + (w.lv - 1) * 0.24) * _ahEnd * _ahDr * s.dmgMult;
-      const rad = cfg.radius * s.aoeMult * (w.evo9 === 'ah_omega_aegis' ? 1.25 : 1);
+      const rad = cfg.radius * s.aoeMult * (hasWBr(w, 'evo9', 'ah_omega_aegis') ? 1.25 : 1);
       const _ahScale = 1 + Math.log10(1 + Math.max(1, s.dmgMult)) * 0.65;
       const shdBonus = Math.min(dmg * 1.9, (p.shield || 0) * 0.08 * Math.max(1, s.dmgMult * 0.35) * _ahScale);
-      const hpBonus = (w.evo9 === 'ah_omega_blood') ? Math.min(dmg * 2.2, s.maxHp * 0.11 * Math.max(1, s.dmgMult * 0.35) * _ahScale) : 0;
-      if (w.evo6 === 'ah_blood_shield' && p.hp > 20) { const sp = Math.max(1, Math.round(p.hp * 0.03)); p.hp = Math.max(1, p.hp - sp); if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + sp * 3); }
+      const hpBonus = (hasWBr(w, 'evo9', 'ah_omega_blood')) ? Math.min(dmg * 2.2, s.maxHp * 0.11 * Math.max(1, s.dmgMult * 0.35) * _ahScale) : 0;
+      if (hasWBr(w, 'evo6', 'ah_blood_shield') && p.hp > 20) { const sp = Math.max(1, Math.round(p.hp * 0.03)); p.hp = Math.max(1, p.hp - sp); if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + sp * 3); }
       state.zones.push({ kind: 'slash', style: 'hammer', followPlayer: true, x: p.x, y: p.y, r: clampAoeRad(rad), ang: getAimAngle(), color: cfg.color, life: 0.58, maxLife: 0.58, sweepDir: 1 });
       aoeDamage(p.x, p.y, rad, dmg + shdBonus + hpBonus, cfg.name, cfg.color, 'sunder', 2);
       forEachEnemyNear(p.x, p.y, rad, (en) => {
-        applyStatus(en, 'shock', w.evo3 === 'ah_shock_slam' ? 2 : 1);
-        if (w.evo3 === 'ah_thorns' || w.evo9 === 'ah_omega_blood') applyStatus(en, 'bleed', 2);
-        if (w.evo6 === 'ah_gravity_slam' && !en.isBoss) { const dx = p.x - en.x, dy = p.y - en.y, d = Math.hypot(dx, dy) || 1; en.x += (dx / d) * Math.min(85, d * 0.45); en.y += (dy / d) * Math.min(85, d * 0.45); en.frozenTime = Math.max(en.frozenTime || 0, 0.6); }
+        applyStatus(en, 'shock', hasWBr(w, 'evo3', 'ah_shock_slam') ? 2 : 1);
+        if (hasWBr(w, 'evo3', 'ah_thorns') || hasWBr(w, 'evo9', 'ah_omega_blood')) applyStatus(en, 'bleed', 2);
+        if (hasWBr(w, 'evo6', 'ah_gravity_slam') && !en.isBoss) { const dx = p.x - en.x, dy = p.y - en.y, d = Math.hypot(dx, dy) || 1; en.x += (dx / d) * Math.min(85, d * 0.45); en.y += (dy / d) * Math.min(85, d * 0.45); en.frozenTime = Math.max(en.frozenTime || 0, 0.6); }
       });
       if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.06));
-      if (w.evo3 === 'ah_ward') {
+      if (hasWBr(w, 'evo3', 'ah_ward')) {
         let clr = 0;
         for (let bi = state.enemyBullets.length - 1; bi >= 0; bi--) { if (dist(p.x, p.y, state.enemyBullets[bi].x, state.enemyBullets[bi].y) <= 180 * s.aoeMult) { state.enemyBullets.splice(bi, 1); clr++; } }
         if (clr > 0 && !p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * Math.min(0.12, clr * 0.008)));
       }
-      if (w.evo3 === 'ah_shock_slam') fireChainLightning(p.x, p.y, dmg * 0.55, 3 + s.extraBounce, cfg.name, '#4deeea', w);
+      if (hasWBr(w, 'evo3', 'ah_shock_slam')) fireChainLightning(p.x, p.y, dmg * 0.55, 3 + s.extraBounce, cfg.name, '#4deeea', w);
     }
   }
   if (p.weapons.singularity_cannon) {
     const w = p.weapons.singularity_cannon, cfg = GAME_DATA.WEAPONS.singularity_cannon;
-    const siegeCd = (w.evo6 === 'sc_siege_lock' && (p.standStillStacks || 0) >= 2) ? 1.54 : 1;
+    const siegeCd = (hasWBr(w, 'evo6', 'sc_siege_lock') && (p.standStillStacks || 0) >= 2) ? 1.54 : 1;
     w.cdTimer = (w.cdTimer || 0) - dt * s.atkSpeed * getWeaponHasteMult(w) * siegeCd;
     const tgt = (w.cdTimer <= 0) ? findNearestEnemyGrid(p.x, p.y, cfg.range) : null;
     if (tgt) {
@@ -8457,33 +8806,33 @@ function updateWeapons(dt) {
       const dmg = cfg.baseDmg * (1 + (w.lv - 1) * 0.25) * s.dmgMult;
       const ang = angleTo(p.x, p.y, tgt.x, tgt.y);
       const ex = p.x + Math.cos(ang) * cfg.range, ey = p.y + Math.sin(ang) * cfg.range;
-      const siegeMult = (w.evo6 === 'sc_siege_lock' && (p.standStillStacks || 0) >= 2) ? 1.55 : 1;
-      const omMult = w.evo9 === 'sc_omega_collapse' ? 2.1 : 1;
+      const siegeMult = (hasWBr(w, 'evo6', 'sc_siege_lock') && (p.standStillStacks || 0) >= 2) ? 1.55 : 1;
+      const omMult = hasWBr(w, 'evo9', 'sc_omega_collapse') ? 2.1 : 1;
       const _rSc = clipRayByObstacles(p.x, p.y, ex, ey); const _scX = _rSc.x, _scY = _rSc.y;
       const beamDmg = dmg * (1 + (s.tags.beamDmgPct || 0) / 100) * siegeMult * omMult;
-      state.beams.push({ x1: p.x, y1: p.y, x2: _scX, y2: _scY, color: cfg.color, life: 0.24, maxLife: 0.24, w: w.evo6 === 'sc_siege_lock' ? 11 : 7 });
+      state.beams.push({ x1: p.x, y1: p.y, x2: _scX, y2: _scY, color: cfg.color, life: 0.24, maxLife: 0.24, w: hasWBr(w, 'evo6', 'sc_siege_lock') ? 11 : 7 });
       for (const en of state.enemies) {
         if (!en.dead && pointToSegDist(en.x, en.y, p.x, p.y, _scX, _scY) <= en.r + 20) {
-          dealDamage(en, beamDmg, cfg.name, { color: cfg.color, ignoreFront: w.evo3 === 'sc_ap_beam' });
+          dealDamage(en, beamDmg, cfg.name, { color: cfg.color, ignoreFront: hasWBr(w, 'evo3', 'sc_ap_beam') });
           applyStatus(en, 'void', 2);
-          applyStatus(en, 'sunder', w.evo3 === 'sc_ap_beam' ? 3 : 1);
-          if (w.evo3 === 'sc_curse_core') applyStatus(en, 'curse', 2);
-          if (w.evo3 === 'sc_cryo_well') applyStatus(en, 'freeze', 2);
+          applyStatus(en, 'sunder', hasWBr(w, 'evo3', 'sc_ap_beam') ? 3 : 1);
+          if (hasWBr(w, 'evo3', 'sc_curse_core')) applyStatus(en, 'curse', 2);
+          if (hasWBr(w, 'evo3', 'sc_cryo_well')) applyStatus(en, 'freeze', 2);
         }
       }
       const sx = tgt ? tgt.x : (p.x + Math.cos(ang) * 320), sy = tgt ? tgt.y : (p.y + Math.sin(ang) * 320);
       spawnBlackHole(sx, sy, cfg.radius * s.aoeMult, 1.8, beamDmg * 0.32, cfg.name, w);
-      if (w.evo6 === 'sc_twin_rift') {
+      if (hasWBr(w, 'evo6', 'sc_twin_rift')) {
         const sx2 = p.x + Math.cos(ang) * 180, sy2 = p.y + Math.sin(ang) * 180;
         spawnBlackHole(sx2, sy2, cfg.radius * s.aoeMult * 0.85, 1.8, beamDmg * 0.28, cfg.name, w);
         fireChainLightning(sx, sy, beamDmg * 0.45, 4 + (s.extraBounce || 0), cfg.name, '#c495ff');
       }
-      if (w.evo6 === 'sc_fission_burst' || w.evo9 === 'sc_omega_annihilate') {
-        let clr = 0; const cr = (w.evo9 === 'sc_omega_annihilate' ? 360 : 240) * s.aoeMult;
+      if (hasWBr(w, 'evo6', 'sc_fission_burst') || hasWBr(w, 'evo9', 'sc_omega_annihilate')) {
+        let clr = 0; const cr = (hasWBr(w, 'evo9', 'sc_omega_annihilate') ? 360 : 240) * s.aoeMult;
         for (let bi = state.enemyBullets.length - 1; bi >= 0; bi--) { if (dist(sx, sy, state.enemyBullets[bi].x, state.enemyBullets[bi].y) <= cr) { state.enemyBullets.splice(bi, 1); clr++; } }
         aoeDamage(sx, sy, 240 * s.aoeMult, beamDmg * (0.55 + Math.min(0.90, clr * 0.015)), cfg.name, cfg.color, 'void', 2);
       }
-      if (w.evo9 === 'sc_omega_prism' && tgt) {
+      if (hasWBr(w, 'evo9', 'sc_omega_prism') && tgt) {
         let cnt = 0;
         for (const en of state.enemies) { if (!en.dead && en !== tgt && dist(tgt.x, tgt.y, en.x, en.y) <= 380) { state.beams.push({ x1: tgt.x, y1: tgt.y, x2: en.x, y2: en.y, color: '#e0aaff', life: 0.20, maxLife: 0.20, w: 4 }); dealDamage(en, beamDmg * 0.55, cfg.name, { color: '#e0aaff', ignoreFront: true }); applyStatus(en, 'sunder', 2); if (++cnt >= 3) break; } }
       }
@@ -8494,18 +8843,18 @@ function updateWeapons(dt) {
     w.cdTimer = Math.max(0, (w.cdTimer || 0) - (dt * getWeaponHasteMult(w)));
     if (w.cdTimer <= 0 && hasEnemyInRange(p.x, p.y, (cfg.range || 620))) {
       w.cdTimer = Math.max(1.1, cfg.cd * (1 - s.cdr));
-      const count = w.evo6 === 'twin_singularity' ? 2 : 1;
+      const count = hasWBr(w, 'evo6', 'twin_singularity') ? 2 : 1;
       const dmg = (cfg.baseDmg + (w.lv - 1) * 6) * s.dmgMult;
       for (let i = 0; i < count; i++) {
         const _vhNear = []; forEachEnemyNear(p.x, p.y, cfg.range || 660, en => { _vhNear.push(en); }); const t = _vhNear.length ? pick(_vhNear) : findNearestEnemyGrid(p.x, p.y, 760);
-        spawnBlackHole(t ? t.x + rand(-40, 40) : p.x, t ? t.y + rand(-40, 40) : p.y, cfg.radius * s.aoeMult * (w.evo9 === 'event_horizon' ? 1.25 : 1), cfg.duration + (w.evo9 === 'event_horizon' ? 1.5 : 0), dmg * (w.evo9 === 'entropy_collapse' ? 1.35 : 1), cfg.name, w);
+        spawnBlackHole(t ? t.x + rand(-40, 40) : p.x, t ? t.y + rand(-40, 40) : p.y, cfg.radius * s.aoeMult * (hasWBr(w, 'evo9', 'event_horizon') ? 1.25 : 1), cfg.duration + (hasWBr(w, 'evo9', 'event_horizon') ? 1.5 : 0), dmg * (hasWBr(w, 'evo9', 'entropy_collapse') ? 1.35 : 1), cfg.name, w);
       }
     }
   }
 
   if (p.weapons.float_turret) {
     const w = p.weapons.float_turret, cfg = GAME_DATA.WEAPONS.float_turret;
-    const rawCap = cfg.maxTurrets + Math.floor(w.lv / 2) + s.extraSummon + (w.evo6 === 'orbital_grid' ? 2 : 0) + (w.evo9 === 'aegis_fleet' ? 2 : 0);
+    const rawCap = cfg.maxTurrets + Math.floor(w.lv / 2) + s.extraSummon + (hasWBr(w, 'evo6', 'orbital_grid') ? 2 : 0) + (hasWBr(w, 'evo9', 'aegis_fleet') ? 2 : 0);
     const cap = Math.min(8, rawCap);
     const overflowTurretMult = 1 + Math.max(0, rawCap - 8) * 0.10;
     while (state.turrets.length < cap) state.turrets.push({ angle: 0, cd: rand(0, 0.3), droneCd: 1.8, shieldCd: 4.0, x: p.x, y: p.y, r: 23 });
@@ -8514,7 +8863,7 @@ function updateWeapons(dt) {
     const _rawBeam = Math.max(0, s.tags.beamDmgPct || 0);
     const beamMult = 1 + 0.85 * (_rawBeam / (_rawBeam + 300));
     const _turretFocusAtten = cap >= 4 ? 0.42 : (cap >= 3 ? 0.62 : 0.85);
-    const dmg = (cfg.baseDmg + (w.lv - 1) * 6.5) * s.dmgMult * mechBonus * beamMult * overflowTurretMult * _turretFocusAtten * (w.evo3 === 'bastion_beam' ? 1.55 : 1) * (w.evo9 === 'siege_orbit' ? 1.6 : 1);
+    const dmg = (cfg.baseDmg + (w.lv - 1) * 6.5) * s.dmgMult * mechBonus * beamMult * overflowTurretMult * _turretFocusAtten * (hasWBr(w, 'evo3', 'bastion_beam') ? 1.55 : 1) * (hasWBr(w, 'evo9', 'siege_orbit') ? 1.6 : 1);
 
     // 召唤物碰撞体积 + 数量增加时自动扩大外圈（按最小间距 48px 分配多层同心环并做两两防重叠推开）
     w._orbitPhase = ((w._orbitPhase || 0) + 0.9 * dt) % (Math.PI * 2);
@@ -8558,32 +8907,32 @@ function updateWeapons(dt) {
 
     state.turrets.forEach((t, idx) => {
       t.cd -= dt;
-      if ((w.evo3 === 'bastion_beam' || w.evo9 === 'aegis_fleet') && !p.relics.speedDemon) { t.shieldCd -= dt; if (t.shieldCd <= 0) { t.shieldCd = 3.6; p.shield = Math.min(p.stats.maxShield, p.shield + Math.max(30, Math.round(p.stats.maxShield * 0.07))); } }
-      if (w.evo6 === 'drone_carrier' || w.evo9 === 'siege_orbit' || s.uniques.has('u_kamikaze')) {
+      if ((hasWBr(w, 'evo3', 'bastion_beam') || hasWBr(w, 'evo9', 'aegis_fleet')) && !p.relics.speedDemon) { t.shieldCd -= dt; if (t.shieldCd <= 0) { t.shieldCd = 3.6; p.shield = Math.min(p.stats.maxShield, p.shield + Math.max(30, Math.round(p.stats.maxShield * 0.07))); } }
+      if (hasWBr(w, 'evo6', 'drone_carrier') || hasWBr(w, 'evo9', 'siege_orbit') || s.uniques.has('u_kamikaze')) {
         t.droneCd -= dt;
-        if (t.droneCd <= 0 && hasEnemyInRange(t.x, t.y, cfg.range * (w.evo6 === 'laser_turret' ? 1.25 : 1))) { t.droneCd = s.uniques.has('u_kamikaze') ? 1.6 : 2.1; spawnSeekerMissile(t.x, t.y, dmg * 1.1, cfg.name, true); }
+        if (t.droneCd <= 0 && hasEnemyInRange(t.x, t.y, cfg.range * (hasWBr(w, 'evo6', 'laser_turret') ? 1.25 : 1))) { t.droneCd = s.uniques.has('u_kamikaze') ? 1.6 : 2.1; spawnSeekerMissile(t.x, t.y, dmg * 1.1, cfg.name, true); }
       }
       if (t.cd <= 0 && state.enemies.length > 0) {
-        const range = cfg.range * (1 + (s.aoeMult - 1) * 0.25) * (w.evo3 === 'cryo_turret' ? 1.20 : 1);
+        const range = cfg.range * (1 + (s.aoeMult - 1) * 0.25) * (hasWBr(w, 'evo3', 'cryo_turret') ? 1.20 : 1);
         const best = findNearestEnemyGrid(t.x, t.y, range);
         if (best) {
           t.cd = Math.max(0.12, (cfg.cd / (s.atkSpeed * (p.relics.swarmOverlord ? 1.25 : 1))) * (1 - s.cdr * 0.4));
-          const isFreezeSummon = (w.evo3 === 'cryo_turret') || (p.weapons.tesla_coil && p.weapons.tesla_coil.evo3 === 'frost_coil') || !!p.weapons.frost_nova_orb || !!p.relics.frostCore;
+          const isFreezeSummon = (hasWBr(w, 'evo3', 'cryo_turret')) || (p.weapons.tesla_coil && hasWBr(p.weapons.tesla_coil, 'evo3', 'frost_coil')) || !!p.weapons.frost_nova_orb || !!p.relics.frostCore;
           if (!hasLineOfSight(t.x, t.y, best.x, best.y)) return;
           const fa = angleTo(t.x, t.y, best.x, best.y);
           state.projectiles.push({ kind: 'summon_fx', sprKey: isFreezeSummon ? 'proj_ds_snowflake' : 'proj_ds_whale', x: t.x, y: t.y, vx: Math.cos(fa) * 680, vy: Math.sin(fa) * 680, r: 12, dmg: 0, source: cfg.name, color: isFreezeSummon ? '#7ce8ff' : '#4ea8de', life: clamp(dist(t.x, t.y, best.x, best.y) / 680, 0.08, 0.65), pierce: 0, hitSet: new Set() });
           state.beams.push({ x1: t.x, y1: t.y, x2: best.x, y2: best.y, color: isFreezeSummon ? '#7ce8ff' : cfg.color, life: 0.19, maxLife: 0.19, w: 2.2 });
           const _tOc = (t.ocTimer || 0) > 0 ? 1.20 : 1; if (t.ocTimer > 0) t.ocTimer = Math.max(0, t.ocTimer - 0.15); dealDamage(best, dmg * _tOc, cfg.name, { color: cfg.color, fromX: t.x, fromY: t.y, isSummon: true });
           if (!best.dead && (s.setCounts.mech_swarm || 0) >= 2) { applyStatus(best, 'poison', 1); applyStatus(best, 'bleed', 1); }
-          if (w.evo3 === 'bastion_beam' || s.tags.beamDmgPct > 0) applyStatus(best, 'sunder', 1);
-          if (w.evo3 === 'cryo_turret') applyStatus(best, 'freeze', 2);
-          if (w.evo3 === 'prism_refract' || w.evo9 === 'prism_fleet') fireChainLightning(best.x, best.y, dmg * 0.35, 2 + Math.floor(s.extraBounce / 2), cfg.name, '#ffd166');
-          if (w.evo6 === 'hyper_laser') { t.shots = (t.shots || 0) + 1; if (t.shots % 4 === 0) { const a = angleTo(t.x, t.y, best.x, best.y); const _rh = clipRayByObstacles(t.x, t.y, t.x + Math.cos(a)*560, t.y + Math.sin(a)*560); const ex = _rh.x, ey = _rh.y; state.beams.push({ x1: t.x, y1: t.y, x2: ex, y2: ey, color: '#ffd56b', life: 0.22, maxLife: 0.22, w: 8 }); for (const en of state.enemies) if (!en.dead && pointToSegDist(en.x, en.y, t.x, t.y, ex, ey) <= en.r + 16) { dealDamage(en, dmg * 1.4, cfg.name, { color: '#ffd56b', ignoreFront: true, isSummon: true }); applyStatus(en, 'burn', 2); applyStatus(en, 'sunder', 2); } } }
+          if (hasWBr(w, 'evo3', 'bastion_beam') || s.tags.beamDmgPct > 0) applyStatus(best, 'sunder', 1);
+          if (hasWBr(w, 'evo3', 'cryo_turret')) applyStatus(best, 'freeze', 2);
+          if (hasWBr(w, 'evo3', 'prism_refract') || hasWBr(w, 'evo9', 'prism_fleet')) fireChainLightning(best.x, best.y, dmg * 0.35, 2 + Math.floor(s.extraBounce / 2), cfg.name, '#ffd166');
+          if (hasWBr(w, 'evo6', 'hyper_laser')) { t.shots = (t.shots || 0) + 1; if (t.shots % 4 === 0) { const a = angleTo(t.x, t.y, best.x, best.y); const _rh = clipRayByObstacles(t.x, t.y, t.x + Math.cos(a)*560, t.y + Math.sin(a)*560); const ex = _rh.x, ey = _rh.y; state.beams.push({ x1: t.x, y1: t.y, x2: ex, y2: ey, color: '#ffd56b', life: 0.22, maxLife: 0.22, w: 8 }); for (const en of state.enemies) if (!en.dead && pointToSegDist(en.x, en.y, t.x, t.y, ex, ey) <= en.r + 16) { dealDamage(en, dmg * 1.4, cfg.name, { color: '#ffd56b', ignoreFront: true, isSummon: true }); applyStatus(en, 'burn', 2); applyStatus(en, 'sunder', 2); } } }
         }
       }
     });
 
-    if (w.evo6 === 'orbital_grid' && state.turrets.length >= 2) {
+    if (hasWBr(w, 'evo6', 'orbital_grid') && state.turrets.length >= 2) {
       w.gridTick = (w.gridTick || 0) - dt;
       if (w.gridTick <= 0) {
         w.gridTick = 0.25;
@@ -8600,39 +8949,39 @@ function updateWeapons(dt) {
   if (p.weapons.blood_reaver) {
     const w = p.weapons.blood_reaver, cfg = GAME_DATA.WEAPONS.blood_reaver;
     const lostRatio = p.relics.glassCannon ? 0 : clamp(1 - p.hp / Math.max(1, s.maxHp), 0, 0.85);
-    const abyssBoost = w.evo6 === 'abyss_reap' ? (1 + lostRatio) : 1;
+    const abyssBoost = hasWBr(w, 'evo6', 'abyss_reap') ? (1 + lostRatio) : 1;
     w.cdTimer = Math.max(0, (w.cdTimer || 0) - (dt * getWeaponHasteMult(w)));
     if (w.cdTimer <= 0 && hasEnemyInRange(p.x, p.y, (cfg.range || 620))) {
       w.cdTimer = (cfg.cd / (s.atkSpeed * abyssBoost)) * (1 - s.cdr * 0.45);
-      const costPct = w.evo3 === 'crimson_pact' ? 0.07 : cfg.hpCostPct;
+      const costPct = hasWBr(w, 'evo3', 'crimson_pact') ? 0.07 : cfg.hpCostPct;
       const hpCost = p.relics.glassCannon ? 0 : Math.min(Math.max(0, p.hp - 1), Math.round(p.hp * costPct));
       if (hpCost > 0) {
         p.hp -= hpCost;
-        if (w.evo6 === 'sanguine_aegis' && !p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.max(Math.round(hpCost * 2.2), Math.round(s.maxShield * 0.08)));
+        if (hasWBr(w, 'evo6', 'sanguine_aegis') && !p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.max(Math.round(hpCost * 2.2), Math.round(s.maxShield * 0.08)));
       }
       const aim = getAimAngle();
-      const rad = clampAoeRad(cfg.radius * s.aoeMult * (w.evo6 === 'abyss_reap' ? (1 + lostRatio * 0.45) : 1) * (w.evo9 === 'blood_god' ? 1.28 : 1));
-      const dmg = (cfg.baseDmg + (w.lv - 1) * 14) * s.dmgMult * (w.evo3 === 'crimson_pact' ? 1.7 : 1) * (w.evo9 === 'blood_god' ? 1.55 : 1);
+      const rad = clampAoeRad(cfg.radius * s.aoeMult * (hasWBr(w, 'evo6', 'abyss_reap') ? (1 + lostRatio * 0.45) : 1) * (hasWBr(w, 'evo9', 'blood_god') ? 1.28 : 1));
+      const dmg = (cfg.baseDmg + (w.lv - 1) * 14) * s.dmgMult * (hasWBr(w, 'evo3', 'crimson_pact') ? 1.7 : 1) * (hasWBr(w, 'evo9', 'blood_god') ? 1.55 : 1);
       if ((p.skillSpdBuff || 0) <= 0) { p.skillSpdBuff = 1.8; recalcPlayerStats(); } else { p.skillSpdBuff = Math.max(p.skillSpdBuff, 1.8); }
       state.zones.push({ kind: 'slash', style: 'blood', followPlayer: true, x: p.x, y: p.y, r: rad, ang: aim, color: cfg.color, life: 0.60, maxLife: 0.60, sweepDir: 1 });
 
       for (const e of state.enemies) {
         if (e.dead || dist(p.x, p.y, e.x, e.y) > rad + e.r) continue;
         const prevDead = e.dead;
-        dealDamage(e, dmg, cfg.name, { color: cfg.color, ignoreFront: true, forceCrit: w.evo3 === 'crimson_pact', weaponLeech: cfg.leechPct });
+        dealDamage(e, dmg, cfg.name, { color: cfg.color, ignoreFront: true, forceCrit: hasWBr(w, 'evo3', 'crimson_pact'), weaponLeech: cfg.leechPct });
         applyStatus(e, 'sunder', 1);
-        if (w.evo6 === 'sanguine_aegis') applyStatus(e, 'shock', 2);
-        if (w.evo6 === 'crimson_nova' && (e.status.burn || e.status.shock)) dealDamage(e, ((e.status.burn || 0) * 18 + (e.status.shock || 0) * 22) * s.statusMult, cfg.name, { color: '#ff9666', ignoreFront: true, isStatus: true });
-        if (w.evo6 === 'abyss_reap' && !e.dead && (e.isBoss ? ((e.shield || 0) <= 0 && e.hp / e.maxHp < 0.05) : (!e.isElite && e.hp / e.maxHp < 0.30))) dealDamage(e, e.hp + 99, cfg.name, { color: '#ff6b98', ignoreFront: true, noCrit: true });
-        if (!prevDead && e.dead && w.evo3 === 'crimson_pact') healPlayer(s.maxHp * 0.05);
+        if (hasWBr(w, 'evo6', 'sanguine_aegis')) applyStatus(e, 'shock', 2);
+        if (hasWBr(w, 'evo6', 'crimson_nova') && (e.status.burn || e.status.shock)) dealDamage(e, ((e.status.burn || 0) * 18 + (e.status.shock || 0) * 22) * s.statusMult, cfg.name, { color: '#ff9666', ignoreFront: true, isStatus: true });
+        if (hasWBr(w, 'evo6', 'abyss_reap') && !e.dead && (e.isBoss ? ((e.shield || 0) <= 0 && e.hp / e.maxHp < 0.05) : (!e.isElite && e.hp / e.maxHp < 0.30))) dealDamage(e, e.hp + 99, cfg.name, { color: '#ff6b98', ignoreFront: true, noCrit: true });
+        if (!prevDead && e.dead && hasWBr(w, 'evo3', 'crimson_pact')) healPlayer(s.maxHp * 0.05);
       }
-      if (w.evo9 === 'blood_god' && !p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.max(18, Math.round(s.maxShield * 0.06)));
-      if (w.evo9 === 'crimson_storm') { for (let k = 0; k < 8; k++) { const ba = (Math.PI * 2 * k) / 8; state.projectiles.push({ vfx: 'sword_wave', kind: 'bullet', x: p.x, y: p.y, vx: Math.cos(ba) * 640, vy: Math.sin(ba) * 640, dmg: dmg * 0.5, source: cfg.name, r: 6, color: '#ff6b98', life: 0.85, pierce: 3, hitSet: new Set(), applyBurn: true }); } }
-      if (w.evo3 === 'phantom_slash' || w.evo9 === 'soul_cleave') {
+      if (hasWBr(w, 'evo9', 'blood_god') && !p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.max(18, Math.round(s.maxShield * 0.06)));
+      if (hasWBr(w, 'evo9', 'crimson_storm')) { for (let k = 0; k < 8; k++) { const ba = (Math.PI * 2 * k) / 8; state.projectiles.push({ vfx: 'sword_wave', kind: 'bullet', x: p.x, y: p.y, vx: Math.cos(ba) * 640, vy: Math.sin(ba) * 640, dmg: dmg * 0.5, source: cfg.name, r: 6, color: '#ff6b98', life: 0.85, pierce: 3, hitSet: new Set(), applyBurn: true }); } }
+      if (hasWBr(w, 'evo3', 'phantom_slash') || hasWBr(w, 'evo9', 'soul_cleave')) {
         state.zones.push({ kind: 'slash', style: 'blood', followPlayer: true, x: p.x, y: p.y, r: rad * 1.25, ang: aim + Math.PI, color: '#ff758f', life: 0.60, maxLife: 0.60, sweepDir: -1 });
         for (const en of state.enemies) if (!en.dead && dist(p.x, p.y, en.x, en.y) <= rad * 1.25 + en.r) { dealDamage(en, dmg * 0.65, cfg.name, { color: '#ff758f', ignoreFront: true }); applyStatus(en, 'sunder', 1); }
       }
-      if (w.evo3 === 'blood_wave') {
+      if (hasWBr(w, 'evo3', 'blood_wave')) {
         const cnt = 3 + s.tags.projCount;
         for (let i = 0; i < cnt; i++) {
           const a = aim + (i - (cnt - 1) / 2) * 0.22;
@@ -8647,10 +8996,10 @@ function updateWeapons(dt) {
     w.cdTimer = Math.max(0, (w.cdTimer || 0) - (dt * getWeaponHasteMult(w)));
     if (w.cdTimer <= 0 && hasEnemyInRange(p.x, p.y, (cfg.range || 620))) {
       w.cdTimer = Math.max(0.14, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.5));
-      const baseB = cfg.bounces + Math.floor(w.lv / 2) + s.extraBounce + (w.evo6 === 'orbital_prism' ? 4 : 0) + (w.evo9 === 'mirror_labyrinth' ? 5 : 0);
-      const bounces = w.evo3 === 'focus_burn' ? Math.max(2, Math.floor(baseB * 0.5)) : baseB;
+      const baseB = cfg.bounces + Math.floor(w.lv / 2) + s.extraBounce + (hasWBr(w, 'evo6', 'orbital_prism') ? 4 : 0) + (hasWBr(w, 'evo9', 'mirror_labyrinth') ? 5 : 0);
+      const bounces = hasWBr(w, 'evo3', 'focus_burn') ? Math.max(2, Math.floor(baseB * 0.5)) : baseB;
       const _plBeam = Math.max(0, s.tags.beamDmgPct || 0);
-      const dmg = (cfg.baseDmg + (w.lv - 1) * 9) * 1.45 * s.dmgMult * (1 + 0.85 * (_plBeam / (_plBeam + 300))) * (w.evo9 === 'solar_annihilate' ? 1.45 : 1);
+      const dmg = (cfg.baseDmg + (w.lv - 1) * 9) * 1.45 * s.dmgMult * (1 + 0.85 * (_plBeam / (_plBeam + 300))) * (hasWBr(w, 'evo9', 'solar_annihilate') ? 1.45 : 1);
       firePrismLaser(p.x, p.y, dmg, bounces, w, false);
     }
   }
@@ -8661,27 +9010,27 @@ function updateWeapons(dt) {
     const w = p.weapons.frost_nova_orb, cfg = GAME_DATA.WEAPONS.frost_nova_orb;
     w.cdTimer = Math.max(0, (w.cdTimer || 0) - (dt * getWeaponHasteMult(w)));
     if (w.cdTimer <= 0 && hasEnemyInRange(p.x, p.y, Math.max(cfg.range || 240, cfg.radius || 240))) {
-      w.cdTimer = Math.max(0.55, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.5) * (w.evo6 === 'absolute_zero' ? 0.7 : 1));
+      w.cdTimer = Math.max(0.55, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.5) * (hasWBr(w, 'evo6', 'absolute_zero') ? 0.7 : 1));
       w.casts = (w.casts || 0) + 1;
-      const rad = cfg.radius * s.aoeMult * (w.evo3 === 'glacier_shield' ? 1.18 : 1) * (w.evo9 === 'arctic_nova' ? 1.35 : 1);
-      const dmg = (cfg.baseDmg + (w.lv - 1) * 9) * s.dmgMult * (w.evo6 === 'blizzard_ring' ? 1.45 : 1) * (w.evo9 === 'frost_monarch' ? 1.75 : 1);
-      if (w.evo3 === 'glacier_shield' && !p.relics.speedDemon) p.shield = Math.min(p.stats.maxShield, p.shield + Math.max(25, Math.round(p.stats.maxShield * 0.08)));
-      if (w.evo6 === 'cryo_aegis') {
+      const rad = cfg.radius * s.aoeMult * (hasWBr(w, 'evo3', 'glacier_shield') ? 1.18 : 1) * (hasWBr(w, 'evo9', 'arctic_nova') ? 1.35 : 1);
+      const dmg = (cfg.baseDmg + (w.lv - 1) * 9) * s.dmgMult * (hasWBr(w, 'evo6', 'blizzard_ring') ? 1.45 : 1) * (hasWBr(w, 'evo9', 'frost_monarch') ? 1.75 : 1);
+      if (hasWBr(w, 'evo3', 'glacier_shield') && !p.relics.speedDemon) p.shield = Math.min(p.stats.maxShield, p.shield + Math.max(25, Math.round(p.stats.maxShield * 0.08)));
+      if (hasWBr(w, 'evo6', 'cryo_aegis')) {
         const before = state.enemyBullets.length;
         clearEnemyBulletsNear(p.x, p.y, rad);
         if (!p.relics.speedDemon) p.shield = Math.min(p.stats.maxShield, p.shield + (before - state.enemyBullets.length) * Math.max(6, Math.round(p.stats.maxShield * 0.015)));
       }
-      const freezeStacks = w.evo9 === 'arctic_nova' ? 5 : (w.evo3 === 'permafrost' ? 3 : 2);
+      const freezeStacks = hasWBr(w, 'evo9', 'arctic_nova') ? 5 : (hasWBr(w, 'evo3', 'permafrost') ? 3 : 2);
       aoeDamage(p.x, p.y, rad, dmg, cfg.name, cfg.color, 'freeze', freezeStacks);
-      if (w.evo6 === 'blizzard_ring' && state.zones.length < 84) state.zones.push({ kind: 'ring', spr: 'vfx_p_blizzard_ring', x: p.x, y: p.y, r: clampAoeRad(rad), color: '#a5f3fc', elem: 'freeze', life: 0.52, maxLife: 0.52 });
-      if (w.evo6 === 'absolute_zero') aoeStatus(p.x, p.y, rad, 'sunder', 2);
-      if (w.evo3 === 'ice_shards') {
+      if (hasWBr(w, 'evo6', 'blizzard_ring') && state.zones.length < 84) state.zones.push({ kind: 'ring', spr: 'vfx_p_blizzard_ring', x: p.x, y: p.y, r: clampAoeRad(rad), color: '#a5f3fc', elem: 'freeze', life: 0.52, maxLife: 0.52 });
+      if (hasWBr(w, 'evo6', 'absolute_zero')) aoeStatus(p.x, p.y, rad, 'sunder', 2);
+      if (hasWBr(w, 'evo3', 'ice_shards')) {
         for (let k = 0; k < 6; k++) {
           const a = (Math.PI * 2 * k) / 6;
           state.projectiles.push({ vfx: 'ice_shard', kind: 'bullet', x: p.x, y: p.y, vx: Math.cos(a) * 680, vy: Math.sin(a) * 680, dmg: dmg * 0.55, source: cfg.name, r: 5, color: '#7ce8ff', life: 0.85, pierce: 2, hitSet: new Set() });
         }
       }
-      if (w.evo9 === 'shatter_storm') fireChainLightning(p.x, p.y, dmg * 0.85, 5 + s.extraBounce, cfg.name, '#7ce8ff');
+      if (hasWBr(w, 'evo9', 'shatter_storm')) fireChainLightning(p.x, p.y, dmg * 0.85, 5 + s.extraBounce, cfg.name, '#7ce8ff');
     }
   }
 
@@ -8692,15 +9041,15 @@ function updateWeapons(dt) {
     if (w.cdTimer <= 0 && hasEnemyInRange(p.x, p.y, (cfg.range || 620))) {
       w.cdTimer = (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.45);
       const aim = getAimAngle();
-      const cnt = cfg.count + Math.floor((w.lv - 1) / 3) + s.tags.projCount + (w.evo3 === 'venom_fan' ? 2 : 0) + (w.evo9 === 'bio_cataclysm' ? 3 : 0);
-      const dmg = (cfg.baseDmg + (w.lv - 1) * 7.5) * s.dmgMult * (w.evo3 === 'toxic_burst' ? 1.35 : 1);
+      const cnt = cfg.count + Math.floor((w.lv - 1) / 3) + s.tags.projCount + (hasWBr(w, 'evo3', 'venom_fan') ? 2 : 0) + (hasWBr(w, 'evo9', 'bio_cataclysm') ? 3 : 0);
+      const dmg = (cfg.baseDmg + (w.lv - 1) * 7.5) * s.dmgMult * (hasWBr(w, 'evo3', 'toxic_burst') ? 1.35 : 1);
       if (_countZoneKind('muzzle_blast') < 6) state.zones.push({ kind: 'muzzle_blast', x: p.x, y: p.y, r: 30, ang: aim, spread: 0.42, color: cfg.color, life: 0.24, maxLife: 0.24 });
       for (let i = 0; i < cnt; i++) {
         const a = aim + (i - (cnt - 1) / 2) * 0.16;
         state.projectiles.push({
           kind: 'bullet', vfx: 'venom', x: p.x, y: p.y, vx: Math.cos(a) * cfg.speed, vy: Math.sin(a) * cfg.speed,
-          dmg, source: cfg.name, r: w.evo9 === 'viper_king' ? 11.5 : 8.5, color: cfg.color,
-          life: 1.15, pierce: cfg.pierce + (w.evo9 === 'viper_king' ? 4 : 0), hitSet: new Set(), weaponState: w, applyPoison: true
+          dmg, source: cfg.name, r: hasWBr(w, 'evo9', 'viper_king') ? 11.5 : 8.5, color: cfg.color,
+          life: 1.15, pierce: cfg.pierce + (hasWBr(w, 'evo9', 'viper_king') ? 4 : 0), hitSet: new Set(), weaponState: w, applyPoison: true
         });
       }
     }
@@ -8714,29 +9063,29 @@ function updateWeapons(dt) {
     w.cdTimer = Math.max(0, (w.cdTimer || 0) - (dt * getWeaponHasteMult(w)));
     if (w.cdTimer <= 0 && hasTargetInRange(cfg.range)) {
       if ((p.skillSpdBuff || 0) <= 0) { p.skillSpdBuff = 2.0; recalcPlayerStats(); } else { p.skillSpdBuff = Math.max(p.skillSpdBuff, 2.0); }
-      w.cdTimer = Math.max(0.18, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.45) * (w.evo3 === 'twin_lance' ? 0.85 : 1) * (w.evo9 === 'lance_rain' ? 0.70 : 1));
+      w.cdTimer = Math.max(0.18, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.45) * (hasWBr(w, 'evo3', 'twin_lance') ? 0.85 : 1) * (hasWBr(w, 'evo9', 'lance_rain') ? 0.70 : 1));
       const aim = getAimAngle(cfg.range);
-      const cnt = cfg.count + Math.floor((w.lv - 1) / 4) + (w.evo3 === 'twin_lance' ? 1 : 0) + (w.evo9 === 'lance_rain' ? 4 : 0);
-      const dmg = (cfg.baseDmg + (w.lv - 1) * 11) * s.dmgMult * (1 + (s.tags.beamDmgPct || 0) / 100) * (w.evo9 === 'omega_lance' ? 2.0 : 1);
+      const cnt = cfg.count + Math.floor((w.lv - 1) / 4) + (hasWBr(w, 'evo3', 'twin_lance') ? 1 : 0) + (hasWBr(w, 'evo9', 'lance_rain') ? 4 : 0);
+      const dmg = (cfg.baseDmg + (w.lv - 1) * 11) * s.dmgMult * (1 + (s.tags.beamDmgPct || 0) / 100) * (hasWBr(w, 'evo9', 'omega_lance') ? 2.0 : 1);
       const life = cfg.range / cfg.speed;
-      const lCol = w.evo6 === 'frost_lance' ? '#7ce8ff' : cfg.color;
+      const lCol = hasWBr(w, 'evo6', 'frost_lance') ? '#7ce8ff' : cfg.color;
       for (let i = 0; i < cnt; i++) {
         const a = aim + (i - (cnt - 1) / 2) * 0.12;
         state.projectiles.push({
           kind: 'bullet', vfx: 'lance', x: p.x, y: p.y, vx: Math.cos(a) * cfg.speed, vy: Math.sin(a) * cfg.speed,
-          dmg, source: cfg.name, r: w.evo6 === 'frost_lance' ? 11 : 8.5, color: lCol, life,
-          pierce: cfg.pierce + (w.evo6 === 'void_pierce' ? 4 : 0) + (s.pCombos.has('pc_kinetic_storm') ? 1 : 0),
-          hitSet: new Set(), weaponState: w, forceCrit: w.evo9 === 'omega_lance', applyFreeze: w.evo6 === 'frost_lance'
+          dmg, source: cfg.name, r: hasWBr(w, 'evo6', 'frost_lance') ? 11 : 8.5, color: lCol, life,
+          pierce: cfg.pierce + (hasWBr(w, 'evo6', 'void_pierce') ? 4 : 0) + (s.pCombos.has('pc_kinetic_storm') ? 1 : 0),
+          hitSet: new Set(), weaponState: w, forceCrit: hasWBr(w, 'evo9', 'omega_lance'), applyFreeze: hasWBr(w, 'evo6', 'frost_lance')
         });
         const _rl = clipRayByObstacles(p.x, p.y, p.x + Math.cos(a) * cfg.range, p.y + Math.sin(a) * cfg.range);
         state.beams.push({ x1: p.x, y1: p.y, x2: _rl.x, y2: _rl.y, color: lCol, life: 0.22, maxLife: 0.22, w: 6 });
         if (_countZoneKind('muzzle_blast') < 6) state.zones.push({ kind: 'muzzle_blast', vfxKey: 'vfx_p_rail_pierce', x: p.x, y: p.y, r: 62, ang: a, spread: 0.35, color: lCol, life: 0.20, maxLife: 0.20 });
       }
-      if (w.evo3 === 'chrono_aegis') {
+      if (hasWBr(w, 'evo3', 'chrono_aegis')) {
         if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.04));
         p.dashTimer = Math.max(0, p.dashTimer - 0.25);
       }
-      if (w.evo9 === 'time_reap_lance' && !p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.08));
+      if (hasWBr(w, 'evo9', 'time_reap_lance') && !p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.08));
       emitTrigger('onAttack', { weapon: cfg.id });
     }
   }
@@ -8746,26 +9095,26 @@ function updateWeapons(dt) {
     const w = p.weapons.gravity_mortar, cfg = GAME_DATA.WEAPONS.gravity_mortar;
     w.cdTimer = Math.max(0, (w.cdTimer || 0) - (dt * getWeaponHasteMult(w)));
     if (w.cdTimer <= 0 && hasTargetInRange(cfg.range)) {
-      w.cdTimer = Math.max(0.35, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.50) * (w.evo6 === 'rapid_barrage' ? 0.70 : 1));
+      w.cdTimer = Math.max(0.35, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.50) * (hasWBr(w, 'evo6', 'rapid_barrage') ? 0.70 : 1));
       const inRange = _queryBuf; inRange.length = 0; const _mr2 = cfg.range * cfg.range; forEachEnemyNear(p.x, p.y, cfg.range, e => { const dx = e.x - p.x, dy = e.y - p.y; if (dx * dx + dy * dy <= _mr2) inRange.push(e); });
-      const shots = (w.evo9 === 'skyfall_salvo' ? 4 : 1) + (w.evo3 === 'cluster_shell' ? 2 : 0);
-      const rad = cfg.radius * s.aoeMult * (w.evo3 === 'thermite_shell' ? 1.2 : 1) * (w.evo9 === 'orbital_nuke' ? 1.40 : 1);
-      const dmg = (cfg.baseDmg + (w.lv - 1) * 14) * s.dmgMult * (w.evo6 === 'rapid_barrage' ? 1.35 : 1) * (w.evo9 === 'orbital_nuke' ? 1.95 : 1);
+      const shots = (hasWBr(w, 'evo9', 'skyfall_salvo') ? 4 : 1) + (hasWBr(w, 'evo3', 'cluster_shell') ? 2 : 0);
+      const rad = cfg.radius * s.aoeMult * (hasWBr(w, 'evo3', 'thermite_shell') ? 1.2 : 1) * (hasWBr(w, 'evo9', 'orbital_nuke') ? 1.40 : 1);
+      const dmg = (cfg.baseDmg + (w.lv - 1) * 14) * s.dmgMult * (hasWBr(w, 'evo6', 'rapid_barrage') ? 1.35 : 1) * (hasWBr(w, 'evo9', 'orbital_nuke') ? 1.95 : 1);
       for (let i = 0; i < shots; i++) {
         const t = inRange.length ? pick(inRange) : null;
         if (!t) break;
         const tx = t.x + (i > 0 ? rand(-70, 70) : 0), ty = t.y + (i > 0 ? rand(-70, 70) : 0);
-        state.beams.push({ x1: tx - 42, y1: ty - 420, x2: tx, y2: ty, color: cfg.color, life: 0.24, maxLife: 0.24, w: w.evo9 === 'orbital_nuke' ? 16 : 9 });
+        state.beams.push({ x1: tx - 42, y1: ty - 420, x2: tx, y2: ty, color: cfg.color, life: 0.24, maxLife: 0.24, w: hasWBr(w, 'evo9', 'orbital_nuke') ? 16 : 9 });
         if (state.zones.length < 84) state.zones.push({ kind: 'ring', spr: 'vfx_p_mortar_shell', x: tx, y: ty, r: clampAoeRad(rad), color: cfg.color, life: 0.48, maxLife: 0.48 });
-        aoeDamage(tx, ty, rad, dmg, cfg.name, cfg.color, 'burn', w.evo3 === 'thermite_shell' ? 3 : 2);
-        if (w.evo9 === 'orbital_nuke' && state.zones.length < 78) {
+        aoeDamage(tx, ty, rad, dmg, cfg.name, cfg.color, 'burn', hasWBr(w, 'evo3', 'thermite_shell') ? 3 : 2);
+        if (hasWBr(w, 'evo9', 'orbital_nuke') && state.zones.length < 78) {
           state.zones.push({ kind: 'friendly_fire', x: tx, y: ty, r: rad * 0.78, color: '#ff9666', life: 3.4, maxLife: 3.4, tick: 0.1, dmg: dmg * 0.36, source: cfg.name });
         }
-        if (w.evo3 === 'gravity_well') spawnBlackHole(tx, ty, rad * 0.72, 2.2, dmg * 0.28, cfg.name);
-        if (w.evo6 === 'quake_mortar') aoeStatus(tx, ty, rad, 'sunder', 2);
-        if (w.evo6 === 'plasma_mortar') { aoeStatus(tx, ty, rad, 'shock', 2); fireChainLightning(tx, ty, dmg * 0.45, 3 + s.extraBounce, cfg.name, '#7dd3fc'); }
+        if (hasWBr(w, 'evo3', 'gravity_well')) spawnBlackHole(tx, ty, rad * 0.72, 2.2, dmg * 0.28, cfg.name);
+        if (hasWBr(w, 'evo6', 'quake_mortar')) aoeStatus(tx, ty, rad, 'sunder', 2);
+        if (hasWBr(w, 'evo6', 'plasma_mortar')) { aoeStatus(tx, ty, rad, 'shock', 2); fireChainLightning(tx, ty, dmg * 0.45, 3 + s.extraBounce, cfg.name, '#7dd3fc'); }
       }
-      if (w.evo9 === 'bastion_barrage') {
+      if (hasWBr(w, 'evo9', 'bastion_barrage')) {
         clearEnemyBulletsNear(p.x, p.y, 200);
         if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.10));
       }
@@ -8778,22 +9127,22 @@ function updateWeapons(dt) {
     const w = p.weapons.phantom_chakram, cfg = GAME_DATA.WEAPONS.phantom_chakram;
     w.cdTimer = Math.max(0, (w.cdTimer || 0) - (dt * getWeaponHasteMult(w)));
     if (w.cdTimer <= 0 && hasTargetInRange(cfg.range)) {
-      w.cdTimer = Math.max(0.18, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.45) * (w.evo9 === 'aegis_chakram' ? 0.75 : 1));
+      w.cdTimer = Math.max(0.18, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.45) * (hasWBr(w, 'evo9', 'aegis_chakram') ? 0.75 : 1));
       const aim = getAimAngle();
-      const cnt = cfg.count + Math.floor((w.lv - 1) / 3) + (w.evo3 === 'tri_chakram' ? 2 : 0) + (w.evo9 === 'omega_chakram' ? 4 : 0);
-      const dmg = (cfg.baseDmg + (w.lv - 1) * 9.5) * s.dmgMult * (w.evo3 === 'bleed_edge' ? 1.30 : 1) * (w.evo9 === 'omega_chakram' ? 1.85 : 1);
-      const spd = cfg.speed * (w.evo3 === 'tri_chakram' ? 1.2 : 1);
-      const life = (cfg.range / spd) * (w.evo6 === 'hyper_bounce' ? 1.45 : 1.15);
+      const cnt = cfg.count + Math.floor((w.lv - 1) / 3) + (hasWBr(w, 'evo3', 'tri_chakram') ? 2 : 0) + (hasWBr(w, 'evo9', 'omega_chakram') ? 4 : 0);
+      const dmg = (cfg.baseDmg + (w.lv - 1) * 9.5) * s.dmgMult * (hasWBr(w, 'evo3', 'bleed_edge') ? 1.30 : 1) * (hasWBr(w, 'evo9', 'omega_chakram') ? 1.85 : 1);
+      const spd = cfg.speed * (hasWBr(w, 'evo3', 'tri_chakram') ? 1.2 : 1);
+      const life = (cfg.range / spd) * (hasWBr(w, 'evo6', 'hyper_bounce') ? 1.45 : 1.15);
       for (let i = 0; i < cnt; i++) {
         const a = aim + (i - (cnt - 1) / 2) * 0.24;
         state.projectiles.push({
           kind: 'seeker', vfx: 'chakram', x: p.x, y: p.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, speed: spd,
-          dmg, source: cfg.name, r: w.evo9 === 'omega_chakram' ? 12 : 9, color: w.evo6 === 'frost_chakram' ? '#7ce8ff' : cfg.color,
-          life, pierce: cfg.pierce + (w.evo6 === 'hyper_bounce' ? 5 : 0), hitSet: new Set(), weaponState: w,
-          applyFreeze: w.evo6 === 'frost_chakram'
+          dmg, source: cfg.name, r: hasWBr(w, 'evo9', 'omega_chakram') ? 12 : 9, color: hasWBr(w, 'evo6', 'frost_chakram') ? '#7ce8ff' : cfg.color,
+          life, pierce: cfg.pierce + (hasWBr(w, 'evo6', 'hyper_bounce') ? 5 : 0), hitSet: new Set(), weaponState: w,
+          applyFreeze: hasWBr(w, 'evo6', 'frost_chakram')
         });
       }
-      if (w.evo9 === 'aegis_chakram') {
+      if (hasWBr(w, 'evo9', 'aegis_chakram')) {
         clearEnemyBulletsNear(p.x, p.y, 180);
         if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.08));
       }
@@ -8806,23 +9155,23 @@ function updateWeapons(dt) {
     const w = p.weapons.nova_shotgun, cfg = GAME_DATA.WEAPONS.nova_shotgun;
     w.cdTimer = Math.max(0, (w.cdTimer || 0) - (dt * getWeaponHasteMult(w)));
     if (w.cdTimer <= 0 && hasTargetInRange(cfg.range)) {
-      w.cdTimer = Math.max(0.20, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.45) * (w.evo6 === 'auto_loader' ? 0.72 : 1));
+      w.cdTimer = Math.max(0.20, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.45) * (hasWBr(w, 'evo6', 'auto_loader') ? 0.72 : 1));
       const aim = getAimAngle();
-      const cnt = cfg.count + Math.floor((w.lv - 1) / 2) + s.tags.projCount + (w.evo3 === 'wide_barrage' ? 4 : 0) + (w.evo9 === 'omega_hellfire' ? 6 : 0);
-      const dmg = (cfg.baseDmg + (w.lv - 1) * 7.5) * s.dmgMult * (w.evo3 === 'heavy_buckshot' ? 1.55 : 1) * (w.evo9 === 'omega_hellfire' ? 1.80 : (w.evo9 === 'vamp_buckshot' ? 1.45 : 1));
+      const cnt = cfg.count + Math.floor((w.lv - 1) / 2) + s.tags.projCount + (hasWBr(w, 'evo3', 'wide_barrage') ? 4 : 0) + (hasWBr(w, 'evo9', 'omega_hellfire') ? 6 : 0);
+      const dmg = (cfg.baseDmg + (w.lv - 1) * 7.5) * s.dmgMult * (hasWBr(w, 'evo3', 'heavy_buckshot') ? 1.55 : 1) * (hasWBr(w, 'evo9', 'omega_hellfire') ? 1.80 : (hasWBr(w, 'evo9', 'vamp_buckshot') ? 1.45 : 1));
       const life = cfg.range / cfg.speed;
-      const sCol = w.evo3 === 'cryo_buckshot' ? '#7ce8ff' : cfg.color;
+      const sCol = hasWBr(w, 'evo3', 'cryo_buckshot') ? '#7ce8ff' : cfg.color;
       if (_countZoneKind('muzzle_blast') < 6) state.zones.push({ kind: 'muzzle_blast', x: p.x, y: p.y, r: 84, ang: aim, spread: Math.min(0.75, 0.28 + cnt * 0.045), color: sCol, life: 0.24, maxLife: 0.24 });
       for (let i = 0; i < cnt; i++) {
         const a = aim + (i - (cnt - 1) / 2) * 0.085 + rand(-0.02, 0.02);
         state.projectiles.push({
           kind: 'bullet', vfx: 'shotgun', x: p.x, y: p.y, vx: Math.cos(a) * cfg.speed, vy: Math.sin(a) * cfg.speed,
           dmg, source: cfg.name, r: 7.5, color: sCol, life,
-          pierce: cfg.pierce + (w.evo3 === 'heavy_buckshot' ? 2 : 0) + (w.evo9 === 'vamp_buckshot' ? 3 : 0) + (s.pCombos.has('pc_kinetic_storm') ? 1 : 0),
-          hitSet: new Set(), weaponState: w, applyFreeze: w.evo3 === 'cryo_buckshot'
+          pierce: cfg.pierce + (hasWBr(w, 'evo3', 'heavy_buckshot') ? 2 : 0) + (hasWBr(w, 'evo9', 'vamp_buckshot') ? 3 : 0) + (s.pCombos.has('pc_kinetic_storm') ? 1 : 0),
+          hitSet: new Set(), weaponState: w, applyFreeze: hasWBr(w, 'evo3', 'cryo_buckshot')
         });
       }
-      if (w.evo9 === 'shatter_blast') {
+      if (hasWBr(w, 'evo9', 'shatter_blast')) {
         clearEnemyBulletsNear(p.x, p.y, 200);
         if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.06));
       }
@@ -8835,24 +9184,24 @@ function updateWeapons(dt) {
     const w = p.weapons.rail_sniper, cfg = GAME_DATA.WEAPONS.rail_sniper;
     w.cdTimer = Math.max(0, (w.cdTimer || 0) - (dt * getWeaponHasteMult(w)));
     if (w.cdTimer <= 0 && hasTargetInRange(cfg.range)) {
-      w.cdTimer = Math.max(0.24, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.45) * (w.evo6 === 'overclock_mag' ? 0.72 : 1));
+      w.cdTimer = Math.max(0.24, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.45) * (hasWBr(w, 'evo6', 'overclock_mag') ? 0.72 : 1));
       const aim = getAimAngle(cfg.range);
-      const cnt = cfg.count + (w.evo3 === 'twin_rail' ? 1 : 0) + (w.evo9 === 'triple_rail' ? 2 : 0);
-      const dmg = (cfg.baseDmg + (w.lv - 1) * 16) * 1.35 * s.dmgMult * (1 + (s.tags.beamDmgPct || 0) / 100) * (w.evo9 === 'omega_sniper' ? 2.1 : 1);
+      const cnt = cfg.count + (hasWBr(w, 'evo3', 'twin_rail') ? 1 : 0) + (hasWBr(w, 'evo9', 'triple_rail') ? 2 : 0);
+      const dmg = (cfg.baseDmg + (w.lv - 1) * 16) * 1.35 * s.dmgMult * (1 + (s.tags.beamDmgPct || 0) / 100) * (hasWBr(w, 'evo9', 'omega_sniper') ? 2.1 : 1);
       const life = cfg.range / cfg.speed;
-      const rCol = w.evo3 === 'cryo_rail' ? '#7ce8ff' : cfg.color;
+      const rCol = hasWBr(w, 'evo3', 'cryo_rail') ? '#7ce8ff' : cfg.color;
       for (let i = 0; i < cnt; i++) {
         const a = aim + (i - (cnt - 1) / 2) * 0.06;
-        state.projectiles.push({ kind: 'bullet', vfx: 'sniper', x: p.x, y: p.y, vx: Math.cos(a) * cfg.speed, vy: Math.sin(a) * cfg.speed, dmg, source: cfg.name, r: 8, color: rCol, life, pierce: cfg.pierce + (w.evo6 === 'overclock_mag' ? 4 : 0), hitSet: new Set(), weaponState: w, forceCrit: w.evo9 === 'omega_sniper', applyFreeze: w.evo3 === 'cryo_rail' });
+        state.projectiles.push({ kind: 'bullet', vfx: 'sniper', x: p.x, y: p.y, vx: Math.cos(a) * cfg.speed, vy: Math.sin(a) * cfg.speed, dmg, source: cfg.name, r: 8, color: rCol, life, pierce: cfg.pierce + (hasWBr(w, 'evo6', 'overclock_mag') ? 4 : 0), hitSet: new Set(), weaponState: w, forceCrit: hasWBr(w, 'evo9', 'omega_sniper'), applyFreeze: hasWBr(w, 'evo3', 'cryo_rail') });
         const _rs = clipRayByObstacles(p.x, p.y, p.x + Math.cos(a) * cfg.range, p.y + Math.sin(a) * cfg.range);
         state.beams.push({ x1: p.x, y1: p.y, x2: _rs.x, y2: _rs.y, color: rCol, life: 0.48, maxLife: 0.48, w: 11, railRings: true });
       }
-      if (w.evo3 === 'cryo_rail') p.dashTimer = Math.max(0, p.dashTimer - 0.30);
-      if (w.evo6 === 'sniper_aegis') {
+      if (hasWBr(w, 'evo3', 'cryo_rail')) p.dashTimer = Math.max(0, p.dashTimer - 0.30);
+      if (hasWBr(w, 'evo6', 'sniper_aegis')) {
         clearEnemyBulletsNear(p.x, p.y, 150);
         if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.06));
       }
-      if (w.evo9 === 'triple_rail') fireChainLightning(p.x, p.y, dmg * 0.6, 4 + s.extraBounce, cfg.name, cfg.color);
+      if (hasWBr(w, 'evo9', 'triple_rail')) fireChainLightning(p.x, p.y, dmg * 0.6, 4 + s.extraBounce, cfg.name, cfg.color);
       emitTrigger('onAttack', { weapon: cfg.id });
     }
   }
@@ -8861,19 +9210,19 @@ function updateWeapons(dt) {
   if (p.weapons.flame_thrower) {
     const w = p.weapons.flame_thrower, cfg = GAME_DATA.WEAPONS.flame_thrower;
     w.cdTimer = Math.max(0, (w.cdTimer || 0) - (dt * getWeaponHasteMult(w)));
-    const rng = cfg.range * (w.evo6 === 'blue_flame' ? 1.25 : 1) * (w.evo9 === 'solar_flare' ? 1.40 : 1);
+    const rng = cfg.range * (hasWBr(w, 'evo6', 'blue_flame') ? 1.25 : 1) * (hasWBr(w, 'evo9', 'solar_flare') ? 1.40 : 1);
     if (w.cdTimer <= 0 && hasTargetInRange(rng)) {
-      const cdVal = Math.max(0.10, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.35) * (w.evo9 === 'solar_flare' ? 0.75 : 1));
+      const cdVal = Math.max(0.10, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.35) * (hasWBr(w, 'evo9', 'solar_flare') ? 0.75 : 1));
       w.cdTimer = cdVal;
       w.casts = (w.casts || 0) + 1;
       const aim = getAimAngle();
-      const cnt = cfg.count + Math.floor((w.lv - 1) / 3) + (w.evo3 === 'wide_flame' ? 3 : 0) + (w.evo9 === 'dragon_storm' ? 3 : 0);
-      const dmg = (cfg.baseDmg + (w.lv - 1) * 5.5) * s.dmgMult * (w.evo3 === 'napalm_jet' ? 1.40 : 1) * (w.evo9 === 'omega_inferno' ? 1.85 : 1);
-      const fCol = w.evo6 === 'blue_flame' ? '#38b6ff' : (w.evo3 === 'toxic_flame' ? '#8be87a' : cfg.color);
-      const fPal = w.evo6 === 'blue_flame' ? 'blue' : (w.evo3 === 'toxic_flame' ? 'toxic' : 'inferno');
-      const halfSpread = Math.min(0.68, 0.30 + Math.min(cnt, 10) * 0.036 + (w.evo3 === 'wide_flame' ? 0.14 : 0));
-      const burnStacks = w.evo3 === 'napalm_jet' ? 2 : 1;
-      const maxHits = 12 + (cfg.pierce + (w.evo9 === 'omega_inferno' ? 4 : 0)) * 2;
+      const cnt = cfg.count + Math.floor((w.lv - 1) / 3) + (hasWBr(w, 'evo3', 'wide_flame') ? 3 : 0) + (hasWBr(w, 'evo9', 'dragon_storm') ? 3 : 0);
+      const dmg = (cfg.baseDmg + (w.lv - 1) * 5.5) * s.dmgMult * (hasWBr(w, 'evo3', 'napalm_jet') ? 1.40 : 1) * (hasWBr(w, 'evo9', 'omega_inferno') ? 1.85 : 1);
+      const fCol = hasWBr(w, 'evo6', 'blue_flame') ? '#38b6ff' : (hasWBr(w, 'evo3', 'toxic_flame') ? '#8be87a' : cfg.color);
+      const fPal = hasWBr(w, 'evo6', 'blue_flame') ? 'blue' : (hasWBr(w, 'evo3', 'toxic_flame') ? 'toxic' : 'inferno');
+      const halfSpread = Math.min(0.68, 0.30 + Math.min(cnt, 10) * 0.036 + (hasWBr(w, 'evo3', 'wide_flame') ? 0.14 : 0));
+      const burnStacks = hasWBr(w, 'evo3', 'napalm_jet') ? 2 : 1;
+      const maxHits = 12 + (cfg.pierce + (hasWBr(w, 'evo9', 'omega_inferno') ? 4 : 0)) * 2;
       const jetDur = Math.max(cdVal * 1.65, 0.38);
 
       const applyConeHit = (coneAng, coneHalf, coneRng, perHitDmg) => {
@@ -8890,14 +9239,14 @@ function updateWeapons(dt) {
           if (Math.abs(diff) <= coneHalf + angPad) {
             dealDamage(e, perHitDmg, cfg.name, { color: fCol, fromX: p.x, fromY: p.y });
             applyStatus(e, 'burn', burnStacks);
-            if (w.evo6 === 'blue_flame' || w.evo9 === 'omega_inferno') applyStatus(e, 'sunder', 1);
-            if (w.evo3 === 'toxic_flame') applyStatus(e, 'poison', 2);
+            if (hasWBr(w, 'evo6', 'blue_flame') || hasWBr(w, 'evo9', 'omega_inferno')) applyStatus(e, 'sunder', 1);
+            if (hasWBr(w, 'evo3', 'toxic_flame')) applyStatus(e, 'poison', 2);
             if (++hits >= maxHits) return false;
           }
         });
       };
 
-      if (w.evo9 === 'dragon_storm') {
+      if (hasWBr(w, 'evo9', 'dragon_storm')) {
         const jetCount = 6;
         const baseA = state.time * 1.6;
         for (let k = 0; k < jetCount; k++) {
@@ -8931,16 +9280,16 @@ function updateWeapons(dt) {
           }
         }
       }
-      if (w.evo6 === 'inferno_ring' && w.casts % 8 === 0) aoeDamage(p.x, p.y, 190 * s.aoeMult, dmg * 2.4, cfg.name, '#ff9666', 'burn', 3);
-      if (w.evo6 === 'flame_aegis' && w.casts % 6 === 0) {
+      if (hasWBr(w, 'evo6', 'inferno_ring') && w.casts % 8 === 0) aoeDamage(p.x, p.y, 190 * s.aoeMult, dmg * 2.4, cfg.name, '#ff9666', 'burn', 3);
+      if (hasWBr(w, 'evo6', 'flame_aegis') && w.casts % 6 === 0) {
         clearEnemyBulletsNear(p.x, p.y, 160);
         if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.05));
       }
-      if (w.evo9 === 'solar_flare' && w.casts % 5 === 0) {
+      if (hasWBr(w, 'evo9', 'solar_flare') && w.casts % 5 === 0) {
         aoeDamage(p.x, p.y, 240 * s.aoeMult, dmg * 2.8, cfg.name, '#ff9f1c', 'burn', 3);
         aoeStatus(p.x, p.y, 240 * s.aoeMult, 'sunder', 2);
       }
-      if (w.evo9 === 'dragon_storm' && !p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.02));
+      if (hasWBr(w, 'evo9', 'dragon_storm') && !p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.02));
       emitTrigger('onAttack', { weapon: cfg.id });
     }
   }
@@ -8950,17 +9299,17 @@ function updateWeapons(dt) {
     const w = p.weapons.tesla_coil, cfg = GAME_DATA.WEAPONS.tesla_coil;
     w.cdTimer = Math.max(0, (w.cdTimer || 0) - (dt * getWeaponHasteMult(w)));
     if (w.cdTimer <= 0 && hasTargetInRange(cfg.range)) {
-      w.cdTimer = Math.max(0.24, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.50) * (w.evo6 === 'super_cond' ? 0.72 : 1) * (w.evo9 === 'overdrive_coil' ? 0.70 : 1));
-      const dmg = (cfg.baseDmg + (w.lv - 1) * 10) * s.dmgMult * (w.evo9 === 'omega_tesla' ? 1.9 : 1) * (w.evo3 === 'sunder_coil' ? 1.25 : 1);
-      const bolts = (w.evo9 === 'omega_tesla' ? 3 : 1) + (w.evo3 === 'dual_coil' ? 1 : 0);
-      const bounces = (w.evo9 === 'omega_tesla' ? 10 : 5) + (w.evo9 === 'overdrive_coil' ? 4 : 0) + s.extraBounce;
+      w.cdTimer = Math.max(0.24, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.50) * (hasWBr(w, 'evo6', 'super_cond') ? 0.72 : 1) * (hasWBr(w, 'evo9', 'overdrive_coil') ? 0.70 : 1));
+      const dmg = (cfg.baseDmg + (w.lv - 1) * 10) * s.dmgMult * (hasWBr(w, 'evo9', 'omega_tesla') ? 1.9 : 1) * (hasWBr(w, 'evo3', 'sunder_coil') ? 1.25 : 1);
+      const bolts = (hasWBr(w, 'evo9', 'omega_tesla') ? 3 : 1) + (hasWBr(w, 'evo3', 'dual_coil') ? 1 : 0);
+      const bounces = (hasWBr(w, 'evo9', 'omega_tesla') ? 10 : 5) + (hasWBr(w, 'evo9', 'overdrive_coil') ? 4 : 0) + s.extraBounce;
       for (let b = 0; b < bolts; b++) fireChainLightning(p.x, p.y, dmg, bounces, cfg.name, cfg.color);
-      if (w.evo3 === 'static_field') aoeDamage(p.x, p.y, 200 * s.aoeMult, dmg * 0.85, cfg.name, cfg.color, 'shock', 2);
-      if (w.evo3 === 'sunder_coil') aoeDamage(p.x, p.y, 240 * s.aoeMult, dmg * 0.35, cfg.name, '#ffd166', 'sunder', 2);
-      if (w.evo6 === 'emp_coil') clearEnemyBulletsNear(p.x, p.y, 180);
-      if (w.evo6 === 'frost_coil') aoeDamage(p.x, p.y, 220 * s.aoeMult, dmg * 0.55, cfg.name, '#7ce8ff', 'freeze', 2);
-      if (w.evo9 === 'storm_aegis') { if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.08)); p.dashAsBuff = Math.max(p.dashAsBuff || 0, 2.0); }
-      if (w.evo9 === 'overdrive_coil') p.dashTimer = Math.max(0, p.dashTimer - 0.60);
+      if (hasWBr(w, 'evo3', 'static_field')) aoeDamage(p.x, p.y, 200 * s.aoeMult, dmg * 0.85, cfg.name, cfg.color, 'shock', 2);
+      if (hasWBr(w, 'evo3', 'sunder_coil')) aoeDamage(p.x, p.y, 240 * s.aoeMult, dmg * 0.35, cfg.name, '#ffd166', 'sunder', 2);
+      if (hasWBr(w, 'evo6', 'emp_coil')) clearEnemyBulletsNear(p.x, p.y, 180);
+      if (hasWBr(w, 'evo6', 'frost_coil')) aoeDamage(p.x, p.y, 220 * s.aoeMult, dmg * 0.55, cfg.name, '#7ce8ff', 'freeze', 2);
+      if (hasWBr(w, 'evo9', 'storm_aegis')) { if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.08)); p.dashAsBuff = Math.max(p.dashAsBuff || 0, 2.0); }
+      if (hasWBr(w, 'evo9', 'overdrive_coil')) p.dashTimer = Math.max(0, p.dashTimer - 0.60);
       emitTrigger('onAttack', { weapon: cfg.id });
     }
   }
@@ -8970,23 +9319,23 @@ function updateWeapons(dt) {
     const w = p.weapons.cryo_beam, cfg = GAME_DATA.WEAPONS.cryo_beam;
     w.cdTimer = Math.max(0, (w.cdTimer || 0) - (dt * getWeaponHasteMult(w)));
     if (w.cdTimer <= 0 && hasTargetInRange(cfg.range)) {
-      w.cdTimer = Math.max(0.18, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.45) * (w.evo6 === 'zero_cd' ? 0.70 : 1));
-      const dmg = (cfg.baseDmg + (w.lv - 1) * 9.5) * s.dmgMult * (1 + (s.tags.beamDmgPct || 0) / 100) * (w.evo3 === 'deep_freeze' ? 1.30 : (w.evo3 === 'cryo_shield_beam' ? 1.25 : 1)) * (w.evo9 === 'omega_glacier' ? 2.0 : 1);
-      const beams = w.evo9 === 'glacier_nova_beam' ? 3 : (w.evo3 === 'twin_cryo' ? 2 : 1);
+      w.cdTimer = Math.max(0.18, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.45) * (hasWBr(w, 'evo6', 'zero_cd') ? 0.70 : 1));
+      const dmg = (cfg.baseDmg + (w.lv - 1) * 9.5) * s.dmgMult * (1 + (s.tags.beamDmgPct || 0) / 100) * (hasWBr(w, 'evo3', 'deep_freeze') ? 1.30 : (hasWBr(w, 'evo3', 'cryo_shield_beam') ? 1.25 : 1)) * (hasWBr(w, 'evo9', 'omega_glacier') ? 2.0 : 1);
+      const beams = hasWBr(w, 'evo9', 'glacier_nova_beam') ? 3 : (hasWBr(w, 'evo3', 'twin_cryo') ? 2 : 1);
       const inR = _queryBuf; inR.length = 0; const _cr2 = cfg.range * cfg.range; forEachEnemyNear(p.x, p.y, cfg.range, e => { const dx = e.x - p.x, dy = e.y - p.y, d2 = dx * dx + dy * dy; if (d2 <= _cr2) { e._qD2 = d2; inR.push(e); } }); inR.sort((a, b) => a._qD2 - b._qD2);
       for (let bi = 0; bi < Math.min(beams, inR.length); bi++) {
         const t = inR[bi];
         const _rc = clipRayByObstacles(p.x, p.y, t.x, t.y);
         if (_rc.hit) { state.beams.push({ x1: p.x, y1: p.y, x2: _rc.x, y2: _rc.y, color: cfg.color, life: 0.22, maxLife: 0.22, w: 4 }); continue; }
-        state.beams.push({ x1: p.x, y1: p.y, x2: t.x, y2: t.y, color: cfg.color, life: 0.30, maxLife: 0.30, w: w.evo9 === 'omega_glacier' ? 10 : 5 });
+        state.beams.push({ x1: p.x, y1: p.y, x2: t.x, y2: t.y, color: cfg.color, life: 0.30, maxLife: 0.30, w: hasWBr(w, 'evo9', 'omega_glacier') ? 10 : 5 });
         dealDamage(t, dmg, cfg.name, { color: cfg.color, ignoreFront: true });
-        applyStatus(t, 'freeze', w.evo3 === 'deep_freeze' || w.evo9 === 'omega_glacier' ? 3 : 2);
-        if (w.evo6 === 'zero_cd' || w.evo9 === 'glacier_nova_beam') applyStatus(t, 'sunder', w.evo9 === 'glacier_nova_beam' ? 2 : 1);
-        if (w.evo6 === 'prism_ice') aoeDamage(t.x, t.y, 130 * s.aoeMult, dmg * 0.65, cfg.name, cfg.color, 'freeze', 2);
-        if (w.evo6 === 'cryo_arc_beam') { applyStatus(t, 'shock', 2); fireChainLightning(t.x, t.y, dmg * 0.6, 4 + s.extraBounce, cfg.name, '#7dd3fc'); }
+        applyStatus(t, 'freeze', hasWBr(w, 'evo3', 'deep_freeze') || hasWBr(w, 'evo9', 'omega_glacier') ? 3 : 2);
+        if (hasWBr(w, 'evo6', 'zero_cd') || hasWBr(w, 'evo9', 'glacier_nova_beam')) applyStatus(t, 'sunder', hasWBr(w, 'evo9', 'glacier_nova_beam') ? 2 : 1);
+        if (hasWBr(w, 'evo6', 'prism_ice')) aoeDamage(t.x, t.y, 130 * s.aoeMult, dmg * 0.65, cfg.name, cfg.color, 'freeze', 2);
+        if (hasWBr(w, 'evo6', 'cryo_arc_beam')) { applyStatus(t, 'shock', 2); fireChainLightning(t.x, t.y, dmg * 0.6, 4 + s.extraBounce, cfg.name, '#7dd3fc'); }
       }
-      if (w.evo3 === 'cryo_shield_beam' && !p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.04));
-      if (w.evo9 === 'frost_halo') { aoeDamage(p.x, p.y, 380 * s.aoeMult, dmg * 0.6, cfg.name, cfg.color, 'freeze', 2); if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.06)); }
+      if (hasWBr(w, 'evo3', 'cryo_shield_beam') && !p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.04));
+      if (hasWBr(w, 'evo9', 'frost_halo')) { aoeDamage(p.x, p.y, 380 * s.aoeMult, dmg * 0.6, cfg.name, cfg.color, 'freeze', 2); if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.06)); }
       emitTrigger('onAttack', { weapon: cfg.id });
     }
   }
@@ -8996,27 +9345,27 @@ function updateWeapons(dt) {
     const w = p.weapons.void_scythe, cfg = GAME_DATA.WEAPONS.void_scythe;
     w.cdTimer = Math.max(0, (w.cdTimer || 0) - (dt * getWeaponHasteMult(w)));
     if (w.cdTimer <= 0 && hasTargetInRange(cfg.range)) {
-      w.cdTimer = Math.max(0.20, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.45) * (w.evo9 === 'void_storm_scythe' ? 0.72 : 1));
-      const rad = clampAoeRad(cfg.radius * s.aoeMult * (w.evo3 === 'reaper_bleed' ? 1.16 : 1) * (w.evo9 === 'void_storm_scythe' ? 1.22 : 1));
-      const dmg = (cfg.baseDmg + (w.lv - 1) * 13) * s.dmgMult * (w.evo3 === 'venom_scythe' ? 1.30 : 1) * (w.evo9 === 'omega_reaper' ? 2.0 : 1);
+      w.cdTimer = Math.max(0.20, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.45) * (hasWBr(w, 'evo9', 'void_storm_scythe') ? 0.72 : 1));
+      const rad = clampAoeRad(cfg.radius * s.aoeMult * (hasWBr(w, 'evo3', 'reaper_bleed') ? 1.16 : 1) * (hasWBr(w, 'evo9', 'void_storm_scythe') ? 1.22 : 1));
+      const dmg = (cfg.baseDmg + (w.lv - 1) * 13) * s.dmgMult * (hasWBr(w, 'evo3', 'venom_scythe') ? 1.30 : 1) * (hasWBr(w, 'evo9', 'omega_reaper') ? 2.0 : 1);
       const aim = getAimAngle();
       state.zones.push({ kind: 'slash', style: 'scythe', followPlayer: true, x: p.x, y: p.y, r: clampAoeRad(rad), ang: aim, color: cfg.color, life: 0.62, maxLife: 0.62, sweepDir: 1 });
-      aoeDamage(p.x, p.y, rad, dmg, cfg.name, cfg.color, 'bleed', w.evo3 === 'reaper_bleed' ? 3 : 2);
-      if (w.evo3 === 'venom_scythe') { aoeStatus(p.x, p.y, rad, 'poison', 3); aoeStatus(p.x, p.y, rad, 'sunder', 1); }
-      if (w.evo3 === 'double_scythe') { state.zones.push({ kind: 'slash', style: 'scythe', followPlayer: true, x: p.x, y: p.y, r: clampAoeRad(rad), ang: aim + Math.PI, color: cfg.color, life: 0.62, maxLife: 0.62, sweepDir: -1 }); aoeDamage(p.x, p.y, rad, dmg * 0.75, cfg.name, cfg.color, 'bleed', 1); }
-      if (w.evo6 === 'void_pull') {
+      aoeDamage(p.x, p.y, rad, dmg, cfg.name, cfg.color, 'bleed', hasWBr(w, 'evo3', 'reaper_bleed') ? 3 : 2);
+      if (hasWBr(w, 'evo3', 'venom_scythe')) { aoeStatus(p.x, p.y, rad, 'poison', 3); aoeStatus(p.x, p.y, rad, 'sunder', 1); }
+      if (hasWBr(w, 'evo3', 'double_scythe')) { state.zones.push({ kind: 'slash', style: 'scythe', followPlayer: true, x: p.x, y: p.y, r: clampAoeRad(rad), ang: aim + Math.PI, color: cfg.color, life: 0.62, maxLife: 0.62, sweepDir: -1 }); aoeDamage(p.x, p.y, rad, dmg * 0.75, cfg.name, cfg.color, 'bleed', 1); }
+      if (hasWBr(w, 'evo6', 'void_pull')) {
         for (const en of state.enemies) if (!en.dead && !en.isBoss && dist(p.x, p.y, en.x, en.y) <= rad * 1.15) { const pa = angleTo(en.x, en.y, p.x, p.y); en.x += Math.cos(pa) * 55; en.y += Math.sin(pa) * 55; applyStatus(en, 'sunder', 2); }
       }
-      if (w.evo6 === 'frost_scythe') {
+      if (hasWBr(w, 'evo6', 'frost_scythe')) {
         aoeDamage(p.x, p.y, rad, dmg * 0.35, cfg.name, '#7ce8ff', 'freeze', 3);
         clearEnemyBulletsNear(p.x, p.y, 200);
       }
-      if (w.evo6 === 'soul_leech') { healPlayer(s.maxHp * 0.05); if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.05)); }
-      if (w.evo9 === 'omega_reaper') {
+      if (hasWBr(w, 'evo6', 'soul_leech')) { healPlayer(s.maxHp * 0.05); if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.05)); }
+      if (hasWBr(w, 'evo9', 'omega_reaper')) {
         for (const en of state.enemies) if (!en.dead && dist(p.x, p.y, en.x, en.y) <= rad + en.r && (en.isBoss ? ((en.shield || 0) <= 0 && en.hp / en.maxHp < 0.05) : (!en.isElite && en.hp / en.maxHp < 0.22))) dealDamage(en, en.hp + 99, cfg.name, { color: '#ff6b98', ignoreFront: true, noCrit: true });
       }
-      if (w.evo9 === 'eclipse_slash') { for (let k = 0; k < 4; k++) { const a = aim + (Math.PI * 2 * k) / 4; state.projectiles.push({ kind: 'bullet', vfx: 'chakram', x: p.x, y: p.y, vx: Math.cos(a) * 720, vy: Math.sin(a) * 720, dmg: dmg * 0.7, source: cfg.name, r: 10, color: cfg.color, life: 0.6, pierce: 6, hitSet: new Set() }); } }
-      if (w.evo9 === 'void_storm_scythe') spawnBlackHole(p.x + Math.cos(aim) * 140, p.y + Math.sin(aim) * 140, rad * 0.65, 2.5, dmg * 0.35, cfg.name);
+      if (hasWBr(w, 'evo9', 'eclipse_slash')) { for (let k = 0; k < 4; k++) { const a = aim + (Math.PI * 2 * k) / 4; state.projectiles.push({ kind: 'bullet', vfx: 'chakram', x: p.x, y: p.y, vx: Math.cos(a) * 720, vy: Math.sin(a) * 720, dmg: dmg * 0.7, source: cfg.name, r: 10, color: cfg.color, life: 0.6, pierce: 6, hitSet: new Set() }); } }
+      if (hasWBr(w, 'evo9', 'void_storm_scythe')) spawnBlackHole(p.x + Math.cos(aim) * 140, p.y + Math.sin(aim) * 140, rad * 0.65, 2.5, dmg * 0.35, cfg.name);
       emitTrigger('onAttack', { weapon: cfg.id });
     }
   }
@@ -9026,27 +9375,27 @@ function updateWeapons(dt) {
     const w = p.weapons.nanite_cloud, cfg = GAME_DATA.WEAPONS.nanite_cloud;
     w.cdTimer = Math.max(0, (w.cdTimer || 0) - (dt * getWeaponHasteMult(w)));
     if (w.cdTimer <= 0 && hasTargetInRange(cfg.range)) {
-      w.cdTimer = Math.max(0.32, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.45) * (w.evo6 === 'corrode_aura' ? 0.72 : 1));
+      w.cdTimer = Math.max(0.32, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.45) * (hasWBr(w, 'evo6', 'corrode_aura') ? 0.72 : 1));
       const inR = _queryBuf; inR.length = 0; const _nr2 = cfg.range * cfg.range; forEachEnemyNear(p.x, p.y, cfg.range, e => { const dx = e.x - p.x, dy = e.y - p.y; if (dx * dx + dy * dy <= _nr2) inR.push(e); });
-      const cnt = w.evo9 === 'cataclysm_cloud' ? 3 : (w.evo3 === 'twin_cloud' ? 2 : 1);
-      const rad = cfg.radius * s.aoeMult * (w.evo3 === 'acid_cloud' ? 1.18 : 1) * (w.evo9 === 'cataclysm_cloud' ? 1.22 : 1);
-      const dmg = (cfg.baseDmg + (w.lv - 1) * 9) * s.dmgMult * (w.evo9 === 'omega_plague' ? 1.95 : 1);
+      const cnt = hasWBr(w, 'evo9', 'cataclysm_cloud') ? 3 : (hasWBr(w, 'evo3', 'twin_cloud') ? 2 : 1);
+      const rad = cfg.radius * s.aoeMult * (hasWBr(w, 'evo3', 'acid_cloud') ? 1.18 : 1) * (hasWBr(w, 'evo9', 'cataclysm_cloud') ? 1.22 : 1);
+      const dmg = (cfg.baseDmg + (w.lv - 1) * 9) * s.dmgMult * (hasWBr(w, 'evo9', 'omega_plague') ? 1.95 : 1);
       for (let ci = 0; ci < cnt; ci++) {
         const t = inR.length ? pick(inR) : null;
         if (!t) break;
-        aoeDamage(t.x, t.y, rad, dmg, cfg.name, cfg.color, 'poison', w.evo3 === 'acid_cloud' || w.evo9 === 'cataclysm_cloud' ? 3 : 2);
-        if (w.evo3 === 'acid_cloud' || w.evo9 === 'cataclysm_cloud') aoeStatus(t.x, t.y, rad, 'sunder', 2);
-        if (w.evo9 === 'cataclysm_cloud') aoeStatus(t.x, t.y, rad, 'bleed', 2);
-        if (w.evo3 === 'shock_cloud') { aoeStatus(t.x, t.y, rad, 'shock', 2); fireChainLightning(t.x, t.y, dmg * 0.5, 3 + s.extraBounce, cfg.name, '#7dd3fc'); }
-        if (w.evo6 === 'bio_explode') {
+        aoeDamage(t.x, t.y, rad, dmg, cfg.name, cfg.color, 'poison', hasWBr(w, 'evo3', 'acid_cloud') || hasWBr(w, 'evo9', 'cataclysm_cloud') ? 3 : 2);
+        if (hasWBr(w, 'evo3', 'acid_cloud') || hasWBr(w, 'evo9', 'cataclysm_cloud')) aoeStatus(t.x, t.y, rad, 'sunder', 2);
+        if (hasWBr(w, 'evo9', 'cataclysm_cloud')) aoeStatus(t.x, t.y, rad, 'bleed', 2);
+        if (hasWBr(w, 'evo3', 'shock_cloud')) { aoeStatus(t.x, t.y, rad, 'shock', 2); fireChainLightning(t.x, t.y, dmg * 0.5, 3 + s.extraBounce, cfg.name, '#7dd3fc'); }
+        if (hasWBr(w, 'evo6', 'bio_explode')) {
           for (const en of state.enemies) if (!en.dead && en.status.poison > 0 && dist(t.x, t.y, en.x, en.y) <= rad + en.r) dealDamage(en, (18 + en.status.poison * 22) * s.statusMult, cfg.name, { color: '#8be87a', ignoreFront: true, isStatus: true });
         }
-        const _ncLife = w.evo6 === 'corrode_aura' ? 4.5 : 3.0;
+        const _ncLife = hasWBr(w, 'evo6', 'corrode_aura') ? 4.5 : 3.0;
         if (state.zones.length < 78) state.zones.push({ kind: 'friendly_poison', vfxKey: 'vfx_p_nanite_cloud', source: cfg.name, x: t.x, y: t.y, r: rad, color: cfg.color, life: _ncLife, maxLife: _ncLife, tick: 0.4, dmg: dmg * 0.45 });
       }
-      if (w.evo6 === 'swarm_cloud') { for (let m = 0; m < 3; m++) spawnSeekerMissile(p.x, p.y, dmg * 0.65, cfg.name, false, false); }
-      if (w.evo9 === 'omega_plague') { for (let m = 0; m < 4; m++) spawnSeekerMissile(p.x, p.y, dmg * 0.7, cfg.name, false, false); }
-      if (w.evo9 === 'nano_repair') { healPlayer(s.maxHp * 0.05); if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.08)); }
+      if (hasWBr(w, 'evo6', 'swarm_cloud')) { for (let m = 0; m < 3; m++) spawnSeekerMissile(p.x, p.y, dmg * 0.65, cfg.name, false, false); }
+      if (hasWBr(w, 'evo9', 'omega_plague')) { for (let m = 0; m < 4; m++) spawnSeekerMissile(p.x, p.y, dmg * 0.7, cfg.name, false, false); }
+      if (hasWBr(w, 'evo9', 'nano_repair')) { healPlayer(s.maxHp * 0.05); if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.08)); }
       emitTrigger('onAttack', { weapon: cfg.id });
     }
   }
@@ -9056,23 +9405,23 @@ function updateWeapons(dt) {
     const w = p.weapons.ion_cannon, cfg = GAME_DATA.WEAPONS.ion_cannon;
     w.cdTimer = Math.max(0, (w.cdTimer || 0) - (dt * getWeaponHasteMult(w)));
     if (w.cdTimer <= 0 && hasTargetInRange(cfg.range)) {
-      w.cdTimer = Math.max(0.45, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.50) * (w.evo6 === 'fast_charge' ? 0.70 : 1));
+      w.cdTimer = Math.max(0.45, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.50) * (hasWBr(w, 'evo6', 'fast_charge') ? 0.70 : 1));
       const inR = _queryBuf; inR.length = 0; const _ir2 = cfg.range * cfg.range; forEachEnemyNear(p.x, p.y, cfg.range, e => { const dx = e.x - p.x, dy = e.y - p.y; if (dx * dx + dy * dy <= _ir2) inR.push(e); }); inR.sort((a, b) => b.hp - a.hp);
-      const strikes = w.evo9 === 'omega_ion' ? 3 : (w.evo6 === 'twin_ion' ? 2 : 1);
-      const rad = cfg.radius * s.aoeMult * (w.evo6 === 'fast_charge' ? 1.25 : 1);
-      const dmg = (cfg.baseDmg + (w.lv - 1) * 18) * s.dmgMult * (1 + (s.tags.beamDmgPct || 0) / 100) * (w.evo3 === 'ion_focus' ? 1.50 : 1) * (w.evo9 === 'omega_ion' ? 2.20 : 1);
+      const strikes = hasWBr(w, 'evo9', 'omega_ion') ? 3 : (hasWBr(w, 'evo6', 'twin_ion') ? 2 : 1);
+      const rad = cfg.radius * s.aoeMult * (hasWBr(w, 'evo6', 'fast_charge') ? 1.25 : 1);
+      const dmg = (cfg.baseDmg + (w.lv - 1) * 18) * s.dmgMult * (1 + (s.tags.beamDmgPct || 0) / 100) * (hasWBr(w, 'evo3', 'ion_focus') ? 1.50 : 1) * (hasWBr(w, 'evo9', 'omega_ion') ? 2.20 : 1);
       for (let si = 0; si < Math.min(strikes, inR.length); si++) {
         const t = inR[si];
-        state.beams.push({ x1: t.x, y1: t.y - 420, x2: t.x, y2: t.y, color: w.evo3 === 'cryo_ion' ? '#7ce8ff' : cfg.color, life: 0.30, maxLife: 0.30, w: 22 });
-        const cryoMult = (w.evo3 === 'cryo_ion' && (t.status.freeze > 0 || t.frozenTime > 0)) ? 1.40 : 1;
+        state.beams.push({ x1: t.x, y1: t.y - 420, x2: t.x, y2: t.y, color: hasWBr(w, 'evo3', 'cryo_ion') ? '#7ce8ff' : cfg.color, life: 0.30, maxLife: 0.30, w: 22 });
+        const cryoMult = (hasWBr(w, 'evo3', 'cryo_ion') && (t.status.freeze > 0 || t.frozenTime > 0)) ? 1.40 : 1;
         aoeDamage(t.x, t.y, rad, dmg * cryoMult, cfg.name, cfg.color, 'shock', 2); if (state.zones.length < 84) state.zones.push({ kind: 'ring', spr: 'vfx_p_orbital_strike', x: t.x, y: t.y, r: clampAoeRad(rad), color: cfg.color, life: 0.42, maxLife: 0.42 });
-        if (w.evo3 === 'cryo_ion') aoeStatus(t.x, t.y, rad, 'freeze', 3);
-        if (w.evo3 === 'ion_focus') aoeStatus(t.x, t.y, rad, 'sunder', 2);
-        if (w.evo3 === 'ion_spread') fireChainLightning(t.x, t.y, dmg * 0.55, 5 + s.extraBounce, cfg.name, cfg.color);
-        if (w.evo9 === 'ion_singularity') { spawnBlackHole(t.x, t.y, rad * 0.85, 2.8, dmg * 0.3, cfg.name); fireChainLightning(t.x, t.y, dmg * 0.6, 6 + s.extraBounce, cfg.name, cfg.color); }
+        if (hasWBr(w, 'evo3', 'cryo_ion')) aoeStatus(t.x, t.y, rad, 'freeze', 3);
+        if (hasWBr(w, 'evo3', 'ion_focus')) aoeStatus(t.x, t.y, rad, 'sunder', 2);
+        if (hasWBr(w, 'evo3', 'ion_spread')) fireChainLightning(t.x, t.y, dmg * 0.55, 5 + s.extraBounce, cfg.name, cfg.color);
+        if (hasWBr(w, 'evo9', 'ion_singularity')) { spawnBlackHole(t.x, t.y, rad * 0.85, 2.8, dmg * 0.3, cfg.name); fireChainLightning(t.x, t.y, dmg * 0.6, 6 + s.extraBounce, cfg.name, cfg.color); }
       }
-      if (w.evo6 === 'emp_blast') clearEnemyBulletsNear(p.x, p.y, 240);
-      if (w.evo9 === 'orbital_aegis') { if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.15)); p.ironSkinTimer = Math.max(p.ironSkinTimer || 0, 1.5); }
+      if (hasWBr(w, 'evo6', 'emp_blast')) clearEnemyBulletsNear(p.x, p.y, 240);
+      if (hasWBr(w, 'evo9', 'orbital_aegis')) { if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.15)); p.ironSkinTimer = Math.max(p.ironSkinTimer || 0, 1.5); }
       emitTrigger('onAttack', { weapon: cfg.id });
     }
   }
@@ -9082,22 +9431,22 @@ function updateWeapons(dt) {
     const w = p.weapons.plasma_nova, cfg = GAME_DATA.WEAPONS.plasma_nova;
     w.cdTimer = Math.max(0, (w.cdTimer || 0) - (dt * getWeaponHasteMult(w)));
     if (w.cdTimer <= 0 && hasEnemyInRange(p.x, p.y, (cfg.range || 620))) {
-      w.cdTimer = Math.max(0.14, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.45) * (w.evo9 === 'pulsar_storm' ? 0.65 : 1));
+      w.cdTimer = Math.max(0.14, (cfg.cd / s.atkSpeed) * (1 - s.cdr * 0.45) * (hasWBr(w, 'evo9', 'pulsar_storm') ? 0.65 : 1));
       w.shotCount = (w.shotCount || 0) + 1;
       const aim = getAimAngle();
-      const cnt = cfg.count + Math.floor((w.lv - 1) / 3) + s.tags.projCount + (w.evo3 === 'nova_fan' ? 2 : 0) + (w.evo9 === 'solar_cataclysm' ? 3 : 0);
-      const dmg = (cfg.baseDmg + (w.lv - 1) * 11) * s.dmgMult * (w.evo3 === 'nova_blast' ? 1.3 : 1);
-      const blastR = cfg.radius * s.aoeMult * (w.evo3 === 'nova_blast' ? 1.22 : 1) * (w.evo9 === 'solar_cataclysm' ? 1.28 : 1);
-      const pierce = cfg.pierce + (w.evo9 === 'quasar_core' ? 4 : 0);
+      const cnt = cfg.count + Math.floor((w.lv - 1) / 3) + s.tags.projCount + (hasWBr(w, 'evo3', 'nova_fan') ? 2 : 0) + (hasWBr(w, 'evo9', 'solar_cataclysm') ? 3 : 0);
+      const dmg = (cfg.baseDmg + (w.lv - 1) * 11) * s.dmgMult * (hasWBr(w, 'evo3', 'nova_blast') ? 1.3 : 1);
+      const blastR = cfg.radius * s.aoeMult * (hasWBr(w, 'evo3', 'nova_blast') ? 1.22 : 1) * (hasWBr(w, 'evo9', 'solar_cataclysm') ? 1.28 : 1);
+      const pierce = cfg.pierce + (hasWBr(w, 'evo9', 'quasar_core') ? 4 : 0);
       for (let i = 0; i < cnt; i++) {
         const a = aim + (i - (cnt - 1) / 2) * 0.14;
         state.projectiles.push({
           kind: 'bullet', x: p.x, y: p.y, vx: Math.cos(a) * cfg.speed, vy: Math.sin(a) * cfg.speed,
-          dmg, source: cfg.name, r: w.evo9 === 'solar_cataclysm' ? 10 : 7.5, color: cfg.color,
+          dmg, source: cfg.name, r: hasWBr(w, 'evo9', 'solar_cataclysm') ? 10 : 7.5, color: cfg.color,
           life: 1.15, pierce, hitSet: new Set(), weaponState: w, plasmaBlastR: blastR
         });
       }
-      if (w.evo6 === 'nova_ring' && w.shotCount % 2 === 0) {
+      if (hasWBr(w, 'evo6', 'nova_ring') && w.shotCount % 2 === 0) {
         for (let k = 0; k < 8; k++) {
           const a = (Math.PI * 2 * k) / 8;
           state.projectiles.push({
@@ -9790,6 +10139,15 @@ function spawnBoss(forcedArchId = null) {
   const ang = rand(0, Math.PI * 2);
   const _bPos = { x: clamp(p.x + Math.cos(ang) * 520, -ARENA_RADIUS + 90, ARENA_RADIUS - 90), y: clamp(p.y + Math.sin(ang) * 520, -ARENA_RADIUS + 90, ARENA_RADIUS - 90) };
   resolveCircleObstacles(_bPos, 56);
+  const _blkZones = getActiveNeutralBlockedZoneIds();
+  if (_blkZones.size) {
+    for (const cz of ARENA_CORNER_ZONES) {
+      if (_blkZones.has(cz.id) && _bPos.x >= cz.x0 && _bPos.x <= cz.x1 && _bPos.y >= cz.y0 && _bPos.y <= cz.y1) {
+        if (Math.abs(_bPos.x) <= Math.abs(_bPos.y)) _bPos.x = Math.sign(_bPos.x || 1) * 1480;
+        else _bPos.y = Math.sign(_bPos.y || 1) * 1480;
+      }
+    }
+  }
   const x = _bPos.x, y = _bPos.y;
   const greedHp = p.relics.greedPact ? 1.3 : 1;
   const stIdx = Math.max(0, state.stage - 1);
@@ -10637,6 +10995,18 @@ function spawnEnemyDeathVfx(e) {
 function killEnemy(e) {
   e.dead = true;
   spawnEnemyDeathVfx(e);
+  if (e.isNeutralZoneBoss) {
+    const _dropWid = pick(e.exclPair || Object.keys(GAME_DATA.WEAPONS));
+    const _diffN = getArchiveDiffNum();
+    const _fragLv = getArchiveFragDropLevel(state.stage, _diffN);
+    addArchiveFragment(_fragLv, 1);
+    const _res = grantOrSalvageArchiveWeapon(_dropWid, _diffN, state.stage);
+    if (_res && _res.duplicate) {
+      toast(`★ 击败中立首领！重复存档武器【${_res.name}】分解为 ◆${_res.shardGain} 基因碎片 + Lv.${_res.fragLv} 武器碎片×2`, '#ffd56b');
+    } else if (_res) {
+      toast(`★ 击败中立首领！获得存档武器【${_res.name}】（${_res.aw.affixes.length}词条）+ Lv.${_fragLv} 武器碎片×1`, '#6ef3c5');
+    }
+  }
   if (e.isBoss) { state.cam.shake = Math.max(state.cam.shake, 14); state.hitstop = Math.max(state.hitstop || 0, 0.045); } else { playSfx('kill'); }
   state.kills++;
   if (state.currentWaveTrait?.id === 'wt_volatile' && Math.random() < 0.28 && state.zones.length < 88) state.zones.push({ kind: 'enemy_poison', x: e.x, y: e.y, r: 62, color: '#ff6b98', life: 2.6, maxLife: 2.6, tick: 0.45 });
@@ -11460,7 +11830,25 @@ function updateEnemies(dt) {
       continue;
     }
 
-    if (e.isBoss) {
+    if (e.isNeutralZoneBoss) {
+      if (e.isNeutral) {
+        if (d < 420) {
+          e.isNeutral = false;
+          toast(`⚔ 【${e.zoneName}】中立首领被惊醒转为敌对！（携带：${e.weaponTag}）`, '#ff6b98');
+        }
+        continue;
+      }
+      updateBossAI(e, dt, d, ang, _isFrozen ? spd * 0.30 : spd);
+      e._exclCd = (e._exclCd || 2.2) - dt;
+      if (e._exclCd <= 0 && state.enemyBullets.length < 185) {
+        e._exclCd = 3.1;
+        const cnt = 5;
+        for (let k = 0; k < cnt; k++) {
+          const a = ang + (k - (cnt - 1) / 2) * 0.22;
+          state.enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 320, vy: Math.sin(a) * 320, r: 6.5, dmg: Math.max(12, Math.round(e.dmg * 0.95)), color: e.color || '#ffd56b', life: 2.6, source: `${e.name}·${e.weaponTag}`, eChar: getEnemyCharKey(e), owner: e });
+        }
+      }
+    } else if (e.isBoss) {
       updateBossAI(e, dt, d, ang, _isFrozen ? spd * 0.30 : spd);
     } else if (e.id === 'kamikaze') {
       const kSpd = (d > 260 && d < 640) ? Math.min(430, _pSpdRef * 1.06, spd * 1.18) : spd;
@@ -11528,7 +11916,7 @@ function updateEnemies(dt) {
 }
 
 function updateBossAI(b, dt, d, ang, spd) {
-  const bossElapsed = Math.max(0, state.time - (state.bossSpawnTime || state.time));
+  const bossElapsed = b.isNeutralZoneBoss ? 0 : Math.max(0, state.time - (state.bossSpawnTime || state.time));
   const _bLim = getBossTimeoutSec();
   const bossRem = Math.max(0, _bLim - bossElapsed);
   if (!b._baseDmg) b._baseDmg = b.dmg;
@@ -11569,6 +11957,17 @@ function updateBossAI(b, dt, d, ang, spd) {
     spawnParticles(b.x, b.y, '#ff6b98', 28, 300);
   }
   b.x += Math.cos(ang) * spd * dt; b.y += Math.sin(ang) * spd * dt;
+  if (!b.isNeutralZoneBoss) {
+    const _blk = getActiveNeutralBlockedZoneIds();
+    if (_blk.size) {
+      for (const cz of ARENA_CORNER_ZONES) {
+        if (_blk.has(cz.id) && b.x >= cz.x0 - 30 && b.x <= cz.x1 + 30 && b.y >= cz.y0 - 30 && b.y <= cz.y1 + 30) {
+          if (Math.abs(b.x) <= Math.abs(b.y)) b.x = Math.sign(b.x || 1) * 1550;
+          else b.y = Math.sign(b.y || 1) * 1550;
+        }
+      }
+    }
+  }
   b.skillTimer -= dt * (state.currentWaveTrait?.id === 'wt_haste' ? 1.15 : 1) * (bossRem <= 60 ? 1.35 : 1);
   if (b.skillTimer <= 0) {
     const _bCF = getBossCastFreqScale();
@@ -11831,7 +12230,7 @@ function damagePlayer(rawDmg, attacker = null, hitLabel = null) {
   p._hitEmoteStart = state.time;
   p._hitEmoteUntil = state.time + _pEmDur;
   spawnParticles(p.x, p.y, _hitShieldOnly ? '#7dd3fc' : '#ff6b98', 10, 180, 'star');
-  if (p.weapons.aegis_hammer && p.weapons.aegis_hammer.evo9 === 'ah_omega_counter' && (p._ahCounterCd || 0) <= 0) {
+  if (p.weapons.aegis_hammer && hasWBr(p.weapons.aegis_hammer, 'evo9', 'ah_omega_counter') && (p._ahCounterCd || 0) <= 0) {
     p._ahCounterCd = 1.2;
     aoeDamage(p.x, p.y, 240 * p.stats.aoeMult, 65 * p.stats.dmgMult, '圣盾脉冲锤·终焉反击', '#6ef3c5', 'sunder', 2);
     for (const ck of Object.keys(state.comboTimers || {})) state.comboTimers[ck] = Math.max(0, state.comboTimers[ck] * 0.85);
@@ -11888,8 +12287,26 @@ function damagePlayer(rawDmg, attacker = null, hitLabel = null) {
     state.enemyBullets = []; toast(`★ 绝对无敌核心触发：${p.invuln.toFixed(1)}秒无敌并清屏弹幕！`, '#7dd3fc');
   } else if (p.hp <= 0 && p.lifeSlots.revive > 0) {
     p.lifeSlots.revive--; p.hp = p.stats.maxHp; p.shield = p.stats.maxShield; p.invuln = Math.min(4.5, 3.0 * (p.stats.buffDur || 1));
-    state.enemyBullets = []; aoeDamage(p.x, p.y, 320, 80 * p.stats.dmgMult, '复活核心·冲击波', '#ffd56b', 'sunder', 3);
-    toast('★ 纳米复活核心自动触发：满血满盾原地复活！', '#ffd56b');
+    state.enemyBullets = [];
+    let _terminatedNb = false;
+    for (const _nb of (state.enemies || [])) {
+      if (_nb && !_nb.dead && _nb.isNeutralZoneBoss && !_nb.isNeutral) {
+        _nb.isNeutral = true;
+        _nb.hp = _nb.maxHp;
+        _nb.shield = _nb.maxShield;
+        _nb.telegraph = null;
+        if (_nb._homeX != null) { _nb.x = _nb._homeX; _nb.y = _nb._homeY; }
+        _terminatedNb = true;
+      }
+    }
+    if (_terminatedNb) {
+      p.x = 0; p.y = 0;
+      if (state.cam) { state.cam.x = 0; state.cam.y = 0; }
+      toast('⚔ 与中立首领交战触发复活：已强制终止战斗并将你传送回地图中心！', '#ffd56b');
+    } else {
+      aoeDamage(p.x, p.y, 320, 80 * p.stats.dmgMult, '复活核心·冲击波', '#ffd56b', 'sunder', 3);
+      toast('★ 纳米复活核心自动触发：满血满盾原地复活！', '#ffd56b');
+    }
   }
   if (p.hp <= 0) { p.hp = 0; state.lastFatalHit = rec; endGame(); }
 }
@@ -12012,40 +12429,40 @@ function updateProjectiles(dt) {
         const pierceMult = (p.passives.pierceBoost && pr.hitSet) ? (1 + (pr.hitSet.size - 1) * 0.28 * (p.stats.fpLink || 1)) : 1;
         const dealt = dealDamage(e, pr.dmg * pierceMult, pr.source, { color: pr.color, fromX: pr.x, fromY: pr.y, bonusCrit: pr.bonusCrit || 0, fusionFw: pr.fusionFw || null });
         if (pr.applyPoison) {
-          applyStatus(e, 'poison', (w && w.evo9 === 'viper_king') ? 4 : 2);
-          if (w && w.evo3 === 'venom_fan') applyStatus(e, 'bleed', 2);
-          if (w && w.evo6 === 'neuro_toxin') applyStatus(e, 'shock', 1);
-          if (w && w.evo6 === 'melt_armor') applyStatus(e, 'sunder', 2);
-          if (w && w.evo6 === 'plague_cloud' && e.dead) { for (let pc = 0; pc < 3; pc++) spawnSeekerMissile(e.x, e.y, pr.dmg * 0.55, pr.source, false, false); }
-          if (w && w.evo3 === 'acid_pool') {
+          applyStatus(e, 'poison', (w && hasWBr(w, 'evo9', 'viper_king')) ? 4 : 2);
+          if (w && hasWBr(w, 'evo3', 'venom_fan')) applyStatus(e, 'bleed', 2);
+          if (w && hasWBr(w, 'evo6', 'neuro_toxin')) applyStatus(e, 'shock', 1);
+          if (w && hasWBr(w, 'evo6', 'melt_armor')) applyStatus(e, 'sunder', 2);
+          if (w && hasWBr(w, 'evo6', 'plague_cloud') && e.dead) { for (let pc = 0; pc < 3; pc++) spawnSeekerMissile(e.x, e.y, pr.dmg * 0.55, pr.source, false, false); }
+          if (w && hasWBr(w, 'evo3', 'acid_pool')) {
             if (state.zones.length < 44) state.zones.push({ kind: 'friendly_poison', x: e.x, y: e.y, r: 76 * p.stats.aoeMult, color: '#8be87a', life: 3.2, maxLife: 3.2, tick: 0, dmg: pr.dmg * 0.48 });
           } else if (!pr._poolSpawned && state.zones.length < 36) {
             pr._poolSpawned = true;
             state.zones.push({ kind: 'friendly_poison', x: e.x, y: e.y, r: 56 * p.stats.aoeMult, color: '#8be87a', life: 2.2, maxLife: 2.2, tick: 0.25, dmg: pr.dmg * 0.30 });
           }
-          if (w && w.evo9 === 'corrosive_leech') healPlayer(Math.min(p.stats.maxHp * 0.02, dealt * 0.04));
+          if (w && hasWBr(w, 'evo9', 'corrosive_leech')) healPlayer(Math.min(p.stats.maxHp * 0.02, dealt * 0.04));
         }
         if (w && w.id === 'chrono_lance') {
-          if (w.evo3 === 'sunder_lance') { applyStatus(e, 'sunder', 2); if (e.shield > 0 || e.frontDR > 0) dealDamage(e, pr.dmg * 0.45, pr.source, { color: pr.color, ignoreFront: true, noCrit: true }); }
-          if (w.evo6 === 'shock_spear') fireChainLightning(e.x, e.y, pr.dmg * 0.5, 3 + p.stats.extraBounce, pr.source, '#7dd3fc');
-          if (w.evo9 === 'time_reap_lance') aoeDamage(e.x, e.y, 160 * p.stats.aoeMult, pr.dmg * 0.45, pr.source, pr.color, 'sunder', 2);
+          if (hasWBr(w, 'evo3', 'sunder_lance')) { applyStatus(e, 'sunder', 2); if (e.shield > 0 || e.frontDR > 0) dealDamage(e, pr.dmg * 0.45, pr.source, { color: pr.color, ignoreFront: true, noCrit: true }); }
+          if (hasWBr(w, 'evo6', 'shock_spear')) fireChainLightning(e.x, e.y, pr.dmg * 0.5, 3 + p.stats.extraBounce, pr.source, '#7dd3fc');
+          if (hasWBr(w, 'evo9', 'time_reap_lance')) aoeDamage(e.x, e.y, 160 * p.stats.aoeMult, pr.dmg * 0.45, pr.source, pr.color, 'sunder', 2);
         }
         if (w && w.id === 'phantom_chakram') {
-          if (w.evo3 === 'bleed_edge') { applyStatus(e, 'bleed', 2); applyStatus(e, 'shock', 1); }
-          if (w.evo3 === 'venom_chakram') { applyStatus(e, 'poison', 2); applyStatus(e, 'sunder', 1); }
-          if (w.evo6 === 'storm_chakram') aoeDamage(e.x, e.y, 95 * p.stats.aoeMult, pr.dmg * 0.45, pr.source, '#7dd3fc', 'shock', 1);
-          if (w.evo6 === 'frost_chakram' && (e.status.freeze > 0 || e.frozenTime > 0)) dealDamage(e, pr.dmg * 0.40, pr.source, { color: '#7ce8ff', ignoreFront: true, noCrit: true });
-          if (w.evo9 === 'phase_vortex' && dealt > pr.dmg * 1.2) { if (!p.relics.speedDemon) p.shield = Math.min(p.stats.maxShield, p.shield + Math.round(p.stats.maxShield * 0.02)); }
+          if (hasWBr(w, 'evo3', 'bleed_edge')) { applyStatus(e, 'bleed', 2); applyStatus(e, 'shock', 1); }
+          if (hasWBr(w, 'evo3', 'venom_chakram')) { applyStatus(e, 'poison', 2); applyStatus(e, 'sunder', 1); }
+          if (hasWBr(w, 'evo6', 'storm_chakram')) aoeDamage(e.x, e.y, 95 * p.stats.aoeMult, pr.dmg * 0.45, pr.source, '#7dd3fc', 'shock', 1);
+          if (hasWBr(w, 'evo6', 'frost_chakram') && (e.status.freeze > 0 || e.frozenTime > 0)) dealDamage(e, pr.dmg * 0.40, pr.source, { color: '#7ce8ff', ignoreFront: true, noCrit: true });
+          if (hasWBr(w, 'evo9', 'phase_vortex') && dealt > pr.dmg * 1.2) { if (!p.relics.speedDemon) p.shield = Math.min(p.stats.maxShield, p.shield + Math.round(p.stats.maxShield * 0.02)); }
         }
         if (w && w.id === 'nova_shotgun') {
-          if (w.evo6 === 'dragon_breath') aoeDamage(e.x, e.y, 85 * p.stats.aoeMult, pr.dmg * 0.45, pr.source, '#ff9666', 'burn', 2);
-          if (w.evo6 === 'shock_buckshot') { applyStatus(e, 'shock', 2); fireChainLightning(e.x, e.y, pr.dmg * 0.4, 2 + Math.floor(p.stats.extraBounce / 2), pr.source, '#7dd3fc'); }
-          if (w.evo9 === 'vamp_buckshot') { applyStatus(e, 'bleed', 2); healPlayer(Math.min(p.stats.maxHp * 0.01, dealt * 0.03)); }
+          if (hasWBr(w, 'evo6', 'dragon_breath')) aoeDamage(e.x, e.y, 85 * p.stats.aoeMult, pr.dmg * 0.45, pr.source, '#ff9666', 'burn', 2);
+          if (hasWBr(w, 'evo6', 'shock_buckshot')) { applyStatus(e, 'shock', 2); fireChainLightning(e.x, e.y, pr.dmg * 0.4, 2 + Math.floor(p.stats.extraBounce / 2), pr.source, '#7dd3fc'); }
+          if (hasWBr(w, 'evo9', 'vamp_buckshot')) { applyStatus(e, 'bleed', 2); healPlayer(Math.min(p.stats.maxHp * 0.01, dealt * 0.03)); }
         }
         if (w && w.id === 'rail_sniper') {
-          if (w.evo3 === 'headshot_core') { applyStatus(e, 'sunder', 2); if (e.isBoss || e.isElite) dealDamage(e, pr.dmg * 0.50, pr.source, { color: pr.color, ignoreFront: true, noCrit: true }); }
-          if (w.evo6 === 'rail_shock') aoeDamage(e.x, e.y, 120 * p.stats.aoeMult, pr.dmg * 0.5, pr.source, '#7dd3fc', 'shock', 2);
-          if (w.evo9 === 'singularity_rail') { spawnBlackHole(e.x, e.y, 110 * p.stats.aoeMult, 2.0, pr.dmg * 0.3, pr.source); aoeDamage(e.x, e.y, 160 * p.stats.aoeMult, pr.dmg * 0.55, pr.source, '#c495ff', 'sunder', 2); }
+          if (hasWBr(w, 'evo3', 'headshot_core')) { applyStatus(e, 'sunder', 2); if (e.isBoss || e.isElite) dealDamage(e, pr.dmg * 0.50, pr.source, { color: pr.color, ignoreFront: true, noCrit: true }); }
+          if (hasWBr(w, 'evo6', 'rail_shock')) aoeDamage(e.x, e.y, 120 * p.stats.aoeMult, pr.dmg * 0.5, pr.source, '#7dd3fc', 'shock', 2);
+          if (hasWBr(w, 'evo9', 'singularity_rail')) { spawnBlackHole(e.x, e.y, 110 * p.stats.aoeMult, 2.0, pr.dmg * 0.3, pr.source); aoeDamage(e.x, e.y, 160 * p.stats.aoeMult, pr.dmg * 0.55, pr.source, '#c495ff', 'sunder', 2); }
         }
         if (pr.applyBurn) applyStatus(e, 'burn', 1);
         if (pr.applyFreeze) applyStatus(e, 'freeze', 2);
@@ -12061,13 +12478,13 @@ function updateProjectiles(dt) {
         }
 
         if (w && w.id === 'pulse_cannon') {
-          if (w.evo3 === 'cryo_slug') applyStatus(e, 'freeze', 2);
-          if (w.evo9 === 'ion_disruptor') { if (e.shield > 0) { if (!e.isBoss && !e.isElite) e.shield *= 0.95; else if ((e._ionDisCd || 0) <= state.time) { e._ionDisCd = state.time + 0.5; e.shield = Math.max(0, e.shield - Math.round((e.maxHp || 1) * 0.015 * (e.isBoss ? getBossEndBarScale() : 1))); } } applyStatus(e, pick(['burn','shock','freeze','sunder']), 1); }
-          if (w.evo9 === 'hyper_rail' && dealt > pr.dmg * 1.2) p.dashTimer = Math.max(0, p.dashTimer - 0.25);
-          if (w.evo6 === 'rail_overload' && !e.isBoss) { const ka = angleTo(p.x, p.y, e.x, e.y); e.x += Math.cos(ka) * 28; e.y += Math.sin(ka) * 28; }
-          if (w.evo3 === 'ap_blast') { applyStatus(e, 'sunder', 2); aoeDamage(pr.x, pr.y, 68 * p.stats.aoeMult, pr.dmg * 0.45, pr.source, '#ffd166'); }
-          if (w.evo3 === 'scatter_arc' && dealt > pr.dmg * 1.2) applyStatus(e, 'shock', 1);
-          if (w.evo6 === 'bullet_storm' && dealt > pr.dmg * 1.2 && !pr.isSplit) {
+          if (hasWBr(w, 'evo3', 'cryo_slug')) applyStatus(e, 'freeze', 2);
+          if (hasWBr(w, 'evo9', 'ion_disruptor')) { if (e.shield > 0) { if (!e.isBoss && !e.isElite) e.shield *= 0.95; else if ((e._ionDisCd || 0) <= state.time) { e._ionDisCd = state.time + 0.5; e.shield = Math.max(0, e.shield - Math.round((e.maxHp || 1) * 0.015 * (e.isBoss ? getBossEndBarScale() : 1))); } } applyStatus(e, pick(['burn','shock','freeze','sunder']), 1); }
+          if (hasWBr(w, 'evo9', 'hyper_rail') && dealt > pr.dmg * 1.2) p.dashTimer = Math.max(0, p.dashTimer - 0.25);
+          if (hasWBr(w, 'evo6', 'rail_overload') && !e.isBoss) { const ka = angleTo(p.x, p.y, e.x, e.y); e.x += Math.cos(ka) * 28; e.y += Math.sin(ka) * 28; }
+          if (hasWBr(w, 'evo3', 'ap_blast')) { applyStatus(e, 'sunder', 2); aoeDamage(pr.x, pr.y, 68 * p.stats.aoeMult, pr.dmg * 0.45, pr.source, '#ffd166'); }
+          if (hasWBr(w, 'evo3', 'scatter_arc') && dealt > pr.dmg * 1.2) applyStatus(e, 'shock', 1);
+          if (hasWBr(w, 'evo6', 'bullet_storm') && dealt > pr.dmg * 1.2 && !pr.isSplit) {
             for (let k = 0; k < 2; k++) {
               const a = rand(0, Math.PI * 2);
               state.projectiles.push({ vfx: 'pulse', kind: 'bullet', x: pr.x, y: pr.y, vx: Math.cos(a) * 620, vy: Math.sin(a) * 620, dmg: pr.dmg * 0.55, source: pr.source, r: 3.5, color: '#7ce8ff', life: 0.65, pierce: 0, hitSet: new Set([e]), isSplit: true });
@@ -12083,13 +12500,13 @@ function updateProjectiles(dt) {
             if (pr.kamikazeBoost) applyStatus(e, 'sunder', 2);
           }
           if (pr.isCryo) applyStatus(e, 'freeze', 2);
-          if (w && w.evo3 === 'shock_swarm') { applyStatus(e, 'shock', 2); applyStatus(e, 'freeze', 1); }
-          if (w && (w.evo3 === 'thermite_hive' || w.evo9 === 'nanite_cloud')) { applyStatus(e, 'burn', 2); applyStatus(e, 'sunder', 1); }
-          if (w && w.evo9 === 'overlord_hive' && (p._ohHealCd || 0) <= state.time) { p._ohHealCd = state.time + 0.3; healPlayer(Math.max(2, (p.stats?.maxHp || 100) * 0.005)); }
-          if (w && w.evo6 === 'brood_split' && !pr.isSplit) {
+          if (w && hasWBr(w, 'evo3', 'shock_swarm')) { applyStatus(e, 'shock', 2); applyStatus(e, 'freeze', 1); }
+          if (w && (hasWBr(w, 'evo3', 'thermite_hive') || hasWBr(w, 'evo9', 'nanite_cloud'))) { applyStatus(e, 'burn', 2); applyStatus(e, 'sunder', 1); }
+          if (w && hasWBr(w, 'evo9', 'overlord_hive') && (p._ohHealCd || 0) <= state.time) { p._ohHealCd = state.time + 0.3; healPlayer(Math.max(2, (p.stats?.maxHp || 100) * 0.005)); }
+          if (w && hasWBr(w, 'evo6', 'brood_split') && !pr.isSplit) {
             for (let k = 0; k < 2; k++) state.projectiles.push({ vfx: 'seeker_bee', kind: 'seeker', x: pr.x, y: pr.y, vx: rand(-300, 300), vy: rand(-300, 300), speed: 600, dmg: pr.dmg * 0.5, source: pr.source, r: 3.5, color: '#6ef3c5', life: 1.6, pierce: 0, isSplit: true });
           }
-          if (w && w.evo3 === 'hunter_killer' && e.dead) { pr.life = 0.75; return; }
+          if (w && hasWBr(w, 'evo3', 'hunter_killer') && e.dead) { pr.life = 0.75; return; }
         }
 
         if (pr.pierce > 0) pr.pierce--;
@@ -12261,7 +12678,7 @@ function updateZonesAndPickups(dt) {
     } else if (z.kind === 'blackhole') {
       blackholes.push(z);
       z.tickTimer -= dt;
-      const pullStr = (z.weaponState && z.weaponState.evo3 === 'execute_pull') ? 360 : 225;
+      const pullStr = (z.weaponState && hasWBr(z.weaponState, 'evo3', 'execute_pull')) ? 360 : 225;
       const pullRad = z.r * 1.35, pullRad2 = pullRad * pullRad;
       forEachEnemyNear(z.x, z.y, pullRad, (e) => {
         const dx = z.x - e.x, dy = z.y - e.y;
@@ -12281,11 +12698,11 @@ function updateZonesAndPickups(dt) {
           if (dx * dx + dy * dy > rr * rr) return;
           cnt++;
           if (_sg6Fire) { applyStatus(e, pick(CORE_STATUS_KEYS), 1); dealDamage(e, 240 * p.stats.dmgMult, '套装·时空引力坍缩', { color: '#c495ff', ignoreFront: true, maxCritTier: 3 }); }
-          const crushMult = (z.weaponState && z.weaponState.evo3 === 'gravity_crush' && (e.isElite || e.isBoss)) ? 1.65 : 1;
+          const crushMult = (z.weaponState && hasWBr(z.weaponState, 'evo3', 'gravity_crush') && (e.isElite || e.isBoss)) ? 1.65 : 1;
           dealDamage(e, z.tickDmg * crushMult, z.source, { color: z.color, ignoreFront: true });
-          if (z.weaponState && z.weaponState.evo3 === 'gravity_crush') applyStatus(e, 'sunder', 1);
-          if (z.weaponState && z.weaponState.evo3 === 'frost_domain') applyStatus(e, 'freeze', 1);
-          if (z.weaponState && z.weaponState.evo3 === 'execute_pull') {
+          if (z.weaponState && hasWBr(z.weaponState, 'evo3', 'gravity_crush')) applyStatus(e, 'sunder', 1);
+          if (z.weaponState && hasWBr(z.weaponState, 'evo3', 'frost_domain')) applyStatus(e, 'freeze', 1);
+          if (z.weaponState && hasWBr(z.weaponState, 'evo3', 'execute_pull')) {
             const _canExec = e.isBoss ? ((e.shield || 0) <= 0 && e.hp / Math.max(1, e.maxHp) < 0.05) : (e.hp / Math.max(1, e.maxHp) < 0.25);
             if (!e.dead && _canExec) {
               dealDamage(e, e.hp + 99, z.source, { color: '#ff8ec6', ignoreFront: true, noCrit: true, rawFinalDmg: true });
@@ -12294,19 +12711,19 @@ function updateZonesAndPickups(dt) {
           }
         });
         z.pulledCount = Math.max(z.pulledCount, cnt);
-        if (z.weaponState && z.weaponState.evo6 === 'abyss_rift' && state.enemies.length > 0) spawnSeekerMissile(z.x, z.y, z.tickDmg * 1.4, z.source);
-        if (z.weaponState && z.weaponState.evo9 === 'quasar_burst') { const qa = state.time * 3; const qx = z.x + Math.cos(qa)*340, qy = z.y + Math.sin(qa)*340; state.beams.push({ x1: z.x, y1: z.y, x2: qx, y2: qy, color: '#d896ff', life: 0.2, maxLife: 0.2, w: 6 }); for (const en of state.enemies) if (!en.dead && pointToSegDist(en.x, en.y, z.x, z.y, qx, qy) <= en.r + 14) dealDamage(en, z.tickDmg * 1.8, z.source, { color: '#d896ff', ignoreFront: true }); }
+        if (z.weaponState && hasWBr(z.weaponState, 'evo6', 'abyss_rift') && state.enemies.length > 0) spawnSeekerMissile(z.x, z.y, z.tickDmg * 1.4, z.source);
+        if (z.weaponState && hasWBr(z.weaponState, 'evo9', 'quasar_burst')) { const qa = state.time * 3; const qx = z.x + Math.cos(qa)*340, qy = z.y + Math.sin(qa)*340; state.beams.push({ x1: z.x, y1: z.y, x2: qx, y2: qy, color: '#d896ff', life: 0.2, maxLife: 0.2, w: 6 }); for (const en of state.enemies) if (!en.dead && pointToSegDist(en.x, en.y, z.x, z.y, qx, qy) <= en.r + 14) dealDamage(en, z.tickDmg * 1.8, z.source, { color: '#d896ff', ignoreFront: true }); }
       }
       if (z.life <= 0) {
-        if (z.weaponState && z.weaponState.evo6 === 'supernova') {
+        if (z.weaponState && hasWBr(z.weaponState, 'evo6', 'supernova')) {
           const mult = 1 + z.pulledCount * 0.2;
           aoeDamage(z.x, z.y, z.r * 1.35, z.tickDmg * 3.8 * mult, z.source, '#ff9666', 'burn', 2);
           aoeStatus(z.x, z.y, z.r * 1.35, 'sunder', 2);
         }
-        if (z.weaponState && z.weaponState.evo3 === 'frost_domain') {
+        if (z.weaponState && hasWBr(z.weaponState, 'evo3', 'frost_domain')) {
           for (const e of state.enemies) if (!e.dead && dist(z.x, z.y, e.x, e.y) <= z.r * 1.15) applyStatus(e, 'freeze', 5);
         }
-        if (z.weaponState && z.weaponState.evo9 === 'entropy_collapse') {
+        if (z.weaponState && hasWBr(z.weaponState, 'evo9', 'entropy_collapse')) {
           for (const e of state.enemies) if (!e.dead && dist(z.x, z.y, e.x, e.y) <= z.r * 1.25) { applyStatus(e, 'burn', 2); applyStatus(e, 'shock', 2); applyStatus(e, 'sunder', 2); }
         }
       }
@@ -12314,7 +12731,7 @@ function updateZonesAndPickups(dt) {
     if (z.life <= 0) swapPop(state.zones, i);
   }
 
-  if (blackholes.length >= 2 && p.weapons.void_hole && p.weapons.void_hole.evo6 === 'twin_singularity') {
+  if (blackholes.length >= 2 && p.weapons.void_hole && hasWBr(p.weapons.void_hole, 'evo6', 'twin_singularity')) {
     const a = blackholes[0], b = blackholes[1];
     state.beams.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y, color: '#d896ff', life: 0.18, maxLife: 0.18, w: 5 });
     forEachEnemyInAABB(a.x, a.y, b.x, b.y, 14, (e) => {
@@ -13663,8 +14080,8 @@ function render() {
   // 4. 地面领域 / 冲击波 / 斩击 / 环绕小人炮台
   const _prismChibiMap = { char_ds_winter1: ART_ENGINE.get('char_ds_winter1'), char_ds_winter2: ART_ENGINE.get('char_ds_winter2'), char_ds_work: ART_ENGINE.get('char_ds_work'), char_ds_maid: ART_ENGINE.get('char_ds_maid') };
   const _turretFreezeNow = !!(p.weapons.float_turret && (
-    p.weapons.float_turret.evo3 === 'cryo_turret' ||
-    (p.weapons.tesla_coil && p.weapons.tesla_coil.evo3 === 'frost_coil') ||
+    hasWBr(p.weapons.float_turret, 'evo3', 'cryo_turret') ||
+    (p.weapons.tesla_coil && hasWBr(p.weapons.tesla_coil, 'evo3', 'frost_coil')) ||
     p.weapons.frost_nova_orb || p.relics.frostCore
   ));
   const _prismAllowedKeys = p.weapons.float_turret
@@ -14721,9 +15138,11 @@ function render() {
       }
       drawEnemyArmorBadge(ctx, e, hpTopY, false);
     }
-    if ((e.isElite || e.isChallenge) && !e.isBoss) {
+    if ((e.isElite || e.isChallenge || e.isNeutralZoneBoss) && !e.isBoss) {
       ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
-      const lbl = e._affixLabel || (e._affixLabel = (e.isChallenge ? `★${e.name}` : e.affixes.map(a => GAME_DATA.ELITE_AFFIXES[a].name).join('·')));
+      const lbl = e.isNeutralZoneBoss
+        ? `${e.isNeutral ? '🕊[中立]' : '⚔[敌对]'} 武器:${e.weaponTag}`
+        : (e._affixLabel || (e._affixLabel = (e.isChallenge ? `★${e.name}` : e.affixes.map(a => GAME_DATA.ELITE_AFFIXES[a].name).join('·'))));
       if (lbl) {
         if (state.enemies.length <= 80) {
           ctx.fillStyle = 'rgba(4,8,18,0.88)';
@@ -14758,8 +15177,8 @@ function render() {
 
   // 7. 友方召唤物严格分工：冻结限定12A/12B冬装小肥鱼(雪花弹)、其余远程14工牌工作服(蓝鲸弹)、近战环绕DeepSeek娘(鲸尾横扫/冲撞)
   const isFreezeSummonMode = !!(
-    (p.weapons.float_turret && p.weapons.float_turret.evo3 === 'cryo_turret') ||
-    (p.weapons.tesla_tower && p.weapons.tesla_tower.evo3 === 'frost_coil') ||
+    (p.weapons.float_turret && hasWBr(p.weapons.float_turret, 'evo3', 'cryo_turret')) ||
+    (p.weapons.tesla_tower && hasWBr(p.weapons.tesla_tower, 'evo3', 'frost_coil')) ||
     p.weapons.frost_nova_orb || p.relics.frostCore
   );
   const freezeSummonSprs = state._freezeSummonSprs || (state._freezeSummonSprs = [ART_ENGINE.get('char_ds_winter1'), ART_ENGINE.get('char_ds_winter2')].filter(Boolean));
@@ -14768,7 +15187,7 @@ function render() {
   const turretSpr = ART_ENGINE.get('turret');
   const _turPlumeSpr = ART_ENGINE.get('vfx_p_turret_plume');
   const bladeSpr = ART_ENGINE.get('orbit_blade');
-  if (p.weapons.float_turret && p.weapons.float_turret.evo6 === 'orbital_grid' && state.turrets.length >= 2) {
+  if (p.weapons.float_turret && hasWBr(p.weapons.float_turret, 'evo6', 'orbital_grid') && state.turrets.length >= 2) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     ctx.strokeStyle = 'rgba(255, 213, 107, 0.55)'; ctx.lineWidth = 4;
     ctx.beginPath(); state.turrets.forEach((t, i) => i === 0 ? ctx.moveTo(t.x, t.y) : ctx.lineTo(t.x, t.y)); ctx.closePath(); ctx.stroke();
@@ -16005,6 +16424,18 @@ function render() {
       mc.strokeStyle = '#ff5c8a'; mc.lineWidth = 1.6;
       mc.beginPath(); mc.arc(clamp(toMap(_pt.x), 3, mapSz - 3), clamp(toMap(_pt.y), 3, mapSz - 3), _pulse, 0, Math.PI * 2); mc.stroke();
     }
+    for (let i = 0, n = _elList.length; i < n; i++) {
+      const nb = _elList[i];
+      if (nb.dead || !nb.isNeutralZoneBoss) continue;
+      const nx = clamp(toMap(nb.x), 4, mapSz - 4), ny = clamp(toMap(nb.y), 4, mapSz - 4);
+      mc.fillStyle = nb.isNeutral ? '#6ef3c5' : '#ff9f1c';
+      mc.beginPath(); mc.moveTo(nx, ny - 3.5); mc.lineTo(nx + 3.5, ny); mc.lineTo(nx, ny + 3.5); mc.lineTo(nx - 3.5, ny); mc.closePath(); mc.fill();
+      if (nb.weaponTag) {
+        mc.font = 'bold 7px sans-serif'; mc.textAlign = 'center';
+        mc.fillStyle = nb.isNeutral ? '#a8ffe2' : '#ffd56b';
+        mc.fillText(nb.weaponTag.split('/')[0].trim().slice(0, 4), clamp(nx, 14, mapSz - 14), ny < 12 ? ny + 10 : ny - 5);
+      }
+    }
     if (state.activeBoss && !state.activeBoss.dead) {
       const b = state.activeBoss;
       mc.fillStyle = '#ff6b98';
@@ -17022,6 +17453,8 @@ function rollStartWeapons() {
 function initStartScreen() {
   if (!state.startWeaponPool.length) rollStartWeapons();
   document.getElementById('startShards').textContent = state.meta.shards;
+  const _acEl = document.getElementById('startArchiveCnt');
+  if (_acEl) _acEl.textContent = Object.keys(state.meta?.archiveWeapons || {}).length;
   const dGrid = document.getElementById('startDiffGrid');
   dGrid.innerHTML = GAME_DATA.DIFFICULTIES.map(d => `
     <div class="card ${d.id === state.selectedDiffId ? 'selected' : ''}" data-did="${d.id}" style="padding:8px;">
@@ -17085,6 +17518,13 @@ function startGame(isResuming = false) {
   state.comboTimers = {}; state.comboLevels = {}; state.pComboLevels = {}; state.activeCombos = []; state.beaconStacks = 0; state.beaconCritTimer = 0;
   document.getElementById('comboHudBar').innerHTML = '';
   generateArenaObstacles(0, 0);
+  if (!isResuming) {
+    const _archPool = [...GAME_DATA.BOSS_ARCHETYPES.map(a => a.id)];
+    for (let i = _archPool.length - 1; i > 0; i--) { const j = randInt(0, i); [_archPool[i], _archPool[j]] = [_archPool[j], _archPool[i]]; }
+    state.cornerBossModels = {};
+    ARENA_CORNER_ZONES.forEach((cz, idx) => { state.cornerBossModels[cz.id] = _archPool[idx % _archPool.length]; });
+    state.cornerNeutralCounts = { cryo_spire: 0, magma_foundry: 0, void_obelisk: 0, bio_vat: 0 };
+  }
   recalcStageMods();
   state.enemies = []; state.projectiles = []; state.enemyBullets = []; state.zones = [];
   state.beams = []; state.turrets = []; state.pickups = []; state.particles = []; state.texts = [];
@@ -17120,6 +17560,14 @@ function startGame(isResuming = false) {
     }
   }
   addWeapon(state.selectedStartWeapon);
+  if (!isResuming && Array.isArray(state.meta?.equippedArchiveWeapons)) {
+    for (const _awId of state.meta.equippedArchiveWeapons) {
+      const _aw = state.meta?.archiveWeapons?.[_awId];
+      if (_aw && _aw.lv >= 100) {
+        addWeapon(_awId);
+      }
+    }
+  }
   if (!isResuming && (state.meta?.lv?.meta_start_lv || 0) > 0) {
     const initGrant = Math.min(3, state.meta.lv.meta_start_lv);
     state.player.lv += initGrant;
@@ -17139,12 +17587,14 @@ function startGame(isResuming = false) {
   document.getElementById('curseActiveBar').innerHTML = '';
   renderWeaponBar(); updateHUD();
 
+  if (!isResuming) maybeSpawnCornerNeutralBoss();
   state.lastTs = performance.now();
   state.rafId = requestAnimationFrame(gameLoop);
 }
 
 function addWeapon(id) {
   if (!state.player.weapons[id]) state.player.weapons[id] = { id, lv: 1, cdTimer: 0, evo3: null, evo6: null, evo9: null, oils: [] };
+  applyArchiveEffectsToWeapon(state.player.weapons[id]);
   renderWeaponBar();
 }
 
@@ -19038,6 +19488,7 @@ function confirmCursesAndStartNext(forceAll = false) {
   state.player.stageBuff = { ...state.player.nextStageBuff };
   if (state.player.nextStageBuff.invuln > 0) state.player.invuln = Math.max(state.player.invuln, state.player.nextStageBuff.invuln);
   state.player.nextStageBuff = { dmg: 0, spd: 0, status: 0, invuln: 0 };
+  maybeSpawnCornerNeutralBoss();
   recalcPlayerStats();
   saveRunState();
 
@@ -20291,7 +20742,7 @@ function importSaveCode(rawCode) {
     const bundle = code.startsWith('{') ? JSON.parse(code) : JSON.parse(decodeURIComponent(escape(atob(code))));
     if (!bundle || !bundle.schema) throw new Error('无效存档格式');
     if (bundle.uid) _cacheSet(UID_KEY, bundle.uid);
-    if (bundle.meta && typeof bundle.meta === 'object') { const cleanLv = {}; for (const [mk, mv] of Object.entries(bundle.meta.lv || {})) { if (typeof mv === 'number' && Number.isFinite(mv) && mv >= 0) cleanLv[mk] = Math.floor(mv); } state.meta = { shards: (typeof bundle.meta.shards === 'number' && Number.isFinite(bundle.meta.shards) && bundle.meta.shards >= 0) ? Math.floor(bundle.meta.shards) : 0, lv: cleanLv }; saveMeta(); }
+    if (bundle.meta && typeof bundle.meta === 'object') { state.meta = normalizeMetaArchive(bundle.meta); saveMeta(); }
     if (bundle.settings) { state.settings = { ...state.settings, ...bundle.settings }; syncPlannedBindings({ domain: 'all', mode: 'both' }); }
     if (bundle.history) _cacheSet(HISTORY_KEY, JSON.stringify(bundle.history));
     if (bundle.run) _cacheSet(RUN_SAVE_KEY, JSON.stringify(bundle.run));
@@ -22163,6 +22614,116 @@ window.onload = () => {
   initStartScreen();
   Telemetry.send('session_start', { hasSave: !!_cacheGet(RUN_SAVE_KEY) });
 };
+
+function openArchiveModal() {
+  renderArchiveModal();
+  document.getElementById('archiveOverlay').classList.add('show');
+}
+function renderArchiveModal() {
+  const m = state.meta || (state.meta = loadMeta());
+  const awMap = m.archiveWeapons || {};
+  const eqList = m.equippedArchiveWeapons || [];
+  const frags = m.archiveFragments || {};
+  document.getElementById('archiveShardPill').textContent = `基因碎片: ◆${fmtNum(m.shards || 0)}`;
+  const body = document.getElementById('archiveModalBody');
+
+  const fragEntries = Object.entries(frags).map(([k, v]) => [parseInt(k, 10), v]).filter(([, v]) => v > 0).sort((a, b) => a[0] - b[0]);
+  const fragHtml = `<div class="card card-static" style="border-color:rgba(125,211,252,0.35);">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+      <b style="color:var(--cyan);">💎 存档武器碎片背包（每 2 枚同级碎片可合成为 +1 级碎片）</b>
+      ${fragEntries.some(([, v]) => v >= 2) ? '<button id="btnFragMergeAll" class="btn btn-sm btn-amber">⚡ 一键全部合成</button>' : ''}
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      ${fragEntries.length ? fragEntries.map(([lv, cnt]) => `
+        <div style="display:flex;align-items:center;gap:4px;padding:4px 8px;border-radius:6px;background:rgba(12,20,38,0.85);border:1px solid rgba(125,211,252,0.3);font-size:11.5px;">
+          <b style="color:#7dd3fc;">Lv.${lv} 碎片 ×${cnt}</b>
+          ${cnt >= 2 ? `<button class="pill-opt aw-merge-btn" data-flv="${lv}">2合1→Lv.${lv + 1}</button>` : ''}
+        </div>`).join('') : '<span style="font-size:12px;color:var(--muted);">暂无碎片，击败四大区域中立Boss可掉落对应难度等级碎片</span>'}
+    </div>
+  </div>`;
+
+  const eqCardsHtml = `<div class="card card-static" style="border-color:rgba(110,243,197,0.4);">
+    <b style="color:var(--green);">⚡ 已装备存档武器槽（${eqList.length}/6）</b>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+      ${Array.from({ length: 6 }, (_, idx) => {
+        const wid = eqList[idx];
+        const wCfg = wid ? GAME_DATA.WEAPONS[wid] : null;
+        const aw = wid ? awMap[wid] : null;
+        if (!wCfg || !aw) return `<div style="padding:6px 10px;border-radius:6px;border:1px dashed rgba(148,163,184,0.35);font-size:11.5px;color:var(--muted);">槽位 ${idx + 1}: 空</div>`;
+        return `<div style="padding:6px 10px;border-radius:6px;border:1px solid ${aw.isArtifact ? '#ffd56b' : wCfg.color};background:rgba(14,22,40,0.9);font-size:11.5px;">
+          <b style="color:${aw.isArtifact ? '#ffd56b' : wCfg.color};">${wCfg.icon} ${wCfg.name} Lv.${aw.lv}${aw.isArtifact ? ' ★神器' : ''}</b>
+          <span style="color:var(--muted);"> (初+${getArchiveStartBonusLv(aw.lv)} · 分支${getArchiveUnlockedBranchCount(aw.lv)})</span>
+          <button class="pill-opt aw-eq-btn" data-wid="${wid}" style="margin-left:4px;">卸下</button>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+
+  const allWeaponsHtml = `<div class="flt-grid-3">
+    ${Object.values(GAME_DATA.WEAPONS).map(w => {
+      const aw = awMap[w.id];
+      const isEq = eqList.includes(w.id);
+      if (!aw) {
+        return `<div class="rule-card" style="opacity:0.55;border-color:rgba(148,163,184,0.22);">
+          <div class="rule-card-head"><b style="color:${w.color};">${w.icon} ${w.name}</b><span class="tag">未获取</span></div>
+          <div class="rule-card-desc">在四大区域击败携带对应互斥武器组的中立Boss有概率掉落。</div>
+        </div>`;
+      }
+      const art = aw.isArtifact ? ARCHIVE_ARTIFACTS.find(a => a.id === aw.artifactId) : null;
+      const cost = getArchiveUpgradeCost(aw.lv);
+      const hasFrag = findAvailableArchiveFragmentTier(aw.lv) !== null;
+      const canUp = aw.lv < 100 && hasFrag && (m.shards || 0) >= cost;
+      const affStr = (aw.affixes || []).map(a => `${a.branchName}+${a.bonusPct}%`).join(' · ');
+      const brStr = (aw.branches || []).map(b => `Lv.${b.step * 10}[${b.tier.toUpperCase()}]:${b.name}`).join(' / ');
+      return `<div class="rule-card" style="border-color:${aw.isArtifact ? '#ffd56b' : (isEq ? 'var(--green)' : w.color + '88')};">
+        <div class="rule-card-head">
+          <b style="color:${aw.isArtifact ? '#ffd56b' : w.color};">${w.icon} ${w.name} · Lv.${aw.lv}/100</b>
+          <button class="pill-opt aw-eq-btn ${isEq ? 'active' : ''}" data-wid="${w.id}">${isEq ? '已装备' : '装备'}</button>
+        </div>
+        <div style="font-size:11px;color:#b8cceb;line-height:1.45;">
+          <div>局内初始+${getArchiveStartBonusLv(aw.lv)}级 · 循环分支 ${getArchiveUnlockedBranchCount(aw.lv)}/10</div>
+          ${art ? `<div style="color:#ffd56b;font-weight:700;">★神器【${art.name}】：${art.desc}</div>` : ''}
+          ${affStr ? `<div style="color:#7dd3fc;">词条：${affStr}</div>` : ''}
+          ${brStr ? `<div style="color:#c77dff;">已解分支：${brStr}</div>` : ''}
+        </div>
+        <div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:4px;">
+          ${aw.lv >= 100 ? '<span class="tag tag-amber">★ 已满级神器</span>' : `<button class="btn btn-sm btn-amber aw-up-btn" data-wid="${w.id}" ${canUp ? '' : 'disabled'}>升级 (◆${cost} + ≥Lv.${aw.lv}碎片)</button>`}
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+
+  body.innerHTML = fragHtml + eqCardsHtml + allWeaponsHtml;
+  body.querySelectorAll('.aw-merge-btn').forEach(b => b.addEventListener('click', () => {
+    const n = mergeArchiveFragments(parseInt(b.dataset.flv, 10), false);
+    if (n > 0) { toast('碎片合成成功！', '#6ef3c5'); renderArchiveModal(); }
+  }));
+  body.querySelector('#btnFragMergeAll')?.addEventListener('click', () => {
+    let total = 0, changed = true;
+    while (changed) {
+      changed = false;
+      for (const k of Object.keys(state.meta.archiveFragments || {})) {
+        const t = parseInt(k, 10);
+        if ((state.meta.archiveFragments[k] || 0) >= 2) { total += mergeArchiveFragments(t, true); changed = true; }
+      }
+    }
+    if (total > 0) { toast(`一键合成 ${total} 次碎片升级！`, '#6ef3c5'); renderArchiveModal(); }
+  });
+  body.querySelectorAll('.aw-eq-btn').forEach(b => b.addEventListener('click', () => {
+    const r = toggleEquipArchiveWeapon(b.dataset.wid);
+    if (!r.ok) toast(r.msg, '#ff6b98');
+    renderArchiveModal();
+  }));
+  body.querySelectorAll('.aw-up-btn').forEach(b => b.addEventListener('click', () => {
+    const r = upgradeArchiveWeapon(b.dataset.wid);
+    toast(r.msg, r.ok ? '#6ef3c5' : '#ff6b98');
+    renderArchiveModal();
+    if (document.getElementById('startArchiveCnt')) initStartScreen();
+  }));
+}
+document.getElementById('btnOpenArchive')?.addEventListener('click', openArchiveModal);
+document.getElementById('btnPauseArchive')?.addEventListener('click', openArchiveModal);
+document.getElementById('btnCloseArchive')?.addEventListener('click', () => { document.getElementById('archiveOverlay').classList.remove('show'); });
 </script>
 </body>
 </html>
