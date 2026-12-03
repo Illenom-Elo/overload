@@ -5379,6 +5379,12 @@ function isMythicBetterByPreset(cand, cur, targetSlotId) {
   if (!cand || cand.rarity !== 'mythic') return false;
   if (cur && (cur.lockedSlot || cur.fused)) return false;
   if (cand.uniqueId && countEquippedUnique(cand.uniqueId, targetSlotId) > 0) return false;
+  if (cur && cur.set && cur.set !== cand.set && state.player?.stats?.setCounts) {
+    const sc0 = state.player.stats.setCounts[cur.set] || 0;
+    const sc1 = sc0 - (cur.setWeight || 1);
+    if ((sc0 >= 6 && sc1 < 6) || (sc0 >= 4 && sc1 < 4) || (sc0 >= 2 && sc1 < 2)) return false;
+    if (isSetFusionPending() && isTargetSetForFusion(cur.set) && !isTargetSetForFusion(cand.set)) return false;
+  }
   const targets = (state.settings && state.settings.mythicTargetPresets) || {};
   const targetUid = targets[targetSlotId] || null;
   const candMatchesTarget = targetUid ? (cand.uniqueId === targetUid) : false;
@@ -5512,16 +5518,34 @@ function rebuildOilCache() {
   }
   p._oilByName = map;
 }
+function isTargetSetForFusion(setId) {
+  if (!setId) return false;
+  const s = state.settings || {};
+  const kSets = s.keepSetIds || [];
+  const fSets = s.fusionSetPresets || [];
+  return kSets.includes(setId) || fSets.includes(setId);
+}
+function isSetFusionPending() {
+  const p = state.player;
+  if (!p || !p.equip) return false;
+  if (state.settings?.allowSetFusion === false) return false;
+  return !(p.equip.extra1?.fused || p.equip.extra2?.fused);
+}
 function isGearProtected(g) {
   if (!g) return false;
   const mode = state.settings?.autoSalvage;
   // 「全部分解」最高优先级：禁止任何装备走保留保护误入保险箱
   if (mode === 'all') return false;
-  // 「暗金以下全分」：非暗金装备（含黄装/紫装）即使命中保留套装也不再入库
-  if (mode === 'non_mythic' && g.rarity !== 'mythic') return false;
   const kSets = state.settings.keepSetIds || [];
+  const fSets = state.settings.fusionSetPresets || [];
   const kUniq = state.settings.keepUniqueIds || [];
-  if (g.set && kSets.includes(g.set)) return true;
+  const isTargetSet = !!(g.set && (kSets.includes(g.set) || fSets.includes(g.set)));
+  // 「暗金以下全分」：若未完成六件套融合且该装备属于目标保留/融合套装(史诗/传说)，仍保留以凑齐6件（因每套暗金仅3件唯一）
+  if (mode === 'non_mythic' && g.rarity !== 'mythic') {
+    const needForFusion = isTargetSet && isSetFusionPending() && (g.rarity === 'legendary' || g.rarity === 'epic') && ((state.player?.stats?.setCounts?.[g.set] || 0) < 6);
+    if (!needForFusion) return false;
+  }
+  if (isTargetSet) return true;
   if (g.uniqueId && kUniq.includes(g.uniqueId)) return true;
   return false;
 }
@@ -5600,7 +5624,8 @@ function dropGearOrAutoSalvage(x, y, gear) {
   if (isGearProtected(gear) && isIdleAutoActive()) {
     const p = state.player;
     if (p && p.equip) {
-      const onlyMythicExtra = state.settings?.autoSalvage === 'non_mythic';
+      const needSetFusion = !!(gear.set && isTargetSetForFusion(gear.set) && isSetFusionPending() && ((p.stats?.setCounts?.[gear.set] || 0) < 6));
+      const onlyMythicExtra = state.settings?.autoSalvage === 'non_mythic' && !needSetFusion;
       const emptySlot = getActiveSlots().find(sl => !p.equip[sl.id] && (sl.id === gear.slot || (sl.anySlot && (!onlyMythicExtra || gear.rarity === 'mythic'))) && !(gear.uniqueId && countEquippedUnique(gear.uniqueId, sl.id) > 0));
       if (emptySlot) {
         p.equip[emptySlot.id] = gear;
@@ -5608,6 +5633,31 @@ function dropGearOrAutoSalvage(x, y, gear) {
         pushAutoLog(`空槽自动装备：${getGearDisplayName(gear)} → ${emptySlot.name}`, '#6ef3c5');
         if (state.texts.length < 75) state.texts.push({ x, y: y - 12, txt: `★装入:${emptySlot.name}`, color: '#6ef3c5', size: 11, life: 1.0, vy: -34 });
         return;
+      }
+      if (needSetFusion && state.settings?.autoPickSkill) {
+        const swapSlot = getActiveSlots().find(sl => {
+          const cur = p.equip[sl.id];
+          if (!cur || cur.lockedSlot || cur.fused) return false;
+          if (sl.id !== gear.slot && !sl.anySlot) return false;
+          if (cur.set === gear.set) return false;
+          if (gear.uniqueId && countEquippedUnique(gear.uniqueId, sl.id) > 0) return false;
+          if (cur.set) {
+            const sc0 = p.stats?.setCounts?.[cur.set] || 0;
+            const sc1 = sc0 - (cur.setWeight || 1);
+            if ((sc0 >= 6 && sc1 < 6) || (sc0 >= 4 && sc1 < 4) || (sc0 >= 2 && sc1 < 2)) return false;
+            if (isTargetSetForFusion(cur.set)) return false;
+          }
+          return true;
+        });
+        if (swapSlot) {
+          const old = p.equip[swapSlot.id];
+          p.equip[swapSlot.id] = gear;
+          if (old) autoStoreGearToVault(old, true, true);
+          recalcPlayerStats();
+          pushAutoLog(`凑齐6件套自动换装：${getGearDisplayName(gear)} → ${swapSlot.name}`, '#6ef3c5');
+          if (state.texts.length < 75) state.texts.push({ x, y: y - 12, txt: `★凑套:${swapSlot.name}`, color: '#6ef3c5', size: 11, life: 1.0, vy: -34 });
+          return;
+        }
       }
     }
     if (state.settings?.autoVaultProtected !== false) {
@@ -5651,6 +5701,12 @@ function shouldAutoSalvage(g) {
   if (mode === 'all') return true;
   if (mode === 'non_mythic') return g.rarity !== 'mythic';
   if (mode === 'by_power') {
+    if (g.set && isSetFusionPending()) {
+      const curCnt = state.player?.stats?.setCounts?.[g.set] || 0;
+      if (curCnt >= 2 && curCnt < 6 && getActiveSlots().some(sl => (sl.id === g.slot || sl.anySlot) && state.player.equip[sl.id]?.set !== g.set && !(state.player.equip[sl.id]?.lockedSlot || state.player.equip[sl.id]?.fused))) {
+        return false;
+      }
+    }
     const compat = getActiveSlots().filter(sl => sl.id === g.slot || sl.anySlot);
     if (compat.some(sl => !state.player.equip[sl.id])) return false;
     const minPwr = Math.min(...compat.map(sl => calcGearPower(state.player.equip[sl.id])));
@@ -14184,11 +14240,12 @@ function render() {
       const _bob = Math.sin(state.time * 5.2 + (z.orbitAng || 0)) * 3;
       const _fa = clamp(z.life / 0.45, 0, 1);
       ctx.save(); ctx.translate(z.x, z.y + _bob); ctx.globalAlpha = _fa;
-      // 棱镜专属外环青色晶体光晕（与内环浮游炮/星环一目了然区分）
-      ctx.fillStyle = 'rgba(123, 242, 227, 0.22)';
-      ctx.beginPath(); ctx.arc(0, 8, z.r || 23, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = 'rgba(123, 242, 227, 0.65)'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(0, 8, (z.r || 23) * 0.86, 0, Math.PI * 2); ctx.stroke();
+      // 棱镜专属脚底 2.5D 青色晶体光环（贴地透视，不压小人身体）
+      const _prR = z.r || 23;
+      ctx.fillStyle = 'rgba(123, 242, 227, 0.20)';
+      ctx.beginPath(); ctx.ellipse(0, 29, _prR * 1.05, _prR * 0.40, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(123, 242, 227, 0.68)'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(0, 29, _prR * 0.90, _prR * 0.34, 0, 0, Math.PI * 2); ctx.stroke();
       if (_cSpr) {
         const _pDir = Math.cos((z.orbitAng || 0) + Math.PI * 0.5) >= 0 ? -1 : 1;
         drawWalkingChibi(_cSpr, 84, state.time * 12 + (z.orbitAng || 0), true, _pDir);
@@ -14304,8 +14361,13 @@ function render() {
     // e.telegraph 已提升至顶层 L11.5 敌方高危预警层绘制，避免被玩家弹幕与激光遮挡
 
     if (e.thornsActive) {
-      ctx.save(); ctx.strokeStyle = '#ff6b98'; ctx.lineWidth = 2.5; ctx.setLineDash(_dashArr(8, 6));
-      ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 68, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      const _tFootY = e.y + (e._lastSz ? e._lastSz * 0.36 : e.r * 2.1) - 2;
+      const _tRx = e.r + 64, _tRy = _tRx * 0.38;
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 107, 152, 0.08)';
+      ctx.strokeStyle = 'rgba(255, 107, 152, 0.65)'; ctx.lineWidth = 2.0; ctx.setLineDash(_dashArr(8, 6));
+      ctx.beginPath(); ctx.ellipse(e.x, _tFootY, _tRx, _tRy, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
     }
 
     const _fastMob = !e.isBoss && !e.isElite && !e.isChallenge && e.id !== 'shield_guard' && state.enemies.length > 50;
@@ -14340,9 +14402,8 @@ function render() {
           if (hitC) { ctx.globalAlpha = 0.52; ctx.drawImage(hitC, e.x - _fw * 0.5, _footY - sz, _fw, sz); ctx.globalAlpha = 1; }
         }
         if (e.frozenTime > 0) {
-          ctx.fillStyle = 'rgba(125, 232, 255, 0.24)'; ctx.strokeStyle = 'rgba(186, 245, 255, 0.68)'; ctx.lineWidth = 1.4;
-          const _fy = e.y - sz * 0.14, _frx = _fw * 0.34, _fry = sz * 0.44;
-          ctx.beginPath(); ctx.moveTo(e.x, _fy - _fry); ctx.lineTo(e.x + _frx, _fy); ctx.lineTo(e.x, _fy + _fry); ctx.lineTo(e.x - _frx, _fy); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = 'rgba(125, 232, 255, 0.22)'; ctx.strokeStyle = 'rgba(186, 245, 255, 0.80)'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.ellipse(e.x, _footY - 2, e.r * 1.42, e.r * 0.52, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         }
         const fTopY = e.y - sz * 0.66 - 8;
         if (e.hp < e.maxHp || e.shield > 0) {
@@ -14374,9 +14435,10 @@ function render() {
       }
     }
     ctx.save(); ctx.translate(e.x, e.y);
-    // 地面柔光阴影盘
-    ctx.fillStyle = e.isBoss ? 'rgba(0,0,0,0.56)' : 'rgba(0,0,0,0.36)';
-    ctx.beginPath(); ctx.arc(0, 5, e.r * 1.12, 0, Math.PI * 2); ctx.fill();
+    const _stFootY = (e._lastSz ? e._lastSz * 0.36 : e.r * 2.1) - 2;
+    // 脚底 2.5D 椭圆地面投影
+    ctx.fillStyle = e.isBoss ? 'rgba(0,0,0,0.52)' : 'rgba(0,0,0,0.34)';
+    ctx.beginPath(); ctx.ellipse(0, _stFootY, e.r * 1.32, e.r * 0.48, 0, 0, Math.PI * 2); ctx.fill();
 
     if (e.isBoss) {
       // Boss 霓虹底光 + 双层反向全息战术环
@@ -14426,59 +14488,65 @@ function render() {
         ctx.drawImage(_wingSpr, -_wSz * 0.5, -_wSz * 0.5, _wSz, _wSz);
         ctx.restore();
       }
-      ctx.save(); ctx.rotate(state.time * (e.phase === 2 ? 2.0 : 0.9));
-      ctx.strokeStyle = e.phase === 2 ? 'rgba(255, 82, 132, 0.92)' : (e.color + 'bb');
-      ctx.lineWidth = e.phase === 2 ? 3.4 : 2.5; ctx.setLineDash(_dashArr(22, 12));
-      ctx.beginPath(); ctx.arc(0, 0, e.r * 1.12, 0, Math.PI * 2); ctx.stroke();
+      ctx.save();
+      ctx.translate(0, _stFootY); ctx.scale(1, 0.44);
+      ctx.rotate(state.time * (e.phase === 2 ? 2.0 : 0.9));
+      ctx.strokeStyle = e.phase === 2 ? 'rgba(255, 82, 132, 0.90)' : (e.color + 'bb');
+      ctx.lineWidth = e.phase === 2 ? 4.2 : 3.2; ctx.setLineDash(_dashArr(22, 12));
+      ctx.beginPath(); ctx.arc(0, 0, e.r * 1.48, 0, Math.PI * 2); ctx.stroke();
       if ((e._p2BreakShield || 0) > 0) {
-        ctx.setLineDash(_DASH_EMPTY); ctx.strokeStyle = 'rgba(20, 12, 4, 0.72)'; ctx.lineWidth = 6.0;
+        ctx.setLineDash(_DASH_EMPTY); ctx.strokeStyle = 'rgba(20, 12, 4, 0.72)'; ctx.lineWidth = 6.5;
         ctx.beginPath();
-        for (let hi = 0; hi < 6; hi++) { const ha = (Math.PI * hi) / 3; const hr = e.r * 1.16; hi === 0 ? ctx.moveTo(Math.cos(ha) * hr, Math.sin(ha) * hr) : ctx.lineTo(Math.cos(ha) * hr, Math.sin(ha) * hr); }
+        for (let hi = 0; hi < 6; hi++) { const ha = (Math.PI * hi) / 3; const hr = e.r * 1.54; hi === 0 ? ctx.moveTo(Math.cos(ha) * hr, Math.sin(ha) * hr) : ctx.lineTo(Math.cos(ha) * hr, Math.sin(ha) * hr); }
         ctx.closePath(); ctx.stroke();
-        ctx.strokeStyle = '#ffd56b'; ctx.lineWidth = 3.0; ctx.stroke();
+        ctx.strokeStyle = '#ffd56b'; ctx.lineWidth = 3.5; ctx.stroke();
       }
       if ((e._counterVulnT || 0) > 0) {
-        ctx.setLineDash(_dashArr(7, 6)); ctx.strokeStyle = '#d896ff'; ctx.lineWidth = 3.0;
-        ctx.beginPath(); ctx.arc(0, 0, e.r * 1.20, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash(_dashArr(7, 6)); ctx.strokeStyle = '#d896ff'; ctx.lineWidth = 3.6;
+        ctx.beginPath(); ctx.arc(0, 0, e.r * 1.62, 0, Math.PI * 2); ctx.stroke();
       }
       ctx.restore();
     } else if (e.isElite || e.isChallenge) {
       const _elKey = e._charKey || getEnemyCharKey(e);
       const _elSpr = e.isChallenge ? ART_ENGINE.get('vfx_trial_tribulation') : ART_ENGINE.get(_elKey === 'char_mob_9' ? 'vfx_elite_storm' : 'vfx_elite_moonfox');
+      ctx.save();
+      ctx.translate(0, _stFootY); ctx.scale(1, 0.44);
       if (_elSpr) {
         const _elP = e.telegraph ? clamp(1 - e.telegraph.t / (e.telegraph.maxT || 1), 0, 1) : 0;
         ctx.save();
         ctx.rotate(state.time * (e.isChallenge ? 0.95 : (_elKey === 'char_mob_9' ? 1.85 : -1.1)));
         ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = clamp((e.isChallenge ? 0.86 : 0.76) + _elP * 0.24, 0, 0.98);
-        const _elSz = e.r * 2.05 * (1 + _elP * 0.16);
+        ctx.globalAlpha = clamp((e.isChallenge ? 0.82 : 0.72) + _elP * 0.22, 0, 0.95);
+        const _elSz = e.r * 2.65 * (1 + _elP * 0.14);
         ctx.drawImage(_elSpr, -_elSz * 0.5, -_elSz * 0.5, _elSz, _elSz);
         ctx.restore();
       }
-      ctx.save(); ctx.rotate(state.time * 1.3);
-      ctx.strokeStyle = e.isChallenge ? 'rgba(255, 213, 107, 0.85)' : 'rgba(255, 200, 45, 0.72)';
-      ctx.lineWidth = 2;
-      drawPolygonShape(ctx, 'diamond', e.r * 1.18);
+      ctx.rotate(state.time * 1.3);
+      ctx.strokeStyle = e.isChallenge ? 'rgba(255, 213, 107, 0.82)' : 'rgba(255, 200, 45, 0.68)';
+      ctx.lineWidth = 2.6;
+      drawPolygonShape(ctx, 'diamond', e.r * 1.48);
       ctx.restore();
     }
     if ((e._counterStanceT || 0) > 0 || (e._thornsBrkT || 0) > 0) {
       ctx.save();
-      ctx.strokeStyle = (e._counterStanceT || 0) > 0 ? 'rgba(255, 42, 109, 0.88)' : 'rgba(255, 150, 102, 0.88)';
-      ctx.lineWidth = 2.6; ctx.setLineDash(_dashArr(7, 5));
-      ctx.beginPath(); ctx.arc(0, 0, e.r * (1.12 + 0.06 * Math.sin(state.time * 22)), 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = (e._counterStanceT || 0) > 0 ? 'rgba(255, 42, 109, 0.85)' : 'rgba(255, 150, 102, 0.85)';
+      ctx.lineWidth = 2.2; ctx.setLineDash(_dashArr(7, 5));
+      const _cr = e.r * (1.50 + 0.06 * Math.sin(state.time * 22));
+      ctx.beginPath(); ctx.ellipse(0, _stFootY, _cr, _cr * 0.38, 0, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     } else if ((e._elemAegisT || 0) > 0 || (e._voidDampT || 0) > 0 || (e._plagueFltT || 0) > 0) {
       ctx.save();
-      ctx.strokeStyle = (e._elemAegisT || 0) > 0 ? 'rgba(77, 238, 234, 0.78)' : ((e._voidDampT || 0) > 0 ? 'rgba(199, 125, 255, 0.78)' : 'rgba(139, 232, 122, 0.78)');
-      ctx.lineWidth = 2.0;
-      ctx.beginPath(); ctx.arc(0, 0, e.r * 1.15, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = (e._elemAegisT || 0) > 0 ? 'rgba(77, 238, 234, 0.75)' : ((e._voidDampT || 0) > 0 ? 'rgba(199, 125, 255, 0.75)' : 'rgba(139, 232, 122, 0.75)');
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.ellipse(0, _stFootY, e.r * 1.48, e.r * 0.56, 0, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     }
     if ((e._castFlash || 0) > 0) {
       ctx.save();
-      ctx.strokeStyle = `rgba(255, 107, 152, ${clamp((e._castFlash || 0) * 2.6, 0, 0.9).toFixed(2)})`;
-      ctx.lineWidth = 2.8;
-      ctx.beginPath(); ctx.arc(0, 0, e.r * (1.0 + 0.18 * (1 - (e._castFlash || 0) / 0.35)), 0, Math.PI * 2); ctx.stroke();
+      const _cfR = e.r * (1.38 + 0.24 * (1 - (e._castFlash || 0) / 0.35));
+      ctx.strokeStyle = `rgba(255, 107, 152, ${clamp((e._castFlash || 0) * 2.6, 0, 0.88).toFixed(2)})`;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.ellipse(0, _stFootY, _cfR, _cfR * 0.38, 0, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     }
 
@@ -14581,9 +14649,15 @@ function render() {
       }
       if (e.frozenTime > 0) {
         ctx.save();
-        ctx.fillStyle = 'rgba(125, 232, 255, 0.24)'; ctx.strokeStyle = 'rgba(195, 248, 255, 0.72)'; ctx.lineWidth = 1.6;
-        const _fy = -sz * 0.14, _frx = sz * 0.28, _fry = sz * 0.44;
-        ctx.beginPath(); ctx.moveTo(0, _fy - _fry); ctx.lineTo(_frx, _fy); ctx.lineTo(0, _fy + _fry); ctx.lineTo(-_frx, _fy); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(125, 232, 255, 0.22)'; ctx.strokeStyle = 'rgba(195, 248, 255, 0.82)'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.ellipse(0, _gFootY, e.r * 1.46, e.r * 0.54, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // 脚踝两侧迷你冰棱（仅点缀地面，不遮挡人物主体）
+        const _sh = Math.min(14, sz * 0.13), _sw = Math.max(4, e.r * 0.28);
+        ctx.fillStyle = 'rgba(186, 245, 255, 0.65)';
+        ctx.beginPath();
+        ctx.moveTo(-e.r * 0.95, _gFootY); ctx.lineTo(-e.r * 0.95 - _sw * 0.4, _gFootY - _sh); ctx.lineTo(-e.r * 0.95 + _sw * 0.7, _gFootY);
+        ctx.moveTo(e.r * 0.95, _gFootY); ctx.lineTo(e.r * 0.95 + _sw * 0.4, _gFootY - _sh); ctx.lineTo(e.r * 0.95 - _sw * 0.7, _gFootY);
+        ctx.closePath(); ctx.fill();
         ctx.restore();
       }
       // 近战专属手持物品与挥砍/冲撞动作
@@ -14716,8 +14790,8 @@ function render() {
       ? (freezeSummonSprs.length ? freezeSummonSprs[ti % freezeSummonSprs.length] : workSummonSpr)
       : (workSummonSpr || freezeSummonSprs[0]);
     if (sImg) {
-      ctx.fillStyle = isFreezeSummonMode ? 'rgba(124,232,255,0.28)' : 'rgba(78,168,222,0.24)';
-      ctx.beginPath(); ctx.arc(0, 6, 17, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = isFreezeSummonMode ? 'rgba(124,232,255,0.26)' : 'rgba(78,168,222,0.22)';
+      ctx.beginPath(); ctx.ellipse(0, 31, 22, 8.5, 0, 0, Math.PI * 2); ctx.fill();
       drawWalkingChibi(sImg, 90, state.time * 11 + ti * 1.9, true, false, state.turrets.length >= 6);
     } else {
       ctx.rotate(state.time * 3);
@@ -16413,6 +16487,7 @@ function updatePlayer(dt) {
         let bestPk = null, bestD = stance === 'looter' ? 780 : 420;
         for (let pi = 0, pn = state.pickups.length; pi < pn; pi++) {
           const pk = state.pickups[pi];
+          if (isInCornerZone(pk.x, pk.y)) continue;
           const prio = (pk.kind === 'gear' || pk.kind === 'life_item' || pk.kind === 'essence') ? 0.55 : 1;
           const d = dist(p.x, p.y, pk.x, pk.y) * prio;
           if (d < bestD) { bestD = d; bestPk = pk; }
@@ -16423,7 +16498,12 @@ function updatePlayer(dt) {
         }
       }
       if (state.activeBoss && !state.activeBoss.dead && !urgentTelegraph) {
-        const bdx = state.activeBoss.x - p.x, bdy = state.activeBoss.y - p.y, bd = Math.hypot(bdx, bdy);
+        let btx = state.activeBoss.x, bty = state.activeBoss.y;
+        if (isInCornerZone(btx, bty)) {
+          if (Math.abs(btx) <= Math.abs(bty)) btx = Math.sign(btx || 1) * 1480;
+          else bty = Math.sign(bty || 1) * 1480;
+        }
+        const bdx = btx - p.x, bdy = bty - p.y, bd = Math.hypot(bdx, bdy);
         if (bd > 280) { const pullW = bd > 460 ? 2.4 : 1.1; ax += (bdx / bd) * pullW; ay += (bdy / bd) * pullW; }
       }
       const _edgeLim = ARENA_RADIUS - 280;
@@ -16441,6 +16521,33 @@ function updatePlayer(dt) {
             ay += (ody / od) * push + (odx / od) * push * 0.45;
           }
         });
+      }
+      // 不主动进入四大区域：在 |x|>=1600 && |y|>=1600 四角区域边界形成缓冲斥力，若已身处其中则沿最近走廊轴平稳撤出
+      if (!urgentTelegraph) {
+        const _czPad = 140;
+        if (isInCornerZone(p.x, p.y, _czPad)) {
+          const _inDeep = isInCornerZone(p.x, p.y, 0);
+          if (Math.abs(p.x) <= Math.abs(p.y)) {
+            const _sx = Math.sign(p.x || 1);
+            const _pen = Math.max(0, Math.abs(p.x) - (1600 - _czPad));
+            ax -= _sx * (_inDeep ? (2.8 + _pen / 160) : (1.1 + _pen / _czPad * 1.4));
+            if (ax * _sx > 0) ax = 0;
+          } else {
+            const _sy = Math.sign(p.y || 1);
+            const _pen = Math.max(0, Math.abs(p.y) - (1600 - _czPad));
+            ay -= _sy * (_inDeep ? (2.8 + _pen / 160) : (1.1 + _pen / _czPad * 1.4));
+            if (ay * _sy > 0) ay = 0;
+          }
+        } else {
+          const _am0 = Math.sqrt(ax * ax + ay * ay);
+          if (_am0 > 0.08) {
+            const _nx = ax / _am0, _ny = ay / _am0;
+            if (isInCornerZone(p.x + _nx * 110, p.y + _ny * 110, 40)) {
+              if (Math.abs(p.x) <= Math.abs(p.y) && ax * Math.sign(p.x || 1) > 0) ax = 0;
+              else if (Math.abs(p.y) < Math.abs(p.x) && ay * Math.sign(p.y || 1) > 0) ay = 0;
+            }
+          }
+        }
       }
       const am = Math.sqrt(ax * ax + ay * ay);
       p._idleVx = am > 0.08 ? ax / am * (stance === 'turret' ? 0.95 : 0.92) : 0;
@@ -16471,7 +16578,8 @@ function updatePlayer(dt) {
     const hasDashBuff = !_holdTurret && (p.stats.uniques.has('u_chrono') || p.stats.uniques.has('u_sanctuary') || p.stats.uniques.has('u_phoenix_eng') || p.passives.dashShield);
     if (hasThreat || hasDashBuff) {
       if (hasThreat && (p._idleVx || p._idleVy)) p.facing = Math.atan2(p._idleVy, p._idleVx);
-      triggerDash();
+      const _dashIntoCorner = !hasThreat && state.settings.lightAutoMove && isInCornerZone(p.x + Math.cos(p.facing) * 260, p.y + Math.sin(p.facing) * 260, 40);
+      if (!_dashIntoCorner) triggerDash();
     }
   }
   // 自动化：自动合成融合神器（双Lv.8满足即合并腾出槽位）
@@ -18962,20 +19070,22 @@ function getVaultUpgradeSuggestions() {
     for (let vi = 0; vi < state.vaultGears.length; vi++) {
       const vg = state.vaultGears[vi];
       if (!vg || vg.vaultLocked || usedVault.has(vi) || (!sl.anySlot && vg.slot !== sl.id)) continue;
-      if (sl.anySlot && _onlyMythicEx && vg.rarity !== 'mythic') continue;
+      const vgForFusionSet = !!(vg.set && isSetFusionPending() && (isTargetSetForFusion(vg.set) || ((simSets[vg.set] || 0) >= 3 && (simSets[vg.set] || 0) < 6)));
+      if (sl.anySlot && _onlyMythicEx && vg.rarity !== 'mythic' && !vgForFusionSet) continue;
       if (vg.uniqueId && ((cur?.uniqueId !== vg.uniqueId && simUniques.has(vg.uniqueId)) || countEquippedUnique(vg.uniqueId, sl.id) > 0)) continue;
       const vR = rarRank[vg.rarity] || 0;
       const vP = calcGearBasePower(vg);
       const cBaseP = cur ? calcGearBasePower(cur) : 0;
       const vMatch = calcGearPresetAffixMatch(vg).matched;
       const cMatch = cur ? calcGearPresetAffixMatch(cur).matched : 0;
+      const n0 = vg.set ? (simSets[vg.set] || 0) : 0;
+      const n1 = vg.set && cur?.set !== vg.set ? (n0 + (vg.setWeight || 1)) : n0;
+      const completesFusionSet = !!(vg.set && cur?.set !== vg.set && isSetFusionPending() && ((n0 < 6 && n1 >= 6) || (isTargetSetForFusion(vg.set) && n0 < 6 && !isTargetSetForFusion(cur?.set))));
       let breaksSetOrUnique = false;
       if (cur && p.stats) {
         if (cur.set && cur.set !== vg.set) {
           const sc0 = simSets[cur.set] || 0;
           const sc1 = sc0 - (cur.setWeight || 1);
-          const n0 = vg.set ? (simSets[vg.set] || 0) : 0;
-          const n1 = vg.set ? (n0 + (vg.setWeight || 1)) : 0;
           const activatesNew = [2, 4, 6].some(t => n0 < t && n1 >= t);
           if (((sc0 >= 6 && sc1 < 6) || (sc0 >= 4 && sc1 < 4) || (sc0 >= 2 && sc1 < 2)) && !activatesNew) breaksSetOrUnique = true;
         }
@@ -18983,9 +19093,9 @@ function getVaultUpgradeSuggestions() {
         if (!curIsDupUnique && cur.uniqueId && cur.uniqueId !== vg.uniqueId && (state.settings.keepUniqueIds || []).includes(cur.uniqueId)) breaksSetOrUnique = true;
       }
       const presetBetter = isMythicBetterByPreset(vg, cur, sl.id);
-      const isUpgrade = !cur || presetBetter || (!breaksSetOrUnique && ((vR > curR && vP >= cBaseP * 0.85) || (vR >= curR && (vMatch > cMatch || vP >= cBaseP * 1.15))));
+      const isUpgrade = !cur || presetBetter || completesFusionSet || (!breaksSetOrUnique && ((vR > curR && vP >= cBaseP * 0.85) || (vR >= curR && (vMatch > cMatch || vP >= cBaseP * 1.15))));
       if (isUpgrade) {
-        const sc = (presetBetter ? 5e7 : 0) + vMatch * 2e6 + vR * 1e6 + vP;
+        const sc = (presetBetter ? 5e7 : 0) + (completesFusionSet ? 3e7 : 0) + vMatch * 2e6 + vR * 1e6 + vP;
         if (sc > bestScore) { bestScore = sc; best = { slotId: sl.id, vaultIdx: vi, gear: vg, cur }; }
       }
     }
