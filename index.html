@@ -2514,10 +2514,10 @@ const GAME_DATA = {
 
   AFFIX_POOL: [
     // 词条数值大幅下调 + 汇总强边界递减（消除词条间千倍乘区鸿沟，回归构筑微调定位）
-    { id: 'fp',         kind: 'stat', label: '火力 +{v}',          stat: 'fp',        base: 1.0, scale: 0.35 },
-    { id: 'ag',         kind: 'stat', label: '迅捷 +{v}',          stat: 'ag',        base: 1.0, scale: 0.35 },
-    { id: 'en',         kind: 'stat', label: '异能 +{v}',          stat: 'en',        base: 1.0, scale: 0.35 },
-    { id: 'hp',         kind: 'stat', label: '最大生命 +{v}',      stat: 'maxHp',     base: 8,   scale: 2.5 },
+    { id: 'fp',         kind: 'stat', label: '火力 +{v}',          stat: 'fp',        base: 1.0, scale: 0.35, retiredFromRoll: true },
+    { id: 'ag',         kind: 'stat', label: '迅捷 +{v}',          stat: 'ag',        base: 1.0, scale: 0.35, retiredFromRoll: true },
+    { id: 'en',         kind: 'stat', label: '异能 +{v}',          stat: 'en',        base: 1.0, scale: 0.35, retiredFromRoll: true },
+    { id: 'hp',         kind: 'stat', label: '最大生命 +{v}',      stat: 'maxHp',     base: 8,   scale: 2.5, retiredFromRoll: true },
     { id: 'critDmg',    kind: 'stat', label: '暴击伤害 +{v}%',     stat: 'critDmg',   base: 3.0, scale: 0.9 },
     { id: 'dodge',      kind: 'stat', label: '闪避率 +{v}%',       stat: 'dodge',     base: 1.5, scale: 0.35, retiredFromRoll: true },
     { id: 'statusDmg',  kind: 'stat', label: '异常伤害 +{v}%',     stat: 'statusDmg', base: 3.5, scale: 1.0 },
@@ -5524,8 +5524,12 @@ function rollRarity(minRarity = 'common', mythicMult = 1, opts = {}) {
   return pool[pool.length - 1].r;
 }
 
+function hasAvailableAffix(usedIds) {
+  return GAME_DATA.AFFIX_POOL.some(a => !a.retiredFromRoll && !usedIds.has(a.id));
+}
 function generateAffix(rarityCfg, stage, usedIds) {
   const candidates = GAME_DATA.AFFIX_POOL.filter(a => !a.retiredFromRoll && !usedIds.has(a.id));
+  if (!candidates.length) return null;
   const weighted = candidates.map(a => {
     let w = 10;
     if (a.kind === 'tag') w = rarityCfg.affixes >= 2 ? 9 : 3;
@@ -5582,7 +5586,7 @@ function generateGear(stage, opts = {}) {
 
   const used = new Set();
   const affixes = [];
-  for (let i = 0; i < rCfg.affixes; i++) affixes.push(generateAffix(rCfg, stage, used));
+  for (let i = 0; i < rCfg.affixes && hasAvailableAffix(used); i++) { const _af = generateAffix(rCfg, stage, used); if (_af) affixes.push(_af); }
 
   const mainStatMap = { core: 'fp', chip: 'en', engine: 'ag', armor: 'maxHp' };
   const mainStat = mainStatMap[slotObj.id];
@@ -5634,9 +5638,9 @@ function enhanceGearOnce(g, silent = false) {
   let unlockedNew = false;
   if (g.rarity === 'mythic' && g.affixes.length < cap) {
     const used = new Set(g.affixes.map(a => a.id));
-    if (used.size < GAME_DATA.AFFIX_POOL.length) {
-      g.affixes.push(generateAffix(GAME_DATA.RARITIES.mythic, Math.max(state.stage, g.stageFound || 1), used));
-      unlockedNew = true;
+    if (hasAvailableAffix(used)) {
+      const _af = generateAffix(GAME_DATA.RARITIES.mythic, Math.max(state.stage, g.stageFound || 1), used);
+      if (_af) { g.affixes.push(_af); unlockedNew = true; }
     }
   }
   recalcPlayerStats();
@@ -5796,6 +5800,18 @@ function fmtNum(n, dec = 1) {
 }
 function fmtDmgShort(n, dec = 1) { return fmtNum(n, dec); }
 function fmtUiNum(n, dec = 1) { return fmtNum(n, dec); }
+function fmtMult(n, dec = 2) {
+  if (!Number.isFinite(n)) return (1).toFixed(dec);
+  const a = Math.abs(n);
+  if (a >= 1e4) return fmtNum(n, 1);
+  if (a >= 1000) return String(Math.round(n));
+  return n.toFixed(dec);
+}
+function fmtPct(pct, dec = 0) {
+  if (!Number.isFinite(pct)) return '0%';
+  if (Math.abs(pct) >= 1e4) return fmtNum(pct, 1) + '%';
+  return (dec > 0 ? pct.toFixed(dec) : String(Math.round(pct))) + '%';
+}
 function fmtDuration(sec) {
   const s = Math.max(0, Math.floor(sec || 0));
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
@@ -7283,7 +7299,7 @@ function renderPcDmgPanel(force = false) {
     const drPct = Math.round((st.damageReduction || 0) * 100);
     const dgPct = Math.round(st.dodge || 0);
     const crPct = Math.round(st.critRate || 0);
-    const triTxt = (st.triResMult || 1) > 1.01 ? ` · 共鸣x${st.triResMult.toFixed(2)}` : '';
+    const triTxt = (st.triResMult || 1) > 1.01 ? ` · 共鸣x${fmtMult(st.triResMult)}` : '';
     const mPct = Math.round(getMetaUnlockRatio() * 100);
     const flTxt = `减${drPct}% 闪${dgPct}% · 基因${mPct}%`;
     const frTxt = `暴${crPct}% 穿${Math.round((st.armorPen || 0) * 100)}%${triTxt}`;
@@ -12328,7 +12344,7 @@ function handleGearPickup(gear) {
     if (gear.rarity === 'mythic') { autoSacrificeMythic(gear, state.player.x, state.player.y, false); return; }
     state.gold += gear.salvage;
     if (state.player.relics.greedPact) markStatsDirty();
-    toast(`自动分解 ${gear.name} (战力${calcGearPower(gear)}) +¥${gear.salvage}`, '#ffd56b');
+    toast(`自动分解 ${gear.name} (战力${fmtNum(calcGearPower(gear))}) +¥${fmtNum(gear.salvage)}`, '#ffd56b');
     return;
   }
   state.lootQueue.push(gear);
@@ -17115,9 +17131,9 @@ function updateHUD() {
   const _fpK = `${fpTxt}|${(s.fpLink||1).toFixed(2)}|${(s.triResMult||1).toFixed(2)}`;
   const _agK = `${agTxt}|${(s.agLink||1).toFixed(2)}|${s.traits.ag8?5:(s.traits.ag7?4:3)}`;
   const _enK = `${enTxt}|${(s.enLink||1).toFixed(2)}|${(s.en5ComboMult||1).toFixed(2)}`;
-  if (_hudVal.fpT !== _fpK) { _hudVal.fpT = _fpK; if (D.stFp) { D.stFp.textContent = fpTxt; D.stFp.title = `火力 ${fmtNum(s.fp)} · 联动系数 x${(s.fpLink || 1).toFixed(2)} · 三维共鸣 x${(s.triResMult || 1).toFixed(2)}`; } }
-  if (_hudVal.agT !== _agK) { _hudVal.agT = _agK; if (D.stAg) { D.stAg.textContent = agTxt; D.stAg.title = `迅捷 ${fmtNum(s.ag)} · 联动系数 x${(s.agLink || 1).toFixed(2)} · 暴击上限 ${s.traits.ag8 ? '5重(500%)' : (s.traits.ag7 ? '4重(420%)' : '3重')}`; } }
-  if (_hudVal.enT !== _enK) { _hudVal.enT = _enK; if (D.stEn) { D.stEn.textContent = enTxt; D.stEn.title = `异能 ${fmtNum(s.en)} · 联动系数 x${(s.enLink || 1).toFixed(2)} · 组合神器增幅 x${(s.en5ComboMult || 1).toFixed(2)}`; } }
+  if (_hudVal.fpT !== _fpK) { _hudVal.fpT = _fpK; if (D.stFp) { D.stFp.textContent = fpTxt; D.stFp.title = `火力 ${fmtNum(s.fp)} · 联动系数 x${fmtMult(s.fpLink || 1)} · 三维共鸣 x${fmtMult(s.triResMult || 1)}`; } }
+  if (_hudVal.agT !== _agK) { _hudVal.agT = _agK; if (D.stAg) { D.stAg.textContent = agTxt; D.stAg.title = `迅捷 ${fmtNum(s.ag)} · 联动系数 x${fmtMult(s.agLink || 1)} · 暴击上限 ${s.traits.ag8 ? '5重(500%)' : (s.traits.ag7 ? '4重(420%)' : '3重')}`; } }
+  if (_hudVal.enT !== _enK) { _hudVal.enT = _enK; if (D.stEn) { D.stEn.textContent = enTxt; D.stEn.title = `异能 ${fmtNum(s.en)} · 联动系数 x${fmtMult(s.enLink || 1)} · 组合神器增幅 x${fmtMult(s.en5ComboMult || 1)}`; } }
   if (_hudVal.gT !== gTxt) { _hudVal.gT = gTxt; if (D.stGold) { D.stGold.textContent = gTxt; D.stGold.title = `金币 ¥${fmtNum(state.gold)}`; } }
   const eTier = getEndlessTier();
   _hudText('stgT', D.stageTxt, eTier > 0 ? `第 ${state.stage} 关 · 无尽E${eTier}` : `第 ${state.stage} 关`);
@@ -17132,9 +17148,9 @@ function updateHUD() {
       _hudVal.modK = _mKey;
       const _eHpRaw = getStageEnemyScale() * getEndlessHpMult() * state.stageMods.eHp * (state.stageWeakenMult || 1);
       const _eDmgRaw = getStageDmgScale() * state.stageMods.eDmg;
-      const eHpTotal = _eHpRaw >= 1000 ? fmtCompactDmg(_eHpRaw) : _eHpRaw.toFixed(2);
-      const eDmgTotal = _eDmgRaw >= 1000 ? fmtCompactDmg(_eDmgRaw) : _eDmgRaw.toFixed(2);
-      D.modPill.textContent = `怪血 x${eHpTotal} · 怪伤 x${eDmgTotal} · 速x${state.stageMods.eSpd.toFixed(2)} · 甲${Math.round(state.stageMods.eArmor * 100)}%`;
+      const eHpTotal = fmtMult(_eHpRaw);
+      const eDmgTotal = fmtMult(_eDmgRaw);
+      D.modPill.textContent = `怪血 x${eHpTotal} · 怪伤 x${eDmgTotal} · 速x${fmtMult(state.stageMods.eSpd)} · 甲${Math.round(state.stageMods.eArmor * 100)}%`;
     }
   }
   if (D.fuseBtn && Math.abs((state.time || 0) - (_hudVal.fuseT || -9)) >= 0.4) {
@@ -18387,7 +18403,7 @@ function renderGearCardHtml(g, label, compareTo = null) {
       </div>
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;">
         <span style="font-size:14px;font-weight:800;color:${r.color};">${dispName}</span>
-        <span style="font-size:11.5px;font-weight:800;color:var(--amber);flex-shrink:0;">战力 ${pwr}${pwrDiffHtml}</span>
+        <span style="font-size:11.5px;font-weight:800;color:var(--amber);flex-shrink:0;">战力 ${fmtNum(pwr)}${pwrDiffHtml}</span>
       </div>
       ${deltaBadges.length ? `<div class="loot-delta-row">${deltaBadges.join('')}</div>` : ''}
       <div style="font-size:12.5px;font-weight:700;color:#fff;" title="+${fmtNum(val)}">主属性：${statLabel} +${fmtUiNum(val)}${mainDiffHtml} <span style="color:var(--green);">(+${getGearMainPct(g)}%)</span></div>
@@ -18918,7 +18934,7 @@ function renderMarket() {
         bonusMsg = ` · 触发3次突破：全身${eqCnt}件装备免费+1 & 重随+1！`;
       }
       recalcPlayerStats(); playSfx('buy');
-      toast(`◈ 奇点突破矩阵 #${state.overloadBuys}：独立终伤 x${getOverloadMult(state.overloadBuys).toFixed(2)} · 暴伤/异常成长 · 全三围+${add}${bonusMsg}`, '#e0aaff');
+      toast(`◈ 奇点突破矩阵 #${state.overloadBuys}：独立终伤 x${fmtMult(getOverloadMult(state.overloadBuys))} · 暴伤/异常成长 · 全三围+${fmtNum(add)}${bonusMsg}`, '#e0aaff');
       renderMarket();
     };
     document.getElementById('mkRefresh').onclick = () => refreshMarketItems(false);
@@ -19016,7 +19032,7 @@ function renderMarket() {
       return `<div class="card card-static" style="border-color:${r.color};">
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <b style="color:${r.color};font-size:14px;">${getGearDisplayName(g)} +${g.level}${mythicHint}</b>
-          <span style="font-size:11px;color:var(--amber);">战力 ${calcGearPower(g)}</span>
+          <span style="font-size:11px;color:var(--amber);">战力 ${fmtNum(calcGearPower(g))}</span>
         </div>
         ${(() => {
           const statNames = { fp: '火力', ag: '迅捷', en: '异能', maxHp: '最大生命' };
@@ -19080,8 +19096,10 @@ function renderMarket() {
         const used = new Set(kept.map(a => a.id));
         const targetCount = g.affixes.length;
         const newAffixes = [...kept];
-        while (newAffixes.length < targetCount && used.size < GAME_DATA.AFFIX_POOL.length) {
-          newAffixes.push(generateAffix(rCfg, state.stage, used));
+        while (newAffixes.length < targetCount && hasAvailableAffix(used)) {
+          const _af = generateAffix(rCfg, state.stage, used);
+          if (!_af) break;
+          newAffixes.push(_af);
         }
         g.affixes = newAffixes;
         recalcPlayerStats();
@@ -19105,8 +19123,10 @@ function renderMarket() {
         g.salvage = newCfg.salvage;
         if (!g.set && (nextR === 'epic' || nextR === 'legendary')) g.set = pick(Object.keys(GAME_DATA.SETS));
         const used = new Set(g.affixes.map(a => a.id));
-        while (g.affixes.length < newCfg.affixes && used.size < GAME_DATA.AFFIX_POOL.length) {
-          g.affixes.push(generateAffix(newCfg, Math.max(state.stage, g.stageFound || 1), used));
+        while (g.affixes.length < newCfg.affixes && hasAvailableAffix(used)) {
+          const _af = generateAffix(newCfg, Math.max(state.stage, g.stageFound || 1), used);
+          if (!_af) break;
+          g.affixes.push(_af);
         }
         recalcPlayerStats();
         toast(`${getGearDisplayName(g)} 已升阶为【${newCfg.name}】！`, newCfg.color);
@@ -19292,7 +19312,7 @@ function renderMarket() {
           const mg = generateGear(state.stage + 1, { rarity: 'mythic' });
           state.lootQueue.push(mg);
           toast(`已领取奇迹暗金：${mg.name}（退出黑市后自动弹出对比，或点击配装查看）！`, '#ff6b98');
-          if (box) box.innerHTML = `<div style="color:var(--amber);font-weight:800;">✓ 已改领暗金装备：${mg.name}（战力 ${calcGearPower(mg)}）</div>`;
+          if (box) box.innerHTML = `<div style="color:var(--amber);font-weight:800;">✓ 已改领暗金装备：${mg.name}（战力 ${fmtNum(calcGearPower(mg))}）</div>`;
         };
       };
       if (shouldAutoSalvage(g)) {
@@ -19608,14 +19628,14 @@ function renderPauseBuildPanel() {
     <div>
       <div class="pb-section-title">总三围与核心派生（${getDiff().name} · 累计诅咒 ${state.activeCurses.length} 层 · 试炼印记 ${state.trialMarks}）</div>
       <div class="pb-stat-grid">
-        <div class="pb-stat-cell"><b class="st-fp">火力 ${s.fp}</b><div style="font-size:10.5px;color:#b8cceb;">伤害 x${s.dmgMult.toFixed(2)} · 暴伤 ${Math.round(s.critMult * 100)}%</div><div style="font-size:9.5px;color:#ff9aa8;margin-top:2px;">${GAME_DATA.STAT_TRAITS.fp.map(t => s.fp >= t.th ? '✓'+t.name : t.th+t.name).join(' · ')}</div></div>
-        <div class="pb-stat-cell"><b class="st-ag">迅捷 ${s.ag}</b><div style="font-size:10.5px;color:#b8cceb;">暴击 ${s.critRate.toFixed(1)}% · 闪避 ${s.dodge.toFixed(1)}%</div><div style="font-size:9.5px;color:#80ffca;margin-top:2px;">${GAME_DATA.STAT_TRAITS.ag.map(t => s.ag >= t.th ? '✓'+t.name : t.th+t.name).join(' · ')}</div></div>
-        <div class="pb-stat-cell"><b class="st-en">异能 ${s.en}</b><div style="font-size:10.5px;color:#b8cceb;">冷却 -${Math.round(s.cdr * 100)}% · 范围 x${s.aoeMult.toFixed(2)}</div><div style="font-size:9.5px;color:#dfb3ff;margin-top:2px;">${GAME_DATA.STAT_TRAITS.en.map(t => s.en >= t.th ? '✓'+t.name : t.th+t.name).join(' · ')}</div></div>
+        <div class="pb-stat-cell"><b class="st-fp">火力 ${fmtNum(s.fp)}</b><div style="font-size:10.5px;color:#b8cceb;">伤害 x${fmtMult(s.dmgMult)} · 暴伤 ${fmtPct(s.critMult * 100)}</div><div style="font-size:9.5px;color:#ff9aa8;margin-top:2px;">${GAME_DATA.STAT_TRAITS.fp.map(t => s.fp >= t.th ? '✓'+t.name : t.th+t.name).join(' · ')}</div></div>
+        <div class="pb-stat-cell"><b class="st-ag">迅捷 ${fmtNum(s.ag)}</b><div style="font-size:10.5px;color:#b8cceb;">暴击 ${fmtPct(s.critRate, 1)} · 闪避 ${s.dodge.toFixed(1)}%</div><div style="font-size:9.5px;color:#80ffca;margin-top:2px;">${GAME_DATA.STAT_TRAITS.ag.map(t => s.ag >= t.th ? '✓'+t.name : t.th+t.name).join(' · ')}</div></div>
+        <div class="pb-stat-cell"><b class="st-en">异能 ${fmtNum(s.en)}</b><div style="font-size:10.5px;color:#b8cceb;">冷却 -${Math.round(s.cdr * 100)}% · 范围 x${fmtMult(s.aoeMult)}</div><div style="font-size:9.5px;color:#dfb3ff;margin-top:2px;">${GAME_DATA.STAT_TRAITS.en.map(t => s.en >= t.th ? '✓'+t.name : t.th+t.name).join(' · ')}</div></div>
       </div>
     </div>
     <div style="padding:6px 9px;border-radius:7px;background:rgba(125, 211, 252,0.06);border:1px solid rgba(125, 211, 252,0.2);font-size:11px;color:#bfe6ff;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
       <span>📊 实时监控：<b>${Math.round(state._perf?.fps || 60)} FPS</b> · 逻辑 <b>${(state._perf?.logicMs || 0).toFixed(2)}ms</b> · 渲染 <b>${(state._perf?.renderMs || 0).toFixed(1)}ms</b> · 怪 ${state.enemies.length} · 弹道 ${state.projectiles.length}</span>
-      <span>◈ 奇点矩阵 x${state.overloadBuys || 0}（终伤 x${getOverloadMult(state.overloadBuys || 0).toFixed(2)}）· 反应上限 <b>${s.reactTargetCap || 8}</b></span>
+      <span>◈ 奇点矩阵 x${state.overloadBuys || 0}（终伤 x${fmtMult(getOverloadMult(state.overloadBuys || 0))}）· 反应上限 <b>${s.reactTargetCap || 8}</b></span>
     </div>
     <div>
       <div class="pb-section-title">武器组合技 · 下个征途里程碑 (${fmtNum(state.kills)}/${fmtNum(state.milestoneTarget)}杀)</div>
@@ -19704,7 +19724,7 @@ function renderPauseBuildPanel() {
       if (Array.isArray(pack.ku)) s.keepUniqueIds = pack.ku;
       if (Array.isArray(pack.fs)) s.fusionSetPresets = pack.fs.filter(id => !!GAME_DATA.SETS[id]);
       if (pack.mt && typeof pack.mt === 'object') s.mythicTargetPresets = pack.mt;
-      if (Array.isArray(pack.ma)) s.mythicWantedAffixes = pack.ma.filter(id => GAME_DATA.AFFIX_POOL.some(a => a.id === id));
+      if (Array.isArray(pack.ma)) s.mythicWantedAffixes = pack.ma.filter(id => GAME_DATA.AFFIX_POOL.some(a => a.id === id && !a.retiredFromRoll));
       if (pack.opt && typeof pack.opt === 'object') {
         if (typeof pack.opt.bp === 'string') s.autoBranchPref = pack.opt.bp;
         if (Array.isArray(pack.opt.bc)) s.bannedCurses = pack.opt.bc;
@@ -19764,13 +19784,13 @@ function renderBuildHtml() {
   const sm = state.stageMods;
   const capT = s.capTier || 0;
   const killFpCap = 40 + capT * 45;
-  const eHpTotal = (getStageEnemyScale() * sm.eHp * (state.stageWeakenMult || 1)).toFixed(2);
-  const eDmgTotal = (getStageDmgScale() * sm.eDmg).toFixed(2);
+  const eHpTotal = fmtMult(getStageEnemyScale() * getEndlessHpMult() * sm.eHp * (state.stageWeakenMult || 1));
+  const eDmgTotal = fmtMult(getStageDmgScale() * sm.eDmg);
   const curseSummaryHtml = `
     <div style="margin-top:6px;padding:7px 9px;border-radius:8px;background:rgba(32,10,22,0.75);border:1px solid rgba(255, 142, 198,0.4);font-size:11.5px;line-height:1.65;">
       <div style="color:#ff8fa3;font-weight:800;">累计怪物总加成（已叠 ${state.activeCurses.length} 层 · 全选狂赌 x${state.allPickCount}）</div>
-      <div style="color:#ffd6de;">怪血 <b>x${eHpTotal}</b> · 怪伤 <b>x${eDmgTotal}</b> · 怪速 <b>x${sm.eSpd.toFixed(2)}</b> · 怪甲 <b>${Math.round(sm.eArmor * 100)}%</b> · 精英率 <b>x${sm.eliteMult.toFixed(2)}</b> · 刷怪 <b>x${sm.spawnMult.toFixed(2)}</b></div>
-      <div style="color:#6ef3c5;">掉宝 <b>x${sm.lootRate.toFixed(2)}</b> · 金币 <b>x${sm.goldMult.toFixed(2)}</b> · 暗金权 <b>x${sm.mythicMult.toFixed(2)}</b> · 装强 <b>x${sm.gearPowerMult.toFixed(2)}</b> · 商店 <b>${Math.round(sm.shopDiscount * 100)}%价</b></div>
+      <div style="color:#ffd6de;">怪血 <b>x${eHpTotal}</b> · 怪伤 <b>x${eDmgTotal}</b> · 怪速 <b>x${fmtMult(sm.eSpd)}</b> · 怪甲 <b>${Math.round(sm.eArmor * 100)}%</b> · 精英率 <b>x${fmtMult(sm.eliteMult)}</b> · 刷怪 <b>x${fmtMult(sm.spawnMult)}</b></div>
+      <div style="color:#6ef3c5;">掉宝 <b>x${fmtMult(sm.lootRate)}</b> · 金币 <b>x${fmtMult(sm.goldMult)}</b> · 暗金权 <b>x${fmtMult(sm.mythicMult)}</b> · 装强 <b>x${fmtMult(sm.gearPowerMult)}</b> · 商店 <b>${Math.round(sm.shopDiscount * 100)}%价</b></div>
     </div>`;
 
   return `
@@ -19778,28 +19798,28 @@ function renderBuildHtml() {
       <div class="card card-static">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
           <span style="font-weight:800;color:var(--cyan);">三围与派生战斗面板（${getDiff().name}）</span>
-          <span style="font-size:10.5px;color:#bfe6ff;padding:2px 8px;border-radius:99px;background:rgba(125,211,252,0.10);border:1px solid rgba(125,211,252,0.28);">三维共鸣 x${(s.triResMult || 1).toFixed(2)} · 上限阶位 T${capT}</span>
+          <span style="font-size:10.5px;color:#bfe6ff;padding:2px 8px;border-radius:99px;background:rgba(125,211,252,0.10);border:1px solid rgba(125,211,252,0.28);">三维共鸣 x${fmtMult(s.triResMult || 1)} · 上限阶位 T${capT}</span>
         </div>
         <div class="pb-stat-grid" style="margin-bottom:8px;">
           <div class="pb-stat-cell" style="border-color:rgba(255,107,107,0.32);">
-            <div style="display:flex;justify-content:space-between;align-items:baseline;"><b class="st-fp">火力 ${s.fp >= 100000 ? fmtCompactDmg(s.fp) : s.fp}</b><span style="font-size:10px;color:#ff9aa8;">联动 x${(s.fpLink || 1).toFixed(2)}</span></div>
-            <div style="font-size:11px;color:#dce8ff;margin-top:3px;line-height:1.45;">伤害 <b>x${s.dmgMult.toFixed(2)}</b> · 暴伤 <b>${Math.round(s.critMult * 100)}%</b><br>破甲 <b>${Math.round(s.armorPen * 100)}%</b> · 叠火 <b>${p.killFpStacks}/${killFpCap}</b></div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;"><b class="st-fp">火力 ${fmtNum(s.fp)}</b><span style="font-size:10px;color:#ff9aa8;">联动 x${fmtMult(s.fpLink || 1)}</span></div>
+            <div style="font-size:11px;color:#dce8ff;margin-top:3px;line-height:1.45;">伤害 <b>x${fmtMult(s.dmgMult)}</b> · 暴伤 <b>${fmtPct(s.critMult * 100)}</b><br>破甲 <b>${Math.round(s.armorPen * 100)}%</b> · 叠火 <b>${fmtNum(p.killFpStacks)}/${fmtNum(killFpCap)}</b></div>
           </div>
           <div class="pb-stat-cell" style="border-color:rgba(110,243,197,0.32);">
-            <div style="display:flex;justify-content:space-between;align-items:baseline;"><b class="st-ag">迅捷 ${s.ag >= 100000 ? fmtCompactDmg(s.ag) : s.ag}</b><span style="font-size:10px;color:#80ffca;">联动 x${(s.agLink || 1).toFixed(2)}</span></div>
-            <div style="font-size:11px;color:#dce8ff;margin-top:3px;line-height:1.45;">攻速 <b>x${s.atkSpeed.toFixed(2)}</b> · 闪避 <b>${s.dodge.toFixed(1)}%</b><br>暴击 <b>${s.critRate.toFixed(1)}%</b>${s.overflowCrit > 0 ? ` <span style="color:#ffd56b;">(+${s.overflowCrit.toFixed(1)}%)</span>` : ''}</div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;"><b class="st-ag">迅捷 ${fmtNum(s.ag)}</b><span style="font-size:10px;color:#80ffca;">联动 x${fmtMult(s.agLink || 1)}</span></div>
+            <div style="font-size:11px;color:#dce8ff;margin-top:3px;line-height:1.45;">攻速 <b>x${fmtMult(s.atkSpeed)}</b> · 闪避 <b>${s.dodge.toFixed(1)}%</b><br>暴击 <b>${fmtPct(s.critRate, 1)}</b>${s.overflowCrit > 0 ? ` <span style="color:#ffd56b;">(+${fmtPct(s.overflowCrit, 1)})</span>` : ''}</div>
           </div>
           <div class="pb-stat-cell" style="border-color:rgba(199,125,255,0.32);">
-            <div style="display:flex;justify-content:space-between;align-items:baseline;"><b class="st-en">异能 ${s.en >= 100000 ? fmtCompactDmg(s.en) : s.en}</b><span style="font-size:10px;color:#dfb3ff;">联动 x${(s.enLink || 1).toFixed(2)}</span></div>
-            <div style="font-size:11px;color:#dce8ff;margin-top:3px;line-height:1.45;">范围 <b>x${s.aoeMult.toFixed(2)}</b> · 冷却 <b>-${Math.round(s.cdr * 100)}%</b><br>异常 <b>x${s.statusMult.toFixed(2)}</b> · 反应 <b>${s.reactTargetCap || 8}目标</b></div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;"><b class="st-en">异能 ${fmtNum(s.en)}</b><span style="font-size:10px;color:#dfb3ff;">联动 x${fmtMult(s.enLink || 1)}</span></div>
+            <div style="font-size:11px;color:#dce8ff;margin-top:3px;line-height:1.45;">范围 <b>x${fmtMult(s.aoeMult)}</b> · 冷却 <b>-${Math.round(s.cdr * 100)}%</b><br>异常 <b>x${fmtMult(s.statusMult)}</b> · 反应 <b>${s.reactTargetCap || 8}目标</b></div>
           </div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;font-size:11px;color:#cbe0ff;">
           <div style="padding:5px 8px;border-radius:6px;background:rgba(8,14,28,0.68);border:1px solid rgba(125,211,252,0.16);">
-            🛡 减伤 <b>${(s.damageReduction * 100).toFixed(1)}%</b><span style="color:var(--muted);">/${Math.round(Math.min(80, 65 + capT * 2.5))}%</span> · 护盾 <b>${s.maxShield >= 10000 ? fmtCompactDmg(s.maxShield) : s.maxShield}</b>
+            🛡 减伤 <b>${(s.damageReduction * 100).toFixed(1)}%</b><span style="color:var(--muted);">/${Math.round(Math.min(80, 65 + capT * 2.5))}%</span> · 护盾 <b>${fmtNum(s.maxShield)}</b>
           </div>
           <div style="padding:5px 8px;border-radius:6px;background:rgba(8,14,28,0.68);border:1px solid rgba(255,213,107,0.18);">
-            🎁 掉宝 <b>x${sm.lootRate.toFixed(2)}</b><span style="color:var(--muted);">/${(2.6 + capT * 0.45 + (state.allPickCount > 0 ? 0.4 : 0)).toFixed(2)}</span> · 金币 <b>x${sm.goldMult.toFixed(2)}</b><span style="color:var(--muted);">/${(2.0 + capT * 0.55 + (state.allPickCount > 0 ? 0.35 : 0)).toFixed(2)}</span>
+            🎁 掉宝 <b>x${fmtMult(sm.lootRate)}</b><span style="color:var(--muted);">/${fmtMult(2.6 + capT * 0.45 + (state.allPickCount > 0 ? 0.4 : 0))}</span> · 金币 <b>x${fmtMult(sm.goldMult)}</b><span style="color:var(--muted);">/${fmtMult(2.0 + capT * 0.55 + (state.allPickCount > 0 ? 0.35 : 0))}</span>
           </div>
         </div>
       </div>
@@ -21691,7 +21711,7 @@ function renderEcoDashboard() {
       <div class="eco-kpi"><div class="eco-kpi-lbl"><span>当前进度</span><span>${getDiff().name}</span></div><div class="eco-kpi-val" style="color:var(--cyan);">第 ${state.stage} 关</div><div class="eco-kpi-sub">击杀 ${fmtNum(state.kills)} · 诅咒 ${state.activeCurses.length}层</div></div>
       <div class="eco-kpi"><div class="eco-kpi-lbl"><span>金币与保险箱</span><span>暗金献祭 ${state.sacrificedUniques ? state.sacrificedUniques.size : 0}</span></div><div class="eco-kpi-val" style="color:var(--amber);">¥${fmtNum(state.gold)}</div><div class="eco-kpi-sub">保险箱 ${(state.vaultGears || []).length}/${VAULT_CAP} 件</div></div>
       <div class="eco-kpi"><div class="eco-kpi-lbl"><span>实时火力</span><span>均耗 ${avgTtk}s</span></div><div class="eco-kpi-val" style="color:var(--green);">${fmtCompactDmg(state.peakDps || 0)}/s</div><div class="eco-kpi-sub">总伤害 ${fmtCompactDmg(cumTotalRaw)}</div></div>
-      <div class="eco-kpi"><div class="eco-kpi-lbl"><span>核心三围</span><span>暴击 ${(s.critRate||0).toFixed(0)}%</span></div><div class="eco-kpi-val" style="color:#e0aaff;font-size:13px;">火${fmtCompactDmg(s.fp||0)} · 迅${fmtCompactDmg(s.ag||0)} · 异${fmtCompactDmg(s.en||0)}</div><div class="eco-kpi-sub">全伤 x${(s.dmgMult||1) >= 1000 ? fmtCompactDmg(s.dmgMult) : (s.dmgMult||1).toFixed(2)} · 组合 ${(state.activeCombos||[]).length}</div></div>
+      <div class="eco-kpi"><div class="eco-kpi-lbl"><span>核心三围</span><span>暴击 ${fmtPct(s.critRate||0)}</span></div><div class="eco-kpi-val" style="color:#e0aaff;font-size:13px;">火${fmtNum(s.fp||0)} · 迅${fmtNum(s.ag||0)} · 异${fmtNum(s.en||0)}</div><div class="eco-kpi-sub">全伤 x${fmtMult(s.dmgMult||1)} · 组合 ${(state.activeCombos||[]).length}</div></div>
     </div>
 
     <div class="card card-static" style="padding:10px;border-color:${warnCol}55;">
@@ -22067,7 +22087,7 @@ function renderAutoRulesModal(focusSearch = false) {
       }
       return a.label;
     };
-    const statAffixes = GAME_DATA.AFFIX_POOL.filter(a => a.kind === 'stat');
+    const statAffixes = GAME_DATA.AFFIX_POOL.filter(a => a.kind === 'stat' && !a.retiredFromRoll);
     const tagAffixes = GAME_DATA.AFFIX_POOL.filter(a => a.kind === 'tag');
     const trigAffixes = GAME_DATA.AFFIX_POOL.filter(a => a.kind === 'trigger' || a.kind === 'synergy');
     contentHtml = `
