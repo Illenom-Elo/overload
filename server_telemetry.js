@@ -178,6 +178,25 @@ function sanitizeEvent(it) {
     }
     if (Object.keys(cleanSets).length) out.sets = cleanSets;
   }
+  if (it.bal && typeof it.bal === 'object' && !Array.isArray(it.bal)) {
+    const b = it.bal;
+    const cleanBal = {};
+    const clampNum = (v, lo, hi, dec = 1) => {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return null;
+      const c = Math.max(lo, Math.min(hi, n));
+      return dec > 0 ? Number(c.toFixed(dec)) : Math.round(c);
+    };
+    const fields = [
+      ['bossHitPct', 0, 500, 1], ['dtpsPct', 0, 500, 1], ['gateCnt', 0, 999, 0],
+      ['archArtCnt', 0, 24, 0], ['fusedCnt', 0, 24, 0], ['setFused', 0, 1, 0],
+      ['dpsLog', 0, 40, 2], ['ehpLog', 0, 40, 2], ['drPct', 0, 100, 0], ['dodgePct', 0, 100, 0]
+    ];
+    for (const [k, lo, hi, dec] of fields) {
+      if (b[k] != null) { const cv = clampNum(b[k], lo, hi, dec); if (cv != null) cleanBal[k] = cv; }
+    }
+    if (Object.keys(cleanBal).length) out.bal = cleanBal;
+  }
   if (Array.isArray(it.topDmg)) {
     out.topDmg = it.topDmg.slice(0, 5).map(d => ({
       src: String(d && d.src || '').slice(0, 48),
@@ -228,6 +247,35 @@ async function computeStatsAsync() {
   const fpsDist = { desktop: { lt30: 0, mid: 0, ok: 0 }, mobile: { lt30: 0, mid: 0, ok: 0 } };
   const userFirstDay = {};
   const errors = [];
+  // 轻量化多映射数值平衡累加器（单遍 O(N) 构建维度卡底层映射）
+  const STAGE_BANDS = ['S1-10', 'S11-25', 'S26-50', 'S51-100', 'S101-200', 'S201+'];
+  const stageBandOf = (st) => st <= 10 ? 'S1-10' : (st <= 25 ? 'S11-25' : (st <= 50 ? 'S26-50' : (st <= 100 ? 'S51-100' : (st <= 200 ? 'S101-200' : 'S201+'))));
+  const ART_TIERS = ['0', '1', '2-3', '4+'];
+  const artTierOf = (n) => n <= 0 ? '0' : (n === 1 ? '1' : (n <= 3 ? '2-3' : '4+'));
+  const _mkBalBucket = () => ({ clears: 0, deaths: 0, samples: 0, sumSt: 0, ttks: [], sumSec: 0, secCnt: 0, sumHit: 0, hitCnt: 0, gateHits: 0, gateSamples: 0, setFusedHits: 0, setFusedSamples: 0, sumDpsLog: 0, dpsCnt: 0, sumEhpLog: 0, ehpCnt: 0 });
+  const _recBal = (bk, ev, st, isClear, isDeath) => {
+    bk.samples++;
+    if (isClear) bk.clears++;
+    if (isDeath) bk.deaths++;
+    bk.sumSt += st;
+    if (ev.bossTTK > 0 && ev.bossTTK <= 600 && bk.ttks.length < 4000) bk.ttks.push(Number(ev.bossTTK));
+    if (ev.stageSec > 0 && ev.stageSec <= 3600) { bk.sumSec += Number(ev.stageSec); bk.secCnt++; }
+    const b = ev.bal;
+    if (b && typeof b === 'object') {
+      if (Number.isFinite(b.bossHitPct) && b.bossHitPct >= 0) { bk.sumHit += b.bossHitPct; bk.hitCnt++; }
+      if (Number.isFinite(b.gateCnt)) { bk.gateSamples++; if (b.gateCnt > 0) bk.gateHits++; }
+      if (b.setFused === 0 || b.setFused === 1) { bk.setFusedSamples++; if (b.setFused === 1) bk.setFusedHits++; }
+      if (Number.isFinite(b.dpsLog) && b.dpsLog > 0) { bk.sumDpsLog += b.dpsLog; bk.dpsCnt++; }
+      if (Number.isFinite(b.ehpLog) && b.ehpLog > 0) { bk.sumEhpLog += b.ehpLog; bk.ehpCnt++; }
+    }
+  };
+  const bmDiff = Object.create(null);
+  const bmBand = Object.create(null);
+  const bmArt = Object.create(null);
+  const bmMatrix = Object.create(null);
+  const bmSet = Object.create(null);
+  const bmDeath = Object.create(null);
+  let totalDeathEvents = 0;
 
   for (const f of files) {
     const day = f.replace('telemetry_', '').replace('.jsonl', '');
@@ -273,8 +321,31 @@ async function computeStatsAsync() {
           runs.byDiff[dk] = (runs.byDiff[dk] || 0) + 1;
           runTracker[rid] ||= { weapon: ev.startWeapon || 'unknown', maxStage: 1, scored: false, dev };
           if (ev.startWeapon) runTracker[rid].weapon = ev.startWeapon;
+        } else if (ev.event === 'run_heartbeat') {
+          if (ev.bal && typeof ev.bal === 'object') {
+            const st = Number(ev.stage || 1);
+            const df = ev.diff || 'n1';
+            const band = stageBandOf(st);
+            const at = artTierOf(Number(ev.bal.archArtCnt || 0));
+            bmDiff[df] ||= _mkBalBucket(); _recBal(bmDiff[df], ev, st, false, false);
+            bmBand[band] ||= _mkBalBucket(); _recBal(bmBand[band], ev, st, false, false);
+            bmArt[at] ||= _mkBalBucket(); _recBal(bmArt[at], ev, st, false, false);
+          }
         } else if (ev.event === 'stage_clear') {
           const st = Number(ev.stage || 1);
+          const _df = ev.diff || 'n1';
+          const _band = stageBandOf(st);
+          const _at = artTierOf(Number(ev.bal?.archArtCnt ?? (ev.archiveWeaponsCnt > 0 ? 1 : 0)));
+          bmDiff[_df] ||= _mkBalBucket(); _recBal(bmDiff[_df], ev, st, true, false);
+          bmBand[_band] ||= _mkBalBucket(); _recBal(bmBand[_band], ev, st, true, false);
+          bmArt[_at] ||= _mkBalBucket(); _recBal(bmArt[_at], ev, st, true, false);
+          const _mk = `${_df}|${_band}`;
+          bmMatrix[_mk] ||= _mkBalBucket(); _recBal(bmMatrix[_mk], ev, st, true, false);
+          if (ev.sets && typeof ev.sets === 'object') {
+            for (const [sid, cnt] of Object.entries(ev.sets)) {
+              if (Number(cnt) >= 2) { bmSet[sid] ||= _mkBalBucket(); _recBal(bmSet[sid], ev, st, true, false); }
+            }
+          }
           const k = `${ev.diff || 'n1'}_S${st}`;
           stageTTK[k] ||= { cnt: 0, ttkCnt: 0, secCnt: 0, sumTTK: 0, sumSec: 0 };
           stageTTK[k].cnt++;
@@ -297,6 +368,23 @@ async function computeStatsAsync() {
           runTracker[rid].scored = true;
           const ds = ev.deathSource || 'unknown';
           deaths[ds] = (deaths[ds] || 0) + 1;
+          totalDeathEvents++;
+          const _dfE = ev.diff || 'n1';
+          const _bandE = stageBandOf(st);
+          const _atE = artTierOf(Number(ev.bal?.archArtCnt ?? (ev.archiveWeaponsCnt > 0 ? 1 : 0)));
+          bmDiff[_dfE] ||= _mkBalBucket(); _recBal(bmDiff[_dfE], ev, st, false, true);
+          bmBand[_bandE] ||= _mkBalBucket(); _recBal(bmBand[_bandE], ev, st, false, true);
+          bmArt[_atE] ||= _mkBalBucket(); _recBal(bmArt[_atE], ev, st, false, true);
+          const _mkE = `${_dfE}|${_bandE}`;
+          bmMatrix[_mkE] ||= _mkBalBucket(); _recBal(bmMatrix[_mkE], ev, st, false, true);
+          bmDeath[ds] ||= { cnt: 0, sumSt: 0, sumHit: 0, hitCnt: 0 };
+          bmDeath[ds].cnt++; bmDeath[ds].sumSt += st;
+          if (Number.isFinite(ev.bal?.bossHitPct)) { bmDeath[ds].sumHit += ev.bal.bossHitPct; bmDeath[ds].hitCnt++; }
+          if (ev.sets && typeof ev.sets === 'object') {
+            for (const [sid, cnt] of Object.entries(ev.sets)) {
+              if (Number(cnt) >= 2) { bmSet[sid] ||= _mkBalBucket(); _recBal(bmSet[sid], ev, st, false, true); }
+            }
+          }
           if (Array.isArray(ev.relics)) for (const r of ev.relics) { relicPick[r] ||= { cnt: 0, sumSt: 0 }; relicPick[r].cnt++; relicPick[r].sumSt += st; }
           if (Array.isArray(ev.fused)) for (const fid of ev.fused) { fusedPick[fid] ||= { cnt: 0, sumSt: 0 }; fusedPick[fid].cnt++; fusedPick[fid].sumSt += st; }
         } else if (ev.event === 'client_error') {
@@ -351,6 +439,90 @@ async function computeStatsAsync() {
   const topRelics = Object.entries(relicPick).sort((a, b) => b[1].cnt - a[1].cnt).slice(0, 12).map(([id, v]) => ({ id, cnt: v.cnt, avgStage: Number((v.sumSt / v.cnt).toFixed(1)) }));
   const topFused = Object.entries(fusedPick).sort((a, b) => b[1].cnt - a[1].cnt).slice(0, 12).map(([id, v]) => ({ id, cnt: v.cnt, avgStage: Number((v.sumSt / v.cnt).toFixed(1)) }));
 
+  const _finBal = (bk) => {
+    const arr = bk.ttks.slice().sort((a, b) => a - b);
+    const p50 = arr.length ? Number(arr[Math.floor(arr.length * 0.5)].toFixed(1)) : 0;
+    const p90 = arr.length ? Number(arr[Math.min(arr.length - 1, Math.floor(arr.length * 0.9))].toFixed(1)) : 0;
+    return {
+      samples: bk.samples, clears: bk.clears, deaths: bk.deaths,
+      avgStage: bk.samples ? Number((bk.sumSt / bk.samples).toFixed(1)) : 0,
+      p50TTK: p50, p90TTK: p90,
+      avgStageSec: bk.secCnt ? Number((bk.sumSec / bk.secCnt).toFixed(1)) : 0,
+      avgHitPct: bk.hitCnt ? Number((bk.sumHit / bk.hitCnt).toFixed(1)) : 0,
+      gateRate: bk.gateSamples ? Number((bk.gateHits / bk.gateSamples * 100).toFixed(1)) : 0,
+      setFuseRate: bk.setFusedSamples ? Number((bk.setFusedHits / bk.setFusedSamples * 100).toFixed(1)) : 0,
+      avgDpsLog: bk.dpsCnt ? Number((bk.sumDpsLog / bk.dpsCnt).toFixed(2)) : 0,
+      avgEhpLog: bk.ehpCnt ? Number((bk.sumEhpLog / bk.ehpCnt).toFixed(2)) : 0
+    };
+  };
+  const diffRunAgg = Object.create(null);
+  for (const r of Object.values(runTracker)) {
+    if (!r.scored) continue;
+    const df = r.diff || 'unknown';
+    diffRunAgg[df] ||= { runs: 0, sumSt: 0, maxSt: 0 };
+    diffRunAgg[df].runs++; diffRunAgg[df].sumSt += r.maxStage;
+    if (r.maxStage > diffRunAgg[df].maxSt) diffRunAgg[df].maxSt = r.maxStage;
+  }
+  const byDiffMap = {};
+  for (const dk of ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', ...Object.keys(bmDiff)]) {
+    if (byDiffMap[dk]) continue;
+    if (!bmDiff[dk] && !diffRunAgg[dk] && !runs.byDiff[dk]) continue;
+    const fb = bmDiff[dk] ? _finBal(bmDiff[dk]) : _finBal(_mkBalBucket());
+    const ra = diffRunAgg[dk] || { runs: 0, sumSt: 0, maxSt: 0 };
+    byDiffMap[dk] = {
+      runs: Math.max(runs.byDiff[dk] || 0, ra.runs),
+      avgRunStage: ra.runs ? Number((ra.sumSt / ra.runs).toFixed(1)) : fb.avgStage,
+      maxStage: ra.maxSt,
+      ...fb
+    };
+  }
+  const byStageBandMap = {};
+  for (const b of STAGE_BANDS) if (bmBand[b]) byStageBandMap[b] = _finBal(bmBand[b]);
+  const byArtifactTierMap = {};
+  for (const at of ART_TIERS) if (bmArt[at]) byArtifactTierMap[at] = _finBal(bmArt[at]);
+  const byDiffBandMatrix = {};
+  for (const [mk, bk] of Object.entries(bmMatrix)) {
+    const fb = _finBal(bk);
+    byDiffBandMatrix[mk] = { clears: fb.clears, deaths: fb.deaths, p50TTK: fb.p50TTK, avgHitPct: fb.avgHitPct, gateRate: fb.gateRate };
+  }
+  const bySetMap = {};
+  for (const [sid, bk] of Object.entries(bmSet).sort((a, b) => b[1].samples - a[1].samples).slice(0, 14)) {
+    bySetMap[sid] = _finBal(bk);
+  }
+  const byDeathSrcList = Object.entries(bmDeath).sort((a, b) => b[1].cnt - a[1].cnt).slice(0, 12).map(([source, v]) => ({
+    source, cnt: v.cnt,
+    pct: totalDeathEvents ? Number((v.cnt / totalDeathEvents * 100).toFixed(1)) : 0,
+    avgStage: Number((v.sumSt / v.cnt).toFixed(1)),
+    avgHitPct: v.hitCnt ? Number((v.sumHit / v.hitCnt).toFixed(1)) : 0
+  }));
+  const healthAlerts = [];
+  for (const [band, v] of Object.entries(byStageBandMap)) {
+    if (v.clears >= 3 && v.p50TTK > 0 && v.p50TTK < 4 && band !== 'S1-10' && band !== 'S11-25') {
+      healthAlerts.push({ level: 'warn', dim: `关卡段 ${band}`, tag: '偏快/秒Boss', detail: `P50 TTK=${v.p50TTK}s (<4s)，输出可能溢出` });
+    } else if (v.clears >= 3 && v.p50TTK > 45) {
+      healthAlerts.push({ level: 'warn', dim: `关卡段 ${band}`, tag: '刮痧/血量偏高', detail: `P50 TTK=${v.p50TTK}s (>45s)` });
+    }
+    if (v.samples >= 3 && (v.avgHitPct >= 45 || v.gateRate >= 35)) {
+      healthAlerts.push({ level: 'danger', dim: `关卡段 ${band}`, tag: '高危秒杀风险', detail: `均最高单击=${v.avgHitPct}%，防秒杀触发率=${v.gateRate}%` });
+    }
+  }
+  if (byArtifactTierMap['0'] && byArtifactTierMap['4+'] && byArtifactTierMap['0'].avgDpsLog > 0 && byArtifactTierMap['4+'].avgDpsLog > 0) {
+    const logDelta = Number((byArtifactTierMap['4+'].avgDpsLog - byArtifactTierMap['0'].avgDpsLog).toFixed(2));
+    if (logDelta > 2.5) {
+      healthAlerts.push({ level: 'warn', dim: '神器耦合(4+ vs 0)', tag: '多神器膨胀偏陡', detail: `DPS对数差 +${logDelta} (>2.5，约 ${Math.round(Math.pow(10, Math.min(6, logDelta)))}x)` });
+    }
+  }
+  const balanceMaps = {
+    updatedAt: new Date().toISOString(),
+    byDiff: byDiffMap,
+    byStageBand: byStageBandMap,
+    byArtifactTier: byArtifactTierMap,
+    byDiffBandMatrix,
+    bySet: bySetMap,
+    byDeathSrc: byDeathSrcList,
+    healthAlerts
+  };
+
   const resObj = {
     uniquePlayers: players.size,
     sessionPlayers: sessionPlayers.size,
@@ -386,10 +558,73 @@ async function computeStatsAsync() {
     topFused,
     topDeaths,
     stagePacing: avgTTK,
+    balanceMaps,
     topErrors,
     recentErrors: errors.slice(-20)
   };
   return resObj;
+}
+
+function _escHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function renderBalanceBoardHtml(stats) {
+  const bm = (stats && stats.balanceMaps) || { byDiff: {}, byStageBand: {}, byArtifactTier: {}, byDiffBandMatrix: {}, bySet: {}, byDeathSrc: [], healthAlerts: [] };
+  const pill = (txt, cls = '') => `<span class="pill ${cls}">${_escHtml(txt)}</span>`;
+  const statusTag = (v) => {
+    if (v.avgHitPct >= 45 || v.gateRate >= 35) return pill('高危秒杀', 'bad');
+    if (v.p50TTK > 45) return pill('偏刮痧', 'warn');
+    if (v.p50TTK > 0 && v.p50TTK < 4) return pill('偏快', 'warn');
+    return pill('健康', 'ok');
+  };
+  const alertsHtml = (bm.healthAlerts && bm.healthAlerts.length)
+    ? bm.healthAlerts.map(a => `<div class="alert ${a.level === 'danger' ? 'bad' : 'warn'}"><b>${_escHtml(a.dim)}</b> ${pill(a.tag, a.level === 'danger' ? 'bad' : 'warn')} <span>${_escHtml(a.detail)}</span></div>`).join('')
+    : '<div class="empty">当前样本未触发异常预警（TTK / 单击承伤 / 神器耦合均在阈值内）</div>';
+  const diffRows = Object.entries(bm.byDiff || {}).map(([dk, v]) => `
+    <tr><td><b>${_escHtml(dk.toUpperCase())}</b></td><td>${v.runs}</td><td>S${v.avgRunStage} / S${v.maxStage}</td><td>${v.p50TTK}s / ${v.p90TTK}s</td><td>${v.avgHitPct}%</td><td>${v.setFuseRate}%</td><td>${statusTag(v)}</td></tr>`).join('') || '<tr><td colspan="7" class="empty">暂无难度样本</td></tr>';
+  const bandRows = Object.entries(bm.byStageBand || {}).map(([bk, v]) => `
+    <tr><td><b>${_escHtml(bk)}</b></td><td>${v.clears}/${v.deaths}</td><td>${v.p50TTK}s / ${v.p90TTK}s</td><td>${v.avgStageSec}s</td><td>${v.avgHitPct}% (${v.gateRate}%)</td><td>${v.avgDpsLog} / ${v.avgEhpLog}</td><td>${statusTag(v)}</td></tr>`).join('') || '<tr><td colspan="7" class="empty">暂无分段样本</td></tr>';
+  const artRows = Object.entries(bm.byArtifactTier || {}).map(([ak, v]) => `
+    <tr><td><b>${_escHtml(ak)} 把</b></td><td>${v.samples}</td><td>S${v.avgStage}</td><td>${v.p50TTK}s</td><td>${v.avgDpsLog}</td><td>${v.avgHitPct}%</td></tr>`).join('') || '<tr><td colspan="6" class="empty">暂无神器分层样本</td></tr>';
+  const deathRows = (bm.byDeathSrc || []).map(d => `
+    <tr><td>${_escHtml(d.source)}</td><td>${d.cnt} (${d.pct}%)</td><td>S${d.avgStage}</td><td>${d.avgHitPct}%</td></tr>`).join('') || '<tr><td colspan="4" class="empty">暂无阵亡样本</td></tr>';
+  const setRows = Object.entries(bm.bySet || {}).map(([sk, v]) => `
+    <tr><td>${_escHtml(sk)}</td><td>${v.samples}</td><td>S${v.avgStage}</td><td>${v.p50TTK}s</td></tr>`).join('') || '<tr><td colspan="4" class="empty">暂无套装样本</td></tr>';
+  const matrixRows = Object.entries(bm.byDiffBandMatrix || {}).sort().map(([mk, v]) => {
+    const [d, b] = mk.split('|');
+    return `<div class="mcell" data-diff="${_escHtml(d)}"><b>${_escHtml(d.toUpperCase())} · ${_escHtml(b)}</b><div>清${v.clears}/死${v.deaths} · TTK ${v.p50TTK}s · 单击${v.avgHitPct}%</div></div>`;
+  }).join('') || '<div class="empty">暂无交叉矩阵样本</div>';
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>无限超载 · 轻量化数值平衡维度卡</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px;background:#0b1020;color:#e6eefc;font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #1e2a47}
+.top h1{margin:0;font-size:17px;color:#7dd3fc}.meta{font-size:12px;color:#93a7cc}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px}
+.card{background:#121a30;border:1px solid #223055;border-radius:10px;padding:12px 14px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.card.wide{grid-column:1 / -1}.card h2{margin:0 0 8px;font-size:14px;color:#ffd56b;display:flex;justify-content:space-between;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:5px 6px;border-bottom:1px solid #1c2744;text-align:left}th{color:#8fa6cf;font-weight:600}
+.pill{display:inline-block;padding:1px 6px;border-radius:99px;font-size:11px;font-weight:600;background:#1f2d4f;color:#bfe0ff}
+.pill.ok{background:#12382c;color:#6ef3c5}.pill.warn{background:#3d2f12;color:#ffd56b}.pill.bad{background:#421725;color:#ff8fa8}
+.alert{padding:6px 8px;border-radius:7px;margin-bottom:6px;background:#1a223b;border-left:3px solid #ffd56b;font-size:12px}
+.alert.bad{border-left-color:#ff6b98}.empty{color:#7f93b8;font-size:12px;padding:6px 0}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:8px}
+.mcell{background:#0e1528;border:1px solid #202d4f;border-radius:7px;padding:7px 9px;font-size:11.5px;color:#c9d8f5}
+.mcell b{display:block;color:#7dd3fc;margin-bottom:2px}
+</style></head><body>
+<div class="top">
+  <h1>📊 无限超载 · 轻量化数值平衡监控（多映射维度卡）</h1>
+  <div class="meta">独立玩家 <b>${stats.uniquePlayers || 0}</b> · 总局数 <b>${stats.totalRuns || 0}</b> · 更新 ${_escHtml((bm.updatedAt || '').replace('T', ' ').slice(0, 19))} UTC</div>
+</div>
+<div class="grid">
+  <section class="card wide"><h2>🚦 自动平衡预警卡</h2>${alertsHtml}</section>
+  <section class="card"><h2>📈 难度梯度卡 (N1–N6)</h2><table><thead><tr><th>难度</th><th>局数</th><th>均关/最高</th><th>TTK P50/P90</th><th>均单击%</th><th>6件融合率</th><th>状态</th></tr></thead><tbody>${diffRows}</tbody></table></section>
+  <section class="card"><h2>🎯 关卡分段节奏卡</h2><table><thead><tr><th>分段</th><th>清/死</th><th>TTK P50/P90</th><th>单关秒</th><th>单击%(闸门%)</th><th>lgDPS/lgEHP</th><th>状态</th></tr></thead><tbody>${bandRows}</tbody></table></section>
+  <section class="card"><h2>✨ 神器耦合梯度卡</h2><table><thead><tr><th>神器数</th><th>样本</th><th>均关</th><th>P50 TTK</th><th>均lgDPS</th><th>均单击%</th></tr></thead><tbody>${artRows}</tbody></table></section>
+  <section class="card"><h2>☠️ 致死来源风险卡</h2><table><thead><tr><th>致死源</th><th>次数(占比)</th><th>均关</th><th>均单击%</th></tr></thead><tbody>${deathRows}</tbody></table></section>
+  <section class="card"><h2>🧩 套装构筑表现卡</h2><table><thead><tr><th>套装</th><th>样本</th><th>均关</th><th>P50 TTK</th></tr></thead><tbody>${setRows}</tbody></table></section>
+  <section class="card wide"><h2>🗺️ 难度 × 关卡段 交叉映射卡</h2><div class="mgrid">${matrixRows}</div></section>
+</div></body></html>`;
 }
 
 function readBody(req, maxBytes) {
@@ -536,6 +771,30 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(isLarge ? 413 : 400, { 'Content-Type': 'application/json', ...(isLarge ? { Connection: 'close' } : {}) });
       res.end(JSON.stringify({ ok: false, error: isLarge ? 'payload_too_large' : 'bad_request' }));
       if (isLarge) res.on('finish', () => { try { req.destroy(); } catch {} });
+    }
+    return;
+  }
+
+  if (req.method === 'GET' && pathname === '/overload/api/balance-board') {
+    if (!checkRateLimit(ip, 'stats', 30)) {
+      res.writeHead(429, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'rate_limited' }));
+      return;
+    }
+    if (!checkAdminAuth(req, parsedUrl)) {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'unauthorized' }));
+      return;
+    }
+    try {
+      const buf = await computeStatsBuf();
+      const html = renderBalanceBoardHtml(JSON.parse(buf.toString('utf8')));
+      const outBuf = Buffer.from(html, 'utf8');
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': outBuf.length });
+      res.end(outBuf);
+    } catch {
+      res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('balance_board_failed');
     }
     return;
   }
