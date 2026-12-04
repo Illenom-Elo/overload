@@ -149,7 +149,10 @@ function sanitizeEvent(it) {
   if (it.ecoUsed != null) out.ecoUsed = !!it.ecoUsed;
   if (it.avgFps != null && Number.isFinite(Number(it.avgFps))) out.avgFps = Math.max(0, Math.min(240, Math.round(Number(it.avgFps))));
   if (it.timeSec != null && Number.isFinite(Number(it.timeSec))) out.timeSec = Math.max(0, Math.min(864000, Math.round(Number(it.timeSec))));
-  if (it.gold != null && Number.isFinite(Number(it.gold))) out.gold = Math.max(0, Math.min(1e12, Math.round(Number(it.gold))));
+  if (it.gold != null && Number.isFinite(Number(it.gold))) out.gold = Math.max(0, Math.min(1e30, Number(it.gold)));
+  if (it.archiveWeaponsCnt != null && Number.isFinite(Number(it.archiveWeaponsCnt))) out.archiveWeaponsCnt = Math.max(0, Math.min(64, Math.round(Number(it.archiveWeaponsCnt))));
+  if (it.archiveMaxLv != null && Number.isFinite(Number(it.archiveMaxLv))) out.archiveMaxLv = Math.max(0, Math.min(100, Math.round(Number(it.archiveMaxLv))));
+  if (it.neutralKills != null && Number.isFinite(Number(it.neutralKills))) out.neutralKills = Math.max(0, Math.min(999, Math.round(Number(it.neutralKills))));
   if (it.curses != null && Number.isFinite(Number(it.curses))) out.curses = Math.max(0, Math.min(5000, Math.round(Number(it.curses))));
   if (it.realm != null && Number.isFinite(Number(it.realm))) out.realm = Math.max(0, Math.min(100, Math.round(Number(it.realm))));
   if (it.sacCount != null && Number.isFinite(Number(it.sacCount))) out.sacCount = Math.max(0, Math.min(200, Math.round(Number(it.sacCount))));
