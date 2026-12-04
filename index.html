@@ -3207,10 +3207,10 @@ const GAME_DATA = {
   MILESTONES: [50, 120, 240, 400, 620, 900, 1250],
 
   META_UPGRADES: [
-    { id: 'meta_fp',         name: '火力基因超频', max: 100, baseCost: 30,  step: 45,  growth: 1.15, desc: '每级满解放 +8 火力与 +2.5% 全局火力（S1 生效15% → S80 满100%）' },
-    { id: 'meta_ag',         name: '迅捷神经突触', max: 100, baseCost: 30,  step: 45,  growth: 1.15, desc: '每级满解放 +8 迅捷与 +2.5% 全局迅捷（S1 生效15% → S80 满100%）' },
-    { id: 'meta_en',         name: '异能谐振芯片', max: 100, baseCost: 30,  step: 45,  growth: 1.15, desc: '每级满解放 +8 异能与 +2.5% 全局异能（S1 生效15% → S80 满100%）' },
-    { id: 'meta_hp',         name: '基因装甲矩阵', max: 100, baseCost: 35,  step: 50,  growth: 1.15, desc: '每级满解放 +65 生命、+5.0% 生命上限与 +4 减伤评级（随关卡解放）' },
+    { id: 'meta_fp',         name: '火力基因超频', max: 100, baseCost: 30,  step: 45,  growth: 1.15, desc: '每级满解放 +4 火力与 +2.0% 全局火力（S1 生效5% → S100 满100%）' },
+    { id: 'meta_ag',         name: '迅捷神经突触', max: 100, baseCost: 30,  step: 45,  growth: 1.15, desc: '每级满解放 +4 迅捷与 +2.0% 全局迅捷（S1 生效5% → S100 满100%）' },
+    { id: 'meta_en',         name: '异能谐振芯片', max: 100, baseCost: 30,  step: 45,  growth: 1.15, desc: '每级满解放 +4 异能与 +2.0% 全局异能（S1 生效5% → S100 满100%）' },
+    { id: 'meta_hp',         name: '基因装甲矩阵', max: 100, baseCost: 35,  step: 50,  growth: 1.15, desc: '每级满解放 +35 生命、+3.5% 生命上限与 +3 减伤评级（随关卡解放）' },
     { id: 'meta_dmg',        name: '终极超载核芯', max: 100, baseCost: 60,  step: 80,  growth: 1.16, desc: '每级满解放 +5% 独立全局总伤（Lv.100 满解放达 +500%，随关卡解放）' },
     { id: 'meta_boss_slayer',name: '弑神猎手协议', max: 60,  baseCost: 90,  step: 110, growth: 1.17, desc: '每级提升对精英与Boss增伤（递减上限+75%·逐关解放）' },
     { id: 'meta_artifact',   name: '神器超维共鸣', max: 60,  baseCost: 95,  step: 120, growth: 1.17, desc: '每级所有融合神器与武器组合技独立伤害 +5%' },
@@ -3224,7 +3224,7 @@ const GAME_DATA = {
     { id: 'meta_reroll',     name: '命运重随模块', max: 20,  baseCost: 55,  step: 75,  growth: 1.24, expFrom: 8, desc: '每级每局额外 +1 次升级重随与 +1 次封印次数（开局先给40%上限8次，每10关补发剩余次数）' },
     { id: 'meta_mythic',     name: '暗金奇点雷达', max: 50,  baseCost: 60,  step: 80,  growth: 1.17, desc: '每级黑市盲盒暗金爆率永久 +0.6% 且掉落暗金率 +5%' },
     { id: 'meta_shards',     name: '基因提取加速', max: 50,  baseCost: 70,  step: 95,  growth: 1.18, desc: '每级结算与暗金献祭获得的基因碎片永久 +15%' },
-    { id: 'meta_infinity',   name: 'Ω 无尽超载奇点', max: 999, baseCost: 600, step: 600, growth: 1.13, expFrom: 0, desc: '终极基因黑洞（上限999）：每级独立全伤 +3%、生命 +2.5%、护盾 +2%' }
+    { id: 'meta_infinity',   name: 'Ω 无尽超载奇点', max: 999, baseCost: 600, step: 600, growth: 1.13, expFrom: 0, desc: '终极基因黑洞（上限999）：独立全伤前50级每级 +1.2% / 50级后每级 +0.8%，每级生命 +1.0%、护盾 +0.8%' }
   ],
 
   BOSS_ARCHETYPES: [
@@ -4541,11 +4541,15 @@ function getFusionBranchObj(fw, lvKey, bid) {
 
 function getMetaUnlockRatio() {
   const st = state.stage || 1;
-  if (st >= 80) return 1.0;
-  if (st <= 10) return 0.15 + ((st - 1) / 9) * 0.20;
-  if (st <= 30) return 0.35 + ((st - 10) / 20) * 0.30;
-  if (st <= 60) return 0.65 + ((st - 30) / 30) * 0.25;
-  return 0.90 + ((st - 60) / 20) * 0.10;
+  if (st >= 100) return 1.0;
+  if (st <= 20) return 0.05 + ((st - 1) / 19) * 0.15;
+  if (st <= 50) return 0.20 + ((st - 20) / 30) * 0.30;
+  return 0.50 + ((st - 50) / 50) * 0.50;
+}
+function getMetaInfinityDmgBonus(lv) {
+  const n = Math.max(0, lv || 0);
+  if (n <= 50) return n * 0.012;
+  return 50 * 0.012 + (n - 50) * 0.008;
 }
 function getEffMetaLv(id) {
   const raw = (state.meta && state.meta.lv && state.meta.lv[id]) || 0;
@@ -5257,7 +5261,7 @@ function maybeSpawnCornerNeutralBoss() {
     frontDR: 0.25,
     armorTag: rollEnemyArmorTag('boss', true, true, arch.id),
     facing: 0, _faceDir: 1,
-    isElite: true, isBoss: false, isNeutralZoneBoss: true, isNeutral: true,
+    isElite: true, isBoss: false, isNeutralZoneBoss: true, isNeutral: true, effStage,
     zoneId: cz.id, zoneName: cz.name,
     exclPair: [...exclPair], weaponTag,
     affixes: [], _adaptNext: state.time + 12,
@@ -6257,16 +6261,16 @@ function recalcPlayerStats() {
   const nFp = pc.p_fp || 0, nAg = pc.p_ag || 0, nEn = pc.p_en || 0;
   const nVit = pc.p_vital || 0, nAeg = pc.p_aegis_pl || 0, nStat = pc.p_status_cap || 0, nDot = pc.p_dot_res || 0;
   const s = {
-    fp: 10 + p.bonusStats.fp + getEffMetaLv('meta_fp') * 8 + p.killFpStacks + Math.round(diminishSum(nFp, 12, 0.80)),
-    ag: 10 + p.bonusStats.ag + getEffMetaLv('meta_ag') * 8 + Math.round(diminishSum(nAg, 12, 0.80)),
-    en: 10 + p.bonusStats.en + getEffMetaLv('meta_en') * 8 + Math.round(diminishSum(nEn, 12, 0.80)) + Math.round(diminishSum(nStat, 8, 0.80)),
-    maxHp: 120 + p.bonusStats.maxHp + getEffMetaLv('meta_hp') * 65 + (p.lv - 1) * 10 + Math.round(diminishSum(nVit, 90, 0.82)) + Math.round(diminishSum(nAeg, 80, 0.82)) + Math.round(diminishSum(nDot, 60, 0.82)),
+    fp: 10 + p.bonusStats.fp + getEffMetaLv('meta_fp') * 4 + p.killFpStacks + Math.round(diminishSum(nFp, 12, 0.80)),
+    ag: 10 + p.bonusStats.ag + getEffMetaLv('meta_ag') * 4 + Math.round(diminishSum(nAg, 12, 0.80)),
+    en: 10 + p.bonusStats.en + getEffMetaLv('meta_en') * 4 + Math.round(diminishSum(nEn, 12, 0.80)) + Math.round(diminishSum(nStat, 8, 0.80)),
+    maxHp: 120 + p.bonusStats.maxHp + getEffMetaLv('meta_hp') * 35 + (p.lv - 1) * 10 + Math.round(diminishSum(nVit, 90, 0.82)) + Math.round(diminishSum(nAeg, 80, 0.82)) + Math.round(diminishSum(nDot, 60, 0.82)),
     critDmg: 150 + p.bonusStats.critDmg + Math.round(diminishSum(nFp, 22, 0.80)),
     dodge: 5 + p.bonusStats.dodge + Math.round(diminishSum(nAg, 16, 0.80)),
     statusDmg: 100 + p.bonusStats.statusDmg + Math.round(diminishSum(nEn, 22, 0.78)),
     directDmg: 0, armorPenPct: 0, reactDmg: 0, dotDmg: 0, shieldPct: 0,
     leech: p.bonusStats.leech,
-    drRating: (p.bonusStats.dr || 0) + getEffMetaLv('meta_hp') * 4 + Math.round(diminishSum(nAeg, 28, 0.76)),
+    drRating: (p.bonusStats.dr || 0) + getEffMetaLv('meta_hp') * 3 + Math.round(diminishSum(nAeg, 28, 0.76)),
     pctBonus: { fp: 0, ag: 0, en: 0, maxHp: 0 },
     tags: { projCount: 0, orbitCount: 0, chainBounce: 0, aoePct: p.bonusStats.aoePct || 0, summonCap: 0, beamDmgPct: 0, summonDmgPct: 0 },
     triggers: new Set(),
@@ -6464,10 +6468,10 @@ function recalcPlayerStats() {
   s.activeSetHalo = _topSetId ? { id: _topSetId, tier: _topSetTier, key: _setHaloKey(_topSetId) } : null;
 
   const mInf = getEffMetaLv('meta_infinity');
-  s.pctBonus.fp += getEffMetaLv('meta_fp') * 2.5 + cbB.allPct;
-  s.pctBonus.ag += getEffMetaLv('meta_ag') * 2.5 + cbB.allPct;
-  s.pctBonus.en += getEffMetaLv('meta_en') * 2.5 + cbB.allPct + cbB.enPct;
-  s.pctBonus.maxHp += getEffMetaLv('meta_hp') * 5.0 + mInf * 2.5 + cbB.hpPct;
+  s.pctBonus.fp += getEffMetaLv('meta_fp') * 2.0 + cbB.allPct;
+  s.pctBonus.ag += getEffMetaLv('meta_ag') * 2.0 + cbB.allPct;
+  s.pctBonus.en += getEffMetaLv('meta_en') * 2.0 + cbB.allPct + cbB.enPct;
+  s.pctBonus.maxHp += getEffMetaLv('meta_hp') * 3.5 + mInf * 1.0 + cbB.hpPct;
   // 统一在汇齐装备、局外基因、组合、秘宝、暗金与套装后结算 pctBonus（彻底修复原死写入 Bug）
   s.fp = Math.round(s.fp * (1 + Math.max(-0.5, (s.pctBonus.fp || 0) / 100)));
   s.ag = Math.round(s.ag * (1 + Math.max(-0.5, (s.pctBonus.ag || 0) / 100)));
@@ -6607,7 +6611,7 @@ function recalcPlayerStats() {
   const fp5Mult = s.traits.fp5 ? (1 + Math.log10(1 + Math.max(0, triMain - 800) / 800) * 0.30) : 1;
   const hasShield = p.shield > 0;
   const shieldDmgAdd = (hasShield && p.passives.shdSurge ? 0.24 * s.enLink : 0) + (hasShield && p.passives.shdThorns ? 0.15 : 0) + (hasShield && s.pCombos.has('pc_energy_siphon') && p.shield >= (p.stats?.maxShield || 1) * 0.95 ? 0.18 * s.enLink : 0) + (s.uniques.has('u_regen_heart') && p.hp >= s.maxHp * 0.70 ? 0.22 : 0) + (s.rCombos.has('rc_blood_titan') && p.hp >= s.maxHp * 0.60 ? 0.24 : 0) + goldPowAdd + entropyRelicAdd + oilCatAdd;
-  const metaDmgMult = (1 + getEffMetaLv('meta_dmg') * 0.05) * (1 + getEffMetaLv('meta_infinity') * 0.03);
+  const metaDmgMult = (1 + getEffMetaLv('meta_dmg') * 0.05) * (1 + getMetaInfinityDmgBonus(getEffMetaLv('meta_infinity')));
   const safeCbDmgMult = cbB.dmgMult > 1.45 ? (1.45 + Math.log10(1 + (cbB.dmgMult - 1.45)) * 0.45) : cbB.dmgMult;
   const _rawCurScale = typeof getStageEnemyScale === 'function' ? getStageEnemyScale() : 1;
   const _rawN1Scale = typeof getStageEnemyScale === 'function' ? getStageEnemyScale(1.32) : 1;
@@ -6713,7 +6717,7 @@ function recalcPlayerStats() {
   const effShdRatio = p.relics.glassCannon ? (0.65 + shdHpRatio) : shdHpRatio;
   const baseShieldPool = Math.round(shieldRefHp * effShdRatio) + (p.relics.glassCannon ? 140 : 115);
   const entShdMult = p.relics.entropyEngine ? (1 + Math.min(0.60, getTotalCurseStacks() * 0.02)) : 1;
-  const enShdBonus = (1 + Math.max(0, s.enTier - 2) * 0.08) * (1 + getEffMetaLv('meta_shield') * 0.06 + getEffMetaLv('meta_infinity') * 0.02);
+  const enShdBonus = (1 + Math.max(0, s.enTier - 2) * 0.08) * (1 + getEffMetaLv('meta_shield') * 0.06 + getEffMetaLv('meta_infinity') * 0.008);
   const _uncappedShd = baseShieldPool * (s.pCombos.has('pc_aegis_fortress') ? 1.3 : 1) * (s.rCombos.has('rc_immortal_cannon') ? 2 : 1) * entShdMult * enShdBonus * (1 + (s.triResMult - 1) * 0.35);
   const _shdRatio = _uncappedShd / Math.max(1, shieldRefHp);
   const _softShdRatio = _shdRatio <= 4.0 ? _shdRatio : (4.0 + Math.pow(_shdRatio - 4.0, 0.55) * 1.25);
@@ -7238,7 +7242,7 @@ function triggerEnemyDotPulse(e, mult = 1.0, onlyType = null) {
   const _stLog = 1 + Math.log10(1 + Math.max(1, s.statusMult || 1)) * 0.65;
   const _dotAffix = 1 + Math.min(1.6, (s.dotDmg || 0) / 140);
   const _bossDotCap = Math.min(0.11, 0.045 + _dotInv * 0.035);
-  const _cap = e.isBoss ? _bossDotCap : (e.isElite ? 0.14 : 0);
+  const _cap = (e.isBoss || e.isNeutralZoneBoss) ? _bossDotCap : (e.isElite ? 0.14 : 0);
   const _tm = e._stTimers;
   const _remDurMult = (stKey, baseInt) => {
     const remSec = _tm ? Math.max(0, _tm[ST_IDX[stKey]] || 0) : 0;
@@ -8043,6 +8047,8 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
   let dmg = baseDmg * ((opts.weaponState && opts.weaponState._archiveDmgMult) ? opts.weaponState._archiveDmgMult : 1);
 
   const hasESk = hasEnemySkill;
+  const _isBossDef = !!(enemy.isBoss || enemy.isNeutralZoneBoss);
+  const _bossEffStage = enemy.isNeutralZoneBoss ? (enemy.effStage || ((state.stage || 1) + 100)) : state.stage;
   const fwCtx = opts.fusionFw || state._activeFusionFw;
   let isCrit = false, critTier = 0, _pendingEchoes = null;
   if (!opts.rawFinalDmg) {
@@ -8111,7 +8117,7 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
   if (!opts.isStatus && (p.passiveCounts?.p_dot_res || 0) > 0 && Math.random() < 0.26) applyStatus(enemy, Math.random() < 0.5 ? 'wet' : 'oil', 1);
   if (p.passives.multiElem) { const elCnt = POPCNT256[enemy._stMask || 0]; if (elCnt > 0) condAdd += Math.min(1.20, elCnt * 0.10 * Math.min(1.6, s.enLink || 1)); }
   if (s.pCombos.has('pc_elem_overload') && (enemy._stTotal || 0) >= 8) condAdd += 0.22;
-  if (critTier >= 2 && s.pCombos.has('pc_lethal_shred') && !opts.isStatus && (state.time - (enemy._shredCd || 0)) >= (enemy.isBoss ? 0.35 : 0.12)) { enemy._shredCd = state.time; condAdd += (enemy.isBoss ? 0.28 : 0.45); }
+  if (critTier >= 2 && s.pCombos.has('pc_lethal_shred') && !opts.isStatus && (state.time - (enemy._shredCd || 0)) >= (_isBossDef ? 0.35 : 0.12)) { enemy._shredCd = state.time; condAdd += (enemy.isBoss ? 0.28 : 0.45); }
   const execLine = p.passives.executeDmg ? 0.35 : (s.traits.fp8 ? 0.32 : (s.traits.fp7 ? 0.28 : 0.25));
   if ((p.passives.executeDmg && enemy.hp / enemy.maxHp < execLine) || (s.pCombos.has('pc_phantom_edge') && p.phantomCritBuff > 0)) { condAdd += Math.min(0.85, 0.55 * Math.min(1.55, s.fpLink || 1)); if (p.passives.executeDmg && !enemy.isBoss && !enemy.isElite && enemy.hp / enemy.maxHp < 0.15) dmg = Math.max(dmg, enemy.hp + 99); }
   if (s.uniques.has('u_inferno_core') && !opts.isStatus && ((enemy.status.burn || 0) > 0 || (enemy.status.poison || 0) > 0)) condAdd += 0.18;
@@ -8166,7 +8172,7 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
   const stageDR = clamp((state.stage - 2) * 0.028, 0, 0.48);
   const tagCfg = enemy.armorTag ? GAME_DATA.YOUTD_ARMOR_TAGS[enemy.armorTag] : null;
   const innateArmor = (enemy.id === 'shield_guard' ? 0.15 : 0)
-    + (enemy.isBoss ? 0.24 : (enemy.isElite ? 0.12 : 0))
+    + (_isBossDef ? 0.24 : (enemy.isElite ? 0.12 : 0))
     + (tagCfg ? (tagCfg.extraArmor || 0) : 0)
     + (enemy.ironSkinBuff > 0 ? 0.25 : 0)
     + (hasEnemyAffix(enemy, 'berserk_armor') ? 0.16 : 0);
@@ -8175,7 +8181,7 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
   const affixPen = Math.min(0.45, (s.armorPenPct || 0) / 100);
   // crimson_inferno 2pc 已并入上方桶 2 condAdd
   const sunderPen = (enemy.status.sunder || 0) * 0.075 + (s.armorPen + affixPen) * 0.65 + (p.passives.armorShred ? 0.22 : 0) + ((s.setCounts.berserk_leech || 0) >= 6 ? 0.22 : 0) + (isCrit && s.traits.fp4 ? 0.14 : 0) + (fwCtx && fwCtx.br6 === 'fb_sunder' ? baseArmor * 0.45 : 0);
-  const armorFloor = enemy.isBoss ? 0.25 : (enemy.isElite ? 0.14 : (state.stage >= 30 ? 0.08 : 0.0));
+  const armorFloor = _isBossDef ? 0.25 : (enemy.isElite ? 0.14 : (state.stage >= 30 ? 0.08 : 0.0));
   const effArmor = clamp(baseArmor * (1 - Math.min(1, sunderPen * 0.80)), armorFloor, 0.70);
   dmg *= (1 - effArmor);
   if (!opts.isStatus && !opts.isEcho) {
@@ -8399,8 +8405,8 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
   dmg = Number.isFinite(dmg) ? Math.max(1, Math.round(dmg)) : 1;
   if (opts.maxHpPctCap > 0) dmg = Math.min(dmg, Math.max(1, Math.round(Math.max(1, enemy.maxHp || enemy.hp) * opts.maxHpPctCap)));
   else if (opts.curHpPctCap > 0) dmg = Math.min(dmg, Math.max(1, Math.round(Math.max(1, enemy.hp) * opts.curHpPctCap)));
-  if (hasESk(enemy, 'dmg_cap')) dmg = Math.min(dmg, Math.max(10, Math.round(Math.max(1, enemy.maxHp || enemy.hp) * (enemy.isBoss ? 0.14 : 0.28))));
-  if (enemy.isBoss && state.stage >= 21 && sourceName) {
+  if (hasESk(enemy, 'dmg_cap')) dmg = Math.min(dmg, Math.max(10, Math.round(Math.max(1, enemy.maxHp || enemy.hp) * (_isBossDef ? 0.14 : 0.28))));
+  if (_isBossDef && _bossEffStage >= 21 && sourceName) {
     enemy._adaptMap ||= {};
     enemy._adaptMap[sourceName] = (enemy._adaptMap[sourceName] || 0) + dmg;
     if (!enemy._adaptNext || state.time >= enemy._adaptNext) {
@@ -8415,11 +8421,11 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
     if (enemy._adaptSrc && sourceName === enemy._adaptSrc) dmg = Math.max(1, Math.round(dmg * 0.85));
   }
   // 取消隐形每秒硬锁血：改为单次10%最大生命防秒杀软顶 + 扣血后统一65%/30%可见阶段护盾转场闸门
-  if (enemy.isElite && !enemy.isBoss) {
+  if (enemy.isElite && !_isBossDef) {
     const _eMaxHp = Math.max(1, enemy.maxHp || enemy.hp);
     const _eHitCap = Math.max(120, Math.round(_eMaxHp * 0.12));
     if (dmg > _eHitCap) dmg = _eHitCap;
-    if (!enemy._eWinT || state.time - enemy._eWinT >= 1.0) { enemy._eWinT = state.time; enemy._eWinDmg = 0; }
+    if (enemy._eWinT == null || state.time - enemy._eWinT >= 1.0) { enemy._eWinT = state.time; enemy._eWinDmg = 0; }
     const _eSoft = Math.max(260, Math.round(_eMaxHp * 0.38));
     const _eHard = Math.max(420, Math.round(_eMaxHp * 0.58));
     const _eUsed = enemy._eWinDmg || 0;
@@ -8429,17 +8435,17 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
     enemy._eWinDmg = _eUsed + dmg;
   }
   let _bossHitCap = Infinity;
-  if (enemy.isBoss) {
+  if (_isBossDef) {
     const _capPct = state.selectedDiffId === 'n6' ? 0.06 : 0.075;
     const _bMaxHp = Math.max(1, enemy.maxHp || enemy.hp);
     _bossHitCap = Math.max(200, Math.round(_bMaxHp * _capPct));
     var _openedBossHit = !enemy._inHit; if (_openedBossHit) { enemy._inHit = true; enemy._hitBudget = _bossHitCap; }
     const _availCap = Math.max(0, enemy._hitBudget || 0);
     if (dmg > _availCap) dmg = _availCap;
-    if (!enemy._dpsWinT || state.time - enemy._dpsWinT >= 1.0) { enemy._dpsWinT = state.time; enemy._dpsWinDmg = 0; }
+    if (enemy._dpsWinT == null || state.time - enemy._dpsWinT >= 1.0) { enemy._dpsWinT = state.time; enemy._dpsWinDmg = 0; }
     const _isN6 = state.selectedDiffId === 'n6';
     // S51+ Boss 相位抗性屏障随关卡平滑强化，S251+ 叠加深层抗性使 N5 S500 成为预期 300s 超时墙；成功触发机制反制易伤(_counterVulnT)时放宽 1.55x 形成破盾爆发窗口
-    const _endBarScale = getBossEndBarScale();
+    const _endBarScale = getBossEndBarScale(_bossEffStage);
     const _vulnOpen = (enemy._counterVulnT || 0) > 0 ? 1.55 : 1.0;
     const _bWinMult = Math.min(1.25, _endBarScale * _vulnOpen);
     const _tier1 = Math.max(600, Math.round(_bMaxHp * (_isN6 ? 0.12 : 0.15) * _bWinMult));
@@ -8470,7 +8476,7 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
     for (let ei = 0; ei < _pendingEchoes.length; ei++) {
       const [em, esrc, ecol, eign] = _pendingEchoes[ei];
       let eDmg = Math.max(1, Math.round(dmg * em));
-      if (enemy.isBoss) {
+      if (_isBossDef) {
         const remCap = Math.max(0, _bossHitCap - dmg - _echoSpent);
         if (remCap <= 0) break;
         if (eDmg > remCap) eDmg = remCap;
@@ -8492,41 +8498,41 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
   }
 
   if (isCrit && s.overflowCrit > 0 && !opts.isStatus && enemy.hp > 0 && (enemy.shield || 0) <= 0 && (enemy._phaseGateInv || 0) <= 0) {
-    const _ovRem = enemy.isBoss ? Math.max(0, enemy._hitBudget || 0) : Infinity;
-    const _ovBossWinRem = enemy.isBoss ? Math.max(0, Math.round(Math.max(1, enemy.maxHp || enemy.hp) * (state.selectedDiffId === 'n6' ? 0.28 : 0.34) * Math.min(1.25, getBossEndBarScale() * ((enemy._counterVulnT || 0) > 0 ? 1.55 : 1.0))) - (enemy._dpsWinDmg || 0)) : Infinity;
-    const _ovEliteRem = (enemy.isElite && !enemy.isBoss) ? Math.max(0, Math.round(Math.max(1, enemy.maxHp || enemy.hp) * 0.12) - dmg) : Infinity;
-    const _ovCap = enemy.isBoss ? Math.min(_ovRem, _ovBossWinRem, Math.max(100, Math.round(enemy.maxHp * 0.05))) : _ovEliteRem;
+    const _ovRem = _isBossDef ? Math.max(0, enemy._hitBudget || 0) : Infinity;
+    const _ovBossWinRem = _isBossDef ? Math.max(0, Math.round(Math.max(1, enemy.maxHp || enemy.hp) * (state.selectedDiffId === 'n6' ? 0.28 : 0.34) * Math.min(1.25, getBossEndBarScale(_bossEffStage) * ((enemy._counterVulnT || 0) > 0 ? 1.55 : 1.0))) - (enemy._dpsWinDmg || 0)) : Infinity;
+    const _ovEliteRem = (enemy.isElite && !_isBossDef) ? Math.max(0, Math.round(Math.max(1, enemy.maxHp || enemy.hp) * 0.12) - dmg) : Infinity;
+    const _ovCap = _isBossDef ? Math.min(_ovRem, _ovBossWinRem, Math.max(100, Math.round(enemy.maxHp * 0.05))) : _ovEliteRem;
     const rawTrue = _ovCap > 0 ? Math.max(1, Math.min(_ovCap, Math.round(dmg * Math.min(0.65, s.overflowCrit * 0.004)))) : 0;
     const trueDmg = Math.min(Math.max(0, enemy.hp), rawTrue);
     if (trueDmg > 0) {
       enemy.hp = Math.max(0, enemy.hp - trueDmg);
-      if (enemy.isBoss) { enemy._hitBudget = Math.max(0, (enemy._hitBudget || 0) - trueDmg); enemy._dpsWinDmg = (enemy._dpsWinDmg || 0) + trueDmg; }
+      if (_isBossDef) { enemy._hitBudget = Math.max(0, (enemy._hitBudget || 0) - trueDmg); enemy._dpsWinDmg = (enemy._dpsWinDmg || 0) + trueDmg; }
       else if (enemy.isElite) { enemy._eWinDmg = (enemy._eWinDmg || 0) + trueDmg; }
       recordDmg('暗金·溢出真伤', trueDmg);
     }
   }
 
-  if (enemy.isBoss) {
+  if (_isBossDef) {
     const _g65 = Math.round(enemy.maxHp * 0.65);
     const _g30 = Math.round(enemy.maxHp * 0.30);
-    const _gateShdPct = 0.35 + Math.min(0.45, Math.max(0, state.stage - 50) * 0.001);
+    const _gateShdPct = 0.35 + Math.min(0.45, Math.max(0, _bossEffStage - 50) * 0.001);
     if (!enemy._p2GateHit && _prevHp > _g65 && enemy.hp <= _g65) {
       enemy.hp = _g65;
       enemy._p2GateHit = true; enemy._phaseGateInv = 0.60;
       enemy.shield = Math.round(enemy.maxHp * _gateShdPct); enemy.maxShield = Math.max(enemy.maxShield || 0, enemy.shield);
-      enemy._p2BreakShield = Math.max(enemy._p2BreakShield || 0, state.stage > 50 ? 6.0 : 0);
+      enemy._p2BreakShield = Math.max(enemy._p2BreakShield || 0, _bossEffStage > 50 ? 6.0 : 0);
     } else if (!enemy._p3GateHit && _prevHp > _g30 && enemy.hp <= _g30) {
       enemy.hp = _g30;
       enemy._p3GateHit = true; enemy._phaseGateInv = 0.60;
       enemy.shield = Math.round(enemy.maxHp * _gateShdPct); enemy.maxShield = Math.max(enemy.maxShield || 0, enemy.shield);
-      enemy._p2BreakShield = state.stage > 50 ? 9.0 : 5.5;
+      enemy._p2BreakShield = _bossEffStage > 50 ? 9.0 : 5.5;
       toast(`${enemy.name} 进入终焉三阶段：护盾再临！`, '#ff6b98');
     }
   }
 
   if (hasESk(enemy, 'low_hp_shield') && !enemy._lowHpShdUsed && enemy.hp > 0 && enemy.hp <= enemy.maxHp * 0.35) {
     enemy._lowHpShdUsed = true;
-    const _addSh = Math.round(enemy.maxHp * 0.25 * (enemy.isBoss ? getBossEndBarScale() : 1));
+    const _addSh = Math.round(enemy.maxHp * 0.25 * (_isBossDef ? getBossEndBarScale(_bossEffStage) : 1));
     enemy.shield = (enemy.shield || 0) + _addSh;
     enemy.maxShield = Math.max(enemy.maxShield || 0, enemy.shield);
     if (state.texts.length < 48) state.texts.push({ x: enemy.x, y: enemy.y - enemy.r - 22, txt: '🛡 绝境护盾!', color: '#7dd3fc', size: 12, life: 0.85, vy: -42 });
@@ -8581,7 +8587,7 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
         if (b6.fx.st) applyStatus(enemy, b6.fx.st, 2);
         if (b6.fx.st2) applyStatus(enemy, b6.fx.st2, 2);
       }
-      if (fwCtx.br9 === 'fb_reaper' && enemy.hp > 0 && (enemy.isBoss ? (enemy.shield <= 0 && enemy.hp / enemy.maxHp < 0.05) : (enemy.isElite ? (enemy.shield <= 0 && enemy.hp / enemy.maxHp < 0.08) : (enemy.hp / enemy.maxHp < 0.25)))) {
+      if (fwCtx.br9 === 'fb_reaper' && enemy.hp > 0 && (_isBossDef ? (enemy.shield <= 0 && (enemy._phaseGateInv || 0) <= 0 && enemy.hp / enemy.maxHp < 0.05) : (enemy.isElite ? (enemy.shield <= 0 && enemy.hp / enemy.maxHp < 0.08) : (enemy.hp / enemy.maxHp < 0.25)))) {
         const execDmg = Math.ceil(enemy.hp);
         enemy.hp = 0;
         recordDmg(`★神器·${b9 ? b9.name : '终末收割'}`, execDmg);
@@ -8637,7 +8643,7 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
     if (!isCrit) { enemy._lastDmgTx = _txObj; enemy._lastDmgTxT = _nowT; }
   }
 
-  if (!enemy.dead && s.traits.fp3 && (enemy.isBoss ? (enemy.shield <= 0 && (enemy._phaseGateInv || 0) <= 0 && enemy.hp / enemy.maxHp < 0.05) : (!enemy.isElite && enemy.hp / enemy.maxHp < 0.18))) enemy.hp = 0;
+  if (!enemy.dead && s.traits.fp3 && (_isBossDef ? (enemy.shield <= 0 && (enemy._phaseGateInv || 0) <= 0 && enemy.hp / enemy.maxHp < 0.05) : (!enemy.isElite && enemy.hp / enemy.maxHp < 0.18))) enemy.hp = 0;
   if (enemy.hp <= 0 && !enemy.dead) killEnemy(enemy);
   return dmg;
   } finally { if (_openedBossHit && enemy) enemy._inHit = false; state._dmgDepth = Math.max(0, state._dmgDepth - 1); }
@@ -9194,7 +9200,7 @@ function updateWeapons(dt) {
         applyStatus(e, 'sunder', 1);
         if (hasWBr(w, 'evo6', 'sanguine_aegis')) applyStatus(e, 'shock', 2);
         if (hasWBr(w, 'evo6', 'crimson_nova') && (e.status.burn || e.status.shock)) dealDamage(e, ((e.status.burn || 0) * 18 + (e.status.shock || 0) * 22) * s.statusMult, cfg.name, { color: '#ff9666', ignoreFront: true, isStatus: true });
-        if (hasWBr(w, 'evo6', 'abyss_reap') && !e.dead && (e.isBoss ? ((e.shield || 0) <= 0 && e.hp / e.maxHp < 0.05) : (!e.isElite && e.hp / e.maxHp < 0.30))) dealDamage(e, e.hp + 99, cfg.name, { color: '#ff6b98', ignoreFront: true, noCrit: true });
+        if (hasWBr(w, 'evo6', 'abyss_reap') && !e.dead && ((e.isBoss || e.isNeutralZoneBoss) ? ((e.shield || 0) <= 0 && (e._phaseGateInv || 0) <= 0 && e.hp / e.maxHp < 0.05) : (!e.isElite && e.hp / e.maxHp < 0.30))) dealDamage(e, e.hp + 99, cfg.name, { color: '#ff6b98', ignoreFront: true, noCrit: true });
         if (!prevDead && e.dead && hasWBr(w, 'evo3', 'crimson_pact')) healPlayer(s.maxHp * 0.05);
       }
       if (hasWBr(w, 'evo9', 'blood_god') && !p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.max(18, Math.round(s.maxShield * 0.06)));
@@ -9584,7 +9590,7 @@ function updateWeapons(dt) {
       }
       if (hasWBr(w, 'evo6', 'soul_leech')) { healPlayer(s.maxHp * 0.05); if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.round(s.maxShield * 0.05)); }
       if (hasWBr(w, 'evo9', 'omega_reaper')) {
-        for (const en of state.enemies) if (!en.dead && dist(p.x, p.y, en.x, en.y) <= rad + en.r && (en.isBoss ? ((en.shield || 0) <= 0 && en.hp / en.maxHp < 0.05) : (!en.isElite && en.hp / en.maxHp < 0.22))) dealDamage(en, en.hp + 99, cfg.name, { color: '#ff6b98', ignoreFront: true, noCrit: true });
+        for (const en of state.enemies) if (!en.dead && dist(p.x, p.y, en.x, en.y) <= rad + en.r && ((en.isBoss || en.isNeutralZoneBoss) ? ((en.shield || 0) <= 0 && (en._phaseGateInv || 0) <= 0 && en.hp / en.maxHp < 0.05) : (!en.isElite && en.hp / en.maxHp < 0.22))) dealDamage(en, en.hp + 99, cfg.name, { color: '#ff6b98', ignoreFront: true, noCrit: true });
       }
       if (hasWBr(w, 'evo9', 'eclipse_slash')) { for (let k = 0; k < 4; k++) { const a = aim + (Math.PI * 2 * k) / 4; state.projectiles.push({ kind: 'bullet', vfx: 'chakram', x: p.x, y: p.y, vx: Math.cos(a) * 720, vy: Math.sin(a) * 720, dmg: dmg * 0.7, source: cfg.name, r: 10, color: cfg.color, life: 0.6, pierce: 6, hitSet: new Set() }); } }
       if (hasWBr(w, 'evo9', 'void_storm_scythe')) spawnBlackHole(p.x + Math.cos(aim) * 140, p.y + Math.sin(aim) * 140, rad * 0.65, 2.5, dmg * 0.35, cfg.name);
@@ -10351,7 +10357,7 @@ function spawnEnemy(typeId, x, y, opts = {}) {
 
 const BOSS_TIMEOUT_SEC = 300;
 function getBossTimeoutSec() { return BOSS_TIMEOUT_SEC; }
-function getBossEndBarScale() { if (state.stage <= 50) return 1; const _base = 1 / (1 + Math.pow(Math.max(0, state.stage - 50) / 53, 1.21)); const _deep = state.stage <= 250 ? 1 : Math.pow(1.0062, state.stage - 250); return clamp(_base / _deep, 0.010, 1); }
+function getBossEndBarScale(stageOverride = null) { const _st = stageOverride != null ? stageOverride : state.stage; if (_st <= 50) return 1; const _base = 1 / (1 + Math.pow(Math.max(0, _st - 50) / 53, 1.21)); const _deep = _st <= 250 ? 1 : Math.pow(1.0062, _st - 250); return clamp(_base / _deep, 0.010, 1); }
 
 function spawnBoss(forcedArchId = null) {
   state.bossSpawned = true;
@@ -11453,7 +11459,7 @@ function updateEnemies(dt) {
       if (e.burnTick <= 0) {
         e.burnTick = Math.max(0.01, e.burnTick + _bInt2);
         const burnDmg = (10 + e.status.burn * 6.0 + _logEn8) * _dotBaseScale * 2;
-        dealDamage(e, burnDmg, '异常·灼烧', { color: '#ff9666', noCrit: _dotNoCrit, maxCritTier: 2, ignoreFront: true, isStatus: true, maxHpPctCap: e.isBoss ? _bossDotCap * 2 : (e.isElite ? 0.09 : 0) });
+        dealDamage(e, burnDmg, '异常·灼烧', { color: '#ff9666', noCrit: _dotNoCrit, maxCritTier: 2, ignoreFront: true, isStatus: true, maxHpPctCap: _isBossUnit ? _bossDotCap * 2 : (e.isElite ? 0.09 : 0) });
         if (e.dead) continue;
       }
     }
@@ -11463,7 +11469,7 @@ function updateEnemies(dt) {
         e.poisonTick = Math.max(0.01, e.poisonTick + _bInt2);
         const flatPoison = (8 + e.status.poison * 5.2 + _logEn8) * _dotBaseScale * _toxicHaste;
         const pctPoison = Math.min((e.maxHp || e.hp) * 0.0012 * Math.min(6, e.status.poison) * _toxicHaste, flatPoison * 1.35);
-        dealDamage(e, (flatPoison + pctPoison) * 2, '异常·剧毒', { color: '#8be87a', noCrit: _dotNoCrit, maxCritTier: 2, ignoreFront: true, isStatus: true, maxHpPctCap: e.isBoss ? _bossDotCap * 2 : (e.isElite ? 0.09 : 0) });
+        dealDamage(e, (flatPoison + pctPoison) * 2, '异常·剧毒', { color: '#8be87a', noCrit: _dotNoCrit, maxCritTier: 2, ignoreFront: true, isStatus: true, maxHpPctCap: _isBossUnit ? _bossDotCap * 2 : (e.isElite ? 0.09 : 0) });
         if (e.dead) continue;
       }
     }
@@ -11474,7 +11480,7 @@ function updateEnemies(dt) {
         const moveFactor = e.frozenTime > 0 ? 1.0 : clamp(e.spd / 100, 0.7, 2.6);
         const flatBleed = (8 + e.status.bleed * 5.6 + _logFpAg8) * moveFactor * _dotBaseScale * _toxicHaste * (_hasBleedCore ? 2.0 : 1);
         const pctBleed = Math.min((e.maxHp || e.hp) * 0.0011 * Math.min(6, e.status.bleed) * moveFactor, flatBleed * 1.35);
-        dealDamage(e, (flatBleed + pctBleed) * 2, '异常·流血', { color: '#ff4d6d', noCrit: _dotNoCrit, maxCritTier: 2, ignoreFront: true, isStatus: true, maxHpPctCap: e.isBoss ? _bossDotCap * 2 : (e.isElite ? 0.09 : 0) });
+        dealDamage(e, (flatBleed + pctBleed) * 2, '异常·流血', { color: '#ff4d6d', noCrit: _dotNoCrit, maxCritTier: 2, ignoreFront: true, isStatus: true, maxHpPctCap: _isBossUnit ? _bossDotCap * 2 : (e.isElite ? 0.09 : 0) });
         if (_hasBleedCore && (p._bleedHealCd || 0) <= state.time) { p._bleedHealCd = state.time + 0.35; healPlayer(Math.max(1.5, p.stats.maxHp * 0.004)); }
         if (e.dead) continue;
       }
@@ -13016,7 +13022,7 @@ function updateZonesAndPickups(dt) {
           if (z.weaponState && hasWBr(z.weaponState, 'evo3', 'gravity_crush')) applyStatus(e, 'sunder', 1);
           if (z.weaponState && hasWBr(z.weaponState, 'evo3', 'frost_domain')) applyStatus(e, 'freeze', 1);
           if (z.weaponState && hasWBr(z.weaponState, 'evo3', 'execute_pull')) {
-            const _canExec = e.isBoss ? ((e.shield || 0) <= 0 && e.hp / Math.max(1, e.maxHp) < 0.05) : (e.hp / Math.max(1, e.maxHp) < 0.25);
+            const _canExec = (e.isBoss || e.isNeutralZoneBoss) ? ((e.shield || 0) <= 0 && (e._phaseGateInv || 0) <= 0 && e.hp / Math.max(1, e.maxHp) < 0.05) : (e.hp / Math.max(1, e.maxHp) < 0.25);
             if (!e.dead && _canExec) {
               dealDamage(e, e.hp + 99, z.source, { color: '#ff8ec6', ignoreFront: true, noCrit: true, rawFinalDmg: true });
               if (!p.relics.bloodOath && (p._bhHealCd || 0) <= state.time) { p._bhHealCd = state.time + 0.3; healPlayer(Math.max(3, (p.stats?.maxHp || 100) * 0.006)); }
@@ -20004,7 +20010,7 @@ function confirmCursesAndStartNext(forceAll = false) {
     state.player.lv += addLv; state.pendingLevelUps += addLv;
     toast(`✦ 先驱基因跃迁补发：免费升级 +${addLv}（已领 ${state._metaStartLvGranted}/${totalStartLv}）！`, '#c77dff');
   }
-  if ([10, 30, 60, 80].some(m => prevStage < m && state.stage >= m)) {
+  if ([20, 50, 80, 100].some(m => prevStage < m && state.stage >= m)) {
     toast(`✦ 局外基因库解放率提升至 ${Math.round(getMetaUnlockRatio() * 100)}%！`, '#c77dff');
   }
   const _obRep = replenishArenaObstacles(state.player ? state.player.x : 0, state.player ? state.player.y : 0);
