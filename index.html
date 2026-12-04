@@ -4789,7 +4789,7 @@ function loadSettings() {
     autoSalvage: 'by_power', marketDelay: 15, autoChallenges: {}, skipMarket: false, allowSetFusion: true, fusionSetPresets: [], mythicTargetPresets: {}, mythicWantedAffixes: [], autoSwapBetterMythic: true,
     autoAllCurses: false, autoCurseMode: 'off', bannedCurses: [],
     lightAutoMove: false, aiStance: 'kite', autoPickSkill: false, autoPickRelic: 'planned', autoDash: false, autoFuse: false,
-    autoMarketBuy: false, autoEnhanceAll: false, autoEnhanceCap: 10,
+    autoMarketBuy: false, autoEnhanceAll: false, autoEnhanceCap: 10, autoGamble: false, gambleTargetSet: '', gambleTargetSlot: '', autoGambleMaxPerStage: 10,
     autoVaultProtected: true, autoBranchPref: 'dmg', bannedRelics: ['r_glass_cannon', 'r_speed_demon'],
     autoFusionBreak: false, autoRealmAscend: false, autoWarp: true, autoRestartOnDeath: false,
     sfxOn: true, telemetryOn: true,
@@ -5085,8 +5085,8 @@ function maybeSpawnCornerNeutralBoss() {
   const activeZones = getActiveNeutralBlockedZoneIds();
   const candZones = ARENA_CORNER_ZONES.filter(cz => !activeZones.has(cz.id) && (state.cornerNeutralCounts[cz.id] || 0) < 3);
   if (!candZones.length) return null;
-  // 每关概率刷新1个中立Boss（第1关或后续关卡65%概率）
-  if (Math.random() > 0.65) return null;
+  // 每关概率刷新1个中立Boss（第1关或后续关卡6.5%概率）
+  if (Math.random() > 0.065) return null;
   const cz = pick(candZones);
   const archId = state.cornerBossModels[cz.id] || pick(GAME_DATA.BOSS_ARCHETYPES).id;
   const arch = GAME_DATA.BOSS_ARCHETYPES.find(a => a.id === archId) || GAME_DATA.BOSS_ARCHETYPES[0];
@@ -5521,18 +5521,28 @@ function getGambleMythicChance() {
   return clamp(mc.gambleBaseMythic + (state.stage - 1) * mc.gambleStageStep + (state.stageMods.gambleBonus || 0) + metaBonus, 0.03, mc.gambleMaxMythic);
 }
 
+function getMapMythicCapMult() {
+  const cnt = Math.max(0, state.mapMythicDrops || 0);
+  // 每从地图掉落1件暗金，概率上限按 0.82^n 衰减（最低保留 15% 上限），引导中后期通过黑市定向盲盒获取目标暗金
+  return Math.max(0.15, Math.pow(0.82, cnt));
+}
+
 function rollRarity(minRarity = 'common', mythicMult = 1, opts = {}) {
   // 独立暗金判定（不受 minRarity 截断池放大影响；常规商店禁出暗金，1-2关普通怪禁出暗金）
-  // 暗金奇点雷达（meta_mythic）：每级掉落暗金率 +5%，与外部 mythicMult 相乘
+  // 暗金奇点雷达（meta_mythic）：每级掉落暗金率 +5%，与外部 mythicMult 相乘；地图掉率上限随本局地图暗金掉落次数衰减
   const effMythicDropMult = mythicMult * (1 + getEffMetaLv('meta_mythic') * 0.05);
   if (opts.allowMythic !== false) {
+    const _capMult = getMapMythicCapMult();
     let mythicProb = 0;
     if (opts.isBossDrop) {
-      mythicProb = clamp((0.005 + Math.max(0, state.stage - 1) * 0.0035) * effMythicDropMult, 0, 0.055);
+      mythicProb = clamp((0.005 + Math.max(0, state.stage - 1) * 0.0035) * effMythicDropMult, 0, 0.055 * _capMult);
     } else if (state.stage >= 3) {
-      mythicProb = clamp((0.0015 + (state.stage - 3) * 0.0012) * effMythicDropMult, 0, 0.020);
+      mythicProb = clamp((0.0015 + (state.stage - 3) * 0.0012) * effMythicDropMult, 0, 0.020 * _capMult);
     }
-    if (mythicProb > 0 && Math.random() < mythicProb) return 'mythic';
+    if (mythicProb > 0 && Math.random() < mythicProb) {
+      state.mapMythicDrops = (state.mapMythicDrops || 0) + 1;
+      return 'mythic';
+    }
   }
   const nonMythic = ['common', 'rare', 'epic', 'legendary'];
   const minIdx = clamp(nonMythic.indexOf(minRarity), 0, nonMythic.length - 1);
@@ -5593,7 +5603,18 @@ function generateGear(stage, opts = {}) {
   let name = '', setId = null, uniqueId = null, uniqueDesc = null;
 
   if (rarityId === 'mythic') {
-    const pool = opts.slot ? GAME_DATA.MYTHIC_ITEMS.filter(m => m.slot === opts.slot) : GAME_DATA.MYTHIC_ITEMS;
+    const _tSet = opts.targetSet || '';
+    const _tSlot = opts.targetSlot || opts.slot || '';
+    let pool = GAME_DATA.MYTHIC_ITEMS;
+    if (_tSet || _tSlot) {
+      const targeted = GAME_DATA.MYTHIC_ITEMS.filter(m => (!_tSet || m.set === _tSet) && (!_tSlot || m.slot === _tSlot));
+      const hitChance = opts.forceTarget ? 1.0 : (opts.targetHitChance != null ? opts.targetHitChance : (_tSet ? 0.75 : 1.0));
+      if (targeted.length && Math.random() < hitChance) pool = targeted;
+      else if (_tSlot) {
+        const slotPool = GAME_DATA.MYTHIC_ITEMS.filter(m => m.slot === _tSlot);
+        if (slotPool.length) pool = slotPool;
+      }
+    }
     const m = pick(pool.length ? pool : GAME_DATA.MYTHIC_ITEMS);
     slotObj = GAME_DATA.SLOTS.find(s => s.id === m.slot);
     name = m.name; setId = m.set; uniqueId = m.uniqueId; uniqueDesc = m.uniqueDesc;
@@ -5790,7 +5811,7 @@ function tryAutoSwapBetterMythic(g, silent = false) {
     const cur = state.player.equip[sl.id];
     if (isMythicBetterByPreset(g, cur, sl.id)) {
       state.player.equip[sl.id] = g;
-      if (cur) autoStoreGearToVault(cur, true, true);
+      if (cur) disposeReplacedGearAuto(cur);
       recalcPlayerStats();
       const mc = calcGearPresetAffixMatch(g);
       const tag = mc.total > 0 ? `（命中预设词条 ${mc.matched}/${mc.total}）` : '';
@@ -5920,11 +5941,8 @@ function isGearProtected(g) {
   const fSets = state.settings.fusionSetPresets || [];
   const kUniq = state.settings.keepUniqueIds || [];
   const isTargetSet = !!(g.set && (kSets.includes(g.set) || fSets.includes(g.set)));
-  // 「暗金以下全分」：若未完成六件套融合且该装备属于目标保留/融合套装(史诗/传说)，仍保留以凑齐6件（因每套暗金仅3件唯一）
-  if (mode === 'non_mythic' && g.rarity !== 'mythic') {
-    const needForFusion = isTargetSet && isSetFusionPending() && (g.rarity === 'legendary' || g.rarity === 'epic') && ((state.player?.stats?.setCounts?.[g.set] || 0) < 6);
-    if (!needForFusion) return false;
-  }
+  // 「暗金以下全分」最高优先级：严格禁止任何非暗金装备进入保护/自动入库
+  if (mode === 'non_mythic' && g.rarity !== 'mythic') return false;
   if (isTargetSet) return true;
   if (g.uniqueId && kUniq.includes(g.uniqueId)) return true;
   return false;
@@ -5949,9 +5967,20 @@ function autoSacrificeMythic(g, x, y, silent = false) {
   return true;
 }
 const VAULT_CAP = 12;
+function disposeReplacedGearAuto(old) {
+  if (!old) return;
+  const mode = state.settings?.autoSalvage;
+  if (mode === 'all' || (mode === 'non_mythic' && old.rarity !== 'mythic') || shouldAutoSalvage(old)) {
+    if (old.rarity === 'mythic') autoSacrificeMythic(old, null, null, true);
+    else state.gold += Math.max(1, Math.round((old.salvage || 10) * 0.75));
+    return;
+  }
+  autoStoreGearToVault(old, true, true);
+}
 function autoStoreGearToVault(g, silent = false, forceManual = false) {
   if (!g) return false;
-  if (!forceManual && !isGearProtected(g)) {
+  const _salvMode = state.settings?.autoSalvage;
+  if (!forceManual && (_salvMode === 'all' || (_salvMode === 'non_mythic' && g.rarity !== 'mythic') || !isGearProtected(g))) {
     if (g.rarity === 'mythic') autoSacrificeMythic(g, null, null, true);
     else state.gold += Math.max(1, Math.round((g.salvage || 10) * 0.75));
     return false;
@@ -6032,7 +6061,7 @@ function dropGearOrAutoSalvage(x, y, gear) {
         if (swapSlot) {
           const old = p.equip[swapSlot.id];
           p.equip[swapSlot.id] = gear;
-          if (old) autoStoreGearToVault(old, true, true);
+          if (old) disposeReplacedGearAuto(old);
           recalcPlayerStats();
           pushAutoLog(`凑齐6件套自动换装：${getGearDisplayName(gear)} → ${swapSlot.name}`, '#6ef3c5');
           if (state.texts.length < 75) state.texts.push({ x, y: y - 12, txt: `★凑套:${swapSlot.name}`, color: '#6ef3c5', size: 11, life: 1.0, vy: -34 });
@@ -13608,7 +13637,7 @@ function getBossThemeVfx(e) {
 }
 function getEnemyCharKey(e) {
   if (!e) return 'char_wenxin';
-  if (e.isBoss) {
+  if (e.isBoss || e.isNeutralZoneBoss) {
     const bossMap = { omega_fan: 'char_boss_1', sigma_prism: 'char_boss_2', psi_gravity: 'char_elite_1', delta_hive: 'char_elite_2' };
     return bossMap[e.archId] || 'char_boss_1';
   }
@@ -15001,7 +15030,7 @@ function render() {
     ctx.fillStyle = e.isBoss ? 'rgba(0,0,0,0.52)' : 'rgba(0,0,0,0.34)';
     ctx.beginPath(); ctx.ellipse(0, _stFootY, e.r * 1.32, e.r * 0.48, 0, 0, Math.PI * 2); ctx.fill();
 
-    if (e.isBoss) {
+    if (e.isBoss || e.isNeutralZoneBoss) {
       // Boss 霓虹底光 + 双层反向全息战术环
       const bCol = e.phase === 2 ? '#ff6b98' : e.color;
       let bg = _bossUnitGradCache[bCol];
@@ -15112,14 +15141,14 @@ function render() {
     }
 
     const charKey = e._charKey || (e._charKey = getEnemyCharKey(e));
-    const useMobTex = !e.isBoss && !e.isChallenge;
+    const useMobTex = !e.isBoss && !e.isNeutralZoneBoss && !e.isChallenge;
     const charSpr = useMobTex ? ART_ENGINE.getMob(charKey) : ART_ENGINE.get(charKey);
     if (charSpr) {
       // 整体放大模型尺寸，确保 Q 版表情与服饰清晰醒目
-      const _isHeroBoss = !!(e.isBoss || e.isChallenge);
+      const _isHeroBoss = !!(e.isBoss || e.isNeutralZoneBoss || e.isChallenge);
       const _bAnimP = (_isHeroBoss && e.telegraph) ? clamp(1 - e.telegraph.t / (e.telegraph.maxT || 1), 0, 1) : 0;
       const _bAnimR = _isHeroBoss ? clamp((e._castRecoilT || 0) / 0.45, 0, 1) : 0;
-      const sz = e.r * (e.isBoss ? (6.225 * (1 + _bAnimP * 0.09 + _bAnimR * 0.14)) : (e.isChallenge ? (6.525 * (1 + _bAnimP * 0.08 + _bAnimR * 0.12)) : (e.isElite ? 6.30 : 6.225)));
+      const sz = e.r * ((e.isBoss || e.isNeutralZoneBoss) ? (6.225 * (1 + _bAnimP * 0.09 + _bAnimR * 0.14)) : (e.isChallenge ? (6.525 * (1 + _bAnimP * 0.08 + _bAnimR * 0.12)) : (e.isElite ? 6.30 : 6.225)));
       if (_isHeroBoss && (_bAnimP > 0 || _bAnimR > 0)) {
         const _jx = _bAnimP > 0.55 ? (Math.sin(state.time * 65) * 2.8 * _bAnimP) : 0;
         ctx.translate(_jx, -_bAnimP * 18 + _bAnimR * 8);
@@ -15228,7 +15257,7 @@ function render() {
       const spriteKey = e.isBoss ? ('boss_' + (e.archId || 'omega_fan')) : ('enemy_' + e.id);
       const spr = ART_ENGINE.get(spriteKey);
       if (spr) {
-        const sz = e.r * (e.isBoss ? 2.65 : 2.55);
+        const sz = e.r * ((e.isBoss || e.isNeutralZoneBoss) ? 2.65 : 2.55);
         if (e.hitFlash > 0) {
           const hitC = ART_ENGINE.getHit(spriteKey);
           if (hitC) ctx.drawImage(hitC, -sz / 2, -sz / 2, sz, sz);
@@ -15236,8 +15265,11 @@ function render() {
         } else {
           ctx.drawImage(spr, -sz / 2, -sz / 2, sz, sz);
           if (e.frozenTime > 0) {
+            ctx.save();
+            ctx.translate(0, e.r * 0.55); ctx.scale(1, 0.44);
             ctx.fillStyle = 'rgba(110, 232, 255, 0.34)';
-            ctx.beginPath(); ctx.arc(0, 0, e.r * 1.05, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(0, 0, e.r * 1.15, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
           }
         }
       } else {
@@ -15247,37 +15279,40 @@ function render() {
 
     ctx.restore();
 
-    // 重盾卫士正面能量盾：悬浮在角色躯干正前方外侧（高密度群怪时单趟描边去 lighter 开销）
+    // 重盾卫士正面能量盾：脚底 2.5D 贴地透视弧盾（消除 2D 平面半弧遮挡立绘）
     if (e.id === 'shield_guard') {
-      const _sgY = e.y - (e._lastSz ? e._lastSz * 0.14 : 0);
-      const _sgR = e._lastSz ? Math.max(e.r * 1.85, e._lastSz * 0.34) : (e.r + 10);
-      const _a0 = e.facing - Math.PI * 0.35, _a1 = e.facing + Math.PI * 0.35;
+      const _sgFootY = e.y + (e._lastSz ? e._lastSz * 0.38 : e.r * 0.65);
+      const _sgR = e._lastSz ? Math.max(e.r * 1.55, e._lastSz * 0.30) : (e.r + 10);
+      ctx.save();
+      ctx.translate(e.x, _sgFootY);
+      ctx.scale(1, 0.44);
+      ctx.rotate(e.facing);
       if (state.enemies.length > 60) {
-        ctx.strokeStyle = 'rgba(147, 224, 255, 0.90)'; ctx.lineWidth = 3.4;
-        ctx.beginPath(); ctx.arc(e.x, _sgY, _sgR, _a0, _a1); ctx.stroke();
-      } else {
-        ctx.save();
-        ctx.translate(e.x, _sgY);
-        ctx.rotate(e.facing);
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.strokeStyle = 'rgba(125, 211, 252, 0.36)'; ctx.lineWidth = 9; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.arc(0, 0, _sgR, -Math.PI * 0.36, Math.PI * 0.36); ctx.stroke();
-        ctx.strokeStyle = 'rgba(147, 224, 255, 0.90)'; ctx.lineWidth = 3.2;
+        ctx.strokeStyle = 'rgba(147, 224, 255, 0.88)'; ctx.lineWidth = 4.2; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.arc(0, 0, _sgR, -Math.PI * 0.35, Math.PI * 0.35); ctx.stroke();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)'; ctx.lineWidth = 1.2;
+      } else {
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.36)'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(0, 0, _sgR, -Math.PI * 0.36, Math.PI * 0.36); ctx.stroke();
+        ctx.strokeStyle = 'rgba(147, 224, 255, 0.90)'; ctx.lineWidth = 3.8;
+        ctx.beginPath(); ctx.arc(0, 0, _sgR, -Math.PI * 0.35, Math.PI * 0.35); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.arc(0, 0, _sgR + 1.2, -Math.PI * 0.30, Math.PI * 0.30); ctx.stroke();
-        ctx.restore();
       }
+      ctx.restore();
     }
 
     if (e.isNeutralZoneBoss && e.isNeutral) {
       const _ndp = Math.hypot(e.x - p.x, e.y - p.y);
       if (_ndp < 780) {
+        const _nbFootY = e.y + (e._lastSz ? e._lastSz * 0.38 : e.r * 0.7);
         ctx.save();
+        ctx.translate(e.x, _nbFootY);
+        ctx.scale(1, 0.44);
         ctx.strokeStyle = _ndp < 480 ? 'rgba(255, 107, 152, 0.72)' : 'rgba(110, 243, 197, 0.42)';
-        ctx.lineWidth = _ndp < 480 ? 2.6 : 1.8;
+        ctx.lineWidth = _ndp < 480 ? 3.2 : 2.2;
         ctx.setLineDash(_dashArr(14, 10));
-        ctx.beginPath(); ctx.arc(e.x, e.y, 420, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 420, 0, Math.PI * 2); ctx.stroke();
         ctx.setLineDash(_DASH_EMPTY);
         ctx.restore();
       }
@@ -16287,10 +16322,14 @@ function render() {
       ctx.restore();
     }
     if (e._adaptMode) {
+      const _adFootY = e.y + (e._lastSz ? e._lastSz * 0.38 : e.r * 0.65);
       ctx.save();
+      ctx.translate(e.x, _adFootY);
+      ctx.scale(1, 0.44);
+      ctx.rotate(state.time * 2);
       ctx.strokeStyle = e._adaptMode === 'phys' ? 'rgba(255, 209, 102, 0.88)' : 'rgba(199, 125, 255, 0.88)';
-      ctx.lineWidth = 2.8; ctx.setLineDash(_dashArr(8, 4));
-      ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 12, state.time * 2, state.time * 2 + Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 3.2; ctx.setLineDash(_dashArr(8, 4));
+      ctx.beginPath(); ctx.arc(0, 0, e.r + 12, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     }
     if (e._bvrAim) {
@@ -16390,11 +16429,16 @@ function render() {
       ctx.restore();
     }
     if ((e._vsChargeT || 0) > 0) {
+      const _vsFootY = e.y + (e._lastSz ? e._lastSz * 0.38 : e.r * 0.65);
       ctx.save();
-      ctx.strokeStyle = '#c495ff'; ctx.lineWidth = 2.8; ctx.setLineDash(_dashArr(8, 4));
-      ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 16, state.time * 5, state.time * 5 + Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = '#ffe58f'; ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 24, -state.time * 4, -state.time * 4 + Math.PI * 1.4); ctx.stroke();
+      ctx.save();
+      ctx.translate(e.x, _vsFootY);
+      ctx.scale(1, 0.44);
+      ctx.strokeStyle = '#c495ff'; ctx.lineWidth = 3.2; ctx.setLineDash(_dashArr(8, 4));
+      ctx.beginPath(); ctx.arc(0, 0, e.r + 16, state.time * 5, state.time * 5 + Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#ffe58f'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(0, 0, e.r + 24, -state.time * 4, -state.time * 4 + Math.PI * 1.4); ctx.stroke();
+      ctx.restore();
       if (Math.abs(e.x - state.cam.x) > Math.min(cullW * 0.52, 540) || Math.abs(e.y - state.cam.y) > Math.min(cullH * 0.52, 320)) {
         const indA = angleTo(p.x, p.y, e.x, e.y), ix = p.x + Math.cos(indA) * 210, iy = p.y + Math.sin(indA) * 210;
         ctx.setLineDash(_DASH_EMPTY); ctx.fillStyle = '#c495ff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
@@ -17553,7 +17597,11 @@ function gameLoop(ts) {
         rebuildEnemyGrid();
         updateProjectiles(dt);
         updateZonesAndPickups(dt);
-        if (state.bossDefeated && (state.settings.marketDelay > 0 || state.settings.skipMarket) && state.marketAutoTimer > 0) {
+        const _fightingNeutralBoss = (state.enemies || []).some(en => en && !en.dead && en.isNeutralZoneBoss && !en.isNeutral);
+        if (state.bossDefeated && _fightingNeutralBoss) {
+          const scEl = document.getElementById('stageClearTxt');
+          if (scEl && state._lastClearSec !== -99) { state._lastClearSec = -99; scEl.textContent = 'BOSS已击溃！正在与中立首领交战（暂缓自动进黑市）'; }
+        } else if (state.bossDefeated && (state.settings.marketDelay > 0 || state.settings.skipMarket) && state.marketAutoTimer > 0) {
           state.marketAutoTimer -= dt;
           const sec = Math.max(0, Math.ceil(state.marketAutoTimer));
           if (state._lastClearSec !== sec) {
@@ -17561,7 +17609,7 @@ function gameLoop(ts) {
             const scEl = document.getElementById('stageClearTxt');
             if (scEl) scEl.textContent = state.settings.skipMarket ? `BOSS已击溃！${sec}s 后跳过黑市选诅咒` : `BOSS已击溃！${sec}s 后自动进入黑市`;
           }
-          if (state.marketAutoTimer <= 0) { if (state.settings.skipMarket || state.ecoMode) { state.market.boughtConsumables = new Set(); state.market.bookCost = 50 + state.stage * 22; prepareNextStageMarketHooks(); refreshMarketItems(true, true); if (state.settings.autoMarketBuy) runMarketAutoPrep(true); if (state.settings.autoEnhanceAll) runAutoEnhanceAll(true); if (state.settings.autoEquipVault && typeof equipAllVaultUpgrades === 'function' && (state.vaultGears?.length || 0) > 0) { const _eqCnt = equipAllVaultUpgrades(); if (_eqCnt > 0) pushAutoLog(`仓库自动换装 ${_eqCnt} 件`, '#6ef3c5'); } openCurseSelect(); } else openMarket(); }
+          if (state.marketAutoTimer <= 0) { if (state.settings.skipMarket || state.ecoMode) { state.market.boughtConsumables = new Set(); state.market.bookCost = 50 + state.stage * 22; prepareNextStageMarketHooks(); refreshMarketItems(true, true); if (state.settings.autoMarketBuy) runMarketAutoPrep(true); if (state.settings.autoEnhanceAll) runAutoEnhanceAll(true); if (state.settings.autoGamble) runAutoGamble(true); if (state.settings.autoEquipVault && typeof equipAllVaultUpgrades === 'function' && (state.vaultGears?.length || 0) > 0) { const _eqCnt = equipAllVaultUpgrades(); if (_eqCnt > 0) pushAutoLog(`仓库自动换装 ${_eqCnt} 件`, '#6ef3c5'); } openCurseSelect(); } else openMarket(); }
         }
       }
       if (state.projectiles.length > _pCap) state.projectiles.splice(0, state.projectiles.length - _pCap);
@@ -17718,6 +17766,7 @@ function startGame(isResuming = false) {
     state.cornerBossModels = {};
     ARENA_CORNER_ZONES.forEach((cz, idx) => { state.cornerBossModels[cz.id] = _archPool[idx % _archPool.length]; });
     state.cornerNeutralCounts = { cryo_spire: 0, magma_foundry: 0, void_obelisk: 0, bio_vat: 0 };
+    state.mapMythicDrops = 0; state.gamblePity = 0;
   }
   recalcStageMods();
   state.enemies = []; state.projectiles = []; state.enemyBullets = []; state.zones = [];
@@ -18720,6 +18769,85 @@ function prepareNextStageMarketHooks() {
     toast('炼金奇点芯片：黑市入场赠礼 +3 随机三围！', '#c77dff');
   }
 }
+const GAMBLE_PITY_MAX = 8;
+function getGambleBoxCost() {
+  const p = state.player;
+  const disc = (state.stageMods?.shopDiscount || 1) * (1 - Math.min(0.40, getEffMetaLv('meta_disc') * 0.02)) * (p?.relics?.oilCatalyst && !p?.stats?.rCombos?.has('rc_catalyst_fortress') && !p?.stats?.rCombos?.has('rc_hive_catalyst') ? 1.15 : 1);
+  return Math.round((800 + (state.stage - 1) * 140) * Math.max(0.85, disc));
+}
+function rollGambleBoxOnce(gCost) {
+  state.gold -= gCost;
+  const mythicChance = getGambleMythicChance();
+  state.gamblePity = (state.gamblePity || 0) + 1;
+  const isPity = state.gamblePity >= GAMBLE_PITY_MAX;
+  const roll = Math.random();
+  const r = (isPity || roll < mythicChance) ? 'mythic' : (roll < mythicChance + 0.35 ? 'legendary' : 'epic');
+  if (r === 'mythic') state.gamblePity = 0;
+  const tSet = state.settings?.gambleTargetSet || '';
+  const tSlot = state.settings?.gambleTargetSlot || '';
+  const g = generateGear(state.stage + 1, {
+    rarity: r,
+    targetSet: tSet,
+    targetSlot: tSlot,
+    targetHitChance: 0.75,
+    forceTarget: isPity && !!(tSet || tSlot)
+  });
+  const isTargetHit = r === 'mythic' && !!(tSet || tSlot) && (!tSet || g.set === tSet) && (!tSlot || g.slot === tSlot);
+  return { g, isPity, isTargetHit };
+}
+function runAutoGamble(silent = false) {
+  if (!state.settings?.autoGamble || !state.player) return 0;
+  const gCost = getGambleBoxCost();
+  const reserve = Math.max(0, Number(state.settings.autoPrepOpts?.goldReserve) || 5000);
+  const maxPulls = Math.min(20, Math.max(1, Number(state.settings.autoGambleMaxPerStage) || 10));
+  const tSet = state.settings.gambleTargetSet || '';
+  const tSlot = state.settings.gambleTargetSlot || '';
+  let pulls = 0, mythics = 0, targetHits = 0, equippedCnt = 0, vaultedCnt = 0, sacCnt = 0;
+  while (pulls < maxPulls && state.gold - gCost >= reserve) {
+    const { g, isTargetHit } = rollGambleBoxOnce(gCost);
+    pulls++;
+    if (g.rarity === 'mythic') mythics++;
+    if (isTargetHit) targetHits++;
+    // 处理抽出的装备（优先自动换装 -> 定向/保护入仓 -> 未收录暗金献祭 -> 分解回血金币）
+    if (g.rarity === 'mythic' && tryAutoSwapBetterMythic(g, true)) {
+      equippedCnt++;
+    } else if ((isTargetHit || isGearProtected(g)) && autoStoreGearToVault(g, true)) {
+      vaultedCnt++;
+    } else if (g.rarity === 'mythic' && g.uniqueId && !state.sacrificedUniques?.has(g.uniqueId)) {
+      autoSacrificeMythic(g, null, null, true);
+      sacCnt++;
+    } else {
+      state.gold += g.salvage || 0;
+    }
+    // 7% 奇点奇迹自动处理
+    if (Math.random() < 0.07) {
+      const _banR = new Set(state.settings.bannedRelics || []);
+      const availR = GAME_DATA.RELIC_UPGRADES.filter(ro => { if (ro.retiredFromRoll || _banR.has(ro.id)) return false; const rk = ro.key || (ro.apply.toString().match(/p\.relics\.(\w+)/) || [])[1] || ro.id.replace('r_', '').replace(/_([a-z])/g, (_, c) => c.toUpperCase()); return !state.player.relics[rk]; });
+      if (availR.length && state.settings.autoPickRelic !== 'off') {
+        const mr = pick(availR);
+        mr.apply(state.player);
+        recalcPlayerStats();
+        pushAutoLog(`盲盒奇迹自动激活秘宝：${mr.name}`, '#ff6b98');
+      } else {
+        const mg = generateGear(state.stage + 1, { rarity: 'mythic', targetSet: tSet, targetSlot: tSlot, targetHitChance: 0.75 });
+        mythics++;
+        if (tryAutoSwapBetterMythic(mg, true)) equippedCnt++;
+        else if (!autoStoreGearToVault(mg, true)) {
+          if (mg.uniqueId && !state.sacrificedUniques?.has(mg.uniqueId)) { autoSacrificeMythic(mg, null, null, true); sacCnt++; }
+          else state.gold += mg.salvage || 0;
+        } else vaultedCnt++;
+      }
+    }
+  }
+  if (pulls > 0) {
+    const tgtStr = (tSet || tSlot) ? `·定向中${targetHits}` : '';
+    const msg = `🎰 自动暗金盲盒 ×${pulls}：出暗金 ${mythics}${tgtStr}（换装${equippedCnt}/入仓${vaultedCnt}/献祭${sacCnt}）`;
+    pushAutoLog(msg, '#ff8ec6');
+    if (!silent) toast(msg, '#ff8ec6');
+  }
+  return pulls;
+}
+
 function openMarket() {
   state.mode = 'modal';
   state.marketAutoTimer = 0;
@@ -18732,6 +18860,7 @@ function openMarket() {
   refreshMarketItems(true);
   if (state.settings.autoMarketBuy) runMarketAutoPrep(true);
   if (state.settings.autoEnhanceAll) runAutoEnhanceAll(true);
+  if (state.settings.autoGamble) runAutoGamble(true);
   renderMarket();
   document.getElementById('marketOverlay').classList.add('show');
 }
@@ -19445,25 +19574,55 @@ function renderMarket() {
       renderMarket();
     });
   } else {
-    const gCost = Math.round((800 + (state.stage - 1) * 140) * Math.max(0.85, disc));
+    const gCost = getGambleBoxCost();
     const mythicChance = getGambleMythicChance();
     const pctTxt = (mythicChance * 100).toFixed(1);
+    const _tSet = state.settings.gambleTargetSet || '';
+    const _tSlot = state.settings.gambleTargetSlot || '';
+    const _pity = state.gamblePity || 0;
+    const _mapDrops = state.mapMythicDrops || 0;
+    const _mapCapPct = Math.round(getMapMythicCapMult() * 100);
+    const _setOpts = `<option value="">全部套装（随机）</option>` + Object.entries(GAME_DATA.SETS).map(([sid, so]) => `<option value="${sid}" ${_tSet === sid ? 'selected' : ''}>${so.name}</option>`).join('');
+    const _slotOpts = `<option value="">任意部位</option>` + GAME_DATA.SLOTS.map(sl => `<option value="${sl.id}" ${_tSlot === sl.id ? 'selected' : ''}>${sl.name}</option>`).join('');
     body.innerHTML = `
-      <div class="card card-static" style="text-align:center;padding:24px;border-color:var(--red);">
-        <div style="font-size:18px;font-weight:900;color:var(--red);margin-bottom:6px;">暗网奇点盲盒 · 随关涨价 随关涨率</div>
-        <div style="font-size:12.5px;color:#c7d9f2;margin-bottom:8px;">
-          当前第 <b>${state.stage}</b> 关定价 <b>¥${fmtNum(gCost)}</b>，暗金爆率：<b style="color:var(--red);font-size:15px;">${pctTxt}%</b>（每推进1关 +1.5%，上限25%）
+      <div class="card card-static" style="text-align:center;padding:22px;border-color:var(--red);">
+        <div style="font-size:18px;font-weight:900;color:var(--red);margin-bottom:6px;">暗网定向奇点盲盒 · 8抽必出暗金</div>
+        <div style="font-size:12.5px;color:#c7d9f2;margin-bottom:6px;">
+          当前第 <b>${state.stage}</b> 关定价 <b>¥${fmtNum(gCost)}</b>，暗金爆率：<b style="color:var(--red);font-size:15px;">${pctTxt}%</b>（上限25%） · 保底进度：<b style="color:var(--amber);">${_pity}/${GAMBLE_PITY_MAX}</b>
         </div>
-        <div style="font-size:11.5px;color:var(--muted);margin-bottom:16px;">常规黑市商店不售暗金，奇点盲盒是前期搏暗金的核心途径（未中保底紫/金装）！</div>
-        <button id="mkGambleBtn" class="btn btn-danger" style="margin:0 auto;padding:10px 26px;font-size:14px;">开启盲盒 · ¥${fmtNum(gCost)}</button>
+        <div style="font-size:11.5px;color:#93c5fd;margin-bottom:12px;">
+          本局地图已掉暗金 <b>${_mapDrops}</b> 件，地图暗金掉率上限已衰减至 <b>${_mapCapPct}%</b>（盲盒不衰减，定向命中率 <b>75%</b>，保底 <b>100%</b> 命中定向）
+        </div>
+        <div style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+          <label style="font-size:11.5px;color:var(--muted);">定向套装：
+            <select id="gbTargetSet" style="background:#0d1328;color:#e6f0ff;border:1px solid rgba(130,170,255,0.35);border-radius:6px;padding:4px 8px;font-size:12px;">${_setOpts}</select>
+          </label>
+          <label style="font-size:11.5px;color:var(--muted);">定向部位：
+            <select id="gbTargetSlot" style="background:#0d1328;color:#e6f0ff;border:1px solid rgba(130,170,255,0.35);border-radius:6px;padding:4px 8px;font-size:12px;">${_slotOpts}</select>
+          </label>
+          <button id="gbAutoToggle" class="pill-opt ${state.settings.autoGamble ? 'active' : ''}" style="font-size:11.5px;">自动盲盒:${state.settings.autoGamble ? '开' : '关'}</button>
+        </div>
+        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+          <button id="mkGambleBtn" class="btn btn-danger" style="padding:10px 24px;font-size:14px;">开启盲盒 · ¥${fmtNum(gCost)}</button>
+          <button id="mkGambleAutoNow" class="btn btn-amber btn-sm" style="padding:10px 16px;font-size:12.5px;">立即自动连抽（最多${state.settings.autoGambleMaxPerStage || 10}次）</button>
+        </div>
         <div id="gambleResult" style="margin-top:16px;text-align:left;"></div>
       </div>`;
+    document.getElementById('gbTargetSet')?.addEventListener('change', (ev) => { state.settings.gambleTargetSet = ev.target.value; saveSettings(); renderMarket(); });
+    document.getElementById('gbTargetSlot')?.addEventListener('change', (ev) => { state.settings.gambleTargetSlot = ev.target.value; saveSettings(); renderMarket(); });
+    document.getElementById('gbAutoToggle')?.addEventListener('click', () => { state.settings.autoGamble = !state.settings.autoGamble; saveSettings(); renderMarket(); });
+    document.getElementById('mkGambleAutoNow')?.addEventListener('click', () => {
+      const prev = state.settings.autoGamble; state.settings.autoGamble = true;
+      const n = runAutoGamble(false);
+      state.settings.autoGamble = prev;
+      if (!n) toast('金币不足（需保留自动采购预留金）！', '#ff6b98');
+      renderMarket();
+    });
     document.getElementById('mkGambleBtn').onclick = () => {
       if (state.gold < gCost) return toast(`金币不足，需要 ¥${fmtNum(gCost)}！`, '#ff6b98');
-      state.gold -= gCost;
-      const roll = Math.random();
-      const r = roll < mythicChance ? 'mythic' : (roll < mythicChance + 0.35 ? 'legendary' : 'epic');
-      const g = generateGear(state.stage + 1, { rarity: r });
+      const { g, isPity, isTargetHit } = rollGambleBoxOnce(gCost);
+      if (isPity) toast(`★ 8抽保底触发！必定获得${isTargetHit ? '定向' : ''}暗金：${g.name}`, '#ffd56b');
+      else if (isTargetHit) toast(`🎯 定向暗金命中：${g.name}！`, '#ff8ec6');
       let bonusRelicHtml = '';
       let miracleRelic = null;
       if (Math.random() < 0.07) {
@@ -19491,7 +19650,7 @@ function renderMarket() {
           if (box) box.innerHTML = `<div style="color:var(--green);font-weight:800;">✓ 已选择并激活秘宝：${miracleRelic.name}</div>`;
         };
         if (bM) bM.onclick = () => {
-          const mg = generateGear(state.stage + 1, { rarity: 'mythic' });
+          const mg = generateGear(state.stage + 1, { rarity: 'mythic', targetSet: state.settings.gambleTargetSet || '', targetSlot: state.settings.gambleTargetSlot || '', targetHitChance: 0.75 });
           state.lootQueue.push(mg);
           toast(`已领取奇迹暗金：${mg.name}（退出黑市后自动弹出对比，或点击配装查看）！`, '#ff6b98');
           if (box) box.innerHTML = `<div style="color:var(--amber);font-weight:800;">✓ 已改领暗金装备：${mg.name}（战力 ${fmtNum(calcGearPower(mg))}）</div>`;
@@ -19689,7 +19848,7 @@ function confirmCursesAndStartNext(forceAll = false) {
     }
   }
   state.pickups = [];
-  state.enemies = []; state.enemyBullets = []; state.zones = []; state.beams = []; state.projectiles = []; state.activeChallenges = _carryCh; state.activeBoss = null; state.spawnTimer = 0.2; state.eliteTimer = 14; state.stageWeakenMult = 1;
+  state.enemies = (state.enemies || []).filter(e => e && !e.dead && (!e.isBoss || e.isNeutralZoneBoss)); state.enemyBullets = []; state.zones = []; state.beams = []; state.projectiles = []; state.activeChallenges = _carryCh; state.activeBoss = null; state.spawnTimer = 0.2; state.eliteTimer = 14; state.stageWeakenMult = 1;
   if (!state.player.relics.glassCannon && !state.player.relics.bloodOath) healPlayer(state.player.stats.maxHp * 0.35);
   state.player.shield = Math.max(state.player.shield, Math.round((state.player.stats.maxShield || 100) * 0.5));
   state.player.stageBuff = { ...state.player.nextStageBuff };
@@ -19771,7 +19930,7 @@ function equipAllVaultUpgrades() {
     const old = p.equip[u.slotId];
     p.equip[u.slotId] = u.gear;
     state.vaultGears.splice(idx, 1);
-    if (old) autoStoreGearToVault(old, true, true);
+    if (old) disposeReplacedGearAuto(old);
     changed++;
   }
   if (changed > 0) { recalcPlayerStats(); saveRunState(); }
@@ -19860,6 +20019,7 @@ function renderPauseBuildPanel() {
         <button class="pill-opt ps-autoeqv ${state.settings.autoEquipVault ? 'active' : ''}">仓库自动换装:${state.settings.autoEquipVault ? '开' : '关'}</button>
         <button class="pill-opt ps-automk ${state.settings.autoMarketBuy ? 'active' : ''}">自动一键采购:${state.settings.autoMarketBuy ? '开' : '关'}</button>
         <button class="pill-opt ps-autoenh ${state.settings.autoEnhanceAll ? 'active' : ''}">自动全装强化:${state.settings.autoEnhanceAll ? '开' : '关'}</button>
+        <button class="pill-opt ps-autogamble ${state.settings.autoGamble ? 'active' : ''}">自动暗金盲盒:${state.settings.autoGamble ? '开' : '关'}</button>
         <button class="pill-opt ps-enhcap ${(state.settings.autoEnhanceCap ?? 10) > 0 ? 'active' : ''}">强化上限:${formatEnhanceCap(state.settings.autoEnhanceCap ?? 10)}</button>
         <button class="pill-opt ps-tac ${state.settings.tacticalClarity ? 'active' : ''}">竞技降噪:${state.settings.tacticalClarity ? '开' : '关'}</button>
         <button class="pill-opt ps-sfx ${state.settings.sfxOn !== false ? 'active' : ''}">合成音效:${state.settings.sfxOn !== false ? '开' : '关'}</button>
@@ -19945,6 +20105,7 @@ function renderPauseBuildPanel() {
   document.querySelectorAll('.ps-autod').forEach(b => { b.onclick = () => { state.settings.autoDash = !state.settings.autoDash; saveSettings(); renderPauseBuildPanel(); }; });
   document.querySelectorAll('.ps-autof').forEach(b => { b.onclick = () => { state.settings.autoFuse = !state.settings.autoFuse; saveSettings(); renderPauseBuildPanel(); }; });
   document.querySelectorAll('.ps-automk').forEach(b => { b.onclick = () => { state.settings.autoMarketBuy = !state.settings.autoMarketBuy; saveSettings(); renderPauseBuildPanel(); }; });
+  document.querySelectorAll('.ps-autogamble').forEach(b => { b.onclick = () => { state.settings.autoGamble = !state.settings.autoGamble; saveSettings(); renderPauseBuildPanel(); }; });
   document.querySelectorAll('.ps-autoenh').forEach(b => { b.onclick = () => { state.settings.autoEnhanceAll = !state.settings.autoEnhanceAll; saveSettings(); renderPauseBuildPanel(); }; });
   document.querySelectorAll('.ps-enhcap').forEach(b => { b.onclick = () => { cycleAutoEnhanceCap(); renderPauseBuildPanel(); }; });
   document.querySelectorAll('.ps-sfx').forEach(b => { b.onclick = () => { state.settings.sfxOn = state.settings.sfxOn === false ? true : false; saveSettings(); if (state.settings.sfxOn) playSfx('buy'); renderPauseBuildPanel(); }; });
@@ -21183,7 +21344,7 @@ function saveRunState() {
       banishedIds: [...(state.banishedIds || [])], lockedChoice: state.lockedChoice || null,
       rerollsUsed: state.rerollsUsed || 0, banishesUsed: state.banishesUsed || 0, overloadBuys: state.overloadBuys || 0, bookCost: (state.market && state.market.bookCost) || 60,
       bossTTKHistory: (state.bossTTKHistory || []).slice(-10), lastBossTTK: state.lastBossTTK || 0, lastStageSec: state.lastStageSec || 0, marketBoughtConsumables: [...(state.market?.boughtConsumables || [])], metaRerollGranted: state._metaRerollGranted || 0, metaStartLvGranted: state._metaStartLvGranted || 0,
-      cornerBossModels: state.cornerBossModels || null, cornerNeutralCounts: state.cornerNeutralCounts || null, neutralKills: state.neutralKills || 0,
+      cornerBossModels: state.cornerBossModels || null, cornerNeutralCounts: state.cornerNeutralCounts || null, neutralKills: state.neutralKills || 0, mapMythicDrops: state.mapMythicDrops || 0, gamblePity: state.gamblePity || 0,
       bossSnap: (() => { const b = (state.enemies || []).find(e => e.isBoss && !e.dead); return b ? { archId: b.archId, armorTag: b.armorTag || null, hp: b.hp, maxHp: b.maxHp, shield: b.shield, maxShield: b.maxShield, phase: b.phase, eSkills: b.eSkills, x: b.x, y: b.y } : null; })(),
       dmgBreakdown: state.dmgBreakdown || {}, peakDps: state.peakDps || 0, reactCount: state.reactCount || 0, takenBreakdown: state.takenBreakdown || {}, takenStats: state.takenStats || null, pendingLevelUps: state.pendingLevelUps || 0,
       player: {
@@ -21299,6 +21460,8 @@ function resumeSavedRun() {
   if (snap.cornerBossModels) state.cornerBossModels = { ...snap.cornerBossModels };
   if (snap.cornerNeutralCounts) state.cornerNeutralCounts = { ...snap.cornerNeutralCounts };
   state.neutralKills = snap.neutralKills || 0;
+  state.mapMythicDrops = snap.mapMythicDrops || 0;
+  state.gamblePity = snap.gamblePity || 0;
   applyArchiveEffectsToAllOwnedWeapons();
   state.activeCombos = getActiveWeaponCombos();
   rebuildOilCache();
@@ -21774,6 +21937,7 @@ function renderEcoControls() {
     <button class="eco-q-btn amber ${cMode !== 'off' ? 'active' : ''}" data-ecoa="curse">诅咒:${cLbl}</button>
     <button class="eco-q-btn ${st.autoFuse ? 'active' : ''}" data-ecoa="fuse">融合:${st.autoFuse ? '开' : '关'}</button>
     <button class="eco-q-btn ${st.autoMarketBuy ? 'active' : ''}" data-ecoa="buy">采购:${st.autoMarketBuy ? '开' : '关'}</button>
+    <button class="eco-q-btn ${st.autoGamble ? 'active' : ''}" data-ecoa="gamble">盲盒:${st.autoGamble ? '开' : '关'}</button>
     <button class="eco-q-btn ${st.skipMarket ? 'active' : ''}" data-ecoa="skipmk">跳黑市:${st.skipMarket ? '开' : '关'}</button>
     <button class="eco-q-btn ${st.autoFusionBreak ? 'active' : ''}" data-ecoa="fbreak">突破:${st.autoFusionBreak ? '开' : '关'}</button>
     <button class="eco-q-btn ${st.autoRealmAscend !== false ? 'active' : ''}" data-ecoa="ascend">渡劫:${st.autoRealmAscend !== false ? '开' : '关'}</button>
@@ -21790,6 +21954,7 @@ function renderEcoControls() {
     else if (a === 'curse') { const ord = ['off','adaptive','all']; const nxt = ord[(ord.indexOf(cMode) + 1) % ord.length]; st.autoCurseMode = nxt; st.autoAllCurses = (nxt !== 'off'); }
     else if (a === 'fuse') st.autoFuse = !st.autoFuse;
     else if (a === 'buy') st.autoMarketBuy = !st.autoMarketBuy;
+    else if (a === 'gamble') st.autoGamble = !st.autoGamble;
     else if (a === 'skipmk') st.skipMarket = !st.skipMarket;
     else if (a === 'fbreak') st.autoFusionBreak = !st.autoFusionBreak;
     else if (a === 'ascend') st.autoRealmAscend = st.autoRealmAscend === false ? true : false;
