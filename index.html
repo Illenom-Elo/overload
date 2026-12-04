@@ -7748,6 +7748,12 @@ function applyEnemyHpPassives(e) {
     if (pct > 0) mult *= (1 + pct);
     if (dp > 0) dmgMult *= (1 + dp);
   }
+  if (!_isB) {
+    const _hpCap = e.isChallenge ? 2.4 : (e.isElite ? 1.85 : 1.55);
+    const _dmgCap = e.isElite ? 1.85 : 1.55;
+    if (mult > _hpCap) mult = _hpCap;
+    if (dmgMult > _dmgCap) dmgMult = _dmgCap;
+  }
   e._hpPassiveMult = mult;
   e._dmgPassiveMult = dmgMult;
   if (mult > 1) {
@@ -8605,16 +8611,22 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
   // 取消隐形每秒硬锁血：改为单次10%最大生命防秒杀软顶 + 扣血后统一65%/30%可见阶段护盾转场闸门
   if (enemy.isElite && !_isBossDef) {
     const _eMaxHp = Math.max(1, enemy.maxHp || enemy.hp);
-    const _eHitCap = Math.max(120, Math.round(_eMaxHp * 0.12));
-    if (dmg > _eHitCap) dmg = _eHitCap;
-    if (enemy._eWinT == null || state.time - enemy._eWinT >= 1.0) { enemy._eWinT = state.time; enemy._eWinDmg = 0; }
-    const _eSoft = Math.max(260, Math.round(_eMaxHp * 0.38));
-    const _eHard = Math.max(420, Math.round(_eMaxHp * 0.58));
-    const _eUsed = enemy._eWinDmg || 0;
-    if (_eUsed >= _eHard) dmg = Math.max(1, Math.round(dmg * 0.10));
-    else if (_eUsed >= _eSoft) dmg = Math.max(1, Math.round(dmg * 0.28));
-    else if (_eUsed + dmg > _eSoft) { const _h = _eSoft - _eUsed; dmg = Math.max(1, Math.round(_h + (dmg - _h) * 0.28)); }
-    enemy._eWinDmg = _eUsed + dmg;
+    if (enemy.isChallenge) {
+      const _eHitCap = Math.max(120, Math.round(_eMaxHp * 0.12));
+      if (dmg > _eHitCap) dmg = _eHitCap;
+      if (enemy._eWinT == null || state.time - enemy._eWinT >= 1.0) { enemy._eWinT = state.time; enemy._eWinDmg = 0; }
+      const _eSoft = Math.max(260, Math.round(_eMaxHp * 0.38));
+      const _eHard = Math.max(420, Math.round(_eMaxHp * 0.58));
+      const _eUsed = enemy._eWinDmg || 0;
+      if (_eUsed >= _eHard) dmg = Math.max(1, Math.round(dmg * 0.10));
+      else if (_eUsed >= _eSoft) dmg = Math.max(1, Math.round(dmg * 0.28));
+      else if (_eUsed + dmg > _eSoft) { const _h = _eSoft - _eUsed; dmg = Math.max(1, Math.round(_h + (dmg - _h) * 0.28)); }
+      enemy._eWinDmg = _eUsed + dmg;
+    } else {
+      // 普通精英仅保留防单发秒杀顶（35% maxHp），取消每秒 38%/58% 硬锁血避免群怪配合护盾变成不死体
+      const _eHitCap = Math.max(200, Math.round(_eMaxHp * 0.35));
+      if (dmg > _eHitCap) dmg = _eHitCap;
+    }
   }
   let _bossHitCap = Infinity;
   if (_isBossDef) {
@@ -8720,6 +8732,7 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
     if (state.texts.length < 48) state.texts.push({ x: enemy.x, y: enemy.y - enemy.r - 22, txt: '🛡 绝境护盾!', color: '#7dd3fc', size: 12, life: 0.85, vy: -42 });
   }
   enemy.hitFlash = 0.12;
+  enemy._lastHitAt = state.time;
   if (!opts.isStatus && state.time >= (enemy._hitEmoteCd || 0) && (enemy.isBoss || enemy.isElite || isCrit || Math.random() < 0.30)) {
     const _eDur = enemy.isBoss ? 0.56 : 0.44;
     enemy._hitEmote = enemy.frozenTime > 0 ? 'freeze' : (isCrit ? 'dizzy' : ((enemy.hp / (enemy.maxHp || 1)) < 0.25 ? 'cry' : 'ouch'));
@@ -11542,7 +11555,7 @@ function killEnemy(e) {
     forEachEnemyNear(e.x, e.y, 210, (o) => {
       if (o === e) return;
       const dx = o.x - e.x, dy = o.y - e.y;
-      if (dx * dx + dy * dy < 44100) o.shield = Math.min(o.maxHp * 0.5, (o.shield || 0) + Math.round(o.maxHp * (o.isBoss ? 0.18 * getBossEndBarScale() : 0.18)));
+      if (dx * dx + dy * dy < 44100 && state.time >= (o._aoeShdCdAt || 0)) { o._aoeShdCdAt = state.time + 4.0; o.shield = Math.min(o.maxHp * 0.5, (o.shield || 0) + Math.round(o.maxHp * (o.isBoss ? 0.18 * getBossEndBarScale() : 0.18))); }
     });
   }
   if (hasEnemySkill(e, 'death_split') && !e.isBoss && !e.isSplitChild && state.enemies.length < 140) {
@@ -11798,7 +11811,7 @@ function updateEnemies(dt) {
     if (((_s0 && (_s0 & ESK_M0.berserk_haste)) || (_s1 && (_s1 & ESK_M1.berserk_haste)) || (_s2 && (_s2 & ESK_M2.berserk_haste))) && e.hp < e.maxHp * 0.45 && !e._bhApplied) { e._bhApplied = true; e.spd *= 1.22; }
     if (((_s0 && (_s0 & ESK_M0.barrier_pulse)) || (_s1 && (_s1 & ESK_M1.barrier_pulse)) || (_s2 && (_s2 & ESK_M2.barrier_pulse)))) {
       e._bpCd = (e._bpCd ?? 2.0) - _cdDt;
-      if (e._bpCd <= 0) { e._bpCd = 8.5; forEachEnemyNear(e.x, e.y, 240, o => { if (!o.dead) o.shield = Math.min(o.maxShield > 0 ? o.maxShield : o.maxHp * 0.25, (o.shield || 0) + o.maxHp * (o.isBoss ? 0.08 * getBossEndBarScale() : 0.08)); }); }
+      if (e._bpCd <= 0) { e._bpCd = 8.5; forEachEnemyNear(e.x, e.y, 240, o => { if (!o.dead && state.time >= (o._aoeShdCdAt || 0)) { o._aoeShdCdAt = state.time + 5.0; o.shield = Math.min(o.maxShield > 0 ? o.maxShield : o.maxHp * 0.25, (o.shield || 0) + o.maxHp * (o.isBoss ? 0.08 * getBossEndBarScale() : 0.08)); } }); }
     }
     if (((_s0 && (_s0 & ESK_M0.gravity_well)) || (_s1 && (_s1 & ESK_M1.gravity_well)) || (_s2 && (_s2 & ESK_M2.gravity_well)))) {
       e._gwCd = (e._gwCd ?? 2.2) - _cdDt;
@@ -12210,7 +12223,7 @@ function updateEnemies(dt) {
 
     }
     if (e.affixes.length > 0) {
-    if (hasEnemyAffix(e, 'shield') && e.shield < e.maxShield) e.shield = Math.min(e.maxShield, e.shield + e.maxShield * (e.isBoss ? 0.04 * getBossEndBarScale() : 0.04) * dt);
+    if (hasEnemyAffix(e, 'shield') && e.shield < e.maxShield && (state.time - (e._lastHitAt || -99)) >= 2.5) e.shield = Math.min(e.maxShield, e.shield + e.maxShield * (e.isBoss ? 0.04 * getBossEndBarScale() : 0.04) * dt);
     if (hasEnemyAffix(e, 'thorns')) {
       e.thornsTimer -= dt;
       if (e.thornsTimer <= 0) { e.thornsActive = !e.thornsActive; e.thornsTimer = e.thornsActive ? 2.2 : 3.2; }
@@ -12221,8 +12234,10 @@ function updateEnemies(dt) {
         e.bwCd = 6.0;
         state.zones.push({ kind: 'ring', spr: 'vfx_e_shield_wave', x: e.x, y: e.y, r: 180, color: '#38b6ff', life: 0.35, maxLife: 0.35 });
         forEachEnemyNear(e.x, e.y, 180, (ally) => {
+          if (ally.dead || state.time < (ally._aoeShdCdAt || 0)) return;
           const adx = ally.x - e.x, ady = ally.y - e.y;
           if (adx * adx + ady * ady <= 32400) {
+            ally._aoeShdCdAt = state.time + 5.0;
             const cap = Math.round(ally.maxHp * 0.45);
             ally.maxShield = Math.max(ally.maxShield || 0, cap);
             ally.shield = Math.min(ally.maxShield, (ally.shield || 0) + Math.round(ally.maxHp * (ally.isBoss ? 0.10 * getBossEndBarScale() : 0.10)));
