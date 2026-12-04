@@ -89,7 +89,9 @@ html, body {
   padding: 4px 8px; border-radius: 4px;
 }
 .boss-bar-wrap.active { display: flex; }
-.boss-title { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #ff6b81; }
+.boss-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 700; color: #ff6b81; min-width: 0; }
+#bossName { white-space: nowrap; flex: 0 0 auto; }
+#bossPhase { min-width: 0; text-align: right; }
 .boss-bar { height: 9px; background: #1a0810; border-radius: 2px; overflow: hidden; }
 .boss-fill { height: 100%; background: linear-gradient(90deg, var(--red), #ffac41); transition: width 0.1s; }
 
@@ -445,7 +447,7 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
 .boss-skill-lbl.pas { background: rgba(110, 243, 197, 0.15); color: #6ef3c5; border: 1px solid rgba(110, 243, 197, 0.35); }
 .boss-skill-chips { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; }
 .boss-skill-chip { display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; border-radius: 5px; font-size: 10px; font-weight: 700; background: rgba(255, 255, 255, 0.05); border: 1px solid currentColor; cursor: help; white-space: nowrap; }
-.boss-timer { font-size: 11px; font-weight: 800; color: #9be7ff; padding: 1px 7px; border-radius: 6px; background: rgba(var(--cyan-rgb), 0.12); border: 1px solid rgba(var(--cyan-rgb), 0.28); font-variant-numeric: tabular-nums; }
+.boss-timer { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; flex: 0 0 auto; line-height: 1.25; font-size: 11px; font-weight: 800; color: #9be7ff; padding: 1px 7px; border-radius: 6px; background: rgba(var(--cyan-rgb), 0.12); border: 1px solid rgba(var(--cyan-rgb), 0.28); font-variant-numeric: tabular-nums; }
 .boss-timer.warn { color: var(--amber); background: rgba(var(--amber-rgb), 0.16); border-color: rgba(var(--amber-rgb), 0.45); }
 .boss-timer.crit { color: #ff4d6d; background: rgba(var(--red-rgb), 0.24); border-color: rgba(var(--red-rgb), 0.65); animation: bossTimerPulse 0.7s ease-in-out infinite alternate; }
 @keyframes bossTimerPulse { from { opacity: 0.72; } to { opacity: 1; } }
@@ -790,11 +792,12 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.52), 0 0 16px rgba(var(--cyan-rgb), 0.12);
 }
 #toastBox { top: 122px; }
+.hud-center-top, .hud-center-meta, .boss-foot-row { display: contents; }
 @media (min-width: 900px) {
-  #hud { padding: 10px 14px; }
+  #hud { padding: 8px 14px; }
   .hud-top {
     display: grid;
-    grid-template-columns: minmax(225px, 1fr) minmax(380px, 470px) minmax(225px, 1fr);
+    grid-template-columns: minmax(215px, 1fr) minmax(480px, 650px) minmax(215px, 1fr);
     align-items: start;
     gap: 10px;
   }
@@ -807,16 +810,52 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   .hud-center {
     justify-self: center;
     width: 100%;
-    max-width: 470px;
-    gap: 3px;
+    max-width: 650px;
+    gap: 4px;
   }
+  .hud-center-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+  }
+  .hud-center-top .stage-pill { padding: 3px 12px; font-size: 11.5px; }
+  .hud-center-top #enemyModPill { padding: 2px 10px; font-size: 10.5px; white-space: nowrap; }
+  .hud-center-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+  }
+  .hud-center-meta .curse-active-bar { max-width: none; gap: 4px; }
+  .hud-center-meta .curse-active-bar .tag { padding: 1px 7px; font-size: 10px; }
   .hud-right {
     justify-self: end;
     max-width: 100%;
     gap: 4px;
   }
+  .hud-right .hud-btn { padding: 4px 8px; font-size: 11px; }
   #challengeBanner { padding: 3px 10px; font-size: 11px; text-align: center; }
-  #bossBarWrap { padding: 5px 10px; }
+  #bossBarWrap { padding: 5px 12px; gap: 4px; border-radius: 12px; }
+  #bossBarWrap .boss-title { font-size: 11.5px; gap: 8px; }
+  #bossBarWrap #bossPhase { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
+  #bossBarWrap .boss-bar { height: 8px; }
+  .boss-foot-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+  }
+  #bossBarWrap #bossAdaptTag { margin-top: 0; font-size: 10px; }
+  #bossBarWrap .boss-skill-wrap { margin-top: 0; }
+  #bossBarWrap .boss-skill-toggle { padding: 1px 10px; font-size: 10px; }
+  #bossBarWrap .boss-skill-drawer { position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); z-index: 40; margin-top: 0; }
   #toastBox {
     top: auto;
     bottom: 78px;
@@ -829,8 +868,15 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
     background: linear-gradient(160deg, rgba(16, 20, 44, 0.92), rgba(22, 20, 50, 0.92));
   }
 }
-@media (min-width: 900px) and (max-width: 1380px) {
-  #pcDmgPanel { top: 88px; }
+@media (min-width: 1680px) {
+  .hud-top { grid-template-columns: minmax(225px, 1fr) minmax(560px, 720px) minmax(225px, 1fr); }
+  .hud-center { max-width: 720px; }
+}
+@media (min-width: 900px) and (max-width: 1180px) {
+  .hud-top { grid-template-columns: minmax(205px, 1fr) minmax(430px, 540px) minmax(205px, 1fr); }
+}
+@media (min-width: 900px) and (max-width: 1679px) {
+  #pcDmgPanel { top: 82px; }
 }
 .toast {
   background: linear-gradient(135deg, rgba(8, 16, 34, 0.95), rgba(14, 24, 48, 0.92));
@@ -1364,17 +1410,21 @@ html, body {
     </div>
 
     <div class="hud-center">
-      <div class="stage-pill">
-        <span id="stageTxt" style="color:var(--cyan)">第 1 关</span>
-        <span id="diffBadge" style="color:var(--amber);font-size:11px;">N1</span>
-        <span id="waveTxt" style="color:var(--muted)">进度 0%</span>
-        <span id="killTxt" style="color:var(--green)">击杀 0</span>
+      <div class="hud-center-top">
+        <div class="stage-pill">
+          <span id="stageTxt" style="color:var(--cyan)">第 1 关</span>
+          <span id="diffBadge" style="color:var(--amber);font-size:11px;">N1</span>
+          <span id="waveTxt" style="color:var(--muted)">进度 0%</span>
+          <span id="killTxt" style="color:var(--green)">击杀 0</span>
+        </div>
+        <div id="enemyModPill" style="background:rgba(28,8,18,0.88);border:1px solid rgba(255, 142, 198,0.55);padding:2px 10px;border-radius:99px;font-size:10.5px;font-weight:700;color:#ff9aa8;letter-spacing:0.2px;" data-tip="当前关卡怪物总属性倍率（含难度、永久诅咒与干扰削弱）">怪血 x1.00 · 怪伤 x1.00 · 怪速 x1.00 · 怪甲 0%</div>
       </div>
-      <div id="enemyModPill" style="background:rgba(28,8,18,0.88);border:1px solid rgba(255, 142, 198,0.55);padding:2px 10px;border-radius:99px;font-size:10.5px;font-weight:700;color:#ff9aa8;letter-spacing:0.2px;" data-tip="当前关卡怪物总属性倍率（含难度、永久诅咒与干扰削弱）">怪血 x1.00 · 怪伤 x1.00 · 怪速 x1.00 · 怪甲 0%</div>
       <div id="challengeBanner"></div>
       <div id="eventBanner" style="display:none;background:rgba(10,24,42,0.92);border:1px solid var(--cyan);padding:3px 10px;border-radius:99px;font-size:11px;font-weight:800;color:var(--cyan);"></div>
-      <div id="comboHudBar" class="curse-active-bar"></div>
-      <div id="curseActiveBar" class="curse-active-bar"></div>
+      <div class="hud-center-meta">
+        <div id="comboHudBar" class="curse-active-bar"></div>
+        <div id="curseActiveBar" class="curse-active-bar"></div>
+      </div>
       <div id="stageClearBanner">
         <span id="stageClearTxt" style="font-size:12px;font-weight:800;color:var(--amber);">BOSS已击溃！15s进黑市</span>
         <button id="btnBannerMarket" class="btn btn-amber btn-sm">进黑市 →</button>
@@ -1382,8 +1432,10 @@ html, body {
       <div id="bossBarWrap" class="boss-bar-wrap">
         <div class="boss-title"><span id="bossName">BOSS</span><span id="bossTimer" class="boss-timer">⏱ 03:00</span><span id="bossPhase">阶段 I</span></div>
         <div class="boss-bar" style="position:relative;"><div id="bossFill" class="boss-fill" style="width:100%"></div><div id="bossShieldFill" style="position:absolute;left:0;top:0;height:100%;width:0%;background:linear-gradient(90deg,rgba(77,238,234,0.55),rgba(125,211,252,0.75));pointer-events:none;transition:width 0.12s;"></div></div>
-        <div id="bossAdaptTag"></div>
-        <div id="bossSkillDrawerWrap" class="boss-skill-wrap"></div>
+        <div class="boss-foot-row">
+          <div id="bossAdaptTag"></div>
+          <div id="bossSkillDrawerWrap" class="boss-skill-wrap"></div>
+        </div>
       </div>
     </div>
 
@@ -3207,9 +3259,9 @@ const GAME_DATA = {
   MILESTONES: [50, 120, 240, 400, 620, 900, 1250],
 
   META_UPGRADES: [
-    { id: 'meta_fp',         name: '火力基因超频', max: 100, baseCost: 30,  step: 45,  growth: 1.15, desc: '每级满解放 +4 火力与 +2.0% 全局火力（S1 生效5% → S100 满100%）' },
-    { id: 'meta_ag',         name: '迅捷神经突触', max: 100, baseCost: 30,  step: 45,  growth: 1.15, desc: '每级满解放 +4 迅捷与 +2.0% 全局迅捷（S1 生效5% → S100 满100%）' },
-    { id: 'meta_en',         name: '异能谐振芯片', max: 100, baseCost: 30,  step: 45,  growth: 1.15, desc: '每级满解放 +4 异能与 +2.0% 全局异能（S1 生效5% → S100 满100%）' },
+    { id: 'meta_fp',         name: '火力基因超频', max: 100, baseCost: 30,  step: 45,  growth: 1.15, desc: '每级满解放 +4 火力与 +2.0% 全局火力（S1 生效25.5% → S50 50% → S100 满100%）' },
+    { id: 'meta_ag',         name: '迅捷神经突触', max: 100, baseCost: 30,  step: 45,  growth: 1.15, desc: '每级满解放 +4 迅捷与 +2.0% 全局迅捷（S1 生效25.5% → S50 50% → S100 满100%）' },
+    { id: 'meta_en',         name: '异能谐振芯片', max: 100, baseCost: 30,  step: 45,  growth: 1.15, desc: '每级满解放 +4 异能与 +2.0% 全局异能（S1 生效25.5% → S50 50% → S100 满100%）' },
     { id: 'meta_hp',         name: '基因装甲矩阵', max: 100, baseCost: 35,  step: 50,  growth: 1.15, desc: '每级满解放 +35 生命、+3.5% 生命上限与 +3 减伤评级（随关卡解放）' },
     { id: 'meta_dmg',        name: '终极超载核芯', max: 100, baseCost: 60,  step: 80,  growth: 1.16, desc: '每级满解放 +5% 独立全局总伤（Lv.100 满解放达 +500%，随关卡解放）' },
     { id: 'meta_boss_slayer',name: '弑神猎手协议', max: 60,  baseCost: 90,  step: 110, growth: 1.17, desc: '每级提升对精英与Boss增伤（递减上限+75%·逐关解放）' },
@@ -4540,11 +4592,9 @@ function getFusionBranchObj(fw, lvKey, bid) {
 }
 
 function getMetaUnlockRatio() {
-  const st = state.stage || 1;
-  if (st >= 100) return 1.0;
-  if (st <= 20) return 0.05 + ((st - 1) / 19) * 0.15;
-  if (st <= 50) return 0.20 + ((st - 20) / 30) * 0.30;
-  return 0.50 + ((st - 50) / 50) * 0.50;
+  const st = Math.max(1, state.stage || 1);
+  if (st <= 50) return Math.min(1.0, 0.25 + st * 0.005);
+  return Math.min(1.0, 0.50 + (st - 50) * 0.01);
 }
 function getMetaInfinityDmgBonus(lv) {
   const n = Math.max(0, lv || 0);
@@ -5884,15 +5934,41 @@ function calcGearBasePower(g) {
   if (!g.level) return calcGearPower(g);
   return calcGearPower({ ...g, level: 0 });
 }
-function calcGearPresetAffixMatch(g) {
-  const wanted = (state.settings && state.settings.mythicWantedAffixes) || [];
-  if (!g || !wanted.length) return { matched: 0, total: wanted.length, ids: new Set() };
-  const wSet = new Set(wanted);
-  const ids = new Set();
-  for (const a of (g.affixes || [])) {
-    if (a && wSet.has(a.id)) ids.add(a.id);
+function getOtherEquippedNonStackAffixes(excludeSlotId) {
+  const covered = new Set();
+  const eq = state.player && state.player.equip;
+  if (!eq) return covered;
+  for (const sl of getActiveSlots()) {
+    if (excludeSlotId && sl.id === excludeSlotId) continue;
+    const g = eq[sl.id];
+    if (!g || !Array.isArray(g.affixes)) continue;
+    for (const a of g.affixes) {
+      if (a && (a.kind === 'trigger' || a.kind === 'synergy')) covered.add(a.id);
+    }
   }
-  return { matched: ids.size, total: wanted.length, ids };
+  return covered;
+}
+function calcGearPresetAffixMatch(g, excludeSlotId = null) {
+  const wanted = (state.settings && state.settings.mythicWantedAffixes) || [];
+  if (!g || !wanted.length) return { matched: 0, total: wanted.length, redundant: 0, ids: new Set() };
+  const wSet = new Set(wanted);
+  const covered = excludeSlotId ? getOtherEquippedNonStackAffixes(excludeSlotId) : null;
+  const ids = new Set();
+  let redundant = 0;
+  for (const a of (g.affixes || [])) {
+    if (!a) continue;
+    const isNonStack = (a.kind === 'trigger' || a.kind === 'synergy');
+    if (covered && isNonStack && covered.has(a.id)) {
+      redundant++;
+      continue;
+    }
+    if (wSet.has(a.id)) ids.add(a.id);
+  }
+  return { matched: ids.size, total: wanted.length, redundant, ids };
+}
+function getAutoEquipProtectEnhCap() {
+  const raw = Number(state.settings?.autoEnhanceCap ?? 30);
+  return Math.max(15, Number.isFinite(raw) && raw > 0 ? raw : 30);
 }
 function isMythicBetterByPreset(cand, cur, targetSlotId) {
   if (!cand || cand.rarity !== 'mythic') return false;
@@ -5904,26 +5980,38 @@ function isMythicBetterByPreset(cand, cur, targetSlotId) {
     if ((sc0 >= 6 && sc1 < 6) || (sc0 >= 4 && sc1 < 4) || (sc0 >= 2 && sc1 < 2)) return false;
     if (isSetFusionPending() && isTargetSetForFusion(cur.set) && !isTargetSetForFusion(cand.set)) return false;
   }
+  const enhCap = getAutoEquipProtectEnhCap();
+  const curLv = (cur && cur.level) || 0;
+  const candLv = (cand && cand.level) || 0;
+  // 超过自动强化上限的高强暗金（来自奇点突破矩阵等不可逆投入）严禁被低强化掉落覆盖
+  if (cur && cur.rarity === 'mythic' && curLv > enhCap && candLv < curLv) return false;
   const targets = (state.settings && state.settings.mythicTargetPresets) || {};
   const targetUid = targets[targetSlotId] || null;
   const candMatchesTarget = targetUid ? (cand.uniqueId === targetUid) : false;
   const curMatchesTarget = targetUid ? (cur && cur.uniqueId === targetUid) : false;
   if (targetUid && !candMatchesTarget) return false;
   if (targetUid && candMatchesTarget && !curMatchesTarget) return true;
+  const kUniq = (state.settings && state.settings.keepUniqueIds) || [];
+  const candInKeepU = !!(cand.uniqueId && kUniq.includes(cand.uniqueId));
+  const curInKeepU = !!(cur && cur.uniqueId && kUniq.includes(cur.uniqueId));
+  if (!targetUid && candInKeepU && !curInKeepU && curLv <= enhCap) return true;
   const sameMythic = cur && cur.rarity === 'mythic' && cur.uniqueId && cur.uniqueId === cand.uniqueId;
   if (sameMythic || (candMatchesTarget && curMatchesTarget)) {
-    const mCand = calcGearPresetAffixMatch(cand);
-    const mCur = calcGearPresetAffixMatch(cur);
-    const _highEnh = (cur && (cur.level || 0) >= 15);
+    const mCand = calcGearPresetAffixMatch(cand, targetSlotId);
+    const mCur = calcGearPresetAffixMatch(cur, targetSlotId);
+    const _highEnh = curLv >= 15;
+    const _hasInfuse = !!(state.settings?.autoPrepOpts?.autoInfuse);
     if (mCand.total > 0) {
       if (_highEnh) {
         if (mCand.matched >= mCur.matched + 2) return true;
         return false;
       }
       if (mCand.matched > mCur.matched) return true;
-      if (mCand.matched === mCur.matched && calcGearBasePower(cand) > calcGearBasePower(cur) * 1.12) return true;
+      if (mCand.matched === mCur.matched && mCand.redundant < mCur.redundant) return true;
+      if (!_hasInfuse && mCand.matched === mCur.matched && calcGearBasePower(cand) > calcGearBasePower(cur) * 1.12) return true;
       return false;
     }
+    if (_hasInfuse) return false;
     return calcGearBasePower(cand) > calcGearBasePower(cur) * (_highEnh ? 1.45 : 1.15);
   }
   return false;
@@ -6056,12 +6144,22 @@ function isTargetSetForFusion(setId) {
   const fSets = s.fusionSetPresets || [];
   return kSets.includes(setId) || fSets.includes(setId);
 }
+function isAnySetFused() {
+  const eq = state.player && state.player.equip;
+  return !!(eq && (eq.extra1?.fused || eq.extra2?.fused));
+}
+function isSetAlreadyFused(setId) {
+  if (!setId) return false;
+  const eq = state.player && state.player.equip;
+  if (!eq) return false;
+  return !!((eq.extra1?.fused && eq.extra1.set === setId) || (eq.extra2?.fused && eq.extra2.set === setId));
+}
 function isSetFusionPending() {
   const p = state.player;
   if (!p || !p.equip) return false;
   if (state.settings?.allowSetFusion === false) return false;
   if (getActiveSlots().length < 6) return false;
-  return !(p.equip.extra1?.fused || p.equip.extra2?.fused);
+  return !isAnySetFused();
 }
 function isGearProtected(g) {
   if (!g) return false;
@@ -6071,11 +6169,17 @@ function isGearProtected(g) {
   const kSets = state.settings.keepSetIds || [];
   const fSets = state.settings.fusionSetPresets || [];
   const kUniq = state.settings.keepUniqueIds || [];
-  const isTargetSet = !!(g.set && (kSets.includes(g.set) || fSets.includes(g.set)));
+  const eq = state.player && state.player.equip;
+  const setAlreadyFused = !!(g.set && isSetAlreadyFused(g.set));
+  const anyFused = isAnySetFused();
+  // 套装一旦完成终极融合锁定扩展槽，该套装及融合预设套装不再触发保留保护
+  const isTargetSet = !!(g.set && !setAlreadyFused && (kSets.includes(g.set) || (!anyFused && fSets.includes(g.set))));
+  // 已锁死在融合扩展槽的唯一暗金无法重复穿戴，不再继续入库保留
+  const uniqueLockedInFused = !!(g.uniqueId && eq && ((eq.extra1?.fused && eq.extra1.uniqueId === g.uniqueId) || (eq.extra2?.fused && eq.extra2.uniqueId === g.uniqueId)));
   // 「暗金以下全分」最高优先级：严格禁止任何非暗金装备进入保护/自动入库
   if (mode === 'non_mythic' && g.rarity !== 'mythic') return false;
   if (isTargetSet) return true;
-  if (g.uniqueId && kUniq.includes(g.uniqueId)) return true;
+  if (g.uniqueId && !uniqueLockedInFused && kUniq.includes(g.uniqueId)) return true;
   return false;
 }
 function autoSacrificeMythic(g, x, y, silent = false) {
@@ -6118,7 +6222,7 @@ function autoStoreGearToVault(g, silent = false, forceManual = false) {
   }
   state.vaultGears ||= [];
   if (state.vaultGears.length >= VAULT_CAP) {
-    const _vScore = (item) => calcGearPresetAffixMatch(item).matched * 1e6 + calcGearPower(item);
+    const _vScore = (item) => { const m = calcGearPresetAffixMatch(item, item.slot); const kU = (state.settings?.keepUniqueIds || []).includes(item.uniqueId) ? 1.5e6 : 0; return kU + m.matched * 1e6 - m.redundant * 2e5 + calcGearPower(item); };
     let worstIdx = -1, worstPwr = Infinity;
     for (let i = 0; i < state.vaultGears.length; i++) {
       if (state.vaultGears[i]?.vaultLocked) continue;
@@ -11189,6 +11293,16 @@ function tryTriggerSetFusion(isBoss) {
         if (vp > bestP) { bestP = vp; bestVi = vi; }
       }
       if (bestVi >= 0) { p.equip[slId] = state.vaultGears.splice(bestVi, 1)[0]; }
+    }
+    // 融合完成后立即清理仓库中不再受保护的同套装残留装备（跳过手动锁定的装备）
+    if (state.settings?.autoSalvage && state.settings.autoSalvage !== 'off') {
+      const keptVault = [];
+      for (const vg of state.vaultGears) {
+        if (!vg || vg.vaultLocked || isGearProtected(vg)) keptVault.push(vg);
+        else if (vg.rarity === 'mythic') autoSacrificeMythic(vg, null, null, true);
+        else state.gold += Math.max(1, Math.round((vg.salvage || 10) * 0.75));
+      }
+      state.vaultGears = keptVault;
     }
   }
   recalcPlayerStats();
@@ -17700,7 +17814,7 @@ function renderComboHudDrawer() {
   bar.innerHTML = `
     <div style="position:relative;display:inline-flex;flex-direction:column;align-items:center;pointer-events:auto;">
       <button id="btnComboDrawer" class="pill-opt active" style="font-size:10.5px;padding:2px 9px;border-color:var(--amber);color:var(--amber);background:rgba(16,22,38,0.92);">✦ 组合技 (${active.length}) ${window._comboHudOpen ? '▴' : '▾'}</button>
-      ${window._comboHudOpen ? `<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:86vw;padding:6px 8px;border-radius:8px;background:rgba(10,16,30,0.94);border:1px solid rgba(255, 213, 107,0.45);box-shadow:0 6px 18px rgba(0,0,0,0.55);">${active.map(c => `<span class="tag" style="color:${c.color};border-color:${c.color};" data-tip="${c.desc}">✦ ${c.name}</span>`).join('')}</div>` : ''}
+      ${window._comboHudOpen ? `<div style="position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);z-index:40;width:max-content;max-width:min(560px,86vw);display:flex;gap:4px;flex-wrap:wrap;justify-content:center;padding:6px 8px;border-radius:8px;background:rgba(10,16,30,0.96);border:1px solid rgba(255, 213, 107,0.45);box-shadow:0 6px 18px rgba(0,0,0,0.65);">${active.map(c => `<span class="tag" style="color:${c.color};border-color:${c.color};" data-tip="${c.desc}">✦ ${c.name}</span>`).join('')}</div>` : ''}
     </div>`;
   document.getElementById('btnComboDrawer')?.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -17797,7 +17911,7 @@ function gameLoop(ts) {
             const scEl = document.getElementById('stageClearTxt');
             if (scEl) scEl.textContent = state.settings.skipMarket ? `BOSS已击溃！${sec}s 后跳过黑市选诅咒` : `BOSS已击溃！${sec}s 后自动进入黑市`;
           }
-          if (state.marketAutoTimer <= 0) { if (state.settings.skipMarket || state.ecoMode) { state.market.boughtConsumables = new Set(); state.market.bookCost = 50 + state.stage * 22; prepareNextStageMarketHooks(); refreshMarketItems(true, true); if (state.settings.autoMarketBuy) runMarketAutoPrep(true); if (state.settings.autoEnhanceAll) runAutoEnhanceAll(true); if (state.settings.autoGamble) runAutoGamble(true); if (state.settings.autoEquipVault && typeof equipAllVaultUpgrades === 'function' && (state.vaultGears?.length || 0) > 0) { const _eqCnt = equipAllVaultUpgrades(); if (_eqCnt > 0) pushAutoLog(`仓库自动换装 ${_eqCnt} 件`, '#6ef3c5'); } openCurseSelect(); } else openMarket(); }
+          if (state.marketAutoTimer <= 0) { if (state.settings.skipMarket || state.ecoMode) { state.market.boughtConsumables = new Set(); state.market.bookCost = 50 + state.stage * 22; prepareNextStageMarketHooks(); refreshMarketItems(true, true); if (state.settings.autoGamble) runAutoGamble(true); if (state.settings.autoEquipVault && typeof equipAllVaultUpgrades === 'function' && (state.vaultGears?.length || 0) > 0) { const _eqCnt = equipAllVaultUpgrades(); if (_eqCnt > 0) pushAutoLog(`仓库自动换装 ${_eqCnt} 件`, '#6ef3c5'); } if (state.settings.autoMarketBuy) runMarketAutoPrep(true); if (state.settings.autoEnhanceAll) runAutoEnhanceAll(true); openCurseSelect(); } else openMarket(); }
         }
       }
       if (state.projectiles.length > _pCap) state.projectiles.splice(0, state.projectiles.length - _pCap);
@@ -19001,7 +19115,7 @@ function runAutoGamble(silent = false) {
     // 处理抽出的装备（优先自动换装 -> 定向/保护入仓 -> 未收录暗金献祭 -> 分解回血金币）
     if (g.rarity === 'mythic' && tryAutoSwapBetterMythic(g, true)) {
       equippedCnt++;
-    } else if ((isTargetHit || isGearProtected(g)) && autoStoreGearToVault(g, true)) {
+    } else if (((isTargetHit && !isSetAlreadyFused(g.set)) || isGearProtected(g)) && autoStoreGearToVault(g, true)) {
       vaultedCnt++;
     } else if (g.rarity === 'mythic' && g.uniqueId && !state.sacrificedUniques?.has(g.uniqueId)) {
       autoSacrificeMythic(g, null, null, true);
@@ -20010,7 +20124,7 @@ function confirmCursesAndStartNext(forceAll = false) {
     state.player.lv += addLv; state.pendingLevelUps += addLv;
     toast(`✦ 先驱基因跃迁补发：免费升级 +${addLv}（已领 ${state._metaStartLvGranted}/${totalStartLv}）！`, '#c77dff');
   }
-  if ([20, 50, 80, 100].some(m => prevStage < m && state.stage >= m)) {
+  if ([25, 50, 75, 100].some(m => prevStage < m && state.stage >= m)) {
     toast(`✦ 局外基因库解放率提升至 ${Math.round(getMetaUnlockRatio() * 100)}%！`, '#c77dff');
   }
   const _obRep = replenishArenaObstacles(state.player ? state.player.x : 0, state.player ? state.player.y : 0);
@@ -20083,11 +20197,16 @@ function getVaultUpgradeSuggestions() {
       const vR = rarRank[vg.rarity] || 0;
       const vP = calcGearBasePower(vg);
       const cBaseP = cur ? calcGearBasePower(cur) : 0;
-      const vMatch = calcGearPresetAffixMatch(vg).matched;
-      const cMatch = cur ? calcGearPresetAffixMatch(cur).matched : 0;
+      const vMatchObj = calcGearPresetAffixMatch(vg, sl.id);
+      const cMatchObj = cur ? calcGearPresetAffixMatch(cur, sl.id) : { matched: 0, redundant: 0 };
+      const vMatch = vMatchObj.matched;
+      const cMatch = cMatchObj.matched;
       const n0 = vg.set ? (simSets[vg.set] || 0) : 0;
       const n1 = vg.set && cur?.set !== vg.set ? (n0 + (vg.setWeight || 1)) : n0;
       const completesFusionSet = !!(vg.set && cur?.set !== vg.set && isSetFusionPending() && ((n0 < 6 && n1 >= 6) || (isTargetSetForFusion(vg.set) && n0 < 6 && !isTargetSetForFusion(cur?.set))));
+      const kUniq = state.settings.keepUniqueIds || [];
+      const curInKeepU = !!(cur && cur.uniqueId && kUniq.includes(cur.uniqueId));
+      const vgInKeepU = !!(vg.uniqueId && kUniq.includes(vg.uniqueId));
       let breaksSetOrUnique = false;
       if (cur && p.stats) {
         if (cur.set && cur.set !== vg.set) {
@@ -20097,12 +20216,39 @@ function getVaultUpgradeSuggestions() {
           if (((sc0 >= 6 && sc1 < 6) || (sc0 >= 4 && sc1 < 4) || (sc0 >= 2 && sc1 < 2)) && !activatesNew) breaksSetOrUnique = true;
         }
         const curIsDupUnique = cur.uniqueId && countEquippedUnique(cur.uniqueId, sl.id) > 0;
-        if (!curIsDupUnique && cur.uniqueId && cur.uniqueId !== vg.uniqueId && (state.settings.keepUniqueIds || []).includes(cur.uniqueId)) breaksSetOrUnique = true;
+        if (!curIsDupUnique && curInKeepU && cur.uniqueId !== vg.uniqueId) breaksSetOrUnique = true;
       }
-      const presetBetter = isMythicBetterByPreset(vg, cur, sl.id);
-      const isUpgrade = !cur || presetBetter || completesFusionSet || (!breaksSetOrUnique && ((vR > curR && vP >= cBaseP * 0.85) || (vR >= curR && (vMatch > cMatch || vP >= cBaseP * 1.15))));
+      const enhCap = getAutoEquipProtectEnhCap();
+      const curLv = (cur && cur.level) || 0;
+      const vgLv = (vg && vg.level) || 0;
+      const bothMythic = !!(cur && cur.rarity === 'mythic' && vg.rarity === 'mythic');
+      const allowMythicSwap = state.settings?.autoSwapBetterMythic !== false;
+      const hasInfuse = !!(state.settings?.autoPrepOpts?.autoInfuse);
+      const isUniqueUpgrade = !!(bothMythic && !breaksSetOrUnique && vgInKeepU && !curInKeepU && curLv <= enhCap);
+      const overCapProtected = !!(bothMythic && curLv > enhCap && vgLv < curLv);
+      const presetBetter = (!overCapProtected && allowMythicSwap) ? isMythicBetterByPreset(vg, cur, sl.id) : false;
+      let genericUpgrade = false;
+      if (!breaksSetOrUnique && !overCapProtected) {
+        if (vR > curR && vP >= cBaseP * 0.85) {
+          genericUpgrade = true;
+        } else if (vR >= curR) {
+          if (bothMythic) {
+            if (allowMythicSwap) {
+              const highEnh = curLv >= 15;
+              if (highEnh) {
+                genericUpgrade = (vMatch >= cMatch + 2);
+              } else {
+                genericUpgrade = (vMatch > cMatch) || (vMatch === cMatch && vMatchObj.redundant < cMatchObj.redundant) || (!hasInfuse && vP >= cBaseP * 1.15);
+              }
+            }
+          } else {
+            genericUpgrade = (vMatch > cMatch) || (vP >= cBaseP * 1.15);
+          }
+        }
+      }
+      const isUpgrade = !cur || completesFusionSet || isUniqueUpgrade || presetBetter || genericUpgrade;
       if (isUpgrade) {
-        const sc = (presetBetter ? 5e7 : 0) + (completesFusionSet ? 3e7 : 0) + vMatch * 2e6 + vR * 1e6 + vP;
+        const sc = (presetBetter ? 5e7 : 0) + (completesFusionSet ? 3e7 : 0) + (isUniqueUpgrade ? 2.5e7 : 0) + vMatch * 2e6 - vMatchObj.redundant * 3e5 + vR * 1e6 + vP;
         if (sc > bestScore) { bestScore = sc; best = { slotId: sl.id, vaultIdx: vi, gear: vg, cur }; }
       }
     }
