@@ -4394,6 +4394,32 @@ function getAggregatedFwFx(fw, statsOverride) {
     return out;
   };
   const round2 = v => Math.round(v * 100) / 100;
+  const fmtX = v => Number(v).toFixed(2);
+  const stZh = k => (GAME_DATA.STATUSES && GAME_DATA.STATUSES[k] ? GAME_DATA.STATUSES[k].name : k);
+  const fmtStatusPair = (s1, s2) => (s1 === s2 ? `[${stZh(s1)}]` : `[${stZh(s1)}/${stZh(s2)}]`);
+  const scaleDescNums = (txt, f) => txt.replace(/([+-]?)(\d+(?:\.\d+)?)%/g, (_, sign, num) => sign + Math.round(parseFloat(num) * f) + '%');
+
+  // 剔除正文模板中与标题【伤×.. CD×..】重复或冲突的自身倍率/CD与冗余小标签，保留全队CD与核心机制
+  const cleanBranchBody = (raw, isBond = false) => {
+    let s = String(raw || '').trim();
+    s = s.replace(/^【[^】]+】\s*/, '');
+    s = s.replace(/^激活后/, '');
+    s = s.replace(/全队组合CD-/g, '全队CD-');
+    s = s.replace(/单次伤-\d+%但CD骤降\d+%(?:[，、])?/, '');
+    s = s.replace(/(?<!全队)(?<!内置)CD[+-]\d+%(?:[，、])?(?:但施放|换取(?:单次伤害\+\d+%|单发(?:核爆)?×[\d.]+|单轮×[\d.]+|×[\d.]+))?/g, '');
+    s = s.replace(/(?<!全队)(?<!内置)CD骤降\d+%(?:进入)?(?:[，、])?/g, '');
+    s = s.replace(/\(CD\+\d+%\)/g, '');
+    s = s.replace(/(?:全伤|单发核爆|单发|血盾核爆)×[\d.]+(?:[，、+])?/g, '');
+    s = s.replace(/造成×[\d.]+/, '造成');
+    if (isBond) {
+      s = s.replace(/(?:\+|、|并额外)?(?:独立增伤|基础|增伤|召唤协同倍率再)\+\d+%(?:[，、])?/g, '');
+      s = s.replace(/并额外\+\d+%反震伤/g, '');
+    }
+    s = s.replace(/\+(全队CD-\d+%)/g, '、$1');
+    s = s.replace(/^[，、；+]+/, '').replace(/[，、；+]+$/, '');
+    s = s.replace(/[，、]{2,}/g, '，').replace(/\+([，、])/g, '$1').replace(/([，、])\+/g, '$1');
+    return s;
+  };
 
   const archGateMap = {
     counter_aegis:     { gate: 'shieldHalf', tag: '环绕', cnt: 2, pBuff: { shieldPctAdd: 0.22, dmgMultAdd: 0.14 }, pDesc: '护盾上限+22%、全伤+14%' },
@@ -4441,15 +4467,15 @@ function getAggregatedFwFx(fw, statsOverride) {
 
     const set2Req = { type: 'set', setId: bSpec.setId, pieces: 2, ...(bSpec.altSetId ? { altSetId: bSpec.altSetId } : {}) };
     const set4Req = { type: 'set4', setId: bSpec.setId, ...(bSpec.altSetId ? { altSetId: bSpec.altSetId } : {}) };
-    const set2Desc = bSpec.altSetId && GAME_DATA.SETS?.[bSpec.altSetId] ? `【${setName}】或【${GAME_DATA.SETS[bSpec.altSetId].name}】2件/融合` : `【${setName}】2件/融合`;
-    const set4Desc = bSpec.altSetId && GAME_DATA.SETS?.[bSpec.altSetId] ? `【${setName}】或【${GAME_DATA.SETS[bSpec.altSetId].name}】4件/融合` : `【${setName}】4件/融合`;
+    const set2Desc = bSpec.altSetId && GAME_DATA.SETS?.[bSpec.altSetId] ? `【${setName}/${GAME_DATA.SETS[bSpec.altSetId].name}】2件` : `【${setName}】2件`;
+    const set4Desc = bSpec.altSetId && GAME_DATA.SETS?.[bSpec.altSetId] ? `【${setName}/${GAME_DATA.SETS[bSpec.altSetId].name}】4件` : `【${setName}】4件`;
     const pairReq = { type: 'combo', comboId: bSpec.pairId };
-    const pairDesc = `同时持有无冲突搭档神器【${pairName}】`;
+    const pairDesc = `搭档【${pairName}】`;
     const gateReq = { type: 'statGate', gate: ag.gate };
-    const gateLabels = { crit120:'暴击率≥85%', shieldHalf:'护盾上限≥生命50%', turrets2:'场上召唤物/炮台≥2', status200:'异常增幅≥+80%', as200:'攻速倍率≥1.80×', pen30:'总穿甲≥30%', gold300k:'持有金币≥30万', hpHigh:'生命上限≥2500' };
+    const gateLabels = { crit120:'暴击率≥85%', shieldHalf:'护盾≥生命50%', turrets2:'召唤物≥2', status200:'异常增幅≥+80%', as200:'攻速≥1.80×', pen30:'穿甲≥30%', gold300k:'金币≥30万', hpHigh:'生命≥2500' };
     const gateLabel = gateLabels[ag.gate] || ag.gate;
     const tagReq = { type: 'weaponTag', tag: ag.tag, count: ag.cnt };
-    const tagDesc = `持有 ≥${ag.cnt} 件[${ag.tag}]武器/神器`;
+    const tagDesc = `${ag.cnt}件[${ag.tag}]武器`;
 
     const mk = (id, role, slot, name, desc, fx, extra = {}) => ({
       id, role, slot, archetype: archId, archName: meta.short, archColor: meta.color,
@@ -4464,6 +4490,9 @@ function getAggregatedFwFx(fw, statsOverride) {
     const dm90 = round2(clamp(t9[0].dm + mut.d90, 1.35, 2.75)), cd90 = round2(clamp(t9[0].cd + mut.c90, 0.58, 1.35));
     const dm91 = round2(clamp(t9[1].dm + mut.d91, 1.35, 2.75)), cd91 = round2(clamp(t9[1].cd + mut.c91, 0.62, 1.35));
 
+    const b6Body = cleanBranchBody(t6[2].d, true);
+    const b9Body = cleanBranchBody(t9[2].d, true);
+
     // --- Lv.3 S2 (6 轨分化：强自身 / 强套装 / 强搭档 / 强全局 / 纯战术) ---
     const p3 = lv3Plans[cIdx % lv3Plans.length];
     let lv3Slot2;
@@ -4471,39 +4500,42 @@ function getAggregatedFwFx(fw, statsOverride) {
       const bdm = round2(clamp(t3[2].dm + 0.24 + mut.d30 * 0.5, 1.15, 1.65));
       const bcd = round2(clamp(t3[2].cd - 0.10, 0.68, 1.05));
       lv3Slot2 = mk(`${cid}_t3_set_self`, 'bond', `lv3_set_self_${archId.slice(0,4)}`, `${pfx}·★借势${setShort}`,
-        `【一阶借势强自身｜需${set2Desc}】满足后本神器自身伤×${bdm}、CD×${bcd}，并吸收[${g1.short}]${g1.off.d}与[${g2.short}]${g2.tact.d}（未满足保底+6%，默认可不选）`,
+        `【套装强自身｜需${set2Desc}】伤×${fmtX(bdm)} CD×${fmtX(bcd)}，附[${g1.short}]${g1.off.d}+[${g2.short}]${g2.tact.d}（保底+6%）`,
         mergeFx(hookFx, t3[2].fx, g1.off.fx, g2.tact.fx, { st: g1.st }),
         { req: set2Req, bondDmgMult: bdm, bondCdMult: bcd, fallbackDmgMult: 1.06, fallbackFx: mergeFx(hookFx, { shdPct: 0.05 }) });
     } else if (p3 === 'set_buffSet') {
       const earlySet = { setId: bSpec.setId, ...(bSpec.altSetId ? { altSetId: bSpec.altSetId } : {}), procDmgMult: 1.22, procCdMult: 0.88, statScaleAdd: 0.14, mutate: {} };
       lv3Slot2 = mk(`${cid}_t3_set_emp`, 'bond', `lv3_set_emp_${bSpec.setId.slice(0,5)}`, `${pfx}·★反哺${setShort}`,
-        `【一阶反向强套装｜需${set2Desc}】直接强化【${setName}】触发伤×1.22、内置CD-12%、套装倍率+14%；兼得[${g1.short}]${g1.tact.d}（未满足保底+6%，默认可不选）`,
+        `【强套装｜需${set2Desc}】【${setName}】触发伤×1.22、CD-12%、倍率+14%；附[${g1.short}]${g1.tact.d}（保底+6%）`,
         mergeFx(hookFx, t3[2].fx, g1.tact.fx, { st2: g2.st }),
         { req: set2Req, bondDmgMult: round2(t3[2].dm + 0.08), bondCdMult: round2(t3[2].cd), fallbackDmgMult: 1.06, fallbackFx: mergeFx(hookFx, { shdPct: 0.05 }), buffSet: earlySet });
     } else if (p3 === 'pair_self') {
       const bdm = round2(clamp(t3[2].dm + 0.28, 1.22, 1.72));
       const bcd = round2(clamp(t3[2].cd - 0.12, 0.66, 1.02));
       lv3Slot2 = mk(`${cid}_t3_pair_self`, 'bond', `lv3_pair_self_${cid.slice(6,10)}`, `${pfx}·★借刃${pairName.slice(0,2)}`,
-        `【一阶双核强自身｜需${pairDesc}】本神器吸收【${pairName}】之力：自身伤×${bdm}、CD×${bcd}，释放时额外盗用[${pairG1.short}]${pairG1.off.d}（未满足保底+6%，默认可不选）`,
+        `【搭档强自身｜需${pairDesc}】伤×${fmtX(bdm)} CD×${fmtX(bcd)}，借用[${pairG1.short}]${pairG1.off.d}（保底+6%）`,
         mergeFx(hookFx, t3[2].fx, pairG1.off.fx, { st: pairG1.st }),
         { req: pairReq, bondDmgMult: bdm, bondCdMult: bcd, fallbackDmgMult: 1.06, fallbackFx: mergeFx(hookFx, { shdPct: 0.05 }) });
     } else if (p3 === 'pair_buffPair') {
       const earlyPair = { targetId: bSpec.pairId, dmgMult: 1.18, cdMult: 0.88, cdShaveOnCast: 0.14 };
       lv3Slot2 = mk(`${cid}_t3_pair_emp`, 'bond', `lv3_pair_emp_${bSpec.pRole}`, `${pfx}·★驱动${pairName.slice(0,2)}`,
-        `【一阶反向强搭档｜需${pairDesc}】反向强化【${pairName}】伤×1.18、CD-12%，本神器释放时削减其14%剩余冷却（未满足保底+6%，默认可不选）`,
+        `【强搭档｜需${pairDesc}】搭档伤×1.18、CD-12%，释放削减其14%剩余CD（保底+6%）`,
         mergeFx(hookFx, t3[2].fx, g1.tact.fx, { st2: g2.st }),
         { req: pairReq, bondDmgMult: round2(t3[2].dm + 0.08), bondCdMult: round2(t3[2].cd), fallbackDmgMult: 1.06, fallbackFx: mergeFx(hookFx, { shdPct: 0.05 }), buffPartner: earlyPair });
     } else if (p3 === 'gate_player') {
       const pb = Object.fromEntries(Object.entries(ag.pBuff).map(([k, v]) => [k, round2(v * 0.55)]));
+      const bdm3g = round2(t3[2].dm + 0.14);
       lv3Slot2 = mk(`${cid}_t3_gate_pl`, 'bond', `lv3_gate_${ag.gate}`, `${pfx}·★${meta.short}域场`,
-        `【${g1.short}×${g2.short}门槛强全局｜需${gateLabel}】达成后赋予角色全局属性（半幅${ag.pDesc}），本神器伤×${round2(t3[2].dm + 0.14)}并附[${g2.short}]${g2.tact.d}（未满足保底+6%，默认可不选）`,
+        `【强全局｜需${gateLabel}】${scaleDescNums(ag.pDesc, 0.55)}；本神器伤×${fmtX(bdm3g)}，附[${g2.short}]${g2.tact.d}（保底+6%）`,
         mergeFx(hookFx, t3[2].fx, g2.tact.fx),
-        { req: gateReq, bondDmgMult: round2(t3[2].dm + 0.14), bondCdMult: round2(t3[2].cd), fallbackDmgMult: 1.06, fallbackFx: mergeFx(hookFx, { shdPct: 0.05 }), buffPlayer: pb });
+        { req: gateReq, bondDmgMult: bdm3g, bondCdMult: round2(t3[2].cd), fallbackDmgMult: 1.06, fallbackFx: mergeFx(hookFx, { shdPct: 0.05 }), buffPlayer: pb });
     } else {
+      const dm32 = round2(t3[2].dm + mut.d31 * 0.5);
+      const cd32 = round2(clamp(t3[2].cd + mut.c31 * 0.5, 0.65, 1.25));
       lv3Slot2 = mk(`${cid}_t3_${t3[2].slot}`, t3[2].role, t3[2].slot, `${pfx}·${t3[2].tag}`,
-        `【${meta.short}·无前置战术｜伤×${round2(t3[2].dm + mut.d31 * 0.5)} CD×${round2(clamp(t3[2].cd + mut.c31 * 0.5, 0.65, 1.25))}】${t3[2].d}；兼得[${g1.short}]${g1.tact.d}`,
+        `【伤×${fmtX(dm32)} CD×${fmtX(cd32)}】${cleanBranchBody(t3[2].d)}；附[${g1.short}]${g1.tact.d}`,
         mergeFx(hookFx, t3[2].fx, g1.tact.fx, { st2: g2.st }),
-        { dmgMult: round2(t3[2].dm + mut.d31 * 0.5), cdMult: round2(clamp(t3[2].cd + mut.c31 * 0.5, 0.65, 1.25)) });
+        { dmgMult: dm32, cdMult: cd32 });
     }
 
     // --- Lv.6 S2 (5 轨分化：套装强自身 / 套装强套装 / 搭档强自身 / 搭档强搭档 / 门槛强全局) ---
@@ -4513,7 +4545,7 @@ function getAggregatedFwFx(fw, statsOverride) {
       const bdm = round2(clamp(t6[2].bdm + 0.24 + mut.d60 * 0.5, 1.48, 2.05));
       const bcd = round2(clamp(t6[2].bcd - 0.08, 0.66, 1.12));
       lv6Slot2 = mk(`${cid}_t6_bond`, 'bond', `lv6_set_self_${cid.slice(6,11)}`, `${pfx}·★${setShort}独尊`,
-        `【二阶套装强自身｜需${set2Desc}】不反哺套装，改为将【${setName}】能量全部灌注自身：本神器伤×${bdm}、CD×${bcd}，${t6[2].d}并追加[${g1.short}]${g1.off.d}（未满足保底+8%，默认可不选）`,
+        `【套装强自身｜需${set2Desc}】伤×${fmtX(bdm)} CD×${fmtX(bcd)}，${b6Body}；附[${g1.short}]${g1.off.d}（保底+8%）`,
         mergeFx(hookFx, t6[2].fx, g1.off.fx, mut.s61?.fx || {}),
         { req: set2Req, bondDmgMult: bdm, bondCdMult: bcd, fallbackDmgMult: t6[2].fdm, fallbackFx: mergeFx(hookFx, { shdPct: 0.05 }) });
     } else if (p6 === 'set_buffSet') {
@@ -4525,27 +4557,28 @@ function getAggregatedFwFx(fw, statsOverride) {
         mutate: sp.mutate || {}
       };
       lv6Slot2 = mk(`${cid}_t6_bond`, 'bond', `lv6_set_emp_${bSpec.setId}_${sIdx}`, `${pfx}·★${setShort}反哺`,
-        `【${g1.short}×${g2.short}反向强套装｜需${set2Desc}】直接强化【${setName}】：套装触发伤×${lv6BuffSet.procDmgMult.toFixed(2)}、内置CD-${Math.round((1 - lv6BuffSet.procCdMult) * 100)}%、融合Ω倍率+${Math.round(lv6BuffSet.statScaleAdd * 100)}%并激活专属异变（未满足保底+8%，默认可不选）`,
+        `【强套装｜需${set2Desc}】【${setName}】触发伤×${lv6BuffSet.procDmgMult.toFixed(2)}、CD-${Math.round((1 - lv6BuffSet.procCdMult) * 100)}%、Ω倍率+${Math.round(lv6BuffSet.statScaleAdd * 100)}%并激活异变（保底+8%）`,
         mergeFx(hookFx, t6[2].fx, g2.tact.fx),
         { req: set2Req, bondDmgMult: round2(t6[2].bdm - 0.06), bondCdMult: t6[2].bcd, fallbackDmgMult: t6[2].fdm, fallbackFx: mergeFx(hookFx, { shdPct: 0.05 }), buffSet: lv6BuffSet });
     } else if (p6 === 'pair_self') {
       const bdm = round2(clamp(t6[2].bdm + 0.28 + mut.d61 * 0.4, 1.52, 2.10));
       const bcd = round2(clamp(t6[2].bcd - 0.10, 0.64, 1.08));
       lv6Slot2 = mk(`${cid}_t6_bond`, 'bond', `lv6_pair_self_${cid.slice(6,11)}`, `${pfx}·★吞星${pairName.slice(0,2)}`,
-        `【二阶搭档强自身｜需${pairDesc}】借【${pairName}】之力强化自身：本神器伤×${bdm}、CD×${bcd}，并直接吞噬[${pairG1.short}]${pairG1.off.d}与${t6[2].d}（未满足保底+8%，默认可不选）`,
+        `【搭档强自身｜需${pairDesc}】伤×${fmtX(bdm)} CD×${fmtX(bcd)}，${b6Body}；附[${pairG1.short}]${pairG1.off.d}（保底+8%）`,
         mergeFx(hookFx, t6[2].fx, pairG1.off.fx, g2.off.fx),
         { req: pairReq, bondDmgMult: bdm, bondCdMult: bcd, fallbackDmgMult: t6[2].fdm, fallbackFx: mergeFx(hookFx, { shdPct: 0.05 }) });
     } else if (p6 === 'pair_buffPair') {
       const lv6Pair = { targetId: bSpec.pairId, dmgMult: 1.28, cdMult: 0.84, echoAdd: 0.22, cdShaveOnCast: 0.18 };
       lv6Slot2 = mk(`${cid}_t6_bond`, 'bond', `lv6_pair_emp_${bSpec.pRole}_${cid.slice(6,10)}`, `${pfx}·★赋能${pairName.slice(0,2)}`,
-        `【二阶反向强搭档｜需${pairDesc}】反向强化【${pairName}】：搭档伤×1.28、CD-16%、连发率+22%，每次释放削减搭档18%剩余冷却（未满足保底+8%，默认可不选）`,
+        `【强搭档｜需${pairDesc}】搭档伤×1.28、CD-16%、连发+22%，释放削减其18%剩余CD（保底+8%）`,
         mergeFx(hookFx, t6[2].fx, g2.tact.fx),
         { req: pairReq, bondDmgMult: round2(t6[2].bdm - 0.08), bondCdMult: t6[2].bcd, fallbackDmgMult: t6[2].fdm, fallbackFx: mergeFx(hookFx, { shdPct: 0.05 }), buffPartner: lv6Pair });
     } else {
+      const bdm6g = round2(t6[2].bdm + 0.06);
       lv6Slot2 = mk(`${cid}_t6_bond`, 'bond', `lv6_gate_pl_${ag.gate}_${cid.slice(6,10)}`, `${pfx}·★${meta.short}统御`,
-        `【${g1.short}×${g2.short}二阶强全局｜需${gateLabel}】达成后赋予角色全局增益：${ag.pDesc}；同时本神器${t6[2].d}并附[${g1.short}]${g1.tact.d}（未满足保底+8%，默认可不选）`,
+        `【强全局｜需${gateLabel}】${ag.pDesc}；本神器伤×${fmtX(bdm6g)}，${b6Body}，附[${g1.short}]${g1.tact.d}（保底+8%）`,
         mergeFx(hookFx, t6[2].fx, g1.tact.fx),
-        { req: gateReq, bondDmgMult: round2(t6[2].bdm + 0.06), bondCdMult: t6[2].bcd, fallbackDmgMult: t6[2].fdm, fallbackFx: mergeFx(hookFx, { shdPct: 0.05 }), buffPlayer: ag.pBuff });
+        { req: gateReq, bondDmgMult: bdm6g, bondCdMult: t6[2].bcd, fallbackDmgMult: t6[2].fdm, fallbackFx: mergeFx(hookFx, { shdPct: 0.05 }), buffPlayer: ag.pBuff });
     }
 
     // --- Lv.9 S2 (5 轨分化：搭档强自身 / 搭档强搭档 / 4件套强自身 / 4件套强套装 / 词条强全局+自身) ---
@@ -4555,7 +4588,7 @@ function getAggregatedFwFx(fw, statsOverride) {
       const bdm = round2(clamp(t9[2].bdm + 0.34 + mut.d90 * 0.4, 2.10, 2.85));
       const bcd = round2(clamp(t9[2].bcd - 0.06, 0.62, 1.18));
       lv9Slot2 = mk(`${cid}_t9_bond`, 'bond', `lv9_pair_self_${cid.slice(6,11)}`, `Ω ★ ${bSpec.bond}·独吞`,
-        `【终局搭档强自身｜需${pairDesc}】将【${pairName}】共鸣全数转为自身终极爆发：本神器伤×${bdm}、CD×${bcd}，融合[${pairG1.short}]${pairG1.off.n}+[${g1.short}]${g1.off.n}并获${t9[2].d}（未满足保底×${t9[2].fdm.toFixed(2)}，默认可不选）`,
+        `【搭档强自身｜需${pairDesc}】伤×${fmtX(bdm)} CD×${fmtX(bcd)}，${b9Body}；附[${pairG1.short}]${pairG1.off.n}+[${g1.short}]${g1.off.n}（保底×${t9[2].fdm.toFixed(2)}）`,
         mergeFx(hookFx2, t9[2].fx, g1.off.fx, g2.off.fx, pairG1.off.fx, mut.s61?.fx || {}),
         { req: pairReq, bondDmgMult: bdm, bondCdMult: bcd, bondTeamCdMult: t9[2].btcd || 1, fallbackDmgMult: t9[2].fdm, fallbackFx: mergeFx(hookFx, { bastion: true, dr: 2.0, shdPct: 0.08 }) });
     } else if (p9 === 'pair_buffPair') {
@@ -4563,26 +4596,27 @@ function getAggregatedFwFx(fw, statsOverride) {
       let bp, bpDesc;
       if (bSpec.pRole === 'tempo') {
         bp = { targetId: bSpec.pairId, dmgMult: 1.28, cdMult: 0.78, cdShaveOnCast: 0.28, donateFx };
-        bpDesc = `反向驱动【${pairName}】：搭档伤×1.28、CD-22%，本神器每次释放削减其28%剩余CD并注入[${g1.short}]${g1.off.n}`;
+        bpDesc = `搭档伤×1.28、CD-22%，释放削减其28%剩余CD并注入[${g1.short}]${g1.off.n}`;
       } else if (bSpec.pRole === 'nuke') {
         bp = { targetId: bSpec.pairId, dmgMult: 1.46, cdMult: 0.88, echoAdd: 0.24, donateFx };
-        bpDesc = `反向增幅【${pairName}】：搭档伤×1.46、CD-12%、连发+24%，释放时附带[${g1.short}]${g1.off.n}`;
+        bpDesc = `搭档伤×1.46、CD-12%、连发+24%，附[${g1.short}]${g1.off.n}`;
       } else if (bSpec.pRole === 'chain') {
         bp = { targetId: bSpec.pairId, dmgMult: 1.32, cdMult: 0.84, cdShaveOnCast: 0.16, chainTrigger: { chance: 0.60, dmgScale: 0.62, icd: 1.4 } };
-        bpDesc = `反向联动【${pairName}】：搭档伤×1.32、CD-16%，本神器释放时60%概率引动【${pairName}】62%威力共鸣副释放`;
+        bpDesc = `搭档伤×1.32、CD-16%，释放60%概率引动其62%威力共鸣`;
       } else {
         bp = { targetId: bSpec.pairId, dmgMult: 1.30, cdMult: 0.82, echoAdd: 0.38, donateFx };
-        bpDesc = `反向超频【${pairName}】：搭档连发率+38%、伤×1.30、CD-18%并注入[${g1.short}]${g1.off.n}`;
+        bpDesc = `搭档伤×1.30、CD-18%、连发+38%并注入[${g1.short}]${g1.off.n}`;
       }
+      const bdm9p = round2(t9[2].bdm - 0.12);
       lv9Slot2 = mk(`${cid}_t9_bond`, 'bond', `lv9_pair_emp_${bSpec.pRole}`, `Ω ★ ${bSpec.bond}`,
-        `【终局反向强搭档｜需${pairDesc}】${bpDesc}；本神器同步获${t9[2].d}（未满足保底×${t9[2].fdm.toFixed(2)}，默认可不选）`,
+        `【强搭档｜需${pairDesc}】${bpDesc}；本神器伤×${fmtX(bdm9p)}，${b9Body}（保底×${t9[2].fdm.toFixed(2)}）`,
         mergeFx(hookFx2, t9[2].fx, g1.off.fx, g2.off.fx),
-        { req: pairReq, bondDmgMult: round2(t9[2].bdm - 0.12), bondCdMult: t9[2].bcd, bondTeamCdMult: t9[2].btcd || 1, fallbackDmgMult: t9[2].fdm, fallbackFx: mergeFx(hookFx, { bastion: true, dr: 2.0, shdPct: 0.08 }), buffPartner: bp });
+        { req: pairReq, bondDmgMult: bdm9p, bondCdMult: t9[2].bcd, bondTeamCdMult: t9[2].btcd || 1, fallbackDmgMult: t9[2].fdm, fallbackFx: mergeFx(hookFx, { bastion: true, dr: 2.0, shdPct: 0.08 }), buffPartner: bp });
     } else if (p9 === 'set4_self') {
       const bdm = round2(clamp(t9[2].bdm + 0.32 + mut.d91 * 0.4, 2.08, 2.82));
       const bcd = round2(clamp(t9[2].bcd - 0.08, 0.60, 1.15));
       lv9Slot2 = mk(`${cid}_t9_bond`, 'bond', `lv9_set4_self_${cid.slice(6,11)}`, `Ω ★ ${setShort}神权·${pfx}`,
-        `【终局套装强自身｜需${set4Desc}】借【${setName}】终极权能强化自身：本神器伤×${bdm}、CD×${bcd}，${t9[2].d}并双武齐鸣${g1.off.n}+${g2.off.n}（未满足保底×${t9[2].fdm.toFixed(2)}，默认可不选）`,
+        `【套装强自身｜需${set4Desc}】伤×${fmtX(bdm)} CD×${fmtX(bcd)}，${b9Body}；附${g1.off.n}+${g2.off.n}（保底×${t9[2].fdm.toFixed(2)}）`,
         mergeFx(hookFx2, t9[2].fx, g1.off.fx, g2.off.fx, mut.s31?.fx || {}),
         { req: set4Req, bondDmgMult: bdm, bondCdMult: bcd, bondTeamCdMult: t9[2].btcd || 1, fallbackDmgMult: t9[2].fdm, fallbackFx: mergeFx(hookFx, { bastion: true, dr: 2.0, shdPct: 0.08 }) });
     } else if (p9 === 'set4_buffSet') {
@@ -4594,40 +4628,42 @@ function getAggregatedFwFx(fw, statsOverride) {
         mutate: sp.mutate || {}
       };
       lv9Slot2 = mk(`${cid}_t9_bond`, 'bond', `lv9_set4_emp_${bSpec.setId}`, `Ω ★ ${setShort}升格·${pfx}`,
-        `【${g1.short}×${g2.short}终局强套装｜需${set4Desc}】将【${setName}】推至神阶：套装触发伤×${lv9SetEmp.procDmgMult.toFixed(2)}、内置CD-${Math.round((1 - lv9SetEmp.procCdMult) * 100)}%、融合Ω倍率+${Math.round(lv9SetEmp.statScaleAdd * 100)}%，同步触发[${g1.short}]${g1.off.n}（未满足保底×${t9[2].fdm.toFixed(2)}，默认可不选）`,
+        `【强套装｜需${set4Desc}】【${setName}】触发伤×${lv9SetEmp.procDmgMult.toFixed(2)}、CD-${Math.round((1 - lv9SetEmp.procCdMult) * 100)}%、Ω倍率+${Math.round(lv9SetEmp.statScaleAdd * 100)}%，附[${g1.short}]${g1.off.n}（保底×${t9[2].fdm.toFixed(2)}）`,
         mergeFx(hookFx2, t9[2].fx, g1.off.fx, g2.tact.fx),
         { req: set4Req, bondDmgMult: round2(t9[2].bdm - 0.10), bondCdMult: t9[2].bcd, bondTeamCdMult: t9[2].btcd || 1, fallbackDmgMult: t9[2].fdm, fallbackFx: mergeFx(hookFx, { bastion: true, dr: 2.0, shdPct: 0.08 }), buffSet: lv9SetEmp });
     } else {
       const bigPb = Object.fromEntries(Object.entries(ag.pBuff).map(([k, v]) => [k, round2(v * 1.45)]));
       const bdm = round2(clamp(t9[2].bdm + 0.16, 1.95, 2.65));
       lv9Slot2 = mk(`${cid}_t9_bond`, 'bond', `lv9_tag_pl_${ag.tag}_${cid.slice(6,10)}`, `Ω ★ [${ag.tag}]统帅·${pfx}`,
-        `【${g1.short}×${g2.short}终局强全局｜需${tagDesc}】全队获高阶属性（1.45×${ag.pDesc}），同时本神器伤×${bdm}、双武齐鸣${g1.off.n}+${g2.off.n}并获${t9[2].d}（未满足保底×${t9[2].fdm.toFixed(2)}，默认可不选）`,
+        `【强全局｜需${tagDesc}】${scaleDescNums(ag.pDesc, 1.45)}；本神器伤×${fmtX(bdm)}，${b9Body}，附${g1.off.n}+${g2.off.n}（保底×${t9[2].fdm.toFixed(2)}）`,
         mergeFx(hookFx2, t9[2].fx, g1.off.fx, g2.off.fx),
         { req: tagReq, bondDmgMult: bdm, bondCdMult: t9[2].bcd, bondTeamCdMult: t9[2].btcd || 0.80, fallbackDmgMult: t9[2].fdm, fallbackFx: mergeFx(hookFx, { bastion: true, dr: 2.0, shdPct: 0.08 }), buffPlayer: bigPb });
     }
 
     const s31Tag = mut.s31 ? mut.s31.tag : t3[1].tag;
-    const s31Desc = mut.s31 ? `${mut.s31.d}；联动[${g2.short}]${g2.off.d}并附[${g1.st}]` : `${t3[1].d}；联动[${g2.short}]${g2.off.d}并附[${g1.st}]`;
+    const s31Base = cleanBranchBody(mut.s31 ? mut.s31.d : t3[1].d);
+    const s31Desc = `${s31Base}；附[${g2.short}]${g2.off.d}+[${stZh(g1.st)}]`;
     const s31Fx = mut.s31 ? mergeFx(hookFx, mut.s31.fx, g2.off.fx, { st: g2.st, st2: g1.st }) : mergeFx(hookFx, t3[1].fx, g2.off.fx, { st: g2.st, st2: g1.st });
 
     const s61Tag = mut.s61 ? mut.s61.tag : t6[1].tag;
-    const s61Desc = mut.s61 ? `${mut.s61.d}，并附加[${g1.st}/${g2.st}]双异常` : `${t6[1].d}，并附加[${g1.st}/${g2.st}]双异常`;
+    const s61Base = cleanBranchBody(mut.s61 ? mut.s61.d : t6[1].d);
+    const s61Desc = `${s61Base}，附${fmtStatusPair(g1.st, g2.st)}`;
     const s61Fx = mut.s61 ? mergeFx(hookFx, mut.s61.fx, { st1: g1.st, st2: g2.st }) : mergeFx(hookFx, t6[1].fx, { st1: g1.st, st2: g2.st });
 
     UNIQUE_FUSION_BRANCHES[cid] = {
       lv3: [
-        mk(`${cid}_t3_${t3[0].slot}`, t3[0].role, t3[0].slot, `${pfx}·${t3[0].tag}`, `【${meta.short}·${g1.short}×${g2.short}｜伤×${dm30} CD×${cd30}】${t3[0].d}；同步触发[${g1.short}]${g1.off.d}并附[${g2.st}]`, mergeFx(hookFx, t3[0].fx, g1.off.fx, { st: g1.st, st2: g2.st }), { dmgMult: dm30, cdMult: cd30 }),
-        mk(`${cid}_t3_${t3[1].slot}_${cid.slice(6, 10)}`, t3[1].role, `${t3[1].slot}_${cid.slice(6, 10)}`, `${pfx}·${s31Tag}`, `【${meta.short}专属异变｜伤×${dm31} CD×${cd31}】${s31Desc}`, s31Fx, { dmgMult: dm31, cdMult: cd31 }),
+        mk(`${cid}_t3_${t3[0].slot}`, t3[0].role, t3[0].slot, `${pfx}·${t3[0].tag}`, `【伤×${fmtX(dm30)} CD×${fmtX(cd30)}】${cleanBranchBody(t3[0].d)}；附[${g1.short}]${g1.off.d}+[${stZh(g2.st)}]`, mergeFx(hookFx, t3[0].fx, g1.off.fx, { st: g1.st, st2: g2.st }), { dmgMult: dm30, cdMult: cd30 }),
+        mk(`${cid}_t3_${t3[1].slot}_${cid.slice(6, 10)}`, t3[1].role, `${t3[1].slot}_${cid.slice(6, 10)}`, `${pfx}·${s31Tag}`, `【伤×${fmtX(dm31)} CD×${fmtX(cd31)}】${s31Desc}`, s31Fx, { dmgMult: dm31, cdMult: cd31 }),
         lv3Slot2
       ],
       lv6: [
-        mk(`${cid}_t6_${t6[0].slot}`, t6[0].role, t6[0].slot, `${pfx}·${t6[0].tag}`, `【二阶·${g1.short}×${g2.short}深化｜伤×${dm60} CD×${cd60}】${t6[0].d}，并追加[${g2.short}]${g2.off.d}`, mergeFx(hookFx, t6[0].fx, g2.off.fx, { st: g2.st }), { dmgMult: dm60, cdMult: cd60 }),
-        mk(`${cid}_t6_sig_${cid.slice(6, 12)}`, t6[1].role, `sig_${cid.slice(6, 12)}`, `${pfx}·${s61Tag}`, `【二阶专属特化｜伤×${dm61} CD×${cd61}】${s61Desc}`, s61Fx, { dmgMult: dm61, cdMult: cd61 }),
+        mk(`${cid}_t6_${t6[0].slot}`, t6[0].role, t6[0].slot, `${pfx}·${t6[0].tag}`, `【伤×${fmtX(dm60)} CD×${fmtX(cd60)}】${cleanBranchBody(t6[0].d)}；附[${g2.short}]${g2.off.d}`, mergeFx(hookFx, t6[0].fx, g2.off.fx, { st: g2.st }), { dmgMult: dm60, cdMult: cd60 }),
+        mk(`${cid}_t6_sig_${cid.slice(6, 12)}`, t6[1].role, `sig_${cid.slice(6, 12)}`, `${pfx}·${s61Tag}`, `【伤×${fmtX(dm61)} CD×${fmtX(cd61)}】${s61Desc}`, s61Fx, { dmgMult: dm61, cdMult: cd61 }),
         lv6Slot2
       ],
       lv9: [
-        mk(`${cid}_t9_${t9[0].slot}`, t9[0].role, t9[0].slot, `${t9[0].tag}·${pfx}`, `【${g1.short}×${g2.short}终极｜伤×${dm90} CD×${cd90}】${t9[0].d}；双武齐鸣：${g1.off.n} + ${g2.off.n}`, mergeFx(hookFx2, t9[0].fx, g1.off.fx, g2.off.fx, { st1: g1.st, st2: g2.st }), { dmgMult: dm90, cdMult: cd90, teamCdMult: t9[0].tcd || 1 }),
-        mk(`${cid}_t9_${t9[1].slot}`, t9[1].role, t9[1].slot, `${t9[1].tag}·${pfx}`, `【${g1.short}×${g2.short}特化｜伤×${dm91} CD×${cd91}】${t9[1].d}；并附带[${g2.short}]${g2.tact.d}`, mergeFx(hookFx2, t9[1].fx, g2.tact.fx, { st: g2.st }), { dmgMult: dm91, cdMult: cd91, teamCdMult: t9[1].tcd || 1 }),
+        mk(`${cid}_t9_${t9[0].slot}`, t9[0].role, t9[0].slot, `${t9[0].tag}·${pfx}`, `【伤×${fmtX(dm90)} CD×${fmtX(cd90)}】${cleanBranchBody(t9[0].d)}；双武：${g1.off.n}+${g2.off.n}`, mergeFx(hookFx2, t9[0].fx, g1.off.fx, g2.off.fx, { st1: g1.st, st2: g2.st }), { dmgMult: dm90, cdMult: cd90, teamCdMult: t9[0].tcd || 1 }),
+        mk(`${cid}_t9_${t9[1].slot}`, t9[1].role, t9[1].slot, `${t9[1].tag}·${pfx}`, `【伤×${fmtX(dm91)} CD×${fmtX(cd91)}】${cleanBranchBody(t9[1].d)}；附[${g2.short}]${g2.tact.d}`, mergeFx(hookFx2, t9[1].fx, g2.tact.fx, { st: g2.st }), { dmgMult: dm91, cdMult: cd91, teamCdMult: t9[1].tcd || 1 }),
         lv9Slot2
       ]
     };
@@ -4696,6 +4732,16 @@ function getFusionBranchObj(fw, lvKey, bid) {
   const arr = spec ? spec[lvKey] : null;
   if (!arr) return null;
   return arr.find(x => x.id === bid) || null;
+}
+function getBranchShortName(br, tk) {
+  if (!br || !br.name) return '';
+  const nm = br.name;
+  if (tk === 'lv9' || nm.startsWith('Ω')) {
+    const star = nm.includes('★') ? '★' : '';
+    const body = nm.replace(/^Ω\s*(★\s*)?/, '').split('·')[0].trim();
+    return star + body;
+  }
+  return nm.includes('·') ? nm.split('·')[1] : nm;
 }
 
 // 自动/补齐分支决策：预设优先 > 已激活硬性组合契约优先 > 跳过未满足硬性契约按偏好选择
@@ -20280,7 +20326,7 @@ function openQuickFuseModal() {
     const fp = fPreAll[cb.id] || {};
     const tierPrev = (tk, lbl) => {
       if (!spec || !spec[tk]) return '';
-      return `<div style="font-size:10.5px;color:#b8d0ec;line-height:1.4;"><b style="color:var(--amber);">${lbl}:</b> ${spec[tk].map(b => `<span style="${fp[tk]===b.id?'color:#6ef3c5;font-weight:700;':''}" data-tip="${b.desc}">${fp[tk]===b.id?'🎯':''}${b.name.split('·')[1]||b.name}</span>`).join(' / ')}</div>`;
+      return `<div style="font-size:10.5px;color:#b8d0ec;line-height:1.4;"><b style="color:var(--amber);">${lbl}:</b> ${spec[tk].map(b => `<span style="${fp[tk]===b.id?'color:#6ef3c5;font-weight:700;':''}" data-tip="${b.desc}">${fp[tk]===b.id?'🎯':''}${getBranchShortName(b, tk)}</span>`).join(' / ')}</div>`;
     };
     return `<div class="card evo-card" data-cbid="${cb.id}" style="border-color:${cb.color};">
       <div style="font-size:15px;font-weight:800;color:${cb.color};">★ ${cb.name}</div>
@@ -22207,7 +22253,7 @@ function renderCodexHtml() {
         return `<div style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;margin-top:3px;"><span style="font-size:9.5px;color:#ffd166;min-width:26px;">${lbl}</span>${spec[tk].map(br => {
           const on = fPre[tk] === br.id;
           const isAw = awId === br.id;
-          const shortNm = br.name.includes('·') ? br.name.split('·')[1] : br.name;
+          const shortNm = getBranchShortName(br, tk);
           return `<button class="codex-add-btn cx-fbr-btn ${on ? 'added' : ''}" data-cbid="${cb.id}" data-tier="${tk}" data-bid="${br.id}" data-tip="${br.name}：${br.desc}" style="font-size:9.5px;padding:1px 5px;${isAw ? 'border-color:#ffd56b;color:#ffd166;' : ''}">${on ? '🎯' : (isAw ? '★' : '')}${shortNm}</button>`;
         }).join('')}</div>`;
       };
