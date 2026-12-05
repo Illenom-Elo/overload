@@ -3286,10 +3286,10 @@ const GAME_DATA = {
     { id: 'combo_blood_swarm', name: '嗜血自爆蜂潮', req: ['blood_reaver', 'seeker_swarm'], cd: 3.3, color: '#ff8ec6', desc: '释放4架猩红自爆血蜂，破甲爆炸并转化护盾' },
     { id: 'combo_hole_swarm', name: '虚空蜂巢爆', req: ['void_hole', 'seeker_swarm'], cd: 3.5, color: '#c495ff', desc: '在最近黑洞中心爆发6枚虚空追踪导弹' },
     { id: 'combo_crimson_vortex', name: '猩红引力锯', req: ['blood_reaver', 'void_hole'], cd: 3.0, color: '#ff6b98', desc: '黑洞周围爆发猩红血刃风暴，切割破甲并吸血' },
-    { id: 'combo_cryo_singularity', name: '绝对零度奇点', req: ['void_hole', 'prism_laser'], cd: 2.4, color: '#7ce8ff', desc: '释放全屏极寒折射波叠加2层冻结引爆碎冰' },
+    { id: 'combo_cryo_singularity', name: '绝对零度奇点', req: ['singularity_cannon', 'prism_laser'], cd: 2.4, color: '#7ce8ff', desc: '释放全屏极寒折射波叠加2层冻结引爆碎冰' },
     { id: 'combo_prism_matrix', name: '棱镜浮游合击', req: ['prism_laser', 'float_turret'], cd: 3.2, color: '#7bf2e3', desc: '浮游炮同步向高血目标发射聚焦折射棱镜合击束' },
     { id: 'combo_plasma_prism', name: '聚变棱镜星爆', req: ['plasma_nova', 'prism_laser'], cd: 3.1, color: '#ffd166', desc: '发射8向穿透等离子星弹并折射高能棱镜激光清场' },
-    { id: 'combo_venom_blood', name: '腐血收割斩', req: ['venom_spitter', 'blood_reaver'], cd: 3.2, color: '#ff4d6d', desc: '挥出大范围腐血十字斩，引爆剧毒流血并回复12%护盾' },
+    { id: 'combo_venom_blood', name: '圣盾腐酸反震', req: ['venom_spitter', 'aegis_hammer'], cd: 3.2, color: '#6ef3c5', desc: '圣盾重锤引爆剧毒腐酸冲击波，叠毒破甲并回复12%护盾' },
     { id: 'combo_frost_venom', name: '极寒瘟疫爆', req: ['frost_nova_orb', 'venom_spitter'], cd: 3.2, color: '#5ce1e6', desc: '释放剧毒极寒冲击波，同时叠加冻结与剧毒并触发碎冰' },
     { id: 'combo_frost_plasma', name: '冰火超新星', req: ['frost_nova_orb', 'plasma_nova'], cd: 3.2, color: '#7ce8ff', desc: '引爆极寒与等离子双环，同时冻结并灼烧大范围敌群' },
     { id: 'combo_lance_frost', name: '极寒穿星矛', req: ['chrono_lance', 'frost_nova_orb'], cd: 3.0, color: '#7ce8ff', desc: '发射穿透极寒光矛并在沿途引爆碎冰冻环' },
@@ -3304,12 +3304,12 @@ const GAME_DATA = {
     { id: 'combo_shotgun_sniper', name: '重装破甲齐射', req: ['nova_shotgun', 'rail_sniper'], cd: 3.0, color: '#38b6ff', desc: '中近程重型破甲霰弹叠加远程电磁狙击点杀' },
     { id: 'combo_sniper_ion', name: '天基离子裁决', req: ['rail_sniper', 'ion_cannon'], cd: 3.4, color: '#ffe66d', desc: '电磁狙击标记弱点后瞬间降下天基离子光柱灭杀' },
     { id: 'combo_flame_nanite', name: '生化焚化毒雾', req: ['flame_thrower', 'nanite_cloud'], cd: 3.0, color: '#8be87a', desc: '点燃纳米毒云引发全范围剧毒烈焰连环殉爆' },
-    { id: 'combo_tesla_cryo', name: '超导冰雷风暴', req: ['tesla_coil', 'cryo_beam'], cd: 3.1, color: '#7dd3fc', desc: '极寒光束冻结敌群并引爆全屏超导高压链雷' },
+    { id: 'combo_tesla_cryo', name: '圣盾永冬壁垒', req: ['aegis_hammer', 'cryo_beam'], cd: 3.1, color: '#7dd3fc', desc: '圣盾冰脉重击冻结敌群并展开极寒护盾震波' },
     { id: 'combo_tesla_scythe', name: '雷神死神斩', req: ['tesla_coil', 'void_scythe'], cd: 3.0, color: '#c495ff', desc: '死神镰刀挥斩伴随6弹射高压雷暴撕裂敌阵' },
     { id: 'combo_tesla_ion', name: '磁暴离子天罚', req: ['tesla_coil', 'ion_cannon'], cd: 3.3, color: '#ffe66d', desc: '离子光柱轰击并从落点引爆全屏10弹射天罚雷网' },
     { id: 'combo_cryo_scythe', name: '永冬收割之镰', req: ['cryo_beam', 'void_scythe'], cd: 3.1, color: '#7ce8ff', desc: '极寒射线深度冻结后挥出死神镰刀引爆碎冰斩杀' },
     { id: 'combo_cryo_nanite', name: '冰封灰蛊瘟疫', req: ['cryo_beam', 'nanite_cloud'], cd: 3.1, color: '#5ce1e6', desc: '极寒冻束与纳米毒云共振，冻结+剧毒双重收割' },
-    { id: 'combo_nanite_ion', name: '离子灰蛊净化', req: ['nanite_cloud', 'ion_cannon'], cd: 3.3, color: '#80ed99', desc: '离子光柱引爆纳米毒云，大范围破甲剧毒核爆' },
+    { id: 'combo_nanite_ion', name: '灰蛊奇点湮灭', req: ['nanite_cloud', 'singularity_cannon'], cd: 3.3, color: '#80ed99', desc: '奇点裂解波引爆纳米毒云，大范围聚怪破甲剧毒核爆' },
     { id: 'combo_blood_arc',      name: '血雷链刃',     req: ['blood_reaver',    'chain_arc'],      cd: 3.0, color: '#ff3366', desc: '挥出猩红电弧斩波并引爆高压连锁雷电，叠加流血感电并回复10%护盾' },
     { id: 'combo_scythe_frost',   name: '永冬死神镰',   req: ['void_scythe',     'frost_nova_orb'], cd: 3.1, color: '#7ce8ff', desc: '极寒冰核引爆冻结震波并挥出虚空死神镰收割碎冰' },
     { id: 'combo_tesla_venom',    name: '雷毒高压阵',   req: ['tesla_coil',      'venom_spitter'],  cd: 3.0, color: '#80ed99', desc: '释放剧毒磁暴链雷，在敌群间高速弹射扩散剧毒与感电' },
@@ -3860,12 +3860,12 @@ const COMBO_ARCHETYPE = {
   combo_pulse_turret: 'mech_armada', combo_shotgun_turret: 'mech_armada',
   combo_swarm_mortar: 'mech_armada', combo_thermite_blades: 'mech_armada',
   // ④ 毒血瘟疫系 (6)
-  combo_venom_blood: 'plague_swarm', combo_frost_venom: 'plague_swarm',
+  combo_venom_blood: 'counter_aegis', combo_frost_venom: 'plague_swarm',
   combo_chakram_venom: 'plague_swarm', combo_cryo_nanite: 'plague_swarm',
   combo_nanite_ion: 'plague_swarm', combo_tesla_venom: 'plague_swarm',
   // ⑤ 冰雷超导系 (8)
   combo_rail_storm: 'frost_thunder', combo_arc_turret: 'frost_thunder',
-  combo_tesla_cryo: 'frost_thunder', combo_tesla_scythe: 'frost_thunder',
+  combo_tesla_cryo: 'counter_aegis', combo_tesla_scythe: 'frost_thunder',
   combo_tesla_ion: 'frost_thunder', combo_lance_frost: 'frost_thunder',
   combo_cryo_scythe: 'frost_thunder', combo_scythe_frost: 'frost_thunder',
   // ⑥ 虚空奇点系 (6)
@@ -4123,20 +4123,20 @@ const COMBO_BOND_SPEC = {
   combo_tesla_venom:      { setId: 'thunder_chain',      altSetId: 'plague_catalyst', pairId: 'combo_mortar_flame', lv3Mode: 'pair', pRole: 'chain', bond: '高压催化炼狱' },
   combo_shotgun_flame:    { setId: 'scorched_earth',     pairId: 'combo_thermite_blades',  lv3Mode: 'set',  pRole: 'echo',  bond: '龙息熔火蜂刃' },
   combo_thermite_blades:  { setId: 'scorched_earth',     pairId: 'combo_shotgun_flame',    lv3Mode: 'pair', pRole: 'chain', bond: '焦土蜂刃风暴' },
-  combo_pulse_turret:     { setId: 'mech_swarm',         pairId: 'combo_tesla_cryo',       lv3Mode: 'set',  pRole: 'tempo', bond: '天网超导冰雷' },
-  combo_tesla_cryo:       { setId: 'frost_superconduct', pairId: 'combo_pulse_turret',     lv3Mode: 'tact', pRole: 'echo',  bond: '永冬齐射炮阵' },
+  combo_pulse_turret:     { setId: 'mech_swarm',         pairId: 'combo_tesla_cryo',       lv3Mode: 'set',  pRole: 'tempo', bond: '天网圣盾冰壁' },
+  combo_tesla_cryo:       { setId: 'aegis_regen',        pairId: 'combo_pulse_turret',     lv3Mode: 'tact', pRole: 'echo',  bond: '永冬圣盾炮阵' },
   combo_cryo_nanite:      { setId: 'frost_superconduct', pairId: 'combo_mortar_plasma',    lv3Mode: 'pair', pRole: 'tempo', bond: '冰封灰蛊核爆' },
   combo_mortar_plasma:    { setId: 'crimson_inferno',    altSetId: 'scorched_earth', pairId: 'combo_cryo_nanite', lv3Mode: 'tact', pRole: 'nuke',  bond: '恒星灰蛊瘟疫' },
   combo_frost_venom:      { setId: 'plague_catalyst',    pairId: 'combo_prism_matrix',     lv3Mode: 'tact', pRole: 'chain', bond: '极寒棱镜毒阵' },
   combo_prism_matrix:     { setId: 'stellar_prism',      pairId: 'combo_frost_venom',      lv3Mode: 'set',  pRole: 'echo',  bond: '星辉瘟疫浮游' },
   combo_nanite_ion:       { setId: 'mech_swarm',         pairId: 'combo_shotgun_turret',   lv3Mode: 'pair', pRole: 'chain', bond: '灰蛊重装炮网' },
-  combo_shotgun_turret:   { setId: 'mech_swarm',         pairId: 'combo_nanite_ion',       lv3Mode: 'tact', pRole: 'echo',  bond: '霰弹离子母巢' },
+  combo_shotgun_turret:   { setId: 'mech_swarm',         pairId: 'combo_nanite_ion',       lv3Mode: 'tact', pRole: 'echo',  bond: '霰弹奇点母巢' },
   combo_chakram_shotgun:  { setId: 'void_reaper',        altSetId: 'quantum_overclock', pairId: 'combo_flame_ion', lv3Mode: 'pair', pRole: 'echo',  bond: '裂变焚天星环' },
   combo_flame_ion:        { setId: 'scorched_earth',     pairId: 'combo_chakram_shotgun',  lv3Mode: 'tact', pRole: 'nuke',  bond: '天基焦土暴潮' },
   combo_lance_sniper:     { setId: 'quantum_overclock',  pairId: 'combo_singularity_hole', lv3Mode: 'set',  pRole: 'nuke',  bond: '量子双奇点狙' },
   combo_singularity_hole: { setId: 'spacetime_gravity',  pairId: 'combo_lance_sniper',     lv3Mode: 'pair', pRole: 'tempo', bond: '视界穿星狙杀' },
-  combo_pulse_lance:      { setId: 'quantum_overclock',  pairId: 'combo_venom_blood',      lv3Mode: 'tact', pRole: 'tempo', bond: '马赫腐血长矛' },
-  combo_venom_blood:      { setId: 'plague_catalyst',    pairId: 'combo_pulse_lance',      lv3Mode: 'set',  pRole: 'chain', bond: '瘟疫超频收割' },
+  combo_pulse_lance:      { setId: 'quantum_overclock',  pairId: 'combo_venom_blood',      lv3Mode: 'tact', pRole: 'tempo', bond: '马赫圣盾长矛' },
+  combo_venom_blood:      { setId: 'aegis_regen',        pairId: 'combo_pulse_lance',      lv3Mode: 'set',  pRole: 'chain', bond: '圣盾腐酸超频' },
   combo_shotgun_sniper:   { setId: 'orbital_siege',      altSetId: 'void_reaper', pairId: 'combo_swarm_mortar', lv3Mode: 'tact', pRole: 'nuke',  bond: '重装天基蜂群' },
   combo_swarm_mortar:     { setId: 'orbital_siege',      pairId: 'combo_shotgun_sniper',   lv3Mode: 'set',  pRole: 'echo',  bond: '蜂群破甲齐射' },
   combo_nanite_prism:     { setId: 'stellar_prism',      pairId: 'combo_sniper_blade',     lv3Mode: 'tact', pRole: 'tempo', bond: '灰蛊电磁星刃' },
@@ -4174,15 +4174,15 @@ const ARTIFACT_MUTATORS = {
   combo_shotgun_turret:   { d30:+0.10, c30:+0.06, d31:+0.06, c31:+0.04, d60:+0.12, c60:+0.05, d61:+0.10, c61:+0.04, d90:+0.16, c90:+0.06, d91:+0.12, c91:+0.04, s31:{ tag:'重霰破阵', d:'近距爆发霰弹并破盾×1.65+清弹', fx:{ shieldBreakMult:1.65, clearRad:240, missiles:5 } }, s61:{ tag:'霰弹堡垒', d:'护盾矩阵清260px敌弹+弱点斩首×1.3', fx:{ shieldMatrix:{ shdPct:0.16, clearRad:260 }, bossMark:1.30, armorIgnore:0.40 } } },
   combo_swarm_mortar:     { d30:+0.14, c30:+0.08, d31:-0.04, c31:+0.06, d60:+0.14, c60:+0.08, d61:+0.12, c61:+0.06, d90:+0.18, c90:+0.08, d91:+0.14, c91:+0.06, s31:{ tag:'蜂巢迫击', d:'投下3发轨道焦土弹幕并唤醒蜂群', fx:{ mortarRain:3, summonScale:0.08 } }, s61:{ tag:'饱和轰炸', d:'4发焦土重炮+异常核爆引燃全域', fx:{ mortarRain:4, detonate:true, shieldBreakMult:1.60 } } },
   combo_thermite_blades:  { d30:+0.04, c30:-0.04, d31:+0.08, c31:-0.02, d60:+0.06, c60:-0.04, d61:+0.08, c61:-0.04, d90:+0.10, c90:-0.04, d91:+0.12, c91:-0.02, s31:{ tag:'铝热剑幕', d:'双环烈焰剑斩+灼烧火域', fx:{ slashNova:{ r:280, st:'burn', mult:1.30 }, fireZone:true } }, s61:{ tag:'熔刃破甲', d:'铝热火环×1.45并消耗灼烧提前核爆结算', fx:{ flameRing:{ r:270, mult:1.45 }, statusConsume:true, armorIgnore:0.42 } } },
-  combo_venom_blood:      { d30:+0.06, c30:-0.04, d31:+0.08, c31:-0.02, d60:+0.08, c60:-0.04, d61:+0.06, c61:-0.04, d90:+0.10, c90:-0.04, d91:+0.12, c91:-0.02, s31:{ tag:'腐血虹吸', d:'280px血毒虹吸回7%血并铺3片酸池', fx:{ vampDrain:{ r:280, healPct:0.07, shdPct:0.06 }, acidPools:3 } }, s61:{ tag:'血疫斩杀', d:'消耗40%毒血层数结算核爆并斩杀残血', fx:{ statusConsume:true, reaper:true, lowHpScale:0.40 } } },
+  combo_venom_blood:      { d30:+0.06, c30:-0.04, d31:+0.08, c31:-0.02, d60:+0.08, c60:-0.04, d61:+0.06, c61:-0.04, d90:+0.10, c90:-0.04, d91:+0.12, c91:-0.02, s31:{ tag:'圣盾腐酸', d:'280px圣盾毒震回10%盾并铺3片酸池', fx:{ shieldMatrix:{ shdPct:0.10, clearRad:240 }, acidPools:3 } }, s61:{ tag:'剧毒壁垒', d:'消耗40%毒层结算核爆并清260px敌弹', fx:{ statusConsume:true, shieldMatrix:{ shdPct:0.14, clearRad:260 } } } },
   combo_frost_venom:      { d30:-0.05, c30:-0.06, d31:+0.04, c31:-0.04, d60:-0.04, c60:-0.06, d61:+0.04, c61:-0.05, d90:-0.06, c90:-0.06, d91:+0.06, c91:-0.05, s31:{ tag:'冻疫脆化', d:'极寒碎冰260px真伤并铺3片腐酸池', fx:{ shatterPulse:260, acidPools:3 } }, s61:{ tag:'冰毒裂变', d:'时间停滞冻结+每异常种+14%增伤并引爆', fx:{ timeSlow:true, statusScale:0.14, detonate:true } } },
   combo_chakram_venom:    { d30:-0.04, c30:-0.08, d31:+0.06, c31:-0.06, d60:-0.04, c60:-0.08, d61:+0.04, c61:-0.06, d90:-0.04, c90:-0.08, d91:+0.08, c91:-0.06, s31:{ tag:'毒轮弹射', d:'放出6枚穿透剧毒星轮+移动充能×1.32', fx:{ chakramBurst:6, moveCharge:true } }, s61:{ tag:'相位毒爆', d:'2层相位闪避+消耗毒层引爆全场', fx:{ phaseDodge:2, statusConsume:true, chakramBurst:5 } } },
   combo_cryo_nanite:      { d30:+0.04, c30:-0.05, d31:-0.04, c31:-0.06, d60:+0.05, c60:-0.05, d61:+0.06, c61:-0.05, d90:+0.08, c90:-0.04, d91:+0.06, c91:-0.05, s31:{ tag:'冰蚀灰蛊', d:'300px冻结碎冰并令炮台同步涂毒', fx:{ shatterPulse:300, summonSync:1 } }, s61:{ tag:'低温蚀甲', d:'时空缓滞定身+无视48%护甲+异常核爆', fx:{ timeSlow:true, armorIgnore:0.48, statusConsume:true } } },
-  combo_nanite_ion:       { d30:+0.10, c30:+0.05, d31:+0.08, c31:+0.04, d60:+0.12, c60:+0.04, d61:+0.12, c61:+0.04, d90:+0.16, c90:+0.06, d91:+0.14, c91:+0.04, s31:{ tag:'离子蚀柱', d:'召唤3道天基离子光柱并铺腐酸池', fx:{ ionPillars:3, acidPools:3 } }, s61:{ tag:'轨道净蚀', d:'4道天基光柱破盾×1.85并结算毒层', fx:{ ionPillars:4, shieldBreakMult:1.85, statusConsume:true } } },
+  combo_nanite_ion:       { d30:+0.10, c30:+0.05, d31:+0.08, c31:+0.04, d60:+0.12, c60:+0.04, d61:+0.12, c61:+0.04, d90:+0.16, c90:+0.06, d91:+0.14, c91:+0.04, s31:{ tag:'奇点蚀柱', d:'召唤3道奇点裂解柱并铺腐酸池', fx:{ ionPillars:3, acidPools:3 } }, s61:{ tag:'裂解净蚀', d:'4道裂解柱破盾×1.85并结算毒层', fx:{ ionPillars:4, shieldBreakMult:1.85, statusConsume:true } } },
   combo_tesla_venom:      { d30:+0.02, c30:-0.06, d31:+0.08, c31:-0.04, d60:+0.04, c60:-0.06, d61:+0.08, c61:-0.04, d90:+0.06, c90:-0.06, d91:+0.10, c91:-0.04, s31:{ tag:'高压毒链', d:'8链高压雷电触发全图腐酸池', fx:{ chain:8, acidPools:3 } }, s61:{ tag:'电磁毒裂', d:'9链雷电+异常核裂变结算+三维共鸣波', fx:{ chain:9, statusConsume:true, triWave:true } } },
   combo_rail_storm:       { d30:+0.06, c30:-0.04, d31:+0.08, c31:+0.04, d60:+0.08, c60:-0.04, d61:+0.10, c61:+0.02, d90:+0.14, c90:-0.02, d91:+0.12, c91:+0.04, s31:{ tag:'磁轨雷穿', d:'3道穿透磁轨炮+暴击率+18%', fx:{ railSalvo:3, critRateBonus:18, ignoreFront:true } }, s61:{ tag:'穿甲磁暴', d:'4道磁轨齐射+无视50%护甲+7链雷电', fx:{ railSalvo:4, armorIgnore:0.50, chain:7 } } },
   combo_arc_turret:       { d30:-0.04, c30:-0.06, d31:+0.04, c31:-0.04, d60:-0.04, c60:-0.06, d61:+0.04, c61:-0.06, d90:-0.04, c90:-0.06, d91:+0.06, c91:-0.05, s31:{ tag:'炮阵弧网', d:'重置炮台并令所有炮台齐发协同弹', fx:{ turretReset:true, summonSync:1, chain:6 } }, s61:{ tag:'天网超导', d:'按炮台数+10%/座增伤+全队超频2.6s', fx:{ summonScale:0.10, overclockTeam:2.6, chain:8 } } },
-  combo_tesla_cryo:       { d30:-0.08, c30:-0.08, d31:+0.04, c31:-0.06, d60:-0.06, c60:-0.08, d61:+0.02, c61:-0.08, d90:-0.08, c90:-0.08, d91:+0.04, c91:-0.06, s31:{ tag:'永冬雷暴', d:'极寒碎冰280px+7链超导雷高频连闪', fx:{ shatterPulse:280, chain:7 } }, s61:{ tag:'超导核闪', d:'全屏时间缓滞+9链感电+异常引爆', fx:{ timeSlow:true, chain:9, detonate:true } } },
+  combo_tesla_cryo:       { d30:-0.08, c30:-0.08, d31:+0.04, c31:-0.06, d60:-0.06, c60:-0.08, d61:+0.02, c61:-0.08, d90:-0.08, c90:-0.08, d91:+0.04, c91:-0.06, s31:{ tag:'永冬圣盾', d:'极寒碎冰280px+圣盾清260px敌弹回14%盾', fx:{ shatterPulse:280, shieldMatrix:{ shdPct:0.14, clearRad:260 } } }, s61:{ tag:'绝对冰壁', d:'全屏时间缓滞+极寒碎冰+护盾反震引爆', fx:{ timeSlow:true, shatterPulse:300, detonate:true } } },
   combo_lance_frost:      { d30:+0.08, c30:-0.04, d31:+0.06, c31:-0.04, d60:+0.10, c60:-0.04, d61:+0.10, c61:-0.02, d90:+0.14, c90:-0.04, d91:+0.10, c91:-0.02, s31:{ tag:'穿星冰枪', d:'锁定最高血目标弱点冰穿×1.40+冲刺重置', fx:{ bossMark:1.40, dashReset:true } }, s61:{ tag:'绝对穿刺', d:'破盾×1.80+碎冰300px+多暴增伤×1.30', fx:{ shieldBreakMult:1.80, shatterPulse:300, multiCritBonus:1.30 } } },
   combo_tesla_ion:        { d30:+0.14, c30:+0.08, d31:+0.10, c31:+0.06, d60:+0.16, c60:+0.08, d61:+0.16, c61:+0.06, d90:+0.22, c90:+0.08, d91:+0.18, c91:+0.06, s31:{ tag:'天基雷柱', d:'3道天基光柱劈落+6链高压电弧', fx:{ ionPillars:3, chain:6 } }, s61:{ tag:'雷神裁决', d:'4道天基光柱+破盾×1.95+无视45%护甲', fx:{ ionPillars:4, shieldBreakMult:1.95, armorIgnore:0.45 } } },
   combo_tesla_scythe:     { d30:+0.06, c30:-0.05, d31:+0.08, c31:-0.04, d60:+0.08, c60:-0.05, d61:+0.10, c61:-0.04, d90:+0.12, c90:-0.04, d91:+0.14, c91:-0.04, s31:{ tag:'雷镰收割', d:'1.35×裂空雷斩+击杀叠伤杀意波', fx:{ slashNova:{ r:290, st:'shock', mult:1.35 }, killRamp:true } }, s61:{ tag:'死神磁斩', d:'斩杀残血目标+1.50×裂空斩+8链雷', fx:{ reaper:true, slashNova:{ r:310, st:'bleed', mult:1.50 }, chain:8 } } },
@@ -7344,6 +7344,9 @@ function recalcPlayerStats() {
     + (p.relics.swarmOverlord ? 0.65 : 0) + (s.pCombos.has('pc_mech_overlord') ? 0.45 : 0)
     + (_sumSetTier >= 4 ? 0.85 : (_sumSetTier >= 2 ? 0.40 : 0));
   s.summonInvest = Math.min(2.6, 2.6 * (_rawSumInv / (_rawSumInv + 1.4)));
+  // 预缓存异常持续倍率与层数上限加成（消除 applyStatus 高频热路径每击重复 diminishSum 与 Set.has）
+  s._baseStatusDurMult = (0.5 + 0.5 * (s.debuffPow || 1)) * (s.uniques.has('u_omni') ? 1.6 : 1) * (s.traits.en1 ? 1.3 : 1) * (s.rCombos.has('rc_void_plague') ? 1.35 : 1);
+  s._statusCapBonus = Math.round(diminishSum((pc && pc.p_status_cap) || 0, 2, 0.72)) + ((s.setCounts.crimson_inferno || 0) >= 6 ? 3 : 0) + ((s.setCounts.plague_catalyst || 0) >= 6 ? 3 : 0) + (s.rCombos.has('rc_void_plague') ? 4 : 0) + (s.traits.en4 ? 2 : 0) + Math.max(0, (s.enTier || 1) - 2) * 2;
 
   let _sdm = 1, _ssm = 1, _hasSet6 = false, _maxSetTier = 0;
   const _statusSets = { entropy_fission: 1, frost_superconduct: 1, plague_catalyst: 1, scorched_earth: 1, crimson_inferno: 1, thunder_chain: 1, spacetime_gravity: 1 };
@@ -7774,10 +7777,10 @@ function emitTrigger(hook, ctxData = {}) {
       spawnBlackHole(p.x, p.y, 125 * s.aoeMult, 2.8, 22 * s.dmgMult, '时空套·奇点');
     }
     if (s.uniques.has('u_chrono')) p.chronoBuff = 2.5;
-    if (s.traits.ag2) { p.dashAsBuff = 2.0; p.invuln = Math.max(p.invuln, 0.55); recalcPlayerStats(); }
-    if (s.uniques.has('u_sanctuary')) { p.sanctuaryTimer = 3.0 * (s.buffDur || 1); recalcPlayerStats(); }
+    if (s.traits.ag2) { p.dashAsBuff = 2.0; p.invuln = Math.max(p.invuln, 0.55); state._statsDirty = true; }
+    if (s.uniques.has('u_sanctuary')) { p.sanctuaryTimer = 3.0 * (s.buffDur || 1); state._statsDirty = true; }
     if (s.uniques.has('u_phoenix_eng')) healPlayer(s.maxHp * 0.10);
-    if (s.pCombos.has('pc_time_dilation')) { p.timeDilBuff = 2.5; recalcPlayerStats(); }
+    if (s.pCombos.has('pc_time_dilation')) { p.timeDilBuff = 2.5; state._statsDirty = true; }
     if (p.passives.dashShield) {
       if (!p.relics.speedDemon) {
         const baseShd = s.pCombos.has('pc_adapt_guardian') ? Math.max(80, Math.round(s.maxShield * 0.28)) : Math.max(50, Math.round(s.maxShield * 0.20));
@@ -8678,9 +8681,21 @@ function applyStatus(enemy, type, stacks = 1, opts = null) {
   state._statusDepth = (state._statusDepth || 0) + 1;
   try {
   const p = state.player;
-  const _debuffDurMult = 0.5 + 0.5 * (p.stats.debuffPow || 1); // 异常效能同步延长异常持续时间（1.0x~1.5x）
-  const durMult = _debuffDurMult * (p.stats.uniques.has('u_omni') ? 1.6 : 1) * (p.stats.traits.en1 ? 1.3 : 1) * (p.stats.rCombos.has('rc_void_plague') ? 1.35 : 1) * (type === 'sunder' && p.passives.armorShred ? 1.4 : 1);
-  const maxCap = cfg.maxStacks + Math.round(diminishSum((p.passiveCounts && p.passiveCounts.p_status_cap) || 0, 2, 0.72)) + ((p.stats.setCounts.crimson_inferno || 0) >= 6 ? 3 : 0) + ((p.stats.setCounts.plague_catalyst || 0) >= 6 ? 3 : 0) + (p.stats.rCombos.has('rc_void_plague') ? 4 : 0) + (p.stats.traits.en4 ? 2 : 0) + Math.max(0, (p.stats.enTier || 1) - 2) * 2;
+  const _s = p.stats;
+  const durMult = (_s._baseStatusDurMult || (0.5 + 0.5 * (_s.debuffPow || 1))) * (type === 'sunder' && p.passives.armorShred ? 1.4 : 1);
+  const maxCap = cfg.maxStacks + (_s._statusCapBonus || 0);
+  // 高频满层快速剪枝：已满层且剩余时长>65%且反应/套装引爆均在冷却中，直接跳过重复写入与后续分支扫描
+  const _curSt = enemy.status[type] || 0;
+  if (_curSt >= maxCap && (enemy._reactCd || 0) > 0) {
+    const _curT = (enemy.statusTimers && enemy.statusTimers[type]) || 0;
+    if (_curT > cfg.duration * durMult * 0.65) {
+      const _cdBusy = (type === 'burn') ? ((enemy._seCd || 0) > state.time)
+        : (type === 'poison' || type === 'bleed') ? ((enemy._pcCd || 0) > state.time)
+        : (type === 'freeze') ? ((enemy._shatterCd || 0) > state.time)
+        : true;
+      if (_cdBusy) return;
+    }
+  }
   if (hasEnemySkill(enemy, 'spell_shield') && (enemy._spellShdReady || (enemy._spellShdCd || 0) <= state.time)) {
     enemy._spellShdReady = false;
     enemy._spellShdCd = state.time + 8.0;
@@ -8727,7 +8742,7 @@ function applyStatus(enemy, type, stacks = 1, opts = null) {
       applyStatus(_nb, 'shock', 1);
     }
   }
-  if (!(opts && opts.noReact)) triggerElementalReaction(enemy, type);
+  if (!(opts && opts.noReact) && (enemy._reactCd || 0) <= 0 && (enemy.isBoss || enemy.isNeutralZoneBoss || (state._frameReactCnt || 0) < (W <= 780 ? 10 : 12))) triggerElementalReaction(enemy, type);
   if (enemy.dead) return;
 
   const freezeTrig = (p.stats.setCounts.frost_superconduct || 0) >= 2 ? Math.max(3, cfg.maxStacks - 1) : cfg.maxStacks;
@@ -11288,10 +11303,9 @@ function updateCombos(dt) {
           aoeDamage(tgt.x, tgt.y, 180 * s.aoeMult, 56 * dm, src, cb.color, stKey, 3);
         } else if (cb.id === 'combo_venom_blood') {
           const _vbAim = getAimAngle();
-          state.zones.push({ kind: 'slash', style: 'blood', followPlayer: true, x: p.x, y: p.y, r: clampAoeRad(235 * s.aoeMult), ang: _vbAim, color: '#ff4d6d', life: 0.60, maxLife: 0.60, sweepDir: 1 });
-          state.zones.push({ kind: 'slash', style: 'blood', followPlayer: true, x: p.x, y: p.y, r: clampAoeRad(235 * s.aoeMult), ang: _vbAim + Math.PI * 0.5, color: '#8be87a', life: 0.60, maxLife: 0.60, sweepDir: -1 });
-          aoeDamage(p.x, p.y, 235 * s.aoeMult, 72 * dm, src, '#ff4d6d', 'bleed', 3);
-          for (const e of state.enemies) if (!e.dead && dist(p.x, p.y, e.x, e.y) <= 235 * s.aoeMult) applyStatus(e, 'poison', 3);
+          state.zones.push({ kind: 'ring', x: p.x, y: p.y, r: clampAoeRad(235 * s.aoeMult), color: '#6ef3c5', life: 0.48, maxLife: 0.48 });
+          aoeDamage(p.x, p.y, 235 * s.aoeMult, 72 * dm, src, '#6ef3c5', 'poison', 3);
+          for (const e of state.enemies) if (!e.dead && dist(p.x, p.y, e.x, e.y) <= 235 * s.aoeMult) applyStatus(e, 'sunder', 3);
           if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.max(40, Math.round(s.maxShield * 0.12)));
         } else if (cb.id === 'combo_saw_plasma') {
           aoeDamage(p.x, p.y, 220 * s.aoeMult, 54 * dm, src, '#ffd56b', 'sunder', 2);
@@ -14449,7 +14463,8 @@ function updateSpawner(dt) {
   const _stageTime = Math.max(0, state.time - (state.stageStartTime || 0));
   // 开局刷怪数量与刷新速度减半（平滑过渡，彻底告别开局瞬间怪海）
   const earlyRamp = (state.stage === 1 && _stageTime < 28) ? clamp(0.16 + (_stageTime / 28) * 0.34, 0.16, 0.50) : (state.stage <= 2 ? 0.65 : 1.0);
-  const mobCap = (W < 640 ? 140 : 200);
+  const _baseMobCap = (W < 640 ? 96 : 128);
+  const mobCap = ((state._perf?.fps || 60) < 42) ? Math.round(_baseMobCap * 0.72) : _baseMobCap;
   const maxEnemies = Math.min(mobCap, Math.round((64 + Math.min(136, state.stage * 14)) * earlyRamp));
 
   // 辅助：严格从四边非四大障碍区域（北/南/西/东翼走廊）选点刷新，绝不刷入四大障碍区
@@ -14871,7 +14886,10 @@ const ART_ENGINE = (() => {
     if (!zoneFloorPatterns[zoneId]) {
       const im = imgs['floor_' + zoneId];
       if (im && im.complete && im.naturalWidth > 0) {
-        try { zoneFloorPatterns[zoneId] = ctx.createPattern(im, 'repeat'); } catch { zoneFloorPatterns[zoneId] = null; }
+        try {
+          const _bakedTile = bakeBitmap(im, 256, 256);
+          zoneFloorPatterns[zoneId] = ctx.createPattern(_bakedTile || im, 'repeat');
+        } catch { zoneFloorPatterns[zoneId] = null; }
       }
     }
     return zoneFloorPatterns[zoneId] || null;
@@ -16434,30 +16452,30 @@ function render() {
         const sz = e.r * 6.225;
         const _fw = sz * ((fSpr.width || fSpr.naturalWidth || 128) / Math.max(1, fSpr.height || fSpr.naturalHeight || 128));
         const _footY = e.y + sz * 0.36;
-        if (_eCntAll <= 85) {
+        if (_eCntAll <= 45) {
           ctx.fillStyle = 'rgba(0, 0, 0, 0.26)';
           ctx.fillRect(e.x - e.r * 0.85, _footY - 4, e.r * 1.7, e.r * 0.38);
         }
-        if (e.shield > 0 && _eCntAll <= 90) {
+        if (e.shield > 0 && _eCntAll <= 45) {
           ctx.strokeStyle = 'rgba(125, 211, 252, 0.78)'; ctx.lineWidth = 1.6;
           ctx.beginPath(); ctx.ellipse(e.x, _footY - 2, e.r * 1.44, e.r * 0.54, 0, 0, Math.PI * 2); ctx.stroke();
         }
-        if ((e.status.void || 0) > 0 && _eCntAll <= 60) {
+        if ((e.status.void || 0) > 0 && _eCntAll <= 36) {
           ctx.strokeStyle = 'rgba(196, 149, 255, 0.72)'; ctx.lineWidth = 1.5;
           ctx.beginPath(); ctx.ellipse(e.x, _footY - 2, e.r * 1.32, e.r * 0.48, 0, 0, Math.PI * 2); ctx.stroke();
         }
         ctx.drawImage(fSpr, e.x - _fw * 0.5, _footY - sz, _fw, sz);
         if (e.hitFlash > 0 && state.time >= (e._flashNextAt || 0)) { e._flashShowUntil = state.time + 0.065; e._flashNextAt = state.time + 0.26; }
-        if (_eCntAll <= 100 && state.time < (e._flashShowUntil || 0)) {
+        if (_eCntAll <= 55 && state.time < (e._flashShowUntil || 0)) {
           const hitC = ART_ENGINE.getHit(_fastKey, e._faceDir < 0);
           if (hitC) { ctx.globalAlpha = 0.50; ctx.drawImage(hitC, e.x - _fw * 0.5, _footY - sz, _fw, sz); ctx.globalAlpha = 1; }
         }
-        if (e.frozenTime > 0 && _eCntAll <= 75) {
+        if (e.frozenTime > 0 && _eCntAll <= 40) {
           ctx.fillStyle = 'rgba(125, 232, 255, 0.22)'; ctx.strokeStyle = 'rgba(186, 245, 255, 0.80)'; ctx.lineWidth = 1.5;
           ctx.beginPath(); ctx.ellipse(e.x, _footY - 2, e.r * 1.40, e.r * 0.50, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         }
         const fTopY = e.y - sz * 0.66 - 8;
-        if ((e.hp < e.maxHp || e.shield > 0) && _mobHpDrawn < 60) {
+        if ((e.hp < e.maxHp || e.shield > 0) && _mobHpDrawn < 36) {
           _mobHpDrawn++;
           const bw = Math.max(26, e.r * 2.2);
           const bx0 = e.x - bw * 0.5;
@@ -16788,9 +16806,9 @@ function render() {
       if (e.shield > 0) {
         _eShdBar.push(bx0, hpTopY - 2.6, bw * clamp(e.shield / Math.max(1, e.maxShield || e.maxHp * 0.35), 0, 1));
       }
-      drawEnemyArmorBadge(ctx, e, hpTopY, false);
+      drawEnemyArmorBadge(ctx, e, hpTopY, !e.isBoss && _eCntAll > 28);
     }
-    const _hasTopLabel = (e.isElite || e.isChallenge || e.isNeutralZoneBoss) && !e.isBoss;
+    const _hasTopLabel = (e.isChallenge || e.isNeutralZoneBoss || (e.isElite && _eCntAll <= 50)) && !e.isBoss;
     if (_hasTopLabel) {
       ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
       let lbl = '';
@@ -16819,7 +16837,7 @@ function render() {
       const cy = hpTopY - (_hasTopLabel ? 21 : 9);
       ctx.beginPath(); ctx.moveTo(e.x, cy - 4.5); ctx.lineTo(e.x + 4.5, cy); ctx.lineTo(e.x, cy + 4.5); ctx.lineTo(e.x - 4.5, cy); ctx.closePath(); ctx.fill();
     }
-    if (e.isBoss || e.isElite || state.enemies.length <= 80) {
+    if (e.isBoss || (e.isElite && _eCntAll <= 55) || _eCntAll <= 36) {
       let dotX = e.x - 16;
       for (let di = 0; di < _ENEMY_DOT_KEYS.length; di++) { const st = _ENEMY_DOT_KEYS[di];
         if (e.status[st] > 0) {
@@ -17199,34 +17217,41 @@ function render() {
         ctx.drawImage(_ckSpr, -sz * 0.5, -sz * 0.5, sz, sz);
         ctx.restore();
       } else {
-      // 相位星轮：高速自旋四刃月牙能量星轮 + 相位外环 + 炽白核心
+      // 相位星轮：离屏预烘焙四刃星轮贴图（消除每轮 11 次贝塞尔路径与 5 次矩阵旋转）
       const rad = Math.max(15, pr.r * 2.15);
       const spin = state.time * 22 + pr.x * 0.03;
-      ctx.save();
-      ctx.translate(pr.x, pr.y);
-      // 柔和尾迹光弧
-      const mvAng = Math.atan2(pr.vy || 0, pr.vx || 1);
-      ctx.strokeStyle = pr.color + '66'; ctx.lineWidth = rad * 0.55; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-Math.cos(mvAng) * rad * 1.9, -Math.sin(mvAng) * rad * 1.9); ctx.stroke();
-      ctx.rotate(spin);
-      // 外层相位光晕与能量环
-      ctx.fillStyle = pr.color + '33'; ctx.beginPath(); ctx.arc(0, 0, rad * 1.18, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = pr.color; ctx.lineWidth = 2.6;
-      ctx.beginPath(); ctx.arc(0, 0, rad * 0.88, 0, Math.PI * 2); ctx.stroke();
-      // 四枚弯曲星轮光刃
-      for (let b = 0; b < 4; b++) {
-        ctx.rotate(Math.PI * 0.5);
-        ctx.fillStyle = pr.color;
-        ctx.beginPath();
-        ctx.moveTo(rad * 0.25, -rad * 0.18);
-        ctx.quadraticCurveTo(rad * 0.95, -rad * 0.55, rad * 1.28, rad * 0.08);
-        ctx.quadraticCurveTo(rad * 0.72, rad * 0.18, rad * 0.25, rad * 0.18);
-        ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.moveTo(rad * 0.35, -rad * 0.14); ctx.quadraticCurveTo(rad * 0.92, -rad * 0.45, rad * 1.24, rad * 0.06); ctx.stroke();
+      const _ckCol = pr.color || '#c77dff';
+      const _ckCache = window._chakramSprCache || (window._chakramSprCache = Object.create(null));
+      let _ckSpr = _ckCache[_ckCol];
+      if (!_ckSpr) {
+        const _cs = 72, _cc = document.createElement('canvas');
+        _cc.width = _cs; _cc.height = _cs;
+        const _cg = _cc.getContext('2d'), _cr = 26;
+        _cg.translate(_cs * 0.5, _cs * 0.5);
+        _cg.fillStyle = _ckCol + '33'; _cg.beginPath(); _cg.arc(0, 0, _cr * 1.18, 0, Math.PI * 2); _cg.fill();
+        _cg.strokeStyle = _ckCol; _cg.lineWidth = 2.6; _cg.beginPath(); _cg.arc(0, 0, _cr * 0.88, 0, Math.PI * 2); _cg.stroke();
+        for (let b = 0; b < 4; b++) {
+          _cg.rotate(Math.PI * 0.5);
+          _cg.fillStyle = _ckCol; _cg.beginPath();
+          _cg.moveTo(_cr * 0.25, -_cr * 0.18); _cg.quadraticCurveTo(_cr * 0.95, -_cr * 0.55, _cr * 1.28, _cr * 0.08);
+          _cg.quadraticCurveTo(_cr * 0.72, _cr * 0.18, _cr * 0.25, _cr * 0.18); _cg.closePath(); _cg.fill();
+          _cg.strokeStyle = '#ffffff'; _cg.lineWidth = 1.6;
+          _cg.beginPath(); _cg.moveTo(_cr * 0.35, -_cr * 0.14); _cg.quadraticCurveTo(_cr * 0.92, -_cr * 0.45, _cr * 1.24, _cr * 0.06); _cg.stroke();
+        }
+        _cg.fillStyle = '#ffffff'; _cg.beginPath(); _cg.arc(0, 0, _cr * 0.30, 0, Math.PI * 2); _cg.fill();
+        _ckSpr = _ckCache[_ckCol] = _cc;
       }
-      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, rad * 0.30, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
+      const _ckSz = rad * 2.75;
+      if (_bmPr) {
+        const ca = Math.cos(spin), sa = Math.sin(spin);
+        ctx.setTransform(_bmPr.a * ca, _bmPr.a * sa, -_bmPr.d * sa, _bmPr.d * ca, _bmPr.a * pr.x + _bmPr.e, _bmPr.d * pr.y + _bmPr.f);
+        ctx.drawImage(_ckSpr, -_ckSz * 0.5, -_ckSz * 0.5, _ckSz, _ckSz);
+        ctx.setTransform(_bmPr.a, _bmPr.b, _bmPr.c, _bmPr.d, _bmPr.e, _bmPr.f);
+      } else {
+        ctx.save(); ctx.translate(pr.x, pr.y); ctx.rotate(spin);
+        ctx.drawImage(_ckSpr, -_ckSz * 0.5, -_ckSz * 0.5, _ckSz, _ckSz);
+        ctx.restore();
+      }
       }
     } else if (pr.vfx === 'lance') {
       const _lnSpr = ART_ENGINE.get('vfx_p_chrono_lance');
@@ -18360,7 +18385,7 @@ function updatePlayer(dt) {
   if (p.stats.rCombos.has('rc_immortal_cannon') && !p.relics.speedDemon) p.shield = Math.min(p.stats.maxShield, p.shield + Math.max(16, p.stats.maxShield * 0.045) * dt);
   if (p.timeDilBuff > 0) { p.timeDilBuff -= dt; if (p.timeDilBuff <= 0) state._statsDirty = true; }
   if (p.immortalDrTimer > 0) { p.immortalDrTimer -= dt; if (p.immortalDrTimer <= 0) state._statsDirty = true; }
-  if (state._statsDirty && (state.time - (state._lastStatFlush || 0)) >= 0.15) { state._statsDirty = false; state._lastStatFlush = state.time; recalcPlayerStats(); }
+  if (state._statsDirty && (state.time - (state._lastStatFlush || 0)) >= 0.12) { state._statsDirty = false; state._lastStatFlush = state.time; recalcPlayerStats(); }
   if (state.projectiles.length > 220) state.projectiles.splice(0, state.projectiles.length - 220);
   if (state.enemyBullets.length > 150) state.enemyBullets.splice(0, state.enemyBullets.length - 150);
   if (state.beams.length > 55) state.beams.splice(0, state.beams.length - 55);
@@ -18771,12 +18796,12 @@ function updatePlayer(dt) {
       p.standDecay = Math.max(0, (p.standDecay || 0) - dt);
       if (p.standDecay <= 0) p.standStillStacks = 0;
     }
-    if (Math.floor(p.standStillStacks || 0) !== prevInt || ((p.standStillStacks || 0) >= 0.8) !== prevOs) recalcPlayerStats();
+    if (Math.floor(p.standStillStacks || 0) !== prevInt || ((p.standStillStacks || 0) >= 0.8) !== prevOs) state._statsDirty = true;
   }
 
   if (p.stats.uniques.has('u_status_cdr')) {
     p.entropyTick = (p.entropyTick || 0) - dt;
-    if (p.entropyTick <= 0) { p.entropyTick = 0.4; recalcPlayerStats(); }
+    if (p.entropyTick <= 0) { p.entropyTick = 0.4; state._statsDirty = true; }
   }
 
   const dashMult = p.dashActive > 0 ? 3.2 : 1;
@@ -19122,10 +19147,10 @@ function gameLoop(ts) {
       state._autoSaveCd = (state._autoSaveCd || 20) - rawDt;
       if (state._autoSaveCd <= 0) {
         const _curLoad = (state._perf?.logicMs || 0) + (state._perf?.renderMs || 0);
-        if (_curLoad > 14) { state._autoSaveCd = 3; }
+        if (_curLoad > 10) { state._autoSaveCd = 4; }
         else { state._autoSaveCd = 20; if (typeof requestIdleCallback === 'function') requestIdleCallback(() => saveRunState(), { timeout: 1500 }); else saveRunState(); }
       }
-      const _pCap = W <= 780 ? 120 : 160, _ebCap = W <= 780 ? 84 : 100, _bmCap = W <= 780 ? 72 : 128;
+      const _pCap = W <= 780 ? 96 : 128, _ebCap = W <= 780 ? 72 : 90, _bmCap = W <= 780 ? 56 : 96;
       if (state.projectiles.length > _pCap) state.projectiles.splice(0, state.projectiles.length - _pCap);
       if (state.enemyBullets.length > _ebCap) state.enemyBullets.splice(0, state.enemyBullets.length - _ebCap);
       if (state.beams.length > _bmCap) state.beams.splice(0, state.beams.length - _bmCap);
@@ -19190,7 +19215,7 @@ function gameLoop(ts) {
       if (state.projectiles.length > _pCap) state.projectiles.splice(0, state.projectiles.length - _pCap);
       if (state.enemyBullets.length > _ebCap) state.enemyBullets.splice(0, state.enemyBullets.length - _ebCap);
       if (state.beams.length > _bmCap) state.beams.splice(0, state.beams.length - _bmCap);
-      const _zCap = W <= 780 ? 26 : 34;
+      const _zCap = W <= 780 ? 20 : 26;
       if (state.zones.length > _zCap) {
         const keepZ = [];
         const _isPrioZ = (z) => z.kind === 'blackhole' || z.kind === 'enemy_fire' || z.kind === 'enemy_flame_jet' || z.kind === 'prism_crystal' || z.kind === 'slash' || z.kind === 'boss_burst' || z.kind === 'boss_pull_nova' || z.kind === 'enemy_nova_warn' || z.kind === 'combo_ribbon' || z.kind === 'crit_cross' || z.kind === 'shield_shatter' || z.kind === 'set_activate' || z.kind === 'flame_jet' || !!z.rxKind;
@@ -19204,8 +19229,8 @@ function gameLoop(ts) {
         }
         state.zones = keepZ.reverse();
       }
-      const _ptCap = W <= 780 ? 36 : 64;
-      const _txCap = W <= 780 ? 16 : 26;
+      const _ptCap = W <= 780 ? 32 : 52;
+      const _txCap = W <= 780 ? 14 : 22;
       if (state.particles.length > _ptCap) state.particles.splice(0, state.particles.length - _ptCap);
       if (state.texts.length > _txCap) state.texts.splice(0, state.texts.length - _txCap);
       const _perfLMs = performance.now() - _perfL0;
@@ -19262,7 +19287,7 @@ function gameLoop(ts) {
           Telemetry.reportFpsAnomaly('frame_hitch', pm);
         }
       }
-      const _minDynDpr = W <= 780 ? 0.72 : 0.75;
+      const _minDynDpr = 0.68;
       if (pm.fps < 44 && _dynDprScale > _minDynDpr) {
         _lowFpsSec += rawDt; _highFpsSec = 0;
         if (_lowFpsSec > 1.5) {
