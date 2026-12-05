@@ -104,7 +104,7 @@ function todayFile() {
 const _dailyBytesMap = new Map();
 let _appendChain = Promise.resolve();
 let _saveFileCount = -1;
-try { _saveFileCount = fs.readdirSync(SAVES_DIR).filter(f => f.endsWith('.json')).length; } catch { _saveFileCount = 0; }
+try { _saveFileCount = new Set(fs.readdirSync(SAVES_DIR).filter(f => (f.endsWith('.json.gz') || f.endsWith('.json')) && !/\.bak\d+\.json\.gz$/.test(f)).map(f => f.replace(/\.json(?:\.gz)?$/, ''))).size; } catch { _saveFileCount = 0; }
 
 function appendEvents(items) {
   const fp = todayFile();
