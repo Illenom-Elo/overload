@@ -2692,7 +2692,7 @@ const GAME_DATA = {
     // ② 冰雷超导反应流（2套）
     thunder_chain: {
       id: 'thunder_chain', name: '雷霆链套', color: '#7dd3fc',
-      p2: '2件：暴击附加感电，感电每层易伤提至+11%',
+      p2: '2件：暴击附加感电，感电每层易伤提至+8%',
       p4: '4件：暴击或[连锁]命中35%触发全屏雷链并减冲刺CD，冰雷反应伤+25%',
       p6: '6件：异常伤+45%、独立全伤大增；套装全屏天罚雷链必暴破甲并大幅增伤，命中冻结目标引爆雷霆碎冰爆+六件融合'
     },
@@ -12295,7 +12295,7 @@ function tryTriggerSetFusion(isBoss) {
     level: maxLv, stageFound: state.stage, mainStat, mainVal: Math.max(8, Math.round(maxMain * 1.35)), mainPct: maxMainPct,
     affixes: bestAffixes.slice((idx - 1) * 4, idx * 4).length ? bestAffixes.slice((idx - 1) * 4, idx * 4) : bestAffixes.slice(0, 4),
     set: setId, setWeight: 3, fused: true, lockedSlot: true,
-    uniqueId: _uniqPool[idx - 1] || null, uniqueDesc: `终极融合：锁死于扩展槽并独占3件【${setObj.name}】计数，双槽共鸣激活Ω融合强化（套装独立伤+45%、套装触发伤×2.15、全三围+20%、范围+25%）！`,
+    uniqueId: _uniqPool[idx - 1] || null, uniqueDesc: `终极融合：锁死于扩展槽并独占3件【${setObj.name}】计数，双槽共鸣激活Ω融合强化（套装独立伤+45%、套装触发伤×1.75、全三围+20%、范围+25%）！`,
     salvage: 0, price: 0
   });
   const _keptUniqs = new Set([_uniqPool[0], _uniqPool[1]].filter(Boolean));
@@ -20468,9 +20468,9 @@ function openNextLoot() {
     const cur = state.player.equip[targetSl];
     const activeSetsBar = Object.entries(state.player.stats.setCounts).map(([sid, cnt]) => {
       const st = GAME_DATA.SETS[sid];
-      const delta = (g.set === sid ? 1 : 0) - (cur && cur.set === sid ? 1 : 0);
-      const dStr = delta > 0 ? ' (+1)' : (delta < 0 ? ' (-1)' : '');
-      return `<span class="tag" data-tip="${st.p2} | ${st.p4} | ${st.p6}" style="color:${st.color};border-color:${st.color};">${st.name} ${cnt}/6${dStr}</span>`;
+      const delta = (g.set === sid ? (g.setWeight || 1) : 0) - (cur && cur.set === sid ? (cur.setWeight || 1) : 0);
+      const dStr = delta > 0 ? ` (+${delta})` : (delta < 0 ? ` (${delta})` : '');
+      return `<span class="tag" data-tip="${st.p2} | ${st.p4} | ${st.p6}" style="color:${st.color};border-color:${st.color};">${st.name} ${fmtSetCountBadge(sid, cnt, state.player.stats, 'frac')}${dStr}</span>`;
     }).join('') || '<span style="font-size:11px;color:var(--muted);">当前暂无套装件数</span>';
     const slotPickHtml = _compatLootSlots.length > 1
       ? `<div style="grid-column:1/-1;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:11px;color:var(--amber);font-weight:700;">装备目标槽位:</span>${_compatLootSlots.map(sl => `<button class="pill-opt loot-sl-btn ${sl.id === targetSl ? 'active' : ''}" data-sl="${sl.id}">${sl.name}${state.player.equip[sl.id] ? '' : '(空)'}</button>`).join('')}</div>`
@@ -21824,12 +21824,29 @@ function getActiveTriggersAndRelics() {
   return { triggers, uniques, relics };
 }
 
+function fmtSetCountBadge(sid, cnt, s, mode = 'short') {
+  const fused = !!(s && s.fusedSetId === sid);
+  const eff = Math.min(6, cnt || 0);
+  const over = Math.max(0, (cnt || 0) - 6);
+  if (mode === 'frac') {
+    if (fused) return `${eff}/6·Ω融合${over > 0 ? `(+${over}溢)` : ''}`;
+    return `${cnt}/6`;
+  }
+  if (mode === 'tag') {
+    if (fused) return `6件·Ω融合${over > 0 ? `(+${over})` : ''}`;
+    return cnt >= 6 ? '6件激活' : (cnt >= 4 ? '4件激活' : (cnt >= 2 ? '2件激活' : `${cnt}/6`));
+  }
+  // mode === 'short' (codex)
+  if (fused) return `Ω融合·6件${over > 0 ? `+${over}溢` : ''}`;
+  return `${cnt}件`;
+}
+
 function renderPauseBuildPanel() {
   const p = state.player, s = p.stats;
   const { triggers, uniques, relics } = getActiveTriggersAndRelics();
   const setsHtml = Object.entries(s.setCounts).map(([sid, cnt]) => {
     const st = GAME_DATA.SETS[sid];
-    const activeTxt = cnt >= 6 ? '6件激活' : (cnt >= 4 ? '4件激活' : (cnt >= 2 ? '2件激活' : `${cnt}/6`));
+    const activeTxt = fmtSetCountBadge(sid, cnt, s, 'tag');
     return `<span class="tag ${cnt >= 2 ? 'tag-purple' : ''}" data-tip="${st.p2} | ${st.p4} | ${st.p6}" style="border-color:${st.color};color:${cnt >= 2 ? '#fff' : st.color};">${st.name} ${activeTxt}</span>`;
   }).join('') || '<span style="font-size:11px;color:var(--muted);">暂无激活套装</span>';
 
@@ -22002,7 +22019,7 @@ function renderBuildHtml() {
   const { triggers, relics } = getActiveTriggersAndRelics();
   const setLines = Object.entries(s.setCounts).map(([sid, cnt]) => {
     const st = GAME_DATA.SETS[sid];
-    return `<div style="margin-bottom:6px;font-size:12px;"><b style="color:${st.color}">${st.name} (${cnt}/6)</b><br>
+    return `<div style="margin-bottom:6px;font-size:12px;"><b style="color:${st.color}">${st.name} (${fmtSetCountBadge(sid, cnt, s, 'frac')})</b><br>
       <span style="color:${cnt >= 2 ? '#6ef3c5' : '#6c80a0'}">${st.p2}</span><br>
       <span style="color:${cnt >= 4 ? '#6ef3c5' : '#6c80a0'}">${st.p4}</span><br><span style="color:${cnt >= 6 ? '#ffd56b' : '#6c80a0'}">${st.p6 || ''}</span></div>`;
   }).join('') || '<div style="font-size:12px;color:var(--muted);">暂未激活套装共鸣</div>';
@@ -22121,7 +22138,7 @@ function renderBuildHtml() {
 }
 
 
-window._codexState = window._codexState || { tab: 'weapon', cat: 'all', q: '', onlyActive: false };
+window._codexState = window._codexState || { tab: 'weapon', cat: 'all', q: '', onlyActive: false, wArch: 'all', wSet: 'all', wSt: 'all', wWep: 'all', wOwnedBoth: false };
 
 function renderCodexHtml() {
   const p = state.player, s = p.stats;
@@ -22159,7 +22176,7 @@ function renderCodexHtml() {
   if (cs.tab === 'weapon') catDefs = [['all','全部'],['proj','弹道·射线'],['thunder','雷电·连锁'],['cryo','冰霜·奇点'],['blast','烈焰·爆破'],['venom','剧毒·血镰'],['summon','召唤·光刃'],['planned',`⚡ 优先(${pWep.size})`],['banned',`✕ 屏蔽(${bWep.size})`]];
   else if (cs.tab === 'passive') catDefs = [['all','全部'],['dmg','输出·暴击'],['elem','元素·异常'],['surv','生存·护盾'],['util','召唤·资源'],['planned',`⚡ 优先(${pPas.size})`],['banned',`✕ 屏蔽(${bPas.size})`]];
   else if (cs.tab === 'relic') catDefs = [['all','全部'],['dmg','输出·暴击'],['elem','元素·范围'],['surv','生存·护盾'],['util','召唤·资源'],['planned',`⚡ 优先(${pRel.size})`],['banned',`✕ 屏蔽(${bRel.size})`]];
-  else if (cs.tab === 'mythic') catDefs = [['all','全部套装'], ...Object.values(GAME_DATA.SETS).map(st => [st.id, st.name]), ['planned',`已加保留(${kUniq.size})`]];
+  else if (cs.tab === 'mythic') catDefs = [['all','全部套装'], ...Object.values(GAME_DATA.SETS).map(st => [st.id, st.name]), ['planned',`已加保留(${kSets.size}套/${kUniq.size}件)`]];
   else if (cs.tab === 'rules') catDefs = [['all','全部反应(48)'], ['rx2','双异常反应(24)'], ['rx3','三异常三角共鸣(24)'], ...Object.values(GAME_DATA.STATUSES).map(st => [st.id, `含·${st.name}`])];
   else if (cs.tab === 'enemies') {
     const _esVals = Object.values(GAME_DATA.ENEMY_SKILLS);
@@ -22224,6 +22241,8 @@ function renderCodexHtml() {
       if (!mA && !mB) return null;
       return `<div class="mutex-pair-row">${renderWepCard(wa, !mA)}<div class="mutex-pair-mid" title="左右两把武器互斥，同局仅能选其一">⇄</div>${renderWepCard(wb, !mB)}</div>`;
     }).filter(Boolean);
+    const wArch = cs.wArch || 'all', wSet = cs.wSet || 'all', wSt = cs.wSt || 'all', wWep = cs.wWep || 'all', wOwnedBoth = !!cs.wOwnedBoth;
+    const ownedWSet = new Set([...Object.keys(p.weapons || {}), ...(p.fusedSourceWeapons ? [...p.fusedSourceWeapons] : [])]);
     const list = GAME_DATA.COMBO_SKILLS.filter(cb => {
       const act = activeWIds.has(cb.id);
       if (cs.onlyActive && !act) return false;
@@ -22231,13 +22250,60 @@ function renderCodexHtml() {
       if (cs.cat === 'planned' && !(planW.has(cb.id) || bothP)) return false;
       if (cs.cat === 'banned' && !(bWep.has(cb.req[0]) || bWep.has(cb.req[1]))) return false;
       if (!['all','planned','banned'].includes(cs.cat) && getWeaponComboCat(cb) !== cs.cat) return false;
+      const archId = getComboArchetype(cb.id);
+      if (wArch !== 'all' && archId !== wArch) return false;
+      const bSpec = COMBO_BOND_SPEC[cb.id];
+      if (wSet === '__keep__') {
+        if (!bSpec || (!kSets.has(bSpec.setId) && !(bSpec.altSetId && kSets.has(bSpec.altSetId)))) return false;
+      } else if (wSet === '__active__') {
+        const sc = s?.setCounts || {};
+        if (!bSpec || !((sc[bSpec.setId] || 0) >= 2 || s?.fusedSetId === bSpec.setId || (bSpec.altSetId && ((sc[bSpec.altSetId] || 0) >= 2 || s?.fusedSetId === bSpec.altSetId)))) return false;
+      } else if (wSet !== 'all') {
+        if (!bSpec || (bSpec.setId !== wSet && bSpec.altSetId !== wSet)) return false;
+      }
+      if (wSt !== 'all') {
+        const st1 = WEAPON_BRANCH_GENES[cb.req[0]]?.st, st2 = WEAPON_BRANCH_GENES[cb.req[1]]?.st;
+        const stNm = GAME_DATA.STATUSES?.[wSt]?.name || '';
+        if (st1 !== wSt && st2 !== wSt && !(stNm && (cb.desc || '').includes(stNm))) return false;
+      }
+      if (wWep !== 'all' && !cb.req.includes(wWep)) return false;
+      if (wOwnedBoth && !(act || (ownedWSet.has(cb.req[0]) && ownedWSet.has(cb.req[1])) || (p.fusedWeapons && p.fusedWeapons[cb.id]))) return false;
       const w1 = GAME_DATA.WEAPONS[cb.req[0]]?.name || '', w2 = GAME_DATA.WEAPONS[cb.req[1]]?.name || '';
-      return matchQ(cb.name + ' ' + cb.desc + ' ' + w1 + ' ' + w2);
+      const archNm = FUSION_ARCHETYPES[archId]?.short || '';
+      const setNm = bSpec?.setId ? (GAME_DATA.SETS?.[bSpec.setId]?.name || '') : '';
+      const pairNm = bSpec?.pairId ? (GAME_DATA.COMBO_SKILLS.find(x => x.id === bSpec.pairId)?.name || '') : '';
+      return matchQ(cb.name + ' ' + cb.desc + ' ' + w1 + ' ' + w2 + ' ' + archNm + ' ' + setNm + ' ' + pairNm);
     });
+    const hasWSubFlt = (wArch !== 'all' || wSet !== 'all' || wSt !== 'all' || wWep !== 'all' || wOwnedBoth);
+    const selStyle = 'background:rgba(10,16,32,0.92);color:#dce8ff;border:1px solid rgba(125,211,252,0.28);border-radius:6px;padding:3px 6px;font-size:10.5px;outline:none;';
+    const comboFilterBar = `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-bottom:8px;padding:6px 8px;border-radius:8px;background:rgba(10,16,30,0.65);border:1px solid rgba(255,213,107,0.22);">
+      <span style="font-size:10.5px;color:var(--amber);font-weight:700;">组合精筛:</span>
+      <select class="cx-w-arch" style="${selStyle}" title="按神器流派筛选">
+        <option value="all">全部流派(10)</option>
+        ${Object.entries(FUSION_ARCHETYPES).map(([k, v]) => `<option value="${k}" ${wArch === k ? 'selected' : ''}>${v.short}</option>`).join('')}
+      </select>
+      <select class="cx-w-set" style="${selStyle}" title="按关联反哺套装筛选">
+        <option value="all">全部关联套装(16)</option>
+        <option value="__keep__" ${wSet === '__keep__' ? 'selected' : ''}>★ 匹配已保留套装</option>
+        <option value="__active__" ${wSet === '__active__' ? 'selected' : ''}>✓ 匹配当前激活套装</option>
+        ${Object.values(GAME_DATA.SETS).map(st => `<option value="${st.id}" ${wSet === st.id ? 'selected' : ''}>${st.name}</option>`).join('')}
+      </select>
+      <select class="cx-w-st" style="${selStyle}" title="按核心异常状态筛选">
+        <option value="all">全部异常(8)</option>
+        ${Object.values(GAME_DATA.STATUSES).map(st => `<option value="${st.id}" ${wSt === st.id ? 'selected' : ''}>[${st.name}]</option>`).join('')}
+      </select>
+      <select class="cx-w-wep" style="${selStyle}" title="按包含的指定武器筛选">
+        <option value="all">含任意武器(24)</option>
+        ${Object.values(GAME_DATA.WEAPONS).map(w => `<option value="${w.id}" ${wWep === w.id ? 'selected' : ''}>${w.name}</option>`).join('')}
+      </select>
+      <button class="pill-opt cx-w-owned ${wOwnedBoth ? 'active' : ''}" style="font-size:10.5px;">⚡ 仅看双武已拥/已融</button>
+      ${hasWSubFlt ? `<button class="pill-opt cx-w-reset" style="font-size:10.5px;border-color:rgba(255,107,152,0.5);color:#ff9aa8;">↺ 重置</button>` : ''}
+    </div>`;
     window._codexFilteredWCombos = list.map(cb => cb.id);
     bodyHtml = `<div style="font-size:11.5px;font-weight:800;color:var(--cyan);margin-bottom:6px;">主动武器总池（共 ${(GAME_DATA.WEAPON_EXCLUSIONS || []).length} 对左右互斥分布 · 显示 ${pairRows.length} 对 · 左右同局二选一）：</div>
     <div class="mutex-pair-list">${pairRows.join('') || '<div style="color:var(--muted);padding:12px;">无匹配的主动武器</div>'}</div>
     <div style="font-size:11.5px;font-weight:800;color:var(--amber);margin-bottom:6px;">双武器羁绊组合（显示 ${list.length} / ${GAME_DATA.COMBO_SKILLS.length} 套 · 每把固定 4 组 · 双Lv.8可融合神器）：</div>
+    ${comboFilterBar}
     <div class="flt-grid">${list.map(cb => {
       const w1 = GAME_DATA.WEAPONS[cb.req[0]], w2 = GAME_DATA.WEAPONS[cb.req[1]];
       const act = activeWIds.has(cb.id);
@@ -22376,7 +22442,7 @@ function renderCodexHtml() {
   } else if (cs.tab === 'mythic') {
     const setList = Object.values(GAME_DATA.SETS).filter(st => {
       if (cs.onlyActive && !(s && s.setCounts && s.setCounts[st.id] > 0)) return false;
-      if (cs.cat === 'planned' && !GAME_DATA.MYTHIC_ITEMS.some(m => m.set === st.id && kUniq.has(m.uniqueId))) return false;
+      if (cs.cat === 'planned' && !(kSets.has(st.id) || GAME_DATA.MYTHIC_ITEMS.some(m => m.set === st.id && kUniq.has(m.uniqueId)))) return false;
       if (cs.cat !== 'all' && cs.cat !== 'planned' && st.id !== cs.cat) return false;
       return matchQ(st.name + ' ' + st.p2 + ' ' + st.p4 + ' ' + st.p6);
     });
@@ -22390,12 +22456,12 @@ function renderCodexHtml() {
     });
     window._codexFilteredSets = setList.map(st => st.id);
     window._codexFilteredUniques = uList.map(m => m.uniqueId);
-    bodyHtml = `<div style="font-size:11.5px;font-weight:800;color:var(--cyan);margin-bottom:6px;">暗金套装总览（${Object.keys(GAME_DATA.SETS).length} 套 · 点击加入自动保留名单）：</div>
+    bodyHtml = `<div style="font-size:11.5px;font-weight:800;color:var(--cyan);margin-bottom:6px;">暗金套装总览（显示 ${setList.length} / ${Object.keys(GAME_DATA.SETS).length} 套 · 点击加入自动保留名单）：</div>
     <div class="grid-3" style="margin-bottom:12px;">${setList.map(st => {
       const on = kSets.has(st.id), cnt = (s && s.setCounts && s.setCounts[st.id]) || 0;
       return `<div class="rule-card ${on ? 'is-keep' : ''}" style="border-color:${on ? 'var(--green)' : st.color + '88'};">
         <div class="rule-card-head">
-          <b style="color:${st.color};font-size:12px;">${st.name}${cnt ? ` (${cnt}件)` : ''}</b>
+          <b style="color:${st.color};font-size:12px;">${st.name}${cnt ? ` (${fmtSetCountBadge(st.id, cnt, s, 'short')})` : ''}</b>
           <button class="codex-add-btn cx-add-set ${on ? 'added' : ''}" data-id="${st.id}">${on ? '★ 已保留' : '+ 保留套装'}</button>
         </div>
         <div class="rule-card-desc">${st.p2}<br>${st.p4}<br>${st.p6}</div>
@@ -22481,8 +22547,14 @@ function bindCodexControls() {
   root.querySelectorAll('.cx-tab-btn').forEach(b => b.onclick = () => { cs.tab = b.dataset.tab; cs.cat = 'all'; rerender(); });
   root.querySelectorAll('.cx-cat-btn').forEach(b => b.onclick = () => { cs.cat = b.dataset.cat; rerender(); });
   root.querySelector('.cx-only-act')?.addEventListener('click', () => { cs.onlyActive = !cs.onlyActive; rerender(); });
+  root.querySelector('.cx-w-arch')?.addEventListener('change', (e) => { cs.wArch = e.target.value; rerender(); });
+  root.querySelector('.cx-w-set')?.addEventListener('change', (e) => { cs.wSet = e.target.value; rerender(); });
+  root.querySelector('.cx-w-st')?.addEventListener('change', (e) => { cs.wSt = e.target.value; rerender(); });
+  root.querySelector('.cx-w-wep')?.addEventListener('change', (e) => { cs.wWep = e.target.value; rerender(); });
+  root.querySelector('.cx-w-owned')?.addEventListener('click', () => { cs.wOwnedBoth = !cs.wOwnedBoth; rerender(); });
+  root.querySelector('.cx-w-reset')?.addEventListener('click', () => { cs.wArch = 'all'; cs.wSet = 'all'; cs.wSt = 'all'; cs.wWep = 'all'; cs.wOwnedBoth = false; rerender(); });
   root.querySelector('.cx-sync-plan')?.addEventListener('click', () => {
-    const hasFilter = !!((cs.q || '').trim() || cs.onlyActive || !['all', 'planned'].includes(cs.cat));
+    const hasFilter = !!((cs.q || '').trim() || cs.onlyActive || !['all', 'planned'].includes(cs.cat) || (cs.tab === 'weapon' && ((cs.wArch && cs.wArch !== 'all') || (cs.wSet && cs.wSet !== 'all') || (cs.wSt && cs.wSt !== 'all') || (cs.wWep && cs.wWep !== 'all') || cs.wOwnedBoth)));
     if (cs.tab === 'weapon') {
       if (hasFilter) {
         const curC = new Set(state.settings.plannedWCombos || []);
