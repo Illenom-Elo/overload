@@ -147,6 +147,9 @@ function sanitizeEvent(it) {
   if (it.screen != null) out.screen = String(it.screen).replace(/[^0-9x]/g, '').slice(0, 16);
   if (it.isMobile != null) out.isMobile = !!it.isMobile;
   if (it.ecoUsed != null) out.ecoUsed = !!it.ecoUsed;
+  if (it.hasSave != null) out.hasSave = !!it.hasSave;
+  if (it.rerollsUsed != null && Number.isFinite(Number(it.rerollsUsed))) out.rerollsUsed = Math.max(0, Math.min(9999, Math.round(Number(it.rerollsUsed))));
+  if (it.banishesUsed != null && Number.isFinite(Number(it.banishesUsed))) out.banishesUsed = Math.max(0, Math.min(9999, Math.round(Number(it.banishesUsed))));
   if (it.avgFps != null && Number.isFinite(Number(it.avgFps))) out.avgFps = Math.max(0, Math.min(240, Math.round(Number(it.avgFps))));
   if (it.minFps != null && Number.isFinite(Number(it.minFps))) out.minFps = Math.max(0, Math.min(240, Math.round(Number(it.minFps))));
   if (it.logicMs != null && Number.isFinite(Number(it.logicMs))) out.logicMs = Number(Math.max(0, Math.min(5000, Number(it.logicMs))).toFixed(1));
@@ -171,6 +174,7 @@ function sanitizeEvent(it) {
   const _pickStr = (x, lim) => (typeof x === 'string' ? x : (x && typeof x.id === 'string' ? x.id : '')).replace(/[^a-zA-Z0-9_]/g, '').slice(0, lim);
   if (Array.isArray(it.weapons)) out.weapons = it.weapons.slice(0, 12).map(w => _pickStr(w, 32)).filter(Boolean);
   if (Array.isArray(it.fused)) out.fused = it.fused.slice(0, 10).map(f => _pickStr(f, 36)).filter(Boolean);
+  if (Array.isArray(it.activeCombos)) out.activeCombos = it.activeCombos.slice(0, 24).map(c => _pickStr(c, 36)).filter(Boolean);
   if (Array.isArray(it.relics)) out.relics = it.relics.slice(0, 40).map(r => _pickStr(r, 32)).filter(Boolean);
   if (Array.isArray(it.passives)) out.passives = it.passives.slice(0, 28).map(p => _pickStr(p, 32)).filter(Boolean);
   else if (it.passives && typeof it.passives === 'object') out.passives = Object.keys(it.passives).slice(0, 28).map(p => _pickStr(p, 32)).filter(Boolean);
@@ -329,7 +333,7 @@ async function computeStatsAsync() {
           }
         } else if (ev.event === 'stage_clear') byVer[verKey].clears++;
         else if (ev.event === 'client_error') byVer[verKey].errors++;
-        if (ev.avgFps > 0) { const fb = fpsDist[dev] || fpsDist.desktop; if (ev.avgFps < 30) fb.lt30++; else if (ev.avgFps < 45) fb.mid++; else fb.ok++; }
+        if (ev.avgFps > 0 && ev.event !== 'fps_anomaly') { const fb = fpsDist[dev] || fpsDist.desktop; if (ev.avgFps < 30) fb.lt30++; else if (ev.avgFps < 45) fb.mid++; else fb.ok++; }
         const rid = ev.runId && ev.runId !== 'none' ? ev.runId : `${ev.uid || 'anon'}_${ev.serverTs || 0}`;
         if (ev.event === 'session_start') {
           daily[day].sessions++;
@@ -763,17 +767,29 @@ function _buildSaveSummary(bundle, rev, updatedAt) {
 }
 
 async function _readSavedRecord(uid) {
-  const fpGz = path.join(SAVES_DIR, `${uid}.json.gz`);
-  const fpJson = path.join(SAVES_DIR, `${uid}.json`);
-  try {
-    const buf = await fsp.readFile(fpGz);
-    return { record: JSON.parse(zlib.gunzipSync(buf).toString('utf8')), fp: fpGz, isGz: true };
-  } catch {}
-  try {
-    const raw = await fsp.readFile(fpJson, 'utf8');
-    return { record: JSON.parse(raw), fp: fpJson, isGz: false };
-  } catch {}
-  return null;
+  const candidates = [
+    { fp: path.join(SAVES_DIR, `${uid}.json.gz`), isGz: true },
+    { fp: path.join(SAVES_DIR, `${uid}.json`), isGz: false },
+    { fp: path.join(SAVES_DIR, `${uid}.bak1.json.gz`), isGz: true, isBackup: true },
+    { fp: path.join(SAVES_DIR, `${uid}.bak2.json.gz`), isGz: true, isBackup: true },
+    { fp: path.join(SAVES_DIR, `${uid}.bak3.json.gz`), isGz: true, isBackup: true }
+  ];
+  let sawCorrupt = false;
+  for (const c of candidates) {
+    try {
+      const buf = await fsp.readFile(c.fp);
+      const text = c.isGz ? zlib.gunzipSync(buf).toString('utf8') : buf.toString('utf8');
+      const record = JSON.parse(text);
+      if (record && typeof record === 'object' && !Array.isArray(record)) {
+        return { record, fp: c.fp, isGz: c.isGz, recoveredFromBackup: !!c.isBackup };
+      }
+      sawCorrupt = true;
+    } catch (err) {
+      if (err && err.code === 'ENOENT') continue;
+      sawCorrupt = true;
+    }
+  }
+  return sawCorrupt ? { corrupted: true } : null;
 }
 
 async function _writeSavedRecordAtomic(uid, obj) {
@@ -1046,7 +1062,12 @@ const server = http.createServer(async (req, res) => {
         const force = !!data.force;
         await _withUidLock(uid, async () => {
           const existing = await _readSavedRecord(uid);
-          const _exExists = !!existing;
+          if (existing && existing.corrupted) {
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: 'corrupted_save' }));
+            return;
+          }
+          const _exExists = !!(existing && existing.record);
           if (!_exExists && _saveFileCount >= 5000) { res.writeHead(507, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'save_quota_exceeded' })); return; }
           let prevRev = 0;
           if (_exExists) {
@@ -1059,7 +1080,7 @@ const server = http.createServer(async (req, res) => {
               return;
             }
             prevRev = Number(prev.rev || 1);
-            if (!force && baseRev !== null && Number.isFinite(baseRev) && prevRev > baseRev) {
+            if (!force && (baseRev === null || !Number.isFinite(baseRev) || prevRev > baseRev)) {
               res.writeHead(409, { 'Content-Type': 'application/json; charset=utf-8' });
               res.end(JSON.stringify({
                 ok: false,
@@ -1110,6 +1131,11 @@ const server = http.createServer(async (req, res) => {
       if (!uid || !existing) {
         res.writeHead(404, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ ok: false, error: 'not_found' }));
+        return;
+      }
+      if (existing.corrupted) {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: 'corrupted_save' }));
         return;
       }
       try {
