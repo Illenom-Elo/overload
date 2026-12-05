@@ -83,6 +83,18 @@ html, body {
   padding: 3px 12px; border-radius: 99px; font-size: 12px; font-weight: 700;
   display: flex; align-items: center; gap: 8px; white-space: nowrap;
 }
+.hud-fps {
+  font-variant-numeric: tabular-nums;
+  padding: 1px 6px; border-radius: 99px; font-size: 11px; font-weight: 800;
+  letter-spacing: 0.2px; line-height: 1.25; cursor: default;
+  border: 1px solid rgba(110,243,197,0.35); background: rgba(18,56,44,0.82); color: #6ef3c5;
+}
+.hud-fps.warn {
+  border-color: rgba(255,213,107,0.48); background: rgba(61,47,18,0.88); color: #ffd56b;
+}
+.hud-fps.bad {
+  border-color: rgba(255,107,152,0.58); background: rgba(66,23,37,0.92); color: #ff8fa8;
+}
 .boss-bar-wrap {
   width: 100%; display: none; flex-direction: column; gap: 2px;
   background: rgba(15, 5, 12, 0.88); border: 1px solid var(--red);
@@ -262,6 +274,7 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
     flex-wrap: wrap; justify-content: flex-end; line-height: 1.25; white-space: normal;
   }
   .stage-pill #diffBadge { font-size: 9.5px !important; }
+  .stage-pill .hud-fps { font-size: 9px !important; padding: 0px 5px !important; }
   .hud-right { order: 3; width: 100%; justify-content: flex-start; gap: 4px; margin-top: 2px; }
   .hud-btn {
     min-height: 26px !important; padding: 2px 8px !important; font-size: 10.5px !important;
@@ -1444,6 +1457,7 @@ html, body {
           <span id="diffBadge" style="color:var(--amber);font-size:11px;">N1</span>
           <span id="waveTxt" style="color:var(--muted)">进度 0%</span>
           <span id="killTxt" style="color:var(--green)">击杀 0</span>
+          <span id="hudFps" class="hud-fps" title="实时帧率（悬停查看逻辑/渲染耗时与同屏实体数）">60 FPS</span>
         </div>
         <div id="enemyModPill" style="background:rgba(28,8,18,0.88);border:1px solid rgba(255, 142, 198,0.55);padding:2px 10px;border-radius:99px;font-size:10.5px;font-weight:700;color:#ff9aa8;letter-spacing:0.2px;" data-tip="当前关卡怪物总属性倍率（含难度、永久诅咒与干扰削弱）">怪血 x1.00 · 怪伤 x1.00 · 怪速 x1.00 · 怪甲 0%</div>
       </div>
@@ -18740,7 +18754,7 @@ function updateHUD() {
       lvTxt: document.getElementById('lvTxt'), xpFill: document.getElementById('xpFill'),
       stFp: document.getElementById('stFp'), stAg: document.getElementById('stAg'), stEn: document.getElementById('stEn'), stGold: document.getElementById('stGold'),
       stageTxt: document.getElementById('stageTxt'), diffBadge: document.getElementById('diffBadge'), waveTxt: document.getElementById('waveTxt'),
-      killTxt: document.getElementById('killTxt'), invuln: document.getElementById('hudLifeInvuln'), revive: document.getElementById('hudLifeRevive'),
+      killTxt: document.getElementById('killTxt'), hudFps: document.getElementById('hudFps'), invuln: document.getElementById('hudLifeInvuln'), revive: document.getElementById('hudLifeRevive'),
       modPill: document.getElementById('enemyModPill'), fuseBtn: document.getElementById('btnFuseHud'),
       bWrap: document.getElementById('bossBarWrap'), bossName: document.getElementById('bossName'), bossTimer: document.getElementById('bossTimer'),
       bossPhase: document.getElementById('bossPhase'), bossFill: document.getElementById('bossFill'), bossShieldFill: document.getElementById('bossShieldFill'), bossAdapt: document.getElementById('bossAdaptTag'),
@@ -18769,6 +18783,18 @@ function updateHUD() {
   _hudText('diffT', D.diffBadge, getDiff().name.split(' ')[0]);
   _hudText('waveT', D.waveTxt, state.bossDefeated ? 'Boss已清除' : (state.bossSpawned ? 'BOSS战' : `进度 ${Math.min(100, Math.floor(state.stageProgress / state.stageGoal * 100))}%`));
   _hudText('killT', D.killTxt, `击杀 ${fmtNum(state.kills)}`);
+  if (D.hudFps) {
+    const _fpsNow = performance.now();
+    if (!state._fpsHudTs || (_fpsNow - state._fpsHudTs >= 250)) {
+      state._fpsHudTs = _fpsNow;
+      const _pm = state._perf || { fps: 60, logicMs: 0, renderMs: 0 };
+      const _fpsInt = Math.max(0, Math.round(_pm.fps || 0));
+      const _fpsCls = _fpsInt >= 50 ? 'hud-fps' : (_fpsInt >= 30 ? 'hud-fps warn' : 'hud-fps bad');
+      _hudText('fpsT', D.hudFps, `${_fpsInt} FPS`);
+      _hudCls('fpsC', D.hudFps, _fpsCls);
+      D.hudFps.title = `FPS ${_fpsInt} · 逻辑 ${(_pm.logicMs || 0).toFixed(1)}ms · 渲染 ${(_pm.renderMs || 0).toFixed(1)}ms · 怪 ${state.enemies.length} · 地带 ${state.zones.length} · DPR ${DPR.toFixed(2)}`;
+    }
+  }
   _hudText('invT', D.invuln, `无敌 x${p.lifeSlots.invuln}`);
   _hudText('revT', D.revive, `复活 x${p.lifeSlots.revive}`);
   if (D.modPill) {
@@ -19098,6 +19124,24 @@ function gameLoop(ts) {
       pm.fps = pm.fps * 0.92 + instFps * 0.08;
       pm.logicMs = pm.logicMs * 0.90 + _perfLMs * 0.10;
       pm.renderMs = pm.renderMs * 0.90 + _perfRMs * 0.10;
+      // 实时帧率异常监测（忽略后台切屏/休眠帧 rawDt>=1s）
+      if (!document.hidden && rawDt > 0 && rawDt < 1.0 && state.time > 3) {
+        if (pm._minFps == null || instFps < pm._minFps) pm._minFps = instFps;
+        if (pm.fps < 35) pm._anomLowSec = (pm._anomLowSec || 0) + rawDt;
+        else if (pm.fps >= 38) pm._anomLowSec = Math.max(0, (pm._anomLowSec || 0) - rawDt * 0.7);
+        const _hArr = pm._hitchTs || (pm._hitchTs = []);
+        if (rawDt > 0.12) {
+          const _hNow = performance.now();
+          _hArr.push(_hNow);
+          pm._maxHitchMs = Math.max(pm._maxHitchMs || 0, Math.round(rawDt * 1000));
+          while (_hArr.length && _hNow - _hArr[0] > 5000) _hArr.shift();
+        }
+        if ((pm._anomLowSec || 0) >= 2.5) {
+          Telemetry.reportFpsAnomaly('sustained_low_fps', pm);
+        } else if (_hArr.length >= 3) {
+          Telemetry.reportFpsAnomaly('frame_hitch', pm);
+        }
+      }
       if (pm.fps < 44 && _dynDprScale > 0.85) {
         _lowFpsSec += rawDt; _highFpsSec = 0;
         if (_lowFpsSec > 1.8) { _dynDprScale = 0.85; _lowFpsSec = 0; resizeCanvas(); }
@@ -22589,8 +22633,39 @@ function getPlayerUid() {
 
 const Telemetry = {
   errCount: 0,
+  fpsAnomCount: 0,
+  _lastFpsAnomTs: 0,
   runId: '',
-  newRun() { this.runId = 'r_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7); this.errCount = 0; },
+  newRun() { this.runId = 'r_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7); this.errCount = 0; this.fpsAnomCount = 0; this._lastFpsAnomTs = 0; },
+  reportFpsAnomaly(reason = 'sustained_low_fps', pm = state._perf) {
+    const nowTs = Date.now();
+    if (this.fpsAnomCount >= 6 || (nowTs - this._lastFpsAnomTs) < 45000) return false;
+    this.fpsAnomCount++;
+    this._lastFpsAnomTs = nowTs;
+    const _pm = pm || { fps: 0, logicMs: 0, renderMs: 0 };
+    const payload = {
+      reason,
+      avgFps: Math.max(0, Math.round(_pm.fps || 0)),
+      minFps: Math.max(0, Math.round(Number.isFinite(_pm._minFps) ? _pm._minFps : (_pm.fps || 0))),
+      logicMs: Number((_pm.logicMs || 0).toFixed(1)),
+      renderMs: Number((_pm.renderMs || 0).toFixed(1)),
+      hitchMs: Math.round(_pm._maxHitchMs || 0),
+      enemies: state.enemies ? state.enemies.length : 0,
+      zones: state.zones ? state.zones.length : 0,
+      projectiles: (state.projectiles ? state.projectiles.length : 0) + (state.eProjectiles ? state.eProjectiles.length : 0),
+      dpr: Number((typeof DPR === 'number' ? DPR : (window.devicePixelRatio || 1)).toFixed(2)),
+      stage: state.stage || 1,
+      diff: state.selectedDiffId || 'n1',
+      timeSec: Math.round(state.time || 0),
+      ecoUsed: !!state._ecoUsed
+    };
+    _pm._anomLowSec = 0;
+    _pm._minFps = 240;
+    if (_pm._hitchTs) _pm._hitchTs.length = 0;
+    _pm._maxHitchMs = 0;
+    this.send('fps_anomaly', payload);
+    return true;
+  },
   _getQueue() { try { return JSON.parse(_cacheGet(TELEMETRY_Q_KEY) || '[]'); } catch { return []; } },
   _setQueue(q) { try { _cacheSet(TELEMETRY_Q_KEY, JSON.stringify(q.slice(-ANALYTICS_CONFIG.maxQueue))); } catch {} },
   send(event, payload = {}, useBeacon = false) {

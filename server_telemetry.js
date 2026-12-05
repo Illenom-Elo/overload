@@ -22,7 +22,7 @@ const ALLOWED_ORIGIN = (process.env.ALLOWED_ORIGIN || 'https://dshwake.ltd').rep
 const ADMIN_TOKEN = (process.env.ADMIN_TOKEN || '').trim();
 const ENABLE_CLOUD_SAVE = String(process.env.ENABLE_CLOUD_SAVE ?? 'true').toLowerCase() !== 'false';
 const MAX_DAILY_BYTES = Number(process.env.MAX_DAILY_BYTES || 50 * 1024 * 1024); // 50MB/天防刷盘
-const ALLOWED_EVENTS = new Set(['session_start', 'run_start', 'stage_clear', 'run_end', 'run_heartbeat', 'client_error']);
+const ALLOWED_EVENTS = new Set(['session_start', 'run_start', 'stage_clear', 'run_end', 'run_heartbeat', 'client_error', 'fps_anomaly']);
 
 fs.mkdirSync(SAVES_DIR, { recursive: true });
 
@@ -148,6 +148,15 @@ function sanitizeEvent(it) {
   if (it.isMobile != null) out.isMobile = !!it.isMobile;
   if (it.ecoUsed != null) out.ecoUsed = !!it.ecoUsed;
   if (it.avgFps != null && Number.isFinite(Number(it.avgFps))) out.avgFps = Math.max(0, Math.min(240, Math.round(Number(it.avgFps))));
+  if (it.minFps != null && Number.isFinite(Number(it.minFps))) out.minFps = Math.max(0, Math.min(240, Math.round(Number(it.minFps))));
+  if (it.logicMs != null && Number.isFinite(Number(it.logicMs))) out.logicMs = Number(Math.max(0, Math.min(5000, Number(it.logicMs))).toFixed(1));
+  if (it.renderMs != null && Number.isFinite(Number(it.renderMs))) out.renderMs = Number(Math.max(0, Math.min(5000, Number(it.renderMs))).toFixed(1));
+  if (it.hitchMs != null && Number.isFinite(Number(it.hitchMs))) out.hitchMs = Math.max(0, Math.min(10000, Math.round(Number(it.hitchMs))));
+  if (it.enemies != null && Number.isFinite(Number(it.enemies))) out.enemies = Math.max(0, Math.min(2000, Math.round(Number(it.enemies))));
+  if (it.zones != null && Number.isFinite(Number(it.zones))) out.zones = Math.max(0, Math.min(500, Math.round(Number(it.zones))));
+  if (it.projectiles != null && Number.isFinite(Number(it.projectiles))) out.projectiles = Math.max(0, Math.min(5000, Math.round(Number(it.projectiles))));
+  if (it.dpr != null && Number.isFinite(Number(it.dpr))) out.dpr = Number(Math.max(0.25, Math.min(4, Number(it.dpr))).toFixed(2));
+  if (it.reason != null) out.reason = String(it.reason).replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 32);
   if (it.timeSec != null && Number.isFinite(Number(it.timeSec))) out.timeSec = Math.max(0, Math.min(864000, Math.round(Number(it.timeSec))));
   if (it.gold != null && Number.isFinite(Number(it.gold))) out.gold = Math.max(0, Math.min(1e30, Number(it.gold)));
   if (it.archiveWeaponsCnt != null && Number.isFinite(Number(it.archiveWeaponsCnt))) out.archiveWeaponsCnt = Math.max(0, Math.min(64, Math.round(Number(it.archiveWeaponsCnt))));
@@ -276,6 +285,16 @@ async function computeStatsAsync() {
   const bmSet = Object.create(null);
   const bmDeath = Object.create(null);
   let totalDeathEvents = 0;
+  const fpsAnom = {
+    total: 0, uids: new Set(),
+    byDevice: { desktop: 0, mobile: 0 },
+    byReason: Object.create(null),
+    byStageBand: Object.create(null),
+    sumAvgFps: 0, fpsCnt: 0,
+    sumLogicMs: 0, logicCnt: 0,
+    sumRenderMs: 0, renderCnt: 0,
+    recent: []
+  };
 
   for (const f of files) {
     const day = f.replace('telemetry_', '').replace('.jsonl', '');
@@ -394,6 +413,25 @@ async function computeStatsAsync() {
           errAgg[ek].cnt++; if (ev.uid) errAgg[ek].uvs.add(ev.uid); errAgg[ek].lastTs = Math.max(errAgg[ek].lastTs, ev.serverTs || 0);
           errors.push({ ts: ev.serverTs, stage: ev.stage, mode: ev.mode, dev, ver: ev.ver || '', msg: ev.msg, src: ev.src });
           if (errors.length > 20) errors.shift();
+        } else if (ev.event === 'fps_anomaly') {
+          fpsAnom.total++;
+          if (ev.uid) fpsAnom.uids.add(ev.uid);
+          fpsAnom.byDevice[dev] = (fpsAnom.byDevice[dev] || 0) + 1;
+          const rsn = ev.reason || 'sustained_low_fps';
+          fpsAnom.byReason[rsn] = (fpsAnom.byReason[rsn] || 0) + 1;
+          const bandA = stageBandOf(Number(ev.stage || 1));
+          fpsAnom.byStageBand[bandA] = (fpsAnom.byStageBand[bandA] || 0) + 1;
+          if (ev.avgFps != null && Number.isFinite(Number(ev.avgFps))) { fpsAnom.sumAvgFps += Number(ev.avgFps); fpsAnom.fpsCnt++; }
+          if (ev.logicMs != null && Number.isFinite(Number(ev.logicMs))) { fpsAnom.sumLogicMs += Number(ev.logicMs); fpsAnom.logicCnt++; }
+          if (ev.renderMs != null && Number.isFinite(Number(ev.renderMs))) { fpsAnom.sumRenderMs += Number(ev.renderMs); fpsAnom.renderCnt++; }
+          fpsAnom.recent.push({
+            ts: ev.serverTs || 0, dev, screen: ev.screen || '', stage: Number(ev.stage || 0), diff: ev.diff || '',
+            avgFps: Number(ev.avgFps ?? 0), minFps: Number(ev.minFps ?? 0),
+            logicMs: Number(ev.logicMs ?? 0), renderMs: Number(ev.renderMs ?? 0), hitchMs: Number(ev.hitchMs ?? 0),
+            enemies: Number(ev.enemies ?? 0), zones: Number(ev.zones ?? 0), projectiles: Number(ev.projectiles ?? 0),
+            dpr: Number(ev.dpr ?? 1), reason: rsn, ecoUsed: !!ev.ecoUsed, ver: ev.ver || ''
+          });
+          if (fpsAnom.recent.length > 30) fpsAnom.recent.shift();
         }
       } catch {}
     }
@@ -512,6 +550,36 @@ async function computeStatsAsync() {
       healthAlerts.push({ level: 'warn', dim: '神器耦合(4+ vs 0)', tag: '多神器膨胀偏陡', detail: `DPS对数差 +${logDelta} (>2.5，约 ${Math.round(Math.pow(10, Math.min(6, logDelta)))}x)` });
     }
   }
+  const fpsAnomalies = {
+    total: fpsAnom.total,
+    uniquePlayers: fpsAnom.uids.size,
+    byDevice: fpsAnom.byDevice,
+    byReason: fpsAnom.byReason,
+    byStageBand: fpsAnom.byStageBand,
+    avgFps: fpsAnom.fpsCnt ? Number((fpsAnom.sumAvgFps / fpsAnom.fpsCnt).toFixed(1)) : 0,
+    avgLogicMs: fpsAnom.logicCnt ? Number((fpsAnom.sumLogicMs / fpsAnom.logicCnt).toFixed(1)) : 0,
+    avgRenderMs: fpsAnom.renderCnt ? Number((fpsAnom.sumRenderMs / fpsAnom.renderCnt).toFixed(1)) : 0,
+    recent: fpsAnom.recent.slice(-30).reverse()
+  };
+  if (fpsAnomalies.total >= 5) {
+    healthAlerts.push({
+      level: (fpsAnomalies.avgFps > 0 && fpsAnomalies.avgFps < 25) ? 'danger' : 'warn',
+      dim: '帧率异常监控',
+      tag: '掉帧/卡顿告警',
+      detail: `累计 ${fpsAnomalies.total} 次（影响 ${fpsAnomalies.uniquePlayers} 人，桌面 ${fpsAnomalies.byDevice.desktop} / 移动 ${fpsAnomalies.byDevice.mobile}，均帧 ${fpsAnomalies.avgFps} FPS，逻辑 ${fpsAnomalies.avgLogicMs}ms / 渲染 ${fpsAnomalies.avgRenderMs}ms）`
+    });
+  }
+  for (const [dk, fb] of Object.entries(fpsDist)) {
+    const fTot = (fb.lt30 || 0) + (fb.mid || 0) + (fb.ok || 0);
+    if (fTot >= 10 && (fb.lt30 / fTot) >= 0.15) {
+      healthAlerts.push({
+        level: 'warn',
+        dim: `帧率分布(${dk === 'mobile' ? '移动端' : '桌面端'})`,
+        tag: '<30FPS占比偏高',
+        detail: `<30FPS 样本 ${fb.lt30}/${fTot} (${(fb.lt30 / fTot * 100).toFixed(1)}%)`
+      });
+    }
+  }
   const balanceMaps = {
     updatedAt: new Date().toISOString(),
     byDiff: byDiffMap,
@@ -534,6 +602,7 @@ async function computeStatsAsync() {
     stageFunnelByDiff,
     byVer,
     fpsDist,
+    fpsAnomalies,
     banRate: {
       sampledRuns: banCounts.runs,
       topBannedWeapons: Object.entries(banCounts.weapons).sort((a, b) => b[1] - a[1]).slice(0, 12),
@@ -591,6 +660,21 @@ function renderBalanceBoardHtml(stats) {
     <tr><td>${_escHtml(d.source)}</td><td>${d.cnt} (${d.pct}%)</td><td>S${d.avgStage}</td><td>${d.avgHitPct}%</td></tr>`).join('') || '<tr><td colspan="4" class="empty">暂无阵亡样本</td></tr>';
   const setRows = Object.entries(bm.bySet || {}).map(([sk, v]) => `
     <tr><td>${_escHtml(sk)}</td><td>${v.samples}</td><td>S${v.avgStage}</td><td>${v.p50TTK}s</td></tr>`).join('') || '<tr><td colspan="4" class="empty">暂无套装样本</td></tr>';
+  const fa = (stats && stats.fpsAnomalies) || { total: 0, uniquePlayers: 0, byDevice: { desktop: 0, mobile: 0 }, byReason: {}, byStageBand: {}, avgFps: 0, avgLogicMs: 0, avgRenderMs: 0, recent: [] };
+  const faReasons = Object.entries(fa.byReason || {}).map(([k, v]) => `${k}:${v}`).join(' · ') || '无';
+  const faSummaryHtml = `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">`
+    + pill(`异常总计 ${fa.total}`, fa.total >= 5 ? 'bad' : (fa.total > 0 ? 'warn' : 'ok'))
+    + pill(`影响玩家 ${fa.uniquePlayers}`)
+    + pill(`桌面 ${fa.byDevice?.desktop || 0} / 移动 ${fa.byDevice?.mobile || 0}`)
+    + pill(`均帧 ${fa.avgFps || '-'} FPS`, fa.avgFps > 0 && fa.avgFps < 30 ? 'bad' : (fa.avgFps > 0 && fa.avgFps < 45 ? 'warn' : 'ok'))
+    + pill(`逻辑 ${fa.avgLogicMs || 0}ms / 渲染 ${fa.avgRenderMs || 0}ms`)
+    + pill(`原因: ${faReasons}`)
+    + `</div>`;
+  const faRows = (fa.recent || []).map(r => {
+    const tStr = r.ts ? new Date(r.ts).toISOString().replace('T', ' ').slice(5, 19) : '-';
+    const fpsCls = r.avgFps < 25 ? 'bad' : (r.avgFps < 35 ? 'warn' : 'ok');
+    return `<tr><td>${_escHtml(tStr)}</td><td>${_escHtml(r.dev)}${r.screen ? ' ' + _escHtml(r.screen) : ''}</td><td>S${r.stage} · ${_escHtml((r.diff || '').toUpperCase())}</td><td>${pill(`${r.avgFps}/${r.minFps}`, fpsCls)}</td><td>${r.logicMs} / ${r.renderMs}ms${r.hitchMs ? ` (卡${r.hitchMs}ms)` : ''}</td><td>怪${r.enemies} · 地${r.zones} · 弹${r.projectiles}</td><td>${r.dpr}</td><td>${_escHtml(r.reason)}</td></tr>`;
+  }).join('') || '<tr><td colspan="8" class="empty">暂无帧率异常上报（当前运行平稳）</td></tr>';
   const matrixRows = Object.entries(bm.byDiffBandMatrix || {}).sort().map(([mk, v]) => {
     const [d, b] = mk.split('|');
     return `<div class="mcell" data-diff="${_escHtml(d)}"><b>${_escHtml(d.toUpperCase())} · ${_escHtml(b)}</b><div>清${v.clears}/死${v.deaths} · TTK ${v.p50TTK}s · 单击${v.avgHitPct}%</div></div>`;
@@ -623,6 +707,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:5px 6px;b
   <section class="card"><h2>✨ 神器耦合梯度卡</h2><table><thead><tr><th>神器数</th><th>样本</th><th>均关</th><th>P50 TTK</th><th>均lgDPS</th><th>均单击%</th></tr></thead><tbody>${artRows}</tbody></table></section>
   <section class="card"><h2>☠️ 致死来源风险卡</h2><table><thead><tr><th>致死源</th><th>次数(占比)</th><th>均关</th><th>均单击%</th></tr></thead><tbody>${deathRows}</tbody></table></section>
   <section class="card"><h2>🧩 套装构筑表现卡</h2><table><thead><tr><th>套装</th><th>样本</th><th>均关</th><th>P50 TTK</th></tr></thead><tbody>${setRows}</tbody></table></section>
+  <section class="card wide"><h2>🖥️ 帧率异常监控卡 (持续&lt;35FPS / 单帧&gt;120ms卡顿)</h2>${faSummaryHtml}<table><thead><tr><th>时间(UTC)</th><th>设备/分辨率</th><th>关卡/难度</th><th>均/最低FPS</th><th>逻辑/渲染</th><th>同屏实体</th><th>DPR</th><th>触发原因</th></tr></thead><tbody>${faRows}</tbody></table></section>
   <section class="card wide"><h2>🗺️ 难度 × 关卡段 交叉映射卡</h2><div class="mgrid">${matrixRows}</div></section>
 </div></body></html>`;
 }
