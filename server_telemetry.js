@@ -255,10 +255,10 @@ async function computeStatsAsync() {
   const errAgg = Object.create(null);
   const seenRunEnds = new Set();
   const seenStageClears = new Set();
-  const banCounts = { weapons: {}, passives: {}, relics: {}, runs: 0 };
-  const byVer = {};
+  const banCounts = { weapons: Object.create(null), passives: Object.create(null), relics: Object.create(null), runs: 0 };
+  const byVer = Object.create(null);
   const fpsDist = { desktop: { lt30: 0, mid: 0, ok: 0 }, mobile: { lt30: 0, mid: 0, ok: 0 } };
-  const userFirstDay = {};
+  const userFirstDay = Object.create(null);
   const errors = [];
   // 轻量化多映射数值平衡累加器（单遍 O(N) 构建维度卡底层映射）
   const STAGE_BANDS = ['S1-10', 'S11-25', 'S26-50', 'S51-100', 'S101-200', 'S201+'];
@@ -441,8 +441,8 @@ async function computeStatsAsync() {
     }
   }
   const funnelMilestones = [1, 5, 10, 20, 30, 50, 80, 100, 150, 200, 300, 500, 600];
-  const stageFunnel = {};
-  const stageFunnelByDiff = {};
+  const stageFunnel = Object.create(null);
+  const stageFunnelByDiff = Object.create(null);
   for (const ms of funnelMilestones) stageFunnel[`S${ms}+`] = 0;
   for (const r of Object.values(runTracker)) {
     if (!r.scored) continue;
@@ -983,8 +983,14 @@ const server = http.createServer(async (req, res) => {
         _pairCodes.set(code, { uid, saveSecret: secret, expiresAt });
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ ok: true, code, expiresAt, ttlSec: Math.round(PAIR_TTL_MS / 1000) }));
-      } catch {
-        if (!res.headersSent) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'bad_request' })); }
+      } catch (err) {
+        if (!res.headersSent) {
+          const isTooBig = err && (err.message === 'payload_too_large' || err.message === 'body_too_large' || err.code === 'PAYLOAD_TOO_LARGE');
+          const isCorrupt = err && err.code === 'CORRUPTED_SAVE';
+          const stCode = isTooBig ? 413 : (isCorrupt ? 500 : 400);
+          res.writeHead(stCode, isTooBig ? { 'Content-Type': 'application/json', 'Connection': 'close' } : { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: isTooBig ? 'payload_too_large' : (isCorrupt ? 'corrupted_save' : 'bad_request') }));
+        }
       }
       return;
     }
@@ -1008,13 +1014,14 @@ const server = http.createServer(async (req, res) => {
           res.end(JSON.stringify({ ok: false, error: 'invalid_or_expired_code' }));
           return;
         }
-        _pairCodes.delete(code); // 一次性消耗
         const existing = await _readSavedRecord(entry.uid);
         if (!existing) {
+          _pairCodes.delete(code);
           res.writeHead(404, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ ok: false, error: 'not_found' }));
           return;
         }
+        _pairCodes.delete(code); // 校验存档可读后再一次性消耗
         const saved = existing.record;
         const rev = Number(saved.rev || 1);
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -1027,8 +1034,14 @@ const server = http.createServer(async (req, res) => {
           summary: _buildSaveSummary(saved.bundle, rev, saved.updatedAt),
           bundle: saved.bundle
         }));
-      } catch {
-        if (!res.headersSent) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'bad_request' })); }
+      } catch (err) {
+        if (!res.headersSent) {
+          const isTooBig = err && (err.message === 'payload_too_large' || err.message === 'body_too_large' || err.code === 'PAYLOAD_TOO_LARGE');
+          const isCorrupt = err && err.code === 'CORRUPTED_SAVE';
+          const stCode = isTooBig ? 413 : (isCorrupt ? 500 : 400);
+          res.writeHead(stCode, isTooBig ? { 'Content-Type': 'application/json', 'Connection': 'close' } : { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: isTooBig ? 'payload_too_large' : (isCorrupt ? 'corrupted_save' : 'bad_request') }));
+        }
       }
       return;
     }
@@ -1176,6 +1189,7 @@ const server = http.createServer(async (req, res) => {
 
 server.headersTimeout = 15000;
 server.requestTimeout = 30000;
-server.listen(PORT, '127.0.0.1', () => {
-  console.log(`Overload telemetry server listening on http://127.0.0.1:${PORT} (origin=${ALLOWED_ORIGIN}, adminToken=${ADMIN_TOKEN ? 'ON' : 'OFF'}, cloudSave=${ENABLE_CLOUD_SAVE ? 'ON' : 'OFF'})`);
+const HOST = process.env.HOST || '127.0.0.1';
+server.listen(PORT, HOST, () => {
+  console.log(`Overload telemetry server listening on http://${HOST}:${PORT} (origin=${ALLOWED_ORIGIN}, adminToken=${ADMIN_TOKEN ? 'ON' : 'OFF'}, cloudSave=${ENABLE_CLOUD_SAVE ? 'ON' : 'OFF'})`);
 });
