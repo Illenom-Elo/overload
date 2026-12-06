@@ -953,7 +953,7 @@ const server = http.createServer(async (req, res) => {
           return;
         }
         const existing = await _readSavedRecord(uid);
-        if (!existing) {
+        if (!existing || !existing.record || typeof existing.record !== 'object') {
           res.writeHead(404, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ ok: false, error: 'save_not_found_upload_first' }));
           return;
@@ -1015,25 +1015,26 @@ const server = http.createServer(async (req, res) => {
           return;
         }
         const existing = await _readSavedRecord(entry.uid);
-        if (!existing) {
+        if (!existing || !existing.record || typeof existing.record !== 'object') {
           _pairCodes.delete(code);
           res.writeHead(404, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ ok: false, error: 'not_found' }));
           return;
         }
-        _pairCodes.delete(code); // 校验存档可读后再一次性消耗
         const saved = existing.record;
         const rev = Number(saved.rev || 1);
-        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({
+        const payload = JSON.stringify({
           ok: true,
           uid: saved.uid,
           saveSecret: entry.saveSecret,
           rev,
           updatedAt: saved.updatedAt,
-          summary: _buildSaveSummary(saved.bundle, rev, saved.updatedAt),
+          summary: _buildSaveSummary(saved.bundle || {}, rev, saved.updatedAt),
           bundle: saved.bundle
-        }));
+        });
+        _pairCodes.delete(code); // 完整构建响应后再一次性消耗配对码
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(payload);
       } catch (err) {
         if (!res.headersSent) {
           const isTooBig = err && (err.message === 'payload_too_large' || err.message === 'body_too_large' || err.code === 'PAYLOAD_TOO_LARGE');
