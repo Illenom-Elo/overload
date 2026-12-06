@@ -5145,7 +5145,7 @@ function loadSettings() {
     uiDetailMode: 'compact',
     sfxOn: true, telemetryOn: true,
     plannedWCombos: [], plannedPCombos: [], plannedRCombos: [], plannedWeapons: [], bannedWeapons: [], plannedPassives: [], bannedPassives: [], keepSetIds: [], keepUniqueIds: [], plannedRelics: [], weaponEvoPresets: {}, fusionBranchPresets: {},
-    autoPrepOpts: { elixirs: true, skills: true, plannedOnlyNew: true, books: true, lifeCores: true, forgeScroll: true, overloadCore: false, cleanse: false, autoInfuse: false, autoWeaponOil: false, autoFusedSetEnhance: false, goldReserve: 5000, overloadReserve: 50000, overloadMaxPerMarket: 1 }
+    autoPrepOpts: { elixirs: true, skills: true, plannedOnlyNew: true, books: true, lifeCores: true, shieldPack: true, forgeScroll: true, overloadCore: false, cleanse: false, autoInfuse: false, autoSlotInfuse: false, autoWeaponOil: true, autoFusedSetEnhance: false, goldReserve: 5000, overloadReserve: 50000, overloadMaxPerMarket: 1 }
   };
   try {
     const raw = _cacheGet('io_v3_settings');
@@ -5245,6 +5245,78 @@ function mergeArchiveFragments(tierLv, batch = false) {
   saveMeta();
   return times;
 }
+function canSynthesizeArchiveFragmentFor(targetTier) {
+  const t = Math.max(1, Math.floor(targetTier || 1));
+  if (findAvailableArchiveFragmentTier(t) !== null) return true;
+  const frags = state.meta?.archiveFragments || {};
+  // 严格按 2合1 进位检查能否凑出至少 1 枚 targetTier 碎片（不修改原背包）
+  const sim = {};
+  let minT = t;
+  for (const [k, v] of Object.entries(frags)) {
+    const lv = parseInt(k, 10);
+    if (lv >= 1 && lv < t && v > 0) {
+      sim[lv] = v;
+      if (lv < minT) minT = lv;
+    }
+  }
+  for (let lv = minT; lv < t; lv++) {
+    const c = sim[lv] || 0;
+    if (c >= 2) sim[lv + 1] = (sim[lv + 1] || 0) + Math.floor(c / 2);
+  }
+  return (sim[t] || 0) >= 1;
+}
+function synthesizeArchiveFragmentFor(targetTier) {
+  const t = Math.max(1, Math.floor(targetTier || 1));
+  if (findAvailableArchiveFragmentTier(t) !== null) return 0;
+  if (!canSynthesizeArchiveFragmentFor(t)) return -1;
+  state.meta.archiveFragments ||= {};
+  const frags = state.meta.archiveFragments;
+  // 按需递归：仅消耗凑出 1 枚目标等级碎片所需的最少低级碎片（严格 2合1）
+  let merges = 0;
+  const craftOne = (needLv) => {
+    if (needLv <= 1) return false;
+    const sub = needLv - 1;
+    while ((frags[String(sub)] || 0) < 2) {
+      if (!craftOne(sub)) return false;
+    }
+    frags[String(sub)] -= 2;
+    if (frags[String(sub)] <= 0) delete frags[String(sub)];
+    frags[String(needLv)] = (frags[String(needLv)] || 0) + 1;
+    merges++;
+    return true;
+  };
+  if (!craftOne(t)) return -1;
+  saveMeta();
+  return merges;
+}
+function upgradeArchiveWeaponWithSynth(weaponId, maxSteps = 1) {
+  let upCnt = 0, synthCnt = 0, lastMsg = '';
+  const limit = Math.max(1, Math.min(100, Math.floor(maxSteps || 1)));
+  for (let i = 0; i < limit; i++) {
+    const aw = state.meta?.archiveWeapons?.[weaponId];
+    if (!aw) return { ok: false, upCnt, synthCnt, msg: '未拥有该存档武器' };
+    if (aw.lv >= 100) { if (!upCnt) return { ok: false, upCnt, synthCnt, msg: '已达到最高 100 级' }; break; }
+    const shardCost = getArchiveUpgradeCost(aw.lv);
+    if ((state.meta.shards || 0) < shardCost) {
+      if (!upCnt) return { ok: false, upCnt, synthCnt, msg: `基因库碎片不足（需 ◆${shardCost}）` };
+      break;
+    }
+    if (findAvailableArchiveFragmentTier(aw.lv) === null) {
+      const m = synthesizeArchiveFragmentFor(aw.lv);
+      if (m < 0) {
+        if (!upCnt) return { ok: false, upCnt, synthCnt, msg: `低级碎片不足，无法合成 Lv.${aw.lv} 碎片` };
+        break;
+      }
+      synthCnt += m;
+    }
+    const r = upgradeArchiveWeapon(weaponId);
+    if (!r.ok) { if (!upCnt) return { ok: false, upCnt, synthCnt, msg: r.msg }; break; }
+    upCnt++;
+    lastMsg = r.msg;
+  }
+  const synthTxt = synthCnt > 0 ? `（自动合成碎片 ${synthCnt} 次）` : '';
+  return { ok: upCnt > 0, upCnt, synthCnt, msg: upCnt > 1 ? `一键合成并连升 +${upCnt} 级${synthTxt} → ${lastMsg}` : `${lastMsg}${synthTxt}` };
+}
 function rollArchiveWeaponAffixes(weaponId, diffNum = getArchiveDiffNum()) {
   const wCfg = GAME_DATA.WEAPONS[weaponId];
   if (!wCfg) return [];
@@ -5270,12 +5342,27 @@ function grantOrSalvageArchiveWeapon(weaponId, diffNum = getArchiveDiffNum(), st
   if (!wCfg) return null;
   const fragLv = getArchiveFragDropLevel(stage, diffNum);
   if (state.meta.archiveWeapons[weaponId]) {
-    // 重复获得的存档武器直接分解成碎片（基因库碎片 + 对应等级存档武器碎片）
+    // 重复获得的存档武器：照常分解为碎片；若新掉落词条更优（词条数更多或同词条数基准总加成更高），自动保留等级与分支并升级替换为更优词条
+    const existing = state.meta.archiveWeapons[weaponId];
+    const lvBonus = Math.max(0, (existing.lv || 1) - 1) * 1.2;
+    const oldAff = Array.isArray(existing.affixes) ? existing.affixes : [];
+    const oldBaseSum = oldAff.reduce((s, a) => s + Math.max(0, (Number(a.bonusPct) || 0) - lvBonus), 0);
+    const candAff = rollArchiveWeaponAffixes(weaponId, diffNum);
+    const candBaseSum = candAff.reduce((s, a) => s + (Number(a.bonusPct) || 0), 0);
+    let affixUpgraded = false;
+    if (candAff.length > oldAff.length || (candAff.length === oldAff.length && candBaseSum > oldBaseSum + 0.5)) {
+      existing.affixes = candAff.map(a => ({ ...a, bonusPct: Number((a.bonusPct + lvBonus).toFixed(1)) }));
+      affixUpgraded = true;
+      if (state.player && state.mode !== 'start' && state.mode !== 'over') {
+        applyArchiveEffectsToAllOwnedWeapons();
+        recalcPlayerStats();
+      }
+    }
     const shardGain = 25 + diffNum * 15 + Math.floor((stage || 1) * 0.6);
     state.meta.shards = (state.meta.shards || 0) + shardGain;
     addArchiveFragment(fragLv, 1);
     saveMeta();
-    return { duplicate: true, weaponId, name: wCfg.name, shardGain, fragLv };
+    return { duplicate: true, affixUpgraded, newAffixCnt: candAff.length, weaponId, name: wCfg.name, shardGain, fragLv };
   }
   const aw = {
     id: weaponId,
@@ -12243,11 +12330,18 @@ function getFuseableCombos(forAuto = false) {
   const p = state.player;
   const planList = (state.settings && state.settings.plannedWCombos) || [];
   const planSet = new Set(planList);
+  const unfinishedPlanSources = new Set();
+  for (const cid of planList) {
+    if (p.fusedWeapons?.[cid]) continue;
+    const pcb = GAME_DATA.COMBO_SKILLS.find(c => c.id === cid);
+    if (pcb) { unfinishedPlanSources.add(pcb.req[0]); unfinishedPlanSources.add(pcb.req[1]); }
+  }
   const list = GAME_DATA.COMBO_SKILLS.filter(cb => {
     const w1 = p.weapons[cb.req[0]], w2 = p.weapons[cb.req[1]];
     if (!w1 || !w2 || w1.lv < 8 || w2.lv < 8 || p.fusedWeapons[cb.id]) return false;
     if (w1.mergedInto || w2.mergedInto || p.fusedSourceWeapons.has(cb.req[0]) || p.fusedSourceWeapons.has(cb.req[1])) return false;
-    if (forAuto && planSet.size > 0 && !planSet.has(cb.id)) return false;
+    // 仅当存在未完成的预设神器且该非预设组合会消耗未完成预设的底材时才拦截；预设合完后自动放开其余可融合神器
+    if (forAuto && planSet.size > 0 && !planSet.has(cb.id) && (unfinishedPlanSources.has(cb.req[0]) || unfinishedPlanSources.has(cb.req[1]))) return false;
     return true;
   });
   if (planSet.size > 0) {
@@ -12667,7 +12761,8 @@ function killEnemy(e) {
     addArchiveFragment(_fragLv, 1);
     const _res = grantOrSalvageArchiveWeapon(_dropWid, _diffN, state.stage);
     if (_res && _res.duplicate) {
-      toast(`★ 击败中立首领！重复存档武器【${_res.name}】分解为 ◆${_res.shardGain} 基因碎片 + Lv.${_res.fragLv} 武器碎片×2`, '#ffd56b');
+      const _upTxt = _res.affixUpgraded ? `（✨词条已升级替换为更优${_res.newAffixCnt}词条！）` : '';
+      toast(`★ 击败中立首领！重复存档武器【${_res.name}】${_upTxt}分解为 ◆${_res.shardGain} 基因碎片 + Lv.${_res.fragLv} 武器碎片×2`, _res.affixUpgraded ? '#6ef3c5' : '#ffd56b');
     } else if (_res) {
       toast(`★ 击败中立首领！获得存档武器【${_res.name}】（${_res.aw.affixes.length}词条）+ Lv.${_fragLv} 武器碎片×1`, '#6ef3c5');
     }
@@ -19495,7 +19590,7 @@ function gameLoop(ts) {
             const scEl = document.getElementById('stageClearTxt');
             if (scEl) scEl.textContent = state.settings.skipMarket ? `BOSS已击溃！${sec}s 后跳过黑市选诅咒` : `BOSS已击溃！${sec}s 后自动进入黑市`;
           }
-          if (state.marketAutoTimer <= 0) { if (state.settings.skipMarket || state.ecoMode) { state.market.boughtConsumables = new Set(); state.market.bookCost = 50 + state.stage * 22; prepareNextStageMarketHooks(); refreshMarketItems(true, true); if (state.settings.autoGamble) runAutoGamble(true); if (state.settings.autoEquipVault && typeof equipAllVaultUpgrades === 'function' && (state.vaultGears?.length || 0) > 0) { const _eqCnt = equipAllVaultUpgrades(); if (_eqCnt > 0) pushAutoLog(`仓库自动换装 ${_eqCnt} 件`, '#6ef3c5'); } if (state.settings.autoMarketBuy) runMarketAutoPrep(true); if (state.settings.autoEnhanceAll) runAutoEnhanceAll(true); openCurseSelect(); } else openMarket(); }
+          if (state.marketAutoTimer <= 0) { if (state.settings.skipMarket || state.ecoMode) { state.market.boughtConsumables = new Set(); state.market.bookCost = 50 + state.stage * 22; prepareNextStageMarketHooks(); refreshMarketItems(true, true); if (state.settings.autoEquipVault && typeof equipAllVaultUpgrades === 'function' && (state.vaultGears?.length || 0) > 0) { const _eqCnt = equipAllVaultUpgrades(); if (_eqCnt > 0) pushAutoLog(`仓库自动换装 ${_eqCnt} 件`, '#6ef3c5'); } if (state.settings.autoMarketBuy) runMarketAutoPrep(true); if (state.settings.autoEnhanceAll) runAutoEnhanceAll(true); if (state.settings.autoGamble) runAutoGamble(true); openCurseSelect(); } else openMarket(); }
         }
       }
       if (state.projectiles.length > _pCap) state.projectiles.splice(0, state.projectiles.length - _pCap);
@@ -20323,9 +20418,12 @@ function startGame(isResuming = false) {
   if (!isResuming && Array.isArray(state.meta?.equippedArchiveWeapons)) {
     const _banStartW = new Set(state.settings?.bannedWeapons || []);
     for (const _awId of state.meta.equippedArchiveWeapons) {
-      if (Object.values(state.player.weapons || {}).filter(x => !x.mergedInto).length >= 6) break;
+      const _curSlots = Object.values(state.player.weapons || {}).filter(x => !x.mergedInto).length;
+      if (_curSlots >= 6) break;
       const _aw = state.meta?.archiveWeapons?.[_awId];
       if (_aw && _aw.lv >= 100 && !state.player.weapons[_awId] && !_banStartW.has(_awId) && !isWeaponExcludedByOwned(_awId)) {
+        // 仅剩最后 1 槽时，只有能与已有武器配对融合的 Lv.100 存档武器才自动带入，避免开局 6 槽死锁
+        if (_curSlots >= 5 && typeof analyzeWeaponFusionViability === 'function' && analyzeWeaponFusionViability(_awId).isDeadEnd) continue;
         addWeapon(_awId);
       }
     }
@@ -20678,7 +20776,7 @@ function scoreChoiceForAutoPick(c) {
     if (viab.canFuseNow) {
       sc += (completesPlan || isPlan || inPlanCombo) ? 680 : (viab.remSlots <= 2 ? 620 : (plannedOnlyNew && plannedWeapons.size > 0 ? 220 : 380));
     } else if (viab.wastesLastPairSlot) {
-      sc -= 650;
+      sc -= 2200;
     } else {
       sc += (plannedOnlyNew && plannedWeapons.size > 0 && !isPlan) ? 25 : 80;
     }
@@ -21466,10 +21564,10 @@ function openMarket() {
   state.market.refreshCount = 0; saveRunState();
   prepareNextStageMarketHooks();
   refreshMarketItems(true);
-  if (state.settings.autoGamble) runAutoGamble(true);
   if (state.settings.autoEquipVault && typeof equipAllVaultUpgrades === 'function' && (state.vaultGears?.length || 0) > 0) { const _eqCnt = equipAllVaultUpgrades(); if (_eqCnt > 0) pushAutoLog(`黑市仓库自动换装 ${_eqCnt} 件`, '#6ef3c5'); }
   if (state.settings.autoMarketBuy) runMarketAutoPrep(true);
   if (state.settings.autoEnhanceAll) runAutoEnhanceAll(true);
+  if (state.settings.autoGamble) runAutoGamble(true);
   renderMarket();
   document.getElementById('marketOverlay').classList.add('show');
 }
@@ -21532,14 +21630,15 @@ function runMarketAutoPrep(silent = false) {
     boughtList.push(c.name);
     return true;
   };
-  const opts = Object.assign({ elixirs: true, skills: true, plannedOnlyNew: true, books: true, lifeCores: true, forgeScroll: true, overloadCore: false, cleanse: false, autoInfuse: false, autoWeaponOil: false, autoFusedSetEnhance: false, goldReserve: 5000, overloadReserve: 50000, overloadMaxPerMarket: 1 }, state.settings.autoPrepOpts || {});
+  const opts = Object.assign({ elixirs: true, skills: true, plannedOnlyNew: true, books: true, lifeCores: true, shieldPack: true, forgeScroll: true, overloadCore: false, cleanse: false, autoInfuse: false, autoSlotInfuse: false, autoWeaponOil: true, autoFusedSetEnhance: false, goldReserve: 5000, overloadReserve: 50000, overloadMaxPerMarket: 1 }, state.settings.autoPrepOpts || {});
   const reserve = Math.max(0, Number(opts.goldReserve) || 0);
   const planW = new Set(state.settings.plannedWeapons || []), banW = new Set(state.settings.bannedWeapons || []);
   for (const cb of GAME_DATA.COMBO_SKILLS) if ((state.settings.plannedWCombos || []).includes(cb.id)) { planW.add(cb.req[0]); planW.add(cb.req[1]); }
   const planP = new Set(state.settings.plannedPassives || []), banP = new Set(state.settings.bannedPassives || []);
   for (const pc of GAME_DATA.PASSIVE_COMBOS) if ((state.settings.plannedPCombos || []).includes(pc.id)) { planP.add(pc.req[0]); planP.add(pc.req[1]); }
   if (opts.elixirs) ['con_elixir_fp', 'con_elixir_ag', 'con_elixir_en'].forEach(tryCon);
-  if (opts.forgeScroll) ['con_forge_scroll', 'con_shield_pack'].forEach(tryCon);
+  if (opts.shieldPack) tryCon('con_shield_pack');
+  if (opts.forgeScroll) tryCon('con_forge_scroll');
   if (opts.lifeCores) ['con_life_invuln', 'con_life_revive'].forEach(tryCon);
   const needCleanse = opts.cleanse && (state.activeCurses || []).length >= 3 && (state.settings.autoCurseMode !== 'adaptive' || (state.lastBossTTK || 0) >= 55);
   if (needCleanse) tryCon('con_cleanse_orb');
@@ -21550,6 +21649,10 @@ function runMarketAutoPrep(silent = false) {
     if (sk.kind === 'new_w') {
       if (p.weapons[sk.id] || p.fusedSourceWeapons.has(sk.id) || isWeaponExcludedByOwned(sk.id) || banW.has(sk.id)) continue;
       if (Object.values(p.weapons).filter(x => !x.mergedInto).length >= 6) continue;
+      if (typeof analyzeWeaponFusionViability === 'function') {
+        const _mv = analyzeWeaponFusionViability(sk.id);
+        if (_mv.isDeadEnd || _mv.wastesLastPairSlot) continue;
+      }
       if (opts.plannedOnlyNew && planW.size > 0 && !planW.has(sk.id)) continue;
       const price = Math.round((68 + ownedCnt * 26 + state.stage * 15) * disc);
       if (state.gold - price < reserve) continue;
@@ -21638,7 +21741,24 @@ function runMarketAutoPrep(silent = false) {
         oilCnt++;
       }
     }
-    if (oilCnt > 0) boughtList.push(`超导油x${oilCnt}`);
+    if (oilCnt > 0) { rebuildOilCache(); boughtList.push(`超导油x${oilCnt}`); }
+  }
+  if (opts.autoSlotInfuse) {
+    let slotInfCnt = 0;
+    for (const sl of getActiveSlots()) {
+      if (!sl.anySlot) continue;
+      const g = p.equip[sl.id];
+      if (!g) continue;
+      for (let si = 0; si < 3; si++) {
+        const cost = Math.round((65 + state.stage * 28 + (g.infuseLv || 0) * 35) * disc);
+        if (state.gold - cost < reserve) break;
+        state.gold -= cost;
+        g.infuseLv = (g.infuseLv || 0) + 1;
+        g.mainVal += (g.mainStat === 'maxHp' ? 12 : 2);
+        slotInfCnt++;
+      }
+    }
+    if (slotInfCnt > 0) boughtList.push(`扩展槽注能x${slotInfCnt}`);
   }
   if (opts.autoFusedSetEnhance && (state.stage || 1) >= 100 && getFusedSetId()) {
     let fsSucc = 0, fsTry = 0;
@@ -21737,7 +21857,7 @@ function refreshMarketItems(free = false, skipRender = false) {
   for (const w of Object.values(GAME_DATA.WEAPONS)) {
     if (banished.has('w:' + w.id)) continue;
     const owned = p.weapons[w.id];
-    if (!owned && !p.fusedSourceWeapons.has(w.id) && !isWeaponExcludedByOwned(w.id) && Object.values(p.weapons).filter(x => !x.mergedInto).length < 6) pool.push({ kind: 'new_w', id: w.id, name: `${w.icon} ${w.name}`, desc: w.desc, color: w.color, tag: '解锁主武器' });
+    if (!owned && !p.fusedSourceWeapons.has(w.id) && !isWeaponExcludedByOwned(w.id) && Object.values(p.weapons).filter(x => !x.mergedInto).length < 6 && !(typeof analyzeWeaponFusionViability === 'function' && analyzeWeaponFusionViability(w.id).isDeadEnd)) pool.push({ kind: 'new_w', id: w.id, name: `${w.icon} ${w.name}`, desc: w.desc, color: w.color, tag: '解锁主武器' });
     else if (owned && owned.lv < 10) {
       const isEvo = [2, 5, 8].includes(owned.lv);
       pool.push({ kind: 'up_w', id: w.id, isEvo, name: `${w.icon} ${w.name} Lv.${owned.lv + 1}`, desc: isEvo ? '购买并随机觉醒1项质变分支（加速双Lv.8融合）' : '直接提升1级武器熟练度', color: w.color, tag: isEvo ? '质变突破' : '升级武器' });
@@ -21813,8 +21933,9 @@ function renderMarket() {
         </summary>
         <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:11px;color:#9ec5e8;">
           <span>常规采购:</span>
-          ${[['elixirs','属性药剂'],['skills','商店技能'],['plannedOnlyNew','仅买预设新技'],['books','属性书(20)'],['lifeCores','保命核心'],['forgeScroll','强化卷/盾包'],['autoInfuse','装等灌注'],['autoWeaponOil','自动涂油'],['autoFusedSetEnhance','Ω套安全强化(≤+6)'],['cleanse','净化诅咒']].map(([k, lbl]) => {
-            const on = !!(state.settings.autoPrepOpts ? state.settings.autoPrepOpts[k] : (k !== 'cleanse' && k !== 'autoInfuse' && k !== 'autoWeaponOil' && k !== 'autoFusedSetEnhance'));
+          ${[['elixirs','属性药剂'],['skills','商店技能'],['plannedOnlyNew','仅买预设新技'],['books','属性书(20)'],['lifeCores','保命核心'],['shieldPack','纳米护盾包'],['forgeScroll','强化卷轴'],['autoInfuse','装等灌注'],['autoSlotInfuse','扩展槽注能'],['autoWeaponOil','自动涂油'],['autoFusedSetEnhance','Ω套安全强化(≤+6)'],['cleanse','净化诅咒']].map(([k, lbl]) => {
+            const _defOn = (k !== 'cleanse' && k !== 'autoInfuse' && k !== 'autoSlotInfuse' && k !== 'autoFusedSetEnhance');
+            const on = state.settings.autoPrepOpts && state.settings.autoPrepOpts[k] !== undefined ? !!state.settings.autoPrepOpts[k] : _defOn;
             return `<button class="pill-opt mk-prep-opt ${on ? 'active' : ''}" data-pk="${k}" style="padding:2px 7px;font-size:10.5px;">${on ? '✓ ' : ''}${lbl}</button>`;
           }).join('')}
           <button id="mkReserveBtn" class="pill-opt active" style="padding:2px 7px;font-size:10.5px;" title="常规采购保留底仓（给融合突破留钱）">常规底仓:¥${fmtNum(state.settings.autoPrepOpts?.goldReserve ?? 5000)}</button>
@@ -21902,8 +22023,9 @@ function renderMarket() {
     document.getElementById('mkAutoPrep').onclick = () => { runMarketAutoPrep(false); renderMarket(); };
     const _ensureAutoPrepOpts = () => {
       state.settings.autoPrepOpts = Object.assign({
-        elixirs: true, skills: true, plannedOnlyNew: true, books: true, lifeCores: true,
-        forgeScroll: true, overloadCore: false, cleanse: false, autoInfuse: false,
+        elixirs: true, skills: true, plannedOnlyNew: true, books: true, lifeCores: true, shieldPack: true,
+        forgeScroll: true, overloadCore: false, cleanse: false, autoInfuse: false, autoSlotInfuse: false,
+        autoWeaponOil: true, autoFusedSetEnhance: false,
         goldReserve: 5000, overloadReserve: 50000, overloadMaxPerMarket: 1
       }, state.settings.autoPrepOpts || {});
       return state.settings.autoPrepOpts;
@@ -26044,7 +26166,7 @@ function renderArchiveModal() {
     const aw = awMap[w.id];
     if (_awFilter === 'owned') return !!aw;
     if (_awFilter === 'equipped') return eqList.includes(w.id);
-    if (_awFilter === 'upgradable') return aw && aw.lv < 100 && findAvailableArchiveFragmentTier(aw.lv) !== null && (m.shards || 0) >= getArchiveUpgradeCost(aw.lv);
+    if (_awFilter === 'upgradable') return aw && aw.lv < 100 && canSynthesizeArchiveFragmentFor(aw.lv) && (m.shards || 0) >= getArchiveUpgradeCost(aw.lv);
     return true;
   });
   const filterBarHtml = `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:2px 0;">
@@ -26066,7 +26188,10 @@ function renderArchiveModal() {
       const art = aw.isArtifact ? ARCHIVE_ARTIFACTS.find(a => a.id === aw.artifactId) : null;
       const cost = getArchiveUpgradeCost(aw.lv);
       const hasFrag = findAvailableArchiveFragmentTier(aw.lv) !== null;
-      const canUp = aw.lv < 100 && hasFrag && (m.shards || 0) >= cost;
+      const canSynthFrag = !hasFrag && aw.lv < 100 && canSynthesizeArchiveFragmentFor(aw.lv);
+      const hasShards = (m.shards || 0) >= cost;
+      const canUp = aw.lv < 100 && hasFrag && hasShards;
+      const canSynthUp = aw.lv < 100 && (hasFrag || canSynthFrag) && hasShards;
       const affStr = (aw.affixes || []).map(a => `${a.branchName}+${a.bonusPct}%`).join(' · ');
       const brStr = (aw.branches || []).map(b => `Lv.${b.step * 10}[${b.tier.toUpperCase()}]:${b.name}`).join(' / ');
       return `<div class="rule-card" style="border-color:${aw.isArtifact ? '#ffd56b' : (isEq ? 'var(--green)' : w.color + '88')};">
@@ -26081,7 +26206,7 @@ function renderArchiveModal() {
           ${brStr ? `<div style="color:#c77dff;">已解分支：${brStr}</div>` : ''}
         </div>
         <div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-          ${aw.lv >= 100 ? '<span class="tag tag-amber">★ 已满级神器</span>' : `<button class="btn btn-sm btn-amber aw-up-btn" data-wid="${w.id}" ${canUp ? '' : 'disabled'}>升级 (◆${fmtNum(cost)} + ≥Lv.${aw.lv}碎片)</button>${canUp && aw.lv <= 95 ? `<button class="btn btn-sm aw-up5-btn" data-wid="${w.id}">连升+5</button>` : ''}`}
+          ${aw.lv >= 100 ? '<span class="tag tag-amber">★ 已满级神器</span>' : `${canSynthFrag ? `<button class="btn btn-sm btn-primary aw-synth-up-btn" data-wid="${w.id}" ${canSynthUp ? '' : 'disabled'}>⚡ 一键合成并升级 (◆${fmtNum(cost)})</button>` : `<button class="btn btn-sm btn-amber aw-up-btn" data-wid="${w.id}" ${canUp ? '' : 'disabled'}>升级 (◆${fmtNum(cost)} + ≥Lv.${aw.lv}碎片)</button>`}${canSynthUp && aw.lv < 100 ? `<button class="btn btn-sm aw-synth-max-btn" data-wid="${w.id}" title="自动按需2合1合成碎片并连续升级（最多+10级）">⚡ 合成连升</button>` : ''}`}
         </div>
       </div>`;
     }).join('')}
@@ -26119,14 +26244,15 @@ function renderArchiveModal() {
     renderArchiveModal();
     if (document.getElementById('startArchiveCnt')) initStartScreen();
   }));
-  body.querySelectorAll('.aw-up5-btn').forEach(b => b.addEventListener('click', () => {
-    let okCnt = 0, lastMsg = '';
-    for (let k = 0; k < 5; k++) {
-      const r = upgradeArchiveWeapon(b.dataset.wid);
-      if (!r.ok) { if (!okCnt) lastMsg = r.msg; break; }
-      okCnt++; lastMsg = r.msg;
-    }
-    toast(okCnt > 1 ? `连续升级 +${okCnt} 次（${lastMsg}）` : (lastMsg || '资源不足'), okCnt > 0 ? '#6ef3c5' : '#ff6b98');
+  body.querySelectorAll('.aw-synth-up-btn').forEach(b => b.addEventListener('click', () => {
+    const r = upgradeArchiveWeaponWithSynth(b.dataset.wid, 1);
+    toast(r.msg, r.ok ? '#6ef3c5' : '#ff6b98');
+    renderArchiveModal();
+    if (document.getElementById('startArchiveCnt')) initStartScreen();
+  }));
+  body.querySelectorAll('.aw-synth-max-btn').forEach(b => b.addEventListener('click', () => {
+    const r = upgradeArchiveWeaponWithSynth(b.dataset.wid, 10);
+    toast(r.msg || '资源不足', r.ok ? '#6ef3c5' : '#ff6b98');
     renderArchiveModal();
     if (document.getElementById('startArchiveCnt')) initStartScreen();
   }));
