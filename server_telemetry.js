@@ -137,15 +137,25 @@ function appendEvents(items) {
   return true;
 }
 
+const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype', 'toString', 'valueOf', 'hasOwnProperty']);
+function sanitizeIdToken(raw, maxLen = 48) {
+  const s = String(raw || '').replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, maxLen);
+  return (!s || DANGEROUS_KEYS.has(s)) ? '' : s;
+}
+function isJsonContentType(req) {
+  const ct = String(req.headers['content-type'] || '').trim();
+  return /^application\/json(?:\s*;|$)/i.test(ct);
+}
+
 function sanitizeEvent(it) {
   if (!it || typeof it !== 'object' || Array.isArray(it)) return null;
   if (!ALLOWED_EVENTS.has(it.event)) return null;
-  const uid = String(it.uid || '').replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 48);
+  const uid = sanitizeIdToken(it.uid, 48);
   if (!uid) return null;
   const out = { event: it.event, uid };
-  if (it.runId != null) out.runId = String(it.runId).replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 64);
+  if (it.runId != null) { const v = sanitizeIdToken(it.runId, 64); if (v) out.runId = v; }
   if (it.diff != null) { const _d = String(it.diff).toLowerCase().replace(/[^a-z0-9_\-]/g, '').slice(0, 16); out.diff = /^n[1-6]$/.test(_d) ? _d : 'unknown'; }
-  if (it.startWeapon != null) out.startWeapon = String(it.startWeapon).replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 40);
+  if (it.startWeapon != null) { const v = sanitizeIdToken(it.startWeapon, 40); if (v) out.startWeapon = v; }
   if (it.stage != null && Number.isFinite(Number(it.stage))) out.stage = Math.max(0, Math.min(9999, Number(it.stage)));
   if (it.bossTTK != null && Number.isFinite(Number(it.bossTTK))) out.bossTTK = Math.max(0, Math.min(86400, Number(it.bossTTK)));
   if (it.stageSec != null && Number.isFinite(Number(it.stageSec))) out.stageSec = Math.max(0, Math.min(86400, Number(it.stageSec)));
@@ -198,10 +208,10 @@ function sanitizeEvent(it) {
   if (it.waveTrait != null) out.waveTrait = String(it.waveTrait).slice(0, 40);
   if (it.metaTotalLv != null && Number.isFinite(Number(it.metaTotalLv))) out.metaTotalLv = Math.max(0, Math.min(5000, Math.round(Number(it.metaTotalLv))));
   if (it.sets && typeof it.sets === 'object' && !Array.isArray(it.sets)) {
-    const cleanSets = {};
+    const cleanSets = Object.create(null);
     for (const [sk, sv] of Object.entries(it.sets).slice(0, 12)) {
       const k = String(sk).replace(/[^a-zA-Z0-9_]/g, '').slice(0, 32);
-      if (k && Number(sv) >= 2) cleanSets[k] = Math.min(12, Math.round(Number(sv)));
+      if (k && !DANGEROUS_KEYS.has(k) && Number(sv) >= 2) cleanSets[k] = Math.min(12, Math.round(Number(sv)));
     }
     if (Object.keys(cleanSets).length) out.sets = cleanSets;
   }
@@ -488,14 +498,14 @@ async function computeStatsAsync() {
     for (const ms of funnelMilestones) if (r.maxStage >= ms) stageFunnel[`S${ms}+`]++;
   }
 
-  const avgTTK = {};
+  const avgTTK = Object.create(null);
   for (const [k, v] of Object.entries(stageTTK)) {
     const arr = (v.ttks || []).slice().sort((a, b) => a - b);
     const p50 = arr.length ? Number(arr[Math.floor(arr.length * 0.5)].toFixed(1)) : 0;
     const p90 = arr.length ? Number(arr[Math.min(arr.length - 1, Math.floor(arr.length * 0.9))].toFixed(1)) : 0;
     avgTTK[k] = { clears: v.cnt, avgBossTTK: v.ttkCnt ? Number((v.sumTTK / v.ttkCnt).toFixed(1)) : 0, p50BossTTK: p50, p90BossTTK: p90, avgStageSec: v.secCnt ? Number((v.sumSec / v.secCnt).toFixed(1)) : 0 };
   }
-  const weaponPerf = {};
+  const weaponPerf = Object.create(null);
   for (const [w, v] of Object.entries(runs.byWeapon)) {
     weaponPerf[w] = { runs: v.cnt, avgStage: Number((v.sumStage / v.cnt).toFixed(1)), maxStage: v.maxStage };
   }
@@ -533,9 +543,9 @@ async function computeStatsAsync() {
     diffRunAgg[df].runs++; diffRunAgg[df].sumSt += r.maxStage;
     if (r.maxStage > diffRunAgg[df].maxSt) diffRunAgg[df].maxSt = r.maxStage;
   }
-  const byDiffMap = {};
+  const byDiffMap = Object.create(null);
   for (const dk of ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', ...Object.keys(bmDiff)]) {
-    if (byDiffMap[dk]) continue;
+    if (DANGEROUS_KEYS.has(dk) || Object.prototype.hasOwnProperty.call(byDiffMap, dk)) continue;
     if (!bmDiff[dk] && !diffRunAgg[dk] && !runs.byDiff[dk]) continue;
     const fb = bmDiff[dk] ? _finBal(bmDiff[dk]) : _finBal(_mkBalBucket());
     const ra = diffRunAgg[dk] || { runs: 0, sumSt: 0, maxSt: 0 };
@@ -546,16 +556,16 @@ async function computeStatsAsync() {
       ...fb
     };
   }
-  const byStageBandMap = {};
+  const byStageBandMap = Object.create(null);
   for (const b of STAGE_BANDS) if (bmBand[b]) byStageBandMap[b] = _finBal(bmBand[b]);
-  const byArtifactTierMap = {};
+  const byArtifactTierMap = Object.create(null);
   for (const at of ART_TIERS) if (bmArt[at]) byArtifactTierMap[at] = _finBal(bmArt[at]);
-  const byDiffBandMatrix = {};
+  const byDiffBandMatrix = Object.create(null);
   for (const [mk, bk] of Object.entries(bmMatrix)) {
     const fb = _finBal(bk);
     byDiffBandMatrix[mk] = { clears: fb.clears, deaths: fb.deaths, p50TTK: fb.p50TTK, avgHitPct: fb.avgHitPct, gateRate: fb.gateRate };
   }
-  const bySetMap = {};
+  const bySetMap = Object.create(null);
   for (const [sid, bk] of Object.entries(bmSet).sort((a, b) => b[1].samples - a[1].samples).slice(0, 14)) {
     bySetMap[sid] = _finBal(bk);
   }
@@ -827,7 +837,7 @@ async function _readSavedRecord(uid) {
   return sawCorrupt ? { corrupted: true } : null;
 }
 
-async function _writeSavedRecordAtomic(uid, obj) {
+async function _writeSavedRecordAtomic(uid, obj, opts = {}) {
   const fpGz = path.join(SAVES_DIR, `${uid}.json.gz`);
   const bak1 = path.join(SAVES_DIR, `${uid}.bak1.json.gz`);
   const bak2 = path.join(SAVES_DIR, `${uid}.bak2.json.gz`);
@@ -836,10 +846,22 @@ async function _writeSavedRecordAtomic(uid, obj) {
   const gzBuf = await gzipAsync(Buffer.from(JSON.stringify(obj), 'utf8'), { level: 6 });
   try {
     await fsp.writeFile(tmpFp, gzBuf);
-    // 临时文件落盘成功后再轮转 3 份环形备份，防止磁盘满/写入失败洗毁历史备份
-    try { await fsp.rename(bak2, bak3); } catch {}
-    try { await fsp.rename(bak1, bak2); } catch {}
-    try { await fsp.copyFile(fpGz, bak1); } catch {}
+    // 临时文件落盘成功后再轮转 3 份环形备份；若主档已损坏（恢复自备份或校验失败）跳过轮转，防止污染 bak1
+    let shouldRotate = !opts.skipBackupRotate;
+    if (shouldRotate) {
+      try {
+        const curBuf = await fsp.readFile(fpGz);
+        const parsedCur = JSON.parse(zlib.gunzipSync(curBuf).toString('utf8'));
+        if (!parsedCur || typeof parsedCur !== 'object' || Array.isArray(parsedCur)) shouldRotate = false;
+      } catch {
+        shouldRotate = false;
+      }
+    }
+    if (shouldRotate) {
+      try { await fsp.rename(bak2, bak3); } catch {}
+      try { await fsp.rename(bak1, bak2); } catch {}
+      try { await fsp.copyFile(fpGz, bak1); } catch {}
+    }
     await fsp.rename(tmpFp, fpGz);
   } catch (err) {
     try { await fsp.unlink(tmpFp); } catch {}
@@ -971,6 +993,7 @@ const server = http.createServer(async (req, res) => {
 
     // 1. 生成 6 位一次性跨设备配对码（10 分钟有效）
     if (req.method === 'POST' && pathname === '/overload/api/save/pair-create') {
+      if (!isJsonContentType(req)) { res.writeHead(415, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'unsupported_media_type' })); return; }
       if (!checkRateLimit(ip, 'pair_create', 10)) {
         res.writeHead(429, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ ok: false, error: 'rate_limited' }));
@@ -985,9 +1008,9 @@ const server = http.createServer(async (req, res) => {
           res.end(JSON.stringify({ ok: false, error: 'invalid_payload' }));
           return;
         }
-        const uid = String(data.uid || '').replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 48);
+        const uid = sanitizeIdToken(data.uid, 48);
         const secret = String(req.headers['x-save-secret'] || data.saveSecret || '').trim();
-        if (!uid || secret.length < 16 || secret.length > 256) {
+        if (!uid || uid === 'pair-create' || uid === 'pair-claim' || secret.length < 16 || secret.length > 256) {
           res.writeHead(400, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ ok: false, error: 'invalid_uid_or_secret' }));
           return;
@@ -1043,6 +1066,7 @@ const server = http.createServer(async (req, res) => {
 
     // 2. 新设备输入 6 位配对码领取云存档与凭证（一次性作废，严格限速防爆破）
     if (req.method === 'POST' && pathname === '/overload/api/save/pair-claim') {
+      if (!isJsonContentType(req)) { res.writeHead(415, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'unsupported_media_type' })); return; }
       if (!checkRateLimit(ip, 'pair_claim', 6)) {
         res.writeHead(429, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ ok: false, error: 'rate_limited' }));
@@ -1117,14 +1141,15 @@ const server = http.createServer(async (req, res) => {
 
     // 3. 上传云存档（Gzip 原子落盘 + 3 份环形备份 + rev 乐观锁防多端互盖）
     if (req.method === 'POST' && pathname === '/overload/api/save') {
+      if (!isJsonContentType(req)) { res.writeHead(415, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'unsupported_media_type' })); return; }
       try {
         const body = await readBody(req, 768 * 1024);
         let data;
         try { data = JSON.parse(body); } catch { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'invalid_json' })); return; }
         if (!data || typeof data !== 'object' || Array.isArray(data)) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'invalid_payload' })); return; }
-        const uid = String(data.uid || '').replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 48);
+        const uid = sanitizeIdToken(data.uid, 48);
         const secret = String(req.headers['x-save-secret'] || data.saveSecret || '').trim();
-        if (!uid || secret.length < 16 || secret.length > 256) {
+        if (!uid || uid === 'pair-create' || uid === 'pair-claim' || secret.length < 16 || secret.length > 256) {
           res.writeHead(400, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ ok: false, error: 'invalid_uid_or_secret' }));
           return;
@@ -1177,7 +1202,7 @@ const server = http.createServer(async (req, res) => {
             rev: nextRev,
             updatedAt: nowTs,
             bundle: data.bundle
-          });
+          }, { skipBackupRotate: !!(existing && existing.recoveredFromBackup) });
           if (!_exExists) _saveFileCount++;
           res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
           res.end(JSON.stringify({
@@ -1201,8 +1226,8 @@ const server = http.createServer(async (req, res) => {
     }
 
     // 4. 拉取云存档
-    if (req.method === 'GET' && pathname.startsWith('/overload/api/save/')) {
-      const uid = pathname.slice('/overload/api/save/'.length).replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 48);
+    if (req.method === 'GET' && pathname.startsWith('/overload/api/save/') && pathname !== '/overload/api/save/pair-create' && pathname !== '/overload/api/save/pair-claim') {
+      const uid = sanitizeIdToken(pathname.slice('/overload/api/save/'.length), 48);
       const secret = String(req.headers['x-save-secret'] || '').trim();
       if (!uid || secret.length < 16 || secret.length > 256) {
         res.writeHead(400, { 'Content-Type': 'application/json' });
@@ -1247,6 +1272,20 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  const knownMethodAllow = {
+    '/overload/api/telemetry': 'POST, OPTIONS',
+    '/overload/api/stats': 'GET, OPTIONS',
+    '/overload/api/balance-board': 'GET, OPTIONS',
+    '/overload/api/save': 'POST, OPTIONS',
+    '/overload/api/save/pair-create': 'POST, OPTIONS',
+    '/overload/api/save/pair-claim': 'POST, OPTIONS'
+  };
+  const allowHdr = knownMethodAllow[pathname] || (pathname.startsWith('/overload/api/save/') ? 'GET, OPTIONS' : null);
+  if (allowHdr) {
+    res.writeHead(405, { 'Content-Type': 'application/json', 'Allow': allowHdr });
+    res.end(JSON.stringify({ ok: false, error: 'method_not_allowed' }));
+    return;
+  }
   res.writeHead(404); res.end('Not Found');
  } catch (err) {
   if (!res.headersSent) {
