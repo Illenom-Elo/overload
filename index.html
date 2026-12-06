@@ -7366,8 +7366,8 @@ function recalcPlayerStats() {
   s.preGlassMaxHp = s.maxHp;
   if (p.relics.glassCannon) { s.maxHp = 1; p.hp = Math.min(p.hp, 1); }
 
-  // 三围 30 / 75 / 130 阈值特性判定
-  s.traits = {
+  // 三围 30 / 75 / 130 阈值特性判定（武器预览沙盒屏蔽三围阈值特性，防止触发额外追击弹道/脉冲污染武器本体演示）
+  s.traits = state._isPreviewSim ? {} : {
     fp1: s.fp >= 30, fp2: s.fp >= 75, fp3: s.fp >= 130, fp4: s.fp >= 300, fp5: s.fp >= 800, fp6: s.fp >= 5000, fp7: s.fp >= 50000, fp8: s.fp >= 300000,
     ag1: s.ag >= 30, ag2: s.ag >= 75, ag3: s.ag >= 130, ag4: s.ag >= 300, ag5: s.ag >= 800, ag6: s.ag >= 5000, ag7: s.ag >= 50000, ag8: s.ag >= 300000,
     en1: s.en >= 30, en2: s.en >= 75, en3: s.en >= 130, en4: s.en >= 300, en5: s.en >= 800, en6: s.en >= 5000, en7: s.en >= 50000, en8: s.en >= 300000
@@ -20177,7 +20177,7 @@ const WeaponPreviewEngine = {
       dodgeReactBuff: 0, chronoBuff: 0, standStillStacks: 0, standDecay: 0,
       atkCounter: 0, killFpStacks: 0, triggerCd: { arc: 0, furnace: 0, fpWave: 0 },
       dashAsBuff: 0, enPulseTimer: 0, orbitAngle: 0, dashTrail: [],
-      bonusStats: { fp: 180, ag: 180, en: 180, maxHp: 0, critDmg: 0, dodge: 0, statusDmg: 0, leech: 0, aoePct: 0, dr: 0 },
+      bonusStats: { fp: 0, ag: 0, en: 0, maxHp: 0, critDmg: 0, dodge: 0, statusDmg: 0, leech: 0, aoePct: 0, dr: 0 },
       passiveCounts: {}, bulwarkStacks: 0, bulwarkTimer: 0, sanctuaryTimer: 0, lastStandCd: 0, cheatDeathCd: 0,
       ironSkinTimer: 0, vampAuraTimer: 0, weakenTimer: 0, buffDurBonus: 0, debuffPowBonus: 0,
       lifeSlots: { revive: 0, invuln: 0 }, fusedSourceWeapons: new Set(), fusedWeapons,
@@ -20214,6 +20214,12 @@ const WeaponPreviewEngine = {
     };
     this._withSimState(sim, () => {
       recalcPlayerStats();
+      // 预览沙盒屏蔽三围阈值特性（如 ag1 追踪蜂、ag4 残影追击刃、fp2 烈焰余波、en3 共鸣脉冲）与外部套装/秘宝联动，确保每张预览卡只展示武器本体特效
+      simPlayer.stats.traits = {};
+      simPlayer.stats.setCounts = {};
+      simPlayer.stats.uniques = new Set();
+      simPlayer.stats.pCombos = new Set();
+      simPlayer.stats.rCombos = new Set();
       simPlayer.stats.atkSpeed = Math.max(simPlayer.stats.atkSpeed || 1, 1.55);
       simPlayer.hp = simPlayer.stats.maxHp;
       simPlayer.shield = simPlayer.stats.maxShield;
