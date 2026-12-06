@@ -14,6 +14,9 @@ const readline = require('readline');
 const path = require('path');
 const crypto = require('crypto');
 const zlib = require('zlib');
+const util = require('util');
+const gzipAsync = util.promisify(zlib.gzip);
+const gunzipAsync = util.promisify(zlib.gunzip);
 
 const PORT = Number(process.env.PORT || 3880);
 const DATA_DIR = process.env.DATA_DIR || path.resolve(__dirname, 'overload_data');
@@ -21,7 +24,9 @@ const SAVES_DIR = path.join(DATA_DIR, 'saves');
 const ALLOWED_ORIGIN = (process.env.ALLOWED_ORIGIN || 'https://dshwake.ltd').replace(/\/+$/, '');
 const ADMIN_TOKEN = (process.env.ADMIN_TOKEN || '').trim();
 const ENABLE_CLOUD_SAVE = String(process.env.ENABLE_CLOUD_SAVE ?? 'true').toLowerCase() !== 'false';
-const MAX_DAILY_BYTES = Number(process.env.MAX_DAILY_BYTES || 50 * 1024 * 1024); // 50MB/天防刷盘
+const _maxDailyEnv = process.env.MAX_DAILY_BYTES !== undefined ? String(process.env.MAX_DAILY_BYTES).trim() : '';
+const _rawMaxDailyBytes = _maxDailyEnv !== '' ? Number(_maxDailyEnv) : (50 * 1024 * 1024);
+const MAX_DAILY_BYTES = (Number.isFinite(_rawMaxDailyBytes) && _rawMaxDailyBytes >= 0) ? _rawMaxDailyBytes : (50 * 1024 * 1024); // 50MB/天防刷盘
 const ALLOWED_EVENTS = new Set(['session_start', 'run_start', 'stage_clear', 'run_end', 'run_heartbeat', 'client_error', 'fps_anomaly']);
 
 fs.mkdirSync(SAVES_DIR, { recursive: true });
@@ -118,8 +123,17 @@ function appendEvents(items) {
   const nowTs = Date.now();
   const lines = items.map(it => JSON.stringify({ ...it, serverTs: nowTs })).join('\n') + '\n';
   const addBytes = Buffer.byteLength(lines, 'utf8');
+  if (curBytes + addBytes > MAX_DAILY_BYTES) return false;
   _dailyBytesMap.set(fp, curBytes + addBytes);
-  _appendChain = _appendChain.then(() => fsp.appendFile(fp, lines, 'utf8')).catch(() => {});
+  _appendChain = _appendChain.then(() => fsp.appendFile(fp, lines, 'utf8')).catch((err) => {
+    const latest = _dailyBytesMap.get(fp);
+    if (typeof latest === 'number') _dailyBytesMap.set(fp, Math.max(0, latest - addBytes));
+    const now = Date.now();
+    if (!appendEvents._lastErrLog || now - appendEvents._lastErrLog > 30000) {
+      appendEvents._lastErrLog = now;
+      console.error('[telemetry] appendFile failed:', err && err.message ? err.message : err);
+    }
+  });
   return true;
 }
 
@@ -130,7 +144,7 @@ function sanitizeEvent(it) {
   if (!uid) return null;
   const out = { event: it.event, uid };
   if (it.runId != null) out.runId = String(it.runId).replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 64);
-  if (it.diff != null) out.diff = String(it.diff).replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 24);
+  if (it.diff != null) { const _d = String(it.diff).toLowerCase().replace(/[^a-z0-9_\-]/g, '').slice(0, 16); out.diff = /^n[1-6]$/.test(_d) ? _d : 'unknown'; }
   if (it.startWeapon != null) out.startWeapon = String(it.startWeapon).replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 40);
   if (it.stage != null && Number.isFinite(Number(it.stage))) out.stage = Math.max(0, Math.min(9999, Number(it.stage)));
   if (it.bossTTK != null && Number.isFinite(Number(it.bossTTK))) out.bossTTK = Math.max(0, Math.min(86400, Number(it.bossTTK)));
@@ -239,9 +253,15 @@ async function computeStatsBuf() {
   return _statsInFlight;
 }
 
+function isValidCalendarDate(d) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  const dt = new Date(d + 'T00:00:00Z');
+  return !Number.isNaN(dt.getTime()) && dt.toISOString().slice(0, 10) === d;
+}
+
 async function computeStatsAsync() {
   const dirFiles = await fsp.readdir(DATA_DIR).catch(() => []);
-  const files = dirFiles.filter(f => f.startsWith('telemetry_') && f.endsWith('.jsonl')).sort().slice(-14);
+  const files = dirFiles.filter(f => /^telemetry_\d{4}-\d{2}-\d{2}\.jsonl$/.test(f) && isValidCalendarDate(f.slice(10, 20))).sort().slice(-14);
   const players = new Set();
   const sessionPlayers = new Set();
   const daily = Object.create(null);
@@ -302,14 +322,18 @@ async function computeStatsAsync() {
 
   for (const f of files) {
     const day = f.replace('telemetry_', '').replace('.jsonl', '');
-    daily[day] ||= { dau: new Set(), sessions: 0, runs: 0 };
     const fp = path.join(DATA_DIR, f);
-    const rl = readline.createInterface({ input: fs.createReadStream(fp, { encoding: 'utf8' }), crlfDelay: Infinity });
-    for await (const rawLine of rl) {
+    let _stream = null, rl = null;
+    try {
+      _stream = fs.createReadStream(fp, { encoding: 'utf8' });
+      rl = readline.createInterface({ input: _stream, crlfDelay: Infinity });
+      for await (const rawLine of rl) {
       const line = rawLine.trim();
       if (!line) continue;
       try {
         const ev = JSON.parse(line);
+        if (!ev || typeof ev !== 'object' || Array.isArray(ev)) continue;
+        daily[day] ||= { dau: new Set(), sessions: 0, runs: 0 };
         const dev = (ev.device === 'mobile' || ev.isMobile) ? 'mobile' : 'desktop';
         if (ev.uid) { players.add(ev.uid); daily[day].dau.add(ev.uid); byDevice[dev].uv.add(ev.uid); if (!userFirstDay[ev.uid] || day < userFirstDay[ev.uid]) userFirstDay[ev.uid] = day; }
         // 先执行 stage_clear / run_end 去重，避免重复上报污染 byVer 与 fpsDist 统计
@@ -342,7 +366,7 @@ async function computeStatsAsync() {
           runs.total++; daily[day].runs++; byDevice[dev].runs++;
           const dk = ev.diff || 'unknown';
           runs.byDiff[dk] = (runs.byDiff[dk] || 0) + 1;
-          runTracker[rid] ||= { weapon: ev.startWeapon || 'unknown', maxStage: 1, scored: false, dev };
+          runTracker[rid] ||= { weapon: ev.startWeapon || 'unknown', maxStage: 1, scored: false, dev, diff: dk };
           if (ev.startWeapon) runTracker[rid].weapon = ev.startWeapon;
         } else if (ev.event === 'run_heartbeat') {
           if (ev.bal && typeof ev.bal === 'object') {
@@ -374,7 +398,7 @@ async function computeStatsAsync() {
           stageTTK[k].cnt++;
           if (ev.bossTTK > 0) { stageTTK[k].sumTTK += Number(ev.bossTTK); stageTTK[k].ttkCnt++; }
           if (ev.stageSec > 0 && ev.stageSec <= 3600) { stageTTK[k].sumSec += Number(ev.stageSec); stageTTK[k].secCnt++; }
-          if (ev.bossTTK > 0 && ev.bossTTK <= 600) { (stageTTK[k].ttks ||= []).push(Number(ev.bossTTK)); }
+          if (ev.bossTTK > 0 && ev.bossTTK <= 600) { const _ta = (stageTTK[k].ttks ||= []); if (_ta.length < 4000) _ta.push(Number(ev.bossTTK)); }
           if (ev.avgFps > 0) { byDevice[dev].fpsSum += ev.avgFps; byDevice[dev].fpsCnt++; }
           runTracker[rid] ||= { weapon: ev.startWeapon || 'unknown', diff: ev.diff || 'n1', maxStage: st, scored: true, dev };
           if (ev.diff) runTracker[rid].diff = ev.diff;
@@ -438,6 +462,10 @@ async function computeStatsAsync() {
           if (fpsAnom.recent.length > 30) fpsAnom.recent.shift();
         }
       } catch {}
+    }
+    } catch {} finally {
+      if (rl) try { rl.close(); } catch {}
+      if (_stream) try { _stream.destroy(); } catch {}
     }
   }
   const funnelMilestones = [1, 5, 10, 20, 30, 50, 80, 100, 150, 200, 300, 500, 600];
@@ -615,7 +643,7 @@ async function computeStatsAsync() {
     },
     retention: (() => {
       const days = Object.keys(daily).sort();
-      const addDay = (d, n) => { const dt = new Date(d + 'T00:00:00Z'); dt.setUTCDate(dt.getUTCDate() + n); return dt.toISOString().slice(0, 10); };
+      const addDay = (d, n) => { const dt = new Date(d + 'T00:00:00Z'); if (Number.isNaN(dt.getTime())) return ''; dt.setUTCDate(dt.getUTCDate() + n); return dt.toISOString().slice(0, 10); };
       const calc = (offset) => {
         let base = 0, ret = 0;
         for (const [u, d0] of Object.entries(userFirstDay)) {
@@ -718,6 +746,12 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:5px 6px;b
 
 function readBody(req, maxBytes) {
   return new Promise((resolve, reject) => {
+    const cl = Number(req.headers['content-length']);
+    if (Number.isFinite(cl) && cl > maxBytes) {
+      req.pause();
+      reject(new Error('payload_too_large'));
+      return;
+    }
     const chunks = [];
     let totalBytes = 0;
     let aborted = false;
@@ -735,6 +769,7 @@ function readBody(req, maxBytes) {
     });
     req.on('end', () => { if (!aborted) resolve(Buffer.concat(chunks).toString('utf8')); });
     req.on('error', err => { if (!aborted) reject(err); });
+    req.on('close', () => { if (!aborted && !req.complete) { aborted = true; reject(new Error('client_aborted')); } });
   });
 }
 
@@ -769,16 +804,16 @@ function _buildSaveSummary(bundle, rev, updatedAt) {
 async function _readSavedRecord(uid) {
   const candidates = [
     { fp: path.join(SAVES_DIR, `${uid}.json.gz`), isGz: true },
-    { fp: path.join(SAVES_DIR, `${uid}.json`), isGz: false },
     { fp: path.join(SAVES_DIR, `${uid}.bak1.json.gz`), isGz: true, isBackup: true },
     { fp: path.join(SAVES_DIR, `${uid}.bak2.json.gz`), isGz: true, isBackup: true },
-    { fp: path.join(SAVES_DIR, `${uid}.bak3.json.gz`), isGz: true, isBackup: true }
+    { fp: path.join(SAVES_DIR, `${uid}.bak3.json.gz`), isGz: true, isBackup: true },
+    { fp: path.join(SAVES_DIR, `${uid}.json`), isGz: false }
   ];
   let sawCorrupt = false;
   for (const c of candidates) {
     try {
       const buf = await fsp.readFile(c.fp);
-      const text = c.isGz ? zlib.gunzipSync(buf).toString('utf8') : buf.toString('utf8');
+      const text = c.isGz ? (await gunzipAsync(buf, { maxOutputLength: 4 * 1024 * 1024 })).toString('utf8') : buf.toString('utf8');
       const record = JSON.parse(text);
       if (record && typeof record === 'object' && !Array.isArray(record)) {
         return { record, fp: c.fp, isGz: c.isGz, recoveredFromBackup: !!c.isBackup };
@@ -797,14 +832,14 @@ async function _writeSavedRecordAtomic(uid, obj) {
   const bak1 = path.join(SAVES_DIR, `${uid}.bak1.json.gz`);
   const bak2 = path.join(SAVES_DIR, `${uid}.bak2.json.gz`);
   const bak3 = path.join(SAVES_DIR, `${uid}.bak3.json.gz`);
-  // 轮转 3 份环形备份
-  try { await fsp.rename(bak2, bak3); } catch {}
-  try { await fsp.rename(bak1, bak2); } catch {}
-  try { await fsp.copyFile(fpGz, bak1); } catch {}
   const tmpFp = `${fpGz}.${process.pid}.${Date.now()}.${crypto.randomBytes(6).toString('hex')}.tmp`;
-  const gzBuf = zlib.gzipSync(Buffer.from(JSON.stringify(obj), 'utf8'), { level: 6 });
+  const gzBuf = await gzipAsync(Buffer.from(JSON.stringify(obj), 'utf8'), { level: 6 });
   try {
     await fsp.writeFile(tmpFp, gzBuf);
+    // 临时文件落盘成功后再轮转 3 份环形备份，防止磁盘满/写入失败洗毁历史备份
+    try { await fsp.rename(bak2, bak3); } catch {}
+    try { await fsp.rename(bak1, bak2); } catch {}
+    try { await fsp.copyFile(fpGz, bak1); } catch {}
     await fsp.rename(tmpFp, fpGz);
   } catch (err) {
     try { await fsp.unlink(tmpFp); } catch {}
@@ -945,14 +980,24 @@ const server = http.createServer(async (req, res) => {
         const body = await readBody(req, 16 * 1024);
         let data;
         try { data = JSON.parse(body); } catch { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'invalid_json' })); return; }
+        if (!data || typeof data !== 'object' || Array.isArray(data)) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'invalid_payload' }));
+          return;
+        }
         const uid = String(data.uid || '').replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 48);
         const secret = String(req.headers['x-save-secret'] || data.saveSecret || '').trim();
-        if (!uid || secret.length < 16) {
+        if (!uid || secret.length < 16 || secret.length > 256) {
           res.writeHead(400, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ ok: false, error: 'invalid_uid_or_secret' }));
           return;
         }
-        const existing = await _readSavedRecord(uid);
+        const existing = await _withUidLock(uid, () => _readSavedRecord(uid));
+        if (existing && existing.corrupted) {
+          res.writeHead(500, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'corrupted_save' }));
+          return;
+        }
         if (!existing || !existing.record || typeof existing.record !== 'object') {
           res.writeHead(404, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ ok: false, error: 'save_not_found_upload_first' }));
@@ -990,6 +1035,7 @@ const server = http.createServer(async (req, res) => {
           const stCode = isTooBig ? 413 : (isCorrupt ? 500 : 400);
           res.writeHead(stCode, isTooBig ? { 'Content-Type': 'application/json', 'Connection': 'close' } : { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ ok: false, error: isTooBig ? 'payload_too_large' : (isCorrupt ? 'corrupted_save' : 'bad_request') }));
+          if (isTooBig) res.on('finish', () => { try { req.destroy(); } catch {} });
         }
       }
       return;
@@ -1006,35 +1052,50 @@ const server = http.createServer(async (req, res) => {
         const body = await readBody(req, 4 * 1024);
         let data;
         try { data = JSON.parse(body); } catch { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'invalid_json' })); return; }
+        if (!data || typeof data !== 'object' || Array.isArray(data)) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: false, error: 'invalid_payload' }));
+          return;
+        }
         const code = String(data.code || '').replace(/[^0-9]/g, '').slice(0, 6);
         const entry = _pairCodes.get(code);
-        if (!code || code.length !== 6 || !entry || entry.expiresAt <= Date.now()) {
+        if (!code || code.length !== 6 || !entry || entry.claiming || entry.expiresAt <= Date.now()) {
           if (entry && entry.expiresAt <= Date.now()) _pairCodes.delete(code);
           res.writeHead(404, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ ok: false, error: 'invalid_or_expired_code' }));
           return;
         }
-        const existing = await _readSavedRecord(entry.uid);
-        if (!existing || !existing.record || typeof existing.record !== 'object') {
-          _pairCodes.delete(code);
-          res.writeHead(404, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ ok: false, error: 'not_found' }));
-          return;
+        entry.claiming = true;
+        try {
+          const existing = await _withUidLock(entry.uid, () => _readSavedRecord(entry.uid));
+          if (existing && existing.corrupted) {
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: 'corrupted_save' }));
+            return;
+          }
+          if (!existing || !existing.record || typeof existing.record !== 'object') {
+            _pairCodes.delete(code);
+            res.writeHead(404, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, error: 'not_found' }));
+            return;
+          }
+          const saved = existing.record;
+          const rev = Number(saved.rev || 1);
+          const payload = JSON.stringify({
+            ok: true,
+            uid: saved.uid,
+            saveSecret: entry.saveSecret,
+            rev,
+            updatedAt: saved.updatedAt,
+            summary: _buildSaveSummary(saved.bundle || {}, rev, saved.updatedAt),
+            bundle: saved.bundle
+          });
+          _pairCodes.delete(code); // 完整构建响应后再一次性消耗配对码
+          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(payload);
+        } finally {
+          if (_pairCodes.get(code) === entry) entry.claiming = false;
         }
-        const saved = existing.record;
-        const rev = Number(saved.rev || 1);
-        const payload = JSON.stringify({
-          ok: true,
-          uid: saved.uid,
-          saveSecret: entry.saveSecret,
-          rev,
-          updatedAt: saved.updatedAt,
-          summary: _buildSaveSummary(saved.bundle || {}, rev, saved.updatedAt),
-          bundle: saved.bundle
-        });
-        _pairCodes.delete(code); // 完整构建响应后再一次性消耗配对码
-        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(payload);
       } catch (err) {
         if (!res.headersSent) {
           const isTooBig = err && (err.message === 'payload_too_large' || err.message === 'body_too_large' || err.code === 'PAYLOAD_TOO_LARGE');
@@ -1042,6 +1103,7 @@ const server = http.createServer(async (req, res) => {
           const stCode = isTooBig ? 413 : (isCorrupt ? 500 : 400);
           res.writeHead(stCode, isTooBig ? { 'Content-Type': 'application/json', 'Connection': 'close' } : { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ ok: false, error: isTooBig ? 'payload_too_large' : (isCorrupt ? 'corrupted_save' : 'bad_request') }));
+          if (isTooBig) res.on('finish', () => { try { req.destroy(); } catch {} });
         }
       }
       return;
@@ -1062,7 +1124,7 @@ const server = http.createServer(async (req, res) => {
         if (!data || typeof data !== 'object' || Array.isArray(data)) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'invalid_payload' })); return; }
         const uid = String(data.uid || '').replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 48);
         const secret = String(req.headers['x-save-secret'] || data.saveSecret || '').trim();
-        if (!uid || secret.length < 16) {
+        if (!uid || secret.length < 16 || secret.length > 256) {
           res.writeHead(400, { 'Content-Type': 'application/json' });
           res.end(JSON.stringify({ ok: false, error: 'invalid_uid_or_secret' }));
           return;
@@ -1128,9 +1190,10 @@ const server = http.createServer(async (req, res) => {
         });
       } catch (e) {
         const isLarge = e && e.message === 'payload_too_large';
+        const isIo = e && (e.code === 'ENOSPC' || e.code === 'EACCES' || e.code === 'EMFILE' || e.code === 'EIO' || e.code === 'EROFS');
         if (!res.headersSent) {
-          res.writeHead(isLarge ? 413 : 400, { 'Content-Type': 'application/json', ...(isLarge ? { Connection: 'close' } : {}) });
-          res.end(JSON.stringify({ ok: false, error: isLarge ? 'payload_too_large' : 'bad_request' }));
+          res.writeHead(isLarge ? 413 : (isIo ? 500 : 400), { 'Content-Type': 'application/json', ...(isLarge ? { Connection: 'close' } : {}) });
+          res.end(JSON.stringify({ ok: false, error: isLarge ? 'payload_too_large' : (isIo ? 'save_write_failed' : 'bad_request') }));
         }
         if (isLarge) res.on('finish', () => { try { req.destroy(); } catch {} });
       }
@@ -1141,7 +1204,12 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && pathname.startsWith('/overload/api/save/')) {
       const uid = pathname.slice('/overload/api/save/'.length).replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 48);
       const secret = String(req.headers['x-save-secret'] || '').trim();
-      const existing = uid ? await _readSavedRecord(uid) : null;
+      if (!uid || secret.length < 16 || secret.length > 256) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: 'invalid_uid_or_secret' }));
+        return;
+      }
+      const existing = await _withUidLock(uid, () => _readSavedRecord(uid));
       if (!uid || !existing) {
         res.writeHead(404, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ ok: false, error: 'not_found' }));
@@ -1194,3 +1262,26 @@ const HOST = process.env.HOST || '127.0.0.1';
 server.listen(PORT, HOST, () => {
   console.log(`Overload telemetry server listening on http://${HOST}:${PORT} (origin=${ALLOWED_ORIGIN}, adminToken=${ADMIN_TOKEN ? 'ON' : 'OFF'}, cloudSave=${ENABLE_CLOUD_SAVE ? 'ON' : 'OFF'})`);
 });
+
+let _shuttingDown = false;
+function _gracefulShutdown() {
+  if (_shuttingDown) return;
+  _shuttingDown = true;
+  const serverClosed = new Promise(resolve => {
+    try { server.close(() => resolve()); } catch { resolve(); }
+  });
+  const drain = (async () => {
+    await serverClosed;
+    for (let i = 0; i < 16; i++) {
+      const pending = [_appendChain, ..._saveLocks.values()];
+      await Promise.allSettled(pending);
+      if (_saveLocks.size === 0) break;
+    }
+  })();
+  Promise.race([
+    drain,
+    new Promise(resolve => setTimeout(resolve, 5000))
+  ]).finally(() => process.exit(0));
+}
+process.on('SIGTERM', _gracefulShutdown);
+process.on('SIGINT', _gracefulShutdown);
