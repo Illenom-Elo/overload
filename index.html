@@ -6853,9 +6853,11 @@ function isGearProtected(g) {
   // 已锁死在融合扩展槽的唯一暗金无法重复穿戴，不再继续入库保留
   const _omegaUnlocks = (typeof getFusedSetUnlockedMythics === 'function') ? getFusedSetUnlockedMythics() : [];
   const uniqueLockedInFused = !!(g.uniqueId && ((eq && ((eq.extra1?.fused && eq.extra1.uniqueId === g.uniqueId) || (eq.extra2?.fused && eq.extra2.uniqueId === g.uniqueId))) || _omegaUnlocks.some(m => m && m.uniqueId === g.uniqueId)));
-  // 待凑6件套融合期间或尚未凑齐目标套装6件时，目标套装史诗/传说过渡件豁免「暗金以下全分」
+  // 待凑6件套融合期间或尚未凑齐目标套装6件时，仅当对应槽位尚无暗金或同套装时，目标套装史诗/传说过渡件豁免「暗金以下全分」
   const _curSetCnt = (g.set && state.player?.stats?.setCounts?.[g.set]) || 0;
-  const _needTargetTransition = !!(isTargetSet && _curSetCnt < 6 && (g.rarity === 'epic' || g.rarity === 'legendary'));
+  const _slotEq = eq && g.slot ? eq[g.slot] : null;
+  const _slotCovered = !!(_slotEq && (_slotEq.rarity === 'mythic' || _slotEq.set === g.set));
+  const _needTargetTransition = !!(isTargetSet && _curSetCnt < 6 && !_slotCovered && (g.rarity === 'epic' || g.rarity === 'legendary'));
   if (mode === 'non_mythic' && g.rarity !== 'mythic' && !needFusion && !_needTargetTransition) return false;
   if (isTargetSet) return true;
   if (g.uniqueId && !uniqueLockedInFused && kUniq.includes(g.uniqueId)) return true;
@@ -6884,15 +6886,13 @@ const VAULT_CAP = 12;
 function disposeReplacedGearAuto(old) {
   if (!old) return;
   const mode = state.settings?.autoSalvage;
-  if (mode === 'all' || (mode === 'non_mythic' && old.rarity !== 'mythic' && !isGearNeededForSetFusion(old)) || shouldAutoSalvage(old)) {
+  if (mode === 'all' || (old.rarity !== 'mythic' && !isGearProtected(old)) || (mode === 'non_mythic' && old.rarity !== 'mythic' && !isGearNeededForSetFusion(old)) || shouldAutoSalvage(old)) {
     if (old.rarity === 'mythic') autoSacrificeMythic(old, null, null, true);
     else state.gold += Math.max(1, Math.round((old.salvage || 10) * 0.75));
     return;
   }
-  if (!autoStoreGearToVault(old, true, true)) {
-    if (old.rarity === 'mythic') autoSacrificeMythic(old, null, null, true);
-    else state.gold += Math.max(1, Math.round((old.salvage || 10) * 0.75));
-  }
+  // 走标准去重入库逻辑（不绕过唯一暗金去重与受保护校验）；autoStoreGearToVault 返回 false 时已自动完成献祭/分解
+  autoStoreGearToVault(old, true, false);
 }
 function autoStoreGearToVault(g, silent = false, forceManual = false) {
   if (!g) return false;
@@ -6903,15 +6903,30 @@ function autoStoreGearToVault(g, silent = false, forceManual = false) {
     return false;
   }
   state.vaultGears ||= [];
-  // 自动入库去重：若该暗金唯一件已有同款且更优（预设词条命中>=且基础战力>=）在身或仓库中，且不用于待融合套装，直接自动献祭防仓库淤积
-  if (!forceManual && g.rarity === 'mythic' && g.uniqueId && !isGearNeededForSetFusion(g)) {
+  // 严格唯一暗金去重：同 uniqueId 不可同时穿戴两件，仓库最多保留 1 件最优（更强新件自动顶替旧件并献祭旧件，弱于在身/在仓同款则直接献祭）
+  if (!forceManual && g.rarity === 'mythic' && g.uniqueId) {
     const gMatch = calcGearPresetAffixMatch(g, g.slot).matched;
     const gBaseP = calcGearBasePower(g);
-    const hasBetterEq = Object.values(state.player?.equip || {}).some(eq => eq && !eq.fused && eq.uniqueId === g.uniqueId && calcGearPresetAffixMatch(eq, eq.slot).matched >= gMatch && calcGearBasePower(eq) >= gBaseP);
-    const hasBetterVault = state.vaultGears.some(vg => vg && vg.uniqueId === g.uniqueId && calcGearPresetAffixMatch(vg, vg.slot).matched >= gMatch && calcGearBasePower(vg) >= gBaseP);
-    if (hasBetterEq || hasBetterVault) {
+    const _dupScore = (it) => (it.vaultLocked ? 1e12 : 0) + calcGearPresetAffixMatch(it, it.slot).matched * 1e7 + (it.level || 0) * 1e4 + calcGearBasePower(it);
+    const gScore = _dupScore(g);
+    const hasBetterEq = Object.values(state.player?.equip || {}).some(eq => eq && !eq.fused && eq.uniqueId === g.uniqueId && (calcGearPresetAffixMatch(eq, eq.slot).matched > gMatch || (calcGearPresetAffixMatch(eq, eq.slot).matched === gMatch && calcGearBasePower(eq) >= gBaseP)));
+    if (hasBetterEq) {
       autoSacrificeMythic(g, null, null, true);
       return false;
+    }
+    const existingDups = state.vaultGears.filter(vg => vg && vg.uniqueId === g.uniqueId);
+    if (existingDups.length) {
+      if (existingDups.some(vg => _dupScore(vg) >= gScore)) {
+        autoSacrificeMythic(g, null, null, true);
+        return false;
+      }
+      for (let di = state.vaultGears.length - 1; di >= 0; di--) {
+        const vg = state.vaultGears[di];
+        if (vg && vg.uniqueId === g.uniqueId && !vg.vaultLocked) {
+          state.vaultGears.splice(di, 1);
+          autoSacrificeMythic(vg, null, null, true);
+        }
+      }
     }
   }
   if (state.vaultGears.length >= VAULT_CAP) {
@@ -7862,6 +7877,20 @@ function onPlayerHpLossHooks(lossAmt) {
       }
     }
   }
+}
+const SELF_HP_COST_FLOOR_PCT = 0.30;
+function paySelfHpCost(rawCost, opts = {}) {
+  const p = state.player, s = p && p.stats;
+  if (!p || !s || p.hp <= 0 || p.relics.glassCannon || !(rawCost > 0)) return 0;
+  const floorPct = opts.floorPct != null ? opts.floorPct : SELF_HP_COST_FLOOR_PCT;
+  const minHp = Math.max(1, Math.ceil((s.maxHp || 100) * floorPct));
+  const avail = Math.max(0, p.hp - minHp);
+  if (avail <= 0) return 0;
+  const paid = Math.min(avail, Math.max(1, Math.round(rawCost)));
+  if (paid <= 0) return 0;
+  p.hp = Math.max(minHp, p.hp - paid);
+  if (opts.triggerHooks !== false) onPlayerHpLossHooks(paid);
+  return paid;
 }
 function healPlayer(amount, opts = {}) {
   const p = state.player;
@@ -10320,7 +10349,7 @@ function updateWeapons(dt) {
       const _ahScale = 1 + Math.log10(1 + Math.max(1, s.dmgMult)) * 0.65;
       const shdBonus = Math.min(dmg * 1.9, (p.shield || 0) * 0.08 * Math.max(1, s.dmgMult * 0.35) * _ahScale);
       const hpBonus = (hasWBr(w, 'evo9', 'ah_omega_blood')) ? Math.min(dmg * 2.2, s.maxHp * 0.11 * Math.max(1, s.dmgMult * 0.35) * _ahScale) : 0;
-      if (hasWBr(w, 'evo6', 'ah_blood_shield') && p.hp > 20) { const sp = Math.max(1, Math.round(p.hp * 0.03)); p.hp = Math.max(1, p.hp - sp); if (!p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + sp * 3); }
+      if (hasWBr(w, 'evo6', 'ah_blood_shield')) { const sp = paySelfHpCost(p.hp * 0.03, { triggerHooks: false }); if (sp > 0 && !p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + sp * 3); }
       state.zones.push({ kind: 'slash', style: 'hammer', followPlayer: true, x: p.x, y: p.y, r: clampAoeRad(rad), ang: getAimAngle(), color: cfg.color, life: 0.58, maxLife: 0.58, sweepDir: 1 });
       aoeDamage(p.x, p.y, rad, dmg + shdBonus + hpBonus, cfg.name, cfg.color, 'sunder', 2);
       forEachEnemyNear(p.x, p.y, rad, (en) => {
@@ -10499,11 +10528,9 @@ function updateWeapons(dt) {
     if (w.cdTimer <= 0 && hasEnemyInRange(p.x, p.y, (cfg.range || 620))) {
       w.cdTimer = (cfg.cd / (s.atkSpeed * abyssBoost)) * (1 - s.cdr * 0.45);
       const costPct = (hasWBr(w, 'evo3', 'crimson_pact') && !w._archiveMastered) ? 0.07 : cfg.hpCostPct;
-      const hpCost = p.relics.glassCannon ? 0 : Math.min(Math.max(0, p.hp - 1), Math.round(p.hp * costPct));
-      if (hpCost > 0) {
-        p.hp -= hpCost;
-        onPlayerHpLossHooks(hpCost);
-        if (hasWBr(w, 'evo6', 'sanguine_aegis') && !p.relics.speedDemon) p.shield = Math.min(s.maxShield, p.shield + Math.max(Math.round(hpCost * 2.2), Math.round(s.maxShield * 0.08)));
+      const hpCost = paySelfHpCost(p.hp * costPct);
+      if (hpCost > 0 && hasWBr(w, 'evo6', 'sanguine_aegis') && !p.relics.speedDemon) {
+        p.shield = Math.min(s.maxShield, p.shield + Math.max(Math.round(hpCost * 2.2), Math.round(s.maxShield * 0.08)));
       }
       const aim = getAimAngle();
       const rad = clampAoeRad(cfg.radius * s.aoeMult * (hasWBr(w, 'evo6', 'abyss_reap') ? (1 + lostRatio * 0.45) : 1) * (hasWBr(w, 'evo9', 'blood_god') ? 1.28 : 1));
@@ -11213,8 +11240,8 @@ function updateCombos(dt) {
             }
           });
         }
-        if (fx.hpSac && p.hp > 20 && !p.relics.glassCannon) {
-          const sac = Math.round(p.hp * 0.08); p.hp = Math.max(1, p.hp - sac);
+        if (fx.hpSac && !p.relics.glassCannon) {
+          paySelfHpCost(p.hp * 0.08);
           const _hsT = findNearestEnemy(p.x, p.y, 760); if (_hsT) aoeDamage(_hsT.x, _hsT.y, 320 * s.aoeMult, Math.max(120, 95 * _fxDm), `★血祭超载·${label}`, '#ff6b98', 'bleed', 3);
         }
         if (fx.detonate && (p.triggerCd.comboDetonate || 0) <= 0) {
@@ -11327,9 +11354,8 @@ function updateCombos(dt) {
             _hi._fwMark.ttl = 5.0;
           }
         }
-        if (fx.bloodFrenzy && !p.relics.glassCannon && p.hp > (s.maxHp || 100) * 0.20) {
-          const _sac = Math.max(1, Math.round(p.hp * 0.06));
-          p.hp = Math.max(1, p.hp - _sac);
+        if (fx.bloodFrenzy && !p.relics.glassCannon) {
+          paySelfHpCost(p.hp * 0.06);
           p._fwFrenzy = p._fwFrenzy || { ttl: 0, stacks: 0 };
           p._fwFrenzy.stacks = Math.min(3, (p._fwFrenzy.stacks || 0) + (fx.bloodFrenzy >= 2 ? 2 : 1));
           p._fwFrenzy.ttl = 4.5;
@@ -11542,7 +11568,7 @@ function updateCombos(dt) {
         const src = (fw ? `★神器·${cb.name} Lv.${fw.lv}` : `组合技·${cb.name}` + (cLv > 1 ? ` Lv.${cLv}` : ''));
         state._activeFusionFw = fw || null;
         if (cb.id === 'combo_aegis_blood') {
-          if (p.hp > 20) { const sp = Math.max(1, Math.round(p.hp * 0.05)); p.hp = Math.max(1, p.hp - sp); onPlayerHpLossHooks(sp); }
+          paySelfHpCost(p.hp * 0.05);
           gainShield(Math.round(s.maxShield * 0.18));
           aoeDamage(p.x, p.y, 260 * s.aoeMult, 64 * dm, src, cb.color, 'bleed', 3);
           forEachEnemyNear(p.x, p.y, 260 * s.aoeMult, en => applyStatus(en, 'sunder', 2));
@@ -18978,7 +19004,7 @@ function updatePlayer(dt) {
       p.bloodDrainTimer = 1.0;
       const drainRate = p.stats.rCombos.has('rc_blood_god') ? 0.01 : 0.02;
       if (p.relics.glassCannon) p.shield = Math.max(0, p.shield - Math.max(1, Math.round(p.stats.maxShield * drainRate)));
-      else { const _bdCost = Math.min(Math.max(0, p.hp - 1), Math.max(1, Math.round(p.hp * drainRate))); if (_bdCost > 0) { p.hp -= _bdCost; onPlayerHpLossHooks(_bdCost); } }
+      else { paySelfHpCost(p.hp * drainRate); }
     }
   }
 
@@ -20834,45 +20860,82 @@ function isChoiceBanned(c, banW, banP) {
   return false;
 }
 
+function _maxComboMatchingCount(ids, combos) {
+  const n = ids.length;
+  if (n < 2) return 0;
+  let best = 0;
+  const used = new Array(n).fill(false);
+  const canPair = (a, b) => combos.some(cb => (cb.req[0] === a && cb.req[1] === b) || (cb.req[0] === b && cb.req[1] === a));
+  function dfs(idx, cur) {
+    if (cur + Math.floor((n - idx) / 2) <= best) return;
+    while (idx < n && used[idx]) idx++;
+    if (idx >= n) { if (cur > best) best = cur; return; }
+    used[idx] = true;
+    for (let j = idx + 1; j < n; j++) {
+      if (!used[j] && canPair(ids[idx], ids[j])) {
+        used[j] = true;
+        dfs(idx + 1, cur + 1);
+        used[j] = false;
+      }
+    }
+    used[idx] = false;
+    dfs(idx + 1, cur);
+  }
+  dfs(0, 0);
+  return best;
+}
+
 function analyzeWeaponFusionViability(wid) {
   const p = state.player;
   const bannedW = new Set(state.settings?.bannedWeapons || []);
   const banished = state.banishedIds || new Set();
   const activeWs = Object.values(p.weapons || {}).filter(w => !w.mergedInto);
   const unfusedOwned = activeWs.filter(w => !p.fusedSourceWeapons?.has(w.id));
+  const unfusedIds = unfusedOwned.map(w => w.id);
   const remSlots = Math.max(0, 6 - activeWs.length);
-  let canFuseNow = false;
+  const availCombos = GAME_DATA.COMBO_SKILLS.filter(cb => !p.fusedWeapons?.[cb.id]);
+  const basePairs = _maxComboMatchingCount(unfusedIds, availCombos);
+  const nextIds = [...unfusedIds, wid];
+  const nextPairs = _maxComboMatchingCount(nextIds, availCombos);
+  // 只有真正增加未融合武器最大配对数时才算可立即融合，防止抢夺已配对武器的搭档导致孤儿死锁
+  const canFuseNow = nextPairs > basePairs;
+  const nextLonely = nextIds.length - 2 * nextPairs;
+  const nextFreeSlots = (remSlots - 1) + nextPairs;
+  const widExcl = new Set(getExcludedWeaponIds(wid));
+  const isFreePartner = (id, afterAddingWid = false) =>
+    !p.weapons?.[id] && !p.fusedSourceWeapons?.has(id) && !bannedW.has(id) && !banished.has('w:' + id) && !isWeaponExcludedByOwned(id)
+    && (!afterAddingWid || (id !== wid && !widExcl.has(id)));
+
   let validFuturePartners = 0;
-  for (const cb of GAME_DATA.COMBO_SKILLS) {
-    if (!cb.req.includes(wid) || p.fusedWeapons?.[cb.id]) continue;
+  for (const cb of availCombos) {
+    if (!cb.req.includes(wid)) continue;
     const partner = cb.req[0] === wid ? cb.req[1] : cb.req[0];
-    if (unfusedOwned.some(w => w.id === partner)) {
-      canFuseNow = true;
-    } else if (!p.weapons?.[partner] && !p.fusedSourceWeapons?.has(partner) && !bannedW.has(partner) && !banished.has('w:' + partner) && !isWeaponExcludedByOwned(partner)) {
-      validFuturePartners++;
-    }
+    if (isFreePartner(partner, true)) validFuturePartners++;
   }
   const hasWaitingUnfused = unfusedOwned.some(uw =>
-    GAME_DATA.COMBO_SKILLS.some(cb => {
-      if (!cb.req.includes(uw.id) || p.fusedWeapons?.[cb.id]) return false;
+    availCombos.some(cb => {
+      if (!cb.req.includes(uw.id)) return false;
       const pt = cb.req[0] === uw.id ? cb.req[1] : cb.req[0];
-      return !p.weapons?.[pt] && !p.fusedSourceWeapons?.has(pt) && !bannedW.has(pt) && !banished.has('w:' + pt) && !isWeaponExcludedByOwned(pt);
+      return isFreePartner(pt, false);
     })
   );
+  // 防止选入 wid 后，其互斥协议封死了某个现有未融合武器的最后一个可用搭档
+  const breaksExistingLonely = !canFuseNow && unfusedIds.some(uid => {
+    const before = availCombos.some(cb => cb.req.includes(uid) && isFreePartner(cb.req[0] === uid ? cb.req[1] : cb.req[0], false));
+    if (!before) return false;
+    const after = availCombos.some(cb => cb.req.includes(uid) && isFreePartner(cb.req[0] === uid ? cb.req[1] : cb.req[0], true));
+    return !after;
+  });
   // 5 槽均已融合仅剩第 6 槽时，无法再进行二合一融合，第 6 槽必须允许学习任意单武（绝不判死局）
   const isSixthStandalone = remSlots === 1 && unfusedOwned.length === 0;
-  // 仅当仍有未融合武器等待搭档，或剩余>=2槽且池中仍存在可成对武器时，才将无搭档武器判为死局
   const hasAnyFuturePairInPool = (remSlots >= 2 && validFuturePartners === 0)
-    ? GAME_DATA.COMBO_SKILLS.some(cb => {
-        if (p.fusedWeapons?.[cb.id]) return false;
-        const [a, b] = cb.req;
-        const ok = (id) => !p.weapons?.[id] && !p.fusedSourceWeapons?.has(id) && !bannedW.has(id) && !banished.has('w:' + id) && !isWeaponExcludedByOwned(id);
-        return ok(a) && ok(b);
-      })
+    ? availCombos.some(cb => isFreePartner(cb.req[0], false) && isFreePartner(cb.req[1], false))
     : false;
-  const isDeadEnd = !isSixthStandalone && !canFuseNow && ((remSlots <= 1 && hasWaitingUnfused) || (remSlots >= 2 && validFuturePartners === 0 && hasAnyFuturePairInPool));
-  // 拆对风险：仅剩2槽且已有未融合武器等待搭档，此时拿毫不相干的武器会挤占最后融合位
-  const wastesLastPairSlot = !canFuseNow && remSlots === 2 && unfusedOwned.length >= 1 && hasWaitingUnfused;
+  // 槽位硬死锁：选入后即使把当前可成对的全部融合，仍会剩下 >=2 把无法配对的武器且 0 空槽（如 4 神器 + 2 把互不融合的 Lv.10）
+  const slotLockDeadEnd = nextLonely >= 2 && nextFreeSlots <= 0;
+  const isDeadEnd = !isSixthStandalone && (slotLockDeadEnd || (!canFuseNow && ((remSlots <= 1 && hasWaitingUnfused) || (remSlots >= 2 && validFuturePartners === 0 && hasAnyFuturePairInPool) || breaksExistingLonely)));
+  // 拆对风险：剩余有效空槽紧张且已有未融合武器等待搭档，拿毫不相干的武器会挤占最后融合位
+  const wastesLastPairSlot = !isSixthStandalone && !canFuseNow && nextFreeSlots <= 1 && unfusedOwned.length >= 1 && hasWaitingUnfused;
   return { canFuseNow, validFuturePartners, remSlots, isDeadEnd, wastesLastPairSlot, isSixthStandalone };
 }
 
@@ -22226,7 +22289,9 @@ function renderMarket() {
         if (!sk || state.gold < price) return toast('金币不足！', '#ff6b98');
         state.gold -= price;
         if (sk.kind === 'new_w') {
+          if (Object.values(state.player.weapons || {}).filter(x => !x.mergedInto).length >= 6) { state.gold += price; return toast('武器槽位已满 (6/6)，请先融合已有武器！', '#ff6b98'); }
           if (isWeaponExcludedByOwned(sk.id)) { state.gold += price; return toast(`无法习得：与已有互斥武器冲突（${getWeaponExclusionNames(sk.id).join('、')}）`, '#ff6b98'); }
+          if (typeof analyzeWeaponFusionViability === 'function' && analyzeWeaponFusionViability(sk.id).isDeadEnd) { state.gold += price; return toast('无法习得：该武器无法与当前未融合武器配对，会导致融合槽位死锁！', '#ff6b98'); }
           addWeapon(sk.id);
         }
         else if (sk.kind === 'up_w') {
