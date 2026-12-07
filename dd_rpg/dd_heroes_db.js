@@ -3910,6 +3910,19 @@
     ]
   }
 ];
+  // Assign tactical cooldowns (2-3 turns) to high-impact ultimates/AOEs/team heals/summons while keeping basic skills at 0 CD
+  for (let i = 0; i < DD_HEROES.length; i++) {
+    const sks = DD_HEROES[i].skills || [];
+    for (let j = 1; j < sks.length; j++) {
+      const sk = sks[j];
+      if (sk.cooldown && sk.cooldown > 0) continue;
+      const efs = (sk.effects || []).map(e => e && e.type);
+      const isUlt = sk.selfDestruct || (sk.multiTarget && sk.targetSide === 'ally') || (sk.id && sk.id.includes('finale')) || efs.includes('summon') || efs.includes('spreadElements');
+      const isAoe = sk.multiTarget || efs.includes('guard') || efs.includes('cureDots') || efs.includes('stun') || efs.includes('charm') || (j === 4);
+      if (isUlt) sk.cooldown = 3;
+      else if (isAoe) sk.cooldown = 2;
+    }
+  }
   const DD_HERO_BY_ID = Object.create(null);
   for (let i = 0; i < DD_HEROES.length; i++) DD_HERO_BY_ID[DD_HEROES[i].id] = DD_HEROES[i];
   function recruitHeroInstance(heroId, rng) {
@@ -3930,13 +3943,29 @@
       inst.variantZh = '⚠️ 降智 · SD工作服';
       inst.sprite = tpl.degradedSprite;
       inst.skills = JSON.parse(JSON.stringify(tpl.degradedSkills || tpl.skills.slice(0, 2)));
-      inst.fixedPassive = { id: 'degraded', name: '已降智（失去固有技能）', desc: '招募时触发降智：替换为SD工作服模型，仅保留2-3个弱化技能，失去固有被动/技能。' };
+      inst.fixedPassive = { id: 'degraded', name: '⚠️ 已降智（摸鱼加薪+25%G）', desc: 'SD工作服形态：保留弱化技能但战后金币+25%，可在疗养院花 400G 觉醒完整体并获永久 +5% 暴击！' };
       inst.stats.maxHp = Math.max(20, Math.round(inst.stats.maxHp * 0.8));
       inst.stats.spd = Math.max(1, inst.stats.spd - 2);
     }
     return inst;
   }
-  const api = { DD_HEROES, DD_HERO_BY_ID, recruitHeroInstance };
+  function awakenDegradedHero(inst) {
+    if (!inst || !inst.isDegraded) return false;
+    const tpl = DD_HERO_BY_ID[inst.id];
+    if (!tpl) return false;
+    inst.isDegraded = false;
+    inst.awakened = true;
+    inst.variantZh = '✨ 觉醒完整体';
+    inst.sprite = tpl.sprite;
+    inst.skills = JSON.parse(JSON.stringify(tpl.skills));
+    inst.fixedPassive = JSON.parse(JSON.stringify(tpl.fixedPassive));
+    inst.stats.maxHp = Math.max(inst.stats.maxHp, tpl.stats.maxHp);
+    inst.stats.spd = Math.max(inst.stats.spd, tpl.stats.spd);
+    inst.stats.critMod = (inst.stats.critMod || 0) + 5;
+    inst.hp = inst.stats.maxHp;
+    return true;
+  }
+  const api = { DD_HEROES, DD_HERO_BY_ID, recruitHeroInstance, awakenDegradedHero };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) Object.assign(global, api);
 })(typeof window !== 'undefined' ? window : globalThis);

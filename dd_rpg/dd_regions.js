@@ -988,9 +988,9 @@
   for (let i = 0; i < DD_REGIONS.length; i++) DD_REGION_BY_ID[DD_REGIONS[i].id] = DD_REGIONS[i];
   const DD_DIFFICULTIES = {
     apprentice: { id: 'apprentice', zh: '学徒 (Lv.1)', hpMul: 1.0, dmgMul: 1.0, accAdd: 0, dodgeAdd: 0, protAdd: 0, resAdd: 0, stressMul: 1.0, lootMul: 1.0 },
-    veteran:    { id: 'veteran',    zh: '老兵 (Lv.3)', hpMul: 1.55, dmgMul: 1.35, accAdd: 8, dodgeAdd: 8, protAdd: 5, resAdd: 20, stressMul: 1.2, lootMul: 1.6 },
-    champion:   { id: 'champion',   zh: '冠军 (Lv.5)', hpMul: 2.25, dmgMul: 1.75, accAdd: 16, dodgeAdd: 16, protAdd: 10, resAdd: 40, stressMul: 1.45, lootMul: 2.4 },
-    darkest:    { id: 'darkest',    zh: '极暗 (Lv.6)', hpMul: 2.85, dmgMul: 2.10, accAdd: 22, dodgeAdd: 22, protAdd: 12, resAdd: 55, stressMul: 1.65, lootMul: 3.5 }
+    veteran:    { id: 'veteran',    zh: '老兵 (Lv.3)', hpMul: 1.85, dmgMul: 1.55, accAdd: 10, dodgeAdd: 10, protAdd: 8, resAdd: 25, stressMul: 1.35, lootMul: 1.7 },
+    champion:   { id: 'champion',   zh: '冠军 (Lv.5)', hpMul: 3.60, dmgMul: 2.45, accAdd: 20, dodgeAdd: 20, protAdd: 18, resAdd: 52, stressMul: 1.80, lootMul: 2.8 },
+    darkest:    { id: 'darkest',    zh: '极暗 (Lv.6)', hpMul: 6.00, dmgMul: 3.35, accAdd: 28, dodgeAdd: 26, protAdd: 24, resAdd: 72, stressMul: 2.35, lootMul: 4.2 }
   };
   const DD_TORCH_BRACKETS = [
     { min: 76, max: 100, id: 'radiant',  zh: '明亮 (76-100)', heroCritAdd: 3, heroDodgeAdd: 4, enemyAccAdd: 0, enemyDmgMul: 1.0, stressMul: 1.0, lootMul: 1.0 },
