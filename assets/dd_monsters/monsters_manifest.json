@@ -1,0 +1,4142 @@
+{
+  "factions": {
+    "cthulhu": {
+      "zh_name": "克苏鲁神话",
+      "en_name": "Cthulhu Mythos",
+      "count": 50,
+      "monsters": [
+        {
+          "id": "cth_01",
+          "faction": "cthulhu",
+          "zh_name": "深潜者矛兵",
+          "en_name": "Deep One Spearman",
+          "sprite": "assets/dd_monsters/cthulhu/cth_01.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "cth_02",
+          "faction": "cthulhu",
+          "zh_name": "星眷提灯教徒",
+          "en_name": "Star Spawn Acolyte",
+          "sprite": "assets/dd_monsters/cthulhu/cth_02.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "cth_03",
+          "faction": "cthulhu",
+          "zh_name": "修格斯凝胶体",
+          "en_name": "Shoggoth Ooze",
+          "sprite": "assets/dd_monsters/cthulhu/cth_03.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "cth_04",
+          "faction": "cthulhu",
+          "zh_name": "黄衣狂热者",
+          "en_name": "Yellow Sign Zealot",
+          "sprite": "assets/dd_monsters/cthulhu/cth_04.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "cth_05",
+          "faction": "cthulhu",
+          "zh_name": "米·戈真菌魔",
+          "en_name": "Mi-Go Fungus Fiend",
+          "sprite": "assets/dd_monsters/cthulhu/cth_05.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "cth_06",
+          "faction": "cthulhu",
+          "zh_name": "拜亚基翼魔",
+          "en_name": "Byakhee Winged Horror",
+          "sprite": "assets/dd_monsters/cthulhu/cth_06.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "cth_07",
+          "faction": "cthulhu",
+          "zh_name": "无面夜魇",
+          "en_name": "Nightgaunt Faceless Flyer",
+          "sprite": "assets/dd_monsters/cthulhu/cth_07.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "cth_08",
+          "faction": "cthulhu",
+          "zh_name": "隧道食尸鬼",
+          "en_name": "Ghoul Tunnel Stalker",
+          "sprite": "assets/dd_monsters/cthulhu/cth_08.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "cth_09",
+          "faction": "cthulhu",
+          "zh_name": "深渊潮汐祭司",
+          "en_name": "Abyssal Tide Priest",
+          "sprite": "assets/dd_monsters/cthulhu/cth_09.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "cth_10",
+          "faction": "cthulhu",
+          "zh_name": "次元蹒跚者",
+          "en_name": "Dimensional Shambler",
+          "sprite": "assets/dd_monsters/cthulhu/cth_10.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "cth_11",
+          "faction": "cthulhu",
+          "zh_name": "廷达罗斯猎犬",
+          "en_name": "Hound of Tindalos",
+          "sprite": "assets/dd_monsters/cthulhu/cth_11.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "cth_12",
+          "faction": "cthulhu",
+          "zh_name": "黑山羊幼崽",
+          "en_name": "Dark Young of Shub-Niggurath",
+          "sprite": "assets/dd_monsters/cthulhu/cth_12.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "cth_13",
+          "faction": "cthulhu",
+          "zh_name": "古老者海百合",
+          "en_name": "Elder Thing Crinoid",
+          "sprite": "assets/dd_monsters/cthulhu/cth_13.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "cth_14",
+          "faction": "cthulhu",
+          "zh_name": "伊斯伟大种族",
+          "en_name": "Yithian Cone Being",
+          "sprite": "assets/dd_monsters/cthulhu/cth_14.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "cth_15",
+          "faction": "cthulhu",
+          "zh_name": "飞天水螅",
+          "en_name": "Flying Polyp",
+          "sprite": "assets/dd_monsters/cthulhu/cth_15.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "cth_16",
+          "faction": "cthulhu",
+          "zh_name": "月兽蟾魔",
+          "en_name": "Moon-Beast Toad",
+          "sprite": "assets/dd_monsters/cthulhu/cth_16.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "cth_17",
+          "faction": "cthulhu",
+          "zh_name": "蛇人巫师",
+          "en_name": "Serpent Person Sorcerer",
+          "sprite": "assets/dd_monsters/cthulhu/cth_17.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "cth_18",
+          "faction": "cthulhu",
+          "zh_name": "地底巨怪古革",
+          "en_name": "Gug Underground Giant",
+          "sprite": "assets/dd_monsters/cthulhu/cth_18.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "cth_19",
+          "faction": "cthulhu",
+          "zh_name": "钻地魔虫克托尼亚",
+          "en_name": "Chthonian Burrower",
+          "sprite": "assets/dd_monsters/cthulhu/cth_19.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "cth_20",
+          "faction": "cthulhu",
+          "zh_name": "星之彩怨灵",
+          "en_name": "Colour Out of Space Wisp",
+          "sprite": "assets/dd_monsters/cthulhu/cth_20.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "cth_21",
+          "faction": "cthulhu",
+          "zh_name": "无形之子",
+          "en_name": "Formless Spawn of Tsathoggua",
+          "sprite": "assets/dd_monsters/cthulhu/cth_21.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "cth_22",
+          "faction": "cthulhu",
+          "zh_name": "星之吸血鬼",
+          "en_name": "Star Vampire",
+          "sprite": "assets/dd_monsters/cthulhu/cth_22.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "cth_23",
+          "faction": "cthulhu",
+          "zh_name": "冷原毒蛛",
+          "en_name": "Leng Spider",
+          "sprite": "assets/dd_monsters/cthulhu/cth_23.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "cth_24",
+          "faction": "cthulhu",
+          "zh_name": "印斯茅斯锚手",
+          "en_name": "Innsmouth Hybrid Brute",
+          "sprite": "assets/dd_monsters/cthulhu/cth_24.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "cth_25",
+          "faction": "cthulhu",
+          "zh_name": "地穴蠕虫多尔",
+          "en_name": "Dhole Tunnel Leviathan",
+          "sprite": "assets/dd_monsters/cthulhu/cth_25.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "cth_e01",
+          "faction": "cthulhu",
+          "tier": "elite",
+          "zh_name": "深潜者督军",
+          "en_name": "Deep One War-Chieftain",
+          "sprite": "assets/dd_monsters/cthulhu/cth_e01.webp"
+        },
+        {
+          "id": "cth_e02",
+          "faction": "cthulhu",
+          "tier": "elite",
+          "zh_name": "星眷高阶审讯官",
+          "en_name": "Star-Spawn High Inquisitor",
+          "sprite": "assets/dd_monsters/cthulhu/cth_e02.webp"
+        },
+        {
+          "id": "cth_e03",
+          "faction": "cthulhu",
+          "tier": "elite",
+          "zh_name": "修格斯霸主",
+          "en_name": "Shoggoth Lord",
+          "sprite": "assets/dd_monsters/cthulhu/cth_e03.webp"
+        },
+        {
+          "id": "cth_e04",
+          "faction": "cthulhu",
+          "tier": "elite",
+          "zh_name": "卡尔克萨苍白剑客",
+          "en_name": "Carcosa Pallid Duelist",
+          "sprite": "assets/dd_monsters/cthulhu/cth_e04.webp"
+        },
+        {
+          "id": "cth_e05",
+          "faction": "cthulhu",
+          "tier": "elite",
+          "zh_name": "米·戈脑外科魔",
+          "en_name": "Mi-Go Brain-Surgeon",
+          "sprite": "assets/dd_monsters/cthulhu/cth_e05.webp"
+        },
+        {
+          "id": "cth_e06",
+          "faction": "cthulhu",
+          "tier": "elite",
+          "zh_name": "拜亚基虚空先驱",
+          "en_name": "Byakhee Void-Herald",
+          "sprite": "assets/dd_monsters/cthulhu/cth_e06.webp"
+        },
+        {
+          "id": "cth_e07",
+          "faction": "cthulhu",
+          "tier": "elite",
+          "zh_name": "廷达罗斯晶脊首领",
+          "en_name": "Tindalos Alpha-Stalker",
+          "sprite": "assets/dd_monsters/cthulhu/cth_e07.webp"
+        },
+        {
+          "id": "cth_e08",
+          "faction": "cthulhu",
+          "tier": "elite",
+          "zh_name": "蛇王大祭司",
+          "en_name": "Serpent-King Archmage",
+          "sprite": "assets/dd_monsters/cthulhu/cth_e08.webp"
+        },
+        {
+          "id": "cth_e09",
+          "faction": "cthulhu",
+          "tier": "elite",
+          "zh_name": "古革攻城巨兽",
+          "en_name": "Gug Siege-Behemoth",
+          "sprite": "assets/dd_monsters/cthulhu/cth_e09.webp"
+        },
+        {
+          "id": "cth_e10",
+          "faction": "cthulhu",
+          "tier": "elite",
+          "zh_name": "古老者棱镜战将",
+          "en_name": "Elder Thing War-Commander",
+          "sprite": "assets/dd_monsters/cthulhu/cth_e10.webp"
+        },
+        {
+          "id": "cth_e11",
+          "faction": "cthulhu",
+          "tier": "elite",
+          "zh_name": "伊斯时空贤者",
+          "en_name": "Yithian Chrono-Savant",
+          "sprite": "assets/dd_monsters/cthulhu/cth_e11.webp"
+        },
+        {
+          "id": "cth_e12",
+          "faction": "cthulhu",
+          "tier": "elite",
+          "zh_name": "飞天水螅风暴魔",
+          "en_name": "Flying Polyp Storm-Reaver",
+          "sprite": "assets/dd_monsters/cthulhu/cth_e12.webp"
+        },
+        {
+          "id": "cth_e13",
+          "faction": "cthulhu",
+          "tier": "elite",
+          "zh_name": "黑山羊血树母体",
+          "en_name": "Dark Young Matriarch",
+          "sprite": "assets/dd_monsters/cthulhu/cth_e13.webp"
+        },
+        {
+          "id": "cth_e14",
+          "faction": "cthulhu",
+          "tier": "elite",
+          "zh_name": "冷原骷髅蛛后",
+          "en_name": "Leng Brood-Queen",
+          "sprite": "assets/dd_monsters/cthulhu/cth_e14.webp"
+        },
+        {
+          "id": "cth_e15",
+          "faction": "cthulhu",
+          "tier": "elite",
+          "zh_name": "达贡舵轮狂战",
+          "en_name": "Innsmouth Dagon-Champion",
+          "sprite": "assets/dd_monsters/cthulhu/cth_e15.webp"
+        },
+        {
+          "id": "cth_b01",
+          "faction": "cthulhu",
+          "tier": "boss",
+          "zh_name": "父神达贡",
+          "en_name": "Father Dagon",
+          "sprite": "assets/dd_monsters/cthulhu/cth_b01.webp"
+        },
+        {
+          "id": "cth_b02",
+          "faction": "cthulhu",
+          "tier": "boss",
+          "zh_name": "母神海德拉",
+          "en_name": "Mother Hydra",
+          "sprite": "assets/dd_monsters/cthulhu/cth_b02.webp"
+        },
+        {
+          "id": "cth_b03",
+          "faction": "cthulhu",
+          "tier": "boss",
+          "zh_name": "黄衣之王哈斯塔",
+          "en_name": "King in Yellow Hastur",
+          "sprite": "assets/dd_monsters/cthulhu/cth_b03.webp"
+        },
+        {
+          "id": "cth_b04",
+          "faction": "cthulhu",
+          "tier": "boss",
+          "zh_name": "伟大沉睡者克苏鲁",
+          "en_name": "Cthulhu Great Dreamer",
+          "sprite": "assets/dd_monsters/cthulhu/cth_b04.webp"
+        },
+        {
+          "id": "cth_b05",
+          "faction": "cthulhu",
+          "tier": "boss",
+          "zh_name": "伏行之混沌奈亚拉托提普",
+          "en_name": "Nyarlathotep Crawling Chaos",
+          "sprite": "assets/dd_monsters/cthulhu/cth_b05.webp"
+        },
+        {
+          "id": "cth_b06",
+          "faction": "cthulhu",
+          "tier": "boss",
+          "zh_name": "黑山羊莎布·尼古拉丝",
+          "en_name": "Shub-Niggurath Black Goat",
+          "sprite": "assets/dd_monsters/cthulhu/cth_b06.webp"
+        },
+        {
+          "id": "cth_b07",
+          "faction": "cthulhu",
+          "tier": "boss",
+          "zh_name": "万物归一者犹格·索托斯",
+          "en_name": "Yog-Sothoth Gate-Keeper",
+          "sprite": "assets/dd_monsters/cthulhu/cth_b07.webp"
+        },
+        {
+          "id": "cth_b08",
+          "faction": "cthulhu",
+          "tier": "boss",
+          "zh_name": "盲目痴愚之神阿撒托斯",
+          "en_name": "Azathoth Nuclear Chaos",
+          "sprite": "assets/dd_monsters/cthulhu/cth_b08.webp"
+        },
+        {
+          "id": "cth_b09",
+          "faction": "cthulhu",
+          "tier": "boss",
+          "zh_name": "恩凯沉睡者撒托古亚",
+          "en_name": "Tsathoggua Sleeper of Nkai",
+          "sprite": "assets/dd_monsters/cthulhu/cth_b09.webp"
+        },
+        {
+          "id": "cth_b10",
+          "faction": "cthulhu",
+          "tier": "boss",
+          "zh_name": "风行者伊塔库亚",
+          "en_name": "Ithaqua Wind-Walker",
+          "sprite": "assets/dd_monsters/cthulhu/cth_b10.webp"
+        }
+      ],
+      "counts": {
+        "normal": 25,
+        "elite": 15,
+        "boss": 10,
+        "total": 50
+      }
+    },
+    "norse": {
+      "zh_name": "北欧神话",
+      "en_name": "Norse Mythology",
+      "count": 50,
+      "monsters": [
+        {
+          "id": "nor_01",
+          "faction": "norse",
+          "zh_name": "尸鬼战斧手",
+          "en_name": "Draugr Axe-Reaver",
+          "sprite": "assets/dd_monsters/norse/nor_01.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "nor_02",
+          "faction": "norse",
+          "zh_name": "霜巨人长矛手",
+          "en_name": "Jotunn Frost Raider",
+          "sprite": "assets/dd_monsters/norse/nor_02.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "nor_03",
+          "faction": "norse",
+          "zh_name": "暗精灵影刃",
+          "en_name": "Svartalfar Shadow Blade",
+          "sprite": "assets/dd_monsters/norse/nor_03.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "nor_04",
+          "faction": "norse",
+          "zh_name": "尼德霍格毒龙",
+          "en_name": "Nidhogg Venom Wyrmling",
+          "sprite": "assets/dd_monsters/norse/nor_04.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "nor_05",
+          "faction": "norse",
+          "zh_name": "冥界骸骨盾卫",
+          "en_name": "Helheim Bone Shieldbearer",
+          "sprite": "assets/dd_monsters/norse/nor_05.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "nor_06",
+          "faction": "norse",
+          "zh_name": "狼皮狂战士",
+          "en_name": "Berserkr Ulfhednar",
+          "sprite": "assets/dd_monsters/norse/nor_06.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "nor_07",
+          "faction": "norse",
+          "zh_name": "穆斯贝尔余烬巨人",
+          "en_name": "Muspelheim Ember Giant",
+          "sprite": "assets/dd_monsters/norse/nor_07.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "nor_08",
+          "faction": "norse",
+          "zh_name": "堕落女武神",
+          "en_name": "Valkyrie Fallen Chooser",
+          "sprite": "assets/dd_monsters/norse/nor_08.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "nor_09",
+          "faction": "norse",
+          "zh_name": "三眼瘟疫渡鸦",
+          "en_name": "Huginn Carrion Raven",
+          "sprite": "assets/dd_monsters/norse/nor_09.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "nor_10",
+          "faction": "norse",
+          "zh_name": "芬里尔链狼",
+          "en_name": "Fenrir Blood-Pup",
+          "sprite": "assets/dd_monsters/norse/nor_10.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "nor_11",
+          "faction": "norse",
+          "zh_name": "符石巨魔",
+          "en_name": "Troll Stone-Crusher",
+          "sprite": "assets/dd_monsters/norse/nor_11.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "nor_12",
+          "faction": "norse",
+          "zh_name": "塞德骨巫",
+          "en_name": "Seidr Bone Witch",
+          "sprite": "assets/dd_monsters/norse/nor_12.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "nor_13",
+          "faction": "norse",
+          "zh_name": "灰烬林德虫",
+          "en_name": "Lindworm Ash-Drake",
+          "sprite": "assets/dd_monsters/norse/nor_13.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "nor_14",
+          "faction": "norse",
+          "zh_name": "梦魇霜灵",
+          "en_name": "Mare Night-Hag",
+          "sprite": "assets/dd_monsters/norse/nor_14.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "nor_15",
+          "faction": "norse",
+          "zh_name": "受诅英灵战士",
+          "en_name": "Einherjar Cursed Champion",
+          "sprite": "assets/dd_monsters/norse/nor_15.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "nor_16",
+          "faction": "norse",
+          "zh_name": "克拉肯溺亡奴",
+          "en_name": "Kraken Tentacle Thrall",
+          "sprite": "assets/dd_monsters/norse/nor_16.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "nor_17",
+          "faction": "norse",
+          "zh_name": "空背林妖胡尔德拉",
+          "en_name": "Huldra Forest Stalker",
+          "sprite": "assets/dd_monsters/norse/nor_17.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "nor_18",
+          "faction": "norse",
+          "zh_name": "侏儒符文铸造魔像",
+          "en_name": "Dvergr Forge-Golem",
+          "sprite": "assets/dd_monsters/norse/nor_18.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "nor_19",
+          "faction": "norse",
+          "zh_name": "八足骨马斯莱布尼尔",
+          "en_name": "Sleipnir Bone Steed",
+          "sprite": "assets/dd_monsters/norse/nor_19.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "nor_20",
+          "faction": "norse",
+          "zh_name": "冰霜尸王领主",
+          "en_name": "Ice-Wight Jarl",
+          "sprite": "assets/dd_monsters/norse/nor_20.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "nor_21",
+          "faction": "norse",
+          "zh_name": "世界树疫鼠",
+          "en_name": "Ratatoskr Plague Squirrel",
+          "sprite": "assets/dd_monsters/norse/nor_21.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "nor_22",
+          "faction": "norse",
+          "zh_name": "苏尔特尔熔岩猎犬",
+          "en_name": "Surtr Cinder Hound",
+          "sprite": "assets/dd_monsters/norse/nor_22.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "nor_23",
+          "faction": "norse",
+          "zh_name": "溺河琴妖",
+          "en_name": "Fossegrim Water-Fiend",
+          "sprite": "assets/dd_monsters/norse/nor_23.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "nor_24",
+          "faction": "norse",
+          "zh_name": "尘世巨蟒海嗣",
+          "en_name": "Jormungandr Sea-Spawn",
+          "sprite": "assets/dd_monsters/norse/nor_24.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "nor_25",
+          "faction": "norse",
+          "zh_name": "命运剪线婆诺伦",
+          "en_name": "Norns Fate-Weaver",
+          "sprite": "assets/dd_monsters/norse/nor_25.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "nor_e01",
+          "faction": "norse",
+          "tier": "elite",
+          "zh_name": "尸鬼霜斧督军",
+          "en_name": "Draugr Huskarl Warlord",
+          "sprite": "assets/dd_monsters/norse/nor_e01.webp"
+        },
+        {
+          "id": "nor_e02",
+          "faction": "norse",
+          "tier": "elite",
+          "zh_name": "霜巨人冰冠领主",
+          "en_name": "Jotunn Frost-Jarl",
+          "sprite": "assets/dd_monsters/norse/nor_e02.webp"
+        },
+        {
+          "id": "nor_e03",
+          "faction": "norse",
+          "tier": "elite",
+          "zh_name": "暗精灵炎刃统帅",
+          "en_name": "Svartalfar Shadow-Lord",
+          "sprite": "assets/dd_monsters/norse/nor_e03.webp"
+        },
+        {
+          "id": "nor_e04",
+          "faction": "norse",
+          "tier": "elite",
+          "zh_name": "血翼女武神统领",
+          "en_name": "Valkyrie Blood-Marshal",
+          "sprite": "assets/dd_monsters/norse/nor_e04.webp"
+        },
+        {
+          "id": "nor_e05",
+          "faction": "norse",
+          "tier": "elite",
+          "zh_name": "巨熊链斧狂战王",
+          "en_name": "Berserkr Bear-Lord",
+          "sprite": "assets/dd_monsters/norse/nor_e05.webp"
+        },
+        {
+          "id": "nor_e06",
+          "faction": "norse",
+          "tier": "elite",
+          "zh_name": "穆斯贝尔熔岩骑士",
+          "en_name": "Muspelheim Magma-Knight",
+          "sprite": "assets/dd_monsters/norse/nor_e06.webp"
+        },
+        {
+          "id": "nor_e07",
+          "faction": "norse",
+          "tier": "elite",
+          "zh_name": "塞德鹿角大女巫",
+          "en_name": "Seidr Arch-Volva",
+          "sprite": "assets/dd_monsters/norse/nor_e07.webp"
+        },
+        {
+          "id": "nor_e08",
+          "faction": "norse",
+          "tier": "elite",
+          "zh_name": "堕落英灵战侯",
+          "en_name": "Einherjar Fallen-Thane",
+          "sprite": "assets/dd_monsters/norse/nor_e08.webp"
+        },
+        {
+          "id": "nor_e09",
+          "faction": "norse",
+          "tier": "elite",
+          "zh_name": "侏儒蒸汽符文巨像",
+          "en_name": "Dvergr Siege-Colossus",
+          "sprite": "assets/dd_monsters/norse/nor_e09.webp"
+        },
+        {
+          "id": "nor_e10",
+          "faction": "norse",
+          "tier": "elite",
+          "zh_name": "灰烬林德古龙",
+          "en_name": "Lindworm Elder-Wyrm",
+          "sprite": "assets/dd_monsters/norse/nor_e10.webp"
+        },
+        {
+          "id": "nor_e11",
+          "faction": "norse",
+          "tier": "elite",
+          "zh_name": "冥界号角掌旗官",
+          "en_name": "Helheim Death-Ringer",
+          "sprite": "assets/dd_monsters/norse/nor_e11.webp"
+        },
+        {
+          "id": "nor_e12",
+          "faction": "norse",
+          "tier": "elite",
+          "zh_name": "山岭符柱巨魔王",
+          "en_name": "Troll Mountain-King",
+          "sprite": "assets/dd_monsters/norse/nor_e12.webp"
+        },
+        {
+          "id": "nor_e13",
+          "faction": "norse",
+          "tier": "elite",
+          "zh_name": "克拉肯深渊船长",
+          "en_name": "Kraken Abyss-Captain",
+          "sprite": "assets/dd_monsters/norse/nor_e13.webp"
+        },
+        {
+          "id": "nor_e14",
+          "faction": "norse",
+          "tier": "elite",
+          "zh_name": "冰尸符文先知",
+          "en_name": "Ice-Wight Rune-Seer",
+          "sprite": "assets/dd_monsters/norse/nor_e14.webp"
+        },
+        {
+          "id": "nor_e15",
+          "faction": "norse",
+          "tier": "elite",
+          "zh_name": "断链芬里尔头狼",
+          "en_name": "Fenrir Chain-Breaker",
+          "sprite": "assets/dd_monsters/norse/nor_e15.webp"
+        },
+        {
+          "id": "nor_b01",
+          "faction": "norse",
+          "tier": "boss",
+          "zh_name": "吞世魔狼芬里尔",
+          "en_name": "Fenrir World-Devourer",
+          "sprite": "assets/dd_monsters/norse/nor_b01.webp"
+        },
+        {
+          "id": "nor_b02",
+          "faction": "norse",
+          "tier": "boss",
+          "zh_name": "尘世巨蟒耶梦加得",
+          "en_name": "Jormungandr World-Serpent",
+          "sprite": "assets/dd_monsters/norse/nor_b02.webp"
+        },
+        {
+          "id": "nor_b03",
+          "faction": "norse",
+          "tier": "boss",
+          "zh_name": "冥界女王海拉",
+          "en_name": "Hel Queen of Helheim",
+          "sprite": "assets/dd_monsters/norse/nor_b03.webp"
+        },
+        {
+          "id": "nor_b04",
+          "faction": "norse",
+          "tier": "boss",
+          "zh_name": "火焰巨人王苏尔特尔",
+          "en_name": "Surtr Fire-Lord",
+          "sprite": "assets/dd_monsters/norse/nor_b04.webp"
+        },
+        {
+          "id": "nor_b05",
+          "faction": "norse",
+          "tier": "boss",
+          "zh_name": "绝望黑龙尼德霍格",
+          "en_name": "Nidhogg Root-Eater",
+          "sprite": "assets/dd_monsters/norse/nor_b05.webp"
+        },
+        {
+          "id": "nor_b06",
+          "faction": "norse",
+          "tier": "boss",
+          "zh_name": "始祖霜巨尤弥尔",
+          "en_name": "Ymir Primeval-Giant",
+          "sprite": "assets/dd_monsters/norse/nor_b06.webp"
+        },
+        {
+          "id": "nor_b07",
+          "faction": "norse",
+          "tier": "boss",
+          "zh_name": "堕落众神之父奥丁",
+          "en_name": "Corrupted Odin All-Father",
+          "sprite": "assets/dd_monsters/norse/nor_b07.webp"
+        },
+        {
+          "id": "nor_b08",
+          "faction": "norse",
+          "tier": "boss",
+          "zh_name": "堕落雷神托尔",
+          "en_name": "Corrupted Thor Thunderer",
+          "sprite": "assets/dd_monsters/norse/nor_b08.webp"
+        },
+        {
+          "id": "nor_b09",
+          "faction": "norse",
+          "tier": "boss",
+          "zh_name": "诡计邪神洛基",
+          "en_name": "Loki Trickster-Fiend",
+          "sprite": "assets/dd_monsters/norse/nor_b09.webp"
+        },
+        {
+          "id": "nor_b10",
+          "faction": "norse",
+          "tier": "boss",
+          "zh_name": "贪婪金龙法夫纳",
+          "en_name": "Fafnir Cursed-Dragon",
+          "sprite": "assets/dd_monsters/norse/nor_b10.webp"
+        }
+      ],
+      "counts": {
+        "normal": 25,
+        "elite": 15,
+        "boss": 10,
+        "total": 50
+      }
+    },
+    "greek": {
+      "zh_name": "希腊神话",
+      "en_name": "Greek Mythology",
+      "count": 50,
+      "monsters": [
+        {
+          "id": "grk_01",
+          "faction": "greek",
+          "zh_name": "青铜斯巴达骸兵",
+          "en_name": "Bronze Spartan Shade",
+          "sprite": "assets/dd_monsters/greek/grk_01.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "grk_02",
+          "faction": "greek",
+          "zh_name": "美杜莎蛇发弓手",
+          "en_name": "Gorgon Medusa Stalker",
+          "sprite": "assets/dd_monsters/greek/grk_02.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "grk_03",
+          "faction": "greek",
+          "zh_name": "刻耳柏洛斯三头犬",
+          "en_name": "Cerberus Hell-Pup",
+          "sprite": "assets/dd_monsters/greek/grk_03.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "grk_04",
+          "faction": "greek",
+          "zh_name": "塞壬礁石歌姬",
+          "en_name": "Siren Reef-Singer",
+          "sprite": "assets/dd_monsters/greek/grk_04.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "grk_05",
+          "faction": "greek",
+          "zh_name": "迷宫牛头人",
+          "en_name": "Minotaur Labyrinth Brute",
+          "sprite": "assets/dd_monsters/greek/grk_05.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "grk_06",
+          "faction": "greek",
+          "zh_name": "鹰身女妖掠食者",
+          "en_name": "Harpy Scavenger",
+          "sprite": "assets/dd_monsters/greek/grk_06.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "grk_07",
+          "faction": "greek",
+          "zh_name": "独眼巨柱斗士",
+          "en_name": "Cyclops Forge-Brawler",
+          "sprite": "assets/dd_monsters/greek/grk_07.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "grk_08",
+          "faction": "greek",
+          "zh_name": "骸骨半人马枪骑",
+          "en_name": "Centaur Bone-Lancer",
+          "sprite": "assets/dd_monsters/greek/grk_08.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "grk_09",
+          "faction": "greek",
+          "zh_name": "奇美拉疫兽",
+          "en_name": "Chimera Blight-Beast",
+          "sprite": "assets/dd_monsters/greek/grk_09.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "grk_10",
+          "faction": "greek",
+          "zh_name": "许德拉沼泽蛇魔",
+          "en_name": "Hydra Swamp-Spawn",
+          "sprite": "assets/dd_monsters/greek/grk_10.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "grk_11",
+          "faction": "greek",
+          "zh_name": "萨提尔狂笛手",
+          "en_name": "Satyr Madness-Piper",
+          "sprite": "assets/dd_monsters/greek/grk_11.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "grk_12",
+          "faction": "greek",
+          "zh_name": "青铜巨人塔罗斯",
+          "en_name": "Talos Automaton",
+          "sprite": "assets/dd_monsters/greek/grk_12.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "grk_13",
+          "faction": "greek",
+          "zh_name": "青铜怪鸟",
+          "en_name": "Stymphalian Iron-Bird",
+          "sprite": "assets/dd_monsters/greek/grk_13.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "grk_14",
+          "faction": "greek",
+          "zh_name": "拉弥亚夜蛇女",
+          "en_name": "Lamia Child-Eater",
+          "sprite": "assets/dd_monsters/greek/grk_14.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "grk_15",
+          "faction": "greek",
+          "zh_name": "斯芬克斯石狮女",
+          "en_name": "Sphinx Riddle-Fiend",
+          "sprite": "assets/dd_monsters/greek/grk_15.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "grk_16",
+          "faction": "greek",
+          "zh_name": "复仇女神执鞭灵",
+          "en_name": "Fury Erinye Whip-Bearer",
+          "sprite": "assets/dd_monsters/greek/grk_16.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "grk_17",
+          "faction": "greek",
+          "zh_name": "蝎尾狮曼提柯尔",
+          "en_name": "Manticore Thorn-Beast",
+          "sprite": "assets/dd_monsters/greek/grk_17.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "grk_18",
+          "faction": "greek",
+          "zh_name": "冥河摆渡人卡戎",
+          "en_name": "Charon Ferry-Shade",
+          "sprite": "assets/dd_monsters/greek/grk_18.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "grk_19",
+          "faction": "greek",
+          "zh_name": "炎发女妖恩普萨",
+          "en_name": "Empusa Flame-Wraith",
+          "sprite": "assets/dd_monsters/greek/grk_19.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "grk_20",
+          "faction": "greek",
+          "zh_name": "卡吕冬魔猪",
+          "en_name": "Calydonian Dread-Boar",
+          "sprite": "assets/dd_monsters/greek/grk_20.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "grk_21",
+          "faction": "greek",
+          "zh_name": "涅墨亚铁皮狮",
+          "en_name": "Nemean Iron-Lion",
+          "sprite": "assets/dd_monsters/greek/grk_21.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "grk_22",
+          "faction": "greek",
+          "zh_name": "斯库拉礁海魔",
+          "en_name": "Scylla Reef-Horror",
+          "sprite": "assets/dd_monsters/greek/grk_22.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "grk_23",
+          "faction": "greek",
+          "zh_name": "双头冥犬奥特鲁斯",
+          "en_name": "Orthrus Twin-Hound",
+          "sprite": "assets/dd_monsters/greek/grk_23.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "grk_24",
+          "faction": "greek",
+          "zh_name": "枯萎树精德律阿得斯",
+          "en_name": "Dryad Blight-Nymph",
+          "sprite": "assets/dd_monsters/greek/grk_24.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "grk_25",
+          "faction": "greek",
+          "zh_name": "织网蛛女阿拉克涅",
+          "en_name": "Arachne Web-Weaver",
+          "sprite": "assets/dd_monsters/greek/grk_25.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "grk_e01",
+          "faction": "greek",
+          "tier": "elite",
+          "zh_name": "斯巴达骸骨统帅",
+          "en_name": "Spartan Phalanx-Polemarch",
+          "sprite": "assets/dd_monsters/greek/grk_e01.webp"
+        },
+        {
+          "id": "grk_e02",
+          "faction": "greek",
+          "tier": "elite",
+          "zh_name": "金鳞戈耳工主母",
+          "en_name": "Gorgon Blood-Matriarch",
+          "sprite": "assets/dd_monsters/greek/grk_e02.webp"
+        },
+        {
+          "id": "grk_e03",
+          "faction": "greek",
+          "tier": "elite",
+          "zh_name": "迷宫炎斧牛头王",
+          "en_name": "Minotaur Labyrinth-King",
+          "sprite": "assets/dd_monsters/greek/grk_e03.webp"
+        },
+        {
+          "id": "grk_e04",
+          "faction": "greek",
+          "tier": "elite",
+          "zh_name": "青铜铠半人马战将",
+          "en_name": "Centaur War-Chieftain",
+          "sprite": "assets/dd_monsters/greek/grk_e04.webp"
+        },
+        {
+          "id": "grk_e05",
+          "faction": "greek",
+          "tier": "elite",
+          "zh_name": "独眼铁匠泰坦",
+          "en_name": "Cyclops Titan-Smith",
+          "sprite": "assets/dd_monsters/greek/grk_e05.webp"
+        },
+        {
+          "id": "grk_e06",
+          "faction": "greek",
+          "tier": "elite",
+          "zh_name": "鹰身女妖女王刻莱诺",
+          "en_name": "Harpy Queen-Celeno",
+          "sprite": "assets/dd_monsters/greek/grk_e06.webp"
+        },
+        {
+          "id": "grk_e07",
+          "faction": "greek",
+          "tier": "elite",
+          "zh_name": "深渊骨琴塞壬歌后",
+          "en_name": "Siren Abyss-Cantor",
+          "sprite": "assets/dd_monsters/greek/grk_e07.webp"
+        },
+        {
+          "id": "grk_e08",
+          "faction": "greek",
+          "tier": "elite",
+          "zh_name": "熔核青铜巨人塔罗斯",
+          "en_name": "Talos Molten-Juggernaut",
+          "sprite": "assets/dd_monsters/greek/grk_e08.webp"
+        },
+        {
+          "id": "grk_e09",
+          "faction": "greek",
+          "tier": "elite",
+          "zh_name": "四翼烈焰复仇女神",
+          "en_name": "Erinye Arch-Fury",
+          "sprite": "assets/dd_monsters/greek/grk_e09.webp"
+        },
+        {
+          "id": "grk_e10",
+          "faction": "greek",
+          "tier": "elite",
+          "zh_name": "五头许德拉母体",
+          "en_name": "Hydra Five-Headed Broodmother",
+          "sprite": "assets/dd_monsters/greek/grk_e10.webp"
+        },
+        {
+          "id": "grk_e11",
+          "faction": "greek",
+          "tier": "elite",
+          "zh_name": "重甲奇美拉霸主",
+          "en_name": "Chimera Apex-Stalker",
+          "sprite": "assets/dd_monsters/greek/grk_e11.webp"
+        },
+        {
+          "id": "grk_e12",
+          "faction": "greek",
+          "tier": "elite",
+          "zh_name": "大理石皇冠斯芬克斯",
+          "en_name": "Sphinx Marble-Sovereign",
+          "sprite": "assets/dd_monsters/greek/grk_e12.webp"
+        },
+        {
+          "id": "grk_e13",
+          "faction": "greek",
+          "tier": "elite",
+          "zh_name": "黑毒蝎尾狮首领",
+          "en_name": "Manticore Dread-Alpha",
+          "sprite": "assets/dd_monsters/greek/grk_e13.webp"
+        },
+        {
+          "id": "grk_e14",
+          "faction": "greek",
+          "tier": "elite",
+          "zh_name": "冥河渡魂舰长卡戎",
+          "en_name": "Charon Soul-Admiral",
+          "sprite": "assets/dd_monsters/greek/grk_e14.webp"
+        },
+        {
+          "id": "grk_e15",
+          "faction": "greek",
+          "tier": "elite",
+          "zh_name": "塔尔塔罗斯链锤典狱长",
+          "en_name": "Tartarus Iron-Warden",
+          "sprite": "assets/dd_monsters/greek/grk_e15.webp"
+        },
+        {
+          "id": "grk_b01",
+          "faction": "greek",
+          "tier": "boss",
+          "zh_name": "冥王哈迪斯",
+          "en_name": "Hades Lord of Underworld",
+          "sprite": "assets/dd_monsters/greek/grk_b01.webp"
+        },
+        {
+          "id": "grk_b02",
+          "faction": "greek",
+          "tier": "boss",
+          "zh_name": "堕落雷霆神王宙斯",
+          "en_name": "Corrupted Zeus Sky-Tyrant",
+          "sprite": "assets/dd_monsters/greek/grk_b02.webp"
+        },
+        {
+          "id": "grk_b03",
+          "faction": "greek",
+          "tier": "boss",
+          "zh_name": "堕落海皇波塞冬",
+          "en_name": "Corrupted Poseidon Abyss-King",
+          "sprite": "assets/dd_monsters/greek/grk_b03.webp"
+        },
+        {
+          "id": "grk_b04",
+          "faction": "greek",
+          "tier": "boss",
+          "zh_name": "万妖之父提丰",
+          "en_name": "Typhon Father of Monsters",
+          "sprite": "assets/dd_monsters/greek/grk_b04.webp"
+        },
+        {
+          "id": "grk_b05",
+          "faction": "greek",
+          "tier": "boss",
+          "zh_name": "时间泰坦王克洛诺斯",
+          "en_name": "Kronos Time-Titan",
+          "sprite": "assets/dd_monsters/greek/grk_b05.webp"
+        },
+        {
+          "id": "grk_b06",
+          "faction": "greek",
+          "tier": "boss",
+          "zh_name": "蛇发女妖女王美杜莎",
+          "en_name": "Medusa Queen of Gorgons",
+          "sprite": "assets/dd_monsters/greek/grk_b06.webp"
+        },
+        {
+          "id": "grk_b07",
+          "faction": "greek",
+          "tier": "boss",
+          "zh_name": "地狱三头犬刻耳柏洛斯",
+          "en_name": "Cerberus Three-Headed Guardian",
+          "sprite": "assets/dd_monsters/greek/grk_b07.webp"
+        },
+        {
+          "id": "grk_b08",
+          "faction": "greek",
+          "tier": "boss",
+          "zh_name": "勒拿七头九头蛇王",
+          "en_name": "Lernaean Prime-Hydra",
+          "sprite": "assets/dd_monsters/greek/grk_b08.webp"
+        },
+        {
+          "id": "grk_b09",
+          "faction": "greek",
+          "tier": "boss",
+          "zh_name": "血战之神阿瑞斯",
+          "en_name": "Ares Blood-God of War",
+          "sprite": "assets/dd_monsters/greek/grk_b09.webp"
+        },
+        {
+          "id": "grk_b10",
+          "faction": "greek",
+          "tier": "boss",
+          "zh_name": "死神塔纳托斯",
+          "en_name": "Thanatos Angel of Death",
+          "sprite": "assets/dd_monsters/greek/grk_b10.webp"
+        }
+      ],
+      "counts": {
+        "normal": 25,
+        "elite": 15,
+        "boss": 10,
+        "total": 50
+      }
+    },
+    "indian": {
+      "zh_name": "印度神话",
+      "en_name": "Indian Mythology",
+      "count": 50,
+      "monsters": [
+        {
+          "id": "ind_01",
+          "faction": "indian",
+          "zh_name": "阿修罗四臂战鬼",
+          "en_name": "Asura Four-Armed War-Fiend",
+          "sprite": "assets/dd_monsters/indian/ind_01.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "ind_02",
+          "faction": "indian",
+          "zh_name": "罗刹嗜血魔",
+          "en_name": "Rakshasa Blood-Eater",
+          "sprite": "assets/dd_monsters/indian/ind_02.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "ind_03",
+          "faction": "indian",
+          "zh_name": "那伽多头毒蛇卫",
+          "en_name": "Naga Venom-Guard",
+          "sprite": "assets/dd_monsters/indian/ind_03.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "ind_04",
+          "faction": "indian",
+          "zh_name": "毕舍遮食尸鬼",
+          "en_name": "Pisacha Corpse-Ghoul",
+          "sprite": "assets/dd_monsters/indian/ind_04.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "ind_05",
+          "faction": "indian",
+          "zh_name": "起尸鬼维塔拉",
+          "en_name": "Vetala Hanging Vampire",
+          "sprite": "assets/dd_monsters/indian/ind_05.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "ind_06",
+          "faction": "indian",
+          "zh_name": "夜叉青铜守宝鬼",
+          "en_name": "Yaksha Cursed Keeper",
+          "sprite": "assets/dd_monsters/indian/ind_06.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "ind_07",
+          "faction": "indian",
+          "zh_name": "紧那罗魔乐师",
+          "en_name": "Kinnara Dread-Musician",
+          "sprite": "assets/dd_monsters/indian/ind_07.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "ind_08",
+          "faction": "indian",
+          "zh_name": "迦楼罗铁翼战鹰",
+          "en_name": "Garuda Iron-Talon",
+          "sprite": "assets/dd_monsters/indian/ind_08.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "ind_09",
+          "faction": "indian",
+          "zh_name": "摩羯河海巨兽",
+          "en_name": "Makara River-Leviathan",
+          "sprite": "assets/dd_monsters/indian/ind_09.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "ind_10",
+          "faction": "indian",
+          "zh_name": "雅利神庙石兽",
+          "en_name": "Yali Temple Guardian",
+          "sprite": "assets/dd_monsters/indian/ind_10.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "ind_11",
+          "faction": "indian",
+          "zh_name": "饿鬼普雷塔",
+          "en_name": "Pretas Starving Ghost",
+          "sprite": "assets/dd_monsters/indian/ind_11.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "ind_12",
+          "faction": "indian",
+          "zh_name": "底提耶链炉巨人",
+          "en_name": "Daitya Iron-Colossus",
+          "sprite": "assets/dd_monsters/indian/ind_12.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "ind_13",
+          "faction": "indian",
+          "zh_name": "堕落乾闼婆弓手",
+          "en_name": "Gandharva Fallen Singer",
+          "sprite": "assets/dd_monsters/indian/ind_13.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "ind_14",
+          "faction": "indian",
+          "zh_name": "檀那婆深海猎魔",
+          "en_name": "Danava Abyssal Raider",
+          "sprite": "assets/dd_monsters/indian/ind_14.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "ind_15",
+          "faction": "indian",
+          "zh_name": "部多灰烬幽灵",
+          "en_name": "Bhuta Ash-Wraith",
+          "sprite": "assets/dd_monsters/indian/ind_15.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "ind_16",
+          "faction": "indian",
+          "zh_name": "八足神兽沙拉巴",
+          "en_name": "Sharabha Eight-Legged Beast",
+          "sprite": "assets/dd_monsters/indian/ind_16.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "ind_17",
+          "faction": "indian",
+          "zh_name": "暴食魔巴卡修拉",
+          "en_name": "Bakasura Glutton Demon",
+          "sprite": "assets/dd_monsters/indian/ind_17.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "ind_18",
+          "faction": "indian",
+          "zh_name": "墓地女鬼丘蕾尔",
+          "en_name": "Churel Grave-Stalker",
+          "sprite": "assets/dd_monsters/indian/ind_18.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "ind_19",
+          "faction": "indian",
+          "zh_name": "吞噬魔面基尔提",
+          "en_name": "Kirtimukha Devouring Mask",
+          "sprite": "assets/dd_monsters/indian/ind_19.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "ind_20",
+          "faction": "indian",
+          "zh_name": "旱灾毒龙弗栗多",
+          "en_name": "Vritra Drought-Serpent",
+          "sprite": "assets/dd_monsters/indian/ind_20.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "ind_21",
+          "faction": "indian",
+          "zh_name": "水牛魔将摩希沙",
+          "en_name": "Mahisha Buffalo-Demon",
+          "sprite": "assets/dd_monsters/indian/ind_21.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "ind_22",
+          "faction": "indian",
+          "zh_name": "黑曜石神牛难迪",
+          "en_name": "Nandi Stone-Bull",
+          "sprite": "assets/dd_monsters/indian/ind_22.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "ind_23",
+          "faction": "indian",
+          "zh_name": "深渊鲸魔提米",
+          "en_name": "Timi Abyssal Whale-Fiend",
+          "sprite": "assets/dd_monsters/indian/ind_23.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "ind_24",
+          "faction": "indian",
+          "zh_name": "骷髅舞者迦梨眷属",
+          "en_name": "Kali-Gana Skull-Dancer",
+          "sprite": "assets/dd_monsters/indian/ind_24.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "ind_25",
+          "faction": "indian",
+          "zh_name": "四牙战象艾拉瓦塔",
+          "en_name": "Airavata War-Tusk",
+          "sprite": "assets/dd_monsters/indian/ind_25.webp",
+          "tier": "normal"
+        },
+        {
+          "id": "ind_e01",
+          "faction": "indian",
+          "tier": "elite",
+          "zh_name": "六臂黑甲阿修罗统帅",
+          "en_name": "Asura Six-Armed Warlord",
+          "sprite": "assets/dd_monsters/indian/ind_e01.webp"
+        },
+        {
+          "id": "ind_e02",
+          "faction": "indian",
+          "tier": "elite",
+          "zh_name": "嗜血罗刹虎王",
+          "en_name": "Rakshasa Blood-Raja",
+          "sprite": "assets/dd_monsters/indian/ind_e02.webp"
+        },
+        {
+          "id": "ind_e03",
+          "faction": "indian",
+          "tier": "elite",
+          "zh_name": "七首那伽蛇后",
+          "en_name": "Naga Cobra-Rani",
+          "sprite": "assets/dd_monsters/indian/ind_e03.webp"
+        },
+        {
+          "id": "ind_e04",
+          "faction": "indian",
+          "tier": "elite",
+          "zh_name": "日轮金甲迦楼罗",
+          "en_name": "Garuda Solar-Knight",
+          "sprite": "assets/dd_monsters/indian/ind_e04.webp"
+        },
+        {
+          "id": "ind_e05",
+          "faction": "indian",
+          "tier": "elite",
+          "zh_name": "多角金锤夜叉守卫",
+          "en_name": "Yaksha Temple-Warden",
+          "sprite": "assets/dd_monsters/indian/ind_e05.webp"
+        },
+        {
+          "id": "ind_e06",
+          "faction": "indian",
+          "tier": "elite",
+          "zh_name": "炎颅起尸王维塔拉",
+          "en_name": "Vetala Necro-Lord",
+          "sprite": "assets/dd_monsters/indian/ind_e06.webp"
+        },
+        {
+          "id": "ind_e07",
+          "faction": "indian",
+          "tier": "elite",
+          "zh_name": "四臂骨琴紧那罗大师",
+          "en_name": "Kinnara Dread-Virtuoso",
+          "sprite": "assets/dd_monsters/indian/ind_e07.webp"
+        },
+        {
+          "id": "ind_e08",
+          "faction": "indian",
+          "tier": "elite",
+          "zh_name": "熔脉雅利石巨兽",
+          "en_name": "Yali Obsidian-Behemoth",
+          "sprite": "assets/dd_monsters/indian/ind_e08.webp"
+        },
+        {
+          "id": "ind_e09",
+          "faction": "indian",
+          "tier": "elite",
+          "zh_name": "双链火炉底提耶巨人",
+          "en_name": "Daitya Iron-Juggernaut",
+          "sprite": "assets/dd_monsters/indian/ind_e09.webp"
+        },
+        {
+          "id": "ind_e10",
+          "faction": "indian",
+          "tier": "elite",
+          "zh_name": "铁牙深渊摩羯龙",
+          "en_name": "Makara Abyssal-Dreadnought",
+          "sprite": "assets/dd_monsters/indian/ind_e10.webp"
+        },
+        {
+          "id": "ind_e11",
+          "faction": "indian",
+          "tier": "elite",
+          "zh_name": "炎爪八足沙拉巴王",
+          "en_name": "Sharabha Apex-Chimera",
+          "sprite": "assets/dd_monsters/indian/ind_e11.webp"
+        },
+        {
+          "id": "ind_e12",
+          "faction": "indian",
+          "tier": "elite",
+          "zh_name": "六臂骷髅迦梨狂舞者",
+          "en_name": "Kali-Gana Blood-Dancer",
+          "sprite": "assets/dd_monsters/indian/ind_e12.webp"
+        },
+        {
+          "id": "ind_e13",
+          "faction": "indian",
+          "tier": "elite",
+          "zh_name": "攻城神庙战象艾拉瓦塔",
+          "en_name": "Airavata Siege-Mastodon",
+          "sprite": "assets/dd_monsters/indian/ind_e13.webp"
+        },
+        {
+          "id": "ind_e14",
+          "faction": "indian",
+          "tier": "elite",
+          "zh_name": "火葬场灰烬部多领主",
+          "en_name": "Bhuta Cremation-Archon",
+          "sprite": "assets/dd_monsters/indian/ind_e14.webp"
+        },
+        {
+          "id": "ind_e15",
+          "faction": "indian",
+          "tier": "elite",
+          "zh_name": "雷叉深海檀那婆统领",
+          "en_name": "Danava Abyss-Admiral",
+          "sprite": "assets/dd_monsters/indian/ind_e15.webp"
+        },
+        {
+          "id": "ind_b01",
+          "faction": "indian",
+          "tier": "boss",
+          "zh_name": "十首魔王罗波那",
+          "en_name": "Ravana Ten-Headed King",
+          "sprite": "assets/dd_monsters/indian/ind_b01.webp"
+        },
+        {
+          "id": "ind_b02",
+          "faction": "indian",
+          "tier": "boss",
+          "zh_name": "水牛魔皇摩希沙修罗",
+          "en_name": "Mahishasura Buffalo-Emperor",
+          "sprite": "assets/dd_monsters/indian/ind_b02.webp"
+        },
+        {
+          "id": "ind_b03",
+          "faction": "indian",
+          "tier": "boss",
+          "zh_name": "旱灾雷龙王弗栗多",
+          "en_name": "Vritra World-Drought Dragon",
+          "sprite": "assets/dd_monsters/indian/ind_b03.webp"
+        },
+        {
+          "id": "ind_b04",
+          "faction": "indian",
+          "tier": "boss",
+          "zh_name": "毁灭黑母迦梨",
+          "en_name": "Kali Wrathful-Destroyer",
+          "sprite": "assets/dd_monsters/indian/ind_b04.webp"
+        },
+        {
+          "id": "ind_b05",
+          "faction": "indian",
+          "tier": "boss",
+          "zh_name": "阎摩冥界死神",
+          "en_name": "Yama Lord of Death",
+          "sprite": "assets/dd_monsters/indian/ind_b05.webp"
+        },
+        {
+          "id": "ind_b06",
+          "faction": "indian",
+          "tier": "boss",
+          "zh_name": "蚀日魔首罗睺",
+          "en_name": "Rahu Eclipse-Devourer",
+          "sprite": "assets/dd_monsters/indian/ind_b06.webp"
+        },
+        {
+          "id": "ind_b07",
+          "faction": "indian",
+          "tier": "boss",
+          "zh_name": "彗尾暗蛇计都",
+          "en_name": "Ketu Comet-Serpent",
+          "sprite": "assets/dd_monsters/indian/ind_b07.webp"
+        },
+        {
+          "id": "ind_b08",
+          "faction": "indian",
+          "tier": "boss",
+          "zh_name": "黄金阿修罗王金床",
+          "en_name": "Hiranyakashipu Lion-Bane",
+          "sprite": "assets/dd_monsters/indian/ind_b08.webp"
+        },
+        {
+          "id": "ind_b09",
+          "faction": "indian",
+          "tier": "boss",
+          "zh_name": "沉睡巨魔昆巴卡纳",
+          "en_name": "Kumbhakarna Slumber-Titan",
+          "sprite": "assets/dd_monsters/indian/ind_b09.webp"
+        },
+        {
+          "id": "ind_b10",
+          "faction": "indian",
+          "tier": "boss",
+          "zh_name": "七首蛇神王婆苏吉",
+          "en_name": "Vasuki King of Nagas",
+          "sprite": "assets/dd_monsters/indian/ind_b10.webp"
+        }
+      ],
+      "counts": {
+        "normal": 25,
+        "elite": 15,
+        "boss": 10,
+        "total": 50
+      }
+    },
+    "celtic": {
+      "zh_name": "凯尔特神话",
+      "en_name": "Celtic Mythology",
+      "count": 50,
+      "monsters": [
+        {
+          "id": "cel_01",
+          "faction": "celtic",
+          "tier": "normal",
+          "zh_name": "无头骑士杜拉汉",
+          "en_name": "Dullahan Headless Rider",
+          "sprite": "assets/dd_monsters/celtic/cel_01.webp"
+        },
+        {
+          "id": "cel_02",
+          "faction": "celtic",
+          "tier": "normal",
+          "zh_name": "报丧女妖班西",
+          "en_name": "Banshee Keening Wraith",
+          "sprite": "assets/dd_monsters/celtic/cel_02.webp"
+        },
+        {
+          "id": "cel_03",
+          "faction": "celtic",
+          "tier": "normal",
+          "zh_name": "红帽杀手哥布林",
+          "en_name": "Redcap Murder-Goblin",
+          "sprite": "assets/dd_monsters/celtic/cel_03.webp"
+        },
+        {
+          "id": "cel_04",
+          "faction": "celtic",
+          "tier": "normal",
+          "zh_name": "沼泽水马凯尔派",
+          "en_name": "Kelpie Bog-Horse",
+          "sprite": "assets/dd_monsters/celtic/cel_04.webp"
+        },
+        {
+          "id": "cel_05",
+          "faction": "celtic",
+          "tier": "normal",
+          "zh_name": "弗摩尔独眼海巨",
+          "en_name": "Fomorian One-Eyed Brute",
+          "sprite": "assets/dd_monsters/celtic/cel_05.webp"
+        },
+        {
+          "id": "cel_06",
+          "faction": "celtic",
+          "tier": "normal",
+          "zh_name": "暗影魔兔普卡",
+          "en_name": "Pooka Shadow-Hare",
+          "sprite": "assets/dd_monsters/celtic/cel_06.webp"
+        },
+        {
+          "id": "cel_07",
+          "faction": "celtic",
+          "tier": "normal",
+          "zh_name": "食腐翼灵斯鲁阿",
+          "en_name": "Sluagh Carrion-Spirit",
+          "sprite": "assets/dd_monsters/celtic/cel_07.webp"
+        },
+        {
+          "id": "cel_08",
+          "faction": "celtic",
+          "tier": "normal",
+          "zh_name": "剥皮海魔纳克拉维",
+          "en_name": "Nuckelavee Skinless Fiend",
+          "sprite": "assets/dd_monsters/celtic/cel_08.webp"
+        },
+        {
+          "id": "cel_09",
+          "faction": "celtic",
+          "tier": "normal",
+          "zh_name": "苔原幽灵犬库西",
+          "en_name": "Cu Sith Bog-Hound",
+          "sprite": "assets/dd_monsters/celtic/cel_09.webp"
+        },
+        {
+          "id": "cel_10",
+          "faction": "celtic",
+          "tier": "normal",
+          "zh_name": "暗影妖猫凯特西",
+          "en_name": "Cat Sith Shadow-Lynx",
+          "sprite": "assets/dd_monsters/celtic/cel_10.webp"
+        },
+        {
+          "id": "cel_11",
+          "faction": "celtic",
+          "tier": "normal",
+          "zh_name": "遗迹树根精斯普里根",
+          "en_name": "Spriggan Ruin-Imp",
+          "sprite": "assets/dd_monsters/celtic/cel_11.webp"
+        },
+        {
+          "id": "cel_12",
+          "faction": "celtic",
+          "tier": "normal",
+          "zh_name": "剥皮海豹人塞尔基",
+          "en_name": "Selkie Flayed-Seal",
+          "sprite": "assets/dd_monsters/celtic/cel_12.webp"
+        },
+        {
+          "id": "cel_13",
+          "faction": "celtic",
+          "tier": "normal",
+          "zh_name": "半身独眼怪法汗",
+          "en_name": "Fachan Half-Giant",
+          "sprite": "assets/dd_monsters/celtic/cel_13.webp"
+        },
+        {
+          "id": "cel_14",
+          "faction": "celtic",
+          "tier": "normal",
+          "zh_name": "墓地链尸阿巴塔赫",
+          "en_name": "Abhartach Grave-Vampire",
+          "sprite": "assets/dd_monsters/celtic/cel_14.webp"
+        },
+        {
+          "id": "cel_15",
+          "faction": "celtic",
+          "tier": "normal",
+          "zh_name": "猩红吸血女妖迪尔格",
+          "en_name": "Dearg Due Blood-Maiden",
+          "sprite": "assets/dd_monsters/celtic/cel_15.webp"
+        },
+        {
+          "id": "cel_16",
+          "faction": "celtic",
+          "tier": "normal",
+          "zh_name": "酒窖诅咒妖克鲁里康",
+          "en_name": "Clurichaun Cursed-Imp",
+          "sprite": "assets/dd_monsters/celtic/cel_16.webp"
+        },
+        {
+          "id": "cel_17",
+          "faction": "celtic",
+          "tier": "normal",
+          "zh_name": "河王巨獭多巴楚",
+          "en_name": "Dobhar-Chu King-Otter",
+          "sprite": "assets/dd_monsters/celtic/cel_17.webp"
+        },
+        {
+          "id": "cel_18",
+          "faction": "celtic",
+          "tier": "normal",
+          "zh_name": "空壳木偶换生灵",
+          "en_name": "Changeling Hollow-Doll",
+          "sprite": "assets/dd_monsters/celtic/cel_18.webp"
+        },
+        {
+          "id": "cel_19",
+          "faction": "celtic",
+          "tier": "normal",
+          "zh_name": "鸦翼吸血妖巴万西",
+          "en_name": "Baobhan Sith Crow-Vampire",
+          "sprite": "assets/dd_monsters/celtic/cel_19.webp"
+        },
+        {
+          "id": "cel_20",
+          "faction": "celtic",
+          "tier": "normal",
+          "zh_name": "山羊幽灵格莱斯蒂格",
+          "en_name": "Glaistig Goat-Phantom",
+          "sprite": "assets/dd_monsters/celtic/cel_20.webp"
+        },
+        {
+          "id": "cel_21",
+          "faction": "celtic",
+          "tier": "normal",
+          "zh_name": "獠牙沼泽食人魔布甘",
+          "en_name": "Buggane Ogre-Fiend",
+          "sprite": "assets/dd_monsters/celtic/cel_21.webp"
+        },
+        {
+          "id": "cel_22",
+          "faction": "celtic",
+          "tier": "normal",
+          "zh_name": "深湖水马艾希乌什格",
+          "en_name": "Each-Uisge Loch-Stalker",
+          "sprite": "assets/dd_monsters/celtic/cel_22.webp"
+        },
+        {
+          "id": "cel_23",
+          "faction": "celtic",
+          "tier": "normal",
+          "zh_name": "寒冬老巫卡莱赫",
+          "en_name": "Cailleach Winter-Hag",
+          "sprite": "assets/dd_monsters/celtic/cel_23.webp"
+        },
+        {
+          "id": "cel_24",
+          "faction": "celtic",
+          "tier": "normal",
+          "zh_name": "泥炭鹿角德鲁伊尸",
+          "en_name": "Bog-Wight Druid",
+          "sprite": "assets/dd_monsters/celtic/cel_24.webp"
+        },
+        {
+          "id": "cel_25",
+          "faction": "celtic",
+          "tier": "normal",
+          "zh_name": "暗夜荆棘骑士",
+          "en_name": "Unseelie Thorn-Knight",
+          "sprite": "assets/dd_monsters/celtic/cel_25.webp"
+        },
+        {
+          "id": "cel_e01",
+          "faction": "celtic",
+          "tier": "elite",
+          "zh_name": "无头黑甲大元帅杜拉汉",
+          "en_name": "Dullahan Dread-Marshal",
+          "sprite": "assets/dd_monsters/celtic/cel_e01.webp"
+        },
+        {
+          "id": "cel_e02",
+          "faction": "celtic",
+          "tier": "elite",
+          "zh_name": "万魂哀嚎班西女王",
+          "en_name": "Banshee Mourning-Queen",
+          "sprite": "assets/dd_monsters/celtic/cel_e02.webp"
+        },
+        {
+          "id": "cel_e03",
+          "faction": "celtic",
+          "tier": "elite",
+          "zh_name": "铁甲红帽屠戮领主",
+          "en_name": "Redcap Slaughter-Lord",
+          "sprite": "assets/dd_monsters/celtic/cel_e03.webp"
+        },
+        {
+          "id": "cel_e04",
+          "faction": "celtic",
+          "tier": "elite",
+          "zh_name": "弗摩尔独眼海皇战将",
+          "en_name": "Fomorian Abyss-Warlord",
+          "sprite": "assets/dd_monsters/celtic/cel_e04.webp"
+        },
+        {
+          "id": "cel_e05",
+          "faction": "celtic",
+          "tier": "elite",
+          "zh_name": "重甲风暴水马凯尔派",
+          "en_name": "Kelpie Storm-Stallion",
+          "sprite": "assets/dd_monsters/celtic/cel_e05.webp"
+        },
+        {
+          "id": "cel_e06",
+          "faction": "celtic",
+          "tier": "elite",
+          "zh_name": "剥皮瘟疫人马纳克拉维",
+          "en_name": "Nuckelavee Plague-Centaur",
+          "sprite": "assets/dd_monsters/celtic/cel_e06.webp"
+        },
+        {
+          "id": "cel_e07",
+          "faction": "celtic",
+          "tier": "elite",
+          "zh_name": "暗夜荆棘王爵",
+          "en_name": "Unseelie Briar-Lord",
+          "sprite": "assets/dd_monsters/celtic/cel_e07.webp"
+        },
+        {
+          "id": "cel_e08",
+          "faction": "celtic",
+          "tier": "elite",
+          "zh_name": "鹿角泥炭大德鲁伊",
+          "en_name": "Bog-Wight Arch-Druid",
+          "sprite": "assets/dd_monsters/celtic/cel_e08.webp"
+        },
+        {
+          "id": "cel_e09",
+          "faction": "celtic",
+          "tier": "elite",
+          "zh_name": "幽火苔原犬王库西",
+          "en_name": "Cu Sith Alpha-Hound",
+          "sprite": "assets/dd_monsters/celtic/cel_e09.webp"
+        },
+        {
+          "id": "cel_e10",
+          "faction": "celtic",
+          "tier": "elite",
+          "zh_name": "猩红血雾女伯爵迪尔格",
+          "en_name": "Dearg Due Blood-Countess",
+          "sprite": "assets/dd_monsters/celtic/cel_e10.webp"
+        },
+        {
+          "id": "cel_e11",
+          "faction": "celtic",
+          "tier": "elite",
+          "zh_name": "铁棺负尸王阿巴塔赫",
+          "en_name": "Abhartach Iron-Revenant",
+          "sprite": "assets/dd_monsters/celtic/cel_e11.webp"
+        },
+        {
+          "id": "cel_e12",
+          "faction": "celtic",
+          "tier": "elite",
+          "zh_name": "四翼骸骨钩灵斯鲁阿",
+          "en_name": "Sluagh Carrion-Commander",
+          "sprite": "assets/dd_monsters/celtic/cel_e12.webp"
+        },
+        {
+          "id": "cel_e13",
+          "faction": "celtic",
+          "tier": "elite",
+          "zh_name": "石柱攻城巨魔布甘",
+          "en_name": "Buggane Siege-Ogre",
+          "sprite": "assets/dd_monsters/celtic/cel_e13.webp"
+        },
+        {
+          "id": "cel_e14",
+          "faction": "celtic",
+          "tier": "elite",
+          "zh_name": "冰冠寒冬老母卡莱赫",
+          "en_name": "Cailleach Frost-Matriarch",
+          "sprite": "assets/dd_monsters/celtic/cel_e14.webp"
+        },
+        {
+          "id": "cel_e15",
+          "faction": "celtic",
+          "tier": "elite",
+          "zh_name": "重甲河王巨獭多巴楚",
+          "en_name": "Dobhar-Chu River-Titan",
+          "sprite": "assets/dd_monsters/celtic/cel_e15.webp"
+        },
+        {
+          "id": "cel_b01",
+          "faction": "celtic",
+          "tier": "boss",
+          "zh_name": "魔眼魔王巴罗尔",
+          "en_name": "Balor of the Evil Eye",
+          "sprite": "assets/dd_monsters/celtic/cel_b01.webp"
+        },
+        {
+          "id": "cel_b02",
+          "faction": "celtic",
+          "tier": "boss",
+          "zh_name": "黑鸦战争女神莫瑞甘",
+          "en_name": "The Morrigan Phantom-Queen",
+          "sprite": "assets/dd_monsters/celtic/cel_b02.webp"
+        },
+        {
+          "id": "cel_b03",
+          "faction": "celtic",
+          "tier": "boss",
+          "zh_name": "鹿角森林古神科尔努诺斯",
+          "en_name": "Cernunnos Horned-God",
+          "sprite": "assets/dd_monsters/celtic/cel_b03.webp"
+        },
+        {
+          "id": "cel_b04",
+          "faction": "celtic",
+          "tier": "boss",
+          "zh_name": "血祭金蛇神克罗姆克鲁阿赫",
+          "en_name": "Crom Cruach Blood-Idol",
+          "sprite": "assets/dd_monsters/celtic/cel_b04.webp"
+        },
+        {
+          "id": "cel_b05",
+          "faction": "celtic",
+          "tier": "boss",
+          "zh_name": "冥界猎王阿劳恩",
+          "en_name": "Arawn Lord of Annwn",
+          "sprite": "assets/dd_monsters/celtic/cel_b05.webp"
+        },
+        {
+          "id": "cel_b06",
+          "faction": "celtic",
+          "tier": "boss",
+          "zh_name": "狂化魔枪库丘林",
+          "en_name": "Cu Chulainn Warp-Spasm",
+          "sprite": "assets/dd_monsters/celtic/cel_b06.webp"
+        },
+        {
+          "id": "cel_b07",
+          "faction": "celtic",
+          "tier": "boss",
+          "zh_name": "暴君死王布雷斯",
+          "en_name": "Bres Tyrant-King",
+          "sprite": "assets/dd_monsters/celtic/cel_b07.webp"
+        },
+        {
+          "id": "cel_b08",
+          "faction": "celtic",
+          "tier": "boss",
+          "zh_name": "噬盾魔猫凯斯帕鲁格",
+          "en_name": "Cath Palug Cat-Monstrosity",
+          "sprite": "assets/dd_monsters/celtic/cel_b08.webp"
+        },
+        {
+          "id": "cel_b09",
+          "faction": "celtic",
+          "tier": "boss",
+          "zh_name": "暗影魔枪鲁格",
+          "en_name": "Lugh Shadow-Spear",
+          "sprite": "assets/dd_monsters/celtic/cel_b09.webp"
+        },
+        {
+          "id": "cel_b10",
+          "faction": "celtic",
+          "tier": "boss",
+          "zh_name": "沼泽海龙奥利菲斯特",
+          "en_name": "Oillipheist Lake-Dragon",
+          "sprite": "assets/dd_monsters/celtic/cel_b10.webp"
+        }
+      ],
+      "counts": {
+        "normal": 25,
+        "elite": 15,
+        "boss": 10,
+        "total": 50
+      }
+    },
+    "japanese": {
+      "zh_name": "日本神道·妖怪",
+      "en_name": "Japanese Shinto & Yokai",
+      "count": 50,
+      "monsters": [
+        {
+          "id": "jpn_01",
+          "faction": "japanese",
+          "tier": "normal",
+          "zh_name": "赤鬼铁棒恶煞",
+          "en_name": "Oni Iron-Club Brute",
+          "sprite": "assets/dd_monsters/japanese/jpn_01.webp"
+        },
+        {
+          "id": "jpn_02",
+          "faction": "japanese",
+          "tier": "normal",
+          "zh_name": "鸦天狗剑豪",
+          "en_name": "Tengu Crow-Swordsman",
+          "sprite": "assets/dd_monsters/japanese/jpn_02.webp"
+        },
+        {
+          "id": "jpn_03",
+          "faction": "japanese",
+          "tier": "normal",
+          "zh_name": "沼泽河童",
+          "en_name": "Kappa Mire-Imp",
+          "sprite": "assets/dd_monsters/japanese/jpn_03.webp"
+        },
+        {
+          "id": "jpn_04",
+          "faction": "japanese",
+          "tier": "normal",
+          "zh_name": "妖狐白面怨灵",
+          "en_name": "Kitsune Cursed-Fox",
+          "sprite": "assets/dd_monsters/japanese/jpn_04.webp"
+        },
+        {
+          "id": "jpn_05",
+          "faction": "japanese",
+          "tier": "normal",
+          "zh_name": "飞头蛮辘轳首",
+          "en_name": "Rokurokubi Long-Neck",
+          "sprite": "assets/dd_monsters/japanese/jpn_05.webp"
+        },
+        {
+          "id": "jpn_06",
+          "faction": "japanese",
+          "tier": "normal",
+          "zh_name": "络新妇蛛姬",
+          "en_name": "Jorogumo Spider-Bride",
+          "sprite": "assets/dd_monsters/japanese/jpn_06.webp"
+        },
+        {
+          "id": "jpn_07",
+          "faction": "japanese",
+          "tier": "normal",
+          "zh_name": "饿者髑髅武士",
+          "en_name": "Gashadokuro Bone-Stalker",
+          "sprite": "assets/dd_monsters/japanese/jpn_07.webp"
+        },
+        {
+          "id": "jpn_08",
+          "faction": "japanese",
+          "tier": "normal",
+          "zh_name": "雪女寒霜幽灵",
+          "en_name": "Yuki-Onna Frost-Phantom",
+          "sprite": "assets/dd_monsters/japanese/jpn_08.webp"
+        },
+        {
+          "id": "jpn_09",
+          "faction": "japanese",
+          "tier": "normal",
+          "zh_name": "唐伞小僧",
+          "en_name": "Karakasa Paper-Umbrella",
+          "sprite": "assets/dd_monsters/japanese/jpn_09.webp"
+        },
+        {
+          "id": "jpn_10",
+          "faction": "japanese",
+          "tier": "normal",
+          "zh_name": "雷兽妖鵺",
+          "en_name": "Nue Chimera-Beast",
+          "sprite": "assets/dd_monsters/japanese/jpn_10.webp"
+        },
+        {
+          "id": "jpn_11",
+          "faction": "japanese",
+          "tier": "normal",
+          "zh_name": "土蜘蛛窟魔",
+          "en_name": "Tsuchigumo Earth-Spider",
+          "sprite": "assets/dd_monsters/japanese/jpn_11.webp"
+        },
+        {
+          "id": "jpn_12",
+          "faction": "japanese",
+          "tier": "normal",
+          "zh_name": "轮入道炎车",
+          "en_name": "Wanyudo Flaming-Wheel",
+          "sprite": "assets/dd_monsters/japanese/jpn_12.webp"
+        },
+        {
+          "id": "jpn_13",
+          "faction": "japanese",
+          "tier": "normal",
+          "zh_name": "涂壁石怪",
+          "en_name": "Nurikabe Stone-Wall",
+          "sprite": "assets/dd_monsters/japanese/jpn_13.webp"
+        },
+        {
+          "id": "jpn_14",
+          "faction": "japanese",
+          "tier": "normal",
+          "zh_name": "镰鼬旋风妖",
+          "en_name": "Kamaitachi Sickle-Weasel",
+          "sprite": "assets/dd_monsters/japanese/jpn_14.webp"
+        },
+        {
+          "id": "jpn_15",
+          "faction": "japanese",
+          "tier": "normal",
+          "zh_name": "二口女发魔",
+          "en_name": "Futakuchi-Onna Maw-Hag",
+          "sprite": "assets/dd_monsters/japanese/jpn_15.webp"
+        },
+        {
+          "id": "jpn_16",
+          "faction": "japanese",
+          "tier": "normal",
+          "zh_name": "一目小僧",
+          "en_name": "Hitotsume-Kozo Cyclops-Monk",
+          "sprite": "assets/dd_monsters/japanese/jpn_16.webp"
+        },
+        {
+          "id": "jpn_17",
+          "faction": "japanese",
+          "tier": "normal",
+          "zh_name": "化猫双尾妖",
+          "en_name": "Bakeneko Phantom-Cat",
+          "sprite": "assets/dd_monsters/japanese/jpn_17.webp"
+        },
+        {
+          "id": "jpn_18",
+          "faction": "japanese",
+          "tier": "normal",
+          "zh_name": "生剥鬼雪煞",
+          "en_name": "Namahage Straw-Demon",
+          "sprite": "assets/dd_monsters/japanese/jpn_18.webp"
+        },
+        {
+          "id": "jpn_19",
+          "faction": "japanese",
+          "tier": "normal",
+          "zh_name": "牛鬼蛛魔",
+          "en_name": "Ushi-Oni Ox-Spider",
+          "sprite": "assets/dd_monsters/japanese/jpn_19.webp"
+        },
+        {
+          "id": "jpn_20",
+          "faction": "japanese",
+          "tier": "normal",
+          "zh_name": "海坊主黑潮巨影",
+          "en_name": "Umibozu Sea-Monk",
+          "sprite": "assets/dd_monsters/japanese/jpn_20.webp"
+        },
+        {
+          "id": "jpn_21",
+          "faction": "japanese",
+          "tier": "normal",
+          "zh_name": "骨女提灯鬼",
+          "en_name": "Hone-Onna Bone-Courtesan",
+          "sprite": "assets/dd_monsters/japanese/jpn_21.webp"
+        },
+        {
+          "id": "jpn_22",
+          "faction": "japanese",
+          "tier": "normal",
+          "zh_name": "目目连百眼障子",
+          "en_name": "Mokumokuren Eye-Screen",
+          "sprite": "assets/dd_monsters/japanese/jpn_22.webp"
+        },
+        {
+          "id": "jpn_23",
+          "faction": "japanese",
+          "tier": "normal",
+          "zh_name": "滑头鬼暗影老妖",
+          "en_name": "Nurarihyon Shadow-Elder",
+          "sprite": "assets/dd_monsters/japanese/jpn_23.webp"
+        },
+        {
+          "id": "jpn_24",
+          "faction": "japanese",
+          "tier": "normal",
+          "zh_name": "衣蛸铠甲海妖",
+          "en_name": "Koromodako Sea-Octopus",
+          "sprite": "assets/dd_monsters/japanese/jpn_24.webp"
+        },
+        {
+          "id": "jpn_25",
+          "faction": "japanese",
+          "tier": "normal",
+          "zh_name": "火车夺尸妖猫",
+          "en_name": "Kasha Corpse-Cat",
+          "sprite": "assets/dd_monsters/japanese/jpn_25.webp"
+        },
+        {
+          "id": "jpn_e01",
+          "faction": "japanese",
+          "tier": "elite",
+          "zh_name": "黑铠炎棒鬼将军",
+          "en_name": "Oni Shogun-Brute",
+          "sprite": "assets/dd_monsters/japanese/jpn_e01.webp"
+        },
+        {
+          "id": "jpn_e02",
+          "faction": "japanese",
+          "tier": "elite",
+          "zh_name": "四翼红面大天狗",
+          "en_name": "Dai-Tengu Grand-Master",
+          "sprite": "assets/dd_monsters/japanese/jpn_e02.webp"
+        },
+        {
+          "id": "jpn_e03",
+          "faction": "japanese",
+          "tier": "elite",
+          "zh_name": "苍炎九尾大妖狐",
+          "en_name": "Nine-Tail Elder-Kitsune",
+          "sprite": "assets/dd_monsters/japanese/jpn_e03.webp"
+        },
+        {
+          "id": "jpn_e04",
+          "faction": "japanese",
+          "tier": "elite",
+          "zh_name": "金缕蛛姬络新妇",
+          "en_name": "Jorogumo Crimson-Empress",
+          "sprite": "assets/dd_monsters/japanese/jpn_e04.webp"
+        },
+        {
+          "id": "jpn_e05",
+          "faction": "japanese",
+          "tier": "elite",
+          "zh_name": "赤甲双刀髑髅大名",
+          "en_name": "Gashadokuro War-Daimyo",
+          "sprite": "assets/dd_monsters/japanese/jpn_e05.webp"
+        },
+        {
+          "id": "jpn_e06",
+          "faction": "japanese",
+          "tier": "elite",
+          "zh_name": "冰冠暴雪女皇",
+          "en_name": "Yuki-Onna Blizzard-Queen",
+          "sprite": "assets/dd_monsters/japanese/jpn_e06.webp"
+        },
+        {
+          "id": "jpn_e07",
+          "faction": "japanese",
+          "tier": "elite",
+          "zh_name": "雷铠妖鵺霸主",
+          "en_name": "Nue Thunder-Alpha",
+          "sprite": "assets/dd_monsters/japanese/jpn_e07.webp"
+        },
+        {
+          "id": "jpn_e08",
+          "faction": "japanese",
+          "tier": "elite",
+          "zh_name": "骷髅铁甲土蜘蛛王",
+          "en_name": "Tsuchigumo Brood-Titan",
+          "sprite": "assets/dd_monsters/japanese/jpn_e08.webp"
+        },
+        {
+          "id": "jpn_e09",
+          "faction": "japanese",
+          "tier": "elite",
+          "zh_name": "青铜巨甲牛鬼霸主",
+          "en_name": "Ushi-Oni War-Behemoth",
+          "sprite": "assets/dd_monsters/japanese/jpn_e09.webp"
+        },
+        {
+          "id": "jpn_e10",
+          "faction": "japanese",
+          "tier": "elite",
+          "zh_name": "业火双轮车轮入道",
+          "en_name": "Wanyudo Hell-Chariot",
+          "sprite": "assets/dd_monsters/japanese/jpn_e10.webp"
+        },
+        {
+          "id": "jpn_e11",
+          "faction": "japanese",
+          "tier": "elite",
+          "zh_name": "沉船巨影海坊主",
+          "en_name": "Umibozu Abyss-Titan",
+          "sprite": "assets/dd_monsters/japanese/jpn_e11.webp"
+        },
+        {
+          "id": "jpn_e12",
+          "faction": "japanese",
+          "tier": "elite",
+          "zh_name": "百鬼夜行总大将滑头鬼",
+          "en_name": "Nurarihyon Night-Commander",
+          "sprite": "assets/dd_monsters/japanese/jpn_e12.webp"
+        },
+        {
+          "id": "jpn_e13",
+          "faction": "japanese",
+          "tier": "elite",
+          "zh_name": "焦狱骷髅笼火车",
+          "en_name": "Kasha Inferno-Beast",
+          "sprite": "assets/dd_monsters/japanese/jpn_e13.webp"
+        },
+        {
+          "id": "jpn_e14",
+          "faction": "japanese",
+          "tier": "elite",
+          "zh_name": "紫符诅咒狛犬巨像",
+          "en_name": "Komainu Cursed-Colossus",
+          "sprite": "assets/dd_monsters/japanese/jpn_e14.webp"
+        },
+        {
+          "id": "jpn_e15",
+          "faction": "japanese",
+          "tier": "elite",
+          "zh_name": "血刃蓑衣生剥鬼王",
+          "en_name": "Namahage Blood-Ogre",
+          "sprite": "assets/dd_monsters/japanese/jpn_e15.webp"
+        },
+        {
+          "id": "jpn_b01",
+          "faction": "japanese",
+          "tier": "boss",
+          "zh_name": "八岐大蛇",
+          "en_name": "Yamata-no-Orochi",
+          "sprite": "assets/dd_monsters/japanese/jpn_b01.webp"
+        },
+        {
+          "id": "jpn_b02",
+          "faction": "japanese",
+          "tier": "boss",
+          "zh_name": "鬼王酒吞童子",
+          "en_name": "Shuten-Doji Oni-Emperor",
+          "sprite": "assets/dd_monsters/japanese/jpn_b02.webp"
+        },
+        {
+          "id": "jpn_b03",
+          "faction": "japanese",
+          "tier": "boss",
+          "zh_name": "金毛九尾玉藻前",
+          "en_name": "Tamamo-no-Mae",
+          "sprite": "assets/dd_monsters/japanese/jpn_b03.webp"
+        },
+        {
+          "id": "jpn_b04",
+          "faction": "japanese",
+          "tier": "boss",
+          "zh_name": "大怨灵崇德天皇大天狗",
+          "en_name": "Sutoku-Tenno Great-Tengu",
+          "sprite": "assets/dd_monsters/japanese/jpn_b04.webp"
+        },
+        {
+          "id": "jpn_b05",
+          "faction": "japanese",
+          "tier": "boss",
+          "zh_name": "黄泉污秽女王伊邪那美",
+          "en_name": "Izanami Queen of Yomi",
+          "sprite": "assets/dd_monsters/japanese/jpn_b05.webp"
+        },
+        {
+          "id": "jpn_b06",
+          "faction": "japanese",
+          "tier": "boss",
+          "zh_name": "堕落风暴神须佐之男",
+          "en_name": "Corrupted Susanoo",
+          "sprite": "assets/dd_monsters/japanese/jpn_b06.webp"
+        },
+        {
+          "id": "jpn_b07",
+          "faction": "japanese",
+          "tier": "boss",
+          "zh_name": "黑日蚀天照大神",
+          "en_name": "Corrupted Amaterasu",
+          "sprite": "assets/dd_monsters/japanese/jpn_b07.webp"
+        },
+        {
+          "id": "jpn_b08",
+          "faction": "japanese",
+          "tier": "boss",
+          "zh_name": "天鼓雷神",
+          "en_name": "Raijin Thunder-Demon",
+          "sprite": "assets/dd_monsters/japanese/jpn_b08.webp"
+        },
+        {
+          "id": "jpn_b09",
+          "faction": "japanese",
+          "tier": "boss",
+          "zh_name": "黑风袋风神",
+          "en_name": "Fujin Wind-Demon",
+          "sprite": "assets/dd_monsters/japanese/jpn_b09.webp"
+        },
+        {
+          "id": "jpn_b10",
+          "faction": "japanese",
+          "tier": "boss",
+          "zh_name": "三剑大鬼神大岳丸",
+          "en_name": "Otakemaru Three-Sword Demon",
+          "sprite": "assets/dd_monsters/japanese/jpn_b10.webp"
+        }
+      ],
+      "counts": {
+        "normal": 25,
+        "elite": 15,
+        "boss": 10,
+        "total": 50
+      }
+    },
+    "sumerian": {
+      "zh_name": "苏美尔·美索不达米亚",
+      "en_name": "Sumerian & Mesopotamian",
+      "count": 50,
+      "monsters": [
+        {
+          "id": "sum_01",
+          "faction": "sumerian",
+          "tier": "normal",
+          "zh_name": "堕落翼牛拉玛苏",
+          "en_name": "Lamassu Fallen-Bull",
+          "sprite": "assets/dd_monsters/sumerian/sum_01.webp"
+        },
+        {
+          "id": "sum_02",
+          "faction": "sumerian",
+          "tier": "normal",
+          "zh_name": "风暴恶魔帕祖祖",
+          "en_name": "Pazuzu Storm-Demon",
+          "sprite": "assets/dd_monsters/sumerian/sum_02.webp"
+        },
+        {
+          "id": "sum_03",
+          "faction": "sumerian",
+          "tier": "normal",
+          "zh_name": "怒蛇龙穆什胡什",
+          "en_name": "Mushhushshu Dragon-Serpent",
+          "sprite": "assets/dd_monsters/sumerian/sum_03.webp"
+        },
+        {
+          "id": "sum_04",
+          "faction": "sumerian",
+          "tier": "normal",
+          "zh_name": "雷霆狮头鹰安祖",
+          "en_name": "Anzu Storm-Bird",
+          "sprite": "assets/dd_monsters/sumerian/sum_04.webp"
+        },
+        {
+          "id": "sum_05",
+          "faction": "sumerian",
+          "tier": "normal",
+          "zh_name": "天蝎弓手吉尔塔布里鲁",
+          "en_name": "Girtablilu Scorpion-Man",
+          "sprite": "assets/dd_monsters/sumerian/sum_05.webp"
+        },
+        {
+          "id": "sum_06",
+          "faction": "sumerian",
+          "tier": "normal",
+          "zh_name": "冥府锁链魔加鲁",
+          "en_name": "Gallu Underworld-Demon",
+          "sprite": "assets/dd_monsters/sumerian/sum_06.webp"
+        },
+        {
+          "id": "sum_07",
+          "faction": "sumerian",
+          "tier": "normal",
+          "zh_name": "噬婴女魔拉玛什图",
+          "en_name": "Lamashtu Child-Stealer",
+          "sprite": "assets/dd_monsters/sumerian/sum_07.webp"
+        },
+        {
+          "id": "sum_08",
+          "faction": "sumerian",
+          "tier": "normal",
+          "zh_name": "杉木林巨怪胡姆巴巴",
+          "en_name": "Humbaba Cedar-Ogre",
+          "sprite": "assets/dd_monsters/sumerian/sum_08.webp"
+        },
+        {
+          "id": "sum_09",
+          "faction": "sumerian",
+          "tier": "normal",
+          "zh_name": "狮身人马乌尔玛鲁鲁",
+          "en_name": "Urmahlullu Lion-Centaur",
+          "sprite": "assets/dd_monsters/sumerian/sum_09.webp"
+        },
+        {
+          "id": "sum_10",
+          "faction": "sumerian",
+          "tier": "normal",
+          "zh_name": "熔岩疫魔阿萨格",
+          "en_name": "Asag Stone-Demon",
+          "sprite": "assets/dd_monsters/sumerian/sum_10.webp"
+        },
+        {
+          "id": "sum_11",
+          "faction": "sumerian",
+          "tier": "normal",
+          "zh_name": "风暴狮魔乌加鲁",
+          "en_name": "Ugallu Storm-Lion",
+          "sprite": "assets/dd_monsters/sumerian/sum_11.webp"
+        },
+        {
+          "id": "sum_12",
+          "faction": "sumerian",
+          "tier": "normal",
+          "zh_name": "巴比伦鱼人卫库鲁鲁",
+          "en_name": "Kulullu Fish-Warrior",
+          "sprite": "assets/dd_monsters/sumerian/sum_12.webp"
+        },
+        {
+          "id": "sum_13",
+          "faction": "sumerian",
+          "tier": "normal",
+          "zh_name": "楔形锤牛人库萨里库",
+          "en_name": "Kusarikku Bull-Man",
+          "sprite": "assets/dd_monsters/sumerian/sum_13.webp"
+        },
+        {
+          "id": "sum_14",
+          "faction": "sumerian",
+          "tier": "normal",
+          "zh_name": "荒漠风灵莉鲁",
+          "en_name": "Lilu Night-Wraith",
+          "sprite": "assets/dd_monsters/sumerian/sum_14.webp"
+        },
+        {
+          "id": "sum_15",
+          "faction": "sumerian",
+          "tier": "normal",
+          "zh_name": "陶面冥魂乌图库",
+          "en_name": "Utukku Grave-Shade",
+          "sprite": "assets/dd_monsters/sumerian/sum_15.webp"
+        },
+        {
+          "id": "sum_16",
+          "faction": "sumerian",
+          "tier": "normal",
+          "zh_name": "暗影伏击魔拉比苏",
+          "en_name": "Rabisu Ambush-Fiend",
+          "sprite": "assets/dd_monsters/sumerian/sum_16.webp"
+        },
+        {
+          "id": "sum_17",
+          "faction": "sumerian",
+          "tier": "normal",
+          "zh_name": "狂狮矛兵乌里迪姆",
+          "en_name": "Uridimmu Mad-Lion",
+          "sprite": "assets/dd_monsters/sumerian/sum_17.webp"
+        },
+        {
+          "id": "sum_18",
+          "faction": "sumerian",
+          "tier": "normal",
+          "zh_name": "太古角蛇巴什穆",
+          "en_name": "Bashmu Horned-Viper",
+          "sprite": "assets/dd_monsters/sumerian/sum_18.webp"
+        },
+        {
+          "id": "sum_19",
+          "faction": "sumerian",
+          "tier": "normal",
+          "zh_name": "原始巨龙乌苏姆加鲁",
+          "en_name": "Usumgallu Prime-Drake",
+          "sprite": "assets/dd_monsters/sumerian/sum_19.webp"
+        },
+        {
+          "id": "sum_20",
+          "faction": "sumerian",
+          "tier": "normal",
+          "zh_name": "泥塑神庙卫拉赫穆",
+          "en_name": "Lahmu Mud-Guardian",
+          "sprite": "assets/dd_monsters/sumerian/sum_20.webp"
+        },
+        {
+          "id": "sum_21",
+          "faction": "sumerian",
+          "tier": "normal",
+          "zh_name": "干渴裹尸灵艾迪穆",
+          "en_name": "Edimmu Thirst-Ghost",
+          "sprite": "assets/dd_monsters/sumerian/sum_21.webp"
+        },
+        {
+          "id": "sum_22",
+          "faction": "sumerian",
+          "tier": "normal",
+          "zh_name": "无面冥魔阿鲁",
+          "en_name": "Alu Faceless-Demon",
+          "sprite": "assets/dd_monsters/sumerian/sum_22.webp"
+        },
+        {
+          "id": "sum_23",
+          "faction": "sumerian",
+          "tier": "normal",
+          "zh_name": "瘟疫传令官纳姆塔尔",
+          "en_name": "Namtar Plague-Herald",
+          "sprite": "assets/dd_monsters/sumerian/sum_23.webp"
+        },
+        {
+          "id": "sum_24",
+          "faction": "sumerian",
+          "tier": "normal",
+          "zh_name": "天之公牛古伽兰那",
+          "en_name": "Gugalanna Sky-Bull",
+          "sprite": "assets/dd_monsters/sumerian/sum_24.webp"
+        },
+        {
+          "id": "sum_25",
+          "faction": "sumerian",
+          "tier": "normal",
+          "zh_name": "摩羯鱼羊苏胡尔玛舒",
+          "en_name": "Suhurmashu Goat-Fish",
+          "sprite": "assets/dd_monsters/sumerian/sum_25.webp"
+        },
+        {
+          "id": "sum_e01",
+          "faction": "sumerian",
+          "tier": "elite",
+          "zh_name": "青金石翼牛暴君拉玛苏",
+          "en_name": "Lamassu Temple-Tyrant",
+          "sprite": "assets/dd_monsters/sumerian/sum_e01.webp"
+        },
+        {
+          "id": "sum_e02",
+          "faction": "sumerian",
+          "tier": "elite",
+          "zh_name": "四翼铁冠帕祖祖瘟疫王",
+          "en_name": "Pazuzu Plague-Lord",
+          "sprite": "assets/dd_monsters/sumerian/sum_e02.webp"
+        },
+        {
+          "id": "sum_e03",
+          "faction": "sumerian",
+          "tier": "elite",
+          "zh_name": "重甲酸毒怒蛇龙",
+          "en_name": "Mushhushshu Elder-Dragon",
+          "sprite": "assets/dd_monsters/sumerian/sum_e03.webp"
+        },
+        {
+          "id": "sum_e04",
+          "faction": "sumerian",
+          "tier": "elite",
+          "zh_name": "天命石板狮鹰安祖王",
+          "en_name": "Anzu Thunder-Archon",
+          "sprite": "assets/dd_monsters/sumerian/sum_e04.webp"
+        },
+        {
+          "id": "sum_e05",
+          "faction": "sumerian",
+          "tier": "elite",
+          "zh_name": "青金铠天蝎弓王",
+          "en_name": "Girtablilu War-Chief",
+          "sprite": "assets/dd_monsters/sumerian/sum_e05.webp"
+        },
+        {
+          "id": "sum_e06",
+          "faction": "sumerian",
+          "tier": "elite",
+          "zh_name": "冥府炎链行刑官加鲁",
+          "en_name": "Gallu Abyss-Jailer",
+          "sprite": "assets/dd_monsters/sumerian/sum_e06.webp"
+        },
+        {
+          "id": "sum_e07",
+          "faction": "sumerian",
+          "tier": "elite",
+          "zh_name": "双蛇狮母拉玛什图",
+          "en_name": "Lamashtu Blood-Matriarch",
+          "sprite": "assets/dd_monsters/sumerian/sum_e07.webp"
+        },
+        {
+          "id": "sum_e08",
+          "faction": "sumerian",
+          "tier": "elite",
+          "zh_name": "烈焰石柱巨怪胡姆巴巴",
+          "en_name": "Humbaba Forest-Tyrant",
+          "sprite": "assets/dd_monsters/sumerian/sum_e08.webp"
+        },
+        {
+          "id": "sum_e09",
+          "faction": "sumerian",
+          "tier": "elite",
+          "zh_name": "黄金双刃狮人马统帅",
+          "en_name": "Urmahlullu Lion-General",
+          "sprite": "assets/dd_monsters/sumerian/sum_e09.webp"
+        },
+        {
+          "id": "sum_e10",
+          "faction": "sumerian",
+          "tier": "elite",
+          "zh_name": "黑曜熔岩巨魔阿萨格",
+          "en_name": "Asag Molten-Behemoth",
+          "sprite": "assets/dd_monsters/sumerian/sum_e10.webp"
+        },
+        {
+          "id": "sum_e11",
+          "faction": "sumerian",
+          "tier": "elite",
+          "zh_name": "炎锤神庙牛人冠军",
+          "en_name": "Kusarikku Temple-Champion",
+          "sprite": "assets/dd_monsters/sumerian/sum_e11.webp"
+        },
+        {
+          "id": "sum_e12",
+          "faction": "sumerian",
+          "tier": "elite",
+          "zh_name": "炎颅卷轴冥使纳姆塔尔",
+          "en_name": "Namtar Death-Archon",
+          "sprite": "assets/dd_monsters/sumerian/sum_e12.webp"
+        },
+        {
+          "id": "sum_e13",
+          "faction": "sumerian",
+          "tier": "elite",
+          "zh_name": "赤焰原初龙乌苏姆加鲁",
+          "en_name": "Usumgallu Crimson-Wyrm",
+          "sprite": "assets/dd_monsters/sumerian/sum_e13.webp"
+        },
+        {
+          "id": "sum_e14",
+          "faction": "sumerian",
+          "tier": "elite",
+          "zh_name": "七面四臂战魔塞比提",
+          "en_name": "Sebitti Seven-Mask Warlord",
+          "sprite": "assets/dd_monsters/sumerian/sum_e14.webp"
+        },
+        {
+          "id": "sum_e15",
+          "faction": "sumerian",
+          "tier": "elite",
+          "zh_name": "通天塔攻城巨像",
+          "en_name": "Ziggurat Siege-Colossus",
+          "sprite": "assets/dd_monsters/sumerian/sum_e15.webp"
+        },
+        {
+          "id": "sum_b01",
+          "faction": "sumerian",
+          "tier": "boss",
+          "zh_name": "太古混沌母神提亚马特",
+          "en_name": "Tiamat Primordial-Chaos",
+          "sprite": "assets/dd_monsters/sumerian/sum_b01.webp"
+        },
+        {
+          "id": "sum_b02",
+          "faction": "sumerian",
+          "tier": "boss",
+          "zh_name": "天命篡夺者金固",
+          "en_name": "Kingu Tablet-Usurper",
+          "sprite": "assets/dd_monsters/sumerian/sum_b02.webp"
+        },
+        {
+          "id": "sum_b03",
+          "faction": "sumerian",
+          "tier": "boss",
+          "zh_name": "库尔冥界女王埃列什基伽勒",
+          "en_name": "Ereshkigal Queen of Kur",
+          "sprite": "assets/dd_monsters/sumerian/sum_b03.webp"
+        },
+        {
+          "id": "sum_b04",
+          "faction": "sumerian",
+          "tier": "boss",
+          "zh_name": "瘟疫与冥战神内尔伽勒",
+          "en_name": "Nergal Lord of Plague",
+          "sprite": "assets/dd_monsters/sumerian/sum_b04.webp"
+        },
+        {
+          "id": "sum_b05",
+          "faction": "sumerian",
+          "tier": "boss",
+          "zh_name": "堕落巴比伦主神马尔杜克",
+          "en_name": "Corrupted Marduk",
+          "sprite": "assets/dd_monsters/sumerian/sum_b05.webp"
+        },
+        {
+          "id": "sum_b06",
+          "faction": "sumerian",
+          "tier": "boss",
+          "zh_name": "堕落战争女神伊什塔尔",
+          "en_name": "Corrupted Ishtar",
+          "sprite": "assets/dd_monsters/sumerian/sum_b06.webp"
+        },
+        {
+          "id": "sum_b07",
+          "faction": "sumerian",
+          "tier": "boss",
+          "zh_name": "风暴暴君恩利尔",
+          "en_name": "Corrupted Enlil",
+          "sprite": "assets/dd_monsters/sumerian/sum_b07.webp"
+        },
+        {
+          "id": "sum_b08",
+          "faction": "sumerian",
+          "tier": "boss",
+          "zh_name": "星角天之公牛古伽兰那",
+          "en_name": "Gugalanna Bull of Heaven",
+          "sprite": "assets/dd_monsters/sumerian/sum_b08.webp"
+        },
+        {
+          "id": "sum_b09",
+          "faction": "sumerian",
+          "tier": "boss",
+          "zh_name": "深渊始祖神阿普苏",
+          "en_name": "Apsu Primordial-Abyss",
+          "sprite": "assets/dd_monsters/sumerian/sum_b09.webp"
+        },
+        {
+          "id": "sum_b10",
+          "faction": "sumerian",
+          "tier": "boss",
+          "zh_name": "杉木林古神胡姆巴巴",
+          "en_name": "Humbaba Guardian of Cedar",
+          "sprite": "assets/dd_monsters/sumerian/sum_b10.webp"
+        }
+      ],
+      "counts": {
+        "normal": 25,
+        "elite": 15,
+        "boss": 10,
+        "total": 50
+      }
+    },
+    "egyptian": {
+      "zh_name": "埃及神话",
+      "en_name": "Egyptian Mythology",
+      "count": 50,
+      "monsters": [
+        {
+          "id": "egy_01",
+          "faction": "egyptian",
+          "tier": "normal",
+          "zh_name": "胡狼墓卫弯刀手",
+          "en_name": "Anubis-Guard Jackal-Shade",
+          "sprite": "assets/dd_monsters/egyptian/egy_01.webp"
+        },
+        {
+          "id": "egy_02",
+          "faction": "egyptian",
+          "tier": "normal",
+          "zh_name": "噬魂兽阿米特",
+          "en_name": "Ammit Soul-Devourer",
+          "sprite": "assets/dd_monsters/egyptian/egy_02.webp"
+        },
+        {
+          "id": "egy_03",
+          "faction": "egyptian",
+          "tier": "normal",
+          "zh_name": "古墓诅咒木乃伊",
+          "en_name": "Tomb-Mummy Revenant",
+          "sprite": "assets/dd_monsters/egyptian/egy_03.webp"
+        },
+        {
+          "id": "egy_04",
+          "faction": "egyptian",
+          "tier": "normal",
+          "zh_name": "圣甲虫群魔像",
+          "en_name": "Scarab Swarm-Golem",
+          "sprite": "assets/dd_monsters/egyptian/egy_04.webp"
+        },
+        {
+          "id": "egy_05",
+          "faction": "egyptian",
+          "tier": "normal",
+          "zh_name": "混沌巨蛇阿波菲斯",
+          "en_name": "Apep Chaos-Serpent",
+          "sprite": "assets/dd_monsters/egyptian/egy_05.webp"
+        },
+        {
+          "id": "egy_06",
+          "faction": "egyptian",
+          "tier": "normal",
+          "zh_name": "沙石殉葬俑乌沙布提",
+          "en_name": "Ushabti Stone-Soldier",
+          "sprite": "assets/dd_monsters/egyptian/egy_06.webp"
+        },
+        {
+          "id": "egy_07",
+          "faction": "egyptian",
+          "tier": "normal",
+          "zh_name": "人面灵魂鸟巴",
+          "en_name": "Ba-Bird Soul-Wraith",
+          "sprite": "assets/dd_monsters/egyptian/egy_07.webp"
+        },
+        {
+          "id": "egy_08",
+          "faction": "egyptian",
+          "tier": "normal",
+          "zh_name": "长颈蛇豹塞尔波帕德",
+          "en_name": "Serpopard Long-Neck",
+          "sprite": "assets/dd_monsters/egyptian/egy_08.webp"
+        },
+        {
+          "id": "egy_09",
+          "faction": "egyptian",
+          "tier": "normal",
+          "zh_name": "尼罗鳄魔索贝克眷属",
+          "en_name": "Sobek-Spawn Croc-Brute",
+          "sprite": "assets/dd_monsters/egyptian/egy_09.webp"
+        },
+        {
+          "id": "egy_10",
+          "faction": "egyptian",
+          "tier": "normal",
+          "zh_name": "灰烬冥凰贝努鸟",
+          "en_name": "Bennu Ash-Phoenix",
+          "sprite": "assets/dd_monsters/egyptian/egy_10.webp"
+        },
+        {
+          "id": "egy_11",
+          "faction": "egyptian",
+          "tier": "normal",
+          "zh_name": "白布冥神梅杰德",
+          "en_name": "Medjed Shrouded-Phantom",
+          "sprite": "assets/dd_monsters/egyptian/egy_11.webp"
+        },
+        {
+          "id": "egy_12",
+          "faction": "egyptian",
+          "tier": "normal",
+          "zh_name": "卡诺匹斯触手冥罐",
+          "en_name": "Canopic Jar-Fiend",
+          "sprite": "assets/dd_monsters/egyptian/egy_12.webp"
+        },
+        {
+          "id": "egy_13",
+          "faction": "egyptian",
+          "tier": "normal",
+          "zh_name": "狮首血战女塞赫麦特",
+          "en_name": "Sekhmet-Fury Lioness",
+          "sprite": "assets/dd_monsters/egyptian/egy_13.webp"
+        },
+        {
+          "id": "egy_14",
+          "faction": "egyptian",
+          "tier": "normal",
+          "zh_name": "砂岩狮身人面像",
+          "en_name": "Sphinx Tomb-Stalker",
+          "sprite": "assets/dd_monsters/egyptian/egy_14.webp"
+        },
+        {
+          "id": "egy_15",
+          "faction": "egyptian",
+          "tier": "normal",
+          "zh_name": "圣蛇祭司乌赖乌斯",
+          "en_name": "Uraeus Cobra-Cultist",
+          "sprite": "assets/dd_monsters/egyptian/egy_15.webp"
+        },
+        {
+          "id": "egy_16",
+          "faction": "egyptian",
+          "tier": "normal",
+          "zh_name": "金面诅咒法老魂阿赫",
+          "en_name": "Akh Cursed-Shade",
+          "sprite": "assets/dd_monsters/egyptian/egy_16.webp"
+        },
+        {
+          "id": "egy_17",
+          "faction": "egyptian",
+          "tier": "normal",
+          "zh_name": "赛特混沌猎犬沙兽",
+          "en_name": "Set-Animal Sha-Hound",
+          "sprite": "assets/dd_monsters/egyptian/egy_17.webp"
+        },
+        {
+          "id": "egy_18",
+          "faction": "egyptian",
+          "tier": "normal",
+          "zh_name": "骷髅金蝎塞尔凯特",
+          "en_name": "Scorpion-Serket Stalker",
+          "sprite": "assets/dd_monsters/egyptian/egy_18.webp"
+        },
+        {
+          "id": "egy_19",
+          "faction": "egyptian",
+          "tier": "normal",
+          "zh_name": "推日圣甲巨像凯布利",
+          "en_name": "Khepri Dung-Colossus",
+          "sprite": "assets/dd_monsters/egyptian/egy_19.webp"
+        },
+        {
+          "id": "egy_20",
+          "faction": "egyptian",
+          "tier": "normal",
+          "zh_name": "河马鳄背兽塔沃瑞特",
+          "en_name": "Taweret Hippo-Demoness",
+          "sprite": "assets/dd_monsters/egyptian/egy_20.webp"
+        },
+        {
+          "id": "egy_21",
+          "faction": "egyptian",
+          "tier": "normal",
+          "zh_name": "冥界狒狒巴比",
+          "en_name": "Baboon-Babi Ripper",
+          "sprite": "assets/dd_monsters/egyptian/egy_21.webp"
+        },
+        {
+          "id": "egy_22",
+          "faction": "egyptian",
+          "tier": "normal",
+          "zh_name": "杜阿特羊首守门灵",
+          "en_name": "Duat Gate-Keeper",
+          "sprite": "assets/dd_monsters/egyptian/egy_22.webp"
+        },
+        {
+          "id": "egy_23",
+          "faction": "egyptian",
+          "tier": "normal",
+          "zh_name": "巴斯特木乃伊冥猫",
+          "en_name": "Mummy-Cat Bastet-Shade",
+          "sprite": "assets/dd_monsters/egyptian/egy_23.webp"
+        },
+        {
+          "id": "egy_24",
+          "faction": "egyptian",
+          "tier": "normal",
+          "zh_name": "鹰首沙狮阿克塞克斯",
+          "en_name": "Griffin-Axex Hawk-Beast",
+          "sprite": "assets/dd_monsters/egyptian/egy_24.webp"
+        },
+        {
+          "id": "egy_25",
+          "faction": "egyptian",
+          "tier": "normal",
+          "zh_name": "方尖碑铭文石魔像",
+          "en_name": "Obelisk Rune-Golem",
+          "sprite": "assets/dd_monsters/egyptian/egy_25.webp"
+        },
+        {
+          "id": "egy_e01",
+          "faction": "egyptian",
+          "tier": "elite",
+          "zh_name": "金甲炎刃胡狼处刑官",
+          "en_name": "Anubis-Lord Tomb-Executioner",
+          "sprite": "assets/dd_monsters/egyptian/egy_e01.webp"
+        },
+        {
+          "id": "egy_e02",
+          "faction": "egyptian",
+          "tier": "elite",
+          "zh_name": "重甲血口阿米特巨兽",
+          "en_name": "Ammit Prime-Devourer",
+          "sprite": "assets/dd_monsters/egyptian/egy_e02.webp"
+        },
+        {
+          "id": "egy_e03",
+          "faction": "egyptian",
+          "tier": "elite",
+          "zh_name": "黄金面具大祭司木乃伊",
+          "en_name": "High-Mummy Vizier",
+          "sprite": "assets/dd_monsters/egyptian/egy_e03.webp"
+        },
+        {
+          "id": "egy_e04",
+          "faction": "egyptian",
+          "tier": "elite",
+          "zh_name": "黑金圣甲虫巨坦",
+          "en_name": "Scarab Obsidian-Titan",
+          "sprite": "assets/dd_monsters/egyptian/egy_e04.webp"
+        },
+        {
+          "id": "egy_e05",
+          "faction": "egyptian",
+          "tier": "elite",
+          "zh_name": "尼罗鳄王索贝克督军",
+          "en_name": "Sobek-King Nile-Warlord",
+          "sprite": "assets/dd_monsters/egyptian/egy_e05.webp"
+        },
+        {
+          "id": "egy_e06",
+          "faction": "egyptian",
+          "tier": "elite",
+          "zh_name": "双炎弯刀狮首战姬",
+          "en_name": "Sekhmet Blood-Champion",
+          "sprite": "assets/dd_monsters/egyptian/egy_e06.webp"
+        },
+        {
+          "id": "egy_e07",
+          "faction": "egyptian",
+          "tier": "elite",
+          "zh_name": "雷霆花岗岩斯芬克斯",
+          "en_name": "Sphinx Granite-Sovereign",
+          "sprite": "assets/dd_monsters/egyptian/egy_e07.webp"
+        },
+        {
+          "id": "egy_e08",
+          "faction": "egyptian",
+          "tier": "elite",
+          "zh_name": "三首圣蛇大祭司",
+          "en_name": "Uraeus High-Hierophant",
+          "sprite": "assets/dd_monsters/egyptian/egy_e08.webp"
+        },
+        {
+          "id": "egy_e09",
+          "faction": "egyptian",
+          "tier": "elite",
+          "zh_name": "黄金蝎后塞尔凯特",
+          "en_name": "Serket Golden-Matriarch",
+          "sprite": "assets/dd_monsters/egyptian/egy_e09.webp"
+        },
+        {
+          "id": "egy_e10",
+          "faction": "egyptian",
+          "tier": "elite",
+          "zh_name": "日蚀灰烬不死鸟贝努",
+          "en_name": "Bennu Solar-Revenant",
+          "sprite": "assets/dd_monsters/egyptian/egy_e10.webp"
+        },
+        {
+          "id": "egy_e11",
+          "faction": "egyptian",
+          "tier": "elite",
+          "zh_name": "死光大祭司梅杰德",
+          "en_name": "Medjed Elder-Smiter",
+          "sprite": "assets/dd_monsters/egyptian/egy_e11.webp"
+        },
+        {
+          "id": "egy_e12",
+          "faction": "egyptian",
+          "tier": "elite",
+          "zh_name": "托日六臂甲虫巨像凯布利",
+          "en_name": "Khepri Sun-Juggernaut",
+          "sprite": "assets/dd_monsters/egyptian/egy_e12.webp"
+        },
+        {
+          "id": "egy_e13",
+          "faction": "egyptian",
+          "tier": "elite",
+          "zh_name": "红沙雷暴赛特头犬",
+          "en_name": "Set-Animal Alpha-Hound",
+          "sprite": "assets/dd_monsters/egyptian/egy_e13.webp"
+        },
+        {
+          "id": "egy_e14",
+          "faction": "egyptian",
+          "tier": "elite",
+          "zh_name": "浮空符文方尖碑巨像",
+          "en_name": "Obelisk Rune-Colossus",
+          "sprite": "assets/dd_monsters/egyptian/egy_e14.webp"
+        },
+        {
+          "id": "egy_e15",
+          "faction": "egyptian",
+          "tier": "elite",
+          "zh_name": "双炎剑羊首冥门统领",
+          "en_name": "Duat Gate-Archon",
+          "sprite": "assets/dd_monsters/egyptian/egy_e15.webp"
+        },
+        {
+          "id": "egy_b01",
+          "faction": "egyptian",
+          "tier": "boss",
+          "zh_name": "混沌吞日蛇阿波菲斯",
+          "en_name": "Apophis Serpent of Chaos",
+          "sprite": "assets/dd_monsters/egyptian/egy_b01.webp"
+        },
+        {
+          "id": "egy_b02",
+          "faction": "egyptian",
+          "tier": "boss",
+          "zh_name": "沙漠风暴之神赛特",
+          "en_name": "Set Lord of Storms",
+          "sprite": "assets/dd_monsters/egyptian/egy_b02.webp"
+        },
+        {
+          "id": "egy_b03",
+          "faction": "egyptian",
+          "tier": "boss",
+          "zh_name": "亡灵审判官阿努比斯",
+          "en_name": "Anubis Judge of the Dead",
+          "sprite": "assets/dd_monsters/egyptian/egy_b03.webp"
+        },
+        {
+          "id": "egy_b04",
+          "faction": "egyptian",
+          "tier": "boss",
+          "zh_name": "冥界不死法老奥西里斯",
+          "en_name": "Osiris Undying-Pharaoh",
+          "sprite": "assets/dd_monsters/egyptian/egy_b04.webp"
+        },
+        {
+          "id": "egy_b05",
+          "faction": "egyptian",
+          "tier": "boss",
+          "zh_name": "黑日蚀太阳神拉",
+          "en_name": "Corrupted Ra Eclipse-Sun",
+          "sprite": "assets/dd_monsters/egyptian/egy_b05.webp"
+        },
+        {
+          "id": "egy_b06",
+          "faction": "egyptian",
+          "tier": "boss",
+          "zh_name": "屠戮炎狮女神塞赫麦特",
+          "en_name": "Sekhmet Goddess of Slaughter",
+          "sprite": "assets/dd_monsters/egyptian/egy_b06.webp"
+        },
+        {
+          "id": "egy_b07",
+          "faction": "egyptian",
+          "tier": "boss",
+          "zh_name": "尼罗吞噬鳄神索贝克",
+          "en_name": "Sobek Devourer of the Nile",
+          "sprite": "assets/dd_monsters/egyptian/egy_b07.webp"
+        },
+        {
+          "id": "egy_b08",
+          "faction": "egyptian",
+          "tier": "boss",
+          "zh_name": "堕落天空战神荷鲁斯",
+          "en_name": "Corrupted Horus War-Falcon",
+          "sprite": "assets/dd_monsters/egyptian/egy_b08.webp"
+        },
+        {
+          "id": "egy_b09",
+          "faction": "egyptian",
+          "tier": "boss",
+          "zh_name": "冥渊噬心女王阿米特",
+          "en_name": "Ammit Queen of the Pit",
+          "sprite": "assets/dd_monsters/egyptian/egy_b09.webp"
+        },
+        {
+          "id": "egy_b10",
+          "faction": "egyptian",
+          "tier": "boss",
+          "zh_name": "禁典月神托特",
+          "en_name": "Thoth Forbidden-Scribe",
+          "sprite": "assets/dd_monsters/egyptian/egy_b10.webp"
+        }
+      ],
+      "counts": {
+        "normal": 25,
+        "elite": 15,
+        "boss": 10,
+        "total": 50
+      }
+    },
+    "aztec": {
+      "zh_name": "阿兹特克·玛雅神话",
+      "en_name": "Aztec & Mayan Mythology",
+      "count": 50,
+      "monsters": [
+        {
+          "id": "azt_01",
+          "faction": "aztec",
+          "tier": "normal",
+          "zh_name": "黑曜石美洲豹亡灵武士",
+          "en_name": "Jaguar-Warrior Shade",
+          "sprite": "assets/dd_monsters/aztec/azt_01.webp"
+        },
+        {
+          "id": "azt_02",
+          "faction": "aztec",
+          "tier": "normal",
+          "zh_name": "太古鳄魔西帕克特利",
+          "en_name": "Cipactli Croc-Demon",
+          "sprite": "assets/dd_monsters/aztec/azt_02.webp"
+        },
+        {
+          "id": "azt_03",
+          "faction": "aztec",
+          "tier": "normal",
+          "zh_name": "死亡巨蝠卡马佐茨",
+          "en_name": "Camazotz Death-Bat",
+          "sprite": "assets/dd_monsters/aztec/azt_03.webp"
+        },
+        {
+          "id": "azt_04",
+          "faction": "aztec",
+          "tier": "normal",
+          "zh_name": "手尾水怪阿维佐特尔",
+          "en_name": "Ahuizotl Hand-Tail",
+          "sprite": "assets/dd_monsters/aztec/azt_04.webp"
+        },
+        {
+          "id": "azt_05",
+          "faction": "aztec",
+          "tier": "normal",
+          "zh_name": "星辰骷髅女妖齐齐米特尔",
+          "en_name": "Tzitzimitl Star-Skeleton",
+          "sprite": "assets/dd_monsters/aztec/azt_05.webp"
+        },
+        {
+          "id": "azt_06",
+          "faction": "aztec",
+          "tier": "normal",
+          "zh_name": "羽蛇剧毒幼嗣",
+          "en_name": "Feathered-Serpent Spawn",
+          "sprite": "assets/dd_monsters/aztec/azt_06.webp"
+        },
+        {
+          "id": "azt_07",
+          "faction": "aztec",
+          "tier": "normal",
+          "zh_name": "雄鹰骸骨矛兵",
+          "en_name": "Eagle-Knight Revenant",
+          "sprite": "assets/dd_monsters/aztec/azt_07.webp"
+        },
+        {
+          "id": "azt_08",
+          "faction": "aztec",
+          "tier": "normal",
+          "zh_name": "西巴尔巴冥枭",
+          "en_name": "Xibalba Bone-Owl",
+          "sprite": "assets/dd_monsters/aztec/azt_08.webp"
+        },
+        {
+          "id": "azt_09",
+          "faction": "aztec",
+          "tier": "normal",
+          "zh_name": "符文影豹纳瓦尔",
+          "en_name": "Nagual Shadow-Puma",
+          "sprite": "assets/dd_monsters/aztec/azt_09.webp"
+        },
+        {
+          "id": "azt_10",
+          "faction": "aztec",
+          "tier": "normal",
+          "zh_name": "丛林吹箭鬼查内克",
+          "en_name": "Chaneque Forest-Imp",
+          "sprite": "assets/dd_monsters/aztec/azt_10.webp"
+        },
+        {
+          "id": "azt_11",
+          "faction": "aztec",
+          "tier": "normal",
+          "zh_name": "暗夜骷髅女灵西瓦特特奥",
+          "en_name": "Cihuateteo Night-Wraith",
+          "sprite": "assets/dd_monsters/aztec/azt_11.webp"
+        },
+        {
+          "id": "azt_12",
+          "faction": "aztec",
+          "tier": "normal",
+          "zh_name": "玛雅陶土石偶阿鲁克斯",
+          "en_name": "Alux Clay-Golem",
+          "sprite": "assets/dd_monsters/aztec/azt_12.webp"
+        },
+        {
+          "id": "azt_13",
+          "faction": "aztec",
+          "tier": "normal",
+          "zh_name": "绿松石火蛇休科阿特尔",
+          "en_name": "Xiuhcoatl Fire-Serpent",
+          "sprite": "assets/dd_monsters/aztec/azt_13.webp"
+        },
+        {
+          "id": "azt_14",
+          "faction": "aztec",
+          "tier": "normal",
+          "zh_name": "反足洞窟巨猿西西米托",
+          "en_name": "Sisimito Cave-Brute",
+          "sprite": "assets/dd_monsters/aztec/azt_14.webp"
+        },
+        {
+          "id": "azt_15",
+          "faction": "aztec",
+          "tier": "normal",
+          "zh_name": "吸血秃鹫女巫特拉韦尔普奇",
+          "en_name": "Tlahuelpuchi Blood-Vampire",
+          "sprite": "assets/dd_monsters/aztec/azt_15.webp"
+        },
+        {
+          "id": "azt_16",
+          "faction": "aztec",
+          "tier": "normal",
+          "zh_name": "铁链冥犬卡德霍",
+          "en_name": "Cadejo Dread-Hound",
+          "sprite": "assets/dd_monsters/aztec/azt_16.webp"
+        },
+        {
+          "id": "azt_17",
+          "faction": "aztec",
+          "tier": "normal",
+          "zh_name": "变身豹巫瓦约布",
+          "en_name": "Wayob Jaguar-Sorcerer",
+          "sprite": "assets/dd_monsters/aztec/azt_17.webp"
+        },
+        {
+          "id": "azt_18",
+          "faction": "aztec",
+          "tier": "normal",
+          "zh_name": "黑曜石挖心祭司",
+          "en_name": "Obsidian-Heart Priest",
+          "sprite": "assets/dd_monsters/aztec/azt_18.webp"
+        },
+        {
+          "id": "azt_19",
+          "faction": "aztec",
+          "tier": "normal",
+          "zh_name": "岩甲山豹特佩约洛特尔",
+          "en_name": "Tepeyollotl Cave-Jaguar",
+          "sprite": "assets/dd_monsters/aztec/azt_19.webp"
+        },
+        {
+          "id": "azt_20",
+          "faction": "aztec",
+          "tier": "normal",
+          "zh_name": "米克特兰骷髅鼓手",
+          "en_name": "Mictlan Skull-Drummer",
+          "sprite": "assets/dd_monsters/aztec/azt_20.webp"
+        },
+        {
+          "id": "azt_21",
+          "faction": "aztec",
+          "tier": "normal",
+          "zh_name": "冥犬引路灵索洛特尔",
+          "en_name": "Xolotl Dog-Guide",
+          "sprite": "assets/dd_monsters/aztec/azt_21.webp"
+        },
+        {
+          "id": "azt_22",
+          "faction": "aztec",
+          "tier": "normal",
+          "zh_name": "撼地巨鳄齐帕克纳",
+          "en_name": "Zipacna Earth-Caiman",
+          "sprite": "assets/dd_monsters/aztec/azt_22.webp"
+        },
+        {
+          "id": "azt_23",
+          "faction": "aztec",
+          "tier": "normal",
+          "zh_name": "伪日金刚鹦鹉七鹦",
+          "en_name": "Vucub-Caquix False-Sun",
+          "sprite": "assets/dd_monsters/aztec/azt_23.webp"
+        },
+        {
+          "id": "azt_24",
+          "faction": "aztec",
+          "tier": "normal",
+          "zh_name": "雷斧雨神石像恰克",
+          "en_name": "Chaac Rain-Golem",
+          "sprite": "assets/dd_monsters/aztec/azt_24.webp"
+        },
+        {
+          "id": "azt_25",
+          "faction": "aztec",
+          "tier": "normal",
+          "zh_name": "圣井溺亡玉祭尸",
+          "en_name": "Cenote Drowned-Offering",
+          "sprite": "assets/dd_monsters/aztec/azt_25.webp"
+        },
+        {
+          "id": "azt_e01",
+          "faction": "aztec",
+          "tier": "elite",
+          "zh_name": "烈焰黑曜剑美洲豹领主",
+          "en_name": "Jaguar War-Lord",
+          "sprite": "assets/dd_monsters/aztec/azt_e01.webp"
+        },
+        {
+          "id": "azt_e02",
+          "faction": "aztec",
+          "tier": "elite",
+          "zh_name": "金羽日盾雄鹰冠军",
+          "en_name": "Eagle Sun-Champion",
+          "sprite": "assets/dd_monsters/aztec/azt_e02.webp"
+        },
+        {
+          "id": "azt_e03",
+          "faction": "aztec",
+          "tier": "elite",
+          "zh_name": "皇冠四翼血蝠男爵",
+          "en_name": "Camazotz Blood-Baron",
+          "sprite": "assets/dd_monsters/aztec/azt_e03.webp"
+        },
+        {
+          "id": "azt_e04",
+          "faction": "aztec",
+          "tier": "elite",
+          "zh_name": "翡翠棘背太古鳄魔",
+          "en_name": "Cipactli Prime-Croc",
+          "sprite": "assets/dd_monsters/aztec/azt_e04.webp"
+        },
+        {
+          "id": "azt_e05",
+          "faction": "aztec",
+          "tier": "elite",
+          "zh_name": "日蚀星辰骷髅主母",
+          "en_name": "Tzitzimitl Eclipse-Matriarch",
+          "sprite": "assets/dd_monsters/aztec/azt_e05.webp"
+        },
+        {
+          "id": "azt_e06",
+          "faction": "aztec",
+          "tier": "elite",
+          "zh_name": "绿松石熔炎火蛇王",
+          "en_name": "Xiuhcoatl Magma-Wyrm",
+          "sprite": "assets/dd_monsters/aztec/azt_e06.webp"
+        },
+        {
+          "id": "azt_e07",
+          "faction": "aztec",
+          "tier": "elite",
+          "zh_name": "捧心黑曜大祭司",
+          "en_name": "Obsidian High-Sacrificer",
+          "sprite": "assets/dd_monsters/aztec/azt_e07.webp"
+        },
+        {
+          "id": "azt_e08",
+          "faction": "aztec",
+          "tier": "elite",
+          "zh_name": "玉面鹿角豹巫霸主",
+          "en_name": "Wayob Shadow-Alpha",
+          "sprite": "assets/dd_monsters/aztec/azt_e08.webp"
+        },
+        {
+          "id": "azt_e09",
+          "faction": "aztec",
+          "tier": "elite",
+          "zh_name": "金字塔炎戟黑曜巨像",
+          "en_name": "Pyramid Obsidian-Titan",
+          "sprite": "assets/dd_monsters/aztec/azt_e09.webp"
+        },
+        {
+          "id": "azt_e10",
+          "faction": "aztec",
+          "tier": "elite",
+          "zh_name": "深渊三尾水怪阿维佐特尔",
+          "en_name": "Ahuizotl Abyss-Stalker",
+          "sprite": "assets/dd_monsters/aztec/azt_e10.webp"
+        },
+        {
+          "id": "azt_e11",
+          "faction": "aztec",
+          "tier": "elite",
+          "zh_name": "骷髅冠冥枭领主",
+          "en_name": "Xibalba Dread-Owl",
+          "sprite": "assets/dd_monsters/aztec/azt_e11.webp"
+        },
+        {
+          "id": "azt_e12",
+          "faction": "aztec",
+          "tier": "elite",
+          "zh_name": "双雷斧玉石雨神像恰克",
+          "en_name": "Chaac Storm-Colossus",
+          "sprite": "assets/dd_monsters/aztec/azt_e12.webp"
+        },
+        {
+          "id": "azt_e13",
+          "faction": "aztec",
+          "tier": "elite",
+          "zh_name": "岩棘巨鳄王齐帕克纳",
+          "en_name": "Zipacna Mountain-Crusher",
+          "sprite": "assets/dd_monsters/aztec/azt_e13.webp"
+        },
+        {
+          "id": "azt_e14",
+          "faction": "aztec",
+          "tier": "elite",
+          "zh_name": "暗焰伪日金冠鹦鹉",
+          "en_name": "Vucub-Caquix Jeweled-Fiend",
+          "sprite": "assets/dd_monsters/aztec/azt_e14.webp"
+        },
+        {
+          "id": "azt_e15",
+          "faction": "aztec",
+          "tier": "elite",
+          "zh_name": "四臂唤颅米克特兰鼓手",
+          "en_name": "Mictlan Bone-Herald",
+          "sprite": "assets/dd_monsters/aztec/azt_e15.webp"
+        },
+        {
+          "id": "azt_b01",
+          "faction": "aztec",
+          "tier": "boss",
+          "zh_name": "堕落羽蛇神魁札尔科亚特尔",
+          "en_name": "Quetzalcoatl Fallen-Serpent",
+          "sprite": "assets/dd_monsters/aztec/azt_b01.webp"
+        },
+        {
+          "id": "azt_b02",
+          "faction": "aztec",
+          "tier": "boss",
+          "zh_name": "烟雾镜夜豹神特斯卡特利波卡",
+          "en_name": "Tezcatlipoca Smoking-Mirror",
+          "sprite": "assets/dd_monsters/aztec/azt_b02.webp"
+        },
+        {
+          "id": "azt_b03",
+          "faction": "aztec",
+          "tier": "boss",
+          "zh_name": "冥界骷髅帝王米克特兰特库特利",
+          "en_name": "Mictlantecuhtli Lord of Mictlan",
+          "sprite": "assets/dd_monsters/aztec/azt_b03.webp"
+        },
+        {
+          "id": "azt_b04",
+          "faction": "aztec",
+          "tier": "boss",
+          "zh_name": "血阳战神维齐洛波奇特利",
+          "en_name": "Huitzilopochtli Blood-Sun",
+          "sprite": "assets/dd_monsters/aztec/azt_b04.webp"
+        },
+        {
+          "id": "azt_b05",
+          "faction": "aztec",
+          "tier": "boss",
+          "zh_name": "蛇裙大地母神科亚特利库埃",
+          "en_name": "Coatlicue Serpent-Skirt",
+          "sprite": "assets/dd_monsters/aztec/azt_b05.webp"
+        },
+        {
+          "id": "azt_b06",
+          "faction": "aztec",
+          "tier": "boss",
+          "zh_name": "西巴尔巴血蝠之王卡马佐茨",
+          "en_name": "Camazotz Lord of Xibalba",
+          "sprite": "assets/dd_monsters/aztec/azt_b06.webp"
+        },
+        {
+          "id": "azt_b07",
+          "faction": "aztec",
+          "tier": "boss",
+          "zh_name": "玛雅风暴羽蛇库库尔坎",
+          "en_name": "Kukulkan Abyssal-Serpent",
+          "sprite": "assets/dd_monsters/aztec/azt_b07.webp"
+        },
+        {
+          "id": "azt_b08",
+          "faction": "aztec",
+          "tier": "boss",
+          "zh_name": "腐朽铃冠死神阿普奇",
+          "en_name": "Ah Puch Decay-King",
+          "sprite": "assets/dd_monsters/aztec/azt_b08.webp"
+        },
+        {
+          "id": "azt_b09",
+          "faction": "aztec",
+          "tier": "boss",
+          "zh_name": "雷暴玉面雨神特拉洛克",
+          "en_name": "Tlaloc Storm-Tyrant",
+          "sprite": "assets/dd_monsters/aztec/azt_b09.webp"
+        },
+        {
+          "id": "azt_b10",
+          "faction": "aztec",
+          "tier": "boss",
+          "zh_name": "剥皮之主西佩托特克",
+          "en_name": "Xipe Totec Flayed-Lord",
+          "sprite": "assets/dd_monsters/aztec/azt_b10.webp"
+        }
+      ],
+      "counts": {
+        "normal": 25,
+        "elite": 15,
+        "boss": 10,
+        "total": 50
+      }
+    },
+    "slavic": {
+      "zh_name": "斯拉夫神话",
+      "en_name": "Slavic Mythology",
+      "count": 50,
+      "monsters": [
+        {
+          "id": "sla_01",
+          "faction": "slavic",
+          "tier": "normal",
+          "zh_name": "鹿角林妖列什",
+          "en_name": "Leshy Forest-Stalker",
+          "sprite": "assets/dd_monsters/slavic/sla_01.webp"
+        },
+        {
+          "id": "sla_02",
+          "faction": "slavic",
+          "tier": "normal",
+          "zh_name": "溺水女鬼鲁萨尔卡",
+          "en_name": "Rusalka Drowned-Maiden",
+          "sprite": "assets/dd_monsters/slavic/sla_02.webp"
+        },
+        {
+          "id": "sla_03",
+          "faction": "slavic",
+          "tier": "normal",
+          "zh_name": "沼泽水鬼沃佳诺伊",
+          "en_name": "Vodyanoy Swamp-Elder",
+          "sprite": "assets/dd_monsters/slavic/sla_03.webp"
+        },
+        {
+          "id": "sla_04",
+          "faction": "slavic",
+          "tier": "normal",
+          "zh_name": "纺锤家妖基基莫拉",
+          "en_name": "Kikimora House-Hag",
+          "sprite": "assets/dd_monsters/slavic/sla_04.webp"
+        },
+        {
+          "id": "sla_05",
+          "faction": "slavic",
+          "tier": "normal",
+          "zh_name": "双牙吸血魔斯特里加",
+          "en_name": "Strzyga Owl-Vampire",
+          "sprite": "assets/dd_monsters/slavic/sla_05.webp"
+        },
+        {
+          "id": "sla_06",
+          "faction": "slavic",
+          "tier": "normal",
+          "zh_name": "独眼厄运魔利霍",
+          "en_name": "Likho One-Eyed Misfortune",
+          "sprite": "assets/dd_monsters/slavic/sla_06.webp"
+        },
+        {
+          "id": "sla_07",
+          "faction": "slavic",
+          "tier": "normal",
+          "zh_name": "墓地吸血尸乌皮尔",
+          "en_name": "Upyr Grave-Vampire",
+          "sprite": "assets/dd_monsters/slavic/sla_07.webp"
+        },
+        {
+          "id": "sla_08",
+          "faction": "slavic",
+          "tier": "normal",
+          "zh_name": "诅咒炉灶精多莫沃伊",
+          "en_name": "Domovoi Cursed-Hearth",
+          "sprite": "assets/dd_monsters/slavic/sla_08.webp"
+        },
+        {
+          "id": "sla_09",
+          "faction": "slavic",
+          "tier": "normal",
+          "zh_name": "空背森林幽灵玛夫卡",
+          "en_name": "Mavka Hollow-Spirit",
+          "sprite": "assets/dd_monsters/slavic/sla_09.webp"
+        },
+        {
+          "id": "sla_10",
+          "faction": "slavic",
+          "tier": "normal",
+          "zh_name": "正午镰刀女鬼波卢德尼察",
+          "en_name": "Poludnitsa Noon-Wraith",
+          "sprite": "assets/dd_monsters/slavic/sla_10.webp"
+        },
+        {
+          "id": "sla_11",
+          "faction": "slavic",
+          "tier": "normal",
+          "zh_name": "蒸汽浴场恶灵班尼克",
+          "en_name": "Bannik Bathhouse-Fiend",
+          "sprite": "assets/dd_monsters/slavic/sla_11.webp"
+        },
+        {
+          "id": "sla_12",
+          "faction": "slavic",
+          "tier": "normal",
+          "zh_name": "三头毒烟恶龙兹梅伊",
+          "en_name": "Zmey Three-Headed Drake",
+          "sprite": "assets/dd_monsters/slavic/sla_12.webp"
+        },
+        {
+          "id": "sla_13",
+          "faction": "slavic",
+          "tier": "normal",
+          "zh_name": "斯拉夫狼人沃尔科拉克",
+          "en_name": "Volkolak Werewolf-Raider",
+          "sprite": "assets/dd_monsters/slavic/sla_13.webp"
+        },
+        {
+          "id": "sla_14",
+          "faction": "slavic",
+          "tier": "normal",
+          "zh_name": "暗羽人面枭西琳",
+          "en_name": "Sirin Dark-Songbird",
+          "sprite": "assets/dd_monsters/slavic/sla_14.webp"
+        },
+        {
+          "id": "sla_15",
+          "faction": "slavic",
+          "tier": "normal",
+          "zh_name": "六足沼泽水怪布卡瓦茨",
+          "en_name": "Bukavac Six-Legged Bog-Beast",
+          "sprite": "assets/dd_monsters/slavic/sla_15.webp"
+        },
+        {
+          "id": "sla_16",
+          "faction": "slavic",
+          "tier": "normal",
+          "zh_name": "尖啸尸婴德雷卡瓦茨",
+          "en_name": "Drekavac Screaming-Wraith",
+          "sprite": "assets/dd_monsters/slavic/sla_16.webp"
+        },
+        {
+          "id": "sla_17",
+          "faction": "slavic",
+          "tier": "normal",
+          "zh_name": "黑毛羊角恶魔别斯",
+          "en_name": "Bies Horned-Fiend",
+          "sprite": "assets/dd_monsters/slavic/sla_17.webp"
+        },
+        {
+          "id": "sla_18",
+          "faction": "slavic",
+          "tier": "normal",
+          "zh_name": "猪首蹄足恶魔乔尔特",
+          "en_name": "Chort Hooved-Devil",
+          "sprite": "assets/dd_monsters/slavic/sla_18.webp"
+        },
+        {
+          "id": "sla_19",
+          "faction": "slavic",
+          "tier": "normal",
+          "zh_name": "铁臼女巫芭芭雅嘎",
+          "en_name": "Baba-Yaga Mortar-Witch",
+          "sprite": "assets/dd_monsters/slavic/sla_19.webp"
+        },
+        {
+          "id": "sla_20",
+          "faction": "slavic",
+          "tier": "normal",
+          "zh_name": "不死骸骨魔王科什切伊",
+          "en_name": "Koschei Bone-Lich",
+          "sprite": "assets/dd_monsters/slavic/sla_20.webp"
+        },
+        {
+          "id": "sla_21",
+          "faction": "slavic",
+          "tier": "normal",
+          "zh_name": "地底双角神兽因德里克",
+          "en_name": "Indrik Horned-Beast",
+          "sprite": "assets/dd_monsters/slavic/sla_21.webp"
+        },
+        {
+          "id": "sla_22",
+          "faction": "slavic",
+          "tier": "normal",
+          "zh_name": "独眼犬首巨怪普索格拉夫",
+          "en_name": "Psoglav Dog-Headed Brute",
+          "sprite": "assets/dd_monsters/slavic/sla_22.webp"
+        },
+        {
+          "id": "sla_23",
+          "faction": "slavic",
+          "tier": "normal",
+          "zh_name": "暗夜虫肢梦魇诺奇尼察",
+          "en_name": "Nocnitsa Night-Terror",
+          "sprite": "assets/dd_monsters/slavic/sla_23.webp"
+        },
+        {
+          "id": "sla_24",
+          "faction": "slavic",
+          "tier": "normal",
+          "zh_name": "冰霜死神草偶莫拉娜",
+          "en_name": "Morana Frost-Effigy",
+          "sprite": "assets/dd_monsters/slavic/sla_24.webp"
+        },
+        {
+          "id": "sla_25",
+          "faction": "slavic",
+          "tier": "normal",
+          "zh_name": "铁睑地底魔维伊",
+          "en_name": "Viy Iron-Eyelid Fiend",
+          "sprite": "assets/dd_monsters/slavic/sla_25.webp"
+        },
+        {
+          "id": "sla_e01",
+          "faction": "slavic",
+          "tier": "elite",
+          "zh_name": "古桦铁甲鹿角林妖长老",
+          "en_name": "Leshy Ancient-Patriarch",
+          "sprite": "assets/dd_monsters/slavic/sla_e01.webp"
+        },
+        {
+          "id": "sla_e02",
+          "faction": "slavic",
+          "tier": "elite",
+          "zh_name": "皇冠双锚沼泽蛙王",
+          "en_name": "Vodyanoy Mire-King",
+          "sprite": "assets/dd_monsters/slavic/sla_e02.webp"
+        },
+        {
+          "id": "sla_e03",
+          "faction": "slavic",
+          "tier": "elite",
+          "zh_name": "冰冠溺魂女王鲁萨尔卡",
+          "en_name": "Rusalka Frost-Siren",
+          "sprite": "assets/dd_monsters/slavic/sla_e03.webp"
+        },
+        {
+          "id": "sla_e04",
+          "faction": "slavic",
+          "tier": "elite",
+          "zh_name": "四翼血甲枭魔主母",
+          "en_name": "Strzyga Blood-Matriarch",
+          "sprite": "assets/dd_monsters/slavic/sla_e04.webp"
+        },
+        {
+          "id": "sla_e05",
+          "faction": "slavic",
+          "tier": "elite",
+          "zh_name": "棘甲断链狼人战将",
+          "en_name": "Volkolak Alpha-Ravager",
+          "sprite": "assets/dd_monsters/slavic/sla_e05.webp"
+        },
+        {
+          "id": "sla_e06",
+          "faction": "slavic",
+          "tier": "elite",
+          "zh_name": "血刃贵族吸血鬼领主",
+          "en_name": "Upyr Boyar-Lord",
+          "sprite": "assets/dd_monsters/slavic/sla_e06.webp"
+        },
+        {
+          "id": "sla_e07",
+          "faction": "slavic",
+          "tier": "elite",
+          "zh_name": "烈焰双镰收割灵",
+          "en_name": "Poludnitsa Harvest-Reaper",
+          "sprite": "assets/dd_monsters/slavic/sla_e07.webp"
+        },
+        {
+          "id": "sla_e08",
+          "faction": "slavic",
+          "tier": "elite",
+          "zh_name": "铁甲三首兹梅伊古龙",
+          "en_name": "Zmey Elder-Hydra",
+          "sprite": "assets/dd_monsters/slavic/sla_e08.webp"
+        },
+        {
+          "id": "sla_e09",
+          "faction": "slavic",
+          "tier": "elite",
+          "zh_name": "重甲芦苇巨怪布卡瓦茨",
+          "en_name": "Bukavac Abyss-Crawler",
+          "sprite": "assets/dd_monsters/slavic/sla_e09.webp"
+        },
+        {
+          "id": "sla_e10",
+          "faction": "slavic",
+          "tier": "elite",
+          "zh_name": "提颅锁链独眼厄运魔",
+          "en_name": "Likho Fate-Stalker",
+          "sprite": "assets/dd_monsters/slavic/sla_e10.webp"
+        },
+        {
+          "id": "sla_e11",
+          "faction": "slavic",
+          "tier": "elite",
+          "zh_name": "巨斧羊角行刑魔别斯",
+          "en_name": "Bies Iron-Executioner",
+          "sprite": "assets/dd_monsters/slavic/sla_e11.webp"
+        },
+        {
+          "id": "sla_e12",
+          "faction": "slavic",
+          "tier": "elite",
+          "zh_name": "链锤重甲犬首巨怪",
+          "en_name": "Psoglav War-Brute",
+          "sprite": "assets/dd_monsters/slavic/sla_e12.webp"
+        },
+        {
+          "id": "sla_e13",
+          "faction": "slavic",
+          "tier": "elite",
+          "zh_name": "黑雾皇冠悲歌鸟西琳",
+          "en_name": "Sirin Omen-Queen",
+          "sprite": "assets/dd_monsters/slavic/sla_e13.webp"
+        },
+        {
+          "id": "sla_e14",
+          "faction": "slavic",
+          "tier": "elite",
+          "zh_name": "灰烬烈焰火隼拉罗格",
+          "en_name": "Rarog Inferno-Phoenix",
+          "sprite": "assets/dd_monsters/slavic/sla_e14.webp"
+        },
+        {
+          "id": "sla_e15",
+          "faction": "slavic",
+          "tier": "elite",
+          "zh_name": "双冰镰霜死先驱莫拉娜",
+          "en_name": "Morana Winter-Herald",
+          "sprite": "assets/dd_monsters/slavic/sla_e15.webp"
+        },
+        {
+          "id": "sla_b01",
+          "faction": "slavic",
+          "tier": "boss",
+          "zh_name": "黑神切尔诺伯格",
+          "en_name": "Chernobog Black-God",
+          "sprite": "assets/dd_monsters/slavic/sla_b01.webp"
+        },
+        {
+          "id": "sla_b02",
+          "faction": "slavic",
+          "tier": "boss",
+          "zh_name": "不死者科什切伊",
+          "en_name": "Koschei the Deathless",
+          "sprite": "assets/dd_monsters/slavic/sla_b02.webp"
+        },
+        {
+          "id": "sla_b03",
+          "faction": "slavic",
+          "tier": "boss",
+          "zh_name": "铁齿飞臼女巫芭芭雅嘎",
+          "en_name": "Baba Yaga Iron-Crone",
+          "sprite": "assets/dd_monsters/slavic/sla_b03.webp"
+        },
+        {
+          "id": "sla_b04",
+          "faction": "slavic",
+          "tier": "boss",
+          "zh_name": "堕落雷神佩伦",
+          "en_name": "Corrupted Perun Thunder-God",
+          "sprite": "assets/dd_monsters/slavic/sla_b04.webp"
+        },
+        {
+          "id": "sla_b05",
+          "faction": "slavic",
+          "tier": "boss",
+          "zh_name": "冥界黑蛇兽神维列斯",
+          "en_name": "Veles Horned-Underworld",
+          "sprite": "assets/dd_monsters/slavic/sla_b05.webp"
+        },
+        {
+          "id": "sla_b06",
+          "faction": "slavic",
+          "tier": "boss",
+          "zh_name": "三首山岳火龙兹梅伊戈雷尼奇",
+          "en_name": "Zmey Gorynych Mountain-Dragon",
+          "sprite": "assets/dd_monsters/slavic/sla_b06.webp"
+        },
+        {
+          "id": "sla_b07",
+          "faction": "slavic",
+          "tier": "boss",
+          "zh_name": "铁睑死视地底魔王维伊",
+          "en_name": "Viy King of Gnomes",
+          "sprite": "assets/dd_monsters/slavic/sla_b07.webp"
+        },
+        {
+          "id": "sla_b08",
+          "faction": "slavic",
+          "tier": "boss",
+          "zh_name": "寒冬死神女王莫拉娜",
+          "en_name": "Morana Goddess of Winter-Death",
+          "sprite": "assets/dd_monsters/slavic/sla_b08.webp"
+        },
+        {
+          "id": "sla_b09",
+          "faction": "slavic",
+          "tier": "boss",
+          "zh_name": "三首战神特里格拉夫",
+          "en_name": "Triglav Three-Headed God",
+          "sprite": "assets/dd_monsters/slavic/sla_b09.webp"
+        },
+        {
+          "id": "sla_b10",
+          "faction": "slavic",
+          "tier": "boss",
+          "zh_name": "天火锻造神斯瓦罗格",
+          "en_name": "Svarog Forge-Titan",
+          "sprite": "assets/dd_monsters/slavic/sla_b10.webp"
+        }
+      ],
+      "counts": {
+        "normal": 25,
+        "elite": 15,
+        "boss": 10,
+        "total": 50
+      }
+    }
+  },
+  "total": 500,
+  "summary": {
+    "factions": 10,
+    "normal": 250,
+    "elite": 150,
+    "boss": 100,
+    "total": 500
+  }
+}

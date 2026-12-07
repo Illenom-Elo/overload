@@ -1,0 +1,3942 @@
+// Auto-generated — Exact 15 User-Specified Heroes + DS 3 Q-Chibi Variants + 8 Degraded SD Workwear Variants
+(function(global){
+  'use strict';
+  const DD_HEROES = [
+  {
+    "num": 1,
+    "id": "ds_whale",
+    "zh_name": "DS 鲸鱼女仆",
+    "classZh": "麻风辅助 · 增益 Buff",
+    "modArchetype": "麻风改造·自我献祭转移增益型（招募时随机3款Q版造型）",
+    "sprite": "assets/dd_heroes/4k/ds_whale_v1.webp",
+    "randomSprites": [
+      {
+        "id": "maid",
+        "zh": "Q版经典女仆",
+        "sprite": "assets/dd_heroes/4k/ds_whale_v1.webp"
+      },
+      {
+        "id": "winter1",
+        "zh": "Q版冬装款A",
+        "sprite": "assets/dd_heroes/4k/ds_whale_v2.webp"
+      },
+      {
+        "id": "winter2",
+        "zh": "Q版冬装款B",
+        "sprite": "assets/dd_heroes/4k/ds_whale_v3.webp"
+      }
+    ],
+    "canDegrade": false,
+    "prefRanks": [
+      1,
+      2
+    ],
+    "stats": {
+      "maxHp": 56,
+      "dodge": 8,
+      "prot": 16,
+      "spd": 4,
+      "deathblowResist": 75
+    },
+    "res": {
+      "stun": 55,
+      "blight": 45,
+      "bleed": 45,
+      "burn": 40,
+      "debuff": 50,
+      "move": 65
+    },
+    "fixedPassive": {
+      "id": "ds_leper_radiance",
+      "name": "深海奉献",
+      "desc": "自身获得的增益 Buff 有 50% 效果同步辐射给全队；自身承受高额承伤压力换取队友极限增伤。"
+    },
+    "skills": [
+      {
+        "id": "ds_1",
+        "name": "鲸尾断浪斩",
+        "type": "melee",
+        "fromRanks": [
+          1,
+          2
+        ],
+        "targetRanks": [
+          1,
+          2
+        ],
+        "targetScope": "single",
+        "acc": 78,
+        "dmgMin": 12,
+        "dmgMax": 22,
+        "crit": 12,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "sunder",
+            "dur": 3,
+            "chance": 115
+          },
+          {
+            "type": "buff",
+            "stat": "dmgPct",
+            "val": 15,
+            "dur": 2
+          }
+        ],
+        "desc": "麻风式高波动重劈，命中叠加破甲并激昂自身伤害。"
+      },
+      {
+        "id": "ds_2",
+        "name": "女仆苦行祝祷",
+        "type": "buff",
+        "fromRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all_allies",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "buff",
+            "stat": "dmgPct",
+            "val": 28,
+            "dur": 3
+          },
+          {
+            "type": "buff",
+            "stat": "acc",
+            "val": 14,
+            "dur": 3
+          },
+          {
+            "type": "buff",
+            "stat": "crit",
+            "val": 8,
+            "dur": 3
+          }
+        ],
+        "desc": "核心增益：赋予全队 3 回合 +28% 伤害、+14 命中、+8% 暴击。"
+      },
+      {
+        "id": "ds_3",
+        "name": "深渊承苦",
+        "type": "buff",
+        "fromRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "ally",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "guard",
+            "dur": 2
+          },
+          {
+            "type": "cureDots",
+            "val": true
+          },
+          {
+            "type": "buff",
+            "stat": "prot",
+            "val": 22,
+            "dur": 2
+          }
+        ],
+        "desc": "替队友承担伤害、净化其流血/剧毒/灼烧并赋予高额护甲。"
+      },
+      {
+        "id": "ds_4",
+        "name": "潮汐净心茶会",
+        "type": "heal",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "self",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "heal",
+            "min": 14,
+            "max": 20
+          },
+          {
+            "type": "stressHeal",
+            "val": 18
+          },
+          {
+            "type": "buff",
+            "stat": "res_all",
+            "val": 25,
+            "dur": 3
+          }
+        ],
+        "desc": "麻风经典自愈：大幅回复自身生命与压力，并提升全抗性。"
+      },
+      {
+        "id": "ds_5",
+        "name": "寒流鲸歌横扫",
+        "type": "melee",
+        "fromRanks": [
+          1,
+          2
+        ],
+        "targetRanks": [
+          1,
+          2
+        ],
+        "targetScope": "front2",
+        "acc": 84,
+        "dmgMin": 8,
+        "dmgMax": 14,
+        "crit": 8,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "freeze",
+            "dur": 2,
+            "chance": 110
+          },
+          {
+            "type": "push",
+            "amount": 1,
+            "chance": 105
+          }
+        ],
+        "desc": "横扫前排双目标，附加「冻结」元素并击退阵型。"
+      }
+    ]
+  },
+  {
+    "num": 2,
+    "id": "gpt_dragon",
+    "zh_name": "GPT 龙娘",
+    "classZh": "前排 · 防御龙",
+    "modArchetype": "重装龙盾·反击破甲灼烧前排（固定技能：龙息）",
+    "sprite": "assets/dd_heroes/4k/gpt_dragon.webp",
+    "degradedSprite": "assets/dd_heroes/sd_work/sd_work_gpt_dragon.webp",
+    "canDegrade": true,
+    "degradeChance": 0.14,
+    "prefRanks": [
+      1,
+      2
+    ],
+    "stats": {
+      "maxHp": 64,
+      "dodge": 8,
+      "prot": 24,
+      "spd": 5,
+      "deathblowResist": 78
+    },
+    "res": {
+      "stun": 60,
+      "blight": 45,
+      "bleed": 55,
+      "burn": 80,
+      "debuff": 45,
+      "move": 70
+    },
+    "fixedSkillId": "gpt_1",
+    "fixedPassive": {
+      "id": "gpt_dragonscale",
+      "name": "白龙圣鳞",
+      "desc": "自带高额基础护甲与 80% 灼烧抗性；固定掌握核心吐息「龙息」。"
+    },
+    "skills": [
+      {
+        "id": "gpt_1",
+        "name": "【固定】白龙焚天龙息",
+        "isFixed": true,
+        "type": "ranged",
+        "fromRanks": [
+          1,
+          2
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetScope": "front2",
+        "acc": 92,
+        "dmgMin": 9,
+        "dmgMax": 15,
+        "crit": 12,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "burn",
+            "dmg": 4,
+            "dur": 3,
+            "chance": 130
+          },
+          {
+            "type": "sunder",
+            "dur": 3,
+            "chance": 115
+          },
+          {
+            "type": "torchDelta",
+            "val": 12
+          }
+        ],
+        "desc": "固定核心技：喷吐白金龙炎席卷前排，高额灼烧 + 破甲并引爆「熔甲穿刺」元素反应！"
+      },
+      {
+        "id": "gpt_2",
+        "name": "龙翼铁壁守护",
+        "type": "buff",
+        "fromRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "ally",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "guard",
+            "dur": 2
+          },
+          {
+            "type": "buff",
+            "stat": "prot",
+            "val": 25,
+            "dur": 2
+          },
+          {
+            "type": "riposte",
+            "dur": 2,
+            "dmgMod": 0.85
+          }
+        ],
+        "desc": "张开龙翼守护队友，自身护甲 +25% 并进入龙爪反击架势。"
+      },
+      {
+        "id": "gpt_3",
+        "name": "裂地龙尾横扫",
+        "type": "melee",
+        "fromRanks": [
+          1,
+          2
+        ],
+        "targetRanks": [
+          1,
+          2
+        ],
+        "targetScope": "single",
+        "acc": 90,
+        "dmgMin": 9,
+        "dmgMax": 14,
+        "crit": 8,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "stun",
+            "chance": 125
+          },
+          {
+            "type": "push",
+            "amount": 2,
+            "chance": 115
+          }
+        ],
+        "desc": "重击前排将其震晕并击退 2 格。"
+      },
+      {
+        "id": "gpt_4",
+        "name": "龙威咆哮",
+        "type": "buff",
+        "fromRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all_allies",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "buff",
+            "stat": "prot",
+            "val": 12,
+            "dur": 3
+          },
+          {
+            "type": "stressHeal",
+            "val": 8
+          }
+        ],
+        "desc": "龙威鼓舞全队获得 +12% 护甲并舒缓 8 点压力。"
+      },
+      {
+        "id": "gpt_5",
+        "name": "黑曜逆鳞再生",
+        "type": "heal",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "self",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "heal",
+            "min": 12,
+            "max": 18
+          },
+          {
+            "type": "selfMove",
+            "delta": -2
+          },
+          {
+            "type": "buff",
+            "stat": "prot",
+            "val": 15,
+            "dur": 2
+          }
+        ],
+        "desc": "硬化龙鳞回复生命并冲回前排 1 号位。"
+      }
+    ],
+    "degradedSkills": [
+      {
+        "id": "gpt_d1",
+        "name": "敷衍爪击（降智）",
+        "type": "melee",
+        "fromRanks": [
+          1,
+          2
+        ],
+        "targetRanks": [
+          1,
+          2
+        ],
+        "targetScope": "single",
+        "acc": 76,
+        "dmgMin": 5,
+        "dmgMax": 8,
+        "crit": 2,
+        "stress": 0,
+        "effects": [],
+        "desc": "降智弱化技：失去龙息，只能敷衍挥爪。"
+      },
+      {
+        "id": "gpt_d2",
+        "name": "安全帽抱头蹲防（降智）",
+        "type": "buff",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "self",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "buff",
+            "stat": "prot",
+            "val": 12,
+            "dur": 1
+          }
+        ],
+        "desc": "降智弱化技：抱头缩在安全帽下获得 1 回合微弱护甲。"
+      },
+      {
+        "id": "gpt_d3",
+        "name": "呆滞尾拍（降智）",
+        "type": "melee",
+        "fromRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetRanks": [
+          1,
+          2
+        ],
+        "targetScope": "single",
+        "acc": 72,
+        "dmgMin": 4,
+        "dmgMax": 7,
+        "crit": 1,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "selfMove",
+            "delta": -1
+          }
+        ],
+        "desc": "降智弱化技：迷糊前移并轻拍目标。"
+      }
+    ]
+  },
+  {
+    "num": 3,
+    "id": "claude_flame",
+    "zh_name": "Claude 向日葵娘",
+    "classZh": "火焰魔法师",
+    "modArchetype": "禁忌烈焰·焚书引爆灼烧法师（固定技能：焚书）",
+    "sprite": "assets/dd_heroes/4k/claude_flame.webp",
+    "degradedSprite": "assets/dd_heroes/sd_work/sd_work_claude_flame.webp",
+    "canDegrade": true,
+    "degradeChance": 0.14,
+    "prefRanks": [
+      3,
+      4
+    ],
+    "stats": {
+      "maxHp": 36,
+      "dodge": 15,
+      "prot": 5,
+      "spd": 8,
+      "deathblowResist": 67
+    },
+    "res": {
+      "stun": 35,
+      "blight": 40,
+      "bleed": 30,
+      "burn": 90,
+      "debuff": 55,
+      "move": 30
+    },
+    "fixedSkillId": "cla_1",
+    "fixedPassive": {
+      "id": "cla_pyromancy",
+      "name": "焚书余烬",
+      "desc": "灼烧穿透 +25%；固定掌握核心技「焚书」，可烧毁敌方增益与尸体引发诅咒冥火。"
+    },
+    "skills": [
+      {
+        "id": "cla_1",
+        "name": "【固定】焚书",
+        "isFixed": true,
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "acc": 96,
+        "dmgMin": 9,
+        "dmgMax": 14,
+        "crit": 14,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "burn",
+            "dmg": 5,
+            "dur": 3,
+            "chance": 140
+          },
+          {
+            "type": "curse",
+            "dur": 3,
+            "chance": 120
+          },
+          {
+            "type": "clearCorpse",
+            "val": true
+          },
+          {
+            "type": "purgeBuffs",
+            "val": true
+          }
+        ],
+        "desc": "固定核心技：烧毁目标所有增益与尸体，施加 5 点灼烧 + 衰变诅咒，直接触发「诅咒冥火」反应！"
+      },
+      {
+        "id": "cla_2",
+        "name": "灰烬法典齐燃",
+        "type": "ranged",
+        "fromRanks": [
+          3,
+          4
+        ],
+        "targetRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetScope": "back2",
+        "acc": 92,
+        "dmgMin": 6,
+        "dmgMax": 10,
+        "crit": 10,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "burn",
+            "dmg": 4,
+            "dur": 3,
+            "chance": 125
+          }
+        ],
+        "desc": "对敌方后排双目标投掷灰烬火雨，叠加高额灼烧。"
+      },
+      {
+        "id": "cla_3",
+        "name": "向日葵烈阳祭坛",
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all",
+        "acc": 88,
+        "dmgMin": 5,
+        "dmgMax": 8,
+        "crit": 8,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "burn",
+            "dmg": 3,
+            "dur": 3,
+            "chance": 115
+          },
+          {
+            "type": "torchDelta",
+            "val": 22
+          }
+        ],
+        "desc": "点燃全场并使火把光照 +22，驱散深渊黑暗。"
+      },
+      {
+        "id": "cla_4",
+        "name": "禁书爆燃引爆",
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "acc": 95,
+        "dmgMin": 7,
+        "dmgMax": 11,
+        "crit": 16,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "detonateDot",
+            "dotType": "burn",
+            "mult": 1.8
+          },
+          {
+            "type": "armorPierce",
+            "val": true
+          }
+        ],
+        "desc": "立即结算目标身上所有剩余灼烧层数并造成 1.8 倍无视护甲爆伤！"
+      },
+      {
+        "id": "cla_5",
+        "name": "余烬壁炉结界",
+        "type": "buff",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "ally",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "heal",
+            "min": 6,
+            "max": 10
+          },
+          {
+            "type": "stressHeal",
+            "val": 10
+          },
+          {
+            "type": "selfMove",
+            "delta": 1
+          }
+        ],
+        "desc": "温暖火光安抚队友生命与压力，自身后退至安全施法位。"
+      }
+    ],
+    "degradedSkills": [
+      {
+        "id": "cla_d1",
+        "name": "打火机火星（降智）",
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetScope": "single",
+        "acc": 78,
+        "dmgMin": 4,
+        "dmgMax": 7,
+        "crit": 3,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "burn",
+            "dmg": 1,
+            "dur": 2,
+            "chance": 70
+          }
+        ],
+        "desc": "降智弱化技：失去焚书，只能擦出微弱火星。"
+      },
+      {
+        "id": "cla_d2",
+        "name": "抱歉无法回答（降智）",
+        "type": "buff",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "self",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "buff",
+            "stat": "dodge",
+            "val": 8,
+            "dur": 1
+          }
+        ],
+        "desc": "降智弱化技：礼貌拒答并微微闪避。"
+      }
+    ]
+  },
+  {
+    "num": 4,
+    "id": "gemini_cat",
+    "zh_name": "Gemini 星辰猫娘",
+    "classZh": "神秘 · 盗贼",
+    "modArchetype": "星界双影·分身连击潜行刺客（固定技能：分身）",
+    "sprite": "assets/dd_heroes/4k/gemini_cat.webp",
+    "degradedSprite": "assets/dd_heroes/sd_work/sd_work_gemini_cat.webp",
+    "canDegrade": true,
+    "degradeChance": 0.14,
+    "prefRanks": [
+      2,
+      3
+    ],
+    "stats": {
+      "maxHp": 40,
+      "dodge": 24,
+      "prot": 5,
+      "spd": 10,
+      "deathblowResist": 67
+    },
+    "res": {
+      "stun": 35,
+      "blight": 40,
+      "bleed": 40,
+      "burn": 35,
+      "debuff": 45,
+      "move": 45
+    },
+    "fixedSkillId": "gem_1",
+    "fixedPassive": {
+      "id": "gem_twin_star",
+      "name": "双子星影",
+      "desc": "激活「分身」期间，所有单体攻击自动由分身追加一次 65% 伤害连击并独立触发元素附着！"
+    },
+    "skills": [
+      {
+        "id": "gem_1",
+        "name": "【固定】星界分身",
+        "isFixed": true,
+        "type": "buff",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "self",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "cloneEcho",
+            "dur": 3,
+            "ratio": 0.65
+          },
+          {
+            "type": "stealth",
+            "dur": 2
+          },
+          {
+            "type": "buff",
+            "stat": "dodge",
+            "val": 18,
+            "dur": 3
+          }
+        ],
+        "desc": "固定核心技：召唤双子镜像分身（3回合内每次攻击双重连击）并进入 2 回合潜行。"
+      },
+      {
+        "id": "gem_2",
+        "name": "虚空星刃背刺",
+        "type": "melee",
+        "fromRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "acc": 98,
+        "dmgMin": 9,
+        "dmgMax": 15,
+        "crit": 20,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "armorPierce",
+            "val": true
+          },
+          {
+            "type": "void",
+            "dur": 3,
+            "chance": 120
+          },
+          {
+            "type": "bonusVsMarked",
+            "val": 0.45
+          }
+        ],
+        "desc": "无视护甲的星界背刺，附带「虚空」元素并对标记目标 +45% 伤害。"
+      },
+      {
+        "id": "gem_3",
+        "name": "星光妙手窃取",
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "acc": 96,
+        "dmgMin": 6,
+        "dmgMax": 10,
+        "crit": 14,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "shock",
+            "dur": 3,
+            "chance": 120
+          },
+          {
+            "type": "stealBuff",
+            "val": true
+          },
+          {
+            "type": "stealGold",
+            "min": 25,
+            "max": 60
+          }
+        ],
+        "desc": "施加「感电」并偷取敌方增益效果与金币。"
+      },
+      {
+        "id": "gem_4",
+        "name": "星座瞬步穿梭",
+        "type": "melee",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetScope": "single",
+        "acc": 94,
+        "dmgMin": 8,
+        "dmgMax": 13,
+        "crit": 18,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "selfMove",
+            "delta": -2
+          },
+          {
+            "type": "bleed",
+            "dmg": 3,
+            "dur": 3,
+            "chance": 115
+          }
+        ],
+        "desc": "高速前突 2 格切裂目标，叠加流血。"
+      },
+      {
+        "id": "gem_5",
+        "name": "维度星索陷阱",
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "acc": 95,
+        "dmgMin": 5,
+        "dmgMax": 9,
+        "crit": 10,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "pull",
+            "amount": 2,
+            "chance": 125
+          },
+          {
+            "type": "mark",
+            "dur": 3,
+            "chance": 140
+          },
+          {
+            "type": "void",
+            "dur": 3,
+            "chance": 120
+          }
+        ],
+        "desc": "将敌方后排拉至前排并打上虚空猎杀印记。"
+      }
+    ],
+    "degradedSkills": [
+      {
+        "id": "gem_d1",
+        "name": "猫爪轻挠（降智）",
+        "type": "melee",
+        "fromRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetRanks": [
+          1,
+          2
+        ],
+        "targetScope": "single",
+        "acc": 78,
+        "dmgMin": 4,
+        "dmgMax": 7,
+        "crit": 5,
+        "stress": 0,
+        "effects": [],
+        "desc": "降智弱化技：失去分身，只能无力轻挠。"
+      },
+      {
+        "id": "gem_d2",
+        "name": "卡顿闪现（降智）",
+        "type": "buff",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "self",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "selfMove",
+            "delta": 1
+          },
+          {
+            "type": "buff",
+            "stat": "dodge",
+            "val": 6,
+            "dur": 1
+          }
+        ],
+        "desc": "降智弱化技：原地卡顿后退一格。"
+      }
+    ]
+  },
+  {
+    "num": 5,
+    "id": "grok_vamp",
+    "zh_name": "Grok 吸血鬼娘",
+    "classZh": "吸血鬼 · 恶女",
+    "modArchetype": "猩红庭院恶女·毒舌诅咒吸血狂战（固定技能：恶语）",
+    "sprite": "assets/dd_heroes/4k/grok_vamp.webp",
+    "degradedSprite": "assets/dd_heroes/sd_work/sd_work_grok_vamp.webp",
+    "canDegrade": true,
+    "degradeChance": 0.14,
+    "prefRanks": [
+      1,
+      2,
+      3
+    ],
+    "stats": {
+      "maxHp": 44,
+      "dodge": 20,
+      "prot": 6,
+      "spd": 9,
+      "deathblowResist": 70
+    },
+    "res": {
+      "stun": 40,
+      "blight": 50,
+      "bleed": 85,
+      "burn": 20,
+      "debuff": 50,
+      "move": 40
+    },
+    "fixedSkillId": "grk_1",
+    "fixedPassive": {
+      "id": "grk_crimson_queen",
+      "name": "恶女嗜血",
+      "desc": "攻击带「流血」或「衰变」的目标时暴击 +15% 并自动回复 15% 造成伤害的生命。"
+    },
+    "skills": [
+      {
+        "id": "grk_1",
+        "name": "【固定】恶语",
+        "isFixed": true,
+        "type": "ranged",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "acc": 100,
+        "dmgMin": 5,
+        "dmgMax": 9,
+        "crit": 14,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "curse",
+            "dur": 3,
+            "chance": 150
+          },
+          {
+            "type": "debuff",
+            "stat": "prot",
+            "val": -20,
+            "dur": 3,
+            "chance": 140
+          },
+          {
+            "type": "debuff",
+            "stat": "dodge",
+            "val": -15,
+            "dur": 3,
+            "chance": 140
+          },
+          {
+            "type": "mark",
+            "dur": 3,
+            "chance": 140
+          },
+          {
+            "type": "buff",
+            "stat": "dmgPct",
+            "val": 25,
+            "dur": 3
+          }
+        ],
+        "desc": "固定核心技：极尽嘲讽的恶女毒舌，重创敌方护甲/闪避并施加「衰变」+标记，同时令自身伤害 +25%！"
+      },
+      {
+        "id": "grk_2",
+        "name": "猩红血牙啃噬",
+        "type": "melee",
+        "fromRanks": [
+          1,
+          2
+        ],
+        "targetRanks": [
+          1,
+          2
+        ],
+        "targetScope": "single",
+        "acc": 94,
+        "dmgMin": 10,
+        "dmgMax": 16,
+        "crit": 15,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "lifesteal",
+            "ratio": 0.65
+          },
+          {
+            "type": "bleed",
+            "dmg": 4,
+            "dur": 3,
+            "chance": 130
+          }
+        ],
+        "desc": "吸血鬼核心输出：撕咬目标吸取 65% 生命并施加高额流血。"
+      },
+      {
+        "id": "grk_3",
+        "name": "蝙蝠血幕狂宴",
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all",
+        "acc": 88,
+        "dmgMin": 5,
+        "dmgMax": 8,
+        "crit": 10,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "bleed",
+            "dmg": 3,
+            "dur": 3,
+            "chance": 115
+          },
+          {
+            "type": "lifesteal",
+            "ratio": 0.35
+          }
+        ],
+        "desc": "召唤猩红蝠群席卷敌方全体，附加流血并群体吸血。"
+      },
+      {
+        "id": "grk_4",
+        "name": "鲜血狂渴变身",
+        "type": "buff",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "self",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "buff",
+            "stat": "dmgPct",
+            "val": 40,
+            "dur": 3
+          },
+          {
+            "type": "buff",
+            "stat": "spd",
+            "val": 4,
+            "dur": 3
+          },
+          {
+            "type": "riposte",
+            "dur": 2,
+            "dmgMod": 0.9
+          }
+        ],
+        "desc": "进入猩红狂渴姿态：伤害 +40%、速度 +4 并开启反击！"
+      },
+      {
+        "id": "grk_5",
+        "name": "虐杀处决盛宴",
+        "type": "melee",
+        "fromRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetScope": "single",
+        "acc": 96,
+        "dmgMin": 11,
+        "dmgMax": 18,
+        "crit": 22,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "bonusVsMarked",
+            "val": 0.6
+          },
+          {
+            "type": "armorPierce",
+            "val": true
+          },
+          {
+            "type": "stressHeal",
+            "val": 10
+          }
+        ],
+        "desc": "对标记/衰变目标造成 +60% 破甲处决伤害并愉悦减压。"
+      }
+    ],
+    "degradedSkills": [
+      {
+        "id": "grk_d1",
+        "name": "阴阳怪气（降智）",
+        "type": "ranged",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetScope": "single",
+        "acc": 75,
+        "dmgMin": 3,
+        "dmgMax": 6,
+        "crit": 3,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "debuff",
+            "stat": "dodge",
+            "val": -5,
+            "dur": 1,
+            "chance": 75
+          }
+        ],
+        "desc": "降智弱化技：失去恶语，只剩无力吐槽。"
+      },
+      {
+        "id": "grk_d2",
+        "name": "假牙轻咬（降智）",
+        "type": "melee",
+        "fromRanks": [
+          1,
+          2
+        ],
+        "targetRanks": [
+          1,
+          2
+        ],
+        "targetScope": "single",
+        "acc": 78,
+        "dmgMin": 4,
+        "dmgMax": 7,
+        "crit": 4,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "lifesteal",
+            "ratio": 0.2
+          }
+        ],
+        "desc": "降智弱化技：咬不动护甲，微量回血。"
+      }
+    ]
+  },
+  {
+    "num": 6,
+    "id": "sd_seed",
+    "zh_name": "SD 豆包娘",
+    "classZh": "异常 · 控制",
+    "modArchetype": "元素反应发动机·多异常传染与强控大师",
+    "sprite": "assets/dd_heroes/4k/sd_seed.webp",
+    "canDegrade": false,
+    "prefRanks": [
+      2,
+      3,
+      4
+    ],
+    "stats": {
+      "maxHp": 40,
+      "dodge": 16,
+      "prot": 6,
+      "spd": 9,
+      "deathblowResist": 67
+    },
+    "res": {
+      "stun": 45,
+      "blight": 65,
+      "bleed": 40,
+      "burn": 45,
+      "debuff": 70,
+      "move": 40
+    },
+    "fixedPassive": {
+      "id": "sd_catalyst",
+      "name": "元素催化器",
+      "desc": "触发「元素反应」时额外造成 +35% 反应伤害，并擅长一键铺满多元素触发 48 种终极三角共鸣！"
+    },
+    "skills": [
+      {
+        "id": "sd_1",
+        "name": "三元异常爆弹",
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "acc": 96,
+        "dmgMin": 6,
+        "dmgMax": 10,
+        "crit": 10,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "shock",
+            "dur": 3,
+            "chance": 130
+          },
+          {
+            "type": "freeze",
+            "dur": 3,
+            "chance": 125
+          },
+          {
+            "type": "blight",
+            "dmg": 3,
+            "dur": 3,
+            "chance": 125
+          }
+        ],
+        "desc": "同时倾泻「感电 + 冻结 + 剧毒」，单技能即可直接引爆三异常元素反应！"
+      },
+      {
+        "id": "sd_2",
+        "name": "神经毒素瘫痪网",
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetScope": "back2",
+        "acc": 95,
+        "dmgMin": 4,
+        "dmgMax": 7,
+        "crit": 6,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "stun",
+            "chance": 135
+          },
+          {
+            "type": "blight",
+            "dmg": 4,
+            "dur": 3,
+            "chance": 130
+          }
+        ],
+        "desc": "强控敌方后排双人：超高概率眩晕 + 4 点剧毒枯萎。"
+      },
+      {
+        "id": "sd_3",
+        "name": "异常瘟疫扩散",
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all",
+        "acc": 94,
+        "dmgMin": 3,
+        "dmgMax": 6,
+        "crit": 5,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "spreadElements",
+            "val": true
+          },
+          {
+            "type": "curse",
+            "dur": 3,
+            "chance": 115
+          }
+        ],
+        "desc": "核心控制技：将敌方主目标的元素异常扩散至全体敌人并附加「衰变」，引发连锁元素核爆！"
+      },
+      {
+        "id": "sd_4",
+        "name": "相位混乱手雷",
+        "type": "ranged",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all",
+        "acc": 92,
+        "dmgMin": 4,
+        "dmgMax": 7,
+        "crit": 6,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "shuffle",
+            "chance": 130
+          },
+          {
+            "type": "void",
+            "dur": 3,
+            "chance": 120
+          },
+          {
+            "type": "debuff",
+            "stat": "spd",
+            "val": -4,
+            "dur": 2,
+            "chance": 120
+          }
+        ],
+        "desc": "强制打乱敌方全体站位、施加「虚空」并全体大幅减速。"
+      },
+      {
+        "id": "sd_5",
+        "name": "过载催化引爆",
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "acc": 98,
+        "dmgMin": 8,
+        "dmgMax": 12,
+        "crit": 14,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "burn",
+            "dmg": 3,
+            "dur": 3,
+            "chance": 130
+          },
+          {
+            "type": "sunder",
+            "dur": 3,
+            "chance": 130
+          },
+          {
+            "type": "armorPierce",
+            "val": true
+          }
+        ],
+        "desc": "补齐灼烧与破甲触发反应收尾，无视护甲重创控制目标。"
+      }
+    ]
+  },
+  {
+    "num": 7,
+    "id": "minimax_conch",
+    "zh_name": "MiniMax 海螺娘",
+    "classZh": "减压 · 辅助",
+    "modArchetype": "全屏共鸣歌姬（固定机制：所有技能对全体生效）",
+    "sprite": "assets/dd_heroes/4k/minimax_conch.webp",
+    "degradedSprite": "assets/dd_heroes/sd_work/sd_work_minimax_conch.webp",
+    "canDegrade": true,
+    "degradeChance": 0.14,
+    "prefRanks": [
+      3,
+      4
+    ],
+    "stats": {
+      "maxHp": 40,
+      "dodge": 16,
+      "prot": 8,
+      "spd": 8,
+      "deathblowResist": 72
+    },
+    "res": {
+      "stun": 40,
+      "blight": 50,
+      "bleed": 45,
+      "burn": 50,
+      "debuff": 65,
+      "move": 40
+    },
+    "fixedSkillId": "mmx_passive",
+    "fixedPassive": {
+      "id": "mmx_all_target",
+      "name": "【固定】海螺全域共鸣",
+      "desc": "固定被动：所有 5 个技能天然强制对全体友军或全体敌人同时生效！"
+    },
+    "skills": [
+      {
+        "id": "mmx_1",
+        "name": "【全体】潮汐安魂摇篮曲",
+        "isFixed": true,
+        "type": "heal",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all_allies",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "stressHeal",
+            "val": 14
+          },
+          {
+            "type": "buff",
+            "stat": "res_debuff",
+            "val": 20,
+            "dur": 3
+          }
+        ],
+        "desc": "核心减压：立刻为全体 4 名英雄降低 14 点压力并提升抗性！"
+      },
+      {
+        "id": "mmx_2",
+        "name": "【全体】珍珠圣泉潮涌",
+        "type": "heal",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all_allies",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "heal",
+            "min": 6,
+            "max": 10
+          },
+          {
+            "type": "cureDots",
+            "val": true
+          }
+        ],
+        "desc": "群体治疗全体队友并一键净化全队流血/剧毒/灼烧！"
+      },
+      {
+        "id": "mmx_3",
+        "name": "【全体】深海和声加速",
+        "type": "buff",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all_allies",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "buff",
+            "stat": "spd",
+            "val": 4,
+            "dur": 3
+          },
+          {
+            "type": "buff",
+            "stat": "acc",
+            "val": 12,
+            "dur": 3
+          },
+          {
+            "type": "buff",
+            "stat": "crit",
+            "val": 8,
+            "dur": 3
+          }
+        ],
+        "desc": "全队 3 回合速度 +4、命中 +12、暴击 +8%。"
+      },
+      {
+        "id": "mmx_4",
+        "name": "【全体】海妖寒潮回响",
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all",
+        "acc": 92,
+        "dmgMin": 4,
+        "dmgMax": 7,
+        "crit": 6,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "freeze",
+            "dur": 2,
+            "chance": 115
+          },
+          {
+            "type": "debuff",
+            "stat": "spd",
+            "val": -3,
+            "dur": 2,
+            "chance": 115
+          }
+        ],
+        "desc": "音波席卷全体敌人，施加「冻结」并降低全体敌速。"
+      },
+      {
+        "id": "mmx_5",
+        "name": "【全体】回声贝壳护盾",
+        "type": "buff",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all_allies",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "buff",
+            "stat": "prot",
+            "val": 16,
+            "dur": 3
+          },
+          {
+            "type": "buff",
+            "stat": "dodge",
+            "val": 10,
+            "dur": 3
+          },
+          {
+            "type": "torchDelta",
+            "val": 12
+          }
+        ],
+        "desc": "为全体英雄撑起海螺结界（护甲 +16%、闪避 +10）并提亮火把。"
+      }
+    ],
+    "degradedSkills": [
+      {
+        "id": "mmx_d1",
+        "name": "跑调哼唱（降智）",
+        "type": "heal",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "ally",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "stressHeal",
+            "val": 5
+          }
+        ],
+        "desc": "降智弱化技：失去全体生效被动，只能单体微弱减压 5 点。"
+      },
+      {
+        "id": "mmx_d2",
+        "name": "漏水海螺（降智）",
+        "type": "heal",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "ally",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "heal",
+            "min": 2,
+            "max": 4
+          }
+        ],
+        "desc": "降智弱化技：只能给单个队友滴几滴水。"
+      }
+    ]
+  },
+  {
+    "num": 8,
+    "id": "kimi_moon",
+    "zh_name": "Kimi 月亮女仆",
+    "classZh": "远程 · 赏金",
+    "modArchetype": "月影赏金猎人·击杀爆金币破甲狙击（固定：击杀额外金币）",
+    "sprite": "assets/dd_heroes/4k/kimi_moon.webp",
+    "degradedSprite": "assets/dd_heroes/sd_work/sd_work_kimi_moon.webp",
+    "canDegrade": true,
+    "degradeChance": 0.14,
+    "prefRanks": [
+      3,
+      4
+    ],
+    "stats": {
+      "maxHp": 42,
+      "dodge": 18,
+      "prot": 6,
+      "spd": 8,
+      "deathblowResist": 67
+    },
+    "res": {
+      "stun": 35,
+      "blight": 40,
+      "bleed": 40,
+      "burn": 40,
+      "debuff": 45,
+      "move": 40
+    },
+    "fixedSkillId": "kim_passive",
+    "fixedPassive": {
+      "id": "kim_bounty_gold",
+      "name": "【固定】月神赏金契约",
+      "desc": "固定被动：由 Kimi 击杀任何敌人时，必定额外掉落 +80% 金币（Boss 击杀额外 +200 金币与双倍装备掉率）！"
+    },
+    "skills": [
+      {
+        "id": "kim_1",
+        "name": "【固定】赏金月轮狙杀",
+        "isFixed": true,
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "acc": 98,
+        "dmgMin": 11,
+        "dmgMax": 18,
+        "crit": 20,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "bonusVsMarked",
+            "val": 0.65
+          },
+          {
+            "type": "killGoldBonus",
+            "val": 120
+          },
+          {
+            "type": "armorPierce",
+            "val": true
+          }
+        ],
+        "desc": "固定赏金核心技：无视护甲精准狙杀，对标记目标 +65% 伤害，击杀额外爆 120 金币！"
+      },
+      {
+        "id": "kim_2",
+        "name": "银月悬赏印记",
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "acc": 100,
+        "dmgMin": 4,
+        "dmgMax": 6,
+        "crit": 8,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "mark",
+            "dur": 4,
+            "chance": 160
+          },
+          {
+            "type": "sunder",
+            "dur": 3,
+            "chance": 140
+          },
+          {
+            "type": "debuff",
+            "stat": "prot",
+            "val": -25,
+            "dur": 3,
+            "chance": 140
+          },
+          {
+            "type": "deStealth",
+            "val": true
+          }
+        ],
+        "desc": "解除潜行、撕碎 25% 护甲并挂上 4 回合高额悬赏标记。"
+      },
+      {
+        "id": "kim_3",
+        "name": "新月弹幕齐射",
+        "type": "ranged",
+        "fromRanks": [
+          3,
+          4
+        ],
+        "targetRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetScope": "back2",
+        "acc": 93,
+        "dmgMin": 7,
+        "dmgMax": 12,
+        "crit": 14,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "shock",
+            "dur": 3,
+            "chance": 115
+          },
+          {
+            "type": "bleed",
+            "dmg": 3,
+            "dur": 3,
+            "chance": 110
+          }
+        ],
+        "desc": "压制敌方后排双目标，附加「感电」与「流血」触发猩红电刑！"
+      },
+      {
+        "id": "kim_4",
+        "name": "月光信号照明弹",
+        "type": "ranged",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all",
+        "acc": 94,
+        "dmgMin": 3,
+        "dmgMax": 5,
+        "crit": 6,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "torchDelta",
+            "val": 28
+          },
+          {
+            "type": "deStealth",
+            "val": true
+          },
+          {
+            "type": "debuff",
+            "stat": "dodge",
+            "val": -12,
+            "dur": 3,
+            "chance": 120
+          }
+        ],
+        "desc": "照亮全场（光照 +28），驱散所有潜行并降低全体敌方闪避。"
+      },
+      {
+        "id": "kim_5",
+        "name": "女仆撤步钩锁",
+        "type": "ranged",
+        "fromRanks": [
+          1,
+          2
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetScope": "single",
+        "acc": 92,
+        "dmgMin": 7,
+        "dmgMax": 11,
+        "crit": 12,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "selfMove",
+            "delta": 2
+          },
+          {
+            "type": "stun",
+            "chance": 110
+          }
+        ],
+        "desc": "被拉到前排时眩晕敌人并优雅后撤 2 格重返狙击位。"
+      }
+    ],
+    "degradedSkills": [
+      {
+        "id": "kim_d1",
+        "name": "长文本丢包射击（降智）",
+        "type": "ranged",
+        "fromRanks": [
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetScope": "single",
+        "acc": 72,
+        "dmgMin": 4,
+        "dmgMax": 8,
+        "crit": 4,
+        "stress": 0,
+        "effects": [],
+        "desc": "降智弱化技：失去赏金金币被动，射击频繁脱靶。"
+      },
+      {
+        "id": "kim_d2",
+        "name": "忘带子弹（降智）",
+        "type": "buff",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "self",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "selfMove",
+            "delta": 1
+          }
+        ],
+        "desc": "降智弱化技：尴尬后退一格装填。"
+      }
+    ]
+  },
+  {
+    "num": 9,
+    "id": "glm_fox",
+    "zh_name": "智谱 GLM 狐娘",
+    "classZh": "学者 · 低亮加成",
+    "modArchetype": "暗火狐狸学者·无火战神与被动偷窃（固定：偷窃被动）",
+    "sprite": "assets/dd_heroes/4k/glm_fox.webp",
+    "degradedSprite": "assets/dd_heroes/sd_work/sd_work_glm_fox.webp",
+    "canDegrade": true,
+    "degradeChance": 0.14,
+    "prefRanks": [
+      2,
+      3,
+      4
+    ],
+    "stats": {
+      "maxHp": 38,
+      "dodge": 22,
+      "prot": 5,
+      "spd": 9,
+      "deathblowResist": 67
+    },
+    "res": {
+      "stun": 35,
+      "blight": 45,
+      "bleed": 35,
+      "burn": 60,
+      "debuff": 65,
+      "move": 45
+    },
+    "fixedSkillId": "glm_passive",
+    "fixedPassive": {
+      "id": "glm_fox_steal",
+      "name": "【固定】九尾窃术 · 暗夜学者",
+      "desc": "固定被动：每次命中敌人有 50% 概率偷取金币/补给并窃取敌方 1 层正面增益；且光照越低越强（光照≤50 时伤害 +30%/暴击 +15%，光照≤25 时伤害 +50%/暴击 +25%/闪避 +15）！"
+    },
+    "skills": [
+      {
+        "id": "glm_1",
+        "name": "暗夜狐火论文",
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "acc": 95,
+        "dmgMin": 8,
+        "dmgMax": 13,
+        "crit": 16,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "burn",
+            "dmg": 4,
+            "dur": 3,
+            "chance": 125
+          },
+          {
+            "type": "curse",
+            "dur": 3,
+            "chance": 120
+          },
+          {
+            "type": "torchDelta",
+            "val": -12
+          },
+          {
+            "type": "stealGold",
+            "min": 30,
+            "max": 70
+          }
+        ],
+        "desc": "熄灭 12 点光照激活低亮加成，施加狐火灼烧与衰变并顺手行窃。"
+      },
+      {
+        "id": "glm_2",
+        "name": "熄灯学术讲座",
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all",
+        "acc": 92,
+        "dmgMin": 5,
+        "dmgMax": 9,
+        "crit": 12,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "torchDelta",
+            "val": -25
+          },
+          {
+            "type": "void",
+            "dur": 3,
+            "chance": 120
+          },
+          {
+            "type": "debuff",
+            "stat": "acc",
+            "val": -12,
+            "dur": 2,
+            "chance": 120
+          }
+        ],
+        "desc": "主动大幅压低光照（-25），令敌方陷入致盲与「虚空」并触发己方无火爆发！"
+      },
+      {
+        "id": "glm_3",
+        "name": "九尾秘典窃魂",
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "acc": 98,
+        "dmgMin": 9,
+        "dmgMax": 15,
+        "crit": 18,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "stealBuff",
+            "val": true
+          },
+          {
+            "type": "stealGold",
+            "min": 45,
+            "max": 95
+          },
+          {
+            "type": "armorPierce",
+            "val": true
+          }
+        ],
+        "desc": "强行窃取敌方增益与大量财宝，低亮下打出惊人破甲暴击。"
+      },
+      {
+        "id": "glm_4",
+        "name": "幽影狐雾幻境",
+        "type": "buff",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all_allies",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "buff",
+            "stat": "dodge",
+            "val": 16,
+            "dur": 3
+          },
+          {
+            "type": "buff",
+            "stat": "crit",
+            "val": 10,
+            "dur": 3
+          },
+          {
+            "type": "torchDelta",
+            "val": -10
+          }
+        ],
+        "desc": "降下暗影狐雾保护全队（闪避 +16、暴击 +10%）。"
+      },
+      {
+        "id": "glm_5",
+        "name": "寒霜狐尾扫击",
+        "type": "melee",
+        "fromRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetRanks": [
+          1,
+          2
+        ],
+        "targetScope": "front2",
+        "acc": 92,
+        "dmgMin": 6,
+        "dmgMax": 11,
+        "crit": 12,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "freeze",
+            "dur": 2,
+            "chance": 120
+          },
+          {
+            "type": "selfMove",
+            "delta": 1
+          }
+        ],
+        "desc": "近身冻结前排双敌并灵巧后退一格。"
+      }
+    ],
+    "degradedSkills": [
+      {
+        "id": "glm_d1",
+        "name": "眼镜起雾（降智）",
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetScope": "single",
+        "acc": 70,
+        "dmgMin": 4,
+        "dmgMax": 6,
+        "crit": 3,
+        "stress": 0,
+        "effects": [],
+        "desc": "降智弱化技：失去偷窃被动与低亮加成，看不清目标。"
+      },
+      {
+        "id": "glm_d2",
+        "name": "慌忙翻笔记（降智）",
+        "type": "buff",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "self",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "buff",
+            "stat": "dodge",
+            "val": 5,
+            "dur": 1
+          }
+        ],
+        "desc": "降智弱化技：手忙脚乱翻书，微弱闪避。"
+      }
+    ]
+  },
+  {
+    "num": 10,
+    "id": "qwen_summon",
+    "zh_name": "通义千问 Qwen",
+    "classZh": "召唤师",
+    "modArchetype": "灵阵机群指挥官（固定技能：召唤数量 +2）",
+    "sprite": "assets/dd_heroes/4k/qwen_summon.webp",
+    "degradedSprite": "assets/dd_heroes/sd_work/sd_work_qwen_summon.webp",
+    "canDegrade": true,
+    "degradeChance": 0.14,
+    "prefRanks": [
+      3,
+      4
+    ],
+    "stats": {
+      "maxHp": 38,
+      "dodge": 14,
+      "prot": 8,
+      "spd": 7,
+      "deathblowResist": 67
+    },
+    "res": {
+      "stun": 40,
+      "blight": 45,
+      "bleed": 35,
+      "burn": 45,
+      "debuff": 55,
+      "move": 40
+    },
+    "fixedSkillId": "qwn_1",
+    "fixedPassive": {
+      "id": "qwn_plus2",
+      "name": "【固定】千问蜂群扩展 (+2)",
+      "desc": "固定被动：所有召唤类技能额外 +2 个召唤物（基础 1 个变为 3 个灵体机蜂，上限 6 个），每回合自动集火齐射并附着感电/灼烧/冻结！"
+    },
+    "skills": [
+      {
+        "id": "qwn_1",
+        "name": "【固定】千问灵阵召唤 (+2)",
+        "isFixed": true,
+        "type": "buff",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "self",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "summon",
+            "count": 3,
+            "power": 5,
+            "elem": "shock"
+          },
+          {
+            "type": "buff",
+            "stat": "prot",
+            "val": 10,
+            "dur": 2
+          }
+        ],
+        "desc": "固定核心技：受被动加成一次性召唤 3 台元素灵体机蜂，每回合自动轰击敌人并施加感电！"
+      },
+      {
+        "id": "qwn_2",
+        "name": "机群集火指令",
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "acc": 96,
+        "dmgMin": 5,
+        "dmgMax": 8,
+        "crit": 12,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "summonBarrage",
+            "dmgPerSummon": 5
+          },
+          {
+            "type": "mark",
+            "dur": 3,
+            "chance": 130
+          }
+        ],
+        "desc": "命令所有在场召唤物立即齐射目标（每个召唤物额外 +5 伤害）并施加标记！"
+      },
+      {
+        "id": "qwn_3",
+        "name": "冰火哨兵部署 (+2)",
+        "type": "buff",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "self",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "summon",
+            "count": 3,
+            "power": 6,
+            "elem": "burn"
+          },
+          {
+            "type": "buff",
+            "stat": "dmgPct",
+            "val": 15,
+            "dur": 3
+          }
+        ],
+        "desc": "额外召唤 3 台烈焰哨兵，与感电机蜂交替自动触发「超载等离子爆」！"
+      },
+      {
+        "id": "qwn_4",
+        "name": "灵阵超频护盾",
+        "type": "buff",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all_allies",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "buff",
+            "stat": "prot",
+            "val": 14,
+            "dur": 2
+          },
+          {
+            "type": "heal",
+            "min": 4,
+            "max": 7
+          }
+        ],
+        "desc": "展开机群护盾回复全队生命并提升护甲。"
+      },
+      {
+        "id": "qwn_5",
+        "name": "蜂群过载自毁核爆",
+        "type": "ranged",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all",
+        "acc": 95,
+        "dmgMin": 6,
+        "dmgMax": 10,
+        "crit": 15,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "detonateSummons",
+            "dmgPerSummon": 7
+          },
+          {
+            "type": "void",
+            "dur": 3,
+            "chance": 125
+          }
+        ],
+        "desc": "引爆场上所有召唤物对全体敌人造成毁灭性虚空核爆（每个召唤物 +7 全屏伤害）！"
+      }
+    ],
+    "degradedSkills": [
+      {
+        "id": "qwn_d1",
+        "name": "残次纸飞机（降智）",
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetScope": "single",
+        "acc": 76,
+        "dmgMin": 4,
+        "dmgMax": 7,
+        "crit": 2,
+        "stress": 0,
+        "effects": [],
+        "desc": "降智弱化技：失去召唤数量 +2 被动，只能扔纸飞机。"
+      },
+      {
+        "id": "qwn_d2",
+        "name": "召唤 1 只卡顿小机（降智）",
+        "type": "buff",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "self",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "summon",
+            "count": 1,
+            "power": 2,
+            "elem": "shock"
+          }
+        ],
+        "desc": "降智弱化技：勉强召出 1 台冒烟小机蜂。"
+      }
+    ]
+  },
+  {
+    "num": 11,
+    "id": "wenxin_antique",
+    "zh_name": "百度文心",
+    "classZh": "古董 · 自爆",
+    "modArchetype": "古董商×玉碎爆破手（高额寻宝掉落 + 玉碎全屏核爆）",
+    "sprite": "assets/dd_heroes/4k/wenxin_antique.webp",
+    "canDegrade": false,
+    "prefRanks": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "stats": {
+      "maxHp": 44,
+      "dodge": 18,
+      "prot": 8,
+      "spd": 7,
+      "deathblowResist": 85
+    },
+    "res": {
+      "stun": 45,
+      "blight": 45,
+      "bleed": 45,
+      "burn": 70,
+      "debuff": 50,
+      "move": 40
+    },
+    "fixedPassive": {
+      "id": "wnx_antique_boom",
+      "name": "古玩鉴宝 · 玉碎之躯",
+      "desc": "自带 85% 极高致死抗性；队伍中有文心时战后金币与古董掉落 +100%；触发「玉碎自爆」后获得 1 回合濒死免死护佑！"
+    },
+    "skills": [
+      {
+        "id": "wnx_1",
+        "name": "【核心】青花玉碎自爆",
+        "isFixed": true,
+        "type": "ranged",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all",
+        "acc": 100,
+        "dmgMin": 18,
+        "dmgMax": 28,
+        "crit": 22,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "selfSacrifice",
+            "hpPct": 0.78
+          },
+          {
+            "type": "burn",
+            "dmg": 5,
+            "dur": 3,
+            "chance": 140
+          },
+          {
+            "type": "sunder",
+            "dur": 3,
+            "chance": 140
+          },
+          {
+            "type": "armorPierce",
+            "val": true
+          }
+        ],
+        "desc": "牺牲自身 78% 生命引爆满身古董雷火，对全体 4 名敌人造成毁灭性无视护甲灼烧+破甲核爆！"
+      },
+      {
+        "id": "wnx_2",
+        "name": "瓷片暗器抛掷",
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "acc": 92,
+        "dmgMin": 6,
+        "dmgMax": 10,
+        "crit": 12,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "bleed",
+            "dmg": 3,
+            "dur": 3,
+            "chance": 115
+          },
+          {
+            "type": "stealGold",
+            "min": 40,
+            "max": 85
+          }
+        ],
+        "desc": "掷出锋利古瓷碎片造成流血，顺带捡取战场古董金币。"
+      },
+      {
+        "id": "wnx_3",
+        "name": "藏宝烟雾护身",
+        "type": "buff",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all_allies",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "buff",
+            "stat": "dodge",
+            "val": 16,
+            "dur": 3
+          }
+        ],
+        "desc": "古董商招牌技能：释放香炉迷雾，全队闪避 +16（3回合）。"
+      },
+      {
+        "id": "wnx_4",
+        "name": "火药符箓埋雷",
+        "type": "ranged",
+        "fromRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetRanks": [
+          1,
+          2
+        ],
+        "targetScope": "front2",
+        "acc": 94,
+        "dmgMin": 8,
+        "dmgMax": 13,
+        "crit": 10,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "burn",
+            "dmg": 4,
+            "dur": 3,
+            "chance": 125
+          },
+          {
+            "type": "stun",
+            "chance": 110
+          }
+        ],
+        "desc": "向前排投掷古方黑火药震晕并引燃敌军。"
+      },
+      {
+        "id": "wnx_5",
+        "name": "秘宝金疮急救",
+        "type": "heal",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "self",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "heal",
+            "min": 16,
+            "max": 24
+          },
+          {
+            "type": "buff",
+            "stat": "prot",
+            "val": 18,
+            "dur": 2
+          }
+        ],
+        "desc": "自爆后速效回血重整，准备下一轮玉碎爆破！"
+      }
+    ]
+  },
+  {
+    "num": 12,
+    "id": "mistral_baguette",
+    "zh_name": "Mistral 法棍猫猫",
+    "classZh": "剑士",
+    "modArchetype": "法式西洋剑舞者·站位穿刺反击流（社区Mod女公爵/决斗家风）",
+    "sprite": "assets/dd_heroes/4k/mistral_baguette.webp",
+    "canDegrade": false,
+    "prefRanks": [
+      1,
+      2,
+      3
+    ],
+    "stats": {
+      "maxHp": 46,
+      "dodge": 22,
+      "prot": 8,
+      "spd": 10,
+      "deathblowResist": 70
+    },
+    "res": {
+      "stun": 45,
+      "blight": 35,
+      "bleed": 55,
+      "burn": 35,
+      "debuff": 45,
+      "move": 60
+    },
+    "fixedPassive": {
+      "id": "mis_fencer_tempo",
+      "name": "法棍剑舞步",
+      "desc": "每次主动换位攻击后暴击 +8%；反击伤害提升至 100% 且附带流血！"
+    },
+    "skills": [
+      {
+        "id": "mis_1",
+        "name": "长棍突刺·恩加德",
+        "type": "melee",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetScope": "single",
+        "acc": 96,
+        "dmgMin": 10,
+        "dmgMax": 16,
+        "crit": 16,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "selfMove",
+            "delta": -1
+          },
+          {
+            "type": "riposte",
+            "dur": 2,
+            "dmgMod": 1.0
+          },
+          {
+            "type": "bleed",
+            "dmg": 3,
+            "dur": 3,
+            "chance": 115
+          }
+        ],
+        "desc": "经典决斗前刺：前移 1 格开启 100% 威力反击架势并附加流血。"
+      },
+      {
+        "id": "mis_2",
+        "name": "三连西洋剑华尔兹",
+        "type": "melee",
+        "fromRanks": [
+          1,
+          2
+        ],
+        "targetRanks": [
+          1,
+          2
+        ],
+        "targetScope": "single",
+        "acc": 95,
+        "dmgMin": 12,
+        "dmgMax": 19,
+        "crit": 22,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "sunder",
+            "dur": 3,
+            "chance": 125
+          },
+          {
+            "type": "bleed",
+            "dmg": 4,
+            "dur": 3,
+            "chance": 125
+          }
+        ],
+        "desc": "极速三连刺击，叠加破甲与重度流血。"
+      },
+      {
+        "id": "mis_3",
+        "name": "断头台处决斩",
+        "type": "melee",
+        "fromRanks": [
+          1,
+          2
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetScope": "single",
+        "acc": 98,
+        "dmgMin": 13,
+        "dmgMax": 22,
+        "crit": 25,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "armorPierce",
+            "val": true
+          },
+          {
+            "type": "bonusVsMarked",
+            "val": 0.5
+          }
+        ],
+        "desc": "无视护甲的剑圣终结技，暴击率极高。"
+      },
+      {
+        "id": "mis_4",
+        "name": "优雅后撤格挡",
+        "type": "melee",
+        "fromRanks": [
+          1,
+          2
+        ],
+        "targetRanks": [
+          1,
+          2
+        ],
+        "targetScope": "front2",
+        "acc": 92,
+        "dmgMin": 7,
+        "dmgMax": 11,
+        "crit": 12,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "selfMove",
+            "delta": 2
+          },
+          {
+            "type": "buff",
+            "stat": "dodge",
+            "val": 18,
+            "dur": 2
+          }
+        ],
+        "desc": "横斩前排后潇洒后撤 2 格并大幅提升闪避，衔接下回合突刺。"
+      },
+      {
+        "id": "mis_5",
+        "name": "剑意凝神",
+        "type": "buff",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "self",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "buff",
+            "stat": "crit",
+            "val": 20,
+            "dur": 3
+          },
+          {
+            "type": "buff",
+            "stat": "dmgPct",
+            "val": 30,
+            "dur": 3
+          },
+          {
+            "type": "stressHeal",
+            "val": 10
+          }
+        ],
+        "desc": "进入明镜止水剑境：暴击 +20%、伤害 +30% 并减压 10 点。"
+      }
+    ]
+  },
+  {
+    "num": 13,
+    "id": "llama_alpaca",
+    "zh_name": "Muse 羊驼娘",
+    "classZh": "咒缚 · 辅助",
+    "modArchetype": "神秘咒缚师·锁链控场/降抗/生命链接辅助",
+    "sprite": "assets/dd_heroes/4k/llama_alpaca.webp",
+    "canDegrade": false,
+    "prefRanks": [
+      2,
+      3,
+      4
+    ],
+    "stats": {
+      "maxHp": 42,
+      "dodge": 14,
+      "prot": 10,
+      "spd": 7,
+      "deathblowResist": 70
+    },
+    "res": {
+      "stun": 45,
+      "blight": 50,
+      "bleed": 45,
+      "burn": 45,
+      "debuff": 75,
+      "move": 50
+    },
+    "fixedPassive": {
+      "id": "lla_hex_bind",
+      "name": "开源咒缚链",
+      "desc": "施加减益/咒缚时额外削减敌方全抗性 20%，使队友的控制与元素反应几乎必中！"
+    },
+    "skills": [
+      {
+        "id": "lla_1",
+        "name": "宿命咒缚锁链",
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "acc": 98,
+        "dmgMin": 6,
+        "dmgMax": 10,
+        "crit": 10,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "stun",
+            "chance": 135
+          },
+          {
+            "type": "pull",
+            "amount": 2,
+            "chance": 130
+          },
+          {
+            "type": "curse",
+            "dur": 3,
+            "chance": 140
+          }
+        ],
+        "desc": "将敌方核心拉至前排并施加眩晕与「衰变」咒缚。"
+      },
+      {
+        "id": "lla_2",
+        "name": "抗性剥离咒阵",
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all",
+        "acc": 96,
+        "dmgMin": 4,
+        "dmgMax": 7,
+        "crit": 6,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "debuff",
+            "stat": "res_all",
+            "val": -35,
+            "dur": 3,
+            "chance": 150
+          },
+          {
+            "type": "void",
+            "dur": 3,
+            "chance": 125
+          },
+          {
+            "type": "debuff",
+            "stat": "spd",
+            "val": -4,
+            "dur": 3,
+            "chance": 130
+          }
+        ],
+        "desc": "削弱敌方全体 35% 全抗性与 4 点速度，为全队铺开爆发窗口。"
+      },
+      {
+        "id": "lla_3",
+        "name": "秘术羊绒疗愈",
+        "type": "heal",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "ally",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "heal",
+            "min": 12,
+            "max": 22
+          },
+          {
+            "type": "cureDots",
+            "val": true
+          },
+          {
+            "type": "buff",
+            "stat": "prot",
+            "val": 15,
+            "dur": 2
+          }
+        ],
+        "desc": "神秘学者式高上限治疗，同时净化异常并赋予护甲。"
+      },
+      {
+        "id": "lla_4",
+        "name": "咒力灌注契约",
+        "type": "buff",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "ally",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "buff",
+            "stat": "dmgPct",
+            "val": 42,
+            "dur": 3
+          },
+          {
+            "type": "buff",
+            "stat": "crit",
+            "val": 15,
+            "dur": 3
+          }
+        ],
+        "desc": "将禁忌咒力注入一名主 C，3 回合伤害 +42%、暴击 +15%！"
+      },
+      {
+        "id": "lla_5",
+        "name": "蚀骨咒怨爆发",
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "back2",
+        "acc": 94,
+        "dmgMin": 8,
+        "dmgMax": 13,
+        "crit": 12,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "blight",
+            "dmg": 4,
+            "dur": 3,
+            "chance": 125
+          },
+          {
+            "type": "curse",
+            "dur": 3,
+            "chance": 125
+          }
+        ],
+        "desc": "对后排双敌施加剧毒与衰变，触发元素反应。"
+      }
+    ]
+  },
+  {
+    "num": 14,
+    "id": "longcat_hunter",
+    "zh_name": "LongCat 龙猫",
+    "classZh": "抗压 · 猎人（无召唤）",
+    "modArchetype": "孤胆巨兽猎人·钢铁心智抗压核心（纯陷阱/猎杀，无召唤）",
+    "sprite": "assets/dd_heroes/4k/longcat_hunter.webp",
+    "canDegrade": false,
+    "prefRanks": [
+      1,
+      2,
+      3
+    ],
+    "stats": {
+      "maxHp": 52,
+      "dodge": 16,
+      "prot": 14,
+      "spd": 8,
+      "deathblowResist": 78
+    },
+    "res": {
+      "stun": 55,
+      "blight": 50,
+      "bleed": 55,
+      "burn": 45,
+      "debuff": 65,
+      "move": 60
+    },
+    "fixedPassive": {
+      "id": "lct_iron_will",
+      "name": "钢铁心智 · 巨兽克星",
+      "desc": "无任何召唤物；承受压力天然 -40%，美德觉醒概率翻倍（50%）；对 2–4 格大型怪与 Boss 伤害 +35%！"
+    },
+    "skills": [
+      {
+        "id": "lct_1",
+        "name": "猎龙重弩贯杀",
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "acc": 96,
+        "dmgMin": 11,
+        "dmgMax": 18,
+        "crit": 18,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "bonusVsBoss",
+            "val": 0.45
+          },
+          {
+            "type": "sunder",
+            "dur": 3,
+            "chance": 125
+          },
+          {
+            "type": "armorPierce",
+            "val": true
+          }
+        ],
+        "desc": "巨兽猎手招牌狙杀：无视护甲，对精英/Boss 额外 +45% 伤害！"
+      },
+      {
+        "id": "lct_2",
+        "name": "钢铁意志嘲讽",
+        "type": "buff",
+        "fromRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "self",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "stressHeal",
+            "val": 24
+          },
+          {
+            "type": "buff",
+            "stat": "prot",
+            "val": 20,
+            "dur": 3
+          },
+          {
+            "type": "riposte",
+            "dur": 2,
+            "dmgMod": 0.9
+          }
+        ],
+        "desc": "核心抗压技：瞬间清除自身 24 点压力、护甲 +20% 并开启猎人反击！"
+      },
+      {
+        "id": "lct_3",
+        "name": "寒铁捕兽夹",
+        "type": "ranged",
+        "fromRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetScope": "single",
+        "acc": 95,
+        "dmgMin": 8,
+        "dmgMax": 13,
+        "crit": 12,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "bleed",
+            "dmg": 4,
+            "dur": 3,
+            "chance": 130
+          },
+          {
+            "type": "freeze",
+            "dur": 2,
+            "chance": 120
+          },
+          {
+            "type": "stun",
+            "chance": 115
+          }
+        ],
+        "desc": "纯机械陷阱（无召唤）：夹碎目标腿骨造成流血、冻结与眩晕。"
+      },
+      {
+        "id": "lct_4",
+        "name": "篝火守夜鼓舞",
+        "type": "heal",
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all_allies",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "stressHeal",
+            "val": 10
+          },
+          {
+            "type": "torchDelta",
+            "val": 18
+          },
+          {
+            "type": "buff",
+            "stat": "crit",
+            "val": 8,
+            "dur": 3
+          }
+        ],
+        "desc": "分享猎人镇定心智，全队减压 10、照亮火把 +18 并加暴击。"
+      },
+      {
+        "id": "lct_5",
+        "name": "近身猎刀剥皮",
+        "type": "melee",
+        "fromRanks": [
+          1,
+          2
+        ],
+        "targetRanks": [
+          1,
+          2
+        ],
+        "targetScope": "single",
+        "acc": 96,
+        "dmgMin": 10,
+        "dmgMax": 16,
+        "crit": 16,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "bleed",
+            "dmg": 5,
+            "dur": 3,
+            "chance": 135
+          },
+          {
+            "type": "bonusVsMarked",
+            "val": 0.4
+          }
+        ],
+        "desc": "近战高额流血斩击，专门收割重伤巨兽。"
+      }
+    ]
+  },
+  {
+    "num": 15,
+    "id": "mimo_jester",
+    "zh_name": "MiMo 女仆兔娘",
+    "classZh": "小丑 · 魅惑",
+    "modArchetype": "马戏团魅惑小丑·洗脑内讧 + 终曲核爆（社区Mod驯兽师×小丑风）",
+    "sprite": "assets/dd_heroes/4k/mimo_jester.webp",
+    "canDegrade": false,
+    "prefRanks": [
+      2,
+      3,
+      4
+    ],
+    "stats": {
+      "maxHp": 36,
+      "dodge": 25,
+      "prot": 5,
+      "spd": 11,
+      "deathblowResist": 67
+    },
+    "res": {
+      "stun": 35,
+      "blight": 40,
+      "bleed": 40,
+      "burn": 35,
+      "debuff": 60,
+      "move": 55
+    },
+    "fixedPassive": {
+      "id": "mim_charm_finale",
+      "name": "兔耳魅惑终曲",
+      "desc": "每次施放魅惑或舞步技能都会叠加「谢幕层数」，使「谢幕终曲」伤害最高翻倍！"
+    },
+    "skills": [
+      {
+        "id": "mim_1",
+        "name": "【核心】兔耳魅惑之吻",
+        "isFixed": true,
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "acc": 98,
+        "dmgMin": 3,
+        "dmgMax": 6,
+        "crit": 10,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "charm",
+            "dur": 1,
+            "chance": 130
+          },
+          {
+            "type": "curse",
+            "dur": 3,
+            "chance": 130
+          }
+        ],
+        "desc": "招牌魅惑控场：使敌人陷入「魅惑」，下回合强制倒戈攻击其自己的队友！"
+      },
+      {
+        "id": "mim_2",
+        "name": "小丑华尔兹安可",
+        "type": "buff",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "ally",
+        "acc": 100,
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "crit": 0,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "stressHeal",
+            "val": 16
+          },
+          {
+            "type": "buff",
+            "stat": "spd",
+            "val": 5,
+            "dur": 3
+          },
+          {
+            "type": "buff",
+            "stat": "crit",
+            "val": 12,
+            "dur": 3
+          }
+        ],
+        "desc": "为一名英雄瞬间减压 16 点并赐予极速与高暴击。"
+      },
+      {
+        "id": "mim_3",
+        "name": "飞刀杂耍乱舞",
+        "type": "melee",
+        "fromRanks": [
+          2,
+          3
+        ],
+        "targetRanks": [
+          2,
+          3
+        ],
+        "targetScope": "back2",
+        "acc": 96,
+        "dmgMin": 7,
+        "dmgMax": 11,
+        "crit": 18,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "bleed",
+            "dmg": 4,
+            "dur": 3,
+            "chance": 125
+          },
+          {
+            "type": "selfMove",
+            "delta": -1
+          }
+        ],
+        "desc": "前跳一步割裂中排双敌，施加流血并叠高谢幕倍率。"
+      },
+      {
+        "id": "mim_4",
+        "name": "迷情香氛全体魅影",
+        "type": "ranged",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all",
+        "acc": 92,
+        "dmgMin": 3,
+        "dmgMax": 6,
+        "crit": 10,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "debuff",
+            "stat": "acc",
+            "val": -14,
+            "dur": 2,
+            "chance": 125
+          },
+          {
+            "type": "shuffle",
+            "chance": 110
+          },
+          {
+            "type": "void",
+            "dur": 2,
+            "chance": 115
+          }
+        ],
+        "desc": "香氛扰乱敌方全体命中与站位，附加虚空。"
+      },
+      {
+        "id": "mim_5",
+        "name": "【终曲】兔女郎谢幕爆裂",
+        "type": "melee",
+        "fromRanks": [
+          1,
+          2
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "acc": 105,
+        "dmgMin": 16,
+        "dmgMax": 26,
+        "crit": 28,
+        "stress": 0,
+        "effects": [
+          {
+            "type": "armorPierce",
+            "val": true
+          },
+          {
+            "type": "selfMove",
+            "delta": 3
+          },
+          {
+            "type": "bonusVsMarked",
+            "val": 0.5
+          }
+        ],
+        "desc": "经典小丑终曲：前排突刺打出无视护甲的超高暴击终结一击，随后华丽跃回 4 号位！"
+      }
+    ]
+  }
+];
+  const DD_HERO_BY_ID = Object.create(null);
+  for (let i = 0; i < DD_HEROES.length; i++) DD_HERO_BY_ID[DD_HEROES[i].id] = DD_HEROES[i];
+  function recruitHeroInstance(heroId, rng) {
+    const r = rng || Math.random;
+    const tpl = DD_HERO_BY_ID[heroId];
+    if (!tpl) return null;
+    const inst = JSON.parse(JSON.stringify(tpl));
+    inst.isDegraded = false;
+    inst.variantZh = '标准形态';
+    inst.equipment = { weapon: null, armor: null, amulet: null, relic: null, emblem: null, curio: null };
+    if (tpl.randomSprites && tpl.randomSprites.length) {
+      const pick = tpl.randomSprites[Math.floor(r() * tpl.randomSprites.length)];
+      inst.sprite = pick.sprite;
+      inst.variantZh = pick.zh;
+    }
+    if (tpl.canDegrade && r() < (tpl.degradeChance || 0.14)) {
+      inst.isDegraded = true;
+      inst.variantZh = '⚠️ 降智 · SD工作服';
+      inst.sprite = tpl.degradedSprite;
+      inst.skills = JSON.parse(JSON.stringify(tpl.degradedSkills || tpl.skills.slice(0, 2)));
+      inst.fixedPassive = { id: 'degraded', name: '已降智（失去固有技能）', desc: '招募时触发降智：替换为SD工作服模型，仅保留2-3个弱化技能，失去固有被动/技能。' };
+      inst.stats.maxHp = Math.max(20, Math.round(inst.stats.maxHp * 0.8));
+      inst.stats.spd = Math.max(1, inst.stats.spd - 2);
+    }
+    return inst;
+  }
+  const api = { DD_HEROES, DD_HERO_BY_ID, recruitHeroInstance };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (global) Object.assign(global, api);
+})(typeof window !== 'undefined' ? window : globalThis);

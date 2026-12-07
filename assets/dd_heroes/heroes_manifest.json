@@ -1,0 +1,140 @@
+{
+  "count": 15,
+  "heroes": [
+    {
+      "num": 1,
+      "id": "ds_whale",
+      "name": "DS 鲸鱼女仆",
+      "classZh": "麻风辅助 · 增益 Buff",
+      "sprite": "assets/dd_heroes/4k/ds_whale_v1.webp",
+      "canDegrade": false,
+      "degradedSprite": null
+    },
+    {
+      "num": 2,
+      "id": "gpt_dragon",
+      "name": "GPT 龙娘",
+      "classZh": "前排 · 防御龙",
+      "sprite": "assets/dd_heroes/4k/gpt_dragon.webp",
+      "canDegrade": true,
+      "degradedSprite": "assets/dd_heroes/sd_work/sd_work_gpt_dragon.webp"
+    },
+    {
+      "num": 3,
+      "id": "claude_flame",
+      "name": "Claude 向日葵娘",
+      "classZh": "火焰魔法师",
+      "sprite": "assets/dd_heroes/4k/claude_flame.webp",
+      "canDegrade": true,
+      "degradedSprite": "assets/dd_heroes/sd_work/sd_work_claude_flame.webp"
+    },
+    {
+      "num": 4,
+      "id": "gemini_cat",
+      "name": "Gemini 星辰猫娘",
+      "classZh": "神秘 · 盗贼",
+      "sprite": "assets/dd_heroes/4k/gemini_cat.webp",
+      "canDegrade": true,
+      "degradedSprite": "assets/dd_heroes/sd_work/sd_work_gemini_cat.webp"
+    },
+    {
+      "num": 5,
+      "id": "grok_vamp",
+      "name": "Grok 吸血鬼娘",
+      "classZh": "吸血鬼 · 恶女",
+      "sprite": "assets/dd_heroes/4k/grok_vamp.webp",
+      "canDegrade": true,
+      "degradedSprite": "assets/dd_heroes/sd_work/sd_work_grok_vamp.webp"
+    },
+    {
+      "num": 6,
+      "id": "sd_seed",
+      "name": "SD 豆包娘",
+      "classZh": "异常 · 控制",
+      "sprite": "assets/dd_heroes/4k/sd_seed.webp",
+      "canDegrade": false,
+      "degradedSprite": null
+    },
+    {
+      "num": 7,
+      "id": "minimax_conch",
+      "name": "MiniMax 海螺娘",
+      "classZh": "减压 · 辅助",
+      "sprite": "assets/dd_heroes/4k/minimax_conch.webp",
+      "canDegrade": true,
+      "degradedSprite": "assets/dd_heroes/sd_work/sd_work_minimax_conch.webp"
+    },
+    {
+      "num": 8,
+      "id": "kimi_moon",
+      "name": "Kimi 月亮女仆",
+      "classZh": "远程 · 赏金",
+      "sprite": "assets/dd_heroes/4k/kimi_moon.webp",
+      "canDegrade": true,
+      "degradedSprite": "assets/dd_heroes/sd_work/sd_work_kimi_moon.webp"
+    },
+    {
+      "num": 9,
+      "id": "glm_fox",
+      "name": "智谱 GLM 狐娘",
+      "classZh": "学者 · 低亮加成",
+      "sprite": "assets/dd_heroes/4k/glm_fox.webp",
+      "canDegrade": true,
+      "degradedSprite": "assets/dd_heroes/sd_work/sd_work_glm_fox.webp"
+    },
+    {
+      "num": 10,
+      "id": "qwen_summon",
+      "name": "通义千问 Qwen",
+      "classZh": "召唤师",
+      "sprite": "assets/dd_heroes/4k/qwen_summon.webp",
+      "canDegrade": true,
+      "degradedSprite": "assets/dd_heroes/sd_work/sd_work_qwen_summon.webp"
+    },
+    {
+      "num": 11,
+      "id": "wenxin_antique",
+      "name": "百度文心",
+      "classZh": "古董 · 自爆",
+      "sprite": "assets/dd_heroes/4k/wenxin_antique.webp",
+      "canDegrade": false,
+      "degradedSprite": null
+    },
+    {
+      "num": 12,
+      "id": "mistral_baguette",
+      "name": "Mistral 法棍猫猫",
+      "classZh": "剑士",
+      "sprite": "assets/dd_heroes/4k/mistral_baguette.webp",
+      "canDegrade": false,
+      "degradedSprite": null
+    },
+    {
+      "num": 13,
+      "id": "llama_alpaca",
+      "name": "Muse 羊驼娘",
+      "classZh": "咒缚 · 辅助",
+      "sprite": "assets/dd_heroes/4k/llama_alpaca.webp",
+      "canDegrade": false,
+      "degradedSprite": null
+    },
+    {
+      "num": 14,
+      "id": "longcat_hunter",
+      "name": "LongCat 龙猫",
+      "classZh": "抗压 · 猎人（无召唤）",
+      "sprite": "assets/dd_heroes/4k/longcat_hunter.webp",
+      "canDegrade": false,
+      "degradedSprite": null
+    },
+    {
+      "num": 15,
+      "id": "mimo_jester",
+      "name": "MiMo 女仆兔娘",
+      "classZh": "小丑 · 魅惑",
+      "sprite": "assets/dd_heroes/4k/mimo_jester.webp",
+      "canDegrade": false,
+      "degradedSprite": null
+    }
+  ]
+}
