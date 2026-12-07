@@ -128,6 +128,10 @@
     return true;
   }
 
+  function hasEquipTrait(u, traitId) {
+    return Boolean(u && u.eqBonus && Array.isArray(u.eqBonus.traits) && u.eqBonus.traits.indexOf(traitId) !== -1);
+  }
+
   function getStat(unit, statName, state) {
     let val = 0;
     if (statName === 'dmgPct') val = unit.dmgPct || 0;
@@ -222,6 +226,34 @@
     if (statName === 'prot') return clamp(val, 0, 80);
     if (statName === 'dodge') return clamp(val, 0, 95);
     if (statName === 'spd') return Math.max(0, val);
+        if (unit && unit.side === 'hero' && unit.eqBonus && Array.isArray(unit.eqBonus.traits) && unit.eqBonus.traits.length) {
+      const _round = (state && state.round) || 1;
+      const _torch = (state && typeof state.torch === 'number') ? state.torch : 75;
+      const _hpPct = unit.maxHp > 0 ? (unit.hp / unit.maxHp) : 1;
+      if (hasEquipTrait(unit, 'first_strike') && _round === 1) {
+        if (statName === 'dmgPct') val += 38;
+        if (statName === 'crit') val += 20;
+      }
+      if (hasEquipTrait(unit, 'berserk_blood') && _hpPct < 1) {
+        const lostSteps = Math.floor((1 - _hpPct) * 10);
+        if (statName === 'dmgPct') val += lostSteps * 6;
+        if (statName === 'crit') val += lostSteps * 3;
+      }
+      if (hasEquipTrait(unit, 'vanguard_wall') && unit.rank <= 2 && statName === 'prot') val += 18;
+      if (hasEquipTrait(unit, 'sniper_perch') && unit.rank >= 3) {
+        if (statName === 'dmgPct') val += 22;
+        if (statName === 'crit') val += 12;
+      }
+      if (hasEquipTrait(unit, 'dark_omen') && _torch <= 50) {
+        if (statName === 'dmgPct') val += 32;
+        if (statName === 'dodge') val += 14;
+      }
+      if (hasEquipTrait(unit, 'radiant_grace') && _torch >= 75 && statName === 'prot') val += 12;
+      if (hasEquipTrait(unit, 'deaths_defiance') && (_hpPct <= 0.35 || unit.deathsDoor)) {
+        if (statName === 'dmgPct') val += 45;
+        if (statName === 'dodge') val += 25;
+      }
+    }
     return val;
   }
 
@@ -619,10 +651,10 @@
     state.stats.reactionsTriggered += 1;
     if (matched.req && matched.req.length >= 3) state.stats.triReactionsTriggered = (state.stats.triReactionsTriggered || 0) + 1;
 
-    const reactBonus = 1 + ((actor && actor.reactDmgPct) || 0) / 100;
+    const reactBonus = 1 + (((actor && actor.reactDmgPct) || 0) + (hasEquipTrait(actor, 'dot_catalyst') ? 35 : 0)) / 100;
     const actorLv = (actor && actor.level) ? actor.level : 1;
     const actorDmgScale = actor ? (1 + Math.max(0, getStat(actor, 'dmgPct', state)) / 200) : 1;
-    const rxDmg = Math.max(5, Math.round((6 + actorLv * 1.4) * actorDmgScale * (matched.mult || 2.0) * reactBonus));
+    let rxDmg = Math.max(5, Math.round((6 + actorLv * 1.4) * actorDmgScale * (matched.mult || 2.0) * reactBonus));
     const isCritRx = matched.kind === 'crit';
     if (isCritRx) rxDmg = Math.round(rxDmg * 1.4);
     const rxPierce = (matched.kind === 'sunder' || isCritRx) ? 1 : 0.5;
@@ -914,6 +946,7 @@
   }
 
   function applyDamage(state, target, rawDmg, opts) {
+    if (!Number.isFinite(rawDmg)) rawDmg = 1;
     const { killer = null, isCrit = false, isDot = false, armorPierce = false, sourceLabel = '' } = opts || {};
     if (!target || target.dead) return 0;
 
@@ -1276,7 +1309,7 @@
         if (bossEf && (target.tier === 'boss' || target.tier === 'elite' || (target.size || 1) >= 2)) base *= (1 + bossEf.val);
         if (actor.id === 'longcat_hunter' && ((target.size || 1) >= 2 || target.tier === 'boss')) base *= 1.35;
         if (isRiposte && actor.riposte) {
-          const ripBonus = 1 + (((actor.eqBonus && actor.eqBonus.riposteBonus) || 0) + ((actor.progMods && actor.progMods.riposteBonus) || 0)) / 100;
+          const ripBonus = 1 + (((actor.eqBonus && actor.eqBonus.riposteBonus) || 0) + ((actor.progMods && actor.progMods.riposteBonus) || 0) + (hasEquipTrait(actor, 'riposte_master') ? 45 : 0)) / 100;
           base *= actor.riposte.dmgMod * ripBonus;
         }
         if (isCloneEcho && actor.cloneEcho) base *= actor.cloneEcho.ratio;
@@ -1445,6 +1478,27 @@
       // Post-hit hero passives & 8-piece masteries (trigger even on killing blows)
       if (actor.side === 'hero' && actor.eqBonus && actor.eqBonus.lifesteal > 0 && dmg > 0) {
         actor.hp = Math.min(actor.maxHp, actor.hp + Math.max(1, Math.round(dmg * actor.eqBonus.lifesteal)));
+      }
+      if (actor.side === 'hero' && isCrit && hasEquipTrait(actor, 'crit_siphon') && !actor.dead) {
+        const healAmt = Math.max(3, Math.round((actor.maxHp || 40) * 0.10));
+        actor.hp = Math.min(actor.maxHp, actor.hp + healAmt);
+        applyStress(state, actor, -8, '暴击汲魂');
+        logEvent(state, `💎 [暴击汲魂] ${actor.zh_name} 暴击回复 ${healAmt} 生命并减压 -8！`);
+      }
+      if (actor.side === 'hero' && hasEquipTrait(actor, 'riposte_master') && !actor.dead && state.rng() < 0.35) {
+        actor.riposte = { dur: 2, dmgMod: 0.95 };
+        logEvent(state, `⚔️ [剑圣反噬] ${actor.zh_name} 自动架起强化反击姿态！`);
+      }
+      if (actor.side === 'enemy' && target.side === 'hero' && dmg > 0 && hasEquipTrait(target, 'thorns_counter') && !actor.dead) {
+        const refl = Math.max(2, Math.round(dmg * 0.25));
+        applyDamage(state, actor, refl, { killer: target, armorPierce: true, sourceLabel: '荆棘反伤' });
+        if (!actor.dead) actor.dots.push({ type: 'bleed', dmg: 2, dur: 2 });
+        logEvent(state, `🌵 [荆棘反伤] ${target.zh_name} 反弹 ${refl} 点穿甲伤害并附加流血！`);
+      }
+      if ((target.dead || target.isCorpse) && actor.side === 'hero' && hasEquipTrait(actor, 'kill_frenzy') && !actor.dead) {
+        applyStress(state, actor, -14, '斩杀嗜血');
+        pushUniqueMod(actor, { stat: 'dmgPct', val: 18, dur: 2, label: '斩杀狂热', sourceKey: 'trait_kill_frenzy:dmgPct' });
+        logEvent(state, `💀 [斩杀嗜血] ${actor.zh_name} 击杀触发狂热：压力 -14，伤害 +18%(2T)！`);
       }
       if ((target.dead || target.isCorpse) && actor.side === 'hero') {
         const kgEf = effs.find((e) => e.type === 'killGoldBonus');

@@ -779,6 +779,110 @@
   .dd-unit.act-move-fwd {
     z-index: 46 !important; animation: ddMoveFwd calc(0.42s / var(--anim-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
   }
+  
+  /* === FULL MONSTER & BOSS ACTION + ARCHETYPE IDLE COVERAGE === */
+  .dd-unit.act-guard-enemy {
+    z-index: 48 !important; animation: ddGuardEnemy calc(0.58s / var(--anim-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  }
+  @keyframes ddGuardEnemy {
+    0%   { transform: translate(0, 0) scale(1); }
+    22%  { transform: translate(-16px, 6px) scale(1.16, 0.88); filter: brightness(1.22) drop-shadow(0 0 18px rgba(248,113,113,0.82)); }
+    62%  { transform: translate(-20px, 2px) scale(1.12, 0.96); filter: brightness(1.14) drop-shadow(0 0 14px rgba(248,113,113,0.62)); }
+    100% { transform: translate(0, 0) scale(1); filter: none; }
+  }
+  .dd-unit.act-pounce-enemy {
+    z-index: 48 !important; animation: ddPounceEnemy calc(0.64s / var(--anim-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  }
+  @keyframes ddPounceEnemy {
+    0%   { transform: translate(0, 0) scale(1) rotate(0deg); }
+    16%  { transform: translate(22px, 8px) scale(1.12, 0.86) rotate(6deg); }
+    32%  { transform: translate(-76px, -36px) scale(1.24, 1.06) rotate(-9deg); filter: contrast(1.18) drop-shadow(10px 16px 16px rgba(0,0,0,0.9)); }
+    72%  { transform: translate(-96px, 2px) scale(1.22, 0.96) rotate(-4deg); filter: contrast(1.14) drop-shadow(6px 10px 14px rgba(0,0,0,0.85)); }
+    100% { transform: translate(0, 0) scale(1) rotate(0deg); filter: none; }
+  }
+  .dd-unit.act-roar-enemy {
+    z-index: 48 !important; animation: ddRoarEnemy calc(0.66s / var(--anim-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  }
+  @keyframes ddRoarEnemy {
+    0%   { transform: translate(0, 0) scale(1); }
+    18%  { transform: translate(12px, 4px) scale(0.94, 0.92); }
+    34%  { transform: translate(-24px, -14px) scale(1.28, 1.24) rotate(-3deg); filter: brightness(1.28) contrast(1.22) drop-shadow(0 0 24px rgba(192,132,252,0.88)); }
+    54%  { transform: translate(-28px, -10px) scale(1.24, 1.28) rotate(3deg); filter: brightness(1.22) contrast(1.18) drop-shadow(0 0 22px rgba(244,63,94,0.85)); }
+    76%  { transform: translate(-22px, -8px) scale(1.18) rotate(-1deg); }
+    100% { transform: translate(0, 0) scale(1) rotate(0deg); filter: none; }
+  }
+  .dd-unit.act-boss-ult-enemy {
+    z-index: 50 !important; animation: ddBossUltEnemy calc(0.76s / var(--anim-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  }
+  @keyframes ddBossUltEnemy {
+    0%   { transform: translate(0, 0) scale(1); }
+    22%  { transform: translate(16px, -44px) scale(1.26, 1.22) rotate(4deg); filter: brightness(1.32) contrast(1.24) drop-shadow(0 0 30px rgba(251,191,36,0.92)); }
+    38%  { transform: translate(-102px, 8px) scale(1.34, 0.94) rotate(-6deg); filter: brightness(1.24) contrast(1.28) drop-shadow(12px 16px 26px rgba(220,38,38,0.92)); }
+    78%  { transform: translate(-108px, 4px) scale(1.30, 0.98) rotate(-4deg); filter: brightness(1.16) contrast(1.18) drop-shadow(8px 12px 20px rgba(220,38,38,0.82)); }
+    100% { transform: translate(0, 0) scale(1) rotate(0deg); filter: none; }
+  }
+  .dd-unit.act-boss-phase2 {
+    z-index: 52 !important; animation: ddBossPhase2 calc(0.82s / var(--anim-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  }
+  @keyframes ddBossPhase2 {
+    0%   { transform: translate(0, 0) scale(1); }
+    20%  { transform: translate(-6px, -10px) scale(1.16); filter: brightness(1.4) drop-shadow(0 0 28px rgba(244,63,94,0.95)); }
+    42%  { transform: translate(6px, -22px) scale(1.28); filter: brightness(1.5) contrast(1.25) drop-shadow(0 0 36px rgba(251,191,36,0.95)); }
+    68%  { transform: translate(-4px, -12px) scale(1.20); filter: brightness(1.25) drop-shadow(0 0 24px rgba(244,63,94,0.85)); }
+    100% { transform: translate(0, 0) scale(1); filter: none; }
+  }
+  .dd-unit.act-move-fwd-enemy {
+    z-index: 46 !important; animation: ddMoveFwdEnemy calc(0.42s / var(--anim-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+  }
+  .dd-unit.act-move-back-enemy {
+    z-index: 46 !important; animation: ddMoveBackEnemy calc(0.42s / var(--anim-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+  }
+  @keyframes ddMoveFwdEnemy {
+    0%   { transform: translate(38px, 0) scale(1.06, 0.92) rotate(4deg); }
+    45%  { transform: translate(12px, -22px) scale(0.94, 1.08) rotate(-5deg); }
+    78%  { transform: translate(-4px, 3px) scale(1.08, 0.92) rotate(-1deg); }
+    100% { transform: translate(0, 0) scale(1) rotate(0deg); }
+  }
+  @keyframes ddMoveBackEnemy {
+    0%   { transform: translate(-38px, 0) scale(1.06, 0.92) rotate(-4deg); }
+    45%  { transform: translate(-12px, -20px) scale(0.94, 1.08) rotate(5deg); }
+    78%  { transform: translate(4px, 3px) scale(1.08, 0.92) rotate(1deg); }
+    100% { transform: translate(0, 0) scale(1) rotate(0deg); }
+  }
+  /* Archetype-matched continuous enemy idle animations across all 500 monsters */
+  .dd-unit.enemy-unit.enemy-arch-hover:not(.dead):not(.corpse) .unit-sprite {
+    animation: ddEnemyHover 2.6s ease-in-out infinite;
+  }
+  @keyframes ddEnemyHover {
+    0%, 100% { transform: translateY(0px) scale(1); }
+    50%      { transform: translateY(-9px) scale(1.02); }
+  }
+  .dd-unit.enemy-unit.enemy-arch-stalk:not(.dead):not(.corpse) .unit-sprite {
+    animation: ddEnemyStalk 1.9s ease-in-out infinite;
+  }
+  @keyframes ddEnemyStalk {
+    0%, 100% { transform: translate(0, 0) scale(1, 1) rotate(0deg); }
+    40%      { transform: translate(-3px, 2px) scale(1.04, 0.95) rotate(-1.6deg); }
+    75%      { transform: translate(2px, -2px) scale(0.98, 1.03) rotate(1.2deg); }
+  }
+  .dd-unit.enemy-unit.enemy-arch-colossus:not(.dead):not(.corpse) .unit-sprite {
+    animation: ddEnemyColossus 3.2s ease-in-out infinite;
+  }
+  @keyframes ddEnemyColossus {
+    0%, 100% { transform: translateY(0px) scale(1, 1); }
+    50%      { transform: translateY(2px) scale(1.04, 0.96); }
+  }
+  .dd-unit.enemy-unit.enemy-arch-prowl:not(.dead):not(.corpse) .unit-sprite {
+    animation: ddEnemyProwl 2.2s ease-in-out infinite;
+  }
+  @keyframes ddEnemyProwl {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50%      { transform: translateY(-4px) rotate(-1.2deg); }
+  }
+  .dd-unit.boss-unit.boss-phase2:not(.dead) .unit-sprite {
+    filter: drop-shadow(0 0 16px rgba(244,63,94,0.85)) contrast(1.08);
+  }
+
   .dd-unit.act-move-back {
     z-index: 46 !important; animation: ddMoveBack calc(0.42s / var(--anim-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
   }
@@ -1734,6 +1838,384 @@
 .eq-class-relic-badge { display: inline-block; padding: 1px 6px; border-radius: 6px; font-size: 10px; font-weight: 800; background: linear-gradient(90deg, #7f1d1d, #b45309); color: #fef08a; border: 1px solid #f59e0b; }
 .eq-tradeoff-line { font-size: 10px; color: #fca5a5; font-weight: 700; margin-top: 2px; }
 
+
+  /* === ARTICULATED ANIMATED SVG Q-CHIBI HERO SKELETAL RIG === */
+  .dd-unit.hero-unit .chibi-svg {
+    width: auto;
+    height: clamp(114px, 26.5vh, 258px);
+    overflow: visible;
+    animation: none !important;
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,0.68));
+  }
+  .chibi-svg .chibi-rig        { transform-origin: 100px 200px; }
+  .chibi-svg .chibi-shadow     { transform-origin: 100px 202px; }
+  .chibi-svg .chibi-back-acc   { transform-origin: 84px 124px; }
+  .chibi-svg .chibi-torso      { transform-origin: 100px 156px; }
+  .chibi-svg .chibi-head       { transform-origin: 100px 114px; }
+  .chibi-svg .chibi-arm-back   { transform-origin: 84px 124px; }
+  .chibi-svg .chibi-arm-front  { transform-origin: 114px 124px; }
+  .chibi-svg .chibi-weapon     { transform-origin: 128px 138px; }
+  .chibi-svg .chibi-leg-back   { transform-origin: 88px 162px; }
+  .chibi-svg .chibi-leg-front  { transform-origin: 109px 162px; }
+  .chibi-svg .chibi-eyes       { transform-origin: 102px 83px; }
+  .chibi-svg .chibi-eyes-hurt  { opacity: 0; }
+  .chibi-svg .chibi-dust       { transform-origin: 62px 196px; opacity: 0; }
+  .chibi-svg .chibi-slash-arc  { transform-origin: 146px 120px; opacity: 0; }
+  .chibi-svg .chibi-cast-ring  { transform-origin: 100px 186px; opacity: 0; }
+  .chibi-svg .chibi-ranged-flash { transform-origin: 184px 127px; opacity: 0; }
+  .chibi-svg .chibi-shield-fx  { transform-origin: 150px 128px; opacity: 0; }
+
+  /* Idle Skeletal Breathing, Cape Sway, Weapon Ready, Natural Blink */
+  .dd-unit.hero-unit:not(.dead):not(.corpse) .chibi-rig {
+    animation: chibiSvgIdleRig 2.4s ease-in-out infinite;
+  }
+  .dd-unit.hero-unit:not(.dead):not(.corpse) .chibi-head {
+    animation: chibiSvgIdleHead 2.4s ease-in-out infinite;
+  }
+  .dd-unit.hero-unit:not(.dead):not(.corpse) .chibi-back-acc {
+    animation: chibiSvgCapeSway 2.1s ease-in-out infinite;
+  }
+  .dd-unit.hero-unit:not(.dead):not(.corpse) .chibi-arm-front {
+    animation: chibiSvgIdleArm 2.4s ease-in-out infinite;
+  }
+  .dd-unit.hero-unit:not(.dead):not(.corpse) .chibi-eyes {
+    animation: chibiSvgBlink 4.6s ease-in-out infinite;
+  }
+  .dd-unit.hero-unit:nth-child(2) .chibi-rig,
+  .dd-unit.hero-unit:nth-child(2) .chibi-back-acc { animation-delay: -0.6s; }
+  .dd-unit.hero-unit:nth-child(3) .chibi-rig,
+  .dd-unit.hero-unit:nth-child(3) .chibi-back-acc { animation-delay: -1.2s; }
+  .dd-unit.hero-unit:nth-child(4) .chibi-rig,
+  .dd-unit.hero-unit:nth-child(4) .chibi-back-acc { animation-delay: -1.8s; }
+
+  @keyframes chibiSvgIdleRig {
+    0%, 100% { transform: translateY(0) scale(1, 1); }
+    50%      { transform: translateY(-3px) scale(0.99, 1.018); }
+  }
+  @keyframes chibiSvgIdleHead {
+    0%, 100% { transform: rotate(0deg) translateY(0); }
+    50%      { transform: rotate(1.8deg) translateY(-1.5px); }
+  }
+  @keyframes chibiSvgCapeSway {
+    0%, 100% { transform: rotate(0deg) skewX(0deg); }
+    50%      { transform: rotate(-6deg) skewX(-4deg); }
+  }
+  @keyframes chibiSvgIdleArm {
+    0%, 100% { transform: rotate(0deg); }
+    50%      { transform: rotate(-5deg); }
+  }
+  @keyframes chibiSvgBlink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    95%, 97%      { transform: scaleY(0.1); }
+  }
+
+  /* Corridor Walking (Forward & Backward) — True 2-Legged Stride + Arm Pump + Dust */
+  .walking-fwd .dd-unit.hero-unit .unit-sprite-wrap,
+  .walking-back .dd-unit.hero-unit .unit-sprite-wrap {
+    animation: none !important;
+  }
+  .walking-back .dd-unit.hero-unit .chibi-svg {
+    transform: scaleX(-1);
+  }
+  .walking-fwd .chibi-rig,
+  .walking-back .chibi-rig {
+    animation: chibiWalkRig 0.34s ease-in-out infinite !important;
+  }
+  .walking-fwd .chibi-leg-front,
+  .walking-back .chibi-leg-front {
+    animation: chibiWalkLegF 0.34s ease-in-out infinite !important;
+  }
+  .walking-fwd .chibi-leg-back,
+  .walking-back .chibi-leg-back {
+    animation: chibiWalkLegB 0.34s ease-in-out infinite !important;
+  }
+  .walking-fwd .chibi-arm-front,
+  .walking-back .chibi-arm-front {
+    animation: chibiWalkArmF 0.34s ease-in-out infinite !important;
+  }
+  .walking-fwd .chibi-arm-back,
+  .walking-back .chibi-arm-back {
+    animation: chibiWalkArmB 0.34s ease-in-out infinite !important;
+  }
+  .walking-fwd .chibi-head,
+  .walking-back .chibi-head {
+    animation: chibiWalkHead 0.34s ease-in-out infinite !important;
+  }
+  .walking-fwd .chibi-back-acc,
+  .walking-back .chibi-back-acc {
+    animation: chibiWalkCape 0.34s ease-in-out infinite !important;
+  }
+  .walking-fwd .chibi-dust,
+  .walking-back .chibi-dust {
+    animation: chibiWalkDust 0.34s ease-out infinite !important;
+  }
+  @keyframes chibiWalkRig {
+    0%, 100% { transform: translateY(0) rotate(5deg); }
+    25%      { transform: translateY(-10px) rotate(8deg); }
+    50%      { transform: translateY(1px) rotate(4deg); }
+    75%      { transform: translateY(-10px) rotate(8deg); }
+  }
+  @keyframes chibiWalkLegF {
+    0%, 100% { transform: rotate(-34deg) translateY(-4px); }
+    50%      { transform: rotate(32deg) translateY(-2px); }
+  }
+  @keyframes chibiWalkLegB {
+    0%, 100% { transform: rotate(32deg) translateY(-2px); }
+    50%      { transform: rotate(-34deg) translateY(-4px); }
+  }
+  @keyframes chibiWalkArmF {
+    0%, 100% { transform: rotate(24deg); }
+    50%      { transform: rotate(-28deg); }
+  }
+  @keyframes chibiWalkArmB {
+    0%, 100% { transform: rotate(-28deg); }
+    50%      { transform: rotate(24deg); }
+  }
+  @keyframes chibiWalkHead {
+    0%, 100% { transform: rotate(-3deg) translateY(0); }
+    50%      { transform: rotate(4deg) translateY(-2px); }
+  }
+  @keyframes chibiWalkCape {
+    0%, 100% { transform: rotate(-16deg) skewX(-8deg); }
+    50%      { transform: rotate(-26deg) skewX(-14deg); }
+  }
+  @keyframes chibiWalkDust {
+    0%   { opacity: 0.85; transform: translate(0, 0) scale(0.7); }
+    100% { opacity: 0; transform: translate(-24px, -10px) scale(1.35); }
+  }
+
+  /* Combat Tactical Move Forward / Back — Crisp Sprint Stride */
+  .dd-unit.hero-unit.act-move-fwd .chibi-leg-front,
+  .dd-unit.hero-unit.act-move-back .chibi-leg-front {
+    animation: chibiWalkLegF calc(0.21s / var(--anim-speed, 1)) ease-in-out 2 !important;
+  }
+  .dd-unit.hero-unit.act-move-fwd .chibi-leg-back,
+  .dd-unit.hero-unit.act-move-back .chibi-leg-back {
+    animation: chibiWalkLegB calc(0.21s / var(--anim-speed, 1)) ease-in-out 2 !important;
+  }
+  .dd-unit.hero-unit.act-move-fwd .chibi-arm-front,
+  .dd-unit.hero-unit.act-move-back .chibi-arm-front {
+    animation: chibiWalkArmF calc(0.21s / var(--anim-speed, 1)) ease-in-out 2 !important;
+  }
+  .dd-unit.hero-unit.act-move-fwd .chibi-dust,
+  .dd-unit.hero-unit.act-move-back .chibi-dust {
+    animation: chibiWalkDust calc(0.36s / var(--anim-speed, 1)) ease-out forwards !important;
+  }
+
+  /* Melee Rush Attack — Windup Raise -> Fierce Lunge & Downward Slash + SVG Slash Arc */
+  .dd-unit.hero-unit.act-rush-hero .chibi-rig {
+    animation: chibiRushRig calc(0.62s / var(--anim-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  }
+  .dd-unit.hero-unit.act-rush-hero .chibi-arm-front {
+    animation: chibiRushArm calc(0.62s / var(--anim-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  }
+  .dd-unit.hero-unit.act-rush-hero .chibi-weapon {
+    animation: chibiRushWeapon calc(0.62s / var(--anim-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  }
+  .dd-unit.hero-unit.act-rush-hero .chibi-leg-front {
+    animation: chibiRushLegF calc(0.62s / var(--anim-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  }
+  .dd-unit.hero-unit.act-rush-hero .chibi-leg-back {
+    animation: chibiRushLegB calc(0.62s / var(--anim-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  }
+  .dd-unit.hero-unit.act-rush-hero .chibi-slash-arc {
+    animation: chibiSlashArcFlash calc(0.62s / var(--anim-speed, 1)) ease-out forwards !important;
+  }
+  @keyframes chibiRushRig {
+    0%   { transform: rotate(0deg) translateY(0); }
+    16%  { transform: rotate(-14deg) translateY(4px); }
+    28%  { transform: rotate(15deg) translateY(-6px); }
+    72%  { transform: rotate(12deg) translateY(-3px); }
+    100% { transform: rotate(0deg) translateY(0); }
+  }
+  @keyframes chibiRushArm {
+    0%   { transform: rotate(0deg); }
+    16%  { transform: rotate(-76deg); }
+    28%  { transform: rotate(62deg); }
+    72%  { transform: rotate(52deg); }
+    100% { transform: rotate(0deg); }
+  }
+  @keyframes chibiRushWeapon {
+    0%   { transform: rotate(0deg); }
+    16%  { transform: rotate(-28deg); }
+    28%  { transform: rotate(36deg) scale(1.16); }
+    72%  { transform: rotate(28deg) scale(1.08); }
+    100% { transform: rotate(0deg); }
+  }
+  @keyframes chibiRushLegF {
+    0%   { transform: rotate(0deg); }
+    16%  { transform: rotate(18deg); }
+    28%  { transform: rotate(-38deg) translateX(6px); }
+    72%  { transform: rotate(-32deg) translateX(4px); }
+    100% { transform: rotate(0deg); }
+  }
+  @keyframes chibiRushLegB {
+    0%   { transform: rotate(0deg); }
+    16%  { transform: rotate(-14deg); }
+    28%  { transform: rotate(36deg); }
+    72%  { transform: rotate(30deg); }
+    100% { transform: rotate(0deg); }
+  }
+  @keyframes chibiSlashArcFlash {
+    0%, 20% { opacity: 0; transform: scale(0.55) rotate(-42deg); }
+    28%     { opacity: 0.96; transform: scale(1.18) rotate(8deg); }
+    56%     { opacity: 0.72; transform: scale(1.26) rotate(22deg); }
+    100%    { opacity: 0; transform: scale(1.35) rotate(32deg); }
+  }
+
+  /* Heavy Overhead Slam — Leap + Overhead Cleave + Wide Slash + Impact Dust */
+  .dd-unit.hero-unit.act-slam-hero .chibi-arm-front {
+    animation: chibiSlamArm calc(0.68s / var(--anim-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  }
+  .dd-unit.hero-unit.act-slam-hero .chibi-weapon {
+    animation: chibiSlamWeapon calc(0.68s / var(--anim-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  }
+  .dd-unit.hero-unit.act-slam-hero .chibi-leg-front {
+    animation: chibiSlamLeg calc(0.68s / var(--anim-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  }
+  .dd-unit.hero-unit.act-slam-hero .chibi-slash-arc {
+    animation: chibiSlashArcFlash calc(0.68s / var(--anim-speed, 1)) ease-out forwards !important;
+  }
+  .dd-unit.hero-unit.act-slam-hero .chibi-dust {
+    animation: chibiSlamDust calc(0.68s / var(--anim-speed, 1)) ease-out forwards !important;
+  }
+  @keyframes chibiSlamArm {
+    0%   { transform: rotate(0deg); }
+    22%  { transform: rotate(-102deg); }
+    34%  { transform: rotate(74deg); }
+    76%  { transform: rotate(66deg); }
+    100% { transform: rotate(0deg); }
+  }
+  @keyframes chibiSlamWeapon {
+    0%   { transform: rotate(0deg); }
+    22%  { transform: rotate(-32deg) scale(1.1); }
+    34%  { transform: rotate(44deg) scale(1.25); }
+    76%  { transform: rotate(36deg) scale(1.12); }
+    100% { transform: rotate(0deg); }
+  }
+  @keyframes chibiSlamLeg {
+    0%   { transform: rotate(0deg); }
+    22%  { transform: rotate(28deg) translateY(-10px); }
+    34%  { transform: rotate(-36deg) translateY(4px); }
+    100% { transform: rotate(0deg); }
+  }
+  @keyframes chibiSlamDust {
+    0%, 28% { opacity: 0; transform: scale(0.5); }
+    38%     { opacity: 0.95; transform: translate(22px, 0) scale(1.7); }
+    100%    { opacity: 0; transform: translate(42px, -12px) scale(2.1); }
+  }
+
+  /* Spell Cast & Support — Arms Raised High + Billowing Cape + Spinning Rune Ring */
+  .dd-unit.hero-unit.act-cast-hero .chibi-arm-front,
+  .dd-unit.hero-unit.act-support .chibi-arm-front {
+    animation: chibiCastArmF calc(0.62s / var(--anim-speed, 1)) ease-out forwards !important;
+  }
+  .dd-unit.hero-unit.act-cast-hero .chibi-arm-back,
+  .dd-unit.hero-unit.act-support .chibi-arm-back {
+    animation: chibiCastArmB calc(0.62s / var(--anim-speed, 1)) ease-out forwards !important;
+  }
+  .dd-unit.hero-unit.act-cast-hero .chibi-back-acc,
+  .dd-unit.hero-unit.act-support .chibi-back-acc {
+    animation: chibiWalkCape calc(0.62s / var(--anim-speed, 1)) ease-out forwards !important;
+  }
+  .dd-unit.hero-unit.act-cast-hero .chibi-cast-ring,
+  .dd-unit.hero-unit.act-support .chibi-cast-ring {
+    animation: chibiCastRingFx calc(0.62s / var(--anim-speed, 1)) ease-out forwards !important;
+  }
+  @keyframes chibiCastArmF {
+    0%   { transform: rotate(0deg); }
+    26%  { transform: rotate(-68deg) translateY(-6px); }
+    72%  { transform: rotate(-58deg) translateY(-4px); }
+    100% { transform: rotate(0deg); }
+  }
+  @keyframes chibiCastArmB {
+    0%   { transform: rotate(0deg); }
+    26%  { transform: rotate(52deg) translateY(-5px); }
+    72%  { transform: rotate(44deg) translateY(-3px); }
+    100% { transform: rotate(0deg); }
+  }
+  @keyframes chibiCastRingFx {
+    0%   { opacity: 0; transform: scale(0.4); }
+    26%  { opacity: 0.96; transform: scale(1.18); }
+    76%  { opacity: 0.72; transform: scale(1.32); }
+    100% { opacity: 0; transform: scale(1.5); }
+  }
+
+  /* Ranged Shot / Throw — Aim Stance + Kickback Recoil + Muzzle Star Flash */
+  .dd-unit.hero-unit.act-ranged-hero .chibi-arm-front {
+    animation: chibiRangedArm calc(0.60s / var(--anim-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  }
+  .dd-unit.hero-unit.act-ranged-hero .chibi-leg-front {
+    animation: chibiRushLegF calc(0.60s / var(--anim-speed, 1)) ease-out forwards !important;
+  }
+  .dd-unit.hero-unit.act-ranged-hero .chibi-ranged-flash {
+    animation: chibiRangedFlashFx calc(0.60s / var(--anim-speed, 1)) ease-out forwards !important;
+  }
+  @keyframes chibiRangedArm {
+    0%   { transform: rotate(0deg); }
+    18%  { transform: rotate(-16deg) translateX(-4px); }
+    32%  { transform: rotate(-38deg) translateX(-8px); }
+    68%  { transform: rotate(-18deg); }
+    100% { transform: rotate(0deg); }
+  }
+  @keyframes chibiRangedFlashFx {
+    0%, 24% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+    32%     { opacity: 1; transform: scale(1.45) rotate(28deg); }
+    62%     { opacity: 0.65; transform: scale(1.15) rotate(55deg); }
+    100%    { opacity: 0; transform: scale(0.4) rotate(90deg); }
+  }
+
+  /* Guard / Brace — Fortified Crouch + Shield Raise + Energy Barrier */
+  .dd-unit.hero-unit.act-guard-hero .chibi-rig {
+    animation: chibiGuardRig calc(0.58s / var(--anim-speed, 1)) ease-out forwards !important;
+  }
+  .dd-unit.hero-unit.act-guard-hero .chibi-arm-front {
+    animation: chibiGuardArm calc(0.58s / var(--anim-speed, 1)) ease-out forwards !important;
+  }
+  .dd-unit.hero-unit.act-guard-hero .chibi-shield-fx {
+    animation: chibiShieldFx calc(0.58s / var(--anim-speed, 1)) ease-out forwards !important;
+  }
+  @keyframes chibiGuardRig {
+    0%, 100% { transform: translateY(0) scale(1, 1); }
+    24%, 66% { transform: translateY(8px) scale(1.06, 0.92); }
+  }
+  @keyframes chibiGuardArm {
+    0%, 100% { transform: rotate(0deg); }
+    24%, 66% { transform: rotate(-42deg) translateX(8px); }
+  }
+  @keyframes chibiShieldFx {
+    0%   { opacity: 0; transform: scale(0.6); }
+    24%  { opacity: 0.95; transform: scale(1.12); }
+    68%  { opacity: 0.78; transform: scale(1.04); }
+    100% { opacity: 0; transform: scale(0.95); }
+  }
+
+  /* Hit Recoil & Crit Recoil — Head Snap + Flailing Arms + (> <) Wince Eyes */
+  .dd-unit.hero-unit.hit-recoil .chibi-eyes,
+  .dd-unit.hero-unit.hit-recoil-crit .chibi-eyes { opacity: 0 !important; }
+  .dd-unit.hero-unit.hit-recoil .chibi-eyes-hurt,
+  .dd-unit.hero-unit.hit-recoil-crit .chibi-eyes-hurt { opacity: 1 !important; }
+  .dd-unit.hero-unit.hit-recoil .chibi-head,
+  .dd-unit.hero-unit.hit-recoil-crit .chibi-head {
+    animation: chibiHurtHead calc(0.52s / var(--anim-speed, 1)) ease-out forwards !important;
+  }
+  .dd-unit.hero-unit.hit-recoil .chibi-arm-front,
+  .dd-unit.hero-unit.hit-recoil-crit .chibi-arm-front {
+    animation: chibiHurtArm calc(0.52s / var(--anim-speed, 1)) ease-out forwards !important;
+  }
+  @keyframes chibiHurtHead {
+    0%   { transform: rotate(0deg); }
+    18%  { transform: rotate(-22deg) translate(-6px, -2px); }
+    65%  { transform: rotate(-16deg) translate(-4px, 0); }
+    100% { transform: rotate(0deg); }
+  }
+  @keyframes chibiHurtArm {
+    0%   { transform: rotate(0deg); }
+    18%  { transform: rotate(-56deg); }
+    65%  { transform: rotate(-38deg); }
+    100% { transform: rotate(0deg); }
+  }
+
 </style>
 </head>
 <body>
@@ -2120,11 +2602,13 @@
 <script src="dd_rpg/dd_regions.js"></script>
 <script src="dd_rpg/dd_reactions.js"></script>
 <script src="dd_rpg/dd_heroes_db.js"></script>
+<script src="dd_rpg/dd_equip_svg.js"></script>
 <script src="dd_rpg/dd_equipment_db.js"></script>
 <script src="dd_rpg/dd_skill_evolution.js"></script>
 <script src="dd_rpg/dd_dd_systems.js"></script>
 <script src="dd_rpg/dd_monsters_db.js"></script>
 <script src="dd_rpg/dd_combat_engine.js"></script>
+<script src="dd_rpg/dd_chibi_svg.js"></script>
 <script>
 (function () {
   const SAVE_KEY = 'overload_dd_rpg_save_v1';
@@ -4036,10 +4520,17 @@
     document.getElementById('txtCoachHeader').textContent = t.coachHeader(G.week || 1);
     const coach = G.stagecoach || [];
     const coachLv = (G.facilities && G.facilities.stagecoach) || 1;
+    const baseHireCost = 160 + (coachLv - 1) * 55;
+    const isEmergencyFree = G.roster.length < 4 && G.gold < baseHireCost;
+    const hireCost = isEmergencyFree ? 0 : baseHireCost;
     document.getElementById('stagecoachGrid').innerHTML = coach.length ? coach.map((h, idx) => {
       const st = h.stats;
       const aff = window.DDSystems ? DDSystems.getHeroAffiliation(h.id) : null;
       const skTags = (h.skills || []).map(s => `<span class="q-tag qt-skill" data-coach-sk="${idx}:${s.id}" title="点击查看「${s.name}」详细效果">${s.name}</span>`).join('');
+      const cantAfford = hireCost > 0 && G.gold < hireCost;
+      const btnLabel = isEmergencyFree
+        ? (isEn() ? '🆓 Emergency Hire (Free)' : '🆓 应急征召（不足4人免费）')
+        : `${t.hireBtn} (${hireCost}🪙)`;
       return `
         <div class="story-card">
           <div class="card-head">
@@ -4051,14 +4542,21 @@
             </div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:4px;">${skTags}</div>
-          <button class="q-btn q-btn-gold" data-hire-idx="${idx}">${t.hireBtn}</button>
+          <button class="q-btn q-btn-gold" data-hire-idx="${idx}" ${cantAfford ? 'disabled' : ''}>${btnLabel}</button>
         </div>`;
     }).join('') : `<div class="story-card"><div class="c-sub">${t.coachEmpty}</div></div>`;
 
     document.getElementById('stagecoachGrid').querySelectorAll('[data-hire-idx]').forEach(b => {
       b.onclick = () => {
+        const curCoachLv = (G.facilities && G.facilities.stagecoach) || 1;
+        const reqCost = (G.roster.length < 4 && G.gold < (160 + (curCoachLv - 1) * 55)) ? 0 : (160 + (curCoachLv - 1) * 55);
+        if (reqCost > 0 && G.gold < reqCost) {
+          showBanner(`⚠️ 招募该英雄需要 ${reqCost} 金币！`, true);
+          return;
+        }
         const hired = G.stagecoach.splice(Number(b.dataset.hireIdx), 1)[0];
         if (!hired) return;
+        if (reqCost > 0) G.gold -= reqCost;
         hired.uid = 'r_' + (G.nextUid++);
         hired.level = Math.min(6, coachLv);
         ensureHeroRpgFields(hired);
@@ -4561,6 +5059,9 @@
     });
     combat._encType = encounterType;
     combat._onWin = onWin || null;
+    animBusy = false;
+    window._pendingCombatStart = false;
+    if (window._animWatchdog) { clearTimeout(window._animWatchdog); window._animWatchdog = null; }
     selectedSkillId = null;
     armedAoeSkillId = null;
     setMobileHudCol('hudLeftCol');
@@ -4647,7 +5148,7 @@
       const posMods = (u.mods || []).filter(m => m.val > 0).length;
       const negMods = (u.mods || []).filter(m => m.val < 0).length;
       snap[u.uid] = {
-        hp: u.hp, stress: u.stress || 0, rank: u.rank,
+        hp: u.hp, stress: u.stress || 0, rank: u.rank, phase: u.phase || 1,
         dead: !!u.dead, isCorpse: !!u.isCorpse,
         stunned: !!u.stunned, charmed: u.charmed || 0,
         marked: u.marked || 0, stealth: u.stealth || 0,
@@ -4703,6 +5204,17 @@
     mimo_jester:      { vfx: 'vfx_hero_velvet_encore',     shape: 'heart',    colors: ['#fb7185', '#f472b6', '#fde047'], motion: 'cast',   elem: 'curse'  },
   };
 
+
+  const BOSS_REGION_VFX = {
+    northern_frost:      { vfx: 'vfx_boss_norse_ragnarok',   shape: 'shard',    colors: ['#38bdf8', '#e0f2fe', '#0284c7'], elem: 'freeze', zh: '诸神黄昏·霜狼裂空' },
+    celtic_mists:        { vfx: 'vfx_boss_celtic_balor',     shape: 'orb',      colors: ['#34d399', '#a855f7', '#ecfdf5'], elem: 'curse',  zh: '巴罗尔魔眼·灾厄凝视' },
+    mediterranean_hades: { vfx: 'vfx_boss_hades_judgement',  shape: 'spark',    colors: ['#fde047', '#38bdf8', '#6366f1'], elem: 'shock',  zh: '冥河神罚·天雷审判' },
+    ancient_cradle:      { vfx: 'vfx_boss_asura_karma',      shape: 'ember',    colors: ['#fb7185', '#f59e0b', '#fef08a'], elem: 'burn',   zh: '阿修罗业火·红莲法轮' },
+    yomi_hyakki:         { vfx: 'vfx_boss_yomi_orochi',      shape: 'crescent', colors: ['#f43f5e', '#c084fc', '#fda4af'], elem: 'bleed',  zh: '八岐百鬼·妖刀雷煞' },
+    mesoamerica_eclipse: { vfx: 'vfx_boss_eclipse_sun',      shape: 'ring',     colors: ['#ef4444', '#fbbf24', '#7f1d1d'], elem: 'bleed',  zh: '血阳日蚀·黑曜献祭' },
+    rlyeh_abyss:         { vfx: 'vfx_boss_cthulhu_abyss',    shape: 'prism',    colors: ['#2dd4bf', '#a855f7', '#38bdf8'], elem: 'void',   zh: '旧日降临·拉莱耶星门' },
+  };
+
   function pickSkillVfx(actor, skill) {
     const nm = (skill && (skill.name || skill.id) || '').toLowerCase();
     const sid = (skill && skill.id || '').toLowerCase();
@@ -4725,6 +5237,26 @@
     const isRanged = skill && (skill.type === 'ranged' || skill.type === 'stress');
     const hasDmg = skill && ((skill.dmgMax || 0) > 0 || (skill.dmgMin || 0) > 0);
     const heroTag = sig ? aid : null;
+
+    // 0. Boss Exclusive 5-Skill VFX Routing (each Boss skill type has its own signature VFX!)
+    if (actor && actor.side === 'enemy' && actor.tier === 'boss') {
+      const regKey = actor.region || (combat && combat.region && combat.region.id) || 'rlyeh_abyss';
+      const bSig = BOSS_REGION_VFX[regKey] || BOSS_REGION_VFX.rlyeh_abyss;
+      const isPhase2Ult = nm.includes('二阶段') || nm.includes('灭世') || nm.includes('降临') || nm.includes('终焉') || nm.includes('黄昏') || ((actor.phase || 1) >= 2 && skill && skill.targetScope === 'all' && hasDmg);
+      if (isPhase2Ult) {
+        return { vfx: bSig.vfx, motion: 'boss_ult', ranged: false, elem: el || bSig.elem, bossRegion: regKey, isBossVfx: true };
+      }
+      if (isSup || (!hasDmg && (hasEff('buff') || hasEff('riposte') || hasEff('guard'))) || nm.includes('祝祷') || nm.includes('架势') || nm.includes('神域')) {
+        return { vfx: 'vfx_boss_skill_domain', motion: hasEff('guard') ? 'guard' : 'roar', ranged: false, elem: el || bSig.elem, bossRegion: regKey, isBossVfx: true };
+      }
+      if ((skill && skill.type === 'stress') || nm.includes('威压') || nm.includes('恐惧') || nm.includes('咆哮') || nm.includes('低语')) {
+        return { vfx: 'vfx_boss_skill_dread', motion: 'roar', ranged: true, elem: el || 'curse', bossRegion: regKey, isBossVfx: true };
+      }
+      if (nm.includes('横扫') || (skill && (skill.targetScope === 'front2' || skill.targetScope === 'back2' || skill.targetScope === 'all'))) {
+        return { vfx: 'vfx_boss_skill_sweep', motion: 'slam', ranged: false, elem: el || bSig.elem, bossRegion: regKey, isBossVfx: true };
+      }
+      return { vfx: 'vfx_boss_skill_cleave', motion: 'slam', ranged: false, elem: el || bSig.elem, bossRegion: regKey, isBossVfx: true };
+    }
 
     // 1. Riposte counter-attack
     if (sid === 'riposte_counter' || nm === '反击') return { vfx: sig ? sig.vfx : 'vfx_riposte_slash', motion: 'rush', ranged: false, elem: el || 'sunder', heroId: heroTag };
@@ -4755,6 +5287,15 @@
     if (hasEff('purgeBuffs') || hasEff('deStealth')) return { vfx: 'vfx_status_cleanse', motion: 'cast', ranged: true, elem: el || 'light' };
     if (hasEff('clearCorpse')) return { vfx: 'vfx_corpse_clear', motion: 'cast', ranged: true, elem: el || 'light' };
 
+    // 3b. Boss Exclusive Region Signature VFX (all 100 Bosses across 7 regions!)
+    if (actor && actor.side === 'enemy' && actor.tier === 'boss' && !isSup) {
+      const regKey = actor.region || (combat && combat.region && combat.region.id) || 'rlyeh_abyss';
+      const bSig = BOSS_REGION_VFX[regKey] || BOSS_REGION_VFX.rlyeh_abyss;
+      const isAoeB = Boolean(skill && (skill.targetScope === 'all' || skill.targetScope === 'front2' || skill.targetScope === 'back2'));
+      const bMotion = (skill && skill.type === 'stress' && !hasDmg) ? 'roar' : 'boss_ult';
+      return { vfx: bSig.vfx, motion: bMotion, ranged: isRanged && !isAoeB, elem: el || bSig.elem, bossRegion: regKey, isBossVfx: true };
+    }
+
     // 4. Elemental & Status-Driven Attacks (now accurately reading skill.effects!)
     if (el === 'burn' || el === 'fire' || nm.includes('龙息') || nm.includes('焚书') || nm.includes('火') || nm.includes('炎')) return { vfx: 'vfx_fire', motion: 'cast', ranged: true, elem: 'burn' };
     if (el === 'freeze' || el === 'ice' || nm.includes('冰') || nm.includes('霜') || nm.includes('寒')) return { vfx: 'vfx_ice', motion: 'cast', ranged: true, elem: 'freeze' };
@@ -4781,13 +5322,48 @@
     if (hasEff('push') || hasEff('pull') || hasEff('shuffle')) return { vfx: 'vfx_push_pull', motion: isRanged ? 'cast' : 'slam', ranged: isRanged, elem: 'sunder' };
     if (nm.includes('盾') || nm.includes('撞') || aid === 'gpt_dragon') return { vfx: 'vfx_shield_bash', motion: 'rush', ranged: false, elem: 'sunder' };
 
-    // 6. Enemy / Boss Fallbacks
+    // 6. Enemy & Boss Full Action + Exclusive Boss VFX Routing
     if (actor && actor.side === 'enemy') {
-      if (skill && skill.type === 'stress') return { vfx: 'vfx_curse', motion: 'cast', ranged: true, elem: 'curse' };
-      if (actor.tier === 'boss' || (skill && (skill.targetScope === 'all' || skill.targetScope === 'front2'))) return { vfx: 'vfx_boss_slam', motion: 'slam', ranged: false, elem: 'bleed' };
-      if (actor.faction === 'cthulhu' || nm.includes('触手') || nm.includes('深渊')) return { vfx: 'vfx_tentacle', motion: 'cast', ranged: true, elem: 'void' };
-      if (nm.includes('咒') || nm.includes('恐') || nm.includes('嚎')) return { vfx: 'vfx_curse', motion: 'cast', ranged: true, elem: 'curse' };
-      return { vfx: isRanged ? 'vfx_dark' : 'vfx_claw', motion: isRanged ? 'cast' : 'rush', ranged: isRanged, elem: 'bleed' };
+      const arch = actor.archetype || '';
+      const isAoe = Boolean(skill && (skill.targetScope === 'all' || skill.targetScope === 'front2' || skill.targetScope === 'back2'));
+      if (actor.tier === 'boss') {
+        const regKey = actor.region || (combat && combat.region && combat.region.id) || 'rlyeh_abyss';
+        const bSig = BOSS_REGION_VFX[regKey] || BOSS_REGION_VFX.rlyeh_abyss;
+        const bMotion = (skill && skill.type === 'stress' && !hasDmg) ? 'roar'
+          : ((isAoe || (actor.phase || 1) >= 2 || hasEff('stun') || hasEff('shuffle')) ? 'boss_ult' : (isRanged ? 'cast' : 'boss_ult'));
+        return { vfx: bSig.vfx, motion: bMotion, ranged: isRanged && !isAoe, elem: el || bSig.elem, bossRegion: regKey, isBossVfx: true };
+      }
+      if (hasEff('guard') || (arch === 'vanguard_tank' && !hasDmg)) {
+        return { vfx: 'vfx_guard', motion: 'guard', ranged: false, elem: 'buff' };
+      }
+      if (skill && skill.type === 'stress') {
+        return { vfx: 'vfx_curse', motion: 'roar', ranged: true, elem: el || 'curse' };
+      }
+      if (arch === 'stress_caster' || arch === 'hex_controller' || nm.includes('咒') || nm.includes('恐') || nm.includes('嚎')) {
+        return { vfx: el === 'void' ? 'vfx_void_rift' : 'vfx_curse', motion: 'roar', ranged: true, elem: el || 'curse' };
+      }
+      if (arch === 'priest_buffer' && isSup) {
+        return { vfx: 'vfx_status_buff', motion: 'support', ranged: false, elem: 'buff' };
+      }
+      if (arch === 'skirmisher_bleed' || arch === 'lifesteal_stalker') {
+        return { vfx: hasEff('bleed') ? 'vfx_bleed_slash' : 'vfx_claw', motion: 'pounce', ranged: false, elem: el || 'bleed' };
+      }
+      if (arch === 'ranged_marksman') {
+        return { vfx: el === 'poison' ? 'vfx_poison_splash' : 'vfx_arrow', motion: 'ranged', ranged: true, elem: el || 'sunder' };
+      }
+      if (arch === 'colossus_juggernaut' || arch === 'vanguard_tank' || isAoe) {
+        return { vfx: el === 'sunder' ? 'vfx_sunder' : 'vfx_boss_slam', motion: 'slam', ranged: false, elem: el || 'sunder' };
+      }
+      if (arch === 'venom_blighter') {
+        return { vfx: 'vfx_poison_splash', motion: isRanged ? 'ranged' : 'cast', ranged: true, elem: 'poison' };
+      }
+      if (arch === 'pyro_burner') {
+        return { vfx: 'vfx_fire', motion: 'cast', ranged: true, elem: 'burn' };
+      }
+      if (actor.faction === 'cthulhu' || nm.includes('触手') || nm.includes('深渊')) {
+        return { vfx: 'vfx_tentacle', motion: 'cast', ranged: true, elem: 'void' };
+      }
+      return { vfx: isRanged ? 'vfx_dark' : 'vfx_claw', motion: isRanged ? 'ranged' : 'rush', ranged: isRanged, elem: el || 'bleed' };
     }
     return { vfx: isRanged ? 'vfx_arrow' : 'vfx_slash', motion: isRanged ? 'cast' : 'rush', ranged: isRanged, elem: 'sunder' };
   }
@@ -4853,10 +5429,34 @@
   function executeSingleStepAnimated(manualDecision, doneCb) {
     if (!combat || combat.status !== 'ongoing' || animBusy) { if (doneCb) doneCb(); return; }
     animBusy = true;
+    if (window._animWatchdog) { clearTimeout(window._animWatchdog); window._animWatchdog = null; }
+    window._animWatchdog = scheduleSafe(() => {
+      if (!animBusy) return;
+      console.warn('[DDCombat Watchdog] Force-clearing stuck animBusy lock');
+      animBusy = false;
+      const _sp = document.getElementById('actionSpotlight');
+      const _cm = document.getElementById('stageCamera');
+      const _fl = document.getElementById('stageFloor');
+      if (_sp) _sp.classList.remove('on', 'crit-vignette', 'stress-vignette');
+      if (_cm) _cm.classList.remove('action-focus', 'clash-from-hero', 'clash-from-enemy', 'clash-heavy');
+      if (_fl) _fl.classList.remove('dd-clash-active');
+      renderDungeonAll();
+      if (combat && combat.status === 'ongoing') runUntilHeroTurnAnimated();
+    }, Math.max(1800, Math.round(2800 / Math.max(1, speedMult))));
     const beforeSnap = snapshotUnits(combat);
     const prevLogLen = combat.log.length;
     const prevRx = combat.stats.reactionsTriggered;
-    const res = DDCombat.stepNextTurn(combat, manualDecision);
+    let res;
+    try {
+      res = DDCombat.stepNextTurn(combat, manualDecision);
+    } catch (err) {
+      console.error('[DDCombat stepNextTurn error]', err);
+      animBusy = false;
+      if (window._animWatchdog) { clearTimeout(window._animWatchdog); window._animWatchdog = null; }
+      renderDungeonAll();
+      if (doneCb) doneCb();
+      return;
+    }
     persist();
     const newLogs = combat.log.slice(prevLogLen);
     newLogs.forEach(l => addExpLog(`[R${l.round}] ${l.msg}`));
@@ -4881,6 +5481,10 @@
       if (!b.dead && !b.isCorpse && (u.dead || u.isCorpse)) killedUnits.push(u);
       if (b.isCorpse && u.dead) clearedCorpses.push(u);
       if (!u.dead && !b.dead && u.rank !== b.rank) movedUnits.push(u);
+      if (u.side === 'enemy' && u.tier === 'boss' && (u.phase || 1) > (b.phase || 1)) {
+        pushStVfx(u.uid, 'vfx_boss_phase2_enrage');
+        u._justEnteredPhase2 = true;
+      }
 
       // Diff all combat statuses for dedicated status burst VFX
       if (u.deathsDoor && !b.deathsDoor) pushStVfx(u.uid, 'vfx_status_deaths_door');
@@ -4949,7 +5553,7 @@
       if (aEl) {
         aEl.classList.add('clash-attacker');
         if (appliedActCls && replayActorAnim) {
-          aEl.classList.remove('act-rush-hero','act-rush-enemy','act-cast-hero','act-cast-enemy','act-slam-hero','act-slam-enemy','act-ranged-hero','act-ranged-enemy','act-guard-hero','act-move-fwd','act-move-back','act-support');
+          aEl.classList.remove('act-rush-hero','act-rush-enemy','act-cast-hero','act-cast-enemy','act-slam-hero','act-slam-enemy','act-ranged-hero','act-ranged-enemy','act-guard-hero','act-guard-enemy','act-pounce-enemy','act-roar-enemy','act-boss-ult-enemy','act-boss-phase2','act-move-fwd','act-move-back','act-move-fwd-enemy','act-move-back-enemy','act-support');
           void aEl.offsetWidth;
           aEl.classList.add(appliedActCls);
         }
@@ -4963,10 +5567,13 @@
     const isMoveAct = Boolean(res && res.decision && res.decision.action === 'move');
     if (actor && !res.skipped && isMoveAct) {
       const delta = res.decision.delta || -1;
-      appliedActCls = (actor.side === 'hero' ? delta < 0 : delta > 0) ? 'act-move-fwd' : 'act-move-back';
+      const isFwd = (actor.side === 'hero' ? delta < 0 : delta < 0);
+      appliedActCls = actor.side === 'enemy'
+        ? (isFwd ? 'act-move-fwd-enemy' : 'act-move-back-enemy')
+        : (isFwd ? 'act-move-fwd' : 'act-move-back');
       const aEl = document.querySelector(`[data-unit-uid="${actor.uid}"]`);
       if (aEl) {
-        aEl.classList.remove('act-move-fwd', 'act-move-back');
+        aEl.classList.remove('act-move-fwd', 'act-move-back', 'act-move-fwd-enemy', 'act-move-back-enemy');
         void aEl.offsetWidth;
         aEl.classList.add(appliedActCls);
       }
@@ -4974,10 +5581,13 @@
     } else if (actor && !res.skipped) {
       const sideKey = actor.side === 'hero' ? 'hero' : 'enemy';
       appliedActCls = vfxSpec.motion === 'support' ? 'act-support'
-        : (vfxSpec.motion === 'guard' ? (sideKey === 'hero' ? 'act-guard-hero' : 'act-support')
+        : (vfxSpec.motion === 'boss_ult' ? 'act-boss-ult-enemy'
+        : (vfxSpec.motion === 'pounce' ? (sideKey === 'enemy' ? 'act-pounce-enemy' : 'act-rush-hero')
+        : (vfxSpec.motion === 'roar' ? (sideKey === 'enemy' ? 'act-roar-enemy' : 'act-cast-hero')
+        : (vfxSpec.motion === 'guard' ? (sideKey === 'hero' ? 'act-guard-hero' : 'act-guard-enemy')
         : (vfxSpec.motion === 'ranged' ? `act-ranged-${sideKey}`
         : (vfxSpec.motion === 'slam' ? `act-slam-${sideKey}`
-        : (vfxSpec.motion === 'cast' ? `act-cast-${sideKey}` : `act-rush-${sideKey}`))));
+        : (vfxSpec.motion === 'cast' ? `act-cast-${sideKey}` : `act-rush-${sideKey}`)))))));
       spot.classList.add('on');
       if (isCrit || isHeartAttack) spot.classList.add('crit-vignette');
       else if (stresses.length > 0 && hits.length === 0) spot.classList.add('stress-vignette');
@@ -4989,9 +5599,9 @@
       }
       if (vfxSpec.ranged && hits.length > 0) {
         hits.slice(0, 2).forEach(({ u }) => spawnProjectileVfx(actor.uid, u.uid, vfxSpec.vfx));
-      } else if (vfxSpec.motion === 'support' || vfxSpec.motion === 'guard') {
-        spawnVfxBurst(actor.uid, vfxSpec.vfx, false);
-        if (vfxSpec.heroId) spawnCanvasElementVfx(actor.uid, vfxSpec.elem || 'buff', false, false, vfxSpec.heroId);
+      } else if (vfxSpec.motion === 'support' || vfxSpec.motion === 'guard' || vfxSpec.vfx === 'vfx_boss_skill_domain') {
+        spawnVfxBurst(actor.uid, vfxSpec.vfx, !!vfxSpec.isBossVfx);
+        if (vfxSpec.heroId || vfxSpec.bossRegion) spawnCanvasElementVfx(actor.uid, vfxSpec.elem || 'buff', !!vfxSpec.isBossVfx, false, vfxSpec.heroId || null, vfxSpec.bossRegion || null);
       }
     }
 
@@ -5034,11 +5644,11 @@
           spawnVfxBurst(u.uid, dotVfx, 'status-burst');
         } else {
           const hitVfx = (isRiposteHit && actor && u.uid === actor.uid) ? 'vfx_riposte_slash' : vfxSpec.vfx;
-          spawnVfxBurst(u.uid, hitVfx, isCrit || vfxSpec.motion === 'slam');
+          spawnVfxBurst(u.uid, hitVfx, isCrit || vfxSpec.motion === 'slam' || vfxSpec.isBossVfx);
           if (isCrit) scheduleSafe(() => spawnVfxBurst(u.uid, 'vfx_crit_burst', 'crit-overlay'), Math.round(50 / speedMult));
           if (isBondAssist && actor && u.side !== actor.side) scheduleSafe(() => spawnVfxBurst(u.uid, 'vfx_bond_assist', 'status-burst'), Math.round(70 / speedMult));
         }
-        spawnCanvasElementVfx(u.uid, vfxSpec.elem || (usedSkill && usedSkill.element), isCrit, triggeredRx, vfxSpec.heroId || (actor && actor.side === 'hero' ? actor.id : null));
+        spawnCanvasElementVfx(u.uid, vfxSpec.elem || (usedSkill && usedSkill.element), isCrit || !!vfxSpec.isBossVfx, triggeredRx, vfxSpec.heroId || (actor && actor.side === 'hero' ? actor.id : null), vfxSpec.bossRegion || null);
         if (triggeredRx) spawnVfxBurst(u.uid, 'vfx_reaction', true);
         spawnCallout(u.uid, (isCrit ? (isEn() ? 'CRIT! -' : '暴击! -') : '-') + val, isCrit ? 'crit' : 'dmg');
         if (triggeredRx) spawnCallout(u.uid, isEn() ? '⚡ REACTION!' : '⚡ 元素反应!', 'rx');
@@ -5046,13 +5656,25 @@
 
       killedUnits.forEach(u => scheduleSafe(() => spawnVfxBurst(u.uid, 'vfx_execute', true), Math.round(65 / speedMult)));
       clearedCorpses.forEach(u => spawnVfxBurst(u.uid, 'vfx_corpse_clear', false));
+      combat.enemies.forEach(e => {
+        if (e._justEnteredPhase2) {
+          delete e._justEnteredPhase2;
+          const bEl = document.querySelector(`[data-unit-uid="${e.uid}"]`);
+          if (bEl) { bEl.classList.remove('act-boss-phase2'); void bEl.offsetWidth; bEl.classList.add('act-boss-phase2'); }
+          spawnVfxBurst(e.uid, 'vfx_boss_phase2_enrage', true);
+          spawnCanvasElementVfx(e.uid, 'burn', true, true, null, e.region || null);
+          showBanner(`🔥 【首领狂暴二阶段】${e.zh_name} 觉醒释放深渊威压！`, true);
+        }
+      });
       movedUnits.forEach(u => {
         const b = beforeSnap[u.uid];
         const mEl = document.querySelector(`[data-unit-uid="${u.uid}"]`);
         if (mEl && b) {
-          const movedFwd = u.side === 'hero' ? (u.rank < b.rank) : (u.rank > b.rank);
-          const mCls = movedFwd ? 'act-move-fwd' : 'act-move-back';
-          mEl.classList.remove('act-move-fwd', 'act-move-back');
+          const movedFwd = u.rank < b.rank;
+          const mCls = u.side === 'enemy'
+            ? (movedFwd ? 'act-move-fwd-enemy' : 'act-move-back-enemy')
+            : (movedFwd ? 'act-move-fwd' : 'act-move-back');
+          mEl.classList.remove('act-move-fwd', 'act-move-back', 'act-move-fwd-enemy', 'act-move-back-enemy');
           void mEl.offsetWidth;
           mEl.classList.add(mCls);
         }
@@ -5071,6 +5693,10 @@
       });
 
       stresses.forEach(({ u, val }) => {
+        if (vfxSpec.isBossVfx && hits.length === 0) {
+          spawnVfxBurst(u.uid, vfxSpec.vfx, true);
+          spawnCanvasElementVfx(u.uid, vfxSpec.elem || 'curse', true, false, null, vfxSpec.bossRegion || null);
+        }
         spawnVfxBurst(u.uid, isHeartAttack ? 'vfx_status_heart_attack' : (val >= 15 ? 'vfx_affliction' : 'vfx_curse'), isHeartAttack);
         spawnCallout(u.uid, (isEn() ? 'Stress +' : '压力 +') + val, 'stress');
       });
@@ -5098,8 +5724,12 @@
       cam.classList.remove('action-focus', 'clash-from-hero', 'clash-from-enemy', 'clash-heavy');
       if (floorEl) floorEl.classList.remove('dd-clash-active');
       animBusy = false;
+      if (window._animWatchdog) { clearTimeout(window._animWatchdog); window._animWatchdog = null; }
       if (combat && combat.status !== 'ongoing' && !combat._settled) handleCombatFinished();
       renderDungeonAll();
+      if (combat && combat.status === 'victory' && autoMode) {
+        scheduleSafe(scheduleAutoExploreStep, Math.round(320 / speedMult));
+      }
       if (doneCb) doneCb();
     }, Math.round(finishDelay / speedMult));
   }
@@ -5107,7 +5737,7 @@
   function runUntilHeroTurnAnimated() {
     if (!combat || combat.status !== 'ongoing' || animBusy) return;
     let guard = 0;
-    while (combat.status === 'ongoing' && guard < 10) {
+    while (combat.status === 'ongoing' && guard < 40) {
       if (combat.turnQueue.length === 0) { DDCombat.startNextRound(combat); guard++; continue; }
       const nextTok = combat.turnQueue[0];
       const nextActor = combat.heroes.find(h => h.uid === nextTok.uid) || combat.enemies.find(e => e.uid === nextTok.uid);
@@ -5131,7 +5761,7 @@
     if (autoExploreTimer) { clearTimeout(autoExploreTimer); autoExploreTimer = null; }
     if (!autoMode || !G.exp || document.getElementById('dungeonView').classList.contains('hidden')) return;
     if (window._pendingCombatStart) { autoExploreTimer = scheduleSafe(scheduleAutoExploreStep, 220); return; }
-    if (combat && combat.status === 'ongoing') { runUntilHeroTurnAnimated(); return; }
+    if (combat && combat.status === 'ongoing') { if (animBusy) { autoExploreTimer = scheduleSafe(scheduleAutoExploreStep, 240); return; } runUntilHeroTurnAnimated(); return; }
     if (combat && combat.status === 'victory') {
       const closeBtn = document.getElementById('btnCloseVictory');
       if (closeBtn) { closeBtn.click(); }
@@ -5626,7 +6256,17 @@
       const sz = Math.min(4, u.size || 1);
       let cls = `dd-unit ${isHero ? 'hero-unit' : 'enemy-unit'}`;
       if (sz >= 2) cls += ` span-${sz}`;
-      if (u.tier === 'boss') cls += ' boss-unit';
+      if (u.tier === 'boss') {
+        cls += ' boss-unit';
+        if ((u.phase || 1) >= 2) cls += ' boss-phase2';
+      }
+      if (!isHero && !u.dead && !u.isCorpse) {
+        const arch = u.archetype || '';
+        if (arch === 'stress_caster' || arch === 'hex_controller' || arch === 'priest_buffer') cls += ' enemy-arch-hover';
+        else if (arch === 'skirmisher_bleed' || arch === 'lifesteal_stalker' || arch === 'ranged_marksman') cls += ' enemy-arch-stalk';
+        else if (arch === 'colossus_juggernaut' || arch === 'vanguard_tank' || arch === 'apex_boss' || u.tier === 'boss') cls += ' enemy-arch-colossus';
+        else cls += ' enemy-arch-prowl';
+      }
       if (u.isCorpse) cls += ' corpse';
       if (u.deathsDoor && !u.dead) cls += ' ddoor-tremble';
       if (u.resolveState && u.resolveState.type === 'virtue') cls += ' dd-virtue-aura';
@@ -5672,7 +6312,7 @@
           ${arrow}
           <div class="unit-sprite-wrap">
             ${auraHtml}
-            <img src="${u.isCorpse ? resolvePropPath('prop_corpse') : u.sprite}" class="unit-sprite" alt="${u.zh_name}">
+            ${(isHero && !u.isCorpse && window.DDChibiSvg) ? window.DDChibiSvg.renderHeroSvg(u) : `<img src="${u.isCorpse ? resolvePropPath('prop_corpse') : u.sprite}" class="unit-sprite" alt="${u.zh_name}">`}
           </div>
           <div class="unit-pedestal"></div>
           <div class="unit-bars">
@@ -6606,7 +7246,7 @@
     light: ['#fef08a', '#ffffff'],
   };
 
-  function spawnCanvasElementVfx(targetUid, elem, isCrit, isRx, heroId) {
+  function spawnCanvasElementVfx(targetUid, elem, isCrit, isRx, heroId, bossRegion) {
     const cv = document.getElementById('stageVfxCanvas');
     const st = document.getElementById('stageViewport');
     const uEl = document.querySelector(`[data-unit-uid="${targetUid}"]`);
@@ -6615,7 +7255,8 @@
     const ur = uEl.getBoundingClientRect();
     const cx = ur.left - sr.left + ur.width * 0.5;
     const cy = ur.top - sr.top + ur.height * 0.45;
-    const sig = (heroId && typeof HERO_SIGNATURE_VFX !== 'undefined') ? HERO_SIGNATURE_VFX[heroId] : null;
+    const sig = (heroId && typeof HERO_SIGNATURE_VFX !== 'undefined') ? HERO_SIGNATURE_VFX[heroId]
+      : ((bossRegion && typeof BOSS_REGION_VFX !== 'undefined') ? BOSS_REGION_VFX[bossRegion] : null);
     const cols = (sig && sig.colors) || ELEM_COLORS[elem] || ['#ffe082', '#ff7043'];
     const shape = (sig && sig.shape) || 'streak';
     const count = isRx ? 28 : (isCrit ? 22 : 14);

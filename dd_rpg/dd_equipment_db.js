@@ -57,7 +57,7 @@
       reactDmgPct: 0, stressResist: 0, goldBonus: 0, lifesteal: 0,
       deathblowResist: 0, lowLightDmg: 0, healPct: 0, virtueBonus: 0,
       res_stun: 0, res_blight: 0, res_bleed: 0, res_burn: 0, res_debuff: 0, res_move: 0,
-      stressTakenPct: 0, armorPierce: false, riposteBonus: 0, bonusVsMarked: 0, onHitElems: [], set8Effects: [], classSetEffects: [], activeSets: []
+      stressTakenPct: 0, armorPierce: false, riposteBonus: 0, bonusVsMarked: 0, onHitElems: [], traits: [], set8Effects: [], classSetEffects: [], activeSets: []
     };
     if (!equipMap) return total;
     const enh = enhanceMap || (typeof window !== 'undefined' && window.__DD_ENHANCE_MAP__) || {};
@@ -89,6 +89,10 @@
       if (it.isCrafted && lv >= 5) {
         const m5 = getEnhanceMilestoneBonus(slotKey, 5);
         addStats(m5, 1);
+      }
+      // Build-Defining Mechanical Trait aggregation
+      if (it.traitId && total.traits.indexOf(it.traitId) === -1) {
+        total.traits.push(it.traitId);
       }
       // Engraved Rune Enchant bonus
       if (it.isCrafted && it.runeId && DD_RUNE_BY_ID[it.runeId]) {
@@ -151,8 +155,63 @@
   function registerCraftedItems(list) {
     if (!Array.isArray(list)) return;
     list.forEach(it => {
-      if (it && it.id) DD_EQUIP_BY_ID[it.id] = it;
+      if (it && it.id) if (it && it.isCrafted) { const _ci = resolveChibiEquipIcon(it); if (_ci) it.icon = _ci; }
+      DD_EQUIP_BY_ID[it.id] = it;
     });
+  }
+
+
+  // ===== 12 BUILD-DEFINING MECHANICAL TRAITS (NON-HOMOGENIZED EQUIPMENT DEPTH) =====
+  const DD_EQUIP_TRAITS = [
+    { id: 'first_strike',    zh: '先攻突袭',   icon: '⚡', desc: '第1回合伤害+38%·暴击+20%，抢占先手秒杀核心' },
+    { id: 'berserk_blood',   zh: '残血狂怒',   icon: '🩸', desc: '每损失10%生命，伤害+6%·暴击+3%（绝境狂战）' },
+    { id: 'crit_siphon',     zh: '暴击汲魂',   icon: '💎', desc: '每次暴击回复10%最大生命并减压-8' },
+    { id: 'kill_frenzy',     zh: '斩杀嗜血',   icon: '💀', desc: '击杀敌人后减压-14并获得2回合+18%伤害狂热' },
+    { id: 'thorns_counter',  zh: '荆棘反伤',   icon: '🌵', desc: '受击时反弹25%伤害并附加流血' },
+    { id: 'vanguard_wall',   zh: '前排铁壁',   icon: '🛡️', desc: '位于1~2号位时额外护甲+18%·抗压+15%' },
+    { id: 'sniper_perch',    zh: '后排狙镜',   icon: '🎯', desc: '位于3~4号位时伤害+22%·暴击+12%·穿透40%护甲' },
+    { id: 'dark_omen',       zh: '微光猎手',   icon: '🌑', desc: '火把≤50时伤害+32%·闪避+14%（暗流特化）' },
+    { id: 'radiant_grace',   zh: '圣光庇佑',   icon: '☀️', desc: '火把≥75时治疗+25%·护甲+12%·受压-20%' },
+    { id: 'dot_catalyst',    zh: '蚀骨催化',   icon: '🧪', desc: '元素反应伤害+35%·持续伤害(烧/血/毒)强化+35%' },
+    { id: 'riposte_master',  zh: '剑圣反噬',   icon: '⚔️', desc: '反击伤害+45%，攻击后35%概率自动进入反击架势' },
+    { id: 'deaths_defiance', zh: '死门逆转',   icon: '🔥', desc: '生命≤35%或濒死时伤害+45%·闪避+25%·死门抗性+15%' },
+  ];
+  const DD_TRAIT_BY_ID = Object.create(null);
+  DD_EQUIP_TRAITS.forEach(tr => { DD_TRAIT_BY_ID[tr.id] = tr; });
+
+  const REGION_TRAIT_POOLS = {
+    northern_frost:      ['vanguard_wall', 'thorns_counter', 'deaths_defiance', 'radiant_grace'],
+    celtic_mists:        ['first_strike', 'dark_omen', 'sniper_perch', 'crit_siphon'],
+    mediterranean_hades: ['riposte_master', 'kill_frenzy', 'vanguard_wall', 'sniper_perch'],
+    ancient_cradle:      ['dot_catalyst', 'radiant_grace', 'crit_siphon', 'first_strike'],
+    yomi_hyakki:         ['first_strike', 'crit_siphon', 'riposte_master', 'kill_frenzy'],
+    mesoamerica_eclipse: ['berserk_blood', 'deaths_defiance', 'kill_frenzy', 'thorns_counter'],
+    rlyeh_abyss:         ['dark_omen', 'dot_catalyst', 'berserk_blood', 'sniper_perch'],
+  };
+
+  const HERO_RELIC_TRAIT = {
+    ds_whale: 'vanguard_wall',
+    gpt_dragon: 'berserk_blood',
+    claude_flame: 'dot_catalyst',
+    gemini_cat: 'first_strike',
+    grok_vamp: 'crit_siphon',
+    sd_seed: 'dot_catalyst',
+    minimax_conch: 'radiant_grace',
+    kimi_moon: 'sniper_perch',
+    glm_fox: 'dark_omen',
+    qwen_summon: 'dot_catalyst',
+    wenxin_antique: 'deaths_defiance',
+    mistral_baguette: 'riposte_master',
+    llama_alpaca: 'radiant_grace',
+    longcat_hunter: 'sniper_perch',
+    mimo_jester: 'kill_frenzy',
+  };
+
+  function resolveChibiEquipIcon(item) {
+    if (typeof window !== 'undefined' && window.DDEquipSvg && typeof window.DDEquipSvg.getEquipIconUri === 'function') {
+      return window.DDEquipSvg.getEquipIconUri(item);
+    }
+    return item.icon || '';
   }
 
   function craftTownEquipment(opts) {
@@ -213,7 +272,9 @@
       }
     });
     const uid = `crafted_${regionId}_${slotId}_${Date.now().toString(36)}_${Math.floor(rng() * 9999)}`;
-    const qIcon = `assets/dd_equipment_q/${regionId}/${slotId}.webp`;
+    const trPool = REGION_TRAIT_POOLS[regionId] || ['first_strike', 'crit_siphon', 'vanguard_wall', 'dot_catalyst'];
+    const rolledTraitId = trPool[Math.floor(rng() * trPool.length)];
+    const rolledTrait = DD_TRAIT_BY_ID[rolledTraitId];
     const crafted = {
       id: uid,
       name: `镇锻·${(tpl.setZh || tpl.regionZh || '秘银').slice(0, 4)}${slotObj.zh}`,
@@ -230,11 +291,15 @@
       setId: tpl.setId,
       setZh: tpl.setZh,
       elem: tpl.elem,
-      icon: qIcon,
+      traitId: rolledTrait ? rolledTrait.id : null,
+      traitZh: rolledTrait ? `${rolledTrait.icon} ${rolledTrait.zh}` : null,
+      traitDesc: rolledTrait ? rolledTrait.desc : null,
+      icon: '',
       stats,
       category: slotObj.category,
-      subTypeZh: `Q版镇锻·${tpl.subTypeZh || slotObj.zh}`,
+      subTypeZh: `${rolledTrait ? rolledTrait.zh + '·' : ''}${slotObj.zh}`,
     };
+    crafted.icon = resolveChibiEquipIcon(crafted);
     DD_EQUIP_BY_ID[crafted.id] = crafted;
     return crafted;
   }
@@ -571,11 +636,15 @@
       setId: cs.setId,
       setZh: cs.zh,
       elem: cs.elem,
-      icon: cs.icon,
+      traitId: HERO_RELIC_TRAIT[heroId] || 'crit_siphon',
+      traitZh: DD_TRAIT_BY_ID[HERO_RELIC_TRAIT[heroId] || 'crit_siphon'].icon + ' ' + DD_TRAIT_BY_ID[HERO_RELIC_TRAIT[heroId] || 'crit_siphon'].zh,
+      traitDesc: DD_TRAIT_BY_ID[HERO_RELIC_TRAIT[heroId] || 'crit_siphon'].desc,
+      icon: '',
       stats,
       category: slotObj.category,
       subTypeZh: `${cs.heroZh}专属·${slotObj.zh}`,
     };
+    crafted.icon = resolveChibiEquipIcon(crafted);
     DD_EQUIP_BY_ID[crafted.id] = crafted;
     return crafted;
   }
@@ -586,7 +655,7 @@
     DD_CLASS_RELIC_SETS, DD_CLASS_RELIC_BY_HERO, craftClassRelicEquipment,
     canEquipInSlot, getCompatibleSlots, migrateHeroEquipment,
     computeEquipmentBonuses, rollLootDrop, craftTownEquipment, registerCraftedItems,
-    DD_FORGE_RUNES, DD_RUNE_BY_ID, getEnhanceMilestoneBonus, getEnhanceMilestoneDesc,
+    DD_FORGE_RUNES, DD_RUNE_BY_ID, DD_EQUIP_TRAITS, DD_TRAIT_BY_ID, resolveChibiEquipIcon, getEnhanceMilestoneBonus, getEnhanceMilestoneDesc,
     reforgeCraftedEquipment, enchantCraftedEquipment
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
