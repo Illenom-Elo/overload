@@ -344,11 +344,21 @@
     0%, 100% { transform: translateY(0) scale(1, 1); }
     50% { transform: translateY(-4px) scale(0.985, 1.024); }
   }
-  .walking-fwd .unit-sprite-wrap { animation: chibiMarch 0.32s ease-in-out infinite !important; }
-  .walking-back .unit-sprite-wrap { animation: chibiMarch 0.32s ease-in-out infinite !important; transform: scaleX(-1); }
-  @keyframes chibiMarch {
-    0%, 100% { transform: translateY(0) scale(1.05, 0.94) rotate(-2.5deg); }
-    50% { transform: translateY(-13px) scale(0.95, 1.06) rotate(2.5deg); }
+  .walking-fwd .unit-sprite-wrap { animation: chibiMarchFwd 0.34s cubic-bezier(0.35, 0.05, 0.25, 1) infinite !important; }
+  .walking-back .unit-sprite-wrap { animation: chibiMarchBack 0.34s cubic-bezier(0.35, 0.05, 0.25, 1) infinite !important; }
+  .walking-fwd .dd-unit:nth-child(1) .unit-sprite-wrap, .walking-back .dd-unit:nth-child(1) .unit-sprite-wrap { animation-delay: 0s !important; }
+  .walking-fwd .dd-unit:nth-child(2) .unit-sprite-wrap, .walking-back .dd-unit:nth-child(2) .unit-sprite-wrap { animation-delay: 0.08s !important; }
+  .walking-fwd .dd-unit:nth-child(3) .unit-sprite-wrap, .walking-back .dd-unit:nth-child(3) .unit-sprite-wrap { animation-delay: 0.16s !important; }
+  .walking-fwd .dd-unit:nth-child(4) .unit-sprite-wrap, .walking-back .dd-unit:nth-child(4) .unit-sprite-wrap { animation-delay: 0.24s !important; }
+  @keyframes chibiMarchFwd {
+    0%, 100% { transform: translateY(0) translateX(-2px) scale(1.07, 0.92) rotate(-3deg); }
+    45%      { transform: translateY(-16px) translateX(6px) scale(0.93, 1.08) rotate(5deg); }
+    72%      { transform: translateY(-6px) translateX(3px) scale(1.01, 0.99) rotate(2deg); }
+  }
+  @keyframes chibiMarchBack {
+    0%, 100% { transform: scaleX(-1) translateY(0) translateX(-2px) scale(1.07, 0.92) rotate(-3deg); }
+    45%      { transform: scaleX(-1) translateY(-14px) translateX(6px) scale(0.93, 1.08) rotate(5deg); }
+    72%      { transform: scaleX(-1) translateY(-5px) translateX(3px) scale(1.01, 0.99) rotate(2deg); }
   }
   .unit-sprite {
     width: auto; max-width: 100%; height: clamp(110px, 26vh, 255px);
@@ -728,14 +738,70 @@
   }
 
   .dd-unit.act-support {
-    z-index: 48 !important; animation: ddSupportGlow 0.60s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+    z-index: 48 !important; animation: ddSupportGlow calc(0.62s / var(--anim-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
   }
   @keyframes ddSupportGlow {
     0%   { transform: translateY(0) scale(1); }
-    22%  { transform: translateY(-14px) scale(1.15); filter: brightness(1.22) contrast(1.10) drop-shadow(0 0 18px rgba(255,214,102,0.75)); }
-    72%  { transform: translateY(-16px) scale(1.16); filter: brightness(1.16) contrast(1.06) drop-shadow(0 0 14px rgba(255,214,102,0.55)); }
-    100% { transform: translateY(0) scale(1); filter: none; }
+    16%  { transform: translateY(4px) scale(1.06, 0.92); }
+    32%  { transform: translateY(-20px) scale(0.96, 1.16) rotate(-3deg); filter: brightness(1.26) contrast(1.10) drop-shadow(0 0 20px rgba(255,214,102,0.82)); }
+    68%  { transform: translateY(-16px) scale(1.12, 1.12) rotate(2deg); filter: brightness(1.18) contrast(1.06) drop-shadow(0 0 14px rgba(126,245,184,0.65)); }
+    100% { transform: translateY(0) scale(1) rotate(0deg); filter: none; }
   }
+  .dd-unit.act-ranged-hero {
+    z-index: 48 !important; animation: ddRangedHero calc(0.60s / var(--anim-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  }
+  .dd-unit.act-ranged-enemy {
+    z-index: 48 !important; animation: ddRangedEnemy calc(0.60s / var(--anim-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  }
+  @keyframes ddRangedHero {
+    0%   { transform: translate(0, 0) scale(1) rotate(0deg); }
+    18%  { transform: translate(-18px, 3px) scale(0.94, 1.06) rotate(-7deg); filter: brightness(1.14); }
+    32%  { transform: translate(34px, -10px) scale(1.18, 1.06) rotate(4deg); filter: brightness(1.24) contrast(1.14) drop-shadow(0 6px 16px rgba(125,211,252,0.75)); }
+    68%  { transform: translate(22px, -6px) scale(1.12, 1.04) rotate(2deg); }
+    100% { transform: translate(0, 0) scale(1) rotate(0deg); filter: none; }
+  }
+  @keyframes ddRangedEnemy {
+    0%   { transform: translate(0, 0) scale(1) rotate(0deg); }
+    18%  { transform: translate(18px, 3px) scale(0.94, 1.06) rotate(7deg); filter: brightness(1.14); }
+    32%  { transform: translate(-34px, -10px) scale(1.18, 1.06) rotate(-4deg); filter: brightness(1.24) contrast(1.14); }
+    68%  { transform: translate(-22px, -6px) scale(1.12, 1.04) rotate(-2deg); }
+    100% { transform: translate(0, 0) scale(1) rotate(0deg); filter: none; }
+  }
+  .dd-unit.act-guard-hero {
+    z-index: 48 !important; animation: ddGuardHero calc(0.58s / var(--anim-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  }
+  @keyframes ddGuardHero {
+    0%   { transform: translate(0, 0) scale(1); }
+    22%  { transform: translate(16px, 6px) scale(1.16, 0.88); filter: brightness(1.24) drop-shadow(0 0 18px rgba(251,191,36,0.85)); }
+    62%  { transform: translate(20px, 2px) scale(1.12, 0.96); filter: brightness(1.16) drop-shadow(0 0 14px rgba(251,191,36,0.65)); }
+    100% { transform: translate(0, 0) scale(1); filter: none; }
+  }
+  .dd-unit.act-move-fwd {
+    z-index: 46 !important; animation: ddMoveFwd calc(0.42s / var(--anim-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+  }
+  .dd-unit.act-move-back {
+    z-index: 46 !important; animation: ddMoveBack calc(0.42s / var(--anim-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+  }
+  @keyframes ddMoveFwd {
+    0%   { transform: translate(-38px, 0) scale(1.06, 0.92) rotate(-4deg); }
+    45%  { transform: translate(-12px, -22px) scale(0.94, 1.08) rotate(5deg); }
+    78%  { transform: translate(4px, 3px) scale(1.08, 0.92) rotate(1deg); }
+    100% { transform: translate(0, 0) scale(1) rotate(0deg); }
+  }
+  @keyframes ddMoveBack {
+    0%   { transform: translate(38px, 0) scale(1.06, 0.92) rotate(4deg); }
+    45%  { transform: translate(12px, -20px) scale(0.94, 1.08) rotate(-5deg); }
+    78%  { transform: translate(-4px, 3px) scale(1.08, 0.92) rotate(-1deg); }
+    100% { transform: translate(0, 0) scale(1) rotate(0deg); }
+  }
+  .eq-rune-badge { display:inline-block; font-size:9.5px; font-weight:800; padding:1px 5px; border-radius:5px; background:#3b1f5e; color:#e9d5ff; border:1px solid #a855f7; }
+  .eq-ms-badge { display:inline-block; font-size:9.5px; font-weight:800; padding:1px 5px; border-radius:5px; background:#4a2b0d; color:#fde68a; border:1px solid #f59e0b; }
+  .pd-forge-hint { font-size:10.5px; color:#d8cef5; line-height:1.4; margin-top:4px; padding:4px 7px; border-radius:7px; background:rgba(16,10,32,0.55); border:1px solid rgba(255,214,102,0.22); }
+  .log-dmg { color:#fda4af; }
+  .log-rx { color:#fde047; font-weight:700; }
+  .log-heal { color:#6ee7b7; }
+  .log-stress { color:#c084fc; }
+  .log-loot { color:#fcd34d; }
 
   .dd-unit.act-dodge {
     z-index: 45 !important; animation: ddDodgeStep 0.46s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
@@ -1646,6 +1712,28 @@
     .prop-actions { gap: 4px !important; }
     .prop-actions .q-btn { padding: 4px 7px !important; font-size: 10.5px !important; }
   }
+
+/* === 2-Stage Skill Evolution Guild + Bottom Skill Strip + Darkest Class Relics === */
+.pd-skill-strip { padding: 10px 12px; margin-top: 8px; }
+.pd-skill-strip-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.pd-skill-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+@media (max-width: 1120px) { .pd-skill-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pd-sk-card { background: rgba(18, 13, 30, 0.88); border: 1px solid rgba(255, 215, 128, 0.25); border-radius: 10px; padding: 7px 8px; display: flex; flex-direction: column; gap: 3px; }
+.pd-sk-card.evo-s1 { border-color: rgba(125, 211, 252, 0.6); box-shadow: inset 0 0 10px rgba(56, 189, 248, 0.14); }
+.pd-sk-card.evo-s2 { border-color: rgba(250, 204, 21, 0.78); box-shadow: inset 0 0 12px rgba(250, 204, 21, 0.18); }
+.pd-sk-name { font-size: 11.5px; font-weight: 900; color: #ffe599; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pd-sk-meta { font-size: 10px; color: #c7bee6; display: flex; justify-content: space-between; gap: 4px; }
+.pd-sk-desc { font-size: 10px; color: #a89ec9; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.pd-sk-bar { height: 4px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; margin-top: 2px; }
+.pd-sk-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #38bdf8, #facc15); }
+.guild-evo-card { display: flex; flex-direction: column; gap: 8px; }
+.guild-evo-banner { padding: 7px 9px; border-radius: 9px; background: rgba(250, 204, 21, 0.10); border: 1px solid rgba(250, 204, 21, 0.35); font-size: 11px; color: #fef08a; line-height: 1.4; }
+.guild-sk-list { display: flex; flex-direction: column; gap: 6px; }
+.guild-sk-row { background: rgba(14, 10, 24, 0.72); border: 1px solid rgba(255,255,255,0.10); border-radius: 9px; padding: 6px 8px; display: flex; flex-direction: column; gap: 4px; }
+.guild-sk-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11.5px; }
+.eq-class-relic-badge { display: inline-block; padding: 1px 6px; border-radius: 6px; font-size: 10px; font-weight: 800; background: linear-gradient(90deg, #7f1d1d, #b45309); color: #fef08a; border: 1px solid #f59e0b; }
+.eq-tradeoff-line { font-size: 10px; color: #fca5a5; font-weight: 700; margin-top: 2px; }
+
 </style>
 </head>
 <body>
@@ -1771,7 +1859,7 @@
           <div class="section-title" id="txtExpTitle">🗺️ 选择远征区域</div>
           <div class="c-sub" style="color:var(--muted)" id="txtExpSub">出征自动配发补给：火把×10 · 食物×8 · 绷带×3 · 解毒×3 · 圣水×2 · 铁铲×2 · 药草×2 · 柴火×1</div>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;"><select id="mapLengthSelect" class="q-select"><option value="3" selected>🏰 史诗深渊 (3层·36+房·约1H+)</option><option value="2">🗺️ 中型远征 (2层·24房·约35分)</option><option value="1">⚔️ 短途侦查 (1层·12房·约15分)</option></select><select id="mapDiffSelect" class="q-select"></select></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;"><select id="mapLengthSelect" class="q-select"><option value="1" selected>⚔️ 短途侦查 (1层·12房·约15分)</option><option value="2">🗺️ 中型远征 (2层·24房·约35分)</option><option value="3">🏰 史诗深渊 (3层·36+房·约1H+)</option></select><select id="mapDiffSelect" class="q-select"></select></div>
       </div>
       <div class="q-grid q-regions" id="regionMapGrid"></div>
     </section>
@@ -1940,6 +2028,8 @@
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
       <span class="res-pill">🪙 <b id="eqScreenGold">1200</b></span>
       <span class="res-pill">⚒️ <b id="eqScreenOre">36</b></span>
+      <span class="res-pill" title="传家宝（用于套装/圣物打造与公会进阶）">🏺 <b id="eqScreenHeirlooms">14</b></span>
+      <span class="res-pill" title="首领印记（击杀区域首领掉落，用于锻造职业专属先祖圣物）">💎 <b id="eqScreenBossRelics">0</b></span>
       <button class="q-btn q-btn-gold" id="btnEqInspectSkills">📖 技能与被动</button>
       <button class="q-btn q-btn-mint" id="btnEqAutoWear">⚡ 一键穿满10格</button>
       <button class="q-btn" id="btnEqUnequipAll">🧹 全部卸下</button>
@@ -1960,20 +2050,30 @@
           <div class="pd-stat-grid" id="pdHeroStatGrid"></div>
           <div class="pd-res-grid" id="pdHeroResGrid"></div>
           <div class="pd-forge-bar" id="pdForgeBar">
-            <div style="font-size:11px;font-weight:800;color:var(--gold-hi)" id="pdForgeSlotTitle">⚒️ 点击左右任意装备槽位进行 +0→+5 强化或定向锻造</div>
+            <div style="font-size:11px;font-weight:800;color:var(--gold-hi)" id="pdForgeSlotTitle">⚒️ 点击左右任意装备槽位进行强化 / 洗练 / 铭文附魔 / 定向锻造</div>
             <div class="pd-forge-row">
               <button class="q-btn q-btn-gold" id="btnForgeEnhance">🔨 强化选中槽位</button>
               <select id="eqCraftSetSelect" class="q-select" style="font-size:11px;padding:4px 6px;" title="选择定向打造的套装"><option value="auto">🎲 随机区域套装</option></select>
-            <button class="q-btn q-btn-mint" id="btnForgeCraft">⚒️ 定向锻造装备 (120🪙+6⚒️)</button>
+              <button class="q-btn q-btn-mint" id="btnForgeCraft">⚒️ 定向锻造装备 (120🪙+6⚒️)</button>
             </div>
+            <div class="pd-forge-row" style="margin-top:5px;">
+              <button class="q-btn" id="btnForgeReforge" title="重铸打造装备的副词条组合">🎲 词条洗练 (70🪙+4⚒️)</button>
+              <select id="eqRuneSelect" class="q-select" style="font-size:11px;padding:4px 6px;" title="选择要刻录的元素/战术铭文"></select>
+              <button class="q-btn q-btn-coral" id="btnForgeEnchant" title="为打造装备刻录专属铭文">✨ 铭文附魔 (110🪙+6⚒️)</button>
+            </div>
+            <div class="pd-forge-row" style="margin-top:5px;">
+              <button class="q-btn q-btn-gold" id="btnForgeClassRelic" style="flex:1;background:linear-gradient(90deg,#7c2d12,#b45309);color:#fef08a;border-color:#f59e0b;" title="消耗首领印记打造当前英雄专属2件套先祖圣物（含暗黑地牢式高风险高收益词条）">👑 锻造职业专属圣物 (320🪙+18⚒️+4🏺+1💎 · 需铁匠Lv.2)</button>
+            </div>
+            <div class="pd-forge-hint" id="pdForgeMilestoneHint">💡 打造装备升至 +3 / +5 时自动激活里程碑特效，并可洗练词条与刻录 8 种战术铭文。</div>
           </div>
         </div>
         <div class="pd-col" id="pdRightSlots"></div>
       </div>
       <div class="story-card dark-card" style="padding:10px 12px;">
-        <div style="font-size:12px;font-weight:800;color:var(--gold-hi);margin-bottom:4px;">✨ 已激活套装效果（2 / 4 / 6 / 8 件套）</div>
+        <div style="font-size:12px;font-weight:800;color:var(--gold-hi);margin-bottom:4px;">✨ 已激活套装效果（职业专属 2 件套 · 区域 2 / 4 / 6 / 8 件套）</div>
         <div id="pdActiveSets" style="font-size:11.5px;color:#e4dcf7;line-height:1.5;"></div>
       </div>
+      <div class="story-card dark-card pd-skill-strip" id="pdHeroSkillStrip"></div>
     </div>
 
     <div class="eq-right-pane">
@@ -2021,6 +2121,7 @@
 <script src="dd_rpg/dd_reactions.js"></script>
 <script src="dd_rpg/dd_heroes_db.js"></script>
 <script src="dd_rpg/dd_equipment_db.js"></script>
+<script src="dd_rpg/dd_skill_evolution.js"></script>
 <script src="dd_rpg/dd_dd_systems.js"></script>
 <script src="dd_rpg/dd_monsters_db.js"></script>
 <script src="dd_rpg/dd_combat_engine.js"></script>
@@ -2194,7 +2295,7 @@
     { id: 'firewood',  icon: '🪵', zh: '柴火',   en: 'Firewood',  descZh: '房间12点扎营休整',  descEn: '12-Pt Camp Respite' },
   ];
 
-  const SKILL_ELEMENT_ICON = { fire: '🔥', ice: '❄️', thunder: '⚡', water: '💧', wind: '🌪️', nature: '🌿', light: '✨', dark: '🌑' };
+  const SKILL_ELEMENT_ICON = { burn: '🔥', fire: '🔥', freeze: '❄️', ice: '❄️', shock: '⚡', thunder: '⚡', poison: '☠️', bleed: '🩸', sunder: '🔨', void: '🌀', curse: '🔮', water: '💧', wind: '🌪️', nature: '🌿', light: '✨', dark: '🌑' };
 
   function rollStagecoachBatch(count) {
     const pool = [...DD_HEROES];
@@ -2238,7 +2339,7 @@
     const vault = [];
     for (let i = 0; i < 6; i++) vault.push(DD_EQUIP_BY_REGION.northern_frost[i].id);
     for (let i = 0; i < 6; i++) vault.push(DD_EQUIP_BY_REGION.celtic_mists[i + 20].id);
-    return { saveId: 'dd_init_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8), saveSeq: 0, gold: 1200, forgeOre: 36, heirlooms: 14, torches: 12, nextUid: 10, week: 1, lang: 'zh', facilities: { blacksmith: 1, guild: 1, sanitarium: 1, stagecoach: 1 }, craftedItems: [], bonds: {}, restingUids: [], graveyard: [], pendingResurrection: null, stagecoach: rollStagecoachBatch(5), roster, partyUids: roster.map(r => r.uid), vault, exp: null };
+    return { saveId: 'dd_init_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8), saveSeq: 0, gold: 1200, forgeOre: 36, heirlooms: 14, bossRelics: 0, torches: 12, nextUid: 10, week: 1, lang: 'zh', facilities: { blacksmith: 1, guild: 1, sanitarium: 1, stagecoach: 1 }, craftedItems: [], bonds: {}, restingUids: [], graveyard: [], pendingResurrection: null, stagecoach: rollStagecoachBatch(5), roster, partyUids: roster.map(r => r.uid), vault, exp: null };
   }
 
   let G = loadSave();
@@ -2393,7 +2494,7 @@
     srcf.value = prevSrc;
 
     const df = document.getElementById('mapDiffSelect');
-    const prevD = df.value || 'veteran';
+    const prevD = df.value || 'apprentice';
     df.innerHTML = Object.entries(t.diffs).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
     df.value = prevD;
 
@@ -2504,6 +2605,8 @@
     if (!Array.isArray(h.unlockedPaths) || !h.unlockedPaths.includes('wanderer')) { h.unlockedPaths = ['wanderer']; migrated = true; }
     if (!Array.isArray(h.memories)) { h.memories = []; migrated = true; }
     if (typeof h.memorySlots !== 'number') { h.memorySlots = 0; migrated = true; }
+    if (!h.skillUseCounts || typeof h.skillUseCounts !== 'object') { h.skillUseCounts = {}; migrated = true; }
+    if (!h.skillEvolution || typeof h.skillEvolution !== 'object') { h.skillEvolution = { stage: 0, s1Idx: null, s2Idx: null }; migrated = true; }
     return migrated;
   }
   function expNeededForLevel(lv) {
@@ -2532,6 +2635,7 @@
   let anyMigrated = false;
   if (typeof G.forgeOre !== 'number') { G.forgeOre = 36; anyMigrated = true; }
   if (typeof G.heirlooms !== 'number') { G.heirlooms = 14; anyMigrated = true; }
+  if (typeof G.bossRelics !== 'number') { G.bossRelics = 0; anyMigrated = true; }
   if (!G.facilities || typeof G.facilities !== 'object') { G.facilities = { blacksmith: 1, guild: 1, sanitarium: 1, stagecoach: 1 }; anyMigrated = true; }
   if (!Array.isArray(G.craftedItems)) { G.craftedItems = []; anyMigrated = true; }
   if (!G.bonds || typeof G.bonds !== 'object') { G.bonds = {}; anyMigrated = true; }
@@ -2596,7 +2700,12 @@
   function equipItemIntoSlot(hero, vaultIdx, targetSlotId) {
     const eqId = G.vault[vaultIdx];
     const it = DD_EQUIP_BY_ID[eqId];
-    if (!it || !canEquipInSlot(it, targetSlotId)) return;
+    if (!it) return;
+    if (it.heroRestrict && hero && it.heroRestrict !== hero.id) {
+      showBanner(`🔒 【${it.name}】为【${it.heroRestrictZh || it.heroRestrict}】职业专属圣物，当前英雄无法穿戴！`, true);
+      return;
+    }
+    if (!canEquipInSlot(it, targetSlotId, hero ? hero.id : null)) return;
     ensureHeroRpgFields(hero);
     G.vault.splice(vaultIdx, 1);
     if (hero.equipment[targetSlotId]) G.vault.push(hero.equipment[targetSlotId]);
@@ -2647,7 +2756,10 @@
   }
   function getCraftCost() {
     const bLv = (G.facilities && G.facilities.blacksmith) || 1;
-    return { gold: 120 + (bLv - 1) * 45, ore: 6 + (bLv - 1) * 3 };
+    return { gold: 240 + (bLv - 1) * 55, ore: 14 + (bLv - 1) * 4, heirlooms: 2 };
+  }
+  function getClassRelicCraftCost() {
+    return { gold: 320, ore: 18, heirlooms: 4, bossRelics: 1, reqBsLv: 2 };
   }
 
   function enhanceSelectedSlot(hero) {
@@ -2689,9 +2801,9 @@
 
   function craftGearForSelectedSlot(hero) {
     const cc = getCraftCost();
-    const goldCost = cc.gold, oreCost = cc.ore;
-    if (G.gold < goldCost || (G.forgeOre || 0) < oreCost) {
-      showBanner(`⚠️ 打造需要 ${goldCost}🪙 与 ${oreCost}⚒️ 精铁！`, true);
+    const goldCost = cc.gold, oreCost = cc.ore, hlCost = cc.heirlooms || 2;
+    if (G.gold < goldCost || (G.forgeOre || 0) < oreCost || (G.heirlooms || 0) < hlCost) {
+      showBanner(`⚠️ 打造套装装备需要 ${goldCost}🪙 + ${oreCost}⚒️ + ${hlCost}🏺 传家宝！`, true);
       return;
     }
     const slotId = (eqSelectedSlotId && DD_SLOT_BY_ID[eqSelectedSlotId]) ? eqSelectedSlotId : 'weapon_l';
@@ -2707,31 +2819,139 @@
     if (!crafted) return;
     G.gold -= goldCost;
     G.forgeOre -= oreCost;
+    G.heirlooms = (G.heirlooms || 0) - hlCost;
     if (!Array.isArray(G.craftedItems)) G.craftedItems = [];
     G.craftedItems.push(crafted);
     G.vault.unshift(crafted.id);
     eqCatFilter = DD_SLOT_BY_ID[slotId].category;
-    showBanner(`⚒️ 城镇Q版打造成功！【${crafted.name}】已入库（专属套装+可强化）！`);
+    showBanner(`⚒️ 区域套装锻造成功！【${crafted.name}】已入库（部位特色词条+套装共鸣）！`);
+    persist();
+    renderEquipScreen();
+  }
+
+  function craftClassRelicForHero(hero) {
+    if (!hero || typeof craftClassRelicEquipment !== 'function' || typeof DD_CLASS_RELIC_BY_HERO === 'undefined') return;
+    const cs = DD_CLASS_RELIC_BY_HERO[hero.id];
+    if (!cs) { showBanner('⚠️ 未找到该英雄的职业圣物图谱！', true); return; }
+    const bLv = (G.facilities && G.facilities.blacksmith) || 1;
+    const cost = getClassRelicCraftCost();
+    if (bLv < cost.reqBsLv) {
+      showBanner(`🔒 锻造职业专属先祖圣物需将城镇「铁匠铺」升级至 Lv.${cost.reqBsLv}！`, true);
+      return;
+    }
+    if (G.gold < cost.gold || (G.forgeOre || 0) < cost.ore || (G.heirlooms || 0) < cost.heirlooms || (G.bossRelics || 0) < cost.bossRelics) {
+      showBanner(`⚠️ 需要 ${cost.gold}🪙 + ${cost.ore}⚒️ + ${cost.heirlooms}🏺 + ${cost.bossRelics}💎 首领印记（讨伐区域首领掉落）！`, true);
+      return;
+    }
+    // Smartly pick whichever of the 2 class pieces the hero doesn't own yet
+    const ownedSlots = new Set();
+    Object.values(hero.equipment || {}).forEach(eid => {
+      const it = DD_EQUIP_BY_ID[eid];
+      if (it && it.isClassRelic && it.heroRestrict === hero.id) ownedSlots.add(it.slot);
+    });
+    (G.vault || []).forEach(eid => {
+      const it = DD_EQUIP_BY_ID[eid];
+      if (it && it.isClassRelic && it.heroRestrict === hero.id) ownedSlots.add(it.slot);
+    });
+    let targetSlot = 'acc_c';
+    if (eqSelectedSlotId === 'acc_c' || eqSelectedSlotId === cs.sigSlot) targetSlot = eqSelectedSlotId;
+    else if (ownedSlots.has('acc_c') && !ownedSlots.has(cs.sigSlot)) targetSlot = cs.sigSlot;
+    const crafted = craftClassRelicEquipment({ heroId: hero.id, slotId: targetSlot, blacksmithLv: bLv });
+    if (!crafted) return;
+    G.gold -= cost.gold;
+    G.forgeOre -= cost.ore;
+    G.heirlooms -= cost.heirlooms;
+    G.bossRelics -= cost.bossRelics;
+    if (!Array.isArray(G.craftedItems)) G.craftedItems = [];
+    G.craftedItems.push(crafted);
+    G.vault.unshift(crafted.id);
+    eqCatFilter = 'all';
+    showBanner(`👑 先祖职业圣物锻造成功！【${crafted.name}】（${cs.zh} 2件套组件）已入库！`);
+    persist();
+    renderEquipScreen();
+  }
+
+  function getEffectiveItemStats(it, enhanceMap) {
+    if (!it || !it.stats) return {};
+    const out = {};
+    const enh = it.isCrafted ? Math.min(5, Math.max(0, Number(it.enhanceLv != null ? it.enhanceLv : ((enhanceMap && enhanceMap[it.id]) || 0)))) : 0;
+    const mult = 1 + enh * 0.11;
+    Object.entries(it.stats).forEach(([k, v]) => {
+      out[k] = Math.round(v * mult);
+    });
+    if (it.isCrafted && enh >= 3 && typeof getEnhanceMilestoneBonus === 'function') {
+      const ms = getEnhanceMilestoneBonus(it, enh);
+      Object.entries(ms).forEach(([k, v]) => { out[k] = (out[k] || 0) + v; });
+    }
+    if (it.isCrafted && it.runeId && typeof DD_RUNE_BY_ID !== 'undefined' && DD_RUNE_BY_ID[it.runeId]) {
+      Object.entries(DD_RUNE_BY_ID[it.runeId].stats || {}).forEach(([k, v]) => { out[k] = (out[k] || 0) + v; });
+    }
+    return out;
+  }
+
+  function reforgeSelectedSlot(hero) {
+    if (!hero || !eqSelectedSlotId) return;
+    const eqId = hero.equipment && hero.equipment[eqSelectedSlotId];
+    const eqIt = eqId ? DD_EQUIP_BY_ID[eqId] : null;
+    if (!eqIt || !eqIt.isCrafted) { showBanner('🚫 仅城镇打造装备支持词条洗练！', true); return; }
+    const goldCost = 70, oreCost = 4;
+    if (G.gold < goldCost || (G.forgeOre || 0) < oreCost) {
+      showBanner(`⚠️ 词条洗练需要 ${goldCost}🪙 与 ${oreCost}⚒️ 精铁！`, true);
+      return;
+    }
+    if (typeof reforgeCraftedEquipment !== 'function') return;
+    const bLv = (G.facilities && G.facilities.blacksmith) || 1;
+    const res = reforgeCraftedEquipment(eqIt, bLv);
+    if (!res) return;
+    G.gold -= goldCost;
+    G.forgeOre -= oreCost;
+    const idx = (G.craftedItems || []).findIndex(x => x.id === eqIt.id);
+    if (idx !== -1) G.craftedItems[idx] = eqIt;
+    showBanner(`🎲 洗练成功！【${eqIt.name}】词条已重铸（第 ${eqIt.reforgeCount} 次）！`);
+    persist();
+    renderEquipScreen();
+  }
+
+  function enchantSelectedSlot(hero) {
+    if (!hero || !eqSelectedSlotId) return;
+    const eqId = hero.equipment && hero.equipment[eqSelectedSlotId];
+    const eqIt = eqId ? DD_EQUIP_BY_ID[eqId] : null;
+    if (!eqIt || !eqIt.isCrafted) { showBanner('🚫 仅城镇打造装备支持铭文附魔！', true); return; }
+    const runeSel = document.getElementById('eqRuneSelect');
+    const runeId = runeSel && runeSel.value;
+    if (!runeId || typeof enchantCraftedEquipment !== 'function') return;
+    const goldCost = 110, oreCost = 6;
+    if (G.gold < goldCost || (G.forgeOre || 0) < oreCost) {
+      showBanner(`⚠️ 铭文附魔需要 ${goldCost}🪙 与 ${oreCost}⚒️ 精铁！`, true);
+      return;
+    }
+    const res = enchantCraftedEquipment(eqIt, runeId);
+    if (!res) return;
+    G.gold -= goldCost;
+    G.forgeOre -= oreCost;
+    const idx = (G.craftedItems || []).findIndex(x => x.id === eqIt.id);
+    if (idx !== -1) G.craftedItems[idx] = eqIt;
+    showBanner(`✨ 铭文刻录成功！【${eqIt.name}】获得【${res.icon} ${res.zh}】（${res.desc}）！`);
     persist();
     renderEquipScreen();
   }
 
   const HERO_EQUIP_THEMES = {
-    gpt_dragon:       { bg: 'assets/dd_eq_bg/eq_bg_dragon_flame.webp',   accent: '#ffd166', border: '#e07a16', glow: 'rgba(255,158,34,0.48)',  header: 'linear-gradient(180deg, rgba(64,26,12,0.92), rgba(32,12,8,0.94))',   panel: 'linear-gradient(180deg, rgba(46,18,10,0.78), rgba(22,9,6,0.88))',   slot: 'rgba(38,15,9,0.84)',   emblem: '🐉', zh: '龙焰圣殿 · 黄金锻炉',   en: 'Dragon Flame Sanctum' },
-    claude_flame:     { bg: 'assets/dd_eq_bg/eq_bg_dragon_flame.webp',   accent: '#ff9e6d', border: '#d9480f', glow: 'rgba(255,94,46,0.48)',   header: 'linear-gradient(180deg, rgba(68,22,16,0.92), rgba(34,11,10,0.94))',  panel: 'linear-gradient(180deg, rgba(48,16,12,0.78), rgba(24,8,8,0.88))',   slot: 'rgba(40,14,11,0.84)',  emblem: '🔥', zh: '烈焰炽天使 · 圣火祭坛', en: 'Seraphic Flame Altar' },
-    ds_whale:         { bg: 'assets/dd_eq_bg/eq_bg_abyss_sea.webp',      accent: '#7dd3fc', border: '#0284c7', glow: 'rgba(56,189,248,0.48)',  header: 'linear-gradient(180deg, rgba(10,36,64,0.92), rgba(7,20,38,0.94))',   panel: 'linear-gradient(180deg, rgba(8,28,52,0.78), rgba(5,16,32,0.88))',   slot: 'rgba(7,24,44,0.84)',   emblem: '🐋', zh: '深海星渊 · 潮汐圣堂',   en: 'Abyssal Tide Cathedral' },
-    minimax_conch:    { bg: 'assets/dd_eq_bg/eq_bg_abyss_sea.webp',      accent: '#5eead4', border: '#0d9488', glow: 'rgba(45,212,191,0.48)',  header: 'linear-gradient(180deg, rgba(10,46,48,0.92), rgba(6,26,28,0.94))',   panel: 'linear-gradient(180deg, rgba(8,36,38,0.78), rgba(5,20,24,0.88))',   slot: 'rgba(7,30,34,0.84)',   emblem: '🐚', zh: '潮音秘境 · 珊瑚回廊',   en: 'Coral Echo Sanctuary' },
-    kimi_moon:        { bg: 'assets/dd_eq_bg/eq_bg_star_moon.webp',      accent: '#d8b4fe', border: '#9333ea', glow: 'rgba(192,132,252,0.48)', header: 'linear-gradient(180deg, rgba(42,20,72,0.92), rgba(22,12,42,0.94))',  panel: 'linear-gradient(180deg, rgba(32,16,58,0.78), rgba(16,9,32,0.88))',  slot: 'rgba(26,14,48,0.84)',  emblem: '🌙', zh: '银月观星台 · 秘法回廊', en: 'Silver Moon Observatory' },
-    qwen_summon:      { bg: 'assets/dd_eq_bg/eq_bg_star_moon.webp',      accent: '#a5b4fc', border: '#4f46e5', glow: 'rgba(129,140,248,0.48)', header: 'linear-gradient(180deg, rgba(24,26,76,0.92), rgba(14,14,46,0.94))',  panel: 'linear-gradient(180deg, rgba(18,20,60,0.78), rgba(10,12,36,0.88))', slot: 'rgba(16,18,50,0.84)',  emblem: '✨', zh: '星界召唤殿 · 符文星图', en: 'Astral Summoner Spire' },
-    gemini_cat:       { bg: 'assets/dd_eq_bg/eq_bg_star_moon.webp',      accent: '#f9a8d4', border: '#db2777', glow: 'rgba(244,114,182,0.48)', header: 'linear-gradient(180deg, rgba(58,18,56,0.92), rgba(30,10,34,0.94))',  panel: 'linear-gradient(180deg, rgba(44,14,44,0.78), rgba(22,8,26,0.88))',  slot: 'rgba(36,12,38,0.84)',  emblem: '🔮', zh: '双子星穹 · 幻彩星台',   en: 'Twin-Star Prism Dais' },
-    grok_vamp:        { bg: 'assets/dd_eq_bg/eq_bg_crimson_gothic.webp', accent: '#fda4af', border: '#be123c', glow: 'rgba(244,63,94,0.50)',   header: 'linear-gradient(180deg, rgba(56,12,24,0.92), rgba(28,7,14,0.94))',   panel: 'linear-gradient(180deg, rgba(42,10,18,0.78), rgba(20,5,10,0.88))',  slot: 'rgba(34,8,16,0.84)',   emblem: '🦇', zh: '猩红古堡 · 永夜血厅',   en: 'Crimson Manor Hall' },
-    mimo_jester:      { bg: 'assets/dd_eq_bg/eq_bg_crimson_gothic.webp', accent: '#fb7185', border: '#9f1239', glow: 'rgba(251,113,133,0.50)', header: 'linear-gradient(180deg, rgba(52,14,32,0.92), rgba(26,8,18,0.94))',   panel: 'linear-gradient(180deg, rgba(38,10,24,0.78), rgba(18,6,14,0.88))',  slot: 'rgba(32,9,20,0.84)',   emblem: '🎭', zh: '暗夜剧场 · 绯红帷幕',   en: 'Nocturne Velvet Stage' },
-    sd_seed:          { bg: 'assets/dd_eq_bg/eq_bg_emerald_wild.webp',   accent: '#86efac', border: '#16a34a', glow: 'rgba(74,222,128,0.46)',  header: 'linear-gradient(180deg, rgba(12,48,26,0.92), rgba(7,26,16,0.94))',   panel: 'linear-gradient(180deg, rgba(10,36,20,0.78), rgba(6,20,12,0.88))',  slot: 'rgba(8,30,18,0.84)',   emblem: '🌿', zh: '翡翠灵林 · 万物之根',   en: 'Emerald World-Root Glade' },
-    llama_alpaca:     { bg: 'assets/dd_eq_bg/eq_bg_emerald_wild.webp',   accent: '#bef264', border: '#65a30d', glow: 'rgba(163,230,53,0.46)',  header: 'linear-gradient(180deg, rgba(28,48,14,0.92), rgba(16,28,8,0.94))',   panel: 'linear-gradient(180deg, rgba(22,36,12,0.78), rgba(12,20,7,0.88))',  slot: 'rgba(18,30,10,0.84)',  emblem: '🦙', zh: '荒野符文林 · 游侠营地', en: 'Wild Runic Ranger Camp' },
-    longcat_hunter:   { bg: 'assets/dd_eq_bg/eq_bg_emerald_wild.webp',   accent: '#6ee7b7', border: '#059669', glow: 'rgba(52,211,153,0.46)',  header: 'linear-gradient(180deg, rgba(10,46,36,0.92), rgba(6,26,22,0.94))',   panel: 'linear-gradient(180deg, rgba(8,36,28,0.78), rgba(5,20,16,0.88))',   slot: 'rgba(7,30,24,0.84)',   emblem: '🏹', zh: '幽林猎手祭坛 · 月影古树', en: 'Moonshadow Hunter Altar' },
-    wenxin_antique:   { bg: 'assets/dd_eq_bg/eq_bg_imperial_gold.webp',  accent: '#fde68a', border: '#b45309', glow: 'rgba(251,191,36,0.48)',  header: 'linear-gradient(180deg, rgba(58,34,12,0.92), rgba(30,18,7,0.94))',   panel: 'linear-gradient(180deg, rgba(44,26,10,0.78), rgba(22,13,6,0.88))',  slot: 'rgba(36,21,8,0.84)',   emblem: '🏮', zh: '鎏金藏书阁 · 丹青古殿', en: 'Gilded Imperial Pavilion' },
-    glm_fox:          { bg: 'assets/dd_eq_bg/eq_bg_imperial_gold.webp',  accent: '#fdba74', border: '#c2410c', glow: 'rgba(251,146,60,0.48)',  header: 'linear-gradient(180deg, rgba(64,28,14,0.92), rgba(34,14,8,0.94))',   panel: 'linear-gradient(180deg, rgba(48,20,10,0.78), rgba(24,10,6,0.88))',  slot: 'rgba(38,16,9,0.84)',   emblem: '🦊', zh: '朱灯狐影阁 · 幻火回廊', en: 'Lantern Fox Courtyard' },
-    mistral_baguette: { bg: 'assets/dd_eq_bg/eq_bg_european_hearth.webp',  accent: '#fef08a', border: '#a16207', glow: 'rgba(250,204,21,0.48)',  header: 'linear-gradient(180deg, rgba(54,38,14,0.92), rgba(28,20,8,0.94))',   panel: 'linear-gradient(180deg, rgba(40,28,11,0.78), rgba(20,14,6,0.88))',  slot: 'rgba(34,24,10,0.84)',  emblem: '🥖', zh: '鎏金骑士庭院 · 烘炉圣堂', en: 'Gilded Hearth Courtyard' }
+    gpt_dragon:       { bg: 'assets/dd_eq_bg/eq_bg_gpt_dragon.webp',     accent: '#ffd166', border: '#e07a16', glow: 'rgba(255,158,34,0.48)',  header: 'linear-gradient(180deg, rgba(64,26,12,0.92), rgba(32,12,8,0.94))',   panel: 'linear-gradient(180deg, rgba(46,18,10,0.78), rgba(22,9,6,0.88))',   slot: 'rgba(38,15,9,0.84)',   emblem: '🐉', zh: '龙焰圣殿 · 黄金锻炉',   en: 'Dragon Flame Sanctum' },
+    claude_flame:     { bg: 'assets/dd_eq_bg/eq_bg_claude_sunflower.webp', accent: '#fde047', border: '#d97706', glow: 'rgba(250,204,21,0.48)',  header: 'linear-gradient(180deg, rgba(68,36,12,0.92), rgba(34,18,8,0.94))',  panel: 'linear-gradient(180deg, rgba(48,24,10,0.78), rgba(24,12,6,0.88))',   slot: 'rgba(40,20,9,0.84)',   emblem: '🌻', zh: '辉阳向日葵圣堂 · 金焰礼坛', en: 'Sunlit Sunflower Sanctum' },
+    ds_whale:         { bg: 'assets/dd_eq_bg/eq_bg_ds_whale.webp',        accent: '#7dd3fc', border: '#0284c7', glow: 'rgba(56,189,248,0.48)',  header: 'linear-gradient(180deg, rgba(10,36,64,0.92), rgba(7,20,38,0.94))',   panel: 'linear-gradient(180deg, rgba(8,28,52,0.78), rgba(5,16,32,0.88))',   slot: 'rgba(7,24,44,0.84)',   emblem: '🐋', zh: '深海星渊 · 潮汐圣堂',   en: 'Abyssal Tide Cathedral' },
+    minimax_conch:    { bg: 'assets/dd_eq_bg/eq_bg_minimax_coral.webp',    accent: '#5eead4', border: '#0d9488', glow: 'rgba(45,212,191,0.48)',  header: 'linear-gradient(180deg, rgba(10,46,48,0.92), rgba(6,26,28,0.94))',   panel: 'linear-gradient(180deg, rgba(8,36,38,0.78), rgba(5,20,24,0.88))',   slot: 'rgba(7,30,34,0.84)',   emblem: '🐚', zh: '珊瑚海螺秘境 · 潮音回廊', en: 'Coral Echo Sanctuary' },
+    kimi_moon:        { bg: 'assets/dd_eq_bg/eq_bg_kimi_moon.webp',        accent: '#d8b4fe', border: '#9333ea', glow: 'rgba(192,132,252,0.48)', header: 'linear-gradient(180deg, rgba(42,20,72,0.92), rgba(22,12,42,0.94))',  panel: 'linear-gradient(180deg, rgba(32,16,58,0.78), rgba(16,9,32,0.88))',  slot: 'rgba(26,14,48,0.84)',  emblem: '🌙', zh: '银月观星台 · 秘法回廊', en: 'Silver Moon Observatory' },
+    qwen_summon:      { bg: 'assets/dd_eq_bg/eq_bg_qwen_astral.webp',      accent: '#a5b4fc', border: '#4f46e5', glow: 'rgba(129,140,248,0.48)', header: 'linear-gradient(180deg, rgba(24,26,76,0.92), rgba(14,14,46,0.94))',  panel: 'linear-gradient(180deg, rgba(18,20,60,0.78), rgba(10,12,36,0.88))', slot: 'rgba(16,18,50,0.84)',  emblem: '🛸', zh: '星穹蜂巢尖塔 · 矩阵星图', en: 'Astral Swarm Observatory' },
+    gemini_cat:       { bg: 'assets/dd_eq_bg/eq_bg_gemini_prism.webp',     accent: '#f9a8d4', border: '#db2777', glow: 'rgba(244,114,182,0.48)', header: 'linear-gradient(180deg, rgba(58,18,56,0.92), rgba(30,10,34,0.94))',  panel: 'linear-gradient(180deg, rgba(44,14,44,0.78), rgba(22,8,26,0.88))',  slot: 'rgba(36,12,38,0.84)',  emblem: '🔮', zh: '双子星棱殿 · 幻彩镜台', en: 'Twin-Star Prism Dais' },
+    grok_vamp:        { bg: 'assets/dd_eq_bg/eq_bg_grok_vamp.webp',   accent: '#fda4af', border: '#be123c', glow: 'rgba(244,63,94,0.50)',   header: 'linear-gradient(180deg, rgba(56,12,24,0.92), rgba(28,7,14,0.94))',   panel: 'linear-gradient(180deg, rgba(42,10,18,0.78), rgba(20,5,10,0.88))',  slot: 'rgba(34,8,16,0.84)',   emblem: '🦇', zh: '猩红古堡 · 永夜血厅',   en: 'Crimson Manor Hall' },
+    mimo_jester:      { bg: 'assets/dd_eq_bg/eq_bg_mimo_theater.webp',     accent: '#fb7185', border: '#9f1239', glow: 'rgba(251,113,133,0.50)', header: 'linear-gradient(180deg, rgba(52,14,32,0.92), rgba(26,8,18,0.94))',   panel: 'linear-gradient(180deg, rgba(38,10,24,0.78), rgba(18,6,14,0.88))',  slot: 'rgba(32,9,20,0.84)',   emblem: '🎭', zh: '天鹅绒暗夜剧场 · 绯红帷幕', en: 'Nocturne Velvet Stage' },
+    sd_seed:          { bg: 'assets/dd_eq_bg/eq_bg_sd_seed.webp',     accent: '#86efac', border: '#16a34a', glow: 'rgba(74,222,128,0.46)',  header: 'linear-gradient(180deg, rgba(12,48,26,0.92), rgba(7,26,16,0.94))',   panel: 'linear-gradient(180deg, rgba(10,36,20,0.78), rgba(6,20,12,0.88))',  slot: 'rgba(8,30,18,0.84)',   emblem: '🌿', zh: '翡翠灵林 · 万物之根',   en: 'Emerald World-Root Glade' },
+    llama_alpaca:     { bg: 'assets/dd_eq_bg/eq_bg_llama_meadow.webp',     accent: '#bef264', border: '#65a30d', glow: 'rgba(163,230,53,0.46)',  header: 'linear-gradient(180deg, rgba(28,48,14,0.92), rgba(16,28,8,0.94))',   panel: 'linear-gradient(180deg, rgba(22,36,12,0.78), rgba(12,20,7,0.88))',  slot: 'rgba(18,30,10,0.84)',  emblem: '🦙', zh: '卢恩星光草原 · 游侠牧场', en: 'Starlit Runic Meadow' },
+    longcat_hunter:   { bg: 'assets/dd_eq_bg/eq_bg_longcat_canopy.webp',   accent: '#6ee7b7', border: '#059669', glow: 'rgba(52,211,153,0.46)',  header: 'linear-gradient(180deg, rgba(10,46,36,0.92), rgba(6,26,22,0.94))',   panel: 'linear-gradient(180deg, rgba(8,36,28,0.78), rgba(5,20,16,0.88))',   slot: 'rgba(7,30,24,0.84)',   emblem: '🏹', zh: '苍月树冠猎坛 · 月影古林', en: 'Moonshadow Canopy Altar' },
+    wenxin_antique:   { bg: 'assets/dd_eq_bg/eq_bg_wenxin_antique.webp',    accent: '#fde68a', border: '#b45309', glow: 'rgba(251,191,36,0.48)',  header: 'linear-gradient(180deg, rgba(58,34,12,0.92), rgba(30,18,7,0.94))',   panel: 'linear-gradient(180deg, rgba(44,26,10,0.78), rgba(22,13,6,0.88))',  slot: 'rgba(36,21,8,0.84)',   emblem: '🏺', zh: '鎏金青花藏阁 · 丹青古殿', en: 'Gilded Porcelain Pavilion' },
+    glm_fox:          { bg: 'assets/dd_eq_bg/eq_bg_glm_lantern.webp',      accent: '#fdba74', border: '#c2410c', glow: 'rgba(251,146,60,0.48)',  header: 'linear-gradient(180deg, rgba(64,28,14,0.92), rgba(34,14,8,0.94))',   panel: 'linear-gradient(180deg, rgba(48,20,10,0.78), rgba(24,10,6,0.88))',  slot: 'rgba(38,16,9,0.84)',   emblem: '🦊', zh: '朱灯狐影竹院 · 幽火回廊', en: 'Foxfire Lantern Courtyard' },
+    mistral_baguette: { bg: 'assets/dd_eq_bg/eq_bg_mistral_baguette.webp',  accent: '#fef08a', border: '#a16207', glow: 'rgba(250,204,21,0.48)',  header: 'linear-gradient(180deg, rgba(54,38,14,0.92), rgba(28,20,8,0.94))',   panel: 'linear-gradient(180deg, rgba(40,28,11,0.78), rgba(20,14,6,0.88))',  slot: 'rgba(34,24,10,0.84)',  emblem: '🥖', zh: '鎏金骑士庭院 · 烘炉圣堂', en: 'Gilded Hearth Courtyard' }
   };
 
   function applyHeroEquipTheme(hero) {
@@ -2755,6 +2975,8 @@
     ensureHeroRpgFields(hero);
     document.getElementById('eqScreenGold').textContent = G.gold;
     document.getElementById('eqScreenOre').textContent = G.forgeOre || 0;
+    const eqHlEl = document.getElementById('eqScreenHeirlooms'); if (eqHlEl) eqHlEl.textContent = G.heirlooms || 0;
+    const eqBrEl = document.getElementById('eqScreenBossRelics'); if (eqBrEl) eqBrEl.textContent = G.bossRelics || 0;
 
     document.getElementById('eqHeroTabs').innerHTML = G.roster.map(h => {
       ensureHeroRpgFields(h);
@@ -2848,9 +3070,10 @@
         btnEnh.disabled = true;
         btnEnh.textContent = en ? '🚫 Crafted Gear Only' : '🚫 仅城镇打造装备可强化';
       } else {
+        const runeObj = (selIt.runeId && typeof DD_RUNE_BY_ID !== 'undefined') ? DD_RUNE_BY_ID[selIt.runeId] : null;
         slotTitleEl.textContent = en
-          ? `⚒️ Crafted [${selSlotObj.zh}]: ${selIt.name} (+${selEnh}/${maxEnh} · +${selEnh * 15}% stats · Mat:${matCnt})`
-          : `⚒️ Q版镇锻【${selSlotObj.zh}】${selIt.name}（+${selEnh}/+${maxEnh} · 属性+${selEnh * 15}% · 怪物素材 ${matCnt}件）`;
+          ? `⚒️ Crafted [${selSlotObj.zh}]: ${selIt.name} (+${selEnh}/${maxEnh} · +${selEnh * 11}% · Mat:${matCnt}${runeObj ? ' · ' + runeObj.icon + runeObj.zh : ''})`
+          : `⚒️ Q版镇锻【${selSlotObj.zh}】${selIt.name}（+${selEnh}/+${maxEnh} · 基础+${selEnh * 11}% · 素材${matCnt}件${runeObj ? ' · ' + runeObj.icon + runeObj.zh : ''}）`;
         btnEnh.disabled = selEnh >= maxEnh || G.gold < enhGold || matCnt < 1;
         btnEnh.textContent = selEnh >= maxEnh
           ? (selEnh >= 5 ? (en ? '✅ Forge MAX (+5)' : '✅ 已达满阶锻造 (+5)') : `⚒️ 需升级铁匠铺解锁 +${selEnh + 1}`)
@@ -2861,24 +3084,65 @@
       btnEnh.disabled = true;
       btnEnh.textContent = en ? '🔨 Equip Gear to Enhance' : '🔨 请先穿戴装备再强化';
     } else {
-      slotTitleEl.textContent = en ? '⚒️ Click any slot to enhance (+0→+5) or forge' : '⚒️ 点击左右任意装备槽位进行 +0→+5 强化或定向锻造';
+      slotTitleEl.textContent = en ? '⚒️ Click any slot to enhance (+0→+5) or forge' : '⚒️ 点击左右任意装备槽位进行强化 / 洗练 / 铭文附魔 / 定向锻造';
       btnEnh.disabled = true;
       btnEnh.textContent = en ? '🔨 Select a Slot' : '🔨 选择槽位强化';
     }
     const inDungeonEq = (eqReturnView === 'dungeon');
+    const btnReforge = document.getElementById('btnForgeReforge');
+    const btnEnchant = document.getElementById('btnForgeEnchant');
+    const runeSel = document.getElementById('eqRuneSelect');
+    const msHint = document.getElementById('pdForgeMilestoneHint');
+    if (runeSel && !runeSel.options.length && typeof DD_FORGE_RUNES !== 'undefined') {
+      runeSel.innerHTML = DD_FORGE_RUNES.map(r => `<option value="${r.id}">${r.icon} ${r.zh} (${r.desc})</option>`).join('');
+    }
+    if (selIt && selIt.isCrafted && selIt.runeId && runeSel) runeSel.value = selIt.runeId;
+    const canModifyCrafted = !inDungeonEq && Boolean(selIt && selIt.isCrafted);
+    if (btnReforge) {
+      btnReforge.disabled = !canModifyCrafted || G.gold < 70 || (G.forgeOre || 0) < 4;
+      btnReforge.textContent = inDungeonEq ? '🏰 城镇洗练' : `🎲 词条洗练 (70🪙+4⚒️)`;
+    }
+    if (btnEnchant) {
+      btnEnchant.disabled = !canModifyCrafted || G.gold < 110 || (G.forgeOre || 0) < 6;
+      btnEnchant.textContent = inDungeonEq ? '🏰 城镇附魔' : `✨ 铭文附魔 (110🪙+6⚒️)`;
+    }
+    if (msHint) {
+      if (selIt && selIt.isCrafted) {
+        const msDesc = (typeof getEnhanceMilestoneDesc === 'function') ? getEnhanceMilestoneDesc(selIt, selEnh) : '';
+        const rObj = (selIt.runeId && typeof DD_RUNE_BY_ID !== 'undefined') ? DD_RUNE_BY_ID[selIt.runeId] : null;
+        msHint.innerHTML = `${msDesc ? `🌟 <b>里程碑：</b>${msDesc}` : '💡 强化至 <b>+3 / +5</b> 解锁部位专属里程碑特效'}${rObj ? ` &nbsp;|&nbsp; <span class="eq-rune-badge">${rObj.icon} ${rObj.zh}</span> ${rObj.desc}` : ' &nbsp;|&nbsp; 未刻录铭文'}`;
+      } else {
+        msHint.textContent = '💡 城镇打造装备支持 +3/+5 里程碑特效、副词条洗练与 8 种战术铭文刻录。';
+      }
+    }
+    const btnClsRelic = document.getElementById('btnForgeClassRelic');
+    const ccNow = getCraftCost();
+    const rcNow = getClassRelicCraftCost();
+    const bsLvNow = (G.facilities && G.facilities.blacksmith) || 1;
     if (inDungeonEq) {
       btnEnh.disabled = true;
       btnEnh.textContent = '🏰 需返回城镇铁匠铺强化';
       btnCraft.disabled = true;
       btnCraft.textContent = '🏰 需返回城镇铁匠铺打造';
+      if (btnClsRelic) { btnClsRelic.disabled = true; btnClsRelic.textContent = '🏰 需返回城镇铁匠铺锻造职业圣物'; }
     } else {
-      btnCraft.disabled = G.gold < 120 || (G.forgeOre || 0) < 6;
+      btnCraft.disabled = G.gold < ccNow.gold || (G.forgeOre || 0) < ccNow.ore || (G.heirlooms || 0) < (ccNow.heirlooms || 2);
       const craftLabel = selSlotObj ? selSlotObj.zh : '武器';
-      btnCraft.textContent = en ? `⚒️ Forge [${craftLabel}] (120🪙+6⚒️)` : `⚒️ 定向锻造【${craftLabel}】(120🪙+6⚒️)`;
+      btnCraft.textContent = en
+        ? `⚒️ Forge [${craftLabel}] (${ccNow.gold}🪙+${ccNow.ore}⚒️+${ccNow.heirlooms}🏺)`
+        : `⚒️ 定向锻造【${craftLabel}】(${ccNow.gold}🪙+${ccNow.ore}⚒️+${ccNow.heirlooms}🏺)`;
+      if (btnClsRelic) {
+        const csInfo = (typeof DD_CLASS_RELIC_BY_HERO !== 'undefined') ? DD_CLASS_RELIC_BY_HERO[hero.id] : null;
+        btnClsRelic.disabled = bsLvNow < rcNow.reqBsLv || G.gold < rcNow.gold || (G.forgeOre || 0) < rcNow.ore || (G.heirlooms || 0) < rcNow.heirlooms || (G.bossRelics || 0) < rcNow.bossRelics;
+        btnClsRelic.textContent = bsLvNow < rcNow.reqBsLv
+          ? `🔒 锻造【${hero.zh_name}】职业圣物（需铁匠铺 Lv.${rcNow.reqBsLv}）`
+          : `👑 锻造【${csInfo ? csInfo.zh : hero.zh_name}】职业圣物 (${rcNow.gold}🪙+${rcNow.ore}⚒️+${rcNow.heirlooms}🏺+${rcNow.bossRelics}💎)`;
+      }
     }
 
-    const leftIds = ['hat', 'weapon_l', 'clothes', 'bracer', 'acc_l'];
-    const rightIds = ['weapon_r', 'pants', 'shoes', 'acc_r', 'acc_c'];
+    // Aligned L/R Weapons on Row 2 + Amulet (acc_c) elevated to Row 1!
+    const leftIds = ['hat', 'weapon_l', 'clothes', 'pants', 'acc_l'];
+    const rightIds = ['acc_c', 'weapon_r', 'bracer', 'shoes', 'acc_r'];
     function renderSlotBox(sid) {
       const sl = DD_SLOT_BY_ID[sid];
       const eqId = hero.equipment[sid];
@@ -2891,7 +3155,7 @@
           <div class="pd-slot-info">
             <div class="pd-slot-label">${sl.zh}</div>
             <div class="pd-slot-name">${it ? it.name : '（空槽位）'}</div>
-            <div class="pd-slot-sub">${it ? (it.isCrafted ? `<span class="eq-crafted-badge">Q版镇锻</span> ${it.setZh}` : `<span class="eq-drop-badge">怪物掉落</span> 无套装`) : sl.hint}</div>
+            <div class="pd-slot-sub">${it ? (it.isCrafted ? `<span class="eq-crafted-badge">Q版镇锻</span> ${(it.runeId && typeof DD_RUNE_BY_ID !== 'undefined' && DD_RUNE_BY_ID[it.runeId]) ? `<span class="eq-rune-badge">${DD_RUNE_BY_ID[it.runeId].icon}${DD_RUNE_BY_ID[it.runeId].zh}</span> ` : ''}${it.setZh}` : `<span class="eq-drop-badge">怪物掉落</span> 无套装`) : sl.hint}</div>
           </div>
           ${it ? `<button class="pd-unequip" data-pd-unequip="${sid}" title="卸下">✕</button>` : ''}
           ${(it && it.isCrafted && enh > 0) ? `<span class="pd-slot-enh">+${enh}</span>` : ''}
@@ -2919,8 +3183,41 @@
     });
 
     document.getElementById('pdActiveSets').innerHTML = b.activeSets.length
-      ? b.activeSets.map(s => `<div>🌟 <b style="color:var(--gold-hi)">${s.zh}（${s.count}件 · 已激活 ${s.tiers.join('/')} 件套）</b> — ${s.desc || ''}</div>`).join('')
-      : '尚未激活套装（仅城镇打造的【Q版镇锻】装备计入 2 / 4 / 6 / 8 件套装与强化加成；怪物掉落装备可作为强化素材）';
+      ? b.activeSets.map(s => `<div>${s.isClassSet ? '👑' : '🌟'} <b style="color:${s.isClassSet ? '#fde047' : 'var(--gold-hi)'}">${s.zh}（${s.count}件 · 已激活 ${s.tiers.join('/')} 件套）</b> — ${s.desc || ''}</div>`).join('')
+      : '尚未激活套装（区域【Q版镇锻】计入 2/4/6/8 件套；【先祖职业圣物】2件即激活专属职业质变）';
+
+    const skillStripEl = document.getElementById('pdHeroSkillStrip');
+    if (skillStripEl) {
+      const evoKit = (window.DDSkillEvolution && DDSkillEvolution.resolveHeroKit) ? DDSkillEvolution.resolveHeroKit(hero) : null;
+      const skillsToShow = (evoKit && evoKit.skills && evoKit.skills.length) ? evoKit.skills : (hero.skills || []);
+      const evoStage = evoKit ? evoKit.stage : 0;
+      const evoSpec = evoKit ? evoKit.spec : null;
+      const evoPassive = evoKit ? evoKit.passive : null;
+      const nextReq = evoStage === 0 ? 6 : 14;
+      const counts = hero.skillUseCounts || {};
+      skillStripEl.innerHTML = `
+        <div class="pd-skill-strip-head">
+          <div style="font-size:12px;font-weight:900;color:var(--gold-hi);">
+            ⚔️ 当前流派技能组 ${evoSpec ? `<span class="eq-class-relic-badge" style="margin-left:4px;">${evoSpec.stage === 2 ? '二阶终极' : '一阶流派'} · ${evoSpec.zh}</span>` : '<span style="color:#a89ec9;font-weight:600;font-size:11px;">（基础形态 · 战斗施放技能累积熟练度后可于冒险者工会二阶进阶）</span>'}
+          </div>
+          ${evoPassive ? `<div style="font-size:11px;color:#7ef5b8;font-weight:800;">✨ 流派被动【${evoPassive.zh}】：${evoPassive.desc}</div>` : ''}
+        </div>
+        <div class="pd-skill-cards">
+          ${skillsToShow.map(sk => {
+            const baseId = sk.baseId || sk.id;
+            const uses = Number(counts[baseId] || 0);
+            const pct = Math.min(100, Math.round((uses / nextReq) * 100));
+            const dmgTxt = (sk.dmgMax > 0) ? `${sk.dmgMin}-${sk.dmgMax}伤` : (sk.type === 'heal' ? '治疗' : '辅助');
+            const ranksTxt = `位${(sk.fromRanks || [1,2,3,4]).join('')}`;
+            return `<div class="pd-sk-card ${evoStage === 2 ? 'evo-s2' : (evoStage === 1 ? 'evo-s1' : '')}">
+              <div class="pd-sk-name" title="${sk.name}">${sk.name}</div>
+              <div class="pd-sk-meta"><span>${dmgTxt} · ${ranksTxt}</span><span style="color:#7dd3fc;">熟练 ${uses}/${nextReq}</span></div>
+              <div class="pd-sk-desc" title="${sk.desc || ''}">${sk.desc || ''}</div>
+              <div class="pd-sk-bar"><i style="width:${pct}%"></i></div>
+            </div>`;
+          }).join('')}
+        </div>`;
+    }
 
     const catBar = document.getElementById('eqCatFilterBar');
     catBar.innerHTML = `<button class="cat-pill ${eqCatFilter === 'all' ? 'active' : ''}" data-eq-cat="all">📦 全部部位</button>` +
@@ -2949,8 +3246,11 @@
     document.getElementById('eqVaultCountLabel').textContent = `筛选 ${filtered.length} / 仓库 ${G.vault.length} 件`;
 
     document.getElementById('eqVaultGrid').innerHTML = filtered.slice(0, 200).map(({ idx, it }) => {
+      const restrictedOut = Boolean(it.heroRestrict && it.heroRestrict !== hero.id);
       let btnsHtml = '';
-      if (it.category === 'weapon') {
+      if (restrictedOut) {
+        btnsHtml = `<button class="q-btn" disabled style="opacity:.75;">🔒 仅限【${it.heroRestrictZh || it.heroRestrict}】</button>`;
+      } else if (it.category === 'weapon') {
         btnsHtml = `<button class="q-btn q-btn-gold" data-wear="${idx}:weapon_l">左手</button><button class="q-btn q-btn-mint" data-wear="${idx}:weapon_r">右手</button>`;
       } else if (it.category === 'accessory') {
         btnsHtml = `<button class="q-btn q-btn-gold" data-wear="${idx}:acc_l">左饰</button><button class="q-btn q-btn-mint" data-wear="${idx}:acc_r">右饰</button><button class="q-btn" data-wear="${idx}:acc_c">奇物</button>`;
@@ -2968,24 +3268,33 @@
               <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px;">
                 <span class="eq-part-tag">${it.slotZh}·${it.subTypeZh || ''}</span>
                 <span class="tag t-${it.rarity}">${it.rarityZh}</span>
-                ${it.isCrafted ? `<span class="eq-crafted-badge">Q版镇锻${(it.enhanceLv || 0) > 0 ? ' +' + it.enhanceLv : ''}·套装</span>` : '<span class="eq-drop-badge">怪物掉落·强化素材</span>'}
+                ${it.isClassRelic ? `<span class="eq-class-relic-badge">👑 ${it.heroRestrictZh}专属${(it.enhanceLv || 0) > 0 ? ' +' + it.enhanceLv : ''}</span>` : (it.isCrafted ? `<span class="eq-crafted-badge">Q版镇锻${(it.enhanceLv || 0) > 0 ? ' +' + it.enhanceLv : ''}·套装</span>` : '<span class="eq-drop-badge">怪物掉落·强化素材</span>')}
               </div>
               <div style="font-size:10px;color:#b6add4;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.isCrafted ? `${it.setZh} · ${it.regionZh}` : `无套装 · ${it.regionZh}`}</div>
             </div>
           </div>
-          <div style="font-size:11px;color:#ffe599;font-weight:700;line-height:1.35;">${formatStatsZh(it.stats)}</div>
+          <div style="font-size:11px;color:#ffe599;font-weight:700;line-height:1.35;">${formatStatsZh(getEffectiveItemStats(it, hero.enhanceMap))}${(it.isCrafted && it.runeId && typeof DD_RUNE_BY_ID !== 'undefined' && DD_RUNE_BY_ID[it.runeId]) ? ` <span class="eq-rune-badge">${DD_RUNE_BY_ID[it.runeId].icon}${DD_RUNE_BY_ID[it.runeId].zh}</span>` : ''}${(it.isCrafted && (it.enhanceLv || 0) >= 3) ? ` <span class="eq-ms-badge">+${it.enhanceLv}里程碑</span>` : ''}</div>
+          ${it.tradeoffZh ? `<div class="eq-tradeoff-line">⚠️ ${it.tradeoffZh}</div>` : ''}
           ${(() => {
             const cmpSlot = (eqSelectedSlotId && canEquipInSlot(it, eqSelectedSlotId)) ? eqSelectedSlotId : getCompatibleSlots(it)[0];
             const curEq = cmpSlot && hero.equipment[cmpSlot] ? DD_EQUIP_BY_ID[hero.equipment[cmpSlot]] : null;
-            if (!curEq) return `<div style="font-size:10px;color:#7ef5b8;">✨ 对比 ${DD_SLOT_BY_ID[cmpSlot]?.zh || ''}：空槽可直接穿戴</div>`;
-            const keys = Array.from(new Set([...Object.keys(it.stats || {}), ...Object.keys(curEq.stats || {})]));
+            const effNew = getEffectiveItemStats(it, hero.enhanceMap);
+            let setHint = '';
+            if (it.isCrafted && it.setId) {
+              const curCnt = Object.entries(hero.equipment || {}).filter(([sl, eid]) => sl !== cmpSlot && eid && DD_EQUIP_BY_ID[eid] && DD_EQUIP_BY_ID[eid].isCrafted && DD_EQUIP_BY_ID[eid].setId === it.setId).length;
+              const nextCnt = curCnt + 1;
+              if (nextCnt === 2 || nextCnt === 4 || nextCnt === 6 || nextCnt === 8) setHint = ` <span style="color:#fde047;font-weight:800;">★凑齐${nextCnt}件套</span>`;
+            }
+            if (!curEq) return `<div style="font-size:10px;color:#7ef5b8;">✨ 对比 ${DD_SLOT_BY_ID[cmpSlot]?.zh || ''}：空槽可直接穿戴${setHint}</div>`;
+            const effCur = getEffectiveItemStats(curEq, hero.enhanceMap);
+            const keys = Array.from(new Set([...Object.keys(effNew), ...Object.keys(effCur)]));
             const diffs = keys.map(k => {
-              const d = (it.stats?.[k] || 0) - (curEq.stats?.[k] || 0);
+              const d = (effNew[k] || 0) - (effCur[k] || 0);
               if (!d) return '';
               const col = d > 0 ? '#7ef5b8' : '#ff8a8a';
               return `<span style="color:${col}">${STAT_ZH[k] || k}${d > 0 ? '▲+' + d : '▼' + d}</span>`;
             }).filter(Boolean);
-            return diffs.length ? `<div style="font-size:10px;color:#c2b8e0;">对比已穿(${DD_SLOT_BY_ID[cmpSlot]?.zh})：${diffs.join(' · ')}</div>` : `<div style="font-size:10px;color:#9d94bd;">对比已穿：属性持平</div>`;
+            return (diffs.length ? `<div style="font-size:10px;color:#c2b8e0;">对比已穿(${DD_SLOT_BY_ID[cmpSlot]?.zh})：${diffs.join(' · ')}${setHint}</div>` : `<div style="font-size:10px;color:#9d94bd;">对比已穿：属性持平${setHint}</div>`);
           })()}
           <div class="eq-equip-btns">${btnsHtml}</div>
         </div>`;
@@ -2998,9 +3307,12 @@
       };
     });
     const craftBtnEl = document.getElementById('btnForgeCraft');
-    if (craftBtnEl) {
+    if (craftBtnEl && !inDungeonEq) {
       const cc = getCraftCost();
-      craftBtnEl.textContent = isEn() ? `⚒️ Forge Slot (${cc.gold}🪙+${cc.ore}⚒️)` : `⚒️ 定向锻造装备 (${cc.gold}🪙+${cc.ore}⚒️)`;
+      const craftLabel = selSlotObj ? selSlotObj.zh : '武器';
+      craftBtnEl.textContent = isEn()
+        ? `⚒️ Forge [${craftLabel}] (${cc.gold}🪙+${cc.ore}⚒️+${cc.heirlooms}🏺)`
+        : `⚒️ 定向锻造【${craftLabel}】(${cc.gold}🪙+${cc.ore}⚒️+${cc.heirlooms}🏺)`;
     }
     document.getElementById('eqVaultGrid').querySelectorAll('[data-salvage]').forEach(btn => {
       btn.onclick = () => {
@@ -3053,7 +3365,7 @@
       let bestIdx = -1, bestVal = curScore;
       for (let i = 0; i < G.vault.length; i++) {
         const it = DD_EQUIP_BY_ID[G.vault[i]];
-        if (!canEquipInSlot(it, sl.id)) continue;
+        if (!canEquipInSlot(it, sl.id, hero.id)) continue;
         const val = (it.isCrafted ? 120 : 0) + ((it.enhanceLv || 0) * 18) + (rScore[it.rarity] || 0) + (it.isCrafted && it.setId && wornSets[it.setId] ? wornSets[it.setId] * 16 : 0);
         if (val > bestVal) { bestVal = val; bestIdx = i; }
       }
@@ -3081,6 +3393,10 @@
   };
   document.getElementById('btnForgeEnhance').onclick = () => enhanceSelectedSlot(G.roster.find(h => h.uid === eqSelectedHeroUid));
   document.getElementById('btnForgeCraft').onclick = () => craftGearForSelectedSlot(G.roster.find(h => h.uid === eqSelectedHeroUid));
+  document.getElementById('btnForgeReforge').onclick = () => reforgeSelectedSlot(G.roster.find(h => h.uid === eqSelectedHeroUid));
+  document.getElementById('btnForgeEnchant').onclick = () => enchantSelectedSlot(G.roster.find(h => h.uid === eqSelectedHeroUid));
+  const _btnClsRelic = document.getElementById('btnForgeClassRelic');
+  if (_btnClsRelic) _btnClsRelic.onclick = () => craftClassRelicForHero(G.roster.find(h => h.uid === eqSelectedHeroUid));
   document.getElementById('btnLangEquip').onclick = toggleLanguage;
   document.getElementById('btnDungeonEquip').onclick = () => {
     if (combat && combat.status === 'ongoing') { showBanner(isEn() ? '⚔️ Cannot swap gear during combat!' : '⚔️ 战斗中无法更换全身装备！请先结束当前战斗', true); return; }
@@ -3205,7 +3521,8 @@
     el.textContent = text;
     el.className = crimson ? 'show crimson' : 'show';
     if (bannerTimer) clearTimeout(bannerTimer);
-    bannerTimer = setTimeout(() => { el.className = ''; }, 2000);
+    const dur = Math.max(2200, Math.min(4800, 1200 + String(text || '').length * 65));
+    bannerTimer = setTimeout(() => { el.className = ''; }, dur);
   }
 
   // ===== HAMLET VIEWS =====
@@ -3276,35 +3593,101 @@
   function renderGuild() {
     const grid = document.getElementById('guildGrid'); if (!grid) return;
     const en = isEn();
+    const guildLv = (G.facilities && G.facilities.guild) || 1;
+    const guildDisc = Math.max(0.5, 1 - (guildLv - 1) * 0.10);
     grid.innerHTML = G.roster.map(h => {
       ensureHeroRpgFields(h);
-      const guildLv = (G.facilities && G.facilities.guild) || 1;
-      const guildDisc = Math.max(0.5, 1 - (guildLv - 1) * 0.10);
       const cost = Math.round((150 + (h.skillLv - 1) * 90) * guildDisc);
       const maxed = h.skillLv >= guildLv;
-      return `<div class="facility-card">
+      const evoKit = (window.DDSkillEvolution && DDSkillEvolution.resolveHeroKit) ? DDSkillEvolution.resolveHeroKit(h) : null;
+      const evos = (window.DDSkillEvolution && DDSkillEvolution.getAvailableEvolutions) ? DDSkillEvolution.getAvailableEvolutions(h, guildLv) : [];
+      const stage = evoKit ? evoKit.stage : 0;
+      const spec = evoKit ? evoKit.spec : null;
+      const passive = evoKit ? evoKit.passive : null;
+      const nextStageLabel = stage === 0 ? '一阶流派进阶（5分支）' : (stage === 1 ? '二阶终极蜕变（25流派）' : '已达二阶终极流派');
+      return `<div class="facility-card guild-evo-card">
         <div class="facility-head">
           <img src="${h.sprite}" alt="${h.zh_name}">
-          <div>
-            <div style="font-size:13.5px;font-weight:900;color:var(--gold-hi)">${h.zh_name}</div>
-            <div class="c-sub">${getResolveTitle(h.level)} · ${en ? 'Skill Tier' : '技能阶位'} Lv.${h.skillLv}/5</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:13.5px;font-weight:900;color:var(--gold-hi)">${h.zh_name} · ${stage === 2 ? '👑 二阶大师' : (stage === 1 ? '🌟 一阶流派' : '⚔️ 基础形态')}</div>
+            <div class="c-sub">${getResolveTitle(h.level)} · 技能阶位 Lv.${h.skillLv}/5 · 伤害+${(h.skillLv-1)*10}% · 精准+${(h.skillLv-1)*3}</div>
           </div>
+          <button class="q-btn q-btn-gold" style="padding:5px 9px;font-size:11px;" data-guild-up="${h.uid}" ${(maxed || G.gold < cost) ? 'disabled' : ''}>${h.skillLv >= 5 ? '✅满级' : (maxed ? `🔒公会Lv.${h.skillLv+1}` : `⬆️阶位(${cost}🪙)`)}</button>
         </div>
-        <div class="c-sub" style="color:#d2c8f0">${en ? `Skill DMG +${(h.skillLv-1)*10}% · ACC +${(h.skillLv-1)*3}` : `当前技能伤害 +${(h.skillLv-1)*10}% · 技能精准 +${(h.skillLv-1)*3}`}</div>
-        <div class="facility-btns">
-          <button class="q-btn q-btn-gold" data-guild-up="${h.uid}" ${(maxed || G.gold < cost) ? 'disabled' : ''}>${h.skillLv >= 5 ? (en ? '✅ MAX Lv.5' : '✅ 已达满级') : (maxed ? (en ? `🔒 Guild Lv.${h.skillLv+1}` : `🔒 需公会 Lv.${h.skillLv+1} 解锁`) : (en ? `⬆️ Upgrade Lv.${h.skillLv+1} (${cost}🪙)` : `⬆️ 研习 Lv.${h.skillLv+1} (${cost}🪙)`))}</button>
+        <div class="guild-evo-banner">
+          ${spec
+            ? `<b>当前流派：【${spec.zh}】</b>（全5技能已重构风格）<br>✨ <b>流派被动【${passive ? passive.zh : ''}】</b>：${passive ? passive.desc : ''}`
+            : `<b>📜 冒险者工会 · 技能熟练度二阶流派进阶</b><br>在战斗中频繁施放任意核心技能累积熟练度，达成条件后在此学习进阶：<b>一阶（5分支）→ 二阶（5×5=25种全套技能+专属被动）</b>。`}
         </div>
+        <div class="guild-sk-list">
+          ${evos.map(ev => {
+            const pSpec = ev.previewSpec;
+            const cGold = ev.cost.gold, cHl = ev.cost.heirlooms;
+            const canAfford = G.gold >= cGold && (G.heirlooms || 0) >= cHl;
+            const canLearn = ev.nextStage > 0 && ev.ready && canAfford;
+            let btnTxt = '✅ 已终极进阶';
+            if (ev.nextStage > 0) {
+              if (!ev.guildOk) btnTxt = `🔒 需公会 Lv.${ev.cost.guildLv}`;
+              else if (ev.uses < ev.reqUses) btnTxt = `施放 ${ev.uses}/${ev.reqUses} 次`;
+              else btnTxt = `✨ 习得${ev.nextStage === 1 ? '一阶' : '二阶'} (${cGold}🪙+${cHl}🏺)`;
+            }
+            return `<div class="guild-sk-row">
+              <div class="guild-sk-top">
+                <span style="font-weight:800;color:#ffe599;">${ev.skillName} <small style="color:#7dd3fc;">(${ev.uses}/${ev.reqUses})</small></span>
+                <button class="q-btn ${canLearn ? 'q-btn-mint' : ''}" style="padding:3px 8px;font-size:10.5px;" data-guild-evo="${h.uid}:${ev.idx}:${ev.nextStage}" ${canLearn ? '' : 'disabled'}>${btnTxt}</button>
+              </div>
+              <div style="font-size:10.5px;color:#c7bee6;">${ev.nextStage > 0 && pSpec ? `→ 进阶为【<b style="color:${pSpec.color || '#fde047'}">${pSpec.zh}</b>】· 被动「${pSpec.passive.zh}」(${pSpec.passive.desc})` : '已掌握终极流派，全5技能风格彻底蜕变'}</div>
+              <div class="pd-sk-bar"><i style="width:${ev.pct}%"></i></div>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="c-sub" style="color:#a89ec9;">当前阶段：${nextStageLabel} · 当前传家宝 ${G.heirlooms || 0}🏺 · 公会 Lv.${guildLv}/5</div>
       </div>`;
     }).join('');
+
     grid.querySelectorAll('[data-guild-up]').forEach(b => {
       b.onclick = () => {
         const h = G.roster.find(x => x.uid === b.dataset.guildUp);
-        const guildLv = (G.facilities && G.facilities.guild) || 1;
-        const guildDisc = Math.max(0.5, 1 - (guildLv - 1) * 0.10);
-        if (!h || h.skillLv >= guildLv) { showBanner(`📜 需升级城镇「英雄公会」至 Lv.${h.skillLv + 1} 解锁更高技能阶位！`, true); return; }
-        const cost = Math.round((150 + (h.skillLv - 1) * 90) * guildDisc);
+        const curGLv = (G.facilities && G.facilities.guild) || 1;
+        const gDisc = Math.max(0.5, 1 - (curGLv - 1) * 0.10);
+        if (!h || h.skillLv >= curGLv) { showBanner(`📜 需升级城镇「英雄公会」至 Lv.${h.skillLv + 1} 解锁更高技能阶位！`, true); return; }
+        const cost = Math.round((150 + (h.skillLv - 1) * 90) * gDisc);
         if (G.gold < cost) return;
         G.gold -= cost; h.skillLv++;
+        persist(); updateHamletHud(); renderGuild();
+      };
+    });
+
+    grid.querySelectorAll('[data-guild-evo]').forEach(b => {
+      b.onclick = () => {
+        if (!window.DDSkillEvolution) return;
+        const [uid, idxStr, stageStr] = b.dataset.guildEvo.split(':');
+        const idx = Number(idxStr), nextStage = Number(stageStr);
+        const h = G.roster.find(x => x.uid === uid);
+        if (!h) return;
+        ensureHeroRpgFields(h);
+        const curGLv = (G.facilities && G.facilities.guild) || 1;
+        const evos = DDSkillEvolution.getAvailableEvolutions(h, curGLv);
+        const ev = evos[idx];
+        if (!ev || ev.nextStage !== nextStage || !ev.ready) {
+          showBanner('⚠️ 技能熟练度或公会等级尚未达到进阶条件！', true);
+          return;
+        }
+        if (G.gold < ev.cost.gold || (G.heirlooms || 0) < ev.cost.heirlooms) {
+          showBanner(`⚠️ 需要 ${ev.cost.gold}🪙 + ${ev.cost.heirlooms}🏺 传家宝！`, true);
+          return;
+        }
+        G.gold -= ev.cost.gold;
+        G.heirlooms -= ev.cost.heirlooms;
+        if (nextStage === 1) {
+          h.skillEvolution = { stage: 1, s1Idx: idx, s2Idx: null };
+        } else {
+          h.skillEvolution = { stage: 2, s1Idx: h.skillEvolution.s1Idx, s2Idx: idx };
+        }
+        const kit = DDSkillEvolution.resolveHeroKit(h);
+        if (kit && kit.skills && kit.skills.length) h.skills = kit.skills;
+        h.hp = Math.min(getHeroMaxHp(h), h.hp);
+        showBanner(`👑 【${h.zh_name}】在冒险者工会完成${nextStage === 1 ? '一阶' : '二阶终极'}进阶！习得【${kit.spec.zh}】与流派被动「${kit.passive.zh}」，全部5个技能风格已重构！`);
         persist(); updateHamletHud(); renderGuild();
       };
     });
@@ -3730,16 +4113,16 @@
       const isResting = G.restingUids.includes(h.uid);
       const eqCnt = Object.values(h.equipment || {}).filter(Boolean).length;
       const aff = window.DDSystems ? DDSystems.getHeroAffiliation(h.id) : null;
-      const curPath = window.DDSystems ? (DDSystems.DD_PATH_BY_ID[h.heroPath] || DDSystems.DD_HERO_PATHS[0]) : null;
-      const pathHtml = window.DDSystems ? `
-        <div class="prog-row">
-          <span style="font-size:10.5px;font-weight:800;color:#5a3b8c;">🛤️ 道路：</span>
-          ${DDSystems.DD_HERO_PATHS.map(p => {
-            const unlocked = (h.unlockedPaths || ['wanderer']).includes(p.id);
-            const active = h.heroPath === p.id;
-            return `<button class="prog-mini-btn" style="padding:2px 6px;border-radius:8px;${active ? 'background:#5a3b8c;color:#ffe799;' : (unlocked ? 'background:#e8ddf8;color:#3d236b;' : 'background:#f1edf7;color:#7a6f8f;')}" data-path="${h.uid}:${p.id}" title="${p.desc}">${p.icon}${p.zh}${unlocked ? '' : '(220🪙)'}</button>`;
-          }).join('')}
-        </div>` : '';
+      const evoKitCard = (window.DDSkillEvolution && DDSkillEvolution.resolveHeroKit) ? DDSkillEvolution.resolveHeroKit(h) : null;
+      const curEvoSpec = evoKitCard ? evoKitCard.spec : null;
+      const curEvoPassive = evoKitCard ? evoKitCard.passive : null;
+      const pathHtml = `
+        <div class="prog-row" style="align-items:center;">
+          <span style="font-size:10.5px;font-weight:800;color:#5a3b8c;">🌟 技能流派：</span>
+          <span class="prog-pill ${curEvoSpec ? 'prog-pos' : 'prog-aff'}" title="${curEvoPassive ? curEvoPassive.desc : '战斗中多施放技能累积熟练度后于冒险者工会学习一阶/二阶进阶'}">${curEvoSpec ? `${curEvoSpec.stage === 2 ? '👑二阶' : '✦一阶'}·${curEvoSpec.zh}` : '基础形态 (0/2阶)'}</span>
+          ${curEvoPassive ? `<span class="prog-pill prog-mem" title="${curEvoPassive.desc}">✨${curEvoPassive.zh}</span>` : ''}
+          <button class="prog-mini-btn" style="padding:2px 7px;border-radius:8px;background:#5a3b8c;color:#ffe799;" data-goto-guild="${h.uid}">📜 公会进阶</button>
+        </div>`;
       const quirkPills = window.DDSystems ? [
         ...(h.posQuirks || []).map(q => {
           const def = DDSystems.DD_QUIRK_BY_ID[q.id]; if (!def) return '';
@@ -3771,7 +4154,7 @@
             <img src="${h.sprite}" class="chibi-avatar" style="cursor:pointer" data-roster-inspect="${h.uid}" title="点击查看技能与被动" alt="${h.zh_name}">
             <div style="min-width:0;flex:1">
               <div style="font-weight:900;font-size:13.5px">${h.zh_name} ${inParty ? `<span class="q-tag qt-party">${t.inParty}</span>` : ''} ${h.isDegraded ? '<span class="prog-pill prog-neg">⚠️算力降频</span>' : ((h.awakened || h.awakenedFromDegrade) ? '<span class="prog-pill prog-pos">✨觉醒完整体</span>' : '')} ${isResting ? '<span class="prog-pill prog-pos">🍺周目休养中</span>' : ''} ${aff ? `<span class="prog-pill prog-aff">${aff.icon}${aff.zh}</span>` : ''}</div>
-              <div class="c-sub">${h.classZh} · Lv.${h.level} · 装备 ${eqCnt}/10 ${curPath ? `· ${curPath.icon}${curPath.zh}` : ''}</div>
+              <div class="c-sub">${h.classZh} · Lv.${h.level} · 装备 ${eqCnt}/10 ${curEvoSpec ? `· 🌟${curEvoSpec.zh}` : ''}</div>
               <div class="c-sub">HP ${h.hp}/${getHeroMaxHp(h)} · 压力 ${h.stress}/200 ${h.injured ? '· 🩹重伤' : ''} ${topBond ? `· 💕${topBond}` : ''}</div>
             </div>
           </div>
@@ -3824,22 +4207,8 @@
         persist(); updateHamletHud(); renderStagecoach();
       };
     });
-    rg.querySelectorAll('[data-path]').forEach(b => {
-      b.onclick = () => {
-        const [uid, pid] = b.dataset.path.split(':');
-        const h = G.roster.find(x => x.uid === uid);
-        if (!h || !window.DDSystems) return;
-        ensureHeroRpgFields(h);
-        if (!h.unlockedPaths.includes(pid)) {
-          if (G.gold < 220) { showBanner('⚠️ 解锁英雄道路需要 220 金币！', true); return; }
-          G.gold -= 220;
-          h.unlockedPaths.push(pid);
-          showBanner(`🛤️ ${h.zh_name} 解锁并切换至【${DDSystems.DD_PATH_BY_ID[pid].zh}】道路！`);
-        }
-        h.heroPath = pid;
-        h.hp = Math.min(getHeroMaxHp(h), h.hp);
-        persist(); updateHamletHud(); renderStagecoach();
-      };
+    rg.querySelectorAll('[data-goto-guild]').forEach(b => {
+      b.onclick = () => { showHamlet('secGuild'); };
     });
     rg.querySelectorAll('[data-lock-q]').forEach(b => {
       b.onclick = () => {
@@ -4052,10 +4421,10 @@
           <img src="${it.icon}" class="eq-ico" alt="${it.name}">
           <div style="min-width:0">
             <div style="font-size:12.5px;font-weight:800">${it.name}</div>
-            <span class="q-tag qt-${it.rarity}">${it.rarityZh}</span> <span class="c-sub">${it.slotZh} · ${it.setZh}</span>
+            <span class="q-tag qt-${it.rarity}">${it.rarityZh}</span> <span class="c-sub">${it.slotZh || (DD_SLOT_BY_ID[it.slot] && DD_SLOT_BY_ID[it.slot].zh) || ''} · ${it.isCrafted ? (it.setZh || '城镇套装') : '怪物掉落·无套装'}</span>
           </div>
         </div>
-        <div class="c-sub">${Object.entries(it.stats).map(([k, v]) => `${k}+${v}`).join(' · ')}</div>
+        <div class="c-sub">${formatStatsZh(getEffectiveItemStats(it))}</div>
         <button class="q-btn q-btn-gold" data-equip-idx="${idx}">${t.equipTo(hero.zh_name)}</button>
       </div>
     `).join('') || `<div class="story-card"><div class="c-sub">${t.noVaultItems}</div></div>`;
@@ -4096,7 +4465,7 @@
   // ===== EXPEDITION & COMBAT =====
   function launchExpedition(regionId) {
     if (G.partyUids.length === 0) return;
-    const diffId = document.getElementById('mapDiffSelect').value || 'veteran';
+    const diffId = document.getElementById('mapDiffSelect').value || 'apprentice';
     const totalFloors = Number((document.getElementById('mapLengthSelect') && document.getElementById('mapLengthSelect').value) || 3);
     const reg = DD_REGION_BY_ID[regionId];
     const supMult = totalFloors === 3 ? 2 : (totalFloors === 2 ? 1.5 : 1);
@@ -4295,11 +4664,16 @@
   function spawnCallout(unitUid, text, cls) {
     const el = document.querySelector(`[data-unit-uid="${unitUid}"]`);
     if (!el) return;
+    const existing = el.querySelectorAll('.float-callout').length;
     const div = document.createElement('div');
     div.className = `float-callout ${cls}`;
     div.textContent = text;
+    if (existing > 0) {
+      div.style.marginTop = `${-existing * 22}px`;
+      div.style.marginLeft = `${(existing % 2 === 1 ? 14 : -14)}px`;
+    }
     el.appendChild(div);
-    setTimeout(() => div.remove(), 1020);
+    setTimeout(() => div.remove(), 1080);
   }
 
   function resolveVfxPath(name) {
@@ -4311,10 +4685,29 @@
     return (typeof window.__DD_RESOLVE_ASSET__ === 'function') ? window.__DD_RESOLVE_ASSET__(p) : p;
   }
 
+  const HERO_SIGNATURE_VFX = {
+    ds_whale:         { vfx: 'vfx_hero_whale_tide',        shape: 'droplet',  colors: ['#38bdf8', '#e0f2fe', '#0284c7'], motion: 'cast',   elem: 'freeze' },
+    gpt_dragon:       { vfx: 'vfx_hero_dragon_breath',     shape: 'ember',    colors: ['#fb923c', '#fde047', '#dc2626'], motion: 'slam',   elem: 'burn'   },
+    claude_flame:     { vfx: 'vfx_hero_sunflower_flare',   shape: 'petal',    colors: ['#fde047', '#fb923c', '#fef9c3'], motion: 'cast',   elem: 'burn'   },
+    gemini_cat:       { vfx: 'vfx_hero_twin_prism',        shape: 'star',     colors: ['#f472b6', '#c084fc', '#67e8f9'], motion: 'rush',   elem: 'shock'  },
+    grok_vamp:        { vfx: 'vfx_hero_crimson_bats',      shape: 'bat',      colors: ['#f43f5e', '#9f1239', '#fda4af'], motion: 'ranged', elem: 'bleed'  },
+    sd_seed:          { vfx: 'vfx_hero_worldseed_bloom',   shape: 'prism',    colors: ['#4ade80', '#38bdf8', '#fde047'], motion: 'cast',   elem: 'poison' },
+    minimax_conch:    { vfx: 'vfx_hero_coral_aria',        shape: 'ring',     colors: ['#2dd4bf', '#99f6e4', '#38bdf8'], motion: 'support',elem: 'heal'   },
+    kimi_moon:        { vfx: 'vfx_hero_lunar_crescent',    shape: 'crescent', colors: ['#d8b4fe', '#f5f3ff', '#9333ea'], motion: 'ranged', elem: 'sunder' },
+    glm_fox:          { vfx: 'vfx_hero_foxfire_lantern',   shape: 'orb',      colors: ['#fb923c', '#c084fc', '#fef08a'], motion: 'cast',   elem: 'curse'  },
+    qwen_summon:      { vfx: 'vfx_hero_astral_swarm',      shape: 'rune',     colors: ['#818cf8', '#38bdf8', '#e0e7ff'], motion: 'cast',   elem: 'shock'  },
+    wenxin_antique:   { vfx: 'vfx_hero_porcelain_shatter', shape: 'shard',    colors: ['#60a5fa', '#fef3c7', '#fbbf24'], motion: 'slam',   elem: 'void'   },
+    mistral_baguette: { vfx: 'vfx_hero_baguette_fencing',  shape: 'spark',    colors: ['#fde047', '#f59e0b', '#ffffff'], motion: 'rush',   elem: 'sunder' },
+    llama_alpaca:     { vfx: 'vfx_hero_runic_chord',       shape: 'note',     colors: ['#a3e635', '#4ade80', '#fef08a'], motion: 'ranged', elem: 'shock'  },
+    longcat_hunter:   { vfx: 'vfx_hero_moon_claw',         shape: 'claw',     colors: ['#34d399', '#fef08a', '#059669'], motion: 'rush',   elem: 'bleed'  },
+    mimo_jester:      { vfx: 'vfx_hero_velvet_encore',     shape: 'heart',    colors: ['#fb7185', '#f472b6', '#fde047'], motion: 'cast',   elem: 'curse'  },
+  };
+
   function pickSkillVfx(actor, skill) {
     const nm = (skill && (skill.name || skill.id) || '').toLowerCase();
     const sid = (skill && skill.id || '').toLowerCase();
     const aid = actor && (actor.id || '');
+    const sig = HERO_SIGNATURE_VFX[aid] || null;
     const effs = (skill && Array.isArray(skill.effects)) ? skill.effects : [];
     const hasEff = (t) => effs.some(e => e && e.type === t);
     const el = (skill && skill.element) || (
@@ -4331,30 +4724,34 @@
     const isSup = skill && (skill.type === 'heal' || skill.type === 'buff' || skill.targetScope === 'self' || skill.targetScope === 'ally' || skill.targetScope === 'all_allies');
     const isRanged = skill && (skill.type === 'ranged' || skill.type === 'stress');
     const hasDmg = skill && ((skill.dmgMax || 0) > 0 || (skill.dmgMin || 0) > 0);
+    const heroTag = sig ? aid : null;
 
     // 1. Riposte counter-attack
-    if (sid === 'riposte_counter' || nm === '反击') return { vfx: 'vfx_riposte_slash', motion: 'rush', ranged: false, elem: 'sunder' };
+    if (sid === 'riposte_counter' || nm === '反击') return { vfx: sig ? sig.vfx : 'vfx_riposte_slash', motion: 'rush', ranged: false, elem: el || 'sunder', heroId: heroTag };
 
     // 2. Support / Healing / Cleanse / Stress Heal / Guard / Riposte Stance / Stealth / Buff
-    if (skill && skill.type === 'heal') return { vfx: hasEff('cureDots') ? 'vfx_status_cleanse' : 'vfx_heal', motion: 'support', ranged: false, elem: 'heal' };
-    if (hasEff('cureDots') && !hasDmg) return { vfx: 'vfx_status_cleanse', motion: 'support', ranged: false, elem: 'heal' };
+    if (hasEff('guard') && !hasDmg) return { vfx: 'vfx_guard', motion: 'guard', ranged: false, elem: 'buff', heroId: heroTag };
+    if (skill && skill.type === 'heal') return { vfx: hasEff('cureDots') ? 'vfx_status_cleanse' : (aid === 'minimax_conch' ? 'vfx_hero_coral_aria' : 'vfx_heal'), motion: 'support', ranged: false, elem: 'heal', heroId: heroTag };
+    if (hasEff('cureDots') && !hasDmg) return { vfx: 'vfx_status_cleanse', motion: 'support', ranged: false, elem: 'heal', heroId: heroTag };
     if (aid === 'minimax_conch' || nm.includes('海螺') || nm.includes('减压') || nm.includes('音') || (hasEff('stressHeal') && !hasDmg)) {
-      return { vfx: (aid === 'minimax_conch' || nm.includes('海螺')) ? 'vfx_conch' : 'vfx_status_stress_heal', motion: 'support', ranged: false, elem: 'heal' };
+      return { vfx: (aid === 'minimax_conch' || nm.includes('海螺')) ? 'vfx_hero_coral_aria' : 'vfx_status_stress_heal', motion: 'support', ranged: false, elem: 'heal', heroId: heroTag };
     }
-    if (hasEff('summonBarrage') || hasEff('detonateSummons')) return { vfx: 'vfx_barrage', motion: 'cast', ranged: true, elem: el || 'shock' };
-    if (hasEff('summon') || (aid === 'qwen_summon' && (nm.includes('召唤') || nm.includes('机蜂') || isSup))) return { vfx: 'vfx_summon', motion: 'support', ranged: false, elem: 'shock' };
-    if (hasEff('clearCorpse') && !hasDmg) return { vfx: 'vfx_corpse_clear', motion: 'cast', ranged: true, elem: 'light' };
-    if (hasEff('guard') && !hasDmg) return { vfx: 'vfx_guard', motion: 'support', ranged: false, elem: 'buff' };
-    if (hasEff('riposte') && !hasDmg) return { vfx: 'vfx_status_riposte', motion: 'support', ranged: false, elem: 'buff' };
-    if (hasEff('stealth') && !hasDmg) return { vfx: 'vfx_status_stealth', motion: 'support', ranged: false, elem: 'void' };
-    if (isSup && hasEff('buff')) return { vfx: 'vfx_status_buff', motion: 'support', ranged: false, elem: 'buff' };
-    if (isSup || nm.includes('护盾') || nm.includes('援护')) return { vfx: 'vfx_guard', motion: 'support', ranged: false, elem: 'buff' };
+    if (hasEff('summonBarrage') || hasEff('detonateSummons')) return { vfx: aid === 'qwen_summon' ? 'vfx_hero_astral_swarm' : 'vfx_barrage', motion: 'ranged', ranged: true, elem: el || 'shock', heroId: heroTag };
+    if (hasEff('summon') || (aid === 'qwen_summon' && (nm.includes('召唤') || nm.includes('机蜂') || isSup))) return { vfx: 'vfx_summon', motion: 'support', ranged: false, elem: 'shock', heroId: heroTag };
+    if (hasEff('clearCorpse') && !hasDmg) return { vfx: 'vfx_corpse_clear', motion: 'cast', ranged: true, elem: 'light', heroId: heroTag };
+    if (hasEff('riposte') && !hasDmg) return { vfx: 'vfx_status_riposte', motion: 'guard', ranged: false, elem: 'buff', heroId: heroTag };
+    if (hasEff('stealth') && !hasDmg) return { vfx: 'vfx_status_stealth', motion: 'support', ranged: false, elem: 'void', heroId: heroTag };
+    if (isSup && hasEff('buff')) return { vfx: sig && (aid === 'claude_flame' || aid === 'glm_fox') ? sig.vfx : 'vfx_status_buff', motion: 'support', ranged: false, elem: 'buff', heroId: heroTag };
+    if (isSup || nm.includes('护盾') || nm.includes('援护')) return { vfx: 'vfx_guard', motion: 'guard', ranged: false, elem: 'buff', heroId: heroTag };
 
-    // 3. Signature Hero & Special Mechanic Attacks
-    if (hasEff('selfSacrifice') || nm.includes('自爆') || nm.includes('爆破') || aid === 'wenxin_antique') return { vfx: 'vfx_bomb', motion: 'slam', ranged: true, elem: el || 'burn' };
-    if (hasEff('charm') || nm.includes('魅惑') || aid === 'mimo_jester') return { vfx: 'vfx_charm', motion: 'cast', ranged: true, elem: el || 'curse' };
-    if (hasEff('lifesteal') || nm.includes('吸血') || (aid === 'grok_vamp' && !nm.includes('恶语'))) return { vfx: 'vfx_vampire', motion: 'cast', ranged: isRanged, elem: el || 'bleed' };
-    if (hasEff('cloneEcho') || nm.includes('分身') || aid === 'gemini_cat') return { vfx: 'vfx_clone_slash', motion: 'rush', ranged: false, elem: el || 'void' };
+    // 3. Signature Hero Skill VFX (matched to each of the 15 Q-chibi hero models & themes)
+    if (sig && actor && actor.side === 'hero') {
+      const heroMotion = hasEff('selfSacrifice') ? 'slam'
+        : (isRanged ? (sig.motion === 'cast' ? 'cast' : 'ranged') : sig.motion);
+      if (aid === 'wenxin_antique' && hasEff('selfSacrifice')) return { vfx: 'vfx_hero_porcelain_shatter', motion: 'slam', ranged: true, elem: el || 'burn', heroId: aid };
+      if (aid === 'gpt_dragon' && (nm.includes('盾') || nm.includes('撞'))) return { vfx: 'vfx_shield_bash', motion: 'rush', ranged: false, elem: el || 'sunder', heroId: aid };
+      return { vfx: sig.vfx, motion: heroMotion, ranged: isRanged || heroMotion === 'ranged', elem: el || sig.elem, heroId: aid };
+    }
     if (hasEff('purgeBuffs') || hasEff('deStealth')) return { vfx: 'vfx_status_cleanse', motion: 'cast', ranged: true, elem: el || 'light' };
     if (hasEff('clearCorpse')) return { vfx: 'vfx_corpse_clear', motion: 'cast', ranged: true, elem: el || 'light' };
 
@@ -4454,7 +4851,7 @@
   }
 
   function executeSingleStepAnimated(manualDecision, doneCb) {
-    if (!combat || combat.status !== 'ongoing') { if (doneCb) doneCb(); return; }
+    if (!combat || combat.status !== 'ongoing' || animBusy) { if (doneCb) doneCb(); return; }
     animBusy = true;
     const beforeSnap = snapshotUnits(combat);
     const prevLogLen = combat.log.length;
@@ -4552,7 +4949,7 @@
       if (aEl) {
         aEl.classList.add('clash-attacker');
         if (appliedActCls && replayActorAnim) {
-          aEl.classList.remove('act-rush-hero','act-rush-enemy','act-cast-hero','act-cast-enemy','act-slam-hero','act-slam-enemy','act-support');
+          aEl.classList.remove('act-rush-hero','act-rush-enemy','act-cast-hero','act-cast-enemy','act-slam-hero','act-slam-enemy','act-ranged-hero','act-ranged-enemy','act-guard-hero','act-move-fwd','act-move-back','act-support');
           void aEl.offsetWidth;
           aEl.classList.add(appliedActCls);
         }
@@ -4563,11 +4960,24 @@
       });
     };
 
-    if (actor && !res.skipped) {
+    const isMoveAct = Boolean(res && res.decision && res.decision.action === 'move');
+    if (actor && !res.skipped && isMoveAct) {
+      const delta = res.decision.delta || -1;
+      appliedActCls = (actor.side === 'hero' ? delta < 0 : delta > 0) ? 'act-move-fwd' : 'act-move-back';
+      const aEl = document.querySelector(`[data-unit-uid="${actor.uid}"]`);
+      if (aEl) {
+        aEl.classList.remove('act-move-fwd', 'act-move-back');
+        void aEl.offsetWidth;
+        aEl.classList.add(appliedActCls);
+      }
+      spawnCastTag(actor.uid, delta < 0 ? (isEn() ? 'Advance' : '前进换位') : (isEn() ? 'Retreat' : '后撤换位'), actor.side === 'enemy');
+    } else if (actor && !res.skipped) {
       const sideKey = actor.side === 'hero' ? 'hero' : 'enemy';
       appliedActCls = vfxSpec.motion === 'support' ? 'act-support'
+        : (vfxSpec.motion === 'guard' ? (sideKey === 'hero' ? 'act-guard-hero' : 'act-support')
+        : (vfxSpec.motion === 'ranged' ? `act-ranged-${sideKey}`
         : (vfxSpec.motion === 'slam' ? `act-slam-${sideKey}`
-        : (vfxSpec.motion === 'cast' ? `act-cast-${sideKey}` : `act-rush-${sideKey}`));
+        : (vfxSpec.motion === 'cast' ? `act-cast-${sideKey}` : `act-rush-${sideKey}`))));
       spot.classList.add('on');
       if (isCrit || isHeartAttack) spot.classList.add('crit-vignette');
       else if (stresses.length > 0 && hits.length === 0) spot.classList.add('stress-vignette');
@@ -4579,8 +4989,9 @@
       }
       if (vfxSpec.ranged && hits.length > 0) {
         hits.slice(0, 2).forEach(({ u }) => spawnProjectileVfx(actor.uid, u.uid, vfxSpec.vfx));
-      } else if (vfxSpec.motion === 'support') {
+      } else if (vfxSpec.motion === 'support' || vfxSpec.motion === 'guard') {
         spawnVfxBurst(actor.uid, vfxSpec.vfx, false);
+        if (vfxSpec.heroId) spawnCanvasElementVfx(actor.uid, vfxSpec.elem || 'buff', false, false, vfxSpec.heroId);
       }
     }
 
@@ -4627,7 +5038,7 @@
           if (isCrit) scheduleSafe(() => spawnVfxBurst(u.uid, 'vfx_crit_burst', 'crit-overlay'), Math.round(50 / speedMult));
           if (isBondAssist && actor && u.side !== actor.side) scheduleSafe(() => spawnVfxBurst(u.uid, 'vfx_bond_assist', 'status-burst'), Math.round(70 / speedMult));
         }
-        spawnCanvasElementVfx(u.uid, vfxSpec.elem || (usedSkill && usedSkill.element), isCrit, triggeredRx);
+        spawnCanvasElementVfx(u.uid, vfxSpec.elem || (usedSkill && usedSkill.element), isCrit, triggeredRx, vfxSpec.heroId || (actor && actor.side === 'hero' ? actor.id : null));
         if (triggeredRx) spawnVfxBurst(u.uid, 'vfx_reaction', true);
         spawnCallout(u.uid, (isCrit ? (isEn() ? 'CRIT! -' : '暴击! -') : '-') + val, isCrit ? 'crit' : 'dmg');
         if (triggeredRx) spawnCallout(u.uid, isEn() ? '⚡ REACTION!' : '⚡ 元素反应!', 'rx');
@@ -4635,7 +5046,18 @@
 
       killedUnits.forEach(u => scheduleSafe(() => spawnVfxBurst(u.uid, 'vfx_execute', true), Math.round(65 / speedMult)));
       clearedCorpses.forEach(u => spawnVfxBurst(u.uid, 'vfx_corpse_clear', false));
-      movedUnits.forEach(u => pushStVfx(u.uid, 'vfx_push_pull'));
+      movedUnits.forEach(u => {
+        const b = beforeSnap[u.uid];
+        const mEl = document.querySelector(`[data-unit-uid="${u.uid}"]`);
+        if (mEl && b) {
+          const movedFwd = u.side === 'hero' ? (u.rank < b.rank) : (u.rank > b.rank);
+          const mCls = movedFwd ? 'act-move-fwd' : 'act-move-back';
+          mEl.classList.remove('act-move-fwd', 'act-move-back');
+          void mEl.offsetWidth;
+          mEl.classList.add(mCls);
+        }
+        if (!isMoveAct) pushStVfx(u.uid, 'vfx_push_pull');
+      });
 
       heals.forEach(({ u, val }) => {
         spawnVfxBurst(u.uid, vfxSpec.vfx === 'vfx_conch' ? 'vfx_conch' : 'vfx_heal', false);
@@ -4686,7 +5108,7 @@
     if (!combat || combat.status !== 'ongoing' || animBusy) return;
     let guard = 0;
     while (combat.status === 'ongoing' && guard < 10) {
-      if (combat.turnQueue.length === 0) { DDCombat.stepNextTurn(combat); guard++; continue; }
+      if (combat.turnQueue.length === 0) { DDCombat.startNextRound(combat); guard++; continue; }
       const nextTok = combat.turnQueue[0];
       const nextActor = combat.heroes.find(h => h.uid === nextTok.uid) || combat.enemies.find(e => e.uid === nextTok.uid);
       if (!nextActor || nextActor.dead || nextActor.isCorpse) { combat.turnQueue.shift(); guard++; continue; }
@@ -4884,6 +5306,13 @@
         } else {
           rHero.hp = Math.max(1, Math.min(getHeroMaxHp(rHero), cHero.hp));
           rHero.stress = Math.min(180, cHero.stress);
+          rHero.resolveState = cHero.resolveState ? { ...cHero.resolveState } : null;
+          if (cHero.skillUseCounts) {
+            if (!rHero.skillUseCounts) rHero.skillUseCounts = {};
+            Object.entries(cHero.skillUseCounts).forEach(([skId, cnt]) => {
+              rHero.skillUseCounts[skId] = Math.max(Number(rHero.skillUseCounts[skId] || 0), Number(cnt || 0));
+            });
+          }
           // Disease contraction chance after harsh combat (low HP or blight)
           if (window.DDSystems && (cHero.hp < cHero.maxHp * 0.55 || (cHero.dots && cHero.dots.some(d => d.type === 'blight'))) && Math.random() < 0.14) {
             ensureHeroRpgFields(rHero);
@@ -4933,7 +5362,9 @@
             const rh = G.roster.find(x => x.uid === uid);
             if (rh && (rh.memorySlots || 0) < 5) rh.memorySlots = (rh.memorySlots || 0) + 1;
           });
-          addExpLog('🧠 斩杀区域首领！生还英雄解锁 +1 永久【英雄记忆】槽位！');
+          const brGain = (G.exp.floor || 1) >= 2 ? 2 : 1;
+          G.bossRelics = (G.bossRelics || 0) + brGain;
+          addExpLog(`🧠 斩杀区域首领！生还英雄解锁 +1 永久【英雄记忆】槽位，并获得 +${brGain}💎【首领印记】（可在铁匠铺锻造职业专属先祖圣物）！`);
         }
         if (aliveUids.length && Math.random() < 0.24) {
           const rh = G.roster.find(x => x.uid === aliveUids[Math.floor(Math.random() * aliveUids.length)]);
@@ -4951,12 +5382,23 @@
       }
       addExpLog(`✨ [第${fl}层] 战利品袋 +${goldGain}G · +${oreGain}精铁 · +${hlGain}🏺传家宝 · 全队 +${expGain} EXP！`);
       const bossUnit = combat.enemies.find(e => e.tier === 'boss');
-      const lowLightBonusDrop = (combat.torch < 25 && Math.random() < 0.50) ? 1 : 0;
-      const bloodmoonBonus = (affix && affix.id === 'bloodmoon' && Math.random() < 0.30) ? 1 : 0;
-      const dropCount = ((combat._encType === 'boss' && fl >= 2) ? 2 : 1) + lowLightBonusDrop + bloodmoonBonus;
-      for (let d = 0; d < dropCount; d++) {
-        const drop = rollLootDrop(G.exp.regionId, combat._encType || 'normal', bossUnit ? bossUnit.id : null);
-        if (drop) { addPendingLoot(0, 0, drop.id); addExpLog(`🎁 [入袋] ${drop.name}`); }
+      const encType = combat._encType || 'normal';
+      const baseDropChance = encType === 'boss' ? 1.0 : (encType === 'elite' ? 0.75 : 0.35);
+      let dropRolls = 0;
+      if (Math.random() < baseDropChance) dropRolls += 1;
+      if (encType === 'boss' && fl >= 2 && Math.random() < 0.40) dropRolls += 1;
+      if (combat.torch < 25 && Math.random() < 0.18) dropRolls += 1;
+      if (affix && affix.id === 'bloodmoon' && Math.random() < 0.15) dropRolls += 1;
+      if (dropRolls === 0) {
+        const bonusOre = encType === 'elite' ? 8 : 4;
+        const bonusGold = encType === 'elite' ? 65 : 30;
+        addPendingLoot(bonusGold, bonusOre, null);
+        addExpLog(`⚒️ [战利品折算] 未掉落杂装，转化为锻造补给 +${bonusOre}⚒️ 精铁 · +${bonusGold}G`);
+      } else {
+        for (let d = 0; d < dropRolls; d++) {
+          const drop = rollLootDrop(G.exp.regionId, encType, bossUnit ? bossUnit.id : null);
+          if (drop) { addPendingLoot(0, 0, drop.id); addExpLog(`🎁 [入袋] ${drop.name}`); }
+        }
       }
       if (combat._encType === 'boss' && fl >= (G.exp.totalFloors || 3)) {
         settleExpeditionLoot(1.0, '远征凯旋');
@@ -4996,7 +5438,7 @@
   }
 
   function enterCorridorTo(targetRoomId) {
-    if (!G.exp || combat) return;
+    if (!G.exp || combat || animBusy || window._pendingCombatStart) return;
     const map = G.exp.map;
     if (!map.inRoom) return;
     const link = getAdjacentLinks(map, map.roomId).find(l => l.targetRoomId === targetRoomId);
@@ -5008,7 +5450,7 @@
   }
 
   function walkForward() {
-    if (!G.exp || combat || animBusy) return;
+    if (!G.exp || combat || animBusy || window._pendingCombatStart) return;
     const map = G.exp.map;
     if (map.inRoom) {
       const links = getAdjacentLinks(map, map.roomId);
@@ -5029,7 +5471,7 @@
   }
 
   function walkBackward() {
-    if (!G.exp || combat || animBusy) return;
+    if (!G.exp || combat || animBusy || window._pendingCombatStart) return;
     const map = G.exp.map;
     if (map.inRoom) {
       const links = getAdjacentLinks(map, map.roomId);
@@ -5059,7 +5501,7 @@
     if (!tile.resolved && tile.type === 'battle') {
       persist(); renderDungeonAll();
       window._pendingCombatStart = true;
-      setTimeout(() => { window._pendingCombatStart = false; startStageCombat('normal', () => { tile.resolved = true; }); }, 360);
+      scheduleSafe(() => { window._pendingCombatStart = false; startStageCombat('normal', () => { tile.resolved = true; }); }, 360);
       return;
     }
     persist(true); renderDungeonAll();
@@ -5074,7 +5516,7 @@
     persist(); renderDungeonAll();
     if (!room.cleared && (room.type === 'normal' || room.type === 'elite' || room.type === 'boss')) {
       window._pendingCombatStart = true;
-      setTimeout(() => { window._pendingCombatStart = false; startStageCombat(room.type, () => { room.cleared = true; }); }, 340);
+      scheduleSafe(() => { window._pendingCombatStart = false; startStageCombat(room.type, () => { room.cleared = true; }); }, 340);
     }
   }
 
@@ -5093,21 +5535,21 @@
       exp.supplies.food--;
       const mh = hero.maxHp || hero.stats.maxHp, heal = Math.max(8, Math.round(mh * 0.22));
       hero.hp = Math.min(mh, hero.hp + heal);
-      spawnCallout(hero.uid, '+' + heal, 'heal');
+      setTimeout(() => spawnCallout(hero.uid, '+' + heal, 'heal'), 20);
     } else if (supId === 'bandage' && hero) {
       exp.supplies.bandage--;
       const mh = hero.maxHp || hero.stats.maxHp, heal = Math.max(5, Math.round(mh * 0.12));
       hero.hp = Math.min(mh, hero.hp + heal);
       if (hero.dots) hero.dots = hero.dots.filter(d => d.type !== 'bleed');
-      spawnCallout(hero.uid, '+' + heal, 'heal');
+      setTimeout(() => spawnCallout(hero.uid, '+' + heal, 'heal'), 20);
     } else if (supId === 'antivenom' && hero) {
       exp.supplies.antivenom--;
       if (hero.dots) hero.dots = hero.dots.filter(d => d.type !== 'blight' && d.type !== 'burn');
-      spawnCallout(hero.uid, isEn() ? 'Cured!' : '已净化', 'heal');
+      setTimeout(() => spawnCallout(hero.uid, isEn() ? 'Cured!' : '已净化', 'heal'), 20);
     } else if (supId === 'holywater' && hero) {
       exp.supplies.holywater--;
       hero.stress = Math.max(0, (hero.stress || 0) - 18);
-      spawnCallout(hero.uid, '-18', 'heal');
+      setTimeout(() => spawnCallout(hero.uid, isEn() ? 'Stress -18' : '压力 -18', 'heal'), 20);
     } else if (supId === 'herbs') {
       exp.supplies.herbs--;
       const list = combat ? combat.heroes : G.partyUids.map(u => G.roster.find(x => x.uid === u)).filter(Boolean);
@@ -5405,11 +5847,12 @@
           </div></div>`;
         document.getElementById('btnPrayShrine').onclick = () => {
           room.cleared = true;
-          const drop = rollLootDrop(exp.regionId, 'normal', null);
-          addPendingLoot(110, 3, drop ? drop.id : null);
+          const drop = Math.random() < 0.45 ? rollLootDrop(exp.regionId, 'normal', null) : null;
+          const shOre = drop ? 3 : 8, shGold = drop ? 110 : 150;
+          addPendingLoot(shGold, shOre, drop ? drop.id : null);
           exp.pendingHeirlooms = (exp.pendingHeirlooms || 0) + 2;
           awardPartyExp(70);
-          showBanner(`✨ 祭坛赐福！全队 +70 EXP、战利品袋 +110G / +2🏺${drop ? ' / ' + drop.name : ''}`);
+          showBanner(`✨ 祭坛赐福！全队 +70 EXP、战利品袋 +${shGold}G / +${shOre}⚒️ / +2🏺${drop ? ' / ' + drop.name : ''}`);
           persist(); renderDungeonAll();
         };
         return;
@@ -5424,10 +5867,11 @@
         </div></div>`;
         document.getElementById('btnOpenChest').onclick = () => {
           room.cleared = true;
-          const drop = rollLootDrop(exp.regionId, 'elite', null);
-          addPendingLoot(180, 5, drop ? drop.id : null);
+          const drop = Math.random() < 0.80 ? rollLootDrop(exp.regionId, 'elite', null) : null;
+          const chOre = drop ? 5 : 15, chGold = drop ? 180 : 270;
+          addPendingLoot(chGold, chOre, drop ? drop.id : null);
           exp.pendingHeirlooms = (exp.pendingHeirlooms || 0) + 2;
-          showBanner(isEn() ? '🎁 Elite Gear + 180G added to Loot Bag!' : `🎁 战利品袋收入【${drop ? drop.name : '秘宝'}】+ 180G + 2🏺！`);
+          showBanner(isEn() ? `🎁 Treasure +${chGold}G +${chOre} Ore added to Loot Bag!` : `🎁 战利品袋收入${drop ? '【' + drop.name + '】+ ' : '锻造精铁秘宝 '}+${chGold}G +${chOre}⚒️ +2🏺！`);
           persist(); renderDungeonAll();
         };
         return;
@@ -5594,16 +6038,17 @@
         const outcomes = (tile.curio && tile.curio.outcomes) || ['loot', 'stress'];
         const pick = outcomes[Math.floor(Math.random() * outcomes.length)];
         const txtOut = String(pick);
-        if (txtOut.includes('减压') || txtOut.includes('治愈') || txtOut.includes('祝福')) {
+        if (txtOut.includes('减压') || txtOut.includes('治愈') || txtOut.includes('祝福') || /压力\s*[-－]\s*\d+/.test(txtOut)) {
           G.partyUids.forEach(uid => { const h = G.roster.find(x => x.uid === uid); if (h) { h.stress = Math.max(0, (h.stress || 0) - 18); h.hp = Math.min(getHeroMaxHp(h), h.hp + 8); } });
           showBanner(`✨ 奇物赐福（${txtOut}）：全队回复生命与减压！`);
         } else if (/伏兵|奇袭|陷阱|诅咒|枯萎|崩溃|压力|失血|毒|重伤|负伤|流血|灼烧|噩梦|疯|日蚀|光照|乱序|换位|stress|trap|curse/i.test(txtOut)) {
           G.partyUids.forEach(uid => { const h = G.roster.find(x => x.uid === uid); if (h) h.stress = Math.min(200, (h.stress || 0) + 14); });
           showBanner(`😱 奇物异变（${txtOut}）：全队压力 +14！`, true);
         } else {
-          const drop = rollLootDrop(exp.regionId, 'normal', null);
-          addPendingLoot(110, 3, drop ? drop.id : null);
-          showBanner(`🎁 奇物收获（${txtOut}）：战利品袋 +110G${drop ? ' & ' + drop.name : ''}！`);
+          const drop = Math.random() < 0.35 ? rollLootDrop(exp.regionId, 'normal', null) : null;
+          const cOre = drop ? 3 : 7, cGold = drop ? 110 : 145;
+          addPendingLoot(cGold, cOre, drop ? drop.id : null);
+          showBanner(`🎁 奇物收获（${txtOut}）：战利品袋 +${cGold}G +${cOre}⚒️${drop ? ' & ' + drop.name : ''}！`);
         }
         persist(); renderDungeonAll();
       };
@@ -5818,7 +6263,14 @@
     document.getElementById('cPaneSupplies').querySelectorAll('[data-sup]').forEach(el => { el.onclick = () => useSupply(el.dataset.sup); });
     document.getElementById('cPaneLoot').innerHTML = [`<div>🪙 <b style="color:var(--gold-hi)">+${exp.lootGold}G</b></div>`]
       .concat(exp.lootItems.map(id => { const it = DD_EQUIP_BY_ID[id]; return it ? `<div>🎁 <b>${it.name}</b> (${it.setZh})</div>` : ''; })).join('');
-    document.getElementById('cPaneLog').innerHTML = exp.log.slice(-40).reverse().map(l => `<div>${l}</div>`).join('');
+    document.getElementById('cPaneLog').innerHTML = exp.log.slice(-40).reverse().map(l => {
+      const cls = /反应|暴击|CRIT|美德/.test(l) ? 'log-rx'
+        : (/治疗|回复|减压|净化|援护|护盾/.test(l) ? 'log-heal'
+        : (/压力\s*\+|折磨|心脏骤停|阵亡|诅咒/.test(l) ? 'log-stress'
+        : (/战利品|入袋|精铁|传家宝|EXP/.test(l) ? 'log-loot'
+        : (/造成|灼烧|流血|枯萎|伤/.test(l) ? 'log-dmg' : ''))));
+      return `<div class="${cls}">${l}</div>`;
+    }).join('');
   }
 
   function buildDungeonSvgMarkup(map, W, H, large) {
@@ -5924,6 +6376,7 @@
       return { ok: false, msg: '⛔ 允许跨设备转移，但不允许覆盖已有进度！请在新设备导入或先重置本机存档。' };
     }
     if (typeof parsed.heirlooms !== 'number') parsed.heirlooms = 14;
+    if (typeof parsed.bossRelics !== 'number') parsed.bossRelics = 0;
     if (!parsed.facilities) parsed.facilities = { blacksmith: 1, guild: 1, sanitarium: 1, stagecoach: 1 };
     if (!Array.isArray(parsed.craftedItems)) parsed.craftedItems = [];
     if (!parsed.bonds) parsed.bonds = {};
@@ -6083,13 +6536,22 @@
   window.addEventListener('keydown', e => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) return;
     if (e.key === 'Escape') {
-      const uModal = document.getElementById('unitDetailModal');
       const cModal = document.getElementById('confirmActionModal');
       if (cModal && !cModal.classList.contains('hidden')) { closeConfirmModal(); return; }
+      const uModal = document.getElementById('unitDetailModal');
       if (uModal && !uModal.classList.contains('hidden')) { uModal.classList.add('hidden'); return; }
+      const fmModal = document.getElementById('fullMapModal');
+      if (fmModal && !fmModal.classList.contains('hidden')) { fmModal.classList.add('hidden'); return; }
+      const glModal = document.getElementById('glossaryModal');
+      if (glModal && !glModal.classList.contains('hidden')) { glModal.classList.add('hidden'); return; }
+      const eqView = document.getElementById('equipScreenView');
+      if (eqView && !eqView.classList.contains('hidden')) { closeEquipScreen(); return; }
       if (selectedSkillId || armedAoeSkillId) { selectedSkillId = null; armedAoeSkillId = null; renderDungeonAll(); return; }
       return;
     }
+    const anyModalOpen = ['confirmActionModal','unitDetailModal','fullMapModal','glossaryModal','equipScreenView','battleReportModal']
+      .some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
+    if (anyModalOpen) return;
     if (document.getElementById('dungeonView').classList.contains('hidden')) return;
     if (combat && combat.status === 'ongoing') {
       if (e.key >= '1' && e.key <= '5') {
@@ -6144,7 +6606,7 @@
     light: ['#fef08a', '#ffffff'],
   };
 
-  function spawnCanvasElementVfx(targetUid, elem, isCrit, isRx) {
+  function spawnCanvasElementVfx(targetUid, elem, isCrit, isRx, heroId) {
     const cv = document.getElementById('stageVfxCanvas');
     const st = document.getElementById('stageViewport');
     const uEl = document.querySelector(`[data-unit-uid="${targetUid}"]`);
@@ -6153,20 +6615,24 @@
     const ur = uEl.getBoundingClientRect();
     const cx = ur.left - sr.left + ur.width * 0.5;
     const cy = ur.top - sr.top + ur.height * 0.45;
-    const cols = ELEM_COLORS[elem] || ['#ffe082', '#ff7043'];
-    const count = isRx ? 28 : (isCrit ? 20 : 12);
+    const sig = (heroId && typeof HERO_SIGNATURE_VFX !== 'undefined') ? HERO_SIGNATURE_VFX[heroId] : null;
+    const cols = (sig && sig.colors) || ELEM_COLORS[elem] || ['#ffe082', '#ff7043'];
+    const shape = (sig && sig.shape) || 'streak';
+    const count = isRx ? 28 : (isCrit ? 22 : 14);
     for (let i = 0; i < count; i++) {
       const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-      const spd = (isRx ? 4.5 : 3.2) + Math.random() * 3.5;
+      const spd = (isRx ? 4.6 : 3.1) + Math.random() * 3.6;
       _vfxParticles.push({
         x: cx, y: cy,
         vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 0.8,
-        r: (isRx ? 5.5 : 4) + Math.random() * 3.5,
+        vy: Math.sin(ang) * spd - 0.9,
+        r: (isRx ? 6 : 4.4) + Math.random() * 3.5,
         life: 1.0,
-        decay: 0.032 + Math.random() * 0.02,
+        decay: 0.030 + Math.random() * 0.018,
         color: cols[i % cols.length],
-        ring: isRx && i === 0
+        shape: (isRx && i === 0) ? 'ring' : shape,
+        rot: ang,
+        ring: (isRx && i === 0) || (shape === 'ring' && i < 2)
       });
     }
   }
@@ -6235,12 +6701,48 @@
             vp.x += vp.vx * dt; vp.y += vp.vy * dt; vp.life -= vp.decay * dt;
             if (vp.life <= 0) { _vfxParticles.splice(i, 1); continue; }
             vctx.globalAlpha = Math.max(0, vp.life);
+            const sz = Math.max(2, vp.r * vp.life * 1.15);
             if (vp.ring) {
               vctx.strokeStyle = vp.color;
               vctx.lineWidth = 3.2;
               vctx.beginPath();
               vctx.arc(vp.x, vp.y, (1 - vp.life) * 88, 0, Math.PI * 2);
               vctx.stroke();
+            } else if (vp.shape === 'petal' || vp.shape === 'droplet') {
+              vctx.save(); vctx.translate(vp.x, vp.y); vctx.rotate(vp.rot || 0);
+              vctx.fillStyle = vp.color;
+              vctx.beginPath();
+              vctx.ellipse(0, 0, sz * 1.45, sz * 0.7, 0, 0, Math.PI * 2);
+              vctx.fill();
+              vctx.restore();
+            } else if (vp.shape === 'crescent') {
+              vctx.save(); vctx.translate(vp.x, vp.y); vctx.rotate(vp.rot || 0);
+              vctx.strokeStyle = vp.color; vctx.lineWidth = Math.max(2, sz * 0.55); vctx.lineCap = 'round';
+              vctx.beginPath(); vctx.arc(0, 0, sz * 1.35, -0.9, 0.9); vctx.stroke();
+              vctx.restore();
+            } else if (vp.shape === 'star' || vp.shape === 'spark' || vp.shape === 'rune') {
+              vctx.save(); vctx.translate(vp.x, vp.y); vctx.rotate((vp.rot || 0) + (1 - vp.life) * 3);
+              vctx.fillStyle = vp.color;
+              vctx.beginPath();
+              for (let k = 0; k < 4; k++) {
+                const a = k * Math.PI * 0.5;
+                vctx.lineTo(Math.cos(a) * sz * 1.6, Math.sin(a) * sz * 1.6);
+                vctx.lineTo(Math.cos(a + Math.PI * 0.25) * sz * 0.45, Math.sin(a + Math.PI * 0.25) * sz * 0.45);
+              }
+              vctx.closePath(); vctx.fill();
+              vctx.restore();
+            } else if (vp.shape === 'shard' || vp.shape === 'prism') {
+              vctx.save(); vctx.translate(vp.x, vp.y); vctx.rotate((vp.rot || 0) + (1 - vp.life) * 4);
+              vctx.fillStyle = vp.color;
+              vctx.beginPath();
+              vctx.moveTo(0, -sz * 1.5); vctx.lineTo(sz * 0.95, 0); vctx.lineTo(0, sz * 1.5); vctx.lineTo(-sz * 0.95, 0);
+              vctx.closePath(); vctx.fill();
+              vctx.restore();
+            } else if (vp.shape === 'orb' || vp.shape === 'heart') {
+              vctx.fillStyle = vp.color;
+              vctx.beginPath(); vctx.arc(vp.x, vp.y, sz * 1.05, 0, Math.PI * 2); vctx.fill();
+              vctx.fillStyle = '#ffffff';
+              vctx.beginPath(); vctx.arc(vp.x - sz * 0.25, vp.y - sz * 0.25, sz * 0.4, 0, Math.PI * 2); vctx.fill();
             } else {
               vctx.strokeStyle = vp.color;
               vctx.lineWidth = Math.max(1.5, vp.r * vp.life * 0.75);

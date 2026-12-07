@@ -17,8 +17,9 @@
     DD_EQUIP_BY_REGION[it.region].push(it);
   });
 
-  function canEquipInSlot(item, slotId) {
+  function canEquipInSlot(item, slotId, heroId) {
     if (!item || !slotId) return false;
+    if (heroId && item.heroRestrict && item.heroRestrict !== heroId) return false;
     const sm = DD_SLOT_BY_ID[slotId];
     if (!sm) return false;
     return item.category === sm.category;
@@ -56,7 +57,7 @@
       reactDmgPct: 0, stressResist: 0, goldBonus: 0, lifesteal: 0,
       deathblowResist: 0, lowLightDmg: 0, healPct: 0, virtueBonus: 0,
       res_stun: 0, res_blight: 0, res_bleed: 0, res_burn: 0, res_debuff: 0, res_move: 0,
-      armorPierce: false, riposteBonus: 0, bonusVsMarked: 0, onHitElems: [], set8Effects: [], activeSets: []
+      stressTakenPct: 0, armorPierce: false, riposteBonus: 0, bonusVsMarked: 0, onHitElems: [], set8Effects: [], classSetEffects: [], activeSets: []
     };
     if (!equipMap) return total;
     const enh = enhanceMap || (typeof window !== 'undefined' && window.__DD_ENHANCE_MAP__) || {};
@@ -78,8 +79,21 @@
       const it = typeof idOrObj === 'string' ? DD_EQUIP_BY_ID[idOrObj] : idOrObj;
       if (!it) continue;
       const lv = it.isCrafted ? Math.max(0, Math.min(5, Number(it.enhanceLv != null ? it.enhanceLv : (enh[it.id] || 0)))) : 0;
-      const enhMult = 1 + lv * 0.15;
+      const enhMult = 1 + lv * 0.11;
       addStats(it.stats, enhMult);
+      // +3 / +5 Enhance Milestone Perks (crafted gear depth)
+      if (it.isCrafted && lv >= 3) {
+        const m3 = getEnhanceMilestoneBonus(slotKey, 3);
+        addStats(m3, 1);
+      }
+      if (it.isCrafted && lv >= 5) {
+        const m5 = getEnhanceMilestoneBonus(slotKey, 5);
+        addStats(m5, 1);
+      }
+      // Engraved Rune Enchant bonus
+      if (it.isCrafted && it.runeId && DD_RUNE_BY_ID[it.runeId]) {
+        addStats(DD_RUNE_BY_ID[it.runeId].stats, 1);
+      }
       // Body-part intrinsic DD resistance bonuses (strengthened by forging +0..+5)
       if (slotKey === 'hat')     { total.res_debuff += 6 + lv * 2; total.res_stun += 4 + lv; }
       if (slotKey === 'clothes') { total.res_bleed += 6 + lv * 2; total.res_burn += 6 + lv * 2; }
@@ -89,7 +103,7 @@
       if (slotKey === 'acc_l')   { total.virtueBonus += 4 + lv; }
       if (slotKey === 'acc_r')   { total.res_blight += 6 + lv; total.res_debuff += 6 + lv; }
       if (slotKey === 'acc_c')   { total.deathblowResist += 4 + lv; total.virtueBonus += 3 + lv; }
-      if (it.isCrafted && it.setId) setCounts[it.setId] = (setCounts[it.setId] || 0) + 1;
+      if ((it.isCrafted || it.isClassRelic) && it.setId) setCounts[it.setId] = (setCounts[it.setId] || 0) + 1;
     }
     for (const sid in setCounts) {
       const cnt = setCounts[sid];
@@ -116,7 +130,8 @@
         tiers.push(8);
         s._m8Zh = m8.zh;
       }
-      if (tiers.length) total.activeSets.push({ id: s.id, zh: s.zh, count: cnt, tiers, desc: s.desc + (tiers.includes(8) && s._m8Zh ? ' · ' + s._m8Zh : '') });
+      if (s.classFx && cnt >= 2 && total.classSetEffects.indexOf(s.classFx) === -1) total.classSetEffects.push(s.classFx);
+      if (tiers.length) total.activeSets.push({ id: s.id, zh: s.zh, count: cnt, tiers, isClassSet: !!s.isClassSet, desc: s.desc + (tiers.includes(8) && s._m8Zh ? ' · ' + s._m8Zh : '') });
     }
     return total;
   }
@@ -163,8 +178,39 @@
     else if (rarityRoll >= 0.78) { rarity = 'legendary'; rarityZh = '传说'; mul = 1.18; }
     else if (rarityRoll >= 0.42) { rarity = 'epic'; rarityZh = '史诗'; mul = 1.09; }
     const stats = {};
-    Object.entries(tpl.stats || {}).forEach(([k, v]) => {
-      if (typeof v === 'number') stats[k] = Math.max(1, Math.round(v * mul * (1 + (bsLv - 1) * 0.05)));
+    const SLOT_IDENTITY = {
+      hat:      { acc: 4, stressResist: 6 },
+      weapon_l: { dmgPct: 6, crit: 3 },
+      weapon_r: { acc: 5, spd: 1 },
+      clothes:  { maxHp: 8, prot: 4 },
+      pants:    { maxHp: 6, dodge: 4 },
+      shoes:    { spd: 2, dodge: 5 },
+      bracer:   { crit: 4, reactDmgPct: 8 },
+      acc_l:    { crit: 3, dmgPct: 4 },
+      acc_r:    { stressResist: 7, healPct: 6 },
+      acc_c:    { deathblowResist: 5, virtueBonus: 5 },
+    };
+    const ELEM_IDENTITY = {
+      burn:   { dmgPct: 4, reactDmgPct: 6 },
+      freeze: { prot: 4, res_stun: 8 },
+      shock:  { spd: 1, crit: 4 },
+      sunder: { acc: 5, dmgPct: 4 },
+      poison: { reactDmgPct: 8, res_blight: 8 },
+      bleed:  { crit: 4, lifesteal: 0.04 },
+      void:   { lowLightDmg: 10, stressResist: 6 },
+      curse:  { dodge: 5, reactDmgPct: 8 },
+    };
+    const mergedBase = Object.assign({}, tpl.stats || {});
+    const slotBonus = SLOT_IDENTITY[slotId] || {};
+    const elemBonus = ELEM_IDENTITY[tpl.elem] || {};
+    Object.entries(slotBonus).forEach(([k, v]) => { mergedBase[k] = (mergedBase[k] || 0) + v; });
+    Object.entries(elemBonus).forEach(([k, v]) => { mergedBase[k] = (mergedBase[k] || 0) + v; });
+    Object.entries(mergedBase).forEach(([k, v]) => {
+      if (typeof v === 'number') {
+        stats[k] = k === 'lifesteal'
+          ? Number((v * mul).toFixed(2))
+          : Math.max(1, Math.round(v * mul * (1 + (bsLv - 1) * 0.07)));
+      }
     });
     const uid = `crafted_${regionId}_${slotId}_${Date.now().toString(36)}_${Math.floor(rng() * 9999)}`;
     const qIcon = `assets/dd_equipment_q/${regionId}/${slotId}.webp`;
@@ -193,11 +239,355 @@
     return crafted;
   }
 
+
+  // ===== DEEP FORGING: 8 RUNES + ENHANCE MILESTONES (+3/+5) + AFFIX REFORGING =====
+  const DD_FORGE_RUNES = [
+    { id: 'rune_blaze',  zh: '炽炎铭文', en: 'Blaze Rune',  icon: '🔥', elem: 'burn',   stats: { dmgPct: 6, reactDmgPct: 10, onHitElem: 'burn' },    desc: '伤害+6% · 反应+10% · 攻击附带灼烧' },
+    { id: 'rune_frost',  zh: '寒霜铭文', en: 'Frost Rune',  icon: '❄️', elem: 'freeze', stats: { prot: 6, res_stun: 10, onHitElem: 'freeze' },       desc: '护甲+6% · 晕抗+10% · 攻击附带冻结' },
+    { id: 'rune_volt',   zh: '雷鸣铭文', en: 'Volt Rune',   icon: '⚡', elem: 'shock',  stats: { spd: 2, crit: 5, onHitElem: 'shock' },              desc: '速度+2 · 暴击+5% · 攻击附带感电' },
+    { id: 'rune_venom',  zh: '剧毒铭文', en: 'Venom Rune',  icon: '☠️', elem: 'poison', stats: { reactDmgPct: 12, dodge: 8, onHitElem: 'poison' },   desc: '反应+12% · 闪避+8 · 攻击附带剧毒' },
+    { id: 'rune_blood',  zh: '鲜血铭文', en: 'Blood Rune',  icon: '🩸', elem: 'bleed',  stats: { lifesteal: 0.06, crit: 5, onHitElem: 'bleed' },     desc: '吸血+6% · 暴击+5% · 攻击附带流血' },
+    { id: 'rune_sunder', zh: '破甲铭文', en: 'Sunder Rune', icon: '🪓', elem: 'sunder', stats: { acc: 8, dmgPct: 8, onHitElem: 'sunder' },           desc: '命中+8 · 伤害+8% · 攻击附带破甲' },
+    { id: 'rune_void',   zh: '虚空铭文', en: 'Void Rune',   icon: '🌌', elem: 'void',   stats: { lowLightDmg: 12, stressResist: 12, onHitElem: 'void' }, desc: '低亮伤+12% · 抗压+12% · 攻击附带虚空' },
+    { id: 'rune_aegis',  zh: '坚壁铭文', en: 'Aegis Rune',  icon: '🛡️', elem: 'buff',   stats: { maxHp: 14, prot: 8, deathblowResist: 10 },          desc: '生命+14 · 护甲+8% · 死门抗性+10%' },
+  ];
+  const DD_RUNE_BY_ID = Object.create(null);
+  DD_FORGE_RUNES.forEach(r => { DD_RUNE_BY_ID[r.id] = r; });
+
+  function getEnhanceMilestoneBonus(slotKey, tier) {
+    if (tier === 3) {
+      if (slotKey === 'weapon_l' || slotKey === 'weapon_r') return { dmgPct: 8, crit: 3 };
+      if (slotKey === 'hat' || slotKey === 'clothes' || slotKey === 'pants') return { maxHp: 10, prot: 4 };
+      if (slotKey === 'shoes' || slotKey === 'bracer') return { spd: 1, crit: 4 };
+      return { stressResist: 8, reactDmgPct: 10 };
+    }
+    if (tier === 5) {
+      return { reactDmgPct: 12, crit: 5, deathblowResist: 6 };
+    }
+    return {};
+  }
+
+  function getEnhanceMilestoneDesc(slotKey, tier) {
+    if (tier === 3) {
+      if (slotKey === 'weapon_l' || slotKey === 'weapon_r') return '+3 淬火共鸣：伤害+8% · 暴击+3%';
+      if (slotKey === 'hat' || slotKey === 'clothes' || slotKey === 'pants') return '+3 淬火共鸣：生命+10 · 护甲+4%';
+      if (slotKey === 'shoes' || slotKey === 'bracer') return '+3 淬火共鸣：速度+1 · 暴击+4%';
+      return '+3 淬火共鸣：抗压+8% · 元素反应+10%';
+    }
+    if (tier === 5) return '+5 宗师铭刻：元素反应+12% · 暴击+5% · 死门抗性+6%';
+    return '';
+  }
+
+  const REFORGE_SECONDARY_POOL = [
+    { k: 'dmgPct', min: 5, max: 14 },
+    { k: 'crit', min: 3, max: 9 },
+    { k: 'acc', min: 4, max: 11 },
+    { k: 'spd', min: 1, max: 3 },
+    { k: 'dodge', min: 4, max: 11 },
+    { k: 'prot', min: 4, max: 10 },
+    { k: 'maxHp', min: 8, max: 20 },
+    { k: 'reactDmgPct', min: 8, max: 20 },
+    { k: 'stressResist', min: 6, max: 16 },
+    { k: 'deathblowResist', min: 4, max: 10 },
+  ];
+
+  function reforgeCraftedEquipment(item, opts) {
+    if (!item || !item.isCrafted) return null;
+    opts = opts || {};
+    const rng = opts.rng || Math.random;
+    const lockKey = opts.lockStatKey || null;
+    const bsLv = Math.max(1, Math.min(5, Number(opts.blacksmithLv || item.blacksmithLv || 1)));
+    const rarityMul = item.rarity === 'mythic' ? 1.28 : (item.rarity === 'legendary' ? 1.18 : (item.rarity === 'epic' ? 1.09 : 1.0));
+    const oldStats = Object.assign({}, item.stats || {});
+    const keys = Object.keys(oldStats);
+    const newStats = {};
+    keys.forEach((k, idx) => {
+      if (lockKey && k === lockKey) {
+        newStats[k] = oldStats[k];
+        return;
+      }
+      if (idx === 0) {
+        // Primary stat re-rolled in [0.92..1.22] range for exciting upgrade ceiling
+        const factor = 0.92 + rng() * 0.30;
+        newStats[k] = Math.max(1, Math.round((oldStats[k] || 4) * factor));
+      } else {
+        // Secondary stat can shift into another complementary stat from pool
+        const cand = REFORGE_SECONDARY_POOL.filter(p => !newStats[p.k] && p.k !== lockKey);
+        const pick = cand.length ? cand[Math.floor(rng() * cand.length)] : REFORGE_SECONDARY_POOL[0];
+        const raw = pick.min + Math.floor(rng() * (pick.max - pick.min + 1));
+        newStats[pick.k] = Math.max(1, Math.round(raw * rarityMul * (1 + (bsLv - 1) * 0.05)));
+      }
+    });
+    // Guarantee at least 3 affixes on epic+ or blacksmith Lv.3+
+    if (Object.keys(newStats).length < 3 && (bsLv >= 3 || item.rarity === 'epic' || item.rarity === 'legendary' || item.rarity === 'mythic')) {
+      const cand = REFORGE_SECONDARY_POOL.filter(p => !newStats[p.k]);
+      if (cand.length) {
+        const pick = cand[Math.floor(rng() * cand.length)];
+        const raw = pick.min + Math.floor(rng() * (pick.max - pick.min + 1));
+        newStats[pick.k] = Math.max(1, Math.round(raw * rarityMul));
+      }
+    }
+    item.stats = newStats;
+    item.reforgeCount = (item.reforgeCount || 0) + 1;
+    return { oldStats, newStats };
+  }
+
+  function enchantCraftedEquipment(item, runeId) {
+    if (!item || !item.isCrafted || !DD_RUNE_BY_ID[runeId]) return null;
+    item.runeId = runeId;
+    item.runeZh = DD_RUNE_BY_ID[runeId].zh;
+    return DD_RUNE_BY_ID[runeId];
+  }
+
+
+  // ===== DARKEST DUNGEON + COMMUNITY MOD STYLE: 15 CLASS-EXCLUSIVE 2-PC RELIC SETS =====
+  // Every piece enforces heroRestrict, carries risk-reward trade-offs (e.g. +stressTakenPct / -spd / -dodge),
+  // uses unique artwork (assets/dd_class_relics/relic_<heroId>.webp), and unlocks a signature 2-pc class synergy.
+  const DD_CLASS_RELIC_SETS = [
+    {
+      heroId: 'ds_whale', heroZh: '深海巨鲸', setId: 'set_cls_ds_whale', zh: '深渊潮汐圣契', elem: 'freeze',
+      icon: 'assets/dd_class_relics/relic_ds_whale.webp', sigSlot: 'weapon_l',
+      amuletName: '巨鲸·深渊鲸骨罗盘', sigName: '巨鲸·镇海玄铁鲸锚',
+      amuletStats: { maxHp: 22, prot: 12, res_move: 25, spd: -2 },
+      sigStats: { dmgPct: 16, prot: 10, onHitElem: 'freeze', dodge: -6 },
+      b2: { maxHp: 18, prot: 14, stressResist: 20, riposteBonus: 25 },
+      classFx: 'cls_whale_bastion',
+      tradeoffZh: '代价：速度-2 / 闪避-6（换取极高护甲与反击韧性）',
+      desc: '【深海巨鲸专属2件】生命+18/护甲+14%/抗压+20%/反击+25%，护卫队友时全队减伤'
+    },
+    {
+      heroId: 'gpt_dragon', heroZh: '炽焰巨龙', setId: 'set_cls_gpt_dragon', zh: '暴君龙心王契', elem: 'burn',
+      icon: 'assets/dd_class_relics/relic_gpt_dragon.webp', sigSlot: 'weapon_l',
+      amuletName: '暴君·炽核龙心吊坠', sigName: '暴君·熔岩龙息战刃',
+      amuletStats: { dmgPct: 20, crit: 10, stressTakenPct: 14 },
+      sigStats: { dmgPct: 22, reactDmgPct: 18, onHitElem: 'burn', dodge: -8 },
+      b2: { dmgPct: 26, crit: 12, armorPierce: true },
+      classFx: 'cls_dragon_tyrant',
+      tradeoffZh: '代价：受压+14% / 闪避-8（换取破甲与极致火伤）',
+      desc: '【炽焰巨龙专属2件】伤害+26%/暴击+12%/无视护甲，龙息处决势不可挡'
+    },
+    {
+      heroId: 'claude_flame', heroZh: '向日葵圣焰', setId: 'set_cls_claude_flame', zh: '辉阳诗篇圣契', elem: 'burn',
+      icon: 'assets/dd_class_relics/relic_claude_flame.webp', sigSlot: 'weapon_r',
+      amuletName: '辉阳·金葵圣礼日轮', sigName: '辉阳·炽日诗篇圣典',
+      amuletStats: { healPct: 22, stressResist: 18, virtueBonus: 12, maxHp: -6 },
+      sigStats: { reactDmgPct: 22, crit: 8, onHitElem: 'burn', prot: -5 },
+      b2: { healPct: 24, reactDmgPct: 28, stressResist: 20 },
+      classFx: 'cls_claude_radiance',
+      tradeoffZh: '代价：生命-6 / 护甲-5%（换取高额圣光治疗与美德率）',
+      desc: '【向日葵圣焰专属2件】治疗+24%/元素反应+28%/抗压+20%，高光照下圣焰耀世'
+    },
+    {
+      heroId: 'gemini_cat', heroZh: '双子星猫', setId: 'set_cls_gemini_cat', zh: '双子星棱镜契', elem: 'shock',
+      icon: 'assets/dd_class_relics/relic_gemini_cat.webp', sigSlot: 'acc_l',
+      amuletName: '双子·折射星棱镜匣', sigName: '双子·相位星环指戒',
+      amuletStats: { spd: 4, crit: 12, maxHp: -8 },
+      sigStats: { reactDmgPct: 24, dodge: 10, onHitElem: 'shock', stressTakenPct: 12 },
+      b2: { spd: 4, crit: 14, reactDmgPct: 30 },
+      classFx: 'cls_gemini_prism',
+      tradeoffZh: '代价：生命-8 / 受压+12%（换取极速双子回响与高暴击）',
+      desc: '【双子星猫专属2件】速度+4/暴击+14%/元素反应+30%，镜像连击频发'
+    },
+    {
+      heroId: 'grok_vamp', heroZh: '腥红领主', setId: 'set_cls_grok_vamp', zh: '腥红血月宫廷契', elem: 'bleed',
+      icon: 'assets/dd_class_relics/relic_grok_vamp.webp', sigSlot: 'weapon_l',
+      amuletName: '腥红·血月伯爵圣杯', sigName: '腥红·嗜血蝠翼长剑',
+      amuletStats: { lifesteal: 0.14, dmgPct: 16, stressTakenPct: 16 },
+      sigStats: { crit: 12, dmgPct: 18, onHitElem: 'bleed', res_burn: -20 },
+      b2: { lifesteal: 0.18, dmgPct: 22, crit: 12 },
+      classFx: 'cls_vamp_crimson',
+      tradeoffZh: '代价：受压+16% / 火抗-20%（猩红庭院式嗜血高风险爆发）',
+      desc: '【腥红领主专属2件】吸血+18%/伤害+22%/暴击+12%，以血养战永不停歇'
+    },
+    {
+      heroId: 'sd_seed', heroZh: '世界树之种', setId: 'set_cls_sd_seed', zh: '世界树孢子圣契', elem: 'poison',
+      icon: 'assets/dd_class_relics/relic_sd_seed.webp', sigSlot: 'weapon_r',
+      amuletName: '世界树·翡翠母株圣核', sigName: '世界树·腐殖荆棘法杖',
+      amuletStats: { reactDmgPct: 26, res_blight: 30, spd: -2 },
+      sigStats: { maxHp: 14, healPct: 16, onHitElem: 'poison', dodge: -6 },
+      b2: { reactDmgPct: 38, healPct: 20, maxHp: 14 },
+      classFx: 'cls_seed_bloom',
+      tradeoffZh: '代价：速度-2 / 闪避-6（换取恐怖的元素反应与剧毒滋养）',
+      desc: '【世界树之种专属2件】元素反应+38%/治疗+20%/生命+14，催化全队元素引爆'
+    },
+    {
+      heroId: 'minimax_conch', heroZh: '珊瑚海螺歌姬', setId: 'set_cls_minimax_conch', zh: '潮音咏叹圣契', elem: 'freeze',
+      icon: 'assets/dd_class_relics/relic_minimax_conch.webp', sigSlot: 'acc_r',
+      amuletName: '潮音·珍珠珊瑚法螺', sigName: '潮音·深海回响耳坠',
+      amuletStats: { healPct: 25, stressResist: 22, dmgPct: -10 },
+      sigStats: { spd: 3, dodge: 12, virtueBonus: 14, prot: -5 },
+      b2: { healPct: 28, stressResist: 24, spd: 3 },
+      classFx: 'cls_conch_aria',
+      tradeoffZh: '代价：直伤-10% / 护甲-5%（换取顶级全队治愈与减压颂歌）',
+      desc: '【珊瑚海螺歌姬专属2件】治疗+28%/抗压+24%/速度+3，团队不倒的咏叹核心'
+    },
+    {
+      heroId: 'kimi_moon', heroZh: '银月剑影', setId: 'set_cls_kimi_moon', zh: '长夜银月剑契', elem: 'sunder',
+      icon: 'assets/dd_class_relics/relic_kimi_moon.webp', sigSlot: 'weapon_l',
+      amuletName: '银月·星河残月怀表', sigName: '银月·冷月孤光太刀',
+      amuletStats: { crit: 14, acc: 12, maxHp: -8 },
+      sigStats: { dmgPct: 20, spd: 3, onHitElem: 'sunder', stressTakenPct: 12 },
+      b2: { crit: 18, armorPierce: true, spd: 4 },
+      classFx: 'cls_kimi_crescent',
+      tradeoffZh: '代价：生命-8 / 受压+12%（换取无视护甲的极致月弧必杀）',
+      desc: '【银月剑影专属2件】暴击+18%/无视护甲/速度+4，一闪斩断重甲强敌'
+    },
+    {
+      heroId: 'glm_fox', heroZh: '狐火提灯书生', setId: 'set_cls_glm_fox', zh: '幽冥狐火暗契', elem: 'curse',
+      icon: 'assets/dd_class_relics/relic_glm_fox.webp', sigSlot: 'weapon_r',
+      amuletName: '狐火·青冥九尾骨灯', sigName: '狐火·暗夜诡卷折扇',
+      amuletStats: { lowLightDmg: 30, dodge: 14, stressTakenPct: 15 },
+      sigStats: { crit: 12, reactDmgPct: 22, onHitElem: 'curse', maxHp: -6 },
+      b2: { lowLightDmg: 42, dodge: 16, reactDmgPct: 26 },
+      classFx: 'cls_fox_darkness',
+      tradeoffZh: '代价：受压+15% / 生命-6（极暗火把下的极致高危收割者）',
+      desc: '【狐火提灯书生专属2件】低亮伤+42%/闪避+16/元素反应+26%，熄灯作战主宰全场'
+    },
+    {
+      heroId: 'qwen_summon', heroZh: '星穹机蜂师', setId: 'set_cls_qwen_summon', zh: '星穹矩阵蜂契', elem: 'shock',
+      icon: 'assets/dd_class_relics/relic_qwen_summon.webp', sigSlot: 'weapon_r',
+      amuletName: '星穹·黄金蜂巢中枢', sigName: '星穹·量子脉冲指挥杖',
+      amuletStats: { acc: 14, reactDmgPct: 24, prot: -6 },
+      sigStats: { dmgPct: 16, spd: 3, onHitElem: 'shock', stressTakenPct: 10 },
+      b2: { dmgPct: 20, reactDmgPct: 32, acc: 12 },
+      classFx: 'cls_qwen_swarm',
+      tradeoffZh: '代价：护甲-6% / 受压+10%（换取毁灭级蜂群齐射与感电连锁）',
+      desc: '【星穹机蜂师专属2件】伤害+20%/元素反应+32%/命中+12，蜂群覆盖全域战场'
+    },
+    {
+      heroId: 'wenxin_antique', heroZh: '青花古瓷行者', setId: 'set_cls_wenxin_antique', zh: '镇窑青花玉契', elem: 'void',
+      icon: 'assets/dd_class_relics/relic_wenxin_antique.webp', sigSlot: 'acc_l',
+      amuletName: '镇窑·冰裂青花玉玺', sigName: '镇窑·御赐碎瓷金戒',
+      amuletStats: { goldBonus: 35, deathblowResist: 15, prot: -6 },
+      sigStats: { dmgPct: 18, crit: 10, onHitElem: 'void', maxHp: -8 },
+      b2: { goldBonus: 45, deathblowResist: 15, dmgPct: 24 },
+      classFx: 'cls_wenxin_porcelain',
+      tradeoffZh: '代价：生命-8 / 护甲-6%（脆弱瓷躯换取暴利劫掠与玉碎爆发）',
+      desc: '【青花古瓷行者专属2件】金币+45%/死门抗性+15%/伤害+24%，绝境玉碎反杀'
+    },
+    {
+      heroId: 'mistral_baguette', heroZh: '法棍剑圣', setId: 'set_cls_mistral_baguette', zh: '烤炉骑士剑契', elem: 'sunder',
+      icon: 'assets/dd_class_relics/relic_mistral_baguette.webp', sigSlot: 'weapon_l',
+      amuletName: '剑圣·金麦骑士纹章', sigName: '剑圣·圣窑硬化长法棍',
+      amuletStats: { riposteBonus: 28, dodge: 12, stressTakenPct: 10 },
+      sigStats: { dmgPct: 18, acc: 10, onHitElem: 'sunder', res_bleed: -15 },
+      b2: { riposteBonus: 35, crit: 14, spd: 3 },
+      classFx: 'cls_mistral_duelist',
+      tradeoffZh: '代价：受压+10% / 血抗-15%（换取决斗者级高频反击与破甲）',
+      desc: '【法棍剑圣专属2件】反击伤害+35%/暴击+14%/速度+3，攻守一体的决斗大师'
+    },
+    {
+      heroId: 'llama_alpaca', heroZh: '卢恩羊驼乐师', setId: 'set_cls_llama_alpaca', zh: '卢恩牧歌星契', elem: 'shock',
+      icon: 'assets/dd_class_relics/relic_llama_alpaca.webp', sigSlot: 'acc_r',
+      amuletName: '牧歌·银绒卢恩星铃', sigName: '牧歌·草原诗弦手环',
+      amuletStats: { spd: 4, stressResist: 20, virtueBonus: 14, dmgPct: -8 },
+      sigStats: { dodge: 12, healPct: 16, onHitElem: 'shock', prot: -5 },
+      b2: { spd: 5, stressResist: 22, healPct: 20 },
+      classFx: 'cls_llama_chord',
+      tradeoffZh: '代价：直伤-8% / 护甲-5%（换取全队先手提速与美德共鸣）',
+      desc: '【卢恩羊驼乐师专属2件】速度+5/抗压+22%/治疗+20%，以卢恩乐章掌控节奏'
+    },
+    {
+      heroId: 'longcat_hunter', heroZh: '苍月孤狼猎手', setId: 'set_cls_longcat_hunter', zh: '苍月猎魂狼契', elem: 'bleed',
+      icon: 'assets/dd_class_relics/relic_longcat_hunter.webp', sigSlot: 'weapon_l',
+      amuletName: '猎魂·苍月银狼獠牙', sigName: '猎魂·绝影长爪猎刃',
+      amuletStats: { bonusVsMarked: 40, crit: 12, maxHp: -8 },
+      sigStats: { dmgPct: 20, acc: 12, onHitElem: 'bleed', prot: -6 },
+      b2: { bonusVsMarked: 55, crit: 16, dmgPct: 18 },
+      classFx: 'cls_longcat_hunt',
+      tradeoffZh: '代价：生命-8 / 护甲-6%（换取对标记目标的毁灭级狙杀）',
+      desc: '【苍月孤狼猎手专属2件】标记增伤+55%/暴击+16%/伤害+18%，锁定即终结'
+    },
+    {
+      heroId: 'mimo_jester', heroZh: '天鹅绒丑角', setId: 'set_cls_mimo_jester', zh: '终幕假面狂契', elem: 'curse',
+      icon: 'assets/dd_class_relics/relic_mimo_jester.webp', sigSlot: 'acc_l',
+      amuletName: '终幕·泣笑天鹅绒假面', sigName: '终幕·谢幕铃铛魔戒',
+      amuletStats: { crit: 14, dodge: 14, stressTakenPct: 16 },
+      sigStats: { spd: 4, dmgPct: 18, onHitElem: 'curse', maxHp: -10 },
+      b2: { crit: 20, spd: 5, dmgPct: 26 },
+      classFx: 'cls_mimo_finale',
+      tradeoffZh: '代价：生命-10 / 受压+16%（极脆身板换取终幕一击必杀）',
+      desc: '【天鹅绒丑角专属2件】暴击+20%/速度+5/伤害+26%，积攒安可一击谢幕'
+    }
+  ];
+
+  const DD_CLASS_RELIC_BY_HERO = Object.create(null);
+  DD_CLASS_RELIC_SETS.forEach(cs => {
+    DD_CLASS_RELIC_BY_HERO[cs.heroId] = cs;
+    DD_SET_BY_ID[cs.setId] = {
+      id: cs.setId,
+      zh: cs.zh,
+      elem: cs.elem,
+      b2: cs.b2,
+      b4: null,
+      b6: null,
+      isClassSet: true,
+      heroId: cs.heroId,
+      classFx: cs.classFx,
+      desc: cs.desc,
+    };
+  });
+
+  function craftClassRelicEquipment(opts) {
+    opts = opts || {};
+    const heroId = opts.heroId;
+    const cs = DD_CLASS_RELIC_BY_HERO[heroId];
+    if (!cs) return null;
+    const bsLv = Math.max(1, Math.min(5, Number(opts.blacksmithLv || 2)));
+    const rng = opts.rng || Math.random;
+    const wantSlot = opts.slotId === cs.sigSlot ? cs.sigSlot : (opts.slotId === 'acc_c' ? 'acc_c' : (rng() < 0.5 ? 'acc_c' : cs.sigSlot));
+    const isAmulet = wantSlot === 'acc_c';
+    const slotObj = DD_SLOT_BY_ID[wantSlot] || DD_SLOT_BY_ID['acc_c'];
+    const baseStats = isAmulet ? cs.amuletStats : cs.sigStats;
+    const stats = {};
+    const scale = 1 + Math.max(0, bsLv - 2) * 0.08;
+    Object.entries(baseStats).forEach(([k, v]) => {
+      if (typeof v === 'number') {
+        if (k === 'lifesteal') stats[k] = Number((v * scale).toFixed(2));
+        else if (v < 0 || k === 'stressTakenPct') stats[k] = v; // keep trade-off penalty intact
+        else stats[k] = Math.max(1, Math.round(v * scale));
+      } else {
+        stats[k] = v;
+      }
+    });
+    const uid = `clsrelic_${heroId}_${wantSlot}_${Date.now().toString(36)}_${Math.floor(rng() * 9999)}`;
+    const crafted = {
+      id: uid,
+      name: isAmulet ? cs.amuletName : cs.sigName,
+      region: 'class_relic',
+      regionZh: `${cs.heroZh}·职业圣物`,
+      slot: wantSlot,
+      slotZh: slotObj.zh,
+      dropSource: 'class_relic',
+      isCrafted: true,
+      isClassRelic: true,
+      heroRestrict: heroId,
+      heroRestrictZh: cs.heroZh,
+      tradeoffZh: cs.tradeoffZh,
+      enhanceLv: 0,
+      blacksmithLv: bsLv,
+      rarity: 'mythic',
+      rarityZh: '先祖圣物',
+      setId: cs.setId,
+      setZh: cs.zh,
+      elem: cs.elem,
+      icon: cs.icon,
+      stats,
+      category: slotObj.category,
+      subTypeZh: `${cs.heroZh}专属·${slotObj.zh}`,
+    };
+    DD_EQUIP_BY_ID[crafted.id] = crafted;
+    return crafted;
+  }
+
   const api = {
     DD_EQUIP_SLOTS, DD_EQUIP_CATEGORIES, DD_SLOT_BY_ID,
     DD_SETS, DD_SET_BY_ID, DD_EQUIPMENT, DD_EQUIP_BY_ID, DD_EQUIP_BY_REGION,
+    DD_CLASS_RELIC_SETS, DD_CLASS_RELIC_BY_HERO, craftClassRelicEquipment,
     canEquipInSlot, getCompatibleSlots, migrateHeroEquipment,
-    computeEquipmentBonuses, rollLootDrop, craftTownEquipment, registerCraftedItems
+    computeEquipmentBonuses, rollLootDrop, craftTownEquipment, registerCraftedItems,
+    DD_FORGE_RUNES, DD_RUNE_BY_ID, getEnhanceMilestoneBonus, getEnhanceMilestoneDesc,
+    reforgeCraftedEquipment, enchantCraftedEquipment
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) Object.assign(global, api);
