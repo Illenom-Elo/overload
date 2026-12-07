@@ -6,7 +6,7 @@
     "num": 1,
     "id": "ds_whale",
     "zh_name": "DS 鲸鱼女仆",
-    "classZh": "麻风辅助 · 增益 Buff",
+    "classZh": "苦修辅佐 · 献祭增幅",
     "modArchetype": "麻风改造·自我献祭转移增益型（招募时随机3款Q版造型）",
     "sprite": "assets/dd_heroes/4k/ds_whale_v1.webp",
     "randomSprites": [
@@ -249,7 +249,7 @@
     "classZh": "前排 · 防御龙",
     "modArchetype": "重装龙盾·反击破甲灼烧前排（固定技能：龙息）",
     "sprite": "assets/dd_heroes/4k/gpt_dragon.webp",
-    "degradedSprite": "assets/dd_heroes/sd_work/sd_work_gpt_dragon.webp",
+    "degradedSprite": "assets/sprites/char_ds_work.webp",
     "canDegrade": true,
     "degradeChance": 0.14,
     "prefRanks": [
@@ -555,7 +555,7 @@
     "classZh": "火焰魔法师",
     "modArchetype": "禁忌烈焰·焚书引爆灼烧法师（固定技能：焚书）",
     "sprite": "assets/dd_heroes/4k/claude_flame.webp",
-    "degradedSprite": "assets/dd_heroes/sd_work/sd_work_claude_flame.webp",
+    "degradedSprite": "assets/sprites/char_ds_work.webp",
     "canDegrade": true,
     "degradeChance": 0.14,
     "prefRanks": [
@@ -563,7 +563,7 @@
       4
     ],
     "stats": {
-      "maxHp": 36,
+      "maxHp": 42,
       "dodge": 15,
       "prot": 5,
       "spd": 8,
@@ -839,7 +839,7 @@
     "classZh": "神秘 · 盗贼",
     "modArchetype": "星界双影·分身连击潜行刺客（固定技能：分身）",
     "sprite": "assets/dd_heroes/4k/gemini_cat.webp",
-    "degradedSprite": "assets/dd_heroes/sd_work/sd_work_gemini_cat.webp",
+    "degradedSprite": "assets/sprites/char_ds_work.webp",
     "canDegrade": true,
     "degradeChance": 0.14,
     "prefRanks": [
@@ -1130,7 +1130,7 @@
     "classZh": "吸血鬼 · 恶女",
     "modArchetype": "猩红庭院恶女·毒舌诅咒吸血狂战（固定技能：恶语）",
     "sprite": "assets/dd_heroes/4k/grok_vamp.webp",
-    "degradedSprite": "assets/dd_heroes/sd_work/sd_work_grok_vamp.webp",
+    "degradedSprite": "assets/sprites/char_ds_work.webp",
     "canDegrade": true,
     "degradeChance": 0.14,
     "prefRanks": [
@@ -1658,7 +1658,7 @@
     "classZh": "减压 · 辅助",
     "modArchetype": "全屏共鸣歌姬（固定机制：所有技能对全体生效）",
     "sprite": "assets/dd_heroes/4k/minimax_conch.webp",
-    "degradedSprite": "assets/dd_heroes/sd_work/sd_work_minimax_conch.webp",
+    "degradedSprite": "assets/sprites/char_ds_work.webp",
     "canDegrade": true,
     "degradeChance": 0.14,
     "prefRanks": [
@@ -1951,7 +1951,7 @@
     "classZh": "远程 · 赏金",
     "modArchetype": "月影赏金猎人·击杀爆金币破甲狙击（固定：击杀额外金币）",
     "sprite": "assets/dd_heroes/4k/kimi_moon.webp",
-    "degradedSprite": "assets/dd_heroes/sd_work/sd_work_kimi_moon.webp",
+    "degradedSprite": "assets/sprites/char_ds_work.webp",
     "canDegrade": true,
     "degradeChance": 0.14,
     "prefRanks": [
@@ -2233,7 +2233,7 @@
     "classZh": "学者 · 低亮加成",
     "modArchetype": "暗火狐狸学者·无火战神与被动偷窃（固定：偷窃被动）",
     "sprite": "assets/dd_heroes/4k/glm_fox.webp",
-    "degradedSprite": "assets/dd_heroes/sd_work/sd_work_glm_fox.webp",
+    "degradedSprite": "assets/sprites/char_ds_work.webp",
     "canDegrade": true,
     "degradeChance": 0.14,
     "prefRanks": [
@@ -2527,7 +2527,7 @@
     "classZh": "召唤师",
     "modArchetype": "灵阵机群指挥官（固定技能：召唤数量 +2）",
     "sprite": "assets/dd_heroes/4k/qwen_summon.webp",
-    "degradedSprite": "assets/dd_heroes/sd_work/sd_work_qwen_summon.webp",
+    "degradedSprite": "assets/sprites/char_ds_work.webp",
     "canDegrade": true,
     "degradeChance": 0.14,
     "prefRanks": [
@@ -2827,7 +2827,7 @@
     "fixedPassive": {
       "id": "wnx_antique_boom",
       "name": "古玩鉴宝 · 玉碎之躯",
-      "desc": "自带 85% 极高致死抗性；队伍中有文心时战后金币与古董掉落 +100%；触发「玉碎自爆」后获得 1 回合濒死免死护佑！"
+      "desc": "自带 85% 极高致死抗性；队伍中有文心时战后结算金币 +100%；触发「玉碎自爆」后获得 1 回合濒死免死护佑！"
     },
     "skills": [
       {
@@ -2849,8 +2849,8 @@
         ],
         "targetScope": "all",
         "acc": 100,
-        "dmgMin": 18,
-        "dmgMax": 28,
+        "dmgMin": 12,
+        "dmgMax": 18,
         "crit": 22,
         "stress": 0,
         "effects": [
@@ -3466,7 +3466,7 @@
     "num": 14,
     "id": "longcat_hunter",
     "zh_name": "LongCat 龙猫",
-    "classZh": "抗压 · 猎人（无召唤）",
+    "classZh": "抗压 · 巨兽猎手",
     "modArchetype": "孤胆巨兽猎人·钢铁心智抗压核心（纯陷阱/猎杀，无召唤）",
     "sprite": "assets/dd_heroes/4k/longcat_hunter.webp",
     "canDegrade": false,
@@ -3911,22 +3911,57 @@
   }
 ];
   // Assign tactical cooldowns (2-3 turns) to high-impact ultimates/AOEs/team heals/summons while keeping basic skills at 0 CD
+  // Enforce balanced cooldowns across all hero skills (starting at j=0, using real schema fields)
   for (let i = 0; i < DD_HEROES.length; i++) {
-    const sks = DD_HEROES[i].skills || [];
-    for (let j = 1; j < sks.length; j++) {
-      const sk = sks[j];
-      if (sk.cooldown && sk.cooldown > 0) continue;
-      const efs = (sk.effects || []).map(e => e && e.type);
-      const isUlt = sk.selfDestruct || (sk.multiTarget && sk.targetSide === 'ally') || (sk.id && sk.id.includes('finale')) || efs.includes('summon') || efs.includes('spreadElements');
-      const isAoe = sk.multiTarget || efs.includes('guard') || efs.includes('cureDots') || efs.includes('stun') || efs.includes('charm') || (j === 4);
-      if (isUlt) sk.cooldown = 3;
-      else if (isAoe) sk.cooldown = 2;
+    const h = DD_HEROES[i];
+    if (!Array.isArray(h.skills)) continue;
+    for (let j = 0; j < h.skills.length; j++) {
+      const sk = h.skills[j];
+      if (!sk || typeof sk.cooldown === 'number') continue;
+      const effs = Array.isArray(sk.effects) ? sk.effects : [];
+      const has = (t) => effs.some(e => e && e.type === t);
+      const elemCount = effs.filter(e => e && ['burn','bleed','blight','freeze','shock','sunder','void','curse'].includes(e.type)).length;
+      if (has('selfSacrifice') || has('summon') || has('spreadElements') || has('detonateSummons') || elemCount >= 3) {
+        sk.cooldown = 3;
+      } else if (
+        sk.targetScope === 'all' || sk.targetScope === 'all_allies'
+        || has('charm') || has('stun') || has('guard') || has('cloneEcho')
+      ) {
+        sk.cooldown = 2;
+      } else if (j >= 3 && (sk.targetScope === 'front2' || sk.targetScope === 'back2')) {
+        sk.cooldown = 1;
+      }
     }
   }
-  const DD_HERO_BY_ID = Object.create(null);
-  for (let i = 0; i < DD_HEROES.length; i++) DD_HERO_BY_ID[DD_HEROES[i].id] = DD_HEROES[i];
-  function recruitHeroInstance(heroId, rng) {
+
+  const DD_HERO_BY_ID = Object.fromEntries(DD_HEROES.map(h => [h.id, h]));
+
+  function applyRecruitmentDegradeRoll(inst, rng) {
+    if (!inst || inst.isDegraded) return false;
     const r = rng || Math.random;
+    const tpl = DD_HERO_BY_ID[inst.id];
+    if (!tpl || !tpl.canDegrade) return false;
+    if (r() < (tpl.degradeChance || 0.14)) {
+      inst.isDegraded = true;
+      inst.variantZh = '⚠️ 算力降频 · DS工装代班';
+      inst.sprite = tpl.degradedSprite || 'assets/sprites/char_ds_work.webp';
+      inst.skills = JSON.parse(JSON.stringify(tpl.degradedSkills || tpl.skills.slice(0, 2)));
+      inst.fixedPassive = {
+        id: 'degraded',
+        name: '⚠️ 算力降频（DS工装代班 · 补贴 +25%G）',
+        desc: '招募后露馅变成 DS 穿工作服挂牌顶包！保留基础技能且战后金币 +25%，可在疗养院花费 400G 觉醒完整体并获永久 +5% 暴击！'
+      };
+      inst.stats.maxHp = Math.max(20, Math.round(inst.stats.maxHp * 0.8));
+      inst.stats.spd = Math.max(1, inst.stats.spd - 2);
+      inst.hp = Math.min(inst.hp || inst.stats.maxHp, inst.stats.maxHp);
+      return true;
+    }
+    return false;
+  }
+
+  function recruitHeroInstance(heroId, rng, opts) {
+    if (rng && typeof rng === 'object' && !opts) { opts = rng; rng = null; }
+    const r = (typeof rng === 'function') ? rng : Math.random;
     const tpl = DD_HERO_BY_ID[heroId];
     if (!tpl) return null;
     const inst = JSON.parse(JSON.stringify(tpl));
@@ -3938,23 +3973,19 @@
       inst.sprite = pick.sprite;
       inst.variantZh = pick.zh;
     }
-    if (tpl.canDegrade && r() < (tpl.degradeChance || 0.14)) {
-      inst.isDegraded = true;
-      inst.variantZh = '⚠️ 降智 · SD工作服';
-      inst.sprite = tpl.degradedSprite;
-      inst.skills = JSON.parse(JSON.stringify(tpl.degradedSkills || tpl.skills.slice(0, 2)));
-      inst.fixedPassive = { id: 'degraded', name: '⚠️ 已降智（摸鱼加薪+25%G）', desc: 'SD工作服形态：保留弱化技能但战后金币+25%，可在疗养院花 400G 觉醒完整体并获永久 +5% 暴击！' };
-      inst.stats.maxHp = Math.max(20, Math.round(inst.stats.maxHp * 0.8));
-      inst.stats.spd = Math.max(1, inst.stats.spd - 2);
+    if (!(opts && opts.preview)) {
+      applyRecruitmentDegradeRoll(inst, r);
     }
     return inst;
   }
+
   function awakenDegradedHero(inst) {
     if (!inst || !inst.isDegraded) return false;
     const tpl = DD_HERO_BY_ID[inst.id];
     if (!tpl) return false;
     inst.isDegraded = false;
     inst.awakened = true;
+    inst.awakenedFromDegrade = true;
     inst.variantZh = '✨ 觉醒完整体';
     inst.sprite = tpl.sprite;
     inst.skills = JSON.parse(JSON.stringify(tpl.skills));
@@ -3962,10 +3993,12 @@
     inst.stats.maxHp = Math.max(inst.stats.maxHp, tpl.stats.maxHp);
     inst.stats.spd = Math.max(inst.stats.spd, tpl.stats.spd);
     inst.stats.critMod = (inst.stats.critMod || 0) + 5;
+    inst.stats.crit = (inst.stats.crit || 0) + 5;
     inst.hp = inst.stats.maxHp;
     return true;
   }
-  const api = { DD_HEROES, DD_HERO_BY_ID, recruitHeroInstance, awakenDegradedHero };
+
+  const api = { DD_HEROES, DD_HERO_BY_ID, recruitHeroInstance, applyRecruitmentDegradeRoll, awakenDegradedHero };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) Object.assign(global, api);
 })(typeof window !== 'undefined' ? window : globalThis);

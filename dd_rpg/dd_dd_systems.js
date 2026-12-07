@@ -36,7 +36,7 @@
     { id: 'nq_klepto',      zh: '贪婪手癖', desc: '战利品金币-12%',           mods: { goldBonus: -12 } },
     { id: 'nq_lazy',        zh: '怠惰拖延', desc: '首回合速度-3',             mods: { round1Spd: -3 } },
     { id: 'nq_sore_eyes',   zh: '视力模糊', desc: '暴击-4%',                  mods: { crit: -4 } },
-    { id: 'nq_antipathic',  zh: '孤僻厌世', desc: '受治疗量-12%',             mods: { healPct: -12 } },
+    { id: 'nq_antipathic',  zh: '孤僻厌世', desc: '受治疗量-12%',             mods: { healInPct: -12 } },
   ];
 
   const DD_DISEASES = [
@@ -254,7 +254,7 @@
       crit: 0, acc: 0, dodge: 0, prot: 0, spd: 0,
       round1Spd: 0, round1Crit: 0,
       reactDmgPct: 0, stressResist: 0, virtueBonus: 0, deathblowResist: 0,
-      healPct: 0, goldBonus: 0, riposteBonus: 0, bonusVsMarked: 0,
+      healPct: 0, healInPct: 0, goldBonus: 0, riposteBonus: 0, bonusVsMarked: 0,
       lowLightDmg: 0, lowLightSpd: 0, lowLightStressVuln: 0,
       highLightStressRes: 0, highLightAcc: 0,
       res_bleed: 0, res_blight: 0, stressPerTurn: 0,
