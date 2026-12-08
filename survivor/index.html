@@ -1497,7 +1497,7 @@ body.ui-compact .combo-prev-full{display:none !important;}
 .pause-auto-fold[open]>summary{margin-bottom:6px;}
 
 /* === Batch 3: Interactive 5-Step Onboarding Tutorial === */
-#tutRoot{position:fixed;inset:0;z-index:20;pointer-events:none;display:none;}
+#tutRoot{position:fixed;inset:0;z-index:20;pointer-events:none;display:none;overflow:hidden;}
 #tutRoot.show{display:block;}
 #tutSpotlight{position:fixed;border:2px solid #6ef3c5;border-radius:12px;box-shadow:0 0 0 4px rgba(110,243,197,0.22),0 0 22px rgba(110,243,197,0.55);pointer-events:none;transition:all .24s ease;display:none;animation:tutPulse 1.5s infinite ease-in-out;}
 @keyframes tutPulse{0%,100%{transform:scale(1);opacity:0.95;}50%{transform:scale(1.04);opacity:0.65;}}
@@ -1512,7 +1512,7 @@ body.ui-compact .combo-prev-full{display:none !important;}
 .tut-dot.done{background:#6ef3c5;}
 .tut-dot.cur{background:#ffd56b;width:22px;}
 .tut-acts{display:flex;gap:6px;}
-@media (max-width:640px){#tutCard{top:auto;bottom:max(14px,env(safe-area-inset-bottom,14px));padding:8px 10px;}}
+@media (max-width:640px){#tutCard{top:calc(env(safe-area-inset-top,0px) + 104px);bottom:auto;width:min(366px,calc(100vw - 24px));padding:7px 10px;gap:4px;}.tut-title{min-width:0;}.tut-body{font-size:11px;line-height:1.38;}}
 
 /* === Batch 4: 3s HD Weapon & Fused Artifact Preview === */
 .wfx-wrap{position:relative;width:100%;height:86px;border-radius:8px;overflow:hidden;background:radial-gradient(circle at 30% 50%,rgba(22,38,68,0.95),rgba(7,12,24,0.98));border:1px solid rgba(125,211,252,0.22);margin:4px 0;}
@@ -20184,6 +20184,7 @@ const OnboardingGuide = {
     this.render();
   },
   render() {
+    this.bind();
     const root = document.getElementById('tutRoot');
     if (!root) return;
     if (!this.active || state.mode !== 'play') {
@@ -20204,6 +20205,16 @@ const OnboardingGuide = {
       if (dEl) dEl.innerHTML = cur.body;
       if (nEl) nEl.textContent = this.step + 1 >= this.steps.length ? '完成教程' : '下一步';
       if (pEl) pEl.innerHTML = this.steps.map((_, i) => `<span class="tut-dot ${i < this.step ? 'done' : (i === this.step ? 'cur' : '')}"></span>`).join('');
+    }
+    const _card = document.getElementById('tutCard');
+    if (_card) {
+      if (window.innerWidth <= 640) {
+        const _ht = document.querySelector('.hud-top');
+        const _topPx = _ht ? Math.ceil(_ht.getBoundingClientRect().bottom) + 8 : 104;
+        _card.style.top = Math.min(Math.max(88, _topPx), Math.max(88, window.innerHeight - 320)) + 'px';
+      } else {
+        _card.style.top = '';
+      }
     }
     const _nowRect = performance.now();
     const sp = document.getElementById('tutSpotlight');
