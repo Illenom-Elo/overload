@@ -102,8 +102,8 @@
       zh: '铁匠铺（Q版镇锻）',
       icon: '⚒️',
       maxLv: 5,
-      descByLv: (lv) => `强化上限 +${Math.min(5, lv + 1)} · 镇锻Q版装备属性 +${(lv - 1) * 8}%`,
-      cost: (lv) => ({ gold: 180 * lv, heirlooms: 4 * lv }),
+      descByLv: (lv) => `强化上限 +${Math.min(5, lv)} · 镇锻Q版装备属性 +${(lv - 1) * 7}%`,
+      cost: (lv) => ({ gold: [0, 650, 1600, 3400, 6200][lv] || 6200, heirlooms: [0, 12, 28, 52, 85][lv] || 85 }),
     },
     {
       id: 'guild',
@@ -111,7 +111,7 @@
       icon: '📜',
       maxLv: 5,
       descByLv: (lv) => `技能最高可升 Lv.${lv} · 升级费用 -${(lv - 1) * 10}%`,
-      cost: (lv) => ({ gold: 160 * lv, heirlooms: 4 * lv }),
+      cost: (lv) => ({ gold: [0, 600, 1450, 3100, 5600][lv] || 5600, heirlooms: [0, 12, 26, 48, 80][lv] || 80 }),
     },
     {
       id: 'sanitarium',
@@ -119,7 +119,7 @@
       icon: '🏥',
       maxLv: 5,
       descByLv: (lv) => `周目休养槽位 ${lv + 1} 个 · 怪癖/疾病/减压费用 -${(lv - 1) * 12}%`,
-      cost: (lv) => ({ gold: 150 * lv, heirlooms: 3 * lv }),
+      cost: (lv) => ({ gold: [0, 520, 1300, 2700, 4900][lv] || 4900, heirlooms: [0, 10, 22, 42, 70][lv] || 70 }),
     },
     {
       id: 'stagecoach',
@@ -127,7 +127,7 @@
       icon: '🐴',
       maxLv: 5,
       descByLv: (lv) => `招募英雄自带决心 Lv.${lv} · 初始正面怪癖 ${Math.min(3, 1 + Math.floor(lv / 2))} 条`,
-      cost: (lv) => ({ gold: 140 * lv, heirlooms: 3 * lv }),
+      cost: (lv) => ({ gold: [0, 480, 1200, 2500, 4500][lv] || 4500, heirlooms: [0, 10, 20, 38, 64][lv] || 64 }),
     },
   ];
 
@@ -270,16 +270,19 @@
     if (pathObj) addMods(pathObj.mods);
     // Pos Quirks
     ((hero && hero.posQuirks) || []).forEach(q => {
+      if (!q) return;
       const def = DD_QUIRK_BY_ID[typeof q === 'string' ? q : q.id];
       if (def) addMods(def.mods);
     });
     // Neg Quirks
     ((hero && hero.negQuirks) || []).forEach(q => {
+      if (!q) return;
       const def = DD_QUIRK_BY_ID[typeof q === 'string' ? q : q.id];
       if (def) addMods(def.mods);
     });
     // Diseases
     ((hero && hero.diseases) || []).forEach(d => {
+      if (!d) return;
       const def = DD_QUIRK_BY_ID[typeof d === 'string' ? d : d.id];
       if (def) addMods(def.mods);
     });
@@ -309,6 +312,38 @@
     return ['holy_water', 'skeleton_key'];
   }
 
+
+  const DD_VIRTUES_EXP = [
+    { id: 'stalwart',   zh: '坚毅',   desc: '抗压+25%，护甲+12%，闪避+5', stressMod: -25, prot: 12, dodge: 5 },
+    { id: 'courageous', zh: '无畏',   desc: '全队减压，速度+2，抗压+20%', stressMod: -20, spd: 2, dmgPct: 8 },
+    { id: 'focused',    zh: '专注',   desc: '暴击+10%，伤害+10%，抗压+10%', crit: 10, dmgPct: 10, stressMod: -10 },
+    { id: 'powerful',   zh: '强力',   desc: '伤害+25%，暴击+5%', dmgPct: 25, crit: 5, stressMod: -10 },
+    { id: 'vigorous',   zh: '活力',   desc: '闪避+10，速度+3，抗压+15%', dodge: 10, spd: 3, stressMod: -15 },
+  ];
+  const DD_AFFLICTIONS_EXP = [
+    { id: 'paranoid',  zh: '偏执', desc: '全队士气受扰，闪避-6，易拒疗', dodge: -6, dmgPct: -8, stressMod: 20 },
+    { id: 'fearful',   zh: '恐惧', desc: '伤害-15%，速度-2，受压+15%', dmgPct: -15, spd: -2, dodge: -4, stressMod: 15 },
+    { id: 'abusive',   zh: '暴躁', desc: '伤害+12%但易向队友施加压力，闪避-8', dmgPct: 12, dodge: -8, stressMod: 25 },
+    { id: 'hopeless',  zh: '绝望', desc: '全队受压+20%，伤害-10%，速度-2', dmgPct: -10, spd: -2, stressMod: 20 },
+    { id: 'masochist', zh: '受虐', desc: '护甲-10%，闪避-10，受压+15%', prot: -10, dodge: -10, stressMod: 15 },
+  ];
+
+  function rollResolveCheck(hero, virtueChance, rng) {
+    const r = typeof rng === 'function' ? rng : Math.random;
+    const vc = Math.max(5, Math.min(75, Number(virtueChance != null ? virtueChance : 25)));
+    const isVirtue = (r() * 100) < vc;
+    const pool = isVirtue ? DD_VIRTUES_EXP : DD_AFFLICTIONS_EXP;
+    const picked = pool[Math.floor(r() * pool.length)];
+    const state = Object.assign({
+      type: isVirtue ? 'virtue' : 'affliction',
+    }, picked);
+    if (hero) {
+      hero.resolveState = state;
+      if (isVirtue) hero.stress = Math.min(hero.stress || 45, 45);
+    }
+    return state;
+  }
+
   global.DDSystems = {
     DD_POS_QUIRKS,
     DD_NEG_QUIRKS,
@@ -329,6 +364,7 @@
     adjustBond,
     computeHeroProgressionMods,
     rollRandomQuirk,
+    rollResolveCheck,
     getCurioPreferredSupplies,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
