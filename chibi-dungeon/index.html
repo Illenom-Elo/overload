@@ -1560,6 +1560,7 @@
     background: radial-gradient(circle, #332a5e, #120e24); border: 1.5px solid #594e87; padding: 2px;
   }
   .pd-slot-ico.placeholder { opacity: 0.58; filter: saturate(0.8); }
+  .eq-dur-warn { position: absolute; top: 2px; left: 2px; z-index: 6; font-size: 10px; line-height: 1; padding: 1px 3px; border-radius: 5px; background: rgba(217,38,68,0.94); color: #fff4b8; border: 1px solid #ffd166; pointer-events: none; box-shadow: 0 1px 4px rgba(0,0,0,0.65); }
   .pd-slot-info { flex: 1; min-width: 0; }
   .pd-slot-label { font-size: 10px; font-weight: 800; color: var(--gold-hi); letter-spacing: 0.3px; }
   .pd-slot-name { font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -4975,7 +4976,7 @@
             <div class="pd-slot-sub">${it ? (it.isCrafted ? `${it.isClassRelic ? '<span class="eq-class-relic-badge">👑圣物</span>' : '<span class="eq-crafted-badge">Q版镇锻</span>'} ${traitTag}${it.setZh || ''}` : `<span class="eq-drop-badge">怪物掉落</span> 无套装`) : (sid === 'acc_c' && typeof DD_CLASS_RELIC_BY_HERO !== 'undefined' && DD_CLASS_RELIC_BY_HERO[hero.id] ? `👑 ${DD_CLASS_RELIC_BY_HERO[hero.id].zh}圣物位` : sl.hint)}</div>
           </div>
           ${it ? `<button class="pd-unequip" data-pd-unequip="${sid}" title="卸下">✕</button>` : ''}
-          ${(it && it.isCrafted && enh > 0) ? `<span class="pd-slot-enh">+${enh}</span>` : ''}
+          ${(it && it.isCrafted && enh > 0) ? `<span class="pd-slot-enh">+${enh}</span>` : ''}${typeof renderLowDurabilityBadge === 'function' ? renderLowDurabilityBadge(it) : ''}
         </div>`;
     }
     document.getElementById('pdLeftSlots').innerHTML = leftIds.map(renderSlotBox).join('');
@@ -5188,7 +5189,7 @@
       return `
         <div class="eq-item-card r-${it.rarity || 'common'}">
           <div style="display:flex;gap:9px;align-items:center;">
-            <img src="${it.icon}" class="eq-icon" alt="${escapeHtml(it.name)}">
+            <div style="position:relative;flex-shrink:0;"><img src="${it.icon}" class="eq-icon" alt="${escapeHtml(it.name)}">${typeof renderLowDurabilityBadge === 'function' ? renderLowDurabilityBadge(it) : ''}</div>
             <div style="min-width:0;flex:1">
               <div style="font-size:12px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(it.name)}</div>
               <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px;">
@@ -6486,7 +6487,7 @@
       const enh = (it && it.isCrafted) ? Math.min(5, Math.max(0, Number(it.enhanceLv != null ? it.enhanceLv : (hero.enhanceMap[it.id] || 0)))) : 0;
       const phIcon = (typeof getHeroSlotPlaceholder === 'function') ? getHeroSlotPlaceholder(hero.id, sid) : resolveSlotIcon(sl.icon);
       return `<button type="button" class="bs-slot-card ${sid === selSlotId ? 'active' : ''}" data-bs-slot="${sid}">
-        <img src="${it ? it.icon : phIcon}" class="${it ? '' : 'placeholder'}" alt="${sl.zh}">
+        <div style="position:relative;flex-shrink:0;"><img src="${it ? it.icon : phIcon}" class="${it ? '' : 'placeholder'}" alt="${sl.zh}">${typeof renderLowDurabilityBadge === 'function' ? renderLowDurabilityBadge(it) : ''}</div>
         <div style="min-width:0;flex:1;">
           <div style="font-size:11px;font-weight:900;color:${sid === selSlotId ? '#fef08a' : '#e4dcf7'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sl.zh}${enh > 0 ? ` +${enh}` : ''}</div>
           <div style="font-size:10px;color:${it ? '#c4b5fd' : '#8e84b2'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it ? escapeHtml(it.name) : '（空槽位）'}</div>
@@ -9193,7 +9194,7 @@
       const it = id ? DD_EQUIP_BY_ID[id] : null;
       const elv = it && it.isCrafted ? (enhMap[id] || it.enhanceLv || 0) : 0;
       const eCls = elv > 0 ? ` enh-${Math.min(5, elv)}` : '';
-      return it ? `<img src="${it.icon}" class="hud-gear-mini${eCls}" title="${escapeHtml(it.name)}${elv > 0 ? ' +' + elv : ''}">` : `<div class="hud-gear-mini"></div>`;
+      const dWarn = (typeof renderLowDurabilityBadge === 'function') ? renderLowDurabilityBadge(it) : ''; return it ? (dWarn ? `<span style="position:relative;display:inline-flex;"><img src="${it.icon}" class="hud-gear-mini${eCls}" title="${escapeHtml(it.name)}${elv > 0 ? ' +' + elv : ''}">${dWarn}</span>` : `<img src="${it.icon}" class="hud-gear-mini${eCls}" title="${escapeHtml(it.name)}${elv > 0 ? ' +' + elv : ''}">`) : `<div class="hud-gear-mini"></div>`;
     }).join('');
 
     const canAct = Boolean(activeActor && activeActor.uid === h.uid && combat.status === 'ongoing' && !animBusy);
