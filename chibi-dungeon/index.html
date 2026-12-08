@@ -952,11 +952,24 @@
   .eq-rune-badge { display:inline-block; font-size:9.5px; font-weight:800; padding:1px 5px; border-radius:5px; background:#3b1f5e; color:#e9d5ff; border:1px solid #a855f7; }
   .eq-ms-badge { display:inline-block; font-size:9.5px; font-weight:800; padding:1px 5px; border-radius:5px; background:#4a2b0d; color:#fde68a; border:1px solid #f59e0b; }
   .pd-forge-hint { font-size:10.5px; color:#d8cef5; line-height:1.4; margin-top:4px; padding:4px 7px; border-radius:7px; background:rgba(16,10,32,0.55); border:1px solid rgba(255,214,102,0.22); }
-  .log-dmg { color:#fda4af; }
-  .log-rx { color:#fde047; font-weight:700; }
-  .log-heal { color:#6ee7b7; }
-  .log-stress { color:#c084fc; }
-  .log-loot { color:#fcd34d; }
+  .hud-log-box .log-row {
+    padding: 4px 6px 4px 8px; margin-bottom: 3px; border-radius: 6px;
+    border-bottom: none; border-left: 3px solid rgba(148,163,184,0.45);
+    background: rgba(255,255,255,0.03); line-height: 1.42;
+  }
+  .hud-log-box .log-row:first-child { background: rgba(255,255,255,0.08); }
+  .hud-log-box .log-round {
+    display: inline-block; font-size: 9.5px; font-weight: 900; padding: 0 4px;
+    margin-right: 4px; border-radius: 4px; background: rgba(124,99,184,0.38);
+    color: #efe7ff; vertical-align: 1px;
+  }
+  .hud-log-box .log-num { font-weight: 900; color: #fff; }
+  .log-dmg { color:#fecdd3; border-left-color:#fb7185 !important; }
+  .log-rx { color:#fef08a; font-weight:700; border-left-color:#facc15 !important; background:rgba(250,204,21,0.08) !important; }
+  .log-heal { color:#a7f3d0; border-left-color:#34d399 !important; }
+  .log-stress { color:#e9d5ff; border-left-color:#c084fc !important; background:rgba(192,132,252,0.08) !important; }
+  .log-loot { color:#fde68a; border-left-color:#f59e0b !important; }
+  .log-miss { color:#cbd5e1; border-left-color:#64748b !important; opacity:0.86; }
 
   .dd-unit.act-dodge {
     z-index: 45 !important; animation: ddDodgeStep calc(0.46s / var(--anim-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
@@ -1142,11 +1155,24 @@
   .detail-badge-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; font-size: 11px; color: #cfc3eb; }
   .detail-pill { background: #2d1f4d; border: 1px solid #5e4791; border-radius: 6px; padding: 2px 7px; font-weight: 700; }
   .confirm-modal-card {
-    width: min(440px, 92vw);
+    width: min(450px, 92vw);
     background: linear-gradient(180deg, #24183d, #160e28);
     border: 2.5px solid #e0526c; border-radius: 15px;
     padding: 18px; color: #f6eeff;
     box-shadow: 0 18px 50px rgba(0,0,0,0.88);
+  }
+  .confirm-modal-card.tone-warn { border-color: #f5b942; }
+  .confirm-modal-card.tone-safe { border-color: #34d399; }
+  .confirm-risk-box {
+    margin-top: 10px; padding: 8px 10px; border-radius: 9px;
+    background: rgba(224,82,108,0.14); border: 1px solid rgba(248,113,113,0.42);
+    font-size: 12px; line-height: 1.5; color: #ffe4e6;
+  }
+  .confirm-risk-box.is-safe {
+    background: rgba(52,211,153,0.12); border-color: rgba(52,211,153,0.42); color: #d1fae5;
+  }
+  .confirm-modal-card #btnConfirmOk:disabled {
+    opacity: 0.55; cursor: not-allowed; filter: grayscale(0.25);
   }
   .rank-warn-pill {
     display: inline-block; font-size: 9.5px; font-weight: 800; color: #ffcf66;
@@ -5318,7 +5344,7 @@
         const idx = Number(btn.dataset.salvage);
         const it = DD_EQUIP_BY_ID[G.vault[idx]];
         if (it && (it.rarity === 'mythic' || it.rarity === 'legendary' || (it.enhanceLv || 0) > 0)) {
-          openConfirmModal('♻️ 确认分解高阶装备', `确定要分解【${it.name}】(${it.rarityZh}${(it.enhanceLv || 0) > 0 ? ' +' + it.enhanceLv : ''}) 吗？分解后无法撤销。`, () => salvageVaultItem(idx));
+          openConfirmModal('♻️ 确认分解高阶装备', `确定要分解【${it.name}】(${it.rarityZh}${(it.enhanceLv || 0) > 0 ? ' +' + it.enhanceLv : ''}) 吗？分解后无法撤销。`, () => salvageVaultItem(idx), { tone: 'danger', okLabel: isEn() ? 'Salvage Gear' : '确认分解' });
         } else {
           salvageVaultItem(idx);
         }
@@ -5776,16 +5802,56 @@
 
   // ===== UNIFIED CONFIRM MODAL & UNIT/SKILL DETAIL DRAWER =====
   let _confirmCb = null;
-  function openConfirmModal(title, bodyHtml, onConfirm) {
+  let _confirmGuardTimer = null;
+  function openConfirmModal(title, bodyHtml, onConfirm, opts) {
     const modal = document.getElementById('confirmActionModal');
     if (!modal) { if (onConfirm) onConfirm(); return; }
-    document.getElementById('confirmActionTitle').textContent = title || '⚠️ 确认操作';
-    const _safeBody = String(bodyHtml || '').replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+\s*=\s*(['"]).*?/gi, '');
+    if (_confirmGuardTimer) { clearInterval(_confirmGuardTimer); _confirmGuardTimer = null; }
+    const o = opts || {};
+    const tone = o.tone || 'danger';
+    const card = modal.querySelector('.confirm-modal-card');
+    if (card) {
+      card.classList.remove('tone-danger', 'tone-warn', 'tone-safe');
+      card.classList.add('tone-' + tone);
+    }
+    document.getElementById('confirmActionTitle').textContent = title || (isEn() ? '⚠️ Confirm Action' : '⚠️ 确认操作');
+    const _safeBody = String(bodyHtml || '').replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+\s*=\s*(['"]).*?\1/gi, '');
     document.getElementById('confirmActionBody').innerHTML = _safeBody;
+    const cOk = document.getElementById('btnConfirmOk');
+    const cCancel = document.getElementById('btnConfirmCancel');
+    const okBase = o.okLabel || (isEn() ? 'Confirm' : '确认执行');
+    if (cCancel) cCancel.textContent = o.cancelLabel || (isEn() ? 'Cancel' : '取消');
+    if (cOk) {
+      cOk.classList.remove('q-btn-coral', 'q-btn-gold', 'q-btn-cream');
+      cOk.classList.add(tone === 'danger' ? 'q-btn-coral' : 'q-btn-gold');
+      const guardMs = typeof o.guardMs === 'number' ? o.guardMs : (tone === 'danger' ? 900 : 0);
+      if (guardMs > 0) {
+        const unlockAt = Date.now() + guardMs;
+        cOk.disabled = true;
+        const tick = () => {
+          const left = unlockAt - Date.now();
+          if (left <= 0) {
+            clearInterval(_confirmGuardTimer); _confirmGuardTimer = null;
+            cOk.disabled = false; cOk.textContent = okBase;
+          } else {
+            cOk.textContent = `${okBase} (${(left / 1000).toFixed(1)}s)`;
+          }
+        };
+        tick();
+        _confirmGuardTimer = setInterval(tick, 120);
+      } else {
+        cOk.disabled = false;
+        cOk.textContent = okBase;
+      }
+    }
     _confirmCb = onConfirm || null;
     modal.classList.remove('hidden');
+    if (cCancel) setTimeout(() => { try { cCancel.focus(); } catch (_) {} }, 20);
   }
   function closeConfirmModal() {
+    if (_confirmGuardTimer) { clearInterval(_confirmGuardTimer); _confirmGuardTimer = null; }
+    const cOk = document.getElementById('btnConfirmOk');
+    if (cOk) cOk.disabled = false;
     const modal = document.getElementById('confirmActionModal');
     if (modal) modal.classList.add('hidden');
     _confirmCb = null;
@@ -6406,7 +6472,8 @@
             G.roster = G.roster.filter(x => x.uid !== uid);
             showBanner(`👋 已遣散 ${h.zh_name}${eqCount > 0 ? `，${eqCount} 件装备已安全退回仓库` : ''}。`);
             persist(); updateHamletHud(); renderStagecoach();
-          }
+          },
+          { tone: 'danger', okLabel: isEn() ? 'Dismiss Hero' : '确认遣散' }
         );
       };
     });
@@ -8437,7 +8504,8 @@
           isEn()
             ? 'Consumes 1 Firewood for 12 camping points. Without night guard, there is a 35% ambush risk.'
             : '将消耗 1 份稀有柴火，获得 12 点扎营休整点（未启用守夜警戒有 35% 概率触发夜间伏击）。',
-          () => useSupply('firewood', targetUid, true)
+          () => useSupply('firewood', targetUid, true),
+          { tone: 'warn', okLabel: isEn() ? 'Light Campfire' : '点燃篝火' }
         );
         return;
       }
@@ -8549,11 +8617,18 @@
       if (!isEnTarget && !isAlTarget) return '';
       const arrowCls = isEnTarget ? 'target-arrow enemy' : 'target-arrow ally';
       if (isAlTarget) {
-        let tag = isEn() ? 'Support' : '辅助';
+        let tag = isEn() ? '✨ Support' : '✨ 辅助';
         const effs = (selSkill && selSkill.effects) || [];
-        if ((selSkill && selSkill.type === 'heal') || effs.some(e => e.type === 'heal')) tag = isEn() ? '💚 Heal' : '💚 治疗';
-        else if (effs.some(e => e.type === 'stressHeal')) tag = isEn() ? '🎵 Calm' : '🎵 减压';
-        else if (effs.some(e => e.type === 'guard')) tag = isEn() ? '🛡 Guard' : '🛡 守护';
+        const hasHeal = effs.some(e => e.type === 'heal');
+        const hasCalm = effs.some(e => e.type === 'stressHeal');
+        const hasGuard = effs.some(e => e.type === 'guard' || e.type === 'shield' || e.type === 'riposte');
+        const hasBuff = effs.some(e => e.type === 'buff' || e.type === 'cureDots');
+        if (hasHeal && hasCalm) tag = isEn() ? '💚 Heal+Calm' : '💚 治疗+减压';
+        else if (hasHeal) tag = isEn() ? '💚 Heal' : '💚 治疗';
+        else if (hasCalm) tag = isEn() ? '🎵 Calm' : '🎵 减压';
+        else if (hasGuard) tag = isEn() ? '🛡 Guard' : '🛡 守护';
+        else if (hasBuff) tag = isEn() ? '✨ Buff' : '✨ 增益';
+        else if (selSkill && selSkill.type === 'heal') tag = isEn() ? '💚 Heal' : '💚 治疗';
         return `<div class="${arrowCls}"><span class="target-preview-pill">${tag}</span><span class="target-arrow-caret">▼</span></div>`;
       }
       if (!activeActor || !selSkill || !window.DDCombat) {
@@ -9471,10 +9546,14 @@
       const s = String(l || '');
       const cls = /反应|暴击|CRIT|美德|Reaction|Virtue/i.test(s) ? 'log-rx'
         : (/治疗|回复|减压|净化|援护|护盾|Heal|Restore|Stress\s*-|Purify|Guard|Shield/i.test(s) ? 'log-heal'
+        : (/闪避|未命中|抵抗|免疫|Dodge|Miss|Resist|Immune/i.test(s) ? 'log-miss'
         : (/压力\s*\+|折磨|心脏骤停|阵亡|诅咒|Stress\s*\+|Afflict|Heart Attack|Fallen|Curse/i.test(s) ? 'log-stress'
         : (/战利品|入袋|精铁|传家宝|EXP|Loot|Ore|Heirloom/i.test(s) ? 'log-loot'
-        : (/造成|灼烧|流血|枯萎|伤|dmg|Burn|Bleed|Blight/i.test(s) ? 'log-dmg' : ''))));
-      return `<div class="${cls}">${escapeHtml(s)}</div>`;
+        : (/造成|灼烧|流血|枯萎|伤|dmg|Burn|Bleed|Blight/i.test(s) ? 'log-dmg' : '')))));
+      let html = escapeHtml(s)
+        .replace(/^\[(R\d+)\]\s*/, '<span class="log-round">$1</span>')
+        .replace(/(\d+\s*(?:伤害|压力|治疗|点压力|HP|DMG|Stress))/gi, '<span class="log-num">$1</span>');
+      return `<div class="log-row ${cls}">${html}</div>`;
     }).join('');
   }
 
@@ -9697,7 +9776,8 @@
         if (typeof DD_EQUIP_BY_ID === 'object') { Object.keys(DD_EQUIP_BY_ID).forEach(k => { if (DD_EQUIP_BY_ID[k] && DD_EQUIP_BY_ID[k].isCrafted) delete DD_EQUIP_BY_ID[k]; }); }
         applyModSettingsToRuntime(); applyLanguageUI(); showHamlet('secStagecoach');
         showBanner('🔄 已开启全新铁人周目！');
-      }
+      },
+      { tone: 'danger', okLabel: isEn() ? 'Reset Forever' : '永久重置存档' }
     );
   };
 
@@ -9773,13 +9853,25 @@
     const calcZero = (safe) => Boolean(safe && G.exp && (G.exp.floor || 1) === 1 && !(G.exp.battlesWon > 0) && !(G.exp.roomsExplored > 0) && !G.exp.hasLeftEntry && !G.exp.hasUsedSupplyOrCamp && !G.exp.activeCamp);
     const inSafePreview = calcSafe();
     const isZeroPreview = calcZero(inSafePreview);
+    const curGold = Math.max(0, Math.round(G.exp.lootGold || 0));
+    const curGearCnt = Array.isArray(G.exp.lootItems) ? G.exp.lootItems.length : 0;
+    const keepGold = Math.round(curGold * 0.30);
+    const loseGold = Math.max(0, curGold - keepGold);
+    const inActiveCombat = Boolean(combat && combat.status === 'ongoing');
+    const retreatSummaryHtml = isZeroPreview
+      ? `<div class="confirm-risk-box is-safe">${isEn() ? 'No progress lost · Refunds torches · Week unchanged' : '✅ 零损失：退还火把，不推进周数，不影响城镇休养'}</div>`
+      : (inSafePreview
+        ? `<div class="confirm-risk-box is-safe">${isEn() ? `Safe carry-out: <b>+${curGold}G</b> · <b>${curGearCnt}</b> gear item(s)` : `✅ 100% 安全带回：<b>+${curGold} 金币</b> · <b>${curGearCnt} 件装备</b>`}</div>`
+        : `<div class="confirm-risk-box">${isEn()
+            ? `⚠️ Pending loss: <b>-${loseGold}G</b> (keep ${keepGold}G) · <b>${curGearCnt}</b> unsettled gear lost${inActiveCombat ? '<br>⚔️ Currently in combat: HP, stress & casualties stay permanent!' : ''}`
+            : `⚠️ 本次强退损失：<b>-${loseGold} 金币</b>（仅抢救 ${keepGold}G）· 遗失 <b>${curGearCnt} 件</b>未结算装备${inActiveCombat ? '<br>⚔️ 当前处于战斗中：英雄伤亡、血量与压力将永久保留！' : ''}`}</div>`);
     openConfirmModal(
       isZeroPreview ? (isEn() ? '🏕️ Cancel Expedition?' : '🏕️ 取消本次远征？') : (inSafePreview ? (isEn() ? '🏕️ Safe Extract?' : '🏕️ 安全撤离回城？') : (isEn() ? '🏳️ Emergency Retreat?' : '🏳️ 确认紧急撤退？')),
-      isZeroPreview
+      (isZeroPreview
         ? (isEn() ? 'No rooms or battles explored yet. Canceling returns 2 torches without advancing the week.' : '尚未离开入口营地或经历战斗，取消远征将退还 2 支火把，不会推进周数或触发休养。')
         : (inSafePreview
           ? (isEn() ? 'You are at a safe room and will bring back 100% of your loot bag.' : '当前位于安全节点，可 100% 带回战利品袋中的所有金币、精铁、传家宝与装备。')
-          : (isEn() ? 'Retreating mid-dungeon forfeits 70% of pending gold and all unsettled gear! Combat casualties and damage remain permanent.' : '半途强退仅能抢救出 30% 金币与传家宝，未结算装备将遗失深渊，且战斗中的伤亡与压力将永久保留！')),
+          : (isEn() ? 'Retreating mid-dungeon forfeits 70% of pending gold and all unsettled gear! Combat casualties and damage remain permanent.' : '半途强退仅能抢救出 30% 金币与传家宝，未结算装备将遗失深渊，且战斗中的伤亡与压力将永久保留！'))) + retreatSummaryHtml,
       () => {
         if (!G.exp) { showHamlet('secStagecoach'); return; }
         const inSafeEntry = calcSafe();
@@ -9835,6 +9927,10 @@
         }
         G.exp = null; combat = null; persist();
         showHamlet('secStagecoach');
+      },
+      {
+        tone: (isZeroPreview || inSafePreview) ? 'safe' : 'danger',
+        okLabel: isZeroPreview ? (isEn() ? 'Cancel Run' : '取消远征') : (inSafePreview ? (isEn() ? 'Extract Safely' : '安全回城') : (isEn() ? 'Retreat Now' : '确认紧急强退'))
       }
     );
   };
@@ -9854,7 +9950,8 @@
       openConfirmModal(
         isEn() ? '↩ Return to Classic Overload?' : '↩ 返回原版《无限超载》？',
         isEn() ? 'Your RPG expedition is auto-saved and can be resumed later.' : '当前地牢远征进度已自动铁人存档，下次进入可继续探险。确认返回原版割草模式？',
-        () => { persist(); window.location.href = backLink.getAttribute('href') || 'index.html'; }
+        () => { persist(); window.location.href = backLink.getAttribute('href') || 'index.html'; },
+        { tone: 'safe', okLabel: isEn() ? 'Return' : '返回原版' }
       );
     }
   };
