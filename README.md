@@ -71,7 +71,7 @@ ASSETS_ATTRIBUTION_AND_MAP.md  # 素材映射与构图来源
 | 归属 | 入口 | 代码 | 资源 |
 | --- | --- | --- | --- |
 | 主模式《无限超载》 | `index.html` | `server_telemetry.js`、`tools/balance_audit.py` | `assets/manifest.json`、`assets/{bg,sprites,ui,textures,vfx,obstacles}/` |
-| DD 模式 | `dd_mode.html` | `dd_rpg/*.js` | `assets/{dd_bg,dd_equipment,dd_equipment_q,dd_eq_bg,dd_class_relics,dd_heroes,dd_monsters,dd_props,dd_slot_icons,dd_vfx}/`；英雄降级贴图清单见 `assets/dd_heroes/heroes_manifest.json` |
+| DD 模式 | `dd_mode.html` | `dd_rpg/*.js` | `assets/{dd_bg,dd_equipment,dd_equipment_q,dd_eq_bg,dd_class_relics,dd_heroes,dd_hero_slots,dd_monsters,dd_props,dd_slot_icons,dd_vfx}/`；英雄降级贴图清单见 `assets/dd_heroes/heroes_manifest.json` |
 | 共用 | — | — | `README.md`、`ASSETS_ATTRIBUTION_AND_MAP.md`、`assets/` 根目录 |
 
 - 两游戏均为纯静态页面，共用同一站点根路径部署；主模式回传接口前缀为 `/overload/api/`。

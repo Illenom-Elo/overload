@@ -11,7 +11,7 @@
 | 游戏 | 入口 | 美术范围 |
 | --- | --- | --- |
 | 主模式《无限超载》 | `index.html` | 本文件所记的 99 项：`assets/{sprites,bg,ui,textures,vfx,obstacles}/`，清单为 `assets/manifest.json` |
-| DD 模式 | `dd_mode.html` | `assets/{dd_bg,dd_equipment,dd_equipment_q,dd_eq_bg,dd_class_relics,dd_heroes,dd_monsters,dd_props,dd_slot_icons,dd_vfx}/`；英雄角色与降级贴图见 `assets/dd_heroes/heroes_manifest.json` |
+| DD 模式 | `dd_mode.html` | `assets/{dd_bg,dd_equipment,dd_equipment_q,dd_eq_bg,dd_class_relics,dd_heroes,dd_hero_slots,dd_monsters,dd_props,dd_slot_icons,dd_vfx}/`；英雄角色与降级贴图见 `assets/dd_heroes/heroes_manifest.json` |
 
 DD 模式素材不在本文件逐项登记；两个游戏不共用同名素材文件。
 
