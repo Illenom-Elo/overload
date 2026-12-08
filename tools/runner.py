@@ -130,13 +130,16 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Run one QC round: Gemini patch -> apply -> gate -> push lane branch.")
     ap.add_argument("--game", default="", help="game key in games.json")
     ap.add_argument("--lane", default="", help="lane id (a/b); resolved from games.json")
-    ap.add_argument("--base", default="origin/main", help="base revision (default origin/main)")
+    ap.add_argument("--base", default="origin/staging", help="base revision (default origin/staging)")
     ap.add_argument("--prompt-file", default="", help="UTF-8 task prompt for the Gemini lane (required unless --patch-file)")
     ap.add_argument("--patch-file", default="", help="offline test aid: use this diff instead of calling dispatch.py")
     ap.add_argument("--timeout", type=int, default=900, help="dispatch wait seconds")
     ap.add_argument("--dry-run", action="store_true", help="run everything but do not push")
     ap.add_argument("--keep-worktree", action="store_true", help="keep temp worktree for inspection")
     ap.add_argument("--out", default="", help="artifact dir (default ~/.dsh/overload-loop/runs/<game>-<ts>)")
+    ap.add_argument("--url", default="", help="persistent Gemini task conversation URL for this lane")
+    ap.add_argument("--ticket", default="", help="backlog ticket id to run")
+    ap.add_argument("--next", action="store_true", help="pick next pending backlog ticket")
     args = ap.parse_args()
     if not args.patch_file and not args.prompt_file:
         print("need --prompt-file (or --patch-file for offline tests)", file=sys.stderr)
@@ -206,8 +209,29 @@ def main() -> int:
             patch = os.path.join(disp_out, "patch.diff")
             shutil.copyfile(args.patch_file, patch)
         else:
-            with open(args.prompt_file, encoding="utf-8") as f:
-                user_prompt = f.read().strip()
+            if not args.prompt_file and (args.ticket or args.next):
+                import glob
+                bl = os.path.join(repo, "backlog", f"{game}.json")
+                items = json.load(open(bl, encoding="utf-8"))["items"]
+                state_path = os.path.join(LOCK_DIR, "state", f"backlog-{game}.json")
+                done = {}
+                if os.path.exists(state_path):
+                    try: done = json.load(open(state_path, encoding="utf-8"))
+                    except Exception: done = {}
+                pool = items if args.ticket else [x for x in items if x["id"] not in done]
+                if args.ticket:
+                    pool = [x for x in items if x["id"] == args.ticket]
+                if not pool:
+                    summary.update(stage="backlog", message="no pending ticket")
+                    emit(summary)
+                    return 1
+                t = pool[0]
+                user_prompt = ("工单 " + t["id"] + "（" + t.get("type", "polish") + "）：" + t["title"] + chr(10)*2 + t["desc"] + chr(10)*2 + "只输出根因说明与可 git apply 的 unified diff。")
+                summary["ticket"] = t["id"]
+                args._ticket_state = state_path
+            else:
+                with open(args.prompt_file, encoding="utf-8") as f:
+                    user_prompt = f.read().strip()
             prompt = user_prompt + f"""
 
 【仓库约束（宿主机强制）】
@@ -225,6 +249,8 @@ def main() -> int:
             cmd = [sys.executable, os.path.join(HERE, "dispatch.py"),
                    "--port", str(port), "--prompt-file", prompt_path,
                    "--timeout", str(args.timeout), "--out", disp_out]
+            if args.url:
+                cmd += ["--url", args.url]
             rc, out, err = run(cmd, cwd=repo, timeout=args.timeout + 120)
             print(out.strip(), file=sys.stderr)
             if rc != 0:
