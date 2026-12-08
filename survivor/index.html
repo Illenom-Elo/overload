@@ -114,6 +114,10 @@ html, body {
   margin-top: 2px;
 }
 #stageClearBanner.active { display: flex; }
+#bossWarnBanner { display: none; pointer-events: none; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(90deg, rgba(48, 8, 22, 0.94), rgba(76, 12, 28, 0.94)); border: 1.5px solid var(--red); border-radius: 8px; padding: 5px 14px; margin-top: 2px; font-size: 12.5px; font-weight: 900; color: #ffd6de; letter-spacing: 0.4px; box-shadow: 0 0 18px rgba(255, 77, 109, 0.48); animation: bossWarnPulse 0.45s ease-in-out infinite alternate; }
+#bossWarnBanner.active { display: flex; }
+@keyframes bossWarnPulse { from { opacity: 0.78; transform: scale(0.985); } to { opacity: 1; transform: scale(1.015); } }
+@media (prefers-reduced-motion: reduce) { #bossWarnBanner { animation: none; } }
 
 #challengeBanner {
   display: none; pointer-events: none; align-items: center; gap: 8px;
@@ -290,7 +294,7 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   #hud:not(.mob-hud-expanded) #enemyModPill,
   #hud:not(.mob-hud-expanded) #curseActiveBar,
   #hud:not(.mob-hud-expanded) #comboHudBar { display: none !important; }
-  #enemyModPill, #comboHudBar, #curseActiveBar, #challengeBanner, #eventBanner, #stageClearBanner, #bossBarWrap {
+  #enemyModPill, #comboHudBar, #curseActiveBar, #challengeBanner, #eventBanner, #bossWarnBanner, #stageClearBanner, #bossBarWrap {
     order: 4; width: 100%; max-width: 100%;
   }
   #enemyModPill { font-size: 9.5px !important; padding: 1px 7px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgba(24,8,18,0.78) !important; }
@@ -1608,6 +1612,7 @@ body.ui-compact .combo-prev-full{display:none !important;}
         <div id="challengeBanner"></div>
         <div id="eventBanner" style="display:none;background:rgba(10,24,42,0.92);border:1px solid var(--cyan);padding:3px 10px;border-radius:99px;font-size:11px;font-weight:800;color:var(--cyan);"></div>
       </div>
+      <div id="bossWarnBanner" role="status" aria-live="polite"><span id="bossWarnTxt">⚠ 高危警报：关卡 BOSS 即将降临 (2.0s)</span></div>
       <div id="stageClearBanner">
         <span id="stageClearTxt" style="font-size:12px;font-weight:800;color:var(--amber);">BOSS已击溃！15s进黑市</span>
         <button id="btnBannerMarket" class="btn btn-amber btn-sm">进黑市 →</button>
@@ -6194,6 +6199,10 @@ function playSfx(kind) {
       osc.type = 'sawtooth'; osc.frequency.setValueAtTime(140, t); osc.frequency.exponentialRampToValueAtTime(55, t + 0.35);
       gain.gain.setValueAtTime(0.09, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
       osc.start(t); osc.stop(t + 0.40);
+    } else if (kind === 'boss_warn') {
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(520, t); osc.frequency.setValueAtTime(360, t + 0.12); osc.frequency.setValueAtTime(520, t + 0.24);
+      gain.gain.setValueAtTime(0.075, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+      osc.start(t); osc.stop(t + 0.38);
     } else if (kind === 'hit') {
       osc.type = 'square'; osc.frequency.setValueAtTime(150, t); osc.frequency.exponentialRampToValueAtTime(75, t + 0.07);
       gain.gain.setValueAtTime(0.05, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
@@ -12093,6 +12102,8 @@ function getBossEndBarScale(stageOverride = null) { const _st = stageOverride !=
 
 function spawnBoss(forcedArchId = null) {
   state.bossSpawned = true;
+  state.bossWarnTimer = 0; state._bossWarnDone = true;
+  document.getElementById('bossWarnBanner')?.classList.remove('active');
   state.bossSpawnTime = state.time;
   state._bossTimeoutEnded = false;
   const p = state.player;
@@ -15166,7 +15177,21 @@ function updateSpawner(dt) {
   const minWaveTime = Math.min(34, 16 + (state.stage - 1) * 1.4);
   if (!state.bossSpawned && state.stageProgress >= state.stageGoal) {
     state.stageStartTime = (state.stageStartTime || 0) - dt * 1.5;
-    if ((state.time - (state.stageStartTime || 0)) >= minWaveTime) { spawnBoss(); return; }
+    if ((state.time - (state.stageStartTime || 0)) >= minWaveTime) {
+      if (!(state.bossWarnTimer > 0) && !state._bossWarnDone) {
+        state.bossWarnTimer = 2.0; state._bossWarnBeep = 1; playSfx('boss_warn');
+      }
+      if (state.bossWarnTimer > 0) {
+        state.bossWarnTimer = Math.max(0, state.bossWarnTimer - dt);
+        const _wb = document.getElementById('bossWarnBanner'), _wt = document.getElementById('bossWarnTxt');
+        if (_wb) _wb.classList.add('active');
+        if (_wt) _wt.textContent = `⚠ 高危警报：第 ${state.stage} 关 BOSS 即将降临 (${state.bossWarnTimer.toFixed(1)}s)`;
+        if (state.bossWarnTimer <= 1.0 && state._bossWarnBeep === 1) { state._bossWarnBeep = 0; playSfx('boss_warn'); }
+        if (state.bossWarnTimer <= 0) { state._bossWarnDone = true; if (_wb) _wb.classList.remove('active'); spawnBoss(); }
+        return;
+      }
+      spawnBoss(); return;
+    }
   }
   if (state.bossSpawned && !state.bossDefeated && !state.enemies.some(e => e.isBoss && !e.dead)) {
     state.bossDefeated = true;
@@ -20735,7 +20760,7 @@ function startGame(isResuming = false, opts = {}) {
     Telemetry.newRun();
     Telemetry.send('run_start', { diff: state.selectedDiffId, startWeapon: state.selectedStartWeapon, metaTotalLv: Object.values(state.meta.lv || {}).reduce((a, b) => a + (Number(b) || 0), 0), bannedWeapons: state.settings.bannedWeapons || [], bannedPassives: state.settings.bannedPassives || [], bannedRelics: state.settings.bannedRelics || [] });
   }
-  state.bossSpawned = false; state.bossDefeated = false; state.marketAutoTimer = 0; state._stageLifeDrops = 0;
+  state.bossSpawned = false; state.bossDefeated = false; state.bossWarnTimer = 0; state._bossWarnDone = false; state.marketAutoTimer = 0; state._stageLifeDrops = 0; document.getElementById('bossWarnBanner')?.classList.remove('active');
   state.kills = 0; state.gold = 35 + Math.min(1200, (state.meta.lv.meta_gold || 0) * 120);
   if (typeof N1Guide !== 'undefined') N1Guide.onStart(isResuming);
   const rawRerollMeta = state.meta.lv.meta_reroll || 0;
@@ -23255,7 +23280,7 @@ function confirmCursesAndStartNext(forceAll = false) {
   state.stageProgress = 0; state.stageGoal = calcStageGoal(state.stage); state.stageStartTime = state.time;
   state._stageMaxHit = 0; state._stageHitSum = 0; state._stageGateCnt = 0;
   state.currentWaveTrait = state.nextWaveTrait; state.nextWaveTrait = null;
-  state.bossSpawned = false; state.bossDefeated = false; state.marketAutoTimer = 0; state._stageLifeDrops = 0;
+  state.bossSpawned = false; state.bossDefeated = false; state.bossWarnTimer = 0; state._bossWarnDone = false; state.marketAutoTimer = 0; state._stageLifeDrops = 0; document.getElementById('bossWarnBanner')?.classList.remove('active');
   const _carryCh = (state.activeChallenges || []).filter(ch => ch && (ch.id === 'ch_blood_altar' || ch.id === 'ch_overdrive_rift') && ch.timer > 0);
   const _carrySet = new Set(_carryCh);
   let _refund = 0;
