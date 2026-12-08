@@ -276,7 +276,7 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   }
   .stage-pill #diffBadge { font-size: 9.5px !important; }
   .stage-pill .hud-fps { font-size: 9px !important; padding: 0px 5px !important; }
-  .hud-right { order: 3; width: 100%; justify-content: flex-start; gap: 4px; margin-top: 2px; }
+  .hud-right { order: 3; width: 100%; justify-content: flex-start; gap: 4px; margin-top: 2px; position: relative; z-index: 16; }
   .hud-btn {
     min-height: 26px !important; padding: 2px 8px !important; font-size: 10.5px !important;
     border-radius: 7px !important; background: rgba(8, 15, 32, 0.84) !important;
@@ -298,17 +298,18 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   .curse-active-bar .tag { font-size: 9px !important; padding: 1px 5px !important; }
   /* 移动端紧急横幅（Boss血条、试炼、随机事件、通关提示）轻量半透明且紧凑 */
   #challengeBanner, #eventBanner { font-size: 9.5px !important; padding: 2px 7px !important; opacity: 0.92; justify-content: center; }
-  #bossBarWrap { padding: 4px 8px !important; background: rgba(16, 6, 18, 0.78) !important; border-radius: 9px !important; margin-top: 2px !important; }
+  #bossBarWrap { padding: 3px 7px !important; background: rgba(16, 6, 18, 0.78) !important; border-radius: 9px !important; margin-top: 2px !important; max-width: min(100%, calc(100vw - 12px)) !important; overflow: hidden; }
   #bossBarWrap .boss-title {
-    font-size: 10.5px !important; gap: 3px 6px !important;
-    align-items: center !important; flex-wrap: wrap !important;
+    font-size: 10px !important; gap: 4px !important;
+    align-items: center !important; flex-wrap: nowrap !important; min-width: 0;
   }
-  #bossBarWrap #bossName { flex: 0 1 auto; white-space: nowrap; }
-  #bossBarWrap #bossTimer { flex: 0 0 auto; white-space: nowrap; align-self: center; line-height: 1.25; padding: 1px 7px; font-size: 10px; }
-  #bossBarWrap #bossPhase { flex: 1 1 100%; font-size: 9.5px; color: #ffd1dc; opacity: 0.92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #bossBarWrap .boss-bar { height: 7px !important; }
+  #bossBarWrap #bossName { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #bossBarWrap #bossTimer { flex: 0 0 auto; white-space: nowrap; align-self: center; line-height: 1.25; padding: 1px 6px; font-size: 9.5px; }
+  #bossBarWrap #bossPhase { flex: 0 1 auto; max-width: 38%; font-size: 9px; color: #ffd1dc; opacity: 0.92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #bossBarWrap .boss-bar { height: 6px !important; }
   #bossBarWrap .boss-skill-toggle { font-size: 9.5px !important; padding: 2px 7px !important; }
-  .hud-bottom { gap: 6px; }
+  #bossBarWrap .boss-skill-drawer { width: 100% !important; max-width: 100% !important; max-height: 28vh; overflow-y: auto; }
+  .hud-bottom { gap: 6px; position: relative; z-index: 25; }
   #weaponBar {
     flex: 1 1 auto; min-width: 0;
     flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch;
