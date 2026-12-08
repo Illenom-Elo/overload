@@ -14962,6 +14962,8 @@ function updateZonesAndPickups(dt) {
     if (_mGold > 0) { state.gold += _mGold; if (p.relics.greedPact || p.passives.goldPower) markStatsDirty(); }
   }
   const pullR = 215 * p.stats.aoeMult * (p.stats.uniques.has('u_xp_missile') ? 1.8 : 1);
+  p._pickupRange = pullR;
+  if ((p._pickupFlash || 0) > 0) p._pickupFlash = Math.max(0, p._pickupFlash - dt * 4.2);
   for (let i = state.pickups.length - 1; i >= 0; i--) {
     const pk = state.pickups[i];
     if (pk.kind === 'magnet' && pk.life !== undefined) {
@@ -15000,6 +15002,8 @@ function updateZonesAndPickups(dt) {
       } else if (pk.kind === 'gear') {
         handleGearPickup(pk.gear);
       }
+      p._pickupFlash = pk.kind === 'magnet' ? 1.0 : Math.max(p._pickupFlash || 0, 0.78);
+      p._pickupFlashCol = pk.kind === 'gold' ? '255,213,107' : (pk.kind === 'essence' ? '199,125,255' : '110,243,197');
       swapPop(state.pickups, i);
     }
   }
@@ -17637,6 +17641,19 @@ function render() {
   }
 
   ctx.save(); ctx.translate(p.x, p.y);
+  if ((p._pickupFlash || 0) > 0.02) {
+    const _pf = clamp(p._pickupFlash, 0, 1);
+    const _pc = p._pickupFlashCol || '110,243,197';
+    const _pr = Math.min(420, p._pickupRange || 215);
+    ctx.strokeStyle = `rgba(${_pc},${(0.42 * _pf).toFixed(2)})`;
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash(_dashArr(8, 6));
+    ctx.beginPath(); ctx.arc(0, 0, _pr, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash(_DASH_EMPTY);
+    ctx.strokeStyle = `rgba(${_pc},${(0.68 * _pf).toFixed(2)})`;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(0, 0, p.r + 18 + (1 - _pf) * 26, 0, Math.PI * 2); ctx.stroke();
+  }
   const _pFootY = hasChibi3 ? (p.r * 2.85) : (p.r * 0.52);
   // 脚底椭圆柔和投影
   ctx.fillStyle = 'rgba(0, 6, 18, 0.44)';
