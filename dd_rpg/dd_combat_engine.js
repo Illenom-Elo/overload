@@ -304,11 +304,18 @@
       if (statName === 'prot') return clamp(val, 0, 60);
       if (statName === 'crit' && val > 55) val = Math.round(55 + (val - 55) * 0.35);
       if (statName === 'crit') return clamp(val, -20, 85);
-      if (statName === 'dmgPct' && val > 120) val = Math.round(120 + (val - 120) * 0.45);
+      if (statName === 'dmgPct' && val > 110) val = Math.round(110 + (val - 110) * 0.40);
+      if (statName === 'dmgPct') return clamp(val, -60, 160);
       if (statName === 'dodge' && val > 45) val = Math.round(45 + (val - 45) * 0.35);
       if (statName === 'dodge') return clamp(val, 0, 70);
       if (statName === 'reactDmgPct' && val > 100) val = Math.round(100 + (val - 100) * 0.40);
       if (statName === 'reactDmgPct') return clamp(val, 0, 180);
+      if (statName === 'spd' && val > 16) val = Math.round(16 + (val - 16) * 0.40);
+      if (statName === 'spd') return clamp(val, 0, 22);
+      if (statName === 'acc' && val > 35) val = Math.round(35 + (val - 35) * 0.45);
+      if (statName === 'acc') return clamp(val, -40, 55);
+      if (statName === 'stressResist' && val > 50) val = Math.round(50 + (val - 50) * 0.40);
+      if (statName === 'stressResist') return clamp(val, -50, 75);
     }
     if (statName === 'prot') return clamp(val, 0, 75);
     if (statName === 'dodge') return clamp(val, 0, 90);
@@ -825,7 +832,7 @@
     state.stats.reactionsTriggered += 1;
     if (matched.req && matched.req.length >= 3) state.stats.triReactionsTriggered = (state.stats.triReactionsTriggered || 0) + 1;
 
-    const reactBonus = 1 + ((actor ? getStat(actor, 'reactDmgPct', state) : 0) + (hasEquipTrait(actor, 'dot_catalyst') ? 35 : 0) + (hasCraftAspect(actor, 'asp_catalyst') ? 28 : 0)) / 100;
+    const reactBonus = 1 + Math.min(190, (actor ? getStat(actor, 'reactDmgPct', state) : 0) + (hasEquipTrait(actor, 'dot_catalyst') ? 35 : 0) + (hasCraftAspect(actor, 'asp_catalyst') ? 28 : 0)) / 100;
     const actorLv = (actor && actor.level) ? actor.level : 1;
     const actorDmgScale = actor ? (1 + Math.max(0, getStat(actor, 'dmgPct', state)) / 200) : 1;
     let rxDmg = Math.max(5, Math.round((6 + actorLv * 1.4) * actorDmgScale * (matched.mult || 2.0) * reactBonus));
@@ -1367,10 +1374,14 @@
     }
     if (scope === 'all') return validFoes.length ? validFoes : (livingFoes.length ? livingFoes : foes);
     if (scope === 'front2') {
+      const f2Live = livingFoes.filter((u) => unitCoversAnyRank(u, [1, 2]));
+      if (f2Live.length) return f2Live;
       const f2 = foes.filter((u) => unitCoversAnyRank(u, [1, 2]));
       return f2.length ? f2 : validFoes.slice(0, 2);
     }
     if (scope === 'back2') {
+      const b2Live = livingFoes.filter((u) => unitCoversAnyRank(u, [3, 4]));
+      if (b2Live.length) return b2Live;
       const b2 = foes.filter((u) => unitCoversAnyRank(u, [3, 4]));
       return b2.length ? b2 : validFoes.slice(-2);
     }
@@ -1752,7 +1763,11 @@
         actor.hp = Math.min(actor.maxHp, actor.hp + btHeal);
         if (actor.hp > 0) actor.deathsDoor = false;
         if (!target.dead && !target.isCorpse) {
-          target.dots.push({ type: 'bleed', dmg: 3, dur: 2 });
+          const bRes = getResist(target, 'bleed');
+          if (bRes < 140 && state.rng() * 100 < (115 - bRes)) {
+            const alch = hasCraftAspect(actor, 'asp_alchemist');
+            target.dots.push({ type: 'bleed', dmg: alch ? 4 : 3, dur: alch ? 3 : 2 });
+          }
         }
         logEvent(state, `🩸 [猩红渴血契] ${actor.zh_name} 暴击吸取 ${btHeal} 生命并附加流血！`);
       }

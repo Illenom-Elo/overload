@@ -241,6 +241,10 @@
           // 0-dmg utility/summon skill with offensive Stage-2 effect: convert into tactical self-buff so no Stage-2 node is dead
           if (!cloned.effects.some(e => e && e.type === 'buff' && e.stat === 'dmgPct')) {
             cloned.effects.push({ type: 'buff', stat: 'dmgPct', val: 16, dur: 2 });
+          } else if (!cloned.effects.some(e => e && e.type === 'buff' && e.stat === 'crit')) {
+            cloned.effects.push({ type: 'buff', stat: 'crit', val: 12, dur: 2 });
+          } else {
+            cloned.effects.push({ type: 'buff', stat: 'spd', val: 2, dur: 2 });
           }
         }
       }

@@ -423,6 +423,9 @@
     }
     const validSlots = ['hat','weapon_l','weapon_r','clothes','pants','shoes','bracer','acc_l','acc_r','acc_c'];
     const sKey = validSlots.includes(slotId) ? slotId : 'weapon_l';
+    if (DD_HERO_SLOT_THEMES[heroId] && sKey !== 'acc_c') {
+      return `assets/dd_hero_slots/${heroId}/${sKey}.webp`;
+    }
     return `assets/dd_equipment_q/${th.region}/${sKey}.webp`;
   }
 
