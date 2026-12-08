@@ -1975,8 +1975,15 @@
 .hud-trait-chip {
   display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: 999px;
   background: rgba(90, 59, 140, 0.45); border: 1px solid rgba(186, 166, 245, 0.35);
-  color: #f3ecff; font-size: 10px; flex-shrink: 0;
+  color: #f3ecff; font-size: 11px; flex-shrink: 0;
 }
+.dd-touch-tip {
+  position: fixed; top: 56px; left: 50%; transform: translateX(-50%);
+  z-index: 330; max-width: min(350px, calc(100vw - 24px)); padding: 8px 12px; border-radius: 11px;
+  background: rgba(20, 14, 40, 0.96); border: 1.5px solid var(--gold-hi); color: #f6eeff;
+  font-size: 12px; line-height: 1.45; box-shadow: 0 8px 24px rgba(0,0,0,0.72); cursor: pointer;
+}
+.dd-touch-tip:not(.open) { display: none; }
 .hud-trait-chip.is-fixed { background: rgba(120, 82, 22, 0.45); border-color: rgba(253, 224, 71, 0.45); color: #fef08a; }
 .hud-trait-chip.is-evo { background: rgba(16, 98, 72, 0.45); border-color: rgba(110, 231, 183, 0.45); color: #a7f3d0; }
 .hud-trait-chip.is-virtue { background: rgba(15, 118, 110, 0.55); border-color: #5eead4; color: #ccfbf1; }
@@ -9666,6 +9673,31 @@
   document.getElementById('cTabSupplies').onclick = () => setCenterTab('supplies');
   document.getElementById('cTabLoot').onclick = () => setCenterTab('loot');
   document.getElementById('cTabLog').onclick = () => setCenterTab('log');
+  (() => {
+    const tipSel = '.hud-trait-chip, .trait-pill, .hud-gear-mini, .pd-slot-ico, .pd-slot[title], .eq-slot[title], .eq-item-card img[title], .st-vfx-badge, .q-tag, .enemy-affix-badge';
+    let tipBox = null, tipTarget = null;
+    const closeTip = () => { if (tipBox) tipBox.classList.remove('open'); tipTarget = null; };
+    document.addEventListener('click', (e) => {
+      if (tipBox && tipBox.classList.contains('open') && tipBox.contains(e.target)) { closeTip(); e.stopPropagation(); return; }
+      const el = e.target && e.target.closest ? e.target.closest(tipSel) : null;
+      if (!el) { closeTip(); return; }
+      const txt = (el.getAttribute('title') || (el.parentElement && el.parentElement.getAttribute('title')) || el.getAttribute('alt') || el.textContent || '').trim();
+      if (!txt) { closeTip(); return; }
+      if (window.innerWidth <= 900 && el.classList.contains('hud-trait-chip')) e.stopPropagation();
+      if (tipTarget === el && tipBox && tipBox.classList.contains('open')) { closeTip(); return; }
+      if (!tipBox) {
+        tipBox = document.createElement('div');
+        tipBox.id = 'ddTouchTooltip';
+        tipBox.className = 'dd-touch-tip';
+        tipBox.setAttribute('role', 'status');
+        document.body.appendChild(tipBox);
+      }
+      tipBox.textContent = txt;
+      tipBox.classList.add('open');
+      tipTarget = el;
+    }, true);
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTip(); });
+  })();
 
   window.addEventListener('keydown', e => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) return;
