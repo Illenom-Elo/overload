@@ -4197,7 +4197,7 @@
   function invalidateHamletTabs() { _hamletRenderRev++; }
   function persist(soft) {
     _saveDirty = true;
-    _hamletRenderRev++;
+    _hamletRenderRev++; const _hg = document.getElementById('hudGold'); if (_hg) _hg.textContent = G.gold; const _eg = document.getElementById('eqScreenGold'); if (_eg) _eg.textContent = G.gold;
     if (soft) {
       if (_persistTimer) return;
       _persistTimer = setTimeout(() => { _persistTimer = null; persist(false); }, 1200);
@@ -5959,7 +5959,7 @@
 
   function updateHamletHud() {
     const t = T();
-    document.getElementById('hudGold').textContent = G.gold;
+    const _hg = document.getElementById('hudGold'); if (_hg) _hg.textContent = G.gold; const _eg = document.getElementById('eqScreenGold'); if (_eg) _eg.textContent = G.gold;
     const oreEl = document.getElementById('hudOre'); if (oreEl) oreEl.textContent = G.forgeOre || 0;
     document.getElementById('hudTorches').textContent = G.torches;
     document.getElementById('hudVaultCount').textContent = G.vault.length;
@@ -8783,7 +8783,7 @@
             exp.supplies[k] = (exp.supplies[k] || 0) + Number(qty);
             room._bought[k] = (room._bought[k] || 0) + 1;
             showBanner('🛒 购入补给成功！');
-            persist(); renderDungeonAll();
+            persist(); updateHamletHud(); renderDungeonAll();
           };
         });
         document.getElementById('btnPeddlerEquip').onclick = () => openEquipScreen(inspectHeroUid || G.partyUids[0], 'dungeon');
@@ -9401,10 +9401,10 @@
 
   document.getElementById('btnRefreshCoach').onclick = () => {
     if (G.gold < 80) { showBanner('⚠️ 紧急加派驿站马车需要 80 金币！', true); return; }
-    G.gold -= 80;
+    G.gold -= 80; updateHamletHud();
     G.stagecoach = rollStagecoachBatch(5);
     showBanner('🐴 已花费 80G 召来新一批冒险者（不跳过周目休养计时）。');
-    persist(); updateHamletHud(); renderStagecoach();
+    persist(); renderStagecoach();
   };
   function validateAndImportSaveObject(parsed) {
     if (!parsed || !Array.isArray(parsed.roster)) {
