@@ -158,7 +158,7 @@ def main() -> int:
     ap.add_argument("--ticket", default="", help="backlog ticket id to run")
     ap.add_argument("--next", action="store_true", help="pick next pending backlog ticket")
     args = ap.parse_args()
-    if not args.patch_file and not args.prompt_file:
+    if not args.patch_file and not args.prompt_file and not (args.ticket or args.next):
         print("need --prompt-file (or --patch-file for offline tests)", file=sys.stderr)
         return 2
 
