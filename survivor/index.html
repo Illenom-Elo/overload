@@ -15065,7 +15065,9 @@ function gainXp(amount) {
 }
 
 function updateSpawner(dt) {
-  if (state.bossDefeated) return;
+  if (state.bossDefeated) { if (state._spawnQueue) state._spawnQueue.length = 0; return; }
+  if (state._spawnQueueStage !== state.stage) { state._spawnQueue = []; state._spawnQueueStage = state.stage; }
+  const _sq = state._spawnQueue || (state._spawnQueue = []);
   const minWaveTime = Math.min(34, 16 + (state.stage - 1) * 1.4);
   if (!state.bossSpawned && state.stageProgress >= state.stageGoal) {
     state.stageStartTime = (state.stageStartTime || 0) - dt * 1.5;
@@ -15126,7 +15128,7 @@ function updateSpawner(dt) {
       else if (roll < 0.48) type = 'healer_totem';
       else if (roll < 0.56) type = 'splitter_mother';
       const asElite = !safeStart && Math.random() < _waveEliteProb;
-      spawnEnemy(type, _sp.x, _sp.y, asElite ? { elite: true } : {});
+      if (_sq.length < 32) _sq.push({ type, x: _sp.x, y: _sp.y, opts: asElite ? { elite: true } : {} });
     }
   }
 
@@ -15153,14 +15155,23 @@ function updateSpawner(dt) {
       const td = rand(90, 240);
       const tx = clamp(cx + Math.cos(ta) * td, cz.x0 + 40, cz.x1 - 40);
       const ty = clamp(cy + Math.sin(ta) * td, cz.y0 + 40, cz.y1 - 40);
-      spawnEnemy(pick(['sniper', 'shield_guard', 'splitter_mother', 'healer_totem']), tx, ty, {
-        elite: true,
-        perimeterTide: true,
-        forceLongRangeProb: clamp(0.82 + (_diffEliteMult - 1) * 0.04 + state.stage * 0.002, 0.82, 0.96)
+      if (_sq.length < 36) _sq.push({
+        type: pick(['sniper', 'shield_guard', 'splitter_mother', 'healer_totem']), x: tx, y: ty, allowOverCap: true,
+        opts: { elite: true, perimeterTide: true, forceLongRangeProb: clamp(0.82 + (_diffEliteMult - 1) * 0.04 + state.stage * 0.002, 0.82, 0.96) }
       });
     }
     state.lastPerimeterTide = { zone: cz.id, name: cz.name, x: cx, y: cy, t: state.time };
     toast(`⚠ 【${cz.name}】爆发高危超远程精英潮（${tideCnt}只）！`, '#ff5c8a');
+  }
+  if (_sq.length > 0) {
+    let _budget = state._lowPerf ? 2 : 3;
+    while (_budget > 0 && _sq.length > 0) {
+      const _job = _sq.shift();
+      if (state.enemies.length < maxEnemies + (_job.allowOverCap ? 16 : 0)) {
+        spawnEnemy(_job.type, _job.x, _job.y, _job.opts);
+        _budget--;
+      }
+    }
   }
 }
 
