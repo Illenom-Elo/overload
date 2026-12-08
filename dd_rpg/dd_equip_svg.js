@@ -17,6 +17,7 @@
     sunder: { bg1: '#b45309', bg2: '#3f2208', main: '#fbbf24', hi: '#fef3c7', accent: '#f59e0b', rim: '#fde68a' },
     curse:  { bg1: '#6b21a8', bg2: '#24073d', main: '#d8b4fe', hi: '#f5d0fe', accent: '#c084fc', rim: '#e9d5ff' },
     void:   { bg1: '#312e81', bg2: '#0c0a24', main: '#f472b6', hi: '#a5f3fc', accent: '#818cf8', rim: '#fbcfe8' },
+    holy:   { bg1: '#ca8a04', bg2: '#422006', main: '#fde047', hi: '#fef9c3', accent: '#f59e0b', rim: '#fef08a' },
   };
 
   const RARITY_FRAME = {

@@ -222,7 +222,7 @@
           }
         }
         if (unit.tier === 'boss' && unit.faction === 'norse') {
-          const steps = Math.floor((1 - unit.hp / unit.maxHp) / 0.25);
+          const steps = Math.floor((1 - unit.hp / unit.maxHp) / 0.15);
           if (steps > 0) {
             if (statName === 'dmgPct') val += steps * 8;
             if (statName === 'prot') val += steps * 5;
@@ -844,8 +844,13 @@
     if (actor && actor.side === 'hero' && !actor.dead && hasCraftAspect(actor, 'asp_catalyst')) applyStress(state, actor, -6, '反应催化剂');
 
     const sideArr = target.side === 'hero' ? state.heroes : state.enemies;
+    const isAdjUnit = (a, b) => {
+      const aEnd = a.rank + (a.size || 1) - 1;
+      const bEnd = b.rank + (b.size || 1) - 1;
+      return a.rank <= bEnd + 1 && b.rank <= aEnd + 1;
+    };
     if (matched.kind === 'blast' || matched.kind === 'shatter') {
-      const adj = sideArr.filter((u) => !u.dead && !u.isCorpse && u.uid !== target.uid && Math.abs(u.rank - target.rank) <= 1);
+      const adj = sideArr.filter((u) => !u.dead && !u.isCorpse && u.uid !== target.uid && isAdjUnit(u, target));
       for (let i = 0; i < adj.length; i++) {
         applyDamage(state, adj[i], Math.round(rxDmg * 0.55), { killer: actor, armorPierce: 0.5, sourceLabel: matched.name });
       }
@@ -861,7 +866,9 @@
         target.stunned = true;
       }
     } else if (matched.kind === 'pull' || matched.kind === 'push') {
-      moveUnitInSide(sideArr, target, matched.kind === 'push' ? 1 : -1);
+      if (state.rng() * 100 < 120 - getResist(target, 'move')) {
+        moveUnitInSide(sideArr, target, matched.kind === 'push' ? 1 : -1);
+      }
     } else if (matched.kind === 'clear') {
       target.riposte = null;
       target.stealth = 0;
@@ -870,7 +877,7 @@
       const healV = Math.max(3, Math.round((actor.maxHp || 30) * 0.08));
       actor.hp = Math.min(actor.maxHp, actor.hp + healV); if (actor.hp > 0) actor.deathsDoor = false;
     } else if (matched.kind === 'corrupt' || matched.kind === 'cloud') {
-      const adj = sideArr.filter((u) => !u.dead && !u.isCorpse && u.uid !== target.uid && Math.abs(u.rank - target.rank) <= 1);
+      const adj = sideArr.filter((u) => !u.dead && !u.isCorpse && u.uid !== target.uid && isAdjUnit(u, target));
       for (let i = 0; i < adj.length; i++) {
         applyDamage(state, adj[i], Math.round(rxDmg * 0.4), { killer: actor, armorPierce: 0.5, sourceLabel: matched.name });
         if (matched.addSt && !adj[i].dead) tagElement(adj[i], matched.addSt, 2);
@@ -972,7 +979,8 @@
         lucky.riposte = { dur: 2, dmgMod: 0.7 };
       }
     } else if (mechId === 'blood_eclipse' && state.round > 1) {
-      state.torch = clamp(state.torch - 4, 0, 100);
+      const _tdm = state.modSettings ? Math.max(0, Number(state.modSettings.torchDrainMul != null ? state.modSettings.torchDrainMul : 1)) : 1;
+      if (_tdm > 0) state.torch = clamp(state.torch - Math.max(1, Math.round(4 * _tdm)), 0, 100);
     } else if (mechId === 'eldritch_whisper' && state.torch < 75 && aliveHeroes.length) {
       const victim = aliveHeroes[Math.floor(state.rng() * aliveHeroes.length)];
       applyStress(state, victim, 4, '不可名状低语');
@@ -1112,6 +1120,14 @@
       return;
     }
 
+    if (target.isCorpse) {
+      target.dead = true;
+      target.hp = 0;
+      logEvent(state, `💀 ${target.zh_name} 的残骸被彻底击碎！`);
+      compactSide(state.enemies);
+      return;
+    }
+
     state.stats.kills += 1;
     // Kimi bounty gold passive
     if (killer && killer.side === 'hero' && killer.id === 'kimi_moon' && !killer.isDegraded) {
@@ -1121,7 +1137,11 @@
     }
 
     for (let i = 0; i < state.enemies.length; i++) {
-      if (state.enemies[i].guardedByUid === target.uid) state.enemies[i].guardedByUid = null;
+      if (state.enemies[i].guardedByUid === target.uid) {
+        state.enemies[i].guardedByUid = null;
+        state.enemies[i].guardDur = 0;
+      }
+      if (state.enemies[i].guardingUid === target.uid) state.enemies[i].guardingUid = null;
     }
 
     if (target.leavesCorpse && (!state.modSettings || state.modSettings.corpsesEnabled !== false) && !isCritOrDot && !target.isCorpse) {
@@ -1232,59 +1252,66 @@
             }
           }
         }
+        if (target.faction === 'norse') {
+          target.mods.push({ stat: 'dmgPct', val: 20, dur: 99, label: '诸神黄昏狂暴' });
+          target.mods.push({ stat: 'crit', val: 10, dur: 99, label: '诸神黄昏狂暴' });
+        }
       }
       if (target.hp <= 0) killUnit(state, target, killer, isCrit || isDot, sourceLabel);
     }
     return dmg;
   }
 
-  function processTurnStart(state, unit) {
+  function processTurnStart(state, unit, actionIndex) {
     if (!unit || unit.dead || unit.isCorpse) return { canAct: false };
+    const isPrimaryAct = !actionIndex;
 
-    for (const k in unit.cooldowns) if (unit.cooldowns[k] > 0) unit.cooldowns[k] -= 1;
-    if (unit.marked > 0) unit.marked -= 1;
-    if (unit.stealth > 0) unit.stealth -= 1;
-    if (unit.deathblowImmunity > 0) unit.deathblowImmunity -= 1;
-    if (unit.cloneEcho) {
-      unit.cloneEcho.dur -= 1;
-      if (unit.cloneEcho.dur <= 0) unit.cloneEcho = null;
-    }
-    if (unit.riposte) {
-      unit.riposte.dur -= 1;
-      if (unit.riposte.dur <= 0) unit.riposte = null;
-    }
-    if (unit.guardDur > 0) {
-      unit.guardDur -= 1;
-      if (unit.guardDur <= 0) {
-        const _oldGuarderUid = unit.guardedByUid;
-        unit.guardedByUid = null;
-        unit.guardDur = 0;
-        if (_oldGuarderUid) {
-          const _pool = unit.side === 'hero' ? state.heroes : state.enemies;
-          const _g = _pool.find(x => x.uid === _oldGuarderUid);
-          if (_g && _g.guardingUid === unit.uid) _g.guardingUid = null;
+    if (isPrimaryAct) {
+      for (const k in unit.cooldowns) if (unit.cooldowns[k] > 0) unit.cooldowns[k] -= 1;
+      if (unit.marked > 0) unit.marked -= 1;
+      if (unit.stealth > 0) unit.stealth -= 1;
+      if (unit.deathblowImmunity > 0) unit.deathblowImmunity -= 1;
+      if (unit.cloneEcho) {
+        unit.cloneEcho.dur -= 1;
+        if (unit.cloneEcho.dur <= 0) unit.cloneEcho = null;
+      }
+      if (unit.riposte) {
+        unit.riposte.dur -= 1;
+        if (unit.riposte.dur <= 0) unit.riposte = null;
+      }
+      if (unit.guardDur > 0) {
+        unit.guardDur -= 1;
+        if (unit.guardDur <= 0) {
+          const _oldGuarderUid = unit.guardedByUid;
+          unit.guardedByUid = null;
+          unit.guardDur = 0;
+          if (_oldGuarderUid) {
+            const _pool = unit.side === 'hero' ? state.heroes : state.enemies;
+            const _g = _pool.find(x => x.uid === _oldGuarderUid);
+            if (_g && _g.guardingUid === unit.uid) _g.guardingUid = null;
+          }
         }
       }
-    }
-    if (unit.elements) {
-      for (const ek in unit.elements) if (unit.elements[ek] > 0) unit.elements[ek] -= 1;
-    }
-    for (let i = unit.mods.length - 1; i >= 0; i--) {
-      unit.mods[i].dur -= 1;
-      if (unit.mods[i].dur <= 0) unit.mods.splice(i, 1);
-    }
+      if (unit.elements) {
+        for (const ek in unit.elements) if (unit.elements[ek] > 0) unit.elements[ek] -= 1;
+      }
+      for (let i = unit.mods.length - 1; i >= 0; i--) {
+        unit.mods[i].dur -= 1;
+        if (unit.mods[i].dur <= 0) unit.mods.splice(i, 1);
+      }
 
-    let totalDotDmg = 0;
-    for (let i = unit.dots.length - 1; i >= 0; i--) {
-      const d = unit.dots[i];
-      totalDotDmg += Number(d.dmg != null ? d.dmg : (d.val || 0)) || 0;
-      d.dur -= 1;
-      if (d.dur <= 0) unit.dots.splice(i, 1);
-    }
-    if (totalDotDmg > 0) {
-      logEvent(state, `🔥 [持续伤害] ${unit.zh_name} 受到 ${totalDotDmg} 点异常伤害！`);
-      applyDamage(state, unit, totalDotDmg, { isDot: true, armorPierce: true, sourceLabel: '持续伤害' });
-      if (unit.dead) return { canAct: false };
+      let totalDotDmg = 0;
+      for (let i = unit.dots.length - 1; i >= 0; i--) {
+        const d = unit.dots[i];
+        totalDotDmg += Number(d.dmg != null ? d.dmg : (d.val || 0)) || 0;
+        d.dur -= 1;
+        if (d.dur <= 0) unit.dots.splice(i, 1);
+      }
+      if (totalDotDmg > 0) {
+        logEvent(state, `🔥 [持续伤害] ${unit.zh_name} 受到 ${totalDotDmg} 点异常伤害！`);
+        applyDamage(state, unit, totalDotDmg, { isDot: true, armorPierce: true, sourceLabel: '持续伤害' });
+        if (unit.dead) return { canAct: false };
+      }
     }
 
     if (unit.side === 'hero' && unit.resolveState && !unit.dead) {
@@ -1591,6 +1618,7 @@
           logEvent(state, `💀 [清尸破阵] ${actor.zh_name} 击碎了 ${target.zh_name}！`);
           continue;
         }
+        var _wasCorpse = !!target.isCorpse;
         dmg = applyDamage(state, target, base, { killer: actor, isCrit, armorPierce, sourceLabel: skill.name });
       }
 
@@ -1687,7 +1715,7 @@
             actor.hp = Math.min(actor.maxHp, actor.hp + Math.max(1, Math.round(dmg * (ef.ratio || 0.5)))); if (actor.hp > 0) actor.deathsDoor = false;
           } else if (ef.type === 'stressHeal' && actor.side === 'hero') {
             applyStress(state, actor, -(ef.val || ef.amount || 8), skill.name);
-          } else if (ef.type === 'buff' && actor.side === 'hero') {
+          } else if (ef.type === 'buff' && !actor.dead) {
             pushUniqueMod(actor, { stat: ef.stat, val: ef.val, dur: ef.dur || 2, label: skill.name, sourceKey: `${skill.id || skill.name}:self:${ef.stat}` });
           }
         }
@@ -1742,7 +1770,8 @@
         }
         if (actor.side === 'enemy' && actor.tier === 'boss' && actor.faction === 'aztec' && target.dots.some((d) => d.type === 'bleed') && dmg > 0) {
           actor.hp = Math.min(actor.maxHp, actor.hp + Math.max(1, Math.round(dmg * 0.1))); if (actor.hp > 0) actor.deathsDoor = false;
-          state.torch = clamp(state.torch - 5, 0, 100);
+          const _tdmA = state.modSettings ? Math.max(0, Number(state.modSettings.torchDrainMul != null ? state.modSettings.torchDrainMul : 1)) : 1;
+          if (_tdmA > 0) state.torch = clamp(state.torch - Math.max(1, Math.round(5 * _tdmA)), 0, 100);
         }
       }
       // Offensive self-effects on killing blow (when target already died before alive-target block)
@@ -1787,12 +1816,12 @@
         if (!actor.dead) actor.dots.push({ type: 'bleed', dmg: 2, dur: 2 });
         logEvent(state, `🌵 [荆棘反伤] ${target.zh_name} 反弹 ${refl} 点穿甲伤害并附加流血！`);
       }
-      if ((target.dead || target.isCorpse) && actor.side === 'hero' && hasEquipTrait(actor, 'kill_frenzy') && !actor.dead) {
+      if (!_wasCorpse && (target.dead || target.isCorpse) && actor.side === 'hero' && hasEquipTrait(actor, 'kill_frenzy') && !actor.dead) {
         applyStress(state, actor, -14, '斩杀嗜血');
         pushUniqueMod(actor, { stat: 'dmgPct', val: 18, dur: 2, label: '斩杀狂热', sourceKey: 'trait_kill_frenzy:dmgPct' });
         logEvent(state, `💀 [斩杀嗜血] ${actor.zh_name} 击杀触发狂热：压力 -14，伤害 +18%(2T)！`);
       }
-      if ((target.dead || target.isCorpse) && actor.side === 'hero') {
+      if (!_wasCorpse && (target.dead || target.isCorpse) && actor.side === 'hero') {
         const kgEf = effs.find((e) => e.type === 'killGoldBonus');
         if (kgEf) {
           const bonusG = kgEf.val || 35;
@@ -1808,7 +1837,7 @@
         if (isCrit && actor.eqBonus.set8Effects.includes('critCdReset') && actor.cooldowns) {
           for (const ck in actor.cooldowns) { if (actor.cooldowns[ck] > 0) { actor.cooldowns[ck] -= 1; break; } }
         }
-        if ((isCrit || target.dead || target.isCorpse) && actor.eqBonus.set8Effects.includes('killExtraAct')) {
+        if ((isCrit || (!_wasCorpse && (target.dead || target.isCorpse))) && actor.eqBonus.set8Effects.includes('killExtraAct')) {
           actor.hp = Math.min(actor.maxHp, actor.hp + Math.max(3, Math.round(actor.maxHp * 0.12))); if (actor.hp > 0) actor.deathsDoor = false;
           pushUniqueMod(actor, { stat: 'spd', val: 4, dur: 2, label: '8件套嗜血疾驰', sourceKey: 'set8_bloodlust:spd' });
         }
@@ -2062,7 +2091,7 @@
   function rehydrateCombatState(raw) {
     if (!raw || typeof raw !== 'object') return null;
     const state = JSON.parse(JSON.stringify(raw));
-    const rng = createRng(state.rngState || Date.now());
+    const rng = createRng(typeof state.rngState === 'number' ? state.rngState : Date.now());
     state.rng = rng;
     if (!state.reactionsByKey && global && global.DD_RX_BY_KEY) state.reactionsByKey = global.DD_RX_BY_KEY;
     return state;
@@ -2079,7 +2108,7 @@
     if (!actor || actor.dead || actor.isCorpse) return stepNextTurn(state, manualHeroDecision);
 
     state.currentTurn = token;
-    const startRes = processTurnStart(state, actor);
+    const startRes = processTurnStart(state, actor, token.actionIndex || 0);
     if (checkVictoryOrDefeat(state)) return { done: true, state };
     if (!startRes.canAct) return { done: false, actor, skipped: true, state };
 

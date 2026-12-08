@@ -50,7 +50,10 @@
       const eqId = equipMap[k];
       if (!eqId) continue;
       const it = DD_EQUIP_BY_ID[eqId];
-      if (!it) continue;
+      if (!it) {
+        if (DD_SLOT_BY_ID[k] && /^(crafted_|clsrelic_)/.test(String(eqId)) && !out[k]) out[k] = eqId;
+        continue;
+      }
       if (DD_SLOT_BY_ID[k] && canEquipInSlot(it, k) && !out[k]) {
         out[k] = eqId;
       } else {
@@ -152,10 +155,12 @@
         addStats(m8.bonus);
         if (total.set8Effects.indexOf(m8.fx) === -1) total.set8Effects.push(m8.fx);
         tiers.push(8);
-        s._m8Zh = m8.zh;
+        var _m8Desc = m8.zh;
+      } else {
+        var _m8Desc = '';
       }
       if (s.classFx && cnt >= 2 && total.classSetEffects.indexOf(s.classFx) === -1) total.classSetEffects.push(s.classFx);
-      if (tiers.length) total.activeSets.push({ id: s.id, zh: s.zh, count: cnt, tiers, isClassSet: !!s.isClassSet, desc: s.desc + (tiers.includes(8) && s._m8Zh ? ' · ' + s._m8Zh : '') });
+      if (tiers.length) total.activeSets.push({ id: s.id, zh: s.zh, count: cnt, tiers, isClassSet: !!s.isClassSet, desc: s.desc + (tiers.includes(8) && _m8Desc ? ' · ' + _m8Desc : '') });
     }
     return total;
   }
@@ -247,10 +252,14 @@
   };
 
   function resolveChibiEquipIcon(item) {
-    if (typeof window !== 'undefined' && window.DDEquipSvg && typeof window.DDEquipSvg.getEquipIconUri === 'function') {
-      return window.DDEquipSvg.getEquipIconUri(item);
+    const _svg = (typeof window !== 'undefined' && window.DDEquipSvg) || (typeof globalThis !== 'undefined' && globalThis.DDEquipSvg);
+    if (_svg && typeof _svg.getEquipIconUri === 'function') {
+      return _svg.getEquipIconUri(item);
     }
-    return item.icon || '';
+    if (item && item.icon) return item.icon;
+    if (item && item.isClassRelic && item.heroRestrict) return `assets/dd_class_relics/relic_${item.heroRestrict}.webp`;
+    if (item && item.region && item.slot) return `assets/dd_equipment_q/${item.region}/${item.slot}.webp`;
+    return '';
   }
 
   function craftTownEquipment(opts) {
@@ -789,7 +798,7 @@
 
   // Unify ALL 350 dungeon-drop equipment icons to match the Q-chibi cel-shaded style
   if (typeof DD_EQUIPMENT !== 'undefined' && Array.isArray(DD_EQUIPMENT)) {
-    const regElemMap = { abyss: 'void', pyramid: 'burn', castle: 'bleed', woods: 'poison', ruins: 'holy', norse: 'freeze', frost: 'freeze', desert: 'burn', forest: 'poison' };
+    const regElemMap = { northern_frost: 'freeze', celtic_mists: 'poison', mediterranean_hades: 'curse', ancient_cradle: 'burn', yomi_hyakki: 'bleed', mesoamerica_eclipse: 'shock', rlyeh_abyss: 'void' };
     DD_EQUIPMENT.forEach(it => {
       if (!it) return;
       if (!it.elem) it.elem = regElemMap[it.region] || 'void';

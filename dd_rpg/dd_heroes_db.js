@@ -2744,6 +2744,7 @@
         "name": "残次纸飞机（降智）",
         "type": "ranged",
         "fromRanks": [
+          1,
           2,
           3,
           4
@@ -3967,7 +3968,7 @@
     const inst = JSON.parse(JSON.stringify(tpl));
     inst.isDegraded = false;
     inst.variantZh = '标准形态';
-    inst.equipment = { weapon: null, armor: null, amulet: null, relic: null, emblem: null, curio: null };
+    inst.equipment = { hat: null, weapon_l: null, clothes: null, bracer: null, acc_l: null, weapon_r: null, pants: null, shoes: null, acc_r: null, acc_c: null };
     if (tpl.randomSprites && tpl.randomSprites.length) {
       const pick = tpl.randomSprites[Math.floor(r() * tpl.randomSprites.length)];
       inst.sprite = pick.sprite;

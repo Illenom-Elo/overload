@@ -12,10 +12,10 @@
   // Each archetype defines: name, icon, color, elem, tag, skillPrefix, skillMod, passive
   const HERO_STAGE1_STYLES = {
     ds_whale: [
-      { id: 'tidebreaker', zh: '断浪鲸皇', icon: '🌊', color: '#38bdf8', elem: 'freeze', tag: '破浪重斩', prefix: '断浪·', dmgMul: 1.18, critAdd: 5, addEff: { type: 'sunder', chance: 90 }, passive: { zh: '鲸涛重压', desc: '全技能伤害+14%，攻击附带寒霜，对破甲目标暴击+8%', mods: { dmgPct: 14, crit: 5, onHitElem: 'freeze' } } },
-      { id: 'ascetic',     zh: '苦修圣女', icon: '🕯️', color: '#a7f3d0', elem: 'light',  tag: '献祭祝祷', prefix: '苦修·', dmgMul: 1.06, critAdd: 3, addEff: { type: 'stressHeal', val: 5 }, passive: { zh: '苦行明镜', desc: '治疗与护盾+20%，抗压+18%，施放技能有几率安抚全队', mods: { healPct: 20, stressResist: 18, prot: 6 } } },
+      { id: 'tidebreaker', zh: '断浪鲸皇', icon: '🌊', color: '#38bdf8', elem: 'freeze', tag: '破浪重斩', prefix: '断浪·', dmgMul: 1.18, critAdd: 5, addEff: { type: 'sunder', chance: 90 }, passive: { zh: '鲸涛重压', desc: '全技能伤害+14%，暴击+5%，攻击附带寒霜', mods: { dmgPct: 14, crit: 5, onHitElem: 'freeze' } } },
+      { id: 'ascetic',     zh: '苦修圣女', icon: '🕯️', color: '#a7f3d0', elem: 'light',  tag: '献祭祝祷', prefix: '苦修·', dmgMul: 1.06, critAdd: 3, addEff: { type: 'stressHeal', val: 5 }, passive: { zh: '苦行明镜', desc: '治疗与护盾+20%，抗压+18%，护甲+6%，攻击附带减压', mods: { healPct: 20, stressResist: 18, prot: 6 } } },
       { id: 'martyr',      zh: '深渊承难者', icon: '🛡️', color: '#60a5fa', elem: 'freeze', tag: '铁壁反击', prefix: '承难·', dmgMul: 1.08, critAdd: 2, addEff: { type: 'riposte', dur: 1 }, passive: { zh: '深海殉道', desc: '护甲+12%，最大生命+18，反击伤害+28%，死门抗性+10%', mods: { prot: 12, maxHp: 18, riposteBonus: 28, deathblowResist: 10 } } },
-      { id: 'teahouse',    zh: '净心潮茶师', icon: '🍵', color: '#5eead4', elem: 'heal',   tag: '群体净化', prefix: '净潮·', dmgMul: 1.04, critAdd: 4, addEff: { type: 'cureDots' }, passive: { zh: '茗潮回春', desc: '治疗量+28%，全抗性+15%，暴击额外减压', mods: { healPct: 28, stressResist: 15, res_blight: 15, res_bleed: 15 } } },
+      { id: 'teahouse',    zh: '净心潮茶师', icon: '🍵', color: '#5eead4', elem: 'heal',   tag: '群体净化', prefix: '净潮·', dmgMul: 1.04, critAdd: 4, addEff: { type: 'cureDots' }, passive: { zh: '茗潮回春', desc: '治疗量+28%，抗压/毒抗/血抗+15%，攻击附带净化异常', mods: { healPct: 28, stressResist: 15, res_blight: 15, res_bleed: 15 } } },
       { id: 'glacier',     zh: '极寒鲸歌者', icon: '❄️', color: '#bae6fd', elem: 'freeze', tag: '冻裂群攻', prefix: '极寒·', dmgMul: 1.15, critAdd: 6, addEff: { type: 'freeze', chance: 95 }, passive: { zh: '冰渊共鸣', desc: '元素反应伤害+26%，速度+2，攻击必定叠加寒霜', mods: { reactDmgPct: 26, spd: 2, onHitElem: 'freeze' } } },
     ],
     gpt_dragon: [
@@ -234,8 +234,20 @@
       if (spec.stage === 2 && spec.addEff2 && idx === spec.s2Idx) {
         const _supOnlyEff = _supEffTypes.includes(spec.addEff2.type);
         if (cloned.dmgMax > 0 || _supOnlyEff) {
-          if (!cloned.effects.some(e => e && e.type === spec.addEff2.type)) {
+          const _existing = cloned.effects.find(e => e && e.type === spec.addEff2.type);
+          if (!_existing) {
             cloned.effects.push(Object.assign({}, spec.addEff2));
+          } else {
+            // Overclock existing same-type effect so 100% of 375 Stage-2 paths yield real mechanical upgrades
+            if (typeof _existing.dmg === 'number') _existing.dmg += 2;
+            if (typeof _existing.dur === 'number') _existing.dur += 1;
+            if (typeof _existing.chance === 'number') _existing.chance = Math.min(180, _existing.chance + 25);
+            if (typeof _existing.val === 'number') _existing.val += (_existing.val >= 0 ? Math.max(2, Math.round(Math.abs(_existing.val) * 0.25)) : -Math.max(2, Math.round(Math.abs(_existing.val) * 0.25)));
+            if (typeof _existing.ratio === 'number') _existing.ratio = Math.min(0.85, +(_existing.ratio + 0.08).toFixed(2));
+            if (cloned.dmgMax > 0) {
+              cloned.dmgMax = Math.max(cloned.dmgMax + 2, Math.round(cloned.dmgMax * 1.10));
+              cloned.crit = (cloned.crit || 0) + 6;
+            }
           }
         } else {
           // 0-dmg utility/summon skill with offensive Stage-2 effect: convert into tactical self-buff so no Stage-2 node is dead
