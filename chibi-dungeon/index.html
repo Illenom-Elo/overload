@@ -579,7 +579,7 @@
     color: #fff; background: #d9365c; padding: 0 4px; border-radius: 999px;
   }
   .hud-log-box {
-    flex: 1; overflow-y: auto; background: #18122e; border: 2px solid #140f24; border-radius: 10px;
+    flex: 1; min-height: 0; overflow-y: auto; background: #18122e; border: 2px solid #140f24; border-radius: 10px;
     padding: 6px 8px; font-size: 11px; line-height: 1.45; color: #e2daf7;
   }
   .hud-log-box div { padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
@@ -666,7 +666,7 @@
     .hud-col.mobile-active { display: flex; }
     .hud-gear-minis { display: none; }
     .hud-portrait { width: 46px; height: 46px; }
-    .skill-icon-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .skill-icon-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
     .dd-skill-btn { padding: 5px 3px; }
     .sk-ico { font-size: 16px; }
     .sk-nm { font-size: 10.5px; }
@@ -1895,10 +1895,20 @@
     .prop-lore { display: none !important; }
     .prop-actions { gap: 6px !important; flex-wrap: wrap !important; }
     .prop-actions .q-btn { min-height: 36px !important; padding: 6px 10px !important; font-size: 11.5px !important; }
-    /* Mobile HUD touch targets */
+    /* Mobile HUD touch targets & 390x844 combat log/skill fit */
+    #hudPanel { max-width: 100%; overflow-x: hidden; }
+    .hud-col { overflow-x: hidden; }
+    .hero-hud-top { gap: 7px; padding-bottom: 4px; }
+    .hud-portrait { width: 40px; height: 40px; }
+    .hud-stat-strip { gap: 3px 6px; font-size: 10.5px; }
+    .hud-trait-bar { padding: 2px 5px; margin: 2px 0 3px; font-size: 10px; }
+    .skill-tray-wrap { padding-top: 3px; gap: 4px; min-height: 0; }
+    .skill-icon-row { gap: 4px; }
     .m-hud-tab { min-height: 36px !important; font-size: 12px !important; }
-    .dd-skill-btn { min-height: 50px !important; padding: 5px 3px !important; }
-    .dd-util-btn { min-height: 44px !important; }
+    .dd-skill-btn { min-height: 44px !important; padding: 4px 2px 3px !important; gap: 2px; }
+    .dd-util-btn { min-height: 44px !important; padding: 4px 2px !important; }
+    .skill-desc-strip { min-height: 24px; max-height: 44px; overflow-y: auto; padding: 3px 7px; line-height: 1.25; flex-shrink: 0; }
+    .hud-log-box { min-height: 0; max-height: calc(43dvh - 58px); overflow-y: auto; -webkit-overflow-scrolling: touch; font-size: 10.5px; line-height: 1.35; }
     /* Scaled callouts & VFX for narrow screens */
     .float-callout.dmg { font-size: 20px !important; }
     .float-callout.crit { font-size: 25px !important; }
