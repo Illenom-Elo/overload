@@ -7989,7 +7989,7 @@ function onPlayerHpLossHooks(lossAmt) {
 const SELF_HP_COST_FLOOR_PCT = 0.30;
 function paySelfHpCost(rawCost, opts = {}) {
   const p = state.player, s = p && p.stats;
-  if (!p || !s || p.hp <= 0 || p.relics.glassCannon || !Number.isFinite(rawCost) || rawCost <= 0) return 0;
+  if (!p || !s || p.hp <= 0 || (p._reviveInvuln || 0) > 0 || p.relics.glassCannon || !Number.isFinite(rawCost) || rawCost <= 0) return 0;
   const floorPct = opts.floorPct != null ? opts.floorPct : SELF_HP_COST_FLOOR_PCT;
   const minHp = Math.max(1, Math.ceil((s.maxHp || 100) * floorPct));
   const avail = Math.max(0, p.hp - minHp);
@@ -14341,7 +14341,7 @@ function isTelegraphThreatening(e, rawDmg) {
 }
 function damagePlayer(rawDmg, attacker = null, hitLabel = null) {
   const p = state.player;
-  if (!p || p.invuln > 0 || state.mode !== 'play' || !Number.isFinite(rawDmg) || rawDmg <= 0) return;
+  if (!p || p.invuln > 0 || (p._reviveInvuln || 0) > 0 || state.mode !== 'play' || !Number.isFinite(rawDmg) || rawDmg <= 0) return;
   if (attacker && typeof attacker === 'object') {
     if (attacker._packMult > 1) rawDmg *= attacker._packMult;
     if ((attacker._cmdBuffT || 0) > state.time) rawDmg *= 1.15;
@@ -14509,15 +14509,16 @@ function damagePlayer(rawDmg, attacker = null, hitLabel = null) {
     gainShield(Math.round(p.stats.maxShield * 0.65), { bypassCap: true, applyMults: false });
     if (p.stats.pCombos.has('pc_phoenix_guard')) {
       healPlayer(p.stats.maxHp * 0.35, { bypassCap: true });
+      p.invuln = Math.max(p.invuln || 0, 1.5); p._reviveInvuln = Math.max(p._reviveInvuln || 0, 1.5);
       clearEnemyBulletsNear(p.x, p.y, 260);
-      toast('★ 不死鸟护心触发：绝境回血35%并清空周围弹幕！', '#ff758f');
+      toast('★ 不死鸟护心触发：绝境回血35%、1.5秒无敌并清空周围弹幕！', '#ff758f');
     } else {
       toast('绝境力场触发：获得高额护盾！', '#7dd3fc');
     }
   }
   if (p.hp <= 0 && (p.stats.setCounts.berserk_leech || 0) >= 6 && (p.cheatDeathCd || 0) <= 0) {
     _cheatDeathTriggered = true;
-    p.cheatDeathCd = 30; p.hp = Math.max(1, Math.round(p.stats.maxHp * 0.25)); p.invuln = 2.0; gainShield(Math.round(p.stats.maxShield * 0.35), { bypassCap: true, applyMults: false });
+    p.cheatDeathCd = 30; p.hp = Math.max(1, Math.round(p.stats.maxHp * 0.25)); p.invuln = Math.max(p.invuln || 0, 2.0); p._reviveInvuln = Math.max(p._reviveInvuln || 0, 1.5); gainShield(Math.round(p.stats.maxShield * 0.35), { bypassCap: true, applyMults: false });
     toast('血战壁垒 6件套触发：致命伤免疫！', '#ff6b98');
   }
   if (p.hp > 0 && p.passives.ironSkin) { p.ironSkinTimer = 3.0; markStatsDirty(); const _isR = clampAoeRad(220 * p.stats.aoeMult), _isR2 = _isR * _isR; aoeDamage(p.x, p.y, _isR, (28 + Math.pow(Math.max(1, p.stats.en), 0.36) * 10) * Math.pow(Math.max(1, p.stats.dmgMult), 0.72) * Math.pow(Math.max(1, p.stats.statusMult), 0.72), '相变反震护板', '#c495ff', 'void', 1); forEachEnemyNear(p.x, p.y, _isR, (e) => { if (!e.dead) { const dx = e.x - p.x, dy = e.y - p.y; if (dx * dx + dy * dy <= _isR2) applyStatus(e, 'curse', 1); } }); }
@@ -14570,11 +14571,11 @@ function damagePlayer(rawDmg, attacker = null, hitLabel = null) {
     return _terminatedNb;
   };
   if (p.hp <= 0 && p.lifeSlots.invuln > 0) {
-    p.lifeSlots.invuln--; p.hp = Math.max(1, Math.round(p.stats.maxHp * 0.2)); p.invuln = Math.min(6.0, 4.0 * (p.stats.buffDur || 1));
+    p.lifeSlots.invuln--; p.hp = Math.max(1, Math.round(p.stats.maxHp * 0.2)); p.invuln = Math.max(p.invuln || 0, 1.5, Math.min(6.0, 4.0 * (p.stats.buffDur || 1))); p._reviveInvuln = Math.max(p._reviveInvuln || 0, 1.5);
     state.enemyBullets = [];
     if (!_terminateNeutralBossCombat(`无敌核心 -1（剩余 ${p.lifeSlots.invuln}/2）`)) toast(`★ 绝对无敌核心触发（剩余 ${p.lifeSlots.invuln}/2）：${p.invuln.toFixed(1)}秒无敌并清屏弹幕！`, '#7dd3fc');
   } else if (p.hp <= 0 && p.lifeSlots.revive > 0) {
-    p.lifeSlots.revive--; p.hp = p.stats.maxHp; p.shield = p.stats.maxShield; p.invuln = Math.min(4.5, 3.0 * (p.stats.buffDur || 1));
+    p.lifeSlots.revive--; p.hp = p.stats.maxHp; p.shield = p.stats.maxShield; p.invuln = Math.max(p.invuln || 0, 1.5, Math.min(4.5, 3.0 * (p.stats.buffDur || 1))); p._reviveInvuln = Math.max(p._reviveInvuln || 0, 1.5);
     state.enemyBullets = [];
     if (!_terminateNeutralBossCombat(`复活核心 -1（剩余 ${p.lifeSlots.revive}/2）`)) {
       aoeDamage(p.x, p.y, 320, 80 * p.stats.dmgMult, '复活核心·冲击波', '#ffd56b', 'sunder', 3);
@@ -19034,7 +19035,8 @@ function triggerDash() {
 
 function updatePlayer(dt) {
   const p = state.player;
-  if (p.invuln > 0) p.invuln -= dt;
+  if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
+  if ((p._reviveInvuln || 0) > 0) p._reviveInvuln = Math.max(0, p._reviveInvuln - dt);
   if (p._shdHitDampT > 0) p._shdHitDampT = Math.max(0, p._shdHitDampT - dt);
   if (p.dashTimer > 0) p.dashTimer = Math.max(0, p.dashTimer - dt * ((p._manaDrainUntil || 0) > state.time ? 0.78 : 1));
   if ((p.dashHardCd || 0) > 0) p.dashHardCd = Math.max(0, p.dashHardCd - dt);
