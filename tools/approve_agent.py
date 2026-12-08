@@ -7,6 +7,7 @@ main pushes, destructive shell, secrets or system services.
 from __future__ import annotations
 
 import argparse
+import subprocess
 import json
 import os
 import re
@@ -62,7 +63,12 @@ def main():
     try:
         lock_fd = os.open(LOCK, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
     except FileExistsError:
-        if time.time() - os.path.getmtime(LOCK) < args.seconds + 120:
+        try:
+            pid = int(open(LOCK, encoding="utf-8").read().strip() or "0")
+        except Exception:
+            pid = 0
+        alive = pid and subprocess.run(["tasklist", "/FI", f"PID eq {pid}"], capture_output=True, text=True).stdout.find(str(pid)) >= 0
+        if alive:
             return
         os.unlink(LOCK)
         lock_fd = os.open(LOCK, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
