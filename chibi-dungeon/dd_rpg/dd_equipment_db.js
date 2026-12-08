@@ -909,6 +909,47 @@
     it.durability = (typeof it.maxDurability === 'number' && it.maxDurability > 0) ? it.maxDurability : 100;
     return it;
   }
+  function renderChunkedVaultGrid(gridEl, sig, items, renderCard, emptyHtml, onWear, onSalvage, chunkSize) {
+    if (!gridEl) return;
+    const step = chunkSize || 36;
+    gridEl._vaultOnWear = onWear;
+    gridEl._vaultOnSalvage = onSalvage;
+    if (!gridEl._vaultDelegated) {
+      gridEl._vaultDelegated = true;
+      gridEl.addEventListener('click', (e) => {
+        const wearBtn = e.target && e.target.closest ? e.target.closest('[data-wear]') : null;
+        if (wearBtn && gridEl._vaultOnWear) return gridEl._vaultOnWear(wearBtn.dataset.wear);
+        const salBtn = e.target && e.target.closest ? e.target.closest('[data-salvage]') : null;
+        if (salBtn && gridEl._vaultOnSalvage) return gridEl._vaultOnSalvage(Number(salBtn.dataset.salvage));
+      });
+      let rafId = 0;
+      const appendMore = () => {
+        rafId = 0;
+        const st = gridEl._vaultChunkState;
+        if (!st || st.rendered >= st.items.length) return;
+        if (gridEl.scrollTop + gridEl.clientHeight >= gridEl.scrollHeight - 280) {
+          const nextEnd = Math.min(st.rendered + st.step, st.items.length);
+          const html = st.items.slice(st.rendered, nextEnd).map(st.renderCard).join('');
+          if (html) gridEl.insertAdjacentHTML('beforeend', html);
+          st.rendered = nextEnd;
+        }
+      };
+      gridEl.addEventListener('scroll', () => {
+        if (!rafId) rafId = (typeof requestAnimationFrame === 'function') ? requestAnimationFrame(appendMore) : setTimeout(appendMore, 16);
+      }, { passive: true });
+    }
+    if (gridEl.dataset.vaultSig === sig && gridEl._vaultChunkState) return;
+    gridEl.dataset.vaultSig = sig;
+    gridEl.scrollTop = 0;
+    if (!items.length) {
+      gridEl._vaultChunkState = { items: [], rendered: 0, step, renderCard };
+      gridEl.innerHTML = emptyHtml;
+      return;
+    }
+    const initEnd = Math.min(step, items.length);
+    gridEl.innerHTML = items.slice(0, initEnd).map(renderCard).join('');
+    gridEl._vaultChunkState = { items, rendered: initEnd, step, renderCard };
+  }
 
   const api = {
     DD_EQUIP_SLOTS, DD_EQUIP_CATEGORIES, DD_SLOT_BY_ID,
@@ -921,7 +962,8 @@
     DD_HERO_SLOT_THEMES, getHeroSlotPlaceholder,
     DD_EQUIP_TRAITS, DD_TRAIT_BY_ID, resolveChibiEquipIcon, getEnhanceMilestoneBonus, getEnhanceMilestoneDesc,
     reforgeCraftedEquipment, enchantCraftedEquipment,
-    getEquipDurabilityRatio, isLowDurability, renderLowDurabilityBadge, repairEquipment
+    getEquipDurabilityRatio, isLowDurability, renderLowDurabilityBadge, repairEquipment,
+    renderChunkedVaultGrid
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) Object.assign(global, api);
