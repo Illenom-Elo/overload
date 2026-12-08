@@ -311,18 +311,18 @@
 
 
   const DD_VIRTUES_EXP = [
-    { id: 'stalwart',   zh: '坚毅',   desc: '抗压+25%，全抗+15%' },
-    { id: 'courageous', zh: '无畏',   desc: '全队减压，速度+2' },
-    { id: 'focused',    zh: '专注',   desc: '精准+10，暴击+10%' },
-    { id: 'powerful',   zh: '强力',   desc: '伤害+25%' },
-    { id: 'vigorous',   zh: '活力',   desc: '闪避+10，速度+3' },
+    { id: 'stalwart',   zh: '坚毅',   desc: '抗压+25%，护甲+12%，闪避+5', stressMod: -25, prot: 12, dodge: 5 },
+    { id: 'courageous', zh: '无畏',   desc: '全队减压，速度+2，抗压+20%', stressMod: -20, spd: 2, dmgPct: 8 },
+    { id: 'focused',    zh: '专注',   desc: '暴击+10%，伤害+10%，抗压+10%', crit: 10, dmgPct: 10, stressMod: -10 },
+    { id: 'powerful',   zh: '强力',   desc: '伤害+25%，暴击+5%', dmgPct: 25, crit: 5, stressMod: -10 },
+    { id: 'vigorous',   zh: '活力',   desc: '闪避+10，速度+3，抗压+15%', dodge: 10, spd: 3, stressMod: -15 },
   ];
   const DD_AFFLICTIONS_EXP = [
-    { id: 'paranoid',  zh: '偏执', desc: '全队士气受扰，闪避-6，易拒疗' },
-    { id: 'fearful',   zh: '恐惧', desc: '伤害-15%，速度-2' },
-    { id: 'abusive',   zh: '暴躁', desc: '伤害+12%但易向队友施加压力' },
-    { id: 'hopeless',  zh: '绝望', desc: '全队受压+15%，精准-8' },
-    { id: 'masochist', zh: '受虐', desc: '护甲-10%，闪避-10' },
+    { id: 'paranoid',  zh: '偏执', desc: '全队士气受扰，闪避-6，易拒疗', dodge: -6, dmgPct: -8, stressMod: 20 },
+    { id: 'fearful',   zh: '恐惧', desc: '伤害-15%，速度-2，受压+15%', dmgPct: -15, spd: -2, dodge: -4, stressMod: 15 },
+    { id: 'abusive',   zh: '暴躁', desc: '伤害+12%但易向队友施加压力，闪避-8', dmgPct: 12, dodge: -8, stressMod: 25 },
+    { id: 'hopeless',  zh: '绝望', desc: '全队受压+20%，伤害-10%，速度-2', dmgPct: -10, spd: -2, stressMod: 20 },
+    { id: 'masochist', zh: '受虐', desc: '护甲-10%，闪避-10，受压+15%', prot: -10, dodge: -10, stressMod: 15 },
   ];
 
   function rollResolveCheck(hero, virtueChance, rng) {
@@ -331,12 +331,9 @@
     const isVirtue = (r() * 100) < vc;
     const pool = isVirtue ? DD_VIRTUES_EXP : DD_AFFLICTIONS_EXP;
     const picked = pool[Math.floor(r() * pool.length)];
-    const state = {
+    const state = Object.assign({
       type: isVirtue ? 'virtue' : 'affliction',
-      id: picked.id,
-      zh: picked.zh,
-      desc: picked.desc,
-    };
+    }, picked);
     if (hero) {
       hero.resolveState = state;
       if (isVirtue) hero.stress = Math.min(hero.stress || 45, 45);

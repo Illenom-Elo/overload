@@ -429,17 +429,32 @@
 
 
   // ===== SET INFUSION (BOSS DROPS) & ABYSSAL CORRUPTION (DOUBLE-EDGED RISK-REWARD) =====
+  function cloneEquipInstance(item) {
+    if (!item) return null;
+    if (item.isCrafted || item.isInstance) return item;
+    const clone = JSON.parse(JSON.stringify(item));
+    clone.baseId = item.baseId || item.id;
+    clone.isInstance = true;
+    clone.id = 'inst_' + clone.baseId + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+    clone.icon = item.icon || resolveChibiEquipIcon(clone);
+    DD_EQUIP_BY_ID[clone.id] = clone;
+    return clone;
+  }
+
   function infuseSetOnDrop(item, setId) {
     if (!item || item.isCrafted || item.isClassRelic) return { error: '仅限地牢掉落装备进行套装注灵' };
     const s = DD_SET_BY_ID[setId];
     if (!s || s.isClassSet) return { error: '无效的区域套装' };
-    item.infusedSetId = s.id;
-    item.infusedSetZh = s.zh;
-    return s;
+    if (item.infusedSetId === s.id) return { error: '该装备已注入【' + s.zh + '】套装灵魂，无需重复注灵' };
+    const target = cloneEquipInstance(item);
+    target.infusedSetId = s.id;
+    target.infusedSetZh = s.zh;
+    return { set: s, item: target, id: s.id, zh: s.zh };
   }
 
   function corruptEquipment(item, opts) {
     if (!item) return { error: '无效装备' };
+    if (item.corruptionId) return { error: '该装备已完成深渊腐化，不可重复腐化' };
     opts = opts || {};
     const rng = opts.rng || Math.random;
     const pool = DD_ABYSSAL_CORRUPTIONS.filter(c => c.slots.includes(item.slot));
@@ -447,10 +462,11 @@
     const pick = (opts.corruptionId && DD_CORRUPTION_BY_ID[opts.corruptionId] && DD_CORRUPTION_BY_ID[opts.corruptionId].slots.includes(item.slot))
       ? DD_CORRUPTION_BY_ID[opts.corruptionId]
       : pool[Math.floor(rng() * pool.length)];
-    item.corruptionId = pick.id;
-    item.corruptionZh = `${pick.icon} ${pick.zh}`;
-    item.corruptionDesc = pick.desc;
-    return pick;
+    const target = cloneEquipInstance(item);
+    target.corruptionId = pick.id;
+    target.corruptionZh = `${pick.icon} ${pick.zh}`;
+    target.corruptionDesc = pick.desc;
+    return { corruption: pick, item: target, id: pick.id, zh: pick.zh, icon: pick.icon, desc: pick.desc };
   }
 
   // ===== CHARACTER-MATCHED 10-SLOT PLACEHOLDER ASSETS (15 HEROES, ZERO GENERIC DUPLICATES) =====
@@ -583,9 +599,13 @@
           ? Number(Math.max(0.01, baseVal * factor).toFixed(3))
           : Math.max(1, Math.round(baseVal * factor));
       } else if (item.isClassRelic) {
-        // Preserve Class Relic signature stat keys; reroll magnitude cleanly in [0.92..1.16]
-        const baseV = Number(oldStats[k]) || 4;
-        const fac = 0.92 + rng() * 0.24;
+        // Anchor Class Relic secondary stats to _baseStats so repeated reforging cannot compound infinitely
+        if (!item._baseStats || typeof item._baseStats !== 'object') {
+          item._baseStats = Object.assign({}, oldStats);
+        }
+        if (typeof item._baseStats[k] !== 'number') item._baseStats[k] = Number(oldStats[k]) || 4;
+        const baseV = Number(item._baseStats[k]) || 4;
+        const fac = 0.88 + rng() * 0.27;
         newStats[k] = Math.abs(baseV) < 1 ? Number(Math.max(0.01, baseV * fac).toFixed(3)) : Math.max(1, Math.round(baseV * fac));
       } else {
         // Secondary stat can shift into another complementary stat from pool
@@ -878,7 +898,7 @@
     canEquipInSlot, getCompatibleSlots, migrateHeroEquipment,
     computeEquipmentBonuses, rollLootDrop, craftTownEquipment, registerCraftedItems,
     DD_BOSS_IMPLICITS, DD_IMPLICIT_BY_ID, DD_ABYSSAL_CORRUPTIONS, DD_CORRUPTION_BY_ID,
-    infuseSetOnDrop, corruptEquipment,
+    cloneEquipInstance, infuseSetOnDrop, corruptEquipment,
     DD_HERO_SLOT_THEMES, getHeroSlotPlaceholder,
     DD_EQUIP_TRAITS, DD_TRAIT_BY_ID, resolveChibiEquipIcon, getEnhanceMilestoneBonus, getEnhanceMilestoneDesc,
     reforgeCraftedEquipment, enchantCraftedEquipment

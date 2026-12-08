@@ -1232,26 +1232,28 @@
     .hud-col { overflow-y: auto !important; }
   }
 
-  /* Mobile Touch Target Accessibility (>=44px) */
-  @media (max-width: 960px) {
-    .q-btn, .m-hud-tab, .c-tab, .dd-skill-btn, .sup-chip, .bs-tab-btn, .nav-btn { min-height: 44px; }
+  /* Mobile Touch Target Accessibility (>=44px on tall mobile screens) */
+  @media (max-width: 960px) and (min-height: 501px) {
+    .q-btn, .m-hud-tab, .dd-skill-btn, .bs-tab-btn { min-height: 44px; }
     .dd-unit.hero-unit .chibi4k-puppet { width: clamp(72px, 19vw, 118px); height: clamp(72px, 19vw, 118px); }
   }
   /* Mobile Landscape Short Viewport (844x390 & 932x430) */
   @media (max-width: 960px) and (max-height: 500px) {
     .hamlet-header { padding: 4px 10px !important; }
+    .hamlet-header .q-btn, .eq-header .q-btn, .stage-tools .q-btn { min-height: 28px !important; padding: 3px 7px !important; font-size: 11px !important; }
+    .bs-tab-btn { min-height: 30px !important; padding: 4px 8px !important; font-size: 11px !important; }
     .estate-nav { padding: 4px 10px !important; }
     .hamlet-footer { flex-direction: row !important; padding: 4px 10px !important; gap: 8px !important; }
     .party-dock { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
-    .dock-slot { flex-direction: row !important; min-height: 44px !important; padding: 3px 5px !important; }
-    #stageViewport { flex: 1 1 52% !important; min-height: 0 !important; }
+    .dock-slot { flex-direction: row !important; min-height: 38px !important; padding: 3px 5px !important; }
+    #stageViewport { flex: 1 1 50% !important; min-height: 0 !important; }
     #mobileHudTabs { padding: 2px 8px !important; }
-    .m-hud-tab { padding: 4px 6px !important; font-size: 11px !important; }
-    #hudPanel { flex: 0 0 40% !important; min-height: 0 !important; max-height: 175px !important; }
+    .m-hud-tab { min-height: 28px !important; padding: 3px 6px !important; font-size: 11px !important; }
+    #hudPanel { flex: 0 0 42% !important; min-height: 0 !important; max-height: 188px !important; }
     .hero-hud-top { padding-bottom: 3px !important; }
-    .hud-portrait { width: 38px !important; height: 38px !important; }
+    .hud-portrait { width: 36px !important; height: 36px !important; }
     .skill-icon-row { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)) 46px 46px !important; gap: 4px !important; }
-    .dd-skill-btn { padding: 3px 2px !important; }
+    .dd-skill-btn, .dd-util-btn { min-height: 34px !important; padding: 3px 2px !important; }
     .sk-ico { font-size: 14px !important; }
     .skill-desc-strip { display: flex !important; font-size: 10.5px !important; padding: 2px 6px !important; min-height: 20px !important; }
     #stageFloor { padding-top: 28px !important; padding-bottom: 6px !important; }
@@ -2158,10 +2160,19 @@
   #btnAutoToggle.active { background: linear-gradient(180deg, #16a34a, #15803d); color: #fff; border-color: #86efac; box-shadow: 0 0 12px rgba(74, 222, 128, 0.55); }
 
   .pd-stat-grid {
-    gap: 5px !important;
-    padding: 7px !important;
+    gap: 5px;
+    padding: 7px;
     background: #100c20;
     border-color: #3f3668;
+  }
+  @media (max-width: 960px) {
+    .pd-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 4px; padding: 5px; }
+  }
+  @media (max-width: 600px) {
+    .pd-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 4px; padding: 5px; }
+    .bs-tabs { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 5px !important; }
+    .bs-tab-btn { min-height: 36px !important; padding: 5px 6px !important; font-size: 11.5px !important; text-align: center; }
+    .enemy-affix-badge { font-size: 8.5px !important; padding: 1px 4px !important; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   }
   .pd-stat-cell {
     background: linear-gradient(180deg, #1d1738 0%, #15102b 100%);
@@ -3848,7 +3859,12 @@
       e: (acObj.enemies || []).map(u => `${u.uid}:${u.hp}:${u.dead?1:0}:${(u.affixes||[]).join(',')}`)
     })) : 'none';
     const gyMetaV4 = (st.graveyard || []).map(g => `${g&&g.uid||''}:${g&&g.zh_name||''}:${g&&g.cause||''}`).join('|');
-    const raw = rawV3 + '#v4#' + rosterMetaV4 + '#' + craftedMetaV4 + '#' + combatSigV4 + '#' + gyMetaV4;
+    const restPaidV4 = JSON.stringify(st.restPaidGold || {});
+    const pendResV4 = st.pendingResurrection && Array.isArray(st.pendingResurrection.candidates)
+      ? `${st.pendingResurrection.week || 0}:${st.pendingResurrection.candidates.map(c => c && c.uid || '').join(',')}`
+      : 'none';
+    const expLootV4 = st.exp ? `${st.exp.lootGold||0}:${(st.exp.lootItems||[]).length}:${st.exp.battlesWon||0}` : 'none';
+    const raw = rawV3 + '#v4#' + rosterMetaV4 + '#' + craftedMetaV4 + '#' + combatSigV4 + '#' + gyMetaV4 + '#' + restPaidV4 + '#' + pendResV4 + '#' + expLootV4 + '#' + (st._starterGearV2Granted ? 1 : 0);
     return `${fnvHash(raw)}-${fnvHash(raw.split('').reverse().join('') + SAVE_SALT)}`;
   }
   function readHwmMap() {
@@ -3869,15 +3885,25 @@
       const raw = localStorage.getItem(SAVE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && parsed._integrity && parsed.saveId) {
-          const _isig = typeof parsed._integrity === 'object' ? parsed._integrity.sig : parsed._integrity;
-          const _iv = (typeof parsed._integrity === 'object' && parsed._integrity.v) || 1;
-          const _expSig = _iv >= 2 ? computeSaveSig(parsed) : computeSaveSigV1(parsed);
-          if (_isig && _isig !== _expSig) { parsed._tamperFlag = true; }
+        if (parsed && parsed.saveId) {
+          if (!parsed._integrity && Number(parsed.saveSeq || 0) > 0) {
+            parsed._tamperFlag = true;
+          } else if (parsed._integrity) {
+            const _isig = typeof parsed._integrity === 'object' ? parsed._integrity.sig : parsed._integrity;
+            const _iv = (typeof parsed._integrity === 'object' && parsed._integrity.v) || 1;
+            const _expSig = _iv >= 2 ? computeSaveSig(parsed) : computeSaveSigV1(parsed);
+            if (_isig && _isig !== _expSig) { parsed._tamperFlag = true; }
+          }
+          const _hwm = readHwmMap();
+          const _localMax = Number(_hwm[parsed.saveId] || 0);
+          if (_localMax > 0 && Number(parsed.saveSeq || 0) < _localMax) {
+            parsed._tamperFlag = true;
+          }
         }
         if (parsed && parsed._tamperFlag) {
-          console.warn('[DD loadSave] Integrity signature mismatch detected; blocking tampered save.');
-          try { setTimeout(() => { if (typeof showBanner === 'function') showBanner(isEn() ? '⛔ Local save integrity check failed (tampering detected). Starting clean profile.' : '⛔ 本地存档完整性校验失败（检测到非法篡改），已拦截并重建干净档案！', true); }, 300); } catch (_) {}
+          console.warn('[DD loadSave] Integrity signature mismatch or rollback detected; clearing tampered save.');
+          try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+          try { setTimeout(() => { if (typeof showBanner === 'function') showBanner(isEn() ? '⛔ Local save integrity check failed (tampering/rollback detected). Clean profile started.' : '⛔ 本地存档完整性校验失败（检测到篡改或回档），已清理异常存档并重建干净档案！', true); }, 300); } catch (_) {}
         } else if (parsed && Array.isArray(parsed.graveyard) && parsed.graveyard.length > 30) {
           parsed.graveyard = parsed.graveyard.slice(0, 30);
         }
@@ -3903,7 +3929,7 @@
     const vault = [];
     for (let i = 0; i < 6; i++) vault.push(DD_EQUIP_BY_REGION.northern_frost[i].id);
     for (let i = 0; i < 6; i++) vault.push(DD_EQUIP_BY_REGION.celtic_mists[i + 20].id);
-    return { saveId: 'dd_init_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8), saveSeq: 0, gold: 650, forgeOre: 18, heirlooms: 4, bossRelics: 0, torches: 12, nextUid: 10, week: 1, lang: 'zh', facilities: { blacksmith: 1, guild: 1, sanitarium: 1, stagecoach: 1 }, craftedItems: [], bonds: {}, restingUids: [], graveyard: [], pendingResurrection: null, stagecoach: rollStagecoachBatch(5), roster, partyUids: roster.map(r => r.uid), vault, exp: null };
+    return { saveId: 'dd_init_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8), saveSeq: 0, _starterGearV2Granted: true, gold: 650, forgeOre: 18, heirlooms: 4, bossRelics: 0, torches: 12, nextUid: 10, week: 1, lang: 'zh', facilities: { blacksmith: 1, guild: 1, sanitarium: 1, stagecoach: 1 }, craftedItems: [], bonds: {}, restingUids: [], graveyard: [], pendingResurrection: null, stagecoach: rollStagecoachBatch(5), roster, partyUids: roster.map(r => r.uid), vault, exp: null };
   }
 
   let G = loadSave();
@@ -3913,6 +3939,8 @@
   let animBusy = false;
   let autoMode = false; { const _ab = document.getElementById('btnAutoToggle'); if (_ab) { _ab.classList.remove('active'); _ab.textContent = I18N[G.lang || 'zh'].autoOff; } }
   let speedMult = 1;
+  const _vfxParticles = [];
+  const _ambientParticles = [];
   // [Hoisted DEFAULT_MOD_SETTINGS / sanitizeModSettings above loadSave()]
   function getModSettings() {
     G.settings = sanitizeModSettings(G.settings);
@@ -4512,7 +4540,7 @@
     const ore = oreMap[it.rarity] || 4;
     const gold = goldMap[it.rarity] || 40;
     G.vault.splice(vaultIdx, 1);
-    if (it.isCrafted && Array.isArray(G.craftedItems)) G.craftedItems = G.craftedItems.filter(c => c && c.id !== eqId);
+    if ((it.isCrafted || it.isInstance) && Array.isArray(G.craftedItems)) G.craftedItems = G.craftedItems.filter(c => c && c.id !== eqId);
     G.forgeOre = (G.forgeOre || 0) + ore;
     G.gold += gold;
     persist();
@@ -4524,7 +4552,7 @@
     let bestIdx = -1, bestRank = 999;
     for (let i = 0; i < G.vault.length; i++) {
       const it = DD_EQUIP_BY_ID[G.vault[i]];
-      if (!it || it.isCrafted) continue;
+      if (!it || it.isCrafted || it.infusedSetId || it.corruptionId) continue;
       const rk = rOrder[it.rarity] != null ? rOrder[it.rarity] : 2;
       if (rk < bestRank) { bestRank = rk; bestIdx = i; }
     }
@@ -4534,7 +4562,7 @@
     let n = 0;
     for (let i = 0; i < G.vault.length; i++) {
       const it = DD_EQUIP_BY_ID[G.vault[i]];
-      if (it && !it.isCrafted) n++;
+      if (it && !it.isCrafted && !it.infusedSetId && !it.corruptionId) n++;
     }
     return n;
   }
@@ -5179,7 +5207,7 @@
     const kept = [];
     G.vault.forEach(id => {
       const it = DD_EQUIP_BY_ID[id];
-      if (it && !it.isCrafted && lowRarities.has(it.rarity)) {
+      if (it && !it.isCrafted && !it.infusedSetId && !it.corruptionId && lowRarities.has(it.rarity)) {
         if (reservedFodder < 5) { reservedFodder++; kept.push(id); return; }
         count++;
         goldSum += it.rarity === 'rare' ? 28 : 16;
@@ -5620,7 +5648,8 @@
     const modal = document.getElementById('confirmActionModal');
     if (!modal) { if (onConfirm) onConfirm(); return; }
     document.getElementById('confirmActionTitle').textContent = title || '⚠️ 确认操作';
-    document.getElementById('confirmActionBody').innerHTML = bodyHtml || '';
+    const _safeBody = String(bodyHtml || '').replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+\s*=\s*(['"]).*?/gi, '');
+    document.getElementById('confirmActionBody').innerHTML = _safeBody;
     _confirmCb = onConfirm || null;
     modal.classList.remove('hidden');
   }
@@ -6465,7 +6494,7 @@
       const canInfuse = Boolean(selIt && !selIt.isCrafted && (selIt.rarity === 'mythic' || selIt.rarity === 'legendary') && typeof infuseSetOnDrop === 'function' && G.gold >= 280 && (G.forgeOre || 0) >= 12 && (G.heirlooms || 0) >= 2);
       const canCorrupt = Boolean(selIt && !selIt.corruptionId && corrList.length > 0 && typeof corruptEquipment === 'function' && G.gold >= 380 && (G.forgeOre || 0) >= 15 && (G.heirlooms || 0) >= 3);
       bodyEl.innerHTML = `
-        <div style="font-size:12.5px;font-weight:900;color:#a5f3fc;margin-bottom:6px;">🔮 秘法注魂（仅限史诗/神话怪物掉落 · 每位英雄最多生效 2 件）</div>
+        <div style="font-size:12.5px;font-weight:900;color:#a5f3fc;margin-bottom:6px;">🔮 秘法注魂（仅限传说/神话怪物掉落 · 每位英雄最多生效 2 件）</div>
         <div style="font-size:11px;color:#c7bee6;margin-bottom:8px;">为带【首领固有机制】的掉落装备注入区域套装灵魂，使其参与 2/4/6 件套装凑数，打破打造与掉落的割裂。</div>
         ${selIt && selIt.implicitZh ? `<div class="eq-implicit-line" style="margin-bottom:8px;"><b>👑 当前固有机制·${escapeHtml(selIt.implicitZh)}</b>：${escapeHtml(selIt.implicitDesc || '')}</div>` : ''}
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
@@ -6491,12 +6520,14 @@
         if (!selIt || !setId || G.gold < 280 || (G.forgeOre || 0) < 12 || (G.heirlooms || 0) < 2) return;
         const res = infuseSetOnDrop(selIt, setId);
         if (!res || res.error) { showBanner((res && res.error) || '❌ 注魂失败', true); return; }
+        const targetIt = res.item || selIt;
+        if (targetIt.id !== selIt.id) hero.equipment[selSlotId] = targetIt.id;
         G.gold -= 280; G.forgeOre -= 12; G.heirlooms -= 2;
         if (!Array.isArray(G.craftedItems)) G.craftedItems = [];
-        const _ci = G.craftedItems.findIndex(x => x && x.id === selIt.id);
-        if (_ci === -1) G.craftedItems.push(selIt); else G.craftedItems[_ci] = selIt;
+        const _ci = G.craftedItems.findIndex(x => x && x.id === targetIt.id);
+        if (_ci === -1) G.craftedItems.push(targetIt); else G.craftedItems[_ci] = targetIt;
         persist(); updateHamletHud(); renderBlacksmith();
-        showBanner(`🔮 秘法注魂成功！【${selIt.name}】已注入【${selIt.infusedSetZh}】套装灵魂！`);
+        showBanner(`🔮 秘法注魂成功！【${targetIt.name}】已注入【${targetIt.infusedSetZh}】套装灵魂！`);
       };
       const bCor = document.getElementById('btnBsCorrupt');
       if (bCor) bCor.onclick = () => {
@@ -6504,13 +6535,15 @@
         if (!selIt || !cId || G.gold < 380 || (G.forgeOre || 0) < 15 || (G.heirlooms || 0) < 3) return;
         const res = corruptEquipment(selIt, { corruptionId: cId });
         if (!res || res.error) { showBanner((res && res.error) || '❌ 腐化失败', true); return; }
+        const targetIt = res.item || selIt;
+        if (targetIt.id !== selIt.id) hero.equipment[selSlotId] = targetIt.id;
         G.gold -= 380; G.forgeOre -= 15; G.heirlooms -= 3;
         if (!Array.isArray(G.craftedItems)) G.craftedItems = [];
-        const _ci = G.craftedItems.findIndex(x => x && x.id === selIt.id);
-        if (_ci === -1) G.craftedItems.push(selIt); else G.craftedItems[_ci] = selIt;
+        const _ci = G.craftedItems.findIndex(x => x && x.id === targetIt.id);
+        if (_ci === -1) G.craftedItems.push(targetIt); else G.craftedItems[_ci] = targetIt;
         clampHeroHp(hero);
         persist(); updateHamletHud(); renderBlacksmith();
-        showBanner(`☠️ 深渊腐化完成！【${selIt.name}】觉醒双刃词条「${selIt.corruptionZh}」！`);
+        showBanner(`☠️ 深渊腐化完成！【${targetIt.name}】觉醒双刃词条「${targetIt.corruptionZh}」！`);
       };
     }
 
@@ -6527,10 +6560,11 @@
     document.getElementById('vaultGrid').innerHTML = items.slice(0, 80).map(({ idx, it }) => `
       <div class="story-card">
         <div class="card-head">
-          <img src="${it.icon}" class="eq-ico" alt="${it.name}">
+          <img src="${escapeHtml(it.icon || '')}" class="eq-ico" alt="${escapeHtml(it.name)}">
           <div style="min-width:0">
             <div style="font-size:12.5px;font-weight:800">${escapeHtml(it.name)}</div>
-            <span class="q-tag qt-${it.rarity}">${it.rarityZh}</span> <span class="c-sub">${it.slotZh || (DD_SLOT_BY_ID[it.slot] && DD_SLOT_BY_ID[it.slot].zh) || ''} · ${it.isCrafted ? (it.setZh || '城镇套装') : '怪物掉落·无套装'}</span>
+            <span class="q-tag qt-${escapeHtml(it.rarity)}">${escapeHtml(it.rarityZh)}</span> <span class="c-sub">${escapeHtml(it.slotZh || (DD_SLOT_BY_ID[it.slot] && DD_SLOT_BY_ID[it.slot].zh) || '')} · ${it.isCrafted ? escapeHtml(it.setZh || '城镇套装') : (it.infusedSetZh ? ('🔮注灵·' + escapeHtml(it.infusedSetZh)) : '怪物掉落·无套装')}</span>
+            ${it.infusedSetZh ? ` <span class="eq-infuse-badge">🔮 ${escapeHtml(it.infusedSetZh)}</span>` : ''}${it.corruptionZh ? ` <span class="eq-corrupt-line" style="display:inline-block;padding:1px 5px;font-size:9.5px;">${escapeHtml(it.corruptionZh)}</span>` : ''}
           </div>
         </div>
         <div class="c-sub">${formatStatsZh(getEffectiveItemStats(it))}</div>
@@ -7572,7 +7606,14 @@
     scheduleSafe(() => {
       spot.classList.remove('on', 'crit-vignette', 'stress-vignette');
       cam.classList.remove('action-focus', 'clash-from-hero', 'clash-from-enemy', 'clash-heavy');
-      if (floorEl) floorEl.classList.remove('dd-clash-active');
+      if (floorEl) {
+        floorEl.classList.remove('dd-clash-active');
+        floorEl.querySelectorAll('.dd-unit').forEach(u => u.classList.remove(
+          'clash-attacker', 'clash-target', 'act-melee', 'act-ranged', 'act-cast',
+          'act-leap', 'act-heavy', 'act-heal', 'act-dodge', 'hit-recoil', 'hit-recoil-crit',
+          'act-hurt-hero', 'lunge-hero', 'lunge-enemy'
+        ));
+      }
       animBusy = false;
       if (window._animWatchdog) { clearTimeout(window._animWatchdog); window._animWatchdog = null; }
       if (combat && combat.status !== 'ongoing' && !combat._settled) handleCombatFinished();
@@ -7788,9 +7829,9 @@
     G.bossRelics = (G.bossRelics || 0) + br;
     items.forEach(id => G.vault.push(id));
     G.exp.pendingGold = 0; G.exp.pendingOre = 0; G.exp.pendingHeirlooms = 0; G.exp.pendingBossRelics = 0; G.exp.pendingItems = [];
+    const hasSubstantialProgress = (G.exp.battlesWon || 0) >= 1 || (G.exp.roomsExplored || 0) >= 2 || Boolean(G.exp.hasUsedSupplyOrCamp);
     if (G.restPaidGold && hasSubstantialProgress) G.restPaidGold = {};
     G.roster.forEach(h => { if (h && h.tonicResBonus) h.tonicResBonus = 0; });
-    const hasSubstantialProgress = (G.exp.battlesWon || 0) >= 1 || (G.exp.roomsExplored || 0) >= 2 || Boolean(G.exp.hasUsedSupplyOrCamp);
     const restedNames = hasSubstantialProgress ? advanceWeekAndRecoverResting() : [];
     if (hasSubstantialProgress && ratio >= 1 && Array.isArray(G.graveyard) && G.graveyard.length > 0 && !G.pendingResurrection) {
       const resChance = G.graveyard.length >= 3 ? 0.20 : 0.14;
@@ -9149,12 +9190,18 @@
       if (typeof g.cause === 'string') g.cause = g.cause.slice(0, 64);
       if (typeof g.sprite === 'string' && !/^assets\/[a-zA-Z0-9_\-/.]+\.(png|jpg|jpeg|webp|svg)$/i.test(g.sprite)) g.sprite = '';
     });
-    if (Array.isArray(parsed.pendingResurrection)) {
-      parsed.pendingResurrection = parsed.pendingResurrection.filter(g => g && typeof g === 'object').slice(0, 3);
-      parsed.pendingResurrection.forEach(g => {
+    if (parsed.pendingResurrection && typeof parsed.pendingResurrection === 'object') {
+      const _cands = Array.isArray(parsed.pendingResurrection.candidates) ? parsed.pendingResurrection.candidates : (Array.isArray(parsed.pendingResurrection) ? parsed.pendingResurrection : []);
+      const _cleanCands = _cands.filter(g => g && typeof g === 'object').slice(0, 3).map(g => {
         if (typeof g.zh_name === 'string') g.zh_name = g.zh_name.slice(0, 32);
+        if (typeof g.classZh === 'string') g.classZh = g.classZh.slice(0, 24);
+        if (typeof g.cause === 'string') g.cause = g.cause.slice(0, 64);
         if (typeof g.sprite === 'string' && !/^assets\/[a-zA-Z0-9_\-/.]+\.(png|jpg|jpeg|webp|svg)$/i.test(g.sprite)) g.sprite = '';
+        return g;
       });
+      parsed.pendingResurrection = _cleanCands.length ? { week: Number(parsed.pendingResurrection.week) || Number(parsed.week) || 1, candidates: _cleanCands } : null;
+    } else {
+      parsed.pendingResurrection = null;
     }
     if (typeof registerCraftedItems === 'function') registerCraftedItems(parsed.craftedItems || []);
     parsed.roster.forEach(ensureHeroRpgFields);
@@ -9459,8 +9506,6 @@
     else if (v <= 75) tv.classList.add('torch-dim');
   }
 
-  const _vfxParticles = [];
-  const _ambientParticles = [];
   const ELEM_COLORS = {
     burn: ['#ff6b35', '#ffd166'],
     shock: ['#38bdf8', '#fde047'],
