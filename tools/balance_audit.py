@@ -292,7 +292,7 @@ try {
     state.kills = 0; state.bossSpawned = false; state.bossDefeated = false; state.activeBoss = null;
     state.peakDps = 0; state._stageMaxHit = 0; state._stageHitSum = 0; state._stageGateCnt = 0;
     state.pendingLevelUps = 0; state.lootQueue = []; state.dmgBreakdown = {};
-    state.takenStats = { hits: 0, dodgedCount: 0, totalDmg: 0 };
+    state.takenStats = { totalTaken: 0, hpTaken: 0, shieldAbsorbed: 0, dodgedCount: 0, hitCount: 0, maxHit: 0, peakDtps: 0 };
     state.mode = 'play';
     simDeaths = 0;
   }

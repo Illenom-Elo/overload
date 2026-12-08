@@ -194,6 +194,11 @@ function sanitizeEvent(it) {
   if (it.archiveWeaponsCnt != null && Number.isFinite(Number(it.archiveWeaponsCnt))) out.archiveWeaponsCnt = Math.max(0, Math.min(64, Math.round(Number(it.archiveWeaponsCnt))));
   if (it.archiveMaxLv != null && Number.isFinite(Number(it.archiveMaxLv))) out.archiveMaxLv = Math.max(0, Math.min(100, Math.round(Number(it.archiveMaxLv))));
   if (it.neutralKills != null && Number.isFinite(Number(it.neutralKills))) out.neutralKills = Math.max(0, Math.min(999, Math.round(Number(it.neutralKills))));
+  if (it.neutralRetreats != null && Number.isFinite(Number(it.neutralRetreats))) out.neutralRetreats = Math.max(0, Math.min(999, Math.round(Number(it.neutralRetreats))));
+  if (it.neutralCollapseCnt != null && Number.isFinite(Number(it.neutralCollapseCnt))) out.neutralCollapseCnt = Math.max(0, Math.min(9999, Math.round(Number(it.neutralCollapseCnt))));
+  if (it.neutralMaxPressure != null && Number.isFinite(Number(it.neutralMaxPressure))) out.neutralMaxPressure = Math.max(0, Math.min(20, Math.round(Number(it.neutralMaxPressure))));
+  if (it.endReason != null) out.endReason = String(it.endReason).replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 32);
+  if (it.bossHpLeftPct != null && Number.isFinite(Number(it.bossHpLeftPct))) out.bossHpLeftPct = Math.max(0, Math.min(100, Number(Number(it.bossHpLeftPct).toFixed(1))));
   if (it.curses != null && Number.isFinite(Number(it.curses))) out.curses = Math.max(0, Math.min(5000, Math.round(Number(it.curses))));
   if (it.realm != null && Number.isFinite(Number(it.realm))) out.realm = Math.max(0, Math.min(100, Math.round(Number(it.realm))));
   if (it.sacCount != null && Number.isFinite(Number(it.sacCount))) out.sacCount = Math.max(0, Math.min(200, Math.round(Number(it.sacCount))));
@@ -214,7 +219,7 @@ function sanitizeEvent(it) {
   if (it.metaTotalLv != null && Number.isFinite(Number(it.metaTotalLv))) out.metaTotalLv = Math.max(0, Math.min(5000, Math.round(Number(it.metaTotalLv))));
   if (it.sets && typeof it.sets === 'object' && !Array.isArray(it.sets)) {
     const cleanSets = Object.create(null);
-    for (const [sk, sv] of Object.entries(it.sets).slice(0, 12)) {
+    for (const [sk, sv] of Object.entries(it.sets).slice(0, 20)) {
       const k = String(sk).replace(/[^a-zA-Z0-9_]/g, '').slice(0, 32);
       if (k && !DANGEROUS_KEYS.has(k) && Number(sv) >= 2) cleanSets[k] = Math.min(12, Math.round(Number(sv)));
     }
@@ -573,7 +578,7 @@ async function computeStatsAsync() {
     byDiffBandMatrix[mk] = { clears: fb.clears, deaths: fb.deaths, p50TTK: fb.p50TTK, avgHitPct: fb.avgHitPct, gateRate: fb.gateRate };
   }
   const bySetMap = Object.create(null);
-  for (const [sid, bk] of Object.entries(bmSet).sort((a, b) => b[1].samples - a[1].samples).slice(0, 14)) {
+  for (const [sid, bk] of Object.entries(bmSet).sort((a, b) => b[1].samples - a[1].samples).slice(0, 20)) {
     bySetMap[sid] = _finBal(bk);
   }
   const byDeathSrcList = Object.entries(bmDeath).sort((a, b) => b[1].cnt - a[1].cnt).slice(0, 12).map(([source, v]) => ({
