@@ -366,5 +366,33 @@
     rollRandomQuirk,
     rollResolveCheck,
     getCurioPreferredSupplies,
+    playTaskCompleteSfx,
   };
+  let _ddSfxCtx = null;
+  function playTaskCompleteSfx(isMuted) {
+    if (isMuted || typeof global === 'undefined') return false;
+    try {
+      const AC = global.AudioContext || global.webkitAudioContext;
+      if (AC) {
+        if (!_ddSfxCtx) _ddSfxCtx = new AC();
+        if (_ddSfxCtx.state === 'suspended' && typeof _ddSfxCtx.resume === 'function') _ddSfxCtx.resume().catch(() => {});
+        const now = _ddSfxCtx.currentTime || 0;
+        [[523.25, 0, 0.11], [783.99, 0.085, 0.14]].forEach(([freq, off, dur]) => {
+          const osc = _ddSfxCtx.createOscillator(), gain = _ddSfxCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + off);
+          gain.gain.setValueAtTime(0.0001, now + off);
+          gain.gain.exponentialRampToValueAtTime(0.08, now + off + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + off + dur);
+          osc.connect(gain); gain.connect(_ddSfxCtx.destination);
+          osc.start(now + off); osc.stop(now + off + dur + 0.01);
+        });
+      }
+      global.__DD_LAST_SFX__ = { type: 'task_complete', ts: Date.now() };
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+  global.playTaskCompleteSfx = playTaskCompleteSfx;
 })(typeof window !== 'undefined' ? window : globalThis);
