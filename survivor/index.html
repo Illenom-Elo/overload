@@ -1494,6 +1494,16 @@ body.ui-compact .rule-card-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit
 body.ui-compact .diff-desc-txt{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;}
 body.ui-compact .affix-set-p2{display:none !important;}
 body.ui-compact .combo-prev-full{display:none !important;}
+.combo-prev-brief{margin-top:5px;padding:5px 7px;border-radius:6px;background:rgba(10,19,38,0.82);border:1px solid rgba(125,211,252,0.18);display:flex;flex-direction:column;gap:3px;font-size:11px;line-height:1.38;color:#a9c4e6;}
+.combo-prev-brief:empty{display:none;}
+.combo-prev-brief .cb-hot{color:#d7ffea;background:rgba(110,243,197,0.12);border-left:2px solid #6ef3c5;padding:2px 5px;border-radius:3px;}
+.combo-prev-brief .cb-fit{color:#bfe8ff;background:rgba(125,211,252,0.10);border-left:2px solid #7dd3fc;padding:2px 5px;border-radius:3px;}
+.combo-prev-brief .cb-hint{color:#9eb5d6;padding:1px 3px;}
+.combo-prev-brief .cb-ex{color:#ff9aa8;font-size:10.5px;padding:1px 3px;}
+.card.lv-card-synergy{border-color:rgba(110,243,197,0.52);box-shadow:inset 0 2px 0 rgba(110,243,197,0.6),0 0 14px rgba(110,243,197,0.12);}
+.start-arch-row{margin-top:auto;padding-top:5px;border-top:1px dashed rgba(255,255,255,0.10);display:flex;flex-direction:column;gap:3px;font-size:10.5px;line-height:1.35;}
+.build-arch-pill{display:inline-flex;align-items:center;gap:3px;align-self:flex-start;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:700;border:1px solid rgba(255,255,255,0.16);background:rgba(12,24,48,0.85);}
+.start-fuse-hint{color:#9cb7dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .start-save-fold{display:inline-block;position:relative;}
 .start-save-fold summary{list-style:none;cursor:pointer;}
 .start-save-fold summary::-webkit-details-marker{display:none;}
@@ -20236,7 +20246,12 @@ function initStartScreen() {
   if (moreDiffBtn) moreDiffBtn.onclick = () => { window._startShowAllDiffs = true; initStartScreen(); };
 
   const grid = document.getElementById('startWeaponGrid');
-  grid.innerHTML = state.startWeaponPool.map(id => GAME_DATA.WEAPONS[id]).map(w => `
+  grid.innerHTML = state.startWeaponPool.map(id => GAME_DATA.WEAPONS[id]).map(w => {
+    const arch = getWeaponArchetypeMeta(w);
+    const firstCb = (GAME_DATA.COMBO_SKILLS || []).find(cb => cb.req.includes(w.id));
+    const partner = firstCb ? GAME_DATA.WEAPONS[firstCb.req[0] === w.id ? firstCb.req[1] : firstCb.req[0]] : null;
+    const fuseLine = (firstCb && partner) ? `搭 <b>${partner.name}</b> → <span style="color:${firstCb.color};">${firstCb.name}</span>` : '';
+    return `
     <div class="card ${w.id === state.selectedStartWeapon ? 'selected' : ''}" data-wid="${w.id}">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
         <b style="color:${w.color};font-size:13.5px;">${w.icon} ${w.name}</b>
@@ -20244,9 +20259,13 @@ function initStartScreen() {
       </div>
       <div class="wfx-wrap" data-wfx-kind="weapon" data-wfx-id="${w.id}" data-wfx-mode="live"><canvas></canvas><span class="wfx-badge">3s 预览</span></div>
       <div class="card-desc-clamp" style="font-size:11px;color:#b8cceb;line-height:1.4;" title="${w.desc}">${w.desc}</div>
-      <div class="ui-detail-only" style="font-size:10px;color:var(--amber);margin-top:auto;">Lv.3：${w.lv3[0].name} / ${w.lv3[1].name}</div>
-    </div>
-  `).join('');
+      <div class="start-arch-row">
+        <span class="build-arch-pill" style="color:${arch.color};border-color:${arch.border};">${arch.label}</span>
+        ${fuseLine ? `<div class="start-fuse-hint" title="局内凑齐搭档可融合神器">融合：${fuseLine}</div>` : ''}
+      </div>
+      <div class="ui-detail-only" style="font-size:10px;color:var(--amber);">Lv.3：${w.lv3[0].name} / ${w.lv3[1].name}</div>
+    </div>`;
+  }).join('');
   grid.querySelectorAll('.card').forEach(el => {
     el.addEventListener('click', () => { state.selectedStartWeapon = el.dataset.wid; initStartScreen(); });
   });
@@ -20963,6 +20982,96 @@ function getComboPreviewHtml(kind, id) {
   if (!lines.length) return '';
   return `<div class="lv-synergy-box">${lines.join('')}</div>`;
 }
+function getWeaponArchetypeMeta(w) {
+  const cat = getWeaponCat(w || {});
+  const map = {
+    thunder: { label: '⚡ 雷电连锁流', color: '#7dd3fc', border: 'rgba(125,211,252,0.45)' },
+    cryo:    { label: '❄ 极寒控场流', color: '#93e5ff', border: 'rgba(147,229,255,0.45)' },
+    venom:   { label: '☣ 剧毒蚀血流', color: '#7ee787', border: 'rgba(126,231,135,0.45)' },
+    summon:  { label: '🛸 召唤蜂群流', color: '#c4b5fd', border: 'rgba(196,181,253,0.45)' },
+    blast:   { label: '🔥 烈焰爆破流', color: '#ffb36b', border: 'rgba(255,179,107,0.45)' },
+    proj:    { label: '🎯 穿透弹幕流', color: '#ffd56b', border: 'rgba(255,213,107,0.45)' }
+  };
+  return map[cat] || map.proj;
+}
+function getComboBriefInfo(kind, id) {
+  const p = state.player;
+  if (!p) return { html: '', hot: false };
+  const lines = [];
+  let hot = false;
+  if (kind === 'weapon') {
+    const cbs = (GAME_DATA.COMBO_SKILLS || []).filter(cb => cb.req.includes(id));
+    const activeCbs = [];
+    const otherCbs = [];
+    for (const cb of cbs) {
+      const partnerId = cb.req[0] === id ? cb.req[1] : cb.req[0];
+      const partner = GAME_DATA.WEAPONS[partnerId];
+      if (!partner) continue;
+      if (p.weapons && p.weapons[partnerId]) activeCbs.push({ cb, partner });
+      else otherCbs.push({ cb, partner });
+    }
+    if (activeCbs.length) {
+      hot = true;
+      for (const { cb, partner } of activeCbs.slice(0, 2)) {
+        lines.push(`<div class="cb-hot">★ 联动 <b>${partner.name}</b> → <b style="color:${cb.color};">${cb.name}</b></div>`);
+      }
+      if (activeCbs.length > 2) lines.push(`<div class="cb-hint">+ 另有 ${activeCbs.length - 2} 组可激活融合</div>`);
+    } else if (otherCbs.length) {
+      const { cb, partner } = otherCbs[0];
+      const extra = otherCbs.length > 1 ? ` 等${otherCbs.length}组` : '';
+      lines.push(`<div class="cb-hint">融合线索：搭 <b>${partner.name}</b> → <b style="color:${cb.color};">${cb.name}</b>${extra}</div>`);
+    }
+    const exNames = getWeaponExclusionNames(id);
+    if (exNames.length) lines.push(`<div class="cb-ex">⛔ 互斥：${exNames.join('、')}</div>`);
+  } else if (kind === 'passive') {
+    const pa = (GAME_DATA.PASSIVE_UPGRADES || []).find(x => x.id === id);
+    const pcs = (GAME_DATA.PASSIVE_COMBOS || []).filter(pc => pc.req.includes(id));
+    const activePcs = [];
+    const otherPcs = [];
+    for (const pc of pcs) {
+      const partnerId = pc.req[0] === id ? pc.req[1] : pc.req[0];
+      const partner = GAME_DATA.PASSIVE_UPGRADES.find(x => x.id === partnerId);
+      if (!partner) continue;
+      if (p.ownedPassives && p.ownedPassives.has(partnerId)) activePcs.push({ pc, partner });
+      else otherPcs.push({ pc, partner });
+    }
+    if (activePcs.length) {
+      hot = true;
+      for (const { pc, partner } of activePcs.slice(0, 2)) {
+        lines.push(`<div class="cb-hot">★ 组合 <b>${partner.name}</b> → <b style="color:${pc.color};">${pc.name}</b></div>`);
+      }
+    } else {
+      // Check if passive matches owned weapons' archetype/keywords
+      if (pa && p.weapons) {
+        const ownedCats = new Set(Object.keys(p.weapons).map(wid => getWeaponCat(GAME_DATA.WEAPONS[wid] || {})));
+        const txt = ((pa.name || '') + ' ' + (pa.desc || '')).toLowerCase();
+        const fitMap = [
+          ['cryo', /冰|冻|寒|减速/, '极寒控场流'],
+          ['thunder', /雷|电|感电/, '雷电连锁流'],
+          ['venom', /毒|蚀|血|流血/, '剧毒蚀血流'],
+          ['blast', /烈焰|火焰|灼烧|爆破|熔毁|核爆/, '烈焰爆破流'],
+          ['summon', /召唤|炮台|浮游|蜂/, '召唤蜂群流']
+        ];
+        for (const [cat, re, label] of fitMap) {
+          if (re.test(txt)) {
+            if (ownedCats.has(cat)) {
+              hot = true;
+              lines.push(`<div class="cb-fit">✦ 契合当前【${label}】武器</div>`);
+            } else {
+              lines.push(`<div class="cb-hint">适配方向：【${label}】（当前未持有对应武器）</div>`);
+            }
+            break;
+          }
+        }
+      }
+      if (otherPcs.length && lines.length < 2) {
+        const { pc, partner } = otherPcs[0];
+        lines.push(`<div class="cb-hint">组合线索：搭 <b>${partner.name}</b> → <b style="color:${pc.color};">${pc.name}</b></div>`);
+      }
+    }
+  }
+  return { html: lines.join(''), hot };
+}
 
 window._planDrawerOpen = window._planDrawerOpen || {};
 window._planFilterState = window._planFilterState || { wCat: 'all', pCat: 'all', q: '' };
@@ -21532,12 +21641,14 @@ function openLevelUpModal() {
         <div style="font-size:11.5px;color:#ff9aa8;line-height:1.4;">⚠ 代价：${c.risk}</div>
         <div style="font-size:11.5px;color:#6ef3c5;line-height:1.4;">✦ 回报：${c.reward}</div>
       </div>` : `
-      <div class="card${(((c.type === 'new_w' || c.type === 'up_w') && planWSet.has(c.id)) || (c.type === 'passive' && planPSet.has(c.obj.id))) ? ' lv-card-prio' : ''}" data-idx="${idx}">
-        <div class="lv-card-head"><div class="lv-card-title" style="color:${c.color};"><span class="lv-key-hint">${idx + 1}</span>${c.title}</div>${((c.type === 'new_w' || c.type === 'up_w') && banWSet.has(c.id)) || (c.type === 'passive' && banPSet.has(c.obj.id)) ? '<span class="tag tag-red">黑名单</span>' : (((c.type === 'new_w' || c.type === 'up_w') && planWSet.has(c.id)) || (c.type === 'passive' && planPSet.has(c.obj.id)) ? '<span class="tag tag-green">⚡优先</span>' : '')}</div>
+      ${(() => { const _bi = (c.type === 'new_w' || c.type === 'up_w') ? getComboBriefInfo('weapon', c.id) : (c.type === 'passive' ? getComboBriefInfo('passive', c.obj.id) : { html: '', hot: false }); const _isPrio = ((c.type === 'new_w' || c.type === 'up_w') && planWSet.has(c.id)) || (c.type === 'passive' && planPSet.has(c.obj.id)); return `
+      <div class="card${_isPrio ? ' lv-card-prio' : (_bi.hot ? ' lv-card-synergy' : '')}" data-idx="${idx}">
+        <div class="lv-card-head"><div class="lv-card-title" style="color:${c.color};"><span class="lv-key-hint">${idx + 1}</span>${c.title}</div>${((c.type === 'new_w' || c.type === 'up_w') && banWSet.has(c.id)) || (c.type === 'passive' && banPSet.has(c.obj.id)) ? '<span class="tag tag-red">黑名单</span>' : (_isPrio ? '<span class="tag tag-green">⚡优先</span>' : (_bi.hot ? '<span class="tag tag-green">✦联动</span>' : ''))}</div>
         <div class="tag-row">${c.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
         ${(c.type === 'new_w' || c.type === 'up_w') ? `<div class="wfx-wrap wfx-sm" data-wfx-kind="weapon" data-wfx-id="${c.id}" data-wfx-mode="live"><canvas></canvas><span class="wfx-badge">3s 预览</span></div>` : (c.type === 'combo_up' ? `<div class="wfx-wrap wfx-sm wfx-combo" data-wfx-kind="combo" data-wfx-id="${c.cid}" data-wfx-mode="live"><canvas></canvas><span class="wfx-badge">神器 3s</span></div>` : '')}
         <div class="card-desc-clamp" style="font-size:12px;color:#c7d9f2;line-height:1.45;" title="${c.desc}">${c.desc}</div>
-        <div class="combo-prev-full">${(c.type === 'new_w' || c.type === 'up_w') ? getComboPreviewHtml('weapon', c.id) : (c.type === 'passive' ? getComboPreviewHtml('passive', c.obj.id) : '')}</div>
+        <div class="combo-prev-brief ui-compact-only">${_bi.html}</div>
+        <div class="combo-prev-full">${(c.type === 'new_w' || c.type === 'up_w') ? getComboPreviewHtml('weapon', c.id) : (c.type === 'passive' ? getComboPreviewHtml('passive', c.obj.id) : '')}</div>`; })()}
         <div class="lv-card-ops">
           ${c.banKey ? `<button class="lv-op-btn ban" data-ban-idx="${idx}" ${(state.banishesLeft || 0) <= 0 ? 'disabled' : ''}>封印(${state.banishesLeft || 0})</button>` : ''}
           <button class="lv-op-btn lock" data-lock-idx="${idx}">锁定下级</button>
