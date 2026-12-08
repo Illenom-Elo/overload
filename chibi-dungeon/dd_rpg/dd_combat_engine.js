@@ -2212,6 +2212,25 @@
     const rng = createRng(typeof state.rngState === 'number' ? state.rngState : Date.now());
     state.rng = rng;
     if (!state.reactionsByKey && global && global.DD_RX_BY_KEY) state.reactionsByKey = global.DD_RX_BY_KEY;
+    const normalizeCooldowns = (units) => {
+      if (!Array.isArray(units)) return;
+      for (let i = 0; i < units.length; i++) {
+        const u = units[i];
+        if (!u) continue;
+        const validIds = Array.isArray(u.skills) ? new Set(u.skills.map((s) => s && s.id).filter(Boolean)) : null;
+        const clean = Object.create(null);
+        if (u.cooldowns && typeof u.cooldowns === 'object') {
+          Object.keys(u.cooldowns).forEach((k) => {
+            if (validIds && !validIds.has(k)) return;
+            const n = Math.floor(Number(u.cooldowns[k]));
+            if (Number.isFinite(n) && n > 0) clean[k] = n;
+          });
+        }
+        u.cooldowns = clean;
+      }
+    };
+    normalizeCooldowns(state.heroes);
+    normalizeCooldowns(state.enemies);
     return state;
   }
 

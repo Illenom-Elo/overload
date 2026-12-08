@@ -1528,6 +1528,10 @@ body.ui-compact .combo-prev-full{display:none !important;}
 #lowHpVignette{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;box-shadow:inset 0 0 64px 18px rgba(255,34,78,0.68),inset 0 0 0 3px rgba(255,68,108,0.72);transition:opacity .2s ease;}
 #lowHpVignette.active{opacity:1;animation:lowHpPulse 1.15s ease-in-out infinite;}
 @keyframes lowHpPulse{0%,100%{opacity:0.45;box-shadow:inset 0 0 48px 12px rgba(255,34,78,0.52),inset 0 0 0 2px rgba(255,68,108,0.55);}50%{opacity:0.95;box-shadow:inset 0 0 84px 24px rgba(255,24,68,0.82),inset 0 0 0 4px rgba(255,82,118,0.88);}}
+.bar-xp-txt{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:9px;font-weight:900;letter-spacing:1px;color:#081220;text-shadow:0 0 4px rgba(255,255,255,0.6);pointer-events:none;}
+.bar-xp.maxed{height:12px !important;border-color:rgba(255,213,107,0.75);}
+.bar-xp.maxed .bar-fill{background:linear-gradient(90deg,#ffd56b,#6ef3c5);}
+.bar-xp.maxed .bar-xp-txt{display:flex;}
 </style>
 </head>
 <body>
@@ -1543,7 +1547,7 @@ body.ui-compact .combo-prev-full{display:none !important;}
         <div id="shFill" class="bar-sh" style="width:0%"></div>
         <div class="bar-txt"><span id="hpTxt">HP 120/120</span><span id="lvTxt">Lv.1</span></div>
       </div>
-      <div class="bar-wrap bar-xp"><div id="xpFill" class="bar-fill" style="width:0%"></div></div>
+      <div class="bar-wrap bar-xp" id="xpWrap"><div id="xpFill" class="bar-fill" style="width:0%"></div><span id="xpTxt" class="bar-xp-txt"></span></div>
       <div class="mini-stats">
         <span class="st-fp" id="stFp">火 10</span>
         <span class="st-ag" id="stAg">迅 10</span>
@@ -5062,6 +5066,26 @@ function swapPop(arr, i) {
   const last = arr.length - 1;
   if (i !== last) arr[i] = arr[last];
   arr.pop();
+}
+const _textPool = [];
+function _allocText(x, y, txt, color, size, life, vy, isDmgNum = false, accVal = 0, owner = null) {
+  const o = _textPool.length > 0 ? _textPool.pop() : {};
+  o.x = x; o.y = y; o.txt = txt; o.color = color; o.size = size; o.life = life; o.vy = vy;
+  o.isDmgNum = isDmgNum; o._accVal = accVal; o._owner = owner;
+  return o;
+}
+function _releaseText(tx) {
+  if (!tx || _textPool.length >= 96) return;
+  tx.life = 0; tx.txt = ''; tx._owner = null;
+  _textPool.push(tx);
+}
+function _trimTexts(cap) {
+  const arr = state.texts;
+  if (!arr || arr.length <= cap) return;
+  const drop = arr.length - cap;
+  for (let i = 0; i < drop; i++) _releaseText(arr[i]);
+  arr.copyWithin(0, drop);
+  arr.length = cap;
 }
 function findNearestEnemyGrid(x, y, maxDist = Infinity, excludeSet = null, eliteWeight = 1, excludeStamp = 0) {
   const finite = maxDist < 1e9;
@@ -9992,18 +10016,18 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
   }
 
   const _nowT = state.time || 0;
-  if (!isCrit && enemy._lastDmgTx && (_nowT - (enemy._lastDmgTxT || 0)) < 0.15 && enemy._lastDmgTx.life > 0.08) {
+  if (!isCrit && enemy._lastDmgTx && enemy._lastDmgTx._owner === enemy && (_nowT - (enemy._lastDmgTxT || 0)) < 0.15 && enemy._lastDmgTx.life > 0.08) {
     enemy._lastDmgTx._accVal = (enemy._lastDmgTx._accVal || 0) + dmg;
     enemy._lastDmgTx.txt = fmtDmgShort(enemy._lastDmgTx._accVal);
     enemy._lastDmgTx.life = Math.max(enemy._lastDmgTx.life, 0.45);
     enemy._lastDmgTx.x = enemy.x; enemy._lastDmgTx.y = enemy.y - enemy.r - 6;
   } else if (state.texts.length < (W <= 780 ? 35 : 75)) {
-    const _txObj = {
-      x: enemy.x + rand(-10, 10), y: enemy.y - enemy.r - 4,
-      txt: isCrit ? `${fmtDmgShort(dmg)}!` : fmtDmgShort(dmg),
-      color: isCrit ? '#ffe66d' : (opts.color || '#ffffff'),
-      size: isCrit ? 15 : 11, life: 0.55, vy: -42, isDmgNum: !isCrit, _accVal: dmg
-    };
+    const _txObj = _allocText(
+      enemy.x + rand(-10, 10), enemy.y - enemy.r - 4,
+      isCrit ? `${fmtDmgShort(dmg)}!` : fmtDmgShort(dmg),
+      isCrit ? '#ffe66d' : (opts.color || '#ffffff'),
+      isCrit ? 15 : 11, 0.55, -42, !isCrit, dmg, isCrit ? null : enemy
+    );
     state.texts.push(_txObj);
     if (!isCrit) { enemy._lastDmgTx = _txObj; enemy._lastDmgTxT = _nowT; }
   }
@@ -14746,7 +14770,7 @@ function updateZonesAndPickups(dt) {
       else if (zk === 'enemy_poison') { if (++_epCnt > 6) swapPop(state.zones, zi); }
     }
   }
-  if (state.texts.length > 28) state.texts.splice(0, state.texts.length - 28);
+  _trimTexts(28);
   const p = state.player;
   const blackholes = [];
   state._framePrismCrystals = null;
@@ -15038,19 +15062,21 @@ function updateZonesAndPickups(dt) {
   }
   for (let i = state.texts.length - 1; i >= 0; i--) {
     const tx = state.texts[i]; tx.life -= dt; tx.y += tx.vy * dt;
-    if (tx.life <= 0) swapPop(state.texts, i);
+    if (tx.life <= 0) { swapPop(state.texts, i); _releaseText(tx); }
   }
 }
 
+const PLAYER_MAX_LV = 200;
 function gainXp(amount) {
   const p = state.player;
   if (!p || !Number.isFinite(amount) || amount <= 0) return;
   if (!Number.isFinite(p.lv) || p.lv < 1) p.lv = 1;
-  if (!Number.isFinite(p.xp) || p.xp < 0) p.xp = 0;
   if (!Number.isFinite(p.xpNext) || p.xpNext < 10) p.xpNext = 35;
+  if (p.lv >= PLAYER_MAX_LV) { p.lv = PLAYER_MAX_LV; p.xp = p.xpNext; return; }
+  if (!Number.isFinite(p.xp) || p.xp < 0) p.xp = 0;
   p.xp += amount;
   let guard = 0;
-  while (p.xp >= p.xpNext && guard < 15) {
+  while (p.xp >= p.xpNext && p.lv < PLAYER_MAX_LV && guard < 15) {
     p.xp -= p.xpNext;
     p.lv++;
     p.xpNext = Math.round(p.xpNext * (p.lv < 30 ? 1.24 : (p.lv < 55 ? 1.12 : 1.06)) + 45);
@@ -15061,6 +15087,7 @@ function gainXp(amount) {
     }
     guard++;
   }
+  if (p.lv >= PLAYER_MAX_LV) { p.lv = PLAYER_MAX_LV; p.xp = p.xpNext; }
   if (guard > 0) recalcPlayerStats();
   if (state.pendingLevelUps > 0 && state.mode === 'play') {
     state.pendingLevelUps--;
@@ -19056,7 +19083,7 @@ function updatePlayer(dt) {
   if (state.projectiles.length > 220) state.projectiles.splice(0, state.projectiles.length - 220);
   if (state.enemyBullets.length > 150) state.enemyBullets.splice(0, state.enemyBullets.length - 150);
   if (state.beams.length > 55) state.beams.splice(0, state.beams.length - 55);
-  if (state.texts.length > 48) state.texts.splice(0, state.texts.length - 48);
+  _trimTexts(48);
   if (p.armorCorrodeTimer > 0) p.armorCorrodeTimer = Math.max(0, p.armorCorrodeTimer - dt);
   if (p.healBlockTimer > 0) p.healBlockTimer = Math.max(0, p.healBlockTimer - dt);
   if (p.critSurgeTimer > 0) p.critSurgeTimer = Math.max(0, p.critSurgeTimer - dt);
@@ -19571,7 +19598,7 @@ function updateHUD() {
   if (!_hudDom) {
     _hudDom = {
       hpFill: document.getElementById('hpFill'), shFill: document.getElementById('shFill'), hpTxt: document.getElementById('hpTxt'),
-      lvTxt: document.getElementById('lvTxt'), xpFill: document.getElementById('xpFill'),
+      lvTxt: document.getElementById('lvTxt'), xpFill: document.getElementById('xpFill'), xpWrap: document.getElementById('xpWrap'), xpTxt: document.getElementById('xpTxt'),
       stFp: document.getElementById('stFp'), stAg: document.getElementById('stAg'), stEn: document.getElementById('stEn'), stGold: document.getElementById('stGold'),
       stageTxt: document.getElementById('stageTxt'), diffBadge: document.getElementById('diffBadge'), waveTxt: document.getElementById('waveTxt'),
       killTxt: document.getElementById('killTxt'), hudFps: document.getElementById('hudFps'), invuln: document.getElementById('hudLifeInvuln'), revive: document.getElementById('hudLifeRevive'),
@@ -19591,8 +19618,10 @@ function updateHUD() {
   const _fHp = v => fmtNum(Math.ceil(v));
   const _hpStr = (W <= 560 && p.shield > 0) ? `${_fHp(p.hp)}/${_fHp(s.maxHp)} +${_fHp(p.shield)}` : (`HP ${_fHp(p.hp)}/${_fHp(s.maxHp)}` + (p.shield > 0 ? ` (+${_fHp(p.shield)})` : ''));
   _hudText('hpT', D.hpTxt, _hpStr);
-  _hudText('lvT', D.lvTxt, `Lv.${p.lv}`);
-  _hudWidth('xpW', D.xpFill, clamp(p.xp / p.xpNext * 100, 0, 100));
+  const _isMaxLv = p.lv >= PLAYER_MAX_LV;
+  _hudText('lvT', D.lvTxt, _isMaxLv ? `Lv.${PLAYER_MAX_LV} MAX` : `Lv.${p.lv}`);
+  _hudWidth('xpW', D.xpFill, _isMaxLv ? 100 : clamp(p.xp / Math.max(1, p.xpNext) * 100, 0, 100));
+  if (D.xpWrap && _hudVal.xpMax !== _isMaxLv) { _hudVal.xpMax = _isMaxLv; D.xpWrap.classList.toggle('maxed', _isMaxLv); if (D.xpTxt) D.xpTxt.textContent = _isMaxLv ? 'MAX' : ''; }
   const fmtHud = n => fmtNum(n);
   const fpTxt = `火 ${fmtHud(s.fp)}`, agTxt = `迅 ${fmtHud(s.ag)}`, enTxt = `异 ${fmtHud(s.en)}`, gTxt = `¥${fmtHud(state.gold)}`;
   const _fpK = `${fpTxt}|${(s.fpLink||1).toFixed(2)}|${(s.triResMult||1).toFixed(2)}`;
@@ -19820,13 +19849,11 @@ function gameLoop(ts) {
   const rawDt = Math.min(0.05, realDt);
   state.lastTs = ts;
   try {
-    // 弹窗状态防卡死守卫（250ms 节流，避免 modal 下每帧 querySelectorAll）
-    if (state.mode === 'modal' && (!state._modalGuardTs || ts - state._modalGuardTs > 250)) {
+    // 弹窗/暂停状态防卡死守卫（250ms 节流，避免 modal/paused 下无弹窗时卡死）
+    if ((state.mode === 'modal' || state.mode === 'paused') && (!state._modalGuardTs || ts - state._modalGuardTs > 250)) {
       state._modalGuardTs = ts;
       if (document.querySelectorAll('.overlay.show:not(#ecoOverlay), #lootModal.show').length === 0) {
-        if (state.pendingLevelUps > 0) { state.pendingLevelUps--; openLevelUpModal(); }
-        else if (state.lootQueue.length > 0) openNextLoot();
-        else state.mode = 'play';
+        resumeNextPendingModal();
       }
     }
     if (state.mode === 'play' && document.getElementById('pauseOverlay')?.classList.contains('show')) state.mode = 'paused';
@@ -19927,7 +19954,7 @@ function gameLoop(ts) {
       const _ptCap = _lowP ? (W <= 780 ? 14 : 22) : (W <= 780 ? 32 : 52);
       const _txCap = _lowP ? (W <= 780 ? 6 : 10) : (W <= 780 ? 14 : 22);
       if (state.particles.length > _ptCap) state.particles.splice(0, state.particles.length - _ptCap);
-      if (state.texts.length > _txCap) state.texts.splice(0, state.texts.length - _txCap);
+      _trimTexts(_txCap);
       const _perfLMs = performance.now() - _perfL0;
       if (state.mode === 'play' && state.player && (state.time - (state._lastHbTime || 0)) >= 180) {
     state._lastHbTime = state.time;
@@ -21461,13 +21488,20 @@ function resumeNextPendingModal() {
   else if (state.pendingLevelUps > 0) { state.pendingLevelUps--; openLevelUpModal(); }
   else if (state.lootQueue.length > 0) openNextLoot();
   else if ((state.pendingRelicPicks || 0) > 0) { state.pendingRelicPicks--; openRelicSelectModal(); }
-  else state.mode = 'play';
+  else {
+    state.mode = 'play';
+    state.hitstop = 0;
+    state.lastTs = performance.now();
+    state._justResumedFromHidden = true;
+    if (!state.rafId) state.rafId = requestAnimationFrame(gameLoop);
+  }
 }
 
 function closeLevelModal() {
-  document.getElementById('levelOverlay').classList.remove('show');
-  recalcPlayerStats(); renderWeaponBar();
-  resumeNextPendingModal();
+  clearLvAutoTimer();
+  document.getElementById('levelOverlay')?.classList.remove('show');
+  document.getElementById('pauseOverlay')?.classList.remove('show');
+  try { recalcPlayerStats(); renderWeaponBar(); } finally { resumeNextPendingModal(); }
 }
 
 function isRelicEligible(p, r) {
