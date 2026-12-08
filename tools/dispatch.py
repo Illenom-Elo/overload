@@ -244,17 +244,18 @@ def main() -> int:
             else:
                 log("task segment button (任务) not found and no task markers; aborting")
                 return 6
-        for _ in range(3):
-            if btn.get_attribute("aria-pressed") == "true":
-                break
-            try:
-                btn.click()
-                page.wait_for_timeout(800)
-            except Exception:
-                break
-        if btn.get_attribute("aria-pressed") != "true":
-            log("task segment is not selected (aria-pressed != true); aborting")
-            return 6
+        if btn is not None:
+            for _ in range(3):
+                if btn.get_attribute("aria-pressed") == "true":
+                    break
+                try:
+                    btn.click()
+                    page.wait_for_timeout(800)
+                except Exception:
+                    break
+            if btn.get_attribute("aria-pressed") != "true":
+                log("task segment is not selected (aria-pressed != true); aborting")
+                return 6
 
         if permission_dialog(page):
             click_deny(page)
