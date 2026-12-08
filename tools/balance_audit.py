@@ -21,7 +21,7 @@ from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 
 
-def run_static_checks(html_path="index.html"):
+def run_static_checks(html_path="survivor/index.html"):
     with open(html_path, "r", encoding="utf-8") as f:
         html = f.read()
 
@@ -63,7 +63,7 @@ def _create_driver():
     return driver
 
 
-def run_audit(html_path="index.html", save_paths=None):
+def run_audit(html_path="survivor/index.html", save_paths=None):
     with open(html_path, "r", encoding="utf-8") as f:
         html = f.read()
 
@@ -422,7 +422,7 @@ try {
 """
 
 
-def run_live_benchmark(html_path="index.html"):
+def run_live_benchmark(html_path="survivor/index.html"):
     t0 = time.time()
     static_res = run_static_checks(html_path)
     with open(html_path, "r", encoding="utf-8") as f:
@@ -459,7 +459,7 @@ def run_live_benchmark(html_path="index.html"):
 
 def main():
     ap = argparse.ArgumentParser(description="Overload 数值平衡与 8 层实跑体检脚本")
-    ap.add_argument("--html", default="index.html", help="目标 HTML 文件路径")
+    ap.add_argument("--html", default="survivor/index.html", help="目标 HTML 文件路径")
     ap.add_argument("--live", action="store_true", help="启用无头 Chromium 8 层实跑（全难度 + 八大流派）")
     ap.add_argument("--out", default="", help="输出 JSON 结果路径")
     args = ap.parse_args()
