@@ -3359,6 +3359,112 @@
     border-radius: 4px;
     line-height: 1.4;
   }
+
+  /* === PARTY BUILD SYNERGY & REACTION CHEMISTRY PANEL === */
+  .dd-synergy-panel {
+    margin: 0 0 12px 0;
+    padding: 10px 13px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, rgba(35, 25, 66, 0.96), rgba(24, 18, 48, 0.96));
+    border: 1.5px solid rgba(167, 139, 250, 0.48);
+    box-shadow: 0 5px 16px rgba(9, 6, 22, 0.36);
+    color: #f3ecff;
+  }
+  .dd-syn-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 7px;
+  }
+  .dd-syn-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    font-weight: 900;
+    color: #ffd166;
+  }
+  .dd-syn-presets {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .dd-arch-btn {
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(203, 188, 246, 0.35);
+    background: rgba(54, 40, 96, 0.85);
+    color: #efe9ff;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform .12s ease, border-color .15s ease, background .15s ease;
+  }
+  .dd-arch-btn:hover {
+    transform: translateY(-1px);
+    border-color: #ffd166;
+    background: rgba(74, 54, 128, 0.96);
+  }
+  .dd-arch-btn.active {
+    border-color: #ffd166;
+    background: linear-gradient(180deg, #f5b83d, #d98218);
+    color: #211438;
+  }
+  .dd-syn-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+  .dd-syn-row + .dd-syn-row {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(203, 188, 246, 0.16);
+  }
+  .dd-syn-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    background: rgba(18, 13, 36, 0.65);
+    border: 1px solid rgba(203, 188, 246, 0.28);
+    color: #e9e2ff;
+  }
+  .dd-syn-pill.ok { border-color: rgba(74, 222, 128, 0.52); color: #bbf7d0; }
+  .dd-syn-pill.warn { border-color: rgba(251, 191, 36, 0.65); color: #fde68a; }
+  .dd-syn-pill.rx3 {
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.28), rgba(244, 114, 182, 0.22));
+    border-color: rgba(244, 114, 182, 0.65);
+    color: #ffe4f3;
+    cursor: help;
+  }
+  .dd-syn-pill.rx2 {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(125, 211, 252, 0.45);
+    color: #e0f2fe;
+    cursor: help;
+  }
+  .dd-syn-tip {
+    font-size: 11px;
+    color: #fde68a;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px dashed rgba(251, 191, 36, 0.45);
+    border-radius: 8px;
+    padding: 3px 8px;
+  }
+  @media (max-width: 720px) {
+    .dd-synergy-panel { padding: 8px 10px; }
+    .dd-arch-btn { padding: 4px 7px; font-size: 10.5px; }
+  }
   .sk-keycap {
     position: absolute;
     top: 2px;
@@ -3423,6 +3529,7 @@
 
   <main class="hamlet-body">
     <div id="hamletOnboardCard" class="dd-onboard-card hidden" role="region" aria-label="新手速通指南"></div>
+    <div id="hamletSynergyPanel" class="dd-synergy-panel" role="region" aria-label="小队构筑与元素反应"></div>
     <!-- TAB A: DARKEST DUNGEON STAGECOACH -->
     <section id="secStagecoach">
       <div class="section-bar">
@@ -5826,6 +5933,12 @@
     if (secId === 'secTavern') renderTavern();
     if (secId === 'secSanitarium') renderSanitarium();
     if (secId === 'secExpedition') renderExpeditionSelect();
+    const synEl = document.getElementById('hamletSynergyPanel');
+    if (synEl) {
+      const showSyn = (secId === 'secStagecoach' || secId === 'secExpedition');
+      synEl.classList.toggle('hidden', !showSyn);
+      if (showSyn && typeof renderPartySynergyPanel === 'function') renderPartySynergyPanel();
+    }
   }
 
   function renderGuild() {
@@ -6311,6 +6424,248 @@
         G.partyUids = G.partyUids.filter(u => u !== b.dataset.unparty);
         persist(); updateHamletHud(); renderStagecoach();
       };
+    });
+    if (typeof renderPartySynergyPanel === 'function') renderPartySynergyPanel();
+  }
+
+  // ===== PARTY BUILD SYNERGY, ELEMENTAL REACTION CHEMISTRY & 1-CLICK ARCHETYPES =====
+  const DD_BUILD_ARCHETYPES = [
+    {
+      id: 'blaze_sunder', icon: '🔥', zh: '烈焰破甲流', en: 'Blaze & Sunder',
+      elems: ['burn', 'sunder', 'shock'], wantRoles: ['tank'],
+      zhDesc: '灼烧+破甲/感电引爆熔甲穿刺与超载等离子爆，快速融化重甲',
+      enDesc: 'Burn + Sunder/Shock triggers Melt Armor & Plasma Overload blasts'
+    },
+    {
+      id: 'toxin_bleed', icon: '☠️', zh: '毒血异常流', en: 'Toxin & Bleed',
+      elems: ['poison', 'bleed', 'curse'], wantRoles: ['heal'],
+      zhDesc: '剧毒+流血+衰变叠加高频跳伤与猩红瘟疫血祭回血',
+      enDesc: 'Poison + Bleed + Curse stacks DoTs and triggers Plague Sacrifice lifesteal'
+    },
+    {
+      id: 'cryo_storm', icon: '❄️', zh: '冰雷超导流', en: 'Cryo Storm',
+      elems: ['freeze', 'shock', 'void'], wantRoles: ['stress'],
+      zhDesc: '冰雷超导强控眩晕 + 虚空聚怪，稳定压制高压波次',
+      enDesc: 'Freeze + Shock stuns paired with Void pull to control dense waves'
+    },
+    {
+      id: 'order_aegis', icon: '🛡️', zh: '圣辉稳健流', en: 'Order Aegis',
+      elems: ['burn', 'sunder', 'bleed'], aff: 'order', wantRoles: ['tank', 'heal', 'stress'],
+      zhDesc: '圣辉秩序阵营光环（受压-10%/美德+6%）+ 守护反击与双维续航',
+      enDesc: 'Order aura (-10% stress, +6% virtue) with Guard, Riposte & sustain'
+    }
+  ];
+  let activeBuildArchId = null;
+
+  function getHeroBuildProfile(h) {
+    const elems = new Set();
+    const roles = new Set();
+    const elemMap = window.DD_ELEMENTS || {};
+    const skills = (window.DDSkillEvolution && typeof DDSkillEvolution.resolveHeroKit === 'function')
+      ? ((DDSkillEvolution.resolveHeroKit(h) || {}).skills || h.skills || [])
+      : (h.skills || []);
+    for (const s of skills) {
+      if (!s) continue;
+      if (s.element && elemMap[s.element]) elems.add(s.element);
+      if (s.type === 'heal') roles.add('heal');
+      for (const ef of (s.effects || [])) {
+        if (!ef || !ef.type) continue;
+        const et = ef.type === 'blight' ? 'poison' : ef.type;
+        if (elemMap[et]) elems.add(et);
+        if (et === 'heal' || et === 'hot' || et === 'regen') roles.add('heal');
+        if (et === 'stressHeal') roles.add('stress');
+        if (et === 'guard' || et === 'riposte') roles.add('tank');
+      }
+    }
+    const aff = (window.DDSystems && typeof DDSystems.getHeroAffiliation === 'function')
+      ? DDSystems.getHeroAffiliation(h.id) : null;
+    if ((h.stats && h.stats.maxHp >= 54) || (Array.isArray(h.prefRanks) && h.prefRanks.includes(1))) roles.add('front');
+    return { elems, roles, aff };
+  }
+
+  function scoreHeroForArchetype(h, arch) {
+    const p = getHeroBuildProfile(h);
+    let score = 0;
+    for (const e of arch.elems) if (p.elems.has(e)) score += 4;
+    if (arch.aff && p.aff && p.aff.id === arch.aff) score += 4.5;
+    for (const r of (arch.wantRoles || [])) if (p.roles.has(r)) score += 2;
+    score += Math.min(3, p.elems.size * 0.5);
+    return score;
+  }
+
+  function orderPartyByPrefRanks(heroes) {
+    if (heroes.length <= 1) return heroes.slice();
+    let best = heroes.slice(), bestScore = -1;
+    function permute(arr, l) {
+      if (l === arr.length) {
+        let sc = 0;
+        for (let i = 0; i < arr.length; i++) {
+          const rank = i + 1;
+          const pref = arr[i].prefRanks;
+          if (!Array.isArray(pref) || !pref.length || pref.includes(rank)) sc += 3;
+          else sc -= Math.min(...pref.map(r => Math.abs(r - rank)));
+        }
+        if (sc > bestScore) { bestScore = sc; best = arr.slice(); }
+        return;
+      }
+      for (let i = l; i < arr.length; i++) {
+        const tmp = arr[l]; arr[l] = arr[i]; arr[i] = tmp;
+        permute(arr, l + 1);
+        arr[i] = arr[l]; arr[l] = tmp;
+      }
+    }
+    permute(heroes.slice(), 0);
+    return best;
+  }
+
+  function analyzePartyBuild(partyHeroes) {
+    const elemSet = new Set();
+    const roles = { tank: false, heal: false, stress: false };
+    let misplaced = 0;
+    partyHeroes.forEach((h, idx) => {
+      const rank = idx + 1;
+      const p = getHeroBuildProfile(h);
+      p.elems.forEach(e => elemSet.add(e));
+      if (p.roles.has('tank') || p.roles.has('front')) roles.tank = true;
+      if (p.roles.has('heal')) roles.heal = true;
+      if (p.roles.has('stress')) roles.stress = true;
+      if (Array.isArray(h.prefRanks) && h.prefRanks.length && !h.prefRanks.includes(rank)) misplaced++;
+    });
+    const allRx = Array.isArray(window.DD_REACTIONS) ? window.DD_REACTIONS : [];
+    const dualRx = [];
+    const tripleRx = [];
+    for (const rx of allRx) {
+      if (rx.req && rx.req.every(e => elemSet.has(e))) {
+        if (rx.req.length === 3) tripleRx.push(rx);
+        else if (rx.req.length === 2) dualRx.push(rx);
+      }
+    }
+    tripleRx.sort((a, b) => (b.mult || 0) - (a.mult || 0));
+    dualRx.sort((a, b) => (b.mult || 0) - (a.mult || 0));
+    const aura = (window.DDSystems && typeof DDSystems.computePartyAffiliationAura === 'function')
+      ? DDSystems.computePartyAffiliationAura(partyHeroes) : { active: [] };
+    let bestArch = DD_BUILD_ARCHETYPES[0], bestSc = -1;
+    for (const a of DD_BUILD_ARCHETYPES) {
+      const sc = partyHeroes.reduce((acc, h) => acc + scoreHeroForArchetype(h, a), 0);
+      if (sc > bestSc) { bestSc = sc; bestArch = a; }
+    }
+    return { elemSet, roles, misplaced, dualRx, tripleRx, aura, detectedArch: bestArch };
+  }
+
+  function applyBuildArchetype(archId) {
+    const arch = DD_BUILD_ARCHETYPES.find(a => a.id === archId);
+    if (!arch) return;
+    const restingSet = new Set(G.restingUids || []);
+    const avail = (G.roster || []).filter(h => !restingSet.has(h.uid));
+    const pool = avail.length >= 4 ? avail : (G.roster || []);
+    if (!pool.length) return;
+    const ranked = pool.slice().sort((a, b) => scoreHeroForArchetype(b, arch) - scoreHeroForArchetype(a, arch));
+    const chosen = [];
+    const seenIds = new Set();
+    for (const h of ranked) {
+      if (chosen.length >= 4) break;
+      if (!seenIds.has(h.id)) { chosen.push(h); seenIds.add(h.id); }
+    }
+    for (const h of ranked) {
+      if (chosen.length >= 4) break;
+      if (!chosen.includes(h)) chosen.push(h);
+    }
+    const ordered = orderPartyByPrefRanks(chosen);
+    G.partyUids = ordered.map(h => h.uid);
+    activeBuildArchId = archId;
+    sfxPlay('ui_click');
+    persist();
+    updateHamletHud();
+    renderStagecoach();
+    const info = analyzePartyBuild(ordered);
+    const rxTotal = info.dualRx.length + info.tripleRx.length;
+    showBanner(isEn()
+      ? `${arch.icon} Assembled [${arch.en}] — ${rxTotal} reactions ready (${info.tripleRx.length} triple combos)!`
+      : `${arch.icon} 已按【${arch.zh}】智能编队并排好站位！解锁 ${rxTotal} 种元素反应（含 ${info.tripleRx.length} 种三异常核爆）`
+    );
+  }
+
+  function renderPartySynergyPanel() {
+    const el = document.getElementById('hamletSynergyPanel');
+    if (!el) return;
+    const en = isEn();
+    const partyHeroes = (G.partyUids || []).map(u => (G.roster || []).find(x => x.uid === u)).filter(Boolean);
+    const info = analyzePartyBuild(partyHeroes);
+    const elemMap = window.DD_ELEMENTS || {};
+    const targetArch = DD_BUILD_ARCHETYPES.find(a => a.id === activeBuildArchId) || info.detectedArch;
+
+    const elemPills = [...info.elemSet].map(eid => {
+      const m = elemMap[eid];
+      return m ? `<span class="dd-syn-pill" style="border-color:${m.color}88;color:${m.color}">${m.icon}${en ? eid : m.zh}</span>` : '';
+    }).join('') || `<span class="dd-syn-pill warn">${en ? 'No elemental tags' : '暂无元素附着'}</span>`;
+
+    const archElemSet = new Set(targetArch.elems || []);
+    const rxOverlap = (rx) => (rx.req || []).reduce((n, e) => n + (archElemSet.has(e) ? 1 : 0), 0);
+    const sortByArch = (arr) => arr.slice().sort((a, b) => (rxOverlap(b) - rxOverlap(a)) || ((b.mult || 0) - (a.mult || 0)));
+    const topTriple = sortByArch(info.tripleRx);
+    const topDual = sortByArch(info.dualRx);
+    const rxChips = [
+      ...topTriple.slice(0, 3).map(rx => {
+        const reqTxt = rx.req.map(e => (elemMap[e] ? elemMap[e].icon : e)).join('+');
+        return `<span class="dd-syn-pill rx3" title="${escapeHtml(`${rx.name} (${reqTxt}) · ${rx.mult}× — ${rx.desc}`)}">✦ ${escapeHtml(rx.name)} ${rx.mult}×</span>`;
+      }),
+      ...topDual.slice(0, 4).map(rx => {
+        const reqTxt = rx.req.map(e => (elemMap[e] ? elemMap[e].icon : e)).join('+');
+        return `<span class="dd-syn-pill rx2" title="${escapeHtml(`${rx.name} (${reqTxt}) · ${rx.mult}× — ${rx.desc}`)}">${reqTxt} ${escapeHtml(rx.name)}</span>`;
+      })
+    ].join('');
+
+    const auraTxt = info.aura.active.length
+      ? info.aura.active.map(a => `<span class="dd-syn-pill ok" title="${escapeHtml(a.auraDesc)}">${a.icon}${en ? a.id : a.zh}光环</span>`).join('')
+      : `<span class="dd-syn-pill">${en ? '2+ same faction = Aura' : '同阵营≥2人激活光环'}</span>`;
+
+    const roleBadges = [
+      `<span class="dd-syn-pill ${info.roles.tank ? 'ok' : 'warn'}">${info.roles.tank ? '🛡️前排✓' : '🛡️缺前排'}</span>`,
+      `<span class="dd-syn-pill ${info.roles.heal ? 'ok' : 'warn'}">${info.roles.heal ? '💚治疗✓' : '💚缺治疗'}</span>`,
+      `<span class="dd-syn-pill ${info.roles.stress ? 'ok' : 'warn'}">${info.roles.stress ? '🎵减压✓' : '🎵缺减压'}</span>`,
+      info.misplaced > 0
+        ? `<span class="dd-syn-pill warn">⚠️${info.misplaced}${en ? ' out of rank' : '人错位'}</span>`
+        : `<span class="dd-syn-pill ok">${en ? 'Ranks ✓' : '站位✓'}</span>`
+    ].join('');
+
+    // Suggest a Stagecoach recruit who strengthens the active/detected archetype
+    const partyIds = new Set(partyHeroes.map(h => h.id));
+    const coachRec = (G.stagecoach || [])
+      .filter(h => !partyIds.has(h.id))
+      .map(h => ({ h, sc: scoreHeroForArchetype(h, targetArch) }))
+      .sort((a, b) => b.sc - a.sc)[0];
+    const coachHint = (coachRec && coachRec.sc >= 5)
+      ? `<span class="dd-syn-tip">💡 ${en ? `Stagecoach recruit [${escapeHtml(coachRec.h.zh_name)}] boosts ${targetArch.en}` : `马车补强：招募【${escapeHtml(coachRec.h.zh_name)}】可进一步强化${targetArch.zh}`}</span>`
+      : '';
+
+    const archBtns = DD_BUILD_ARCHETYPES.map(a => {
+      const isAct = (activeBuildArchId || info.detectedArch.id) === a.id;
+      return `<button type="button" class="dd-arch-btn ${isAct ? 'active' : ''}" data-apply-arch="${a.id}" title="${escapeHtml(en ? a.enDesc : a.zhDesc)}">${a.icon} ${en ? a.en : a.zh}</button>`;
+    }).join('');
+
+    el.innerHTML = `
+      <div class="dd-syn-top">
+        <div class="dd-syn-title">
+          <span>🧪 ${en ? 'Party Build & Reactions' : '小队构筑与化学反应'}</span>
+          <span class="dd-syn-pill ok">${targetArch.icon} ${en ? targetArch.en : targetArch.zh}</span>
+          <span style="font-size:11px;font-weight:700;color:#c9bdf0;">${en ? `${info.dualRx.length} Dual · ${info.tripleRx.length} Triple` : `已解锁 ${info.dualRx.length} 双反应 · ${info.tripleRx.length} 三异常核爆`}</span>
+        </div>
+        <div class="dd-syn-presets">
+          <span style="font-size:11px;color:#b8acd8;">${en ? '1-Click Build:' : '一键流派配队：'}</span>
+          ${archBtns}
+        </div>
+      </div>
+      <div class="dd-syn-row">
+        ${auraTxt}${roleBadges}${elemPills}
+      </div>
+      <div class="dd-syn-row">
+        <span style="font-size:11px;font-weight:800;color:#ffe299;">⚡ ${en ? 'Active Combos:' : '可触发联动：'}</span>
+        ${rxChips || `<span class="dd-syn-pill warn">${en ? 'Mix 2+ elements to trigger reactions' : '搭配 2 种以上元素即可在实战中引爆元素反应'}</span>`}
+        ${coachHint}
+      </div>`;
+
+    el.querySelectorAll('[data-apply-arch]').forEach(btn => {
+      btn.onclick = () => applyBuildArchetype(btn.dataset.applyArch);
     });
   }
 
