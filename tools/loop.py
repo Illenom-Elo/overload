@@ -61,8 +61,7 @@ def main() -> int:
         cmd = [sys.executable, "-X", "utf8", os.path.join(HERE, "runner.py"),
                "--game", args.game, "--url", url, "--next",
                "--base", "origin/staging", "--timeout", str(args.timeout)]
-        if args.dry_run:
-            cmd.append("--dry-run")
+        cmd.append("--dry-run")  # lane push is best-effort; integrate consumes verified SHA directly
         r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=args.timeout + 300)
         out = last_json(r.stdout)
         log(logp, {"round": n, "stage": out.get("stage"), "ok": out.get("ok"),
