@@ -243,6 +243,16 @@ def main() -> int:
                     emit(summary)
                     return 1
                 t = pool[0]
+                ceiling = int(cfg.get("budget", {}).get("entryLines", 10**9))
+                entry = cfg.get("entry", "index.html")
+                try:
+                    cur = int(run(["git", "show", f"{base_sha}:{game}/{entry}"], cwd=repo)[1].count(chr(10)))
+                except Exception:
+                    cur = 0
+                if cur and cur >= ceiling - 250 and t.get("type") != "refactor":
+                    slim = next((x for x in pool if x.get("type") == "refactor"), None)
+                    if slim:
+                        t = slim
                 user_prompt = ("工单 " + t["id"] + "（" + t.get("type", "polish") + "）：" + t["title"] + chr(10)*2 + t["desc"] + chr(10)*2 + "只输出根因说明与可 git apply 的 unified diff。")
                 summary["ticket"] = t["id"]
                 args._ticket_state = state_path
@@ -343,6 +353,10 @@ def main() -> int:
         summary["verified_sha"] = verified.strip()
 
         summary["stage"] = "gate"
+        try:
+            shutil.copyfile(os.path.join(repo, "games.json"), os.path.join(wt, "games.json"))
+        except Exception:
+            pass
         gate_out = os.path.join(outdir, "gate")
         gate_json = os.path.join(outdir, "gate.json")
         rc, out, err = run([sys.executable, os.path.join(HERE, "gate.py"),
