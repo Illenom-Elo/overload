@@ -49,6 +49,7 @@
   .q-btn:hover:not(:disabled) { filter: brightness(1.1); }
   .q-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 1px 0 #161029; }
   .q-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .q-btn.is-sold-out, .q-btn[data-sold-out="1"] { opacity: 0.45; filter: grayscale(0.85); cursor: not-allowed; pointer-events: none; }
   .q-btn-gold {
     background: linear-gradient(180deg, #ffd966 0%, #f0a524 100%);
     color: #362004; text-shadow: 0 1px 0 rgba(255,255,255,0.45);
@@ -8757,6 +8758,7 @@
         return;
       }
             if (room.type === 'peddler') {
+        const _pBtn = (k, cost, qty, cls, label, cap) => { const used = (room._bought && room._bought[k]) || 0, sold = used >= cap, tail = sold ? (isEn() ? 'Sold Out' : '已售罄') : (cap === 1 ? `${cost}🪙·限1次` : `${cost}🪙·${cap - used}/${cap}`); return `<button class="q-btn ${cls}${sold ? ' is-sold-out' : ''}" data-buy="${k}:${cost}:${qty}" ${sold ? 'data-sold-out="1" aria-disabled="true" disabled' : ''}>${label} (${tail})</button>`; };
         container.innerHTML = `
           <div class="corridor-prop-box"><div class="prop-card">
             <img class="prop-art-img" src="${resolvePropPath('prop_merchant')}" alt="peddler">
@@ -8764,20 +8766,21 @@
             <div class="prop-lore">“兜帽下的双眼在昏黄提灯中微微发亮，他背囊里叮当作响的药瓶与干粮，是深渊里唯一明码标价的生机。”</div>
             <div class="prop-desc">补充火把、干粮、铁铲、万能钥匙与扎营柴火，为深入下层做好万全准备。</div>
             <div class="prop-actions">
-              <button class="q-btn q-btn-gold" data-buy="torch:45:3" ${((room._bought && room._bought.torch) || 0) >= 3 ? 'disabled' : ''}>🔥 火把×3 (45🪙·${3 - ((room._bought && room._bought.torch) || 0)}/3)</button>
-              <button class="q-btn q-btn-mint" data-buy="food:40:4" ${((room._bought && room._bought.food) || 0) >= 3 ? 'disabled' : ''}>🍖 食物×4 (40🪙·${3 - ((room._bought && room._bought.food) || 0)}/3)</button>
-              <button class="q-btn" data-buy="shovel:50:2" ${((room._bought && room._bought.shovel) || 0) >= 3 ? 'disabled' : ''}>⛏️ 铁铲×2 (50🪙·${3 - ((room._bought && room._bought.shovel) || 0)}/3)</button>
-              <button class="q-btn q-btn-gold" data-buy="key:180:2" ${((room._bought && room._bought.key) || 0) >= 1 ? 'disabled' : ''}>🗝️ 钥匙×2 (180🪙·限1次)</button>
-              <button class="q-btn" data-buy="firewood:160:1" ${((room._bought && room._bought.firewood) || 0) >= 1 ? 'disabled' : ''}>🪵 柴火×1 (160🪙·限1次)</button>
+              ${_pBtn('torch', 45, 3, 'q-btn-gold', '🔥 火把×3', 3)}
+              ${_pBtn('food', 40, 4, 'q-btn-mint', '🍖 食物×4', 3)}
+              ${_pBtn('shovel', 50, 2, '', '⛏️ 铁铲×2', 3)}
+              ${_pBtn('key', 180, 2, 'q-btn-gold', '🗝️ 钥匙×2', 1)}
+              ${_pBtn('firewood', 160, 1, '', '🪵 柴火×1', 1)}
               <button class="q-btn q-btn-cream" id="btnPeddlerEquip">🛡️ 整备换装</button><button class="q-btn q-btn-gold" id="btnPeddlerLeave">➡ 离开继续</button>
             </div>
           </div></div>`;
         container.querySelectorAll('[data-buy]').forEach(b => {
           b.onclick = () => {
+            if (b.disabled || b.dataset.soldOut === '1' || !b.dataset.buy || !exp || !exp.supplies) return;
             const [k, cost, qty] = b.dataset.buy.split(':');
             if (!room._bought) room._bought = {};
             const _cap = (k === 'firewood' || k === 'key') ? 1 : 3;
-            if ((room._bought[k] || 0) >= _cap) { showBanner('🛒 本层游商该限购补给已售罄！', true); return; }
+            if ((room._bought[k] || 0) >= _cap) { b.disabled = true; b.dataset.soldOut = '1'; b.classList.add('is-sold-out'); return; }
             if (G.gold < Number(cost)) { showBanner('🪙 金币不足！', true); return; }
             G.gold -= Number(cost);
             exp.supplies[k] = (exp.supplies[k] || 0) + Number(qty);
@@ -9763,6 +9766,7 @@
       if (!btn && (e.clientX || e.clientY) && document.elementsFromPoint) {
         btn = document.elementsFromPoint(e.clientX, e.clientY).find(n => n.tagName === 'BUTTON' && n.disabled) || null;
       }
+      if (btn && (btn.dataset.soldOut === '1' || btn.classList.contains('is-sold-out') || /售罄|sold\s*out/i.test(btn.textContent || ''))) { e.preventDefault(); e.stopPropagation(); return; }
       if (!isBuyAction(btn)) return;
       const cost = parseGoldCost(btn) || parseGoldCost(btn.closest('.q-card, .eq-item-card, .shop-item, .bs-item, .supply-row'));
       if (cost > 0 && G.gold < cost) {
