@@ -20755,9 +20755,7 @@ const WeaponPreviewEngine = {
 function startGame(isResuming = false, opts = {}) {
   const _preserveEco = !!(opts && opts.preserveEco);
   if (state._autoRestartTimer) { clearInterval(state._autoRestartTimer); state._autoRestartTimer = null; }
-  if (state._relicAutoTimer) { clearTimeout(state._relicAutoTimer); state._relicAutoTimer = null; }
-  if (typeof clearMarketExitTimer === 'function') clearMarketExitTimer();
-  if (typeof clearLvAutoTimer === 'function') clearLvAutoTimer();
+  resetUpgradeState();
   state._vaultCmpIdx = 0; state._vaultCmpSlot = null; if (!_preserveEco) { state._ecoUsed = false; state.ecoMode = false; }
   state._lastStatFlush = -99; state._lastHbTime = 0; state._statsDirty = false; state._activeFusionFw = null; state._fsEnemyCnt = 0; state._hiddenAt = 0; state.activeBoss = null; state.pendingFusionBranches = []; resetHudCache();
   if (state.input) state.input.keys = {};
@@ -20883,6 +20881,19 @@ function addWeapon(id) {
 
 let _lvAutoTimer = null;
 function clearLvAutoTimer() { if (_lvAutoTimer) { clearTimeout(_lvAutoTimer); _lvAutoTimer = null; } if (state._lvAutoTimer) { clearInterval(state._lvAutoTimer); clearTimeout(state._lvAutoTimer); state._lvAutoTimer = null; } }
+function resetUpgradeState() {
+  clearLvAutoTimer();
+  if (state._relicAutoTimer) { clearTimeout(state._relicAutoTimer); state._relicAutoTimer = null; }
+  if (typeof clearMarketExitTimer === 'function') clearMarketExitTimer();
+  if (window._qfEscHandler) { document.removeEventListener('keydown', window._qfEscHandler); window._qfEscHandler = null; }
+  state.pendingLevelUps = 0; state.pendingRelicPicks = 0; state.pendingFusionBranches = [];
+  state.pendingCursePicks = []; state.selectedCurseIdx = new Set();
+  state.banishedIds = new Set(); state.lockedChoice = null;
+  state._autoLvRerollGuard = 0; state._activeFusionFw = null;
+  ['lvChoices', 'relicChoices', 'curseChoices'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
+  const _qcBtn = document.getElementById('btnLvQuickClose'); if (_qcBtn) { _qcBtn.style.display = 'none'; _qcBtn.onclick = null; }
+  ['levelOverlay', 'relicOverlay', 'curseOverlay', 'marketOverlay', 'lootModal'].forEach(id => document.getElementById(id)?.classList.remove('show'));
+}
 
 function getExcludedWeaponIds(wid) {
   const res = [];
@@ -26803,6 +26814,8 @@ document.getElementById('btnPauseBuild').addEventListener('click', () => {
 });
 document.getElementById('btnRestartFromPause').addEventListener('click', () => {
   if (state._autoRestartTimer) { clearInterval(state._autoRestartTimer); state._autoRestartTimer = null; }
+  if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
+  resetUpgradeState();
   const _cb = document.getElementById('btnCancelAutoRestart'); if (_cb) _cb.style.display = 'none';
   document.getElementById('pauseOverlay').classList.remove('show');
   state.mode = 'start';
@@ -26813,6 +26826,8 @@ document.getElementById('btnCopyRunShare')?.addEventListener('click', copyRunSha
 document.getElementById('btnSaveRunCard')?.addEventListener('click', exportRunShareCardPng);
 document.getElementById('btnRestartOver').addEventListener('click', () => {
   if (state._autoRestartTimer) { clearInterval(state._autoRestartTimer); state._autoRestartTimer = null; }
+  if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
+  resetUpgradeState();
   const _cb = document.getElementById('btnCancelAutoRestart'); if (_cb) _cb.style.display = 'none';
   document.getElementById('overOverlay').classList.remove('show');
   state.mode = 'start';
