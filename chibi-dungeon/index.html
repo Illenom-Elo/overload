@@ -536,6 +536,15 @@
     border-color: var(--gold-hi); box-shadow: 0 0 14px rgba(255,227,128,0.75);
   }
   .dd-skill-btn:disabled { opacity: 0.35; cursor: not-allowed; filter: grayscale(0.8); }
+  .dd-skill-btn.is-unusable.on-cd { opacity: 1 !important; filter: none !important; }
+  .dd-skill-btn.is-unusable.on-cd > :not(.sk-cd-badge) { opacity: 0.44; filter: grayscale(0.65); }
+  .sk-cd-badge {
+    position: absolute; top: 2px; right: 2px; z-index: 3; pointer-events: none;
+    font-size: 10.5px; line-height: 1.15; font-weight: 900; padding: 1px 5px; border-radius: 6px;
+    background: linear-gradient(180deg, #ef4444, #b91c1c); color: #fff; border: 1px solid #fecaca;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.65);
+  }
+  .sk-cd-badge.is-rank { background: #4c3a7a; border-color: #c4b5fd; color: #f3e8ff; font-size: 9.5px; }
   .sk-ico { font-size: 18px; line-height: 1; }
   .dd-skill-btn .sk-dmg { font-size: 9px; font-weight: 800; color: #9a3412; line-height: 1; }
   .dd-skill-btn.selected .sk-dmg { color: #ffffff; text-shadow: 0 1px 2px rgba(74, 5, 24, 0.75); }
@@ -9209,9 +9218,11 @@
       const isSup = sk.type === 'heal' || sk.type === 'buff' || sk.targetScope === 'self' || sk.targetScope === 'ally' || sk.targetScope === 'all_allies';
       const ico = (sk.element && SKILL_ELEMENT_ICON[sk.element]) || (isSup ? '🛡️' : '⚔️');
       const dmgStr = (sk.dmgMax > 0) ? `${sk.dmgMin}-${sk.dmgMax}` : (isSup ? '辅助' : '控制');
-      const cdBadge = cd > 0 ? `<span style="position:absolute;top:2px;right:3px;font-size:9px;background:#d94848;color:#fff;padding:0 4px;border-radius:5px;font-weight:800;">CD${cd}</span>` : (sk.cooldown ? `<span style="position:absolute;top:2px;right:3px;font-size:8.5px;background:#3a2f63;color:#c9bdf2;padding:0 3px;border-radius:4px;">${sk.cooldown}T</span>` : '');
+      const cdBadge = cd > 0
+        ? `<span class="sk-cd-badge" data-cd="${cd}" title="${isEn() ? `Cooldown: ${cd}T left` : `冷却中：剩余 ${cd} 回合`}">${isEn() ? `${cd}T` : `${cd}回合`}</span>`
+        : ((canAct && !inRank) ? `<span class="sk-cd-badge is-rank">${isEn() ? 'Rank' : '站位'}</span>` : (sk.cooldown ? `<span style="position:absolute;top:2px;right:3px;font-size:8.5px;background:#3a2f63;color:#c9bdf2;padding:0 3px;border-radius:4px;">${sk.cooldown}T</span>` : ''));
       const isSel = selectedSkillId === sk.id || armedAoeSkillId === sk.id;
-      return `<button class="dd-skill-btn ${isSel ? 'selected' : ''} ${usable ? '' : 'is-unusable'}" style="position:relative" data-sk="${sk.id}" data-usable="${usable ? '1' : '0'}">
+      return `<button class="dd-skill-btn ${isSel ? 'selected' : ''} ${usable ? '' : 'is-unusable'} ${cd > 0 ? 'on-cd' : ''}" style="position:relative" data-sk="${sk.id}" data-usable="${usable ? '1' : '0'}" data-cd="${cd}">
         ${cdBadge}
         <div class="sk-ico">${ico}</div>
         <div class="sk-nm">${sk.name}</div>
