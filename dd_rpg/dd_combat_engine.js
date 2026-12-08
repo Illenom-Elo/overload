@@ -38,17 +38,17 @@
   }
 
   const VIRTUES = [
-    { id: 'stalwart',   zh: '坚毅', dmgPct: 10, crit: 5,  prot: 10, spd: 2, stressMod: -20, desc: '伤害+10% 暴击+5% 护甲+10% 速度+2 受压-20%' },
-    { id: 'vigorous',   zh: '强壮', dmgPct: 15, crit: 5,  prot: 5,  spd: 3, stressMod: -15, desc: '伤害+15% 暴击+5% 护甲+5% 速度+3 受压-15%' },
-    { id: 'focused',    zh: '专注', dmgPct: 10, crit: 10, prot: 0,  spd: 2, stressMod: -15, desc: '伤害+10% 暴击+10% 速度+2 受压-15%' },
-    { id: 'courageous', zh: '无畏', dmgPct: 10, crit: 5,  prot: 5,  spd: 2, stressMod: -25, desc: '伤害+10% 暴击+5% 护甲+5% 速度+2 受压-25%' },
+    { id: 'stalwart', zh: '坚毅', dmgPct: 10, crit: 5, prot: 10, spd: 2, stressMod: -20 },
+    { id: 'vigorous', zh: '强壮', dmgPct: 15, crit: 5, prot: 5,  spd: 3, stressMod: -15 },
+    { id: 'focused',  zh: '专注', dmgPct: 10, crit: 10, prot: 0, spd: 2, stressMod: -15 },
+    { id: 'courageous', zh: '无畏', dmgPct: 10, crit: 5, prot: 5, spd: 2, stressMod: -25 },
   ];
 
   const AFFLICTIONS = [
-    { id: 'paranoid',  zh: '偏执', dmgPct: -10, crit: -3, dodge: 5,   spd: 1,  stressMod: 15, desc: '伤害-10% 暴击-3% 闪避+5 速度+1 受压+15% 概率拒疗' },
-    { id: 'abusive',   zh: '暴躁', dmgPct: 15,  crit: 0,  dodge: -10, spd: 0,  stressMod: 20, desc: '伤害+15% 闪避-10 受压+20% 概率苛责队友' },
-    { id: 'hopeless',  zh: '绝望', dmgPct: -15, crit: -5, dodge: -5,  spd: -2, stressMod: 25, desc: '伤害-15% 暴击-5% 闪避-5 速度-2 受压+25% 概率跳过回合' },
-    { id: 'fearful',   zh: '恐惧', dmgPct: -15, crit: -3, dodge: 8,   spd: -1, stressMod: 20, desc: '伤害-15% 暴击-3% 闪避+8 速度-1 受压+20%' },
+    { id: 'paranoid',  zh: '偏执', dmgPct: -10, crit: -3, dodge: 5,  spd: 1,  stressMod: 15 },
+    { id: 'abusive',   zh: '暴躁', dmgPct: 15,  crit: 0,  dodge: -10, spd: 0, stressMod: 20 },
+    { id: 'hopeless',  zh: '绝望', dmgPct: -15, crit: -5, dodge: -5, spd: -2, stressMod: 25 },
+    { id: 'fearful',   zh: '恐惧', dmgPct: -15, crit: -3, dodge: 8,  spd: -1, stressMod: 20 },
   ];
 
   const ELEM_KEYS = ['burn', 'shock', 'freeze', 'sunder', 'poison', 'bleed', 'void', 'curse'];
@@ -467,17 +467,8 @@
       deathsDoor: false,
       deathDoorGraceUsed: false,
       deathCause: null,
-      _battleDmgDealt: 0,
-      _battleDmgTaken: 0,
-      _battleHealDone: 0,
       deathblowImmunity: 0,
       resolveState: heroCfg.resolveState ? Object.assign({}, heroCfg.resolveState) : null,
-      posQuirks: Array.isArray(heroCfg.posQuirks) ? heroCfg.posQuirks.map(q => (q && typeof q === 'object') ? Object.assign({}, q) : q) : [],
-      negQuirks: Array.isArray(heroCfg.negQuirks) ? heroCfg.negQuirks.map(q => (q && typeof q === 'object') ? Object.assign({}, q) : q) : [],
-      diseases: Array.isArray(heroCfg.diseases) ? heroCfg.diseases.map(d => (d && typeof d === 'object') ? Object.assign({}, d) : d) : [],
-      evoStage1: heroCfg.evoStage1 != null ? heroCfg.evoStage1 : null,
-      evoStage2: heroCfg.evoStage2 != null ? heroCfg.evoStage2 : null,
-      isDegraded: !!heroCfg.isDegraded,
       dodge: (baseStats.dodge || 14) + (eqBonus.dodge || 0) + (progMods.dodge || 0) + (evoMods.dodge || 0),
       prot: (baseStats.prot || 5) + (eqBonus.prot || 0) + (progMods.prot || 0) + (evoMods.prot || 0),
       spd: (baseStats.spd || 6) + (eqBonus.spd || 0) + (progMods.spd || 0) + (evoMods.spd || 0),
@@ -735,7 +726,6 @@
       stats: {
         totalDamageToEnemies: 0, totalDamageToHeroes: 0, totalStressDealt: 0,
         kills: 0, crits: 0, deathsDoorChecks: 0, reactionsTriggered: 0, goldEarned: 0,
-        totalHealToHeroes: 0, dotDamageToHeroes: 0, afflictionsTriggered: 0, virtuesTriggered: 0, heroHits: 0, heroMisses: 0,
       },
     };
 
@@ -895,6 +885,9 @@
     const preAdj = sideArr.filter((u) => !u.dead && !u.isCorpse && u.uid !== target.uid && isAdjUnit(u, target));
     applyDamage(state, target, rxDmg, { killer: actor, isCrit: isCritRx, armorPierce: rxPierce, sourceLabel: matched.name });
     if (isCritRx && actor && actor.side === 'hero' && !actor.dead) applyStress(state, actor, -5, matched.name);
+    if (actor && actor.side === 'hero' && !actor.dead && actor.eqBonus && actor.eqBonus.rxSelfStress > 0) {
+      applyStress(state, actor, actor.eqBonus.rxSelfStress, '过载触媒反噬');
+    }
     if (target.side === 'enemy' && !target.dead && !target.isCorpse && hasEnemyAffix(target, 'hex_feedback')) {
       target.dmgPct = (target.dmgPct || 0) + 8;
       target.spd = (target.spd || 4) + 1;
@@ -1128,13 +1121,11 @@
       if (state.rng() < virtueChance) {
         const v = VIRTUES[Math.floor(state.rng() * VIRTUES.length)];
         hero.resolveState = Object.assign({ type: 'virtue' }, v);
-        state.stats.virtuesTriggered = (state.stats.virtuesTriggered || 0) + 1;
         hero.stress = 45;
         logEvent(state, `✨ [美德觉醒] ${hero.zh_name} 展现出「${v.zh}」！压力骤降至 45！`);
       } else {
         const af = AFFLICTIONS[Math.floor(state.rng() * AFFLICTIONS.length)];
         hero.resolveState = Object.assign({ type: 'affliction' }, af);
-        state.stats.afflictionsTriggered = (state.stats.afflictionsTriggered || 0) + 1;
         logEvent(state, `😱 [精神折磨] ${hero.zh_name} 陷入了「${af.zh}」！`);
       }
     }
@@ -1257,11 +1248,12 @@
       target.platedStacks -= 1;
       dmg = Math.max(1, Math.round(dmg * 0.60));
     }
+    if (target.side === 'hero' && isCrit && !isDot && target.eqBonus && target.eqBonus.critTakenPct > 0) {
+      dmg = Math.max(1, Math.round(dmg * (1 + target.eqBonus.critTakenPct / 100)));
+    }
 
     if (target.side === 'hero') {
       state.stats.totalDamageToHeroes += dmg;
-      target._battleDmgTaken = (target._battleDmgTaken || 0) + dmg;
-      if (isDot) state.stats.dotDamageToHeroes = (state.stats.dotDamageToHeroes || 0) + dmg;
       if (target.deathsDoor) {
         if (target.deathblowImmunity > 0) {
           logEvent(state, `🛡️ [玉碎护佑] ${target.zh_name} 免疫了致死打击！`);
@@ -1291,7 +1283,6 @@
       }
     } else {
       state.stats.totalDamageToEnemies += dmg;
-      if (killer && killer.side === 'hero') killer._battleDmgDealt = (killer._battleDmgDealt || 0) + dmg;
       target.hp = Math.max(0, target.hp - dmg);
       if (target.tier === 'boss' && target.phase === 1 && target.hp > 0 && target.hp / target.maxHp <= 0.5) {
         target.phase = 2;
@@ -1542,6 +1533,10 @@
       }
       actor.cooldowns[skill.id] = cdSet;
     }
+    if (actor.side === 'hero' && !isRiposte && !isCloneEcho && actor.eqBonus && actor.eqBonus.actSelfHpPct > 0 && actor.hp > 1) {
+      const _selfLoss = Math.max(1, Math.round(actor.hp * actor.eqBonus.actSelfHpPct / 100));
+      actor.hp = Math.max(1, actor.hp - _selfLoss);
+    }
     if (actor.side === 'hero' && !isRiposte && !isCloneEcho && skill.id) {
       if (!actor.skillUseCounts) actor.skillUseCounts = {};
       const baseSkId = skill.baseId || skill.id;
@@ -1611,13 +1606,7 @@
             const _rgHeal = (hasEquipTrait(actor, 'radiant_grace') ? 25 : 0) * ((state.torch ?? 100) >= 75 ? 1 : 0);
             const healMul = Math.max(0.4, (1 + (healPctTot + _rgHeal) / 100) * (1 + healInPct / 100));
             const hAmt = Math.max(1, Math.round(randInt(state.rng, ef.min || 4, ef.max || 8) * healMul));
-            const _prevHp = target.hp;
             target.hp = Math.min(target.maxHp, target.hp + hAmt);
-            if (target.side === 'hero') {
-              const _effHeal = Math.max(0, target.hp - _prevHp);
-              state.stats.totalHealToHeroes = (state.stats.totalHealToHeroes || 0) + _effHeal;
-              if (actor && actor.side === 'hero') actor._battleHealDone = (actor._battleHealDone || 0) + _effHeal;
-            }
             if (target.hp > 0) target.deathsDoor = false;
             logEvent(state, `💚 ${actor.zh_name} 施放「${skill.name}」，为 ${target.zh_name} 回复 ${hAmt} 生命。`);
           } else if (ef.type === 'stressHeal' && target.side === 'hero') {
@@ -1661,12 +1650,10 @@
       if (actor.side === 'enemy' && hasEnemyAffix(actor, 'true_sight')) rawDodge = Math.round(rawDodge * 0.70);
       const hitChance = clamp(acc - rawDodge, 5, 95);
       if (state.rng() * 100 >= hitChance) {
-        if (actor.side === 'hero') state.stats.heroMisses = (state.stats.heroMisses || 0) + 1;
         logEvent(state, `💨 ${actor.zh_name} 的「${skill.name}」被 ${target.zh_name} 闪避！`);
         hits.push({ targetUid: target.uid, hit: false });
         continue;
       }
-      if (actor.side === 'hero') state.stats.heroHits = (state.stats.heroHits || 0) + 1;
       if (actor.side === 'enemy' && hasEnemyAffix(actor, 'true_sight') && target.side === 'hero' && !target.dead && getStat(target, 'dodge', state) >= 45) {
         applyStress(state, target, 6, '真视猎杀');
       }

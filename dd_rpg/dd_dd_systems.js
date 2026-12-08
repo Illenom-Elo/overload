@@ -270,19 +270,16 @@
     if (pathObj) addMods(pathObj.mods);
     // Pos Quirks
     ((hero && hero.posQuirks) || []).forEach(q => {
-      if (!q) return;
       const def = DD_QUIRK_BY_ID[typeof q === 'string' ? q : q.id];
       if (def) addMods(def.mods);
     });
     // Neg Quirks
     ((hero && hero.negQuirks) || []).forEach(q => {
-      if (!q) return;
       const def = DD_QUIRK_BY_ID[typeof q === 'string' ? q : q.id];
       if (def) addMods(def.mods);
     });
     // Diseases
     ((hero && hero.diseases) || []).forEach(d => {
-      if (!d) return;
       const def = DD_QUIRK_BY_ID[typeof d === 'string' ? d : d.id];
       if (def) addMods(def.mods);
     });

@@ -4,6 +4,19 @@
 
 ---
 
+## 〇、游戏归属
+
+仓库内有两个游戏，美术各归各的目录，同仓同次同步：
+
+| 游戏 | 入口 | 美术范围 |
+| --- | --- | --- |
+| 主模式《无限超载》 | `index.html` | 本文件所记的 99 项：`assets/{sprites,bg,ui,textures,vfx,obstacles}/`，清单为 `assets/manifest.json` |
+| DD 模式 | `dd_mode.html` | `assets/{dd_bg,dd_equipment,dd_equipment_q,dd_eq_bg,dd_class_relics,dd_heroes,dd_hero_slots,dd_monsters,dd_props,dd_slot_icons,dd_vfx}/`；英雄角色与降级贴图见 `assets/dd_heroes/heroes_manifest.json` |
+
+DD 模式素材不在本文件逐项登记；两个游戏不共用同名素材文件。
+
+---
+
 ## 一、全员角色映射与四向三视图来源
 
 | 游戏定位 | 代码实体 / Key | 角色名称 | 三视图文件（正 / 侧 / 背） | 专属攻击/弹道 | 构图与素材来源 |
