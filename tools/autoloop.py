@@ -64,7 +64,7 @@ def build_prompt(gid, g, lane):
     return f"""你是游戏《{g.get('name', gid)}》的制作人。目标：把它打磨成精品成品，而不是等用户提问题。
 
 仓库：https://github.com/Illenom-Elo/overload（公开，默认分支 main）。
-本轮工作分支：lane/{lane}。若远端 lane/{lane} 落后于最新 main，请从最新 main 重建该工作分支并推送（可 force-push，但只限 lane/{lane}）。只允许修改 {', '.join(g.get('files', []))}；禁止改 shared/assets、tools、其他游戏；禁止新增第三方依赖。不要动 main。
+本轮工作分支：lane/{lane}。**必须基于 `origin/lane/{lane}` 的最新提交工作**（先 `git fetch origin lane/{lane}`，再 `git checkout -B lane/{lane} origin/lane/{lane}`）；该分支已包含此前多轮已上线改动，禁止从 main 重建（会回退已上线修复）。完成后可 force-push，但只限 lane/{lane}。只允许修改 {', '.join(g.get('files', []))}；禁止改 shared/assets、tools、其他游戏；禁止新增第三方依赖。不要动 main。
 
 每轮你必须自己完成（不要问用户、不要等反馈）：
 1. 克隆/更新仓库，启动本地静态服务，实际打开游戏玩 3–5 分钟（用可用浏览器/计算机工具），收集控制台报错、卡点、手感问题。
@@ -211,8 +211,15 @@ def run_round(lane, gid, g, args, round_no):
     out = {"lane": lane, "game": gid, "round": round_no, "run_dir": run_dir, "commit_reported": commit,
            "score": score, "sent_rc": sent.returncode}
 
-    git("fetch", "origin", f"lane/{lane}")
-    ahead = git("rev-list", "--count", f"main..origin/lane/{lane}")
+    git("fetch", "origin", "+refs/heads/main:refs/remotes/origin/main",
+        f"+refs/heads/lane/{lane}:refs/remotes/origin/lane/{lane}")
+    tip_file = os.path.join(RUNS, f"last-lane-{lane}.txt")
+    if os.path.exists(tip_file):
+        last_tip = open(tip_file, encoding="utf-8").read().strip()
+        if last_tip and git("merge-base", "--is-ancestor", last_tip, f"origin/lane/{lane}").returncode != 0:
+            out.update({"ok": False, "stage": "stale_base_reject", "last_tip": last_tip[:12]})
+            return out
+    ahead = git("rev-list", "--count", f"origin/main..origin/lane/{lane}")
     out["commits_ahead"] = ahead.stdout.strip()
     if ahead.returncode != 0 or ahead.stdout.strip() in ("", "0"):
         patch = extract_patch(text)
@@ -262,6 +269,10 @@ def run_round(lane, gid, g, args, round_no):
                 push_github()
                 mir = mirror()
                 out["mirror"] = mir.stdout.strip()[-80:]
+                tip = git("rev-parse", f"origin/lane/{lane}").stdout.strip()
+                if tip:
+                    with open(os.path.join(RUNS, f"last-lane-{lane}.txt"), "w", encoding="utf-8") as f:
+                        f.write(tip + "\n")
         finally:
             deploy_unlock(fd, lp)
     out["ok"] = True
