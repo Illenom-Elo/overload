@@ -9136,11 +9136,36 @@
     }).join('');
 
     const canAct = Boolean(activeActor && activeActor.uid === h.uid && combat.status === 'ongoing' && !animBusy);
-    const row = document.getElementById('hudSkillRow');
-    row.innerHTML = h.skills.map(sk => {
+    const aliveHeroes = (combat && combat.status === 'ongoing') ? combat.heroes.filter(u => !u.dead) : [];
+    const heroAliveIdx = activeActor ? aliveHeroes.findIndex(u => u.uid === activeActor.uid) : -1;
+    const canMoveFwd = Boolean(canAct && heroAliveIdx > 0);
+    const canMoveBack = Boolean(canAct && heroAliveIdx >= 0 && heroAliveIdx < aliveHeroes.length - 1);
+    const hasValidSkillTarget = (sk) => {
+      if (!combat || combat.status !== 'ongoing' || !sk) return true;
+      const scope = sk.targetScope || 'single';
+      if (scope === 'self' || scope === 'ally' || scope === 'all_allies') return true;
+      const foes = combat.enemies.filter(u => !u.dead);
+      if (!foes.length) return false;
+      if (scope === 'all') return true;
+      const inTargetRanks = foes.some(u => DDCombat.unitCoversAnyRank(u, sk.targetRanks));
+      if (scope === 'front2') return inTargetRanks || foes.some(u => DDCombat.unitCoversAnyRank(u, [1, 2]));
+      if (scope === 'back2') return inTargetRanks || foes.some(u => DDCombat.unitCoversAnyRank(u, [3, 4]));
+      return inTargetRanks;
+    };
+    const skillMeta = h.skills.map(sk => {
       const cd = (h.cooldowns && h.cooldowns[sk.id]) || 0;
       const inRank = !combat || DDCombat.unitCoversAnyRank(h, sk.fromRanks);
-      const usable = canAct && inRank && cd <= 0;
+      const hasTarget = hasValidSkillTarget(sk);
+      const usable = canAct && inRank && cd <= 0 && hasTarget;
+      return { sk, cd, inRank, hasTarget, usable };
+    });
+    const anyUsableSkill = skillMeta.some(m => m.usable);
+    if (selectedSkillId && !skillMeta.some(m => m.sk.id === selectedSkillId && m.usable)) selectedSkillId = null;
+    if (armedAoeSkillId && !skillMeta.some(m => m.sk.id === armedAoeSkillId && m.usable)) armedAoeSkillId = null;
+    const needPassBtn = Boolean(canAct && !anyUsableSkill && !canMoveFwd && !canMoveBack);
+
+    const row = document.getElementById('hudSkillRow');
+    row.innerHTML = skillMeta.map(({ sk, cd, usable }) => {
       const isSup = sk.type === 'heal' || sk.type === 'buff' || sk.targetScope === 'self' || sk.targetScope === 'ally' || sk.targetScope === 'all_allies';
       const ico = (sk.element && SKILL_ELEMENT_ICON[sk.element]) || (isSup ? '🛡️' : '⚔️');
       const dmgStr = (sk.dmgMax > 0) ? `${sk.dmgMin}-${sk.dmgMax}` : (isSup ? '辅助' : '控制');
@@ -9154,31 +9179,47 @@
         <div class="sk-pips-row">${renderPips(sk.fromRanks, 'f', true)}→${renderPips(sk.targetRanks, isSup ? 'a' : 't')}</div>
       </button>`;
     }).join('') + `
-      <button class="dd-util-btn" id="btnHudMoveFwd" ${canAct ? '' : 'disabled'}><span>➡</span><span>${t.moveFwd}</span></button>
-      <button class="dd-util-btn" id="btnHudMoveBack" ${canAct ? '' : 'disabled'}><span>⬅</span><span>${t.moveBack}</span></button>`;
+      <button class="dd-util-btn" id="btnHudMoveFwd" ${canMoveFwd ? '' : 'disabled'} title="${canMoveFwd ? '' : (canAct ? (isEn() ? 'Already at front rank' : '已位于队列最前排') : '')}"><span>➡</span><span>${t.moveFwd}</span></button>
+      <button class="dd-util-btn" id="btnHudMoveBack" ${canMoveBack ? '' : 'disabled'} title="${canMoveBack ? '' : (canAct ? (isEn() ? 'Already at back rank' : '已位于队列最后排') : '')}"><span>⬅</span><span>${t.moveBack}</span></button>`
+      + (needPassBtn ? `<button class="dd-util-btn" id="btnHudPass" title="${isEn() ? 'No valid skills or moves available; pass turn' : '当前无可用技能或可移动站位，待机跳过本回合'}"><span>⏸️</span><span>${isEn() ? 'Pass' : '待机'}</span></button>` : '');
 
     const descEl = document.getElementById('hudSkillDesc');
-    if (armedAoeSkillId) {
-      const aObj = h.skills.find(x => x.id === armedAoeSkillId);
-      if (aObj) descEl.innerHTML = `<span><b style="color:var(--gold-hi)">${aObj.name}</b>: ${aObj.desc}</span><span style="color:#ffd166;white-space:nowrap;font-weight:800">${isEn() ? '⚡ Tap again to cast!' : '⚡ 再次点击确认施放'}</span>`;
-    } else if (selectedSkillId) {
-      const sObj = h.skills.find(x => x.id === selectedSkillId);
-      if (sObj) descEl.innerHTML = `<span><b style="color:var(--gold-hi)">${sObj.name}</b>: ${sObj.desc}</span><span style="color:#ff99ac;white-space:nowrap">${t.tapTargetHint}</span>`;
-    } else if (canAct) descEl.textContent = t.turnPrompt(h.zh_name);
-    else descEl.textContent = (combat && combat.status === 'ongoing') ? t.waitEnemy : ((combat && combat.status === 'victory') ? (isEn() ? '🏆 Battle Victory!' : '🏆 战斗胜利！请领取战利品或继续探索') : t.explorePrompt(h.zh_name));
+    const getUnusableReason = (meta) => {
+      if (!canAct) return isEn() ? 'Not in active combat turn' : '当前不在该英雄的战斗行动回合';
+      if (meta.cd > 0) return isEn() ? `Cooldown: ${meta.cd}T left` : `技能冷却中（剩余 ${meta.cd} 回合）`;
+      if (!meta.inRank) return isEn() ? `Requires rank ${(meta.sk.fromRanks || []).join('/')}` : `站位不符（需站位 ${(meta.sk.fromRanks || []).join('/')} 号位）`;
+      if (!meta.hasTarget) return isEn() ? `No target in rank ${(meta.sk.targetRanks || []).join('/')}` : `射程内无目标（需敌方 ${(meta.sk.targetRanks || []).join('/')} 号位）`;
+      return isEn() ? 'Unavailable' : '当前不可使用';
+    };
+    const renderDefaultDesc = () => {
+      if (armedAoeSkillId) {
+        const aObj = h.skills.find(x => x.id === armedAoeSkillId);
+        if (aObj) { descEl.innerHTML = `<span><b style="color:var(--gold-hi)">${aObj.name}</b>: ${aObj.desc}</span><span style="color:#ffd166;white-space:nowrap;font-weight:800">${isEn() ? '⚡ Tap again to cast!' : '⚡ 再次点击确认施放'}</span>`; return; }
+      }
+      if (selectedSkillId) {
+        const sObj = h.skills.find(x => x.id === selectedSkillId);
+        if (sObj) { descEl.innerHTML = `<span><b style="color:var(--gold-hi)">${sObj.name}</b>: ${sObj.desc}</span><span style="color:#ff99ac;white-space:nowrap">${t.tapTargetHint}</span>`; return; }
+      }
+      if (needPassBtn) {
+        descEl.textContent = isEn() ? `${h.zh_name} has no reachable skills or moves — tap Pass to end turn.` : `${h.zh_name} 当前无可用技能与可移动站位，请点击「待机」结束本回合。`;
+      } else if (canAct) descEl.textContent = t.turnPrompt(h.zh_name);
+      else descEl.textContent = (combat && combat.status === 'ongoing') ? t.waitEnemy : ((combat && combat.status === 'victory') ? (isEn() ? '🏆 Battle Victory!' : '🏆 战斗胜利！请领取战利品或继续探索') : t.explorePrompt(h.zh_name));
+    };
+    renderDefaultDesc();
 
     row.querySelectorAll('[data-sk]').forEach(btn => {
-      const sk = h.skills.find(x => x.id === btn.dataset.sk);
-      btn.onmouseenter = () => { if (sk) descEl.innerHTML = `<span><b style="color:var(--gold-hi)">${sk.name}</b>: ${sk.desc}</span>`; };
+      const meta = skillMeta.find(m => m.sk.id === btn.dataset.sk);
+      const sk = meta && meta.sk;
+      btn.onmouseenter = () => {
+        if (!sk) return;
+        const warn = (canAct && !meta.usable) ? `<span style="color:#ff99ac;white-space:nowrap">⚠️ ${getUnusableReason(meta)}</span>` : '';
+        descEl.innerHTML = `<span><b style="color:var(--gold-hi)">${sk.name}</b>: ${sk.desc}</span>${warn}`;
+      };
+      btn.onmouseleave = () => renderDefaultDesc();
       btn.onclick = () => {
         if (!sk) return;
-        const cd = (h.cooldowns && h.cooldowns[sk.id]) || 0;
-        const inRank = !combat || DDCombat.unitCoversAnyRank(h, sk.fromRanks);
         if (btn.dataset.usable !== '1') {
-          let reason = isEn() ? 'Not in active combat turn' : '当前不在该英雄的战斗行动回合';
-          if (canAct && cd > 0) reason = isEn() ? `Cooldown: ${cd}T left` : `技能冷却中（剩余 ${cd} 回合）`;
-          else if (canAct && !inRank) reason = isEn() ? `Requires rank ${sk.fromRanks.join('/')}` : `站位不符（需站位 ${(sk.fromRanks || []).join('/')} 号位）`;
-          descEl.innerHTML = `<span><b style="color:var(--gold-hi)">${sk.name}</b>: ${sk.desc}</span><span style="color:#ff99ac;white-space:nowrap">⚠️ ${reason}</span>`;
+          descEl.innerHTML = `<span><b style="color:var(--gold-hi)">${sk.name}</b>: ${sk.desc}</span><span style="color:#ff99ac;white-space:nowrap">⚠️ ${getUnusableReason(meta)}</span>`;
           return;
         }
         const isInstantScope = (sk.targetScope === 'self' || sk.targetScope === 'all_allies' || sk.targetScope === 'all' || sk.targetScope === 'front2' || sk.targetScope === 'back2');
@@ -9199,9 +9240,10 @@
         }
       };
     });
-    const mf = document.getElementById('btnHudMoveFwd'), mb = document.getElementById('btnHudMoveBack');
-    if (mf) mf.onclick = () => { if (canAct) executeSingleStepAnimated({ action: 'move', delta: -1 }, () => runUntilHeroTurnAnimated()); };
-    if (mb) mb.onclick = () => { if (canAct) executeSingleStepAnimated({ action: 'move', delta: 1 }, () => runUntilHeroTurnAnimated()); };
+    const mf = document.getElementById('btnHudMoveFwd'), mb = document.getElementById('btnHudMoveBack'), mp = document.getElementById('btnHudPass');
+    if (mf) mf.onclick = () => { if (canMoveFwd) executeSingleStepAnimated({ action: 'move', delta: -1 }, () => runUntilHeroTurnAnimated()); };
+    if (mb) mb.onclick = () => { if (canMoveBack) executeSingleStepAnimated({ action: 'move', delta: 1 }, () => runUntilHeroTurnAnimated()); };
+    if (mp) mp.onclick = () => { if (needPassBtn) executeSingleStepAnimated({ action: 'pass' }, () => runUntilHeroTurnAnimated()); };
   }
 
   function renderHudCenterPanel() {
