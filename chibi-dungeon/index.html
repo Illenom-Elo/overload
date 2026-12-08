@@ -9765,7 +9765,8 @@
   })();
 
   window.addEventListener('keydown', e => {
-    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) return;
+    const _isEditEl = (el) => Boolean(el && (el.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/i.test(el.tagName || '') || (el.closest && el.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]'))));
+    if (e.isComposing || _isEditEl(e.target) || _isEditEl(document.activeElement)) return;
     if (e.key === 'Escape') {
       const cModal = document.getElementById('confirmActionModal');
       if (cModal && !cModal.classList.contains('hidden')) { closeConfirmModal(); return; }
