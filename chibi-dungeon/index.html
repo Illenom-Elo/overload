@@ -428,8 +428,8 @@
   .unit-statuses { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-top: 2px; min-height: 14px; }
 
   .float-callout {
-    position: absolute; top: 8%; left: 50%; transform: translateX(-50%);
-    z-index: 66; pointer-events: none; font-weight: 900; white-space: nowrap; letter-spacing: 0.5px;
+    position: absolute; top: 8%; left: 50%; transform: translate3d(calc(var(--co-x, 0px) - 50%), var(--co-y, 0px), 0);
+    z-index: 66; pointer-events: none; font-weight: 900; white-space: nowrap; letter-spacing: 0.5px; will-change: transform, opacity; contain: layout style;
     text-shadow: -2.5px -2.5px 0 #09060e, 2.5px -2.5px 0 #09060e, -2.5px 2.5px 0 #09060e, 2.5px 2.5px 0 #09060e, 0 5px 12px rgba(0,0,0,0.92);
     animation: ddCalloutPop calc(1.08s / var(--anim-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
@@ -443,11 +443,11 @@
   .float-callout.rx { font-size: 22px; color: #74c0fc; top: -2%; }
   .float-callout.dodge { font-size: 22px; color: #d8e2ec; font-style: italic; }
   @keyframes ddCalloutPop {
-    0%   { opacity: 0; transform: translateX(-50%) translateY(12px) scale(0.55); }
-    14%  { opacity: 1; transform: translateX(-50%) translateY(-6px) scale(1.24); }
-    24%  { opacity: 1; transform: translateX(-50%) translateY(-8px) scale(1.04); }
-    70%  { opacity: 1; transform: translateX(-50%) translateY(-20px) scale(1.0); }
-    100% { opacity: 0; transform: translateX(-50%) translateY(-44px) scale(0.92); }
+    0%   { opacity: 0; transform: translate3d(calc(var(--co-x, 0px) - 50%), calc(var(--co-y, 0px) + 12px), 0) scale(0.55); }
+    14%  { opacity: 1; transform: translate3d(calc(var(--co-x, 0px) - 50%), calc(var(--co-y, 0px) - 6px), 0) scale(1.24); }
+    24%  { opacity: 1; transform: translate3d(calc(var(--co-x, 0px) - 50%), calc(var(--co-y, 0px) - 8px), 0) scale(1.04); }
+    70%  { opacity: 1; transform: translate3d(calc(var(--co-x, 0px) - 50%), calc(var(--co-y, 0px) - 20px), 0) scale(1.0); }
+    100% { opacity: 0; transform: translate3d(calc(var(--co-x, 0px) - 50%), calc(var(--co-y, 0px) - 44px), 0) scale(0.92); }
   }
 
   /* Corridor Prop Card */
@@ -6992,30 +6992,29 @@
   }
 
   function spawnCallout(unitUid, text, cls) {
-    const el = document.querySelector(`[data-unit-uid="${unitUid}"]`);
+    const snap = getStageRectSnap(), uEntry = snap && snap.units[unitUid];
+    const el = (uEntry && uEntry.el) || document.querySelector(`[data-unit-uid="${unitUid}"]`);
     if (!el) return;
-    const layer = document.getElementById('stageCalloutLayer');
-    const vp = document.getElementById('stageViewport');
-    const vRect = vp && layer ? vp.getBoundingClientRect() : null;
-    const uRect = vRect ? el.getBoundingClientRect() : null;
+    const layer = snap ? snap.layer : document.getElementById('stageCalloutLayer');
+    const vRect = snap ? snap.vRect : null, uRect = uEntry ? uEntry.rect : null;
     const useLayer = !!(layer && vRect && uRect && uRect.width > 0);
-    const existing = (useLayer ? layer.querySelectorAll(`.float-callout[data-for-uid="${unitUid}"]`) : el.querySelectorAll('.float-callout')).length;
+    const host = useLayer ? layer : el, cntMap = host._coCnt || (host._coCnt = Object.create(null));
+    const existing = cntMap[unitUid] || 0; cntMap[unitUid] = existing + 1;
     const div = document.createElement('div');
     div.className = `float-callout ${cls}`;
     div.dataset.forUid = String(unitUid);
     div.textContent = text;
+    const ox = existing > 0 ? (existing % 2 === 1 ? 14 : -14) : 0, oy = existing > 0 ? (-existing * 22) : 0;
     if (useLayer) {
       const cx = Math.min(Math.max(52, Math.round(uRect.left - vRect.left + uRect.width * 0.5)), Math.max(52, Math.round(vRect.width - 52)));
       const cy = Math.max(54, Math.round(uRect.top - vRect.top + uRect.height * 0.08));
-      div.style.left = `${cx}px`;
-      div.style.top = `${cy}px`;
+      div.style.left = '0'; div.style.top = '0';
+      div.style.setProperty('--co-x', `${cx + ox}px`); div.style.setProperty('--co-y', `${cy + oy}px`);
+    } else if (existing > 0) {
+      div.style.setProperty('--co-x', `${ox}px`); div.style.setProperty('--co-y', `${oy}px`);
     }
-    if (existing > 0) {
-      div.style.marginTop = `${-existing * 22}px`;
-      div.style.marginLeft = `${(existing % 2 === 1 ? 14 : -14)}px`;
-    }
-    (useLayer ? layer : el).appendChild(div);
-    setTimeout(() => div.remove(), Math.round(1080 / Math.max(1, speedMult)));
+    host.appendChild(div);
+    setTimeout(() => { div.remove(); cntMap[unitUid] = Math.max(0, (cntMap[unitUid] || 1) - 1); }, Math.round(1080 / Math.max(1, speedMult)));
   }
 
   function resolveVfxPath(name) {
@@ -7340,12 +7339,11 @@
   }
 
   function spawnVfxBurst(unitUid, vfxName, variant, sideHint) {
-    const el = document.querySelector(`[data-unit-uid="${unitUid}"]`);
+    const snap = getStageRectSnap(), uEntry = snap && snap.units[unitUid];
+    const el = (uEntry && uEntry.el) || document.querySelector(`[data-unit-uid="${unitUid}"]`);
     if (!el || !vfxName) return;
-    const layer = document.getElementById('stageCalloutLayer');
-    const vp = document.getElementById('stageViewport');
-    const vRect = vp && layer ? vp.getBoundingClientRect() : null;
-    const uRect = vRect ? el.getBoundingClientRect() : null;
+    const layer = snap ? snap.layer : document.getElementById('stageCalloutLayer');
+    const vRect = snap ? snap.vRect : null, uRect = uEntry ? uEntry.rect : null;
     const useLayer = !!(layer && vRect && uRect && uRect.width > 0);
     const isTargetHero = el.classList.contains('hero-unit');
     const fromEnemy = sideHint ? (sideHint === 'enemy') : isTargetHero;
@@ -7393,12 +7391,11 @@
   }
 
   function spawnCastTag(unitUid, text, isEnemy) {
-    const el = document.querySelector(`[data-unit-uid="${unitUid}"]`);
+    const snap = getStageRectSnap(), uEntry = snap && snap.units[unitUid];
+    const el = (uEntry && uEntry.el) || document.querySelector(`[data-unit-uid="${unitUid}"]`);
     if (!el) return;
-    const layer = document.getElementById('stageCalloutLayer');
-    const vp = document.getElementById('stageViewport');
-    const vRect = vp && layer ? vp.getBoundingClientRect() : null;
-    const uRect = vRect ? el.getBoundingClientRect() : null;
+    const layer = snap ? snap.layer : document.getElementById('stageCalloutLayer');
+    const vRect = snap ? snap.vRect : null, uRect = uEntry ? uEntry.rect : null;
     const useLayer = !!(layer && vRect && uRect && uRect.width > 0);
     const div = document.createElement('div');
     div.className = 'cast-skill-tag' + (isEnemy ? ' enemy' : '');
@@ -8412,7 +8409,7 @@
   }
 
   function renderStageUnitsOnly() {
-    const exp = G.exp; if (!exp) return;
+    if (typeof invalidateStageRectSnap === 'function') invalidateStageRectSnap(); const exp = G.exp; if (!exp) return;
     const heroEl = document.getElementById('heroFormation');
     const enemyEl = document.getElementById('enemyFormation');
     const activeActor = (combat && combat.status === 'ongoing' && combat.turnQueue.length)
