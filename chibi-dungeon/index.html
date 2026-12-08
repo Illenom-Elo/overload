@@ -9704,6 +9704,36 @@
     }, true);
     window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTip(); });
   })();
+  (() => {
+    const parseGoldCost = (el) => {
+      if (!el) return 0;
+      const ds = el.dataset || {};
+      const raw = Number(ds.cost || ds.price || ds.gold || 0);
+      if (raw > 0) return raw;
+      const m = String(el.textContent || '').match(/(?:🪙\s*(\d+)|(\d+)\s*(?:🪙|G\b|金币))/i);
+      return m ? Number(m[1] || m[2] || 0) : 0;
+    };
+    const isBuyAction = (btn) => {
+      if (!btn || btn.tagName !== 'BUTTON') return false;
+      const txt = String(btn.textContent || '');
+      if (/(购买|买|打造|锻造|强化|升级|招募|雇佣|阶位|补给|Buy|Purchase|Craft|Forge|Upgrade|Hire|🪙|\d+\s*G\b)/i.test(txt)) return true;
+      return Object.keys(btn.dataset || {}).some(k => /(buy|shop|craft|forge|guild|sup|hire|upg|trinket|nomad|prov)/i.test(k));
+    };
+    document.addEventListener('click', (e) => {
+      if (typeof G === 'undefined' || !G || typeof G.gold !== 'number') return;
+      let btn = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (!btn && (e.clientX || e.clientY) && document.elementsFromPoint) {
+        btn = document.elementsFromPoint(e.clientX, e.clientY).find(n => n.tagName === 'BUTTON' && n.disabled) || null;
+      }
+      if (!isBuyAction(btn)) return;
+      const cost = parseGoldCost(btn) || parseGoldCost(btn.closest('.q-card, .eq-item-card, .shop-item, .bs-item, .supply-row'));
+      if (cost > 0 && G.gold < cost) {
+        e.preventDefault(); e.stopPropagation();
+        const msg = (typeof isEn === 'function' && isEn()) ? `Not enough gold (need ${cost}G, have ${G.gold}G)` : `金币不足（需要 ${cost}🪙，当前 ${G.gold}🪙）`;
+        if (typeof showBanner === 'function') showBanner(`⚠️ ${msg}`, true);
+      }
+    }, true);
+  })();
 
   window.addEventListener('keydown', e => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) return;
