@@ -13186,6 +13186,7 @@ const _hasteSourcesBuf = [];
 function updateEnemies(dt) {
   const p = state.player;
   const px = p.x, py = p.y;
+  const _pathTick = (state._pathTick = ((state._pathTick || 0) + 1) & 255);
   // 极速光环已改为空间网格周期扩散（消除 O(N*H) 全表扫描）
   let _fsCntAcc = 0;
   const _diffNumLr = parseInt(String(state.selectedDiffId || 'n1').replace(/\D/g, ''), 10) || 1;
@@ -13855,8 +13856,20 @@ function updateEnemies(dt) {
     }
 
     const dxp = px - e.x, dyp = py - e.y;
-    const d = Math.sqrt(dxp * dxp + dyp * dyp);
-    const ang = angleTo(e.x, e.y, p.x, p.y);
+    const d2 = dxp * dxp + dyp * dyp;
+    const d = Math.sqrt(d2);
+    // 远距离非 Boss 敌人分帧降频更新寻路方向（近距每帧、中远距 1/4 帧、超远距 1/8 帧），消除敌群每帧重复寻路计算
+    const _pathRefresh = _isBossUnit || d2 <= 409600 || e._pathAng === undefined ||
+      (d2 <= 1440000 ? (((i + _pathTick) & 3) === 0) : (((i + _pathTick) & 7) === 0));
+    let ang, cosA, sinA;
+    if (_pathRefresh) {
+      ang = Math.atan2(dyp, dxp);
+      if (d > 1e-4) { cosA = dxp / d; sinA = dyp / d; }
+      else { cosA = 1; sinA = 0; }
+      e._pathAng = ang; e._pathCos = cosA; e._pathSin = sinA;
+    } else {
+      ang = e._pathAng; cosA = e._pathCos; sinA = e._pathSin;
+    }
     e.facing = ang;
     const slowMult = Math.max(_isBossUnit ? 0.55 : 0.28, 1 - ((e.status && e.status.freeze) || 0) * (_isBossUnit ? 0.06 : 0.11));
     const lowHpFrenzy = (e.hp < e.maxHp * 0.5 && (hasEnemyAffix(e, 'frenzy') || state.stageMods.vampFrenzy)) ? 1.35 : 1;
@@ -13937,16 +13950,16 @@ function updateEnemies(dt) {
       // 非 Boss 被冰冻时暂停移动、自爆与瞄准蓄力
     } else if (e.id === 'kamikaze') {
       const kSpd = (d > 260 && d < 640) ? Math.min(430, _pSpdRef * 1.06, spd * 1.18) : spd;
-      e.x += Math.cos(ang) * kSpd * dt; e.y += Math.sin(ang) * kSpd * dt;
+      e.x += cosA * kSpd * dt; e.y += sinA * kSpd * dt;
       if (d < 98) e.telegraph = { kind: 'explode', t: 0.55, maxT: 0.55, r: 108 };
     } else if (e.id === 'sniper') {
-      if (d > 520) { e.x += Math.cos(ang) * spd * dt; e.y += Math.sin(ang) * spd * dt; }
-      else if (d < 300) { e.x -= Math.cos(ang) * spd * 0.7 * dt; e.y -= Math.sin(ang) * spd * 0.7 * dt; }
+      if (d > 520) { e.x += cosA * spd * dt; e.y += sinA * spd * dt; }
+      else if (d < 300) { e.x -= cosA * spd * 0.7 * dt; e.y -= sinA * spd * 0.7 * dt; }
       const atkDt = dt * (state.currentWaveTrait?.id === 'wt_haste' ? 1.15 : 1);
       e.aiTimer -= atkDt;
       if (e.aiTimer <= 0 && d < 740) { e.aiTimer = 2.4; e.telegraph = { kind: 'snipe', t: 0.75, maxT: 0.75, ang, len: 820 }; }
     } else if (e.id === 'healer_totem') {
-      if (d > 380) { e.x += Math.cos(ang) * spd * dt; e.y += Math.sin(ang) * spd * dt; }
+      if (d > 380) { e.x += cosA * spd * dt; e.y += sinA * spd * dt; }
       e.aiTimer -= dt * (state.currentWaveTrait?.id === 'wt_haste' ? 1.15 : 1);
       if (e.aiTimer <= 0) {
         e.aiTimer = 2.5;
@@ -13960,14 +13973,14 @@ function updateEnemies(dt) {
         }
       }
     } else if (e.id === 'shield_guard') {
-      e.x += Math.cos(ang) * spd * dt; e.y += Math.sin(ang) * spd * dt;
+      e.x += cosA * spd * dt; e.y += sinA * spd * dt;
       e.aiTimer -= dt;
       if (e.aiTimer <= 0 && d > 160 && d < 560 && state.enemyBullets.length < 105) {
         e.aiTimer = 3.6;
-        state.enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 360, vy: Math.sin(ang) * 360, r: 6.5, dmg: Math.max(8, Math.round(e.dmg * 0.85)), color: '#4ea8de', life: 2.1, source: `${e.name}·破阵震荡弹`, eChar: getEnemyCharKey(e), owner: e });
+        state.enemyBullets.push({ x: e.x, y: e.y, vx: cosA * 360, vy: sinA * 360, r: 6.5, dmg: Math.max(8, Math.round(e.dmg * 0.85)), color: '#4ea8de', life: 2.1, source: `${e.name}·破阵震荡弹`, eChar: getEnemyCharKey(e), owner: e });
       }
     } else if (e.id === 'splitter_mother') {
-      e.x += Math.cos(ang) * spd * dt; e.y += Math.sin(ang) * spd * dt;
+      e.x += cosA * spd * dt; e.y += sinA * spd * dt;
       e.aiTimer -= dt;
       if (e.aiTimer <= 0 && d < 640 && state.enemyBullets.length < 105) {
         e.aiTimer = 3.4;
@@ -13979,18 +13992,21 @@ function updateEnemies(dt) {
         if (e.aiTimer <= 0 && d < 540 * (e.isElite ? 1.15 : 1)) { e.aiTimer = 3.6; e.telegraph = { kind: 'dash', t: 0.65, maxT: 0.65, tx: p.x, ty: p.y }; continue; }
       }
       const mSpd = (e.id === 'swarmer' && d > 300 && d < 660) ? Math.min(395, _pSpdRef * 0.94, spd * 1.14) : spd;
-      e.x += Math.cos(ang) * mSpd * dt; e.y += Math.sin(ang) * mSpd * dt;
+      e.x += cosA * mSpd * dt; e.y += sinA * mSpd * dt;
     }
 
-    if (d < 920 || ((i + (state._obTick | 0)) & 1) === 0) {
+    const _doOb = _isBossUnit || d2 < 313600 || (d2 < 1102500 ? (((i + _pathTick) & 1) === 0) : (((i + _pathTick) & 3) === 0));
+    if (_doOb) {
       const _bx = e.x, _by = e.y;
-      resolveCircleObstacles(e, e.r || 16);
-      if (Math.hypot(e.x - _bx, e.y - _by) > 0.5 && !e.isBoss) {
-        const _sDir = e._steerSign || (e._steerSign = ((i & 1) ? 1 : -1));
-        const _ta = ang + _sDir * (Math.PI * 0.45);
-        e.x += Math.cos(_ta) * spd * 0.85 * dt;
-        e.y += Math.sin(_ta) * spd * 0.85 * dt;
-        resolveCircleObstacles(e, e.r || 16);
+      if (resolveCircleObstacles(e, e.r || 16) && !e.isBoss) {
+        const _ox = e.x - _bx, _oy = e.y - _by;
+        if (_ox * _ox + _oy * _oy > 0.25) {
+          const _sDir = e._steerSign || (e._steerSign = ((i & 1) ? 1 : -1));
+          const _ta = ang + _sDir * (Math.PI * 0.45);
+          e.x += Math.cos(_ta) * spd * 0.85 * dt;
+          e.y += Math.sin(_ta) * spd * 0.85 * dt;
+          resolveCircleObstacles(e, e.r || 16);
+        }
       }
     }
     const _ePad = (e.r || 16) + 28;
