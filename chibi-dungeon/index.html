@@ -3245,6 +3245,100 @@
     .eq-title-main { white-space: normal; word-break: break-word; }
     .enemy-affix-badge { white-space: normal; }
   }
+
+  /* === FIRST-RUN ONBOARDING CARD & COMBAT KEYCAP HINTS === */
+  .dd-onboard-card {
+    margin: 0 0 12px 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(46, 34, 82, 0.96), rgba(30, 22, 58, 0.96));
+    border: 2px solid rgba(255, 209, 102, 0.68);
+    box-shadow: 0 6px 20px rgba(10, 6, 24, 0.42);
+    color: #f6f0ff;
+  }
+  .dd-onboard-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .dd-onboard-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #ffd166;
+    letter-spacing: 0.2px;
+  }
+  .dd-onboard-sub {
+    font-size: 11.5px;
+    color: #d6ccf0;
+    margin-top: 2px;
+  }
+  .dd-onboard-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .dd-onboard-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .dd-onboard-step {
+    background: rgba(18, 13, 36, 0.52);
+    border: 1px solid rgba(203, 188, 246, 0.24);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 11.5px;
+    line-height: 1.48;
+    color: #ece6ff;
+  }
+  .dd-onboard-step > b:first-child {
+    display: block;
+    font-size: 12px;
+    margin-bottom: 3px;
+    color: #ffe299;
+  }
+  .dd-onboard-step b {
+    color: #ffd166;
+  }
+  .dd-onboard-step kbd {
+    display: inline-block;
+    padding: 0 4px;
+    margin: 0 1px;
+    font-size: 10.5px;
+    font-weight: 800;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: #1f1638;
+    background: #ffd166;
+    border-radius: 4px;
+    line-height: 1.4;
+  }
+  .sk-keycap {
+    position: absolute;
+    top: 2px;
+    left: 3px;
+    font-size: 8.5px;
+    font-weight: 800;
+    line-height: 1;
+    padding: 1.5px 3.5px;
+    border-radius: 4px;
+    background: rgba(34, 24, 66, 0.82);
+    color: #ffd166;
+    border: 1px solid rgba(255, 209, 102, 0.45);
+    pointer-events: none;
+  }
+  .dd-skill-btn.selected .sk-keycap {
+    background: rgba(255, 255, 255, 0.92);
+    color: #7a1230;
+    border-color: rgba(255, 255, 255, 0.8);
+  }
+  @media (max-width: 760px) {
+    .dd-onboard-grid { grid-template-columns: 1fr; }
+    .sk-keycap { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -3285,6 +3379,7 @@
   </nav>
 
   <main class="hamlet-body">
+    <div id="hamletOnboardCard" class="dd-onboard-card hidden" role="region" aria-label="新手速通指南"></div>
     <!-- TAB A: DARKEST DUNGEON STAGECOACH -->
     <section id="secStagecoach">
       <div class="section-bar">
@@ -3537,7 +3632,10 @@
   <div class="modal-sheet">
     <div class="modal-head">
       <strong id="glossaryTitle" style="font-size:15.5px;">📖 地牢与战斗术语说明</strong>
-      <button class="q-btn q-btn-coral" id="btnCloseGlossary" style="padding:4px 10px;">✕</button>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button class="q-btn q-btn-gold" id="btnReopenOnboard" style="padding:4px 10px;font-size:11.5px;">🧭 新手指南</button>
+        <button class="q-btn q-btn-coral" id="btnCloseGlossary" style="padding:4px 10px;">✕</button>
+      </div>
     </div>
     <div class="modal-body" id="glossaryBody"></div>
   </div>
@@ -4385,6 +4483,7 @@
     document.getElementById('tabExpedition').textContent = t.tabExpedition;
     document.getElementById('tabResumeDungeon').textContent = t.tabResume;
     document.getElementById('btnGlossaryHamlet').textContent = t.glossaryBtn;
+    if (typeof renderOnboardCard === 'function') renderOnboardCard();
     document.getElementById('btnLangHamlet').textContent = t.langToggle;
     document.getElementById('btnLangStage').textContent = isEn() ? '🌐 中' : '🌐 EN';
     syncAudioButtons();
@@ -9504,22 +9603,23 @@
     const needPassBtn = Boolean(canAct && !anyUsableSkill && !canMoveFwd && !canMoveBack);
 
     const row = document.getElementById('hudSkillRow');
-    row.innerHTML = skillMeta.map(({ sk, cd, usable }) => {
+    row.innerHTML = skillMeta.map(({ sk, cd, usable }, idx) => {
       const isSup = sk.type === 'heal' || sk.type === 'buff' || sk.targetScope === 'self' || sk.targetScope === 'ally' || sk.targetScope === 'all_allies';
       const ico = (sk.element && SKILL_ELEMENT_ICON[sk.element]) || (isSup ? '🛡️' : '⚔️');
       const dmgStr = (sk.dmgMax > 0) ? `${sk.dmgMin}-${sk.dmgMax}` : (isSup ? '辅助' : '控制');
       const cdBadge = cd > 0 ? `<span style="position:absolute;top:2px;right:3px;font-size:9px;background:#d94848;color:#fff;padding:0 4px;border-radius:5px;font-weight:800;">CD${cd}</span>` : (sk.cooldown ? `<span style="position:absolute;top:2px;right:3px;font-size:8.5px;background:#3a2f63;color:#c9bdf2;padding:0 3px;border-radius:4px;">${sk.cooldown}T</span>` : '');
       const isSel = selectedSkillId === sk.id || armedAoeSkillId === sk.id;
+      const keycap = idx < 5 ? `<span class="sk-keycap">${idx + 1}</span>` : '';
       return `<button class="dd-skill-btn ${isSel ? 'selected' : ''} ${usable ? '' : 'is-unusable'}" style="position:relative" data-sk="${sk.id}" data-usable="${usable ? '1' : '0'}">
-        ${cdBadge}
+        ${keycap}${cdBadge}
         <div class="sk-ico">${ico}</div>
         <div class="sk-nm">${sk.name}</div>
         <div class="sk-dmg">${dmgStr}</div>
         <div class="sk-pips-row">${renderPips(sk.fromRanks, 'f', true)}→${renderPips(sk.targetRanks, isSup ? 'a' : 't')}</div>
       </button>`;
     }).join('') + `
-      <button class="dd-util-btn" id="btnHudMoveFwd" ${canMoveFwd ? '' : 'disabled'} title="${canMoveFwd ? '' : (canAct ? (isEn() ? 'Already at front rank' : '已位于队列最前排') : '')}"><span>➡</span><span>${t.moveFwd}</span></button>
-      <button class="dd-util-btn" id="btnHudMoveBack" ${canMoveBack ? '' : 'disabled'} title="${canMoveBack ? '' : (canAct ? (isEn() ? 'Already at back rank' : '已位于队列最后排') : '')}"><span>⬅</span><span>${t.moveBack}</span></button>`
+      <button class="dd-util-btn" id="btnHudMoveFwd" style="position:relative" ${canMoveFwd ? '' : 'disabled'} title="${canMoveFwd ? (isEn() ? 'Move Forward [E]' : '向前换位 [E]') : (canAct ? (isEn() ? 'Already at front rank' : '已位于队列最前排') : '')}"><span class="sk-keycap">E</span><span>➡</span><span>${t.moveFwd}</span></button>
+      <button class="dd-util-btn" id="btnHudMoveBack" style="position:relative" ${canMoveBack ? '' : 'disabled'} title="${canMoveBack ? (isEn() ? 'Move Back [Q]' : '向后换位 [Q]') : (canAct ? (isEn() ? 'Already at back rank' : '已位于队列最后排') : '')}"><span class="sk-keycap">Q</span><span>⬅</span><span>${t.moveBack}</span></button>`
       + (needPassBtn ? `<button class="dd-util-btn" id="btnHudPass" title="${isEn() ? 'No valid skills or moves available; pass turn' : '当前无可用技能或可移动站位，待机跳过本回合'}"><span>⏸️</span><span>${isEn() ? 'Pass' : '待机'}</span></button>` : '');
 
     const descEl = document.getElementById('hudSkillDesc');
@@ -10082,6 +10182,85 @@
     }
   });
 
+
+  // ===== FIRST-RUN 1-MINUTE QUICK-START GUIDE =====
+  const DD_ONBOARD_KEY = 'dd_onboard_dismissed_v1';
+  function isOnboardDismissed() {
+    try { return localStorage.getItem(DD_ONBOARD_KEY) === '1'; } catch { return false; }
+  }
+  function dismissOnboardGuide(silent) {
+    try { localStorage.setItem(DD_ONBOARD_KEY, '1'); } catch {}
+    const el = document.getElementById('hamletOnboardCard');
+    if (el) el.classList.add('hidden');
+    if (!silent && typeof showToast === 'function') {
+      showToast(isEn() ? 'Guide hidden — reopen anytime from 📖 Glossary' : '已收起新手指南，可随时在右上角「📖 术语」重看');
+    }
+  }
+  function reopenOnboardGuide() {
+    try { localStorage.removeItem(DD_ONBOARD_KEY); } catch {}
+    const gl = document.getElementById('glossaryModal');
+    if (gl) gl.classList.add('hidden');
+    if (document.getElementById('hamletView').classList.contains('hidden')) {
+      if (typeof showToast === 'function') showToast(isEn() ? 'Quick-start guide will show when you return to Hamlet' : '返回城镇后将重新显示新手速通指南');
+      return;
+    }
+    renderOnboardCard();
+    const el = document.getElementById('hamletOnboardCard');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function renderOnboardCard() {
+    const el = document.getElementById('hamletOnboardCard');
+    const reopenBtn = document.getElementById('btnReopenOnboard');
+    if (reopenBtn) reopenBtn.textContent = isEn() ? '🧭 Quick Guide' : '🧭 新手指南';
+    if (!el) return;
+    if (isOnboardDismissed()) { el.classList.add('hidden'); return; }
+    el.classList.remove('hidden');
+    if (isEn()) {
+      el.innerHTML = `
+        <div class="dd-onboard-head">
+          <div>
+            <div class="dd-onboard-title">🧭 1-Minute Quick Start · 4-Hero Starter Squad Ready</div>
+            <div class="dd-onboard-sub">Your initial party is already lined up below — dive straight into Region 1 or explore town facilities.</div>
+          </div>
+          <div class="dd-onboard-actions">
+            <button class="q-btn q-btn-coral" id="btnOnboardQuickStart">⚔️ Launch Region 1 Now</button>
+            <button class="q-btn q-btn-gold" id="btnOnboardPickRegion">🗺️ Choose Region</button>
+            <button class="q-btn" id="btnOnboardDismiss">✓ Got it</button>
+          </div>
+        </div>
+        <div class="dd-onboard-grid">
+          <div class="dd-onboard-step"><b>① How to Move & Fight</b>Explore corridors with <kbd>A</kbd><kbd>D</kbd> or minimap clicks, <kbd>T</kbd> to light Torch, <kbd>Space</kbd> to interact. In battle press <kbd>1</kbd>–<kbd>5</kbd> for skills, click highlighted targets, <kbd>Q</kbd>/<kbd>E</kbd> to shift ranks.</div>
+          <div class="dd-onboard-step"><b>② How to Get Stronger</b>Bring back 🪙 Gold & 🏺 Heirlooms → forge/enhance 10-slot gear at <b>⚒️ Blacksmith</b>, upgrade skills at <b>📜 Guild</b>, and pair ≥2 same-faction heroes for squad auras.</div>
+          <div class="dd-onboard-step"><b>③ Why Heroes Die</b>0 HP enters <b>Death's Door</b> (next hit risks permadeath). 100 Stress triggers Affliction/Virtue; 200 Stress causes <b>Heart Attack</b>. Keep Torch 🔥 ≥ 50 to avoid ambushes & frost debuffs.</div>
+        </div>`;
+    } else {
+      el.innerHTML = `
+        <div class="dd-onboard-head">
+          <div>
+            <div class="dd-onboard-title">🧭 新手 1 分钟速通指南 · 初始 4 人小队已就绪</div>
+            <div class="dd-onboard-sub">底部已自动编好初始四人小队，可直接点击右侧出征第 1 关，或先逛逛城镇设施。</div>
+          </div>
+          <div class="dd-onboard-actions">
+            <button class="q-btn q-btn-coral" id="btnOnboardQuickStart">⚔️ 立即出征第 1 关</button>
+            <button class="q-btn q-btn-gold" id="btnOnboardPickRegion">🗺️ 自选远征</button>
+            <button class="q-btn" id="btnOnboardDismiss">✓ 我知道了</button>
+          </div>
+        </div>
+        <div class="dd-onboard-grid">
+          <div class="dd-onboard-step"><b>① 怎么动与战斗</b>探索按 <kbd>A</kbd><kbd>D</kbd> 或点右侧地图走格，<kbd>T</kbd> 点火把，<kbd>Space</kbd> 互动；战斗按 <kbd>1</kbd>–<kbd>5</kbd> 选技能再点高亮目标，<kbd>Q</kbd>/<kbd>E</kbd> 前后换位。</div>
+          <div class="dd-onboard-step"><b>② 怎么变强</b>带回 🪙 金币与 🏺 传家宝 →「⚒️ 铁匠铺」打造强化 10 格装备、「📜 冒险者公会」升级技能、驿站升级城镇设施；同阵营 ≥2 人激活光环。</div>
+          <div class="dd-onboard-step"><b>③ 为什么会死</b>HP 归零进入<b>濒死</b>（再受击可能阵亡）；压力满 100 触发折磨/美德、满 200 <b>心脏骤停</b>；保持光照 🔥 ≥ 50 可防伏击与极寒减益。</div>
+        </div>`;
+    }
+    const qs = document.getElementById('btnOnboardQuickStart');
+    if (qs) qs.onclick = () => { dismissOnboardGuide(true); if (typeof DD_REGIONS !== 'undefined' && DD_REGIONS[0]) launchExpedition(DD_REGIONS[0].id); };
+    const pr = document.getElementById('btnOnboardPickRegion');
+    if (pr) pr.onclick = () => switchHamletTab('secExpedition');
+    const dm = document.getElementById('btnOnboardDismiss');
+    if (dm) dm.onclick = () => dismissOnboardGuide(false);
+  }
+  const _btnReopenOnboard = document.getElementById('btnReopenOnboard');
+  if (_btnReopenOnboard) _btnReopenOnboard.onclick = () => reopenOnboardGuide();
 
   applyModSettingsToRuntime();
   applyLanguageUI();
