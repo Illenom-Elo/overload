@@ -258,9 +258,14 @@ def main() -> int:
                 log("task segment is not selected (aria-pressed != true); aborting")
                 return 6
 
-        if permission_dialog(page):
+        for _ in range(3):
+            if not permission_dialog(page):
+                break
             click_deny(page)
-            log("permission dialog present before send -> clicked 不允许, aborting")
+            log("permission dialog present before send -> clicked 不允许")
+            page.wait_for_timeout(900)
+        if permission_dialog(page):
+            log("permission dialog still present before send; aborting")
             return 7
 
         before = page.evaluate("() => document.body.innerText.length + ':' + document.body.innerText.slice(-4000).length")
