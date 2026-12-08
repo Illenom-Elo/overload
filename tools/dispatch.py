@@ -239,8 +239,8 @@ def main() -> int:
                 body = page.evaluate("() => document.body.innerText.slice(0, 20000)")
             except Exception:
                 pass
-            if ("任务" in body) or ("计算机" in body):
-                log("task segment button absent; existing task conversation detected, continuing")
+            if args.url or ("任务" in body) or ("计算机" in body):
+                log("task segment button absent; explicit conversation URL trusted, continuing")
             else:
                 log("task segment button (任务) not found and no task markers; aborting")
                 return 6
