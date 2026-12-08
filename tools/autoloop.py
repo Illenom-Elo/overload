@@ -219,6 +219,12 @@ def run_round(lane, gid, g, args, round_no):
         if last_tip and git("merge-base", "--is-ancestor", last_tip, f"origin/lane/{lane}").returncode != 0:
             out.update({"ok": False, "stage": "stale_base_reject", "last_tip": last_tip[:12]})
             return out
+    if lane == "b":
+        blob = git("show", f"origin/lane/{lane}:chibi-dungeon/index.html")
+        body = blob.stdout or ""
+        if "renderHeroSvg(u)" in body or "_pdPreviewMode = 'chibi'" in body:
+            out.update({"ok": False, "stage": "art_regression", "detail": "4K hero art replaced by SVG rig"})
+            return out
     ahead = git("rev-list", "--count", f"origin/main..origin/lane/{lane}")
     out["commits_ahead"] = ahead.stdout.strip()
     if ahead.returncode != 0 or ahead.stdout.strip() in ("", "0"):
