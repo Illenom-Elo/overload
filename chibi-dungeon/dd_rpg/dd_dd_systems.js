@@ -395,4 +395,23 @@
     }
   }
   global.playTaskCompleteSfx = playTaskCompleteSfx;
+
+  const _EQ_FILTER_STORAGE_KEY = 'dd_equip_filters_v1';
+  const _EQ_FILTER_DEFAULTS = { cat: 'all', region: 'all', source: 'all', sort: 'rarity', q: '', vRegion: 'all', vSlot: 'all', vSource: 'all' };
+  let _eqFilterCache = null;
+  function loadSessionEquipFilters() {
+    if (!_eqFilterCache) {
+      let saved = null;
+      try { saved = JSON.parse((global.sessionStorage && global.sessionStorage.getItem(_EQ_FILTER_STORAGE_KEY)) || 'null'); } catch (_) {}
+      _eqFilterCache = Object.assign({}, _EQ_FILTER_DEFAULTS, (saved && typeof saved === 'object') ? saved : {});
+    }
+    return Object.assign({}, _eqFilterCache);
+  }
+  function saveSessionEquipFilters(patch) {
+    _eqFilterCache = Object.assign(loadSessionEquipFilters(), (patch && typeof patch === 'object') ? patch : {});
+    try { if (global.sessionStorage) global.sessionStorage.setItem(_EQ_FILTER_STORAGE_KEY, JSON.stringify(_eqFilterCache)); } catch (_) {}
+    return _eqFilterCache;
+  }
+  global.loadSessionEquipFilters = loadSessionEquipFilters;
+  global.saveSessionEquipFilters = saveSessionEquipFilters;
 })(typeof window !== 'undefined' ? window : globalThis);

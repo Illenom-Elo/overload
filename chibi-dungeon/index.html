@@ -4277,18 +4277,18 @@
 
     // Filters & Difficulty dropdowns
     const rf = document.getElementById('vaultRegionFilter');
-    const prevR = rf.value || 'all';
+    const _sfInit = loadSessionEquipFilters(); const prevR = rf.value || _sfInit.vRegion || 'all';
     rf.innerHTML = `<option value="all">${t.allRegions}</option>` + DD_REGIONS.map(r => `<option value="${r.id}">${isEn() ? (r.en_name || r.zh_name) : r.zh_name}</option>`).join('');
     rf.value = prevR;
 
     const SLOT_EN = { hat:'Headwear', weapon_l:'Main-Hand', weapon_r:'Off-Hand', clothes:'Armor', bracer:'Bracers', pants:'Leggings', shoes:'Boots', acc_l:'Left Ring', acc_r:'Right Amulet', acc_c:'Class Relic' };
     const sf = document.getElementById('vaultSlotFilter');
-    const prevS = sf.value || 'all';
+    const prevS = sf.value || _sfInit.vSlot || 'all';
     sf.innerHTML = `<option value="all">${t.allSlots}</option>` + DD_EQUIP_SLOTS.map(s => `<option value="${s.id}">${isEn() ? (SLOT_EN[s.id] || s.zh) : s.zh}</option>`).join('');
     sf.value = prevS;
 
     const srcf = document.getElementById('vaultSourceFilter');
-    const prevSrc = srcf.value || 'all';
+    const prevSrc = srcf.value || _sfInit.vSource || 'all';
     srcf.innerHTML = `<option value="all">${t.allSources}</option>`
       + `<option value="crafted">${isEn() ? '⚒️ Town Crafted' : '⚒️ 城镇Q版镇锻'}</option>`
       + `<option value="class_relic">${isEn() ? '👑 Class Relics' : '👑 职业先祖圣物'}</option>`
@@ -4316,10 +4316,10 @@
     _setTxt('btnConfirmCancel', '取消', 'Cancel');
     _setTxt('btnConfirmOk', '确认执行', 'Confirm');
     const eqSearch = document.getElementById('eqSearchInput');
-    if (eqSearch) eqSearch.placeholder = isEn() ? '🔍 Search gear/sets...' : '🔍 搜索装备/套装...';
+    if (eqSearch) { eqSearch.placeholder = isEn() ? '🔍 Search gear/sets...' : '🔍 搜索装备/套装...'; if (!eqSearch.value && _sfInit.q) eqSearch.value = _sfInit.q; }
     const eqSort = document.getElementById('eqSortSelect');
     if (eqSort) {
-      const prevSort = eqSort.value || 'rarity';
+      const prevSort = eqSort.value || _sfInit.sort || 'rarity';
       eqSort.innerHTML = isEn()
         ? '<option value="rarity">⭐ By Rarity</option><option value="set">✨ By Set</option><option value="slot">🧩 By Slot</option>'
         : '<option value="rarity">⭐ 稀有度降序</option><option value="set">✨ 套装聚合</option><option value="slot">🧩 部位排序</option>';
@@ -4327,7 +4327,7 @@
     }
     const eqSrc = document.getElementById('eqSourceFilter');
     if (eqSrc) {
-      const prevEqSrc = eqSrc.value || 'all';
+      const prevEqSrc = eqSrc.value || _sfInit.source || 'all';
       eqSrc.innerHTML = isEn()
         ? '<option value="all">All Sources</option><option value="crafted">⚒️ Town Crafted</option><option value="class_relic">👑 Class Relics</option><option value="boss">👑 Boss Exclusive</option><option value="elite">⭐ Elite Drops</option><option value="normal">🗡️ Normal Drops</option>'
         : '<option value="all">全部出处</option><option value="crafted">⚒️ 城镇Q版镇锻</option><option value="class_relic">👑 职业先祖圣物</option><option value="boss">👑 Boss 专属</option><option value="elite">⭐ 精英掉落</option><option value="normal">🗡️ 小怪掉落</option>';
@@ -4519,7 +4519,7 @@
   let eqReturnView = 'hamlet';
   let eqSelectedHeroUid = null;
   let eqSelectedSlotId = null;
-  let eqCatFilter = 'all';
+  let eqCatFilter = (typeof loadSessionEquipFilters === 'function' ? loadSessionEquipFilters().cat : 'all') || 'all';
 
   function syncCraftSetSelectByRegion() { /* Forging controls moved to #secBlacksmith */ }
 
@@ -4536,7 +4536,7 @@
     if (rf && rf.options.length === 0) {
       rf.innerHTML = '<option value="all">全部 7 大区域</option>' + DD_REGIONS.map(r => `<option value="${r.id}">${r.zh_name}</option>`).join('');
     }
-    syncCraftSetSelectByRegion();
+    const _ef = loadSessionEquipFilters(); eqCatFilter = _ef.cat || 'all'; if (rf && [...rf.options].some(o => o.value === _ef.region)) rf.value = _ef.region; const _esf = document.getElementById('eqSourceFilter'); if (_esf && [..._esf.options].some(o => o.value === _ef.source)) _esf.value = _ef.source; const _ess = document.getElementById('eqSortSelect'); if (_ess && [..._ess.options].some(o => o.value === _ef.sort)) _ess.value = _ef.sort; const _esq = document.getElementById('eqSearchInput'); if (_esq) _esq.value = _ef.q || ''; syncCraftSetSelectByRegion();
     renderEquipScreen();
   }
 
@@ -4991,7 +4991,7 @@
         if (e.target && e.target.dataset && e.target.dataset.pdUnequip) return;
         const sid = el.dataset.pdSlot;
         eqSelectedSlotId = sid;
-        eqCatFilter = DD_SLOT_BY_ID[sid].category;
+        eqCatFilter = DD_SLOT_BY_ID[sid].category; saveSessionEquipFilters({ cat: eqCatFilter });
         renderEquipScreen();
       };
     });
@@ -5154,7 +5154,7 @@
     catBar.innerHTML = `<button class="cat-pill ${eqCatFilter === 'all' ? 'active' : ''}" data-eq-cat="all">📦 全部部位</button>` +
       DD_EQUIP_CATEGORIES.map(c => `<button class="cat-pill ${eqCatFilter === c.id ? 'active' : ''}" data-eq-cat="${c.id}"><img src="${resolveSlotIcon(c.icon)}" alt="">${c.zh}</button>`).join('');
     catBar.querySelectorAll('[data-eq-cat]').forEach(btn => {
-      btn.onclick = () => { eqCatFilter = btn.dataset.eqCat; renderEquipScreen(); };
+      btn.onclick = () => { eqCatFilter = btn.dataset.eqCat; saveSessionEquipFilters({ cat: eqCatFilter }); renderEquipScreen(); };
     });
 
     const rf = document.getElementById('eqRegionFilter').value || 'all';
@@ -5258,11 +5258,11 @@
   }
 
   document.getElementById('btnCloseEquipScreen').onclick = closeEquipScreen;
-  document.getElementById('eqRegionFilter').onchange = () => { syncCraftSetSelectByRegion(); renderEquipScreen(); };
-  document.getElementById('eqSourceFilter').onchange = renderEquipScreen;
+  document.getElementById('eqRegionFilter').onchange = (e) => { saveSessionEquipFilters({ region: e.target.value || 'all' }); syncCraftSetSelectByRegion(); renderEquipScreen(); };
+  document.getElementById('eqSourceFilter').onchange = (e) => { saveSessionEquipFilters({ source: e.target.value || 'all' }); renderEquipScreen(); };
   let _eqSearchTimer = null;
-  document.getElementById('eqSearchInput').oninput = () => { clearTimeout(_eqSearchTimer); _eqSearchTimer = setTimeout(renderEquipScreen, 120); };
-  document.getElementById('eqSortSelect').onchange = renderEquipScreen;
+  document.getElementById('eqSearchInput').oninput = (e) => { saveSessionEquipFilters({ q: e.target.value || '' }); clearTimeout(_eqSearchTimer); _eqSearchTimer = setTimeout(renderEquipScreen, 120); };
+  document.getElementById('eqSortSelect').onchange = (e) => { saveSessionEquipFilters({ sort: e.target.value || 'rarity' }); renderEquipScreen(); };
   document.getElementById('btnEqBatchSalvage').onclick = () => {
     const lowRarities = new Set(['common', 'uncommon', 'rare']);
     let count = 0, goldSum = 0, oreSum = 0, reservedFodder = 0;
@@ -9553,9 +9553,9 @@
     window._bsLockStatKey = null;
     renderBlacksmith();
   };
-  document.getElementById('vaultRegionFilter').onchange = renderBlacksmith;
-  document.getElementById('vaultSlotFilter').onchange = renderBlacksmith;
-  document.getElementById('vaultSourceFilter').onchange = renderBlacksmith;
+  document.getElementById('vaultRegionFilter').onchange = (e) => { saveSessionEquipFilters({ vRegion: e.target.value || 'all' }); renderBlacksmith(); };
+  document.getElementById('vaultSlotFilter').onchange = (e) => { saveSessionEquipFilters({ vSlot: e.target.value || 'all' }); renderBlacksmith(); };
+  document.getElementById('vaultSourceFilter').onchange = (e) => { saveSessionEquipFilters({ vSource: e.target.value || 'all' }); renderBlacksmith(); };
   document.getElementById('btnAutoEquipSet').onclick = () => {
     const targetUid = window._bsSelectedHeroUid || document.getElementById('gearHeroSelect').value;
     const hero = G.roster.find(h => h.uid === targetUid);
