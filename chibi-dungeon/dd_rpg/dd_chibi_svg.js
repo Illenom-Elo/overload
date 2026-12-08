@@ -54,8 +54,8 @@
   function resolveHeroSprite(hero) {
     if (hero && hero.sprite && typeof hero.sprite === 'string') return hero.sprite;
     const id = (hero && (hero.id || hero.heroId)) || 'gpt_dragon';
-    if (id === 'ds_whale') return 'assets/dd_heroes/4k/ds_whale_v1.webp';
-    return `assets/dd_heroes/4k/${id}.webp`;
+    if (id === 'ds_whale') return '../assets/dd_heroes/4k/ds_whale_v1.webp';
+    return `../assets/dd_heroes/4k/${id}.webp`;
   }
 
   function escapeAttr(s) {

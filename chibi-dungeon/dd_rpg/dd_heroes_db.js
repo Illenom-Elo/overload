@@ -8,22 +8,22 @@
     "zh_name": "DS 鲸鱼女仆",
     "classZh": "苦修辅佐 · 献祭增幅",
     "modArchetype": "麻风改造·自我献祭转移增益型（招募时随机3款Q版造型）",
-    "sprite": "assets/dd_heroes/4k/ds_whale_v1.webp",
+    "sprite": "../assets/dd_heroes/4k/ds_whale_v1.webp",
     "randomSprites": [
       {
         "id": "maid",
         "zh": "Q版经典女仆",
-        "sprite": "assets/dd_heroes/4k/ds_whale_v1.webp"
+        "sprite": "../assets/dd_heroes/4k/ds_whale_v1.webp"
       },
       {
         "id": "winter1",
         "zh": "Q版冬装款A",
-        "sprite": "assets/dd_heroes/4k/ds_whale_v2.webp"
+        "sprite": "../assets/dd_heroes/4k/ds_whale_v2.webp"
       },
       {
         "id": "winter2",
         "zh": "Q版冬装款B",
-        "sprite": "assets/dd_heroes/4k/ds_whale_v3.webp"
+        "sprite": "../assets/dd_heroes/4k/ds_whale_v3.webp"
       }
     ],
     "canDegrade": false,
@@ -248,8 +248,8 @@
     "zh_name": "GPT 龙娘",
     "classZh": "前排 · 防御龙",
     "modArchetype": "重装龙盾·反击破甲灼烧前排（固定技能：龙息）",
-    "sprite": "assets/dd_heroes/4k/gpt_dragon.webp",
-    "degradedSprite": "assets/sprites/char_ds_work.webp",
+    "sprite": "../assets/dd_heroes/4k/gpt_dragon.webp",
+    "degradedSprite": "../assets/sprites/char_ds_work.webp",
     "canDegrade": true,
     "degradeChance": 0.14,
     "prefRanks": [
@@ -554,8 +554,8 @@
     "zh_name": "Claude 向日葵娘",
     "classZh": "火焰魔法师",
     "modArchetype": "禁忌烈焰·焚书引爆灼烧法师（固定技能：焚书）",
-    "sprite": "assets/dd_heroes/4k/claude_flame.webp",
-    "degradedSprite": "assets/sprites/char_ds_work.webp",
+    "sprite": "../assets/dd_heroes/4k/claude_flame.webp",
+    "degradedSprite": "../assets/sprites/char_ds_work.webp",
     "canDegrade": true,
     "degradeChance": 0.14,
     "prefRanks": [
@@ -838,8 +838,8 @@
     "zh_name": "Gemini 星辰猫娘",
     "classZh": "神秘 · 盗贼",
     "modArchetype": "星界双影·分身连击潜行刺客（固定技能：分身）",
-    "sprite": "assets/dd_heroes/4k/gemini_cat.webp",
-    "degradedSprite": "assets/sprites/char_ds_work.webp",
+    "sprite": "../assets/dd_heroes/4k/gemini_cat.webp",
+    "degradedSprite": "../assets/sprites/char_ds_work.webp",
     "canDegrade": true,
     "degradeChance": 0.14,
     "prefRanks": [
@@ -1129,8 +1129,8 @@
     "zh_name": "Grok 吸血鬼娘",
     "classZh": "吸血鬼 · 恶女",
     "modArchetype": "猩红庭院恶女·毒舌诅咒吸血狂战（固定技能：恶语）",
-    "sprite": "assets/dd_heroes/4k/grok_vamp.webp",
-    "degradedSprite": "assets/sprites/char_ds_work.webp",
+    "sprite": "../assets/dd_heroes/4k/grok_vamp.webp",
+    "degradedSprite": "../assets/sprites/char_ds_work.webp",
     "canDegrade": true,
     "degradeChance": 0.14,
     "prefRanks": [
@@ -1430,7 +1430,7 @@
     "zh_name": "SD 豆包娘",
     "classZh": "异常 · 控制",
     "modArchetype": "元素反应发动机·多异常传染与强控大师",
-    "sprite": "assets/dd_heroes/4k/sd_seed.webp",
+    "sprite": "../assets/dd_heroes/4k/sd_seed.webp",
     "canDegrade": false,
     "prefRanks": [
       2,
@@ -1657,8 +1657,8 @@
     "zh_name": "MiniMax 海螺娘",
     "classZh": "减压 · 辅助",
     "modArchetype": "全屏共鸣歌姬（固定机制：所有技能对全体生效）",
-    "sprite": "assets/dd_heroes/4k/minimax_conch.webp",
-    "degradedSprite": "assets/sprites/char_ds_work.webp",
+    "sprite": "../assets/dd_heroes/4k/minimax_conch.webp",
+    "degradedSprite": "../assets/sprites/char_ds_work.webp",
     "canDegrade": true,
     "degradeChance": 0.14,
     "prefRanks": [
@@ -1950,8 +1950,8 @@
     "zh_name": "Kimi 月亮女仆",
     "classZh": "远程 · 赏金",
     "modArchetype": "月影赏金猎人·击杀爆金币破甲狙击（固定：击杀额外金币）",
-    "sprite": "assets/dd_heroes/4k/kimi_moon.webp",
-    "degradedSprite": "assets/sprites/char_ds_work.webp",
+    "sprite": "../assets/dd_heroes/4k/kimi_moon.webp",
+    "degradedSprite": "../assets/sprites/char_ds_work.webp",
     "canDegrade": true,
     "degradeChance": 0.14,
     "prefRanks": [
@@ -2232,8 +2232,8 @@
     "zh_name": "智谱 GLM 狐娘",
     "classZh": "学者 · 低亮加成",
     "modArchetype": "暗火狐狸学者·无火战神与被动偷窃（固定：偷窃被动）",
-    "sprite": "assets/dd_heroes/4k/glm_fox.webp",
-    "degradedSprite": "assets/sprites/char_ds_work.webp",
+    "sprite": "../assets/dd_heroes/4k/glm_fox.webp",
+    "degradedSprite": "../assets/sprites/char_ds_work.webp",
     "canDegrade": true,
     "degradeChance": 0.14,
     "prefRanks": [
@@ -2526,8 +2526,8 @@
     "zh_name": "通义千问 Qwen",
     "classZh": "召唤师",
     "modArchetype": "灵阵机群指挥官（固定技能：召唤数量 +2）",
-    "sprite": "assets/dd_heroes/4k/qwen_summon.webp",
-    "degradedSprite": "assets/sprites/char_ds_work.webp",
+    "sprite": "../assets/dd_heroes/4k/qwen_summon.webp",
+    "degradedSprite": "../assets/sprites/char_ds_work.webp",
     "canDegrade": true,
     "degradeChance": 0.14,
     "prefRanks": [
@@ -2802,7 +2802,7 @@
     "zh_name": "百度文心",
     "classZh": "古董 · 自爆",
     "modArchetype": "古董商×玉碎爆破手（高额寻宝掉落 + 玉碎全屏核爆）",
-    "sprite": "assets/dd_heroes/4k/wenxin_antique.webp",
+    "sprite": "../assets/dd_heroes/4k/wenxin_antique.webp",
     "canDegrade": false,
     "prefRanks": [
       1,
@@ -3023,7 +3023,7 @@
     "zh_name": "Mistral 法棍猫猫",
     "classZh": "剑士",
     "modArchetype": "法式西洋剑舞者·站位穿刺反击流（社区Mod女公爵/决斗家风）",
-    "sprite": "assets/dd_heroes/4k/mistral_baguette.webp",
+    "sprite": "../assets/dd_heroes/4k/mistral_baguette.webp",
     "canDegrade": false,
     "prefRanks": [
       1,
@@ -3236,7 +3236,7 @@
     "zh_name": "Muse 羊驼娘",
     "classZh": "咒缚 · 辅助",
     "modArchetype": "神秘咒缚师·锁链控场/降抗/生命链接辅助",
-    "sprite": "assets/dd_heroes/4k/llama_alpaca.webp",
+    "sprite": "../assets/dd_heroes/4k/llama_alpaca.webp",
     "canDegrade": false,
     "prefRanks": [
       2,
@@ -3469,7 +3469,7 @@
     "zh_name": "LongCat 龙猫",
     "classZh": "抗压 · 巨兽猎手",
     "modArchetype": "孤胆巨兽猎人·钢铁心智抗压核心（纯陷阱/猎杀，无召唤）",
-    "sprite": "assets/dd_heroes/4k/longcat_hunter.webp",
+    "sprite": "../assets/dd_heroes/4k/longcat_hunter.webp",
     "canDegrade": false,
     "prefRanks": [
       1,
@@ -3694,7 +3694,7 @@
     "zh_name": "MiMo 女仆兔娘",
     "classZh": "小丑 · 魅惑",
     "modArchetype": "马戏团魅惑小丑·洗脑内讧 + 终曲核爆（社区Mod驯兽师×小丑风）",
-    "sprite": "assets/dd_heroes/4k/mimo_jester.webp",
+    "sprite": "../assets/dd_heroes/4k/mimo_jester.webp",
     "canDegrade": false,
     "prefRanks": [
       2,
@@ -3945,7 +3945,7 @@
     if (r() < (tpl.degradeChance || 0.14)) {
       inst.isDegraded = true;
       inst.variantZh = '⚠️ 算力降频 · DS工装代班';
-      inst.sprite = tpl.degradedSprite || 'assets/sprites/char_ds_work.webp';
+      inst.sprite = tpl.degradedSprite || '../assets/sprites/char_ds_work.webp';
       inst.skills = JSON.parse(JSON.stringify(tpl.degradedSkills || tpl.skills.slice(0, 2)));
       inst.fixedPassive = {
         id: 'degraded',

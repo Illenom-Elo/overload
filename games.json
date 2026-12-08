@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "games": {
+    "survivor": {
+      "name": "无限超载",
+      "dir": "survivor",
+      "entry": "index.html",
+      "url": "/overload/survivor/",
+      "stagingUrl": "/overload-staging/survivor/",
+      "devPort": 3881,
+      "lane": "a",
+      "lanePort": 9223,
+      "whitelist": ["survivor/index.html"],
+      "budget": {"addsDels": 150, "netAdd": 40, "entryLines": 27200},
+      "artPolicy": {"mode": "4k-webp-img", "maxInlineSvgNode": 20}
+    },
+    "chibi-dungeon": {
+      "name": "Q版暗黑地牢",
+      "dir": "chibi-dungeon",
+      "entry": "index.html",
+      "url": "/overload/chibi-dungeon/",
+      "stagingUrl": "/overload-staging/chibi-dungeon/",
+      "devPort": 3882,
+      "lane": "b",
+      "lanePort": 9224,
+      "whitelist": ["chibi-dungeon/index.html", "chibi-dungeon/dd_rpg/*"],
+      "budget": {"addsDels": 150, "netAdd": 40, "entryLines": 10100},
+      "artPolicy": {"mode": "4k-webp-img", "maxInlineSvgNode": 20}
+    }
+  },
+  "readonly": ["assets/", "baselines/", "tools/", "games.json", "server_telemetry.js", "shared/"],
+  "staging": {"dir": "staging", "url": "/overload-staging/"},
+  "promote": {"cleanRoundsBeforeAutoPromote": 5, "canarySeconds": 30}
+}
