@@ -160,6 +160,7 @@ html, body {
 
 .mobile-actions {
   display: flex; gap: 10px; align-items: flex-end; pointer-events: auto;
+  margin-bottom: 36px;
 }
 .dash-btn {
   width: 64px; height: 64px; border-radius: 50%;
@@ -331,7 +332,7 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   }
   #toastBox .toast { font-size: 9.5px !important; padding: 2px 7px !important; max-width: 100% !important; opacity: 0.82 !important; }
   #toastBox.mob-modal-open { left: 10px !important; right: 10px !important; bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important; }
-  .mobile-actions { flex-direction: column; align-items: flex-end; gap: 3px; }
+  .mobile-actions { flex-direction: column; align-items: flex-end; gap: 3px; margin-bottom: 34px; }
   .pb-stat-grid { grid-template-columns: 1fr !important; }
 }
 /* ==================== 移动端省电挂机中控台专项紧凑排版 ==================== */
@@ -1185,6 +1186,17 @@ html, body {
   background: rgba(20, 24, 50, 0.82);
   box-shadow: none;
 }
+.dash-btn.buffered {
+  border-color: #ffd166;
+  color: #ffe8a3;
+  box-shadow: 0 0 14px rgba(255, 209, 102, 0.52), inset 0 0 8px rgba(255, 209, 102, 0.24);
+}
+@keyframes dashReadyPop {
+  0% { transform: scale(1); box-shadow: 0 0 0 rgba(125, 211, 252, 0); }
+  45% { transform: scale(1.1); box-shadow: 0 0 22px rgba(125, 211, 252, 0.78); }
+  100% { transform: scale(1); }
+}
+.dash-btn.ready-pop { animation: dashReadyPop 0.26s ease-out; }
 
 /* 5. 右侧 PC 实时伤害看板（星夜柔光毛玻璃） */
 #pcDmgPanel {
@@ -19197,9 +19209,27 @@ function drawOffscreenIndicators(zoom) {
 /* ============================================================================
  * 8. 玩家移动、冲刺、主循环与 HUD
  * ============================================================================ */
-function triggerDash() {
+function triggerDash(isBuffered) {
   const p = state.player;
-  if (!p || state.mode !== 'play' || p.dashTimer > 0 || (p.dashHardCd || 0) > 0) return;
+  if (!p || state.mode !== 'play') return;
+  const _remCd = Math.max(p.dashTimer || 0, p.dashHardCd || 0);
+  if (_remCd > 0) {
+    if (isBuffered !== true && _remCd <= 0.50) p._dashBuffer = 0.22;
+    return;
+  }
+  p._dashBuffer = 0;
+  let _dx = 0, _dy = 0;
+  const _ks = state.input && state.input.keys;
+  if (_ks) {
+    if (_ks['KeyW'] || _ks['ArrowUp']) _dy -= 1;
+    if (_ks['KeyS'] || _ks['ArrowDown']) _dy += 1;
+    if (_ks['KeyA'] || _ks['ArrowLeft']) _dx -= 1;
+    if (_ks['KeyD'] || _ks['ArrowRight']) _dx += 1;
+  }
+  if (state.input && state.input.joy && state.input.joy.active) { _dx += state.input.joy.dx; _dy += state.input.joy.dy; }
+  const _dmag = Math.hypot(_dx, _dy);
+  if (_dmag > 0.05) { p._dashDirX = _dx / _dmag; p._dashDirY = _dy / _dmag; p.facing = Math.atan2(p._dashDirY, p._dashDirX); }
+  else { p._dashDirX = Math.cos(p.facing || 0); p._dashDirY = Math.sin(p.facing || 0); }
   playSfx('dash');
   const _dashPenalty = (p.relics.quantumCap ? 1.22 : 1) * (p.relics.stellarEngine ? 1.18 : 1);
   p.dashTimer = p.stats.dashCd * _dashPenalty; p.dashHardCd = 1.00; p.dashActive = 0.18; p.dashSpdBuff = 2.5; if (p.passives.dodgeToCrit) p.dodgeReactBuff = 3.0; p.invuln = Math.max(p.invuln, 0.3); recalcPlayerStats();
@@ -19220,6 +19250,10 @@ function updatePlayer(dt) {
   if (p._shdHitDampT > 0) p._shdHitDampT = Math.max(0, p._shdHitDampT - dt);
   if (p.dashTimer > 0) p.dashTimer = Math.max(0, p.dashTimer - dt * ((p._manaDrainUntil || 0) > state.time ? 0.78 : 1));
   if ((p.dashHardCd || 0) > 0) p.dashHardCd = Math.max(0, p.dashHardCd - dt);
+  if ((p._dashBuffer || 0) > 0) {
+    p._dashBuffer = Math.max(0, p._dashBuffer - dt);
+    if (p.dashTimer <= 0 && (p.dashHardCd || 0) <= 0 && state.mode === 'play') triggerDash(true);
+  }
   if (p.chronoBuff > 0) { p.chronoBuff -= dt; if (p.chronoBuff <= 0) state._statsDirty = true; }
   if (p.dashAsBuff > 0) { p.dashAsBuff -= dt; if (p.dashAsBuff <= 0) state._statsDirty = true; }
   if ((p.dashSpdBuff || 0) > 0) { p.dashSpdBuff = Math.max(0, p.dashSpdBuff - dt); if (p.dashSpdBuff <= 0) state._statsDirty = true; }
@@ -19780,7 +19814,7 @@ function updatePlayer(dt) {
   }
 
   const dashMult = p.dashActive > 0 ? 3.2 : 1;
-  if (p.dashActive > 0) { p.dashActive -= dt; if (mag < 0.05) { mx = Math.cos(p.facing); my = Math.sin(p.facing); } }
+  if (p.dashActive > 0) { p.dashActive -= dt; if (mag < 0.05) { mx = p._dashDirX ?? Math.cos(p.facing); my = p._dashDirY ?? Math.sin(p.facing); } }
   const _clSlow = (p._inChronoLock && p.dashActive <= 0) ? 0.80 : 1;
   p.vx = mx * p.stats.moveSpeed * dashMult * _clSlow; p.vy = my * p.stats.moveSpeed * dashMult * _clSlow;
   const stepDist = Math.sqrt(p.vx * p.vx + p.vy * p.vy) * dt;
@@ -19993,12 +20027,18 @@ function updateHUD() {
   // peakDps/peakDtps 已抽离至 tickCombatMetricsAndQueues() 在主循环无条件更新（含省电模式）
   renderPcDmgPanel();
   const _effDashRem = Math.max(p.dashTimer || 0, p.dashHardCd || 0);
+  const _dashBufOn = _effDashRem > 0 && (p._dashBuffer || 0) > 0 ? 1 : 0;
+  if (_hudVal.dBuf !== _dashBufOn) { _hudVal.dBuf = _dashBufOn; D.dashBtn?.classList.toggle('buffered', !!_dashBufOn); }
   if (_effDashRem > 0) {
-    if (_hudVal.dCd !== 1) { _hudVal.dCd = 1; D.dashBtn?.classList.add('cd'); }
+    if (_hudVal.dCd !== 1) { _hudVal.dCd = 1; D.dashBtn?.classList.add('cd'); D.dashBtn?.classList.remove('ready-pop'); }
     _hudHeight('dH', D.cdFill, (1 - _effDashRem / Math.max(1.0, s.dashCd)) * 100);
-    _hudText('dSub', D.dashSub, `${_effDashRem.toFixed(1)}s`);
+    _hudText('dSub', D.dashSub, _dashBufOn ? '预输入' : `${_effDashRem.toFixed(1)}s`);
   } else {
-    if (_hudVal.dCd !== 0) { _hudVal.dCd = 0; D.dashBtn?.classList.remove('cd'); }
+    if (_hudVal.dCd !== 0) {
+      const _wasCd = _hudVal.dCd === 1;
+      _hudVal.dCd = 0; D.dashBtn?.classList.remove('cd');
+      if (_wasCd && D.dashBtn) { D.dashBtn.classList.remove('ready-pop'); void D.dashBtn.offsetWidth; D.dashBtn.classList.add('ready-pop'); }
+    }
     _hudHeight('dH', D.cdFill, 0);
     _hudText('dSub', D.dashSub, 'SPACE');
   }
@@ -20718,7 +20758,7 @@ const WeaponPreviewEngine = {
       x: -125, y: 0, vx: 0, vy: 0, r: 14,
       facing: 0, facingX: 1, facingY: 0, aimAngle: 0,
       lv: 20, xp: 0, xpNext: 100, hp: 5000, shield: 2000, maxHp: 5000, maxShield: 2000,
-      invuln: 0, dashTimer: 0, dashHardCd: 0, dashActive: 0, dashSpdBuff: 0, skillSpdBuff: 0,
+      invuln: 0, dashTimer: 0, dashHardCd: 0, dashActive: 0, _dashBuffer: 0, _dashDirX: 1, _dashDirY: 0, dashSpdBuff: 0, skillSpdBuff: 0,
       dodgeReactBuff: 0, chronoBuff: 0, standStillStacks: 0, standDecay: 0,
       atkCounter: 0, killFpStacks: 0, triggerCd: { arc: 0, furnace: 0, fpWave: 0 },
       dashAsBuff: 0, enPulseTimer: 0, orbitAngle: 0, dashTrail: [],
@@ -20983,7 +21023,7 @@ function startGame(isResuming = false, opts = {}) {
   state.player = {
     x: 0, y: 0, vx: 0, vy: 0, r: 14, facing: 0,
     lv: 1, xp: 0, xpNext: 60, hp: 280, shield: 165,
-    invuln: 0, dashTimer: 0, dashHardCd: 0, dashActive: 0, dashSpdBuff: 0, skillSpdBuff: 0, dodgeReactBuff: 0, chronoBuff: 0,
+    invuln: 0, dashTimer: 0, dashHardCd: 0, dashActive: 0, _dashBuffer: 0, _dashDirX: 1, _dashDirY: 0, dashSpdBuff: 0, skillSpdBuff: 0, dodgeReactBuff: 0, chronoBuff: 0,
     standStillStacks: 0, standDecay: 0,
     atkCounter: 0, killFpStacks: 0, triggerCd: { arc: 0, furnace: 0, fpWave: 0 }, dashAsBuff: 0, enPulseTimer: 0,
     bonusStats: { fp: 0, ag: 0, en: 0, maxHp: 0, critDmg: 0, dodge: 0, statusDmg: 0, leech: 0, aoePct: 0, dr: 0 },
