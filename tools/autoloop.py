@@ -64,7 +64,7 @@ def build_prompt(gid, g, lane):
     return f"""你是游戏《{g.get('name', gid)}》的制作人。目标：把它打磨成精品成品，而不是等用户提问题。
 
 仓库：https://github.com/Illenom-Elo/overload（公开，默认分支 main）。
-本轮工作分支：lane/{lane}（已从 main 创建）。只允许修改 {', '.join(g.get('files', []))}；禁止改 shared/assets、tools、其他游戏；禁止新增第三方依赖。不要动 main。
+本轮工作分支：lane/{lane}。若远端 lane/{lane} 落后于最新 main，请从最新 main 重建该工作分支并推送（可 force-push，但只限 lane/{lane}）。只允许修改 {', '.join(g.get('files', []))}；禁止改 shared/assets、tools、其他游戏；禁止新增第三方依赖。不要动 main。
 
 每轮你必须自己完成（不要问用户、不要等反馈）：
 1. 克隆/更新仓库，启动本地静态服务，实际打开游戏玩 3–5 分钟（用可用浏览器/计算机工具），收集控制台报错、卡点、手感问题。
@@ -85,6 +85,35 @@ def build_prompt(gid, g, lane):
 
 def git(*args, cwd=ROOT, env=None, timeout=180):
     return sh(["git", *args], cwd=cwd, env=env, timeout=timeout)
+
+
+def deploy_lock():
+    path = os.path.join(RUNS, "deploy.lock")
+    os.makedirs(RUNS, exist_ok=True)
+    for _ in range(180):
+        try:
+            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, str(os.getpid()).encode())
+            return fd, path
+        except FileExistsError:
+            try:
+                if time.time() - os.path.getmtime(path) > 1800:
+                    os.unlink(path)
+                    continue
+            except Exception:
+                pass
+            time.sleep(10)
+    raise TimeoutError("deploy lock timeout")
+
+
+def deploy_unlock(fd, path):
+    try:
+        os.close(fd)
+    finally:
+        try:
+            os.unlink(path)
+        except Exception:
+            pass
 
 
 def push_github():
@@ -141,9 +170,7 @@ def run_round(lane, gid, g, args, round_no):
     run_dir = os.path.join(RUNS, lane, f"r{round_no}-{stamp}")
     os.makedirs(run_dir, exist_ok=True)
 
-    # lane branch = current main, so the agent starts clean
     git("fetch", "origin", "main")
-    git("push", "origin", f"origin/main:refs/heads/lane/{lane}", env=GIT_ENV, timeout=120)
 
     prompt_path = os.path.join(run_dir, "prompt.md")
     with open(prompt_path, "w", encoding="utf-8") as f:
@@ -155,16 +182,18 @@ def run_round(lane, gid, g, args, round_no):
     with open(os.path.join(run_dir, "send.log"), "w", encoding="utf-8") as f:
         f.write(sent.stdout + "\n---STDERR---\n" + sent.stderr)
 
-    result_files = []
-    for base, _, files in os.walk(os.path.join(os.path.expanduser("~"), ".dsh", "overload-loop", "tasks")):
-        for fn in files:
-            if fn == "result.json":
-                result_files.append(os.path.join(base, fn))
-    result_files.sort(key=os.path.getmtime)
-    text = ""
-    if result_files:
+    saved_dir = ""
+    for line in sent.stdout.splitlines():
         try:
-            text = json.load(open(result_files[-1], encoding="utf-8")).get("text", "")
+            obj = json.loads(line)
+            if obj.get("saved"):
+                saved_dir = obj["saved"]
+        except Exception:
+            pass
+    text = ""
+    if saved_dir:
+        try:
+            text = json.load(open(os.path.join(saved_dir, "result.json"), encoding="utf-8")).get("text", "")
         except Exception:
             pass
     with open(os.path.join(run_dir, "reply.txt"), "w", encoding="utf-8") as f:
@@ -187,14 +216,14 @@ def run_round(lane, gid, g, args, round_no):
             wt = os.path.abspath(os.path.join(ROOT, "..", "overload-lanes", lane))
             pp = os.path.join(run_dir, "patch.diff")
             open(pp, "w", encoding="utf-8", newline="\n").write(patch)
-            git("reset", "--hard", f"origin/lane/{lane}", cwd=wt)
+            git("reset", "--hard", "main", cwd=wt)
             chk = git("apply", "--check", "--whitespace=nowarn", pp, cwd=wt)
             if chk.returncode == 0:
                 git("apply", "--whitespace=nowarn", pp, cwd=wt)
                 git("add", "-A", cwd=wt)
                 git("-c", "user.name=zhuoliang", "-c", "user.email=zhuoliang@local",
                     "commit", "-m", f"fix({gid}): autoloop round {round_no} (diff fallback)", cwd=wt)
-                git("push", "origin", f"HEAD:refs/heads/lane/{lane}", cwd=wt, env=GIT_ENV)
+                git("push", "origin", f"HEAD:refs/heads/lane/{lane}", cwd=wt, env=GIT_ENV, timeout=20)
                 out["applied_via_diff"] = True
             else:
                 out.update({"ok": False, "stage": "no_commit_no_patch"})
@@ -215,18 +244,22 @@ def run_round(lane, gid, g, args, round_no):
         return out
 
     if not args.no_deploy:
-        m = git("merge", "--no-ff", f"lane/{lane}", "-m", f"merge lane/{lane}: autoloop round {round_no}")
-        out["merge_rc"] = m.returncode
-        if m.returncode == 0:
-            with open(os.path.join(ROOT, "QUALITY_LOG.md"), "a", encoding="utf-8") as f:
-                f.write(f"\n## {stamp} 自动轮 {round_no} · {gid}\n\n- 提交：`{git('rev-parse', '--short', 'HEAD').stdout.strip()}`（lane/{lane}）\n- {score or 'SCORE 未报告'}\n- 冒烟 {smoke_rc} / 试玩 {play_rc}\n")
-            git("add", "QUALITY_LOG.md")
-            git("-c", "user.name=zhuoliang", "-c", "user.email=zhuoliang@local",
-                "commit", "-m", f"docs(quality): autoloop round {round_no} for {gid}")
-            git("push", "gitee", "main", env=GIT_ENV, timeout=180)
-            push_github()
-            mir = mirror()
-            out["mirror"] = mir.stdout.strip()[-80:]
+        fd, lp = deploy_lock()
+        try:
+            m = git("merge", "--no-ff", f"lane/{lane}", "-m", f"merge lane/{lane}: autoloop round {round_no}")
+            out["merge_rc"] = m.returncode
+            if m.returncode == 0:
+                with open(os.path.join(ROOT, "QUALITY_LOG.md"), "a", encoding="utf-8") as f:
+                    f.write(f"\n## {stamp} 自动轮 {round_no} · {gid}\n\n- 提交：`{git('rev-parse', '--short', 'HEAD').stdout.strip()}`（lane/{lane}）\n- {score or 'SCORE 未报告'}\n- 冒烟 {smoke_rc} / 试玩 {play_rc}\n")
+                git("add", "QUALITY_LOG.md")
+                git("-c", "user.name=zhuoliang", "-c", "user.email=zhuoliang@local",
+                    "commit", "-m", f"docs(quality): autoloop round {round_no} for {gid}")
+                git("push", "gitee", "main", env=GIT_ENV, timeout=180)
+                push_github()
+                mir = mirror()
+                out["mirror"] = mir.stdout.strip()[-80:]
+        finally:
+            deploy_unlock(fd, lp)
     out["ok"] = True
     return out
 
