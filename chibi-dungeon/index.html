@@ -678,22 +678,21 @@
   /* Spotlight Dimming: dim non-participating units during an attack clash */
   #stageFloor.dd-clash-active .dd-unit:not(.clash-attacker):not(.clash-target) {
     opacity: 0.34;
-    filter: brightness(0.44) saturate(0.65);
     transform: scale(0.94);
-    transition: opacity 0.14s ease, filter 0.14s ease, transform 0.18s ease;
+    transition: opacity 0.14s ease, transform 0.18s ease;
   }
   #stageFloor.dd-clash-active .dd-unit.clash-attacker { z-index: 48 !important; }
   #stageFloor.dd-clash-active .dd-unit.clash-target { z-index: 45 !important; }
 
   /* DD Signature Action Timing: quick wind-up -> snap lunge/pose -> comic Hit-Stop hold -> crisp return */
-  .dd-unit.act-rush-hero  { z-index: 48 !important; animation: ddRushHero calc(0.62s / var(--anim-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards !important; }
-  .dd-unit.act-rush-enemy { z-index: 48 !important; animation: ddRushEnemy calc(0.62s / var(--anim-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards !important; }
+  .dd-unit.act-rush-hero  { z-index: 48 !important; will-change: transform; animation: ddRushHero calc(0.62s / var(--anim-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards !important; }
+  .dd-unit.act-rush-enemy { z-index: 48 !important; will-change: transform; animation: ddRushEnemy calc(0.62s / var(--anim-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards !important; }
   @keyframes ddRushHero {
     0%   { transform: translateX(0) scale(1) rotate(0deg); }
     13%  { transform: translateX(-16px) scale(0.95, 1.04) rotate(-5deg); }
-    24%  { transform: translateX(92px) translateY(-6px) scale(1.22, 1.14) rotate(4.5deg); filter: contrast(1.14) drop-shadow(-8px 10px 14px rgba(0,0,0,0.88)); }
-    74%  { transform: translateX(104px) translateY(-4px) scale(1.24, 1.16) rotate(5deg); filter: contrast(1.10) drop-shadow(-6px 10px 14px rgba(0,0,0,0.85)); }
-    100% { transform: translateX(0) scale(1) rotate(0deg); filter: none; }
+    24%  { transform: translateX(92px) translateY(-6px) scale(1.22, 1.14) rotate(4.5deg); }
+    74%  { transform: translateX(104px) translateY(-4px) scale(1.24, 1.16) rotate(5deg); }
+    100% { transform: translateX(0) scale(1) rotate(0deg); }
   }
   @keyframes ddRushEnemy {
     0%   { transform: translateX(0) scale(1) rotate(0deg); }
@@ -8548,6 +8547,9 @@
           }
         }
         const activeStatuses = collectUnitStatuses(u);
+        const stSig = (isEn() ? '1' : '0') + '|' + activeStatuses.map(s => `${s.vfx}:${s.cnt}:${s.mode}:${s.tone}`).join(',');
+        if (el.dataset.stSig === stSig) return;
+        el.dataset.stSig = stSig;
         const stBox = el.querySelector('.unit-statuses');
         if (stBox) {
           const vis = activeStatuses.slice(0, 4);
@@ -9267,7 +9269,11 @@
     document.getElementById('cPaneSupplies').querySelectorAll('[data-sup]').forEach(el => { el.onclick = () => useSupply(el.dataset.sup); });
     document.getElementById('cPaneLoot').innerHTML = [`<div>🪙 <b style="color:var(--gold-hi)">+${exp.lootGold}G</b></div>`]
       .concat(exp.lootItems.map(id => { const it = DD_EQUIP_BY_ID[id]; return it ? `<div>🎁 <b>${escapeHtml(it.name)}</b> (${escapeHtml(it.setZh || '')})</div>` : ''; })).join('');
-    document.getElementById('cPaneLog').innerHTML = exp.log.slice(-40).reverse().map(l => {
+    const logEl = document.getElementById('cPaneLog');
+    const logSig = exp.log.length + ':' + (exp.log[exp.log.length - 1] || '');
+    if (logEl.dataset.logSig === logSig) return;
+    logEl.dataset.logSig = logSig;
+    logEl.innerHTML = exp.log.slice(-40).reverse().map(l => {
       const s = String(l || '');
       const cls = /反应|暴击|CRIT|美德|Reaction|Virtue/i.test(s) ? 'log-rx'
         : (/治疗|回复|减压|净化|援护|护盾|Heal|Restore|Stress\s*-|Purify|Guard|Shield/i.test(s) ? 'log-heal'
