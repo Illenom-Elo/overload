@@ -19820,13 +19820,11 @@ function gameLoop(ts) {
   const rawDt = Math.min(0.05, realDt);
   state.lastTs = ts;
   try {
-    // 弹窗状态防卡死守卫（250ms 节流，避免 modal 下每帧 querySelectorAll）
-    if (state.mode === 'modal' && (!state._modalGuardTs || ts - state._modalGuardTs > 250)) {
+    // 弹窗/暂停状态防卡死守卫（250ms 节流，避免 modal/paused 下无弹窗时卡死）
+    if ((state.mode === 'modal' || state.mode === 'paused') && (!state._modalGuardTs || ts - state._modalGuardTs > 250)) {
       state._modalGuardTs = ts;
       if (document.querySelectorAll('.overlay.show:not(#ecoOverlay), #lootModal.show').length === 0) {
-        if (state.pendingLevelUps > 0) { state.pendingLevelUps--; openLevelUpModal(); }
-        else if (state.lootQueue.length > 0) openNextLoot();
-        else state.mode = 'play';
+        resumeNextPendingModal();
       }
     }
     if (state.mode === 'play' && document.getElementById('pauseOverlay')?.classList.contains('show')) state.mode = 'paused';
@@ -21461,13 +21459,20 @@ function resumeNextPendingModal() {
   else if (state.pendingLevelUps > 0) { state.pendingLevelUps--; openLevelUpModal(); }
   else if (state.lootQueue.length > 0) openNextLoot();
   else if ((state.pendingRelicPicks || 0) > 0) { state.pendingRelicPicks--; openRelicSelectModal(); }
-  else state.mode = 'play';
+  else {
+    state.mode = 'play';
+    state.hitstop = 0;
+    state.lastTs = performance.now();
+    state._justResumedFromHidden = true;
+    if (!state.rafId) state.rafId = requestAnimationFrame(gameLoop);
+  }
 }
 
 function closeLevelModal() {
-  document.getElementById('levelOverlay').classList.remove('show');
-  recalcPlayerStats(); renderWeaponBar();
-  resumeNextPendingModal();
+  clearLvAutoTimer();
+  document.getElementById('levelOverlay')?.classList.remove('show');
+  document.getElementById('pauseOverlay')?.classList.remove('show');
+  try { recalcPlayerStats(); renderWeaponBar(); } finally { resumeNextPendingModal(); }
 }
 
 function isRelicEligible(p, r) {
