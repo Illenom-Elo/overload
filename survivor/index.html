@@ -1525,10 +1525,14 @@ body.ui-compact .combo-prev-full{display:none !important;}
 .pause-wfx-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:7px;background:rgba(10,18,36,0.85);border:1px solid rgba(125,211,252,0.28);font-size:11px;cursor:pointer;color:#dbeafe;}
 .pause-wfx-chip:hover,.pause-wfx-chip.active{border-color:#ffd56b;background:rgba(32,48,82,0.95);}
 #pauseWfxStage{margin-top:6px;}
+#lowHpVignette{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;box-shadow:inset 0 0 64px 18px rgba(255,34,78,0.68),inset 0 0 0 3px rgba(255,68,108,0.72);transition:opacity .2s ease;}
+#lowHpVignette.active{opacity:1;animation:lowHpPulse 1.15s ease-in-out infinite;}
+@keyframes lowHpPulse{0%,100%{opacity:0.45;box-shadow:inset 0 0 48px 12px rgba(255,34,78,0.52),inset 0 0 0 2px rgba(255,68,108,0.55);}50%{opacity:0.95;box-shadow:inset 0 0 84px 24px rgba(255,24,68,0.82),inset 0 0 0 4px rgba(255,82,118,0.88);}}
 </style>
 </head>
 <body>
 <canvas id="gameCanvas"></canvas>
+<div id="lowHpVignette" aria-hidden="true"></div>
 
 <!-- HUD -->
 <div id="hud" style="display:none;">
@@ -19574,13 +19578,16 @@ function updateHUD() {
       modPill: document.getElementById('enemyModPill'), fuseBtn: document.getElementById('btnFuseHud'),
       bWrap: document.getElementById('bossBarWrap'), bossName: document.getElementById('bossName'), bossTimer: document.getElementById('bossTimer'),
       bossPhase: document.getElementById('bossPhase'), bossFill: document.getElementById('bossFill'), bossShieldFill: document.getElementById('bossShieldFill'), bossAdapt: document.getElementById('bossAdaptTag'),
-      dashBtn: document.getElementById('btnDash'), cdFill: document.getElementById('dashCdFill'), dashSub: document.getElementById('dashSub')
+      dashBtn: document.getElementById('btnDash'), cdFill: document.getElementById('dashCdFill'), dashSub: document.getElementById('dashSub'),
+      lowHpVig: document.getElementById('lowHpVignette')
     };
   }
   const D = _hudDom, p = state.player, s = p.stats;
   if (typeof N1Guide !== 'undefined') N1Guide.tick();
   _hudWidth('hpW', D.hpFill, clamp(p.hp / Math.max(1, s.maxHp) * 100, 0, 100));
   _hudWidth('shW', D.shFill, s.maxShield > 0 ? clamp(p.shield / s.maxShield * 100, 0, 100) : 0);
+  const _lowHpOn = state.mode === 'play' && state.settings?.lowHpWarn !== false && !p.relics?.glassCannon && s.maxHp > 0 && p.hp > 0 && (p.hp / s.maxHp) < 0.30;
+  if (D.lowHpVig && _hudVal.lowHp !== _lowHpOn) { _hudVal.lowHp = _lowHpOn; D.lowHpVig.classList.toggle('active', _lowHpOn); }
   const _fHp = v => fmtNum(Math.ceil(v));
   const _hpStr = (W <= 560 && p.shield > 0) ? `${_fHp(p.hp)}/${_fHp(s.maxHp)} +${_fHp(p.shield)}` : (`HP ${_fHp(p.hp)}/${_fHp(s.maxHp)}` + (p.shield > 0 ? ` (+${_fHp(p.shield)})` : ''));
   _hudText('hpT', D.hpTxt, _hpStr);
@@ -23424,6 +23431,7 @@ function renderPauseBuildPanel() {
           <div style="font-size:10.5px;color:#9ec5e8;font-weight:700;margin-bottom:4px;">💾 系统与存档</div>
           <div style="display:flex;gap:4px;flex-wrap:wrap;">
             <button class="pill-opt ps-tac ${state.settings.tacticalClarity ? 'active' : ''}">竞技降噪:${state.settings.tacticalClarity ? '开' : '关'}</button>
+            <button class="pill-opt ps-lowhp ${state.settings.lowHpWarn !== false ? 'active' : ''}">低血警示:${state.settings.lowHpWarn !== false ? '开' : '关'}</button>
             <button class="pill-opt ps-sfx ${state.settings.sfxOn !== false ? 'active' : ''}">合成音效:${state.settings.sfxOn !== false ? '开' : '关'}</button>
             <button class="pill-opt ps-tel ${state.settings.telemetryOn !== false ? 'active' : ''}">数据回传:${state.settings.telemetryOn !== false ? '开' : '关'}</button>
             <button class="pill-opt ps-cloud" style="border-color:rgba(125,211,252,0.55);color:#7dd3fc;">☁ 云存档/换机</button>
@@ -23463,6 +23471,7 @@ function renderPauseBuildPanel() {
   document.querySelectorAll('.ps-autora').forEach(b => { b.onclick = () => { state.settings.autoRealmAscend = !state.settings.autoRealmAscend; saveSettings(); renderPauseBuildPanel(); }; });
   document.querySelectorAll('.ps-autoeqv').forEach(b => { b.onclick = () => { state.settings.autoEquipVault = !state.settings.autoEquipVault; saveSettings(); renderPauseBuildPanel(); }; });
   document.querySelectorAll('.ps-tac').forEach(b => { b.onclick = () => { state.settings.tacticalClarity = !state.settings.tacticalClarity; saveSettings(); renderPauseBuildPanel(); }; });
+  document.querySelectorAll('.ps-lowhp').forEach(b => { b.onclick = () => { state.settings.lowHpWarn = state.settings.lowHpWarn === false ? true : false; saveSettings(); if (state.settings.lowHpWarn === false) { _hudVal.lowHp = false; document.getElementById('lowHpVignette')?.classList.remove('active'); } renderPauseBuildPanel(); }; });
   document.querySelectorAll('.ps-bcode-exp').forEach(b => { b.onclick = () => {
     const s = state.settings || {};
     const pack = { v: 2, pw: s.plannedWeapons||[], bw: s.bannedWeapons||[], pp: s.plannedPassives||[], bp: s.bannedPassives||[], pr: s.plannedRelics||[], br: s.bannedRelics||[], pwc: s.plannedWCombos||[], ppc: s.plannedPCombos||[], prc: s.plannedRCombos||[], evo: s.weaponEvoPresets||{}, fbr: s.fusionBranchPresets||{}, ks: s.keepSetIds||[], ku: s.keepUniqueIds||[], fs: s.fusionSetPresets||[], mt: s.mythicTargetPresets||{}, ma: s.mythicWantedAffixes||[], opt: { pon: !!s.autoPrepOpts?.plannedOnlyNew, ainf: !!s.autoPrepOpts?.autoInfuse, asm: s.autoSwapBetterMythic !== false, bp: s.autoBranchPref||'dmg', bc: s.bannedCurses||[], apr: s.autoPickRelic||'planned' } };
@@ -25546,6 +25555,7 @@ function endGame(isVictory = false) {
     <div style="font-size:13px;color:#b8cceb;line-height:1.45;margin-top:4px;">临终受击记录：${_dLog.map(x => `${x.source}(-${fmtNum(x.dmg)})`).join(' → ') || '无'}</div>
     <div style="font-size:13px;color:var(--amber);line-height:1.45;margin-top:4px;">战术复盘建议：${advice}</div>
   </div>`;
+  document.getElementById('lowHpVignette')?.classList.remove('active');
   document.getElementById('overBody').innerHTML = deathHtml + dmgHtml + buildMini;
   document.getElementById('overOverlay').classList.add('show');
   const _wasEcoOnEnd = !!state.ecoMode;
