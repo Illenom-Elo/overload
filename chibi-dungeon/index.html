@@ -5497,7 +5497,7 @@
 
   function showHamlet(subTab) {
     clearStageCalloutLayer();
-    resetDungeonRuntimeTimers();
+    resetDungeonRuntimeTimers(); if (!G.exp || !G.exp.map) renderDungeonGridMap();
     document.getElementById('dungeonView').classList.add('hidden');
     document.getElementById('hamletView').classList.remove('hidden');
     document.getElementById('tabResumeDungeon').classList.toggle('hidden', !G.exp);
@@ -9359,7 +9359,9 @@
   }
 
   function renderDungeonGridMap() {
-    const exp = G.exp; if (!exp) return;
+    const svg = document.getElementById('dungeonMapSvg'), fsvg = document.getElementById('fullMapSvg'), fm = document.getElementById('fullMapModal');
+    const exp = G.exp;
+    if (!exp || !exp.map) { if (svg) { svg.innerHTML = ''; delete svg.dataset.mapKey; } if (fsvg) fsvg.innerHTML = ''; ['corridorTrackBar','mapLocationLabel','mapProgressLabel'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = ''; }); return; }
     const map = exp.map;
     const fl = exp.floor || 1, tot = exp.totalFloors || 3;
     const inBossFight = combat && combat.status === 'ongoing' && combat._encType === 'boss';
@@ -9368,10 +9370,10 @@
       : (map.inRoom ? `F${fl}/${tot} · ${roomLabel(map.rooms[map.roomId])}` : `F${fl}/${tot} · 走廊 ${map.tileIdx + 1}/4`);
     updateTorchVignette(exp.torch);
     document.getElementById('mapProgressLabel').textContent = `${map.rooms.filter(r => r.visited).length}/${map.rooms.length}`;
-    const svg = document.getElementById('dungeonMapSvg');
-    svg.setAttribute('viewBox', '0 0 360 150');
+    svg.setAttribute('viewBox', '0 0 360 150'); svg.dataset.mapKey = `${exp.regionId || ''}:${fl}:${map.inRoom ? 'r' + map.roomId : 'c' + map.corridorId + ':' + map.tileIdx}`;
     svg.innerHTML = buildDungeonSvgMarkup(map, 360, 150, false);
     svg.querySelectorAll('[data-map-room]').forEach(g => { g.onclick = () => enterCorridorTo(Number(g.getAttribute('data-map-room'))); });
+    if (fm && !fm.classList.contains('hidden')) renderFullMapModal(); else if (fsvg) fsvg.innerHTML = '';
     const inB = Boolean(combat || animBusy || window._pendingCombatStart);
     document.getElementById('btnWalkBack').disabled = inB;
     document.getElementById('btnWalkFwd').disabled = inB;
@@ -9487,8 +9489,9 @@
     if (_persistTimer) { clearTimeout(_persistTimer); _persistTimer = null; }
     resetDungeonRuntimeTimers(); G = loadSave(); combat = null;
     if (typeof registerCraftedItems === 'function') registerCraftedItems(G.craftedItems || []);
-    window._bsSelectedHeroUid = null; window._bsLockStatKey = null; eqSelectedHeroUid = null;
-    if (window._pdDemoSingleTimer) { clearTimeout(window._pdDemoSingleTimer); window._pdDemoSingleTimer = null; } applyModSettingsToRuntime(); applyLanguageUI(); showHamlet('secStagecoach');
+    window._bsSelectedHeroUid = null; window._bsLockStatKey = null; eqSelectedHeroUid = null; bgScrollPx = 0; const _fmImp = document.getElementById('fullMapModal'); if (_fmImp) _fmImp.classList.add('hidden');
+    if (window._pdDemoSingleTimer) { clearTimeout(window._pdDemoSingleTimer); window._pdDemoSingleTimer = null; } applyModSettingsToRuntime(); applyLanguageUI();
+    if (G.exp && G.exp.map) showDungeon(); else { renderDungeonGridMap(); showHamlet('secStagecoach'); }
     return { ok: true, msg: `✅ 防 SL 密钥验证通过！存档已安全转移至本机（序号 #${parsed.saveSeq}）。` };
   }
   window.__DD_VALIDATE_IMPORT__ = validateAndImportSaveObject;
@@ -9536,7 +9539,7 @@
         G = loadSave(); combat = null;
         window._bsSelectedHeroUid = null; window._bsLockStatKey = null; eqSelectedHeroUid = null;
         if (typeof DD_EQUIP_BY_ID === 'object') { Object.keys(DD_EQUIP_BY_ID).forEach(k => { if (DD_EQUIP_BY_ID[k] && DD_EQUIP_BY_ID[k].isCrafted) delete DD_EQUIP_BY_ID[k]; }); }
-        applyModSettingsToRuntime(); applyLanguageUI(); showHamlet('secStagecoach');
+        bgScrollPx = 0; const _fmRst = document.getElementById('fullMapModal'); if (_fmRst) _fmRst.classList.add('hidden'); applyModSettingsToRuntime(); applyLanguageUI(); renderDungeonGridMap(); showHamlet('secStagecoach');
         showBanner('🔄 已开启全新铁人周目！');
       }
     );
