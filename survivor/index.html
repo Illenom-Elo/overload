@@ -25061,6 +25061,12 @@ function refreshResumeBtn() {
     btn.style.display = 'none';
   }
 }
+function calcUtcAwaySec(fromTs, nowMs = Date.now(), maxSec = 1800) {
+  const startMs = typeof fromTs === 'number' ? fromTs : (typeof fromTs === 'string' ? Date.parse(fromTs) : NaN);
+  const endMs = Number(nowMs);
+  if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs) return 0;
+  return Math.min(maxSec, (endMs - startMs) / 1000);
+}
 function resumeSavedRun() {
   const snap = loadRunSnapshot();
   if (!snap) return toast('未找到可恢复的进度', '#ff6b98');
@@ -25234,7 +25240,18 @@ function resumeSavedRun() {
   }
   rebuildOilCache();
   repairMissingFusionBranches(true);
-  toast(`▶ 已恢复至第 ${state.stage} 关（Lv.${p.lv} · ¥${state.gold}）！`, '#6ef3c5');
+  const _offSec = (!state.bossSpawned && !state.bossDefeated && snap.savedAt) ? calcUtcAwaySec(snap.savedAt, Date.now(), 1800) : 0;
+  if (_offSec >= 30) {
+    const _offGold = Math.round(_offSec * (4 + state.stage * 1.8) * (state.stageMods?.goldMult || 1));
+    const _offXp = Math.round(_offSec * (18 + state.stage * 9) * (state.stageMods?.xpMult || 1));
+    state.gold += _offGold;
+    gainXp(_offXp);
+    updateHUD();
+    pushAutoLog(`离线收益结算 ${Math.round(_offSec)}s：+¥${_offGold} · +${_offXp} XP`, '#6ef3c5');
+    toast(`▶ 已恢复至第 ${state.stage} 关 · 离线收益(${Math.round(_offSec)}s) +¥${_offGold}！`, '#6ef3c5');
+  } else {
+    toast(`▶ 已恢复至第 ${state.stage} 关（Lv.${p.lv} · ¥${state.gold}）！`, '#6ef3c5');
+  }
 }
 
 function getRunShareData() {
@@ -25930,12 +25947,11 @@ document.addEventListener('visibilitychange', () => {
     if (state.mode === 'play' && !state.ecoMode) togglePause();
     saveRunState();
   } else {
-    const _awayMs = state._hiddenAt ? (Date.now() - state._hiddenAt) : 0;
+    const awaySec = calcUtcAwaySec(state._hiddenAt, Date.now(), 1800);
     state._hiddenAt = 0;
     state._justResumedFromHidden = true;
     state.lastTs = performance.now();
-    if (_awayMs > 0 && state.mode === 'play' && state.player) {
-    const awaySec = Math.min(1800, Math.max(0, _awayMs / 1000));
+    if (awaySec > 0 && state.mode === 'play' && state.player) {
     if (awaySec >= 5) {
       // 后台追帧：先安全跑 120 步真实模拟（6s 逻辑），超出部分按当前推关效率平滑折算进度与收益
       const simSteps = Math.min(120, Math.floor(awaySec * Math.min(2, state.gameSpeed || 1) / 0.05));
