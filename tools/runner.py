@@ -257,7 +257,7 @@ def main() -> int:
 - 禁止改动：assets/、baselines/、tools/、games.json、server_telemetry.js、shared/、其他游戏目录
 - 预算：adds+dels ≤ {cfg['budget']['addsDels']}，adds-dels ≤ {cfg['budget']['netAdd']}，入口文件 ≤ {cfg['budget']['entryLines']} 行
 - 若在沙箱中使用仓库副本：先 `git fetch origin` 并 `git reset --hard {base_sha}`，确保工作区等于 BASE；补丁必须能对该基线 `git apply --check` 通过。
-- 补丁必须完整、逐行原样输出，严禁省略/合并/截断任何行（包括上下文行）。
+- 补丁必须完整、逐行原样输出，严禁省略/合并/截断任何行；每个 hunk 除改动行外须保留前后各 3 行上下文，@@ 行数必须准确。
 - 只输出 diff --git 补丁与根因说明；不要提交、不要 push、不要改 main。
 """
             prompt_path = os.path.join(outdir, "prompt.txt")
@@ -306,12 +306,20 @@ def main() -> int:
             return 1
 
         summary["stage"] = "patch_apply"
-        rc, out, err = run(["git", "apply", "--recount", "--check", patch], cwd=wt, timeout=120)
+        apply_opts = ["--recount"]
+        rc, out, err = run(["git", "apply"] + apply_opts + ["--check", patch], cwd=wt, timeout=120)
         if rc != 0:
-            summary.update(stage="patch_apply_failed", message=f"apply --check failed: {err.strip()[:300]}")
-            emit(summary)
-            return 1
-        rc, out, err = run(["git", "apply", "--recount", patch], cwd=wt, timeout=120)
+            relaxed = ["--recount", "-C1"]
+            rc2, _, err2 = run(["git", "apply"] + relaxed + ["--check", patch], cwd=wt, timeout=120)
+            if rc2 == 0:
+                apply_opts = relaxed
+                summary["patch_relaxed"] = "C1 context, hunks lack trailing context"
+            else:
+                summary.update(stage="patch_apply_failed",
+                               message=f"apply --check failed: {err.strip()[:200]} | C1: {err2.strip()[:200]}")
+                emit(summary)
+                return 1
+        rc, out, err = run(["git", "apply"] + apply_opts + [patch], cwd=wt, timeout=120)
         if rc != 0:
             summary.update(stage="patch_apply_failed", message=f"apply failed: {err.strip()[:300]}")
             emit(summary)
