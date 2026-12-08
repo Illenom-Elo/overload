@@ -3661,7 +3661,7 @@
       actingNow: '当前行动',
       moveFwd: '前进',
       moveBack: '后退',
-      tapTargetHint: '👆 点击上方高亮目标释放',
+      tapTargetHint: '👆 请先选目标（点击上方高亮目标释放）',
       turnPrompt: nm => `⚡ 轮到 ${nm}！点选技能再点上方高亮目标`,
       waitEnemy: '敌方行动结算中…',
       explorePrompt: nm => `查看：${nm}（可点补给疗伤，或切至地图走格子）`,
@@ -3731,7 +3731,7 @@
       actingNow: 'Active Turn',
       moveFwd: 'Fwd',
       moveBack: 'Back',
-      tapTargetHint: '👆 Tap highlighted target above',
+      tapTargetHint: '👆 Select a highlighted target first',
       turnPrompt: nm => `⚡ ${nm}'s turn! Pick a skill, then tap a glowing target.`,
       waitEnemy: 'Resolving enemy turn…',
       explorePrompt: nm => `Inspecting ${nm}. Use supplies or switch to Map to walk tiles.`,
@@ -8622,6 +8622,13 @@
           executeSingleStepAnimated({ action: 'skill', skill: selSkill, targetUid: uid }, () => runUntilHeroTurnAnimated());
           return;
         }
+        if (combat && combat.status === 'ongoing' && activeActor && selSkill && !animBusy) {
+          const msg = isEn() ? 'Invalid target — select a highlighted target first' : '该目标不在射程内，请先选上方高亮合法目标';
+          const descEl = document.getElementById('hudSkillDesc');
+          if (descEl) descEl.innerHTML = `<span><b style="color:var(--gold-hi)">${selSkill.name}</b>: ${selSkill.desc}</span><span style="color:#ff99ac;white-space:nowrap">⚠️ ${msg}</span>`;
+          showBanner(`⚠️ ${msg}`, true);
+          return;
+        }
         const eObj = combat && combat.enemies.find(x => x.uid === uid);
         if (eObj && !eObj.isCorpse) openUnitDetailModal(eObj);
       };
@@ -9144,11 +9151,19 @@
     }).join('');
 
     const canAct = Boolean(activeActor && activeActor.uid === h.uid && combat.status === 'ongoing' && !animBusy);
+    const hasValidTarget = (sk) => {
+      if (!combat || combat.status !== 'ongoing') return true;
+      const sup = sk.type === 'heal' || sk.type === 'buff' || sk.targetScope === 'self' || sk.targetScope === 'ally' || sk.targetScope === 'all_allies';
+      if (sup) return combat.heroes.some(u => !u.dead && (sk.targetScope !== 'self' || u.uid === h.uid));
+      if (sk.targetScope === 'all') return combat.enemies.some(u => !u.dead);
+      const ranks = sk.targetScope === 'front2' ? [1, 2] : (sk.targetScope === 'back2' ? [3, 4] : sk.targetRanks);
+      return combat.enemies.some(u => !u.dead && DDCombat.unitCoversAnyRank(u, ranks));
+    };
     const row = document.getElementById('hudSkillRow');
     row.innerHTML = h.skills.map(sk => {
       const cd = (h.cooldowns && h.cooldowns[sk.id]) || 0;
       const inRank = !combat || DDCombat.unitCoversAnyRank(h, sk.fromRanks);
-      const usable = canAct && inRank && cd <= 0;
+      const usable = canAct && inRank && cd <= 0 && hasValidTarget(sk);
       const isSup = sk.type === 'heal' || sk.type === 'buff' || sk.targetScope === 'self' || sk.targetScope === 'ally' || sk.targetScope === 'all_allies';
       const ico = (sk.element && SKILL_ELEMENT_ICON[sk.element]) || (isSup ? '🛡️' : '⚔️');
       const dmgStr = (sk.dmgMax > 0) ? `${sk.dmgMin}-${sk.dmgMax}` : (isSup ? '辅助' : '控制');
@@ -9182,11 +9197,14 @@
         if (!sk) return;
         const cd = (h.cooldowns && h.cooldowns[sk.id]) || 0;
         const inRank = !combat || DDCombat.unitCoversAnyRank(h, sk.fromRanks);
+        const hasTarget = hasValidTarget(sk);
         if (btn.dataset.usable !== '1') {
           let reason = isEn() ? 'Not in active combat turn' : '当前不在该英雄的战斗行动回合';
           if (canAct && cd > 0) reason = isEn() ? `Cooldown: ${cd}T left` : `技能冷却中（剩余 ${cd} 回合）`;
           else if (canAct && !inRank) reason = isEn() ? `Requires rank ${sk.fromRanks.join('/')}` : `站位不符（需站位 ${(sk.fromRanks || []).join('/')} 号位）`;
+          else if (canAct && !hasTarget) reason = isEn() ? 'No valid target in range — select another skill' : '当前射程内无合法目标，请先选有效目标或切换技能';
           descEl.innerHTML = `<span><b style="color:var(--gold-hi)">${sk.name}</b>: ${sk.desc}</span><span style="color:#ff99ac;white-space:nowrap">⚠️ ${reason}</span>`;
+          showBanner(`⚠️ ${reason}`, true);
           return;
         }
         const isInstantScope = (sk.targetScope === 'self' || sk.targetScope === 'all_allies' || sk.targetScope === 'all' || sk.targetScope === 'front2' || sk.targetScope === 'back2');
@@ -9200,9 +9218,14 @@
             armedAoeSkillId = sk.id;
             renderDungeonAll();
           }
+        } else if (selectedSkillId === sk.id) {
+          armedAoeSkillId = null;
+          const hint = isEn() ? 'Select a highlighted target first' : '请先选目标，再点击上方高亮单位释放';
+          descEl.innerHTML = `<span><b style="color:var(--gold-hi)">${sk.name}</b>: ${sk.desc}</span><span style="color:#ff99ac;white-space:nowrap">⚠️ ${hint}</span>`;
+          showBanner(`👆 ${hint}`, false);
         } else {
           armedAoeSkillId = null;
-          selectedSkillId = (selectedSkillId === sk.id) ? null : sk.id;
+          selectedSkillId = sk.id;
           renderDungeonAll();
         }
       };
