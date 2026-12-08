@@ -7446,7 +7446,7 @@
 
   function executeSingleStepAnimated(manualDecision, doneCb) {
     if (!combat || combat.status !== 'ongoing' || animBusy) { if (doneCb) doneCb(); return; }
-    animBusy = true;
+    animBusy = true; if (window._ddWalkRaf) { cancelAnimationFrame(window._ddWalkRaf); window._ddWalkRaf = 0; }
     if (window._animWatchdog) { clearTimeout(window._animWatchdog); window._animWatchdog = null; }
     window._animWatchdog = scheduleSafe(() => {
       if (!animBusy) return;
@@ -8309,7 +8309,7 @@
   }
 
   function useSupply(supId, targetUid) {
-    if (!G.exp || (G.exp.supplies[supId] || 0) <= 0) return;
+    if (!G.exp || animBusy || (combat && combat.status !== 'ongoing') || (G.exp.supplies[supId] || 0) <= 0) return;
     const exp = G.exp;
     const pickUid = targetUid || inspectHeroUid;
     const hero = combat
@@ -8612,6 +8612,8 @@
         <div class="prop-actions"><button class="q-btn q-btn-gold" id="btnCloseVictory">${isBoss ? (isEn() ? '🏰 Return' : '🏰 凯旋回城') : (isEn() ? '➡ Continue' : '➡ 继续探索')}</button></div>
       </div></div>`;
       document.getElementById('btnCloseVictory').onclick = () => {
+        if (animBusy) return;
+        if (window._ddWalkRaf) { cancelAnimationFrame(window._ddWalkRaf); window._ddWalkRaf = 0; }
         if (combat && !combat._settled) handleCombatFinished();
         if (isBoss) { G.exp = null; combat = null; persist(); showHamlet('secStagecoach'); }
         else { combat = null; setMobileHudCol('hudRightCol'); renderDungeonAll(); }
@@ -9370,7 +9372,7 @@
     svg.setAttribute('viewBox', '0 0 360 150');
     svg.innerHTML = buildDungeonSvgMarkup(map, 360, 150, false);
     svg.querySelectorAll('[data-map-room]').forEach(g => { g.onclick = () => enterCorridorTo(Number(g.getAttribute('data-map-room'))); });
-    const inB = Boolean(combat && combat.status === 'ongoing');
+    const inB = Boolean(combat || animBusy || window._pendingCombatStart);
     document.getElementById('btnWalkBack').disabled = inB;
     document.getElementById('btnWalkFwd').disabled = inB;
     document.getElementById('btnInteractTile').disabled = inB;
@@ -9791,6 +9793,11 @@
       .some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
     if (anyModalOpen) return;
     if (document.getElementById('dungeonView').classList.contains('hidden')) return;
+    const isMoveKey = (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight' || e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'w' || e.key === 'W' || e.key === 's' || e.key === 'S');
+    if (animBusy || window._pendingCombatStart || (combat && combat.status !== 'ongoing')) {
+      if (isMoveKey || e.key === ' ' || e.key === 't' || e.key === 'T') e.preventDefault();
+      return;
+    }
     if (combat && combat.status === 'ongoing') {
       if (e.key >= '1' && e.key <= '5') {
         const btns = document.querySelectorAll('#hudSkillRow [data-sk]');
