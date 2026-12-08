@@ -7588,7 +7588,10 @@
     };
 
     const isMoveAct = Boolean(res && res.decision && res.decision.action === 'move');
-    if (actor && !res.skipped && isMoveAct) {
+    if (res && (res.fleeFailed || res.fled)) {
+      if (actor) spawnCastTag(actor.uid, res.fled ? (isEn() ? 'Escaped!' : '逃跑成功！') : (isEn() ? 'Flee Failed!' : '逃跑失败！'), false);
+      showBanner(res.fled ? (isEn() ? '🏃 Escaped from battle!' : '🏃 成功脱离战斗！') : (isEn() ? `🚫 Flee failed! Turn consumed (R${combat.round}).` : `🚫 逃跑失败！已消耗本回合（R${combat.round}）`), !res.fled);
+    } else if (actor && !res.skipped && isMoveAct) {
       const delta = res.decision.delta || -1;
       const isFwd = (actor.side === 'hero' ? delta < 0 : delta < 0);
       appliedActCls = actor.side === 'enemy'
@@ -8188,7 +8191,7 @@
       combat._goldSummary = { delta: _lostGold > 0 ? -_lostGold : _salvagedGold, loot: _salvagedGold, loss: _lostGold, reasonZh: _lostGold > 0 ? '撤退与修理损耗' : '战利品/修理无损耗', reasonEn: _lostGold > 0 ? 'Retreat & Repair Loss' : 'No Gold Loss' };
       settleExpeditionLoot(0.30, '小队团灭溃逃');
       G.exp = null;
-    }
+    } else if (combat.status === 'fled') { combat = null; setMobileHudCol('hudRightCol'); }
     persist();
   }
 
@@ -9223,7 +9226,8 @@
       </button>`;
     }).join('') + `
       <button class="dd-util-btn" id="btnHudMoveFwd" ${canAct ? '' : 'disabled'}><span>➡</span><span>${t.moveFwd}</span></button>
-      <button class="dd-util-btn" id="btnHudMoveBack" ${canAct ? '' : 'disabled'}><span>⬅</span><span>${t.moveBack}</span></button>`;
+      <button class="dd-util-btn" id="btnHudMoveBack" ${canAct ? '' : 'disabled'}><span>⬅</span><span>${t.moveBack}</span></button>
+      <button class="dd-util-btn" id="btnHudFlee" ${canAct ? '' : 'disabled'}><span>🏃</span><span>${isEn() ? 'Flee' : '逃跑'}</span></button>`;
 
     const descEl = document.getElementById('hudSkillDesc');
     if (armedAoeSkillId) {
@@ -9275,9 +9279,10 @@
         }
       };
     });
-    const mf = document.getElementById('btnHudMoveFwd'), mb = document.getElementById('btnHudMoveBack');
+    const mf = document.getElementById('btnHudMoveFwd'), mb = document.getElementById('btnHudMoveBack'), fl = document.getElementById('btnHudFlee');
     if (mf) mf.onclick = () => { if (canAct) executeSingleStepAnimated({ action: 'move', delta: -1 }, () => runUntilHeroTurnAnimated()); };
     if (mb) mb.onclick = () => { if (canAct) executeSingleStepAnimated({ action: 'move', delta: 1 }, () => runUntilHeroTurnAnimated()); };
+    if (fl) fl.onclick = () => { if (canAct) executeSingleStepAnimated({ action: 'flee' }, () => runUntilHeroTurnAnimated()); };
   }
 
   function renderHudCenterPanel() {
