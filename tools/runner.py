@@ -256,7 +256,9 @@ def main() -> int:
 - 只允许改动：{', '.join(cfg.get('whitelist', []))}
 - 禁止改动：assets/、baselines/、tools/、games.json、server_telemetry.js、shared/、其他游戏目录
 - 预算：adds+dels ≤ {cfg['budget']['addsDels']}，adds-dels ≤ {cfg['budget']['netAdd']}，入口文件 ≤ {cfg['budget']['entryLines']} 行
-- 只输出 diff --git 补丁与根因说明；不要改仓库、不要执行命令。
+- 若在沙箱中使用仓库副本：先 `git fetch origin` 并 `git reset --hard {base_sha}`，确保工作区等于 BASE；补丁必须能对该基线 `git apply --check` 通过。
+- 补丁必须完整、逐行原样输出，严禁省略/合并/截断任何行（包括上下文行）。
+- 只输出 diff --git 补丁与根因说明；不要提交、不要 push、不要改 main。
 """
             prompt_path = os.path.join(outdir, "prompt.txt")
             with open(prompt_path, "w", encoding="utf-8") as f:
