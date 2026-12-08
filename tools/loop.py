@@ -92,6 +92,12 @@ def main() -> int:
             pass
 
 
+def refresh_origin(root) -> None:
+    subprocess.run(["git", "fetch", "origin", "+staging:refs/remotes/origin/staging",
+                    "+refs/heads/main:refs/remotes/origin/main"],
+                   cwd=root, capture_output=True, text=True, timeout=180)
+
+
 def run_loop(args, logp) -> int:
     lane_state = os.path.join(STATE, f"lane-{args.lane}.json")
     if not os.path.exists(lane_state):
@@ -101,6 +107,7 @@ def run_loop(args, logp) -> int:
 
     fails = 0
     for n in range(1, args.max_rounds + 1):
+        refresh_origin(ROOT)
         cmd = [sys.executable, "-X", "utf8", os.path.join(HERE, "runner.py"),
                "--game", args.game, "--url", url, "--next",
                "--base", "origin/staging", "--timeout", str(args.timeout)]
