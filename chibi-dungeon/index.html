@@ -2220,7 +2220,7 @@
   .enemy-affix-row { display: flex; gap: 3px; justify-content: center; flex-wrap: wrap; margin-bottom: 2px; }
   .enemy-affix-badge { display: inline-flex; align-items: center; gap: 2px; padding: 1px 5px; border-radius: 999px; font-size: 9.5px; font-weight: 900; background: rgba(45, 16, 68, 0.92); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.72); box-shadow: 0 1px 4px rgba(0,0,0,0.45); white-space: nowrap; }
   #btnAutoToggle.active { background: linear-gradient(180deg, #16a34a, #15803d); color: #fff; border-color: #86efac; box-shadow: 0 0 12px rgba(74, 222, 128, 0.55); }
-
+  #btnSpeedToggle.active { background: linear-gradient(180deg, #f59e0b, #d97706); color: #1b102c; border-color: #fef08a; box-shadow: 0 0 10px rgba(251, 191, 36, 0.55); } #btnSpeedToggle.speed-flash { animation: speedFlash .38s ease-out; box-shadow: 0 0 16px rgba(254, 240, 138, 0.95) !important; border-color: #fff !important; } @keyframes speedFlash { 0% { transform: scale(1.12); filter: brightness(1.35); } 100% { transform: scale(1); filter: brightness(1); } }
   .pd-stat-grid {
     gap: 5px;
     padding: 7px;
@@ -4032,7 +4032,7 @@
     speedMult = sp;
     document.documentElement.style.setProperty('--anim-speed', String(speedMult));
     const sb = document.getElementById('btnSpeedToggle');
-    if (sb) sb.textContent = `⏩ ${speedMult}×`;
+    if (sb) { sb.textContent = `⏩ ${speedMult}×`; sb.classList.toggle('active', speedMult > 1); sb.setAttribute('aria-pressed', String(speedMult > 1)); sb.dataset.speed = String(speedMult); }
     if (combat) combat.modSettings = Object.assign({}, ms);
   }
   function renderSettingsModal() {
@@ -9588,7 +9588,7 @@
     speedMult = speedMult === 1 ? 2 : (speedMult === 2 ? 4 : 1);
     G.settings = Object.assign(getModSettings(), { combatSpeed: speedMult });
     document.documentElement.style.setProperty('--anim-speed', String(speedMult));
-    document.getElementById('btnSpeedToggle').textContent = `⏩ ${speedMult}×`;
+    const sb = document.getElementById('btnSpeedToggle'); sb.textContent = `⏩ ${speedMult}×`; sb.classList.toggle('active', speedMult > 1); sb.setAttribute('aria-pressed', String(speedMult > 1)); sb.dataset.speed = String(speedMult); sb.classList.remove('speed-flash'); void sb.offsetWidth; sb.classList.add('speed-flash'); clearTimeout(sb._flashTimer); sb._flashTimer = setTimeout(() => sb.classList.remove('speed-flash'), 400);
     persist(false);
   };
   document.getElementById('btnAutoToggle').onclick = () => {
