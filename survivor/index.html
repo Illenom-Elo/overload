@@ -15424,9 +15424,10 @@ function updateSpawner(dt) {
   }
 
   // 周边四个非障碍区域（北/南/西/东翼走廊）爆发高危精英潮，频率与规模均随难度和关卡提高
-  if (state.perimeterEliteTimer === undefined) state.perimeterEliteTimer = Math.max(10, rand(18, 28) / Math.sqrt(_eliteTotalScale));
-  state.perimeterEliteTimer -= dt;
-  if (state.perimeterEliteTimer <= 0 && state.enemies.length < maxEnemies + 16) {
+  if (state.perimeterEliteTimer === undefined) state.perimeterEliteTimer = Math.max(12, rand(20, 30) / Math.sqrt(_eliteTotalScale));
+  const _earlyTideLock = (state.stage === 1 && _stageTime < 28);
+  if (!_earlyTideLock) state.perimeterEliteTimer -= dt;
+  if (!_earlyTideLock && state.perimeterEliteTimer <= 0 && state.enemies.length < maxEnemies + 16) {
     state.perimeterEliteTimer = Math.max(8.5, rand(22, 38) / Math.sqrt(_eliteTotalScale));
     const cz = pick(ARENA_CARDINAL_ZONES);
     const cx = rand(cz.x0 + 260, cz.x1 - 260);
@@ -20974,7 +20975,7 @@ function startGame(isResuming = false, opts = {}) {
   state.beams = []; state.turrets = []; state.pickups = []; state.particles = []; state.texts = [];
   state.lootQueue = []; state.currentLoot = null; state.pendingLevelUps = 0; state._dmgDepth = 0; state._reactDepth = 0; state._statusDepth = 0; state.dmgBreakdown = {}; state.dmgWindow = {}; state.peakDps = 0; state.takenBreakdown = {}; state.takenWindow = {}; state.takenStats = { totalTaken: 0, hpTaken: 0, shieldAbsorbed: 0, dodgedCount: 0, hitCount: 0, maxHit: 0, peakDtps: 0 }; state._comboLastCast = {}; state._globalThornsCd = 0; state._dmgPanelLastT = -99; state.deathLog = []; state.lastFatalHit = null;
   state.spawnTimer = 0.2; state.eliteTimer = 26;
-  state._ocTeamIcd = {}; state._partnerChainIcd = {}; state.lastPerimeterTide = 0; state.perimeterEliteTimer = 0;
+  state._ocTeamIcd = {}; state._partnerChainIcd = {}; state.lastPerimeterTide = 0; state.perimeterEliteTimer = 36;
   state._lastGhostT = 0; state._dashGhosts = []; state.neutralKills = 0;
   state._stageMaxHit = 0; state._stageHitSum = 0; state._stageGateCnt = 0; state._autoLvRerollGuard = 0; state._suppressRunSave = false;
   state.market = { tab: 'shop', skills: [], boughtConsumables: new Set(), bookCost: 45, refreshCost: 35, refreshCount: 0, stagePrepared: 0, _miracleRelicGot: false, _autoFusedSetEnhanced: false };
@@ -23609,7 +23610,7 @@ function confirmCursesAndStartNext(forceAll = false) {
   state.pickups = [];
   state.enemies = (state.enemies || []).filter(e => e && !e.dead && e.isNeutralZoneBoss);
   for (const _nbCarry of state.enemies) { if (!_nbCarry.isNeutral) resetCornerEnemyToNeutral(_nbCarry); }
-  state.enemyBullets = []; state.zones = []; state.beams = []; state.projectiles = []; state.activeChallenges = _carryCh; state.activeBoss = null; state.spawnTimer = 0.2; state.eliteTimer = 14; state.stageWeakenMult = 1;
+  state.enemyBullets = []; state.zones = []; state.beams = []; state.projectiles = []; state.activeChallenges = _carryCh; state.activeBoss = null; state.spawnTimer = 0.2; state.eliteTimer = 14; state.perimeterEliteTimer = Math.max(state.perimeterEliteTimer || 0, 12); state.stageWeakenMult = 1;
   if (!state.player.relics.glassCannon && !state.player.relics.bloodOath) healPlayer(state.player.stats.maxHp * 0.35);
   state.player.shield = Math.max(state.player.shield, Math.round((state.player.stats.maxShield || 100) * 0.5));
   state.player.stageBuff = { ...state.player.nextStageBuff };
@@ -25990,16 +25991,63 @@ function endGame(isVictory = false) {
       <div class="equip-slot-grid">${getActiveSlots().map(sl => renderGearCardHtml(state.player.equip[sl.id], sl.name)).join('')}</div>
     </div>`;
   const fatal = state.lastFatalHit;
-  const advice = (fatal && fatal.source.includes('超时')) ? `已抵达当前构筑极限（第 ${state.stage} 关 Boss 战超出 ${getBossTimeoutSec()}s 限时），建议优化副词条/融合套装协同、投资黑市「奇点突破矩阵」或减少敌方血量类诅咒` :
-    state.player.relics.glassCannon ? '你携带了[玻璃大炮]，需留意护盾真空期及时冲刺规避' :
-    (fatal && fatal.source.includes('Boss') ? '建议利用广角视野预判 Boss 红圈/激光，并优先堆破甲或感电' :
-    (fatal && fatal.source.includes('毒') ? '注意远离死亡毒雾池并提升移速/冲刺冷却' : '建议在黑市适当投资护盾消耗品或提升迅捷闪避与吸血'));
-  const deathHtml = `<div class="card card-static" style="grid-column:1 / -1;border-color:var(--red);background:rgba(36,8,18,0.92);">
-    <div style="font-weight:800;color:#ff6b81;margin-bottom:4px;">死因诊断分析（第 ${state.stage} 关 · ${getDiff().name}）</div>
-    <div style="font-size:12.5px;color:#ffd6de;">致死来源：<b>${fatal ? fatal.source : '持续失血/未知'}</b>（致命一击 <b>-${fatal ? fmtNum(fatal.dmg) : 0}</b> · 第 ${state.stage} 关）</div>
-    <div style="font-size:11.5px;color:#b8cceb;margin-top:4px;">临终受击记录：${state.deathLog.map(x => `${x.source}(-${fmtNum(x.dmg)})`).join(' → ') || '无'}</div>
-    <div style="font-size:11.5px;color:var(--amber);margin-top:4px;">战术复盘建议：${advice}</div>
-  </div>`;
+  const _ts = state.takenStats || { totalTaken: 0, hpTaken: 0, shieldAbsorbed: 0, dodgedCount: 0, hitCount: 0, maxHit: 0, peakDtps: 0 };
+  const _totTaken = Math.max(0, _ts.totalTaken || 0);
+  const _shdPct = _totTaken > 0 ? Math.round(((_ts.shieldAbsorbed || 0) / _totTaken) * 100) : 0;
+  const _topThreats = Object.entries(state.takenBreakdown || {}).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const _threatStr = _topThreats.length ? _topThreats.map(([n, v]) => `${n} ${Math.round((v / Math.max(1, _totTaken)) * 100)}%`).join(' · ') : '无明显承伤';
+  const _pStats = state.player?.stats || {};
+  const _maxHp = Math.max(1, _pStats.maxHp || 280);
+  const _curseStacks = getTotalCurseStacks();
+  const _gateCnt = state._stageGateCnt || 0;
+  const _topCarry = rows[0] ? `${rows[0][0]} (${((rows[0][1] / totalDmg) * 100).toFixed(1)}%)` : '未统计';
+  let deathHtml = '';
+  if (_isVEnd) {
+    const _winDriver = _shdPct >= 45 ? '高护盾容错稳推' : ((_ts.dodgedCount || 0) >= 25 ? '高频闪避拉扯' : (state.peakDps > 0 ? '高爆发构筑压制' : '均衡推进'));
+    deathHtml = `<div class="card card-static" style="grid-column:1 / -1;border-color:var(--green);background:rgba(8,34,26,0.92);">
+      <div style="font-weight:800;color:#6ef3c5;margin-bottom:4px;">🏆 制胜复盘分析（${getDiff().name} · 抵达第 ${state.stage} 关 · 胜因：${_winDriver}）</div>
+      <div style="font-size:12.5px;color:#d6ffef;">核心输出引擎：<b>${_topCarry}</b> · 峰值 DPS <b>${fmtCompactDmg(state.peakDps || 0)}/s</b> · 累计诅咒 <b>${_curseStacks}</b> 层</div>
+      <div style="font-size:11.5px;color:#b8e6d8;margin-top:4px;">生存化解统计：总承伤 <b>${fmtCompactDmg(_totTaken)}</b>（护盾吸收 <b>${_shdPct}%</b> · 闪避 <b>${_ts.dodgedCount || 0}</b> 次 · 护体缓冲 <b>${_gateCnt}</b> 次）</div>
+      <div style="font-size:11.5px;color:#93d8ff;margin-top:4px;">主要压力来源：${_threatStr}</div>
+    </div>`;
+  } else {
+    const _fatalSrc = fatal ? String(fatal.source || '持续失血/未知') : '持续失血/未知';
+    const _fatalDmg = fatal ? (fatal.dmg || 0) : 0;
+    const _isTimeout = _fatalSrc.includes('超时');
+    const _isBurst = !_isTimeout && (_fatalDmg >= _maxHp * 0.42 || _gateCnt >= 2);
+    const _isRiskBuild = !!(state.player?.relics?.glassCannon || state.player?.relics?.overloadCore || _curseStacks >= 12);
+    const _isSwarmDrain = !_isTimeout && !_isBurst && ((_ts.hitCount || 0) >= 8 || state.deathLog.length >= 4);
+    const _causeTag = _isTimeout ? 'Boss 限时输出不足'
+      : _isBurst ? '高额重击瞬穿'
+      : _fatalSrc.includes('Boss') ? 'Boss 机制失位'
+      : _isRiskBuild ? '风险词条/诅咒过载'
+      : _isSwarmDrain ? '持续围殴失血'
+      : '防线击穿';
+    const _advice = _isTimeout
+      ? `第 ${state.stage} 关 Boss 战超出 ${getBossTimeoutSec()}s 限时（当前峰值 DPS ${fmtCompactDmg(state.peakDps || 0)}/s），优先凑齐武器融合/破甲感电协同，或减少敌方血量类诅咒`
+      : state.player?.relics?.glassCannon
+      ? `携带[玻璃大炮]且本次护盾仅吸收 ${_shdPct}%，需紧盯护盾真空期并用 Space 冲刺无敌帧规避「${_fatalSrc}」`
+      : _isBurst
+      ? `致命一击达最大生命 ${Math.round((_fatalDmg / _maxHp) * 100)}%（本关触发护体缓冲 ${_gateCnt} 次），建议提前远离红圈/激光并补充减伤与护盾上限`
+      : _fatalSrc.includes('Boss')
+      ? `受限于「${_fatalSrc}」机制压制，可按 V 切广角视野预判红圈，并优先补足破甲/感电加速压阶段`
+      : _fatalSrc.includes('毒')
+      ? '受困于持续毒雾池消耗，建议拉开移动轨迹并优先拿移速/冲刺冷却'
+      : _isSwarmDrain
+      ? `本局累计受击 ${_ts.hitCount || 0} 次、主要承伤来自 ${_topThreats[0] ? _topThreats[0][0] : _fatalSrc}，建议补范围清群武器或吸血/回血续航`
+      : `当前护盾吸收 ${_shdPct}%、闪避 ${_ts.dodgedCount || 0} 次，建议在黑市补护盾消耗品或提升迅捷闪避与减伤`;
+    deathHtml = `<div class="card card-static" style="grid-column:1 / -1;border-color:var(--red);background:rgba(36,8,18,0.92);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+        <span style="font-weight:800;color:#ff6b81;">死因诊断与复盘分析（第 ${state.stage} 关 · ${getDiff().name}）</span>
+        <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,92,138,0.22);border:1px solid rgba(255,107,129,0.55);color:#ffd6de;">败因：${_causeTag}</span>
+      </div>
+      <div style="font-size:12.5px;color:#ffd6de;">致死来源：<b>${_fatalSrc}</b>（致命一击 <b>-${fmtNum(_fatalDmg)}</b> · 占最大生命 <b>${Math.min(999, Math.round((_fatalDmg / _maxHp) * 100))}%</b>）</div>
+      <div style="font-size:11.5px;color:#b8cceb;margin-top:4px;">主要承伤威胁：${_threatStr}</div>
+      <div style="font-size:11.5px;color:#93c5fd;margin-top:4px;">防御化解数据：总承伤 <b>${fmtCompactDmg(_totTaken)}</b> · 护盾吸收 <b>${_shdPct}%</b> · 闪避 <b>${_ts.dodgedCount || 0}</b> 次 · 护体缓冲 <b>${_gateCnt}</b> 次</div>
+      <div style="font-size:11.5px;color:#b8cceb;margin-top:4px;">临终受击轨迹：${state.deathLog.map(x => `${x.source}(-${fmtNum(x.dmg)})`).join(' → ') || '无'}</div>
+      <div style="font-size:11.5px;color:var(--amber);margin-top:5px;">战术复盘建议：${_advice}</div>
+    </div>`;
+  }
   document.getElementById('overBody').innerHTML = deathHtml + dmgHtml + buildMini;
   document.getElementById('overOverlay').classList.add('show');
   const _wasEcoOnEnd = !!state.ecoMode;
