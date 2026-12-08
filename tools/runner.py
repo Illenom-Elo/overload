@@ -125,6 +125,23 @@ def patch_paths(wt: str, patch: str):
     return names, ""
 
 
+def mark_ticket(args, summary):
+    sp = getattr(args, "_ticket_state", "")
+    tid = summary.get("ticket")
+    if not sp or not tid:
+        return
+    os.makedirs(os.path.dirname(sp), exist_ok=True)
+    done = {}
+    if os.path.exists(sp):
+        try:
+            done = json.load(open(sp, encoding="utf-8"))
+        except Exception:
+            done = {}
+    done[tid] = {"sha": summary.get("verified_sha", ""), "ts": datetime.now().isoformat(timespec="seconds")}
+    with open(sp, "w", encoding="utf-8") as f:
+        json.dump(done, f, ensure_ascii=False, indent=2)
+
+
 def main() -> int:
     _reconfigure_stdio()
     ap = argparse.ArgumentParser(description="Run one QC round: Gemini patch -> apply -> gate -> push lane branch.")
@@ -332,6 +349,7 @@ def main() -> int:
             return 1
 
         if args.dry_run:
+            mark_ticket(args, summary)
             summary.update(stage="done", ok=True, pushed=False, message="dry-run: not pushed")
             emit(summary)
             return 0
@@ -346,6 +364,7 @@ def main() -> int:
                                     f"Hint: chain rounds with --base origin/lane/{lane}."))
             emit(summary)
             return 1
+        mark_ticket(args, summary)
         summary.update(stage="done", ok=True, pushed=True)
         emit(summary)
         return 0
