@@ -27,6 +27,35 @@ def log(path, obj):
     print(line, flush=True)
 
 
+def pid_alive(pid: int) -> bool:
+    try:
+        r = subprocess.run(["tasklist", "/FI", f"PID eq {pid}"], capture_output=True, text=True)
+        return str(pid) in r.stdout
+    except Exception:
+        return False
+
+
+def acquire_lock(path: str):
+    for _ in range(2):
+        try:
+            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, str(os.getpid()).encode())
+            os.close(fd)
+            return True
+        except FileExistsError:
+            try:
+                pid = int(open(path, encoding="utf-8").read().strip() or "0")
+            except Exception:
+                pid = 0
+            if pid and pid_alive(pid):
+                return False
+            try:
+                os.unlink(path)
+            except OSError:
+                return False
+    return False
+
+
 def last_json(text: str):
     for line in reversed((text or "").splitlines()):
         line = line.strip()
@@ -50,6 +79,20 @@ def main() -> int:
     args = ap.parse_args()
 
     logp = os.path.join(HOME, f"loop-{args.game}.log")
+    lock = os.path.join(HOME, f"loop-{args.game}.lock")
+    if not acquire_lock(lock):
+        log(logp, {"stage": "locked", "message": "another loop instance is running"})
+        return 3
+    try:
+        return run_loop(args, logp)
+    finally:
+        try:
+            os.unlink(lock)
+        except OSError:
+            pass
+
+
+def run_loop(args, logp) -> int:
     lane_state = os.path.join(STATE, f"lane-{args.lane}.json")
     if not os.path.exists(lane_state):
         log(logp, {"stage": "fatal", "error": f"missing {lane_state}"})
