@@ -114,7 +114,7 @@ def cleanup_worktree(repo: str, wt: str, keep: bool) -> None:
 
 
 def patch_paths(wt: str, patch: str):
-    rc, out, err = run(["git", "apply", "--numstat", patch], cwd=wt, timeout=120)
+    rc, out, err = run(["git", "apply", "--recount", "--numstat", patch], cwd=wt, timeout=120)
     if rc != 0:
         return None, err.strip()
     names = []
@@ -304,12 +304,12 @@ def main() -> int:
             return 1
 
         summary["stage"] = "patch_apply"
-        rc, out, err = run(["git", "apply", "--check", patch], cwd=wt, timeout=120)
+        rc, out, err = run(["git", "apply", "--recount", "--check", patch], cwd=wt, timeout=120)
         if rc != 0:
             summary.update(stage="patch_apply_failed", message=f"apply --check failed: {err.strip()[:300]}")
             emit(summary)
             return 1
-        rc, out, err = run(["git", "apply", patch], cwd=wt, timeout=120)
+        rc, out, err = run(["git", "apply", "--recount", patch], cwd=wt, timeout=120)
         if rc != 0:
             summary.update(stage="patch_apply_failed", message=f"apply failed: {err.strip()[:300]}")
             emit(summary)
