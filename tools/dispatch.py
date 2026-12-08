@@ -156,10 +156,11 @@ def permission_dialog(page):
     """Return {'allow': bool, 'deny': bool} if a 允许/不允许 dialog is visible."""
     try:
         return page.evaluate("""() => {
-          const vis = b => b && b.offsetParent !== null;
+          const live = b => b && b.offsetParent !== null && !b.disabled
+            && b.getAttribute('aria-disabled') !== 'true';
           const all = [...document.querySelectorAll('button')].filter(b => {
             const t = (b.textContent || '').trim();
-            return (t === '允许' || t === '不允许') && vis(b);
+            return (t === '允许' || t === '不允许') && live(b);
           });
           if (!all.length) return null;
           const allow = all.find(b => (b.textContent || '').trim() === '允许');
@@ -173,7 +174,8 @@ def permission_dialog(page):
 def click_deny(page) -> bool:
     return bool(page.evaluate("""() => {
       const b = [...document.querySelectorAll('button')]
-        .find(b => (b.textContent || '').trim() === '不允许' && b.offsetParent !== null);
+        .find(b => (b.textContent || '').trim() === '不允许' && b.offsetParent !== null
+          && !b.disabled && b.getAttribute('aria-disabled') !== 'true');
       if (!b) return false;
       b.click();
       return true;
@@ -305,7 +307,7 @@ def main() -> int:
             if dlg:
                 if dialog_is_safe(page):
                     try:
-                        page.evaluate("""() => { const b=[...document.querySelectorAll('button')].find(x=>(x.textContent||'').trim()==='允许' && x.offsetParent); if(b) b.click(); }""")
+                        page.evaluate("""() => { const b=[...document.querySelectorAll('button')].find(x=>(x.textContent||'').trim()==='允许' && x.offsetParent && !x.disabled && x.getAttribute('aria-disabled')!=='true'); if(b) b.click(); }""")
                         log("safe sandbox command dialog -> clicked 允许")
                     except Exception:
                         pass
