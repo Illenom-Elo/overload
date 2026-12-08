@@ -134,8 +134,15 @@ def run_loop(args, logp) -> int:
                 "--game", args.game, "--sha", sha]
         if not args.promote:
             icmd.append("--dry-run")
-        ir = subprocess.run(icmd, cwd=ROOT, capture_output=True, text=True, timeout=1200)
-        iout = last_json(ir.stdout)
+        iout = {}
+        for attempt in range(6):
+            ir = subprocess.run(icmd, cwd=ROOT, capture_output=True, text=True, timeout=1200)
+            iout = last_json(ir.stdout)
+            if iout.get("stage") != "locked":
+                break
+            log(logp, {"round": n, "integrate": "locked", "attempt": attempt + 1,
+                       "message": "another integrate holds the lock; retrying in 20s"})
+            time.sleep(20)
         log(logp, {"round": n, "integrate": iout.get("stage"), "promoted": iout.get("promoted"),
                    "clean_rounds": iout.get("clean_rounds"), "canary": iout.get("canary")})
         time.sleep(args.interval)
