@@ -322,11 +322,6 @@
     set_ra_yog:       'grok_vamp',
   };
 
-  // assets/dd_hero_slots（14 套英雄专属打造图标）尚未随 delta 包下发，缺失时回退到区域 Q 版素材避免破图。
-  // 素材补齐后把该常量改为 true 即可启用原设计。
-  const HERO_SLOT_ART_READY = false;
-  const REGION_Q_ART = ['northern_frost', 'celtic_mists', 'mediterranean_hades', 'mesoamerica_eclipse', 'ancient_cradle', 'rlyeh_abyss', 'yomi_hyakki'];
-
   function resolveChibiEquipIcon(item) {
     if (!item) return '';
     // Non-crafted dungeon drops strictly keep their Darkest-style artwork
@@ -339,17 +334,17 @@
     const slot = item.slot || 'acc_c';
     // 1. Class Relics: acc_c uses unique relic emblem; signature slot uses hero-specific Q-chibi slot art
     if (item.isClassRelic && item.heroRestrict) {
-      if (slot === 'acc_c') return `assets/dd_class_relics/relic_${item.heroRestrict}.webp`;
-      if (HERO_SLOT_ART_READY) return `assets/dd_hero_slots/${item.heroRestrict}/${slot}.webp`;
+      if (slot !== 'acc_c') return `assets/dd_hero_slots/${item.heroRestrict}/${slot}.webp`;
+      return `assets/dd_class_relics/relic_${item.heroRestrict}.webp`;
     }
     // 2. Town-Forged Regional Sets: Set #2 & #3 map to unique thematic hero-slot Q-chibi sets
-    const heroArtTheme = HERO_SLOT_ART_READY && item.setId && SET_Q_HERO_ART_MAP[item.setId];
+    const heroArtTheme = item.setId && SET_Q_HERO_ART_MAP[item.setId];
     if (heroArtTheme) {
       if (slot !== 'acc_c') return `assets/dd_hero_slots/${heroArtTheme}/${slot}.webp`;
       return `assets/dd_class_relics/relic_${heroArtTheme}.webp`;
     }
     // 3. Set #1 of each region uses regional Q-chibi cel-shaded .webp
-    if (item.region && slot && REGION_Q_ART.indexOf(item.region) !== -1) {
+    if (item.region && slot) {
       return `assets/dd_equipment_q/${item.region}/${slot}.webp`;
     }
     // 4. Fallback to refactored region-aware Q-chibi SVG
