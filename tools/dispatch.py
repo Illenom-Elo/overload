@@ -234,8 +234,16 @@ def main() -> int:
 
         btn = task_button(page)
         if btn is None:
-            log("task segment button (任务) not found; aborting")
-            return 6
+            body = ""
+            try:
+                body = page.evaluate("() => document.body.innerText.slice(0, 20000)")
+            except Exception:
+                pass
+            if ("任务" in body) or ("计算机" in body):
+                log("task segment button absent; existing task conversation detected, continuing")
+            else:
+                log("task segment button (任务) not found and no task markers; aborting")
+                return 6
         for _ in range(3):
             if btn.get_attribute("aria-pressed") == "true":
                 break
