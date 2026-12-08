@@ -282,7 +282,20 @@ def main() -> int:
         saw_new = False
         while time.time() - start < args.timeout:
             page.wait_for_timeout(2500)
-            if permission_dialog(page):
+            dlg = permission_dialog(page)
+            if dlg:
+                txt = ""
+                try:
+                    txt = page.evaluate("() => document.body.innerText.slice(-3000)")
+                except Exception:
+                    pass
+                if ("github.com" in txt) or ("访问网站" in txt) or ("访问此网站" in txt):
+                    try:
+                        page.evaluate("""() => { const b=[...document.querySelectorAll('button')].find(x=>(x.textContent||'').trim()==='允许' && x.offsetParent); if(b) b.click(); }""")
+                        log("read-only site access dialog -> clicked 允许")
+                    except Exception:
+                        pass
+                    continue
                 click_deny(page)
                 denied = True
                 log("permission dialog detected -> clicked 不允许 and aborting")
