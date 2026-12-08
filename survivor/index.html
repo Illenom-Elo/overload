@@ -16040,8 +16040,9 @@ function render() {
   const sx = (!_isPrev && state.cam.shake > 0) ? rand(-state.cam.shake, state.cam.shake) : 0;
   const sy = (!_isPrev && state.cam.shake > 0) ? rand(-state.cam.shake, state.cam.shake) : 0;
 
+  const _lowP = !!state._lowPerf;
   // 1. 外置深空赛博星云视差背景（无外置图时已烘焙进 320x180 背景离屏贴图，零逐像素渐变计算）
-  if (!_isPrev && nebulaImg) {
+  if (!_isPrev && !_lowP && nebulaImg) {
     ctx.globalAlpha = 0.28;
     const nw = Math.max(W * 1.18, H * 1.78 * 1.18);
     const nh = nw * (9 / 16);
@@ -16052,7 +16053,7 @@ function render() {
   }
 
   // 2. 双层深空视差星尘（3 趟 Path 合批：52 次 fillRect -> 3 次 fill）
-  if (!_isPrev) {
+  if (!_isPrev && !_lowP) {
   ctx.fillStyle = '#a5d2ff';
   ctx.globalAlpha = 0.20 + 0.06 * Math.sin(state.time * 1.4);
   ctx.beginPath();
@@ -18124,7 +18125,7 @@ function render() {
     }
   }
   // 发光火花粒子（支持星芒 / 菱形 / 柔光点；高密度使用 fillRect 替代 arc 避免路径开销）
-  const _densePts = state.particles.length > 50;
+  const _densePts = state.particles.length > 50 || _lowP;
   for (const pt of state.particles) {
     if (Math.abs(pt.x - state.cam.x) > cullW || Math.abs(pt.y - state.cam.y) > cullH) continue;
     ctx.fillStyle = pt.color; ctx.globalAlpha = clamp(pt.life * 2.0, 0, 0.92) * (state.settings?.tacticalClarity ? 0.35 : 1.0);
@@ -18158,7 +18159,7 @@ function render() {
   const _txList = state.texts;
   const _tn = _txList.length;
   if (_tn > 0) {
-    const _denseTx = _tn > 12;
+    const _denseTx = _tn > 12 || _lowP;
     ctx.font = '900 11px system-ui, sans-serif';
     for (let ti = 0; ti < _tn; ti++) {
       const tx = _txList[ti];
@@ -18185,8 +18186,10 @@ function render() {
         _bigFont = bucket;
       }
       ctx.globalAlpha = clamp(tx.life * 2.1, 0, 1);
-      ctx.fillStyle = 'rgba(4, 8, 18, 0.90)';
-      ctx.fillText(tx.txt, tx.x + 1.2, tx.y + 1.2);
+      if (!_lowP) {
+        ctx.fillStyle = 'rgba(4, 8, 18, 0.90)';
+        ctx.fillText(tx.txt, tx.x + 1.2, tx.y + 1.2);
+      }
       ctx.fillStyle = tx.color;
       ctx.fillText(tx.txt, tx.x, tx.y);
     }
@@ -18684,7 +18687,7 @@ function render() {
   // 13. 战术全息雷达小地图（离屏缓存 + 10Hz 节流重绘 + 单次 drawImage 贴图，彻底消除主画布 clip 11ms 瓶颈）
   const mapSz = W < 560 ? 58 : 90, mx0 = W < 560 ? 8 : 12, my0 = H - mapSz - (W < 560 ? 52 : 82);
   const _mmNow = performance.now();
-  if (!_minimapBufCanvas || _minimapBufCanvas._sz !== mapSz || (_mmNow - _minimapLastDraw >= 100)) {
+  if (!_minimapBufCanvas || _minimapBufCanvas._sz !== mapSz || (_mmNow - _minimapLastDraw >= (_lowP ? 320 : 100))) {
     _minimapLastDraw = _mmNow;
     if (!_minimapBufCanvas) {
       _minimapBufCanvas = document.createElement('canvas');
@@ -19774,11 +19777,13 @@ function gameLoop(ts) {
       if (state._autoSaveCd <= 0) {
         const _curLoad = (state._perf?.logicMs || 0) + (state._perf?.renderMs || 0);
         const _nowTs = Date.now();
-        const _sinceLastSave = _nowTs - (state._lastAutoSaveTs || 0);
-        if (_curLoad > 10 && _sinceLastSave < 60000) { state._autoSaveCd = 4; }
+        if (!state._lastAutoSaveTs) state._lastAutoSaveTs = _nowTs;
+        const _sinceLastSave = _nowTs - state._lastAutoSaveTs;
+        if (_curLoad > 10 && _sinceLastSave < 60000) { state._autoSaveCd = 5; }
         else { state._autoSaveCd = 20; state._lastAutoSaveTs = _nowTs; if (typeof requestIdleCallback === 'function') requestIdleCallback(() => saveRunState(), { timeout: 1500 }); else saveRunState(); }
       }
-      const _pCap = W <= 780 ? 96 : 140, _ebCap = W <= 780 ? 72 : 105, _bmCap = W <= 780 ? 48 : 64;
+      const _lowP = !!state._lowPerf;
+      const _pCap = _lowP ? (W <= 780 ? 64 : 96) : (W <= 780 ? 96 : 140), _ebCap = _lowP ? (W <= 780 ? 52 : 76) : (W <= 780 ? 72 : 105), _bmCap = _lowP ? (W <= 780 ? 28 : 40) : (W <= 780 ? 48 : 64);
       if (state.projectiles.length > _pCap) state.projectiles.splice(0, state.projectiles.length - _pCap);
       if (state.enemyBullets.length > _ebCap) state.enemyBullets.splice(0, state.enemyBullets.length - _ebCap);
       if (state.beams.length > _bmCap) state.beams.splice(0, state.beams.length - _bmCap);
@@ -19846,7 +19851,7 @@ function gameLoop(ts) {
       if (state.projectiles.length > _pCap) state.projectiles.splice(0, state.projectiles.length - _pCap);
       if (state.enemyBullets.length > _ebCap) state.enemyBullets.splice(0, state.enemyBullets.length - _ebCap);
       if (state.beams.length > _bmCap) state.beams.splice(0, state.beams.length - _bmCap);
-      const _zCap = W <= 780 ? 20 : 26;
+      const _zCap = _lowP ? (W <= 780 ? 14 : 18) : (W <= 780 ? 20 : 26);
       if (state.zones.length > _zCap) {
         const keepZ = [];
         const _isPrioZ = (z) => z.kind === 'blackhole' || z.kind === 'enemy_fire' || z.kind === 'enemy_flame_jet' || z.kind === 'prism_crystal' || z.kind === 'slash' || z.kind === 'boss_burst' || z.kind === 'boss_pull_nova' || z.kind === 'enemy_nova_warn' || z.kind === 'combo_ribbon' || z.kind === 'crit_cross' || z.kind === 'shield_shatter' || z.kind === 'set_activate' || z.kind === 'flame_jet' || !!z.rxKind;
@@ -19860,8 +19865,8 @@ function gameLoop(ts) {
         }
         state.zones = keepZ.reverse();
       }
-      const _ptCap = W <= 780 ? 32 : 52;
-      const _txCap = W <= 780 ? 14 : 22;
+      const _ptCap = _lowP ? (W <= 780 ? 14 : 22) : (W <= 780 ? 32 : 52);
+      const _txCap = _lowP ? (W <= 780 ? 6 : 10) : (W <= 780 ? 14 : 22);
       if (state.particles.length > _ptCap) state.particles.splice(0, state.particles.length - _ptCap);
       if (state.texts.length > _txCap) state.texts.splice(0, state.texts.length - _txCap);
       const _perfLMs = performance.now() - _perfL0;
@@ -19887,7 +19892,7 @@ function gameLoop(ts) {
     }
   }
       if (typeof tickCombatMetricsAndQueues === 'function') tickCombatMetricsAndQueues();
-      const _hudGap = 80;
+      const _hudGap = _lowP ? 200 : 80;
       const _hudNow = performance.now();
       if (!state.ecoMode && (!state._ecoHudTs || (_hudNow - state._ecoHudTs >= _hudGap))) {
         state._ecoHudTs = _hudNow;
@@ -19921,17 +19926,20 @@ function gameLoop(ts) {
           Telemetry.reportFpsAnomaly('frame_hitch', pm);
         }
       }
-      const _minDynDpr = 0.68;
-      if (pm.fps < 44 && _dynDprScale > _minDynDpr) {
+      const _frameWorkMs = _perfLMs + _perfRMs;
+      const _minDynDpr = 0.55;
+      if (pm.fps < 42 || _frameWorkMs > 26 || realDt > 0.045) {
         _lowFpsSec += rawDt; _highFpsSec = 0;
-        if (_lowFpsSec > 1.5) {
-          _dynDprScale = (_dynDprScale > 0.85) ? 0.85 : _minDynDpr;
+        if (!state._lowPerf && (_lowFpsSec > 0.35 || _frameWorkMs > 36)) state._lowPerf = true;
+        if (_dynDprScale > _minDynDpr && _lowFpsSec > 0.4) {
+          _dynDprScale = (_dynDprScale > 0.72) ? 0.72 : _minDynDpr;
           _lowFpsSec = 0; resizeCanvas();
         }
-      } else if (pm.fps > 55 && _dynDprScale < 1.0) {
+      } else if (pm.fps > 54 && _frameWorkMs < 14) {
         _highFpsSec += rawDt; _lowFpsSec = 0;
-        if (_highFpsSec > 4.0) {
-          _dynDprScale = (_dynDprScale < 0.85) ? 0.85 : 1.0;
+        if (state._lowPerf && _highFpsSec > 2.5) state._lowPerf = false;
+        if (_dynDprScale < 1.0 && _highFpsSec > 3.5) {
+          _dynDprScale = (_dynDprScale < 0.72) ? 0.72 : 1.0;
           _highFpsSec = 0; resizeCanvas();
         }
       } else { _lowFpsSec = Math.max(0, _lowFpsSec - rawDt * 0.5); }
