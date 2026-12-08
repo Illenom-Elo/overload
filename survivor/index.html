@@ -276,7 +276,7 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   }
   .stage-pill #diffBadge { font-size: 9.5px !important; }
   .stage-pill .hud-fps { font-size: 9px !important; padding: 0px 5px !important; }
-  .hud-right { order: 3; width: 100%; justify-content: flex-start; gap: 4px; margin-top: 2px; }
+  .hud-right { order: 3; width: 100%; justify-content: flex-start; gap: 4px; margin-top: 2px; position: relative; z-index: 16; }
   .hud-btn {
     min-height: 26px !important; padding: 2px 8px !important; font-size: 10.5px !important;
     border-radius: 7px !important; background: rgba(8, 15, 32, 0.84) !important;
@@ -298,17 +298,18 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   .curse-active-bar .tag { font-size: 9px !important; padding: 1px 5px !important; }
   /* 移动端紧急横幅（Boss血条、试炼、随机事件、通关提示）轻量半透明且紧凑 */
   #challengeBanner, #eventBanner { font-size: 9.5px !important; padding: 2px 7px !important; opacity: 0.92; justify-content: center; }
-  #bossBarWrap { padding: 4px 8px !important; background: rgba(16, 6, 18, 0.78) !important; border-radius: 9px !important; margin-top: 2px !important; }
+  #bossBarWrap { padding: 3px 7px !important; background: rgba(16, 6, 18, 0.78) !important; border-radius: 9px !important; margin-top: 2px !important; max-width: min(100%, calc(100vw - 12px)) !important; overflow: hidden; }
   #bossBarWrap .boss-title {
-    font-size: 10.5px !important; gap: 3px 6px !important;
-    align-items: center !important; flex-wrap: wrap !important;
+    font-size: 10px !important; gap: 4px !important;
+    align-items: center !important; flex-wrap: nowrap !important; min-width: 0;
   }
-  #bossBarWrap #bossName { flex: 0 1 auto; white-space: nowrap; }
-  #bossBarWrap #bossTimer { flex: 0 0 auto; white-space: nowrap; align-self: center; line-height: 1.25; padding: 1px 7px; font-size: 10px; }
-  #bossBarWrap #bossPhase { flex: 1 1 100%; font-size: 9.5px; color: #ffd1dc; opacity: 0.92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #bossBarWrap .boss-bar { height: 7px !important; }
+  #bossBarWrap #bossName { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #bossBarWrap #bossTimer { flex: 0 0 auto; white-space: nowrap; align-self: center; line-height: 1.25; padding: 1px 6px; font-size: 9.5px; }
+  #bossBarWrap #bossPhase { flex: 0 1 auto; max-width: 38%; font-size: 9px; color: #ffd1dc; opacity: 0.92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #bossBarWrap .boss-bar { height: 6px !important; }
   #bossBarWrap .boss-skill-toggle { font-size: 9.5px !important; padding: 2px 7px !important; }
-  .hud-bottom { gap: 6px; }
+  #bossBarWrap .boss-skill-drawer { width: 100% !important; max-width: 100% !important; max-height: 28vh; overflow-y: auto; }
+  .hud-bottom { gap: 6px; position: relative; z-index: 25; }
   #weaponBar {
     flex: 1 1 auto; min-width: 0;
     flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch;
@@ -25061,6 +25062,12 @@ function refreshResumeBtn() {
     btn.style.display = 'none';
   }
 }
+function calcUtcAwaySec(fromTs, nowMs = Date.now(), maxSec = 1800) {
+  const startMs = typeof fromTs === 'number' ? fromTs : (typeof fromTs === 'string' ? Date.parse(fromTs) : NaN);
+  const endMs = Number(nowMs);
+  if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs) return 0;
+  return Math.min(maxSec, (endMs - startMs) / 1000);
+}
 function resumeSavedRun() {
   const snap = loadRunSnapshot();
   if (!snap) return toast('未找到可恢复的进度', '#ff6b98');
@@ -25234,7 +25241,18 @@ function resumeSavedRun() {
   }
   rebuildOilCache();
   repairMissingFusionBranches(true);
-  toast(`▶ 已恢复至第 ${state.stage} 关（Lv.${p.lv} · ¥${state.gold}）！`, '#6ef3c5');
+  const _offSec = (!state.bossSpawned && !state.bossDefeated && snap.savedAt) ? calcUtcAwaySec(snap.savedAt, Date.now(), 1800) : 0;
+  if (_offSec >= 30) {
+    const _offGold = Math.round(_offSec * (4 + state.stage * 1.8) * (state.stageMods?.goldMult || 1));
+    const _offXp = Math.round(_offSec * (18 + state.stage * 9) * (state.stageMods?.xpMult || 1));
+    state.gold += _offGold;
+    gainXp(_offXp);
+    updateHUD();
+    pushAutoLog(`离线收益结算 ${Math.round(_offSec)}s：+¥${_offGold} · +${_offXp} XP`, '#6ef3c5');
+    toast(`▶ 已恢复至第 ${state.stage} 关 · 离线收益(${Math.round(_offSec)}s) +¥${_offGold}！`, '#6ef3c5');
+  } else {
+    toast(`▶ 已恢复至第 ${state.stage} 关（Lv.${p.lv} · ¥${state.gold}）！`, '#6ef3c5');
+  }
 }
 
 function getRunShareData() {
@@ -25930,12 +25948,11 @@ document.addEventListener('visibilitychange', () => {
     if (state.mode === 'play' && !state.ecoMode) togglePause();
     saveRunState();
   } else {
-    const _awayMs = state._hiddenAt ? (Date.now() - state._hiddenAt) : 0;
+    const awaySec = calcUtcAwaySec(state._hiddenAt, Date.now(), 1800);
     state._hiddenAt = 0;
     state._justResumedFromHidden = true;
     state.lastTs = performance.now();
-    if (_awayMs > 0 && state.mode === 'play' && state.player) {
-    const awaySec = Math.min(1800, Math.max(0, _awayMs / 1000));
+    if (awaySec > 0 && state.mode === 'play' && state.player) {
     if (awaySec >= 5) {
       // 后台追帧：先安全跑 120 步真实模拟（6s 逻辑），超出部分按当前推关效率平滑折算进度与收益
       const simSteps = Math.min(120, Math.floor(awaySec * Math.min(2, state.gameSpeed || 1) / 0.05));
