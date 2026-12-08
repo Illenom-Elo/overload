@@ -3162,6 +3162,18 @@
 .setting-toggle-row small { display:block; font-weight:500; font-size:11px; color:#725d4c; margin-top:2px; }
 .setting-toggle-row input[type="checkbox"] { width:18px; height:18px; accent-color:#b84735; cursor:pointer; flex-shrink:0; }
 .settings-note { margin-top:10px; font-size:11.5px; color:#6b5442; background:#f8efe0; border:1px solid rgba(122,82,48,.25); border-radius:8px; padding:7px 10px; line-height:1.45; }
+
+  /* Mobile narrow-screen overflow & ellipsis protection (Audit D02) */
+  .eq-title-main, .eq-header .q-btn, .stage-tools .q-btn, #btnCloseEquipScreen, .enemy-affix-badge {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (max-width: 640px) {
+    .eq-header, .stage-tools { flex-wrap: wrap; gap: 6px; }
+    .eq-title-main { white-space: normal; word-break: break-word; }
+    .enemy-affix-badge { white-space: normal; }
+  }
 </style>
 </head>
 <body>
@@ -5806,27 +5818,40 @@
       </div>` : '';
     let modalTraitsHtml = '';
     if (!isEnemy) {
-      const mEvoKit = (window.DDSkillEvolution && DDSkillEvolution.resolveHeroKit) ? DDSkillEvolution.resolveHeroKit(unit) : null;
+      const _rUid = unit.rosterUid || unit.uid;
+      const _rosterRef = _rUid ? (G.roster || []).find(r => r && r.uid === _rUid) : null;
+      const _traitSrc = _rosterRef || unit;
+      const mEvoKit = (window.DDSkillEvolution && DDSkillEvolution.resolveHeroKit) ? DDSkillEvolution.resolveHeroKit(_traitSrc) : null;
       const mEvoPassive = mEvoKit ? mEvoKit.passive : null;
       const mLines = [];
       if (mEvoPassive) {
         mLines.push(`<div class="trait-passive-line">✨ <b>流派被动【${escapeHtml(mEvoPassive.zh)}】</b>：${escapeHtml(mEvoPassive.desc)}${mEvoKit.kitSummary ? `（${escapeHtml(mEvoKit.kitSummary)}）` : ''}</div>`);
       }
-      if (unit.resolveState && unit.resolveState.zh) {
-        const isV = unit.resolveState.type === 'virtue';
-        mLines.push(`<div style="color:${isV ? '#7ef5b8' : '#fda4af'};font-size:11.5px;">${isV ? '✨ <b>美德状态' : '😱 <b>折磨状态'}【${escapeHtml(unit.resolveState.zh)}】</b>${unit.resolveState.desc ? '：' + escapeHtml(unit.resolveState.desc) : ''}</div>`);
+      const _rs = unit.resolveState || _traitSrc.resolveState;
+      if (_rs && (_rs.zh || _rs.name)) {
+        const isV = _rs.type === 'virtue';
+        mLines.push(`<div style="color:${isV ? '#7ef5b8' : '#fda4af'};font-size:11.5px;">${isV ? '✨ <b>美德状态' : '😱 <b>折磨状态'}【${escapeHtml(_rs.zh || _rs.name)}】</b>${_rs.desc ? '：' + escapeHtml(_rs.desc) : ''}</div>`);
       }
+      const _posQ = (Array.isArray(unit.posQuirks) && unit.posQuirks.length) ? unit.posQuirks : (_traitSrc.posQuirks || []);
+      const _negQ = (Array.isArray(unit.negQuirks) && unit.negQuirks.length) ? unit.negQuirks : (_traitSrc.negQuirks || []);
+      const _disQ = (Array.isArray(unit.diseases) && unit.diseases.length) ? unit.diseases : (_traitSrc.diseases || []);
       const mPills = window.DDSystems ? [
-        ...(unit.posQuirks || []).map(q => {
-          const def = DDSystems.DD_QUIRK_BY_ID[q.id];
-          return def ? `<span class="prog-pill prog-pos">${q.locked ? '🔒' : '✦'}${escapeHtml(def.zh)}<span class="trait-pill-desc">(${escapeHtml(def.desc)})</span></span>` : '';
+        ..._posQ.map(q => {
+          if (!q) return '';
+          const qid = typeof q === 'string' ? q : q.id;
+          const def = qid ? DDSystems.DD_QUIRK_BY_ID[qid] : null;
+          return def ? `<span class="prog-pill prog-pos">${(typeof q === 'object' && q.locked) ? '🔒' : '✦'}${escapeHtml(def.zh)}<span class="trait-pill-desc">(${escapeHtml(def.desc)})</span></span>` : '';
         }),
-        ...(unit.negQuirks || []).map(q => {
-          const def = DDSystems.DD_QUIRK_BY_ID[typeof q === 'string' ? q : q.id];
+        ..._negQ.map(q => {
+          if (!q) return '';
+          const qid = typeof q === 'string' ? q : q.id;
+          const def = qid ? DDSystems.DD_QUIRK_BY_ID[qid] : null;
           return def ? `<span class="prog-pill prog-neg">✖${escapeHtml(def.zh)}<span class="trait-pill-desc">(${escapeHtml(def.desc)})</span></span>` : '';
         }),
-        ...(unit.diseases || []).map(d => {
-          const def = DDSystems.DD_QUIRK_BY_ID[typeof d === 'string' ? d : d.id];
+        ..._disQ.map(d => {
+          if (!d) return '';
+          const did = typeof d === 'string' ? d : d.id;
+          const def = did ? DDSystems.DD_QUIRK_BY_ID[did] : null;
           return def ? `<span class="prog-pill prog-dis">☣️${escapeHtml(def.zh)}<span class="trait-pill-desc">(${escapeHtml(def.desc)})</span></span>` : '';
         }),
       ].filter(Boolean).join('') : '';
@@ -7917,6 +7942,18 @@
       });
       G.restingUids = [];
     }
+    // Natural weekly town respite for all surviving heroes (bench heroes recover extra stress)
+    (G.roster || []).forEach(h => {
+      if (!h) return;
+      const inParty = Array.isArray(G.partyUids) && G.partyUids.includes(h.uid);
+      const maxHp = getHeroMaxHp(h);
+      if ((h.hp || 0) < maxHp) {
+        h.hp = Math.min(maxHp, (h.hp || 1) + Math.max(4, Math.round(maxHp * (inParty ? 0.15 : 0.25))));
+      }
+      const stressRelief = inParty ? 12 : 24;
+      h.stress = Math.max(0, (h.stress || 0) - stressRelief);
+      if (h.stress <= 0 && h.resolveState && h.resolveState.type === 'affliction') h.resolveState = null;
+    });
     return restedNames;
   }
 
@@ -8016,12 +8053,12 @@
       const floorRewardMult = (fl === 1 ? 1.0 : (fl === 2 ? 1.25 : 1.55)) * (affix && affix.id === 'greed' ? 1.45 : 1.0);
       const diffMult = G.exp.diffId === 'darkest' ? 2.0 : (G.exp.diffId === 'champion' ? 1.55 : (G.exp.diffId === 'veteran' ? 1.25 : 1.0));
       const matDiffMult = 1 + (diffMult - 1) * 0.6;
-      const goldGain = Math.max(25, Math.round((combat.stats.goldEarned || 90) * 0.24 * floorRewardMult));
+      const goldGain = Math.max(35, Math.round((combat.stats.goldEarned || 90) * 0.42 * floorRewardMult));
       const baseExp = combat._encType === 'boss' ? 135 : (combat._encType === 'elite' ? 56 : 24);
       const expGain = Math.round(baseExp * diffMult * floorRewardMult);
       const oreGain = Math.max(1, Math.round((combat._encType === 'boss' ? 6 : (combat._encType === 'elite' ? 3 : 1)) * floorRewardMult * matDiffMult));
       const _lootMul = Math.max(0.25, Number(getModSettings().lootMul || 1));
-      const _hlBase = combat._encType === 'boss' ? 4 : (combat._encType === 'elite' ? 2 : (Math.random() < 0.45 ? 1 : 0));
+      const _hlBase = combat._encType === 'boss' ? 4 : (combat._encType === 'elite' ? 2 : (Math.random() < 0.68 ? 1 : 0));
       const hlGain = _hlBase > 0 ? Math.max(1, Math.round(_hlBase * (fl >= 2 ? 1.25 : 1) * matDiffMult * _lootMul)) : 0;
       G.exp.pendingHeirlooms = (G.exp.pendingHeirlooms || 0) + hlGain;
       addPendingLoot(goldGain, oreGain, null);
