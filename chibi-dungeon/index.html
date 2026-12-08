@@ -7646,7 +7646,7 @@
             else { del.style.transition = 'opacity 0.24s ease, transform 0.24s ease'; del.style.opacity = '0.25'; del.style.transform = 'scale(0.86)'; }
           }
         });
-        scheduleSafe(() => { if (combat) { renderStageUnitsOnly(); applyClashFocusClasses(false); } }, Math.round(440 / speedMult));
+        scheduleSafe(() => { if (!combat) return; if (combat.status !== 'ongoing') { const _ef = document.getElementById('enemyFormation'), _bw = document.getElementById('bossHpBarWrap'); if (_ef) _ef.innerHTML = ''; if (_bw) _bw.classList.add('hidden'); return; } renderStageUnitsOnly(); applyClashFocusClasses(false); }, Math.round(440 / speedMult));
       }
       if (isHeavyMoment) {
         cam.classList.remove('shake');
@@ -7778,7 +7778,7 @@
       }
       animBusy = false;
       if (window._animWatchdog) { clearTimeout(window._animWatchdog); window._animWatchdog = null; }
-      if (combat && combat.status !== 'ongoing' && !combat._settled) handleCombatFinished();
+      if (combat && combat.status !== 'ongoing') { const _ef = document.getElementById('enemyFormation'), _bw = document.getElementById('bossHpBarWrap'); if (_ef) _ef.innerHTML = ''; if (_bw) _bw.classList.add('hidden'); if (!combat._settled) handleCombatFinished(); }
       renderDungeonAll();
       if (combat && combat.status === 'victory' && autoMode) {
         scheduleSafe(scheduleAutoExploreStep, Math.round(320 / speedMult));
@@ -8014,7 +8014,7 @@
 
   function handleCombatFinished() {
     if (!combat || !G.exp || combat._settled) return;
-    combat._settled = true;
+    combat._settled = true; { const _ef = document.getElementById('enemyFormation'), _bw = document.getElementById('bossHpBarWrap'), _cl = document.getElementById('stageCalloutLayer'); if (_ef) _ef.innerHTML = ''; if (_bw) _bw.classList.add('hidden'); if (_cl) { _cl.innerHTML = ''; _cl._coCnt = Object.create(null); } if (typeof invalidateStageRectSnap === 'function') invalidateStageRectSnap(); }
     G.exp.torch = combat.torch;
     const fallenUids = [];
     const regName = (DD_REGION_BY_ID[G.exp.regionId] && DD_REGION_BY_ID[G.exp.regionId].zh_name) || '深渊';
