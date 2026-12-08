@@ -17663,8 +17663,15 @@ function render() {
     ctx.beginPath(); ctx.arc(0, 0, _pRingR + 6.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * shdPct); ctx.stroke();
   }
   if (p.invuln > 0) {
-    ctx.strokeStyle = 'rgba(255, 230, 109, 0.92)'; ctx.lineWidth = 4.2;
+    const _invPulse = 0.62 + 0.38 * Math.sin(state.time * 24);
+    ctx.fillStyle = `rgba(255, 234, 128, ${(0.12 * _invPulse).toFixed(2)})`;
+    ctx.beginPath(); ctx.arc(0, 0, _pRingR + 12, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = `rgba(255, 234, 128, ${(0.65 + 0.35 * _invPulse).toFixed(2)})`; ctx.lineWidth = 4.4;
     ctx.beginPath(); ctx.arc(0, 0, _pRingR + 12, 0, Math.PI * 2); ctx.stroke();
+    ctx.save(); ctx.rotate(state.time * 5.2); ctx.setLineDash(_dashArr(10, 6));
+    ctx.strokeStyle = 'rgba(125, 240, 255, 0.85)'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(0, 0, _pRingR + 17, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash(_DASH_EMPTY); ctx.restore();
   }
   // 套装常驻脚底法阵贴图（贴地透视旋转）
   if (p.stats?.activeSetHalo) {
@@ -17708,7 +17715,10 @@ function render() {
     const pFaceSx = chibiView.flip ? -1 : 1;
     const pIsSide = (chibiView.dir === 'side' || chibiView.dir === 'left' || chibiView.dir === 'right' || !chibiView.dir);
     const sz = p.r * 8.4;
+    const _prevA = ctx.globalAlpha;
+    if (p.invuln > 0) ctx.globalAlpha = (Math.floor(state.time * 22) & 1) ? 0.48 : 1;
     drawWalkingChibi(chibiView.img, sz, state.time * 15, isMoving, pFaceSx, false, pIsSide);
+    ctx.globalAlpha = _prevA;
   } else {
     ctx.rotate(p.facing);
     ctx.save();
@@ -17721,16 +17731,21 @@ function render() {
     ctx.beginPath(); ctx.moveTo(-p.r * 0.65, -p.r * 0.34); ctx.lineTo(-p.r * 0.65 - flameLen * 0.58, -p.r * 0.28); ctx.lineTo(-p.r * 0.56, -p.r * 0.20); ctx.fill();
     ctx.beginPath(); ctx.moveTo(-p.r * 0.65, p.r * 0.34); ctx.lineTo(-p.r * 0.65 - flameLen * 0.58, p.r * 0.28); ctx.lineTo(-p.r * 0.56, p.r * 0.20); ctx.fill();
     ctx.restore();
+    const _prevA = ctx.globalAlpha;
+    if (p.invuln > 0) ctx.globalAlpha = (Math.floor(state.time * 22) & 1) ? 0.48 : 1;
     if (playerSpr) {
       const sz = p.r * 2.95;
       ctx.drawImage(playerSpr, -sz / 2, -sz / 2, sz, sz);
-      if (p.invuln > 0) {
-        ctx.strokeStyle = 'rgba(255, 230, 109, 0.85)'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(0, 0, p.r * 1.18, 0, Math.PI * 2); ctx.stroke();
-      }
     } else {
       drawProceduralPlayerFallback(p);
     }
+    ctx.globalAlpha = _prevA;
+  }
+  if ((state.dmgFlash || 0) > 0.14) {
+    const _hfT = clamp((state.dmgFlash - 0.14) / 0.28, 0, 1);
+    ctx.strokeStyle = `rgba(255, 72, 108, ${(0.85 * _hfT).toFixed(2)})`;
+    ctx.lineWidth = 3.2;
+    ctx.beginPath(); ctx.arc(0, 0, p.r * (1.25 + (1 - _hfT) * 1.35), 0, Math.PI * 2); ctx.stroke();
   }
   ctx.restore();
   if ((p._hitEmoteUntil || 0) > state.time) {
@@ -18665,6 +18680,14 @@ function render() {
     ctx.save();
     ctx.globalAlpha = clamp(vigAlpha, 0, 0.54);
     ctx.drawImage(_vigGradCache.cvs, 0, 0, W, H);
+    if ((state.dmgFlash || 0) > 0.02) {
+      const _df = clamp(state.dmgFlash / 0.42, 0, 1);
+      const _bw = 5 + _df * 10;
+      ctx.globalAlpha = clamp(_df * 0.72, 0, 0.72);
+      ctx.strokeStyle = '#ff2a55';
+      ctx.lineWidth = _bw;
+      ctx.strokeRect(_bw * 0.5, _bw * 0.5, W - _bw, H - _bw);
+    }
     ctx.restore();
   }
 
