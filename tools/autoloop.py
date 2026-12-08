@@ -171,6 +171,17 @@ def extract_patch(text):
     return seg.rstrip() + "\n"
 
 
+
+def restore_lane(lane, tip):
+    wt = os.path.abspath(os.path.join(ROOT, "..", "overload-lanes", lane))
+    git("reset", "--hard", tip, cwd=wt)
+    git("push", "--force", "gitee", f"HEAD:refs/heads/lane/{lane}", cwd=wt, timeout=180)
+    subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
+                    "-File", "C:/Users/H/.dsh/gemini-handoff/push_github_secure.ps1",
+                    "-Repo", wt, "-RefSpec", f"HEAD:refs/heads/lane/{lane}", "-Force"],
+                   capture_output=True, text=True, timeout=300)
+    return tip
+
 def run_round(lane, gid, g, args, round_no):
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     run_dir = os.path.join(RUNS, lane, f"r{round_no}-{stamp}")
@@ -223,7 +234,8 @@ def run_round(lane, gid, g, args, round_no):
     if os.path.exists(tip_file):
         last_tip = open(tip_file, encoding="utf-8").read().strip()
         if last_tip and git("merge-base", "--is-ancestor", last_tip, f"origin/lane/{lane}").returncode != 0:
-            out.update({"ok": False, "stage": "stale_base_reject", "last_tip": last_tip[:12]})
+            restore_lane(lane, last_tip)
+            out.update({"ok": False, "stage": "stale_base_reject", "last_tip": last_tip[:12], "selfheal": "lane_restored"})
             return out
     stat = git("diff", "--numstat", f"origin/main...origin/lane/{lane}")
     adds = dels = 0
@@ -272,8 +284,12 @@ def run_round(lane, gid, g, args, round_no):
     out.update({"smoke_rc": smoke_rc, "play_rc": play_rc})
     with open(os.path.join(run_dir, "smoke.txt"), "w", encoding="utf-8") as f:
         f.write(smoke_out + "\n---PLAY---\n" + play_out)
-    if smoke_rc != 0:
-        out.update({"ok": False, "stage": "smoke"})
+    if smoke_rc != 0 or play_rc != 0:
+        tip_file = os.path.join(RUNS, f"last-lane-{lane}.txt")
+        if os.path.exists(tip_file):
+            restore_lane(lane, open(tip_file, encoding="utf-8").read().strip())
+            out["selfheal"] = "lane_restored"
+        out.update({"ok": False, "stage": "smoke" if smoke_rc else "play"})
         return out
 
     if not args.no_deploy:
