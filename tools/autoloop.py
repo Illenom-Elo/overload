@@ -281,14 +281,32 @@ def main():
         sys.exit(2)
     gid, g = match[0]
 
-    n = 0
-    while n < args.rounds:
-        n += 1
-        out = run_round(args.lane, gid, g, args, n)
-        print(json.dumps(out, ensure_ascii=False))
-        if args.once:
-            break
-        time.sleep(args.interval)
+    os.makedirs(RUNS, exist_ok=True)
+    run_lock = os.path.join(RUNS, f"run-{args.lane}.lock")
+    if os.path.exists(run_lock):
+        try:
+            if time.time() - os.path.getmtime(run_lock) < 2400:
+                print(json.dumps({"lane": args.lane, "skipped": "another_round_running"}))
+                return
+            os.unlink(run_lock)
+        except Exception:
+            pass
+    with open(run_lock, "w") as f:
+        f.write(str(os.getpid()))
+    try:
+        n = 0
+        while n < args.rounds:
+            n += 1
+            out = run_round(args.lane, gid, g, args, n)
+            print(json.dumps(out, ensure_ascii=False))
+            if args.once:
+                break
+            time.sleep(args.interval)
+    finally:
+        try:
+            os.unlink(run_lock)
+        except Exception:
+            pass
 
 
 if __name__ == "__main__":
