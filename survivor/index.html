@@ -19976,7 +19976,7 @@ function gameLoop(ts) {
             const scEl = document.getElementById('stageClearTxt');
             if (scEl) scEl.textContent = state.settings.skipMarket ? `BOSS已击溃！${sec}s 后跳过黑市选诅咒` : `BOSS已击溃！${sec}s 后自动进入黑市`;
           }
-          if (state.marketAutoTimer <= 0) { if (state.settings.skipMarket) { if (state.market.stagePrepared !== state.stage) { state.market.boughtConsumables = new Set(); state.market._miracleRelicGot = false; state.market.bookCost = 50 + state.stage * 22; state.market.stagePrepared = state.stage; } state.market._autoFusedSetEnhanced = false; prepareNextStageMarketHooks(); refreshMarketItems(true, true); if (state.settings.autoEquipVault && typeof equipAllVaultUpgrades === 'function' && (state.vaultGears?.length || 0) > 0) { const _eqCnt = equipAllVaultUpgrades(); if (_eqCnt > 0) pushAutoLog(`仓库自动换装 ${_eqCnt} 件`, '#6ef3c5'); } if (state.settings.autoEnhanceAll) runAutoEnhanceAll(true, { baseOnly: true }); if (state.settings.autoMarketBuy) runMarketAutoPrep(true); if (state.settings.autoGamble) runAutoGamble(true); if (state.settings.autoEnhanceAll) runAutoEnhanceAll(true); openCurseSelect(); } else openMarket(); }
+          if (state.marketAutoTimer <= 0) { if (state.settings.skipMarket) { if (state.market.stagePrepared !== state.stage) { state.market.boughtConsumables = new Set(); state.market._miracleRelicGot = false; state.market.bookCost = 50 + state.stage * 22; state.market.refreshCost = getMarketRefreshBaseCost(); state.market.refreshCount = 0; state.market.stagePrepared = state.stage; } state.market._autoFusedSetEnhanced = false; prepareNextStageMarketHooks(); refreshMarketItems(true, true); if (state.settings.autoEquipVault && typeof equipAllVaultUpgrades === 'function' && (state.vaultGears?.length || 0) > 0) { const _eqCnt = equipAllVaultUpgrades(); if (_eqCnt > 0) pushAutoLog(`仓库自动换装 ${_eqCnt} 件`, '#6ef3c5'); } if (state.settings.autoEnhanceAll) runAutoEnhanceAll(true, { baseOnly: true }); if (state.settings.autoMarketBuy) runMarketAutoPrep(true); if (state.settings.autoGamble) runAutoGamble(true); if (state.settings.autoEnhanceAll) runAutoEnhanceAll(true); openCurseSelect(); } else openMarket(); }
         }
       }
       if (state.projectiles.length > _pCap) state.projectiles.splice(0, state.projectiles.length - _pCap);
@@ -22037,7 +22037,7 @@ function openMarket() {
     state.market._miracleRelicGot = false;
     state.market.boughtConsumables = new Set();
     state.market.bookCost = 50 + state.stage * 22;
-    state.market.refreshCost = 40 + state.stage * 14;
+    state.market.refreshCost = getMarketRefreshBaseCost();
     state.market.refreshCount = 0;
     state.market.stagePrepared = state.stage;
   }
@@ -22392,15 +22392,22 @@ function infuseGearAffixesToStage(g, newStage) {
     }
   }
 }
-function getMarketRefreshCost() {
-  return Math.min(1e15, Math.round(state.market.refreshCost * Math.pow(1.45, Math.min(60, state.market.refreshCount || 0)) * state.stageMods.shopDiscount));
+function getMarketRefreshBaseCost(stage = state.stage) {
+  return 40 + Math.max(1, Math.floor(Number(stage) || 1)) * 14;
+}
+function getMarketRefreshCost(countOverride = null) {
+  const baseCost = getMarketRefreshBaseCost();
+  const cnt = Math.max(0, Math.floor(Number(countOverride !== null ? countOverride : state.market?.refreshCount) || 0));
+  const disc = Number.isFinite(state.stageMods?.shopDiscount) ? state.stageMods.shopDiscount : 1;
+  if (state.market) state.market.refreshCost = baseCost;
+  return Math.min(1e15, Math.round(baseCost * Math.pow(1.45, Math.min(60, cnt)) * disc));
 }
 function refreshMarketItems(free = false, skipRender = false) {
   const cost = getMarketRefreshCost();
   if (!free) {
     if (state.gold < cost) { toast('金币不足！', '#ff6b98'); return; }
     state.gold -= cost;
-    state.market.refreshCount = (state.market.refreshCount || 0) + 1;
+    state.market.refreshCount = Math.max(0, Math.floor(Number(state.market.refreshCount) || 0)) + 1;
   }
   const p = state.player, pool = [];
   const passiveSlotsFull = p.ownedPassives.size >= getPassiveSlotCap();
@@ -25179,7 +25186,7 @@ function resumeSavedRun() {
   if (Array.isArray(snap.marketBoughtConsumables) && state.market) state.market.boughtConsumables = new Set(snap.marketBoughtConsumables);
   if (state.market) {
     state.market.stagePrepared = Number(snap.marketStagePrepared) || 0;
-    state.market.refreshCost = Number.isFinite(snap.marketRefreshCost) && snap.marketRefreshCost >= 35 ? snap.marketRefreshCost : (40 + (state.stage || 1) * 14);
+    state.market.refreshCost = getMarketRefreshBaseCost();
     state.market.refreshCount = Math.max(0, Math.floor(Number(snap.marketRefreshCount) || 0));
     state.market._miracleRelicGot = !!snap.marketMiracleRelicGot;
   }
