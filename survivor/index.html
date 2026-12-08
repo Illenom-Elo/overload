@@ -12723,8 +12723,9 @@ function openFusionBranchModal(fw, forceTier = null) {
     recalcPlayerStats(); renderWeaponBar();
     resumeNextPendingModal();
   };
+  const _modalUnlockAt = performance.now() + 400;
   box.querySelectorAll('.card').forEach(el => {
-    el.onclick = () => pickBranch(el.dataset.bid, el.querySelector('b').textContent);
+    el.onclick = () => { if (performance.now() < _modalUnlockAt) return; pickBranch(el.dataset.bid, el.querySelector('b').textContent); };
   });
   const presetObj = presetBid ? brs.find(x => x.id === presetBid) : null;
   if ((state.settings.autoPickSkill || state.ecoMode || (presetObj && isIdleAutoActive())) && brs.length) {
@@ -21151,8 +21152,9 @@ function openLevelUpModal() {
       if (isAuto) pushAutoLog(`自动武器质变：${cfg.name} · ${bObj ? bObj.name : brId}`, '#ffd56b');
       closeLevelModal();
     };
+    const _lvUnlockAt = performance.now() + 400;
     box.querySelectorAll('.card').forEach(el => {
-      el.addEventListener('click', () => applyEvo(el.dataset.br, false));
+      el.addEventListener('click', () => { if (performance.now() < _lvUnlockAt) return; applyEvo(el.dataset.br, false); });
     });
     _scheduleLvAuto = () => {
       if (!autoChosen) return false;
@@ -21318,8 +21320,9 @@ function openLevelUpModal() {
         toast(`已锁定【${c.title}】，下次升级保底出现！`, '#ffd56b');
       });
     });
+    const _lvUnlockAt = performance.now() + 400;
     box.querySelectorAll('.card').forEach(el => {
-      el.addEventListener('click', () => pickChoiceAt(+el.dataset.idx, false));
+      el.addEventListener('click', () => { if (performance.now() < _lvUnlockAt) return; pickChoiceAt(+el.dataset.idx, false); });
     });
     if (!choices.length) {
       document.getElementById('levelOverlay').classList.remove('show');
@@ -21455,8 +21458,9 @@ function openRelicSelectModal() {
       <div style="font-size:12px;color:#ff9aa8;line-height:1.45;">⚠ 代价：${r.risk}</div>
       <div style="font-size:12px;color:#6ef3c5;line-height:1.45;">✦ 回报：${r.reward}</div>
     </div>`).join('');
+  const _relicUnlockAt = performance.now() + 400;
   box.querySelectorAll('.card').forEach(el => {
-    el.onclick = () => applyRelicChoice(picks[+el.dataset.ridx], false);
+    el.onclick = () => { if (performance.now() < _relicUnlockAt) return; applyRelicChoice(picks[+el.dataset.ridx], false); };
   });
   document.getElementById('relicOverlay').classList.add('show');
   if (relicMode !== 'off' && picks.length) {
