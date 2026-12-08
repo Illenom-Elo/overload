@@ -1,9 +1,11 @@
 # 无限超载 · Overload
 
-Q 版 AI 娘赛博肉鸽割草。单页 HTML5 游戏（`index.html`）＋ 外置美术包（`assets/`）＋ 一支零依赖 Node 数据回传服务（`server_telemetry.js`）。无需构建、无框架依赖，静态托管即可游玩。
+本仓现在是一个多游戏静态站：`survivor/`＝无限超载（AI 娘赛博肉鸽割草），`chibi-dungeon/`＝Q 版暗黑地牢；两游戏共用 `shared/assets/` 美术包与一支零依赖 Node 数据回传服务（`server_telemetry.js`）。根 `index.html` 是游戏大厅，`games.json` 是唯一注册表。无需构建、无框架依赖，静态托管即可游玩。
 
-- **在线演示**：<https://dshwake.ltd/overload/>
-- **美术资源映射与来源**：[`ASSETS_ATTRIBUTION_AND_MAP.md`](./ASSETS_ATTRIBUTION_AND_MAP.md)
+- **在线大厅**：<https://dshwake.ltd/overload/>
+- **无限超载**：<https://dshwake.ltd/overload/survivor/>
+- **Q版暗黑地牢**：<https://dshwake.ltd/overload/chibi-dungeon/>
+- **美术资源映射与来源**：[`ASSETS_ATTRIBUTION_AND_MAP.md`](./ASSETS_ATTRIBUTION_AND_MAP.md)（2026-12-08 起素材目录为 `shared/assets/`，文中 `assets/` 前缀对应此目录）
 
 ---
 
@@ -45,17 +47,30 @@ Q 版 AI 娘赛博肉鸽割草。单页 HTML5 游戏（`index.html`）＋ 外置
 
 ## 本地运行
 
-- **页面**：用任意静态服务器托管本目录即可（或直接双击打开 `index.html`）。
-- **回传服务（可选）**：`node server_telemetry.js`，默认监听 `127.0.0.1:3880`。
+```bash
+python tools/serve.py --port 3880
+# 大厅       http://127.0.0.1:3880/
+# 无限超载   http://127.0.0.1:3880/survivor/
+# 暗黑地牢   http://127.0.0.1:3880/chibi-dungeon/
+```
+
+- `tools/serve.py` 一个进程服务全部游戏（读 `games.json`），并给 `/api/*` 提供本地占位响应。
+- 生产回传服务仍是 `node server_telemetry.js`（可选，默认 3880）。
 
 ## 目录结构
 
 ```
-index.html                     # 游戏本体（单页：引擎 / 数据 / UI）
-server_telemetry.js            # 数据回传 + 统计 + 可选云存档（零依赖 Node）
-assets/                        # 外置美术包（99 项 + manifest）
+index.html                     # 游戏大厅（读 games.json 渲染入口）
+games.json                     # 唯一注册表：目录 / 地址 / 端口 / 车道
+survivor/index.html            # 无限超载（单页：引擎 / 数据 / UI）
+chibi-dungeon/index.html       # Q版暗黑地牢
+chibi-dungeon/dd_rpg/          # 地牢的 10 个数据/引擎模块
+shared/assets/                 # 两游戏共用美术包（99 项 + manifest）
   manifest.json                #   key → 路径清单，供人工 / 工具核对
   sprites/  bg/  ui/  textures/
+server_telemetry.js            # 数据回传 + 统计 + 可选云存档（零依赖 Node）
+tools/serve.py                 # 本地统一静态服务
+tools/smoke_test.py            # 两游戏冒烟测试（Playwright）
 ASSETS_ATTRIBUTION_AND_MAP.md  # 素材映射与构图来源
 ```
 
@@ -63,8 +78,8 @@ ASSETS_ATTRIBUTION_AND_MAP.md  # 素材映射与构图来源
 
 美术包 v1.04-aichan「AI-Chan Full Chibi Edition」共 **99 项**，页面启动时由内置加载器并发拉取。
 
-- 加载器真源是 `index.html` 里的 `ASSET_PATHS`（99 项）——**加素材须同时改 `ASSET_PATHS` 与 `assets/manifest.json`**。
-- 路径全为相对路径，挂在任意子路径（如 `/overload/`）下可直接使用。
+- 加载器真源是 `survivor/index.html` 里的 `ASSET_PATHS`（99 项）——**加素材须同时改 `ASSET_PATHS` 与 `shared/assets/manifest.json`**。
+- 游戏页内素材引用统一为 `../shared/assets/...`（相对页面），挂在 `/overload/<game>/` 下可正确解析到 `/overload/shared/assets/`。
 - 任一图 `onerror` 计入失败数；全部失败时自动回落到内置 `procedural_canvas2d` 程序化画法，不会白屏。
 - 强制内置美术：`localStorage.setItem('overload_art_fallback','1')` 后刷新；清除该键恢复外置。
 - 首页横幅右下角有美术状态角标（`Q版动漫美术 (n/99)` 或兜底提示）。
@@ -98,9 +113,15 @@ ASSETS_ATTRIBUTION_AND_MAP.md  # 素材映射与构图来源
 
 ## 更新流程
 
-1. 修改 `index.html`、`assets/` 或 `server_telemetry.js`。
-2. 本地验证后提交到 `main`。
-3. 推送代码；部署环境按需同步并重启回传服务。
+1. 修改对应游戏目录（`survivor/` 或 `chibi-dungeon/`）或 `shared/assets/`、`server_telemetry.js`。
+2. `python tools/serve.py` 本地验证，`python tools/smoke_test.py` 冒烟。
+3. 提交到分支；推送/部署按需执行，部署环境同步后重启回传服务。
+
+## 新增游戏
+
+1. 建目录 `new-game/`（入口 `index.html`，素材放 `shared/assets/`）。
+2. 在 `games.json` 加一条注册项（`dir`、`url`、`devPort`、`lane`、`lanePort`、`files`）。
+3. 大厅、`tools/serve.py`、`tools/smoke_test.py` 会自动枚举，无需新增脚本。
 
 ## 许可与素材
 
