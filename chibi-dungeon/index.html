@@ -568,10 +568,16 @@
     display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 3px;
     box-shadow: 0 3px 0 #140f24; transition: transform 0.1s;
   }
-  .dd-skill-btn:hover:not(:disabled) { transform: translateY(-1px); background: #fffdf7; }
-  .dd-skill-btn.selected {
+  .dd-skill-btn:hover:not(:disabled):not(.selected) { transform: translateY(-1px); background: #fffdf7; }
+  .dd-skill-btn.selected,
+  .dd-skill-btn.selected:hover:not(:disabled) {
     background: linear-gradient(180deg, #ff85a1 0%, #e03a62 100%); color: #fff;
     border-color: var(--gold-hi); box-shadow: 0 0 14px rgba(255,227,128,0.75);
+    text-shadow: 0 1px 2px rgba(74, 5, 24, 0.72);
+  }
+  .dd-skill-btn.selected:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background: linear-gradient(180deg, #ff94ad 0%, #e8436c 100%);
   }
   .dd-skill-btn:disabled { opacity: 0.35; cursor: not-allowed; filter: grayscale(0.8); }
   .sk-ico { font-size: 18px; line-height: 1; }

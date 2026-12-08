@@ -416,7 +416,7 @@
     const label = (hero && (hero.zh_name || hero.name)) || hid;
 
     return `
-      <svg class="unit-sprite chibi-svg chibi-w-${p.weaponStyle}" data-hero-id="${hid}" viewBox="0 0 200 220" role="img" aria-label="${label}" style="--hero-fx:${p.fx};--hero-fx2:${p.fx2};overflow:visible;">
+      <svg class="unit-sprite chibi-svg chibi-w-${p.weaponStyle}" data-hero-id="${hid}" viewBox="0 0 200 220" preserveAspectRatio="xMidYMax meet" role="img" aria-label="${label}" style="--hero-fx:${p.fx};--hero-fx2:${p.fx2};overflow:visible;">
         <!-- Ground Shadow -->
         <g class="chibi-shadow">
           <ellipse cx="100" cy="202" rx="44" ry="9" fill="rgba(8,5,16,0.62)"/>
