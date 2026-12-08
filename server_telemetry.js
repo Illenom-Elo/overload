@@ -27,40 +27,36 @@ const ENABLE_CLOUD_SAVE = String(process.env.ENABLE_CLOUD_SAVE ?? 'true').toLowe
 const _maxDailyEnv = process.env.MAX_DAILY_BYTES !== undefined ? String(process.env.MAX_DAILY_BYTES).trim() : '';
 const _rawMaxDailyBytes = _maxDailyEnv !== '' ? Number(_maxDailyEnv) : (50 * 1024 * 1024);
 const MAX_DAILY_BYTES = (Number.isFinite(_rawMaxDailyBytes) && _rawMaxDailyBytes >= 0) ? _rawMaxDailyBytes : (50 * 1024 * 1024); // 50MB/天防刷盘
-const MAX_SAVE_UNCOMPRESSED = 4 * 1024 * 1024;
 const ALLOWED_EVENTS = new Set(['session_start', 'run_start', 'stage_clear', 'run_end', 'run_heartbeat', 'client_error', 'fps_anomaly']);
 
 fs.mkdirSync(SAVES_DIR, { recursive: true });
 
-// 轻量级内存 IP 限速器（按 scope 隔离桶，防跨接口洪泛驱逐高敏限流记录）
-const rateScopes = Object.create(null);
-const MAX_RATE_BUCKETS_PER_SCOPE = 4000;
+// 轻量级内存 IP 限速器（每 5 分钟清理过期桶，防内存泄漏）
+const rateBuckets = new Map();
+const MAX_RATE_BUCKETS = 10000;
 function checkRateLimit(ip, scope, maxPerMin) {
   const now = Date.now();
-  const sKey = String(scope || 'default');
-  let map = rateScopes[sKey];
-  if (!map) { map = new Map(); rateScopes[sKey] = map; }
-  let b = map.get(ip);
+  const key = `${scope}:${ip}`;
+  let b = rateBuckets.get(key);
   if (!b || now - b.start >= 60000) {
-    if (map.size >= MAX_RATE_BUCKETS_PER_SCOPE) {
+    if (rateBuckets.size >= MAX_RATE_BUCKETS) {
       const cutoff = now - 60000;
-      for (const [k, v] of map) { if (v.start < cutoff) map.delete(k); }
-      if (map.size >= MAX_RATE_BUCKETS_PER_SCOPE) {
-        const oldest = map.keys().next().value;
-        if (oldest !== undefined) map.delete(oldest);
+      for (const [k, v] of rateBuckets) { if (v.start < cutoff) rateBuckets.delete(k); }
+      if (rateBuckets.size >= MAX_RATE_BUCKETS) {
+        const oldest = rateBuckets.keys().next().value;
+        if (oldest !== undefined) rateBuckets.delete(oldest);
       }
     }
     b = { start: now, count: 0 };
-    map.set(ip, b);
+    rateBuckets.set(key, b);
   }
   b.count++;
   return b.count <= maxPerMin;
 }
 setInterval(() => {
   const cutoff = Date.now() - 120000;
-  for (const sKey of Object.keys(rateScopes)) {
-    const map = rateScopes[sKey];
-    for (const [k, v] of map) { if (v.start < cutoff) map.delete(k); }
+  for (const [k, v] of rateBuckets) {
+    if (v.start < cutoff) rateBuckets.delete(k);
   }
 }, 300000).unref();
 
@@ -87,11 +83,10 @@ function isAllowedOrigin(req) {
 }
 
 function safeEqual(a, b) {
-  const sa = String(a || ''), sb = String(b || '');
-  if (!sa || !sb) return false;
-  const ha = crypto.createHash('sha256').update(sa, 'utf8').digest();
-  const hb = crypto.createHash('sha256').update(sb, 'utf8').digest();
-  return crypto.timingSafeEqual(ha, hb);
+  const ba = Buffer.from(String(a || ''));
+  const bb = Buffer.from(String(b || ''));
+  if (ba.length !== bb.length || ba.length === 0) return false;
+  return crypto.timingSafeEqual(ba, bb);
 }
 
 function checkAdminAuth(req, parsedUrl) {
@@ -194,11 +189,6 @@ function sanitizeEvent(it) {
   if (it.archiveWeaponsCnt != null && Number.isFinite(Number(it.archiveWeaponsCnt))) out.archiveWeaponsCnt = Math.max(0, Math.min(64, Math.round(Number(it.archiveWeaponsCnt))));
   if (it.archiveMaxLv != null && Number.isFinite(Number(it.archiveMaxLv))) out.archiveMaxLv = Math.max(0, Math.min(100, Math.round(Number(it.archiveMaxLv))));
   if (it.neutralKills != null && Number.isFinite(Number(it.neutralKills))) out.neutralKills = Math.max(0, Math.min(999, Math.round(Number(it.neutralKills))));
-  if (it.neutralRetreats != null && Number.isFinite(Number(it.neutralRetreats))) out.neutralRetreats = Math.max(0, Math.min(999, Math.round(Number(it.neutralRetreats))));
-  if (it.neutralCollapseCnt != null && Number.isFinite(Number(it.neutralCollapseCnt))) out.neutralCollapseCnt = Math.max(0, Math.min(9999, Math.round(Number(it.neutralCollapseCnt))));
-  if (it.neutralMaxPressure != null && Number.isFinite(Number(it.neutralMaxPressure))) out.neutralMaxPressure = Math.max(0, Math.min(20, Math.round(Number(it.neutralMaxPressure))));
-  if (it.endReason != null) out.endReason = String(it.endReason).replace(/[^a-zA-Z0-9_\-]/g, '').slice(0, 32);
-  if (it.bossHpLeftPct != null && Number.isFinite(Number(it.bossHpLeftPct))) out.bossHpLeftPct = Math.max(0, Math.min(100, Number(Number(it.bossHpLeftPct).toFixed(1))));
   if (it.curses != null && Number.isFinite(Number(it.curses))) out.curses = Math.max(0, Math.min(5000, Math.round(Number(it.curses))));
   if (it.realm != null && Number.isFinite(Number(it.realm))) out.realm = Math.max(0, Math.min(100, Math.round(Number(it.realm))));
   if (it.sacCount != null && Number.isFinite(Number(it.sacCount))) out.sacCount = Math.max(0, Math.min(200, Math.round(Number(it.sacCount))));
@@ -219,7 +209,7 @@ function sanitizeEvent(it) {
   if (it.metaTotalLv != null && Number.isFinite(Number(it.metaTotalLv))) out.metaTotalLv = Math.max(0, Math.min(5000, Math.round(Number(it.metaTotalLv))));
   if (it.sets && typeof it.sets === 'object' && !Array.isArray(it.sets)) {
     const cleanSets = Object.create(null);
-    for (const [sk, sv] of Object.entries(it.sets).slice(0, 20)) {
+    for (const [sk, sv] of Object.entries(it.sets).slice(0, 12)) {
       const k = String(sk).replace(/[^a-zA-Z0-9_]/g, '').slice(0, 32);
       if (k && !DANGEROUS_KEYS.has(k) && Number(sv) >= 2) cleanSets[k] = Math.min(12, Math.round(Number(sv)));
     }
@@ -306,13 +296,11 @@ async function computeStatsAsync() {
   const ART_TIERS = ['0', '1', '2-3', '4+'];
   const artTierOf = (n) => n <= 0 ? '0' : (n === 1 ? '1' : (n <= 3 ? '2-3' : '4+'));
   const _mkBalBucket = () => ({ clears: 0, deaths: 0, samples: 0, sumSt: 0, ttks: [], sumSec: 0, secCnt: 0, sumHit: 0, hitCnt: 0, gateHits: 0, gateSamples: 0, setFusedHits: 0, setFusedSamples: 0, sumDpsLog: 0, dpsCnt: 0, sumEhpLog: 0, ehpCnt: 0 });
-  const _finStage = (v) => { const n = Number(v); return (Number.isFinite(n) && n >= 1 && n <= 1e6) ? Math.floor(n) : 1; };
   const _recBal = (bk, ev, st, isClear, isDeath) => {
-    const safeSt = _finStage(st);
     bk.samples++;
     if (isClear) bk.clears++;
     if (isDeath) bk.deaths++;
-    bk.sumSt += safeSt;
+    bk.sumSt += st;
     if (ev.bossTTK > 0 && ev.bossTTK <= 600 && bk.ttks.length < 4000) bk.ttks.push(Number(ev.bossTTK));
     if (ev.stageSec > 0 && ev.stageSec <= 3600) { bk.sumSec += Number(ev.stageSec); bk.secCnt++; }
     const b = ev.bal;
@@ -360,7 +348,7 @@ async function computeStatsAsync() {
         if (ev.uid) { players.add(ev.uid); daily[day].dau.add(ev.uid); byDevice[dev].uv.add(ev.uid); if (!userFirstDay[ev.uid] || day < userFirstDay[ev.uid]) userFirstDay[ev.uid] = day; }
         // 先执行 stage_clear / run_end 去重，避免重复上报污染 byVer 与 fpsDist 统计
         if (ev.event === 'stage_clear' && ev.runId && ev.runId !== 'none') {
-          const _scPreKey = `${ev.runId}_${_finStage(ev.stage)}`;
+          const _scPreKey = `${ev.runId}_${Number(ev.stage || 1)}`;
           if (seenStageClears.has(_scPreKey)) continue;
           seenStageClears.add(_scPreKey);
         } else if (ev.event === 'run_end' && ev.runId && ev.runId !== 'none') {
@@ -392,7 +380,7 @@ async function computeStatsAsync() {
           if (ev.startWeapon) runTracker[rid].weapon = ev.startWeapon;
         } else if (ev.event === 'run_heartbeat') {
           if (ev.bal && typeof ev.bal === 'object') {
-            const st = _finStage(ev.stage);
+            const st = Number(ev.stage || 1);
             const df = ev.diff || 'n1';
             const band = stageBandOf(st);
             const at = artTierOf(Number(ev.bal.archArtCnt || 0));
@@ -401,7 +389,7 @@ async function computeStatsAsync() {
             bmArt[at] ||= _mkBalBucket(); _recBal(bmArt[at], ev, st, false, false);
           }
         } else if (ev.event === 'stage_clear') {
-          const st = _finStage(ev.stage);
+          const st = Number(ev.stage || 1);
           const _df = ev.diff || 'n1';
           const _band = stageBandOf(st);
           const _at = artTierOf(Number(ev.bal?.archArtCnt ?? (ev.archiveWeaponsCnt > 0 ? 1 : 0)));
@@ -428,7 +416,7 @@ async function computeStatsAsync() {
           if (st > runTracker[rid].maxStage) runTracker[rid].maxStage = st;
           runTracker[rid].scored = true;
         } else if (ev.event === 'run_end') {
-          const st = _finStage(ev.stage);
+          const st = Number(ev.stage || 1);
           if (ev.avgFps > 0) { byDevice[dev].fpsSum += ev.avgFps; byDevice[dev].fpsCnt++; }
           runTracker[rid] ||= { weapon: ev.startWeapon || 'unknown', diff: ev.diff || 'n1', maxStage: st, scored: true, dev };
           if (ev.diff) runTracker[rid].diff = ev.diff;
@@ -578,7 +566,7 @@ async function computeStatsAsync() {
     byDiffBandMatrix[mk] = { clears: fb.clears, deaths: fb.deaths, p50TTK: fb.p50TTK, avgHitPct: fb.avgHitPct, gateRate: fb.gateRate };
   }
   const bySetMap = Object.create(null);
-  for (const [sid, bk] of Object.entries(bmSet).sort((a, b) => b[1].samples - a[1].samples).slice(0, 20)) {
+  for (const [sid, bk] of Object.entries(bmSet).sort((a, b) => b[1].samples - a[1].samples).slice(0, 14)) {
     bySetMap[sid] = _finBal(bk);
   }
   const byDeathSrcList = Object.entries(bmDeath).sort((a, b) => b[1].cnt - a[1].cnt).slice(0, 12).map(([source, v]) => ({
@@ -725,7 +713,7 @@ function renderBalanceBoardHtml(stats) {
     + pill(`原因: ${faReasons}`)
     + `</div>`;
   const faRows = (fa.recent || []).map(r => {
-    const tStr = (Number.isFinite(Number(r.ts)) && Math.abs(Number(r.ts)) <= 8.64e15) ? new Date(Number(r.ts)).toISOString().replace('T', ' ').slice(5, 19) : '-';
+    const tStr = r.ts ? new Date(r.ts).toISOString().replace('T', ' ').slice(5, 19) : '-';
     const fpsCls = r.avgFps < 25 ? 'bad' : (r.avgFps < 35 ? 'warn' : 'ok');
     return `<tr><td>${_escHtml(tStr)}</td><td>${_escHtml(r.dev)}${r.screen ? ' ' + _escHtml(r.screen) : ''}</td><td>S${r.stage} · ${_escHtml((r.diff || '').toUpperCase())}</td><td>${pill(`${r.avgFps}/${r.minFps}`, fpsCls)}</td><td>${r.logicMs} / ${r.renderMs}ms${r.hitchMs ? ` (卡${r.hitchMs}ms)` : ''}</td><td>怪${r.enemies} · 地${r.zones} · 弹${r.projectiles}</td><td>${r.dpr}</td><td>${_escHtml(r.reason)}</td></tr>`;
   }).join('') || '<tr><td colspan="8" class="empty">暂无帧率异常上报（当前运行平稳）</td></tr>';
@@ -835,7 +823,7 @@ async function _readSavedRecord(uid) {
   for (const c of candidates) {
     try {
       const buf = await fsp.readFile(c.fp);
-      const text = c.isGz ? (await gunzipAsync(buf, { maxOutputLength: MAX_SAVE_UNCOMPRESSED })).toString('utf8') : buf.toString('utf8');
+      const text = c.isGz ? (await gunzipAsync(buf, { maxOutputLength: 4 * 1024 * 1024 })).toString('utf8') : buf.toString('utf8');
       const record = JSON.parse(text);
       if (record && typeof record === 'object' && !Array.isArray(record)) {
         return { record, fp: c.fp, isGz: c.isGz, recoveredFromBackup: !!c.isBackup };
@@ -863,7 +851,7 @@ async function _writeSavedRecordAtomic(uid, obj, opts = {}) {
     if (shouldRotate) {
       try {
         const curBuf = await fsp.readFile(fpGz);
-        const parsedCur = JSON.parse((await gunzipAsync(curBuf, { maxOutputLength: MAX_SAVE_UNCOMPRESSED })).toString('utf8'));
+        const parsedCur = JSON.parse(zlib.gunzipSync(curBuf).toString('utf8'));
         if (!parsedCur || typeof parsedCur !== 'object' || Array.isArray(parsedCur)) shouldRotate = false;
       } catch {
         shouldRotate = false;
@@ -1171,7 +1159,7 @@ const server = http.createServer(async (req, res) => {
           res.end(JSON.stringify({ ok: false, error: 'invalid_bundle' }));
           return;
         }
-        const baseRev = (typeof data.baseRev === 'number' && Number.isSafeInteger(data.baseRev) && data.baseRev >= 0) ? data.baseRev : null;
+        const baseRev = (data.baseRev !== undefined && data.baseRev !== null) ? Number(data.baseRev) : null;
         const force = !!data.force;
         await _withUidLock(uid, async () => {
           const existing = await _readSavedRecord(uid);
@@ -1193,7 +1181,7 @@ const server = http.createServer(async (req, res) => {
               return;
             }
             prevRev = Number(prev.rev || 1);
-            if (!force && (baseRev === null || baseRev !== prevRev)) {
+            if (!force && (baseRev === null || !Number.isFinite(baseRev) || prevRev > baseRev)) {
               res.writeHead(409, { 'Content-Type': 'application/json; charset=utf-8' });
               res.end(JSON.stringify({
                 ok: false,
