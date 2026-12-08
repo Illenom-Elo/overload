@@ -5255,7 +5255,7 @@
     const pdChibiWrap = document.getElementById('pdHeroChibiWrap');
     const btnChibi = document.getElementById('btnPdModeChibi');
     const btnPort = document.getElementById('btnPdModePortrait');
-    if (typeof window._pdPreviewMode === 'undefined') window._pdPreviewMode = 'chibi';
+    if (typeof window._pdPreviewMode === 'undefined') window._pdPreviewMode = 'portrait';
     const hasChibiSvg = Boolean(window.DDChibiSvg && typeof DDChibiSvg.renderHeroSvg === 'function');
     const useChibi = hasChibiSvg && window._pdPreviewMode === 'chibi' && !hero.isDegraded;
     if (pdImgEl) {
@@ -9299,7 +9299,7 @@
           ${arrow}
           <div class="unit-sprite-wrap">
             ${auraHtml}
-            ${(isHero && !u.isCorpse && window.DDChibiSvg) ? window.DDChibiSvg.renderHeroSvg(u) : `<img src="${u.isCorpse ? resolvePropPath('prop_corpse') : escapeHtml(u.sprite)}" class="unit-sprite" alt="${escapeHtml(u.zh_name)}">`}
+            <img src="${u.isCorpse ? resolvePropPath('prop_corpse') : escapeHtml(u.sprite)}" class="unit-sprite" alt="${escapeHtml(u.zh_name)}">
           </div>
           <div class="unit-pedestal"></div>
           <div class="unit-bars">
