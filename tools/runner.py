@@ -272,7 +272,8 @@ def main() -> int:
 - 预算：adds+dels ≤ {cfg['budget']['addsDels']}，adds-dels ≤ {cfg['budget']['netAdd']}，入口文件 ≤ {cfg['budget']['entryLines']} 行
 - 若在沙箱中使用仓库副本：先 `git fetch origin` 并 `git reset --hard {base_sha}`，确保工作区等于 BASE；补丁必须能对该基线 `git apply --check` 通过。
 - 补丁必须完整、逐行原样输出，严禁省略/合并/截断任何行；每个 hunk 除改动行外须保留前后各 3 行上下文，@@ 行数必须准确。
-- 只输出 diff --git 补丁与根因说明；不要提交、不要 push、不要改 main。
+- 沙箱内可只读获取代码：允许 git clone/fetch https://github.com/Illenom-Elo/overload 、git show/cat/grep/sed -n 查看 BASE 提交内容；禁止在沙箱 commit/push 或改动宿主仓库。
+- 最终只输出 diff --git 补丁与根因说明。
 """
             prompt_path = os.path.join(outdir, "prompt.txt")
             with open(prompt_path, "w", encoding="utf-8") as f:
