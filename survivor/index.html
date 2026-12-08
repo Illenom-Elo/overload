@@ -468,6 +468,20 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.36); animation: fadeUp 0.18s ease;
 }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes achUnlockPop {
+  0% { opacity: 0; transform: scale(0.72) translateY(8px); }
+  65% { opacity: 1; transform: scale(1.06) translateY(0); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+.toast.toast-ach-unlock {
+  animation: achUnlockPop 0.4s cubic-bezier(0.22, 1, 0.36, 1) 1 both;
+  transform-origin: right bottom;
+  box-shadow: 0 0 14px rgba(255, 213, 107, 0.36), 0 4px 12px rgba(0, 0, 0, 0.42);
+}
+.toast.toast-ach-unlock.toast-ach-skip { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .toast.toast-ach-unlock { animation: none; }
+}
 
 #btnHudMore { display: none; }
 #bossAdaptTag { display: none; margin-top: 3px; font-size: 10.5px; color: #ffd166; font-weight: 700; text-align: center; }
@@ -6198,9 +6212,18 @@ function playSfx(kind) {
   } catch {}
 }
 
-function toast(msg, color = '#7dd3fc') {
+function toast(msg, color = '#7dd3fc', opts = null) {
   if (state._isPreviewSim) return;
   const txt = typeof msg === 'string' ? msg : String(msg ?? '');
+  const isAchUnlock = !!(opts && opts.achievement) || (
+    !/请先解锁|需在.*后解锁|未解锁/.test(txt) &&
+    /(成就|征途里程碑|解锁|入图鉴|终极融合成功|境界渡劫成功|突破至|羁绊组合技激活|达成！|通关！)/.test(txt)
+  );
+  const skipAchAnim = !!(
+    (opts && opts.skipAnim) ||
+    state.settings?.reduceMotion ||
+    (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  );
   const isAutoMsg = (
     txt.startsWith('自动') || txt.startsWith('⚡ 自动') || txt.startsWith('⚡ 未命中预设') ||
     txt.startsWith('⚡ 秘宝全在') || txt.startsWith('征途里程碑') || txt.startsWith('★ 自动') ||
@@ -6241,6 +6264,11 @@ function toast(msg, color = '#7dd3fc') {
       prev.textContent = txt;
       prev.style.borderColor = color;
       prev.style.opacity = '0.9';
+      prev.classList.remove('toast-ach-unlock', 'toast-ach-skip');
+      if (isAchUnlock) {
+        if (skipAchAnim) prev.classList.add('toast-ach-unlock', 'toast-ach-skip');
+        else { void prev.offsetWidth; prev.classList.add('toast-ach-unlock'); }
+      }
       if (prev._rmT) clearTimeout(prev._rmT);
       prev._rmT = setTimeout(() => { prev.style.opacity = '0'; prev.style.transition = 'opacity 0.2s'; setTimeout(() => prev.remove(), 220); }, ttl);
       return;
@@ -6249,7 +6277,7 @@ function toast(msg, color = '#7dd3fc') {
   const maxToasts = isMob ? 1 : 2;
   while (box.children.length >= maxToasts) box.firstElementChild.remove();
   const el = document.createElement('div');
-  el.className = 'toast';
+  el.className = isAchUnlock ? (skipAchAnim ? 'toast toast-ach-unlock toast-ach-skip' : 'toast toast-ach-unlock') : 'toast';
   if (isAutoMsg) el.dataset.autoToast = '1';
   else if (combatSpamCat) el.dataset.combatToast = '1';
   el.style.borderColor = color;
