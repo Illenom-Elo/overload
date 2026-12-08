@@ -114,6 +114,10 @@ html, body {
   margin-top: 2px;
 }
 #stageClearBanner.active { display: flex; }
+#bossWarnBanner { display: none; pointer-events: none; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(90deg, rgba(48, 8, 22, 0.94), rgba(76, 12, 28, 0.94)); border: 1.5px solid var(--red); border-radius: 8px; padding: 5px 14px; margin-top: 2px; font-size: 12.5px; font-weight: 900; color: #ffd6de; letter-spacing: 0.4px; box-shadow: 0 0 18px rgba(255, 77, 109, 0.48); animation: bossWarnPulse 0.45s ease-in-out infinite alternate; }
+#bossWarnBanner.active { display: flex; }
+@keyframes bossWarnPulse { from { opacity: 0.78; transform: scale(0.985); } to { opacity: 1; transform: scale(1.015); } }
+@media (prefers-reduced-motion: reduce) { #bossWarnBanner { animation: none; } }
 
 #challengeBanner {
   display: none; pointer-events: none; align-items: center; gap: 8px;
@@ -290,7 +294,7 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   #hud:not(.mob-hud-expanded) #enemyModPill,
   #hud:not(.mob-hud-expanded) #curseActiveBar,
   #hud:not(.mob-hud-expanded) #comboHudBar { display: none !important; }
-  #enemyModPill, #comboHudBar, #curseActiveBar, #challengeBanner, #eventBanner, #stageClearBanner, #bossBarWrap {
+  #enemyModPill, #comboHudBar, #curseActiveBar, #challengeBanner, #eventBanner, #bossWarnBanner, #stageClearBanner, #bossBarWrap {
     order: 4; width: 100%; max-width: 100%;
   }
   #enemyModPill { font-size: 9.5px !important; padding: 1px 7px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgba(24,8,18,0.78) !important; }
@@ -1608,6 +1612,7 @@ body.ui-compact .combo-prev-full{display:none !important;}
         <div id="challengeBanner"></div>
         <div id="eventBanner" style="display:none;background:rgba(10,24,42,0.92);border:1px solid var(--cyan);padding:3px 10px;border-radius:99px;font-size:11px;font-weight:800;color:var(--cyan);"></div>
       </div>
+      <div id="bossWarnBanner" role="status" aria-live="polite"><span id="bossWarnTxt">⚠ 高危警报：关卡 BOSS 即将降临 (2.0s)</span></div>
       <div id="stageClearBanner">
         <span id="stageClearTxt" style="font-size:12px;font-weight:800;color:var(--amber);">BOSS已击溃！15s进黑市</span>
         <button id="btnBannerMarket" class="btn btn-amber btn-sm">进黑市 →</button>
@@ -6194,6 +6199,10 @@ function playSfx(kind) {
       osc.type = 'sawtooth'; osc.frequency.setValueAtTime(140, t); osc.frequency.exponentialRampToValueAtTime(55, t + 0.35);
       gain.gain.setValueAtTime(0.09, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
       osc.start(t); osc.stop(t + 0.40);
+    } else if (kind === 'boss_warn') {
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(520, t); osc.frequency.setValueAtTime(360, t + 0.12); osc.frequency.setValueAtTime(520, t + 0.24);
+      gain.gain.setValueAtTime(0.075, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+      osc.start(t); osc.stop(t + 0.38);
     } else if (kind === 'hit') {
       osc.type = 'square'; osc.frequency.setValueAtTime(150, t); osc.frequency.exponentialRampToValueAtTime(75, t + 0.07);
       gain.gain.setValueAtTime(0.05, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
@@ -7980,7 +7989,7 @@ function onPlayerHpLossHooks(lossAmt) {
 const SELF_HP_COST_FLOOR_PCT = 0.30;
 function paySelfHpCost(rawCost, opts = {}) {
   const p = state.player, s = p && p.stats;
-  if (!p || !s || p.hp <= 0 || p.relics.glassCannon || !Number.isFinite(rawCost) || rawCost <= 0) return 0;
+  if (!p || !s || p.hp <= 0 || (p._reviveInvuln || 0) > 0 || p.relics.glassCannon || !Number.isFinite(rawCost) || rawCost <= 0) return 0;
   const floorPct = opts.floorPct != null ? opts.floorPct : SELF_HP_COST_FLOOR_PCT;
   const minHp = Math.max(1, Math.ceil((s.maxHp || 100) * floorPct));
   const avail = Math.max(0, p.hp - minHp);
@@ -12093,6 +12102,8 @@ function getBossEndBarScale(stageOverride = null) { const _st = stageOverride !=
 
 function spawnBoss(forcedArchId = null) {
   state.bossSpawned = true;
+  state.bossWarnTimer = 0; state._bossWarnDone = true;
+  document.getElementById('bossWarnBanner')?.classList.remove('active');
   state.bossSpawnTime = state.time;
   state._bossTimeoutEnded = false;
   const p = state.player;
@@ -13038,6 +13049,7 @@ function killEnemy(e) {
   }
   if (e.isBoss) { state.cam.shake = Math.max(state.cam.shake, 14); state.hitstop = Math.max(state.hitstop || 0, 0.045); } else { playSfx('kill'); }
   state.kills++;
+  state._killSyncVer = (state._killSyncVer || 0) + 1;
   if (state.currentWaveTrait?.id === 'wt_volatile' && Math.random() < 0.28 && state.zones.length < 88) state.zones.push({ kind: 'enemy_poison', x: e.x, y: e.y, r: 62, color: '#ff6b98', life: 2.6, maxLife: 2.6, tick: 0.45 });
   if (!state.bossSpawned) state.stageProgress = Math.min(state.stageGoal, state.stageProgress + (e.isElite ? 12 : 3.2) * (state.stageMods.progressMult || 1));
   // 怪物死亡采用纯淡出消失，不再喷射方块/圆点粒子
@@ -14330,7 +14342,7 @@ function isTelegraphThreatening(e, rawDmg) {
 }
 function damagePlayer(rawDmg, attacker = null, hitLabel = null) {
   const p = state.player;
-  if (!p || p.invuln > 0 || state.mode !== 'play' || !Number.isFinite(rawDmg) || rawDmg <= 0) return;
+  if (!p || p.invuln > 0 || (p._reviveInvuln || 0) > 0 || state.mode !== 'play' || !Number.isFinite(rawDmg) || rawDmg <= 0) return;
   if (attacker && typeof attacker === 'object') {
     if (attacker._packMult > 1) rawDmg *= attacker._packMult;
     if ((attacker._cmdBuffT || 0) > state.time) rawDmg *= 1.15;
@@ -14498,15 +14510,16 @@ function damagePlayer(rawDmg, attacker = null, hitLabel = null) {
     gainShield(Math.round(p.stats.maxShield * 0.65), { bypassCap: true, applyMults: false });
     if (p.stats.pCombos.has('pc_phoenix_guard')) {
       healPlayer(p.stats.maxHp * 0.35, { bypassCap: true });
+      p.invuln = Math.max(p.invuln || 0, 1.5); p._reviveInvuln = Math.max(p._reviveInvuln || 0, 1.5);
       clearEnemyBulletsNear(p.x, p.y, 260);
-      toast('★ 不死鸟护心触发：绝境回血35%并清空周围弹幕！', '#ff758f');
+      toast('★ 不死鸟护心触发：绝境回血35%、1.5秒无敌并清空周围弹幕！', '#ff758f');
     } else {
       toast('绝境力场触发：获得高额护盾！', '#7dd3fc');
     }
   }
   if (p.hp <= 0 && (p.stats.setCounts.berserk_leech || 0) >= 6 && (p.cheatDeathCd || 0) <= 0) {
     _cheatDeathTriggered = true;
-    p.cheatDeathCd = 30; p.hp = Math.max(1, Math.round(p.stats.maxHp * 0.25)); p.invuln = 2.0; gainShield(Math.round(p.stats.maxShield * 0.35), { bypassCap: true, applyMults: false });
+    p.cheatDeathCd = 30; p.hp = Math.max(1, Math.round(p.stats.maxHp * 0.25)); p.invuln = Math.max(p.invuln || 0, 2.0); p._reviveInvuln = Math.max(p._reviveInvuln || 0, 1.5); gainShield(Math.round(p.stats.maxShield * 0.35), { bypassCap: true, applyMults: false });
     toast('血战壁垒 6件套触发：致命伤免疫！', '#ff6b98');
   }
   if (p.hp > 0 && p.passives.ironSkin) { p.ironSkinTimer = 3.0; markStatsDirty(); const _isR = clampAoeRad(220 * p.stats.aoeMult), _isR2 = _isR * _isR; aoeDamage(p.x, p.y, _isR, (28 + Math.pow(Math.max(1, p.stats.en), 0.36) * 10) * Math.pow(Math.max(1, p.stats.dmgMult), 0.72) * Math.pow(Math.max(1, p.stats.statusMult), 0.72), '相变反震护板', '#c495ff', 'void', 1); forEachEnemyNear(p.x, p.y, _isR, (e) => { if (!e.dead) { const dx = e.x - p.x, dy = e.y - p.y; if (dx * dx + dy * dy <= _isR2) applyStatus(e, 'curse', 1); } }); }
@@ -14559,11 +14572,11 @@ function damagePlayer(rawDmg, attacker = null, hitLabel = null) {
     return _terminatedNb;
   };
   if (p.hp <= 0 && p.lifeSlots.invuln > 0) {
-    p.lifeSlots.invuln--; p.hp = Math.max(1, Math.round(p.stats.maxHp * 0.2)); p.invuln = Math.min(6.0, 4.0 * (p.stats.buffDur || 1));
+    p.lifeSlots.invuln--; p.hp = Math.max(1, Math.round(p.stats.maxHp * 0.2)); p.invuln = Math.max(p.invuln || 0, 1.5, Math.min(6.0, 4.0 * (p.stats.buffDur || 1))); p._reviveInvuln = Math.max(p._reviveInvuln || 0, 1.5);
     state.enemyBullets = [];
     if (!_terminateNeutralBossCombat(`无敌核心 -1（剩余 ${p.lifeSlots.invuln}/2）`)) toast(`★ 绝对无敌核心触发（剩余 ${p.lifeSlots.invuln}/2）：${p.invuln.toFixed(1)}秒无敌并清屏弹幕！`, '#7dd3fc');
   } else if (p.hp <= 0 && p.lifeSlots.revive > 0) {
-    p.lifeSlots.revive--; p.hp = p.stats.maxHp; p.shield = p.stats.maxShield; p.invuln = Math.min(4.5, 3.0 * (p.stats.buffDur || 1));
+    p.lifeSlots.revive--; p.hp = p.stats.maxHp; p.shield = p.stats.maxShield; p.invuln = Math.max(p.invuln || 0, 1.5, Math.min(4.5, 3.0 * (p.stats.buffDur || 1))); p._reviveInvuln = Math.max(p._reviveInvuln || 0, 1.5);
     state.enemyBullets = [];
     if (!_terminateNeutralBossCombat(`复活核心 -1（剩余 ${p.lifeSlots.revive}/2）`)) {
       aoeDamage(p.x, p.y, 320, 80 * p.stats.dmgMult, '复活核心·冲击波', '#ffd56b', 'sunder', 3);
@@ -15166,7 +15179,21 @@ function updateSpawner(dt) {
   const minWaveTime = Math.min(34, 16 + (state.stage - 1) * 1.4);
   if (!state.bossSpawned && state.stageProgress >= state.stageGoal) {
     state.stageStartTime = (state.stageStartTime || 0) - dt * 1.5;
-    if ((state.time - (state.stageStartTime || 0)) >= minWaveTime) { spawnBoss(); return; }
+    if ((state.time - (state.stageStartTime || 0)) >= minWaveTime) {
+      if (!(state.bossWarnTimer > 0) && !state._bossWarnDone) {
+        state.bossWarnTimer = 2.0; state._bossWarnBeep = 1; playSfx('boss_warn');
+      }
+      if (state.bossWarnTimer > 0) {
+        state.bossWarnTimer = Math.max(0, state.bossWarnTimer - dt);
+        const _wb = document.getElementById('bossWarnBanner'), _wt = document.getElementById('bossWarnTxt');
+        if (_wb) _wb.classList.add('active');
+        if (_wt) _wt.textContent = `⚠ 高危警报：第 ${state.stage} 关 BOSS 即将降临 (${state.bossWarnTimer.toFixed(1)}s)`;
+        if (state.bossWarnTimer <= 1.0 && state._bossWarnBeep === 1) { state._bossWarnBeep = 0; playSfx('boss_warn'); }
+        if (state.bossWarnTimer <= 0) { state._bossWarnDone = true; if (_wb) _wb.classList.remove('active'); spawnBoss(); }
+        return;
+      }
+      spawnBoss(); return;
+    }
   }
   if (state.bossSpawned && !state.bossDefeated && !state.enemies.some(e => e.isBoss && !e.dead)) {
     state.bossDefeated = true;
@@ -18833,7 +18860,8 @@ function render() {
   // 13. 战术全息雷达小地图（离屏缓存 + 10Hz 节流重绘 + 单次 drawImage 贴图，彻底消除主画布 clip 11ms 瓶颈）
   const mapSz = W < 560 ? 58 : 90, mx0 = W < 560 ? 8 : 12, my0 = H - mapSz - (W < 560 ? 52 : 82);
   const _mmNow = performance.now();
-  if (!_minimapBufCanvas || _minimapBufCanvas._sz !== mapSz || (_mmNow - _minimapLastDraw >= (_lowP ? 320 : 100))) {
+  const _mmKillVer = state._killSyncVer || 0;
+  if (!_minimapBufCanvas || _minimapBufCanvas._sz !== mapSz || _minimapBufCanvas._killVer !== _mmKillVer || (_mmNow - _minimapLastDraw >= (_lowP ? 320 : 100))) {
     _minimapLastDraw = _mmNow;
     if (!_minimapBufCanvas) {
       _minimapBufCanvas = document.createElement('canvas');
@@ -18842,6 +18870,7 @@ function render() {
     if (_minimapBufCanvas._sz !== mapSz) {
       _minimapBufCanvas.width = mapSz; _minimapBufCanvas.height = mapSz; _minimapBufCanvas._sz = mapSz;
     }
+    _minimapBufCanvas._killVer = _mmKillVer;
     const mc = _minimapBufCtx;
     mc.clearRect(0, 0, mapSz, mapSz);
     mc.fillStyle = W < 560 ? 'rgba(5, 11, 24, 0.72)' : 'rgba(5, 11, 24, 0.84)';
@@ -18883,7 +18912,7 @@ function render() {
     mc.beginPath();
     for (let i = 0, n = _elList.length; i < n; i++) {
       const e = _elList[i];
-      if (e.dead || e.isBoss || e.isElite) continue;
+      if (e.dead || e.hp <= 0 || e.isBoss || e.isElite || e.isNeutralZoneBoss) continue;
       const ex = clamp((e.x + ARENA_RADIUS) * _mapScale, 2, mapSz - 3);
       const ey = clamp((e.y + ARENA_RADIUS) * _mapScale, 2, mapSz - 3);
       mc.rect(ex - 0.85, ey - 0.85, 1.7, 1.7);
@@ -18893,7 +18922,7 @@ function render() {
     mc.beginPath();
     for (let i = 0, n = _elList.length; i < n; i++) {
       const e = _elList[i];
-      if (e.dead || !e.isElite || e.isBoss) continue;
+      if (e.dead || e.hp <= 0 || !e.isElite || e.isBoss || e.isNeutralZoneBoss) continue;
       const ex = clamp((e.x + ARENA_RADIUS) * _mapScale, 2, mapSz - 4);
       const ey = clamp((e.y + ARENA_RADIUS) * _mapScale, 2, mapSz - 4);
       mc.rect(ex - 1.5, ey - 1.5, 3, 3);
@@ -18917,7 +18946,7 @@ function render() {
         mc.fillText(nb.weaponTag.split('/')[0].trim().slice(0, 4), clamp(nx, 14, mapSz - 14), ny < 12 ? ny + 10 : ny - 5);
       }
     }
-    if (state.activeBoss && !state.activeBoss.dead) {
+    if (state.activeBoss && !state.activeBoss.dead && state.activeBoss.hp > 0) {
       const b = state.activeBoss;
       mc.fillStyle = '#ff6b98';
       mc.fillRect(clamp((b.x + ARENA_RADIUS) * _mapScale, 3, mapSz - 5) - 2.5, clamp((b.y + ARENA_RADIUS) * _mapScale, 3, mapSz - 5) - 2.5, 5, 5);
@@ -19009,7 +19038,8 @@ function triggerDash() {
 
 function updatePlayer(dt) {
   const p = state.player;
-  if (p.invuln > 0) p.invuln -= dt;
+  if (p.invuln > 0) p.invuln = Math.max(0, p.invuln - dt);
+  if ((p._reviveInvuln || 0) > 0) p._reviveInvuln = Math.max(0, p._reviveInvuln - dt);
   if (p._shdHitDampT > 0) p._shdHitDampT = Math.max(0, p._shdHitDampT - dt);
   if (p.dashTimer > 0) p.dashTimer = Math.max(0, p.dashTimer - dt * ((p._manaDrainUntil || 0) > state.time ? 0.78 : 1));
   if ((p.dashHardCd || 0) > 0) p.dashHardCd = Math.max(0, p.dashHardCd - dt);
@@ -19908,6 +19938,10 @@ function renderWeaponBar() {
 }
 
 function gameLoop(ts) {
+  if (document.hidden) {
+    state.rafId = null;
+    return;
+  }
   state.rafId = requestAnimationFrame(gameLoop);
   const realDt = state.lastTs ? Math.max(0.001, (ts - state.lastTs) / 1000) : 0.016;
   const rawDt = Math.min(0.05, realDt);
@@ -20044,8 +20078,10 @@ function gameLoop(ts) {
       if (typeof tickCombatMetricsAndQueues === 'function') tickCombatMetricsAndQueues();
       const _hudGap = _lowP ? 200 : 80;
       const _hudNow = performance.now();
-      if (!state.ecoMode && (!state._ecoHudTs || (_hudNow - state._ecoHudTs >= _hudGap))) {
+      const _hudKillVer = state._killSyncVer || 0;
+      if (!state.ecoMode && (state._hudKillVer !== _hudKillVer || !state._ecoHudTs || (_hudNow - state._ecoHudTs >= _hudGap))) {
         state._ecoHudTs = _hudNow;
+        state._hudKillVer = _hudKillVer;
         updateHUD();
       }
       const _perfR0 = performance.now();
@@ -20719,9 +20755,7 @@ const WeaponPreviewEngine = {
 function startGame(isResuming = false, opts = {}) {
   const _preserveEco = !!(opts && opts.preserveEco);
   if (state._autoRestartTimer) { clearInterval(state._autoRestartTimer); state._autoRestartTimer = null; }
-  if (state._relicAutoTimer) { clearTimeout(state._relicAutoTimer); state._relicAutoTimer = null; }
-  if (typeof clearMarketExitTimer === 'function') clearMarketExitTimer();
-  if (typeof clearLvAutoTimer === 'function') clearLvAutoTimer();
+  resetUpgradeState();
   state._vaultCmpIdx = 0; state._vaultCmpSlot = null; if (!_preserveEco) { state._ecoUsed = false; state.ecoMode = false; }
   state._lastStatFlush = -99; state._lastHbTime = 0; state._statsDirty = false; state._activeFusionFw = null; state._fsEnemyCnt = 0; state._hiddenAt = 0; state.activeBoss = null; state.pendingFusionBranches = []; resetHudCache();
   if (state.input) state.input.keys = {};
@@ -20735,8 +20769,8 @@ function startGame(isResuming = false, opts = {}) {
     Telemetry.newRun();
     Telemetry.send('run_start', { diff: state.selectedDiffId, startWeapon: state.selectedStartWeapon, metaTotalLv: Object.values(state.meta.lv || {}).reduce((a, b) => a + (Number(b) || 0), 0), bannedWeapons: state.settings.bannedWeapons || [], bannedPassives: state.settings.bannedPassives || [], bannedRelics: state.settings.bannedRelics || [] });
   }
-  state.bossSpawned = false; state.bossDefeated = false; state.marketAutoTimer = 0; state._stageLifeDrops = 0;
-  state.kills = 0; state.gold = 35 + Math.min(1200, (state.meta.lv.meta_gold || 0) * 120);
+  state.bossSpawned = false; state.bossDefeated = false; state.bossWarnTimer = 0; state._bossWarnDone = false; state.marketAutoTimer = 0; state._stageLifeDrops = 0; document.getElementById('bossWarnBanner')?.classList.remove('active');
+  state.kills = 0; state._killSyncVer = (state._killSyncVer || 0) + 1; state.gold = 35 + Math.min(1200, (state.meta.lv.meta_gold || 0) * 120);
   if (typeof N1Guide !== 'undefined') N1Guide.onStart(isResuming);
   const rawRerollMeta = state.meta.lv.meta_reroll || 0;
   const initRerollGrant = Math.min(8, Math.ceil(rawRerollMeta * 0.4));
@@ -20847,6 +20881,19 @@ function addWeapon(id) {
 
 let _lvAutoTimer = null;
 function clearLvAutoTimer() { if (_lvAutoTimer) { clearTimeout(_lvAutoTimer); _lvAutoTimer = null; } if (state._lvAutoTimer) { clearInterval(state._lvAutoTimer); clearTimeout(state._lvAutoTimer); state._lvAutoTimer = null; } }
+function resetUpgradeState() {
+  clearLvAutoTimer();
+  if (state._relicAutoTimer) { clearTimeout(state._relicAutoTimer); state._relicAutoTimer = null; }
+  if (typeof clearMarketExitTimer === 'function') clearMarketExitTimer();
+  if (window._qfEscHandler) { document.removeEventListener('keydown', window._qfEscHandler); window._qfEscHandler = null; }
+  state.pendingLevelUps = 0; state.pendingRelicPicks = 0; state.pendingFusionBranches = [];
+  state.pendingCursePicks = []; state.selectedCurseIdx = new Set();
+  state.banishedIds = new Set(); state.lockedChoice = null;
+  state._autoLvRerollGuard = 0; state._activeFusionFw = null;
+  ['lvChoices', 'relicChoices', 'curseChoices'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
+  const _qcBtn = document.getElementById('btnLvQuickClose'); if (_qcBtn) { _qcBtn.style.display = 'none'; _qcBtn.onclick = null; }
+  ['levelOverlay', 'relicOverlay', 'curseOverlay', 'marketOverlay', 'lootModal'].forEach(id => document.getElementById(id)?.classList.remove('show'));
+}
 
 function getExcludedWeaponIds(wid) {
   const res = [];
@@ -23255,7 +23302,7 @@ function confirmCursesAndStartNext(forceAll = false) {
   state.stageProgress = 0; state.stageGoal = calcStageGoal(state.stage); state.stageStartTime = state.time;
   state._stageMaxHit = 0; state._stageHitSum = 0; state._stageGateCnt = 0;
   state.currentWaveTrait = state.nextWaveTrait; state.nextWaveTrait = null;
-  state.bossSpawned = false; state.bossDefeated = false; state.marketAutoTimer = 0; state._stageLifeDrops = 0;
+  state.bossSpawned = false; state.bossDefeated = false; state.bossWarnTimer = 0; state._bossWarnDone = false; state.marketAutoTimer = 0; state._stageLifeDrops = 0; document.getElementById('bossWarnBanner')?.classList.remove('active');
   const _carryCh = (state.activeChallenges || []).filter(ch => ch && (ch.id === 'ch_blood_altar' || ch.id === 'ch_overdrive_rift') && ch.timer > 0);
   const _carrySet = new Set(_carryCh);
   let _refund = 0;
@@ -26035,26 +26082,26 @@ window.addEventListener('pagehide', saveRunState);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     state._hiddenAt = Date.now();
-    if (state.mode === 'play' && !state.ecoMode) togglePause();
+    if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
+    if (state.mode === 'play') {
+      if (!state.ecoMode) togglePause();
+      else { state._ecoBgPaused = true; state.mode = 'paused'; }
+    }
     saveRunState();
   } else {
     const awaySec = calcUtcAwaySec(state._hiddenAt, Date.now(), 1800);
     state._hiddenAt = 0;
     state._justResumedFromHidden = true;
     state.lastTs = performance.now();
-    if (awaySec > 0 && state.mode === 'play' && state.player) {
+    if (state._ecoBgPaused) {
+      state._ecoBgPaused = false;
+      if (state.mode === 'paused') state.mode = 'play';
+    }
+    if (!state.rafId) state.rafId = requestAnimationFrame(gameLoop);
+    if (awaySec > 0 && state.mode === 'play' && state.ecoMode && state.player) {
     if (awaySec >= 5) {
-      // 后台追帧：先安全跑 120 步真实模拟（6s 逻辑），超出部分按当前推关效率平滑折算进度与收益
-      const simSteps = Math.min(120, Math.floor(awaySec * Math.min(2, state.gameSpeed || 1) / 0.05));
-      for (let i = 0; i < simSteps && state.mode === 'play'; i++) {
-        const dt = 0.05;
-        state.time += dt;
-        rebuildEnemyGrid();
-        updatePlayer(dt); updateWeapons(dt); updateCombos(dt);
-        updateSpawner(dt); updateChallenge(dt); updateMapEvents(dt);
-        updateEnemies(dt); rebuildEnemyGrid(); updateProjectiles(dt); updateZonesAndPickups(dt);
-      }
-      const extraSec = Math.max(0, awaySec - simSteps * 0.05);
+      // 后台挂机切回仅折算非致命推关进度与收益，避免无人操作跑战斗帧导致掉血暴毙
+      const extraSec = awaySec;
       if (extraSec > 3 && state.mode === 'play' && !state.bossSpawned) {
         const rate = Math.max(12, state.stageGoal / Math.max(25, state.lastStageSec || 45));
         const gainProg = Math.min(state.stageGoal - state.stageProgress - 5, extraSec * rate * 0.65);
@@ -26767,6 +26814,8 @@ document.getElementById('btnPauseBuild').addEventListener('click', () => {
 });
 document.getElementById('btnRestartFromPause').addEventListener('click', () => {
   if (state._autoRestartTimer) { clearInterval(state._autoRestartTimer); state._autoRestartTimer = null; }
+  if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
+  resetUpgradeState();
   const _cb = document.getElementById('btnCancelAutoRestart'); if (_cb) _cb.style.display = 'none';
   document.getElementById('pauseOverlay').classList.remove('show');
   state.mode = 'start';
@@ -26777,6 +26826,8 @@ document.getElementById('btnCopyRunShare')?.addEventListener('click', copyRunSha
 document.getElementById('btnSaveRunCard')?.addEventListener('click', exportRunShareCardPng);
 document.getElementById('btnRestartOver').addEventListener('click', () => {
   if (state._autoRestartTimer) { clearInterval(state._autoRestartTimer); state._autoRestartTimer = null; }
+  if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
+  resetUpgradeState();
   const _cb = document.getElementById('btnCancelAutoRestart'); if (_cb) _cb.style.display = 'none';
   document.getElementById('overOverlay').classList.remove('show');
   state.mode = 'start';
