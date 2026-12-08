@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>问题账本 · Overload</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; background:#0b1020; color:#e8eeff; font:14px/1.6 "PingFang SC","Microsoft YaHei",system-ui,sans-serif; }
+  header { position:sticky; top:0; z-index:2; display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:14px 20px; background:#101830; border-bottom:1px solid #253354; }
+  header h1 { margin:0; font-size:18px; }
+  header .grow { flex:1; }
+  input, select, button { background:#0c1426; color:#e8eeff; border:1px solid #31466f; border-radius:8px; padding:7px 10px; font:inherit; }
+  button { cursor:pointer; }
+  button.primary { background:#3f7cff; border-color:#3f7cff; }
+  main { padding:16px 20px 60px; max-width:1100px; margin:0 auto; }
+  .item { border:1px solid #253354; border-radius:12px; padding:14px; margin-bottom:12px; background:#101830; }
+  .item.sev3 { border-color:#a33a4a; }
+  .meta { display:flex; flex-wrap:wrap; gap:8px; color:#8fa3c8; font-size:12px; margin-bottom:6px; }
+  .tag { padding:1px 8px; border-radius:999px; background:#1b2742; }
+  .tag.sev3 { background:#4a1d28; color:#ff9db0; }
+  .tag.sev2 { background:#4a3a17; color:#ffd479; }
+  .tag.done { background:#173e2e; color:#6ef3c5; }
+  .text { font-size:15px; white-space:pre-wrap; margin:6px 0; }
+  .row { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  details { margin-top:8px; color:#9db0d4; }
+  pre { overflow:auto; background:#0a1120; border:1px solid #1e2b47; border-radius:8px; padding:8px; font-size:12px; }
+  .shot { max-width:min(420px,100%); border-radius:8px; border:1px solid #253354; margin-top:8px; }
+  .empty { color:#6c7ea0; padding:30px 0; text-align:center; }
+  a { color:#8fc1ff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>问题账本</h1>
+  <select id="game"><option value="">全部游戏</option></select>
+  <button id="refresh">刷新</button>
+  <span class="grow"></span>
+  <input id="token" placeholder="生产 ADMIN_TOKEN（本地可留空）" style="width:240px">
+  <button id="copy" class="primary">复制未解决清单</button>
+</header>
+<main>
+  <div id="list" class="empty">加载中…</div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const STATUS_KEY = 'overload_feedback_status_v1';
+const TOKEN_KEY = 'overload_feedback_token_v1';
+const CAT = { bug:'卡死/闪退', feel:'操作手感', balance:'数值平衡', visual:'视觉表现', onboarding:'引导/理解', perf:'性能/掉帧', other:'其他' };
+let games = {};
+let items = [];
+
+function statuses() { try { return JSON.parse(localStorage.getItem(STATUS_KEY) || '{}'); } catch { return {}; } }
+function setStatus(id, s) { const m = statuses(); if (s) m[id] = s; else delete m[id]; localStorage.setItem(STATUS_KEY, JSON.stringify(m)); render(); }
+
+function api() {
+  const token = ($('token').value || '').trim();
+  localStorage.setItem(TOKEN_KEY, token);
+  return 'api/feedback' + (token ? '?token=' + encodeURIComponent(token) : '');
+}
+
+async function load() {
+  $('list').textContent = '加载中…';
+  try {
+    const [g, f] = await Promise.all([
+      fetch('games.json', { cache:'no-cache' }).then(r => r.json()).catch(() => ({ games:{} })),
+      fetch(api(), { cache:'no-cache' }).then(r => r.json()),
+    ]);
+    games = g.games || {};
+    if (!f.ok) throw new Error(f.error || 'http');
+    items = (f.items || []).slice().reverse();
+    render();
+  } catch (e) {
+    $('list').className = 'empty';
+    $('list').textContent = '读取失败：' + e.message + '（生产环境请填 ADMIN_TOKEN；本地先 python tools/serve.py）';
+  }
+}
+
+function render() {
+  const filter = $('game').value;
+  const st = statuses();
+  const rows = items.filter(x => !filter || x.game === filter);
+  const list = $('list');
+  if (!rows.length) { list.className = 'empty'; list.textContent = '还没有问题记录'; return; }
+  list.className = '';
+  list.innerHTML = rows.map(x => {
+    const s = st[x.id] || 'open';
+    const gname = (games[x.game] && games[x.game].name) || x.game;
+    const sev = Number(x.severity) || 2;
+    const shot = x.screenshot ? `<img class="shot" loading="lazy" src="${x.screenshot}" alt="截图">` : '';
+    return `<article class="item sev${sev}">
+      <div class="meta">
+        <span class="tag">${gname}</span>
+        <span class="tag">${CAT[x.category] || x.category}</span>
+        <span class="tag sev${sev}">${sev === 3 ? '严重' : sev === 2 ? '一般' : '轻微'}</span>
+        <span>${x.receivedAt || ''}</span>
+        ${x.fps != null ? `<span>FPS ${x.fps}</span>` : ''}
+        <span>${x.viewport || ''}</span>
+        <span class="tag ${s === 'verified' ? 'done' : ''}">${s === 'verified' ? '已验证' : s === 'rejected' ? '不修' : s === 'pending' ? '待验' : '未解决'}</span>
+      </div>
+      <div class="text">${escapeHtml(x.text || '')}</div>
+      ${shot}
+      <div class="row">
+        <button data-id="${x.id}" data-s="verified">已验证</button>
+        <button data-id="${x.id}" data-s="pending">修好待验</button>
+        <button data-id="${x.id}" data-s="rejected">不修</button>
+        <button data-id="${x.id}" data-s="">重置</button>
+        ${x.url ? `<a href="${x.url}" target="_blank" rel="noopener">打开现场</a>` : ''}
+      </div>
+      <details><summary>现场数据</summary>
+        <pre>${escapeHtml(JSON.stringify({ state: x.state, consoleErrors: x.consoleErrors, ua: x.ua }, null, 2))}</pre>
+      </details>
+    </article>`;
+  }).join('');
+  list.querySelectorAll('button[data-id]').forEach(b => {
+    b.addEventListener('click', () => setStatus(b.dataset.id, b.dataset.s));
+  });
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function copyOpen() {
+  const st = statuses();
+  const rows = items.filter(x => !$('game').value || x.game === $('game').value).filter(x => (st[x.id] || 'open') === 'open');
+  const md = rows.map(x => `- [${x.id}] (${x.game}/${CAT[x.category] || x.category}/严重度${x.severity}) ${x.text}`).join('\n');
+  try { await navigator.clipboard.writeText(md || '（没有未解决问题）'); $('copy').textContent = '已复制'; setTimeout(() => $('copy').textContent = '复制未解决清单', 1200); }
+  catch { alert(md); }
+}
+
+async function init() {
+  $('token').value = localStorage.getItem(TOKEN_KEY) || '';
+  try {
+    const g = await fetch('games.json', { cache:'no-cache' }).then(r => r.json());
+    for (const [id, v] of Object.entries(g.games || {})) {
+      const o = document.createElement('option'); o.value = id; o.textContent = v.name || id; $('game').appendChild(o);
+    }
+  } catch {}
+  $('refresh').addEventListener('click', load);
+  $('copy').addEventListener('click', copyOpen);
+  $('game').addEventListener('change', render);
+  load();
+}
+init();
+</script>
+</body>
+</html>

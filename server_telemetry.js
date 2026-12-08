@@ -940,6 +940,75 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (req.method === 'POST' && pathname === '/overload/api/feedback') {
+    if (!isAllowedOrigin(req)) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'forbidden_origin' }));
+      return;
+    }
+    if (!checkRateLimit(ip, 'fb', 12)) {
+      res.writeHead(429, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'rate_limited' }));
+      return;
+    }
+    try {
+      const body = await readBody(req, 1024 * 1024);
+      let data;
+      try { data = JSON.parse(body); } catch { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'invalid_json' })); return; }
+      if (!data || typeof data !== 'object' || Array.isArray(data)) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'invalid_payload' })); return; }
+      const game = String(data.game || '').slice(0, 40);
+      if (!/^[a-z0-9-]{1,40}$/.test(game)) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'invalid_game' })); return; }
+      const item = {
+        id: 'fb_' + Date.now().toString(36) + '_' + crypto.randomBytes(3).toString('hex'),
+        game,
+        receivedAt: new Date().toISOString(),
+        category: String(data.category || 'other').slice(0, 24),
+        severity: Math.max(1, Math.min(3, Number(data.severity) || 2)),
+        text: String(data.text || '').slice(0, 2000),
+        url: String(data.url || '').slice(0, 300),
+        viewport: String(data.viewport || '').slice(0, 30),
+        ua: String(data.ua || '').slice(0, 200),
+        fps: Number.isFinite(Number(data.fps)) ? Math.round(Number(data.fps)) : null,
+        state: (data.state && typeof data.state === 'object') ? JSON.stringify(data.state).slice(0, 4000) : '',
+        consoleErrors: Array.isArray(data.consoleErrors) ? data.consoleErrors.slice(0, 20).map(s => String(s).slice(0, 300)) : [],
+        screenshot: ''
+      };
+      const shot = String(data.screenshot || '');
+      if (shot.startsWith('data:image/') && shot.length <= 700000) item.screenshot = shot;
+      const fp = path.join(DATA_DIR, 'feedback.jsonl');
+      try { const st = await fsp.stat(fp); if (st.size > 20 * 1024 * 1024) await fsp.rename(fp, fp + '.1'); } catch {}
+      await fsp.appendFile(fp, JSON.stringify(item) + '\n', 'utf8');
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: true, id: item.id }));
+    } catch (e) {
+      const isLarge = e && e.message === 'payload_too_large';
+      res.writeHead(isLarge ? 413 : 400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: isLarge ? 'payload_too_large' : 'bad_request' }));
+    }
+    return;
+  }
+
+  if (req.method === 'GET' && pathname === '/overload/api/feedback') {
+    if (!checkAdminAuth(req, parsedUrl)) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'forbidden' }));
+      return;
+    }
+    try {
+      const fp = path.join(DATA_DIR, 'feedback.jsonl');
+      const txt = await fsp.readFile(fp, 'utf8').catch(() => '');
+      let items = txt.split('\n').filter(Boolean).slice(-500).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+      const game = parsedUrl.searchParams.get('game');
+      if (game) items = items.filter(x => x.game === game);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: true, count: items.length, items }));
+    } catch {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'internal_error' }));
+    }
+    return;
+  }
+
   if (req.method === 'GET' && pathname === '/overload/api/balance-board') {
     if (!checkRateLimit(ip, 'stats', 30)) {
       res.writeHead(429, { 'Content-Type': 'application/json' });
@@ -1281,6 +1350,7 @@ const server = http.createServer(async (req, res) => {
 
   const knownMethodAllow = {
     '/overload/api/telemetry': 'POST, OPTIONS',
+    '/overload/api/feedback': 'GET, POST, OPTIONS',
     '/overload/api/stats': 'GET, OPTIONS',
     '/overload/api/balance-board': 'GET, OPTIONS',
     '/overload/api/save': 'POST, OPTIONS',
