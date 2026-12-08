@@ -118,14 +118,126 @@
     ],
   };
 
-  // Stage-2 Ultimate Catalysts (5 per hero, combined with any of the 5 Stage-1 Styles = 5x5 = 25 unique Ultimate Builds!)
+  // 10 Full-Kit Structural Doctrines (Stage-1) — each reshapes targetScope, ranks, cooldowns & mechanical combos across the hero's 5-skill kit
+  const KIT_DOCTRINES = {
+    cleave_vanguard: {
+      id: 'cleave_vanguard', zh: '破阵横扫流', summary: '单攻扩展前排双目标横扫 · 前排全位压制 · 附加破甲/击退',
+    },
+    sniper_pierce: {
+      id: 'sniper_pierce', zh: '贯甲狙杀流', summary: '射程贯通敌方1-4全位 · 附加穿甲与标记增伤 · 辅助技附带标记/破隐',
+    },
+    dot_catalyst: {
+      id: 'dot_catalyst', zh: '异变引爆流', summary: '技能扩散双目标挂异常 · 终结技获得引爆/扩散异常 · 形成叠层-引爆闭环',
+    },
+    guardian_riposte: {
+      id: 'guardian_riposte', zh: '铁壁反击流', summary: '防守技附加护卫+反击+护甲 · 攻技前中排全位可放并触发反击姿态',
+    },
+    medic_sanctuary: {
+      id: 'medic_sanctuary', zh: '圣域群疗流', summary: '单体治疗升级为全队群疗并净化异常 · 攻击技附带全队减压且全位可施放',
+    },
+    assassin_shadow: {
+      id: 'assassin_shadow', zh: '暗影奇袭流', summary: '核心输出全1-4位自由切入 · 战术技获得隐匿与分身追击 · 攻技穿甲破隐',
+    },
+    tempo_commander: {
+      id: 'tempo_commander', zh: '极速统帅流', summary: '全套技能冷却-1 · 增益技升级为全队加速/减压 · 战位全解并带拉扯控场',
+    },
+    vamp_drain: {
+      id: 'vamp_drain', zh: '猩红汲取流', summary: '全攻技获得吸血+流血 · 主攻扩展前排双目标血扫 · 辅助技附加狂暴增伤',
+    },
+    aoe_cataclysm: {
+      id: 'aoe_cataclysm', zh: '全域核爆流', summary: '单体技升级双目标轰炸 · 终结技升格敌方全体4目标AOE · 全套元素统一共振',
+    },
+    control_disrupt: {
+      id: 'control_disrupt', zh: '控场扰阵流', summary: '攻技射程扩展1-4全位 · 附加拉扯/打乱/驱散增益/衰变 · 彻底瓦解敌方阵型',
+    },
+  };
+
+  function resolveKitDoctrine(s1) {
+    if (!s1) return 'cleave_vanguard';
+    const effType = s1.addEff && s1.addEff.type;
+    const tag = String(s1.tag || '');
+    const id = String(s1.id || '');
+    if (effType === 'cureDots' || s1.elem === 'heal' || /疗|医|奶|净化|圣泉|续命/.test(tag)) return 'medic_sanctuary';
+    if (effType === 'riposte' || (effType === 'buff' && s1.addEff.stat === 'prot') || /反击|壁垒|守护|铁壁|护盾|嘲讽/.test(tag)) return 'guardian_riposte';
+    if (effType === 'lifesteal' || /吸血|再生|真祖|割裂/.test(tag)) return 'vamp_drain';
+    if (effType === 'stealth' || effType === 'cloneEcho' || /隐匿|分身|暗杀|淘金|幻境|游击/.test(tag)) return 'assassin_shadow';
+    if (effType === 'armorPierce' || /狙|穿甲|破甲突刺|巨兽|终结|处决|斩杀/.test(tag)) return 'sniper_pierce';
+    if (effType === 'stressHeal' || (effType === 'buff' && s1.addEff.stat === 'spd') || /加速|统帅|叠层|守夜|全队|连斩|指挥/.test(tag)) return 'tempo_commander';
+    if (/核爆|群攻|群燃|齐射|蜂群|弹幕|奇点|爆破|吐息/.test(tag) || /detonator|overload_core|grand_finale|nova_swarm|glacier/.test(id)) return 'aoe_cataclysm';
+    if (effType === 'burn' || effType === 'blight' || effType === 'bleed' || /催化|瘟疫|剧毒|引爆|蔓延|爆发|狐火/.test(tag)) return 'dot_catalyst';
+    if (effType === 'curse' || effType === 'mark' || effType === 'shock' || effType === 'void' || effType === 'deStealth' || effType === 'purgeBuffs' || /控|咒|乱序|瘫痪|魅惑|标记|破隐|拉扯/.test(tag)) return 'control_disrupt';
+    return 'cleave_vanguard';
+  }
+
+  // Stage-2 Ultimate Catalysts (5 per hero, combined with any of the 5 Stage-1 Styles = 5x5 = 25 unique Full-Kit Ultimate Builds!)
   const STAGE2_CATALYSTS = [
-    { idx: 0, suffix: '·破晓真解', tag: '终极主攻', dmgMul: 1.16, critAdd: 5, cdRed: 0, extraMods: { dmgPct: 12, crit: 5 } },
-    { idx: 1, suffix: '·极意共鸣', tag: '元素极意', dmgMul: 1.12, critAdd: 4, cdRed: 0, extraMods: { reactDmgPct: 22, acc: 8 } },
-    { idx: 2, suffix: '·疾风连舞', tag: '极速冷却', dmgMul: 1.10, critAdd: 4, cdRed: 1, extraMods: { spd: 3, dodge: 10 } },
-    { idx: 3, suffix: '·圣域不朽', tag: '生存圣域', dmgMul: 1.08, critAdd: 3, cdRed: 0, extraMods: { maxHp: 16, prot: 8, stressResist: 14 } },
-    { idx: 4, suffix: '·深渊终章', tag: '残血处决', dmgMul: 1.18, critAdd: 5, cdRed: 0, extraMods: { dmgPct: 12, armorPen: 30, executeBonus: 25, deathblowResist: 10, stressResist: -10 } },
+    {
+      idx: 0, suffix: '·破晓真解', tag: '破阵斩首体系', dmgMul: 1.15, critAdd: 5, cdRed: 0,
+      kitTag: '全套攻技穿甲+对Boss增伤 · 第1技无视站位 · 主攻扩展前排横扫',
+      extraMods: { dmgPct: 12, crit: 5, armorPierce: true },
+    },
+    {
+      idx: 1, suffix: '·极意共鸣', tag: '全域元素共振体系', dmgMul: 1.11, critAdd: 4, cdRed: 0,
+      kitTag: '全套元素共振 · 第5技升格敌方全体AOE · 核心技附加扩散与引爆异常',
+      extraMods: { reactDmgPct: 24, acc: 8 },
+    },
+    {
+      idx: 2, suffix: '·疾风连舞', tag: '零滞全位连携体系', dmgMul: 1.09, critAdd: 4, cdRed: 1,
+      kitTag: '全套技能冷却-1 · 3+技能全1-4位自由施放 · 核心技附加分身连击',
+      extraMods: { spd: 3, dodge: 10 },
+    },
+    {
+      idx: 3, suffix: '·圣域不朽', tag: '铁壁群护反击体系', dmgMul: 1.07, critAdd: 3, cdRed: 0,
+      kitTag: '防御/辅助技升格全队群护+净化减压 · 攻技附加反击姿态与吸血续航',
+      extraMods: { maxHp: 16, prot: 8, stressResist: 14 },
+    },
+    {
+      idx: 4, suffix: '·深渊终章', tag: '禁断斩杀收割体系', dmgMul: 1.17, critAdd: 5, cdRed: 0,
+      kitTag: '单攻扩展后排双杀 · 攻技穿甲+标记+引爆 · 终结技获得标记/首领斩杀',
+      extraMods: { dmgPct: 12, armorPen: 30, executeBonus: 25, deathblowResist: 10, stressResist: -10 },
+    },
   ];
+
+  const SCOPE_ZH = {
+    single: '单体',
+    front2: '前排双敌',
+    back2: '后排双敌',
+    all: '敌方全体',
+    self: '自身',
+    ally: '单友方',
+    all_allies: '全队友方',
+  };
+
+  const EFF_ZH = {
+    armorPierce: '无视护甲',
+    sunder: '破甲',
+    mark: '标记',
+    deStealth: '破隐',
+    purgeBuffs: '驱散增益',
+    detonateDot: '引爆异常',
+    spreadElements: '元素扩散',
+    riposte: '反击姿态',
+    guard: '护卫队友',
+    stealth: '隐匿',
+    cloneEcho: '分身追击',
+    cureDots: '净化异常',
+    stressHeal: '减压',
+    lifesteal: '吸血',
+    bonusVsMarked: '对标记增伤',
+    bonusVsBoss: '对首领增伤',
+    burn: '灼烧',
+    blight: '剧毒',
+    bleed: '流血',
+    freeze: '寒霜',
+    shock: '感电',
+    curse: '衰变',
+    void: '虚空',
+    pull: '拉扯',
+    push: '击退',
+    shuffle: '扰乱阵型',
+    buff: '属性增幅',
+    heal: '治疗',
+  };
 
   function ensureEvolutionFields(hero) {
     if (!hero) return hero;
@@ -144,6 +256,8 @@
     const list = getHeroStage1List(heroId);
     if (s1Idx == null || !list[s1Idx]) return null;
     const s1 = list[s1Idx];
+    const doctrineId = resolveKitDoctrine(s1);
+    const doctrine = KIT_DOCTRINES[doctrineId] || KIT_DOCTRINES.cleave_vanguard;
     if (s2Idx == null || !STAGE2_CATALYSTS[s2Idx]) {
       return {
         stage: 1,
@@ -155,6 +269,9 @@
         color: s1.color,
         elem: s1.elem,
         tag: s1.tag,
+        doctrineId,
+        doctrineZh: doctrine.zh,
+        doctrineSummary: doctrine.summary,
         prefix: s1.prefix,
         dmgMul: s1.dmgMul,
         critAdd: s1.critAdd,
@@ -170,7 +287,6 @@
       if (typeof v === 'boolean') mergedMods[k] = mergedMods[k] || v;
       else if (typeof v === 'number') mergedMods[k] = (mergedMods[k] || 0) + v;
     });
-    // Also fold secondary focus element synergy if different
     const comboPrefix = (s1Idx === s2Idx) ? s1.prefix : `${s1.prefix.replace('·', '')}${s2Focus.prefix}`;
     return {
       stage: 2,
@@ -182,6 +298,10 @@
       color: s2Focus.color || s1.color,
       elem: s2Focus.elem || s1.elem,
       tag: `${s1.tag}×${s2.tag}`,
+      doctrineId,
+      doctrineZh: `${doctrine.zh}×${s2.tag}`,
+      doctrineSummary: `${doctrine.summary}；二阶：${s2.kitTag}`,
+      s2CatalystIdx: s2Idx,
       prefix: comboPrefix,
       dmgMul: Number((s1.dmgMul * s2.dmgMul).toFixed(2)),
       critAdd: s1.critAdd + s2.critAdd,
@@ -190,92 +310,399 @@
       addEff2: s2Focus.addEff,
       passive: {
         zh: `${s1.passive.zh}·极`,
-        desc: `${s1.passive.desc}；【二阶觉醒·${s2Focus.zh}】${s2.tag}（伤害×${s2.dmgMul}${s2.critAdd ? '·暴击+' + s2.critAdd + '%' : ''}${s2.cdRed ? '·冷却-' + s2.cdRed : ''}，第${s2Idx + 1}技追加${s2Focus.zh}特效）`,
+        desc: `${s1.passive.desc}；【${s2.tag}】${s2.kitTag}`,
         mods: mergedMods,
       },
     };
   }
 
+  function _isSupportSkill(sk) {
+    if (!sk) return false;
+    return sk.type === 'heal' || sk.type === 'buff' || sk.targetScope === 'self' || sk.targetScope === 'ally' || sk.targetScope === 'all_allies';
+  }
+
+  function _pushUniqueEff(effList, eff, addedLabels) {
+    if (!eff || !eff.type) return false;
+    const exists = effList.find(e => e && e.type === eff.type && (!eff.stat || e.stat === eff.stat));
+    if (exists) return false;
+    effList.push(Object.assign({}, eff));
+    if (addedLabels) addedLabels.push(EFF_ZH[eff.type] || eff.type);
+    return true;
+  }
+
+  function _sameRanks(a, b) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+
+  function _scaleDamage(sk, mul) {
+    if (sk.dmgMax > 0) {
+      sk.dmgMin = Math.max(1, Math.round((sk.dmgMin || 1) * mul));
+      sk.dmgMax = Math.max(sk.dmgMin, Math.round(sk.dmgMax * mul));
+    }
+  }
+
   function transformHeroSkills(baseSkills, spec) {
     if (!spec || !Array.isArray(baseSkills)) return baseSkills;
-    const _specTag = `${spec.stage || 1}:${spec.id || spec.name || ''}`;
+    const _specTag = `${spec.stage || 1}:${spec.id || spec.name || ''}:v2kit`;
     if (baseSkills.some(s => s && s._evoApplied === _specTag)) {
-      return baseSkills.map(s => Object.assign({}, s, { effects: (s.effects || []).map(e => Object.assign({}, e)) }));
+      return baseSkills.map(s => Object.assign({}, s, {
+        effects: (s.effects || []).map(e => Object.assign({}, e)),
+        fromRanks: Array.isArray(s.fromRanks) ? s.fromRanks.slice() : [1, 2, 3, 4],
+        targetRanks: Array.isArray(s.targetRanks) ? s.targetRanks.slice() : [1, 2, 3, 4],
+        evoChanges: Array.isArray(s.evoChanges) ? s.evoChanges.slice() : [],
+      }));
     }
+
+    const total = baseSkills.length;
+    const doctrine = spec.doctrineId || 'cleave_vanguard';
+    let s1WidenedOnce = false;
+    let s2WidenedOnce = false;
+
     return baseSkills.map((sk, idx) => {
       const orig = (sk && sk._rawBase) ? sk._rawBase : sk;
       const cloned = Object.assign({}, orig, {
+        fromRanks: Array.isArray(orig.fromRanks) ? orig.fromRanks.slice() : [1, 2, 3, 4],
+        targetRanks: Array.isArray(orig.targetRanks) ? orig.targetRanks.slice() : [1, 2, 3, 4],
         effects: Array.isArray(orig.effects) ? orig.effects.map(e => Object.assign({}, e)) : [],
-        _rawBase: Object.assign({}, orig, { effects: Array.isArray(orig.effects) ? orig.effects.map(e => Object.assign({}, e)) : [] }),
+        _rawBase: Object.assign({}, orig, {
+          fromRanks: Array.isArray(orig.fromRanks) ? orig.fromRanks.slice() : [1, 2, 3, 4],
+          targetRanks: Array.isArray(orig.targetRanks) ? orig.targetRanks.slice() : [1, 2, 3, 4],
+          effects: Array.isArray(orig.effects) ? orig.effects.map(e => Object.assign({}, e)) : [],
+        }),
       });
+
+      const origScope = orig.targetScope || 'single';
+      const origFrom = Array.isArray(orig.fromRanks) ? orig.fromRanks.slice() : [1, 2, 3, 4];
+      const origTargets = Array.isArray(orig.targetRanks) ? orig.targetRanks.slice() : [1, 2, 3, 4];
+      const origCd = orig.cooldown || 0;
+      const origElem = orig.element || null;
+      const isSup = _isSupportSkill(orig);
+      const isOff = !isSup && (orig.dmgMax > 0 || orig.type === 'melee' || orig.type === 'ranged');
+      const isLast = idx === total - 1;
+      const addedEffLabels = [];
+
       const cleanName = String(orig.name || '').replace(/^【[^】]+】/, '');
       cloned.baseName = orig.name;
       cloned.name = `${spec.prefix}${cleanName}`;
-      if (cloned.dmgMin > 0) cloned.dmgMin = Math.max(1, Math.round(cloned.dmgMin * spec.dmgMul));
-      if (cloned.dmgMax > 0) cloned.dmgMax = Math.max(cloned.dmgMin || 1, Math.round(cloned.dmgMax * spec.dmgMul));
+
+      // Base damage / crit scaling
+      if (cloned.dmgMax > 0) _scaleDamage(cloned, spec.dmgMul);
       if (typeof cloned.crit === 'number' || cloned.dmgMax > 0) {
         cloned.crit = (cloned.crit || 0) + spec.critAdd;
       }
-      if (spec.cdRed > 0 && cloned.cooldown && cloned.cooldown > 1) {
-        cloned.cooldown = Math.max(1, cloned.cooldown - spec.cdRed);
-      }
-      if (spec.elem && spec.elem !== 'heal' && spec.elem !== 'buff' && cloned.dmgMax > 0 && !cloned.element) {
-        if (spec.elem === 'light') cloned.crit = (cloned.crit || 0) + 5;
-        else cloned.element = spec.elem;
-      }
-      // Inject style signature effect on offensive or matching skills without duplicating
-      const _supEffTypes = ['stressHeal', 'cureDots', 'buff', 'riposte', 'stealth', 'cloneEcho'];
-      if (spec.addEff && (cloned.dmgMax > 0 || _supEffTypes.includes(spec.addEff.type))) {
-        if (!cloned.effects.some(e => e && e.type === spec.addEff.type)) {
-          cloned.effects.push(Object.assign({}, spec.addEff));
+
+      // Apply Stage-1 Full-Kit Structural Doctrine
+      if (doctrine === 'cleave_vanguard') {
+        if (isOff && origScope === 'single' && !s1WidenedOnce) {
+          cloned.targetScope = 'front2';
+          cloned.targetRanks = [1, 2];
+          _scaleDamage(cloned, 0.88);
+          s1WidenedOnce = true;
+        }
+        if (isOff && idx <= 2) {
+          cloned.fromRanks = [1, 2, 3];
+          _pushUniqueEff(cloned.effects, { type: 'sunder', chance: 100 }, addedEffLabels);
+        }
+        if (isOff && isLast) {
+          _pushUniqueEff(cloned.effects, { type: 'armorPierce' }, addedEffLabels);
+          _pushUniqueEff(cloned.effects, { type: 'push', dist: 1, chance: 95 }, addedEffLabels);
+        }
+        if (isSup) {
+          cloned.fromRanks = [1, 2, 3, 4];
+          _pushUniqueEff(cloned.effects, { type: 'buff', stat: 'dmgPct', val: 16, dur: 2 }, addedEffLabels);
+        }
+      } else if (doctrine === 'sniper_pierce') {
+        if (isOff) {
+          cloned.targetRanks = [1, 2, 3, 4];
+          if (idx <= 1) cloned.fromRanks = [1, 2, 3, 4];
+          if (idx === 0 || isLast) _pushUniqueEff(cloned.effects, { type: 'armorPierce' }, addedEffLabels);
+          if (idx === 1 || idx === 2) _pushUniqueEff(cloned.effects, { type: 'bonusVsMarked', pct: 35 }, addedEffLabels);
+          cloned.acc = (cloned.acc || 90) + 6;
+        }
+        if (isSup) {
+          cloned.fromRanks = [1, 2, 3, 4];
+          _pushUniqueEff(cloned.effects, { type: 'buff', stat: 'crit', val: 14, dur: 2 }, addedEffLabels);
+          _pushUniqueEff(cloned.effects, { type: 'buff', stat: 'acc', val: 12, dur: 2 }, addedEffLabels);
+        } else if (idx === 2) {
+          _pushUniqueEff(cloned.effects, { type: 'mark', dur: 3 }, addedEffLabels);
+          _pushUniqueEff(cloned.effects, { type: 'deStealth' }, addedEffLabels);
+        }
+      } else if (doctrine === 'dot_catalyst') {
+        const dotType = (spec.elem === 'burn' || spec.elem === 'bleed') ? spec.elem : 'blight';
+        if (isOff && origScope === 'single' && !s1WidenedOnce && idx >= 1) {
+          cloned.targetScope = (idx % 2 === 1) ? 'front2' : 'back2';
+          cloned.targetRanks = cloned.targetScope === 'front2' ? [1, 2] : [3, 4];
+          _scaleDamage(cloned, 0.88);
+          s1WidenedOnce = true;
+        }
+        if (isOff && idx <= 2) {
+          _pushUniqueEff(cloned.effects, { type: dotType, dmg: 4, dur: 3, chance: 110 }, addedEffLabels);
+        }
+        if (isOff && (idx === 3 || isLast)) {
+          _pushUniqueEff(cloned.effects, { type: 'detonateDot', ratio: 0.75 }, addedEffLabels);
+          _pushUniqueEff(cloned.effects, { type: 'spreadElements' }, addedEffLabels);
+        }
+        if (isSup) {
+          cloned.fromRanks = [1, 2, 3, 4];
+          _pushUniqueEff(cloned.effects, { type: 'buff', stat: 'acc', val: 10, dur: 2 }, addedEffLabels);
+        }
+      } else if (doctrine === 'guardian_riposte') {
+        if (isSup) {
+          cloned.fromRanks = [1, 2, 3, 4];
+          if (origScope === 'self') cloned.targetScope = 'all_allies';
+          _pushUniqueEff(cloned.effects, { type: 'buff', stat: 'prot', val: 12, dur: 2 }, addedEffLabels);
+          _pushUniqueEff(cloned.effects, { type: 'riposte', dur: 2 }, addedEffLabels);
+        }
+        if (isOff) {
+          if (idx <= 2) cloned.fromRanks = [1, 2, 3];
+          if (idx === 0 || idx === 2) _pushUniqueEff(cloned.effects, { type: 'riposte', dur: 2 }, addedEffLabels);
+          if (idx === 1 && origScope === 'single' && !s1WidenedOnce) {
+            cloned.targetScope = 'front2';
+            cloned.targetRanks = [1, 2];
+            _scaleDamage(cloned, 0.90);
+            s1WidenedOnce = true;
+          }
+        }
+      } else if (doctrine === 'medic_sanctuary') {
+        if (isSup) {
+          cloned.fromRanks = [1, 2, 3, 4];
+          if (origScope === 'ally' || origScope === 'self') {
+            cloned.targetScope = 'all_allies';
+            cloned.targetRanks = [1, 2, 3, 4];
+          }
+          _pushUniqueEff(cloned.effects, { type: 'cureDots' }, addedEffLabels);
+          _pushUniqueEff(cloned.effects, { type: 'stressHeal', val: 7 }, addedEffLabels);
+        }
+        if (isOff) {
+          cloned.fromRanks = [1, 2, 3, 4];
+          if (idx <= 2) _pushUniqueEff(cloned.effects, { type: 'stressHeal', val: 5 }, addedEffLabels);
+          if (isLast) _pushUniqueEff(cloned.effects, { type: 'cureDots' }, addedEffLabels);
+        }
+      } else if (doctrine === 'assassin_shadow') {
+        if (isOff) {
+          if (idx <= 2) cloned.fromRanks = [1, 2, 3, 4];
+          if (idx === 0 || isLast) _pushUniqueEff(cloned.effects, { type: 'armorPierce' }, addedEffLabels);
+          if (idx === 1) _pushUniqueEff(cloned.effects, { type: 'cloneEcho', ratio: 0.38 }, addedEffLabels);
+          if (idx === 2) _pushUniqueEff(cloned.effects, { type: 'deStealth' }, addedEffLabels);
+        }
+        if (isSup) {
+          cloned.fromRanks = [1, 2, 3, 4];
+          _pushUniqueEff(cloned.effects, { type: 'stealth', dur: 1 }, addedEffLabels);
+          _pushUniqueEff(cloned.effects, { type: 'buff', stat: 'crit', val: 14, dur: 2 }, addedEffLabels);
+        }
+      } else if (doctrine === 'tempo_commander') {
+        if (cloned.cooldown && cloned.cooldown > 0) cloned.cooldown = Math.max(0, cloned.cooldown - 1);
+        if (isSup) {
+          cloned.fromRanks = [1, 2, 3, 4];
+          if (origScope === 'self' || origScope === 'ally') {
+            cloned.targetScope = 'all_allies';
+            cloned.targetRanks = [1, 2, 3, 4];
+          }
+          _pushUniqueEff(cloned.effects, { type: 'buff', stat: 'spd', val: 3, dur: 2 }, addedEffLabels);
+          _pushUniqueEff(cloned.effects, { type: 'stressHeal', val: 6 }, addedEffLabels);
+        }
+        if (isOff) {
+          if (idx <= 2) cloned.fromRanks = [1, 2, 3, 4];
+          if (idx === 1) _pushUniqueEff(cloned.effects, { type: 'pull', dist: 1, chance: 95 }, addedEffLabels);
+          if (isLast) _pushUniqueEff(cloned.effects, { type: 'stressHeal', val: 6 }, addedEffLabels);
+        }
+      } else if (doctrine === 'vamp_drain') {
+        if (isOff) {
+          if (origScope === 'single' && !s1WidenedOnce && idx >= 1) {
+            cloned.targetScope = 'front2';
+            cloned.targetRanks = [1, 2];
+            _scaleDamage(cloned, 0.89);
+            s1WidenedOnce = true;
+          }
+          if (idx <= 2 || isLast) _pushUniqueEff(cloned.effects, { type: 'lifesteal', ratio: 0.22 }, addedEffLabels);
+          if (idx === 0 || idx === 2) _pushUniqueEff(cloned.effects, { type: 'bleed', dmg: 4, dur: 2, chance: 105 }, addedEffLabels);
+        }
+        if (isSup) {
+          cloned.fromRanks = [1, 2, 3, 4];
+          _pushUniqueEff(cloned.effects, { type: 'buff', stat: 'dmgPct', val: 20, dur: 2 }, addedEffLabels);
+        }
+      } else if (doctrine === 'aoe_cataclysm') {
+        if (isOff) {
+          if (isLast && origScope !== 'all') {
+            cloned.targetScope = 'all';
+            cloned.targetRanks = [1, 2, 3, 4];
+            _scaleDamage(cloned, 0.78);
+          } else if (origScope === 'single' && !s1WidenedOnce) {
+            cloned.targetScope = (idx % 2 === 0) ? 'front2' : 'back2';
+            cloned.targetRanks = cloned.targetScope === 'front2' ? [1, 2] : [3, 4];
+            _scaleDamage(cloned, 0.88);
+            s1WidenedOnce = true;
+          }
+          if (idx >= 2) _pushUniqueEff(cloned.effects, { type: 'sunder', chance: 95 }, addedEffLabels);
+        }
+        if (isSup) {
+          cloned.fromRanks = [1, 2, 3, 4];
+          _pushUniqueEff(cloned.effects, { type: 'buff', stat: 'dmgPct', val: 18, dur: 2 }, addedEffLabels);
+        }
+      } else if (doctrine === 'control_disrupt') {
+        if (isOff) {
+          cloned.targetRanks = [1, 2, 3, 4];
+          if (idx === 0) _pushUniqueEff(cloned.effects, { type: 'mark', dur: 3 }, addedEffLabels);
+          if (idx === 1) _pushUniqueEff(cloned.effects, { type: 'pull', dist: 1, chance: 100 }, addedEffLabels);
+          if (idx === 2) _pushUniqueEff(cloned.effects, { type: 'purgeBuffs' }, addedEffLabels);
+          if (isLast) _pushUniqueEff(cloned.effects, { type: 'shuffle', chance: 100 }, addedEffLabels);
+        }
+        if (isSup) {
+          cloned.fromRanks = [1, 2, 3, 4];
+          _pushUniqueEff(cloned.effects, { type: 'buff', stat: 'acc', val: 12, dur: 2 }, addedEffLabels);
         }
       }
-      if (spec.stage === 2 && spec.addEff2 && idx === spec.s2Idx) {
-        const _supOnlyEff = _supEffTypes.includes(spec.addEff2.type);
-        if (cloned.dmgMax > 0 || _supOnlyEff) {
-          const _existing = cloned.effects.find(e => e && e.type === spec.addEff2.type);
-          if (!_existing) {
-            cloned.effects.push(Object.assign({}, spec.addEff2));
-          } else {
-            // Overclock existing same-type effect so 100% of 375 Stage-2 paths yield real mechanical upgrades
-            if (typeof _existing.dmg === 'number') _existing.dmg += 2;
-            if (typeof _existing.dur === 'number') _existing.dur += 1;
-            if (typeof _existing.chance === 'number') _existing.chance = Math.min(180, _existing.chance + 25);
-            if (typeof _existing.val === 'number') _existing.val += (_existing.val >= 0 ? Math.max(2, Math.round(Math.abs(_existing.val) * 0.25)) : -Math.max(2, Math.round(Math.abs(_existing.val) * 0.25)));
-            if (typeof _existing.ratio === 'number') _existing.ratio = Math.min(0.85, +(_existing.ratio + 0.08).toFixed(2));
-            let _boosted = (typeof _existing.dmg === 'number') || (typeof _existing.dur === 'number') || (typeof _existing.chance === 'number') || (typeof _existing.val === 'number') || (typeof _existing.ratio === 'number');
-            if (cloned.dmgMax > 0) {
-              cloned.dmgMax = Math.max(cloned.dmgMax + 2, Math.round(cloned.dmgMax * 1.10));
-              cloned.crit = (cloned.crit || 0) + 6;
-              _boosted = true;
-            }
-            if (!_boosted) {
-              const _hEf = cloned.effects.find(e => e && e.type === 'heal');
-              if (_hEf) {
-                if (typeof _hEf.min === 'number') _hEf.min = Math.max(_hEf.min + 1, Math.round(_hEf.min * 1.2));
-                if (typeof _hEf.max === 'number') _hEf.max = Math.max(_hEf.max + 2, Math.round(_hEf.max * 1.2));
-              } else {
-                cloned.effects.push({ type: 'stressHeal', val: 6 });
+
+      // Unified element conversion on offensive skills
+      if (spec.elem && spec.elem !== 'heal' && spec.elem !== 'buff' && cloned.dmgMax > 0) {
+        if (spec.elem === 'light') {
+          cloned.crit = (cloned.crit || 0) + 5;
+        } else if (!cloned.element || spec.stage === 2) {
+          cloned.element = spec.elem;
+        }
+      }
+
+      // Inject Stage-1 signature effect
+      const _supEffTypes = ['stressHeal', 'cureDots', 'buff', 'riposte', 'stealth', 'cloneEcho', 'guard'];
+      if (spec.addEff && (cloned.dmgMax > 0 || _supEffTypes.includes(spec.addEff.type))) {
+        _pushUniqueEff(cloned.effects, spec.addEff, addedEffLabels);
+      }
+
+      // Apply Stage-2 Ultimate Full-Kit Doctrinal Overhaul
+      if (spec.stage === 2) {
+        const cat = spec.s2CatalystIdx != null ? spec.s2CatalystIdx : 0;
+        if (cat === 0) {
+          // 破晓真解: 破阵斩首体系
+          if (idx === 0) cloned.fromRanks = [1, 2, 3, 4];
+          if (isOff && cloned.targetScope === 'single' && !s2WidenedOnce) {
+            cloned.targetScope = 'front2';
+            cloned.targetRanks = [1, 2];
+            _scaleDamage(cloned, 0.90);
+            s2WidenedOnce = true;
+          }
+          if (isOff) {
+            _pushUniqueEff(cloned.effects, { type: 'armorPierce' }, addedEffLabels);
+            if (isLast || idx === 0) _pushUniqueEff(cloned.effects, { type: 'bonusVsBoss', pct: 30 }, addedEffLabels);
+          }
+        } else if (cat === 1) {
+          // 极意共鸣: 全域元素共振体系
+          if (isOff && isLast && cloned.targetScope !== 'all') {
+            cloned.targetScope = 'all';
+            cloned.targetRanks = [1, 2, 3, 4];
+            _scaleDamage(cloned, 0.80);
+          }
+          if (isOff && idx <= 2) _pushUniqueEff(cloned.effects, { type: 'spreadElements' }, addedEffLabels);
+          if (isOff && (idx === 3 || isLast)) _pushUniqueEff(cloned.effects, { type: 'detonateDot', ratio: 0.85 }, addedEffLabels);
+        } else if (cat === 2) {
+          // 疾风连舞: 零滞全位连携体系
+          if (cloned.cooldown && cloned.cooldown > 0) cloned.cooldown = Math.max(0, cloned.cooldown - 1);
+          if (idx <= 3) cloned.fromRanks = [1, 2, 3, 4];
+          if (isOff && (idx === 0 || idx === spec.s2Idx)) {
+            _pushUniqueEff(cloned.effects, { type: 'cloneEcho', ratio: 0.35 }, addedEffLabels);
+          }
+          if (isSup) _pushUniqueEff(cloned.effects, { type: 'buff', stat: 'spd', val: 3, dur: 2 }, addedEffLabels);
+        } else if (cat === 3) {
+          // 圣域不朽: 铁壁群护反击体系
+          if (isSup) {
+            cloned.fromRanks = [1, 2, 3, 4];
+            cloned.targetScope = 'all_allies';
+            cloned.targetRanks = [1, 2, 3, 4];
+            _pushUniqueEff(cloned.effects, { type: 'cureDots' }, addedEffLabels);
+            _pushUniqueEff(cloned.effects, { type: 'stressHeal', val: 8 }, addedEffLabels);
+          }
+          if (isOff && idx <= 1) _pushUniqueEff(cloned.effects, { type: 'riposte', dur: 2 }, addedEffLabels);
+          if (isOff && idx >= 2) _pushUniqueEff(cloned.effects, { type: 'lifesteal', ratio: 0.18 }, addedEffLabels);
+        } else if (cat === 4) {
+          // 深渊终章: 禁断斩杀收割体系
+          if (isOff && cloned.targetScope === 'single' && !s2WidenedOnce) {
+            cloned.targetScope = 'back2';
+            cloned.targetRanks = [3, 4];
+            _scaleDamage(cloned, 0.90);
+            s2WidenedOnce = true;
+          }
+          if (isOff && idx <= 1) _pushUniqueEff(cloned.effects, { type: 'mark', dur: 3 }, addedEffLabels);
+          if (isOff && (idx === 2 || isLast)) {
+            _pushUniqueEff(cloned.effects, { type: 'armorPierce' }, addedEffLabels);
+            _pushUniqueEff(cloned.effects, { type: 'bonusVsMarked', pct: 45 }, addedEffLabels);
+          }
+        }
+
+        // Secondary focus signature boost on focus slot
+        if (spec.addEff2 && idx === spec.s2Idx) {
+          const _supOnlyEff = _supEffTypes.includes(spec.addEff2.type);
+          if (cloned.dmgMax > 0 || _supOnlyEff) {
+            const added = _pushUniqueEff(cloned.effects, spec.addEff2, addedEffLabels);
+            if (!added) {
+              const _existing = cloned.effects.find(e => e && e.type === spec.addEff2.type);
+              if (_existing) {
+                if (typeof _existing.dmg === 'number') _existing.dmg += 2;
+                if (typeof _existing.dur === 'number') _existing.dur += 1;
+                if (typeof _existing.chance === 'number') _existing.chance = Math.min(180, _existing.chance + 25);
+                if (typeof _existing.val === 'number') _existing.val += (_existing.val >= 0 ? Math.max(2, Math.round(Math.abs(_existing.val) * 0.25)) : -Math.max(2, Math.round(Math.abs(_existing.val) * 0.25)));
+                if (typeof _existing.ratio === 'number') _existing.ratio = Math.min(0.85, +(_existing.ratio + 0.08).toFixed(2));
+              }
+              if (cloned.dmgMax > 0) {
+                cloned.dmgMax = Math.max(cloned.dmgMax + 2, Math.round(cloned.dmgMax * 1.10));
+                cloned.crit = (cloned.crit || 0) + 6;
               }
             }
-          }
-        } else {
-          // 0-dmg utility/summon skill with offensive Stage-2 effect: convert into tactical self-buff so no Stage-2 node is dead
-          if (!cloned.effects.some(e => e && e.type === 'buff' && e.stat === 'dmgPct')) {
-            cloned.effects.push({ type: 'buff', stat: 'dmgPct', val: 16, dur: 2 });
-          } else if (!cloned.effects.some(e => e && e.type === 'buff' && e.stat === 'crit')) {
-            cloned.effects.push({ type: 'buff', stat: 'crit', val: 12, dur: 2 });
           } else {
-            cloned.effects.push({ type: 'buff', stat: 'spd', val: 2, dur: 2 });
+            _pushUniqueEff(cloned.effects, { type: 'buff', stat: 'dmgPct', val: 18, dur: 2 }, addedEffLabels);
           }
         }
       }
+
+      // Compute concise structural diff tags for this skill
+      const evoChanges = [];
+      const newScope = cloned.targetScope || 'single';
+      if (newScope !== origScope) {
+        evoChanges.push(`目标:${SCOPE_ZH[origScope] || origScope}→${SCOPE_ZH[newScope] || newScope}`);
+      }
+      if (!_sameRanks(cloned.fromRanks, origFrom)) {
+        evoChanges.push(cloned.fromRanks.length === 4 ? '站位:全1-4位可放' : `站位:位${cloned.fromRanks.join('')}`);
+      }
+      if (newScope === origScope && !_sameRanks(cloned.targetRanks, origTargets)) {
+        evoChanges.push(cloned.targetRanks.length === 4 ? '射程:全1-4位' : `射程:位${cloned.targetRanks.join('')}`);
+      }
+      if ((cloned.cooldown || 0) !== origCd) {
+        evoChanges.push(`冷却:${origCd}→${cloned.cooldown || 0}`);
+      }
+      if (cloned.element && cloned.element !== origElem) {
+        evoChanges.push(`元素:${cloned.element}`);
+      }
+      if (addedEffLabels.length) {
+        const uniq = Array.from(new Set(addedEffLabels)).slice(0, 3);
+        evoChanges.push(`新增:${uniq.join('·')}`);
+      }
+
+      cloned.evoChanges = evoChanges;
       cloned.evoStage = spec.stage;
       cloned.evoColor = spec.color;
-      cloned.desc = `[${spec.zh}] ${orig.desc || ''}`;
+      cloned.desc = evoChanges.length
+        ? `[${spec.zh}] ${evoChanges.join(' / ')} ｜ ${orig.desc || ''}`
+        : `[${spec.zh}] ${orig.desc || ''}`;
       cloned._evoApplied = _specTag;
       return cloned;
     });
+  }
+
+  function previewKitTransformation(hero, spec) {
+    if (!hero || !spec) return { changedCount: 0, totalCount: 0, summaryText: '', items: [] };
+    const tpl = (typeof DD_HEROES !== 'undefined' && DD_HEROES.find(x => x.id === hero.id)) || hero;
+    const baseSkills = (tpl && tpl.skills) || hero.skills || [];
+    const transformed = transformHeroSkills(baseSkills, spec);
+    const items = transformed.map((sk, idx) => ({
+      idx,
+      baseName: sk.baseName || (baseSkills[idx] && baseSkills[idx].name) || sk.name,
+      newName: sk.name,
+      changes: Array.isArray(sk.evoChanges) ? sk.evoChanges : [],
+    }));
+    const changedCount = items.filter(it => it.changes.length > 0).length;
+    const totalCount = items.length;
+    const summaryText = `${changedCount}/${totalCount} 技结构重构（${spec.doctrineZh || spec.tag}）`;
+    return { changedCount, totalCount, summaryText, items };
   }
 
   function resolveHeroKit(hero) {
@@ -285,7 +712,7 @@
       const dSk = (Array.isArray(hero.skills) && hero.skills.length)
         ? hero.skills
         : ((tpl && tpl.degradedSkills) || []);
-      return { stage: 0, spec: null, skills: dSk, passive: null, mods: {} };
+      return { stage: 0, spec: null, skills: dSk, passive: null, mods: {}, kitSummary: '', kitChanges: [] };
     }
     const baseSkills = (hero && hero._skillsScaled && Array.isArray(hero.skills) && hero.skills.length)
       ? hero.skills
@@ -293,12 +720,22 @@
     const evo = hero.skillEvolution || { stage: 0, s1Idx: null, s2Idx: null };
     const spec = evo.stage >= 1 ? getStyleSpec(hero.id, evo.s1Idx, evo.stage >= 2 ? evo.s2Idx : null) : null;
     const skills = transformHeroSkills(baseSkills, spec);
+    const kitChanges = spec ? skills.map((sk, idx) => ({
+      idx,
+      baseName: sk.baseName || sk.name,
+      newName: sk.name,
+      changes: Array.isArray(sk.evoChanges) ? sk.evoChanges : [],
+    })) : [];
+    const changedCount = kitChanges.filter(x => x.changes.length > 0).length;
+    const kitSummary = spec ? `${changedCount}/${skills.length} 技结构重构 · ${spec.doctrineZh || spec.tag}` : '';
     return {
       stage: spec ? spec.stage : 0,
       spec,
       skills,
       passive: spec ? spec.passive : null,
       mods: (spec && spec.passive && spec.passive.mods) || {},
+      kitSummary,
+      kitChanges,
     };
   }
 
@@ -319,6 +756,7 @@
         ? getStyleSpec(hero.id, idx, null)
         : (nextStage === 2 ? getStyleSpec(hero.id, evo.s1Idx, idx) : getStyleSpec(hero.id, evo.s1Idx, evo.s2Idx));
       const ready = nextStage > 0 && uses >= reqUses && gLv >= cost.guildLv;
+      const kitPreview = previewSpec ? previewKitTransformation(hero, previewSpec) : null;
       return {
         idx,
         skillId: sk.id,
@@ -331,6 +769,7 @@
         guildOk: gLv >= cost.guildLv,
         ready,
         previewSpec,
+        kitPreview,
         s1Style: list[idx],
       };
     });
@@ -341,12 +780,15 @@
     STAGE2_REQUIRED_USES,
     STAGE1_COST,
     STAGE2_COST,
+    KIT_DOCTRINES,
     HERO_STAGE1_STYLES,
     STAGE2_CATALYSTS,
+    resolveKitDoctrine,
     ensureEvolutionFields,
     getHeroStage1List,
     getStyleSpec,
     transformHeroSkills,
+    previewKitTransformation,
     resolveHeroKit,
     getAvailableEvolutions,
   };

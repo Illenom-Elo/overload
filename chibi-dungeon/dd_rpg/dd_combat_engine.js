@@ -38,17 +38,17 @@
   }
 
   const VIRTUES = [
-    { id: 'stalwart', zh: '坚毅', dmgPct: 10, crit: 5, prot: 10, spd: 2, stressMod: -20 },
-    { id: 'vigorous', zh: '强壮', dmgPct: 15, crit: 5, prot: 5,  spd: 3, stressMod: -15 },
-    { id: 'focused',  zh: '专注', dmgPct: 10, crit: 10, prot: 0, spd: 2, stressMod: -15 },
-    { id: 'courageous', zh: '无畏', dmgPct: 10, crit: 5, prot: 5, spd: 2, stressMod: -25 },
+    { id: 'stalwart',   zh: '坚毅', dmgPct: 10, crit: 5,  prot: 10, spd: 2, stressMod: -20, desc: '伤害+10% 暴击+5% 护甲+10% 速度+2 受压-20%' },
+    { id: 'vigorous',   zh: '强壮', dmgPct: 15, crit: 5,  prot: 5,  spd: 3, stressMod: -15, desc: '伤害+15% 暴击+5% 护甲+5% 速度+3 受压-15%' },
+    { id: 'focused',    zh: '专注', dmgPct: 10, crit: 10, prot: 0,  spd: 2, stressMod: -15, desc: '伤害+10% 暴击+10% 速度+2 受压-15%' },
+    { id: 'courageous', zh: '无畏', dmgPct: 10, crit: 5,  prot: 5,  spd: 2, stressMod: -25, desc: '伤害+10% 暴击+5% 护甲+5% 速度+2 受压-25%' },
   ];
 
   const AFFLICTIONS = [
-    { id: 'paranoid',  zh: '偏执', dmgPct: -10, crit: -3, dodge: 5,  spd: 1,  stressMod: 15 },
-    { id: 'abusive',   zh: '暴躁', dmgPct: 15,  crit: 0,  dodge: -10, spd: 0, stressMod: 20 },
-    { id: 'hopeless',  zh: '绝望', dmgPct: -15, crit: -5, dodge: -5, spd: -2, stressMod: 25 },
-    { id: 'fearful',   zh: '恐惧', dmgPct: -15, crit: -3, dodge: 8,  spd: -1, stressMod: 20 },
+    { id: 'paranoid',  zh: '偏执', dmgPct: -10, crit: -3, dodge: 5,   spd: 1,  stressMod: 15, desc: '伤害-10% 暴击-3% 闪避+5 速度+1 受压+15% 概率拒疗' },
+    { id: 'abusive',   zh: '暴躁', dmgPct: 15,  crit: 0,  dodge: -10, spd: 0,  stressMod: 20, desc: '伤害+15% 闪避-10 受压+20% 概率苛责队友' },
+    { id: 'hopeless',  zh: '绝望', dmgPct: -15, crit: -5, dodge: -5,  spd: -2, stressMod: 25, desc: '伤害-15% 暴击-5% 闪避-5 速度-2 受压+25% 概率跳过回合' },
+    { id: 'fearful',   zh: '恐惧', dmgPct: -15, crit: -3, dodge: 8,   spd: -1, stressMod: 20, desc: '伤害-15% 暴击-3% 闪避+8 速度-1 受压+20%' },
   ];
 
   const ELEM_KEYS = ['burn', 'shock', 'freeze', 'sunder', 'poison', 'bleed', 'void', 'curse'];
