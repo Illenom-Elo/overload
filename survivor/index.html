@@ -482,6 +482,24 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
 @media (prefers-reduced-motion: reduce) {
   .toast.toast-ach-unlock { animation: none; }
 }
+.over-stars { display: flex; align-items: center; gap: 6px; margin-top: 6px; cursor: pointer; user-select: none; }
+.over-star { font-size: 20px; line-height: 1; color: rgba(148, 163, 184, 0.35); display: inline-block; }
+.over-star.lit {
+  color: #ffd56b;
+  text-shadow: 0 0 10px rgba(255, 213, 107, 0.72);
+  opacity: 0;
+  animation: starPopIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) var(--star-delay, 0s) 1 both;
+}
+.over-stars.skip-anim .over-star.lit { animation: none; opacity: 1; transform: scale(1); }
+.over-star-score { font-size: 11.5px; color: #ffd56b; font-weight: 700; margin-left: 4px; }
+@keyframes starPopIn {
+  0% { opacity: 0; transform: scale(0.35) rotate(-18deg); }
+  65% { opacity: 1; transform: scale(1.24) rotate(6deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .over-star.lit { animation: none; opacity: 1; }
+}
 
 #btnHudMore { display: none; }
 #bossAdaptTag { display: none; margin-top: 3px; font-size: 10.5px; color: #ffd166; font-weight: 700; text-align: center; }
@@ -1987,6 +2005,7 @@ body.ui-compact .combo-prev-full{display:none !important;}
       <div style="min-width:220px;flex:1;">
         <div id="overTitle" class="panel-title" style="color:var(--red)">超载终止 · 战斗结算</div>
         <div id="overSummary" class="panel-sub"></div>
+        <div id="overStars" class="over-stars" title="点击跳过星级动画"></div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex-shrink:0;">
         <button id="btnCancelAutoRestart" class="btn btn-amber btn-sm" style="display:none;">取消自动重开</button>
@@ -2980,7 +2999,7 @@ const GAME_DATA = {
     { id: 'con_elixir_en',   name: '异能共振胶囊',   cost: 240, oncePerMarket: true, color: '#c77dff', desc: '永久异能提升（S26+温和递减），下关异常伤+45%（限购1次）',   use: (p, m) => { const es = state.stage <= 25 ? state.stage : (25 + Math.pow(state.stage - 25, 0.78) * 1.35); const add = Math.round((8 + es * 1.8) * m); p.bonusStats.en += add; p.nextStageBuff.status = (p.nextStageBuff.status || 0) + 45; return `永久异能 +${add}，下关异常伤 +45%`; } },
     { id: 'con_forge_scroll',name: '大师强化卷轴',   cost: 460, oncePerMarket: true, color: '#ffd56b', desc: '随机为1件已穿装备免费强化+2（+10以上+1，限购1次）', use: (p) => { const eq = getActiveSlots().map(sl => p.equip[sl.id]).filter(Boolean); if (!eq.length) return false; const g = pick(eq); const inc = g.level >= 10 ? 1 : 2; for (let i = 0; i < inc; i++) enhanceGearOnce(g, true); return `${g.name} 强化 +${inc} → 当前 +${g.level}`; } },
     { id: 'con_cleanse_orb', name: '诅咒净化核心',   cost: 480, oncePerMarket: true, color: '#7dd3fc', desc: '清除1层诅咒并永久全三围+5（限购1次）', use: (p) => { p.bonusStats.fp += 5; p.bonusStats.ag += 5; p.bonusStats.en += 5; if (!state.activeCurses.length) { p.bonusStats.fp += 3; return '无诅咒，直接获得全三围强化！'; } const _ci = randInt(0, state.activeCurses.length - 1), rm = state.activeCurses[_ci]; if ((rm._cnt || 1) > 1) rm._cnt--; else state.activeCurses.splice(_ci, 1); recalcStageMods(); return `净化 1 层【${rm.name}】并全三围+5`; } },
-    { id: 'con_shield_pack', name: '战术纳米护盾包', cost: 280, oncePerMarket: true, color: '#38b6ff', desc: '回满生命与满护盾，下关开局5秒无敌（限购1次）',   use: (p) => { if (!p.relics.glassCannon) p.hp = p.stats.maxHp; if (!p.relics.speedDemon && (p.stats.maxShield || 0) > 0) p.shield = Math.max(p.shield, p.stats.maxShield); p.nextStageBuff.invuln = 5; } },
+    { id: 'con_shield_pack', name: '战术纳米护盾包', cost: 280, oncePerMarket: true, isHealItem: true, color: '#38b6ff', desc: '回满生命与满护盾，下关开局5秒无敌（限购1次；满血时不可浪费）', use: (p) => { if (!p || p.hp >= (p.stats?.maxHp || 1) - 1e-6) return false; if (!p.relics.glassCannon) p.hp = p.stats.maxHp; if (!p.relics.speedDemon && (p.stats.maxShield || 0) > 0) p.shield = Math.max(p.shield, p.stats.maxShield); p.nextStageBuff.invuln = 5; } },
     { id: 'con_life_invuln', name: '绝对无敌核心[槽]', cost: 480, oncePerMarket: true, maxHold: 2, slotKey: 'invuln', color: '#7dd3fc', desc: '存入保命槽(上限2)：濒死自动触发4.0秒×增益无敌(上限6秒)并清弹幕',   use: (p) => { if (p.lifeSlots.invuln >= 2) return false; p.lifeSlots.invuln++; return `无敌核心 +1（当前 ${p.lifeSlots.invuln}/2）`; } },
     { id: 'con_life_revive', name: '纳米复活核心[槽]', cost: 640, oncePerMarket: true, maxHold: 2, slotKey: 'revive', color: '#ffd56b', desc: '存入保命槽(上限2)：濒死自动满血满盾复活并击退清场', use: (p) => { if (p.lifeSlots.revive >= 2) return false; p.lifeSlots.revive++; return `复活核心 +1（当前 ${p.lifeSlots.revive}/2）`; } }
   ],
@@ -13186,6 +13205,7 @@ const _hasteSourcesBuf = [];
 function updateEnemies(dt) {
   const p = state.player;
   const px = p.x, py = p.y;
+  const _pathTick = (state._pathTick = ((state._pathTick || 0) + 1) & 255);
   // 极速光环已改为空间网格周期扩散（消除 O(N*H) 全表扫描）
   let _fsCntAcc = 0;
   const _diffNumLr = parseInt(String(state.selectedDiffId || 'n1').replace(/\D/g, ''), 10) || 1;
@@ -13855,8 +13875,20 @@ function updateEnemies(dt) {
     }
 
     const dxp = px - e.x, dyp = py - e.y;
-    const d = Math.sqrt(dxp * dxp + dyp * dyp);
-    const ang = angleTo(e.x, e.y, p.x, p.y);
+    const d2 = dxp * dxp + dyp * dyp;
+    const d = Math.sqrt(d2);
+    // 远距离非 Boss 敌人分帧降频更新寻路方向（近距每帧、中远距 1/4 帧、超远距 1/8 帧），消除敌群每帧重复寻路计算
+    const _pathRefresh = _isBossUnit || d2 <= 409600 || e._pathAng === undefined ||
+      (d2 <= 1440000 ? (((i + _pathTick) & 3) === 0) : (((i + _pathTick) & 7) === 0));
+    let ang, cosA, sinA;
+    if (_pathRefresh) {
+      ang = Math.atan2(dyp, dxp);
+      if (d > 1e-4) { cosA = dxp / d; sinA = dyp / d; }
+      else { cosA = 1; sinA = 0; }
+      e._pathAng = ang; e._pathCos = cosA; e._pathSin = sinA;
+    } else {
+      ang = e._pathAng; cosA = e._pathCos; sinA = e._pathSin;
+    }
     e.facing = ang;
     const slowMult = Math.max(_isBossUnit ? 0.55 : 0.28, 1 - ((e.status && e.status.freeze) || 0) * (_isBossUnit ? 0.06 : 0.11));
     const lowHpFrenzy = (e.hp < e.maxHp * 0.5 && (hasEnemyAffix(e, 'frenzy') || state.stageMods.vampFrenzy)) ? 1.35 : 1;
@@ -13937,16 +13969,16 @@ function updateEnemies(dt) {
       // 非 Boss 被冰冻时暂停移动、自爆与瞄准蓄力
     } else if (e.id === 'kamikaze') {
       const kSpd = (d > 260 && d < 640) ? Math.min(430, _pSpdRef * 1.06, spd * 1.18) : spd;
-      e.x += Math.cos(ang) * kSpd * dt; e.y += Math.sin(ang) * kSpd * dt;
+      e.x += cosA * kSpd * dt; e.y += sinA * kSpd * dt;
       if (d < 98) e.telegraph = { kind: 'explode', t: 0.55, maxT: 0.55, r: 108 };
     } else if (e.id === 'sniper') {
-      if (d > 520) { e.x += Math.cos(ang) * spd * dt; e.y += Math.sin(ang) * spd * dt; }
-      else if (d < 300) { e.x -= Math.cos(ang) * spd * 0.7 * dt; e.y -= Math.sin(ang) * spd * 0.7 * dt; }
+      if (d > 520) { e.x += cosA * spd * dt; e.y += sinA * spd * dt; }
+      else if (d < 300) { e.x -= cosA * spd * 0.7 * dt; e.y -= sinA * spd * 0.7 * dt; }
       const atkDt = dt * (state.currentWaveTrait?.id === 'wt_haste' ? 1.15 : 1);
       e.aiTimer -= atkDt;
       if (e.aiTimer <= 0 && d < 740) { e.aiTimer = 2.4; e.telegraph = { kind: 'snipe', t: 0.75, maxT: 0.75, ang, len: 820 }; }
     } else if (e.id === 'healer_totem') {
-      if (d > 380) { e.x += Math.cos(ang) * spd * dt; e.y += Math.sin(ang) * spd * dt; }
+      if (d > 380) { e.x += cosA * spd * dt; e.y += sinA * spd * dt; }
       e.aiTimer -= dt * (state.currentWaveTrait?.id === 'wt_haste' ? 1.15 : 1);
       if (e.aiTimer <= 0) {
         e.aiTimer = 2.5;
@@ -13960,14 +13992,14 @@ function updateEnemies(dt) {
         }
       }
     } else if (e.id === 'shield_guard') {
-      e.x += Math.cos(ang) * spd * dt; e.y += Math.sin(ang) * spd * dt;
+      e.x += cosA * spd * dt; e.y += sinA * spd * dt;
       e.aiTimer -= dt;
       if (e.aiTimer <= 0 && d > 160 && d < 560 && state.enemyBullets.length < 105) {
         e.aiTimer = 3.6;
-        state.enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 360, vy: Math.sin(ang) * 360, r: 6.5, dmg: Math.max(8, Math.round(e.dmg * 0.85)), color: '#4ea8de', life: 2.1, source: `${e.name}·破阵震荡弹`, eChar: getEnemyCharKey(e), owner: e });
+        state.enemyBullets.push({ x: e.x, y: e.y, vx: cosA * 360, vy: sinA * 360, r: 6.5, dmg: Math.max(8, Math.round(e.dmg * 0.85)), color: '#4ea8de', life: 2.1, source: `${e.name}·破阵震荡弹`, eChar: getEnemyCharKey(e), owner: e });
       }
     } else if (e.id === 'splitter_mother') {
-      e.x += Math.cos(ang) * spd * dt; e.y += Math.sin(ang) * spd * dt;
+      e.x += cosA * spd * dt; e.y += sinA * spd * dt;
       e.aiTimer -= dt;
       if (e.aiTimer <= 0 && d < 640 && state.enemyBullets.length < 105) {
         e.aiTimer = 3.4;
@@ -13979,18 +14011,21 @@ function updateEnemies(dt) {
         if (e.aiTimer <= 0 && d < 540 * (e.isElite ? 1.15 : 1)) { e.aiTimer = 3.6; e.telegraph = { kind: 'dash', t: 0.65, maxT: 0.65, tx: p.x, ty: p.y }; continue; }
       }
       const mSpd = (e.id === 'swarmer' && d > 300 && d < 660) ? Math.min(395, _pSpdRef * 0.94, spd * 1.14) : spd;
-      e.x += Math.cos(ang) * mSpd * dt; e.y += Math.sin(ang) * mSpd * dt;
+      e.x += cosA * mSpd * dt; e.y += sinA * mSpd * dt;
     }
 
-    if (d < 920 || ((i + (state._obTick | 0)) & 1) === 0) {
+    const _doOb = _isBossUnit || d2 < 313600 || (d2 < 1102500 ? (((i + _pathTick) & 1) === 0) : (((i + _pathTick) & 3) === 0));
+    if (_doOb) {
       const _bx = e.x, _by = e.y;
-      resolveCircleObstacles(e, e.r || 16);
-      if (Math.hypot(e.x - _bx, e.y - _by) > 0.5 && !e.isBoss) {
-        const _sDir = e._steerSign || (e._steerSign = ((i & 1) ? 1 : -1));
-        const _ta = ang + _sDir * (Math.PI * 0.45);
-        e.x += Math.cos(_ta) * spd * 0.85 * dt;
-        e.y += Math.sin(_ta) * spd * 0.85 * dt;
-        resolveCircleObstacles(e, e.r || 16);
+      if (resolveCircleObstacles(e, e.r || 16) && !e.isBoss) {
+        const _ox = e.x - _bx, _oy = e.y - _by;
+        if (_ox * _ox + _oy * _oy > 0.25) {
+          const _sDir = e._steerSign || (e._steerSign = ((i & 1) ? 1 : -1));
+          const _ta = ang + _sDir * (Math.PI * 0.45);
+          e.x += Math.cos(_ta) * spd * 0.85 * dt;
+          e.y += Math.sin(_ta) * spd * 0.85 * dt;
+          resolveCircleObstacles(e, e.r || 16);
+        }
       }
     }
     const _ePad = (e.r || 16) + 28;
@@ -19960,7 +19995,7 @@ function gameLoop(ts) {
             const scEl = document.getElementById('stageClearTxt');
             if (scEl) scEl.textContent = state.settings.skipMarket ? `BOSS已击溃！${sec}s 后跳过黑市选诅咒` : `BOSS已击溃！${sec}s 后自动进入黑市`;
           }
-          if (state.marketAutoTimer <= 0) { if (state.settings.skipMarket) { if (state.market.stagePrepared !== state.stage) { state.market.boughtConsumables = new Set(); state.market._miracleRelicGot = false; state.market.bookCost = 50 + state.stage * 22; state.market.stagePrepared = state.stage; } state.market._autoFusedSetEnhanced = false; prepareNextStageMarketHooks(); refreshMarketItems(true, true); if (state.settings.autoEquipVault && typeof equipAllVaultUpgrades === 'function' && (state.vaultGears?.length || 0) > 0) { const _eqCnt = equipAllVaultUpgrades(); if (_eqCnt > 0) pushAutoLog(`仓库自动换装 ${_eqCnt} 件`, '#6ef3c5'); } if (state.settings.autoEnhanceAll) runAutoEnhanceAll(true, { baseOnly: true }); if (state.settings.autoMarketBuy) runMarketAutoPrep(true); if (state.settings.autoGamble) runAutoGamble(true); if (state.settings.autoEnhanceAll) runAutoEnhanceAll(true); openCurseSelect(); } else openMarket(); }
+          if (state.marketAutoTimer <= 0) { if (state.settings.skipMarket) { if (state.market.stagePrepared !== state.stage) { state.market.boughtConsumables = new Set(); state.market._miracleRelicGot = false; state.market.bookCost = 50 + state.stage * 22; state.market.refreshCost = getMarketRefreshBaseCost(); state.market.refreshCount = 0; state.market.stagePrepared = state.stage; } state.market._autoFusedSetEnhanced = false; prepareNextStageMarketHooks(); refreshMarketItems(true, true); if (state.settings.autoEquipVault && typeof equipAllVaultUpgrades === 'function' && (state.vaultGears?.length || 0) > 0) { const _eqCnt = equipAllVaultUpgrades(); if (_eqCnt > 0) pushAutoLog(`仓库自动换装 ${_eqCnt} 件`, '#6ef3c5'); } if (state.settings.autoEnhanceAll) runAutoEnhanceAll(true, { baseOnly: true }); if (state.settings.autoMarketBuy) runMarketAutoPrep(true); if (state.settings.autoGamble) runAutoGamble(true); if (state.settings.autoEnhanceAll) runAutoEnhanceAll(true); openCurseSelect(); } else openMarket(); }
         }
       }
       if (state.projectiles.length > _pCap) state.projectiles.splice(0, state.projectiles.length - _pCap);
@@ -22021,7 +22056,7 @@ function openMarket() {
     state.market._miracleRelicGot = false;
     state.market.boughtConsumables = new Set();
     state.market.bookCost = 50 + state.stage * 22;
-    state.market.refreshCost = 40 + state.stage * 14;
+    state.market.refreshCost = getMarketRefreshBaseCost();
     state.market.refreshCount = 0;
     state.market.stagePrepared = state.stage;
   }
@@ -22376,15 +22411,22 @@ function infuseGearAffixesToStage(g, newStage) {
     }
   }
 }
-function getMarketRefreshCost() {
-  return Math.min(1e15, Math.round(state.market.refreshCost * Math.pow(1.45, Math.min(60, state.market.refreshCount || 0)) * state.stageMods.shopDiscount));
+function getMarketRefreshBaseCost(stage = state.stage) {
+  return 40 + Math.max(1, Math.floor(Number(stage) || 1)) * 14;
+}
+function getMarketRefreshCost(countOverride = null) {
+  const baseCost = getMarketRefreshBaseCost();
+  const cnt = Math.max(0, Math.floor(Number(countOverride !== null ? countOverride : state.market?.refreshCount) || 0));
+  const disc = Number.isFinite(state.stageMods?.shopDiscount) ? state.stageMods.shopDiscount : 1;
+  if (state.market) state.market.refreshCost = baseCost;
+  return Math.min(1e15, Math.round(baseCost * Math.pow(1.45, Math.min(60, cnt)) * disc));
 }
 function refreshMarketItems(free = false, skipRender = false) {
   const cost = getMarketRefreshCost();
   if (!free) {
     if (state.gold < cost) { toast('金币不足！', '#ff6b98'); return; }
     state.gold -= cost;
-    state.market.refreshCount = (state.market.refreshCount || 0) + 1;
+    state.market.refreshCount = Math.max(0, Math.floor(Number(state.market.refreshCount) || 0)) + 1;
   }
   const p = state.player, pool = [];
   const passiveSlotsFull = p.ownedPassives.size >= getPassiveSlotCap();
@@ -22507,11 +22549,13 @@ function renderMarket() {
           const cp = Math.round(c.cost * (1 + (state.stage - 1) * 0.28) * holdMult * disc);
           const capped = c.maxHold && hold >= c.maxHold;
           const bought = (c.oncePerMarket && state.market.boughtConsumables.has(c.id)) || capped;
-          const btnTxt = capped ? `已达上限(${hold}/${c.maxHold})` : (bought ? '本轮已购' : '¥' + cp);
-          return `<div class="card card-static" style="padding:8px;border-color:${c.color}55;opacity:${bought ? 0.55 : 1};">
+          const fullHpBlocked = !!(c.isHealItem && state.player && state.player.hp >= (state.player.stats?.maxHp || 1) - 1e-6);
+          const disabled = bought || fullHpBlocked;
+          const btnTxt = capped ? `已达上限(${hold}/${c.maxHold})` : (bought ? '本轮已购' : (fullHpBlocked ? '已满血' : '¥' + cp));
+          return `<div class="card card-static" style="padding:8px;border-color:${c.color}55;opacity:${disabled ? 0.55 : 1};">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <b style="color:${c.color};font-size:12.5px;">${c.name}</b>
-              <button class="btn btn-sm mk-con" data-cid="${c.id}" ${bought ? 'disabled' : ''} style="border-color:${c.color};color:${c.color};">${btnTxt}</button>
+              <button class="btn btn-sm mk-con" data-cid="${c.id}" ${disabled ? 'disabled' : ''} title="${fullHpBlocked ? '当前生命已满，无需使用回血道具' : ''}" style="border-color:${c.color};color:${c.color};">${btnTxt}</button>
             </div>
             <div style="font-size:11px;color:#b8cceb;">${c.desc}</div>
           </div>`;
@@ -22631,7 +22675,10 @@ function renderMarket() {
     body.querySelectorAll('.mk-con').forEach(btn => {
       btn.onclick = () => {
         const c = GAME_DATA.CONSUMABLES.find(x => x.id === btn.dataset.cid);
-        if (c.oncePerMarket && state.market.boughtConsumables.has(c.id)) return;
+        if (!c || (c.oncePerMarket && state.market.boughtConsumables.has(c.id))) return;
+        if (c.isHealItem && state.player && state.player.hp >= (state.player.stats?.maxHp || 1) - 1e-6) {
+          return toast('当前生命已满，无需使用回血道具！', '#ffd56b');
+        }
         const hold = c.slotKey ? (state.player.lifeSlots[c.slotKey] || 0) : 0;
         const cp = Math.round(c.cost * (1 + (state.stage - 1) * 0.28) * (c.slotKey ? Math.pow(1.8, hold) : 1) * disc);
         if (state.gold < cp) return toast('金币不足！', '#ff6b98');
@@ -25163,7 +25210,7 @@ function resumeSavedRun() {
   if (Array.isArray(snap.marketBoughtConsumables) && state.market) state.market.boughtConsumables = new Set(snap.marketBoughtConsumables);
   if (state.market) {
     state.market.stagePrepared = Number(snap.marketStagePrepared) || 0;
-    state.market.refreshCost = Number.isFinite(snap.marketRefreshCost) && snap.marketRefreshCost >= 35 ? snap.marketRefreshCost : (40 + (state.stage || 1) * 14);
+    state.market.refreshCost = getMarketRefreshBaseCost();
     state.market.refreshCount = Math.max(0, Math.floor(Number(snap.marketRefreshCount) || 0));
     state.market._miracleRelicGot = !!snap.marketMiracleRelicGot;
   }
@@ -25575,6 +25622,21 @@ function endGame(isVictory = false) {
   state.meta.shards += earnedShards; saveMeta();
   const _ot = document.getElementById('overTitle'); if (_ot) { const _isV = !!(state._runVictory || (state.bossDefeated && state.stage >= 50)); _ot.textContent = _isV ? '🏆 无限超载 · 通关结算' : '超载终止 · 战斗结算'; _ot.style.color = _isV ? 'var(--green)' : 'var(--red)'; }
   document.getElementById('overSummary').textContent = `获得 +${fmtUiNum(earnedShards)} 基因碎片 · ${getDiff().name} · 抵达第 ${state.stage} 关 · 累计诅咒 ${getTotalCurseStacks()} 层 · 击杀 ${fmtUiNum(state.kills)} · 存活 ${fmtDuration(state.time)}`;
+  const _osEl = document.getElementById('overStars');
+  if (_osEl) {
+    const runScore = Math.round((state.stage || 1) * 100 + (state.kills || 0) * 2 + getTotalCurseStacks() * 15 + (state._runVictory ? 1000 : 0));
+    const starCnt = state._runVictory ? 3 : (runScore >= 1200 ? 3 : (runScore >= 450 ? 2 : (runScore >= 100 ? 1 : 0)));
+    const skipStars = !!(state.settings?.reduceMotion || (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
+    _osEl.classList.toggle('skip-anim', skipStars);
+    _osEl.innerHTML = [0, 1, 2].map(idx => `<span class="over-star${idx < starCnt ? ' lit' : ''}" style="--star-delay:${(0.12 + idx * 0.24).toFixed(2)}s">★</span>`).join('') +
+      `<span class="over-star-score">评分 ${fmtUiNum(runScore)}（${starCnt}/3★）</span>`;
+    _osEl.onclick = () => _osEl.classList.add('skip-anim');
+    const _ovEl = document.getElementById('overOverlay');
+    if (_ovEl && !_ovEl._starSkipBound) {
+      _ovEl._starSkipBound = true;
+      _ovEl.addEventListener('click', () => document.getElementById('overStars')?.classList.add('skip-anim'));
+    }
+  }
   const majorRows = [], minorRows = [];
   for (const r of rows) {
     if ((r[1] / totalDmg) * 100 >= 1.0) majorRows.push(r);
