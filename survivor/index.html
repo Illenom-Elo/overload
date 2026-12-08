@@ -396,6 +396,10 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
 .lv-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; line-height: 1.35; }
 .lv-card-title { font-size: 14px; font-weight: 800; min-width: 0; word-break: break-word; }
 .card.lv-card-prio { border-color: rgba(110,243,197,0.42); box-shadow: inset 0 2px 0 rgba(110,243,197,0.55); }
+.overlay.choice-guard-locked .card { opacity: 0.76; cursor: wait; transform: none !important; box-shadow: none !important; }
+.lv-key-hint { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 4px; font-size: 10px; font-weight: 800; color: #9fc5e8; background: rgba(125,211,252,0.12); border: 1px solid rgba(125,211,252,0.32); margin-right: 5px; vertical-align: middle; flex-shrink: 0; }
+.overlay.choice-guard-locked .lv-key-hint { opacity: 0.45; }
+@media (max-width: 780px) { .lv-key-hint { display: none; } }
 .lv-ex-warn { font-size: 11px; color: #ff99ad; background: rgba(255,107,152,0.09); border-left: 2px solid #ff6b98; border-radius: 4px; padding: 4px 7px; margin-top: 2px; line-height: 1.4; }
 .lv-synergy-box { margin-top: 6px; padding-top: 6px; border-top: 1px dashed rgba(255,255,255,0.12); display: flex; flex-direction: column; gap: 4px; }
 .lv-synergy-item { font-size: 11px; line-height: 1.42; color: #9fb8dc; padding: 2px 4px; border-radius: 4px; }
@@ -12747,7 +12751,7 @@ function openFusionBranchModal(fw, forceTier = null) {
   document.getElementById('btnLvReroll').style.display = 'none';
   const box = document.getElementById('lvChoices');
   box.className = 'grid-3';
-  box.innerHTML = brs.map(b => {
+  box.innerHTML = brs.map((b, idx) => {
     const isPre = presetBid === b.id;
     const reqInfo = b.req ? evalFusionBranchReq(b.req) : null;
     const bondBadge = reqInfo
@@ -12758,7 +12762,7 @@ function openFusionBranchModal(fw, forceTier = null) {
     const cardStyle = reqInfo
       ? (reqInfo.met ? 'border-color:#6ef3c5;box-shadow:0 0 14px rgba(110,243,197,0.32);' : 'border-style:dashed;border-color:rgba(255,183,77,0.45);opacity:0.90;')
       : '';
-    return `<div class="card evo-card ${isPre ? 'selected' : ''}" data-bid="${b.id}" style="${cardStyle}"><div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;"><b style="color:${reqInfo && reqInfo.met ? '#6ef3c5' : 'var(--amber)'};font-size:14px;">${b.name}</b>${isPre ? '<span class="tag tag-green">🎯 已预设</span>' : ''}</div>${bondBadge ? `<div style="margin:4px 0 3px;">${bondBadge}</div>` : ''}<div style="font-size:12px;color:#f4e6c8;line-height:1.45;">${b.desc}</div></div>`;
+    return `<div class="card evo-card ${isPre ? 'selected' : ''}" data-bid="${b.id}" style="${cardStyle}"><div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;"><b style="color:${reqInfo && reqInfo.met ? '#6ef3c5' : 'var(--amber)'};font-size:14px;"><span class="lv-key-hint">${idx + 1}</span>${b.name}</b>${isPre ? '<span class="tag tag-green">🎯 已预设</span>' : ''}</div>${bondBadge ? `<div style="margin:4px 0 3px;">${bondBadge}</div>` : ''}<div style="font-size:12px;color:#f4e6c8;line-height:1.45;">${b.desc}</div></div>`;
   }).join('');
   clearLvAutoTimer();
   const pickBranch = (bid, bName) => {
@@ -12772,13 +12776,19 @@ function openFusionBranchModal(fw, forceTier = null) {
     resumeNextPendingModal();
   };
   box.querySelectorAll('.card').forEach(el => {
-    el.onclick = () => pickBranch(el.dataset.bid, el.querySelector('b').textContent);
+    el.onclick = () => {
+      if (isChoiceGuarded(document.getElementById('levelOverlay'))) return;
+      const bObj = brs.find(x => x.id === el.dataset.bid);
+      pickBranch(el.dataset.bid, bObj ? bObj.name : el.dataset.bid);
+    };
   });
   const presetObj = presetBid ? brs.find(x => x.id === presetBid) : null;
   if ((state.settings.autoPickSkill || state.ecoMode || (presetObj && isIdleAutoActive())) && brs.length) {
     const chosen = pickBestFusionBranch(fw, tier, brs) || brs[0];
     if (state.ecoMode) { pickBranch(chosen.id, chosen.name); return; }
-    document.getElementById('levelOverlay').classList.add('show');
+    const _fbOv1 = document.getElementById('levelOverlay');
+    _fbOv1.classList.add('show');
+    armChoiceGuard(_fbOv1);
     const subEl = document.getElementById('lvModalSub');
     const reason = presetObj ? '图鉴预设' : (chosen.req ? '已激活固定组合契约' : '全局偏好(跳过未激活契约)');
     if (subEl) subEl.textContent = `将在 0.45s 后按${reason}自动觉醒【${chosen.name}】`;
@@ -12786,7 +12796,9 @@ function openFusionBranchModal(fw, forceTier = null) {
       if (document.getElementById('levelOverlay').classList.contains('show')) pickBranch(chosen.id, chosen.name);
     }, 450);
   } else {
-    document.getElementById('levelOverlay').classList.add('show');
+    const _fbOv2 = document.getElementById('levelOverlay');
+    _fbOv2.classList.add('show');
+    armChoiceGuard(_fbOv2);
   }
 }
 
@@ -21320,6 +21332,21 @@ function scoreChoiceForAutoPick(c) {
   return sc;
 }
 
+const CHOICE_GUARD_MS = 480;
+function armChoiceGuard(overlayEl, ms = CHOICE_GUARD_MS) {
+  if (!overlayEl) return;
+  if (overlayEl._guardTimer) { clearTimeout(overlayEl._guardTimer); overlayEl._guardTimer = null; }
+  overlayEl._guardUntil = performance.now() + ms;
+  overlayEl.classList.add('choice-guard-locked');
+  overlayEl._guardTimer = setTimeout(() => {
+    overlayEl.classList.remove('choice-guard-locked');
+    overlayEl._guardTimer = null;
+  }, ms);
+}
+function isChoiceGuarded(overlayEl) {
+  return !!(overlayEl && performance.now() < (overlayEl._guardUntil || 0));
+}
+
 function openLevelUpModal() {
   if (typeof OnboardingGuide !== 'undefined') { OnboardingGuide.onEvent('levelup'); OnboardingGuide.hide(); }
   clearLvAutoTimer(); playSfx('levelup');
@@ -21370,15 +21397,16 @@ function openLevelUpModal() {
       ? `自动挂机将在 0.45s 后按${presetId === autoChosen.id ? '图鉴预设' : '全局偏好'}选择【${autoChosen.name}】`
       : '彻底改变武器机制与标签联动（三选一深度质变，可在图鉴预设）';
     badgeEl.textContent = '三选一质变'; box.className = 'grid-3';
-    box.innerHTML = branches.map(br => `
+    box.innerHTML = branches.map((br, idx) => `
       <div class="card evo-card" data-br="${br.id}" style="${presetId === br.id ? 'border-color:#6ef3c5;box-shadow:0 0 12px rgba(110, 243, 197,0.28);' : ''}">
-        <div style="font-size:15px;font-weight:800;color:var(--amber);">${br.name}${presetId === br.id ? ' <span class="tag tag-green">🎯预设</span>' : ''}</div>
+        <div style="font-size:15px;font-weight:800;color:var(--amber);"><span class="lv-key-hint">${idx + 1}</span>${br.name}${presetId === br.id ? ' <span class="tag tag-green">🎯预设</span>' : ''}</div>
         <div class="wfx-wrap wfx-sm" data-wfx-kind="weapon" data-wfx-id="${evoReady.id}" data-wfx-mode="live"><canvas></canvas><span class="wfx-badge">3s 预览</span></div>
         <div class="tag-row">${[...cfg.tags, ...br.addTags].map(t => `<span class="tag tag-amber">${t}</span>`).join('')}</div>
         <div class="card-desc-clamp" style="font-size:12px;color:#f4e6c8;line-height:1.45;" title="${br.desc}">${br.desc}</div>
       </div>`).join('');
     if (typeof WeaponPreviewEngine !== 'undefined') WeaponPreviewEngine.mountIn(box);
     const applyEvo = (brId, isAuto = false) => {
+      if (!isAuto && isChoiceGuarded(document.getElementById('levelOverlay'))) return;
       clearLvAutoTimer();
       evoReady.lv++;
       if (isLv9) evoReady.evo9 = brId; else if (isLv6) evoReady.evo6 = brId; else evoReady.evo3 = brId;
@@ -21499,13 +21527,13 @@ function openLevelUpModal() {
 
     box.innerHTML = choices.map((c, idx) => c.type === 'relic' ? `
       <div class="card relic-card" data-idx="${idx}">
-        <div style="font-size:14px;font-weight:800;color:#ff5964;">★ ${c.title}</div>
+        <div style="font-size:14px;font-weight:800;color:#ff5964;"><span class="lv-key-hint">${idx + 1}</span>★ ${c.title}</div>
         <div class="tag-row"><span class="tag tag-red">高风险秘宝</span></div>
         <div style="font-size:11.5px;color:#ff9aa8;line-height:1.4;">⚠ 代价：${c.risk}</div>
         <div style="font-size:11.5px;color:#6ef3c5;line-height:1.4;">✦ 回报：${c.reward}</div>
       </div>` : `
       <div class="card${(((c.type === 'new_w' || c.type === 'up_w') && planWSet.has(c.id)) || (c.type === 'passive' && planPSet.has(c.obj.id))) ? ' lv-card-prio' : ''}" data-idx="${idx}">
-        <div class="lv-card-head"><div class="lv-card-title" style="color:${c.color};">${c.title}</div>${((c.type === 'new_w' || c.type === 'up_w') && banWSet.has(c.id)) || (c.type === 'passive' && banPSet.has(c.obj.id)) ? '<span class="tag tag-red">黑名单</span>' : (((c.type === 'new_w' || c.type === 'up_w') && planWSet.has(c.id)) || (c.type === 'passive' && planPSet.has(c.obj.id)) ? '<span class="tag tag-green">⚡优先</span>' : '')}</div>
+        <div class="lv-card-head"><div class="lv-card-title" style="color:${c.color};"><span class="lv-key-hint">${idx + 1}</span>${c.title}</div>${((c.type === 'new_w' || c.type === 'up_w') && banWSet.has(c.id)) || (c.type === 'passive' && banPSet.has(c.obj.id)) ? '<span class="tag tag-red">黑名单</span>' : (((c.type === 'new_w' || c.type === 'up_w') && planWSet.has(c.id)) || (c.type === 'passive' && planPSet.has(c.obj.id)) ? '<span class="tag tag-green">⚡优先</span>' : '')}</div>
         <div class="tag-row">${c.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
         ${(c.type === 'new_w' || c.type === 'up_w') ? `<div class="wfx-wrap wfx-sm" data-wfx-kind="weapon" data-wfx-id="${c.id}" data-wfx-mode="live"><canvas></canvas><span class="wfx-badge">3s 预览</span></div>` : (c.type === 'combo_up' ? `<div class="wfx-wrap wfx-sm wfx-combo" data-wfx-kind="combo" data-wfx-id="${c.cid}" data-wfx-mode="live"><canvas></canvas><span class="wfx-badge">神器 3s</span></div>` : '')}
         <div class="card-desc-clamp" style="font-size:12px;color:#c7d9f2;line-height:1.45;" title="${c.desc}">${c.desc}</div>
@@ -21516,6 +21544,7 @@ function openLevelUpModal() {
         </div>
       </div>`).join('');
     const pickChoiceAt = (idx, isAuto = false) => {
+      if (!isAuto && isChoiceGuarded(document.getElementById('levelOverlay'))) return;
       clearLvAutoTimer();
       const c = choices[idx];
       if (!c) return;
@@ -21608,7 +21637,9 @@ function openLevelUpModal() {
       }
     }
   }
-  document.getElementById('levelOverlay').classList.add('show');
+  const _lvOv = document.getElementById('levelOverlay');
+  _lvOv.classList.add('show');
+  armChoiceGuard(_lvOv);
 }
 
 function resumeNextPendingModal() {
@@ -21686,15 +21717,20 @@ function openRelicSelectModal() {
   const box = document.getElementById('relicChoices');
   box.innerHTML = picks.map((r, i) => `
     <div class="card relic-card" data-ridx="${i}">
-      <div style="font-size:15px;font-weight:800;color:#ff5964;">★ ${r.name}${bannedR.has(r.id) ? ' <span class="tag tag-red">黑名单</span>' : ''}</div>
+      <div style="font-size:15px;font-weight:800;color:#ff5964;"><span class="lv-key-hint">${i + 1}</span>★ ${r.name}${bannedR.has(r.id) ? ' <span class="tag tag-red">黑名单</span>' : ''}</div>
       <div class="tag-row"><span class="tag tag-red">高风险秘宝</span></div>
       <div style="font-size:12px;color:#ff9aa8;line-height:1.45;">⚠ 代价：${r.risk}</div>
       <div style="font-size:12px;color:#6ef3c5;line-height:1.45;">✦ 回报：${r.reward}</div>
     </div>`).join('');
   box.querySelectorAll('.card').forEach(el => {
-    el.onclick = () => applyRelicChoice(picks[+el.dataset.ridx], false);
+    el.onclick = () => {
+      if (isChoiceGuarded(document.getElementById('relicOverlay'))) return;
+      applyRelicChoice(picks[+el.dataset.ridx], false);
+    };
   });
-  document.getElementById('relicOverlay').classList.add('show');
+  const _relOv = document.getElementById('relicOverlay');
+  _relOv.classList.add('show');
+  armChoiceGuard(_relOv);
   if (relicMode !== 'off' && picks.length) {
     const safePicks = picks.filter(r => !bannedR.has(r.id));
     const scoreRelic = (r) => {
@@ -25752,6 +25788,19 @@ window.addEventListener('keydown', e => {
   if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
   state.input.keys[e.code] = true;
   const _anyOvOpen = !!document.querySelector('.overlay.show, #lootModal.show');
+  if (!e.repeat && (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3')) {
+    const _lvOv = document.getElementById('levelOverlay');
+    const _relOv = document.getElementById('relicOverlay');
+    const _choiceOv = _lvOv?.classList.contains('show') ? _lvOv : (_relOv?.classList.contains('show') ? _relOv : null);
+    if (_choiceOv) {
+      e.preventDefault();
+      if (isChoiceGuarded(_choiceOv)) return;
+      const _cards = _choiceOv.querySelectorAll('#lvChoices > .card, #relicChoices > .card');
+      const _idx = Number(e.code.slice(-1)) - 1;
+      if (_cards[_idx]) _cards[_idx].click();
+      return;
+    }
+  }
   if (e.code === 'Space' || e.code === 'ShiftLeft') { if (!_anyOvOpen && state.mode === 'play') { e.preventDefault(); triggerDash(); } }
   else if (e.code === 'KeyV' && state.mode === 'play' && !_anyOvOpen) cycleView();
   else if (e.code === 'KeyF' && state.mode === 'play' && !_anyOvOpen) cycleSpeed();
