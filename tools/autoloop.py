@@ -72,6 +72,12 @@ def build_prompt(gid, g, lane):
 3. 只修这个根因，最小 diff；修完用同一场景复验（截图/控制台/测试）。
 4. 提交并 push 到 lane/{lane}；回报 commit、改动文件、前后评分、证据。
 
+硬约束（违反即视为失败）：
+- 25 分钟内收尾；单轮 diff ≤ 120 行；只修一个根因，禁止顺手重构。
+- 维护模式：**禁止新增系统/面板/区块**；优先删重复与死代码；非必要不得让本游戏入口文件净增超过 60 行。
+- 美术：角色显示一律用 4K 立绘（战斗 `<img src=u.sprite>`、角色页默认 portrait）；**禁止用程序化火柴人 SVG 替换角色**；SVG 只允许用于图标/特效。
+- 改动必须能证明让 QUALITY.md 八维中至少一维 +1 分（附证据），否则不要提交。
+
 请把本轮评分写成一行：`SCORE: 启动=.. 手感=.. 反馈=.. 难度=.. 构筑=.. 视觉=.. 音效=.. 稳定=..`
 {fb}
 
@@ -219,6 +225,16 @@ def run_round(lane, gid, g, args, round_no):
         if last_tip and git("merge-base", "--is-ancestor", last_tip, f"origin/lane/{lane}").returncode != 0:
             out.update({"ok": False, "stage": "stale_base_reject", "last_tip": last_tip[:12]})
             return out
+    stat = git("diff", "--numstat", f"origin/main...origin/lane/{lane}")
+    adds = dels = 0
+    for line in (stat.stdout or "").splitlines():
+        parts = line.split("	")
+        if len(parts) >= 2 and parts[0].isdigit() and parts[1].isdigit():
+            adds += int(parts[0]); dels += int(parts[1])
+    out["diff_adds"], out["diff_dels"] = adds, dels
+    if adds + dels > 220 or adds - dels > 80:
+        out.update({"ok": False, "stage": "over_budget", "detail": f"+{adds}/-{dels}"})
+        return out
     if lane == "b":
         blob = git("show", f"origin/lane/{lane}:chibi-dungeon/index.html")
         body = blob.stdout or ""
