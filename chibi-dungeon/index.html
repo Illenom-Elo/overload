@@ -4189,8 +4189,13 @@
   // [Hoisted HWM_KEY / SAVE_SALT / computeSaveSig above loadSave()]
   let _persistTimer = null;
   let _saveDirty = false;
+  let _hamletRenderRev = 1;
+  let _hamletActiveSecId = null;
+  const _hamletTabRenderedRev = Object.create(null);
+  function invalidateHamletTabs() { _hamletRenderRev++; }
   function persist(soft) {
     _saveDirty = true;
+    _hamletRenderRev++;
     if (soft) {
       if (_persistTimer) return;
       _persistTimer = setTimeout(() => { _persistTimer = null; persist(false); }, 1200);
@@ -4349,13 +4354,9 @@
     persist();
     applyLanguageUI();
     if (!document.getElementById('hamletView').classList.contains('hidden')) {
+      invalidateHamletTabs();
       updateHamletHud();
-      renderStagecoach();
-      renderBlacksmith();
-      if (typeof renderGuild === 'function') renderGuild();
-      if (typeof renderTavern === 'function') renderTavern();
-      if (typeof renderSanitarium === 'function') renderSanitarium();
-      renderExpeditionSelect();
+      switchHamletTab(_hamletActiveSecId || 'secStagecoach');
     } else if (!document.getElementById('equipScreenView').classList.contains('hidden')) {
       renderEquipScreen();
     } else {
@@ -5505,6 +5506,7 @@
     document.getElementById('dungeonView').classList.add('hidden');
     document.getElementById('hamletView').classList.remove('hidden');
     document.getElementById('tabResumeDungeon').classList.toggle('hidden', !G.exp);
+    invalidateHamletTabs();
     updateHamletHud();
     switchHamletTab(subTab || 'secStagecoach');
   }
@@ -5536,21 +5538,30 @@
   }
 
   function switchHamletTab(secId) {
-    ['secStagecoach', 'secBlacksmith', 'secGuild', 'secTavern', 'secSanitarium', 'secExpedition'].forEach(id => {
-      const el = document.getElementById(id); if (el) el.classList.add('hidden');
-    });
-    ['tabStagecoach', 'tabBlacksmith', 'tabGuild', 'tabTavern', 'tabSanitarium', 'tabExpedition'].forEach(id => {
-      const el = document.getElementById(id); if (el) el.classList.remove('active');
-    });
-    const sec = document.getElementById(secId); if (sec) sec.classList.remove('hidden');
     const map = { secStagecoach: 'tabStagecoach', secBlacksmith: 'tabBlacksmith', secGuild: 'tabGuild', secTavern: 'tabTavern', secSanitarium: 'tabSanitarium', secExpedition: 'tabExpedition' };
-    if (map[secId] && document.getElementById(map[secId])) document.getElementById(map[secId]).classList.add('active');
+    if (!map[secId]) return;
+    if (_hamletActiveSecId === secId && _hamletTabRenderedRev[secId] === _hamletRenderRev) return;
+    if (_hamletActiveSecId && _hamletActiveSecId !== secId) {
+      const prevSec = document.getElementById(_hamletActiveSecId); if (prevSec) prevSec.classList.add('hidden');
+      const prevTab = document.getElementById(map[_hamletActiveSecId]); if (prevTab) prevTab.classList.remove('active');
+    } else if (!_hamletActiveSecId) {
+      Object.keys(map).forEach(id => {
+        if (id === secId) return;
+        const el = document.getElementById(id); if (el) el.classList.add('hidden');
+        const tb = document.getElementById(map[id]); if (tb) tb.classList.remove('active');
+      });
+    }
+    const sec = document.getElementById(secId); if (sec) sec.classList.remove('hidden');
+    const tab = document.getElementById(map[secId]); if (tab) tab.classList.add('active');
+    _hamletActiveSecId = secId;
+    if (_hamletTabRenderedRev[secId] === _hamletRenderRev) return;
     if (secId === 'secStagecoach') renderStagecoach();
-    if (secId === 'secBlacksmith') renderBlacksmith();
-    if (secId === 'secGuild') renderGuild();
-    if (secId === 'secTavern') renderTavern();
-    if (secId === 'secSanitarium') renderSanitarium();
-    if (secId === 'secExpedition') renderExpeditionSelect();
+    else if (secId === 'secBlacksmith') renderBlacksmith();
+    else if (secId === 'secGuild') renderGuild();
+    else if (secId === 'secTavern') renderTavern();
+    else if (secId === 'secSanitarium') renderSanitarium();
+    else if (secId === 'secExpedition') renderExpeditionSelect();
+    _hamletTabRenderedRev[secId] = _hamletRenderRev;
   }
 
   function renderGuild() {
@@ -5940,6 +5951,12 @@
     document.getElementById('hudTorches').textContent = G.torches;
     document.getElementById('hudVaultCount').textContent = G.vault.length;
     const dock = document.getElementById('partyDock');
+    const dockSig = (G.lang || 'zh') + '|' + (G.partyUids || []).map((uid, i) => {
+      const h = uid ? G.roster.find(x => x.uid === uid) : null;
+      return h ? `${i}:${h.uid}:${h.zh_name}:${h.sprite}:${(h.prefRanks || []).join(',')}` : `${i}:-`;
+    }).join('|');
+    if (dock.dataset.dockSig === dockSig) return;
+    dock.dataset.dockSig = dockSig;
     let html = '';
     for (let rank = 4; rank >= 1; rank--) {
       const uid = G.partyUids[rank - 1];
