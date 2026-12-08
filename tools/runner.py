@@ -154,6 +154,7 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="run everything but do not push")
     ap.add_argument("--keep-worktree", action="store_true", help="keep temp worktree for inspection")
     ap.add_argument("--out", default="", help="artifact dir (default ~/.dsh/overload-loop/runs/<game>-<ts>)")
+    ap.add_argument("--hint", default="", help="failure hint from the previous round")
     ap.add_argument("--url", default="", help="persistent Gemini task conversation URL for this lane")
     ap.add_argument("--ticket", default="", help="backlog ticket id to run")
     ap.add_argument("--next", action="store_true", help="pick next pending backlog ticket")
@@ -259,6 +260,9 @@ def main() -> int:
             else:
                 with open(args.prompt_file, encoding="utf-8") as f:
                     user_prompt = f.read().strip()
+            if args.hint:
+                user_prompt += ("\n\n【上一拍失败原因（请务必修正）】\n" + args.hint[:600] +
+                                "\n请基于 BASE 重新读取文件后生成全新的完整补丁，不要复用旧补丁。")
             prompt = user_prompt + f"""
 
 【仓库约束（宿主机强制）】

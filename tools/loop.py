@@ -106,11 +106,14 @@ def run_loop(args, logp) -> int:
     url = json.load(open(lane_state, encoding="utf-8"))["url"]
 
     fails = 0
+    hint = ""
     for n in range(1, args.max_rounds + 1):
         refresh_origin(ROOT)
         cmd = [sys.executable, "-X", "utf8", os.path.join(HERE, "runner.py"),
                "--game", args.game, "--url", url, "--next",
                "--base", "origin/staging", "--timeout", str(args.timeout)]
+        if hint:
+            cmd += ["--hint", hint]
         cmd.append("--dry-run")  # lane push is best-effort; integrate consumes verified SHA directly
         r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=args.timeout + 300)
         out = last_json(r.stdout)
@@ -121,12 +124,14 @@ def run_loop(args, logp) -> int:
         sha = out.get("verified_sha", "")
         if not ok or not sha:
             fails += 1
+            hint = (out.get("message") or "")[:600]
             if fails >= 2:
                 log(logp, {"stage": "circuit_break", "fails": fails})
                 return 1
             time.sleep(args.interval)
             continue
         fails = 0
+        hint = ""
         if args.dry_run:
             time.sleep(args.interval)
             continue
