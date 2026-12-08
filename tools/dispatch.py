@@ -74,7 +74,8 @@ def extract_patch(text: str) -> str:
     lines = text.replace("\r\n", "\n").split("\n")
     start = None
     for i, ln in enumerate(lines):
-        if DIFF_START.match(ln):
+        m = re.match(r"diff --git a/(\S+) b/(\S+)", ln)
+        if m and m.group(1) == m.group(2) and "`" not in ln:
             start = i
             break
     if start is None:
@@ -262,7 +263,7 @@ def main() -> int:
             log("permission dialog present before send -> clicked 不允许, aborting")
             return 7
 
-        before = model_response_count(page)
+        before = page.evaluate("() => document.body.innerText.length + ':' + document.body.innerText.slice(-4000).length")
 
         box = page.locator(".ql-editor").first
         if not box.count():
@@ -286,7 +287,8 @@ def main() -> int:
                 denied = True
                 log("permission dialog detected -> clicked 不允许 and aborting")
                 break
-            got_new = model_response_count(page) > before
+            sig = page.evaluate("() => document.body.innerText.length + ':' + document.body.innerText.slice(-4000).length")
+            got_new = sig != before
             saw_new = saw_new or got_new
             # never fall back to the whole page: stale patches from earlier turns
             # must not be mistaken for this round's answer
