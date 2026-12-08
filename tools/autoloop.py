@@ -177,6 +177,10 @@ def run_round(lane, gid, g, args, round_no):
         f.write(build_prompt(gid, g, lane))
 
     sender = os.path.join(ROOT, "tools", "gemini_task.py")
+    approver = os.path.join(ROOT, "tools", "approve_agent.py")
+    subprocess.Popen([PY, "-X", "utf8", approver, "--seconds", str(args.timeout + 600)],
+                     cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
     sent = sh([PY, "-X", "utf8", sender, "--port", str(g.get("lanePort", 9223)), "--fresh",
                "--prompt-file", prompt_path, "--timeout", str(args.timeout)], cwd=ROOT, timeout=args.timeout + 120)
     with open(os.path.join(run_dir, "send.log"), "w", encoding="utf-8") as f:
@@ -283,16 +287,25 @@ def main():
 
     os.makedirs(RUNS, exist_ok=True)
     run_lock = os.path.join(RUNS, f"run-{args.lane}.lock")
-    if os.path.exists(run_lock):
+    lock_fd = None
+    for _ in range(2):
         try:
-            if time.time() - os.path.getmtime(run_lock) < 2400:
+            lock_fd = os.open(run_lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            break
+        except FileExistsError:
+            try:
+                if time.time() - os.path.getmtime(run_lock) < 2400:
+                    print(json.dumps({"lane": args.lane, "skipped": "another_round_running"}))
+                    return
+                os.unlink(run_lock)
+            except Exception:
                 print(json.dumps({"lane": args.lane, "skipped": "another_round_running"}))
                 return
-            os.unlink(run_lock)
-        except Exception:
-            pass
-    with open(run_lock, "w") as f:
-        f.write(str(os.getpid()))
+    if lock_fd is None:
+        print(json.dumps({"lane": args.lane, "skipped": "lock_unavailable"}))
+        return
+    os.write(lock_fd, str(os.getpid()).encode())
+    os.close(lock_fd)
     try:
         n = 0
         while n < args.rounds:
