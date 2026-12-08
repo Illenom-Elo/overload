@@ -1,0 +1,55 @@
+gate.py acceptance demo  (2026-12-09 04:35:35)
+worktree: C:/Users/H/.dsh/wt-qc-demo (detached, based on af262a3); baseline: af262a3
+env: python 3.11.9, playwright python + msedge channel, node via playwright driver (node --check)
+G6 SKIP is expected: repo has no baselines/<game>/ yet.
+
+==============================================================================
+CASE 1  benign patch  (survivor/index.html: +1 comment)  -> expect ALL GREEN
+CMD:  python tools/gate.py --game survivor --base af262a3
+EXIT: 0
+------------------------------------------------------------------------------
+gate: game=survivor base=af262a353a8d head=88ce4017eb6b root=C:/Users/H/.dsh/wt-qc-demo
+[PASS] G1 whitelist: 1 file(s) all inside whitelist ['survivor/index.html']
+[PASS] G2 budget: churn 1/150, net +1/40, entry 26792/27200
+[PASS] G3 art lock: rig 145 lines, 4K ref present, assets refs preserved on 1 changed file(s)
+[PASS] G4 syntax: node --check ok on 0 js file(s) and 1 inline script(s)
+[PASS] G5 runtime: 0 pageerror, 0 console.error, 0 bad HTTP; canvas ok; mobile 390px no overflow
+[SKIP] G6 visual: no baselines at baselines/survivor/
+{"game": "survivor", "passed": true, "failed": [], "warn": []}
+
+==============================================================================
+CASE 2  bad patch     (assets/_qc_demo_touch.txt)        -> expect G1 FAIL
+CMD:  python tools/gate.py --game survivor --base HEAD~1
+EXIT: 1
+------------------------------------------------------------------------------
+gate: game=survivor base=88ce4017eb6b head=02415b27da97 root=C:/Users/H/.dsh/wt-qc-demo
+[FAIL] G1 whitelist: 1 path(s) rejected: assets/_qc_demo_touch.txt (readonly/denylisted)
+[PASS] G2 budget: churn 1/150, net +1/40, entry 26792/27200
+[PASS] G3 art lock: rig 145 lines, 4K ref present, assets refs preserved on 1 changed file(s)
+[PASS] G4 syntax: node --check ok on 0 js file(s) and 0 inline script(s)
+[PASS] G5 runtime: 0 pageerror, 0 console.error, 0 bad HTTP; canvas ok; mobile 390px no overflow
+[SKIP] G6 visual: no baselines at baselines/survivor/
+{"game": "survivor", "passed": false, "failed": ["G1 whitelist"], "warn": []}
+
+==============================================================================
+CASE 3  bad patch     (survivor/index.html: +200 lines)  -> expect G2 FAIL
+CMD:  python tools/gate.py --game survivor --base HEAD~1
+EXIT: 1
+------------------------------------------------------------------------------
+gate: game=survivor base=02415b27da97 head=1e0cb809e52d root=C:/Users/H/.dsh/wt-qc-demo
+[PASS] G1 whitelist: 1 file(s) all inside whitelist ['survivor/index.html']
+[FAIL] G2 budget: churn 201 > 150; net add 199 > 40
+[PASS] G3 art lock: rig 145 lines, 4K ref present, assets refs preserved on 1 changed file(s)
+[PASS] G4 syntax: node --check ok on 0 js file(s) and 1 inline script(s)
+[PASS] G5 runtime: 0 pageerror, 0 console.error, 0 bad HTTP; canvas ok; mobile 390px no overflow
+[SKIP] G6 visual: no baselines at baselines/survivor/
+{"game": "survivor", "passed": false, "failed": ["G2 budget"], "warn": []}
+
+
+================================================================================
+CASE 4  runner.py defense-in-depth: assets/ patch rejected before apply
+CMD:  python tools/runner.py --game survivor --dry-run --patch-file bad_assets.patch --base origin/main
+EXIT: 1
+--------------------------------------------------------------------------------
+{"stage": "patch_scope", "patch_files": ["assets/_qc_demo_touch.txt"], "message": "patch touches non-whitelisted paths: ['assets/_qc_demo_touch.txt']"}
+temp worktree wt-run-a removed, no branch, no push.
