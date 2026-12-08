@@ -5521,6 +5521,24 @@
         if (combat) {
           combat.reactionsByKey = DD_RX_BY_KEY;
           combat.modSettings = getModSettings();
+          if (Array.isArray(combat.turnQueue)) {
+            while (combat.turnQueue.length) {
+              const _tok = combat.turnQueue[0];
+              const _u = (combat.heroes || []).find(x => x.uid === _tok.uid) || (combat.enemies || []).find(x => x.uid === _tok.uid);
+              if (!_u || _u.dead || _u.isCorpse) combat.turnQueue.shift();
+              else break;
+            }
+          }
+          const _resumedHero = (combat.turnQueue && combat.turnQueue.length)
+            ? (combat.heroes || []).find(x => !x.dead && x.uid === combat.turnQueue[0].uid)
+            : null;
+          if (_resumedHero) {
+            combat.currentTurn = combat.turnQueue[0];
+            inspectHeroUid = _resumedHero.uid;
+          } else if (Array.isArray(combat.heroes) && !combat.heroes.some(x => x.uid === inspectHeroUid)) {
+            const _aliveH = combat.heroes.find(x => !x.dead) || combat.heroes[0];
+            if (_aliveH) inspectHeroUid = _aliveH.uid;
+          }
           selectedSkillId = null;
           armedAoeSkillId = null;
           showBanner(isEn() ? '⚔️ Resumed active battle!' : '⚔️ 已恢复中断中的战斗！');
@@ -9159,7 +9177,7 @@
     };
     const row = document.getElementById('hudSkillRow');
     row.innerHTML = h.skills.map(sk => {
-      const cd = (h.cooldowns && h.cooldowns[sk.id]) || 0;
+      const cd = Math.max(0, Math.floor(Number((h.cooldowns && h.cooldowns[sk.id]) || 0)) || 0);
       const inRank = !combat || DDCombat.unitCoversAnyRank(h, sk.fromRanks);
       const usable = canAct && inRank && cd <= 0 && hasValidTarget(sk);
       const isSup = sk.type === 'heal' || sk.type === 'buff' || sk.targetScope === 'self' || sk.targetScope === 'ally' || sk.targetScope === 'all_allies';
@@ -9168,7 +9186,7 @@
       const cdBadge = cd > 0
         ? `<span class="sk-cd-badge" data-cd="${cd}" title="${isEn() ? `Cooldown: ${cd}T left` : `冷却中：剩余 ${cd} 回合`}">${isEn() ? `${cd}T` : `${cd}回合`}</span>`
         : ((canAct && !inRank) ? `<span class="sk-cd-badge is-rank">${isEn() ? 'Rank' : '站位'}</span>` : (sk.cooldown ? `<span style="position:absolute;top:2px;right:3px;font-size:8.5px;background:#3a2f63;color:#c9bdf2;padding:0 3px;border-radius:4px;">${sk.cooldown}T</span>` : ''));
-      const isSel = selectedSkillId === sk.id || armedAoeSkillId === sk.id;
+      const isSel = cd <= 0 && (selectedSkillId === sk.id || armedAoeSkillId === sk.id);
       return `<button class="dd-skill-btn ${isSel ? 'selected' : ''} ${usable ? '' : 'is-unusable'} ${cd > 0 ? 'on-cd' : ''}" style="position:relative" data-sk="${sk.id}" data-usable="${usable ? '1' : '0'}" data-cd="${cd}">
         ${cdBadge}
         <div class="sk-ico">${ico}</div>
@@ -9195,7 +9213,7 @@
       btn.onmouseenter = () => { if (sk) descEl.innerHTML = `<span><b style="color:var(--gold-hi)">${sk.name}</b>: ${sk.desc}</span>`; };
       btn.onclick = () => {
         if (!sk) return;
-        const cd = (h.cooldowns && h.cooldowns[sk.id]) || 0;
+        const cd = Math.max(0, Math.floor(Number((h.cooldowns && h.cooldowns[sk.id]) || 0)) || 0);
         const inRank = !combat || DDCombat.unitCoversAnyRank(h, sk.fromRanks);
         const hasTarget = hasValidTarget(sk);
         if (btn.dataset.usable !== '1') {
