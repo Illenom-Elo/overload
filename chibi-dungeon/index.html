@@ -7803,7 +7803,7 @@
         renderDungeonAll();
         return;
       }
-      executeSingleStepAnimated(null, () => {
+      if (autoMode) { selectedSkillId = null; armedAoeSkillId = null; } executeSingleStepAnimated(null, () => {
         if (combat && combat.status === 'ongoing') scheduleSafe(() => runUntilHeroTurnAnimated(), Math.round(110 / speedMult));
       });
       return;
@@ -9601,7 +9601,7 @@
     autoMode = !autoMode;
     const _atb = document.getElementById('btnAutoToggle'); _atb.textContent = autoMode ? T().autoOn : T().autoOff; _atb.classList.toggle('active', autoMode);
     if (autoMode) {
-      if (combat && combat.status === 'ongoing') runUntilHeroTurnAnimated();
+      selectedSkillId = null; armedAoeSkillId = null; if (combat && combat.status === 'ongoing') { if (animBusy) scheduleAutoExploreStep(); else runUntilHeroTurnAnimated(); }
       else scheduleAutoExploreStep();
     } else if (autoExploreTimer) {
       clearTimeout(autoExploreTimer); autoExploreTimer = null;
