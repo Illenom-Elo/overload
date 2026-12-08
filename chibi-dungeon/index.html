@@ -472,7 +472,7 @@
     position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
     z-index: 25; display: flex; align-items: center; gap: 6px; max-width: 96%; overflow-x: auto;
     background: rgba(26, 20, 48, 0.92); border: 2px solid #1d1636;
-    padding: 4px 10px; border-radius: 999px; box-shadow: 0 3px 0 #140f24;
+    padding: 4px 10px; border-radius: 999px; box-shadow: 0 3px 0 #140f24; contain: layout style;
   }
   .ctile {
     width: 30px; height: 24px; border: 2px solid #65579c; background: #2c244f; flex-shrink: 0;
@@ -590,7 +590,7 @@
   #dungeonMapWrap {
     flex: 1; background: radial-gradient(circle at 50% 50%, #302759 0%, #191430 100%);
     border: 2.5px solid #140f24; border-radius: 12px; overflow: hidden;
-    display: flex; align-items: center; justify-content: center; min-height: 92px;
+    display: flex; align-items: center; justify-content: center; min-height: 92px; contain: layout style;
   }
   #dungeonMapSvg { width: 100%; height: 100%; }
   .map-controls-row { display: flex; gap: 5px; margin-top: 5px; flex-shrink: 0; }
@@ -9279,15 +9279,25 @@
 
   function renderHudCenterPanel() {
     const exp = G.exp; if (!exp) return;
-    document.getElementById('cPaneSupplies').innerHTML = SUPPLY_DEFS.map(s => {
-      const cnt = exp.supplies[s.id] || 0;
-      return `<div class="supply-item ${cnt <= 0 ? 'empty' : ''}" data-sup="${s.id}" title="${isEn() ? s.descEn : s.descZh}">
-        <span class="s-cnt">${cnt}</span><span class="s-ico">${s.icon}</span><span class="s-nm">${isEn() ? s.en : s.zh}</span><span class="s-desc">${isEn() ? s.descEn : s.descZh}</span>
-      </div>`;
-    }).join('');
-    document.getElementById('cPaneSupplies').querySelectorAll('[data-sup]').forEach(el => { el.onclick = () => useSupply(el.dataset.sup); });
-    document.getElementById('cPaneLoot').innerHTML = [`<div>🪙 <b style="color:var(--gold-hi)">+${exp.lootGold}G</b></div>`]
-      .concat(exp.lootItems.map(id => { const it = DD_EQUIP_BY_ID[id]; return it ? `<div>🎁 <b>${escapeHtml(it.name)}</b> (${escapeHtml(it.setZh || '')})</div>` : ''; })).join('');
+    const supEl = document.getElementById('cPaneSupplies');
+    const supSig = (isEn() ? '1' : '0') + '|' + SUPPLY_DEFS.map(s => exp.supplies[s.id] || 0).join(',');
+    if (supEl.dataset.supSig !== supSig) {
+      supEl.dataset.supSig = supSig;
+      supEl.innerHTML = SUPPLY_DEFS.map(s => {
+        const cnt = exp.supplies[s.id] || 0;
+        return `<div class="supply-item ${cnt <= 0 ? 'empty' : ''}" data-sup="${s.id}" title="${isEn() ? s.descEn : s.descZh}">
+          <span class="s-cnt">${cnt}</span><span class="s-ico">${s.icon}</span><span class="s-nm">${isEn() ? s.en : s.zh}</span><span class="s-desc">${isEn() ? s.descEn : s.descZh}</span>
+        </div>`;
+      }).join('');
+      supEl.querySelectorAll('[data-sup]').forEach(el => { el.onclick = () => useSupply(el.dataset.sup); });
+    }
+    const lootEl = document.getElementById('cPaneLoot');
+    const lootSig = `${exp.lootGold}|${exp.lootItems.length}:${exp.lootItems[exp.lootItems.length - 1] || ''}`;
+    if (lootEl.dataset.lootSig !== lootSig) {
+      lootEl.dataset.lootSig = lootSig;
+      lootEl.innerHTML = [`<div>🪙 <b style="color:var(--gold-hi)">+${exp.lootGold}G</b></div>`]
+        .concat(exp.lootItems.map(id => { const it = DD_EQUIP_BY_ID[id]; return it ? `<div>🎁 <b>${escapeHtml(it.name)}</b> (${escapeHtml(it.setZh || '')})</div>` : ''; })).join('');
+    }
     const logEl = document.getElementById('cPaneLog');
     const logSig = exp.log.length + ':' + (exp.log[exp.log.length - 1] || '');
     if (logEl.dataset.logSig === logSig) return;
@@ -9788,8 +9798,10 @@
       }
       return;
     }
-    if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') walkForward();
-    else if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') walkBackward();
+    if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight' || e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') {
+      const goFwd = (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight');
+      if (!window._ddWalkRaf) window._ddWalkRaf = requestAnimationFrame(() => { window._ddWalkRaf = 0; goFwd ? walkForward() : walkBackward(); });
+    }
     else if (e.key === 't' || e.key === 'T') useSupply('torch');
     else if (e.key === ' ') {
       e.preventDefault();
