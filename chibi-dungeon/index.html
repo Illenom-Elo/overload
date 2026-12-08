@@ -5217,12 +5217,19 @@
             if (!curEq) return `<div style="font-size:10px;color:#7ef5b8;">✨ 对比 ${DD_SLOT_BY_ID[cmpSlot]?.zh || ''}：空槽可直接穿戴${setHint}</div>`;
             const effCur = getEffectiveItemStats(curEq, hero.enhanceMap);
             const keys = Array.from(new Set([...Object.keys(effNew), ...Object.keys(effCur)]));
+            const LOWER_IS_BETTER = { stressTakenPct: 1, critTakenPct: 1, rxSelfStress: 1, actSelfHpPct: 1 };
             const diffs = keys.map(k => {
-              const d = (effNew[k] || 0) - (effCur[k] || 0);
+              const rawNew = effNew[k], rawCur = effCur[k];
+              if (typeof rawNew === 'boolean' || typeof rawCur === 'boolean') return '';
+              const nv = (rawNew == null || rawNew === '') ? 0 : Number(rawNew);
+              const cv = (rawCur == null || rawCur === '') ? 0 : Number(rawCur);
+              if (!Number.isFinite(nv) || !Number.isFinite(cv)) return '';
+              const d = Math.round((nv - cv) * 100) / 100;
               if (!d) return '';
-              const isGood = k === 'stressTakenPct' ? d < 0 : d > 0;
+              const isGood = LOWER_IS_BETTER[k] ? d < 0 : d > 0;
               const col = isGood ? '#7ef5b8' : '#ff8a8a';
-              return `<span style="color:${col}">${STAT_ZH[k] || k}${d > 0 ? '▲+' + d : '▼' + d}</span>`;
+              const arrow = d > 0 ? '▲+' + d : '▼-' + Math.abs(d);
+              return `<span style="color:${col}">${STAT_ZH[k] || k}${arrow}</span>`;
             }).filter(Boolean);
             return (diffs.length ? `<div style="font-size:10px;color:#c2b8e0;">对比已穿(${DD_SLOT_BY_ID[cmpSlot]?.zh})：${diffs.join(' · ')}${setHint}</div>` : `<div style="font-size:10px;color:#9d94bd;">对比已穿：属性持平${setHint}</div>`);
           })()}
