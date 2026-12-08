@@ -327,14 +327,28 @@
   }
 
   .target-arrow {
-    position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
-    font-size: 20px; font-weight: 900; pointer-events: none;
+    position: absolute; top: -36px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    font-size: 16px; font-weight: 900; pointer-events: none; z-index: 30;
     animation: arrowHop 0.6s infinite alternate ease-in-out;
     text-shadow: 0 2px 4px #140f24;
   }
   .target-arrow.enemy { color: #ff7090; }
   .target-arrow.ally { color: #52e09d; }
-  @keyframes arrowHop { 0% { transform: translateX(-50%) translateY(0); } 100% { transform: translateX(-50%) translateY(6px); } }
+  .target-preview-pill {
+    font-size: 10px; font-weight: 800; line-height: 1.25; white-space: nowrap;
+    padding: 2px 6px; border-radius: 999px; letter-spacing: 0.2px;
+    background: rgba(20, 14, 38, 0.94); border: 1.5px solid #ff7090; color: #fff4f7;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65); text-shadow: none;
+  }
+  .target-arrow.ally .target-preview-pill { border-color: #52e09d; color: #dffef0; }
+  .target-preview-pill.is-lethal {
+    background: linear-gradient(180deg, #6b152a 0%, #3d0b19 100%);
+    border-color: #ffd43b; color: #ffe787;
+    box-shadow: 0 0 10px rgba(255, 212, 59, 0.55);
+  }
+  .target-arrow-caret { line-height: 0.9; font-size: 15px; }
+  @keyframes arrowHop { 0% { transform: translateX(-50%) translateY(0); } 100% { transform: translateX(-50%) translateY(5px); } }
 
   .unit-sprite-wrap {
     position: relative; width: 100%; display: flex; justify-content: center; align-items: flex-end;
@@ -413,11 +427,33 @@
   .dd-unit.hero-unit .unit-sprite {
     filter: brightness(0.94) contrast(1.05);
   }
-  .unit-bars { width: 92%; max-width: 132px; margin-top: 2px; display: flex; flex-direction: column; gap: 2px; align-items: center; }
+  .unit-bars { width: 92%; max-width: 136px; margin-top: 2px; display: flex; flex-direction: column; gap: 2px; align-items: center; }
+  .u-name-row {
+    width: 100%; display: flex; align-items: center; justify-content: center; gap: 3px; min-width: 0;
+  }
+  .u-turn-pip {
+    flex: 0 0 auto; font-size: 9px; font-weight: 900; line-height: 1; padding: 1px 3px; border-radius: 4px;
+    text-shadow: none;
+  }
+  .u-turn-pip.is-acting { background: #f5b83d; color: #1b1230; box-shadow: 0 0 6px rgba(245,184,61,0.75); }
+  .u-turn-pip.is-pending { background: rgba(245,184,61,0.22); color: #ffd970; border: 1px solid rgba(245,184,61,0.65); }
+  .u-turn-pip.is-done { color: #7e73a3; opacity: 0.72; }
   .u-name-tag {
-    font-size: 10.5px; font-weight: 800; color: #fff;
+    font-size: 10.5px; font-weight: 800; color: #fff; min-width: 0;
     text-shadow: -1.5px -1.5px 0 #1a1333, 1.5px -1.5px 0 #1a1333, -1.5px 1.5px 0 #1a1333, 1.5px 1.5px 0 #1a1333;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%;
+  }
+  .u-hp-readout {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 4px;
+    font-size: 9.5px; font-weight: 800; line-height: 1.1; color: #f5efff; padding: 0 2px;
+    text-shadow: 0 1px 2px #140f24;
+  }
+  .u-hp-readout.is-low { color: #ff8aa4; }
+  .u-hp-readout.is-ddoor { color: #ff6b81; }
+  .u-hp-readout.is-corpse { color: #bfb6d9; }
+  .u-prot-tag {
+    font-size: 8.5px; font-weight: 800; color: #b9dcff; background: rgba(45, 76, 128, 0.72);
+    border: 1px solid rgba(122, 184, 255, 0.55); border-radius: 4px; padding: 0 3px; white-space: nowrap;
   }
   .dd-hp-bar {
     width: 100%; height: 8px; background: #1d1536; border: 1.5px solid #140f24;
@@ -1230,6 +1266,9 @@
     .torch-top { white-space: nowrap !important; font-size: 11px !important; }
     #narrationBanner { top: 82px !important; max-width: 92vw !important; font-size: 12px !important; padding: 4px 14px !important; }
     .u-name-tag { display: none; }
+    .u-hp-readout { font-size: 8.5px; justify-content: center; }
+    .u-prot-tag { display: none; }
+    .target-preview-pill { font-size: 8px; padding: 1px 4px; white-space: normal; text-align: center; line-height: 1.15; max-width: 56px; }
     .map-controls-row .q-btn { min-height: 38px !important; }
     .camp-skill-grid { grid-template-columns: 1fr !important; }
   }
@@ -8463,8 +8502,79 @@
     const enemyEl = document.getElementById('enemyFormation');
     const activeActor = (combat && combat.status === 'ongoing' && combat.turnQueue.length)
       ? combat.heroes.find(h => h.uid === combat.turnQueue[0].uid) : null;
-    const selSkill = (activeActor && selectedSkillId) ? activeActor.skills.find(s => s.id === selectedSkillId) : null;
+    const _activeSkId = selectedSkillId || armedAoeSkillId;
+    const selSkill = (activeActor && _activeSkId) ? activeActor.skills.find(s => s.id === _activeSkId) : null;
+    const isEnemyInSkillScope = (u, sk) => {
+      if (!u || u.dead || !sk) return false;
+      const sc = sk.targetScope || 'single';
+      if (sc === 'all') return true;
+      if (sc === 'front2') return DDCombat.unitCoversAnyRank(u, sk.targetRanks) || DDCombat.unitCoversAnyRank(u, [1, 2]);
+      if (sc === 'back2') return DDCombat.unitCoversAnyRank(u, sk.targetRanks) || DDCombat.unitCoversAnyRank(u, [3, 4]);
+      return DDCombat.unitCoversAnyRank(u, sk.targetRanks);
+    };
     const isSupSel = selSkill && (selSkill.type === 'heal' || selSkill.type === 'buff' || selSkill.targetScope === 'ally' || selSkill.targetScope === 'all_allies' || selSkill.targetScope === 'self');
+
+    function buildTurnPipHtml(u) {
+      if (!combat || combat.status !== 'ongoing' || u.dead || u.isCorpse) return '';
+      if (activeActor && activeActor.uid === u.uid) {
+        return `<span class="u-turn-pip is-acting" title="${isEn() ? 'Acting now' : '当前行动中'}">▶</span>`;
+      }
+      const pending = combat.turnQueue.filter(t => t.uid === u.uid).length;
+      if (pending > 0) {
+        const lbl = pending > 1 ? `◆×${pending}` : '◆';
+        return `<span class="u-turn-pip is-pending" title="${isEn() ? `Pending actions this round: ${pending}` : `本回合待行动（剩余 ${pending} 次）`}">${lbl}</span>`;
+      }
+      return `<span class="u-turn-pip is-done" title="${isEn() ? 'Already acted this round' : '本回合已行动'}">◇</span>`;
+    }
+
+    function buildHpMetaHtml(u, isHero, mh) {
+      const curHp = Math.max(0, Math.round(u.hp || 0));
+      const maxHp = Math.max(1, Math.round(mh || 1));
+      if (u.isCorpse) {
+        return { cls: 'u-hp-readout is-corpse', html: `<span>🦴 ${isEn() ? 'Corpse' : '尸骸'} ${curHp}/${maxHp}</span>` };
+      }
+      if (u.deathsDoor && !u.dead) {
+        return { cls: 'u-hp-readout is-ddoor', html: `<span>☠ ${isEn() ? "Death's Door" : '濒死'} ${curHp}/${maxHp}</span>` };
+      }
+      const lowCls = curHp / maxHp <= 0.35 ? ' is-low' : '';
+      let protHtml = '';
+      if (!isHero && combat && combat.status === 'ongoing' && window.DDCombat) {
+        const prot = Math.round(DDCombat.getStat(u, 'prot', combat) || 0);
+        if (prot > 0) protHtml = `<span class="u-prot-tag" title="${isEn() ? `PROT ${prot}%` : `护甲减伤 ${prot}%`}">🛡${prot}%</span>`;
+      }
+      return { cls: `u-hp-readout${lowCls}`, html: `<span>${curHp}/${maxHp}</span>${protHtml}` };
+    }
+
+    function buildTargetArrowHtml(u, isEnTarget, isAlTarget) {
+      if (!isEnTarget && !isAlTarget) return '';
+      const arrowCls = isEnTarget ? 'target-arrow enemy' : 'target-arrow ally';
+      if (isAlTarget) {
+        let tag = isEn() ? 'Support' : '辅助';
+        const effs = (selSkill && selSkill.effects) || [];
+        if ((selSkill && selSkill.type === 'heal') || effs.some(e => e.type === 'heal')) tag = isEn() ? '💚 Heal' : '💚 治疗';
+        else if (effs.some(e => e.type === 'stressHeal')) tag = isEn() ? '🎵 Calm' : '🎵 减压';
+        else if (effs.some(e => e.type === 'guard')) tag = isEn() ? '🛡 Guard' : '🛡 守护';
+        return `<div class="${arrowCls}"><span class="target-preview-pill">${tag}</span><span class="target-arrow-caret">▼</span></div>`;
+      }
+      if (!activeActor || !selSkill || !window.DDCombat) {
+        return `<div class="${arrowCls}"><span class="target-arrow-caret">▼</span></div>`;
+      }
+      const acc = (selSkill.acc || 85) + (DDCombat.getStat(activeActor, 'acc', combat) || 0);
+      const dodge = u.isCorpse ? 0 : (DDCombat.getStat(u, 'dodge', combat) || 0);
+      const hitPct = Math.max(5, Math.min(95, Math.round(acc - dodge)));
+      if ((selSkill.dmgMax || 0) > 0) {
+        const dmgMul = 1 + (DDCombat.getStat(activeActor, 'dmgPct', combat) || 0) / 100;
+        const pierce = Boolean(selSkill.armorPierce || (activeActor.eqBonus && activeActor.eqBonus.armorPierce));
+        const prot = pierce ? 0 : (DDCombat.getStat(u, 'prot', combat) || 0);
+        const minD = Math.max(1, Math.round((selSkill.dmgMin || 0) * dmgMul * (1 - prot / 100)));
+        const maxD = Math.max(1, Math.round((selSkill.dmgMax || 0) * dmgMul * (1 - prot / 100)));
+        const curHp = Math.max(0, Math.round(u.hp || 0));
+        const lethal = minD >= curHp ? (isEn() ? ' 💀KILL' : ' 💀必杀') : (maxD >= curHp ? (isEn() ? ' ⚡KILL?' : ' ⚡可斩杀') : '');
+        const pillCls = lethal ? 'target-preview-pill is-lethal' : 'target-preview-pill';
+        return `<div class="${arrowCls}"><span class="${pillCls}">${hitPct}% · ${minD}-${maxD}${lethal}</span><span class="target-arrow-caret">▼</span></div>`;
+      }
+      return `<div class="${arrowCls}"><span class="target-preview-pill">${hitPct}% · ${isEn() ? 'Control' : '控制'}</span><span class="target-arrow-caret">▼</span></div>`;
+    }
 
     function unitHtml(u, isHero) {
       const mh = isHero ? (u.maxHp || getHeroMaxHp(u)) : (u.maxHp || (u.stats && u.stats.maxHp) || 40);
@@ -8493,10 +8603,10 @@
 
       let arrow = '';
       if (combat && combat.status === 'ongoing' && selSkill) {
-        if (!isSupSel && !isHero && !u.dead && DDCombat.unitCoversAnyRank(u, selSkill.targetRanks)) {
-          cls += ' targetable'; arrow = '<div class="target-arrow enemy">▼</div>';
+        if (!isSupSel && !isHero && !u.dead && isEnemyInSkillScope(u, selSkill)) {
+          cls += ' targetable'; arrow = buildTargetArrowHtml(u, true, false);
         } else if (isSupSel && isHero && !u.dead && (selSkill.targetScope !== 'self' || (activeActor && u.uid === activeActor.uid))) {
-          cls += ' ally-targetable'; arrow = '<div class="target-arrow ally">▼</div>';
+          cls += ' ally-targetable'; arrow = buildTargetArrowHtml(u, false, true);
         }
       }
       let stressHtml = '';
@@ -8533,8 +8643,9 @@
           </div>
           <div class="unit-pedestal"></div>
           <div class="unit-bars">
-            <div class="u-name-tag">${escapeHtml(u.zh_name)}</div>
+            <div class="u-name-row">${buildTurnPipHtml(u)}<div class="u-name-tag">${escapeHtml(u.zh_name)}</div></div>
             <div class="dd-hp-bar"><div class="dd-hp-trail" style="width:${hpPct}%"></div><div class="dd-hp-fill" style="width:${hpPct}%"></div></div>
+            ${(() => { const hm = buildHpMetaHtml(u, isHero, mh); return `<div class="${hm.cls}">${hm.html}</div>`; })()}
             ${stressHtml}
           </div>
           ${(!isHero && Array.isArray(u.affixes) && u.affixes.length && window.DDCombat && DDCombat.DD_ENEMY_AFFIXES) ? `<div class="enemy-affix-row">${u.affixes.map(aid => { const af = DDCombat.DD_ENEMY_AFFIXES[aid]; return af ? `<span class="enemy-affix-badge" title="${escapeHtml(af.desc)}">${af.icon}${escapeHtml(isEn() ? af.en : af.zh)}</span>` : ''; }).join('')}</div>` : ''}
@@ -8572,17 +8683,34 @@
         el.classList.toggle('boss-phase2', Boolean(u.tier === 'boss' && (u.phase || 1) >= 2));
         el.classList.toggle('selected-inspect', Boolean(isHeroSide && inspectHeroUid === u.uid));
         const inOngoing = Boolean(combat && combat.status === 'ongoing' && selSkill);
-        const isEnTarget = Boolean(inOngoing && !isSupSel && !isHeroSide && !u.dead && DDCombat.unitCoversAnyRank(u, selSkill.targetRanks));
+        const isEnTarget = Boolean(inOngoing && !isSupSel && !isHeroSide && !u.dead && isEnemyInSkillScope(u, selSkill));
         const isAlTarget = Boolean(inOngoing && isSupSel && isHeroSide && !u.dead && (selSkill.targetScope !== 'self' || (activeActor && u.uid === activeActor.uid)));
         el.classList.toggle('targetable', isEnTarget);
         el.classList.toggle('ally-targetable', isAlTarget);
         const existingArrow = el.querySelector('.target-arrow');
         if (isEnTarget || isAlTarget) {
-          const arrowCls = isEnTarget ? 'target-arrow enemy' : 'target-arrow ally';
-          if (!existingArrow) el.insertAdjacentHTML('afterbegin', `<div class="${arrowCls}">▼</div>`);
-          else { existingArrow.className = arrowCls; existingArrow.textContent = '▼'; }
+          const nextArrowHtml = buildTargetArrowHtml(u, isEnTarget, isAlTarget);
+          if (existingArrow) existingArrow.outerHTML = nextArrowHtml;
+          else el.insertAdjacentHTML('afterbegin', nextArrowHtml);
         } else if (existingArrow) {
           existingArrow.remove();
+        }
+        const nameRow = el.querySelector('.u-name-row');
+        if (nameRow) {
+          const oldPip = nameRow.querySelector('.u-turn-pip');
+          const nextPip = buildTurnPipHtml(u);
+          if (nextPip) {
+            if (oldPip) oldPip.outerHTML = nextPip;
+            else nameRow.insertAdjacentHTML('afterbegin', nextPip);
+          } else if (oldPip) {
+            oldPip.remove();
+          }
+        }
+        const hpMetaEl = el.querySelector('.u-hp-readout');
+        if (hpMetaEl) {
+          const hm = buildHpMetaHtml(u, isHeroSide, mh);
+          hpMetaEl.className = hm.cls;
+          hpMetaEl.innerHTML = hm.html;
         }
         if (isHeroSide) {
           const pipsEl = el.querySelector('.dd-stress-pips');
