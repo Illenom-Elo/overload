@@ -25596,9 +25596,14 @@ window.addEventListener('blur', () => {
 canvas.addEventListener('mousemove', e => { state.input.mouseX = e.clientX; state.input.mouseY = e.clientY; });
 
 canvas.addEventListener('touchstart', e => {
-  if (state.mode !== 'play') return;
+  if (state.mode !== 'play' || state.input.joy.active) return;
+  const primary = (e.touches && e.touches.length) ? e.touches[0] : (e.changedTouches && e.changedTouches[0]);
+  if (!primary || primary.clientX >= W * 0.68) return;
   for (const t of e.changedTouches) {
-    if (!state.input.joy.active && t.clientX < W * 0.68) state.input.joy = { active: true, id: t.identifier, sx: t.clientX, sy: t.clientY, dx: 0, dy: 0 };
+    if (t.identifier === primary.identifier) {
+      state.input.joy = { active: true, id: t.identifier, sx: t.clientX, sy: t.clientY, dx: 0, dy: 0 };
+      break;
+    }
   }
 }, { passive: true });
 canvas.addEventListener('touchmove', e => {
@@ -25608,12 +25613,21 @@ canvas.addEventListener('touchmove', e => {
       const rx = t.clientX - state.input.joy.sx, ry = t.clientY - state.input.joy.sy, d = Math.hypot(rx, ry), maxR = 46;
       state.input.joy.dx = d > 4 ? (rx / Math.max(d, maxR)) : 0;
       state.input.joy.dy = d > 4 ? (ry / Math.max(d, maxR)) : 0;
+      break;
     }
   }
 }, { passive: true });
-const endTouch = e => { for (const t of e.changedTouches) if (t.identifier === state.input.joy.id) state.input.joy.active = false; };
-canvas.addEventListener('touchend', endTouch);
-canvas.addEventListener('touchcancel', endTouch);
+const endTouch = e => {
+  if (!state.input.joy.active) return;
+  for (const t of e.changedTouches) {
+    if (t.identifier === state.input.joy.id) {
+      state.input.joy.active = false; state.input.joy.id = null; state.input.joy.dx = 0; state.input.joy.dy = 0;
+      break;
+    }
+  }
+};
+window.addEventListener('touchend', endTouch, { passive: true });
+window.addEventListener('touchcancel', endTouch, { passive: true });
 
 function cycleSpeed() {
   const spds = [1, 1.5, 2, 3, 4];
@@ -25995,7 +26009,7 @@ document.getElementById('btnCloseChallenge').addEventListener('click', () => {
   }
 });
 document.getElementById('btnDash').addEventListener('click', triggerDash);
-document.getElementById('btnDash').addEventListener('touchstart', e => { e.preventDefault(); triggerDash(); });
+document.getElementById('btnDash').addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); triggerDash(); });
 document.getElementById('btnPause').addEventListener('click', togglePause);
 document.getElementById('btnResume').addEventListener('click', togglePause);
 window._arUiState = window._arUiState || { tab: 'presets', q: '', setFlt: 'all', wepCat: 'all', pasCat: 'all', relCat: 'all', onlySel: false };
