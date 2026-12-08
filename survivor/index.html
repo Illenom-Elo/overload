@@ -19794,6 +19794,7 @@ function gameLoop(ts) {
         else state.mode = 'play';
       }
     }
+    if (state.mode === 'play' && document.getElementById('pauseOverlay')?.classList.contains('show')) state.mode = 'paused';
     if (state.mode !== 'play' && state.input && state.input.joy) state.input.joy.active = false;
     if (state.mode === 'play') {
       state._autoSaveCd = (state._autoSaveCd || 20) - rawDt;
@@ -25559,7 +25560,11 @@ window.addEventListener('keydown', e => {
   } else if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
 });
 window.addEventListener('keyup', e => { state.input.keys[e.code] = false; });
-window.addEventListener('blur', () => { state.input.keys = {}; });
+window.addEventListener('blur', () => {
+  state.input.keys = {};
+  if (state.input.joy) state.input.joy.active = false;
+  if (state.mode === 'play' && !state.ecoMode) togglePause();
+});
 canvas.addEventListener('mousemove', e => { state.input.mouseX = e.clientX; state.input.mouseY = e.clientY; });
 
 canvas.addEventListener('touchstart', e => {
@@ -25803,10 +25808,13 @@ function cycleView() {
 function togglePause() {
   if (state.mode === 'play') {
     state.mode = 'paused';
+    if (state.input) { state.input.keys = {}; if (state.input.joy) state.input.joy.active = false; }
     renderPauseBuildPanel();
     document.getElementById('pauseOverlay').classList.add('show');
   } else if (state.mode === 'paused') {
     state.mode = 'play';
+    state.lastTs = performance.now();
+    state._justResumedFromHidden = true;
     document.getElementById('pauseOverlay').classList.remove('show');
   }
 }
@@ -25833,6 +25841,7 @@ window.addEventListener('pagehide', saveRunState);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     state._hiddenAt = Date.now();
+    if (state.mode === 'play' && !state.ecoMode) togglePause();
     saveRunState();
   } else {
     const _awayMs = state._hiddenAt ? (Date.now() - state._hiddenAt) : 0;
