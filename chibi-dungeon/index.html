@@ -1560,6 +1560,7 @@
     background: radial-gradient(circle, #332a5e, #120e24); border: 1.5px solid #594e87; padding: 2px;
   }
   .pd-slot-ico.placeholder { opacity: 0.58; filter: saturate(0.8); }
+  .eq-dur-warn { position: absolute; top: 2px; left: 2px; z-index: 6; font-size: 10px; line-height: 1; padding: 1px 3px; border-radius: 5px; background: rgba(217,38,68,0.94); color: #fff4b8; border: 1px solid #ffd166; pointer-events: none; box-shadow: 0 1px 4px rgba(0,0,0,0.65); }
   .pd-slot-info { flex: 1; min-width: 0; }
   .pd-slot-label { font-size: 10px; font-weight: 800; color: var(--gold-hi); letter-spacing: 0.3px; }
   .pd-slot-name { font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1607,6 +1608,7 @@
     display: flex; flex-direction: column; gap: 6px;
     box-shadow: 0 3px 10px rgba(6,4,16,0.45);
     transition: border-color .14s, transform .12s;
+    content-visibility: auto; contain-intrinsic-size: auto 172px; contain: layout style paint;
   }
   .eq-item-card:hover { border-color: var(--gold); transform: translateY(-1px); }
   .eq-item-card.r-common { border-color: #5b537f; }
@@ -4975,7 +4977,7 @@
             <div class="pd-slot-sub">${it ? (it.isCrafted ? `${it.isClassRelic ? '<span class="eq-class-relic-badge">👑圣物</span>' : '<span class="eq-crafted-badge">Q版镇锻</span>'} ${traitTag}${it.setZh || ''}` : `<span class="eq-drop-badge">怪物掉落</span> 无套装`) : (sid === 'acc_c' && typeof DD_CLASS_RELIC_BY_HERO !== 'undefined' && DD_CLASS_RELIC_BY_HERO[hero.id] ? `👑 ${DD_CLASS_RELIC_BY_HERO[hero.id].zh}圣物位` : sl.hint)}</div>
           </div>
           ${it ? `<button class="pd-unequip" data-pd-unequip="${sid}" title="卸下">✕</button>` : ''}
-          ${(it && it.isCrafted && enh > 0) ? `<span class="pd-slot-enh">+${enh}</span>` : ''}
+          ${(it && it.isCrafted && enh > 0) ? `<span class="pd-slot-enh">+${enh}</span>` : ''}${typeof renderLowDurabilityBadge === 'function' ? renderLowDurabilityBadge(it) : ''}
         </div>`;
     }
     document.getElementById('pdLeftSlots').innerHTML = leftIds.map(renderSlotBox).join('');
@@ -5171,7 +5173,9 @@
     });
     document.getElementById('eqVaultCountLabel').textContent = `筛选 ${filtered.length} / 仓库 ${G.vault.length} 件`;
 
-    document.getElementById('eqVaultGrid').innerHTML = filtered.slice(0, 200).map(({ idx, it }) => {
+    const eqGrid = document.getElementById('eqVaultGrid');
+    const vaultSig = `${hero.id}|${eqSelectedSlotId || ''}|${JSON.stringify(hero.equipment)}|${JSON.stringify(hero.enhanceMap || {})}|${filtered.map(({ idx, it }) => `${idx}:${it.id}:${it.enhanceLv || 0}:${it.durability ?? ''}`).join(',')}`;
+    const renderVaultCard = ({ idx, it }) => {
       const restrictedOut = Boolean(it.heroRestrict && it.heroRestrict !== hero.id);
       let btnsHtml = '';
       if (restrictedOut) {
@@ -5188,7 +5192,7 @@
       return `
         <div class="eq-item-card r-${it.rarity || 'common'}">
           <div style="display:flex;gap:9px;align-items:center;">
-            <img src="${it.icon}" class="eq-icon" alt="${escapeHtml(it.name)}">
+            <div style="position:relative;flex-shrink:0;"><img src="${it.icon}" class="eq-icon" loading="lazy" decoding="async" alt="${escapeHtml(it.name)}">${typeof renderLowDurabilityBadge === 'function' ? renderLowDurabilityBadge(it) : ''}</div>
             <div style="min-width:0;flex:1">
               <div style="font-size:12px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(it.name)}</div>
               <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px;">
@@ -5237,25 +5241,16 @@
           })()}
           <div class="eq-equip-btns">${btnsHtml}</div>
         </div>`;
-    }).join('') || `<div class="sub" style="padding:16px;color:#c2b8e0">${isEn() ? 'No matching gear in vault. Visit the Blacksmith Workbench to forge or explore dungeons for drops!' : '该部位暂无库存装备，可前往「铁匠铺工坊」定向锻造或进入地牢讨伐掉落！'}</div>`;
-
-    document.getElementById('eqVaultGrid').querySelectorAll('[data-wear]').forEach(btn => {
-      btn.onclick = () => {
-        const [vIdx, sid] = btn.dataset.wear.split(':');
-        equipItemIntoSlot(hero, Number(vIdx), sid);
-      };
-    });
-    /* btnForgeCraft moved to #secBlacksmith */
-    document.getElementById('eqVaultGrid').querySelectorAll('[data-salvage]').forEach(btn => {
-      btn.onclick = () => {
-        const idx = Number(btn.dataset.salvage);
-        const it = DD_EQUIP_BY_ID[G.vault[idx]];
-        if (it && (it.rarity === 'mythic' || it.rarity === 'legendary' || (it.enhanceLv || 0) > 0)) {
-          openConfirmModal('♻️ 确认分解高阶装备', `确定要分解【${it.name}】(${it.rarityZh}${(it.enhanceLv || 0) > 0 ? ' +' + it.enhanceLv : ''}) 吗？分解后无法撤销。`, () => salvageVaultItem(idx));
-        } else {
-          salvageVaultItem(idx);
-        }
-      };
+    };
+    const emptyVaultHtml = `<div class="sub" style="padding:16px;color:#c2b8e0">${isEn() ? 'No matching gear in vault. Visit the Blacksmith Workbench to forge or explore dungeons for drops!' : '该部位暂无库存装备，可前往「铁匠铺工坊」定向锻造或进入地牢讨伐掉落！'}</div>`;
+    renderChunkedVaultGrid(eqGrid, vaultSig, filtered, renderVaultCard, emptyVaultHtml, (wearVal) => {
+      const [vIdx, sid] = wearVal.split(':');
+      equipItemIntoSlot(hero, Number(vIdx), sid);
+    }, (idx) => {
+      const it = DD_EQUIP_BY_ID[G.vault[idx]];
+      if (it && (it.rarity === 'mythic' || it.rarity === 'legendary' || (it.enhanceLv || 0) > 0)) {
+        openConfirmModal('♻️ 确认分解高阶装备', `确定要分解【${it.name}】(${it.rarityZh}${(it.enhanceLv || 0) > 0 ? ' +' + it.enhanceLv : ''}) 吗？分解后无法撤销。`, () => salvageVaultItem(idx));
+      } else salvageVaultItem(idx);
     });
   }
 
@@ -6486,7 +6481,7 @@
       const enh = (it && it.isCrafted) ? Math.min(5, Math.max(0, Number(it.enhanceLv != null ? it.enhanceLv : (hero.enhanceMap[it.id] || 0)))) : 0;
       const phIcon = (typeof getHeroSlotPlaceholder === 'function') ? getHeroSlotPlaceholder(hero.id, sid) : resolveSlotIcon(sl.icon);
       return `<button type="button" class="bs-slot-card ${sid === selSlotId ? 'active' : ''}" data-bs-slot="${sid}">
-        <img src="${it ? it.icon : phIcon}" class="${it ? '' : 'placeholder'}" alt="${sl.zh}">
+        <div style="position:relative;flex-shrink:0;"><img src="${it ? it.icon : phIcon}" class="${it ? '' : 'placeholder'}" alt="${sl.zh}">${typeof renderLowDurabilityBadge === 'function' ? renderLowDurabilityBadge(it) : ''}</div>
         <div style="min-width:0;flex:1;">
           <div style="font-size:11px;font-weight:900;color:${sid === selSlotId ? '#fef08a' : '#e4dcf7'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sl.zh}${enh > 0 ? ` +${enh}` : ''}</div>
           <div style="font-size:10px;color:${it ? '#c4b5fd' : '#8e84b2'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it ? escapeHtml(it.name) : '（空槽位）'}</div>
@@ -6705,7 +6700,7 @@
     document.getElementById('vaultGrid').innerHTML = items.slice(0, 80).map(({ idx, it }) => `
       <div class="story-card">
         <div class="card-head">
-          <img src="${escapeHtml(it.icon || '')}" class="eq-ico" alt="${escapeHtml(it.name)}">
+          <img src="${escapeHtml(it.icon || '')}" class="eq-ico" loading="lazy" decoding="async" alt="${escapeHtml(it.name)}">
           <div style="min-width:0">
             <div style="font-size:12.5px;font-weight:800">${escapeHtml(it.name)}</div>
             <span class="q-tag qt-${escapeHtml(it.rarity)}">${escapeHtml(it.rarityZh)}</span> <span class="c-sub">${escapeHtml(it.slotZh || (DD_SLOT_BY_ID[it.slot] && DD_SLOT_BY_ID[it.slot].zh) || '')} · ${it.isCrafted ? escapeHtml(it.setZh || '城镇套装') : (it.infusedSetZh ? ('🔮注灵·' + escapeHtml(it.infusedSetZh)) : '怪物掉落·无套装')}</span>
@@ -7451,7 +7446,7 @@
 
   function executeSingleStepAnimated(manualDecision, doneCb) {
     if (!combat || combat.status !== 'ongoing' || animBusy) { if (doneCb) doneCb(); return; }
-    animBusy = true;
+    animBusy = true; if (window._ddWalkRaf) { cancelAnimationFrame(window._ddWalkRaf); window._ddWalkRaf = 0; }
     if (window._animWatchdog) { clearTimeout(window._animWatchdog); window._animWatchdog = null; }
     window._animWatchdog = scheduleSafe(() => {
       if (!animBusy) return;
@@ -7588,7 +7583,10 @@
     };
 
     const isMoveAct = Boolean(res && res.decision && res.decision.action === 'move');
-    if (actor && !res.skipped && isMoveAct) {
+    if (res && (res.fleeFailed || res.fled)) {
+      if (actor) spawnCastTag(actor.uid, res.fled ? (isEn() ? 'Escaped!' : '逃跑成功！') : (isEn() ? 'Flee Failed!' : '逃跑失败！'), false);
+      showBanner(res.fled ? (isEn() ? '🏃 Escaped from battle!' : '🏃 成功脱离战斗！') : (isEn() ? `🚫 Flee failed! Turn consumed (R${combat.round}).` : `🚫 逃跑失败！已消耗本回合（R${combat.round}）`), !res.fled);
+    } else if (actor && !res.skipped && isMoveAct) {
       const delta = res.decision.delta || -1;
       const isFwd = (actor.side === 'hero' ? delta < 0 : delta < 0);
       appliedActCls = actor.side === 'enemy'
@@ -8188,7 +8186,7 @@
       combat._goldSummary = { delta: _lostGold > 0 ? -_lostGold : _salvagedGold, loot: _salvagedGold, loss: _lostGold, reasonZh: _lostGold > 0 ? '撤退与修理损耗' : '战利品/修理无损耗', reasonEn: _lostGold > 0 ? 'Retreat & Repair Loss' : 'No Gold Loss' };
       settleExpeditionLoot(0.30, '小队团灭溃逃');
       G.exp = null;
-    }
+    } else if (combat.status === 'fled') { combat = null; setMobileHudCol('hudRightCol'); }
     persist();
   }
 
@@ -8311,7 +8309,7 @@
   }
 
   function useSupply(supId, targetUid) {
-    if (!G.exp || (G.exp.supplies[supId] || 0) <= 0) return;
+    if (!G.exp || animBusy || (combat && combat.status !== 'ongoing') || (G.exp.supplies[supId] || 0) <= 0) return;
     const exp = G.exp;
     const pickUid = targetUid || inspectHeroUid;
     const hero = combat
@@ -8614,6 +8612,8 @@
         <div class="prop-actions"><button class="q-btn q-btn-gold" id="btnCloseVictory">${isBoss ? (isEn() ? '🏰 Return' : '🏰 凯旋回城') : (isEn() ? '➡ Continue' : '➡ 继续探索')}</button></div>
       </div></div>`;
       document.getElementById('btnCloseVictory').onclick = () => {
+        if (animBusy) return;
+        if (window._ddWalkRaf) { cancelAnimationFrame(window._ddWalkRaf); window._ddWalkRaf = 0; }
         if (combat && !combat._settled) handleCombatFinished();
         if (isBoss) { G.exp = null; combat = null; persist(); showHamlet('secStagecoach'); }
         else { combat = null; setMobileHudCol('hudRightCol'); renderDungeonAll(); }
@@ -9190,7 +9190,7 @@
       const it = id ? DD_EQUIP_BY_ID[id] : null;
       const elv = it && it.isCrafted ? (enhMap[id] || it.enhanceLv || 0) : 0;
       const eCls = elv > 0 ? ` enh-${Math.min(5, elv)}` : '';
-      return it ? `<img src="${it.icon}" class="hud-gear-mini${eCls}" title="${escapeHtml(it.name)}${elv > 0 ? ' +' + elv : ''}">` : `<div class="hud-gear-mini"></div>`;
+      const dWarn = (typeof renderLowDurabilityBadge === 'function') ? renderLowDurabilityBadge(it) : ''; return it ? (dWarn ? `<span style="position:relative;display:inline-flex;"><img src="${it.icon}" class="hud-gear-mini${eCls}" title="${escapeHtml(it.name)}${elv > 0 ? ' +' + elv : ''}">${dWarn}</span>` : `<img src="${it.icon}" class="hud-gear-mini${eCls}" title="${escapeHtml(it.name)}${elv > 0 ? ' +' + elv : ''}">`) : `<div class="hud-gear-mini"></div>`;
     }).join('');
 
     const canAct = Boolean(activeActor && activeActor.uid === h.uid && combat.status === 'ongoing' && !animBusy);
@@ -9223,7 +9223,8 @@
       </button>`;
     }).join('') + `
       <button class="dd-util-btn" id="btnHudMoveFwd" ${canAct ? '' : 'disabled'}><span>➡</span><span>${t.moveFwd}</span></button>
-      <button class="dd-util-btn" id="btnHudMoveBack" ${canAct ? '' : 'disabled'}><span>⬅</span><span>${t.moveBack}</span></button>`;
+      <button class="dd-util-btn" id="btnHudMoveBack" ${canAct ? '' : 'disabled'}><span>⬅</span><span>${t.moveBack}</span></button>
+      <button class="dd-util-btn" id="btnHudFlee" ${canAct ? '' : 'disabled'}><span>🏃</span><span>${isEn() ? 'Flee' : '逃跑'}</span></button>`;
 
     const descEl = document.getElementById('hudSkillDesc');
     if (armedAoeSkillId) {
@@ -9275,9 +9276,10 @@
         }
       };
     });
-    const mf = document.getElementById('btnHudMoveFwd'), mb = document.getElementById('btnHudMoveBack');
+    const mf = document.getElementById('btnHudMoveFwd'), mb = document.getElementById('btnHudMoveBack'), fl = document.getElementById('btnHudFlee');
     if (mf) mf.onclick = () => { if (canAct) executeSingleStepAnimated({ action: 'move', delta: -1 }, () => runUntilHeroTurnAnimated()); };
     if (mb) mb.onclick = () => { if (canAct) executeSingleStepAnimated({ action: 'move', delta: 1 }, () => runUntilHeroTurnAnimated()); };
+    if (fl) fl.onclick = () => { if (canAct) executeSingleStepAnimated({ action: 'flee' }, () => runUntilHeroTurnAnimated()); };
   }
 
   function renderHudCenterPanel() {
@@ -9370,7 +9372,7 @@
     svg.setAttribute('viewBox', '0 0 360 150');
     svg.innerHTML = buildDungeonSvgMarkup(map, 360, 150, false);
     svg.querySelectorAll('[data-map-room]').forEach(g => { g.onclick = () => enterCorridorTo(Number(g.getAttribute('data-map-room'))); });
-    const inB = Boolean(combat && combat.status === 'ongoing');
+    const inB = Boolean(combat || animBusy || window._pendingCombatStart);
     document.getElementById('btnWalkBack').disabled = inB;
     document.getElementById('btnWalkFwd').disabled = inB;
     document.getElementById('btnInteractTile').disabled = inB;
@@ -9791,6 +9793,11 @@
       .some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
     if (anyModalOpen) return;
     if (document.getElementById('dungeonView').classList.contains('hidden')) return;
+    const isMoveKey = (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight' || e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'w' || e.key === 'W' || e.key === 's' || e.key === 'S');
+    if (animBusy || window._pendingCombatStart || (combat && combat.status !== 'ongoing')) {
+      if (isMoveKey || e.key === ' ' || e.key === 't' || e.key === 'T') e.preventDefault();
+      return;
+    }
     if (combat && combat.status === 'ongoing') {
       if (e.key >= '1' && e.key <= '5') {
         const btns = document.querySelectorAll('#hudSkillRow [data-sk]');

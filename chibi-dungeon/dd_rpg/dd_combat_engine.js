@@ -2258,6 +2258,17 @@
     } else if (decision.action === 'move') {
       moveUnitInSide(actor.side === 'hero' ? state.heroes : state.enemies, actor, decision.delta || -1);
       logEvent(state, `👣 ${actor.zh_name} 调整了站位（第 ${actor.rank} 位）。`);
+    } else if (decision.action === 'flee') {
+      const hasBoss = state.enemies.some((e) => !e.dead && !e.isCorpse && e.tier === 'boss');
+      const fleeChance = typeof decision.fleeChance === 'number' ? decision.fleeChance : (hasBoss ? 0.55 : 0.72);
+      if (state.rng() < fleeChance) {
+        state.status = 'fled';
+        logEvent(state, `🏃 ${actor.zh_name} 带领小队成功逃离战斗！`);
+        return { done: true, actor, decision, fled: true, state };
+      }
+      state.round += 1;
+      logEvent(state, `🚫 ${actor.zh_name} 逃跑失败！消耗当前回合（第 ${state.round} 回合）。`);
+      return { done: false, actor, decision, fleeFailed: true, state };
     } else if (decision.skill) {
       executeSkill(state, actor, decision.skill, decision.targetUid || null, false, false);
     }
