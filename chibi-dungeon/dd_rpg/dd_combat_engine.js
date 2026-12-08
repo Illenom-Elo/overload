@@ -2017,13 +2017,14 @@
       }
       return { action: 'skill', skill: usable[0] };
     }
-    const pref = enemy.prefRanks && enemy.prefRanks.length ? enemy.prefRanks[0] : 1;
+    const maxEnemyRank = Math.max(1, state.enemies.filter((e) => !e.dead).length);
+    const pref = Math.min(maxEnemyRank, enemy.prefRanks && enemy.prefRanks.length ? enemy.prefRanks[0] : 1);
     if (enemy.rank !== pref) return { action: 'move', delta: enemy.rank > pref ? -1 : 1 };
-    // Already at pref rank but all skills on CD / out of target range: move toward any skill's fromRanks
+    // Already at pref rank but all skills on CD / out of target range: move toward any skill's reachable fromRanks
     const anySk = (enemy.skills || []).find((sk) => (enemy.cooldowns[sk.id] || 0) <= 0 && sk.fromRanks && sk.fromRanks.length);
     if (anySk && !unitCoversAnyRank(enemy, anySk.fromRanks)) {
-      const targetR = anySk.fromRanks[0];
-      return { action: 'move', delta: enemy.rank > targetR ? -1 : 1 };
+      const targetR = Math.min(maxEnemyRank, anySk.fromRanks[0]);
+      if (enemy.rank !== targetR) return { action: 'move', delta: enemy.rank > targetR ? -1 : 1 };
     }
     return { action: 'pass' };
   }
@@ -2033,8 +2034,6 @@
     const livingFoes = state.enemies.filter((e) => !e.dead && !e.isCorpse);
     const usable = (hero.skills || []).filter((sk) => {
       if (!unitCoversAnyRank(hero, sk.fromRanks) || (hero.cooldowns[sk.id] || 0) > 0) return false;
-      const isSup = sk.type === 'heal' || sk.type === 'buff' || sk.targetScope === 'self' || sk.targetScope === 'ally' || sk.targetScope === 'all_allies';
-      if (isSup) return true;
       return resolveTargets(state, hero, sk, null).length > 0;
     });
 
@@ -2176,23 +2175,27 @@
       }
     }
 
-    if (bestDecision) return bestDecision;
+    if (bestDecision && bestDecision.skill && resolveTargets(state, hero, bestDecision.skill, bestDecision.targetUid || null).length > 0) {
+      return bestDecision;
+    }
 
-    // No usable skill from current rank: move directly toward nearest rank that unlocks a skill (no 2<->3 loop)
+    // No usable skill from current rank: move toward nearest reachable rank that unlocks a skill with valid targets
+    const maxHeroRank = Math.max(1, allies.length);
     const rankScores = { 1: 0, 2: 0, 3: 0, 4: 0 };
     (hero.skills || []).forEach((sk) => {
       if ((hero.cooldowns[sk.id] || 0) > 0) return;
-      (sk.fromRanks || []).forEach((r) => { if (rankScores[r] != null) rankScores[r] += 1; });
+      if (resolveTargets(state, hero, sk, null).length === 0) return;
+      (sk.fromRanks || []).forEach((r) => { if (r <= maxHeroRank && rankScores[r] != null) rankScores[r] += 1; });
     });
     let bestRank = hero.rank;
-    let bestRankScore = -1;
-    for (let r = 1; r <= 4; r++) {
-      if (rankScores[r] > bestRankScore || (rankScores[r] === bestRankScore && Math.abs(r - hero.rank) < Math.abs(bestRank - hero.rank))) {
+    let bestRankScore = 0;
+    for (let r = 1; r <= maxHeroRank; r++) {
+      if (rankScores[r] > bestRankScore || (rankScores[r] === bestRankScore && bestRankScore > 0 && Math.abs(r - hero.rank) < Math.abs(bestRank - hero.rank))) {
         bestRankScore = rankScores[r];
         bestRank = r;
       }
     }
-    if (bestRank !== hero.rank) return { action: 'move', delta: bestRank < hero.rank ? -1 : 1 };
+    if (bestRankScore > 0 && bestRank !== hero.rank) return { action: 'move', delta: bestRank < hero.rank ? -1 : 1 };
     return { action: 'pass' };
   }
 
@@ -2249,9 +2252,9 @@
     if (checkVictoryOrDefeat(state)) return { done: true, state };
     if (!startRes.canAct) return { done: false, actor, skipped: true, state };
 
-    const decision = (actor.side === 'hero' && manualHeroDecision)
+    let decision = ((actor.side === 'hero' && manualHeroDecision)
       ? manualHeroDecision
-      : (actor.side === 'hero' ? chooseHeroAutoAction(state, actor) : chooseEnemyAction(state, actor));
+      : (actor.side === 'hero' ? chooseHeroAutoAction(state, actor) : chooseEnemyAction(state, actor))) || { action: 'pass' };
 
     if (decision.action === 'pass') {
       logEvent(state, `⏸️ ${actor.zh_name} 暂缓行动，观察战局。`);
@@ -2270,7 +2273,11 @@
       logEvent(state, `🚫 ${actor.zh_name} 逃跑失败！消耗当前回合（第 ${state.round} 回合）。`);
       return { done: false, actor, decision, fleeFailed: true, state };
     } else if (decision.skill) {
-      executeSkill(state, actor, decision.skill, decision.targetUid || null, false, false);
+      const execRes = executeSkill(state, actor, decision.skill, decision.targetUid || null, false, false);
+      if (!execRes || !execRes.ok) {
+        decision = { action: 'pass', noTarget: true };
+        logEvent(state, `⏸️ ${actor.zh_name} 无合法目标，自动跳过本回合。`);
+      }
     }
 
     checkVictoryOrDefeat(state);
