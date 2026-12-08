@@ -3774,6 +3774,7 @@
     noHeartAttack: false,
     weekScalingEnabled: true,
     realtimeWeeklyEnabled: true,
+    sfxMuted: false,
   };
   const MOD_SETTING_PRESETS = {
     vanilla: Object.assign({}, DEFAULT_MOD_SETTINGS),
@@ -3810,6 +3811,7 @@
       noHeartAttack: typeof src.noHeartAttack === 'boolean' ? src.noHeartAttack : DEFAULT_MOD_SETTINGS.noHeartAttack,
       weekScalingEnabled: typeof src.weekScalingEnabled === 'boolean' ? src.weekScalingEnabled : DEFAULT_MOD_SETTINGS.weekScalingEnabled,
       realtimeWeeklyEnabled: typeof src.realtimeWeeklyEnabled === 'boolean' ? src.realtimeWeeklyEnabled : DEFAULT_MOD_SETTINGS.realtimeWeeklyEnabled,
+      sfxMuted: typeof src.sfxMuted === 'boolean' ? src.sfxMuted : DEFAULT_MOD_SETTINGS.sfxMuted,
     };
   }
   const HWM_KEY = 'overload_dd_hwm_v1';
@@ -4089,6 +4091,7 @@
           <div>${isEn ? '💓 Disable Heart Attack' : '💓 关闭 200 压力心脏骤停'}<small>${isEn ? 'Cap stress at 199 instead of instant collapse' : '压力上限锁在 199，防止满压触发心脏骤停'}</small></div>
           <input type="checkbox" id="setNoHeartAttack" ${ms.noHeartAttack ? 'checked' : ''}>
         </label>
+        <label class="setting-toggle-row"><div>${isEn ? '🔇 Mute Sound Effects' : '🔇 静音提示音效'}<small>${isEn ? 'Silence task & victory completion chime' : '开启后关闭任务/胜利完成短促提示音'}</small></div><input type="checkbox" id="setSfxMuted" ${ms.sfxMuted ? 'checked' : ''}></label>
         <div class="setting-toggle-row">
           <div>${isEn ? '⏩ Default Combat Speed' : '⏩ 默认战斗倍速'}<small>${isEn ? 'Animation & auto-battle pacing' : '全局战斗演出与托管速度'}</small></div>
           <div style="display:flex;gap:4px;">
@@ -4160,7 +4163,7 @@
     bindToggle('setDeathsDoorGrace', 'deathsDoorGrace');
     bindToggle('setNoHeartAttack', 'noHeartAttack');
     bindToggle('setWeekScalingEnabled', 'weekScalingEnabled');
-    bindToggle('setRealtimeWeeklyEnabled', 'realtimeWeeklyEnabled');
+    bindToggle('setRealtimeWeeklyEnabled', 'realtimeWeeklyEnabled'); bindToggle('setSfxMuted', 'sfxMuted');
     body.querySelectorAll('[data-speed]').forEach(btn => {
       btn.onclick = () => {
         G.settings = Object.assign(getModSettings(), { combatSpeed: Number(btn.getAttribute('data-speed')) || 1 });
@@ -7978,7 +7981,7 @@
 
   function settleExpeditionLoot(ratio, reasonLabel) {
     if (!G.exp || G.exp._settled) return;
-    G.exp._settled = true;
+    G.exp._settled = true; if (ratio >= 1 && typeof playTaskCompleteSfx === 'function') playTaskCompleteSfx(getModSettings().sfxMuted);
     const g = Math.round((G.exp.pendingGold || 0) * ratio);
     const o = ratio >= 1 ? (G.exp.pendingOre || 0) : 0;
     const hl = ratio >= 1 ? (G.exp.pendingHeirlooms || 0) : Math.floor((G.exp.pendingHeirlooms || 0) * 0.3);
@@ -8164,7 +8167,7 @@
         combat._goldSummary = { delta: _settledGold, loot: _settledGold, loss: 0, reasonZh: '战利品全额结算', reasonEn: 'Expedition Loot' };
       } else {
         combat._goldSummary = { delta: _battleGoldAdded, loot: _battleGoldAdded, loss: 0, reasonZh: '战利品入袋', reasonEn: 'Battle Loot' };
-        showBanner(isEn() ? `🏆 Victory! +${_battleGoldAdded}G (Battle Loot)` : `🏆 胜利！+${_battleGoldAdded}G（战利品已入袋）`);
+        showBanner(isEn() ? `🏆 Victory! +${_battleGoldAdded}G (Battle Loot)` : `🏆 胜利！+${_battleGoldAdded}G（战利品已入袋）`); if (typeof playTaskCompleteSfx === 'function') playTaskCompleteSfx(getModSettings().sfxMuted);
       }
       if (combat._onWin) {
         combat._onWin();
