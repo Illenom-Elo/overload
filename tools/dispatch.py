@@ -279,6 +279,7 @@ def main() -> int:
         last = ""
         stable = 0
         denied = False
+        deny_count = 0
         saw_new = False
         while time.time() - start < args.timeout:
             page.wait_for_timeout(2500)
@@ -297,9 +298,12 @@ def main() -> int:
                         pass
                     continue
                 click_deny(page)
-                denied = True
-                log("permission dialog detected -> clicked 不允许 and aborting")
-                break
+                deny_count += 1
+                log(f"permission dialog detected -> clicked 不允许 ({deny_count}/3), continuing")
+                if deny_count >= 3:
+                    denied = True
+                    break
+                continue
             sig = page.evaluate("() => document.body.innerText.length + ':' + document.body.innerText.slice(-4000).length")
             got_new = sig != before
             saw_new = saw_new or got_new
