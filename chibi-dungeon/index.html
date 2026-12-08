@@ -1275,6 +1275,43 @@
   .eq-slot { min-width: 0 !important; overflow: hidden; }
   .eq-slot button { flex-shrink: 0; }
   .prop-card { max-height: 100%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #6b4fa1 rgba(16,12,30,0.4); }
+  .aar-box {
+    margin: 8px 0 6px; padding: 8px 10px; border-radius: 10px;
+    background: rgba(16, 12, 30, 0.72); border: 1px solid rgba(167, 139, 250, 0.28);
+    text-align: left; font-size: 11px; line-height: 1.45; color: #e8e0f7;
+  }
+  .aar-box.aar-defeat { border-color: rgba(255, 107, 138, 0.45); background: rgba(34, 12, 22, 0.78); }
+  .aar-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-bottom: 6px;
+  }
+  .aar-stat {
+    background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 7px; padding: 4px 5px; text-align: center;
+  }
+  .aar-stat-lbl { font-size: 9.5px; color: #b7a9d4; display: block; }
+  .aar-stat-val { font-size: 12px; font-weight: 800; color: #ffd97d; }
+  .aar-mvp {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; font-size: 10.5px; color: #dcd2f5;
+  }
+  .aar-chip {
+    background: rgba(124, 92, 255, 0.16); border: 1px solid rgba(167, 139, 250, 0.30);
+    border-radius: 999px; padding: 2px 7px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+  }
+  .aar-chip.danger { background: rgba(255, 90, 122, 0.18); border-color: rgba(255, 107, 138, 0.42); color: #ffc2cf; }
+  .aar-causes { display: flex; flex-direction: column; gap: 3px; }
+  .aar-cause-item {
+    font-size: 10.5px; color: #f1eafc; padding: 3px 6px; border-radius: 6px;
+    background: rgba(255, 255, 255, 0.045); border-left: 2.5px solid #ffd166;
+  }
+  .aar-cause-item.warn { border-left-color: #ff6b8a; background: rgba(255, 107, 138, 0.08); }
+  .aar-cause-item.good { border-left-color: #4ade80; background: rgba(74, 222, 128, 0.07); }
+  @media (max-width: 640px) {
+    .aar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-bottom: 4px; }
+    .aar-box { padding: 5px 7px; font-size: 10px; margin: 5px 0 4px; max-height: 118px; overflow-y: auto; }
+    .aar-stat { padding: 2px 4px; }
+    .aar-stat-val { font-size: 11px; }
+    .prop-card .prop-actions { position: sticky; bottom: 0; padding: 6px 0 2px; background: linear-gradient(180deg, rgba(22,16,42,0) 0%, rgba(22,16,42,0.96) 28%); }
+  }
   .hamlet-footer, #hudPanel { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
   .dd-skill-btn .sk-nm {
     white-space: normal !important; display: -webkit-box; -webkit-line-clamp: 2;
@@ -8389,17 +8426,20 @@
       if (encType === 'boss' && fl >= 2 && Math.random() < 0.40) dropRolls += 1;
       if (combat.torch < 25 && Math.random() < 0.18) dropRolls += 1;
       if (affix && affix.id === 'bloodmoon' && Math.random() < ((encType === 'elite' || encType === 'boss') ? 0.30 : 0.15)) dropRolls += 1;
+      const _droppedNames = [];
+      let _bonusGold = 0, _bonusOre = 0;
       if (dropRolls === 0) {
-        const bonusOre = encType === 'elite' ? 4 : 2;
-        const bonusGold = encType === 'elite' ? 45 : 20;
-        addPendingLoot(bonusGold, bonusOre, null);
-        addExpLog(`⚒️ [战利品折算] 未掉落杂装，转化为锻造补给 +${bonusOre}⚒️ 精铁 · +${bonusGold}G`);
+        _bonusOre = encType === 'elite' ? 4 : 2;
+        _bonusGold = encType === 'elite' ? 45 : 20;
+        addPendingLoot(_bonusGold, _bonusOre, null);
+        addExpLog(`⚒️ [战利品折算] 未掉落杂装，转化为锻造补给 +${_bonusOre}⚒️ 精铁 · +${_bonusGold}G`);
       } else {
         for (let d = 0; d < dropRolls; d++) {
           const drop = rollLootDrop(G.exp.regionId, encType, bossUnit ? bossUnit.id : null);
-          if (drop) { addPendingLoot(0, 0, drop.id); addExpLog(`🎁 [入袋] ${drop.name}`); }
+          if (drop) { addPendingLoot(0, 0, drop.id); _droppedNames.push(drop.name); addExpLog(`🎁 [入袋] ${drop.name}`); }
         }
       }
+      combat._lastLootSummary = { gold: goldGain + _bonusGold, ore: oreGain + _bonusOre, heirlooms: hlGain, exp: expGain, drops: _droppedNames };
       if (combat._encType === 'boss' && fl >= (G.exp.totalFloors || 3)) {
         settleExpeditionLoot(1.0, '远征凯旋');
       } else {
@@ -8996,6 +9036,95 @@
       } else if (bossWrap) { bossWrap.classList.add('hidden'); }
     } else {
       if (bossWrap) bossWrap.classList.add('hidden');
+      const buildCombatRecapHtml = (c, isVictory) => {
+        const st = (c && c.stats) || {};
+        const en = isEn();
+        const rounds = Math.max(1, c.round || 1);
+        const dmgOut = Math.round(st.totalDamageToEnemies || 0);
+        const dmgIn = Math.round(st.totalDamageToHeroes || 0);
+        const healIn = Math.round(st.totalHealToHeroes || 0);
+        const rxCnt = st.reactionsTriggered || 0;
+        const critCnt = st.crits || 0;
+        const stressIn = Math.round(st.totalStressDealt || 0);
+        const ddChecks = st.deathsDoorChecks || 0;
+        const dotIn = Math.round(st.dotDamageToHeroes || 0);
+        const misses = st.heroMisses || 0;
+        const hits = st.heroHits || 0;
+        const affCnt = st.afflictionsTriggered || 0;
+        const virtCnt = st.virtuesTriggered || 0;
+        const heroesList = Array.isArray(c.heroes) ? c.heroes : [];
+        const fallen = heroesList.filter(h => h.dead);
+        const alive = heroesList.filter(h => !h.dead);
+        const mvpDmg = heroesList.slice().sort((a, b) => (b._battleDmgDealt || 0) - (a._battleDmgDealt || 0))[0];
+        const mvpSup = heroesList.slice().sort((a, b) => (b._battleHealDone || 0) - (a._battleHealDone || 0))[0];
+        const mvpTank = heroesList.slice().sort((a, b) => (b._battleDmgTaken || 0) - (a._battleDmgTaken || 0))[0];
+
+        const chips = [];
+        if (mvpDmg && (mvpDmg._battleDmgDealt || 0) > 0) {
+          chips.push(`<span class="aar-chip">⚔️ ${en ? 'Top DMG' : '输出核心'} ${escapeHtml(mvpDmg.zh_name)} (${mvpDmg._battleDmgDealt})</span>`);
+        }
+        if (isVictory && mvpSup && (mvpSup._battleHealDone || 0) > 0) {
+          chips.push(`<span class="aar-chip">💚 ${en ? 'Healer' : '治疗核心'} ${escapeHtml(mvpSup.zh_name)} (+${mvpSup._battleHealDone})</span>`);
+        } else if (!isVictory && mvpTank && (mvpTank._battleDmgTaken || 0) > 0) {
+          chips.push(`<span class="aar-chip danger">🛡️ ${en ? 'Most Hit' : '主要承伤'} ${escapeHtml(mvpTank.zh_name)} (-${mvpTank._battleDmgTaken})</span>`);
+        }
+        if (fallen.length) {
+          const deadSummary = fallen.slice(0, 2).map(h => `${escapeHtml(h.zh_name)}(${escapeHtml(h.deathCause || (en ? 'Slain' : '阵亡'))})`).join('、');
+          chips.push(`<span class="aar-chip danger">⚰️ ${en ? 'Fallen' : '阵亡'}: ${deadSummary}${fallen.length > 2 ? ` +${fallen.length - 2}` : ''}</span>`);
+        }
+        if (isVictory && c._lastLootSummary) {
+          const ls = c._lastLootSummary;
+          const dropTxt = ls.drops && ls.drops.length ? ` · 🎁${ls.drops.length}` : '';
+          chips.push(`<span class="aar-chip">💰 +${ls.gold}G · ⚒️+${ls.ore}${ls.heirlooms ? ` · 🏺+${ls.heirlooms}` : ''}${dropTxt}</span>`);
+        }
+
+        const causes = [];
+        if (c.ambushed) {
+          causes.push({ cls: 'warn', text: en ? '⚠️ Ambushed with shuffled ranks — keep Torch ≥ 50 to prevent ambushes.' : '⚠️ 遭敌方伏击导致阵型错乱：保持光照 🔥 ≥ 50 可大幅降低伏击率。' });
+        } else if (c.surprisedEnemies && isVictory) {
+          causes.push({ cls: 'good', text: en ? '✨ Surprised the enemy formation and seized turn-1 tempo.' : '✨ 成功奇袭敌阵，抢占首回合先手优势。' });
+        }
+        if ((c.torch != null ? c.torch : 100) < 50) {
+          causes.push({ cls: 'warn', text: en ? `🔥 Low Torch (${c.torch}) boosted enemy pressure/damage — light a torch early.` : `🔥 光照过低（${c.torch}）触发极暗/极寒增压减益：探索时及时按 T 点火把。` });
+        }
+        if (fallen.length || ddChecks > 0) {
+          causes.push({ cls: 'warn', text: en ? `💀 ${ddChecks} Death's Door check(s) triggered — upgrade armor at Blacksmith or heal with Food/Bandages.` : `💀 触发 ${ddChecks} 次濒死检定${fallen.length ? `（${fallen.length} 人阵亡）` : ''}：建议强化前排护甲，或在血线低于 40% 时提前治疗/补给。` });
+        }
+        if (affCnt > 0 || stressIn >= 45) {
+          causes.push({ cls: 'warn', text: en ? `🧠 Heavy stress (+${stressIn}${affCnt ? `, ${affCnt} Affliction` : ''}) — bring stress-heal skills, Holy Water, or Herbs.` : `🧠 本场承压较高（+${stressIn}${affCnt ? `，触发 ${affCnt} 次折磨` : ''}）：建议后排携带减压技能，或用圣水/药草稳住士气。` });
+        }
+        if (dmgIn > 0 && dotIn >= 12 && (dotIn / dmgIn) >= 0.25) {
+          causes.push({ cls: 'warn', text: en ? `🩸 DoTs caused ${Math.round((dotIn / dmgIn) * 100)}% of damage taken — pack Bandages/Antivenom to cleanse.` : `🩸 持续异常（流血/剧毒/灼烧）占总承伤 ${Math.round((dotIn / dmgIn) * 100)}%：建议及时使用绷带/解毒剂净化。` });
+        }
+        if (misses >= 3 && (hits + misses) > 0 && (misses / (hits + misses)) >= 0.25) {
+          causes.push({ cls: 'warn', text: en ? `🎯 ${misses} missed attacks — upgrade skill accuracy in Guild or clear Blind/Frostbite.` : `🎯 本场出现 ${misses} 次未命中：建议在冒险者公会升级技能精准，或及时解除致盲/冻伤。` });
+        }
+        if (isVictory && rxCnt >= 2) {
+          causes.push({ cls: 'good', text: en ? `⚡ Triggered ${rxCnt} elemental reactions (${critCnt} crits), accelerating the kill pace.` : `⚡ 触发 ${rxCnt} 次元素反应与 ${critCnt} 次暴击，大幅提升清场效率。` });
+        }
+        if (virtCnt > 0) {
+          causes.push({ cls: 'good', text: en ? `🌟 ${virtCnt} Virtue awakened, turning stress pressure into a buff!` : `🌟 触发 ${virtCnt} 次美德觉醒，逆转压力危机！` });
+        }
+        if (!causes.length) {
+          if (isVictory) {
+            const avgHpPct = alive.length ? Math.round((alive.reduce((s, h) => s + (h.hp / Math.max(1, h.maxHp)), 0) / alive.length) * 100) : 0;
+            causes.push({ cls: avgHpPct >= 70 ? 'good' : '', text: en ? `🛡️ Clean ${rounds}-round win (avg HP ${avgHpPct}%) — tempo and positioning held steady.` : `🛡️ ${rounds} 回合稳健取胜（全队平均剩余血量 ${avgHpPct}%），阵型与承伤节奏良好。` });
+          } else {
+            causes.push({ cls: 'warn', text: en ? `📉 Overwhelmed after ${rounds} rounds (${dmgIn} taken vs ${dmgOut} dealt) — upgrade gear/skills in Hamlet before retrying.` : `📉 激战 ${rounds} 回合后力竭（承伤 ${dmgIn} / 输出 ${dmgOut}）：建议回城在铁匠铺强化装备或调整前排抗压配置后再战。` });
+          }
+        }
+        const topCauses = causes.slice(0, 3);
+        return `<div class="aar-box ${isVictory ? '' : 'aar-defeat'}" id="combatRecapBox">
+          <div class="aar-grid">
+            <div class="aar-stat"><span class="aar-stat-lbl">${en ? 'Rounds' : '回合'}</span><span class="aar-stat-val">R${rounds}</span></div>
+            <div class="aar-stat"><span class="aar-stat-lbl">${en ? 'DMG / Taken' : '输出 / 承伤'}</span><span class="aar-stat-val">${dmgOut} / ${dmgIn}</span></div>
+            <div class="aar-stat"><span class="aar-stat-lbl">${en ? 'React / Crit' : '反应 / 暴击'}</span><span class="aar-stat-val">${rxCnt} / ${critCnt}</span></div>
+            <div class="aar-stat"><span class="aar-stat-lbl">${en ? 'Heal / Stress' : '治疗 / 受压'}</span><span class="aar-stat-val">+${healIn} / +${stressIn}</span></div>
+          </div>
+          ${chips.length ? `<div class="aar-mvp">${chips.join('')}</div>` : ''}
+          <div class="aar-causes">${topCauses.map(item => `<div class="aar-cause-item ${item.cls}">${item.text}</div>`).join('')}</div>
+        </div>`;
+      };
       if (combat && combat.status === 'victory') {
       const isBoss = combat._encType === 'boss';
       if (isBoss) {
@@ -9006,7 +9135,8 @@
       enemyEl.innerHTML = `<div class="corridor-prop-box"><div class="prop-card" style="${isBoss ? 'border:2.5px solid #ffd166;box-shadow:0 0 32px rgba(255,209,102,0.45),0 14px 36px rgba(0,0,0,0.88);' : ''}">
         ${isBoss ? `<img class="prop-art-img" src="${resolvePropPath('prop_expedition_victory')}" style="width:240px;height:135px;border-radius:12px;border:2px solid #ffd166;" alt="victory">` : `<div class="prop-icon-big">🏆</div>`}
         <div class="prop-title">${isBoss ? (isEn() ? '👑 Boss Slain!' : '👑 区域 Boss 讨伐大捷！') : (isEn() ? 'Victory!' : '战斗大捷！')}</div>
-        <div class="prop-desc">${isBoss ? '首领已伏诛！全部战利品与传家宝已全额结算带回城镇！' : `战利品已收入待结算袋（安全撤离或斩杀首领后带回）`}</div>
+        <div class="prop-desc">${isBoss ? (isEn() ? 'Boss defeated! All loot and heirlooms safely secured to Hamlet!' : '首领已伏诛！全部战利品与传家宝已全额结算带回城镇！') : (isEn() ? 'Loot added to pending bag (extract safely or slay Boss to secure).' : '战利品已收入待结算袋（安全撤离或斩杀首领后带回）')}</div>
+        ${buildCombatRecapHtml(combat, true)}
         <div class="prop-actions"><button class="q-btn q-btn-gold" id="btnCloseVictory">${isBoss ? (isEn() ? '🏰 Return' : '🏰 凯旋回城') : (isEn() ? '➡ Continue' : '➡ 继续探索')}</button></div>
       </div></div>`;
       document.getElementById('btnCloseVictory').onclick = () => {
@@ -9017,7 +9147,9 @@
     } else if (combat && combat.status === 'defeat') {
       enemyEl.innerHTML = `<div class="corridor-prop-box"><div class="prop-card">
         <div class="prop-icon-big">💀</div>
-        <div class="prop-title">${isEn() ? 'Retreated' : '远征受挫'}</div>
+        <div class="prop-title">${isEn() ? 'Expedition Defeat' : '远征受挫'}</div>
+        <div class="prop-desc">${isEn() ? '30% of pending gold & heirlooms salvaged; unsettled gear was lost in the abyss.' : '仅抢救出 30% 金币与传家宝，未结算装备已遗失深渊。'}</div>
+        ${buildCombatRecapHtml(combat, false)}
         <div class="prop-actions"><button class="q-btn q-btn-coral" id="btnDefeatReturn">${isEn() ? '🏰 Hamlet' : '🏰 返回城镇'}</button></div>
       </div></div>`;
       document.getElementById('btnDefeatReturn').onclick = () => { if (combat && !combat._settled) handleCombatFinished(); G.exp = null; combat = null; persist(); showHamlet('secStagecoach'); };

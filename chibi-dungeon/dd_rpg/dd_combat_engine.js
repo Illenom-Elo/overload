@@ -467,6 +467,9 @@
       deathsDoor: false,
       deathDoorGraceUsed: false,
       deathCause: null,
+      _battleDmgDealt: 0,
+      _battleDmgTaken: 0,
+      _battleHealDone: 0,
       deathblowImmunity: 0,
       resolveState: heroCfg.resolveState ? Object.assign({}, heroCfg.resolveState) : null,
       posQuirks: Array.isArray(heroCfg.posQuirks) ? heroCfg.posQuirks.map(q => (q && typeof q === 'object') ? Object.assign({}, q) : q) : [],
@@ -732,6 +735,7 @@
       stats: {
         totalDamageToEnemies: 0, totalDamageToHeroes: 0, totalStressDealt: 0,
         kills: 0, crits: 0, deathsDoorChecks: 0, reactionsTriggered: 0, goldEarned: 0,
+        totalHealToHeroes: 0, dotDamageToHeroes: 0, afflictionsTriggered: 0, virtuesTriggered: 0, heroHits: 0, heroMisses: 0,
       },
     };
 
@@ -1124,11 +1128,13 @@
       if (state.rng() < virtueChance) {
         const v = VIRTUES[Math.floor(state.rng() * VIRTUES.length)];
         hero.resolveState = Object.assign({ type: 'virtue' }, v);
+        state.stats.virtuesTriggered = (state.stats.virtuesTriggered || 0) + 1;
         hero.stress = 45;
         logEvent(state, `✨ [美德觉醒] ${hero.zh_name} 展现出「${v.zh}」！压力骤降至 45！`);
       } else {
         const af = AFFLICTIONS[Math.floor(state.rng() * AFFLICTIONS.length)];
         hero.resolveState = Object.assign({ type: 'affliction' }, af);
+        state.stats.afflictionsTriggered = (state.stats.afflictionsTriggered || 0) + 1;
         logEvent(state, `😱 [精神折磨] ${hero.zh_name} 陷入了「${af.zh}」！`);
       }
     }
@@ -1254,6 +1260,8 @@
 
     if (target.side === 'hero') {
       state.stats.totalDamageToHeroes += dmg;
+      target._battleDmgTaken = (target._battleDmgTaken || 0) + dmg;
+      if (isDot) state.stats.dotDamageToHeroes = (state.stats.dotDamageToHeroes || 0) + dmg;
       if (target.deathsDoor) {
         if (target.deathblowImmunity > 0) {
           logEvent(state, `🛡️ [玉碎护佑] ${target.zh_name} 免疫了致死打击！`);
@@ -1283,6 +1291,7 @@
       }
     } else {
       state.stats.totalDamageToEnemies += dmg;
+      if (killer && killer.side === 'hero') killer._battleDmgDealt = (killer._battleDmgDealt || 0) + dmg;
       target.hp = Math.max(0, target.hp - dmg);
       if (target.tier === 'boss' && target.phase === 1 && target.hp > 0 && target.hp / target.maxHp <= 0.5) {
         target.phase = 2;
@@ -1602,7 +1611,13 @@
             const _rgHeal = (hasEquipTrait(actor, 'radiant_grace') ? 25 : 0) * ((state.torch ?? 100) >= 75 ? 1 : 0);
             const healMul = Math.max(0.4, (1 + (healPctTot + _rgHeal) / 100) * (1 + healInPct / 100));
             const hAmt = Math.max(1, Math.round(randInt(state.rng, ef.min || 4, ef.max || 8) * healMul));
+            const _prevHp = target.hp;
             target.hp = Math.min(target.maxHp, target.hp + hAmt);
+            if (target.side === 'hero') {
+              const _effHeal = Math.max(0, target.hp - _prevHp);
+              state.stats.totalHealToHeroes = (state.stats.totalHealToHeroes || 0) + _effHeal;
+              if (actor && actor.side === 'hero') actor._battleHealDone = (actor._battleHealDone || 0) + _effHeal;
+            }
             if (target.hp > 0) target.deathsDoor = false;
             logEvent(state, `💚 ${actor.zh_name} 施放「${skill.name}」，为 ${target.zh_name} 回复 ${hAmt} 生命。`);
           } else if (ef.type === 'stressHeal' && target.side === 'hero') {
@@ -1646,10 +1661,12 @@
       if (actor.side === 'enemy' && hasEnemyAffix(actor, 'true_sight')) rawDodge = Math.round(rawDodge * 0.70);
       const hitChance = clamp(acc - rawDodge, 5, 95);
       if (state.rng() * 100 >= hitChance) {
+        if (actor.side === 'hero') state.stats.heroMisses = (state.stats.heroMisses || 0) + 1;
         logEvent(state, `💨 ${actor.zh_name} 的「${skill.name}」被 ${target.zh_name} 闪避！`);
         hits.push({ targetUid: target.uid, hit: false });
         continue;
       }
+      if (actor.side === 'hero') state.stats.heroHits = (state.stats.heroHits || 0) + 1;
       if (actor.side === 'enemy' && hasEnemyAffix(actor, 'true_sight') && target.side === 'hero' && !target.dead && getStat(target, 'dodge', state) >= 45) {
         applyStress(state, target, 6, '真视猎杀');
       }
