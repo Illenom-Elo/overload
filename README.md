@@ -120,6 +120,18 @@ ASSETS_ATTRIBUTION_AND_MAP.md  # 素材映射与构图来源
 2. 本地验证后提交到 `main`。
 3. 推送代码；部署环境按需同步并重启回传服务。
 
+### 上游交付规范（避免全量包）
+
+素材占 100MB 以上且多数不变，上游（Gemini 等生成方）每次应交付「补丁 + 增量素材」，不要发全量快照：
+
+1. **基线**：以仓库最近一次 `sync-*` tag 指向的提交为基线（如 `sync-c6e4910`）；每次同步后由维护方打新 tag。
+2. **代码补丁**：`git format-patch --binary --stdout <基线>..HEAD > update_<新HEAD短哈希>.patch`（`--binary` 必须加，否则 webp 变更带不进补丁）。
+3. **增量素材**：只把新增/修改的 webp 等二进制文件按仓库相对路径打成 `assets_delta_<哈希>.zip`，未变化的素材不要重发。
+4. **删除清单**：本次删除的文件路径写入 `deleted.txt`。
+5. **说明**：包内注明基线提交、新 HEAD、改动摘要。
+
+维护方接收流程：`git am --3way` 应用补丁 → 解压增量素材覆盖 → 按 `deleted.txt` 删除 → 逐文件哈希校验 → 两个远端推送同一 SHA。无法产出补丁时，退而交付「仅变更文件的增量 zip + 变更清单 + 删除清单」。
+
 ## 许可与素材
 
 游戏美术来自公开 AI 娘设定集（`ai-chan-sheets` 等）的二次 Q 版化处理，具体来源与版权归属见 [`ASSETS_ATTRIBUTION_AND_MAP.md`](./ASSETS_ATTRIBUTION_AND_MAP.md)。
