@@ -584,10 +584,11 @@
     color: #fff; background: #d9365c; padding: 0 4px; border-radius: 999px;
   }
   .hud-log-box {
-    flex: 1; min-height: 0; overflow-y: auto; background: #18122e; border: 2px solid #140f24; border-radius: 10px;
-    padding: 6px 8px; font-size: 11px; line-height: 1.45; color: #e2daf7;
+    flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; background: #18122e; border: 2px solid #140f24; border-radius: 10px;
+    padding: 6px 8px calc(1.45em + 8px); scroll-padding-bottom: calc(1.45em + 8px); font-size: 11px; line-height: 1.45; color: #e2daf7;
+    box-sizing: border-box; overflow-wrap: anywhere; word-break: break-word;
   }
-  .hud-log-box div { padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .hud-log-box div { padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,0.06); max-width: 100%; overflow-wrap: anywhere; }
 
   /* Right Col Map */
   .map-header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; flex-shrink: 0; }
@@ -1891,7 +1892,7 @@
     .dd-skill-btn { min-height: 44px !important; padding: 4px 2px 3px !important; gap: 2px; }
     .dd-util-btn { min-height: 44px !important; padding: 4px 2px !important; }
     .skill-desc-strip { min-height: 24px; max-height: 44px; overflow-y: auto; padding: 3px 7px; line-height: 1.25; flex-shrink: 0; }
-    .hud-log-box { min-height: 0; max-height: calc(43dvh - 58px); overflow-y: auto; -webkit-overflow-scrolling: touch; font-size: 10.5px; line-height: 1.35; }
+    .hud-log-box { min-height: 0; max-height: calc(43dvh - 58px); overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; font-size: 10.5px; line-height: 1.35; padding-bottom: calc(1.35em + 8px); scroll-padding-bottom: calc(1.35em + 8px); }
     /* Scaled callouts & VFX for narrow screens */
     .float-callout.dmg { font-size: 20px !important; }
     .float-callout.crit { font-size: 25px !important; }
@@ -9242,7 +9243,7 @@
     const logSig = exp.log.length + ':' + (exp.log[exp.log.length - 1] || '');
     if (logEl.dataset.logSig === logSig) return;
     logEl.dataset.logSig = logSig;
-    logEl.innerHTML = exp.log.slice(-40).reverse().map(l => {
+    logEl.innerHTML = exp.log.slice(-40).map(l => {
       const s = String(l || '');
       const cls = /反应|暴击|CRIT|美德|Reaction|Virtue/i.test(s) ? 'log-rx'
         : (/治疗|回复|减压|净化|援护|护盾|Heal|Restore|Stress\s*-|Purify|Guard|Shield/i.test(s) ? 'log-heal'
@@ -9251,6 +9252,7 @@
         : (/造成|灼烧|流血|枯萎|伤|dmg|Burn|Bleed|Blight/i.test(s) ? 'log-dmg' : ''))));
       return `<div class="${cls}">${escapeHtml(s)}</div>`;
     }).join('');
+    logEl.scrollTop = logEl.scrollHeight;
   }
 
   function buildDungeonSvgMarkup(map, W, H, large) {
@@ -9643,7 +9645,7 @@
     ['cTabSupplies', 'cTabLoot', 'cTabLog'].forEach(id => document.getElementById(id).classList.remove('active'));
     if (tab === 'supplies') { document.getElementById('cPaneSupplies').classList.remove('hidden'); document.getElementById('cTabSupplies').classList.add('active'); }
     if (tab === 'loot') { document.getElementById('cPaneLoot').classList.remove('hidden'); document.getElementById('cTabLoot').classList.add('active'); }
-    if (tab === 'log') { document.getElementById('cPaneLog').classList.remove('hidden'); document.getElementById('cTabLog').classList.add('active'); }
+    if (tab === 'log') { const lg = document.getElementById('cPaneLog'); lg.classList.remove('hidden'); document.getElementById('cTabLog').classList.add('active'); lg.scrollTop = lg.scrollHeight; }
   }
   document.getElementById('cTabSupplies').onclick = () => setCenterTab('supplies');
   document.getElementById('cTabLoot').onclick = () => setCenterTab('loot');
