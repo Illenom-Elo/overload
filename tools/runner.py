@@ -291,6 +291,19 @@ def main() -> int:
                 emit(summary)
                 return 1
             patch = os.path.join(disp_out, "patch.diff")
+            try:
+                dj = json.load(open(os.path.join(disp_out, "result.json"), encoding="utf-8"))
+                nurl = dj.get("url") or ""
+                if "/app/" in nurl and lane:
+                    lp = os.path.join(LOCK_DIR, "state", f"lane-{lane}.json")
+                    st = json.load(open(lp, encoding="utf-8")) if os.path.exists(lp) else {}
+                    if st.get("url") != nurl:
+                        st["url"] = nurl
+                        st.setdefault("port", port)
+                        json.dump(st, open(lp, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+                        summary["lane_url_updated"] = nurl
+            except Exception:
+                pass
 
         if not os.path.isfile(patch) or os.path.getsize(patch) == 0:
             summary.update(stage="dispatch", message="no patch.diff produced")
