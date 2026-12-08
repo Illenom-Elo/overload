@@ -891,6 +891,25 @@
     });
   }
 
+  function getEquipDurabilityRatio(it) {
+    if (!it || typeof it.durability !== 'number') return 1;
+    const maxD = (typeof it.maxDurability === 'number' && it.maxDurability > 0) ? it.maxDurability : 100;
+    return Math.max(0, Math.min(1, it.durability / maxD));
+  }
+  function isLowDurability(it) {
+    return Boolean(it && typeof it.durability === 'number' && getEquipDurabilityRatio(it) < 0.10);
+  }
+  function renderLowDurabilityBadge(it) {
+    if (!isLowDurability(it)) return '';
+    const pct = Math.max(0, Math.floor(getEquipDurabilityRatio(it) * 100));
+    return `<span class="eq-dur-warn" data-low-dur="1" title="耐久不足10%（当前 ${pct}%，请修理）">⚠️</span>`;
+  }
+  function repairEquipment(it) {
+    if (!it) return null;
+    it.durability = (typeof it.maxDurability === 'number' && it.maxDurability > 0) ? it.maxDurability : 100;
+    return it;
+  }
+
   const api = {
     DD_EQUIP_SLOTS, DD_EQUIP_CATEGORIES, DD_SLOT_BY_ID,
     DD_SETS, DD_SET_BY_ID, DD_EQUIPMENT, DD_EQUIP_BY_ID, DD_EQUIP_BY_REGION,
@@ -901,7 +920,8 @@
     cloneEquipInstance, infuseSetOnDrop, corruptEquipment,
     DD_HERO_SLOT_THEMES, getHeroSlotPlaceholder,
     DD_EQUIP_TRAITS, DD_TRAIT_BY_ID, resolveChibiEquipIcon, getEnhanceMilestoneBonus, getEnhanceMilestoneDesc,
-    reforgeCraftedEquipment, enchantCraftedEquipment
+    reforgeCraftedEquipment, enchantCraftedEquipment,
+    getEquipDurabilityRatio, isLowDurability, renderLowDurabilityBadge, repairEquipment
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) Object.assign(global, api);
