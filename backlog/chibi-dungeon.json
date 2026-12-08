@@ -2,6 +2,12 @@
   "game": "chibi-dungeon",
   "items": [
     {
+      "id": "chibi-036",
+      "type": "refactor",
+      "title": "入口二次减重（净删行）",
+      "desc": "chibi-dungeon/index.html 当前 10099 行、天花板 10100。请删除真实无用/重复 CSS 与死代码（过期注释、未使用类、调试输出），净删行 >= 120，不改玩法与美术路径（勿动 ../assets/dd_heroes/4k/ 与 dd_chibi_svg.js）。验收：入口 <= 9980 行、adds-dels < 0、G1-G5 全绿、0 控制台错误。"
+    },
+    {
       "id": "chibi-016",
       "type": "refactor",
       "title": "入口减重（净删行）",
