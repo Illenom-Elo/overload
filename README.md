@@ -51,13 +51,31 @@ Q 版 AI 娘赛博肉鸽割草。单页 HTML5 游戏（`index.html`）＋ 外置
 ## 目录结构
 
 ```
-index.html                     # 游戏本体（单页：引擎 / 数据 / UI）
+index.html                     # 主模式本体（单页：引擎 / 数据 / UI）
+dd_mode.html                   # DD 模式本体（第二个游戏入口）
+dd_rpg/                        # DD 模式脚本（战斗引擎 / 装备库 / 英雄库 / 区域等）
 server_telemetry.js            # 数据回传 + 统计 + 可选云存档（零依赖 Node）
-assets/                        # 外置美术包（99 项 + manifest）
-  manifest.json                #   key → 路径清单，供人工 / 工具核对
-  sprites/  bg/  ui/  textures/
+tools/balance_audit.py         # 数值审计脚本
+assets/                        # 外置美术包（主模式 99 项 + DD 模式 dd_* 子目录）
+  manifest.json                #   主模式 key → 路径清单，供人工 / 工具核对
+  sprites/  bg/  ui/  textures/  vfx/  obstacles/
+  dd_bg/  dd_equipment/  dd_equipment_q/  dd_eq_bg/  dd_class_relics/
+  dd_heroes/  dd_monsters/  dd_props/  dd_slot_icons/  dd_vfx/
 ASSETS_ATTRIBUTION_AND_MAP.md  # 素材映射与构图来源
 ```
+
+## 游戏归属
+
+本仓库同时承载两个游戏，**同一次 `git pull` 即两游戏一起更新**；归属按下表划分，互不覆盖。
+
+| 归属 | 入口 | 代码 | 资源 |
+| --- | --- | --- | --- |
+| 主模式《无限超载》 | `index.html` | `server_telemetry.js`、`tools/balance_audit.py` | `assets/manifest.json`、`assets/{bg,sprites,ui,textures,vfx,obstacles}/` |
+| DD 模式 | `dd_mode.html` | `dd_rpg/*.js` | `assets/{dd_bg,dd_equipment,dd_equipment_q,dd_eq_bg,dd_class_relics,dd_heroes,dd_monsters,dd_props,dd_slot_icons,dd_vfx}/`；英雄降级贴图清单见 `assets/dd_heroes/heroes_manifest.json` |
+| 共用 | — | — | `README.md`、`ASSETS_ATTRIBUTION_AND_MAP.md`、`assets/` 根目录 |
+
+- 两游戏均为纯静态页面，共用同一站点根路径部署；主模式回传接口前缀为 `/overload/api/`。
+- 新增素材时只改所属游戏的目录与清单，不要跨游戏复用同名文件；主模式素材须同时改 `ASSET_PATHS` 与 `assets/manifest.json`。
 
 ## 外置美术包
 
