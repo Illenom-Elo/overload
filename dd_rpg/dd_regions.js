@@ -987,19 +987,20 @@
   const DD_REGION_BY_ID = Object.create(null);
   for (let i = 0; i < DD_REGIONS.length; i++) DD_REGION_BY_ID[DD_REGIONS[i].id] = DD_REGIONS[i];
   const DD_DIFFICULTIES = {
-    apprentice: { id: 'apprentice', zh: '学徒 (Lv.1)', hpMul: 1.0, dmgMul: 1.0, accAdd: 0, dodgeAdd: 0, protAdd: 0, resAdd: 0, spdAdd: 0, stressMul: 1.0, lootMul: 1.0 },
-    veteran:    { id: 'veteran',    zh: '老兵 (Lv.3)', hpMul: 1.85, dmgMul: 1.55, accAdd: 10, dodgeAdd: 10, protAdd: 8, resAdd: 15, spdAdd: 2, stressMul: 1.35, lootMul: 1.7 },
-    champion:   { id: 'champion',   zh: '冠军 (Lv.5)', hpMul: 3.60, dmgMul: 2.45, accAdd: 20, dodgeAdd: 20, protAdd: 18, resAdd: 30, spdAdd: 4, stressMul: 1.80, lootMul: 2.8 },
-    darkest:    { id: 'darkest',    zh: '极暗 (Lv.6)', hpMul: 6.52, dmgMul: 3.31, accAdd: 28, dodgeAdd: 26, protAdd: 24, resAdd: 45, spdAdd: 7, stressMul: 2.05, lootMul: 4.2 }
+    apprentice: { id: 'apprentice', zh: '学徒 (Lv.1)', hpMul: 1.25, dmgMul: 1.15, accAdd: 0, dodgeAdd: 0, protAdd: 0, resAdd: 0, spdAdd: 0, stressMul: 1.20, lootMul: 1.0 },
+    veteran:    { id: 'veteran',    zh: '老兵 (Lv.3)', hpMul: 2.75, dmgMul: 1.95, accAdd: 10, dodgeAdd: 10, protAdd: 8, resAdd: 15, spdAdd: 3, stressMul: 1.60, lootMul: 1.35 },
+    champion:   { id: 'champion',   zh: '冠军 (Lv.5)', hpMul: 5.20, dmgMul: 2.95, accAdd: 20, dodgeAdd: 20, protAdd: 18, resAdd: 30, spdAdd: 6, stressMul: 2.15, lootMul: 1.75 },
+    darkest:    { id: 'darkest',    zh: '极暗 (Lv.6)', hpMul: 9.20, dmgMul: 4.10, accAdd: 28, dodgeAdd: 26, protAdd: 24, resAdd: 45, spdAdd: 9, stressMul: 2.50, lootMul: 2.25 }
   };
   const DD_TORCH_BRACKETS = [
     { min: 76, max: 100, id: 'radiant',  zh: '明亮 (76-100)', heroCritAdd: 3, heroDodgeAdd: 4, enemyAccAdd: 0, enemyDmgMul: 1.0, stressMul: 1.0, lootMul: 1.0 },
-    { min: 51, max: 75,  id: 'dim',      zh: '微暗 (51-75)',  heroCritAdd: 2, heroDodgeAdd: 2, enemyAccAdd: 3, enemyDmgMul: 1.05, stressMul: 1.1, lootMul: 1.15 },
-    { min: 26, max: 50,  id: 'shadowy',  zh: '幽暗 (26-50)',  heroCritAdd: 1, heroDodgeAdd: 0, enemyAccAdd: 6, enemyDmgMul: 1.12, stressMul: 1.25, lootMul: 1.35 },
-    { min: 1,  max: 25,  id: 'dark',     zh: '漆黑 (1-25)',   heroCritAdd: 3, heroDodgeAdd: -4, enemyAccAdd: 10, enemyDmgMul: 1.22, stressMul: 1.4, lootMul: 1.6 },
-    { min: 0,  max: 0,   id: 'blackout', zh: '极暗 (0)',      heroCritAdd: 5, heroDodgeAdd: -8, enemyAccAdd: 14, enemyDmgMul: 1.35, stressMul: 1.6, lootMul: 2.0 }
+    { min: 51, max: 75,  id: 'dim',      zh: '微暗 (51-75)',  heroCritAdd: 2, heroDodgeAdd: 2, enemyAccAdd: 3, enemyDmgMul: 1.05, stressMul: 1.1, lootMul: 1.10 },
+    { min: 26, max: 50,  id: 'shadowy',  zh: '幽暗 (26-50)',  heroCritAdd: 1, heroDodgeAdd: 0, enemyAccAdd: 6, enemyDmgMul: 1.12, stressMul: 1.25, lootMul: 1.20 },
+    { min: 1,  max: 25,  id: 'dark',     zh: '漆黑 (1-25)',   heroCritAdd: 3, heroDodgeAdd: -4, enemyAccAdd: 10, enemyDmgMul: 1.22, stressMul: 1.4, lootMul: 1.32 },
+    { min: 0,  max: 0,   id: 'blackout', zh: '极暗 (0)',      heroCritAdd: 5, heroDodgeAdd: -8, enemyAccAdd: 14, enemyDmgMul: 1.35, stressMul: 1.6, lootMul: 1.45 }
   ];
-  const api = { DD_REGIONS, DD_REGION_BY_ID, DD_DIFFICULTIES, DD_TORCH_BRACKETS };
+  const DD_CURIO_OUTCOME_EFFECTS = {"全队压力 -15": {"stress": -15}, "获得霜寒抗性增益": {"buff": {"prot": 6, "dodge": 6, "battles": 3}}, "触发寒霜陷阱(流血/冻伤)": {"hpPct": -0.1, "stress": 8}, "回复 30% 生命并清除枯萎": {"healPct": 0.3, "cureDisease": true}, "施加 3 点枯萎(3回合)": {"hpPct": -0.1, "stress": 6}, "获得稀世饰品碎片": {"gold": 95, "heirlooms": 1, "loot": true}, "搜刮大量金币与补给": {"gold": 120, "supplies": {"food": 2, "torch": 2}}, "惊动尸鬼伏兵": {"ambush": true, "stress": 8}, "移除一项负面怪癖/压力 -20": {"removeNegQuirk": true, "stress": -20}, "全队混乱换位并受 12 压力": {"shuffle": true, "stress": 12}, "全队闪避 +10(整场战斗)": {"buff": {"dodge": 10, "battles": 2}}, "全队中幻觉压力 +15": {"stress": 15}, "获得高额战利品": {"gold": 130, "heirlooms": 1, "loot": true}, "触发报丧诅咒(标记+降抗)": {"stress": 14, "hpPct": -0.06}, "侦察地图并全队暴击 +6%": {"scout": true, "buff": {"crit": 6, "battles": 3}}, "吸入毒烟(枯萎+压力)": {"hpPct": -0.09, "stress": 12}, "获取海量黄金与宝石": {"gold": 160, "heirlooms": 2}, "木乃伊诅咒(全抗性 -15%)": {"stress": 14, "hpPct": -0.07}, "全队护甲 +10%(3回合)": {"buff": {"prot": 10, "battles": 2}}, "损失 15% 生命换取压力 -25": {"hpPct": -0.15, "stress": -25}, "全队命中 +10(整场战斗)": {"buff": {"acc": 10, "battles": 2}}, "触发神罚灼烧(3点/3回合)": {"hpPct": -0.1, "stress": 8}, "光照恢复 +40 且伤害 +12%": {"torch": 40, "buff": {"dmgPct": 12, "battles": 3}}, "引燃灼烧并压力 +12": {"hpPct": -0.08, "stress": 12}, "获得高阶饰品与金币": {"gold": 115, "loot": true, "heirlooms": 1}, "剧毒针刺(4点枯萎/3回合)": {"hpPct": -0.12, "stress": 6}, "净化全队异常状态并压力 -18": {"cureDisease": true, "stress": -18}, "荒魂降临(压力 +18)": {"stress": 18}, "光照 +25 并揭示前方敌情": {"torch": 25, "scout": true}, "引出百鬼奇袭": {"ambush": true, "stress": 10}, "获得锋锐增益(暴击 +10%)": {"buff": {"crit": 10, "battles": 3}}, "遭受流血诅咒(3点/3回合)": {"hpPct": -0.1, "stress": 6}, "以 15% 生命换取全队伤害 +20%": {"hpPct": -0.15, "buff": {"dmgPct": 20, "battles": 3}}, "触发血祭流血(4点/3回合)": {"hpPct": -0.12, "stress": 8}, "捞出古玉与黄金": {"gold": 145, "heirlooms": 2}, "溺亡怨灵袭击(压力 +15)": {"ambush": true, "stress": 15}, "光照回复至 85 并减压 15": {"torchSet": 85, "stress": -15}, "日蚀骤降(光照 -35)": {"torch": -35, "stress": 8}, "获得强力暴击与增伤但压力 +25": {"buff": {"dmgPct": 18, "crit": 10, "battles": 3}, "stress": 25}, "理智崩溃(压力 +35)": {"stress": 35}, "获取远古秘宝": {"gold": 140, "heirlooms": 2, "loot": true}, "施加枯萎与疯狂低语": {"hpPct": -0.1, "stress": 18}, "全队回复 25% 生命与压力 -15": {"healPct": 0.25, "stress": -15}, "全队强制乱序换位": {"shuffle": true, "stress": 10}};
+  const api = { DD_REGIONS, DD_REGION_BY_ID, DD_DIFFICULTIES, DD_TORCH_BRACKETS, DD_CURIO_OUTCOME_EFFECTS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) Object.assign(global, api);
 })(typeof window !== 'undefined' ? window : globalThis);

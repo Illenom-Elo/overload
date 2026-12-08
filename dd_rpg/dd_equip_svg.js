@@ -201,7 +201,7 @@
     const isRelic = !!item.isClassRelic && !!item.heroRestrict;
     const isAmulet = item.slot === 'acc_c';
     const key = isRelic
-      ? `relic:${item.heroRestrict}:${isAmulet ? 'am' : 'sig'}`
+      ? `relic:${item.heroRestrict}:${isAmulet ? 'am' : 'sig'}:${item.rarity || 'mythic'}`
       : `slot:${item.slot || 'acc_c'}:${item.elem || 'void'}:${item.rarity || 'rare'}`;
     if (_cache[key]) return _cache[key];
 

@@ -124,7 +124,7 @@
     { idx: 1, suffix: '·极意共鸣', tag: '元素极意', dmgMul: 1.12, critAdd: 4, cdRed: 0, extraMods: { reactDmgPct: 22, acc: 8 } },
     { idx: 2, suffix: '·疾风连舞', tag: '极速冷却', dmgMul: 1.10, critAdd: 4, cdRed: 1, extraMods: { spd: 3, dodge: 10 } },
     { idx: 3, suffix: '·圣域不朽', tag: '生存圣域', dmgMul: 1.08, critAdd: 3, cdRed: 0, extraMods: { maxHp: 16, prot: 8, stressResist: 14 } },
-    { idx: 4, suffix: '·深渊终章', tag: '绝境裁决', dmgMul: 1.20, critAdd: 7, cdRed: 1, extraMods: { dmgPct: 14, deathblowResist: 10, armorPierce: true } },
+    { idx: 4, suffix: '·深渊终章', tag: '残血处决', dmgMul: 1.18, critAdd: 5, cdRed: 0, extraMods: { dmgPct: 12, armorPen: 30, executeBonus: 25, deathblowResist: 10, stressResist: -10 } },
   ];
 
   function ensureEvolutionFields(hero) {
@@ -202,8 +202,6 @@
     if (baseSkills.some(s => s && s._evoApplied === _specTag)) {
       return baseSkills.map(s => Object.assign({}, s, { effects: (s.effects || []).map(e => Object.assign({}, e)) }));
     }
-    if (!Array.isArray(baseSkills)) return [];
-    if (!spec) return baseSkills.map(s => Object.assign({}, s));
     return baseSkills.map((sk, idx) => {
       const orig = (sk && sk._rawBase) ? sk._rawBase : sk;
       const cloned = Object.assign({}, orig, {
@@ -222,7 +220,8 @@
         cloned.cooldown = Math.max(1, cloned.cooldown - spec.cdRed);
       }
       if (spec.elem && spec.elem !== 'heal' && spec.elem !== 'buff' && cloned.dmgMax > 0 && !cloned.element) {
-        cloned.element = spec.elem;
+        if (spec.elem === 'light') cloned.crit = (cloned.crit || 0) + 5;
+        else cloned.element = spec.elem;
       }
       // Inject style signature effect on offensive or matching skills without duplicating
       const _supEffTypes = ['stressHeal', 'cureDots', 'buff', 'riposte', 'stealth', 'cloneEcho'];
@@ -244,9 +243,20 @@
             if (typeof _existing.chance === 'number') _existing.chance = Math.min(180, _existing.chance + 25);
             if (typeof _existing.val === 'number') _existing.val += (_existing.val >= 0 ? Math.max(2, Math.round(Math.abs(_existing.val) * 0.25)) : -Math.max(2, Math.round(Math.abs(_existing.val) * 0.25)));
             if (typeof _existing.ratio === 'number') _existing.ratio = Math.min(0.85, +(_existing.ratio + 0.08).toFixed(2));
+            let _boosted = (typeof _existing.dmg === 'number') || (typeof _existing.dur === 'number') || (typeof _existing.chance === 'number') || (typeof _existing.val === 'number') || (typeof _existing.ratio === 'number');
             if (cloned.dmgMax > 0) {
               cloned.dmgMax = Math.max(cloned.dmgMax + 2, Math.round(cloned.dmgMax * 1.10));
               cloned.crit = (cloned.crit || 0) + 6;
+              _boosted = true;
+            }
+            if (!_boosted) {
+              const _hEf = cloned.effects.find(e => e && e.type === 'heal');
+              if (_hEf) {
+                if (typeof _hEf.min === 'number') _hEf.min = Math.max(_hEf.min + 1, Math.round(_hEf.min * 1.2));
+                if (typeof _hEf.max === 'number') _hEf.max = Math.max(_hEf.max + 2, Math.round(_hEf.max * 1.2));
+              } else {
+                cloned.effects.push({ type: 'stressHeal', val: 6 });
+              }
             }
           }
         } else {
