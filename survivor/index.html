@@ -14433,8 +14433,6 @@ function damagePlayer(rawDmg, attacker = null, hitLabel = null) {
     }
     return;
   }
-  state.cam.shake = Math.max(state.cam.shake, 8);
-  state.dmgFlash = 0.42;
   playSfx('hit');
   let _shdAbsorbed = 0;
   if (p.shield > 0) {
@@ -14458,6 +14456,26 @@ function damagePlayer(rawDmg, attacker = null, hitLabel = null) {
     }
   }
   const _hitShieldOnly = dmg <= 0;
+  p._hitFlash = 0.18;
+  p._hitShieldOnly = _hitShieldOnly;
+  if (_hitShieldOnly) {
+    state.cam.shake = Math.max(state.cam.shake, 4.5);
+    state.dmgFlash = Math.max(state.dmgFlash || 0, 0.12);
+  } else {
+    const _hpRatioHit = dmg / Math.max(1, p.stats.maxHp || 1);
+    state.cam.shake = Math.max(state.cam.shake, _hpRatioHit >= 0.18 ? 11 : 8);
+    state.dmgFlash = Math.max(state.dmgFlash || 0, clamp(0.28 + _hpRatioHit * 0.45, 0.30, 0.54));
+  }
+  if (state.texts.length < 80) {
+    const _txBaseY = p.y - p.r * 1.8 - 10;
+    if (dmg > 0) {
+      const _bigHit = dmg >= (p.stats.maxHp || 100) * 0.18;
+      state.texts.push({ x: p.x + (Math.random() - 0.5) * 14, y: _txBaseY, txt: `-${fmtNum(dmg, 0)}`, color: '#ff5c8a', size: _bigHit ? 16 : 13.5, life: 0.78, vy: -48 });
+    }
+    if (_shdAbsorbed > 0) {
+      state.texts.push({ x: p.x + (dmg > 0 ? 20 : 0), y: _txBaseY + (dmg > 0 ? 8 : 0), txt: `🛡-${fmtNum(_shdAbsorbed, 0)}`, color: '#7dd3fc', size: dmg > 0 ? 11.5 : 13, life: 0.68, vy: -42 });
+    }
+  }
   state.noHitStreak = 0;
   p._shdHitDampT = Math.max(p._shdHitDampT || 0, 1.2);
   if (dmg > 0) {
@@ -17802,8 +17820,15 @@ function render() {
     ctx.beginPath(); ctx.arc(0, 0, _pRingR + 6.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * shdPct); ctx.stroke();
   }
   if (p.invuln > 0) {
-    ctx.strokeStyle = 'rgba(255, 230, 109, 0.92)'; ctx.lineWidth = 4.2;
+    const _invMax = Math.max(p._invulnMax || 0, p.invuln, 0.3);
+    const _invPct = clamp(p.invuln / _invMax, 0, 1);
+    const _invUrg = p.invuln <= 0.35 && _invMax > 0.55;
+    const _invPulse = 0.62 + 0.38 * Math.sin(state.time * (_invUrg ? 28 : 14));
+    ctx.strokeStyle = 'rgba(255, 230, 109, 0.20)'; ctx.lineWidth = 2.4;
     ctx.beginPath(); ctx.arc(0, 0, _pRingR + 12, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = _invUrg ? `rgba(255, 166, 77, ${_invPulse.toFixed(2)})` : `rgba(255, 230, 109, ${_invPulse.toFixed(2)})`;
+    ctx.lineWidth = 4.2;
+    ctx.beginPath(); ctx.arc(0, 0, _pRingR + 12, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * _invPct); ctx.stroke();
   }
   // 套装常驻脚底法阵贴图（贴地透视旋转）
   if (p.stats?.activeSetHalo) {
@@ -17831,6 +17856,9 @@ function render() {
   }
   ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(0, _pFootY * 0.45, p.r * 1.35, 0, Math.PI * 2); ctx.fill();
 
+  const _invBlinkAlpha = p.invuln > 0 ? (Math.sin(state.time * (p.invuln <= 0.35 ? 32 : 20)) > 0 ? 1.0 : 0.46) : 1.0;
+  ctx.save();
+  if (_invBlinkAlpha < 1) ctx.globalAlpha *= _invBlinkAlpha;
   if (hasChibi3) {
     // 清晰瞄准方向指示箭头（贴地脚环外侧，不穿模）
     ctx.save();
@@ -17870,6 +17898,29 @@ function render() {
     } else {
       drawProceduralPlayerFallback(p);
     }
+  }
+  ctx.restore();
+  if ((p._hitFlash || 0) > 0) {
+    const _hfT = 1 - clamp(p._hitFlash / 0.18, 0, 1);
+    const _hfR = p.r * (1.2 + _hfT * 2.2);
+    const _hfA = (1 - _hfT) * 0.85;
+    ctx.save();
+    ctx.strokeStyle = p._hitShieldOnly ? `rgba(125, 211, 252, ${_hfA.toFixed(2)})` : `rgba(255, 92, 138, ${_hfA.toFixed(2)})`;
+    ctx.lineWidth = Math.max(1.5, 4.5 * (1 - _hfT));
+    ctx.beginPath(); ctx.arc(0, 0, _hfR, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+  if (p.invuln > 0.85) {
+    ctx.save();
+    ctx.font = '700 11px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    const _invTxt = `无敌 ${p.invuln.toFixed(1)}s`;
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8, 12, 24, 0.85)';
+    ctx.strokeText(_invTxt, 0, _pFootY + 11);
+    ctx.fillStyle = p.invuln <= 1.2 ? '#ffaa5c' : '#ffe66d';
+    ctx.fillText(_invTxt, 0, _pFootY + 11);
+    ctx.restore();
   }
   ctx.restore();
   if ((p._hitEmoteUntil || 0) > state.time) {
@@ -19009,7 +19060,14 @@ function triggerDash() {
 
 function updatePlayer(dt) {
   const p = state.player;
-  if (p.invuln > 0) p.invuln -= dt;
+  if (p.invuln > 0) {
+    if (p.invuln > (p._invulnMax || 0)) p._invulnMax = p.invuln;
+    p.invuln = Math.max(0, p.invuln - dt);
+    if (p.invuln <= 0) p._invulnMax = 0;
+  } else if (p._invulnMax) {
+    p._invulnMax = 0;
+  }
+  if ((p._hitFlash || 0) > 0) p._hitFlash = Math.max(0, p._hitFlash - dt);
   if (p._shdHitDampT > 0) p._shdHitDampT = Math.max(0, p._shdHitDampT - dt);
   if (p.dashTimer > 0) p.dashTimer = Math.max(0, p.dashTimer - dt * ((p._manaDrainUntil || 0) > state.time ? 0.78 : 1));
   if ((p.dashHardCd || 0) > 0) p.dashHardCd = Math.max(0, p.dashHardCd - dt);
