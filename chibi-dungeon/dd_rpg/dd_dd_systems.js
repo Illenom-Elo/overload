@@ -414,4 +414,33 @@
   }
   global.loadSessionEquipFilters = loadSessionEquipFilters;
   global.saveSessionEquipFilters = saveSessionEquipFilters;
+
+  let _stageRectCache = null;
+  let _stageRectRaf = 0;
+  function invalidateStageRectSnap() { _stageRectCache = null; }
+  function getStageRectSnap(doc) {
+    if (_stageRectCache) return _stageRectCache;
+    const d = doc || (typeof document !== 'undefined' ? document : null);
+    if (!d) return null;
+    const vp = d.getElementById('stageViewport');
+    const layer = d.getElementById('stageCalloutLayer');
+    if (!vp || !layer) return null;
+    const vRect = vp.getBoundingClientRect();
+    const units = Object.create(null);
+    const nodes = d.querySelectorAll('[data-unit-uid]');
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      const uid = n.dataset && n.dataset.unitUid;
+      if (uid) units[uid] = { el: n, rect: n.getBoundingClientRect() };
+    }
+    _stageRectCache = { vp, layer, vRect, units };
+    if (!_stageRectRaf) {
+      const clear = () => { _stageRectCache = null; _stageRectRaf = 0; };
+      if (typeof global.requestAnimationFrame === 'function') _stageRectRaf = global.requestAnimationFrame(clear);
+      else _stageRectRaf = setTimeout(clear, 16);
+    }
+    return _stageRectCache;
+  }
+  global.getStageRectSnap = getStageRectSnap;
+  global.invalidateStageRectSnap = invalidateStageRectSnap;
 })(typeof window !== 'undefined' ? window : globalThis);
