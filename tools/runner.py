@@ -288,6 +288,18 @@ def main() -> int:
             rc, out, err = run(cmd, cwd=repo, timeout=args.timeout + 120)
             print(out.strip(), file=sys.stderr)
             if rc != 0:
+                no_patch = False
+                try:
+                    dj = json.load(open(os.path.join(disp_out, "result.json"), encoding="utf-8"))
+                    no_patch = "NO_PATCH" in (dj.get("text") or "")
+                except Exception:
+                    pass
+                if no_patch and getattr(args, "_ticket_state", None):
+                    summary.update(stage="no_patch", ok=True,
+                                   message=(json.load(open(os.path.join(disp_out, "result.json"), encoding="utf-8")).get("text") or "")[-300:])
+                    mark_ticket(args, summary)
+                    emit(summary)
+                    return 0
                 summary.update(stage="dispatch", message=f"dispatch.py exited {rc}: {(err or out).strip()[-400:]}")
                 emit(summary)
                 return 1

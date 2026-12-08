@@ -122,6 +122,10 @@ def run_loop(args, logp) -> int:
                    "message": (out.get("message") or "")[:300]})
         ok = bool(out.get("ok"))
         sha = out.get("verified_sha", "")
+        if ok and not sha:
+            hint = ""
+            time.sleep(args.interval)
+            continue
         if not ok or not sha:
             fails += 1
             hint = (out.get("message") or "")[:600]
