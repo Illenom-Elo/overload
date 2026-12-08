@@ -143,9 +143,30 @@ html, body {
 .hud-bottom {
   display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;
 }
-.weapon-bar {
-  display: flex; gap: 5px; flex-wrap: wrap; pointer-events: auto;
+.weapon-bar-wrap {
+  display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; min-width: 0; flex: 1 1 auto; pointer-events: none;
 }
+.weapon-bar {
+  display: flex; gap: 5px; flex-wrap: wrap; pointer-events: auto; flex: 0 0 auto;
+}
+.w-slot.paired { border-color: rgba(110, 243, 197, 0.78); box-shadow: 0 0 8px rgba(110, 243, 197, 0.25); }
+.w-slot .w-pair { position: absolute; bottom: 2px; left: 2px; width: 5px; height: 5px; border-radius: 50%; box-shadow: 0 0 5px currentColor; }
+.build-syn-strip {
+  display: flex; align-items: center; gap: 5px; flex-wrap: wrap; pointer-events: auto; max-width: 460px; min-width: 0;
+}
+.build-syn-strip:empty { display: none; }
+.build-syn-pill {
+  display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 700; line-height: 1.25; white-space: nowrap; cursor: pointer;
+  background: rgba(8, 15, 32, 0.84); border: 1px solid rgba(110, 243, 197, 0.42); color: #d8f8ee;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+.build-syn-pill:hover { transform: translateY(-1px); border-color: rgba(110, 243, 197, 0.85); }
+.build-syn-pill.ready {
+  border-color: #ff6b98; color: #ffe3ec; background: rgba(54, 12, 28, 0.92);
+  animation: pulseBorder 1.4s ease-in-out infinite;
+}
+.build-syn-pill.combo { border-color: rgba(125, 211, 252, 0.42); color: #d8efff; }
 .w-slot {
   width: 44px; height: 44px; background: rgba(7,12,24,0.82);
   border: 1px solid rgba(255,255,255,0.18); border-radius: 6px;
@@ -312,8 +333,16 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   #bossBarWrap .boss-bar { height: 7px !important; }
   #bossBarWrap .boss-skill-toggle { font-size: 9.5px !important; padding: 2px 7px !important; }
   .hud-bottom { gap: 6px; }
+  .weapon-bar-wrap {
+    flex-direction: column-reverse; align-items: flex-start; gap: 3px; max-width: calc(100vw - 84px);
+  }
+  .build-syn-strip {
+    margin-left: 62px; max-width: calc(100vw - 148px); flex-wrap: nowrap; overflow: hidden;
+  }
+  .build-syn-pill { font-size: 9px; padding: 2px 6px; }
+  .build-syn-pill.combo { display: none; }
   #weaponBar {
-    flex: 1 1 auto; min-width: 0;
+    flex: 0 0 auto; min-width: 0;
     flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch;
     scrollbar-width: none; max-width: calc(100vw - 84px); padding-bottom: 1px; gap: 3px;
   }
@@ -1659,7 +1688,10 @@ body.ui-compact .combo-prev-full{display:none !important;}
   </div>
 
   <div class="hud-bottom">
-    <div id="weaponBar" class="weapon-bar"></div>
+    <div class="weapon-bar-wrap">
+      <div id="weaponBar" class="weapon-bar"></div>
+      <div id="buildSynergyStrip" class="build-syn-strip"></div>
+    </div>
     <div class="mobile-actions">
       <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end;">
         <span id="hudLifeInvuln" class="tag" data-tip="绝对无敌核心(上限2)：濒死自动消耗，锁血并获得4.0秒×增益无敌(上限6秒)并清弹幕">无敌 x0</span>
@@ -20144,9 +20176,24 @@ function renderComboHudDrawer() {
 
 function renderWeaponBar() {
   const bar = document.getElementById('weaponBar');
-  const fused = Object.values(state.player.fusedWeapons || {});
+  const p = state.player;
+  const fused = Object.values(p.fusedWeapons || {});
   const fusedMainIds = new Set(fused.map(fw => fw.req[0]));
-  const owned = Object.values(state.player.weapons).filter(w => !w.mergedInto && !fusedMainIds.has(w.id));
+  const owned = Object.values(p.weapons).filter(w => !w.mergedInto && !fusedMainIds.has(w.id));
+  const pairInfoByW = {};
+  const ownedPairs = [];
+  for (const cb of GAME_DATA.COMBO_SKILLS) {
+    if (p.fusedWeapons?.[cb.id]) continue;
+    const [a, b] = cb.req;
+    const w1 = p.weapons[a], w2 = p.weapons[b];
+    if (!w1 || !w2 || w1.mergedInto || w2.mergedInto || p.fusedSourceWeapons?.has(a) || p.fusedSourceWeapons?.has(b)) continue;
+    const prog = Math.min(8, w1.lv) + Math.min(8, w2.lv);
+    const ready = w1.lv >= 8 && w2.lv >= 8;
+    const entry = { cb, w1, w2, prog, ready };
+    ownedPairs.push(entry);
+    if (!pairInfoByW[a] || prog > pairInfoByW[a].prog) pairInfoByW[a] = { cb, partner: GAME_DATA.WEAPONS[b], partnerW: w2, prog, ready };
+    if (!pairInfoByW[b] || prog > pairInfoByW[b].prog) pairInfoByW[b] = { cb, partner: GAME_DATA.WEAPONS[a], partnerW: w1, prog, ready };
+  }
   let html = '';
   for (const fw of fused) {
     const brTxt = [fw.br3, fw.br6, fw.br9].filter(Boolean).length;
@@ -20158,11 +20205,32 @@ function renderWeaponBar() {
     const w = owned[i];
     if (w) {
       const cfg = GAME_DATA.WEAPONS[w.id], hasEvo = w.evo3 || w.evo6 || w.evo9;
-      html += `<div class="w-slot filled ${hasEvo ? 'evo' : ''}" title="${cfg.name} Lv.${w.lv}" data-tip="${cfg.name} Lv.${w.lv}：${cfg.desc}">
-        ${hasEvo ? '<span class="w-dot"></span>' : ''}<span class="w-ic" style="color:${cfg.color}">${cfg.icon}</span><span class="w-lv">Lv.${w.lv}</span></div>`;
+      const pi = pairInfoByW[w.id];
+      const pairTip = pi ? ` · ★配对 ${pi.partner?.name || ''}→${pi.cb.name} (本武Lv.${w.lv}/8·搭档Lv.${pi.partnerW.lv}/8)` : '';
+      const pairCls = pi ? ' paired' : '';
+      html += `<div class="w-slot filled ${hasEvo ? 'evo' : ''}${pairCls}" title="${cfg.name} Lv.${w.lv}${pairTip}" data-tip="${cfg.name} Lv.${w.lv}：${cfg.desc}${pairTip}" onclick="openBuildModal()">
+        ${hasEvo ? '<span class="w-dot"></span>' : ''}${pi ? `<span class="w-pair" style="background:${pi.cb.color};color:${pi.cb.color};"></span>` : ''}<span class="w-ic" style="color:${cfg.color}">${cfg.icon}</span><span class="w-lv">Lv.${w.lv}</span></div>`;
     } else html += `<div class="w-slot"><span style="color:#344766;font-size:12px;">+</span></div>`;
   }
   bar.innerHTML = html;
+  const strip = document.getElementById('buildSynergyStrip');
+  if (strip) {
+    const pills = [];
+    const readyList = getFuseableCombos();
+    if (readyList.length > 0) {
+      const rcb = readyList[0];
+      pills.push(`<button type="button" class="build-syn-pill ready" onclick="openBuildModal()" title="双武器已达 Lv.8，点击前往配装页合成融合神器">★ 可融合：${rcb.name}${readyList.length > 1 ? ` +${readyList.length - 1}` : ''}</button>`);
+    } else if (ownedPairs.length > 0) {
+      ownedPairs.sort((a, b) => b.prog - a.prog);
+      const top = ownedPairs[0];
+      pills.push(`<button type="button" class="build-syn-pill" style="border-color:${top.cb.color};" onclick="openBuildModal()" title="将两把配对武器均升至 Lv.8 即可融合为神器【${top.cb.name}】">⚡ 融合进度 ${top.cb.name} ${top.prog}/16级</button>`);
+    }
+    const activeCombos = getActiveWeaponCombos();
+    if (activeCombos.length > 0) {
+      pills.push(`<button type="button" class="build-syn-pill combo" onclick="openBuildModal()" title="已激活武器组合联动：${activeCombos.map(c => c.name).join('、')}">✦ 联动 ${activeCombos.length}</button>`);
+    }
+    strip.innerHTML = pills.join('');
+  }
 }
 
 function gameLoop(ts) {
@@ -21724,18 +21792,28 @@ function openLevelUpModal() {
     subEl.textContent = '解锁新武器、强化已有武器或选择被动联动（秘宝已移至独立秘宝殿堂）'; badgeEl.textContent = '3选1'; box.className = 'grid-3';
     const pool = [];
     const banished = state.banishedIds || new Set();
+    const activePairW = new Set();
+    for (const cb of GAME_DATA.COMBO_SKILLS) {
+      if (p.weapons[cb.req[0]] && p.weapons[cb.req[1]] && !p.fusedWeapons[cb.id] && !p.fusedSourceWeapons.has(cb.req[0]) && !p.fusedSourceWeapons.has(cb.req[1])) {
+        activePairW.add(cb.req[0]); activePairW.add(cb.req[1]);
+      }
+    }
+    const unfusedOwnedCount = Object.values(p.weapons).filter(x => !x.mergedInto && !p.fusedSourceWeapons.has(x.id)).length;
     for (const w of Object.values(GAME_DATA.WEAPONS)) {
       const owned = p.weapons[w.id];
       if (!owned && !banished.has('w:' + w.id) && !p.fusedSourceWeapons.has(w.id) && !isWeaponExcludedByOwned(w.id) && Object.values(p.weapons).filter(x => !x.mergedInto).length < 6) {
         const _v = analyzeWeaponFusionViability(w.id);
         if (!_v.isDeadEnd) {
-          const _vTags = _v.canFuseNow ? ['★可立即融合', ...w.tags] : (_v.wastesLastPairSlot ? ['⚠暂不配对', ...w.tags] : w.tags);
+          const _vTags = _v.canFuseNow ? ['★可配对·双Lv.8融合', ...w.tags] : (_v.wastesLastPairSlot ? ['⚠暂不配对', ...w.tags] : w.tags);
           pool.push({ type: 'new_w', id: w.id, banKey: 'w:' + w.id, title: `新武器：${w.icon} ${w.name}`, tags: _vTags, desc: w.desc, color: w.color });
         }
       }
       else if (owned && owned.lv < 10) {
         const nextLv = owned.lv + 1;
-        pool.push({ type: 'up_w', id: w.id, title: `升级：${w.icon} ${w.name} Lv.${nextLv}`, tags: w.tags, desc: (nextLv === 3 || nextLv === 6 || nextLv === 9) ? '【下级触发三选一质变！】' : '伤害与弹幕/频率全面强化', color: w.color });
+        const _uTags = [...w.tags];
+        if (nextLv === 3 || nextLv === 6 || nextLv === 9) _uTags.unshift('⚡下级质变');
+        if (activePairW.has(w.id)) _uTags.unshift(nextLv >= 8 ? '★已达融合Lv.8' : `★融合进度 ${nextLv}/8`);
+        pool.push({ type: 'up_w', id: w.id, title: `升级：${w.icon} ${w.name} Lv.${nextLv}`, tags: _uTags, desc: (nextLv === 3 || nextLv === 6 || nextLv === 9) ? '【下级触发三选一质变！】' : '伤害与弹幕/频率全面强化', color: w.color });
       }
     }
     const passiveSlotsFull = p.ownedPassives.size >= getPassiveSlotCap();
@@ -21797,12 +21875,27 @@ function openLevelUpModal() {
       const _needSixth = _activeWsG.length === 5 && _activeWsG.every(x => p.fusedSourceWeapons?.has(x.id));
       let wCands = rollPool.map((it, idx) => ({ it, idx })).filter(x => !isChoiceBanned(x.it, banWSet, banPSet) && (x.it.type === 'up_w' || (x.it.type === 'new_w' && (planWSet.has(x.it.id) || comboWantedW.has(x.it.id)))));
       if (!wCands.length && _needSixth) wCands = rollPool.map((it, idx) => ({ it, idx })).filter(x => !isChoiceBanned(x.it, banWSet, banPSet) && x.it.type === 'new_w');
-      if (wCands.length) { const pickedW = pick(wCands); choices.push(rollPool.splice(pickedW.idx, 1)[0]); }
+      const upCands = wCands.filter(x => x.it.type === 'up_w');
+      if (upCands.length && (unfusedOwnedCount >= 2 || activePairW.size > 0) && Math.random() < 0.72) {
+        const focusUp = upCands.filter(x => activePairW.has(x.it.id) || [2, 5, 8].includes(p.weapons[x.it.id]?.lv));
+        const pickedW = pick(focusUp.length ? focusUp : upCands);
+        choices.push(rollPool.splice(pickedW.idx, 1)[0]);
+      } else if (wCands.length) {
+        const pickedW = pick(wCands); choices.push(rollPool.splice(pickedW.idx, 1)[0]);
+      }
     }
     while (choices.length < 3 && rollPool.length) {
-      const activePairW = new Set(); for (const cb of GAME_DATA.COMBO_SKILLS) { if (p.weapons[cb.req[0]] && p.weapons[cb.req[1]] && !p.fusedWeapons[cb.id] && !p.fusedSourceWeapons.has(cb.req[0]) && !p.fusedSourceWeapons.has(cb.req[1])) { activePairW.add(cb.req[0]); activePairW.add(cb.req[1]); } }
       const ws = rollPool.map(it => {
-        let base = it.type === 'up_w' ? (activePairW.has(it.id) && p.weapons[it.id].lv < 8 ? 3.8 : 2.4) : (it.type === 'new_w' && comboWantedW.has(it.id) ? 3.2 : (it.type === 'passive' && comboWantedP.has(it.obj.id) ? 2.6 : 1.0));
+        let base = 1.0;
+        if (it.type === 'up_w') {
+          const curLv = p.weapons[it.id]?.lv || 1;
+          base = (activePairW.has(it.id) && curLv < 8) ? 7.2 : 4.4;
+          if (curLv === 2 || curLv === 5 || curLv === 8) base *= 1.4;
+        } else if (it.type === 'new_w') {
+          base = comboWantedW.has(it.id) ? 3.2 : (unfusedOwnedCount >= 3 ? 0.65 : 1.0);
+        } else if (it.type === 'passive') {
+          base = comboWantedP.has(it.obj.id) ? 2.6 : 1.0;
+        }
         if ((it.type === 'new_w' || it.type === 'up_w') && planWSet.has(it.id)) base *= 1.8;
         if ((it.type === 'new_w' || it.type === 'up_w') && banWSet.has(it.id)) base *= 0.05;
         if (it.type === 'passive' && planPSet.has(it.obj.id)) base *= 1.8;
