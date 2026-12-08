@@ -1252,6 +1252,8 @@
     #hudPanel { flex: 0 0 42% !important; min-height: 0 !important; max-height: 188px !important; }
     .hero-hud-top { padding-bottom: 3px !important; }
     .hud-portrait { width: 36px !important; height: 36px !important; }
+    .hud-trait-bar { padding: 1px 5px !important; margin: 1px 0 2px !important; font-size: 9.5px !important; }
+    .hud-trait-chip { padding: 0 4px !important; font-size: 9px !important; }
     .skill-icon-row { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)) 46px 46px !important; gap: 4px !important; }
     .dd-skill-btn, .dd-util-btn { min-height: 34px !important; padding: 3px 2px !important; }
     .sk-ico { font-size: 14px !important; }
@@ -1920,6 +1922,54 @@
 /* === 2-Stage Skill Evolution Guild + Bottom Skill Strip + Darkest Class Relics === */
 .pd-skill-strip { padding: 10px 12px; margin-top: 8px; }
 .pd-skill-strip-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.trait-inline-box {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 6px 8px; margin-top: 5px; border-radius: 9px;
+  background: rgba(24, 18, 44, 0.72); border: 1px solid rgba(168, 158, 201, 0.28);
+  font-size: 11px; line-height: 1.4; color: #e8e2ff;
+}
+.trait-inline-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; }
+.trait-passive-line { color: #d8f8e8; font-size: 11px; }
+.trait-passive-line b { color: #7ef5b8; }
+.trait-fixed-line { color: #e6dcff; font-size: 11px; }
+.trait-fixed-line b { color: #ffd97d; }
+.trait-pill-desc { font-weight: 500; opacity: 0.9; margin-left: 2px; font-size: 10px; }
+.hud-trait-bar {
+  display: flex; align-items: center; gap: 5px; overflow-x: auto; white-space: nowrap;
+  padding: 3px 6px; margin: 3px 0 4px; border-radius: 7px;
+  background: rgba(20, 15, 38, 0.78); border: 1px solid rgba(154, 138, 214, 0.3);
+  font-size: 10.5px; color: #e2dafc; cursor: pointer; flex-shrink: 0;
+  scrollbar-width: none;
+}
+.hud-trait-bar::-webkit-scrollbar { display: none; }
+.supply-item .s-desc {
+  display: block; font-size: 8.5px; line-height: 1.15; color: #c7bee6;
+  margin-top: 1px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%;
+}
+.curio-sup-btn { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.2; padding: 5px 9px !important; }
+.curio-sup-btn small { font-size: 9.5px; font-weight: 600; opacity: 0.92; margin-top: 2px; }
+.hud-trait-chip {
+  display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: 999px;
+  background: rgba(90, 59, 140, 0.45); border: 1px solid rgba(186, 166, 245, 0.35);
+  color: #f3ecff; font-size: 10px; flex-shrink: 0;
+}
+.hud-trait-chip.is-fixed { background: rgba(120, 82, 22, 0.45); border-color: rgba(253, 224, 71, 0.45); color: #fef08a; }
+.hud-trait-chip.is-evo { background: rgba(16, 98, 72, 0.45); border-color: rgba(110, 231, 183, 0.45); color: #a7f3d0; }
+.hud-trait-chip.is-virtue { background: rgba(15, 118, 110, 0.55); border-color: #5eead4; color: #ccfbf1; }
+.hud-trait-chip.is-affliction { background: rgba(159, 18, 57, 0.55); border-color: #fda4af; color: #ffe4e6; }
+.hud-trait-chip.is-pos { background: rgba(22, 101, 52, 0.45); border-color: rgba(134, 239, 172, 0.4); color: #dcfce7; }
+.hud-trait-chip.is-neg { background: rgba(127, 29, 29, 0.48); border-color: rgba(252, 165, 165, 0.45); color: #fee2e2; }
+.guild-kit-diff {
+  margin-top: 4px; padding: 5px 7px; border-radius: 7px;
+  background: rgba(18, 13, 34, 0.72); border: 1px dashed rgba(167, 139, 250, 0.35);
+  font-size: 10px; line-height: 1.45; color: #dcd4f5;
+}
+.guild-kit-diff-item { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
+.pd-sk-evo-tags { display: flex; flex-wrap: wrap; gap: 3px; margin: 3px 0; }
+.pd-sk-evo-tag {
+  font-size: 9.5px; padding: 1px 5px; border-radius: 5px;
+  background: rgba(91, 61, 150, 0.55); color: #fde68a; border: 1px solid rgba(253, 230, 138, 0.3);
+}
 .pd-skill-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 @media (max-width: 1220px) { .pd-skill-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 1120px) { .pd-skill-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -3343,6 +3393,7 @@
         </div>
         <div class="hud-gear-minis" id="hudHeroGear"></div>
       </div>
+      <div class="hud-trait-bar" id="hudTraitBar" title="点击查看英雄完整被动、怪癖与技能详情"></div>
       <div class="skill-tray-wrap">
         <div class="skill-icon-row" id="hudSkillRow"></div>
         <div class="skill-desc-strip" id="hudSkillDesc"></div>
@@ -4979,12 +5030,32 @@
       const evoPassive = evoKit ? evoKit.passive : null;
       const nextReq = evoStage === 0 ? 6 : 14;
       const counts = hero.skillUseCounts || {};
+      const fpObj = hero.fixedPassive || (DD_HERO_BY_ID[hero.id] && DD_HERO_BY_ID[hero.id].fixedPassive) || null;
+      const pdQuirkChips = window.DDSystems ? [
+        ...(hero.posQuirks || []).map(q => {
+          const def = DDSystems.DD_QUIRK_BY_ID[q.id];
+          return def ? `<span class="prog-pill prog-pos">${q.locked ? '🔒' : '✦'}${escapeHtml(def.zh)}<span class="trait-pill-desc">(${escapeHtml(def.desc)})</span></span>` : '';
+        }),
+        ...(hero.negQuirks || []).map(q => {
+          const def = DDSystems.DD_QUIRK_BY_ID[typeof q === 'string' ? q : q.id];
+          return def ? `<span class="prog-pill prog-neg">✖${escapeHtml(def.zh)}<span class="trait-pill-desc">(${escapeHtml(def.desc)})</span></span>` : '';
+        }),
+        ...(hero.diseases || []).map(d => {
+          const def = DDSystems.DD_QUIRK_BY_ID[typeof d === 'string' ? d : d.id];
+          return def ? `<span class="prog-pill prog-dis">☣️${escapeHtml(def.zh)}<span class="trait-pill-desc">(${escapeHtml(def.desc)})</span></span>` : '';
+        }),
+      ].filter(Boolean).join('') : '';
       skillStripEl.innerHTML = `
         <div class="pd-skill-strip-head">
           <div style="font-size:12px;font-weight:900;color:var(--gold-hi);">
-            ⚔️ 当前流派技能组 ${evoSpec ? `<span class="eq-class-relic-badge" style="margin-left:4px;">${evoSpec.stage === 2 ? '二阶终极' : '一阶流派'} · ${evoSpec.zh}</span>` : '<span style="color:#a89ec9;font-weight:600;font-size:11px;">（基础形态 · 战斗施放技能累积熟练度后可于冒险者工会二阶进阶）</span>'}
+            ⚔️ 当前流派技能组 ${evoSpec ? `<span class="eq-class-relic-badge" style="margin-left:4px;">${evoSpec.stage === 2 ? '二阶终极' : '一阶流派'} · ${escapeHtml(evoSpec.zh)}</span>` : '<span style="color:#a89ec9;font-weight:600;font-size:11px;">（基础形态 · 战斗施放技能累积熟练度后可于冒险者工会二阶进阶）</span>'}
           </div>
-          ${evoPassive ? `<div style="font-size:11px;color:#7ef5b8;font-weight:800;">✨ 流派被动【${evoPassive.zh}】：${evoPassive.desc}</div>` : ''}
+          ${evoKit && evoKit.kitSummary ? `<div style="font-size:10.5px;color:#fde68a;font-weight:700;">🔄 ${escapeHtml(evoKit.kitSummary)}</div>` : ''}
+        </div>
+        <div class="trait-inline-box" style="margin-bottom:8px;">
+          ${fpObj ? `<div class="trait-fixed-line">🌟 <b>原生被动【${escapeHtml(fpObj.name)}】</b>：${escapeHtml(fpObj.desc)}</div>` : ''}
+          ${evoPassive ? `<div class="trait-passive-line">✨ <b>流派被动【${escapeHtml(evoPassive.zh)}】</b>：${escapeHtml(evoPassive.desc)}</div>` : ''}
+          ${pdQuirkChips ? `<div class="trait-inline-row">${pdQuirkChips}</div>` : '<div style="font-size:10.5px;color:#a89ec9;">当前无怪癖/疾病</div>'}
         </div>
         <div class="pd-skill-cards">
           ${skillsToShow.map((sk, idx) => {
@@ -4993,13 +5064,17 @@
             const pct = evoStage >= 2 ? 100 : Math.min(100, Math.round((uses / nextReq) * 100));
             const dmgTxt = (sk.dmgMax > 0) ? `${sk.dmgMin}-${sk.dmgMax}伤` : (sk.type === 'heal' ? '治疗' : '辅助');
             const ranksTxt = `位${(sk.fromRanks || [1,2,3,4]).join('')}`;
+            const evoTags = Array.isArray(sk.evoChanges) && sk.evoChanges.length
+              ? `<div class="pd-sk-evo-tags">${sk.evoChanges.map(c => `<span class="pd-sk-evo-tag">${escapeHtml(c)}</span>`).join('')}</div>`
+              : '';
             return `<div class="pd-sk-card ${evoStage === 2 ? 'evo-s2' : (evoStage === 1 ? 'evo-s1' : '')}" data-pd-demo-idx="${idx}" title="点击在上方展示台实时演示该技能动作与特效">
               <div class="pd-sk-top">
-                <div class="pd-sk-name" title="${sk.name}">${sk.name}</div>
+                <div class="pd-sk-name" title="${escapeHtml(sk.name)}">${escapeHtml(sk.name)}</div>
                 <span class="pd-sk-demo-pill">▶ 演示</span>
               </div>
               <div class="pd-sk-meta"><span>${dmgTxt} · ${ranksTxt}</span><span style="color:#7dd3fc;">${evoStage >= 2 ? '👑 满阶 · ' + uses : '熟练 ' + uses + '/' + nextReq}</span></div>
-              <div class="pd-sk-desc" title="${sk.desc || ''}">${sk.desc || ''}</div>
+              ${evoTags}
+              <div class="pd-sk-desc" title="${escapeHtml(sk.desc || '')}">${escapeHtml(sk.desc || '')}</div>
               <div class="pd-sk-bar"><i style="width:${pct}%"></i></div>
             </div>`;
           }).join('')}
@@ -5516,8 +5591,8 @@
         </div>
         <div class="guild-evo-banner">
           ${spec
-            ? `<b>当前流派：【${spec.zh}】</b>（全5技能已重构风格）<br>✨ <b>流派被动【${passive ? passive.zh : ''}】</b>：${passive ? passive.desc : ''}`
-            : `<b>📜 冒险者工会 · 技能熟练度二阶流派进阶</b><br>在战斗中频繁施放任意核心技能累积熟练度，达成条件后在此学习进阶：<b>一阶（5分支）→ 二阶（5×5=25种全套技能+专属被动）</b>。`}
+            ? `<b>当前流派：【${escapeHtml(spec.zh)}】</b>（${escapeHtml(evoKit && evoKit.kitSummary ? evoKit.kitSummary : '全5技能已结构重构')}）<br>✨ <b>流派被动【${escapeHtml(passive ? passive.zh : '')}】</b>：${escapeHtml(passive ? passive.desc : '')}`
+            : `<b>📜 冒险者工会 · 技能熟练度二阶流派进阶</b><br>在战斗中频繁施放任意核心技能累积熟练度，达成条件后在此学习进阶：<b>一阶（5分支全套重构）→ 二阶（5×5=25种整组技能结构蜕变+专属被动）</b>。`}
         </div>
         <div class="guild-sk-list">
           ${evos.map(ev => {
@@ -5536,7 +5611,8 @@
                 <span style="font-weight:800;color:#ffe599;">${ev.skillName} <small style="color:#7dd3fc;">(${ev.uses}/${ev.reqUses})</small></span>
                 <button class="q-btn ${canLearn ? 'q-btn-mint' : ''}" style="padding:3px 8px;font-size:10.5px;" data-guild-evo="${h.uid}:${ev.idx}:${ev.nextStage}" ${canLearn ? '' : 'disabled'}>${btnTxt}</button>
               </div>
-              <div style="font-size:10.5px;color:#c7bee6;">${ev.nextStage > 0 && pSpec ? `→ 进阶为【<b style="color:${pSpec.color || '#fde047'}">${pSpec.zh}</b>】· 被动「${pSpec.passive.zh}」(${pSpec.passive.desc})` : '已掌握终极流派，全5技能风格彻底蜕变'}</div>
+              <div style="font-size:10.5px;color:#c7bee6;">${ev.nextStage > 0 && pSpec ? `→ 进阶为【<b style="color:${pSpec.color || '#fde047'}">${escapeHtml(pSpec.zh)}</b>】· 被动「${escapeHtml(pSpec.passive.zh)}」(${escapeHtml(pSpec.passive.desc)})` : '已掌握终极流派，全5技能结构彻底蜕变'}</div>
+              ${ev.nextStage > 0 && ev.kitPreview && ev.kitPreview.items && ev.kitPreview.items.length ? `<div class="guild-kit-diff"><div style="color:#fde68a;font-weight:800;">🔄 ${escapeHtml(ev.kitPreview.summaryText)}</div>${ev.kitPreview.items.filter(it => it.changes && it.changes.length).slice(0, 4).map(it => `<div class="guild-kit-diff-item"><span style="color:#a5f3fc;">• ${escapeHtml(it.baseName)}</span><span>→ ${escapeHtml(it.changes.join(' · '))}</span></div>`).join('')}</div>` : ''}
               <div class="pd-sk-bar"><i style="width:${ev.pct}%"></i></div>
             </div>`;
           }).join('')}
@@ -5729,7 +5805,45 @@
           ${activeStatuses.map(s => `<span class="detail-pill" style="display:inline-flex;align-items:center;gap:4px;"><img src="${resolveVfxPath(s.vfx)}" style="width:16px;height:16px;object-fit:contain;">${isEn() ? s.en : s.zh}${s.cnt > 0 ? ' · ' + s.cnt : ''}</span>`).join('')}
         </div>
       </div>` : '';
-    const degradeBanner = (!isEnemy && unit.isDegraded) ? `
+    let modalTraitsHtml = '';
+    if (!isEnemy) {
+      const mEvoKit = (window.DDSkillEvolution && DDSkillEvolution.resolveHeroKit) ? DDSkillEvolution.resolveHeroKit(unit) : null;
+      const mEvoPassive = mEvoKit ? mEvoKit.passive : null;
+      const mLines = [];
+      if (mEvoPassive) {
+        mLines.push(`<div class="trait-passive-line">✨ <b>流派被动【${escapeHtml(mEvoPassive.zh)}】</b>：${escapeHtml(mEvoPassive.desc)}${mEvoKit.kitSummary ? `（${escapeHtml(mEvoKit.kitSummary)}）` : ''}</div>`);
+      }
+      if (unit.resolveState && unit.resolveState.zh) {
+        const isV = unit.resolveState.type === 'virtue';
+        mLines.push(`<div style="color:${isV ? '#7ef5b8' : '#fda4af'};font-size:11.5px;">${isV ? '✨ <b>美德状态' : '😱 <b>折磨状态'}【${escapeHtml(unit.resolveState.zh)}】</b>${unit.resolveState.desc ? '：' + escapeHtml(unit.resolveState.desc) : ''}</div>`);
+      }
+      const mPills = window.DDSystems ? [
+        ...(unit.posQuirks || []).map(q => {
+          const def = DDSystems.DD_QUIRK_BY_ID[q.id];
+          return def ? `<span class="prog-pill prog-pos">${q.locked ? '🔒' : '✦'}${escapeHtml(def.zh)}<span class="trait-pill-desc">(${escapeHtml(def.desc)})</span></span>` : '';
+        }),
+        ...(unit.negQuirks || []).map(q => {
+          const def = DDSystems.DD_QUIRK_BY_ID[typeof q === 'string' ? q : q.id];
+          return def ? `<span class="prog-pill prog-neg">✖${escapeHtml(def.zh)}<span class="trait-pill-desc">(${escapeHtml(def.desc)})</span></span>` : '';
+        }),
+        ...(unit.diseases || []).map(d => {
+          const def = DDSystems.DD_QUIRK_BY_ID[typeof d === 'string' ? d : d.id];
+          return def ? `<span class="prog-pill prog-dis">☣️${escapeHtml(def.zh)}<span class="trait-pill-desc">(${escapeHtml(def.desc)})</span></span>` : '';
+        }),
+      ].filter(Boolean).join('') : '';
+      if (mLines.length || mPills) {
+        modalTraitsHtml = `<div class="trait-inline-box" style="margin-bottom:10px;">${mLines.join('')}${mPills ? `<div class="trait-inline-row">${mPills}</div>` : ''}</div>`;
+      }
+    } else if (Array.isArray(unit.affixes) && unit.affixes.length && window.DDCombat && DDCombat.DD_ENEMY_AFFIXES) {
+      const afItems = unit.affixes.map(aid => {
+        const af = DDCombat.DD_ENEMY_AFFIXES[aid];
+        return af ? `<div style="font-size:11.5px;color:#fde68a;">${af.icon} <b>${escapeHtml(isEn() ? af.en : af.zh)}</b>：${escapeHtml(af.desc)}</div>` : '';
+      }).filter(Boolean).join('');
+      if (afItems) {
+        modalTraitsHtml = `<div class="trait-inline-box" style="margin-bottom:10px;border-color:rgba(251,191,36,0.45);">${afItems}</div>`;
+      }
+    }
+        const degradeBanner = (!isEnemy && unit.isDegraded) ? `
       <div style="margin-bottom:10px;padding:8px 10px;border-radius:10px;background:rgba(184,42,78,0.22);border:1.5px solid #e0526c;font-size:12px;color:#ffd0dc;">
         ⚠️ <b>算力降频 · 工装态</b>：当前为降频状态（HP/伤害小幅受限，战利品金币 +25%）。可前往 <b>🏥 疗养院</b> 花费 400🪙 进行「算力觉醒」，恢复 4K 完整体与满额技能！
       </div>` : ((!isEnemy && (unit.awakened || unit.awakenedFromDegrade)) ? `<div style="margin-bottom:10px;padding:6px 10px;border-radius:10px;background:rgba(82,224,157,0.16);border:1.5px solid #4ad295;font-size:12px;color:#b8f3d4;">✨ <b>觉醒完整体</b>：已从算力降频觉醒，永久获得暴击 +5% 加成！</div>` : '');
@@ -5764,6 +5878,7 @@
         </div>
       </div>
       ${degradeBanner}
+      ${modalTraitsHtml}
       ${resHtml}
       ${statusHtml}
       <div style="font-size:13px;font-weight:900;color:#ffe799;margin-bottom:6px;">⚔️ 技能效果详情（${(unit.skills || []).length} 项）</div>
@@ -6040,23 +6155,29 @@
           ${curEvoPassive ? `<span class="prog-pill prog-mem" title="${curEvoPassive.desc}">✨${curEvoPassive.zh}</span>` : ''}
           <button class="prog-mini-btn" style="padding:2px 7px;border-radius:8px;background:#5a3b8c;color:#ffe799;" data-goto-guild="${h.uid}">📜 公会进阶</button>
         </div>`;
+      const fpCard = h.fixedPassive || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].fixedPassive) || null;
+      const passiveHtml = (fpCard || curEvoPassive) ? `
+        <div class="trait-inline-box">
+          ${fpCard ? `<div class="trait-fixed-line">🌟 <b>原生被动【${escapeHtml(fpCard.name)}】</b>：${escapeHtml(fpCard.desc)}</div>` : ''}
+          ${curEvoPassive ? `<div class="trait-passive-line">✨ <b>流派被动【${escapeHtml(curEvoPassive.zh)}】</b>：${escapeHtml(curEvoPassive.desc)}</div>` : ''}
+        </div>` : '';
       const quirkPills = window.DDSystems ? [
         ...(h.posQuirks || []).map(q => {
           const def = DDSystems.DD_QUIRK_BY_ID[q.id]; if (!def) return '';
-          return `<span class="prog-pill prog-pos" title="${def.desc}">${q.locked ? '🔒' : '✦'}${def.zh}${q.locked ? `<button class="prog-mini-btn" data-unlock-q="${h.uid}:${q.id}" title="解锁此怪癖（不退还金币）">解</button>` : `<button class="prog-mini-btn" data-lock-q="${h.uid}:${q.id}" title="锁定正面怪癖(${lockCost}G，上限3个)">锁</button>`}</span>`;
+          return `<span class="prog-pill prog-pos" title="${escapeHtml(def.desc)}">${q.locked ? '🔒' : '✦'}${escapeHtml(def.zh)}<span class="trait-pill-desc">(${escapeHtml(def.desc)})</span>${q.locked ? `<button class="prog-mini-btn" data-unlock-q="${h.uid}:${q.id}" title="解锁此怪癖（不退还金币）">解</button>` : `<button class="prog-mini-btn" data-lock-q="${h.uid}:${q.id}" title="锁定正面怪癖(${lockCost}G，上限3个)">锁</button>`}</span>`;
         }),
         ...(h.negQuirks || []).map(q => {
           const def = DDSystems.DD_QUIRK_BY_ID[typeof q === 'string' ? q : q.id]; if (!def) return '';
-          return `<span class="prog-pill prog-neg" title="${def.desc}">✖${def.zh}<button class="prog-mini-btn" data-rem-q="${h.uid}:${def.id}" title="移除负面怪癖(${remCost}G)">除</button></span>`;
+          return `<span class="prog-pill prog-neg" title="${escapeHtml(def.desc)}">✖${escapeHtml(def.zh)}<span class="trait-pill-desc">(${escapeHtml(def.desc)})</span><button class="prog-mini-btn" data-rem-q="${h.uid}:${def.id}" title="移除负面怪癖(${remCost}G)">除</button></span>`;
         }),
         ...(h.diseases || []).map(d => {
           const def = DDSystems.DD_QUIRK_BY_ID[typeof d === 'string' ? d : d.id]; if (!def) return '';
-          return `<span class="prog-pill prog-dis" title="${def.desc}">☣️${def.zh}<button class="prog-mini-btn" data-cure-d="${h.uid}:${def.id}" title="治愈疾病(${cureCost}G)">治</button></span>`;
+          return `<span class="prog-pill prog-dis" title="${escapeHtml(def.desc)}">☣️${escapeHtml(def.zh)}<span class="trait-pill-desc">(${escapeHtml(def.desc)})</span><button class="prog-mini-btn" data-cure-d="${h.uid}:${def.id}" title="治愈疾病(${cureCost}G)">治</button></span>`;
         }),
       ].join('') : '';
       const memPills = window.DDSystems ? (h.memories || []).map(mid => {
         const def = DDSystems.DD_MEMORY_BY_ID[mid];
-        return def ? `<span class="prog-pill prog-mem" title="${def.desc}">🧠${def.zh}</span>` : '';
+        return def ? `<span class="prog-pill prog-mem" title="${escapeHtml(def.desc)}">🧠${escapeHtml(def.zh)}<span class="trait-pill-desc">(${escapeHtml(def.desc)})</span></span>` : '';
       }).join('') : '';
       const canInscribe = window.DDSystems && (h.memorySlots || 0) > (h.memories || []).length;
       const topBond = window.DDSystems ? G.partyUids.filter(u => u !== h.uid).map(u => {
@@ -6076,6 +6197,7 @@
             </div>
           </div>
           ${pathHtml}
+          ${passiveHtml}
           ${(quirkPills || memPills) ? `<div class="prog-row">${quirkPills}${memPills}</div>` : ''}
           <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;">
             ${(!inParty && !isResting) ? `<button class="q-btn q-btn-mint" data-join="${h.uid}">${t.joinParty}</button>` : ''}
@@ -6611,41 +6733,59 @@
 
   // ===== EXPEDITION & COMBAT =====
   function launchExpedition(regionId) {
+    // Anti-softlock: auto-fill party if empty; if roster is completely wiped, issue free emergency recruits
+    if (!Array.isArray(G.partyUids) || G.partyUids.length === 0) {
+      if (!Array.isArray(G.roster) || G.roster.length === 0) {
+        G.roster = ['gpt_dragon', 'mistral_baguette', 'sd_seed', 'minimax_conch'].map((id) => {
+          const inst = recruitHeroInstance(id, () => 0.99);
+          inst.uid = 'r_' + (G.nextUid++);
+          inst.hp = inst.stats.maxHp; inst.stress = 0;
+          return inst;
+        });
+      }
+      const restingSet = new Set(G.restingUids || []);
+      const avail = G.roster.filter(h => !restingSet.has(h.uid));
+      const pickList = avail.length ? avail : G.roster;
+      G.partyUids = pickList.slice(0, 4).map(h => h.uid);
+    }
     if (G.partyUids.length === 0) return;
     resetDungeonRuntimeTimers();
     const diffId = document.getElementById('mapDiffSelect').value || 'apprentice';
     const totalFloors = Number((document.getElementById('mapLengthSelect') && document.getElementById('mapLengthSelect').value) || 3);
     const reg = DD_REGION_BY_ID[regionId];
     const supMult = totalFloors === 3 ? 2 : (totalFloors === 2 ? 1.5 : 1);
-    const _supplyFee = (G.week || 1) <= 2 ? 0 : (totalFloors === 3 ? 520 : (totalFloors === 2 ? 340 : 180));
-    const _torchFee = (G.torches || 0) >= 2 ? 0 : ((G.week || 1) <= 2 ? 0 : 60);
-    const _totalLaunchCost = _supplyFee + _torchFee;
-    if (_totalLaunchCost > 0 && G.gold < _totalLaunchCost) {
-      showBanner(`⚠️ 本次 ${totalFloors} 层远征补给费需 ${_totalLaunchCost}🪙（当前 ${G.gold}🪙），可选择 1 层短途或分解多余装备！`, true);
-      return;
-    }
-    if (_totalLaunchCost > 0) G.gold -= _totalLaunchCost;
+    // Never hard-lock players out of dungeons for having low gold:
+    // 1-floor is always free (0G); 2/3-floor charges for full supplies when affordable, or falls back to free light-kit entry.
+    const _supplyFee = ((G.week || 1) <= 2 || totalFloors <= 1) ? 0 : (totalFloors === 3 ? 420 : 260);
+    const _barebones = _supplyFee > 0 && G.gold < _supplyFee;
+    const _paidFee = _barebones ? 0 : _supplyFee;
+    if (_paidFee > 0) G.gold -= _paidFee;
     const _torchesSpent = (G.torches || 0) >= 2 ? 2 : 0;
     if (_torchesSpent > 0) G.torches -= _torchesSpent;
+    const _supplies = _barebones
+      ? { torch: 5, food: 4, bandage: 1, antivenom: 1, holywater: 1, shovel: 1, herbs: 1, key: 1, firewood: 1 }
+      : {
+          torch: Math.round(9 * supMult), food: Math.round(8 * supMult),
+          bandage: Math.round(3 * supMult), antivenom: Math.round(3 * supMult),
+          holywater: Math.round(2.5 * supMult), shovel: Math.round(2.5 * supMult),
+          herbs: Math.round(2.5 * supMult), key: Math.round(2 * supMult), firewood: totalFloors,
+        };
     G.exp = {
       regionId, diffId, floor: 1, totalFloors, torch: 100,
       torchesSpent: _torchesSpent, hasLeftEntry: false,
       map: createDungeonMap(regionId, 1, totalFloors),
-      supplies: { /* torches synced */
-        torch: Math.round(9 * supMult), food: Math.round(8 * supMult),
-        bandage: Math.round(3 * supMult), antivenom: Math.round(3 * supMult),
-        holywater: Math.round(2.5 * supMult), shovel: Math.round(2.5 * supMult),
-        herbs: Math.round(2.5 * supMult), key: Math.round(2 * supMult), firewood: totalFloors,
-      },
+      supplies: _supplies,
       pendingHeirlooms: 0, campBuffs: [], activeCamp: null,
       battlesWon: 0, roomsExplored: 0,
       lootGold: 0, lootItems: [],
-      log: [`[远征] 踏入【${reg.zh_name}】第 1/${totalFloors} 层（大型多分支地牢，约 ${totalFloors * 20} 分钟+ 探索），点击右下角地图或按 D 开始走格子！`],
+      log: [`[远征] 踏入【${reg.zh_name}】第 1/${totalFloors} 层${_barebones ? '（金币不足，已免费配发救急轻装补给强闯）' : ''}，点击右下角地图或按 D 开始走格子！`],
     };
     combat = null; inspectHeroUid = G.partyUids[0]; selectedSkillId = null; bgScrollPx = 0;
     persist();
     showDungeon();
-    showBanner(`踏入【${reg.zh_name}】第 1/${totalFloors} 层！`);
+    showBanner(_barebones
+      ? `🎒 金币不足（需 ${_supplyFee}🪙），已零成本轻装踏入【${reg.zh_name}】第 1/${totalFloors} 层！`
+      : `踏入【${reg.zh_name}】第 1/${totalFloors} 层！`);
   }
 
   function addExpLog(msg) {
@@ -8711,7 +8851,8 @@
       const supBtns = (window.DDSystems ? supPairs.map(([sid, ikey]) => {
         const inter = DDSystems.DD_CURIO_SUPPLY_INTERACTIONS[ikey];
         const _m = _curioPrefs.includes(ikey) ? ' data-curio-match="1"' : '';
-        return inter ? `<button class="q-btn q-btn-gold" data-curio-sup="${sid}:${ikey}"${_m} title="${inter.effectDesc}">${inter.zh}(${exp.supplies[sid]})</button>` : '';
+        const _recBadge = _curioPrefs.includes(ikey) ? ' ★推荐' : '';
+        return inter ? `<button class="q-btn q-btn-gold curio-sup-btn" data-curio-sup="${sid}:${ikey}"${_m}><span>${escapeHtml(inter.zh)}(${exp.supplies[sid]})${_recBadge}</span><small>${escapeHtml(inter.effectDesc)}</small></button>` : '';
       }).join('') : '');
       container.innerHTML = `<div class="corridor-prop-box"><div class="prop-card">
         <img class="prop-art-img" src="${resolvePropPath((exp.regionId === 'rlyeh_abyss' || exp.regionId === 'mesoamerica_eclipse') ? 'prop_eldrich_totem' : (exp.regionId === 'celtic_mists' || exp.regionId === 'ancient_cradle' ? 'prop_altar_mythic' : 'prop_curio'))}" alt="curio">
@@ -8948,6 +9089,40 @@
     document.getElementById('hudHeroStats').innerHTML =
       `<span>HP <b>${Math.min(mh, h.hp)}/${mh}</b></span><span>Stress <b>${h.stress || 0}</b></span><span>DMG <b>${dmg}</b></span><span>SPD <b>${spdVal}</b></span><span>CRIT <b>${combat ? Math.round(DDCombat.getStat(h, 'crit', combat)) : Math.round((st.crit || 8) + (h.level || 0) + (eqB.crit || 0))}%</b></span>`;
 
+    const traitBar = document.getElementById('hudTraitBar');
+    if (traitBar) {
+      const chips = [];
+      if (h.resolveState && h.resolveState.zh) {
+        const isV = h.resolveState.type === 'virtue';
+        const rDesc = h.resolveState.desc ? `·${h.resolveState.desc}` : '';
+        chips.push(`<span class="hud-trait-chip ${isV ? 'is-virtue' : 'is-affliction'}">${isV ? '✨美德' : '😱折磨'}:${escapeHtml(h.resolveState.zh)}${escapeHtml(rDesc)}</span>`);
+      }
+      const hudFp = h.fixedPassive || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].fixedPassive) || null;
+      if (hudFp) {
+        chips.push(`<span class="hud-trait-chip is-fixed">🌟${escapeHtml(hudFp.name)}:${escapeHtml(hudFp.desc)}</span>`);
+      }
+      const hudEvo = (window.DDSkillEvolution && DDSkillEvolution.resolveHeroKit) ? DDSkillEvolution.resolveHeroKit(h) : null;
+      if (hudEvo && hudEvo.passive) {
+        chips.push(`<span class="hud-trait-chip is-evo">✨${escapeHtml(hudEvo.passive.zh)}:${escapeHtml(hudEvo.passive.desc)}</span>`);
+      }
+      if (window.DDSystems) {
+        (h.posQuirks || []).forEach(q => {
+          const def = DDSystems.DD_QUIRK_BY_ID[q.id];
+          if (def) chips.push(`<span class="hud-trait-chip is-pos">✦${escapeHtml(def.zh)}(${escapeHtml(def.desc)})</span>`);
+        });
+        (h.negQuirks || []).forEach(q => {
+          const def = DDSystems.DD_QUIRK_BY_ID[typeof q === 'string' ? q : q.id];
+          if (def) chips.push(`<span class="hud-trait-chip is-neg">✖${escapeHtml(def.zh)}(${escapeHtml(def.desc)})</span>`);
+        });
+        (h.diseases || []).forEach(d => {
+          const def = DDSystems.DD_QUIRK_BY_ID[typeof d === 'string' ? d : d.id];
+          if (def) chips.push(`<span class="hud-trait-chip is-neg">☣️${escapeHtml(def.zh)}(${escapeHtml(def.desc)})</span>`);
+        });
+      }
+      traitBar.innerHTML = chips.length ? chips.join('') : '<span style="color:#9a8ec2;font-size:10px;">点击查看英雄被动与状态详情</span>';
+      traitBar.onclick = () => openUnitDetailModal(h);
+    }
+
     const eqMap = h.equipment || {};
     const enhMap = h.enhanceMap || {};
     document.getElementById('hudHeroGear').innerHTML = DD_EQUIP_SLOTS.map(sl => {
@@ -9032,7 +9207,7 @@
     document.getElementById('cPaneSupplies').innerHTML = SUPPLY_DEFS.map(s => {
       const cnt = exp.supplies[s.id] || 0;
       return `<div class="supply-item ${cnt <= 0 ? 'empty' : ''}" data-sup="${s.id}" title="${isEn() ? s.descEn : s.descZh}">
-        <span class="s-cnt">${cnt}</span><span class="s-ico">${s.icon}</span><span class="s-nm">${isEn() ? s.en : s.zh}</span>
+        <span class="s-cnt">${cnt}</span><span class="s-ico">${s.icon}</span><span class="s-nm">${isEn() ? s.en : s.zh}</span><span class="s-desc">${isEn() ? s.descEn : s.descZh}</span>
       </div>`;
     }).join('');
     document.getElementById('cPaneSupplies').querySelectorAll('[data-sup]').forEach(el => { el.onclick = () => useSupply(el.dataset.sup); });
