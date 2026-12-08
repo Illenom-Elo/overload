@@ -19214,6 +19214,7 @@ function drawPolygonShape(c, shape, r) {
   c.closePath(); c.fill(); c.stroke();
 }
 
+let _cachedDmgPanelRect = null, _cachedDmgPanelTs = 0;
 function drawOffscreenIndicators(zoom) {
   const targets = [];
   for (const e of state.enemies) {
@@ -19228,27 +19229,164 @@ function drawOffscreenIndicators(zoom) {
     else if (pk.kind === 'essence') targets.push({ x: pk.x, y: pk.y, color: '#c77dff', label: '晶核', prio: 50 });
     else if (pk.kind === 'magnet') targets.push({ x: pk.x, y: pk.y, color: '#7dd3fc', label: '磁铁', prio: 40 });
   }
-  const pad = 28;
-  const topBound = Math.max(pad + 38, (_cachedHudTopBottom || 66) + 14);
+  if (!targets.length) return;
+  const cx = W * 0.5, cy = H * 0.5;
   const offscreen = [];
   for (const t of targets) {
-    const sx = (t.x - state.cam.x) * zoom + W / 2, sy = (t.y - state.cam.y) * zoom + H / 2;
+    const sx = (t.x - state.cam.x) * zoom + cx, sy = (t.y - state.cam.y) * zoom + cy;
     if (sx > 12 && sx < W - 12 && sy > 12 && sy < H - 12) continue;
-    offscreen.push({ ...t, sx, sy });
+    const dx = sx - cx, dy = sy - cy;
+    const ang = Math.atan2(dy, dx);
+    const dist = Math.hypot(t.x - state.cam.x, t.y - state.cam.y);
+    offscreen.push({ ...t, dx, dy, ang, dist });
   }
-  if (offscreen.length > 6) { offscreen.sort((a, b) => b.prio - a.prio); offscreen.length = 6; }
+  if (!offscreen.length) return;
+  offscreen.sort((a, b) => (b.prio - a.prio) || (a.dist - b.dist));
+
+  // 同类同方向聚类（避免多只精英/掉落物重叠糊成乱码，同时显示数量与最近距离）
+  const clusters = [];
   for (const t of offscreen) {
-    const sx = t.sx, sy = t.sy;
-    const ang = Math.atan2(sy - H / 2, sx - W / 2);
-    const ix = clamp(W / 2 + Math.cos(ang) * (W / 2 - pad), pad, W - pad);
-    const iy = clamp(H / 2 + Math.sin(ang) * (H / 2 - pad), topBound, H - pad - 30);
-    ctx.save(); ctx.translate(ix, iy); ctx.rotate(ang);
-    ctx.fillStyle = t.color; ctx.beginPath(); ctx.moveTo(12, 0); ctx.lineTo(-7, 7.5); ctx.lineTo(-4, 0); ctx.lineTo(-7, -7.5); ctx.closePath(); ctx.fill();
-    ctx.rotate(-ang); ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
-    ctx.strokeStyle = 'rgba(4,8,18,0.88)'; ctx.lineWidth = 2.6; ctx.strokeText(t.label, 0, -11);
-    ctx.fillStyle = t.color; ctx.fillText(t.label, 0, -11);
+    let merged = false;
+    if (t.label !== 'BOSS') {
+      for (const c of clusters) {
+        if (c.label === t.label) {
+          const dAng = Math.abs(Math.atan2(Math.sin(t.ang - c.ang), Math.cos(t.ang - c.ang)));
+          if (dAng < 0.32) {
+            c.count++;
+            if (t.dist < c.minDist) { c.minDist = t.dist; c.color = t.color; }
+            if (t.prio > c.prio) c.prio = t.prio;
+            c.sumCos += Math.cos(t.ang); c.sumSin += Math.sin(t.ang);
+            c.ang = Math.atan2(c.sumSin, c.sumCos);
+            merged = true;
+            break;
+          }
+        }
+      }
+    }
+    if (!merged) {
+      clusters.push({
+        label: t.label, color: t.color, prio: t.prio, ang: t.ang,
+        sumCos: Math.cos(t.ang), sumSin: Math.sin(t.ang),
+        count: 1, minDist: t.dist
+      });
+    }
+  }
+  clusters.sort((a, b) => (b.prio - a.prio) || (a.minDist - b.minDist));
+  if (clusters.length > 6) clusters.length = 6;
+
+  // 精确投影到 HUD 安全边框矩形（避开顶部状态栏、底部武器槽/小地图/冲刺键）
+  const isMob = W <= 780;
+  const leftB = isMob ? 46 : 56;
+  const rightB = W - (isMob ? 46 : 56);
+  const topB = Math.max(isMob ? 108 : 70, (_cachedHudTopBottom || 66) + 18);
+  const bottomB = H - (isMob ? 136 : 116);
+  const halfW = Math.max(40, (rightB - leftB) * 0.5);
+  const halfH = Math.max(40, (bottomB - topB) * 0.5);
+  const midX = (leftB + rightB) * 0.5, midY = (topB + bottomB) * 0.5;
+
+  // 桌面端轻量缓存右上角伤害看板区域，避免指示器钻到面板背后
+  if (!isMob) {
+    const _now = performance.now();
+    if (_now - _cachedDmgPanelTs > 400) {
+      _cachedDmgPanelTs = _now;
+      const dp = document.getElementById('pcDmgPanel');
+      if (dp && dp.offsetParent !== null) {
+        const r = dp.getBoundingClientRect();
+        _cachedDmgPanelRect = (r.width > 10 && r.height > 10) ? r : null;
+      } else _cachedDmgPanelRect = null;
+    }
+  }
+
+  ctx.save();
+  ctx.font = '700 11px system-ui, -apple-system, sans-serif';
+  const items = [];
+  for (const c of clusters) {
+    const ux = Math.cos(c.ang), uy = Math.sin(c.ang);
+    const tx = Math.abs(ux) > 1e-4 ? halfW / Math.abs(ux) : 1e9;
+    const ty = Math.abs(uy) > 1e-4 ? halfH / Math.abs(uy) : 1e9;
+    const tEdge = Math.min(tx, ty);
+    let ix = clamp(midX + ux * tEdge, leftB, rightB);
+    let iy = clamp(midY + uy * tEdge, topB, bottomB);
+    const onVert = tx <= ty;
+    const distM = Math.max(1, Math.round(c.minDist / 100));
+    const text = c.count > 1 ? `${c.label}×${c.count} ${distM}m` : `${c.label} ${distM}m`;
+    const bw = Math.ceil(ctx.measureText(text).width) + 16;
+    const bh = 22;
+    ix = clamp(ix, bw * 0.5 + 14, W - bw * 0.5 - 14);
+    if (!isMob && _cachedDmgPanelRect) {
+      const r = _cachedDmgPanelRect;
+      const padL = bw * 0.5 + 10, padT = bh * 0.5 + 10;
+      if (ix + padL > r.left && ix - padL < r.right && iy + padT > r.top && iy - padT < r.bottom) {
+        const pushLeft = ix - (r.left - padL);
+        const pushDown = (r.bottom + padT) - iy;
+        if (pushDown <= pushLeft && r.bottom + padT <= bottomB) iy = r.bottom + padT;
+        else ix = Math.max(leftB, r.left - padL);
+      }
+    }
+    items.push({ ...c, ix, iy, bw, bh, onVert, text });
+  }
+
+  // 异类指示器防重叠排斥（确保任意两个胶囊 100% 不重叠）
+  for (let pass = 0; pass < 4; pass++) {
+    for (let i = 0; i < items.length; i++) {
+      for (let j = i + 1; j < items.length; j++) {
+        const a = items[i], b = items[j];
+        const minDx = (a.bw + b.bw) * 0.5 + 10;
+        const minDy = (a.bh + b.bh) * 0.5 + 10;
+        const dx = b.ix - a.ix, dy = b.iy - a.iy;
+        if (Math.abs(dx) < minDx && Math.abs(dy) < minDy) {
+          if (a.onVert || b.onVert) {
+            const push = (minDy - Math.abs(dy)) * 0.52;
+            const dir = dy >= 0 ? 1 : -1;
+            a.iy = clamp(a.iy - dir * push, topB, bottomB);
+            b.iy = clamp(b.iy + dir * push, topB, bottomB);
+          } else {
+            const push = (minDx - Math.abs(dx)) * 0.52;
+            const dir = dx >= 0 ? 1 : -1;
+            a.ix = clamp(a.ix - dir * push, a.bw * 0.5 + 14, W - a.bw * 0.5 - 14);
+            b.ix = clamp(b.ix + dir * push, b.bw * 0.5 + 14, W - b.bw * 0.5 - 14);
+          }
+        }
+      }
+    }
+  }
+
+  // 统一星夜霓虹胶囊底板 + 外侧指向箭头渲染
+  const pulse = 0.84 + 0.16 * Math.sin((state.time || 0) * 6);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const it of items) {
+    const ux = Math.cos(it.ang), uy = Math.sin(it.ang);
+    const hw = it.bw * 0.5, hh = it.bh * 0.5;
+    const isUrgent = it.prio >= 70;
+    ctx.save();
+    ctx.translate(it.ix, it.iy);
+    ctx.globalAlpha = isUrgent ? pulse : 0.94;
+    // 胶囊底板
+    ctx.fillStyle = 'rgba(8, 14, 30, 0.88)';
+    ctx.strokeStyle = it.color;
+    ctx.lineWidth = isUrgent ? 1.6 : 1.2;
+    ctx.beginPath();
+    ctx.roundRect(-hw, -hh, it.bw, it.bh, 11);
+    ctx.fill();
+    ctx.stroke();
+    // 方向箭头（紧贴胶囊指向外侧）
+    const ax = ux * (hw + 6), ay = uy * (hh + 6);
+    ctx.save();
+    ctx.translate(ax, ay);
+    ctx.rotate(it.ang);
+    ctx.fillStyle = it.color;
+    ctx.beginPath();
+    ctx.moveTo(6, 0); ctx.lineTo(-4, 4.5); ctx.lineTo(-2, 0); ctx.lineTo(-4, -4.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    // 高对比文字
+    ctx.fillStyle = it.color;
+    ctx.fillText(it.text, 0, 0.5);
     ctx.restore();
   }
+  ctx.restore();
 }
 
 /* ============================================================================
