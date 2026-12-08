@@ -111,6 +111,14 @@ ASSETS_ATTRIBUTION_AND_MAP.md  # 素材映射与构图来源
 - 云存档使用 `uid + saveSecret` 双重校验，默认关闭。
 - 上报接口仅接受白名单事件，并限制单日数据量。
 
+## 玩家反馈与持续迭代
+
+- 游戏内按 `F2`（或右下角「报问题 F2」）提交问题：自动附带截图、FPS、控制台报错与游戏状态；服务不可达时先存本地，联网自动补投。
+- 复盘页：`/feedback.html`（本地 `python tools/serve.py` 后访问 `http://127.0.0.1:3880/feedback.html`）；可标记「已验证 / 待验 / 不修」，并复制未解决清单。
+- 生产反馈账本：`python tools/pull_feedback.py` 拉到本地 `feedback/inbox.jsonl`（按 id 去重）。
+- 单轮迭代：`python tools/iterate_loop.py --lane a`（干跑）或 `--lane a --send`（发 Gemini→应用补丁→冒烟→提交 lane 分支）。
+- 定时：Windows 计划任务 `OverloadLaneA` / `OverloadLaneB` 每 30 分钟错峰执行；`--only-if-items` 保证账本为空时不打扰 Gemini。
+
 ## 更新流程
 
 1. 修改对应游戏目录（`survivor/` 或 `chibi-dungeon/`）或 `shared/assets/`、`server_telemetry.js`。
