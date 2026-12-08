@@ -3268,6 +3268,7 @@
       <span class="res-pill">🎒 <b id="hudVaultCount">0</b></span>
       <button class="q-btn q-btn-cream" id="btnSettingsHamlet" title="全局难度与Mod规则设置">⚙️ 设置</button>
       <button class="q-btn q-btn-cream" id="btnGlossaryHamlet">📖 术语</button>
+      <button class="q-btn" id="btnMuteHamlet" title="音效开关" aria-label="音效开关">🔊</button>
       <button class="q-btn" id="btnLangHamlet">🌐 EN</button>
     </div>
   </header>
@@ -3430,6 +3431,7 @@
         <button class="q-btn q-btn-gold" id="btnDungeonEquip" title="安全房间换装与升级">🛡️</button>
         <button class="q-btn q-btn-cream" id="btnSettingsStage" title="全局难度与Mod规则设置">⚙️</button>
         <button class="q-btn q-btn-cream" id="btnGlossaryStage">📖</button>
+        <button class="q-btn" id="btnMuteStage" title="音效开关" aria-label="音效开关">🔊</button>
         <button class="q-btn" id="btnLangStage">🌐</button>
         <button class="q-btn q-btn-coral" id="btnRetreatHamlet">🏳️</button>
       </div>
@@ -3675,9 +3677,29 @@
 <script src="dd_rpg/dd_monsters_db.js"></script>
 <script src="dd_rpg/dd_combat_engine.js"></script>
 <script src="dd_rpg/dd_chibi_svg.js"></script>
+<script src="dd_rpg/dd_audio.js"></script>
 <script>
 (function () {
   const SAVE_KEY = 'overload_dd_rpg_save_v1';
+
+  function sfxPlay(type, opts) {
+    if (window.DD_SFX && typeof window.DD_SFX.play === 'function') {
+      window.DD_SFX.play(type, opts);
+    }
+  }
+  function syncAudioButtons() {
+    const muted = !!(window.DD_SFX && window.DD_SFX.isMuted());
+    const icon = muted ? '🔇' : '🔊';
+    const label = (G && G.lang === 'en') ? (muted ? 'Sound Off (click to unmute)' : 'Sound On (click to mute)') : (muted ? '音效已静音（点击开启）' : '音效开启（点击静音）');
+    ['btnMuteHamlet', 'btnMuteStage'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = icon;
+      el.title = label;
+      el.setAttribute('aria-label', label);
+      el.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    });
+  }
 
   // ===== BILINGUAL DICTIONARY (ZH / EN) =====
   const I18N = {
@@ -4196,6 +4218,13 @@
             ${[1, 2, 4].map(sp => `<button class="q-btn ${Number(ms.combatSpeed) === sp ? 'q-btn-gold' : ''}" data-speed="${sp}" style="padding:4px 8px;font-size:11.5px;">${sp}×</button>`).join('')}
           </div>
         </div>
+        <div class="setting-toggle-row">
+          <div>${isEn ? '🔊 Sound Effects' : '🔊 战斗与界面音效'}<small>${isEn ? 'Web Audio stereo SFX & volume' : '立体声打击/受击/火把/脚步反馈，可随时静音'}</small></div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <input type="range" id="setAudioVol" min="0" max="100" step="5" value="${Math.round(((window.DD_SFX && window.DD_SFX.getVolume()) || 0.72) * 100)}" style="width:78px;">
+            <input type="checkbox" id="setAudioEnabled" ${!(window.DD_SFX && window.DD_SFX.isMuted()) ? 'checked' : ''}>
+          </div>
+        </div>
       </div>
       <div class="settings-section-title">${isEn ? 'TIME & WEEK ESCALATION (WEEKLY RESET)' : '周次与现实时间递进增压（现实周重置）'}</div>
       <div class="settings-grid">
@@ -4262,6 +4291,15 @@
     bindToggle('setNoHeartAttack', 'noHeartAttack');
     bindToggle('setWeekScalingEnabled', 'weekScalingEnabled');
     bindToggle('setRealtimeWeeklyEnabled', 'realtimeWeeklyEnabled');
+    const aEn = document.getElementById('setAudioEnabled');
+    if (aEn && window.DD_SFX) {
+      aEn.onchange = () => { window.DD_SFX.setMuted(!aEn.checked); syncAudioButtons(); if (aEn.checked) sfxPlay('ui_click'); };
+    }
+    const aVol = document.getElementById('setAudioVol');
+    if (aVol && window.DD_SFX) {
+      aVol.oninput = () => { window.DD_SFX.setVolume(Number(aVol.value) / 100); };
+      aVol.onchange = () => { sfxPlay('ui_click'); };
+    }
     body.querySelectorAll('[data-speed]').forEach(btn => {
       btn.onclick = () => {
         G.settings = Object.assign(getModSettings(), { combatSpeed: Number(btn.getAttribute('data-speed')) || 1 });
@@ -4349,6 +4387,7 @@
     document.getElementById('btnGlossaryHamlet').textContent = t.glossaryBtn;
     document.getElementById('btnLangHamlet').textContent = t.langToggle;
     document.getElementById('btnLangStage').textContent = isEn() ? '🌐 中' : '🌐 EN';
+    syncAudioButtons();
     document.getElementById('txtCoachSub').textContent = t.coachSub;
     document.getElementById('btnRefreshCoach').textContent = t.refreshCoach;
     document.getElementById('btnResetSave').textContent = t.resetSave;
@@ -6852,6 +6891,7 @@
     }
     if (G.partyUids.length === 0) return;
     resetDungeonRuntimeTimers();
+    sfxPlay('depart');
     const diffId = document.getElementById('mapDiffSelect').value || 'apprentice';
     const totalFloors = Number((document.getElementById('mapLengthSelect') && document.getElementById('mapLengthSelect').value) || 3);
     const reg = DD_REGION_BY_ID[regionId];
@@ -7679,6 +7719,7 @@
         void aEl.offsetWidth;
         aEl.classList.add(appliedActCls);
       }
+      sfxPlay('step', { pan: actor.side === 'enemy' ? 0.3 : -0.3 });
       spawnCastTag(actor.uid, delta < 0 ? (isEn() ? 'Advance' : '前进换位') : (isEn() ? 'Retreat' : '后撤换位'), actor.side === 'enemy');
     } else if (actor && !res.skipped) {
       const sideKey = actor.side === 'hero' ? 'hero' : 'enemy';
@@ -7702,6 +7743,8 @@
       if (isHeavyMoment) cam.classList.add('clash-heavy');
       applyClashFocusClasses(true);
       if (usedSkill) {
+        const actorPan = actor.side === 'enemy' ? 0.35 : -0.35;
+        sfxPlay((vfxSpec.motion === 'support' || vfxSpec.motion === 'heal') ? 'heal' : 'attack', { pan: actorPan });
         spawnCastTag(actor.uid, `${usedSkill.name}`, actor.side === 'enemy');
       }
       if (vfxSpec.ranged && hits.length > 0) {
@@ -7734,6 +7777,15 @@
         cam.classList.add('shake');
         scheduleSafe(() => cam.classList.remove('shake'), Math.round(350 / speedMult));
       }
+      const impactPan = hits.length > 0 ? (hits[0].u.side === 'enemy' ? 0.35 : -0.35) : (actor && actor.side === 'hero' ? 0.3 : -0.3);
+      if (isHeartAttack || hits.some(({ u }) => u.deathsDoor && !u.dead)) sfxPlay('deaths_door', { pan: -0.25 });
+      if (triggeredRx) sfxPlay('reaction', { pan: impactPan });
+      else if (isCrit && hits.length > 0) sfxPlay('crit', { pan: impactPan });
+      else if (hits.length > 0) sfxPlay('hit', { pan: impactPan });
+      else if (isDodge) sfxPlay('miss', { pan: impactPan });
+      if (killedUnits.length > 0) scheduleSafe(() => sfxPlay('kill', { pan: killedUnits[0].side === 'enemy' ? 0.35 : -0.35 }), Math.round(90 / speedMult));
+      if (heals.length > 0 || stressHeals.length > 0) sfxPlay('heal', { pan: -0.25 });
+      if (stresses.length > 0) sfxPlay('stress', { pan: -0.25 });
       if (isHeartAttack) showBanner(isEn() ? '💔 HEART ATTACK!' : '💔 心脏骤停！精神彻底崩溃！', true);
       else if (triggeredRx) showBanner(isEn() ? '⚡ Elemental Resonance!' : '⚡ 元素共鸣反应爆发！');
       else if (isCrit && actor && actor.side === 'hero') showBanner(isEn() ? '💥 CRITICAL HIT!' : '💥 致命一击！');
@@ -8159,6 +8211,7 @@
       showBanner(`⚰️ 永久阵亡！${fallenUids.length} 位英雄已安葬至城镇墓园！`, true);
     }
     if (combat.status === 'victory') {
+      sfxPlay('victory');
       G.exp.battlesWon = (G.exp.battlesWon || 0) + 1;
       const fl = G.exp.floor || 1;
       const affix = G.exp.map && G.exp.map.affix;
@@ -8265,6 +8318,7 @@
       }
       if (autoMode) scheduleSafe(scheduleAutoExploreStep, Math.round(600 / speedMult));
     } else if (combat.status === 'defeat') {
+      sfxPlay('defeat');
       autoMode = false; { const _ab = document.getElementById('btnAutoToggle'); if (_ab) { _ab.classList.remove('active'); _ab.textContent = I18N[G.lang || 'zh'].autoOff; } }
       document.getElementById('btnAutoToggle').textContent = T().autoOff;
       settleExpeditionLoot(0.30, '小队团灭溃逃');
@@ -8275,6 +8329,7 @@
 
   // ===== CORRIDOR WALKING =====
   function triggerWalkAnim(dir) {
+    sfxPlay('step', { pan: dir > 0 ? 0.12 : -0.12 });
     const bg = document.getElementById('stageBg');
     const hf = document.getElementById('heroFormation');
     bgScrollPx += (dir > 0 ? -180 : 180);
@@ -8464,6 +8519,7 @@
     const exp = G.exp;
     const hero = resolveSupplyHero(targetUid);
     if (supId === 'torch') {
+      sfxPlay('torch');
       exp.supplies.torch--;
       if (combat) combat.torch = Math.min(100, combat.torch + 25);
       else exp.torch = Math.min(100, exp.torch + 25);
@@ -8510,9 +8566,11 @@
         return;
       }
       exp.supplies.firewood--;
+      sfxPlay('camp');
       exp.activeCamp = { points: 12, used: [], guarded: false, roomId: exp.map.roomId };
       showBanner('🏕️ 点燃篝火！获得 12 点扎营休整点（未启用守夜警戒有 35% 概率触发夜间伏击！）');
     } else { return; }
+    if (supId !== 'torch' && supId !== 'firewood') sfxPlay('supply', { pan: -0.2 });
     exp.hasUsedSupplyOrCamp = true;
     persist(); renderDungeonAll();
   }
@@ -9627,6 +9685,16 @@
   document.getElementById('btnQuickLaunch').onclick = () => switchHamletTab('secExpedition');
   document.getElementById('btnLangHamlet').onclick = toggleLanguage;
   document.getElementById('btnLangStage').onclick = toggleLanguage;
+  ['btnMuteHamlet', 'btnMuteStage'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.onclick = () => { if (window.DD_SFX) window.DD_SFX.toggleMute(); syncAudioButtons(); };
+  });
+  syncAudioButtons();
+  document.addEventListener('click', (ev) => {
+    const btn = ev.target && ev.target.closest ? ev.target.closest('button.q-btn, button.nav-pill, button.skill-btn, button.dd-util-btn, button.bs-tab-btn') : null;
+    if (!btn || btn.disabled || btn.id === 'btnMuteHamlet' || btn.id === 'btnMuteStage' || btn.id === 'btnWalkFwd' || btn.id === 'btnWalkBack') return;
+    sfxPlay('ui_click');
+  }, { passive: true });
   document.getElementById('btnGlossaryHamlet').onclick = () => document.getElementById('glossaryModal').classList.remove('hidden');
   document.getElementById('btnGlossaryStage').onclick = () => document.getElementById('glossaryModal').classList.remove('hidden');
   document.getElementById('btnCloseGlossary').onclick = () => document.getElementById('glossaryModal').classList.add('hidden');
