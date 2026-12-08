@@ -2999,7 +2999,7 @@ const GAME_DATA = {
     { id: 'con_elixir_en',   name: '异能共振胶囊',   cost: 240, oncePerMarket: true, color: '#c77dff', desc: '永久异能提升（S26+温和递减），下关异常伤+45%（限购1次）',   use: (p, m) => { const es = state.stage <= 25 ? state.stage : (25 + Math.pow(state.stage - 25, 0.78) * 1.35); const add = Math.round((8 + es * 1.8) * m); p.bonusStats.en += add; p.nextStageBuff.status = (p.nextStageBuff.status || 0) + 45; return `永久异能 +${add}，下关异常伤 +45%`; } },
     { id: 'con_forge_scroll',name: '大师强化卷轴',   cost: 460, oncePerMarket: true, color: '#ffd56b', desc: '随机为1件已穿装备免费强化+2（+10以上+1，限购1次）', use: (p) => { const eq = getActiveSlots().map(sl => p.equip[sl.id]).filter(Boolean); if (!eq.length) return false; const g = pick(eq); const inc = g.level >= 10 ? 1 : 2; for (let i = 0; i < inc; i++) enhanceGearOnce(g, true); return `${g.name} 强化 +${inc} → 当前 +${g.level}`; } },
     { id: 'con_cleanse_orb', name: '诅咒净化核心',   cost: 480, oncePerMarket: true, color: '#7dd3fc', desc: '清除1层诅咒并永久全三围+5（限购1次）', use: (p) => { p.bonusStats.fp += 5; p.bonusStats.ag += 5; p.bonusStats.en += 5; if (!state.activeCurses.length) { p.bonusStats.fp += 3; return '无诅咒，直接获得全三围强化！'; } const _ci = randInt(0, state.activeCurses.length - 1), rm = state.activeCurses[_ci]; if ((rm._cnt || 1) > 1) rm._cnt--; else state.activeCurses.splice(_ci, 1); recalcStageMods(); return `净化 1 层【${rm.name}】并全三围+5`; } },
-    { id: 'con_shield_pack', name: '战术纳米护盾包', cost: 280, oncePerMarket: true, color: '#38b6ff', desc: '回满生命与满护盾，下关开局5秒无敌（限购1次）',   use: (p) => { if (!p.relics.glassCannon) p.hp = p.stats.maxHp; if (!p.relics.speedDemon && (p.stats.maxShield || 0) > 0) p.shield = Math.max(p.shield, p.stats.maxShield); p.nextStageBuff.invuln = 5; } },
+    { id: 'con_shield_pack', name: '战术纳米护盾包', cost: 280, oncePerMarket: true, isHealItem: true, color: '#38b6ff', desc: '回满生命与满护盾，下关开局5秒无敌（限购1次；满血时不可浪费）', use: (p) => { if (!p || p.hp >= (p.stats?.maxHp || 1) - 1e-6) return false; if (!p.relics.glassCannon) p.hp = p.stats.maxHp; if (!p.relics.speedDemon && (p.stats.maxShield || 0) > 0) p.shield = Math.max(p.shield, p.stats.maxShield); p.nextStageBuff.invuln = 5; } },
     { id: 'con_life_invuln', name: '绝对无敌核心[槽]', cost: 480, oncePerMarket: true, maxHold: 2, slotKey: 'invuln', color: '#7dd3fc', desc: '存入保命槽(上限2)：濒死自动触发4.0秒×增益无敌(上限6秒)并清弹幕',   use: (p) => { if (p.lifeSlots.invuln >= 2) return false; p.lifeSlots.invuln++; return `无敌核心 +1（当前 ${p.lifeSlots.invuln}/2）`; } },
     { id: 'con_life_revive', name: '纳米复活核心[槽]', cost: 640, oncePerMarket: true, maxHold: 2, slotKey: 'revive', color: '#ffd56b', desc: '存入保命槽(上限2)：濒死自动满血满盾复活并击退清场', use: (p) => { if (p.lifeSlots.revive >= 2) return false; p.lifeSlots.revive++; return `复活核心 +1（当前 ${p.lifeSlots.revive}/2）`; } }
   ],
@@ -22549,11 +22549,13 @@ function renderMarket() {
           const cp = Math.round(c.cost * (1 + (state.stage - 1) * 0.28) * holdMult * disc);
           const capped = c.maxHold && hold >= c.maxHold;
           const bought = (c.oncePerMarket && state.market.boughtConsumables.has(c.id)) || capped;
-          const btnTxt = capped ? `已达上限(${hold}/${c.maxHold})` : (bought ? '本轮已购' : '¥' + cp);
-          return `<div class="card card-static" style="padding:8px;border-color:${c.color}55;opacity:${bought ? 0.55 : 1};">
+          const fullHpBlocked = !!(c.isHealItem && state.player && state.player.hp >= (state.player.stats?.maxHp || 1) - 1e-6);
+          const disabled = bought || fullHpBlocked;
+          const btnTxt = capped ? `已达上限(${hold}/${c.maxHold})` : (bought ? '本轮已购' : (fullHpBlocked ? '已满血' : '¥' + cp));
+          return `<div class="card card-static" style="padding:8px;border-color:${c.color}55;opacity:${disabled ? 0.55 : 1};">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <b style="color:${c.color};font-size:12.5px;">${c.name}</b>
-              <button class="btn btn-sm mk-con" data-cid="${c.id}" ${bought ? 'disabled' : ''} style="border-color:${c.color};color:${c.color};">${btnTxt}</button>
+              <button class="btn btn-sm mk-con" data-cid="${c.id}" ${disabled ? 'disabled' : ''} title="${fullHpBlocked ? '当前生命已满，无需使用回血道具' : ''}" style="border-color:${c.color};color:${c.color};">${btnTxt}</button>
             </div>
             <div style="font-size:11px;color:#b8cceb;">${c.desc}</div>
           </div>`;
@@ -22673,7 +22675,10 @@ function renderMarket() {
     body.querySelectorAll('.mk-con').forEach(btn => {
       btn.onclick = () => {
         const c = GAME_DATA.CONSUMABLES.find(x => x.id === btn.dataset.cid);
-        if (c.oncePerMarket && state.market.boughtConsumables.has(c.id)) return;
+        if (!c || (c.oncePerMarket && state.market.boughtConsumables.has(c.id))) return;
+        if (c.isHealItem && state.player && state.player.hp >= (state.player.stats?.maxHp || 1) - 1e-6) {
+          return toast('当前生命已满，无需使用回血道具！', '#ffd56b');
+        }
         const hold = c.slotKey ? (state.player.lifeSlots[c.slotKey] || 0) : 0;
         const cp = Math.round(c.cost * (1 + (state.stage - 1) * 0.28) * (c.slotKey ? Math.pow(1.8, hold) : 1) * disc);
         if (state.gold < cp) return toast('金币不足！', '#ff6b98');
