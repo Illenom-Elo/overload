@@ -8007,9 +8007,10 @@
         G.pendingResurrection = { week: G.week || 1, candidates: picks };
       }
     }
+    const lostG = Math.max(0, Math.round((g / Math.max(0.01, ratio)) - g));
     const restNote = restedNames.length ? ` · 🍺 休养归队：${restedNames.join('、')}` : '';
-    if (ratio >= 1) showBanner(`🏆 ${reasonLabel}！带回 ${g}G · ${o} 精铁 · ${hl} 传家宝 · ${items.length} 件装备${restNote}`);
-    else showBanner(`⚠️ ${reasonLabel}！仅抢救出 30% 金币（${g}G）与 ${hl} 传家宝，未结算装备遗失深渊！${restNote}`, true);
+    if (ratio >= 1) showBanner(`🏆 ${reasonLabel}！金币 +${g}G（战利品）· +${o} 精铁 · +${hl} 传家宝 · ${items.length} 件装备${restNote}`);
+    else showBanner(`⚠️ ${reasonLabel}！金币 +${g}G（抢救战利品）${lostG > 0 ? ` / -${lostG}G（撤退修理损耗）` : ''} · +${hl} 传家宝${restNote}`, true);
   }
 
   function handleCombatFinished() {
@@ -8068,6 +8069,7 @@
       showBanner(`⚰️ 永久阵亡！${fallenUids.length} 位英雄已安葬至城镇墓园！`, true);
     }
     if (combat.status === 'victory') {
+      const _pendingGoldBefore = G.exp.pendingGold || 0;
       G.exp.battlesWon = (G.exp.battlesWon || 0) + 1;
       const fl = G.exp.floor || 1;
       const affix = G.exp.map && G.exp.map.affix;
@@ -8157,10 +8159,14 @@
           if (drop) { addPendingLoot(0, 0, drop.id); addExpLog(`🎁 [入袋] ${drop.name}`); }
         }
       }
+      const _battleGoldAdded = Math.max(0, (G.exp.pendingGold || 0) - _pendingGoldBefore);
       if (combat._encType === 'boss' && fl >= (G.exp.totalFloors || 3)) {
+        const _settledGold = G.exp.pendingGold || 0;
         settleExpeditionLoot(1.0, '远征凯旋');
+        combat._goldSummary = { delta: _settledGold, loot: _settledGold, loss: 0, reasonZh: '战利品全额结算', reasonEn: 'Expedition Loot' };
       } else {
-        showBanner(isEn() ? '🏆 Victory! Added to Loot Bag!' : `🏆 胜利！战利品已入袋（安全撤离或斩杀首领后带出）`);
+        combat._goldSummary = { delta: _battleGoldAdded, loot: _battleGoldAdded, loss: 0, reasonZh: '战利品入袋', reasonEn: 'Battle Loot' };
+        showBanner(isEn() ? `🏆 Victory! +${_battleGoldAdded}G (Battle Loot)` : `🏆 胜利！+${_battleGoldAdded}G（战利品已入袋）`);
       }
       if (combat._onWin) {
         combat._onWin();
@@ -8176,6 +8182,10 @@
     } else if (combat.status === 'defeat') {
       autoMode = false; { const _ab = document.getElementById('btnAutoToggle'); if (_ab) { _ab.classList.remove('active'); _ab.textContent = I18N[G.lang || 'zh'].autoOff; } }
       document.getElementById('btnAutoToggle').textContent = T().autoOff;
+      const _pendingBeforeDefeat = G.exp ? (G.exp.pendingGold || 0) : 0;
+      const _salvagedGold = Math.round(_pendingBeforeDefeat * 0.30);
+      const _lostGold = Math.max(0, _pendingBeforeDefeat - _salvagedGold);
+      combat._goldSummary = { delta: _lostGold > 0 ? -_lostGold : _salvagedGold, loot: _salvagedGold, loss: _lostGold, reasonZh: _lostGold > 0 ? '撤退与修理损耗' : '战利品/修理无损耗', reasonEn: _lostGold > 0 ? 'Retreat & Repair Loss' : 'No Gold Loss' };
       settleExpeditionLoot(0.30, '小队团灭溃逃');
       G.exp = null;
     }
@@ -8592,6 +8602,14 @@
       enemyEl.innerHTML = `<div class="corridor-prop-box"><div class="prop-card" style="${isBoss ? 'border:2.5px solid #ffd166;box-shadow:0 0 32px rgba(255,209,102,0.45),0 14px 36px rgba(0,0,0,0.88);' : ''}">
         ${isBoss ? `<img class="prop-art-img" src="${resolvePropPath('prop_expedition_victory')}" style="width:240px;height:135px;border-radius:12px;border:2px solid #ffd166;" alt="victory">` : `<div class="prop-icon-big">🏆</div>`}
         <div class="prop-title">${isBoss ? (isEn() ? '👑 Boss Slain!' : '👑 区域 Boss 讨伐大捷！') : (isEn() ? 'Victory!' : '战斗大捷！')}</div>
+        ${(() => {
+          const gs = combat._goldSummary || { delta: 0, reasonZh: '战利品', reasonEn: 'Loot' };
+          const sign = gs.delta >= 0 ? '+' : '-';
+          const col = gs.delta >= 0 ? '#7ef5b8' : '#ff8a8a';
+          const bg = gs.delta >= 0 ? 'rgba(126,245,184,0.14)' : 'rgba(255,138,138,0.14)';
+          const bd = gs.delta >= 0 ? 'rgba(126,245,184,0.45)' : 'rgba(255,138,138,0.45)';
+          return `<div class="settlement-gold-delta" data-gold-delta="${sign}${Math.abs(gs.delta)}" style="margin:6px 0 4px;padding:4px 10px;border-radius:8px;background:${bg};border:1px solid ${bd};font-size:12px;font-weight:900;color:${col};">🪙 ${sign}${Math.abs(gs.delta)}G（${isEn() ? gs.reasonEn : gs.reasonZh}）<span style="color:#d6cef2;font-weight:600;margin-left:6px;">${isEn() ? 'Total' : '当前'} ${G.gold}G</span></div>`;
+        })()}
         <div class="prop-desc">${isBoss ? '首领已伏诛！全部战利品与传家宝已全额结算带回城镇！' : `战利品已收入待结算袋（安全撤离或斩杀首领后带回）`}</div>
         <div class="prop-actions"><button class="q-btn q-btn-gold" id="btnCloseVictory">${isBoss ? (isEn() ? '🏰 Return' : '🏰 凯旋回城') : (isEn() ? '➡ Continue' : '➡ 继续探索')}</button></div>
       </div></div>`;
@@ -8604,6 +8622,15 @@
       enemyEl.innerHTML = `<div class="corridor-prop-box"><div class="prop-card">
         <div class="prop-icon-big">💀</div>
         <div class="prop-title">${isEn() ? 'Retreated' : '远征受挫'}</div>
+        ${(() => {
+          const gs = combat._goldSummary || { delta: 0, loot: 0, loss: 0, reasonZh: '撤退与修理损耗', reasonEn: 'Retreat & Repair' };
+          const sign = gs.delta < 0 ? '-' : '+';
+          const col = gs.delta < 0 ? '#ff8a8a' : '#7ef5b8';
+          const bg = gs.delta < 0 ? 'rgba(255,138,138,0.14)' : 'rgba(126,245,184,0.14)';
+          const bd = gs.delta < 0 ? 'rgba(255,138,138,0.45)' : 'rgba(126,245,184,0.45)';
+          const salvNote = gs.loss > 0 && gs.loot > 0 ? ` · <span style="color:#7ef5b8;">+${gs.loot}G（${isEn() ? 'Salvaged' : '抢救战利品'}）</span>` : '';
+          return `<div class="settlement-gold-delta" data-gold-delta="${sign}${Math.abs(gs.delta)}" style="margin:6px 0 4px;padding:4px 10px;border-radius:8px;background:${bg};border:1px solid ${bd};font-size:12px;font-weight:900;color:${col};">🪙 ${sign}${Math.abs(gs.delta)}G（${isEn() ? gs.reasonEn : gs.reasonZh}）${salvNote}<span style="color:#d6cef2;font-weight:600;margin-left:6px;">${isEn() ? 'Total' : '当前'} ${G.gold}G</span></div>`;
+        })()}
         <div class="prop-actions"><button class="q-btn q-btn-coral" id="btnDefeatReturn">${isEn() ? '🏰 Hamlet' : '🏰 返回城镇'}</button></div>
       </div></div>`;
       document.getElementById('btnDefeatReturn').onclick = () => { if (combat && !combat._settled) handleCombatFinished(); G.exp = null; combat = null; persist(); showHamlet('secStagecoach'); };
