@@ -3935,6 +3935,16 @@
       window.DD_SFX.play(type, opts);
     }
   }
+  function sfxSetScene(scene, opts) {
+    if (window.DD_SFX && typeof window.DD_SFX.setScene === 'function') {
+      window.DD_SFX.setScene(scene, opts);
+    }
+  }
+  function sfxSetTorch(torch) {
+    if (window.DD_SFX && typeof window.DD_SFX.setTorch === 'function') {
+      window.DD_SFX.setTorch(torch);
+    }
+  }
   function syncAudioButtons() {
     const muted = !!(window.DD_SFX && window.DD_SFX.isMuted());
     const icon = muted ? '🔇' : '🔊';
@@ -4367,6 +4377,7 @@
       const res = getHeroResistances(hero);
       hero.resolveState = DDSystems.rollResolveCheck(hero, res.virtue || 25);
       if (hero.resolveState) {
+        sfxPlay(hero.resolveState.type === 'virtue' ? 'virtue' : 'affliction', { pan: -0.2 });
         if (hero.resolveState.type === 'virtue') hero.stress = 45;
         addExpLog(hero.resolveState.type === 'virtue'
           ? `✨ ${hero.zh_name} 触发美德【${hero.resolveState.zh}】！`
@@ -4467,12 +4478,16 @@
           </div>
         </div>
         <div class="setting-toggle-row">
-          <div>${isEn ? '🔊 Sound Effects' : '🔊 战斗与界面音效'}<small>${isEn ? 'Web Audio stereo SFX & volume' : '立体声打击/受击/火把/脚步反馈，可随时静音'}</small></div>
+          <div>${isEn ? '🔊 Master Audio & Volume' : '🔊 立体声音效与总音量'}<small>${isEn ? 'Spatial stereo SFX & cavern reverb' : '空间混响打击/奇物/陷阱/打造反馈，可随时静音'}</small></div>
           <div style="display:flex;align-items:center;gap:6px;">
             <input type="range" id="setAudioVol" min="0" max="100" step="5" value="${Math.round(((window.DD_SFX && window.DD_SFX.getVolume()) || 0.72) * 100)}" style="width:78px;">
             <input type="checkbox" id="setAudioEnabled" ${!(window.DD_SFX && window.DD_SFX.isMuted()) ? 'checked' : ''}>
           </div>
         </div>
+        <label class="setting-toggle-row">
+          <div>${isEn ? '🎵 Dynamic Ambient & Tension' : '🎵 场景环境音与低光张力'}<small>${isEn ? 'Hamlet hearth, cavern wind & combat pulse' : '城镇壁炉、地牢洞穴风声、低光心跳与战斗鼓点（可独立关闭）'}</small></div>
+          <input type="checkbox" id="setAudioBgmEnabled" ${!(window.DD_SFX && window.DD_SFX.isBgmMuted && window.DD_SFX.isBgmMuted()) ? 'checked' : ''}>
+        </label>
       </div>
       <div class="settings-section-title">${isEn ? 'TIME & WEEK ESCALATION (WEEKLY RESET)' : '周次与现实时间递进增压（现实周重置）'}</div>
       <div class="settings-grid">
@@ -4547,6 +4562,10 @@
     if (aVol && window.DD_SFX) {
       aVol.oninput = () => { window.DD_SFX.setVolume(Number(aVol.value) / 100); };
       aVol.onchange = () => { sfxPlay('ui_click'); };
+    }
+    const aBgm = document.getElementById('setAudioBgmEnabled');
+    if (aBgm && window.DD_SFX && typeof window.DD_SFX.setBgmMuted === 'function') {
+      aBgm.onchange = () => { window.DD_SFX.setBgmMuted(!aBgm.checked); if (aBgm.checked) sfxPlay('ui_click'); };
     }
     body.querySelectorAll('[data-speed]').forEach(btn => {
       btn.onclick = () => {
@@ -5042,6 +5061,7 @@
       if (ci) ci.enhanceLv = curLv + 1;
     }
     hero.hp = Math.min(getHeroMaxHp(hero), hero.hp + 4);
+    sfxPlay('forge');
     showBanner(`🔨 强化成功！【${eqIt.name}】升至 +${curLv + 1}（消耗 ${goldCost}G${totalOreNeed > 0 ? ` + ${totalOreNeed}⚒️` : ''}${sacIt ? ` + 素材「${sacIt.name}」` : '（精铁替代素材）'}）`);
     persist();
     if (!document.getElementById('equipScreenView').classList.contains('hidden')) renderEquipScreen();
@@ -5072,6 +5092,7 @@
     G.craftedItems.push(crafted);
     G.vault.unshift(crafted.id);
     eqCatFilter = DD_SLOT_BY_ID[slotId].category;
+    sfxPlay('forge');
     showBanner(`⚒️ 区域套装锻造成功！【${crafted.name}】已入库（部位特色词条+套装共鸣）！`);
     persist();
     if (!document.getElementById('equipScreenView').classList.contains('hidden')) renderEquipScreen();
@@ -5887,6 +5908,7 @@
     document.getElementById('dungeonView').classList.add('hidden');
     document.getElementById('hamletView').classList.remove('hidden');
     document.getElementById('tabResumeDungeon').classList.toggle('hidden', !G.exp);
+    sfxSetScene('hamlet');
     updateHamletHud();
     switchHamletTab(subTab || 'secStagecoach');
   }
@@ -5913,6 +5935,7 @@
       }
     }
     setMobileHudCol(combat ? 'hudLeftCol' : 'hudRightCol');
+    sfxSetScene(combat ? (combat._encType === 'boss' ? 'boss' : 'combat') : 'dungeon', { torch: G.exp ? G.exp.torch : 100 });
     if (window.__DD_WAKE_STAGE_RAF__) window.__DD_WAKE_STAGE_RAF__();
     renderDungeonAll();
   }
@@ -6712,6 +6735,7 @@
         G.gold -= c.gold;
         G.heirlooms = (G.heirlooms || 0) - c.heirlooms;
         G.facilities[fid] = lv + 1;
+        sfxPlay('upgrade');
         showBanner(`🏰 【${f.zh}】已升级至 Lv.${lv + 1}！`);
         persist(); updateHamletHud(); renderStagecoach();
       };
@@ -6779,6 +6803,7 @@
         hired.hp = getHeroMaxHp(hired); hired.stress = 0;
         G.roster.push(hired);
         if (G.partyUids.length < 4) G.partyUids.push(hired.uid);
+        sfxPlay(hired.isDegraded ? 'stress' : 'coin');
         if (hired.isDegraded) {
           showBanner(`⚠️ 【入营露馅】${hired.zh_name} 招募入营后竟变成了【DS 穿工作服顶包】（金币 +25%）！可在疗养院 400G 觉醒恢复完整体！`, true);
         } else {
@@ -7518,6 +7543,7 @@
     showBanner(surpMsg || (isEn()
       ? (encounterType === 'boss' ? '💀 Region Boss Appeared!' : '⚔️ Battle Start!')
       : (encounterType === 'boss' ? '💀 区域首领现身！迎战最终之敌！' : '⚔️ 遭遇战！准备迎敌！')), true);
+    sfxSetScene(encounterType === 'boss' ? 'boss' : 'combat', { torch: exp.torch });
     persist();
     renderDungeonAll();
     scheduleSafe(() => runUntilHeroTurnAnimated(), 340);
@@ -8707,6 +8733,7 @@
       G.restingUids = (G.restingUids || []).filter(u => !fallenUids.includes(u));
       showBanner(`⚰️ 永久阵亡！${fallenUids.length} 位英雄已安葬至城镇墓园！`, true);
     }
+    sfxSetScene('dungeon', { torch: G.exp ? G.exp.torch : 100 });
     if (combat.status === 'victory') {
       sfxPlay('victory');
       G.exp.battlesWon = (G.exp.battlesWon || 0) + 1;
@@ -9844,6 +9871,7 @@
               addExpLog(`✨ 圣火净化了 ${h.zh_name} 的负面怪癖【${qDef ? qDef.zh : qId}】！`);
             }
           }
+          sfxPlay(drop ? 'loot' : 'curio', { pan: 0.2 });
           showBanner(res.msg + (drop ? ` 获得【${drop.name}】！` : ''));
           addExpLog(res.msg);
           persist(); renderDungeonAll();
@@ -9887,6 +9915,7 @@
           if (cGold || cOre || drop) addPendingLoot(cGold, cOre, drop ? drop.id : null);
           addExpLog(`🗿 [奇物·${tile.curio ? tile.curio.zh_name : '未知'}] ${txtOut}${drop ? ' · 获 ' + drop.name : ''}`);
           const isBad = Boolean(eff.ambush || eff.hpPct < 0 || eff.stress > 0 || eff.torch < 0 || eff.torchSet === 0);
+          sfxPlay(isBad ? 'stress' : (drop || cGold ? 'loot' : 'curio'), { pan: 0.2 });
           showBanner(`${isBad ? '😱' : '✨'} 奇物触发【${txtOut}】${drop ? ' · 获 ' + drop.name : ''}！`, isBad);
           persist();
           if (eff.ambush) {
@@ -9898,6 +9927,7 @@
         }
         const drop = Math.random() < 0.35 ? rollLootDrop(exp.regionId, 'normal', null) : null;
         addPendingLoot(drop ? 55 : 80, drop ? 2 : 3, drop ? drop.id : null);
+        sfxPlay('loot', { pan: 0.2 });
         showBanner(`🎁 奇物收获（${txtOut}）${drop ? ' & ' + drop.name : ''}！`);
         persist(); renderDungeonAll();
       };
@@ -9917,9 +9947,10 @@
         </div>
       </div></div>`;
       const sb = document.getElementById('btnUseShovel');
-      if (sb) sb.onclick = () => { exp.supplies.shovel--; tile.resolved = true; showBanner(isEn() ? '⛏️ Cleared!' : '⛏️ 瓦砾已清除！'); persist(); renderDungeonAll(); };
+      if (sb) sb.onclick = () => { exp.supplies.shovel--; tile.resolved = true; sfxPlay('obstacle_clear', { pan: 0.18 }); showBanner(isEn() ? '⛏️ Cleared!' : '⛏️ 瓦砾已清除！'); persist(); renderDungeonAll(); };
       document.getElementById('btnDigHand').onclick = () => {
         tile.resolved = true;
+        sfxPlay('hit', { pan: -0.2 }); sfxPlay('stress', { pan: -0.2 });
         G.partyUids.forEach(uid => { const h = G.roster.find(x => x.uid === uid); if (h) { h.hp = Math.max(1, h.hp - Math.round(getHeroMaxHp(h) * 0.12)); applyExploreStress(h, 10); } });
         showBanner(isEn() ? '💢 Hurt & +10 Stress!' : '💢 负伤且压力 +10！', true); persist(); renderDungeonAll();
       };
@@ -9936,7 +9967,7 @@
       document.getElementById('btnDisarmTrap').onclick = () => {
         tile.resolved = true;
         const h = G.roster.find(x => x.uid === G.partyUids[0]);
-        if (Math.random() < 0.7) { G.partyUids.forEach(uid => { const m = G.roster.find(x => x.uid === uid); if (m) { m.stress = Math.max(0, (m.stress || 0) - 10); if (m.stress <= 0 && m.resolveState && m.resolveState.type === 'affliction') m.resolveState = null; } }); showBanner(isEn() ? '🔧 Disarmed! Party -10 Stress' : '🔧 拆除成功！全队士气振奋，压力 -10'); }
+        if (Math.random() < 0.7) { sfxPlay('trap_disarm', { pan: 0.15 }); G.partyUids.forEach(uid => { const m = G.roster.find(x => x.uid === uid); if (m) { m.stress = Math.max(0, (m.stress || 0) - 10); if (m.stress <= 0 && m.resolveState && m.resolveState.type === 'affliction') m.resolveState = null; } }); showBanner(isEn() ? '🔧 Disarmed! Party -10 Stress' : '🔧 拆除成功！全队士气振奋，压力 -10'); }
         else {
           let disMsg = '';
           if (h) {
@@ -9948,6 +9979,7 @@
               if (dis && h.diseases.length < 3) { h.diseases.push({ id: dis.id }); disMsg = ` 并感染【${dis.zh}】！`; }
             }
           }
+          sfxPlay('trap_trigger', { pan: 0.15 });
           showBanner(isEn() ? '💥 Trap Sprung!' : `💥 踩中毒刺陷阱！负伤且压力 +12${disMsg}`, true);
         }
         persist(); renderDungeonAll();
@@ -10766,6 +10798,7 @@
     if (!tv) return;
     tv.className = '';
     const v = Number(torch ?? 100);
+    sfxSetTorch(v);
     if (v <= 0) tv.classList.add('torch-blackout');
     else if (v <= 25) tv.classList.add('torch-dark');
     else if (v <= 50) tv.classList.add('torch-shadowy');

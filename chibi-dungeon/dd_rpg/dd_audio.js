@@ -1,20 +1,34 @@
-// Overload Chibi Dungeon — Procedural Web Audio SFX Engine (Zero external assets)
+// Overload Chibi Dungeon — Spatial Web Audio SFX & Dynamic Ambient Engine (Zero external assets)
 (function (global) {
   'use strict';
 
   const STORAGE_MUTED = 'dd_chibi_audio_muted';
   const STORAGE_VOL = 'dd_chibi_audio_vol';
+  const STORAGE_BGM_MUTED = 'dd_chibi_audio_bgm_muted';
 
   let ctx = null;
   let masterGain = null;
   let compressor = null;
+  let reverbNode = null;
+  let reverbGain = null;
+  let ambientGain = null;
   let noiseBuf = null;
+
   let muted = false;
+  let bgmMuted = false;
   let volume = 0.72;
+  let currentScene = 'hamlet';
+  let currentTorch = 100;
+
+  let ambState = null;
+  let ambTimer = null;
+  let ambStep = 0;
+
   const lastPlayedAt = Object.create(null);
 
   try {
     muted = localStorage.getItem(STORAGE_MUTED) === '1';
+    bgmMuted = localStorage.getItem(STORAGE_BGM_MUTED) === '1';
     const sv = parseFloat(localStorage.getItem(STORAGE_VOL));
     if (!Number.isNaN(sv) && sv >= 0 && sv <= 1) volume = sv;
   } catch (_) {}
@@ -24,6 +38,24 @@
     byType: Object.create(null),
     lastType: null
   };
+
+  function createReverbIR(ac) {
+    const dur = 1.15;
+    const len = Math.floor(ac.sampleRate * dur);
+    const buf = ac.createBuffer(2, len, ac.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      let lp = 0;
+      for (let i = 0; i < len; i++) {
+        const t = i / len;
+        const env = Math.pow(1 - t, 2.8);
+        const white = Math.random() * 2 - 1;
+        lp = lp * 0.62 + white * 0.38;
+        data[i] = lp * env * 0.42;
+      }
+    }
+    return buf;
+  }
 
   function ensureContext() {
     if (!ctx) {
@@ -41,6 +73,22 @@
       masterGain.gain.setValueAtTime(muted ? 0 : volume, ctx.currentTime);
       masterGain.connect(compressor);
       compressor.connect(ctx.destination);
+
+      try {
+        reverbNode = ctx.createConvolver();
+        reverbNode.buffer = createReverbIR(ctx);
+        reverbGain = ctx.createGain();
+        reverbGain.gain.setValueAtTime(0.32, ctx.currentTime);
+        reverbNode.connect(reverbGain);
+        reverbGain.connect(masterGain);
+      } catch (_) {
+        reverbNode = null;
+        reverbGain = null;
+      }
+
+      ambientGain = ctx.createGain();
+      ambientGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      ambientGain.connect(masterGain);
     }
     if (ctx.state === 'suspended') {
       ctx.resume().catch(() => {});
@@ -50,7 +98,7 @@
 
   function getNoiseBuffer(ac) {
     if (noiseBuf && noiseBuf.sampleRate === ac.sampleRate) return noiseBuf;
-    const len = Math.floor(ac.sampleRate * 0.6);
+    const len = Math.floor(ac.sampleRate * 1.2);
     const buf = ac.createBuffer(1, len, ac.sampleRate);
     const data = buf.getChannelData(0);
     for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
@@ -58,15 +106,31 @@
     return buf;
   }
 
-  function routeNode(ac, panVal) {
+  function routeNode(ac, panVal, wetAmt) {
+    const wet = typeof wetAmt === 'number' ? wetAmt : 0.24;
     const out = masterGain;
-    if (typeof ac.createStereoPanner === 'function' && panVal) {
+    let node = out;
+    if (typeof ac.createStereoPanner === 'function' && (panVal || (reverbNode && wet > 0))) {
       const p = ac.createStereoPanner();
-      p.pan.setValueAtTime(Math.max(-0.8, Math.min(0.8, panVal)), ac.currentTime);
+      p.pan.setValueAtTime(Math.max(-0.85, Math.min(0.85, panVal || 0)), ac.currentTime);
       p.connect(out);
-      return p;
+      if (reverbNode && wet > 0) {
+        const send = ac.createGain();
+        send.gain.setValueAtTime(Math.max(0, Math.min(0.8, wet)), ac.currentTime);
+        p.connect(send);
+        send.connect(reverbNode);
+      }
+      node = p;
+    } else if (reverbNode && wet > 0) {
+      const g = ac.createGain();
+      g.connect(out);
+      const send = ac.createGain();
+      send.gain.setValueAtTime(Math.max(0, Math.min(0.8, wet)), ac.currentTime);
+      g.connect(send);
+      send.connect(reverbNode);
+      node = g;
     }
-    return out;
+    return node;
   }
 
   function tone(ac, dest, type, f0, f1, t0, dur, gainPeak, filterFreq) {
@@ -118,6 +182,134 @@
     src.stop(t0 + dur + 0.02);
   }
 
+  // ===== LAYERED DYNAMIC AMBIENT ENGINE =====
+  const SCENE_PROFILES = {
+    hamlet:  { f1: 73.42, f2: 110.0,  filter: 340, airF: 480, airGain: 0.014, droneGain: 0.055, notes: [293.66, 329.63, 392.0, 440.0, 523.25] },
+    dungeon: { f1: 65.41, f2: 98.0,   filter: 260, airF: 320, airGain: 0.026, droneGain: 0.062, notes: [261.63, 293.66, 311.13, 392.0] },
+    combat:  { f1: 73.42, f2: 87.31,  filter: 310, airF: 260, airGain: 0.018, droneGain: 0.068, notes: [146.83, 174.61, 220.0] },
+    boss:    { f1: 65.41, f2: 92.5,   filter: 290, airF: 220, airGain: 0.024, droneGain: 0.078, notes: [130.81, 155.56, 185.0] }
+  };
+
+  function getSceneProfile() {
+    const base = SCENE_PROFILES[currentScene] || SCENE_PROFILES.hamlet;
+    if (currentScene === 'dungeon') {
+      const torchRatio = Math.max(0, Math.min(1, Number(currentTorch) / 100));
+      return {
+        f1: base.f1,
+        f2: torchRatio < 0.35 ? 92.5 : base.f2,
+        filter: 165 + torchRatio * 155,
+        airF: 210 + torchRatio * 190,
+        airGain: base.airGain + (1 - torchRatio) * 0.012,
+        droneGain: base.droneGain + (1 - torchRatio) * 0.014,
+        notes: base.notes
+      };
+    }
+    return base;
+  }
+
+  function applyAmbientParams() {
+    if (!ctx || !ambState || !ambientGain) return;
+    const t = ctx.currentTime;
+    const active = !muted && !bgmMuted && !(typeof document !== 'undefined' && document.hidden);
+    ambientGain.gain.setTargetAtTime(active ? 1.0 : 0.0001, t, 0.22);
+    const prof = getSceneProfile();
+    ambState.o1.frequency.setTargetAtTime(prof.f1, t, 0.45);
+    ambState.o2.frequency.setTargetAtTime(prof.f2, t, 0.45);
+    ambState.flt.frequency.setTargetAtTime(prof.filter, t, 0.4);
+    ambState.droneG.gain.setTargetAtTime(prof.droneGain, t, 0.35);
+    ambState.airFlt.frequency.setTargetAtTime(prof.airF, t, 0.4);
+    ambState.airG.gain.setTargetAtTime(prof.airGain, t, 0.35);
+  }
+
+  function tickAmbientAccent() {
+    if (!ctx || ctx.state !== 'running' || !ambientGain || muted || bgmMuted) return;
+    if (typeof document !== 'undefined' && document.hidden) return;
+    ambStep++;
+    const t = ctx.currentTime;
+    const prof = getSceneProfile();
+    const pan = (ambStep % 2 === 0 ? -0.45 : 0.45) * (0.6 + Math.random() * 0.4);
+    const dest = routeNode(ctx, pan, 0.55);
+
+    if (currentScene === 'combat' || currentScene === 'boss') {
+      // Muffled rhythmic war-drum / tension pulse
+      const gap = currentScene === 'boss' ? 0.24 : 0.32;
+      tone(ctx, ambientGain, 'sine', currentScene === 'boss' ? 68 : 76, 38, t, 0.19, 0.09);
+      tone(ctx, ambientGain, 'sine', currentScene === 'boss' ? 62 : 70, 34, t + gap, 0.22, 0.065);
+      if (ambStep % 3 === 0) {
+        const f = prof.notes[ambStep % prof.notes.length];
+        tone(ctx, dest, 'triangle', f, f * 0.99, t + 0.05, 0.6, 0.032, 650);
+      }
+    } else if (currentScene === 'dungeon') {
+      // Low-light heartbeat undertone when torch <= 45
+      if (currentTorch <= 45) {
+        tone(ctx, ambientGain, 'sine', 64, 38, t, 0.16, 0.075);
+        tone(ctx, ambientGain, 'sine', 58, 34, t + 0.26, 0.18, 0.055);
+      }
+      // Subtle spatial cavern drip or breeze
+      if (ambStep % 2 === 0) {
+        const dripF = 680 + Math.random() * 420;
+        tone(ctx, dest, 'sine', dripF, dripF * 1.18, t, 0.09, 0.022, 1600);
+      } else if (currentTorch >= 50) {
+        noise(ctx, dest, t, 0.14, 0.02, 'highpass', 2200, 1400, 1.2);
+      }
+    } else {
+      // Hamlet warm hearth crackle + sparse soft harp/lute note
+      if (ambStep % 2 === 1) {
+        const f = prof.notes[Math.floor(Math.random() * prof.notes.length)];
+        tone(ctx, dest, 'triangle', f, f, t, 0.9, 0.028, 1200);
+      } else {
+        noise(ctx, dest, t, 0.08, 0.018, 'bandpass', 1800, 900, 1.8);
+      }
+    }
+  }
+
+  function startAmbientIfReady() {
+    if (!ctx || !ambientGain || ambState) return;
+    const t = ctx.currentTime;
+    const prof = getSceneProfile();
+
+    const o1 = ctx.createOscillator();
+    const o2 = ctx.createOscillator();
+    o1.type = 'triangle';
+    o2.type = 'sine';
+    o1.frequency.setValueAtTime(prof.f1, t);
+    o2.frequency.setValueAtTime(prof.f2, t);
+
+    const flt = ctx.createBiquadFilter();
+    flt.type = 'lowpass';
+    flt.frequency.setValueAtTime(prof.filter, t);
+
+    const droneG = ctx.createGain();
+    droneG.gain.setValueAtTime(prof.droneGain, t);
+
+    o1.connect(flt);
+    o2.connect(flt);
+    flt.connect(droneG);
+    droneG.connect(ambientGain);
+    o1.start(t);
+    o2.start(t);
+
+    const airSrc = ctx.createBufferSource();
+    airSrc.buffer = getNoiseBuffer(ctx);
+    airSrc.loop = true;
+    const airFlt = ctx.createBiquadFilter();
+    airFlt.type = 'bandpass';
+    airFlt.frequency.setValueAtTime(prof.airF, t);
+    airFlt.Q.setValueAtTime(1.1, t);
+    const airG = ctx.createGain();
+    airG.gain.setValueAtTime(prof.airGain, t);
+    airSrc.connect(airFlt);
+    airFlt.connect(airG);
+    airG.connect(ambientGain);
+    airSrc.start(t);
+
+    ambState = { o1, o2, flt, droneG, airSrc, airFlt, airG };
+    applyAmbientParams();
+    if (!ambTimer) {
+      ambTimer = setInterval(tickAmbientAccent, 2200);
+    }
+  }
+
   const THROTTLE_MS = {
     ui_click: 45,
     step: 110,
@@ -127,12 +319,44 @@
     stress: 70
   };
 
+  const WET_BY_TYPE = {
+    ui_click: 0.06,
+    coin: 0.16,
+    step: 0.28,
+    torch: 0.30,
+    supply: 0.18,
+    attack: 0.24,
+    hit: 0.26,
+    crit: 0.36,
+    reaction: 0.42,
+    miss: 0.22,
+    heal: 0.34,
+    stress: 0.36,
+    kill: 0.34,
+    deaths_door: 0.45,
+    loot: 0.28,
+    curio: 0.32,
+    camp: 0.36,
+    depart: 0.34,
+    victory: 0.36,
+    defeat: 0.40,
+    obstacle_clear: 0.30,
+    trap_disarm: 0.26,
+    trap_trigger: 0.34,
+    forge: 0.36,
+    upgrade: 0.32,
+    virtue: 0.48,
+    affliction: 0.46
+  };
+
   function synth(type, opts) {
     const ac = ensureContext();
     if (!ac) return false;
+    startAmbientIfReady();
     const t = ac.currentTime;
     const pan = (opts && typeof opts.pan === 'number') ? opts.pan : 0;
-    const dest = routeNode(ac, pan);
+    const wet = (opts && typeof opts.wet === 'number') ? opts.wet : (WET_BY_TYPE[type] ?? 0.24);
+    const dest = routeNode(ac, pan, wet);
     const jitter = 0.96 + Math.random() * 0.08;
 
     switch (type) {
@@ -214,6 +438,53 @@
         tone(ac, dest, 'triangle', 1175, 1175, t + 0.14, 0.18, 0.13, 3000);
         break;
 
+      case 'obstacle_clear':
+        noise(ac, dest, t, 0.16, 0.24, 'bandpass', 620, 190, 0.9);
+        tone(ac, dest, 'triangle', 145 * jitter, 58, t, 0.14, 0.22);
+        noise(ac, dest, t + 0.09, 0.14, 0.16, 'bandpass', 1100, 380, 1.1);
+        break;
+
+      case 'trap_disarm':
+        tone(ac, dest, 'triangle', 840, 1120, t, 0.06, 0.14, 2400);
+        tone(ac, dest, 'sine', 587, 880, t + 0.07, 0.18, 0.15);
+        break;
+
+      case 'trap_trigger':
+        noise(ac, dest, t, 0.12, 0.26, 'highpass', 1200, 420, 1.0);
+        tone(ac, dest, 'sawtooth', 240, 72, t, 0.18, 0.22, 850);
+        tone(ac, dest, 'sine', 120, 44, t + 0.04, 0.2, 0.26);
+        break;
+
+      case 'forge':
+        tone(ac, dest, 'sine', 160, 62, t, 0.12, 0.26);
+        tone(ac, dest, 'triangle', 1180 * jitter, 1160 * jitter, t + 0.01, 0.34, 0.16, 3200);
+        tone(ac, dest, 'sine', 1770 * jitter, 1750 * jitter, t + 0.01, 0.28, 0.11);
+        noise(ac, dest, t, 0.06, 0.15, 'highpass', 2200, 1400, 1.2);
+        break;
+
+      case 'upgrade':
+        [330, 440, 554, 659].forEach((freq, idx) => {
+          tone(ac, dest, idx === 3 ? 'triangle' : 'sine', freq, freq, t + idx * 0.065, idx === 3 ? 0.32 : 0.16, 0.15, 2400);
+        });
+        break;
+
+      case 'coin':
+        tone(ac, dest, 'sine', 1318 * jitter, 1318 * jitter, t, 0.08, 0.13);
+        tone(ac, dest, 'triangle', 1760 * jitter, 1760 * jitter, t + 0.055, 0.14, 0.12, 3400);
+        break;
+
+      case 'virtue':
+        [293.66, 369.99, 440, 587.33, 659.25].forEach((freq, idx) => {
+          tone(ac, dest, 'triangle', freq, freq, t + idx * 0.06, 0.48, 0.14, 2800);
+        });
+        break;
+
+      case 'affliction':
+        tone(ac, dest, 'sawtooth', 185, 130.8, t, 0.42, 0.18, 680);
+        tone(ac, dest, 'sawtooth', 261.6, 174.6, t + 0.05, 0.44, 0.15, 760);
+        noise(ac, dest, t, 0.28, 0.16, 'lowpass', 700, 180, 0.9);
+        break;
+
       case 'camp':
         tone(ac, dest, 'triangle', 262, 262, t, 0.28, 0.14, 1200);
         tone(ac, dest, 'sine', 330, 330, t + 0.09, 0.28, 0.13);
@@ -260,12 +531,34 @@
     return ok;
   }
 
+  function setScene(scene, opts) {
+    const next = (scene && SCENE_PROFILES[scene]) ? scene : 'hamlet';
+    currentScene = next;
+    if (opts && typeof opts.torch === 'number') {
+      currentTorch = Math.max(0, Math.min(100, opts.torch));
+    }
+    if (ctx) {
+      startAmbientIfReady();
+      applyAmbientParams();
+    }
+    return currentScene;
+  }
+
+  function setTorch(torch) {
+    const v = Number(torch);
+    if (Number.isNaN(v)) return currentTorch;
+    currentTorch = Math.max(0, Math.min(100, v));
+    if (ctx && ambState) applyAmbientParams();
+    return currentTorch;
+  }
+
   function setMuted(next) {
     muted = Boolean(next);
     try { localStorage.setItem(STORAGE_MUTED, muted ? '1' : '0'); } catch (_) {}
     if (masterGain && ctx) {
       masterGain.gain.setTargetAtTime(muted ? 0 : volume, ctx.currentTime, 0.015);
     }
+    applyAmbientParams();
     return muted;
   }
 
@@ -273,6 +566,20 @@
     const next = setMuted(!muted);
     if (!next) play('ui_click');
     return next;
+  }
+
+  function setBgmMuted(next) {
+    bgmMuted = Boolean(next);
+    try { localStorage.setItem(STORAGE_BGM_MUTED, bgmMuted ? '1' : '0'); } catch (_) {}
+    if (ctx) {
+      startAmbientIfReady();
+      applyAmbientParams();
+    }
+    return bgmMuted;
+  }
+
+  function toggleBgmMute() {
+    return setBgmMuted(!bgmMuted);
   }
 
   function setVolume(v) {
@@ -287,17 +594,28 @@
   }
 
   function unlock() {
-    ensureContext();
+    const ac = ensureContext();
+    if (ac) startAmbientIfReady();
   }
 
   global.addEventListener('pointerdown', unlock, { passive: true });
   global.addEventListener('keydown', unlock, { passive: true });
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (ctx && ambState) applyAmbientParams();
+    });
+  }
 
   global.DD_SFX = {
     play,
+    setScene,
+    setTorch,
     isMuted: () => muted,
     setMuted,
     toggleMute,
+    isBgmMuted: () => bgmMuted,
+    setBgmMuted,
+    toggleBgmMute,
     getVolume: () => volume,
     setVolume,
     getStats: () => ({
@@ -305,7 +623,12 @@
       lastType: stats.lastType,
       byType: Object.assign({}, stats.byType),
       muted,
+      bgmMuted,
       volume,
+      scene: currentScene,
+      torch: currentTorch,
+      ambientActive: Boolean(ambState && !muted && !bgmMuted && ctx && ctx.state === 'running'),
+      reverbEnabled: Boolean(reverbNode),
       contextState: ctx ? ctx.state : 'uninitialized'
     })
   };
