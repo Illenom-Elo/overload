@@ -171,7 +171,7 @@
       else if (typeof v === 'number') mergedMods[k] = (mergedMods[k] || 0) + v;
     });
     // Also fold secondary focus element synergy if different
-    const comboPrefix = `${s1.prefix.replace('·', '')}${s2Focus.prefix}`;
+    const comboPrefix = (s1Idx === s2Idx) ? s1.prefix : `${s1.prefix.replace('·', '')}${s2Focus.prefix}`;
     return {
       stage: 2,
       s1Idx,
@@ -197,14 +197,21 @@
   }
 
   function transformHeroSkills(baseSkills, spec) {
+    if (!spec || !Array.isArray(baseSkills)) return baseSkills;
+    const _specTag = `${spec.stage || 1}:${spec.id || spec.name || ''}`;
+    if (baseSkills.some(s => s && s._evoApplied === _specTag)) {
+      return baseSkills.map(s => Object.assign({}, s, { effects: (s.effects || []).map(e => Object.assign({}, e)) }));
+    }
     if (!Array.isArray(baseSkills)) return [];
     if (!spec) return baseSkills.map(s => Object.assign({}, s));
     return baseSkills.map((sk, idx) => {
-      const cloned = Object.assign({}, sk, {
-        effects: Array.isArray(sk.effects) ? sk.effects.map(e => Object.assign({}, e)) : [],
+      const orig = (sk && sk._rawBase) ? sk._rawBase : sk;
+      const cloned = Object.assign({}, orig, {
+        effects: Array.isArray(orig.effects) ? orig.effects.map(e => Object.assign({}, e)) : [],
+        _rawBase: Object.assign({}, orig, { effects: Array.isArray(orig.effects) ? orig.effects.map(e => Object.assign({}, e)) : [] }),
       });
-      const cleanName = String(sk.name || '').replace(/^【[^】]+】/, '');
-      cloned.baseName = sk.name;
+      const cleanName = String(orig.name || '').replace(/^【[^】]+】/, '');
+      cloned.baseName = orig.name;
       cloned.name = `${spec.prefix}${cleanName}`;
       if (cloned.dmgMin > 0) cloned.dmgMin = Math.max(1, Math.round(cloned.dmgMin * spec.dmgMul));
       if (cloned.dmgMax > 0) cloned.dmgMax = Math.max(cloned.dmgMin || 1, Math.round(cloned.dmgMax * spec.dmgMul));
@@ -218,19 +225,29 @@
         cloned.element = spec.elem;
       }
       // Inject style signature effect on offensive or matching skills without duplicating
-      if (spec.addEff && (cloned.dmgMax > 0 || spec.addEff.type === 'stressHeal' || spec.addEff.type === 'cureDots' || spec.addEff.type === 'buff')) {
+      const _supEffTypes = ['stressHeal', 'cureDots', 'buff', 'riposte', 'stealth', 'cloneEcho'];
+      if (spec.addEff && (cloned.dmgMax > 0 || _supEffTypes.includes(spec.addEff.type))) {
         if (!cloned.effects.some(e => e && e.type === spec.addEff.type)) {
           cloned.effects.push(Object.assign({}, spec.addEff));
         }
       }
       if (spec.stage === 2 && spec.addEff2 && idx === spec.s2Idx) {
-        if (!cloned.effects.some(e => e && e.type === spec.addEff2.type)) {
-          cloned.effects.push(Object.assign({}, spec.addEff2));
+        const _supOnlyEff = _supEffTypes.includes(spec.addEff2.type);
+        if (cloned.dmgMax > 0 || _supOnlyEff) {
+          if (!cloned.effects.some(e => e && e.type === spec.addEff2.type)) {
+            cloned.effects.push(Object.assign({}, spec.addEff2));
+          }
+        } else {
+          // 0-dmg utility/summon skill with offensive Stage-2 effect: convert into tactical self-buff so no Stage-2 node is dead
+          if (!cloned.effects.some(e => e && e.type === 'buff' && e.stat === 'dmgPct')) {
+            cloned.effects.push({ type: 'buff', stat: 'dmgPct', val: 16, dur: 2 });
+          }
         }
       }
       cloned.evoStage = spec.stage;
       cloned.evoColor = spec.color;
-      cloned.desc = `[${spec.zh}] ${sk.desc || ''}`;
+      cloned.desc = `[${spec.zh}] ${orig.desc || ''}`;
+      cloned._evoApplied = _specTag;
       return cloned;
     });
   }
@@ -238,6 +255,12 @@
   function resolveHeroKit(hero) {
     ensureEvolutionFields(hero);
     const tpl = (typeof DD_HEROES !== 'undefined' && DD_HEROES.find(x => x.id === hero.id)) || hero;
+    if (hero && hero.isDegraded) {
+      const dSk = (Array.isArray(hero.skills) && hero.skills.length)
+        ? hero.skills
+        : ((tpl && tpl.degradedSkills) || []);
+      return { stage: 0, spec: null, skills: dSk, passive: null, mods: {} };
+    }
     const baseSkills = (hero && hero._skillsScaled && Array.isArray(hero.skills) && hero.skills.length)
       ? hero.skills
       : ((tpl && tpl.skills) || (hero && hero.skills) || []);
@@ -255,6 +278,7 @@
 
   function getAvailableEvolutions(hero, guildLv) {
     ensureEvolutionFields(hero);
+    if (hero && hero.isDegraded) return [];
     const tpl = (typeof DD_HEROES !== 'undefined' && DD_HEROES.find(x => x.id === hero.id)) || hero;
     const baseSkills = (tpl && tpl.skills) || hero.skills || [];
     const evo = hero.skillEvolution;

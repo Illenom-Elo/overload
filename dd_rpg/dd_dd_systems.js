@@ -103,7 +103,7 @@
       icon: '⚒️',
       maxLv: 5,
       descByLv: (lv) => `强化上限 +${Math.min(5, lv)} · 镇锻Q版装备属性 +${(lv - 1) * 7}%`,
-      cost: (lv) => ({ gold: 180 * lv, heirlooms: 4 * lv }),
+      cost: (lv) => ({ gold: Math.round(320 * lv * (1 + (lv - 1) * 0.55)), heirlooms: 10 * lv }),
     },
     {
       id: 'guild',
@@ -111,7 +111,7 @@
       icon: '📜',
       maxLv: 5,
       descByLv: (lv) => `技能最高可升 Lv.${lv} · 升级费用 -${(lv - 1) * 10}%`,
-      cost: (lv) => ({ gold: 160 * lv, heirlooms: 4 * lv }),
+      cost: (lv) => ({ gold: Math.round(290 * lv * (1 + (lv - 1) * 0.55)), heirlooms: 10 * lv }),
     },
     {
       id: 'sanitarium',
@@ -119,7 +119,7 @@
       icon: '🏥',
       maxLv: 5,
       descByLv: (lv) => `周目休养槽位 ${lv + 1} 个 · 怪癖/疾病/减压费用 -${(lv - 1) * 12}%`,
-      cost: (lv) => ({ gold: 150 * lv, heirlooms: 3 * lv }),
+      cost: (lv) => ({ gold: Math.round(270 * lv * (1 + (lv - 1) * 0.55)), heirlooms: 6 * lv }),
     },
     {
       id: 'stagecoach',
@@ -127,7 +127,7 @@
       icon: '🐴',
       maxLv: 5,
       descByLv: (lv) => `招募英雄自带决心 Lv.${lv} · 初始正面怪癖 ${Math.min(3, 1 + Math.floor(lv / 2))} 条`,
-      cost: (lv) => ({ gold: 140 * lv, heirlooms: 3 * lv }),
+      cost: (lv) => ({ gold: Math.round(250 * lv * (1 + (lv - 1) * 0.55)), heirlooms: 6 * lv }),
     },
   ];
 
