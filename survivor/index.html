@@ -1608,6 +1608,7 @@ body.ui-compact .combo-prev-full{display:none !important;}
       <button id="btnBuild" class="hud-btn" title="装备与属性 [Tab]">配装</button>
       <button id="btnCodexHud" class="hud-btn hud-sec-btn" style="border-color:var(--cyan);color:var(--cyan);" title="查看武器/被动/秘宝组合配方图鉴">图鉴</button>
       <button id="btnMarket" class="hud-btn highlight" style="display:none;">进入黑市</button>
+      <button id="btnSfx" class="hud-btn" title="音效音量/静音切换 [M]">🔊</button>
       <button id="btnPause" class="hud-btn" title="暂停 [Esc]">暂停</button>
     </div>
   </div>
@@ -5167,7 +5168,7 @@ function loadSettings() {
     autoVaultProtected: true, autoBranchPref: 'dmg', bannedRelics: ['r_glass_cannon', 'r_speed_demon'],
     autoFusionBreak: false, autoRealmAscend: false, autoWarp: true, autoRestartOnDeath: false,
     uiDetailMode: 'compact',
-    sfxOn: true, telemetryOn: true,
+    sfxOn: true, sfxVol: 0.85, telemetryOn: true,
     plannedWCombos: [], plannedPCombos: [], plannedRCombos: [], plannedWeapons: [], bannedWeapons: [], plannedPassives: [], bannedPassives: [], keepSetIds: [], keepUniqueIds: [], plannedRelics: [], weaponEvoPresets: {}, fusionBranchPresets: {},
     autoPrepOpts: { elixirs: true, skills: true, plannedOnlyNew: true, books: true, lifeCores: true, shieldPack: true, forgeScroll: true, overloadCore: false, cleanse: false, autoInfuse: false, autoSlotInfuse: false, autoWeaponOil: true, autoFusedSetEnhance: true, autoFusedSetEnhanceCap: 12, goldReserve: 5000, overloadReserve: 50000, overloadMaxPerMarket: 1 }
   };
@@ -6116,7 +6117,9 @@ function recalcStageMods() {
   state.stageMods = m;
 }
 
-let _audioCtx = null, _lastSfxTs = {};
+let _audioCtx = null, _sfxMaster = null, _sfxComp = null, _sfxNoiseBuf = null, _lastSfxTs = {};
+let _xpStreak = 0, _xpLastTs = 0;
+window._sfxStats = { total: 0, byKind: {}, hasBus: false };
 window._userGestureSeen = window._userGestureSeen || false;
 if (!window._gestureHooked) {
   window._gestureHooked = true;
@@ -6124,71 +6127,189 @@ if (!window._gestureHooked) {
   window.addEventListener('pointerdown', _markGesture, { once: true, passive: true });
   window.addEventListener('keydown', _markGesture, { once: true, passive: true });
 }
-function playSfx(kind) {
+function getSfxEffectiveVol() {
+  if (!state.settings || state.settings.sfxOn === false) return 0;
+  const v = Number(state.settings.sfxVol);
+  return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.85;
+}
+function syncSfxUi() {
+  const vol = getSfxEffectiveVol();
+  const btn = document.getElementById('btnSfx');
+  if (btn) {
+    btn.textContent = vol <= 0 ? '🔇' : (vol < 0.65 ? '🔉' : '🔊');
+    btn.title = vol <= 0 ? '音效已静音 — 点击开启 [M]' : `音效音量 ${Math.round(vol * 100)}% — 点击切换档位 [M静音]`;
+    btn.style.opacity = vol <= 0 ? '0.62' : '1';
+    btn.style.borderColor = vol <= 0 ? 'rgba(255,107,152,0.55)' : '';
+  }
+  if (_sfxMaster && _audioCtx) {
+    try { _sfxMaster.gain.setTargetAtTime(vol, _audioCtx.currentTime, 0.015); } catch {}
+  }
+}
+function cycleSfxVolume() {
+  state.settings ||= {};
+  const vol = getSfxEffectiveVol();
+  if (vol >= 0.7) { state.settings.sfxOn = true; state.settings.sfxVol = 0.45; }
+  else if (vol > 0) { state.settings.sfxOn = false; }
+  else { state.settings.sfxOn = true; state.settings.sfxVol = 0.85; }
+  saveSettings(); syncSfxUi();
+  const nv = getSfxEffectiveVol();
+  if (nv > 0) playSfx('ui_pick');
+  toast(nv <= 0 ? '🔇 音效已静音（按 M 恢复）' : `🔊 音效音量：${Math.round(nv * 100)}%`, nv <= 0 ? '#ff9aa8' : '#6ef3c5');
+}
+function toggleSfxMute() {
+  state.settings ||= {};
+  const muted = getSfxEffectiveVol() <= 0;
+  state.settings.sfxOn = muted;
+  if (muted && !(Number(state.settings.sfxVol) > 0)) state.settings.sfxVol = 0.85;
+  saveSettings(); syncSfxUi();
+  if (muted) playSfx('ui_pick');
+  toast(muted ? `🔊 音效已开启 (${Math.round(getSfxEffectiveVol() * 100)}%)` : '🔇 音效已静音（按 M 恢复）', muted ? '#6ef3c5' : '#ff9aa8');
+}
+function _ensureAudioBus() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  if (!_audioCtx) {
+    _audioCtx = new AC();
+    _sfxMaster = _audioCtx.createGain();
+    _sfxMaster.gain.value = getSfxEffectiveVol();
+    _sfxComp = _audioCtx.createDynamicsCompressor ? _audioCtx.createDynamicsCompressor() : null;
+    if (_sfxComp) {
+      _sfxComp.threshold.value = -14; _sfxComp.knee.value = 18; _sfxComp.ratio.value = 6;
+      _sfxComp.attack.value = 0.004; _sfxComp.release.value = 0.12;
+      _sfxMaster.connect(_sfxComp); _sfxComp.connect(_audioCtx.destination);
+    } else {
+      _sfxMaster.connect(_audioCtx.destination);
+    }
+    const len = Math.floor(_audioCtx.sampleRate * 0.22);
+    _sfxNoiseBuf = _audioCtx.createBuffer(1, len, _audioCtx.sampleRate);
+    const ch = _sfxNoiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    window._sfxStats.hasBus = true;
+  }
+  if (_audioCtx.state === 'suspended') _audioCtx.resume().catch(() => {});
+  return _audioCtx;
+}
+function _makeSfxOut(ctx, worldX) {
+  if (typeof worldX === 'number' && state.player && ctx.createStereoPanner) {
+    const pan = ctx.createStereoPanner();
+    const dx = worldX - state.player.x;
+    pan.pan.value = Math.max(-0.65, Math.min(0.65, dx / 480));
+    pan.connect(_sfxMaster);
+    return pan;
+  }
+  return _sfxMaster;
+}
+function _sfxTone(ctx, dest, t, type, f0, f1, dur, amp, filterHz = 0, delay = 0) {
+  const st = t + delay;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(Math.max(28, f0), st);
+  if (f1 && f1 !== f0) osc.frequency.exponentialRampToValueAtTime(Math.max(28, f1), st + dur);
+  g.gain.setValueAtTime(0.0001, st);
+  g.gain.linearRampToValueAtTime(amp, st + Math.min(0.008, dur * 0.25));
+  g.gain.exponentialRampToValueAtTime(0.0008, st + dur);
+  if (filterHz > 0) {
+    const flt = ctx.createBiquadFilter();
+    flt.type = 'lowpass'; flt.frequency.setValueAtTime(filterHz, st);
+    flt.frequency.exponentialRampToValueAtTime(Math.max(220, filterHz * 0.35), st + dur);
+    osc.connect(flt); flt.connect(g);
+  } else {
+    osc.connect(g);
+  }
+  g.connect(dest);
+  osc.start(st); osc.stop(st + dur + 0.015);
+}
+function _sfxNoise(ctx, dest, t, dur, amp, freq, q = 1.2, delay = 0) {
+  if (!_sfxNoiseBuf) return;
+  const st = t + delay;
+  const src = ctx.createBufferSource(); src.buffer = _sfxNoiseBuf;
+  const flt = ctx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.setValueAtTime(freq, st); flt.Q.value = q;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(amp, st); g.gain.exponentialRampToValueAtTime(0.0008, st + dur);
+  src.connect(flt); flt.connect(g); g.connect(dest);
+  src.start(st); src.stop(st + dur + 0.01);
+}
+function playSfx(kind, opts = null) {
   try {
     if (state._isPreviewSim || !window._userGestureSeen) return;
-    if (!state.settings || state.settings.sfxOn === false) return;
+    if (getSfxEffectiveVol() <= 0) return;
     const now = performance.now();
-    const minGap = kind === 'crit' ? 65 : (kind === 'kill' ? 75 : (kind === 'hit' ? 120 : 40));
+    const minGap = kind === 'pickup_xp' ? 45 : (kind === 'pickup_gold' ? 55 : (kind === 'crit' ? 65 : (kind === 'kill' ? 75 : (kind === 'hit' ? 120 : 38))));
     if (now - (_lastSfxTs[kind] || 0) < minGap) return;
     _lastSfxTs[kind] = now;
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    if (!_audioCtx) _audioCtx = new AC();
-    if (_audioCtx.state === 'suspended') _audioCtx.resume().catch(() => {});
-    const t = _audioCtx.currentTime;
-    const osc = _audioCtx.createOscillator();
-    const gain = _audioCtx.createGain();
-    osc.connect(gain); gain.connect(_audioCtx.destination);
-    if (kind === 'crit') {
-      osc.type = 'triangle'; osc.frequency.setValueAtTime(880, t); osc.frequency.exponentialRampToValueAtTime(1320, t + 0.05);
-      gain.gain.setValueAtTime(0.045, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
-      osc.start(t); osc.stop(t + 0.065);
+    const ctx = _ensureAudioBus();
+    if (!ctx) return;
+    const t = ctx.currentTime;
+    const out = _makeSfxOut(ctx, opts && typeof opts.x === 'number' ? opts.x : null);
+    window._sfxStats.total++;
+    window._sfxStats.byKind[kind] = (window._sfxStats.byKind[kind] || 0) + 1;
+    const jitter = 0.97 + Math.random() * 0.06;
+    if (kind === 'pickup_xp') {
+      _xpStreak = (now - _xpLastTs < 900) ? Math.min(10, _xpStreak + 1) : 0;
+      _xpLastTs = now;
+      const scale = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5, 1567.98, 1760, 2093];
+      const f = scale[_xpStreak] * (0.99 + Math.random() * 0.02);
+      _sfxTone(ctx, out, t, 'sine', f, f * 1.12, 0.055, 0.032);
+      _sfxTone(ctx, out, t, 'triangle', f * 2, f * 2.08, 0.04, 0.012);
+    } else if (kind === 'pickup_gold') {
+      _sfxTone(ctx, out, t, 'sine', 988 * jitter, 1318 * jitter, 0.05, 0.038);
+      _sfxTone(ctx, out, t, 'triangle', 1480 * jitter, 1760 * jitter, 0.06, 0.022, 0, 0.035);
+    } else if (kind === 'magnet') {
+      _sfxTone(ctx, out, t, 'sine', 280, 1120, 0.24, 0.06);
+      _sfxTone(ctx, out, t, 'triangle', 420, 1680, 0.22, 0.035, 2400, 0.02);
+    } else if (kind === 'essence') {
+      [587, 880, 1175].forEach((f, i) => _sfxTone(ctx, out, t, 'triangle', f, f * 1.06, 0.14, 0.042, 0, i * 0.045));
+    } else if (kind === 'ui_pick') {
+      _sfxTone(ctx, out, t, 'sine', 660, 880, 0.06, 0.048);
+      _sfxTone(ctx, out, t, 'triangle', 990, 1320, 0.08, 0.032, 0, 0.04);
+    } else if (kind === 'salvage') {
+      _sfxTone(ctx, out, t, 'triangle', 720, 440, 0.065, 0.045, 1800);
+      _sfxNoise(ctx, out, t, 0.055, 0.028, 2200, 2.0);
+    } else if (kind === 'crit') {
+      _sfxTone(ctx, out, t, 'triangle', 840 * jitter, 1280 * jitter, 0.055, 0.042, 2600);
+      _sfxTone(ctx, out, t, 'sine', 1680 * jitter, 2100 * jitter, 0.04, 0.016);
     } else if (kind === 'multicrit') {
-      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(1040, t); osc.frequency.exponentialRampToValueAtTime(1880, t + 0.08);
-      gain.gain.setValueAtTime(0.05, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
-      osc.start(t); osc.stop(t + 0.095);
+      _sfxTone(ctx, out, t, 'sawtooth', 920 * jitter, 1720 * jitter, 0.085, 0.038, 3200);
+      _sfxTone(ctx, out, t, 'triangle', 1380 * jitter, 2240 * jitter, 0.09, 0.028, 0, 0.015);
     } else if (kind === 'levelup' || kind === 'fuse') {
-      osc.type = 'sine'; osc.frequency.setValueAtTime(523, t); osc.frequency.setValueAtTime(659, t + 0.06); osc.frequency.setValueAtTime(1046, t + 0.12);
-      gain.gain.setValueAtTime(0.08, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
-      osc.start(t); osc.stop(t + 0.25);
+      const notes = kind === 'fuse' ? [523, 659, 784, 1046, 1318] : [523, 659, 784, 1046];
+      notes.forEach((f, i) => _sfxTone(ctx, out, t, i % 2 ? 'triangle' : 'sine', f, f * 1.03, 0.14, 0.058, 0, i * 0.055));
     } else if (kind === 'boss') {
-      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(140, t); osc.frequency.exponentialRampToValueAtTime(55, t + 0.35);
-      gain.gain.setValueAtTime(0.09, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
-      osc.start(t); osc.stop(t + 0.40);
-    } else if (kind === 'hit') {
-      osc.type = 'square'; osc.frequency.setValueAtTime(150, t); osc.frequency.exponentialRampToValueAtTime(75, t + 0.07);
-      gain.gain.setValueAtTime(0.05, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
-      osc.start(t); osc.stop(t + 0.085);
-    } else if (kind === 'buy') {
-      osc.type = 'sine'; osc.frequency.setValueAtTime(740, t); osc.frequency.exponentialRampToValueAtTime(1180, t + 0.06);
-      gain.gain.setValueAtTime(0.055, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
-      osc.start(t); osc.stop(t + 0.075);
-    } else if (kind === 'dash') {
-      osc.type = 'triangle'; osc.frequency.setValueAtTime(420, t); osc.frequency.exponentialRampToValueAtTime(180, t + 0.09);
-      gain.gain.setValueAtTime(0.05, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.10);
-      osc.start(t); osc.stop(t + 0.105);
-    } else if (kind === 'shield_break') {
-      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(920, t); osc.frequency.exponentialRampToValueAtTime(160, t + 0.18);
-      gain.gain.setValueAtTime(0.08, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.20);
-      osc.start(t); osc.stop(t + 0.21);
-    } else if (kind === 'mythic_drop') {
-      osc.type = 'triangle'; osc.frequency.setValueAtTime(660, t); osc.frequency.setValueAtTime(880, t + 0.07); osc.frequency.setValueAtTime(1320, t + 0.14);
-      gain.gain.setValueAtTime(0.075, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
-      osc.start(t); osc.stop(t + 0.29);
+      _sfxTone(ctx, out, t, 'sawtooth', 148, 56, 0.38, 0.08, 520);
+      _sfxTone(ctx, out, t, 'sine', 74, 38, 0.42, 0.09);
+      _sfxNoise(ctx, out, t, 0.22, 0.035, 340, 1.5);
     } else if (kind === 'boss_phase') {
-      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(190, t); osc.frequency.exponentialRampToValueAtTime(62, t + 0.32);
-      gain.gain.setValueAtTime(0.095, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
-      osc.start(t); osc.stop(t + 0.36);
+      _sfxTone(ctx, out, t, 'sawtooth', 196, 68, 0.34, 0.08, 760);
+      _sfxTone(ctx, out, t, 'triangle', 392, 196, 0.28, 0.045, 1400, 0.04);
+    } else if (kind === 'boss_kill') {
+      _sfxTone(ctx, out, t, 'sine', 110, 42, 0.36, 0.11);
+      _sfxNoise(ctx, out, t, 0.20, 0.05, 580, 1.1);
+      [523, 659, 784, 1046].forEach((f, i) => _sfxTone(ctx, out, t, 'triangle', f, f * 1.02, 0.22, 0.055, 0, 0.08 + i * 0.065));
+    } else if (kind === 'hit') {
+      _sfxTone(ctx, out, t, 'triangle', 165, 62, 0.085, 0.07, 460);
+      _sfxNoise(ctx, out, t, 0.065, 0.042, 720, 1.4);
+    } else if (kind === 'buy') {
+      _sfxTone(ctx, out, t, 'sine', 740, 1180, 0.065, 0.05);
+      _sfxTone(ctx, out, t, 'triangle', 1110, 1480, 0.07, 0.026, 0, 0.035);
+    } else if (kind === 'dash') {
+      _sfxTone(ctx, out, t, 'triangle', 420, 175, 0.095, 0.046, 1200);
+      _sfxNoise(ctx, out, t, 0.095, 0.036, 1400, 1.6);
+    } else if (kind === 'shield_break') {
+      _sfxTone(ctx, out, t, 'sawtooth', 880, 165, 0.20, 0.065, 2200);
+      _sfxNoise(ctx, out, t, 0.17, 0.052, 2600, 1.8);
+    } else if (kind === 'mythic_drop') {
+      [659, 880, 1175, 1568].forEach((f, i) => _sfxTone(ctx, out, t, 'triangle', f, f * 1.03, 0.18, 0.058, 0, i * 0.06));
     } else if (kind === 'combo_proc') {
-      osc.type = 'sine'; osc.frequency.setValueAtTime(620, t); osc.frequency.exponentialRampToValueAtTime(980, t + 0.07);
-      gain.gain.setValueAtTime(0.04, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
-      osc.start(t); osc.stop(t + 0.085);
+      _sfxTone(ctx, out, t, 'sine', 620 * jitter, 980 * jitter, 0.075, 0.038);
+      _sfxTone(ctx, out, t, 'triangle', 930 * jitter, 1470 * jitter, 0.06, 0.02, 0, 0.02);
     } else if (kind === 'kill') {
-      const pitch = 460 + Math.min(260, (state.noHitStreak || 0) * 6);
-      osc.type = 'sine'; osc.frequency.setValueAtTime(pitch, t); osc.frequency.exponentialRampToValueAtTime(pitch * 1.25, t + 0.035);
-      gain.gain.setValueAtTime(0.024, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.045);
-      osc.start(t); osc.stop(t + 0.05);
+      const pitch = (440 + Math.min(240, (state.noHitStreak || 0) * 5)) * jitter;
+      _sfxTone(ctx, out, t, 'sine', pitch, pitch * 1.24, 0.045, 0.026);
+    } else if (kind === 'gameover') {
+      [392, 349, 311, 233].forEach((f, i) => _sfxTone(ctx, out, t, 'triangle', f, f * 0.96, 0.22, 0.065, 1100, i * 0.10));
+    } else if (kind === 'victory') {
+      [523, 659, 784, 1046, 1318].forEach((f, i) => _sfxTone(ctx, out, t, 'triangle', f, f * 1.03, 0.24, 0.065, 0, i * 0.075));
     }
   } catch {}
 }
@@ -9350,7 +9471,7 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
   const effCrit = critTier > 0;
   isCrit = effCrit;
   if (effCrit) {
-    if (critTier >= 2) { playSfx('multicrit'); if (critTier >= 3 && !opts.isStatus) { enemy._hitLag = 0.045; state.cam.shake = Math.max(state.cam.shake, 2.8); } } else playSfx('crit');
+    if (critTier >= 2) { playSfx('multicrit', { x: enemy.x }); if (critTier >= 3 && !opts.isStatus) { enemy._hitLag = 0.045; state.cam.shake = Math.max(state.cam.shake, 2.8); } } else playSfx('crit', { x: enemy.x });
     const baseCM = s.critMult + (p.passives.sunderCrit && (enemy.status.sunder || 0) >= 5 ? 0.35 * (s.fpLink || 1) : 0) + (s.pCombos.has('pc_apex_hunter') && (enemy.isElite || enemy.isBoss) ? 0.45 * (s.fpLink || 1) : 0);
     const isDirectHit = !opts.isStatus && !opts.isEcho;
     const mcBonus = ((critTier >= 2 && p.relics.multicritLens) ? (isDirectHit ? 1.22 : 1.18) : 1) * ((critTier >= 2 && s.traits.ag4) ? 1.12 : 1);
@@ -13028,7 +13149,7 @@ function killEnemy(e) {
       toast(`★ 击败中立首领！获得存档武器【${_res.name}】（${_res.aw.affixes.length}词条）+ Lv.${_fragLv} 武器碎片×1`, '#6ef3c5');
     }
   }
-  if (e.isBoss) { state.cam.shake = Math.max(state.cam.shake, 14); state.hitstop = Math.max(state.hitstop || 0, 0.045); } else { playSfx('kill'); }
+  if (e.isBoss) { playSfx('boss_kill', { x: e.x }); state.cam.shake = Math.max(state.cam.shake, 14); state.hitstop = Math.max(state.hitstop || 0, 0.045); } else { playSfx('kill', { x: e.x }); }
   state.kills++;
   if (state.currentWaveTrait?.id === 'wt_volatile' && Math.random() < 0.28 && state.zones.length < 88) state.zones.push({ kind: 'enemy_poison', x: e.x, y: e.y, r: 62, color: '#ff6b98', life: 2.6, maxLife: 2.6, tick: 0.45 });
   if (!state.bossSpawned) state.stageProgress = Math.min(state.stageGoal, state.stageProgress + (e.isElite ? 12 : 3.2) * (state.stageMods.progressMult || 1));
@@ -15142,17 +15263,22 @@ function updateZonesAndPickups(dt) {
         if (p.stats.uniques.has('u_xp_missile') && state.enemies.length > 0) {
           for (let m = 0; m < 2; m++) spawnSeekerMissile(p.x, p.y, 22 * p.stats.dmgMult, '暗金·晶体飞弹');
         }
+        playSfx('pickup_xp', { x: pk.x });
         gainXp(pk.val);
       } else if (pk.kind === 'gold') {
+        playSfx('pickup_gold', { x: pk.x });
         state.gold += pk.val;
         if (p.relics.greedPact || p.passives.goldPower) markStatsDirty();
       } else if (pk.kind === 'magnet') {
+        playSfx('magnet', { x: pk.x });
         for (const other of state.pickups) if (['xp', 'gold', 'gear', 'essence', 'life_item'].includes(other.kind)) other.magnetized = true;
         toast('全图吸铁石触发（含装备吸附）！', '#7dd3fc');
       } else if (pk.kind === 'essence') {
+        playSfx('essence', { x: pk.x });
         p.essenceCount = (p.essenceCount || 0) + 1; recalcPlayerStats();
         toast(`拾取[异能增幅晶核] x${p.essenceCount}（增益/减益递减增幅，上限1.75x/2.0x）`, '#c77dff');
       } else if (pk.kind === 'life_item') {
+        playSfx('mythic_drop', { x: pk.x });
         if ((p.lifeSlots[pk.sub] || 0) < 2) {
           p.lifeSlots[pk.sub]++;
           toast(`稀有掉落：获得[${pk.sub === 'revive' ? '纳米复活核心' : '绝对无敌核心'}] (${p.lifeSlots[pk.sub]}/2)！`, '#ffd56b');
@@ -21656,6 +21782,7 @@ function openLevelUpModal() {
       </div>`).join('');
     const pickChoiceAt = (idx, isAuto = false) => {
       if (!isAuto && isChoiceGuarded(document.getElementById('levelOverlay'))) return;
+      if (!isAuto) playSfx('ui_pick');
       clearLvAutoTimer();
       const c = choices[idx];
       if (!c) return;
@@ -21836,6 +21963,7 @@ function openRelicSelectModal() {
   box.querySelectorAll('.card').forEach(el => {
     el.onclick = () => {
       if (isChoiceGuarded(document.getElementById('relicOverlay'))) return;
+      playSfx('ui_pick');
       applyRelicChoice(picks[+el.dataset.ridx], false);
     };
   });
@@ -22108,9 +22236,11 @@ function handleLootAction(equipIt, targetSlotOverride = null) {
       }
     }
     recalcPlayerStats();
+    playSfx('ui_pick');
     toast(`已装备 ${getGearDisplayName(g)}${_oldMsg}`, GAME_DATA.RARITIES[g.rarity].color);
   } else {
     state.gold += g.salvage;
+    playSfx('salvage');
     toast(`已分解获得 ¥${g.salvage}`, '#ffd56b');
   }
   state.currentLoot = null;
@@ -23848,7 +23978,7 @@ function renderPauseBuildPanel() {
   document.querySelectorAll('.ps-enhcap').forEach(b => { b.onclick = () => { cycleAutoEnhanceCap(); renderPauseBuildPanel(); }; });
   document.querySelectorAll('.ps-autofsenh').forEach(b => { b.onclick = () => { state.settings.autoPrepOpts ||= {}; state.settings.autoPrepOpts.autoFusedSetEnhance = (state.settings.autoPrepOpts.autoFusedSetEnhance === false); saveSettings(); renderPauseBuildPanel(); }; });
   document.querySelectorAll('.ps-fsenhcap').forEach(b => { b.onclick = () => { cycleAutoFusedSetEnhanceCap(); renderPauseBuildPanel(); }; });
-  document.querySelectorAll('.ps-sfx').forEach(b => { b.onclick = () => { state.settings.sfxOn = state.settings.sfxOn === false ? true : false; saveSettings(); if (state.settings.sfxOn) playSfx('buy'); renderPauseBuildPanel(); }; });
+  document.querySelectorAll('.ps-sfx').forEach(b => { b.onclick = () => { state.settings.sfxOn = state.settings.sfxOn === false ? true : false; if (state.settings.sfxOn && !(Number(state.settings.sfxVol) > 0)) state.settings.sfxVol = 0.85; saveSettings(); syncSfxUi(); if (state.settings.sfxOn) playSfx('ui_pick'); renderPauseBuildPanel(); }; });
   document.querySelectorAll('.ps-tel').forEach(b => { b.onclick = () => { state.settings.telemetryOn = state.settings.telemetryOn === false ? true : false; saveSettings(); renderPauseBuildPanel(); }; });
   document.querySelectorAll('.ps-exp').forEach(b => { b.onclick = () => exportSaveCode(); });
   document.querySelectorAll('.ps-cloud').forEach(b => { b.onclick = () => openCloudSaveModal(); });
@@ -25817,7 +25947,9 @@ function endGame(isVictory = false) {
   const metaShardMult = 1 + (state.meta?.lv?.meta_shards || 0) * 0.15;
   const earnedShards = Math.max(8, Math.round((state.stage * 14 + Math.floor(state.kills / 12) + Math.min(120, getTotalCurseStacks()) * 4) * getDiff().gold * metaShardMult));
   state.meta.shards += earnedShards; saveMeta();
-  const _ot = document.getElementById('overTitle'); if (_ot) { const _isV = !!(state._runVictory || (state.bossDefeated && state.stage >= 50)); _ot.textContent = _isV ? '🏆 无限超载 · 通关结算' : '超载终止 · 战斗结算'; _ot.style.color = _isV ? 'var(--green)' : 'var(--red)'; }
+  const _isVEnd = !!(state._runVictory || (state.bossDefeated && state.stage >= 50));
+  playSfx(_isVEnd ? 'victory' : 'gameover');
+  const _ot = document.getElementById('overTitle'); if (_ot) { _ot.textContent = _isVEnd ? '🏆 无限超载 · 通关结算' : '超载终止 · 战斗结算'; _ot.style.color = _isVEnd ? 'var(--green)' : 'var(--red)'; }
   document.getElementById('overSummary').textContent = `获得 +${fmtUiNum(earnedShards)} 基因碎片 · ${getDiff().name} · 抵达第 ${state.stage} 关 · 累计诅咒 ${getTotalCurseStacks()} 层 · 击杀 ${fmtUiNum(state.kills)} · 存活 ${fmtDuration(state.time)}`;
   const majorRows = [], minorRows = [];
   for (const r of rows) {
@@ -25915,6 +26047,7 @@ window.addEventListener('keydown', e => {
   if (e.code === 'Space' || e.code === 'ShiftLeft') { if (!_anyOvOpen && state.mode === 'play') { e.preventDefault(); triggerDash(); } }
   else if (e.code === 'KeyV' && state.mode === 'play' && !_anyOvOpen) cycleView();
   else if (e.code === 'KeyF' && state.mode === 'play' && !_anyOvOpen) cycleSpeed();
+  else if (e.code === 'KeyM' && !e.repeat) toggleSfxMute();
   else if (e.code === 'Tab' && ((state.mode === 'play' && !_anyOvOpen) || document.getElementById('buildOverlay').classList.contains('show'))) {
     e.preventDefault();
     if (document.getElementById('buildOverlay').classList.contains('show')) {
@@ -26340,6 +26473,8 @@ document.getElementById('btnCloseChallenge').addEventListener('click', () => {
 });
 document.getElementById('btnDash').addEventListener('click', triggerDash);
 document.getElementById('btnDash').addEventListener('touchstart', e => { e.preventDefault(); triggerDash(); });
+document.getElementById('btnSfx')?.addEventListener('click', cycleSfxVolume);
+syncSfxUi();
 document.getElementById('btnPause').addEventListener('click', togglePause);
 document.getElementById('btnResume').addEventListener('click', togglePause);
 window._arUiState = window._arUiState || { tab: 'presets', q: '', setFlt: 'all', wepCat: 'all', pasCat: 'all', relCat: 'all', onlySel: false };
