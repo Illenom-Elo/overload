@@ -567,13 +567,19 @@
     background: #1f1938; border: 2px solid #140f24; color: var(--muted); border-radius: 9px;
   }
   .mini-tab.active { background: linear-gradient(180deg, #ffd966, #f0a524); color: #362004; }
-  .supply-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; overflow-y: auto; flex: 1; }
+  .supply-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; overflow-y: auto; overflow-x: hidden; flex: 1; }
   .supply-item {
     background: #fff8eb; color: var(--card-ink); border: 2px solid #1d1636; border-radius: 11px;
     padding: 5px 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-    cursor: pointer; position: relative; box-shadow: 0 2px 0 #140f24;
+    cursor: pointer; position: relative; box-shadow: 0 2px 0 #140f24; min-width: 0; overflow: hidden;
+    transition: opacity 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
   }
-  .supply-item.empty { opacity: 0.35; cursor: not-allowed; }
+  .supply-item.is-ready { border-color: #d98218; box-shadow: 0 2px 0 #140f24, 0 0 0 1px rgba(255, 200, 72, 0.45); }
+  .supply-item.is-unneeded, .supply-item.is-passive {
+    opacity: 0.58; background: #ede6d6; border-style: dashed; border-color: #7d709c; box-shadow: 0 1px 0 #140f24;
+  }
+  .supply-item.is-unneeded .s-cnt, .supply-item.is-passive .s-cnt { background: #6b5e8a; }
+  .supply-item.empty { opacity: 0.32; cursor: not-allowed; border-style: solid; }
   .supply-item .s-ico { font-size: 19px; line-height: 1; }
   .supply-item .s-nm { font-size: 10px; font-weight: 800; }
   .supply-item .s-cnt {
@@ -1945,7 +1951,7 @@
 }
 .hud-trait-bar::-webkit-scrollbar { display: none; }
 .supply-item .s-desc {
-  display: block; font-size: 8.5px; line-height: 1.15; color: #c7bee6;
+  display: block; font-size: 8.5px; line-height: 1.15; color: #544675; font-weight: 600;
   margin-top: 1px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%;
 }
 .curio-sup-btn { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.2; padding: 5px 9px !important; }
@@ -8279,13 +8285,78 @@
     }
   }
 
-  function useSupply(supId, targetUid) {
-    if (!G.exp || (G.exp.supplies[supId] || 0) <= 0) return;
-    const exp = G.exp;
+  function resolveSupplyHero(targetUid) {
     const pickUid = targetUid || inspectHeroUid;
-    const hero = combat
+    return combat
       ? (combat.heroes.find(h => (h.uid === pickUid || h.rosterUid === pickUid) && !h.dead) || combat.heroes.find(h => !h.dead))
       : (G.roster.find(h => h.uid === pickUid) || G.roster.find(h => h.uid === G.partyUids[0]));
+  }
+
+  function getSupplyActionState(supId, targetUid) {
+    const exp = G.exp;
+    if (!exp || (exp.supplies[supId] || 0) <= 0) {
+      return { usable: false, kind: 'empty', reasonZh: '补给已耗尽', reasonEn: 'Out of stock' };
+    }
+    const hero = resolveSupplyHero(targetUid);
+    const hName = hero ? (isEn() ? (hero.en_name || hero.zh_name || hero.name || 'Hero') : (hero.zh_name || hero.name || '英雄')) : (isEn() ? 'Hero' : '英雄');
+    const mh = hero ? (combat ? (hero.maxHp || getHeroMaxHp(hero)) : getHeroMaxHp(hero)) : 0;
+    const dots = (hero && hero.dots) || [];
+    if (supId === 'torch') {
+      const curTorch = combat ? combat.torch : exp.torch;
+      if (curTorch >= 100) return { usable: false, kind: 'unneeded', reasonZh: '🔥 光照已满 (100)，无需点燃火把', reasonEn: '🔥 Torchlight is already at 100!' };
+      return { usable: true, kind: 'active' };
+    }
+    if (supId === 'food') {
+      if (!hero || hero.hp >= mh) return { usable: false, kind: 'unneeded', reasonZh: `🍖 ${hName} 生命已满，无需使用食物`, reasonEn: `🍖 ${hName} is already at full HP!` };
+      return { usable: true, kind: 'active' };
+    }
+    if (supId === 'bandage') {
+      const hasBleed = dots.some(d => d.type === 'bleed');
+      if (!hero || (hero.hp >= mh && !hasBleed)) return { usable: false, kind: 'unneeded', reasonZh: `🩹 ${hName} 满血且未流血，无需绷带`, reasonEn: `🩹 ${hName} is at full HP and not bleeding!` };
+      return { usable: true, kind: 'active' };
+    }
+    if (supId === 'antivenom') {
+      const hasTox = dots.some(d => d.type === 'blight' || d.type === 'burn');
+      if (!hero || !hasTox) return { usable: false, kind: 'unneeded', reasonZh: `🧪 ${hName} 未中毒或灼烧，无需解毒剂`, reasonEn: `🧪 ${hName} has no Blight or Burn!` };
+      return { usable: true, kind: 'active' };
+    }
+    if (supId === 'holywater') {
+      const afflicted = hero && hero.resolveState && hero.resolveState.type === 'affliction';
+      if (!hero || ((hero.stress || 0) <= 0 && !afflicted)) return { usable: false, kind: 'unneeded', reasonZh: `🏺 ${hName} 当前压力为 0，无需圣水`, reasonEn: `🏺 ${hName} already has 0 Stress!` };
+      return { usable: true, kind: 'active' };
+    }
+    if (supId === 'herbs') {
+      const list = combat ? combat.heroes.filter(h => !h.dead) : G.partyUids.map(u => G.roster.find(x => x.uid === u)).filter(Boolean);
+      const anyNeed = list.some(h => (h.stress || 0) > 0 || (h.resolveState && h.resolveState.type === 'affliction'));
+      if (!anyNeed) return { usable: false, kind: 'unneeded', reasonZh: '🌿 全队压力均为 0，无需使用药草', reasonEn: '🌿 Entire party already has 0 Stress!' };
+      return { usable: true, kind: 'active' };
+    }
+    if (supId === 'shovel') {
+      return { usable: false, kind: 'passive', reasonZh: '⛏️ 铁铲会在走廊瓦砾处自动提供无伤清除选项', reasonEn: '⛏️ Shovel is used automatically at corridor obstacles.' };
+    }
+    if (supId === 'key') {
+      return { usable: false, kind: 'passive', reasonZh: '🔑 万能钥匙会在调查奇物箱时作为选项使用', reasonEn: '🔑 Skeleton Key is used when interacting with Curios.' };
+    }
+    if (supId === 'firewood') {
+      if (combat) return { usable: false, kind: 'unneeded', reasonZh: '🏕️ 战斗中无法扎营', reasonEn: '🏕️ Cannot camp during combat!' };
+      if (!exp.map.inRoom) return { usable: false, kind: 'unneeded', reasonZh: '🏕️ 请进入房间后再点燃篝火扎营', reasonEn: '🏕️ Enter a room before setting up camp!' };
+      const _curRoom = exp.map.rooms && exp.map.rooms[exp.map.roomId];
+      if (_curRoom && _curRoom.type === 'start') return { usable: false, kind: 'unneeded', reasonZh: '🏕️ 无法在入口房间扎营，请深入探索后再点燃篝火！', reasonEn: '🏕️ Cannot camp at the dungeon entrance!' };
+      if (exp.activeCamp) return { usable: false, kind: 'unneeded', reasonZh: '🏕️ 当前篝火已点燃，请先完成本次扎营！', reasonEn: '🏕️ Campfire is already active!' };
+      return { usable: true, kind: 'active' };
+    }
+    return { usable: false, kind: 'unneeded', reasonZh: '当前不可用', reasonEn: 'Unavailable right now' };
+  }
+
+  function useSupply(supId, targetUid, skipConfirm) {
+    if (!G.exp || (G.exp.supplies[supId] || 0) <= 0) return;
+    const st = getSupplyActionState(supId, targetUid);
+    if (!st.usable) {
+      if (st.reasonZh || st.reasonEn) showBanner(isEn() ? st.reasonEn : st.reasonZh, st.kind !== 'passive');
+      return;
+    }
+    const exp = G.exp;
+    const hero = resolveSupplyHero(targetUid);
     if (supId === 'torch') {
       exp.supplies.torch--;
       if (combat) combat.torch = Math.min(100, combat.torch + 25);
@@ -8321,9 +8392,16 @@
       list.forEach(h => { h.stress = Math.max(0, (h.stress || 0) - 8); if (h.stress <= 0 && h.resolveState && h.resolveState.type === 'affliction') h.resolveState = null; });
       showBanner(isEn() ? '🌿 Party Stress -8' : '🌿 全队压力 -8');
     } else if (supId === 'firewood' && !combat && exp.map.inRoom) {
-      const _curRoom = exp.map.rooms && exp.map.rooms[exp.map.roomId];
-      if (_curRoom && _curRoom.type === 'start') { showBanner(isEn() ? '🏕️ Cannot camp at the dungeon entrance!' : '🏕️ 无法在入口房间扎营，请深入探索后再点燃篝火！', true); return; }
-      if (exp.activeCamp) { showBanner(isEn() ? '🏕️ Campfire is already active!' : '🏕️ 当前篝火已点燃，请先完成本次扎营！', true); return; }
+      if (!skipConfirm) {
+        openConfirmModal(
+          isEn() ? '🏕️ Light Campfire?' : '🏕️ 确认点燃篝火扎营？',
+          isEn()
+            ? 'Consumes 1 Firewood for 12 camping points. Without night guard, there is a 35% ambush risk.'
+            : '将消耗 1 份稀有柴火，获得 12 点扎营休整点（未启用守夜警戒有 35% 概率触发夜间伏击）。',
+          () => useSupply('firewood', targetUid, true)
+        );
+        return;
+      }
       exp.supplies.firewood--;
       exp.activeCamp = { points: 12, used: [], guarded: false, roomId: exp.map.roomId };
       showBanner('🏕️ 点燃篝火！获得 12 点扎营休整点（未启用守夜警戒有 35% 概率触发夜间伏击！）');
@@ -9250,8 +9328,12 @@
     const exp = G.exp; if (!exp) return;
     document.getElementById('cPaneSupplies').innerHTML = SUPPLY_DEFS.map(s => {
       const cnt = exp.supplies[s.id] || 0;
-      return `<div class="supply-item ${cnt <= 0 ? 'empty' : ''}" data-sup="${s.id}" title="${isEn() ? s.descEn : s.descZh}">
-        <span class="s-cnt">${cnt}</span><span class="s-ico">${s.icon}</span><span class="s-nm">${isEn() ? s.en : s.zh}</span><span class="s-desc">${isEn() ? s.descEn : s.descZh}</span>
+      const st = getSupplyActionState(s.id);
+      const cls = cnt <= 0 ? 'empty' : (st.usable ? 'is-ready' : (st.kind === 'passive' ? 'is-passive' : 'is-unneeded'));
+      const baseDesc = isEn() ? s.descEn : s.descZh;
+      const tip = (!st.usable && cnt > 0 && (st.reasonZh || st.reasonEn)) ? `${baseDesc} (${isEn() ? st.reasonEn : st.reasonZh})` : baseDesc;
+      return `<div class="supply-item ${cls}" data-sup="${s.id}" title="${escapeHtml(tip)}">
+        <span class="s-cnt">${cnt}</span><span class="s-ico">${s.icon}</span><span class="s-nm">${isEn() ? s.en : s.zh}</span><span class="s-desc">${escapeHtml(baseDesc)}</span>
       </div>`;
     }).join('');
     document.getElementById('cPaneSupplies').querySelectorAll('[data-sup]').forEach(el => { el.onclick = () => useSupply(el.dataset.sup); });
