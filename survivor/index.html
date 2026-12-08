@@ -19933,6 +19933,10 @@ function renderWeaponBar() {
 }
 
 function gameLoop(ts) {
+  if (document.hidden) {
+    state.rafId = null;
+    return;
+  }
   state.rafId = requestAnimationFrame(gameLoop);
   const realDt = state.lastTs ? Math.max(0.001, (ts - state.lastTs) / 1000) : 0.016;
   const rawDt = Math.min(0.05, realDt);
@@ -26060,26 +26064,26 @@ window.addEventListener('pagehide', saveRunState);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     state._hiddenAt = Date.now();
-    if (state.mode === 'play' && !state.ecoMode) togglePause();
+    if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
+    if (state.mode === 'play') {
+      if (!state.ecoMode) togglePause();
+      else { state._ecoBgPaused = true; state.mode = 'paused'; }
+    }
     saveRunState();
   } else {
     const awaySec = calcUtcAwaySec(state._hiddenAt, Date.now(), 1800);
     state._hiddenAt = 0;
     state._justResumedFromHidden = true;
     state.lastTs = performance.now();
-    if (awaySec > 0 && state.mode === 'play' && state.player) {
+    if (state._ecoBgPaused) {
+      state._ecoBgPaused = false;
+      if (state.mode === 'paused') state.mode = 'play';
+    }
+    if (!state.rafId) state.rafId = requestAnimationFrame(gameLoop);
+    if (awaySec > 0 && state.mode === 'play' && state.ecoMode && state.player) {
     if (awaySec >= 5) {
-      // 后台追帧：先安全跑 120 步真实模拟（6s 逻辑），超出部分按当前推关效率平滑折算进度与收益
-      const simSteps = Math.min(120, Math.floor(awaySec * Math.min(2, state.gameSpeed || 1) / 0.05));
-      for (let i = 0; i < simSteps && state.mode === 'play'; i++) {
-        const dt = 0.05;
-        state.time += dt;
-        rebuildEnemyGrid();
-        updatePlayer(dt); updateWeapons(dt); updateCombos(dt);
-        updateSpawner(dt); updateChallenge(dt); updateMapEvents(dt);
-        updateEnemies(dt); rebuildEnemyGrid(); updateProjectiles(dt); updateZonesAndPickups(dt);
-      }
-      const extraSec = Math.max(0, awaySec - simSteps * 0.05);
+      // 后台挂机切回仅折算非致命推关进度与收益，避免无人操作跑战斗帧导致掉血暴毙
+      const extraSec = awaySec;
       if (extraSec > 3 && state.mode === 'play' && !state.bossSpawned) {
         const rate = Math.max(12, state.stageGoal / Math.max(25, state.lastStageSec || 45));
         const gainProg = Math.min(state.stageGoal - state.stageProgress - 5, extraSec * rate * 0.65);
