@@ -35,8 +35,11 @@ QA_SUMMARY = REPO / "qa_artifacts" / "summary.json"
 GITHUB_PUSH_PS1 = HOME / ".dsh" / "gemini-handoff" / "push_github_secure.ps1"
 
 DEFAULT_CONFIG = {
-    "inbox_dirs": [str(HOME / "Downloads")],
+    "inbox_dirs": [str(HOME / "Downloads"), str(AUTODIR / "inbox")],
     "patterns": ["overload_chibi_*.zip"],
+    "fetch_from_gemini": True,
+    "gemini_cdp_port": 9224,
+    "gemini_url_match": "gemini.google.com/app/",
     "deploy": True,
     "qa_channel": "msedge",
     "ssh_host": "aliyun-lighthouse",
@@ -103,6 +106,11 @@ def load_config() -> dict:
         cfg.update(json.loads(CONFIG_PATH.read_text(encoding="utf-8")))
     except Exception as exc:
         log(f"config unreadable ({exc}); using defaults")
+    inbox = cfg.get("inbox_dirs") or []
+    inbox_dir = str(AUTODIR / "inbox")
+    if inbox_dir not in inbox:
+        inbox.append(inbox_dir)
+        cfg["inbox_dirs"] = inbox
     return cfg
 
 
@@ -160,6 +168,90 @@ def candidates(cfg: dict) -> list[Path]:
     found = [p for p in found if p.is_file()]
     found.sort(key=lambda p: p.stat().st_mtime, reverse=True)
     return found
+
+
+def already_have(fname: str, cfg: dict) -> bool:
+    for d in cfg["inbox_dirs"]:
+        p = Path(os.path.expandvars(d)).expanduser() / fname
+        if p.is_file():
+            return True
+    return False
+
+
+def fetch_latest_from_gemini(cfg: dict, state: dict) -> str | None:
+    if not cfg.get("fetch_from_gemini"):
+        return None
+    try:
+        from playwright.sync_api import sync_playwright
+        port = int(cfg.get("gemini_cdp_port") or 9224)
+        inbox = AUTODIR / "inbox"
+        inbox.mkdir(parents=True, exist_ok=True)
+        with sync_playwright() as p:
+            b = p.chromium.connect_over_cdp(f"http://127.0.0.1:{port}", timeout=10000)
+            pages = [x for c in b.contexts for x in c.pages
+                     if cfg.get("gemini_url_match", "gemini.google.com/app/") in x.url]
+            if not pages:
+                log(f"gemini fetch: no page on port {port}")
+                b.close()
+                return None
+            pg = pages[-1]
+            labels = pg.evaluate("""() => [...document.querySelectorAll("button[aria-label]")]
+                .map(b => b.getAttribute('aria-label') || '')
+                .filter(s => /下载|Download/i.test(s) && /overload_chibi/i.test(s))""")
+            if not labels:
+                log("gemini fetch: no chibi download button on page")
+                b.close()
+                return None
+            label = labels[-1]
+            m = re.search(r"[“\"]([^”\"]+)[”\"]", label)
+            name = (m.group(1) if m else label).strip()
+            if not name.lower().endswith(".zip"):
+                name += ".zip"
+            if already_have(name, cfg):
+                log(f"gemini fetch: already have {name}")
+                b.close()
+                return None
+            log(f"gemini fetch: newest artifact = {name}")
+            cdp = pg.context.new_cdp_session(pg)
+            cdp.send("Browser.setDownloadBehavior",
+                     {"behavior": "allow", "downloadPath": str(inbox), "eventsEnabled": True})
+            btns = pg.locator("button[aria-label]")
+            idxs = [i for i in range(btns.count())
+                    if "overload_chibi" in (btns.nth(i).get_attribute("aria-label") or "")]
+            if not idxs:
+                b.close()
+                return None
+            btns.nth(idxs[-1]).click(timeout=8000)
+            target = inbox / name
+            deadline = time.time() + 120
+            last_size = -1
+            stable = 0
+            while time.time() < deadline:
+                time.sleep(1)
+                parts = list(inbox.glob("*.crdownload"))
+                if target.exists():
+                    size = target.stat().st_size
+                    if size > 0 and size == last_size:
+                        stable += 1
+                        if stable >= 2:
+                            break
+                    else:
+                        stable = 0
+                    last_size = size
+                elif not parts:
+                    continue
+            b.close()
+            if target.exists() and target.stat().st_size > 0:
+                state.setdefault("gemini_downloaded", []).append(
+                    {"name": name, "ts": now(), "size": target.stat().st_size})
+                save_state(state)
+                log(f"gemini fetch: downloaded {name} ({target.stat().st_size} bytes)")
+                return name
+            log("gemini fetch: download did not land in time")
+            return None
+    except Exception as exc:
+        log(f"gemini fetch skipped: {exc}")
+        return None
 
 
 def pick_new(cfg: dict, state: dict, force_zip: str | None):
@@ -465,6 +557,8 @@ def main() -> int:
         return 0
     started = time.time()
     try:
+        if not args.zip and not args.dry_run:
+            fetch_latest_from_gemini(cfg, state)
         zpath, sha = pick_new(cfg, state, args.zip)
         if not zpath:
             log("no new package found")
