@@ -4401,7 +4401,7 @@
     const pm = (window.DDSystems && DDSystems.computeHeroProgressionMods) ? DDSystems.computeHeroProgressionMods(h) : { maxHpPct: 0 };
     const resolveHp = Math.min(6, Math.max(0, h.level || 0)) * 5;
     const _ekHp = (window.DDSkillEvolution && DDSkillEvolution.resolveHeroKit) ? (DDSkillEvolution.resolveHeroKit(h).mods || {}) : {};
-    const base = ((h.stats && h.stats.maxHp) || h.maxHp || 30) + resolveHp + (h.trainHp || 0) + (b.maxHp || 0) + (_ekHp.maxHp || 0);
+    const base = (h.stats.maxHp || 30) + resolveHp + (h.trainHp || 0) + (b.maxHp || 0) + (_ekHp.maxHp || 0);
     const raw = Math.max(12, Math.round(base * (1 + (pm.maxHpPct || 0) / 100)));
     return h.injured ? Math.max(12, Math.round(raw * 0.75)) : raw;
   }
@@ -4501,13 +4501,10 @@
   if (!G.bonds || typeof G.bonds !== 'object') { G.bonds = {}; anyMigrated = true; }
   if (!Array.isArray(G.restingUids)) { G.restingUids = []; anyMigrated = true; }
   if (!Array.isArray(G.graveyard)) { G.graveyard = []; anyMigrated = true; }
-  if (!Array.isArray(G.vault)) { G.vault = []; anyMigrated = true; }
   if (!G.saveId) { G.saveId = genSaveId(); anyMigrated = true; }
   if (typeof G.saveSeq !== 'number') { G.saveSeq = 0; anyMigrated = true; }
   if (typeof registerCraftedItems === 'function' && G.craftedItems.length) registerCraftedItems(G.craftedItems);
   G.roster.forEach(h => { if (ensureHeroRpgFields(h)) anyMigrated = true; });
-  G.roster.forEach(h => { if (h && typeof h.sprite === 'string' && h.sprite.indexOf('assets/') === 0) { h.sprite = '../' + h.sprite; anyMigrated = true; } });
-  if (!Array.isArray(G.partyUids)) { G.partyUids = G.roster.slice(0, 4).map(h => h.uid); anyMigrated = true; }
   if (!G._starterGearV2Granted && G.vault.length <= 14) {
     ['northern_frost', 'celtic_mists'].forEach(rid => {
       for (let i = 0; i < 10; i++) {
