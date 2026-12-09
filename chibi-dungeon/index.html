@@ -2138,12 +2138,6 @@
     align-items: center;
     justify-content: center;
   }
-  .pd-chibi-wrap .chibi-svg {
-    width: auto;
-    height: 162px;
-    overflow: visible;
-    filter: drop-shadow(0 8px 14px rgba(0,0,0,0.78));
-  }
   .pd-demo-vfx-layer {
     position: absolute;
     inset: 0;
@@ -2678,139 +2672,14 @@
     100% { transform: translate(0, 0) rotate(0deg); filter: brightness(1); }
   }
 
-  .dd-unit.hero-unit .chibi-svg {
-    width: auto;
-    height: clamp(114px, 26.5vh, 258px);
-    overflow: visible;
-    animation: none !important;
-    filter: drop-shadow(0 6px 10px rgba(0,0,0,0.68));
-  }
-  .chibi-svg g, .chibi-svg path, .chibi-svg polygon, .chibi-svg ellipse, .chibi-svg circle { transform-box: view-box; }
-  .chibi-svg .chibi-rig        { transform-origin: 100px 200px; }
-  .chibi-svg .chibi-shadow     { transform-origin: 100px 202px; }
-  .chibi-svg .chibi-back-acc   { transform-origin: 84px 124px; }
-  .chibi-svg .chibi-torso      { transform-origin: 100px 156px; }
-  .chibi-svg .chibi-head       { transform-origin: 100px 114px; }
-  .chibi-svg .chibi-arm-back   { transform-origin: 84px 124px; }
-  .chibi-svg .chibi-arm-front  { transform-origin: 114px 124px; }
-  .chibi-svg .chibi-weapon     { transform-origin: 128px 138px; }
-  .chibi-svg .chibi-leg-back   { transform-origin: 88px 162px; }
-  .chibi-svg .chibi-leg-front  { transform-origin: 109px 162px; }
-  .chibi-svg .chibi-eyes       { transform-origin: 102px 83px; }
-  .chibi-svg .chibi-eyes-hurt  { opacity: 0; }
-  .chibi-svg .chibi-dust       { transform-origin: 62px 196px; opacity: 0; }
-  .chibi-svg .chibi-slash-arc  { transform-origin: 146px 120px; opacity: 0; }
-  .chibi-svg .chibi-cast-ring  { transform-origin: 100px 186px; opacity: 0; }
-  .chibi-svg .chibi-ranged-flash { transform-origin: 184px 127px; opacity: 0; }
-  .chibi-svg .chibi-shield-fx  { transform-origin: 150px 128px; opacity: 0; }
-
-  /* Idle Skeletal Breathing, Cape Sway, Weapon Ready, Natural Blink */
-  .dd-unit.hero-unit:not(.dead):not(.corpse) .chibi-rig {
-    animation: chibiSvgIdleRig 2.4s ease-in-out infinite;
-  }
-  .dd-unit.hero-unit:not(.dead):not(.corpse) .chibi-head {
-    animation: chibiSvgIdleHead 2.4s ease-in-out infinite;
-  }
-  .dd-unit.hero-unit:not(.dead):not(.corpse) .chibi-back-acc {
-    animation: chibiSvgCapeSway 2.1s ease-in-out infinite;
-  }
-  .dd-unit.hero-unit:not(.dead):not(.corpse) .chibi-arm-front {
-    animation: chibiSvgIdleArm 2.4s ease-in-out infinite;
-  }
-  .dd-unit.hero-unit:not(.dead):not(.corpse) .chibi-eyes {
-    animation: chibiSvgBlink 4.6s ease-in-out infinite;
-  }
-  .dd-unit.hero-unit:nth-child(2) .chibi-rig,
-  .dd-unit.hero-unit:nth-child(2) .chibi-back-acc { animation-delay: -0.6s; }
-  .dd-unit.hero-unit:nth-child(3) .chibi-rig,
-  .dd-unit.hero-unit:nth-child(3) .chibi-back-acc { animation-delay: -1.2s; }
-  .dd-unit.hero-unit:nth-child(4) .chibi-rig,
-  .dd-unit.hero-unit:nth-child(4) .chibi-back-acc { animation-delay: -1.8s; }
-
-  @keyframes chibiSvgIdleRig {
-    0%, 100% { transform: translateY(0) scale(1, 1); }
-    50%      { transform: translateY(-3px) scale(0.99, 1.018); }
-  }
-  @keyframes chibiSvgIdleHead {
-    0%, 100% { transform: rotate(0deg) translateY(0); }
-    50%      { transform: rotate(1.8deg) translateY(-1.5px); }
-  }
-  @keyframes chibiSvgCapeSway {
-    0%, 100% { transform: rotate(0deg) skewX(0deg); }
-    50%      { transform: rotate(-6deg) skewX(-4deg); }
-  }
-  @keyframes chibiSvgIdleArm {
-    0%, 100% { transform: rotate(0deg); }
-    50%      { transform: rotate(-5deg); }
-  }
-  @keyframes chibiSvgBlink {
-    0%, 92%, 100% { transform: scaleY(1); }
-    95%, 97%      { transform: scaleY(0.1); }
-  }
-
   /* Corridor Walking (Forward & Backward) — Darkest Dungeon Mod Style: Steady Upright Body, Crisp Foot-Only Stride */
   .walking-fwd .dd-unit.hero-unit .unit-sprite-wrap,
   .walking-back .dd-unit.hero-unit .unit-sprite-wrap {
     animation: none !important;
   }
-  .walking-back .dd-unit.hero-unit .chibi-svg {
-    transform: scaleX(-1);
-  }
-  .walking-fwd .chibi-rig,
-  .walking-back .chibi-rig {
-    animation: chibiWalkRig 0.38s ease-in-out infinite !important;
-  }
-  .walking-fwd .chibi-leg-front,
-  .walking-back .chibi-leg-front {
-    animation: chibiWalkLegF 0.38s ease-in-out infinite !important;
-  }
-  .walking-fwd .chibi-leg-back,
-  .walking-back .chibi-leg-back {
-    animation: chibiWalkLegB 0.38s ease-in-out infinite !important;
-  }
-  .walking-fwd .chibi-arm-front,
-  .walking-back .chibi-arm-front,
-  .walking-fwd .chibi-arm-back,
-  .walking-back .chibi-arm-back,
-  .walking-fwd .chibi-head,
-  .walking-back .chibi-head {
-    animation: none !important;
-  }
-  .walking-fwd .chibi-back-acc,
-  .walking-back .chibi-back-acc {
-    animation: chibiWalkCape 0.38s ease-in-out infinite !important;
-  }
   .walking-fwd .chibi-dust,
   .walking-back .chibi-dust {
     animation: chibiWalkDust 0.38s ease-out infinite !important;
-  }
-  @keyframes chibiWalkRig {
-    0%, 50%, 100% { transform: translateY(0); }
-    25%, 75%      { transform: translateY(-2px); }
-  }
-  @keyframes chibiWalkLegF {
-    0%, 100% { transform: rotate(-28deg) translateY(-3px); }
-    50%      { transform: rotate(28deg) translateY(0px); }
-  }
-  @keyframes chibiWalkLegB {
-    0%, 100% { transform: rotate(28deg) translateY(0px); }
-    50%      { transform: rotate(-28deg) translateY(-3px); }
-  }
-  @keyframes chibiWalkArmF {
-    0%, 100% { transform: rotate(0deg); }
-    50%      { transform: rotate(0deg); }
-  }
-  @keyframes chibiWalkArmB {
-    0%, 100% { transform: rotate(0deg); }
-    50%      { transform: rotate(0deg); }
-  }
-  @keyframes chibiWalkHead {
-    0%, 100% { transform: rotate(0deg); }
-    50%      { transform: rotate(0deg); }
-  }
-  @keyframes chibiWalkCape {
-    0%, 100% { transform: rotate(-4deg); }
-    50%      { transform: rotate(-9deg); }
   }
   @keyframes chibiWalkDust {
     0%   { opacity: 0.65; transform: translate(0, 0) scale(0.6); }
@@ -2818,18 +2687,6 @@
   }
 
   /* Combat Tactical Move Forward / Back — Crisp Sprint Stride */
-  .dd-unit.hero-unit.act-move-fwd .chibi-leg-front,
-  .dd-unit.hero-unit.act-move-back .chibi-leg-front {
-    animation: chibiWalkLegF calc(0.21s / var(--anim-speed, 1)) ease-in-out 2 !important;
-  }
-  .dd-unit.hero-unit.act-move-fwd .chibi-leg-back,
-  .dd-unit.hero-unit.act-move-back .chibi-leg-back {
-    animation: chibiWalkLegB calc(0.21s / var(--anim-speed, 1)) ease-in-out 2 !important;
-  }
-  .dd-unit.hero-unit.act-move-fwd .chibi-arm-front,
-  .dd-unit.hero-unit.act-move-back .chibi-arm-front {
-    animation: chibiWalkArmF calc(0.21s / var(--anim-speed, 1)) ease-in-out 2 !important;
-  }
   .dd-unit.hero-unit.act-move-fwd .chibi-dust,
   .dd-unit.hero-unit.act-move-back .chibi-dust {
     animation: chibiWalkDust calc(0.36s / var(--anim-speed, 1)) ease-out forwards !important;
@@ -2946,10 +2803,6 @@
   .dd-unit.hero-unit.act-cast-hero .chibi-arm-back,
   .dd-unit.hero-unit.act-support .chibi-arm-back {
     animation: chibiCastArmB calc(0.62s / var(--anim-speed, 1)) ease-out forwards !important;
-  }
-  .dd-unit.hero-unit.act-cast-hero .chibi-back-acc,
-  .dd-unit.hero-unit.act-support .chibi-back-acc {
-    animation: chibiWalkCape calc(0.62s / var(--anim-speed, 1)) ease-out forwards !important;
   }
   .dd-unit.hero-unit.act-cast-hero .chibi-cast-ring,
   .dd-unit.hero-unit.act-support .chibi-cast-ring {
