@@ -530,19 +530,27 @@
     display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 3px;
     box-shadow: 0 3px 0 #140f24; transition: transform 0.1s;
   }
-  .dd-skill-btn:hover:not(:disabled) { transform: translateY(-1px); background: #fffdf7; }
+  .dd-skill-btn:hover:not(:disabled):not(.on-cd) { transform: translateY(-1px); background: #fffdf7; }
   .dd-skill-btn.selected {
     background: linear-gradient(180deg, #ff85a1 0%, #e03a62 100%); color: #fff;
     border-color: var(--gold-hi); box-shadow: 0 0 14px rgba(255,227,128,0.75);
   }
   .dd-skill-btn:disabled { opacity: 0.35; cursor: not-allowed; filter: grayscale(0.8); }
-  .dd-skill-btn.is-unusable.on-cd { opacity: 1 !important; filter: none !important; }
-  .dd-skill-btn.is-unusable.on-cd > :not(.sk-cd-badge) { opacity: 0.44; filter: grayscale(0.65); }
+  .dd-skill-btn.is-unusable.on-cd {
+    opacity: 1 !important; filter: none !important; overflow: hidden;
+    background: linear-gradient(180deg, #272235 0%, #171324 100%); border-color: #475569;
+  }
+  .dd-skill-btn.on-cd::after {
+    content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: rgba(9, 7, 18, 0.72); border-radius: inherit;
+  }
+  .dd-skill-btn.is-unusable.on-cd > :not(.sk-cd-badge) { opacity: 0.34; filter: grayscale(0.85) brightness(0.65); }
   .sk-cd-badge {
-    position: absolute; top: 2px; right: 2px; z-index: 3; pointer-events: none;
-    font-size: 10.5px; line-height: 1.15; font-weight: 900; padding: 1px 5px; border-radius: 6px;
-    background: linear-gradient(180deg, #ef4444, #b91c1c); color: #fff; border: 1px solid #fecaca;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.65);
+    position: absolute; top: 2px; right: 2px; z-index: 4; pointer-events: none;
+    font-size: 11px; line-height: 1.15; font-weight: 900; padding: 2px 6px; border-radius: 6px;
+    min-width: 24px; text-align: center; font-variant-numeric: tabular-nums;
+    background: linear-gradient(180deg, #dc2626, #991b1b); color: #fff; border: 1.5px solid #fee2e2;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.9); box-shadow: 0 2px 8px rgba(0,0,0,0.85);
   }
   .sk-cd-badge.is-rank { background: #4c3a7a; border-color: #c4b5fd; color: #f3e8ff; font-size: 9.5px; }
   .sk-ico { font-size: 18px; line-height: 1; }
@@ -9177,7 +9185,7 @@
       const ico = (sk.element && SKILL_ELEMENT_ICON[sk.element]) || (isSup ? '🛡️' : '⚔️');
       const dmgStr = (sk.dmgMax > 0) ? `${sk.dmgMin}-${sk.dmgMax}` : (isSup ? '辅助' : '控制');
       const cdBadge = cd > 0
-        ? `<span class="sk-cd-badge" data-cd="${cd}" title="${isEn() ? `Cooldown: ${cd}T left` : `冷却中：剩余 ${cd} 回合`}">${isEn() ? `${cd}T` : `${cd}回合`}</span>`
+        ? `<span class="sk-cd-badge" data-cd="${cd}" aria-label="${isEn() ? `Cooldown ${cd} turns left` : `冷却剩余 ${cd} 回合`}" title="${isEn() ? `Cooldown: ${cd}T left` : `冷却中：剩余 ${cd} 回合`}">⏳${isEn() ? `${cd}T` : `${cd}回合`}</span>`
         : ((canAct && !inRank) ? `<span class="sk-cd-badge is-rank">${isEn() ? 'Rank' : '站位'}</span>` : (sk.cooldown ? `<span style="position:absolute;top:2px;right:3px;font-size:8.5px;background:#3a2f63;color:#c9bdf2;padding:0 3px;border-radius:4px;">${sk.cooldown}T</span>` : ''));
       const isSel = cd <= 0 && (selectedSkillId === sk.id || armedAoeSkillId === sk.id);
       return `<button class="dd-skill-btn ${isSel ? 'selected' : ''} ${usable ? '' : 'is-unusable'} ${cd > 0 ? 'on-cd' : ''}" style="position:relative" data-sk="${sk.id}" data-usable="${usable ? '1' : '0'}" data-cd="${cd}">
