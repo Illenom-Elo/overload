@@ -373,55 +373,10 @@
   }
 
   function spawnKeyPoseOverlay(unitEl, poseAssetUrl) {
-    if (!hasDoc || !unitEl || !poseAssetUrl) return null;
-    try {
-      var wrap = (unitEl.querySelector && unitEl.querySelector('.unit-sprite-wrap')) || unitEl;
-      if (wrap._ddRigPoseTimer) { clearTimeout(wrap._ddRigPoseTimer); wrap._ddRigPoseTimer = null; }
-      var prevOv = wrap.querySelectorAll && wrap.querySelectorAll('.dd-rig-keypose-overlay');
-      if (prevOv && prevOv.length) {
-        for (var p = 0; p < prevOv.length; p++) {
-          if (prevOv[p] && prevOv[p].remove) prevOv[p].remove();
-        }
-      }
-      restoreUnitBaseOpacity(wrap);
-      var token = String(Date.now()) + '_' + String(Math.random()).slice(2, 6);
-      wrap.setAttribute('data-rig-pose-tok', token);
-      var baseImg = wrap.querySelector && wrap.querySelector('img:not(.dd-rig-keypose-overlay)');
-      var ov = document.createElement('img');
-      ov.className = 'dd-rig-keypose-overlay';
-      ov.alt = '';
-      ov.setAttribute('aria-hidden', 'true');
-      ov.setAttribute('data-vfx-ts', String(Date.now()));
-      var _cleared = false;
-      var _dimBase = function () {
-        if (_cleared) return;
-        if (wrap.getAttribute('data-rig-pose-tok') !== token) return;
-        if (baseImg && baseImg.style && ov.naturalWidth > 0) baseImg.style.opacity = '0.06';
-      };
-      ov.onload = _dimBase;
-      ov.onerror = function () {
-        _cleared = true;
-        try { if (ov && ov.remove) ov.remove(); } catch (_) {}
-        restoreUnitBaseOpacity(wrap);
-      };
-      ov.src = poseAssetUrl;
-      wrap.appendChild(ov);
-      if (ov.complete && ov.naturalWidth > 0) _dimBase();
-      var poseMs = Math.max(140, Math.round(560 / getAnimSpeed()));
-      wrap._ddRigPoseTimer = setTimeout(function () {
-        wrap._ddRigPoseTimer = null;
-        _cleared = true;
-        try {
-          if (ov && ov.remove) ov.remove();
-          if (!wrap.querySelector || !wrap.querySelector('.dd-rig-keypose-overlay')) {
-            restoreUnitBaseOpacity(wrap);
-          }
-        } catch (_) {
-          restoreUnitBaseOpacity(wrap);
-        }
-      }, poseMs);
-      return ov;
-    } catch (_) { return null; }
+    // Disabled off-model key-pose replacement: keep original 4K chibi hero & monster art intact
+    // (Spotlight focus, camera lunge/recoil, and comic impact bursts remain active without face-swapping)
+    if (unitEl) restoreUnitBaseOpacity(unitEl);
+    return null;
   }
 
   function triggerResolveSpotlight(unitEl, isVirtue) {
