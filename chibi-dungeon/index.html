@@ -5160,7 +5160,7 @@
               if (!d) return '';
               const isGood = LOWER_IS_BETTER[k] ? d < 0 : d > 0;
               const col = isGood ? '#7ef5b8' : '#ff8a8a';
-              const arrow = d > 0 ? '▲+' + d : '▼-' + Math.abs(d);
+              const arrow = (isGood ? '▲' : '▼') + (d > 0 ? '+' + d : '-' + Math.abs(d));
               return `<span style="color:${col}">${STAT_ZH[k] || k}${arrow}</span>`;
             }).filter(Boolean);
             return (diffs.length ? `<div style="font-size:10px;color:#c2b8e0;">对比已穿(${DD_SLOT_BY_ID[cmpSlot]?.zh})：${diffs.join(' · ')}${setHint}</div>` : `<div style="font-size:10px;color:#9d94bd;">对比已穿：属性持平${setHint}</div>`);
