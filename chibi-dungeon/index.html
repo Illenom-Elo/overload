@@ -4261,6 +4261,7 @@
   function clampHeroHp(h) {
     if (!h) return;
     const mh = getHeroMaxHp(h);
+    if (h.maxHp != null) h.maxHp = mh;
     if (typeof h.hp === 'number' && h.hp > mh) h.hp = mh;
   }
   function getHeroEffectiveSpd(h) {
@@ -4420,10 +4421,31 @@
     G.vault.splice(vaultIdx, 1);
     if (hero.equipment[targetSlotId]) { const _pid = hero.equipment[targetSlotId], _pit = DD_EQUIP_BY_ID[_pid]; if (_pit && (hero.enhanceMap[_pid] || 0) > (_pit.enhanceLv || 0)) _pit.enhanceLv = hero.enhanceMap[_pid]; G.vault.push(_pid); }
     hero.equipment[targetSlotId] = eqId; if ((it.enhanceLv || 0) > (hero.enhanceMap[eqId] || 0)) hero.enhanceMap[eqId] = it.enhanceLv; else if ((hero.enhanceMap[eqId] || 0) > (it.enhanceLv || 0)) it.enhanceLv = hero.enhanceMap[eqId];
-    clampHeroHp(hero);
     eqSelectedSlotId = targetSlotId;
+    syncHeroAfterEquipChange(hero);
+  }
+  function syncHeroAfterEquipChange(hero) {
+    if (hero) {
+      ensureHeroRpgFields(hero);
+      Object.values(hero.equipment || {}).forEach(eid => {
+        const it = eid ? DD_EQUIP_BY_ID[eid] : null;
+        if (!it) return;
+        if ((it.enhanceLv || 0) > (hero.enhanceMap[eid] || 0)) hero.enhanceMap[eid] = it.enhanceLv;
+        else if ((hero.enhanceMap[eid] || 0) > (it.enhanceLv || 0)) it.enhanceLv = hero.enhanceMap[eid];
+      });
+      clampHeroHp(hero);
+    }
+    invalidateHamletTabs();
     persist();
-    renderEquipScreen();
+    updateHamletHud();
+    const eqView = document.getElementById('equipScreenView');
+    if (eqView && !eqView.classList.contains('hidden')) renderEquipScreen();
+    const hmView = document.getElementById('hamletView');
+    if (hmView && !hmView.classList.contains('hidden')) {
+      if (_hamletActiveSecId === 'secBlacksmith') { renderBlacksmith(); _hamletTabRenderedRev.secBlacksmith = _hamletRenderRev; }
+      else if (_hamletActiveSecId === 'secStagecoach') { renderStagecoach(); _hamletTabRenderedRev.secStagecoach = _hamletRenderRev; }
+    }
+    if (G.exp) renderDungeonAll();
   }
 
   function salvageVaultItem(vaultIdx) {
@@ -4516,8 +4538,7 @@
     }
     hero.hp = Math.min(getHeroMaxHp(hero), hero.hp + 4);
     showBanner(`🔨 强化成功！【${eqIt.name}】升至 +${curLv + 1}（消耗 ${goldCost}G${totalOreNeed > 0 ? ` + ${totalOreNeed}⚒️` : ''}${sacIt ? ` + 素材「${sacIt.name}」` : '（精铁替代素材）'}）`);
-    persist();
-    if (!document.getElementById('equipScreenView').classList.contains('hidden')) renderEquipScreen();
+    syncHeroAfterEquipChange(hero);
   }
 
   function craftGearForSelectedSlot(hero) {
@@ -4856,8 +4877,8 @@
       btn.onclick = (e) => {
         e.stopPropagation();
         const sid = btn.dataset.pdUnequip;
-        if (hero.equipment[sid]) { G.vault.push(hero.equipment[sid]); hero.equipment[sid] = null; clampHeroHp(hero); }
-        persist(); renderEquipScreen();
+        if (hero.equipment[sid]) { G.vault.push(hero.equipment[sid]); hero.equipment[sid] = null; }
+        syncHeroAfterEquipChange(hero);
       };
     });
 
@@ -5168,8 +5189,7 @@
         if (pit && pit.isCrafted && pit.setId) wornSets[pit.setId] = (wornSets[pit.setId] || 0) + 1;
       }
     });
-    clampHeroHp(hero);
-    persist(); renderEquipScreen();
+    syncHeroAfterEquipChange(hero);
   };
   document.getElementById('btnEqUnequipAll').onclick = () => {
     const hero = G.roster.find(h => h.uid === eqSelectedHeroUid);
@@ -5178,8 +5198,7 @@
     DD_EQUIP_SLOTS.forEach(sl => {
       if (hero.equipment[sl.id]) { G.vault.push(hero.equipment[sl.id]); hero.equipment[sl.id] = null; }
     });
-    clampHeroHp(hero);
-    persist(); renderEquipScreen();
+    syncHeroAfterEquipChange(hero);
   };
   // Forging controls moved to #secBlacksmith 4-Tab Workbench (see renderBlacksmith)
   const _btnBsOpenEq = document.getElementById('btnBsOpenEquip');
@@ -6477,8 +6496,7 @@
           G.gold -= rfGold; G.forgeOre -= rfOre;
           const _ciIdx = (G.craftedItems || []).findIndex(x => x && x.id === selIt.id);
           if (_ciIdx !== -1) G.craftedItems[_ciIdx] = selIt;
-          clampHeroHp(hero);
-          persist(); updateHamletHud(); renderBlacksmith();
+          syncHeroAfterEquipChange(hero);
           showBanner(`🎲 重铸完成！${lockKey ? `已锁定【${STAT_ZH[lockKey] || lockKey}】` : '词条已刷新'}`);
         };
       }
@@ -6525,7 +6543,7 @@
         if (!Array.isArray(G.craftedItems)) G.craftedItems = [];
         const _ci = G.craftedItems.findIndex(x => x && x.id === targetIt.id);
         if (_ci === -1) G.craftedItems.push(targetIt); else G.craftedItems[_ci] = targetIt;
-        persist(); updateHamletHud(); renderBlacksmith();
+        syncHeroAfterEquipChange(hero);
         showBanner(`🔮 秘法注魂成功！【${targetIt.name}】已注入【${targetIt.infusedSetZh}】套装灵魂！`);
       };
       const bCor = document.getElementById('btnBsCorrupt');
@@ -6540,8 +6558,7 @@
         if (!Array.isArray(G.craftedItems)) G.craftedItems = [];
         const _ci = G.craftedItems.findIndex(x => x && x.id === targetIt.id);
         if (_ci === -1) G.craftedItems.push(targetIt); else G.craftedItems[_ci] = targetIt;
-        clampHeroHp(hero);
-        persist(); updateHamletHud(); renderBlacksmith();
+        syncHeroAfterEquipChange(hero);
         showBanner(`☠️ 深渊腐化完成！【${targetIt.name}】觉醒双刃词条「${targetIt.corruptionZh}」！`);
       };
     }
@@ -6582,8 +6599,7 @@
         if (hero.equipment[targetSlot]) G.vault.push(hero.equipment[targetSlot]);
         hero.equipment[targetSlot] = eqId;
         window._bsLockStatKey = null;
-        clampHeroHp(hero);
-        persist(); updateHamletHud(); renderBlacksmith();
+        syncHeroAfterEquipChange(hero);
       };
     });
   }
@@ -9433,8 +9449,7 @@
       }
     });
     window._bsLockStatKey = null;
-    clampHeroHp(hero);
-    persist(); updateHamletHud(); renderBlacksmith();
+    syncHeroAfterEquipChange(hero);
   };
 
   document.getElementById('btnStageTorch').onclick = () => useSupply('torch');
