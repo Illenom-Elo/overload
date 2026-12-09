@@ -18872,26 +18872,27 @@ function render() {
 
   drawOffscreenIndicators(zoom);
 
-  // 低血/受击屏幕红晕
+  // 低血/受击屏幕红晕（轻量边缘暗角，避免遮挡中心弹幕）
   const lowHpRatio = (!p.relics.glassCannon && p.stats && p.stats.maxHp > 0) ? (p.hp / p.stats.maxHp) : 1;
   const vigAlpha = Math.max(state.dmgFlash || 0, lowHpRatio < 0.30 ? (0.14 + Math.sin(state.time * 6) * 0.08) : 0);
   if (vigAlpha > 0.01) {
     if (!_vigGradCache.cvs) {
       const _vc = document.createElement('canvas'); _vc.width = 320; _vc.height = 180;
       const _vctx = _vc.getContext('2d');
-      const vg = _vctx.createRadialGradient(160, 90, 50, 160, 90, 208);
-      vg.addColorStop(0, 'rgba(255,30,65,0)');
-      vg.addColorStop(1, 'rgba(255,30,65,1)');
+      const vg = _vctx.createRadialGradient(160, 90, 96, 160, 90, 205);
+      vg.addColorStop(0, 'rgba(180,20,48,0)');
+      vg.addColorStop(0.55, 'rgba(180,20,48,0.18)');
+      vg.addColorStop(1, 'rgba(220,28,58,0.85)');
       _vctx.fillStyle = vg; _vctx.fillRect(0, 0, 320, 180);
       _vigGradCache = { w: 320, h: 180, cvs: _vc };
     }
     ctx.save();
-    ctx.globalAlpha = clamp(vigAlpha, 0, 0.54);
+    ctx.globalAlpha = clamp(vigAlpha * 0.45, 0, 0.24);
     ctx.drawImage(_vigGradCache.cvs, 0, 0, W, H);
     if ((state.dmgFlash || 0) > 0.02) {
       const _df = clamp(state.dmgFlash / 0.42, 0, 1);
-      const _bw = 5 + _df * 10;
-      ctx.globalAlpha = clamp(_df * 0.72, 0, 0.72);
+      const _bw = 3 + _df * 5;
+      ctx.globalAlpha = clamp(_df * 0.45, 0, 0.45);
       ctx.strokeStyle = '#ff2a55';
       ctx.lineWidth = _bw;
       ctx.strokeRect(_bw * 0.5, _bw * 0.5, W - _bw, H - _bw);
