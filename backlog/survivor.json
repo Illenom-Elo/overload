@@ -2,6 +2,12 @@
   "game": "survivor",
   "items": [
     {
+      "id": "surv-042",
+      "type": "refactor",
+      "title": "入口减重（净删行）",
+      "desc": "survivor/index.html 当前 27200 行、天花板 27200。请删除真实无用/重复 CSS 与死代码（过期注释、未使用类、调试输出），净删 >= 220 行，不改玩法、不改渲染与美术路径。验收：入口 <= 26980 行、adds-dels < 0、G1-G5 全绿、0 控制台错误。"
+    },
+    {
       "id": "surv-001",
       "type": "bugfix",
       "title": "升级三选一防误触",
