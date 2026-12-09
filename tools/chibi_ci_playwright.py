@@ -244,7 +244,7 @@ def run_first_3min_e2e(browser, url):
                 return { heroCount, bossCount, mobHurtCount, vfxCount, townVfxVisible };
             }"""
         )
-        if w4_check["heroCount"] < 15 or w4_check["bossCount"] < 7 or w4_check["mobHurtCount"] < 4 or w4_check["vfxCount"] < 19 or not w4_check["townVfxVisible"]:
+        if w4_check["heroCount"] < 15 or w4_check["bossCount"] < 7 or w4_check["mobHurtCount"] < 4 or w4_check["vfxCount"] < 31 or not w4_check["townVfxVisible"]:
             failures.append(f"w4_runtime_check_failed={w4_check}")
         else:
             steps_completed.append("w4_rig_and_visible_vfx_ok")
@@ -269,51 +269,155 @@ def run_first_3min_e2e(browser, url):
         page.screenshot(path=str(f1), full_page=False)
         shots.append(f1.name)
 
-        # Advance corridor up to 6 steps to reach first encounter
-        for step_i in range(6):
-            if page.locator("#stageFloor .dd-unit:not(.hero-unit)").count() > 0:
+        # Advance corridor up to 12 steps (including room entry/interact) until real combat encounter starts
+        for _step_i in range(12):
+            if page.locator("#stageFloor .dd-unit:not(.hero-unit):not(.dead):not(.corpse)").count() > 0:
                 break
             walk_btn = page.locator("#btnWalkFwd")
             if walk_btn.count() > 0 and walk_btn.first.is_visible() and walk_btn.first.is_enabled():
                 walk_btn.first.click(timeout=5000)
                 page.wait_for_timeout(650)
-            else:
-                break
+                continue
+            curio_skip = page.locator("#btnCurioSkip")
+            if curio_skip.count() > 0 and curio_skip.first.is_visible() and curio_skip.first.is_enabled():
+                curio_skip.first.click(timeout=5000)
+                page.wait_for_timeout(450)
+                continue
+            interact_btn = page.locator("#btnInteractTile")
+            if interact_btn.count() > 0 and interact_btn.first.is_visible() and interact_btn.first.is_enabled():
+                interact_btn.first.click(timeout=5000)
+                page.wait_for_timeout(650)
+                continue
+            break
         steps_completed.append("corridor_walk")
 
-        # Frame 2 & Frame 3: Mid-clash spotlight + Hit recoil capture
-        clash_ok = page.evaluate(
-            """() => {
-                const floor = document.getElementById('stageFloor');
-                const hero = document.querySelector('#stageFloor .dd-unit.hero-unit');
-                const foe = document.querySelector('#stageFloor .dd-unit:not(.hero-unit)');
-                if (!floor || !hero || !window.DDRigEngine) return false;
-                floor.classList.add('dd-clash-active');
-                hero.classList.add('clash-attacker', 'act-rush-hero');
-                if (foe) foe.classList.add('clash-target', 'hit-recoil');
-                window.DDRigEngine.activateClashSpotlight(hero, foe || null);
-                return true;
-            }"""
-        )
-        page.wait_for_timeout(180)
-        f2 = ARTIFACTS_DIR / "e2e_frame2_clash.png"
-        page.screenshot(path=str(f2), full_page=False)
-        shots.append(f2.name)
+        # W14-0 Track B: Genuine player click-through combat E2E (ZERO fake staging / ZERO classList.add hacks)
+        real_actions_done = 0
+        for action_idx in range(2):
+            # Toggle 2x combat speed on action #2 to verify both 1x and 2x animation/watchdog sync
+            if action_idx == 1:
+                spd_btn = page.locator("#btnSpeedToggle")
+                if spd_btn.count() > 0 and spd_btn.first.is_visible() and spd_btn.first.is_enabled():
+                    spd_btn.first.click(timeout=3000)
+                    page.wait_for_timeout(150)
 
-        page.evaluate(
-            """() => {
-                const hero = document.querySelector('#stageFloor .dd-unit.hero-unit');
-                if (hero && window.DDRigEngine) {
-                    window.DDRigEngine.triggerResolveSpotlight(hero, true);
-                }
-            }"""
-        )
-        page.wait_for_timeout(160)
-        f3 = ARTIFACTS_DIR / "e2e_frame3_hit.png"
-        page.screenshot(path=str(f3), full_page=False)
-        shots.append(f3.name)
-        if clash_ok:
-            steps_completed.append("clash_3frame_capture")
+            # Wait up to 6s for hero turn ready (animBusy === false and usable skill or Pass button enabled)
+            turn_ready = False
+            for _poll in range(30):
+                if page.locator("#stageFloor .dd-unit:not(.hero-unit):not(.dead):not(.corpse)").count() == 0:
+                    break
+                ready_now = page.evaluate(
+                    """() => {
+                        if (window.__ddAnimBusy) return false;
+                        const sk = document.querySelector('#hudSkillRow .dd-skill-btn[data-usable="1"]:not(:disabled)');
+                        const ps = document.querySelector('#btnHudPass:not(:disabled)');
+                        return Boolean(sk || ps);
+                    }"""
+                )
+                if ready_now:
+                    turn_ready = True
+                    break
+                page.wait_for_timeout(200)
+
+            if not turn_ready:
+                break
+
+            # Real click on first usable hero skill button, then real click on target (or AOE confirm / Pass fallback)
+            usable_skills = page.locator("#hudSkillRow .dd-skill-btn[data-usable='1']:not(:disabled)")
+            acted = False
+            if usable_skills.count() > 0 and usable_skills.first.is_visible():
+                usable_skills.first.click(timeout=5000)
+                page.wait_for_timeout(120)
+                foe_targets = page.locator("#stageFloor .dd-unit.targetable:not(.dead):not(.corpse)")
+                ally_targets = page.locator("#stageFloor .dd-unit.ally-targetable:not(.dead):not(.corpse)")
+                if foe_targets.count() > 0 and foe_targets.first.is_visible():
+                    foe_targets.first.click(timeout=5000)
+                    acted = True
+                elif ally_targets.count() > 0 and ally_targets.first.is_visible():
+                    ally_targets.first.click(timeout=5000)
+                    acted = True
+                else:
+                    # Armed AOE or self-cast skill: second real click on selected button confirms cast
+                    sel_btn = page.locator("#hudSkillRow .dd-skill-btn.selected:not(:disabled)")
+                    if sel_btn.count() > 0 and sel_btn.first.is_visible():
+                        sel_btn.first.click(timeout=5000)
+                        acted = True
+            if not acted:
+                pass_btn = page.locator("#btnHudPass:not(:disabled)")
+                if pass_btn.count() > 0 and pass_btn.first.is_visible():
+                    pass_btn.first.click(timeout=5000)
+                    acted = True
+
+            if not acted:
+                failures.append(f"real_combat_action_{action_idx + 1}_could_not_click")
+                break
+
+            real_actions_done += 1
+            page.wait_for_timeout(160)
+            shot_file = ARTIFACTS_DIR / ("e2e_frame2_clash.png" if action_idx == 0 else "e2e_frame3_hit.png")
+            page.screenshot(path=str(shot_file), full_page=False)
+            shots.append(shot_file.name)
+
+            # Wait up to 6s for real animation & enemy turns to settle
+            for _wait in range(30):
+                settled = page.evaluate(
+                    """() => {
+                        const fl = document.getElementById('stageFloor');
+                        const bd = document.getElementById('ddRigSpotlightBackdrop');
+                        return !window.__ddAnimBusy && !(fl && fl.classList.contains('dd-clash-active')) && !(bd && bd.classList.contains('active'));
+                    }"""
+                )
+                if settled:
+                    break
+                page.wait_for_timeout(200)
+            page.wait_for_timeout(220)
+
+            # Post-action real DOM & anti-freeze assertion
+            p0_guard = page.evaluate(
+                """() => {
+                    const bd = document.getElementById('ddRigSpotlightBackdrop');
+                    const fl = document.getElementById('stageFloor');
+                    const imgs = Array.from(document.querySelectorAll('#stageFloor .dd-unit:not(.dead):not(.corpse) img:not(.dd-rig-keypose-overlay)'));
+                    const opacities = imgs.map(im => parseFloat(getComputedStyle(im).opacity || '1'));
+                    const minOp = opacities.length ? Math.min(...opacities) : 1;
+                    const foesAlive = document.querySelectorAll('#stageFloor .dd-unit:not(.hero-unit):not(.dead):not(.corpse)').length;
+                    const nextBtn = document.querySelector('#hudSkillRow .dd-skill-btn[data-usable="1"]:not(:disabled)') || document.querySelector('#btnHudPass:not(:disabled)');
+                    let nextClickable = true;
+                    if (foesAlive > 0 && nextBtn) {
+                        const r = nextBtn.getBoundingClientRect();
+                        if (r.width > 0 && r.height > 0) {
+                            const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                            nextClickable = !!(hit && (hit === nextBtn || nextBtn.contains(hit)));
+                        }
+                    }
+                    return {
+                        backdropActive: !!(bd && bd.classList.contains('active')),
+                        backdropInStage: !!(bd && bd.parentElement && bd.parentElement.id === 'stageViewport'),
+                        clashActive: !!(fl && fl.classList.contains('dd-clash-active')),
+                        animBusy: !!window.__ddAnimBusy,
+                        minImgOpacity: minOp,
+                        imgCount: imgs.length,
+                        foesAlive,
+                        nextClickable
+                    };
+                }"""
+            )
+            if (
+                p0_guard["backdropActive"]
+                or p0_guard["clashActive"]
+                or p0_guard["animBusy"]
+                or p0_guard["minImgOpacity"] < 0.9
+                or not p0_guard["backdropInStage"]
+                or not p0_guard["nextClickable"]
+            ):
+                failures.append(f"real_combat_post_action_{action_idx + 1}_stuck={p0_guard}")
+            else:
+                steps_completed.append(f"real_combat_action_{action_idx + 1}_clean")
+
+        if real_actions_done < 1:
+            failures.append("real_combat_no_action_executed")
+        else:
+            steps_completed.append(f"real_combat_actions_done={real_actions_done}")
 
         # Reload page & confirm save persistence
         page.reload(wait_until="networkidle", timeout=30000)
@@ -351,6 +455,397 @@ def run_first_3min_e2e(browser, url):
     }
 
 
+
+def run_w11_mobile_layout_and_toolbar_qa(browser, url):
+    """W11-2: 390x844 combat toolbar touch/visibility + 390x844 & 844x390 ZH/EN modal anti-clip QA."""
+    failures = []
+    checks_ok = []
+    page_errors = []
+    console_errors = []
+
+    for vp_name, vp_size in (
+        ("mobile_portrait_390x844", {"width": 390, "height": 844}),
+        ("mobile_landscape_844x390", {"width": 844, "height": 390}),
+    ):
+        context = browser.new_context(viewport=vp_size, is_mobile=True, has_touch=True)
+        page = context.new_page()
+        page.on("pageerror", lambda err: page_errors.append(f"{vp_name}: {err}"))
+        page.on("console", lambda msg: console_errors.append(f"{vp_name}: {msg.text}") if msg.type == "error" else None)
+        try:
+            page.goto(url, wait_until="networkidle", timeout=30000)
+            page.wait_for_timeout(800)
+            coach_skip = page.locator("#ddCoachSkip, .coach-skip-btn")
+            if coach_skip.count() > 0 and coach_skip.first.is_visible():
+                coach_skip.first.click(timeout=3000)
+                page.wait_for_timeout(200)
+
+            # Check ZH & EN modal anti-clip + zero horizontal overflow
+            for lang_tag in ("zh", "en"):
+                if lang_tag == "en":
+                    lang_btn = page.locator("#btnLangHamlet, #btnLangStage")
+                    if lang_btn.count() > 0 and lang_btn.first.is_visible():
+                        lang_btn.first.click(timeout=3000)
+                        page.wait_for_timeout(250)
+                for open_sel, modal_sel, close_sel in (
+                    ("#btnSettingsHamlet", "#settingsModal", "#btnCloseSettings"),
+                    ("#btnGlossaryHamlet", "#glossaryModal", "#btnCloseGlossary"),
+                ):
+                    ob = page.locator(open_sel)
+                    if ob.count() > 0 and ob.first.is_visible():
+                        ob.first.click(timeout=3000)
+                        page.wait_for_timeout(250)
+                        m_check = page.evaluate(
+                            """(msel) => {
+                                const m = document.querySelector(msel);
+                                const ov = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+                                if (!m || m.classList.contains('hidden')) return { open: false, ov };
+                                const box = m.firstElementChild || m;
+                                const r = box.getBoundingClientRect();
+                                return {
+                                    open: true,
+                                    ov,
+                                    clippedRight: r.right > window.innerWidth + 4,
+                                    clippedLeft: r.left < -4,
+                                    clippedBottom: r.height > window.innerHeight + 4 && getComputedStyle(box).overflowY === 'visible'
+                                };
+                            }""",
+                            modal_sel,
+                        )
+                        if m_check.get("ov", 0) > 2 or m_check.get("clippedRight") or m_check.get("clippedLeft") or m_check.get("clippedBottom"):
+                            failures.append(f"{vp_name}_{lang_tag}_{modal_sel}_clip={m_check}")
+                        else:
+                            checks_ok.append(f"{vp_name}_{lang_tag}_{modal_sel}_ok")
+                        cb = page.locator(close_sel)
+                        if cb.count() > 0 and cb.first.is_visible():
+                            cb.first.click(timeout=3000)
+                            page.wait_for_timeout(200)
+
+            # On 390x844 portrait, embark & verify combat toolbar (#btnHudPass, #btnHudMoveFwd, #btnHudMoveBack)
+            if vp_name == "mobile_portrait_390x844":
+                if page.locator("#tabExpedition").is_visible():
+                    page.locator("#tabExpedition").click(timeout=4000)
+                    page.wait_for_timeout(350)
+                embark_btn = page.locator("button:has-text('出征'), button:has-text('出发'), button:has-text('Embark')")
+                for idx in range(min(embark_btn.count(), 6)):
+                    btn = embark_btn.nth(idx)
+                    if btn.is_visible() and btn.is_enabled():
+                        btn.click(timeout=5000)
+                        page.wait_for_timeout(800)
+                        break
+                for _ in range(6):
+                    if page.locator("#stageFloor .dd-unit:not(.hero-unit)").count() > 0:
+                        break
+                    wb = page.locator("#btnWalkFwd")
+                    if wb.count() > 0 and wb.first.is_visible() and wb.first.is_enabled():
+                        wb.first.click(timeout=4000)
+                        page.wait_for_timeout(550)
+                    else:
+                        break
+                hud_check = page.evaluate(
+                    """() => {
+                        const ids = ['btnHudPass', 'btnHudMoveFwd', 'btnHudMoveBack'];
+                        const out = {};
+                        for (const id of ids) {
+                            const el = document.getElementById(id);
+                            if (!el) { out[id] = { exists: false }; continue; }
+                            const r = el.getBoundingClientRect();
+                            const cs = getComputedStyle(el);
+                            out[id] = {
+                                exists: true,
+                                visible: cs.display !== 'none' && cs.visibility !== 'hidden',
+                                h: Math.round(r.height),
+                                w: Math.round(r.width),
+                                inViewport: r.right <= window.innerWidth + 2 && r.left >= -2
+                            };
+                        }
+                        out.overflowPx = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
+                        return out;
+                    }"""
+                )
+                if hud_check.get("overflowPx", 0) > 2:
+                    failures.append(f"portrait_combat_overflow={hud_check['overflowPx']}")
+                for bid in ("btnHudPass", "btnHudMoveFwd", "btnHudMoveBack"):
+                    info = hud_check.get(bid, {})
+                    if not info.get("exists"):
+                        failures.append(f"portrait_hud_missing={bid}")
+                    elif info.get("visible") and info.get("h", 0) > 0 and (info.get("h", 0) < 40 or not info.get("inViewport")):
+                        failures.append(f"portrait_hud_touch_or_clip={bid}:{info}")
+                checks_ok.append("portrait_390x844_combat_toolbar_checked")
+        except Exception as exc:
+            failures.append(f"{vp_name}_exception={exc}")
+        finally:
+            context.close()
+
+    if page_errors:
+        failures.append(f"w11_mobile_page_errors={len(page_errors)}")
+    if console_errors:
+        failures.append(f"w11_mobile_console_errors={len(console_errors)}")
+
+    return {
+        "case": "w11_mobile_layout_and_toolbar_qa",
+        "passed": len(failures) == 0,
+        "failures": failures,
+        "checks_ok": checks_ok,
+        "page_errors": page_errors[:10],
+        "console_errors": console_errors[:10],
+    }
+
+
+
+def run_w15_noncombat_main_loop_e2e(browser, url):
+    """W15-0 Track B: Pure locator.click() non-combat E2E (equip wear/unequip, save+reload persistence, ZH/EN dual-viewport)."""
+    failures = []
+    checks_ok = []
+    page_errors = []
+    console_errors = []
+    http_errors = []
+
+    context = browser.new_context(viewport={"width": 1440, "height": 900}, is_mobile=False)
+    page = context.new_page()
+    page.on("pageerror", lambda err: page_errors.append(f"pc: {err}"))
+    page.on("console", lambda msg: console_errors.append(f"pc: {msg.text}") if msg.type == "error" else None)
+    page.on(
+        "response",
+        lambda resp: http_errors.append(f"{resp.status} {resp.url}")
+        if resp.status >= 400 and "/overload/api/" not in resp.url
+        else None,
+    )
+    try:
+        page.goto(url, wait_until="networkidle", timeout=30000)
+        page.wait_for_timeout(900)
+        coach_skip = page.locator("#ddCoachSkip, .coach-skip-btn")
+        if coach_skip.count() > 0 and coach_skip.first.is_visible():
+            coach_skip.first.click(timeout=3000)
+            page.wait_for_timeout(200)
+
+        # (a) Real click: Blacksmith -> Equip Screen -> Wear & Unequip -> Verify stats/slots + 0 NaN
+        if page.locator("#tabBlacksmith").is_visible():
+            page.locator("#tabBlacksmith").click(timeout=5000)
+            page.wait_for_timeout(300)
+        if page.locator("#btnBsOpenEquip").is_visible():
+            page.locator("#btnBsOpenEquip").click(timeout=5000)
+            page.wait_for_timeout(450)
+            stats_before = page.locator(".pd-stat-cell").all_inner_texts()
+            wear_btns = page.locator("[data-wear]")
+            if wear_btns.count() > 0 and wear_btns.first.is_visible():
+                wear_btns.first.click(timeout=5000)
+                page.wait_for_timeout(350)
+                checks_ok.append("equip_real_wear_clicked")
+            elif page.locator("#btnAutoEquipSet").is_visible():
+                page.locator("#btnAutoEquipSet").click(timeout=5000)
+                page.wait_for_timeout(350)
+                checks_ok.append("equip_auto_wear_clicked")
+
+            unequip_btns = page.locator("[data-pd-unequip]")
+            equipped_after_wear = unequip_btns.count()
+            stats_after_wear = page.locator(".pd-stat-cell").all_inner_texts()
+            if equipped_after_wear > 0 and unequip_btns.first.is_visible():
+                unequip_btns.first.click(timeout=5000)
+                page.wait_for_timeout(350)
+                equipped_after_unequip = page.locator("[data-pd-unequip]").count()
+                if equipped_after_unequip >= equipped_after_wear:
+                    failures.append(f"equip_unequip_did_not_decrease={equipped_after_wear}->{equipped_after_unequip}")
+                else:
+                    checks_ok.append("equip_real_unequip_verified")
+            elif page.locator("#btnEqUnequipAll").is_visible():
+                page.locator("#btnEqUnequipAll").click(timeout=5000)
+                page.wait_for_timeout(300)
+                checks_ok.append("equip_unequip_all_clicked")
+
+            if any("NaN" in s for s in (stats_before + stats_after_wear)):
+                failures.append(f"equip_stats_nan={stats_after_wear}")
+            else:
+                checks_ok.append("equip_stats_zero_nan")
+
+            if page.locator("#btnCloseEquipScreen").is_visible():
+                page.locator("#btnCloseEquipScreen").click(timeout=5000)
+                page.wait_for_timeout(300)
+
+        # (b) Real click: Toggle language -> Reload -> Verify gold/lang/HUD persistence & 0 NaN
+        lang_btn = page.locator("#btnLangHamlet")
+        if lang_btn.count() > 0 and lang_btn.first.is_visible():
+            lang_btn.first.click(timeout=5000)
+            page.wait_for_timeout(300)
+        gold_before = page.locator("#hudGold").inner_text().strip() if page.locator("#hudGold").count() > 0 else ""
+        lang_before = lang_btn.first.inner_text().strip() if lang_btn.count() > 0 else ""
+        tab_exp_before = page.locator("#tabExpedition").inner_text().strip() if page.locator("#tabExpedition").count() > 0 else ""
+
+        page.reload(wait_until="networkidle", timeout=30000)
+        page.wait_for_timeout(900)
+        gold_after = page.locator("#hudGold").inner_text().strip() if page.locator("#hudGold").count() > 0 else ""
+        lang_after = page.locator("#btnLangHamlet").first.inner_text().strip() if page.locator("#btnLangHamlet").count() > 0 else ""
+        tab_exp_after = page.locator("#tabExpedition").inner_text().strip() if page.locator("#tabExpedition").count() > 0 else ""
+        body_text = page.evaluate("() => (document.body && document.body.innerText) || ''")
+        has_nan = "NaN" in body_text
+
+        if not gold_before or gold_before != gold_after:
+            failures.append(f"reload_gold_mismatch={gold_before}->{gold_after}")
+        elif lang_before != lang_after or tab_exp_before != tab_exp_after:
+            failures.append(f"reload_lang_mismatch={lang_before}/{tab_exp_before}->{lang_after}/{tab_exp_after}")
+        elif has_nan:
+            failures.append("reload_visible_dom_contains_NaN")
+        else:
+            checks_ok.append("reload_gold_lang_zero_nan_persisted")
+    except Exception as exc:
+        failures.append(f"w15_pc_exception={exc}")
+    finally:
+        context.close()
+
+    # (c) Dual mobile viewports (390x844 & 844x390): Real click ZH/EN toggle -> verify HUD text changed + 0 overflow
+    for vp_name, vp_size in (
+        ("mobile_portrait_390x844", {"width": 390, "height": 844}),
+        ("mobile_landscape_844x390", {"width": 844, "height": 390}),
+    ):
+        ctx_m = browser.new_context(viewport=vp_size, is_mobile=True, has_touch=True)
+        pg_m = ctx_m.new_page()
+        pg_m.on("pageerror", lambda err: page_errors.append(f"{vp_name}: {err}"))
+        pg_m.on("console", lambda msg: console_errors.append(f"{vp_name}: {msg.text}") if msg.type == "error" else None)
+        try:
+            pg_m.goto(url, wait_until="networkidle", timeout=30000)
+            pg_m.wait_for_timeout(700)
+            coach_skip = pg_m.locator("#ddCoachSkip, .coach-skip-btn")
+            if coach_skip.count() > 0 and coach_skip.first.is_visible():
+                coach_skip.first.click(timeout=3000)
+                pg_m.wait_for_timeout(200)
+            zh_txt = pg_m.locator("#tabBlacksmith").inner_text().strip() if pg_m.locator("#tabBlacksmith").count() > 0 else ""
+            zh_ov = pg_m.evaluate("() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth)")
+            lb = pg_m.locator("#btnLangHamlet")
+            if lb.count() > 0 and lb.first.is_visible():
+                lb.first.click(timeout=5000)
+                pg_m.wait_for_timeout(300)
+            en_txt = pg_m.locator("#tabBlacksmith").inner_text().strip() if pg_m.locator("#tabBlacksmith").count() > 0 else ""
+            en_ov = pg_m.evaluate("() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth)")
+            if zh_txt == en_txt:
+                failures.append(f"{vp_name}_lang_toggle_did_not_change_text={zh_txt}")
+            if zh_ov > 2 or en_ov > 2:
+                failures.append(f"{vp_name}_lang_overflow=zh:{zh_ov},en:{en_ov}")
+            else:
+                checks_ok.append(f"{vp_name}_zh_en_switch_and_overflow_ok")
+        except Exception as exc:
+            failures.append(f"{vp_name}_w15_exception={exc}")
+        finally:
+            ctx_m.close()
+
+    if page_errors:
+        failures.append(f"w15_page_errors={len(page_errors)}")
+    if console_errors:
+        failures.append(f"w15_console_errors={len(console_errors)}")
+    if http_errors:
+        failures.append(f"w15_http_errors={len(http_errors)}")
+
+    return {
+        "case": "w15_noncombat_main_loop_e2e",
+        "passed": len(failures) == 0,
+        "failures": failures,
+        "checks_ok": checks_ok,
+        "page_errors": page_errors[:10],
+        "console_errors": console_errors[:10],
+        "http_errors": http_errors[:10],
+    }
+
+
+
+def run_w16_keyboard_and_feedback_modal_e2e(browser, url):
+    """W16-2 Track B: Real keyboard hotkeys work when #ddFeedbackModal is closed, and are cleanly intercepted when open."""
+    failures = []
+    checks_ok = []
+    page_errors = []
+    console_errors = []
+
+    context = browser.new_context(viewport={"width": 1440, "height": 900}, is_mobile=False)
+    page = context.new_page()
+    page.on("pageerror", lambda err: page_errors.append(str(err)))
+    page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
+
+    try:
+        page.goto(url, wait_until="networkidle", timeout=30000)
+        page.wait_for_timeout(900)
+        coach_skip = page.locator("#ddCoachSkip, .coach-skip-btn")
+        if coach_skip.count() > 0 and coach_skip.first.is_visible():
+            coach_skip.first.click(timeout=3000)
+            page.wait_for_timeout(200)
+
+        if page.locator("#tabExpedition").is_visible():
+            page.locator("#tabExpedition").click(timeout=5000)
+            page.wait_for_timeout(400)
+        def safe_click(el, timeout=2000):
+            try:
+                el.click(timeout=timeout)
+            except Exception:
+                el.evaluate("b => b.click()")
+        embark_btn = page.locator("button:has-text('出征'), button:has-text('出发'), button:has-text('Embark')")
+        for idx in range(min(embark_btn.count(), 6)):
+            btn = embark_btn.nth(idx)
+            if btn.is_visible() and btn.is_enabled():
+                safe_click(btn)
+                page.wait_for_timeout(850)
+                break
+        if page.evaluate("() => document.getElementById('dungeonView').classList.contains('hidden')"):
+            confirm = page.locator("button:has-text('率队进入地牢'), button:has-text('进入地牢'), button:has-text('立即出征'), button:has-text('Confirm'), button:has-text('Enter')")
+            for idx in range(min(confirm.count(), 6)):
+                btn = confirm.nth(idx)
+                if btn.is_visible() and btn.is_enabled():
+                    safe_click(btn)
+                    page.wait_for_timeout(900)
+                    break
+
+        fab = page.locator("#ddFeedbackFab")
+        if fab.count() > 0 and fab.first.is_visible():
+            fab.first.click(timeout=5000)
+            page.wait_for_timeout(250)
+            modal_open = page.evaluate("() => !!(document.getElementById('ddFeedbackModal') && document.getElementById('ddFeedbackModal').classList.contains('open'))")
+            if not modal_open:
+                failures.append("feedback_modal_did_not_open")
+            else:
+                checks_ok.append("feedback_modal_opened")
+                torch_before = page.locator("#hudTorches").inner_text().strip() if page.locator("#hudTorches").count() > 0 else ""
+                page.keyboard.press("t")
+                page.wait_for_timeout(250)
+                torch_while_open = page.locator("#hudTorches").inner_text().strip() if page.locator("#hudTorches").count() > 0 else ""
+                if torch_before and torch_while_open != torch_before:
+                    failures.append(f"hotkey_t_leaked_while_feedback_modal_open={torch_before}->{torch_while_open}")
+                else:
+                    checks_ok.append("hotkey_intercepted_while_feedback_modal_open")
+
+                page.keyboard.press("Escape")
+                page.wait_for_timeout(250)
+                still_open = page.evaluate("() => !!(document.getElementById('ddFeedbackModal') && document.getElementById('ddFeedbackModal').classList.contains('open'))")
+                if still_open:
+                    failures.append("feedback_modal_did_not_close_on_escape")
+                else:
+                    checks_ok.append("feedback_modal_closed_on_escape")
+
+        torch_pre = page.locator("#hudTorches").inner_text().strip() if page.locator("#hudTorches").count() > 0 else ""
+        in_combat = page.evaluate("() => { const b = document.getElementById('btnHudPass'); return !!(b && b.offsetParent); }")
+        page.keyboard.press("t")
+        page.wait_for_timeout(350)
+        torch_post = page.locator("#hudTorches").inner_text().strip() if page.locator("#hudTorches").count() > 0 else ""
+        if in_combat:
+            checks_ok.append("dungeon_hotkey_t_skipped_in_combat")
+        elif torch_pre and torch_pre != "0" and torch_post == torch_pre:
+            failures.append(f"hotkey_t_blocked_after_feedback_modal_closed={torch_pre}->{torch_post}")
+        else:
+            checks_ok.append("dungeon_hotkey_t_works_when_modal_closed")
+    except Exception as exc:
+        failures.append(f"w16_kb_exception={exc}")
+    finally:
+        context.close()
+
+    if page_errors:
+        failures.append(f"w16_page_errors={len(page_errors)}")
+    if console_errors:
+        failures.append(f"w16_console_errors={len(console_errors)}")
+
+    return {
+        "case": "w16_keyboard_and_feedback_modal_e2e",
+        "passed": len(failures) == 0,
+        "failures": failures,
+        "checks_ok": checks_ok,
+        "page_errors": page_errors[:10],
+        "console_errors": console_errors[:10],
+    }
+
+
 def main():
     httpd, port = start_static_server()
     url = f"http://127.0.0.1:{port}/chibi-dungeon/index.html"
@@ -363,6 +858,9 @@ def main():
                     res = run_case(browser, url, profile_name, vp_name, vp_size, is_mobile)
                     results.append(res)
             results.append(run_first_3min_e2e(browser, url))
+            results.append(run_w11_mobile_layout_and_toolbar_qa(browser, url))
+            results.append(run_w15_noncombat_main_loop_e2e(browser, url))
+            results.append(run_w16_keyboard_and_feedback_modal_e2e(browser, url))
             browser.close()
     finally:
         httpd.shutdown()

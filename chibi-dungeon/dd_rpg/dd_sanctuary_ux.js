@@ -94,7 +94,14 @@
       '#ddThemeTray.open{display:flex;}' +
       '.dd-theme-chip{min-width:44px;min-height:44px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,255,255,0.15);background:#221c38;color:#eee8ff;font:700 11.5px/1 system-ui,sans-serif;cursor:pointer;}' +
       '.dd-theme-chip.active{border-color:#fde047;background:#332854;color:#fde047;}' +
-      '#ddThemeToggle:focus-visible,.dd-theme-chip:focus-visible,.dd-supply-preset-btn:focus-visible,.dd-party-btn:focus-visible,.dd-party-save-btn:focus-visible{outline:2px solid #fde047;outline-offset:2px;}';
+      '#ddThemeToggle:focus-visible,.dd-theme-chip:focus-visible,.dd-supply-preset-btn:focus-visible,.dd-party-btn:focus-visible,.dd-party-save-btn:focus-visible{outline:2px solid #fde047;outline-offset:2px;}' +
+      '.dd-supply-preset-bar,.dd-party-preset-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0;padding:7px 10px;background:rgba(15,12,29,0.75);border:1px solid rgba(167,139,250,0.28);border-radius:10px;box-sizing:border-box;max-width:100%;}' +
+      '.dd-supply-preset-btn,.dd-party-btn{min-height:38px;padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(30,24,52,0.9);color:#e2dcf7;font-size:11.5px;font-weight:700;cursor:pointer;transition:transform .12s,border-color .12s;}' +
+      '.dd-supply-preset-btn.active,.dd-party-btn.has-data{border-color:var(--gold,#facc15);background:rgba(250,204,21,0.16);color:#fef08a;}' +
+      '.dd-supply-preset-hint{font-size:11px;color:#c7bee6;margin-left:4px;}.dd-party-slot-wrap{display:inline-flex;align-items:center;gap:3px;}' +
+      '.dd-party-save-btn{min-height:38px;min-width:38px;padding:5px 8px;border-radius:8px;border:1px solid rgba(125,211,252,0.35);background:rgba(14,32,56,0.88);color:#7dd3fc;font-size:11.5px;cursor:pointer;}' +
+      '.dd-party-msg{font-size:11px;color:#86efac;margin-left:4px;}' +
+      '@media (max-width:768px){.dd-supply-preset-btn,.dd-party-btn,.dd-party-save-btn{min-height:44px;min-width:44px;padding:8px 10px;}}';
     document.head.appendChild(style);
   }
 
@@ -109,6 +116,8 @@
   }
 
   function init() {
+    if (global.__ddSanctuaryUxInit) return;
+    global.__ddSanctuaryUxInit = true;
     try {
       injectStyles();
       var dock = document.createElement('div');
@@ -252,14 +261,6 @@
     try {
       var sec = document.getElementById('secExpedition');
       if (!sec || document.getElementById('ddSupplyPresetBar')) return;
-      var style = document.createElement('style');
-      style.textContent =
-        '.dd-supply-preset-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;padding:7px 9px;background:rgba(15,12,29,0.72);border:1px solid rgba(167,139,250,0.28);border-radius:10px;box-sizing:border-box;max-width:100%;}' +
-        '.dd-supply-preset-btn{min-height:38px;padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(30,24,52,0.88);color:#e2dcf7;font-size:11.5px;font-weight:700;cursor:pointer;transition:transform .12s,border-color .12s;}' +
-        '.dd-supply-preset-btn.active{border-color:var(--gold,#facc15);background:rgba(250,204,21,0.16);color:#fef08a;}' +
-        '.dd-supply-preset-hint{font-size:11px;color:#c7bee6;margin-left:4px;}' +
-        '@media (max-width:768px){.dd-supply-preset-btn{min-height:44px;min-width:44px;padding:8px 12px;}}';
-      document.head.appendChild(style);
 
       var bar = document.createElement('div');
       bar.id = 'ddSupplyPresetBar';
@@ -320,7 +321,7 @@
         sec.insertBefore(bar, sec.firstChild);
       }
       var lenSel = document.getElementById('mapLengthSelect');
-      if (lenSel) lenSel.addEventListener('change', renderPresetBar);
+      if (lenSel && (!lenSel.dataset || !lenSel.dataset.ddPresetBound)) { if (lenSel.dataset) lenSel.dataset.ddPresetBound = '1'; lenSel.addEventListener('change', renderPresetBar); }
       registerRefresh(renderPresetBar);
       renderPresetBar();
 
@@ -391,16 +392,6 @@
     try {
       var rosterGrid = document.getElementById('rosterGrid');
       if (!rosterGrid || document.getElementById('ddPartyPresetBar')) return;
-      var style = document.createElement('style');
-      style.textContent =
-        '.dd-party-preset-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 10px;padding:7px 10px;background:rgba(15,12,29,0.78);border:1px solid rgba(167,139,250,0.3);border-radius:10px;box-sizing:border-box;max-width:100%;}' +
-        '.dd-party-slot-wrap{display:inline-flex;align-items:center;gap:3px;}' +
-        '.dd-party-btn{min-height:38px;padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(30,24,52,0.9);color:#e2dcf7;font-size:11.5px;font-weight:700;cursor:pointer;}' +
-        '.dd-party-btn.has-data{border-color:rgba(250,204,21,0.55);color:#fef08a;}' +
-        '.dd-party-save-btn{min-height:38px;min-width:38px;padding:5px 8px;border-radius:8px;border:1px solid rgba(125,211,252,0.35);background:rgba(14,32,56,0.88);color:#7dd3fc;font-size:11.5px;cursor:pointer;}' +
-        '.dd-party-msg{font-size:11px;color:#86efac;margin-left:4px;}' +
-        '@media (max-width:768px){.dd-party-btn,.dd-party-save-btn{min-height:44px;min-width:44px;padding:8px 10px;}}';
-      document.head.appendChild(style);
 
       var bar = document.createElement('div');
       bar.id = 'ddPartyPresetBar';

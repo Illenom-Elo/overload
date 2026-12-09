@@ -255,6 +255,7 @@
 
   function injectUI() {
     if (!hasDoc || document.getElementById('ddFeedbackFab')) return;
+    if (document.getElementById('ddFeedbackStyle')) return;
     const style = document.createElement('style');
     style.id = 'ddFeedbackStyle';
     style.textContent =

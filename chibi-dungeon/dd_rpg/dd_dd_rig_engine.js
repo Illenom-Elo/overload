@@ -1,9 +1,8 @@
-/* Overload Chibi-Dungeon — W3-REWORK + W4-1/W4-2/W4-3 Authentic Darkest Dungeon Layered Skeleton & Spotlight Clash Engine
+/* Overload Chibi-Dungeon — Authentic Darkest Dungeon Key-Pose Swap & Spotlight Clash Engine
  * External zero-line mount for index.html (0 net lines added, 0 backdrop-filter, dd_chibi_svg.js <= 200).
- * - W4-3 COMPLETE (15/15 Heroes 100% Bespoke): Every single one of the 15 heroes has a dedicated Banana 3.0
- *   hand-inked transparent WebP clash key-pose + Hurt/Guard key-pose + 7-joint articulated rig
- * - W4-1 & Phase 3 COMPLETE (500/500 Monsters): 7 bespoke region Champion Boss key-poses + 4 standard monster
- *   archetype key-poses (humanoid_foe, beast_quadruped, eldritch_float, hurt_stagger) -> 100% Attack & Hurt frame swap
+ * - 15/15 Heroes: dedicated hand-inked transparent WebP clash key-pose + hurt/guard/support/resolve frame swap
+ * - 500/500 Monsters: 7 region Champion Boss key-poses + 4 monster archetype attack/hurt/telegraph frame swaps
+ * - Stage-scoped Spotlight Clash backdrop + 1x/2x/4x speed-synchronized timers & anti-freeze watchdogs
  */
 (function (global) {
   'use strict';
@@ -11,8 +10,6 @@
   var hasDoc = typeof document !== 'undefined';
   if (hasWindow && window.__DD_RIG_ENGINE_LOADED__) return;
   if (hasWindow) window.__DD_RIG_ENGINE_LOADED__ = true;
-
-  var JOINT_NAMES = Object.freeze(['head', 'torso', 'weapon_arm', 'off_arm', 'leg_l', 'leg_r', 'cloak_tail']);
 
   var RIG_ASSETS = Object.freeze({
     iron_crown:                   '../assets/dd_heroes/rig_parts/dd_fx_iron_crown.webp',
@@ -72,90 +69,50 @@
   var HERO_ARCHETYPES = Object.freeze({
     melee_knight: {
       id: 'melee_knight',
-      zh: '重装近战骨骼',
-      en: 'Heavy Melee Knight Rig',
-      walkCadence: { bobPx: 3, strideDeg: 4, armSwingDeg: 7, durMs: 560 },
+      zh: '重装近战关键帧',
+      en: 'Heavy Melee Knight Key-Pose',
       clashZoom: 1.24,
       holdMs: 520,
       defaultPoses: {
         attack: RIG_ASSETS.pose_melee_knight_attack,
         cast:   RIG_ASSETS.pose_melee_knight_attack,
         hurt:   RIG_ASSETS.pose_hero_hurt_guard
-      },
-      joints: {
-        head:       { ox: 50, oy: 24, idleDeg: 1.2, attackDeg: 8,   castDeg: -4,  hurtDeg: -12, dodgeDeg: -8 },
-        torso:      { ox: 50, oy: 52, idleDeg: 0.8, attackDeg: 12,  castDeg: -6,  hurtDeg: -10, dodgeDeg: -14 },
-        weapon_arm: { ox: 62, oy: 44, idleDeg: 2.0, attackDeg: 46,  castDeg: -34, hurtDeg: -22, dodgeDeg: -18 },
-        off_arm:    { ox: 36, oy: 46, idleDeg: -1.5,attackDeg: -18, castDeg: 14,  hurtDeg: 16,  dodgeDeg: 10 },
-        leg_l:      { ox: 44, oy: 74, idleDeg: 0,   attackDeg: -14, castDeg: -6,  hurtDeg: 8,   dodgeDeg: -16 },
-        leg_r:      { ox: 58, oy: 74, idleDeg: 0,   attackDeg: 18,  castDeg: 6,   hurtDeg: -8,  dodgeDeg: 12 },
-        cloak_tail: { ox: 32, oy: 54, idleDeg: 3.0, attackDeg: -24, castDeg: -18, hurtDeg: 18,  dodgeDeg: -26 }
       }
     },
     caster_robe: {
       id: 'caster_robe',
-      zh: '法袍施法骨骼',
-      en: 'Occult Caster Robe Rig',
-      walkCadence: { bobPx: 2.5, strideDeg: 3, armSwingDeg: 5, durMs: 600 },
+      zh: '法袍施法关键帧',
+      en: 'Occult Caster Robe Key-Pose',
       clashZoom: 1.22,
       holdMs: 540,
       defaultPoses: {
         attack: RIG_ASSETS.pose_caster_robe_cast,
         cast:   RIG_ASSETS.pose_caster_robe_cast,
         hurt:   RIG_ASSETS.pose_caster_hurt_brace
-      },
-      joints: {
-        head:       { ox: 50, oy: 22, idleDeg: 1.0, attackDeg: -5,  castDeg: -10, hurtDeg: -11, dodgeDeg: -6 },
-        torso:      { ox: 50, oy: 50, idleDeg: 0.6, attackDeg: 6,   castDeg: -8,  hurtDeg: -9,  dodgeDeg: -12 },
-        weapon_arm: { ox: 60, oy: 42, idleDeg: 2.5, attackDeg: 32,  castDeg: -52, hurtDeg: -18, dodgeDeg: -12 },
-        off_arm:    { ox: 38, oy: 44, idleDeg: -2.0,attackDeg: -12, castDeg: -38, hurtDeg: 14,  dodgeDeg: 12 },
-        leg_l:      { ox: 45, oy: 76, idleDeg: 0,   attackDeg: -8,  castDeg: -4,  hurtDeg: 6,   dodgeDeg: -10 },
-        leg_r:      { ox: 55, oy: 76, idleDeg: 0,   attackDeg: 10,  castDeg: 4,   hurtDeg: -6,  dodgeDeg: 10 },
-        cloak_tail: { ox: 34, oy: 56, idleDeg: 4.0, attackDeg: -18, castDeg: -28, hurtDeg: 20,  dodgeDeg: -22 }
       }
     },
     agile_striker: {
       id: 'agile_striker',
-      zh: '灵巧突袭骨骼',
-      en: 'Agile Striker Rig',
-      walkCadence: { bobPx: 3.5, strideDeg: 5.5, armSwingDeg: 9, durMs: 480 },
+      zh: '灵巧突袭关键帧',
+      en: 'Agile Striker Key-Pose',
       clashZoom: 1.25,
       holdMs: 480,
       defaultPoses: {
         attack: RIG_ASSETS.pose_agile_striker_attack,
         cast:   RIG_ASSETS.pose_agile_striker_attack,
         hurt:   RIG_ASSETS.pose_striker_hurt_evade
-      },
-      joints: {
-        head:       { ox: 52, oy: 26, idleDeg: 1.5, attackDeg: 11,  castDeg: -4,  hurtDeg: -14, dodgeDeg: -12 },
-        torso:      { ox: 50, oy: 52, idleDeg: 1.2, attackDeg: 16,  castDeg: -5,  hurtDeg: -12, dodgeDeg: -18 },
-        weapon_arm: { ox: 64, oy: 44, idleDeg: 3.0, attackDeg: 54,  castDeg: -28, hurtDeg: -24, dodgeDeg: -22 },
-        off_arm:    { ox: 34, oy: 46, idleDeg: -2.5,attackDeg: -26, castDeg: 18,  hurtDeg: 18,  dodgeDeg: 16 },
-        leg_l:      { ox: 42, oy: 74, idleDeg: 0,   attackDeg: -20, castDeg: -8,  hurtDeg: 10,  dodgeDeg: -22 },
-        leg_r:      { ox: 60, oy: 74, idleDeg: 0,   attackDeg: 24,  castDeg: 10,  hurtDeg: -10, dodgeDeg: 18 },
-        cloak_tail: { ox: 28, oy: 52, idleDeg: 4.5, attackDeg: -32, castDeg: -20, hurtDeg: 22,  dodgeDeg: -34 }
       }
     },
     bespoke_special: {
       id: 'bespoke_special',
-      zh: '特异体型专属骨骼',
-      en: 'Bespoke Special Silhouette Rig',
-      walkCadence: { bobPx: 3, strideDeg: 4, armSwingDeg: 6.5, durMs: 580 },
+      zh: '特异体型专属关键帧',
+      en: 'Bespoke Special Key-Pose',
       clashZoom: 1.26,
       holdMs: 560,
       defaultPoses: {
         attack: RIG_ASSETS.pose_gpt_dragon_attack,
         cast:   RIG_ASSETS.pose_ds_whale_cast,
         hurt:   RIG_ASSETS.pose_hero_hurt_guard
-      },
-      joints: {
-        head:       { ox: 50, oy: 24, idleDeg: 1.2, attackDeg: 9,   castDeg: -8,  hurtDeg: -12, dodgeDeg: -9 },
-        torso:      { ox: 50, oy: 52, idleDeg: 1.0, attackDeg: 14,  castDeg: -7,  hurtDeg: -11, dodgeDeg: -14 },
-        weapon_arm: { ox: 64, oy: 44, idleDeg: 2.5, attackDeg: 48,  castDeg: -46, hurtDeg: -20, dodgeDeg: -16 },
-        off_arm:    { ox: 34, oy: 46, idleDeg: -2.0,attackDeg: -20, castDeg: -24, hurtDeg: 16,  dodgeDeg: 14 },
-        leg_l:      { ox: 44, oy: 76, idleDeg: 0,   attackDeg: -14, castDeg: -6,  hurtDeg: 8,   dodgeDeg: -14 },
-        leg_r:      { ox: 58, oy: 76, idleDeg: 0,   attackDeg: 18,  castDeg: 8,   hurtDeg: -8,  dodgeDeg: 14 },
-        cloak_tail: { ox: 22, oy: 62, idleDeg: 6.0, attackDeg: -38, castDeg: -34, hurtDeg: 26,  dodgeDeg: -30 }
       }
     }
   });
@@ -182,75 +139,39 @@
   var MONSTER_ARCHETYPES = Object.freeze({
     humanoid_foe: {
       id: 'humanoid_foe',
-      zh: '人形敌怪骨骼',
-      en: 'Humanoid Foe Rig',
+      zh: '人形敌怪关键帧',
+      en: 'Humanoid Foe Key-Pose',
       clashZoom: 1.22,
       holdMs: 500,
       defaultPose: RIG_ASSETS.pose_mob_humanoid_attack,
-      hurtPose:    RIG_ASSETS.pose_mob_hurt_stagger,
-      joints: {
-        head:       { ox: 50, oy: 24, idleDeg: -1.2, attackDeg: -10, castDeg: 5,   hurtDeg: 13, dodgeDeg: 9 },
-        torso:      { ox: 50, oy: 52, idleDeg: -0.8, attackDeg: -14, castDeg: 6,   hurtDeg: 11, dodgeDeg: 14 },
-        weapon_arm: { ox: 38, oy: 44, idleDeg: -2.0, attackDeg: -48, castDeg: 32,  hurtDeg: 22, dodgeDeg: 16 },
-        off_arm:    { ox: 64, oy: 46, idleDeg: 1.5,  attackDeg: 18,  castDeg: -14, hurtDeg: -16,dodgeDeg: -10 },
-        leg_l:      { ox: 42, oy: 74, idleDeg: 0,    attackDeg: -16, castDeg: -6,  hurtDeg: -8, dodgeDeg: -12 },
-        leg_r:      { ox: 58, oy: 74, idleDeg: 0,    attackDeg: 14,  castDeg: 6,   hurtDeg: 8,  dodgeDeg: 16 },
-        cloak_tail: { ox: 68, oy: 54, idleDeg: -3.0, attackDeg: 24,  castDeg: 18,  hurtDeg: -18,dodgeDeg: 24 }
-      }
+      hurtPose:    RIG_ASSETS.pose_mob_hurt_stagger
     },
     beast_quadruped: {
       id: 'beast_quadruped',
-      zh: '四足野兽骨骼',
-      en: 'Quadruped Beast Rig',
+      zh: '四足野兽关键帧',
+      en: 'Quadruped Beast Key-Pose',
       clashZoom: 1.24,
       holdMs: 490,
       defaultPose: RIG_ASSETS.pose_mob_beast_pounce,
-      hurtPose:    RIG_ASSETS.pose_mob_beast_hurt,
-      joints: {
-        head:       { ox: 32, oy: 42, idleDeg: -2.0, attackDeg: -18, castDeg: 10,  hurtDeg: 16, dodgeDeg: 12 },
-        torso:      { ox: 52, oy: 56, idleDeg: -1.0, attackDeg: -12, castDeg: 8,   hurtDeg: 12, dodgeDeg: 14 },
-        weapon_arm: { ox: 34, oy: 62, idleDeg: -1.5, attackDeg: -52, castDeg: 22,  hurtDeg: 20, dodgeDeg: 18 },
-        off_arm:    { ox: 44, oy: 64, idleDeg: 1.0,  attackDeg: -34, castDeg: 14,  hurtDeg: 14, dodgeDeg: 12 },
-        leg_l:      { ox: 62, oy: 68, idleDeg: 0,    attackDeg: 22,  castDeg: -8,  hurtDeg: -10,dodgeDeg: -18 },
-        leg_r:      { ox: 72, oy: 68, idleDeg: 0,    attackDeg: 28,  castDeg: -10, hurtDeg: -12,dodgeDeg: -20 },
-        cloak_tail: { ox: 82, oy: 48, idleDeg: -5.0, attackDeg: 36,  castDeg: 24,  hurtDeg: -24,dodgeDeg: 32 }
-      }
+      hurtPose:    RIG_ASSETS.pose_mob_beast_hurt
     },
     eldritch_float: {
       id: 'eldritch_float',
-      zh: '浮空异界骨骼',
-      en: 'Eldritch Floating Rig',
+      zh: '浮空异界关键帧',
+      en: 'Eldritch Floating Key-Pose',
       clashZoom: 1.23,
       holdMs: 540,
       defaultPose: RIG_ASSETS.pose_mob_eldritch_cast,
-      hurtPose:    RIG_ASSETS.pose_mob_eldritch_hurt,
-      joints: {
-        head:       { ox: 50, oy: 26, idleDeg: -1.8, attackDeg: -8,  castDeg: 12,  hurtDeg: 14, dodgeDeg: 10 },
-        torso:      { ox: 50, oy: 48, idleDeg: -1.4, attackDeg: -10, castDeg: 10,  hurtDeg: 12, dodgeDeg: 15 },
-        weapon_arm: { ox: 34, oy: 46, idleDeg: -4.0, attackDeg: -42, castDeg: 48,  hurtDeg: 24, dodgeDeg: 20 },
-        off_arm:    { ox: 66, oy: 46, idleDeg: 4.0,  attackDeg: 36,  castDeg: -44, hurtDeg: -22,dodgeDeg: -18 },
-        leg_l:      { ox: 44, oy: 74, idleDeg: -3.5, attackDeg: 14,  castDeg: -16, hurtDeg: 18, dodgeDeg: 20 },
-        leg_r:      { ox: 56, oy: 74, idleDeg: 3.5,  attackDeg: -14, castDeg: 16,  hurtDeg: -18,dodgeDeg: -20 },
-        cloak_tail: { ox: 70, oy: 58, idleDeg: -6.0, attackDeg: 32,  castDeg: 38,  hurtDeg: -26,dodgeDeg: 34 }
-      }
+      hurtPose:    RIG_ASSETS.pose_mob_eldritch_hurt
     },
     boss_colossus: {
       id: 'boss_colossus',
-      zh: '巨型冠军Boss骨骼',
-      en: 'Champion Boss Colossus Rig',
+      zh: '巨型冠军Boss关键帧',
+      en: 'Champion Boss Colossus Key-Pose',
       clashZoom: 1.28,
       holdMs: 580,
       defaultPose: RIG_ASSETS.pose_boss_rlyeh_abyss,
-      hurtPose:    RIG_ASSETS.pose_boss_colossus_hurt,
-      joints: {
-        head:       { ox: 46, oy: 20, idleDeg: -1.0, attackDeg: -12, castDeg: 9,   hurtDeg: 9,  dodgeDeg: 6 },
-        torso:      { ox: 52, oy: 48, idleDeg: -0.6, attackDeg: -15, castDeg: 8,   hurtDeg: 8,  dodgeDeg: 8 },
-        weapon_arm: { ox: 30, oy: 40, idleDeg: -2.2, attackDeg: -58, castDeg: 42,  hurtDeg: 18, dodgeDeg: 12 },
-        off_arm:    { ox: 72, oy: 44, idleDeg: 1.8,  attackDeg: 28,  castDeg: -36, hurtDeg: -14,dodgeDeg: -10 },
-        leg_l:      { ox: 40, oy: 78, idleDeg: 0,    attackDeg: -12, castDeg: -6,  hurtDeg: -6, dodgeDeg: -8 },
-        leg_r:      { ox: 64, oy: 78, idleDeg: 0,    attackDeg: 12,  castDeg: 6,   hurtDeg: 6,  dodgeDeg: 8 },
-        cloak_tail: { ox: 82, oy: 56, idleDeg: -4.5, attackDeg: 34,  castDeg: 30,  hurtDeg: -20,dodgeDeg: 24 }
-      }
+      hurtPose:    RIG_ASSETS.pose_boss_colossus_hurt
     }
   });
 
@@ -289,8 +210,6 @@
       weaponStyle: entry.weaponStyle,
       clashZoom: arch.clashZoom,
       holdMs: arch.holdMs,
-      walkCadence: arch.walkCadence,
-      joints: arch.joints,
       keyPoses: entry.keyPoses || arch.defaultPoses || {}
     };
   }
@@ -331,8 +250,7 @@
       hurtPoseAsset: arch.hurtPose || RIG_ASSETS.pose_mob_hurt_stagger,
       impactAsset: (archId === 'boss_colossus') ? RIG_ASSETS.comic_boss_smash : ((archId === 'eldritch_float') ? RIG_ASSETS.comic_spell_burst : (bossProf ? bossProf.impactAsset : RIG_ASSETS.comic_slash)),
       clashZoom: arch.clashZoom,
-      holdMs: arch.holdMs,
-      joints: arch.joints
+      holdMs: arch.holdMs
     };
   }
 
@@ -342,7 +260,7 @@
     style.id = 'ddRigEngineStyle';
     style.textContent = [
       '.dd-clash-active .chibi-fx-arc,.dd-clash-active .svg-arc{opacity:0!important;display:none!important;}',
-      '#ddRigSpotlightBackdrop{position:fixed;inset:0;z-index:38;pointer-events:none;opacity:0;transition:opacity .12s ease-out;',
+      '#ddRigSpotlightBackdrop{position:absolute;inset:0;z-index:12;pointer-events:none!important;opacity:0;transition:opacity .12s ease-out;',
         'background:radial-gradient(ellipse 56% 52% at 50% 48%,rgba(12,8,20,0.12) 0%,rgba(6,4,12,0.78) 62%,rgba(2,1,6,0.94) 100%);}',
       '#ddRigSpotlightBackdrop.active{opacity:1;}',
       '#stageCamera.dd-rig-clash{transform:scale(1.22)!important;transition:transform .14s cubic-bezier(0.16,1,0.3,1)!important;}',
@@ -396,16 +314,44 @@
     document.head.appendChild(style);
   }
 
+  var _spotlightWatchdog = null;
+
+  function getAnimSpeed() {
+    if (!hasDoc || typeof getComputedStyle !== 'function') return 1;
+    try {
+      var raw = getComputedStyle(document.documentElement).getPropertyValue('--anim-speed');
+      var v = parseFloat(raw);
+      return (isFinite(v) && v >= 1 && v <= 4) ? v : 1;
+    } catch (_) { return 1; }
+  }
+
   function ensureBackdrop() {
     if (!hasDoc) return null;
+    var host = document.getElementById('stageViewport') || document.getElementById('stageFloor') || document.body;
     var bd = document.getElementById('ddRigSpotlightBackdrop');
     if (!bd) {
       bd = document.createElement('div');
       bd.id = 'ddRigSpotlightBackdrop';
       bd.setAttribute('aria-hidden', 'true');
-      if (document.body) document.body.appendChild(bd);
+      if (host) host.appendChild(bd);
+    } else if (host && bd.parentNode !== host && host.id === 'stageViewport') {
+      host.appendChild(bd);
+    }
+    if (bd && bd.style) {
+      bd.style.pointerEvents = 'none';
+      bd.style.position = (bd.parentNode && bd.parentNode.id === 'stageViewport') ? 'absolute' : 'fixed';
     }
     return bd;
+  }
+
+  function restoreUnitBaseOpacity(wrap) {
+    if (!wrap || !wrap.querySelectorAll) return;
+    try {
+      var imgs = wrap.querySelectorAll('img:not(.dd-rig-keypose-overlay)');
+      for (var i = 0; i < imgs.length; i++) {
+        if (imgs[i] && imgs[i].style) imgs[i].style.opacity = '';
+      }
+    } catch (_) {}
   }
 
   function spawnComicImpactBurst(assetUrl, hostEl) {
@@ -418,9 +364,10 @@
       img.alt = '';
       img.setAttribute('aria-hidden', 'true');
       img.setAttribute('data-vfx-ts', String(Date.now()));
+      img.onerror = function () { try { if (img && img.remove) img.remove(); } catch (_) {} };
       img.src = assetUrl;
       host.appendChild(img);
-      setTimeout(function () { try { if (img && img.remove) img.remove(); } catch (_) {} }, 600);
+      setTimeout(function () { try { if (img && img.remove) img.remove(); } catch (_) {} }, Math.max(150, Math.round(600 / getAnimSpeed())));
       return img;
     } catch (_) { return null; }
   }
@@ -429,31 +376,50 @@
     if (!hasDoc || !unitEl || !poseAssetUrl) return null;
     try {
       var wrap = (unitEl.querySelector && unitEl.querySelector('.unit-sprite-wrap')) || unitEl;
+      if (wrap._ddRigPoseTimer) { clearTimeout(wrap._ddRigPoseTimer); wrap._ddRigPoseTimer = null; }
       var prevOv = wrap.querySelectorAll && wrap.querySelectorAll('.dd-rig-keypose-overlay');
       if (prevOv && prevOv.length) {
         for (var p = 0; p < prevOv.length; p++) {
           if (prevOv[p] && prevOv[p].remove) prevOv[p].remove();
         }
       }
+      restoreUnitBaseOpacity(wrap);
       var token = String(Date.now()) + '_' + String(Math.random()).slice(2, 6);
       wrap.setAttribute('data-rig-pose-tok', token);
       var baseImg = wrap.querySelector && wrap.querySelector('img:not(.dd-rig-keypose-overlay)');
-      if (baseImg && baseImg.style) baseImg.style.opacity = '0.06';
       var ov = document.createElement('img');
       ov.className = 'dd-rig-keypose-overlay';
       ov.alt = '';
       ov.setAttribute('aria-hidden', 'true');
       ov.setAttribute('data-vfx-ts', String(Date.now()));
+      var _cleared = false;
+      var _dimBase = function () {
+        if (_cleared) return;
+        if (wrap.getAttribute('data-rig-pose-tok') !== token) return;
+        if (baseImg && baseImg.style && ov.naturalWidth > 0) baseImg.style.opacity = '0.06';
+      };
+      ov.onload = _dimBase;
+      ov.onerror = function () {
+        _cleared = true;
+        try { if (ov && ov.remove) ov.remove(); } catch (_) {}
+        restoreUnitBaseOpacity(wrap);
+      };
       ov.src = poseAssetUrl;
       wrap.appendChild(ov);
-      setTimeout(function () {
+      if (ov.complete && ov.naturalWidth > 0) _dimBase();
+      var poseMs = Math.max(140, Math.round(560 / getAnimSpeed()));
+      wrap._ddRigPoseTimer = setTimeout(function () {
+        wrap._ddRigPoseTimer = null;
+        _cleared = true;
         try {
           if (ov && ov.remove) ov.remove();
-          if (wrap.getAttribute('data-rig-pose-tok') === token && baseImg && baseImg.style) {
-            baseImg.style.opacity = '';
+          if (!wrap.querySelector || !wrap.querySelector('.dd-rig-keypose-overlay')) {
+            restoreUnitBaseOpacity(wrap);
           }
-        } catch (_) {}
-      }, 560);
+        } catch (_) {
+          restoreUnitBaseOpacity(wrap);
+        }
+      }, poseMs);
       return ov;
     } catch (_) { return null; }
   }
@@ -464,6 +430,9 @@
     var bd = ensureBackdrop();
     if (bd) bd.classList.add('active');
     if (cam && cam.classList) cam.classList.add('dd-rig-resolve-zoom');
+    if (_spotlightWatchdog) { clearTimeout(_spotlightWatchdog); _spotlightWatchdog = null; }
+    var spd = getAnimSpeed();
+    _spotlightWatchdog = setTimeout(function () { _spotlightWatchdog = null; clearClashSpotlight(true); }, Math.max(380, Math.round(1150 / spd)));
 
     spawnKeyPoseOverlay(unitEl, isVirtue ? RIG_ASSETS.pose_hero_virtue_rally : RIG_ASSETS.pose_hero_afflicted_panic);
     var crown = document.createElement('img');
@@ -471,6 +440,7 @@
     crown.alt = '';
     crown.setAttribute('aria-hidden', 'true');
     crown.setAttribute('data-vfx-ts', String(Date.now()));
+    crown.onerror = function () { try { if (crown && crown.remove) crown.remove(); } catch (_) {} };
     crown.src = isVirtue ? RIG_ASSETS.virtue_halo : RIG_ASSETS.iron_crown;
     unitEl.appendChild(crown);
 
@@ -480,7 +450,7 @@
         if (cam && cam.classList) cam.classList.remove('dd-rig-resolve-zoom');
         if (bd) bd.classList.remove('active');
       } catch (_) {}
-    }, 900);
+    }, Math.max(240, Math.round(900 / spd)));
     return true;
   }
 
@@ -543,6 +513,11 @@
     var bd = ensureBackdrop();
     if (bd) bd.classList.add('active');
     if (cam && cam.classList) cam.classList.add('dd-rig-clash');
+    if (_spotlightWatchdog) { clearTimeout(_spotlightWatchdog); _spotlightWatchdog = null; }
+    _spotlightWatchdog = setTimeout(function () {
+      _spotlightWatchdog = null;
+      clearClashSpotlight(true);
+    }, Math.max(380, Math.round(950 / getAnimSpeed())));
 
     if (attackerEl) {
       var rig = annotateUnitRig(attackerEl);
@@ -607,17 +582,34 @@
     return spawnKeyPoseOverlay(unitEl, RIG_ASSETS.pose_mob_telegraph_charge);
   }
 
-  function clearClashSpotlight() {
+  function clearClashSpotlight(forceFull) {
+    if (_spotlightWatchdog) { clearTimeout(_spotlightWatchdog); _spotlightWatchdog = null; }
     var cam = document.getElementById('stageCamera');
     var bd = document.getElementById('ddRigSpotlightBackdrop');
+    var floor = document.getElementById('stageFloor');
     if (bd) bd.classList.remove('active');
     if (cam && cam.classList) {
-      cam.classList.remove('dd-rig-clash', 'clash-heavy', 'clash-from-hero', 'clash-from-enemy');
+      cam.classList.remove('dd-rig-clash', 'clash-heavy', 'clash-from-hero', 'clash-from-enemy', 'dd-rig-resolve-zoom');
+    }
+    if (floor && floor.classList) {
+      floor.classList.remove('dd-clash-active');
+      if (floor.querySelectorAll) {
+        var units = floor.querySelectorAll('.dd-unit');
+        for (var i = 0; i < units.length; i++) {
+          if (units[i] && units[i].classList) units[i].classList.remove('clash-attacker', 'clash-target');
+          var wrapEl = (units[i].querySelector && units[i].querySelector('.unit-sprite-wrap')) || units[i];
+          if (wrapEl && wrapEl._ddRigPoseTimer) { clearTimeout(wrapEl._ddRigPoseTimer); wrapEl._ddRigPoseTimer = null; }
+          var ovs = units[i].querySelectorAll ? units[i].querySelectorAll('.dd-rig-keypose-overlay') : [];
+          for (var j = 0; j < ovs.length; j++) { if (ovs[j] && ovs[j].remove) ovs[j].remove(); }
+          restoreUnitBaseOpacity(units[i]);
+        }
+      }
     }
   }
 
   function init() {
-    if (!hasDoc) return;
+    if (!hasDoc || document.__DD_RIG_ENGINE_INIT__) return;
+    document.__DD_RIG_ENGINE_INIT__ = true;
     try {
       injectStyles();
       ensureBackdrop();
@@ -662,12 +654,24 @@
           } finally { _rigObsBusy = false; }
         });
         obs.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+        var _dv = document.getElementById('dungeonView');
+        if (_dv) {
+          var _dvObs = new MutationObserver(function () {
+            if (_dv.classList && _dv.classList.contains('hidden')) clearClashSpotlight(true);
+          });
+          _dvObs.observe(_dv, { attributes: true, attributeFilter: ['class'] });
+        }
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden && !_spotlightWatchdog) {
+            var _bdCheck = document.getElementById('ddRigSpotlightBackdrop');
+            if (_bdCheck && _bdCheck.classList && _bdCheck.classList.contains('active')) clearClashSpotlight(true);
+          }
+        });
       }
     } catch (_) {}
   }
 
   var api = {
-    JOINT_NAMES: JOINT_NAMES,
     RIG_ASSETS: RIG_ASSETS,
     HERO_ARCHETYPES: HERO_ARCHETYPES,
     HERO_RIG_MAP: HERO_RIG_MAP,

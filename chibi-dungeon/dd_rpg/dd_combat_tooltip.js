@@ -73,7 +73,10 @@
       '.dd-fm-chip.heal{border-color:rgba(74,222,128,0.45);color:#86efac;font-weight:700;}' +
       '.dd-fm-chip.branch{border-color:rgba(192,132,252,0.5);color:#e9d5ff;}' +
       '.dd-fm-chip.elem{border-color:rgba(56,189,248,0.45);color:#bae6fd;}' +
-      '#hudSkillRow [data-sk]:focus-visible{outline:2px solid #fde047;outline-offset:2px;}';
+      '#hudSkillRow [data-sk]:focus-visible{outline:2px solid #fde047;outline-offset:2px;}' +
+      '.dd-unit.targetable{filter:drop-shadow(0 0 10px rgba(248,113,113,0.72));}' +
+      '.dd-unit.ally-targetable{filter:drop-shadow(0 0 10px rgba(74,222,128,0.72));}' +
+      '.dd-skill-btn.selected{box-shadow:0 0 0 2px #fde047,0 4px 12px rgba(250,204,21,0.38)!important;}';
     document.head.appendChild(style);
   }
 
@@ -123,7 +126,19 @@
     var evoMods = (evoKit && evoKit.passive && evoKit.passive.mods) ? evoKit.passive.mods : {};
 
     var totalDmgPct = lvDmgPct + Number(prog.dmgPct || 0) + Number(evoMods.dmgPct || 0);
-    var totalCrit = Number(sk.crit || 0) + Number(prog.crit || 0) + Number(evoMods.crit || 0);
+    var _liveCombat = (global.G && global.G.expedition && global.G.expedition.combat) ? global.G.expedition.combat : null;
+    var _resCrit = (_liveCombat && Number(_liveCombat.resonanceChain || 0) >= 2)
+      ? ((global.DDRetention && global.DDRetention.RESONANCE_CONFIG && typeof global.DDRetention.RESONANCE_CONFIG.tier1CritBonus === 'number') ? global.DDRetention.RESONANCE_CONFIG.tier1CritBonus : 3)
+      : 0;
+    var _torchCrit = 0;
+    if (_liveCombat && global.DDSystems && typeof global.DDSystems.getTorchTier === 'function') {
+      try {
+        var _tt = global.DDSystems.getTorchTier(Number(_liveCombat.torch != null ? _liveCombat.torch : 75));
+        if (_tt && typeof _tt.heroCrit === 'number') _torchCrit = _tt.heroCrit;
+        else if (_tt && typeof _tt.crit === 'number') _torchCrit = _tt.crit;
+      } catch (_) {}
+    }
+    var totalCrit = Number(sk.crit || 0) + Number(prog.crit || 0) + Number(evoMods.crit || 0) + _resCrit + _torchCrit;
     var totalAcc = Number(sk.acc || 85) + lvAccAdd + Number(prog.acc || 0) + Number(evoMods.acc || 0);
     var totalHealPct = Number(prog.healPct || 0) + Number(evoMods.healPct || 0);
 
@@ -227,6 +242,8 @@
   }
 
   function init() {
+    if (global.__ddCombatTooltipInit) return;
+    global.__ddCombatTooltipInit = true;
     try {
       injectStyles();
       function handleSkillTarget(ev) {

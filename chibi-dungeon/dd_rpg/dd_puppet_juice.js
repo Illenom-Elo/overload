@@ -168,6 +168,13 @@
     'dd-crit-flash', 'dd-virtue-awaken', 'dd-afflict-shudder', 'dd-hitstop-freeze'
   ];
 
+  function scheduleDriftReset(el, baseMs) {
+    if (!el) return;
+    if (el._ddDriftTimer) { clearTimeout(el._ddDriftTimer); el._ddDriftTimer = null; }
+    var dur = Math.max(160, Math.round(baseMs / getSpeedMult()));
+    el._ddDriftTimer = setTimeout(function () { el._ddDriftTimer = null; resetUnitDrift(el); }, dur);
+  }
+
   function resetUnitDrift(el) {
     if (!el || !el.classList) return;
     if (el.classList.contains('corpse') || el.classList.contains('act-death-hero')) return;
@@ -185,24 +192,24 @@
     if (!unitEl || !unitEl.classList) return false;
     if (kind === 'attack') {
       unitEl.classList.add('act-rush-hero');
-      setTimeout(function () { resetUnitDrift(unitEl); }, 620);
+      scheduleDriftReset(unitEl, 620);
       return true;
     }
     if (kind === 'cast') {
       unitEl.classList.add('act-cast-hero');
-      setTimeout(function () { resetUnitDrift(unitEl); }, 620);
+      scheduleDriftReset(unitEl, 620);
       return true;
     }
     if (kind === 'hit') {
       unitEl.classList.add('hit-recoil');
       triggerTieredImpact('heavy', unitEl);
-      setTimeout(function () { resetUnitDrift(unitEl); }, 620);
+      scheduleDriftReset(unitEl, 620);
       return true;
     }
     if (kind === 'crit') {
       unitEl.classList.add('hit-recoil-crit');
       triggerTieredImpact('crit', unitEl);
-      setTimeout(function () { resetUnitDrift(unitEl); }, 720);
+      scheduleDriftReset(unitEl, 720);
       return true;
     }
     if (kind === 'death') {
@@ -215,6 +222,8 @@
   }
 
   function init() {
+    if (typeof window !== 'undefined' && window.__ddPuppetJuiceInit) return;
+    if (typeof window !== 'undefined') window.__ddPuppetJuiceInit = true;
     try {
       injectStyles();
 
@@ -251,12 +260,12 @@
             if (el.classList.contains('dd-unit')) {
               if (el.classList.contains('hit-recoil-crit')) {
                 triggerTieredImpact('crit', el);
-                (function (u) { setTimeout(function () { resetUnitDrift(u); }, 720); })(el);
+                scheduleDriftReset(el, 720);
               } else if (el.classList.contains('hit-recoil')) {
                 var cam = document.getElementById('stageCamera');
                 var isHeavy = !!(cam && cam.classList.contains('clash-heavy'));
                 triggerTieredImpact(isHeavy ? 'heavy' : 'light', el);
-                (function (u) { setTimeout(function () { resetUnitDrift(u); }, 620); })(el);
+                scheduleDriftReset(el, 620);
               } else if (el.classList.contains('corpse') || el.classList.contains('act-death-hero')) {
                 if (!el.getAttribute('data-afterimage-fired')) {
                   el.setAttribute('data-afterimage-fired', '1');

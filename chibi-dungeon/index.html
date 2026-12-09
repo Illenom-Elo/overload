@@ -3573,8 +3573,8 @@
 <script src="dd_rpg/dd_skill_evolution.js"></script>
 <script src="dd_rpg/dd_dd_systems.js"></script>
 <script src="dd_rpg/dd_monsters_db.js"></script>
-<script src="dd_rpg/dd_combat_engine.js?v=20261209_w9r1"></script>
-<script src="dd_rpg/dd_chibi_svg.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_feedback_reporter.js?v=20261209_w5r2" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=20261209_w6r1" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=20261209_w6r1" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=20261209_w9r1" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=20261209_w6r1" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=20261209_w7r1" defer></script><script src="dd_rpg/dd_save_guard.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_audio_sfx.js?v=20261209_w6r1" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=20261209_w9p1"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=20261209_w9r1" defer></script>
+<script src="dd_rpg/dd_combat_engine.js?v=20261209_w16r1"></script>
+<script src="dd_rpg/dd_chibi_svg.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_feedback_reporter.js?v=20261209_w16r1" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=20261209_w12rt" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=20261209_w14r1" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=20261209_w14r1" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=20261209_w15r1" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=20261209_w15r1" defer></script><script src="dd_rpg/dd_save_guard.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_audio_sfx.js?v=20261209_w12rt" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=20261209_w16r1"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=20261209_w14r1" defer></script>
 <script>
 (function () {
   const SAVE_KEY = 'overload_dd_rpg_save_v1';
@@ -3973,7 +3973,7 @@
   let combat = null;
   let inspectHeroUid = null;
   let selectedSkillId = null;
-  let animBusy = false;
+  let animBusy = false; window.__ddAnimBusy = false;
   let autoMode = false; { const _ab = document.getElementById('btnAutoToggle'); if (_ab) { _ab.classList.remove('active'); _ab.textContent = I18N[G.lang || 'zh'].autoOff; } }
   let speedMult = 1;
   const _vfxParticles = [];
@@ -5490,7 +5490,7 @@
     if (typeof _eqSearchTimer !== 'undefined' && _eqSearchTimer) { clearTimeout(_eqSearchTimer); _eqSearchTimer = null; }
     if (typeof _vfxParticles !== 'undefined' && Array.isArray(_vfxParticles)) _vfxParticles.length = 0;
     autoMode = false;
-    animBusy = false;
+    animBusy = false; window.__ddAnimBusy = false; window._ddStepSeq = (window._ddStepSeq || 0) + 1; { const _sp0 = document.getElementById('actionSpotlight'), _fl0 = document.getElementById('combatFlashOverlay'); if (_sp0) _sp0.classList.remove('on','crit-vignette','stress-vignette'); if (_fl0) _fl0.className = ''; if (window.DDRigEngine && DDRigEngine.clearClashSpotlight) DDRigEngine.clearClashSpotlight(true); }
     window._pendingCombatStart = false;
     selectedSkillId = null;
     armedAoeSkillId = null;
@@ -6888,7 +6888,7 @@
     combat._encType = encounterType;
     combat._isAmbush = !!opts.forceAmbush;
     combat._onWin = onWin || null;
-    animBusy = false;
+    animBusy = false; window.__ddAnimBusy = false; window._ddStepSeq = (window._ddStepSeq || 0) + 1; if (window.DDRigEngine && DDRigEngine.clearClashSpotlight) DDRigEngine.clearClashSpotlight(true);
     window._pendingCombatStart = false;
     if (window._animWatchdog) { clearTimeout(window._animWatchdog); window._animWatchdog = null; }
     selectedSkillId = null;
@@ -7446,21 +7446,21 @@
 
   function executeSingleStepAnimated(manualDecision, doneCb) {
     if (!combat || combat.status !== 'ongoing' || animBusy) { if (doneCb) doneCb(); return; }
-    animBusy = true; if (window._ddWalkRaf) { cancelAnimationFrame(window._ddWalkRaf); window._ddWalkRaf = 0; }
+    animBusy = true; window.__ddAnimBusy = true; const _stepSeq = (window._ddStepSeq = (window._ddStepSeq || 0) + 1); if (window._ddWalkRaf) { cancelAnimationFrame(window._ddWalkRaf); window._ddWalkRaf = 0; }
     if (window._animWatchdog) { clearTimeout(window._animWatchdog); window._animWatchdog = null; }
     window._animWatchdog = scheduleSafe(() => {
       if (!animBusy) return;
       console.warn('[DDCombat Watchdog] Force-clearing stuck animBusy lock');
-      animBusy = false;
+      animBusy = false; window.__ddAnimBusy = false;
       const _sp = document.getElementById('actionSpotlight');
       const _cm = document.getElementById('stageCamera');
       const _fl = document.getElementById('stageFloor');
       if (_sp) _sp.classList.remove('on', 'crit-vignette', 'stress-vignette');
       if (_cm) _cm.classList.remove('action-focus', 'clash-from-hero', 'clash-from-enemy', 'clash-heavy');
-      if (_fl) _fl.classList.remove('dd-clash-active');
+      if (_fl) _fl.classList.remove('dd-clash-active'); if (window.DDRigEngine && DDRigEngine.clearClashSpotlight) DDRigEngine.clearClashSpotlight(true);
       renderDungeonAll();
       if (combat && combat.status === 'ongoing') runUntilHeroTurnAnimated();
-    }, Math.max(1800, Math.round(2800 / Math.max(1, speedMult))));
+    }, Math.max(950, Math.round(2400 / Math.max(1, speedMult))));
     const beforeSnap = snapshotUnits(combat);
     const prevLogLen = combat.log.length;
     const prevRx = combat.stats.reactionsTriggered;
@@ -7469,7 +7469,7 @@
       res = DDCombat.stepNextTurn(combat, manualDecision);
     } catch (err) {
       console.error('[DDCombat stepNextTurn error]', err);
-      animBusy = false;
+      animBusy = false; window.__ddAnimBusy = false; if (window.DDRigEngine && DDRigEngine.clearClashSpotlight) DDRigEngine.clearClashSpotlight(true);
       if (window._animWatchdog) { clearTimeout(window._animWatchdog); window._animWatchdog = null; }
       renderDungeonAll();
       if (doneCb) doneCb();
@@ -7631,8 +7631,8 @@
       }
     }
 
-    scheduleSafe(() => {
-      if (!combat) return;
+    scheduleSafe(() => { try {
+      if (!combat || window._ddStepSeq !== _stepSeq) return;
       const _hasNoCorpseKill = killedUnits.some(u => u && u.dead && !u.isCorpse);
       if (!_hasNoCorpseKill) {
         renderStageUnitsOnly();
@@ -7645,7 +7645,7 @@
             else { del.style.transition = 'opacity 0.24s ease, transform 0.24s ease'; del.style.opacity = '0.25'; del.style.transform = 'scale(0.86)'; }
           }
         });
-        scheduleSafe(() => { if (!combat) return; if (combat.status !== 'ongoing') { const _ef = document.getElementById('enemyFormation'), _bw = document.getElementById('bossHpBarWrap'); if (_ef) _ef.innerHTML = ''; if (_bw) _bw.classList.add('hidden'); return; } renderStageUnitsOnly(); applyClashFocusClasses(false); }, Math.round(440 / speedMult));
+        scheduleSafe(() => { if (!animBusy || !combat || window._ddStepSeq !== _stepSeq) return; if (combat.status !== 'ongoing') { const _ef = document.getElementById('enemyFormation'), _bw = document.getElementById('bossHpBarWrap'); if (_ef) _ef.innerHTML = ''; if (_bw) _bw.classList.add('hidden'); return; } renderStageUnitsOnly(); applyClashFocusClasses(false); }, Math.round(440 / speedMult));
       }
       if (isHeavyMoment) {
         cam.classList.remove('shake');
@@ -7761,10 +7761,10 @@
           spawnVfxBurst(actor.uid, vfxSpec.vfx, false);
         }
       }
-    }, Math.round(155 / speedMult));
+    } catch (_e) { console.error('[DDCombat Impact]', _e); animBusy = false; window.__ddAnimBusy = false; if (floorEl) floorEl.classList.remove('dd-clash-active'); if (window.DDRigEngine && DDRigEngine.clearClashSpotlight) DDRigEngine.clearClashSpotlight(true); } }, Math.round(155 / speedMult));
 
     const finishDelay = isHeavyMoment ? 760 : 640;
-    scheduleSafe(() => {
+    scheduleSafe(() => { try { if (window._ddStepSeq !== _stepSeq) return;
       spot.classList.remove('on', 'crit-vignette', 'stress-vignette');
       cam.classList.remove('action-focus', 'clash-from-hero', 'clash-from-enemy', 'clash-heavy');
       if (floorEl) {
@@ -7775,7 +7775,7 @@
           'act-hurt-hero', 'lunge-hero', 'lunge-enemy'
         ));
       }
-      animBusy = false;
+      animBusy = false; window.__ddAnimBusy = false;
       if (window._animWatchdog) { clearTimeout(window._animWatchdog); window._animWatchdog = null; }
       if (combat && combat.status !== 'ongoing') { const _ef = document.getElementById('enemyFormation'), _bw = document.getElementById('bossHpBarWrap'); if (_ef) _ef.innerHTML = ''; if (_bw) _bw.classList.add('hidden'); if (!combat._settled) handleCombatFinished(); }
       renderDungeonAll();
@@ -7783,7 +7783,7 @@
         scheduleSafe(scheduleAutoExploreStep, Math.round(320 / speedMult));
       }
       if (doneCb) doneCb();
-    }, Math.round(finishDelay / speedMult));
+    } catch (_e) { console.error('[DDCombat Finish]', _e); } finally { animBusy = false; window.__ddAnimBusy = false; if (window._animWatchdog) { clearTimeout(window._animWatchdog); window._animWatchdog = null; } if (floorEl) floorEl.classList.remove('dd-clash-active'); if (window.DDRigEngine && DDRigEngine.clearClashSpotlight) DDRigEngine.clearClashSpotlight(true); } }, Math.round(finishDelay / speedMult));
   }
 
   function runUntilHeroTurnAnimated() {
@@ -8013,7 +8013,7 @@
 
   function handleCombatFinished() {
     if (!combat || !G.exp || combat._settled) return;
-    combat._settled = true; { const _ef = document.getElementById('enemyFormation'), _bw = document.getElementById('bossHpBarWrap'), _cl = document.getElementById('stageCalloutLayer'); if (_ef) _ef.innerHTML = ''; if (_bw) _bw.classList.add('hidden'); if (_cl) { _cl.innerHTML = ''; _cl._coCnt = Object.create(null); } if (typeof invalidateStageRectSnap === 'function') invalidateStageRectSnap(); }
+    combat._settled = true; { const _ef = document.getElementById('enemyFormation'), _bw = document.getElementById('bossHpBarWrap'), _cl = document.getElementById('stageCalloutLayer'); if (_ef) _ef.innerHTML = ''; if (_bw) _bw.classList.add('hidden'); if (_cl) { _cl.innerHTML = ''; _cl._coCnt = Object.create(null); } if (typeof invalidateStageRectSnap === 'function') invalidateStageRectSnap(); if (window.DDRigEngine && DDRigEngine.clearClashSpotlight) DDRigEngine.clearClashSpotlight(true); }
     G.exp.torch = combat.torch;
     const fallenUids = [];
     const regName = (DD_REGION_BY_ID[G.exp.regionId] && DD_REGION_BY_ID[G.exp.regionId].zh_name) || '深渊';
@@ -8309,7 +8309,7 @@
   }
 
   function useSupply(supId, targetUid) {
-    if (!G.exp || animBusy || (combat && combat.status !== 'ongoing') || (G.exp.supplies[supId] || 0) <= 0) return;
+    if (!G.exp || animBusy || (combat && combat.status !== 'ongoing') || (G.exp.supplies[supId] || 0) <= 0) return; const _nS = Date.now(); if (window._ddSupLock && window._ddSupLock.id === supId && (_nS - window._ddSupLock.ts < 280)) return; window._ddSupLock = { id: supId, ts: _nS };
     const exp = G.exp;
     const pickUid = targetUid || inspectHeroUid;
     const hero = combat
@@ -8317,21 +8317,21 @@
       : (G.roster.find(h => h.uid === pickUid) || G.roster.find(h => h.uid === G.partyUids[0]));
     if (supId === 'torch') {
       exp.supplies.torch--;
-      if (combat) combat.torch = Math.min(100, combat.torch + 25);
-      else exp.torch = Math.min(100, exp.torch + 25);
+      if (combat) combat.torch = Math.min(100, (Number(combat.torch) || 0) + 25);
+      else exp.torch = Math.min(100, (Number(exp.torch) || 0) + 25);
       showBanner(isEn() ? '🔥 +25 Torchlight!' : '🔥 点燃火把！光照 +25');
     } else if (supId === 'food' && hero) {
       exp.supplies.food--;
       const mh = combat ? (hero.maxHp || getHeroMaxHp(hero)) : getHeroMaxHp(hero);
       const heal = Math.max(8, Math.round(mh * 0.22));
-      hero.hp = Math.min(mh, hero.hp + heal);
+      hero.hp = Math.min(mh, (Number(hero.hp) || 0) + heal);
       if (combat && hero.hp > 0) hero.deathsDoor = false;
       scheduleSafe(() => spawnCallout(hero.uid, '+' + heal, 'heal'), 20);
     } else if (supId === 'bandage' && hero) {
       exp.supplies.bandage--;
       const mh = combat ? (hero.maxHp || getHeroMaxHp(hero)) : getHeroMaxHp(hero);
       const heal = Math.max(5, Math.round(mh * 0.12));
-      hero.hp = Math.min(mh, hero.hp + heal);
+      hero.hp = Math.min(mh, (Number(hero.hp) || 0) + heal);
       if (combat && hero.hp > 0) hero.deathsDoor = false;
       if (hero.dots) hero.dots = hero.dots.filter(d => d.type !== 'bleed');
       scheduleSafe(() => spawnCallout(hero.uid, '+' + heal, 'heal'), 20);
@@ -8611,8 +8611,8 @@
         <div class="prop-desc">${isBoss ? '首领已伏诛！全部战利品与传家宝已全额结算带回城镇！' : `战利品已收入待结算袋（安全撤离或斩杀首领后带回）`}</div>
         <div class="prop-actions"><button class="q-btn q-btn-gold" id="btnCloseVictory">${isBoss ? (isEn() ? '🏰 Return' : '🏰 凯旋回城') : (isEn() ? '➡ Continue' : '➡ 继续探索')}</button></div>
       </div></div>`;
-      document.getElementById('btnCloseVictory').onclick = () => {
-        if (animBusy) return;
+      document.getElementById('btnCloseVictory').onclick = (ev) => {
+        const _bv = ev && ev.currentTarget; if (animBusy || (_bv && _bv._clicked)) return; if (_bv) { _bv._clicked = true; _bv.disabled = true; }
         if (window._ddWalkRaf) { cancelAnimationFrame(window._ddWalkRaf); window._ddWalkRaf = 0; }
         if (combat && !combat._settled) handleCombatFinished();
         if (isBoss) { G.exp = null; combat = null; persist(); showHamlet('secStagecoach'); }
@@ -8712,7 +8712,7 @@
         container.querySelectorAll('[data-camp-sk]').forEach(btn => {
           btn.onclick = () => {
             const sk = DDSystems.DD_CAMP_SKILLS.find(x => x.id === btn.dataset.campSk);
-            if (!sk || ac.points < sk.cost || ac.used.includes(sk.id)) return;
+            if (!exp.activeCamp || !sk || ac.points < sk.cost || ac.used.includes(sk.id)) return;
             ac.points -= sk.cost;
             ac.used.push(sk.id);
             exp.hasUsedSupplyOrCamp = true;
@@ -8741,7 +8741,7 @@
           };
         });
         document.getElementById('btnFinishCamp').onclick = () => {
-          const wasGuarded = ac.guarded;
+          if (!exp.activeCamp) return; const wasGuarded = ac.guarded;
           exp.activeCamp = null;
           exp.torch = Math.max(exp.torch || 0, 75);
           if (!wasGuarded && Math.random() < 0.35) {
@@ -8880,7 +8880,7 @@
           <div class="prop-desc">${isEn() ? '12 Respite Points: Guard vs Night Ambush, Feast, Song, Sharpen.' : '获得 12 点扎营休整点，自由搭配守夜防伏击、炊事回血、歌谣羁绊与战前磨刃！'}</div>
           <div class="prop-actions"><button class="q-btn q-btn-mint" id="btnRoomCamp">${isEn() ? '🔥 Start 12-Pt Camp' : '🔥 开启 12 点扎营'}</button></div>
         </div></div>`;
-        document.getElementById('btnRoomCamp').onclick = () => {
+        document.getElementById('btnRoomCamp').onclick = () => { if (exp.activeCamp) return;
           room.cleared = true; room.camped = true; exp.hasUsedSupplyOrCamp = true;
           exp.activeCamp = { points: 12, used: [], guarded: false, roomId: room.id };
           persist(); renderDungeonAll();
@@ -8930,7 +8930,7 @@
       container.querySelectorAll('[data-curio-sup]').forEach(btn => {
         btn.onclick = () => {
           const [sid, ikey] = btn.dataset.curioSup.split(':');
-          if ((exp.supplies[sid] || 0) <= 0 || !window.DDSystems) return;
+          if (tile.resolved || (exp.supplies[sid] || 0) <= 0 || !window.DDSystems) return;
           exp.supplies[sid]--;
           tile.resolved = true;
           const prefs = DDSystems.getCurioPreferredSupplies ? DDSystems.getCurioPreferredSupplies(tile.curio) : [ikey];
@@ -8979,7 +8979,7 @@
         };
       });
       document.getElementById('btnCurioTouch').onclick = () => {
-        tile.resolved = true;
+        if (tile.resolved) return; tile.resolved = true;
         const outcomes = (tile.curio && tile.curio.outcomes) || ['loot', 'stress'];
         const pick = outcomes[Math.floor(Math.random() * outcomes.length)];
         const txtOut = String(pick);
@@ -9030,7 +9030,7 @@
         showBanner(`🎁 奇物收获（${txtOut}）${drop ? ' & ' + drop.name : ''}！`);
         persist(); renderDungeonAll();
       };
-      document.getElementById('btnCurioSkip').onclick = () => { tile.resolved = true; persist(); renderDungeonAll(); };
+      document.getElementById('btnCurioSkip').onclick = () => { if (tile.resolved) return; tile.resolved = true; persist(); renderDungeonAll(); };
       return;
     }
 
@@ -9267,10 +9267,10 @@
             renderDungeonAll();
           }
         } else if (selectedSkillId === sk.id) {
-          armedAoeSkillId = null;
-          const hint = isEn() ? 'Select a highlighted target first' : '请先选目标，再点击上方高亮单位释放';
-          descEl.innerHTML = `<span><b style="color:var(--gold-hi)">${sk.name}</b>: ${sk.desc}</span><span style="color:#ff99ac;white-space:nowrap">⚠️ ${hint}</span>`;
-          showBanner(`👆 ${hint}`, false);
+          armedAoeSkillId = null; selectedSkillId = null;
+          const hint = isEn() ? 'Skill selection canceled' : '已取消技能选中';
+          descEl.innerHTML = `<span><b style="color:var(--gold-hi)">${sk.name}</b>: ${hint}</span>`;
+          renderDungeonAll();
         } else {
           armedAoeSkillId = null;
           selectedSkillId = sk.id;
@@ -9627,7 +9627,7 @@
           ? (isEn() ? 'You are at a safe room and will bring back 100% of your loot bag.' : '当前位于安全节点，可 100% 带回战利品袋中的所有金币、精铁、传家宝与装备。')
           : (isEn() ? 'Retreating mid-dungeon forfeits 70% of pending gold and all unsettled gear! Combat casualties and damage remain permanent.' : '半途强退仅能抢救出 30% 金币与传家宝，未结算装备将遗失深渊，且战斗中的伤亡与压力将永久保留！')),
       () => {
-        if (!G.exp) { showHamlet('secStagecoach'); return; }
+        if (!G.exp || G.exp._settled) { showHamlet('secStagecoach'); return; } G.exp._settled = true;
         const inSafeEntry = calcSafe();
         const isZeroProgressCancel = calcZero(inSafeEntry);
         resetDungeonRuntimeTimers();
@@ -9795,8 +9795,8 @@
       if (selectedSkillId || armedAoeSkillId) { selectedSkillId = null; armedAoeSkillId = null; renderDungeonAll(); return; }
       return;
     }
-    const anyModalOpen = ['confirmActionModal','unitDetailModal','fullMapModal','glossaryModal','settingsModal','equipScreenView','battleReportModal']
-      .some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
+    const anyModalOpen = ['confirmActionModal','unitDetailModal','fullMapModal','glossaryModal','settingsModal','equipScreenView','battleReportModal','ddFeedbackModal']
+      .some(id => { const el = document.getElementById(id); return el && (id === 'ddFeedbackModal' ? el.classList.contains('open') : !el.classList.contains('hidden')); });
     if (anyModalOpen) return;
     if (document.getElementById('dungeonView').classList.contains('hidden')) return;
     const isMoveKey = (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight' || e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'w' || e.key === 'W' || e.key === 's' || e.key === 'S');
@@ -9808,11 +9808,11 @@
       if (e.key >= '1' && e.key <= '5') {
         const btns = document.querySelectorAll('#hudSkillRow [data-sk]');
         const idx = Number(e.key) - 1;
-        if (btns[idx]) btns[idx].click();
+        if (btns[idx] && btns[idx].dataset.usable === '1') btns[idx].click();
       } else if (e.key === 'e' || e.key === 'E') {
         const mf = document.getElementById('btnHudMoveFwd'); if (mf && !mf.disabled) mf.click();
       } else if (e.key === 'q' || e.key === 'Q') {
-        const mb = document.getElementById('btnHudMoveBack'); if (mb && !mb.disabled) mb.click();
+        const mb = document.getElementById('btnHudMoveBack'); if (mb && !mb.disabled) mb.click(); } else if (e.key === 'p' || e.key === 'P') { const ps = document.getElementById('btnHudPass'); if (ps && !ps.disabled) ps.click();
       }
       return;
     }

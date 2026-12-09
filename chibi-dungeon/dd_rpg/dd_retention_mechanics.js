@@ -278,7 +278,7 @@
       state.resonanceChain = RESONANCE_CONFIG.resetAfterCascade;
       if (state.stats) state.stats.resonanceCascades = (state.stats.resonanceCascades || 0) + 1;
       if (root && root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') { try { root.DDAudioSfx.playSfx('resonance_burst'); } catch (_) {} }
-      if (root && root.DDVfxPerfGuard && typeof root.DDVfxPerfGuard.spawnEventVfx === 'function') { try { root.DDVfxPerfGuard.spawnEventVfx('resonance_cascade'); } catch (_) {} }
+      if (root && root.DDVfxPerfGuard && typeof root.DDVfxPerfGuard.spawnEventVfx === 'function') { try { root.DDVfxPerfGuard.spawnEventVfx('overload_resonance_burst'); } catch (_) {} }
       if (typeof document !== 'undefined') {
         try {
           const pill = document.getElementById('ddResonancePill');
@@ -306,8 +306,12 @@
 
   // Lightweight DOM mount inside Hamlet Expedition Panel & Combat Top Bar (zero backdrop-filter, >=44px touch)
   function mountRetentionUI() {
+    if (root.__ddRetentionUiMounted) return;
+    root.__ddRetentionUiMounted = true;
     if (typeof document === 'undefined' || document.__DD_RETENTION_UI__) return;
     document.__DD_RETENTION_UI__ = true;
+
+    if (document.getElementById('ddRetentionStyle')) return;
 
     const style = document.createElement('style');
     style.id = 'ddRetentionStyle';
@@ -322,7 +326,9 @@
       '.dd-bounty-badge{font-size:10px;font-weight:800;opacity:.9;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;}',
       '@media(max-width:640px){.dd-resonance-pill{font-size:10px!important;padding:2px 6px!important;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}}.dd-resonance-pill{flex-shrink:0;display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:2px 9px;border-radius:999px;background:rgba(32,20,46,0.94);border:1px solid rgba(180,120,255,0.45);color:#e6ccff;font-size:11px;font-weight:800;margin-left:6px;}',
       '.dd-resonance-pill.is-hot{border-color:#ffbe4f;color:#ffe699;background:rgba(70,38,14,0.95);}',
-      '.dd-resonance-pill.is-burst{border-color:#fff2a6;color:#fff8d6;background:rgba(130,72,18,0.98);transform:scale(1.08);transition:transform .22s ease;}'
+      '.dd-resonance-pill.is-burst{border-color:#fff2a6;color:#fff8d6;background:rgba(130,72,18,0.98);transform:scale(1.08);transition:transform .22s ease;}',
+      '@media(max-width:480px){.dd-bounty-strip{padding:6px 8px;gap:6px;}.dd-bounty-btn{flex:1 1 100%;min-width:0;max-width:100%;word-break:break-word;overflow-wrap:anywhere;}.dd-bounty-head{flex-wrap:wrap;gap:4px;}}',
+      '@media(max-height:450px){.dd-bounty-strip{padding:6px 8px;gap:6px;}.dd-bounty-btn{flex:1 1 200px;min-width:0;word-break:break-word;overflow-wrap:anywhere;}}'
     ].join('');
     document.head.appendChild(style);
 
@@ -418,9 +424,10 @@
       if (tgt) setTimeout(() => { try { syncBountyStrip(); syncResonancePill(); } catch (_) {} }, 30);
     }, true);
 
-    setInterval(() => {
+    const _retSyncTimer = setInterval(() => {
       try { syncBountyStrip(); syncResonancePill(); } catch (_) {}
     }, 900);
+    if (typeof window !== 'undefined') window.addEventListener('beforeunload', () => { clearInterval(_retSyncTimer); });
   }
 
   if (typeof document !== 'undefined') {

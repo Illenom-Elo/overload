@@ -134,12 +134,14 @@
       'background:#1b1530;border:1.5px solid #facc15;border-radius:999px;padding:7px 14px;color:#fef08a;' +
       'font:700 12px/1.35 system-ui,-apple-system,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,0.55);pointer-events:none;opacity:0;transition:opacity 0.2s ease;}' +
       '#ddCoachToast.show{opacity:1;}' +
-      '@media (max-width:640px){#ddCoachCard{left:8px;right:8px;top:auto;bottom:max(10px,env(safe-area-inset-bottom));width:auto;padding:9px 11px;}' +
+      '@media (max-width:640px){#ddCoachCard{left:8px;right:8px;top:auto;bottom:max(10px,env(safe-area-inset-bottom));width:auto;padding:9px 11px;}' + '@media (max-height:450px){#ddCoachCard{left:auto;right:8px;top:8px;bottom:auto;width:min(320px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow-y:auto;padding:8px 10px;}#ddCoachReopen{left:8px;top:8px;bottom:auto;}}' +
       '#ddCoachTitle{font-size:12.5px;}#ddCoachBody{font-size:11.5px;margin-bottom:7px;}}';
     document.head.appendChild(style);
   }
 
   function init() {
+    if (global.__ddOnboardingCoachInit) return;
+    global.__ddOnboardingCoachInit = true;
     if (!hasDoc) return;
     try {
       injectStyles();

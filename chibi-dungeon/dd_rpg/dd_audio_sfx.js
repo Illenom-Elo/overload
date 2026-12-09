@@ -46,9 +46,23 @@
   }
 
   function setMuted(flag) {
+    var muted = !!flag;
     try {
+      if (global && global.G) {
+        if (!global.G.settings || typeof global.G.settings !== 'object') global.G.settings = {};
+        global.G.settings.sfxMuted = muted;
+      }
       if (typeof localStorage !== 'undefined') {
-        localStorage.setItem(MUTE_FALLBACK_KEY, flag ? '1' : '0');
+        localStorage.setItem(MUTE_FALLBACK_KEY, muted ? '1' : '0');
+        var raw = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            if (!parsed.settings || typeof parsed.settings !== 'object') parsed.settings = {};
+            parsed.settings.sfxMuted = muted;
+            localStorage.setItem('overload_dd_rpg_save_v1', JSON.stringify(parsed));
+          }
+        }
       }
     } catch (_) {}
   }
@@ -133,6 +147,7 @@
     heal:            function () { tone(523.25, 659.25, 0.16, 'sine', 0.14, 0); tone(659.25, 783.99, 0.20, 'sine', 0.14, 0.07); },
     stress:          function () { tone(233.08, 220.0, 0.24, 'sawtooth', 0.13, 0); tone(246.94, 210.0, 0.26, 'triangle', 0.12, 0.02); },
     deaths_door:     function () { tone(78, 52, 0.28, 'sine', 0.26, 0); tone(74, 48, 0.30, 'sine', 0.22, 0.22); },
+    boss_phase2:     function () { tone(110, 55, 0.34, 'sawtooth', 0.18, 0); tone(82.41, 41.2, 0.38, 'triangle', 0.20, 0.12); },
     reaction:        function () { tone(392, 784, 0.16, 'triangle', 0.18, 0); tone(587.33, 1174.66, 0.18, 'sine', 0.16, 0.05); },
     dodge:           function () { tone(420, 760, 0.09, 'sine', 0.10, 0); },
     forge:           function () { tone(980, 720, 0.18, 'triangle', 0.18, 0); tone(1480, 1120, 0.14, 'sine', 0.12, 0.03); },
@@ -161,6 +176,8 @@
   }
 
   function init() {
+    if (global.__ddAudioSfxInit) return;
+    global.__ddAudioSfxInit = true;
     if (!hasDoc) return;
     try {
       // Gate 6: First-user-gesture AudioContext.resume() unlock for iOS/Safari

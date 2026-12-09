@@ -1070,7 +1070,7 @@
       if (!e.dead && e.isCorpse) {
         e.corpseTurns -= 1;
         if (e.corpseTurns <= 0) {
-          e.dead = true;
+          e.dead = true; if (e.bossTelegraph) { e.bossTelegraph = null; e.mods = (e.mods || []).filter(m => m.label !== '蓄力神甲'); }
           logEvent(state, `🦴 ${e.zh_name} 化作尘埃消散。`);
         }
       }
@@ -1146,7 +1146,9 @@
       if (e.tier === 'boss' && e.bossTelegraph) {
         const tg = e.bossTelegraph;
         const hasGuardingHero = aliveHeroes.some(h => !!h.guardingUid);
-        if (tg.tier === 2 && hasGuardingHero) {
+        if (e.stunned) {
+          tryCounterBossTelegraph(state, e, '眩晕打断');
+        } else if (tg.tier === 2 && hasGuardingHero) {
           tryCounterBossTelegraph(state, e, '铁壁护卫');
         } else if (tg.turnsLeft <= 0) {
           e.bossTelegraph = null;
@@ -1273,7 +1275,7 @@
   function killUnit(state, target, killer, isCritOrDot, reason) {
     if (target.dead) return;
     if (target.side === 'hero') {
-      target.dead = true;
+      target.dead = true; if (target.bossTelegraph) { target.bossTelegraph = null; target.mods = (target.mods || []).filter(m => m.label !== '蓄力神甲'); }
       target.hp = 0;
       target.deathCause = reason || '致死打击';
       for (let i = 0; i < state.heroes.length; i++) {
@@ -1291,7 +1293,7 @@
     }
 
     if (target.isCorpse) {
-      target.dead = true;
+      target.dead = true; if (target.bossTelegraph) { target.bossTelegraph = null; target.mods = (target.mods || []).filter(m => m.label !== '蓄力神甲'); }
       target.hp = 0;
       logEvent(state, `💀 ${target.zh_name} 的残骸被彻底击碎！`);
       compactSide(state.enemies);
@@ -1325,7 +1327,7 @@
       target.riposte = null;
       logEvent(state, `💀 ${target.zh_name} 倒下并化为尸体占位。`);
     } else {
-      target.dead = true;
+      target.dead = true; if (target.bossTelegraph) { target.bossTelegraph = null; target.mods = (target.mods || []).filter(m => m.label !== '蓄力神甲'); }
       target.hp = 0;
       logEvent(state, `💥 ${target.zh_name} 被彻底消灭！`);
       compactSide(state.enemies);
@@ -1419,6 +1421,7 @@
         if (!target.bossTelegraphFired) target.bossTelegraphFired = { t1: false, t2: false };
         if (!target.bossTelegraphFired.t2) {
           target.bossTelegraphFired.t2 = true;
+          target.mods = (target.mods || []).filter(m => m.label !== '蓄力神甲');
           const t2 = tgList2[1];
           target.bossTelegraph = { tier: 2, id: t2.id, zh: t2.zh, counterHint: t2.counterHint, turnsLeft: 1 };
           target.mods.push({ stat: 'prot', val: (state.round <= 7 ? 26 : 16), dur: (state.round <= 7 ? 2 : 1), label: '蓄力神甲' });
@@ -1897,7 +1900,7 @@
           }
         }
         if (target.isCorpse && (skill.effects || []).some(e => e.type === 'pull' || e.type === 'push' || e.type === 'clearCorpse')) {
-          target.dead = true; target.isCorpse = false; target.hp = 0;
+          target.dead = true; if (target.bossTelegraph) { target.bossTelegraph = null; target.mods = (target.mods || []).filter(m => m.label !== '蓄力神甲'); } target.isCorpse = false; target.hp = 0;
           compactSide(state.enemies);
           logEvent(state, `💀 [清尸破阵] ${actor.zh_name} 击碎了 ${target.zh_name}！`);
           continue;
@@ -1928,7 +1931,7 @@
       }
 
       if (target.isCorpse && effs.some((e) => e.type === 'clearCorpse')) {
-        target.dead = true; target.isCorpse = false; target.hp = 0;
+        target.dead = true; if (target.bossTelegraph) { target.bossTelegraph = null; target.mods = (target.mods || []).filter(m => m.label !== '蓄力神甲'); } target.isCorpse = false; target.hp = 0;
         compactSide(state.enemies);
       }
 
