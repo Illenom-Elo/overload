@@ -5086,6 +5086,35 @@ function forEachEnemyInAABB(x1, y1, x2, y2, pad, cb, includeNeutral = false) {
     }
   }
 }
+const _projCandBuf = [];
+function collectEnemiesInAABB(x1, y1, x2, y2, pad, out) {
+  out.length = 0;
+  const list = state.enemies, nList = list.length;
+  if (!nList) return out;
+  const minX = (x1 < x2 ? x1 : x2) - pad - _enemyGridMaxR;
+  const maxX = (x1 > x2 ? x1 : x2) + pad + _enemyGridMaxR;
+  const minY = (y1 < y2 ? y1 : y2) - pad - _enemyGridMaxR;
+  const maxY = (y1 > y2 ? y1 : y2) + pad + _enemyGridMaxR;
+  if (!_enemyGridBuilt || nList <= 20) {
+    for (let i = 0; i < nList; i++) { const e = list[i]; if (e && !e.dead && e.hp > 0 && !e.isNeutral && e.x >= minX && e.x <= maxX && e.y >= minY && e.y <= maxY) out.push(e); }
+    return out;
+  }
+  const minCx = Math.floor(minX * _GRID_INV), maxCx = Math.floor(maxX * _GRID_INV);
+  const minCy = Math.floor(minY * _GRID_INV), maxCy = Math.floor(maxY * _GRID_INV);
+  if ((maxCx - minCx + 1) * (maxCy - minCy + 1) > nList) {
+    for (let i = 0; i < nList; i++) { const e = list[i]; if (e && !e.dead && e.hp > 0 && !e.isNeutral && e.x >= minX && e.x <= maxX && e.y >= minY && e.y <= maxY) out.push(e); }
+    return out;
+  }
+  for (let cx = minCx; cx <= maxCx; cx++) {
+    const base = ((cx + 4096) & 8191) << 13;
+    for (let cy = minCy; cy <= maxCy; cy++) {
+      const b = _enemyGrid.get(base | ((cy + 4096) & 8191));
+      if (!b) continue;
+      for (let i = 0, n = b.length; i < n; i++) { const e = b[i]; if (e && !e.dead && e.hp > 0 && !e.isNeutral) out.push(e); }
+    }
+  }
+  return out;
+}
 function clearEnemyBulletsNear(cx, cy, rad) {
   const arr = state.enemyBullets;
   const _cr = Math.min(280, rad);
@@ -10364,12 +10393,12 @@ function updateWeapons(dt) {
         const len = 580, _r1 = clipRayByObstacles(p.x, p.y, p.x + Math.cos(aim) * len, p.y + Math.sin(aim) * len), ex = _r1.x, ey = _r1.y;
         const beamDmg = dmg * 1.9 * (1 + s.tags.beamDmgPct / 100);
         state.beams.push({ x1: p.x, y1: p.y, x2: ex, y2: ey, color: '#ff9666', life: 0.22, maxLife: 0.22, w: 9 });
-        for (const e of state.enemies) {
-          if (!e.dead && !e.isNeutral && pointToSegDist(e.x, e.y, p.x, p.y, ex, ey) <= e.r + 18) {
+        forEachEnemyInAABB(p.x, p.y, ex, ey, 18, (e) => {
+          if (pointToSegDist(e.x, e.y, p.x, p.y, ex, ey) <= e.r + 18) {
             dealDamage(e, beamDmg, cfg.name, { color: '#ff9666', ignoreFront: true });
             applyStatus(e, 'burn', 2); applyStatus(e, 'sunder', 2);
           }
-        }
+        });
       }
     }
   }
@@ -10500,15 +10529,15 @@ function updateWeapons(dt) {
       const _rSc = clipRayByObstacles(p.x, p.y, ex, ey); const _scX = _rSc.x, _scY = _rSc.y;
       const beamDmg = dmg * (1 + (s.tags.beamDmgPct || 0) / 100) * siegeMult * omMult;
       state.beams.push({ x1: p.x, y1: p.y, x2: _scX, y2: _scY, color: cfg.color, life: 0.24, maxLife: 0.24, w: hasWBr(w, 'evo6', 'sc_siege_lock') ? 11 : 7 });
-      for (const en of state.enemies) {
-        if (!en.dead && !en.isNeutral && pointToSegDist(en.x, en.y, p.x, p.y, _scX, _scY) <= en.r + 20) {
+      forEachEnemyInAABB(p.x, p.y, _scX, _scY, 20, (en) => {
+        if (pointToSegDist(en.x, en.y, p.x, p.y, _scX, _scY) <= en.r + 20) {
           dealDamage(en, beamDmg, cfg.name, { color: cfg.color, ignoreFront: hasWBr(w, 'evo3', 'sc_ap_beam') });
           applyStatus(en, 'void', 2);
           applyStatus(en, 'sunder', hasWBr(w, 'evo3', 'sc_ap_beam') ? 3 : 1);
           if (hasWBr(w, 'evo3', 'sc_curse_core')) applyStatus(en, 'curse', 2);
           if (hasWBr(w, 'evo3', 'sc_cryo_well')) applyStatus(en, 'freeze', 2);
         }
-      }
+      });
       const sx = tgt ? tgt.x : (p.x + Math.cos(ang) * 320), sy = tgt ? tgt.y : (p.y + Math.sin(ang) * 320);
       spawnBlackHole(sx, sy, cfg.radius * s.aoeMult, 1.8, beamDmg * 0.32, cfg.name, w);
       if (hasWBr(w, 'evo6', 'sc_twin_rift')) {
@@ -11716,7 +11745,7 @@ function updateCombos(dt) {
         } else if (cb.id === 'combo_rail_storm') {
           const aim = getAimAngle(), _rrs = clipRayByObstacles(p.x, p.y, p.x + Math.cos(aim) * 950, p.y + Math.sin(aim) * 950), ex = _rrs.x, ey = _rrs.y;
           state.beams.push({ x1: p.x, y1: p.y, x2: ex, y2: ey, color: cb.color, life: 0.28, maxLife: 0.28, w: 12 });
-          for (const e of state.enemies) if (!e.dead && !e.isNeutral && pointToSegDist(e.x, e.y, p.x, p.y, ex, ey) <= e.r + 24) { dealDamage(e, 58 * dm, src, { color: cb.color, ignoreFront: true }); applyStatus(e, 'shock', 2); }
+          forEachEnemyInAABB(p.x, p.y, ex, ey, 24, (e) => { if (pointToSegDist(e.x, e.y, p.x, p.y, ex, ey) <= e.r + 24) { dealDamage(e, 58 * dm, src, { color: cb.color, ignoreFront: true }); applyStatus(e, 'shock', 2); } });
           fireChainLightning(p.x, p.y, 32 * dm, 5 + s.extraBounce, src, cb.color);
         } else if (cb.id === 'combo_crimson_vortex') {
           for (const z of state.zones) if (z.kind === 'blackhole') {
@@ -11773,7 +11802,7 @@ function updateCombos(dt) {
         } else if (cb.id === 'combo_blood_prism') {
           const aim = getAimAngle(), _rbp = clipRayByObstacles(p.x, p.y, p.x + Math.cos(aim) * 860, p.y + Math.sin(aim) * 860), ex = _rbp.x, ey = _rbp.y;
           state.beams.push({ x1: p.x, y1: p.y, x2: ex, y2: ey, color: cb.color, life: 0.25, maxLife: 0.25, w: 9 });
-          for (const e of state.enemies) if (!e.dead && !e.isNeutral && pointToSegDist(e.x, e.y, p.x, p.y, ex, ey) <= e.r + 20) { dealDamage(e, 48 * dm, src, { color: cb.color, ignoreFront: true, weaponLeech: 0.08 }); applyStatus(e, 'burn', 2); applyStatus(e, 'sunder', 2); }
+          forEachEnemyInAABB(p.x, p.y, ex, ey, 20, (e) => { if (pointToSegDist(e.x, e.y, p.x, p.y, ex, ey) <= e.r + 20) { dealDamage(e, 48 * dm, src, { color: cb.color, ignoreFront: true, weaponLeech: 0.08 }); applyStatus(e, 'burn', 2); applyStatus(e, 'sunder', 2); } });
         } else if (cb.id === 'combo_frost_venom') {
           const _fvRad = clampAoeRad(260 * s.aoeMult);
           state.zones.push({ kind: 'ring', spr: 'vfx_rx_toxic_cloud', x: p.x, y: p.y, r: _fvRad, color: cb.color, life: 0.4, maxLife: 0.4 });
@@ -11832,7 +11861,7 @@ function updateCombos(dt) {
         } else if (cb.id === 'combo_lance_mortar') {
           const aim = getAimAngle(), _rlm = clipRayByObstacles(p.x, p.y, p.x + Math.cos(aim) * 740, p.y + Math.sin(aim) * 740), ex = _rlm.x, ey = _rlm.y;
           state.beams.push({ x1: p.x, y1: p.y, x2: ex, y2: ey, color: cb.color, life: 0.28, maxLife: 0.28, w: 12 });
-          for (const e of state.enemies) if (!e.dead && !e.isNeutral && pointToSegDist(e.x, e.y, p.x, p.y, ex, ey) <= e.r + 24) { dealDamage(e, 60 * dm, src, { color: cb.color, ignoreFront: true }); applyStatus(e, 'sunder', 2); }
+          forEachEnemyInAABB(p.x, p.y, ex, ey, 24, (e) => { if (pointToSegDist(e.x, e.y, p.x, p.y, ex, ey) <= e.r + 24) { dealDamage(e, 60 * dm, src, { color: cb.color, ignoreFront: true }); applyStatus(e, 'sunder', 2); } });
           for (let m = 0; m < 3; m++) { const t = findNearestEnemy(p.x, p.y, 660); if (t) aoeDamage(t.x + rand(-80, 80), t.y + rand(-80, 80), 140 * s.aoeMult, 48 * dm, src, '#ff9666', 'burn', 2); }
         } else if (cb.id === 'combo_lance_chakram') {
           const aim = getAimAngle();
@@ -11883,7 +11912,7 @@ function updateCombos(dt) {
           } else if (cb.id.includes('sniper') || cb.id.includes('lance')) {
             const _rsl = clipRayByObstacles(p.x, p.y, p.x + Math.cos(aim) * 760, p.y + Math.sin(aim) * 760), ex = _rsl.x, ey = _rsl.y;
             state.beams.push({ x1: p.x, y1: p.y, x2: ex, y2: ey, color: cb.color, life: 0.32, maxLife: 0.32, w: 14 });
-            for (const e of state.enemies) if (!e.dead && !e.isNeutral && pointToSegDist(e.x, e.y, p.x, p.y, ex, ey) <= e.r + 26) dealDamage(e, 64 * dm, src, { color: cb.color, ignoreFront: true });
+            forEachEnemyInAABB(p.x, p.y, ex, ey, 26, (e) => { if (pointToSegDist(e.x, e.y, p.x, p.y, ex, ey) <= e.r + 26) dealDamage(e, 64 * dm, src, { color: cb.color, ignoreFront: true }); });
           }
           if (cb.id.includes('tesla') || cb.id.includes('ion') || cb.id.includes('arc')) fireChainLightning(tgt.x, tgt.y, 48 * dm, 6 + s.extraBounce, src, cb.color);
           if (cb.id.includes('hole')) spawnBlackHole(tgt.x, tgt.y, 150 * s.aoeMult, 2.2, 26 * dm, src);
@@ -14665,13 +14694,12 @@ function updateProjectiles(dt) {
     const _sdx = pr.x - _prevX, _sdy = pr.y - _prevY;
     const _sd2 = _sdx * _sdx + _sdy * _sdy;
     const _useSeg = _sd2 > (pr.r + 10) * (pr.r + 10);
-    const _qx = _useSeg ? (_prevX + pr.x) * 0.5 : pr.x;
-    const _qy = _useSeg ? (_prevY + pr.y) * 0.5 : pr.y;
-    const _qr = _useSeg ? (pr.r + Math.sqrt(_sd2) * 0.5) : pr.r;
 
     let projDead = false;
-    forEachEnemyNear(_qx, _qy, _qr, (e) => {
-      if (pr.hitSet && pr.hitSet.has(e)) return;
+    const _cands = _useSeg ? collectEnemiesInAABB(_prevX, _prevY, pr.x, pr.y, pr.r, _projCandBuf) : collectEnemiesInAABB(pr.x, pr.y, pr.x, pr.y, pr.r, _projCandBuf);
+    for (let _ci = 0, _cn = _cands.length; _ci < _cn; _ci++) {
+      const e = _cands[_ci];
+      if (!e || e.dead || e.hp <= 0 || (pr.hitSet && pr.hitSet.has(e))) continue;
       const rr = pr.r + e.r;
       let _hit = false;
       if (_useSeg) {
@@ -14681,7 +14709,7 @@ function updateProjectiles(dt) {
         _hit = (dx * dx + dy * dy <= rr * rr);
       }
       if (_hit) {
-        if (hasEnemySkill(e, 'evade_step') && Math.random() < 0.15) { if (pr.hitSet) pr.hitSet.add(e); return; }
+        if (hasEnemySkill(e, 'evade_step') && Math.random() < 0.15) { if (pr.hitSet) pr.hitSet.add(e); continue; }
         if (pr.hitSet) pr.hitSet.add(e);
         const w = pr.weaponState;
         const pierceMult = (p.passives.pierceBoost && pr.hitSet) ? (1 + (pr.hitSet.size - 1) * 0.28 * (p.stats.fpLink || 1)) : 1;
@@ -14788,13 +14816,13 @@ function updateProjectiles(dt) {
           if (w && hasWBr(w, 'evo6', 'brood_split') && !pr.isSplit && state.projectiles.length < 140) {
             for (let k = 0; k < 2 && state.projectiles.length < 140; k++) state.projectiles.push({ vfx: 'seeker_bee', kind: 'seeker', x: pr.x, y: pr.y, vx: rand(-300, 300), vy: rand(-300, 300), speed: 600, dmg: pr.dmg * 0.5, source: pr.source, r: 3.5, color: '#6ef3c5', life: 1.6, pierce: 0, isSplit: true });
           }
-          if (w && hasWBr(w, 'evo3', 'hunter_killer') && e.dead) { pr.life = 0.75; return; }
+          if (w && hasWBr(w, 'evo3', 'hunter_killer') && e.dead) { pr.life = 0.75; continue; }
         }
 
         if (pr.pierce > 0) pr.pierce--;
-        else { projDead = true; return false; }
+        else { projDead = true; break; }
       }
-    });
+    }
     if (projDead) swapPop(state.projectiles, i);
   }
 
@@ -15013,7 +15041,7 @@ function updateZonesAndPickups(dt) {
         });
         z.pulledCount = Math.max(z.pulledCount, cnt);
         if (z.weaponState && hasWBr(z.weaponState, 'evo6', 'abyss_rift') && state.enemies.length > 0) spawnSeekerMissile(z.x, z.y, z.tickDmg * 1.4, z.source);
-        if (z.weaponState && hasWBr(z.weaponState, 'evo9', 'quasar_burst')) { const qa = state.time * 3; const qx = z.x + Math.cos(qa)*340, qy = z.y + Math.sin(qa)*340; state.beams.push({ x1: z.x, y1: z.y, x2: qx, y2: qy, color: '#d896ff', life: 0.2, maxLife: 0.2, w: 6 }); for (const en of state.enemies) if (!en.dead && !en.isNeutral && pointToSegDist(en.x, en.y, z.x, z.y, qx, qy) <= en.r + 14) dealDamage(en, z.tickDmg * 1.8, z.source, { color: '#d896ff', ignoreFront: true }); }
+        if (z.weaponState && hasWBr(z.weaponState, 'evo9', 'quasar_burst')) { const qa = state.time * 3; const qx = z.x + Math.cos(qa)*340, qy = z.y + Math.sin(qa)*340; state.beams.push({ x1: z.x, y1: z.y, x2: qx, y2: qy, color: '#d896ff', life: 0.2, maxLife: 0.2, w: 6 }); forEachEnemyInAABB(z.x, z.y, qx, qy, 14, (en) => { if (pointToSegDist(en.x, en.y, z.x, z.y, qx, qy) <= en.r + 14) dealDamage(en, z.tickDmg * 1.8, z.source, { color: '#d896ff', ignoreFront: true }); }); }
       }
       if (z.life <= 0) {
         if (z.weaponState && hasWBr(z.weaponState, 'evo6', 'supernova')) {
@@ -15022,7 +15050,7 @@ function updateZonesAndPickups(dt) {
           aoeStatus(z.x, z.y, z.r * 1.35, 'sunder', 2);
         }
         if (z.weaponState && hasWBr(z.weaponState, 'evo3', 'frost_domain')) {
-          for (const e of state.enemies) if (!e.dead && !e.isNeutral && dist(z.x, z.y, e.x, e.y) <= z.r * 1.15) applyStatus(e, 'freeze', 5);
+          forEachEnemyNear(z.x, z.y, z.r * 1.15, (e) => { if (dist(z.x, z.y, e.x, e.y) <= z.r * 1.15) applyStatus(e, 'freeze', 5); });
         }
         if (z.weaponState && hasWBr(z.weaponState, 'evo9', 'entropy_collapse')) {
           forEachEnemyNear(z.x, z.y, z.r * 1.25, e => { applyStatus(e, 'burn', 2); applyStatus(e, 'shock', 2); applyStatus(e, 'sunder', 2); });
