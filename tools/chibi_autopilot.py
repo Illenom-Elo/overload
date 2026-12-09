@@ -50,7 +50,7 @@ DEFAULT_CONFIG = {
     "git_remote_github": "origin",
 }
 
-ALLOWED_PREFIXES = ("chibi-dungeon/", "tools/chibi_ci_playwright.py")
+ALLOWED_PREFIXES = ("chibi-dungeon/", "assets/dd_heroes/rig_parts/", "tools/chibi_ci_playwright.py")
 LOG_MAX_BYTES = 4 * 1024 * 1024
 TEXT_SUFFIXES = {".html", ".js", ".css", ".json", ".md", ".txt", ".py", ".svg"}
 
