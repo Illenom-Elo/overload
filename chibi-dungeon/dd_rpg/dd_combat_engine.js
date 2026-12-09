@@ -150,6 +150,16 @@
     return Boolean(u && u.eqBonus && Array.isArray(u.eqBonus.traits) && u.eqBonus.traits.indexOf(traitId) !== -1);
   }
 
+  const TACTICAL_STATUS_META = Object.freeze({
+    vulnerable: { zh: '易伤', en: 'Vulnerable', icon: '🎯', desc: '受到的直接伤害+25%' },
+    thorns:     { zh: '荆棘', en: 'Thorns',     icon: '🌵', desc: '反弹25%直接受击伤害' },
+    blind:      { zh: '致盲', en: 'Blind',      icon: '🙈', desc: '攻击精准-25' },
+    grievous:   { zh: '重伤', en: 'Grievous',   icon: '💔', desc: '受到的治疗量-45%' },
+    haste:      { zh: '迅捷', en: 'Haste',      icon: '⚡', desc: '速度+4' },
+    slow:       { zh: '缓速', en: 'Slow',       icon: '🐌', desc: '速度-3' },
+    block:      { zh: '格挡', en: 'Block',      icon: '🛡️', desc: '消耗1层减免45%直接伤害' }
+  });
+
   function getStat(unit, statName, state) {
     let val = 0;
     if (statName === 'dmgPct') val = unit.dmgPct || 0;
@@ -208,6 +218,7 @@
     }
     // Sunder elemental aura reduces PROT by 15%
     if (statName === 'prot' && unit.elements && unit.elements.sunder > 0) val -= 15;
+    if (statName === 'spd') { if (unit.haste > 0) val += 4; if (unit.slow > 0) val -= 3; }
     // Freeze elemental aura reduces SPD by 2
     if (statName === 'spd' && unit.elements && unit.elements.freeze > 0) val -= 2;
 
@@ -1354,6 +1365,19 @@
       target.platedStacks -= 1;
       dmg = Math.max(1, Math.round(dmg * 0.60));
     }
+    if (!isDot && !target.isCorpse) {
+      if (target.vulnerable > 0) dmg = Math.max(1, Math.round(dmg * 1.25));
+      if (target.blockStacks > 0) {
+        target.blockStacks -= 1;
+        dmg = Math.max(1, Math.round(dmg * 0.55));
+        logEvent(state, `🛡️ [格挡] ${target.zh_name} 消耗1层格挡减免45%伤害（剩余${target.blockStacks}层）！`);
+      }
+      if (target.thorns > 0 && killer && !killer.dead && killer.uid !== target.uid && sourceLabel !== '荆棘反伤') {
+        const refl = Math.max(1, Math.round(dmg * 0.25));
+        killer.hp = Math.max(1, killer.hp - refl);
+        logEvent(state, `🌵 [荆棘反伤] ${target.zh_name} 反弹 ${refl} 点伤害给 ${killer.zh_name}！`);
+      }
+    }
     if (target.side === 'hero' && isCrit && !isDot && target.eqBonus && target.eqBonus.critTakenPct > 0) {
       dmg = Math.max(1, Math.round(dmg * (1 + target.eqBonus.critTakenPct / 100)));
     }
@@ -1484,6 +1508,12 @@
       if (unit.marked > 0) unit.marked -= 1;
       if (unit.stealth > 0) unit.stealth -= 1;
       if (unit.deathblowImmunity > 0) unit.deathblowImmunity -= 1;
+      if (unit.vulnerable > 0) unit.vulnerable -= 1;
+      if (unit.thorns > 0) unit.thorns -= 1;
+      if (unit.blind > 0) unit.blind -= 1;
+      if (unit.grievous > 0) unit.grievous -= 1;
+      if (unit.haste > 0) unit.haste -= 1;
+      if (unit.slow > 0) unit.slow -= 1;
       if (unit.cloneEcho) {
         unit.cloneEcho.dur -= 1;
         if (unit.cloneEcho.dur <= 0) unit.cloneEcho = null;
@@ -1746,7 +1776,7 @@
       if (isSupport) {
         for (let i = 0; i < effs.length; i++) {
           const ef = effs[i];
-          if (ef.type === 'heal') {
+          if (ef.type === 'heal') { const _grievMul = (target.grievous > 0) ? 0.55 : 1;
             if (target.side === 'hero' && target.uid !== actor.uid && target.resolveState && target.resolveState.id === 'paranoid' && state.rng() < 0.30) {
               logEvent(state, `😒 [偏执拒疗] ${target.zh_name} 怀疑药剂有毒，拒绝了 ${actor.zh_name} 的治疗！`);
               continue;
@@ -1784,7 +1814,17 @@
                 }
               }
             }
-          } else if (ef.type === 'guard' && target.uid !== actor.uid) {
+          } else if (ef.type === 'block') {
+          const addB = Math.max(1, ef.stacks || ef.val || 1);
+          target.blockStacks = Math.min(4, (target.blockStacks || 0) + addB);
+          logEvent(state, `🛡️ ${target.zh_name} 获得 ${addB} 层【格挡】（当前${target.blockStacks}层）！`);
+        } else if (ef.type === 'thorns') {
+          target.thorns = Math.max(target.thorns || 0, ef.dur || 2);
+          logEvent(state, `🌵 ${target.zh_name} 获得 ${target.thorns} 回合【荆棘反伤】！`);
+        } else if (ef.type === 'haste') {
+          target.haste = Math.max(target.haste || 0, ef.dur || 2);
+          logEvent(state, `⚡ ${target.zh_name} 获得 ${target.haste} 回合【迅捷】（速度+4）！`);
+        } else if (ef.type === 'guard' && target.uid !== actor.uid) {
             const _side = actor.side === 'hero' ? state.heroes : state.enemies;
             if (actor.guardingUid && actor.guardingUid !== target.uid) { const _prev = _side.find(x => x.uid === actor.guardingUid); if (_prev && _prev.guardedByUid === actor.uid) { _prev.guardedByUid = null; _prev.guardDur = 0; } }
             if (target.guardedByUid && target.guardedByUid !== actor.uid) { const _oldG = _side.find(x => x.uid === target.guardedByUid); if (_oldG && _oldG.guardingUid === target.uid) _oldG.guardingUid = null; }
@@ -1800,7 +1840,7 @@
       }
 
       // Offensive resolution
-      const acc = (skill.acc || 85) + getStat(actor, 'acc', state);
+      const acc = (skill.acc || 85) + getStat(actor, 'acc', state) - (actor.blind > 0 ? 25 : 0);
       let rawDodge = target.isCorpse ? 0 : getStat(target, 'dodge', state);
       if (actor.side === 'hero' && hasEquipImplicit(actor, 'imp_true_crown')) rawDodge = Math.max(0, rawDodge - 15);
       if (actor.side === 'enemy' && hasEnemyAffix(actor, 'true_sight')) rawDodge = Math.round(rawDodge * 0.70);
@@ -1998,7 +2038,19 @@
           } else if (ef.type === 'stealGold') {
             const g = randInt(state.rng, ef.min || 20, ef.max || 50);
             state.stats.goldEarned += g;
-          } else if (ef.type === 'debuff') {
+          } else if (ef.type === 'vulnerable') {
+          target.vulnerable = Math.max(target.vulnerable || 0, ef.dur || 2);
+          logEvent(state, `🎯 ${target.zh_name} 陷入 ${target.vulnerable} 回合【易伤】（受击伤害+25%）！`);
+        } else if (ef.type === 'blind') {
+          target.blind = Math.max(target.blind || 0, ef.dur || 2);
+          logEvent(state, `🙈 ${target.zh_name} 陷入 ${target.blind} 回合【致盲】（精准-25）！`);
+        } else if (ef.type === 'grievous') {
+          target.grievous = Math.max(target.grievous || 0, ef.dur || 2);
+          logEvent(state, `💔 ${target.zh_name} 陷入 ${target.grievous} 回合【重伤】（受疗-45%）！`);
+        } else if (ef.type === 'slow') {
+          target.slow = Math.max(target.slow || 0, ef.dur || 2);
+          logEvent(state, `🐌 ${target.zh_name} 陷入 ${target.slow} 回合【缓速】（速度-3）！`);
+        } else if (ef.type === 'debuff') {
             if (state.rng() * 100 < (ef.chance || 100) + pierce - getResist(target, 'debuff')) {
               pushUniqueMod(target, { stat: ef.stat, val: ef.val, dur: ef.dur || 2, label: skill.name, sourceKey: `${skill.id || skill.name}:debuff:${ef.stat}` });
             }
@@ -2585,6 +2637,7 @@
     unitCoversAnyRank, moveUnitInSide, shuffleSide, applyElementAndCheckReaction,
     tagElement, resolveElementalReactions, pushUniqueMod, serializeCombatState, rehydrateCombatState,
     VIRTUES, AFFLICTIONS, ELEM_KEYS, BOSS_PHASE_TELEGRAPHS, getBossTelegraphsForRegion,
+    TACTICAL_STATUS_META,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = DDCombat;

@@ -102,6 +102,14 @@
       '.dd-party-save-btn{min-height:38px;min-width:38px;padding:5px 8px;border-radius:8px;border:1px solid rgba(125,211,252,0.35);background:rgba(14,32,56,0.88);color:#7dd3fc;font-size:11.5px;cursor:pointer;}' +
       '.dd-party-msg{font-size:11px;color:#86efac;margin-left:4px;}' +
       'button:disabled,.q-btn:disabled,.dd-supply-preset-btn:disabled,.dd-party-btn:disabled{opacity:.48!important;filter:grayscale(.42);cursor:not-allowed!important;}' +
+      '#ddGuildGlobalGuide{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:rgba(46,31,18,0.72);border:1px solid rgba(250,204,21,0.34);color:#fde68a;font-size:12px;line-height:1.5;}' +
+      '#ddGuildGlobalGuide summary{cursor:pointer;font-weight:800;list-style:none;}' +
+      '#ddGuildGlobalGuide[open] summary{margin-bottom:6px;}' +
+      '.guild-evo-card .facility-head{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px 10px!important;}' +
+      '.guild-evo-card .facility-head>div{flex:1 1 165px!important;min-width:155px!important;word-break:keep-all!important;overflow-wrap:break-word!important;}' +
+      '.guild-evo-card .facility-head>button{flex:0 0 auto!important;white-space:nowrap!important;margin-left:auto!important;}' +
+      'details.guild-kit-diff{margin-top:4px;padding:4px 8px;border-radius:8px;background:rgba(15,12,30,0.65);border:1px solid rgba(255,255,255,0.08);}' +
+      'details.guild-kit-diff summary{outline:none;user-select:none;font-size:10.5px;}' +
       '@media (max-width:768px){.dd-supply-preset-btn,.dd-party-btn,.dd-party-save-btn{min-height:44px;min-width:44px;padding:8px 10px;}}';
     document.head.appendChild(style);
   }
@@ -185,6 +193,25 @@
 
       registerRefresh(renderDock);
       renderDock();
+      (function initGuildGlobalGuide() {
+        var sec = document.getElementById('secGuild');
+        var grid = document.getElementById('guildGrid');
+        if (!sec || !grid || document.getElementById('ddGuildGlobalGuide')) return;
+        var det = document.createElement('details');
+        det.id = 'ddGuildGlobalGuide';
+        function renderGuide() {
+          var en = isEnglish();
+          var sig = en ? 'en' : 'zh';
+          if (det.getAttribute('data-guide-sig') === sig) return;
+          det.setAttribute('data-guide-sig', sig);
+          det.innerHTML = en
+            ? '<summary>📜 Skill Mastery & 2-Tier Doctrine Evolution Guide (Click to expand)</summary><div>Cast core skills in battle to build mastery. Unlock Tier-1 (5 full-kit branches) and Tier-2 (25 ultimate doctrines + signature passives) right here.</div>'
+            : '<summary>📜 冒险者公会 · 技能熟练度与二阶流派进阶说明（点击展开）</summary><div>在战斗中施放核心技能累积熟练度，达成条件后即可解锁 <b>一阶（5分支全套重构）→ 二阶（5×5=25种终极流派+专属被动）</b>。下方各分支默认收起5技明细，点击即可展开核对。</div>';
+        }
+        renderGuide();
+        sec.insertBefore(det, grid);
+        registerRefresh(renderGuide);
+      })();
       initSupplyPresets();
       initPartyPresets();
     } catch (_) {}

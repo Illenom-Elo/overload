@@ -3232,7 +3232,7 @@
             <button type="button" class="bs-tab-btn active" data-bs-tab="forge">⚒️ 定向锻造 & 职业圣物</button>
             <button type="button" class="bs-tab-btn" data-bs-tab="enhance">🔨 淬炼强化 (+0→+5)</button>
             <button type="button" class="bs-tab-btn" data-bs-tab="reforge">🎲 词条锁洗重铸</button>
-            <button type="button" class="bs-tab-btn" data-bs-tab="abyss">🔮 秘法注魂 & 深渊腐化</button>
+            <button type="button" class="bs-tab-btn" data-bs-tab="abyss">🔮 秘法注魂</button>
           </div>
           <div id="bsWorkbenchBody"></div>
         </div>
@@ -3511,7 +3511,7 @@
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
           <div style="min-width:0;flex:1;">
             <div style="font-size:11.5px;font-weight:800;color:var(--gold-hi)" id="pdForgeSlotTitle">⚒️ 装备打造、淬炼强化与词条锁洗已整合至【铁匠铺工坊】</div>
-            <div class="pd-forge-hint" id="pdForgeMilestoneHint" style="margin-top:3px;border:none;padding:0;background:transparent;">💡 部位专属副属性分工（爆伤/破甲/异常效能/触发率/极速）+ 首领固有机制 + 秘法注魂 & 深渊腐化。</div>
+            <div class="pd-forge-hint" id="pdForgeMilestoneHint" style="margin-top:3px;border:none;padding:0;background:transparent;">💡 部位专属副属性分工（爆伤/破甲/异常效能/触发率/极速）+ 首领固有机制 + 秘法注魂。</div>
           </div>
           <button class="q-btn q-btn-gold" id="btnJumpBlacksmith" style="flex-shrink:0;">⚒️ 前往铁匠铺工坊</button>
         </div>
@@ -3567,14 +3567,14 @@
 
 <script src="dd_rpg/dd_regions.js"></script>
 <script src="dd_rpg/dd_reactions.js"></script>
-<script src="dd_rpg/dd_heroes_db.js"></script>
+<script src="dd_rpg/dd_heroes_db.js?v=20261210_b2r1"></script>
 <script src="dd_rpg/dd_equip_svg.js"></script>
 <script src="dd_rpg/dd_equipment_db.js"></script>
-<script src="dd_rpg/dd_skill_evolution.js"></script>
+<script src="dd_rpg/dd_skill_evolution.js?v=20261210_b2r1"></script>
 <script src="dd_rpg/dd_dd_systems.js"></script>
 <script src="dd_rpg/dd_monsters_db.js"></script>
-<script src="dd_rpg/dd_combat_engine.js?v=20261210_arch1"></script>
-<script src="dd_rpg/dd_event_bus.js?v=20261210_arch1"></script><script src="dd_rpg/dd_chibi_svg.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_feedback_reporter.js?v=20261209_w16r1" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=20261209_w12rt" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=20261210_p0mt1" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=20261209_w15r1" defer></script><script src="dd_rpg/dd_save_guard.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_audio_sfx.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=20261210_p0mt1"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=20261210_arch2" defer></script>
+<script src="dd_rpg/dd_combat_engine.js?v=20261210_b2r1"></script>
+<script src="dd_rpg/dd_event_bus.js?v=20261210_arch1"></script><script src="dd_rpg/dd_chibi_svg.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_feedback_reporter.js?v=20261209_w16r1" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=20261209_w12rt" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=20261210_b1r1" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=20261210_b3r1" defer></script><script src="dd_rpg/dd_save_guard.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_audio_sfx.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=20261210_p0mt1"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=20261210_b3r1" defer></script>
 <script>
 (function () {
   const SAVE_KEY = 'overload_dd_rpg_save_v1';
@@ -4338,7 +4338,7 @@
       forge: ['⚒️ 定向锻造 & 职业圣物', '⚒️ Forge & Class Relics'],
       enhance: ['🔨 淬炼强化 (+0→+5)', '🔨 Enhance (+0→+5)'],
       reforge: ['🎲 词条锁洗重铸', '🎲 Locked Reforge'],
-      abyss: ['🔮 秘法注魂 & 深渊腐化', '🔮 Set Infuse & Corrupt'],
+      abyss: ['🔮 秘法注魂', '🔮 Set Infuse'],
     };
     document.querySelectorAll('#bsWorkbenchTabs [data-bs-tab]').forEach(btn => {
       const pair = bsTabLabels[btn.dataset.bsTab];
@@ -5604,11 +5604,7 @@
           </div>
           <button class="q-btn q-btn-gold" style="padding:5px 9px;font-size:11px;" data-guild-up="${h.uid}" ${(maxed || G.gold < cost) ? 'disabled' : ''}>${h.skillLv >= 5 ? '✅满级' : (maxed ? `🔒公会Lv.${h.skillLv+1}` : `⬆️阶位(${cost}🪙)`)}</button>
         </div>
-        <div class="guild-evo-banner">
-          ${spec
-            ? `<b>当前流派：【${escapeHtml(spec.zh)}】</b>（${escapeHtml(evoKit && evoKit.kitSummary ? evoKit.kitSummary : '全5技能已结构重构')}）<br>✨ <b>流派被动【${escapeHtml(passive ? passive.zh : '')}】</b>：${escapeHtml(passive ? passive.desc : '')}`
-            : `<b>📜 冒险者工会 · 技能熟练度二阶流派进阶</b><br>在战斗中频繁施放任意核心技能累积熟练度，达成条件后在此学习进阶：<b>一阶（5分支全套重构）→ 二阶（5×5=25种整组技能结构蜕变+专属被动）</b>。`}
-        </div>
+        ${spec ? `<div class="guild-evo-banner"><b>当前流派：【${escapeHtml(spec.zh)}】</b>（${escapeHtml(evoKit && evoKit.kitSummary ? evoKit.kitSummary : '全5技能已结构重构')}）<br>✨ <b>流派被动【${escapeHtml(passive ? passive.zh : '')}】</b>：${escapeHtml(passive ? passive.desc : '')}</div>` : ''}
         <div class="guild-sk-list">
           ${evos.map(ev => {
             const pSpec = ev.previewSpec;
@@ -5627,7 +5623,7 @@
                 <button class="q-btn ${canLearn ? 'q-btn-mint' : ''}" style="padding:3px 8px;font-size:10.5px;" data-guild-evo="${h.uid}:${ev.idx}:${ev.nextStage}" ${canLearn ? '' : 'disabled'}>${btnTxt}</button>
               </div>
               <div style="font-size:10.5px;color:#c7bee6;">${ev.nextStage > 0 && pSpec ? `→ 进阶为【<b style="color:${pSpec.color || '#fde047'}">${escapeHtml(pSpec.zh)}</b>】· 被动「${escapeHtml(pSpec.passive.zh)}」(${escapeHtml(pSpec.passive.desc)})` : '已掌握终极流派，全5技能结构彻底蜕变'}</div>
-              ${ev.nextStage > 0 && ev.kitPreview && ev.kitPreview.items && ev.kitPreview.items.length ? `<div class="guild-kit-diff"><div style="color:#fde68a;font-weight:800;">🔄 ${escapeHtml(ev.kitPreview.summaryText)}</div>${ev.kitPreview.items.filter(it => it.changes && it.changes.length).slice(0, 4).map(it => `<div class="guild-kit-diff-item"><span style="color:#a5f3fc;">• ${escapeHtml(it.baseName)}</span><span>→ ${escapeHtml(it.changes.join(' · '))}</span></div>`).join('')}</div>` : ''}
+              ${ev.nextStage > 0 && ev.kitPreview && ev.kitPreview.items && ev.kitPreview.items.length ? `<details class="guild-kit-diff"><summary style="color:#fde68a;font-weight:800;cursor:pointer;">🔄 ${escapeHtml(ev.kitPreview.summaryText)}（点击展开5技重构）</summary>${ev.kitPreview.items.filter(it => it.changes && it.changes.length).slice(0, 5).map(it => `<div class="guild-kit-diff-item"><span style="color:#a5f3fc;">• ${escapeHtml(it.baseName)}</span><span>→ ${escapeHtml(it.changes.join(' · '))}</span></div>`).join('')}</details>` : ''}
               <div class="pd-sk-bar"><i style="width:${ev.pct}%"></i></div>
             </div>`;
           }).join('')}
@@ -5817,7 +5813,7 @@
       <div style="margin-bottom:10px;padding:8px 10px;border-radius:10px;background:rgba(16,10,30,0.85);border:1px solid #593e86;">
         <div style="font-size:11.5px;font-weight:900;color:#ffe082;margin-bottom:6px;">⚡ 当前激活状态（共 ${activeStatuses.length} 项）</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          ${activeStatuses.map(s => `<span class="detail-pill" style="display:inline-flex;align-items:center;gap:4px;"><img src="${resolveVfxPath(s.vfx)}" style="width:16px;height:16px;object-fit:contain;">${isEn() ? s.en : s.zh}${s.cnt > 0 ? ' · ' + s.cnt : ''}</span>`).join('')}
+          ${activeStatuses.map(s => `<span class="detail-pill" style="display:inline-flex;align-items:center;gap:4px;">${s.icon ? `<span>${s.icon}</span>` : `<img src="${resolveVfxPath(s.vfx)}" style="width:16px;height:16px;object-fit:contain;">`}${isEn() ? s.en : s.zh}${s.cnt > 0 ? ' · ' + s.cnt : ''}${(isEn() ? s.descEn : s.descZh) ? '（' + (isEn() ? s.descEn : s.descZh) + '）' : ''}</span>`).join('')}
         </div>
       </div>` : '';
     let modalTraitsHtml = '';
@@ -6564,7 +6560,7 @@
       const enhOreBase = selEnh >= 2 ? (selEnh - 1) * 4 : 0;
       const enhOreNeed = enhOreBase + (matCnt === 0 ? 8 : 0);
       if (!selIt || !selIt.isCrafted) {
-        bodyEl.innerHTML = `<div style="padding:14px;color:#c7bee6;font-size:12px;">💡 当前【${selSlotObj.zh}】${selIt ? `穿戴的「${escapeHtml(selIt.name)}」为怪物掉落装备（可在「秘法注魂 & 深渊腐化」中赋魂或腐化）` : '为空槽位'}。请先选择已穿戴的<b>城镇打造装备</b>进行 +1→+5 淬炼强化。</div>`;
+        bodyEl.innerHTML = `<div style="padding:14px;color:#c7bee6;font-size:12px;">💡 当前【${selSlotObj.zh}】${selIt ? `穿戴的「${escapeHtml(selIt.name)}」为怪物掉落装备（可在「秘法注魂」中注入套装灵魂）` : '为空槽位'}。请先选择已穿戴的<b>城镇打造装备</b>进行 +1→+5 淬炼强化。</div>`;
       } else {
         const canEnh = selEnh < maxEnh && G.gold >= enhGold && (G.forgeOre || 0) >= enhOreNeed;
         const ms3 = getEnhanceMilestoneDesc(selIt.slot, 3);
@@ -6631,31 +6627,17 @@
       const corrList = (typeof DD_ABYSSAL_CORRUPTIONS !== 'undefined')
         ? (selIt ? DD_ABYSSAL_CORRUPTIONS.filter(c => c.slots.includes(selIt.slot)) : DD_ABYSSAL_CORRUPTIONS)
         : [];
-      const corrOpts = corrList.length
-        ? corrList.map(c => `<option value="${c.id}">${c.icon} ${c.zh} — ${c.desc}</option>`).join('')
-        : '<option value="">（当前部位不支持深渊腐化，请选择帽子/武器/饰品）</option>';
       const canInfuse = Boolean(selIt && !selIt.isCrafted && (selIt.rarity === 'mythic' || selIt.rarity === 'legendary') && typeof infuseSetOnDrop === 'function' && G.gold >= 280 && (G.forgeOre || 0) >= 12 && (G.heirlooms || 0) >= 2);
-      const canCorrupt = Boolean(selIt && !selIt.corruptionId && corrList.length > 0 && typeof corruptEquipment === 'function' && G.gold >= 380 && (G.forgeOre || 0) >= 15 && (G.heirlooms || 0) >= 3);
       bodyEl.innerHTML = `
         <div style="font-size:12.5px;font-weight:900;color:#a5f3fc;margin-bottom:6px;">🔮 秘法注魂（仅限传说/神话怪物掉落 · 每位英雄最多生效 2 件）</div>
         <div style="font-size:11px;color:#c7bee6;margin-bottom:8px;">为带【首领固有机制】的掉落装备注入区域套装灵魂，使其参与 2/4/6 件套装凑数，打破打造与掉落的割裂。</div>
         ${selIt && selIt.implicitZh ? `<div class="eq-implicit-line" style="margin-bottom:8px;"><b>👑 当前固有机制·${escapeHtml(selIt.implicitZh)}</b>：${escapeHtml(selIt.implicitDesc || '')}</div>` : ''}
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+        ${selIt && selIt.corruptionZh ? `<div class="eq-corrupt-line" style="margin-bottom:8px;"><b>🕯️ 遗留词条·${escapeHtml(selIt.corruptionZh)}</b>：${escapeHtml(selIt.corruptionDesc || '')}</div>` : ''}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <select id="bsInfuseSetSelect" class="q-select" style="flex:1;min-width:180px;">${setsOpts}</select>
           <button class="q-btn q-btn-mint" id="btnBsInfuseSet" ${canInfuse ? '' : 'disabled'}>
             ${!selIt ? '请先穿戴装备' : (selIt.isCrafted ? '镇锻装自带套装' : ((selIt.rarity !== 'mythic' && selIt.rarity !== 'legendary') ? '仅限传说/神话掉落' : '🔮 注入套装灵魂 (280🪙+12⚒️+2🏺)'))}
           </button>
-        </div>
-        <div style="padding:10px 12px;border-radius:11px;background:rgba(88,28,135,0.28);border:1.5px solid rgba(217,70,239,0.55);">
-          <div style="font-size:12.5px;font-weight:900;color:#f5d0fe;margin-bottom:4px;">☠️ 深渊腐化（双刃剑终局词条 · 不可逆 · 每件限 1 次）</div>
-          <div style="font-size:11px;color:#e9d5ff;margin-bottom:8px;">在强大收益与致命代价之间做出抉择，适合冲击老兵/冠军/极暗高难的极限构筑。</div>
-          ${selIt && selIt.corruptionZh ? `<div class="eq-corrupt-line" style="margin-bottom:8px;"><b>☠️ 已腐化·${escapeHtml(selIt.corruptionZh)}</b>：${escapeHtml(selIt.corruptionDesc || '')}</div>` : ''}
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <select id="bsCorruptSelect" class="q-select" style="flex:1;min-width:200px;">${corrOpts}</select>
-            <button class="q-btn q-btn-coral" id="btnBsCorrupt" ${canCorrupt ? '' : 'disabled'}>
-              ${!selIt ? '请先穿戴装备' : (selIt.corruptionId ? '✅ 已深渊腐化' : '☠️ 施行腐化 (380🪙+15⚒️+3🏺)')}
-            </button>
-          </div>
         </div>`;
       const bInf = document.getElementById('btnBsInfuseSet');
       if (bInf) bInf.onclick = () => {
@@ -6671,22 +6653,6 @@
         if (_ci === -1) G.craftedItems.push(targetIt); else G.craftedItems[_ci] = targetIt;
         persist(); updateHamletHud(); renderBlacksmith();
         showBanner(`🔮 秘法注魂成功！【${targetIt.name}】已注入【${targetIt.infusedSetZh}】套装灵魂！`);
-      };
-      const bCor = document.getElementById('btnBsCorrupt');
-      if (bCor) bCor.onclick = () => {
-        const cId = document.getElementById('bsCorruptSelect')?.value;
-        if (!selIt || !cId || G.gold < 380 || (G.forgeOre || 0) < 15 || (G.heirlooms || 0) < 3) return;
-        const res = corruptEquipment(selIt, { corruptionId: cId });
-        if (!res || res.error) { showBanner((res && res.error) || '❌ 腐化失败', true); return; }
-        const targetIt = res.item || selIt;
-        if (targetIt.id !== selIt.id) hero.equipment[selSlotId] = targetIt.id;
-        G.gold -= 380; G.forgeOre -= 15; G.heirlooms -= 3;
-        if (!Array.isArray(G.craftedItems)) G.craftedItems = [];
-        const _ci = G.craftedItems.findIndex(x => x && x.id === targetIt.id);
-        if (_ci === -1) G.craftedItems.push(targetIt); else G.craftedItems[_ci] = targetIt;
-        clampHeroHp(hero);
-        persist(); updateHamletHud(); renderBlacksmith();
-        showBanner(`☠️ 深渊腐化完成！【${targetIt.name}】觉醒双刃词条「${targetIt.corruptionZh}」！`);
       };
     }
 
@@ -6964,6 +6930,7 @@
     if (negMods.length > 0) add('debuff', negMods.length);
     if (u.cloneEcho) add('clone', 0);
     if (u.summons && u.summons.length) add('summon', u.summons.length);
+    if (window.DDCombatTooltip && DDCombatTooltip.appendTacticalStatuses) DDCombatTooltip.appendTacticalStatuses(u, list);
     list.sort((a, b) => b.prio - a.prio);
     return list;
   }
@@ -8470,7 +8437,7 @@
       const statusBadgesHtml = visibleStatuses.map(s => {
         const lbl = isEn() ? s.en : s.zh;
         const cntTag = s.cnt > 0 ? `<span class="st-cnt">${s.cnt}</span>` : '';
-        return `<span class="st-vfx-badge st-${s.tone}" title="${lbl}${s.cnt > 0 ? ' (' + s.cnt + ')' : ''}"><img src="${resolveVfxPath(s.vfx)}" alt="${lbl}">${cntTag}</span>`;
+        const ic = s.icon ? `<span class="st-emoji-ic">${s.icon}</span>` : `<img src="${resolveVfxPath(s.vfx)}" alt="${lbl}">`; const ds = isEn() ? (s.descEn || '') : (s.descZh || ''); return `<span class="st-vfx-badge st-${s.tone}" data-st-label="${lbl}${s.cnt > 0 ? ' (' + s.cnt + ')' : ''}" data-st-desc="${ds}" title="${lbl}${ds ? '：' + ds : ''}">${ic}${cntTag}</span>`;
       }).join('') + (overflowCount > 0 ? `<span class="st-vfx-more" title="${activeStatuses.slice(4).map(s => isEn() ? s.en : s.zh).join(' / ')}">+${overflowCount}</span>` : '');
 
       return `

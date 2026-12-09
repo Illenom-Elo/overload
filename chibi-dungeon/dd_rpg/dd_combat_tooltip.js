@@ -77,6 +77,10 @@
       '.dd-unit.targetable{filter:drop-shadow(0 0 10px rgba(248,113,113,0.72));}' +
       '.dd-unit.ally-targetable{filter:drop-shadow(0 0 10px rgba(74,222,128,0.72));}' +
       '.dd-skill-btn.selected{box-shadow:0 0 0 2px #fde047,0 4px 12px rgba(250,204,21,0.38)!important;}';
+    style.textContent += '.st-vfx-badge .st-emoji-ic{font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;}' +
+    '#ddStatusHoverPop{position:fixed;z-index:9999;pointer-events:none;opacity:0;transform:translateY(3px);transition:opacity .12s ease,transform .12s ease;max-width:215px;padding:6px 9px;border-radius:8px;background:rgba(16,12,28,0.96);border:1px solid #d4af37;color:#fff4d6;font-size:11.5px;line-height:1.35;box-shadow:0 6px 18px rgba(0,0,0,0.55);}' +
+    '#ddStatusHoverPop.visible{opacity:1;transform:translateY(0);}' +
+    '#ddStatusHoverPop .dd-stp-desc{color:#d8ccf0;font-size:11px;margin-top:2px;}';
     document.head.appendChild(style);
   }
 
@@ -205,6 +209,18 @@
       });
     }
 
+    var _cdSt = [];
+    if (sk.cooldown > 0) _cdSt.push(en ? ('⏳ CD ' + sk.cooldown) : ('⏳ 冷却 ' + sk.cooldown + ' 回合'));
+    var _efs = Array.isArray(sk.effects) ? sk.effects : [];
+    var _stMap = en
+      ? { vulnerable: '🎯 Vulnerable', thorns: '🌵 Thorns', blind: '🙈 Blind', grievous: '💔 Grievous', haste: '⚡ Haste', slow: '🐌 Slow', block: '🛡️ Block' }
+      : { vulnerable: '🎯 易伤', thorns: '🌵 荆棘', blind: '🙈 致盲', grievous: '💔 重伤', haste: '⚡ 迅捷', slow: '🐌 缓速', block: '🛡️ 格挡' };
+    for (var ei = 0; ei < _efs.length; ei++) {
+      var et = _efs[ei] && _efs[ei].type;
+      if (et && _stMap[et] && _cdSt.indexOf(_stMap[et]) === -1) _cdSt.push(_stMap[et]);
+    }
+    if (_cdSt.length) chips.push({ cls: 'elem', text: _cdSt.join(' · ') });
+
     return chips;
   }
 
@@ -241,6 +257,64 @@
     strip.classList.add('visible');
   }
 
+
+  var TACTICAL_STATUS_HUD = Object.freeze({
+    vulnerable: { key: 'vulnerable', icon: '🎯', vfx: 'vfx_status_debuff', zh: '易伤', en: 'Vulnerable', descZh: '受到的直接伤害 +25%', descEn: '+25% direct damage taken', mode: 'crest', tone: 'neg', prio: 79 },
+    thorns:     { key: 'thorns',     icon: '🌵', vfx: 'vfx_status_riposte', zh: '荆棘', en: 'Thorns',     descZh: '受击时反弹 25% 直接伤害', descEn: 'Reflects 25% direct damage', mode: 'shield', tone: 'pos', prio: 77 },
+    blind:      { key: 'blind',      icon: '🙈', vfx: 'vfx_status_debuff', zh: '致盲', en: 'Blind',      descZh: '攻击精准 -25', descEn: '-25 Accuracy on attacks', mode: 'crest', tone: 'ctrl', prio: 76 },
+    grievous:   { key: 'grievous',   icon: '💔', vfx: 'vfx_status_bleed',  zh: '重伤', en: 'Grievous',   descZh: '受到的治疗量 -45%', descEn: '-45% healing received', mode: 'ring', tone: 'neg', prio: 75 },
+    block:      { key: 'block',      icon: '🛡️', vfx: 'vfx_guard',         zh: '格挡', en: 'Block',      descZh: '消耗 1 层抵消 45% 直接伤害', descEn: 'Consumes 1 stack to cut direct dmg by 45%', mode: 'shield', tone: 'pos', prio: 81 },
+    haste:      { key: 'haste',      icon: '⚡', vfx: 'vfx_status_buff',   zh: '迅捷', en: 'Haste',      descZh: '速度 +4', descEn: '+4 Speed', mode: 'crest', tone: 'pos', prio: 64 },
+    slow:       { key: 'slow',       icon: '🐌', vfx: 'vfx_status_debuff', zh: '缓速', en: 'Slow',       descZh: '速度 -3', descEn: '-3 Speed', mode: 'crest', tone: 'ctrl', prio: 63 }
+  });
+
+  function appendTacticalStatuses(u, list) {
+    if (!u || !Array.isArray(list)) return list;
+    var keys = ['block', 'vulnerable', 'thorns', 'blind', 'grievous', 'haste', 'slow'];
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var cnt = u[k] || 0;
+      if (cnt > 0) {
+        var meta = TACTICAL_STATUS_HUD[k];
+        if (meta && !list.some(function (x) { return x.key === k; })) {
+          list.push(Object.assign({ cnt: cnt }, meta));
+        }
+      }
+    }
+    return list;
+  }
+
+  var _stPopEl = null;
+  function ensureStatusPopover() {
+    if (_stPopEl && document.body.contains(_stPopEl)) return _stPopEl;
+    _stPopEl = document.getElementById('ddStatusHoverPop');
+    if (!_stPopEl) {
+      _stPopEl = document.createElement('div');
+      _stPopEl.id = 'ddStatusHoverPop';
+      document.body.appendChild(_stPopEl);
+    }
+    return _stPopEl;
+  }
+
+  function showStatusPopover(badgeEl) {
+    if (!badgeEl) return;
+    var lbl = badgeEl.getAttribute('data-st-label') || badgeEl.getAttribute('title') || '';
+    var desc = badgeEl.getAttribute('data-st-desc') || '';
+    if (!lbl && !desc) return;
+    var pop = ensureStatusPopover();
+    pop.innerHTML = '<b>' + lbl + '</b>' + (desc ? '<div class="dd-stp-desc">' + desc + '</div>' : '');
+    pop.classList.add('visible');
+    var rect = badgeEl.getBoundingClientRect();
+    var left = Math.max(8, Math.min(window.innerWidth - 220, rect.left + rect.width / 2 - 96));
+    var top = Math.max(8, rect.top - pop.offsetHeight - 8);
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+  }
+
+  function hideStatusPopover() {
+    if (_stPopEl) _stPopEl.classList.remove('visible');
+  }
+
   function init() {
     if (global.__ddCombatTooltipInit) return;
     global.__ddCombatTooltipInit = true;
@@ -253,6 +327,11 @@
       document.addEventListener('mouseover', handleSkillTarget, true);
       document.addEventListener('click', handleSkillTarget, true);
       document.addEventListener('focusin', handleSkillTarget, true);
+      document.addEventListener('mouseover', function (ev) {
+        var b = ev && ev.target && ev.target.closest ? ev.target.closest('.st-vfx-badge[data-st-label]') : null;
+        if (b) showStatusPopover(b); else hideStatusPopover();
+      }, true);
+      document.addEventListener('scroll', hideStatusPopover, true);
 
       // Keyboard 1-5 skill focus/select ergonomics when in Dungeon view
       document.addEventListener('keydown', function (ev) {
@@ -283,7 +362,9 @@
     ELEM_LABELS_ZH: ELEM_LABELS_ZH,
     ELEM_LABELS_EN: ELEM_LABELS_EN,
     computeSkillFormula: computeSkillFormula,
-    renderForSkill: renderForSkill
+    renderForSkill: renderForSkill,
+    TACTICAL_STATUS_HUD: TACTICAL_STATUS_HUD,
+    appendTacticalStatuses: appendTacticalStatuses
   };
 
   if (document.readyState === 'loading') {

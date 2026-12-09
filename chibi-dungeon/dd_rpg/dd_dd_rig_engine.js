@@ -372,11 +372,70 @@
     } catch (_) { return null; }
   }
 
-  function spawnKeyPoseOverlay(unitEl, poseAssetUrl) {
-    // Disabled off-model key-pose replacement: keep original 4K chibi hero & monster art intact
-    // (Spotlight focus, camera lunge/recoil, and comic impact bursts remain active without face-swapping)
-    if (unitEl) restoreUnitBaseOpacity(unitEl);
+  // Explicit visual-verified whitelist: ONLY these verified chibi action poses swap over 4K sprites (0 face-swap on other 12 heroes)
+  var VERIFIED_CHIBI_POSES = Object.freeze({
+    minimax_conch: RIG_ASSETS.pose_minimax_conch_cast,
+    gpt_dragon: RIG_ASSETS.pose_gpt_dragon_attack,
+    mistral_baguette: RIG_ASSETS.pose_mistral_baguette_clash,
+    sd_seed: RIG_ASSETS.pose_sd_seed_clash,
+    claude_flame: RIG_ASSETS.pose_claude_flame_clash,
+    gemini_cat: RIG_ASSETS.pose_gemini_cat_clash,
+    ds_whale: RIG_ASSETS.pose_ds_whale_cast,
+    glm_fox: RIG_ASSETS.pose_glm_fox_cast,
+    qwen_summon: RIG_ASSETS.pose_qwen_summon_clash
+  });
+
+  function resolveVerifiedHeroId(unitEl) {
+    if (!unitEl) return null;
+    var hid = (unitEl.getAttribute && (unitEl.getAttribute('data-rig-hero') || unitEl.getAttribute('data-hero-id'))) || '';
+    if (hid && VERIFIED_CHIBI_POSES[hid]) return hid;
+    try {
+      var img = unitEl.querySelector && unitEl.querySelector('img:not(.dd-rig-keypose-overlay)');
+      var src = img ? String(img.getAttribute('src') || img.src || '') : '';
+      var keys = Object.keys(VERIFIED_CHIBI_POSES);
+      for (var i = 0; i < keys.length; i++) {
+        if (src.indexOf(keys[i]) !== -1) return keys[i];
+      }
+    } catch (_) {}
     return null;
+  }
+
+  function spawnKeyPoseOverlay(unitEl, poseAssetUrl) {
+    if (!hasDoc || !unitEl || !poseAssetUrl) return null;
+    var hid = resolveVerifiedHeroId(unitEl);
+    if (!hid || VERIFIED_CHIBI_POSES[hid] !== poseAssetUrl) {
+      restoreUnitBaseOpacity(unitEl);
+      return null;
+    }
+    try {
+      var wrap = (unitEl.querySelector && unitEl.querySelector('.unit-sprite-wrap')) || unitEl;
+      var oldOv = wrap.querySelector && wrap.querySelector('.dd-rig-keypose-overlay');
+      if (oldOv && oldOv.remove) oldOv.remove();
+      var ov = document.createElement('img');
+      ov.className = 'dd-rig-keypose-overlay';
+      ov.alt = '';
+      ov.setAttribute('aria-hidden', 'true');
+      var baseImgs = wrap.querySelectorAll ? wrap.querySelectorAll('img:not(.dd-rig-keypose-overlay)') : [];
+      var dimBase = function () {
+        for (var i = 0; i < baseImgs.length; i++) {
+          if (baseImgs[i] && baseImgs[i].style) baseImgs[i].style.opacity = '0.02';
+        }
+      };
+      var cleanup = function () {
+        try { if (ov && ov.remove) ov.remove(); } catch (_) {}
+        restoreUnitBaseOpacity(wrap);
+      };
+      ov.onload = dimBase;
+      ov.onerror = cleanup;
+      ov.src = poseAssetUrl;
+      wrap.appendChild(ov);
+      if (ov.complete && ov.naturalWidth > 0) dimBase();
+      setTimeout(cleanup, Math.max(180, Math.round(540 / getAnimSpeed())));
+      return ov;
+    } catch (_) {
+      restoreUnitBaseOpacity(unitEl);
+      return null;
+    }
   }
 
   function triggerResolveSpotlight(unitEl, isVirtue) {
@@ -602,6 +661,7 @@
 
   var api = {
     RIG_ASSETS: RIG_ASSETS,
+    VERIFIED_CHIBI_POSES: VERIFIED_CHIBI_POSES,
     HERO_ARCHETYPES: HERO_ARCHETYPES,
     HERO_RIG_MAP: HERO_RIG_MAP,
     MONSTER_ARCHETYPES: MONSTER_ARCHETYPES,

@@ -160,7 +160,7 @@
       tradeoffMods: {},
     },
     sniper_pierce: {
-      loopZh: '【弱点锁定】后排(3-4位)暴伤+25%；暴击标记目标冷却-1并追加18%真伤',
+      loopZh: '【弱点锁定】攻击带标记/易伤目标暴伤+25%并附加2回合易伤，暴击额外穿透护甲',
       tradeoffZh: '代价：被拉至前排1位时闪避-10',
       tradeoffMods: {},
     },
@@ -175,7 +175,7 @@
       tradeoffMods: { spd: -1 },
     },
     medic_sanctuary: {
-      loopZh: '【圣泉溢流】治疗附加+10%护甲与净化1异常，并使自身其他技能冷却-1',
+      loopZh: '【圣泉溢流】治疗同时为目标叠加1层格挡盾并净化1个异常，过量治疗转为减压',
       tradeoffZh: '代价：输出技基础伤害-10%',
       tradeoffMods: {},
     },
@@ -742,7 +742,8 @@
         evoChanges.push(`冷却:${origCd}→${cloned.cooldown || 0}`);
       }
       if (cloned.element && cloned.element !== origElem) {
-        evoChanges.push(`元素:${cloned.element}`);
+        const _ELEM_ZH = { burn: '灼烧', fire: '灼烧', sunder: '破甲', curse: '诅咒', bleed: '流血', void: '虚空', blight: '剧毒', poison: '剧毒', shock: '感电', thunder: '感电', freeze: '冰冻', ice: '冰冻' };
+        evoChanges.push(`元素:${_ELEM_ZH[cloned.element] || cloned.element}`);
       }
       if (addedEffLabels.length) {
         const uniq = Array.from(new Set(addedEffLabels)).slice(0, 3);
