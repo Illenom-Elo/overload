@@ -2508,7 +2508,7 @@
   @keyframes chibi4kRushRig {
     0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
     18%  { transform: translate(-8px, 6px) rotate(-8deg) scaleX(1.06) scaleY(0.91); }
-    46%  { transform: translate(18px, -20px) rotate(10deg) scale(1.05); }
+    46%  { transform: translate(20px, -22px) rotate(11deg) scaleX(0.95) scaleY(1.08); filter: drop-shadow(0 0 12px var(--hero-glow, #fde047)); }
     64%  { transform: translate(12px, 2px) rotate(6deg) scaleX(1.03) scaleY(0.96); }
     100% { transform: translate(0, 0) rotate(0deg) scale(1); }
   }
@@ -2542,7 +2542,7 @@
   }
   @keyframes chibi4kCastRig {
     0%, 100% { transform: translateY(0) scale(1); }
-    40%      { transform: translateY(-14px) scale(1.05); }
+    40%      { transform: translateY(-16px) scaleX(0.96) scaleY(1.07); filter: drop-shadow(0 0 14px var(--hero-glow, #fde047)); }
     72%      { transform: translateY(-6px) scale(1.02); }
   }
 
@@ -2556,7 +2556,7 @@
   }
   @keyframes chibi4kRangedRig {
     0%   { transform: translate(0, 0) rotate(0deg); }
-    24%  { transform: translate(10px, -2px) rotate(5deg); }
+    24%  { transform: translate(11px, -3px) rotate(6deg) scaleX(1.05) scaleY(0.96); filter: drop-shadow(0 0 10px var(--hero-slash, #fde047)); }
     45%  { transform: translate(-12px, 2px) rotate(-6deg); }
     100% { transform: translate(0, 0) rotate(0deg); }
   }
@@ -2571,7 +2571,7 @@
   }
   @keyframes chibi4kGuardRig {
     0%, 100% { transform: translate(0, 0) scale(1); }
-    35%, 70% { transform: translate(-5px, 4px) scaleX(1.05) scaleY(0.94); }
+    35%, 70% { transform: translate(-6px, 5px) scaleX(1.07) scaleY(0.92); filter: drop-shadow(0 0 12px var(--hero-ring, #7dd3fc)); }
   }
 
   /* === 10-ACTION SKILL-CALIBRATED Q-CHIBI ANIMATION VOCABULARY === */
@@ -2587,7 +2587,7 @@
     0%   { transform: translate(0, 0) rotate(0deg); }
     16%  { transform: translate(16px, -6px) rotate(8deg) scale(1.04); }
     32%  { transform: translate(4px, 2px) rotate(-5deg) scale(0.98); }
-    48%  { transform: translate(22px, -10px) rotate(11deg) scale(1.06); }
+    48%  { transform: translate(24px, -12px) rotate(12deg) scaleX(0.96) scaleY(1.08); filter: drop-shadow(0 0 14px var(--hero-slash, #fde047)); }
     64%  { transform: translate(8px, 1px) rotate(-4deg); }
     80%  { transform: translate(20px, -6px) rotate(9deg) scale(1.04); }
     100% { transform: translate(0, 0) rotate(0deg) scale(1); }
@@ -2605,7 +2605,7 @@
     0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
     20%  { transform: translate(-10px, 8px) rotate(-11deg) scale(1.06, 0.88); }
     45%  { transform: translate(14px, -30px) rotate(-6deg) scale(1.10); }
-    62%  { transform: translate(26px, 4px) rotate(16deg) scale(1.08, 0.92); }
+    62%  { transform: translate(28px, 4px) rotate(17deg) scale(1.10, 0.90); filter: drop-shadow(0 0 16px var(--hero-glow, #fde047)); }
     100% { transform: translate(0, 0) rotate(0deg) scale(1); }
   }
 
@@ -4492,7 +4492,7 @@
     if (leveled.length) showBanner(isEn() ? `🌟 Resolve Level Up! ${leveled.join(', ')}!` : `🌟 决心等级提升！${leveled.join('、')}！`);
   }
 
-  let anyMigrated = false;
+  let anyMigrated = Boolean(window.DDChibiSvg && DDChibiSvg.migrateSavedAssetPaths && DDChibiSvg.migrateSavedAssetPaths(G));
   if (typeof G.forgeOre !== 'number') { G.forgeOre = 36; anyMigrated = true; }
   if (typeof G.heirlooms !== 'number') { G.heirlooms = 14; anyMigrated = true; }
   if (typeof G.bossRelics !== 'number') { G.bossRelics = 0; anyMigrated = true; }
@@ -7004,7 +7004,7 @@
     const div = document.createElement('div');
     div.className = `float-callout ${cls}`;
     div.dataset.forUid = String(unitUid);
-    div.textContent = text;
+    div.textContent = text; const _pup = !isEnemy && el.querySelector('.chibi4k-puppet'); const _cSig = _pup && HERO_SIGNATURE_VFX[_pup.dataset.heroId]; if (_cSig && _cSig.colors) { div.style.borderColor = _cSig.colors[0]; div.style.boxShadow = `0 0 12px ${_cSig.colors[0]}66`; }
     const ox = existing > 0 ? (existing % 2 === 1 ? 14 : -14) : 0, oy = existing > 0 ? (-existing * 22) : 0;
     if (useLayer) {
       const cx = Math.min(Math.max(52, Math.round(uRect.left - vRect.left + uRect.width * 0.5)), Math.max(52, Math.round(vRect.width - 52)));
@@ -7369,7 +7369,7 @@
       if (!isStatus && (isBig || isCritOv || vfxName === 'vfx_reaction')) {
         const ring = document.createElement('div');
         const rSz = Math.round(sz * 0.72);
-        ring.className = 'vfx-impact-ring' + (vfxName === 'vfx_reaction' ? ' rx-hit' : (fromEnemy ? ' enemy-hit' : ''));
+        ring.className = 'vfx-impact-ring' + (vfxName === 'vfx_reaction' ? ' rx-hit' : (fromEnemy ? ' enemy-hit' : '')); const _hSig = Object.values(HERO_SIGNATURE_VFX).find(x => x.vfx === vfxName); if (_hSig && _hSig.colors) { ring.style.borderColor = _hSig.colors[0]; ring.style.boxShadow = `0 0 18px ${_hSig.colors[0]}`; }
         ring.style.left = `${cx}px`;
         ring.style.top = `${cy}px`;
         ring.style.width = `${rSz}px`;
@@ -9451,7 +9451,7 @@
     parsed.craftedItems.forEach(c => { if (typeof c.name === 'string') c.name = c.name.slice(0, 48); });
     parsed.roster.forEach(h => {
       if (typeof h.zh_name === 'string') h.zh_name = h.zh_name.slice(0, 32);
-      if (typeof h.sprite === 'string' && !/^assets\/[a-zA-Z0-9_\-/.]+\.(png|jpg|jpeg|webp|svg)$/i.test(h.sprite)) h.sprite = '';
+      if (typeof h.sprite === 'string' && !/^(?:\.\.\/)?assets\/[a-zA-Z0-9_\-/.]+\.(png|jpg|jpeg|webp|svg)$/i.test(h.sprite)) h.sprite = '';
     });
     if (!parsed.bonds || typeof parsed.bonds !== 'object') parsed.bonds = {};
     if (!Array.isArray(parsed.restingUids)) parsed.restingUids = [];
@@ -9463,7 +9463,7 @@
       if (typeof g.classZh === 'string') g.classZh = g.classZh.slice(0, 24);
       if (typeof g.regionZh === 'string') g.regionZh = g.regionZh.slice(0, 32);
       if (typeof g.cause === 'string') g.cause = g.cause.slice(0, 64);
-      if (typeof g.sprite === 'string' && !/^assets\/[a-zA-Z0-9_\-/.]+\.(png|jpg|jpeg|webp|svg)$/i.test(g.sprite)) g.sprite = '';
+      if (typeof g.sprite === 'string' && !/^(?:\.\.\/)?assets\/[a-zA-Z0-9_\-/.]+\.(png|jpg|jpeg|webp|svg)$/i.test(g.sprite)) g.sprite = '';
     });
     if (parsed.pendingResurrection && typeof parsed.pendingResurrection === 'object') {
       const _cands = Array.isArray(parsed.pendingResurrection.candidates) ? parsed.pendingResurrection.candidates : (Array.isArray(parsed.pendingResurrection) ? parsed.pendingResurrection : []);
@@ -9471,14 +9471,14 @@
         if (typeof g.zh_name === 'string') g.zh_name = g.zh_name.slice(0, 32);
         if (typeof g.classZh === 'string') g.classZh = g.classZh.slice(0, 24);
         if (typeof g.cause === 'string') g.cause = g.cause.slice(0, 64);
-        if (typeof g.sprite === 'string' && !/^assets\/[a-zA-Z0-9_\-/.]+\.(png|jpg|jpeg|webp|svg)$/i.test(g.sprite)) g.sprite = '';
+        if (typeof g.sprite === 'string' && !/^(?:\.\.\/)?assets\/[a-zA-Z0-9_\-/.]+\.(png|jpg|jpeg|webp|svg)$/i.test(g.sprite)) g.sprite = '';
         return g;
       });
       parsed.pendingResurrection = _cleanCands.length ? { week: Number(parsed.pendingResurrection.week) || Number(parsed.week) || 1, candidates: _cleanCands } : null;
     } else {
       parsed.pendingResurrection = null;
     }
-    if (typeof registerCraftedItems === 'function') registerCraftedItems(parsed.craftedItems || []);
+    if (window.DDChibiSvg && DDChibiSvg.migrateSavedAssetPaths) DDChibiSvg.migrateSavedAssetPaths(parsed); if (typeof registerCraftedItems === 'function') registerCraftedItems(parsed.craftedItems || []);
     parsed.roster.forEach(ensureHeroRpgFields);
     // Upgrade v1/v2/v3 -> v4 AFTER all normalization mutations so signature stays valid
     parsed._integrity = { v: 4, id: parsed.saveId, seq: parsed.saveSeq, sig: '' };
@@ -9897,7 +9897,7 @@
   }
 
   document.addEventListener('error', (e) => {
-    const t = e && e.target;
+    const t = e && e.target; if (t && t.tagName === 'IMG' && !t.dataset.assetRetried && /^assets\//.test(t.getAttribute('src') || '')) { t.dataset.assetRetried = '1'; t.src = '../' + t.getAttribute('src'); return; }
     if (t && t.tagName === 'IMG' && !t.dataset.fallbackApplied) {
       t.dataset.fallbackApplied = '1';
       if (t.classList.contains('vfx-img-burst') || t.classList.contains('vfx-projectile') || t.classList.contains('unit-status-aura')) {

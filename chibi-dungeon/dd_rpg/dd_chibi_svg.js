@@ -51,8 +51,29 @@
     ds_whale:         { mode: 'gown' },
   };
 
+  function normalizeAssetPath(p) {
+    return (typeof p === 'string' && /^assets\//.test(p)) ? '../' + p : p;
+  }
+
+  function migrateSavedAssetPaths(st) {
+    if (!st || typeof st !== 'object') return false;
+    let changed = false;
+    const fix = (o, k) => { if (o && typeof o[k] === 'string' && /^assets\//.test(o[k])) { o[k] = '../' + o[k]; changed = true; } };
+    const fixU = u => { fix(u, 'sprite'); fix(u, 'degradedSprite'); fix(u, 'origSprite'); };
+    (st.roster || []).forEach(fixU);
+    (st.stagecoach || []).forEach(fixU);
+    (st.graveyard || []).forEach(fixU);
+    if (st.pendingResurrection && Array.isArray(st.pendingResurrection.candidates)) st.pendingResurrection.candidates.forEach(fixU);
+    (st.craftedItems || []).forEach(c => fix(c, 'icon'));
+    if (st.exp) {
+      if (st.exp.activeCombat) { (st.exp.activeCombat.heroes || []).forEach(fixU); (st.exp.activeCombat.enemies || []).forEach(fixU); }
+      if (Array.isArray(st.exp.map)) st.exp.map.forEach(rm => { if (rm && Array.isArray(rm.enemies)) rm.enemies.forEach(fixU); });
+    }
+    return changed;
+  }
+
   function resolveHeroSprite(hero) {
-    if (hero && hero.sprite && typeof hero.sprite === 'string') return hero.sprite;
+    if (hero && hero.sprite && typeof hero.sprite === 'string') return normalizeAssetPath(hero.sprite);
     const id = (hero && (hero.id || hero.heroId)) || 'gpt_dragon';
     if (id === 'ds_whale') return '../assets/dd_heroes/4k/ds_whale_v1.webp';
     return `../assets/dd_heroes/4k/${id}.webp`;
@@ -92,21 +113,21 @@
     }
 
     return `
-<div class="unit-sprite chibi4k-puppet" data-hero-id="${escapeAttr(id)}" data-rig-mode="${prof.mode}">
+<div class="unit-sprite chibi4k-puppet" data-hero-id="${escapeAttr(id)}" data-rig-mode="${prof.mode}" style="--hero-slash:${acc.slash};--hero-glow:${acc.glow};--hero-ring:${acc.ring};">
   <div class="chibi4k-shadow"></div>
   <div class="chibi4k-rig">${rigInner}
   </div>
-  <svg class="chibi4k-fx-overlay" viewBox="0 0 200 220" aria-hidden="true">
+  <svg class="chibi4k-fx-overlay" viewBox="0 0 200 220" style="filter:drop-shadow(0 0 7px ${acc.glow});" aria-hidden="true">
     <g class="chibi-dust" opacity="0">
-      <circle cx="52" cy="196" r="6" fill="rgba(235,235,248,0.68)"/>
-      <circle cx="38" cy="201" r="4.5" fill="rgba(220,225,245,0.52)"/>
+      <circle cx="52" cy="196" r="6" fill="${acc.ring}" fill-opacity="0.62"/>
+      <circle cx="38" cy="201" r="4.5" fill="${acc.slash}" fill-opacity="0.48"/>
     </g>
     <g class="chibi-fx-layer">
       <path class="chibi-slash-arc" d="M 118 42 Q 194 106 130 176 Q 162 112 118 42 Z"
             fill="${acc.slash}" stroke="${acc.glow}" stroke-width="3" opacity="0"/>
       <g class="chibi-shield-fx" opacity="0">
         <path d="M 134 62 Q 178 112 134 166 Q 156 114 134 62 Z"
-              fill="rgba(56,189,248,0.34)" stroke="#7dd3fc" stroke-width="4" stroke-linejoin="round"/>
+              fill="${acc.glow}" fill-opacity="0.28" stroke="${acc.ring}" stroke-width="4" stroke-linejoin="round"/>
       </g>
       <g class="chibi-cast-ring" opacity="0">
         <ellipse cx="100" cy="196" rx="64" ry="15" fill="none" stroke="${acc.ring}" stroke-width="4" stroke-dasharray="10 6"/>
@@ -139,6 +160,8 @@
 
   global.DDChibiSvg = {
     renderHeroSvg,
+    normalizeAssetPath,
+    migrateSavedAssetPaths,
     HERO_ACCENTS,
     HERO_RIG_PROFILES,
   };

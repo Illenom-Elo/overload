@@ -152,6 +152,69 @@
     },
   };
 
+  // V3 Deep Branch Mechanics: Active Combat Loop + Build-Defining Trade-Off per Doctrine
+  const DOCTRINE_MECHANICS = {
+    cleave_vanguard: {
+      loopZh: '【破阵势】打前排/破甲目标暴击+10%；击杀前排全队减压-4且自身提速+3',
+      tradeoffZh: '代价：后排(3-4位)释放近战技伤害-15%',
+      tradeoffMods: {},
+    },
+    sniper_pierce: {
+      loopZh: '【弱点锁定】后排(3-4位)暴伤+25%；暴击标记目标冷却-1并追加18%真伤',
+      tradeoffZh: '代价：被拉至前排1位时闪避-10',
+      tradeoffMods: {},
+    },
+    dot_catalyst: {
+      loopZh: '【灾厄链爆】目标每有1种持续伤害受击+12%(最高+48%)；引爆异常自疗10%并减压-4',
+      tradeoffZh: '代价：基础直伤-8%（逼迫叠层引爆）',
+      tradeoffMods: {},
+    },
+    guardian_riposte: {
+      loopZh: '【逆鳞反震】每10%护甲转化为+4%技能伤；反击自疗8%、获+8%护甲并破甲攻击者',
+      tradeoffZh: '代价：基础速度-1',
+      tradeoffMods: { spd: -1 },
+    },
+    medic_sanctuary: {
+      loopZh: '【圣泉溢流】治疗附加+10%护甲与净化1异常，并使自身其他技能冷却-1',
+      tradeoffZh: '代价：输出技基础伤害-10%',
+      tradeoffMods: {},
+    },
+    assassin_shadow: {
+      loopZh: '【影袭收割】隐匿或目标≥85%血时暴击+25%/暴伤+30%；击杀立刻重入隐匿',
+      tradeoffZh: '代价：最大生命-8%',
+      tradeoffMods: { maxHpPct: -8 },
+    },
+    tempo_commander: {
+      loopZh: '【疾风号令】首回合速度+4/暴击+12%；每2次出手为最高压队友减压-5并提速+2',
+      tradeoffZh: '代价：单次基础伤害-6%',
+      tradeoffMods: {},
+    },
+    vamp_drain: {
+      loopZh: '【血契狂涌】每损10%血增伤+6%/吸血+3%；击杀流血目标回血18%并减压-6',
+      tradeoffZh: '代价：受他人治疗效果-20%',
+      tradeoffMods: {},
+    },
+    aoe_cataclysm: {
+      loopZh: '【过载蓄能】每命中1敌叠1层核能(上限4)；终结技耗尽核能每层+12%伤并扩散元素',
+      tradeoffZh: '代价：释放群攻技自身压力+3',
+      tradeoffMods: {},
+    },
+    control_disrupt: {
+      loopZh: '【失衡处决】位移或驱散敌人增益时，立刻造成12%当前生命真伤并附加2回合标记',
+      tradeoffZh: '代价：纯木桩伤害-6%',
+      tradeoffMods: {},
+    },
+  };
+
+  // V3 Stage-2 Awakening Keystones (Active Synergy Triggers)
+  const STAGE2_KEYSTONES = [
+    { idx: 0, zh: '破晓斩首', desc: '对Boss/精英暴伤+30%；击杀任意敌人全冷却-1且全队减压-5' },
+    { idx: 1, zh: '极意元素链', desc: '触发元素反应时向另一名敌人溅射15%真伤并自减压-3' },
+    { idx: 2, zh: '疾风连携', desc: '暴击时50%概率触发免费35%威力追击回响' },
+    { idx: 3, zh: '圣域不朽', desc: '每战首次血量<35%自动触发不朽壁垒(回25%血+2回合反击+15%护甲)' },
+    { idx: 4, zh: '深渊终章', desc: '对≤45%血目标额外+35%处决伤，击杀获+25%狂潮(代价:每动压力+4)' },
+  ];
+
   function resolveKitDoctrine(s1) {
     if (!s1) return 'cleave_vanguard';
     const effType = s1.addEff && s1.addEff.type;
@@ -258,7 +321,10 @@
     const s1 = list[s1Idx];
     const doctrineId = resolveKitDoctrine(s1);
     const doctrine = KIT_DOCTRINES[doctrineId] || KIT_DOCTRINES.cleave_vanguard;
+    const mech = DOCTRINE_MECHANICS[doctrineId] || DOCTRINE_MECHANICS.cleave_vanguard;
     if (s2Idx == null || !STAGE2_CATALYSTS[s2Idx]) {
+      const s1Mods = Object.assign({}, s1.passive.mods);
+      Object.entries(mech.tradeoffMods || {}).forEach(([k, v]) => { s1Mods[k] = (s1Mods[k] || 0) + v; });
       return {
         stage: 1,
         s1Idx,
@@ -271,18 +337,22 @@
         tag: s1.tag,
         doctrineId,
         doctrineZh: doctrine.zh,
-        doctrineSummary: doctrine.summary,
+        doctrineSummary: `${doctrine.summary} ｜ ${mech.loopZh}（${mech.tradeoffZh}）`,
+        doctrineMechanic: mech,
+        keystone: null,
         prefix: s1.prefix,
         dmgMul: s1.dmgMul,
         critAdd: s1.critAdd,
         cdRed: 0,
         addEff: s1.addEff,
-        passive: { zh: s1.passive.zh, desc: s1.passive.desc, mods: Object.assign({}, s1.passive.mods) },
+        passive: { zh: s1.passive.zh, desc: `${s1.passive.desc} ｜ ${mech.loopZh}（${mech.tradeoffZh}）`, mods: s1Mods },
       };
     }
     const s2 = STAGE2_CATALYSTS[s2Idx];
     const s2Focus = list[s2Idx] || s1;
+    const keystone = STAGE2_KEYSTONES[s2.idx] || STAGE2_KEYSTONES[0];
     const mergedMods = Object.assign({}, s1.passive.mods);
+    Object.entries(mech.tradeoffMods || {}).forEach(([k, v]) => { mergedMods[k] = (mergedMods[k] || 0) + v; });
     Object.entries(s2.extraMods || {}).forEach(([k, v]) => {
       if (typeof v === 'boolean') mergedMods[k] = mergedMods[k] || v;
       else if (typeof v === 'number') mergedMods[k] = (mergedMods[k] || 0) + v;
@@ -300,7 +370,9 @@
       tag: `${s1.tag}×${s2.tag}`,
       doctrineId,
       doctrineZh: `${doctrine.zh}×${s2.tag}`,
-      doctrineSummary: `${doctrine.summary}；二阶：${s2.kitTag}`,
+      doctrineSummary: `${doctrine.summary} ｜ ${mech.loopZh}（${mech.tradeoffZh}） ｜ 终极核心【${keystone.zh}】：${keystone.desc}`,
+      doctrineMechanic: mech,
+      keystone,
       s2CatalystIdx: s2Idx,
       prefix: comboPrefix,
       dmgMul: Number((s1.dmgMul * s2.dmgMul).toFixed(2)),
@@ -310,7 +382,7 @@
       addEff2: s2Focus.addEff,
       passive: {
         zh: `${s1.passive.zh}·极`,
-        desc: `${s1.passive.desc}；【${s2.tag}】${s2.kitTag}`,
+        desc: `${s1.passive.desc} ｜ ${mech.loopZh}（${mech.tradeoffZh}） ｜ 终极核心【${keystone.zh}】：${keystone.desc}`,
         mods: mergedMods,
       },
     };
@@ -781,6 +853,8 @@
     STAGE1_COST,
     STAGE2_COST,
     KIT_DOCTRINES,
+    DOCTRINE_MECHANICS,
+    STAGE2_KEYSTONES,
     HERO_STAGE1_STYLES,
     STAGE2_CATALYSTS,
     resolveKitDoctrine,
