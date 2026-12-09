@@ -468,11 +468,14 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
 }
 #toastBox.corner-low { bottom: 12px !important; }
 .toast {
+  display: inline-flex; align-items: center; gap: 5px;
   background: rgba(10, 15, 30, 0.86); border: 1px solid rgba(var(--cyan-rgb), 0.55); color: var(--text);
   padding: 3px 9px; border-radius: 7px; font-size: 11px; font-weight: 600; line-height: 1.35;
   max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.36); animation: fadeUp 0.18s ease;
 }
+.toast-ico { flex: 0 0 auto; line-height: 1; font-size: 1.1em; }
+.toast-msg { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes achUnlockPop {
   0% { opacity: 0; transform: scale(0.72) translateY(8px); }
@@ -6358,7 +6361,11 @@ function toast(msg, color = '#7dd3fc', opts = null) {
   if (isAutoMsg) el.dataset.autoToast = '1';
   else if (combatSpamCat) el.dataset.combatToast = '1';
   el.style.borderColor = color;
-  el.textContent = txt;
+  if (opts && opts.icon) {
+    const ic = document.createElement('span'); ic.className = 'toast-ico'; ic.style.color = color; ic.textContent = opts.icon;
+    const ms = document.createElement('span'); ms.className = 'toast-msg'; ms.textContent = txt;
+    el.appendChild(ic); el.appendChild(ms);
+  } else { el.textContent = txt; }
   box.appendChild(el);
   el._rmT = setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.22s'; setTimeout(() => el.remove(), 240); }, ttl);
 }
@@ -12464,7 +12471,7 @@ function completeChallenge(cid, targetFwId = null, chKey = null) {
     if (fw) {
       fw.lv = Math.min(9, fw.lv + 1);
       renderWeaponBar();
-      toast(`★ 融合神器【${fw.name}】突破至 Lv.${fw.lv}！`, '#ff6b98');
+      toast(`融合神器【${fw.name}】突破至 Lv.${fw.lv}！`, '#ff6b98', { achievement: true, sticky: true, ttl: 2600, icon: '🔱' });
       if (fw.lv === 3 || fw.lv === 6 || fw.lv === 9) openFusionBranchModal(fw, fw.lv);
     }
   }
@@ -12695,7 +12702,7 @@ function fuseWeaponCombo(cbId) {
   playSfx('fuse');
   const n1 = w1.name || GAME_DATA.WEAPONS?.[cb.req[0]]?.name || cb.req[0];
   const n2 = w2.name || GAME_DATA.WEAPONS?.[cb.req[1]]?.name || cb.req[1];
-  toast(`★ 合成【${cb.name}】(${n1}+${n2}→合1空1槽)`, cb.color, { achievement: true, sticky: true, ttl: 3400 });
+  toast(`合成【${cb.name}】(${n1}+${n2}→合1空1槽)`, cb.color, { achievement: true, sticky: true, ttl: 3400, icon: '⚔' });
   renderWeaponBar();
 }
 
@@ -12856,7 +12863,7 @@ function openFusionBranchModal(fw, forceTier = null) {
     if (tier === 9) fw.br9 = bid; else if (tier === 6) fw.br6 = bid; else fw.br3 = bid;
     document.getElementById('levelOverlay').classList.remove('show');
     state.mode = 'play';
-    toast(`融合分支【${bName}】已觉醒！`, '#ffd56b');
+    toast(`融合分支【${bName}】已觉醒！`, '#ffd56b', { achievement: true, sticky: true, ttl: 2600, icon: '✨' });
     pushAutoLog(`神器分支觉醒：${bName}`, '#ffd56b');
     recalcPlayerStats(); renderWeaponBar();
     resumeNextPendingModal();
@@ -13043,7 +13050,7 @@ function tryTriggerSetFusion(isBoss) {
   }
   recalcPlayerStats();
   saveRunState();
-  toast(`★ 奇迹触发！【${setObj.name}】六件套终极融合完成，已锁定双扩展槽并腾出4主槽！`, '#ff6b98');
+  toast(`奇迹触发！【${setObj.name}】六件套终极融合完成，已锁定双扩展槽并腾出4主槽！`, '#ff6b98', { achievement: true, sticky: true, ttl: 2800, icon: '🔱' });
 }
 
 function spawnEnemyDeathVfx(e) {
@@ -21436,7 +21443,7 @@ function openLevelUpModal() {
       evoReady.lv++;
       if (isLv9) evoReady.evo9 = brId; else if (isLv6) evoReady.evo6 = brId; else evoReady.evo3 = brId;
       const bObj = branches.find(b => b.id === brId);
-      toast(`${isAuto ? '⚡ 自动质变' : '★ 质变完成'}：${cfg.name} → ${bObj ? bObj.name : brId}！`, isAuto ? '#7dd3fc' : '#ffd56b');
+      toast(`${isAuto ? '自动质变' : '质变完成'}：${cfg.name} → ${bObj ? bObj.name : brId}！`, isAuto ? '#7dd3fc' : '#ffd56b', { achievement: !isAuto, sticky: true, ttl: 2600, icon: isAuto ? '⚡' : '★' });
       if (isAuto) pushAutoLog(`自动武器质变：${cfg.name} · ${bObj ? bObj.name : brId}`, '#ffd56b');
       closeLevelModal();
     };
