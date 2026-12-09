@@ -42,7 +42,7 @@ html, body {
 #hud {
   position: fixed; inset: 0; pointer-events: none; z-index: 10;
   display: flex; flex-direction: column; justify-content: space-between;
-  padding: 8px 10px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px));
 }
 .hud-top {
   display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
@@ -260,7 +260,7 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   }
 }
 @media (max-aspect-ratio: 4/5), (max-width: 560px) {
-  #hud { padding: calc(5px + env(safe-area-inset-top, 0px)) 6px calc(5px + env(safe-area-inset-bottom, 0px)); }
+  #hud { padding: calc(5px + env(safe-area-inset-top, 0px)) calc(6px + env(safe-area-inset-right, 0px)) calc(5px + env(safe-area-inset-bottom, 0px)) calc(6px + env(safe-area-inset-left, 0px)); }
   .hud-top { flex-wrap: wrap; gap: 3px !important; align-items: flex-start; }
   .hud-left { order: 1; flex: 1 1 50%; min-width: 132px; max-width: 53%; gap: 2px !important; }
   .hud-left .bar-wrap { height: 18px; border-radius: 7px; background: rgba(7, 13, 28, 0.78); }
@@ -867,7 +867,7 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
 /* #toastBox pinned to bottom-right corner */
 .hud-center-top, .hud-center-meta, .boss-foot-row, .pc-left-rail { display: contents; }
 @media (min-width: 900px) {
-  #hud { padding: 8px 14px; }
+  #hud { padding: calc(8px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px)); }
   .hud-top {
     display: grid;
     grid-template-columns: minmax(215px, 1fr) minmax(480px, 650px) minmax(215px, 1fr);
@@ -899,8 +899,8 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   /* PC 左侧状态轨：对称于右侧伤害看板，承接试炼/事件/诅咒/组合技，彻底解放顶部中央视野 */
   .pc-left-rail {
     position: fixed;
-    left: 14px;
-    top: 78px;
+    left: calc(14px + env(safe-area-inset-left, 0px));
+    top: calc(78px + env(safe-area-inset-top, 0px));
     width: 268px;
     display: flex;
     flex-direction: column;
