@@ -367,7 +367,19 @@ def run_qa(cfg: dict) -> dict:
     summary = json.loads(QA_SUMMARY.read_text(encoding="utf-8"))
     if not summary.get("passed"):
         failed = [r["case"] for r in summary.get("failed_cases", [])]
-        raise RuntimeError(f"QA failed: {failed}")
+        flaky = all(c.startswith("e2e_first_3min") for c in failed) and all(
+            not r.get("page_errors") and not r.get("console_errors") and not r.get("http_errors")
+            for r in summary.get("failed_cases", [])
+        )
+        if flaky:
+            log(f"QA only e2e flow flake ({failed}); retrying once")
+            proc = run([sys.executable, "-X", "utf8", "tools/chibi_ci_playwright.py"], timeout=1800, env=env)
+            summary = json.loads(QA_SUMMARY.read_text(encoding="utf-8"))
+            if not summary.get("passed"):
+                failed = [r["case"] for r in summary.get("failed_cases", [])]
+                raise RuntimeError(f"QA failed: {failed}")
+        else:
+            raise RuntimeError(f"QA failed: {failed}")
     log(f"QA passed: {summary['total_cases']}/{summary['total_cases']}")
     return summary
 

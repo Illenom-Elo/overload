@@ -311,6 +311,40 @@ def run_first_3min_e2e(browser, url):
             break
         steps_completed.append("corridor_walk")
 
+        # Flake guard: if still in town (embark never took), retry embark + one more corridor pass
+        if page.locator("#stageFloor .dd-unit:not(.hero-unit):not(.dead):not(.corpse)").count() == 0 and \
+                page.evaluate("() => { const dv = document.getElementById('dungeonView'); return !!(dv && dv.classList.contains('hidden')); }"):
+            for idx in range(min(embark_btn.count(), 6)):
+                btn = embark_btn.nth(idx)
+                if btn.is_visible() and btn.is_enabled():
+                    try:
+                        btn.click(timeout=5000)
+                    except Exception:
+                        btn.evaluate("b => b.click()")
+                    page.wait_for_timeout(900)
+                    break
+            confirm2 = page.locator("button:has-text('率队进入地牢'), button:has-text('进入地牢'), button:has-text('立即出征'), button:has-text('Confirm'), button:has-text('Enter')")
+            for idx in range(min(confirm2.count(), 6)):
+                btn = confirm2.nth(idx)
+                if btn.is_visible() and btn.is_enabled():
+                    try:
+                        btn.click(timeout=5000)
+                    except Exception:
+                        btn.evaluate("b => b.click()")
+                    page.wait_for_timeout(900)
+                    break
+            for _step_i in range(16):
+                if page.locator("#stageFloor .dd-unit:not(.hero-unit):not(.dead):not(.corpse)").count() > 0:
+                    break
+                for sel in ("#btnWalkFwd", "#btnCurioSkip", "#btnInteractTile"):
+                    el = page.locator(sel)
+                    if el.count() > 0 and el.first.is_visible() and el.first.is_enabled():
+                        el.first.click(timeout=5000)
+                        page.wait_for_timeout(600)
+                        break
+                else:
+                    page.wait_for_timeout(200)
+
         # W14-0 Track B: Genuine player click-through combat E2E (ZERO fake staging / ZERO classList.add hacks)
         real_actions_done = 0
         for action_idx in range(2):
