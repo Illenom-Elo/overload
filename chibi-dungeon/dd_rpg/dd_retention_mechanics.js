@@ -315,8 +315,10 @@
       '.dd-bounty-strip{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px;padding:8px 10px;border-radius:10px;background:rgba(20,16,28,0.92);border:1px solid rgba(255,204,102,0.32);box-sizing:border-box;max-width:100%;overflow:hidden;}',
       '.dd-bounty-head{width:100%;font-size:12px;font-weight:800;color:#ffe08a;display:flex;justify-content:space-between;align-items:center;gap:8px;}',
       '.dd-bounty-btn{flex:1 1 150px;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(36,28,48,0.95);color:#f3ecdc;text-align:left;cursor:pointer;font-size:11px;line-height:1.35;transition:border-color .15s,background .15s;}',
-      '.dd-bounty-btn.is-active{border-color:#ffca57;background:rgba(72,48,22,0.95);box-shadow:0 0 0 1px rgba(255,202,87,0.5);}',
-      '.dd-bounty-btn.is-done{border-color:rgba(74,222,128,0.45);background:rgba(20,44,32,0.85);opacity:.78;cursor:default;}',
+      '@keyframes ddBountyPulse{0%,100%{box-shadow:0 0 0 1px rgba(255,202,87,0.55),0 0 10px rgba(255,202,87,0.28);}50%{box-shadow:0 0 0 2.5px rgba(255,224,115,0.95),0 0 16px rgba(255,202,87,0.62);}}',
+      '.dd-bounty-btn.is-active{border-color:#ffd866;background:rgba(78,50,18,0.96);animation:ddBountyPulse 1.6s ease-in-out infinite;}',
+      '.dd-bounty-btn.is-done{position:relative;border-color:rgba(148,163,184,0.35);background:rgba(24,26,34,0.84);color:#b6bac6;filter:grayscale(0.72) saturate(0.45);opacity:.62;cursor:default;}',
+      '.dd-bounty-btn.is-done .dd-bounty-badge{color:#a7f3d0;background:rgba(20,56,42,0.75);padding:1px 6px;border-radius:999px;border:1px solid rgba(110,231,183,0.4);}',
       '.dd-bounty-btn:focus-visible{outline:2px solid #fde047;outline-offset:2px;}',
       '.dd-bounty-top{display:flex;justify-content:space-between;align-items:center;gap:6px;}',
       '.dd-bounty-badge{font-size:10px;font-weight:800;opacity:.9;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;}',
@@ -384,7 +386,7 @@
           const done = doneArr.includes(b.id);
           const active = !done && curId === b.id;
           const txt = formatBountyCardTexts(b, isEn, active);
-          const badgeTxt = done ? (isEn ? '✅ Claimed' : '✅ 已领') : txt.badge;
+          const badgeTxt = done ? (isEn ? '✔ Claimed' : '✔ 已领取') : txt.badge;
           return `<button type="button" class="dd-bounty-btn${active ? ' is-active' : ''}${done ? ' is-done' : ''}" data-bounty-id="${b.id}" aria-pressed="${active ? 'true' : 'false'}"${done ? ' disabled' : ''}><div class="dd-bounty-top"><b>${txt.title}</b><span class="dd-bounty-badge">${badgeTxt}</span></div><div style="opacity:.86;">${txt.risk}</div><div style="color:#ffd97d;">${txt.reward}</div></button>`;
         }).join('');
       const untrackBtn = strip.querySelector('[data-untrack-bounty]');
