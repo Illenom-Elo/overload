@@ -462,7 +462,10 @@
   .prop-icon-big { font-size: 34px; line-height: 1; margin-bottom: 4px; }
   .prop-title { font-size: 14.5px; font-weight: 900; color: #ffe082; margin-bottom: 4px; }
   .prop-desc { font-size: 11.5px; color: #d8cef2; line-height: 1.42; margin-bottom: 9px; font-weight: 600; }
-  .prop-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .prop-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; flex-shrink: 0; }
+  .victory-reward-list { width: 100%; max-height: min(172px, 28vh); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 4px; margin: 6px 0 8px; padding: 4px 6px; border-radius: 10px; background: rgba(10,7,22,0.72); border: 1px solid rgba(155,122,60,0.45); text-align: left; scrollbar-width: thin; scrollbar-color: #8b68c9 rgba(16,12,30,0.4); }
+  .victory-reward-item { display: flex; align-items: center; justify-content: space-between; gap: 7px; width: 100%; padding: 5px 8px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.1); background: rgba(34,24,62,0.78); color: #f3ecff; font-size: 11.5px; font-weight: 700; cursor: pointer; text-align: left; flex-shrink: 0; transition: border-color .15s, background .15s; }
+  .victory-reward-item:hover, .victory-reward-item.active { border-color: #ffd166; background: rgba(62,42,108,0.92); }
 
   /* Bottom Corridor Stepping Bar */
   #corridorTrackBar {
@@ -8009,6 +8012,13 @@
           }
         }
       }
+      const _battleRewards = [
+        { icon: '🪙', label: `+${goldGain}G`, detail: isEn() ? 'Battle Gold Loot' : '战斗金币战利品' },
+        { icon: '⚒️', label: `+${oreGain} ${isEn() ? 'Forge Ore' : '精铁'}`, detail: isEn() ? 'Blacksmith forging material' : '铁匠铺锻造与强化材料' },
+        { icon: '✨', label: `+${expGain} EXP`, detail: isEn() ? 'Shared across surviving party heroes' : '全队生还英雄共享决心经验' },
+      ];
+      if (hlGain > 0) _battleRewards.push({ icon: '🏺', label: `+${hlGain} ${isEn() ? 'Heirlooms' : '传家宝'}`, detail: isEn() ? 'Hamlet upgrades & set crafting' : '用于城镇设施升级与套装锻造' });
+      if (combat._encType === 'boss') { const _brAmt = fl >= 3 ? 3 : (fl >= 2 ? 2 : 1); _battleRewards.push({ icon: '💎', label: `+${_brAmt} ${isEn() ? 'Boss Relics' : '首领印记'}`, detail: isEn() ? 'Class ancestor relic crafting' : '用于锻造英雄专属先祖圣物' }); }
       addExpLog(`✨ [第${fl}层] 战利品袋 +${goldGain}G · +${oreGain}精铁 · +${hlGain}🏺传家宝 · 全队 +${expGain} EXP！`);
       const bossUnit = combat.enemies.find(e => e.tier === 'boss');
       const encType = combat._encType || 'normal';
@@ -8022,22 +8032,26 @@
         const bonusOre = encType === 'elite' ? 4 : 2;
         const bonusGold = encType === 'elite' ? 45 : 20;
         addPendingLoot(bonusGold, bonusOre, null);
+        _battleRewards.push({ icon: '⚒️', label: `+${bonusOre} ${isEn() ? 'Bonus Ore' : '折算精铁'} · +${bonusGold}G`, detail: isEn() ? 'Converted from non-gear drop roll' : '未掉落杂装自动折算为锻造补给' });
         addExpLog(`⚒️ [战利品折算] 未掉落杂装，转化为锻造补给 +${bonusOre}⚒️ 精铁 · +${bonusGold}G`);
       } else {
         for (let d = 0; d < dropRolls; d++) {
           const drop = rollLootDrop(G.exp.regionId, encType, bossUnit ? bossUnit.id : null);
-          if (drop) { addPendingLoot(0, 0, drop.id); addExpLog(`🎁 [入袋] ${drop.name}`); }
+          if (drop) { addPendingLoot(0, 0, drop.id); _battleRewards.push({ icon: '🎁', label: drop.name, tag: drop.rarityZh || drop.rarity || '', itemId: drop.id, detail: `${drop.slotZh || ''} · ${formatStatsZh(getEffectiveItemStats(drop))}` }); addExpLog(`🎁 [入袋] ${drop.name}`); }
         }
       }
       const _battleGoldAdded = Math.max(0, (G.exp.pendingGold || 0) - _pendingGoldBefore);
       if (combat._encType === 'boss' && fl >= (G.exp.totalFloors || 3)) {
         const _settledGold = G.exp.pendingGold || 0;
+        const _seenIds = new Set(_battleRewards.map(r => r.itemId).filter(Boolean));
+        (G.exp.pendingItems || []).forEach(id => { const it = !_seenIds.has(id) && DD_EQUIP_BY_ID[id]; if (it) { _seenIds.add(id); _battleRewards.push({ icon: '🎁', label: it.name, tag: it.rarityZh || it.rarity || '', itemId: id, detail: `${it.slotZh || ''} · ${formatStatsZh(getEffectiveItemStats(it))}` }); } });
         settleExpeditionLoot(1.0, '远征凯旋');
         combat._goldSummary = { delta: _settledGold, loot: _settledGold, loss: 0, reasonZh: '战利品全额结算', reasonEn: 'Expedition Loot' };
       } else {
         combat._goldSummary = { delta: _battleGoldAdded, loot: _battleGoldAdded, loss: 0, reasonZh: '战利品入袋', reasonEn: 'Battle Loot' };
         showBanner(isEn() ? `🏆 Victory! +${_battleGoldAdded}G (Battle Loot)` : `🏆 胜利！+${_battleGoldAdded}G（战利品已入袋）`); if (typeof playTaskCompleteSfx === 'function') playTaskCompleteSfx(getModSettings().sfxMuted);
       }
+      combat._battleRewards = _battleRewards;
       if (combat._onWin) {
         combat._onWin();
       } else if (G.exp && G.exp.map && !combat._isAmbush) {
@@ -8480,9 +8494,23 @@
           const bd = gs.delta >= 0 ? 'rgba(126,245,184,0.45)' : 'rgba(255,138,138,0.45)';
           return `<div class="settlement-gold-delta" data-gold-delta="${sign}${Math.abs(gs.delta)}" style="margin:6px 0 4px;padding:4px 10px;border-radius:8px;background:${bg};border:1px solid ${bd};font-size:12px;font-weight:900;color:${col};">🪙 ${sign}${Math.abs(gs.delta)}G（${isEn() ? gs.reasonEn : gs.reasonZh}）<span style="color:#d6cef2;font-weight:600;margin-left:6px;">${isEn() ? 'Total' : '当前'} ${G.gold}G</span></div>`;
         })()}
-        <div class="prop-desc">${isBoss ? '首领已伏诛！全部战利品与传家宝已全额结算带回城镇！' : `战利品已收入待结算袋（安全撤离或斩杀首领后带回）`}</div>
+        ${(() => {
+          const rList = Array.isArray(combat._battleRewards) ? combat._battleRewards : [];
+          return rList.length ? `<div class="victory-reward-list" id="victoryRewardList" role="list">${rList.map((rw, idx) => `<button type="button" class="victory-reward-item" role="listitem" data-reward-idx="${idx}"><span>${rw.icon || '🎁'} ${escapeHtml(rw.label || '')}</span>${rw.tag ? `<span style="font-size:10px;color:#fde047;flex-shrink:0;">${escapeHtml(rw.tag)}</span>` : ''}</button>`).join('')}</div>` : '';
+        })()}
+        <div class="prop-desc" id="victoryRewardDesc">${isBoss ? '首领已伏诛！全部战利品与传家宝已全额结算带回城镇！' : `战利品已收入待结算袋（安全撤离或斩杀首领后带回）`}</div>
         <div class="prop-actions"><button class="q-btn q-btn-gold" id="btnCloseVictory">${isBoss ? (isEn() ? '🏰 Return' : '🏰 凯旋回城') : (isEn() ? '➡ Continue' : '➡ 继续探索')}</button></div>
       </div></div>`;
+      const _vListEl = document.getElementById('victoryRewardList');
+      if (_vListEl) _vListEl.querySelectorAll('[data-reward-idx]').forEach(btn => {
+        btn.onclick = () => {
+          const rw = (combat._battleRewards || [])[Number(btn.dataset.rewardIdx)];
+          _vListEl.querySelectorAll('.victory-reward-item.active').forEach(el => el.classList.remove('active'));
+          btn.classList.add('active');
+          const descEl = document.getElementById('victoryRewardDesc');
+          if (descEl && rw) descEl.textContent = `${rw.icon || '🎁'} ${rw.label}${rw.detail ? ' — ' + rw.detail : ''}`;
+        };
+      });
       document.getElementById('btnCloseVictory').onclick = () => {
         if (animBusy) return;
         if (window._ddWalkRaf) { cancelAnimationFrame(window._ddWalkRaf); window._ddWalkRaf = 0; }
