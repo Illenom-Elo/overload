@@ -12,16 +12,16 @@
   // Each archetype defines: name, icon, color, elem, tag, skillPrefix, skillMod, passive
   const HERO_STAGE1_STYLES = {
     ds_whale: [
-      { id: 'tidebreaker', zh: '断浪鲸皇', icon: '🌊', color: '#38bdf8', elem: 'freeze', tag: '破浪重斩', prefix: '断浪·', dmgMul: 1.18, critAdd: 5, addEff: { type: 'sunder', chance: 90 }, passive: { zh: '鲸涛重压', desc: '全技能伤害+14%，暴击+5%，攻击附带寒霜', mods: { dmgPct: 14, crit: 5, onHitElem: 'freeze' } } },
+      { id: 'tidebreaker', zh: '断浪鲸皇', icon: '🌊', color: '#38bdf8', elem: 'freeze', tag: '破浪重斩', prefix: '断浪·', dmgMul: 1.18, critAdd: 5, addEff: { type: 'sunder', chance: 90 }, passive: { zh: '鲸涛重压', desc: '全技能伤害+14%，暴击+5%，攻击附带冻结(寒霜)', mods: { dmgPct: 14, crit: 5, onHitElem: 'freeze' } } },
       { id: 'ascetic',     zh: '苦修圣女', icon: '🕯️', color: '#a7f3d0', elem: 'light',  tag: '献祭祝祷', prefix: '苦修·', dmgMul: 1.06, critAdd: 3, addEff: { type: 'stressHeal', val: 5 }, passive: { zh: '苦行明镜', desc: '治疗与护盾+20%，抗压+18%，护甲+6%，攻击附带减压', mods: { healPct: 20, stressResist: 18, prot: 6 } } },
       { id: 'martyr',      zh: '深渊承难者', icon: '🛡️', color: '#60a5fa', elem: 'freeze', tag: '铁壁反击', prefix: '承难·', dmgMul: 1.08, critAdd: 2, addEff: { type: 'riposte', dur: 1 }, passive: { zh: '深海殉道', desc: '护甲+12%，最大生命+18，反击伤害+28%，死门抗性+10%', mods: { prot: 12, maxHp: 18, riposteBonus: 28, deathblowResist: 10 } } },
       { id: 'teahouse',    zh: '净心潮茶师', icon: '🍵', color: '#5eead4', elem: 'heal',   tag: '群体净化', prefix: '净潮·', dmgMul: 1.04, critAdd: 4, addEff: { type: 'cureDots' }, passive: { zh: '茗潮回春', desc: '治疗量+28%，抗压/毒抗/血抗+15%，攻击附带净化异常', mods: { healPct: 28, stressResist: 15, res_blight: 15, res_bleed: 15 } } },
-      { id: 'glacier',     zh: '极寒鲸歌者', icon: '❄️', color: '#bae6fd', elem: 'freeze', tag: '冻裂群攻', prefix: '极寒·', dmgMul: 1.15, critAdd: 6, addEff: { type: 'freeze', chance: 95 }, passive: { zh: '冰渊共鸣', desc: '元素反应伤害+26%，速度+2，攻击必定叠加寒霜', mods: { reactDmgPct: 26, spd: 2, onHitElem: 'freeze' } } },
+      { id: 'glacier',     zh: '极寒鲸歌者', icon: '❄️', color: '#bae6fd', elem: 'freeze', tag: '冻裂群攻', prefix: '极寒·', dmgMul: 1.15, critAdd: 6, addEff: { type: 'freeze', chance: 95 }, passive: { zh: '冰渊共鸣', desc: '元素反应伤害+26%，速度+2，攻击必定叠加冻结(寒霜)', mods: { reactDmgPct: 26, spd: 2, onHitElem: 'freeze' } } },
     ],
     gpt_dragon: [
       { id: 'inferno_lord', zh: '焚天龙尊', icon: '🔥', color: '#fb923c', elem: 'burn',   tag: '烈焰吐息', prefix: '焚天·', dmgMul: 1.20, critAdd: 6, addEff: { type: 'burn', dmg: 4, dur: 2 }, passive: { zh: '赤龙吐息', desc: '全技能伤害+16%，元素反应+20%，攻击附带灼烧', mods: { dmgPct: 16, reactDmgPct: 20, onHitElem: 'burn' } } },
       { id: 'aegis_wing',   zh: '铁翼龙卫', icon: '🛡️', color: '#fde047', elem: 'sunder', tag: '绝对守护', prefix: '铁翼·', dmgMul: 1.05, critAdd: 2, addEff: { type: 'buff', stat: 'prot', val: 8, dur: 2 }, passive: { zh: '逆鳞壁垒', desc: '护甲+16%，生命+22，死门抗性+12%，反击伤害+20%', mods: { prot: 16, maxHp: 22, deathblowResist: 12, riposteBonus: 20 } } },
-      { id: 'earthshaker',  zh: '裂地龙霸', icon: '🪓', color: '#f59e0b', elem: 'sunder', tag: '破甲横扫', prefix: '裂地·', dmgMul: 1.18, critAdd: 5, addEff: { type: 'sunder', chance: 105 }, passive: { zh: '震岳龙威', desc: '伤害+14%，精准+10，攻击附带破甲并强化暴击', mods: { dmgPct: 14, acc: 10, crit: 5, onHitElem: 'sunder' } } },
+      { id: 'earthshaker',  zh: '裂地龙霸', icon: '🪓', color: '#f59e0b', elem: 'sunder', tag: '破甲横扫', prefix: '裂地·', dmgMul: 1.18, critAdd: 5, addEff: { type: 'sunder', chance: 105 }, passive: { zh: '震岳龙威', desc: '伤害+14%，精准+10，暴击+5%，攻击附带破甲', mods: { dmgPct: 14, acc: 10, crit: 5, onHitElem: 'sunder' } } },
       { id: 'sovereign',    zh: '苍穹龙皇', icon: '👑', color: '#fcd34d', elem: 'shock',  tag: '龙威统帅', prefix: '龙皇·', dmgMul: 1.12, critAdd: 4, addEff: { type: 'stressHeal', val: 4 }, passive: { zh: '王霸龙吼', desc: '速度+3，美德率+10%，压力抗性+20%，精准+8', mods: { spd: 3, virtueBonus: 10, stressResist: 20, acc: 8 } } },
       { id: 'obsidian',     zh: '黑曜不灭龙', icon: '💎', color: '#f97316', elem: 'burn',   tag: '吸血再生', prefix: '黑曜·', dmgMul: 1.10, critAdd: 4, addEff: { type: 'lifesteal', ratio: 0.14 }, passive: { zh: '龙血再生', desc: '吸血+12%，生命+20，治疗效果+22%', mods: { lifesteal: 0.12, maxHp: 20, healPct: 22 } } },
     ],
@@ -57,7 +57,7 @@
       { id: 'lullaby_saint',zh: '安魂潮音圣女', icon: '🐚', color: '#2dd4bf', elem: 'heal',   tag: '极致减压', prefix: '安魂·', dmgMul: 1.06, critAdd: 4, addEff: { type: 'stressHeal', val: 8 }, passive: { zh: '深海摇篮', desc: '压力抗性+28%，美德率+14%，治疗+18%', mods: { stressResist: 28, virtueBonus: 14, healPct: 18 } } },
       { id: 'pearl_spring', zh: '珍珠圣泉使', icon: '🫧', color: '#5eead4', elem: 'heal',   tag: '群体涌疗', prefix: '圣泉·', dmgMul: 1.05, critAdd: 4, addEff: { type: 'cureDots' }, passive: { zh: '珠光涌泉', desc: '治疗效果+32%，生命+16，死门抗性+10%', mods: { healPct: 32, maxHp: 16, deathblowResist: 10 } } },
       { id: 'tempo_maestro',zh: '深海交响指挥', icon: '🎵', color: '#38bdf8', elem: 'shock',  tag: '全队加速', prefix: '和声·', dmgMul: 1.12, critAdd: 6, addEff: { type: 'buff', stat: 'spd', val: 2, dur: 2 }, passive: { zh: '潮汐节拍', desc: '速度+5，闪避+12，精准+10', mods: { spd: 5, dodge: 12, acc: 10 } } },
-      { id: 'siren_tide',   zh: '海妖寒潮咏者', icon: '🌊', color: '#0ea5e9', elem: 'freeze', tag: '音波输出', prefix: '海妖·', dmgMul: 1.22, critAdd: 7, addEff: { type: 'freeze', chance: 100 }, passive: { zh: '寒潮魔音', desc: '伤害+18%，元素反应+28%，攻击附带寒霜', mods: { dmgPct: 18, reactDmgPct: 28, onHitElem: 'freeze' } } },
+      { id: 'siren_tide',   zh: '海妖寒潮咏者', icon: '🌊', color: '#0ea5e9', elem: 'freeze', tag: '音波输出', prefix: '海妖·', dmgMul: 1.22, critAdd: 7, addEff: { type: 'freeze', chance: 100 }, passive: { zh: '寒潮魔音', desc: '伤害+18%，元素反应+28%，攻击附带冻结(寒霜)', mods: { dmgPct: 18, reactDmgPct: 28, onHitElem: 'freeze' } } },
       { id: 'shell_bastion',zh: '回声贝壳壁垒', icon: '🛡️', color: '#99f6e4', elem: 'buff',   tag: '群体护盾', prefix: '贝壁·', dmgMul: 1.08, critAdd: 3, addEff: { type: 'buff', stat: 'prot', val: 8, dur: 2 }, passive: { zh: '珊瑚穹顶', desc: '护甲+15%，生命+18，抗压+18%', mods: { prot: 15, maxHp: 18, stressResist: 18 } } },
     ],
     kimi_moon: [
@@ -70,14 +70,14 @@
     glm_fox: [
       { id: 'foxfire_sage', zh: '狐火秘典宗师', icon: '🦊', color: '#fb923c', elem: 'burn',   tag: '暗夜狐火', prefix: '狐炎·', dmgMul: 1.20, critAdd: 7, addEff: { type: 'burn', dmg: 5, dur: 2 }, passive: { zh: '九尾真火', desc: '伤害+16%，元素反应+26%，攻击附带灼烧', mods: { dmgPct: 16, reactDmgPct: 26, onHitElem: 'burn' } } },
       { id: 'blackout_prof',zh: '熄灯暗学教授', icon: '🌑', color: '#c084fc', elem: 'void',   tag: '极暗爆发', prefix: '熄灯·', dmgMul: 1.18, critAdd: 8, addEff: { type: 'void', chance: 95 }, passive: { zh: '暗夜讲坛', desc: '低光照伤害+38%，抗压+20%，暴击+7%', mods: { lowLightDmg: 38, stressResist: 20, crit: 7 } } },
-      { id: 'soul_scholar', zh: '九尾窃魂学者', icon: '📜', color: '#f472b6', elem: 'curse',  tag: '吸血窃魂', prefix: '窃魂·', dmgMul: 1.15, critAdd: 6, addEff: { type: 'lifesteal', ratio: 0.16 }, passive: { zh: '秘典汲取', desc: '吸血+14%，精准+10，攻击附带衰变', mods: { lifesteal: 0.14, acc: 10, onHitElem: 'curse' } } },
+      { id: 'soul_scholar', zh: '九尾窃魂学者', icon: '📜', color: '#f472b6', elem: 'curse',  tag: '吸血窃魂', prefix: '窃魂·', dmgMul: 1.15, critAdd: 6, addEff: { type: 'lifesteal', ratio: 0.16 }, passive: { zh: '秘典汲取', desc: '吸血+14%，精准+10，攻击附带衰变(诅咒)', mods: { lifesteal: 0.14, acc: 10, onHitElem: 'curse' } } },
       { id: 'mist_illusion',zh: '幽影狐雾幻师', icon: '🏮', color: '#fdba74', elem: 'void',   tag: '高闪幻境', prefix: '狐雾·', dmgMul: 1.10, critAdd: 5, addEff: { type: 'stealth', dur: 1 }, passive: { zh: '灯影迷踪', desc: '闪避+20，速度+3，压力抗性+18%', mods: { dodge: 20, spd: 3, stressResist: 18 } } },
-      { id: 'frost_tail',   zh: '寒霜九尾剑狐', icon: '❄️', color: '#7dd3fc', elem: 'freeze', tag: '冰火双修', prefix: '霜尾·', dmgMul: 1.18, critAdd: 6, addEff: { type: 'freeze', chance: 95 }, passive: { zh: '冰狐双尾', desc: '元素反应+30%，伤害+12%，攻击附带寒霜', mods: { reactDmgPct: 30, dmgPct: 12, onHitElem: 'freeze' } } },
+      { id: 'frost_tail',   zh: '寒霜九尾剑狐', icon: '❄️', color: '#7dd3fc', elem: 'freeze', tag: '冰火双修', prefix: '霜尾·', dmgMul: 1.18, critAdd: 6, addEff: { type: 'freeze', chance: 95 }, passive: { zh: '冰狐双尾', desc: '元素反应+30%，伤害+12%，攻击附带冻结(寒霜)', mods: { reactDmgPct: 30, dmgPct: 12, onHitElem: 'freeze' } } },
     ],
     qwen_summon: [
       { id: 'astral_lord',  zh: '千问星阵主宰', icon: '✨', color: '#818cf8', elem: 'shock',  tag: '蜂群扩张', prefix: '星阵·', dmgMul: 1.16, critAdd: 5, addEff: { type: 'shock', chance: 95 }, passive: { zh: '无限灵阵', desc: '元素反应+28%，精准+10，速度+2', mods: { reactDmgPct: 28, acc: 10, spd: 2 } } },
       { id: 'swarm_cmdr',   zh: '机群集火司令', icon: '🎯', color: '#38bdf8', elem: 'sunder', tag: '齐射集火', prefix: '集火·', dmgMul: 1.22, critAdd: 8, addEff: { type: 'mark', dur: 2 }, passive: { zh: '蜂群锁定', desc: '伤害+18%，对标记增伤+32%，暴击+7%', mods: { dmgPct: 18, bonusVsMarked: 32, crit: 7 } } },
-      { id: 'frostfire_ai', zh: '冰火哨兵架构师', icon: '⚙️', color: '#a5b4fc', elem: 'freeze', tag: '双元哨兵', prefix: '双元·', dmgMul: 1.15, critAdd: 6, addEff: { type: 'freeze', chance: 90 }, passive: { zh: '冷热协同', desc: '元素反应+36%，攻击附带寒霜，抗压+14%', mods: { reactDmgPct: 36, stressResist: 14, onHitElem: 'freeze' } } },
+      { id: 'frostfire_ai', zh: '冰火哨兵架构师', icon: '⚙️', color: '#a5b4fc', elem: 'freeze', tag: '双元哨兵', prefix: '双元·', dmgMul: 1.15, critAdd: 6, addEff: { type: 'freeze', chance: 90 }, passive: { zh: '冷热协同', desc: '元素反应+36%，攻击附带冻结(寒霜)，抗压+14%', mods: { reactDmgPct: 36, stressResist: 14, onHitElem: 'freeze' } } },
       { id: 'overclock_shd',zh: '灵阵超频盾师', icon: '🛡️', color: '#60a5fa', elem: 'buff',   tag: '超频护盾', prefix: '超频·', dmgMul: 1.08, critAdd: 4, addEff: { type: 'buff', stat: 'prot', val: 10, dur: 2 }, passive: { zh: '矩阵穹壁', desc: '护甲+15%，生命+18，治疗与护盾+20%', mods: { prot: 15, maxHp: 18, healPct: 20 } } },
       { id: 'nova_swarm',   zh: '蜂群核爆奇点', icon: '💥', color: '#c084fc', elem: 'shock',  tag: '终极核爆', prefix: '奇点·', dmgMul: 1.26, critAdd: 9, addEff: { type: 'sunder', chance: 100 }, passive: { zh: '过载坍缩', desc: '伤害+22%，暴击+9%，元素反应+25%', mods: { dmgPct: 22, crit: 9, reactDmgPct: 25 } } },
     ],
@@ -96,7 +96,7 @@
       { id: 'sword_zen',    zh: '剑意明镜宗师', icon: '✨', color: '#fcd34d', elem: 'light',  tag: '凝神必暴', prefix: '剑意·', dmgMul: 1.16, critAdd: 12, addEff: { type: 'stressHeal', val: 5 }, passive: { zh: '一心剑境', desc: '暴击+14%，精准+12，美德率+12%', mods: { crit: 14, acc: 12, virtueBonus: 12 } } },
     ],
     llama_alpaca: [
-      { id: 'fate_chains',  zh: '宿命咒缚巫女', icon: '⛓️', color: '#a3e635', elem: 'curse',  tag: '强力咒缚', prefix: '宿命·', dmgMul: 1.15, critAdd: 5, addEff: { type: 'curse', chance: 105 }, passive: { zh: '因果锁链', desc: '元素反应+28%，精准+12，攻击附带衰变', mods: { reactDmgPct: 28, acc: 12, onHitElem: 'curse' } } },
+      { id: 'fate_chains',  zh: '宿命咒缚巫女', icon: '⛓️', color: '#a3e635', elem: 'curse',  tag: '强力咒缚', prefix: '宿命·', dmgMul: 1.15, critAdd: 5, addEff: { type: 'curse', chance: 105 }, passive: { zh: '因果锁链', desc: '元素反应+28%，精准+12，攻击附带衰变(诅咒)', mods: { reactDmgPct: 28, acc: 12, onHitElem: 'curse' } } },
       { id: 'hex_breaker',  zh: '破抗符文祭司', icon: '🌿', color: '#4ade80', elem: 'sunder', tag: '抗性剥离', prefix: '剥抗·', dmgMul: 1.16, critAdd: 6, addEff: { type: 'sunder', chance: 110 }, passive: { zh: '符文瓦解', desc: '元素反应+34%，攻击附带破甲，速度+2', mods: { reactDmgPct: 34, spd: 2, onHitElem: 'sunder' } } },
       { id: 'fleece_healer',zh: '秘术羊绒圣医', icon: '🦙', color: '#86efac', elem: 'heal',   tag: '温柔疗愈', prefix: '羊绒·', dmgMul: 1.06, critAdd: 4, addEff: { type: 'cureDots' }, passive: { zh: '高原圣泉', desc: '治疗+32%，抗压+22%，生命+16', mods: { healPct: 32, stressResist: 22, maxHp: 16 } } },
       { id: 'pact_weaver',  zh: '咒力契约吟游', icon: '🎵', color: '#bef264', elem: 'poison', tag: '全队增幅', prefix: '契约·', dmgMul: 1.12, critAdd: 6, addEff: { type: 'stressHeal', val: 6 }, passive: { zh: '荒野共鸣', desc: '速度+4，美德率+14%，抗压+20%', mods: { spd: 4, virtueBonus: 14, stressResist: 20 } } },
@@ -105,12 +105,12 @@
     longcat_hunter: [
       { id: 'dragon_slayer',zh: '猎龙重弩宗师', icon: '🏹', color: '#34d399', elem: 'sunder', tag: '巨兽贯杀', prefix: '猎龙·', dmgMul: 1.24, critAdd: 9, addEff: { type: 'armorPierce' }, passive: { zh: '穿甲重矢', desc: '伤害+20%，暴击+9%，无视护甲', mods: { dmgPct: 20, crit: 9, armorPierce: true } } },
       { id: 'iron_vanguard',zh: '钢铁意志壁垒', icon: '🛡️', color: '#10b981', elem: 'sunder', tag: '嘲讽硬扛', prefix: '钢志·', dmgMul: 1.08, critAdd: 4, addEff: { type: 'riposte', dur: 1 }, passive: { zh: '不动如山', desc: '护甲+16%，生命+24，抗压+24%，死门抗性+12%', mods: { prot: 16, maxHp: 24, stressResist: 24, deathblowResist: 12 } } },
-      { id: 'frost_trapper',zh: '寒铁捕兽猎王', icon: '⚙️', color: '#6ee7b7', elem: 'freeze', tag: '陷阱控杀', prefix: '捕兽·', dmgMul: 1.16, critAdd: 7, addEff: { type: 'mark', dur: 3 }, passive: { zh: '血月陷阱', desc: '对标记增伤+36%，攻击附带寒霜，精准+10', mods: { bonusVsMarked: 36, acc: 10, onHitElem: 'freeze' } } },
+      { id: 'frost_trapper',zh: '寒铁捕兽猎王', icon: '⚙️', color: '#6ee7b7', elem: 'freeze', tag: '陷阱控杀', prefix: '捕兽·', dmgMul: 1.16, critAdd: 7, addEff: { type: 'mark', dur: 3 }, passive: { zh: '血月陷阱', desc: '对标记增伤+36%，精准+10，攻击附带冻结(寒霜)', mods: { bonusVsMarked: 36, acc: 10, onHitElem: 'freeze' } } },
       { id: 'hearth_watch', zh: '篝火守夜队长', icon: '🔥', color: '#fde047', elem: 'heal',   tag: '守夜稳心', prefix: '守夜·', dmgMul: 1.10, critAdd: 5, addEff: { type: 'stressHeal', val: 7 }, passive: { zh: '长夜明灯', desc: '压力抗性+30%，治疗+22%，美德率+14%', mods: { stressResist: 30, healPct: 22, virtueBonus: 14 } } },
       { id: 'feral_skinner',zh: '月影剥皮狂猎', icon: '🗡️', color: '#059669', elem: 'bleed',  tag: '近身割裂', prefix: '剥皮·', dmgMul: 1.22, critAdd: 10, addEff: { type: 'bleed', dmg: 5, dur: 2 }, passive: { zh: '血爪撕裂', desc: '暴击+11%，吸血+12%，攻击附带流血', mods: { crit: 11, lifesteal: 0.12, onHitElem: 'bleed' } } },
     ],
     mimo_jester: [
-      { id: 'velvet_siren', zh: '绯红魅影名伶', icon: '💋', color: '#fb7185', elem: 'curse',  tag: '魅惑控场', prefix: '魅吻·', dmgMul: 1.16, critAdd: 7, addEff: { type: 'curse', chance: 105 }, passive: { zh: '倾城帷幕', desc: '闪避+16，元素反应+26%，攻击附带衰变', mods: { dodge: 16, reactDmgPct: 26, onHitElem: 'curse' } } },
+      { id: 'velvet_siren', zh: '绯红魅影名伶', icon: '💋', color: '#fb7185', elem: 'curse',  tag: '魅惑控场', prefix: '魅吻·', dmgMul: 1.16, critAdd: 7, addEff: { type: 'curse', chance: 105 }, passive: { zh: '倾城帷幕', desc: '闪避+16，元素反应+26%，攻击附带衰变(诅咒)', mods: { dodge: 16, reactDmgPct: 26, onHitElem: 'curse' } } },
       { id: 'encore_waltz', zh: '安可华尔兹丑角', icon: '🎭', color: '#f472b6', elem: 'light',  tag: '极速叠层', prefix: '安可·', dmgMul: 1.14, critAdd: 8, addEff: { type: 'stressHeal', val: 6 }, passive: { zh: '永不落幕', desc: '速度+5，闪避+14，抗压+22%', mods: { spd: 5, dodge: 14, stressResist: 22 } } },
       { id: 'knife_juggler',zh: '飞刀杂耍怪杰', icon: '🔪', color: '#e11d48', elem: 'bleed',  tag: '高频飞刃', prefix: '飞刀·', dmgMul: 1.20, critAdd: 10, addEff: { type: 'bleed', dmg: 5, dur: 2 }, passive: { zh: '猩红杂耍', desc: '暴击+12%，速度+3，攻击附带流血', mods: { crit: 12, spd: 3, onHitElem: 'bleed' } } },
       { id: 'perfume_mist', zh: '迷情香氛幻术师', icon: '🌸', color: '#fda4af', elem: 'poison', tag: '群体致幻', prefix: '香氛·', dmgMul: 1.15, critAdd: 6, addEff: { type: 'blight', dmg: 4, dur: 2 }, passive: { zh: '醉梦迷香', desc: '元素反应+32%，精准+10，闪避+12', mods: { reactDmgPct: 32, acc: 10, dodge: 12 } } },
@@ -151,6 +151,69 @@
       id: 'control_disrupt', zh: '控场扰阵流', summary: '攻技射程扩展1-4全位 · 附加拉扯/打乱/驱散增益/衰变 · 彻底瓦解敌方阵型',
     },
   };
+
+  // V3 Deep Branch Mechanics: Active Combat Loop + Build-Defining Trade-Off per Doctrine
+  const DOCTRINE_MECHANICS = {
+    cleave_vanguard: {
+      loopZh: '【破阵势】打前排/破甲目标暴击+10%；击杀前排全队减压-4且自身提速+3',
+      tradeoffZh: '代价：后排(3-4位)释放近战技伤害-15%',
+      tradeoffMods: {},
+    },
+    sniper_pierce: {
+      loopZh: '【弱点锁定】后排(3-4位)暴伤+25%；暴击标记目标冷却-1并追加18%真伤',
+      tradeoffZh: '代价：被拉至前排1位时闪避-10',
+      tradeoffMods: {},
+    },
+    dot_catalyst: {
+      loopZh: '【灾厄链爆】目标每有1种持续伤害受击+12%(最高+48%)；引爆异常自疗10%并减压-4',
+      tradeoffZh: '代价：基础直伤-8%（逼迫叠层引爆）',
+      tradeoffMods: {},
+    },
+    guardian_riposte: {
+      loopZh: '【逆鳞反震】每10%护甲转化为+4%技能伤；反击自疗8%、获+8%护甲并破甲攻击者',
+      tradeoffZh: '代价：基础速度-1',
+      tradeoffMods: { spd: -1 },
+    },
+    medic_sanctuary: {
+      loopZh: '【圣泉溢流】治疗附加+10%护甲与净化1异常，并使自身其他技能冷却-1',
+      tradeoffZh: '代价：输出技基础伤害-10%',
+      tradeoffMods: {},
+    },
+    assassin_shadow: {
+      loopZh: '【影袭收割】隐匿或目标≥85%血时暴击+25%/暴伤+30%；击杀立刻重入隐匿',
+      tradeoffZh: '代价：最大生命-8%',
+      tradeoffMods: { maxHpPct: -8 },
+    },
+    tempo_commander: {
+      loopZh: '【疾风号令】首回合速度+4/暴击+12%；每2次出手为最高压队友减压-5并提速+2',
+      tradeoffZh: '代价：单次基础伤害-6%',
+      tradeoffMods: {},
+    },
+    vamp_drain: {
+      loopZh: '【血契狂涌】每损10%血增伤+6%/吸血+3%；击杀流血目标回血18%并减压-6',
+      tradeoffZh: '代价：受他人治疗效果-20%',
+      tradeoffMods: {},
+    },
+    aoe_cataclysm: {
+      loopZh: '【过载蓄能】每命中1敌叠1层核能(上限4)；终结技耗尽核能每层+12%伤并扩散元素',
+      tradeoffZh: '代价：释放群攻技自身压力+3',
+      tradeoffMods: {},
+    },
+    control_disrupt: {
+      loopZh: '【失衡处决】位移或驱散敌人增益时，立刻造成12%当前生命真伤并附加2回合标记',
+      tradeoffZh: '代价：纯木桩伤害-6%',
+      tradeoffMods: {},
+    },
+  };
+
+  // V3 Stage-2 Awakening Keystones (Active Synergy Triggers)
+  const STAGE2_KEYSTONES = [
+    { idx: 0, zh: '破晓斩首', desc: '对Boss/精英暴伤+30%；击杀任意敌人全冷却-1且全队减压-5' },
+    { idx: 1, zh: '极意元素链', desc: '触发元素反应时向另一名敌人溅射15%真伤并自减压-3' },
+    { idx: 2, zh: '疾风连携', desc: '暴击时50%概率触发免费35%威力追击回响（附带25%穿甲）' },
+    { idx: 3, zh: '圣域不朽', desc: '每战首次血量<35%自动触发不朽壁垒(回25%血+2回合反击+15%护甲)' },
+    { idx: 4, zh: '深渊终章', desc: '对≤45%血目标额外+35%处决伤，击杀获+25%狂潮(代价:每动压力+4)' },
+  ];
 
   function resolveKitDoctrine(s1) {
     if (!s1) return 'cleave_vanguard';
@@ -258,7 +321,10 @@
     const s1 = list[s1Idx];
     const doctrineId = resolveKitDoctrine(s1);
     const doctrine = KIT_DOCTRINES[doctrineId] || KIT_DOCTRINES.cleave_vanguard;
+    const mech = DOCTRINE_MECHANICS[doctrineId] || DOCTRINE_MECHANICS.cleave_vanguard;
     if (s2Idx == null || !STAGE2_CATALYSTS[s2Idx]) {
+      const s1Mods = Object.assign({}, s1.passive.mods);
+      Object.entries(mech.tradeoffMods || {}).forEach(([k, v]) => { s1Mods[k] = (s1Mods[k] || 0) + v; });
       return {
         stage: 1,
         s1Idx,
@@ -271,18 +337,22 @@
         tag: s1.tag,
         doctrineId,
         doctrineZh: doctrine.zh,
-        doctrineSummary: doctrine.summary,
+        doctrineSummary: `${doctrine.summary} ｜ ${mech.loopZh}（${mech.tradeoffZh}）`,
+        doctrineMechanic: mech,
+        keystone: null,
         prefix: s1.prefix,
         dmgMul: s1.dmgMul,
         critAdd: s1.critAdd,
         cdRed: 0,
         addEff: s1.addEff,
-        passive: { zh: s1.passive.zh, desc: s1.passive.desc, mods: Object.assign({}, s1.passive.mods) },
+        passive: { zh: s1.passive.zh, desc: `${s1.passive.desc} ｜ ${mech.loopZh}（${mech.tradeoffZh}）`, mods: s1Mods },
       };
     }
     const s2 = STAGE2_CATALYSTS[s2Idx];
     const s2Focus = list[s2Idx] || s1;
+    const keystone = STAGE2_KEYSTONES[s2.idx] || STAGE2_KEYSTONES[0];
     const mergedMods = Object.assign({}, s1.passive.mods);
+    Object.entries(mech.tradeoffMods || {}).forEach(([k, v]) => { mergedMods[k] = (mergedMods[k] || 0) + v; });
     Object.entries(s2.extraMods || {}).forEach(([k, v]) => {
       if (typeof v === 'boolean') mergedMods[k] = mergedMods[k] || v;
       else if (typeof v === 'number') mergedMods[k] = (mergedMods[k] || 0) + v;
@@ -300,7 +370,9 @@
       tag: `${s1.tag}×${s2.tag}`,
       doctrineId,
       doctrineZh: `${doctrine.zh}×${s2.tag}`,
-      doctrineSummary: `${doctrine.summary}；二阶：${s2.kitTag}`,
+      doctrineSummary: `${doctrine.summary} ｜ ${mech.loopZh}（${mech.tradeoffZh}） ｜ 终极核心【${keystone.zh}】：${keystone.desc}`,
+      doctrineMechanic: mech,
+      keystone,
       s2CatalystIdx: s2Idx,
       prefix: comboPrefix,
       dmgMul: Number((s1.dmgMul * s2.dmgMul).toFixed(2)),
@@ -310,7 +382,7 @@
       addEff2: s2Focus.addEff,
       passive: {
         zh: `${s1.passive.zh}·极`,
-        desc: `${s1.passive.desc}；【${s2.tag}】${s2.kitTag}`,
+        desc: `${s1.passive.desc} ｜ ${mech.loopZh}（${mech.tradeoffZh}） ｜ 终极核心【${keystone.zh}】：${keystone.desc}`,
         mods: mergedMods,
       },
     };
@@ -781,6 +853,8 @@
     STAGE1_COST,
     STAGE2_COST,
     KIT_DOCTRINES,
+    DOCTRINE_MECHANICS,
+    STAGE2_KEYSTONES,
     HERO_STAGE1_STYLES,
     STAGE2_CATALYSTS,
     resolveKitDoctrine,

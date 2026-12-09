@@ -1,0 +1,295 @@
+/* Overload Chibi-Dungeon — M04 Full Puppet Lifecycle, Bespoke 15-Hero Curves, Crit Flash/Scale, Kill Afterimage & 0 Drift
+ * External zero-line mount for index.html. Zero backdrop-filter.
+ * - 15/15 bespoke hero motion curves & timing multipliers (--hero-curve, --hero-dur-mul)
+ * - Complete DOM lifecycle: attack / cast / hit / crit (flash + scale) / death (kill afterimage) / virtue & affliction awakening
+ * - 3-tier hit-stop & camera shake (Light 32ms / Heavy 64ms / Crit 92ms)
+ * - Automatic animationend & failsafe transform/opacity/filter drift guard (0.00px & 0 opacity drift)
+ */
+(function (global) {
+  'use strict';
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  if (window.__DD_PUPPET_JUICE_LOADED__) return;
+  window.__DD_PUPPET_JUICE_LOADED__ = true;
+
+  var HERO_CURVES = {
+    gpt_dragon:       { archetype: 'heavy_slam',   curve: 'cubic-bezier(0.22, 0.88, 0.24, 1.04)', durMul: 1.12, glow: '#f97316' },
+    claude_flame:     { archetype: 'solar_arc',    curve: 'cubic-bezier(0.18, 0.90, 0.22, 1.02)', durMul: 1.00, glow: '#f59e0b' },
+    gemini_cat:       { archetype: 'twin_pounce',  curve: 'cubic-bezier(0.10, 0.98, 0.18, 1.04)', durMul: 0.86, glow: '#818cf8' },
+    kimi_moon:        { archetype: 'lunar_glide',  curve: 'cubic-bezier(0.20, 0.84, 0.28, 1.00)', durMul: 0.94, glow: '#22d3ee' },
+    ds_whale:         { archetype: 'tidal_swell',  curve: 'cubic-bezier(0.25, 0.86, 0.26, 1.05)', durMul: 1.14, glow: '#0284c7' },
+    qwen_summon:      { archetype: 'astral_pulse', curve: 'cubic-bezier(0.16, 0.88, 0.30, 1.00)', durMul: 0.98, glow: '#a855f7' },
+    grok_vamp:        { archetype: 'crimson_dash', curve: 'cubic-bezier(0.08, 0.98, 0.16, 1.02)', durMul: 0.84, glow: '#be123c' },
+    glm_fox:          { archetype: 'lantern_step', curve: 'cubic-bezier(0.14, 0.92, 0.26, 1.03)', durMul: 0.92, glow: '#38bdf8' },
+    wenxin_antique:   { archetype: 'porcelain_arc',curve: 'cubic-bezier(0.20, 0.88, 0.28, 1.00)', durMul: 1.04, glow: '#f59e0b' },
+    sd_seed:          { archetype: 'bloom_spring', curve: 'cubic-bezier(0.18, 0.94, 0.24, 1.06)', durMul: 0.96, glow: '#22c55e' },
+    minimax_conch:    { archetype: 'aria_wave',    curve: 'cubic-bezier(0.22, 0.82, 0.30, 1.00)', durMul: 1.02, glow: '#f472b6' },
+    mistral_baguette: { archetype: 'fencing_snap', curve: 'cubic-bezier(0.09, 0.98, 0.15, 1.02)', durMul: 0.85, glow: '#ef4444' },
+    llama_alpaca:     { archetype: 'runic_hop',    curve: 'cubic-bezier(0.16, 0.94, 0.22, 1.05)', durMul: 0.95, glow: '#38bdf8' },
+    mimo_jester:      { archetype: 'jester_flip',  curve: 'cubic-bezier(0.12, 0.98, 0.20, 1.08)', durMul: 0.86, glow: '#fbbf24' },
+    longcat_hunter:   { archetype: 'claw_lunge',   curve: 'cubic-bezier(0.10, 0.96, 0.18, 1.03)', durMul: 0.88, glow: '#f59e0b' }
+  };
+
+  var HITSTOP_TIERS = {
+    light: { freezeMs: 32, shakeCls: 'dd-shake-light', shakeMs: 150 },
+    heavy: { freezeMs: 64, shakeCls: 'dd-shake-heavy', shakeMs: 250 },
+    crit:  { freezeMs: 92, shakeCls: 'dd-shake-crit',  shakeMs: 340 }
+  };
+
+  var LIFECYCLE_EVENTS = ['attack', 'cast', 'hit', 'crit', 'death', 'virtue', 'affliction'];
+
+  function getSpeedMult() {
+    try {
+      var raw = getComputedStyle(document.documentElement).getPropertyValue('--anim-speed');
+      var v = parseFloat(raw);
+      return (v && v > 0) ? v : 1;
+    } catch (_) {
+      return 1;
+    }
+  }
+
+  function injectStyles() {
+    if (document.getElementById('ddPuppetJuiceStyle')) return;
+    var heroRules = '';
+    var ids = Object.keys(HERO_CURVES);
+    for (var i = 0; i < ids.length; i++) {
+      var id = ids[i];
+      var p = HERO_CURVES[id];
+      heroRules +=
+        '.chibi4k-puppet[data-hero-id="' + id + '"]{--hero-curve:' + p.curve + ';--hero-dur-mul:' + p.durMul + ';--hero-glow:' + p.glow + ';}' +
+        '.dd-unit:has(.chibi4k-puppet[data-hero-id="' + id + '"]){--hero-curve:' + p.curve + ';--hero-dur-mul:' + p.durMul + ';--hero-glow:' + p.glow + ';}';
+    }
+
+    var css =
+      heroRules +
+      '.dd-unit.act-rush-hero,.dd-unit.act-cast-hero,.dd-unit.act-slam-hero,.dd-unit.act-ranged-hero,.dd-unit.act-guard-hero{' +
+        'animation-timing-function:var(--hero-curve,cubic-bezier(0.16,1,0.3,1))!important;' +
+        'animation-duration:calc(0.60s * var(--hero-dur-mul,1) / var(--anim-speed,1))!important;' +
+      '}' +
+      '.dd-hitstop-freeze,.dd-hitstop-freeze *{animation-play-state:paused!important;}' +
+      '@keyframes ddShakeLight{0%,100%{transform:translate3d(0,0,0)}30%{transform:translate3d(-2px,1px,0)}65%{transform:translate3d(2px,-1px,0)}}' +
+      '@keyframes ddShakeHeavy{0%,100%{transform:translate3d(0,0,0)}22%{transform:translate3d(-5px,2px,0)}52%{transform:translate3d(5px,-2px,0)}78%{transform:translate3d(-3px,1px,0)}}' +
+      '@keyframes ddShakeCrit{0%,100%{transform:translate3d(0,0,0)}18%{transform:translate3d(-8px,3px,0) rotate(-0.4deg)}42%{transform:translate3d(8px,-3px,0) rotate(0.4deg)}68%{transform:translate3d(-5px,2px,0)}85%{transform:translate3d(3px,-1px,0)}}' +
+      '@keyframes ddCritFlashScale{0%{transform:scale(1);filter:brightness(1)}22%{transform:scale(1.16);filter:brightness(1.85) saturate(1.35) drop-shadow(0 0 18px #fde047)}60%{transform:scale(1.05);filter:brightness(1.25)}100%{transform:scale(1);filter:brightness(1)}}' +
+      '@keyframes ddKillAfterimage{0%{opacity:0.72;transform:translate3d(0,0,0) scale(1.04);filter:brightness(1.5) saturate(0.4)}100%{opacity:0;transform:translate3d(26px,-18px,0) scale(1.18);filter:brightness(0.6) saturate(0)}}' +
+      '@keyframes ddVirtueAwaken{0%{transform:translate3d(0,0,0) scale(1);filter:brightness(1)}35%{transform:translate3d(0,-14px,0) scale(1.12);filter:brightness(1.65) drop-shadow(0 0 22px #facc15)}100%{transform:translate3d(0,0,0) scale(1);filter:brightness(1)}}' +
+      '@keyframes ddAfflictShudder{0%,100%{transform:translate3d(0,0,0) scale(1);filter:brightness(1)}25%{transform:translate3d(-6px,2px,0) scale(0.96);filter:brightness(0.75) drop-shadow(0 0 16px #f43f5e)}60%{transform:translate3d(6px,-2px,0) scale(0.97);filter:brightness(0.82) drop-shadow(0 0 14px #9f1239)}}' +
+      '#stageCamera.dd-shake-light{animation:ddShakeLight calc(0.15s / var(--anim-speed,1)) ease-out;}' +
+      '#stageCamera.dd-shake-heavy{animation:ddShakeHeavy calc(0.25s / var(--anim-speed,1)) cubic-bezier(0.36,0.07,0.19,0.97);}' +
+      '#stageCamera.dd-shake-crit{animation:ddShakeCrit calc(0.34s / var(--anim-speed,1)) cubic-bezier(0.36,0.07,0.19,0.97);}' +
+      '.dd-unit.dd-crit-flash{animation:ddCritFlashScale calc(0.32s / var(--anim-speed,1)) cubic-bezier(0.16,1,0.3,1);}' +
+      '.dd-unit.dd-virtue-awaken{animation:ddVirtueAwaken calc(0.56s / var(--anim-speed,1)) cubic-bezier(0.18,0.92,0.24,1.02);}' +
+      '.dd-unit.dd-afflict-shudder{animation:ddAfflictShudder calc(0.48s / var(--anim-speed,1)) ease-in-out;}' +
+      '.dd-kill-afterimage{position:absolute;inset:0;pointer-events:none;z-index:46;animation:ddKillAfterimage calc(0.38s / var(--anim-speed,1)) ease-out forwards;}' +
+      '@media (prefers-reduced-motion:reduce){#stageCamera.dd-shake-light,#stageCamera.dd-shake-heavy,#stageCamera.dd-shake-crit,.dd-unit.dd-crit-flash,.dd-unit.dd-virtue-awaken,.dd-unit.dd-afflict-shudder,.dd-kill-afterimage{animation:none!important;}}';
+
+    var style = document.createElement('style');
+    style.id = 'ddPuppetJuiceStyle';
+    style.textContent = css;
+    document.head.appendChild(style);
+  }
+
+  var shakeTimer = null;
+  function triggerTieredImpact(tier, targetEl) {
+    var spec = HITSTOP_TIERS[tier] || HITSTOP_TIERS.light;
+    var spd = getSpeedMult();
+    var freezeMs = Math.max(16, Math.round(spec.freezeMs / spd));
+    var shakeMs = Math.max(80, Math.round(spec.shakeMs / spd));
+
+    if (targetEl && targetEl.classList) {
+      targetEl.classList.add('dd-hitstop-freeze');
+      if (tier === 'crit') {
+        targetEl.classList.remove('dd-crit-flash');
+        void targetEl.offsetWidth;
+        targetEl.classList.add('dd-crit-flash');
+      }
+      setTimeout(function () {
+        try { targetEl.classList.remove('dd-hitstop-freeze'); } catch (_) {}
+      }, freezeMs);
+    }
+
+    var cam = document.getElementById('stageCamera');
+    if (cam && cam.classList) {
+      cam.classList.remove('dd-shake-light', 'dd-shake-heavy', 'dd-shake-crit');
+      void cam.offsetWidth;
+      cam.classList.add(spec.shakeCls);
+      if (shakeTimer) clearTimeout(shakeTimer);
+      shakeTimer = setTimeout(function () {
+        try {
+          cam.classList.remove('dd-shake-light', 'dd-shake-heavy', 'dd-shake-crit');
+          if (!cam.classList.contains('action-focus')) cam.style.transform = '';
+        } catch (_) {}
+      }, shakeMs);
+    }
+  }
+
+  function spawnKillAfterimage(unitEl) {
+    if (!unitEl || !unitEl.parentNode) return null;
+    try {
+      var ghost = document.createElement('div');
+      ghost.className = 'dd-kill-afterimage';
+      ghost.setAttribute('data-vfx-ts', String(Date.now()));
+      if (unitEl.innerHTML) {
+        var img = unitEl.querySelector && unitEl.querySelector('img');
+        if (img && img.src) {
+          var gImg = document.createElement('img');
+          gImg.src = img.src;
+          gImg.alt = '';
+          gImg.style.cssText = 'width:100%;height:100%;object-fit:contain;pointer-events:none;';
+          ghost.appendChild(gImg);
+        }
+      }
+      unitEl.appendChild(ghost);
+      var lifeMs = Math.max(140, Math.round(400 / getSpeedMult()));
+      setTimeout(function () {
+        try { if (ghost.parentNode) ghost.remove(); } catch (_) {}
+      }, lifeMs);
+      return ghost;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function triggerResolveAwakening(unitEl, isVirtue) {
+    if (!unitEl || !unitEl.classList) return false;
+    var cls = isVirtue ? 'dd-virtue-awaken' : 'dd-afflict-shudder';
+    unitEl.classList.remove('dd-virtue-awaken', 'dd-afflict-shudder');
+    void unitEl.offsetWidth;
+    unitEl.classList.add(cls);
+    var durMs = Math.max(220, Math.round((isVirtue ? 580 : 500) / getSpeedMult()));
+    setTimeout(function () { resetUnitDrift(unitEl); }, durMs);
+    return true;
+  }
+
+  var TRANSIENT_CLASSES = [
+    'hit-recoil', 'hit-recoil-crit', 'act-hurt-hero', 'act-dodge',
+    'act-rush-hero', 'act-cast-hero', 'act-slam-hero', 'act-ranged-hero',
+    'act-guard-hero', 'act-rush-enemy', 'act-cast-enemy', 'act-slam-enemy',
+    'act-ranged-enemy', 'act-guard-enemy', 'act-pounce-enemy', 'act-roar-enemy',
+    'dd-crit-flash', 'dd-virtue-awaken', 'dd-afflict-shudder', 'dd-hitstop-freeze'
+  ];
+
+  function resetUnitDrift(el) {
+    if (!el || !el.classList) return;
+    if (el.classList.contains('corpse') || el.classList.contains('act-death-hero')) return;
+    for (var i = 0; i < TRANSIENT_CLASSES.length; i++) {
+      el.classList.remove(TRANSIENT_CLASSES[i]);
+    }
+    if (el.style) {
+      if (el.style.transform) el.style.transform = '';
+      if (el.style.opacity) el.style.opacity = '';
+      if (el.style.filter) el.style.filter = '';
+    }
+  }
+
+  function triggerLifecycle(unitEl, kind) {
+    if (!unitEl || !unitEl.classList) return false;
+    if (kind === 'attack') {
+      unitEl.classList.add('act-rush-hero');
+      setTimeout(function () { resetUnitDrift(unitEl); }, 620);
+      return true;
+    }
+    if (kind === 'cast') {
+      unitEl.classList.add('act-cast-hero');
+      setTimeout(function () { resetUnitDrift(unitEl); }, 620);
+      return true;
+    }
+    if (kind === 'hit') {
+      unitEl.classList.add('hit-recoil');
+      triggerTieredImpact('heavy', unitEl);
+      setTimeout(function () { resetUnitDrift(unitEl); }, 620);
+      return true;
+    }
+    if (kind === 'crit') {
+      unitEl.classList.add('hit-recoil-crit');
+      triggerTieredImpact('crit', unitEl);
+      setTimeout(function () { resetUnitDrift(unitEl); }, 720);
+      return true;
+    }
+    if (kind === 'death') {
+      spawnKillAfterimage(unitEl);
+      return true;
+    }
+    if (kind === 'virtue') return triggerResolveAwakening(unitEl, true);
+    if (kind === 'affliction') return triggerResolveAwakening(unitEl, false);
+    return false;
+  }
+
+  function init() {
+    try {
+      injectStyles();
+
+      document.addEventListener('animationend', function (ev) {
+        try {
+          var el = ev && ev.target;
+          if (!el || !el.classList) return;
+          if (el.classList.contains('dd-unit')) {
+            if (
+              el.classList.contains('hit-recoil') ||
+              el.classList.contains('hit-recoil-crit') ||
+              el.classList.contains('act-dodge') ||
+              el.classList.contains('dd-crit-flash') ||
+              el.classList.contains('dd-virtue-awaken') ||
+              el.classList.contains('dd-afflict-shudder')
+            ) {
+              resetUnitDrift(el);
+            }
+          }
+        } catch (_) {}
+      }, true);
+
+      if (typeof MutationObserver !== 'undefined') {
+        var _pjObsBusy = false;
+        var obs = new MutationObserver(function (mutations) {
+          if (_pjObsBusy) return;
+          _pjObsBusy = true;
+          try {
+          for (var i = 0; i < mutations.length; i++) {
+            var m = mutations[i];
+            if (m.type !== 'attributes' || m.attributeName !== 'class') continue;
+            var el = m.target;
+            if (!el || !el.classList) continue;
+            if (el.classList.contains('dd-unit')) {
+              if (el.classList.contains('hit-recoil-crit')) {
+                triggerTieredImpact('crit', el);
+                (function (u) { setTimeout(function () { resetUnitDrift(u); }, 720); })(el);
+              } else if (el.classList.contains('hit-recoil')) {
+                var cam = document.getElementById('stageCamera');
+                var isHeavy = !!(cam && cam.classList.contains('clash-heavy'));
+                triggerTieredImpact(isHeavy ? 'heavy' : 'light', el);
+                (function (u) { setTimeout(function () { resetUnitDrift(u); }, 620); })(el);
+              } else if (el.classList.contains('corpse') || el.classList.contains('act-death-hero')) {
+                if (!el.getAttribute('data-afterimage-fired')) {
+                  el.setAttribute('data-afterimage-fired', '1');
+                  spawnKillAfterimage(el);
+                }
+              } else if (el.classList.contains('resolve-virtue')) {
+                triggerResolveAwakening(el, true);
+              } else if (el.classList.contains('resolve-affliction')) {
+                triggerResolveAwakening(el, false);
+              }
+            }
+          }
+          } finally { _pjObsBusy = false; }
+        });
+        obs.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+      }
+    } catch (_) {}
+  }
+
+  global.DDPuppetJuice = {
+    HERO_CURVES: HERO_CURVES,
+    HITSTOP_TIERS: HITSTOP_TIERS,
+    LIFECYCLE_EVENTS: LIFECYCLE_EVENTS,
+    triggerTieredImpact: triggerTieredImpact,
+    spawnKillAfterimage: spawnKillAfterimage,
+    triggerResolveAwakening: triggerResolveAwakening,
+    triggerLifecycle: triggerLifecycle,
+    resetUnitDrift: resetUnitDrift
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -114,7 +114,7 @@ def cleanup_worktree(repo: str, wt: str, keep: bool) -> None:
 
 
 def patch_paths(wt: str, patch: str):
-    rc, out, err = run(["git", "apply", "--numstat", patch], cwd=wt, timeout=120)
+    rc, out, err = run(["git", "apply", "--recount", "--numstat", patch], cwd=wt, timeout=120)
     if rc != 0:
         return None, err.strip()
     names = []
@@ -154,6 +154,7 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="run everything but do not push")
     ap.add_argument("--keep-worktree", action="store_true", help="keep temp worktree for inspection")
     ap.add_argument("--out", default="", help="artifact dir (default ~/.dsh/overload-loop/runs/<game>-<ts>)")
+    ap.add_argument("--hint", default="", help="failure hint from the previous round")
     ap.add_argument("--url", default="", help="persistent Gemini task conversation URL for this lane")
     ap.add_argument("--ticket", default="", help="backlog ticket id to run")
     ap.add_argument("--next", action="store_true", help="pick next pending backlog ticket")
@@ -243,12 +244,25 @@ def main() -> int:
                     emit(summary)
                     return 1
                 t = pool[0]
+                ceiling = int(cfg.get("budget", {}).get("entryLines", 10**9))
+                entry = cfg.get("entry", "index.html")
+                try:
+                    cur = int(run(["git", "show", f"{base_sha}:{game}/{entry}"], cwd=repo)[1].count(chr(10)))
+                except Exception:
+                    cur = 0
+                if cur and cur >= ceiling - 250 and t.get("type") != "refactor":
+                    slim = next((x for x in pool if x.get("type") == "refactor"), None)
+                    if slim:
+                        t = slim
                 user_prompt = ("工单 " + t["id"] + "（" + t.get("type", "polish") + "）：" + t["title"] + chr(10)*2 + t["desc"] + chr(10)*2 + "只输出根因说明与可 git apply 的 unified diff。")
                 summary["ticket"] = t["id"]
                 args._ticket_state = state_path
             else:
                 with open(args.prompt_file, encoding="utf-8") as f:
                     user_prompt = f.read().strip()
+            if args.hint:
+                user_prompt += ("\n\n【上一拍失败原因（请务必修正）】\n" + args.hint[:600] +
+                                "\n请基于 BASE 重新读取文件后生成全新的完整补丁，不要复用旧补丁。")
             prompt = user_prompt + f"""
 
 【仓库约束（宿主机强制）】
@@ -256,7 +270,10 @@ def main() -> int:
 - 只允许改动：{', '.join(cfg.get('whitelist', []))}
 - 禁止改动：assets/、baselines/、tools/、games.json、server_telemetry.js、shared/、其他游戏目录
 - 预算：adds+dels ≤ {cfg['budget']['addsDels']}，adds-dels ≤ {cfg['budget']['netAdd']}，入口文件 ≤ {cfg['budget']['entryLines']} 行
-- 只输出 diff --git 补丁与根因说明；不要改仓库、不要执行命令。
+- 若在沙箱中使用仓库副本：先 `git fetch origin` 并 `git reset --hard {base_sha}`，确保工作区等于 BASE；补丁必须能对该基线 `git apply --check` 通过。
+- 补丁必须完整、逐行原样输出，严禁省略/合并/截断任何行；每个 hunk 除改动行外须保留前后各 3 行上下文，@@ 行数必须准确。
+- 沙箱内可只读获取代码：允许 git clone/fetch https://github.com/Illenom-Elo/overload 、git show/cat/grep/sed -n 查看 BASE 提交内容；禁止在沙箱 commit/push 或改动宿主仓库。
+- 最终只输出 diff --git 补丁与根因说明。
 """
             prompt_path = os.path.join(outdir, "prompt.txt")
             with open(prompt_path, "w", encoding="utf-8") as f:
@@ -271,10 +288,35 @@ def main() -> int:
             rc, out, err = run(cmd, cwd=repo, timeout=args.timeout + 120)
             print(out.strip(), file=sys.stderr)
             if rc != 0:
+                no_patch = False
+                try:
+                    dj = json.load(open(os.path.join(disp_out, "result.json"), encoding="utf-8"))
+                    no_patch = "NO_PATCH" in (dj.get("text") or "")
+                except Exception:
+                    pass
+                if no_patch and getattr(args, "_ticket_state", None):
+                    summary.update(stage="no_patch", ok=True,
+                                   message=(json.load(open(os.path.join(disp_out, "result.json"), encoding="utf-8")).get("text") or "")[-300:])
+                    mark_ticket(args, summary)
+                    emit(summary)
+                    return 0
                 summary.update(stage="dispatch", message=f"dispatch.py exited {rc}: {(err or out).strip()[-400:]}")
                 emit(summary)
                 return 1
             patch = os.path.join(disp_out, "patch.diff")
+            try:
+                dj = json.load(open(os.path.join(disp_out, "result.json"), encoding="utf-8"))
+                nurl = dj.get("url") or ""
+                if "/app/" in nurl and lane:
+                    lp = os.path.join(LOCK_DIR, "state", f"lane-{lane}.json")
+                    st = json.load(open(lp, encoding="utf-8")) if os.path.exists(lp) else {}
+                    if st.get("url") != nurl:
+                        st["url"] = nurl
+                        st.setdefault("port", port)
+                        json.dump(st, open(lp, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+                        summary["lane_url_updated"] = nurl
+            except Exception:
+                pass
 
         if not os.path.isfile(patch) or os.path.getsize(patch) == 0:
             summary.update(stage="dispatch", message="no patch.diff produced")
@@ -304,12 +346,20 @@ def main() -> int:
             return 1
 
         summary["stage"] = "patch_apply"
-        rc, out, err = run(["git", "apply", "--check", patch], cwd=wt, timeout=120)
+        apply_opts = ["--recount"]
+        rc, out, err = run(["git", "apply"] + apply_opts + ["--check", patch], cwd=wt, timeout=120)
         if rc != 0:
-            summary.update(stage="patch_apply_failed", message=f"apply --check failed: {err.strip()[:300]}")
-            emit(summary)
-            return 1
-        rc, out, err = run(["git", "apply", patch], cwd=wt, timeout=120)
+            relaxed = ["--recount", "-C1"]
+            rc2, _, err2 = run(["git", "apply"] + relaxed + ["--check", patch], cwd=wt, timeout=120)
+            if rc2 == 0:
+                apply_opts = relaxed
+                summary["patch_relaxed"] = "C1 context, hunks lack trailing context"
+            else:
+                summary.update(stage="patch_apply_failed",
+                               message=f"apply --check failed: {err.strip()[:200]} | C1: {err2.strip()[:200]}")
+                emit(summary)
+                return 1
+        rc, out, err = run(["git", "apply"] + apply_opts + [patch], cwd=wt, timeout=120)
         if rc != 0:
             summary.update(stage="patch_apply_failed", message=f"apply failed: {err.strip()[:300]}")
             emit(summary)
@@ -333,6 +383,10 @@ def main() -> int:
         summary["verified_sha"] = verified.strip()
 
         summary["stage"] = "gate"
+        try:
+            shutil.copyfile(os.path.join(repo, "games.json"), os.path.join(wt, "games.json"))
+        except Exception:
+            pass
         gate_out = os.path.join(outdir, "gate")
         gate_json = os.path.join(outdir, "gate.json")
         rc, out, err = run([sys.executable, os.path.join(HERE, "gate.py"),

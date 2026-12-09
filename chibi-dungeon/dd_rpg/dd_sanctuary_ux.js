@@ -1,0 +1,517 @@
+/* Overload Chibi-Dungeon — M11/W3-2 6 Zero-Flicker Sanctuary Themes, Bilingual Parity & Accessible <=2-Tap Mobile UX
+ * External zero-line mount for index.html. Zero backdrop-filter. Zero blocking modals.
+ * - 6 Sanctuary Themes applied synchronously via CSS variables (0 flicker, localStorage persisted)
+ * - Compact 1-tap theme switcher pill bar (<=2 taps, >=44px touch targets, safe-area thumb-zone)
+ * - Full ZH/EN live toggle parity + keyboard focus-visible/Escape/ARIA accessibility
+ */
+(function (global) {
+  'use strict';
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  if (window.__DD_SANCTUARY_UX_LOADED__) return;
+  window.__DD_SANCTUARY_UX_LOADED__ = true;
+
+  var THEME_KEY = 'overload_dd_sanctuary_theme_v1';
+  var SAVE_KEY = 'overload_dd_rpg_save_v1';
+
+  var SANCTUARY_THEMES = [
+    { id: 'crypt',     zh: '暗黑墓穴', en: 'Crypt',     icon: '🕯️', bg: '#0f0c1d', card: '#1a152e', gold: '#facc15', accent: '#a78bfa' },
+    { id: 'cathedral', zh: '绯红圣堂', en: 'Cathedral', icon: '🩸', bg: '#190b14', card: '#291220', gold: '#fda4af', accent: '#f43f5e' },
+    { id: 'astral',    zh: '星穹秘殿', en: 'Astral',    icon: '✨', bg: '#091124', card: '#111d3a', gold: '#7dd3fc', accent: '#38bdf8' },
+    { id: 'weald',     zh: '幽翠密林', en: 'Weald',     icon: '🌿', bg: '#0b1914', card: '#132820', gold: '#86efac', accent: '#22c55e' },
+    { id: 'cove',      zh: '深渊海窟', en: 'Cove',      icon: '🌊', bg: '#081822', card: '#102736', gold: '#67e8f9', accent: '#06b6d4' },
+    { id: 'sunspire',  zh: '辉金日塔', en: 'Sunspire',  icon: '☀️', bg: '#1b1409', card: '#2b200f', gold: '#fde047', accent: '#f59e0b' }
+  ];
+
+  function getSavedThemeId() {
+    try {
+      var id = localStorage.getItem(THEME_KEY);
+      for (var i = 0; i < SANCTUARY_THEMES.length; i++) {
+        if (SANCTUARY_THEMES[i].id === id) return id;
+      }
+    } catch (_) {}
+    return 'crypt';
+  }
+
+  function applyTheme(themeId) {
+    var chosen = SANCTUARY_THEMES[0];
+    for (var i = 0; i < SANCTUARY_THEMES.length; i++) {
+      if (SANCTUARY_THEMES[i].id === themeId) {
+        chosen = SANCTUARY_THEMES[i];
+        break;
+      }
+    }
+    try {
+      var root = document.documentElement;
+      if (root && root.style) {
+        root.setAttribute('data-sanctuary-theme', chosen.id);
+        root.style.setProperty('--dd-sanctuary-bg', chosen.bg);
+        root.style.setProperty('--dd-sanctuary-card', chosen.card);
+        root.style.setProperty('--dd-sanctuary-gold', chosen.gold);
+        root.style.setProperty('--dd-sanctuary-accent', chosen.accent);
+      }
+      localStorage.setItem(THEME_KEY, chosen.id);
+    } catch (_) {}
+    return chosen;
+  }
+
+  // Apply synchronously before paint to guarantee 0 flicker
+  var currentTheme = applyTheme(getSavedThemeId());
+
+  function isEnglish() {
+    try {
+      if (global && global.G && typeof global.G.lang === 'string') {
+        return global.G.lang === 'en';
+      }
+      var ids = ['btnLangHamlet', 'btnLangEquip', 'btnLangStage'];
+      for (var i = 0; i < ids.length; i++) {
+        var btn = document.getElementById(ids[i]);
+        if (btn && btn.textContent) {
+          if (/(中文|中\s*$)/.test(btn.textContent.trim())) return true;
+          if (/EN\s*$/i.test(btn.textContent.trim())) return false;
+        }
+      }
+      var raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.lang === 'string') return parsed.lang === 'en';
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function injectStyles() {
+    if (document.getElementById('ddSanctuaryUxStyle')) return;
+    var style = document.createElement('style');
+    style.id = 'ddSanctuaryUxStyle';
+    style.textContent =
+      'html[data-sanctuary-theme]:not([data-sanctuary-theme="crypt"]) body{background-color:var(--dd-sanctuary-bg)!important;}' +
+      'html[data-sanctuary-theme]:not([data-sanctuary-theme="crypt"]) .facility-card,' +
+      'html[data-sanctuary-theme]:not([data-sanctuary-theme="crypt"]) .q-card{background-color:var(--dd-sanctuary-card)!important;border-color:color-mix(in srgb,var(--dd-sanctuary-accent) 42%,transparent)!important;}' +
+      '#ddThemeDock{position:fixed;left:10px;bottom:calc(114px + env(safe-area-inset-bottom,0px));z-index:8885;display:flex;align-items:center;gap:4px;}' +
+      '#ddThemeToggle{min-width:44px;min-height:44px;padding:0 11px;border-radius:999px;border:1px solid var(--dd-sanctuary-accent,#a78bfa);' +
+      'background:#171327;color:var(--dd-sanctuary-gold,#fde047);font:700 12px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.42);}' +
+      '#ddThemeTray{display:none;flex-wrap:wrap;gap:4px;padding:5px;border-radius:12px;background:#141024;border:1px solid rgba(255,255,255,0.18);box-shadow:0 6px 18px rgba(0,0,0,0.55);max-width:min(300px,calc(100vw - 80px));}' +
+      '#ddThemeTray.open{display:flex;}' +
+      '.dd-theme-chip{min-width:44px;min-height:44px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,255,255,0.15);background:#221c38;color:#eee8ff;font:700 11.5px/1 system-ui,sans-serif;cursor:pointer;}' +
+      '.dd-theme-chip.active{border-color:#fde047;background:#332854;color:#fde047;}' +
+      '#ddThemeToggle:focus-visible,.dd-theme-chip:focus-visible,.dd-supply-preset-btn:focus-visible,.dd-party-btn:focus-visible,.dd-party-save-btn:focus-visible{outline:2px solid #fde047;outline-offset:2px;}';
+    document.head.appendChild(style);
+  }
+
+  var _refreshCallbacks = [];
+  function registerRefresh(fn) {
+    if (typeof fn === 'function') _refreshCallbacks.push(fn);
+  }
+  function refreshLanguage() {
+    for (var i = 0; i < _refreshCallbacks.length; i++) {
+      try { _refreshCallbacks[i](); } catch (_) {}
+    }
+  }
+
+  function init() {
+    try {
+      injectStyles();
+      var dock = document.createElement('div');
+      dock.id = 'ddThemeDock';
+
+      var toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.id = 'ddThemeToggle';
+      toggle.setAttribute('aria-expanded', 'false');
+
+      var tray = document.createElement('div');
+      tray.id = 'ddThemeTray';
+      tray.setAttribute('role', 'group');
+
+      dock.appendChild(toggle);
+      dock.appendChild(tray);
+      document.body.appendChild(dock);
+
+      function renderDock() {
+        var en = isEnglish();
+        toggle.textContent = currentTheme.icon + ' ' + (en ? 'Theme' : '圣殿');
+        toggle.setAttribute('aria-label', en ? 'Switch Sanctuary Theme' : '切换圣殿主题');
+        tray.setAttribute('aria-label', en ? 'Sanctuary Themes' : '圣殿主题列表');
+        var _dockSig = (en ? 'en' : 'zh') + '|' + currentTheme.id;
+        if (tray.getAttribute('data-dock-sig') === _dockSig) return;
+        tray.setAttribute('data-dock-sig', _dockSig);
+        tray.innerHTML = '';
+        for (var i = 0; i < SANCTUARY_THEMES.length; i++) {
+          (function (t) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            var isAct = t.id === currentTheme.id;
+            b.className = 'dd-theme-chip' + (isAct ? ' active' : '');
+            b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+            b.textContent = (isAct ? '✓ ' : '') + t.icon + ' ' + (en ? t.en : t.zh);
+            b.onclick = function () {
+              currentTheme = applyTheme(t.id);
+              tray.classList.remove('open');
+              toggle.setAttribute('aria-expanded', 'false');
+              renderDock();
+            };
+            tray.appendChild(b);
+          })(SANCTUARY_THEMES[i]);
+        }
+      }
+
+      toggle.onclick = function () {
+        var open = tray.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+
+      document.addEventListener('keydown', function (ev) {
+        if (ev && ev.key === 'Escape' && tray.classList.contains('open')) {
+          tray.classList.remove('open');
+          toggle.setAttribute('aria-expanded', 'false');
+          try { toggle.focus(); } catch (_) {}
+        }
+      });
+
+      document.addEventListener('click', function (ev) {
+        var tgt = ev && ev.target && ev.target.closest ? ev.target.closest('#btnLangHamlet,#btnLangEquip,#btnLangStage') : null;
+        if (tgt) setTimeout(refreshLanguage, 30);
+      }, true);
+
+      registerRefresh(renderDock);
+      renderDock();
+      initSupplyPresets();
+      initPartyPresets();
+    } catch (_) {}
+  }
+
+  var SUPPLY_PRESET_KEY = 'overload_dd_supply_preset_v1';
+  var SUPPLY_PRESETS = [
+    {
+      id: 'balanced',
+      icon: '⚖️',
+      zh: '均衡标准',
+      en: 'Balanced',
+      hintZh: '全能均衡配给（适合常规推图）',
+      hintEn: 'Balanced standard kit for general runs',
+      deltas: {}
+    },
+    {
+      id: 'dark_loot',
+      icon: '🌑',
+      zh: '暗火高爆',
+      en: 'Dark Loot',
+      hintZh: '火把-4 · 钥匙+2 · 圣水+2 · 绷带+1（低光高爆高掉率）',
+      hintEn: 'Torch-4 · Key+2 · HolyWater+2 · Bandage+1 (high-crit loot rush)',
+      deltas: { torch: -4, key: 2, holywater: 2, bandage: 1 }
+    },
+    {
+      id: 'sustain',
+      icon: '🛡️',
+      zh: '长途续航',
+      en: 'Endurance',
+      hintZh: '食物+4 · 药草+2 · 绷带+2 · 柴火+1 · 钥匙-1（稳血稳压）',
+      hintEn: 'Food+4 · Herbs+2 · Bandage+2 · Firewood+1 · Key-1 (safe sustain)',
+      deltas: { food: 4, herbs: 2, bandage: 2, firewood: 1, key: -1 }
+    }
+  ];
+
+  function getSavedSupplyPresetId() {
+    try {
+      var id = localStorage.getItem(SUPPLY_PRESET_KEY);
+      for (var i = 0; i < SUPPLY_PRESETS.length; i++) {
+        if (SUPPLY_PRESETS[i].id === id) return id;
+      }
+    } catch (_) {}
+    return 'balanced';
+  }
+
+  function setSavedSupplyPresetId(id) {
+    for (var i = 0; i < SUPPLY_PRESETS.length; i++) {
+      if (SUPPLY_PRESETS[i].id === id) {
+        try { localStorage.setItem(SUPPLY_PRESET_KEY, id); } catch (_) {}
+        return SUPPLY_PRESETS[i];
+      }
+    }
+    return SUPPLY_PRESETS[0];
+  }
+
+  function applySupplyPresetToSupplies(supplies, presetId) {
+    if (!supplies || typeof supplies !== 'object') return supplies;
+    var preset = SUPPLY_PRESETS[0];
+    for (var i = 0; i < SUPPLY_PRESETS.length; i++) {
+      if (SUPPLY_PRESETS[i].id === presetId) { preset = SUPPLY_PRESETS[i]; break; }
+    }
+    var deltas = preset.deltas || {};
+    var out = Object.assign({}, supplies);
+    var keys = Object.keys(deltas);
+    for (var k = 0; k < keys.length; k++) {
+      var key = keys[k];
+      var baseVal = typeof out[key] === 'number' ? out[key] : 0;
+      out[key] = Math.max(0, baseVal + deltas[key]);
+    }
+    return out;
+  }
+
+  function initSupplyPresets() {
+    try {
+      var sec = document.getElementById('secExpedition');
+      if (!sec || document.getElementById('ddSupplyPresetBar')) return;
+      var style = document.createElement('style');
+      style.textContent =
+        '.dd-supply-preset-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;padding:7px 9px;background:rgba(15,12,29,0.72);border:1px solid rgba(167,139,250,0.28);border-radius:10px;box-sizing:border-box;max-width:100%;}' +
+        '.dd-supply-preset-btn{min-height:38px;padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(30,24,52,0.88);color:#e2dcf7;font-size:11.5px;font-weight:700;cursor:pointer;transition:transform .12s,border-color .12s;}' +
+        '.dd-supply-preset-btn.active{border-color:var(--gold,#facc15);background:rgba(250,204,21,0.16);color:#fef08a;}' +
+        '.dd-supply-preset-hint{font-size:11px;color:#c7bee6;margin-left:4px;}' +
+        '@media (max-width:768px){.dd-supply-preset-btn{min-height:44px;min-width:44px;padding:8px 12px;}}';
+      document.head.appendChild(style);
+
+      var bar = document.createElement('div');
+      bar.id = 'ddSupplyPresetBar';
+      bar.className = 'dd-supply-preset-bar';
+      var currentPresetId = getSavedSupplyPresetId();
+
+      function renderPresetBar() {
+        var en = isEnglish();
+        var lenSel = document.getElementById('mapLengthSelect');
+        var fl = lenSel ? Math.max(1, Math.min(3, parseInt(lenSel.value, 10) || 1)) : 1;
+        var base = { torch: 9 * fl, food: 8 * fl, bandage: 3 * fl, antivenom: 3 * fl, holywater: 3 * fl, shovel: 3 * fl, herbs: 3 * fl, key: 2 * fl, firewood: fl };
+        var adj = applySupplyPresetToSupplies(base, currentPresetId);
+        var activeObj = SUPPLY_PRESETS[0];
+        var _preSig = (en ? 'en' : 'zh') + '|' + fl + '|' + currentPresetId;
+        if (bar.getAttribute('data-preset-sig') === _preSig) return;
+        bar.setAttribute('data-preset-sig', _preSig);
+        bar.innerHTML = '';
+        var lbl = document.createElement('span');
+        lbl.style.cssText = 'font-size:11.5px;font-weight:800;color:#fde047;';
+        lbl.textContent = en ? '🎒 Supply Preset:' : '🎒 出征补给预设：';
+        bar.appendChild(lbl);
+
+        for (var i = 0; i < SUPPLY_PRESETS.length; i++) {
+          (function (pr) {
+            var isAct = pr.id === currentPresetId;
+            if (isAct) activeObj = pr;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'dd-supply-preset-btn' + (isAct ? ' active' : '');
+            btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+            btn.textContent = (isAct ? '✓ ' : '') + pr.icon + ' ' + (en ? pr.en : pr.zh);
+            btn.onclick = function () {
+              currentPresetId = pr.id;
+              setSavedSupplyPresetId(pr.id);
+              renderPresetBar();
+            };
+            bar.appendChild(btn);
+          })(SUPPLY_PRESETS[i]);
+        }
+
+        var hint = document.createElement('span');
+        hint.className = 'dd-supply-preset-hint';
+        hint.textContent = en ? activeObj.hintEn : activeObj.hintZh;
+        bar.appendChild(hint);
+
+        var sub = document.getElementById('txtExpSub');
+        if (sub) {
+          sub.textContent = en
+            ? (fl + '-Floor (' + activeObj.en + '): Torch×' + adj.torch + ' · Food×' + adj.food + ' · Bandage×' + adj.bandage + ' · HolyWater×' + adj.holywater + ' · Herbs×' + adj.herbs + ' · Key×' + adj.key + ' · Firewood×' + adj.firewood)
+            : ('出征按 ' + fl + ' 层【' + activeObj.zh + '】配发：火把×' + adj.torch + ' · 食物×' + adj.food + ' · 绷带×' + adj.bandage + ' · 圣水×' + adj.holywater + ' · 药草×' + adj.herbs + ' · 钥匙×' + adj.key + ' · 柴火×' + adj.firewood);
+        }
+      }
+
+      var secBar = sec.querySelector('.section-bar');
+      if (secBar && secBar.parentNode) {
+        secBar.parentNode.insertBefore(bar, secBar.nextSibling);
+      } else {
+        sec.insertBefore(bar, sec.firstChild);
+      }
+      var lenSel = document.getElementById('mapLengthSelect');
+      if (lenSel) lenSel.addEventListener('change', renderPresetBar);
+      registerRefresh(renderPresetBar);
+      renderPresetBar();
+
+    } catch (_) {}
+  }
+
+  var PARTY_PRESET_KEY = 'overload_dd_party_presets_v1';
+  var PARTY_SLOT_META = [
+    { idx: 0, icon: '⚔️', zh: '编队 1', en: 'Squad 1' },
+    { idx: 1, icon: '🛡️', zh: '编队 2', en: 'Squad 2' },
+    { idx: 2, icon: '🔥', zh: '编队 3', en: 'Squad 3' }
+  ];
+
+  function getPartyPresets() {
+    try {
+      var raw = localStorage.getItem(PARTY_PRESET_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return [parsed[0] || null, parsed[1] || null, parsed[2] || null];
+      }
+    } catch (_) {}
+    return [null, null, null];
+  }
+
+  function savePartyPreset(slotIdx, uids, names) {
+    if (slotIdx < 0 || slotIdx > 2 || !Array.isArray(uids) || uids.length === 0) return null;
+    var list = getPartyPresets();
+    list[slotIdx] = {
+      uids: uids.slice(0, 4),
+      names: Array.isArray(names) ? names.slice(0, 4) : [],
+      savedAt: Date.now()
+    };
+    try { localStorage.setItem(PARTY_PRESET_KEY, JSON.stringify(list)); } catch (_) {}
+    return list[slotIdx];
+  }
+
+  function resolveValidPartyUids(savedUids, roster, restingUids) {
+    if (!Array.isArray(savedUids) || !Array.isArray(roster)) return [];
+    var restSet = {};
+    if (Array.isArray(restingUids)) {
+      for (var r = 0; r < restingUids.length; r++) restSet[restingUids[r]] = true;
+    }
+    var validMap = {};
+    for (var i = 0; i < roster.length; i++) {
+      if (roster[i] && roster[i].uid && !restSet[roster[i].uid]) validMap[roster[i].uid] = true;
+    }
+    var out = [];
+    for (var j = 0; j < savedUids.length && out.length < 4; j++) {
+      var u = savedUids[j];
+      if (validMap[u] && out.indexOf(u) === -1) out.push(u);
+    }
+    return out;
+  }
+
+  function loadPartyPreset(slotIdx, api) {
+    var list = getPartyPresets();
+    var preset = list[slotIdx];
+    if (!preset || !Array.isArray(preset.uids) || !preset.uids.length) return { ok: false, reason: 'empty' };
+    var bridge = api || window.__DD_PARTY_API__;
+    if (!bridge || typeof bridge.applyPartyUids !== 'function') return { ok: false, reason: 'no_bridge' };
+    var valid = resolveValidPartyUids(preset.uids, bridge.getRoster ? bridge.getRoster() : [], bridge.getRestingUids ? bridge.getRestingUids() : []);
+    if (!valid.length) return { ok: false, reason: 'no_valid_heroes' };
+    bridge.applyPartyUids(valid);
+    return { ok: true, uids: valid, dropped: preset.uids.length - valid.length };
+  }
+
+  function initPartyPresets() {
+    try {
+      var rosterGrid = document.getElementById('rosterGrid');
+      if (!rosterGrid || document.getElementById('ddPartyPresetBar')) return;
+      var style = document.createElement('style');
+      style.textContent =
+        '.dd-party-preset-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 10px;padding:7px 10px;background:rgba(15,12,29,0.78);border:1px solid rgba(167,139,250,0.3);border-radius:10px;box-sizing:border-box;max-width:100%;}' +
+        '.dd-party-slot-wrap{display:inline-flex;align-items:center;gap:3px;}' +
+        '.dd-party-btn{min-height:38px;padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(30,24,52,0.9);color:#e2dcf7;font-size:11.5px;font-weight:700;cursor:pointer;}' +
+        '.dd-party-btn.has-data{border-color:rgba(250,204,21,0.55);color:#fef08a;}' +
+        '.dd-party-save-btn{min-height:38px;min-width:38px;padding:5px 8px;border-radius:8px;border:1px solid rgba(125,211,252,0.35);background:rgba(14,32,56,0.88);color:#7dd3fc;font-size:11.5px;cursor:pointer;}' +
+        '.dd-party-msg{font-size:11px;color:#86efac;margin-left:4px;}' +
+        '@media (max-width:768px){.dd-party-btn,.dd-party-save-btn{min-height:44px;min-width:44px;padding:8px 10px;}}';
+      document.head.appendChild(style);
+
+      var bar = document.createElement('div');
+      bar.id = 'ddPartyPresetBar';
+      bar.className = 'dd-party-preset-bar';
+      var statusText = '';
+
+      function renderPartyBar() {
+        var en = isEnglish();
+        var presets = getPartyPresets();
+        var _ptySig = (en ? 'en' : 'zh') + '|' + JSON.stringify(presets) + '|' + statusText;
+        if (bar.getAttribute('data-party-sig') === _ptySig) return;
+        bar.setAttribute('data-party-sig', _ptySig);
+        bar.innerHTML = '';
+        var lbl = document.createElement('span');
+        lbl.style.cssText = 'font-size:11.5px;font-weight:800;color:#fde047;';
+        lbl.textContent = en ? '⚡ Party Presets (1-Tap):' : '⚡ 快捷编队预设（1步切换）：';
+        bar.appendChild(lbl);
+
+        for (var i = 0; i < PARTY_SLOT_META.length; i++) {
+          (function (meta) {
+            var wrap = document.createElement('span');
+            wrap.className = 'dd-party-slot-wrap';
+            var pr = presets[meta.idx];
+            var loadBtn = document.createElement('button');
+            loadBtn.type = 'button';
+            loadBtn.className = 'dd-party-btn' + (pr ? ' has-data' : '');
+            var countLabel = pr
+              ? (en ? (' (' + pr.uids.length + ')') : (' (' + pr.uids.length + '人)'))
+              : (en ? ' (Empty)' : ' (空)');
+            loadBtn.textContent = meta.icon + ' ' + (en ? meta.en : meta.zh) + countLabel;
+            loadBtn.title = pr && pr.names && pr.names.length ? pr.names.join(' / ') : (en ? 'Tap to save current squad' : '点击载入或保存当前编队');
+            loadBtn.onclick = function () {
+              var bridge = window.__DD_PARTY_API__;
+              if (!pr) {
+                if (bridge) {
+                  var cur = bridge.getPartyUids();
+                  var ros = bridge.getRoster();
+                  var nms = cur.map(function (u) { var h = ros.find(function (x) { return x && x.uid === u; }); return h ? (h.zh_name || h.name || u) : u; });
+                  savePartyPreset(meta.idx, cur, nms);
+                  statusText = en ? ('Saved ' + meta.en) : ('已保存 ' + meta.zh);
+                  renderPartyBar();
+                }
+                return;
+              }
+              var res = loadPartyPreset(meta.idx, bridge);
+              statusText = res.ok
+                ? (en ? ('Loaded ' + meta.en + ' (' + res.uids.length + ')') : ('已切换 ' + meta.zh + '（' + res.uids.length + '人）'))
+                : (en ? 'No available heroes in preset' : '预设中无可用上阵英雄');
+              renderPartyBar();
+            };
+
+            var saveBtn = document.createElement('button');
+            saveBtn.type = 'button';
+            saveBtn.className = 'dd-party-save-btn';
+            saveBtn.textContent = '💾';
+            saveBtn.setAttribute('aria-label', en ? ('Save current party to ' + meta.en) : ('保存当前出征编队至' + meta.zh));
+            saveBtn.title = en ? ('Save current party to ' + meta.en) : ('保存当前出征编队至' + meta.zh);
+            saveBtn.onclick = function () {
+              var bridge = window.__DD_PARTY_API__;
+              if (!bridge) return;
+              var cur = bridge.getPartyUids();
+              if (!cur.length) return;
+              var ros = bridge.getRoster();
+              var nms = cur.map(function (u) { var h = ros.find(function (x) { return x && x.uid === u; }); return h ? (h.zh_name || h.name || u) : u; });
+              savePartyPreset(meta.idx, cur, nms);
+              statusText = en ? ('Saved to ' + meta.en) : ('已存入' + meta.zh);
+              renderPartyBar();
+            };
+
+            wrap.appendChild(loadBtn);
+            wrap.appendChild(saveBtn);
+            bar.appendChild(wrap);
+          })(PARTY_SLOT_META[i]);
+        }
+
+        if (statusText) {
+          var msg = document.createElement('span');
+          msg.className = 'dd-party-msg';
+          msg.setAttribute('role', 'status');
+          msg.setAttribute('aria-live', 'polite');
+          msg.textContent = statusText;
+          bar.appendChild(msg);
+        }
+      }
+
+      rosterGrid.parentNode.insertBefore(bar, rosterGrid);
+      registerRefresh(renderPartyBar);
+      renderPartyBar();
+    } catch (_) {}
+  }
+
+  global.DDSanctuaryUX = {
+    SANCTUARY_THEMES: SANCTUARY_THEMES,
+    SUPPLY_PRESETS: SUPPLY_PRESETS,
+    PARTY_SLOT_META: PARTY_SLOT_META,
+    isEnglish: isEnglish,
+    refreshLanguage: refreshLanguage,
+    applyTheme: applyTheme,
+    getSavedThemeId: getSavedThemeId,
+    getSavedSupplyPresetId: getSavedSupplyPresetId,
+    setSavedSupplyPresetId: setSavedSupplyPresetId,
+    applySupplyPresetToSupplies: applySupplyPresetToSupplies,
+    getPartyPresets: getPartyPresets,
+    savePartyPreset: savePartyPreset,
+    loadPartyPreset: loadPartyPreset,
+    resolveValidPartyUids: resolveValidPartyUids
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

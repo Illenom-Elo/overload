@@ -159,7 +159,13 @@
     else if (statName === 'statusPotency') val = unit.statusPotency || 0;
     else if (statName === 'procRate') val = unit.procRate || 0;
     else if (statName === 'skillHaste') val = unit.skillHaste || 0;
-    else if (statName === 'crit') val = unit.critMod || 0;
+    else if (statName === 'crit') {
+      val = unit.critMod || 0;
+      if (unit.side === 'hero' && state && state.resonanceChain >= 2) {
+        const _rcfg = (global && global.DDRetention && global.DDRetention.RESONANCE_CONFIG) ? global.DDRetention.RESONANCE_CONFIG : null;
+        val += (_rcfg && typeof _rcfg.tier1CritBonus === 'number') ? _rcfg.tier1CritBonus : 3;
+      }
+    }
     else if (statName === 'dodge') val = unit.dodge || 0;
     else if (statName === 'prot') val = unit.prot || 0;
     else if (statName === 'spd') val = unit.spd || 0;
@@ -186,6 +192,7 @@
       } else if (statName === 'crit') {
         if (unit.rank >= 3 && pm.backCrit) val += pm.backCrit;
         if (state && state.round === 1 && pm.round1Crit) val += pm.round1Crit;
+        if (state && state.round === 1 && unit.evoDoctrineId === 'tempo_commander') val += 12;
         if (state && state.torch <= 50 && unit.eqBonus && Array.isArray(unit.eqBonus.set8Effects) && unit.eqBonus.set8Effects.includes('lowLightCrit')) val += 22;
       } else if (statName === 'acc') {
         if (unit.rank >= 3 && pm.backAcc) val += pm.backAcc;
@@ -193,7 +200,10 @@
         if (state && state.round === 1 && state.surprisedEnemies) val += 12;
       } else if (statName === 'spd') {
         if (state && state.round === 1 && pm.round1Spd) val += pm.round1Spd;
+        if (state && state.round === 1 && unit.evoDoctrineId === 'tempo_commander') val += 4;
         if (state && state.torch < 50 && pm.lowLightSpd) val += pm.lowLightSpd;
+      } else if (statName === 'dodge') {
+        if (unit.evoDoctrineId === 'sniper_pierce' && unit.rank === 1) val -= 10;
       }
     }
     // Sunder elemental aura reduces PROT by 15%
@@ -351,8 +361,60 @@
     return clamp(val, 0, 200);
   }
 
+  const BOSS_PHASE_TELEGRAPHS = {
+    northern_frost: [
+      { tier: 1, hpPct: 0.78, id: 'nf_t1', zh: '霜狱蓄力', counterHint: '眩晕/位移/标记或元素反应可反制打断' },
+      { tier: 2, hpPct: 0.48, id: 'nf_t2', zh: '诸神黄昏·终焉蓄能', counterHint: '元素反应/眩晕/护卫可反制二阶段狂暴' }
+    ],
+    celtic_mists: [
+      { tier: 1, hpPct: 0.78, id: 'cm_t1', zh: '魔眼聚能', counterHint: '眩晕/位移/标记或元素反应可反制打断' },
+      { tier: 2, hpPct: 0.48, id: 'cm_t2', zh: '巴罗尔灭世凝视', counterHint: '元素反应/眩晕/护卫可反制二阶段狂暴' }
+    ],
+    mediterranean_hades: [
+      { tier: 1, hpPct: 0.78, id: 'mh_t1', zh: '冥雷蓄势', counterHint: '眩晕/位移/标记或元素反应可反制打断' },
+      { tier: 2, hpPct: 0.48, id: 'mh_t2', zh: '冥王神罚蓄力', counterHint: '元素反应/眩晕/护卫可反制二阶段狂暴' }
+    ],
+    ancient_cradle: [
+      { tier: 1, hpPct: 0.78, id: 'ac_t1', zh: '业火轮蓄', counterHint: '眩晕/位移/标记或元素反应可反制打断' },
+      { tier: 2, hpPct: 0.48, id: 'ac_t2', zh: '红莲业火劫', counterHint: '元素反应/眩晕/护卫可反制二阶段狂暴' }
+    ],
+    yomi_hyakki: [
+      { tier: 1, hpPct: 0.78, id: 'yh_t1', zh: '百鬼妖刀蓄力', counterHint: '眩晕/位移/标记或元素反应可反制打断' },
+      { tier: 2, hpPct: 0.48, id: 'yh_t2', zh: '八岐雷煞狂潮', counterHint: '元素反应/眩晕/护卫可反制二阶段狂暴' }
+    ],
+    mesoamerica_eclipse: [
+      { tier: 1, hpPct: 0.78, id: 'me_t1', zh: '血阳献祭蓄能', counterHint: '眩晕/位移/标记或元素反应可反制打断' },
+      { tier: 2, hpPct: 0.48, id: 'me_t2', zh: '黑曜日蚀终焉', counterHint: '元素反应/眩晕/护卫可反制二阶段狂暴' }
+    ],
+    rlyeh_abyss: [
+      { tier: 1, hpPct: 0.78, id: 'ra_t1', zh: '星门低语蓄力', counterHint: '眩晕/位移/标记或元素反应可反制打断' },
+      { tier: 2, hpPct: 0.48, id: 'ra_t2', zh: '旧日降临·深渊星门', counterHint: '元素反应/眩晕/护卫可反制二阶段狂暴' }
+    ]
+  };
+
+  function getBossTelegraphsForRegion(regionId) {
+    return BOSS_PHASE_TELEGRAPHS[regionId] || BOSS_PHASE_TELEGRAPHS.northern_frost;
+  }
+
+  function tryCounterBossTelegraph(state, target, reasonZh) {
+    if (!target || target.tier !== 'boss' || !target.bossTelegraph) return false;
+    const tg = target.bossTelegraph;
+    target.bossTelegraph = null;
+    target.mods = (target.mods || []).filter(m => m.label !== '蓄力神甲');
+    target.mods.push({ stat: 'prot', val: -8, dur: 2, label: '反制破甲' }); if (state && Array.isArray(state.heroes)) { for (let _hi = 0; _hi < state.heroes.length; _hi++) { if (!state.heroes[_hi].dead) state.heroes[_hi].stress = Math.max(0, (state.heroes[_hi].stress || 0) - 6); } }
+    if (state && state.stats) state.stats.bossTelegraphsCountered = (state.stats.bossTelegraphsCountered || 0) + 1;
+    if (state && global && global.DDRetention && typeof global.DDRetention.onResonanceTrigger === 'function') global.DDRetention.onResonanceTrigger(state, null, 0, reasonZh);
+    logEvent(state, `⚡ [阶段反制成功] ${reasonZh}打断了 ${target.zh_name} 的【${tg.zh}】，护甲 -15%！`);
+    return true;
+  }
+
   function instantiateMonster(template, diffObj, uid) {
-    const hp = Math.max(8, Math.round(template.stats.hp * diffObj.hpMul));
+    let effBaseHp = template.stats.hp;
+    if (template.tier === 'boss' && diffObj.id === 'champion') {
+      const ratio = (template.stats.hp - 108) / 108;
+      effBaseHp = Math.round(284 * (1 + ratio * 0.10));
+    }
+    const hp = Math.max(8, Math.round(effBaseHp * diffObj.hpMul));
     const res = {};
     for (const k in template.res) res[k] = template.res[k] + diffObj.resAdd;
     return {
@@ -384,6 +446,8 @@
       skills: template.skills,
       passive: template.passive || null,
       phase: 1,
+      bossTelegraph: null,
+      bossTelegraphFired: { t1: false, t2: false },
       cooldowns: Object.create(null),
       dots: [],
       elements: Object.create(null),
@@ -429,7 +493,7 @@
       : null;
     const evoMods = (evoKit && evoKit.mods) ? evoKit.mods : {};
     const baseHpSum = (baseStats.maxHp || 40) + (eqBonus.maxHp || 0) + (evoMods.maxHp || 0);
-    const rawMaxHp = Math.max(12, Math.round(baseHpSum * (1 + (progMods.maxHpPct || 0) / 100)));
+    const rawMaxHp = Math.max(12, Math.round(baseHpSum * (1 + ((progMods.maxHpPct || 0) + (evoMods.maxHpPct || 0)) / 100)));
     const maxHp = heroCfg.injured ? Math.max(12, Math.round(rawMaxHp * 0.75)) : rawMaxHp;
     fullRes.bleed = clamp(fullRes.bleed + (progMods.res_bleed || 0) + (evoMods.res_bleed || 0), 5, 160);
     fullRes.blight = clamp(fullRes.blight + (progMods.res_blight || 0) + (evoMods.res_blight || 0), 5, 160);
@@ -493,6 +557,12 @@
       skills: (evoKit && evoKit.skills && evoKit.skills.length) ? evoKit.skills : (heroCfg.skills || []),
       skillUseCounts: Object.assign({}, heroCfg.skillUseCounts || {}),
       skillEvolution: heroCfg.skillEvolution ? Object.assign({}, heroCfg.skillEvolution) : { stage: 0, s1Idx: null, s2Idx: null },
+      evoDoctrineId: (evoKit && evoKit.spec && evoKit.spec.doctrineId) || null,
+      evoStage: (evoKit && evoKit.stage) || 0,
+      evoCatalystIdx: (evoKit && evoKit.spec && evoKit.spec.s2CatalystIdx != null) ? evoKit.spec.s2CatalystIdx : null,
+      evoOvercharge: 0,
+      evoActionCount: 0,
+      evoImmortalUsed: false,
       evoMods,
       evoPassive: evoKit ? evoKit.passive : null,
       evoStyleSpec: evoKit ? evoKit.spec : null,
@@ -723,11 +793,17 @@
       status: 'ongoing',
       log: [],
       rng,
+      resonanceChain: 0,
+      _resonanceTriggeredThisRound: false,
       stats: {
         totalDamageToEnemies: 0, totalDamageToHeroes: 0, totalStressDealt: 0,
         kills: 0, crits: 0, deathsDoorChecks: 0, reactionsTriggered: 0, goldEarned: 0,
+        resonanceCascades: 0, maxResonanceChain: 0,
       },
     };
+    if (opts && opts.bountyId && global && global.DDRetention && typeof global.DDRetention.applyBountyToCombatState === 'function') {
+      global.DDRetention.applyBountyToCombatState(state, opts.bountyId);
+    }
 
     state.bonds = opts.bonds || {};
     state.campBuffs = opts.campBuffs || [];
@@ -875,6 +951,11 @@
     let rxDmg = Math.max(5, Math.round((6 + actorLv * 1.4) * actorDmgScale * Math.min(4.0, matched.mult || 2.0) * reactBonus));
     const isCritRx = matched.kind === 'crit';
     if (isCritRx) rxDmg = Math.round(rxDmg * 1.25);
+    if (actor && actor.side === 'hero' && global && global.DDRetention && typeof global.DDRetention.onResonanceTrigger === 'function') {
+      const _rc = global.DDRetention.onResonanceTrigger(state, actor, rxDmg, matched.zh);
+      if (_rc && _rc.bonusDmg > 0) rxDmg += _rc.bonusDmg;
+      if (_rc && _rc.cascaded) logEvent(state, `⚡ [超载链爆] 元素共振达到临界！额外造成 ${_rc.bonusDmg} 共振伤${_rc.stressHealed > 0 ? `，全队最高压英雄减压 ${_rc.stressHealed}` : ''}！`);
+    }
     const rxPierce = (matched.kind === 'sunder' || isCritRx) ? 1 : 0.5;
     const sideArr = target.side === 'hero' ? state.heroes : state.enemies;
     const isAdjUnit = (a, b) => {
@@ -977,6 +1058,7 @@
   function startNextRound(state) {
     if (state.status !== 'ongoing') return;
     state.round += 1;
+    if (global && global.DDRetention && typeof global.DDRetention.onRoundDecay === 'function') global.DDRetention.onRoundDecay(state);
     for (let i = 0; i < state.enemies.length; i++) {
       const em = state.enemies[i];
       if (!em.dead && !em.isCorpse && hasEnemyAffix(em, 'plated')) em.platedStacks = 2;
@@ -1054,6 +1136,28 @@
         applyStress(state, aliveHeroes[Math.floor(state.rng() * aliveHeroes.length)], 5, `${e.zh_name}低语`);
       }
       if (e.tier === 'boss' && e.faction === 'sumerian' && e.phase === 2 && e.dots.length > 0) e.dots.shift();
+      if (e.tier === 'boss' && state.round >= 10) {
+        const _ramp = Math.min(140, (state.round - 9) * 35);
+        e.mods.push({ stat: 'dmgPct', val: _ramp, dur: 1, label: '决死共鸣' });
+        e.mods.push({ stat: 'prot', val: -Math.min(60, (state.round - 9) * 20), dur: 1, label: '护甲崩解' });
+        e.mods.push({ stat: 'dodge', val: -Math.min(45, (state.round - 9) * 15), dur: 1, label: '破绽暴露' });
+        for (let _sh = 0; _sh < aliveHeroes.length; _sh++) aliveHeroes[_sh].mods.push({ stat: 'dmgPct', val: _ramp + 20, dur: 1, label: '决死共鸣' });
+      }
+      if (e.tier === 'boss' && e.bossTelegraph) {
+        const tg = e.bossTelegraph;
+        const hasGuardingHero = aliveHeroes.some(h => !!h.guardingUid);
+        if (tg.tier === 2 && hasGuardingHero) {
+          tryCounterBossTelegraph(state, e, '铁壁护卫');
+        } else if (tg.turnsLeft <= 0) {
+          e.bossTelegraph = null;
+          e.mods = (e.mods || []).filter(m => m.label !== '蓄力神甲');
+          e.mods.push({ stat: 'dmgPct', val: 28, dur: 1, label: tg.zh });
+          for (let hi = 0; hi < aliveHeroes.length; hi++) applyStress(state, aliveHeroes[hi], 6, tg.zh);
+          logEvent(state, `💥 [阶段预警释放] ${e.zh_name} 释放【${tg.zh}】，伤害 +28% 且全队压力 +6！`);
+        } else {
+          tg.turnsLeft -= 1;
+        }
+      }
     }
 
     const queue = [];
@@ -1276,16 +1380,51 @@
         }
         return dmg;
       }
+      if (state.isBoss && state.difficulty && state.difficulty.id === 'champion' && state.round <= 6) dmg = Math.max(1, Math.round(dmg * 0.84));
+      if (state.isBoss && state.round >= 10) dmg = Math.round(dmg * (1 + (state.round - 9) * 1.05));
       target.hp = Math.max(0, target.hp - dmg);
       if (target.hp === 0) {
         target.deathsDoor = true;
         logEvent(state, `☠️ ${target.zh_name} 生命归零，进入「濒死之门」！`);
       }
     } else {
+      if (state.isBoss && state.round >= 10) dmg = Math.round(dmg * (1 + (state.round - 9) * 1.85));
+      if (target.tier === 'boss' && state.difficulty && state.difficulty.id === 'champion' && state.round <= 7) dmg = Math.max(1, Math.round(dmg * 0.64));
       state.stats.totalDamageToEnemies += dmg;
-      target.hp = Math.max(0, target.hp - dmg);
-      if (target.tier === 'boss' && target.phase === 1 && target.hp > 0 && target.hp / target.maxHp <= 0.5) {
+      let nextHp = Math.max(0, target.hp - dmg);
+      if (target.tier === 'boss' && target.phase === 1 && state.difficulty && state.difficulty.id === 'champion') {
+        const p2Floor = Math.floor(target.maxHp * 0.46);
+        if (nextHp < p2Floor) nextHp = p2Floor;
+      }
+      target.hp = nextHp;
+      if (target.tier === 'boss' && target.hp > 0) {
+        const hpRatio = target.hp / target.maxHp;
+        const tgList = getBossTelegraphsForRegion(target.region || (state.region && state.region.id));
+        if (!target.bossTelegraphFired) target.bossTelegraphFired = { t1: false, t2: false };
+        if (target.bossTelegraph && (target.stunned || target.marked > 0 || (Object.keys(target.elements || {}).length >= 2))) {
+          tryCounterBossTelegraph(state, target, '控制/元素反制');
+        }
+        if (!target.bossTelegraphFired.t1 && hpRatio <= 0.78 && hpRatio > 0.48) {
+          target.bossTelegraphFired.t1 = true;
+          const t1 = tgList[0];
+          target.bossTelegraph = { tier: 1, id: t1.id, zh: t1.zh, counterHint: t1.counterHint, turnsLeft: 1 };
+          target.mods.push({ stat: 'prot', val: 12, dur: 1, label: '蓄力神甲' });
+          if (state.stats) state.stats.bossTelegraphsTriggered = (state.stats.bossTelegraphsTriggered || 0) + 1;
+          logEvent(state, `⚠️ [BOSS 阶段预警·一] ${target.zh_name} 蓄力【${t1.zh}】！（${t1.counterHint}）`);
+        }
+      }
+      if (target.tier === 'boss' && target.phase === 1 && target.hp > 0 && target.hp / target.maxHp <= 0.48) {
         target.phase = 2;
+        const tgList2 = getBossTelegraphsForRegion(target.region || (state.region && state.region.id));
+        if (!target.bossTelegraphFired) target.bossTelegraphFired = { t1: false, t2: false };
+        if (!target.bossTelegraphFired.t2) {
+          target.bossTelegraphFired.t2 = true;
+          const t2 = tgList2[1];
+          target.bossTelegraph = { tier: 2, id: t2.id, zh: t2.zh, counterHint: t2.counterHint, turnsLeft: 1 };
+          target.mods.push({ stat: 'prot', val: (state.round <= 7 ? 26 : 16), dur: (state.round <= 7 ? 2 : 1), label: '蓄力神甲' });
+          if (state.stats) state.stats.bossTelegraphsTriggered = (state.stats.bossTelegraphsTriggered || 0) + 1;
+          logEvent(state, `⚠️ [BOSS 阶段预警·二] ${target.zh_name} 狂暴蓄能【${t2.zh}】！（${t2.counterHint}）`);
+        }
         logEvent(state, `🔥 [BOSS 二阶段] ${target.zh_name} 狂暴觉醒！`);
         if (target.faction === 'cthulhu') target.mods.push({ stat: 'dodge', val: 15, dur: 99, label: '二阶段' });
         if (target.faction === 'greek') {
@@ -1319,6 +1458,14 @@
           target.mods.push({ stat: 'dmgPct', val: 20, dur: 99, label: '诸神黄昏狂暴' });
           target.mods.push({ stat: 'crit', val: 10, dur: 99, label: '诸神黄昏狂暴' });
         }
+      }
+      if (target.side === 'hero' && target.hp > 0 && !target.dead && target.evoStage >= 2 && target.evoCatalystIdx === 3 && !target.evoImmortalUsed && target.maxHp > 0 && (target.hp / target.maxHp) < 0.35) {
+        target.evoImmortalUsed = true;
+        const immHeal = Math.max(4, Math.round(target.maxHp * 0.25));
+        target.hp = Math.min(target.maxHp, target.hp + immHeal);
+        target.riposte = { dur: Math.max(2, (target.riposte && target.riposte.dur) || 0), dmgMod: 1.0 };
+        pushUniqueMod(target, { stat: 'prot', val: 15, dur: 2, label: '不朽壁垒', sourceKey: 'evo_immortal:prot' });
+        logEvent(state, `🛡️ [圣域不朽] ${target.zh_name} 触发不朽壁垒！回复 ${immHeal} HP、护甲+15%并进入2回合反击！`);
       }
       if (target.hp <= 0) killUnit(state, target, killer, isCrit || isDot, sourceLabel);
     }
@@ -1604,8 +1751,14 @@
             const healPctTot = (actor.healPctBonus != null ? actor.healPctBonus : ((actor.eqBonus && actor.eqBonus.healPct) || 0)) || 0;
             const healInPct = (target.progMods && target.progMods.healInPct) || 0;
             const _rgHeal = (hasEquipTrait(actor, 'radiant_grace') ? 25 : 0) * ((state.torch ?? 100) >= 75 ? 1 : 0);
-            const healMul = Math.max(0.4, (1 + (healPctTot + _rgHeal) / 100) * (1 + healInPct / 100));
+            const vampHealPen = (target.evoDoctrineId === 'vamp_drain' && target.uid !== actor.uid) ? 0.80 : 1.0;
+            const healMul = Math.max(0.35, (1 + (healPctTot + _rgHeal) / 100) * (1 + healInPct / 100) * vampHealPen);
             const hAmt = Math.max(1, Math.round(randInt(state.rng, ef.min || 4, ef.max || 8) * healMul));
+            if (actor.side === 'hero' && actor.evoDoctrineId === 'medic_sanctuary') {
+              pushUniqueMod(target, { stat: 'prot', val: 10, dur: 2, label: '圣泉护甲', sourceKey: 'evo_medic:prot' });
+              if (Array.isArray(target.dots) && target.dots.length) target.dots.shift();
+              if (actor.cooldowns) { for (const ck in actor.cooldowns) { if (ck !== skill.id && actor.cooldowns[ck] > 0) actor.cooldowns[ck] -= 1; } }
+            }
             target.hp = Math.min(target.maxHp, target.hp + hAmt);
             if (target.hp > 0) target.deathsDoor = false;
             logEvent(state, `💚 ${actor.zh_name} 施放「${skill.name}」，为 ${target.zh_name} 回复 ${hAmt} 生命。`);
@@ -1662,6 +1815,12 @@
       if (actor.id === 'grok_vamp' && !actor.isDegraded && ((target.elements && (target.elements.bleed > 0 || target.elements.curse > 0)) || target.dots.some((d) => d.type === 'bleed'))) {
         critBonus += 15;
       }
+      if (actor.side === 'hero' && actor.evoDoctrineId === 'cleave_vanguard' && ((target.rank || 1) <= 2 || (target.elements && target.elements.sunder > 0))) {
+        critBonus += 10;
+      }
+      if (actor.side === 'hero' && actor.evoDoctrineId === 'assassin_shadow' && (actor.stealthed > 0 || (target.maxHp > 0 && target.hp / target.maxHp >= 0.85))) {
+        critBonus += 25;
+      }
       const critChance = clamp((skill.crit || 5) + getStat(actor, 'crit', state) + critBonus, 0, 90);
       const isCrit = !target.isCorpse && (state.rng() * 100 < critChance);
       if (isCrit) state.stats.crits += 1;
@@ -1669,6 +1828,9 @@
       let dmg = 0;
       if ((skill.dmgMax || 0) > 0 || extraSummonDmg > 0) {
         let _critMul = actor.side === 'hero' ? (getStat(actor, 'critDmg', state) / 100) : 1.5;
+        if (actor.side === 'hero' && actor.evoDoctrineId === 'sniper_pierce' && actor.rank >= 3) _critMul += 0.25;
+        if (actor.side === 'hero' && actor.evoDoctrineId === 'assassin_shadow' && (actor.stealthed > 0 || (target.maxHp > 0 && target.hp / target.maxHp >= 0.85))) _critMul += 0.30;
+        if (actor.side === 'hero' && actor.evoStage >= 2 && actor.evoCatalystIdx === 0 && (target.tier === 'boss' || target.tier === 'elite' || (target.size || 1) >= 2)) _critMul += 0.30;
         if (isCrit && target.side === 'enemy' && hasEnemyAffix(target, 'resilient')) _critMul = Math.max(1.05, _critMul - 0.40);
         let base = isCrit ? Math.round((skill.dmgMax || 0) * _critMul) : randInt(state.rng, skill.dmgMin || 0, skill.dmgMax || 0);
         base += extraSummonDmg;
@@ -1676,7 +1838,7 @@
         if (actor.side === 'enemy') base *= getTorchBracket(state.torch, state.torchBrackets).enemyDmgMul;
         if (target.marked > 0 || (skill.id === 'grk_5' && target.elements && target.elements.curse > 0)) {
           const markEf = effs.find((e) => e.type === 'bonusVsMarked');
-          let mm = markEf ? markEf.val : 0;
+          let mm = markEf ? (markEf.val != null ? markEf.val : ((markEf.pct || 0) / 100)) : 0;
           if (actor.progMods && actor.progMods.bonusVsMarked) mm += actor.progMods.bonusVsMarked / 100;
           if (actor.eqBonus && actor.eqBonus.bonusVsMarked) mm += (actor.eqBonus.bonusVsMarked <= 1 ? actor.eqBonus.bonusVsMarked : actor.eqBonus.bonusVsMarked / 100);
           if (state.region && state.region.mechanic && state.region.mechanic.id === 'scales_of_duat') mm += 0.25;
@@ -1689,7 +1851,30 @@
           actor.encoreStacks = 0;
         }
         const bossEf = effs.find((e) => e.type === 'bonusVsBoss');
-        if (bossEf && (target.tier === 'boss' || target.tier === 'elite' || (target.size || 1) >= 2)) base *= (1 + bossEf.val);
+        if (bossEf && (target.tier === 'boss' || target.tier === 'elite' || (target.size || 1) >= 2)) base *= (1 + (bossEf.val != null ? bossEf.val : ((bossEf.pct || 0) / 100)));
+        if (actor.side === 'hero' && actor.evoDoctrineId) {
+          const doc = actor.evoDoctrineId;
+          if (doc === 'cleave_vanguard' && skill.type === 'melee' && actor.rank >= 3) base *= 0.85;
+          else if (doc === 'dot_catalyst') {
+            const dotKinds = new Set((target.dots || []).map(d => d.type)).size;
+            base *= (0.92 + Math.min(0.48, dotKinds * 0.12));
+          } else if (doc === 'guardian_riposte') {
+            base *= (1 + Math.floor(Math.max(0, getStat(actor, 'prot', state)) / 10) * 0.04);
+          } else if (doc === 'medic_sanctuary') base *= 0.90;
+          else if (doc === 'tempo_commander' || doc === 'control_disrupt') base *= 0.94;
+          else if (doc === 'vamp_drain' && actor.maxHp > 0) {
+            const missSteps = Math.floor(Math.max(0, 1 - actor.hp / actor.maxHp) * 10);
+            if (missSteps > 0) base *= (1 + missSteps * 0.06);
+          } else if (doc === 'aoe_cataclysm' && actor.evoOvercharge > 0 && Array.isArray(actor.skills) && actor.skills.length && skill.id === actor.skills[actor.skills.length - 1].id) {
+            const oc = actor.evoOvercharge;
+            base *= (1 + oc * 0.12);
+            actor.evoOvercharge = 0;
+            logEvent(state, `⚡ [过载蓄能] ${actor.zh_name} 释放 ${oc} 层核能，终结技伤害 +${oc * 12}%！`);
+          }
+        }
+        if (actor.side === 'hero' && actor.evoStage >= 2 && actor.evoCatalystIdx === 4 && target.maxHp > 0 && (target.hp / target.maxHp) <= 0.45) {
+          base *= 1.35;
+        }
         if (actor.id === 'longcat_hunter' && ((target.size || 1) >= 2 || target.tier === 'boss')) base *= 1.35;
         if (isRiposte && actor.riposte) {
           const ripBonus = 1 + (((actor.eqBonus && actor.eqBonus.riposteBonus) || 0) + ((actor.progMods && actor.progMods.riposteBonus) || 0) + (hasEquipTrait(actor, 'riposte_master') ? 45 : 0)) / 100;
@@ -1725,15 +1910,20 @@
       if (detEf && !target.dead && !target.isCorpse) {
         let rem = 0;
         for (let i = target.dots.length - 1; i >= 0; i--) {
-          if (target.dots[i].type === detEf.dotType) {
+          if (!detEf.dotType || target.dots[i].type === detEf.dotType) {
             rem += target.dots[i].dmg * target.dots[i].dur;
             target.dots.splice(i, 1);
           }
         }
         if (rem > 0) {
-          const b = Math.round(rem * (detEf.mult || 1.5));
-          applyDamage(state, target, b, { killer: actor, armorPierce: true, sourceLabel: '灼烧引爆' });
-          logEvent(state, `🔥 [禁书爆燃] 引爆 ${target.zh_name} 灼烧层数造成 ${b} 额外伤害！`);
+          const b = Math.round(rem * (detEf.mult || (detEf.ratio ? 1 + detEf.ratio : 1.5)));
+          applyDamage(state, target, b, { killer: actor, armorPierce: true, sourceLabel: '异常引爆' });
+          logEvent(state, `🔥 [灾厄引爆] 引爆 ${target.zh_name} 持续异常造成 ${b} 额外真伤！`);
+          if (actor.side === 'hero' && actor.evoDoctrineId === 'dot_catalyst') {
+            const dh = Math.max(2, Math.round(actor.maxHp * 0.10));
+            actor.hp = Math.min(actor.maxHp, actor.hp + dh);
+            applyStress(state, actor, -4, '灾厄链爆');
+          }
         }
       }
 
@@ -1787,8 +1977,15 @@
           } else if (ef.type === 'cureDots') {
             actor.dots = [];
           } else if (ef.type === 'purgeBuffs') {
+            const hadPos = target.mods.some((m) => m.val > 0) || !!target.riposte;
             target.mods = target.mods.filter((m) => m.val < 0);
             target.riposte = null;
+            if (hadPos && actor.side === 'hero' && actor.evoDoctrineId === 'control_disrupt' && !target.dead && !target.isCorpse) {
+              const cdmg = Math.max(2, Math.round(target.hp * 0.12));
+              applyDamage(state, target, cdmg, { killer: actor, armorPierce: true, sourceLabel: '失衡处决' });
+              target.marked = Math.max(target.marked || 0, 2);
+              logEvent(state, `⛓️ [失衡处决] 驱散触发真伤 ${cdmg} 并标记 ${target.zh_name}！`);
+            }
           } else if (ef.type === 'stealBuff') {
             const pos = target.mods.find((m) => m.val > 0);
             if (pos) {
@@ -1930,6 +2127,60 @@
       }
 
       logEvent(state, `${isCloneEcho ? '🐱【分身追击】' : (isCrit ? '💥【暴击】' : '⚔️ ')}${actor.zh_name} 使用「${skill.name}」命中 ${target.zh_name}，造成 ${dmg} 伤害${stressAmt > 0 ? ` / ${stressAmt} 压力` : ''}。`);
+      if (actor.side === 'hero' && (actor.evoDoctrineId || actor.evoStage >= 2)) {
+        const doc = actor.evoDoctrineId;
+        const killedNow = !_wasCorpse && (target.dead || target.isCorpse);
+        if (doc === 'sniper_pierce' && isCrit && target.marked > 0 && dmg > 0) {
+          if (actor.cooldowns && actor.cooldowns[skill.id] > 0) actor.cooldowns[skill.id] -= 1;
+          if (!target.dead && !target.isCorpse) {
+            const exT = Math.max(2, Math.round(dmg * 0.18));
+            applyDamage(state, target, exT, { killer: actor, armorPierce: true, sourceLabel: '弱点锁定' });
+            logEvent(state, `🎯 [弱点锁定] ${actor.zh_name} 暴击标记目标，CD-1并追加 ${exT} 真伤！`);
+          }
+        }
+        if (doc === 'guardian_riposte' && isRiposte && !actor.dead) {
+          const rh = Math.max(2, Math.round(actor.maxHp * 0.08));
+          actor.hp = Math.min(actor.maxHp, actor.hp + rh);
+          pushUniqueMod(actor, { stat: 'prot', val: 8, dur: 2, label: '逆鳞反震', sourceKey: 'evo_rip:prot' });
+          if (!target.dead && !target.isCorpse) tagElement(target, 'sunder', 2);
+        }
+        if (doc === 'vamp_drain' && dmg > 0 && actor.maxHp > 0 && !actor.dead) {
+          const missSteps = Math.floor(Math.max(0, 1 - actor.hp / actor.maxHp) * 10);
+          if (missSteps > 0) {
+            const vh = Math.max(1, Math.round(dmg * missSteps * 0.03));
+            actor.hp = Math.min(actor.maxHp, actor.hp + vh);
+          }
+          if (killedNow && ((target.dots || []).some(d => d.type === 'bleed') || (target.elements && target.elements.bleed > 0))) {
+            const kh = Math.max(3, Math.round(actor.maxHp * 0.18));
+            actor.hp = Math.min(actor.maxHp, actor.hp + kh);
+            applyStress(state, actor, -6, '血契收割');
+          }
+        }
+        if (doc === 'cleave_vanguard' && killedNow && (target.rank || 1) <= 2) {
+          state.heroes.forEach(h => { if (!h.dead) applyStress(state, h, -4, '破阵势'); });
+          pushUniqueMod(actor, { stat: 'spd', val: 3, dur: 2, label: '破阵疾驰', sourceKey: 'evo_cleave:spd' });
+        }
+        if (doc === 'assassin_shadow' && killedNow && !actor.dead) {
+          actor.stealthed = Math.max(actor.stealthed || 0, 1);
+          logEvent(state, `🌑 [影袭收割] ${actor.zh_name} 击杀后重新隐匿！`);
+        }
+        if (doc === 'aoe_cataclysm' && !isCloneEcho && !isRiposte) {
+          actor.evoOvercharge = Math.min(4, (actor.evoOvercharge || 0) + 1);
+        }
+        if (actor.evoStage >= 2 && killedNow) {
+          if (actor.evoCatalystIdx === 0) {
+            if (actor.cooldowns) { for (const ck in actor.cooldowns) { if (actor.cooldowns[ck] > 0) actor.cooldowns[ck] -= 1; } }
+            state.heroes.forEach(h => { if (!h.dead) applyStress(state, h, -5, '破晓斩首'); });
+          } else if (actor.evoCatalystIdx === 4 && !actor.dead) {
+            pushUniqueMod(actor, { stat: 'dmgPct', val: 25, dur: 2, label: '深渊狂潮', sourceKey: 'evo_abyss:dmg' });
+          }
+        }
+        if (!isCloneEcho && !isRiposte && actor.evoStage >= 2 && actor.evoCatalystIdx === 2 && isCrit && !actor.dead && !target.dead && !target.isCorpse && dmg > 0 && state.rng() < 0.50) {
+          const echoD = Math.max(2, Math.round(dmg * 0.35));
+          applyDamage(state, target, echoD, { killer: actor, armorPierce: 0.25, sourceLabel: '疾风连携' });
+          logEvent(state, `💨 [疾风连携] ${actor.zh_name} 暴击触发免费追击回响，造成 ${echoD} 伤害！`);
+        }
+      }
 
       if (!isRiposte && !isCloneEcho && !target.dead && !target.isCorpse && !target.stunned && target.riposte && !actor.dead) {
         const tLv = target.level || 1;
@@ -1970,6 +2221,24 @@
       hits.push({ targetUid: target.uid, hit: true, crit: isCrit, dmg, stress: stressAmt });
     }
 
+    if (!isCloneEcho && !isRiposte && actor.side === 'hero' && !actor.dead) {
+      if (actor.evoDoctrineId === 'tempo_commander') {
+        actor.evoActionCount = (actor.evoActionCount || 0) + 1;
+        if (actor.evoActionCount % 2 === 0) {
+          const stressed = state.heroes.filter(h => !h.dead).sort((a, b) => (b.stress || 0) - (a.stress || 0))[0];
+          if (stressed) {
+            applyStress(state, stressed, -5, '疾风号令');
+            pushUniqueMod(stressed, { stat: 'spd', val: 2, dur: 2, label: '疾风号令', sourceKey: 'evo_tempo:spd' });
+          }
+        }
+      }
+      if (actor.evoDoctrineId === 'aoe_cataclysm' && ['front2', 'back2', 'all'].includes(skill.targetScope)) {
+        applyStress(state, actor, 3, '核能反噬');
+      }
+      if (actor.evoStage >= 2 && actor.evoCatalystIdx === 4) {
+        applyStress(state, actor, 4, '深渊终章');
+      }
+    }
     checkVictoryOrDefeat(state);
     if (deferredSelfMove && !actor.dead) {
       moveUnitInSide(actor.side === 'hero' ? state.heroes : state.enemies, actor, deferredSelfMove);
@@ -2309,7 +2578,7 @@
     simulateBattle, getStat, getResist, getTorchBracket, unitOccupiedRanks,
     unitCoversAnyRank, moveUnitInSide, shuffleSide, applyElementAndCheckReaction,
     tagElement, resolveElementalReactions, pushUniqueMod, serializeCombatState, rehydrateCombatState,
-    VIRTUES, AFFLICTIONS, ELEM_KEYS,
+    VIRTUES, AFFLICTIONS, ELEM_KEYS, BOSS_PHASE_TELEGRAPHS, getBossTelegraphsForRegion,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = DDCombat;
