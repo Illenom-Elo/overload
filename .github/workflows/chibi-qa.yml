@@ -1,0 +1,91 @@
+name: Chibi Dungeon L4 Real Browser QA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  l4-browser-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Playwright Chromium
+        run: |
+          pip install --no-cache-dir playwright
+          playwright install chromium --with-deps
+
+      - name: Run L4 Real Browser QA across 3 viewports and 2 save profiles
+        id: qa
+        continue-on-error: true
+        run: |
+          python3 tools/chibi_ci_playwright.py
+
+      - name: Upload QA screenshots and summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chibi-l4-qa-artifacts
+          path: qa_artifacts/
+          retention-days: 14
+
+      - name: Open or update ci-failure Issue on QA failure
+        if: steps.qa.outcome == 'failure'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let summary = 'L4 Playwright QA failed (summary.json unavailable).';
+            try {
+              const raw = fs.readFileSync('qa_artifacts/summary.json', 'utf8');
+              summary = '```json\n' + raw.slice(0, 6000) + '\n```';
+            } catch (_) {}
+            const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const title = `[CI-L4] Chibi Dungeon Real Browser QA Failed (${context.sha.slice(0, 7)})`;
+            const body = [
+              `Commit: \`${context.sha}\``,
+              `Workflow Run: ${runUrl}`,
+              '',
+              '### QA Failure Summary',
+              summary
+            ].join('\n');
+
+            const existing = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: 'ci-failure',
+              per_page: 5
+            });
+            if (existing.data.length > 0) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.data[0].number,
+                body
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body,
+                labels: ['ci-failure']
+              });
+            }
+
+      - name: Fail job if QA failed
+        if: steps.qa.outcome == 'failure'
+        run: exit 1

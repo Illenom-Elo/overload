@@ -8,6 +8,7 @@
  *   ENABLE_CLOUD_SAVE=true（默认开启云存档与 6 位设备配对码，设为 false 可关闭）
  */
 const http = require('http');
+const https = require('https');
 const fs = require('fs');
 const fsp = fs.promises;
 const readline = require('readline');
@@ -23,6 +24,61 @@ const DATA_DIR = process.env.DATA_DIR || path.resolve(__dirname, 'overload_data'
 const SAVES_DIR = path.join(DATA_DIR, 'saves');
 const ALLOWED_ORIGIN = (process.env.ALLOWED_ORIGIN || 'https://dshwake.ltd').replace(/\/+$/, '');
 const ADMIN_TOKEN = (process.env.ADMIN_TOKEN || '').trim();
+const GITHUB_FEEDBACK_TOKEN = (process.env.GITHUB_FEEDBACK_TOKEN || '').trim();
+const GITHUB_FEEDBACK_REPO = (process.env.GITHUB_FEEDBACK_REPO || 'Illenom-Elo/overload').trim();
+const feedbackDedup = new Map();
+const FEEDBACK_DEDUP_TTL_MS = 6 * 60 * 60 * 1000;
+
+function sanitizeFeedbackText(val, maxLen) {
+  return String(val ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, maxLen);
+}
+
+function postGithubFeedbackIssue(record) {
+  if (!GITHUB_FEEDBACK_TOKEN || !GITHUB_FEEDBACK_REPO.includes('/')) return;
+  const isAuto = record.kind === 'auto_error';
+  const labels = isAuto ? ['player-feedback', 'auto-error'] : ['player-feedback'];
+  const prefix = isAuto ? '[自动报错]' : `[玩家反馈/${record.category}]`;
+  const title = `${prefix} ${record.message.replace(/\s+/g, ' ').slice(0, 68)}`;
+  const ctx = record.context || {};
+  const lines = [
+    `- **类型**: \`${record.kind}\` (${record.category})`,
+    `- **时间**: \`${record.ts}\``,
+    `- **视口/触控**: \`${ctx.viewport || 'unknown'}\` (dpr=${ctx.dpr || '?'}, touch=${ctx.touch ? 'yes' : 'no'})`,
+    `- **进度**: week=\`${ctx.week ?? '?'}\`, region=\`${ctx.region || '?'}\`, roster=\`${ctx.rosterLen ?? '?'}\`, screen=\`${ctx.screen || '?'}\``,
+    '',
+    '### 内容',
+    record.message
+  ];
+  if (record.detail) {
+    lines.push('', '### 详情/堆栈', '```', record.detail, '```');
+  }
+  if (Array.isArray(record.recentErrors) && record.recentErrors.length) {
+    lines.push('', '### 近期错误日志', '```', record.recentErrors.join('\n'), '```');
+  }
+  const payload = JSON.stringify({ title, body: lines.join('\n'), labels });
+  const req = https.request({
+    hostname: 'api.github.com',
+    path: `/repos/${GITHUB_FEEDBACK_REPO}/issues`,
+    method: 'POST',
+    headers: {
+      'User-Agent': 'Overload-Feedback-Bridge/1.0',
+      'Accept': 'application/vnd.github+json',
+      'Authorization': `Bearer ${GITHUB_FEEDBACK_TOKEN}`,
+      'Content-Type': 'application/json',
+      'Content-Length': Buffer.byteLength(payload)
+    },
+    timeout: 10000
+  }, (ghRes) => {
+    ghRes.resume();
+    if (ghRes.statusCode >= 400) {
+      console.error(`[feedback->github] HTTP ${ghRes.statusCode}`);
+    }
+  });
+  req.on('error', (err) => console.error('[feedback->github] error:', err && err.message));
+  req.on('timeout', () => { try { req.destroy(); } catch {} });
+  req.write(payload);
+  req.end();
+}
 const ENABLE_CLOUD_SAVE = String(process.env.ENABLE_CLOUD_SAVE ?? 'true').toLowerCase() !== 'false';
 const _maxDailyEnv = process.env.MAX_DAILY_BYTES !== undefined ? String(process.env.MAX_DAILY_BYTES).trim() : '';
 const _rawMaxDailyBytes = _maxDailyEnv !== '' ? Number(_maxDailyEnv) : (50 * 1024 * 1024);
@@ -933,6 +989,77 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  if (req.method === 'POST' && pathname === '/overload/api/feedback') {
+    if (!isAllowedOrigin(req)) {
+      res.writeHead(403, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'forbidden_origin' }));
+      return;
+    }
+    if (!checkRateLimit(ip, 'feedback', 5)) {
+      res.writeHead(429, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: 'rate_limited' }));
+      return;
+    }
+    try {
+      const body = await readBody(req, 16 * 1024);
+      let data;
+      try { data = JSON.parse(body); } catch { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'invalid_json' })); return; }
+      if (!data || typeof data !== 'object' || Array.isArray(data)) { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ ok: false, error: 'invalid_payload' })); return; }
+      const kind = data.kind === 'auto_error' ? 'auto_error' : 'player_feedback';
+      const category = sanitizeFeedbackText(data.category || '其他建议', 32) || '其他建议';
+      const message = sanitizeFeedbackText(data.message, 600);
+      const detail = sanitizeFeedbackText(data.detail || '', 800);
+      if (message.length < 2) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: 'empty_message' }));
+        return;
+      }
+      const fp = sanitizeFeedbackText(data.fingerprint || `${kind}|${category}|${message.slice(0, 120)}`, 180);
+      const now = Date.now();
+      for (const [k, exp] of feedbackDedup.entries()) {
+        if (exp <= now) feedbackDedup.delete(k);
+      }
+      const isDup = feedbackDedup.has(fp);
+      if (!isDup) feedbackDedup.set(fp, now + FEEDBACK_DEDUP_TTL_MS);
+
+      const ctxIn = (data.context && typeof data.context === 'object') ? data.context : {};
+      const record = {
+        ts: new Date().toISOString(),
+        kind,
+        category,
+        message,
+        detail,
+        recentErrors: Array.isArray(data.recentErrors) ? data.recentErrors.slice(0, 5).map(x => sanitizeFeedbackText(x, 260)) : [],
+        context: {
+          url: sanitizeFeedbackText(ctxIn.url || '', 120),
+          viewport: sanitizeFeedbackText(ctxIn.viewport || '', 32),
+          dpr: sanitizeFeedbackText(ctxIn.dpr || '', 12),
+          touch: Boolean(ctxIn.touch),
+          week: typeof ctxIn.week === 'number' ? ctxIn.week : null,
+          region: sanitizeFeedbackText(ctxIn.region || '', 40),
+          rosterLen: typeof ctxIn.rosterLen === 'number' ? ctxIn.rosterLen : null,
+          screen: sanitizeFeedbackText(ctxIn.screen || '', 40)
+        }
+      };
+      try {
+        const dayFile = path.join(DATA_DIR, `feedback_${record.ts.slice(0, 10)}.jsonl`);
+        fs.appendFileSync(dayFile, JSON.stringify(record) + '\n');
+      } catch (e) {
+        console.error('[feedback] file write failed:', e && e.message);
+      }
+      if (!isDup && GITHUB_FEEDBACK_TOKEN) {
+        postGithubFeedbackIssue(record);
+      }
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: true, saved: true, deduplicated: isDup, issueQueued: Boolean(!isDup && GITHUB_FEEDBACK_TOKEN) }));
+    } catch (e) {
+      const isLarge = e && e.message === 'payload_too_large';
+      res.writeHead(isLarge ? 413 : 400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: false, error: isLarge ? 'payload_too_large' : 'bad_request' }));
+    }
+    return;
+  }
+
   if (req.method === 'GET' && pathname === '/overload/api/balance-board') {
     if (!checkRateLimit(ip, 'stats', 30)) {
       res.writeHead(429, { 'Content-Type': 'application/json' });
@@ -1274,6 +1401,7 @@ const server = http.createServer(async (req, res) => {
 
   const knownMethodAllow = {
     '/overload/api/telemetry': 'POST, OPTIONS',
+    '/overload/api/feedback': 'POST, OPTIONS',
     '/overload/api/stats': 'GET, OPTIONS',
     '/overload/api/balance-board': 'GET, OPTIONS',
     '/overload/api/save': 'POST, OPTIONS',
