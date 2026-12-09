@@ -6677,6 +6677,11 @@
       log: [`[远征] 踏入【${reg.zh_name}】第 1/${totalFloors} 层${_barebones ? '（金币不足，已免费配发救急轻装补给强闯）' : ''}，点击右下角地图或按 D 开始走格子！`],
     };
     combat = null; inspectHeroUid = G.partyUids[0]; selectedSkillId = null; bgScrollPx = 0;
+    warmSpriteBatch([
+      (REGION_BG_MAP[regionId] || REGION_BG_MAP.mediterranean_hades).img,
+      ...G.partyUids.map(uid => (G.roster.find(x => x.uid === uid) || {}).sprite),
+      ...((DD_MONSTERS_BY_REGION[regionId] || []).slice(0, 16).map(m => m && m.sprite)),
+    ]);
     persist();
     showDungeon();
     showBanner(_barebones
@@ -6751,6 +6756,7 @@
       }
       return mc;
     });
+    warmSpriteBatch([...party.map(h => h && h.sprite), ...enemies.map(e => e && e.sprite)]);
     combat = DDCombat.createCombatState({
       region: reg, difficultyObj: DD_DIFFICULTIES[exp.diffId], torchBrackets: DD_TORCH_BRACKETS,
       heroesCfg: party, enemyTemplates: enemies, reactionsByKey: DD_RX_BY_KEY,
@@ -8247,7 +8253,29 @@
     persist(); renderDungeonAll();
   }
 
-  // ===== RENDER DUNGEON =====
+  // ===== DECODED IMAGE CACHE & RENDER DUNGEON =====
+  const _decodedImgCache = window.__DD_IMG_CACHE__ || (window.__DD_IMG_CACHE__ = new Map());
+  function warmDecodedImage(url) {
+    if (!url || typeof url !== 'string') return null;
+    const hit = _decodedImgCache.get(url);
+    if (hit) { _decodedImgCache.delete(url); _decodedImgCache.set(url, hit); return hit; }
+    if (_decodedImgCache.size >= 120) _decodedImgCache.delete(_decodedImgCache.keys().next().value);
+    const img = new Image();
+    img.decoding = 'async';
+    const entry = { img, ready: false, promise: null };
+    img.src = url;
+    const done = () => { entry.ready = true; };
+    entry.promise = (typeof img.decode === 'function')
+      ? img.decode().then(done, () => { if (img.complete && img.naturalWidth > 0) entry.ready = true; })
+      : new Promise(res => { if (img.complete) { done(); res(); } else { img.onload = () => { done(); res(); }; img.onerror = res; } });
+    if (img.complete && img.naturalWidth > 0) entry.ready = true;
+    _decodedImgCache.set(url, entry);
+    return entry;
+  }
+  function warmSpriteBatch(urls) {
+    if (!Array.isArray(urls)) return;
+    for (let i = 0; i < urls.length; i++) if (urls[i]) warmDecodedImage(urls[i]);
+  }
   function renderDungeonAll() {
     const exp = G.exp; if (!exp) return;
     const reg = DD_REGION_BY_ID[exp.regionId];
@@ -8255,17 +8283,18 @@
     const bgEl = document.getElementById('stageBg');
     if (bgEl.dataset.bgImg !== bgCfg.img) {
       bgEl.dataset.bgImg = bgCfg.img;
-      bgEl.style.opacity = '0.25';
-      const pre = new Image();
-      pre.onload = () => {
-        bgEl.style.backgroundImage = `url('${bgCfg.img}')`;
-        bgEl.style.transition = 'opacity 0.28s ease';
-        bgEl.style.opacity = '1';
-      };
-      pre.src = bgCfg.img;
-      if (pre.complete) {
+      const entry = warmDecodedImage(bgCfg.img);
+      if (entry && (entry.ready || (entry.img.complete && entry.img.naturalWidth > 0))) {
         bgEl.style.backgroundImage = `url('${bgCfg.img}')`;
         bgEl.style.opacity = '1';
+      } else {
+        bgEl.style.opacity = '0.25';
+        if (entry && entry.promise) entry.promise.then(() => {
+          if (bgEl.dataset.bgImg !== bgCfg.img) return;
+          bgEl.style.backgroundImage = `url('${bgCfg.img}')`;
+          bgEl.style.transition = 'opacity 0.28s ease';
+          bgEl.style.opacity = '1';
+        });
       }
     }
     bgEl.style.filter = bgCfg.filter;
@@ -8362,11 +8391,11 @@
       }).join('') + (overflowCount > 0 ? `<span class="st-vfx-more" title="${activeStatuses.slice(4).map(s => isEn() ? s.en : s.zh).join(' / ')}">+${overflowCount}</span>` : '');
 
       return `
-        <div class="${cls}" data-unit-uid="${u.uid}">
+        <div class="${cls}" data-unit-uid="${u.uid}" data-unit-key="${escapeHtml(u.rosterUid || u.uid)}">
           ${arrow}
           <div class="unit-sprite-wrap">
             ${auraHtml}
-            ${(isHero && !u.isCorpse && window.DDChibiSvg) ? window.DDChibiSvg.renderHeroSvg(u) : `<img src="${u.isCorpse ? resolvePropPath('prop_corpse') : escapeHtml(u.sprite)}" class="unit-sprite" alt="${escapeHtml(u.zh_name)}">`}
+            ${(isHero && !u.isCorpse && window.DDChibiSvg) ? window.DDChibiSvg.renderHeroSvg(u) : `<img src="${u.isCorpse ? resolvePropPath('prop_corpse') : escapeHtml(u.sprite)}" class="unit-sprite" decoding="async" alt="${escapeHtml(u.zh_name)}">`}
           </div>
           <div class="unit-pedestal"></div>
           <div class="unit-bars">
@@ -8385,7 +8414,7 @@
     const patchFormationInPlace = (container, units, isHeroSide) => {
       const existing = Array.from(container.children);
       const sameOrder = existing.length === units.length && existing.every((el, idx) =>
-        el.dataset && el.dataset.unitUid === units[idx].uid &&
+        el.dataset && (el.dataset.unitUid === units[idx].uid || (isHeroSide && el.dataset.unitKey === (units[idx].rosterUid || units[idx].uid))) &&
         el.classList.contains('corpse') === Boolean(units[idx].isCorpse)
       );
       if (!sameOrder) {
@@ -8394,6 +8423,7 @@
       }
       units.forEach((u, idx) => {
         const el = existing[idx];
+        if (el.dataset.unitUid !== u.uid) el.dataset.unitUid = u.uid;
         const mh = u.maxHp || getHeroMaxHp(u) || 1;
         const hpPct = Math.max(0, Math.min(100, Math.round((u.hp / Math.max(1, mh)) * 100)));
         const fill = el.querySelector('.dd-hp-fill');
