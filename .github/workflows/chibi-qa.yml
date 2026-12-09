@@ -31,7 +31,26 @@ jobs:
         id: qa
         continue-on-error: true
         run: |
+          set +e
           python3 tools/chibi_ci_playwright.py
+          QA_EXIT=$?
+          if [ -f qa_artifacts/summary.json ]; then
+            echo "=== L4 QA SUMMARY JSON ==="
+            cat qa_artifacts/summary.json
+            python3 - << 'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          s = json.load(open("qa_artifacts/summary.json", encoding="utf-8"))
+          print(f"## Chibi Dungeon L4 Real Browser QA ({'PASS' if s.get('passed') else 'FAIL'})")
+          print("")
+          print("| Case | Status | Failures | Overflow (px) | Broken Imgs |")
+          print("| :--- | :---: | :--- | :---: | :---: |")
+          for r in s.get("results", []):
+              st = "PASS" if r.get("passed") else "FAIL"
+              fl = ", ".join(r.get("failures") or []) or "-"
+              print(f"| `{r.get('case')}` | **{st}** | {fl} | {r.get('overflow_px', 0)} | {len(r.get('broken_imgs') or [])} |")
+          PY
+          fi
+          exit $QA_EXIT
 
       - name: Upload QA screenshots and summary
         if: always()
@@ -43,6 +62,7 @@ jobs:
 
       - name: Open or update ci-failure Issue on QA failure
         if: steps.qa.outcome == 'failure'
+        continue-on-error: true
         uses: actions/github-script@v7
         with:
           script: |
@@ -62,28 +82,32 @@ jobs:
               summary
             ].join('\n');
 
-            const existing = await github.rest.issues.listForRepo({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              state: 'open',
-              labels: 'ci-failure',
-              per_page: 5
-            });
-            if (existing.data.length > 0) {
-              await github.rest.issues.createComment({
+            try {
+              const existing = await github.rest.issues.listForRepo({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
-                issue_number: existing.data[0].number,
-                body
+                state: 'open',
+                labels: 'ci-failure',
+                per_page: 5
               });
-            } else {
-              await github.rest.issues.create({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                title,
-                body,
-                labels: ['ci-failure']
-              });
+              if (existing.data.length > 0) {
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: existing.data[0].number,
+                  body
+                });
+              } else {
+                await github.rest.issues.create({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  title,
+                  body,
+                  labels: ['ci-failure']
+                });
+              }
+            } catch (err) {
+              core.warning(`Skipped auto-creating ci-failure Issue (likely repo Workflow permissions): ${err.message}`);
             }
 
       - name: Fail job if QA failed

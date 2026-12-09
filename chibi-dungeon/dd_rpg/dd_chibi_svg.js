@@ -73,10 +73,15 @@
   }
 
   function resolveHeroSprite(hero) {
-    if (hero && hero.sprite && typeof hero.sprite === 'string') return normalizeAssetPath(hero.sprite);
     const id = (hero && (hero.id || hero.heroId)) || 'gpt_dragon';
-    if (id === 'ds_whale') return '../assets/dd_heroes/4k/ds_whale_v1.webp';
-    return `../assets/dd_heroes/4k/${id}.webp`;
+    const defPath = id === 'ds_whale' ? '../assets/dd_heroes/4k/ds_whale_v1.webp' : (HERO_ACCENTS[id] ? `../assets/dd_heroes/4k/${id}.webp` : '../assets/dd_heroes/4k/gpt_dragon.webp');
+    if (hero && hero.sprite && typeof hero.sprite === 'string') {
+      const p = normalizeAssetPath(hero.sprite);
+      const m = p.match(/assets\/dd_heroes\/4k\/([^/?#]+)$/);
+      if (m && global.DDSaveGuard && global.DDSaveGuard.VALID_4K_SPRITES && !global.DDSaveGuard.VALID_4K_SPRITES[m[1]]) return defPath;
+      return p;
+    }
+    return defPath;
   }
 
   function escapeAttr(s) {

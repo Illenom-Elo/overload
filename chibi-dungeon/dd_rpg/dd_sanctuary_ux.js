@@ -1,7 +1,8 @@
-/* Overload Chibi-Dungeon — M11 6 Zero-Flicker Sanctuary Themes & <=2-Tap Mobile UX
+/* Overload Chibi-Dungeon — M11/W3-2 6 Zero-Flicker Sanctuary Themes, Bilingual Parity & Accessible <=2-Tap Mobile UX
  * External zero-line mount for index.html. Zero backdrop-filter. Zero blocking modals.
  * - 6 Sanctuary Themes applied synchronously via CSS variables (0 flicker, localStorage persisted)
- * - Compact 1-tap theme switcher pill bar (<=2 taps, >=44px touch targets)
+ * - Compact 1-tap theme switcher pill bar (<=2 taps, >=44px touch targets, safe-area thumb-zone)
+ * - Full ZH/EN live toggle parity + keyboard focus-visible/Escape/ARIA accessibility
  */
 (function (global) {
   'use strict';
@@ -10,6 +11,7 @@
   window.__DD_SANCTUARY_UX_LOADED__ = true;
 
   var THEME_KEY = 'overload_dd_sanctuary_theme_v1';
+  var SAVE_KEY = 'overload_dd_rpg_save_v1';
 
   var SANCTUARY_THEMES = [
     { id: 'crypt',     zh: '暗黑墓穴', en: 'Crypt',     icon: '🕯️', bg: '#0f0c1d', card: '#1a152e', gold: '#facc15', accent: '#a78bfa' },
@@ -57,9 +59,24 @@
 
   function isEnglish() {
     try {
-      var btn = document.getElementById('btnLangToggle');
-      return !!(btn && /中文/.test(btn.textContent || ''));
-    } catch (_) { return false; }
+      if (global && global.G && typeof global.G.lang === 'string') {
+        return global.G.lang === 'en';
+      }
+      var ids = ['btnLangHamlet', 'btnLangStage', 'btnLangToggle'];
+      for (var i = 0; i < ids.length; i++) {
+        var btn = document.getElementById(ids[i]);
+        if (btn && btn.textContent) {
+          if (/(中文|中\s*$)/.test(btn.textContent.trim())) return true;
+          if (/EN\s*$/i.test(btn.textContent.trim())) return false;
+        }
+      }
+      var raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.lang === 'string') return parsed.lang === 'en';
+      }
+    } catch (_) {}
+    return false;
   }
 
   function injectStyles() {
@@ -70,14 +87,25 @@
       'html[data-sanctuary-theme]:not([data-sanctuary-theme="crypt"]) body{background-color:var(--dd-sanctuary-bg)!important;}' +
       'html[data-sanctuary-theme]:not([data-sanctuary-theme="crypt"]) .facility-card,' +
       'html[data-sanctuary-theme]:not([data-sanctuary-theme="crypt"]) .q-card{background-color:var(--dd-sanctuary-card)!important;border-color:color-mix(in srgb,var(--dd-sanctuary-accent) 42%,transparent)!important;}' +
-      '#ddThemeDock{position:fixed;left:10px;bottom:114px;z-index:8885;display:flex;align-items:center;gap:4px;}' +
+      '#ddThemeDock{position:fixed;left:10px;bottom:calc(114px + env(safe-area-inset-bottom,0px));z-index:8885;display:flex;align-items:center;gap:4px;}' +
       '#ddThemeToggle{min-width:44px;min-height:44px;padding:0 11px;border-radius:999px;border:1px solid var(--dd-sanctuary-accent,#a78bfa);' +
       'background:#171327;color:var(--dd-sanctuary-gold,#fde047);font:700 12px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.42);}' +
       '#ddThemeTray{display:none;flex-wrap:wrap;gap:4px;padding:5px;border-radius:12px;background:#141024;border:1px solid rgba(255,255,255,0.18);box-shadow:0 6px 18px rgba(0,0,0,0.55);max-width:min(300px,calc(100vw - 80px));}' +
       '#ddThemeTray.open{display:flex;}' +
       '.dd-theme-chip{min-width:44px;min-height:44px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,255,255,0.15);background:#221c38;color:#eee8ff;font:700 11.5px/1 system-ui,sans-serif;cursor:pointer;}' +
-      '.dd-theme-chip.active{border-color:#fde047;background:#332854;color:#fde047;}';
+      '.dd-theme-chip.active{border-color:#fde047;background:#332854;color:#fde047;}' +
+      '#ddThemeToggle:focus-visible,.dd-theme-chip:focus-visible,.dd-supply-preset-btn:focus-visible,.dd-party-btn:focus-visible,.dd-party-save-btn:focus-visible{outline:2px solid #fde047;outline-offset:2px;}';
     document.head.appendChild(style);
+  }
+
+  var _refreshCallbacks = [];
+  function registerRefresh(fn) {
+    if (typeof fn === 'function') _refreshCallbacks.push(fn);
+  }
+  function refreshLanguage() {
+    for (var i = 0; i < _refreshCallbacks.length; i++) {
+      try { _refreshCallbacks[i](); } catch (_) {}
+    }
   }
 
   function init() {
@@ -89,9 +117,11 @@
       var toggle = document.createElement('button');
       toggle.type = 'button';
       toggle.id = 'ddThemeToggle';
+      toggle.setAttribute('aria-expanded', 'false');
 
       var tray = document.createElement('div');
       tray.id = 'ddThemeTray';
+      tray.setAttribute('role', 'group');
 
       dock.appendChild(toggle);
       dock.appendChild(tray);
@@ -100,16 +130,21 @@
       function renderDock() {
         var en = isEnglish();
         toggle.textContent = currentTheme.icon + ' ' + (en ? 'Theme' : '圣殿');
+        toggle.setAttribute('aria-label', en ? 'Switch Sanctuary Theme' : '切换圣殿主题');
+        tray.setAttribute('aria-label', en ? 'Sanctuary Themes' : '圣殿主题列表');
         tray.innerHTML = '';
         for (var i = 0; i < SANCTUARY_THEMES.length; i++) {
           (function (t) {
             var b = document.createElement('button');
             b.type = 'button';
-            b.className = 'dd-theme-chip' + (t.id === currentTheme.id ? ' active' : '');
-            b.textContent = t.icon + ' ' + (en ? t.en : t.zh);
+            var isAct = t.id === currentTheme.id;
+            b.className = 'dd-theme-chip' + (isAct ? ' active' : '');
+            b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+            b.textContent = (isAct ? '✓ ' : '') + t.icon + ' ' + (en ? t.en : t.zh);
             b.onclick = function () {
               currentTheme = applyTheme(t.id);
               tray.classList.remove('open');
+              toggle.setAttribute('aria-expanded', 'false');
               renderDock();
             };
             tray.appendChild(b);
@@ -118,9 +153,24 @@
       }
 
       toggle.onclick = function () {
-        tray.classList.toggle('open');
+        var open = tray.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
       };
 
+      document.addEventListener('keydown', function (ev) {
+        if (ev && ev.key === 'Escape' && tray.classList.contains('open')) {
+          tray.classList.remove('open');
+          toggle.setAttribute('aria-expanded', 'false');
+          try { toggle.focus(); } catch (_) {}
+        }
+      });
+
+      document.addEventListener('click', function (ev) {
+        var tgt = ev && ev.target && ev.target.closest ? ev.target.closest('#btnLangHamlet,#btnLangEquip,#btnLangStage,#btnLangToggle') : null;
+        if (tgt) setTimeout(refreshLanguage, 30);
+      }, true);
+
+      registerRefresh(renderDock);
       renderDock();
       initSupplyPresets();
       initPartyPresets();
@@ -201,11 +251,11 @@
       if (!sec || document.getElementById('ddSupplyPresetBar')) return;
       var style = document.createElement('style');
       style.textContent =
-        '.dd-supply-preset-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;padding:7px 9px;background:rgba(15,12,29,0.72);border:1px solid rgba(167,139,250,0.28);border-radius:10px;}' +
-        '.dd-supply-preset-btn{min-height:36px;padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(30,24,52,0.88);color:#e2dcf7;font-size:11.5px;font-weight:700;cursor:pointer;transition:transform .12s,border-color .12s;}' +
+        '.dd-supply-preset-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;padding:7px 9px;background:rgba(15,12,29,0.72);border:1px solid rgba(167,139,250,0.28);border-radius:10px;box-sizing:border-box;max-width:100%;}' +
+        '.dd-supply-preset-btn{min-height:38px;padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(30,24,52,0.88);color:#e2dcf7;font-size:11.5px;font-weight:700;cursor:pointer;transition:transform .12s,border-color .12s;}' +
         '.dd-supply-preset-btn.active{border-color:var(--gold,#facc15);background:rgba(250,204,21,0.16);color:#fef08a;}' +
         '.dd-supply-preset-hint{font-size:11px;color:#c7bee6;margin-left:4px;}' +
-        '@media (max-width:768px){.dd-supply-preset-btn{min-height:44px;padding:8px 12px;}}';
+        '@media (max-width:768px){.dd-supply-preset-btn{min-height:44px;min-width:44px;padding:8px 12px;}}';
       document.head.appendChild(style);
 
       var bar = document.createElement('div');
@@ -228,11 +278,13 @@
 
         for (var i = 0; i < SUPPLY_PRESETS.length; i++) {
           (function (pr) {
-            if (pr.id === currentPresetId) activeObj = pr;
+            var isAct = pr.id === currentPresetId;
+            if (isAct) activeObj = pr;
             var btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'dd-supply-preset-btn' + (pr.id === currentPresetId ? ' active' : '');
-            btn.textContent = pr.icon + ' ' + (en ? pr.en : pr.zh);
+            btn.className = 'dd-supply-preset-btn' + (isAct ? ' active' : '');
+            btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+            btn.textContent = (isAct ? '✓ ' : '') + pr.icon + ' ' + (en ? pr.en : pr.zh);
             btn.onclick = function () {
               currentPresetId = pr.id;
               setSavedSupplyPresetId(pr.id);
@@ -263,6 +315,7 @@
       }
       var lenSel = document.getElementById('mapLengthSelect');
       if (lenSel) lenSel.addEventListener('change', renderPresetBar);
+      registerRefresh(renderPresetBar);
       renderPresetBar();
 
     } catch (_) {}
@@ -334,11 +387,11 @@
       if (!rosterGrid || document.getElementById('ddPartyPresetBar')) return;
       var style = document.createElement('style');
       style.textContent =
-        '.dd-party-preset-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 10px;padding:7px 10px;background:rgba(15,12,29,0.78);border:1px solid rgba(167,139,250,0.3);border-radius:10px;}' +
+        '.dd-party-preset-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 10px;padding:7px 10px;background:rgba(15,12,29,0.78);border:1px solid rgba(167,139,250,0.3);border-radius:10px;box-sizing:border-box;max-width:100%;}' +
         '.dd-party-slot-wrap{display:inline-flex;align-items:center;gap:3px;}' +
-        '.dd-party-btn{min-height:36px;padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(30,24,52,0.9);color:#e2dcf7;font-size:11.5px;font-weight:700;cursor:pointer;}' +
+        '.dd-party-btn{min-height:38px;padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(30,24,52,0.9);color:#e2dcf7;font-size:11.5px;font-weight:700;cursor:pointer;}' +
         '.dd-party-btn.has-data{border-color:rgba(250,204,21,0.55);color:#fef08a;}' +
-        '.dd-party-save-btn{min-height:36px;min-width:36px;padding:5px 8px;border-radius:8px;border:1px solid rgba(125,211,252,0.35);background:rgba(14,32,56,0.88);color:#7dd3fc;font-size:11.5px;cursor:pointer;}' +
+        '.dd-party-save-btn{min-height:38px;min-width:38px;padding:5px 8px;border-radius:8px;border:1px solid rgba(125,211,252,0.35);background:rgba(14,32,56,0.88);color:#7dd3fc;font-size:11.5px;cursor:pointer;}' +
         '.dd-party-msg{font-size:11px;color:#86efac;margin-left:4px;}' +
         '@media (max-width:768px){.dd-party-btn,.dd-party-save-btn{min-height:44px;min-width:44px;padding:8px 10px;}}';
       document.head.appendChild(style);
@@ -365,7 +418,9 @@
             var loadBtn = document.createElement('button');
             loadBtn.type = 'button';
             loadBtn.className = 'dd-party-btn' + (pr ? ' has-data' : '');
-            var countLabel = pr ? (' (' + pr.uids.length + '人)') : (en ? ' (Empty)' : ' (空)');
+            var countLabel = pr
+              ? (en ? (' (' + pr.uids.length + ')') : (' (' + pr.uids.length + '人)'))
+              : (en ? ' (Empty)' : ' (空)');
             loadBtn.textContent = meta.icon + ' ' + (en ? meta.en : meta.zh) + countLabel;
             loadBtn.title = pr && pr.names && pr.names.length ? pr.names.join(' / ') : (en ? 'Tap to save current squad' : '点击载入或保存当前编队');
             loadBtn.onclick = function () {
@@ -392,6 +447,7 @@
             saveBtn.type = 'button';
             saveBtn.className = 'dd-party-save-btn';
             saveBtn.textContent = '💾';
+            saveBtn.setAttribute('aria-label', en ? ('Save current party to ' + meta.en) : ('保存当前出征编队至' + meta.zh));
             saveBtn.title = en ? ('Save current party to ' + meta.en) : ('保存当前出征编队至' + meta.zh);
             saveBtn.onclick = function () {
               var bridge = window.__DD_PARTY_API__;
@@ -414,12 +470,15 @@
         if (statusText) {
           var msg = document.createElement('span');
           msg.className = 'dd-party-msg';
+          msg.setAttribute('role', 'status');
+          msg.setAttribute('aria-live', 'polite');
           msg.textContent = statusText;
           bar.appendChild(msg);
         }
       }
 
       rosterGrid.parentNode.insertBefore(bar, rosterGrid);
+      registerRefresh(renderPartyBar);
       renderPartyBar();
     } catch (_) {}
   }
@@ -428,6 +487,8 @@
     SANCTUARY_THEMES: SANCTUARY_THEMES,
     SUPPLY_PRESETS: SUPPLY_PRESETS,
     PARTY_SLOT_META: PARTY_SLOT_META,
+    isEnglish: isEnglish,
+    refreshLanguage: refreshLanguage,
     applyTheme: applyTheme,
     getSavedThemeId: getSavedThemeId,
     getSavedSupplyPresetId: getSavedSupplyPresetId,

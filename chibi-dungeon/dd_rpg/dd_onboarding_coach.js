@@ -1,22 +1,24 @@
-/* Overload Chibi-Dungeon — M12 First-3-Minute Contextual Onboarding Coach
+/* Overload Chibi-Dungeon — M12/W3-POST First-3-Minute Contextual Onboarding Coach
  * Non-blocking, zero backdrop-filter, >=44px touch targets, bilingual ZH/EN.
  * Guides new players through: (1) Party & Ranks, (2) Skill Rank Pips & Reposition,
  * (3) Stress 100/200 & Death's Door, (4) Skill Mastery & 2-Stage Branch Awakening,
- * plus live 1-line contextual micro-hints on disabled Rank skills or Misaligned pills.
+ * (5) Overload Resonance Chain & Weekly Abyssal Bounties (W3-POST),
+ * plus live 1-line contextual micro-hints on disabled Rank skills, Misaligned pills, Resonance & Bounties.
  */
-(function () {
+(function (global) {
   'use strict';
-  if (typeof window === 'undefined' || typeof document === 'undefined') return;
-  if (window.__DD_ONBOARD_COACH_LOADED__) return;
-  window.__DD_ONBOARD_COACH_LOADED__ = true;
+  var hasWindow = typeof window !== 'undefined';
+  var hasDoc = typeof document !== 'undefined';
+  if (hasWindow && window.__DD_ONBOARD_COACH_LOADED__) return;
+  if (hasWindow) window.__DD_ONBOARD_COACH_LOADED__ = true;
 
   var STORAGE_KEY = 'overload_dd_onboard_v1';
 
   var STEPS = [
     {
       id: 'party_ranks',
-      badgeZh: '新手速览 1/4 · 站位编队',
-      badgeEn: 'Guide 1/4 · Party & Ranks',
+      badgeZh: '新手速览 1/5 · 站位编队',
+      badgeEn: 'Guide 1/5 · Party & Ranks',
       titleZh: '前排 R1 → 后排 R4：先看「⚠️错位」再出征',
       titleEn: 'Front R1 → Back R4: Check Misaligned Heroes',
       bodyZh: '小队从右到左依次为前排 1 号位至后排 4 号位。前排坦克站 R1/R2、远程/辅助站 R3/R4，点击卡片可快速调整站位，准备好就点「⚔️ 出征远征」。',
@@ -24,8 +26,8 @@
     },
     {
       id: 'combat_pips',
-      badgeZh: '新手速览 2/4 · 技能圆点',
-      badgeEn: 'Guide 2/4 · Skill Rank Pips',
+      badgeZh: '新手速览 2/5 · 技能圆点',
+      badgeEn: 'Guide 2/5 · Skill Rank Pips',
       titleZh: '金点 = 释放站位 · 红/绿点 = 可打/可奶目标',
       titleEn: 'Gold Dots = Launch Ranks · Red/Green = Targets',
       bodyZh: '每个技能下方的金色圆点代表英雄必须站的位置，红色/绿色圆点代表可命中的敌人或队友。若技能标着「站位」变灰，点「前进/后退」换位即可释放！',
@@ -33,8 +35,8 @@
     },
     {
       id: 'stress_dd',
-      badgeZh: '新手速览 3/4 · 压力与死门',
-      badgeEn: 'Guide 3/4 · Stress & Death\'s Door',
+      badgeZh: '新手速览 3/5 · 压力与死门',
+      badgeEn: 'Guide 3/5 · Stress & Death\'s Door',
       titleZh: '压力 100 触发决心 · 0 血进入「死门」不秒死',
       titleEn: '100 Stress = Resolve Test · 0 HP = Death\'s Door',
       bodyZh: '压力满 100 会触发决心检定（随机觉醒美德强增益或折磨减益），达 200 才触发心脏骤停。HP 归 0 时先进入「死门」状态，及时抬血或回城酒馆/修道院即可救回。',
@@ -42,12 +44,21 @@
     },
     {
       id: 'branch_awaken',
-      badgeZh: '新手速览 4/4 · 流派觉醒',
-      badgeEn: 'Guide 4/4 · Branch Awakening',
+      badgeZh: '新手速览 4/5 · 流派觉醒',
+      badgeEn: 'Guide 4/5 · Branch Awakening',
       titleZh: '战斗攒技能熟练度 → 公会解锁 5→25 流派重构',
       titleEn: 'Build Skill Mastery → Unlock 5→25 Branches',
       bodyZh: '战斗中频繁施放核心技能会自动累积熟练度。回城后打开「📜 冒险者公会」，达标即可习得一阶（5分支整组重构）与二阶（25种终极流派 + 专属被动）！',
       bodyEn: 'Casting core skills in combat builds Mastery automatically. Visit the Adventurer Guild in town to unlock Stage 1 (5 full-kit branches) and Stage 2 (25 master builds + passives).'
+    },
+    {
+      id: 'resonance_bounty',
+      badgeZh: '新手速览 5/5 · 共振链与周悬赏',
+      badgeEn: 'Guide 5/5 · Resonance & Bounties',
+      titleZh: '叠满 5 层共振触发连锁爆发 · 接周悬赏领矿石',
+      titleEn: 'Stack 5 Resonance for Chain Burst · Claim Bounties',
+      bodyZh: '连续触发元素反应可累积「超载共振链」，叠至 5 层自动引爆全队增伤与减压；回城在「🗺️ 7大远征」勾选每周深渊悬赏，通关即领额外锻造矿石与金币！',
+      bodyEn: 'Chaining elemental reactions builds Overload Resonance; at 5 stacks it unleashes a party burst & stress relief. Pick Weekly Abyssal Bounties in Expeditions for bonus Forge Ore & Gold!'
     }
   ];
 
@@ -76,16 +87,23 @@
 
   function isEnglish() {
     try {
-      var btn = document.getElementById('btnLangToggle');
-      if (btn && /中文/.test(btn.textContent || '')) return true;
-      var rawSave = localStorage.getItem('overload_dd_rpg_save_v1');
-      if (rawSave && rawSave.indexOf('"lang":"en"') !== -1) return true;
+      if (hasDoc) {
+        var ids = ['btnLangHamlet', 'btnLangStage', 'btnLangEquip', 'btnLangToggle'];
+        for (var i = 0; i < ids.length; i++) {
+          var btn = document.getElementById(ids[i]);
+          if (btn && /中文|ZH/i.test(btn.textContent || '')) return true;
+        }
+      }
+      if (typeof localStorage !== 'undefined') {
+        var rawSave = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (rawSave && rawSave.indexOf('"lang":"en"') !== -1) return true;
+      }
     } catch (_) {}
     return false;
   }
 
   function injectStyles() {
-    if (document.getElementById('ddOnboardCoachStyle')) return;
+    if (!hasDoc || document.getElementById('ddOnboardCoachStyle')) return;
     var style = document.createElement('style');
     style.id = 'ddOnboardCoachStyle';
     style.textContent =
@@ -122,6 +140,7 @@
   }
 
   function init() {
+    if (!hasDoc) return;
     try {
       injectStyles();
       var state = loadState();
@@ -245,7 +264,7 @@
         render();
       };
 
-      // Live contextual micro-hints when tapping disabled Rank skills or Misaligned badges
+      // Live contextual micro-hints (Ranks, Misaligned, Resonance Chain & Weekly Bounties)
       document.addEventListener('click', function (ev) {
         try {
           var tgt = ev && ev.target;
@@ -260,11 +279,20 @@
               '💡 英雄错位：将该英雄换到推荐站位（R1-R2前排 / R3-R4后排）可解锁全部核心技能！',
               '💡 Misaligned: swap this hero to their preferred ranks (R1–R2 front / R3–R4 back)!'
             );
+          } else if (tgt.closest('.dd-resonance-pill, #ddResonanceHud')) {
+            showMicroHint(
+              '⚡ 超载共振链：连续触发元素反应叠至 5 层，自动爆发全队增伤并缓解压力！',
+              '⚡ Overload Resonance: chain elemental reactions to 5 stacks for an automatic party burst & stress relief!'
+            );
+          } else if (tgt.closest('.dd-bounty-btn')) {
+            showMicroHint(
+              '📜 每周深渊悬赏：完成当前悬赏目标可领取额外锻造矿石与金币！',
+              '📜 Weekly Abyssal Bounty: complete the active contract to earn bonus Forge Ore & Gold!'
+            );
           }
         } catch (_) {}
       }, true);
 
-      // Contextual auto-advance: sync step to live screen without blocking gameplay
       var lastLang = isEnglish();
       var timer = setInterval(function () {
         try {
@@ -309,9 +337,15 @@
     } catch (_) {}
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
+  var api = {
+    STEPS: STEPS,
+    isEnglish: isEnglish
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (global) global.DDOnboardCoach = api;
+
+  if (hasDoc) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
   }
-})();
+})(typeof window !== 'undefined' ? window : globalThis);

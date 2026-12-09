@@ -1,14 +1,16 @@
-/* Overload Chibi-Dungeon — M13 Competitor-Benchmarked High-Retention Mechanics
+/* Overload Chibi-Dungeon — M13/W3-2 Competitor-Benchmarked High-Retention Mechanics
  * 1. Overload Resonance Chain (超载共振链): Elemental reaction & boss-counter combo cascade with anti-snowball cap.
  * 2. Weekly Abyssal Bounty Contracts (深渊悬赏契约): Deterministic weekly 3-choice risk-reward mutators.
- * Zero backdrop-filter, >=44px touch targets, Node/VM & browser dual-compatible.
+ * Zero backdrop-filter, >=44px touch targets, full ZH/EN parity, colorblind-safe state labels, Node/VM & browser dual-compatible.
  */
 (function (root) {
   'use strict';
 
+  const SAVE_KEY = 'overload_dd_rpg_save_v1';
+
   const RESONANCE_CONFIG = {
     tier1Threshold: 2,      // 共鸣态: +6% reaction dmg, +3% crit
-    cascadeThreshold: 5,    // 超载临界: triggers +22% cascade dmg & -5 stress to highest-stress living hero
+    cascadeThreshold: 5,    // 超载临界: triggers +18% cascade dmg & -5 stress to highest-stress living hero
     resetAfterCascade: 1,   // anti-snowball reset
     maxChain: 5,
     tier1ReactDmgPct: 6,
@@ -24,7 +26,9 @@
       en: 'Nightfall Hunt Pact',
       icon: '🌑',
       riskZh: '开局火把固定 38（微暗风险）',
+      riskEn: 'Start Torch locked at 38 (Dim Risk)',
       rewardZh: '战利品金币 +22% · 传家宝 +1',
+      rewardEn: 'Loot Gold +22% · Heirlooms +1',
       combatMod: { startTorch: 38 },
       rewardMod: { goldPct: 22, oreBonus: 0, heirloomBonus: 1 },
     },
@@ -34,7 +38,9 @@
       en: 'Elemental Surge Pact',
       icon: '⚡',
       riskZh: '敌方生命 +10%',
+      riskEn: 'Enemy Max HP +10%',
       rewardZh: '我方元素反应伤 +16% · 精铁 +2',
+      rewardEn: 'Reaction DMG +16% · Forge Ore +2',
       combatMod: { enemyHpPct: 10, heroReactDmgPct: 16 },
       rewardMod: { goldPct: 12, oreBonus: 2, heirloomBonus: 0 },
     },
@@ -44,7 +50,9 @@
       en: 'Iron Crucible Pact',
       icon: '⚔️',
       riskZh: '敌方暴击 +4% · 敌方伤害 +8%',
+      riskEn: 'Enemy CRIT +4% · Enemy DMG +8%',
       rewardZh: '战利品金币 +28% · 精铁 +2',
+      rewardEn: 'Loot Gold +28% · Forge Ore +2',
       combatMod: { enemyCritAdd: 4, enemyDmgPct: 8 },
       rewardMod: { goldPct: 28, oreBonus: 2, heirloomBonus: 0 },
     },
@@ -54,7 +62,9 @@
       en: 'Resolve Oath Pact',
       icon: '🌟',
       riskZh: '开局全队压力 +12',
+      riskEn: 'Party Start Stress +12',
       rewardZh: '美德觉醒率 +12% · 传家宝 +1 · 金币 +18%',
+      rewardEn: 'Virtue Rate +12% · Heirlooms +1 · Gold +18%',
       combatMod: { startStressAdd: 12, virtueBonusAdd: 12 },
       rewardMod: { goldPct: 18, oreBonus: 0, heirloomBonus: 1 },
     },
@@ -64,7 +74,9 @@
       en: 'Blitz Vanguard Pact',
       icon: '💨',
       riskZh: '敌方速度 +2',
+      riskEn: 'Enemy SPD +2',
       rewardZh: '首回合我方暴击 +6% · 金币 +20%',
+      rewardEn: 'Party CRIT +4% · Loot Gold +20% · Ore +1',
       combatMod: { enemySpdAdd: 2, heroCritAdd: 4 },
       rewardMod: { goldPct: 20, oreBonus: 1, heirloomBonus: 0 },
     },
@@ -74,7 +86,9 @@
       en: 'Champion Slayer Pact',
       icon: '👑',
       riskZh: '敌方护甲 +6%',
-      rewardZh: '我方破甲 +8% · 金币 +25% · 传家宝 +1',
+      riskEn: 'Enemy PROT +6%',
+      rewardZh: '我方伤害 +5% · 金币 +25% · 传家宝 +1',
+      rewardEn: 'Party DMG +5% · Gold +25% · Heirlooms +1',
       combatMod: { enemyProtAdd: 6, heroDmgPct: 5 },
       rewardMod: { goldPct: 25, oreBonus: 1, heirloomBonus: 1 },
     },
@@ -83,6 +97,56 @@
   const BOUNTY_BY_ID = Object.create(null);
   for (let i = 0; i < ABYSSAL_BOUNTIES.length; i++) {
     BOUNTY_BY_ID[ABYSSAL_BOUNTIES[i].id] = ABYSSAL_BOUNTIES[i];
+  }
+
+  function detectIsEnglish() {
+    try {
+      if (root && root.G && typeof root.G.lang === 'string') return root.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        const ids = ['btnLangHamlet', 'btnLangStage', 'btnLangToggle'];
+        for (let i = 0; i < ids.length; i++) {
+          const btn = document.getElementById(ids[i]);
+          if (btn && btn.textContent) {
+            if (/(中文|中\s*$)/.test(btn.textContent.trim())) return true;
+            if (/EN\s*$/i.test(btn.textContent.trim())) return false;
+          }
+        }
+      }
+      if (typeof localStorage !== 'undefined') {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.lang === 'string') return parsed.lang === 'en';
+        }
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function formatResonancePillLabel(chain, isEn, isBurst) {
+    const ch = Math.max(0, Math.min(RESONANCE_CONFIG.maxChain, Number(chain || 0)));
+    const en = !!isEn;
+    if (isBurst || ch >= RESONANCE_CONFIG.cascadeThreshold) {
+      return en ? '💥 CASCADE! [BURST]' : '💥 共振爆发! [超载]';
+    }
+    if (ch >= 3) {
+      return en
+        ? `🔥 Resonance ${ch}/${RESONANCE_CONFIG.cascadeThreshold} [HOT]`
+        : `🔥 共振链 ${ch}/${RESONANCE_CONFIG.cascadeThreshold} [临界]`;
+    }
+    return en
+      ? `⚡ Resonance ${ch}/${RESONANCE_CONFIG.cascadeThreshold} [BUILD]`
+      : `⚡ 共振链 ${ch}/${RESONANCE_CONFIG.cascadeThreshold} [蓄能]`;
+  }
+
+  function formatBountyCardTexts(b, isEn, active) {
+    const en = !!isEn;
+    return {
+      title: `${b.icon} ${en ? b.en : b.zh}`,
+      badge: active ? (en ? '[✓ ACTIVE]' : '[✓ 已接取]') : (en ? '[○ OPEN]' : '[○ 可接取]'),
+      risk: `${en ? '▲ Risk: ' : '▲ 风险：'}${en ? (b.riskEn || b.riskZh) : b.riskZh}`,
+      reward: `${en ? '★ Reward: ' : '★ 奖励：'}${en ? (b.rewardEn || b.rewardZh) : b.rewardZh}`,
+    };
   }
 
   function hashSeed(str) {
@@ -119,6 +183,7 @@
     const cm = b.combatMod;
     state.activeBountyId = b.id;
     state.activeBountyZh = b.zh;
+    state.activeBountyEn = b.en;
     if (typeof cm.startTorch === 'number') {
       state.torch = Math.max(0, Math.min(100, Math.min(state.torch || 100, cm.startTorch)));
     }
@@ -155,11 +220,16 @@
     const b = getBountyById(bountyId);
     if (!b || !b.rewardMod) return { goldAdd: 0, oreAdd: 0, hlAdd: 0 };
     const rm = b.rewardMod;
-    return {
+    const out = {
       goldAdd: Math.max(0, Math.round((Number(baseGold) || 0) * (rm.goldPct || 0) / 100)),
       oreAdd: Math.max(0, Number(rm.oreBonus || 0)),
       hlAdd: Math.max(0, Number(rm.heirloomBonus || 0)),
     };
+    if ((out.goldAdd > 0 || out.oreAdd > 0 || out.hlAdd > 0) && root && root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') {
+      try { root.DDAudioSfx.playSfx('bounty_complete'); } catch (_) {}
+      if (root.DDVfxPerfGuard && typeof root.DDVfxPerfGuard.spawnEventVfx === 'function') { try { root.DDVfxPerfGuard.spawnEventVfx('bounty_seal'); } catch (_) {} }
+    }
+    return out;
   }
 
   // Mechanic #1: Overload Resonance Chain runtime step
@@ -179,7 +249,6 @@
     if (state.resonanceChain >= RESONANCE_CONFIG.cascadeThreshold) {
       cascaded = true;
       bonusDmg = Math.max(3, Math.round((Number(baseRxDmg) || 12) * RESONANCE_CONFIG.cascadeDmgPct / 100));
-      // Restore stress to the highest-stress living hero
       if (Array.isArray(state.heroes)) {
         let worst = null;
         for (let i = 0; i < state.heroes.length; i++) {
@@ -194,6 +263,18 @@
       }
       state.resonanceChain = RESONANCE_CONFIG.resetAfterCascade;
       if (state.stats) state.stats.resonanceCascades = (state.stats.resonanceCascades || 0) + 1;
+      if (root && root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') { try { root.DDAudioSfx.playSfx('resonance_burst'); } catch (_) {} }
+      if (root && root.DDVfxPerfGuard && typeof root.DDVfxPerfGuard.spawnEventVfx === 'function') { try { root.DDVfxPerfGuard.spawnEventVfx('resonance_cascade'); } catch (_) {} }
+      if (typeof document !== 'undefined') {
+        try {
+          const pill = document.getElementById('ddResonancePill');
+          if (pill) {
+            pill.classList.add('is-burst');
+            pill.textContent = formatResonancePillLabel(RESONANCE_CONFIG.cascadeThreshold, detectIsEnglish(), true);
+            setTimeout(() => pill.classList.remove('is-burst'), 520);
+          }
+        } catch (_) {}
+      }
     } else if (state.resonanceChain >= RESONANCE_CONFIG.tier1Threshold && baseRxDmg > 0) {
       bonusDmg = Math.max(1, Math.round((Number(baseRxDmg) || 0) * RESONANCE_CONFIG.tier1ReactDmgPct / 100));
     }
@@ -217,17 +298,29 @@
     const style = document.createElement('style');
     style.id = 'ddRetentionStyle';
     style.textContent = [
-      '.dd-bounty-strip{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px;padding:8px 10px;border-radius:10px;background:rgba(20,16,28,0.92);border:1px solid rgba(255,204,102,0.32);}',
-      '.dd-bounty-head{width:100%;font-size:12px;font-weight:800;color:#ffe08a;display:flex;justify-content:space-between;align-items:center;}',
+      '.dd-bounty-strip{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px;padding:8px 10px;border-radius:10px;background:rgba(20,16,28,0.92);border:1px solid rgba(255,204,102,0.32);box-sizing:border-box;max-width:100%;overflow:hidden;}',
+      '.dd-bounty-head{width:100%;font-size:12px;font-weight:800;color:#ffe08a;display:flex;justify-content:space-between;align-items:center;gap:8px;}',
       '.dd-bounty-btn{flex:1 1 150px;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(36,28,48,0.95);color:#f3ecdc;text-align:left;cursor:pointer;font-size:11px;line-height:1.35;transition:border-color .15s,background .15s;}',
       '.dd-bounty-btn.is-active{border-color:#ffca57;background:rgba(72,48,22,0.95);box-shadow:0 0 0 1px rgba(255,202,87,0.5);}',
-      '.dd-resonance-pill{display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:2px 8px;border-radius:999px;background:rgba(32,20,46,0.94);border:1px solid rgba(180,120,255,0.45);color:#e6ccff;font-size:11px;font-weight:800;margin-left:6px;}',
-      '.dd-resonance-pill.is-hot{border-color:#ffbe4f;color:#ffe699;background:rgba(70,38,14,0.95);}'
+      '.dd-bounty-btn:focus-visible{outline:2px solid #fde047;outline-offset:2px;}',
+      '.dd-bounty-top{display:flex;justify-content:space-between;align-items:center;gap:6px;}',
+      '.dd-bounty-badge{font-size:10px;font-weight:800;opacity:.9;white-space:nowrap;}',
+      '.dd-resonance-pill{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:2px 9px;border-radius:999px;background:rgba(32,20,46,0.94);border:1px solid rgba(180,120,255,0.45);color:#e6ccff;font-size:11px;font-weight:800;margin-left:6px;}',
+      '.dd-resonance-pill.is-hot{border-color:#ffbe4f;color:#ffe699;background:rgba(70,38,14,0.95);}',
+      '.dd-resonance-pill.is-burst{border-color:#fff2a6;color:#fff8d6;background:rgba(130,72,18,0.98);transform:scale(1.08);transition:transform .22s ease;}'
     ].join('');
     document.head.appendChild(style);
 
+    function readFallbackSave() {
+      try {
+        if (typeof localStorage === 'undefined') return null;
+        const raw = localStorage.getItem(SAVE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) { return null; }
+    }
+
     function syncBountyStrip() {
-      const G = root.G;
+      const G = root.G || readFallbackSave();
       const host = document.getElementById('secExpedition') || document.getElementById('expLaunchPanel') || document.getElementById('secStagecoach');
       if (!G || !host) return;
       let strip = document.getElementById('ddBountyStrip');
@@ -239,24 +332,35 @@
       }
       const list = getWeeklyBounties(G.week || 1, G.saveId || 'local');
       const curId = G.activeBountyId || null;
-      const isEn = G.lang === 'en';
-      strip.innerHTML = `<div class="dd-bounty-head"><span>📜 ${isEn ? 'Weekly Abyssal Bounty (Optional Risk-Reward)' : '每周深渊悬赏契约（可选高风险高回报）'} · W${G.week || 1}</span><span>${curId ? (isEn ? 'Active' : '已接取') : (isEn ? 'None' : '未接取')}</span></div>` +
+      const isEn = detectIsEnglish();
+      strip.innerHTML = `<div class="dd-bounty-head"><span>📜 ${isEn ? 'Weekly Abyssal Bounty (Optional Risk-Reward)' : '每周深渊悬赏契约（可选高风险高回报）'} · W${G.week || 1}</span><span>${curId ? (isEn ? '✓ Active' : '✓ 已接取') : (isEn ? '○ None' : '○ 未接取')}</span></div>` +
         list.map(b => {
           const active = curId === b.id;
-          return `<button type="button" class="dd-bounty-btn${active ? ' is-active' : ''}" data-bounty-id="${b.id}"><div><b>${b.icon} ${isEn ? b.en : b.zh}</b></div><div style="opacity:.82;">${b.riskZh}</div><div style="color:#ffd97d;">${b.rewardZh}</div></button>`;
+          const txt = formatBountyCardTexts(b, isEn, active);
+          return `<button type="button" class="dd-bounty-btn${active ? ' is-active' : ''}" data-bounty-id="${b.id}" aria-pressed="${active ? 'true' : 'false'}"><div class="dd-bounty-top"><b>${txt.title}</b><span class="dd-bounty-badge">${txt.badge}</span></div><div style="opacity:.86;">${txt.risk}</div><div style="color:#ffd97d;">${txt.reward}</div></button>`;
         }).join('');
       strip.querySelectorAll('[data-bounty-id]').forEach(btn => {
         btn.onclick = () => {
           const bid = btn.getAttribute('data-bounty-id');
-          G.activeBountyId = (G.activeBountyId === bid) ? null : bid;
-          if (typeof root.persist === 'function') { try { root.persist(); } catch (_) {} }
+          const nextId = (G.activeBountyId === bid) ? null : bid;
+          if (root.G) {
+            root.G.activeBountyId = nextId;
+            if (typeof root.persist === 'function') { try { root.persist(); } catch (_) {} }
+          } else {
+            try {
+              const saved = readFallbackSave() || {};
+              saved.activeBountyId = nextId;
+              localStorage.setItem(SAVE_KEY, JSON.stringify(saved));
+            } catch (_) {}
+          }
           syncBountyStrip();
         };
       });
     }
 
     function syncResonancePill() {
-      const c = root.combat;
+      const saved = (!root.combat) ? readFallbackSave() : null;
+      const c = root.combat || (saved && saved.exp && saved.exp.activeCombat ? saved.exp.activeCombat : null);
       const bar = document.getElementById('combatTopBar') || document.getElementById('hudTopBar');
       if (!bar) return;
       let pill = document.getElementById('ddResonancePill');
@@ -265,13 +369,22 @@
         pill = document.createElement('span');
         pill.id = 'ddResonancePill';
         pill.className = 'dd-resonance-pill';
+        pill.setAttribute('role', 'status');
+        pill.setAttribute('aria-live', 'polite');
+        pill.setAttribute('aria-atomic', 'true');
         bar.appendChild(pill);
       }
       const ch = Number(c.resonanceChain || 0);
+      const isBurst = pill.classList.contains('is-burst');
       pill.style.display = 'inline-flex';
-      pill.className = 'dd-resonance-pill' + (ch >= 3 ? ' is-hot' : '');
-      pill.textContent = `⚡ 共振链 ${ch}/${RESONANCE_CONFIG.cascadeThreshold}`;
+      pill.className = 'dd-resonance-pill' + (ch >= 3 ? ' is-hot' : '') + (isBurst ? ' is-burst' : '');
+      pill.textContent = formatResonancePillLabel(ch, detectIsEnglish(), isBurst);
     }
+
+    document.addEventListener('click', (ev) => {
+      const tgt = ev && ev.target && ev.target.closest ? ev.target.closest('#btnLangHamlet,#btnLangEquip,#btnLangStage,#btnLangToggle') : null;
+      if (tgt) setTimeout(() => { try { syncBountyStrip(); syncResonancePill(); } catch (_) {} }, 30);
+    }, true);
 
     setInterval(() => {
       try { syncBountyStrip(); syncResonancePill(); } catch (_) {}
@@ -287,6 +400,9 @@
     RESONANCE_CONFIG,
     ABYSSAL_BOUNTIES,
     BOUNTY_BY_ID,
+    detectIsEnglish,
+    formatResonancePillLabel,
+    formatBountyCardTexts,
     getWeeklyBounties,
     getBountyById,
     applyBountyToCombatState,

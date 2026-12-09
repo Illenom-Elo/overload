@@ -1,4 +1,4 @@
-/* Overload Chibi-Dungeon Lightweight Player Feedback & Error Reporter (M14 Whitelist + Rate-Limit + PII Guard) */
+/* Overload Chibi-Dungeon Lightweight Player Feedback & Error Reporter (M14/W3-2 Whitelist + Rate-Limit + PII Guard + Full ZH/EN & Keyboard A11y) */
 (function (root) {
   'use strict';
   const hasWindow = typeof window !== 'undefined';
@@ -6,6 +6,7 @@
   if (hasWindow && window.__DD_FEEDBACK_INIT__) return;
   if (hasWindow) window.__DD_FEEDBACK_INIT__ = true;
 
+  const SAVE_KEY = 'overload_dd_rpg_save_v1';
   const ENDPOINT = '/overload/api/feedback';
   const MAX_AUTO_PER_SESSION = 3;
   const MAX_MANUAL_PER_WINDOW = 5;
@@ -17,6 +18,80 @@
   const ALLOWED_KINDS = Object.freeze(['auto_error', 'player_feedback', 'telemetry_ping']);
   const ALLOWED_CATEGORIES = Object.freeze(['视觉/界面', '文案/引导', '战斗/数值', 'Bug/卡顿', 'Bug/自动捕获', '其他建议', 'telemetry']);
   const ALLOWED_CONTEXT_KEYS = Object.freeze(['url', 'viewport', 'dpr', 'touch', 'week', 'region', 'rosterLen', 'screen']);
+
+  const UI_I18N = {
+    zh: {
+      fabText: '💬 反馈',
+      fabAria: '反馈与建议',
+      dialogAria: '玩家反馈',
+      title: '反馈与体验建议',
+      placeholder: '哪里看不懂、不好看或卡住了？直接写下来，会自动进入修复队列（最多600字，Ctrl+Enter 快捷提交）',
+      cancel: '取消',
+      send: '提交反馈',
+      minLen: '请至少输入 2 个字再提交。',
+      sending: '正在提交…',
+      sent: '已收到，感谢反馈！',
+      rateLimited: '提交太频繁，请稍后再试。',
+      failed: '提交失败，请稍后重试。',
+      cats: {
+        '视觉/界面': '视觉/界面',
+        '文案/引导': '文案/引导',
+        '战斗/数值': '战斗/数值',
+        'Bug/卡顿': 'Bug/卡顿',
+        '其他建议': '其他建议',
+      }
+    },
+    en: {
+      fabText: '💬 Feedback',
+      fabAria: 'Player Feedback & Bug Report',
+      dialogAria: 'Player Feedback',
+      title: 'Feedback & Bug Report',
+      placeholder: 'Spotted a bug, confusing text, or balance issue? Write it here (max 600 chars, Ctrl+Enter to send)',
+      cancel: 'Cancel',
+      send: 'Submit',
+      minLen: 'Please enter at least 2 characters.',
+      sending: 'Submitting…',
+      sent: 'Received — thank you for your feedback!',
+      rateLimited: 'Too many submissions. Please wait a moment.',
+      failed: 'Submission failed. Please try again later.',
+      cats: {
+        '视觉/界面': 'Visual / UI',
+        '文案/引导': 'Text / Guide',
+        '战斗/数值': 'Combat / Balance',
+        'Bug/卡顿': 'Bug / Lag',
+        '其他建议': 'Other',
+      }
+    }
+  };
+
+  function detectIsEnglish() {
+    try {
+      if (root && root.G && typeof root.G.lang === 'string') return root.G.lang === 'en';
+      if (hasDoc) {
+        const ids = ['btnLangHamlet', 'btnLangStage', 'btnLangToggle'];
+        for (let i = 0; i < ids.length; i++) {
+          const btn = document.getElementById(ids[i]);
+          if (btn && btn.textContent) {
+            if (/(中文|中\s*$)/.test(btn.textContent.trim())) return true;
+            if (/EN\s*$/i.test(btn.textContent.trim())) return false;
+          }
+        }
+      }
+      if (typeof localStorage !== 'undefined') {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.lang === 'string') return parsed.lang === 'en';
+        }
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function getUiStrings(forceEn) {
+    const en = (typeof forceEn === 'boolean') ? forceEn : detectIsEnglish();
+    return en ? UI_I18N.en : UI_I18N.zh;
+  }
 
   const recentErrors = [];
   const sentAutoFingerprints = new Set();
@@ -183,7 +258,7 @@
     const style = document.createElement('style');
     style.id = 'ddFeedbackStyle';
     style.textContent =
-      '#ddFeedbackFab{position:fixed;left:10px;bottom:10px;z-index:8900;min-width:44px;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid rgba(212,175,55,0.55);background:rgba(18,16,24,0.92);color:#f3e5b8;font:600 13px/1 system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px;box-shadow:0 4px 14px rgba(0,0,0,0.45);}' +
+      '#ddFeedbackFab{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:8900;min-width:44px;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid rgba(212,175,55,0.55);background:rgba(18,16,24,0.92);color:#f3e5b8;font:600 13px/1 system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px;box-shadow:0 4px 14px rgba(0,0,0,0.45);}' +
       '#ddFeedbackFab:active{transform:scale(0.96);}' +
       '#ddFeedbackModal{position:fixed;inset:0;z-index:9950;background:rgba(8,7,12,0.82);display:none;align-items:center;justify-content:center;padding:16px;}' +
       '#ddFeedbackModal.open{display:flex;}' +
@@ -197,69 +272,109 @@
       '#ddFeedbackActions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;}' +
       '#ddFeedbackActions button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);cursor:pointer;font-size:13px;}' +
       '#ddFeedbackCancel{background:#252130;color:#d6d0c4;}' +
-      '#ddFeedbackSend{background:#c99b32;border-color:#f3d27a;color:#141008;font-weight:700;}';
+      '#ddFeedbackSend{background:#c99b32;border-color:#f3d27a;color:#141008;font-weight:700;}' +
+      '#ddFeedbackFab:focus-visible,.dd-fb-cat:focus-visible,#ddFeedbackCancel:focus-visible,#ddFeedbackSend:focus-visible{outline:2px solid #fde047;outline-offset:2px;}';
     document.head.appendChild(style);
 
     const fab = document.createElement('button');
     fab.id = 'ddFeedbackFab';
     fab.type = 'button';
-    fab.setAttribute('aria-label', '反馈与建议');
-    fab.textContent = '💬 反馈';
 
     const modal = document.createElement('div');
     modal.id = 'ddFeedbackModal';
     modal.innerHTML =
-      '<div id="ddFeedbackCard" role="dialog" aria-modal="true" aria-label="玩家反馈">' +
-      '<h3>反馈与体验建议</h3>' +
+      '<div id="ddFeedbackCard" role="dialog" aria-modal="true">' +
+      '<h3 id="ddFeedbackTitle"></h3>' +
       '<div id="ddFeedbackCats">' +
-      '<button type="button" class="dd-fb-cat active" data-cat="视觉/界面">视觉/界面</button>' +
-      '<button type="button" class="dd-fb-cat" data-cat="文案/引导">文案/引导</button>' +
-      '<button type="button" class="dd-fb-cat" data-cat="战斗/数值">战斗/数值</button>' +
-      '<button type="button" class="dd-fb-cat" data-cat="Bug/卡顿">Bug/卡顿</button>' +
-      '<button type="button" class="dd-fb-cat" data-cat="其他建议">其他建议</button>' +
+      '<button type="button" class="dd-fb-cat active" data-cat="视觉/界面" aria-pressed="true"></button>' +
+      '<button type="button" class="dd-fb-cat" data-cat="文案/引导" aria-pressed="false"></button>' +
+      '<button type="button" class="dd-fb-cat" data-cat="战斗/数值" aria-pressed="false"></button>' +
+      '<button type="button" class="dd-fb-cat" data-cat="Bug/卡顿" aria-pressed="false"></button>' +
+      '<button type="button" class="dd-fb-cat" data-cat="其他建议" aria-pressed="false"></button>' +
       '</div>' +
-      '<textarea id="ddFeedbackText" maxlength="600" placeholder="哪里看不懂、不好看或卡住了？直接写下来，会自动进入修复队列（最多600字）"></textarea>' +
-      '<div id="ddFeedbackStatus"></div>' +
+      '<textarea id="ddFeedbackText" maxlength="600"></textarea>' +
+      '<div id="ddFeedbackStatus" role="status" aria-live="polite"></div>' +
       '<div id="ddFeedbackActions">' +
-      '<button type="button" id="ddFeedbackCancel">取消</button>' +
-      '<button type="button" id="ddFeedbackSend">提交反馈</button>' +
+      '<button type="button" id="ddFeedbackCancel"></button>' +
+      '<button type="button" id="ddFeedbackSend"></button>' +
       '</div></div>';
 
     document.body.appendChild(fab);
     document.body.appendChild(modal);
 
     let selectedCat = '视觉/界面';
+    const cardEl = modal.querySelector('#ddFeedbackCard');
+    const titleEl = modal.querySelector('#ddFeedbackTitle');
     const statusEl = modal.querySelector('#ddFeedbackStatus');
     const textEl = modal.querySelector('#ddFeedbackText');
+    const cancelBtn = modal.querySelector('#ddFeedbackCancel');
     const sendBtn = modal.querySelector('#ddFeedbackSend');
+    if (!cancelBtn || !sendBtn || !textEl || !statusEl) return;
+
+    function syncFeedbackLang() {
+      const tr = getUiStrings();
+      fab.setAttribute('aria-label', tr.fabAria);
+      fab.textContent = tr.fabText;
+      if (cardEl) cardEl.setAttribute('aria-label', tr.dialogAria);
+      if (titleEl) titleEl.textContent = tr.title;
+      if (textEl) textEl.placeholder = tr.placeholder;
+      if (cancelBtn) cancelBtn.textContent = tr.cancel;
+      if (sendBtn) sendBtn.textContent = tr.send;
+      modal.querySelectorAll('.dd-fb-cat').forEach(function (btn) {
+        const key = btn.getAttribute('data-cat') || '其他建议';
+        const isAct = btn.classList.contains('active');
+        btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+        btn.textContent = (isAct ? '✓ ' : '') + (tr.cats[key] || key);
+      });
+    }
+
+    syncFeedbackLang();
 
     modal.querySelectorAll('.dd-fb-cat').forEach(function (btn) {
       btn.addEventListener('click', function () {
         modal.querySelectorAll('.dd-fb-cat').forEach(function (b) { b.classList.remove('active'); });
         btn.classList.add('active');
         selectedCat = btn.getAttribute('data-cat') || '其他建议';
+        syncFeedbackLang();
       });
     });
 
-    function closeModal() { modal.classList.remove('open'); }
+    function closeModal() {
+      modal.classList.remove('open');
+      try { fab.focus(); } catch (_) {}
+    }
+
     fab.addEventListener('click', function () {
+      syncFeedbackLang();
       statusEl.textContent = '';
       modal.classList.add('open');
       setTimeout(function () { try { textEl.focus(); } catch (_) {} }, 50);
     });
-    modal.querySelector('#ddFeedbackCancel').addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', closeModal);
     modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
 
-    sendBtn.addEventListener('click', function () {
+    document.addEventListener('keydown', function (ev) {
+      if (ev && ev.key === 'Escape' && modal.classList.contains('open')) {
+        closeModal();
+      }
+    });
+
+    document.addEventListener('click', function (ev) {
+      const tgt = ev && ev.target && ev.target.closest ? ev.target.closest('#btnLangHamlet,#btnLangEquip,#btnLangStage,#btnLangToggle') : null;
+      if (tgt) setTimeout(syncFeedbackLang, 30);
+    }, true);
+
+    function submitFeedback() {
+      const tr = getUiStrings();
       const text = String(textEl.value || '').trim();
       if (text.length < 2) {
         statusEl.style.color = '#f5a97f';
-        statusEl.textContent = '请至少输入 2 个字再提交。';
+        statusEl.textContent = tr.minLen;
         return;
       }
       sendBtn.disabled = true;
       statusEl.style.color = '#e6d8a8';
-      statusEl.textContent = '正在提交…';
+      statusEl.textContent = tr.sending;
       postFeedback({
         kind: 'player_feedback',
         category: selectedCat,
@@ -268,19 +383,28 @@
         context: safeContext()
       }).then(function (res) {
         sendBtn.disabled = false;
+        const trNow = getUiStrings();
         if (res && res.ok) {
           textEl.value = '';
           statusEl.style.color = '#a9d89c';
-          statusEl.textContent = '已收到，感谢反馈！';
+          statusEl.textContent = trNow.sent;
           setTimeout(closeModal, 900);
         } else if (res && res.rateLimited) {
           statusEl.style.color = '#f5a97f';
-          statusEl.textContent = '提交太频繁，请稍后再试。';
+          statusEl.textContent = trNow.rateLimited;
         } else {
           statusEl.style.color = '#f5a97f';
-          statusEl.textContent = '提交失败，请稍后重试。';
+          statusEl.textContent = trNow.failed;
         }
       });
+    }
+
+    sendBtn.addEventListener('click', submitFeedback);
+    textEl.addEventListener('keydown', function (ev) {
+      if (ev && (ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') {
+        ev.preventDefault();
+        submitFeedback();
+      }
     });
   }
 
@@ -298,6 +422,9 @@
     MANUAL_COOLDOWN_MS,
     AUTO_COOLDOWN_MS,
     MAX_PAYLOAD_BYTES,
+    UI_I18N,
+    detectIsEnglish,
+    getUiStrings,
     scrubPII,
     sanitizePayload,
     checkRateLimit,
