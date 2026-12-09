@@ -75,7 +75,7 @@
       icon: '💨',
       riskZh: '敌方速度 +2',
       riskEn: 'Enemy SPD +2',
-      rewardZh: '首回合我方暴击 +6% · 金币 +20%',
+      rewardZh: '我方暴击 +4% · 金币 +20% · 精铁 +1',
       rewardEn: 'Party CRIT +4% · Loot Gold +20% · Ore +1',
       combatMod: { enemySpdAdd: 2, heroCritAdd: 4 },
       rewardMod: { goldPct: 20, oreBonus: 1, heirloomBonus: 0 },
@@ -103,7 +103,7 @@
     try {
       if (root && root.G && typeof root.G.lang === 'string') return root.G.lang === 'en';
       if (typeof document !== 'undefined') {
-        const ids = ['btnLangHamlet', 'btnLangStage', 'btnLangToggle'];
+        const ids = ['btnLangHamlet', 'btnLangEquip', 'btnLangStage'];
         for (let i = 0; i < ids.length; i++) {
           const btn = document.getElementById(ids[i]);
           if (btn && btn.textContent) {
@@ -210,7 +210,7 @@
         if (cm.heroReactDmgPct) h.mods.push({ stat: 'reactDmgPct', val: cm.heroReactDmgPct, dur: 99, label: b.zh });
         if (cm.heroCritAdd) h.mods.push({ stat: 'crit', val: cm.heroCritAdd, dur: 99, label: b.zh });
         if (cm.heroDmgPct) h.mods.push({ stat: 'dmgPct', val: cm.heroDmgPct, dur: 99, label: b.zh });
-        if (cm.virtueBonusAdd && h.eqBonus) h.eqBonus.virtueBonus = (h.eqBonus.virtueBonus || 0) + cm.virtueBonusAdd;
+        if (cm.virtueBonusAdd) { if (!h.eqBonus) h.eqBonus = {}; h.eqBonus.virtueBonus = (h.eqBonus.virtueBonus || 0) + cm.virtueBonusAdd; }
       }
     }
     return b;
@@ -225,9 +225,23 @@
       oreAdd: Math.max(0, Number(rm.oreBonus || 0)),
       hlAdd: Math.max(0, Number(rm.heirloomBonus || 0)),
     };
-    if ((out.goldAdd > 0 || out.oreAdd > 0 || out.hlAdd > 0) && root && root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') {
-      try { root.DDAudioSfx.playSfx('bounty_complete'); } catch (_) {}
-      if (root.DDVfxPerfGuard && typeof root.DDVfxPerfGuard.spawnEventVfx === 'function') { try { root.DDVfxPerfGuard.spawnEventVfx('bounty_seal'); } catch (_) {} }
+    if (out.goldAdd > 0 || out.oreAdd > 0 || out.hlAdd > 0) {
+      try {
+        if (root && root.G) {
+          const wk = Number(root.G.week) || 1;
+          if (!root.G.weeklyBountyDone || typeof root.G.weeklyBountyDone !== 'object') root.G.weeklyBountyDone = {};
+          const doneList = Array.isArray(root.G.weeklyBountyDone[wk]) ? root.G.weeklyBountyDone[wk] : [];
+          if (!doneList.includes(b.id)) doneList.push(b.id);
+          root.G.weeklyBountyDone[wk] = doneList;
+          root.G.bountiesCompletedTotal = (Number(root.G.bountiesCompletedTotal) || 0) + 1;
+        }
+      } catch (_) {}
+      if (root && root.DDAudioSfx && typeof root.DDAudioSfx.playSfx === 'function') {
+        try { root.DDAudioSfx.playSfx('bounty_complete'); } catch (_) {}
+      }
+      if (root && root.DDVfxPerfGuard && typeof root.DDVfxPerfGuard.spawnEventVfx === 'function') {
+        try { root.DDVfxPerfGuard.spawnEventVfx('bounty_seal'); } catch (_) {}
+      }
     }
     return out;
   }
@@ -279,7 +293,7 @@
       bonusDmg = Math.max(1, Math.round((Number(baseRxDmg) || 0) * RESONANCE_CONFIG.tier1ReactDmgPct / 100));
     }
 
-    return { bonusDmg, cascaded, chain: state.resonanceChain, stressHealed, reasonZh: reasonZh || '元素共鸣' };
+    return { bonusDmg, cascaded, chain: state.resonanceChain, stressHealed, reasonZh: reasonZh || '元素共鸣', reasonEn: cascaded ? 'Overload Resonance Cascade' : 'Elemental Resonance' };
   }
 
   function onRoundDecay(state) {
@@ -302,10 +316,11 @@
       '.dd-bounty-head{width:100%;font-size:12px;font-weight:800;color:#ffe08a;display:flex;justify-content:space-between;align-items:center;gap:8px;}',
       '.dd-bounty-btn{flex:1 1 150px;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(36,28,48,0.95);color:#f3ecdc;text-align:left;cursor:pointer;font-size:11px;line-height:1.35;transition:border-color .15s,background .15s;}',
       '.dd-bounty-btn.is-active{border-color:#ffca57;background:rgba(72,48,22,0.95);box-shadow:0 0 0 1px rgba(255,202,87,0.5);}',
+      '.dd-bounty-btn.is-done{border-color:rgba(74,222,128,0.45);background:rgba(20,44,32,0.85);opacity:.78;cursor:default;}',
       '.dd-bounty-btn:focus-visible{outline:2px solid #fde047;outline-offset:2px;}',
       '.dd-bounty-top{display:flex;justify-content:space-between;align-items:center;gap:6px;}',
-      '.dd-bounty-badge{font-size:10px;font-weight:800;opacity:.9;white-space:nowrap;}',
-      '.dd-resonance-pill{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:2px 9px;border-radius:999px;background:rgba(32,20,46,0.94);border:1px solid rgba(180,120,255,0.45);color:#e6ccff;font-size:11px;font-weight:800;margin-left:6px;}',
+      '.dd-bounty-badge{font-size:10px;font-weight:800;opacity:.9;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;}',
+      '@media(max-width:640px){.dd-resonance-pill{font-size:10px!important;padding:2px 6px!important;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}}.dd-resonance-pill{flex-shrink:0;display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:2px 9px;border-radius:999px;background:rgba(32,20,46,0.94);border:1px solid rgba(180,120,255,0.45);color:#e6ccff;font-size:11px;font-weight:800;margin-left:6px;}',
       '.dd-resonance-pill.is-hot{border-color:#ffbe4f;color:#ffe699;background:rgba(70,38,14,0.95);}',
       '.dd-resonance-pill.is-burst{border-color:#fff2a6;color:#fff8d6;background:rgba(130,72,18,0.98);transform:scale(1.08);transition:transform .22s ease;}'
     ].join('');
@@ -321,7 +336,7 @@
 
     function syncBountyStrip() {
       const G = root.G || readFallbackSave();
-      const host = document.getElementById('secExpedition') || document.getElementById('expLaunchPanel') || document.getElementById('secStagecoach');
+      const host = document.getElementById('secExpedition') || document.getElementById('secStagecoach');
       if (!G || !host) return;
       let strip = document.getElementById('ddBountyStrip');
       if (!strip) {
@@ -330,17 +345,27 @@
         strip.className = 'dd-bounty-strip';
         host.appendChild(strip);
       }
-      const list = getWeeklyBounties(G.week || 1, G.saveId || 'local');
+      const wk = G.week || 1;
+      const list = getWeeklyBounties(wk, G.saveId || 'local');
       const curId = G.activeBountyId || null;
+      const doneArr = (G.weeklyBountyDone && Array.isArray(G.weeklyBountyDone[wk])) ? G.weeklyBountyDone[wk] : [];
+      const doneTotal = Number(G.bountiesCompletedTotal) || 0;
       const isEn = detectIsEnglish();
-      strip.innerHTML = `<div class="dd-bounty-head"><span>📜 ${isEn ? 'Weekly Abyssal Bounty (Optional Risk-Reward)' : '每周深渊悬赏契约（可选高风险高回报）'} · W${G.week || 1}</span><span>${curId ? (isEn ? '✓ Active' : '✓ 已接取') : (isEn ? '○ None' : '○ 未接取')}</span></div>` +
+      const sig = `${wk}|${G.saveId || 'local'}|${curId || ''}|${doneArr.join(',')}|${doneTotal}|${isEn ? 'en' : 'zh'}`;
+      if (strip.dataset && strip.dataset.bountySig === sig) return;
+      if (strip.dataset) strip.dataset.bountySig = sig;
+      const totalTag = doneTotal > 0 ? ` · 🏆${doneTotal}` : '';
+      strip.innerHTML = `<div class="dd-bounty-head"><span>📜 ${isEn ? 'Weekly Abyssal Bounty (Optional Risk-Reward)' : '每周深渊悬赏契约（可选高风险高回报）'} · W${wk}${totalTag}</span><span>${curId ? (isEn ? '✓ Active' : '✓ 已接取') : (isEn ? '○ None' : '○ 未接取')}</span></div>` +
         list.map(b => {
-          const active = curId === b.id;
+          const done = doneArr.includes(b.id);
+          const active = !done && curId === b.id;
           const txt = formatBountyCardTexts(b, isEn, active);
-          return `<button type="button" class="dd-bounty-btn${active ? ' is-active' : ''}" data-bounty-id="${b.id}" aria-pressed="${active ? 'true' : 'false'}"><div class="dd-bounty-top"><b>${txt.title}</b><span class="dd-bounty-badge">${txt.badge}</span></div><div style="opacity:.86;">${txt.risk}</div><div style="color:#ffd97d;">${txt.reward}</div></button>`;
+          const badgeTxt = done ? (isEn ? '✅ Claimed' : '✅ 已领') : txt.badge;
+          return `<button type="button" class="dd-bounty-btn${active ? ' is-active' : ''}${done ? ' is-done' : ''}" data-bounty-id="${b.id}" aria-pressed="${active ? 'true' : 'false'}"${done ? ' disabled' : ''}><div class="dd-bounty-top"><b>${txt.title}</b><span class="dd-bounty-badge">${badgeTxt}</span></div><div style="opacity:.86;">${txt.risk}</div><div style="color:#ffd97d;">${txt.reward}</div></button>`;
         }).join('');
       strip.querySelectorAll('[data-bounty-id]').forEach(btn => {
         btn.onclick = () => {
+          if (btn.disabled) return;
           const bid = btn.getAttribute('data-bounty-id');
           const nextId = (G.activeBountyId === bid) ? null : bid;
           if (root.G) {
@@ -361,7 +386,7 @@
     function syncResonancePill() {
       const saved = (!root.combat) ? readFallbackSave() : null;
       const c = root.combat || (saved && saved.exp && saved.exp.activeCombat ? saved.exp.activeCombat : null);
-      const bar = document.getElementById('combatTopBar') || document.getElementById('hudTopBar');
+      const bar = document.querySelector('.stage-topbar');
       if (!bar) return;
       let pill = document.getElementById('ddResonancePill');
       if (!c) { if (pill) pill.style.display = 'none'; return; }
@@ -376,13 +401,20 @@
       }
       const ch = Number(c.resonanceChain || 0);
       const isBurst = pill.classList.contains('is-burst');
+      const isEn = detectIsEnglish();
+      const rSig = `${ch}|${isBurst ? 1 : 0}|${isEn ? 'en' : 'zh'}`;
+      if (pill.dataset && pill.dataset.resSig === rSig) return;
+      if (pill.dataset) pill.dataset.resSig = rSig;
       pill.style.display = 'inline-flex';
       pill.className = 'dd-resonance-pill' + (ch >= 3 ? ' is-hot' : '') + (isBurst ? ' is-burst' : '');
-      pill.textContent = formatResonancePillLabel(ch, detectIsEnglish(), isBurst);
+      pill.textContent = formatResonancePillLabel(ch, isEn, isBurst);
+      pill.title = isEn
+        ? `Resonance ${ch}/${RESONANCE_CONFIG.cascadeThreshold}: >=2 grants +${RESONANCE_CONFIG.tier1ReactDmgPct}% React DMG & +${RESONANCE_CONFIG.tier1CritBonus}% CRIT; 5 triggers +${RESONANCE_CONFIG.cascadeDmgPct}% Cascade & -${RESONANCE_CONFIG.cascadeStressHeal} Stress.`
+        : `共振链 ${ch}/${RESONANCE_CONFIG.cascadeThreshold}：>=2 层享 +${RESONANCE_CONFIG.tier1ReactDmgPct}% 反应伤与 +${RESONANCE_CONFIG.tier1CritBonus}% 暴击；满 5 层触发 +${RESONANCE_CONFIG.cascadeDmgPct}% 链爆伤并减压 ${RESONANCE_CONFIG.cascadeStressHeal}。`;
     }
 
     document.addEventListener('click', (ev) => {
-      const tgt = ev && ev.target && ev.target.closest ? ev.target.closest('#btnLangHamlet,#btnLangEquip,#btnLangStage,#btnLangToggle') : null;
+      const tgt = ev && ev.target && ev.target.closest ? ev.target.closest('#btnLangHamlet,#btnLangEquip,#btnLangStage') : null;
       if (tgt) setTimeout(() => { try { syncBountyStrip(); syncResonancePill(); } catch (_) {} }, 30);
     }, true);
 

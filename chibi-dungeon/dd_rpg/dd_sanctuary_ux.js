@@ -62,7 +62,7 @@
       if (global && global.G && typeof global.G.lang === 'string') {
         return global.G.lang === 'en';
       }
-      var ids = ['btnLangHamlet', 'btnLangStage', 'btnLangToggle'];
+      var ids = ['btnLangHamlet', 'btnLangEquip', 'btnLangStage'];
       for (var i = 0; i < ids.length; i++) {
         var btn = document.getElementById(ids[i]);
         if (btn && btn.textContent) {
@@ -132,6 +132,9 @@
         toggle.textContent = currentTheme.icon + ' ' + (en ? 'Theme' : '圣殿');
         toggle.setAttribute('aria-label', en ? 'Switch Sanctuary Theme' : '切换圣殿主题');
         tray.setAttribute('aria-label', en ? 'Sanctuary Themes' : '圣殿主题列表');
+        var _dockSig = (en ? 'en' : 'zh') + '|' + currentTheme.id;
+        if (tray.getAttribute('data-dock-sig') === _dockSig) return;
+        tray.setAttribute('data-dock-sig', _dockSig);
         tray.innerHTML = '';
         for (var i = 0; i < SANCTUARY_THEMES.length; i++) {
           (function (t) {
@@ -166,7 +169,7 @@
       });
 
       document.addEventListener('click', function (ev) {
-        var tgt = ev && ev.target && ev.target.closest ? ev.target.closest('#btnLangHamlet,#btnLangEquip,#btnLangStage,#btnLangToggle') : null;
+        var tgt = ev && ev.target && ev.target.closest ? ev.target.closest('#btnLangHamlet,#btnLangEquip,#btnLangStage') : null;
         if (tgt) setTimeout(refreshLanguage, 30);
       }, true);
 
@@ -270,6 +273,9 @@
         var base = { torch: 9 * fl, food: 8 * fl, bandage: 3 * fl, antivenom: 3 * fl, holywater: 3 * fl, shovel: 3 * fl, herbs: 3 * fl, key: 2 * fl, firewood: fl };
         var adj = applySupplyPresetToSupplies(base, currentPresetId);
         var activeObj = SUPPLY_PRESETS[0];
+        var _preSig = (en ? 'en' : 'zh') + '|' + fl + '|' + currentPresetId;
+        if (bar.getAttribute('data-preset-sig') === _preSig) return;
+        bar.setAttribute('data-preset-sig', _preSig);
         bar.innerHTML = '';
         var lbl = document.createElement('span');
         lbl.style.cssText = 'font-size:11.5px;font-weight:800;color:#fde047;';
@@ -404,6 +410,9 @@
       function renderPartyBar() {
         var en = isEnglish();
         var presets = getPartyPresets();
+        var _ptySig = (en ? 'en' : 'zh') + '|' + JSON.stringify(presets) + '|' + statusText;
+        if (bar.getAttribute('data-party-sig') === _ptySig) return;
+        bar.setAttribute('data-party-sig', _ptySig);
         bar.innerHTML = '';
         var lbl = document.createElement('span');
         lbl.style.cssText = 'font-size:11.5px;font-weight:800;color:#fde047;';

@@ -68,7 +68,7 @@
     try {
       if (root && root.G && typeof root.G.lang === 'string') return root.G.lang === 'en';
       if (hasDoc) {
-        const ids = ['btnLangHamlet', 'btnLangStage', 'btnLangToggle'];
+        const ids = ['btnLangHamlet', 'btnLangEquip', 'btnLangStage'];
         for (let i = 0; i < ids.length; i++) {
           const btn = document.getElementById(ids[i]);
           if (btn && btn.textContent) {
@@ -180,7 +180,7 @@
         rosterLen = Array.isArray(window.G.roster) ? window.G.roster.length : null;
       }
       if (hasDoc) {
-        const activeScreen = document.querySelector('.screen.active, [data-screen].active');
+        const activeScreen = ['dungeonView', 'equipScreenView', 'hamletView'].map(id => document.getElementById(id)).find(el => el && !el.classList.contains('hidden')) || null;
         if (activeScreen && activeScreen.id) screen = activeScreen.id;
       }
     } catch (_) {}
@@ -360,7 +360,7 @@
     });
 
     document.addEventListener('click', function (ev) {
-      const tgt = ev && ev.target && ev.target.closest ? ev.target.closest('#btnLangHamlet,#btnLangEquip,#btnLangStage,#btnLangToggle') : null;
+      const tgt = ev && ev.target && ev.target.closest ? ev.target.closest('#btnLangHamlet,#btnLangEquip,#btnLangStage') : null;
       if (tgt) setTimeout(syncFeedbackLang, 30);
     }, true);
 

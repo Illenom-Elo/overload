@@ -41,7 +41,7 @@
       if (global && global.G && typeof global.G.lang === 'string') {
         return global.G.lang === 'en';
       }
-      var ids = ['btnLangHamlet', 'btnLangStage', 'btnLangToggle'];
+      var ids = ['btnLangHamlet', 'btnLangEquip', 'btnLangStage'];
       for (var i = 0; i < ids.length; i++) {
         var btn = document.getElementById(ids[i]);
         if (btn && btn.textContent) {
@@ -68,7 +68,7 @@
       'font:500 11.5px/1.42 system-ui,-apple-system,sans-serif;box-sizing:border-box;max-width:100%;}' +
       '#ddFormulaStrip.visible{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;}' +
       '.dd-fm-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:999px;' +
-      'background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);font-size:11px;white-space:nowrap;}' +
+      'background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);font-size:11px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;}' +
       '.dd-fm-chip.dmg{border-color:rgba(250,204,21,0.45);color:#fde68a;font-weight:700;}' +
       '.dd-fm-chip.heal{border-color:rgba(74,222,128,0.45);color:#86efac;font-weight:700;}' +
       '.dd-fm-chip.branch{border-color:rgba(192,132,252,0.5);color:#e9d5ff;}' +
@@ -255,7 +255,7 @@
 
       // Live re-render active formula strip on language toggle
       document.addEventListener('click', function (ev) {
-        var tgt = ev && ev.target && ev.target.closest ? ev.target.closest('#btnLangHamlet,#btnLangEquip,#btnLangStage,#btnLangToggle') : null;
+        var tgt = ev && ev.target && ev.target.closest ? ev.target.closest('#btnLangHamlet,#btnLangEquip,#btnLangStage') : null;
         if (tgt && _lastSkillId) setTimeout(function () { renderForSkill(_lastSkillId); }, 30);
       }, true);
     } catch (_) {}

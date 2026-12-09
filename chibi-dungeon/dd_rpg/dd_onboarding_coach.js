@@ -134,7 +134,7 @@
       'background:#1b1530;border:1.5px solid #facc15;border-radius:999px;padding:7px 14px;color:#fef08a;' +
       'font:700 12px/1.35 system-ui,-apple-system,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,0.55);pointer-events:none;opacity:0;transition:opacity 0.2s ease;}' +
       '#ddCoachToast.show{opacity:1;}' +
-      '@media (max-width:640px){#ddCoachCard{left:8px;right:8px;top:52px;bottom:auto;width:auto;padding:9px 11px;}' +
+      '@media (max-width:640px){#ddCoachCard{left:8px;right:8px;top:auto;bottom:max(10px,env(safe-area-inset-bottom));width:auto;padding:9px 11px;}' +
       '#ddCoachTitle{font-size:12.5px;}#ddCoachBody{font-size:11.5px;margin-bottom:7px;}}';
     document.head.appendChild(style);
   }
@@ -207,7 +207,10 @@
           : (en ? 'Got it ✓' : '我懂了 ✓');
         reopen.textContent = en ? '💡 Tips' : '💡 引导';
 
-        elDots.innerHTML = '';
+        var _dotSig = String(state.step) + '|' + String(STEPS.length);
+        if (elDots.getAttribute('data-coach-sig') !== _dotSig) {
+          elDots.setAttribute('data-coach-sig', _dotSig);
+          elDots.innerHTML = '';
         for (var i = 0; i < STEPS.length; i++) {
           (function (idx) {
             var d = document.createElement('button');
@@ -221,6 +224,7 @@
             };
             elDots.appendChild(d);
           })(i);
+        }
         }
 
         if (state.dismissed) {
@@ -279,7 +283,7 @@
               '💡 英雄错位：将该英雄换到推荐站位（R1-R2前排 / R3-R4后排）可解锁全部核心技能！',
               '💡 Misaligned: swap this hero to their preferred ranks (R1–R2 front / R3–R4 back)!'
             );
-          } else if (tgt.closest('.dd-resonance-pill, #ddResonanceHud')) {
+          } else if (tgt.closest('.dd-resonance-pill')) {
             showMicroHint(
               '⚡ 超载共振链：连续触发元素反应叠至 5 层，自动爆发全队增伤并缓解压力！',
               '⚡ Overload Resonance: chain elemental reactions to 5 stacks for an automatic party burst & stress relief!'
@@ -294,7 +298,10 @@
       }, true);
 
       var lastLang = isEnglish();
+      var _coachTickBusy = false;
       var timer = setInterval(function () {
+        if (_coachTickBusy) return;
+        _coachTickBusy = true;
         try {
           var curLang = isEnglish();
           if (curLang !== lastLang) {
@@ -302,8 +309,8 @@
             render();
           }
           if (state.dismissed) return;
-          var dungeonEl = document.getElementById('screenDungeon');
-          var inDungeon = !!(dungeonEl && dungeonEl.classList.contains('active'));
+          var dungeonEl = document.getElementById('dungeonView');
+          var inDungeon = !!(dungeonEl && !dungeonEl.classList.contains('hidden'));
           var guildSec = document.getElementById('tabGuild');
           var inGuild = !!(guildSec && guildSec.classList.contains('active'));
 
@@ -313,7 +320,7 @@
             saveState(state);
             render();
           } else if (inDungeon && state.step === 1 && !state.seen.stress_dd) {
-            var stressFill = document.querySelector('.dd-stress-fill');
+            var stressFill = document.querySelector('.unit-bars');
             if (stressFill && parseFloat(stressFill.style.width || '0') > 0) {
               state.seen.combat_pips = true;
               state.step = 2;
@@ -325,7 +332,7 @@
             saveState(state);
             render();
           }
-        } catch (_) {}
+        } catch (_) {} finally { _coachTickBusy = false; }
       }, 900);
 
       window.addEventListener('beforeunload', function () {

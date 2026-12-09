@@ -159,7 +159,13 @@
     else if (statName === 'statusPotency') val = unit.statusPotency || 0;
     else if (statName === 'procRate') val = unit.procRate || 0;
     else if (statName === 'skillHaste') val = unit.skillHaste || 0;
-    else if (statName === 'crit') val = unit.critMod || 0;
+    else if (statName === 'crit') {
+      val = unit.critMod || 0;
+      if (unit.side === 'hero' && state && state.resonanceChain >= 2) {
+        const _rcfg = (global && global.DDRetention && global.DDRetention.RESONANCE_CONFIG) ? global.DDRetention.RESONANCE_CONFIG : null;
+        val += (_rcfg && typeof _rcfg.tier1CritBonus === 'number') ? _rcfg.tier1CritBonus : 3;
+      }
+    }
     else if (statName === 'dodge') val = unit.dodge || 0;
     else if (statName === 'prot') val = unit.prot || 0;
     else if (statName === 'spd') val = unit.spd || 0;

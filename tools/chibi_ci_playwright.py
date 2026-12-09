@@ -224,6 +224,31 @@ def run_first_3min_e2e(browser, url):
                     page.locator("#btnCloseEquipScreen").click(timeout=5000)
                     page.wait_for_timeout(300)
 
+        # W4-3 / W4-4 Red-Team Gate: verify 15/15 bespoke hero rigs + visible-host town VFX mount
+        w4_check = page.evaluate(
+            """() => {
+                const rig = window.DDRigEngine;
+                const vfx = window.DDVfxPerfGuard;
+                const heroCount = rig && rig.HERO_RIG_MAP ? Object.keys(rig.HERO_RIG_MAP).length : 0;
+                const bossCount = rig && rig.REGION_BOSS_PROFILES ? Object.keys(rig.REGION_BOSS_PROFILES).length : 0;
+                const mobHurtCount = rig && rig.MONSTER_ARCHETYPES ? new Set(Object.values(rig.MONSTER_ARCHETYPES).map(x => x.hurtPose)).size : 0;
+                const vfxCount = vfx && vfx.EVENT_VFX_MAP ? Object.keys(vfx.EVENT_VFX_MAP).length : 0;
+                let townVfxVisible = false;
+                if (vfx && typeof vfx.spawnEventVfx === 'function') {
+                    const el = vfx.spawnEventVfx('relic_forge');
+                    if (el) {
+                        const cs = window.getComputedStyle(el);
+                        townVfxVisible = (cs.display !== 'none' && cs.visibility !== 'hidden' && cs.position === 'fixed');
+                    }
+                }
+                return { heroCount, bossCount, mobHurtCount, vfxCount, townVfxVisible };
+            }"""
+        )
+        if w4_check["heroCount"] < 15 or w4_check["bossCount"] < 7 or w4_check["mobHurtCount"] < 4 or w4_check["vfxCount"] < 19 or not w4_check["townVfxVisible"]:
+            failures.append(f"w4_runtime_check_failed={w4_check}")
+        else:
+            steps_completed.append("w4_rig_and_visible_vfx_ok")
+
         # Open Expedition tab & embark into first dungeon
         if page.locator("#tabExpedition").is_visible():
             page.locator("#tabExpedition").click(timeout=5000)

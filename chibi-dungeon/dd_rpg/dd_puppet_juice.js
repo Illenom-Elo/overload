@@ -238,7 +238,11 @@
       }, true);
 
       if (typeof MutationObserver !== 'undefined') {
+        var _pjObsBusy = false;
         var obs = new MutationObserver(function (mutations) {
+          if (_pjObsBusy) return;
+          _pjObsBusy = true;
+          try {
           for (var i = 0; i < mutations.length; i++) {
             var m = mutations[i];
             if (m.type !== 'attributes' || m.attributeName !== 'class') continue;
@@ -265,6 +269,7 @@
               }
             }
           }
+          } finally { _pjObsBusy = false; }
         });
         obs.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
       }

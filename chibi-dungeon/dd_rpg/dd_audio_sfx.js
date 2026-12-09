@@ -75,7 +75,7 @@
         masterBus = gain;
       }
     }
-    if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+    if ((ctx.state === 'suspended' || ctx.state === 'interrupted') && typeof ctx.resume === 'function') {
       try {
         var p = ctx.resume();
         if (p && typeof p.catch === 'function') p.catch(function () {});
@@ -169,6 +169,11 @@
       document.addEventListener('touchstart', unlockAudio, unlockOpts);
       document.addEventListener('keydown', unlockAudio, unlockOpts);
       document.addEventListener('click', unlockAudio, unlockOpts);
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible' && ctx && (ctx.state === 'suspended' || ctx.state === 'interrupted')) {
+          try { ctx.resume().catch(function () {}); } catch (_) {}
+        }
+      });
 
       // Sync mute toggle changes
       document.addEventListener('change', function (ev) {
@@ -192,7 +197,11 @@
 
       // Combat event SFX via lightweight MutationObserver
       if (typeof MutationObserver !== 'undefined') {
+        var _audObsBusy = false;
         var obs = new MutationObserver(function (mutations) {
+          if (_audObsBusy) return;
+          _audObsBusy = true;
+          try {
           for (var i = 0; i < mutations.length; i++) {
             var m = mutations[i];
             if (m.type === 'attributes' && m.attributeName === 'class' && m.target && m.target.classList) {
@@ -204,13 +213,15 @@
               for (var j = 0; j < m.addedNodes.length; j++) {
                 var n = m.addedNodes[j];
                 if (!n || n.nodeType !== 1 || !n.classList) continue;
-                if (n.classList.contains('rx')) playSfx('reaction');
-                else if (n.classList.contains('heal')) playSfx('heal');
-                else if (n.classList.contains('stress')) playSfx('stress');
+                var isCallout = n.classList.contains('float-callout') || n.classList.contains('callout') || n.classList.contains('dd-callout');
+                if (isCallout && n.classList.contains('rx')) playSfx('reaction');
+                else if (isCallout && n.classList.contains('heal')) playSfx('heal');
+                else if (isCallout && n.classList.contains('stress')) playSfx('stress');
                 else if (n.src && /deaths_door/.test(n.src)) playSfx('deaths_door');
               }
             }
           }
+          } finally { _audObsBusy = false; }
         });
         obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
       }
