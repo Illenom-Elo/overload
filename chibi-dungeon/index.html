@@ -3049,6 +3049,8 @@
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="q-btn q-btn-gold" id="btnRefreshCoach">🐴 刷新马车</button>
+          <button class="q-btn" id="btnManualSave" title="保存到独立手动存档槽位（不会被自动存档覆盖）">📌 手动存</button>
+          <button class="q-btn" id="btnLoadManualSave" title="读取独立手动存档槽位">📂 读手动</button>
           <button class="q-btn" id="btnExportSave" title="导出存档 JSON">💾 导出</button>
           <button class="q-btn" id="btnImportSave" title="导入存档 JSON">📥 导入</button>
           <button class="q-btn q-btn-coral" id="btnResetSave">🔄 重置</button>
@@ -3433,7 +3435,7 @@
 <script src="dd_rpg/dd_chibi_svg.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_feedback_reporter.js?v=20261209_w5r2" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=20261209_w6r1" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=20261209_w6r1" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=20261209_w9r1" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=20261209_w6r1" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=20261209_w7r1" defer></script><script src="dd_rpg/dd_save_guard.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_audio_sfx.js?v=20261209_w6r1" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=20261209_w9p1"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=20261209_w9r1" defer></script>
 <script>
 (function () {
-  const SAVE_KEY = 'overload_dd_rpg_save_v1';
+  const SAVE_KEY = 'overload_dd_rpg_save_v1', AUTO_SAVE_KEY = 'overload_dd_rpg_autosave_v1', MANUAL_SAVE_KEY = 'overload_dd_rpg_manual_v1';
 
   // ===== BILINGUAL DICTIONARY (ZH / EN) =====
   const I18N = {
@@ -3775,7 +3777,7 @@
   }
   function loadSave() {
     try {
-      const raw = localStorage.getItem(SAVE_KEY);
+      const raw = localStorage.getItem(AUTO_SAVE_KEY) || localStorage.getItem(SAVE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.saveId) {
@@ -3795,7 +3797,7 @@
         }
         if (parsed && parsed._tamperFlag) {
           console.warn('[DD loadSave] Integrity signature mismatch or rollback detected; clearing tampered save.');
-          try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+          try { localStorage.removeItem(AUTO_SAVE_KEY); localStorage.removeItem(SAVE_KEY); } catch (_) {}
           try { setTimeout(() => { if (typeof showBanner === 'function') showBanner(isEn() ? '⛔ Local save integrity check failed (tampering/rollback detected). Clean profile started.' : '⛔ 本地存档完整性校验失败（检测到篡改或回档），已清理异常存档并重建干净档案！', true); }, 300); } catch (_) {}
         } else if (parsed && Array.isArray(parsed.graveyard) && parsed.graveyard.length > 30) {
           parsed.graveyard = parsed.graveyard.slice(0, 30);
@@ -4076,7 +4078,8 @@
       if (G._tamperFlag) return;
       G._integrity = { v: 4, id: G.saveId, seq: G.saveSeq, sig: "" };
       G._integrity.sig = computeSaveSig(G);
-      localStorage.setItem(SAVE_KEY, JSON.stringify(G, (k, v) => (k === 'icon' && typeof v === 'string' && v.startsWith('data:image/svg+xml')) ? '' : v));
+      const _ser = JSON.stringify(G, (k, v) => (k === 'icon' && typeof v === 'string' && v.startsWith('data:image/svg+xml')) ? '' : v);
+      localStorage.setItem(AUTO_SAVE_KEY, _ser); localStorage.setItem(SAVE_KEY, _ser);
       writeHwmSeq(G.saveId, G.saveSeq);
       _saveDirty = false;
     } catch (e) {
@@ -4085,6 +4088,36 @@
       }
     }
   }
+  function saveManualSlot() {
+    try {
+      if (!G.saveId) G.saveId = genSaveId();
+      if (G.exp) G.exp.activeCombat = (combat && combat.status === 'ongoing' && DDCombat.serializeCombatState) ? DDCombat.serializeCombatState(combat) : null;
+      const snap = JSON.parse(JSON.stringify(G, (k, v) => (k === 'icon' && typeof v === 'string' && v.startsWith('data:image/svg+xml')) ? '' : v));
+      snap.settings = sanitizeModSettings(snap.settings);
+      snap._integrity = { v: 4, id: snap.saveId, seq: Number(snap.saveSeq || 0), sig: '' }; snap._integrity.sig = computeSaveSig(snap);
+      localStorage.setItem(MANUAL_SAVE_KEY, JSON.stringify(snap));
+      return { ok: true, seq: snap.saveSeq, week: snap.week || 1 };
+    } catch (e) { return { ok: false, err: String(e) }; }
+  }
+  function loadManualSlot() {
+    try {
+      const raw = localStorage.getItem(MANUAL_SAVE_KEY);
+      if (!raw) return { ok: false, msg: isEn() ? '⚠️ No manual save found.' : '⚠️ 尚未创建手动存档！' };
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.roster)) return { ok: false, msg: isEn() ? '❌ Manual save corrupted.' : '❌ 手动存档损坏，无法读取！' };
+      if (parsed._integrity && parsed._integrity.sig && parsed._integrity.sig !== computeSaveSig(parsed)) return { ok: false, msg: isEn() ? '⛔ Manual save signature mismatch.' : '⛔ 手动存档完整性校验失败！' };
+      parsed.saveSeq = Math.max(Number(parsed.saveSeq || 0), Number((readHwmMap())[parsed.saveId] || 0)) + 1;
+      parsed._integrity = { v: 4, id: parsed.saveId, seq: parsed.saveSeq, sig: '' }; parsed._integrity.sig = computeSaveSig(parsed);
+      const _ser = JSON.stringify(parsed); localStorage.setItem(AUTO_SAVE_KEY, _ser); localStorage.setItem(SAVE_KEY, _ser); writeHwmSeq(parsed.saveId, parsed.saveSeq);
+      if (_persistTimer) { clearTimeout(_persistTimer); _persistTimer = null; }
+      resetDungeonRuntimeTimers(); G = loadSave(); combat = null;
+      if (typeof registerCraftedItems === 'function') registerCraftedItems(G.craftedItems || []);
+      window._bsSelectedHeroUid = null; window._bsLockStatKey = null; eqSelectedHeroUid = null; bgScrollPx = 0; applyModSettingsToRuntime(); applyLanguageUI();
+      if (G.exp && G.exp.map) showDungeon(); else { renderDungeonGridMap(); showHamlet('secStagecoach'); }
+      return { ok: true, msg: isEn() ? `📂 Restored manual save (Week ${G.week || 1}).` : `📂 已读取手动存档（第 ${G.week || 1} 周）！` };
+    } catch (e) { return { ok: false, msg: isEn() ? '❌ Failed to load manual save.' : '❌ 手动存档读取失败！' }; }
+  }
+  window.__DD_SAVE_SLOTS__ = { AUTO_SAVE_KEY, MANUAL_SAVE_KEY, saveManual: saveManualSlot, loadManual: loadManualSlot, hasManual: () => !!localStorage.getItem(MANUAL_SAVE_KEY) };
   function flushRealtimeSave() {
     if ((combat && combat.status === 'ongoing') || _saveDirty || _persistTimer) { try { persist(false); } catch (e) {} }
   }
@@ -4167,6 +4200,7 @@
       mlSel.options[2].textContent = isEn() ? '3F Deep Abyss (~60m+)' : '3层 深度绝境 (约60分钟+)';
     }
     _setTxt('btnSettingsHamlet', '⚙️ 设置', '⚙️ Settings');
+    _setTxt('btnManualSave', '📌 手动存', '📌 Save'); _setTxt('btnLoadManualSave', '📂 读手动', '📂 Load');
     _setTxt('btnExportSave', '💾 导出', '💾 Export');
     _setTxt('btnImportSave', '📥 导入', '📥 Import');
     _setTxt('btnMobWalkFwd', '➡ 前进', '➡ Advance');
@@ -9413,7 +9447,8 @@
     parsed._integrity = { v: 4, id: parsed.saveId, seq: parsed.saveSeq, sig: '' };
     parsed._integrity.sig = computeSaveSig(parsed);
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(parsed, (k, v) => (k === 'icon' && typeof v === 'string' && v.startsWith('data:image/svg+xml')) ? '' : v));
+      const _impSer = JSON.stringify(parsed, (k, v) => (k === 'icon' && typeof v === 'string' && v.startsWith('data:image/svg+xml')) ? '' : v);
+      localStorage.setItem(AUTO_SAVE_KEY, _impSer); localStorage.setItem(SAVE_KEY, _impSer);
     } catch (e) {
       return { ok: false, msg: '❌ 浏览器存储写入失败（空间不足或无权限），导入已取消！' };
     }
@@ -9429,6 +9464,9 @@
   window.__DD_VALIDATE_IMPORT__ = validateAndImportSaveObject;
   window.__DD_GET_SAVE_SNAPSHOT__ = () => { persist(); return JSON.parse(JSON.stringify(G)); };
 
+  const _btnManSave = document.getElementById('btnManualSave'), _btnLoadMan = document.getElementById('btnLoadManualSave');
+  if (_btnManSave) _btnManSave.onclick = () => { const r = saveManualSlot(); showBanner(r.ok ? (isEn() ? `📌 Manual save stored (Week ${r.week}).` : `📌 已保存到独立手动存档槽（第 ${r.week} 周，不会被自动存档覆盖）！`) : '❌ 手动存档失败', !r.ok); };
+  if (_btnLoadMan) _btnLoadMan.onclick = () => { const r = loadManualSlot(); showBanner(r.msg, !r.ok); };
   document.getElementById('btnExportSave').onclick = () => {
     persist();
     const jsonStr = JSON.stringify(G, (k, v) => (k === 'icon' && typeof v === 'string' && v.startsWith('data:image/svg+xml')) ? undefined : v, 2);
@@ -9467,7 +9505,7 @@
       () => {
         if (_persistTimer) { clearTimeout(_persistTimer); _persistTimer = null; }
         resetDungeonRuntimeTimers();
-        try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+        try { localStorage.removeItem(AUTO_SAVE_KEY); localStorage.removeItem(SAVE_KEY); } catch (_) {}
         G = loadSave(); combat = null;
         window._bsSelectedHeroUid = null; window._bsLockStatKey = null; eqSelectedHeroUid = null;
         if (typeof DD_EQUIP_BY_ID === 'object') { Object.keys(DD_EQUIP_BY_ID).forEach(k => { if (DD_EQUIP_BY_ID[k] && DD_EQUIP_BY_ID[k].isCrafted) delete DD_EQUIP_BY_ID[k]; }); }
