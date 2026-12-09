@@ -49,6 +49,23 @@ DEFAULT_CONFIG = {
 
 ALLOWED_PREFIXES = ("chibi-dungeon/", "tools/chibi_ci_playwright.py")
 LOG_MAX_BYTES = 4 * 1024 * 1024
+TEXT_SUFFIXES = {".html", ".js", ".css", ".json", ".md", ".txt", ".py", ".svg"}
+
+
+def read_text_lf(path: Path) -> str:
+    with open(path, "r", encoding="utf-8", newline="") as f:
+        return f.read().replace("\r\n", "\n")
+
+
+def write_text_lf(path: Path, text: str) -> None:
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(text.replace("\r\n", "\n"))
+
+
+def normalize_lf(path: Path) -> None:
+    if path.suffix.lower() in TEXT_SUFFIXES:
+        text = read_text_lf(path)
+        write_text_lf(path, text)
 
 
 def now() -> str:
@@ -190,7 +207,7 @@ def snapshot(paths: list[Path]) -> dict[str, str | None]:
 def apply_local_fixes() -> list[str]:
     fixes = []
     idx = REPO / "chibi-dungeon" / "index.html"
-    html = idx.read_text(encoding="utf-8")
+    html = read_text_lf(idx)
     orig = html
 
     bad = "const _pup = !isEnemy && el.querySelector('.chibi4k-puppet')"
@@ -235,7 +252,7 @@ def apply_local_fixes() -> list[str]:
             fixes.append("sanctuary version bump")
 
     if html != orig:
-        idx.write_text(html, encoding="utf-8")
+        write_text_lf(idx, html)
     return fixes
 
 
@@ -402,6 +419,7 @@ def process(zpath: Path, sha: str, cfg: dict, state: dict, dry_run: bool, deploy
             dst = REPO / e
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(tmp / e, dst)
+            normalize_lf(dst)
         log(f"overlaid {len(entries)} files ({len(new_files)} new)")
 
         try:
