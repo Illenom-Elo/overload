@@ -6314,7 +6314,7 @@ function toast(msg, color = '#7dd3fc', opts = null) {
   if (isMob) box.classList.toggle('mob-modal-open', anyOverlay);
 
   const slotAttr = isAutoMsg ? 'data-auto-toast' : (combatSpamCat ? 'data-combat-toast' : '');
-  const ttl = (isAutoMsg || combatSpamCat) ? (isMob ? 1300 : 1500) : 1800;
+  const ttl = (opts && opts.ttl) ? opts.ttl : ((isAutoMsg || combatSpamCat) ? (isMob ? 1300 : 1500) : 1800);
   if (slotAttr) {
     const prev = box.querySelector(`.toast[${slotAttr}="1"]`);
     if (prev) {
@@ -6332,9 +6332,14 @@ function toast(msg, color = '#7dd3fc', opts = null) {
     }
   }
   const maxToasts = isMob ? 1 : 2;
-  while (box.children.length >= maxToasts) box.firstElementChild.remove();
+  if ((isAutoMsg || combatSpamCat) && box.children.length >= maxToasts && Array.from(box.children).some(c => c.dataset.sticky === '1')) return;
+  while (box.children.length >= maxToasts) {
+    const victim = Array.from(box.children).find(c => c.dataset.sticky !== '1') || box.firstElementChild;
+    victim.remove();
+  }
   const el = document.createElement('div');
   el.className = isAchUnlock ? (skipAchAnim ? 'toast toast-ach-unlock toast-ach-skip' : 'toast toast-ach-unlock') : 'toast';
+  if (opts && opts.sticky) el.dataset.sticky = '1';
   if (isAutoMsg) el.dataset.autoToast = '1';
   else if (combatSpamCat) el.dataset.combatToast = '1';
   el.style.borderColor = color;
@@ -12673,7 +12678,9 @@ function fuseWeaponCombo(cbId) {
   state.cam.shake = Math.max(state.cam.shake, 10);
   state.hitstop = Math.max(state.hitstop || 0, 0.035);
   playSfx('fuse');
-  toast(`★ 终极融合成功！【${cb.name}】合并占1槽并保留双技能，腾出1个新武器位！`, cb.color);
+  const n1 = w1.name || GAME_DATA.WEAPONS?.[cb.req[0]]?.name || cb.req[0];
+  const n2 = w2.name || GAME_DATA.WEAPONS?.[cb.req[1]]?.name || cb.req[1];
+  toast(`★ 合成【${cb.name}】(${n1}+${n2}→合1空1槽)`, cb.color, { achievement: true, sticky: true, ttl: 3400 });
   renderWeaponBar();
 }
 
