@@ -104,7 +104,9 @@ html, body {
 .boss-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 700; color: #ff6b81; min-width: 0; }
 #bossName { white-space: nowrap; flex: 0 0 auto; }
 #bossPhase { min-width: 0; text-align: right; }
-.boss-bar { height: 9px; background: #1a0810; border-radius: 2px; overflow: hidden; }
+.boss-bar { height: 9px; background: #1a0810; border-radius: 2px; overflow: visible; }
+.boss-tick { position: absolute; top: -1px; bottom: -1px; width: 1.5px; background: rgba(255, 244, 214, 0.88); box-shadow: 0 0 3px rgba(0, 0, 0, 0.92); pointer-events: none; z-index: 3; transform: translateX(-50%); }
+.boss-tick-lbl { position: absolute; left: 3px; top: 50%; transform: translateY(-50%); font-size: 8px; font-weight: 800; line-height: 1; color: rgba(255, 240, 204, 0.92); text-shadow: 0 1px 2px #000; letter-spacing: -0.2px; pointer-events: none; }
 .boss-fill { height: 100%; background: linear-gradient(90deg, var(--red), #ffac41); transition: width 0.1s; }
 
 #stageClearBanner {
@@ -1619,7 +1621,7 @@ body.ui-compact .combo-prev-full{display:none !important;}
       </div>
       <div id="bossBarWrap" class="boss-bar-wrap">
         <div class="boss-title"><span id="bossName">BOSS</span><span id="bossTimer" class="boss-timer">⏱ 03:00</span><span id="bossPhase">阶段 I</span></div>
-        <div class="boss-bar" style="position:relative;"><div id="bossFill" class="boss-fill" style="width:100%"></div><div id="bossShieldFill" style="position:absolute;left:0;top:0;height:100%;width:0%;background:linear-gradient(90deg,rgba(77,238,234,0.55),rgba(125,211,252,0.75));pointer-events:none;transition:width 0.12s;"></div></div>
+        <div class="boss-bar" style="position:relative;"><div id="bossFill" class="boss-fill" style="width:100%;border-radius:inherit;"></div><div id="bossShieldFill" style="position:absolute;left:0;top:0;height:100%;width:0%;border-radius:inherit;background:linear-gradient(90deg,rgba(77,238,234,0.55),rgba(125,211,252,0.75));pointer-events:none;transition:width 0.12s;"></div><span class="boss-tick" style="left:40%;" title="阶段 III 阈值 40%"><span class="boss-tick-lbl">III</span></span><span class="boss-tick" style="left:70%;" title="阶段 II 阈值 70%"><span class="boss-tick-lbl">II</span></span></div>
         <div class="boss-foot-row">
           <div id="bossAdaptTag"></div>
           <div id="bossSkillDrawerWrap" class="boss-skill-wrap"></div>
@@ -9953,20 +9955,20 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
 
   let _gateAddedShield = 0;
   if (_isBossDef) {
-    const _g65 = Math.round(enemy.maxHp * 0.65);
-    const _g30 = Math.round(enemy.maxHp * 0.30);
+    const _g70 = Math.round(enemy.maxHp * 0.70);
+    const _g40 = Math.round(enemy.maxHp * 0.40);
     const _gateShdPct = 0.35 + Math.min(0.45, Math.max(0, _bossEffStage - 50) * 0.001);
-    if (!enemy._p2GateHit && _prevHp > _g65 && enemy.hp <= _g65) {
+    if (!enemy._p2GateHit && _prevHp > _g70 && enemy.hp <= _g70) {
       const _prevSh = enemy.shield || 0;
-      enemy.hp = _g65;
+      enemy.hp = _g70;
       enemy._p2GateHit = true; enemy._phaseGateInv = 0.60;
       enemy.phase = Math.max(enemy.phase || 1, 2);
       enemy.shield = Math.round(enemy.maxHp * _gateShdPct); enemy.maxShield = Math.max(enemy.maxShield || 0, enemy.shield);
       _gateAddedShield = Math.max(0, enemy.shield - _prevSh);
       enemy._p2BreakShield = Math.max(enemy._p2BreakShield || 0, _bossEffStage > 50 ? 6.0 : 0);
-    } else if (!enemy._p3GateHit && _prevHp > _g30 && enemy.hp <= _g30) {
+    } else if (!enemy._p3GateHit && _prevHp > _g40 && enemy.hp <= _g40) {
       const _prevSh = enemy.shield || 0;
-      enemy.hp = _g30;
+      enemy.hp = _g40;
       enemy._p3GateHit = true; enemy._phaseGateInv = 0.60;
       enemy.phase = Math.max(enemy.phase || 1, 3);
       enemy.shield = Math.round(enemy.maxHp * _gateShdPct); enemy.maxShield = Math.max(enemy.maxShield || 0, enemy.shield);
@@ -14140,7 +14142,7 @@ function updateBossAI(b, dt, d, ang, spd) {
     toast('☠ 最终倒计时 15s！超时将强制触发空间坍缩并结算本局！', '#ff6b98');
   }
   if ((b._p2BreakShield || 0) > 0) b._p2BreakShield = Math.max(0, b._p2BreakShield - dt);
-  if (b.phase === 1 && b.hp < b.maxHp * 0.5) {
+  if (b.phase === 1 && b.hp <= b.maxHp * 0.70) {
     b.phase = 2; b.spd *= 1.25;
     b._p2BreakShield = 6.0;
     playSfx('boss_phase');
@@ -19846,7 +19848,7 @@ function updateHUD() {
         }
       }
     }
-    const _bTags = [hudBoss.phase === 2 ? '阶段 II · 狂暴' : '阶段 I'];
+    const _bTags = [hudBoss.phase >= 3 ? '阶段 III · 终焉' : (hudBoss.phase === 2 ? '阶段 II · 狂暴' : '阶段 I')];
     if (hudBoss.armorTag && GAME_DATA.YOUTD_ARMOR_TAGS[hudBoss.armorTag]) _bTags.unshift(`[${GAME_DATA.YOUTD_ARMOR_TAGS[hudBoss.armorTag].name}]`);
     if ((hudBoss._p2BreakShield || 0) > 0) _bTags.push(`🛡护盾 ${hudBoss._p2BreakShield.toFixed(1)}s`);
     if ((hudBoss._ccImmuneUntil || 0) > state.time) _bTags.push(`⚡免控 ${Math.max(0, hudBoss._ccImmuneUntil - state.time).toFixed(1)}s`);
