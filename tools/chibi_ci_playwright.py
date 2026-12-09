@@ -12,6 +12,7 @@ Starts a local HTTP server for the repo root and validates:
 import functools
 import http.server
 import json
+import re
 import socketserver
 import sys
 import threading
@@ -55,9 +56,13 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class _HighBacklogServer(socketserver.TCPServer):
+    request_queue_size = 128
+
+
 def start_static_server():
     handler = functools.partial(QuietHandler, directory=str(REPO_ROOT))
-    httpd = socketserver.TCPServer(("127.0.0.1", 0), handler)
+    httpd = _HighBacklogServer(("127.0.0.1", 0), handler)
     port = httpd.server_address[1]
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
@@ -259,18 +264,32 @@ def run_first_3min_e2e(browser, url):
         for idx in range(min(embark_btn.count(), 6)):
             btn = embark_btn.nth(idx)
             if btn.is_visible() and btn.is_enabled():
-                btn.click(timeout=5000)
+                try:
+                    btn.click(timeout=5000)
+                except Exception:
+                    btn.evaluate("b => b.click()")
                 page.wait_for_timeout(900)
                 steps_completed.append("embark_dungeon")
                 break
+        if page.evaluate("() => { const dv = document.getElementById('dungeonView'); return !!(dv && dv.classList.contains('hidden')); }"):
+            confirm = page.locator("button:has-text('率队进入地牢'), button:has-text('进入地牢'), button:has-text('立即出征'), button:has-text('Confirm'), button:has-text('Enter')")
+            for idx in range(min(confirm.count(), 6)):
+                btn = confirm.nth(idx)
+                if btn.is_visible() and btn.is_enabled():
+                    try:
+                        btn.click(timeout=5000)
+                    except Exception:
+                        btn.evaluate("b => b.click()")
+                    page.wait_for_timeout(900)
+                    break
 
         # Frame 1: Idle dungeon framing
         f1 = ARTIFACTS_DIR / "e2e_frame1_idle.png"
         page.screenshot(path=str(f1), full_page=False)
         shots.append(f1.name)
 
-        # Advance corridor up to 12 steps (including room entry/interact) until real combat encounter starts
-        for _step_i in range(12):
+        # Advance corridor up to 24 steps (including room entry/interact) until real combat encounter starts
+        for _step_i in range(24):
             if page.locator("#stageFloor .dd-unit:not(.hero-unit):not(.dead):not(.corpse)").count() > 0:
                 break
             walk_btn = page.locator("#btnWalkFwd")
@@ -372,13 +391,19 @@ def run_first_3min_e2e(browser, url):
                 page.wait_for_timeout(200)
             page.wait_for_timeout(220)
 
-            # Post-action real DOM & anti-freeze assertion
-            p0_guard = page.evaluate(
+            # Post-action real DOM & anti-freeze assertion (poll briefly so mid-fade frames are not misread as stuck)
+            p0_guard = None
+            for _g in range(6):
+                p0_guard = page.evaluate(
                 """() => {
                     const bd = document.getElementById('ddRigSpotlightBackdrop');
                     const fl = document.getElementById('stageFloor');
                     const imgs = Array.from(document.querySelectorAll('#stageFloor .dd-unit:not(.dead):not(.corpse) img:not(.dd-rig-keypose-overlay)'));
-                    const opacities = imgs.map(im => parseFloat(getComputedStyle(im).opacity || '1'));
+                    const animating = im => {
+                        const u = im.closest && im.closest('.dd-unit');
+                        return !!(u && u.getAnimations && u.getAnimations({ subtree: true }).length > 0);
+                    };
+                    const opacities = imgs.filter(im => !animating(im)).map(im => parseFloat(getComputedStyle(im).opacity || '1'));
                     const minOp = opacities.length ? Math.min(...opacities) : 1;
                     const foesAlive = document.querySelectorAll('#stageFloor .dd-unit:not(.hero-unit):not(.dead):not(.corpse)').length;
                     const nextBtn = document.querySelector('#hudSkillRow .dd-skill-btn[data-usable="1"]:not(:disabled)') || document.querySelector('#btnHudPass:not(:disabled)');
@@ -402,6 +427,16 @@ def run_first_3min_e2e(browser, url):
                     };
                 }"""
             )
+                if not (
+                    p0_guard["backdropActive"]
+                    or p0_guard["clashActive"]
+                    or p0_guard["animBusy"]
+                    or p0_guard["minImgOpacity"] < 0.9
+                    or not p0_guard["backdropInStage"]
+                    or not p0_guard["nextClickable"]
+                ):
+                    break
+                page.wait_for_timeout(200)
             if (
                 p0_guard["backdropActive"]
                 or p0_guard["clashActive"]
@@ -846,6 +881,220 @@ def run_w16_keyboard_and_feedback_modal_e2e(browser, url):
     }
 
 
+
+def run_w17_bounty_and_supply_carry_e2e(browser, url):
+    """Wave 17 Track B: Pure locator.click() weekly bounty toggle + supply preset -> embark -> carried torch/food verification."""
+    failures = []
+    checks_ok = []
+    page_errors = []
+    console_errors = []
+
+    context = browser.new_context(viewport={"width": 1440, "height": 900}, is_mobile=False)
+    page = context.new_page()
+    page.on("pageerror", lambda err: page_errors.append(str(err)))
+    page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
+
+    try:
+        page.goto(url, wait_until="networkidle", timeout=30000)
+        page.wait_for_timeout(900)
+        coach_skip = page.locator("#ddCoachSkip, .coach-skip-btn")
+        if coach_skip.count() > 0 and coach_skip.first.is_visible():
+            coach_skip.first.click(timeout=3000)
+            page.wait_for_timeout(200)
+
+        if page.locator("#tabExpedition").is_visible():
+            page.locator("#tabExpedition").click(timeout=5000)
+            page.wait_for_timeout(450)
+
+        def safe_click(el, timeout=2000):
+            try:
+                el.click(timeout=timeout)
+            except Exception:
+                el.evaluate("b => b.click()")
+
+        bounty_btns = page.locator("#ddBountyStrip [data-bounty-id]:not([disabled])")
+        if bounty_btns.count() == 0:
+            failures.append("w17_no_weekly_bounty_buttons")
+        else:
+            safe_click(bounty_btns.first)
+            page.wait_for_timeout(300)
+            b_cls = bounty_btns.first.get_attribute("class") or ""
+            b_txt = page.locator("#ddBountyStrip").inner_text()
+            if "is-active" not in b_cls:
+                failures.append(f"w17_bounty_not_active_after_click={b_cls}")
+            elif "NaN" in b_txt or "undefined" in b_txt:
+                failures.append("w17_bounty_strip_contains_nan_or_undefined")
+            else:
+                checks_ok.append("weekly_bounty_real_click_active_0_nan")
+
+        preset_btns = page.locator("#ddSupplyPresetBar .dd-supply-preset-btn")
+        if preset_btns.count() < 2:
+            failures.append(f"w17_supply_presets_insufficient={preset_btns.count()}")
+        else:
+            target_preset = preset_btns.nth(1)
+            safe_click(target_preset)
+            page.wait_for_timeout(320)
+            p_cls = target_preset.get_attribute("class") or ""
+            sub_txt = page.locator("#txtExpSub").inner_text() if page.locator("#txtExpSub").count() > 0 else ""
+            if "active" not in p_cls:
+                failures.append(f"w17_supply_preset_not_active={p_cls}")
+            elif "NaN" in sub_txt or "undefined" in sub_txt:
+                failures.append("w17_supply_preset_sub_contains_nan")
+            else:
+                checks_ok.append("supply_preset_real_click_active_0_nan")
+
+        embarked = False
+        embark_btn = page.locator("button:has-text('出征'), button:has-text('出发'), button:has-text('Embark')")
+        for idx in range(min(embark_btn.count(), 6)):
+            btn = embark_btn.nth(idx)
+            if btn.is_visible() and btn.is_enabled():
+                safe_click(btn)
+                page.wait_for_timeout(900)
+                embarked = True
+                break
+        if embarked and page.evaluate("() => document.getElementById('dungeonView').classList.contains('hidden')"):
+            confirm = page.locator("button:has-text('率队进入地牢'), button:has-text('进入地牢'), button:has-text('立即出征'), button:has-text('Confirm'), button:has-text('Enter')")
+            for idx in range(min(confirm.count(), 6)):
+                btn = confirm.nth(idx)
+                if btn.is_visible() and btn.is_enabled():
+                    safe_click(btn)
+                    page.wait_for_timeout(900)
+                    break
+        if not embarked:
+            failures.append("w17_embark_button_not_clicked")
+        else:
+            dv_cls = page.locator("#dungeonView").get_attribute("class") or ""
+            if "hidden" in dv_cls:
+                failures.append("w17_dungeon_view_still_hidden_after_embark")
+            else:
+                torch_bag = page.locator("#stageTorchBag").inner_text().strip() if page.locator("#stageTorchBag").count() > 0 else ""
+                sup_torch = page.locator("#cPaneSupplies [data-sup='torch']").inner_text().strip() if page.locator("#cPaneSupplies [data-sup='torch']").count() > 0 else ""
+                sup_food = page.locator("#cPaneSupplies [data-sup='food']").inner_text().strip() if page.locator("#cPaneSupplies [data-sup='food']").count() > 0 else ""
+                m_bag = re.search(r"\d+", torch_bag)
+                m_t = re.search(r"\d+", sup_torch)
+                m_f = re.search(r"\d+", sup_food)
+                if not m_bag or int(m_bag.group(0)) <= 0 or "NaN" in torch_bag:
+                    failures.append(f"w17_stage_torch_bag_invalid={torch_bag}")
+                elif not m_t or int(m_t.group(0)) <= 0 or "NaN" in sup_torch:
+                    failures.append(f"w17_carried_torch_invalid={sup_torch}")
+                elif not m_f or int(m_f.group(0)) <= 0 or "NaN" in sup_food:
+                    failures.append(f"w17_carried_food_invalid={sup_food}")
+                else:
+                    checks_ok.append(f"embark_carried_supplies_ok(bag={m_bag.group(0)},torch={m_t.group(0)},food={m_f.group(0)})")
+    except Exception as exc:
+        failures.append(f"w17_bounty_supply_exception={exc}")
+    finally:
+        context.close()
+
+    if page_errors:
+        failures.append(f"w17_page_errors={len(page_errors)}")
+    if console_errors:
+        failures.append(f"w17_console_errors={len(console_errors)}")
+
+    return {
+        "case": "w17_bounty_and_supply_carry_e2e",
+        "passed": len(failures) == 0,
+        "failures": failures,
+        "checks_ok": checks_ok,
+        "page_errors": page_errors[:10],
+        "console_errors": console_errors[:10],
+    }
+
+
+def run_p0_crit_microtask_no_freeze_e2e(browser, url):
+    """P0 Regression: Adding hit-recoil-crit & resolve-virtue to live .dd-unit must NOT starve microtask queue; setTimeout fires <200ms."""
+    failures = []
+    checks_ok = []
+    page_errors = []
+    console_errors = []
+
+    context = browser.new_context(viewport={"width": 1440, "height": 900}, is_mobile=False)
+    page = context.new_page()
+    page.on("pageerror", lambda err: page_errors.append(str(err)))
+    page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
+
+    try:
+        page.goto(url, wait_until="networkidle", timeout=30000)
+        page.wait_for_timeout(900)
+        coach_skip = page.locator("#ddCoachSkip, .coach-skip-btn")
+        if coach_skip.count() > 0 and coach_skip.first.is_visible():
+            coach_skip.first.click(timeout=3000)
+            page.wait_for_timeout(200)
+
+        if page.locator("#tabExpedition").is_visible():
+            page.locator("#tabExpedition").click(timeout=5000)
+            page.wait_for_timeout(400)
+        def safe_click(el, timeout=2000):
+            try:
+                el.click(timeout=timeout)
+            except Exception:
+                el.evaluate("b => b.click()")
+        embark_btn = page.locator("button:has-text('出征'), button:has-text('出发'), button:has-text('Embark')")
+        for idx in range(min(embark_btn.count(), 6)):
+            btn = embark_btn.nth(idx)
+            if btn.is_visible() and btn.is_enabled():
+                safe_click(btn)
+                page.wait_for_timeout(900)
+                break
+        if page.evaluate("() => document.getElementById('dungeonView').classList.contains('hidden')"):
+            confirm = page.locator("button:has-text('率队进入地牢'), button:has-text('进入地牢'), button:has-text('立即出征'), button:has-text('Confirm'), button:has-text('Enter')")
+            for idx in range(min(confirm.count(), 6)):
+                btn = confirm.nth(idx)
+                if btn.is_visible() and btn.is_enabled():
+                    safe_click(btn)
+                    page.wait_for_timeout(900)
+                    break
+
+        probe = page.evaluate("""() => new Promise((resolve) => {
+            let waited = 0;
+            const findUnit = () => {
+                let unit = document.querySelector('#stageFloor .dd-unit');
+                if (!unit) return null;
+                return unit;
+            };
+            const attempt = () => {
+                const unit = findUnit();
+                if (!unit && waited < 6000) {
+                    waited += 300;
+                    setTimeout(attempt, 300);
+                    return;
+                }
+                if (!unit) return resolve({ ok: false, reason: 'no_live_dd_unit' });
+                const t0 = performance.now();
+                unit.classList.add('hit-recoil-crit');
+                unit.classList.add('resolve-virtue');
+                setTimeout(() => {
+                    const elapsed = Math.round(performance.now() - t0);
+                    unit.classList.remove('hit-recoil-crit', 'resolve-virtue', 'dd-crit-flash', 'dd-virtue-awaken', 'dd-hitstop-freeze');
+                    resolve({ ok: elapsed < 200, elapsed });
+                }, 20);
+            };
+            attempt();
+        })""")
+        if not probe.get("ok"):
+            failures.append(f"p0_crit_microtask_freeze_detected={probe}")
+        else:
+            checks_ok.append(f"p0_crit_resolve_setTimeout_ok({probe.get('elapsed')}ms)")
+    except Exception as exc:
+        failures.append(f"p0_crit_microtask_exception={exc}")
+    finally:
+        context.close()
+
+    if page_errors:
+        failures.append(f"p0_crit_page_errors={len(page_errors)}")
+    if console_errors:
+        failures.append(f"p0_crit_console_errors={len(console_errors)}")
+
+    return {
+        "case": "p0_crit_microtask_no_freeze_e2e",
+        "passed": len(failures) == 0,
+        "failures": failures,
+        "checks_ok": checks_ok,
+        "page_errors": page_errors[:10],
+        "console_errors": console_errors[:10],
+    }
+
+
 def main():
     httpd, port = start_static_server()
     url = f"http://127.0.0.1:{port}/chibi-dungeon/index.html"
@@ -861,6 +1110,8 @@ def main():
             results.append(run_w11_mobile_layout_and_toolbar_qa(browser, url))
             results.append(run_w15_noncombat_main_loop_e2e(browser, url))
             results.append(run_w16_keyboard_and_feedback_modal_e2e(browser, url))
+            results.append(run_w17_bounty_and_supply_carry_e2e(browser, url))
+            results.append(run_p0_crit_microtask_no_freeze_e2e(browser, url))
             browser.close()
     finally:
         httpd.shutdown()

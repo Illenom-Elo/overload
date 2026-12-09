@@ -614,60 +614,34 @@
       injectStyles();
       ensureBackdrop();
 
-      if (typeof MutationObserver !== 'undefined') {
-        var _rigObsBusy = false;
-        var obs = new MutationObserver(function (mutations) {
-          if (_rigObsBusy) return;
-          _rigObsBusy = true;
-          try {
-          for (var i = 0; i < mutations.length; i++) {
-            var m = mutations[i];
-            if (m.type !== 'attributes' || m.attributeName !== 'class') continue;
-            var el = m.target;
-            if (!el || !el.classList) continue;
-            if (el.id === 'stageFloor') {
-              if (el.classList.contains('dd-clash-active')) {
-                var atk = el.querySelector && el.querySelector('.dd-unit.clash-attacker');
-                var tgt = el.querySelector && el.querySelector('.dd-unit.clash-target');
-                activateClashSpotlight(atk, tgt);
-              } else {
-                clearClashSpotlight();
-              }
-            } else if (el.classList.contains('dd-unit')) {
-              if (el.classList.contains('resolve-virtue')) {
-                triggerResolveSpotlight(el, true);
-              } else if (el.classList.contains('resolve-affliction')) {
-                triggerResolveSpotlight(el, false);
-              } else if (el.classList.contains('hero-unit') && el.classList.contains('act-dodge')) {
-                triggerHeroDodgePose(el);
-              } else if (el.classList.contains('hero-unit') && (el.classList.contains('deaths-door') || el.classList.contains('at-deaths-door'))) {
-                triggerDeathsDoorKneel(el);
-              } else if (el.classList.contains('hero-unit') && el.classList.contains('act-heal-hero')) {
-                triggerHeroSupportPose(el, false);
-              } else if (el.classList.contains('hero-unit') && (el.classList.contains('act-buff-hero') || el.classList.contains('act-guard-hero'))) {
-                triggerHeroSupportPose(el, true);
-              } else if (!el.classList.contains('hero-unit') && (el.classList.contains('act-boss-phase2') || el.classList.contains('act-telegraph'))) {
-                triggerMobTelegraphCharge(el);
-              }
-            }
-          }
-          } finally { _rigObsBusy = false; }
+      // Explicit DDEvents subscription (zero MutationObserver)
+      if (global.DDEvents && typeof global.DDEvents.on === 'function') {
+        global.DDEvents.on('combat:clash:start', function (ev) {
+          activateClashSpotlight(ev && ev.attackerEl, ev && ev.targetEl);
         });
-        obs.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
-        var _dv = document.getElementById('dungeonView');
-        if (_dv) {
-          var _dvObs = new MutationObserver(function () {
-            if (_dv.classList && _dv.classList.contains('hidden')) clearClashSpotlight(true);
-          });
-          _dvObs.observe(_dv, { attributes: true, attributeFilter: ['class'] });
-        }
-        document.addEventListener('visibilitychange', function () {
-          if (!document.hidden && !_spotlightWatchdog) {
-            var _bdCheck = document.getElementById('ddRigSpotlightBackdrop');
-            if (_bdCheck && _bdCheck.classList && _bdCheck.classList.contains('active')) clearClashSpotlight(true);
-          }
+        global.DDEvents.on('combat:clash:end', function () { clearClashSpotlight(true); });
+        global.DDEvents.on('combat:resolve', function (ev) {
+          if (ev && ev.el) triggerResolveSpotlight(ev.el, !!ev.isVirtue);
+        });
+        global.DDEvents.on('combat:dodge', function (ev) {
+          if (ev && ev.el && ev.el.classList && ev.el.classList.contains('hero-unit')) triggerHeroDodgePose(ev.el);
+        });
+        global.DDEvents.on('combat:deaths_door', function (ev) {
+          if (ev && ev.el && ev.el.classList && ev.el.classList.contains('hero-unit')) triggerDeathsDoorKneel(ev.el);
+        });
+        global.DDEvents.on('combat:support', function (ev) {
+          if (ev && ev.el) triggerHeroSupportPose(ev.el, !!(ev && ev.isBuff));
+        });
+        global.DDEvents.on('combat:boss_phase2', function (ev) {
+          if (ev && ev.el) triggerMobTelegraphCharge(ev.el);
         });
       }
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && !_spotlightWatchdog) {
+          var _bdCheck = document.getElementById('ddRigSpotlightBackdrop');
+          if (_bdCheck && _bdCheck.classList && _bdCheck.classList.contains('active')) clearClashSpotlight(true);
+        }
+      });
     } catch (_) {}
   }
 

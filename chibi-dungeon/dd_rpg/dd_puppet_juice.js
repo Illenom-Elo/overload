@@ -246,41 +246,31 @@
         } catch (_) {}
       }, true);
 
-      if (typeof MutationObserver !== 'undefined') {
-        var _pjObsBusy = false;
-        var obs = new MutationObserver(function (mutations) {
-          if (_pjObsBusy) return;
-          _pjObsBusy = true;
-          try {
-          for (var i = 0; i < mutations.length; i++) {
-            var m = mutations[i];
-            if (m.type !== 'attributes' || m.attributeName !== 'class') continue;
-            var el = m.target;
-            if (!el || !el.classList) continue;
-            if (el.classList.contains('dd-unit')) {
-              if (el.classList.contains('hit-recoil-crit')) {
-                triggerTieredImpact('crit', el);
-                scheduleDriftReset(el, 720);
-              } else if (el.classList.contains('hit-recoil')) {
-                var cam = document.getElementById('stageCamera');
-                var isHeavy = !!(cam && cam.classList.contains('clash-heavy'));
-                triggerTieredImpact(isHeavy ? 'heavy' : 'light', el);
-                scheduleDriftReset(el, 620);
-              } else if (el.classList.contains('corpse') || el.classList.contains('act-death-hero')) {
-                if (!el.getAttribute('data-afterimage-fired')) {
-                  el.setAttribute('data-afterimage-fired', '1');
-                  spawnKillAfterimage(el);
-                }
-              } else if (el.classList.contains('resolve-virtue')) {
-                triggerResolveAwakening(el, true);
-              } else if (el.classList.contains('resolve-affliction')) {
-                triggerResolveAwakening(el, false);
-              }
-            }
+      // Explicit DDEvents subscription (zero MutationObserver microtask starvation)
+      if (global.DDEvents && typeof global.DDEvents.on === 'function') {
+        global.DDEvents.on('combat:hit', function (ev) {
+          var el = ev && ev.el;
+          if (!el) return;
+          if (ev.isCrit) {
+            triggerTieredImpact('crit', el);
+            scheduleDriftReset(el, 720);
+          } else {
+            var cam = document.getElementById('stageCamera');
+            var isHeavy = !!(ev.isHeavy || (cam && cam.classList && cam.classList.contains('clash-heavy')));
+            triggerTieredImpact(isHeavy ? 'heavy' : 'light', el);
+            scheduleDriftReset(el, 620);
           }
-          } finally { _pjObsBusy = false; }
         });
-        obs.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+        global.DDEvents.on('combat:kill', function (ev) {
+          var el = ev && ev.el;
+          if (el && !el.getAttribute('data-afterimage-fired')) {
+            el.setAttribute('data-afterimage-fired', '1');
+            spawnKillAfterimage(el);
+          }
+        });
+        global.DDEvents.on('combat:resolve', function (ev) {
+          if (ev && ev.el) triggerResolveAwakening(ev.el, !!ev.isVirtue);
+        });
       }
     } catch (_) {}
   }

@@ -372,6 +372,9 @@
       strip.querySelectorAll('[data-bounty-id]').forEach(btn => {
         btn.onclick = () => {
           if (btn.disabled) return;
+          const _now = Date.now();
+          if (Number(strip.dataset.ddBountyLock || 0) > _now) return;
+          strip.dataset.ddBountyLock = String(_now + 260);
           const bid = btn.getAttribute('data-bounty-id');
           const nextId = (G.activeBountyId === bid) ? null : bid;
           if (root.G) {

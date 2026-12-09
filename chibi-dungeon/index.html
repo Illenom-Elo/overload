@@ -3573,8 +3573,8 @@
 <script src="dd_rpg/dd_skill_evolution.js"></script>
 <script src="dd_rpg/dd_dd_systems.js"></script>
 <script src="dd_rpg/dd_monsters_db.js"></script>
-<script src="dd_rpg/dd_combat_engine.js?v=20261209_w16r1"></script>
-<script src="dd_rpg/dd_chibi_svg.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_feedback_reporter.js?v=20261209_w16r1" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=20261209_w12rt" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=20261209_w14r1" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=20261209_w14r1" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=20261209_w15r1" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=20261209_w15r1" defer></script><script src="dd_rpg/dd_save_guard.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_audio_sfx.js?v=20261209_w12rt" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=20261209_w16r1"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=20261209_w14r1" defer></script>
+<script src="dd_rpg/dd_combat_engine.js?v=20261210_arch1"></script>
+<script src="dd_rpg/dd_event_bus.js?v=20261210_arch1"></script><script src="dd_rpg/dd_chibi_svg.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_feedback_reporter.js?v=20261209_w16r1" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=20261209_w12rt" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=20261210_p0mt1" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=20261209_w15r1" defer></script><script src="dd_rpg/dd_save_guard.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_audio_sfx.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=20261210_p0mt1"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=20261210_arch1" defer></script>
 <script>
 (function () {
   const SAVE_KEY = 'overload_dd_rpg_save_v1';
@@ -5449,7 +5449,7 @@
   function showBanner(text, crimson = false) {
     const el = document.getElementById('narrationBanner');
     el.textContent = text;
-    el.className = crimson ? 'show crimson' : 'show';
+    el.className = crimson ? 'show crimson' : 'show'; if (window.DDEvents) DDEvents.emit('banner:show', { text, crimson });
     if (bannerTimer) clearTimeout(bannerTimer);
     const dur = Math.max(2200, Math.min(4800, 1200 + String(text || '').length * 65));
     bannerTimer = setTimeout(() => { el.className = ''; }, dur);
@@ -6812,7 +6812,7 @@
   function addExpLog(msg) {
     if (!G.exp) return;
     G.exp.log.push(msg);
-    if (G.exp.log.length > 80) G.exp.log.shift();
+    if (G.exp.log.length > 80) G.exp.log.shift(); if (window.DDEvents) DDEvents.emit('log:add', { msg });
   }
 
   function startStageCombat(encounterType, onWin, opts) {
@@ -7003,7 +7003,8 @@
     const div = document.createElement('div');
     div.className = `float-callout ${cls}`;
     div.dataset.forUid = String(unitUid);
-    div.textContent = text; const _pup = !isEnemy && el.querySelector('.chibi4k-puppet'); const _cSig = _pup && HERO_SIGNATURE_VFX[_pup.dataset.heroId]; if (_cSig && _cSig.colors) { div.style.borderColor = _cSig.colors[0]; div.style.boxShadow = `0 0 12px ${_cSig.colors[0]}66`; }
+    div.textContent = text; const _pup = el.querySelector('.chibi4k-puppet'); const _cSig = _pup && HERO_SIGNATURE_VFX[_pup.dataset.heroId]; if (_cSig && _cSig.colors) { div.style.borderColor = _cSig.colors[0]; div.style.boxShadow = `0 0 12px ${_cSig.colors[0]}66`; }
+    if (window.DDEvents) { if (cls === 'heal') DDEvents.emit('combat:heal', {}); else if (cls === 'stress') DDEvents.emit('combat:stress', {}); }
     const ox = existing > 0 ? (existing % 2 === 1 ? 14 : -14) : 0, oy = existing > 0 ? (-existing * 22) : 0;
     if (useLayer) {
       const cx = Math.min(Math.max(52, Math.round(uRect.left - vRect.left + uRect.width * 0.5)), Math.max(52, Math.round(vRect.width - 52)));
@@ -7576,10 +7577,7 @@
           aEl.classList.add(appliedActCls);
         }
       }
-      clashTargetUids.forEach(uid => {
-        const tEl = document.querySelector(`[data-unit-uid="${uid}"]`);
-        if (tEl) tEl.classList.add('clash-target');
-      });
+      let _firstTgtEl = null; clashTargetUids.forEach(uid => { const tEl = document.querySelector(`[data-unit-uid="${uid}"]`); if (tEl) { tEl.classList.add('clash-target'); if (!_firstTgtEl) _firstTgtEl = tEl; } }); if (window.DDEvents) DDEvents.emit('combat:clash:start', { attackerEl: aEl, targetEl: _firstTgtEl });
     };
 
     const isMoveAct = Boolean(res && res.decision && res.decision.action === 'move');
@@ -7676,7 +7674,7 @@
         if (el && !u.dead && !u.isCorpse) {
           el.classList.remove('hit-recoil', 'hit-recoil-crit', 'act-hurt-hero');
           void el.offsetWidth;
-          el.classList.add(recCls);
+          el.classList.add(recCls); if (window.DDEvents) DDEvents.emit('combat:hit', { el, isCrit, isHeavy: !!(vfxSpec.motion === 'slam' || vfxSpec.isBossVfx), u });
           if (u.side === 'hero') {
             el.classList.add('act-hurt-hero');
             scheduleSafe(() => el.classList.remove('act-hurt-hero'), Math.round(500 / speedMult));
@@ -7696,16 +7694,16 @@
         spawnCanvasElementVfx(u.uid, vfxSpec.elem || (usedSkill && usedSkill.element), isCrit || !!vfxSpec.isBossVfx, triggeredRx, vfxSpec.heroId || (actor && actor.side === 'hero' ? actor.id : null), vfxSpec.bossRegion || null);
         if (triggeredRx) spawnVfxBurst(u.uid, (window.DDVfxPerfGuard && DDVfxPerfGuard.resolveDetonateVfx) ? DDVfxPerfGuard.resolveDetonateVfx(vfxSpec.elem || (usedSkill && usedSkill.element)) : 'vfx_reaction', true);
         spawnCallout(u.uid, (isCrit ? (isEn() ? 'CRIT! -' : '暴击! -') : '-') + val, isCrit ? 'crit' : 'dmg');
-        if (triggeredRx) spawnCallout(u.uid, isEn() ? '⚡ REACTION!' : '⚡ 元素反应!', 'rx');
+        if (triggeredRx) { spawnCallout(u.uid, isEn() ? '⚡ REACTION!' : '⚡ 元素反应!', 'rx'); if (window.DDEvents) DDEvents.emit('combat:reaction', { u }); }
       });
 
-      killedUnits.forEach(u => scheduleSafe(() => spawnVfxBurst(u.uid, 'vfx_execute', true), Math.round(65 / speedMult)));
+      killedUnits.forEach(u => { const _kEl = document.querySelector(`[data-unit-uid="${u.uid}"]`); if (window.DDEvents && _kEl) DDEvents.emit('combat:kill', { el: _kEl, u }); scheduleSafe(() => spawnVfxBurst(u.uid, 'vfx_execute', true), Math.round(65 / speedMult)); });
       clearedCorpses.forEach(u => spawnVfxBurst(u.uid, 'vfx_corpse_clear', false));
       combat.enemies.forEach(e => {
         if (e._justEnteredPhase2) {
           delete e._justEnteredPhase2;
           const bEl = document.querySelector(`[data-unit-uid="${e.uid}"]`);
-          if (bEl) { bEl.classList.remove('act-boss-phase2'); void bEl.offsetWidth; bEl.classList.add('act-boss-phase2'); }
+          if (bEl) { bEl.classList.remove('act-boss-phase2'); void bEl.offsetWidth; bEl.classList.add('act-boss-phase2'); if (window.DDEvents) DDEvents.emit('combat:boss_phase2', { el: bEl, e }); }
           spawnVfxBurst(e.uid, 'vfx_boss_phase2_enrage', true);
           spawnCanvasElementVfx(e.uid, 'burn', true, true, null, e.region || null);
           showBanner(`🔥 【首领狂暴二阶段】${e.zh_name} 觉醒释放深渊威压！`, true);
@@ -7754,7 +7752,7 @@
       if (hits.length === 0 && heals.length === 0 && stresses.length === 0 && actor && !res.skipped) {
         if (isDodge && res.decision && res.decision.targetUid) {
           const tEl = document.querySelector(`[data-unit-uid="${res.decision.targetUid}"]`);
-          if (tEl) { tEl.classList.add('act-dodge'); }
+          if (tEl) { tEl.classList.add('act-dodge'); if (window.DDEvents) DDEvents.emit('combat:dodge', { el: tEl }); }
           spawnVfxBurst(res.decision.targetUid, 'vfx_status_dodge', 'status-burst');
           spawnCallout(res.decision.targetUid, isEn() ? 'DODGE!' : '闪避！', 'dodge');
         } else if (vfxSpec.motion === 'support') {
@@ -7767,7 +7765,7 @@
     scheduleSafe(() => { try { if (window._ddStepSeq !== _stepSeq) return;
       spot.classList.remove('on', 'crit-vignette', 'stress-vignette');
       cam.classList.remove('action-focus', 'clash-from-hero', 'clash-from-enemy', 'clash-heavy');
-      if (floorEl) {
+      if (window.DDEvents) DDEvents.emit('combat:clash:end', {}); if (floorEl) {
         floorEl.classList.remove('dd-clash-active');
         floorEl.querySelectorAll('.dd-unit').forEach(u => u.classList.remove(
           'clash-attacker', 'clash-target', 'act-melee', 'act-ranged', 'act-cast',
@@ -9772,7 +9770,7 @@
         e.preventDefault(); e.stopPropagation();
         const msg = (typeof isEn === 'function' && isEn()) ? `Not enough gold (need ${cost}G, have ${G.gold}G)` : `金币不足（需要 ${cost}🪙，当前 ${G.gold}🪙）`;
         if (typeof showBanner === 'function') showBanner(`⚠️ ${msg}`, true);
-      }
+      } else { const _t = Date.now(); if (Number(btn.dataset.ddBuyLock || 0) > _t) { e.preventDefault(); e.stopPropagation(); return; } btn.dataset.ddBuyLock = String(_t + 260); }
     }, true);
   })();
 

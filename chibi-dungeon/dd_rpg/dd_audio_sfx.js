@@ -212,35 +212,14 @@
         }
       }, true);
 
-      // Combat event SFX via lightweight MutationObserver
-      if (typeof MutationObserver !== 'undefined') {
-        var _audObsBusy = false;
-        var obs = new MutationObserver(function (mutations) {
-          if (_audObsBusy) return;
-          _audObsBusy = true;
-          try {
-          for (var i = 0; i < mutations.length; i++) {
-            var m = mutations[i];
-            if (m.type === 'attributes' && m.attributeName === 'class' && m.target && m.target.classList) {
-              var cl = m.target.classList;
-              if (cl.contains('hit-recoil-crit')) playSfx('crit');
-              else if (cl.contains('hit-recoil')) playSfx('hit');
-              else if (cl.contains('act-dodge')) playSfx('dodge');
-            } else if (m.type === 'childList' && m.addedNodes) {
-              for (var j = 0; j < m.addedNodes.length; j++) {
-                var n = m.addedNodes[j];
-                if (!n || n.nodeType !== 1 || !n.classList) continue;
-                var isCallout = n.classList.contains('float-callout') || n.classList.contains('callout') || n.classList.contains('dd-callout');
-                if (isCallout && n.classList.contains('rx')) playSfx('reaction');
-                else if (isCallout && n.classList.contains('heal')) playSfx('heal');
-                else if (isCallout && n.classList.contains('stress')) playSfx('stress');
-                else if (n.src && /deaths_door/.test(n.src)) playSfx('deaths_door');
-              }
-            }
-          }
-          } finally { _audObsBusy = false; }
-        });
-        obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+      // Combat event SFX via explicit DDEvents bus (zero MutationObserver)
+      if (global.DDEvents && typeof global.DDEvents.on === 'function') {
+        global.DDEvents.on('combat:hit', function (ev) { playSfx(ev && ev.isCrit ? 'crit' : 'hit'); });
+        global.DDEvents.on('combat:dodge', function () { playSfx('dodge'); });
+        global.DDEvents.on('combat:reaction', function () { playSfx('reaction'); });
+        global.DDEvents.on('combat:heal', function () { playSfx('heal'); });
+        global.DDEvents.on('combat:stress', function () { playSfx('stress'); });
+        global.DDEvents.on('combat:deaths_door', function () { playSfx('deaths_door'); });
       }
     } catch (_) {}
   }

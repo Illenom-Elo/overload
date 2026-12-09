@@ -2511,10 +2511,13 @@
 
   function stepNextTurn(state, manualHeroDecision) {
     if (state.status !== 'ongoing') return { done: true, state };
-    while (state.turnQueue.length === 0) {
+    let _tqGuard = 0;
+    while (state.turnQueue.length === 0 && _tqGuard < 16) {
+      _tqGuard++;
       startNextRound(state);
       if (state.status !== 'ongoing') return { done: true, state };
     }
+    if (state.turnQueue.length === 0) return { done: true, state };
     const token = state.turnQueue.shift();
     const actor = findUnit(state, token.uid);
     if (!actor || actor.dead || actor.isCorpse) return stepNextTurn(state, manualHeroDecision);

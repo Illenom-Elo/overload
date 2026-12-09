@@ -315,42 +315,23 @@
     try {
       injectStyles();
 
-      if (typeof MutationObserver !== 'undefined') {
-        var _vfxObsBusy = false;
-        var obs = new MutationObserver(function (mutations) {
-          if (_vfxObsBusy) return;
-          _vfxObsBusy = true;
-          try {
-          var now = String(Date.now());
-          for (var i = 0; i < mutations.length; i++) {
-            var m = mutations[i];
-            if (m.target && m.target.id === 'narrationBanner') {
-              checkBannerChannel();
-              continue;
-            }
-            if (m.target && m.target.id === 'cPaneLog') {
-              checkLogPaneChannel();
-              continue;
-            }
-            if (m.type === 'childList' && m.addedNodes) {
-              for (var j = 0; j < m.addedNodes.length; j++) {
-                var n = m.addedNodes[j];
-                if (n && n.nodeType === 1) {
-                  if (n.matches && n.matches(VFX_SELECTORS)) {
-                    if (!n.getAttribute('data-vfx-ts')) n.setAttribute('data-vfx-ts', now);
-                  } else if (n.classList && n.classList.contains('float-callout') && n.classList.contains('crit')) {
-                    spawnEventVfx('crit_execute');
-                  } else if (n.classList && (n.classList.contains('log-line') || n.classList.contains('callout') || n.classList.contains('dd-callout'))) {
-                    maybeTriggerLogEventVfx(n.textContent || '');
-                  }
-                }
-              }
-            }
-          }
-          } finally { _vfxObsBusy = false; }
+      // Explicit DDEvents subscription (zero MutationObserver)
+      if (global.DDEvents && typeof global.DDEvents.on === 'function') {
+        global.DDEvents.on('banner:show', function (ev) {
+          var txt = ev && ev.text ? String(ev.text).trim() : '';
+          if (txt && txt !== lastBannerSig) { lastBannerSig = txt; maybeTriggerLogEventVfx(txt); }
         });
-        obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+        global.DDEvents.on('log:add', function (ev) {
+          var txt = ev && ev.msg ? String(ev.msg).trim() : '';
+          if (txt) maybeTriggerLogEventVfx(txt);
+        });
+        global.DDEvents.on('combat:hit', function (ev) {
+          if (ev && ev.isCrit) spawnEventVfx('crit_execute');
+        });
       }
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) sweepLeakedVfx(true);
+      });
 
       var sweepTimer = setInterval(function () { sweepLeakedVfx(false); }, 1000);
       window.addEventListener('beforeunload', function () {

@@ -101,6 +101,7 @@
       '.dd-supply-preset-hint{font-size:11px;color:#c7bee6;margin-left:4px;}.dd-party-slot-wrap{display:inline-flex;align-items:center;gap:3px;}' +
       '.dd-party-save-btn{min-height:38px;min-width:38px;padding:5px 8px;border-radius:8px;border:1px solid rgba(125,211,252,0.35);background:rgba(14,32,56,0.88);color:#7dd3fc;font-size:11.5px;cursor:pointer;}' +
       '.dd-party-msg{font-size:11px;color:#86efac;margin-left:4px;}' +
+      'button:disabled,.q-btn:disabled,.dd-supply-preset-btn:disabled,.dd-party-btn:disabled{opacity:.48!important;filter:grayscale(.42);cursor:not-allowed!important;}' +
       '@media (max-width:768px){.dd-supply-preset-btn,.dd-party-btn,.dd-party-save-btn{min-height:44px;min-width:44px;padding:8px 10px;}}';
     document.head.appendChild(style);
   }
@@ -293,6 +294,9 @@
             btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
             btn.textContent = (isAct ? '✓ ' : '') + pr.icon + ' ' + (en ? pr.en : pr.zh);
             btn.onclick = function () {
+              var _now = Date.now();
+              if (Number(bar.getAttribute('data-dd-preset-lock') || 0) > _now) return;
+              bar.setAttribute('data-dd-preset-lock', String(_now + 260));
               currentPresetId = pr.id;
               setSavedSupplyPresetId(pr.id);
               renderPresetBar();
@@ -424,6 +428,9 @@
             loadBtn.textContent = meta.icon + ' ' + (en ? meta.en : meta.zh) + countLabel;
             loadBtn.title = pr && pr.names && pr.names.length ? pr.names.join(' / ') : (en ? 'Tap to save current squad' : '点击载入或保存当前编队');
             loadBtn.onclick = function () {
+              var _now = Date.now();
+              if (Number(loadBtn.getAttribute('data-dd-party-lock') || 0) > _now) return;
+              loadBtn.setAttribute('data-dd-party-lock', String(_now + 260));
               var bridge = window.__DD_PARTY_API__;
               if (!pr) {
                 if (bridge) {
