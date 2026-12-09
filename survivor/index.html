@@ -42,7 +42,7 @@ html, body {
 #hud {
   position: fixed; inset: 0; pointer-events: none; z-index: 10;
   display: flex; flex-direction: column; justify-content: space-between;
-  padding: 8px 10px;
+  padding: calc(8px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px));
 }
 .hud-top {
   display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
@@ -260,7 +260,7 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   }
 }
 @media (max-aspect-ratio: 4/5), (max-width: 560px) {
-  #hud { padding: calc(5px + env(safe-area-inset-top, 0px)) 6px calc(5px + env(safe-area-inset-bottom, 0px)); }
+  #hud { padding: calc(5px + env(safe-area-inset-top, 0px)) calc(6px + env(safe-area-inset-right, 0px)) calc(5px + env(safe-area-inset-bottom, 0px)) calc(6px + env(safe-area-inset-left, 0px)); }
   .hud-top { flex-wrap: wrap; gap: 3px !important; align-items: flex-start; }
   .hud-left { order: 1; flex: 1 1 50%; min-width: 132px; max-width: 53%; gap: 2px !important; }
   .hud-left .bar-wrap { height: 18px; border-radius: 7px; background: rgba(7, 13, 28, 0.78); }
@@ -867,7 +867,7 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
 /* #toastBox pinned to bottom-right corner */
 .hud-center-top, .hud-center-meta, .boss-foot-row, .pc-left-rail { display: contents; }
 @media (min-width: 900px) {
-  #hud { padding: 8px 14px; }
+  #hud { padding: calc(8px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px)); }
   .hud-top {
     display: grid;
     grid-template-columns: minmax(215px, 1fr) minmax(480px, 650px) minmax(215px, 1fr);
@@ -899,8 +899,8 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   /* PC 左侧状态轨：对称于右侧伤害看板，承接试炼/事件/诅咒/组合技，彻底解放顶部中央视野 */
   .pc-left-rail {
     position: fixed;
-    left: 14px;
-    top: 78px;
+    left: calc(14px + env(safe-area-inset-left, 0px));
+    top: calc(78px + env(safe-area-inset-top, 0px));
     width: 268px;
     display: flex;
     flex-direction: column;
@@ -6190,13 +6190,24 @@ function recalcStageMods() {
   state.stageMods = m;
 }
 
-let _audioCtx = null, _lastSfxTs = {};
+let _audioCtx = null, _sfxGain = null, _lastSfxTs = {};
 window._userGestureSeen = window._userGestureSeen || false;
 if (!window._gestureHooked) {
   window._gestureHooked = true;
   const _markGesture = () => { window._userGestureSeen = true; };
   window.addEventListener('pointerdown', _markGesture, { once: true, passive: true });
   window.addEventListener('keydown', _markGesture, { once: true, passive: true });
+}
+function resetSfxChannel(resumeAudio = false) {
+  _lastSfxTs = {};
+  if (_sfxGain) { try { _sfxGain.disconnect(); } catch {} _sfxGain = null; }
+  if (!_audioCtx) return;
+  try {
+    if (resumeAudio) {
+      if (_audioCtx.state === 'suspended' || _audioCtx.state === 'interrupted') _audioCtx.resume().catch(() => {});
+      if (state.settings?.sfxOn !== false) { _sfxGain = _audioCtx.createGain(); _sfxGain.gain.value = 1; _sfxGain.connect(_audioCtx.destination); }
+    } else if (_audioCtx.state === 'running') _audioCtx.suspend().catch(() => {});
+  } catch {}
 }
 function playSfx(kind) {
   try {
@@ -6209,11 +6220,13 @@ function playSfx(kind) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     if (!_audioCtx) _audioCtx = new AC();
-    if (_audioCtx.state === 'suspended') _audioCtx.resume().catch(() => {});
+    if (_audioCtx.state === 'suspended' || _audioCtx.state === 'interrupted') { _audioCtx.resume().catch(() => {}); return; }
+    if (!_sfxGain) { _sfxGain = _audioCtx.createGain(); _sfxGain.gain.value = 1; _sfxGain.connect(_audioCtx.destination); }
     const t = _audioCtx.currentTime;
     const osc = _audioCtx.createOscillator();
     const gain = _audioCtx.createGain();
-    osc.connect(gain); gain.connect(_audioCtx.destination);
+    osc.connect(gain); gain.connect(_sfxGain);
+    osc.onended = () => { try { osc.disconnect(); gain.disconnect(); } catch {} };
     if (kind === 'crit') {
       osc.type = 'triangle'; osc.frequency.setValueAtTime(880, t); osc.frequency.exponentialRampToValueAtTime(1320, t + 0.05);
       gain.gain.setValueAtTime(0.045, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
@@ -15104,6 +15117,10 @@ function updateZonesAndPickups(dt) {
     if (_mGold > 0) { state.gold += _mGold; if (p.relics.greedPact || p.passives.goldPower) markStatsDirty(); }
   }
   const pullR = 215 * p.stats.aoeMult * (p.stats.uniques.has('u_xp_missile') ? 1.8 : 1);
+  const pullR2 = pullR * pullR, pickR = p.r + 18, pickR2 = pickR * pickR;
+  const _vpZoom = (GAME_DATA.VIEWS?.[state.viewIdx]?.zoom || 1) * (W < H ? 0.78 : 1);
+  const _vpW = (W * 0.5) / _vpZoom + 120, _vpH = (H * 0.5) / _vpZoom + 120;
+  const _camX = state.cam?.x ?? p.x, _camY = state.cam?.y ?? p.y;
   p._pickupRange = pullR;
   if ((p._pickupFlash || 0) > 0) p._pickupFlash = Math.max(0, p._pickupFlash - dt * 4.2);
   for (let i = state.pickups.length - 1; i >= 0; i--) {
@@ -15112,13 +15129,16 @@ function updateZonesAndPickups(dt) {
       pk.life -= dt;
       if (pk.life <= 0) { swapPop(state.pickups, i); continue; }
     }
-    const d = dist(pk.x, pk.y, p.x, p.y);
-    if (pk.magnetized || ((pk.kind === 'xp' || pk.kind === 'gold') && d < pullR)) {
-      const a = angleTo(pk.x, pk.y, p.x, p.y);
-      const sp = pk.magnetized ? 920 : 480;
-      pk.x += Math.cos(a) * sp * dt; pk.y += Math.sin(a) * sp * dt;
+    if (!pk.magnetized && (Math.abs(pk.x - _camX) > _vpW || Math.abs(pk.y - _camY) > _vpH)) continue;
+    const dx = p.x - pk.x, dy = p.y - pk.y, d2 = dx * dx + dy * dy;
+    if (pk.magnetized || ((pk.kind === 'xp' || pk.kind === 'gold') && d2 < pullR2)) {
+      const d = Math.sqrt(d2);
+      if (d > 0.001) {
+        const sp = pk.magnetized ? 920 : 480;
+        pk.x += (dx / d) * sp * dt; pk.y += (dy / d) * sp * dt;
+      }
     }
-    if (d < p.r + 18) {
+    if (d2 < pickR2) {
       if (pk.kind === 'xp') {
         if (p.stats.uniques.has('u_xp_missile') && state.enemies.length > 0) {
           for (let m = 0; m < 2; m++) spawnSeekerMissile(p.x, p.y, 22 * p.stats.dmgMult, '暗金·晶体飞弹');
@@ -18865,26 +18885,27 @@ function render() {
 
   drawOffscreenIndicators(zoom);
 
-  // 低血/受击屏幕红晕
+  // 低血/受击屏幕红晕（轻量边缘暗角，避免遮挡中心弹幕）
   const lowHpRatio = (!p.relics.glassCannon && p.stats && p.stats.maxHp > 0) ? (p.hp / p.stats.maxHp) : 1;
   const vigAlpha = Math.max(state.dmgFlash || 0, lowHpRatio < 0.30 ? (0.14 + Math.sin(state.time * 6) * 0.08) : 0);
   if (vigAlpha > 0.01) {
     if (!_vigGradCache.cvs) {
       const _vc = document.createElement('canvas'); _vc.width = 320; _vc.height = 180;
       const _vctx = _vc.getContext('2d');
-      const vg = _vctx.createRadialGradient(160, 90, 50, 160, 90, 208);
-      vg.addColorStop(0, 'rgba(255,30,65,0)');
-      vg.addColorStop(1, 'rgba(255,30,65,1)');
+      const vg = _vctx.createRadialGradient(160, 90, 96, 160, 90, 205);
+      vg.addColorStop(0, 'rgba(180,20,48,0)');
+      vg.addColorStop(0.55, 'rgba(180,20,48,0.18)');
+      vg.addColorStop(1, 'rgba(220,28,58,0.85)');
       _vctx.fillStyle = vg; _vctx.fillRect(0, 0, 320, 180);
       _vigGradCache = { w: 320, h: 180, cvs: _vc };
     }
     ctx.save();
-    ctx.globalAlpha = clamp(vigAlpha, 0, 0.54);
+    ctx.globalAlpha = clamp(vigAlpha * 0.45, 0, 0.24);
     ctx.drawImage(_vigGradCache.cvs, 0, 0, W, H);
     if ((state.dmgFlash || 0) > 0.02) {
       const _df = clamp(state.dmgFlash / 0.42, 0, 1);
-      const _bw = 5 + _df * 10;
-      ctx.globalAlpha = clamp(_df * 0.72, 0, 0.72);
+      const _bw = 3 + _df * 5;
+      ctx.globalAlpha = clamp(_df * 0.45, 0, 0.45);
       ctx.strokeStyle = '#ff2a55';
       ctx.lineWidth = _bw;
       ctx.strokeRect(_bw * 0.5, _bw * 0.5, W - _bw, H - _bw);
@@ -26114,12 +26135,14 @@ function togglePause() {
   if (state.mode === 'play') {
     state.mode = 'paused';
     if (state.input) { state.input.keys = {}; if (state.input.joy) state.input.joy.active = false; }
+    resetSfxChannel(false);
     renderPauseBuildPanel();
     document.getElementById('pauseOverlay').classList.add('show');
   } else if (state.mode === 'paused') {
     state.mode = 'play';
     state.lastTs = performance.now();
     state._justResumedFromHidden = true;
+    resetSfxChannel(true);
     document.getElementById('pauseOverlay').classList.remove('show');
   }
 }
@@ -26149,8 +26172,8 @@ document.addEventListener('visibilitychange', () => {
     if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
     if (state.mode === 'play') {
       if (!state.ecoMode) togglePause();
-      else { state._ecoBgPaused = true; state.mode = 'paused'; }
-    }
+      else { state._ecoBgPaused = true; state.mode = 'paused'; resetSfxChannel(false); }
+    } else resetSfxChannel(false);
     saveRunState();
   } else {
     const awaySec = calcUtcAwaySec(state._hiddenAt, Date.now(), 1800);
@@ -26161,6 +26184,7 @@ document.addEventListener('visibilitychange', () => {
       state._ecoBgPaused = false;
       if (state.mode === 'paused') state.mode = 'play';
     }
+    if (state.mode === 'play') resetSfxChannel(true);
     if (!state.rafId) state.rafId = requestAnimationFrame(gameLoop);
     if (awaySec > 0 && state.mode === 'play' && state.ecoMode && state.player) {
     if (awaySec >= 5) {

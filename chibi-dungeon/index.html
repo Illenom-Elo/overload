@@ -462,7 +462,10 @@
   .prop-icon-big { font-size: 34px; line-height: 1; margin-bottom: 4px; }
   .prop-title { font-size: 14.5px; font-weight: 900; color: #ffe082; margin-bottom: 4px; }
   .prop-desc { font-size: 11.5px; color: #d8cef2; line-height: 1.42; margin-bottom: 9px; font-weight: 600; }
-  .prop-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+  .prop-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; flex-shrink: 0; }
+  .victory-reward-list { width: 100%; max-height: min(172px, 28vh); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 4px; margin: 6px 0 8px; padding: 4px 6px; border-radius: 10px; background: rgba(10,7,22,0.72); border: 1px solid rgba(155,122,60,0.45); text-align: left; scrollbar-width: thin; scrollbar-color: #8b68c9 rgba(16,12,30,0.4); }
+  .victory-reward-item { display: flex; align-items: center; justify-content: space-between; gap: 7px; width: 100%; padding: 5px 8px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.1); background: rgba(34,24,62,0.78); color: #f3ecff; font-size: 11.5px; font-weight: 700; cursor: pointer; text-align: left; flex-shrink: 0; transition: border-color .15s, background .15s; }
+  .victory-reward-item:hover, .victory-reward-item.active { border-color: #ffd166; background: rgba(62,42,108,0.92); }
 
   /* Bottom Corridor Stepping Bar */
   #corridorTrackBar {
@@ -3046,6 +3049,8 @@
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button class="q-btn q-btn-gold" id="btnRefreshCoach">🐴 刷新马车</button>
+          <button class="q-btn" id="btnManualSave" title="保存到独立手动存档槽位（不会被自动存档覆盖）">📌 手动存</button>
+          <button class="q-btn" id="btnLoadManualSave" title="读取独立手动存档槽位">📂 读手动</button>
           <button class="q-btn" id="btnExportSave" title="导出存档 JSON">💾 导出</button>
           <button class="q-btn" id="btnImportSave" title="导入存档 JSON">📥 导入</button>
           <button class="q-btn q-btn-coral" id="btnResetSave">🔄 重置</button>
@@ -3430,7 +3435,7 @@
 <script src="dd_rpg/dd_chibi_svg.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_feedback_reporter.js?v=20261209_w5r2" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=20261209_w6r1" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=20261209_w6r1" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=20261209_w9r1" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=20261209_w6r1" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=20261209_w7r1" defer></script><script src="dd_rpg/dd_save_guard.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_audio_sfx.js?v=20261209_w6r1" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=20261209_w9p1"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=20261209_w9r1" defer></script>
 <script>
 (function () {
-  const SAVE_KEY = 'overload_dd_rpg_save_v1';
+  const SAVE_KEY = 'overload_dd_rpg_save_v1', AUTO_SAVE_KEY = 'overload_dd_rpg_autosave_v1', MANUAL_SAVE_KEY = 'overload_dd_rpg_manual_v1';
 
   // ===== BILINGUAL DICTIONARY (ZH / EN) =====
   const I18N = {
@@ -3772,7 +3777,7 @@
   }
   function loadSave() {
     try {
-      const raw = localStorage.getItem(SAVE_KEY);
+      const raw = localStorage.getItem(AUTO_SAVE_KEY) || localStorage.getItem(SAVE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.saveId) {
@@ -3792,7 +3797,7 @@
         }
         if (parsed && parsed._tamperFlag) {
           console.warn('[DD loadSave] Integrity signature mismatch or rollback detected; clearing tampered save.');
-          try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+          try { localStorage.removeItem(AUTO_SAVE_KEY); localStorage.removeItem(SAVE_KEY); } catch (_) {}
           try { setTimeout(() => { if (typeof showBanner === 'function') showBanner(isEn() ? '⛔ Local save integrity check failed (tampering/rollback detected). Clean profile started.' : '⛔ 本地存档完整性校验失败（检测到篡改或回档），已清理异常存档并重建干净档案！', true); }, 300); } catch (_) {}
         } else if (parsed && Array.isArray(parsed.graveyard) && parsed.graveyard.length > 30) {
           parsed.graveyard = parsed.graveyard.slice(0, 30);
@@ -4073,7 +4078,8 @@
       if (G._tamperFlag) return;
       G._integrity = { v: 4, id: G.saveId, seq: G.saveSeq, sig: "" };
       G._integrity.sig = computeSaveSig(G);
-      localStorage.setItem(SAVE_KEY, JSON.stringify(G, (k, v) => (k === 'icon' && typeof v === 'string' && v.startsWith('data:image/svg+xml')) ? '' : v));
+      const _ser = JSON.stringify(G, (k, v) => (k === 'icon' && typeof v === 'string' && v.startsWith('data:image/svg+xml')) ? '' : v);
+      localStorage.setItem(AUTO_SAVE_KEY, _ser); localStorage.setItem(SAVE_KEY, _ser);
       writeHwmSeq(G.saveId, G.saveSeq);
       _saveDirty = false;
     } catch (e) {
@@ -4082,6 +4088,36 @@
       }
     }
   }
+  function saveManualSlot() {
+    try {
+      if (!G.saveId) G.saveId = genSaveId();
+      if (G.exp) G.exp.activeCombat = (combat && combat.status === 'ongoing' && DDCombat.serializeCombatState) ? DDCombat.serializeCombatState(combat) : null;
+      const snap = JSON.parse(JSON.stringify(G, (k, v) => (k === 'icon' && typeof v === 'string' && v.startsWith('data:image/svg+xml')) ? '' : v));
+      snap.settings = sanitizeModSettings(snap.settings);
+      snap._integrity = { v: 4, id: snap.saveId, seq: Number(snap.saveSeq || 0), sig: '' }; snap._integrity.sig = computeSaveSig(snap);
+      localStorage.setItem(MANUAL_SAVE_KEY, JSON.stringify(snap));
+      return { ok: true, seq: snap.saveSeq, week: snap.week || 1 };
+    } catch (e) { return { ok: false, err: String(e) }; }
+  }
+  function loadManualSlot() {
+    try {
+      const raw = localStorage.getItem(MANUAL_SAVE_KEY);
+      if (!raw) return { ok: false, msg: isEn() ? '⚠️ No manual save found.' : '⚠️ 尚未创建手动存档！' };
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.roster)) return { ok: false, msg: isEn() ? '❌ Manual save corrupted.' : '❌ 手动存档损坏，无法读取！' };
+      if (parsed._integrity && parsed._integrity.sig && parsed._integrity.sig !== computeSaveSig(parsed)) return { ok: false, msg: isEn() ? '⛔ Manual save signature mismatch.' : '⛔ 手动存档完整性校验失败！' };
+      parsed.saveSeq = Math.max(Number(parsed.saveSeq || 0), Number((readHwmMap())[parsed.saveId] || 0)) + 1;
+      parsed._integrity = { v: 4, id: parsed.saveId, seq: parsed.saveSeq, sig: '' }; parsed._integrity.sig = computeSaveSig(parsed);
+      const _ser = JSON.stringify(parsed); localStorage.setItem(AUTO_SAVE_KEY, _ser); localStorage.setItem(SAVE_KEY, _ser); writeHwmSeq(parsed.saveId, parsed.saveSeq);
+      if (_persistTimer) { clearTimeout(_persistTimer); _persistTimer = null; }
+      resetDungeonRuntimeTimers(); G = loadSave(); combat = null;
+      if (typeof registerCraftedItems === 'function') registerCraftedItems(G.craftedItems || []);
+      window._bsSelectedHeroUid = null; window._bsLockStatKey = null; eqSelectedHeroUid = null; bgScrollPx = 0; applyModSettingsToRuntime(); applyLanguageUI();
+      if (G.exp && G.exp.map) showDungeon(); else { renderDungeonGridMap(); showHamlet('secStagecoach'); }
+      return { ok: true, msg: isEn() ? `📂 Restored manual save (Week ${G.week || 1}).` : `📂 已读取手动存档（第 ${G.week || 1} 周）！` };
+    } catch (e) { return { ok: false, msg: isEn() ? '❌ Failed to load manual save.' : '❌ 手动存档读取失败！' }; }
+  }
+  window.__DD_SAVE_SLOTS__ = { AUTO_SAVE_KEY, MANUAL_SAVE_KEY, saveManual: saveManualSlot, loadManual: loadManualSlot, hasManual: () => !!localStorage.getItem(MANUAL_SAVE_KEY) };
   function flushRealtimeSave() {
     if ((combat && combat.status === 'ongoing') || _saveDirty || _persistTimer) { try { persist(false); } catch (e) {} }
   }
@@ -4164,6 +4200,7 @@
       mlSel.options[2].textContent = isEn() ? '3F Deep Abyss (~60m+)' : '3层 深度绝境 (约60分钟+)';
     }
     _setTxt('btnSettingsHamlet', '⚙️ 设置', '⚙️ Settings');
+    _setTxt('btnManualSave', '📌 手动存', '📌 Save'); _setTxt('btnLoadManualSave', '📂 读手动', '📂 Load');
     _setTxt('btnExportSave', '💾 导出', '💾 Export');
     _setTxt('btnImportSave', '📥 导入', '📥 Import');
     _setTxt('btnMobWalkFwd', '➡ 前进', '➡ Advance');
@@ -4261,6 +4298,7 @@
   function clampHeroHp(h) {
     if (!h) return;
     const mh = getHeroMaxHp(h);
+    if (h.maxHp != null) h.maxHp = mh;
     if (typeof h.hp === 'number' && h.hp > mh) h.hp = mh;
   }
   function getHeroEffectiveSpd(h) {
@@ -4420,10 +4458,31 @@
     G.vault.splice(vaultIdx, 1);
     if (hero.equipment[targetSlotId]) { const _pid = hero.equipment[targetSlotId], _pit = DD_EQUIP_BY_ID[_pid]; if (_pit && (hero.enhanceMap[_pid] || 0) > (_pit.enhanceLv || 0)) _pit.enhanceLv = hero.enhanceMap[_pid]; G.vault.push(_pid); }
     hero.equipment[targetSlotId] = eqId; if ((it.enhanceLv || 0) > (hero.enhanceMap[eqId] || 0)) hero.enhanceMap[eqId] = it.enhanceLv; else if ((hero.enhanceMap[eqId] || 0) > (it.enhanceLv || 0)) it.enhanceLv = hero.enhanceMap[eqId];
-    clampHeroHp(hero);
     eqSelectedSlotId = targetSlotId;
+    syncHeroAfterEquipChange(hero);
+  }
+  function syncHeroAfterEquipChange(hero) {
+    if (hero) {
+      ensureHeroRpgFields(hero);
+      Object.values(hero.equipment || {}).forEach(eid => {
+        const it = eid ? DD_EQUIP_BY_ID[eid] : null;
+        if (!it) return;
+        if ((it.enhanceLv || 0) > (hero.enhanceMap[eid] || 0)) hero.enhanceMap[eid] = it.enhanceLv;
+        else if ((hero.enhanceMap[eid] || 0) > (it.enhanceLv || 0)) it.enhanceLv = hero.enhanceMap[eid];
+      });
+      clampHeroHp(hero);
+    }
+    invalidateHamletTabs();
     persist();
-    renderEquipScreen();
+    updateHamletHud();
+    const eqView = document.getElementById('equipScreenView');
+    if (eqView && !eqView.classList.contains('hidden')) renderEquipScreen();
+    const hmView = document.getElementById('hamletView');
+    if (hmView && !hmView.classList.contains('hidden')) {
+      if (_hamletActiveSecId === 'secBlacksmith') { renderBlacksmith(); _hamletTabRenderedRev.secBlacksmith = _hamletRenderRev; }
+      else if (_hamletActiveSecId === 'secStagecoach') { renderStagecoach(); _hamletTabRenderedRev.secStagecoach = _hamletRenderRev; }
+    }
+    if (G.exp) renderDungeonAll();
   }
 
   function salvageVaultItem(vaultIdx) {
@@ -4516,8 +4575,7 @@
     }
     hero.hp = Math.min(getHeroMaxHp(hero), hero.hp + 4);
     showBanner(`🔨 强化成功！【${eqIt.name}】升至 +${curLv + 1}（消耗 ${goldCost}G${totalOreNeed > 0 ? ` + ${totalOreNeed}⚒️` : ''}${sacIt ? ` + 素材「${sacIt.name}」` : '（精铁替代素材）'}）`);
-    persist();
-    if (!document.getElementById('equipScreenView').classList.contains('hidden')) renderEquipScreen();
+    syncHeroAfterEquipChange(hero);
   }
 
   function craftGearForSelectedSlot(hero) {
@@ -4856,8 +4914,8 @@
       btn.onclick = (e) => {
         e.stopPropagation();
         const sid = btn.dataset.pdUnequip;
-        if (hero.equipment[sid]) { G.vault.push(hero.equipment[sid]); hero.equipment[sid] = null; clampHeroHp(hero); }
-        persist(); renderEquipScreen();
+        if (hero.equipment[sid]) { G.vault.push(hero.equipment[sid]); hero.equipment[sid] = null; }
+        syncHeroAfterEquipChange(hero);
       };
     });
 
@@ -5168,8 +5226,7 @@
         if (pit && pit.isCrafted && pit.setId) wornSets[pit.setId] = (wornSets[pit.setId] || 0) + 1;
       }
     });
-    clampHeroHp(hero);
-    persist(); renderEquipScreen();
+    syncHeroAfterEquipChange(hero);
   };
   document.getElementById('btnEqUnequipAll').onclick = () => {
     const hero = G.roster.find(h => h.uid === eqSelectedHeroUid);
@@ -5178,8 +5235,7 @@
     DD_EQUIP_SLOTS.forEach(sl => {
       if (hero.equipment[sl.id]) { G.vault.push(hero.equipment[sl.id]); hero.equipment[sl.id] = null; }
     });
-    clampHeroHp(hero);
-    persist(); renderEquipScreen();
+    syncHeroAfterEquipChange(hero);
   };
   // Forging controls moved to #secBlacksmith 4-Tab Workbench (see renderBlacksmith)
   const _btnBsOpenEq = document.getElementById('btnBsOpenEquip');
@@ -6477,8 +6533,7 @@
           G.gold -= rfGold; G.forgeOre -= rfOre;
           const _ciIdx = (G.craftedItems || []).findIndex(x => x && x.id === selIt.id);
           if (_ciIdx !== -1) G.craftedItems[_ciIdx] = selIt;
-          clampHeroHp(hero);
-          persist(); updateHamletHud(); renderBlacksmith();
+          syncHeroAfterEquipChange(hero);
           showBanner(`🎲 重铸完成！${lockKey ? `已锁定【${STAT_ZH[lockKey] || lockKey}】` : '词条已刷新'}`);
         };
       }
@@ -6525,7 +6580,7 @@
         if (!Array.isArray(G.craftedItems)) G.craftedItems = [];
         const _ci = G.craftedItems.findIndex(x => x && x.id === targetIt.id);
         if (_ci === -1) G.craftedItems.push(targetIt); else G.craftedItems[_ci] = targetIt;
-        persist(); updateHamletHud(); renderBlacksmith();
+        syncHeroAfterEquipChange(hero);
         showBanner(`🔮 秘法注魂成功！【${targetIt.name}】已注入【${targetIt.infusedSetZh}】套装灵魂！`);
       };
       const bCor = document.getElementById('btnBsCorrupt');
@@ -6540,8 +6595,7 @@
         if (!Array.isArray(G.craftedItems)) G.craftedItems = [];
         const _ci = G.craftedItems.findIndex(x => x && x.id === targetIt.id);
         if (_ci === -1) G.craftedItems.push(targetIt); else G.craftedItems[_ci] = targetIt;
-        clampHeroHp(hero);
-        persist(); updateHamletHud(); renderBlacksmith();
+        syncHeroAfterEquipChange(hero);
         showBanner(`☠️ 深渊腐化完成！【${targetIt.name}】觉醒双刃词条「${targetIt.corruptionZh}」！`);
       };
     }
@@ -6582,8 +6636,7 @@
         if (hero.equipment[targetSlot]) G.vault.push(hero.equipment[targetSlot]);
         hero.equipment[targetSlot] = eqId;
         window._bsLockStatKey = null;
-        clampHeroHp(hero);
-        persist(); updateHamletHud(); renderBlacksmith();
+        syncHeroAfterEquipChange(hero);
       };
     });
   }
@@ -6658,6 +6711,11 @@
       log: [`[远征] 踏入【${reg.zh_name}】第 1/${totalFloors} 层${_barebones ? '（金币不足，已免费配发救急轻装补给强闯）' : ''}，点击右下角地图或按 D 开始走格子！`],
     };
     combat = null; inspectHeroUid = G.partyUids[0]; selectedSkillId = null; bgScrollPx = 0;
+    warmSpriteBatch([
+      (REGION_BG_MAP[regionId] || REGION_BG_MAP.mediterranean_hades).img,
+      ...G.partyUids.map(uid => (G.roster.find(x => x.uid === uid) || {}).sprite),
+      ...((DD_MONSTERS_BY_REGION[regionId] || []).slice(0, 16).map(m => m && m.sprite)),
+    ]);
     persist();
     showDungeon();
     showBanner(_barebones
@@ -6732,6 +6790,7 @@
       }
       return mc;
     });
+    warmSpriteBatch([...party.map(h => h && h.sprite), ...enemies.map(e => e && e.sprite)]);
     combat = DDCombat.createCombatState({
       region: reg, difficultyObj: DD_DIFFICULTIES[exp.diffId], torchBrackets: DD_TORCH_BRACKETS,
       heroesCfg: party, enemyTemplates: enemies, reactionsByKey: DD_RX_BY_KEY,
@@ -7993,6 +8052,13 @@
           }
         }
       }
+      const _battleRewards = [
+        { icon: '🪙', label: `+${goldGain}G`, detail: isEn() ? 'Battle Gold Loot' : '战斗金币战利品' },
+        { icon: '⚒️', label: `+${oreGain} ${isEn() ? 'Forge Ore' : '精铁'}`, detail: isEn() ? 'Blacksmith forging material' : '铁匠铺锻造与强化材料' },
+        { icon: '✨', label: `+${expGain} EXP`, detail: isEn() ? 'Shared across surviving party heroes' : '全队生还英雄共享决心经验' },
+      ];
+      if (hlGain > 0) _battleRewards.push({ icon: '🏺', label: `+${hlGain} ${isEn() ? 'Heirlooms' : '传家宝'}`, detail: isEn() ? 'Hamlet upgrades & set crafting' : '用于城镇设施升级与套装锻造' });
+      if (combat._encType === 'boss') { const _brAmt = fl >= 3 ? 3 : (fl >= 2 ? 2 : 1); _battleRewards.push({ icon: '💎', label: `+${_brAmt} ${isEn() ? 'Boss Relics' : '首领印记'}`, detail: isEn() ? 'Class ancestor relic crafting' : '用于锻造英雄专属先祖圣物' }); }
       addExpLog(`✨ [第${fl}层] 战利品袋 +${goldGain}G · +${oreGain}精铁 · +${hlGain}🏺传家宝 · 全队 +${expGain} EXP！`);
       const bossUnit = combat.enemies.find(e => e.tier === 'boss');
       const encType = combat._encType || 'normal';
@@ -8006,22 +8072,26 @@
         const bonusOre = encType === 'elite' ? 4 : 2;
         const bonusGold = encType === 'elite' ? 45 : 20;
         addPendingLoot(bonusGold, bonusOre, null);
+        _battleRewards.push({ icon: '⚒️', label: `+${bonusOre} ${isEn() ? 'Bonus Ore' : '折算精铁'} · +${bonusGold}G`, detail: isEn() ? 'Converted from non-gear drop roll' : '未掉落杂装自动折算为锻造补给' });
         addExpLog(`⚒️ [战利品折算] 未掉落杂装，转化为锻造补给 +${bonusOre}⚒️ 精铁 · +${bonusGold}G`);
       } else {
         for (let d = 0; d < dropRolls; d++) {
           const drop = rollLootDrop(G.exp.regionId, encType, bossUnit ? bossUnit.id : null);
-          if (drop) { addPendingLoot(0, 0, drop.id); addExpLog(`🎁 [入袋] ${drop.name}`); }
+          if (drop) { addPendingLoot(0, 0, drop.id); _battleRewards.push({ icon: '🎁', label: drop.name, tag: drop.rarityZh || drop.rarity || '', itemId: drop.id, detail: `${drop.slotZh || ''} · ${formatStatsZh(getEffectiveItemStats(drop))}` }); addExpLog(`🎁 [入袋] ${drop.name}`); }
         }
       }
       const _battleGoldAdded = Math.max(0, (G.exp.pendingGold || 0) - _pendingGoldBefore);
       if (combat._encType === 'boss' && fl >= (G.exp.totalFloors || 3)) {
         const _settledGold = G.exp.pendingGold || 0;
+        const _seenIds = new Set(_battleRewards.map(r => r.itemId).filter(Boolean));
+        (G.exp.pendingItems || []).forEach(id => { const it = !_seenIds.has(id) && DD_EQUIP_BY_ID[id]; if (it) { _seenIds.add(id); _battleRewards.push({ icon: '🎁', label: it.name, tag: it.rarityZh || it.rarity || '', itemId: id, detail: `${it.slotZh || ''} · ${formatStatsZh(getEffectiveItemStats(it))}` }); } });
         settleExpeditionLoot(1.0, '远征凯旋');
         combat._goldSummary = { delta: _settledGold, loot: _settledGold, loss: 0, reasonZh: '战利品全额结算', reasonEn: 'Expedition Loot' };
       } else {
         combat._goldSummary = { delta: _battleGoldAdded, loot: _battleGoldAdded, loss: 0, reasonZh: '战利品入袋', reasonEn: 'Battle Loot' };
         showBanner(isEn() ? `🏆 Victory! +${_battleGoldAdded}G (Battle Loot)` : `🏆 胜利！+${_battleGoldAdded}G（战利品已入袋）`); if (typeof playTaskCompleteSfx === 'function') playTaskCompleteSfx(getModSettings().sfxMuted);
       }
+      combat._battleRewards = _battleRewards;
       if (combat._onWin) {
         combat._onWin();
       } else if (G.exp && G.exp.map && !combat._isAmbush) {
@@ -8217,7 +8287,29 @@
     persist(); renderDungeonAll();
   }
 
-  // ===== RENDER DUNGEON =====
+  // ===== DECODED IMAGE CACHE & RENDER DUNGEON =====
+  const _decodedImgCache = window.__DD_IMG_CACHE__ || (window.__DD_IMG_CACHE__ = new Map());
+  function warmDecodedImage(url) {
+    if (!url || typeof url !== 'string') return null;
+    const hit = _decodedImgCache.get(url);
+    if (hit) { _decodedImgCache.delete(url); _decodedImgCache.set(url, hit); return hit; }
+    if (_decodedImgCache.size >= 120) _decodedImgCache.delete(_decodedImgCache.keys().next().value);
+    const img = new Image();
+    img.decoding = 'async';
+    const entry = { img, ready: false, promise: null };
+    img.src = url;
+    const done = () => { entry.ready = true; };
+    entry.promise = (typeof img.decode === 'function')
+      ? img.decode().then(done, () => { if (img.complete && img.naturalWidth > 0) entry.ready = true; })
+      : new Promise(res => { if (img.complete) { done(); res(); } else { img.onload = () => { done(); res(); }; img.onerror = res; } });
+    if (img.complete && img.naturalWidth > 0) entry.ready = true;
+    _decodedImgCache.set(url, entry);
+    return entry;
+  }
+  function warmSpriteBatch(urls) {
+    if (!Array.isArray(urls)) return;
+    for (let i = 0; i < urls.length; i++) if (urls[i]) warmDecodedImage(urls[i]);
+  }
   function renderDungeonAll() {
     const exp = G.exp; if (!exp) return;
     const reg = DD_REGION_BY_ID[exp.regionId];
@@ -8225,17 +8317,18 @@
     const bgEl = document.getElementById('stageBg');
     if (bgEl.dataset.bgImg !== bgCfg.img) {
       bgEl.dataset.bgImg = bgCfg.img;
-      bgEl.style.opacity = '0.25';
-      const pre = new Image();
-      pre.onload = () => {
-        bgEl.style.backgroundImage = `url('${bgCfg.img}')`;
-        bgEl.style.transition = 'opacity 0.28s ease';
-        bgEl.style.opacity = '1';
-      };
-      pre.src = bgCfg.img;
-      if (pre.complete) {
+      const entry = warmDecodedImage(bgCfg.img);
+      if (entry && (entry.ready || (entry.img.complete && entry.img.naturalWidth > 0))) {
         bgEl.style.backgroundImage = `url('${bgCfg.img}')`;
         bgEl.style.opacity = '1';
+      } else {
+        bgEl.style.opacity = '0.25';
+        if (entry && entry.promise) entry.promise.then(() => {
+          if (bgEl.dataset.bgImg !== bgCfg.img) return;
+          bgEl.style.backgroundImage = `url('${bgCfg.img}')`;
+          bgEl.style.transition = 'opacity 0.28s ease';
+          bgEl.style.opacity = '1';
+        });
       }
     }
     bgEl.style.filter = bgCfg.filter;
@@ -8332,11 +8425,11 @@
       }).join('') + (overflowCount > 0 ? `<span class="st-vfx-more" title="${activeStatuses.slice(4).map(s => isEn() ? s.en : s.zh).join(' / ')}">+${overflowCount}</span>` : '');
 
       return `
-        <div class="${cls}" data-unit-uid="${u.uid}">
+        <div class="${cls}" data-unit-uid="${u.uid}" data-unit-key="${escapeHtml(u.rosterUid || u.uid)}">
           ${arrow}
           <div class="unit-sprite-wrap">
             ${auraHtml}
-            ${(isHero && !u.isCorpse && window.DDChibiSvg) ? window.DDChibiSvg.renderHeroSvg(u) : `<img src="${u.isCorpse ? resolvePropPath('prop_corpse') : escapeHtml(u.sprite)}" class="unit-sprite" alt="${escapeHtml(u.zh_name)}">`}
+            ${(isHero && !u.isCorpse && window.DDChibiSvg) ? window.DDChibiSvg.renderHeroSvg(u) : `<img src="${u.isCorpse ? resolvePropPath('prop_corpse') : escapeHtml(u.sprite)}" class="unit-sprite" decoding="async" alt="${escapeHtml(u.zh_name)}">`}
           </div>
           <div class="unit-pedestal"></div>
           <div class="unit-bars">
@@ -8355,7 +8448,7 @@
     const patchFormationInPlace = (container, units, isHeroSide) => {
       const existing = Array.from(container.children);
       const sameOrder = existing.length === units.length && existing.every((el, idx) =>
-        el.dataset && el.dataset.unitUid === units[idx].uid &&
+        el.dataset && (el.dataset.unitUid === units[idx].uid || (isHeroSide && el.dataset.unitKey === (units[idx].rosterUid || units[idx].uid))) &&
         el.classList.contains('corpse') === Boolean(units[idx].isCorpse)
       );
       if (!sameOrder) {
@@ -8364,6 +8457,7 @@
       }
       units.forEach((u, idx) => {
         const el = existing[idx];
+        if (el.dataset.unitUid !== u.uid) el.dataset.unitUid = u.uid;
         const mh = u.maxHp || getHeroMaxHp(u) || 1;
         const hpPct = Math.max(0, Math.min(100, Math.round((u.hp / Math.max(1, mh)) * 100)));
         const fill = el.querySelector('.dd-hp-fill');
@@ -8464,9 +8558,23 @@
           const bd = gs.delta >= 0 ? 'rgba(126,245,184,0.45)' : 'rgba(255,138,138,0.45)';
           return `<div class="settlement-gold-delta" data-gold-delta="${sign}${Math.abs(gs.delta)}" style="margin:6px 0 4px;padding:4px 10px;border-radius:8px;background:${bg};border:1px solid ${bd};font-size:12px;font-weight:900;color:${col};">🪙 ${sign}${Math.abs(gs.delta)}G（${isEn() ? gs.reasonEn : gs.reasonZh}）<span style="color:#d6cef2;font-weight:600;margin-left:6px;">${isEn() ? 'Total' : '当前'} ${G.gold}G</span></div>`;
         })()}
-        <div class="prop-desc">${isBoss ? '首领已伏诛！全部战利品与传家宝已全额结算带回城镇！' : `战利品已收入待结算袋（安全撤离或斩杀首领后带回）`}</div>
+        ${(() => {
+          const rList = Array.isArray(combat._battleRewards) ? combat._battleRewards : [];
+          return rList.length ? `<div class="victory-reward-list" id="victoryRewardList" role="list">${rList.map((rw, idx) => `<button type="button" class="victory-reward-item" role="listitem" data-reward-idx="${idx}"><span>${rw.icon || '🎁'} ${escapeHtml(rw.label || '')}</span>${rw.tag ? `<span style="font-size:10px;color:#fde047;flex-shrink:0;">${escapeHtml(rw.tag)}</span>` : ''}</button>`).join('')}</div>` : '';
+        })()}
+        <div class="prop-desc" id="victoryRewardDesc">${isBoss ? '首领已伏诛！全部战利品与传家宝已全额结算带回城镇！' : `战利品已收入待结算袋（安全撤离或斩杀首领后带回）`}</div>
         <div class="prop-actions"><button class="q-btn q-btn-gold" id="btnCloseVictory">${isBoss ? (isEn() ? '🏰 Return' : '🏰 凯旋回城') : (isEn() ? '➡ Continue' : '➡ 继续探索')}</button></div>
       </div></div>`;
+      const _vListEl = document.getElementById('victoryRewardList');
+      if (_vListEl) _vListEl.querySelectorAll('[data-reward-idx]').forEach(btn => {
+        btn.onclick = () => {
+          const rw = (combat._battleRewards || [])[Number(btn.dataset.rewardIdx)];
+          _vListEl.querySelectorAll('.victory-reward-item.active').forEach(el => el.classList.remove('active'));
+          btn.classList.add('active');
+          const descEl = document.getElementById('victoryRewardDesc');
+          if (descEl && rw) descEl.textContent = `${rw.icon || '🎁'} ${rw.label}${rw.detail ? ' — ' + rw.detail : ''}`;
+        };
+      });
       document.getElementById('btnCloseVictory').onclick = () => {
         if (animBusy) return;
         if (window._ddWalkRaf) { cancelAnimationFrame(window._ddWalkRaf); window._ddWalkRaf = 0; }
@@ -9339,7 +9447,8 @@
     parsed._integrity = { v: 4, id: parsed.saveId, seq: parsed.saveSeq, sig: '' };
     parsed._integrity.sig = computeSaveSig(parsed);
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(parsed, (k, v) => (k === 'icon' && typeof v === 'string' && v.startsWith('data:image/svg+xml')) ? '' : v));
+      const _impSer = JSON.stringify(parsed, (k, v) => (k === 'icon' && typeof v === 'string' && v.startsWith('data:image/svg+xml')) ? '' : v);
+      localStorage.setItem(AUTO_SAVE_KEY, _impSer); localStorage.setItem(SAVE_KEY, _impSer);
     } catch (e) {
       return { ok: false, msg: '❌ 浏览器存储写入失败（空间不足或无权限），导入已取消！' };
     }
@@ -9355,6 +9464,9 @@
   window.__DD_VALIDATE_IMPORT__ = validateAndImportSaveObject;
   window.__DD_GET_SAVE_SNAPSHOT__ = () => { persist(); return JSON.parse(JSON.stringify(G)); };
 
+  const _btnManSave = document.getElementById('btnManualSave'), _btnLoadMan = document.getElementById('btnLoadManualSave');
+  if (_btnManSave) _btnManSave.onclick = () => { const r = saveManualSlot(); showBanner(r.ok ? (isEn() ? `📌 Manual save stored (Week ${r.week}).` : `📌 已保存到独立手动存档槽（第 ${r.week} 周，不会被自动存档覆盖）！`) : '❌ 手动存档失败', !r.ok); };
+  if (_btnLoadMan) _btnLoadMan.onclick = () => { const r = loadManualSlot(); showBanner(r.msg, !r.ok); };
   document.getElementById('btnExportSave').onclick = () => {
     persist();
     const jsonStr = JSON.stringify(G, (k, v) => (k === 'icon' && typeof v === 'string' && v.startsWith('data:image/svg+xml')) ? undefined : v, 2);
@@ -9393,7 +9505,7 @@
       () => {
         if (_persistTimer) { clearTimeout(_persistTimer); _persistTimer = null; }
         resetDungeonRuntimeTimers();
-        try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+        try { localStorage.removeItem(AUTO_SAVE_KEY); localStorage.removeItem(SAVE_KEY); } catch (_) {}
         G = loadSave(); combat = null;
         window._bsSelectedHeroUid = null; window._bsLockStatKey = null; eqSelectedHeroUid = null;
         if (typeof DD_EQUIP_BY_ID === 'object') { Object.keys(DD_EQUIP_BY_ID).forEach(k => { if (DD_EQUIP_BY_ID[k] && DD_EQUIP_BY_ID[k].isCrafted) delete DD_EQUIP_BY_ID[k]; }); }
@@ -9433,8 +9545,7 @@
       }
     });
     window._bsLockStatKey = null;
-    clampHeroHp(hero);
-    persist(); updateHamletHud(); renderBlacksmith();
+    syncHeroAfterEquipChange(hero);
   };
 
   document.getElementById('btnStageTorch').onclick = () => useSupply('torch');
