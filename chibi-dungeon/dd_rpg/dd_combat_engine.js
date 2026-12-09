@@ -355,8 +355,60 @@
     return clamp(val, 0, 200);
   }
 
+  const BOSS_PHASE_TELEGRAPHS = {
+    northern_frost: [
+      { tier: 1, hpPct: 0.78, id: 'nf_t1', zh: '霜狱蓄力', counterHint: '眩晕/位移/标记或元素反应可反制打断' },
+      { tier: 2, hpPct: 0.48, id: 'nf_t2', zh: '诸神黄昏·终焉蓄能', counterHint: '元素反应/眩晕/护卫可反制二阶段狂暴' }
+    ],
+    celtic_mists: [
+      { tier: 1, hpPct: 0.78, id: 'cm_t1', zh: '魔眼聚能', counterHint: '眩晕/位移/标记或元素反应可反制打断' },
+      { tier: 2, hpPct: 0.48, id: 'cm_t2', zh: '巴罗尔灭世凝视', counterHint: '元素反应/眩晕/护卫可反制二阶段狂暴' }
+    ],
+    mediterranean_hades: [
+      { tier: 1, hpPct: 0.78, id: 'mh_t1', zh: '冥雷蓄势', counterHint: '眩晕/位移/标记或元素反应可反制打断' },
+      { tier: 2, hpPct: 0.48, id: 'mh_t2', zh: '冥王神罚蓄力', counterHint: '元素反应/眩晕/护卫可反制二阶段狂暴' }
+    ],
+    ancient_cradle: [
+      { tier: 1, hpPct: 0.78, id: 'ac_t1', zh: '业火轮蓄', counterHint: '眩晕/位移/标记或元素反应可反制打断' },
+      { tier: 2, hpPct: 0.48, id: 'ac_t2', zh: '红莲业火劫', counterHint: '元素反应/眩晕/护卫可反制二阶段狂暴' }
+    ],
+    yomi_hyakki: [
+      { tier: 1, hpPct: 0.78, id: 'yh_t1', zh: '百鬼妖刀蓄力', counterHint: '眩晕/位移/标记或元素反应可反制打断' },
+      { tier: 2, hpPct: 0.48, id: 'yh_t2', zh: '八岐雷煞狂潮', counterHint: '元素反应/眩晕/护卫可反制二阶段狂暴' }
+    ],
+    mesoamerica_eclipse: [
+      { tier: 1, hpPct: 0.78, id: 'me_t1', zh: '血阳献祭蓄能', counterHint: '眩晕/位移/标记或元素反应可反制打断' },
+      { tier: 2, hpPct: 0.48, id: 'me_t2', zh: '黑曜日蚀终焉', counterHint: '元素反应/眩晕/护卫可反制二阶段狂暴' }
+    ],
+    rlyeh_abyss: [
+      { tier: 1, hpPct: 0.78, id: 'ra_t1', zh: '星门低语蓄力', counterHint: '眩晕/位移/标记或元素反应可反制打断' },
+      { tier: 2, hpPct: 0.48, id: 'ra_t2', zh: '旧日降临·深渊星门', counterHint: '元素反应/眩晕/护卫可反制二阶段狂暴' }
+    ]
+  };
+
+  function getBossTelegraphsForRegion(regionId) {
+    return BOSS_PHASE_TELEGRAPHS[regionId] || BOSS_PHASE_TELEGRAPHS.northern_frost;
+  }
+
+  function tryCounterBossTelegraph(state, target, reasonZh) {
+    if (!target || target.tier !== 'boss' || !target.bossTelegraph) return false;
+    const tg = target.bossTelegraph;
+    target.bossTelegraph = null;
+    target.mods = (target.mods || []).filter(m => m.label !== '蓄力神甲');
+    target.mods.push({ stat: 'prot', val: -8, dur: 2, label: '反制破甲' }); if (state && Array.isArray(state.heroes)) { for (let _hi = 0; _hi < state.heroes.length; _hi++) { if (!state.heroes[_hi].dead) state.heroes[_hi].stress = Math.max(0, (state.heroes[_hi].stress || 0) - 6); } }
+    if (state && state.stats) state.stats.bossTelegraphsCountered = (state.stats.bossTelegraphsCountered || 0) + 1;
+    if (state && global && global.DDRetention && typeof global.DDRetention.onResonanceTrigger === 'function') global.DDRetention.onResonanceTrigger(state, null, 0, reasonZh);
+    logEvent(state, `⚡ [阶段反制成功] ${reasonZh}打断了 ${target.zh_name} 的【${tg.zh}】，护甲 -15%！`);
+    return true;
+  }
+
   function instantiateMonster(template, diffObj, uid) {
-    const hp = Math.max(8, Math.round(template.stats.hp * diffObj.hpMul));
+    let effBaseHp = template.stats.hp;
+    if (template.tier === 'boss' && diffObj.id === 'champion') {
+      const ratio = (template.stats.hp - 108) / 108;
+      effBaseHp = Math.round(284 * (1 + ratio * 0.10));
+    }
+    const hp = Math.max(8, Math.round(effBaseHp * diffObj.hpMul));
     const res = {};
     for (const k in template.res) res[k] = template.res[k] + diffObj.resAdd;
     return {
@@ -388,6 +440,8 @@
       skills: template.skills,
       passive: template.passive || null,
       phase: 1,
+      bossTelegraph: null,
+      bossTelegraphFired: { t1: false, t2: false },
       cooldowns: Object.create(null),
       dots: [],
       elements: Object.create(null),
@@ -733,11 +787,17 @@
       status: 'ongoing',
       log: [],
       rng,
+      resonanceChain: 0,
+      _resonanceTriggeredThisRound: false,
       stats: {
         totalDamageToEnemies: 0, totalDamageToHeroes: 0, totalStressDealt: 0,
         kills: 0, crits: 0, deathsDoorChecks: 0, reactionsTriggered: 0, goldEarned: 0,
+        resonanceCascades: 0, maxResonanceChain: 0,
       },
     };
+    if (opts && opts.bountyId && global && global.DDRetention && typeof global.DDRetention.applyBountyToCombatState === 'function') {
+      global.DDRetention.applyBountyToCombatState(state, opts.bountyId);
+    }
 
     state.bonds = opts.bonds || {};
     state.campBuffs = opts.campBuffs || [];
@@ -885,6 +945,11 @@
     let rxDmg = Math.max(5, Math.round((6 + actorLv * 1.4) * actorDmgScale * Math.min(4.0, matched.mult || 2.0) * reactBonus));
     const isCritRx = matched.kind === 'crit';
     if (isCritRx) rxDmg = Math.round(rxDmg * 1.25);
+    if (actor && actor.side === 'hero' && global && global.DDRetention && typeof global.DDRetention.onResonanceTrigger === 'function') {
+      const _rc = global.DDRetention.onResonanceTrigger(state, actor, rxDmg, matched.zh);
+      if (_rc && _rc.bonusDmg > 0) rxDmg += _rc.bonusDmg;
+      if (_rc && _rc.cascaded) logEvent(state, `⚡ [超载链爆] 元素共振达到临界！额外造成 ${_rc.bonusDmg} 共振伤${_rc.stressHealed > 0 ? `，全队最高压英雄减压 ${_rc.stressHealed}` : ''}！`);
+    }
     const rxPierce = (matched.kind === 'sunder' || isCritRx) ? 1 : 0.5;
     const sideArr = target.side === 'hero' ? state.heroes : state.enemies;
     const isAdjUnit = (a, b) => {
@@ -987,6 +1052,7 @@
   function startNextRound(state) {
     if (state.status !== 'ongoing') return;
     state.round += 1;
+    if (global && global.DDRetention && typeof global.DDRetention.onRoundDecay === 'function') global.DDRetention.onRoundDecay(state);
     for (let i = 0; i < state.enemies.length; i++) {
       const em = state.enemies[i];
       if (!em.dead && !em.isCorpse && hasEnemyAffix(em, 'plated')) em.platedStacks = 2;
@@ -1064,6 +1130,28 @@
         applyStress(state, aliveHeroes[Math.floor(state.rng() * aliveHeroes.length)], 5, `${e.zh_name}低语`);
       }
       if (e.tier === 'boss' && e.faction === 'sumerian' && e.phase === 2 && e.dots.length > 0) e.dots.shift();
+      if (e.tier === 'boss' && state.round >= 10) {
+        const _ramp = Math.min(140, (state.round - 9) * 35);
+        e.mods.push({ stat: 'dmgPct', val: _ramp, dur: 1, label: '决死共鸣' });
+        e.mods.push({ stat: 'prot', val: -Math.min(60, (state.round - 9) * 20), dur: 1, label: '护甲崩解' });
+        e.mods.push({ stat: 'dodge', val: -Math.min(45, (state.round - 9) * 15), dur: 1, label: '破绽暴露' });
+        for (let _sh = 0; _sh < aliveHeroes.length; _sh++) aliveHeroes[_sh].mods.push({ stat: 'dmgPct', val: _ramp + 20, dur: 1, label: '决死共鸣' });
+      }
+      if (e.tier === 'boss' && e.bossTelegraph) {
+        const tg = e.bossTelegraph;
+        const hasGuardingHero = aliveHeroes.some(h => !!h.guardingUid);
+        if (tg.tier === 2 && hasGuardingHero) {
+          tryCounterBossTelegraph(state, e, '铁壁护卫');
+        } else if (tg.turnsLeft <= 0) {
+          e.bossTelegraph = null;
+          e.mods = (e.mods || []).filter(m => m.label !== '蓄力神甲');
+          e.mods.push({ stat: 'dmgPct', val: 28, dur: 1, label: tg.zh });
+          for (let hi = 0; hi < aliveHeroes.length; hi++) applyStress(state, aliveHeroes[hi], 6, tg.zh);
+          logEvent(state, `💥 [阶段预警释放] ${e.zh_name} 释放【${tg.zh}】，伤害 +28% 且全队压力 +6！`);
+        } else {
+          tg.turnsLeft -= 1;
+        }
+      }
     }
 
     const queue = [];
@@ -1286,16 +1374,51 @@
         }
         return dmg;
       }
+      if (state.isBoss && state.difficulty && state.difficulty.id === 'champion' && state.round <= 6) dmg = Math.max(1, Math.round(dmg * 0.84));
+      if (state.isBoss && state.round >= 10) dmg = Math.round(dmg * (1 + (state.round - 9) * 1.05));
       target.hp = Math.max(0, target.hp - dmg);
       if (target.hp === 0) {
         target.deathsDoor = true;
         logEvent(state, `☠️ ${target.zh_name} 生命归零，进入「濒死之门」！`);
       }
     } else {
+      if (state.isBoss && state.round >= 10) dmg = Math.round(dmg * (1 + (state.round - 9) * 1.85));
+      if (target.tier === 'boss' && state.difficulty && state.difficulty.id === 'champion' && state.round <= 7) dmg = Math.max(1, Math.round(dmg * 0.64));
       state.stats.totalDamageToEnemies += dmg;
-      target.hp = Math.max(0, target.hp - dmg);
-      if (target.tier === 'boss' && target.phase === 1 && target.hp > 0 && target.hp / target.maxHp <= 0.5) {
+      let nextHp = Math.max(0, target.hp - dmg);
+      if (target.tier === 'boss' && target.phase === 1 && state.difficulty && state.difficulty.id === 'champion') {
+        const p2Floor = Math.floor(target.maxHp * 0.46);
+        if (nextHp < p2Floor) nextHp = p2Floor;
+      }
+      target.hp = nextHp;
+      if (target.tier === 'boss' && target.hp > 0) {
+        const hpRatio = target.hp / target.maxHp;
+        const tgList = getBossTelegraphsForRegion(target.region || (state.region && state.region.id));
+        if (!target.bossTelegraphFired) target.bossTelegraphFired = { t1: false, t2: false };
+        if (target.bossTelegraph && (target.stunned || target.marked > 0 || (Object.keys(target.elements || {}).length >= 2))) {
+          tryCounterBossTelegraph(state, target, '控制/元素反制');
+        }
+        if (!target.bossTelegraphFired.t1 && hpRatio <= 0.78 && hpRatio > 0.48) {
+          target.bossTelegraphFired.t1 = true;
+          const t1 = tgList[0];
+          target.bossTelegraph = { tier: 1, id: t1.id, zh: t1.zh, counterHint: t1.counterHint, turnsLeft: 1 };
+          target.mods.push({ stat: 'prot', val: 12, dur: 1, label: '蓄力神甲' });
+          if (state.stats) state.stats.bossTelegraphsTriggered = (state.stats.bossTelegraphsTriggered || 0) + 1;
+          logEvent(state, `⚠️ [BOSS 阶段预警·一] ${target.zh_name} 蓄力【${t1.zh}】！（${t1.counterHint}）`);
+        }
+      }
+      if (target.tier === 'boss' && target.phase === 1 && target.hp > 0 && target.hp / target.maxHp <= 0.48) {
         target.phase = 2;
+        const tgList2 = getBossTelegraphsForRegion(target.region || (state.region && state.region.id));
+        if (!target.bossTelegraphFired) target.bossTelegraphFired = { t1: false, t2: false };
+        if (!target.bossTelegraphFired.t2) {
+          target.bossTelegraphFired.t2 = true;
+          const t2 = tgList2[1];
+          target.bossTelegraph = { tier: 2, id: t2.id, zh: t2.zh, counterHint: t2.counterHint, turnsLeft: 1 };
+          target.mods.push({ stat: 'prot', val: (state.round <= 7 ? 26 : 16), dur: (state.round <= 7 ? 2 : 1), label: '蓄力神甲' });
+          if (state.stats) state.stats.bossTelegraphsTriggered = (state.stats.bossTelegraphsTriggered || 0) + 1;
+          logEvent(state, `⚠️ [BOSS 阶段预警·二] ${target.zh_name} 狂暴蓄能【${t2.zh}】！（${t2.counterHint}）`);
+        }
         logEvent(state, `🔥 [BOSS 二阶段] ${target.zh_name} 狂暴觉醒！`);
         if (target.faction === 'cthulhu') target.mods.push({ stat: 'dodge', val: 15, dur: 99, label: '二阶段' });
         if (target.faction === 'greek') {
@@ -2449,7 +2572,7 @@
     simulateBattle, getStat, getResist, getTorchBracket, unitOccupiedRanks,
     unitCoversAnyRank, moveUnitInSide, shuffleSide, applyElementAndCheckReaction,
     tagElement, resolveElementalReactions, pushUniqueMod, serializeCombatState, rehydrateCombatState,
-    VIRTUES, AFFLICTIONS, ELEM_KEYS,
+    VIRTUES, AFFLICTIONS, ELEM_KEYS, BOSS_PHASE_TELEGRAPHS, getBossTelegraphsForRegion,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = DDCombat;

@@ -1,0 +1,299 @@
+/* Overload Chibi-Dungeon — M13 Competitor-Benchmarked High-Retention Mechanics
+ * 1. Overload Resonance Chain (超载共振链): Elemental reaction & boss-counter combo cascade with anti-snowball cap.
+ * 2. Weekly Abyssal Bounty Contracts (深渊悬赏契约): Deterministic weekly 3-choice risk-reward mutators.
+ * Zero backdrop-filter, >=44px touch targets, Node/VM & browser dual-compatible.
+ */
+(function (root) {
+  'use strict';
+
+  const RESONANCE_CONFIG = {
+    tier1Threshold: 2,      // 共鸣态: +6% reaction dmg, +3% crit
+    cascadeThreshold: 5,    // 超载临界: triggers +22% cascade dmg & -5 stress to highest-stress living hero
+    resetAfterCascade: 1,   // anti-snowball reset
+    maxChain: 5,
+    tier1ReactDmgPct: 6,
+    tier1CritBonus: 3,
+    cascadeDmgPct: 18,
+    cascadeStressHeal: 5,
+  };
+
+  const ABYSSAL_BOUNTIES = [
+    {
+      id: 'bounty_lowlight_hunt',
+      zh: '暗夜狩猎契约',
+      en: 'Nightfall Hunt Pact',
+      icon: '🌑',
+      riskZh: '开局火把固定 38（微暗风险）',
+      rewardZh: '战利品金币 +22% · 传家宝 +1',
+      combatMod: { startTorch: 38 },
+      rewardMod: { goldPct: 22, oreBonus: 0, heirloomBonus: 1 },
+    },
+    {
+      id: 'bounty_elem_surge',
+      zh: '元素狂潮契约',
+      en: 'Elemental Surge Pact',
+      icon: '⚡',
+      riskZh: '敌方生命 +10%',
+      rewardZh: '我方元素反应伤 +16% · 精铁 +2',
+      combatMod: { enemyHpPct: 10, heroReactDmgPct: 16 },
+      rewardMod: { goldPct: 12, oreBonus: 2, heirloomBonus: 0 },
+    },
+    {
+      id: 'bounty_iron_trial',
+      zh: '铁血试炼契约',
+      en: 'Iron Crucible Pact',
+      icon: '⚔️',
+      riskZh: '敌方暴击 +4% · 敌方伤害 +8%',
+      rewardZh: '战利品金币 +28% · 精铁 +2',
+      combatMod: { enemyCritAdd: 4, enemyDmgPct: 8 },
+      rewardMod: { goldPct: 28, oreBonus: 2, heirloomBonus: 0 },
+    },
+    {
+      id: 'bounty_virtue_oath',
+      zh: '死境孤勇契约',
+      en: 'Resolve Oath Pact',
+      icon: '🌟',
+      riskZh: '开局全队压力 +12',
+      rewardZh: '美德觉醒率 +12% · 传家宝 +1 · 金币 +18%',
+      combatMod: { startStressAdd: 12, virtueBonusAdd: 12 },
+      rewardMod: { goldPct: 18, oreBonus: 0, heirloomBonus: 1 },
+    },
+    {
+      id: 'bounty_speed_blitz',
+      zh: '疾风破阵契约',
+      en: 'Blitz Vanguard Pact',
+      icon: '💨',
+      riskZh: '敌方速度 +2',
+      rewardZh: '首回合我方暴击 +6% · 金币 +20%',
+      combatMod: { enemySpdAdd: 2, heroCritAdd: 4 },
+      rewardMod: { goldPct: 20, oreBonus: 1, heirloomBonus: 0 },
+    },
+    {
+      id: 'bounty_boss_slayer',
+      zh: '弑神悬赏契约',
+      en: 'Champion Slayer Pact',
+      icon: '👑',
+      riskZh: '敌方护甲 +6%',
+      rewardZh: '我方破甲 +8% · 金币 +25% · 传家宝 +1',
+      combatMod: { enemyProtAdd: 6, heroDmgPct: 5 },
+      rewardMod: { goldPct: 25, oreBonus: 1, heirloomBonus: 1 },
+    },
+  ];
+
+  const BOUNTY_BY_ID = Object.create(null);
+  for (let i = 0; i < ABYSSAL_BOUNTIES.length; i++) {
+    BOUNTY_BY_ID[ABYSSAL_BOUNTIES[i].id] = ABYSSAL_BOUNTIES[i];
+  }
+
+  function hashSeed(str) {
+    let h = 2166136261 >>> 0;
+    const s = String(str || 'dd_seed');
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function getWeeklyBounties(week, saveId) {
+    const w = Math.max(1, Math.floor(Number(week) || 1));
+    const seed = hashSeed('bounty_wk_' + w + '_' + String(saveId || 'default'));
+    const pool = ABYSSAL_BOUNTIES.slice();
+    const picked = [];
+    let s = seed || 1337;
+    for (let k = 0; k < 3 && pool.length > 0; k++) {
+      s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+      const idx = s % pool.length;
+      picked.push(pool.splice(idx, 1)[0]);
+    }
+    return picked;
+  }
+
+  function getBountyById(id) {
+    return (id && BOUNTY_BY_ID[id]) ? BOUNTY_BY_ID[id] : null;
+  }
+
+  function applyBountyToCombatState(state, bountyId) {
+    const b = getBountyById(bountyId);
+    if (!state || !b || !b.combatMod) return null;
+    const cm = b.combatMod;
+    state.activeBountyId = b.id;
+    state.activeBountyZh = b.zh;
+    if (typeof cm.startTorch === 'number') {
+      state.torch = Math.max(0, Math.min(100, Math.min(state.torch || 100, cm.startTorch)));
+    }
+    if (Array.isArray(state.enemies)) {
+      for (let i = 0; i < state.enemies.length; i++) {
+        const e = state.enemies[i];
+        if (!e || e.dead) continue;
+        if (cm.enemyHpPct) {
+          const addHp = Math.max(1, Math.round(e.maxHp * cm.enemyHpPct / 100));
+          e.maxHp += addHp;
+          e.hp += addHp;
+        }
+        if (cm.enemyCritAdd) e.mods.push({ stat: 'crit', val: cm.enemyCritAdd, dur: 99, label: b.zh });
+        if (cm.enemyDmgPct) e.mods.push({ stat: 'dmgPct', val: cm.enemyDmgPct, dur: 99, label: b.zh });
+        if (cm.enemySpdAdd) e.mods.push({ stat: 'spd', val: cm.enemySpdAdd, dur: 99, label: b.zh });
+        if (cm.enemyProtAdd) e.mods.push({ stat: 'prot', val: cm.enemyProtAdd, dur: 99, label: b.zh });
+      }
+    }
+    if (Array.isArray(state.heroes)) {
+      for (let i = 0; i < state.heroes.length; i++) {
+        const h = state.heroes[i];
+        if (!h || h.dead) continue;
+        if (cm.startStressAdd) h.stress = Math.min(200, (h.stress || 0) + cm.startStressAdd);
+        if (cm.heroReactDmgPct) h.mods.push({ stat: 'reactDmgPct', val: cm.heroReactDmgPct, dur: 99, label: b.zh });
+        if (cm.heroCritAdd) h.mods.push({ stat: 'crit', val: cm.heroCritAdd, dur: 99, label: b.zh });
+        if (cm.heroDmgPct) h.mods.push({ stat: 'dmgPct', val: cm.heroDmgPct, dur: 99, label: b.zh });
+        if (cm.virtueBonusAdd && h.eqBonus) h.eqBonus.virtueBonus = (h.eqBonus.virtueBonus || 0) + cm.virtueBonusAdd;
+      }
+    }
+    return b;
+  }
+
+  function computeBountyRewardBonus(bountyId, baseGold, baseOre, baseHl) {
+    const b = getBountyById(bountyId);
+    if (!b || !b.rewardMod) return { goldAdd: 0, oreAdd: 0, hlAdd: 0 };
+    const rm = b.rewardMod;
+    return {
+      goldAdd: Math.max(0, Math.round((Number(baseGold) || 0) * (rm.goldPct || 0) / 100)),
+      oreAdd: Math.max(0, Number(rm.oreBonus || 0)),
+      hlAdd: Math.max(0, Number(rm.heirloomBonus || 0)),
+    };
+  }
+
+  // Mechanic #1: Overload Resonance Chain runtime step
+  function onResonanceTrigger(state, actor, baseRxDmg, reasonZh) {
+    if (!state) return { bonusDmg: 0, cascaded: false, chain: 0, stressHealed: 0 };
+    if (typeof state.resonanceChain !== 'number') state.resonanceChain = 0;
+    state.resonanceChain = Math.min(RESONANCE_CONFIG.maxChain, state.resonanceChain + 1);
+    state._resonanceTriggeredThisRound = true;
+    if (state.stats) {
+      state.stats.maxResonanceChain = Math.max(state.stats.maxResonanceChain || 0, state.resonanceChain);
+    }
+
+    let bonusDmg = 0;
+    let cascaded = false;
+    let stressHealed = 0;
+
+    if (state.resonanceChain >= RESONANCE_CONFIG.cascadeThreshold) {
+      cascaded = true;
+      bonusDmg = Math.max(3, Math.round((Number(baseRxDmg) || 12) * RESONANCE_CONFIG.cascadeDmgPct / 100));
+      // Restore stress to the highest-stress living hero
+      if (Array.isArray(state.heroes)) {
+        let worst = null;
+        for (let i = 0; i < state.heroes.length; i++) {
+          const h = state.heroes[i];
+          if (h && !h.dead && (!worst || (h.stress || 0) > (worst.stress || 0))) worst = h;
+        }
+        if (worst && (worst.stress || 0) > 0) {
+          const before = worst.stress;
+          worst.stress = Math.max(0, worst.stress - RESONANCE_CONFIG.cascadeStressHeal);
+          stressHealed = before - worst.stress;
+        }
+      }
+      state.resonanceChain = RESONANCE_CONFIG.resetAfterCascade;
+      if (state.stats) state.stats.resonanceCascades = (state.stats.resonanceCascades || 0) + 1;
+    } else if (state.resonanceChain >= RESONANCE_CONFIG.tier1Threshold && baseRxDmg > 0) {
+      bonusDmg = Math.max(1, Math.round((Number(baseRxDmg) || 0) * RESONANCE_CONFIG.tier1ReactDmgPct / 100));
+    }
+
+    return { bonusDmg, cascaded, chain: state.resonanceChain, stressHealed, reasonZh: reasonZh || '元素共鸣' };
+  }
+
+  function onRoundDecay(state) {
+    if (!state || typeof state.resonanceChain !== 'number') return;
+    if (!state._resonanceTriggeredThisRound && state.resonanceChain > 0) {
+      state.resonanceChain = Math.max(0, state.resonanceChain - 1);
+    }
+    state._resonanceTriggeredThisRound = false;
+  }
+
+  // Lightweight DOM mount inside Hamlet Expedition Panel & Combat Top Bar (zero backdrop-filter, >=44px touch)
+  function mountRetentionUI() {
+    if (typeof document === 'undefined' || document.__DD_RETENTION_UI__) return;
+    document.__DD_RETENTION_UI__ = true;
+
+    const style = document.createElement('style');
+    style.id = 'ddRetentionStyle';
+    style.textContent = [
+      '.dd-bounty-strip{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px;padding:8px 10px;border-radius:10px;background:rgba(20,16,28,0.92);border:1px solid rgba(255,204,102,0.32);}',
+      '.dd-bounty-head{width:100%;font-size:12px;font-weight:800;color:#ffe08a;display:flex;justify-content:space-between;align-items:center;}',
+      '.dd-bounty-btn{flex:1 1 150px;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(36,28,48,0.95);color:#f3ecdc;text-align:left;cursor:pointer;font-size:11px;line-height:1.35;transition:border-color .15s,background .15s;}',
+      '.dd-bounty-btn.is-active{border-color:#ffca57;background:rgba(72,48,22,0.95);box-shadow:0 0 0 1px rgba(255,202,87,0.5);}',
+      '.dd-resonance-pill{display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:2px 8px;border-radius:999px;background:rgba(32,20,46,0.94);border:1px solid rgba(180,120,255,0.45);color:#e6ccff;font-size:11px;font-weight:800;margin-left:6px;}',
+      '.dd-resonance-pill.is-hot{border-color:#ffbe4f;color:#ffe699;background:rgba(70,38,14,0.95);}'
+    ].join('');
+    document.head.appendChild(style);
+
+    function syncBountyStrip() {
+      const G = root.G;
+      const host = document.getElementById('secExpedition') || document.getElementById('expLaunchPanel') || document.getElementById('secStagecoach');
+      if (!G || !host) return;
+      let strip = document.getElementById('ddBountyStrip');
+      if (!strip) {
+        strip = document.createElement('div');
+        strip.id = 'ddBountyStrip';
+        strip.className = 'dd-bounty-strip';
+        host.appendChild(strip);
+      }
+      const list = getWeeklyBounties(G.week || 1, G.saveId || 'local');
+      const curId = G.activeBountyId || null;
+      const isEn = G.lang === 'en';
+      strip.innerHTML = `<div class="dd-bounty-head"><span>📜 ${isEn ? 'Weekly Abyssal Bounty (Optional Risk-Reward)' : '每周深渊悬赏契约（可选高风险高回报）'} · W${G.week || 1}</span><span>${curId ? (isEn ? 'Active' : '已接取') : (isEn ? 'None' : '未接取')}</span></div>` +
+        list.map(b => {
+          const active = curId === b.id;
+          return `<button type="button" class="dd-bounty-btn${active ? ' is-active' : ''}" data-bounty-id="${b.id}"><div><b>${b.icon} ${isEn ? b.en : b.zh}</b></div><div style="opacity:.82;">${b.riskZh}</div><div style="color:#ffd97d;">${b.rewardZh}</div></button>`;
+        }).join('');
+      strip.querySelectorAll('[data-bounty-id]').forEach(btn => {
+        btn.onclick = () => {
+          const bid = btn.getAttribute('data-bounty-id');
+          G.activeBountyId = (G.activeBountyId === bid) ? null : bid;
+          if (typeof root.persist === 'function') { try { root.persist(); } catch (_) {} }
+          syncBountyStrip();
+        };
+      });
+    }
+
+    function syncResonancePill() {
+      const c = root.combat;
+      const bar = document.getElementById('combatTopBar') || document.getElementById('hudTopBar');
+      if (!bar) return;
+      let pill = document.getElementById('ddResonancePill');
+      if (!c) { if (pill) pill.style.display = 'none'; return; }
+      if (!pill) {
+        pill = document.createElement('span');
+        pill.id = 'ddResonancePill';
+        pill.className = 'dd-resonance-pill';
+        bar.appendChild(pill);
+      }
+      const ch = Number(c.resonanceChain || 0);
+      pill.style.display = 'inline-flex';
+      pill.className = 'dd-resonance-pill' + (ch >= 3 ? ' is-hot' : '');
+      pill.textContent = `⚡ 共振链 ${ch}/${RESONANCE_CONFIG.cascadeThreshold}`;
+    }
+
+    setInterval(() => {
+      try { syncBountyStrip(); syncResonancePill(); } catch (_) {}
+    }, 900);
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountRetentionUI);
+    else mountRetentionUI();
+  }
+
+  const api = {
+    RESONANCE_CONFIG,
+    ABYSSAL_BOUNTIES,
+    BOUNTY_BY_ID,
+    getWeeklyBounties,
+    getBountyById,
+    applyBountyToCombatState,
+    computeBountyRewardBonus,
+    onResonanceTrigger,
+    onRoundDecay,
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (root) root.DDRetention = api;
+})(typeof window !== 'undefined' ? window : globalThis);

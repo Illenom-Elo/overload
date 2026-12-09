@@ -563,9 +563,9 @@
       4
     ],
     "stats": {
-      "maxHp": 42,
-      "dodge": 15,
-      "prot": 5,
+      "maxHp": 48,
+      "dodge": 17,
+      "prot": 9,
       "spd": 8,
       "deathblowResist": 67
     },
@@ -2242,9 +2242,9 @@
       4
     ],
     "stats": {
-      "maxHp": 38,
+      "maxHp": 45,
       "dodge": 22,
-      "prot": 5,
+      "prot": 9,
       "spd": 9,
       "deathblowResist": 67
     },
@@ -3244,9 +3244,9 @@
       4
     ],
     "stats": {
-      "maxHp": 42,
-      "dodge": 14,
-      "prot": 10,
+      "maxHp": 48,
+      "dodge": 16,
+      "prot": 13,
       "spd": 7,
       "deathblowResist": 70
     },
@@ -3477,9 +3477,9 @@
       3
     ],
     "stats": {
-      "maxHp": 52,
-      "dodge": 16,
-      "prot": 14,
+      "maxHp": 42,
+      "dodge": 14,
+      "prot": 8,
       "spd": 8,
       "deathblowResist": 78
     },
@@ -3702,9 +3702,9 @@
       4
     ],
     "stats": {
-      "maxHp": 36,
-      "dodge": 25,
-      "prot": 5,
+      "maxHp": 47,
+      "dodge": 28,
+      "prot": 10,
       "spd": 11,
       "deathblowResist": 67
     },

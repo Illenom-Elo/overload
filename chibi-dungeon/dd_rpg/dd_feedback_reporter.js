@@ -1,35 +1,119 @@
-/* Overload Chibi-Dungeon Lightweight Player Feedback & Error Reporter */
-(function () {
-  if (typeof window === 'undefined' || window.__DD_FEEDBACK_INIT__) return;
-  window.__DD_FEEDBACK_INIT__ = true;
+/* Overload Chibi-Dungeon Lightweight Player Feedback & Error Reporter (M14 Whitelist + Rate-Limit + PII Guard) */
+(function (root) {
+  'use strict';
+  const hasWindow = typeof window !== 'undefined';
+  const hasDoc = typeof document !== 'undefined';
+  if (hasWindow && window.__DD_FEEDBACK_INIT__) return;
+  if (hasWindow) window.__DD_FEEDBACK_INIT__ = true;
 
   const ENDPOINT = '/overload/api/feedback';
   const MAX_AUTO_PER_SESSION = 3;
+  const MAX_MANUAL_PER_WINDOW = 5;
+  const MANUAL_COOLDOWN_MS = 15000;
+  const AUTO_COOLDOWN_MS = 5000;
+  const WINDOW_MS = 3600000;
+  const MAX_PAYLOAD_BYTES = 1800;
+
+  const ALLOWED_KINDS = Object.freeze(['auto_error', 'player_feedback', 'telemetry_ping']);
+  const ALLOWED_CATEGORIES = Object.freeze(['视觉/界面', '文案/引导', '战斗/数值', 'Bug/卡顿', 'Bug/自动捕获', '其他建议', 'telemetry']);
+  const ALLOWED_CONTEXT_KEYS = Object.freeze(['url', 'viewport', 'dpr', 'touch', 'week', 'region', 'rosterLen', 'screen']);
+
   const recentErrors = [];
   const sentAutoFingerprints = new Set();
-  let autoSentCount = 0;
+  const rateState = { autoCount: 0, lastAutoAt: 0, manualTimes: [], lastManualAt: 0 };
+
+  function scrubPII(str, maxLen) {
+    let s = String(str == null ? '' : str);
+    s = s.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[redacted-email]');
+    s = s.replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, '[redacted-ip]');
+    s = s.replace(/\bBearer\s+[A-Za-z0-9._-]{10,}/gi, 'Bearer [redacted-token]');
+    s = s.replace(/\b(?:sk|ghp|gho|AIza)[A-Za-z0-9_-]{12,}\b/g, '[redacted-key]');
+    s = s.replace(/(?:\+?\d[\d\s-]{8,}\d)/g, '[redacted-phone]');
+    s = s.replace(/\?[^\s#]{1,200}/g, '');
+    return s.slice(0, maxLen || 600);
+  }
+
+  function sanitizePayload(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const kind = ALLOWED_KINDS.includes(raw.kind) ? raw.kind : null;
+    if (!kind) return null;
+    const category = ALLOWED_CATEGORIES.includes(raw.category) ? raw.category : '其他建议';
+    const out = {
+      kind,
+      category,
+      message: scrubPII(raw.message || '', 600).trim(),
+    };
+    if (raw.detail) out.detail = scrubPII(raw.detail, 400);
+    if (raw.fingerprint) out.fingerprint = scrubPII(raw.fingerprint, 140);
+    if (Array.isArray(raw.recentErrors)) {
+      out.recentErrors = raw.recentErrors.slice(-5).map(e => scrubPII(e, 220));
+    }
+    if (raw.context && typeof raw.context === 'object') {
+      const ctxOut = {};
+      for (let i = 0; i < ALLOWED_CONTEXT_KEYS.length; i++) {
+        const k = ALLOWED_CONTEXT_KEYS[i];
+        if (Object.prototype.hasOwnProperty.call(raw.context, k) && raw.context[k] !== undefined) {
+          const v = raw.context[k];
+          ctxOut[k] = typeof v === 'string' ? scrubPII(v, 120) : (typeof v === 'number' || typeof v === 'boolean' || v === null ? v : null);
+        }
+      }
+      out.context = ctxOut;
+    }
+    if (!out.message || out.message.length < 2) return null;
+    const serialized = JSON.stringify(out);
+    if (serialized.length > MAX_PAYLOAD_BYTES) {
+      out.message = out.message.slice(0, 300);
+      if (out.detail) out.detail = out.detail.slice(0, 180);
+      if (out.recentErrors) out.recentErrors = out.recentErrors.slice(-2);
+    }
+    return out;
+  }
+
+  function checkRateLimit(kind, nowMs, bucket) {
+    const now = typeof nowMs === 'number' ? nowMs : Date.now();
+    const st = bucket || rateState;
+    if (kind === 'auto_error') {
+      if (st.autoCount >= MAX_AUTO_PER_SESSION) return { allowed: false, reason: 'auto_session_cap' };
+      if (st.lastAutoAt && (now - st.lastAutoAt) < AUTO_COOLDOWN_MS) return { allowed: false, reason: 'auto_cooldown' };
+      st.autoCount += 1;
+      st.lastAutoAt = now;
+      return { allowed: true };
+    }
+    if (kind === 'player_feedback' || kind === 'telemetry_ping') {
+      if (st.lastManualAt && (now - st.lastManualAt) < MANUAL_COOLDOWN_MS) return { allowed: false, reason: 'manual_cooldown' };
+      st.manualTimes = (st.manualTimes || []).filter(t => (now - t) < WINDOW_MS);
+      if (st.manualTimes.length >= MAX_MANUAL_PER_WINDOW) return { allowed: false, reason: 'hourly_cap' };
+      st.manualTimes.push(now);
+      st.lastManualAt = now;
+      return { allowed: true };
+    }
+    return { allowed: false, reason: 'invalid_kind' };
+  }
 
   function isLocalPreview() {
-    const h = (window.location && window.location.hostname) || '';
+    if (!hasWindow || !window.location) return true;
+    const h = window.location.hostname || '';
     return window.location.protocol === 'file:' || h === '127.0.0.1' || h === 'localhost';
   }
 
   function safeContext() {
     let week = null, region = null, rosterLen = null, screen = null;
     try {
-      if (window.G) {
+      if (hasWindow && window.G) {
         week = typeof window.G.week === 'number' ? window.G.week : null;
         region = window.G.selectedRegion || window.G.currentRegion || null;
         rosterLen = Array.isArray(window.G.roster) ? window.G.roster.length : null;
       }
-      const activeScreen = document.querySelector('.screen.active, [data-screen].active');
-      if (activeScreen && activeScreen.id) screen = activeScreen.id;
+      if (hasDoc) {
+        const activeScreen = document.querySelector('.screen.active, [data-screen].active');
+        if (activeScreen && activeScreen.id) screen = activeScreen.id;
+      }
     } catch (_) {}
     return {
-      url: String(window.location.pathname || '').slice(0, 120),
-      viewport: window.innerWidth + 'x' + window.innerHeight,
-      dpr: Number(window.devicePixelRatio || 1).toFixed(2),
-      touch: ('ontouchstart' in window) || navigator.maxTouchPoints > 0,
+      url: scrubPII(hasWindow && window.location ? window.location.pathname : '', 120),
+      viewport: hasWindow ? (window.innerWidth + 'x' + window.innerHeight) : '0x0',
+      dpr: hasWindow ? Number(window.devicePixelRatio || 1).toFixed(2) : '1.00',
+      touch: hasWindow ? (('ontouchstart' in window) || (navigator && navigator.maxTouchPoints > 0)) : false,
       week: week,
       region: region,
       rosterLen: rosterLen,
@@ -37,28 +121,31 @@
     };
   }
 
-  function postFeedback(payload) {
-    if (isLocalPreview()) return Promise.resolve({ ok: true, localSkipped: true });
+  function postFeedback(rawPayload) {
+    const clean = sanitizePayload(rawPayload);
+    if (!clean) return Promise.resolve({ ok: false, rejected: 'whitelist_failed' });
+    const rl = checkRateLimit(clean.kind, Date.now());
+    if (!rl.allowed) return Promise.resolve({ ok: false, rateLimited: rl.reason });
+    if (isLocalPreview()) return Promise.resolve({ ok: true, localSkipped: true, sanitized: clean });
     return fetch(ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(clean),
       keepalive: true
     }).then(function (r) { return r.json().catch(function () { return { ok: r.ok }; }); })
       .catch(function () { return { ok: false, offline: true }; });
   }
 
   function recordAndReportAutoError(type, message, detail) {
-    const msg = String(message || 'unknown').slice(0, 260);
-    const det = String(detail || '').slice(0, 400);
+    const msg = scrubPII(message || 'unknown', 260);
+    const det = scrubPII(detail || '', 400);
     const entry = '[' + type + '] ' + msg + (det ? ' :: ' + det : '');
     recentErrors.push(entry);
     if (recentErrors.length > 8) recentErrors.shift();
 
     const fp = type + '|' + msg.slice(0, 100);
-    if (sentAutoFingerprints.has(fp) || autoSentCount >= MAX_AUTO_PER_SESSION) return;
+    if (sentAutoFingerprints.has(fp)) return;
     sentAutoFingerprints.add(fp);
-    autoSentCount += 1;
 
     postFeedback({
       kind: 'auto_error',
@@ -70,27 +157,29 @@
     });
   }
 
-  window.addEventListener('error', function (ev) {
-    if (ev && ev.target && ev.target.tagName === 'IMG') {
-      const src = ev.target.getAttribute('src') || ev.target.currentSrc || '';
-      if (src && !src.startsWith('data:')) {
-        recordAndReportAutoError('img_404', 'Image failed to load: ' + src.slice(0, 140), '');
+  if (hasWindow && typeof window.addEventListener === 'function') {
+    window.addEventListener('error', function (ev) {
+      if (ev && ev.target && ev.target.tagName === 'IMG') {
+        const src = ev.target.getAttribute('src') || ev.target.currentSrc || '';
+        if (src && !src.startsWith('data:')) {
+          recordAndReportAutoError('img_404', 'Image failed to load: ' + src.slice(0, 140), '');
+        }
+        return;
       }
-      return;
-    }
-    if (ev && ev.message) {
-      recordAndReportAutoError('js_error', ev.message, (ev.filename || '') + ':' + (ev.lineno || 0) + ':' + (ev.colno || 0));
-    }
-  }, true);
+      if (ev && ev.message) {
+        recordAndReportAutoError('js_error', ev.message, (ev.filename || '') + ':' + (ev.lineno || 0) + ':' + (ev.colno || 0));
+      }
+    }, true);
 
-  window.addEventListener('unhandledrejection', function (ev) {
-    const r = ev && ev.reason;
-    const msg = r && r.message ? r.message : String(r || 'unhandled_rejection');
-    recordAndReportAutoError('promise_rejection', msg, r && r.stack ? String(r.stack).slice(0, 300) : '');
-  });
+    window.addEventListener('unhandledrejection', function (ev) {
+      const r = ev && ev.reason;
+      const msg = r && r.message ? r.message : String(r || 'unhandled_rejection');
+      recordAndReportAutoError('promise_rejection', msg, r && r.stack ? String(r.stack).slice(0, 300) : '');
+    });
+  }
 
   function injectUI() {
-    if (document.getElementById('ddFeedbackFab')) return;
+    if (!hasDoc || document.getElementById('ddFeedbackFab')) return;
     const style = document.createElement('style');
     style.id = 'ddFeedbackStyle';
     style.textContent =
@@ -101,12 +190,12 @@
       '#ddFeedbackCard{width:min(420px,100%);background:#17141f;border:1px solid rgba(212,175,55,0.5);border-radius:14px;padding:16px;color:#f4efe2;font-family:system-ui,sans-serif;box-shadow:0 16px 40px rgba(0,0,0,0.65);}' +
       '#ddFeedbackCard h3{margin:0 0 10px;font-size:16px;color:#f3d27a;}' +
       '#ddFeedbackCats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}' +
-      '.dd-fb-cat{min-height:36px;padding:4px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.18);background:#242030;color:#dfd7c5;font-size:12px;cursor:pointer;}' +
+      '.dd-fb-cat{min-height:44px;padding:4px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.18);background:#242030;color:#dfd7c5;font-size:12px;cursor:pointer;}' +
       '.dd-fb-cat.active{border-color:#f3d27a;background:#3a2f1d;color:#fff2c6;font-weight:700;}' +
       '#ddFeedbackText{width:100%;box-sizing:border-box;min-height:96px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:#0f0d15;color:#fff;padding:10px;font-size:13px;resize:vertical;}' +
       '#ddFeedbackStatus{min-height:18px;font-size:12px;color:#a9d89c;margin:8px 0 4px;}' +
       '#ddFeedbackActions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;}' +
-      '#ddFeedbackActions button{min-height:40px;padding:0 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);cursor:pointer;font-size:13px;}' +
+      '#ddFeedbackActions button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);cursor:pointer;font-size:13px;}' +
       '#ddFeedbackCancel{background:#252130;color:#d6d0c4;}' +
       '#ddFeedbackSend{background:#c99b32;border-color:#f3d27a;color:#141008;font-weight:700;}';
     document.head.appendChild(style);
@@ -140,7 +229,6 @@
     document.body.appendChild(modal);
 
     let selectedCat = '视觉/界面';
-    let lastSubmitAt = 0;
     const statusEl = modal.querySelector('#ddFeedbackStatus');
     const textEl = modal.querySelector('#ddFeedbackText');
     const sendBtn = modal.querySelector('#ddFeedbackSend');
@@ -169,12 +257,6 @@
         statusEl.textContent = '请至少输入 2 个字再提交。';
         return;
       }
-      const now = Date.now();
-      if (now - lastSubmitAt < 15000) {
-        statusEl.style.color = '#f5a97f';
-        statusEl.textContent = '提交太频繁，请 15 秒后再试。';
-        return;
-      }
       sendBtn.disabled = true;
       statusEl.style.color = '#e6d8a8';
       statusEl.textContent = '正在提交…';
@@ -187,11 +269,13 @@
       }).then(function (res) {
         sendBtn.disabled = false;
         if (res && res.ok) {
-          lastSubmitAt = Date.now();
           textEl.value = '';
           statusEl.style.color = '#a9d89c';
           statusEl.textContent = '已收到，感谢反馈！';
           setTimeout(closeModal, 900);
+        } else if (res && res.rateLimited) {
+          statusEl.style.color = '#f5a97f';
+          statusEl.textContent = '提交太频繁，请稍后再试。';
         } else {
           statusEl.style.color = '#f5a97f';
           statusEl.textContent = '提交失败，请稍后重试。';
@@ -200,9 +284,24 @@
     });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', injectUI);
-  } else {
-    injectUI();
+  if (hasDoc) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', injectUI);
+    else injectUI();
   }
-})();
+
+  const guardApi = {
+    ALLOWED_KINDS,
+    ALLOWED_CATEGORIES,
+    ALLOWED_CONTEXT_KEYS,
+    MAX_AUTO_PER_SESSION,
+    MAX_MANUAL_PER_WINDOW,
+    MANUAL_COOLDOWN_MS,
+    AUTO_COOLDOWN_MS,
+    MAX_PAYLOAD_BYTES,
+    scrubPII,
+    sanitizePayload,
+    checkRateLimit,
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = guardApi;
+  if (root) root.DDTelemetryGuard = guardApi;
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -220,8 +220,8 @@
   const DD_CURIO_SUPPLY_INTERACTIONS = {
     holy_water: {
       zh: '💧 圣水净化',
-      effectDesc: '净化奇物邪气：全队减压 16，并有 65% 概率赋予 1 条正面怪癖 + 传家宝×2',
-      apply: (ctx) => ({ stressDelta: -16, grantPosQuirk: 0.65, heirlooms: 2, gold: 45, msg: '💧 圣水净化了奇物！全队减压 16，获得传家宝×2。' }),
+      effectDesc: '净化奇物邪气：全队减压 16，并有 65% 概率赋予 1 条正面怪癖 + 传家宝×2 + 金币 45',
+      apply: (ctx) => ({ stressDelta: -16, grantPosQuirk: 0.65, heirlooms: 2, gold: 45, msg: '💧 圣水净化了奇物！全队减压 16，获得传家宝×2、金币 45。' }),
     },
     skeleton_key: {
       zh: '🔑 钥匙启封',
@@ -235,8 +235,8 @@
     },
     torch: {
       zh: '🔥 火把焚净',
-      effectDesc: '焚烧污秽残骸：火把+15、全队减压 14，并清除随机 1 条负面怪癖（50%）',
-      apply: (ctx) => ({ torchDelta: 15, stressDelta: -14, removeNegQuirk: 0.5, gold: 35, msg: '🔥 烈焰焚尽污秽！火把+15、全队减压 14。' }),
+      effectDesc: '焚烧污秽残骸：火把+15、全队减压 14，清除随机 1 条负面怪癖（50%）+ 金币 35',
+      apply: (ctx) => ({ torchDelta: 15, stressDelta: -14, removeNegQuirk: 0.5, gold: 35, msg: '🔥 烈焰焚尽污秽！火把+15、全队减压 14，获得金币 35。' }),
     },
     bandage: {
       zh: '🩹 绷带防护',
@@ -301,7 +301,34 @@
     return pool[Math.floor(r() * pool.length)];
   }
 
+  const DD_CURIO_PREFERRED_MAP = {
+    runestone_altar: ['holy_water', 'torch'],
+    yaga_cauldron: ['herb', 'bandage'],
+    frozen_longship: ['skeleton_key', 'torch'],
+    standing_stones: ['holy_water', 'torch'],
+    fairy_ring: ['herb', 'holy_water'],
+    peat_cairn: ['holy_water', 'torch'],
+    bronze_oracle: ['torch', 'holy_water'],
+    canopic_shrine: ['skeleton_key', 'bandage'],
+    styx_basin: ['holy_water', 'herb'],
+    clay_tablet_pedestal: ['torch', 'holy_water'],
+    asura_brazier: ['torch', 'holy_water'],
+    naga_treasury: ['skeleton_key', 'bandage'],
+    torii_shrine: ['holy_water', 'torch'],
+    paper_lantern: ['torch', 'holy_water'],
+    katana_rack: ['bandage', 'holy_water'],
+    obsidian_altar: ['holy_water', 'torch'],
+    jade_cenote: ['holy_water', 'herb'],
+    sun_calendar: ['skeleton_key', 'torch'],
+    necronomicon_lectern: ['torch', 'holy_water'],
+    star_idol: ['holy_water', 'torch'],
+    abyssal_prism: ['skeleton_key', 'holy_water'],
+  };
+
   function getCurioPreferredSupplies(curioObj) {
+    if (curioObj && curioObj.id && DD_CURIO_PREFERRED_MAP[curioObj.id]) {
+      return DD_CURIO_PREFERRED_MAP[curioObj.id].slice();
+    }
     const name = String((curioObj && (curioObj.zh_name || curioObj.name || '')) || '');
     const desc = String((curioObj && curioObj.desc) || '');
     const text = name + ' ' + desc;
@@ -315,15 +342,15 @@
 
   const DD_VIRTUES_EXP = [
     { id: 'stalwart',   zh: '坚毅',   desc: '抗压+25%，护甲+12%，闪避+5', stressMod: -25, prot: 12, dodge: 5 },
-    { id: 'courageous', zh: '无畏',   desc: '全队减压，速度+2，抗压+20%', stressMod: -20, spd: 2, dmgPct: 8 },
+    { id: 'courageous', zh: '无畏',   desc: '伤害+8%，速度+2，抗压+20%，全队减压', stressMod: -20, spd: 2, dmgPct: 8 },
     { id: 'focused',    zh: '专注',   desc: '暴击+10%，伤害+10%，抗压+10%', crit: 10, dmgPct: 10, stressMod: -10 },
-    { id: 'powerful',   zh: '强力',   desc: '伤害+25%，暴击+5%', dmgPct: 25, crit: 5, stressMod: -10 },
+    { id: 'powerful',   zh: '强力',   desc: '伤害+25%，暴击+5%，抗压+10%', dmgPct: 25, crit: 5, stressMod: -10 },
     { id: 'vigorous',   zh: '活力',   desc: '闪避+10，速度+3，抗压+15%', dodge: 10, spd: 3, stressMod: -15 },
   ];
   const DD_AFFLICTIONS_EXP = [
-    { id: 'paranoid',  zh: '偏执', desc: '全队士气受扰，闪避-6，易拒疗', dodge: -6, dmgPct: -8, stressMod: 20 },
-    { id: 'fearful',   zh: '恐惧', desc: '伤害-15%，速度-2，受压+15%', dmgPct: -15, spd: -2, dodge: -4, stressMod: 15 },
-    { id: 'abusive',   zh: '暴躁', desc: '伤害+12%但易向队友施加压力，闪避-8', dmgPct: 12, dodge: -8, stressMod: 25 },
+    { id: 'paranoid',  zh: '偏执', desc: '伤害-8%，闪避-6，受压+20%，全队士气受扰', dodge: -6, dmgPct: -8, stressMod: 20 },
+    { id: 'fearful',   zh: '恐惧', desc: '伤害-15%，速度-2，闪避-4，受压+15%', dmgPct: -15, spd: -2, dodge: -4, stressMod: 15 },
+    { id: 'abusive',   zh: '暴躁', desc: '伤害+12%，闪避-8，受压+25%，易向队友施压', dmgPct: 12, dodge: -8, stressMod: 25 },
     { id: 'hopeless',  zh: '绝望', desc: '全队受压+20%，伤害-10%，速度-2', dmgPct: -10, spd: -2, stressMod: 20 },
     { id: 'masochist', zh: '受虐', desc: '护甲-10%，闪避-10，受压+15%', prot: -10, dodge: -10, stressMod: 15 },
   ];
