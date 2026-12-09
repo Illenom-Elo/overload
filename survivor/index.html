@@ -38,7 +38,6 @@ html, body {
 }
 #gameCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
-/* HUD */
 #hud {
   position: fixed; inset: 0; pointer-events: none; z-index: 10;
   display: flex; flex-direction: column; justify-content: space-between;
@@ -179,7 +178,6 @@ html, body {
   pointer-events: none;
 }
 
-/* Overlays */
 #lootModal, .overlay {
   position: fixed; inset: 0; z-index: 30;
   background: rgba(3, 6, 14, 0.78); backdrop-filter: blur(4px);
@@ -209,7 +207,6 @@ html, body {
 .panel-title { font-size: 18px; font-weight: 800; letter-spacing: 0.5px; color: var(--cyan); }
 .panel-sub { font-size: 12px; color: var(--muted); }
 
-/* Buttons */
 .btn {
   border: 1px solid var(--cyan); background: rgba(var(--cyan-rgb),0.12); color: var(--text);
   padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 700;
@@ -231,7 +228,6 @@ html, body {
 }
 .pill-opt.active { border-color: var(--cyan); color: var(--cyan); background: rgba(var(--cyan-rgb),0.16); }
 
-/* Grid & Cards */
 .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
@@ -288,11 +284,9 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
     border-radius: 7px !important; background: rgba(8, 15, 32, 0.84) !important;
   }
   #btnComboDrawer { min-height: 24px !important; padding: 2px 7px !important; font-size: 10px !important; }
-  .desk-only-hint { display: none !important; }
   .lv-op-btn { min-height: 32px; padding: 4px 8px; }
   .hud-right.mob-folded .hud-sec-btn { display: none !important; }
   #btnHudMore { display: inline-flex !important; }
-  /* 移动端默认隐藏次要状态胶囊（怪属性倍率、诅咒/狂赌/印记/波次标签、组合技折叠按钮），点「更多▾」一键展开，彻底释放上方战斗视野 */
   #hud:not(.mob-hud-expanded) #enemyModPill,
   #hud:not(.mob-hud-expanded) #curseActiveBar,
   #hud:not(.mob-hud-expanded) #comboHudBar { display: none !important; }
@@ -302,7 +296,6 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   #enemyModPill { font-size: 9.5px !important; padding: 1px 7px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgba(24,8,18,0.78) !important; }
   .curse-active-bar { gap: 3px !important; margin-top: 1px !important; justify-content: flex-start !important; }
   .curse-active-bar .tag { font-size: 9px !important; padding: 1px 5px !important; }
-  /* 移动端紧急横幅（Boss血条、试炼、随机事件、通关提示）轻量半透明且紧凑 */
   #challengeBanner, #eventBanner { font-size: 9.5px !important; padding: 2px 7px !important; opacity: 0.92; justify-content: center; }
   #bossBarWrap { padding: 3px 7px !important; background: rgba(16, 6, 18, 0.78) !important; border-radius: 9px !important; margin-top: 2px !important; max-width: min(100%, calc(100vw - 12px)) !important; overflow: hidden; }
   #bossBarWrap .boss-title {
@@ -328,7 +321,6 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   .dash-btn { width: 48px; height: 48px; font-size: 11px; background: rgba(12, 22, 46, 0.78); }
   #dashSub { display: none; }
   #hudLifeInvuln, #hudLifeRevive { font-size: 9px !important; padding: 1px 5px !important; opacity: 0.88; }
-  /* 移动端战斗提示精简：单条轻量居中于小地图与冲刺键之间，绝不遮挡小地图与武器栏 */
   #toastBox {
     top: auto !important; bottom: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
     left: 74px !important; right: 72px !important; transform: none !important;
@@ -339,7 +331,6 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   .mobile-actions { flex-direction: column; align-items: flex-end; gap: 3px; }
   .pb-stat-grid { grid-template-columns: 1fr !important; }
 }
-/* ==================== 移动端省电挂机中控台专项紧凑排版 ==================== */
 @media (max-width: 780px) {
   .eco-panel { padding: 8px !important; }
   .eco-panel .panel-head {
@@ -406,14 +397,6 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
 .lv-synergy-item { font-size: 11px; line-height: 1.42; color: #9fb8dc; padding: 2px 4px; border-radius: 4px; }
 .lv-synergy-item.active { color: #d4ffe8; background: rgba(110,243,197,0.08); }
 .lv-synergy-item.planned { background: rgba(255,142,198,0.07); }
-#n1GuideBanner { position: fixed; left: 50%; transform: translateX(-50%); top: 108px; z-index: 15; display: none; align-items: center; gap: 10px; max-width: min(640px, 92vw); padding: 8px 12px; border-radius: 12px; background: linear-gradient(135deg, rgba(12,24,44,0.92), rgba(18,32,58,0.90)); border: 1px solid rgba(110,243,197,0.52); box-shadow: 0 8px 24px rgba(0,0,0,0.42); backdrop-filter: blur(8px); pointer-events: auto; }
-#n1GuideBanner .g-step { font-size: 10px; font-weight: 800; color: #0b1628; background: #6ef3c5; padding: 2px 7px; border-radius: 99px; white-space: nowrap; flex-shrink: 0; }
-#n1GuideBanner .g-body { font-size: 12px; color: #e6f2ff; line-height: 1.4; min-width: 0; }
-#n1GuideBanner .g-body b { color: #ffd56b; }
-#n1GuideBanner .g-acts { display: flex; gap: 6px; flex-shrink: 0; }
-#n1GuideBanner .g-btn { font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(125,211,252,0.4); background: rgba(125,211,252,0.14); color: #d8f2ff; cursor: pointer; white-space: nowrap; }
-#n1GuideBanner .g-btn.skip { border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #9ab0cc; }
-@media (max-width: 780px) { #n1GuideBanner { top: 132px; padding: 6px 9px; gap: 7px; flex-wrap: wrap; } #n1GuideBanner .g-body { font-size: 11px; } }
 .tag-amber { background: rgba(var(--amber-rgb),0.16); color: var(--amber); border-color: rgba(var(--amber-rgb),0.4); }
 .tag-pink { background: rgba(var(--pink-rgb),0.16); color: #ff7ab6; border-color: rgba(var(--pink-rgb),0.4); }
 .tag-green { background: rgba(var(--green-rgb),0.14); color: var(--green); border-color: rgba(var(--green-rgb),0.35); }
@@ -430,7 +413,6 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
 .diff-up { color: var(--green); font-weight: 700; }
 .diff-dn { color: var(--red); font-weight: 700; }
 
-/* Pause Compact Build Panel */
 .pause-build-box {
   text-align: left; background: rgba(12, 18, 34, 0.9); border: 1px solid rgba(var(--cyan-rgb),0.22);
   border-radius: 8px; padding: 10px 12px; margin: 10px 0 12px; display: flex; flex-direction: column; gap: 8px;
@@ -444,7 +426,6 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   font-size: 11.5px; color: #c7d9f2; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.08);
 }
 
-/* Market Tabs */
 .tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
 .tab-btn {
   padding: 6px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15);
@@ -452,7 +433,6 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
 }
 .tab-btn.active { border-color: var(--cyan); color: var(--cyan); background: rgba(var(--cyan-rgb),0.14); }
 
-/* Damage Breakdown Bar */
 .dmg-row { display: flex; flex-direction: column; gap: 3px; margin-bottom: 7px; }
 .dmg-row-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; }
 .dmg-row-top > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -460,7 +440,6 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
 .dmg-track { height: 8px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; }
 .dmg-fill { height: 100%; border-radius: 4px; }
 
-/* Toast (compact bottom-right corner notifications) */
 #toastBox {
   position: fixed; top: auto; left: auto; right: 12px; bottom: 96px; transform: none;
   z-index: 50; display: flex; flex-direction: column; gap: 4px; pointer-events: none;
@@ -527,7 +506,6 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
 .boss-timer.warn { color: var(--amber); background: rgba(var(--amber-rgb), 0.16); border-color: rgba(var(--amber-rgb), 0.45); }
 .boss-timer.crit { color: #ff4d6d; background: rgba(var(--red-rgb), 0.24); border-color: rgba(var(--red-rgb), 0.65); animation: bossTimerPulse 0.7s ease-in-out infinite alternate; }
 @keyframes bossTimerPulse { from { opacity: 0.72; } to { opacity: 1; } }
-/* PC 实时伤害看板（仅桌面端 >=900px 显示） */
 #pcDmgPanel {
   display: none;
   position: fixed; right: 12px; top: 62px; width: 284px; z-index: 12;
@@ -690,7 +668,6 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   box-shadow: 0 0 24px rgba(var(--cyan-rgb), 0.62), inset 0 0 14px rgba(var(--cyan-rgb), 0.32);
 }
 
-/* Overlays & Holographic Panels */
 #lootModal, .overlay {
   background: radial-gradient(circle at 50% 35%, rgba(8, 18, 38, 0.78), rgba(2, 4, 10, 0.88));
   backdrop-filter: blur(8px);
@@ -814,7 +791,6 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   color: #ffd166;
 }
 
-/* Tactile Cards & Buttons */
 .card {
   position: relative;
   overflow: hidden;
@@ -867,7 +843,6 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   border: 1px solid rgba(var(--cyan-rgb), 0.32);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.52), 0 0 16px rgba(var(--cyan-rgb), 0.12);
 }
-/* #toastBox pinned to bottom-right corner */
 .hud-center-top, .hud-center-meta, .boss-foot-row, .pc-left-rail { display: contents; }
 @media (min-width: 900px) {
   #hud { padding: calc(8px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px)); }
@@ -995,7 +970,6 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
 }
 
 
-/* ==================== FILTER & CODEX OVERHAUL V2.1 ==================== */
 .mutex-pair-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
 .mutex-pair-row { display: grid; grid-template-columns: 1fr 34px 1fr; gap: 6px; align-items: stretch; }
 .mutex-pair-mid { display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; color: #ff5964; background: rgba(var(--red-rgb), 0.10); border: 1px solid rgba(255, 89, 100, 0.35); border-radius: 8px; user-select: none; }
@@ -1401,7 +1375,6 @@ html, body {
 
 
 
-/* ==================== ECO IDLE CONTROL CENTER (省电挂机中控台 V2) ==================== */
 .vc-item-btn { border-radius: 10px !important; max-width: 100%; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 4px 9px !important; }
 .affix-match { color: #6ef3c5 !important; font-weight: 700; }
 #autoRulesBody > * { flex-shrink: 0; }
@@ -2040,9 +2013,6 @@ const THEME_PALETTE = Object.freeze({
   purple: '#c495ff', lime: '#8be87a', coral: '#ff9666', softWhite: '#f0f9ff'
 });
 
-/* ============================================================================
- * 1. GAME_DATA — 数据驱动核心配置中心 (难度/暗金/盲盒/10诅咒/6试炼/24武器/48组合/12对互斥)
- * ============================================================================ */
 const GAME_DATA = {
   VIEWS: [
     { id: 'wide', name: '广角', zoom: 0.58 },
@@ -3582,9 +3552,6 @@ const GAME_DATA = {
   ]
 };
 
-/* ============================================================================
- * 2. 工具函数、持久化设置与游戏状态
- * ============================================================================ */
 function getDotResDR(stacks) {
   const n = Math.max(0, Number(stacks) || 0);
   if (n <= 0) return 0;
@@ -3613,18 +3580,6 @@ const ARENA_CARDINAL_ZONES = [
 ];
 function isInCornerZone(x, y, margin = 0) {
   return Math.abs(x) >= (1600 - margin) && Math.abs(y) >= (1600 - margin);
-}
-function redirectOutOfCornerZones(x, y) {
-  let rx = clamp(x, -ARENA_RADIUS + 60, ARENA_RADIUS - 60);
-  let ry = clamp(y, -ARENA_RADIUS + 60, ARENA_RADIUS - 60);
-  if (Math.abs(rx) >= 1600 && Math.abs(ry) >= 1600) {
-    // 常规怪物禁止刷入四角障碍区：沿较近轴投射到相邻的非障碍走廊区域
-    const dxToEdge = Math.abs(rx) - 1540;
-    const dyToEdge = Math.abs(ry) - 1540;
-    if (dxToEdge <= dyToEdge) rx = (rx >= 0 ? 1 : -1) * rand(1100, 1520);
-    else ry = (ry >= 0 ? 1 : -1) * rand(1100, 1520);
-  }
-  return { x: rx, y: ry };
 }
 // 四大特色区域障碍物：随机分布 + 按每秒受击次数限频耐久 + 每关补充 + 零分配空间网格加速
 let ARENA_OBSTACLES = [];
@@ -3819,14 +3774,6 @@ function _pointHitsSingleObstacle(ob, x, y, pad = 0) {
     return dx * dx + dy * dy <= rr * rr;
   }
 }
-function pointHitsObstacle(x, y, pad = 0) {
-  if (Math.abs(x) < _OB_BAND - pad || Math.abs(y) < _OB_BAND - pad) return null;
-  let hitOb = null;
-  _forEachObstacleInBox(x - pad - 85, y - pad - 85, x + pad + 85, y + pad + 85, (ob) => {
-    if (_pointHitsSingleObstacle(ob, x, y, pad)) { hitOb = ob; return false; }
-  });
-  return hitOb;
-}
 function resolveCircleObstacles(ent, rad = 16) {
   if (!ent) return false;
   if (Math.abs(ent.x) < _OB_BAND - rad || Math.abs(ent.y) < _OB_BAND - rad) return false;
@@ -3981,15 +3928,6 @@ function getFusionBreakCostInfo(fw) {
   return { cost: Math.round(baseCost * mult), baseCost: Math.round(baseCost), targetLv, ownedGeCnt, mult };
 }
 const getFusionBreakCost = fw => getFusionBreakCostInfo(fw).cost;
-function getFusionArchetype(fw) {
-  const r = (fw && fw.req) || [];
-  const has = id => r.includes(id);
-  if (has('frost_nova_orb') || has('venom_spitter')) return 'frost_venom';
-  if (has('prism_laser') || has('chain_arc') || has('plasma_nova')) return 'beam_arc';
-  if (has('orbit_blade') || has('phantom_chakram') || has('blood_reaver') || has('void_scythe')) return 'blade_saw';
-  if (has('float_turret') || has('seeker_swarm')) return 'swarm';
-  return 'general';
-}
 
 // === 神器分支 V3：10 大差异化机械树 × 24 武器基因 × 真实 Trade-off 质变 × 96 条异构固定组合闭环 ===
 const FUSION_ARCHETYPES = {
@@ -4826,9 +4764,6 @@ function getAggregatedFwFx(fw, statsOverride) {
 
 function getComboArchetype(comboId) {
   return COMBO_ARCHETYPE[comboId] || 'quantum_multicrit';
-}
-function hasFBr(fw, tier, bid) {
-  return !!(fw && fw['br' + tier] === bid);
 }
 function hasFwHook(hookKey) {
   return !!(state.player?.stats?.fwHooks?.[hookKey]?.count > 0);
@@ -6370,9 +6305,6 @@ function toast(msg, color = '#7dd3fc', opts = null) {
   el._rmT = setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.22s'; setTimeout(() => el.remove(), 240); }, ttl);
 }
 
-/* ============================================================================
- * 3. 装备生成器（关卡强相关 + 战力计算 + 自动分解）与属性引擎
- * ============================================================================ */
 let gearUid = 1;
 const RARITY_ORDER = ['common', 'rare', 'epic', 'legendary', 'mythic'];
 
@@ -8488,9 +8420,6 @@ function emitTrigger(hook, ctxData = {}) {
   }
 }
 
-/* ============================================================================
- * 4. 异常状态、伤害计算与武器执行
- * ============================================================================ */
 function fmtCompactDmg(n) {
   if (!Number.isFinite(n) || n <= 0) return '0';
   return fmtNum(n, 1);
@@ -11986,9 +11915,6 @@ function pointToSegDist(px, py, x1, y1, x2, y2) {
   return dist(px, py, x1 + t * (x2 - x1), y1 + t * (y2 - y1));
 }
 
-/* ============================================================================
- * 5. 敌方兵种、指数级难度成长、无尽试炼挑战与 Boss AI
- * ============================================================================ */
 function calcStageGoal(stg) {
   const s = Math.max(1, stg || 1);
   if (s === 1) return 520;
@@ -14644,9 +14570,6 @@ function damagePlayer(rawDmg, attacker = null, hitLabel = null) {
   if (p.hp <= 0) { p.hp = 0; state.lastFatalHit = rec; endGame(); }
 }
 
-/* ============================================================================
- * 6. 弹道、黑洞、拾取物（含自动分解）、粒子与主循环更新
- * ============================================================================ */
 function spawnParticles(x, y, color, count, speed, shape = null) {
   if (state.particles.length > 130) return;
   for (let i = 0; i < count; i++) {
@@ -15361,9 +15284,6 @@ function updateSpawner(dt) {
   }
 }
 
-/* ============================================================================
- * 7. 高清赛博霓虹渲染器（外置美术素材 + 内置程序化几何兜底）
- * ============================================================================ */
 const ART_ENGINE = (() => {
   const ASSET_PATHS = {
     ui_title_hero: '../assets/ui/title_hero.webp',
@@ -18938,24 +18858,29 @@ function render() {
 
   // 13. 战术全息雷达小地图（离屏缓存 + 10Hz 节流重绘 + 单次 drawImage 贴图，彻底消除主画布 clip 11ms 瓶颈）
   const mapSz = W < 560 ? 58 : 90, mx0 = W < 560 ? 8 : 12, my0 = H - mapSz - (W < 560 ? 52 : 82);
+  const _mmDpr = clamp(window.devicePixelRatio || 1, 1, 2);
+  const _mmPad = _mmDpr > 1 ? 2 : 1;
   const _mmNow = performance.now();
   const _mmKillVer = state._killSyncVer || 0;
-  if (!_minimapBufCanvas || _minimapBufCanvas._sz !== mapSz || _minimapBufCanvas._killVer !== _mmKillVer || (_mmNow - _minimapLastDraw >= (_lowP ? 320 : 100))) {
+  if (!_minimapBufCanvas || _minimapBufCanvas._sz !== mapSz || _minimapBufCanvas._dpr !== _mmDpr || _minimapBufCanvas._killVer !== _mmKillVer || (_mmNow - _minimapLastDraw >= (_lowP ? 320 : 100))) {
     _minimapLastDraw = _mmNow;
     if (!_minimapBufCanvas) {
       _minimapBufCanvas = document.createElement('canvas');
       _minimapBufCtx = _minimapBufCanvas.getContext('2d');
     }
-    if (_minimapBufCanvas._sz !== mapSz) {
-      _minimapBufCanvas.width = mapSz; _minimapBufCanvas.height = mapSz; _minimapBufCanvas._sz = mapSz;
+    if (_minimapBufCanvas._sz !== mapSz || _minimapBufCanvas._dpr !== _mmDpr) {
+      _minimapBufCanvas.width = Math.round(mapSz * _mmDpr); _minimapBufCanvas.height = Math.round(mapSz * _mmDpr);
+      _minimapBufCanvas._sz = mapSz; _minimapBufCanvas._dpr = _mmDpr;
     }
     _minimapBufCanvas._killVer = _mmKillVer;
     const mc = _minimapBufCtx;
+    mc.setTransform(_mmDpr, 0, 0, _mmDpr, 0, 0);
     mc.clearRect(0, 0, mapSz, mapSz);
+    const _innerSz = mapSz - _mmPad * 2;
     mc.fillStyle = W < 560 ? 'rgba(5, 11, 24, 0.72)' : 'rgba(5, 11, 24, 0.84)';
-    mc.fillRect(1, 1, mapSz - 2, mapSz - 2);
-    const _mapScale = mapSz / (ARENA_RADIUS * 2);
-    const toMap = v => (v + ARENA_RADIUS) * _mapScale;
+    mc.fillRect(_mmPad, _mmPad, _innerSz, _innerSz);
+    const _mapScale = _innerSz / (ARENA_RADIUS * 2);
+    const toMap = v => _mmPad + (v + ARENA_RADIUS) * _mapScale;
     const _mmBlockedCz = typeof getActiveNeutralBlockedZoneIds === 'function' ? getActiveNeutralBlockedZoneIds() : null;
     for (let zi = 0; zi < ARENA_CORNER_ZONES.length; zi++) {
       const cz = ARENA_CORNER_ZONES[zi];
@@ -18969,22 +18894,22 @@ function render() {
     }
     mc.strokeStyle = 'rgba(125, 211, 252, 0.16)'; mc.lineWidth = 1;
     mc.beginPath();
-    mc.moveTo(mapSz * 0.5, 1); mc.lineTo(mapSz * 0.5, mapSz - 1);
-    mc.moveTo(1, mapSz * 0.5); mc.lineTo(mapSz - 1, mapSz * 0.5);
-    mc.arc(mapSz * 0.5, mapSz * 0.5, mapSz * 0.34, 0, Math.PI * 2);
+    mc.moveTo(mapSz * 0.5, _mmPad); mc.lineTo(mapSz * 0.5, mapSz - _mmPad);
+    mc.moveTo(_mmPad, mapSz * 0.5); mc.lineTo(mapSz - _mmPad, mapSz * 0.5);
+    mc.arc(mapSz * 0.5, mapSz * 0.5, _innerSz * 0.34, 0, Math.PI * 2);
     mc.stroke();
     mc.strokeStyle = 'rgba(148, 210, 255, 0.28)'; mc.lineWidth = 0.8;
     mc.beginPath();
     for (const g of [-1600, 1600]) {
       const mg = toMap(g);
-      mc.moveTo(mg, 1); mc.lineTo(mg, mapSz - 1);
-      mc.moveTo(1, mg); mc.lineTo(mapSz - 1, mg);
+      mc.moveTo(mg, _mmPad); mc.lineTo(mg, mapSz - _mmPad);
+      mc.moveTo(_mmPad, mg); mc.lineTo(mapSz - _mmPad, mg);
     }
     mc.stroke();
     const sweepA = (state.time * 1.6) % (Math.PI * 2);
     mc.fillStyle = 'rgba(125, 211, 252, 0.10)';
     mc.beginPath(); mc.moveTo(mapSz * 0.5, mapSz * 0.5);
-    mc.arc(mapSz * 0.5, mapSz * 0.5, mapSz * 0.48, sweepA, sweepA + 0.55); mc.closePath(); mc.fill();
+    mc.arc(mapSz * 0.5, mapSz * 0.5, _innerSz * 0.48, sweepA, sweepA + 0.55); mc.closePath(); mc.fill();
     // 障碍物不绘制在小地图上，避免遮挡 Boss 与四角中立 Boss 信息（已移除离屏重绘开销）
     const _elList = state.enemies;
     mc.fillStyle = 'rgba(255,82,119,0.68)';
@@ -18992,8 +18917,8 @@ function render() {
     for (let i = 0, n = _elList.length; i < n; i++) {
       const e = _elList[i];
       if (e.dead || e.hp <= 0 || e.isBoss || e.isElite || e.isNeutralZoneBoss) continue;
-      const ex = clamp((e.x + ARENA_RADIUS) * _mapScale, 2, mapSz - 3);
-      const ey = clamp((e.y + ARENA_RADIUS) * _mapScale, 2, mapSz - 3);
+      const ex = clamp(toMap(e.x), _mmPad + 1, mapSz - _mmPad - 2);
+      const ey = clamp(toMap(e.y), _mmPad + 1, mapSz - _mmPad - 2);
       mc.rect(ex - 0.85, ey - 0.85, 1.7, 1.7);
     }
     mc.fill();
@@ -19002,8 +18927,8 @@ function render() {
     for (let i = 0, n = _elList.length; i < n; i++) {
       const e = _elList[i];
       if (e.dead || e.hp <= 0 || !e.isElite || e.isBoss || e.isNeutralZoneBoss) continue;
-      const ex = clamp((e.x + ARENA_RADIUS) * _mapScale, 2, mapSz - 4);
-      const ey = clamp((e.y + ARENA_RADIUS) * _mapScale, 2, mapSz - 4);
+      const ex = clamp(toMap(e.x), _mmPad + 2, mapSz - _mmPad - 2);
+      const ey = clamp(toMap(e.y), _mmPad + 2, mapSz - _mmPad - 2);
       mc.rect(ex - 1.5, ey - 1.5, 3, 3);
     }
     mc.fill();
@@ -19011,12 +18936,12 @@ function render() {
       const _pt = state.lastPerimeterTide;
       const _pulse = 4 + 3 * Math.sin(state.time * 8);
       mc.strokeStyle = '#ff5c8a'; mc.lineWidth = 1.6;
-      mc.beginPath(); mc.arc(clamp(toMap(_pt.x), 3, mapSz - 3), clamp(toMap(_pt.y), 3, mapSz - 3), _pulse, 0, Math.PI * 2); mc.stroke();
+      mc.beginPath(); mc.arc(clamp(toMap(_pt.x), _mmPad + 2, mapSz - _mmPad - 2), clamp(toMap(_pt.y), _mmPad + 2, mapSz - _mmPad - 2), _pulse, 0, Math.PI * 2); mc.stroke();
     }
     for (let i = 0, n = _elList.length; i < n; i++) {
       const nb = _elList[i];
       if (nb.dead || !nb.isNeutralZoneBoss) continue;
-      const nx = clamp(toMap(nb.x), 4, mapSz - 4), ny = clamp(toMap(nb.y), 4, mapSz - 4);
+      const nx = clamp(toMap(nb.x), _mmPad + 3, mapSz - _mmPad - 3), ny = clamp(toMap(nb.y), _mmPad + 3, mapSz - _mmPad - 3);
       mc.fillStyle = nb.isNeutral ? '#6ef3c5' : '#ff9f1c';
       mc.beginPath(); mc.moveTo(nx, ny - 3.5); mc.lineTo(nx + 3.5, ny); mc.lineTo(nx, ny + 3.5); mc.lineTo(nx - 3.5, ny); mc.closePath(); mc.fill();
       if (nb.weaponTag) {
@@ -19028,17 +18953,17 @@ function render() {
     if (state.activeBoss && !state.activeBoss.dead && state.activeBoss.hp > 0) {
       const b = state.activeBoss;
       mc.fillStyle = '#ff6b98';
-      mc.fillRect(clamp((b.x + ARENA_RADIUS) * _mapScale, 3, mapSz - 5) - 2.5, clamp((b.y + ARENA_RADIUS) * _mapScale, 3, mapSz - 5) - 2.5, 5, 5);
+      mc.fillRect(clamp(toMap(b.x), _mmPad + 3, mapSz - _mmPad - 3) - 2.5, clamp(toMap(b.y), _mmPad + 3, mapSz - _mmPad - 3) - 2.5, 5, 5);
     }
-    const pxm = clamp(toMap(p.x), 4, mapSz - 4), pym = clamp(toMap(p.y), 4, mapSz - 4);
+    const pxm = clamp(toMap(p.x), _mmPad + 3, mapSz - _mmPad - 3), pym = clamp(toMap(p.y), _mmPad + 3, mapSz - _mmPad - 3);
     mc.fillStyle = '#7dd3fc';
     mc.beginPath(); mc.arc(pxm, pym, 3.0, 0, Math.PI * 2); mc.fill();
     mc.strokeStyle = '#ffffff'; mc.lineWidth = 1.2;
     mc.beginPath(); mc.moveTo(pxm, pym); mc.lineTo(pxm + Math.cos(p.facing) * 6.5, pym + Math.sin(p.facing) * 6.5); mc.stroke();
     mc.strokeStyle = 'rgba(125, 211, 252, 0.52)'; mc.lineWidth = 1.5;
-    mc.strokeRect(0.75, 0.75, mapSz - 1.5, mapSz - 1.5);
+    mc.strokeRect(_mmPad * 0.5, _mmPad * 0.5, mapSz - _mmPad, mapSz - _mmPad);
   }
-  ctx.drawImage(_minimapBufCanvas, mx0, my0);
+  ctx.drawImage(_minimapBufCanvas, mx0, my0, mapSz, mapSz);
 
   if (state.input.joy.active) {
     const j = state.input.joy;
@@ -19102,9 +19027,6 @@ function drawOffscreenIndicators(zoom) {
   }
 }
 
-/* ============================================================================
- * 8. 玩家移动、冲刺、主循环与 HUD
- * ============================================================================ */
 function triggerDash() {
   const p = state.player;
   if (!p || state.mode !== 'play' || p.dashTimer > 0 || (p.dashHardCd || 0) > 0) return;
@@ -20239,9 +20161,6 @@ function gameLoop(ts) {
   }
 }
 
-/* ============================================================================
- * 9. UI 弹窗：开局选难度&武器 / 升级 / 战力装备对比 / 黑市 / 累加诅咒 / 暂停设置
- * ============================================================================ */
 function rollStartWeapons() {
   const all = Object.keys(GAME_DATA.WEAPONS);
   const banW = new Set(state.settings?.bannedWeapons || []);
@@ -20306,9 +20225,6 @@ function initStartScreen() {
 
 
 
-/* ============================================================================
- * UI 简略/详数管理器 (UiDetailManager)
- * ============================================================================ */
 const UiDetailManager = {
   _bound: false,
   isCompact() { return (state.settings?.uiDetailMode || 'compact') !== 'detail'; },
@@ -20344,9 +20260,6 @@ const UiDetailManager = {
   }
 };
 
-/* ============================================================================
- * 交互式 5 步新手教程 (OnboardingGuide, 兼容 N1Guide 别名)
- * ============================================================================ */
 const TUT_STATE_KEY = 'io_v3_tutorial_state';
 const N1_GUIDE_KEY = 'io_v3_n1_guide_done';
 const OnboardingGuide = {
@@ -20535,9 +20448,6 @@ const OnboardingGuide = {
 };
 const N1Guide = OnboardingGuide;
 
-/* ============================================================================
- * 3 秒高清 Canvas 武器 & 融合神器效果预览引擎 (WeaponPreviewEngine)
- * ============================================================================ */
 const WeaponPreviewEngine = {
   _slots: new Set(),
   _rafId: 0,
@@ -25848,9 +25758,6 @@ function endGame(isVictory = false) {
   }
 }
 
-/* ============================================================================
- * 10. 输入绑定 (PC 键鼠 + 手机触控虚拟摇杆 + 按钮事件)
- * ============================================================================ */
 window.addEventListener('keydown', e => {
   if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
   state.input.keys[e.code] = true;

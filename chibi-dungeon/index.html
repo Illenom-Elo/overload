@@ -530,19 +530,27 @@
     display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 3px;
     box-shadow: 0 3px 0 #140f24; transition: transform 0.1s;
   }
-  .dd-skill-btn:hover:not(:disabled) { transform: translateY(-1px); background: #fffdf7; }
+  .dd-skill-btn:hover:not(:disabled):not(.on-cd) { transform: translateY(-1px); background: #fffdf7; }
   .dd-skill-btn.selected {
     background: linear-gradient(180deg, #ff85a1 0%, #e03a62 100%); color: #fff;
     border-color: var(--gold-hi); box-shadow: 0 0 14px rgba(255,227,128,0.75);
   }
   .dd-skill-btn:disabled { opacity: 0.35; cursor: not-allowed; filter: grayscale(0.8); }
-  .dd-skill-btn.is-unusable.on-cd { opacity: 1 !important; filter: none !important; }
-  .dd-skill-btn.is-unusable.on-cd > :not(.sk-cd-badge) { opacity: 0.44; filter: grayscale(0.65); }
+  .dd-skill-btn.is-unusable.on-cd {
+    opacity: 1 !important; filter: none !important; overflow: hidden;
+    background: linear-gradient(180deg, #272235 0%, #171324 100%); border-color: #475569;
+  }
+  .dd-skill-btn.on-cd::after {
+    content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: rgba(9, 7, 18, 0.72); border-radius: inherit;
+  }
+  .dd-skill-btn.is-unusable.on-cd > :not(.sk-cd-badge) { opacity: 0.34; filter: grayscale(0.85) brightness(0.65); }
   .sk-cd-badge {
-    position: absolute; top: 2px; right: 2px; z-index: 3; pointer-events: none;
-    font-size: 10.5px; line-height: 1.15; font-weight: 900; padding: 1px 5px; border-radius: 6px;
-    background: linear-gradient(180deg, #ef4444, #b91c1c); color: #fff; border: 1px solid #fecaca;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.65);
+    position: absolute; top: 2px; right: 2px; z-index: 4; pointer-events: none;
+    font-size: 11px; line-height: 1.15; font-weight: 900; padding: 2px 6px; border-radius: 6px;
+    min-width: 24px; text-align: center; font-variant-numeric: tabular-nums;
+    background: linear-gradient(180deg, #dc2626, #991b1b); color: #fff; border: 1.5px solid #fee2e2;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.9); box-shadow: 0 2px 8px rgba(0,0,0,0.85);
   }
   .sk-cd-badge.is-rank { background: #4c3a7a; border-color: #c4b5fd; color: #f3e8ff; font-size: 9.5px; }
   .sk-ico { font-size: 18px; line-height: 1; }
@@ -602,7 +610,8 @@
     border: 2.5px solid #140f24; border-radius: 12px; overflow: hidden;
     display: flex; align-items: center; justify-content: center; min-height: 92px; contain: layout style;
   }
-  #dungeonMapSvg { width: 100%; height: 100%; }
+  #dungeonMapSvg { width: 100%; height: 100%; touch-action: none; user-select: none; cursor: grab; }
+  #dungeonMapSvg.is-dragging, #fullMapSvg.is-dragging { cursor: grabbing; shape-rendering: optimizeSpeed; }
   .map-controls-row { display: flex; gap: 5px; margin-top: 5px; flex-shrink: 0; }
   .map-controls-row .q-btn { flex: 1; padding: 6px 5px; font-size: 11.5px; }
 
@@ -5152,7 +5161,7 @@
               if (!d) return '';
               const isGood = LOWER_IS_BETTER[k] ? d < 0 : d > 0;
               const col = isGood ? '#7ef5b8' : '#ff8a8a';
-              const arrow = d > 0 ? '▲+' + d : '▼-' + Math.abs(d);
+              const arrow = (isGood ? '▲' : '▼') + (d > 0 ? '+' + d : '-' + Math.abs(d));
               return `<span style="color:${col}">${STAT_ZH[k] || k}${arrow}</span>`;
             }).filter(Boolean);
             return (diffs.length ? `<div style="font-size:10px;color:#c2b8e0;">对比已穿(${DD_SLOT_BY_ID[cmpSlot]?.zh})：${diffs.join(' · ')}${setHint}</div>` : `<div style="font-size:10px;color:#9d94bd;">对比已穿：属性持平${setHint}</div>`);
@@ -5259,13 +5268,11 @@
     const fl = G.exp.floor || 1, tot = G.exp.totalFloors || 3;
     document.getElementById('fullMapTitle').textContent = isEn() ? `🗺️ ${DD_REGION_BY_ID[G.exp.regionId].en_name || DD_REGION_BY_ID[G.exp.regionId].zh_name} · Floor ${fl}/${tot} Map (${map.rooms.filter(r=>r.visited).length}/${map.rooms.length} Rooms)` : `🗺️ ${DD_REGION_BY_ID[G.exp.regionId].zh_name} · 第 ${fl}/${tot} 层深渊大地图（已探 ${map.rooms.filter(r=>r.visited).length}/${map.rooms.length} 房间）`;
     const svg = document.getElementById('fullMapSvg');
-    svg.innerHTML = buildDungeonSvgMarkup(map, 540, 270, true);
-    svg.querySelectorAll('[data-map-room]').forEach(g => {
-      g.onclick = () => {
-        document.getElementById('fullMapModal').classList.add('hidden');
-        enterCorridorTo(Number(g.getAttribute('data-map-room')));
-      };
-    });
+    bindDungeonMapDrag(svg, 540, 270, true, (rid) => { document.getElementById('fullMapModal').classList.add('hidden'); enterCorridorTo(rid); });
+    const pan = svg._pan || { x: 0, y: 0 };
+    svg.setAttribute('viewBox', `${Math.round(pan.x)} ${Math.round(pan.y)} 540 270`);
+    svg.innerHTML = buildDungeonSvgMarkup(map, 540, 270, true, null);
+    svg.querySelectorAll('[data-map-room]').forEach(g => { g.onclick = () => { if (svg._suppressClick) return; document.getElementById('fullMapModal').classList.add('hidden'); enterCorridorTo(Number(g.getAttribute('data-map-room'))); }; });
   }
 
 
@@ -9177,7 +9184,7 @@
       const ico = (sk.element && SKILL_ELEMENT_ICON[sk.element]) || (isSup ? '🛡️' : '⚔️');
       const dmgStr = (sk.dmgMax > 0) ? `${sk.dmgMin}-${sk.dmgMax}` : (isSup ? '辅助' : '控制');
       const cdBadge = cd > 0
-        ? `<span class="sk-cd-badge" data-cd="${cd}" title="${isEn() ? `Cooldown: ${cd}T left` : `冷却中：剩余 ${cd} 回合`}">${isEn() ? `${cd}T` : `${cd}回合`}</span>`
+        ? `<span class="sk-cd-badge" data-cd="${cd}" aria-label="${isEn() ? `Cooldown ${cd} turns left` : `冷却剩余 ${cd} 回合`}" title="${isEn() ? `Cooldown: ${cd}T left` : `冷却中：剩余 ${cd} 回合`}">⏳${isEn() ? `${cd}T` : `${cd}回合`}</span>`
         : ((canAct && !inRank) ? `<span class="sk-cd-badge is-rank">${isEn() ? 'Rank' : '站位'}</span>` : (sk.cooldown ? `<span style="position:absolute;top:2px;right:3px;font-size:8.5px;background:#3a2f63;color:#c9bdf2;padding:0 3px;border-radius:4px;">${sk.cooldown}T</span>` : ''));
       const isSel = cd <= 0 && (selectedSkillId === sk.id || armedAoeSkillId === sk.id);
       return `<button class="dd-skill-btn ${isSel ? 'selected' : ''} ${usable ? '' : 'is-unusable'} ${cd > 0 ? 'on-cd' : ''}" style="position:relative" data-sk="${sk.id}" data-usable="${usable ? '1' : '0'}" data-cd="${cd}">
@@ -9285,65 +9292,77 @@
     logEl.scrollTop = logEl.scrollHeight;
   }
 
-  function buildDungeonSvgMarkup(map, W, H, large) {
-    const padX = large ? 48 : 30, padY = large ? 44 : 26;
-    const stepX = (W - padX * 2) / 5;
-    const stepY = (H - padY * 2) / 2;
-    const xy = r => ({ x: padX + r.gx * stepX, y: padY + r.gy * stepY });
-    const nodeR = large ? 22 : 12;
-    const tileR = large ? 6 : 3.5;
+  function buildDungeonSvgMarkup(map, W, H, large, opts) {
+    const padX = large ? 48 : 30, padY = large ? 44 : 26, stepX = (W - padX * 2) / 5, stepY = (H - padY * 2) / 2;
+    const xy = r => ({ x: padX + r.gx * stepX, y: padY + r.gy * stepY }), nodeR = large ? 22 : 12, tileR = large ? 6 : 3.5;
+    const drag = !!(opts && opts.dragging), vx = drag ? opts.vx : 0, vy = drag ? opts.vy : 0, vw = drag ? opts.vw : W, vh = drag ? opts.vh : H;
+    const inView = (x, y, m) => !drag || (x >= vx - m && x <= vx + vw + m && y >= vy - m && y <= vy + vh + m);
     let out = '';
     map.corridors.forEach(c => {
       const a = xy(map.rooms[c.from]), b = xy(map.rooms[c.to]);
+      if (drag && (Math.max(a.x, b.x) < vx - nodeR || Math.min(a.x, b.x) > vx + vw + nodeR || Math.max(a.y, b.y) < vy - nodeR || Math.min(a.y, b.y) > vy + vh + nodeR)) return;
       out += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#6c5ea8" stroke-width="${large ? 4 : 2.5}" />`;
+      if (drag) return;
       c.tiles.forEach((t, idx) => {
-        const f = (idx + 1) / (c.tiles.length + 1), tx = a.x + (b.x - a.x) * f, ty = a.y + (b.y - a.y) * f;
-        const here = !map.inRoom && map.corridorId === c.id && map.tileIdx === idx;
+        const f = (idx + 1) / (c.tiles.length + 1), tx = a.x + (b.x - a.x) * f, ty = a.y + (b.y - a.y) * f, here = !map.inRoom && map.corridorId === c.id && map.tileIdx === idx;
         let fill = t.visited ? '#7566b8' : '#28204a', stroke = '#9d8ee0';
-        if (!t.resolved && (t.scouted || t.visited)) {
-          if (t.type === 'battle') fill = '#e03a62';
-          else if (t.type === 'curio') fill = '#9c6ade';
-          else if (t.type === 'trap') fill = '#f0a524';
-          else if (t.type === 'obstacle') fill = '#756f85';
-        }
+        if (!t.resolved && (t.scouted || t.visited)) { if (t.type === 'battle') fill = '#e03a62'; else if (t.type === 'curio') fill = '#9c6ade'; else if (t.type === 'trap') fill = '#f0a524'; else if (t.type === 'obstacle') fill = '#756f85'; }
         if (here) { fill = '#ffe380'; stroke = '#fff'; }
         out += `<rect x="${tx - tileR}" y="${ty - tileR}" width="${tileR*2}" height="${tileR*2}" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="${here ? 2 : 1}" />`;
       });
     });
     const adj = map.inRoom ? getAdjacentLinks(map, map.roomId).map(l => l.targetRoomId) : [];
     map.rooms.forEach(r => {
-      const p = xy(r), here = map.inRoom && map.roomId === r.id, canGo = !combat && map.inRoom && adj.includes(r.id);
-      const fill = here ? '#e03a62' : (r.visited ? '#483b80' : '#211a3d');
-      const stroke = here ? '#ffe380' : (canGo ? '#52e09d' : (r.type === 'boss' || r.type === 'stairs' ? '#ff7090' : '#8574c9'));
-      out += `<g data-map-room="${r.id}" style="cursor:${canGo ? 'pointer' : 'default'}">
-        <rect x="${p.x - nodeR}" y="${p.y - nodeR}" width="${nodeR*2}" height="${nodeR*2}" rx="${large ? 8 : 5}" fill="${fill}" stroke="${stroke}" stroke-width="${here || canGo ? 2.6 : 1.5}" />
-        <text x="${p.x}" y="${p.y + (large ? 6 : 4)}" text-anchor="middle" font-size="${large ? 17 : 10}">${r.icon}</text>
-        ${large ? `<text x="${p.x}" y="${p.y + nodeR + 13}" text-anchor="middle" font-size="10" fill="#dcd4f5">${r.zh}</text>` : ''}
-      </g>`;
+      const p = xy(r); if (!inView(p.x, p.y, nodeR * 1.5)) return;
+      const here = map.inRoom && map.roomId === r.id, canGo = !combat && map.inRoom && adj.includes(r.id);
+      const fill = here ? '#e03a62' : (r.visited ? '#483b80' : '#211a3d'), stroke = here ? '#ffe380' : (canGo ? '#52e09d' : (r.type === 'boss' || r.type === 'stairs' ? '#ff7090' : '#8574c9'));
+      out += `<g data-map-room="${r.id}" style="cursor:${canGo ? 'pointer' : 'default'}"><rect x="${p.x - nodeR}" y="${p.y - nodeR}" width="${nodeR*2}" height="${nodeR*2}" rx="${large ? 8 : 5}" fill="${fill}" stroke="${stroke}" stroke-width="${here || canGo ? 2.6 : 1.5}" />${drag ? '' : `<text x="${p.x}" y="${p.y + (large ? 6 : 4)}" text-anchor="middle" font-size="${large ? 17 : 10}">${r.icon}</text>${large ? `<text x="${p.x}" y="${p.y + nodeR + 13}" text-anchor="middle" font-size="10" fill="#dcd4f5">${r.zh}</text>` : ''}`}</g>`;
     });
     return out;
   }
 
+  function bindDungeonMapDrag(svg, baseW, baseH, large, onRoomPick) {
+    if (!svg || svg._dragBound) return;
+    svg._dragBound = true; svg._pan = svg._pan || { x: 0, y: 0 };
+    let active = false, moved = false, sx = 0, sy = 0, px0 = 0, py0 = 0, rafId = 0;
+    const clamp = (v, lim) => Math.max(-lim, Math.min(lim, v));
+    const paint = (dragging) => {
+      if (!G.exp || !G.exp.map) return;
+      const vx = Math.round(svg._pan.x), vy = Math.round(svg._pan.y);
+      svg.setAttribute('viewBox', `${vx} ${vy} ${baseW} ${baseH}`);
+      svg.innerHTML = buildDungeonSvgMarkup(G.exp.map, baseW, baseH, large, dragging ? { dragging: true, vx, vy, vw: baseW, vh: baseH } : null);
+      if (!dragging) svg.querySelectorAll('[data-map-room]').forEach(g => { g.onclick = () => { if (!svg._suppressClick) onRoomPick(Number(g.getAttribute('data-map-room'))); }; });
+    };
+    svg.addEventListener('pointerdown', (e) => { if (e.button && e.button !== 0) return; active = true; moved = false; sx = e.clientX; sy = e.clientY; px0 = svg._pan.x; py0 = svg._pan.y; });
+    svg.addEventListener('pointermove', (e) => {
+      if (!active) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (!moved && Math.hypot(dx, dy) < 4) return;
+      moved = true; svg.classList.add('is-dragging');
+      const rect = svg.getBoundingClientRect(), scaleX = baseW / Math.max(1, rect.width), scaleY = baseH / Math.max(1, rect.height);
+      svg._pan = { x: clamp(px0 - dx * scaleX, baseW * 0.45), y: clamp(py0 - dy * scaleY, baseH * 0.45) };
+      if (!rafId) rafId = requestAnimationFrame(() => { rafId = 0; paint(true); });
+    });
+    const endDrag = () => { if (!active) return; active = false; if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } if (!moved) return; svg.classList.remove('is-dragging'); svg._suppressClick = true; paint(false); setTimeout(() => { svg._suppressClick = false; }, 0); };
+    svg.addEventListener('pointerup', endDrag); svg.addEventListener('pointercancel', endDrag);
+    svg.addEventListener('dblclick', () => { svg._pan = { x: 0, y: 0 }; paint(false); });
+  }
+
   function renderDungeonGridMap() {
-    const svg = document.getElementById('dungeonMapSvg'), fsvg = document.getElementById('fullMapSvg'), fm = document.getElementById('fullMapModal');
-    const exp = G.exp;
+    const svg = document.getElementById('dungeonMapSvg'), fsvg = document.getElementById('fullMapSvg'), fm = document.getElementById('fullMapModal'), exp = G.exp;
     if (!exp || !exp.map) { if (svg) { svg.innerHTML = ''; delete svg.dataset.mapKey; } if (fsvg) fsvg.innerHTML = ''; ['corridorTrackBar','mapLocationLabel','mapProgressLabel'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = ''; }); return; }
-    const map = exp.map;
-    const fl = exp.floor || 1, tot = exp.totalFloors || 3;
-    const inBossFight = combat && combat.status === 'ongoing' && combat._encType === 'boss';
-    document.getElementById('mapLocationLabel').textContent = inBossFight
-      ? `F${fl}/${tot} · 👑 首领决战`
-      : (map.inRoom ? `F${fl}/${tot} · ${roomLabel(map.rooms[map.roomId])}` : `F${fl}/${tot} · 走廊 ${map.tileIdx + 1}/4`);
-    updateTorchVignette(exp.torch);
-    document.getElementById('mapProgressLabel').textContent = `${map.rooms.filter(r => r.visited).length}/${map.rooms.length}`;
-    svg.setAttribute('viewBox', '0 0 360 150'); svg.dataset.mapKey = `${exp.regionId || ''}:${fl}:${map.inRoom ? 'r' + map.roomId : 'c' + map.corridorId + ':' + map.tileIdx}`;
-    svg.innerHTML = buildDungeonSvgMarkup(map, 360, 150, false);
-    svg.querySelectorAll('[data-map-room]').forEach(g => { g.onclick = () => enterCorridorTo(Number(g.getAttribute('data-map-room'))); });
+    const map = exp.map, fl = exp.floor || 1, tot = exp.totalFloors || 3, inBossFight = combat && combat.status === 'ongoing' && combat._encType === 'boss';
+    document.getElementById('mapLocationLabel').textContent = inBossFight ? `F${fl}/${tot} · 👑 首领决战` : (map.inRoom ? `F${fl}/${tot} · ${roomLabel(map.rooms[map.roomId])}` : `F${fl}/${tot} · 走廊 ${map.tileIdx + 1}/4`);
+    updateTorchVignette(exp.torch); document.getElementById('mapProgressLabel').textContent = `${map.rooms.filter(r => r.visited).length}/${map.rooms.length}`;
+    bindDungeonMapDrag(svg, 360, 150, false, (rid) => enterCorridorTo(rid));
+    const pan = svg._pan || { x: 0, y: 0 };
+    svg.setAttribute('viewBox', `${Math.round(pan.x)} ${Math.round(pan.y)} 360 150`);
+    svg.dataset.mapKey = `${exp.regionId || ''}:${fl}:${map.inRoom ? 'r' + map.roomId : 'c' + map.corridorId + ':' + map.tileIdx}`;
+    svg.innerHTML = buildDungeonSvgMarkup(map, 360, 150, false, null);
+    svg.querySelectorAll('[data-map-room]').forEach(g => { g.onclick = () => { if (!svg._suppressClick) enterCorridorTo(Number(g.getAttribute('data-map-room'))); }; });
     if (fm && !fm.classList.contains('hidden')) renderFullMapModal(); else if (fsvg) fsvg.innerHTML = '';
     const inB = Boolean(combat || animBusy || window._pendingCombatStart);
-    document.getElementById('btnWalkBack').disabled = inB;
-    document.getElementById('btnWalkFwd').disabled = inB;
-    document.getElementById('btnInteractTile').disabled = inB;
+    document.getElementById('btnWalkBack').disabled = inB; document.getElementById('btnWalkFwd').disabled = inB; document.getElementById('btnInteractTile').disabled = inB;
   }
 
   // ===== WIRING =====

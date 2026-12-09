@@ -315,11 +315,16 @@
       '.dd-bounty-strip{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px;padding:8px 10px;border-radius:10px;background:rgba(20,16,28,0.92);border:1px solid rgba(255,204,102,0.32);box-sizing:border-box;max-width:100%;overflow:hidden;}',
       '.dd-bounty-head{width:100%;font-size:12px;font-weight:800;color:#ffe08a;display:flex;justify-content:space-between;align-items:center;gap:8px;}',
       '.dd-bounty-btn{flex:1 1 150px;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(36,28,48,0.95);color:#f3ecdc;text-align:left;cursor:pointer;font-size:11px;line-height:1.35;transition:border-color .15s,background .15s;}',
-      '.dd-bounty-btn.is-active{border-color:#ffca57;background:rgba(72,48,22,0.95);box-shadow:0 0 0 1px rgba(255,202,87,0.5);}',
-      '.dd-bounty-btn.is-done{border-color:rgba(74,222,128,0.45);background:rgba(20,44,32,0.85);opacity:.78;cursor:default;}',
+      '@keyframes ddBountyPulse{0%,100%{box-shadow:0 0 0 1px rgba(255,202,87,0.55),0 0 10px rgba(255,202,87,0.28);}50%{box-shadow:0 0 0 2.5px rgba(255,224,115,0.95),0 0 16px rgba(255,202,87,0.62);}}',
+      '.dd-bounty-btn.is-active{border-color:#ffd866;background:rgba(78,50,18,0.96);animation:ddBountyPulse 1.6s ease-in-out infinite;}',
+      '.dd-bounty-btn.is-done{position:relative;border-color:rgba(148,163,184,0.35);background:rgba(24,26,34,0.84);color:#b6bac6;filter:grayscale(0.72) saturate(0.45);opacity:.62;cursor:default;}',
+      '.dd-bounty-btn.is-done .dd-bounty-badge{color:#a7f3d0;background:rgba(20,56,42,0.75);padding:1px 6px;border-radius:999px;border:1px solid rgba(110,231,183,0.4);}',
       '.dd-bounty-btn:focus-visible{outline:2px solid #fde047;outline-offset:2px;}',
       '.dd-bounty-top{display:flex;justify-content:space-between;align-items:center;gap:6px;}',
       '.dd-bounty-badge{font-size:10px;font-weight:800;opacity:.9;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;}',
+      '.dd-bounty-tracker{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;background:rgba(92,58,18,0.82);border:1px solid rgba(255,202,87,0.65);color:#fff2cc;font-size:11px;font-weight:700;box-sizing:border-box;}',
+      '.dd-bounty-untrack{flex-shrink:0;padding:2px 8px;min-height:26px;border-radius:6px;border:1px solid rgba(255,202,87,0.55);background:rgba(28,20,38,0.92);color:#ffe08a;font-size:11px;font-weight:700;cursor:pointer;}',
+      '.dd-bounty-untrack:hover,.dd-bounty-untrack:focus-visible{border-color:#fde047;background:rgba(56,38,72,0.96);outline:none;}',
       '@media(max-width:640px){.dd-resonance-pill{font-size:10px!important;padding:2px 6px!important;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}}.dd-resonance-pill{flex-shrink:0;display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:2px 9px;border-radius:999px;background:rgba(32,20,46,0.94);border:1px solid rgba(180,120,255,0.45);color:#e6ccff;font-size:11px;font-weight:800;margin-left:6px;}',
       '.dd-resonance-pill.is-hot{border-color:#ffbe4f;color:#ffe699;background:rgba(70,38,14,0.95);}',
       '.dd-resonance-pill.is-burst{border-color:#fff2a6;color:#fff8d6;background:rgba(130,72,18,0.98);transform:scale(1.08);transition:transform .22s ease;}'
@@ -351,32 +356,56 @@
       const doneArr = (G.weeklyBountyDone && Array.isArray(G.weeklyBountyDone[wk])) ? G.weeklyBountyDone[wk] : [];
       const doneTotal = Number(G.bountiesCompletedTotal) || 0;
       const isEn = detectIsEnglish();
-      const sig = `${wk}|${G.saveId || 'local'}|${curId || ''}|${doneArr.join(',')}|${doneTotal}|${isEn ? 'en' : 'zh'}`;
+      const activeBounty = (curId && !doneArr.includes(curId)) ? list.find(b => b.id === curId) : null;
+      const isTracked = !!(activeBounty && G.bountyTracked !== false);
+      const sig = `${wk}|${G.saveId || 'local'}|${curId || ''}|${isTracked ? 1 : 0}|${doneArr.join(',')}|${doneTotal}|${isEn ? 'en' : 'zh'}`;
       if (strip.dataset && strip.dataset.bountySig === sig) return;
       if (strip.dataset) strip.dataset.bountySig = sig;
       const totalTag = doneTotal > 0 ? ` · 🏆${doneTotal}` : '';
-      strip.innerHTML = `<div class="dd-bounty-head"><span>📜 ${isEn ? 'Weekly Abyssal Bounty (Optional Risk-Reward)' : '每周深渊悬赏契约（可选高风险高回报）'} · W${wk}${totalTag}</span><span>${curId ? (isEn ? '✓ Active' : '✓ 已接取') : (isEn ? '○ None' : '○ 未接取')}</span></div>` +
+      const statusTxt = !curId ? (isEn ? '○ None' : '○ 未接取') : (isTracked ? (isEn ? '✓ Tracking' : '✓ 追踪中') : (isEn ? '✓ Active (Untracked)' : '✓ 已接取（未追踪）'));
+      const trackerHtml = isTracked ? (() => {
+        const t = formatBountyCardTexts(activeBounty, isEn, true);
+        return `<div id="ddBountyTracker" class="dd-bounty-tracker" role="status"><span>📌 ${isEn ? 'Tracking' : '追踪中'}：<b>${t.title}</b> · ${t.reward}</span><button type="button" id="btnUntrackBounty" class="dd-bounty-untrack" data-untrack-bounty="1" aria-label="${isEn ? 'Cancel quest tracking' : '取消任务追踪'}">${isEn ? '✕ Untrack' : '✕ 取消追踪'}</button></div>`;
+      })() : '';
+      const saveBountyState = (nextId, tracked) => {
+        if (root.G) {
+          root.G.activeBountyId = nextId;
+          root.G.bountyTracked = tracked;
+          if (typeof root.persist === 'function') { try { root.persist(); } catch (_) {} }
+        } else {
+          try {
+            const saved = readFallbackSave() || {};
+            saved.activeBountyId = nextId;
+            saved.bountyTracked = tracked;
+            localStorage.setItem(SAVE_KEY, JSON.stringify(saved));
+          } catch (_) {}
+        }
+      };
+      strip.innerHTML = `<div class="dd-bounty-head"><span>📜 ${isEn ? 'Weekly Abyssal Bounty (Optional Risk-Reward)' : '每周深渊悬赏契约（可选高风险高回报）'} · W${wk}${totalTag}</span><span>${statusTxt}</span></div>${trackerHtml}` +
         list.map(b => {
           const done = doneArr.includes(b.id);
           const active = !done && curId === b.id;
           const txt = formatBountyCardTexts(b, isEn, active);
-          const badgeTxt = done ? (isEn ? '✅ Claimed' : '✅ 已领') : txt.badge;
+          const badgeTxt = done ? (isEn ? '✔ Claimed' : '✔ 已领取') : txt.badge;
           return `<button type="button" class="dd-bounty-btn${active ? ' is-active' : ''}${done ? ' is-done' : ''}" data-bounty-id="${b.id}" aria-pressed="${active ? 'true' : 'false'}"${done ? ' disabled' : ''}><div class="dd-bounty-top"><b>${txt.title}</b><span class="dd-bounty-badge">${badgeTxt}</span></div><div style="opacity:.86;">${txt.risk}</div><div style="color:#ffd97d;">${txt.reward}</div></button>`;
         }).join('');
+      const untrackBtn = strip.querySelector('[data-untrack-bounty]');
+      if (untrackBtn) {
+        untrackBtn.onclick = (ev) => {
+          if (ev && ev.stopPropagation) ev.stopPropagation();
+          saveBountyState(curId, false);
+          syncBountyStrip();
+        };
+      }
       strip.querySelectorAll('[data-bounty-id]').forEach(btn => {
         btn.onclick = () => {
           if (btn.disabled) return;
           const bid = btn.getAttribute('data-bounty-id');
-          const nextId = (G.activeBountyId === bid) ? null : bid;
-          if (root.G) {
-            root.G.activeBountyId = nextId;
-            if (typeof root.persist === 'function') { try { root.persist(); } catch (_) {} }
+          if (G.activeBountyId === bid) {
+            if (G.bountyTracked === false) saveBountyState(bid, true);
+            else saveBountyState(null, false);
           } else {
-            try {
-              const saved = readFallbackSave() || {};
-              saved.activeBountyId = nextId;
-              localStorage.setItem(SAVE_KEY, JSON.stringify(saved));
-            } catch (_) {}
+            saveBountyState(bid, true);
           }
           syncBountyStrip();
         };
