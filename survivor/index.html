@@ -18858,24 +18858,29 @@ function render() {
 
   // 13. 战术全息雷达小地图（离屏缓存 + 10Hz 节流重绘 + 单次 drawImage 贴图，彻底消除主画布 clip 11ms 瓶颈）
   const mapSz = W < 560 ? 58 : 90, mx0 = W < 560 ? 8 : 12, my0 = H - mapSz - (W < 560 ? 52 : 82);
+  const _mmDpr = clamp(window.devicePixelRatio || 1, 1, 2);
+  const _mmPad = _mmDpr > 1 ? 2 : 1;
   const _mmNow = performance.now();
   const _mmKillVer = state._killSyncVer || 0;
-  if (!_minimapBufCanvas || _minimapBufCanvas._sz !== mapSz || _minimapBufCanvas._killVer !== _mmKillVer || (_mmNow - _minimapLastDraw >= (_lowP ? 320 : 100))) {
+  if (!_minimapBufCanvas || _minimapBufCanvas._sz !== mapSz || _minimapBufCanvas._dpr !== _mmDpr || _minimapBufCanvas._killVer !== _mmKillVer || (_mmNow - _minimapLastDraw >= (_lowP ? 320 : 100))) {
     _minimapLastDraw = _mmNow;
     if (!_minimapBufCanvas) {
       _minimapBufCanvas = document.createElement('canvas');
       _minimapBufCtx = _minimapBufCanvas.getContext('2d');
     }
-    if (_minimapBufCanvas._sz !== mapSz) {
-      _minimapBufCanvas.width = mapSz; _minimapBufCanvas.height = mapSz; _minimapBufCanvas._sz = mapSz;
+    if (_minimapBufCanvas._sz !== mapSz || _minimapBufCanvas._dpr !== _mmDpr) {
+      _minimapBufCanvas.width = Math.round(mapSz * _mmDpr); _minimapBufCanvas.height = Math.round(mapSz * _mmDpr);
+      _minimapBufCanvas._sz = mapSz; _minimapBufCanvas._dpr = _mmDpr;
     }
     _minimapBufCanvas._killVer = _mmKillVer;
     const mc = _minimapBufCtx;
+    mc.setTransform(_mmDpr, 0, 0, _mmDpr, 0, 0);
     mc.clearRect(0, 0, mapSz, mapSz);
+    const _innerSz = mapSz - _mmPad * 2;
     mc.fillStyle = W < 560 ? 'rgba(5, 11, 24, 0.72)' : 'rgba(5, 11, 24, 0.84)';
-    mc.fillRect(1, 1, mapSz - 2, mapSz - 2);
-    const _mapScale = mapSz / (ARENA_RADIUS * 2);
-    const toMap = v => (v + ARENA_RADIUS) * _mapScale;
+    mc.fillRect(_mmPad, _mmPad, _innerSz, _innerSz);
+    const _mapScale = _innerSz / (ARENA_RADIUS * 2);
+    const toMap = v => _mmPad + (v + ARENA_RADIUS) * _mapScale;
     const _mmBlockedCz = typeof getActiveNeutralBlockedZoneIds === 'function' ? getActiveNeutralBlockedZoneIds() : null;
     for (let zi = 0; zi < ARENA_CORNER_ZONES.length; zi++) {
       const cz = ARENA_CORNER_ZONES[zi];
@@ -18889,22 +18894,22 @@ function render() {
     }
     mc.strokeStyle = 'rgba(125, 211, 252, 0.16)'; mc.lineWidth = 1;
     mc.beginPath();
-    mc.moveTo(mapSz * 0.5, 1); mc.lineTo(mapSz * 0.5, mapSz - 1);
-    mc.moveTo(1, mapSz * 0.5); mc.lineTo(mapSz - 1, mapSz * 0.5);
-    mc.arc(mapSz * 0.5, mapSz * 0.5, mapSz * 0.34, 0, Math.PI * 2);
+    mc.moveTo(mapSz * 0.5, _mmPad); mc.lineTo(mapSz * 0.5, mapSz - _mmPad);
+    mc.moveTo(_mmPad, mapSz * 0.5); mc.lineTo(mapSz - _mmPad, mapSz * 0.5);
+    mc.arc(mapSz * 0.5, mapSz * 0.5, _innerSz * 0.34, 0, Math.PI * 2);
     mc.stroke();
     mc.strokeStyle = 'rgba(148, 210, 255, 0.28)'; mc.lineWidth = 0.8;
     mc.beginPath();
     for (const g of [-1600, 1600]) {
       const mg = toMap(g);
-      mc.moveTo(mg, 1); mc.lineTo(mg, mapSz - 1);
-      mc.moveTo(1, mg); mc.lineTo(mapSz - 1, mg);
+      mc.moveTo(mg, _mmPad); mc.lineTo(mg, mapSz - _mmPad);
+      mc.moveTo(_mmPad, mg); mc.lineTo(mapSz - _mmPad, mg);
     }
     mc.stroke();
     const sweepA = (state.time * 1.6) % (Math.PI * 2);
     mc.fillStyle = 'rgba(125, 211, 252, 0.10)';
     mc.beginPath(); mc.moveTo(mapSz * 0.5, mapSz * 0.5);
-    mc.arc(mapSz * 0.5, mapSz * 0.5, mapSz * 0.48, sweepA, sweepA + 0.55); mc.closePath(); mc.fill();
+    mc.arc(mapSz * 0.5, mapSz * 0.5, _innerSz * 0.48, sweepA, sweepA + 0.55); mc.closePath(); mc.fill();
     // 障碍物不绘制在小地图上，避免遮挡 Boss 与四角中立 Boss 信息（已移除离屏重绘开销）
     const _elList = state.enemies;
     mc.fillStyle = 'rgba(255,82,119,0.68)';
@@ -18912,8 +18917,8 @@ function render() {
     for (let i = 0, n = _elList.length; i < n; i++) {
       const e = _elList[i];
       if (e.dead || e.hp <= 0 || e.isBoss || e.isElite || e.isNeutralZoneBoss) continue;
-      const ex = clamp((e.x + ARENA_RADIUS) * _mapScale, 2, mapSz - 3);
-      const ey = clamp((e.y + ARENA_RADIUS) * _mapScale, 2, mapSz - 3);
+      const ex = clamp(toMap(e.x), _mmPad + 1, mapSz - _mmPad - 2);
+      const ey = clamp(toMap(e.y), _mmPad + 1, mapSz - _mmPad - 2);
       mc.rect(ex - 0.85, ey - 0.85, 1.7, 1.7);
     }
     mc.fill();
@@ -18922,8 +18927,8 @@ function render() {
     for (let i = 0, n = _elList.length; i < n; i++) {
       const e = _elList[i];
       if (e.dead || e.hp <= 0 || !e.isElite || e.isBoss || e.isNeutralZoneBoss) continue;
-      const ex = clamp((e.x + ARENA_RADIUS) * _mapScale, 2, mapSz - 4);
-      const ey = clamp((e.y + ARENA_RADIUS) * _mapScale, 2, mapSz - 4);
+      const ex = clamp(toMap(e.x), _mmPad + 2, mapSz - _mmPad - 2);
+      const ey = clamp(toMap(e.y), _mmPad + 2, mapSz - _mmPad - 2);
       mc.rect(ex - 1.5, ey - 1.5, 3, 3);
     }
     mc.fill();
@@ -18931,12 +18936,12 @@ function render() {
       const _pt = state.lastPerimeterTide;
       const _pulse = 4 + 3 * Math.sin(state.time * 8);
       mc.strokeStyle = '#ff5c8a'; mc.lineWidth = 1.6;
-      mc.beginPath(); mc.arc(clamp(toMap(_pt.x), 3, mapSz - 3), clamp(toMap(_pt.y), 3, mapSz - 3), _pulse, 0, Math.PI * 2); mc.stroke();
+      mc.beginPath(); mc.arc(clamp(toMap(_pt.x), _mmPad + 2, mapSz - _mmPad - 2), clamp(toMap(_pt.y), _mmPad + 2, mapSz - _mmPad - 2), _pulse, 0, Math.PI * 2); mc.stroke();
     }
     for (let i = 0, n = _elList.length; i < n; i++) {
       const nb = _elList[i];
       if (nb.dead || !nb.isNeutralZoneBoss) continue;
-      const nx = clamp(toMap(nb.x), 4, mapSz - 4), ny = clamp(toMap(nb.y), 4, mapSz - 4);
+      const nx = clamp(toMap(nb.x), _mmPad + 3, mapSz - _mmPad - 3), ny = clamp(toMap(nb.y), _mmPad + 3, mapSz - _mmPad - 3);
       mc.fillStyle = nb.isNeutral ? '#6ef3c5' : '#ff9f1c';
       mc.beginPath(); mc.moveTo(nx, ny - 3.5); mc.lineTo(nx + 3.5, ny); mc.lineTo(nx, ny + 3.5); mc.lineTo(nx - 3.5, ny); mc.closePath(); mc.fill();
       if (nb.weaponTag) {
@@ -18948,17 +18953,17 @@ function render() {
     if (state.activeBoss && !state.activeBoss.dead && state.activeBoss.hp > 0) {
       const b = state.activeBoss;
       mc.fillStyle = '#ff6b98';
-      mc.fillRect(clamp((b.x + ARENA_RADIUS) * _mapScale, 3, mapSz - 5) - 2.5, clamp((b.y + ARENA_RADIUS) * _mapScale, 3, mapSz - 5) - 2.5, 5, 5);
+      mc.fillRect(clamp(toMap(b.x), _mmPad + 3, mapSz - _mmPad - 3) - 2.5, clamp(toMap(b.y), _mmPad + 3, mapSz - _mmPad - 3) - 2.5, 5, 5);
     }
-    const pxm = clamp(toMap(p.x), 4, mapSz - 4), pym = clamp(toMap(p.y), 4, mapSz - 4);
+    const pxm = clamp(toMap(p.x), _mmPad + 3, mapSz - _mmPad - 3), pym = clamp(toMap(p.y), _mmPad + 3, mapSz - _mmPad - 3);
     mc.fillStyle = '#7dd3fc';
     mc.beginPath(); mc.arc(pxm, pym, 3.0, 0, Math.PI * 2); mc.fill();
     mc.strokeStyle = '#ffffff'; mc.lineWidth = 1.2;
     mc.beginPath(); mc.moveTo(pxm, pym); mc.lineTo(pxm + Math.cos(p.facing) * 6.5, pym + Math.sin(p.facing) * 6.5); mc.stroke();
     mc.strokeStyle = 'rgba(125, 211, 252, 0.52)'; mc.lineWidth = 1.5;
-    mc.strokeRect(0.75, 0.75, mapSz - 1.5, mapSz - 1.5);
+    mc.strokeRect(_mmPad * 0.5, _mmPad * 0.5, mapSz - _mmPad, mapSz - _mmPad);
   }
-  ctx.drawImage(_minimapBufCanvas, mx0, my0);
+  ctx.drawImage(_minimapBufCanvas, mx0, my0, mapSz, mapSz);
 
   if (state.input.joy.active) {
     const j = state.input.joy;
