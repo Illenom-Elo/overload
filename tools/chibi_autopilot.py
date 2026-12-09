@@ -1,0 +1,479 @@
+#!/usr/bin/env python3
+"""Chibi auto-studio package autopilot.
+
+Scans inbox dirs for the newest overload_chibi_*.zip, overlays it onto the repo,
+re-applies known local fixes, runs the L4 QA suite, then commits and (optionally)
+deploys main/staging to both remotes and verifies production.
+
+Run: python -X utf8 tools/chibi_autopilot.py [--once] [--dry-run] [--no-deploy] [--zip PATH]
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import traceback
+import zipfile
+from datetime import datetime
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+HOME = Path(os.path.expanduser("~"))
+AUTODIR = HOME / ".dsh" / "overload-autopilot"
+CONFIG_PATH = AUTODIR / "config.json"
+STATE_PATH = AUTODIR / "state.json"
+LOG_PATH = AUTODIR / "autopilot.log"
+LOCK_PATH = AUTODIR / "autopilot.lock"
+QA_SUMMARY = REPO / "qa_artifacts" / "summary.json"
+GITHUB_PUSH_PS1 = HOME / ".dsh" / "gemini-handoff" / "push_github_secure.ps1"
+
+DEFAULT_CONFIG = {
+    "inbox_dirs": [str(HOME / "Downloads")],
+    "patterns": ["overload_chibi_*.zip"],
+    "deploy": True,
+    "qa_channel": "msedge",
+    "ssh_host": "aliyun-lighthouse",
+    "mirror_services": ["site-mirror-overload.service", "site-mirror-overload-staging.service"],
+    "prod_base": "https://dshwake.ltd/overload",
+    "staging_base": "https://dshwake.ltd/overload-staging",
+    "git_remote_gitee": "gitee",
+    "git_remote_github": "origin",
+}
+
+ALLOWED_PREFIXES = ("chibi-dungeon/", "tools/chibi_ci_playwright.py")
+LOG_MAX_BYTES = 4 * 1024 * 1024
+
+
+def now() -> str:
+    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+def log(msg: str) -> None:
+    line = f"[{now()}] {msg}"
+    print(line, flush=True)
+    try:
+        AUTODIR.mkdir(parents=True, exist_ok=True)
+        if LOG_PATH.exists() and LOG_PATH.stat().st_size > LOG_MAX_BYTES:
+            LOG_PATH.replace(LOG_PATH.with_suffix(".log.1"))
+        with open(LOG_PATH, "a", encoding="utf-8") as f:
+            f.write(line + "\n")
+    except Exception:
+        pass
+
+
+def run(cmd, cwd=None, timeout=600, env=None):
+    return subprocess.run(
+        cmd, cwd=str(cwd or REPO), capture_output=True, text=True,
+        timeout=timeout, env=env,
+    )
+
+
+def load_config() -> dict:
+    AUTODIR.mkdir(parents=True, exist_ok=True)
+    if not CONFIG_PATH.exists():
+        CONFIG_PATH.write_text(json.dumps(DEFAULT_CONFIG, ensure_ascii=False, indent=2), encoding="utf-8")
+        log(f"config created: {CONFIG_PATH}")
+        return dict(DEFAULT_CONFIG)
+    cfg = dict(DEFAULT_CONFIG)
+    try:
+        cfg.update(json.loads(CONFIG_PATH.read_text(encoding="utf-8")))
+    except Exception as exc:
+        log(f"config unreadable ({exc}); using defaults")
+    return cfg
+
+
+def load_state() -> dict:
+    if STATE_PATH.exists():
+        try:
+            return json.loads(STATE_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return {"processed": {}, "baseline_done": False, "last_run": None}
+
+
+def save_state(state: dict) -> None:
+    AUTODIR.mkdir(parents=True, exist_ok=True)
+    tmp = STATE_PATH.with_suffix(".tmp")
+    tmp.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp.replace(STATE_PATH)
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def acquire_lock() -> bool:
+    AUTODIR.mkdir(parents=True, exist_ok=True)
+    if LOCK_PATH.exists():
+        try:
+            age = time.time() - LOCK_PATH.stat().st_mtime
+            if age < 3 * 3600:
+                log(f"another run holds lock ({int(age)}s old); skip")
+                return False
+        except Exception:
+            pass
+        LOCK_PATH.unlink(missing_ok=True)
+    LOCK_PATH.write_text(f"{os.getpid()} {now()}", encoding="utf-8")
+    return True
+
+
+def release_lock() -> None:
+    LOCK_PATH.unlink(missing_ok=True)
+
+
+def candidates(cfg: dict) -> list[Path]:
+    found = []
+    for d in cfg["inbox_dirs"]:
+        base = Path(os.path.expandvars(d)).expanduser()
+        if not base.is_dir():
+            continue
+        for pat in cfg["patterns"]:
+            found.extend(base.glob(pat))
+    found = [p for p in found if p.is_file()]
+    found.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+    return found
+
+
+def pick_new(cfg: dict, state: dict, force_zip: str | None):
+    cands = candidates(cfg)
+    if force_zip:
+        p = Path(force_zip)
+        if not p.is_file():
+            raise RuntimeError(f"zip not found: {p}")
+        cands = [p]
+    for p in cands:
+        sha = sha256_file(p)
+        if not force_zip and sha in state["processed"]:
+            continue
+        return p, sha
+    return None, None
+
+
+def safe_extract(zpath: Path, dest: Path) -> list[Path]:
+    files = []
+    with zipfile.ZipFile(zpath) as z:
+        for info in z.infolist():
+            name = info.filename.replace("\\", "/")
+            if name.endswith("/"):
+                continue
+            if name.startswith("/") or ".." in Path(name).parts:
+                raise RuntimeError(f"unsafe zip path: {name}")
+            if not any(name == p or name.startswith(p) for p in ALLOWED_PREFIXES):
+                log(f"ignore out-of-scope zip entry: {name}")
+                continue
+            target = dest / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with z.open(info) as src, open(target, "wb") as dst:
+                shutil.copyfileobj(src, dst)
+            files.append(target)
+    return files
+
+
+def snapshot(paths: list[Path]) -> dict[str, str | None]:
+    snap = {}
+    for p in paths:
+        snap[str(p)] = sha256_file(p) if p.exists() else None
+    return snap
+
+
+def apply_local_fixes() -> list[str]:
+    fixes = []
+    idx = REPO / "chibi-dungeon" / "index.html"
+    html = idx.read_text(encoding="utf-8")
+    orig = html
+
+    bad = "const _pup = !isEnemy && el.querySelector('.chibi4k-puppet')"
+    if bad in html:
+        html = html.replace(bad, "const _pup = el.querySelector('.chibi4k-puppet')")
+        fixes.append("spawnCallout isEnemy ReferenceError")
+
+    if "ddBuyLock" not in html:
+        pat = re.compile(
+            r"(showBanner\(`⚠️ \$\{msg\}`, true\);\n\s*)\}(\n\s*\}, true\);)"
+        )
+        html2, n = pat.subn(
+            r"\1} else { const _t = Date.now(); if (Number(btn.dataset.ddBuyLock || 0) > _t) { e.preventDefault(); e.stopPropagation(); return; } btn.dataset.ddBuyLock = String(_t + 260); }\2",
+            html,
+            count=1,
+        )
+        if n:
+            html = html2
+            fixes.append("purchase double-click lock")
+
+    if "DDEvents.emit('combat:heal'" not in html:
+        anchor = "const _pup = el.querySelector('.chibi4k-puppet');"
+        if anchor in html:
+            emit = "\n    if (window.DDEvents) { if (cls === 'heal') DDEvents.emit('combat:heal', {}); else if (cls === 'stress') DDEvents.emit('combat:stress', {}); }"
+            pos = html.find(anchor)
+            line_end = html.find("\n", pos)
+            html = html[:line_end] + emit + html[line_end:]
+            fixes.append("heal/stress DDEvents emit")
+
+    ret = REPO / "chibi-dungeon" / "dd_rpg" / "dd_retention_mechanics.js"
+    if ret.exists() and "ddBountyLock" in ret.read_text(encoding="utf-8"):
+        if "dd_retention_mechanics.js?v=20261209_w16r1" in html:
+            html = html.replace("dd_retention_mechanics.js?v=20261209_w16r1",
+                                "dd_retention_mechanics.js?v=20261210_p0mt1")
+            fixes.append("retention version bump")
+
+    san = REPO / "chibi-dungeon" / "dd_rpg" / "dd_sanctuary_ux.js"
+    if san.exists() and "data-dd-preset-lock" in san.read_text(encoding="utf-8"):
+        if "dd_sanctuary_ux.js?v=20261209_w15r1" in html:
+            html = html.replace("dd_sanctuary_ux.js?v=20261209_w15r1",
+                                "dd_sanctuary_ux.js?v=20261210_p0mt1")
+            fixes.append("sanctuary version bump")
+
+    if html != orig:
+        idx.write_text(html, encoding="utf-8")
+    return fixes
+
+
+def check_budget() -> None:
+    games = json.loads((REPO / "games.json").read_text(encoding="utf-8"))
+    budget = games["games"]["chibi-dungeon"]["budget"]["entryLines"]
+    lines = (REPO / "chibi-dungeon" / "index.html").read_text(encoding="utf-8").count("\n") + 1
+    if lines > budget:
+        raise RuntimeError(f"entryLines {lines} > budget {budget}")
+    log(f"budget ok: entry {lines}/{budget}")
+
+
+def run_qa(cfg: dict) -> dict:
+    env = dict(os.environ)
+    env["CHIBI_QA_CHANNEL"] = cfg.get("qa_channel") or ""
+    log("running L4 QA...")
+    proc = run([sys.executable, "-X", "utf8", "tools/chibi_ci_playwright.py"], timeout=1800, env=env)
+    if not QA_SUMMARY.exists():
+        raise RuntimeError(f"QA produced no summary (rc={proc.returncode}) {proc.stderr[-300:]}")
+    summary = json.loads(QA_SUMMARY.read_text(encoding="utf-8"))
+    if not summary.get("passed"):
+        failed = [r["case"] for r in summary.get("failed_cases", [])]
+        raise RuntimeError(f"QA failed: {failed}")
+    log(f"QA passed: {summary['total_cases']}/{summary['total_cases']}")
+    return summary
+
+
+def changed_vs_head() -> list[str]:
+    res = run(["git", "status", "--porcelain"])
+    paths = []
+    for line in res.stdout.splitlines():
+        st = line[:2]
+        p = line[3:].strip()
+        if st.strip() in ("M", "A", "??"):
+            paths.append(p)
+    return paths
+
+
+def commit_and_push(cfg: dict, zpath: Path, sha: str, deploy: bool) -> dict:
+    head = run(["git", "rev-parse", "--short", "HEAD"]).stdout.strip()
+    status = run(["git", "status", "--porcelain"]).stdout.strip()
+    if not status:
+        log("no changes after overlay; nothing to commit")
+        return {"commit": head, "deploy": "noop"}
+
+    paths = changed_vs_head()
+    if not paths:
+        return {"commit": head, "deploy": "noop"}
+    run(["git", "add", "--"] + paths)
+    msg = f"chore(chibi): auto-import {zpath.name} ({sha[:8]})"
+    cmp = run(["git", "-c", "user.name=chibi-autopilot", "-c", "user.email=autopilot@local",
+               "commit", "-m", msg])
+    if cmp.returncode != 0:
+        raise RuntimeError(f"git commit failed: {cmp.stderr[-400:]}")
+    new_sha = run(["git", "rev-parse", "--short", "HEAD"]).stdout.strip()
+    log(f"committed {new_sha}: {msg}")
+
+    result = {"commit": new_sha, "deploy": "committed"}
+    if not deploy:
+        return result
+
+    gitee = cfg["git_remote_gitee"]
+    p1 = run(["git", "push", gitee, "main"])
+    if p1.returncode != 0:
+        raise RuntimeError(f"push {gitee} main failed: {p1.stderr[-400:]}")
+    p2 = run(["git", "push", gitee, "main:staging"])
+    if p2.returncode != 0:
+        raise RuntimeError(f"push {gitee} staging failed: {p2.stderr[-400:]}")
+    log(f"pushed {gitee} main + main:staging")
+
+    if GITHUB_PUSH_PS1.exists():
+        ps = run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                  str(GITHUB_PUSH_PS1), "-Repo", str(REPO), "-RefSpec", "main:main"], timeout=900)
+        if ps.returncode != 0:
+            raise RuntimeError(f"github push failed: {(ps.stderr or ps.stdout)[-400:]}")
+        log("pushed github main")
+    else:
+        log("WARN: github push script missing; skipped")
+
+    host = cfg["ssh_host"]
+    services = " ".join(cfg["mirror_services"])
+    ssh = run(["ssh", host, f"sudo systemctl restart {services}"], timeout=300)
+    if ssh.returncode != 0:
+        raise RuntimeError(f"mirror restart failed: {(ssh.stderr or ssh.stdout)[-300:]}")
+    log("mirror services restarted")
+    time.sleep(8)
+
+    result["deploy"] = "deployed"
+    return result
+
+
+def verify_online(cfg: dict) -> None:
+    idx = REPO / "chibi-dungeon" / "index.html"
+    local_md5 = hashlib.md5(idx.read_bytes()).hexdigest()
+    for base in (cfg["prod_base"], cfg["staging_base"]):
+        url = base.rstrip("/") + "/chibi-dungeon/index.html"
+        try:
+            import urllib.request
+            with urllib.request.urlopen(url, timeout=30) as r:
+                remote = hashlib.md5(r.read()).hexdigest()
+        except Exception as exc:
+            raise RuntimeError(f"fetch {url} failed: {exc}")
+        if remote != local_md5:
+            raise RuntimeError(f"md5 mismatch on {url}: {remote} != {local_md5}")
+        log(f"online md5 ok: {url}")
+
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        b = p.chromium.launch(channel=(cfg.get("qa_channel") or None), headless=True)
+        try:
+            for base in (cfg["prod_base"], cfg["staging_base"]):
+                url = base.rstrip("/") + "/chibi-dungeon/index.html"
+                ctx = b.new_context(viewport={"width": 1440, "height": 900})
+                pg = ctx.new_page()
+                errs, bad = [], []
+                pg.on("pageerror", lambda e: errs.append(str(e)))
+                pg.on("response", lambda r: bad.append(r.status)
+                      if r.status >= 400 and "/api/" not in r.url else None)
+                pg.goto(url, wait_until="networkidle", timeout=45000)
+                pg.wait_for_timeout(2500)
+                info = pg.evaluate(
+                    "() => ({canvas: document.querySelectorAll('canvas').length,"
+                    " ev: !!window.DDEvents, rig: !!(window.DDRigEngine && "
+                    "Object.keys(window.DDRigEngine.HERO_RIG_MAP || {}).length)})"
+                )
+                ctx.close()
+                if errs or bad or info["canvas"] < 1 or not info["rig"]:
+                    raise RuntimeError(f"canary failed {url}: errs={errs[:3]} bad={bad[:3]} info={info}")
+                log(f"canary ok: {url} canvas={info['canvas']}")
+        finally:
+            b.close()
+
+
+def rollback(changed: list[str], new_files: list[str]) -> None:
+    if changed:
+        run(["git", "checkout", "--"] + changed)
+    for p in new_files:
+        try:
+            (REPO / p).unlink(missing_ok=True)
+        except Exception:
+            pass
+    log(f"rolled back {len(changed)} files, removed {len(new_files)} new files")
+
+
+def process(zpath: Path, sha: str, cfg: dict, state: dict, dry_run: bool, deploy: bool) -> dict:
+    log(f"processing {zpath.name} sha={sha[:12]} size={zpath.stat().st_size}")
+    if run(["git", "status", "--porcelain"]).stdout.strip():
+        raise RuntimeError("repo working tree is dirty; refusing to import")
+
+    with tempfile.TemporaryDirectory(prefix="chibi_autopilot_") as td:
+        tmp = Path(td)
+        files = safe_extract(zpath, tmp)
+        entries = [str(f.relative_to(tmp)).replace("\\", "/") for f in files]
+        if "chibi-dungeon/index.html" not in entries:
+            raise RuntimeError("zip has no chibi-dungeon/index.html")
+        if dry_run:
+            log(f"dry-run: would overlay {len(entries)} files")
+            return {"dry_run": True, "files": entries}
+
+        rel = [Path(e) for e in entries]
+        snapshot(rel)
+        new_files = [str(e) for e in rel if not (REPO / e).exists()]
+        for e in entries:
+            dst = REPO / e
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(tmp / e, dst)
+        log(f"overlaid {len(entries)} files ({len(new_files)} new)")
+
+        try:
+            fixes = apply_local_fixes()
+            if fixes:
+                log("local fixes: " + ", ".join(fixes))
+            check_budget()
+            summary = run_qa(cfg)
+        except Exception:
+            rollback(changed_vs_head(), new_files)
+            raise
+
+        result = commit_and_push(cfg, zpath, sha, deploy)
+        result["qa_cases"] = summary["total_cases"]
+        if deploy and result.get("deploy") == "deployed":
+            verify_online(cfg)
+        return result
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--once", action="store_true", help="single pass (default)")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--no-deploy", action="store_true")
+    ap.add_argument("--zip", default=None)
+    args = ap.parse_args()
+
+    cfg = load_config()
+    state = load_state()
+
+    cands = candidates(cfg)
+    if not state.get("baseline_done"):
+        for p in cands:
+            state["processed"][sha256_file(p)] = {
+                "name": p.name, "result": "baseline", "ts": now(),
+            }
+        state["baseline_done"] = True
+        save_state(state)
+        log(f"baseline initialized with {len(cands)} existing package(s); no import on first run")
+        return 0
+
+    if not acquire_lock():
+        return 0
+    started = time.time()
+    try:
+        zpath, sha = pick_new(cfg, state, args.zip)
+        if not zpath:
+            log("no new package found")
+            state["last_run"] = {"ts": now(), "result": "idle", "seconds": 0}
+            save_state(state)
+            return 0
+
+        try:
+            result = process(zpath, sha, cfg, state, args.dry_run, not args.no_deploy)
+            entry = {"name": zpath.name, "result": "ok", "ts": now(), **result}
+        except Exception as exc:
+            log("FAILED: " + str(exc))
+            entry = {"name": zpath.name, "result": "failed", "error": str(exc)[:800], "ts": now()}
+            log(traceback.format_exc()[-1500:])
+        if not args.dry_run:
+            state["processed"][sha] = entry
+        state["last_run"] = {"ts": now(), "result": entry["result"],
+                             "seconds": round(time.time() - started, 1),
+                             "package": zpath.name}
+        save_state(state)
+        return 0 if entry["result"] == "ok" else 1
+    finally:
+        release_lock()
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except KeyboardInterrupt:
+        sys.exit(130)

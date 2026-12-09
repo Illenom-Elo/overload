@@ -12,6 +12,7 @@ Starts a local HTTP server for the repo root and validates:
 import functools
 import http.server
 import json
+import os
 import re
 import socketserver
 import sys
@@ -1101,7 +1102,7 @@ def main():
     results = []
     try:
         with sync_playwright() as p:
-            browser = p.chromium.launch(headless=True)
+            browser = p.chromium.launch(channel=(os.environ.get("CHIBI_QA_CHANNEL") or None), headless=True)
             for profile_name in ("new_player", "legacy_lv6"):
                 for vp_name, vp_size, is_mobile in VIEWPORTS:
                     res = run_case(browser, url, profile_name, vp_name, vp_size, is_mobile)
