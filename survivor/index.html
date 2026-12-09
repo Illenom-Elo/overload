@@ -36,7 +36,7 @@ html, body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   touch-action: none;
 }
-#gameCanvas { display: block; width: 100%; height: 100%; }
+#gameCanvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
 /* HUD */
 #hud {
@@ -104,7 +104,9 @@ html, body {
 .boss-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 700; color: #ff6b81; min-width: 0; }
 #bossName { white-space: nowrap; flex: 0 0 auto; }
 #bossPhase { min-width: 0; text-align: right; }
-.boss-bar { height: 9px; background: #1a0810; border-radius: 2px; overflow: hidden; }
+.boss-bar { height: 9px; background: #1a0810; border-radius: 2px; overflow: visible; }
+.boss-tick { position: absolute; top: -1px; bottom: -1px; width: 1.5px; background: rgba(255, 244, 214, 0.88); box-shadow: 0 0 3px rgba(0, 0, 0, 0.92); pointer-events: none; z-index: 3; transform: translateX(-50%); }
+.boss-tick-lbl { position: absolute; left: 3px; top: 50%; transform: translateY(-50%); font-size: 8px; font-weight: 800; line-height: 1; color: rgba(255, 240, 204, 0.92); text-shadow: 0 1px 2px #000; letter-spacing: -0.2px; pointer-events: none; }
 .boss-fill { height: 100%; background: linear-gradient(90deg, var(--red), #ffac41); transition: width 0.1s; }
 
 #stageClearBanner {
@@ -1619,7 +1621,7 @@ body.ui-compact .combo-prev-full{display:none !important;}
       </div>
       <div id="bossBarWrap" class="boss-bar-wrap">
         <div class="boss-title"><span id="bossName">BOSS</span><span id="bossTimer" class="boss-timer">⏱ 03:00</span><span id="bossPhase">阶段 I</span></div>
-        <div class="boss-bar" style="position:relative;"><div id="bossFill" class="boss-fill" style="width:100%"></div><div id="bossShieldFill" style="position:absolute;left:0;top:0;height:100%;width:0%;background:linear-gradient(90deg,rgba(77,238,234,0.55),rgba(125,211,252,0.75));pointer-events:none;transition:width 0.12s;"></div></div>
+        <div class="boss-bar" style="position:relative;"><div id="bossFill" class="boss-fill" style="width:100%;border-radius:inherit;"></div><div id="bossShieldFill" style="position:absolute;left:0;top:0;height:100%;width:0%;border-radius:inherit;background:linear-gradient(90deg,rgba(77,238,234,0.55),rgba(125,211,252,0.75));pointer-events:none;transition:width 0.12s;"></div><span class="boss-tick" style="left:40%;" title="阶段 III 阈值 40%"><span class="boss-tick-lbl">III</span></span><span class="boss-tick" style="left:70%;" title="阶段 II 阈值 70%"><span class="boss-tick-lbl">II</span></span></div>
         <div class="boss-foot-row">
           <div id="bossAdaptTag"></div>
           <div id="bossSkillDrawerWrap" class="boss-skill-wrap"></div>
@@ -5086,6 +5088,35 @@ function forEachEnemyInAABB(x1, y1, x2, y2, pad, cb, includeNeutral = false) {
     }
   }
 }
+const _projCandBuf = [];
+function collectEnemiesInAABB(x1, y1, x2, y2, pad, out) {
+  out.length = 0;
+  const list = state.enemies, nList = list.length;
+  if (!nList) return out;
+  const minX = (x1 < x2 ? x1 : x2) - pad - _enemyGridMaxR;
+  const maxX = (x1 > x2 ? x1 : x2) + pad + _enemyGridMaxR;
+  const minY = (y1 < y2 ? y1 : y2) - pad - _enemyGridMaxR;
+  const maxY = (y1 > y2 ? y1 : y2) + pad + _enemyGridMaxR;
+  if (!_enemyGridBuilt || nList <= 20) {
+    for (let i = 0; i < nList; i++) { const e = list[i]; if (e && !e.dead && e.hp > 0 && !e.isNeutral && e.x >= minX && e.x <= maxX && e.y >= minY && e.y <= maxY) out.push(e); }
+    return out;
+  }
+  const minCx = Math.floor(minX * _GRID_INV), maxCx = Math.floor(maxX * _GRID_INV);
+  const minCy = Math.floor(minY * _GRID_INV), maxCy = Math.floor(maxY * _GRID_INV);
+  if ((maxCx - minCx + 1) * (maxCy - minCy + 1) > nList) {
+    for (let i = 0; i < nList; i++) { const e = list[i]; if (e && !e.dead && e.hp > 0 && !e.isNeutral && e.x >= minX && e.x <= maxX && e.y >= minY && e.y <= maxY) out.push(e); }
+    return out;
+  }
+  for (let cx = minCx; cx <= maxCx; cx++) {
+    const base = ((cx + 4096) & 8191) << 13;
+    for (let cy = minCy; cy <= maxCy; cy++) {
+      const b = _enemyGrid.get(base | ((cy + 4096) & 8191));
+      if (!b) continue;
+      for (let i = 0, n = b.length; i < n; i++) { const e = b[i]; if (e && !e.dead && e.hp > 0 && !e.isNeutral) out.push(e); }
+    }
+  }
+  return out;
+}
 function clearEnemyBulletsNear(cx, cy, rad) {
   const arr = state.enemyBullets;
   const _cr = Math.min(280, rad);
@@ -6285,7 +6316,7 @@ function toast(msg, color = '#7dd3fc', opts = null) {
   if (isMob) box.classList.toggle('mob-modal-open', anyOverlay);
 
   const slotAttr = isAutoMsg ? 'data-auto-toast' : (combatSpamCat ? 'data-combat-toast' : '');
-  const ttl = (isAutoMsg || combatSpamCat) ? (isMob ? 1300 : 1500) : 1800;
+  const ttl = (opts && opts.ttl) ? opts.ttl : ((isAutoMsg || combatSpamCat) ? (isMob ? 1300 : 1500) : 1800);
   if (slotAttr) {
     const prev = box.querySelector(`.toast[${slotAttr}="1"]`);
     if (prev) {
@@ -6303,9 +6334,14 @@ function toast(msg, color = '#7dd3fc', opts = null) {
     }
   }
   const maxToasts = isMob ? 1 : 2;
-  while (box.children.length >= maxToasts) box.firstElementChild.remove();
+  if ((isAutoMsg || combatSpamCat) && box.children.length >= maxToasts && Array.from(box.children).some(c => c.dataset.sticky === '1')) return;
+  while (box.children.length >= maxToasts) {
+    const victim = Array.from(box.children).find(c => c.dataset.sticky !== '1') || box.firstElementChild;
+    victim.remove();
+  }
   const el = document.createElement('div');
   el.className = isAchUnlock ? (skipAchAnim ? 'toast toast-ach-unlock toast-ach-skip' : 'toast toast-ach-unlock') : 'toast';
+  if (opts && opts.sticky) el.dataset.sticky = '1';
   if (isAutoMsg) el.dataset.autoToast = '1';
   else if (combatSpamCat) el.dataset.combatToast = '1';
   el.style.borderColor = color;
@@ -9919,20 +9955,20 @@ function dealDamage(enemy, baseDmg, sourceName, opts = {}) {
 
   let _gateAddedShield = 0;
   if (_isBossDef) {
-    const _g65 = Math.round(enemy.maxHp * 0.65);
-    const _g30 = Math.round(enemy.maxHp * 0.30);
+    const _g70 = Math.round(enemy.maxHp * 0.70);
+    const _g40 = Math.round(enemy.maxHp * 0.40);
     const _gateShdPct = 0.35 + Math.min(0.45, Math.max(0, _bossEffStage - 50) * 0.001);
-    if (!enemy._p2GateHit && _prevHp > _g65 && enemy.hp <= _g65) {
+    if (!enemy._p2GateHit && _prevHp > _g70 && enemy.hp <= _g70) {
       const _prevSh = enemy.shield || 0;
-      enemy.hp = _g65;
+      enemy.hp = _g70;
       enemy._p2GateHit = true; enemy._phaseGateInv = 0.60;
       enemy.phase = Math.max(enemy.phase || 1, 2);
       enemy.shield = Math.round(enemy.maxHp * _gateShdPct); enemy.maxShield = Math.max(enemy.maxShield || 0, enemy.shield);
       _gateAddedShield = Math.max(0, enemy.shield - _prevSh);
       enemy._p2BreakShield = Math.max(enemy._p2BreakShield || 0, _bossEffStage > 50 ? 6.0 : 0);
-    } else if (!enemy._p3GateHit && _prevHp > _g30 && enemy.hp <= _g30) {
+    } else if (!enemy._p3GateHit && _prevHp > _g40 && enemy.hp <= _g40) {
       const _prevSh = enemy.shield || 0;
-      enemy.hp = _g30;
+      enemy.hp = _g40;
       enemy._p3GateHit = true; enemy._phaseGateInv = 0.60;
       enemy.phase = Math.max(enemy.phase || 1, 3);
       enemy.shield = Math.round(enemy.maxHp * _gateShdPct); enemy.maxShield = Math.max(enemy.maxShield || 0, enemy.shield);
@@ -10364,12 +10400,12 @@ function updateWeapons(dt) {
         const len = 580, _r1 = clipRayByObstacles(p.x, p.y, p.x + Math.cos(aim) * len, p.y + Math.sin(aim) * len), ex = _r1.x, ey = _r1.y;
         const beamDmg = dmg * 1.9 * (1 + s.tags.beamDmgPct / 100);
         state.beams.push({ x1: p.x, y1: p.y, x2: ex, y2: ey, color: '#ff9666', life: 0.22, maxLife: 0.22, w: 9 });
-        for (const e of state.enemies) {
-          if (!e.dead && !e.isNeutral && pointToSegDist(e.x, e.y, p.x, p.y, ex, ey) <= e.r + 18) {
+        forEachEnemyInAABB(p.x, p.y, ex, ey, 18, (e) => {
+          if (pointToSegDist(e.x, e.y, p.x, p.y, ex, ey) <= e.r + 18) {
             dealDamage(e, beamDmg, cfg.name, { color: '#ff9666', ignoreFront: true });
             applyStatus(e, 'burn', 2); applyStatus(e, 'sunder', 2);
           }
-        }
+        });
       }
     }
   }
@@ -10500,15 +10536,15 @@ function updateWeapons(dt) {
       const _rSc = clipRayByObstacles(p.x, p.y, ex, ey); const _scX = _rSc.x, _scY = _rSc.y;
       const beamDmg = dmg * (1 + (s.tags.beamDmgPct || 0) / 100) * siegeMult * omMult;
       state.beams.push({ x1: p.x, y1: p.y, x2: _scX, y2: _scY, color: cfg.color, life: 0.24, maxLife: 0.24, w: hasWBr(w, 'evo6', 'sc_siege_lock') ? 11 : 7 });
-      for (const en of state.enemies) {
-        if (!en.dead && !en.isNeutral && pointToSegDist(en.x, en.y, p.x, p.y, _scX, _scY) <= en.r + 20) {
+      forEachEnemyInAABB(p.x, p.y, _scX, _scY, 20, (en) => {
+        if (pointToSegDist(en.x, en.y, p.x, p.y, _scX, _scY) <= en.r + 20) {
           dealDamage(en, beamDmg, cfg.name, { color: cfg.color, ignoreFront: hasWBr(w, 'evo3', 'sc_ap_beam') });
           applyStatus(en, 'void', 2);
           applyStatus(en, 'sunder', hasWBr(w, 'evo3', 'sc_ap_beam') ? 3 : 1);
           if (hasWBr(w, 'evo3', 'sc_curse_core')) applyStatus(en, 'curse', 2);
           if (hasWBr(w, 'evo3', 'sc_cryo_well')) applyStatus(en, 'freeze', 2);
         }
-      }
+      });
       const sx = tgt ? tgt.x : (p.x + Math.cos(ang) * 320), sy = tgt ? tgt.y : (p.y + Math.sin(ang) * 320);
       spawnBlackHole(sx, sy, cfg.radius * s.aoeMult, 1.8, beamDmg * 0.32, cfg.name, w);
       if (hasWBr(w, 'evo6', 'sc_twin_rift')) {
@@ -11716,7 +11752,7 @@ function updateCombos(dt) {
         } else if (cb.id === 'combo_rail_storm') {
           const aim = getAimAngle(), _rrs = clipRayByObstacles(p.x, p.y, p.x + Math.cos(aim) * 950, p.y + Math.sin(aim) * 950), ex = _rrs.x, ey = _rrs.y;
           state.beams.push({ x1: p.x, y1: p.y, x2: ex, y2: ey, color: cb.color, life: 0.28, maxLife: 0.28, w: 12 });
-          for (const e of state.enemies) if (!e.dead && !e.isNeutral && pointToSegDist(e.x, e.y, p.x, p.y, ex, ey) <= e.r + 24) { dealDamage(e, 58 * dm, src, { color: cb.color, ignoreFront: true }); applyStatus(e, 'shock', 2); }
+          forEachEnemyInAABB(p.x, p.y, ex, ey, 24, (e) => { if (pointToSegDist(e.x, e.y, p.x, p.y, ex, ey) <= e.r + 24) { dealDamage(e, 58 * dm, src, { color: cb.color, ignoreFront: true }); applyStatus(e, 'shock', 2); } });
           fireChainLightning(p.x, p.y, 32 * dm, 5 + s.extraBounce, src, cb.color);
         } else if (cb.id === 'combo_crimson_vortex') {
           for (const z of state.zones) if (z.kind === 'blackhole') {
@@ -11773,7 +11809,7 @@ function updateCombos(dt) {
         } else if (cb.id === 'combo_blood_prism') {
           const aim = getAimAngle(), _rbp = clipRayByObstacles(p.x, p.y, p.x + Math.cos(aim) * 860, p.y + Math.sin(aim) * 860), ex = _rbp.x, ey = _rbp.y;
           state.beams.push({ x1: p.x, y1: p.y, x2: ex, y2: ey, color: cb.color, life: 0.25, maxLife: 0.25, w: 9 });
-          for (const e of state.enemies) if (!e.dead && !e.isNeutral && pointToSegDist(e.x, e.y, p.x, p.y, ex, ey) <= e.r + 20) { dealDamage(e, 48 * dm, src, { color: cb.color, ignoreFront: true, weaponLeech: 0.08 }); applyStatus(e, 'burn', 2); applyStatus(e, 'sunder', 2); }
+          forEachEnemyInAABB(p.x, p.y, ex, ey, 20, (e) => { if (pointToSegDist(e.x, e.y, p.x, p.y, ex, ey) <= e.r + 20) { dealDamage(e, 48 * dm, src, { color: cb.color, ignoreFront: true, weaponLeech: 0.08 }); applyStatus(e, 'burn', 2); applyStatus(e, 'sunder', 2); } });
         } else if (cb.id === 'combo_frost_venom') {
           const _fvRad = clampAoeRad(260 * s.aoeMult);
           state.zones.push({ kind: 'ring', spr: 'vfx_rx_toxic_cloud', x: p.x, y: p.y, r: _fvRad, color: cb.color, life: 0.4, maxLife: 0.4 });
@@ -11832,7 +11868,7 @@ function updateCombos(dt) {
         } else if (cb.id === 'combo_lance_mortar') {
           const aim = getAimAngle(), _rlm = clipRayByObstacles(p.x, p.y, p.x + Math.cos(aim) * 740, p.y + Math.sin(aim) * 740), ex = _rlm.x, ey = _rlm.y;
           state.beams.push({ x1: p.x, y1: p.y, x2: ex, y2: ey, color: cb.color, life: 0.28, maxLife: 0.28, w: 12 });
-          for (const e of state.enemies) if (!e.dead && !e.isNeutral && pointToSegDist(e.x, e.y, p.x, p.y, ex, ey) <= e.r + 24) { dealDamage(e, 60 * dm, src, { color: cb.color, ignoreFront: true }); applyStatus(e, 'sunder', 2); }
+          forEachEnemyInAABB(p.x, p.y, ex, ey, 24, (e) => { if (pointToSegDist(e.x, e.y, p.x, p.y, ex, ey) <= e.r + 24) { dealDamage(e, 60 * dm, src, { color: cb.color, ignoreFront: true }); applyStatus(e, 'sunder', 2); } });
           for (let m = 0; m < 3; m++) { const t = findNearestEnemy(p.x, p.y, 660); if (t) aoeDamage(t.x + rand(-80, 80), t.y + rand(-80, 80), 140 * s.aoeMult, 48 * dm, src, '#ff9666', 'burn', 2); }
         } else if (cb.id === 'combo_lance_chakram') {
           const aim = getAimAngle();
@@ -11883,7 +11919,7 @@ function updateCombos(dt) {
           } else if (cb.id.includes('sniper') || cb.id.includes('lance')) {
             const _rsl = clipRayByObstacles(p.x, p.y, p.x + Math.cos(aim) * 760, p.y + Math.sin(aim) * 760), ex = _rsl.x, ey = _rsl.y;
             state.beams.push({ x1: p.x, y1: p.y, x2: ex, y2: ey, color: cb.color, life: 0.32, maxLife: 0.32, w: 14 });
-            for (const e of state.enemies) if (!e.dead && !e.isNeutral && pointToSegDist(e.x, e.y, p.x, p.y, ex, ey) <= e.r + 26) dealDamage(e, 64 * dm, src, { color: cb.color, ignoreFront: true });
+            forEachEnemyInAABB(p.x, p.y, ex, ey, 26, (e) => { if (pointToSegDist(e.x, e.y, p.x, p.y, ex, ey) <= e.r + 26) dealDamage(e, 64 * dm, src, { color: cb.color, ignoreFront: true }); });
           }
           if (cb.id.includes('tesla') || cb.id.includes('ion') || cb.id.includes('arc')) fireChainLightning(tgt.x, tgt.y, 48 * dm, 6 + s.extraBounce, src, cb.color);
           if (cb.id.includes('hole')) spawnBlackHole(tgt.x, tgt.y, 150 * s.aoeMult, 2.2, 26 * dm, src);
@@ -12644,7 +12680,9 @@ function fuseWeaponCombo(cbId) {
   state.cam.shake = Math.max(state.cam.shake, 10);
   state.hitstop = Math.max(state.hitstop || 0, 0.035);
   playSfx('fuse');
-  toast(`★ 终极融合成功！【${cb.name}】合并占1槽并保留双技能，腾出1个新武器位！`, cb.color);
+  const n1 = w1.name || GAME_DATA.WEAPONS?.[cb.req[0]]?.name || cb.req[0];
+  const n2 = w2.name || GAME_DATA.WEAPONS?.[cb.req[1]]?.name || cb.req[1];
+  toast(`★ 合成【${cb.name}】(${n1}+${n2}→合1空1槽)`, cb.color, { achievement: true, sticky: true, ttl: 3400 });
   renderWeaponBar();
 }
 
@@ -14104,7 +14142,7 @@ function updateBossAI(b, dt, d, ang, spd) {
     toast('☠ 最终倒计时 15s！超时将强制触发空间坍缩并结算本局！', '#ff6b98');
   }
   if ((b._p2BreakShield || 0) > 0) b._p2BreakShield = Math.max(0, b._p2BreakShield - dt);
-  if (b.phase === 1 && b.hp < b.maxHp * 0.5) {
+  if (b.phase === 1 && b.hp <= b.maxHp * 0.70) {
     b.phase = 2; b.spd *= 1.25;
     b._p2BreakShield = 6.0;
     playSfx('boss_phase');
@@ -14665,13 +14703,12 @@ function updateProjectiles(dt) {
     const _sdx = pr.x - _prevX, _sdy = pr.y - _prevY;
     const _sd2 = _sdx * _sdx + _sdy * _sdy;
     const _useSeg = _sd2 > (pr.r + 10) * (pr.r + 10);
-    const _qx = _useSeg ? (_prevX + pr.x) * 0.5 : pr.x;
-    const _qy = _useSeg ? (_prevY + pr.y) * 0.5 : pr.y;
-    const _qr = _useSeg ? (pr.r + Math.sqrt(_sd2) * 0.5) : pr.r;
 
     let projDead = false;
-    forEachEnemyNear(_qx, _qy, _qr, (e) => {
-      if (pr.hitSet && pr.hitSet.has(e)) return;
+    const _cands = _useSeg ? collectEnemiesInAABB(_prevX, _prevY, pr.x, pr.y, pr.r, _projCandBuf) : collectEnemiesInAABB(pr.x, pr.y, pr.x, pr.y, pr.r, _projCandBuf);
+    for (let _ci = 0, _cn = _cands.length; _ci < _cn; _ci++) {
+      const e = _cands[_ci];
+      if (!e || e.dead || e.hp <= 0 || (pr.hitSet && pr.hitSet.has(e))) continue;
       const rr = pr.r + e.r;
       let _hit = false;
       if (_useSeg) {
@@ -14681,7 +14718,7 @@ function updateProjectiles(dt) {
         _hit = (dx * dx + dy * dy <= rr * rr);
       }
       if (_hit) {
-        if (hasEnemySkill(e, 'evade_step') && Math.random() < 0.15) { if (pr.hitSet) pr.hitSet.add(e); return; }
+        if (hasEnemySkill(e, 'evade_step') && Math.random() < 0.15) { if (pr.hitSet) pr.hitSet.add(e); continue; }
         if (pr.hitSet) pr.hitSet.add(e);
         const w = pr.weaponState;
         const pierceMult = (p.passives.pierceBoost && pr.hitSet) ? (1 + (pr.hitSet.size - 1) * 0.28 * (p.stats.fpLink || 1)) : 1;
@@ -14788,13 +14825,13 @@ function updateProjectiles(dt) {
           if (w && hasWBr(w, 'evo6', 'brood_split') && !pr.isSplit && state.projectiles.length < 140) {
             for (let k = 0; k < 2 && state.projectiles.length < 140; k++) state.projectiles.push({ vfx: 'seeker_bee', kind: 'seeker', x: pr.x, y: pr.y, vx: rand(-300, 300), vy: rand(-300, 300), speed: 600, dmg: pr.dmg * 0.5, source: pr.source, r: 3.5, color: '#6ef3c5', life: 1.6, pierce: 0, isSplit: true });
           }
-          if (w && hasWBr(w, 'evo3', 'hunter_killer') && e.dead) { pr.life = 0.75; return; }
+          if (w && hasWBr(w, 'evo3', 'hunter_killer') && e.dead) { pr.life = 0.75; continue; }
         }
 
         if (pr.pierce > 0) pr.pierce--;
-        else { projDead = true; return false; }
+        else { projDead = true; break; }
       }
-    });
+    }
     if (projDead) swapPop(state.projectiles, i);
   }
 
@@ -15013,7 +15050,7 @@ function updateZonesAndPickups(dt) {
         });
         z.pulledCount = Math.max(z.pulledCount, cnt);
         if (z.weaponState && hasWBr(z.weaponState, 'evo6', 'abyss_rift') && state.enemies.length > 0) spawnSeekerMissile(z.x, z.y, z.tickDmg * 1.4, z.source);
-        if (z.weaponState && hasWBr(z.weaponState, 'evo9', 'quasar_burst')) { const qa = state.time * 3; const qx = z.x + Math.cos(qa)*340, qy = z.y + Math.sin(qa)*340; state.beams.push({ x1: z.x, y1: z.y, x2: qx, y2: qy, color: '#d896ff', life: 0.2, maxLife: 0.2, w: 6 }); for (const en of state.enemies) if (!en.dead && !en.isNeutral && pointToSegDist(en.x, en.y, z.x, z.y, qx, qy) <= en.r + 14) dealDamage(en, z.tickDmg * 1.8, z.source, { color: '#d896ff', ignoreFront: true }); }
+        if (z.weaponState && hasWBr(z.weaponState, 'evo9', 'quasar_burst')) { const qa = state.time * 3; const qx = z.x + Math.cos(qa)*340, qy = z.y + Math.sin(qa)*340; state.beams.push({ x1: z.x, y1: z.y, x2: qx, y2: qy, color: '#d896ff', life: 0.2, maxLife: 0.2, w: 6 }); forEachEnemyInAABB(z.x, z.y, qx, qy, 14, (en) => { if (pointToSegDist(en.x, en.y, z.x, z.y, qx, qy) <= en.r + 14) dealDamage(en, z.tickDmg * 1.8, z.source, { color: '#d896ff', ignoreFront: true }); }); }
       }
       if (z.life <= 0) {
         if (z.weaponState && hasWBr(z.weaponState, 'evo6', 'supernova')) {
@@ -15022,7 +15059,7 @@ function updateZonesAndPickups(dt) {
           aoeStatus(z.x, z.y, z.r * 1.35, 'sunder', 2);
         }
         if (z.weaponState && hasWBr(z.weaponState, 'evo3', 'frost_domain')) {
-          for (const e of state.enemies) if (!e.dead && !e.isNeutral && dist(z.x, z.y, e.x, e.y) <= z.r * 1.15) applyStatus(e, 'freeze', 5);
+          forEachEnemyNear(z.x, z.y, z.r * 1.15, (e) => { if (dist(z.x, z.y, e.x, e.y) <= z.r * 1.15) applyStatus(e, 'freeze', 5); });
         }
         if (z.weaponState && hasWBr(z.weaponState, 'evo9', 'entropy_collapse')) {
           forEachEnemyNear(z.x, z.y, z.r * 1.25, e => { applyStatus(e, 'burn', 2); applyStatus(e, 'shock', 2); applyStatus(e, 'sunder', 2); });
@@ -19811,7 +19848,7 @@ function updateHUD() {
         }
       }
     }
-    const _bTags = [hudBoss.phase === 2 ? '阶段 II · 狂暴' : '阶段 I'];
+    const _bTags = [hudBoss.phase >= 3 ? '阶段 III · 终焉' : (hudBoss.phase === 2 ? '阶段 II · 狂暴' : '阶段 I')];
     if (hudBoss.armorTag && GAME_DATA.YOUTD_ARMOR_TAGS[hudBoss.armorTag]) _bTags.unshift(`[${GAME_DATA.YOUTD_ARMOR_TAGS[hudBoss.armorTag].name}]`);
     if ((hudBoss._p2BreakShield || 0) > 0) _bTags.push(`🛡护盾 ${hudBoss._p2BreakShield.toFixed(1)}s`);
     if ((hudBoss._ccImmuneUntil || 0) > state.time) _bTags.push(`⚡免控 ${Math.max(0, hudBoss._ccImmuneUntil - state.time).toFixed(1)}s`);
@@ -25801,15 +25838,26 @@ window.addEventListener('keydown', e => {
   } else if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
 });
 window.addEventListener('keyup', e => { state.input.keys[e.code] = false; });
+const resetJoy = () => {
+  if (state.input && state.input.joy) {
+    state.input.joy.active = false; state.input.joy.id = null; state.input.joy.dx = 0; state.input.joy.dy = 0;
+  }
+};
 window.addEventListener('blur', () => {
   state.input.keys = {};
-  if (state.input.joy) state.input.joy.active = false;
+  resetJoy();
   if (state.mode === 'play' && !state.ecoMode) togglePause();
 });
+document.addEventListener('visibilitychange', () => { if (document.hidden) resetJoy(); });
 canvas.addEventListener('mousemove', e => { state.input.mouseX = e.clientX; state.input.mouseY = e.clientY; });
 
 canvas.addEventListener('touchstart', e => {
-  if (state.mode !== 'play' || state.input.joy.active) return;
+  if (state.mode !== 'play') return;
+  if (state.input.joy.active) {
+    const stillActive = e.touches && Array.from(e.touches).some(t => t.identifier === state.input.joy.id);
+    if (stillActive) return;
+    resetJoy();
+  }
   const primary = (e.touches && e.touches.length) ? e.touches[0] : (e.changedTouches && e.changedTouches[0]);
   if (!primary || primary.clientX >= W * 0.68) return;
   for (const t of e.changedTouches) {
@@ -25819,28 +25867,30 @@ canvas.addEventListener('touchstart', e => {
     }
   }
 }, { passive: true });
-canvas.addEventListener('touchmove', e => {
+window.addEventListener('touchmove', e => {
   if (!state.input.joy.active) return;
+  let found = false;
   for (const t of e.changedTouches) {
     if (t.identifier === state.input.joy.id) {
       const rx = t.clientX - state.input.joy.sx, ry = t.clientY - state.input.joy.sy, d = Math.hypot(rx, ry), maxR = 46;
       state.input.joy.dx = d > 4 ? (rx / Math.max(d, maxR)) : 0;
       state.input.joy.dy = d > 4 ? (ry / Math.max(d, maxR)) : 0;
+      found = true;
       break;
     }
   }
-}, { passive: true });
+  if (!found && e.touches && !Array.from(e.touches).some(t => t.identifier === state.input.joy.id)) resetJoy();
+}, { capture: true, passive: true });
 const endTouch = e => {
   if (!state.input.joy.active) return;
-  for (const t of e.changedTouches) {
-    if (t.identifier === state.input.joy.id) {
-      state.input.joy.active = false; state.input.joy.id = null; state.input.joy.dx = 0; state.input.joy.dy = 0;
-      break;
-    }
+  const touches = e.touches ? Array.from(e.touches) : null;
+  const changed = e.changedTouches ? Array.from(e.changedTouches) : [];
+  if (changed.some(t => t.identifier === state.input.joy.id) || (touches && !touches.some(t => t.identifier === state.input.joy.id))) {
+    resetJoy();
   }
 };
-window.addEventListener('touchend', endTouch, { passive: true });
-window.addEventListener('touchcancel', endTouch, { passive: true });
+window.addEventListener('touchend', endTouch, { capture: true, passive: true });
+window.addEventListener('touchcancel', endTouch, { capture: true, passive: true });
 
 function cycleSpeed() {
   const spds = [1, 1.5, 2, 3, 4];
