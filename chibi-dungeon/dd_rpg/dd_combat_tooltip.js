@@ -273,7 +273,7 @@
     var keys = ['block', 'vulnerable', 'thorns', 'blind', 'grievous', 'haste', 'slow'];
     for (var i = 0; i < keys.length; i++) {
       var k = keys[i];
-      var cnt = u[k] || 0;
+      var cnt = (k === 'block') ? (u.blockStacks || u.block || 0) : (u[k] || 0);
       if (cnt > 0) {
         var meta = TACTICAL_STATUS_HUD[k];
         if (meta && !list.some(function (x) { return x.key === k; })) {

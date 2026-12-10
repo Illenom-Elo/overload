@@ -1648,7 +1648,7 @@
     background: linear-gradient(180deg, #271f4a, #191333);
     border: 1.5px solid #7561b8; border-radius: 10px; padding: 7px 8px; text-align: left;
   }
-  .facility-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 10px; }
+  .facility-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
   .facility-card {
     background: linear-gradient(180deg, #272047 0%, #191433 100%);
     border: 2px solid #4c4278; border-radius: 12px; padding: 11px 12px;
@@ -3570,11 +3570,11 @@
 <script src="dd_rpg/dd_heroes_db.js?v=20261210_b2r1"></script>
 <script src="dd_rpg/dd_equip_svg.js"></script>
 <script src="dd_rpg/dd_equipment_db.js"></script>
-<script src="dd_rpg/dd_skill_evolution.js?v=20261210_b2r1"></script>
+<script src="dd_rpg/dd_skill_evolution.js?v=20261210_b4r1"></script>
 <script src="dd_rpg/dd_dd_systems.js"></script>
 <script src="dd_rpg/dd_monsters_db.js"></script>
-<script src="dd_rpg/dd_combat_engine.js?v=20261210_b2r1"></script>
-<script src="dd_rpg/dd_event_bus.js?v=20261210_arch1"></script><script src="dd_rpg/dd_chibi_svg.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_feedback_reporter.js?v=20261209_w16r1" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=20261209_w12rt" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=20261210_b1r1" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=20261210_b3r1" defer></script><script src="dd_rpg/dd_save_guard.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_audio_sfx.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=20261210_p0mt1"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=20261210_b3r1" defer></script>
+<script src="dd_rpg/dd_combat_engine.js?v=20261210_b5r4"></script>
+<script src="dd_rpg/dd_event_bus.js?v=20261210_arch1"></script><script src="dd_rpg/dd_chibi_svg.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_feedback_reporter.js?v=20261209_w16r1" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=20261209_w12rt" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=20261210_b5r4" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=20261210_b5r3" defer></script><script src="dd_rpg/dd_save_guard.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_audio_sfx.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=20261210_p0mt1"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=20261210_b5r1" defer></script>
 <script>
 (function () {
   const SAVE_KEY = 'overload_dd_rpg_save_v1';
@@ -5582,56 +5582,12 @@
 
   function renderGuild() {
     const grid = document.getElementById('guildGrid'); if (!grid) return;
-    const en = isEn();
-    const guildLv = (G.facilities && G.facilities.guild) || 1;
-    const guildDisc = Math.max(0.5, 1 - (guildLv - 1) * 0.10);
-    grid.innerHTML = G.roster.map(h => {
-      ensureHeroRpgFields(h);
-      const cost = Math.round((150 + (h.skillLv - 1) * 90) * guildDisc);
-      const maxed = h.skillLv >= guildLv;
-      const evoKit = (window.DDSkillEvolution && DDSkillEvolution.resolveHeroKit) ? DDSkillEvolution.resolveHeroKit(h) : null;
-      const evos = (window.DDSkillEvolution && DDSkillEvolution.getAvailableEvolutions) ? DDSkillEvolution.getAvailableEvolutions(h, guildLv) : [];
-      const stage = evoKit ? evoKit.stage : 0;
-      const spec = evoKit ? evoKit.spec : null;
-      const passive = evoKit ? evoKit.passive : null;
-      const nextStageLabel = stage === 0 ? '一阶流派进阶（5分支）' : (stage === 1 ? '二阶终极蜕变（25流派）' : '已达二阶终极流派');
-      return `<div class="facility-card guild-evo-card">
-        <div class="facility-head">
-          <img src="${escapeHtml(h.sprite)}" alt="${escapeHtml(h.zh_name)}">
-          <div style="flex:1;min-width:0;">
-            <div style="font-size:13.5px;font-weight:900;color:var(--gold-hi)">${escapeHtml(h.zh_name)} · ${stage === 2 ? '👑 二阶大师' : (stage === 1 ? '🌟 一阶流派' : '⚔️ 基础形态')}</div>
-            <div class="c-sub">${getResolveTitle(h.level)} · 技能阶位 Lv.${h.skillLv}/5 · 伤害+${(h.skillLv-1)*10}% · 精准+${(h.skillLv-1)*3}</div>
-          </div>
-          <button class="q-btn q-btn-gold" style="padding:5px 9px;font-size:11px;" data-guild-up="${h.uid}" ${(maxed || G.gold < cost) ? 'disabled' : ''}>${h.skillLv >= 5 ? '✅满级' : (maxed ? `🔒公会Lv.${h.skillLv+1}` : `⬆️阶位(${cost}🪙)`)}</button>
-        </div>
-        ${spec ? `<div class="guild-evo-banner"><b>当前流派：【${escapeHtml(spec.zh)}】</b>（${escapeHtml(evoKit && evoKit.kitSummary ? evoKit.kitSummary : '全5技能已结构重构')}）<br>✨ <b>流派被动【${escapeHtml(passive ? passive.zh : '')}】</b>：${escapeHtml(passive ? passive.desc : '')}</div>` : ''}
-        <div class="guild-sk-list">
-          ${evos.map(ev => {
-            const pSpec = ev.previewSpec;
-            const cGold = ev.cost.gold, cHl = ev.cost.heirlooms;
-            const canAfford = G.gold >= cGold && (G.heirlooms || 0) >= cHl;
-            const canLearn = ev.nextStage > 0 && ev.ready && canAfford;
-            let btnTxt = '✅ 已终极进阶';
-            if (ev.nextStage > 0) {
-              if (!ev.guildOk) btnTxt = `🔒 需公会 Lv.${ev.cost.guildLv}`;
-              else if (ev.uses < ev.reqUses) btnTxt = `施放 ${ev.uses}/${ev.reqUses} 次`;
-              else btnTxt = `✨ 习得${ev.nextStage === 1 ? '一阶' : '二阶'} (${cGold}🪙+${cHl}🏺)`;
-            }
-            return `<div class="guild-sk-row">
-              <div class="guild-sk-top">
-                <span style="font-weight:800;color:#ffe599;">${ev.skillName} <small style="color:#7dd3fc;">(${ev.uses}/${ev.reqUses})</small></span>
-                <button class="q-btn ${canLearn ? 'q-btn-mint' : ''}" style="padding:3px 8px;font-size:10.5px;" data-guild-evo="${h.uid}:${ev.idx}:${ev.nextStage}" ${canLearn ? '' : 'disabled'}>${btnTxt}</button>
-              </div>
-              <div style="font-size:10.5px;color:#c7bee6;">${ev.nextStage > 0 && pSpec ? `→ 进阶为【<b style="color:${pSpec.color || '#fde047'}">${escapeHtml(pSpec.zh)}</b>】· 被动「${escapeHtml(pSpec.passive.zh)}」(${escapeHtml(pSpec.passive.desc)})` : '已掌握终极流派，全5技能结构彻底蜕变'}</div>
-              ${ev.nextStage > 0 && ev.kitPreview && ev.kitPreview.items && ev.kitPreview.items.length ? `<details class="guild-kit-diff"><summary style="color:#fde68a;font-weight:800;cursor:pointer;">🔄 ${escapeHtml(ev.kitPreview.summaryText)}（点击展开5技重构）</summary>${ev.kitPreview.items.filter(it => it.changes && it.changes.length).slice(0, 5).map(it => `<div class="guild-kit-diff-item"><span style="color:#a5f3fc;">• ${escapeHtml(it.baseName)}</span><span>→ ${escapeHtml(it.changes.join(' · '))}</span></div>`).join('')}</details>` : ''}
-              <div class="pd-sk-bar"><i style="width:${ev.pct}%"></i></div>
-            </div>`;
-          }).join('')}
-        </div>
-        <div class="c-sub" style="color:#a89ec9;">当前阶段：${nextStageLabel} · 当前传家宝 ${G.heirlooms || 0}🏺 · 公会 Lv.${guildLv}/5</div>
-      </div>`;
-    }).join('');
-
+    if (window.DDSanctuaryUX && DDSanctuaryUX.renderGuildWorkbench) {
+      DDSanctuaryUX.renderGuildWorkbench(grid, G, {
+        ensureHeroRpgFields, getResolveTitle, escapeHtml, isEn,
+        onReselect: () => renderGuild(),
+      });
+    }
     grid.querySelectorAll('[data-guild-up]').forEach(b => {
       b.onclick = () => {
         const h = G.roster.find(x => x.uid === b.dataset.guildUp);
@@ -7473,9 +7429,9 @@
       }
 
       // Diff all combat statuses for dedicated status burst VFX
-      if (u.deathsDoor && !b.deathsDoor) pushStVfx(u.uid, 'vfx_status_deaths_door');
+      if (u.deathsDoor && !b.deathsDoor) { pushStVfx(u.uid, 'vfx_status_deaths_door'); const _ddEl = document.querySelector(`[data-unit-uid="${u.uid}"]`); if (window.DDEvents) DDEvents.emit('combat:deaths_door', { el: _ddEl, u }); }
       if (u.resolveState && u.resolveState.type !== b.resolveType) {
-        pushStVfx(u.uid, u.resolveState.type === 'virtue' ? 'vfx_virtue' : 'vfx_affliction');
+        pushStVfx(u.uid, u.resolveState.type === 'virtue' ? 'vfx_virtue' : 'vfx_affliction'); const _rsEl = document.querySelector(`[data-unit-uid="${u.uid}"]`); if (window.DDEvents) DDEvents.emit('combat:resolve', { el: _rsEl, isVirtue: u.resolveState.type === 'virtue', u });
       }
       if (u.stunned && !b.stunned) pushStVfx(u.uid, 'vfx_stun');
       if ((u.charmed || 0) > b.charmed) pushStVfx(u.uid, 'vfx_charm');
@@ -7541,7 +7497,7 @@
         if (appliedActCls && replayActorAnim) {
           aEl.classList.remove('act-rush-hero','act-rush-enemy','act-flurry-hero','act-execute-hero','act-throw-hero','act-retreat-hero','act-detonate-hero','act-cast-hero','act-cast-enemy','act-slam-hero','act-slam-enemy','act-ranged-hero','act-ranged-enemy','act-guard-hero','act-guard-enemy','act-pounce-enemy','act-roar-enemy','act-boss-ult-enemy','act-boss-phase2','act-move-fwd','act-move-back','act-move-fwd-enemy','act-move-back-enemy','act-support');
           void aEl.offsetWidth;
-          aEl.classList.add(appliedActCls);
+          aEl.classList.add(appliedActCls); if (appliedActCls === 'act-support' && window.DDEvents) DDEvents.emit('combat:support', { el: aEl, isBuff: Boolean(vfxSpec && vfxSpec.motion !== 'heal') });
         }
       }
       let _firstTgtEl = null; clashTargetUids.forEach(uid => { const tEl = document.querySelector(`[data-unit-uid="${uid}"]`); if (tEl) { tEl.classList.add('clash-target'); if (!_firstTgtEl) _firstTgtEl = tEl; } }); if (window.DDEvents) DDEvents.emit('combat:clash:start', { attackerEl: aEl, targetEl: _firstTgtEl });

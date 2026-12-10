@@ -1130,6 +1130,66 @@ def run_p0_crit_microtask_no_freeze_e2e(browser, url):
     }
 
 
+
+def run_b5_guild_workbench_and_set_infuse_e2e(browser, url):
+    """Batch 5 real-click L4 E2E: Master-Detail Guild Workbench + pure Blacksmith Set Infuse (zero Corruption UI)."""
+    context = browser.new_context(viewport={"width": 1440, "height": 900}, device_scale_factor=1)
+    page = context.new_page()
+    page_errors, console_errors, failures, checks_ok = [], [], [], []
+    page.on("pageerror", lambda err: page_errors.append(str(err)))
+    page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
+    try:
+        page.goto(url, wait_until="domcontentloaded", timeout=30000)
+        page.wait_for_timeout(900)
+        # Click Adventurers' Guild tab via real locator.click()
+        guild_tab = page.locator('[data-tab="guild"], [data-hamlet-tab="guild"]').first
+        if guild_tab.count() > 0:
+            guild_tab.click(timeout=5000)
+            page.wait_for_timeout(400)
+            tabs = page.locator("#guildGrid .guild-hero-tab")
+            cards = page.locator("#guildGrid .guild-branch-card")
+            if tabs.count() < 1 or cards.count() != 5:
+                failures.append(f"guild_workbench_counts tabs={tabs.count()} cards={cards.count()}")
+            else:
+                checks_ok.append(f"guild_workbench_cards={cards.count()}")
+                if tabs.count() >= 2:
+                    before_title = page.locator("#guildGrid .ghb-title").inner_text(timeout=3000)
+                    tabs.nth(1).click(timeout=3000)
+                    page.wait_for_timeout(250)
+                    after_title = page.locator("#guildGrid .ghb-title").inner_text(timeout=3000)
+                    if before_title == after_title:
+                        failures.append("guild_hero_tab_click_did_not_switch")
+                    else:
+                        checks_ok.append("guild_hero_tab_switch_ok")
+        # Click Blacksmith -> Set Infuse tab and verify zero Corruption UI
+        bs_tab = page.locator('[data-tab="blacksmith"], [data-hamlet-tab="blacksmith"]').first
+        if bs_tab.count() > 0:
+            bs_tab.click(timeout=5000)
+            page.wait_for_timeout(350)
+            infuse_tab = page.locator('[data-bs-tab="abyss"]').first
+            if infuse_tab.count() > 0:
+                infuse_tab.click(timeout=4000)
+                page.wait_for_timeout(300)
+                corrupt_cnt = page.locator("#btnBsCorrupt, #bsCorruptSelect").count()
+                if corrupt_cnt != 0:
+                    failures.append(f"corrupt_ui_reappeared={corrupt_cnt}")
+                else:
+                    checks_ok.append("set_infuse_zero_corrupt_ui")
+    finally:
+        context.close()
+    if page_errors:
+        failures.append(f"b5_page_errors={len(page_errors)}")
+    if console_errors:
+        failures.append(f"b5_console_errors={len(console_errors)}")
+    return {
+        "case": "b5_guild_workbench_and_set_infuse_e2e",
+        "passed": len(failures) == 0,
+        "failures": failures,
+        "checks_ok": checks_ok,
+        "page_errors": page_errors[:10],
+        "console_errors": console_errors[:10],
+    }
+
 def main():
     httpd, port = start_static_server()
     url = f"http://127.0.0.1:{port}/chibi-dungeon/index.html"
@@ -1147,6 +1207,7 @@ def main():
             results.append(run_w16_keyboard_and_feedback_modal_e2e(browser, url))
             results.append(run_w17_bounty_and_supply_carry_e2e(browser, url))
             results.append(run_p0_crit_microtask_no_freeze_e2e(browser, url))
+            results.append(run_b5_guild_workbench_and_set_infuse_e2e(browser, url))
             browser.close()
     finally:
         httpd.shutdown()

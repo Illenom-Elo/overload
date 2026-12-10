@@ -382,7 +382,13 @@
     gemini_cat: RIG_ASSETS.pose_gemini_cat_clash,
     ds_whale: RIG_ASSETS.pose_ds_whale_cast,
     glm_fox: RIG_ASSETS.pose_glm_fox_cast,
-    qwen_summon: RIG_ASSETS.pose_qwen_summon_clash
+    qwen_summon: RIG_ASSETS.pose_qwen_summon_clash,
+    grok_vamp: RIG_ASSETS.pose_grok_vamp_clash,
+    longcat_hunter: RIG_ASSETS.pose_longcat_hunter_clash,
+    wenxin_antique: RIG_ASSETS.pose_wenxin_antique_clash,
+    llama_alpaca: RIG_ASSETS.pose_llama_alpaca_clash,
+    kimi_moon: RIG_ASSETS.pose_kimi_moon_clash,
+    mimo_jester: RIG_ASSETS.pose_mimo_jester_clash
   });
 
   function resolveVerifiedHeroId(unitEl) {

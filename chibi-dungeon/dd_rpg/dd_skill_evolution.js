@@ -150,6 +150,21 @@
     control_disrupt: {
       id: 'control_disrupt', zh: '控场扰阵流', summary: '攻技射程扩展1-4全位 · 附加拉扯/打乱/驱散增益/衰变 · 彻底瓦解敌方阵型',
     },
+    thorns_bulwark: {
+      id: 'thorns_bulwark', zh: '荆棘反震流', summary: '攻防同步叠格挡盾与荆棘反伤 · 前排承压触发强化反震 · 越打越硬',
+    },
+    blind_mirage: {
+      id: 'blind_mirage', zh: '致盲幻影流', summary: '攻技附加致盲与缓速压制敌方命中 · 针对致盲/缓速目标额外增伤减压',
+    },
+    grievous_reaper: {
+      id: 'grievous_reaper', zh: '重伤禁疗流', summary: '全攻技挂重伤禁疗克制回血怪 · 攻击重伤目标穿透护甲并转化真伤',
+    },
+    haste_echo: {
+      id: 'haste_echo', zh: '疾风回响流', summary: '核心技冷却-1并赋予自身迅捷提速 · 迅捷态暴击缩减冷却并触发回响连击',
+    },
+    vuln_executioner: {
+      id: 'vuln_executioner', zh: '易伤处决流', summary: '主攻挂2回合易伤放大全队输出 · 击杀易伤目标刷新冷却并连环斩杀',
+    },
   };
 
   // V3 Deep Branch Mechanics: Active Combat Loop + Build-Defining Trade-Off per Doctrine
@@ -200,11 +215,62 @@
       tradeoffMods: {},
     },
     control_disrupt: {
-      loopZh: '【失衡处决】位移或驱散敌人增益时，立刻造成12%当前生命真伤并附加2回合标记',
+      loopZh: '【失衡处决】位移或驱散敌人增益时，立刻造成12%当前生命真伤并附加2回合缓速',
       tradeoffZh: '代价：纯木桩伤害-6%',
       tradeoffMods: {},
     },
+    thorns_bulwark: {
+      loopZh: '【荆棘壁垒】施放防/辅技叠1层格挡与2回合荆棘；受击反伤威力+35%并自提+4%护甲',
+      tradeoffZh: '代价：基础速度-1',
+      tradeoffMods: { spd: -1 },
+    },
+    blind_mirage: {
+      loopZh: '【迷雾致盲】核心技附带2回合致盲/缓速；攻击致盲或缓速目标增伤+18%并自减压-3',
+      tradeoffZh: '代价：最大生命-6%',
+      tradeoffMods: { maxHpPct: -6 },
+    },
+    grievous_reaper: {
+      loopZh: '【断疗收割】攻技附加2回合重伤(-45%受疗)；攻击重伤目标无视25%护甲并附12%真伤',
+      tradeoffZh: '代价：自身受治疗量-15%',
+      tradeoffMods: {},
+    },
+    haste_echo: {
+      loopZh: '【迅捷连动】出手赋予自身2回合迅捷(+4速)；迅捷态暴击+10%且30%概率随机冷却-1',
+      tradeoffZh: '代价：单次基础伤害-5%',
+      tradeoffMods: {},
+    },
+    vuln_executioner: {
+      loopZh: '【破绽处决】主攻挂2回合易伤(+25%承伤)；打易伤目标暴伤+20%，击杀全技能冷却-1',
+      tradeoffZh: '代价：被集火时闪避-8',
+      tradeoffMods: { dodge: -8 },
+    },
   };
+
+  const DOCTRINE_BADGES = Object.freeze({
+    cleave_vanguard:  { roleTag: '破阵横扫', roleColor: '#f97316', statuses: ['vulnerable'] },
+    sniper_pierce:    { roleTag: '贯甲狙杀', roleColor: '#eab308', statuses: ['vulnerable'] },
+    dot_catalyst:     { roleTag: '灾厄引爆', roleColor: '#ec4899', statuses: ['grievous'] },
+    guardian_riposte: { roleTag: '铁壁反击', roleColor: '#60a5fa', statuses: ['block'] },
+    medic_sanctuary:  { roleTag: '圣域护盾', roleColor: '#4ade80', statuses: ['block'] },
+    assassin_shadow:  { roleTag: '暗影奇袭', roleColor: '#c084fc', statuses: ['vulnerable'] },
+    tempo_commander:  { roleTag: '极速统帅', roleColor: '#22d3ee', statuses: ['haste'] },
+    vamp_drain:       { roleTag: '猩红汲取', roleColor: '#f43f5e', statuses: ['grievous'] },
+    aoe_cataclysm:    { roleTag: '全域核爆', roleColor: '#fb923c', statuses: ['vulnerable'] },
+    control_disrupt:  { roleTag: '控场扰阵', roleColor: '#818cf8', statuses: ['slow'] },
+    thorns_bulwark:   { roleTag: '荆棘反震', roleColor: '#34d399', statuses: ['thorns', 'block'] },
+    blind_mirage:     { roleTag: '致盲控场', roleColor: '#a78bfa', statuses: ['blind', 'slow'] },
+    grievous_reaper:  { roleTag: '重伤禁疗', roleColor: '#fb7185', statuses: ['grievous'] },
+    haste_echo:       { roleTag: '疾风回响', roleColor: '#38bdf8', statuses: ['haste'] },
+    vuln_executioner: { roleTag: '易伤处决', roleColor: '#f59e0b', statuses: ['vulnerable'] },
+  });
+
+  const STAGE2_SYNERGY_BY_KEYSTONE = [
+    (b) => `破晓联动【${b.roleTag}】：对首领/精英触发本流派核心状态时，额外造成+15%处决暴伤`,
+    (b) => `共鸣联动【${b.roleTag}】：元素反应同时刷新本流派战术状态(+1回合)并溅射真伤`,
+    (b) => `疾风联动【${b.roleTag}】：追击回响同步继承本流派战术状态，连动压缩核心技冷却`,
+    (b) => `不朽联动【${b.roleTag}】：不朽壁垒触发时额外叠2层格挡盾与2回合荆棘护体`,
+    (b) => `深渊联动【${b.roleTag}】：对≤45%血敌人必挂重伤禁疗，击杀瞬间刷新全部冷却`,
+  ];
 
   // V3 Stage-2 Awakening Keystones (Active Synergy Triggers)
   const STAGE2_KEYSTONES = [
@@ -230,6 +296,44 @@
     if (effType === 'burn' || effType === 'blight' || effType === 'bleed' || /催化|瘟疫|剧毒|引爆|蔓延|爆发|狐火/.test(tag)) return 'dot_catalyst';
     if (effType === 'curse' || effType === 'mark' || effType === 'shock' || effType === 'void' || effType === 'deStealth' || effType === 'purgeBuffs' || /控|咒|乱序|瘫痪|魅惑|标记|破隐|拉扯/.test(tag)) return 'control_disrupt';
     return 'cleave_vanguard';
+  }
+
+  const _HERO_DOCTRINE_CACHE = {};
+  const _FALLBACK_POOL_BY_DOC = {
+    medic_sanctuary:  ['thorns_bulwark', 'tempo_commander', 'blind_mirage', 'guardian_riposte', 'haste_echo'],
+    guardian_riposte: ['thorns_bulwark', 'cleave_vanguard', 'vuln_executioner', 'blind_mirage', 'control_disrupt'],
+    sniper_pierce:    ['vuln_executioner', 'haste_echo', 'blind_mirage', 'grievous_reaper', 'assassin_shadow'],
+    vamp_drain:       ['grievous_reaper', 'vuln_executioner', 'dot_catalyst', 'cleave_vanguard', 'haste_echo'],
+    dot_catalyst:     ['grievous_reaper', 'blind_mirage', 'aoe_cataclysm', 'vuln_executioner', 'control_disrupt'],
+    aoe_cataclysm:    ['vuln_executioner', 'haste_echo', 'blind_mirage', 'dot_catalyst', 'grievous_reaper'],
+    assassin_shadow:  ['haste_echo', 'blind_mirage', 'vuln_executioner', 'grievous_reaper', 'sniper_pierce'],
+    tempo_commander:  ['haste_echo', 'blind_mirage', 'thorns_bulwark', 'vuln_executioner', 'medic_sanctuary'],
+    control_disrupt:  ['blind_mirage', 'grievous_reaper', 'thorns_bulwark', 'haste_echo', 'vuln_executioner'],
+    cleave_vanguard:  ['vuln_executioner', 'thorns_bulwark', 'grievous_reaper', 'haste_echo', 'blind_mirage'],
+  };
+  const _ALL_15_DOCTRINES = [
+    'vuln_executioner', 'thorns_bulwark', 'blind_mirage', 'grievous_reaper', 'haste_echo',
+    'cleave_vanguard', 'sniper_pierce', 'dot_catalyst', 'guardian_riposte', 'medic_sanctuary',
+    'assassin_shadow', 'tempo_commander', 'vamp_drain', 'aoe_cataclysm', 'control_disrupt'
+  ];
+
+  function resolveHeroStage1Doctrines(heroId) {
+    if (_HERO_DOCTRINE_CACHE[heroId]) return _HERO_DOCTRINE_CACHE[heroId];
+    const list = getHeroStage1List(heroId);
+    const used = new Set();
+    const assigned = [];
+    for (let i = 0; i < list.length; i++) {
+      const baseDoc = resolveKitDoctrine(list[i]);
+      let chosen = baseDoc;
+      if (used.has(chosen)) {
+        const pool = (_FALLBACK_POOL_BY_DOC[baseDoc] || []).concat(_ALL_15_DOCTRINES);
+        chosen = pool.find(d => !used.has(d)) || _ALL_15_DOCTRINES[i % _ALL_15_DOCTRINES.length];
+      }
+      used.add(chosen);
+      assigned.push(chosen);
+    }
+    _HERO_DOCTRINE_CACHE[heroId] = assigned;
+    return assigned;
   }
 
   // Stage-2 Ultimate Catalysts (5 per hero, combined with any of the 5 Stage-1 Styles = 5x5 = 25 unique Full-Kit Ultimate Builds!)
@@ -300,6 +404,13 @@
     shuffle: '扰乱阵型',
     buff: '属性增幅',
     heal: '治疗',
+    vulnerable: '易伤(+25%承伤)',
+    thorns: '荆棘反伤',
+    blind: '致盲(-25精准)',
+    grievous: '重伤禁疗',
+    haste: '迅捷(+4速)',
+    slow: '缓速(-3速)',
+    block: '格挡盾(-45%伤)',
   };
 
   function ensureEvolutionFields(hero) {
@@ -319,9 +430,20 @@
     const list = getHeroStage1List(heroId);
     if (s1Idx == null || !list[s1Idx]) return null;
     const s1 = list[s1Idx];
-    const doctrineId = resolveKitDoctrine(s1);
+    const heroDocs = resolveHeroStage1Doctrines(heroId);
+    const doctrineId = heroDocs[s1Idx] || resolveKitDoctrine(s1);
     const doctrine = KIT_DOCTRINES[doctrineId] || KIT_DOCTRINES.cleave_vanguard;
     const mech = DOCTRINE_MECHANICS[doctrineId] || DOCTRINE_MECHANICS.cleave_vanguard;
+    const badge = DOCTRINE_BADGES[doctrineId] || DOCTRINE_BADGES.cleave_vanguard;
+    const makeHook = (kIdx) => ({
+      id: doctrineId,
+      roleTag: badge.roleTag,
+      roleColor: badge.roleColor,
+      tacticalStatuses: badge.statuses.slice(),
+      loopShort: mech.loopZh,
+      tradeoffShort: mech.tradeoffZh,
+      s2Synergy: (kIdx != null && STAGE2_SYNERGY_BY_KEYSTONE[kIdx]) ? STAGE2_SYNERGY_BY_KEYSTONE[kIdx](badge) : '',
+    });
     if (s2Idx == null || !STAGE2_CATALYSTS[s2Idx]) {
       const s1Mods = Object.assign({}, s1.passive.mods);
       Object.entries(mech.tradeoffMods || {}).forEach(([k, v]) => { s1Mods[k] = (s1Mods[k] || 0) + v; });
@@ -339,6 +461,7 @@
         doctrineZh: doctrine.zh,
         doctrineSummary: `${doctrine.summary} ｜ ${mech.loopZh}（${mech.tradeoffZh}）`,
         doctrineMechanic: mech,
+        branchHook: makeHook(null),
         keystone: null,
         prefix: s1.prefix,
         dmgMul: s1.dmgMul,
@@ -372,6 +495,7 @@
       doctrineZh: `${doctrine.zh}×${s2.tag}`,
       doctrineSummary: `${doctrine.summary} ｜ ${mech.loopZh}（${mech.tradeoffZh}） ｜ 终极核心【${keystone.zh}】：${keystone.desc}`,
       doctrineMechanic: mech,
+      branchHook: makeHook(s2.idx),
       keystone,
       s2CatalystIdx: s2Idx,
       prefix: comboPrefix,
@@ -625,6 +749,50 @@
           cloned.fromRanks = [1, 2, 3, 4];
           _pushUniqueEff(cloned.effects, { type: 'buff', stat: 'acc', val: 12, dur: 2 }, addedEffLabels);
         }
+      } else if (doctrine === 'thorns_bulwark') {
+        if (isSup) {
+          cloned.fromRanks = [1, 2, 3, 4];
+          _pushUniqueEff(cloned.effects, { type: 'block', stacks: 1, chance: 100 }, addedEffLabels);
+          _pushUniqueEff(cloned.effects, { type: 'thorns', dur: 2, chance: 100 }, addedEffLabels);
+        } else if (isOff) {
+          cloned.fromRanks = [1, 2, 3];
+          if (idx === 0 || isLast) _pushUniqueEff(cloned.effects, { type: 'thorns', dur: 2, chance: 100 }, addedEffLabels);
+          else _pushUniqueEff(cloned.effects, { type: 'block', stacks: 1, chance: 100 }, addedEffLabels);
+        }
+      } else if (doctrine === 'blind_mirage') {
+        if (isOff) {
+          cloned.targetRanks = [1, 2, 3, 4];
+          if (idx % 2 === 0) _pushUniqueEff(cloned.effects, { type: 'blind', dur: 2, chance: 120 }, addedEffLabels);
+          else _pushUniqueEff(cloned.effects, { type: 'slow', dur: 2, chance: 120 }, addedEffLabels);
+        } else {
+          cloned.fromRanks = [1, 2, 3, 4];
+          _pushUniqueEff(cloned.effects, { type: 'buff', stat: 'dodge', val: 12, dur: 2 }, addedEffLabels);
+        }
+      } else if (doctrine === 'grievous_reaper') {
+        if (isOff) {
+          _pushUniqueEff(cloned.effects, { type: 'grievous', dur: 2, chance: 125 }, addedEffLabels);
+          if (idx === 0 || isLast) _pushUniqueEff(cloned.effects, { type: 'armorPierce', ratio: 0.25 }, addedEffLabels);
+        } else {
+          cloned.fromRanks = [1, 2, 3, 4];
+          _pushUniqueEff(cloned.effects, { type: 'buff', stat: 'dmgPct', val: 15, dur: 2 }, addedEffLabels);
+        }
+      } else if (doctrine === 'haste_echo') {
+        if (cloned.cooldown && cloned.cooldown > 0) cloned.cooldown = Math.max(0, cloned.cooldown - 1);
+        if (isSup || idx === 0) {
+          cloned.fromRanks = [1, 2, 3, 4];
+          _pushUniqueEff(cloned.effects, { type: 'haste', dur: 2, chance: 100 }, addedEffLabels);
+        } else if (isOff && isLast) {
+          _pushUniqueEff(cloned.effects, { type: 'cloneEcho', dur: 2 }, addedEffLabels);
+        }
+      } else if (doctrine === 'vuln_executioner') {
+        if (isOff) {
+          if (idx === 0 || idx === 1) _pushUniqueEff(cloned.effects, { type: 'vulnerable', dur: 2, chance: 125 }, addedEffLabels);
+          if (isLast) _pushUniqueEff(cloned.effects, { type: 'armorPierce', ratio: 0.30 }, addedEffLabels);
+          cloned.crit = (cloned.crit || 0) + 6;
+        } else {
+          cloned.fromRanks = [1, 2, 3, 4];
+          _pushUniqueEff(cloned.effects, { type: 'buff', stat: 'crit', val: 10, dur: 2 }, addedEffLabels);
+        }
       }
 
       // Unified element conversion on offensive skills
@@ -860,7 +1028,7 @@
     STAGE2_CATALYSTS,
     resolveKitDoctrine,
     ensureEvolutionFields,
-    getHeroStage1List,
+    getHeroStage1List, resolveHeroStage1Doctrines, DOCTRINE_BADGES,
     getStyleSpec,
     transformHeroSkills,
     previewKitTransformation,

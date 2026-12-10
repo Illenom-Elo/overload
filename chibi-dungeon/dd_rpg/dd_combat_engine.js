@@ -203,6 +203,7 @@
         if (unit.rank >= 3 && pm.backCrit) val += pm.backCrit;
         if (state && state.round === 1 && pm.round1Crit) val += pm.round1Crit;
         if (state && state.round === 1 && unit.evoDoctrineId === 'tempo_commander') val += 12;
+        if (unit.evoDoctrineId === 'haste_echo' && unit.haste > 0) val += 10;
         if (state && state.torch <= 50 && unit.eqBonus && Array.isArray(unit.eqBonus.set8Effects) && unit.eqBonus.set8Effects.includes('lowLightCrit')) val += 22;
       } else if (statName === 'acc') {
         if (unit.rank >= 3 && pm.backAcc) val += pm.backAcc;
@@ -1056,6 +1057,17 @@
       state.heroes.filter(h => !h.dead).forEach(h => applyStress(state, h, -4, '8件套元素共鸣'));
     }
 
+    if (actor && actor.side === 'hero' && actor.evoStage >= 2 && actor.evoCatalystIdx === 1) {
+      const splashAmt = Math.max(2, Math.round(rxDmg * 0.15));
+      const others = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse && e.uid !== target.uid);
+      if (others.length) {
+        const spTgt = others[Math.floor(state.rng() * others.length)];
+        applyDamage(state, spTgt, splashAmt, { killer: actor, armorPierce: true, sourceLabel: '极意元素链' });
+        logEvent(state, `⛓️ [极意元素链] ${actor.zh_name} 反应溅射 ${spTgt.zh_name} ${splashAmt} 真伤！`);
+      }
+      if (!actor.dead) applyStress(state, actor, -3, '极意元素链');
+    }
+
     logEvent(state, `⚡ [元素反应·${matched.name}] 在 ${target.zh_name} 身上引爆，造成 ${rxDmg} 反应爆发伤害！`);
     return matched;
   }
@@ -1373,9 +1385,13 @@
         logEvent(state, `🛡️ [格挡] ${target.zh_name} 消耗1层格挡减免45%伤害（剩余${target.blockStacks}层）！`);
       }
       if (target.thorns > 0 && killer && !killer.dead && killer.uid !== target.uid && sourceLabel !== '荆棘反伤') {
-        const refl = Math.max(1, Math.round(dmg * 0.25));
+        const isBulwark = target.side === 'hero' && target.evoDoctrineId === 'thorns_bulwark';
+        const refl = Math.max(1, Math.round(dmg * (isBulwark ? 0.3375 : 0.25)));
         killer.hp = Math.max(1, killer.hp - refl);
-        logEvent(state, `🌵 [荆棘反伤] ${target.zh_name} 反弹 ${refl} 点伤害给 ${killer.zh_name}！`);
+        if (isBulwark) {
+          pushUniqueMod(target, { stat: 'prot', val: 4, dur: 2, label: '荆棘壁垒', sourceKey: 'evo_thorns:prot' });
+        }
+        logEvent(state, `🌵 [荆棘反伤] ${target.zh_name} 反弹 ${refl} 点伤害给 ${killer.zh_name}${isBulwark ? '（荆棘壁垒护甲+4%）' : ''}！`);
       }
     }
     if (target.side === 'hero' && isCrit && !isDot && target.eqBonus && target.eqBonus.critTakenPct > 0) {
@@ -1768,6 +1784,9 @@
     if (actor) actor._tacticianThisAct = false;
     const hits = [];
     actor._castStressHealDone = false;
+    actor._castBlockDone = false;
+    actor._castThornsDone = false;
+    actor._castHasteDone = false;
     for (let t = 0; t < targets.length; t++) {
       const target = targets[t];
       if (target.dead) continue;
@@ -1785,7 +1804,8 @@
             const healInPct = (target.progMods && target.progMods.healInPct) || 0;
             const _rgHeal = (hasEquipTrait(actor, 'radiant_grace') ? 25 : 0) * ((state.torch ?? 100) >= 75 ? 1 : 0);
             const vampHealPen = (target.evoDoctrineId === 'vamp_drain' && target.uid !== actor.uid) ? 0.80 : 1.0;
-            const healMul = Math.max(0.35, (1 + (healPctTot + _rgHeal) / 100) * (1 + healInPct / 100) * vampHealPen);
+            const grievousReapPen = (target.evoDoctrineId === 'grievous_reaper') ? 0.85 : 1.0;
+            const healMul = Math.max(0.35, (1 + (healPctTot + _rgHeal) / 100) * (1 + healInPct / 100) * vampHealPen * grievousReapPen);
             const hAmt = Math.max(1, Math.round(randInt(state.rng, ef.min || 4, ef.max || 8) * healMul));
             if (actor.side === 'hero' && actor.evoDoctrineId === 'medic_sanctuary') {
               pushUniqueMod(target, { stat: 'prot', val: 10, dur: 2, label: '圣泉护甲', sourceKey: 'evo_medic:prot' });
@@ -1858,6 +1878,13 @@
       if (actor.id === 'grok_vamp' && !actor.isDegraded && ((target.elements && (target.elements.bleed > 0 || target.elements.curse > 0)) || target.dots.some((d) => d.type === 'bleed'))) {
         critBonus += 15;
       }
+      if (actor.side === 'hero' && actor.evoDoctrineId === 'blind_mirage' && (target.blind > 0 || target.slow > 0)) {
+        rawDmg = Math.round(rawDmg * 1.18);
+        applyStress(state, actor, -3, '迷雾致盲减压');
+      }
+      if (actor.side === 'hero' && actor.evoDoctrineId === 'grievous_reaper' && target.grievous > 0) {
+        rawDmg = Math.round(rawDmg * 1.12) + Math.max(2, Math.round(rawDmg * 0.12));
+      }
       if (actor.side === 'hero' && actor.evoDoctrineId === 'cleave_vanguard' && ((target.rank || 1) <= 2 || (target.elements && target.elements.sunder > 0))) {
         critBonus += 10;
       }
@@ -1872,8 +1899,10 @@
       if ((skill.dmgMax || 0) > 0 || extraSummonDmg > 0) {
         let _critMul = actor.side === 'hero' ? (getStat(actor, 'critDmg', state) / 100) : 1.5;
         if (actor.side === 'hero' && actor.evoDoctrineId === 'sniper_pierce' && actor.rank >= 3) _critMul += 0.25;
+        if (actor.side === 'hero' && actor.evoDoctrineId === 'vuln_executioner' && target.vulnerable > 0) _critMul += 0.20;
         if (actor.side === 'hero' && actor.evoDoctrineId === 'assassin_shadow' && (actor.stealthed > 0 || (target.maxHp > 0 && target.hp / target.maxHp >= 0.85))) _critMul += 0.30;
         if (actor.side === 'hero' && actor.evoStage >= 2 && actor.evoCatalystIdx === 0 && (target.tier === 'boss' || target.tier === 'elite' || (target.size || 1) >= 2)) _critMul += 0.30;
+        if (actor.side === 'hero' && actor.evoStage >= 2 && actor.evoCatalystIdx === 0 && (target.tier === 'boss' || target.tier === 'elite' || (target.size || 1) >= 2) && (target.vulnerable > 0 || target.blind > 0 || target.grievous > 0 || target.slow > 0)) _critMul += 0.15;
         if (isCrit && target.side === 'enemy' && hasEnemyAffix(target, 'resilient')) _critMul = Math.max(1.05, _critMul - 0.40);
         let base = isCrit ? Math.round((skill.dmgMax || 0) * _critMul) : randInt(state.rng, skill.dmgMin || 0, skill.dmgMax || 0);
         base += extraSummonDmg;
@@ -1904,6 +1933,7 @@
           } else if (doc === 'guardian_riposte') {
             base *= (1 + Math.floor(Math.max(0, getStat(actor, 'prot', state)) / 10) * 0.04);
           } else if (doc === 'medic_sanctuary') base *= 0.90;
+          else if (doc === 'haste_echo') base *= 0.95;
           else if (doc === 'tempo_commander' || doc === 'control_disrupt') base *= 0.94;
           else if (doc === 'vamp_drain' && actor.maxHp > 0) {
             const missSteps = Math.floor(Math.max(0, 1 - actor.hp / actor.maxHp) * 10);
@@ -2072,6 +2102,19 @@
             applyStress(state, actor, -(ef.val || ef.amount || 8), skill.name);
           } else if (ef.type === 'buff' && !actor.dead) {
             pushUniqueMod(actor, { stat: ef.stat, val: ef.val, dur: ef.dur || 2, label: skill.name, sourceKey: `${skill.id || skill.name}:self:${ef.stat}` });
+          } else if (ef.type === 'block' && !actor.dead && !actor._castBlockDone) {
+            actor._castBlockDone = true;
+            const addB = Math.max(1, ef.stacks || ef.val || 1);
+            actor.blockStacks = Math.min(4, (actor.blockStacks || 0) + addB);
+            logEvent(state, `🛡️ ${actor.zh_name} 获得 ${addB} 层【格挡】（当前${actor.blockStacks}层）！`);
+          } else if (ef.type === 'thorns' && !actor.dead && !actor._castThornsDone) {
+            actor._castThornsDone = true;
+            actor.thorns = Math.max(actor.thorns || 0, ef.dur || 2);
+            logEvent(state, `🌵 ${actor.zh_name} 获得 ${actor.thorns} 回合【荆棘反伤】！`);
+          } else if (ef.type === 'haste' && !actor.dead && !actor._castHasteDone) {
+            actor._castHasteDone = true;
+            actor.haste = Math.max(actor.haste || 0, ef.dur || 2);
+            logEvent(state, `⚡ ${actor.zh_name} 获得 ${actor.haste} 回合【迅捷】（速度+4）！`);
           }
         }
 
@@ -2132,6 +2175,9 @@
           if (ef.type === 'cureDots') actor.dots = [];
           else if (ef.type === 'stressHeal' && !actor._castStressHealDone) { actor._castStressHealDone = true; applyStress(state, actor, -(ef.val || ef.amount || 8), skill.name); }
           else if (ef.type === 'buff') pushUniqueMod(actor, { stat: ef.stat, val: ef.val, dur: ef.dur || 2, label: skill.name, sourceKey: `${skill.id || skill.name}:self:${ef.stat}` });
+          else if (ef.type === 'block' && !actor._castBlockDone) { actor._castBlockDone = true; const addB = Math.max(1, ef.stacks || ef.val || 1); actor.blockStacks = Math.min(4, (actor.blockStacks || 0) + addB); logEvent(state, `🛡️ ${actor.zh_name} 获得 ${addB} 层【格挡】（当前${actor.blockStacks}层）！`); }
+          else if (ef.type === 'thorns' && !actor._castThornsDone) { actor._castThornsDone = true; actor.thorns = Math.max(actor.thorns || 0, ef.dur || 2); logEvent(state, `🌵 ${actor.zh_name} 获得 ${actor.thorns} 回合【荆棘反伤】！`); }
+          else if (ef.type === 'haste' && !actor._castHasteDone) { actor._castHasteDone = true; actor.haste = Math.max(actor.haste || 0, ef.dur || 2); logEvent(state, `⚡ ${actor.zh_name} 获得 ${actor.haste} 回合【迅捷】（速度+4）！`); }
         }
       }
       // Post-hit hero passives & 8-piece masteries (trigger even on killing blows)
@@ -2214,6 +2260,29 @@
         if (doc === 'cleave_vanguard' && killedNow && (target.rank || 1) <= 2) {
           state.heroes.forEach(h => { if (!h.dead) applyStress(state, h, -4, '破阵势'); });
           pushUniqueMod(actor, { stat: 'spd', val: 3, dur: 2, label: '破阵疾驰', sourceKey: 'evo_cleave:spd' });
+        }
+        if (doc === 'haste_echo' && !actor.dead) {
+          actor.haste = Math.max(actor.haste || 0, 2);
+          if (isCrit && actor.cooldowns && state.rng() < 0.30) {
+            const activeCds = Object.keys(actor.cooldowns).filter(k => actor.cooldowns[k] > 0);
+            if (activeCds.length) {
+              const pickCd = activeCds[Math.floor(state.rng() * activeCds.length)];
+              actor.cooldowns[pickCd] -= 1;
+              logEvent(state, `⚡ [迅捷连动] ${actor.zh_name} 暴击触发迅捷回响，技能冷却-1！`);
+            }
+          }
+        }
+        if (doc === 'vuln_executioner' && killedNow && target.vulnerable > 0 && actor.cooldowns) {
+          for (const ck in actor.cooldowns) { if (actor.cooldowns[ck] > 0) actor.cooldowns[ck] -= 1; }
+          logEvent(state, `🎯 [破绽处决] ${actor.zh_name} 击杀易伤目标，全技能冷却-1！`);
+        }
+        if (actor.evoStage >= 2 && actor.evoCatalystIdx === 4 && !target.isCorpse) {
+          if (!target.dead && target.maxHp > 0 && target.hp / target.maxHp <= 0.45) {
+            target.grievous = Math.max(target.grievous || 0, 2);
+          }
+          if (killedNow && actor.cooldowns) {
+            for (const ck in actor.cooldowns) { if (actor.cooldowns[ck] > 0) actor.cooldowns[ck] -= 1; }
+          }
         }
         if (doc === 'assassin_shadow' && killedNow && !actor.dead) {
           actor.stealthed = Math.max(actor.stealthed || 0, 1);
@@ -2420,7 +2489,10 @@
           }
         }
         if (!hasHeal && !hasStressHeal && !hasOpener && !hasGuard) {
-          const sc = state.round === 1 ? 34 : 18;
+          let sc = state.round === 1 ? 34 : 18;
+          if (effs.some((e) => e.type === 'block') && (hero.blockStacks || 0) < 2) sc += 26;
+          if (effs.some((e) => e.type === 'thorns') && !hero.thorns) sc += (hero.evoDoctrineId === 'thorns_bulwark' ? 42 : 28);
+          if (effs.some((e) => e.type === 'haste') && !hero.haste) sc += (hero.evoDoctrineId === 'haste_echo' ? 38 : 24);
           if (sc > bestScore) { bestScore = sc; bestDecision = { action: 'skill', skill: sk }; }
         }
         continue;
@@ -2470,6 +2542,17 @@
           // Prioritize backline stress casters / bosses
           if (foe.rank >= 3) sc += 10;
           if (foe.tier === 'boss') sc += 8;
+          // Tactical 7-status & doctrine synergy scoring
+          if (foe.vulnerable > 0) sc += (hero.evoDoctrineId === 'vuln_executioner' ? 38 : 18);
+          if (hero.evoDoctrineId === 'blind_mirage' && (foe.blind > 0 || foe.slow > 0)) sc += 24;
+          if (hero.evoDoctrineId === 'grievous_reaper' && foe.grievous > 0) sc += 24;
+          if (effs.some((e) => e.type === 'vulnerable') && !foe.vulnerable) sc += 14;
+          if (effs.some((e) => e.type === 'blind') && !foe.blind) sc += (foe.tier === 'boss' || foe.tier === 'elite' ? 20 : 12);
+          if (effs.some((e) => e.type === 'grievous') && !foe.grievous) sc += 12;
+          if (effs.some((e) => e.type === 'slow') && !foe.slow) sc += 10;
+          if (effs.some((e) => e.type === 'block') && (hero.blockStacks || 0) < 2) sc += 14;
+          if (effs.some((e) => e.type === 'thorns') && !hero.thorns) sc += 16;
+          if (effs.some((e) => e.type === 'haste') && !hero.haste) sc += 14;
           // Synergy: Marked + bonusVsMarked
           if (foe.marked > 0 && effs.some((e) => e.type === 'bonusVsMarked')) sc += 28;
           // Synergy: Elemental reaction trigger
