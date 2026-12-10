@@ -230,6 +230,10 @@ def fetch_latest_from_gemini(cfg: dict, state: dict) -> str | None:
             name = (m.group(1) if m else label).strip()
             if not name.lower().endswith(".zip"):
                 name += ".zip"
+            if name in set(cfg.get("ignore_names") or []):
+                log(f"gemini fetch: {name} is in ignore_names; skip")
+                b.close()
+                return None
             if already_have(name, cfg):
                 log(f"gemini fetch: already have {name}")
                 b.close()
@@ -284,7 +288,10 @@ def pick_new(cfg: dict, state: dict, force_zip: str | None):
         if not p.is_file():
             raise RuntimeError(f"zip not found: {p}")
         cands = [p]
+    ignore = set(cfg.get("ignore_names") or [])
     for p in cands:
+        if p.name in ignore:
+            continue
         sha = sha256_file(p)
         if not force_zip and sha in state["processed"]:
             continue
