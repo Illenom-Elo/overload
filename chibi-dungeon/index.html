@@ -3520,7 +3520,7 @@
 <script src="dd_rpg/dd_dd_systems.js"></script>
 <script src="dd_rpg/dd_monsters_db.js"></script>
 <script src="dd_rpg/dd_combat_engine.js?v=20261210_b6r1"></script>
-<script src="dd_rpg/dd_event_bus.js?v=20261210_arch1"></script><script src="dd_rpg/dd_chibi_svg.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_feedback_reporter.js?v=20261210_p0s1" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=20261210_p0s1" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=20261210_p2s1" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=20261210_p2s1" defer></script><script src="dd_rpg/dd_save_guard.js?v=20261210_p0r1"></script><script src="dd_rpg/dd_audio_sfx.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=20261210_p0mt1"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=m1_walk1" defer></script>
+<script src="dd_rpg/dd_event_bus.js?v=20261210_arch1"></script><script src="dd_rpg/dd_chibi_svg.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_feedback_reporter.js?v=20261210_p0s1" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=20261210_p0s1" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=rt2_set_sync" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=20261210_p2s1" defer></script><script src="dd_rpg/dd_save_guard.js?v=20261210_p0r1"></script><script src="dd_rpg/dd_audio_sfx.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=20261210_p0mt1"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=m1_walk3" defer></script>
 <script>
 (function () {
   const SAVE_KEY = 'overload_dd_rpg_save_v1';
@@ -4931,7 +4931,7 @@
           <div class="pd-slot-info">
             <div class="pd-slot-label">${sl.zh}</div>
             <div class="pd-slot-name">${it ? escapeHtml(it.name) : '（空槽位）'}</div>
-            <div class="pd-slot-sub">${it ? (it.isCrafted ? `${it.isClassRelic ? `<span class="eq-class-relic-badge" data-set-id="${it.setId || ''}">👑圣物</span>` : `<span class="eq-crafted-badge" data-set-id="${it.setId || ''}">Q版镇锻</span>`} ${traitTag}${it.setZh || ''}` : `<span class="eq-drop-badge">怪物掉落</span> 无套装`) : (sid === 'acc_c' && typeof DD_CLASS_RELIC_BY_HERO !== 'undefined' && DD_CLASS_RELIC_BY_HERO[hero.id] ? `👑 ${DD_CLASS_RELIC_BY_HERO[hero.id].zh}圣物位` : sl.hint)}</div>
+            <div class="pd-slot-sub">${it ? (it.isCrafted ? `${it.isClassRelic ? `<span class="eq-class-relic-badge" data-set-id="${it.setId || ''}">👑圣物</span>` : `<span class="eq-crafted-badge" data-set-id="${it.setId || ''}">Q版镇锻</span>`} ${traitTag}${it.setZh || ''}${it.infusedSetZh ? ` <span class="eq-infuse-badge" data-set-id="${it.infusedSetId || ''}">🔮${escapeHtml(it.infusedSetZh)}</span>` : ''}` : `<span class="eq-drop-badge">怪物掉落</span> ${it.infusedSetZh ? `<span class="eq-infuse-badge" data-set-id="${it.infusedSetId || ''}">🔮${escapeHtml(it.infusedSetZh)}</span>` : '无套装'}`) : (sid === 'acc_c' && typeof DD_CLASS_RELIC_BY_HERO !== 'undefined' && DD_CLASS_RELIC_BY_HERO[hero.id] ? `👑 ${DD_CLASS_RELIC_BY_HERO[hero.id].zh}圣物位` : sl.hint)}</div>
           </div>
           ${it ? `<button class="pd-unequip" data-pd-unequip="${sid}" title="卸下">✕</button>` : ''}
           ${(it && it.isCrafted && enh > 0) ? `<span class="pd-slot-enh">+${enh}</span>` : ''}${typeof renderLowDurabilityBadge === 'function' ? renderLowDurabilityBadge(it) : ''}
@@ -4942,7 +4942,7 @@
 
     document.querySelectorAll('[data-pd-slot]').forEach(el => {
       el.onclick = (e) => {
-        if (e.target && e.target.dataset && e.target.dataset.pdUnequip) return;
+        if (e.target && ((e.target.dataset && e.target.dataset.pdUnequip) || (e.target.closest && e.target.closest('[data-set-id]')))) return;
         const sid = el.dataset.pdSlot;
         eqSelectedSlotId = sid;
         eqCatFilter = DD_SLOT_BY_ID[sid].category; saveSessionEquipFilters({ cat: eqCatFilter });

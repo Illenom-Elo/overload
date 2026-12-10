@@ -150,6 +150,24 @@ def audit_static_contracts() -> Dict[str, Any]:
     else:
         checks_ok.append("chibi4kLeapLeg=0")
 
+    rig_txt = (DD_RPG_DIR / "dd_dd_rig_engine.js").read_text(encoding="utf-8")
+    if ":not(.dd-rig-walk-frame)" in rig_txt and ".dd-unit.clash-attacker .dd-rig-walk-layer" in rig_txt:
+        checks_ok.append("walk_clash_isolation_ok")
+    else:
+        failures.append("walk_clash_opacity_leak_risk")
+
+    ux_txt = (DD_RPG_DIR / "dd_sanctuary_ux.js").read_text(encoding="utf-8")
+    if (
+        "#btnBsOpenEquip" in ux_txt
+        and "[data-wear]" in ux_txt
+        and "#btnAutoEquipSet" in ux_txt
+        and "closest('[data-set-id]')" in idx_txt
+        and "it.infusedSetId" in idx_txt
+    ):
+        checks_ok.append("paperdoll_set_sync_wired_ok")
+    else:
+        failures.append("paperdoll_set_sync_wiring_gap")
+
     bs_section = idx_txt.split("function renderBlacksmith()")[1][:18000] if "function renderBlacksmith()" in idx_txt else ""
     if "深渊腐化" in bs_section:
         failures.append("blacksmith_corruption_ui_residual")
@@ -183,12 +201,26 @@ const fb = ctx.DDFeedback && ctx.DDFeedback.sanitizePayload ? ctx.DDFeedback.san
 if (!fb || fb.game !== 'chibi-dungeon') out.failures.push('feedback_missing_game_field');
 else out.ok.push('feedback_game=chibi-dungeon');
 
-// 2) SaveGuard gear-HP preservation
-const sample = { saveId: 'qa_sg', week: 5, gold: 500, roster: [{ uid: 'h1', id: 'gpt_dragon', hp: 75, stats: { maxHp: 45 } }], _integrity: { sig: 'abc' } };
-const gRes = ctx.DDSaveGuard && ctx.DDSaveGuard.validateAndRepair ? ctx.DDSaveGuard.validateAndRepair(JSON.parse(JSON.stringify(sample))) : { state: sample };
-const stOut = gRes.state || gRes;
-if (stOut.roster && stOut.roster[0] && stOut.roster[0].hp === 75) out.ok.push('save_guard_gear_hp=75');
-else out.failures.push('save_guard_clamped_gear_hp');
+// 2) SaveGuard real migrateAndRepairSave gear-HP preservation + 200x fuzz (zero fallback)
+if (!ctx.DDSaveGuard || typeof ctx.DDSaveGuard.migrateAndRepairSave !== 'function') {
+  out.failures.push('save_guard_migrate_fn_missing');
+} else {
+  const sample = { saveId: 'qa_sg', week: 5, gold: 500, roster: [{ uid: 'h1', id: 'gpt_dragon', hp: 75, stats: { maxHp: 45 } }], _integrity: { sig: 'abc' } };
+  const gRes = ctx.DDSaveGuard.migrateAndRepairSave(JSON.parse(JSON.stringify(sample)));
+  const stOut = gRes && gRes.state;
+  if (stOut && stOut.roster && stOut.roster[0] && stOut.roster[0].hp === 75 && stOut.roster[0].stats.maxHp === 45) {
+    let fuzzOk = true;
+    for (let fi = 0; fi < 200; fi++) {
+      try {
+        ctx.DDSaveGuard.migrateAndRepairSave({ roster: fi % 3 === 0 ? null : [{ hp: fi * 10 - 50, stats: { maxHp: 40 } }], gold: fi % 5 === 0 ? 'bad' : fi * 10 });
+      } catch (_) { fuzzOk = false; break; }
+    }
+    if (fuzzOk) out.ok.push('save_guard_real_migrate_hp=75_fuzz200=ok');
+    else out.failures.push('save_guard_fuzz200_crashed');
+  } else {
+    out.failures.push('save_guard_clamped_gear_hp:' + JSON.stringify(stOut && stOut.roster && stOut.roster[0]));
+  }
+}
 
 // 3) 15x5 = 75 skill evo zero same-hero doctrine collisions
 const evo = ctx.DDSkillEvolution;
@@ -219,8 +251,8 @@ else out.failures.push('verified_chibi_poses_mismatch:' + poses.length);
 
 // 4b) VERIFIED_WALK_POSES >= 4 (Phase M1-1)
 const wPoses = ctx.DDRigEngine && ctx.DDRigEngine.VERIFIED_WALK_POSES ? Object.keys(ctx.DDRigEngine.VERIFIED_WALK_POSES) : [];
-if (wPoses.length >= 4) out.ok.push('verified_walk_poses=' + wPoses.length);
-else out.failures.push('verified_walk_poses_lt4:' + wPoses.length);
+if (wPoses.length >= 12) out.ok.push('verified_walk_poses=' + wPoses.length);
+else out.failures.push('verified_walk_poses_lt12:' + wPoses.length);
 
 // 5) Set preview 36/36
 const sets = ctx.DD_SET_BY_ID ? Object.keys(ctx.DD_SET_BY_ID) : [];
