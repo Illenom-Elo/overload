@@ -95,7 +95,7 @@
     u.stress = Math.round(safeNum(u.stress, 0, 0, 200));
     var maxHp = Math.max(10, Math.round(safeNum((u.stats && u.stats.maxHp) || u.maxHp, 36, 10, 99999)));
     u.stats.maxHp = maxHp;
-    u.hp = Math.round(safeNum(u.hp, maxHp, 0, maxHp));
+    u.hp = Math.round(safeNum(u.hp, maxHp, 0, 99999));
     if (!Array.isArray(u.posQuirks)) u.posQuirks = [];
     if (!Array.isArray(u.negQuirks)) u.negQuirks = [];
     if (!Array.isArray(u.diseases)) u.diseases = [];
@@ -200,6 +200,9 @@
       var raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return null;
       var parsed = JSON.parse(raw);
+      if (parsed && parsed._integrity) {
+        return { state: parsed, migrated: false, skippedSigned: true, version: CURRENT_SCHEMA_VERSION };
+      }
       var res = migrateAndRepairSave(parsed);
       var nextJson = JSON.stringify(res.state);
       if (nextJson !== raw) {

@@ -87,10 +87,10 @@
       'html[data-sanctuary-theme]:not([data-sanctuary-theme="crypt"]) body{background-color:var(--dd-sanctuary-bg)!important;}' +
       'html[data-sanctuary-theme]:not([data-sanctuary-theme="crypt"]) .facility-card,' +
       'html[data-sanctuary-theme]:not([data-sanctuary-theme="crypt"]) .q-card{background-color:var(--dd-sanctuary-card)!important;border-color:color-mix(in srgb,var(--dd-sanctuary-accent) 42%,transparent)!important;}' +
-      '#ddThemeDock{position:fixed;left:10px;bottom:calc(114px + env(safe-area-inset-bottom,0px));z-index:8885;display:flex;align-items:center;gap:4px;}' +
-      '#ddThemeToggle{min-width:44px;min-height:44px;padding:0 11px;border-radius:999px;border:1px solid var(--dd-sanctuary-accent,#a78bfa);' +
-      'background:#171327;color:var(--dd-sanctuary-gold,#fde047);font:700 12px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.42);}' +
-      '#ddThemeTray{display:none;flex-wrap:wrap;gap:4px;padding:5px;border-radius:12px;background:#141024;border:1px solid rgba(255,255,255,0.18);box-shadow:0 6px 18px rgba(0,0,0,0.55);max-width:min(300px,calc(100vw - 80px));}' +
+      '#ddThemeDock{position:relative;z-index:8896;display:inline-flex;align-items:center;gap:4px;}' +
+      '#ddThemeToggle{min-width:40px;min-height:36px;padding:0 11px;border-radius:999px;border:1px solid var(--dd-sanctuary-accent,#a78bfa);' +
+      'background:#171327;color:var(--dd-sanctuary-gold,#fde047);font:700 12px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.35);white-space:nowrap;}' +
+      '#ddThemeTray{display:none;position:absolute;top:calc(100% + 6px);right:0;z-index:9020;flex-wrap:wrap;gap:4px;padding:6px;border-radius:12px;background:#141024;border:1px solid rgba(255,255,255,0.22);box-shadow:0 8px 22px rgba(0,0,0,0.65);width:max-content;max-width:min(300px,calc(100vw - 20px));}' +
       '#ddThemeTray.open{display:flex;}' +
       '.dd-theme-chip{min-width:44px;min-height:44px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,255,255,0.15);background:#221c38;color:#eee8ff;font:700 11.5px/1 system-ui,sans-serif;cursor:pointer;}' +
       '.dd-theme-chip.active{border-color:#fde047;background:#332854;color:#fde047;}' +
@@ -151,6 +151,26 @@
     }
   }
 
+  function ensureTopUtilBar() {
+    var bar = document.getElementById('ddTopUtilBar');
+    if (bar) return bar;
+    if (!document.getElementById('ddTopUtilBarStyle')) {
+      var st = document.createElement('style');
+      st.id = 'ddTopUtilBarStyle';
+      st.textContent =
+        '#ddTopUtilBar{position:relative;z-index:8895;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;padding:calc(4px + env(safe-area-inset-top,0px)) 10px 4px;background:rgba(15,11,26,0.92);border-bottom:1px solid rgba(167,139,250,0.22);box-sizing:border-box;width:100%;}' +
+        '@media (max-width:640px){#ddTopUtilBar{gap:5px;padding:calc(3px + env(safe-area-inset-top,0px)) 8px 3px;}}';
+      document.head.appendChild(st);
+    }
+    bar = document.createElement('div');
+    bar.id = 'ddTopUtilBar';
+    bar.setAttribute('role', 'toolbar');
+    bar.setAttribute('aria-label', 'Quick Tools');
+    if (document.body.firstChild) document.body.insertBefore(bar, document.body.firstChild);
+    else document.body.appendChild(bar);
+    return bar;
+  }
+
   function init() {
     if (global.__ddSanctuaryUxInit) return;
     global.__ddSanctuaryUxInit = true;
@@ -170,7 +190,7 @@
 
       dock.appendChild(toggle);
       dock.appendChild(tray);
-      document.body.appendChild(dock);
+      ensureTopUtilBar().appendChild(dock);
 
       function renderDock() {
         var en = isEnglish();
@@ -546,6 +566,8 @@
 
   
   var _selectedGuildHeroUid = null;
+  var _lastGuildCtx = null;
+  var _guildRefreshBound = false;
   var _STATUS_CHIP_MAP = {
     vulnerable: '🎯 易伤 +25%承伤',
     thorns:     '🌵 荆棘 25%反伤',
@@ -555,19 +577,50 @@
     slow:       '🐌 缓速 -3速度',
     block:      '🛡️ 格挡 -45%伤'
   };
+  var _STATUS_CHIP_MAP_EN = {
+    vulnerable: '🎯 Vulnerable +25% Taken',
+    thorns:     '🌵 Thorns 25% Reflect',
+    blind:      '🙈 Blind -25 ACC',
+    grievous:   '💔 Grievous -45% Heal',
+    haste:      '⚡ Haste +4 SPD',
+    slow:       '🐌 Slow -3 SPD',
+    block:      '🛡️ Block -45% DMG'
+  };
 
   function renderGuildWorkbench(grid, G, helpers) {
     if (!grid || !G || !Array.isArray(G.roster) || !G.roster.length) return false;
+    _lastGuildCtx = { grid: grid, G: G, helpers: helpers };
+    if (!_guildRefreshBound) {
+      _guildRefreshBound = true;
+      registerRefresh(function () {
+        if (_lastGuildCtx && _lastGuildCtx.grid && _lastGuildCtx.grid.isConnected !== false) {
+          if (_lastGuildCtx.helpers && typeof _lastGuildCtx.helpers.onReselect === 'function') {
+            _lastGuildCtx.helpers.onReselect();
+          } else {
+            renderGuildWorkbench(_lastGuildCtx.grid, _lastGuildCtx.G, _lastGuildCtx.helpers);
+          }
+        }
+      });
+    }
     grid.classList.add('guild-wb-host');
+    var en = isEnglish();
+    var chipMap = en ? _STATUS_CHIP_MAP_EN : _STATUS_CHIP_MAP;
     var esc = (helpers && helpers.escapeHtml) || function (s) { return String(s || ''); };
     var ensureRpg = (helpers && helpers.ensureHeroRpgFields) || function () {};
     var getTitle = (helpers && helpers.getResolveTitle) || function (lv) { return 'Lv.' + (lv || 1); };
     var guildLv = (G.facilities && G.facilities.guild) || 1;
     var guildDisc = Math.max(0.5, 1 - (guildLv - 1) * 0.10);
+    var partyList = (Array.isArray(G.partyUids) && G.partyUids.length)
+      ? G.partyUids
+      : (Array.isArray(G.party) && G.party.length ? G.party : []);
+    var partySet = {};
+    for (var pi = 0; pi < partyList.length; pi++) {
+      if (partyList[pi]) partySet[partyList[pi]] = true;
+    }
 
     var selected = G.roster.find(function (x) { return x && x.uid === _selectedGuildHeroUid; });
     if (!selected) {
-      var partyFirst = Array.isArray(G.party) && G.party.length ? G.roster.find(function (x) { return x && x.uid === G.party[0]; }) : null;
+      var partyFirst = partyList.length ? G.roster.find(function (x) { return x && x.uid === partyList[0]; }) : null;
       selected = partyFirst || G.roster[0];
       _selectedGuildHeroUid = selected ? selected.uid : null;
     }
@@ -576,13 +629,18 @@
       ensureRpg(h);
       var evoKit = (global.DDSkillEvolution && global.DDSkillEvolution.resolveHeroKit) ? global.DDSkillEvolution.resolveHeroKit(h) : null;
       var st = evoKit ? evoKit.stage : 0;
-      var stTag = st === 2 ? '👑二阶' : (st === 1 ? '🌟一阶' : '⚔️基础');
+      var stTag = en
+        ? (st === 2 ? '👑S2' : (st === 1 ? '🌟S1' : '⚔️Base'))
+        : (st === 2 ? '👑二阶' : (st === 1 ? '🌟一阶' : '⚔️基础'));
       var hEvos = (global.DDSkillEvolution && global.DDSkillEvolution.getAvailableEvolutions) ? global.DDSkillEvolution.getAvailableEvolutions(h, guildLv) : [];
       var hasReady = hEvos.some(function (ev) { return ev.nextStage > 0 && ev.ready && G.gold >= ev.cost.gold && (G.heirlooms || 0) >= ev.cost.heirlooms; });
       var isAct = selected && h.uid === selected.uid;
+      var inParty = !!partySet[h.uid];
+      var readyBadge = hasReady ? (' <span style="color:#4ade80;font-size:10px;">' + (en ? '●Ready' : '●可进阶') + '</span>') : '';
+      var partyBadge = inParty ? (' <span style="color:#38bdf8;font-size:10px;">' + (en ? '🛡️Party' : '🛡️出战') + '</span>') : '';
       return '<button type="button" class="guild-hero-tab' + (isAct ? ' active' : '') + '" data-guild-select="' + esc(h.uid) + '">' +
         '<img src="' + esc(h.sprite) + '" alt="' + esc(h.zh_name) + '">' +
-        '<div><div class="ght-name">' + esc(h.zh_name) + (hasReady ? ' <span style="color:#4ade80;font-size:10px;">●可进阶</span>' : '') + '</div><div class="ght-meta">' + stTag + ' · Lv.' + (h.skillLv || 1) + '</div></div>' +
+        '<div><div class="ght-name">' + esc(h.zh_name) + partyBadge + readyBadge + '</div><div class="ght-meta">' + stTag + ' · Lv.' + (h.skillLv || 1) + '</div></div>' +
       '</button>';
     }).join('') + '</div>';
 
@@ -595,18 +653,35 @@
     var stage = evoKit ? evoKit.stage : 0;
     var spec = evoKit ? evoKit.spec : null;
     var passive = evoKit ? evoKit.passive : null;
-    var nextStageLabel = stage === 0 ? '一阶流派进阶（5大独立分支）' : (stage === 1 ? '二阶终极蜕变（流派联动觉醒）' : '已达二阶终极流派');
+    var nextStageLabel = en
+      ? (stage === 0 ? 'Stage 1 Doctrine (5 Distinct Branches)' : (stage === 1 ? 'Stage 2 Mastery (Doctrine Synergy)' : 'Stage 2 Mastery Complete'))
+      : (stage === 0 ? '一阶流派进阶（5大独立分支）' : (stage === 1 ? '二阶终极蜕变（流派联动觉醒）' : '已达二阶终极流派'));
+
+    var stagePillTxt = en
+      ? (stage === 2 ? '👑 Stage 2 Master' : (stage === 1 ? '🌟 Stage 1 Spec' : '⚔️ Base Form'))
+      : (stage === 2 ? '👑 二阶大师' : (stage === 1 ? '🌟 一阶流派' : '⚔️ 基础形态'));
+    var subStatsTxt = en
+      ? (esc(getTitle(h.level)) + ' · Skill Tier Lv.' + (h.skillLv || 1) + '/5 · DMG +' + (((h.skillLv || 1) - 1) * 10) + '% · ACC +' + (((h.skillLv || 1) - 1) * 3))
+      : (esc(getTitle(h.level)) + ' · 技能阶位 Lv.' + (h.skillLv || 1) + '/5 · 伤害+' + (((h.skillLv || 1) - 1) * 10) + '% · 精准+' + (((h.skillLv || 1) - 1) * 3));
+    var curSpecHtml = spec
+      ? (en
+          ? '<div class="ghb-cur"><b>Active Spec: [' + esc(spec.zh) + ']</b> · Passive "' + esc(passive ? passive.zh : '') + '": ' + esc(passive ? passive.desc : '') + '</div>'
+          : '<div class="ghb-cur"><b>当前流派：【' + esc(spec.zh) + '】</b> · 被动「' + esc(passive ? passive.zh : '') + '」：' + esc(passive ? passive.desc : '') + '</div>')
+      : '';
+    var upBtnTxt = en
+      ? ((h.skillLv || 1) >= 5 ? '✅ Max Tier' : (maxed ? '🔒 Req. Guild Lv.' + ((h.skillLv || 1) + 1) : '⬆️ Upgrade Skill Tier (' + cost + '🪙)'))
+      : ((h.skillLv || 1) >= 5 ? '✅ 阶位已满' : (maxed ? '🔒 需公会 Lv.' + ((h.skillLv || 1) + 1) : '⬆️ 升级技能阶位 (' + cost + '🪙)'));
 
     var bannerHtml = '<div class="guild-hero-banner">' +
       '<img src="' + esc(h.sprite) + '" alt="' + esc(h.zh_name) + '">' +
       '<div class="ghb-info">' +
         '<div class="ghb-title"><span>' + esc(h.zh_name) + '</span>' +
-        '<span class="guild-role-pill" style="background:' + (stage === 2 ? '#facc15' : (stage === 1 ? '#38bdf8' : '#cbd5e1')) + ';">' + (stage === 2 ? '👑 二阶大师' : (stage === 1 ? '🌟 一阶流派' : '⚔️ 基础形态')) + '</span></div>' +
-        '<div class="ghb-sub">' + esc(getTitle(h.level)) + ' · 技能阶位 Lv.' + (h.skillLv || 1) + '/5 · 伤害+' + (((h.skillLv || 1) - 1) * 10) + '% · 精准+' + (((h.skillLv || 1) - 1) * 3) + '</div>' +
-        (spec ? '<div class="ghb-cur"><b>当前流派：【' + esc(spec.zh) + '】</b> · 被动「' + esc(passive ? passive.zh : '') + '」：' + esc(passive ? passive.desc : '') + '</div>' : '') +
+        '<span class="guild-role-pill" style="background:' + (stage === 2 ? '#facc15' : (stage === 1 ? '#38bdf8' : '#cbd5e1')) + ';">' + stagePillTxt + '</span></div>' +
+        '<div class="ghb-sub">' + subStatsTxt + '</div>' +
+        curSpecHtml +
       '</div>' +
       '<button class="q-btn q-btn-gold" style="padding:7px 13px;font-size:12px;white-space:nowrap;" data-guild-up="' + esc(h.uid) + '"' + ((maxed || G.gold < cost) ? ' disabled' : '') + '>' +
-        ((h.skillLv || 1) >= 5 ? '✅ 阶位已满' : (maxed ? '🔒 需公会 Lv.' + ((h.skillLv || 1) + 1) : '⬆️ 升级技能阶位 (' + cost + '🪙)')) +
+        upBtnTxt +
       '</button>' +
     '</div>';
 
@@ -616,19 +691,19 @@
       var mHook = mSpec.branchHook || null;
       var mRole = mHook ? '<span class="guild-role-pill" style="background:' + esc(mHook.roleColor || '#facc15') + ';">' + esc(mHook.roleTag) + '</span>' : '';
       var mChips = (mHook && Array.isArray(mHook.tacticalStatuses) && mHook.tacticalStatuses.length)
-        ? '<div class="guild-status-row">' + mHook.tacticalStatuses.map(function (stKey) { return '<span class="guild-st-chip">' + esc(_STATUS_CHIP_MAP[stKey] || stKey) + '</span>'; }).join('') + '</div>'
+        ? '<div class="guild-status-row">' + mHook.tacticalStatuses.map(function (stKey) { return '<span class="guild-st-chip">' + esc(chipMap[stKey] || stKey) + '</span>'; }).join('') + '</div>'
         : '';
       var mLoop = mHook && mHook.loopShort ? '<div class="guild-mech-loop">' + esc(mHook.loopShort) + '</div>' : '';
       var mSyn = mHook && mHook.s2Synergy ? '<div class="guild-mech-synergy">✨ ' + esc(mHook.s2Synergy) + '</div>' : '';
       var mTrade = mHook && mHook.tradeoffShort ? '<div class="guild-mech-tradeoff">⚠️ ' + esc(mHook.tradeoffShort) + '</div>' : '';
       var mKit = (evos[0].kitPreview && evos[0].kitPreview.items && evos[0].kitPreview.items.length)
-        ? '<details class="guild-kit-diff" open><summary style="color:#fde68a;font-weight:800;cursor:pointer;">👑 ' + esc(evos[0].kitPreview.summaryText || '二阶完全体5技重构总览') + '</summary>' +
+        ? '<details class="guild-kit-diff" open><summary style="color:#fde68a;font-weight:800;cursor:pointer;">👑 ' + esc(evos[0].kitPreview.summaryText || (en ? 'Stage 2 Full 5-Skill Overhaul' : '二阶完全体5技重构总览')) + '</summary>' +
           evos[0].kitPreview.items.filter(function (it) { return it.changes && it.changes.length; }).slice(0, 5).map(function (it) {
             return '<div class="guild-kit-diff-item"><span style="color:#a5f3fc;">• ' + esc(it.baseName) + '</span><span>→ ' + esc(it.changes.join(' · ')) + '</span></div>';
           }).join('') + '</details>'
         : '';
       cardsHtml = '<div class="guild-branch-card ready" style="border-color:rgba(250,204,21,0.55);">' +
-        '<div class="guild-bc-head"><div class="guild-bc-title">👑 ' + esc(mSpec.zh) + mRole + '</div><span class="guild-role-pill" style="background:#facc15;color:#140e24;">✅ 已达二阶完全体</span></div>' +
+        '<div class="guild-bc-head"><div class="guild-bc-title">👑 ' + esc(mSpec.zh) + mRole + '</div><span class="guild-role-pill" style="background:#facc15;color:#140e24;">' + (en ? '✅ Stage 2 Mastered' : '✅ 已达二阶完全体') + '</span></div>' +
         mLoop + mChips + mSyn + mTrade + mKit + '</div>';
     } else cardsHtml = '<div class="guild-branch-grid">' + evos.map(function (ev) {
       var pSpec = ev.previewSpec;
@@ -636,23 +711,24 @@
       var cGold = ev.cost.gold, cHl = ev.cost.heirlooms;
       var canAfford = G.gold >= cGold && (G.heirlooms || 0) >= cHl;
       var canLearn = ev.nextStage > 0 && ev.ready && canAfford;
-      var btnTxt = '✅ 已终极进阶';
+      var btnTxt = en ? '✅ Mastered' : '✅ 已终极进阶';
       if (ev.nextStage > 0) {
-        if (!ev.guildOk) btnTxt = '🔒 需公会 Lv.' + ev.cost.guildLv;
-        else if (ev.uses < ev.reqUses) btnTxt = '施放 ' + ev.uses + '/' + ev.reqUses;
-        else btnTxt = '✨ 习得' + (ev.nextStage === 1 ? '一阶' : '二阶') + ' (' + cGold + '🪙+' + cHl + '🏺)';
+        if (!ev.guildOk) btnTxt = (en ? '🔒 Req. Guild Lv.' : '🔒 需公会 Lv.') + ev.cost.guildLv;
+        else if (ev.uses < ev.reqUses) btnTxt = (en ? 'Casts ' : '施放 ') + ev.uses + '/' + ev.reqUses;
+        else btnTxt = (en ? ('✨ Unlock S' + ev.nextStage) : ('✨ 习得' + (ev.nextStage === 1 ? '一阶' : '二阶'))) + ' (' + cGold + '🪙+' + cHl + '🏺)';
       }
       var rolePill = hook ? '<span class="guild-role-pill" style="background:' + esc(hook.roleColor || '#fde047') + ';">' + esc(hook.roleTag) + '</span>' : '';
       var statusChips = (hook && Array.isArray(hook.tacticalStatuses) && hook.tacticalStatuses.length)
         ? '<div class="guild-status-row">' + hook.tacticalStatuses.map(function (stKey) {
-            return '<span class="guild-st-chip">' + esc(_STATUS_CHIP_MAP[stKey] || stKey) + '</span>';
+            return '<span class="guild-st-chip">' + esc(chipMap[stKey] || stKey) + '</span>';
           }).join('') + '</div>'
         : '';
       var loopHtml = hook && hook.loopShort ? '<div class="guild-mech-loop">' + esc(hook.loopShort) + '</div>' : '';
       var synHtml = hook && hook.s2Synergy ? '<div class="guild-mech-synergy">✨ ' + esc(hook.s2Synergy) + '</div>' : '';
       var tradeHtml = hook && hook.tradeoffShort ? '<div class="guild-mech-tradeoff">⚠️ ' + esc(hook.tradeoffShort) + '</div>' : '';
+      var diffSuffix = en ? ' (Click to expand 5-skill diff)' : '（点击展开5技重构明细）';
       var diffHtml = (ev.nextStage > 0 && ev.kitPreview && ev.kitPreview.items && ev.kitPreview.items.length)
-        ? '<details class="guild-kit-diff"><summary style="color:#fde68a;font-weight:800;cursor:pointer;">🔄 ' + esc(ev.kitPreview.summaryText) + '（点击展开5技重构明细）</summary>' +
+        ? '<details class="guild-kit-diff"><summary style="color:#fde68a;font-weight:800;cursor:pointer;">🔄 ' + esc(ev.kitPreview.summaryText) + diffSuffix + '</summary>' +
           ev.kitPreview.items.filter(function (it) { return it.changes && it.changes.length; }).slice(0, 5).map(function (it) {
             return '<div class="guild-kit-diff-item"><span style="color:#a5f3fc;">• ' + esc(it.baseName) + '</span><span>→ ' + esc(it.changes.join(' · ')) + '</span></div>';
           }).join('') + '</details>'
@@ -661,7 +737,7 @@
       return '<div class="guild-branch-card' + (canLearn ? ' ready' : '') + '">' +
         '<div class="guild-bc-head">' +
           '<div><div class="guild-bc-title">' + esc(ev.nextStage > 0 && pSpec ? pSpec.zh : ev.skillName) + rolePill + '</div>' +
-          '<div style="font-size:11px;color:#93c5fd;margin-top:2px;">触发技：' + esc(ev.skillName) + ' (' + ev.uses + '/' + ev.reqUses + ')</div></div>' +
+          '<div style="font-size:11px;color:#93c5fd;margin-top:2px;">' + (en ? 'Trigger Skill: ' : '触发技：') + esc(ev.skillName) + ' (' + ev.uses + '/' + ev.reqUses + ')</div></div>' +
           '<button class="q-btn ' + (canLearn ? 'q-btn-mint' : '') + '" style="padding:4px 9px;font-size:11px;white-space:nowrap;" data-guild-evo="' + esc(h.uid) + ':' + ev.idx + ':' + ev.nextStage + '"' + (canLearn ? '' : ' disabled') + '>' + btnTxt + '</button>' +
         '</div>' +
         loopHtml + statusChips + synHtml + tradeHtml +
@@ -670,7 +746,9 @@
       '</div>';
     }).join('') + '</div>';
 
-    var footHtml = '<div class="guild-wb-foot"><span>当前阶段：' + nextStageLabel + '</span><span>传家宝 ' + (G.heirlooms || 0) + '🏺 · 公会 Lv.' + guildLv + '/5</span></div>';
+    var footHtml = en
+      ? '<div class="guild-wb-foot"><span>Current Tier: ' + nextStageLabel + '</span><span>Heirlooms ' + (G.heirlooms || 0) + '🏺 · Guild Lv.' + guildLv + '/5</span></div>'
+      : '<div class="guild-wb-foot"><span>当前阶段：' + nextStageLabel + '</span><span>传家宝 ' + (G.heirlooms || 0) + '🏺 · 公会 Lv.' + guildLv + '/5</span></div>';
     grid.innerHTML = stripHtml + '<div class="guild-wb-main">' + bannerHtml + cardsHtml + footHtml + '</div>';
 
     grid.querySelectorAll('[data-guild-select]').forEach(function (btn) {
@@ -680,6 +758,10 @@
       };
     });
     return true;
+  }
+
+  function getSelectedGuildHeroUid() {
+    return _selectedGuildHeroUid;
   }
 
   global.DDSanctuaryUX = {
@@ -697,7 +779,8 @@
     savePartyPreset: savePartyPreset,
     loadPartyPreset: loadPartyPreset,
     resolveValidPartyUids: resolveValidPartyUids,
-    renderGuildWorkbench: renderGuildWorkbench
+    renderGuildWorkbench: renderGuildWorkbench,
+    getSelectedGuildHeroUid: getSelectedGuildHeroUid
   };
 
   if (document.readyState === 'loading') {

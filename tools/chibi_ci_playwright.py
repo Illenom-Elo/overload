@@ -1190,6 +1190,155 @@ def run_b5_guild_workbench_and_set_infuse_e2e(browser, url):
         "console_errors": console_errors[:10],
     }
 
+
+def run_p0_mobile_save_and_layout_e2e(browser, url: str) -> dict:
+    """P0 Mobile (390x844) QA gate:
+    1) Zero bottom-left overlap for #ddFeedbackFab / #ddThemeToggle / #ddCoachReopen
+    2) HP-gear save (hp > stats.maxHp) survives page.reload() with zero _tamperFlag
+    3) .unit-statuses is absolute above head with 0px vertical push on .unit-sprite
+    4) DDFeedbackReporter.sanitizePayload outputs game: 'chibi-dungeon'
+    """
+    failures = []
+    checks_ok = []
+    page_errors = []
+    console_errors = []
+    context = browser.new_context(
+        viewport={"width": 390, "height": 844},
+        is_mobile=True,
+        has_touch=True,
+    )
+    page = context.new_page()
+    page.on("pageerror", lambda exc: page_errors.append(str(exc)))
+    page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
+    try:
+        page.goto(url, wait_until="domcontentloaded", timeout=25000)
+        page.wait_for_timeout(900)
+
+        # 1) Feedback sanitizePayload must include game: 'chibi-dungeon'
+        fb_check = page.evaluate("""() => {
+            const api = window.DDTelemetryGuard || window.DDFeedback;
+            if (!api || typeof api.sanitizePayload !== 'function') return { ok: false, reason: 'missing_api' };
+            const out = api.sanitizePayload({ kind: 'player_feedback', category: '视觉/界面', message: 'L4 mobile test' });
+            return { ok: !!(out && out.game === 'chibi-dungeon'), out };
+        }""")
+        if fb_check.get("ok"):
+            checks_ok.append("feedback_payload_has_game_chibi_dungeon")
+        else:
+            failures.append(f"feedback_payload_invalid={fb_check}")
+
+        # 2) Mobile 390x844 zero overlap between utility pills and bottom launch/party/back controls
+        overlap_res = page.evaluate("""() => {
+            const rectOf = (el) => {
+                if (!el) return null;
+                const st = getComputedStyle(el);
+                if (st.display === 'none' || st.visibility === 'hidden' || Number(st.opacity) === 0) return null;
+                const r = el.getBoundingClientRect();
+                return (r.width > 0 && r.height > 0) ? r : null;
+            };
+            const intersects = (a, b) => !(a.right <= b.left + 1 || a.left >= b.right - 1 || a.bottom <= b.top + 1 || a.top >= b.bottom - 1);
+            const utilIds = ['ddFeedbackFab', 'ddThemeToggle', 'ddCoachReopen'];
+            const bottomSels = ['#btnQuickLaunch', '.party-dock', '#btnWalkBack', '#btnWalkFwd', '#btnInteractTile'];
+            const overlaps = [];
+            for (const uid of utilIds) {
+                const ur = rectOf(document.getElementById(uid));
+                if (!ur) continue;
+                for (const sel of bottomSels) {
+                    const br = rectOf(document.querySelector(sel));
+                    if (br && intersects(ur, br)) overlaps.push(uid + '<->' + sel);
+                }
+            }
+            const fabRect = rectOf(document.getElementById('ddFeedbackFab'));
+            return { overlapCount: overlaps.length, overlaps, fabVisible: !!fabRect, fabTop: fabRect ? Math.round(fabRect.top) : -1 };
+        }""")
+        if overlap_res.get("fabVisible") and overlap_res.get("overlapCount") == 0:
+            checks_ok.append(f"mobile_390x844_zero_overlap_fabTop={overlap_res.get('fabTop')}")
+        else:
+            failures.append(f"mobile_overlap_or_hidden={overlap_res}")
+
+        # 3) Save persistence across reload when hero wears HP gear (hp > stats.maxHp)
+        save_setup = page.evaluate("""() => {
+            const raw = localStorage.getItem('overload_dd_rpg_save_v1');
+            let st = raw ? JSON.parse(raw) : null;
+            if (!st || !Array.isArray(st.roster) || !st.roster.length) return { ok: false, reason: 'no_initial_save' };
+            st.week = 7;
+            st.gold = 2345;
+            const h0 = st.roster[0];
+            const baseMax = (h0.stats && h0.stats.maxHp) ? h0.stats.maxHp : 45;
+            const boostedHp = baseMax + 25;
+            h0.hp = boostedHp;
+            localStorage.setItem('overload_dd_rpg_save_v1', JSON.stringify(st));
+            return { ok: true, saveId: st.saveId, boostedHp, baseMax };
+        }""")
+        if not save_setup.get("ok"):
+            failures.append(f"save_setup_failed={save_setup}")
+        else:
+            page.reload(wait_until="domcontentloaded", timeout=25000)
+            page.wait_for_timeout(900)
+            after_reload = page.evaluate("""() => {
+                const raw = localStorage.getItem('overload_dd_rpg_save_v1');
+                const st = raw ? JSON.parse(raw) : null;
+                return {
+                    hasSave: !!st,
+                    saveId: st ? st.saveId : null,
+                    week: st ? st.week : null,
+                    gold: st ? st.gold : null,
+                    hp0: (st && st.roster && st.roster[0]) ? st.roster[0].hp : null,
+                    tamperFlag: !!(st && st._tamperFlag)
+                };
+            }""")
+            if (
+                after_reload.get("hasSave")
+                and after_reload.get("saveId") == save_setup.get("saveId")
+                and after_reload.get("week") == 7
+                and after_reload.get("hp0") == save_setup.get("boostedHp")
+                and not after_reload.get("tamperFlag")
+            ):
+                checks_ok.append(f"save_reload_hp_boost_preserved={after_reload.get('hp0')}")
+            else:
+                failures.append(f"save_reload_lost_or_clamped={after_reload} expected={save_setup}")
+
+        # 4) .unit-statuses is absolute above head and causes 0px vertical shift on .unit-sprite
+        buff_pos_res = page.evaluate("""() => {
+            const host = document.createElement('div');
+            host.style.cssText = 'position:fixed;left:0;top:300px;width:120px;height:180px;display:flex;align-items:flex-end;visibility:hidden;';
+            host.innerHTML = '<div class="dd-unit hero-unit" style="width:100px;"><div class="unit-sprite-wrap"><img class="unit-sprite" style="height:100px;width:80px;display:block;"></div><div class="unit-pedestal"></div><div class="unit-bars"></div><div class="unit-statuses"></div></div>';
+            document.body.appendChild(host);
+            const stEl = host.querySelector('.unit-statuses');
+            const spEl = host.querySelector('.unit-sprite');
+            const beforeBottom = spEl.getBoundingClientRect().bottom;
+            const pos = getComputedStyle(stEl).position;
+            let badges = '';
+            for (let i = 0; i < 10; i++) badges += '<span class="st-vfx-badge st-pos" style="display:inline-block;width:24px;height:20px;">B</span>';
+            stEl.innerHTML = badges;
+            const afterBottom = spEl.getBoundingClientRect().bottom;
+            const stRect = stEl.getBoundingClientRect();
+            const spRect = spEl.getBoundingClientRect();
+            host.remove();
+            return {
+                position: pos,
+                deltaY: Math.abs(afterBottom - beforeBottom),
+                aboveHead: stRect.bottom <= spRect.top + 4
+            };
+        }""")
+        if buff_pos_res.get("position") == "absolute" and buff_pos_res.get("deltaY", 99) < 0.5 and buff_pos_res.get("aboveHead"):
+            checks_ok.append("unit_statuses_head_top_zero_shift")
+        else:
+            failures.append(f"unit_statuses_layout_failed={buff_pos_res}")
+    finally:
+        context.close()
+    if page_errors:
+        failures.append(f"p0_mobile_page_errors={len(page_errors)}")
+    if console_errors:
+        failures.append(f"p0_mobile_console_errors={len(console_errors)}")
+    return {
+        "case": "p0_mobile_save_and_layout_e2e",
+        "passed": len(failures) == 0,
+        "failures": failures,
+        "checks_ok": checks_ok,
+        "page_errors": page_errors[:10],
+        "console_errors": console_errors[:10],
+    }
+
 def main():
     httpd, port = start_static_server()
     url = f"http://127.0.0.1:{port}/chibi-dungeon/index.html"
@@ -1208,6 +1357,7 @@ def main():
             results.append(run_w17_bounty_and_supply_carry_e2e(browser, url))
             results.append(run_p0_crit_microtask_no_freeze_e2e(browser, url))
             results.append(run_b5_guild_workbench_and_set_infuse_e2e(browser, url))
+            results.append(run_p0_mobile_save_and_layout_e2e(browser, url))
             browser.close()
     finally:
         httpd.shutdown()

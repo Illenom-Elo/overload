@@ -78,7 +78,7 @@
       '.dd-unit.ally-targetable{filter:drop-shadow(0 0 10px rgba(74,222,128,0.72));}' +
       '.dd-skill-btn.selected{box-shadow:0 0 0 2px #fde047,0 4px 12px rgba(250,204,21,0.38)!important;}';
     style.textContent += '.st-vfx-badge .st-emoji-ic{font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;}' +
-    '#ddStatusHoverPop{position:fixed;z-index:9999;pointer-events:none;opacity:0;transform:translateY(3px);transition:opacity .12s ease,transform .12s ease;max-width:215px;padding:6px 9px;border-radius:8px;background:rgba(16,12,28,0.96);border:1px solid #d4af37;color:#fff4d6;font-size:11.5px;line-height:1.35;box-shadow:0 6px 18px rgba(0,0,0,0.55);}' +
+    '#ddStatusHoverPop{position:fixed;z-index:10500;max-width:min(280px,calc(100vw - 16px));padding:8px 11px;border-radius:10px;background:#161028;border:1.5px solid rgba(250,204,21,0.72);color:#f8f5ff;font:600 12px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,0.78);pointer-events:auto;display:none;}#ddStatusHoverPop.visible{display:block;}#ddStatusHoverPop b{color:#fde047;font-size:12.5px;display:block;margin-bottom:3px;}#ddStatusHoverPop .dd-stp-desc{color:#e2dcf7;font-weight:500;font-size:11.5px;white-space:pre-line;}.st-vfx-badge,#unitDetailModal .detail-pill{cursor:help;}' +
     '#ddStatusHoverPop.visible{opacity:1;transform:translateY(0);}' +
     '#ddStatusHoverPop .dd-stp-desc{color:#d8ccf0;font-size:11px;margin-top:2px;}';
     document.head.appendChild(style);
@@ -268,6 +268,114 @@
     slow:       { key: 'slow',       icon: '🐌', vfx: 'vfx_status_debuff', zh: '缓速', en: 'Slow',       descZh: '速度 -3', descEn: '-3 Speed', mode: 'crest', tone: 'ctrl', prio: 63 }
   });
 
+  var STAT_NAME_ZH = {
+    dmg: '伤害', dmgPct: '伤害%', acc: '精准', crit: '暴击%', dodge: '闪避', prot: '护甲%',
+    spd: '速度', maxHp: '生命上限', healPct: '治疗%', stressTakenPct: '承压%'
+  };
+  var STAT_NAME_EN = {
+    dmg: 'DMG', dmgPct: 'DMG%', acc: 'ACC', crit: 'CRIT%', dodge: 'Dodge', prot: 'PROT%',
+    spd: 'SPD', maxHp: 'Max HP', healPct: 'Heal%', stressTakenPct: 'Stress Taken%'
+  };
+
+  var STATUS_GLOSSARY = Object.freeze({
+    deaths_door: { zh: '死门濒死', en: "Death's Door", descZh: '生命归零仍未阵亡，再受直接伤害将触发致死检定。', descEn: 'At 0 HP; any further direct damage triggers a Deathblow check.' },
+    virtue:      { zh: '美德觉醒', en: 'Virtue',       descZh: '压力满值后意志爆发，获得强力正向光环并降低承压。', descEn: 'Resolve tested positively; grants strong aura bonuses and stress relief.' },
+    affliction:  { zh: '精神折磨', en: 'Affliction',   descZh: '压力过载陷入负面心理状态，可能影响属性或触发异常行为。', descEn: 'Overwhelmed by stress; suffers penalties and erratic behavior.' },
+    stun:        { zh: '眩晕',     en: 'Stunned',      descZh: '跳过下一次行动回合，解除后获得临时抗晕缓冲。', descEn: 'Skips next turn; gains brief stun resistance afterward.' },
+    charm:       { zh: '魅惑',     en: 'Charmed',      descZh: '心智受控，行动可能转向友军或跳过常规输出。', descEn: 'Mind-controlled; may turn against allies or lose control.' },
+    stealth:     { zh: '潜行隐匿', en: 'Stealth',      descZh: '免疫敌方单体直接锁定（群体技能与反潜技能仍可命中）。', descEn: 'Cannot be directly targeted by single-target enemy skills (AoE still hits).' },
+    riposte:     { zh: '反击架势', en: 'Riposte',      descZh: '受到敌方直接攻击时立即自动反击造成伤害。', descEn: 'Automatically counterattacks when hit by direct enemy attacks.' },
+    guard:       { zh: '援护守护', en: 'Guarded',      descZh: '由守护者代为承受指向目标的单体直接攻击。', descEn: 'Protector intercepts incoming single-target direct attacks.' },
+    mark:        { zh: '猎杀标记', en: 'Marked',       descZh: '成为集火目标，触发「对标记增伤」类技能的额外倍率。', descEn: 'Marked for focus fire; takes bonus damage from anti-mark skills.' },
+    burn:        { zh: '灼烧',     en: 'Burn',         descZh: '每回合行动前受到持续火焰伤害，可触发元素引爆与反应。', descEn: 'Takes fire damage over time before acting; fuels elemental combos.' },
+    bleed:       { zh: '流血',     en: 'Bleed',        descZh: '每回合行动前受到持续物理流血伤害（无视护甲）。', descEn: 'Takes bleed damage over time before acting (ignores PROT).' },
+    blight:      { zh: '瘟疫剧毒', en: 'Blight',       descZh: '每回合行动前受到持续剧毒伤害，可叠加多层。', descEn: 'Takes blight poison damage over time; stacks across turns.' },
+    freeze:      { zh: '冰霜冻结', en: 'Freeze',       descZh: '附着冰霜元素，降低行动节奏并可触发碎冰/超导反应。', descEn: 'Frost element aura; slows tempo and primes Shatter/Superconduct.' },
+    shock:       { zh: '感电麻痹', en: 'Shock',        descZh: '附着雷电元素，易与火/冰/虚空触发连锁元素爆发。', descEn: 'Lightning aura; chains elemental reactions with Fire/Ice/Void.' },
+    sunder:      { zh: '破甲碎盾', en: 'Sunder',       descZh: '削弱目标护甲防护，提升后续物理与直伤穿透收益。', descEn: 'Shreds target armor mitigation, boosting follow-up direct hits.' },
+    void:        { zh: '虚空侵蚀', en: 'Void',         descZh: '附着虚空元素，可触发高额虚空坍缩与暗影反应。', descEn: 'Void aura; primes high-burst Void Collapse reactions.' },
+    curse:       { zh: '诅咒厄运', en: 'Curse',        descZh: '附着诅咒印记，放大负面状态收益并削弱生存能力。', descEn: 'Curse mark amplifying debuffs and weakening survivability.' },
+    buff:        { zh: '增益强化', en: 'Buffed',       descZh: '当前拥有正向属性增益效果。', descEn: 'Active positive stat modifiers.' },
+    debuff:      { zh: '减益削弱', en: 'Debuffed',     descZh: '当前受到负向属性削弱效果。', descEn: 'Active negative stat penalties.' },
+    clone:       { zh: '影分身',   en: 'Clone Echo',   descZh: '激活镜像分身期间，单体攻击自动追加一次额外分身连击并独立附着元素。', descEn: 'While active, single-target attacks trigger an extra clone follow-up hit.' },
+    summon:      { zh: '召唤物',   en: 'Summons',      descZh: '场上存在协同作战的召唤单位，协助输出或分担火力。', descEn: 'Active summoned units assisting in combat.' },
+    vulnerable:  TACTICAL_STATUS_HUD.vulnerable,
+    thorns:      TACTICAL_STATUS_HUD.thorns,
+    blind:       TACTICAL_STATUS_HUD.blind,
+    grievous:    TACTICAL_STATUS_HUD.grievous,
+    block:       TACTICAL_STATUS_HUD.block,
+    haste:       TACTICAL_STATUS_HUD.haste,
+    slow:        TACTICAL_STATUS_HUD.slow
+  });
+
+  var KEYWORD_GLOSSARY = [
+    { match: ['分身追击', '影分身', 'Clone Echo'], zh: '分身追击', en: 'Clone Echo', descZh: '召唤镜像分身，持续期间单体攻击自动追加分身连击并独立触发元素附着。', descEn: 'Summons a mirror clone that follows up single-target attacks with bonus hits.' },
+    { match: ['潜行隐匿', '潜行', 'Stealth'], zh: '潜行隐匿', en: 'Stealth', descZh: '进入隐匿状态，免疫敌方单体直接锁定（群体技能与反潜技能仍可命中）。', descEn: 'Immune to single-target enemy targeting (AoE and anti-stealth still hit).' },
+    { match: ['穿甲', 'Armor Pierce'], zh: '无视护甲（穿甲）', en: 'Armor Pierce', descZh: '本次攻击无视目标护甲（PROT）减伤比例，对高甲重装怪与首领收益极高。', descEn: 'Ignores target Armor (PROT) damage reduction; strong vs armored elites/bosses.' },
+    { match: ['虚空侵蚀', '虚空', 'Void'], zh: '虚空元素', en: 'Void Element', descZh: '为目标附着「虚空」元素，可与雷/火/冰等元素触发高额虚空坍缩反应。', descEn: 'Applies Void element to trigger high-damage Void Collapse reactions.' },
+    { match: ['破甲碎盾', '破甲', 'Sunder'], zh: '破甲', en: 'Sunder', descZh: '削弱目标护甲防护，让全队后续直接伤害大幅提升。', descEn: 'Reduces target armor mitigation for stronger follow-up hits.' },
+    { match: ['冰霜冻结', '冻结', 'Freeze'], zh: '冻结', en: 'Freeze', descZh: '附着冰霜元素，压制目标节奏并可与物理/雷/火触发元素反应。', descEn: 'Applies Frost element to slow tempo and trigger elemental combos.' },
+    { match: ['感电麻痹', '感电', 'Shock'], zh: '感电', en: 'Shock', descZh: '附着雷电元素，易与其他元素连锁触发感电爆发。', descEn: 'Applies Lightning element for chained elemental burst reactions.' },
+    { match: ['灼烧', 'Burn'], zh: '灼烧', en: 'Burn', descZh: '每回合行动前造成持续火焰伤害，可被「引爆灼烧」立即结算。', descEn: 'Fire DoT before target acts; can be detonated early.' },
+    { match: ['流血', 'Bleed'], zh: '流血', en: 'Bleed', descZh: '每回合行动前造成持续流血伤害，无视护甲减免。', descEn: 'Bleed DoT before target acts; bypasses PROT.' },
+    { match: ['瘟疫剧毒', '剧毒', 'Blight'], zh: '剧毒 / 瘟疫', en: 'Blight', descZh: '每回合行动前造成持续毒素伤害，可多层叠加。', descEn: 'Poison DoT before target acts; stacks over multiple turns.' },
+    { match: ['衰变', 'Decay'], zh: '衰变', en: 'Decay', descZh: '持续侵蚀目标生命与恢复效率，压制高回复敌人。', descEn: 'Erodes vitality and recovery efficiency over time.' },
+    { match: ['诅咒厄运', '诅咒', 'Curse'], zh: '诅咒', en: 'Curse', descZh: '附着诅咒印记，削弱目标抗性并强化负面状态联动。', descEn: 'Applies Curse mark weakening defenses and empowering debuff combos.' },
+    { match: ['眩晕', 'Stun'], zh: '眩晕', en: 'Stun', descZh: '使目标跳过下一次行动回合（受目标晕抗影响）。', descEn: 'Target skips its next turn (checked against Stun Resist).' },
+    { match: ['魅惑', 'Charm'], zh: '魅惑', en: 'Charm', descZh: '干扰目标心智，使其失控或转向攻击敌方同伴。', descEn: 'Charms target into erratic actions or attacking its own side.' },
+    { match: ['对标记', '猎杀标记', '标记', 'Marked', 'Mark'], zh: '标记 / 对标记增伤', en: 'Mark / Bonus vs Marked', descZh: '标记目标成为集火核心，触发「对标记增伤」技能的高额额外伤害。', descEn: 'Marks target to trigger bonus damage multipliers on anti-mark skills.' },
+    { match: ['反击架势', '反击', 'Riposte'], zh: '反击架势', en: 'Riposte', descZh: '受到敌方直接攻击时立即自动反击还手。', descEn: 'Automatically strikes back when hit by direct attacks.' },
+    { match: ['援护守护', '援护', 'Guarded', 'Guard'], zh: '援护守护', en: 'Guard', descZh: '代替受保护队友承受敌方单体直接攻击。', descEn: 'Intercepts incoming single-target direct attacks for the guarded ally.' },
+    { match: ['吸血', 'Lifesteal'], zh: '吸血', en: 'Lifesteal', descZh: '按本次造成伤害的比例回复自身生命（受「重伤」-45%抑制）。', descEn: 'Restores HP based on damage dealt (reduced by 45% under Grievous).' },
+    { match: ['净化DoT', '净化', 'Cure'], zh: '净化持续伤害', en: 'Cure DoTs', descZh: '立即清除目标身上的流血、剧毒与灼烧效果。', descEn: 'Cleanses active Bleed, Blight, and Burn effects.' },
+    { match: ['驱散增益', '驱散', 'Purge'], zh: '驱散增益', en: 'Purge Buffs', descZh: '移除目标身上激活的正向属性增益效果。', descEn: 'Strips active positive stat buffs from the target.' },
+    { match: ['窃取增益', 'Steal Buff'], zh: '窃取增益', en: 'Steal Buff', descZh: '剥离目标的一项正向增益并转移至自身。', descEn: 'Steals an active positive buff from the target to self.' },
+    { match: ['引爆灼烧', 'Detonate'], zh: '引爆持续伤害', en: 'Detonate DoT', descZh: '立即提前结算目标剩余的持续伤害并造成爆发输出。', descEn: 'Instantly detonates remaining DoT ticks for burst damage.' },
+    { match: ['对首领增伤', 'Boss'], zh: '对首领增伤', en: 'Bonus vs Boss', descZh: '攻击精英或首领单位时获得额外伤害倍率加成。', descEn: 'Deals bonus damage multiplier against Elite and Boss foes.' },
+    { match: ['易伤', 'Vulnerable'], zh: '易伤', en: 'Vulnerable', descZh: '受到的直接伤害 +25%，并触发破甲易伤流派斩杀联动。', descEn: '+25% direct damage taken; triggers executioner doctrine bonuses.' },
+    { match: ['荆棘', 'Thorns'], zh: '荆棘反伤', en: 'Thorns', descZh: '受到直接攻击时反弹 25% 伤害给攻击者（荆棘壁垒流派额外+35%反伤与护甲）。', descEn: 'Reflects 25% direct damage back to attacker (enhanced by Thorns Bulwark).' },
+    { match: ['致盲', 'Blind'], zh: '致盲', en: 'Blind', descZh: '攻击精准 -25，大幅提高目标攻击落空概率。', descEn: '-25 Accuracy on attacks, greatly increasing miss chance.' },
+    { match: ['重伤', 'Grievous'], zh: '重伤', en: 'Grievous', descZh: '受到的治疗与吸血回复量 -45%，强力克制高回血与吸血怪。', descEn: '-45% healing and lifesteal received; counters regen/vampire foes.' },
+    { match: ['格挡', 'Block'], zh: '格挡盾层', en: 'Block', descZh: '受到直接伤害时自动消耗 1 层，减免 45% 本次伤害（最多叠 4 层）。', descEn: 'Consumes 1 stack on hit to cut direct damage by 45% (max 4 stacks).' },
+    { match: ['迅捷', 'Haste'], zh: '迅捷', en: 'Haste', descZh: '速度 +4，抢占回合先手并触发疾风流派追击收益。', descEn: '+4 Speed for earlier turn order and haste-doctrine synergy.' },
+    { match: ['缓速', '迟缓', 'Slow'], zh: '缓速 / 迟缓', en: 'Slow', descZh: '速度 -3，延后目标出手顺序并触发致盲幻影增伤。', descEn: '-3 Speed, delaying target turn order and enabling mirage combos.' },
+    { match: ['击退', 'Push'], zh: '击退', en: 'Push', descZh: '将目标向后排推动，打乱敌方近战站位。', descEn: 'Pushes target backward to disrupt enemy frontline ranks.' },
+    { match: ['拉近', 'Pull'], zh: '拉近', en: 'Pull', descZh: '将后排目标拉至前排，使其暴露在近战火力下。', descEn: 'Pulls backline target forward into melee range.' },
+    { match: ['打乱阵型', 'Shuffle'], zh: '打乱阵型', en: 'Shuffle', descZh: '随机重排敌方全体站位，瘫痪依赖固定站位的技能。', descEn: 'Randomizes enemy ranks to disrupt rank-locked skills.' },
+    { match: ['召唤', 'Summon'], zh: '召唤', en: 'Summon', descZh: '召唤协助单位加入战斗，提供额外火力或战术效果。', descEn: 'Summons an allied unit to assist in combat.' },
+    { match: ['斩杀赏金', '窃金', 'Gold'], zh: '赏金 / 窃金', en: 'Bounty / Steal Gold', descZh: '命中或击杀目标时额外掠夺金币收益。', descEn: 'Grants bonus gold on hit or kill.' },
+    { match: ['增益强化', 'Buffed'], zh: '增益强化', en: 'Buffed', descZh: '当前激活正向属性增益，提升作战能力。', descEn: 'Active positive stat modifiers.' },
+    { match: ['减益削弱', 'Debuffed'], zh: '减益削弱', en: 'Debuffed', descZh: '当前受到负向属性削弱。', descEn: 'Active negative stat penalties.' },
+    { match: ['位移', 'Self Move'], zh: '自身位移', en: 'Self Reposition', descZh: '施放后调整自身在队伍中的前后站位，便于衔接下一回合技能。', descEn: 'Repositions the caster across party ranks to set up follow-up skills.' },
+    { match: ['治疗', 'Heal'], zh: '生命治疗', en: 'Healing', descZh: '回复目标生命值（受施法者治疗加成与目标「重伤」-45%影响）。', descEn: 'Restores target HP (scaled by Heal% and reduced 45% by Grievous).' },
+    { match: ['减压', 'Stress Heal'], zh: '压力恢复', en: 'Stress Relief', descZh: '降低目标压力值，预防 100 压力崩溃与 200 压力心脏病。', descEn: 'Reduces target stress to prevent 100-stress affliction and heart attacks.' },
+    { match: ['伤害', 'DMG'], zh: '技能基础伤害', en: 'Base Damage', descZh: '技能基础伤害区间，实际伤害会叠加英雄攻击加成、暴击倍率、易伤与护甲减免。', descEn: 'Base skill damage range before ATK/DMG%, crit, Vulnerable, and PROT.' },
+    { match: ['精准', 'ACC'], zh: '技能精准', en: 'Accuracy (ACC)', descZh: '命中率 = 技能精准 + 命中加成 - 目标闪避；「致盲」会降低 25 点精准。', descEn: 'Hit chance = Skill ACC + bonuses - target Dodge (Blind applies -25 ACC).' },
+    { match: ['暴击', 'CRIT'], zh: '暴击率加成', en: 'Crit Chance', descZh: '暴击造成高额倍率伤害并顺带恢复全队少量压力。', descEn: 'Critical hits deal boosted damage and relieve party stress.' },
+    { match: ['冷却', 'CD'], zh: '技能冷却', en: 'Cooldown', descZh: '施放后需等待指定回合数方可再次使用该技能。', descEn: 'Number of turns before this skill can be cast again.' },
+    { match: ['压力', 'Stress'], zh: '压力影响', en: 'Stress Impact', descZh: '对目标或自身施加的压力变化；满 100 触发折磨/美德检定。', descEn: 'Stress change applied; reaching 100 triggers an Affliction/Virtue check.' },
+    { match: ['全体敌人', '前排2人', '后排2人', 'All Foes', 'Front 2', 'Back 2'], zh: '群体目标范围', en: 'Multi-Target Scope', descZh: '同时命中范围内多名敌人，可穿透「潜行」限制。', descEn: 'Hits multiple enemies at once and bypasses single-target Stealth.' },
+    { match: ['全体友军', '单体友军', 'All Allies', 'Ally'], zh: '友军目标范围', en: 'Ally Target Scope', descZh: '作用于指定友军或全队，用于治疗、护盾、增益或减压。', descEn: 'Targets an ally or the whole party for heals, shields, buffs, or stress relief.' },
+    { match: ['单体', '自身', 'Single', 'Self'], zh: '技能作用范围', en: 'Target Scope', descZh: '限定技能作用于单个目标或施法者自身。', descEn: 'Restricts this skill to a single target or the caster.' }
+  ];
+
+  function formatModsBreakdown(mods, positive, en) {
+    if (!Array.isArray(mods) || !mods.length) return '';
+    var map = en ? STAT_NAME_EN : STAT_NAME_ZH;
+    var items = [];
+    for (var i = 0; i < mods.length; i++) {
+      var m = mods[i];
+      if (!m || typeof m.val !== 'number') continue;
+      if (positive ? m.val <= 0 : m.val >= 0) continue;
+      var sName = map[m.stat] || m.stat || (en ? 'Stat' : '属性');
+      var sign = m.val > 0 ? '+' : '';
+      var durTxt = (m.dur > 0) ? (en ? (' (' + m.dur + 'T)') : (' (剩' + m.dur + '回合)')) : '';
+      var src = m.label ? (en ? (' [' + m.label + ']') : (' [' + m.label + ']')) : '';
+      items.push(sName + ' ' + sign + m.val + durTxt + src);
+    }
+    return items.join('\n');
+  }
+
   function appendTacticalStatuses(u, list) {
     if (!u || !Array.isArray(list)) return list;
     var keys = ['block', 'vulnerable', 'thorns', 'blind', 'grievous', 'haste', 'slow'];
@@ -281,38 +389,109 @@
         }
       }
     }
+    // Enrich all active statuses with glossary descriptions + exact buff/debuff modifier details
+    for (var j = 0; j < list.length; j++) {
+      var st = list[j];
+      if (!st || !st.key) continue;
+      if (st.key === 'buff') {
+        var bZh = formatModsBreakdown(u.mods, true, false);
+        var bEn = formatModsBreakdown(u.mods, true, true);
+        st.descZh = bZh || STATUS_GLOSSARY.buff.descZh;
+        st.descEn = bEn || STATUS_GLOSSARY.buff.descEn;
+      } else if (st.key === 'debuff') {
+        var dZh = formatModsBreakdown(u.mods, false, false);
+        var dEn = formatModsBreakdown(u.mods, false, true);
+        st.descZh = dZh || STATUS_GLOSSARY.debuff.descZh;
+        st.descEn = dEn || STATUS_GLOSSARY.debuff.descEn;
+      } else if (!st.descZh || !st.descEn) {
+        var g = STATUS_GLOSSARY[st.key];
+        if (g) {
+          if (!st.descZh) st.descZh = g.descZh;
+          if (!st.descEn) st.descEn = g.descEn;
+        }
+      }
+    }
     return list;
   }
 
+  function resolvePillTooltip(el) {
+    if (!el) return null;
+    var lbl = el.getAttribute('data-st-label') || '';
+    var desc = el.getAttribute('data-st-desc') || '';
+    if (lbl || desc) return { label: lbl, desc: desc };
+    var rawText = (el.textContent || '').trim();
+    if (!rawText) return null;
+    var en = isEnglish();
+    for (var i = 0; i < KEYWORD_GLOSSARY.length; i++) {
+      var item = KEYWORD_GLOSSARY[i];
+      for (var k = 0; k < item.match.length; k++) {
+        if (rawText.indexOf(item.match[k]) !== -1) {
+          return {
+            label: en ? item.en : item.zh,
+            desc: en ? item.descEn : item.descZh
+          };
+        }
+      }
+    }
+    var titleAttr = el.getAttribute('title') || '';
+    if (titleAttr) return { label: rawText, desc: titleAttr };
+    return null;
+  }
+
   var _stPopEl = null;
+  var _stPopPinnedEl = null;
   function ensureStatusPopover() {
     if (_stPopEl && document.body.contains(_stPopEl)) return _stPopEl;
     _stPopEl = document.getElementById('ddStatusHoverPop');
     if (!_stPopEl) {
       _stPopEl = document.createElement('div');
       _stPopEl.id = 'ddStatusHoverPop';
+      _stPopEl.setAttribute('role', 'tooltip');
       document.body.appendChild(_stPopEl);
     }
     return _stPopEl;
   }
 
-  function showStatusPopover(badgeEl) {
+  function showStatusPopover(badgeEl, pin) {
     if (!badgeEl) return;
-    var lbl = badgeEl.getAttribute('data-st-label') || badgeEl.getAttribute('title') || '';
-    var desc = badgeEl.getAttribute('data-st-desc') || '';
-    if (!lbl && !desc) return;
+    var info = resolvePillTooltip(badgeEl);
+    if (!info || (!info.label && !info.desc)) return;
     var pop = ensureStatusPopover();
-    pop.innerHTML = '<b>' + lbl + '</b>' + (desc ? '<div class="dd-stp-desc">' + desc + '</div>' : '');
+    pop.textContent = '';
+    if (info.label) {
+      var b = document.createElement('b');
+      b.textContent = info.label;
+      pop.appendChild(b);
+    }
+    if (info.desc) {
+      var d = document.createElement('div');
+      d.className = 'dd-stp-desc';
+      d.textContent = info.desc;
+      pop.appendChild(d);
+    }
     pop.classList.add('visible');
-    var rect = badgeEl.getBoundingClientRect();
-    var left = Math.max(8, Math.min(window.innerWidth - 220, rect.left + rect.width / 2 - 96));
-    var top = Math.max(8, rect.top - pop.offsetHeight - 8);
-    pop.style.left = left + 'px';
-    pop.style.top = top + 'px';
+    if (pin) _stPopPinnedEl = badgeEl;
+    var rect = badgeEl.getBoundingClientRect ? badgeEl.getBoundingClientRect() : { left: 16, top: 80, bottom: 100, width: 60 };
+    var vw = (typeof window !== 'undefined' && window.innerWidth) ? window.innerWidth : 390;
+    var vh = (typeof window !== 'undefined' && window.innerHeight) ? window.innerHeight : 844;
+    var popW = pop.offsetWidth || 240;
+    var popH = pop.offsetHeight || 64;
+    var left = Math.max(8, Math.min(vw - popW - 8, rect.left + rect.width / 2 - popW / 2));
+    var top = rect.top - popH - 8;
+    if (top < 8) top = Math.min(vh - popH - 8, rect.bottom + 8);
+    pop.style.left = Math.round(left) + 'px';
+    pop.style.top = Math.round(Math.max(8, top)) + 'px';
   }
 
-  function hideStatusPopover() {
+  function hideStatusPopover(force) {
+    if (!force && _stPopPinnedEl) return;
+    _stPopPinnedEl = null;
     if (_stPopEl) _stPopEl.classList.remove('visible');
+  }
+
+  function findTooltipTarget(node) {
+    if (!node || !node.closest) return null;
+    return node.closest('.st-vfx-badge[data-st-label], #unitDetailModal .detail-pill, [data-st-label]');
   }
 
   function init() {
@@ -327,11 +506,38 @@
       document.addEventListener('mouseover', handleSkillTarget, true);
       document.addEventListener('click', handleSkillTarget, true);
       document.addEventListener('focusin', handleSkillTarget, true);
+
+      // Desktop hover & focus
       document.addEventListener('mouseover', function (ev) {
-        var b = ev && ev.target && ev.target.closest ? ev.target.closest('.st-vfx-badge[data-st-label]') : null;
-        if (b) showStatusPopover(b); else hideStatusPopover();
+        var b = findTooltipTarget(ev && ev.target);
+        if (b) showStatusPopover(b, false);
+        else if (!_stPopPinnedEl) hideStatusPopover(false);
       }, true);
-      document.addEventListener('scroll', hideStatusPopover, true);
+      document.addEventListener('focusin', function (ev) {
+        var b = findTooltipTarget(ev && ev.target);
+        if (b) showStatusPopover(b, false);
+      }, true);
+
+      // Mobile tap & desktop click toggle + click-outside dismiss
+      document.addEventListener('click', function (ev) {
+        var tgt = ev && ev.target;
+        if (_stPopEl && tgt && _stPopEl.contains && _stPopEl.contains(tgt)) return;
+        var b = findTooltipTarget(tgt);
+        if (b) {
+          if (_stPopPinnedEl === b && _stPopEl && _stPopEl.classList.contains('visible')) {
+            hideStatusPopover(true);
+          } else {
+            showStatusPopover(b, true);
+          }
+          return;
+        }
+        hideStatusPopover(true);
+      }, true);
+
+      document.addEventListener('keydown', function (ev) {
+        if (ev && ev.key === 'Escape') hideStatusPopover(true);
+      }, true);
+      document.addEventListener('scroll', function () { hideStatusPopover(true); }, true);
 
       // Keyboard 1-5 skill focus/select ergonomics when in Dungeon view
       document.addEventListener('keydown', function (ev) {
@@ -361,10 +567,15 @@
     isEnglish: isEnglish,
     ELEM_LABELS_ZH: ELEM_LABELS_ZH,
     ELEM_LABELS_EN: ELEM_LABELS_EN,
+    STATUS_GLOSSARY: STATUS_GLOSSARY,
+    KEYWORD_GLOSSARY: KEYWORD_GLOSSARY,
     computeSkillFormula: computeSkillFormula,
     renderForSkill: renderForSkill,
     TACTICAL_STATUS_HUD: TACTICAL_STATUS_HUD,
-    appendTacticalStatuses: appendTacticalStatuses
+    appendTacticalStatuses: appendTacticalStatuses,
+    resolvePillTooltip: resolvePillTooltip,
+    showStatusPopover: showStatusPopover,
+    hideStatusPopover: hideStatusPopover
   };
 
   if (document.readyState === 'loading') {

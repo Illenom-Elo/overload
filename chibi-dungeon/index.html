@@ -426,7 +426,7 @@
   .spip { background: #1f1938; border-radius: 2px; }
   .spip.filled { background: #eaf2ff; box-shadow: 0 0 3px #fff; }
   .spip.over { background: #ff7090; box-shadow: 0 0 4px #ff7090; }
-  .unit-statuses { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-top: 2px; min-height: 14px; }
+  .unit-statuses { position: absolute; bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%); width: max-content; max-width: 136px; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-top: 0; min-height: 0; z-index: 32; pointer-events: auto; }
 
   .float-callout {
     position: absolute; top: 8%; left: 50%; transform: translate3d(calc(var(--co-x, 0px) - 50%), var(--co-y, 0px), 0);
@@ -2437,51 +2437,44 @@
   }
   .walking-fwd .chibi4k-rig,
   .walking-back .chibi4k-rig {
-    animation: chibi4kWalkRig 0.36s ease-in-out infinite !important;
+    transform-origin: center bottom;
+    animation: chibi4kWalkRig 0.42s ease-in-out infinite !important;
   }
-  .walking-fwd .chibi4k-upper,
-  .walking-back .chibi4k-upper {
-    animation: none !important;
+  .walking-fwd .chibi4k-shadow,
+  .walking-back .chibi4k-shadow {
+    animation: chibi4kWalkShadow 0.42s ease-in-out infinite !important;
   }
-  .walking-fwd .chibi4k-leg-l,
-  .walking-back .chibi4k-leg-l {
-    animation: chibi4kStepL 0.36s ease-in-out infinite !important;
+  .walking-fwd .chibi4k-upper, .walking-back .chibi4k-upper,
+  .walking-fwd .chibi4k-leg-l, .walking-back .chibi4k-leg-l,
+  .walking-fwd .chibi4k-leg-r, .walking-back .chibi4k-leg-r,
+  .dd-unit.hero-unit.act-move-fwd .chibi4k-leg-l, .dd-unit.hero-unit.act-move-back .chibi4k-leg-l,
+  .dd-unit.hero-unit.act-move-fwd .chibi4k-leg-r, .dd-unit.hero-unit.act-move-back .chibi4k-leg-r {
+    animation: none !important; transform: none !important;
   }
-  .walking-fwd .chibi4k-leg-r,
-  .walking-back .chibi4k-leg-r {
-    animation: chibi4kStepR 0.36s ease-in-out infinite !important;
-  }
-  .walking-fwd .dd-unit:nth-child(2) .chibi4k-leg-l,
-  .walking-fwd .dd-unit:nth-child(2) .chibi4k-leg-r,
-  .walking-fwd .dd-unit:nth-child(2) .chibi4k-rig { animation-delay: 0.09s !important; }
-  .walking-fwd .dd-unit:nth-child(3) .chibi4k-leg-l,
-  .walking-fwd .dd-unit:nth-child(3) .chibi4k-leg-r,
-  .walking-fwd .dd-unit:nth-child(3) .chibi4k-rig { animation-delay: 0.18s !important; }
-  .walking-fwd .dd-unit:nth-child(4) .chibi4k-leg-l,
-  .walking-fwd .dd-unit:nth-child(4) .chibi4k-leg-r,
-  .walking-fwd .dd-unit:nth-child(4) .chibi4k-rig { animation-delay: 0.27s !important; }
+  .walking-fwd .dd-unit:nth-child(2) .chibi4k-rig, .walking-fwd .dd-unit:nth-child(2) .chibi4k-shadow { animation-delay: 0.09s !important; }
+  .walking-fwd .dd-unit:nth-child(3) .chibi4k-rig, .walking-fwd .dd-unit:nth-child(3) .chibi4k-shadow { animation-delay: 0.18s !important; }
+  .walking-fwd .dd-unit:nth-child(4) .chibi4k-rig, .walking-fwd .dd-unit:nth-child(4) .chibi4k-shadow { animation-delay: 0.27s !important; }
 
   @keyframes chibi4kWalkRig {
-    0%, 50%, 100% { transform: translateY(0); }
-    25%, 75%      { transform: translateY(-1.8px); }
+    0%, 100% { transform: translateY(0) rotate(0deg) scale(1.03, 0.96); }
+    25%      { transform: translateY(-5px) rotate(-2.2deg) scale(0.98, 1.03); }
+    50%      { transform: translateY(0) rotate(0deg) scale(1.03, 0.96); }
+    75%      { transform: translateY(-5px) rotate(2.2deg) scale(0.98, 1.03); }
   }
-  @keyframes chibi4kStepL {
-    0%, 100% { transform: rotate(-18deg) translate(-2.5px, -4.5px); }
-    50%      { transform: rotate(16deg) translate(2.5px, 0.5px); }
-  }
-  @keyframes chibi4kStepR {
-    0%, 100% { transform: rotate(16deg) translate(2.5px, 0.5px); }
-    50%      { transform: rotate(-18deg) translate(-2.5px, -4.5px); }
+  @keyframes chibi4kWalkShadow {
+    0%, 50%, 100% { transform: translateX(-50%) scaleX(1.06); opacity: 0.62; }
+    25%, 75%      { transform: translateX(-50%) scaleX(0.84); opacity: 0.42; }
   }
 
-  /* Combat Tactical Move (Sprint Feet) */
-  .dd-unit.hero-unit.act-move-fwd .chibi4k-leg-l,
-  .dd-unit.hero-unit.act-move-back .chibi4k-leg-l {
-    animation: chibi4kStepL calc(0.22s / var(--anim-speed, 1)) ease-in-out 2 !important;
+  /* Combat Tactical Move (Whole-Body Q-Chibi Hop, Zero Leg Split) */
+  .dd-unit.hero-unit.act-move-fwd .chibi4k-rig,
+  .dd-unit.hero-unit.act-move-back .chibi4k-rig {
+    transform-origin: center bottom;
+    animation: chibi4kWalkRig calc(0.28s / var(--anim-speed, 1)) ease-in-out 2 !important;
   }
-  .dd-unit.hero-unit.act-move-fwd .chibi4k-leg-r,
-  .dd-unit.hero-unit.act-move-back .chibi4k-leg-r {
-    animation: chibi4kStepR calc(0.22s / var(--anim-speed, 1)) ease-in-out 2 !important;
+  .dd-unit.hero-unit.act-move-fwd .chibi4k-shadow,
+  .dd-unit.hero-unit.act-move-back .chibi4k-shadow {
+    animation: chibi4kWalkShadow calc(0.28s / var(--anim-speed, 1)) ease-in-out 2 !important;
   }
 
   /* Combat Melee Rush / Leap-Slash on Real 4K Q-Chibi */
@@ -3573,8 +3566,8 @@
 <script src="dd_rpg/dd_skill_evolution.js?v=20261210_b4r1"></script>
 <script src="dd_rpg/dd_dd_systems.js"></script>
 <script src="dd_rpg/dd_monsters_db.js"></script>
-<script src="dd_rpg/dd_combat_engine.js?v=20261210_b5r4"></script>
-<script src="dd_rpg/dd_event_bus.js?v=20261210_arch1"></script><script src="dd_rpg/dd_chibi_svg.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_feedback_reporter.js?v=20261209_w16r1" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=20261209_w12rt" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=20261210_b5r4" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=20261210_b5r3" defer></script><script src="dd_rpg/dd_save_guard.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_audio_sfx.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=20261210_p0mt1"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=20261210_b5r1" defer></script>
+<script src="dd_rpg/dd_combat_engine.js?v=20261210_b6r1"></script>
+<script src="dd_rpg/dd_event_bus.js?v=20261210_arch1"></script><script src="dd_rpg/dd_chibi_svg.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_feedback_reporter.js?v=20261210_p0r1" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=20261210_p0r1" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=20261210_p0r1" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=20261210_p0r2" defer></script><script src="dd_rpg/dd_save_guard.js?v=20261210_p0r1"></script><script src="dd_rpg/dd_audio_sfx.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=20261210_p0mt1"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=20261210_b5r1" defer></script>
 <script>
 (function () {
   const SAVE_KEY = 'overload_dd_rpg_save_v1';
@@ -3919,32 +3912,39 @@
   }
   function loadSave() {
     try {
+      localStorage.setItem('__dd_ls_probe__', '1'); localStorage.removeItem('__dd_ls_probe__'); } catch (_) {
+      try { setTimeout(() => { if (typeof showBanner === 'function') showBanner(isEn() ? '⚠️ Browser storage is disabled (Private Mode/WebView). Progress will not persist after refresh.' : '⚠️ 检测到当前浏览器处于无痕模式或禁用了本地存储，刷新后进度无法保留，请切换普通窗口或导出存档备份！', true); }, 400); } catch (_) {}
+    }
+    try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw);
+        let parsed = JSON.parse(raw);
+        let sigMismatch = false;
         if (parsed && parsed.saveId) {
-          if (!parsed._integrity && Number(parsed.saveSeq || 0) > 0) {
-            parsed._tamperFlag = true;
-          } else if (parsed._integrity) {
+          if (!parsed._integrity && Number(parsed.saveSeq || 0) > 0) sigMismatch = true;
+          else if (parsed._integrity) {
             const _isig = typeof parsed._integrity === 'object' ? parsed._integrity.sig : parsed._integrity;
             const _iv = (typeof parsed._integrity === 'object' && parsed._integrity.v) || 1;
             const _expSig = _iv >= 2 ? computeSaveSig(parsed) : computeSaveSigV1(parsed);
-            if (_isig && _isig !== _expSig) { parsed._tamperFlag = true; }
+            if (_isig && _isig !== _expSig) sigMismatch = true;
           }
           const _hwm = readHwmMap();
           const _localMax = Number(_hwm[parsed.saveId] || 0);
-          if (_localMax > 0 && Number(parsed.saveSeq || 0) < _localMax) {
-            parsed._tamperFlag = true;
+          if (_localMax > 0 && Number(parsed.saveSeq || 0) < _localMax) sigMismatch = true;
+        }
+        if (parsed && Array.isArray(parsed.roster) && parsed.roster.length > 0) {
+          if (sigMismatch) {
+            console.warn('[DD loadSave] Save signature/migration diff detected; repairing and re-signing instead of wiping.');
+            if (window.DDSaveGuard && typeof DDSaveGuard.migrateAndRepairSave === 'function') {
+              parsed = DDSaveGuard.migrateAndRepairSave(parsed).state || parsed;
+            }
+            parsed._tamperFlag = false;
+            parsed.saveSeq = Math.max(Number(parsed.saveSeq || 0), Number(readHwmMap()[parsed.saveId] || 0)) + 1;
+            parsed._integrity = { v: 4, id: parsed.saveId, seq: parsed.saveSeq, sig: '' };
+            parsed._integrity.sig = computeSaveSig(parsed);
+            try { localStorage.setItem(SAVE_KEY, JSON.stringify(parsed)); writeHwmSeq(parsed.saveId, parsed.saveSeq); } catch (_) {}
           }
-        }
-        if (parsed && parsed._tamperFlag) {
-          console.warn('[DD loadSave] Integrity signature mismatch or rollback detected; clearing tampered save.');
-          try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
-          try { setTimeout(() => { if (typeof showBanner === 'function') showBanner(isEn() ? '⛔ Local save integrity check failed (tampering/rollback detected). Clean profile started.' : '⛔ 本地存档完整性校验失败（检测到篡改或回档），已清理异常存档并重建干净档案！', true); }, 300); } catch (_) {}
-        } else if (parsed && Array.isArray(parsed.graveyard) && parsed.graveyard.length > 30) {
-          parsed.graveyard = parsed.graveyard.slice(0, 30);
-        }
-        if (parsed && !parsed._tamperFlag && Array.isArray(parsed.roster)) {
+          if (Array.isArray(parsed.graveyard) && parsed.graveyard.length > 30) parsed.graveyard = parsed.graveyard.slice(0, 30);
           if (parsed.exp && !parsed.exp.map) parsed.exp = null;
           if (!parsed.week) parsed.week = 1;
           if (!parsed.lang) parsed.lang = 'zh';
@@ -5769,7 +5769,7 @@
       <div style="margin-bottom:10px;padding:8px 10px;border-radius:10px;background:rgba(16,10,30,0.85);border:1px solid #593e86;">
         <div style="font-size:11.5px;font-weight:900;color:#ffe082;margin-bottom:6px;">⚡ 当前激活状态（共 ${activeStatuses.length} 项）</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          ${activeStatuses.map(s => `<span class="detail-pill" style="display:inline-flex;align-items:center;gap:4px;">${s.icon ? `<span>${s.icon}</span>` : `<img src="${resolveVfxPath(s.vfx)}" style="width:16px;height:16px;object-fit:contain;">`}${isEn() ? s.en : s.zh}${s.cnt > 0 ? ' · ' + s.cnt : ''}${(isEn() ? s.descEn : s.descZh) ? '（' + (isEn() ? s.descEn : s.descZh) + '）' : ''}</span>`).join('')}
+          ${activeStatuses.map(s => { const _lbl = (isEn() ? s.en : s.zh) + (s.cnt > 0 ? ' · ' + s.cnt : ''); const _dsc = (isEn() ? s.descEn : s.descZh) || ''; return `<span class="detail-pill" tabindex="0" data-st-label="${escapeHtml(_lbl)}" data-st-desc="${escapeHtml(_dsc)}" style="display:inline-flex;align-items:center;gap:4px;">${s.icon ? `<span>${s.icon}</span>` : `<img src="${resolveVfxPath(s.vfx)}" style="width:16px;height:16px;object-fit:contain;">`}${escapeHtml(_lbl)}</span>`; }).join('')}
         </div>
       </div>` : '';
     let modalTraitsHtml = '';

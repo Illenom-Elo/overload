@@ -114,6 +114,7 @@
     if (!kind) return null;
     const category = ALLOWED_CATEGORIES.includes(raw.category) ? raw.category : '其他建议';
     const out = {
+      game: 'chibi-dungeon',
       kind,
       category,
       message: scrubPII(raw.message || '', 600).trim(),
@@ -207,8 +208,18 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(clean),
       keepalive: true
-    }).then(function (r) { return r.json().catch(function () { return { ok: r.ok }; }); })
-      .catch(function () { return { ok: false, offline: true }; });
+    }).then(function (r) {
+      return r.json().catch(function () { return { ok: r.ok }; }).then(function (data) {
+        if (!r.ok) {
+          return Object.assign({}, data && typeof data === 'object' ? data : {}, {
+            ok: false,
+            status: r.status,
+            error: (data && data.error) ? data.error : ('http_' + r.status)
+          });
+        }
+        return data;
+      });
+    }).catch(function () { return { ok: false, offline: true }; });
   }
 
   function recordAndReportAutoError(type, message, detail) {
@@ -253,13 +264,33 @@
     });
   }
 
+  function ensureTopUtilBar() {
+    var bar = document.getElementById('ddTopUtilBar');
+    if (bar) return bar;
+    if (!document.getElementById('ddTopUtilBarStyle')) {
+      var st = document.createElement('style');
+      st.id = 'ddTopUtilBarStyle';
+      st.textContent =
+        '#ddTopUtilBar{position:relative;z-index:8895;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;padding:calc(4px + env(safe-area-inset-top,0px)) 10px 4px;background:rgba(15,11,26,0.92);border-bottom:1px solid rgba(167,139,250,0.22);box-sizing:border-box;width:100%;}' +
+        '@media (max-width:640px){#ddTopUtilBar{gap:5px;padding:calc(3px + env(safe-area-inset-top,0px)) 8px 3px;}}';
+      document.head.appendChild(st);
+    }
+    bar = document.createElement('div');
+    bar.id = 'ddTopUtilBar';
+    bar.setAttribute('role', 'toolbar');
+    bar.setAttribute('aria-label', 'Quick Tools');
+    if (document.body.firstChild) document.body.insertBefore(bar, document.body.firstChild);
+    else document.body.appendChild(bar);
+    return bar;
+  }
+
   function injectUI() {
     if (!hasDoc || document.getElementById('ddFeedbackFab')) return;
     if (document.getElementById('ddFeedbackStyle')) return;
     const style = document.createElement('style');
     style.id = 'ddFeedbackStyle';
     style.textContent =
-      '#ddFeedbackFab{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:8900;min-width:44px;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid rgba(212,175,55,0.55);background:rgba(18,16,24,0.92);color:#f3e5b8;font:600 13px/1 system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px;box-shadow:0 4px 14px rgba(0,0,0,0.45);}' +
+      '#ddFeedbackFab{position:static;min-width:40px;min-height:36px;padding:0 11px;border-radius:999px;border:1px solid rgba(212,175,55,0.55);background:rgba(24,20,34,0.95);color:#f3e5b8;font:700 12px/1 system-ui,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 8px rgba(0,0,0,0.35);white-space:nowrap;}' +
       '#ddFeedbackFab:active{transform:scale(0.96);}' +
       '#ddFeedbackModal{position:fixed;inset:0;z-index:9950;background:rgba(8,7,12,0.82);display:none;align-items:center;justify-content:center;padding:16px;}' +
       '#ddFeedbackModal.open{display:flex;}' +
@@ -300,7 +331,7 @@
       '<button type="button" id="ddFeedbackSend"></button>' +
       '</div></div>';
 
-    document.body.appendChild(fab);
+    ensureTopUtilBar().appendChild(fab);
     document.body.appendChild(modal);
 
     let selectedCat = '视觉/界面';
@@ -428,8 +459,9 @@
     getUiStrings,
     scrubPII,
     sanitizePayload,
+    postFeedback,
     checkRateLimit,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = guardApi;
-  if (root) root.DDTelemetryGuard = guardApi;
+  if (root) { root.DDTelemetryGuard = guardApi; root.DDFeedback = guardApi; }
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -126,17 +126,37 @@
       '.dd-coach-btn{min-width:44px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.18);' +
       'background:#262040;color:#f3eeff;font:700 12px/1 system-ui,sans-serif;cursor:pointer;}' +
       '.dd-coach-btn.primary{background:#facc15;color:#1a132c;border-color:#fde047;}' +
-      '#ddCoachReopen{position:fixed;left:10px;bottom:62px;z-index:8890;min-width:44px;min-height:44px;padding:0 11px;' +
+      '#ddCoachReopen{position:static;min-width:40px;min-height:36px;padding:0 11px;' +
       'border-radius:999px;border:1px solid rgba(167,139,250,0.55);background:#171327;color:#ddd6fe;' +
-      'font:700 12px/1 system-ui,sans-serif;cursor:pointer;display:none;align-items:center;gap:5px;box-shadow:0 4px 14px rgba(0,0,0,0.45);}' +
-      '#ddCoachReopen.visible{display:flex;}' +
+      'font:700 12px/1 system-ui,sans-serif;cursor:pointer;display:none;align-items:center;gap:5px;box-shadow:0 2px 8px rgba(0,0,0,0.35);white-space:nowrap;}' +
+      '#ddCoachReopen.visible{display:inline-flex;}' +
       '#ddCoachToast{position:fixed;left:50%;top:56px;transform:translateX(-50%);z-index:8910;max-width:min(420px,calc(100vw - 24px));' +
       'background:#1b1530;border:1.5px solid #facc15;border-radius:999px;padding:7px 14px;color:#fef08a;' +
       'font:700 12px/1.35 system-ui,-apple-system,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,0.55);pointer-events:none;opacity:0;transition:opacity 0.2s ease;}' +
       '#ddCoachToast.show{opacity:1;}' +
-      '@media (max-width:640px){#ddCoachCard{left:8px;right:8px;top:auto;bottom:max(10px,env(safe-area-inset-bottom));width:auto;padding:9px 11px;}' + '@media (max-height:450px){#ddCoachCard{left:auto;right:8px;top:8px;bottom:auto;width:min(320px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow-y:auto;padding:8px 10px;}#ddCoachReopen{left:8px;top:8px;bottom:auto;}}' +
+      '@media (max-width:640px){#ddCoachCard{left:8px;right:8px;top:auto;bottom:max(10px,env(safe-area-inset-bottom));width:auto;padding:9px 11px;}' + '@media (max-height:450px){#ddCoachCard{left:auto;right:8px;top:8px;bottom:auto;width:min(320px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow-y:auto;padding:8px 10px;}}' +
       '#ddCoachTitle{font-size:12.5px;}#ddCoachBody{font-size:11.5px;margin-bottom:7px;}}';
     document.head.appendChild(style);
+  }
+
+  function ensureTopUtilBar() {
+    var bar = document.getElementById('ddTopUtilBar');
+    if (bar) return bar;
+    if (!document.getElementById('ddTopUtilBarStyle')) {
+      var st = document.createElement('style');
+      st.id = 'ddTopUtilBarStyle';
+      st.textContent =
+        '#ddTopUtilBar{position:relative;z-index:8895;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;padding:calc(4px + env(safe-area-inset-top,0px)) 10px 4px;background:rgba(15,11,26,0.92);border-bottom:1px solid rgba(167,139,250,0.22);box-sizing:border-box;width:100%;}' +
+        '@media (max-width:640px){#ddTopUtilBar{gap:5px;padding:calc(3px + env(safe-area-inset-top,0px)) 8px 3px;}}';
+      document.head.appendChild(st);
+    }
+    bar = document.createElement('div');
+    bar.id = 'ddTopUtilBar';
+    bar.setAttribute('role', 'toolbar');
+    bar.setAttribute('aria-label', 'Quick Tools');
+    if (document.body.firstChild) document.body.insertBefore(bar, document.body.firstChild);
+    else document.body.appendChild(bar);
+    return bar;
   }
 
   function init() {
@@ -174,7 +194,7 @@
       toast.setAttribute('role', 'status');
 
       document.body.appendChild(card);
-      document.body.appendChild(reopen);
+      ensureTopUtilBar().appendChild(reopen);
       document.body.appendChild(toast);
 
       var toastTimer = null;

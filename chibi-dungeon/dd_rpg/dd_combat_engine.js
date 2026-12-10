@@ -2069,17 +2069,25 @@
             const g = randInt(state.rng, ef.min || 20, ef.max || 50);
             state.stats.goldEarned += g;
           } else if (ef.type === 'vulnerable') {
-          target.vulnerable = Math.max(target.vulnerable || 0, ef.dur || 2);
-          logEvent(state, `🎯 ${target.zh_name} 陷入 ${target.vulnerable} 回合【易伤】（受击伤害+25%）！`);
+          if (ef.chance == null || ef.chance >= 100 || state.rng() * 100 < ef.chance + pierce) {
+            target.vulnerable = Math.max(target.vulnerable || 0, ef.dur || 2);
+            logEvent(state, `🎯 ${target.zh_name} 陷入 ${target.vulnerable} 回合【易伤】（受击伤害+25%）！`);
+          }
         } else if (ef.type === 'blind') {
-          target.blind = Math.max(target.blind || 0, ef.dur || 2);
-          logEvent(state, `🙈 ${target.zh_name} 陷入 ${target.blind} 回合【致盲】（精准-25）！`);
+          if (ef.chance == null || ef.chance >= 100 || state.rng() * 100 < ef.chance + pierce) {
+            target.blind = Math.max(target.blind || 0, ef.dur || 2);
+            logEvent(state, `🙈 ${target.zh_name} 陷入 ${target.blind} 回合【致盲】（精准-25）！`);
+          }
         } else if (ef.type === 'grievous') {
-          target.grievous = Math.max(target.grievous || 0, ef.dur || 2);
-          logEvent(state, `💔 ${target.zh_name} 陷入 ${target.grievous} 回合【重伤】（受疗-45%）！`);
+          if (ef.chance == null || ef.chance >= 100 || state.rng() * 100 < ef.chance + pierce) {
+            target.grievous = Math.max(target.grievous || 0, ef.dur || 2);
+            logEvent(state, `💔 ${target.zh_name} 陷入 ${target.grievous} 回合【重伤】（受疗-45%）！`);
+          }
         } else if (ef.type === 'slow') {
-          target.slow = Math.max(target.slow || 0, ef.dur || 2);
-          logEvent(state, `🐌 ${target.zh_name} 陷入 ${target.slow} 回合【缓速】（速度-3）！`);
+          if (ef.chance == null || ef.chance >= 100 || state.rng() * 100 < ef.chance + pierce) {
+            target.slow = Math.max(target.slow || 0, ef.dur || 2);
+            logEvent(state, `🐌 ${target.zh_name} 陷入 ${target.slow} 回合【缓速】（速度-3）！`);
+          }
         } else if (ef.type === 'debuff') {
             if (state.rng() * 100 < (ef.chance || 100) + pierce - getResist(target, 'debuff')) {
               pushUniqueMod(target, { stat: ef.stat, val: ef.val, dur: ef.dur || 2, label: skill.name, sourceKey: `${skill.id || skill.name}:debuff:${ef.stat}` });
@@ -2096,7 +2104,10 @@
               shuffleSide(target.side === 'hero' ? state.heroes : state.enemies, state.rng);
             }
           } else if (ef.type === 'lifesteal' && dmg > 0) {
-            actor.hp = Math.min(actor.maxHp, actor.hp + Math.max(1, Math.round(dmg * (ef.ratio || 0.5)))); if (actor.hp > 0) actor.deathsDoor = false;
+            const _lsGriev = (actor.grievous > 0) ? 0.55 : 1;
+            const _lsAmt = Math.max(1, Math.round(dmg * (ef.ratio || 0.5) * _lsGriev));
+            actor.hp = Math.min(actor.maxHp, actor.hp + _lsAmt); if (actor.hp > 0) actor.deathsDoor = false;
+            if (actor.grievous > 0) logEvent(state, `💔 [重伤抑制] ${actor.zh_name} 吸血回复被削减45%（实际+${_lsAmt}）！`);
           } else if (ef.type === 'stressHeal' && actor.side === 'hero' && !actor._castStressHealDone) {
             actor._castStressHealDone = true;
             applyStress(state, actor, -(ef.val || ef.amount || 8), skill.name);
