@@ -501,10 +501,35 @@ def rollback(changed: list[str], new_files: list[str]) -> None:
     log(f"rolled back {len(changed)} files, removed {len(new_files)} new files")
 
 
+def sync_remote(cfg: dict) -> None:
+    gitee = cfg["git_remote_gitee"]
+    for ref in ("main",):
+        run(["git", "fetch", gitee, ref], timeout=180)
+        run(["git", "fetch", cfg["git_remote_github"], ref], timeout=180)
+    remote_ref = f"{gitee}/main"
+    local = run(["git", "rev-parse", "HEAD"]).stdout.strip()
+    target = run(["git", "rev-parse", remote_ref]).stdout.strip()
+    if not target or not local or target == local:
+        return
+    if run(["git", "merge-base", "--is-ancestor", target, local]).returncode == 0:
+        log(f"local main is ahead of {remote_ref}; continuing")
+        return
+    if run(["git", "merge-base", "--is-ancestor", local, target]).returncode == 0:
+        ff = run(["git", "merge", "--ff-only", target])
+        if ff.returncode != 0:
+            raise RuntimeError(f"fast-forward to {remote_ref} failed: {ff.stderr[-300:]}")
+        log(f"fast-forwarded main to {target[:8]}")
+        return
+    raise RuntimeError(
+        f"local main diverged from {remote_ref} ({local[:8]} vs {target[:8]}); reconcile manually"
+    )
+
+
 def process(zpath: Path, sha: str, cfg: dict, state: dict, dry_run: bool, deploy: bool) -> dict:
     log(f"processing {zpath.name} sha={sha[:12]} size={zpath.stat().st_size}")
     if run(["git", "status", "--porcelain"]).stdout.strip():
         raise RuntimeError("repo working tree is dirty; refusing to import")
+    sync_remote(cfg)
 
     with tempfile.TemporaryDirectory(prefix="chibi_autopilot_") as td:
         tmp = Path(td)
