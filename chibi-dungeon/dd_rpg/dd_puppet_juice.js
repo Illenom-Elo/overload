@@ -92,7 +92,9 @@
       '#ddImpactVignette{position:absolute;inset:0;pointer-events:none;z-index:26;opacity:0;}' +
       '#ddImpactVignette.vig-crit{background:radial-gradient(ellipse at center,transparent 56%,rgba(250,204,21,0.34) 100%);animation:ddVigFlash calc(0.26s / var(--anim-speed,1)) ease-out;}' +
       '#ddImpactVignette.vig-hurt{background:radial-gradient(ellipse at center,transparent 58%,rgba(225,29,72,0.36) 100%);animation:ddVigFlash calc(0.28s / var(--anim-speed,1)) ease-out;}' +
-      '@media (prefers-reduced-motion:reduce){#stageCamera.dd-shake-light,#stageCamera.dd-shake-heavy,#stageCamera.dd-shake-crit,.dd-unit.dd-crit-flash,.dd-unit.dd-virtue-awaken,.dd-unit.dd-afflict-shudder,.dd-kill-afterimage,.dd-unit.dd-cue-shield,.dd-unit.dd-cue-break,.dd-unit.dd-cue-bleed,.dd-unit.dd-cue-blight,#ddImpactVignette.vig-crit,#ddImpactVignette.vig-hurt{animation:none!important;}}';
+      '@keyframes ddDeathsDoorPulse{0%,100%{transform:scale(1);filter:brightness(1)}30%{transform:scale(1.06);filter:brightness(0.72) drop-shadow(0 0 18px #dc2626)}65%{transform:scale(0.98);filter:brightness(0.84) drop-shadow(0 0 10px #991b1b)}}' +
+      '.dd-unit.dd-deathsdoor-pulse{animation:ddDeathsDoorPulse calc(0.52s / var(--anim-speed,1)) ease-in-out;}' +
+      '@media (prefers-reduced-motion:reduce){#stageCamera.dd-shake-light,#stageCamera.dd-shake-heavy,#stageCamera.dd-shake-crit,.dd-unit.dd-crit-flash,.dd-unit.dd-virtue-awaken,.dd-unit.dd-afflict-shudder,.dd-unit.dd-deathsdoor-pulse,.dd-kill-afterimage,.dd-unit.dd-cue-shield,.dd-unit.dd-cue-break,.dd-unit.dd-cue-bleed,.dd-unit.dd-cue-blight,#ddImpactVignette.vig-crit,#ddImpactVignette.vig-hurt{animation:none!important;}}';
 
     var style = document.createElement('style');
     style.id = 'ddPuppetJuiceStyle';
@@ -285,6 +287,20 @@
     return false;
   }
 
+  function resolveReactionJuiceSpec(rxOrUnit) {
+    var key = '';
+    if (typeof rxOrUnit === 'string') key = rxOrUnit;
+    else if (rxOrUnit && typeof rxOrUnit === 'object') {
+      key = String(rxOrUnit.rxId || rxOrUnit.id || rxOrUnit.lastReaction || (rxOrUnit.u && rxOrUnit.u.lastReaction) || '');
+    }
+    var isTriple = key.indexOf('rx3_') === 0;
+    return {
+      tier: isTriple ? 'triple' : 'dual',
+      impactTier: isTriple ? 'crit' : 'heavy',
+      vignette: isTriple ? 'crit' : null
+    };
+  }
+
   function init() {
     if (typeof window !== 'undefined' && window.__ddPuppetJuiceInit) return;
     if (typeof window !== 'undefined') window.__ddPuppetJuiceInit = true;
@@ -346,11 +362,43 @@
             spawnKillAfterimage(el);
           }
         });
-        global.DDEvents.on('combat:resolve', function (ev) {
+        global.DDEvents.on('combat:reaction', function (ev) {
+          var spec = resolveReactionJuiceSpec(ev);
+          var tgtEl = (ev && ev.el) || (ev && ev.u && ev.u.uid && typeof document !== 'undefined' ? document.querySelector('[data-unit-uid="' + ev.u.uid + '"]') : null);
+          triggerTieredImpact(spec.impactTier, tgtEl);
+          if (spec.vignette) triggerImpactVignette(spec.vignette);
+        });
+                global.DDEvents.on('combat:resolve', function (ev) {
           if (ev && ev.el) triggerResolveAwakening(ev.el, !!ev.isVirtue);
+        });
+        global.DDEvents.on('combat:deaths_door', function (ev) {
+          var el = ev && ev.el;
+          var cue = resolveCriticalDangerCue((ev && ev.u) || { deathsDoor: true }, ev && ev.torch);
+          if (el && el.classList && cue.pulseCls) {
+            el.classList.remove('dd-deathsdoor-pulse');
+            void el.offsetWidth;
+            el.classList.add(cue.pulseCls);
+            scheduleDriftReset(el, 620);
+          }
+          if (cue.shakeTier) triggerTieredImpact(cue.shakeTier, el || null);
+          if (cue.vignette) triggerImpactVignette(cue.vignette);
         });
       }
     } catch (_) {}
+  }
+
+  function resolveCriticalDangerCue(unit, torch) {
+    var u = unit || null;
+    if (u && !u.dead && (u.deathsDoor || (typeof u.hp === 'number' && u.hp <= 0))) {
+      return { level: 'deaths_door', vignette: 'hurt', pulseCls: 'dd-deathsdoor-pulse', shakeTier: 'heavy' };
+    }
+    if (u && !u.dead && typeof u.stress === 'number' && u.stress >= 165) {
+      return { level: 'heart_attack_risk', vignette: 'hurt', pulseCls: 'dd-afflict-shudder', shakeTier: 'light' };
+    }
+    if (typeof torch === 'number' && Number.isFinite(torch) && torch <= 25) {
+      return { level: 'torch_blackout', vignette: 'hurt', pulseCls: '', shakeTier: 'light' };
+    }
+    return { level: 'safe', vignette: '', pulseCls: '', shakeTier: '' };
   }
 
   global.DDPuppetJuice = {
@@ -364,7 +412,9 @@
     triggerStatusCue: triggerStatusCue,
     triggerImpactVignette: triggerImpactVignette,
     resolveStatusCueFromUnit: resolveStatusCueFromUnit,
-    resetUnitDrift: resetUnitDrift
+    resetUnitDrift: resetUnitDrift,
+    resolveReactionJuiceSpec: resolveReactionJuiceSpec,
+    resolveCriticalDangerCue: resolveCriticalDangerCue
   };
 
   if (document.readyState === 'loading') {

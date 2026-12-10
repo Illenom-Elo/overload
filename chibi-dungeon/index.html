@@ -3519,8 +3519,8 @@
 <script src="dd_rpg/dd_skill_evolution.js?v=r5r6c9sk2"></script>
 <script src="dd_rpg/dd_dd_systems.js"></script>
 <script src="dd_rpg/dd_monsters_db.js"></script>
-<script src="dd_rpg/dd_combat_engine.js?v=r5r6c9sk2"></script>
-<script src="dd_rpg/dd_event_bus.js?v=20261210_arch1"></script><script src="dd_rpg/dd_chibi_svg.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_feedback_reporter.js?v=20261210_p0s1" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=20261210_p0s1" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=r4_hs" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=c9_rx3" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=c9_rx3" defer></script><script src="dd_rpg/dd_save_guard.js?v=20261210_p0r1"></script><script src="dd_rpg/dd_audio_sfx.js?v=c5_3" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=20261210_p0mt1"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=c3_hurt15" defer></script>
+<script src="dd_rpg/dd_combat_engine.js?v=r12"></script>
+<script src="dd_rpg/dd_event_bus.js?v=20261210_arch1"></script><script src="dd_rpg/dd_chibi_svg.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_feedback_reporter.js?v=20261210_p0s1" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=20261210_p0s1" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=r11" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=r12" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=h4" defer></script><script src="dd_rpg/dd_save_guard.js?v=r11"></script><script src="dd_rpg/dd_audio_sfx.js?v=r12" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=20261210_p0mt1"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=c4b8" defer></script>
 <script>
 (function () {
   const SAVE_KEY = 'overload_dd_rpg_save_v1';
@@ -5194,7 +5194,7 @@
               const arrow = d > 0 ? '▲+' + d : '▼-' + Math.abs(d);
               return `<span style="color:${col}">${STAT_ZH[k] || k}${arrow}</span>`;
             }).filter(Boolean);
-            return (diffs.length ? `<div style="font-size:10px;color:#c2b8e0;">对比已穿(${DD_SLOT_BY_ID[cmpSlot]?.zh})：${diffs.join(' · ')}${setHint}</div>` : `<div style="font-size:10px;color:#9d94bd;">对比已穿：属性持平${setHint}</div>`);
+            return (window.DDSanctuaryUX && DDSanctuaryUX.renderEquipDeltaPillsHtml) ? DDSanctuaryUX.renderEquipDeltaPillsHtml(effNew, effCur, DD_SLOT_BY_ID[cmpSlot]?.zh || '', setHint) : (diffs.length ? `<div style="font-size:10px;color:#c2b8e0;">对比已穿(${DD_SLOT_BY_ID[cmpSlot]?.zh})：${diffs.join(' · ')}${setHint}</div>` : `<div style="font-size:10px;color:#9d94bd;">对比已穿：属性持平${setHint}</div>`);
           })()}
           <div class="eq-equip-btns">${btnsHtml}</div>
         </div>`;

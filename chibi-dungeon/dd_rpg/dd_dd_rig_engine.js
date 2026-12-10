@@ -83,6 +83,14 @@
     pose_llama_alpaca_hurt:       '../assets/dd_heroes/rig_parts/pose_llama_alpaca_hurt.webp',
     pose_kimi_moon_hurt:          '../assets/dd_heroes/rig_parts/pose_kimi_moon_hurt.webp',
     pose_mimo_jester_hurt:        '../assets/dd_heroes/rig_parts/pose_mimo_jester_hurt.webp',
+    pose_gpt_dragon_charge:       '../assets/dd_heroes/rig_parts/pose_gpt_dragon_charge.webp',
+    pose_claude_flame_charge:     '../assets/dd_heroes/rig_parts/pose_claude_flame_charge.webp',
+    pose_gemini_cat_charge:       '../assets/dd_heroes/rig_parts/pose_gemini_cat_charge.webp',
+    pose_kimi_moon_charge:        '../assets/dd_heroes/rig_parts/pose_kimi_moon_charge.webp',
+    pose_minimax_conch_charge:    '../assets/dd_heroes/rig_parts/pose_minimax_conch_charge.webp',
+    pose_mistral_baguette_charge: '../assets/dd_heroes/rig_parts/pose_mistral_baguette_charge.webp',
+    pose_sd_seed_charge:          '../assets/dd_heroes/rig_parts/pose_sd_seed_charge.webp',
+    pose_ds_whale_charge:         '../assets/dd_heroes/rig_parts/pose_ds_whale_charge.webp',
     pose_melee_knight_attack:     '../assets/dd_heroes/rig_parts/pose_melee_knight_attack.webp',
     pose_caster_robe_cast:        '../assets/dd_heroes/rig_parts/pose_caster_robe_cast.webp',
     pose_agile_striker_attack:    '../assets/dd_heroes/rig_parts/pose_agile_striker_attack.webp',
@@ -494,6 +502,18 @@
     mimo_jester:      RIG_ASSETS.pose_mimo_jester_hurt
   });
 
+  // C4: Visually-verified per-hero secondary skill/charge/cast key-pose whitelist (0 face-swap)
+  var VERIFIED_CHARGE_POSES = Object.freeze({
+    gpt_dragon:       RIG_ASSETS.pose_gpt_dragon_charge,
+    claude_flame:     RIG_ASSETS.pose_claude_flame_charge,
+    gemini_cat:       RIG_ASSETS.pose_gemini_cat_charge,
+    kimi_moon:        RIG_ASSETS.pose_kimi_moon_charge,
+    minimax_conch:    RIG_ASSETS.pose_minimax_conch_charge,
+    mistral_baguette: RIG_ASSETS.pose_mistral_baguette_charge,
+    sd_seed:          RIG_ASSETS.pose_sd_seed_charge,
+    ds_whale:         RIG_ASSETS.pose_ds_whale_charge
+  });
+
   function syncWalkOverlays(rootEl) {
     if (!hasDoc) return 0;
     var scope = rootEl && rootEl.querySelectorAll ? rootEl : document;
@@ -548,7 +568,7 @@
   function spawnKeyPoseOverlay(unitEl, poseAssetUrl) {
     if (!hasDoc || !unitEl || !poseAssetUrl) return null;
     var hid = resolveVerifiedHeroId(unitEl);
-    if (!hid || (VERIFIED_CHIBI_POSES[hid] !== poseAssetUrl && VERIFIED_HURT_POSES[hid] !== poseAssetUrl)) {
+    if (!hid || (VERIFIED_CHIBI_POSES[hid] !== poseAssetUrl && VERIFIED_HURT_POSES[hid] !== poseAssetUrl && VERIFIED_CHARGE_POSES[hid] !== poseAssetUrl)) {
       restoreUnitBaseOpacity(unitEl);
       return null;
     }
@@ -693,9 +713,12 @@
       var isTelegraphAct = !!(attackerEl.classList && (attackerEl.classList.contains('act-boss-phase2') || attackerEl.classList.contains('act-telegraph') || attackerEl.getAttribute('data-telegraph') === '1'));
       if (isHero && rig && rig.keyPoses) {
         var isCast = attackerEl.classList && attackerEl.classList.contains('act-cast-hero');
-        var poseUrl = isHealAct ? RIG_ASSETS.pose_hero_cast_heal
+        var _hidAct = resolveVerifiedHeroId(attackerEl);
+        var _chargePose = _hidAct && VERIFIED_CHARGE_POSES[_hidAct];
+        var poseUrl = (isHealAct || isBuffAct || isCast) && _chargePose ? _chargePose
+          : (isHealAct ? RIG_ASSETS.pose_hero_cast_heal
           : (isBuffAct ? RIG_ASSETS.pose_hero_rally_buff
-          : ((isCast && rig.keyPoses.cast) || rig.keyPoses.attack || null));
+          : ((isCast && rig.keyPoses.cast) || rig.keyPoses.attack || null)));
         if (poseUrl) spawnKeyPoseOverlay(attackerEl, poseUrl);
       } else if (!isHero) {
         var mobPose = isTelegraphAct ? RIG_ASSETS.pose_mob_telegraph_charge : (rig && rig.poseAsset);
@@ -756,6 +779,8 @@
 
   function triggerHeroSupportPose(unitEl, isBuff) {
     if (!hasDoc || !unitEl) return null;
+    var hid = resolveVerifiedHeroId(unitEl);
+    if (hid && VERIFIED_CHARGE_POSES[hid]) return spawnKeyPoseOverlay(unitEl, VERIFIED_CHARGE_POSES[hid]);
     return spawnKeyPoseOverlay(unitEl, isBuff ? RIG_ASSETS.pose_hero_rally_buff : RIG_ASSETS.pose_hero_cast_heal);
   }
 
@@ -835,6 +860,7 @@
     VERIFIED_CHIBI_POSES: VERIFIED_CHIBI_POSES,
     VERIFIED_WALK_POSES: VERIFIED_WALK_POSES,
     VERIFIED_HURT_POSES: VERIFIED_HURT_POSES,
+    VERIFIED_CHARGE_POSES: VERIFIED_CHARGE_POSES,
     triggerHeroHurtPose: triggerHeroHurtPose,
     syncWalkOverlays: syncWalkOverlays,
     HERO_ARCHETYPES: HERO_ARCHETYPES,

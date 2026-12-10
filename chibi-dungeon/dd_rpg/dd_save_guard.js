@@ -49,6 +49,24 @@
     return (typeof p === 'string' && /^assets\//.test(p)) ? '../' + p : p;
   }
 
+  var FORBIDDEN_KEYS = Object.create(null); FORBIDDEN_KEYS['__proto__'] = true; FORBIDDEN_KEYS['constructor'] = true; FORBIDDEN_KEYS['prototype'] = true;
+  function sanitizePlainMap(obj, clampNumMax) {
+    var clean = {};
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return clean;
+    var keys = Object.keys(obj);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (!k || FORBIDDEN_KEYS[k]) continue;
+      var v = obj[k];
+      if (typeof clampNumMax === 'number') {
+        clean[k] = Math.round(safeNum(v, 0, 0, clampNumMax));
+      } else if (v !== undefined) {
+        clean[k] = v;
+      }
+    }
+    return clean;
+  }
+
   function resolveHeroTemplate(u) {
     var byId = global.DD_HERO_BY_ID || null;
     if (!byId) return null;
@@ -88,13 +106,15 @@
     if (!Array.isArray(u.skills) || u.skills.length === 0) {
       if (tpl && Array.isArray(tpl.skills)) u.skills = tpl.skills.map(function (sk) { return Object.assign({}, sk); });
     }
-    if (!u.equipment || typeof u.equipment !== 'object' || Array.isArray(u.equipment)) u.equipment = {};
-    if (!u.enhanceMap || typeof u.enhanceMap !== 'object' || Array.isArray(u.enhanceMap)) u.enhanceMap = {};
+    u.equipment = sanitizePlainMap(u.equipment);
+    u.enhanceMap = sanitizePlainMap(u.enhanceMap, 10);
     u.level = Math.round(safeNum(u.level, 0, 0, 6));
     u.skillLv = Math.round(safeNum(u.skillLv, 1, 1, 5));
     u.stress = Math.round(safeNum(u.stress, 0, 0, 200));
     var maxHp = Math.max(10, Math.round(safeNum((u.stats && u.stats.maxHp) || u.maxHp, 36, 10, 99999)));
     u.stats.maxHp = maxHp;
+    if (u.stats.effectDurBonus !== undefined) u.stats.effectDurBonus = Math.round(safeNum(u.stats.effectDurBonus, 0, 0, 6));
+    if (u.stats.effectStackBonus !== undefined) u.stats.effectStackBonus = Math.round(safeNum(u.stats.effectStackBonus, 0, 0, 4));
     u.hp = Math.round(safeNum(u.hp, maxHp, 0, 99999));
     if (!Array.isArray(u.posQuirks)) u.posQuirks = [];
     if (!Array.isArray(u.negQuirks)) u.negQuirks = [];
@@ -143,15 +163,49 @@
     });
 
     if (!Array.isArray(st.restingUids)) { st.restingUids = []; repaired = true; }
+    var dedupeStrList = function (arr, cap) {
+      if (!Array.isArray(arr)) return [];
+      var seen = Object.create(null), out = [];
+      for (var i = 0; i < arr.length && out.length < cap; i++) {
+        var s = typeof arr[i] === 'string' ? arr[i].trim() : '';
+        if (s && !FORBIDDEN_KEYS[s] && !seen[s]) { seen[s] = 1; out.push(s); }
+      }
+      return out;
+    };
+    if (st.discoveredReactions !== undefined) st.discoveredReactions = dedupeStrList(st.discoveredReactions, 48);
+    if (st.discoveredSets !== undefined) st.discoveredSets = dedupeStrList(st.discoveredSets, 36);
+    if (st.abyssMaxDepth !== undefined) st.abyssMaxDepth = Math.round(safeNum(st.abyssMaxDepth, 0, 0, 99));
     if (!Array.isArray(st.craftedItems)) { st.craftedItems = []; repaired = true; }
     st.craftedItems.forEach(function (c) {
       if (c && typeof c.icon === 'string') c.icon = fixPath(c.icon);
     });
 
-    var validUids = {};
-    st.roster.forEach(function (h) { if (h && h.uid) validUids[h.uid] = true; });
+    var validUids = Object.create(null);
+    st.roster.forEach(function (h, idx) {
+      if (!h) return;
+      var rawUid = (typeof h.uid === 'string' && h.uid.trim() && !FORBIDDEN_KEYS[h.uid.trim()]) ? h.uid.trim() : ('r_' + (idx + 1));
+      if (validUids[rawUid]) {
+        var n = 2;
+        while (validUids[rawUid + '_' + n]) n++;
+        rawUid = rawUid + '_' + n;
+        repaired = true;
+      }
+      h.uid = rawUid;
+      validUids[rawUid] = true;
+    });
     if (!Array.isArray(st.partyUids)) { st.partyUids = []; repaired = true; }
-    st.partyUids = st.partyUids.filter(function (uid) { return !!validUids[uid]; }).slice(0, 4);
+    var seenParty = Object.create(null);
+    var cleanParty = [];
+    for (var pi = 0; pi < st.partyUids.length && cleanParty.length < 4; pi++) {
+      var puid = st.partyUids[pi];
+      if (typeof puid === 'string' && validUids[puid] && !seenParty[puid]) {
+        seenParty[puid] = true;
+        cleanParty.push(puid);
+      } else {
+        repaired = true;
+      }
+    }
+    st.partyUids = cleanParty;
     if (st.partyUids.length === 0 && st.roster.length > 0) {
       st.partyUids = st.roster.slice(0, 4).map(function (h) { return h.uid; });
       repaired = true;

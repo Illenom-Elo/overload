@@ -364,7 +364,9 @@
     grievous:   { key: 'grievous',   icon: '💔', vfx: 'vfx_status_bleed',  zh: '重伤', en: 'Grievous',   descZh: '受到的治疗量 -45%', descEn: '-45% healing received', mode: 'ring', tone: 'neg', prio: 75 },
     block:      { key: 'block',      icon: '🛡️', vfx: 'vfx_guard',         zh: '格挡', en: 'Block',      descZh: '消耗 1 层抵消 45% 直接伤害', descEn: 'Consumes 1 stack to cut direct dmg by 45%', mode: 'shield', tone: 'pos', prio: 81 },
     haste:      { key: 'haste',      icon: '⚡', vfx: 'vfx_status_buff',   zh: '迅捷', en: 'Haste',      descZh: '速度 +4', descEn: '+4 Speed', mode: 'crest', tone: 'pos', prio: 64 },
-    slow:       { key: 'slow',       icon: '🐌', vfx: 'vfx_status_debuff', zh: '缓速', en: 'Slow',       descZh: '速度 -3', descEn: '-3 Speed', mode: 'crest', tone: 'ctrl', prio: 63 }
+    slow:       { key: 'slow',       icon: '🐌', vfx: 'vfx_status_debuff', zh: '缓速', en: 'Slow',       descZh: '速度 -3', descEn: '-3 Speed', mode: 'crest', tone: 'ctrl', prio: 63 },
+    hot:        { key: 'hot',        icon: '💚', vfx: 'vfx_status_buff',   zh: '持续治疗', en: 'Regen (HoT)', descZh: '每回合行动前按递减叠层恢复生命值', descEn: 'Restores HP at turn start with diminishing stack scaling', mode: 'ring', tone: 'pos', prio: 74 },
+    sot:        { key: 'sot',        icon: '🕊️', vfx: 'vfx_status_buff',   zh: '持续减压', en: 'Calm (SoT)',  descZh: '每回合行动前按递减叠层舒缓压力，归零可解除折磨', descEn: 'Relieves stress at turn start; clears Affliction at 0 stress', mode: 'ring', tone: 'pos', prio: 73 }
   });
 
   var STAT_NAME_ZH = {
@@ -404,7 +406,9 @@
     grievous:    TACTICAL_STATUS_HUD.grievous,
     block:       TACTICAL_STATUS_HUD.block,
     haste:       TACTICAL_STATUS_HUD.haste,
-    slow:        TACTICAL_STATUS_HUD.slow
+    slow:        TACTICAL_STATUS_HUD.slow,
+    hot:         TACTICAL_STATUS_HUD.hot,
+    sot:         TACTICAL_STATUS_HUD.sot
   });
 
   var KEYWORD_GLOSSARY = [
@@ -488,7 +492,19 @@
         }
       }
     }
-    // Enrich all active statuses with glossary descriptions + exact buff/debuff modifier details
+    if (Array.isArray(u.hots) && u.hots.length && !list.some(function (x) { return x.key === 'hot'; })) {
+      var hotStacks = u.hots.reduce(function (s, h) { return s + Math.max(1, Number(h.stacks || 1)); }, 0);
+      var hotDescZh = u.hots.map(function (h) { return (h.label || '持续治疗') + ' ×' + (h.stacks || 1) + ' (剩' + (h.dur || 1) + '回合)'; }).join('\n');
+      var hotDescEn = u.hots.map(function (h) { return (h.label || 'HoT') + ' x' + (h.stacks || 1) + ' (' + (h.dur || 1) + 'T)'; }).join('\n');
+      list.push(Object.assign({}, TACTICAL_STATUS_HUD.hot, { cnt: hotStacks, descZh: hotDescZh, descEn: hotDescEn }));
+    }
+    if (Array.isArray(u.sots) && u.sots.length && !list.some(function (x) { return x.key === 'sot'; })) {
+      var sotStacks = u.sots.reduce(function (s, h) { return s + Math.max(1, Number(h.stacks || 1)); }, 0);
+      var sotDescZh = u.sots.map(function (h) { return (h.label || '持续减压') + ' ×' + (h.stacks || 1) + ' (剩' + (h.dur || 1) + '回合)'; }).join('\n');
+      var sotDescEn = u.sots.map(function (h) { return (h.label || 'SoT') + ' x' + (h.stacks || 1) + ' (' + (h.dur || 1) + 'T)'; }).join('\n');
+      list.push(Object.assign({}, TACTICAL_STATUS_HUD.sot, { cnt: sotStacks, descZh: sotDescZh, descEn: sotDescEn }));
+    }
+        // Enrich all active statuses with glossary descriptions + exact buff/debuff modifier details
     for (var j = 0; j < list.length; j++) {
       var st = list[j];
       if (!st || !st.key) continue;
@@ -508,6 +524,16 @@
           if (!st.descZh) st.descZh = g.descZh;
           if (!st.descEn) st.descEn = g.descEn;
         }
+      }
+      var _ek = st.key === 'blight' ? 'poison' : st.key;
+      if (u.elemStacks && u.elemStacks[_ek] > 0) {
+        var _stCnt = Math.min(8, Math.max(1, Math.floor(Number(u.elemStacks[_ek]) || 1)));
+        var _effMul = _stCnt <= 1 ? 1 : (_stCnt <= 4 ? (1 + (_stCnt - 1) * 0.5) : (2.5 + (_stCnt - 4) * 0.25));
+        var _isAnc = Array.isArray(u.elemOrder) && u.elemOrder[0] === _ek;
+        var _zhAdd = '（当前 ' + _stCnt + ' 层 · 递减生效 ' + _effMul + '×' + (_isAnc ? ' · ★先手锚点' : '') + '）';
+        var _enAdd = ' (' + _stCnt + ' stacks · ' + _effMul + 'x eff' + (_isAnc ? ' · ★Anchor' : '') + ')';
+        if (st.descZh && st.descZh.indexOf('递减生效') === -1) st.descZh += _zhAdd;
+        if (st.descEn && st.descEn.indexOf('stacks ·') === -1) st.descEn += _enAdd;
       }
     }
     return list;
@@ -643,6 +669,44 @@
     }
   });
 
+
+  var RESIST_META_C6 = {
+    burn:   { icon: '🔥', zh: '灼烧', en: 'Burn' },
+    bleed:  { icon: '🩸', zh: '流血', en: 'Bleed' },
+    blight: { icon: '☠️', zh: '剧毒', en: 'Blight' },
+    stun:   { icon: '⚡', zh: '眩晕', en: 'Stun' },
+    debuff: { icon: '🔮', zh: '减益', en: 'Debuff' },
+    move:   { icon: '💨', zh: '位移', en: 'Move' }
+  };
+
+  function formatEnemyWeaknessSummary(enemy, forceEn) {
+    var en = (typeof forceEn === 'boolean') ? forceEn : isEnglish();
+    if (!enemy || typeof enemy !== 'object') return { weaknesses: [], strengths: [], summaryText: '' };
+    var res = enemy.resists || enemy.resist || {};
+    var entries = Object.keys(RESIST_META_C6).map(function (k) {
+      var raw = res[k];
+      if (raw === undefined && k === 'blight' && res.poison !== undefined) raw = res.poison;
+      var val = Number.isFinite(Number(raw)) ? Math.round(Number(raw)) : 30;
+      var m = RESIST_META_C6[k];
+      return { key: k, val: val, label: m.icon + (en ? m.en : m.zh) + '(' + val + '%)' };
+    });
+    entries.sort(function (a, b) { return a.val - b.val; });
+    var weaknesses = entries.filter(function (e) { return e.val <= 40; }).slice(0, 2);
+    var strengths = entries.filter(function (e) { return e.val >= 75; }).reverse().slice(0, 2);
+    var parts = [];
+    if (weaknesses.length) {
+      parts.push((en ? '🎯 Weak: ' : '🎯 弱点：') + weaknesses.map(function (x) { return x.label; }).join(' / '));
+    }
+    if (strengths.length) {
+      parts.push((en ? '🛡️ High Res: ' : '🛡️ 高抗：') + strengths.map(function (x) { return x.label; }).join(' / '));
+    }
+    return {
+      weaknesses: weaknesses,
+      strengths: strengths,
+      summaryText: parts.join(' · ')
+    };
+  }
+
   function resolveEnemyTelegraphHint(unitOrEl, forceEn) {
     var en = (typeof forceEn === 'boolean') ? forceEn : isEnglish();
     if (!unitOrEl) return null;
@@ -766,6 +830,66 @@
     } catch (_) {}
   }
 
+  function recommendBestTargetForSkill(skill, enemies, forceEn) {
+    if (!skill || !Array.isArray(enemies) || enemies.length === 0) return null;
+    var en = typeof forceEn === 'boolean' ? forceEn : isEnglish();
+    var targetRanks = Array.isArray(skill.targetRanks) ? skill.targetRanks : null;
+    var best = null;
+    for (var i = 0; i < enemies.length; i++) {
+      var e = enemies[i];
+      if (!e || e.dead || e.isCorpse || (typeof e.hp === 'number' && e.hp <= 0)) continue;
+      if (targetRanks && typeof e.rank === 'number' && targetRanks.indexOf(e.rank) === -1) continue;
+      var score = 0;
+      var tags = [];
+      var reasonsZh = [];
+      var reasonsEn = [];
+      var rxPrev = resolveSkillReactionPreview(skill, [e], en);
+      if (rxPrev && rxPrev.tier === 'triple') {
+        score += 50;
+        tags.push('triple_rx');
+        reasonsZh.push('触发三元素终极反应');
+        reasonsEn.push('Triggers Triple Reaction');
+      } else if (rxPrev && rxPrev.tier === 'dual') {
+        score += 28;
+        tags.push('dual_rx');
+        reasonsZh.push('触发双元素反应');
+        reasonsEn.push('Triggers Dual Reaction');
+      }
+      if (e.telegraph || e.bossTelegraph) {
+        score += 22;
+        tags.push('telegraph');
+        reasonsZh.push('打断蓄力预告');
+        reasonsEn.push('Interrupt Telegraph');
+      }
+      var maxHp = (e.maxHp || (e.stats && e.stats.maxHp) || 1);
+      if ((e.marked && e.marked > 0) || (typeof e.hp === 'number' && e.hp / maxHp <= 0.30)) {
+        score += 15;
+        tags.push('execute');
+        reasonsZh.push('残血/标记集火');
+        reasonsEn.push('Execute / Marked');
+      }
+      var wk = formatEnemyWeaknessSummary(e, en);
+      var skEl = skill.element || '';
+      if (wk && Array.isArray(wk.weaknesses) && skEl && wk.weaknesses.some(function (w) { return w.key === skEl; })) {
+        score += 10;
+        tags.push('weakness');
+        reasonsZh.push('克制目标弱抗');
+        reasonsEn.push('Exploits Weakness');
+      }
+      var uid = e.uid || e.id || ('e_' + i);
+      if (!best || score > best.score) {
+        best = {
+          bestTargetUid: uid,
+          score: score,
+          tags: tags,
+          reasonZh: reasonsZh.length ? reasonsZh.join(' · ') : '常规最优目标',
+          reasonEn: reasonsEn.length ? reasonsEn.join(' · ') : 'Best available target'
+        };
+      }
+    }
+    return best;
+  }
+
   global.DDCombatTooltip = {
     isEnglish: isEnglish,
     ELEM_LABELS_ZH: ELEM_LABELS_ZH,
@@ -783,7 +907,9 @@
     TELEGRAPH_COUNTERS: TELEGRAPH_COUNTERS,
     resolveEnemyTelegraphHint: resolveEnemyTelegraphHint,
     syncTelegraphCounterStrip: syncTelegraphCounterStrip,
-    resolveSkillReactionPreview: resolveSkillReactionPreview
+    resolveSkillReactionPreview: resolveSkillReactionPreview,
+    formatEnemyWeaknessSummary: formatEnemyWeaknessSummary,
+    recommendBestTargetForSkill: recommendBestTargetForSkill
   };
 
   if (document.readyState === 'loading') {

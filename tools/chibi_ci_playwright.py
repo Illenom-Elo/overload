@@ -1531,7 +1531,7 @@ const _ls = { _m: {}, getItem(k){return this._m[k]||null;}, setItem(k,v){this._m
 const ctx = { window: {}, globalThis: {}, document: _doc, localStorage: _ls, setTimeout: () => 0, clearTimeout: () => {}, console, Math, Date, JSON, Object, Array, String, Number, Boolean, RegExp, Set, Map, parseInt, parseFloat, isNaN, isFinite, navigator: { userAgent: 'QA' }, location: { href: 'http://localhost/' } };
 ctx.window = ctx; ctx.globalThis = ctx;
 
-for (const f of ['dd_event_bus.js','dd_reactions.js','dd_heroes_db.js','dd_combat_engine.js','dd_equipment_db.js','dd_skill_evolution.js','dd_feedback_reporter.js','dd_save_guard.js','dd_dd_rig_engine.js','dd_sanctuary_ux.js','dd_combat_tooltip.js','dd_audio_sfx.js']) {
+for (const f of ['dd_event_bus.js','dd_reactions.js','dd_heroes_db.js','dd_combat_engine.js','dd_equipment_db.js','dd_skill_evolution.js','dd_feedback_reporter.js','dd_save_guard.js','dd_dd_rig_engine.js','dd_sanctuary_ux.js','dd_combat_tooltip.js','dd_audio_sfx.js','dd_puppet_juice.js']) {
   vm.runInNewContext(fs.readFileSync(path.join(root, 'chibi-dungeon/dd_rpg', f), 'utf8'), ctx, { filename: f });
 }
 const out = { failures: [], ok: [] };
@@ -1589,6 +1589,376 @@ else out.failures.push('verified_walk_poses_mismatch:' + wPoses.length);
 const hPoses = ctx.DDRigEngine && ctx.DDRigEngine.VERIFIED_HURT_POSES ? Object.keys(ctx.DDRigEngine.VERIFIED_HURT_POSES) : [];
 if (hPoses.length === 15) out.ok.push('verified_hurt_poses=15/15');
 else out.failures.push('verified_hurt_poses_mismatch:' + hPoses.length);
+
+const cPoses = ctx.DDRigEngine && ctx.DDRigEngine.VERIFIED_CHARGE_POSES ? Object.keys(ctx.DDRigEngine.VERIFIED_CHARGE_POSES) : [];
+if (cPoses.length >= 8) out.ok.push('verified_charge_poses=' + cPoses.length + '/15');
+else out.failures.push('verified_charge_poses_too_few:' + cPoses.length);
+
+const c7Torch = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.getTorchTensionSpec ? ctx.DDSanctuaryUX.getTorchTensionSpec(20, 80, false) : null;
+const c7Curio = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.getCurioRiskHint ? ctx.DDSanctuaryUX.getCurioRiskHint({ preferredSupplies: ['holy_water'] }, { holywater: 1 }, false) : null;
+if (c7Torch && c7Torch.tierId === 'dark' && c7Torch.tensionLevel === 'critical' && c7Curio && c7Curio.riskLevel === 'safe_match') out.ok.push('c7_curio_torch_tension_ok');
+else out.failures.push('c7_curio_torch_tension_failed');
+
+const c8Up = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.computeEquipComparisonDeltas ? ctx.DDSanctuaryUX.computeEquipComparisonDeltas({ atk: 18, effectDurBonus: 2, stressTakenPct: -5 }, { atk: 12, effectDurBonus: 1, stressTakenPct: 0 }, { forceEn: false }) : null;
+const c8Html = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.renderEquipDeltaPillsHtml ? ctx.DDSanctuaryUX.renderEquipDeltaPillsHtml({ atk: 18, def: 4 }, { atk: 12, def: 8 }, '武器', '', false) : '';
+if (c8Up && c8Up.verdict === 'upgrade' && c8Up.gainCount === 3 && c8Html.includes('dd-eq-cmp') && c8Html.includes('v-tradeoff')) out.ok.push('c8_gear_delta_compare_ok');
+else out.failures.push('c8_gear_delta_compare_failed');
+
+// R7-1/R7-2 + C9-2 + C10-1 strict contract lock
+const _r7u = { side: 'hero', zh_name: 'CI', hp: 20, maxHp: 50, stress: 4, resolveState: { type: 'affliction', id: 'fearful' }, elements: { curse: 2 }, elemStacks: { curse: 2 }, hots: [{ baseVal: 10, stacks: 1, dur: 2, label: 'h' }], sots: [{ baseVal: 6, stacks: 1, dur: 2, label: 's' }] };
+const _r7r = ctx.DDCombat && ctx.DDCombat.tickUnitHoTSoT ? ctx.DDCombat.tickUnitHoTSoT({ log: [], heroes: [_r7u], enemies: [] }, _r7u) : null;
+const _r7rh = ctx.DDCombat && ctx.DDCombat.rehydrateCombatState ? ctx.DDCombat.rehydrateCombatState({ heroes: [{ uid: 'h1', hots: [{ baseVal: NaN, stacks: 99, dur: 2 }, { baseVal: 5, dur: 0 }], sots: 'bad' }], enemies: [] }) : null;
+const _uxSrc = fs.readFileSync(path.join(process.argv[1], 'chibi-dungeon/dd_rpg/dd_sanctuary_ux.js'), 'utf8');
+if (_r7r && _r7r.healed < 10 && _r7u.stress === 0 && _r7u.resolveState === null && _r7rh && _r7rh.heroes[0].hots.length === 1 && _r7rh.heroes[0].hots[0].baseVal === 3 && _uxSrc.includes("getElementById('btnStageTorch')")) out.ok.push('r7_torch_anchor_and_sot_affliction_ok');
+else out.failures.push('r7_torch_anchor_or_sot_affliction_failed');
+
+const _c9cl = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.getOnboardingChecklist ? ctx.DDSanctuaryUX.getOnboardingChecklist({ partyUids: ['a','b','c','d'], supplies: { food: 3, torch: 3 }, roster: [{ equipment: {} }], totalClears: 0 }, false) : null;
+const _c9h = _c9cl && ctx.DDSanctuaryUX.renderOnboardingStripHtml ? ctx.DDSanctuaryUX.renderOnboardingStripHtml(_c9cl, false) : '';
+if (_c9cl && _c9cl.completedCount === 2 && _c9cl.totalCount === 4 && _c9h.includes('dd-ob-strip')) out.ok.push('c9_onboarding_ergonomics_ok');
+else out.failures.push('c9_onboarding_ergonomics_failed');
+
+const _c10t = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.getAbyssChallengeTier ? ctx.DDSanctuaryUX.getAbyssChallengeTier(10, 5, false) : null;
+const _c10h = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.renderAbyssMilestoneBadgeHtml ? ctx.DDSanctuaryUX.renderAbyssMilestoneBadgeHtml(10, 5, false) : '';
+if (_c10t && _c10t.tierId === 'abyss_4' && _c10t.rewardMul === 2.0 && _c10h.includes('dd-abyss-badge') && ctx.DDSanctuaryUX.ABYSS_CHALLENGE_TIERS.length === 5) out.ok.push('c10_abyss_endgame_tier_ok');
+else out.failures.push('c10_abyss_endgame_tier_failed');
+
+// C7-2 + C8-2 + C9-3 + C10-2 strict contract lock
+const _c7p = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.computeRespiteRecoveryPlan ? ctx.DDSanctuaryUX.computeRespiteRecoveryPlan([{ hp: 20, maxHp: 60, stress: 70, diseases: ['d1'] }], { food: 4, torch: 3, herbs: 2 }, 20, false) : null;
+if (_c7p && _c7p.needsRespite && _c7p.recommendedTorch === 2 && _c7p.projectedTorch === 70) out.ok.push('c7_respite_planner_ok');
+else out.failures.push('c7_respite_planner_failed');
+
+const _c8s = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.computeSquadSynergySummary ? ctx.DDSanctuaryUX.computeSquadSynergySummary([{ skills: [{ element: 'burn' }, { element: 'shock' }] }, { skills: [{ element: 'freeze' }, { type: 'heal', effects: [{ type: 'sot' }] }] }], false) : null;
+if (_c8s && _c8s.dualCount >= 3 && _c8s.tripleCount >= 1 && _c8s.synergyTier === 'S') out.ok.push('c8_squad_synergy_ok');
+else out.failures.push('c8_squad_synergy_failed');
+
+const _c9k1 = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.resolveQuickActionKeybinding ? ctx.DDSanctuaryUX.resolveQuickActionKeybinding('3', {}) : null;
+const _c9k2 = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.resolveQuickActionKeybinding ? ctx.DDSanctuaryUX.resolveQuickActionKeybinding('t', { isTyping: true }) : 'bad';
+if (_c9k1 && _c9k1.action === 'skill_slot' && _c9k1.index === 2 && _c9k2 === null) out.ok.push('c9_quick_keybind_ergonomics_ok');
+else out.failures.push('c9_quick_keybind_ergonomics_failed');
+
+const _c10m = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.computeMetaCollectionProgress ? ctx.DDSanctuaryUX.computeMetaCollectionProgress({ roster: [{ id: 'gpt_dragon' }, { id: 'claude_flame' }], discoveredSets: ['s1', 's2', 's3'], discoveredReactions: ['r1', 'r2', 'r3', 'r4'], abyssMaxDepth: 10 }, false) : null;
+const _c10mh = _c10m && ctx.DDSanctuaryUX.renderMetaCollectionHtml ? ctx.DDSanctuaryUX.renderMetaCollectionHtml(_c10m, false) : '';
+if (_c10m && _c10m.heroes.current === 2 && _c10m.abyssDepth.current === 10 && _c10m.completionPct > 0 && _c10mh.includes('dd-meta-codex')) out.ok.push('c10_meta_collection_ok');
+else out.failures.push('c10_meta_collection_failed');
+
+// R8-1/R8-2 + R8-3 + C6-3 strict contract lock
+const _uxR8 = fs.readFileSync(path.join(process.argv[1], 'chibi-dungeon/dd_rpg/dd_sanctuary_ux.js'), 'utf8');
+if (_uxR8.includes('renderSquadSynergyHtml(computeSquadSynergySummary') && _uxR8.includes('renderMetaCollectionHtml(computeMetaCollectionProgress') && _uxR8.includes("act.action === 'close_modal'") && _uxR8.includes('recordDiscoveredReaction')) out.ok.push('r8_live_dom_mount_and_escape_ok');
+else out.failures.push('r8_live_dom_mount_or_escape_failed');
+
+const _sgR8 = ctx.DDSaveGuard && ctx.DDSaveGuard.migrateAndRepairSave ? ctx.DDSaveGuard.migrateAndRepairSave({ roster: [{ uid: 'u1', hp: 75, stats: { maxHp: 42, effectDurBonus: 99, effectStackBonus: -2 } }], discoveredReactions: ['rx1', 'rx1', ''], abyssMaxDepth: 120 }) : null;
+if (_sgR8 && _sgR8.state.roster[0].hp === 75 && _sgR8.state.roster[0].stats.effectDurBonus === 6 && _sgR8.state.roster[0].stats.effectStackBonus === 0 && _sgR8.state.discoveredReactions.length === 1 && _sgR8.state.abyssMaxDepth === 99) out.ok.push('r8_save_guard_meta_ok');
+else out.failures.push('r8_save_guard_meta_failed');
+
+const _tipList = ctx.DDCombatTooltip && ctx.DDCombatTooltip.appendTacticalStatuses ? ctx.DDCombatTooltip.appendTacticalStatuses({ hots: [{ baseVal: 4, stacks: 2, dur: 3, label: '海螺回响' }], sots: [{ baseVal: 5, stacks: 1, dur: 2, label: '清心铃' }] }, []) : [];
+if (_tipList.some((x) => x.key === 'hot' && x.cnt === 2) && _tipList.some((x) => x.key === 'sot' && x.cnt === 1)) out.ok.push('c6_hot_sot_status_hud_ok');
+else out.failures.push('c6_hot_sot_status_hud_failed');
+
+// R9-1/R9-2/C5-4 strict contract lock
+const _engR9 = fs.readFileSync(path.join(process.argv[1], 'chibi-dungeon/dd_rpg/dd_combat_engine.js'), 'utf8');
+const _stR9 = ctx.DDCombatTooltip && ctx.DDCombatTooltip.appendTacticalStatuses ? ctx.DDCombatTooltip.appendTacticalStatuses({ elemStacks: { freeze: 4 }, elemOrder: ['freeze'] }, [{ key: 'freeze', cnt: 3 }]) : [];
+const _sfxR9a = ctx.DDAudioSfx && ctx.DDAudioSfx.resolveAudioCueForLog ? ctx.DDAudioSfx.resolveAudioCueForLog('✨ [心智清明] 压力归零') : '';
+const _sfxR9b = ctx.DDAudioSfx && ctx.DDAudioSfx.resolveAudioCueForLog ? ctx.DDAudioSfx.resolveAudioCueForLog('💚 [持续治疗] 恢复生命') : '';
+if (_engR9.includes('target.lastReaction =') && _stR9[0] && _stR9[0].descZh && _stR9[0].descZh.includes('★先手锚点') && _sfxR9a === 'virtue_chime' && _sfxR9b === 'heal') out.ok.push('r9_reaction_track_and_stack_tooltip_ok');
+else out.failures.push('r9_reaction_track_or_stack_tooltip_failed');
+
+// R9-3: 5-Dimension Combat, Survival/Stress, Economy & Hero/Gear Homogenization Audit Gate
+const _heroList = ctx.DD_HERO_BY_ID ? Object.values(ctx.DD_HERO_BY_ID) : [];
+const _heroSigs = new Set(_heroList.map((h) => h && h.stats ? [h.stats.maxHp, h.stats.spd, h.stats.dodge, h.stats.crit, h.stats.prot, h.role || h.classZh].join('|') : ''));
+const _setObjs = ctx.DD_SET_BY_ID ? Object.values(ctx.DD_SET_BY_ID) : [];
+const _setDescs = new Set(_setObjs.map((s) => s && (s.desc || s.zh) ? String(s.desc || s.zh).trim() : '').filter(Boolean));
+const _rxList = Array.isArray(ctx.DD_REACTIONS) ? ctx.DD_REACTIONS : [];
+const _rxAnc = {};
+_rxList.forEach((r) => { if (r && r.anchor) { if (!_rxAnc[r.anchor]) _rxAnc[r.anchor] = { d: 0, t: 0 }; if ((r.req || []).length === 2) _rxAnc[r.anchor].d++; else if ((r.req || []).length === 3) _rxAnc[r.anchor].t++; } });
+const _rxSymOk = Object.keys(_rxAnc).length === 8 && Object.values(_rxAnc).every((v) => v.d === 3 && v.t === 3);
+const _dimOk = ctx.DDCombat && ctx.DDCombat.diminishingStackFactor(1) === 1 && ctx.DDCombat.diminishingStackFactor(4) === 2.5 && ctx.DDCombat.diminishingStackFactor(8) === 3.5 && ctx.DDCombat.computeFixedConsumption(4).keep === 0 && ctx.DDCombat.computeFixedConsumption(5).keep === 1;
+const _tLoot = [100, 60, 40, 15, 0].map((tv) => ctx.DDSanctuaryUX.getTorchTensionSpec(tv, 20, false).lootBonusPct);
+const _tMonotonic = _tLoot[0] < _tLoot[1] && _tLoot[1] < _tLoot[2] && _tLoot[2] < _tLoot[3] && _tLoot[3] < _tLoot[4];
+const _abTiers = ctx.DDSanctuaryUX && Array.isArray(ctx.DDSanctuaryUX.ABYSS_CHALLENGE_TIERS) ? ctx.DDSanctuaryUX.ABYSS_CHALLENGE_TIERS : [];
+const _abMono = _abTiers.length === 5 && _abTiers.every((t, i) => i === 0 || (t.rewardMul > _abTiers[i - 1].rewardMul && t.enemyHpMul > _abTiers[i - 1].enemyHpMul));
+if (_heroList.length === 15 && _heroSigs.size >= 14 && _setObjs.length >= 36 && _setDescs.size >= 36 && _rxSymOk && _dimOk && _tMonotonic && _abMono) out.ok.push('audit_5dim_balance_homogenization_ok');
+else out.failures.push('audit_5dim_balance_homogenization_failed:' + JSON.stringify({ heroes: _heroList.length, sigs: _heroSigs.size, sets: _setObjs.length, descs: _setDescs.size, rxSymOk: _rxSymOk, dimOk: _dimOk, tMonotonic: _tMonotonic, abMono: _abMono }));
+
+// C9-RX-2 + C5-5 + C8-3 + C10-3 strict contract lock
+ctx.G = Object.assign(ctx.G || {}, { discoveredReactions: ['rx2_burn_freeze'] });
+const _rxDiscHtml = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.renderReactionCodexHtml ? ctx.DDSanctuaryUX.renderReactionCodexHtml({ tier: 'all', elements: [] }) : '';
+if (_rxDiscHtml.includes('已探索 1/48') && _rxDiscHtml.includes('dd-rx-disc-tag ok')) out.ok.push('c9rx_codex_discovery_badge_ok');
+else out.failures.push('c9rx_codex_discovery_badge_failed');
+
+const _jDual = ctx.DDPuppetJuice && ctx.DDPuppetJuice.resolveReactionJuiceSpec ? ctx.DDPuppetJuice.resolveReactionJuiceSpec({ u: { lastReaction: 'rx2_burn_freeze' } }) : null;
+const _jTrip = ctx.DDPuppetJuice && ctx.DDPuppetJuice.resolveReactionJuiceSpec ? ctx.DDPuppetJuice.resolveReactionJuiceSpec({ u: { lastReaction: 'rx3_plasma_sunder' } }) : null;
+if (_jDual && _jDual.impactTier === 'heavy' && _jTrip && _jTrip.impactTier === 'crit' && _jTrip.vignette === 'crit') out.ok.push('c5_reaction_juice_tier_ok');
+else out.failures.push('c5_reaction_juice_tier_failed');
+
+const _gSc = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.scoreGearUpgradeForHero ? ctx.DDSanctuaryUX.scoreGearUpgradeForHero({ atk: 16, effectDurBonus: 2 }, { atk: 10, effectDurBonus: 1 }, true) : null;
+if (_gSc && _gSc.recommended && _gSc.score >= 20) out.ok.push('c8_gear_upgrade_scorer_ok');
+else out.failures.push('c8_gear_upgrade_scorer_failed');
+
+const _aaSum = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.buildExpeditionAfterActionSummary ? ctx.DDSanctuaryUX.buildExpeditionAfterActionSummary({ victory: true, gold: 800, ore: 12, heirlooms: 4, reactionsTriggered: 7, deaths: 0, abyssDepth: 6, clears: 3 }, false) : null;
+const _aaHtml = _aaSum && ctx.DDSanctuaryUX.renderAfterActionSummaryHtml ? ctx.DDSanctuaryUX.renderAfterActionSummaryHtml(_aaSum, false) : '';
+if (_aaSum && _aaSum.grade === 'S' && _aaSum.abyssTier.tierId === 'abyss_3' && _aaHtml.includes('dd-after-action')) out.ok.push('c10_after_action_summary_ok');
+else out.failures.push('c10_after_action_summary_failed');
+
+// C9-RX-3 + C6-4 + C10-4 + R10-1 Headless Multi-Turn Combat Sim Gate
+const _rxD1 = ctx.DDSanctuaryUX.filterReactions({ discovery: 'discovered' });
+const _rxD2 = ctx.DDSanctuaryUX.filterReactions({ discovery: 'undiscovered' });
+const _rxFHtml = ctx.DDSanctuaryUX.renderReactionCodexHtml({ tier: 'all', discovery: 'all', elements: [] });
+if (_rxD1.length + _rxD2.length === 48 && _rxD1.length === 1 && _rxFHtml.includes('data-rx-disc="undiscovered"')) out.ok.push('c9rx_codex_discovery_filter_ok');
+else out.failures.push('c9rx_codex_discovery_filter_failed');
+
+const _wk = ctx.DDCombatTooltip && ctx.DDCombatTooltip.formatEnemyWeaknessSummary ? ctx.DDCombatTooltip.formatEnemyWeaknessSummary({ resists: { burn: 10, bleed: 90, blight: 20, stun: 50, debuff: 35, move: 80 } }, false) : null;
+if (_wk && _wk.weaknesses.length === 2 && _wk.weaknesses[0].key === 'burn' && _wk.strengths.length === 2) out.ok.push('c6_enemy_weakness_readout_ok');
+else out.failures.push('c6_enemy_weakness_readout_failed');
+
+ctx.G.abyssMaxDepth = 4;
+const _abRec1 = ctx.DDSanctuaryUX.recordAbyssDepthProgress(2);
+const _abRec2 = ctx.DDSanctuaryUX.recordAbyssDepthProgress(12);
+if (_abRec1 === 4 && _abRec2 === 12 && ctx.G.abyssMaxDepth === 12) out.ok.push('c10_abyss_depth_recorder_ok');
+else out.failures.push('c10_abyss_depth_recorder_failed');
+
+// Real headless multi-turn combat simulation (16 turns)
+let _simOk = false;
+try {
+  let _seed = 1337;
+  const _rng = () => { _seed = (_seed * 16807) % 2147483647; return (_seed - 1) / 2147483646; };
+  const _simHeroes = (ctx.DD_HEROES || []).slice(0, 4).map((h, i) => Object.assign(JSON.parse(JSON.stringify(h)), { uid: 'sh_' + i, rank: i + 1, hp: (h.stats && h.stats.maxHp) || 45, stress: 10, equipment: {} }));
+  const _simEnemies = [0, 1, 2].map((i) => ({
+    id: 'sim_mob_' + i, uid: 'sm_' + i, zh_name: '测试怪' + i, en_name: 'TestMob' + i, tier: 'normal', prefRanks: [1, 2, 3, 4],
+    stats: { hp: 55, maxHp: 55, dodge: 8, prot: 10, spd: 4 + i, crit: 5, acc: 0 },
+    res: { burn: 20, bleed: 25, blight: 25, stun: 35, debuff: 25, move: 30 },
+    skills: [{ id: 'sm_atk', name: '爪击', type: 'attack', dmgMin: 4, dmgMax: 8, acc: 80, crit: 5, fromRanks: [1, 2, 3, 4], targetRanks: [1, 2, 3, 4] }]
+  }));
+  const _simSt = ctx.DDCombat.createCombatState({
+    region: { id: 'ruins', zh_name: '遗迹', mechanic: { id: 'none', zh_name: '常规' } },
+    difficultyObj: { id: 'apprentice', hpMul: 1, dmgMul: 1, spdAdd: 0, accAdd: 0, protAdd: 0, dodgeAdd: 0, resAdd: 0, stressMul: 1, lootMul: 1 },
+    heroesCfg: _simHeroes, enemyTemplates: _simEnemies, seed: 1337, torch: 75,
+    torchBrackets: [{ min: 76, crit: 3, dodge: 2, dmgPct: 0, enemyDmgPct: 0, enemyCrit: 0 }, { min: 0, crit: 0, dodge: 0, dmgPct: 0, enemyDmgPct: 0, enemyCrit: 0 }],
+    reactionsByKey: ctx.DD_RX_BY_KEY
+  });
+  let _steps = 0;
+  while (_simSt.status === 'ongoing' && _steps < 16) {
+    ctx.DDCombat.stepNextTurn(_simSt);
+    _steps++;
+  }
+  const _allUnits = (_simSt.heroes || []).concat(_simSt.enemies || []);
+  const _noNaN = _allUnits.every((u) => Number.isFinite(u.hp) && Number.isFinite(u.stress || 0));
+  _simOk = _steps > 0 && _noNaN && Array.isArray(_simSt.log) && _simSt.log.length > 0;
+} catch (_e) {
+  _simOk = false;
+}
+if (_simOk) out.ok.push('r10_headless_combat_sim_ok');
+else out.failures.push('r10_headless_combat_sim_failed');
+
+// R11-1 + R11-2 + C5-6 + R11-3 Boss High-Pressure Sim Gates
+const _sgRaw = JSON.parse('{"saveVersion":2,"roster":[{"uid":"h1","id":"gpt_dragon","hp":40,"equipment":{"weapon":"w1","__proto__":{"p":1},"constructor":"x"},"enhanceMap":{"weapon":99,"armor":"NaN"}},{"uid":"h1","id":"claude_flame","hp":35}],"partyUids":["h1","h1","toString","constructor","h1_2"],"discoveredReactions":["burn+shock","__proto__","burn+shock"]}');
+const _sgRes = ctx.DDSaveGuard.migrateAndRepairSave(_sgRaw).state;
+const _sgOk = _sgRes.roster.length === 2 && _sgRes.roster[1].uid === 'h1_2'
+  && _sgRes.partyUids.length === 2 && _sgRes.partyUids[0] === 'h1' && _sgRes.partyUids[1] === 'h1_2'
+  && !Object.prototype.hasOwnProperty.call(_sgRes.roster[0].equipment, 'constructor')
+  && _sgRes.roster[0].enhanceMap.weapon === 10 && _sgRes.roster[0].enhanceMap.armor === 0
+  && _sgRes.discoveredReactions.length === 1;
+if (_sgOk) out.ok.push('r11_save_guard_dedupe_proto_ok');
+else out.failures.push('r11_save_guard_dedupe_proto_failed');
+
+let _strGuardOk = false;
+try {
+  const _stS = ctx.DDCombat.createCombatState({
+    region: { id: 'ruins', zh_name: '遗迹', mechanic: { id: 'none', zh_name: '常规' } },
+    difficultyObj: { id: 'apprentice', hpMul: 1, dmgMul: 1, spdAdd: 0, accAdd: 0, protAdd: 0, dodgeAdd: 0, resAdd: 0, stressMul: 1, lootMul: 1 },
+    heroesCfg: [
+      { id: 'gpt_dragon', zh_name: '龙骑', rank: 1, hp: 50, stress: 10, stats: { maxHp: 50, dodge: 5, prot: 10, spd: 5, crit: 5, acc: 0 }, skills: [] },
+      { id: 'claude_flame', zh_name: '炎法', rank: 2, hp: 40, stress: 4, stats: { maxHp: 40, dodge: 8, prot: 5, spd: 6, crit: 6, acc: 0 }, skills: [] }
+    ],
+    enemyTemplates: [{ id: 'm1', zh_name: '怪', tier: 'normal', prefRanks: [1], stats: { hp: 30, dodge: 0, prot: 0, spd: 3 }, res: {}, skills: [] }],
+    torch: 60, torchBrackets: [{ min: 0 }]
+  });
+  const _a0 = ctx.DDCombat.applyStress(_stS, _stS.heroes[0], NaN, 'fuzz');
+  const _a1 = ctx.DDCombat.applyStress(_stS, _stS.heroes[0], 12, 'partial');
+  _stS.heroes[0].resolveState = { type: 'virtue', zh: '坚毅' };
+  _stS.heroes[1].stress = 4;
+  _stS.heroes[1].resolveState = { type: 'affliction', zh: '妄想' };
+  _stS.rng = () => 0.1;
+  ctx.DDCombat.processTurnStart(_stS, _stS.heroes[0], 0);
+  _strGuardOk = _a0 === 0 && _a1 > 0 && Number.isFinite(_stS.heroes[0].stress) && _stS.heroes[1].stress === 0 && _stS.heroes[1].resolveState === null;
+} catch (_e) { _strGuardOk = false; }
+if (_strGuardOk) out.ok.push('r11_stress_nan_and_virtue_clear_ok');
+else out.failures.push('r11_stress_nan_and_virtue_clear_failed');
+
+const _ddCue1 = ctx.DDPuppetJuice && ctx.DDPuppetJuice.resolveCriticalDangerCue ? ctx.DDPuppetJuice.resolveCriticalDangerCue({ hp: 0, deathsDoor: true, dead: false }, 80) : null;
+const _ddCue2 = ctx.DDPuppetJuice && ctx.DDPuppetJuice.resolveCriticalDangerCue ? ctx.DDPuppetJuice.resolveCriticalDangerCue({ hp: 30, stress: 170, dead: false }, 80) : null;
+const _ddCue3 = ctx.DDPuppetJuice && ctx.DDPuppetJuice.resolveCriticalDangerCue ? ctx.DDPuppetJuice.resolveCriticalDangerCue({ hp: 30, stress: 10, dead: false }, 20) : null;
+if (_ddCue1 && _ddCue1.level === 'deaths_door' && _ddCue2 && _ddCue2.level === 'heart_attack_risk' && _ddCue3 && _ddCue3.level === 'torch_blackout') out.ok.push('c5_deaths_door_danger_cue_ok');
+else out.failures.push('c5_deaths_door_danger_cue_failed');
+
+let _bossSimOk = false;
+try {
+  const _bHeroes = (ctx.DD_HEROES || []).slice(0, 4).map((h, i) => Object.assign(JSON.parse(JSON.stringify(h)), { uid: 'bh_' + i, rank: i + 1, level: 4, hp: (h.stats && h.stats.maxHp) || 55, stress: 35, equipment: {} }));
+  const _bEnemies = [
+    { id: 'sim_boss', uid: 'sb_0', zh_name: '深渊巨兽', en_name: 'AbyssBoss', tier: 'boss', size: 2, actionsPerTurn: 2, prefRanks: [1, 2],
+      stats: { hp: 220, maxHp: 220, dodge: 14, prot: 20, spd: 8, crit: 10, acc: 5 },
+      res: { burn: 40, bleed: 40, blight: 40, stun: 75, debuff: 50, move: 80 },
+      skills: [{ id: 'boss_slam', name: '深渊震击', type: 'attack', dmgMin: 10, dmgMax: 18, acc: 92, crit: 12, stress: 14, fromRanks: [1, 2, 3, 4], targetRanks: [1, 2, 3, 4] }] },
+    { id: 'sim_add', uid: 'sb_1', zh_name: '裂隙侍从', en_name: 'RiftAdd', tier: 'elite', size: 1, prefRanks: [3, 4],
+      stats: { hp: 70, maxHp: 70, dodge: 12, prot: 10, spd: 6, crit: 6, acc: 0 },
+      res: { burn: 25, bleed: 25, blight: 25, stun: 40, debuff: 30, move: 30 },
+      skills: [{ id: 'add_hex', name: '暗影诅咒', type: 'attack', dmgMin: 5, dmgMax: 9, acc: 85, crit: 5, stress: 12, fromRanks: [1, 2, 3, 4], targetRanks: [1, 2, 3, 4] }] }
+  ];
+  const _bSt = ctx.DDCombat.createCombatState({
+    region: { id: 'darkest', zh_name: '至暗深渊', mechanic: { id: 'eldritch_whisper', zh_name: '古神低语' } },
+    difficultyObj: { id: 'darkest', hpMul: 1.3, dmgMul: 1.25, spdAdd: 4, accAdd: 8, protAdd: 5, dodgeAdd: 6, resAdd: 15, stressMul: 1.25, lootMul: 1.5 },
+    heroesCfg: _bHeroes, enemyTemplates: _bEnemies, seed: 2026, torch: 20,
+    torchBrackets: [{ min: 76, stressMul: 0.9, crit: 3, dodge: 2, dmgPct: 0, enemyDmgPct: 0, enemyCrit: 0 }, { min: 0, stressMul: 1.35, crit: 0, dodge: 0, dmgPct: 0, enemyDmgPct: 15, enemyCrit: 5 }],
+    reactionsByKey: ctx.DD_RX_BY_KEY
+  });
+  let _bSteps = 0;
+  while (_bSt.status === 'ongoing' && _bSteps < 20) {
+    ctx.DDCombat.stepNextTurn(_bSt);
+    _bSteps++;
+  }
+  const _bUnits = (_bSt.heroes || []).concat(_bSt.enemies || []);
+  _bossSimOk = _bSteps > 0 && _bUnits.every((u) => Number.isFinite(u.hp) && Number.isFinite(u.stress || 0)) && Array.isArray(_bSt.log) && _bSt.log.length > 0;
+} catch (_e) { _bossSimOk = false; }
+if (_bossSimOk) out.ok.push('r11_boss_high_pressure_sim_ok');
+else out.failures.push('r11_boss_high_pressure_sim_failed');
+
+// H4: C9-RX-4 + C6-5 + C7-3 + Full-15 Hero Roster Combat Smoke Gate
+const _rxParty = [
+  { uid: 'rp1', skills: [{ element: 'burn' }, { element: 'shock' }] },
+  { uid: 'rp2', skills: [{ element: 'freeze' }] }
+];
+const _rxPm = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.computePartyReachableReactions ? ctx.DDSanctuaryUX.computePartyReachableReactions(_rxParty) : null;
+ctx.G.roster = _rxParty; ctx.G.partyUids = ['rp1', 'rp2'];
+const _rxPmHtml = ctx.DDSanctuaryUX.renderReactionCodexHtml({ tier: 'all', elements: [] });
+if (_rxPm && _rxPm.partyElements.length === 3 && _rxPm.dualReachable.length >= 1 && _rxPm.tripleReachable.length >= 1 && _rxPmHtml.includes('dd-rx-party-match')) out.ok.push('c9rx_party_reachable_reactions_ok');
+else out.failures.push('c9rx_party_reachable_reactions_failed');
+
+const _tgtRec = ctx.DDCombatTooltip && ctx.DDCombatTooltip.recommendBestTargetForSkill ? ctx.DDCombatTooltip.recommendBestTargetForSkill(
+  { id: 'ice_lance', element: 'freeze', targetRanks: [1, 2, 3] },
+  [
+    { uid: 'e1', rank: 1, hp: 50, maxHp: 50, statuses: {}, resists: {} },
+    { uid: 'e2', rank: 2, hp: 10, maxHp: 50, telegraph: true, statuses: { burn: 2, shock: 1 }, resists: {} }
+  ], false
+) : null;
+if (_tgtRec && _tgtRec.bestTargetUid === 'e2' && _tgtRec.score >= 80 && _tgtRec.tags.includes('triple_rx')) out.ok.push('c6_target_recommendation_ok');
+else out.failures.push('c6_target_recommendation_failed');
+
+const _supSafe = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.computeSupplyRunwayForecast ? ctx.DDSanctuaryUX.computeSupplyRunwayForecast({ remainingRooms: 4, food: 12, torches: 4, torch: 80, partyAlive: 4, difficultyId: 'apprentice' }) : null;
+const _supCrit = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.computeSupplyRunwayForecast ? ctx.DDSanctuaryUX.computeSupplyRunwayForecast({ remainingRooms: 6, food: 0, torches: 0, torch: 20, partyAlive: 4, difficultyId: 'darkest' }) : null;
+if (_supSafe && _supSafe.riskLevel === 'safe' && _supCrit && _supCrit.riskLevel === 'critical' && _supCrit.recommendRetreat) out.ok.push('c7_supply_runway_forecast_ok');
+else out.failures.push('c7_supply_runway_forecast_failed');
+
+let _all15Ok = false;
+try {
+  const _allH = ctx.DD_HEROES || [];
+  let _testedHeroIds = Object.create(null);
+  let _squadsPassed = 0;
+  for (let _sq = 0; _sq < 4; _sq++) {
+    const _slice = [];
+    for (let _k = 0; _k < 4; _k++) {
+      const _h = _allH[(_sq * 4 + _k) % _allH.length];
+      _testedHeroIds[_h.id] = true;
+      _slice.push(Object.assign(JSON.parse(JSON.stringify(_h)), { uid: 'a15_' + _sq + '_' + _k, rank: _k + 1, hp: (_h.stats && _h.stats.maxHp) || 45, stress: 15, equipment: {} }));
+    }
+    const _sqEn = [0, 1].map((i) => ({
+      id: 'sq_m_' + i, uid: 'sqm_' + i, zh_name: '试炼怪' + i, en_name: 'TrialMob' + i, tier: 'normal', prefRanks: [1, 2, 3, 4],
+      stats: { hp: 65, maxHp: 65, dodge: 8, prot: 8, spd: 5 + i, crit: 5, acc: 0 },
+      res: { burn: 20, bleed: 20, blight: 20, stun: 30, debuff: 20, move: 20 },
+      skills: [{ id: 'sq_hit', name: '爪击', type: 'attack', dmgMin: 4, dmgMax: 7, acc: 82, crit: 5, fromRanks: [1, 2, 3, 4], targetRanks: [1, 2, 3, 4] }]
+    }));
+    const _sqSt = ctx.DDCombat.createCombatState({
+      region: { id: 'ruins', zh_name: '遗迹', mechanic: { id: 'none', zh_name: '常规' } },
+      difficultyObj: { id: 'veteran', hpMul: 1.1, dmgMul: 1.1, spdAdd: 1, accAdd: 2, protAdd: 0, dodgeAdd: 2, resAdd: 5, stressMul: 1.0, lootMul: 1.1 },
+      heroesCfg: _slice, enemyTemplates: _sqEn, seed: 400 + _sq, torch: 70,
+      torchBrackets: [{ min: 0, stressMul: 1, crit: 0, dodge: 0, dmgPct: 0, enemyDmgPct: 0, enemyCrit: 0 }],
+      reactionsByKey: ctx.DD_RX_BY_KEY
+    });
+    let _stCnt = 0;
+    while (_sqSt.status === 'ongoing' && _stCnt < 8) {
+      ctx.DDCombat.stepNextTurn(_sqSt);
+      _stCnt++;
+    }
+    const _sqUnits = (_sqSt.heroes || []).concat(_sqSt.enemies || []);
+    if (_stCnt > 0 && _sqUnits.every((u) => Number.isFinite(u.hp) && Number.isFinite(u.stress || 0))) _squadsPassed++;
+  }
+  _all15Ok = _squadsPassed === 4 && Object.keys(_testedHeroIds).length === 15;
+} catch (_e) { _all15Ok = false; }
+if (_all15Ok) out.ok.push('h4_roster_full15_combat_smoke_ok');
+else out.failures.push('h4_roster_full15_combat_smoke_failed');
+
+// R12: Corrupt Rehydrate + Audio Closed-Ctx/Signed-Save + C8-4 Build Gaps + Live Serialize Roundtrip
+let _r12RehOk = false;
+try {
+  const _st0 = ctx.DDCombat.createCombatState({
+    region: { id: 'ruins', zh_name: '遗迹', mechanic: { id: 'none', zh_name: '常规' } },
+    difficultyObj: { id: 'apprentice', hpMul: 1, dmgMul: 1, spdAdd: 0, accAdd: 0, protAdd: 0, dodgeAdd: 0, resAdd: 0, stressMul: 1, lootMul: 1 },
+    heroesCfg: [{ id: 'gpt_dragon', zh_name: '龙骑', rank: 1, hp: 50, stress: 10, stats: { maxHp: 50, dodge: 5, prot: 10, spd: 5, crit: 5, acc: 0 }, skills: [{ id: 's1', name: '斩击', type: 'attack', dmgMin: 6, dmgMax: 9, acc: 90, crit: 5, fromRanks: [1,2], targetRanks: [1,2] }] }],
+    enemyTemplates: [{ id: 'm1', zh_name: '怪', tier: 'normal', prefRanks: [1], stats: { hp: 40, dodge: 0, prot: 0, spd: 3 }, res: {}, skills: [{ id: 'e1', name: '咬', type: 'attack', dmgMin: 3, dmgMax: 5, acc: 80, crit: 5, fromRanks: [1,2], targetRanks: [1,2] }] }],
+    torch: 60, torchBrackets: [{ min: 0, stressMul: 1, crit: 0, dodge: 0, dmgPct: 0, enemyDmgPct: 0, enemyCrit: 0 }]
+  });
+  const _raw = ctx.DDCombat.serializeCombatState(_st0);
+  _raw.torch = 'NaN'; _raw.turnQueue = null; _raw.log = null; _raw.status = 'corrupt';
+  _raw.heroes[0].hp = null; _raw.heroes[0].stress = 'bad'; _raw.heroes[0].dots = null; _raw.heroes[0].mods = null;
+  _raw.enemies[0].dots = null; _raw.enemies[0].mods = null;
+  const _reh = ctx.DDCombat.rehydrateCombatState(_raw);
+  const _hpRestored = _reh && _reh.heroes[0].hp === 50;
+  for (let i = 0; i < 4 && _reh.status === 'ongoing'; i++) ctx.DDCombat.stepNextTurn(_reh);
+  _r12RehOk = _hpRestored && Number.isFinite(_reh.torch) && Number.isFinite(_reh.heroes[0].hp) && Number.isFinite(_reh.heroes[0].stress) && Array.isArray(_reh.log) && _reh.log.length > 0;
+} catch (_e) { _r12RehOk = false; }
+if (_r12RehOk) out.ok.push('r12_rehydrate_corrupt_combat_ok');
+else out.failures.push('r12_rehydrate_corrupt_combat_failed');
+
+let _r12AudOk = false;
+try {
+  const _aStore = { overload_dd_rpg_save_v1: JSON.stringify({ _integrity: 'sig_abc', settings: { sfxMuted: false } }) };
+  let _acCnt = 0, _lastAc = null;
+  class _MockAC {
+    constructor() { _acCnt++; this.state = 'running'; this.currentTime = 0; this.destination = {}; _lastAc = this; }
+    createGain() { return { gain: { setValueAtTime(){}, linearRampToValueAtTime(){}, exponentialRampToValueAtTime(){} }, connect(){} }; }
+    createOscillator() { return { type:'', frequency: { setValueAtTime(){}, exponentialRampToValueAtTime(){} }, connect(){}, start(){}, stop(){} }; }
+  }
+  const _aCtx = { console, setTimeout, clearTimeout, AudioContext: _MockAC, localStorage: { getItem: k => _aStore[k] || null, setItem: (k, v) => { _aStore[k] = String(v); } } };
+  _aCtx.window = _aCtx; _aCtx.globalThis = _aCtx;
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'chibi-dungeon/dd_rpg/dd_audio_sfx.js'), 'utf8'), _aCtx);
+  _aCtx.DDAudioSfx.unlockAudio();
+  _lastAc.state = 'closed';
+  const _rec = _aCtx.DDAudioSfx.unlockAudio();
+  _aCtx.DDAudioSfx.setMuted(true);
+  const _sigIntact = JSON.parse(_aStore.overload_dd_rpg_save_v1).settings.sfxMuted === false && _aStore.overload_dd_sfx_muted_v1 === '1';
+  _r12AudOk = _rec && _acCnt === 2 && _sigIntact;
+} catch (_e) { _r12AudOk = false; }
+if (_r12AudOk) out.ok.push('r12_audio_closed_ctx_and_signed_save_ok');
+else out.failures.push('r12_audio_closed_ctx_and_signed_save_failed');
+
+const _gapWeak = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.diagnosePartyBuildGaps ? ctx.DDSanctuaryUX.diagnosePartyBuildGaps([{ stats: { maxHp: 32, prot: 0 }, skills: [{ type: 'attack', targetRanks: [1, 2] }] }]) : null;
+const _gapFull = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.diagnosePartyBuildGaps ? ctx.DDSanctuaryUX.diagnosePartyBuildGaps([
+  { stats: { maxHp: 56, prot: 15 }, skills: [{ type: 'attack', targetRanks: [1, 2] }] },
+  { stats: { maxHp: 38, prot: 5 }, skills: [{ type: 'attack', targetRanks: [2, 3, 4] }] },
+  { stats: { maxHp: 36, prot: 4 }, skills: [{ type: 'heal', healMin: 8 }] },
+  { stats: { maxHp: 36, prot: 4 }, skills: [{ type: 'support', stressHeal: 10 }] }
+]) : null;
+if (_gapWeak && _gapWeak.gaps.length === 4 && _gapFull && _gapFull.score === 100 && _gapFull.readyForChampion) out.ok.push('c8_party_build_gap_diagnosis_ok');
+else out.failures.push('c8_party_build_gap_diagnosis_failed');
+
+let _r12RtOk = false;
+try {
+  const _rtH = (ctx.DD_HEROES || []).slice(0, 4).map((h, i) => Object.assign(JSON.parse(JSON.stringify(h)), { uid: 'rth_' + i, rank: i + 1, hp: (h.stats && h.stats.maxHp) || 48, stress: 15, equipment: {} }));
+  const _rtE = [0, 1].map((i) => ({ id: 'rtm_' + i, uid: 'rtm_' + i, zh_name: '测试怪' + i, en_name: 'RtMob' + i, tier: 'normal', prefRanks: [1, 2, 3, 4], stats: { hp: 80, maxHp: 80, dodge: 5, prot: 5, spd: 5 + i, crit: 5, acc: 0 }, res: { burn: 20, bleed: 20, blight: 20, stun: 30, debuff: 20, move: 20 }, skills: [{ id: 'rt_a', name: '击', type: 'attack', dmgMin: 4, dmgMax: 7, acc: 80, crit: 5, fromRanks: [1,2,3,4], targetRanks: [1,2,3,4] }] }));
+  const _rt1 = ctx.DDCombat.createCombatState({
+    region: { id: 'ruins', zh_name: '遗迹', mechanic: { id: 'none', zh_name: '常规' } },
+    difficultyObj: { id: 'apprentice', hpMul: 1, dmgMul: 1, spdAdd: 0, accAdd: 0, protAdd: 0, dodgeAdd: 0, resAdd: 0, stressMul: 1, lootMul: 1 },
+    heroesCfg: _rtH, enemyTemplates: _rtE, seed: 777, torch: 75,
+    torchBrackets: [{ min: 0, stressMul: 1, crit: 0, dodge: 0, dmgPct: 0, enemyDmgPct: 0, enemyCrit: 0 }],
+    reactionsByKey: ctx.DD_RX_BY_KEY
+  });
+  for (let i = 0; i < 4 && _rt1.status === 'ongoing'; i++) ctx.DDCombat.stepNextTurn(_rt1);
+  const _logBefore = _rt1.log.length;
+  const _rt2 = ctx.DDCombat.rehydrateCombatState(ctx.DDCombat.serializeCombatState(_rt1));
+  for (let i = 0; i < 6 && _rt2.status === 'ongoing'; i++) ctx.DDCombat.stepNextTurn(_rt2);
+  const _rtUnits = (_rt2.heroes || []).concat(_rt2.enemies || []);
+  _r12RtOk = _rt2.log.length >= _logBefore && _rtUnits.every((u) => Number.isFinite(u.hp) && Number.isFinite(u.stress || 0));
+} catch (_e) { _r12RtOk = false; }
+if (_r12RtOk) out.ok.push('r12_serialize_roundtrip_combat_ok');
+else out.failures.push('r12_serialize_roundtrip_combat_failed');
 
 const teleZh = ctx.DDCombatTooltip && ctx.DDCombatTooltip.resolveEnemyTelegraphHint ? ctx.DDCombatTooltip.resolveEnemyTelegraphHint({ telegraph: true }, false) : null;
 const teleEn = ctx.DDCombatTooltip && ctx.DDCombatTooltip.resolveEnemyTelegraphHint ? ctx.DDCombatTooltip.resolveEnemyTelegraphHint({ bossPhase: 2 }, true) : null;

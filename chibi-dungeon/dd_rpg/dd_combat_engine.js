@@ -126,7 +126,8 @@
     if (Array.isArray(unit.hots) && unit.hots.length) {
       for (let i = unit.hots.length - 1; i >= 0; i--) {
         const h = unit.hots[i];
-        const amt = Math.max(1, Math.round((h.baseVal || 3) * diminishingStackFactor(h.stacks || 1) * (unit.grievous > 0 ? 0.55 : 1)));
+        const _curseHealMul = (unit.elements && unit.elements.curse > 0) ? Math.max(0.25, 1 - 0.16 * diminishingStackFactor(getElemStacks(unit, 'curse'))) : 1;
+        const amt = Math.max(1, Math.round((h.baseVal || 3) * diminishingStackFactor(h.stacks || 1) * (unit.grievous > 0 ? 0.55 : 1) * _curseHealMul));
         healed += amt;
         h.dur -= 1;
         if (h.dur <= 0) unit.hots.splice(i, 1);
@@ -147,6 +148,10 @@
       }
       if (stressHealed > 0) {
         unit.stress = Math.max(0, (unit.stress || 0) - stressHealed);
+        if (unit.stress <= 0 && unit.resolveState && unit.resolveState.type === 'affliction') {
+          unit.resolveState = null;
+          logEvent(state, `✨ [心智清明] ${unit.zh_name} 的压力归零，折磨状态已彻底解除！`);
+        }
         logEvent(state, `🕊️ [持续减压] ${unit.zh_name} 舒缓了 ${stressHealed} 点压力！`);
       }
     }
@@ -1062,6 +1067,8 @@
       matched = global.resolveOrderedReaction(target.elemOrder);
     }
     if (!matched) return null;
+    target.lastReaction = matched.id || matched.name || '';
+    target.lastReactionName = matched.name || '';
 
     // C9-RX Fixed 4/5 Consumption Rule for BOTH stacks & duration: keep = floor(val / 5) (4->0, 5->1)
     let consumedStacksTotal = 0;
@@ -1360,12 +1367,15 @@
   }
 
   function applyStress(state, hero, rawAmount, sourceLabel) {
-    if (!hero || hero.dead || hero.side !== 'hero' || rawAmount === 0) return 0;
+    if (!hero || hero.dead || hero.side !== 'hero' || !Number.isFinite(rawAmount) || rawAmount === 0) return 0;
+    if (!Number.isFinite(hero.stress)) hero.stress = 0;
     let amt = rawAmount;
     if (amt > 0) {
-      const tb = getTorchBracket(state.torch, state.torchBrackets);
+      const tb = getTorchBracket(state.torch, state.torchBrackets) || {};
+      const _tbMul = Number.isFinite(tb.stressMul) ? tb.stressMul : 1;
+      const _diffMul = (state.difficulty && Number.isFinite(state.difficulty.stressMul)) ? state.difficulty.stressMul : 1;
       const _modStress = state.modSettings ? clamp(Number(state.modSettings.stressGainMul) || 1, 0.25, 2.5) : 1;
-      let mul = tb.stressMul * state.difficulty.stressMul * _modStress;
+      let mul = _tbMul * _diffMul * _modStress;
       if (state.region && state.region.mechanic && state.region.mechanic.id === 'eldritch_whisper') mul *= 1.2;
       const pmS = hero.progMods || {};
       if (state.torch < 50 && pmS.lowLightStressVuln) mul *= (1 + pmS.lowLightStressVuln / 100);
@@ -1735,7 +1745,12 @@
         const bark = barks[Math.floor(state.rng() * barks.length)];
         state.heroes.forEach((h) => {
           if (!h.dead && !h.isCorpse) {
-            h.stress = Math.max(0, (h.stress || 0) - 6);
+            h.stress = Math.max(0, (Number.isFinite(h.stress) ? h.stress : 0) - 6);
+            if (h.stress <= 0 && h.resolveState && h.resolveState.type === 'affliction') {
+              const oldAf = h.resolveState.zh || '折磨';
+              h.resolveState = null;
+              logEvent(state, `🌿 [心境澄明] ${h.zh_name} 在美德鼓舞下摆脱了「${oldAf}」！`);
+            }
             pushUniqueMod(h, { stat: 'dmgPct', val: 8, dur: 2, label: '美德鼓舞', sourceKey: 'virtue_inspire:dmgPct' });
           }
         });
@@ -2846,12 +2861,34 @@
           u.elemStacks = Object.create(null);
           u.elemOrder.forEach((ek) => { u.elemStacks[ek] = Math.max(1, Number(u.elements[ek]) || 1); });
         }
-        if (!Array.isArray(u.hots)) u.hots = [];
-        if (!Array.isArray(u.sots)) u.sots = [];
+        const sanitizeOverTime = (arr, defVal) => Array.isArray(arr) ? arr.filter((x) => x && Number.isFinite(Number(x.dur)) && Number(x.dur) > 0).map((x) => ({
+          baseVal: Math.max(1, (Number.isFinite(Number(x.baseVal)) && Number(x.baseVal) > 0) ? Number(x.baseVal) : defVal),
+          stacks: Math.max(1, Math.min(ELEM_STACK_CAP, Math.floor(Number(x.stacks) || 1))),
+          dur: Math.max(1, Math.min(ELEM_DUR_CAP, Math.floor(Number(x.dur) || 1))),
+          label: String(x.label || '')
+        })) : [];
+        u.hots = sanitizeOverTime(u.hots, 3);
+        u.sots = sanitizeOverTime(u.sots, 4);
         if (!Number.isFinite(u.effectDurBonus)) u.effectDurBonus = 0;
         if (!Number.isFinite(u.effectStackBonus)) u.effectStackBonus = 0;
+        u.maxHp = Math.max(1, Math.round(Number.isFinite(Number(u.maxHp)) && Number(u.maxHp) > 0 ? Number(u.maxHp) : 40));
+        u.hp = clamp(Math.round((u.hp !== null && u.hp !== '' && Number.isFinite(Number(u.hp))) ? Number(u.hp) : u.maxHp), 0, u.maxHp);
+        if (u.side === 'hero') u.stress = clamp(Math.round(Number.isFinite(Number(u.stress)) ? Number(u.stress) : 0), 0, 200);
+        if (!Array.isArray(u.dots)) u.dots = [];
+        if (!Array.isArray(u.mods)) u.mods = [];
+        if (!Array.isArray(u.skills)) u.skills = [];
       }
     };
+    if (!Array.isArray(state.heroes)) state.heroes = [];
+    if (!Array.isArray(state.enemies)) state.enemies = [];
+    if (!Array.isArray(state.turnQueue)) state.turnQueue = [];
+    if (!Array.isArray(state.log)) state.log = [];
+    state.torch = clamp(Math.round(Number.isFinite(Number(state.torch)) ? Number(state.torch) : 75), 0, 100);
+    state.round = Math.max(0, Math.floor(Number.isFinite(Number(state.round)) ? Number(state.round) : 0));
+    if (!state.status || ['ongoing', 'victory', 'defeat', 'fled'].indexOf(state.status) === -1) state.status = 'ongoing';
+    if (!state.stats || typeof state.stats !== 'object') {
+      state.stats = { totalDamageToEnemies: 0, totalDamageToHeroes: 0, totalHealing: 0, totalStressDealt: 0, reactionsTriggered: 0, crits: 0, deathsDoorChecks: 0, kills: 0 };
+    }
     normalizeCooldowns(state.heroes);
     normalizeCooldowns(state.enemies);
     return state;
@@ -2931,7 +2968,7 @@
     startNextRound, stepNextTurn, executeSkill, chooseEnemyAction, chooseHeroAutoAction,
     simulateBattle, getStat, getResist, getTorchBracket, unitOccupiedRanks,
     unitCoversAnyRank, moveUnitInSide, shuffleSide, applyElementAndCheckReaction,
-    tagElement, resolveElementalReactions, diminishingStackFactor, computeFixedConsumption, applyHoT, applySoT, tickUnitHoTSoT, pushUniqueMod, serializeCombatState, rehydrateCombatState,
+    tagElement, resolveElementalReactions, diminishingStackFactor, computeFixedConsumption, applyHoT, applySoT, tickUnitHoTSoT, applyStress, processTurnStart, pushUniqueMod, serializeCombatState, rehydrateCombatState,
     VIRTUES, AFFLICTIONS, ELEM_KEYS, BOSS_PHASE_TELEGRAPHS, getBossTelegraphsForRegion,
     TACTICAL_STATUS_META,
   };

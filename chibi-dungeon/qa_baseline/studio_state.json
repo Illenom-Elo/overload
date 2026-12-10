@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "engine": "overload-auto-studio",
+  "remote_baseline": "1c76904",
+  "active_milestone": "C4",
+  "completed_milestones": [
+    "Baseline(1c76904)",
+    "C1",
+    "C2",
+    "C3(15/15)",
+    "C5(C5-1+C5-2+C5-3)",
+    "C6(C6-1+C6-2)",
+    "C7(C7-1+R7-1+C7-2)",
+    "C8(C8-1+C8-2)",
+    "C9-RX(48/48_order+diminishing+4/5+8anchor_codex)",
+    "C9-SK(universal_attrs+HoT/SoT+8sets+4doctrines+90mc)",
+    "C9(C9-1+C9-2+C9-3)",
+    "C10(C10-1+C10-2)"
+  ],
+  "in_progress_milestones": [
+    "C4(8/15)"
+  ],
+  "roadmap_status": {
+    "C1": "done",
+    "C2": "done",
+    "C3": "done(15/15)",
+    "C4": "in_progress(8/15)",
+    "C5": "done(22_sfx+cues+hot_sot_audio+rx_tiered_juice)",
+    "C6": "done(telegraph+rx_preview+hot_sot_hud+elem_stacks)",
+    "C7": "done(C7-1+R7-1+C7-2+R8-1)",
+    "C8": "done(C8-1+C8-2+C8-3+R8-1)",
+    "C9-RX": "done(48/48_order_3reg+4/5+codex+live_discovery)",
+    "C9-SK": "done(2attrs+HoT/SoT+8sets+4doctrines+90mc)",
+    "C9": "done(C9-1+C9-2+C9-3+R8-2)",
+    "C10": "done(C10-1+C10-2+C10-3+R8-3)"
+  },
+  "last_round": {
+    "slot": "half_hour_red_team_deep_fix",
+    "base_commit": "1c76904",
+    "started_at_utc": "2026-12-10T15:24:16Z",
+    "finished_at_utc": "2026-12-10T15:28:04Z",
+    "elapsed_seconds": 228,
+    "window_seconds": 1800,
+    "execution_ratio_pct": 12.7,
+    "idle_ratio_pct": 87.3,
+    "cards_completed": [
+      "[红队止血] R12-1: DDCombat.rehydrateCombatState 补齐中途读档自愈防线（修复 null/NaN 血量、压力、火把及缺失 dots/mods/turnQueue/log 导致的读档崩溃，?v=r12）",
+      "[红队止血] R12-2: DDAudioSfx 修复 AudioContext 被系统回收（closed）后永久静音、非有限音调参数异常，以及 setMuted 篡改 _integrity 签名存档漏洞（?v=r12）",
+      "[体验进化] C8-4: 小队构筑四维短板诊断器（DDSanctuaryUX.diagnosePartyBuildGaps，自动检测治疗/减压/前排/后排切杀四维缺口并输出冠军本就绪判定，?v=r12）",
+      "[红队止血] R12-3: 严格静态 CI 门禁扩容至 58/58（含损坏战斗读档自愈、音频回收与签名保护、构筑短板诊断及战斗中途序列化往返压测）"
+    ],
+    "cards_reverted": [],
+    "next_priority": [
+      "C4-3 / C4-4: 生图通道恢复后补齐剩余 7 英雄蓄力关键帧（glm_fox/qwen_summon/grok_vamp/longcat_hunter/wenxin_antique/llama_alpaca/mimo_jester）达成 15/15",
+      "Edge 真机回流截图与最新报告合入后执行视觉缺陷定向精修"
+    ]
+  },
+  "cumulative_zip": "overload_chibi_r12_58contracts_1c76904.zip",
+  "updated_at_utc": "2026-12-10T15:28:04Z",
+  "base_commit": "1c76904",
+  "latest_zip": "overload_chibi_r12_58contracts_1c76904.zip",
+  "latest_ci": {
+    "strict_passed": true,
+    "rig_pixels_ok": 80,
+    "m4_contracts_ok": 58,
+    "index_html_lines": 9977,
+    "dd_chibi_svg_lines": 173,
+    "verified_charge_poses": "8/15",
+    "audio_sfx_cues": 22,
+    "audit_5dim_passed": true
+  },
+  "recent_rounds": [
+    {
+      "round_id": "H3_20261210_2241",
+      "slot": "hourly_deep_polish",
+      "base_commit": "1c76904",
+      "started_at_utc": "2026-12-10T13:41:40Z",
+      "finished_at_utc": "2026-12-10T13:51:07Z",
+      "exec_seconds": 567,
+      "exec_ratio_pct_of_30m": 31.5,
+      "idle_ratio_pct_of_30m": 68.5,
+      "cards_merged": [
+        "[体验进化] C9-RX-3: 元素反应图鉴支持已发现/未发现状态一键筛选（data-rx-disc 与 filterReactions discovery 过滤）",
+        "[体验进化] C6-4: 敌方弱点/高抗快览摘要（DDCombatTooltip.formatEnemyWeaknessSummary 中英双语 Top2 弱点与抗性）",
+        "[体验进化] C10-4: 深渊进度单调记录器（DDSanctuaryUX.recordAbyssDepthProgress + banner:show 事件联动）",
+        "[红队止血] R10-1: CI 新增 16 回合真实无头战斗模拟断言（r10_headless_combat_sim_ok）及 C9-RX-3/C6-4/C10-4 三项契约门禁（总计 46/46）"
+      ],
+      "cards_reverted": [],
+      "ci_summary": {
+        "strict_passed": true,
+        "rig_pixels_ok": 80,
+        "m4_contracts_ok": 46,
+        "index_html_lines": 9977,
+        "dd_chibi_svg_lines": 173,
+        "verified_charge_poses": "8/15",
+        "audio_sfx_cues": 22,
+        "audit_5dim_passed": true
+      },
+      "cumulative_zip": "overload_chibi_h3_46contracts_1c76904.zip"
+    },
+    {
+      "round_id": "R11_20261210_2323",
+      "slot": "half_hour_red_team_deep_fix",
+      "base_commit": "1c76904",
+      "started_at_utc": "2026-12-10T14:23:54Z",
+      "finished_at_utc": "2026-12-10T14:28:12Z",
+      "exec_seconds": 258,
+      "exec_ratio_pct_of_30m": 14.3,
+      "idle_ratio_pct_of_30m": 85.7,
+      "cards_merged": [
+        "[红队止血] R11-1: DDSaveGuard 修复重复 roster/partyUids 克隆部署与 __proto__/constructor 原型污染防线（Object.create(null) + enhanceMap 钳制，?v=r11）",
+        "[红队止血] R11-2: DDCombat.applyStress 修复 NaN/缺省火把倍率污染压力值 + 美德鼓舞减压归零同步清除友方折磨（?v=r11）",
+        "[体验进化] C5-6: DDPuppetJuice 新增濒死心跳脉冲与低火把危机暗角反馈（resolveCriticalDangerCue + combat:deaths_door 事件监听，支持 prefers-reduced-motion，?v=r11）",
+        "[红队止血] R11-3: 严格静态 CI 门禁扩容至 50/50（含 SaveGuard 原型防线、applyStress NaN 防护、濒死危机反馈与至暗难度 Boss 20 回合高压模拟）"
+      ],
+      "cards_reverted": [],
+      "ci_summary": {
+        "strict_passed": true,
+        "rig_pixels_ok": 80,
+        "m4_contracts_ok": 50,
+        "index_html_lines": 9977,
+        "dd_chibi_svg_lines": 173,
+        "verified_charge_poses": "8/15",
+        "audio_sfx_cues": 22,
+        "audit_5dim_passed": true
+      },
+      "cumulative_zip": "overload_chibi_r11_50contracts_1c76904.zip"
+    },
+    {
+      "round_id": "H4_20261210_2351",
+      "slot": "hourly_deep_polish",
+      "base_commit": "1c76904",
+      "started_at_utc": "2026-12-10T14:51:05Z",
+      "finished_at_utc": "2026-12-10T14:54:13Z",
+      "exec_seconds": 188,
+      "exec_ratio_pct_of_30m": 10.4,
+      "idle_ratio_pct_of_30m": 89.6,
+      "cards_merged": [
+        "[体验进化] C9-RX-4: 48 元素反应图鉴接入当前小队可触发组合推荐器（computePartyReachableReactions + 差 1 元素解锁三元素终极提示条，?v=h4）",
+        "[体验进化] C6-5: 战斗技能最优目标智能推荐标签（DDCombatTooltip.recommendBestTargetForSkill，融合三/双元素反应+打断蓄力预告+残血标记+弱抗加权，?v=h4）",
+        "[体验进化] C7-3: 地牢探险补给续航预估与撤退预警器（DDSanctuaryUX.computeSupplyRunwayForecast，计算火把/食物房间续航与 safe/tight/critical 三档预警）",
+        "[主线里程碑] H4-CI: 严格静态 CI 门禁扩容至 54/54（含 C9-RX-4/C6-5/C7-3 契约及 15 位英雄全员轮转 4 编队 32 回合实战冒烟门禁 h4_roster_full15_combat_smoke_ok）"
+      ],
+      "cards_reverted": [],
+      "ci_summary": {
+        "strict_passed": true,
+        "rig_pixels_ok": 80,
+        "m4_contracts_ok": 54,
+        "index_html_lines": 9977,
+        "dd_chibi_svg_lines": 173,
+        "verified_charge_poses": "8/15",
+        "audio_sfx_cues": 22,
+        "audit_5dim_passed": true
+      },
+      "cumulative_zip": "overload_chibi_h4_54contracts_1c76904.zip"
+    },
+    {
+      "round_id": "R12_20261211_0024",
+      "slot": "half_hour_red_team_deep_fix",
+      "base_commit": "1c76904",
+      "started_at_utc": "2026-12-10T15:24:16Z",
+      "finished_at_utc": "2026-12-10T15:28:04Z",
+      "exec_seconds": 228,
+      "exec_ratio_pct_of_30m": 12.7,
+      "idle_ratio_pct_of_30m": 87.3,
+      "cards_merged": [
+        "[红队止血] R12-1: DDCombat.rehydrateCombatState 补齐中途读档自愈防线（修复 null/NaN 血量、压力、火把及缺失 dots/mods/turnQueue/log 导致的读档崩溃，?v=r12）",
+        "[红队止血] R12-2: DDAudioSfx 修复 AudioContext 被系统回收（closed）后永久静音、非有限音调参数异常，以及 setMuted 篡改 _integrity 签名存档漏洞（?v=r12）",
+        "[体验进化] C8-4: 小队构筑四维短板诊断器（DDSanctuaryUX.diagnosePartyBuildGaps，自动检测治疗/减压/前排/后排切杀四维缺口并输出冠军本就绪判定，?v=r12）",
+        "[红队止血] R12-3: 严格静态 CI 门禁扩容至 58/58（含损坏战斗读档自愈、音频回收与签名保护、构筑短板诊断及战斗中途序列化往返压测）"
+      ],
+      "cards_reverted": [],
+      "ci_summary": {
+        "strict_passed": true,
+        "rig_pixels_ok": 80,
+        "m4_contracts_ok": 58,
+        "index_html_lines": 9977,
+        "dd_chibi_svg_lines": 173,
+        "verified_charge_poses": "8/15",
+        "audio_sfx_cues": 22,
+        "audit_5dim_passed": true
+      },
+      "cumulative_zip": "overload_chibi_r12_58contracts_1c76904.zip"
+    }
+  ]
+}

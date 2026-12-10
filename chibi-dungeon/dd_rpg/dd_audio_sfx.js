@@ -57,7 +57,7 @@
         var raw = localStorage.getItem('overload_dd_rpg_save_v1');
         if (raw) {
           var parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
+          if (parsed && typeof parsed === 'object' && !parsed._integrity) {
             if (!parsed.settings || typeof parsed.settings !== 'object') parsed.settings = {};
             parsed.settings.sfxMuted = muted;
             localStorage.setItem('overload_dd_rpg_save_v1', JSON.stringify(parsed));
@@ -70,6 +70,10 @@
   function ensureBus() {
     var AC = global && (global.AudioContext || global.webkitAudioContext);
     if (!AC) return null;
+    if (ctx && ctx.state === 'closed') {
+      ctx = null;
+      masterBus = null;
+    }
     if (!ctx) {
       ctx = new AC();
       var comp = ctx.createDynamicsCompressor ? ctx.createDynamicsCompressor() : null;
@@ -116,24 +120,28 @@
       activeVoices = Math.max(0, activeVoices - 1);
     }
     try {
-      var now = ctx.currentTime + (delay || 0);
+      var safeDelay = Math.max(0, Number.isFinite(delay) ? delay : 0);
+      var safeDur = Math.max(0.025, Number.isFinite(dur) ? dur : 0.08);
+      var safeStart = Math.max(40, Number.isFinite(freqStart) ? freqStart : 220);
+      var safeEnd = Number.isFinite(freqEnd) ? Math.max(40, freqEnd) : 0;
+      var now = ctx.currentTime + safeDelay;
       var osc = ctx.createOscillator();
       var g = ctx.createGain();
-      var safeVol = Math.min(0.42, Math.max(0.01, vol || 0.16));
+      var safeVol = Math.min(0.42, Math.max(0.01, Number.isFinite(vol) ? vol : 0.16));
       osc.type = type || 'triangle';
-      osc.frequency.setValueAtTime(Math.max(40, freqStart), now);
-      if (freqEnd && freqEnd !== freqStart) {
-        osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + dur);
+      osc.frequency.setValueAtTime(safeStart, now);
+      if (safeEnd && safeEnd !== safeStart) {
+        osc.frequency.exponentialRampToValueAtTime(safeEnd, now + safeDur);
       }
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(safeVol, now + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      g.gain.linearRampToValueAtTime(safeVol, now + Math.min(0.01, safeDur * 0.4));
+      g.gain.exponentialRampToValueAtTime(0.0001, now + safeDur);
       osc.connect(g);
       g.connect(bus);
       if ('onended' in osc) osc.onended = releaseVoice;
-      setTimeout(releaseVoice, Math.ceil(((delay || 0) + dur + 0.06) * 1000));
+      setTimeout(releaseVoice, Math.ceil((safeDelay + safeDur + 0.06) * 1000));
       osc.start(now);
-      osc.stop(now + dur + 0.02);
+      osc.stop(now + safeDur + 0.02);
       return true;
     } catch (_) {
       releaseVoice();
@@ -155,8 +163,32 @@
     ui_click:        function () { tone(620, 480, 0.045, 'sine', 0.07, 0); },
     victory:         function () { tone(523.25, 523.25, 0.14, 'triangle', 0.15, 0); tone(659.25, 659.25, 0.14, 'triangle', 0.15, 0.09); tone(783.99, 1046.5, 0.24, 'triangle', 0.17, 0.18); },
     resonance_burst: function () { tone(440, 880, 0.16, 'triangle', 0.18, 0); tone(659.25, 1318.5, 0.18, 'sine', 0.16, 0.04); tone(880, 1760, 0.20, 'sine', 0.14, 0.09); },
-    bounty_complete: function () { tone(587.33, 587.33, 0.13, 'triangle', 0.15, 0); tone(783.99, 783.99, 0.14, 'triangle', 0.16, 0.08); tone(1174.66, 1567.98, 0.26, 'sine', 0.17, 0.16); }
+    bounty_complete: function () { tone(587.33, 587.33, 0.13, 'triangle', 0.15, 0); tone(783.99, 783.99, 0.14, 'triangle', 0.16, 0.08); tone(1174.66, 1567.98, 0.26, 'sine', 0.17, 0.16); },
+    shield_block:    function () { tone(640, 960, 0.10, 'triangle', 0.15, 0); tone(320, 240, 0.12, 'sine', 0.14, 0.02); },
+    armor_break:     function () { tone(1280, 260, 0.16, 'sawtooth', 0.20, 0); tone(420, 110, 0.18, 'square', 0.14, 0.03); },
+    bleed:           function () { tone(260, 130, 0.14, 'sawtooth', 0.13, 0); },
+    blight:          function () { tone(340, 560, 0.10, 'triangle', 0.12, 0); tone(520, 210, 0.14, 'sine', 0.12, 0.06); },
+    stun:            function () { tone(920, 660, 0.14, 'sine', 0.14, 0); tone(660, 520, 0.12, 'triangle', 0.11, 0.06); },
+    telegraph_warn:  function () { tone(196, 146.83, 0.22, 'sawtooth', 0.15, 0); tone(146.83, 110, 0.24, 'triangle', 0.16, 0.09); },
+    virtue_chime:    function () { tone(523.25, 659.25, 0.18, 'sine', 0.16, 0); tone(783.99, 1046.5, 0.24, 'triangle', 0.16, 0.08); },
+    affliction_toll: function () { tone(155.56, 116.54, 0.28, 'sawtooth', 0.16, 0); tone(110, 82.41, 0.30, 'triangle', 0.17, 0.10); }
   };
+
+  function resolveAudioCueForLog(msg) {
+    var m = msg ? String(msg) : '';
+    if (!m) return null;
+    if (/蓄力|预告|Telegraph|意图/i.test(m)) return 'telegraph_warn';
+    if (/共鸣爆发|元素反应|Resonance|Reaction/i.test(m)) return 'resonance_burst';
+    if (/悬赏完成|Bounty Complete/i.test(m)) return 'bounty_complete';
+    if (/破甲|易伤|护盾破碎|Armor Break|Vuln/i.test(m)) return 'armor_break';
+    if (/流血|Bleed/i.test(m)) return 'bleed';
+    if (/瘟疫|中毒|腐蚀|Blight/i.test(m)) return 'blight';
+    if (/眩晕|Stun/i.test(m)) return 'stun';
+    if (/格挡|护盾|Guard|Shield|Block/i.test(m)) return 'shield_block';
+    if (/心智清明|折磨状态已彻底解除|Affliction Cleared/i.test(m)) return 'virtue_chime';
+    if (/持续治疗|持续减压|Regen|Calm \(SoT\)/i.test(m)) return 'heal';
+    return null;
+  }
 
   function playSfx(name) {
     if (isMuted()) return false;
@@ -220,6 +252,14 @@
         global.DDEvents.on('combat:heal', function () { playSfx('heal'); });
         global.DDEvents.on('combat:stress', function () { playSfx('stress'); });
         global.DDEvents.on('combat:deaths_door', function () { playSfx('deaths_door'); });
+        global.DDEvents.on('combat:boss_phase2', function () { playSfx('boss_phase2'); });
+        global.DDEvents.on('combat:support', function (ev) { playSfx(ev && ev.isBuff ? 'shield_block' : 'heal'); });
+        global.DDEvents.on('combat:resolve', function (ev) { playSfx(ev && ev.isVirtue ? 'virtue_chime' : 'affliction_toll'); });
+        global.DDEvents.on('combat:victory', function () { playSfx('victory'); });
+        global.DDEvents.on('log:add', function (ev) {
+          var cue = resolveAudioCueForLog(ev && ev.msg);
+          if (cue) playSfx(cue);
+        });
       }
     } catch (_) {}
   }
@@ -230,6 +270,7 @@
     MAX_CONCURRENT_VOICES: MAX_CONCURRENT_VOICES,
     SFX_KEYS: Object.keys(SFX_LIBRARY),
     playSfx: playSfx,
+    resolveAudioCueForLog: resolveAudioCueForLog,
     isMuted: isMuted,
     setMuted: setMuted,
     unlockAudio: unlockAudio,
