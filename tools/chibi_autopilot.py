@@ -138,16 +138,39 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def pid_alive(pid: int) -> bool:
+    if pid <= 0:
+        return False
+    if os.name == "nt":
+        import ctypes
+        handle = ctypes.windll.kernel32.OpenProcess(0x00100000, False, pid)
+        if handle:
+            ctypes.windll.kernel32.CloseHandle(handle)
+            return True
+        return False
+    try:
+        os.kill(pid, 0)
+        return True
+    except Exception:
+        return False
+
+
 def acquire_lock() -> bool:
     AUTODIR.mkdir(parents=True, exist_ok=True)
     if LOCK_PATH.exists():
+        holder = 0
         try:
-            age = time.time() - LOCK_PATH.stat().st_mtime
-            if age < 3 * 3600:
-                log(f"another run holds lock ({int(age)}s old); skip")
-                return False
+            holder = int(LOCK_PATH.read_text(encoding="utf-8").split()[0])
         except Exception:
             pass
+        age = time.time() - LOCK_PATH.stat().st_mtime
+        if holder and pid_alive(holder):
+            log(f"another run holds lock (pid {holder}, {int(age)}s old); skip")
+            return False
+        if not holder and age < 90 * 60:
+            log(f"lock unreadable and fresh ({int(age)}s); skip")
+            return False
+        log(f"removing stale lock (pid {holder}, {int(age)}s old)")
         LOCK_PATH.unlink(missing_ok=True)
     LOCK_PATH.write_text(f"{os.getpid()} {now()}", encoding="utf-8")
     return True
