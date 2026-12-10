@@ -525,11 +525,13 @@
     display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 3px;
     box-shadow: 0 3px 0 #140f24; transition: transform 0.1s;
   }
-  .dd-skill-btn:hover:not(:disabled) { transform: translateY(-1px); background: #fffdf7; }
-  .dd-skill-btn.selected {
-    background: linear-gradient(180deg, #ff85a1 0%, #e03a62 100%); color: #fff;
+  .dd-skill-btn:hover:not(:disabled):not(.selected) { transform: translateY(-1px); background: #fffdf7; }
+  .dd-skill-btn.selected,
+  .dd-skill-btn.selected:hover:not(:disabled) {
+    background: linear-gradient(180deg, #e03a62 0%, #a61e4d 100%); color: #fff;
     border-color: var(--gold-hi); box-shadow: 0 0 14px rgba(255,227,128,0.75);
   }
+  .dd-skill-btn.selected .sk-nm { color: #ffffff; text-shadow: 0 1px 2px rgba(40, 4, 16, 0.85); }
   .dd-skill-btn:disabled { opacity: 0.35; cursor: not-allowed; filter: grayscale(0.8); }
   .dd-skill-btn.is-unusable.on-cd { opacity: 1 !important; filter: none !important; }
   .dd-skill-btn.is-unusable.on-cd > :not(.sk-cd-badge) { opacity: 0.44; filter: grayscale(0.65); }
@@ -3511,7 +3513,7 @@
   </div>
 </div>
 
-<script src="dd_rpg/dd_regions.js"></script>
+<script src="dd_rpg/dd_regions.js?v=p0fix1"></script>
 <script src="dd_rpg/dd_reactions.js?v=c9_rx_ord1"></script>
 <script src="dd_rpg/dd_heroes_db.js?v=c9_sk1"></script>
 <script src="dd_rpg/dd_equip_svg.js"></script>
@@ -3519,8 +3521,8 @@
 <script src="dd_rpg/dd_skill_evolution.js?v=r5r6c9sk2"></script>
 <script src="dd_rpg/dd_dd_systems.js"></script>
 <script src="dd_rpg/dd_monsters_db.js"></script>
-<script src="dd_rpg/dd_combat_engine.js?v=r12"></script>
-<script src="dd_rpg/dd_event_bus.js?v=20261210_arch1"></script><script src="dd_rpg/dd_chibi_svg.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_feedback_reporter.js?v=20261210_p0s1" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=20261210_p0s1" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=r11" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=r12" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=h4" defer></script><script src="dd_rpg/dd_save_guard.js?v=r11"></script><script src="dd_rpg/dd_audio_sfx.js?v=r12" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=20261210_p0mt1"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=c4b8" defer></script>
+<script src="dd_rpg/dd_combat_engine.js?v=p0fix1"></script>
+<script src="dd_rpg/dd_event_bus.js?v=20261210_arch1"></script><script src="dd_rpg/dd_chibi_svg.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_feedback_reporter.js?v=20261210_p0s1" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=20261210_p0s1" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=r11" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=p0fix1" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=r12" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=h4" defer></script><script src="dd_rpg/dd_save_guard.js?v=r11"></script><script src="dd_rpg/dd_audio_sfx.js?v=r12" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=20261210_p0mt1"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=c4b8" defer></script>
 <script>
 (function () {
   const SAVE_KEY = 'overload_dd_rpg_save_v1';
@@ -4527,10 +4529,10 @@
     const eqId = G.vault[vaultIdx];
     const it = DD_EQUIP_BY_ID[eqId];
     if (!it) return;
-    const oreMap = { common: 2, uncommon: 2, rare: 2, epic: 3, legendary: 5, mythic: 7 };
-    const goldMap = { common: 20, uncommon: 25, rare: 35, epic: 55, legendary: 85, mythic: 120 };
-    const ore = oreMap[it.rarity] || 4;
-    const gold = goldMap[it.rarity] || 40;
+    const oreMap = { common: 1, uncommon: 1, rare: 1, epic: 2, legendary: 3, mythic: 4 };
+    const goldMap = { common: 12, uncommon: 18, rare: 26, epic: 40, legendary: 65, mythic: 95 };
+    const ore = oreMap[it.rarity] || 1;
+    const gold = goldMap[it.rarity] || 18;
     G.vault.splice(vaultIdx, 1);
     if ((it.isCrafted || it.isInstance) && Array.isArray(G.craftedItems)) G.craftedItems = G.craftedItems.filter(c => c && c.id !== eqId);
     G.forgeOre = (G.forgeOre || 0) + ore;
@@ -5371,7 +5373,7 @@
     const edgePairs = [
       [0,1],[1,2],[1,3],[1,4],[2,5],[3,6],[4,5],[4,7],[5,8],[6,7],[6,10],[7,8],[7,9],[9,10],[9,11]
     ];
-    const tilePool = ['empty','curio','battle','trap','empty','battle','curio','obstacle','empty','battle'];
+    const tilePool = ['empty','curio','battle','trap','empty','empty','battle','obstacle','empty','trap'];
     function rollCorridorTiles(edgeIdx) {
       const out = [];
       for (let i = 0; i < 3; i++) {
@@ -5790,9 +5792,13 @@
       <div class="detail-hero-top">
         <img src="${escapeHtml(unit.sprite)}" class="detail-hero-img" alt="${escapeHtml(unit.zh_name)}">
         <div style="flex:1;min-width:200px;">
-          <div style="font-size:12.5px;color:#e4daf8;margin-bottom:4px;">
-            HP <b>${curHp}/${maxHp}</b> · 速度 <b>${st.spd || unit.spd || 5}</b> · 闪避 <b>${st.dodge || unit.dodge || 0}</b> · 护甲 <b>${st.prot || unit.prot || 0}%</b>${!isEnemy ? ` · 压力 <b>${unit.stress || 0}/200</b>` : ''}
-          </div>
+          ${(() => {
+            const bSpd = st.spd || unit.spd || 5, bDdg = st.dodge || unit.dodge || 0, bProt = st.prot || unit.prot || 0;
+            const liveFn = (window.DDCombat && typeof DDCombat.getStat === 'function' && combat) ? (k, fb) => DDCombat.getStat(unit, k, combat) : (_, fb) => fb;
+            const lSpd = liveFn('spd', bSpd), lDdg = liveFn('dodge', bDdg), lProt = liveFn('prot', bProt);
+            const fmtS = (l, b, suf) => (l !== b ? `${l}${suf} <span style="color:#a7f3d0;font-weight:700;">(基础${b}${suf})</span>` : `${l}${suf}`);
+            return `<div style="font-size:12.5px;color:#e4daf8;margin-bottom:4px;">HP <b>${curHp}/${maxHp}</b> · 速度 <b>${fmtS(lSpd, bSpd, '')}</b> · 闪避 <b>${fmtS(lDdg, bDdg, '')}</b> · 护甲 <b>${fmtS(lProt, bProt, '%')}</b>${!isEnemy ? ` · 压力 <b>${unit.stress || 0}/200</b>` : ''}</div>`;
+          })()}
           <div style="font-size:12px;color:#b8f3d4;margin-bottom:4px;">🎯 推荐站位：<b>${prefStr}</b>${unit.rank ? `（当前 R${unit.rank}）` : ''}</div>
           ${passiveText ? `<div style="font-size:12px;color:#ffd166;line-height:1.45;">🌟 专属被动：${passiveText}</div>` : ''}
         </div>
@@ -7504,9 +7510,12 @@
       }
       if (vfxSpec.ranged && hits.length > 0) {
         hits.slice(0, 2).forEach(({ u }) => spawnProjectileVfx(actor.uid, u.uid, vfxSpec.vfx));
-      } else if (vfxSpec.motion === 'support' || vfxSpec.motion === 'guard' || vfxSpec.vfx === 'vfx_boss_skill_domain') {
-        spawnVfxBurst(actor.uid, vfxSpec.vfx, !!vfxSpec.isBossVfx);
-        if (vfxSpec.heroId || vfxSpec.bossRegion) spawnCanvasElementVfx(actor.uid, vfxSpec.elem || 'buff', !!vfxSpec.isBossVfx, false, vfxSpec.heroId || null, vfxSpec.bossRegion || null);
+      } else if (vfxSpec.vfx === 'vfx_boss_skill_domain' && actor.side === 'enemy') {
+        spawnVfxBurst(actor.uid, vfxSpec.vfx, true);
+        if (vfxSpec.bossRegion) spawnCanvasElementVfx(actor.uid, vfxSpec.elem || 'buff', true, false, null, vfxSpec.bossRegion);
+      } else if ((vfxSpec.motion === 'support' || vfxSpec.motion === 'guard') && hits.length === 0) {
+        spawnVfxBurst(actor.uid, vfxSpec.vfx, 'status-burst');
+        if (vfxSpec.heroId || vfxSpec.bossRegion) spawnCanvasElementVfx(actor.uid, vfxSpec.elem || 'buff', false, false, vfxSpec.heroId || null, vfxSpec.bossRegion || null);
       }
     }
 
@@ -7953,10 +7962,13 @@
       const floorRewardMult = (fl === 1 ? 1.0 : (fl === 2 ? 1.25 : 1.55)) * (affix && affix.id === 'greed' ? 1.45 : 1.0);
       const diffMult = G.exp.diffId === 'darkest' ? 2.0 : (G.exp.diffId === 'champion' ? 1.55 : (G.exp.diffId === 'veteran' ? 1.25 : 1.0));
       const matDiffMult = 1 + (diffMult - 1) * 0.6;
-      const goldGain = Math.max(25, Math.round((combat.stats.goldEarned || 90) * 0.24 * floorRewardMult));
+      const isCorridorNormal = Boolean(G.exp && G.exp.map && !G.exp.map.inRoom && combat._encType === 'normal');
+      const corrMult = isCorridorNormal ? 0.45 : 1.0;
+      const goldGain = Math.max(isCorridorNormal ? 12 : 20, Math.round((combat.stats.goldEarned || 90) * 0.22 * floorRewardMult * corrMult));
       const baseExp = combat._encType === 'boss' ? 135 : (combat._encType === 'elite' ? 56 : 24);
       const expGain = Math.round(baseExp * diffMult * floorRewardMult);
-      const oreGain = Math.max(1, Math.round((combat._encType === 'boss' ? 6 : (combat._encType === 'elite' ? 3 : 1)) * floorRewardMult * matDiffMult));
+      const baseOre = combat._encType === 'boss' ? 4 : (combat._encType === 'elite' ? 2 : (Math.random() < (isCorridorNormal ? 0.30 : 0.55) ? 1 : 0));
+      const oreGain = baseOre > 0 ? Math.max(1, Math.round(baseOre * floorRewardMult * matDiffMult)) : 0;
       const _lootMul = Math.max(0.25, Number(getModSettings().lootMul || 1));
       const _hlBase = combat._encType === 'boss' ? 4 : (combat._encType === 'elite' ? 2 : (Math.random() < 0.45 ? 1 : 0));
       const hlGain = _hlBase > 0 ? Math.max(1, Math.round(_hlBase * (fl >= 2 ? 1.25 : 1) * matDiffMult * _lootMul)) : 0;
@@ -8026,10 +8038,10 @@
       if (combat.torch < 25 && Math.random() < 0.18) dropRolls += 1;
       if (affix && affix.id === 'bloodmoon' && Math.random() < ((encType === 'elite' || encType === 'boss') ? 0.30 : 0.15)) dropRolls += 1;
       if (dropRolls === 0) {
-        const bonusOre = encType === 'elite' ? 4 : 2;
-        const bonusGold = encType === 'elite' ? 45 : 20;
+        const bonusOre = encType === 'elite' ? 2 : 0;
+        const bonusGold = encType === 'elite' ? 25 : 8;
         addPendingLoot(bonusGold, bonusOre, null);
-        addExpLog(`⚒️ [战利品折算] 未掉落杂装，转化为锻造补给 +${bonusOre}⚒️ 精铁 · +${bonusGold}G`);
+        addExpLog(`⚒️ [战利品折算] 未掉落杂装，转化为远征补给${bonusOre > 0 ? ` +${bonusOre}⚒️ 精铁 ·` : ''} +${bonusGold}G`);
       } else {
         for (let d = 0; d < dropRolls; d++) {
           const drop = rollLootDrop(G.exp.regionId, encType, bossUnit ? bossUnit.id : null);
@@ -8744,7 +8756,7 @@
         document.getElementById('btnOpenChest').onclick = () => {
           room.cleared = true;
           const drop = Math.random() < 0.80 ? rollLootDrop(exp.regionId, 'elite', null) : null;
-          const chOre = drop ? 4 : 9, chGold = drop ? 120 : 185;
+          const chOre = drop ? 2 : 4, chGold = drop ? 65 : 105;
           addPendingLoot(chGold, chOre, drop ? drop.id : null);
           exp.pendingHeirlooms = (exp.pendingHeirlooms || 0) + 1;
           showBanner(isEn() ? `🎁 Treasure +${chGold}G +${chOre} Ore +1🏺 added to Loot Bag!` : `🎁 战利品袋收入${drop ? '【' + drop.name + '】+ ' : '锻造精铁秘宝 '}+${chGold}G +${chOre}⚒️ +1🏺！`);
@@ -8890,8 +8902,8 @@
           if (eff.loot) {
             drop = Math.random() < (eff.loot === 'elite' ? 0.65 : 0.40) ? rollLootDrop(exp.regionId, eff.loot === 'elite' ? 'elite' : 'normal', null) : null;
           }
-          const cGold = eff.gold || (eff.loot ? (drop ? 55 : 85) : 0);
-          const cOre = eff.loot ? (drop ? 2 : 3) : 0;
+          const cGold = eff.gold || (eff.loot ? (drop ? 30 : 48) : 0);
+          const cOre = (eff.loot === 'elite' && !drop) ? 1 : 0;
           if (cGold || cOre || drop) addPendingLoot(cGold, cOre, drop ? drop.id : null);
           addExpLog(`🗿 [奇物·${tile.curio ? tile.curio.zh_name : '未知'}] ${txtOut}${drop ? ' · 获 ' + drop.name : ''}`);
           const isBad = Boolean(eff.ambush || eff.hpPct < 0 || eff.stress > 0 || eff.torch < 0 || eff.torchSet === 0);
@@ -8905,7 +8917,7 @@
           return;
         }
         const drop = Math.random() < 0.35 ? rollLootDrop(exp.regionId, 'normal', null) : null;
-        addPendingLoot(drop ? 55 : 80, drop ? 2 : 3, drop ? drop.id : null);
+        addPendingLoot(drop ? 28 : 45, 0, drop ? drop.id : null);
         showBanner(`🎁 奇物收获（${txtOut}）${drop ? ' & ' + drop.name : ''}！`);
         persist(); renderDungeonAll();
       };

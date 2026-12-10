@@ -183,11 +183,22 @@
       img.onerror = function () { try { if (img && img.remove) img.remove(); } catch (_) {} };
 
       img.src = '../assets/dd_vfx/' + name + '.webp';
-      if (target.fixed) {
-        img.style.cssText = 'position:fixed;left:50%;top:44%;width:184px;height:184px;margin-left:-92px;margin-top:-92px;pointer-events:none;z-index:210;object-fit:contain;animation:ddEventVfxPop calc(0.68s / var(--anim-speed,1)) ease-out forwards;';
-      } else {
-        img.style.cssText = 'position:absolute;left:50%;top:44%;width:184px;height:184px;margin-left:-92px;margin-top:-92px;pointer-events:none;z-index:50;object-fit:contain;animation:ddEventVfxPop calc(0.68s / var(--anim-speed,1)) ease-out forwards;';
-      }
+      var hRect = (host && host.getBoundingClientRect) ? host.getBoundingClientRect() : null;
+      var hW = (hRect && hRect.width > 40) ? hRect.width : (window.innerWidth || 960);
+      var hH = (hRect && hRect.height > 40) ? hRect.height : (window.innerHeight || 540);
+      var topPad = 0;
+      try {
+        var tb = document.querySelector('.stage-topbar');
+        if (tb && tb.getBoundingClientRect && hRect) {
+          var tbR = tb.getBoundingClientRect();
+          if (tbR.bottom > hRect.top && tbR.top < hRect.bottom) topPad = Math.max(0, Math.round(tbR.bottom - hRect.top));
+        }
+      } catch (_) {}
+      var safeH = Math.max(80, hH - topPad);
+      var sz = Math.round(Math.max(108, Math.min(184, Math.min(hW * 0.42, safeH * 0.58))));
+      var cy = Math.round(topPad + safeH * 0.46);
+      var posCss = target.fixed ? ('position:fixed;left:50%;top:' + Math.max(Math.round(sz * 0.55) + 8, Math.round((window.innerHeight || 540) * 0.46)) + 'px;z-index:210;') : ('position:absolute;left:50%;top:' + Math.max(Math.round(topPad + sz * 0.52), cy) + 'px;z-index:50;');
+      img.style.cssText = posCss + 'width:' + sz + 'px;height:' + sz + 'px;transform:translate(-50%,-50%);pointer-events:none;object-fit:contain;animation:ddEventVfxPop calc(0.68s / var(--anim-speed,1)) ease-out forwards;';
       host.appendChild(img);
       setTimeout(function () { try { if (img && img.remove) img.remove(); } catch (_) {} }, Math.max(200, Math.round(720 / spd)));
       return img;
@@ -202,7 +213,7 @@
     style.id = 'ddVfxPerfGuardStyle';
     var touchGroup = TOUCH_TARGET_SELECTORS.join(',');
     style.textContent =
-      '@keyframes ddEventVfxPop{0%{opacity:0;transform:scale(.45);}24%{opacity:1;transform:scale(1.08);}100%{opacity:0;transform:scale(1.22);}}' +
+      '@keyframes ddEventVfxPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.45);}24%{opacity:1;transform:translate(-50%,-50%) scale(1.08);}100%{opacity:0;transform:translate(-50%,-50%) scale(1.22);}}' +
       '.vfx-img-burst,.vfx-impact-ring,.vfx-projectile{pointer-events:none!important;z-index:48!important;}' +
       '.vfx-img-burst.big,.vfx-img-burst.crit-overlay{z-index:50!important;transform-origin:50% 42%!important;}' +
       '.vfx-img-burst.dd-event-vfx{pointer-events:none!important;}' +

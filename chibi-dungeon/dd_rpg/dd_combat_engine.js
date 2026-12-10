@@ -529,12 +529,7 @@
   }
 
   function instantiateMonster(template, diffObj, uid) {
-    let effBaseHp = template.stats.hp;
-    if (template.tier === 'boss' && diffObj.id === 'champion') {
-      const ratio = (template.stats.hp - 108) / 108;
-      effBaseHp = Math.round(284 * (1 + ratio * 0.10));
-    }
-    const hp = Math.max(8, Math.round(effBaseHp * diffObj.hpMul));
+    const hp = Math.max(8, Math.round(template.stats.hp * diffObj.hpMul));
     const res = {};
     for (const k in template.res) res[k] = template.res[k] + diffObj.resAdd;
     return {
@@ -1576,7 +1571,6 @@
         }
         return dmg;
       }
-      if (state.isBoss && state.difficulty && state.difficulty.id === 'champion' && state.round <= 6) dmg = Math.max(1, Math.round(dmg * 0.84));
       if (state.isBoss && state.round >= 10) dmg = Math.round(dmg * (1 + (state.round - 9) * 1.05));
       target.hp = Math.max(0, target.hp - dmg);
       if (target.hp === 0) {
@@ -1585,7 +1579,6 @@
       }
     } else {
       if (state.isBoss && state.round >= 10) dmg = Math.round(dmg * (1 + (state.round - 9) * 1.85));
-      if (target.tier === 'boss' && state.difficulty && state.difficulty.id === 'champion' && state.round <= 7) dmg = Math.max(1, Math.round(dmg * 0.64));
       state.stats.totalDamageToEnemies += dmg;
       let nextHp = Math.max(0, target.hp - dmg);
       if (target.tier === 'boss' && target.phase === 1 && state.difficulty && state.difficulty.id === 'champion') {

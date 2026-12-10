@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "engine": "overload-auto-studio",
-  "remote_baseline": "1c76904",
-  "active_milestone": "C4",
+  "remote_baseline": "393f753",
+  "active_milestone": "C9-SK-DEHOMO",
   "completed_milestones": [
     "Baseline(1c76904)",
     "C1",
@@ -32,33 +32,31 @@
     "C9-RX": "done(48/48_order_3reg+4/5+codex+live_discovery)",
     "C9-SK": "done(2attrs+HoT/SoT+8sets+4doctrines+90mc)",
     "C9": "done(C9-1+C9-2+C9-3+R8-2)",
-    "C10": "done(C10-1+C10-2+C10-3+R8-3)"
+    "C10": "done(C10-1+C10-2+C10-3+R8-3)",
+    "P0-VFX": "done(event_vfx_center+caster_no_occlude+skill_btn_contrast+live_unit_stats)",
+    "P0-BAL": "done(champion_boss_monotonic+3floor_economy_tightened)",
+    "C9-SK-DEHOMO": "pending",
+    "C9-EQ": "pending"
   },
   "last_round": {
-    "slot": "half_hour_red_team_deep_fix",
-    "base_commit": "1c76904",
-    "started_at_utc": "2026-12-10T15:24:16Z",
-    "finished_at_utc": "2026-12-10T15:28:04Z",
-    "elapsed_seconds": 228,
-    "window_seconds": 1800,
-    "execution_ratio_pct": 12.7,
-    "idle_ratio_pct": 87.3,
+    "slot": "direct_p0_hotfix",
+    "base_commit": "393f753",
+    "started_at_utc": "2026-12-10T17:40:42Z",
+    "finished_at_utc": "2026-12-10T17:40:42Z",
     "cards_completed": [
-      "[红队止血] R12-1: DDCombat.rehydrateCombatState 补齐中途读档自愈防线（修复 null/NaN 血量、压力、火把及缺失 dots/mods/turnQueue/log 导致的读档崩溃，?v=r12）",
-      "[红队止血] R12-2: DDAudioSfx 修复 AudioContext 被系统回收（closed）后永久静音、非有限音调参数异常，以及 setMuted 篡改 _integrity 签名存档漏洞（?v=r12）",
-      "[体验进化] C8-4: 小队构筑四维短板诊断器（DDSanctuaryUX.diagnosePartyBuildGaps，自动检测治疗/减压/前排/后排切杀四维缺口并输出冠军本就绪判定，?v=r12）",
-      "[红队止血] R12-3: 严格静态 CI 门禁扩容至 58/58（含损坏战斗读档自愈、音频回收与签名保护、构筑短板诊断及战斗中途序列化往返压测）"
+      "[P0-VFX] 修复事件特效顶栏裁切与偏左（动态读取 #stageViewport/.stage-topbar 居中 + translate(-50%,-50%)）、施法者大特效自遮挡、技能选中态白底白字冲突、单位详情实时 Combat.getStat 展示",
+      "[P0-BAL] 移除冠军首领 284 硬覆盖血量与前7回合 0.64x 减伤壳恢复四难度单调性；收紧3层走廊密度与战斗/宝箱/奇物/分解金币精铁产出"
     ],
     "cards_reverted": [],
     "next_priority": [
-      "C4-3 / C4-4: 生图通道恢复后补齐剩余 7 英雄蓄力关键帧（glm_fox/qwen_summon/grok_vamp/longcat_hunter/wenxin_antique/llama_alpaca/mimo_jester）达成 15/15",
-      "Edge 真机回流截图与最新报告合入后执行视觉缺陷定向精修"
+      "C9-SK-DEHOMO: 15英雄技能去同质化（任意两英雄套件Jaccard < 45%）+ 5大流派等预算胜率均衡（直伤/反击/召唤/元素/DOT）",
+      "C9-EQ: 装备双轨金字塔重塑（铁匠铺+0/+3/+5=42/62/80、传说58-60、神话70-72+20区域机制、140件传说/神话去重、动态区间浮动与全装备最大值百分比展示）"
     ]
   },
-  "cumulative_zip": "overload_chibi_r12_58contracts_1c76904.zip",
-  "updated_at_utc": "2026-12-10T15:28:04Z",
-  "base_commit": "1c76904",
-  "latest_zip": "overload_chibi_r12_58contracts_1c76904.zip",
+  "cumulative_zip": "overload_chibi_p0fix_393f753.zip",
+  "updated_at_utc": "2026-12-10T17:40:42Z",
+  "base_commit": "393f753",
+  "latest_zip": "overload_chibi_p0fix_393f753.zip",
   "latest_ci": {
     "strict_passed": true,
     "rig_pixels_ok": 80,

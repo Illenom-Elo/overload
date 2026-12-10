@@ -989,7 +989,7 @@
   const DD_DIFFICULTIES = {
     apprentice: { id: 'apprentice', zh: '学徒 (Lv.1)', hpMul: 2.00, dmgMul: 1.15, accAdd: 0, dodgeAdd: 0, protAdd: 0, resAdd: 0, spdAdd: 0, stressMul: 1.20, lootMul: 1.0 },
     veteran:    { id: 'veteran',    zh: '老兵 (Lv.3)', hpMul: 4.25, dmgMul: 1.95, accAdd: 10, dodgeAdd: 10, protAdd: 8, resAdd: 15, spdAdd: 3, stressMul: 1.60, lootMul: 1.35 },
-    champion:   { id: 'champion',   zh: '冠军 (Lv.5)', hpMul: 5.80, dmgMul: 2.30, accAdd: 22, dodgeAdd: 20, protAdd: 22, resAdd: 34, spdAdd: 7, stressMul: 1.65, lootMul: 1.75 },
+    champion:   { id: 'champion',   zh: '冠军 (Lv.5)', hpMul: 5.10, dmgMul: 2.05, accAdd: 18, dodgeAdd: 14, protAdd: 14, resAdd: 28, spdAdd: 6, stressMul: 1.50, lootMul: 1.75 },
     darkest:    { id: 'darkest',    zh: '极暗 (Lv.6)', hpMul: 11.80, dmgMul: 4.85, accAdd: 30, dodgeAdd: 28, protAdd: 28, resAdd: 48, spdAdd: 11, stressMul: 2.50, lootMul: 2.25 }
   };
   const DD_TORCH_BRACKETS = [
