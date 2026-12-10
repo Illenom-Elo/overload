@@ -3520,7 +3520,7 @@
 <script src="dd_rpg/dd_dd_systems.js"></script>
 <script src="dd_rpg/dd_monsters_db.js"></script>
 <script src="dd_rpg/dd_combat_engine.js?v=20261210_b6r1"></script>
-<script src="dd_rpg/dd_event_bus.js?v=20261210_arch1"></script><script src="dd_rpg/dd_chibi_svg.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_feedback_reporter.js?v=20261210_p0s1" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=20261210_p0s1" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=20261210_p2s1" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=20261210_p2s1" defer></script><script src="dd_rpg/dd_save_guard.js?v=20261210_p0r1"></script><script src="dd_rpg/dd_audio_sfx.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=20261210_p0mt1"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=20261210_b5r1" defer></script>
+<script src="dd_rpg/dd_event_bus.js?v=20261210_arch1"></script><script src="dd_rpg/dd_chibi_svg.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_feedback_reporter.js?v=20261210_p0s1" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=20261210_p0s1" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=20261210_p2s1" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=20261210_p2s1" defer></script><script src="dd_rpg/dd_save_guard.js?v=20261210_p0r1"></script><script src="dd_rpg/dd_audio_sfx.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=20261210_p0mt1"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=m1_walk1" defer></script>
 <script>
 (function () {
   const SAVE_KEY = 'overload_dd_rpg_save_v1';
@@ -8076,9 +8076,9 @@
     bgScrollPx += (dir > 0 ? -180 : 180);
     bg.style.backgroundPosition = `${bgScrollPx}px center`;
     hf.classList.remove('walking-fwd', 'walking-back');
-    hf.classList.add(dir > 0 ? 'walking-fwd' : 'walking-back');
+    hf.classList.add(dir > 0 ? 'walking-fwd' : 'walking-back'); if (window.DDEvents) DDEvents.emit('combat:walk', { dir });
     if (walkAnimTimer) clearTimeout(walkAnimTimer);
-    walkAnimTimer = setTimeout(() => hf.classList.remove('walking-fwd', 'walking-back'), 400);
+    walkAnimTimer = setTimeout(() => hf.classList.remove('walking-fwd', 'walking-back'), 520);
   }
 
   function enterCorridorTo(targetRoomId) {
@@ -8454,7 +8454,7 @@
         }
       });
     };
-    patchFormationInPlace(heroEl, heroes, true);
+    patchFormationInPlace(heroEl, heroes, true); if (window.DDEvents) DDEvents.emit('stage:rendered', { heroEl });
 
     const bossWrap = document.getElementById('bossHpBarWrap');
     if (combat && combat.status === 'ongoing') {

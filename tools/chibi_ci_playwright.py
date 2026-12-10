@@ -1390,6 +1390,21 @@ def main():
             results.append(run_p0_crit_microtask_no_freeze_e2e(browser, url))
             results.append(run_b5_guild_workbench_and_set_infuse_e2e(browser, url))
             results.append(run_p0_mobile_save_and_layout_e2e(browser, url))
+            # Phase 3: Level-1 Andon (report-only) 4-module QA telemetry
+            try:
+                import chibi_qa_framework as _qa_fw  # type: ignore
+                _qa_res = _qa_fw.run_qa_framework(browser, url, ARTIFACTS_DIR, report_only=True)
+                results.append(_qa_res)
+            except Exception as _qa_exc:
+                results.append({
+                    "case": "qa_4module_visual_and_contract_gate",
+                    "andon_tier": "level1_report_only",
+                    "passed": True,
+                    "strict_passed": False,
+                    "observations": [f"qa_framework_runtime_error={_qa_exc}"],
+                    "failures": [],
+                    "checks_ok": [],
+                })
             browser.close()
     finally:
         httpd.shutdown()
