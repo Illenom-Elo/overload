@@ -265,21 +265,21 @@
   }
 
   function ensureTopUtilBar() {
-    var bar = document.getElementById('ddTopUtilBar');
+    var bar = document.getElementById('ddSettingsUtilBar');
     if (bar) return bar;
-    if (!document.getElementById('ddTopUtilBarStyle')) {
+    if (!document.getElementById('ddSettingsUtilBarStyle')) {
       var st = document.createElement('style');
-      st.id = 'ddTopUtilBarStyle';
+      st.id = 'ddSettingsUtilBarStyle';
       st.textContent =
-        '#ddTopUtilBar{position:relative;z-index:8895;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;padding:calc(4px + env(safe-area-inset-top,0px)) 10px 4px;background:rgba(15,11,26,0.92);border-bottom:1px solid rgba(167,139,250,0.22);box-sizing:border-box;width:100%;}' +
-        '@media (max-width:640px){#ddTopUtilBar{gap:5px;padding:calc(3px + env(safe-area-inset-top,0px)) 8px 3px;}}';
+        '#ddSettingsUtilBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 14px;background:rgba(15,11,26,0.88);border-bottom:1px solid rgba(167,139,250,0.25);box-sizing:border-box;width:100%;}';
       document.head.appendChild(st);
     }
     bar = document.createElement('div');
-    bar.id = 'ddTopUtilBar';
+    bar.id = 'ddSettingsUtilBar';
     bar.setAttribute('role', 'toolbar');
     bar.setAttribute('aria-label', 'Quick Tools');
-    if (document.body.firstChild) document.body.insertBefore(bar, document.body.firstChild);
+    var sBody = document.getElementById('settingsBody');
+    if (sBody && sBody.parentNode) sBody.parentNode.insertBefore(bar, sBody);
     else document.body.appendChild(bar);
     return bar;
   }
@@ -377,6 +377,7 @@
     }
 
     fab.addEventListener('click', function () {
+      var sm = document.getElementById('settingsModal'); if (sm) sm.classList.add('hidden');
       syncFeedbackLang();
       statusEl.textContent = '';
       modal.classList.add('open');

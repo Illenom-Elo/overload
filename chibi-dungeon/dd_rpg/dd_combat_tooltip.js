@@ -414,8 +414,37 @@
     return list;
   }
 
+  function resolveSetTooltip(setIdOrText) {
+    var db = (typeof window !== 'undefined' && window.DD_SET_BY_ID) ? window.DD_SET_BY_ID : null;
+    if (!db || !setIdOrText) return null;
+    var s = db[setIdOrText];
+    if (!s) {
+      var keys = Object.keys(db);
+      for (var i = 0; i < keys.length; i++) {
+        var cand = db[keys[i]];
+        if (cand && cand.zh && setIdOrText.indexOf(cand.zh) !== -1) { s = cand; break; }
+      }
+    }
+    if (!s) return null;
+    var title = '🛡️ ' + (s.zh || s.id) + (s.regionZh ? ' · ' + s.regionZh : '');
+    var desc = s.desc || '';
+    if (!desc) {
+      var parts = [];
+      if (s.b2) parts.push('2件：已激活属性加成');
+      if (s.b4) parts.push('4件：中阶套装共鸣');
+      if (s.b6) parts.push('6件：终极套装特效');
+      desc = parts.join(' | ');
+    }
+    return { label: title, desc: desc };
+  }
+
   function resolvePillTooltip(el) {
     if (!el) return null;
+    var setId = el.getAttribute('data-set-id') || '';
+    if (setId) {
+      var stInfo = resolveSetTooltip(setId);
+      if (stInfo) return stInfo;
+    }
     var lbl = el.getAttribute('data-st-label') || '';
     var desc = el.getAttribute('data-st-desc') || '';
     if (lbl || desc) return { label: lbl, desc: desc };
@@ -433,6 +462,8 @@
         }
       }
     }
+    var setMatch = resolveSetTooltip(rawText);
+    if (setMatch) return setMatch;
     var titleAttr = el.getAttribute('title') || '';
     if (titleAttr) return { label: rawText, desc: titleAttr };
     return null;
@@ -491,7 +522,7 @@
 
   function findTooltipTarget(node) {
     if (!node || !node.closest) return null;
-    return node.closest('.st-vfx-badge[data-st-label], #unitDetailModal .detail-pill, [data-st-label]');
+    return node.closest('.st-vfx-badge[data-st-label], #unitDetailModal .detail-pill, [data-st-label], [data-set-id], .eq-crafted-badge, .eq-class-relic-badge, .eq-infuse-badge');
   }
 
   function init() {
@@ -574,6 +605,7 @@
     TACTICAL_STATUS_HUD: TACTICAL_STATUS_HUD,
     appendTacticalStatuses: appendTacticalStatuses,
     resolvePillTooltip: resolvePillTooltip,
+    resolveSetTooltip: resolveSetTooltip,
     showStatusPopover: showStatusPopover,
     hideStatusPopover: hideStatusPopover
   };

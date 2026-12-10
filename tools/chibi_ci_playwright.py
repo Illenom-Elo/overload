@@ -860,6 +860,11 @@ def run_w16_keyboard_and_feedback_modal_e2e(browser, url):
                     break
 
         fab = page.locator("#ddFeedbackFab")
+        if fab.count() > 0 and not fab.first.is_visible():
+            st_btn = page.locator("#btnSettingsStage:visible, #btnSettingsHamlet:visible")
+            if st_btn.count() > 0:
+                safe_click(st_btn.first)
+                page.wait_for_timeout(200)
         if fab.count() > 0 and fab.first.is_visible():
             fab.first.click(timeout=5000)
             page.wait_for_timeout(250)
@@ -1247,13 +1252,23 @@ def run_p0_mobile_save_and_layout_e2e(browser, url: str) -> dict:
                     if (br && intersects(ur, br)) overlaps.push(uid + '<->' + sel);
                 }
             }
+            const hasTopBar = !!document.getElementById('ddTopUtilBar');
+            const hasSettingsUtil = !!document.getElementById('ddSettingsUtilBar');
+            const sb = document.getElementById('btnSettingsHamlet');
+            if (sb) sb.click();
             const fabRect = rectOf(document.getElementById('ddFeedbackFab'));
-            return { overlapCount: overlaps.length, overlaps, fabVisible: !!fabRect, fabTop: fabRect ? Math.round(fabRect.top) : -1 };
+            const cb = document.getElementById('btnCloseSettings');
+            if (cb) cb.click();
+            const tb = document.querySelector('#dungeonView .stage-topbar');
+            const cl = document.getElementById('stageCalloutLayer');
+            const tbZ = tb ? parseInt(getComputedStyle(tb).zIndex || '0', 10) : 72;
+            const clZ = cl ? parseInt(getComputedStyle(cl).zIndex || '0', 10) : 29;
+            return { overlapCount: overlaps.length, overlaps, hasTopBar, hasSettingsUtil, fabVisibleInSettings: !!fabRect, tbZ, clZ };
         }""")
-        if overlap_res.get("fabVisible") and overlap_res.get("overlapCount") == 0:
-            checks_ok.append(f"mobile_390x844_zero_overlap_fabTop={overlap_res.get('fabTop')}")
+        if (not overlap_res.get("hasTopBar")) and overlap_res.get("hasSettingsUtil") and overlap_res.get("fabVisibleInSettings") and overlap_res.get("overlapCount") == 0 and overlap_res.get("clZ", 99) < overlap_res.get("tbZ", 0):
+            checks_ok.append(f"mobile_390x844_clean_top_and_zindex(cl={overlap_res.get('clZ')}<tb={overlap_res.get('tbZ')})")
         else:
-            failures.append(f"mobile_overlap_or_hidden={overlap_res}")
+            failures.append(f"mobile_layout_or_zindex_failed={overlap_res}")
 
         # 3) Save persistence across reload when hero wears HP gear (hp > stats.maxHp)
         save_setup = page.evaluate("""() => {
@@ -1324,6 +1339,23 @@ def run_p0_mobile_save_and_layout_e2e(browser, url: str) -> dict:
             checks_ok.append("unit_statuses_head_top_zero_shift")
         else:
             failures.append(f"unit_statuses_layout_failed={buff_pos_res}")
+
+        # 5) Phase 2 Set-Bonus Preview & Tooltip contract (all 36 sets in DD_SET_BY_ID)
+        set_res = page.evaluate("""() => {
+            const db = window.DD_SET_BY_ID || {};
+            const keys = Object.keys(db);
+            let ok = 0;
+            for (const k of keys) {
+                const h = window.DDSanctuaryUX && DDSanctuaryUX.formatSetPreviewHtml ? DDSanctuaryUX.formatSetPreviewHtml(k, 2) : '';
+                const t = window.DDCombatTooltip && DDCombatTooltip.resolveSetTooltip ? DDCombatTooltip.resolveSetTooltip(k) : null;
+                if (h && t && t.label) ok++;
+            }
+            return { total: keys.length, ok };
+        }""")
+        if set_res.get("total", 0) >= 36 and set_res.get("ok") == set_res.get("total"):
+            checks_ok.append(f"set_bonus_preview_all={set_res.get('ok')}/{set_res.get('total')}")
+        else:
+            failures.append(f"set_bonus_preview_incomplete={set_res}")
     finally:
         context.close()
     if page_errors:

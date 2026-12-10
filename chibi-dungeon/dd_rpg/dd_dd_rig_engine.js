@@ -311,6 +311,7 @@
       '.dd-rig-keypose-overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:4;animation:ddInkBurstSnap calc(0.54s / var(--anim-speed,1)) cubic-bezier(0.14,0.96,0.22,1) forwards;}',
       '@media (prefers-reduced-motion:reduce){#stageCamera.dd-rig-clash,.dd-unit,.dd-rig-ink-burst,.dd-rig-resolve-crown{animation:none!important;transition:none!important;}}'
     ].join('');
+    style.textContent += '\n@media (max-width:640px){#stageFloor.dd-clash-active .dd-unit.clash-attacker{transform:translateX(14px) scale(1.06)!important;}#stageFloor.dd-clash-active .dd-unit.enemy-unit.clash-attacker{transform:translateX(-14px) scale(1.06)!important;}#stageFloor.dd-clash-active .dd-unit.clash-target{transform:translateX(-8px) scale(0.98)!important;}#stageFloor.dd-clash-active .dd-unit.enemy-unit.clash-target{transform:translateX(8px) scale(0.98)!important;}}';
     document.head.appendChild(style);
   }
 

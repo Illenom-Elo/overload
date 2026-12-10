@@ -90,7 +90,13 @@
       '#ddThemeDock{position:relative;z-index:8896;display:inline-flex;align-items:center;gap:4px;}' +
       '#ddThemeToggle{min-width:40px;min-height:36px;padding:0 11px;border-radius:999px;border:1px solid var(--dd-sanctuary-accent,#a78bfa);' +
       'background:#171327;color:var(--dd-sanctuary-gold,#fde047);font:700 12px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.35);white-space:nowrap;}' +
-      '#ddThemeTray{display:none;position:absolute;top:calc(100% + 6px);right:0;z-index:9020;flex-wrap:wrap;gap:4px;padding:6px;border-radius:12px;background:#141024;border:1px solid rgba(255,255,255,0.22);box-shadow:0 8px 22px rgba(0,0,0,0.65);width:max-content;max-width:min(300px,calc(100vw - 20px));}' +
+      '#ddThemeTray{display:none;position:static;flex-wrap:wrap;gap:4px;padding:6px;margin-top:4px;border-radius:10px;background:#141024;border:1px solid rgba(255,255,255,0.22);width:100%;box-sizing:border-box;}' +
+      '.dd-set-preview-card{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(20,15,38,0.86);border:1px solid rgba(253,224,71,0.34);font-size:11.5px;line-height:1.45;color:#e9e2ff;}' +
+      '.dd-set-preview-head{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:800;color:#fde68a;margin-bottom:4px;}' +
+      '.dd-set-tier-row{padding:2px 0;color:#d6cef2;}.dd-set-tier-row.active{color:#86efac;font-weight:700;}.dd-set-tier-row.dim{color:#8f85b0;opacity:0.8;}' +
+      '#ddPaperdollSetStrip{margin:8px 0 6px;display:flex;flex-direction:column;gap:6px;}' +
+      '#btnStageToolsMore{display:none;}' +
+      '@media (max-width:600px){.hamlet-header{padding:5px 8px !important;gap:4px !important;}.hamlet-header .brand-title,.hamlet-header h1,#txtAppTitle{font-size:14px !important;line-height:1.2 !important;}.hamlet-header .res-pill{padding:2px 7px !important;font-size:11px !important;}.hamlet-header .q-btn{min-height:32px !important;padding:4px 8px !important;font-size:11px !important;}.hamlet-footer{padding:6px 8px max(6px,env(safe-area-inset-bottom)) !important;gap:5px !important;}.party-dock{gap:4px !important;}.dock-slot{padding:4px !important;min-height:0 !important;}.recruit-card,.roster-card{padding:8px 10px !important;gap:6px !important;}.stage-topbar{padding:4px 6px !important;gap:4px !important;flex-wrap:wrap !important;}.stage-tools{gap:4px !important;flex-wrap:wrap !important;}.stage-tools .q-btn{min-height:32px !important;padding:4px 7px !important;font-size:11px !important;}#btnStageToolsMore{display:inline-flex !important;align-items:center;justify-content:center;}.stage-tools:not(.dd-tools-expanded) #btnGlossaryStage,.stage-tools:not(.dd-tools-expanded) #btnLangStage,.stage-tools:not(.dd-tools-expanded) #btnDungeonEquip{display:none !important;}}' +
       '#ddThemeTray.open{display:flex;}' +
       '.dd-theme-chip{min-width:44px;min-height:44px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,255,255,0.15);background:#221c38;color:#eee8ff;font:700 11.5px/1 system-ui,sans-serif;cursor:pointer;}' +
       '.dd-theme-chip.active{border-color:#fde047;background:#332854;color:#fde047;}' +
@@ -152,21 +158,21 @@
   }
 
   function ensureTopUtilBar() {
-    var bar = document.getElementById('ddTopUtilBar');
+    var bar = document.getElementById('ddSettingsUtilBar');
     if (bar) return bar;
-    if (!document.getElementById('ddTopUtilBarStyle')) {
+    if (!document.getElementById('ddSettingsUtilBarStyle')) {
       var st = document.createElement('style');
-      st.id = 'ddTopUtilBarStyle';
+      st.id = 'ddSettingsUtilBarStyle';
       st.textContent =
-        '#ddTopUtilBar{position:relative;z-index:8895;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px;padding:calc(4px + env(safe-area-inset-top,0px)) 10px 4px;background:rgba(15,11,26,0.92);border-bottom:1px solid rgba(167,139,250,0.22);box-sizing:border-box;width:100%;}' +
-        '@media (max-width:640px){#ddTopUtilBar{gap:5px;padding:calc(3px + env(safe-area-inset-top,0px)) 8px 3px;}}';
+        '#ddSettingsUtilBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 14px;background:rgba(15,11,26,0.88);border-bottom:1px solid rgba(167,139,250,0.25);box-sizing:border-box;width:100%;}';
       document.head.appendChild(st);
     }
     bar = document.createElement('div');
-    bar.id = 'ddTopUtilBar';
+    bar.id = 'ddSettingsUtilBar';
     bar.setAttribute('role', 'toolbar');
     bar.setAttribute('aria-label', 'Quick Tools');
-    if (document.body.firstChild) document.body.insertBefore(bar, document.body.firstChild);
+    var sBody = document.getElementById('settingsBody');
+    if (sBody && sBody.parentNode) sBody.parentNode.insertBefore(bar, sBody);
     else document.body.appendChild(bar);
     return bar;
   }
@@ -764,6 +770,141 @@
     return _selectedGuildHeroUid;
   }
 
+
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function parseSetTiers(s) {
+    if (!s) return [];
+    var raw = String(s.desc || '').trim();
+    if (!raw) return [];
+    var segs = raw.split(/[·|；;]+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    var out = [];
+    for (var i = 0; i < segs.length; i++) {
+      var m = segs[i].match(/^(\d+)\s*件[：:]?\s*(.*)$/);
+      if (m) out.push({ count: parseInt(m[1], 10), text: segs[i] });
+      else out.push({ count: i === 0 ? 2 : (i === 1 ? 4 : 6), text: segs[i] });
+    }
+    return out;
+  }
+
+  function formatSetPreviewHtml(setId, equippedCount) {
+    var db = (typeof window !== 'undefined' && window.DD_SET_BY_ID) ? window.DD_SET_BY_ID : null;
+    if (!db || !setId || setId === 'auto' || !db[setId]) return '';
+    var s = db[setId];
+    var tiers = parseSetTiers(s);
+    var cnt = typeof equippedCount === 'number' ? equippedCount : -1;
+    var maxTier = tiers.length ? tiers[tiers.length - 1].count : 2;
+    var rows = tiers.map(function (t) {
+      var cls = cnt >= 0 ? (cnt >= t.count ? 'active' : 'dim') : '';
+      var mark = cnt >= 0 ? (cnt >= t.count ? '✓ ' : '○ ') : '✦ ';
+      return '<div class="dd-set-tier-row ' + cls + '">' + mark + escHtml(t.text) + '</div>';
+    }).join('');
+    var badge = cnt >= 0 ? ('<span>' + cnt + '/' + maxTier + '</span>') : (s.regionZh ? ('<span>' + escHtml(s.regionZh) + '</span>') : '');
+    return '<div class="dd-set-preview-card" data-set-id="' + escHtml(s.id) + '">' +
+      '<div class="dd-set-preview-head"><span>🛡️ ' + escHtml(s.zh || s.id) + '</span>' + badge + '</div>' +
+      (rows || ('<div class="dd-set-tier-row">' + escHtml(s.desc || '') + '</div>')) +
+      '</div>';
+  }
+
+  function renderSetPreviewCard(setId, hostEl, equippedCount) {
+    if (!hostEl) return false;
+    var html = formatSetPreviewHtml(setId, equippedCount);
+    hostEl.innerHTML = html;
+    hostEl.style.display = html ? 'block' : 'none';
+    return !!html;
+  }
+
+  function syncBlacksmithSetPreviews() {
+    var pairs = [
+      ['bsCraftSetSelect', 'ddBsCraftSetPreview'],
+      ['bsInfuseSetSelect', 'ddBsInfuseSetPreview']
+    ];
+    for (var i = 0; i < pairs.length; i++) {
+      var sel = document.getElementById(pairs[i][0]);
+      if (!sel || !sel.parentNode) continue;
+      var box = document.getElementById(pairs[i][1]);
+      if (!box) {
+        box = document.createElement('div');
+        box.id = pairs[i][1];
+        sel.parentNode.insertBefore(box, sel.nextSibling);
+      }
+      renderSetPreviewCard(sel.value, box);
+    }
+  }
+
+  function syncPaperdollSetProgress() {
+    var eqView = document.getElementById('equipScreenView');
+    if (!eqView || eqView.classList.contains('hidden')) return;
+    var anchor = document.getElementById('pdHeroResGrid');
+    if (!anchor || !anchor.parentNode) return;
+    var strip = document.getElementById('ddPaperdollSetStrip');
+    if (!strip) {
+      strip = document.createElement('div');
+      strip.id = 'ddPaperdollSetStrip';
+      anchor.parentNode.insertBefore(strip, anchor.nextSibling);
+    }
+    var counts = {};
+    var badges = eqView.querySelectorAll('#pdLeftSlots [data-set-id], #pdRightSlots [data-set-id]');
+    for (var i = 0; i < badges.length; i++) {
+      var sid = badges[i].getAttribute('data-set-id');
+      if (sid && window.DD_SET_BY_ID && window.DD_SET_BY_ID[sid]) {
+        counts[sid] = (counts[sid] || 0) + 1;
+      }
+    }
+    var sids = Object.keys(counts);
+    if (!sids.length) { strip.innerHTML = ''; strip.style.display = 'none'; return; }
+    strip.style.display = 'flex';
+    strip.innerHTML = sids.map(function (sid) {
+      return formatSetPreviewHtml(sid, counts[sid]);
+    }).join('');
+  }
+
+  function mountStageToolsMoreButton() {
+    var tools = document.querySelector('#dungeonView .stage-tools');
+    if (!tools || document.getElementById('btnStageToolsMore')) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'btnStageToolsMore';
+    btn.className = 'q-btn q-btn-dark';
+    btn.textContent = '⋯';
+    btn.title = '更多地牢工具';
+    btn.setAttribute('aria-label', '更多地牢工具');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.onclick = function () {
+      var open = tools.classList.toggle('dd-tools-expanded');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.textContent = open ? '✕' : '⋯';
+    };
+    var retreat = document.getElementById('btnRetreatHamlet');
+    if (retreat && retreat.parentNode === tools) tools.insertBefore(btn, retreat);
+    else tools.appendChild(btn);
+  }
+
+  function syncSetPreviews() {
+    syncBlacksmithSetPreviews();
+    syncPaperdollSetProgress();
+    mountStageToolsMoreButton();
+  }
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('change', function (ev) {
+      var t = ev && ev.target;
+      if (t && (t.id === 'bsCraftSetSelect' || t.id === 'bsInfuseSetSelect')) syncBlacksmithSetPreviews();
+    }, true);
+    document.addEventListener('click', function (ev) {
+      var t = ev && ev.target && ev.target.closest ? ev.target.closest('.nav-pill, .bs-tab-btn, [data-bs-hero], [data-eq-hero], [data-pd-slot], [data-pd-unequip], .eq-equip-btns button, #btnDungeonEquip, #btnQuickLaunch') : null;
+      if (t) setTimeout(syncSetPreviews, 30);
+    }, true);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(syncSetPreviews, 80); });
+    else setTimeout(syncSetPreviews, 80);
+  }
+
   global.DDSanctuaryUX = {
     SANCTUARY_THEMES: SANCTUARY_THEMES,
     SUPPLY_PRESETS: SUPPLY_PRESETS,
@@ -780,7 +921,10 @@
     loadPartyPreset: loadPartyPreset,
     resolveValidPartyUids: resolveValidPartyUids,
     renderGuildWorkbench: renderGuildWorkbench,
-    getSelectedGuildHeroUid: getSelectedGuildHeroUid
+    getSelectedGuildHeroUid: getSelectedGuildHeroUid,
+    formatSetPreviewHtml: formatSetPreviewHtml,
+    renderSetPreviewCard: renderSetPreviewCard,
+    syncSetPreviews: syncSetPreviews
   };
 
   if (document.readyState === 'loading') {

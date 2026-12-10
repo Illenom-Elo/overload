@@ -249,7 +249,7 @@
 
   /* Stage Topbar */
   .stage-topbar {
-    position: absolute; top: 0; left: 0; right: 0; z-index: 30;
+    position: absolute; top: 0; left: 0; right: 0; z-index: 72;
     display: flex; align-items: flex-start; justify-content: space-between; gap: 6px;
     padding: 7px 10px; pointer-events: none;
   }
@@ -344,21 +344,19 @@
     0%, 100% { transform: translateY(0) scale(1, 1); }
     50% { transform: translateY(-4px) scale(0.985, 1.024); }
   }
-  .walking-fwd .unit-sprite-wrap { animation: chibiMarchFwd 0.34s cubic-bezier(0.35, 0.05, 0.25, 1) infinite !important; }
-  .walking-back .unit-sprite-wrap { animation: chibiMarchBack 0.34s cubic-bezier(0.35, 0.05, 0.25, 1) infinite !important; }
+  .walking-fwd .unit-sprite-wrap { animation: chibiMarchFwd 0.56s ease-in-out infinite !important; }
+  .walking-back .unit-sprite-wrap { animation: chibiMarchBack 0.56s ease-in-out infinite !important; }
   .walking-fwd .dd-unit:nth-child(1) .unit-sprite-wrap, .walking-back .dd-unit:nth-child(1) .unit-sprite-wrap { animation-delay: 0s !important; }
   .walking-fwd .dd-unit:nth-child(2) .unit-sprite-wrap, .walking-back .dd-unit:nth-child(2) .unit-sprite-wrap { animation-delay: 0.08s !important; }
   .walking-fwd .dd-unit:nth-child(3) .unit-sprite-wrap, .walking-back .dd-unit:nth-child(3) .unit-sprite-wrap { animation-delay: 0.16s !important; }
   .walking-fwd .dd-unit:nth-child(4) .unit-sprite-wrap, .walking-back .dd-unit:nth-child(4) .unit-sprite-wrap { animation-delay: 0.24s !important; }
   @keyframes chibiMarchFwd {
-    0%, 100% { transform: translateY(0) translateX(-2px) scale(1.07, 0.92) rotate(-3deg); }
-    45%      { transform: translateY(-16px) translateX(6px) scale(0.93, 1.08) rotate(5deg); }
-    72%      { transform: translateY(-6px) translateX(3px) scale(1.01, 0.99) rotate(2deg); }
+    0%, 100% { transform: translate(0, 0) rotate(1.5deg); }
+    50%      { transform: translate(2px, -2px) rotate(1.5deg); }
   }
   @keyframes chibiMarchBack {
-    0%, 100% { transform: scaleX(-1) translateY(0) translateX(-2px) scale(1.07, 0.92) rotate(-3deg); }
-    45%      { transform: scaleX(-1) translateY(-14px) translateX(6px) scale(0.93, 1.08) rotate(5deg); }
-    72%      { transform: scaleX(-1) translateY(-5px) translateX(3px) scale(1.01, 0.99) rotate(2deg); }
+    0%, 100% { transform: scaleX(-1) translate(0, 0) rotate(1.5deg); }
+    50%      { transform: scaleX(-1) translate(2px, -2px) rotate(1.5deg); }
   }
   .unit-sprite {
     width: auto; max-width: 100%; height: clamp(110px, 26vh, 255px);
@@ -652,8 +650,8 @@
     .stage-tools .q-btn { padding: 4px 7px; font-size: 11px; }
 
     #stageFloor { bottom: 34px; top: 52px; padding: 0 1.5%; }
-    .unit-sprite { height: clamp(78px, 18vh, 138px); }
-    .dd-unit.span-2 .unit-sprite, .dd-unit.boss-unit .unit-sprite { height: clamp(102px, 23vh, 175px); }
+    .unit-sprite { height: clamp(68px, 19vw, 108px); object-position: center bottom; }
+    .dd-unit.span-2 .unit-sprite, .dd-unit.boss-unit .unit-sprite { height: clamp(88px, 24vw, 138px); }
     .u-name-tag { font-size: 9.5px; }
     .dd-hp-bar { height: 6px; }
     .dd-unit.lunge-hero { transform: translateX(30px) scale(1.1) !important; }
@@ -963,7 +961,7 @@
   .vfx-img-burst {
     position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%);
     width: 210px; height: 210px; pointer-events: none; z-index: 60;
-    object-fit: contain; mix-blend-mode: normal;
+    object-fit: contain; mix-blend-mode: normal; -webkit-mask-image: radial-gradient(circle, #000 58%, transparent 98%); mask-image: radial-gradient(circle, #000 58%, transparent 98%);
     filter: contrast(1.12) saturate(1.16) drop-shadow(0 6px 14px rgba(0,0,0,0.82));
     animation: vfxBurstAnim calc(0.58s / var(--anim-speed, 1)) cubic-bezier(0.12, 0.92, 0.22, 1) forwards;
     will-change: transform, opacity;
@@ -1712,7 +1710,7 @@
   }
   #stageAmbientCanvas { z-index: 6; opacity: 0.92; }
   #stageVfxCanvas { z-index: 28; }
-  #stageCalloutLayer { position: absolute; inset: 0; pointer-events: none; z-index: 29; overflow: visible; }
+  #stageCalloutLayer { position: absolute; inset: 0; pointer-events: none; z-index: 29; overflow: hidden; }
 
   #torchVignetteOverlay {
     position: absolute; inset: 0; pointer-events: none; z-index: 7;
@@ -2338,6 +2336,8 @@
     width: 215px;
     height: 215px;
   }
+  @media (max-width: 900px) { .dd-unit.hero-unit .chibi4k-puppet { width: clamp(68px, 19vw, 108px); height: clamp(68px, 19vw, 108px); } .unit-statuses { bottom: calc(100% + 4px); } .hud-trait-bar { flex-wrap: wrap; white-space: normal; overflow-x: visible; } .hud-trait-chip { white-space: normal; line-height: 1.35; word-break: break-word; } }
+  @media (max-width: 640px) { .dd-unit.lunge-hero { transform: translateX(20px) scale(1.08) rotate(2deg) !important; } .dd-unit.lunge-enemy { transform: translateX(-20px) scale(1.08) rotate(-2deg) !important; } @keyframes chibi4kWalkRig { 0%, 100% { transform: translate(0, 0) rotate(1.2deg); } 50% { transform: translate(1.5px, -1.5px) rotate(1.2deg); } } @keyframes chibiMarchFwd { 0%, 100% { transform: translate(0, 0) rotate(1.2deg); } 50% { transform: translate(1.5px, -1.5px) rotate(1.2deg); } } @keyframes chibiMarchBack { 0%, 100% { transform: scaleX(-1) translate(0, 0) rotate(1.2deg); } 50% { transform: scaleX(-1) translate(1.5px, -1.5px) rotate(1.2deg); } } @keyframes ddTacticalDashFwd { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 35% { transform: translate(8px, 0) rotate(3deg); } 72% { transform: translate(5px, 0) rotate(1.5deg); } } @keyframes ddTacticalDashBack { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 35% { transform: translate(-8px, 0) rotate(-2.5deg); } 72% { transform: translate(-5px, 0) rotate(-1deg); } } @keyframes ddMoveFwd { 0% { transform: translate(-18px, 0) rotate(2.5deg); } 65% { transform: translate(2px, 0) rotate(1deg); } 100% { transform: translate(0, 0) rotate(0deg); } } @keyframes ddMoveBack { 0% { transform: translate(18px, 0) rotate(-2deg); } 65% { transform: translate(-2px, 0) rotate(-1deg); } 100% { transform: translate(0, 0) rotate(0deg); } } @keyframes ddMoveFwdEnemy { 0% { transform: translate(18px, 0) rotate(-2.5deg); } 65% { transform: translate(-2px, 0) rotate(-1deg); } 100% { transform: translate(0, 0) rotate(0deg); } } @keyframes ddMoveBackEnemy { 0% { transform: translate(-18px, 0) rotate(2deg); } 65% { transform: translate(2px, 0) rotate(1deg); } 100% { transform: translate(0, 0) rotate(0deg); } } @keyframes ddRushHero { 0%, 100% { transform: translateX(0) scale(1); } 24%, 74% { transform: translateX(22px) scale(1.08) rotate(2.5deg); } } @keyframes ddRushEnemy { 0%, 100% { transform: translateX(0) scale(1); } 24%, 74% { transform: translateX(-22px) scale(1.08) rotate(-2.5deg); } } @keyframes chibi4kRushRig { 0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); } 20% { transform: translate(-4px, 2px) rotate(-4deg); } 48% { transform: translate(10px, -6px) rotate(6deg) scale(1.05); } 72% { transform: translate(6px, 0) rotate(3deg); } } @keyframes ddRecoilHero { 0%, 100% { transform: translateX(0) rotate(0deg); } 25% { transform: translateX(-12px) rotate(-5deg); filter: brightness(1.35); } 65% { transform: translateX(-6px) rotate(-2deg); } } @keyframes ddRecoilEnemy { 0%, 100% { transform: translateX(0) rotate(0deg); } 25% { transform: translateX(12px) rotate(5deg); filter: brightness(1.35); } 65% { transform: translateX(6px) rotate(2deg); } } @keyframes ddRecoilCritHero { 0%, 100% { transform: translateX(0) rotate(0deg); } 24% { transform: translateX(-16px) rotate(-7deg); filter: brightness(1.5); } 62% { transform: translateX(-9px) rotate(-3deg); } } @keyframes ddRecoilCritEnemy { 0%, 100% { transform: translateX(0) rotate(0deg); } 24% { transform: translateX(16px) rotate(7deg); filter: brightness(1.5); } 62% { transform: translateX(9px) rotate(3deg); } } @keyframes ddCastHero { 0%, 100% { transform: translate(0, 0) scale(1); filter: none; } 28%, 74% { transform: translate(18px, -4px) scale(1.08); filter: brightness(1.18); } } @keyframes ddCastEnemy { 0%, 100% { transform: translate(0, 0) scale(1); filter: none; } 28%, 74% { transform: translate(-18px, -4px) scale(1.08); filter: brightness(1.18); } } @keyframes ddSlamHero { 0%, 100% { transform: translate(0, 0) scale(1); filter: none; } 26%, 72% { transform: translate(24px, -4px) scale(1.08) rotate(3deg); filter: contrast(1.15); } } @keyframes ddSlamEnemy { 0%, 100% { transform: translate(0, 0) scale(1); filter: none; } 26%, 72% { transform: translate(-24px, -4px) scale(1.08) rotate(-3deg); filter: contrast(1.15); } } @keyframes ddPounceEnemy { 0%, 100% { transform: translate(0, 0) scale(1); filter: none; } 30%, 72% { transform: translate(-24px, -6px) scale(1.08) rotate(-4deg); filter: contrast(1.15); } } @keyframes ddBossUltEnemy { 0%, 100% { transform: translate(0, 0) scale(1); filter: none; } 28%, 76% { transform: translate(-24px, -6px) scale(1.10) rotate(-3deg); filter: brightness(1.22); } } }
   .chibi4k-shadow {
     position: absolute;
     left: 50%;
@@ -2431,64 +2431,29 @@
     50%      { transform: scaleY(1.018) translateY(-1px); }
   }
 
-  /* Darkest Dungeon Mod-Style Corridor Walk: Rock-Steady Upright Body, Crisp Feet-Only Alternating Step */
-  .walking-back .dd-unit.hero-unit .chibi4k-puppet {
-    transform: scaleX(-1);
+  /* Grounded Darkest Dungeon Corridor March + Horizontal Combat Tactical Dash (Y=0, Zero Bounce/Squash) */
+  .walking-back .dd-unit.hero-unit .chibi4k-puppet { transform: scaleX(-1); }
+  .walking-fwd .chibi4k-rig, .walking-back .chibi4k-rig {
+    transform-origin: center bottom; animation: chibi4kWalkRig 0.56s ease-in-out infinite !important;
   }
-  .walking-fwd .chibi4k-rig,
-  .walking-back .chibi4k-rig {
-    transform-origin: center bottom;
-    animation: chibi4kWalkRig 0.42s ease-in-out infinite !important;
+  .walking-fwd .chibi4k-shadow, .walking-back .chibi4k-shadow {
+    animation: chibi4kWalkShadow 0.56s ease-in-out infinite !important;
   }
-  .walking-fwd .chibi4k-shadow,
-  .walking-back .chibi4k-shadow {
-    animation: chibi4kWalkShadow 0.42s ease-in-out infinite !important;
+  .dd-unit.hero-unit.act-move-fwd .chibi4k-rig {
+    transform-origin: center bottom; animation: ddTacticalDashFwd calc(0.42s / var(--anim-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
   }
-  .walking-fwd .chibi4k-upper, .walking-back .chibi4k-upper,
-  .walking-fwd .chibi4k-leg-l, .walking-back .chibi4k-leg-l,
-  .walking-fwd .chibi4k-leg-r, .walking-back .chibi4k-leg-r,
-  .dd-unit.hero-unit.act-move-fwd .chibi4k-leg-l, .dd-unit.hero-unit.act-move-back .chibi4k-leg-l,
-  .dd-unit.hero-unit.act-move-fwd .chibi4k-leg-r, .dd-unit.hero-unit.act-move-back .chibi4k-leg-r {
-    animation: none !important; transform: none !important;
-  }
-  .walking-fwd .dd-unit:nth-child(2) .chibi4k-rig, .walking-fwd .dd-unit:nth-child(2) .chibi4k-shadow { animation-delay: 0.09s !important; }
-  .walking-fwd .dd-unit:nth-child(3) .chibi4k-rig, .walking-fwd .dd-unit:nth-child(3) .chibi4k-shadow { animation-delay: 0.18s !important; }
-  .walking-fwd .dd-unit:nth-child(4) .chibi4k-rig, .walking-fwd .dd-unit:nth-child(4) .chibi4k-shadow { animation-delay: 0.27s !important; }
-
-  @keyframes chibi4kWalkRig {
-    0%, 100% { transform: translateY(0) rotate(0deg) scale(1.03, 0.96); }
-    25%      { transform: translateY(-5px) rotate(-2.2deg) scale(0.98, 1.03); }
-    50%      { transform: translateY(0) rotate(0deg) scale(1.03, 0.96); }
-    75%      { transform: translateY(-5px) rotate(2.2deg) scale(0.98, 1.03); }
-  }
-  @keyframes chibi4kWalkShadow {
-    0%, 50%, 100% { transform: translateX(-50%) scaleX(1.06); opacity: 0.62; }
-    25%, 75%      { transform: translateX(-50%) scaleX(0.84); opacity: 0.42; }
-  }
-
-  /* Combat Tactical Move (Whole-Body Q-Chibi Hop, Zero Leg Split) */
-  .dd-unit.hero-unit.act-move-fwd .chibi4k-rig,
   .dd-unit.hero-unit.act-move-back .chibi4k-rig {
-    transform-origin: center bottom;
-    animation: chibi4kWalkRig calc(0.28s / var(--anim-speed, 1)) ease-in-out 2 !important;
+    transform-origin: center bottom; animation: ddTacticalDashBack calc(0.42s / var(--anim-speed, 1)) cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
   }
-  .dd-unit.hero-unit.act-move-fwd .chibi4k-shadow,
-  .dd-unit.hero-unit.act-move-back .chibi4k-shadow {
-    animation: chibi4kWalkShadow calc(0.28s / var(--anim-speed, 1)) ease-in-out 2 !important;
-  }
+  @keyframes chibi4kWalkRig { 0%, 100% { transform: translate(0, 0) rotate(1.5deg); } 50% { transform: translate(2px, -2px) rotate(1.5deg); } }
+  @keyframes chibi4kWalkShadow { 0%, 100% { transform: translateX(-50%) scaleX(0.98); opacity: 0.68; } 50% { transform: translateX(-50%) scaleX(1.02); opacity: 0.64; } }
+  @keyframes ddTacticalDashFwd { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 35% { transform: translate(14px, 0) rotate(3.5deg); } 72% { transform: translate(8px, 0) rotate(1.5deg); } }
+  @keyframes ddTacticalDashBack { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 35% { transform: translate(-14px, 0) rotate(-3deg); } 72% { transform: translate(-8px, 0) rotate(-1.5deg); } }
 
   /* Combat Melee Rush / Leap-Slash on Real 4K Q-Chibi */
   .dd-unit.hero-unit.act-rush-hero .chibi4k-rig,
   .pd-demo-rush .chibi4k-rig {
     animation: chibi4kRushRig calc(0.62s / var(--anim-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
-  }
-  .dd-unit.hero-unit.act-rush-hero .chibi4k-leg-l,
-  .pd-demo-rush .chibi4k-leg-l {
-    animation: chibi4kLeapLegL calc(0.62s / var(--anim-speed, 1)) ease-out forwards !important;
-  }
-  .dd-unit.hero-unit.act-rush-hero .chibi4k-leg-r,
-  .pd-demo-rush .chibi4k-leg-r {
-    animation: chibi4kLeapLegR calc(0.62s / var(--anim-speed, 1)) ease-out forwards !important;
   }
   .dd-unit.hero-unit.act-rush-hero .chibi4k-shadow,
   .pd-demo-rush .chibi4k-shadow {
@@ -2504,16 +2469,6 @@
     46%  { transform: translate(20px, -22px) rotate(11deg) scaleX(0.95) scaleY(1.08); filter: drop-shadow(0 0 12px var(--hero-glow, #fde047)); }
     64%  { transform: translate(12px, 2px) rotate(6deg) scaleX(1.03) scaleY(0.96); }
     100% { transform: translate(0, 0) rotate(0deg) scale(1); }
-  }
-  @keyframes chibi4kLeapLegL {
-    0%, 100% { transform: rotate(0deg); }
-    45%      { transform: rotate(-28deg) translate(-4px, -5px); }
-    68%      { transform: rotate(12deg); }
-  }
-  @keyframes chibi4kLeapLegR {
-    0%, 100% { transform: rotate(0deg); }
-    45%      { transform: rotate(28deg) translate(4px, -3px); }
-    68%      { transform: rotate(-12deg); }
   }
   @keyframes chibi4kLeapShadow {
     0%, 100% { transform: translateX(-50%) scale(1); opacity: 1; }
@@ -3082,10 +3037,8 @@
     animation: chibi4kRushRig calc(0.62s / var(--anim-speed, 1)) cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
   }
   .dd-unit.hero-unit.act-slam-hero .chibi4k-leg-l {
-    animation: chibi4kLeapLegL calc(0.62s / var(--anim-speed, 1)) ease-out forwards !important;
   }
   .dd-unit.hero-unit.act-slam-hero .chibi4k-leg-r {
-    animation: chibi4kLeapLegR calc(0.62s / var(--anim-speed, 1)) ease-out forwards !important;
   }
   .dd-unit.hero-unit.act-slam-hero .chibi4k-shadow {
     animation: chibi4kLeapShadow calc(0.62s / var(--anim-speed, 1)) ease-out forwards !important;
@@ -3567,7 +3520,7 @@
 <script src="dd_rpg/dd_dd_systems.js"></script>
 <script src="dd_rpg/dd_monsters_db.js"></script>
 <script src="dd_rpg/dd_combat_engine.js?v=20261210_b6r1"></script>
-<script src="dd_rpg/dd_event_bus.js?v=20261210_arch1"></script><script src="dd_rpg/dd_chibi_svg.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_feedback_reporter.js?v=20261210_p0r1" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=20261210_p0r1" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=20261210_p0r1" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=20261210_p0r2" defer></script><script src="dd_rpg/dd_save_guard.js?v=20261210_p0r1"></script><script src="dd_rpg/dd_audio_sfx.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=20261210_p0mt1"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=20261210_b5r1" defer></script>
+<script src="dd_rpg/dd_event_bus.js?v=20261210_arch1"></script><script src="dd_rpg/dd_chibi_svg.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_feedback_reporter.js?v=20261210_p0s1" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=20261210_p0s1" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=20261210_p2s1" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=20261210_p2s1" defer></script><script src="dd_rpg/dd_save_guard.js?v=20261210_p0r1"></script><script src="dd_rpg/dd_audio_sfx.js?v=20261210_arch1" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=20261210_p0mt1"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=20261210_b5r1" defer></script>
 <script>
 (function () {
   const SAVE_KEY = 'overload_dd_rpg_save_v1';
@@ -4978,7 +4931,7 @@
           <div class="pd-slot-info">
             <div class="pd-slot-label">${sl.zh}</div>
             <div class="pd-slot-name">${it ? escapeHtml(it.name) : '（空槽位）'}</div>
-            <div class="pd-slot-sub">${it ? (it.isCrafted ? `${it.isClassRelic ? '<span class="eq-class-relic-badge">👑圣物</span>' : '<span class="eq-crafted-badge">Q版镇锻</span>'} ${traitTag}${it.setZh || ''}` : `<span class="eq-drop-badge">怪物掉落</span> 无套装`) : (sid === 'acc_c' && typeof DD_CLASS_RELIC_BY_HERO !== 'undefined' && DD_CLASS_RELIC_BY_HERO[hero.id] ? `👑 ${DD_CLASS_RELIC_BY_HERO[hero.id].zh}圣物位` : sl.hint)}</div>
+            <div class="pd-slot-sub">${it ? (it.isCrafted ? `${it.isClassRelic ? `<span class="eq-class-relic-badge" data-set-id="${it.setId || ''}">👑圣物</span>` : `<span class="eq-crafted-badge" data-set-id="${it.setId || ''}">Q版镇锻</span>`} ${traitTag}${it.setZh || ''}` : `<span class="eq-drop-badge">怪物掉落</span> 无套装`) : (sid === 'acc_c' && typeof DD_CLASS_RELIC_BY_HERO !== 'undefined' && DD_CLASS_RELIC_BY_HERO[hero.id] ? `👑 ${DD_CLASS_RELIC_BY_HERO[hero.id].zh}圣物位` : sl.hint)}</div>
           </div>
           ${it ? `<button class="pd-unequip" data-pd-unequip="${sid}" title="卸下">✕</button>` : ''}
           ${(it && it.isCrafted && enh > 0) ? `<span class="pd-slot-enh">+${enh}</span>` : ''}${typeof renderLowDurabilityBadge === 'function' ? renderLowDurabilityBadge(it) : ''}
@@ -5202,13 +5155,13 @@
               <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px;">
                 <span class="eq-part-tag">${it.slotZh}·${it.subTypeZh || ''}</span>
                 <span class="tag t-${it.rarity}">${it.rarityZh}</span>
-                ${it.isClassRelic ? `<span class="eq-class-relic-badge">👑 ${it.heroRestrictZh}专属${(it.enhanceLv || 0) > 0 ? ' +' + it.enhanceLv : ''}</span>` : (it.isCrafted ? `<span class="eq-crafted-badge">Q版镇锻${(it.enhanceLv || 0) > 0 ? ' +' + it.enhanceLv : ''}·套装</span>` : '<span class="eq-drop-badge">怪物掉落·强化素材</span>')}
+                ${it.isClassRelic ? `<span class="eq-class-relic-badge" data-set-id="${it.setId || ''}">👑 ${it.heroRestrictZh}专属${(it.enhanceLv || 0) > 0 ? ' +' + it.enhanceLv : ''}</span>` : (it.isCrafted ? `<span class="eq-crafted-badge" data-set-id="${it.setId || ''}">Q版镇锻${(it.enhanceLv || 0) > 0 ? ' +' + it.enhanceLv : ''}·套装</span>` : '<span class="eq-drop-badge">怪物掉落·强化素材</span>')}
               </div>
               <div style="font-size:10px;color:#b6add4;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.isCrafted ? `${it.setZh || ''} · ${it.regionZh}` : `无套装 · ${it.regionZh}`}</div>
             </div>
           </div>
           <div style="font-size:11px;color:#ffe599;font-weight:700;line-height:1.35;">${formatStatsZh(getEffectiveItemStats(it, hero.enhanceMap))}${(it.isCrafted && (it.enhanceLv || 0) >= 3) ? ` <span class="eq-ms-badge">+${it.enhanceLv}里程碑</span>` : ''}</div>
-          ${it.infusedSetZh ? `<div style="margin-top:2px;"><span class="eq-infuse-badge">🔮 秘法注魂·${escapeHtml(it.infusedSetZh)}</span></div>` : ''}
+          ${it.infusedSetZh ? `<div style="margin-top:2px;"><span class="eq-infuse-badge" data-set-id="${it.infusedSetId || ''}">🔮 秘法注魂·${escapeHtml(it.infusedSetZh)}</span></div>` : ''}
           ${it.implicitZh ? `<div class="eq-implicit-line"><b>👑 固有·${escapeHtml(it.implicitZh)}</b>：${escapeHtml(it.implicitDesc || '')}</div>` : ''}
           ${it.corruptionZh ? `<div class="eq-corrupt-line"><b>☠️ 腐化·${escapeHtml(it.corruptionZh)}</b>：${escapeHtml(it.corruptionDesc || '')}</div>` : ''}
           ${it.traitZh ? `<div style="font-size:10.5px;color:#67e8f9;background:rgba(22,78,99,0.45);border:1px solid rgba(34,211,238,0.45);border-radius:6px;padding:3px 6px;line-height:1.35;"><b>✦ ${escapeHtml(it.traitZh)}</b>：${escapeHtml(it.traitDesc || '')}</div>` : ''}
@@ -7280,11 +7233,16 @@
     img.className = 'vfx-img-burst' + cls;
     img.src = resolveVfxPath(vfxName);
     if (useLayer) {
-      const cx = Math.round(uRect.left - vRect.left + uRect.width * 0.5);
-      const cy = Math.round(uRect.top - vRect.top + uRect.height * 0.44);
-      const unitBasis = Math.min(Math.max(uRect.height * 0.96, 76), 196);
+      const spEl = el.querySelector('.chibi4k-puppet, .unit-sprite') || el;
+      const sRect = (spEl && spEl.getBoundingClientRect && spEl.getBoundingClientRect().height > 0) ? spEl.getBoundingClientRect() : uRect;
+      const cx = Math.round(sRect.left - vRect.left + sRect.width * 0.5);
+      const unitBasis = Math.min(Math.max(sRect.height * 0.96, 68), 196);
       const scaleMult = isBig ? 1.28 : (isCritOv ? 1.22 : (isStatus ? 0.76 : 1.0));
-      const sz = Math.round(Math.min(vRect.width * 0.30, vRect.height * 0.42, unitBasis * scaleMult));
+      const mobCap = vRect.width <= 600 ? Math.min(vRect.width * ((isBig || isCritOv) ? 0.30 : 0.25), (isBig || isCritOv) ? 128 : 108) : vRect.width * 0.30;
+      const sz = Math.round(Math.max(48, Math.min(mobCap, vRect.height * 0.42, unitBasis * scaleMult)));
+      const tbEl = document.querySelector('#stageViewport .stage-topbar');
+      const tbH = tbEl ? tbEl.getBoundingClientRect().height : 56;
+      const cy = Math.round(Math.max(tbH + sz * 0.45, sRect.bottom - vRect.top - sRect.height * 0.48));
       img.style.left = `${cx}px`;
       img.style.top = `${cy}px`;
       img.style.width = `${sz}px`;
