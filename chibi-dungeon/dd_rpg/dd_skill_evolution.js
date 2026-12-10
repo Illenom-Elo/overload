@@ -180,9 +180,9 @@
       tradeoffMods: {},
     },
     dot_catalyst: {
-      loopZh: '【灾厄链爆】目标每有1种持续伤害受击+12%(最高+48%)；引爆异常自疗10%并减压-4',
+      loopZh: '【灾厄链爆】异常与持续状态层数+1；目标每有1种持续伤害受击+12%(最高+48%)；引爆异常自疗10%并减压-4',
       tradeoffZh: '代价：基础直伤-8%（逼迫叠层引爆）',
-      tradeoffMods: {},
+      tradeoffMods: { effectStackBonus: 1 },
     },
     guardian_riposte: {
       loopZh: '【逆鳞反震】每10%护甲转化为+4%技能伤；反击自疗8%、获+8%护甲并破甲攻击者',
@@ -190,9 +190,9 @@
       tradeoffMods: { spd: -1 },
     },
     medic_sanctuary: {
-      loopZh: '【圣泉溢流】治疗同时为目标叠加1层格挡盾并净化1个异常，过量治疗转为减压',
+      loopZh: '【圣泉溢流】持续治疗与增益回合+1；治疗同时叠加1层格挡盾并净化1个异常，过量治疗转为减压',
       tradeoffZh: '代价：输出技基础伤害-10%',
-      tradeoffMods: {},
+      tradeoffMods: { effectDurBonus: 1 },
     },
     assassin_shadow: {
       loopZh: '【影袭收割】隐匿或目标≥85%血时暴击+25%/暴伤+30%；击杀立刻重入隐匿',
@@ -200,9 +200,9 @@
       tradeoffMods: { maxHpPct: -8 },
     },
     tempo_commander: {
-      loopZh: '【疾风号令】首回合速度+4/暴击+12%；每2次出手为最高压队友减压-5并提速+2',
+      loopZh: '【疾风号令】加速与护佑回合+1；首回合速度+4/暴击+12%；每2次出手为最高压队友减压-5并提速+2',
       tradeoffZh: '代价：单次基础伤害-6%',
-      tradeoffMods: {},
+      tradeoffMods: { effectDurBonus: 1 },
     },
     vamp_drain: {
       loopZh: '【血契狂涌】每损10%血增伤+6%/吸血+3%；击杀流血目标回血18%并减压-6',
@@ -215,9 +215,9 @@
       tradeoffMods: {},
     },
     control_disrupt: {
-      loopZh: '【失衡处决】位移或驱散敌人增益时，立刻造成12%当前生命真伤并附加2回合缓速',
+      loopZh: '【失衡处决】位移或驱散敌人增益时，立刻造成12%当前生命真伤并附加2回合缓速；控场与减益回合+1',
       tradeoffZh: '代价：纯木桩伤害-6%',
-      tradeoffMods: {},
+      tradeoffMods: { effectDurBonus: 1 },
     },
     thorns_bulwark: {
       loopZh: '【荆棘壁垒】施放防/辅技叠1层格挡与2回合荆棘；受击反伤威力+35%并自提+4%护甲',

@@ -886,10 +886,326 @@
     else tools.appendChild(btn);
   }
 
+
+  /* ==================== C9-RX: 48 Elemental Reactions Codex & Multi-Element Rules Card ==================== */
+  var _rxCodexState = { tab: 'glossary', tier: 'all', anchor: 'all', elements: [], query: '' };
+
+  var RX_ELEM_EN = {
+    burn: 'Burn',
+    shock: 'Shock',
+    freeze: 'Freeze',
+    sunder: 'Sunder',
+    poison: 'Poison',
+    bleed: 'Bleed',
+    void: 'Void',
+    curse: 'Curse'
+  };
+
+  function _escRx(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function injectRxCodexStyles() {
+    if (typeof document === 'undefined' || document.getElementById('ddRxCodexStyles')) return;
+    var st = document.createElement('style');
+    st.id = 'ddRxCodexStyles';
+    st.textContent = [
+      '.dd-glossary-tabs{display:flex;gap:8px;padding:8px 14px 0;border-bottom:1px solid rgba(198,162,92,0.22);background:rgba(16,13,18,0.85);flex-wrap:wrap;}',
+      '.dd-glossary-tab{border:1px solid rgba(198,162,92,0.34);border-bottom:none;border-radius:8px 8px 0 0;background:rgba(30,24,34,0.88);color:#c7b99e;padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;transition:background .15s,color .15s;}',
+      '.dd-glossary-tab.active{background:linear-gradient(180deg,rgba(198,162,92,0.26),rgba(42,32,22,0.94));color:#fff2cc;border-color:#e5b963;}',
+      '.dd-rx-panel{padding:12px 14px 16px;overflow-y:auto;max-height:72vh;display:none;flex-direction:column;gap:10px;}',
+      '.dd-rx-panel.active{display:flex;}',
+      '.dd-rx-rules-card{border:1px solid rgba(229,185,99,0.42);border-radius:10px;background:linear-gradient(135deg,rgba(36,27,40,0.94),rgba(20,16,24,0.96));padding:10px 12px;color:#eee3cf;font-size:12px;line-height:1.55;}',
+      '.dd-rx-rules-title{font-size:13px;font-weight:800;color:#f6d483;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}',
+      '.dd-rx-rules-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px 12px;}',
+      '.dd-rx-rule-item{background:rgba(0,0,0,0.26);border-left:3px solid #e5b963;padding:5px 8px;border-radius:4px;}',
+      '.dd-rx-filter-bar{display:flex;flex-direction:column;gap:8px;padding:8px 10px;border-radius:8px;background:rgba(18,15,22,0.84);border:1px solid rgba(255,255,255,0.09);}',
+      '.dd-rx-tier-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}',
+      '.dd-rx-tier-group{display:flex;gap:6px;flex-wrap:wrap;}',
+      '.dd-rx-elem-row{display:flex;gap:6px;flex-wrap:wrap;}',
+      '.dd-rx-pill{border:1px solid rgba(255,255,255,0.16);border-radius:999px;background:rgba(32,28,40,0.9);color:#d7ccb8;padding:4px 9px;font-size:11.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px;}',
+      '.dd-rx-pill.active{border-color:#f6d483;background:rgba(229,185,99,0.24);color:#fff7dc;}',
+      '.dd-rx-count{font-size:12px;font-weight:800;color:#f6d483;}',
+      '.dd-rx-grid{display:grid;grid-template-columns:1fr;gap:8px;}',
+      '@media(min-width:680px){.dd-rx-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}',
+      '.dd-rx-card{border:1px solid rgba(255,255,255,0.12);border-left:4px solid var(--rx-col,#f59e0b);border-radius:8px;background:rgba(24,20,30,0.92);padding:8px 10px;display:flex;flex-direction:column;gap:5px;}',
+      '.dd-rx-card-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;}',
+      '.dd-rx-name{font-size:13px;font-weight:800;color:#fff6df;}',
+      '.dd-rx-tier-badge{font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:999px;background:rgba(255,255,255,0.1);color:#fde68a;}',
+      '.dd-rx-tier-badge.triple{background:rgba(168,85,247,0.28);color:#f3d5ff;border:1px solid rgba(192,132,252,0.45);}',
+      '.dd-rx-formula{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11px;}',
+      '.dd-rx-echip{padding:2px 6px;border-radius:5px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);color:#f4ead5;font-weight:700;}',
+      '.dd-rx-desc{font-size:11.5px;color:#cfc4b2;line-height:1.45;}',
+      '.dd-rx-meta{font-size:10.5px;color:#9ea3b8;display:flex;gap:8px;flex-wrap:wrap;}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function filterReactions(opts) {
+    var list = (global && Array.isArray(global.DD_REACTIONS)) ? global.DD_REACTIONS : [];
+    var o = opts || {};
+    var tier = o.tier || 'all';
+    var elems = Array.isArray(o.elements) ? o.elements.filter(Boolean) : [];
+    var q = String(o.query || '').trim().toLowerCase();
+    var elemMap = (global && global.DD_ELEMENTS) || {};
+    return list.filter(function (rx) {
+      if (!rx || !Array.isArray(rx.req)) return false;
+      if (o.anchor && o.anchor !== 'all' && rx.anchor !== o.anchor) return false;
+      if (tier === 'dual' && rx.req.length !== 2) return false;
+      if (tier === 'triple' && rx.req.length !== 3) return false;
+      for (var i = 0; i < elems.length; i++) {
+        if (rx.req.indexOf(elems[i]) === -1) return false;
+      }
+      if (q) {
+        var hay = (rx.name || '') + ' ' + (rx.desc || '') + ' ' + (rx.id || '') + ' ' + rx.req.map(function (k) {
+          var meta = elemMap[k];
+          return k + ' ' + (meta ? meta.name : '') + ' ' + (RX_ELEM_EN[k] || '');
+        }).join(' ');
+        if (hay.toLowerCase().indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderReactionCodexHtml(state) {
+    var st = state || _rxCodexState;
+    var en = isEnglish();
+    var allRx = (global && Array.isArray(global.DD_REACTIONS)) ? global.DD_REACTIONS : [];
+    var elemMap = (global && global.DD_ELEMENTS) || {};
+    var elemKeys = Object.keys(elemMap);
+    var filtered = filterReactions(st);
+    var dualCount = allRx.filter(function (r) { return r && r.req && r.req.length === 2; }).length;
+    var tripleCount = allRx.filter(function (r) { return r && r.req && r.req.length === 3; }).length;
+
+    var rulesHtml = '<div class="dd-rx-rules-card">' +
+      '<div class="dd-rx-rules-title">' +
+        '<span>' + (en ? '⚗️ Multi-Element Reaction Rules (8 Elements · 48 Combos)' : '⚗️ 多元素反应核心规则（8 元素 · 48 种反应）') + '</span>' +
+        '<span style="font-size:11px;color:#cbd5e1;">' + (en ? (dualCount + ' Dual + ' + tripleCount + ' Triple') : (dualCount + ' 双元素 + ' + tripleCount + ' 三元素终极')) + '</span>' +
+      '</div>' +
+      '<div class="dd-rx-rules-grid">' +
+        '<div class="dd-rx-rule-item">' + (en
+          ? '<strong>1. Strict Attachment Order (8×6=48):</strong> First element is the Anchor (3 Dual + 3 Triple per anchor). Single-hit order: Skill Effects → Skill Element → Gear On-Hit.'
+          : '<strong>1. 严格先手顺序（8先手×6=48）：</strong>首个附着元素为先手锚点（各含3双+3三元素）；单次命中顺序：技能效果→技能元素→装备附魔。') + '</div>' +
+        '<div class="dd-rx-rule-item">' + (en
+          ? '<strong>2. Non-DoT Diminishing Stacks (Cap 8 / 10T):</strong> Stack 1=100%, Stacks 2–4=+50%/st, Stacks 5–8=+25%/st (Sunder PROT-10%, Freeze SPD-2/6st Stun, Shock DODGE-8, Void Res-10%, Curse DMG-8%).'
+          : '<strong>2. 非DoT递减叠层（上限8层/10回合）：</strong>1层100%｜2–4层每层+50%｜5–8层每层+25%（破甲甲-10%、冻结速-2/6层眩晕、感电闪-8、虚空全抗-10%、衰变伤-8%）。') + '</div>' +
+        '<div class="dd-rx-rule-item">' + (en
+          ? '<strong>3. Fixed 4/5 Consumption (4→0, 5→1):</strong> Always keep floor(val/5) for both stacks & duration. Consumed DoT adds 50% remaining dmg; consumed non-DoT scales up to +72%.'
+          : '<strong>3. 固定4/5消耗（4→0、5→1）：</strong>层数与回合均固定保留 floor(值/5)；消耗DoT转化50%残余伤害，消耗非DoT层数/回合最高增幅+72%。') + '</div>' +
+      '</div>' +
+    '</div>';
+
+    var tierBtns = [
+      { id: 'all', label: en ? ('All (' + allRx.length + ')') : ('全部 (' + allRx.length + ')') },
+      { id: 'dual', label: en ? ('Dual 2-Elem (' + dualCount + ')') : ('双元素 (' + dualCount + ')') },
+      { id: 'triple', label: en ? ('Triple Ultimate (' + tripleCount + ')') : ('三元素终极 (' + tripleCount + ')') }
+    ].map(function (t) {
+      return '<button type="button" class="dd-rx-pill' + (st.tier === t.id ? ' active' : '') + '" data-rx-tier="' + t.id + '">' + _escRx(t.label) + '</button>';
+    }).join('');
+
+    var curAnchor = st.anchor || 'all';
+    var elemBtns = '<button type="button" class="dd-rx-pill' + (curAnchor === 'all' ? ' active' : '') + '" data-rx-anchor="all">' + (en ? 'All Anchors (8)' : '全部先手 (8)') + '</button>' + elemKeys.map(function (k) {
+      var m = elemMap[k] || {};
+      var active = curAnchor === k;
+      var lbl = (m.icon || '') + (en ? ((RX_ELEM_EN[k] || k) + ' Anchor') : ((m.zh || m.name || k) + '先手'));
+      return '<button type="button" class="dd-rx-pill' + (active ? ' active' : '') + '" data-rx-anchor="' + _escRx(k) + '" style="border-color:' + _escRx(active ? '#f6d483' : (m.color || 'rgba(255,255,255,0.2)')) + ';">' + _escRx(lbl) + '</button>';
+    }).join('');
+
+    var clearBtn = (st.tier !== 'all' || (st.elements && st.elements.length))
+      ? '<button type="button" class="dd-rx-pill" data-rx-reset="1">' + (en ? 'Reset' : '重置筛选') + '</button>'
+      : '';
+
+    var filterHtml = '<div class="dd-rx-filter-bar">' +
+      '<div class="dd-rx-tier-row">' +
+        '<div class="dd-rx-tier-group">' + tierBtns + clearBtn + '</div>' +
+        '<span class="dd-rx-count">' + (en ? ('Showing ' + filtered.length + ' / ' + allRx.length) : ('当前显示 ' + filtered.length + ' / ' + allRx.length)) + '</span>' +
+      '</div>' +
+      '<div class="dd-rx-elem-row">' + elemBtns + '</div>' +
+    '</div>';
+
+    var cardsHtml = filtered.length ? filtered.map(function (rx) {
+      var isTriple = rx.req.length === 3;
+      var formula = rx.req.map(function (k) {
+        var m = elemMap[k] || {};
+        var lbl = (m.icon || '') + (en ? (RX_ELEM_EN[k] || k) : (m.zh || m.name || k));
+        return '<span class="dd-rx-echip" style="border-color:' + _escRx(m.color || 'rgba(255,255,255,0.2)') + ';">' + _escRx(lbl) + '</span>';
+      }).join('<span style="color:#94a3b8;font-weight:800;">+</span>');
+      var multStr = Number(rx.mult || 1).toFixed(2) + '×';
+      var tierLabel = isTriple ? (en ? ('Triple ' + multStr) : ('三元素 ' + multStr)) : (en ? ('Dual ' + multStr) : ('双元素 ' + multStr));
+      var addMeta = rx.addSt ? ((elemMap[rx.addSt] ? ((elemMap[rx.addSt].icon || '') + (en ? (RX_ELEM_EN[rx.addSt] || rx.addSt) : elemMap[rx.addSt].name)) : rx.addSt) + ' ×' + (rx.addN || 1)) : '';
+      var metaParts = [];
+      if (rx.rad && rx.rad > 0) metaParts.push((en ? 'AoE R' : '溅射半径 ') + rx.rad);
+      if (addMeta) metaParts.push((en ? 'Inflicts: ' : '附加: ') + addMeta);
+      return '<div class="dd-rx-card" style="--rx-col:' + _escRx(rx.color || '#f59e0b') + ';">' +
+        '<div class="dd-rx-card-head">' +
+          '<span class="dd-rx-name">' + _escRx(rx.name) + '</span>' +
+          '<span class="dd-rx-tier-badge' + (isTriple ? ' triple' : '') + '">' + _escRx(tierLabel) + '</span>' +
+        '</div>' +
+        '<div class="dd-rx-formula">' + formula + '</div>' +
+        '<div class="dd-rx-desc">' + _escRx(rx.desc || '') + '</div>' +
+        (metaParts.length ? '<div class="dd-rx-meta">' + metaParts.map(function (p) { return '<span>• ' + _escRx(p) + '</span>'; }).join('') + '</div>' : '') +
+      '</div>';
+    }).join('') : '<div style="padding:18px;text-align:center;color:#94a3b8;font-size:12.5px;">' + (en ? 'No matching reactions for selected elements (max 3 elements).' : '当前元素组合无对应反应（最多同时选择 3 种元素）。') + '</div>';
+
+    return rulesHtml + filterHtml + '<div class="dd-rx-grid">' + cardsHtml + '</div>';
+  }
+
+  function mountReactionCodex(defaultTab) {
+    if (typeof document === 'undefined') return false;
+    injectRxCodexStyles();
+    var modal = document.getElementById('glossaryModal');
+    var body = document.getElementById('glossaryBody');
+    if (!modal || !body || !body.parentNode) return false;
+    var sheet = body.parentNode;
+    var tabs = document.getElementById('ddGlossaryTabs');
+    var panel = document.getElementById('ddRxCodexPanel');
+    var en = isEnglish();
+    if (!tabs) {
+      tabs = document.createElement('div');
+      tabs.id = 'ddGlossaryTabs';
+      tabs.className = 'dd-glossary-tabs';
+      sheet.insertBefore(tabs, body);
+      tabs.addEventListener('click', function (ev) {
+        var btn = ev && ev.target && ev.target.closest ? ev.target.closest('[data-glossary-tab]') : null;
+        if (!btn) return;
+        _rxCodexState.tab = btn.getAttribute('data-glossary-tab') || 'glossary';
+        mountReactionCodex(_rxCodexState.tab);
+      });
+    }
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'ddRxCodexPanel';
+      panel.className = 'dd-rx-panel';
+      sheet.appendChild(panel);
+      panel.addEventListener('click', function (ev) {
+        var t = ev && ev.target && ev.target.closest ? ev.target.closest('[data-rx-tier],[data-rx-anchor],[data-rx-elem],[data-rx-reset]') : null;
+        if (!t) return;
+        if (t.hasAttribute('data-rx-reset')) {
+          _rxCodexState.tier = 'all';
+          _rxCodexState.anchor = 'all';
+          _rxCodexState.elements = [];
+        } else if (t.hasAttribute('data-rx-anchor')) {
+          _rxCodexState.anchor = t.getAttribute('data-rx-anchor') || 'all';
+        } else if (t.hasAttribute('data-rx-tier')) {
+          _rxCodexState.tier = t.getAttribute('data-rx-tier') || 'all';
+        } else if (t.hasAttribute('data-rx-elem')) {
+          var ek = t.getAttribute('data-rx-elem');
+          var idx = _rxCodexState.elements.indexOf(ek);
+          if (idx !== -1) _rxCodexState.elements.splice(idx, 1);
+          else {
+            if (_rxCodexState.elements.length >= 3) _rxCodexState.elements.shift();
+            _rxCodexState.elements.push(ek);
+          }
+        }
+        panel.innerHTML = renderReactionCodexHtml(_rxCodexState);
+      });
+    }
+    if (defaultTab === 'glossary' || defaultTab === 'reactions') _rxCodexState.tab = defaultTab;
+    var isRx = _rxCodexState.tab === 'reactions';
+    tabs.innerHTML =
+      '<button type="button" class="dd-glossary-tab' + (!isRx ? ' active' : '') + '" data-glossary-tab="glossary">' + (en ? '📖 Combat Glossary' : '📖 基础术语说明') + '</button>' +
+      '<button type="button" class="dd-glossary-tab' + (isRx ? ' active' : '') + '" data-glossary-tab="reactions">' + (en ? '⚗️ 48 Elemental Reactions' : '⚗️ 48 元素反应图鉴') + '</button>';
+    body.style.display = isRx ? 'none' : '';
+    if (isRx) {
+      panel.classList.add('active');
+      panel.innerHTML = renderReactionCodexHtml(_rxCodexState);
+    } else {
+      panel.classList.remove('active');
+    }
+    return true;
+  }
+
+
+  /* ==================== C9-1: Expedition Pre-Flight Readiness Strip ==================== */
+  function computeExpeditionReadiness(gameState) {
+    var g = gameState || (global && global.G) || null;
+    var roster = (g && Array.isArray(g.roster)) ? g.roster : [];
+    var partyUids = (g && Array.isArray(g.party)) ? g.party : [];
+    var active = [];
+    for (var i = 0; i < partyUids.length; i++) {
+      for (var j = 0; j < roster.length; j++) {
+        if (roster[j] && roster[j].uid === partyUids[i]) { active.push(roster[j]); break; }
+      }
+    }
+    var lowHp = 0, highStress = 0;
+    for (var k = 0; k < active.length; k++) {
+      var h = active[k];
+      var maxHp = Math.max(1, Number((h.stats && h.stats.maxHp) || h.maxHp || 40));
+      var hp = Number(h.hp != null ? h.hp : maxHp);
+      var stress = Number(h.stress || 0);
+      if ((hp / maxHp) < 0.65) lowHp++;
+      if (stress >= 60) highStress++;
+    }
+    var sup = (g && g.supplies && typeof g.supplies === 'object') ? g.supplies : {};
+    var food = Number(sup.food || 0);
+    var torch = Number(sup.torch || 0);
+    var warnings = [];
+    if (active.length < 4) warnings.push('party_incomplete');
+    if (lowHp > 0) warnings.push('low_hp');
+    if (highStress > 0) warnings.push('high_stress');
+    if (food <= 0 || torch <= 0) warnings.push('low_supplies');
+    return {
+      ready: warnings.length === 0,
+      partyCount: active.length,
+      lowHpCount: lowHp,
+      highStressCount: highStress,
+      food: food,
+      torch: torch,
+      warnings: warnings
+    };
+  }
+
+  function renderReadinessStripHtml(readiness, forceEn) {
+    var r = readiness || computeExpeditionReadiness();
+    var en = (typeof forceEn === 'boolean') ? forceEn : isEnglish();
+    var pills = [];
+    pills.push('<span class="dd-ready-pill ' + (r.partyCount >= 4 ? 'ok' : 'warn') + '">' +
+      (en ? ('👥 Squad ' + r.partyCount + '/4') : ('👥 编队 ' + r.partyCount + '/4')) + '</span>');
+    if (r.lowHpCount > 0) {
+      pills.push('<span class="dd-ready-pill warn">' + (en ? ('❤️ ' + r.lowHpCount + ' Low HP') : ('❤️ ' + r.lowHpCount + ' 名残血')) + '</span>');
+    }
+    if (r.highStressCount > 0) {
+      pills.push('<span class="dd-ready-pill warn">' + (en ? ('🧠 ' + r.highStressCount + ' High Stress') : ('🧠 ' + r.highStressCount + ' 名高压')) + '</span>');
+    }
+    if (r.food <= 0 || r.torch <= 0) {
+      pills.push('<span class="dd-ready-pill warn">' + (en ? ('🎒 Supplies: 🍖' + r.food + ' 🔥' + r.torch) : ('🎒 补给不足: 🍖' + r.food + ' 🔥' + r.torch)) + '</span>');
+    }
+    if (r.ready) {
+      pills.push('<span class="dd-ready-pill ok">' + (en ? '✅ Ready to Embark' : '✅ 状态完备可出征') + '</span>');
+    }
+    return '<div class="dd-ready-strip">' + pills.join('') + '</div>';
+  }
+
+  function syncExpeditionReadinessStrip() {
+    if (typeof document === 'undefined') return false;
+    if (!document.getElementById('ddReadyStripStyle')) {
+      var st = document.createElement('style');
+      st.id = 'ddReadyStripStyle';
+      st.textContent = '.dd-ready-strip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;margin:6px 0;border-radius:8px;background:rgba(18,15,24,0.86);border:1px solid rgba(198,162,92,0.28);font-size:11.5px;font-weight:700;}.dd-ready-pill{padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,0.14);}.dd-ready-pill.ok{background:rgba(34,197,94,0.18);border-color:rgba(74,222,128,0.45);color:#bbf7d0;}.dd-ready-pill.warn{background:rgba(245,158,11,0.2);border-color:rgba(251,191,36,0.55);color:#fde68a;}';
+      document.head.appendChild(st);
+    }
+    var sec = document.getElementById('secExpedition');
+    if (!sec) return false;
+    var host = document.getElementById('ddExpeditionReadinessHost');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'ddExpeditionReadinessHost';
+      sec.insertBefore(host, sec.firstChild);
+    }
+    host.innerHTML = renderReadinessStripHtml(computeExpeditionReadiness());
+    return true;
+  }
+
   function syncSetPreviews() {
     syncBlacksmithSetPreviews();
     syncPaperdollSetProgress();
     mountStageToolsMoreButton();
+    mountReactionCodex();
+    syncExpeditionReadinessStrip();
   }
 
   if (typeof document !== 'undefined') {
@@ -898,7 +1214,7 @@
       if (t && (t.id === 'bsCraftSetSelect' || t.id === 'bsInfuseSetSelect')) syncBlacksmithSetPreviews();
     }, true);
     document.addEventListener('click', function (ev) {
-      var t = ev && ev.target && ev.target.closest ? ev.target.closest('.nav-pill, .bs-tab-btn, [data-bs-hero], [data-eq-hero], [data-pd-slot], [data-pd-unequip], [data-wear], .eq-equip-btns button, #btnBsOpenEquip, #btnAutoEquipSet, #btnEqUnequipAll, #btnBsCraft, #btnBsInfuse, #btnDungeonEquip, #btnQuickLaunch') : null;
+      var t = ev && ev.target && ev.target.closest ? ev.target.closest('.nav-pill, .bs-tab-btn, [data-bs-hero], [data-eq-hero], [data-pd-slot], [data-pd-unequip], [data-wear], .eq-equip-btns button, #btnBsOpenEquip, #btnAutoEquipSet, #btnEqUnequipAll, #btnBsCraft, #btnBsInfuse, #btnDungeonEquip, #btnQuickLaunch, #btnGlossaryHamlet, #btnGlossaryStage') : null;
       if (t) setTimeout(syncSetPreviews, 30);
     }, true);
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(syncSetPreviews, 80); });
@@ -924,7 +1240,13 @@
     getSelectedGuildHeroUid: getSelectedGuildHeroUid,
     formatSetPreviewHtml: formatSetPreviewHtml,
     renderSetPreviewCard: renderSetPreviewCard,
-    syncSetPreviews: syncSetPreviews
+    syncSetPreviews: syncSetPreviews,
+    filterReactions: filterReactions,
+    renderReactionCodexHtml: renderReactionCodexHtml,
+    mountReactionCodex: mountReactionCodex,
+    computeExpeditionReadiness: computeExpeditionReadiness,
+    renderReadinessStripHtml: renderReadinessStripHtml,
+    syncExpeditionReadinessStrip: syncExpeditionReadinessStrip
   };
 
   if (document.readyState === 'loading') {

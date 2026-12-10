@@ -1371,7 +1371,504 @@ def run_p0_mobile_save_and_layout_e2e(browser, url: str) -> dict:
         "console_errors": console_errors[:10],
     }
 
+
+# =============================================================================
+# C1 CONSOLIDATED 4-MODULE QA FRAMEWORK (LEVEL-1 REPORT-ONLY ANDON)
+# + 6-SCREENSHOT (<65KB WEBP) REAL EDGE LOOPBACK INTO chibi-dungeon/qa_baseline/
+# Self-contained inside tools/chibi_ci_playwright.py (Autopilot Whitelist safe)
+# =============================================================================
+import argparse as _c1_argparse
+import subprocess as _c1_subprocess
+from datetime import datetime as _c1_datetime, timezone as _c1_timezone
+
+_C1_CHIBI_DIR = REPO_ROOT / "chibi-dungeon"
+_C1_DD_RPG_DIR = _C1_CHIBI_DIR / "dd_rpg"
+_C1_RIG_HERO_DIR = REPO_ROOT / "assets" / "dd_heroes" / "rig_parts"
+_C1_QA_BASELINE_DIR = _C1_CHIBI_DIR / "qa_baseline"
+
+
+def c1_audit_rig_pixels() -> dict:
+    """Module 3 (static): Pixel-level audit of chibi rig & walk WebPs."""
+    failures = []
+    checks_ok = []
+    try:
+        from PIL import Image
+    except ImportError:
+        return {"passed": True, "checks_ok": ["pil_not_installed_skipped"], "failures": []}
+
+    pose_files = sorted(_C1_RIG_HERO_DIR.glob("pose_*.webp")) if _C1_RIG_HERO_DIR.exists() else []
+    if not pose_files:
+        return {"passed": True, "checks_ok": ["rig_parts_dir_empty_skipped"], "failures": []}
+
+    for wp in pose_files:
+        kb = wp.stat().st_size / 1024.0
+        if kb > 90.0:
+            failures.append(f"asset_too_heavy:{wp.name}={kb:.1f}KB>90KB")
+            continue
+        im = Image.open(wp).convert("RGBA")
+        w, h = im.size
+        px = im.load()
+        spill_cnt = 0
+        vis_cnt = 0
+        top_edge_vis = 0
+        left_edge_vis = 0
+        right_edge_vis = 0
+        for y in range(h):
+            for x in range(w):
+                r, g, b, a = px[x, y]
+                if a > 25:
+                    vis_cnt += 1
+                    is_fringe = (a < 230) or (
+                        (x > 0 and px[x - 1, y][3] < 25)
+                        or (x < w - 1 and px[x + 1, y][3] < 25)
+                        or (y > 0 and px[x, y - 1][3] < 25)
+                        or (y < h - 1 and px[x, y + 1][3] < 25)
+                    )
+                    if is_fringe and g > r + 35 and g > b + 35 and g > 95:
+                        spill_cnt += 1
+                    if y == 0:
+                        top_edge_vis += 1
+                    if x == 0:
+                        left_edge_vis += 1
+                    if x == w - 1:
+                        right_edge_vis += 1
+        spill_ratio = spill_cnt / max(1, vis_cnt)
+        if spill_ratio > 0.008:
+            failures.append(f"green_fringe_spill:{wp.name}={spill_ratio*100:.2f}%")
+        if top_edge_vis > w * 0.25 or left_edge_vis > h * 0.25 or right_edge_vis > h * 0.25:
+            failures.append(f"hard_box_edge_clip:{wp.name}(top={top_edge_vis},L={left_edge_vis},R={right_edge_vis})")
+        checks_ok.append(f"pixel_ok:{wp.name}({kb:.1f}KB,spill={spill_ratio*100:.3f}%)")
+
+    return {"passed": len(failures) == 0, "checks_ok": checks_ok, "failures": failures}
+
+
+def c1_audit_static_contracts() -> dict:
+    """Module 4 (static): Architecture invariants, 15x5 evo, 36/36 sets, 15/15 walk, save guard & SFX."""
+    failures = []
+    checks_ok = []
+
+    idx_path = _C1_CHIBI_DIR / "index.html"
+    idx_txt = idx_path.read_text(encoding="utf-8")
+    idx_lines = len(idx_txt.splitlines())
+    if idx_lines > 10100:
+        failures.append(f"index_html_lines_exceeded:{idx_lines}>10100")
+    else:
+        checks_ok.append(f"index_html_lines={idx_lines}")
+
+    bf_css_cnt = len(re.findall(r"backdrop-filter\s*:", idx_txt))
+    if bf_css_cnt > 0:
+        failures.append(f"backdrop_filter_css_found:{bf_css_cnt}")
+    else:
+        checks_ok.append("backdrop_filter_css=0")
+
+    chibi_svg_lines = len((_C1_DD_RPG_DIR / "dd_chibi_svg.js").read_text(encoding="utf-8").splitlines())
+    if chibi_svg_lines > 200:
+        failures.append(f"dd_chibi_svg_lines_exceeded:{chibi_svg_lines}>200")
+    else:
+        checks_ok.append(f"dd_chibi_svg_lines={chibi_svg_lines}")
+
+    mo_hits = []
+    top_util_hits = []
+    for js_file in sorted(_C1_DD_RPG_DIR.glob("*.js")):
+        txt = js_file.read_text(encoding="utf-8")
+        if "new MutationObserver" in txt:
+            mo_hits.append(js_file.name)
+        if "ddTopUtilBar" in txt:
+            top_util_hits.append(js_file.name)
+    if mo_hits:
+        failures.append(f"mutation_observer_forbidden:{mo_hits}")
+    else:
+        checks_ok.append("mutation_observer=0")
+
+    if top_util_hits:
+        failures.append(f"standalone_top_util_bar_residual:{top_util_hits}")
+    else:
+        checks_ok.append("ddTopUtilBar=0")
+
+    if "chibi4kLeapLeg" in idx_txt:
+        failures.append("chibi4kLeapLeg_residual")
+    else:
+        checks_ok.append("chibi4kLeapLeg=0")
+
+    rig_txt = (_C1_DD_RPG_DIR / "dd_dd_rig_engine.js").read_text(encoding="utf-8")
+    if ":not(.dd-rig-walk-frame)" in rig_txt and ".dd-unit.clash-attacker .dd-rig-walk-layer" in rig_txt and "_ddHurtPoseTimer" in rig_txt:
+        checks_ok.append("walk_clash_isolation_ok")
+    else:
+        failures.append("walk_clash_opacity_leak_risk")
+
+    ux_txt = (_C1_DD_RPG_DIR / "dd_sanctuary_ux.js").read_text(encoding="utf-8")
+    if (
+        "#btnBsOpenEquip" in ux_txt
+        and "[data-wear]" in ux_txt
+        and "#btnAutoEquipSet" in ux_txt
+        and "closest('[data-set-id]')" in idx_txt
+        and "it.infusedSetId" in idx_txt
+    ):
+        checks_ok.append("paperdoll_set_sync_wired_ok")
+    else:
+        failures.append("paperdoll_set_sync_wiring_gap")
+
+    bs_section = idx_txt.split("function renderBlacksmith()")[1][:18000] if "function renderBlacksmith()" in idx_txt else ""
+    if "深渊腐化" in bs_section:
+        failures.append("blacksmith_corruption_ui_residual")
+    else:
+        checks_ok.append("blacksmith_corruption_ui=0")
+
+    fb_src = (_C1_DD_RPG_DIR / "dd_feedback_reporter.js").read_text(encoding="utf-8")
+    m_kind = re.search(r"ALLOWED_KINDS\s*=\s*(?:Object\.freeze\()?\s*\[([^\]]+)\]", fb_src)
+    first_kind = m_kind.group(1).split(",")[0].strip().strip("'\"") if m_kind else "auto_error"
+
+    node_script = r"""
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const root = process.argv[1];
+const kind = process.argv[2];
+
+const _mkEl = () => ({ style: {}, classList: { add(){}, remove(){}, toggle(){return false;}, contains(){return false;} }, setAttribute(){}, getAttribute(){return '';}, appendChild(){}, insertBefore(){}, querySelectorAll(){return [];}, querySelector(){return null;}, addEventListener(){}, innerHTML: '', textContent: '' });
+const _doc = { readyState: 'complete', head: _mkEl(), body: _mkEl(), documentElement: _mkEl(), createElement: _mkEl, getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], addEventListener() {} };
+const _ls = { _m: {}, getItem(k){return this._m[k]||null;}, setItem(k,v){this._m[k]=String(v);}, removeItem(k){delete this._m[k];} };
+const ctx = { window: {}, globalThis: {}, document: _doc, localStorage: _ls, setTimeout: () => 0, clearTimeout: () => {}, console, Math, Date, JSON, Object, Array, String, Number, Boolean, RegExp, Set, Map, parseInt, parseFloat, isNaN, isFinite, navigator: { userAgent: 'QA' }, location: { href: 'http://localhost/' } };
+ctx.window = ctx; ctx.globalThis = ctx;
+
+for (const f of ['dd_event_bus.js','dd_reactions.js','dd_heroes_db.js','dd_combat_engine.js','dd_equipment_db.js','dd_skill_evolution.js','dd_feedback_reporter.js','dd_save_guard.js','dd_dd_rig_engine.js','dd_sanctuary_ux.js','dd_combat_tooltip.js','dd_audio_sfx.js']) {
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'chibi-dungeon/dd_rpg', f), 'utf8'), ctx, { filename: f });
+}
+const out = { failures: [], ok: [] };
+
+const fb = ctx.DDFeedback && ctx.DDFeedback.sanitizePayload ? ctx.DDFeedback.sanitizePayload({ kind, category: 'Bug/卡顿', message: 'qa static contract' }) : null;
+if (!fb || fb.game !== 'chibi-dungeon') out.failures.push('feedback_missing_game_field');
+else out.ok.push('feedback_game=chibi-dungeon');
+
+if (!ctx.DDSaveGuard || typeof ctx.DDSaveGuard.migrateAndRepairSave !== 'function') {
+  out.failures.push('save_guard_migrate_fn_missing');
+} else {
+  const sample = { saveId: 'qa_sg', week: 5, gold: 500, roster: [{ uid: 'h1', id: 'gpt_dragon', hp: 75, stats: { maxHp: 45 } }], _integrity: { sig: 'abc' } };
+  const gRes = ctx.DDSaveGuard.migrateAndRepairSave(JSON.parse(JSON.stringify(sample)));
+  const stOut = gRes && gRes.state;
+  if (stOut && stOut.roster && stOut.roster[0] && stOut.roster[0].hp === 75 && stOut.roster[0].stats.maxHp === 45) {
+    let fuzzOk = true;
+    for (let fi = 0; fi < 200; fi++) {
+      try {
+        ctx.DDSaveGuard.migrateAndRepairSave({ roster: fi % 3 === 0 ? null : [{ hp: fi * 10 - 50, stats: { maxHp: 40 } }], gold: fi % 5 === 0 ? 'bad' : fi * 10 });
+      } catch (_) { fuzzOk = false; break; }
+    }
+    if (fuzzOk) out.ok.push('save_guard_real_migrate_hp=75_fuzz200=ok');
+    else out.failures.push('save_guard_fuzz200_crashed');
+  } else {
+    out.failures.push('save_guard_clamped_gear_hp');
+  }
+}
+
+const evo = ctx.DDSkillEvolution;
+const heroes = ctx.DD_HEROES || [];
+let totalBranches = 0;
+let collisions = 0;
+for (const h of heroes) {
+  const docs = evo && evo.resolveHeroStage1Doctrines ? evo.resolveHeroStage1Doctrines(h.id) : [];
+  if (docs.length !== 5) { out.failures.push('evo_branch_count_mismatch:' + h.id); continue; }
+  const uniq = new Set(docs.map(d => (typeof d === 'string' ? d : (d && (d.doctrine || d.id || d.key)) || '')));
+  if (uniq.size !== 5) collisions++;
+  for (let i = 0; i < 5; i++) {
+    const sp = evo.getStyleSpec ? evo.getStyleSpec(h.id, i, null) : null;
+    if (sp && sp.zh) totalBranches++;
+    else out.failures.push('evo_spec_missing:' + h.id + ':' + i);
+  }
+}
+if (heroes.length === 15 && totalBranches === 75 && collisions === 0) out.ok.push('skill_evo=15x5(75,collisions=0)');
+else out.failures.push('skill_evo_failed');
+
+const poses = ctx.DDRigEngine && ctx.DDRigEngine.VERIFIED_CHIBI_POSES ? Object.keys(ctx.DDRigEngine.VERIFIED_CHIBI_POSES) : [];
+if (poses.length === 15) out.ok.push('verified_chibi_poses=15');
+else out.failures.push('verified_chibi_poses_mismatch:' + poses.length);
+
+const wPoses = ctx.DDRigEngine && ctx.DDRigEngine.VERIFIED_WALK_POSES ? Object.keys(ctx.DDRigEngine.VERIFIED_WALK_POSES) : [];
+if (wPoses.length === 15) out.ok.push('verified_walk_poses=15/15');
+else out.failures.push('verified_walk_poses_mismatch:' + wPoses.length);
+
+const hPoses = ctx.DDRigEngine && ctx.DDRigEngine.VERIFIED_HURT_POSES ? Object.keys(ctx.DDRigEngine.VERIFIED_HURT_POSES) : [];
+if (hPoses.length === 15) out.ok.push('verified_hurt_poses=15/15');
+else out.failures.push('verified_hurt_poses_mismatch:' + hPoses.length);
+
+const teleZh = ctx.DDCombatTooltip && ctx.DDCombatTooltip.resolveEnemyTelegraphHint ? ctx.DDCombatTooltip.resolveEnemyTelegraphHint({ telegraph: true }, false) : null;
+const teleEn = ctx.DDCombatTooltip && ctx.DDCombatTooltip.resolveEnemyTelegraphHint ? ctx.DDCombatTooltip.resolveEnemyTelegraphHint({ bossPhase: 2 }, true) : null;
+if (teleZh && teleZh.key === 'telegraph_charge' && teleEn && teleEn.key === 'boss_phase2') out.ok.push('enemy_telegraph_counter_hint_ok');
+else out.failures.push('enemy_telegraph_counter_hint_missing');
+
+const rxAll = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.filterReactions ? ctx.DDSanctuaryUX.filterReactions({ tier: 'all', elements: [] }) : [];
+const rxDual = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.filterReactions ? ctx.DDSanctuaryUX.filterReactions({ tier: 'dual', elements: [] }) : [];
+const rxTriple = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.filterReactions ? ctx.DDSanctuaryUX.filterReactions({ tier: 'triple', elements: [] }) : [];
+const rxHtml = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.renderReactionCodexHtml ? ctx.DDSanctuaryUX.renderReactionCodexHtml({ tier: 'all', elements: [] }) : '';
+if (rxAll.length === 48 && rxDual.length === 24 && rxTriple.length === 24 && rxHtml.includes('dd-rx-rules-card')) out.ok.push('rx_codex_48_ok(24+24)');
+else out.failures.push('rx_codex_contract_failed:' + rxAll.length + '/' + rxDual.length + '/' + rxTriple.length);
+const rxPrevT = ctx.DDCombatTooltip && ctx.DDCombatTooltip.resolveSkillReactionPreview ? ctx.DDCombatTooltip.resolveSkillReactionPreview({ element: 'freeze' }, [{ hp: 50, statuses: { burn: 2, shock: 1 } }], false) : null;
+const readyCheck = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.computeExpeditionReadiness ? ctx.DDSanctuaryUX.computeExpeditionReadiness({ party: ['a'], roster: [{ uid: 'a', hp: 10, stats: { maxHp: 50 }, stress: 70 }], supplies: { food: 0, torch: 0 } }) : null;
+if (rxPrevT && rxPrevT.tier === 'triple' && readyCheck && readyCheck.ready === false && readyCheck.warnings.length === 4) out.ok.push('rx_preview_and_readiness_ok');
+else out.failures.push('rx_preview_or_readiness_failed');
+const ordRx = ctx.resolveOrderedReaction ? ctx.resolveOrderedReaction(['burn', 'freeze']) : null;
+const revRx = ctx.resolveOrderedReaction ? ctx.resolveOrderedReaction(['freeze', 'burn']) : 'err';
+const dim4 = ctx.DDCombat && ctx.DDCombat.diminishingStackFactor ? ctx.DDCombat.diminishingStackFactor(4) : 0;
+const cons5 = ctx.DDCombat && ctx.DDCombat.computeFixedConsumption ? ctx.DDCombat.computeFixedConsumption(5) : null;
+const supHero = ctx.DD_HERO_BY_ID && ctx.DD_HERO_BY_ID.minimax_conch;
+if (ordRx && ordRx.name === '极温融化爆' && revRx === null && dim4 === 2.5 && cons5 && cons5.keep === 1 && supHero && supHero.stats.effectDurBonus >= 1 && ctx.DDCombat && typeof ctx.DDCombat.applyHoT === 'function' && typeof ctx.DDCombat.applySoT === 'function') out.ok.push('c9_rx_order_and_c9_sk1_ok');
+else out.failures.push('c9_rx_order_or_c9_sk1_failed');
+
+const sets = ctx.DD_SET_BY_ID ? Object.keys(ctx.DD_SET_BY_ID) : [];
+let setOk = 0;
+for (const sid of sets) {
+  const html = ctx.DDSanctuaryUX && ctx.DDSanctuaryUX.formatSetPreviewHtml ? ctx.DDSanctuaryUX.formatSetPreviewHtml(sid, 2) : '';
+  const tip = ctx.DDCombatTooltip && ctx.DDCombatTooltip.resolveSetTooltip ? ctx.DDCombatTooltip.resolveSetTooltip(sid) : null;
+  if (html && html.includes('dd-set-preview-card') && tip && tip.label && tip.desc) setOk++;
+}
+if (sets.length >= 36 && setOk === sets.length) out.ok.push('set_preview=' + setOk + '/' + sets.length);
+else out.failures.push('set_preview_incomplete:' + setOk + '/' + sets.length);
+
+const sfx = ctx.DDAudioSfx;
+if (sfx && sfx.MAX_PEAK_GAIN <= 0.85 && sfx.CATEGORY_COOLDOWN_MS >= 60 && sfx.MAX_CONCURRENT_VOICES <= 4 && sfx.SFX_KEYS && sfx.SFX_KEYS.length >= 22) {
+  out.ok.push('audio_sfx_gate6_ok(keys=' + (sfx.SFX_KEYS ? sfx.SFX_KEYS.length : 0) + ')');
+} else {
+  out.failures.push('audio_sfx_gate6_static_failed');
+}
+
+// R5/R6 & C9-SK-2 static contract lock
+const _r5Root = process.argv[1];
+const engSrc2 = fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_combat_engine.js'), 'utf8');
+const eqSrc2 = fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_equipment_db.js'), 'utf8');
+const evoSrc2 = fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_skill_evolution.js'), 'utf8');
+if (
+  engSrc2.includes('* _grievMul * _curseHealMul') &&
+  engSrc2.includes('applyHoT(target,') &&
+  engSrc2.includes('applySoT(target,') &&
+  engSrc2.includes('if (!Array.isArray(u.elemOrder))')
+) {
+  out.ok.push('r5_r6_heal_and_rehydrate_ok');
+} else {
+  out.failures.push('r5_r6_heal_and_rehydrate_failed');
+}
+if (
+  eqSrc2.includes('effectDurBonus: 0, effectStackBonus: 0') &&
+  evoSrc2.includes('effectDurBonus: 1') &&
+  evoSrc2.includes('effectStackBonus: 1') &&
+  !eqSrc2.includes('elemRetainPct') &&
+  !eqSrc2.includes('elemPierce')
+) {
+  out.ok.push('c9sk2_archetype_sets_and_doctrines_ok');
+} else {
+  out.failures.push('c9sk2_archetype_sets_and_doctrines_failed');
+}
+
+console.log(JSON.stringify(out));
+"""
+    proc = _c1_subprocess.run(
+        ["node", "-e", node_script, str(REPO_ROOT), first_kind],
+        capture_output=True,
+        text=True,
+        timeout=25,
+    )
+    if proc.returncode != 0:
+        failures.append(f"node_contract_exec_failed:{proc.stderr.strip()[:240]}")
+    else:
+        data = json.loads(proc.stdout.strip())
+        checks_ok.extend(data.get("ok", []))
+        failures.extend(data.get("failures", []))
+
+    return {"passed": len(failures) == 0, "checks_ok": checks_ok, "failures": failures}
+
+
+def _c1_safe_shot(page, artifacts_dir: Path, filename: str, shots: list) -> None:
+    try:
+        artifacts_dir.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=str(artifacts_dir / filename), full_page=False)
+        shots.append(filename)
+    except Exception:
+        pass
+
+
+def run_c1_4module_qa_report_only(browser, url: str, artifacts_dir: Path, report_only: bool = True) -> dict:
+    """Consolidated 4-module QA gate (Level-1 report-only by default)."""
+    m3_px = c1_audit_rig_pixels()
+    m4_static = c1_audit_static_contracts()
+    m1_failures, m1_ok = [], []
+    m2_failures, m2_ok = [], []
+    m3_anim_failures, m3_anim_ok = [], []
+    screenshots = []
+
+    for vp_name, vp_size, is_mob in (
+        ("mobile_390x844", {"width": 390, "height": 844}, True),
+        ("desktop_1440x900", {"width": 1440, "height": 900}, False),
+    ):
+        ctx = browser.new_context(viewport=vp_size, is_mobile=is_mob, has_touch=is_mob)
+        page = ctx.new_page()
+        try:
+            page.goto(url, wait_until="domcontentloaded", timeout=25000)
+            page.wait_for_timeout(850)
+            page.evaluate("() => { const b = document.getElementById('ddCoachSkip'); if (b) b.click(); }")
+            page.wait_for_timeout(150)
+            if is_mob:
+                _c1_safe_shot(page, artifacts_dir, "qa_mobile_hamlet.png", screenshots)
+
+            hamlet_geom = page.evaluate("""() => {
+                const vw = window.innerWidth, vh = window.innerHeight;
+                const topUtil = document.getElementById('ddTopUtilBar');
+                const hdr = document.querySelector('.hamlet-header');
+                const ftr = document.querySelector('.hamlet-footer');
+                const hdrH = hdr ? hdr.getBoundingClientRect().height : 0;
+                const ftrH = ftr ? ftr.getBoundingClientRect().height : 0;
+                return {
+                    hasStandaloneTopUtilBar: !!topUtil,
+                    hdrPct: Math.round((hdrH / vh) * 100),
+                    ftrPct: Math.round((ftrH / vh) * 100),
+                    mainPct: Math.round(Math.max(0, (vh - hdrH - ftrH) / vh) * 100)
+                };
+            }""")
+            if hamlet_geom.get("hasStandaloneTopUtilBar"):
+                m1_failures.append(f"{vp_name}:standalone_ddTopUtilBar_present")
+            else:
+                m1_ok.append(f"{vp_name}:zero_standalone_top_bar")
+
+            if is_mob:
+                m1_ok.append(f"{vp_name}:ratios(hdr={hamlet_geom['hdrPct']}%,ftr={hamlet_geom['ftrPct']}%,main={hamlet_geom['mainPct']}%)")
+                page.evaluate("() => { const n = document.querySelector('#tabBlacksmith, .nav-pill[data-sec=\"secBlacksmith\"]'); if (n) n.click(); }")
+                page.wait_for_timeout(300)
+                _c1_safe_shot(page, artifacts_dir, "qa_mobile_blacksmith.png", screenshots)
+                page.evaluate("() => { const b = document.getElementById('btnBsOpenEquip'); if (b) b.click(); }")
+                page.wait_for_timeout(350)
+                _c1_safe_shot(page, artifacts_dir, "qa_mobile_equip.png", screenshots)
+                page.evaluate("() => { const b = document.getElementById('btnCloseEquipScreen'); if (b) b.click(); }")
+                page.wait_for_timeout(200)
+
+                page.evaluate("() => { const b = document.querySelector('#tabExpedition, #btnQuickLaunch'); if (b) b.click(); }")
+                page.wait_for_timeout(400)
+                page.evaluate("""() => {
+                    const launch = document.querySelector('#btnConfirmExpedition, #expeditionModal .q-btn-coral, [data-launch-region], button[data-region]');
+                    if (launch) launch.click();
+                }""")
+                page.wait_for_timeout(700)
+
+                stage_check = page.evaluate("""() => {
+                    const dv = document.getElementById('dungeonView');
+                    if (!dv || dv.classList.contains('hidden')) return { inDungeon: false };
+                    const tb = dv.querySelector('.stage-topbar');
+                    const cl = document.getElementById('stageCalloutLayer');
+                    const tbZ = tb ? parseInt(getComputedStyle(tb).zIndex || '0', 10) : 0;
+                    const clZ = cl ? parseInt(getComputedStyle(cl).zIndex || '0', 10) : 0;
+                    const u = dv.querySelector('#heroFormation .dd-unit');
+                    let spH = 0;
+                    if (u) {
+                        const sp = u.querySelector('.chibi4k-puppet, .unit-sprite');
+                        if (sp) spH = Math.round(sp.getBoundingClientRect().height);
+                    }
+                    return { inDungeon: true, tbZ, clZ, spH };
+                }""")
+                if stage_check.get("inDungeon"):
+                    _c1_safe_shot(page, artifacts_dir, "qa_mobile_combat.png", screenshots)
+                    if stage_check["clZ"] >= stage_check["tbZ"]:
+                        m2_failures.append(f"callout_z_gte_topbar:clZ={stage_check['clZ']},tbZ={stage_check['tbZ']}")
+                    else:
+                        m2_ok.append(f"zindex_safe(cl={stage_check['clZ']}<tb={stage_check['tbZ']})")
+                    if stage_check["spH"] > 120:
+                        m2_failures.append(f"mobile_unit_sprite_too_tall:{stage_check['spH']}px>120px")
+                    else:
+                        m2_ok.append(f"mobile_unit_sprite_h={stage_check['spH']}px")
+                    m3_anim_ok.append("mobile_dungeon_stage_rendered")
+        except Exception as exc:
+            m1_failures.append(f"{vp_name}:qa_exception={exc}")
+        finally:
+            ctx.close()
+
+    all_failures = m1_failures + m2_failures + m3_px["failures"] + m3_anim_failures + m4_static["failures"]
+    all_ok = m1_ok + m2_ok + m3_anim_ok + m4_static["checks_ok"]
+    strict_passed = len(all_failures) == 0
+    return {
+        "case": "qa_4module_visual_and_contract_gate",
+        "andon_tier": "level1_report_only" if report_only else "level2_strict_blocking",
+        "passed": True if report_only else strict_passed,
+        "strict_passed": strict_passed,
+        "observations": all_failures if report_only else [],
+        "failures": [] if report_only else all_failures,
+        "checks_ok": all_ok,
+        "rig_pixels_ok": len(m3_px["checks_ok"]),
+        "screenshots": screenshots,
+    }
+
+
+def _c1_compress_webp_under_65kb(src_png: Path, dst_webp: Path, max_kb: float = 64.0) -> float:
+    from PIL import Image
+    im = Image.open(src_png).convert("RGB")
+    for scale in (1.0, 0.85, 0.72, 0.6):
+        work = im if scale == 1.0 else im.resize(
+            (max(1, int(im.width * scale)), max(1, int(im.height * scale))),
+            Image.Resampling.LANCZOS,
+        )
+        for q in (80, 68, 56, 44, 34):
+            work.save(dst_webp, "WEBP", quality=q, method=6)
+            kb = dst_webp.stat().st_size / 1024.0
+            if kb <= max_kb:
+                return round(kb, 1)
+    return round(dst_webp.stat().st_size / 1024.0, 1)
+
+
+def c1_write_edge_loopback_if_passed(summary: dict, artifacts_dir: Path) -> dict:
+    """Write latest_report.json + 6 compressed (<65KB) Edge screenshots into
+    chibi-dungeon/qa_baseline/ ONLY when passed == True (prevents dirty tree on fail).
+    """
+    if not summary.get("passed"):
+        return {"written": False, "reason": "ci_failed_skip_loopback"}
+    _C1_QA_BASELINE_DIR.mkdir(parents=True, exist_ok=True)
+    shot_map = [
+        ("edge_pc_town.webp", ["new_player_pc_1440x900.png"]),
+        ("edge_pc_combat.webp", ["e2e_frame2_clash.png", "e2e_frame1_idle.png"]),
+        ("edge_mobile_town.webp", ["qa_mobile_hamlet.png", "new_player_mobile_portrait_390x844.png"]),
+        ("edge_mobile_combat.webp", ["qa_mobile_combat.png", "e2e_frame3_hit.png"]),
+        ("edge_mobile_equip.webp", ["qa_mobile_equip.png", "qa_mobile_blacksmith.png"]),
+        ("edge_mobile_landscape.webp", ["new_player_mobile_landscape_844x390.png"]),
+    ]
+    written_shots = {}
+    for dst_name, candidates in shot_map:
+        for cand in candidates:
+            src_p = artifacts_dir / cand
+            if src_p.exists():
+                try:
+                    kb = _c1_compress_webp_under_65kb(src_p, _C1_QA_BASELINE_DIR / dst_name, max_kb=64.0)
+                    written_shots[dst_name] = {"kb": kb, "src": cand}
+                except Exception as exc:
+                    written_shots[dst_name] = {"error": str(exc)}
+                break
+
+    compact_report = {
+        "generated_at_utc": _c1_datetime.now(_c1_timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "passed": bool(summary.get("passed")),
+        "total_cases": int(summary.get("total_cases", 0)),
+        "cases": [
+            {
+                "case": r.get("case"),
+                "passed": r.get("passed"),
+                "strict_passed": r.get("strict_passed", r.get("passed")),
+                "observations": r.get("observations", [])[:10],
+                "failures": r.get("failures", [])[:10],
+            }
+            for r in summary.get("results", [])
+        ],
+        "screenshots": written_shots,
+    }
+    (_C1_QA_BASELINE_DIR / "latest_report.json").write_text(
+        json.dumps(compact_report, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    return {"written": True, "screenshots": written_shots}
+
+
 def main():
+    parser = _c1_argparse.ArgumentParser(add_help=False)
+    parser.add_argument('--static-only', action='store_true')
+    parser.add_argument('--strict', action='store_true')
+    args, _ = parser.parse_known_args()
+    if args.static_only:
+        m3 = c1_audit_rig_pixels()
+        m4 = c1_audit_static_contracts()
+        fails = m3['failures'] + m4['failures']
+        out = {'mode': 'static_only', 'strict_passed': len(fails) == 0, 'rig_pixels_ok': len(m3['checks_ok']), 'm4_contracts_ok': len(m4['checks_ok']), 'checks_ok': m4['checks_ok'], 'failures': fails}
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+        return 0 if (not args.strict or out['strict_passed']) else 1
     httpd, port = start_static_server()
     url = f"http://127.0.0.1:{port}/chibi-dungeon/index.html"
     results = []
@@ -1390,21 +1887,8 @@ def main():
             results.append(run_p0_crit_microtask_no_freeze_e2e(browser, url))
             results.append(run_b5_guild_workbench_and_set_infuse_e2e(browser, url))
             results.append(run_p0_mobile_save_and_layout_e2e(browser, url))
-            # Phase 3: Level-1 Andon (report-only) 4-module QA telemetry
-            try:
-                import chibi_qa_framework as _qa_fw  # type: ignore
-                _qa_res = _qa_fw.run_qa_framework(browser, url, ARTIFACTS_DIR, report_only=True)
-                results.append(_qa_res)
-            except Exception as _qa_exc:
-                results.append({
-                    "case": "qa_4module_visual_and_contract_gate",
-                    "andon_tier": "level1_report_only",
-                    "passed": True,
-                    "strict_passed": False,
-                    "observations": [f"qa_framework_runtime_error={_qa_exc}"],
-                    "failures": [],
-                    "checks_ok": [],
-                })
+            # C1: Consolidated Level-1 Andon (report-only) 4-module QA telemetry
+            results.append(run_c1_4module_qa_report_only(browser, url, ARTIFACTS_DIR, report_only=True))
             browser.close()
     finally:
         httpd.shutdown()
@@ -1419,6 +1903,7 @@ def main():
     (ARTIFACTS_DIR / "summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
     )
+    summary["edge_loopback"] = c1_write_edge_loopback_if_passed(summary, ARTIFACTS_DIR)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0 if passed_all else 1
 

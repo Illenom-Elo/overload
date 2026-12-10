@@ -80,7 +80,19 @@
       '.dd-unit.dd-virtue-awaken{animation:ddVirtueAwaken calc(0.56s / var(--anim-speed,1)) cubic-bezier(0.18,0.92,0.24,1.02);}' +
       '.dd-unit.dd-afflict-shudder{animation:ddAfflictShudder calc(0.48s / var(--anim-speed,1)) ease-in-out;}' +
       '.dd-kill-afterimage{position:absolute;inset:0;pointer-events:none;z-index:46;animation:ddKillAfterimage calc(0.38s / var(--anim-speed,1)) ease-out forwards;}' +
-      '@media (prefers-reduced-motion:reduce){#stageCamera.dd-shake-light,#stageCamera.dd-shake-heavy,#stageCamera.dd-shake-crit,.dd-unit.dd-crit-flash,.dd-unit.dd-virtue-awaken,.dd-unit.dd-afflict-shudder,.dd-kill-afterimage{animation:none!important;}}';
+      '@keyframes ddCueShield{0%,100%{filter:brightness(1)}40%{filter:brightness(1.45) drop-shadow(0 0 14px #38bdf8)}}' +
+      '@keyframes ddCueBreak{0%,100%{transform:translate3d(0,0,0);filter:brightness(1)}30%{transform:translate3d(-4px,0,0);filter:brightness(1.6) drop-shadow(0 0 14px #fb923c)}70%{transform:translate3d(4px,0,0);filter:brightness(1.25)}}' +
+      '@keyframes ddCueBleed{0%,100%{filter:brightness(1)}45%{filter:brightness(1.15) drop-shadow(0 0 14px #e11d48)}}' +
+      '@keyframes ddCueBlight{0%,100%{filter:brightness(1)}45%{filter:brightness(1.2) drop-shadow(0 0 14px #84cc16)}}' +
+      '.dd-unit.dd-cue-shield{animation:ddCueShield calc(0.34s / var(--anim-speed,1)) ease-out;}' +
+      '.dd-unit.dd-cue-break{animation:ddCueBreak calc(0.36s / var(--anim-speed,1)) ease-out;}' +
+      '.dd-unit.dd-cue-bleed{animation:ddCueBleed calc(0.38s / var(--anim-speed,1)) ease-out;}' +
+      '.dd-unit.dd-cue-blight{animation:ddCueBlight calc(0.38s / var(--anim-speed,1)) ease-out;}' +
+      '@keyframes ddVigFlash{0%{opacity:0}25%{opacity:0.88}100%{opacity:0}}' +
+      '#ddImpactVignette{position:absolute;inset:0;pointer-events:none;z-index:26;opacity:0;}' +
+      '#ddImpactVignette.vig-crit{background:radial-gradient(ellipse at center,transparent 56%,rgba(250,204,21,0.34) 100%);animation:ddVigFlash calc(0.26s / var(--anim-speed,1)) ease-out;}' +
+      '#ddImpactVignette.vig-hurt{background:radial-gradient(ellipse at center,transparent 58%,rgba(225,29,72,0.36) 100%);animation:ddVigFlash calc(0.28s / var(--anim-speed,1)) ease-out;}' +
+      '@media (prefers-reduced-motion:reduce){#stageCamera.dd-shake-light,#stageCamera.dd-shake-heavy,#stageCamera.dd-shake-crit,.dd-unit.dd-crit-flash,.dd-unit.dd-virtue-awaken,.dd-unit.dd-afflict-shudder,.dd-kill-afterimage,.dd-unit.dd-cue-shield,.dd-unit.dd-cue-break,.dd-unit.dd-cue-bleed,.dd-unit.dd-cue-blight,#ddImpactVignette.vig-crit,#ddImpactVignette.vig-hurt{animation:none!important;}}';
 
     var style = document.createElement('style');
     style.id = 'ddPuppetJuiceStyle';
@@ -96,13 +108,16 @@
     var shakeMs = Math.max(80, Math.round(spec.shakeMs / spd));
 
     if (targetEl && targetEl.classList) {
+      if (targetEl._ddHitstopTimer) { clearTimeout(targetEl._ddHitstopTimer); targetEl._ddHitstopTimer = null; }
       targetEl.classList.add('dd-hitstop-freeze');
       if (tier === 'crit') {
         targetEl.classList.remove('dd-crit-flash');
         void targetEl.offsetWidth;
         targetEl.classList.add('dd-crit-flash');
+        scheduleDriftReset(targetEl, 360);
       }
-      setTimeout(function () {
+      targetEl._ddHitstopTimer = setTimeout(function () {
+        targetEl._ddHitstopTimer = null;
         try { targetEl.classList.remove('dd-hitstop-freeze'); } catch (_) {}
       }, freezeMs);
     }
@@ -149,6 +164,54 @@
     }
   }
 
+  var STATUS_CUE_MAP = { shield: 'dd-cue-shield', break: 'dd-cue-break', bleed: 'dd-cue-bleed', blight: 'dd-cue-blight' };
+  function triggerStatusCue(unitEl, cueType) {
+    if (!unitEl || !unitEl.classList) return false;
+    var cls = STATUS_CUE_MAP[cueType];
+    if (!cls) return false;
+    unitEl.classList.remove('dd-cue-shield', 'dd-cue-break', 'dd-cue-bleed', 'dd-cue-blight');
+    void unitEl.offsetWidth;
+    unitEl.classList.add(cls);
+    scheduleDriftReset(unitEl, 420);
+    return true;
+  }
+
+  var _vigTimer = null;
+  function triggerImpactVignette(kind) {
+    try {
+      var vp = document.getElementById('stageViewport');
+      if (!vp) return false;
+      var vig = document.getElementById('ddImpactVignette');
+      if (!vig) {
+        vig = document.createElement('div');
+        vig.id = 'ddImpactVignette';
+        vig.setAttribute('aria-hidden', 'true');
+        vp.appendChild(vig);
+      }
+      vig.classList.remove('vig-crit', 'vig-hurt');
+      void vig.offsetWidth;
+      vig.classList.add(kind === 'crit' ? 'vig-crit' : 'vig-hurt');
+      if (_vigTimer) clearTimeout(_vigTimer);
+      _vigTimer = setTimeout(function () {
+        try { vig.classList.remove('vig-crit', 'vig-hurt'); } catch (_) {}
+      }, Math.max(120, Math.round(300 / getSpeedMult())));
+      return true;
+    } catch (_) { return false; }
+  }
+
+  function resolveStatusCueFromUnit(u) {
+    if (!u || !u.statuses) return null;
+    var st = u.statuses;
+    var has = function (k) {
+      if (Array.isArray(st)) return st.some(function (x) { return x && (x.id === k || x.type === k || x === k); });
+      return !!(st[k] && (st[k] > 0 || st[k].turns > 0 || st[k].stacks > 0));
+    };
+    if (has('vuln') || has('armor_break') || has('sunder')) return 'break';
+    if (has('bleed')) return 'bleed';
+    if (has('blight') || has('poison')) return 'blight';
+    return null;
+  }
+
   function triggerResolveAwakening(unitEl, isVirtue) {
     if (!unitEl || !unitEl.classList) return false;
     var cls = isVirtue ? 'dd-virtue-awaken' : 'dd-afflict-shudder';
@@ -165,7 +228,8 @@
     'act-rush-hero', 'act-cast-hero', 'act-slam-hero', 'act-ranged-hero',
     'act-guard-hero', 'act-rush-enemy', 'act-cast-enemy', 'act-slam-enemy',
     'act-ranged-enemy', 'act-guard-enemy', 'act-pounce-enemy', 'act-roar-enemy',
-    'dd-crit-flash', 'dd-virtue-awaken', 'dd-afflict-shudder', 'dd-hitstop-freeze'
+    'dd-crit-flash', 'dd-virtue-awaken', 'dd-afflict-shudder', 'dd-hitstop-freeze',
+    'dd-cue-shield', 'dd-cue-break', 'dd-cue-bleed', 'dd-cue-blight'
   ];
 
   function scheduleDriftReset(el, baseMs) {
@@ -238,7 +302,11 @@
               el.classList.contains('act-dodge') ||
               el.classList.contains('dd-crit-flash') ||
               el.classList.contains('dd-virtue-awaken') ||
-              el.classList.contains('dd-afflict-shudder')
+              el.classList.contains('dd-afflict-shudder') ||
+              el.classList.contains('dd-cue-shield') ||
+              el.classList.contains('dd-cue-break') ||
+              el.classList.contains('dd-cue-bleed') ||
+              el.classList.contains('dd-cue-blight')
             ) {
               resetUnitDrift(el);
             }
@@ -248,16 +316,26 @@
 
       // Explicit DDEvents subscription (zero MutationObserver microtask starvation)
       if (global.DDEvents && typeof global.DDEvents.on === 'function') {
+        global.DDEvents.on('combat:support', function (ev) {
+          if (ev && ev.el && ev.isBuff) triggerStatusCue(ev.el, 'shield');
+        });
+        global.DDEvents.on('combat:boss_phase2', function (ev) {
+          triggerTieredImpact('heavy', ev && ev.el ? ev.el : null);
+        });
         global.DDEvents.on('combat:hit', function (ev) {
           var el = ev && ev.el;
           if (!el) return;
+          var autoCue = resolveStatusCueFromUnit(ev && ev.u);
+          if (autoCue) triggerStatusCue(el, autoCue);
           if (ev.isCrit) {
             triggerTieredImpact('crit', el);
+            triggerImpactVignette('crit');
             scheduleDriftReset(el, 720);
           } else {
             var cam = document.getElementById('stageCamera');
             var isHeavy = !!(ev.isHeavy || (cam && cam.classList && cam.classList.contains('clash-heavy')));
             triggerTieredImpact(isHeavy ? 'heavy' : 'light', el);
+            if (el.classList && el.classList.contains('hero-unit')) triggerImpactVignette('hurt');
             scheduleDriftReset(el, 620);
           }
         });
@@ -283,6 +361,9 @@
     spawnKillAfterimage: spawnKillAfterimage,
     triggerResolveAwakening: triggerResolveAwakening,
     triggerLifecycle: triggerLifecycle,
+    triggerStatusCue: triggerStatusCue,
+    triggerImpactVignette: triggerImpactVignette,
+    resolveStatusCueFromUnit: resolveStatusCueFromUnit,
     resetUnitDrift: resetUnitDrift
   };
 

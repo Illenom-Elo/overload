@@ -58,6 +58,101 @@
     return ELEM_KEYS.indexOf(k) !== -1 ? k : null;
   }
 
+  const NONDOT_ELEMS = { shock: true, freeze: true, sunder: true, void: true, curse: true };
+  const DOT_ELEMS = { burn: true, poison: true, bleed: true };
+  const ELEM_STACK_CAP = 8;
+  const ELEM_DUR_CAP = 10;
+
+  function diminishingStackFactor(stacks) {
+    const n = Math.max(0, Math.min(ELEM_STACK_CAP, Math.floor(Number(stacks) || 0)));
+    if (n <= 0) return 0;
+    if (n === 1) return 1.0;
+    if (n <= 4) return 1.0 + (n - 1) * 0.5;
+    return 2.5 + (n - 4) * 0.25;
+  }
+
+  function computeFixedConsumption(val) {
+    const v = Math.max(0, Math.floor(Number(val) || 0));
+    const keep = Math.floor(v / 5);
+    return { keep, consumed: v - keep };
+  }
+
+  function getElemStacks(unit, elemKey) {
+    if (!unit || !unit.elements || !(unit.elements[elemKey] > 0)) return 0;
+    const raw = (unit.elemStacks && unit.elemStacks[elemKey] > 0) ? unit.elemStacks[elemKey] : 1;
+    return Math.min(ELEM_STACK_CAP, raw);
+  }
+
+  function applyHoT(target, baseVal, dur, stacks, label) {
+    if (!target || target.dead || target.isCorpse) return null;
+    if (!Array.isArray(target.hots)) target.hots = [];
+    const st = Math.max(1, Math.min(ELEM_STACK_CAP, Math.floor(Number(stacks) || 1)));
+    const d = Math.max(1, Math.min(ELEM_DUR_CAP, Math.floor(Number(dur) || 3)));
+    const key = label || '持续治疗';
+    const existing = target.hots.find((h) => h.label === key);
+    if (existing) {
+      existing.stacks = Math.min(ELEM_STACK_CAP, (existing.stacks || 1) + st);
+      existing.dur = Math.min(ELEM_DUR_CAP, Math.max(existing.dur || 0, d));
+      existing.baseVal = Math.max(existing.baseVal || 1, Number(baseVal) || 3);
+      return existing;
+    }
+    const entry = { baseVal: Math.max(1, Number(baseVal) || 3), stacks: st, dur: d, label: key };
+    target.hots.push(entry);
+    return entry;
+  }
+
+  function applySoT(target, baseVal, dur, stacks, label) {
+    if (!target || target.dead || target.isCorpse) return null;
+    if (!Array.isArray(target.sots)) target.sots = [];
+    const st = Math.max(1, Math.min(ELEM_STACK_CAP, Math.floor(Number(stacks) || 1)));
+    const d = Math.max(1, Math.min(ELEM_DUR_CAP, Math.floor(Number(dur) || 3)));
+    const key = label || '持续减压';
+    const existing = target.sots.find((s) => s.label === key);
+    if (existing) {
+      existing.stacks = Math.min(ELEM_STACK_CAP, (existing.stacks || 1) + st);
+      existing.dur = Math.min(ELEM_DUR_CAP, Math.max(existing.dur || 0, d));
+      existing.baseVal = Math.max(existing.baseVal || 1, Number(baseVal) || 4);
+      return existing;
+    }
+    const entry = { baseVal: Math.max(1, Number(baseVal) || 4), stacks: st, dur: d, label: key };
+    target.sots.push(entry);
+    return entry;
+  }
+
+  function tickUnitHoTSoT(state, unit) {
+    if (!unit || unit.dead || unit.isCorpse) return { healed: 0, stressHealed: 0 };
+    let healed = 0;
+    let stressHealed = 0;
+    if (Array.isArray(unit.hots) && unit.hots.length) {
+      for (let i = unit.hots.length - 1; i >= 0; i--) {
+        const h = unit.hots[i];
+        const amt = Math.max(1, Math.round((h.baseVal || 3) * diminishingStackFactor(h.stacks || 1) * (unit.grievous > 0 ? 0.55 : 1)));
+        healed += amt;
+        h.dur -= 1;
+        if (h.dur <= 0) unit.hots.splice(i, 1);
+      }
+      if (healed > 0) {
+        unit.hp = Math.min(unit.maxHp, unit.hp + healed);
+        if (unit.hp > 0) unit.deathsDoor = false;
+        logEvent(state, `💚 [持续治疗] ${unit.zh_name} 恢复了 ${healed} 点生命！`);
+      }
+    }
+    if (unit.side === 'hero' && Array.isArray(unit.sots) && unit.sots.length) {
+      for (let i = unit.sots.length - 1; i >= 0; i--) {
+        const s = unit.sots[i];
+        const amt = Math.max(1, Math.round((s.baseVal || 4) * diminishingStackFactor(s.stacks || 1)));
+        stressHealed += amt;
+        s.dur -= 1;
+        if (s.dur <= 0) unit.sots.splice(i, 1);
+      }
+      if (stressHealed > 0) {
+        unit.stress = Math.max(0, (unit.stress || 0) - stressHealed);
+        logEvent(state, `🕊️ [持续减压] ${unit.zh_name} 舒缓了 ${stressHealed} 点压力！`);
+      }
+    }
+    return { healed, stressHealed };
+  }
+
   function getTorchBracket(torch, brackets) {
     const t = clamp(Math.round(torch), 0, 100);
     for (let i = 0; i < brackets.length; i++) {
@@ -169,6 +264,8 @@
     else if (statName === 'statusPotency') val = unit.statusPotency || 0;
     else if (statName === 'procRate') val = unit.procRate || 0;
     else if (statName === 'skillHaste') val = unit.skillHaste || 0;
+    else if (statName === 'effectDurBonus') val = unit.effectDurBonus || 0;
+    else if (statName === 'effectStackBonus') val = unit.effectStackBonus || 0;
     else if (statName === 'crit') {
       val = unit.critMod || 0;
       if (unit.side === 'hero' && state && state.resonanceChain >= 2) {
@@ -217,11 +314,12 @@
         if (unit.evoDoctrineId === 'sniper_pierce' && unit.rank === 1) val -= 10;
       }
     }
-    // Sunder elemental aura reduces PROT by 15%
-    if (statName === 'prot' && unit.elements && unit.elements.sunder > 0) val -= 15;
+    // C9-RX Non-DoT diminishing stacking auras (1=100%, 2-4=50%, 5+=25%, cap 8)
+    if (statName === 'prot' && unit.elements && unit.elements.sunder > 0) val -= Math.round(10 * diminishingStackFactor(getElemStacks(unit, 'sunder')));
     if (statName === 'spd') { if (unit.haste > 0) val += 4; if (unit.slow > 0) val -= 3; }
-    // Freeze elemental aura reduces SPD by 2
-    if (statName === 'spd' && unit.elements && unit.elements.freeze > 0) val -= 2;
+    if (statName === 'spd' && unit.elements && unit.elements.freeze > 0) val -= Math.round(2 * diminishingStackFactor(getElemStacks(unit, 'freeze')));
+    if (statName === 'dodge' && unit.elements && unit.elements.shock > 0) val -= Math.round(8 * diminishingStackFactor(getElemStacks(unit, 'shock')));
+    if (statName === 'dmgPct' && unit.elements && unit.elements.curse > 0) val -= Math.round(8 * diminishingStackFactor(getElemStacks(unit, 'curse')));
 
     if (unit.deathsDoor) {
       if (statName === 'spd') val -= 3;
@@ -353,6 +451,8 @@
       if (statName === 'statusPotency') return clamp(val, 0, 120);
       if (statName === 'procRate') return clamp(val, 0, 45);
       if (statName === 'skillHaste') return clamp(val, 0, 40);
+      if (statName === 'effectDurBonus') return clamp(Math.floor(val), 0, 4);
+      if (statName === 'effectStackBonus') return clamp(Math.floor(val), 0, 3);
     }
     if (statName === 'prot') return clamp(val, 0, 75);
     if (statName === 'dodge') return clamp(val, 0, 90);
@@ -369,6 +469,9 @@
     }
     if (unit && unit.side === 'hero' && hasEquipImplicit(unit, 'imp_heavy_bastion')) {
       val += Math.floor(Math.max(0, unit.prot || 0) / 10) * 6;
+    }
+    if (unit && unit.elements && unit.elements.void > 0) {
+      val -= Math.round(10 * diminishingStackFactor(getElemStacks(unit, 'void')));
     }
     return clamp(val, 0, 200);
   }
@@ -557,6 +660,10 @@
       statusPotency: (baseStats.statusPotency || 0) + (eqBonus.statusPotency || 0) + (evoMods.statusPotency || 0),
       procRate: (baseStats.procRate || 0) + (eqBonus.procRate || 0) + (evoMods.procRate || 0),
       skillHaste: (baseStats.skillHaste || 0) + (eqBonus.skillHaste || 0) + (evoMods.skillHaste || 0),
+      effectDurBonus: (baseStats.effectDurBonus || 0) + (eqBonus.effectDurBonus || 0) + (evoMods.effectDurBonus || 0),
+      effectStackBonus: (baseStats.effectStackBonus || 0) + (eqBonus.effectStackBonus || 0) + (evoMods.effectStackBonus || 0),
+      hots: [],
+      sots: [],
       executeBonus: (eqBonus.executeBonus || 0) + (evoMods.executeBonus || 0),
       stressResist: (eqBonus.stressResist || 0) + (progMods.stressResist || 0) + (evoMods.stressResist || 0) + (heroCfg.id === 'longcat_hunter' ? 40 : 0),
       stressTakenPct: (eqBonus.stressTakenPct || 0) + (evoMods.stressTakenPct || 0),
@@ -905,11 +1012,34 @@
     return false;
   }
 
-  function tagElement(target, rawElem, dur) {
+  function tagElement(target, rawElem, dur, addStacks, state) {
     const elem = normalizeElem(rawElem);
     if (!elem || !target || target.dead || target.isCorpse) return null;
     if (!target.elements) target.elements = Object.create(null);
-    target.elements[elem] = Math.max(target.elements[elem] || 0, dur || 3);
+    if (!target.elemStacks) target.elemStacks = Object.create(null);
+    if (!Array.isArray(target.elemOrder)) target.elemOrder = [];
+    const baseDur = Math.max(1, Math.floor(Number(dur) || 3));
+    const curDur = target.elements[elem] || 0;
+    if (curDur > 0) {
+      target.elements[elem] = Math.min(ELEM_DUR_CAP, curDur + 2);
+    } else {
+      target.elements[elem] = Math.min(ELEM_DUR_CAP, baseDur);
+    }
+    if (NONDOT_ELEMS[elem]) {
+      const inc = Math.max(1, Math.floor(Number(addStacks) || 1));
+      const curSt = curDur > 0 ? (target.elemStacks[elem] || 1) : 0;
+      target.elemStacks[elem] = Math.min(ELEM_STACK_CAP, curSt + inc);
+      if (elem === 'freeze' && target.elemStacks.freeze >= 6 && state && !target.stunned) {
+        if (state.rng() * 100 < 95 - getResist(target, 'stun')) {
+          target.stunned = true;
+          logEvent(state, `❄️ [极寒凝滞] ${target.zh_name} 冻结达 6 层触发眩晕并消耗 2 层！`);
+        }
+        target.elemStacks.freeze = Math.max(1, target.elemStacks.freeze - 2);
+      }
+    } else {
+      target.elemStacks[elem] = Math.min(ELEM_STACK_CAP, (curDur > 0 ? (target.elemStacks[elem] || 1) : 0) + 1);
+    }
+    if (target.elemOrder.indexOf(elem) === -1) target.elemOrder.push(elem);
     return elem;
   }
 
@@ -918,49 +1048,63 @@
     const rxMap = state.reactionsByKey;
     if (!rxMap || !target.elements) return null;
 
-    const active = ELEM_KEYS.filter((k) => (target.elements[k] || 0) > 0);
-    if (active.length < 2) return null;
+    // Sync elemOrder with currently active elements
+    if (!Array.isArray(target.elemOrder)) target.elemOrder = [];
+    target.elemOrder = target.elemOrder.filter((k) => (target.elements[k] || 0) > 0);
+    for (let i = 0; i < ELEM_KEYS.length; i++) {
+      const ek = ELEM_KEYS[i];
+      if ((target.elements[ek] || 0) > 0 && target.elemOrder.indexOf(ek) === -1) target.elemOrder.push(ek);
+    }
+    if (target.elemOrder.length < 2) return null;
 
-    // Prefer 3-element triangle resonance if 3+ elements exist
     let matched = null;
-    if (active.length >= 3) {
-      for (let i = 0; i < active.length && !matched; i++) {
-        for (let j = i + 1; j < active.length && !matched; j++) {
-          for (let k = j + 1; k < active.length && !matched; k++) {
-            const key3 = [active[i], active[j], active[k]].sort().join('+');
-            if (rxMap[key3]) matched = rxMap[key3];
-          }
-        }
-      }
-    }
-    if (!matched && lastElem) {
-      for (let i = 0; i < active.length && !matched; i++) {
-        if (active[i] === lastElem) continue;
-        const key2 = [lastElem, active[i]].sort().join('+');
-        if (rxMap[key2]) matched = rxMap[key2];
-      }
-    }
-    if (!matched) {
-      for (let i = 0; i < active.length && !matched; i++) {
-        for (let j = i + 1; j < active.length && !matched; j++) {
-          const key2 = [active[i], active[j]].sort().join('+');
-          if (rxMap[key2]) matched = rxMap[key2];
-        }
-      }
+    if (global && typeof global.resolveOrderedReaction === 'function') {
+      matched = global.resolveOrderedReaction(target.elemOrder);
     }
     if (!matched) return null;
 
-    // Consume reacting elements so it doesn't infinite-loop
+    // C9-RX Fixed 4/5 Consumption Rule for BOTH stacks & duration: keep = floor(val / 5) (4->0, 5->1)
+    let consumedStacksTotal = 0;
+    let consumedDurTotal = 0;
+    let dotBurstAdd = 0;
     for (let i = 0; i < matched.req.length; i++) {
-      target.elements[matched.req[i]] = 0;
+      const rk = matched.req[i];
+      const curDur = target.elements[rk] || 0;
+      const curSt = (target.elemStacks && target.elemStacks[rk]) ? target.elemStacks[rk] : (curDur > 0 ? 1 : 0);
+      const dCons = computeFixedConsumption(curDur);
+      const sCons = computeFixedConsumption(curSt);
+      target.elements[rk] = dCons.keep;
+      if (!target.elemStacks) target.elemStacks = Object.create(null);
+      target.elemStacks[rk] = dCons.keep > 0 ? Math.max(1, sCons.keep) : 0;
+      if (dCons.keep <= 0) {
+        const oi = target.elemOrder.indexOf(rk);
+        if (oi !== -1) target.elemOrder.splice(oi, 1);
+      }
+      if (DOT_ELEMS[rk]) {
+        const dotType = rk === 'poison' ? 'blight' : rk;
+        if (Array.isArray(target.dots)) {
+          for (let di = target.dots.length - 1; di >= 0; di--) {
+            const d = target.dots[di];
+            if (d && d.type === dotType) {
+              const ddCons = computeFixedConsumption(d.dur || 1);
+              dotBurstAdd += (Number(d.dmg || 0) * ddCons.consumed * 0.5);
+              d.dur = ddCons.keep;
+              if (d.dur <= 0) target.dots.splice(di, 1);
+            }
+          }
+        }
+      } else {
+        consumedStacksTotal += sCons.consumed;
+        consumedDurTotal += dCons.consumed;
+      }
     }
     state.stats.reactionsTriggered += 1;
     if (matched.req && matched.req.length >= 3) state.stats.triReactionsTriggered = (state.stats.triReactionsTriggered || 0) + 1;
 
     const reactBonus = 1 + Math.min(190, (actor ? getStat(actor, 'reactDmgPct', state) : 0) + (hasEquipTrait(actor, 'dot_catalyst') ? 35 : 0)) / 100;
     const actorLv = (actor && actor.level) ? actor.level : 1;
-    const actorDmgScale = actor ? (1 + Math.max(0, getStat(actor, 'dmgPct', state)) / 300) : 1;
-    let rxDmg = Math.max(5, Math.round((6 + actorLv * 1.4) * actorDmgScale * Math.min(4.0, matched.mult || 2.0) * reactBonus));
+    const stackDurMul = 1 + Math.min(0.72, Math.max(0, consumedStacksTotal - 1) * 0.06 + Math.max(0, consumedDurTotal - 2) * 0.04);
+    let rxDmg = Math.max(5, Math.round(((6 + actorLv * 1.4) * Math.min(4.0, matched.mult || 2.0) * stackDurMul + dotBurstAdd) * reactBonus));
     const isCritRx = matched.kind === 'crit';
     if (isCritRx) rxDmg = Math.round(rxDmg * 1.25);
     if (actor && actor.side === 'hero' && global && global.DDRetention && typeof global.DDRetention.onResonanceTrigger === 'function') {
@@ -1552,7 +1696,18 @@
         }
       }
       if (unit.elements) {
-        for (const ek in unit.elements) if (unit.elements[ek] > 0) unit.elements[ek] -= 1;
+        for (const ek in unit.elements) {
+          if (unit.elements[ek] > 0) {
+            unit.elements[ek] -= 1;
+            if (unit.elements[ek] <= 0) {
+              if (unit.elemStacks) unit.elemStacks[ek] = 0;
+              if (Array.isArray(unit.elemOrder)) {
+                const idx = unit.elemOrder.indexOf(ek);
+                if (idx !== -1) unit.elemOrder.splice(idx, 1);
+              }
+            }
+          }
+        }
       }
       for (let i = unit.mods.length - 1; i >= 0; i--) {
         unit.mods[i].dur -= 1;
@@ -1793,6 +1948,8 @@
       const _wasCorpse = !!target.isCorpse;
 
       if (isSupport) {
+        const _supDurAdd = actor.side === 'hero' ? Math.max(0, Math.floor(getStat(actor, 'effectDurBonus', state))) : 0;
+        const _supStkAdd = actor.side === 'hero' ? Math.max(0, Math.floor(getStat(actor, 'effectStackBonus', state))) : 0;
         for (let i = 0; i < effs.length; i++) {
           const ef = effs[i];
           if (ef.type === 'heal') { const _grievMul = (target.grievous > 0) ? 0.55 : 1;
@@ -1805,7 +1962,9 @@
             const _rgHeal = (hasEquipTrait(actor, 'radiant_grace') ? 25 : 0) * ((state.torch ?? 100) >= 75 ? 1 : 0);
             const vampHealPen = (target.evoDoctrineId === 'vamp_drain' && target.uid !== actor.uid) ? 0.80 : 1.0;
             const grievousReapPen = (target.evoDoctrineId === 'grievous_reaper') ? 0.85 : 1.0;
-            const healMul = Math.max(0.35, (1 + (healPctTot + _rgHeal) / 100) * (1 + healInPct / 100) * vampHealPen * grievousReapPen);
+            const _curseSt = getElemStacks(target, 'curse');
+            const _curseHealMul = _curseSt > 0 ? Math.max(0.40, 1 - 0.16 * diminishingStackFactor(_curseSt)) : 1;
+            const healMul = Math.max(0.20, (1 + (healPctTot + _rgHeal) / 100) * (1 + healInPct / 100) * vampHealPen * grievousReapPen * _grievMul * _curseHealMul);
             const hAmt = Math.max(1, Math.round(randInt(state.rng, ef.min || 4, ef.max || 8) * healMul));
             if (actor.side === 'hero' && actor.evoDoctrineId === 'medic_sanctuary') {
               pushUniqueMod(target, { stat: 'prot', val: 10, dur: 2, label: '圣泉护甲', sourceKey: 'evo_medic:prot' });
@@ -1821,35 +1980,40 @@
             applyStress(state, target, -v, skill.name);
           } else if (ef.type === 'cureDots') {
             target.dots = [];
+          } else if (ef.type === 'hot') {
+            applyHoT(target, ef.val || 4, (ef.dur || 3) + _supDurAdd, (ef.stacks || 1) + _supStkAdd, skill.name);
+          } else if (ef.type === 'sot' && target.side === 'hero') {
+            applySoT(target, ef.val || 5, (ef.dur || 3) + _supDurAdd, (ef.stacks || 1) + _supStkAdd, skill.name);
           } else if (ef.type === 'buff') {
             const hasGuardOnSkill = effs.some((x) => x.type === 'guard');
             const buffRecipient = (hasGuardOnSkill && ef.stat === 'prot' && target.uid !== actor.uid) ? actor : target;
-            pushUniqueMod(buffRecipient, { stat: ef.stat, val: ef.val, dur: ef.dur || 2, label: skill.name, sourceKey: `${skill.id || skill.name}:${ef.stat}` });
+            const _bDur = (ef.dur || 2) + _supDurAdd;
+            pushUniqueMod(buffRecipient, { stat: ef.stat, val: ef.val, dur: _bDur, label: skill.name, sourceKey: `${skill.id || skill.name}:${ef.stat}` });
             // DS Whale passive: radiate 50% self-buff to allies (skip all_allies to avoid 150% double-buff)
             if (actor.id === 'ds_whale' && !actor.isDegraded && buffRecipient.uid === actor.uid && skill.targetScope !== 'all_allies') {
               for (let a = 0; a < state.heroes.length; a++) {
                 const ally = state.heroes[a];
                 if (!ally.dead && ally.uid !== actor.uid) {
-                  pushUniqueMod(ally, { stat: ef.stat, val: Math.round(ef.val * 0.5), dur: ef.dur || 2, label: '深海奉献', sourceKey: `ds_radiate:${ef.stat}` });
+                  pushUniqueMod(ally, { stat: ef.stat, val: Math.round(ef.val * 0.5), dur: _bDur, label: '深海奉献', sourceKey: `ds_radiate:${ef.stat}` });
                 }
               }
             }
           } else if (ef.type === 'block') {
-          const addB = Math.max(1, ef.stacks || ef.val || 1);
+          const addB = Math.max(1, (ef.stacks || ef.val || 1) + _supStkAdd);
           target.blockStacks = Math.min(4, (target.blockStacks || 0) + addB);
           logEvent(state, `🛡️ ${target.zh_name} 获得 ${addB} 层【格挡】（当前${target.blockStacks}层）！`);
         } else if (ef.type === 'thorns') {
-          target.thorns = Math.max(target.thorns || 0, ef.dur || 2);
+          target.thorns = Math.max(target.thorns || 0, (ef.dur || 2) + _supDurAdd);
           logEvent(state, `🌵 ${target.zh_name} 获得 ${target.thorns} 回合【荆棘反伤】！`);
         } else if (ef.type === 'haste') {
-          target.haste = Math.max(target.haste || 0, ef.dur || 2);
+          target.haste = Math.max(target.haste || 0, (ef.dur || 2) + _supDurAdd);
           logEvent(state, `⚡ ${target.zh_name} 获得 ${target.haste} 回合【迅捷】（速度+4）！`);
         } else if (ef.type === 'guard' && target.uid !== actor.uid) {
             const _side = actor.side === 'hero' ? state.heroes : state.enemies;
             if (actor.guardingUid && actor.guardingUid !== target.uid) { const _prev = _side.find(x => x.uid === actor.guardingUid); if (_prev && _prev.guardedByUid === actor.uid) { _prev.guardedByUid = null; _prev.guardDur = 0; } }
             if (target.guardedByUid && target.guardedByUid !== actor.uid) { const _oldG = _side.find(x => x.uid === target.guardedByUid); if (_oldG && _oldG.guardingUid === target.uid) _oldG.guardingUid = null; }
             target.guardedByUid = actor.uid;
-            target.guardDur = ef.dur || 3;
+            target.guardDur = (ef.dur || 3) + _supDurAdd;
             actor.guardingUid = target.uid;
           }
         }
@@ -2070,27 +2234,32 @@
             state.stats.goldEarned += g;
           } else if (ef.type === 'vulnerable') {
           if (ef.chance == null || ef.chance >= 100 || state.rng() * 100 < ef.chance + pierce) {
-            target.vulnerable = Math.max(target.vulnerable || 0, ef.dur || 2);
+            const _od = actor.side === 'hero' ? Math.max(0, Math.floor(getStat(actor, 'effectDurBonus', state))) : 0;
+            target.vulnerable = Math.max(target.vulnerable || 0, (ef.dur || 2) + _od);
             logEvent(state, `🎯 ${target.zh_name} 陷入 ${target.vulnerable} 回合【易伤】（受击伤害+25%）！`);
           }
         } else if (ef.type === 'blind') {
           if (ef.chance == null || ef.chance >= 100 || state.rng() * 100 < ef.chance + pierce) {
-            target.blind = Math.max(target.blind || 0, ef.dur || 2);
+            const _od = actor.side === 'hero' ? Math.max(0, Math.floor(getStat(actor, 'effectDurBonus', state))) : 0;
+            target.blind = Math.max(target.blind || 0, (ef.dur || 2) + _od);
             logEvent(state, `🙈 ${target.zh_name} 陷入 ${target.blind} 回合【致盲】（精准-25）！`);
           }
         } else if (ef.type === 'grievous') {
           if (ef.chance == null || ef.chance >= 100 || state.rng() * 100 < ef.chance + pierce) {
-            target.grievous = Math.max(target.grievous || 0, ef.dur || 2);
+            const _od = actor.side === 'hero' ? Math.max(0, Math.floor(getStat(actor, 'effectDurBonus', state))) : 0;
+            target.grievous = Math.max(target.grievous || 0, (ef.dur || 2) + _od);
             logEvent(state, `💔 ${target.zh_name} 陷入 ${target.grievous} 回合【重伤】（受疗-45%）！`);
           }
         } else if (ef.type === 'slow') {
           if (ef.chance == null || ef.chance >= 100 || state.rng() * 100 < ef.chance + pierce) {
-            target.slow = Math.max(target.slow || 0, ef.dur || 2);
+            const _od = actor.side === 'hero' ? Math.max(0, Math.floor(getStat(actor, 'effectDurBonus', state))) : 0;
+            target.slow = Math.max(target.slow || 0, (ef.dur || 2) + _od);
             logEvent(state, `🐌 ${target.zh_name} 陷入 ${target.slow} 回合【缓速】（速度-3）！`);
           }
         } else if (ef.type === 'debuff') {
             if (state.rng() * 100 < (ef.chance || 100) + pierce - getResist(target, 'debuff')) {
-              pushUniqueMod(target, { stat: ef.stat, val: ef.val, dur: ef.dur || 2, label: skill.name, sourceKey: `${skill.id || skill.name}:debuff:${ef.stat}` });
+              const _od = actor.side === 'hero' ? Math.max(0, Math.floor(getStat(actor, 'effectDurBonus', state))) : 0;
+              pushUniqueMod(target, { stat: ef.stat, val: ef.val, dur: (ef.dur || 2) + _od, label: skill.name, sourceKey: `${skill.id || skill.name}:debuff:${ef.stat}` });
             }
           } else if (ef.type === 'push' || ef.type === 'pull') {
             if (state.rng() * 100 < (ef.chance || 100) + pierce - getResist(target, 'move')) {
@@ -2122,6 +2291,14 @@
             actor._castThornsDone = true;
             actor.thorns = Math.max(actor.thorns || 0, ef.dur || 2);
             logEvent(state, `🌵 ${actor.zh_name} 获得 ${actor.thorns} 回合【荆棘反伤】！`);
+          } else if (ef.type === 'hot' && !actor.dead) {
+            const _hd = (ef.dur || 3) + Math.max(0, Math.floor(getStat(actor, 'effectDurBonus', state)));
+            const _hs = (ef.stacks || 1) + Math.max(0, Math.floor(getStat(actor, 'effectStackBonus', state)));
+            applyHoT(actor, ef.val || 4, _hd, _hs, skill.name);
+          } else if (ef.type === 'sot' && actor.side === 'hero' && !actor.dead) {
+            const _sd = (ef.dur || 3) + Math.max(0, Math.floor(getStat(actor, 'effectDurBonus', state)));
+            const _ss = (ef.stacks || 1) + Math.max(0, Math.floor(getStat(actor, 'effectStackBonus', state)));
+            applySoT(actor, ef.val || 5, _sd, _ss, skill.name);
           } else if (ef.type === 'haste' && !actor.dead && !actor._castHasteDone) {
             actor._castHasteDone = true;
             actor.haste = Math.max(actor.haste || 0, ef.dur || 2);
@@ -2129,15 +2306,28 @@
           }
         }
 
-        // Skill-level element tag (incl. Stage-1/2 skill evolution cloned.element)
-        if (skill.element && ELEM_KEYS.includes(skill.element)) {
-          lastTaggedElem = tagElement(target, skill.element, 3) || lastTaggedElem;
-        }
-        // Equipment 4-piece set on-hit elements (tagged BEFORE reaction check so 3-element reactions trigger!)
-        if (actor.eqBonus && actor.eqBonus.onHitElems && actor.eqBonus.onHitElems.length) {
-          for (let e = 0; e < actor.eqBonus.onHitElems.length; e++) {
-            lastTaggedElem = tagElement(target, actor.eqBonus.onHitElems[e], 3) || lastTaggedElem;
+        // Unified on-hit resistance check (2) skill.element -> (3) actor.eqBonus.onHitElems
+        const _potUni = actor.side === 'hero' ? getStat(actor, 'statusPotency', state) : 0;
+        const _durAddUni = actor.side === 'hero' ? Math.max(0, Math.floor(getStat(actor, 'effectDurBonus', state))) : 0;
+        const _stkAddUni = actor.side === 'hero' ? Math.max(0, Math.floor(getStat(actor, 'effectStackBonus', state))) : 0;
+        const _applyUnifiedElem = (rawE) => {
+          const ne = normalizeElem(rawE);
+          if (!ne) return;
+          if (DOT_ELEMS[ne]) {
+            const dotType = ne === 'poison' ? 'blight' : ne;
+            if (state.rng() * 100 < 125 + pierce + Math.round(_potUni * 0.8) - getResist(target, dotType)) {
+              target.dots.push({ type: dotType, dmg: 1, dur: 3 + _durAddUni });
+              lastTaggedElem = tagElement(target, ne, 3 + _durAddUni, 1, state) || lastTaggedElem;
+            }
+          } else {
+            if (state.rng() * 100 < 130 + pierce + Math.round(_potUni * 0.8) - getResist(target, 'debuff')) {
+              lastTaggedElem = tagElement(target, ne, 3 + _durAddUni, 1 + _stkAddUni, state) || lastTaggedElem;
+            }
           }
+        };
+        if (skill.element && ELEM_KEYS.includes(skill.element)) _applyUnifiedElem(skill.element);
+        if (actor.eqBonus && actor.eqBonus.onHitElems && actor.eqBonus.onHitElems.length) {
+          for (let e = 0; e < actor.eqBonus.onHitElems.length; e++) _applyUnifiedElem(actor.eqBonus.onHitElems[e]);
         }
         if (lastTaggedElem) {
           resolveElementalReactions(state, actor, target, 0, lastTaggedElem);
@@ -2648,6 +2838,18 @@
           });
         }
         u.cooldowns = clean;
+        if (!u.elements || typeof u.elements !== 'object') u.elements = Object.create(null);
+        if (!Array.isArray(u.elemOrder)) {
+          u.elemOrder = Object.keys(u.elements).filter((ek) => Number(u.elements[ek]) > 0);
+        }
+        if (!u.elemStacks || typeof u.elemStacks !== 'object') {
+          u.elemStacks = Object.create(null);
+          u.elemOrder.forEach((ek) => { u.elemStacks[ek] = Math.max(1, Number(u.elements[ek]) || 1); });
+        }
+        if (!Array.isArray(u.hots)) u.hots = [];
+        if (!Array.isArray(u.sots)) u.sots = [];
+        if (!Number.isFinite(u.effectDurBonus)) u.effectDurBonus = 0;
+        if (!Number.isFinite(u.effectStackBonus)) u.effectStackBonus = 0;
       }
     };
     normalizeCooldowns(state.heroes);
@@ -2729,7 +2931,7 @@
     startNextRound, stepNextTurn, executeSkill, chooseEnemyAction, chooseHeroAutoAction,
     simulateBattle, getStat, getResist, getTorchBracket, unitOccupiedRanks,
     unitCoversAnyRank, moveUnitInSide, shuffleSide, applyElementAndCheckReaction,
-    tagElement, resolveElementalReactions, pushUniqueMod, serializeCombatState, rehydrateCombatState,
+    tagElement, resolveElementalReactions, diminishingStackFactor, computeFixedConsumption, applyHoT, applySoT, tickUnitHoTSoT, pushUniqueMod, serializeCombatState, rehydrateCombatState,
     VIRTUES, AFFLICTIONS, ELEM_KEYS, BOSS_PHASE_TELEGRAPHS, getBossTelegraphsForRegion,
     TACTICAL_STATUS_META,
   };

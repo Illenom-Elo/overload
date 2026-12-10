@@ -4053,10 +4053,34 @@
 
 
   const _HERO_SEC_BASE = {"ds_whale": {"critDmg": 150, "armorPen": 10, "statusPotency": 10, "procRate": 5, "skillHaste": 8}, "gpt_dragon": {"critDmg": 155, "armorPen": 12, "statusPotency": 8, "procRate": 5, "skillHaste": 5}, "claude_flame": {"critDmg": 155, "armorPen": 6, "statusPotency": 18, "procRate": 8, "skillHaste": 8}, "gemini_cat": {"critDmg": 165, "armorPen": 8, "statusPotency": 6, "procRate": 14, "skillHaste": 10}, "grok_vamp": {"critDmg": 160, "armorPen": 8, "statusPotency": 16, "procRate": 10, "skillHaste": 6}, "sd_seed": {"critDmg": 150, "armorPen": 5, "statusPotency": 22, "procRate": 12, "skillHaste": 8}, "minimax_conch": {"critDmg": 145, "armorPen": 0, "statusPotency": 12, "procRate": 8, "skillHaste": 15}, "kimi_moon": {"critDmg": 170, "armorPen": 15, "statusPotency": 5, "procRate": 8, "skillHaste": 6}, "glm_fox": {"critDmg": 155, "armorPen": 6, "statusPotency": 18, "procRate": 10, "skillHaste": 10}, "qwen_summon": {"critDmg": 150, "armorPen": 8, "statusPotency": 14, "procRate": 14, "skillHaste": 12}, "wenxin_antique": {"critDmg": 155, "armorPen": 6, "statusPotency": 14, "procRate": 12, "skillHaste": 8}, "mistral_baguette": {"critDmg": 165, "armorPen": 14, "statusPotency": 8, "procRate": 12, "skillHaste": 8}, "llama_alpaca": {"critDmg": 145, "armorPen": 4, "statusPotency": 20, "procRate": 10, "skillHaste": 12}, "longcat_hunter": {"critDmg": 160, "armorPen": 16, "statusPotency": 8, "procRate": 6, "skillHaste": 6}, "mimo_jester": {"critDmg": 160, "armorPen": 6, "statusPotency": 12, "procRate": 15, "skillHaste": 14}};
+  const _C9_SK_SUPPORT_ADAPT = {
+    minimax_conch:  { effectDurBonus: 1, effectStackBonus: 0, hot: { val: 4, dur: 3 }, sot: { val: 5, dur: 3 } },
+    llama_alpaca:   { effectDurBonus: 1, effectStackBonus: 1, hot: { val: 3, dur: 3 }, sot: { val: 6, dur: 3 } },
+    ds_whale:       { effectDurBonus: 1, effectStackBonus: 0, hot: { val: 4, dur: 3 }, sot: null },
+    wenxin_antique: { effectDurBonus: 1, effectStackBonus: 1, hot: null, sot: { val: 5, dur: 3 } },
+    sd_seed:        { effectDurBonus: 0, effectStackBonus: 1, hot: null, sot: null }
+  };
   if (Array.isArray(DD_HEROES)) {
     DD_HEROES.forEach(h => {
       if (h && h.stats && _HERO_SEC_BASE[h.id]) {
         Object.assign(h.stats, _HERO_SEC_BASE[h.id]);
+      }
+      const sup = h && _C9_SK_SUPPORT_ADAPT[h.id];
+      if (sup && h.stats) {
+        h.stats.effectDurBonus = (h.stats.effectDurBonus || 0) + sup.effectDurBonus;
+        h.stats.effectStackBonus = (h.stats.effectStackBonus || 0) + sup.effectStackBonus;
+        if (Array.isArray(h.skills)) {
+          const supSk = h.skills.find(sk => sk && (sk.type === 'heal' || sk.type === 'buff'));
+          if (supSk) {
+            if (!Array.isArray(supSk.effects)) supSk.effects = [];
+            if (sup.hot && !supSk.effects.some(e => e && e.type === 'hot')) {
+              supSk.effects.push({ type: 'hot', val: sup.hot.val, dur: sup.hot.dur, stacks: 1 });
+            }
+            if (sup.sot && !supSk.effects.some(e => e && e.type === 'sot')) {
+              supSk.effects.push({ type: 'sot', val: sup.sot.val, dur: sup.sot.dur, stacks: 1 });
+            }
+          }
+        }
       }
     });
   }

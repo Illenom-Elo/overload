@@ -1,75 +1,134 @@
-// Extracted verbatim from Overload index.html — All 48 Elemental Reactions (24 Dual + 24 Triple)
-(function(global){
+// Overload Chibi-Dungeon — Strict Attachment-Order 48 Elemental Reactions (8 Anchors x [3 Dual + 3 Triple])
+// 3-Regular Directed Dual Graph (out=3, in=3 for all 8 elements), all 24 triples bridgeable.
+(function (global) {
   'use strict';
+
   const DD_ELEMENTS = {
-    burn:   { id: 'burn',   zh: '灼烧', color: '#ff7b38', icon: '🔥' },
-    shock:  { id: 'shock',  zh: '感电', color: '#5ce1e6', icon: '⚡' },
-    freeze: { id: 'freeze', zh: '冻结', color: '#7dd3fc', icon: '❄️' },
-    sunder: { id: 'sunder', zh: '破甲', color: '#ffd166', icon: '🛡️' },
-    poison: { id: 'poison', zh: '剧毒', color: '#8be87a', icon: '☠️' },
-    bleed:  { id: 'bleed',  zh: '流血', color: '#ff4d6d', icon: '🩸' },
-    void:   { id: 'void',   zh: '虚空', color: '#c77dff', icon: '🌀' },
-    curse:  { id: 'curse',  zh: '衰变', color: '#ff8ec6', icon: '👁️' }
+    burn:   { id: 'burn',   zh: '灼烧', en: 'Burn',   color: '#ff7b38', icon: '🔥', kind: 'dot',    stackDesc: '持续火焰伤害（DoT）' },
+    shock:  { id: 'shock',  zh: '感电', en: 'Shock',  color: '#5ce1e6', icon: '⚡', kind: 'nondot', stackDesc: '每层基准：闪避-8 / 受暴击+6%（递减叠加）' },
+    freeze: { id: 'freeze', zh: '冻结', en: 'Freeze', color: '#7dd3fc', icon: '❄️', kind: 'nondot', stackDesc: '每层基准：速度-2（≥6层触发眩晕判定并消耗2层）' },
+    sunder: { id: 'sunder', zh: '破甲', en: 'Sunder', color: '#ffd166', icon: '🛡️', kind: 'nondot', stackDesc: '每层基准：护甲-10%（递减叠加）' },
+    poison: { id: 'poison', zh: '剧毒', en: 'Poison', color: '#8be87a', icon: '☠️', kind: 'dot',    stackDesc: '持续毒素伤害（DoT）' },
+    bleed:  { id: 'bleed',  zh: '流血', en: 'Bleed',  color: '#ff4d6d', icon: '🩸', kind: 'dot',    stackDesc: '持续流血伤害（DoT）' },
+    void:   { id: 'void',   zh: '虚空', en: 'Void',   color: '#c77dff', icon: '🌀', kind: 'nondot', stackDesc: '每层基准：全抗性-10%（递减叠加）' },
+    curse:  { id: 'curse',  zh: '衰变', en: 'Curse',  color: '#ff8ec6', icon: '👁️', kind: 'nondot', stackDesc: '每层基准：伤害-8% / 受疗-16%（递减叠加）' }
   };
+
   const DD_REACTIONS = [
-    // === 24 种双异常反应 ===
-    { id: 'rx2_burn_shock',    name: '超载等离子爆', req: ['burn','shock'],    kind: 'blast',   mult: 2.30, rad: 240, color: '#ff9f1c', addSt: 'sunder', addN: 2, desc: '电火超载引爆邻格等离子震波并叠破甲×2' },
-    { id: 'rx2_burn_freeze',   name: '极温融化爆',   req: ['burn','freeze'],   kind: 'crit',    mult: 2.45, rad: 175, color: '#ff9666', addSt: 'burn',   addN: 2, desc: '冰火骤变2.45倍必定暴击重创并溅射灼烧×2' },
-    { id: 'rx2_burn_sunder',   name: '熔甲穿刺',     req: ['burn','sunder'],   kind: 'sunder',  mult: 2.05, rad: 190, color: '#ffd166', addSt: 'sunder', addN: 3, desc: '高温熔穿重甲，叠破甲×3并无视正面护甲' },
-    { id: 'rx2_burn_poison',   name: '毒气轰燃',     req: ['burn','poison'],   kind: 'blast',   mult: 2.45, rad: 250, color: '#8be87a', addSt: 'burn',   addN: 2, desc: '引爆邻格剧毒化学烈焰爆并扩散灼烧×2' },
-    { id: 'rx2_burn_bleed',    name: '焦血沸腾',     req: ['burn','bleed'],    kind: 'blast',   mult: 2.25, rad: 215, color: '#ff9666', addSt: 'bleed',  addN: 2, desc: '沸腾血液引发猩红炎爆并扩散流血×2' },
-    { id: 'rx2_burn_void',     name: '恒星坍缩',     req: ['burn','void'],     kind: 'pull',    mult: 2.35, rad: 250, color: '#ff9666', addSt: 'burn',   addN: 3, desc: '引力聚怪后引爆邻格超新星火环并叠灼烧×3' },
-    { id: 'rx2_burn_curse',    name: '诅咒冥火',     req: ['burn','curse'],    kind: 'blast',   mult: 2.55, rad: 235, color: '#ff8ec6', addSt: 'burn',   addN: 3, desc: '2.55倍冥火爆炸，抑制回血并叠灼烧×3' },
-    { id: 'rx2_shock_freeze',  name: '极寒超导',     req: ['shock','freeze'],  kind: 'stun_ch', mult: 2.15, rad: 220, color: '#7dd3fc', addSt: 'sunder', addN: 3, desc: '连锁弹射超导冰雷链、概率强控眩晕并叠破甲×3' },
-    { id: 'rx2_shock_sunder',  name: '电磁穿甲雷',   req: ['shock','sunder'],  kind: 'chain',   mult: 2.20, rad: 215, color: '#ffd166', addSt: 'sunder', addN: 2, desc: '连锁弹射穿甲链雷并扩散破甲×2' },
-    { id: 'rx2_shock_bleed',   name: '猩红电刑',     req: ['shock','bleed'],   kind: 'crit',    mult: 2.35, rad: 155, color: '#ff4d6d', addSt: 'bleed',  addN: 2, desc: '血液导电必暴电刑处决，回复8%生命并叠流血×2' },
-    { id: 'rx2_shock_void',    name: '奇点磁暴',     req: ['shock','void'],    kind: 'pull',    mult: 2.25, rad: 245, color: '#7dd3fc', addSt: 'shock',  addN: 2, desc: '强力聚怪并触发连锁弹射奇点高压磁暴链雷' },
-    { id: 'rx2_shock_curse',   name: '相位破魔雷',   req: ['shock','curse'],   kind: 'clear',   mult: 2.05, rad: 260, color: '#c77dff', addSt: 'shock',  addN: 2, desc: '清除敌方反击与增益并释放衰变雷波' },
-    { id: 'rx2_freeze_sunder', name: '脆裂碎甲',     req: ['freeze','sunder'], kind: 'shatter', mult: 2.25, rad: 200, color: '#9ef5ff', addSt: 'sunder', addN: 3, desc: '深寒概率强控眩晕并震碎重甲，叠破甲×3' },
-    { id: 'rx2_freeze_poison', name: '冻瘴瘟疫',     req: ['freeze','poison'], kind: 'cloud',   mult: 1.95, rad: 245, color: '#5ce1e6', addSt: 'poison', addN: 3, desc: '爆发邻格极寒毒雾环，广域减速并叠剧毒×3' },
-    { id: 'rx2_freeze_bleed',  name: '血晶穿刺',     req: ['freeze','bleed'],  kind: 'crit',    mult: 2.30, rad: 165, color: '#7ce8ff', addSt: 'bleed',  addN: 2, desc: '凝固血液化作冰刺必暴穿刺，概率强控眩晕' },
-    { id: 'rx2_freeze_void',   name: '绝对零域',     req: ['freeze','void'],   kind: 'shatter', mult: 2.35, rad: 235, color: '#9ef5ff', addSt: 'freeze', addN: 3, desc: '空间冻结概率强控眩晕并引发邻格空间碎裂' },
-    { id: 'rx2_sunder_bleed',  name: '断骨重创',     req: ['sunder','bleed'],  kind: 'crit',    mult: 2.40, rad: 160, color: '#ffd166', addSt: 'bleed',  addN: 3, desc: '直击破甲弱点触发必暴重创并扩散流血×3' },
-    { id: 'rx2_sunder_void',   name: '重力崩甲',     req: ['sunder','void'],   kind: 'pull',    mult: 2.20, rad: 225, color: '#c495ff', addSt: 'sunder', addN: 3, desc: '引力碾碎护甲，聚怪并施加破甲×3' },
-    { id: 'rx2_poison_bleed',  name: '剧毒坏疽',     req: ['poison','bleed'],  kind: 'corrupt', mult: 2.15, rad: 215, color: '#80ed99', addSt: 'poison', addN: 3, desc: '毒素沿伤口深入脏腑，广域扩散剧毒×3' },
-    { id: 'rx2_poison_void',   name: '深渊毒巢',     req: ['poison','void'],   kind: 'pull',    mult: 2.10, rad: 240, color: '#8be87a', addSt: 'poison', addN: 3, desc: '聚怪至毒巢中心引爆深渊剧毒×3' },
-    { id: 'rx2_poison_curse',  name: '瘟疫蚀魂',     req: ['poison','curse'],  kind: 'corrupt', mult: 2.25, rad: 225, color: '#8be87a', addSt: 'curse',  addN: 3, desc: '剧毒衰变为灵魂侵蚀瘟疫，广域叠衰变×3' },
-    { id: 'rx2_bleed_void',    name: '暗血虹吸',     req: ['bleed','void'],    kind: 'vamp',    mult: 2.20, rad: 210, color: '#ff8ec6', addSt: 'bleed',  addN: 2, desc: '虚空抽取血液爆发血环，回复 8% 最大生命' },
-    { id: 'rx2_bleed_curse',   name: '鲜血献祭',     req: ['bleed','curse'],   kind: 'vamp',    mult: 2.45, rad: 215, color: '#ff8ec6', addSt: 'bleed',  addN: 3, desc: '血魔法献祭高伤血爆，回复 8% 最大生命' },
-    { id: 'rx2_void_curse',    name: '终焉坍缩',     req: ['void','curse'],    kind: 'pull',    mult: 2.70, rad: 260, color: '#ff6b98', addSt: 'sunder', addN: 3, desc: '强力聚怪并引爆2.7倍坍缩，叠破甲×3' },
-    // === 24 种三异常终极三角反应（每流派3组） ===
-    { id: 'rx3_superconduct_shatter', name: '绝对超导崩甲', req: ['freeze','shock','sunder'], kind: 'stun_ch', mult: 3.35, rad: 265, color: '#7dd3fc', addSt: 'sunder', addN: 3, desc: '[三异常·冰雷] 连锁弹射超导链雷+1回合深寒定身+破甲×3' },
-    { id: 'rx3_cryo_singularity_arc', name: '零度奇点雷暴', req: ['freeze','shock','void'],   kind: 'pull',    mult: 3.45, rad: 280, color: '#7ce8ff', addSt: 'freeze', addN: 3, desc: '[三异常·冰雷] 引力聚怪冻结并释放连锁弹射零度雷暴' },
-    { id: 'rx3_storm_entropy',        name: '极寒熵增雷狱', req: ['freeze','shock','curse'],  kind: 'shatter', mult: 3.40, rad: 275, color: '#4deeea', addSt: 'curse',  addN: 2, desc: '[三异常·冰雷] 冻结雷狱爆发邻格碎冰真伤并叠衰变×2' },
-    { id: 'rx3_supernova_collapse',   name: '寂灭超新星',   req: ['void','curse','burn'],     kind: 'pull',    mult: 3.75, rad: 295, color: '#ff8ec6', addSt: 'burn',   addN: 3, desc: '[三异常·虚空] 终极聚怪引爆邻格超新星冥火核爆' },
-    { id: 'rx3_phase_annihilation',   name: '相位寂灭磁暴', req: ['void','curse','shock'],    kind: 'clear',   mult: 3.50, rad: 330, color: '#c77dff', addSt: 'void',   addN: 3, desc: '[三异常·虚空] 驱散邻格敌方全部增益并释放虚空磁暴' },
-    { id: 'rx3_zero_dimension',       name: '零维终焉冻结', req: ['void','curse','freeze'],   kind: 'shatter', mult: 3.60, rad: 285, color: '#9ef5ff', addSt: 'curse',  addN: 3, desc: '[三异常·虚空] 空间概率强控眩晕并引爆零维碎冰坍缩' },
-    { id: 'rx3_plague_sacrifice',     name: '猩红瘟疫大祭', req: ['poison','bleed','curse'],  kind: 'vamp',    mult: 3.55, rad: 275, color: '#8be87a', addSt: 'poison', addN: 3, desc: '[三异常·毒血] 瘟疫血祭核爆，回8%生命并叠剧毒×3' },
-    { id: 'rx3_abyssal_necrosis',     name: '深渊腐血吞噬', req: ['poison','bleed','void'],   kind: 'pull',    mult: 3.45, rad: 270, color: '#80ed99', addSt: 'poison', addN: 3, desc: '[三异常·毒血] 聚怪引发深渊坏疽吞噬，叠剧毒×3' },
-    { id: 'rx3_blight_hellfire',      name: '凋零冥火毒爆', req: ['poison','burn','curse'],   kind: 'blast',   mult: 3.65, rad: 285, color: '#8be87a', addSt: 'curse',  addN: 3, desc: '[三异常·毒血] 毒火衰变三连殉爆并扩散衰变×3' },
-    { id: 'rx3_plasma_overload',      name: '等离子穿甲核爆',req: ['burn','shock','sunder'],  kind: 'blast',   mult: 3.50, rad: 280, color: '#ff9666', addSt: 'sunder', addN: 3, desc: '[三异常·烈焰] 邻格超载等离子核爆击穿重甲' },
-    { id: 'rx3_tri_element_nova',     name: '三相元素超新星',req: ['burn','freeze','shock'],  kind: 'blast',   mult: 3.60, rad: 290, color: '#ff9f1c', addSt: 'burn',   addN: 3, desc: '[三异常·烈焰] 冰火雷三相共鸣引爆邻格全元素新星' },
-    { id: 'rx3_toxic_starfall',       name: '剧毒恒星轰燃', req: ['burn','poison','void'],    kind: 'pull',    mult: 3.55, rad: 285, color: '#ff9666', addSt: 'burn',   addN: 3, desc: '[三异常·烈焰] 聚怪降下剧毒恒星轰燃并叠灼烧×3' },
-    { id: 'rx3_blood_hellfire',       name: '业火血祭狂爆', req: ['bleed','burn','curse'],    kind: 'vamp',    mult: 3.70, rad: 265, color: '#ff6b98', addSt: 'bleed',  addN: 3, desc: '[三异常·爆血] 燃烧猩红之血3.7倍血爆，回8%生命' },
-    { id: 'rx3_execution_ritual',     name: '断骨献祭处决', req: ['bleed','sunder','curse'],  kind: 'crit',    mult: 3.85, rad: 210, color: '#ff6b98', addSt: 'bleed',  addN: 3, desc: '[三异常·爆血] 必暴断骨血祭处决并扩散流血×3' },
-    { id: 'rx3_crimson_singularity',  name: '猩红磁暴血涡', req: ['bleed','shock','void'],    kind: 'pull',    mult: 3.45, rad: 270, color: '#ff4d6d', addSt: 'bleed',  addN: 3, desc: '[三异常·爆血] 聚怪血涡引爆电刑震荡并叠流血×3' },
-    { id: 'rx3_orbital_meltdown',     name: '轨道熔甲坍缩', req: ['sunder','void','burn'],    kind: 'sunder',  mult: 3.65, rad: 275, color: '#ffd166', addSt: 'sunder', addN: 4, desc: '[三异常·重炮] 熔解重甲引发引力穿刺核爆，叠破甲×4' },
-    { id: 'rx3_dimensional_shatter',  name: '维度碎甲穿刺', req: ['sunder','freeze','void'],  kind: 'crit',    mult: 3.70, rad: 220, color: '#c495ff', addSt: 'sunder', addN: 3, desc: '[三异常·重炮] 维度定身并触发必暴无视正面重甲穿刺' },
-    { id: 'rx3_emp_armor_break',      name: '电磁衰变破防', req: ['sunder','shock','curse'],  kind: 'chain',   mult: 3.40, rad: 255, color: '#ffe66d', addSt: 'sunder', addN: 3, desc: '[三异常·重炮] 连锁弹射破防电磁链雷彻底削弱护甲与抗性' },
-    { id: 'rx3_thorns_counter',       name: '荆棘电刑反震', req: ['sunder','bleed','shock'],  kind: 'push',    mult: 3.30, rad: 260, color: '#6ef3c5', addSt: 'bleed',  addN: 3, desc: '[三异常·反伤] 强力击退周围敌群并引爆荆棘电刑反震' },
-    { id: 'rx3_frost_spike_revenge',  name: '寒刺血晶反冲', req: ['freeze','bleed','sunder'], kind: 'shatter', mult: 3.35, rad: 245, color: '#7ce8ff', addSt: 'sunder', addN: 3, desc: '[三异常·反伤] 冻结击退并爆裂血晶冰刺反冲' },
-    { id: 'rx3_aegis_null_field',     name: '圣盾虚空净域',req: ['void','sunder','curse'],  kind: 'clear',   mult: 3.45, rad: 310, color: '#7bf2e3', addSt: 'sunder', addN: 3, desc: '[三异常·反伤] 清空敌方反击与增益并强化全体抗性' },
-    { id: 'rx3_overcrit_barrage',     name: '炽血雷暴连斩', req: ['burn','bleed','shock'],    kind: 'crit',    mult: 3.60, rad: 225, color: '#ff7ab6', addSt: 'bleed',  addN: 2, desc: '[三异常·极速] 必暴连斩爆发并触发连锁弹射追击链雷' },
-    { id: 'rx3_thermal_shatter',      name: '热震碎甲暴击', req: ['burn','freeze','sunder'],  kind: 'crit',    mult: 3.65, rad: 230, color: '#ff9f1c', addSt: 'sunder', addN: 3, desc: '[三异常·极速] 温差热震必定暴击击穿重甲' },
-    { id: 'rx3_cryo_acid_chain',      name: '冰酸高压链爆', req: ['poison','shock','freeze'], kind: 'chain',   mult: 3.35, rad: 260, color: '#5ce1e6', addSt: 'poison', addN: 3, desc: '[三异常·极速] 连锁弹射冰酸高压链雷扩散减速与剧毒' }
+    // ==================== 1. burn 先手 (3 Dual + 3 Triple) ====================
+    { id: 'rx2_burn_freeze',   anchor: 'burn', triggers: ['freeze'],            req: ['burn','freeze'],            name: '极温融化爆',     kind: 'crit',    mult: 2.45, rad: 175, color: '#ff9666', addSt: 'burn',   addN: 2, desc: '灼烧先手接冻结：冰火骤变2.45倍必暴重创并溅射灼烧×2' },
+    { id: 'rx2_burn_shock',    anchor: 'burn', triggers: ['shock'],             req: ['burn','shock'],             name: '超载等离子爆',   kind: 'blast',   mult: 2.30, rad: 240, color: '#ff9f1c', addSt: 'sunder', addN: 2, desc: '灼烧先手接感电：引爆邻格等离子震波并叠破甲×2' },
+    { id: 'rx2_burn_poison',   anchor: 'burn', triggers: ['poison'],            req: ['burn','poison'],            name: '毒气轰燃',       kind: 'blast',   mult: 2.45, rad: 250, color: '#8be87a', addSt: 'burn',   addN: 2, desc: '灼烧先手接剧毒：引爆邻格化学烈焰爆并扩散灼烧×2' },
+    { id: 'rx3_plasma_overload',  anchor: 'burn', triggers: ['sunder','shock'], req: ['burn','sunder','shock'],    name: '等离子穿甲核爆', kind: 'blast',   mult: 3.50, rad: 280, color: '#ff9666', addSt: 'sunder', addN: 3, desc: '[灼烧先手·三元素] 邻格超载等离子核爆击穿重甲并叠破甲×3' },
+    { id: 'rx3_toxic_starfall',   anchor: 'burn', triggers: ['void','poison'],  req: ['burn','void','poison'],     name: '剧毒恒星轰燃',   kind: 'pull',    mult: 3.55, rad: 285, color: '#ff9666', addSt: 'burn',   addN: 3, desc: '[灼烧先手·三元素] 聚怪降下剧毒恒星轰燃并叠灼烧×3' },
+    { id: 'rx3_blood_hellfire',   anchor: 'burn', triggers: ['curse','bleed'],  req: ['burn','curse','bleed'],     name: '业火血祭狂爆',   kind: 'vamp',    mult: 3.70, rad: 265, color: '#ff6b98', addSt: 'bleed',  addN: 3, desc: '[灼烧先手·三元素] 燃烧猩红之血3.7倍血爆，回复8%生命' },
+
+    // ==================== 2. shock 先手 (3 Dual + 3 Triple) ====================
+    { id: 'rx2_shock_freeze',  anchor: 'shock', triggers: ['freeze'],           req: ['shock','freeze'],           name: '极寒超导',       kind: 'stun_ch', mult: 2.15, rad: 220, color: '#7dd3fc', addSt: 'sunder', addN: 3, desc: '感电先手接冻结：连锁超导冰雷链、概率眩晕并叠破甲×3' },
+    { id: 'rx2_shock_sunder',  anchor: 'shock', triggers: ['sunder'],           req: ['shock','sunder'],           name: '电磁穿甲雷',     kind: 'chain',   mult: 2.20, rad: 215, color: '#ffd166', addSt: 'sunder', addN: 2, desc: '感电先手接破甲：连锁弹射穿甲链雷并扩散破甲×2' },
+    { id: 'rx2_shock_bleed',   anchor: 'shock', triggers: ['bleed'],            req: ['shock','bleed'],            name: '猩红电刑',       kind: 'crit',    mult: 2.35, rad: 155, color: '#ff4d6d', addSt: 'bleed',  addN: 2, desc: '感电先手接流血：血液导电必暴电刑，回复8%生命并叠流血×2' },
+    { id: 'rx3_tri_element_nova', anchor: 'shock', triggers: ['burn','freeze'], req: ['shock','burn','freeze'],    name: '三相元素超新星', kind: 'blast',   mult: 3.60, rad: 290, color: '#ff9f1c', addSt: 'burn',   addN: 3, desc: '[感电先手·三元素] 冰火雷三相共鸣引爆邻格全元素新星' },
+    { id: 'rx3_crimson_singularity', anchor: 'shock', triggers: ['void','bleed'], req: ['shock','void','bleed'],   name: '猩红磁暴血涡',   kind: 'pull',    mult: 3.45, rad: 270, color: '#ff4d6d', addSt: 'bleed',  addN: 3, desc: '[感电先手·三元素] 聚怪血涡引爆电刑震荡并叠流血×3' },
+    { id: 'rx3_emp_armor_break',  anchor: 'shock', triggers: ['curse','sunder'], req: ['shock','curse','sunder'],  name: '电磁衰变破防',   kind: 'chain',   mult: 3.40, rad: 255, color: '#ffe66d', addSt: 'sunder', addN: 3, desc: '[感电先手·三元素] 连锁弹射破防电磁链雷彻底削弱护甲与抗性' },
+
+    // ==================== 3. freeze 先手 (3 Dual + 3 Triple) ====================
+    { id: 'rx2_freeze_sunder', anchor: 'freeze', triggers: ['sunder'],          req: ['freeze','sunder'],          name: '脆裂碎甲',       kind: 'shatter', mult: 2.25, rad: 200, color: '#9ef5ff', addSt: 'sunder', addN: 3, desc: '冻结先手接破甲：深寒概率眩晕并震碎重甲，叠破甲×3' },
+    { id: 'rx2_freeze_poison', anchor: 'freeze', triggers: ['poison'],          req: ['freeze','poison'],          name: '冻瘴瘟疫',       kind: 'cloud',   mult: 1.95, rad: 245, color: '#5ce1e6', addSt: 'poison', addN: 3, desc: '冻结先手接剧毒：爆发邻格极寒毒雾环，广域减速并叠剧毒×3' },
+    { id: 'rx2_freeze_void',   anchor: 'freeze', triggers: ['void'],            req: ['freeze','void'],            name: '绝对零域',       kind: 'shatter', mult: 2.35, rad: 235, color: '#9ef5ff', addSt: 'freeze', addN: 3, desc: '冻结先手接虚空：空间冻结概率眩晕并引发邻格空间碎裂' },
+    { id: 'rx3_thermal_shatter',  anchor: 'freeze', triggers: ['burn','sunder'], req: ['freeze','burn','sunder'],  name: '热震碎甲暴击',   kind: 'crit',    mult: 3.65, rad: 230, color: '#ff9f1c', addSt: 'sunder', addN: 3, desc: '[冻结先手·三元素] 温差热震必定暴击击穿重甲并叠破甲×3' },
+    { id: 'rx3_cryo_singularity_arc', anchor: 'freeze', triggers: ['shock','void'], req: ['freeze','shock','void'], name: '零度奇点雷暴',  kind: 'pull',    mult: 3.45, rad: 280, color: '#7ce8ff', addSt: 'freeze', addN: 3, desc: '[冻结先手·三元素] 引力聚怪冻结并释放连锁弹射零度雷暴' },
+    { id: 'rx3_storm_entropy',    anchor: 'freeze', triggers: ['curse','shock'], req: ['freeze','curse','shock'],  name: '极寒熵增雷狱',   kind: 'shatter', mult: 3.40, rad: 275, color: '#4deeea', addSt: 'curse',  addN: 2, desc: '[冻结先手·三元素] 冻结雷狱爆发邻格碎冰真伤并叠衰变×2' },
+
+    // ==================== 4. sunder 先手 (3 Dual + 3 Triple) ====================
+    { id: 'rx2_sunder_burn',   anchor: 'sunder', triggers: ['burn'],            req: ['sunder','burn'],            name: '熔甲穿刺',       kind: 'sunder',  mult: 2.05, rad: 190, color: '#ffd166', addSt: 'sunder', addN: 3, desc: '破甲先手接灼烧：高温熔穿重甲，叠破甲×3并无视正面护甲' },
+    { id: 'rx2_sunder_bleed',  anchor: 'sunder', triggers: ['bleed'],           req: ['sunder','bleed'],           name: '断骨重创',       kind: 'crit',    mult: 2.40, rad: 160, color: '#ffd166', addSt: 'bleed',  addN: 3, desc: '破甲先手接流血：直击弱点必暴重创并扩散流血×3' },
+    { id: 'rx2_sunder_void',   anchor: 'sunder', triggers: ['void'],            req: ['sunder','void'],            name: '重力崩甲',       kind: 'pull',    mult: 2.20, rad: 225, color: '#c495ff', addSt: 'sunder', addN: 3, desc: '破甲先手接虚空：引力碾碎护甲，聚怪并施加破甲×3' },
+    { id: 'rx3_superconduct_shatter', anchor: 'sunder', triggers: ['freeze','shock'], req: ['sunder','freeze','shock'], name: '绝对超导崩甲', kind: 'stun_ch', mult: 3.35, rad: 265, color: '#7dd3fc', addSt: 'sunder', addN: 3, desc: '[破甲先手·三元素] 连锁超导链雷+深寒定身+破甲×3' },
+    { id: 'rx3_dimensional_shatter',  anchor: 'sunder', triggers: ['freeze','void'],  req: ['sunder','freeze','void'],  name: '维度碎甲穿刺', kind: 'crit',    mult: 3.70, rad: 220, color: '#c495ff', addSt: 'sunder', addN: 3, desc: '[破甲先手·三元素] 维度定身并触发必暴无视正面重甲穿刺' },
+    { id: 'rx3_thorns_counter',       anchor: 'sunder', triggers: ['shock','bleed'],  req: ['sunder','shock','bleed'],  name: '荆棘电刑反震', kind: 'push',    mult: 3.30, rad: 260, color: '#6ef3c5', addSt: 'bleed',  addN: 3, desc: '[破甲先手·三元素] 强力击退敌群并引爆荆棘电刑反震' },
+
+    // ==================== 5. poison 先手 (3 Dual + 3 Triple) ====================
+    { id: 'rx2_poison_bleed',  anchor: 'poison', triggers: ['bleed'],           req: ['poison','bleed'],           name: '剧毒坏疽',       kind: 'corrupt', mult: 2.15, rad: 215, color: '#80ed99', addSt: 'poison', addN: 3, desc: '剧毒先手接流血：毒素沿伤口深入脏腑，广域扩散剧毒×3' },
+    { id: 'rx2_poison_void',   anchor: 'poison', triggers: ['void'],            req: ['poison','void'],            name: '深渊毒巢',       kind: 'pull',    mult: 2.10, rad: 240, color: '#8be87a', addSt: 'poison', addN: 3, desc: '剧毒先手接虚空：聚怪至毒巢中心引爆深渊剧毒×3' },
+    { id: 'rx2_poison_curse',  anchor: 'poison', triggers: ['curse'],           req: ['poison','curse'],           name: '瘟疫蚀魂',       kind: 'corrupt', mult: 2.25, rad: 225, color: '#8be87a', addSt: 'curse',  addN: 3, desc: '剧毒先手接衰变：剧毒衰变为灵魂侵蚀瘟疫，广域叠衰变×3' },
+    { id: 'rx3_blight_hellfire',  anchor: 'poison', triggers: ['burn','curse'],   req: ['poison','burn','curse'],   name: '凋零冥火毒爆',   kind: 'blast',   mult: 3.65, rad: 285, color: '#8be87a', addSt: 'curse',  addN: 3, desc: '[剧毒先手·三元素] 毒火衰变三连殉爆并扩散衰变×3' },
+    { id: 'rx3_cryo_acid_chain',  anchor: 'poison', triggers: ['shock','freeze'], req: ['poison','shock','freeze'], name: '冰酸高压链爆',   kind: 'chain',   mult: 3.35, rad: 260, color: '#5ce1e6', addSt: 'poison', addN: 3, desc: '[剧毒先手·三元素] 连锁弹射冰酸高压链雷扩散减速与剧毒' },
+    { id: 'rx3_corrosive_fracture', anchor: 'poison', triggers: ['sunder','bleed'], req: ['poison','sunder','bleed'], name: '腐骨毒蚀崩裂', kind: 'corrupt', mult: 3.45, rad: 255, color: '#80ed99', addSt: 'poison', addN: 3, desc: '[剧毒先手·三元素] 毒液侵蚀碎骨伤口，引爆邻格腐骨崩裂' },
+
+    // ==================== 6. bleed 先手 (3 Dual + 3 Triple) ====================
+    { id: 'rx2_bleed_burn',    anchor: 'bleed', triggers: ['burn'],             req: ['bleed','burn'],             name: '焦血沸腾',       kind: 'blast',   mult: 2.25, rad: 215, color: '#ff9666', addSt: 'bleed',  addN: 2, desc: '流血先手接灼烧：沸腾血液引发猩红炎爆并扩散流血×2' },
+    { id: 'rx2_bleed_freeze',  anchor: 'bleed', triggers: ['freeze'],           req: ['bleed','freeze'],           name: '血晶穿刺',       kind: 'crit',    mult: 2.30, rad: 165, color: '#7ce8ff', addSt: 'bleed',  addN: 2, desc: '流血先手接冻结：凝固血液化作冰刺必暴穿刺，概率眩晕' },
+    { id: 'rx2_bleed_curse',   anchor: 'bleed', triggers: ['curse'],            req: ['bleed','curse'],            name: '鲜血献祭',       kind: 'vamp',    mult: 2.45, rad: 215, color: '#ff8ec6', addSt: 'bleed',  addN: 3, desc: '流血先手接衰变：血魔法献祭高伤血爆，回复8%最大生命' },
+    { id: 'rx3_execution_ritual', anchor: 'bleed', triggers: ['sunder','curse'], req: ['bleed','sunder','curse'],  name: '断骨献祭处决',   kind: 'crit',    mult: 3.85, rad: 210, color: '#ff6b98', addSt: 'bleed',  addN: 3, desc: '[流血先手·三元素] 必暴断骨血祭处决并扩散流血×3' },
+    { id: 'rx3_overcrit_barrage', anchor: 'bleed', triggers: ['shock','burn'],   req: ['bleed','shock','burn'],    name: '炽血雷暴连斩',   kind: 'crit',    mult: 3.60, rad: 225, color: '#ff7ab6', addSt: 'bleed',  addN: 2, desc: '[流血先手·三元素] 必暴连斩爆发并触发连锁追击链雷' },
+    { id: 'rx3_abyssal_necrosis', anchor: 'bleed', triggers: ['poison','void'],  req: ['bleed','poison','void'],   name: '深渊腐血吞噬',   kind: 'pull',    mult: 3.45, rad: 270, color: '#80ed99', addSt: 'poison', addN: 3, desc: '[流血先手·三元素] 聚怪引发深渊坏疽吞噬，叠剧毒×3' },
+
+    // ==================== 7. void 先手 (3 Dual + 3 Triple) ====================
+    { id: 'rx2_void_burn',     anchor: 'void', triggers: ['burn'],              req: ['void','burn'],              name: '恒星坍缩',       kind: 'pull',    mult: 2.35, rad: 250, color: '#ff9666', addSt: 'burn',   addN: 3, desc: '虚空先手接灼烧：引力聚怪后引爆超新星火环并叠灼烧×3' },
+    { id: 'rx2_void_shock',    anchor: 'void', triggers: ['shock'],             req: ['void','shock'],             name: '奇点磁暴',       kind: 'pull',    mult: 2.25, rad: 245, color: '#7dd3fc', addSt: 'shock',  addN: 2, desc: '虚空先手接感电：强力聚怪并触发连锁奇点高压磁暴链雷' },
+    { id: 'rx2_void_curse',    anchor: 'void', triggers: ['curse'],             req: ['void','curse'],             name: '终焉坍缩',       kind: 'pull',    mult: 2.70, rad: 260, color: '#ff6b98', addSt: 'sunder', addN: 3, desc: '虚空先手接衰变：强力聚怪并引爆2.7倍坍缩，叠破甲×3' },
+    { id: 'rx3_orbital_meltdown', anchor: 'void', triggers: ['sunder','burn'],   req: ['void','sunder','burn'],    name: '轨道熔甲坍缩',   kind: 'sunder',  mult: 3.65, rad: 275, color: '#ffd166', addSt: 'sunder', addN: 4, desc: '[虚空先手·三元素] 熔解重甲引发引力穿刺核爆，叠破甲×4' },
+    { id: 'rx3_zero_dimension',   anchor: 'void', triggers: ['freeze','curse'],  req: ['void','freeze','curse'],   name: '零维终焉冻结',   kind: 'shatter', mult: 3.60, rad: 285, color: '#9ef5ff', addSt: 'curse',  addN: 3, desc: '[虚空先手·三元素] 空间概率强控眩晕并引爆零维碎冰坍缩' },
+    { id: 'rx3_aegis_null_field', anchor: 'void', triggers: ['sunder','curse'],  req: ['void','sunder','curse'],   name: '圣盾虚空净域',   kind: 'clear',   mult: 3.45, rad: 310, color: '#7bf2e3', addSt: 'sunder', addN: 3, desc: '[虚空先手·三元素] 清空敌方反击与增益并叠破甲×3' },
+
+    // ==================== 8. curse 先手 (3 Dual + 3 Triple) ====================
+    { id: 'rx2_curse_shock',   anchor: 'curse', triggers: ['shock'],            req: ['curse','shock'],            name: '相位破魔雷',     kind: 'clear',   mult: 2.05, rad: 260, color: '#c77dff', addSt: 'shock',  addN: 2, desc: '衰变先手接感电：清除敌方反击与增益并释放衰变雷波' },
+    { id: 'rx2_curse_sunder',  anchor: 'curse', triggers: ['sunder'],           req: ['curse','sunder'],           name: '蚀甲咒爆',       kind: 'sunder',  mult: 2.30, rad: 220, color: '#ff8ec6', addSt: 'sunder', addN: 3, desc: '衰变先手接破甲：咒印腐蚀护甲引发破防震爆，叠破甲×3' },
+    { id: 'rx2_curse_poison',  anchor: 'curse', triggers: ['poison'],           req: ['curse','poison'],           name: '腐魂毒咒',       kind: 'corrupt', mult: 2.35, rad: 230, color: '#8be87a', addSt: 'poison', addN: 3, desc: '衰变先手接剧毒：灵魂腐化引爆毒咒，广域扩散剧毒×3' },
+    { id: 'rx3_supernova_collapse', anchor: 'curse', triggers: ['void','burn'],   req: ['curse','void','burn'],    name: '寂灭超新星',     kind: 'pull',    mult: 3.75, rad: 295, color: '#ff8ec6', addSt: 'burn',   addN: 3, desc: '[衰变先手·三元素] 终极聚怪引爆邻格超新星冥火核爆' },
+    { id: 'rx3_phase_annihilation', anchor: 'curse', triggers: ['void','shock'],  req: ['curse','void','shock'],   name: '相位寂灭磁暴',   kind: 'clear',   mult: 3.50, rad: 330, color: '#c77dff', addSt: 'void',   addN: 3, desc: '[衰变先手·三元素] 驱散敌方全部增益并释放虚空磁暴' },
+    { id: 'rx3_plague_sacrifice',   anchor: 'curse', triggers: ['poison','bleed'], req: ['curse','poison','bleed'], name: '猩红瘟疫大祭', kind: 'vamp',    mult: 3.55, rad: 275, color: '#8be87a', addSt: 'poison', addN: 3, desc: '[衰变先手·三元素] 瘟疫血祭核爆，回复8%生命并叠剧毒×3' }
   ];
+
+  const DD_RX_BY_ORDER_KEY = Object.create(null);
+  const DD_RX_BY_ANCHOR = Object.create(null);
   const DD_RX_BY_KEY = Object.create(null);
+
   for (let k = 0; k < DD_REACTIONS.length; k++) {
     const rx = DD_REACTIONS[k];
-    const key = rx.req.slice().sort().join('+');
-    DD_RX_BY_KEY[key] = rx;
+    const trigSorted = rx.triggers.slice().sort().join('+');
+    rx.orderKey = rx.anchor + '>' + trigSorted;
+    DD_RX_BY_ORDER_KEY[rx.orderKey] = rx;
+    if (!DD_RX_BY_ANCHOR[rx.anchor]) DD_RX_BY_ANCHOR[rx.anchor] = [];
+    DD_RX_BY_ANCHOR[rx.anchor].push(rx);
+    const legacyKey = rx.req.slice().sort().join('+');
+    if (!DD_RX_BY_KEY[legacyKey]) DD_RX_BY_KEY[legacyKey] = rx;
   }
-  const api = { DD_ELEMENTS, DD_REACTIONS, DD_RX_BY_KEY };
+
+  function resolveOrderedReaction(elemOrder) {
+    if (!Array.isArray(elemOrder) || elemOrder.length < 2) return null;
+    const seen = [];
+    for (let i = 0; i < elemOrder.length; i++) {
+      const e = elemOrder[i];
+      if (e && DD_ELEMENTS[e] && seen.indexOf(e) === -1) seen.push(e);
+    }
+    if (seen.length < 2) return null;
+    const anchor = seen[0];
+    const rest = seen.slice(1);
+    // Triple-over-dual priority strictly keyed by anchor
+    if (rest.length >= 2) {
+      for (let i = 0; i < rest.length; i++) {
+        for (let j = i + 1; j < rest.length; j++) {
+          const k3 = anchor + '>' + [rest[i], rest[j]].sort().join('+');
+          if (DD_RX_BY_ORDER_KEY[k3]) return DD_RX_BY_ORDER_KEY[k3];
+        }
+      }
+    }
+    for (let i = 0; i < rest.length; i++) {
+      const k2 = anchor + '>' + rest[i];
+      if (DD_RX_BY_ORDER_KEY[k2]) return DD_RX_BY_ORDER_KEY[k2];
+    }
+    return null;
+  }
+
+  const api = {
+    DD_ELEMENTS,
+    DD_REACTIONS,
+    DD_RX_BY_ORDER_KEY,
+    DD_RX_BY_ANCHOR,
+    DD_RX_BY_KEY,
+    resolveOrderedReaction
+  };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) Object.assign(global, api);
 })(typeof window !== 'undefined' ? window : globalThis);

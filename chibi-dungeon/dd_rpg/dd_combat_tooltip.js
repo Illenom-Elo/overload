@@ -81,6 +81,10 @@
     '#ddStatusHoverPop{position:fixed;z-index:10500;max-width:min(280px,calc(100vw - 16px));padding:8px 11px;border-radius:10px;background:#161028;border:1.5px solid rgba(250,204,21,0.72);color:#f8f5ff;font:600 12px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,0.78);pointer-events:auto;display:none;}#ddStatusHoverPop.visible{display:block;}#ddStatusHoverPop b{color:#fde047;font-size:12.5px;display:block;margin-bottom:3px;}#ddStatusHoverPop .dd-stp-desc{color:#e2dcf7;font-weight:500;font-size:11.5px;white-space:pre-line;}.st-vfx-badge,#unitDetailModal .detail-pill{cursor:help;}' +
     '#ddStatusHoverPop.visible{opacity:1;transform:translateY(0);}' +
     '#ddStatusHoverPop .dd-stp-desc{color:#d8ccf0;font-size:11px;margin-top:2px;}';
+    style.textContent += '@keyframes ddTelePulse{0%,100%{filter:drop-shadow(0 0 8px rgba(245,158,11,0.55))}50%{filter:drop-shadow(0 0 16px rgba(239,68,68,0.92))}}' +
+      '.dd-unit[data-telegraph="1"],.dd-unit.act-telegraph,.dd-unit.act-boss-phase2{animation:ddTelePulse 1.05s ease-in-out infinite;}' +
+      '.dd-fm-chip.dd-telegraph-counter-chip{border-color:rgba(248,113,113,0.72);background:rgba(127,29,29,0.55);color:#fecaca;font-weight:700;}' +
+      '@media (prefers-reduced-motion:reduce){.dd-unit[data-telegraph="1"],.dd-unit.act-telegraph,.dd-unit.act-boss-phase2{animation:none!important;}}';
     document.head.appendChild(style);
   }
 
@@ -113,6 +117,99 @@
       }
     } catch (_) {}
     return null;
+  }
+
+
+  var ELEM_CANON = {
+    burn: 'burn', fire: 'burn',
+    freeze: 'freeze', ice: 'freeze',
+    shock: 'shock', thunder: 'shock',
+    poison: 'poison', blight: 'poison',
+    bleed: 'bleed',
+    sunder: 'sunder', armor_break: 'sunder',
+    curse: 'curse',
+    void: 'void'
+  };
+
+  function resolveSkillReactionPreview(skill, enemies, forceEn) {
+    if (!skill || !skill.element) return null;
+    var skElem = ELEM_CANON[String(skill.element).toLowerCase()];
+    if (!skElem) return null;
+    var rxList = (global && Array.isArray(global.DD_REACTIONS)) ? global.DD_REACTIONS : [];
+    if (!rxList.length) return null;
+    var en = (typeof forceEn === 'boolean') ? forceEn : isEnglish();
+    var foeList = Array.isArray(enemies) ? enemies : (
+      (global.G && global.G.expedition && global.G.expedition.combat && Array.isArray(global.G.expedition.combat.enemies))
+        ? global.G.expedition.combat.enemies
+        : []
+    );
+    var best = null;
+    for (var i = 0; i < foeList.length; i++) {
+      var foe = foeList[i];
+      if (!foe || foe.dead || (typeof foe.hp === 'number' && foe.hp <= 0)) continue;
+      if (Array.isArray(foe.elemOrder) && foe.elemOrder.length && global && typeof global.resolveOrderedReaction === 'function') {
+        var ord = foe.elemOrder.slice();
+        if (ord.indexOf(skElem) === -1) ord.push(skElem);
+        var ordMatch = global.resolveOrderedReaction(ord);
+        if (ordMatch && (!best || ordMatch.req.length > best.req.length || (ordMatch.req.length === best.req.length && (ordMatch.mult || 0) > (best.mult || 0)))) {
+          best = ordMatch;
+          continue;
+        }
+      }
+      var marks = {};
+      marks[skElem] = true;
+      var addFrom = function (src) {
+        if (!src) return;
+        if (Array.isArray(src)) {
+          for (var k = 0; k < src.length; k++) {
+            var item = src[k];
+            var key = typeof item === 'string' ? item : (item && (item.id || item.type || item.elem));
+            var c = key && ELEM_CANON[String(key).toLowerCase()];
+            if (c) marks[c] = true;
+          }
+        } else if (typeof src === 'object') {
+          var ks = Object.keys(src);
+          for (var j = 0; j < ks.length; j++) {
+            var v = src[ks[j]];
+            if (v && (v === true || v > 0 || (typeof v === 'object' && (v.turns > 0 || v.stacks > 0)))) {
+              var c2 = ELEM_CANON[String(ks[j]).toLowerCase()];
+              if (c2) marks[c2] = true;
+            }
+          }
+        }
+      };
+      addFrom(foe.statuses);
+      addFrom(foe.elements);
+      addFrom(foe.marks);
+      if (Object.keys(marks).length < 2) continue;
+
+      for (var r = 0; r < rxList.length; r++) {
+        var rx = rxList[r];
+        if (!rx || !Array.isArray(rx.req) || rx.req.indexOf(skElem) === -1) continue;
+        var ok = true;
+        for (var q = 0; q < rx.req.length; q++) {
+          if (!marks[rx.req[q]]) { ok = false; break; }
+        }
+        if (!ok) continue;
+        // Triple-over-dual priority, then highest multiplier
+        if (!best || rx.req.length > best.req.length || (rx.req.length === best.req.length && (rx.mult || 0) > (best.mult || 0))) {
+          best = rx;
+        }
+      }
+    }
+    if (!best) return null;
+    var isTriple = best.req.length === 3;
+    var multTxt = Number(best.mult || 1).toFixed(2) + '×';
+    return {
+      id: best.id,
+      name: best.name,
+      tier: isTriple ? 'triple' : 'dual',
+      mult: best.mult,
+      req: best.req.slice(),
+      text: en
+        ? ('⚗️ [' + (isTriple ? 'TRIPLE RX' : 'RX READY') + '] ' + best.name + ' (' + multTxt + ')')
+        : ('⚗️ [' + (isTriple ? '三元素终极预告' : '可引爆反应') + '] ' + best.name + '（' + multTxt + '）')
+    };
   }
 
   function computeSkillFormula(hero, sk, forceEn) {
@@ -221,6 +318,8 @@
     }
     if (_cdSt.length) chips.push({ cls: 'elem', text: _cdSt.join(' · ') });
 
+    var rxPrev = resolveSkillReactionPreview(sk, null, en);
+    if (rxPrev) chips.push({ cls: rxPrev.tier === 'triple' ? 'branch' : 'dmg', text: rxPrev.text });
     return chips;
   }
 
@@ -525,6 +624,74 @@
     return node.closest('.st-vfx-badge[data-st-label], #unitDetailModal .detail-pill, [data-st-label], [data-set-id], .eq-crafted-badge, .eq-class-relic-badge, .eq-infuse-badge');
   }
 
+  var TELEGRAPH_COUNTERS = Object.freeze({
+    boss_phase2: {
+      zh: '👑 首领二阶段狂暴：优先破甲/减伤，留爆发技能斩杀',
+      en: '👑 Boss Phase 2 Enrage: Prioritize Guard/Mitigation & Burst'
+    },
+    telegraph_charge: {
+      zh: '⚠️ 蓄力预警：可眩晕/位移打断，或提前举盾减伤',
+      en: '⚠️ Telegraph Charge: Stun, Displace, or Guard now!'
+    },
+    backline_caster: {
+      zh: '🎯 后排威胁：拉拽至前排或点杀，阻断压力/毒伤循环',
+      en: '🎯 Backline Threat: Pull forward or snipe to stop stress/DOT'
+    },
+    frontline_cleave: {
+      zh: '🛡️ 前排重击：推后错位或开格挡/闪避化解劈砍',
+      en: '🛡️ Frontline Cleave: Knockback or Guard/Dodge to mitigate'
+    }
+  });
+
+  function resolveEnemyTelegraphHint(unitOrEl, forceEn) {
+    var en = (typeof forceEn === 'boolean') ? forceEn : isEnglish();
+    if (!unitOrEl) return null;
+    var isPhase2 = false, isTele = false, pos = -1, isBoss = false;
+    if (unitOrEl.classList && typeof unitOrEl.getAttribute === 'function') {
+      isPhase2 = unitOrEl.classList.contains('act-boss-phase2') || unitOrEl.getAttribute('data-boss-phase') === '2';
+      isTele = unitOrEl.classList.contains('act-telegraph') || unitOrEl.getAttribute('data-telegraph') === '1';
+      isBoss = unitOrEl.classList.contains('boss-unit') || unitOrEl.getAttribute('data-is-boss') === '1';
+      var pAttr = unitOrEl.getAttribute('data-pos');
+      if (pAttr !== null && pAttr !== '') pos = parseInt(pAttr, 10);
+    } else if (typeof unitOrEl === 'object') {
+      isPhase2 = !!(unitOrEl.phase2 || unitOrEl.bossPhase === 2);
+      isTele = !!(unitOrEl.telegraph || unitOrEl.charging || unitOrEl.intent === 'telegraph');
+      isBoss = !!unitOrEl.isBoss;
+      if (typeof unitOrEl.pos === 'number') pos = unitOrEl.pos;
+    }
+    var key = null;
+    if (isPhase2) key = 'boss_phase2';
+    else if (isTele) key = 'telegraph_charge';
+    else if (pos >= 2) key = 'backline_caster';
+    else if (isBoss || pos === 0 || pos === 1) key = 'frontline_cleave';
+    if (!key) return null;
+    var spec = TELEGRAPH_COUNTERS[key];
+    return { key: key, text: en ? spec.en : spec.zh };
+  }
+
+  function syncTelegraphCounterStrip() {
+    try {
+      var strip = document.getElementById('ddFormulaStrip');
+      if (!strip) return false;
+      var existing = strip.querySelector('.dd-telegraph-counter-chip');
+      var teleEl = document.querySelector('#stageFloor .dd-unit:not(.hero-unit):not(.dead):not(.corpse)[data-telegraph="1"], #stageFloor .dd-unit:not(.hero-unit):not(.dead):not(.corpse).act-telegraph, #stageFloor .dd-unit:not(.hero-unit):not(.dead):not(.corpse).act-boss-phase2');
+      if (!teleEl) {
+        if (existing && existing.remove) existing.remove();
+        return false;
+      }
+      var hint = resolveEnemyTelegraphHint(teleEl);
+      if (!hint) return false;
+      if (!existing) {
+        existing = document.createElement('span');
+        existing.className = 'dd-fm-chip dd-telegraph-counter-chip';
+        strip.appendChild(existing);
+      }
+      existing.textContent = hint.text;
+      strip.classList.add('visible');
+      return true;
+    } catch (_) { return false; }
+  }
+
   function init() {
     if (global.__ddCombatTooltipInit) return;
     global.__ddCombatTooltipInit = true;
@@ -586,6 +753,11 @@
         }
       });
 
+      if (global.DDEvents && typeof global.DDEvents.on === 'function') {
+        global.DDEvents.on('stage:rendered', function () { syncTelegraphCounterStrip(); });
+        global.DDEvents.on('combat:boss_phase2', function () { syncTelegraphCounterStrip(); });
+      }
+
       // Live re-render active formula strip on language toggle
       document.addEventListener('click', function (ev) {
         var tgt = ev && ev.target && ev.target.closest ? ev.target.closest('#btnLangHamlet,#btnLangEquip,#btnLangStage') : null;
@@ -607,7 +779,11 @@
     resolvePillTooltip: resolvePillTooltip,
     resolveSetTooltip: resolveSetTooltip,
     showStatusPopover: showStatusPopover,
-    hideStatusPopover: hideStatusPopover
+    hideStatusPopover: hideStatusPopover,
+    TELEGRAPH_COUNTERS: TELEGRAPH_COUNTERS,
+    resolveEnemyTelegraphHint: resolveEnemyTelegraphHint,
+    syncTelegraphCounterStrip: syncTelegraphCounterStrip,
+    resolveSkillReactionPreview: resolveSkillReactionPreview
   };
 
   if (document.readyState === 'loading') {
