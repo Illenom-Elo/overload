@@ -4182,6 +4182,44 @@ try {
   } else out.failures.push('h13_combat_element_matrix_failed');
 } catch (_e) { out.failures.push('h13_combat_element_matrix_exc:' + _e.message); }
 
+// 201. P0-HOTSOT-TICK: processTurnStart must actually tick HoT/SoT over N turns and expire cleanly
+try {
+  const _c201 = { console, Math, Date, JSON, Object, Array, Number, String, Boolean, RegExp, Map, Set };
+  _c201.window = _c201; _c201.globalThis = _c201;
+  for (const _f of ['dd_regions.js','dd_reactions.js','dd_heroes_db.js','dd_equipment_db.js','dd_skill_evolution.js','dd_dd_systems.js','dd_monsters_db.js','dd_combat_engine.js']) {
+    vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg', _f), 'utf8'), _c201);
+  }
+  const _u = { uid: 'h_hot', zh_name: '测试员', side: 'hero', hp: 10, maxHp: 50, stress: 40, dead: false, isCorpse: false, dots: [], hots: [], sots: [], mods: [], cooldowns: {}, elements: {}, elemStacks: {}, elemOrder: [] };
+  const _st = { heroes: [_u], enemies: [], log: [], round: 1, torch: 75 };
+  _c201.DDCombat.applyHoT(_st, _u, 6, 2, '再生');
+  _c201.DDCombat.applySoT(_st, _u, 5, 2, '安神');
+  _c201.DDCombat.processTurnStart(_st, _u, 0);
+  const _hp1 = _u.hp, _s1 = _u.stress, _hd1 = _u.hots.length === 1 ? _u.hots[0].dur : -1, _sd1 = _u.sots.length === 1 ? _u.sots[0].dur : -1;
+  _c201.DDCombat.processTurnStart(_st, _u, 0);
+  const _hp2 = _u.hp, _s2 = _u.stress, _hl2 = _u.hots.length, _sl2 = _u.sots.length;
+  _c201.DDCombat.processTurnStart(_st, _u, 0);
+  const _hp3 = _u.hp, _s3 = _u.stress;
+  if (_hp1 > 10 && _hp2 > _hp1 && _hp3 === _hp2 && _s1 < 40 && _s2 < _s1 && _s3 === _s2 && _hd1 === 1 && _sd1 === 1 && _hl2 === 0 && _sl2 === 0) {
+    out.ok.push('hot_sot_process_turn_start_tick_ok');
+  } else {
+    out.failures.push(`hot_sot_tick_failed:hp=${_hp1},${_hp2},${_hp3},s=${_s1},${_s2},${_s3},d=${_hd1}/${_sd1},len=${_hl2}/${_sl2}`);
+  }
+} catch (_e) { out.failures.push('hot_sot_tick_exc:' + _e.message); }
+
+// 202. UX-SHORT-SKILLS: guard against walls-of-text in hero skill/passive descriptions
+try {
+  const _c202 = { console, Math, Date, JSON, Object, Array, Number, String, Boolean };
+  _c202.window = _c202; _c202.globalThis = _c202;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_heroes_db.js'), 'utf8'), _c202);
+  const _skMax = Math.max(..._c202.DD_HEROES.flatMap(h => (h.skills || []).map(s => (s.desc || '').length)));
+  const _fpMax = Math.max(..._c202.DD_HEROES.map(h => (h.fixedPassive && h.fixedPassive.desc ? h.fixedPassive.desc.length : 0)));
+  if (_skMax <= 26 && _fpMax <= 32) {
+    out.ok.push(`ux_short_skill_desc_ok(skMax=${_skMax},fpMax=${_fpMax})`);
+  } else {
+    out.failures.push(`ux_short_skill_desc_too_long:skMax=${_skMax},fpMax=${_fpMax}`);
+  }
+} catch (_e) { out.failures.push('ux_short_skill_desc_exc:' + _e.message); }
+
 
 console.log(JSON.stringify(out));
 """
@@ -4191,6 +4229,8 @@ console.log(JSON.stringify(out));
         input=_stdin_script,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         timeout=30,
     )
     if proc.returncode != 0:

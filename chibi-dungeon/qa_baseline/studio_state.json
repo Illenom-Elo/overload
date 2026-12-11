@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "engine": "overload-auto-studio",
-  "remote_baseline": "3b81c5d",
+  "remote_baseline": "8fff777",
   "active_milestone": "ALL_DONE_CONTINUOUS_POLISH",
   "completed_milestones": [
     "Baseline(1c76904)",
@@ -39,17 +39,19 @@
     "P0-VFX": "done(event_vfx_center+caster_no_occlude+skill_btn_contrast+live_unit_stats)",
     "P0-BAL": "done(champion_boss_monotonic+3floor_economy_tightened+5dim_ci_gate)",
     "C9-SK-DEHOMO": "done(maxJaccard_38.5pct+0_over45+5arch_ttkSpread_1.29x)",
-    "C9-EQ": "done(pyramid_42_58_77+21_regional_implicits+roll_pct_ui+bs_autoequip)"
+    "C9-EQ": "done(pyramid_42_58_77+21_regional_implicits+roll_pct_ui+bs_autoequip)",
+    "P0-HOTSOT-TICK": "done(processTurnStart_wired+201_behavior_contract)",
+    "UX-SHORT-SKILLS": "done(75_skills_avg14ch+15_passives_avg21ch+hud_compact_tags+202_guard)"
   },
   "last_round": "H13",
-  "cumulative_zip": "overload_chibi_h13_200contracts_3b81c5d.zip",
-  "updated_at_utc": "2026-12-11T01:01:39Z",
-  "base_commit": "3b81c5d",
-  "latest_zip": "overload_chibi_h13_200contracts_3b81c5d.zip",
+  "cumulative_zip": "overload_chibi_hotsot_shortsk_8fff777.zip",
+  "updated_at_utc": "2026-12-11T01:18:06Z",
+  "base_commit": "8fff777",
+  "latest_zip": "overload_chibi_hotsot_shortsk_8fff777.zip",
   "latest_ci": {
     "round": "H13",
     "strict_passed": true,
-    "m4_contracts_ok": 200,
+    "m4_contracts_ok": 202,
     "rig_pixels_ok": 87,
     "failures": 0,
     "audit_5dim_failures": 0,

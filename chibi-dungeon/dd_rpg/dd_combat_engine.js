@@ -1739,10 +1739,12 @@
     if (!unit || unit.dead || unit.isCorpse) return { canAct: false };
     const isPrimaryAct = !actionIndex;
 
+    let hotSotRes = { healed: 0, stressHealed: 0 };
     if (isPrimaryAct) {
       if (unit.side === 'hero' && hasEquipImplicit(unit, 'imp_cm_armor') && unit.hp > 0 && unit.hp < (unit.maxHp || 40)) {
         unit.hp = Math.min(unit.maxHp || 40, unit.hp + Math.max(1, Math.round((unit.maxHp || 40) * 0.04)));
       }
+      hotSotRes = tickUnitHoTSoT(state, unit);
       for (const k in unit.cooldowns) if (unit.cooldowns[k] > 0) unit.cooldowns[k] -= 1;
       if (unit.marked > 0) unit.marked -= 1;
       if (unit.stealth > 0) unit.stealth -= 1;

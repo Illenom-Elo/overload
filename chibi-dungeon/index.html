@@ -3515,13 +3515,13 @@
 
 <script src="dd_rpg/dd_regions.js?v=h13"></script>
 <script src="dd_rpg/dd_reactions.js?v=h13"></script>
-<script src="dd_rpg/dd_heroes_db.js?v=h13"></script>
+<script src="dd_rpg/dd_heroes_db.js?v=hotfix_8fff777"></script>
 <script src="dd_rpg/dd_equip_svg.js?v=h13"></script>
 <script src="dd_rpg/dd_equipment_db.js?v=h13"></script>
 <script src="dd_rpg/dd_skill_evolution.js?v=h13"></script>
 <script src="dd_rpg/dd_dd_systems.js?v=h13"></script>
 <script src="dd_rpg/dd_monsters_db.js"></script>
-<script src="dd_rpg/dd_combat_engine.js?v=h13"></script>
+<script src="dd_rpg/dd_combat_engine.js?v=hotfix_8fff777"></script>
 <script src="dd_rpg/dd_event_bus.js?v=h12"></script><script src="dd_rpg/dd_chibi_svg.js?v=r16"></script><script src="dd_rpg/dd_feedback_reporter.js?v=h13" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=h13" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=h13" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=h13" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=h13" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=h13" defer></script><script src="dd_rpg/dd_save_guard.js?v=h13"></script><script src="dd_rpg/dd_audio_sfx.js?v=h13" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=h13"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=h13" defer></script>
 <script>
 (function () {
@@ -9136,18 +9136,27 @@
       <button class="dd-util-btn" id="btnHudPass" ${canAct ? '' : 'disabled'}><span>⏸</span><span>${isEn() ? 'Pass' : '跳过'}</span></button><button class="dd-util-btn" id="btnHudFlee" ${canAct ? '' : 'disabled'}><span>🏃</span><span>${isEn() ? 'Flee' : '逃跑'}</span></button>`;
 
     const descEl = document.getElementById('hudSkillDesc');
+    const _skShortHud = (s) => {
+      if (!s) return '';
+      const bits = [];
+      if (s.dmgMax > 0) bits.push(`伤${s.dmgMin}-${s.dmgMax}`);
+      if (s.crit >= 10) bits.push(`暴+${s.crit}%`);
+      if (s.cooldown > 0) bits.push(`CD${s.cooldown}`);
+      const meta = bits.length ? `<span style="color:#a5f3fc;font-weight:800;margin-right:4px;">[${bits.join('·')}]</span>` : '';
+      return `<span><b style="color:var(--gold-hi)">${s.name}</b> ${meta}${s.desc || ''}</span>`;
+    };
     if (armedAoeSkillId) {
       const aObj = h.skills.find(x => x.id === armedAoeSkillId);
-      if (aObj) descEl.innerHTML = `<span><b style="color:var(--gold-hi)">${aObj.name}</b>: ${aObj.desc}</span><span style="color:#ffd166;white-space:nowrap;font-weight:800">${isEn() ? '⚡ Tap again to cast!' : '⚡ 再次点击确认施放'}</span>`;
+      if (aObj) descEl.innerHTML = `${_skShortHud(aObj)}<span style="color:#ffd166;white-space:nowrap;font-weight:800">${isEn() ? '⚡ Tap again!' : '⚡ 再点施放'}</span>`;
     } else if (selectedSkillId) {
       const sObj = h.skills.find(x => x.id === selectedSkillId);
-      if (sObj) descEl.innerHTML = `<span><b style="color:var(--gold-hi)">${sObj.name}</b>: ${sObj.desc}</span><span style="color:#ff99ac;white-space:nowrap">${t.tapTargetHint}</span>`;
+      if (sObj) descEl.innerHTML = `${_skShortHud(sObj)}<span style="color:#ff99ac;white-space:nowrap">${t.tapTargetHint}</span>`;
     } else if (canAct) { const _anyUsable = row.querySelector('[data-usable="1"]'); descEl.textContent = _anyUsable ? t.turnPrompt(h.zh_name) : (isEn() ? '⚠️ No usable skills at this rank — Move or Pass turn.' : '⚠️ 当前站位无可用技能 — 请点击前进/后撤换位或跳过回合。'); }
     else descEl.textContent = (combat && combat.status === 'ongoing') ? t.waitEnemy : ((combat && combat.status === 'victory') ? (isEn() ? '🏆 Battle Victory!' : '🏆 战斗胜利！请领取战利品或继续探索') : t.explorePrompt(h.zh_name));
 
     row.querySelectorAll('[data-sk]').forEach(btn => {
       const sk = h.skills.find(x => x.id === btn.dataset.sk);
-      btn.onmouseenter = () => { if (sk) descEl.innerHTML = `<span><b style="color:var(--gold-hi)">${sk.name}</b>: ${sk.desc}</span>`; };
+      btn.onmouseenter = () => { if (sk) descEl.innerHTML = _skShortHud(sk); };
       btn.onclick = () => {
         if (!sk) return;
         const cd = Math.max(0, Math.floor(Number((h.cooldowns && h.cooldowns[sk.id]) || 0)) || 0);
