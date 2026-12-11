@@ -9433,6 +9433,15 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     showBanner(`💾 已导出带防 SL 密钥的转移存档（序号 #${G.saveSeq} · 仅允许跨设备转移，禁止覆盖回档）！`);
   };
+  if (window.DDEvents && typeof window.DDEvents.on === 'function') {
+    window.DDEvents.on('save:import_done', (ev) => {
+      if (ev && !ev.ok && ev.error && typeof showBanner === 'function') {
+        showBanner('⚠️ 存档校验异常：' + String(ev.error), true);
+      } else if (ev && ev.ok && typeof updateHamletHud === 'function') {
+        updateHamletHud();
+      }
+    });
+  }
   document.getElementById('btnImportSave').onclick = () => {
     const inp = document.createElement('input');
     inp.type = 'file'; inp.accept = '.json,application/json';

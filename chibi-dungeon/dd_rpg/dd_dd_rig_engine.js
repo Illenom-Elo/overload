@@ -397,6 +397,7 @@
   }
 
   var _spotlightWatchdog = null;
+  var _activeKeyPoseCleanups = [];
   var _resolveCrownTimer = null;
 
   function getAnimSpeed() {
@@ -612,7 +613,8 @@
       ov.src = poseAssetUrl;
       wrap.appendChild(ov);
       if (ov.complete && ov.naturalWidth > 0) dimBase();
-      setTimeout(cleanup, Math.max(180, Math.round(540 / getAnimSpeed())));
+      var _kpTimer = setTimeout(cleanup, Math.max(180, Math.round(540 / getAnimSpeed())));
+      _activeKeyPoseCleanups.push({ timer: _kpTimer, cleanup: cleanup });
       return ov;
     } catch (_) {
       restoreUnitBaseOpacity(unitEl);
@@ -929,6 +931,13 @@
   function clearClashSpotlight(forceFull) {
     if (_spotlightWatchdog) { clearTimeout(_spotlightWatchdog); _spotlightWatchdog = null; }
     if (_resolveCrownTimer) { clearTimeout(_resolveCrownTimer); _resolveCrownTimer = null; }
+    if (forceFull && _activeKeyPoseCleanups.length) {
+      while (_activeKeyPoseCleanups.length) {
+        var _kc = _activeKeyPoseCleanups.pop();
+        try { if (_kc && _kc.timer) clearTimeout(_kc.timer); } catch (_) {}
+        try { if (_kc && typeof _kc.cleanup === 'function') _kc.cleanup(); } catch (_) {}
+      }
+    }
     if (!hasDoc) return;
     var cam = document.getElementById('stageCamera');
     var bd = document.getElementById('ddRigSpotlightBackdrop');

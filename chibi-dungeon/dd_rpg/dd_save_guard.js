@@ -566,9 +566,13 @@
     });
     global.DDEvents.on('save:import_request', function (ev) {
       try {
-        var res = importSaveSnapshot((ev && (ev.payload || ev.snapshot)) || null);
-        global.DDEvents.emit('save:import_done', res || { ok: false });
-      } catch (_e) {}
+        var res = importSaveSnapshot((ev && (ev.raw || ev.payload || ev.snapshot)) || null);
+        global.DDEvents.emit('save:import_done', res || { ok: false, error: 'import_returned_empty' });
+      } catch (err) {
+        var msg = (err && err.message) ? err.message : String(err || 'import_exception');
+        if (typeof console !== 'undefined' && console && typeof console.error === 'function') console.error('[DDSaveGuard] save:import_request failed:', msg);
+        global.DDEvents.emit('save:import_done', { ok: false, error: msg });
+      }
     });
     global.DDEvents.on('save:health_check', function (ev) {
       try {

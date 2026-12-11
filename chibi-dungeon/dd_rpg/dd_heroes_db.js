@@ -46,41 +46,177 @@
       "debuff": 50,
       "move": 65
     },
-    "fixedPassive": { "id": "ds_leper_radiance", "name": "蓄潮", "desc": "受击与挡刀存35%伤害入潮，释放化全队盾" },
+    "fixedPassive": {
+      "id": "ds_leper_radiance",
+      "name": "蓄潮",
+      "desc": "受击与挡刀存35%伤害入潮，释放化全队盾"
+    },
     "skills": [
       {
-        "id": "ds_1", "name": "鲸尾击", "type": "melee", "element": null,
-        "fromRanks": [1, 2], "targetRanks": [1, 2], "targetScope": "single",
-        "dmgMin": 24, "dmgMax": 32, "acc": 90, "crit": 12,
-        "effects": [{ "type": "tideSurge", "ratio": 1.15, "bank": 8 }],
+        "id": "ds_1",
+        "name": "鲸尾击",
+        "type": "melee",
+        "element": null,
+        "fromRanks": [
+          1,
+          2
+        ],
+        "targetRanks": [
+          1,
+          2
+        ],
+        "targetScope": "single",
+        "dmgMin": 24,
+        "dmgMax": 32,
+        "acc": 90,
+        "crit": 12,
+        "effects": [
+          {
+            "type": "tideSurge",
+            "ratio": 1.15,
+            "bank": 8
+          }
+        ],
         "desc": "重劈单体，按蓄潮加伤并蓄8潮"
       },
       {
-        "id": "ds_2", "name": "潮幕盾", "type": "buff", "element": null,
-        "fromRanks": [1, 2, 3], "targetRanks": [1, 2, 3, 4], "targetScope": "all_allies",
-        "dmgMin": 0, "dmgMax": 0, "acc": 100, "crit": 0, "cooldown": 2,
-        "effects": [{ "type": "tideBarrier", "baseShield": 8, "mitDur": 1, "dmgVal": 48, "accVal": 15, "critVal": 15, "dur": 3 }],
+        "id": "ds_2",
+        "name": "潮幕盾",
+        "type": "buff",
+        "element": null,
+        "fromRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all_allies",
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "acc": 100,
+        "crit": 0,
+        "cooldown": 2,
+        "effects": [
+          {
+            "type": "tideBarrier",
+            "baseShield": 8,
+            "mitDur": 1,
+            "dmgVal": 48,
+            "accVal": 15,
+            "critVal": 15,
+            "dur": 3
+          }
+        ],
         "desc": "清空蓄潮化全队护盾，全队减伤1回合"
       },
       {
-        "id": "ds_3", "name": "代承苦", "type": "buff", "element": null,
-        "fromRanks": [1, 2, 3], "targetRanks": [1, 2, 3, 4], "targetScope": "ally",
-        "dmgMin": 0, "dmgMax": 0, "acc": 100, "crit": 0, "cooldown": 1,
-        "effects": [{ "type": "guard", "dur": 2 }, { "type": "tideGuard", "protVal": 22, "dur": 2 }],
+        "id": "ds_3",
+        "name": "代承苦",
+        "type": "buff",
+        "element": null,
+        "fromRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "ally",
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "acc": 100,
+        "crit": 0,
+        "cooldown": 1,
+        "effects": [
+          {
+            "type": "guard",
+            "dur": 2
+          },
+          {
+            "type": "tideGuard",
+            "protVal": 22,
+            "dur": 2
+          }
+        ],
         "desc": "援护队友2回合，挡刀存50%伤入潮"
       },
       {
-        "id": "ds_4", "name": "净潮茶", "type": "heal", "element": null,
-        "fromRanks": [1, 2, 3, 4], "targetRanks": [1, 2, 3, 4], "targetScope": "self",
-        "dmgMin": 0, "dmgMax": 0, "acc": 100, "crit": 0, "cooldown": 3,
-        "effects": [{ "type": "heal", "min": 18, "max": 26 }, { "type": "tideSoothe", "maxDrain": 15, "resVal": 24, "dur": 3 }],
+        "id": "ds_4",
+        "name": "净潮茶",
+        "type": "heal",
+        "element": null,
+        "fromRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "self",
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "acc": 100,
+        "crit": 0,
+        "cooldown": 3,
+        "effects": [
+          {
+            "type": "heal",
+            "min": 18,
+            "max": 26
+          },
+          {
+            "type": "tideSoothe",
+            "maxDrain": 15,
+            "resVal": 24,
+            "dur": 3
+          }
+        ],
         "desc": "自身回血，抽蓄潮为全队减压提抗"
       },
       {
-        "id": "ds_5", "name": "寒流扫", "type": "melee", "element": "freeze",
-        "fromRanks": [1, 2], "targetRanks": [1, 2], "targetScope": "front2",
-        "dmgMin": 14, "dmgMax": 20, "acc": 92, "crit": 8,
-        "effects": [{ "type": "freeze", "dur": 2, "chance": 110 }, { "type": "tideUndertow", "bankPerHit": 6, "protVal": 12, "dur": 2 }],
+        "id": "ds_5",
+        "name": "寒流扫",
+        "type": "melee",
+        "element": "freeze",
+        "fromRanks": [
+          1,
+          2
+        ],
+        "targetRanks": [
+          1,
+          2
+        ],
+        "targetScope": "front2",
+        "dmgMin": 14,
+        "dmgMax": 20,
+        "acc": 92,
+        "crit": 8,
+        "effects": [
+          {
+            "type": "freeze",
+            "dur": 2,
+            "chance": 110
+          },
+          {
+            "type": "tideUndertow",
+            "bankPerHit": 6,
+            "protVal": 12,
+            "dur": 2
+          }
+        ],
         "desc": "扫前排2人并冻结，每命中蓄6潮"
       }
     ]
@@ -115,41 +251,170 @@
       "move": 70
     },
     "fixedSkillId": "gpt_1",
-    "fixedPassive": { "id": "gpt_dragon_heat", "name": "过热", "desc": "叠0-3档热增伤降防，3档爆发必晕击退清热" },
+    "fixedPassive": {
+      "id": "gpt_dragon_heat",
+      "name": "过热",
+      "desc": "叠0-3档热增伤降防，3档爆发必晕击退清热"
+    },
     "skills": [
       {
-        "id": "gpt_1", "name": "龙息", "type": "ranged", "element": "sunder", "elemChance": 30,
-        "fromRanks": [1, 2], "targetRanks": [1, 2, 3], "targetScope": "front2",
-        "dmgMin": 11, "dmgMax": 15, "acc": 95, "crit": 6,
-        "effects": [{ "type": "burn", "dmg": 6, "dur": 3, "chance": 130 }, { "type": "heatBuild", "gain": 1, "torch": 10 }],
+        "id": "gpt_1",
+        "name": "龙息",
+        "type": "ranged",
+        "element": "sunder",
+        "elemChance": 30,
+        "fromRanks": [
+          1,
+          2
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetScope": "front2",
+        "dmgMin": 11,
+        "dmgMax": 15,
+        "acc": 95,
+        "crit": 6,
+        "effects": [
+          {
+            "type": "burn",
+            "dmg": 6,
+            "dur": 3,
+            "chance": 130
+          },
+          {
+            "type": "heatBuild",
+            "gain": 1,
+            "torch": 10
+          }
+        ],
         "desc": "烧前排2人挂灼烧，过热+1并提光"
       },
       {
-        "id": "gpt_2", "name": "泄压甲", "type": "buff", "element": null,
-        "fromRanks": [1, 2, 3], "targetRanks": [1, 2, 3, 4], "targetScope": "self",
-        "dmgMin": 0, "dmgMax": 0, "acc": 100, "crit": 0, "cooldown": 2,
-        "effects": [{ "type": "heatVent", "baseProt": 25, "protPerHeat": 8, "dur": 2 }, { "type": "riposte", "dur": 2, "dmgMod": 1.55 }],
+        "id": "gpt_2",
+        "name": "泄压甲",
+        "type": "buff",
+        "element": null,
+        "fromRanks": [
+          1,
+          2
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "self",
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "acc": 100,
+        "crit": 0,
+        "cooldown": 2,
+        "effects": [
+          {
+            "type": "heatVent",
+            "baseProt": 25,
+            "protPerHeat": 8,
+            "dur": 2
+          },
+          {
+            "type": "riposte",
+            "dur": 2,
+            "dmgMod": 1.55
+          }
+        ],
         "desc": "清零过热换高护甲，开启反击2回合"
       },
       {
-        "id": "gpt_3", "name": "逆鳞爆", "type": "melee", "element": null,
-        "fromRanks": [1, 2], "targetRanks": [1, 2], "targetScope": "single",
-        "dmgMin": 12, "dmgMax": 15, "acc": 95, "crit": 10,
-        "effects": [{ "type": "heatSupernova", "burstBonus": 0.35, "pushAmt": 2 }],
+        "id": "gpt_3",
+        "name": "逆鳞爆",
+        "type": "melee",
+        "element": null,
+        "fromRanks": [
+          1,
+          2
+        ],
+        "targetRanks": [
+          1,
+          2
+        ],
+        "targetScope": "single",
+        "dmgMin": 12,
+        "dmgMax": 15,
+        "acc": 95,
+        "crit": 10,
+        "effects": [
+          {
+            "type": "heatSupernova",
+            "burstBonus": 0.35,
+            "pushAmt": 2
+          }
+        ],
         "desc": "3档过热爆发必晕击退2格，并清热"
       },
       {
-        "id": "gpt_4", "name": "龙威吼", "type": "buff", "element": null,
-        "fromRanks": [1, 2, 3], "targetRanks": [1, 2, 3, 4], "targetScope": "all_allies",
-        "dmgMin": 0, "dmgMax": 0, "acc": 100, "crit": 0, "cooldown": 2,
-        "effects": [{ "type": "heatRoar", "protVal": 19, "dmgVal": 19, "stressHeal": 5, "dur": 3 }],
+        "id": "gpt_4",
+        "name": "龙威吼",
+        "type": "buff",
+        "element": null,
+        "fromRanks": [
+          1,
+          2
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all_allies",
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "acc": 100,
+        "crit": 0,
+        "cooldown": 2,
+        "effects": [
+          {
+            "type": "heatRoar",
+            "protVal": 19,
+            "dmgVal": 19,
+            "stressHeal": 5,
+            "dur": 3
+          }
+        ],
         "desc": "全队加甲增伤减压，自身过热+1"
       },
       {
-        "id": "gpt_5", "name": "逆鳞冲", "type": "melee", "element": null,
-        "fromRanks": [1, 2, 3, 4], "targetRanks": [1, 2, 3], "targetScope": "single",
-        "dmgMin": 15, "dmgMax": 18, "acc": 95, "crit": 10,
-        "effects": [{ "type": "heatCharge", "delta": -2, "gain": 1, "dmgPerHeat": 0.15 }],
+        "id": "gpt_5",
+        "name": "逆鳞冲",
+        "type": "melee",
+        "element": null,
+        "fromRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetScope": "single",
+        "dmgMin": 15,
+        "dmgMax": 18,
+        "acc": 95,
+        "crit": 10,
+        "effects": [
+          {
+            "type": "heatCharge",
+            "delta": -2,
+            "gain": 1,
+            "dmgPerHeat": 0.15
+          }
+        ],
         "desc": "前冲2格，过热+1并按档位增伤"
       }
     ],
@@ -182,8 +447,7 @@
         "fromRanks": [
           1,
           2,
-          3,
-          4
+          3
         ],
         "targetRanks": [
           1,
@@ -266,41 +530,182 @@
       "move": 30
     },
     "fixedSkillId": "cla_1",
-    "fixedPassive": { "id": "claude_sunlit_vow", "name": "圣焰", "desc": "高光>=75焚增益与尸骸，低光可燃血照亮" },
+    "fixedPassive": {
+      "id": "claude_sunlit_vow",
+      "name": "圣焰",
+      "desc": "高光>=75焚增益与尸骸，低光可燃血照亮"
+    },
     "skills": [
       {
-        "id": "cla_1", "name": "焚书", "type": "ranged", "element": "burn",
-        "fromRanks": [2, 3, 4], "targetRanks": [1, 2, 3, 4], "targetScope": "single",
-        "dmgMin": 9, "dmgMax": 14, "acc": 98, "crit": 8,
-        "effects": [{ "type": "burn", "dmg": 5, "dur": 3, "chance": 140 }, { "type": "purgeBuffs", "sunlit": true, "splashDmg": 6 }],
+        "id": "cla_1",
+        "name": "焚书",
+        "type": "ranged",
+        "element": "burn",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "dmgMin": 9,
+        "dmgMax": 14,
+        "acc": 98,
+        "crit": 8,
+        "effects": [
+          {
+            "type": "burn",
+            "dmg": 5,
+            "dur": 3,
+            "chance": 140
+          },
+          {
+            "type": "purgeBuffs",
+            "sunlit": true,
+            "splashDmg": 6
+          }
+        ],
         "desc": "单体灼烧，高光驱散增益并炸尸骸"
       },
       {
-        "id": "cla_2", "name": "齐燃", "type": "ranged", "element": "burn",
-        "fromRanks": [3, 4], "targetRanks": [2, 3, 4], "targetScope": "back2",
-        "dmgMin": 6, "dmgMax": 10, "acc": 95, "crit": 6,
-        "effects": [{ "type": "burn", "dmg": 4, "dur": 3, "chance": 125 }, { "type": "sunlitCenser", "bonusPct": 0.25 }],
+        "id": "cla_2",
+        "name": "齐燃",
+        "type": "ranged",
+        "element": "burn",
+        "fromRanks": [
+          3,
+          4
+        ],
+        "targetRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetScope": "back2",
+        "dmgMin": 6,
+        "dmgMax": 10,
+        "acc": 95,
+        "crit": 6,
+        "effects": [
+          {
+            "type": "burn",
+            "dmg": 4,
+            "dur": 3,
+            "chance": 125
+          },
+          {
+            "type": "sunlitCenser",
+            "bonusPct": 0.25
+          }
+        ],
         "desc": "烧后排2人，高光增伤并叠圣焰"
       },
       {
-        "id": "cla_3", "name": "燃血照", "type": "ranged", "element": "burn",
-        "fromRanks": [2, 3, 4], "targetRanks": [1, 2, 3, 4], "targetScope": "all",
-        "dmgMin": 5, "dmgMax": 8, "acc": 94, "crit": 6, "cooldown": 2,
-        "effects": [{ "type": "burn", "dmg": 3, "dur": 3, "chance": 115 }, { "type": "sunlitIgnite", "selfHpPct": 0.10, "targetTorch": 80 }],
+        "id": "cla_3",
+        "name": "燃血照",
+        "type": "ranged",
+        "element": "burn",
+        "fromRanks": [
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all",
+        "dmgMin": 5,
+        "dmgMax": 8,
+        "acc": 94,
+        "crit": 6,
+        "cooldown": 2,
+        "effects": [
+          {
+            "type": "burn",
+            "dmg": 3,
+            "dur": 3,
+            "chance": 115
+          },
+          {
+            "type": "sunlitIgnite",
+            "selfHpPct": 0.1,
+            "targetTorch": 80
+          }
+        ],
         "desc": "全体灼烧，低光扣10%血强亮火把"
       },
       {
-        "id": "cla_4", "name": "圣焰爆", "type": "ranged", "element": "burn",
-        "fromRanks": [2, 3, 4], "targetRanks": [1, 2, 3, 4], "targetScope": "single",
-        "dmgMin": 7, "dmgMax": 11, "acc": 98, "crit": 10, "cooldown": 1,
-        "effects": [{ "type": "sunlitDetonate", "mult": 1.85, "vowBonus": 0.15 }],
+        "id": "cla_4",
+        "name": "圣焰爆",
+        "type": "ranged",
+        "element": "burn",
+        "fromRanks": [
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "dmgMin": 7,
+        "dmgMax": 11,
+        "acc": 98,
+        "crit": 10,
+        "cooldown": 1,
+        "effects": [
+          {
+            "type": "sunlitDetonate",
+            "mult": 1.85,
+            "vowBonus": 0.15
+          }
+        ],
         "desc": "无视护甲引爆灼烧，耗圣焰加伤"
       },
       {
-        "id": "cla_5", "name": "暖炉盾", "type": "buff", "element": null,
-        "fromRanks": [1, 2, 3, 4], "targetRanks": [1, 2, 3, 4], "targetScope": "ally",
-        "dmgMin": 0, "dmgMax": 0, "acc": 100, "crit": 0, "cooldown": 1,
-        "effects": [{ "type": "hot", "val": 5, "dur": 2 }, { "type": "sunlitHearth", "stressHeal": 10, "torch": 12 }],
+        "id": "cla_5",
+        "name": "暖炉盾",
+        "type": "buff",
+        "element": null,
+        "fromRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "ally",
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "acc": 100,
+        "crit": 0,
+        "cooldown": 1,
+        "effects": [
+          {
+            "type": "hot",
+            "val": 5,
+            "dur": 2
+          },
+          {
+            "type": "sunlitHearth",
+            "stressHeal": 10,
+            "torch": 12
+          }
+        ],
         "desc": "友军再生减压，火把+12并叠圣焰"
       }
     ],
@@ -340,7 +745,6 @@
         "name": "抱歉无法回答（降智）",
         "type": "buff",
         "fromRanks": [
-          1,
           2,
           3,
           4
@@ -399,41 +803,167 @@
       "move": 45
     },
     "fixedSkillId": "gem_1",
-    "fixedPassive": { "id": "gemini_twin_phase", "name": "昼夜", "desc": "施法翻转昼(穿甲)/夜(折射)，触发切相共鸣" },
+    "fixedPassive": {
+      "id": "gemini_twin_phase",
+      "name": "昼夜",
+      "desc": "施法翻转昼(穿甲)/夜(折射)，触发切相共鸣"
+    },
     "skills": [
       {
-        "id": "gem_1", "name": "星界影", "type": "buff", "element": null,
-        "fromRanks": [1, 2, 3, 4], "targetRanks": [1, 2, 3, 4], "targetScope": "self",
-        "dmgMin": 0, "dmgMax": 0, "acc": 100, "crit": 0, "cooldown": 3,
-        "effects": [{ "type": "twinAstral", "echoDur": 3, "ratio": 0.65, "stealthDur": 2, "dodgeVal": 18 }],
+        "id": "gem_1",
+        "name": "星界影",
+        "type": "buff",
+        "element": null,
+        "fromRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "self",
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "acc": 100,
+        "crit": 0,
+        "cooldown": 3,
+        "effects": [
+          {
+            "type": "twinAstral",
+            "echoDur": 3,
+            "ratio": 0.65,
+            "stealthDur": 2,
+            "dodgeVal": 18
+          }
+        ],
         "desc": "3回合分身连击+2回合潜行，切相"
       },
       {
-        "id": "gem_2", "name": "昼阳刺", "type": "melee", "element": "void",
-        "fromRanks": [1, 2, 3], "targetRanks": [1, 2, 3, 4], "targetScope": "single",
-        "dmgMin": 11, "dmgMax": 14, "acc": 98, "crit": 16,
-        "effects": [{ "type": "twinPierce", "dayBonus": 0.35, "voidChance": 120 }],
+        "id": "gem_2",
+        "name": "昼阳刺",
+        "type": "melee",
+        "element": "void",
+        "fromRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "dmgMin": 11,
+        "dmgMax": 14,
+        "acc": 98,
+        "crit": 16,
+        "effects": [
+          {
+            "type": "twinPierce",
+            "dayBonus": 0.35,
+            "voidChance": 120
+          }
+        ],
         "desc": "穿甲挂虚空，白昼相伤害+35%"
       },
       {
-        "id": "gem_3", "name": "夜幕星", "type": "ranged", "element": "shock",
-        "fromRanks": [2, 3, 4], "targetRanks": [1, 2, 3, 4], "targetScope": "single",
-        "dmgMin": 7, "dmgMax": 11, "acc": 98, "crit": 12,
-        "effects": [{ "type": "twinRefract", "nightSplash": 0.55, "shockChance": 120 }],
+        "id": "gem_3",
+        "name": "夜幕星",
+        "type": "ranged",
+        "element": "shock",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "dmgMin": 7,
+        "dmgMax": 11,
+        "acc": 98,
+        "crit": 12,
+        "effects": [
+          {
+            "type": "twinRefract",
+            "nightSplash": 0.55,
+            "shockChance": 120
+          }
+        ],
         "desc": "感电窃增益，黑夜相折射伤第2人"
       },
       {
-        "id": "gem_4", "name": "双相步", "type": "melee", "element": "bleed",
-        "fromRanks": [1, 2, 3, 4], "targetRanks": [1, 2, 3], "targetScope": "single",
-        "dmgMin": 8, "dmgMax": 13, "acc": 96, "crit": 14,
-        "effects": [{ "type": "twinBlink", "delta": -2, "bleedDmg": 3, "dur": 3 }],
+        "id": "gem_4",
+        "name": "双相步",
+        "type": "melee",
+        "element": "bleed",
+        "fromRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetScope": "single",
+        "dmgMin": 8,
+        "dmgMax": 13,
+        "acc": 96,
+        "crit": 14,
+        "effects": [
+          {
+            "type": "twinBlink",
+            "delta": -2,
+            "bleedDmg": 3,
+            "dur": 3
+          }
+        ],
         "desc": "前突2格挂流血，昼增速夜加闪避"
       },
       {
-        "id": "gem_5", "name": "维度索", "type": "ranged", "element": "void",
-        "fromRanks": [2, 3, 4], "targetRanks": [1, 2, 3, 4], "targetScope": "single",
-        "dmgMin": 6, "dmgMax": 10, "acc": 96, "crit": 10,
-        "effects": [{ "type": "twinTether", "pullAmt": 2, "dodgeDebuff": -15 }, { "type": "stealBuff", "count": 1 }],
+        "id": "gem_5",
+        "name": "维度索",
+        "type": "ranged",
+        "element": "void",
+        "fromRanks": [
+          2,
+          3,
+          4
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "dmgMin": 6,
+        "dmgMax": 10,
+        "acc": 96,
+        "crit": 10,
+        "effects": [
+          {
+            "type": "twinTether",
+            "pullAmt": 2,
+            "dodgeDebuff": -15
+          },
+          {
+            "type": "stealBuff",
+            "count": 1
+          }
+        ],
         "desc": "拉至前排挂虚空，降闪避并切相"
       }
     ],
@@ -467,8 +997,7 @@
         "fromRanks": [
           1,
           2,
-          3,
-          4
+          3
         ],
         "targetRanks": [
           1,
@@ -529,41 +1058,175 @@
       "move": 40
     },
     "fixedSkillId": "grk_1",
-    "fixedPassive": { "id": "grok_blood_chalice", "name": "血杯", "desc": "燃血换流血引爆，敌流血充杯满3杯免死一次" },
+    "fixedPassive": {
+      "id": "grok_blood_chalice",
+      "name": "血杯",
+      "desc": "燃血换流血引爆，敌流血充杯满3杯免死一次"
+    },
     "skills": [
       {
-        "id": "grk_1", "name": "恶语", "type": "ranged", "element": "curse",
-        "fromRanks": [1, 2, 3, 4], "targetRanks": [1, 2, 3, 4], "targetScope": "single",
-        "dmgMin": 5, "dmgMax": 9, "acc": 98, "crit": 10,
-        "effects": [{ "type": "bloodCurse", "protVal": -20, "dodgeVal": -15, "dmgVal": 22, "dur": 3 }],
+        "id": "grk_1",
+        "name": "恶语",
+        "type": "ranged",
+        "element": "curse",
+        "fromRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "single",
+        "dmgMin": 5,
+        "dmgMax": 9,
+        "acc": 98,
+        "crit": 10,
+        "effects": [
+          {
+            "type": "bloodCurse",
+            "protVal": -20,
+            "dodgeVal": -15,
+            "dmgVal": 22,
+            "dur": 3
+          }
+        ],
         "desc": "降敌甲闪并自增伤，充能1只血杯"
       },
       {
-        "id": "grk_2", "name": "燃血牙", "type": "melee", "element": "bleed",
-        "fromRanks": [1, 2], "targetRanks": [1, 2], "targetScope": "single",
-        "dmgMin": 12, "dmgMax": 15, "acc": 96, "crit": 12,
-        "effects": [{ "type": "bleed", "dmg": 8, "dur": 3, "chance": 135 }, { "type": "bloodPactBite", "hpCostPct": 0.08, "dmgBonus": 0.25, "stealRatio": 0.55 }],
+        "id": "grk_2",
+        "name": "燃血牙",
+        "type": "melee",
+        "element": "bleed",
+        "fromRanks": [
+          1,
+          2
+        ],
+        "targetRanks": [
+          1,
+          2
+        ],
+        "targetScope": "single",
+        "dmgMin": 12,
+        "dmgMax": 15,
+        "acc": 96,
+        "crit": 12,
+        "effects": [
+          {
+            "type": "bleed",
+            "dmg": 8,
+            "dur": 3,
+            "chance": 135
+          },
+          {
+            "type": "bloodPactBite",
+            "hpCostPct": 0.08,
+            "dmgBonus": 0.25,
+            "stealRatio": 0.55
+          }
+        ],
         "desc": "扣8%血换高流血吸血，充能1杯"
       },
       {
-        "id": "grk_3", "name": "血幕宴", "type": "ranged", "element": "bleed",
-        "fromRanks": [2, 3], "targetRanks": [1, 2, 3, 4], "targetScope": "all",
-        "dmgMin": 5, "dmgMax": 8, "acc": 94, "crit": 8, "cooldown": 1,
-        "effects": [{ "type": "bleed", "dmg": 6, "dur": 3, "chance": 115 }, { "type": "bloodFeastAoe", "stealRatio": 0.35 }],
+        "id": "grk_3",
+        "name": "血幕宴",
+        "type": "ranged",
+        "element": "bleed",
+        "fromRanks": [
+          2,
+          3
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "all",
+        "dmgMin": 5,
+        "dmgMax": 8,
+        "acc": 94,
+        "crit": 8,
+        "cooldown": 1,
+        "effects": [
+          {
+            "type": "bleed",
+            "dmg": 6,
+            "dur": 3,
+            "chance": 115
+          },
+          {
+            "type": "bloodFeastAoe",
+            "stealRatio": 0.35
+          }
+        ],
         "desc": "全体流血并吸血，为血杯持续充能"
       },
       {
-        "id": "grk_4", "name": "沸血狂", "type": "buff", "element": null,
-        "fromRanks": [1, 2, 3, 4], "targetRanks": [1, 2, 3, 4], "targetScope": "self",
-        "dmgMin": 0, "dmgMax": 0, "acc": 100, "crit": 0, "cooldown": 2,
-        "effects": [{ "type": "bloodFrenzy", "dmgVal": 38, "spdVal": 4, "dur": 3, "riposteMod": 0.9 }],
+        "id": "grk_4",
+        "name": "沸血狂",
+        "type": "buff",
+        "element": null,
+        "fromRanks": [
+          1,
+          2
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "targetScope": "self",
+        "dmgMin": 0,
+        "dmgMax": 0,
+        "acc": 100,
+        "crit": 0,
+        "cooldown": 2,
+        "effects": [
+          {
+            "type": "bloodFrenzy",
+            "dmgVal": 38,
+            "spdVal": 4,
+            "dur": 3,
+            "riposteMod": 0.9
+          }
+        ],
         "desc": "耗1血杯换高伤速与2回合血反击"
       },
       {
-        "id": "grk_5", "name": "血杯爆", "type": "melee", "element": null,
-        "fromRanks": [1, 2, 3], "targetRanks": [1, 2, 3], "targetScope": "single",
-        "dmgMin": 11, "dmgMax": 18, "acc": 96, "crit": 14, "cooldown": 1,
-        "effects": [{ "type": "bloodRupture", "baseMult": 1.6, "perChalice": 0.25, "stealRatio": 0.45, "stressHeal": 6 }],
+        "id": "grk_5",
+        "name": "血杯爆",
+        "type": "melee",
+        "element": null,
+        "fromRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetRanks": [
+          1,
+          2,
+          3
+        ],
+        "targetScope": "single",
+        "dmgMin": 11,
+        "dmgMax": 18,
+        "acc": 96,
+        "crit": 14,
+        "cooldown": 1,
+        "effects": [
+          {
+            "type": "bloodRupture",
+            "baseMult": 1.6,
+            "perChalice": 0.25,
+            "stealRatio": 0.45,
+            "stressHeal": 6
+          }
+        ],
         "desc": "按血杯倍率引爆流血，吸血并减压"
       }
     ],
@@ -575,8 +1238,7 @@
         "fromRanks": [
           1,
           2,
-          3,
-          4
+          3
         ],
         "targetRanks": [
           1,
@@ -708,7 +1370,6 @@
         "name": "神经毒素瘫痪网",
         "type": "ranged",
         "fromRanks": [
-          2,
           3,
           4
         ],
@@ -743,7 +1404,6 @@
         "name": "异常瘟疫扩散",
         "type": "ranged",
         "fromRanks": [
-          2,
           3,
           4
         ],
@@ -777,8 +1437,6 @@
         "name": "相位混乱手雷",
         "type": "ranged",
         "fromRanks": [
-          1,
-          2,
           3,
           4
         ],
@@ -970,7 +1628,6 @@
         "name": "【全体】深海和声加速",
         "type": "buff",
         "fromRanks": [
-          1,
           2,
           3,
           4
@@ -1127,7 +1784,6 @@
         "name": "漏水海螺（降智）",
         "type": "heal",
         "fromRanks": [
-          1,
           2,
           3,
           4
@@ -1234,7 +1890,6 @@
         "name": "银月悬赏印记",
         "type": "ranged",
         "fromRanks": [
-          2,
           3,
           4
         ],
@@ -1314,8 +1969,6 @@
         "name": "月光信号照明弹",
         "type": "ranged",
         "fromRanks": [
-          1,
-          2,
           3,
           4
         ],
@@ -1412,7 +2065,6 @@
         "name": "忘带子弹（降智）",
         "type": "buff",
         "fromRanks": [
-          1,
           2,
           3,
           4
@@ -1567,8 +2219,7 @@
         "type": "ranged",
         "fromRanks": [
           2,
-          3,
-          4
+          3
         ],
         "targetRanks": [
           1,
@@ -1604,10 +2255,8 @@
         "name": "幽影狐雾幻境",
         "type": "buff",
         "fromRanks": [
-          1,
           2,
-          3,
-          4
+          3
         ],
         "targetRanks": [
           1,
@@ -1706,8 +2355,7 @@
         "fromRanks": [
           1,
           2,
-          3,
-          4
+          3
         ],
         "targetRanks": [
           1,
@@ -1812,7 +2460,6 @@
         "name": "机群集火指令",
         "type": "ranged",
         "fromRanks": [
-          2,
           3,
           4
         ],
@@ -1846,7 +2493,6 @@
         "name": "冰火哨兵部署 (+2)",
         "type": "buff",
         "fromRanks": [
-          2,
           3,
           4
         ],
@@ -1884,8 +2530,6 @@
         "name": "灵阵超频护盾",
         "type": "buff",
         "fromRanks": [
-          1,
-          2,
           3,
           4
         ],
@@ -1922,7 +2566,6 @@
         "name": "蜂群过载自毁核爆",
         "type": "ranged",
         "fromRanks": [
-          1,
           2,
           3,
           4
@@ -1960,7 +2603,6 @@
         "name": "残次纸飞机（降智）",
         "type": "ranged",
         "fromRanks": [
-          1,
           2,
           3,
           4
@@ -2055,8 +2697,7 @@
         "fromRanks": [
           1,
           2,
-          3,
-          4
+          3
         ],
         "targetRanks": [
           1,
@@ -2087,7 +2728,8 @@
             "chance": 140
           }
         ],
-        "desc": "自损78%HP · 全体灼烧+破甲"
+        "desc": "自损78%HP · 全体灼烧+破甲",
+        "cooldown": 3
       },
       {
         "id": "wnx_2",
@@ -2130,10 +2772,8 @@
         "name": "藏宝烟雾护身",
         "type": "buff",
         "fromRanks": [
-          1,
           2,
-          3,
-          4
+          3
         ],
         "targetRanks": [
           1,
@@ -2403,8 +3043,7 @@
         "fromRanks": [
           1,
           2,
-          3,
-          4
+          3
         ],
         "targetRanks": [
           1,
@@ -2559,7 +3198,6 @@
         "name": "秘术羊绒疗愈",
         "type": "heal",
         "fromRanks": [
-          2,
           3,
           4
         ],
@@ -2596,8 +3234,6 @@
         "name": "咒力灌注契约",
         "type": "buff",
         "fromRanks": [
-          1,
-          2,
           3,
           4
         ],
@@ -2784,7 +3420,6 @@
         "name": "寒铁捕兽夹",
         "type": "ranged",
         "fromRanks": [
-          1,
           2,
           3
         ],
@@ -2820,8 +3455,7 @@
         "fromRanks": [
           1,
           2,
-          3,
-          4
+          3
         ],
         "targetRanks": [
           1,
@@ -3039,8 +3673,7 @@
         "type": "ranged",
         "fromRanks": [
           2,
-          3,
-          4
+          3
         ],
         "targetRanks": [
           1,
