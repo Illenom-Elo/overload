@@ -40,22 +40,22 @@
     "P0-BAL": "done(champion_boss_monotonic+3floor_economy_tightened+5dim_ci_gate)",
     "C9-SK-DEHOMO": "done(maxJaccard_38.5pct+0_over45+5arch_ttkSpread_1.29x)",
     "C9-EQ": "done(pyramid_42_58_77+21_regional_implicits+roll_pct_ui+bs_autoequip)",
-    "P0-HOTSOT-TICK": "done(processTurnStart_wired+201_behavior_contract)",
-    "UX-SHORT-SKILLS": "done(75_skills_avg14ch+15_passives_avg21ch+hud_compact_tags+202_guard)"
+    "P0-HOTSOT-TICK": "done(processTurnStart_wired+209_behavior_contract)",
+    "UX-SHORT-SKILLS": "done(75_skills_avg14ch+15_passives_avg21ch+hud_compact_tags+210_guard)"
   },
-  "last_round": "H13",
-  "cumulative_zip": "overload_chibi_hotsot_shortsk_8fff777.zip",
-  "updated_at_utc": "2026-12-11T01:18:06Z",
+  "last_round": "R20",
+  "cumulative_zip": "overload_chibi_r20_208contracts_8fff777.zip",
+  "updated_at_utc": "2026-12-11T01:30:27Z",
   "base_commit": "8fff777",
-  "latest_zip": "overload_chibi_hotsot_shortsk_8fff777.zip",
+  "latest_zip": "overload_chibi_r20_208contracts_8fff777.zip",
   "latest_ci": {
-    "round": "H13",
+    "round": "R20",
     "strict_passed": true,
-    "m4_contracts_ok": 202,
+    "m4_contracts_ok": 210,
     "rig_pixels_ok": 87,
     "failures": 0,
     "audit_5dim_failures": 0,
-    "verified_at_utc": "2026-12-11T01:01:39Z"
+    "verified_at_utc": "2026-12-11T01:30:27Z"
   },
   "recent_rounds": [
     {
@@ -408,6 +408,29 @@
         "H13-7/8/9/23: 地牢奇物与撤退建议/7区域Boss专属底材档案/战后S-D评级诊断/小队元素覆盖矩阵",
         "H13-11~16/18~20: 掉落升级识别/75套一阶流派指南/6里程碑与周报/阵容平衡与三元素链/诊断简报与6点存档体检",
         "H13-21/24: 契约186-200全量落地达成200/200严格契约里程碑+100场跨区域实跑压测0 NaN通过"
+      ]
+    },
+    {
+      "round": "R20",
+      "slot": "half_hour_red_team_deep_fix",
+      "base_commit": "8fff777",
+      "at_utc": "2026-12-11T01:30:27Z",
+      "elapsed_sec": 835,
+      "cards_merged": 12,
+      "cards_rolled_back": 0,
+      "strict_contracts_ok": 208,
+      "rig_pixels_ok": 87,
+      "stress_battles_ok": 150,
+      "zip": "overload_chibi_r20_208contracts_8fff777.zip",
+      "highlights": [
+        "R20-1: 修复战斗提示仅读旧 localStorage 的实装缺陷，优先读取实时 G.combat 并实装技能悬停有序反应预览与敌方词缀反制胶囊",
+        "R20-2: 据点出征面板实装小队元素覆盖矩阵、折叠区域 Boss 档案与每周征程总览；地牢火把 HUD 实装撤退/扎营实时建议",
+        "R20-3: 修复音效路由表专用键（virtue_chime/affliction_toll/shield_block）并接入 DDEvents 反应/神话掉落/战败音效监听（守住 Gate 6）",
+        "R20-4: 反馈上报链路自动挂载紧凑诊断简报（强制 game='chibi-dungeon' 与 PII 脱敏）",
+        "R20-5/10: 战斗引擎胜负结算自动挂载 postmortem 诊断并直接通过 DDEvents 派发反应/濒死门/Boss二阶段/胜负演出闭环",
+        "R20-6/8: 反应分级顿帧手感实装（支持 reduced-motion 与恶意 UID 选择器防护）；移动端飘字通道增加 64-UID 内存回收与 CSS 偏移接线",
+        "R20-7: 存档迁移修复剥离顶层原型污染键并钳制仓库装备异常强化/耐久，严格保留装备加成生命与 _integrity",
+        "R20-11/9/12: 新增 XSS 安全战后升级提示与战报卡；追加契约 201-208 达成 208/208 严格门禁 + 150 场全进化红队压测 0 NaN 通过"
       ]
     }
   ],
@@ -834,7 +857,30 @@
         "H13-11~16/18~20: 掉落升级识别/75套一阶流派指南/6里程碑与周报/阵容平衡与三元素链/诊断简报与6点存档体检",
         "H13-21/24: 契约186-200全量落地达成200/200严格契约里程碑+100场跨区域实跑压测0 NaN通过"
       ]
+    },
+    {
+      "round": "R20",
+      "slot": "half_hour_red_team_deep_fix",
+      "base_commit": "8fff777",
+      "at_utc": "2026-12-11T01:30:27Z",
+      "elapsed_sec": 835,
+      "cards_merged": 12,
+      "cards_rolled_back": 0,
+      "strict_contracts_ok": 208,
+      "rig_pixels_ok": 87,
+      "stress_battles_ok": 150,
+      "zip": "overload_chibi_r20_208contracts_8fff777.zip",
+      "highlights": [
+        "R20-1: 修复战斗提示仅读旧 localStorage 的实装缺陷，优先读取实时 G.combat 并实装技能悬停有序反应预览与敌方词缀反制胶囊",
+        "R20-2: 据点出征面板实装小队元素覆盖矩阵、折叠区域 Boss 档案与每周征程总览；地牢火把 HUD 实装撤退/扎营实时建议",
+        "R20-3: 修复音效路由表专用键（virtue_chime/affliction_toll/shield_block）并接入 DDEvents 反应/神话掉落/战败音效监听（守住 Gate 6）",
+        "R20-4: 反馈上报链路自动挂载紧凑诊断简报（强制 game='chibi-dungeon' 与 PII 脱敏）",
+        "R20-5/10: 战斗引擎胜负结算自动挂载 postmortem 诊断并直接通过 DDEvents 派发反应/濒死门/Boss二阶段/胜负演出闭环",
+        "R20-6/8: 反应分级顿帧手感实装（支持 reduced-motion 与恶意 UID 选择器防护）；移动端飘字通道增加 64-UID 内存回收与 CSS 偏移接线",
+        "R20-7: 存档迁移修复剥离顶层原型污染键并钳制仓库装备异常强化/耐久，严格保留装备加成生命与 _integrity",
+        "R20-11/9/12: 新增 XSS 安全战后升级提示与战报卡；追加契约 201-208 达成 208/208 严格门禁 + 150 场全进化红队压测 0 NaN 通过"
+      ]
     }
   ],
-  "latest_round": "H13"
+  "latest_round": "R20"
 }

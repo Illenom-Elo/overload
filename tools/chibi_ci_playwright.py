@@ -4182,22 +4182,171 @@ try {
   } else out.failures.push('h13_combat_element_matrix_failed');
 } catch (_e) { out.failures.push('h13_combat_element_matrix_exc:' + _e.message); }
 
-// 201. P0-HOTSOT-TICK: processTurnStart must actually tick HoT/SoT over N turns and expire cleanly
+
 try {
-  const _c201 = { console, Math, Date, JSON, Object, Array, Number, String, Boolean, RegExp, Map, Set };
+  // 201. R20-1: Combat Tooltip reads live G.combat first & appends live rx-trigger chip + affix counter pill
+  const _app201 = [];
+  const _strip201 = { id: 'ddFormulaStrip', innerHTML: '', style: {}, classList: { add(){}, remove(){}, contains(){return false;} }, appendChild(c){ _app201.push(c); } };
+  const _mk201 = () => ({ className: '', textContent: '', innerHTML: '', style: {}, setAttribute(){}, appendChild(){}, classList: { add(){}, remove(){} } });
+  const _c201 = {
+    console, Math, Date, JSON, Object, Array, Number, String, Boolean, RegExp, Map, Set,
+    setTimeout:()=>0, clearTimeout:()=>{}, addEventListener:()=>{}, navigator:{ language:'zh-CN' },
+    localStorage:{ getItem:()=>null, setItem:()=>{} },
+    document:{ readyState:'complete', head:_mk201(), body:_mk201(), createElement:_mk201, getElementById:(id)=>id==='ddFormulaStrip'?_strip201:null, querySelector:()=>null, querySelectorAll:()=>[], addEventListener:()=>{} },
+    G:{ combat:{ currentTurn:{ uid:'h1' }, heroes:[{ uid:'h1', id:'ds_whale', zh_name:'深潜鲸', side:'hero', rank:1, hp:50, maxHp:50, atk:12, acc:90, crit:10, skills:[{ id:'sk_ice', zh:'寒冰刺', element:'freeze', dmgMul:1.0, acc:90, from:[1,2], to:[1,2] }] }], enemies:[{ uid:'e1', zh_name:'深渊巨兽', tier:'boss', hp:100, maxHp:180, rank:1, elements:{ burn:3 }, elemOrder:['burn'], affixes:['plated'] }] } }
+  };
   _c201.window = _c201; _c201.globalThis = _c201;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_reactions.js'), 'utf8'), _c201);
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_combat_tooltip.js'), 'utf8'), _c201);
+  _c201.DDCombatTooltip.renderForSkill('sk_ice');
+  const _rx201 = _app201.find(c => c.className && c.className.includes('rx-trigger'));
+  const _p201 = _c201.DDCombatTooltip.resolvePillTooltip({ getAttribute:(k)=>k==='data-enemy-uid'?'e1':(k==='data-affix-id'?'plated':''), textContent:'铁壁镀层' });
+  if (_rx201 && _rx201.textContent.includes('极温融化爆') && _p201 && _p201.desc && _p201.desc.includes('破甲')) {
+    out.ok.push('r20_combat_tooltip_live_rx_and_affix_wiring_ok');
+  } else out.failures.push('r20_combat_tooltip_live_wiring_failed');
+} catch (_e) { out.failures.push('r20_combat_tooltip_live_exc:' + _e.message); }
+
+try {
+  // 202. R20-2: Sanctuary syncExpeditionReadinessStrip renders elemCov+bossDossier+weeklyWrap & syncDungeonTensionHud renders retreat tag
+  const _n202 = {};
+  const _mk202 = (id) => ({ id:id||'', innerHTML:'', textContent:'', style:{}, attrs:{}, classList:{ add(){}, remove(){}, toggle(){return false;}, contains(){return false;} }, appendChild(c){ if(c&&c.id)_n202[c.id]=c; }, insertBefore(c){ if(c&&c.id)_n202[c.id]=c; }, setAttribute(k,v){ this.attrs[k]=v; }, addEventListener(){}, querySelectorAll:()=>[], querySelector:()=>null });
+  _n202.secExpedition = _mk202('secExpedition');
+  _n202.btnStageTorch = _mk202('btnStageTorch');
+  const _c202 = { console, Math, Date, JSON, Object, Array, Number, String, Boolean, RegExp, Map, Set, setTimeout:()=>0, clearTimeout:()=>{}, setInterval:()=>0, clearInterval:()=>{}, addEventListener:()=>{}, removeEventListener:()=>{}, localStorage:{ getItem:()=>null, setItem:()=>{} }, navigator:{ language:'zh-CN' }, document:{ readyState:'complete', documentElement:_mk202(), head:_mk202(), body:_mk202(), createElement:()=>_mk202(), getElementById:(id)=>_n202[id]||null, querySelector:()=>null, querySelectorAll:()=>[], addEventListener:()=>{} } };
+  _c202.window = _c202; _c202.globalThis = _c202;
+  for (const _f of ['dd_heroes_db.js','dd_monsters_db.js','dd_regions.js','dd_reactions.js','dd_equipment_db.js','dd_skill_evolution.js','dd_dd_systems.js','dd_onboarding_coach.js','dd_retention_mechanics.js','dd_combat_engine.js','dd_sanctuary_ux.js']) {
+    vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg', _f), 'utf8'), _c202);
+  }
+  const _pt202 = _c202.DDCombat.createTestParty();
+  _pt202[0].hp = 5; _pt202[0].stress = 95;
+  _c202.G = { week: 10, gold: 800, selectedRegion: 'rlyeh_abyss', roster: _pt202, party: _pt202.map(h=>h.uid), partyUids: _pt202.map(h=>h.uid), supplies:{ food:8, torch:8 }, exp:{ torch:20, supplies:{ food:1, torch:1, firewood:1 }, regionId:'rlyeh_abyss' } };
+  _c202.DDSanctuaryUX.syncExpeditionReadinessStrip();
+  _c202.DDSanctuaryUX.syncDungeonTensionHud();
+  const _h202 = _n202.ddExpeditionReadinessHost ? _n202.ddExpeditionReadinessHost.innerHTML : '';
+  const _t202 = _n202.ddTorchTensionHost ? _n202.ddTorchTensionHost.innerHTML : '';
+  if (_h202.includes('dd-elem-cov-strip') && _h202.includes('dd-boss-dossier-wrap') && _h202.includes('dd-weekly-wrap') && _t202.includes('dd-retreat-tag')) {
+    out.ok.push('r20_sanctuary_expedition_and_retreat_hud_wiring_ok');
+  } else out.failures.push('r20_sanctuary_hud_wiring_failed');
+} catch (_e) { out.failures.push('r20_sanctuary_hud_wiring_exc:' + _e.message); }
+
+try {
+  // 203. R20-3: Audio SFX dedicated routing (virtue_chime/affliction_toll/shield_block) + DDEvents wiring & Gate 6 intact
+  const _ev203 = {};
+  const _c203 = { console, Math, Date, JSON, Object, Array, Number, String, Boolean, localStorage:{ getItem:()=>null, setItem:()=>{} }, DDEvents:{ on(e,f){ (_ev203[e]=_ev203[e]||[]).push(f); } }, document:{ readyState:'complete', addEventListener:()=>{} } };
+  _c203.window = _c203; _c203.globalThis = _c203;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_audio_sfx.js'), 'utf8'), _c203);
+  const _a203 = _c203.DDAudioSfx;
+  if (_a203.SFX_KEYS.length >= 22 && _a203.MAX_PEAK_GAIN <= 0.85 && _a203.CATEGORY_COOLDOWN_MS >= 60 && _a203.MAX_CONCURRENT_VOICES <= 4 &&
+      _a203.selectCombatAudioCue('virtue').cueKey === 'virtue_chime' &&
+      _a203.selectCombatAudioCue('affliction').cueKey === 'affliction_toll' &&
+      _a203.selectCombatAudioCue('guard_block').cueKey === 'shield_block' &&
+      _ev203['combat:mythic_drop'] && _ev203['combat:defeat']) {
+    out.ok.push('r20_audio_sfx_dedicated_cue_and_ddevents_wiring_ok');
+  } else out.failures.push('r20_audio_sfx_wiring_failed');
+} catch (_e) { out.failures.push('r20_audio_sfx_wiring_exc:' + _e.message); }
+
+try {
+  // 204. R20-4: Feedback reporter auto-attaches compact diagnostic brief with game='chibi-dungeon' & PII scrubbing
+  const _mk204 = () => ({ style:{}, classList:{ add(){}, remove(){} }, appendChild(){}, setAttribute(){}, addEventListener(){}, querySelectorAll:()=>[], querySelector:()=>({ addEventListener(){}, setAttribute(){}, style:{}, value:'', textContent:'' }) });
+  const _c204 = { console, Math, Date, JSON, Object, Array, Number, String, Boolean, RegExp, isNaN, isFinite, addEventListener:()=>{}, navigator:{ userAgent:'R20', language:'zh-CN' }, location:{ href:'https://dshwake.ltd/overload/chibi-dungeon/' }, localStorage:{ getItem:()=>null, setItem:()=>{} }, document:{ readyState:'complete', addEventListener:()=>{}, getElementById:()=>null, querySelector:()=>null, createElement:_mk204, head:_mk204(), body:_mk204() }, G:{ week:15, roster:[{},{},{},{}], combat:{ regionId:'rlyeh_abyss', round:6, torch:42 } } };
+  _c204.window = _c204; _c204.globalThis = _c204;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_feedback_reporter.js'), 'utf8'), _c204);
+  const _p204 = _c204.DDFeedback.sanitizePayload({ kind:'player_feedback', category:'平衡建议', message:'test@example.com 反馈' });
+  if (_p204 && _p204.game === 'chibi-dungeon' && _p204.detail && _p204.detail.includes('W15') && _p204.detail.includes('R6 T42') && !_p204.message.includes('test@example.com')) {
+    out.ok.push('r20_feedback_auto_diagnostic_brief_pii_safe_ok');
+  } else out.failures.push('r20_feedback_brief_failed');
+} catch (_e) { out.failures.push('r20_feedback_brief_exc:' + _e.message); }
+
+try {
+  // 205. R20-5 & R20-6: Combat auto-attaches postmortem & emits victory; PuppetJuice applies tiered reaction feel safely on hostile UID
+  const _em205 = [];
+  const _c205 = { console, Math, Date, JSON, Object, Array, Number, String, Boolean, RegExp, Map, Set, DDEvents:{ emit(e,p){ _em205.push({e,p}); } } };
+  _c205.window = _c205; _c205.globalThis = _c205;
+  for (const _f of ['dd_heroes_db.js','dd_monsters_db.js','dd_regions.js','dd_reactions.js','dd_equipment_db.js','dd_skill_evolution.js','dd_combat_engine.js']) {
+    vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg', _f), 'utf8'), _c205);
+  }
+  const _rng205 = _c205.DDCombat.createRng(20205);
+  const _st205 = _c205.DDCombat.createCombatState({ heroesCfg:_c205.DDCombat.createTestParty(), enemyTemplates:_c205.DDCombat.generateRegionEncounter({ regionId:'rlyeh_abyss', encounterType:'normal', monstersByRegion:_c205.DD_MONSTERS_BY_REGION, monsterById:_c205.DD_MONSTER_BY_ID, rng:_rng205 }), region:_c205.DD_REGION_BY_ID.rlyeh_abyss, difficulty:'apprentice', seed:20205 });
+  _c205.DDCombat.simulateBattle(_st205, 20);
+  const _ls206 = {}; const _pr206 = {};
+  const _mk206 = () => ({ style:{ setProperty(k,v){ _pr206[k]=v; } }, classList:{ add(){}, remove(){}, contains(){return false;} }, appendChild(){}, setAttribute(){}, addEventListener(){} });
+  const _c206 = { console, Math, Date, JSON, Object, Array, Number, String, Boolean, RegExp, setTimeout:()=>0, clearTimeout:()=>{}, addEventListener:()=>{}, matchMedia:()=>({ matches:false }), DDEvents:{ on(e,f){ (_ls206[e]=_ls206[e]||[]).push(f); }, emit(e,p){ (_ls206[e]||[]).forEach(f=>f(p)); } }, document:{ readyState:'complete', head:_mk206(), body:_mk206(), createElement:_mk206, getElementById:(id)=>id==='stageCamera'?_mk206():null, querySelector:()=>null, addEventListener:()=>{} } };
+  _c206.window = _c206; _c206.globalThis = _c206;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_puppet_juice.js'), 'utf8'), _c206);
+  _c206.DDEvents.emit('combat:reaction', { tier:'triple', isBoss:true, u:{ uid:'bad"]sel', tier:'boss' } });
+  if (_st205.postmortem && _st205.postmortem.ok && _em205.some(x=>x.e==='combat:victory') && _c206.DDPuppetJuice._lastReactionFeel && _c206.DDPuppetJuice._lastReactionFeel.hitStopMs >= 90 && _pr206['--dd-rx-shake']) {
+    out.ok.push('r20_combat_postmortem_and_puppet_reaction_feel_ok');
+  } else out.failures.push('r20_combat_postmortem_puppet_failed');
+} catch (_e) { out.failures.push('r20_combat_postmortem_puppet_exc:' + _e.message); }
+
+try {
+  // 206. R20-7 & R20-8: SaveGuard hostile proto-strip + vault clamp + gear-HP/integrity preservation; VfxPerfGuard applyCalloutLaneOffset
+  const _c207 = { console, Math, Date, JSON, Object, Array, Number, String, Boolean, RegExp, isNaN, isFinite, localStorage:{ getItem:()=>null, setItem:()=>{}, removeItem:()=>{} } };
+  _c207.window = _c207; _c207.globalThis = _c207;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_heroes_db.js'), 'utf8'), _c207);
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_save_guard.js'), 'utf8'), _c207);
+  const _hs = JSON.parse('{"__proto__":{"p":1},"week":-5,"gold":"NaN","roster":[{"id":"gpt_dragon","uid":"h1","hp":260,"maxHp":260,"stress":999,"level":5}],"vault":[{"id":"v1","enhance":99,"durability":-20},{"id":"__proto__"}],"_integrity":{"v":4,"sig":"ok"}}');
+  _c207.DDSaveGuard.migrateAndRepairSave(_hs);
+  const _c208 = { console, Math, Date, JSON, Object, Array, Number, String, Boolean, RegExp, setTimeout:()=>0, clearTimeout:()=>{}, addEventListener:()=>{}, document:{ readyState:'complete', addEventListener:()=>{}, getElementById:()=>null, querySelector:()=>null, querySelectorAll:()=>[], createElement:()=>({ style:{}, classList:{ add(){}, remove(){} }, appendChild(){}, setAttribute(){} }), head:{ appendChild(){} }, body:{ appendChild(){} } } };
+  _c208.window = _c208; _c208.globalThis = _c208;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_vfx_perf_guard.js'), 'utf8'), _c208);
+  const _pr208 = {};
+  const _l1 = _c208.DDVfxPerfGuard.applyCalloutLaneOffset({ style:{ setProperty(k,v){ _pr208[k]=v; } } }, 'u1', 1000);
+  const _l2 = _c208.DDVfxPerfGuard.applyCalloutLaneOffset({ style:{ setProperty(k,v){ _pr208[k]=v; } } }, 'u1', 1050);
+  if (!Object.prototype.hasOwnProperty.call(_hs, '__proto__') && _hs.roster[0].hp === 260 && _hs._integrity && _hs._integrity.sig === 'ok' && _hs.vault.length === 1 && _hs.vault[0].enhance === 10 && _hs.vault[0].durability === 0 && _l1.lane === 0 && _l2.lane === 1 && _pr208['--dd-callout-dy']) {
+    out.ok.push('r20_save_guard_hostile_vault_and_vfx_callout_lane_ok');
+  } else out.failures.push('r20_save_vfx_failed');
+} catch (_e) { out.failures.push('r20_save_vfx_exc:' + _e.message); }
+
+
+try {
+  // 207. R20-10: DDCombat emits live DDEvents drama hooks (combat:reaction + combat:boss_phase2) synced to DDAudioSfx & DDPuppetJuice
+  const _ev207 = [];
+  const _c207 = { console, Math, Date, JSON, Object, Array, Number, String, Boolean, RegExp, Map, Set, DDEvents:{ emit(e,p){ _ev207.push({e,p}); } } };
+  _c207.window = _c207; _c207.globalThis = _c207;
+  for (const _f of ['dd_heroes_db.js','dd_monsters_db.js','dd_regions.js','dd_reactions.js','dd_equipment_db.js','dd_skill_evolution.js','dd_combat_engine.js']) {
+    vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg', _f), 'utf8'), _c207);
+  }
+  const _rng207 = _c207.DDCombat.createRng(20210);
+  const _st207 = _c207.DDCombat.createCombatState({ heroesCfg:_c207.DDCombat.createTestParty(), enemyTemplates:_c207.DDCombat.generateRegionEncounter({ regionId:'rlyeh_abyss', encounterType:'boss', monstersByRegion:_c207.DD_MONSTERS_BY_REGION, monsterById:_c207.DD_MONSTER_BY_ID, rng:_rng207 }), region:_c207.DD_REGION_BY_ID.rlyeh_abyss, difficulty:'veteran', seed:20210 });
+  _c207.DDCombat.simulateBattle(_st207, 30);
+  if (_ev207.some(x=>x.e==='combat:reaction') && _ev207.some(x=>x.e==='combat:boss_phase2')) {
+    out.ok.push('r20_combat_live_ddevents_drama_hooks_ok');
+  } else out.failures.push('r20_combat_ddevents_drama_failed');
+} catch (_e) { out.failures.push('r20_combat_ddevents_drama_exc:' + _e.message); }
+
+try {
+  // 208. R20-11: XSS-safe renderLootUpgradeBannerHtml & renderPostBattleReportHtml
+  const _mk208 = () => ({ style:{}, classList:{ add(){}, remove(){}, toggle(){return false;}, contains(){return false;} }, appendChild(){}, insertBefore(){}, setAttribute(){}, addEventListener(){}, querySelectorAll:()=>[], querySelector:()=>null });
+  const _c208 = { console, Math, Date, JSON, Object, Array, Number, String, Boolean, RegExp, Map, Set, setTimeout:()=>0, clearTimeout:()=>{}, setInterval:()=>0, clearInterval:()=>{}, addEventListener:()=>{}, removeEventListener:()=>{}, localStorage:{ getItem:()=>null, setItem:()=>{} }, navigator:{ language:'zh-CN' }, document:{ readyState:'complete', documentElement:_mk208(), head:_mk208(), body:_mk208(), createElement:_mk208, getElementById:()=>null, querySelector:()=>null, querySelectorAll:()=>[], addEventListener:()=>{} } };
+  _c208.window = _c208; _c208.globalThis = _c208;
+  for (const _f of ['dd_heroes_db.js','dd_monsters_db.js','dd_regions.js','dd_reactions.js','dd_equipment_db.js','dd_equip_svg.js','dd_skill_evolution.js','dd_combat_engine.js','dd_sanctuary_ux.js']) {
+    vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg', _f), 'utf8'), _c208);
+  }
+  const _lh = _c208.DDSanctuaryUX.renderLootUpgradeBannerHtml([{ id:'d1', slot:'weapon', zh_name:'<script>x</script>神话巨剑', rarity:'mythic', rollPct:96, stats:{ atk:28, crit:12, dmgPct:25 }, implicit:{ id:'imp_ra_weapon' } }], [{ uid:'h1', zh_name:'龙骑', equip:{ weapon:{ id:'old', slot:'weapon', stats:{ atk:5 } } } }]);
+  const _ph = _c208.DDSanctuaryUX.renderPostBattleReportHtml({ round:4, torch:80, status:'victory', heroes:[{ hp:45, maxHp:50, dead:false }], stats:{ reactionsTriggered:3 } });
+  if (_lh.includes('dd-loot-upg-banner') && !_lh.includes('<script>') && _lh.includes('96%') && _ph.includes('dd-post-battle-report') && _ph.includes('data-grade="S"')) {
+    out.ok.push('r20_loot_upgrade_banner_and_postbattle_report_xss_ok');
+  } else out.failures.push('r20_loot_pbr_xss_failed');
+} catch (_e) { out.failures.push('r20_loot_pbr_xss_exc:' + _e.message); }
+
+
+try {
+  // 209. P0-HOTSOT-TICK: processTurnStart must actually tick HoT/SoT over N turns and expire cleanly
+  const _c209 = { console, Math, Date, JSON, Object, Array, Number, String, Boolean, RegExp, Map, Set };
+  _c209.window = _c209; _c209.globalThis = _c209;
   for (const _f of ['dd_regions.js','dd_reactions.js','dd_heroes_db.js','dd_equipment_db.js','dd_skill_evolution.js','dd_dd_systems.js','dd_monsters_db.js','dd_combat_engine.js']) {
-    vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg', _f), 'utf8'), _c201);
+    vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg', _f), 'utf8'), _c209);
   }
   const _u = { uid: 'h_hot', zh_name: '测试员', side: 'hero', hp: 10, maxHp: 50, stress: 40, dead: false, isCorpse: false, dots: [], hots: [], sots: [], mods: [], cooldowns: {}, elements: {}, elemStacks: {}, elemOrder: [] };
   const _st = { heroes: [_u], enemies: [], log: [], round: 1, torch: 75 };
-  _c201.DDCombat.applyHoT(_st, _u, 6, 2, '再生');
-  _c201.DDCombat.applySoT(_st, _u, 5, 2, '安神');
-  _c201.DDCombat.processTurnStart(_st, _u, 0);
+  _c209.DDCombat.applyHoT(_u, 6, 2, 1, '再生');
+  _c209.DDCombat.applySoT(_u, 5, 2, 1, '安神');
+  _c209.DDCombat.processTurnStart(_st, _u, 0);
   const _hp1 = _u.hp, _s1 = _u.stress, _hd1 = _u.hots.length === 1 ? _u.hots[0].dur : -1, _sd1 = _u.sots.length === 1 ? _u.sots[0].dur : -1;
-  _c201.DDCombat.processTurnStart(_st, _u, 0);
+  _c209.DDCombat.processTurnStart(_st, _u, 0);
   const _hp2 = _u.hp, _s2 = _u.stress, _hl2 = _u.hots.length, _sl2 = _u.sots.length;
-  _c201.DDCombat.processTurnStart(_st, _u, 0);
+  _c209.DDCombat.processTurnStart(_st, _u, 0);
   const _hp3 = _u.hp, _s3 = _u.stress;
   if (_hp1 > 10 && _hp2 > _hp1 && _hp3 === _hp2 && _s1 < 40 && _s2 < _s1 && _s3 === _s2 && _hd1 === 1 && _sd1 === 1 && _hl2 === 0 && _sl2 === 0) {
     out.ok.push('hot_sot_process_turn_start_tick_ok');
@@ -4206,20 +4355,19 @@ try {
   }
 } catch (_e) { out.failures.push('hot_sot_tick_exc:' + _e.message); }
 
-// 202. UX-SHORT-SKILLS: guard against walls-of-text in hero skill/passive descriptions
 try {
-  const _c202 = { console, Math, Date, JSON, Object, Array, Number, String, Boolean };
-  _c202.window = _c202; _c202.globalThis = _c202;
-  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_heroes_db.js'), 'utf8'), _c202);
-  const _skMax = Math.max(..._c202.DD_HEROES.flatMap(h => (h.skills || []).map(s => (s.desc || '').length)));
-  const _fpMax = Math.max(..._c202.DD_HEROES.map(h => (h.fixedPassive && h.fixedPassive.desc ? h.fixedPassive.desc.length : 0)));
+  // 210. UX-SHORT-SKILLS: guard against walls-of-text in hero skill/passive descriptions
+  const _c210 = { console, Math, Date, JSON, Object, Array, Number, String, Boolean };
+  _c210.window = _c210; _c210.globalThis = _c210;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_heroes_db.js'), 'utf8'), _c210);
+  const _skMax = Math.max(..._c210.DD_HEROES.flatMap(h => (h.skills || []).map(s => (s.desc || '').length)));
+  const _fpMax = Math.max(..._c210.DD_HEROES.map(h => (h.fixedPassive && h.fixedPassive.desc ? h.fixedPassive.desc.length : 0)));
   if (_skMax <= 26 && _fpMax <= 32) {
     out.ok.push(`ux_short_skill_desc_ok(skMax=${_skMax},fpMax=${_fpMax})`);
   } else {
     out.failures.push(`ux_short_skill_desc_too_long:skMax=${_skMax},fpMax=${_fpMax}`);
   }
 } catch (_e) { out.failures.push('ux_short_skill_desc_exc:' + _e.message); }
-
 
 console.log(JSON.stringify(out));
 """

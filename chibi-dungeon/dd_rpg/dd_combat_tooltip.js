@@ -89,9 +89,36 @@
     document.head.appendChild(style);
   }
 
+  function _getLiveCombatState() {
+    var g = global && global.G;
+    if (g) {
+      if (g.combat && typeof g.combat === 'object') return g.combat;
+      if (g.exp && g.exp.activeCombat && typeof g.exp.activeCombat === 'object') return g.exp.activeCombat;
+    }
+    try {
+      var raw = (typeof localStorage !== 'undefined' && localStorage.getItem) ? localStorage.getItem(SAVE_KEY) : null;
+      if (raw) {
+        var save = JSON.parse(raw);
+        if (save && save.exp && save.exp.activeCombat) return save.exp.activeCombat;
+      }
+    } catch (_e) {}
+    return null;
+  }
+
   function findActiveHeroAndSkill(skillId) {
     try {
-      var raw = localStorage.getItem(SAVE_KEY);
+      var liveCs = _getLiveCombatState();
+      var liveHeroes = (liveCs && Array.isArray(liveCs.heroes)) ? liveCs.heroes : ((global && global.G && Array.isArray(global.G.roster)) ? global.G.roster : null);
+      if (liveHeroes) {
+        for (var li = 0; li < liveHeroes.length; li++) {
+          var lh = liveHeroes[li];
+          var lskills = (lh && Array.isArray(lh.skills)) ? lh.skills : [];
+          for (var lj = 0; lj < lskills.length; lj++) {
+            if (lskills[lj] && lskills[lj].id === skillId) return { hero: lh, skill: lskills[lj] };
+          }
+        }
+      }
+      var raw = (typeof localStorage !== 'undefined' && localStorage.getItem) ? localStorage.getItem(SAVE_KEY) : null;
       if (raw) {
         var save = JSON.parse(raw);
         var roster = (save && Array.isArray(save.roster)) ? save.roster : [];
@@ -399,6 +426,23 @@
       sp.textContent = chips[i].text;
       strip.appendChild(sp);
     }
+    try {
+      var _cs = _getLiveCombatState();
+      var _enemies = (_cs && Array.isArray(_cs.enemies)) ? _cs.enemies.filter(function (e) { return e && !e.dead && !e.isCorpse; }) : [];
+      var _bestRx = null;
+      for (var _ei = 0; _ei < _enemies.length; _ei++) {
+        var _pv = computeSkillHoverReactionPreview(found.skill, _enemies[_ei]);
+        if (_pv && _pv.willTrigger) { _bestRx = _pv; break; }
+        if (!_bestRx && _pv && (_pv.badgeText || _pv.hintText)) _bestRx = _pv;
+      }
+      var _rxTxt = _bestRx ? (_bestRx.badgeText || _bestRx.hintText || '') : '';
+      if (_rxTxt) {
+        var _rxSp = document.createElement('span');
+        _rxSp.className = 'dd-fm-chip ' + (_bestRx.willTrigger ? 'rx-trigger' : 'rx-prime');
+        _rxSp.textContent = _rxTxt;
+        strip.appendChild(_rxSp);
+      }
+    } catch (_eRx) {}
     strip.classList.add('visible');
   }
 
@@ -615,6 +659,25 @@
     if (setId) {
       var stInfo = resolveSetTooltip(setId);
       if (stInfo) return stInfo;
+    }
+    var affixId = el.getAttribute('data-affix-id') || '';
+    var enemyUid = el.getAttribute('data-enemy-uid') || '';
+    if (affixId || enemyUid) {
+      var _csP = _getLiveCombatState();
+      var _enObj = null;
+      if (enemyUid && _csP && Array.isArray(_csP.enemies)) {
+        _enObj = _csP.enemies.find(function (u) { return u && u.uid === enemyUid; }) || null;
+      }
+      if (!_enObj && affixId) _enObj = { affixes: [affixId] };
+      if (_enObj) {
+        var _afTip = resolveEnemyAffixCounterTooltip(_enObj);
+        if (_afTip && _afTip.summaryText) {
+          return {
+            label: (_enObj.zh_name || affixId || '词缀反制'),
+            desc: _afTip.summaryText
+          };
+        }
+      }
     }
     var lbl = el.getAttribute('data-st-label') || '';
     var desc = el.getAttribute('data-st-desc') || '';

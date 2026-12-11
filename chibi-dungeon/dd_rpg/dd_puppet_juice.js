@@ -371,9 +371,26 @@
         });
         global.DDEvents.on('combat:reaction', function (ev) {
           var spec = resolveReactionJuiceSpec(ev);
-          var tgtEl = (ev && ev.el) || (ev && ev.u && ev.u.uid && typeof document !== 'undefined' ? document.querySelector('[data-unit-uid="' + ev.u.uid + '"]') : null);
-          triggerTieredImpact(spec.impactTier, tgtEl);
-          if (spec.vignette) triggerImpactVignette(spec.vignette);
+          var tgtEl = (ev && ev.el) || null;
+          if (!tgtEl && ev && ev.u && ev.u.uid && typeof document !== 'undefined') {
+            try {
+              var safeUid = String(ev.u.uid).replace(/[^a-zA-Z0-9_:-]/g, '');
+              if (safeUid) tgtEl = document.querySelector('[data-unit-uid="' + safeUid + '"]');
+            } catch (_eSel) {}
+          }
+          var reduced = !!(global && global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+          var rxTier = (ev && (ev.tier === 'triple' || (ev.req && ev.req.length >= 3))) ? 'triple' : 'dual';
+          var feel = computeReactionImpactFeel(rxTier, !!(ev && ev.isCrit), !!(ev && (ev.isBoss || (ev.u && ev.u.tier === 'boss'))), { reducedMotion: reduced });
+          if (global && global.DDPuppetJuice) global.DDPuppetJuice._lastReactionFeel = feel;
+          var camEl = (typeof document !== 'undefined') ? document.getElementById('stageCamera') : null;
+          if (camEl && camEl.style && camEl.style.setProperty) {
+            camEl.style.setProperty('--dd-rx-shake', feel.shakePx + 'px');
+            camEl.style.setProperty('--dd-rx-stop', feel.hitStopMs + 'ms');
+          }
+          if (!reduced) {
+            triggerTieredImpact(spec.impactTier, tgtEl);
+            if (spec.vignette) triggerImpactVignette(spec.vignette);
+          }
         });
                 global.DDEvents.on('combat:resolve', function (ev) {
           if (ev && ev.el) triggerResolveAwakening(ev.el, !!ev.isVirtue);

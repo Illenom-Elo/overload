@@ -1360,7 +1360,22 @@
     var _scoutHtml = (_scout && _scout.summaryText)
       ? '<div class="dd-region-scout-tip" style="margin:4px 0 0;padding:4px 8px;border-radius:7px;background:rgba(16,28,36,0.88);border:1px solid rgba(56,189,248,0.38);font-size:10.5px;color:#bae6fd;">' + escHtml(_scout.summaryText) + '</div>'
       : '';
-    host.innerHTML = renderReadinessStripHtml(computeExpeditionReadiness()) + _scoreHtml + _scoutHtml + _synHtml + _matchupHtml + _formHtml + _swapHtml + _supHtml + _nudgeHtml + _metaHtml;
+    var _elemCov = (_pHeroes.length && global.DDCombat && typeof global.DDCombat.computePartyElementCoverageMatrix === 'function')
+      ? global.DDCombat.computePartyElementCoverageMatrix(_pHeroes)
+      : null;
+    var _elemCovHtml = (_elemCov && _elemCov.summaryText)
+      ? '<div class="dd-elem-cov-strip" style="margin:4px 0 0;padding:4px 8px;border-radius:7px;background:rgba(22,18,38,0.88);border:1px solid rgba(56,189,248,0.34);font-size:10.5px;color:#bae6fd;">' + escHtml(_elemCov.summaryText) + '</div>'
+      : '';
+    var _bossDossier = (_selReg && typeof global.getRegionBossDossier === 'function') ? global.getRegionBossDossier(_selReg) : null;
+    var _bossCard = (_bossDossier && typeof renderBossDossierHtml === 'function') ? renderBossDossierHtml(_bossDossier) : '';
+    var _bossWrapHtml = _bossCard
+      ? '<details class="dd-boss-dossier-wrap" style="margin:4px 0 0;font-size:10.5px;color:#fde68a;"><summary style="cursor:pointer;font-weight:800;">' + (isEnglish() ? '💀 Regional Boss Dossier & Exclusive Implicits' : '💀 区域首领档案与专属底材（点击展开）') + '</summary>' + _bossCard + '</details>'
+      : '';
+    var _weeklyCard = (typeof renderWeeklyDigestAndMilestonesHtml === 'function') ? renderWeeklyDigestAndMilestonesHtml(_gNow) : '';
+    var _weeklyWrapHtml = _weeklyCard
+      ? '<details class="dd-weekly-wrap" style="margin:4px 0 0;font-size:10.5px;color:#86efac;"><summary style="cursor:pointer;font-weight:800;">' + (isEnglish() ? '🗓️ Weekly Progress & Mastery Milestones' : '🗓️ 每周征程与里程碑总览（点击展开）') + '</summary>' + _weeklyCard + '</details>'
+      : '';
+    host.innerHTML = renderReadinessStripHtml(computeExpeditionReadiness()) + _scoreHtml + _elemCovHtml + _scoutHtml + _synHtml + _matchupHtml + _formHtml + _swapHtml + _supHtml + _nudgeHtml + _metaHtml + _bossWrapHtml + _weeklyWrapHtml;
     if (!document.getElementById('ddC9MobileStyle')) {
       var mst = document.createElement('style');
       mst.id = 'ddC9MobileStyle';
@@ -1525,7 +1540,16 @@
         torchHost.className = 'dd-torch-tension-sub';
         torchAnchor.appendChild(torchHost);
       }
-      torchHost.innerHTML = '<span class="dd-tts-lvl lvl-' + tSpec.tensionLevel + '" style="color:' + tSpec.color + '">' + escHtml(tSpec.desc) + '</span>';
+      var _retAdv = (global.DDSystems && typeof global.DDSystems.computeDungeonRetreatAdvisor === 'function')
+        ? global.DDSystems.computeDungeonRetreatAdvisor(g.exp, active)
+        : null;
+      var _retTag = (_retAdv && _retAdv.action)
+        ? (' · <span class="dd-retreat-tag act-' + escHtml(_retAdv.action) + '">' + escHtml(_retAdv.action === 'EXTRACT_NOW' ? (isEnglish() ? '🏃Extract' : '🏃建议撤退') : (_retAdv.action === 'CAMP_FIRST' ? (isEnglish() ? '⛺Camp' : '⛺先扎营') : (isEnglish() ? '⚔️Push' : '⚔️可推进'))) + '</span>')
+        : '';
+      if (_retAdv && _retAdv.reason && torchAnchor.setAttribute) {
+        torchAnchor.setAttribute('data-retreat-action', _retAdv.action || '');
+      }
+      torchHost.innerHTML = '<span class="dd-tts-lvl lvl-' + tSpec.tensionLevel + '" style="color:' + tSpec.color + '">' + escHtml(tSpec.desc) + '</span>' + _retTag;
     }
     var propCard = document.querySelector('.corridor-prop-box .prop-card');
     if (propCard && document.getElementById('btnCurioTouch') && !propCard.querySelector('.dd-curio-risk-banner')) {
@@ -3687,6 +3711,52 @@
     '</div>';
   }
 
+
+  function renderLootUpgradeBannerHtml(droppedItems, roster, opts) {
+    var o = opts || {};
+    var en = (typeof o.forceEn === 'boolean') ? o.forceEn : isEnglish();
+    if (typeof global.detectRosterUpgrades !== 'function') return '';
+    var drops = Array.isArray(droppedItems) ? droppedItems : [];
+    var up = global.detectRosterUpgrades(drops, Array.isArray(roster) ? roster : [], { forceEn: en });
+    if (!up || !Array.isArray(up.upgrades) || !up.upgrades.length) return '';
+    var rows = up.upgrades.slice(0, 3).map(function (u) {
+      var origItem = drops.find(function (d) { return d && d.id && d.id === u.itemId; }) || {};
+      var rollVal = Number.isFinite(Number(origItem.rollPct)) ? Number(origItem.rollPct) : Number(u.rollPct || 0);
+      var badge = (global.DDEquipSvg && typeof global.DDEquipSvg.renderEquipTierFrameBadge === 'function')
+        ? global.DDEquipSvg.renderEquipTierFrameBadge(origItem.rarity || 'rare', rollVal, { hasImplicit: !!(origItem.implicit || origItem.bossImplicit) })
+        : '';
+      return '<div class="dd-loot-upg-row" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:3px 0;border-top:1px solid rgba(255,255,255,0.08);">' +
+        '<span>⬆️ <b>' + escHtml(u.heroName || u.heroId || '') + '</b> · ' + escHtml(u.itemName || origItem.zh_name || origItem.zh || origItem.name || u.itemId || '') + ' ' + badge + '</span>' +
+        '<span style="color:#86efac;font-weight:800;">+' + escHtml(Math.round(Number(u.scoreDelta || 0) * 10) / 10) + '</span>' +
+      '</div>';
+    }).join('');
+    return '<div class="dd-loot-upg-banner" style="margin:6px 0;padding:7px 9px;border-radius:9px;background:rgba(16,32,24,0.92);border:1px solid rgba(74,222,128,0.42);font-size:11.5px;color:#e2f8ec;">' +
+      '<div style="font-weight:800;color:#86efac;margin-bottom:3px;">' + escHtml(en ? ('✨ Gear Upgrades Found (' + up.upgrades.length + ')') : ('✨ 发现可提升装备（' + up.upgrades.length + ' 件）')) + '</div>' +
+      rows +
+    '</div>';
+  }
+
+  function renderPostBattleReportHtml(combatState, opts) {
+    var o = opts || {};
+    var en = (typeof o.forceEn === 'boolean') ? o.forceEn : isEnglish();
+    var pm = (combatState && combatState.postmortem && combatState.postmortem.ok)
+      ? combatState.postmortem
+      : ((global.DDCombat && typeof global.DDCombat.diagnoseBattleOutcome === 'function') ? global.DDCombat.diagnoseBattleOutcome(combatState, { forceEn: en }) : null);
+    if (!pm || !pm.ok) return '';
+    var col = pm.grade === 'S' ? '#4ade80' : (pm.grade === 'A' ? '#38bdf8' : (pm.grade === 'B' ? '#fde047' : '#f87171'));
+    var tips = Array.isArray(pm.recommendations) && pm.recommendations.length
+      ? '<div class="dd-pbr-tip" style="margin-top:4px;font-size:11px;color:#fde68a;">💡 ' + escHtml(pm.recommendations[0]) + '</div>'
+      : '';
+    return '<div class="dd-post-battle-report" data-grade="' + escHtml(pm.grade) + '" style="margin:6px 0;padding:8px 10px;border-radius:9px;background:rgba(18,15,26,0.92);border:1px solid ' + col + ';font-size:11.5px;color:#f3ead8;">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+        '<strong style="color:' + col + ';">' + escHtml((en ? 'Battle Grade ' : '战局评级 ') + pm.grade) + '</strong>' +
+        '<span style="font-size:10.5px;color:#cbd5e1;">' + escHtml(pm.rounds + 'R · HP ' + pm.avgHpPct + '% · ⚡' + pm.reactions) + '</span>' +
+      '</div>' +
+      '<div style="margin-top:3px;">' + escHtml(pm.summaryText || '') + '</div>' +
+      tips +
+    '</div>';
+  }
+
   global.DDSanctuaryUX = {
     SANCTUARY_THEMES: SANCTUARY_THEMES,
     SUPPLY_PRESETS: SUPPLY_PRESETS,
@@ -3759,7 +3829,9 @@
     renderExpeditionReadinessHtml: renderExpeditionReadinessHtml,
     renderBossDossierHtml: renderBossDossierHtml,
     syncEmbarkReadinessBanner: syncEmbarkReadinessBanner,
-    renderWeeklyDigestAndMilestonesHtml: renderWeeklyDigestAndMilestonesHtml
+    renderWeeklyDigestAndMilestonesHtml: renderWeeklyDigestAndMilestonesHtml,
+    renderLootUpgradeBannerHtml: renderLootUpgradeBannerHtml,
+    renderPostBattleReportHtml: renderPostBattleReportHtml
   };
 
   if (document.readyState === 'loading') {

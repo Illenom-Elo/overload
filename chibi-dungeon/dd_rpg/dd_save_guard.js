@@ -129,6 +129,9 @@
 
   function migrateAndRepairSave(rawObj) {
     var st = (rawObj && typeof rawObj === 'object' && !Array.isArray(rawObj)) ? rawObj : {};
+    ['__proto__', 'constructor', 'prototype'].forEach(function (fk) {
+      if (Object.prototype.hasOwnProperty.call(st, fk)) { delete st[fk]; }
+    });
     var prevVer = safeNum(st.saveVersion, 1, 1, CURRENT_SCHEMA_VERSION);
     var repaired = (prevVer < CURRENT_SCHEMA_VERSION);
 
@@ -166,6 +169,12 @@
     st.vault = st.vault.filter(function (it) {
       if (typeof it === 'string') return it.length > 0 && !FORBIDDEN_KEYS[it];
       return !!(it && typeof it === 'object' && !Array.isArray(it) && (!it.id || !FORBIDDEN_KEYS[String(it.id)]));
+    }).map(function (it) {
+      if (it && typeof it === 'object') {
+        if (it.enhance !== undefined) it.enhance = Math.round(safeNum(it.enhance, 0, 0, 10));
+        if (it.durability !== undefined) it.durability = Math.round(safeNum(it.durability, 100, 0, 100));
+      }
+      return it;
     });
 
     if (!Array.isArray(st.restingUids)) { st.restingUids = []; repaired = true; }

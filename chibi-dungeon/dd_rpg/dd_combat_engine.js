@@ -1051,11 +1051,23 @@
       const baseReward = Math.round(120 * encTierMul * state.difficulty.lootMul * torchLootMul * (1 + partyGoldBonus / 100));
       state.stats.goldEarned += baseReward;
       logEvent(state, `🏆 战斗胜利！耗时 ${state.round} 回合 · 战利品金币 +${state.stats.goldEarned}${hasWenxin ? '（含文心古董+35%）' : ''}。`);
+      try {
+        state.postmortem = diagnoseBattleOutcome(state);
+        if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+          global.DDEvents.emit('combat:victory', { round: state.round, postmortem: state.postmortem });
+        }
+      } catch (_ePm) {}
       return true;
     }
     if (aliveHeroes.length === 0) {
       state.status = 'defeat';
       logEvent(state, `💀 全军覆没……第 ${state.round} 回合探险队陨落。`);
+      try {
+        state.postmortem = diagnoseBattleOutcome(state);
+        if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+          global.DDEvents.emit('combat:defeat', { round: state.round, postmortem: state.postmortem });
+        }
+      } catch (_ePm) {}
       return true;
     }
     return false;
@@ -1270,6 +1282,14 @@
     }
 
     logEvent(state, `⚡ [元素反应·${matched.name}] 在 ${target.zh_name} 身上引爆，造成 ${rxDmg} 反应爆发伤害！`);
+    try {
+      if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+        const _rxTier = (matched.req && matched.req.length >= 3) ? 'triple' : 'dual';
+        const _rxPayload = { u: target, actor, reaction: matched, tier: _rxTier, req: matched.req, isCrit: isCritRx, isBoss: target.tier === 'boss', dmg: rxDmg };
+        global.DDEvents.emit('combat:reaction', _rxPayload);
+        if (_rxTier === 'triple') global.DDEvents.emit('combat:reaction:triple', _rxPayload);
+      }
+    } catch (_eRxEv) {}
     return matched;
   }
 
@@ -1649,6 +1669,11 @@
       if (target.hp === 0) {
         target.deathsDoor = true;
         logEvent(state, `☠️ ${target.zh_name} 生命归零，进入「濒死之门」！`);
+        try {
+          if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+            global.DDEvents.emit('combat:deaths_door', { u: target, torch: state.torch });
+          }
+        } catch (_eDdEv) {}
       }
     } else {
       if (state.isBoss && state.round >= 10) dmg = Math.round(dmg * (1 + (state.round - 9) * 1.85));
@@ -1689,6 +1714,11 @@
           logEvent(state, `⚠️ [BOSS 阶段预警·二] ${target.zh_name} 狂暴蓄能【${t2.zh}】！（${t2.counterHint}）`);
         }
         logEvent(state, `🔥 [BOSS 二阶段] ${target.zh_name} 狂暴觉醒！`);
+        try {
+          if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+            global.DDEvents.emit('combat:boss_phase2', { u: target, round: state.round });
+          }
+        } catch (_eBp2Ev) {}
         if (target.faction === 'cthulhu') target.mods.push({ stat: 'dodge', val: 15, dur: 99, label: '二阶段' });
         if (target.faction === 'greek') {
           target.mods = target.mods.filter(m => m.val >= 0);

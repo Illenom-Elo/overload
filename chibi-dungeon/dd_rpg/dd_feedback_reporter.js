@@ -119,7 +119,12 @@
       category,
       message: scrubPII(raw.message || '', 600).trim(),
     };
-    if (raw.detail) out.detail = scrubPII(raw.detail, 400);
+    if (raw.detail) {
+      out.detail = scrubPII(raw.detail, 400);
+    } else if (root && root.G && typeof root.G === 'object') {
+      const _cLive = root.G.combat || (root.G.exp && root.G.exp.activeCombat) || null;
+      out.detail = scrubPII(buildCompactDiagnosticBrief(root.G, _cLive).brief, 400);
+    }
     if (raw.fingerprint) out.fingerprint = scrubPII(raw.fingerprint, 140);
     if (Array.isArray(raw.recentErrors)) {
       out.recentErrors = raw.recentErrors.slice(-5).map(e => scrubPII(e, 220));
@@ -409,10 +414,13 @@
       sendBtn.disabled = true;
       statusEl.style.color = '#e6d8a8';
       statusEl.textContent = tr.sending;
+      const _liveG = (root && root.G) ? root.G : null;
+      const _liveC = (_liveG && (_liveG.combat || (_liveG.exp && _liveG.exp.activeCombat))) || null;
       postFeedback({
         kind: 'player_feedback',
         category: selectedCat,
         message: text,
+        detail: buildCompactDiagnosticBrief(_liveG, _liveC).brief,
         recentErrors: recentErrors.slice(-5),
         context: safeContext()
       }).then(function (res) {

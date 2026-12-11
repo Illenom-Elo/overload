@@ -297,8 +297,16 @@
       if (global.DDEvents && typeof global.DDEvents.on === 'function') {
         global.DDEvents.on('combat:hit', function (ev) { playSfx(ev && ev.isCrit ? 'crit' : 'hit'); });
         global.DDEvents.on('combat:dodge', function () { playSfx('dodge'); });
-        global.DDEvents.on('combat:reaction', function () { playSfx('reaction'); });
-        global.DDEvents.on('combat:reaction:triple', function () { playSfx('rx_triple'); });
+        global.DDEvents.on('combat:reaction', function (ev) {
+          var _sel = selectCombatAudioCue((ev && ev.tier === 'triple') ? 'reaction_triple' : 'reaction_dual', ev);
+          playSfx(_sel.cueKey);
+        });
+        global.DDEvents.on('combat:reaction:triple', function (ev) {
+          var _sel = selectCombatAudioCue('reaction_triple', ev);
+          playSfx(_sel.cueKey);
+        });
+        global.DDEvents.on('combat:mythic_drop', function (ev) { playSfx(selectCombatAudioCue('mythic_drop', ev).cueKey); });
+        global.DDEvents.on('combat:defeat', function () { playSfx(Object.prototype.hasOwnProperty.call(SFX_LIBRARY, 'defeat') ? 'defeat' : 'affliction_toll'); });
         global.DDEvents.on('combat:deaths_door_save', function () { playSfx('deaths_door_save'); });
         global.DDEvents.on('combat:heal', function () { playSfx('heal'); });
         global.DDEvents.on('combat:stress', function () { playSfx('stress'); });
@@ -322,12 +330,12 @@
     reaction_triple: ['rx_triple', 'reaction_triple', 'reaction', 'crit'],
     reaction_dual: ['rx_dual', 'reaction_dual', 'reaction', 'hit'],
     crit_kill: ['crit', 'kill', 'hit'],
-    virtue: ['virtue', 'buff', 'heal'],
-    affliction: ['affliction', 'stress', 'debuff'],
+    virtue: ['virtue_chime', 'virtue', 'buff', 'heal'],
+    affliction: ['affliction_toll', 'affliction', 'stress', 'debuff'],
     mythic_drop: ['mythic_drop', 'loot_epic', 'loot', 'victory'],
     hot_tick: ['hot_tick', 'heal', 'buff'],
     sot_tick: ['sot_tick', 'stress_heal', 'heal'],
-    guard_block: ['guard', 'block', 'shield', 'buff']
+    guard_block: ['shield_block', 'guard', 'block', 'shield', 'buff']
   };
 
   function selectCombatAudioCue(eventType, ctx) {

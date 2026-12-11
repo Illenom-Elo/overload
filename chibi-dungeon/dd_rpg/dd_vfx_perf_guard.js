@@ -536,6 +536,15 @@
     var maxLanes = (opts && Number.isFinite(Number(opts.maxLanes))) ? Math.max(2, Math.min(6, Math.floor(Number(opts.maxLanes)))) : 4;
     var stepPx = (opts && Number.isFinite(Number(opts.stepPx))) ? Math.max(12, Math.min(40, Math.round(Number(opts.stepPx)))) : 22;
     var decayMs = (opts && Number.isFinite(Number(opts.decayMs))) ? Math.max(200, Math.min(2000, Math.round(Number(opts.decayMs)))) : 650;
+    var mapKeys = Object.keys(_calloutLaneMap);
+    if (mapKeys.length > 64) {
+      for (var mk = 0; mk < mapKeys.length; mk++) {
+        var arr = _calloutLaneMap[mapKeys[mk]];
+        if (!Array.isArray(arr) || arr.every(function (ts) { return (t - ts) >= decayMs * 2; })) {
+          delete _calloutLaneMap[mapKeys[mk]];
+        }
+      }
+    }
     var slots = _calloutLaneMap[uid];
     if (!Array.isArray(slots) || slots.length !== maxLanes) {
       slots = new Array(maxLanes).fill(0);
@@ -573,7 +582,15 @@
     triggerTacticalCrescendo: triggerTacticalCrescendo,
     resolveVfxQualityTier: resolveVfxQualityTier,
     evaluateFrameBudgetHealth: evaluateFrameBudgetHealth,
-    allocateCalloutLane: allocateCalloutLane
+    allocateCalloutLane: allocateCalloutLane,
+    applyCalloutLaneOffset: function applyCalloutLaneOffset(el, unitUid, nowMs, opts) {
+      var res = allocateCalloutLane(unitUid, nowMs, opts);
+      if (el && el.style && el.style.setProperty) {
+        el.style.setProperty('--dd-callout-dx', res.offsetX + 'px');
+        el.style.setProperty('--dd-callout-dy', res.offsetY + 'px');
+      }
+      return res;
+    }
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
