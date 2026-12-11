@@ -14,47 +14,95 @@
   const _REG_ORDER = ['northern_frost','celtic_mists','mediterranean_hades','ancient_cradle','yomi_hyakki','mesoamerica_eclipse','rlyeh_abyss'];
   const DD_BOSS_IMPLICITS = {
     northern_frost: {
-      weapon:    { id: 'imp_nf_weapon', region: 'northern_frost', role: 'weapon',    zh: '霜刃碎甲', icon: '❄️', stats: { armorPen: 8, critDmg: 10 },        desc: '【极北基底】破甲穿透+8%、暴击伤害+10%，攻击冻结目标额外+12%伤害' },
-      armor:     { id: 'imp_nf_armor',  region: 'northern_frost', role: 'armor',     zh: '冰甲反震', icon: '🧊', stats: { prot: 8, res_stun: 14 },           desc: '【极北基底】护甲+8%、晕眩抗性+14%，受击时向攻击者施加寒霜减速' },
-      accessory: { id: 'imp_nf_acc',    region: 'northern_frost', role: 'accessory', zh: '极寒凝结', icon: '💎', stats: { reactDmgPct: 12, statusPotency: 8 },desc: '【极北基底】元素反应伤害+12%、异常效能+8%，冰霜反应额外减压3点' },
+      weapon:    { id: 'imp_nf_weapon', region: 'northern_frost', role: 'weapon',    tier: 'legendary', zh: '霜刃碎甲', icon: '❄️', stats: { armorPen: 8, critDmg: 10 },        desc: '穿甲+8% 暴伤+10% 冻伤增伤12%' },
+      armor:     { id: 'imp_nf_armor',  region: 'northern_frost', role: 'armor',     tier: 'legendary', zh: '冰甲反震', icon: '🧊', stats: { prot: 8, res_stun: 14 },           desc: '护甲+8% 晕抗+14% 受击减速' },
+      accessory: { id: 'imp_nf_acc',    region: 'northern_frost', role: 'accessory', tier: 'legendary', zh: '极寒凝结', icon: '💎', stats: { reactDmgPct: 12, statusPotency: 8 },desc: '反应+12% 效能+8% 冰反减压3' },
     },
     celtic_mists: {
-      weapon:    { id: 'imp_cm_weapon', region: 'celtic_mists', role: 'weapon',    zh: '迷雾幻步', icon: '🌫️', stats: { dodge: 6, crit: 5 },                desc: '【迷雾基底】闪避+6、暴击+5%，位移或潜行后首击增伤+18%' },
-      armor:     { id: 'imp_cm_armor',  region: 'celtic_mists', role: 'armor',     zh: '德鲁伊生机', icon: '🌿', stats: { healPct: 10, res_blight: 18 },    desc: '【迷雾基底】治疗效能+10%、毒抗+18%，每回合开始回复4%最大生命' },
-      accessory: { id: 'imp_cm_acc',    region: 'celtic_mists', role: 'accessory', zh: '林境迅捷', icon: '🍃', stats: { spd: 2, skillHaste: 8 },            desc: '【迷雾基底】速度+2、技能急速+8%，首回合先手暴击+10%' },
+      weapon:    { id: 'imp_cm_weapon', region: 'celtic_mists', role: 'weapon',    tier: 'legendary', zh: '迷雾幻步', icon: '🌫️', stats: { dodge: 6, crit: 5 },                desc: '闪避+6 暴击+5% 潜行首击+18%' },
+      armor:     { id: 'imp_cm_armor',  region: 'celtic_mists', role: 'armor',     tier: 'legendary', zh: '德鲁伊生机', icon: '🌿', stats: { healPct: 10, res_blight: 18 },    desc: '治疗+10% 毒抗+18% 回合回4%血' },
+      accessory: { id: 'imp_cm_acc',    region: 'celtic_mists', role: 'accessory', tier: 'legendary', zh: '林境迅捷', icon: '🍃', stats: { spd: 2, skillHaste: 8 },            desc: '速度+2 急速+8% 首回合暴击+10%' },
     },
     mediterranean_hades: {
-      weapon:    { id: 'imp_mh_weapon', region: 'mediterranean_hades', role: 'weapon',    zh: '冥河断魂', icon: '⚔️', stats: { executeBonus: 12, critDmg: 10 },   desc: '【冥河基底】处决伤害+12%、暴击伤害+10%，对≤40%残血目标无视15闪避' },
-      armor:     { id: 'imp_mh_armor',  region: 'mediterranean_hades', role: 'armor',     zh: '死神誓约', icon: '🛡️', stats: { deathblowResist: 10, prot: 6 },   desc: '【冥河基底】死门抗性+10%、护甲+6%，死门状态下获得+20%减伤与反击' },
-      accessory: { id: 'imp_mh_acc',    region: 'mediterranean_hades', role: 'accessory', zh: '冥火噬魂', icon: '🔥', stats: { procRate: 8, statusPotency: 12 }, desc: '【冥河基底】触发率+8%、异常效能+12%，击杀敌人回复8%生命并减压4点' },
+      weapon:    { id: 'imp_mh_weapon', region: 'mediterranean_hades', role: 'weapon',    tier: 'legendary', zh: '冥河断魂', icon: '⚔️', stats: { executeBonus: 12, critDmg: 10 },   desc: '处决+12% 暴伤+10% 残血无视闪避' },
+      armor:     { id: 'imp_mh_armor',  region: 'mediterranean_hades', role: 'armor',     tier: 'legendary', zh: '死神誓约', icon: '🛡️', stats: { deathblowResist: 10, prot: 6 },   desc: '死门+10% 护甲+6% 濒死减伤反击' },
+      accessory: { id: 'imp_mh_acc',    region: 'mediterranean_hades', role: 'accessory', tier: 'legendary', zh: '冥火噬魂', icon: '🔥', stats: { procRate: 8, statusPotency: 12 }, desc: '触发+8% 效能+12% 击杀回血减压' },
     },
     ancient_cradle: {
-      weapon:    { id: 'imp_ac_weapon', region: 'ancient_cradle', role: 'weapon',    zh: '圣碑重击', icon: '🔨', stats: { dmgPct: 8, armorPen: 7 },          desc: '【两河基底】伤害+8%、破甲穿透+7%，攻击高护甲目标额外穿甲' },
-      armor:     { id: 'imp_ac_armor',  region: 'ancient_cradle', role: 'armor',     zh: '黄金壁垒', icon: '🏛️', stats: { maxHp: 14, stressResist: 11 },    desc: '【两河基底】生命+14、抗压+11%，高光照(≥75)时护甲额外+10%' },
-      accessory: { id: 'imp_ac_acc',    region: 'ancient_cradle', role: 'accessory', zh: '日轮赐福', icon: '☀️', stats: { virtueBonus: 9, healPct: 9 },      desc: '【两河基底】美德率+9%、治疗效能+9%，施放辅助/治疗技能恢复火把+4' },
+      weapon:    { id: 'imp_ac_weapon', region: 'ancient_cradle', role: 'weapon',    tier: 'legendary', zh: '圣碑重击', icon: '🔨', stats: { dmgPct: 8, armorPen: 7 },          desc: '伤害+8% 穿甲+7% 破高甲增伤12%' },
+      armor:     { id: 'imp_ac_armor',  region: 'ancient_cradle', role: 'armor',     tier: 'legendary', zh: '黄金壁垒', icon: '🏛️', stats: { maxHp: 14, stressResist: 11 },    desc: '生命+14 抗压+11% 高光+10%甲' },
+      accessory: { id: 'imp_ac_acc',    region: 'ancient_cradle', role: 'accessory', tier: 'legendary', zh: '日轮赐福', icon: '☀️', stats: { virtueBonus: 9, healPct: 9 },      desc: '美德+9% 治疗+9% 辅助回火把+4' },
     },
     yomi_hyakki: {
-      weapon:    { id: 'imp_yh_weapon', region: 'yomi_hyakki', role: 'weapon',    zh: '雷鬼迅斩', icon: '⚡', stats: { spd: 2, procRate: 10 },             desc: '【黄泉基底】速度+2、触发率+10%，主手未暴击时45%概率追加40%副手追击' },
-      armor:     { id: 'imp_yh_armor',  region: 'yomi_hyakki', role: 'armor',     zh: '妖影连闪', icon: '👹', stats: { dodge: 6, riposteBonus: 10 },       desc: '【黄泉基底】闪避+6、反击伤害+10%，成功闪避后触发迅捷反击' },
-      accessory: { id: 'imp_yh_acc',    region: 'yomi_hyakki', role: 'accessory', zh: '百鬼夜行', icon: '🏮', stats: { crit: 5, skillHaste: 7 },           desc: '【黄泉基底】暴击+5%、技能急速+7%，每次暴击为自身叠加1层速度+1' },
+      weapon:    { id: 'imp_yh_weapon', region: 'yomi_hyakki', role: 'weapon',    tier: 'legendary', zh: '雷鬼迅斩', icon: '⚡', stats: { spd: 2, procRate: 10 },             desc: '速度+2 触发+10% 未暴击45%追击' },
+      armor:     { id: 'imp_yh_armor',  region: 'yomi_hyakki', role: 'armor',     tier: 'legendary', zh: '妖影连闪', icon: '👹', stats: { dodge: 6, riposteBonus: 10 },       desc: '闪避+6 反击+10% 闪避触发反击' },
+      accessory: { id: 'imp_yh_acc',    region: 'yomi_hyakki', role: 'accessory', tier: 'legendary', zh: '百鬼夜行', icon: '🏮', stats: { crit: 5, skillHaste: 7 },           desc: '暴击+5% 急速+7% 暴击叠加移速' },
     },
     mesoamerica_eclipse: {
-      weapon:    { id: 'imp_me_weapon', region: 'mesoamerica_eclipse', role: 'weapon',    zh: '太阳耀斑', icon: '🌞', stats: { critDmg: 10, reactDmgPct: 10 },  desc: '【日蚀基底】暴击伤害+10%、元素反应伤害+10%，灼烧/感电伤害+15%' },
-      armor:     { id: 'imp_me_armor',  region: 'mesoamerica_eclipse', role: 'armor',     zh: '黑曜血铠', icon: '🩸', stats: { maxHp: 12, lifesteal: 0.07 },    desc: '【日蚀基底】生命+12、吸血+7%，受击流血反伤并小幅回血' },
-      accessory: { id: 'imp_me_acc',    region: 'mesoamerica_eclipse', role: 'accessory', zh: '日蚀血祭', icon: '🌑', stats: { lowLightDmg: 14, executeBonus: 10 }, desc: '【日蚀基底】低光照增伤+14%、处决伤害+10%，低光照下暴击+8%' },
+      weapon:    { id: 'imp_me_weapon', region: 'mesoamerica_eclipse', role: 'weapon',    tier: 'legendary', zh: '太阳耀斑', icon: '🌞', stats: { critDmg: 10, reactDmgPct: 10 },  desc: '暴伤+10% 反应+10% 火雷+15%' },
+      armor:     { id: 'imp_me_armor',  region: 'mesoamerica_eclipse', role: 'armor',     tier: 'legendary', zh: '黑曜血铠', icon: '🩸', stats: { maxHp: 12, lifesteal: 0.07 },    desc: '生命+12 吸血+7% 受击流血反伤' },
+      accessory: { id: 'imp_me_acc',    region: 'mesoamerica_eclipse', role: 'accessory', tier: 'legendary', zh: '日蚀血祭', icon: '🌑', stats: { lowLightDmg: 14, executeBonus: 10 }, desc: '暗伤+14% 处决+10% 暗暴+8%' },
     },
     rlyeh_abyss: {
-      weapon:    { id: 'imp_ra_weapon', region: 'rlyeh_abyss', role: 'weapon',    zh: '虚空裂隙', icon: '🌀', stats: { armorPen: 8, reactDmgPct: 9 },      desc: '【深渊基底】破甲穿透+8%、元素反应伤害+9%，攻击附加虚空易伤' },
-      armor:     { id: 'imp_ra_armor',  region: 'rlyeh_abyss', role: 'armor',     zh: '旧日侵蚀', icon: '👁️', stats: { stressResist: 10, statusPotency: 11 }, desc: '【深渊基底】抗压+10%、异常效能+11%，受击时使攻击者命中-8' },
-      accessory: { id: 'imp_ra_acc',    region: 'rlyeh_abyss', role: 'accessory', zh: '星界坍缩', icon: '✨', stats: { critDmg: 10, procRate: 8 },         desc: '【深渊基底】暴击伤害+10%、触发率+8%，三元素反应爆发伤害额外+18%' },
+      weapon:    { id: 'imp_ra_weapon', region: 'rlyeh_abyss', role: 'weapon',    tier: 'legendary', zh: '虚空裂隙', icon: '🌀', stats: { armorPen: 8, reactDmgPct: 9 },      desc: '穿甲+8% 反应+9% 攻击施加易伤' },
+      armor:     { id: 'imp_ra_armor',  region: 'rlyeh_abyss', role: 'armor',     tier: 'legendary', zh: '旧日侵蚀', icon: '👁️', stats: { stressResist: 10, statusPotency: 11 }, desc: '抗压+10% 效能+11% 受击降敌命中' },
+      accessory: { id: 'imp_ra_acc',    region: 'rlyeh_abyss', role: 'accessory', tier: 'legendary', zh: '星界坍缩', icon: '✨', stats: { critDmg: 10, procRate: 8 },         desc: '暴伤+10% 触发+8% 三元+18%' },
     },
   };
+
+  // SLICE_02 Mythic-Exclusive Boss Implicits (21 distinct myt_* IDs, 0 overlap with Legendary imp_*)
+  const DD_MYTHIC_IMPLICITS = {
+    northern_frost: {
+      weapon:    { id: 'myt_nf_weapon', region: 'northern_frost', role: 'weapon',    tier: 'mythic', zh: '芬里尔裂冰', icon: '🐺', stats: { armorPen: 8, critDmg: 10 },        desc: '穿甲+8% 暴伤+10% 破冻叠破甲' },
+      armor:     { id: 'myt_nf_armor',  region: 'northern_frost', role: 'armor',     tier: 'mythic', zh: '永冻王甲',   icon: '❄️', stats: { prot: 8, res_stun: 14 },           desc: '护甲+8% 晕抗+14% 受击减速-1' },
+      accessory: { id: 'myt_nf_acc',    region: 'northern_frost', role: 'accessory', tier: 'mythic', zh: '冥霜心核',   icon: '💠', stats: { reactDmgPct: 12, statusPotency: 8 },desc: '反应+12% 效能+8% 冰反自身+5盾' },
+    },
+    celtic_mists: {
+      weapon:    { id: 'myt_cm_weapon', region: 'celtic_mists', role: 'weapon',    tier: 'mythic', zh: '魔眼破阵',   icon: '👁️', stats: { dodge: 6, crit: 5 },                desc: '闪避+6 暴击+5% 对标记增伤14%' },
+      armor:     { id: 'myt_cm_armor',  region: 'celtic_mists', role: 'armor',     tier: 'mythic', zh: '古树圣庇',   icon: '🌳', stats: { healPct: 10, res_blight: 18 },      desc: '治疗+10% 毒抗+18% 偶数回合净化' },
+      accessory: { id: 'myt_cm_acc',    region: 'celtic_mists', role: 'accessory', tier: 'mythic', zh: '猎王疾影',   icon: '🦌', stats: { spd: 2, skillHaste: 8 },            desc: '速度+2 急速+8% 首击降敌闪避8' },
+    },
+    mediterranean_hades: {
+      weapon:    { id: 'myt_mh_weapon', region: 'mediterranean_hades', role: 'weapon',    tier: 'mythic', zh: '冥王收割', icon: '⚰️', stats: { executeBonus: 12, critDmg: 10 },   desc: '处决+12% 暴伤+10% 斩杀减压5点' },
+      armor:     { id: 'myt_mh_armor',  region: 'mediterranean_hades', role: 'armor',     tier: 'mythic', zh: '冥河不朽', icon: '🏛️', stats: { deathblowResist: 10, prot: 6 },    desc: '死门+10% 护甲+6% 首次濒死回血' },
+      accessory: { id: 'myt_mh_acc',    region: 'mediterranean_hades', role: 'accessory', tier: 'mythic', zh: '魂灯燃烬', icon: '🕯️', stats: { procRate: 8, statusPotency: 12 },  desc: '触发+8% 效能+12% 异常增伤10%' },
+    },
+    ancient_cradle: {
+      weapon:    { id: 'myt_ac_weapon', region: 'ancient_cradle', role: 'weapon',    tier: 'mythic', zh: '天命裁决', icon: '⚡', stats: { dmgPct: 8, armorPen: 7 },          desc: '伤害+8% 穿甲+7% 破蓄力额外破甲' },
+      armor:     { id: 'myt_ac_armor',  region: 'ancient_cradle', role: 'armor',     tier: 'mythic', zh: '圣殿金身', icon: '👑', stats: { maxHp: 14, stressResist: 11 },      desc: '生命+14 抗压+11% 高光受击+2盾' },
+      accessory: { id: 'myt_ac_acc',    region: 'ancient_cradle', role: 'accessory', tier: 'mythic', zh: '炽阳权印', icon: '🌟', stats: { virtueBonus: 9, healPct: 9 },       desc: '美德+9% 治疗+9% 行动回火把+2' },
+    },
+    yomi_hyakki: {
+      weapon:    { id: 'myt_yh_weapon', region: 'yomi_hyakki', role: 'weapon',    tier: 'mythic', zh: '八岐断空', icon: '⚔️', stats: { spd: 2, procRate: 10 },             desc: '速度+2 触发+10% 暴击附带流血' },
+      armor:     { id: 'myt_yh_armor',  region: 'yomi_hyakki', role: 'armor',     tier: 'mythic', zh: '九尾幻身', icon: '🦊', stats: { dodge: 6, riposteBonus: 10 },       desc: '闪避+6 反击+10% 闪避全队减压2' },
+      accessory: { id: 'myt_yh_acc',    region: 'yomi_hyakki', role: 'accessory', tier: 'mythic', zh: '天鼓雷鸣', icon: '🥁', stats: { crit: 5, skillHaste: 7 },           desc: '暴击+5% 急速+7% 暴击加速+1' },
+    },
+    mesoamerica_eclipse: {
+      weapon:    { id: 'myt_me_weapon', region: 'mesoamerica_eclipse', role: 'weapon',    tier: 'mythic', zh: '日蚀焚天', icon: '☄️', stats: { critDmg: 10, reactDmgPct: 10 },  desc: '暴伤+10% 反应+10% 低光普攻灼烧' },
+      armor:     { id: 'myt_me_armor',  region: 'mesoamerica_eclipse', role: 'armor',     tier: 'mythic', zh: '血阳祭铠', icon: '🛡️', stats: { maxHp: 12, lifesteal: 0.07 },    desc: '生命+12 吸血+7% 击杀获得护盾' },
+      accessory: { id: 'myt_me_acc',    region: 'mesoamerica_eclipse', role: 'accessory', tier: 'mythic', zh: '暗蚀圣徽', icon: '🌘', stats: { lowLightDmg: 14, executeBonus: 10 }, desc: '暗伤+14% 处决+10% 低光+2盾' },
+    },
+    rlyeh_abyss: {
+      weapon:    { id: 'myt_ra_weapon', region: 'rlyeh_abyss', role: 'weapon',    tier: 'mythic', zh: '旧日裂星', icon: '🌌', stats: { armorPen: 8, reactDmgPct: 9 },     desc: '穿甲+8% 反应+9% 命中叠虚空易伤' },
+      armor:     { id: 'myt_ra_armor',  region: 'rlyeh_abyss', role: 'armor',     tier: 'mythic', zh: '深渊凝壳', icon: '🐙', stats: { stressResist: 10, statusPotency: 11 }, desc: '抗压+10% 效能+11% 受击清敌增益' },
+      accessory: { id: 'myt_ra_acc',    region: 'rlyeh_abyss', role: 'accessory', tier: 'mythic', zh: '时空奇点', icon: '⏳', stats: { critDmg: 10, procRate: 8 },         desc: '暴伤+10% 触发+8% 反应后加速1' },
+    },
+  };
+
   const DD_IMPLICIT_BY_ID = Object.create(null);
   Object.values(DD_BOSS_IMPLICITS).forEach(regMap => {
     Object.values(regMap).forEach(im => { DD_IMPLICIT_BY_ID[im.id] = im; });
   });
-  function resolveBossImplicit(regionId, slotId) {
-    const regMap = DD_BOSS_IMPLICITS[regionId] || DD_BOSS_IMPLICITS.northern_frost;
+  const DD_MYTHIC_IMPLICIT_BY_ID = Object.create(null);
+  Object.values(DD_MYTHIC_IMPLICITS).forEach(regMap => {
+    Object.values(regMap).forEach(im => { DD_MYTHIC_IMPLICIT_BY_ID[im.id] = im; });
+  });
+  function lookupImplicitDef(impId) {
+    return _eqOwn(DD_MYTHIC_IMPLICIT_BY_ID, impId) || _eqOwn(DD_IMPLICIT_BY_ID, impId) || null;
+  }
+  function resolveBossImplicit(regionId, slotId, rarity) {
+    const srcMap = (rarity === 'mythic') ? DD_MYTHIC_IMPLICITS : DD_BOSS_IMPLICITS;
+    const regMap = srcMap[regionId] || srcMap.northern_frost;
     const role = (slotId === 'weapon_l' || slotId === 'weapon_r') ? 'weapon'
       : ((slotId === 'acc_l' || slotId === 'acc_r' || slotId === 'acc_c') ? 'accessory' : 'armor');
     return regMap[role] || null;
@@ -207,7 +255,7 @@
       it._regScaled = true;
     }
     if ((it.rarity === 'mythic' || it.rarity === 'legendary') && !it.isCrafted && !it.implicitId) {
-      const imp = resolveBossImplicit(it.region || it.regionId, it.slot);
+      const imp = resolveBossImplicit(it.region || it.regionId, it.slot, it.rarity);
       if (imp) {
         it.implicitId = imp.id;
         it.implicitZh = `${imp.icon} ${imp.zh}`;
@@ -330,11 +378,16 @@
       if (_trDef && total.traits.indexOf(it.traitId) === -1) {
         total.traits.push(it.traitId);
       }
-      // Boss/Mythic/Legendary Drop Native Regional Implicit Mechanism (validated & non-stacking per unique implicitId)
-      const _impDef = _eqOwn(DD_IMPLICIT_BY_ID, it.implicitId);
+      // Boss/Mythic/Legendary Drop Native Regional Implicit Mechanism (non-stacking per unique implicitId & region:role)
+      const _impDef = lookupImplicitDef(it.implicitId);
       if (_impDef && total.implicits.indexOf(it.implicitId) === -1) {
         total.implicits.push(it.implicitId);
-        if (_impDef.stats) addStats(_impDef.stats, 1);
+        const _rrKey = (_impDef.region || '') + ':' + (_impDef.role || '');
+        if (!total._impRR) total._impRR = Object.create(null);
+        if (_impDef.stats && !total._impRR[_rrKey]) {
+          total._impRR[_rrKey] = it.implicitId;
+          addStats(_impDef.stats, 1);
+        }
       }
       // Abyssal Double-Edged Corruption Affix
       const _corDef = _eqOwn(DD_CORRUPTION_BY_ID, it.corruptionId);
@@ -399,6 +452,7 @@
       if (s.classFx && cnt >= 2 && total.classSetEffects.indexOf(s.classFx) === -1) total.classSetEffects.push(s.classFx);
       if (tiers.length) total.activeSets.push({ id: s.id, zh: s.zh, count: cnt, tiers, isClassSet: !!s.isClassSet, desc: s.desc + (tiers.includes(8) && _m8Desc ? ' · ' + _m8Desc : '') });
     }
+    if (total._impRR) delete total._impRR;
     return total;
   }
 
@@ -449,7 +503,7 @@
           it._templateStats = Object.assign({}, baseRef._templateStats);
         }
         if (!it.implicitId && (it.rarity === 'mythic' || it.rarity === 'legendary')) {
-          const imp = resolveBossImplicit(it.region || it.regionId, it.slot);
+          const imp = resolveBossImplicit(it.region || it.regionId, it.slot, it.rarity);
           if (imp) { it.implicitId = imp.id; it.implicitZh = `${imp.icon} ${imp.zh}`; it.implicitDesc = imp.desc; }
         }
         if (typeof it.rollQualityPct !== 'number' || !Number.isFinite(it.rollQualityPct)) {
@@ -1579,7 +1633,7 @@
     DD_CLASS_RELIC_SETS, DD_CLASS_RELIC_BY_HERO, craftClassRelicEquipment,
     canEquipInSlot, getCompatibleSlots, migrateHeroEquipment,
     computeEquipmentBonuses, rollLootDrop, craftTownEquipment, registerCraftedItems,
-    DD_BOSS_IMPLICITS, DD_IMPLICIT_BY_ID, resolveBossImplicit, DD_ABYSSAL_CORRUPTIONS, DD_CORRUPTION_BY_ID,
+    DD_BOSS_IMPLICITS, DD_MYTHIC_IMPLICITS, DD_IMPLICIT_BY_ID, DD_MYTHIC_IMPLICIT_BY_ID, lookupImplicitDef, resolveBossImplicit, DD_ABYSSAL_CORRUPTIONS, DD_CORRUPTION_BY_ID,
     cloneEquipInstance, infuseSetOnDrop, corruptEquipment,
     DD_HERO_SLOT_THEMES, getHeroSlotPlaceholder,
     DD_EQUIP_TRAITS, DD_TRAIT_BY_ID, resolveChibiEquipIcon, getEnhanceMilestoneBonus, getEnhanceMilestoneDesc,

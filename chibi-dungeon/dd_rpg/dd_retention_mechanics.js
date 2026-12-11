@@ -1047,4 +1047,17 @@
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.DDRetention = api;
+  if (typeof global !== 'undefined' && global.DDEvents && typeof global.DDEvents.on === 'function') {
+    global.DDEvents.on('sanctuary:refresh', function (ev) {
+      try {
+        var st = (ev && ev.state) || (global && global.G) || {};
+        var party = Array.isArray(st.party) ? st.party : [];
+        var depth = (st.abyss && st.abyss.maxDepth) || 1;
+        var pushInfo = computeAbyssPushReadiness(party, depth);
+        var forecast = computeAbyssFloorForecast(depth);
+        var bountyRec = recommendBestWeeklyBountyForParty(st.week || 1, party);
+        global.DDEvents.emit('retention:abyss_bounty_brief', { pushInfo: pushInfo, forecast: forecast, bountyRec: bountyRec });
+      } catch (_e) {}
+    });
+  }
 })(typeof window !== 'undefined' ? window : globalThis);

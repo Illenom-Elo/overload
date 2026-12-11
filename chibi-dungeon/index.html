@@ -1261,7 +1261,7 @@
     .hud-portrait { width: 36px !important; height: 36px !important; }
     .hud-trait-bar { padding: 1px 5px !important; margin: 1px 0 2px !important; font-size: 9.5px !important; }
     .hud-trait-chip { padding: 0 4px !important; font-size: 9px !important; }
-    .skill-icon-row { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)) 46px 46px !important; gap: 4px !important; }
+    .skill-icon-row { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)) 44px 44px 44px 52px !important; gap: 4px !important; }
     .dd-skill-btn, .dd-util-btn { min-height: 34px !important; padding: 3px 2px !important; }
     .sk-ico { font-size: 14px !important; }
     .skill-desc-strip { display: flex !important; font-size: 10.5px !important; padding: 2px 6px !important; min-height: 20px !important; }
@@ -1871,8 +1871,8 @@
       padding: 4px 6px !important; font-size: 11px !important; white-space: nowrap !important;
     }
     #btnCloseEquipScreen { white-space: nowrap !important; min-height: 36px !important; }
-    #bossHpBarWrap { top: 82px !important; width: min(88vw, 340px) !important; }
-    #stageFloor { top: 82px !important; }
+    #bossHpBarWrap { top: 92px !important; width: min(88vw, 340px) !important; }
+    #stageFloor { top: 92px !important; }
     .corridor-prop-box { justify-content: center !important; padding-bottom: 6px !important; }
     .prop-card { padding: 8px 10px 0 !important; border-radius: 12px !important; max-height: 100% !important; }
     .prop-art-img { width: 52px !important; height: 52px !important; }
@@ -3515,16 +3515,17 @@
   </div>
 </div>
 
+<script src="dd_rpg/dd_event_bus.js?v=h12"></script>
 <script src="dd_rpg/dd_regions.js?v=h16"></script>
 <script src="dd_rpg/dd_reactions.js?v=r22"></script>
-<script src="dd_rpg/dd_heroes_db.js?v=r22"></script>
+<script src="dd_rpg/dd_heroes_db.js?v=h20"></script>
 <script src="dd_rpg/dd_equip_svg.js?v=h13"></script>
 <script src="dd_rpg/dd_equipment_db.js?v=r23"></script>
-<script src="dd_rpg/dd_skill_evolution.js?v=r22"></script>
+<script src="dd_rpg/dd_skill_evolution.js?v=h20"></script>
 <script src="dd_rpg/dd_dd_systems.js?v=r22"></script>
 <script src="dd_rpg/dd_monsters_db.js"></script>
-<script src="dd_rpg/dd_combat_engine.js?v=h18"></script>
-<script src="dd_rpg/dd_event_bus.js?v=h12"></script><script src="dd_rpg/dd_chibi_svg.js?v=r16"></script><script src="dd_rpg/dd_feedback_reporter.js?v=h14" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=h13" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=h17" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=h18" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=r22" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=h18" defer></script><script src="dd_rpg/dd_save_guard.js?v=r23"></script><script src="dd_rpg/dd_audio_sfx.js?v=r23" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=h14"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=h15_h16" defer></script>
+<script src="dd_rpg/dd_combat_engine.js?v=h20"></script>
+<script src="dd_rpg/dd_chibi_svg.js?v=r16"></script><script src="dd_rpg/dd_feedback_reporter.js?v=h14" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=h13" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=h17" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=h20" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=r24" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=h20" defer></script><script src="dd_rpg/dd_save_guard.js?v=r23"></script><script src="dd_rpg/dd_audio_sfx.js?v=r23" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=h14"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=h15_h16" defer></script>
 <script>
 (function () {
   const SAVE_KEY = 'overload_dd_rpg_save_v1';
@@ -8398,6 +8399,7 @@
             ${stressHtml}
           </div>
           ${(!isHero && Array.isArray(u.affixes) && u.affixes.length && window.DDCombat && DDCombat.DD_ENEMY_AFFIXES) ? `<div class="enemy-affix-row">${u.affixes.map(aid => { const af = DDCombat.DD_ENEMY_AFFIXES[aid]; return af ? `<span class="enemy-affix-badge" title="${escapeHtml(af.desc)}">${af.icon}${escapeHtml(isEn() ? af.en : af.zh)}</span>` : ''; }).join('')}</div>` : ''}
+          ${isHero && window.DDCombatTooltip && window.DDCombatTooltip.renderHeroSignatureBadgeHtml ? `<div class="u-sig-mech-row">${window.DDCombatTooltip.renderHeroSignatureBadgeHtml(u, combat, isEn())}</div>` : ''}
           <div class="unit-statuses">${statusBadgesHtml}</div>
         </div>`;
     }
@@ -8445,6 +8447,8 @@
           existingArrow.remove();
         }
         if (isHeroSide) {
+          const sigEl = el.querySelector('.u-sig-mech-row');
+          if (sigEl && window.DDCombatTooltip && window.DDCombatTooltip.renderHeroSignatureBadgeHtml) sigEl.innerHTML = window.DDCombatTooltip.renderHeroSignatureBadgeHtml(u, combat, isEn());
           const pipsEl = el.querySelector('.dd-stress-pips');
           if (pipsEl) {
             const st = u.stress || 0;
@@ -9135,7 +9139,7 @@
     }).join('') + `
       <button class="dd-util-btn" id="btnHudMoveFwd" ${(canAct && (!combat || h.rank > 1)) ? '' : 'disabled'}><span>➡</span><span>${t.moveFwd}</span></button>
       <button class="dd-util-btn" id="btnHudMoveBack" ${(canAct && (!combat || h.rank < combat.heroes.filter(x => !x.dead).length)) ? '' : 'disabled'}><span>⬅</span><span>${t.moveBack}</span></button>
-      <button class="dd-util-btn" id="btnHudPass" ${canAct ? '' : 'disabled'}><span>⏸</span><span>${isEn() ? 'Pass' : '跳过'}</span></button><button class="dd-util-btn" id="btnHudFlee" ${canAct ? '' : 'disabled'}><span>🏃</span><span>${isEn() ? 'Flee' : '逃跑'}</span></button>`;
+      <button class="dd-util-btn" id="btnHudPass" ${canAct ? '' : 'disabled'}><span>⏸</span><span>${isEn() ? 'Pass' : '跳过'}</span></button><button class="dd-util-btn dd-util-flee" id="btnHudFlee" style="margin-left:8px;border-color:rgba(244,63,94,0.55);" ${canAct ? '' : 'disabled'}><span>🏃</span><span>${isEn() ? 'Flee' : '逃跑'}</span></button>`;
 
     const descEl = document.getElementById('hudSkillDesc');
     const _skShortHud = (s) => {
@@ -9418,6 +9422,7 @@
   window.__DD_GET_SAVE_SNAPSHOT__ = () => { persist(); return JSON.parse(JSON.stringify(G)); };
 
   document.getElementById('btnExportSave').onclick = () => {
+    if (window.DDEvents && typeof window.DDEvents.emit === 'function') window.DDEvents.emit('save:export_request', { state: G });
     persist();
     const jsonStr = JSON.stringify(G, (k, v) => (k === 'icon' && typeof v === 'string' && v.startsWith('data:image/svg+xml')) ? undefined : v, 2);
     const blob = new Blob([jsonStr], { type: 'application/json' });
@@ -9438,6 +9443,7 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(String(reader.result || ''));
+          if (window.DDEvents && typeof window.DDEvents.emit === 'function') window.DDEvents.emit('save:import_request', { raw: JSON.stringify(parsed) });
           const res = validateAndImportSaveObject(parsed);
           showBanner(res.msg, !res.ok);
         } catch (err) {

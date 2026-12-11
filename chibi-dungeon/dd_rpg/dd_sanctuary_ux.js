@@ -1537,7 +1537,7 @@
     var avgStress = active.length
       ? active.reduce(function (s, h) { return s + Number(h.stress || 0); }, 0) / active.length
       : 0;
-    var torchAnchor = document.getElementById('btnStageTorch') || document.getElementById('torchBar') || document.querySelector('.torch-pill');
+    var torchAnchor = document.getElementById('btnStageTorch') || document.getElementById('stageTorchBag') || document.querySelector('.torch-pill');
     if (torchAnchor) {
       var tSpec = getTorchTensionSpec(g.exp.torch, avgStress);
       if (torchAnchor.setAttribute) {
@@ -3670,6 +3670,15 @@
     var html = renderExpeditionReadinessHtml(rep, opts);
     if (typeof document !== 'undefined' && document && typeof document.getElementById === 'function') {
       var host = document.getElementById('ddEmbarkReadinessHost');
+      if (!host && typeof document.createElement === 'function') {
+        var parentBar = document.getElementById('hamletFacilitiesBar');
+        if (parentBar && parentBar.appendChild) {
+          host = document.createElement('div');
+          host.id = 'ddEmbarkReadinessHost';
+          host.style.cssText = 'margin-top:6px;';
+          parentBar.appendChild(host);
+        }
+      }
       if (host) host.innerHTML = html;
     }
     return rep;
@@ -3951,12 +3960,12 @@
         var bisHtml = renderBestInSlotPlanHtml(st, heroUid);
         var campHtml = renderCampPlanAndDoctrineBriefHtml(st, ev && ev.regionId);
         syncEmbarkReadinessBanner(st, ev && ev.regionId, ev && ev.diffId);
-        if (global.DDSanctuaryUX) {
-          global.DDSanctuaryUX._lastSync = {
+        if (global.DDEvents && typeof global.DDEvents.emit === 'function') {
+          global.DDEvents.emit('sanctuary:sync_ready', {
             heroUid: heroUid, uiCheck: uiCheck, supply: supply, craft: craft,
             tavern: tavern, recParty: recParty, briefing: briefing,
             torchHtml: torchHtml, bisHtml: bisHtml, campHtml: campHtml
-          };
+          });
         }
       } catch (_e) {}
     });
@@ -3965,14 +3974,14 @@
         var delta = computeEquipSwapDeltaPreview(ev && ev.hero, ev && ev.nextItem, ev && ev.slot);
         var cmpHtml = renderEquipCompareHtml(ev && ev.curItem, ev && ev.nextItem);
         var lootHtml = renderLootUpgradeBannerHtml(ev && ev.hero, ev && ev.lootItems);
-        if (global.DDSanctuaryUX) global.DDSanctuaryUX._lastEquipPreview = { delta: delta, cmpHtml: cmpHtml, lootHtml: lootHtml };
+        if (global.DDEvents && typeof global.DDEvents.emit === 'function') global.DDEvents.emit('sanctuary:equip_preview_ready', { delta: delta, cmpHtml: cmpHtml, lootHtml: lootHtml });
       } catch (_e) {}
     });
     var _onBattleDone = function (ev) {
       try {
         var aarHtml = renderAfterActionSummaryHtml(ev && ev.report);
         var postHtml = renderPostBattleReportHtml(ev && ev.report);
-        if (global.DDSanctuaryUX) global.DDSanctuaryUX._lastBattleHtml = { aarHtml: aarHtml, postHtml: postHtml };
+        if (global.DDEvents && typeof global.DDEvents.emit === 'function') global.DDEvents.emit('sanctuary:battle_html_ready', { aarHtml: aarHtml, postHtml: postHtml });
       } catch (_e) {}
     };
     global.DDEvents.on('combat:victory', _onBattleDone);

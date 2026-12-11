@@ -1103,21 +1103,32 @@
     return best;
   }
 
+  function _lookupImplicitDefLocal(impId) {
+    if (typeof impId !== 'string' || !impId) return null;
+    var mdb = (typeof global !== 'undefined' && global.DD_MYTHIC_IMPLICIT_BY_ID) ? global.DD_MYTHIC_IMPLICIT_BY_ID : null;
+    if (mdb && Object.prototype.hasOwnProperty.call(mdb, impId)) return mdb[impId];
+    var ldb = (typeof global !== 'undefined' && global.DD_IMPLICIT_BY_ID) ? global.DD_IMPLICIT_BY_ID : null;
+    if (ldb && Object.prototype.hasOwnProperty.call(ldb, impId)) return ldb[impId];
+    return null;
+  }
+
   function resolveBossImplicitTooltip(impOrItem, forceEn) {
     var impId = (impOrItem && typeof impOrItem === 'object') ? impOrItem.implicitId : impOrItem;
-    if (typeof impId !== 'string' || !impId) return null;
-    var db = (typeof global !== 'undefined' && global.DD_IMPLICIT_BY_ID) ? global.DD_IMPLICIT_BY_ID : null;
-    if (!db || !Object.prototype.hasOwnProperty.call(db, impId)) return null;
-    var im = db[impId];
+    var im = _lookupImplicitDefLocal(impId);
+    if (!im) return null;
+    var isMythic = String(im.id || '').indexOf('myt_') === 0;
     var roleZh = im.role === 'weapon' ? '武器位' : (im.role === 'accessory' ? '饰品位' : '防具位');
     var roleEn = im.role === 'weapon' ? 'Weapon' : (im.role === 'accessory' ? 'Accessory' : 'Armor');
+    var kindZh = isMythic ? '神话词条' : '原生基底';
+    var kindEn = isMythic ? 'Mythic Implicit' : 'Implicit';
     var descZh = (im.desc || '') + '（同基底不叠加，多区域混搭可叠加不同机制）';
     var descEn = (im.desc || '') + ' [Non-stacking per hero]';
     return {
       id: im.id,
       region: im.region || '',
       role: im.role || '',
-      label: forceEn ? ((im.icon || '') + ' ' + im.zh + ' (' + roleEn + ' Implicit)') : ((im.icon || '') + ' ' + im.zh + ' · ' + roleZh + '原生基底'),
+      isMythic: isMythic,
+      label: forceEn ? ((im.icon || '') + ' ' + im.zh + ' (' + roleEn + ' ' + kindEn + ')') : ((im.icon || '') + ' ' + im.zh + ' · ' + roleZh + kindZh),
       desc: forceEn ? descEn : descZh,
       descZh: descZh
     };
@@ -1125,13 +1136,11 @@
 
   function formatUnitActiveImplicitsSummary(unit, forceEn) {
     if (!unit || typeof unit !== 'object') return null;
-    var db = (typeof global !== 'undefined' && global.DD_IMPLICIT_BY_ID) ? global.DD_IMPLICIT_BY_ID : null;
     var eqById = (typeof global !== 'undefined' && global.DD_EQUIP_BY_ID) ? global.DD_EQUIP_BY_ID : {};
-    if (!db) return null;
     var seen = Object.create(null);
     var ids = [];
     var pushId = function (id) {
-      if (typeof id === 'string' && id && !seen[id] && Object.prototype.hasOwnProperty.call(db, id)) {
+      if (typeof id === 'string' && id && !seen[id] && _lookupImplicitDefLocal(id)) {
         seen[id] = true;
         ids.push(id);
       }
@@ -1150,7 +1159,7 @@
     if (!ids.length) return null;
     var isEn = (typeof forceEn === 'boolean') ? forceEn : isEnglish();
     var items = ids.map(function (id) {
-      var im = db[id];
+      var im = _lookupImplicitDefLocal(id);
       return { id: im.id, region: im.region || '', role: im.role || '', icon: im.icon || '👑', zh: im.zh || im.id, desc: im.desc || '' };
     });
     var preview = items.slice(0, 3).map(function (x) { return x.icon + x.zh; }).join(' · ');
@@ -1514,7 +1523,7 @@
     var triage = computeSurvivalTriageBanner(allies, opts);
     var host = document.getElementById('ddTurnTacticalStrip');
     if (!host) {
-      var anchor = document.getElementById('combatControls') || document.getElementById('combatView') || document.body;
+      var anchor = document.getElementById('hudCenterCol') || document.getElementById('hudPanel') || document.body;
       if (!anchor || !anchor.appendChild) return { hint: hint, triage: triage, mounted: false };
       host = document.createElement('div');
       host.id = 'ddTurnTacticalStrip';
@@ -1583,6 +1592,70 @@
       parts.push(_isEnEx
         ? ('🎯 FINISH OFF: ' + _exName + ' (' + Math.ceil(_execEnemy.hp || 1) + ' HP)')
         : ('🎯 斩杀窗口: 集火 ' + _exName + ' (' + Math.ceil(_execEnemy.hp || 1) + ' HP)'));
+    }
+    var _isEnH19 = !!(opts && opts.forceEn);
+    var _liveEnemies = (Array.isArray(enemies) ? enemies : []).filter(function (e) { return e && !e.dead && !e.isCorpse; });
+    var _doomedEnemy = _liveEnemies.find(function (e) {
+      if (!Array.isArray(e.dots) || !e.dots.length || (e.hp || 0) <= 0) return false;
+      var tick = e.dots.reduce(function (s, d) { return s + ((d && (d.dur || 0) > 0) ? (Number(d.dmg) || 0) : 0); }, 0);
+      return tick >= (e.hp || 0);
+    });
+    if (_doomedEnemy) {
+      var _dn = _isEnH19 ? (_doomedEnemy.en_name || _doomedEnemy.zh_name || 'Enemy') : (_doomedEnemy.zh_name || _doomedEnemy.en_name || '敌方');
+      parts.push(_isEnH19 ? ('☠️ DOOMED: ' + _dn + ' dies to DOT (switch target)') : ('☠️ 毒火必死: ' + _dn + '(下回合跳死，可转火)'));
+    }
+    var _ripEnemy = _liveEnemies.find(function (e) { return e.riposte && (e.riposte.turns || 0) > 0; });
+    if (_ripEnemy) {
+      var _rn = _isEnH19 ? (_ripEnemy.en_name || _ripEnemy.zh_name || 'Enemy') : (_ripEnemy.zh_name || _ripEnemy.en_name || '敌方');
+      parts.push(_isEnH19 ? ('⚔️ RIPOSTE ACTIVE: ' + _rn + ' will counterattack') : ('⚔️ 反击警戒: ' + _rn + '(攻击将遭反击)'));
+    }
+    var _stEnemy = _liveEnemies.find(function (e) { return (e.stealth || 0) > 0; });
+    if (_stEnemy) {
+      var _sn = _isEnH19 ? (_stEnemy.en_name || _stEnemy.zh_name || 'Enemy') : (_stEnemy.zh_name || _stEnemy.en_name || '敌方');
+      parts.push(_isEnH19 ? ('👁️ STEALTHED: ' + _sn + ' (use AoE/destealth)') : ('👁️ 潜行目标: ' + _sn + '(需反隐或群体技)'));
+    }
+    var _mkEnemy = _liveEnemies.find(function (e) { return (e.marked || 0) > 0; });
+    var _hasMarkSkill = actor && Array.isArray(actor.skills) && actor.skills.some(function (sk) {
+      return sk && Array.isArray(sk.effects) && sk.effects.some(function (ef) { return ef && ef.type === 'bonusVsMarked'; });
+    });
+    if (_mkEnemy && _hasMarkSkill) {
+      var _mn = _isEnH19 ? (_mkEnemy.en_name || _mkEnemy.zh_name || 'Enemy') : (_mkEnemy.zh_name || _mkEnemy.en_name || '敌方');
+      parts.push(_isEnH19 ? ('🎯 MARKED TARGET: ' + _mn + ' (bonus dmg ready)') : ('🎯 印记破甲: ' + _mn + '(触发印记增伤)'));
+    }
+    var _triRxEnemy = _liveEnemies.find(function (e) {
+      if (!e.elements || typeof e.elements !== 'object') return false;
+      return Object.keys(e.elements).filter(function (k) { return (e.elements[k] || 0) > 0; }).length >= 2;
+    });
+    if (_triRxEnemy) {
+      var _tn = _isEnH19 ? (_triRxEnemy.en_name || _triRxEnemy.zh_name || 'Enemy') : (_triRxEnemy.zh_name || _triRxEnemy.en_name || '敌方');
+      parts.push(_isEnH19 ? ('⚡ TRIPLE RX READY: ' + _tn + ' (2 elements primed)') : ('⚡ 三元引爆就绪: ' + _tn + '(已有2层元素，补第3元素触发三元反应)'));
+    }
+    var _regObj = opts && opts.region;
+    var _regGimObj = _regObj && (_regObj.gimmick || _regObj.mechanic);
+    if (_regGimObj && _regGimObj.id === 'frostbite' && (opts && typeof opts.torch === 'number' ? opts.torch : 60) < (_regGimObj.lowTorchThreshold || 50)) {
+      parts.push(_isEnH19 ? '❄️ FROSTBITE: Low torch (-2 SPD party, raise torch!)' : '❄️ 极寒霜蚀: 低光全队速-2，建议提光破寒');
+    }
+    var _tgBoss = _liveEnemies.find(function (e) { return e && (e.tier === 'boss' || e.isBoss) && e.bossTelegraph; });
+    if (_tgBoss && _tgBoss.bossTelegraph) {
+      var _tbn = _isEnH19 ? (_tgBoss.en_name || _tgBoss.zh_name || 'Boss') : (_tgBoss.zh_name || _tgBoss.en_name || 'Boss');
+      var _tgn = _tgBoss.bossTelegraph.zh || _tgBoss.bossTelegraph.id || '蓄力';
+      parts.push(_isEnH19
+        ? ('⚡ TELEGRAPH: ' + _tbn + ' · ' + _tgn + ' (stun/move to expose!)')
+        : ('⚡ 蓄力预警: ' + _tbn + ' · ' + _tgn + '（眩晕/位移打断→破绽易伤）'));
+    }
+    var _p2Boss = _liveEnemies.find(function (e) {
+      if (!(e.tier === 'boss' || e.isBoss) || (e.phase || 1) >= 2 || !(e.maxHp > 0)) return false;
+      var r = (e.hp || 0) / e.maxHp;
+      return r > 0.50 && r <= 0.62;
+    });
+    if (_p2Boss) {
+      var _bn = _isEnH19 ? (_p2Boss.en_name || _p2Boss.zh_name || 'Boss') : (_p2Boss.zh_name || _p2Boss.en_name || 'Boss');
+      parts.push(_isEnH19 ? ('🔥 PHASE 2 IMMINENT: ' + _bn + ' (hold stun/move counter)') : ('🔥 Boss二阶段临界: ' + _bn + '(即将蓄力，预留控制/位移反制)'));
+    }
+    var _curHeroB1 = (actor && !actor.dead) ? actor : null;
+    if (_curHeroB1 && global.DDCombat && typeof global.DDCombat.getHeroSignatureBadge === 'function') {
+      var _sbB1 = global.DDCombat.getHeroSignatureBadge(_curHeroB1, { heroes: allies, enemies: enemies, torch: (opts && opts.torch) || 60 }, _isEnH19);
+      if (_sbB1 && _sbB1.ready) parts.push(_sbB1.icon + ' ' + _sbB1.label);
     }
     if (hint && hint.text) parts.push(hint.text);
     host.textContent = parts.join('  |  ');
@@ -1949,6 +2022,16 @@
     };
   }
 
+  function renderHeroSignatureBadgeHtml(u, combat, isEn) {
+    var _ce = global.DDCombat || (typeof window !== 'undefined' && window.DDCombat);
+    if (!u || !_ce || typeof _ce.getHeroSignatureBadge !== 'function') return '';
+    var b = _ce.getHeroSignatureBadge(u, combat, Boolean(isEn));
+    if (!b) return '';
+    var safeLbl = String(b.label || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    var safeDesc = String(b.desc || '').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    return '<span class="u-sig-badge sig-' + b.tone + '" data-st-label="' + safeLbl + '" data-st-desc="' + safeDesc + '" title="' + safeDesc + '">' + b.icon + ' ' + safeLbl + '</span>';
+  }
+
   global.DDCombatTooltip = {
     isEnglish: isEnglish,
     ELEM_LABELS_ZH: ELEM_LABELS_ZH,
@@ -1976,6 +2059,7 @@
     computeSurvivalTriageBanner: computeSurvivalTriageBanner,
     computeTurnTacticalHint: computeTurnTacticalHint,
     syncTurnTacticalStrip: syncTurnTacticalStrip,
+    renderHeroSignatureBadgeHtml: renderHeroSignatureBadgeHtml,
     computeEncounterThreatPriority: computeEncounterThreatPriority,
     computeReactionChainPreview: computeReactionChainPreview,
     computeInitiativeOrderPreview: computeInitiativeOrderPreview,

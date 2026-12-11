@@ -340,6 +340,23 @@
   }
 
 
+  var HERO_SIG_AUDIO_CUES = Object.freeze({
+    ds_whale:     { cueKey: 'shield_block', burstKey: 'heal',        pitchMul: 0.78, label: '蓄潮共鸣' },
+    gpt_dragon:   { cueKey: 'crit',         burstKey: 'boss_roar',   pitchMul: 1.12, label: '过热爆燃' },
+    claude_flame: { cueKey: 'virtue',       burstKey: 'rx_dual',     pitchMul: 1.24, label: '圣焰钟鸣' },
+    gemini_cat:   { cueKey: 'rx_triple',    burstKey: 'reaction',    pitchMul: 1.32, label: '昼夜星闪' },
+    grok_vamp:    { cueKey: 'bleed',        burstKey: 'kill',        pitchMul: 0.92, label: '血杯沸腾' }
+  });
+
+  function selectHeroSignatureAudioCue(heroId, kind) {
+    var entry = (typeof heroId === 'string' && Object.prototype.hasOwnProperty.call(HERO_SIG_AUDIO_CUES, heroId))
+      ? HERO_SIG_AUDIO_CUES[heroId] : null;
+    if (!entry) return { heroId: String(heroId || ''), cueKey: 'buff', pitchMul: 1.0, ok: false };
+    var want = (kind === 'burst' || kind === 'discharge' || kind === 'detonate') ? entry.burstKey : entry.cueKey;
+    var chosen = Object.prototype.hasOwnProperty.call(SFX_LIBRARY, want) ? want : 'buff';
+    return { heroId: heroId, cueKey: chosen, pitchMul: entry.pitchMul, label: entry.label, ok: true };
+  }
+
   var COMBAT_EVENT_CUE_MAP = {
     boss_phase2: ['boss_phase2', 'boss_roar', 'crit', 'hit'],
     deaths_door_save: ['deaths_door_save', 'virtue', 'heal', 'buff'],
@@ -400,7 +417,9 @@
         gestureUnlocked: gestureUnlocked
       };
     },
-    selectCombatAudioCue: selectCombatAudioCue
+    selectCombatAudioCue: selectCombatAudioCue,
+    HERO_SIG_AUDIO_CUES: HERO_SIG_AUDIO_CUES,
+    selectHeroSignatureAudioCue: selectHeroSignatureAudioCue
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -412,12 +431,18 @@
     global.DDEvents.on('audio:unlock', function () {
       try {
         if (!api.isGestureUnlocked()) api.unlockAudio();
-        api._lastVoices = api.getActiveVoices();
+      } catch (_e) {}
+    });
+    global.DDEvents.on('combat:sig_mechanic', function (ev) {
+      try {
+        if (!ev || !ev.heroId) return;
+        var cue = selectHeroSignatureAudioCue(ev.heroId, ev.kind);
+        if (cue && cue.ok) playSfx(cue.cueKey, { gainScale: ev.kind === 'burst' ? 0.92 : 0.72 });
       } catch (_e) {}
     });
     global.DDEvents.on('audio:status', function () {
       try {
-        api._lastStatus = { unlocked: api.isGestureUnlocked(), voices: api.getActiveVoices() };
+        if (global.DDEvents && typeof global.DDEvents.emit === 'function') global.DDEvents.emit('audio:status_ready', { unlocked: api.isGestureUnlocked(), voices: api.getActiveVoices() });
       } catch (_e) {}
     });
   }

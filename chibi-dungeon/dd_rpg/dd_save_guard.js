@@ -504,14 +504,7 @@
   }
 
   runOnStoredSave();
-  if (typeof document !== 'undefined' && document.addEventListener) {
-    document.addEventListener('click', function (ev) {
-      var btn = ev && ev.target && ev.target.closest ? ev.target.closest('[data-save-export],[data-save-import]') : null;
-      if (!btn || !global || !global.DDEvents || typeof global.DDEvents.emit !== 'function') return;
-      if (btn.hasAttribute('data-save-export')) global.DDEvents.emit('save:export_request', { state: global.G || null });
-      else if (btn.hasAttribute('data-save-import')) global.DDEvents.emit('save:import_request', { payload: btn.dataset.savePayload || '' });
-    }, true);
-  }
+  // Removed nonexistent [data-save-export]/[data-save-import] DOM delegate (P0-5)
 
   function computeSaveHealthDashboard(saveObj, opts) {
     var isEn = !!(opts && opts.forceEn);
@@ -525,7 +518,7 @@
     var vaultCount = Array.isArray(s.vault) ? s.vault.length : (Array.isArray(s.inventory) ? s.inventory.length : 0);
     var abyssDepth = Number.isFinite(Number(s.abyssMaxDepth)) ? Math.max(0, Math.floor(Number(s.abyssMaxDepth))) : 0;
     var rxCount = Array.isArray(s.discoveredReactions) ? s.discoveredReactions.length : (s.discoveredReactions && typeof s.discoveredReactions === 'object' ? Object.keys(s.discoveredReactions).length : 0);
-    var status = (diag && diag.ok && sizeKb < 450) ? 'healthy' : (sizeKb >= 450 ? 'near_limit' : 'needs_repair');
+    var status = (diag && diag.healthy && sizeKb < 450) ? 'healthy' : (sizeKb >= 450 ? 'near_limit' : 'needs_repair');
     var summaryZh = '💾 存档体检：' + (status === 'healthy' ? '健康' : (status === 'near_limit' ? '接近容量上限' : '建议修复')) + ' · ' + sizeKb + 'KB/512KB · 英雄 ' + rosterCount + ' · 仓库 ' + vaultCount + ' · 图鉴 ' + rxCount + '/48 · 深渊 F' + abyssDepth;
     var summaryEn = '💾 Save Health: ' + (status === 'healthy' ? 'Healthy' : (status === 'near_limit' ? 'Near Cap' : 'Needs Repair')) + ' · ' + sizeKb + 'KB/512KB · Roster ' + rosterCount + ' · Vault ' + vaultCount + ' · Codex ' + rxCount + '/48 · Abyss F' + abyssDepth;
     return {
@@ -568,7 +561,6 @@
     global.DDEvents.on('save:export_request', function (ev) {
       try {
         var snap = exportSaveSnapshot((ev && (ev.state || ev.raw)) || null);
-        if (global.DDSaveGuard) global.DDSaveGuard._lastSnapshot = snap;
         global.DDEvents.emit('save:export_ready', { snapshot: snap });
       } catch (_e) {}
     });
@@ -581,7 +573,7 @@
     global.DDEvents.on('save:health_check', function (ev) {
       try {
         var dash = computeSaveHealthDashboard((ev && ev.state) || null, ev || {});
-        if (global.DDSaveGuard) global.DDSaveGuard._lastHealth = dash;
+        if (dash && global.DDEvents && typeof global.DDEvents.emit === 'function') global.DDEvents.emit('save:health_ready', { health: dash });
       } catch (_e) {}
     });
   }

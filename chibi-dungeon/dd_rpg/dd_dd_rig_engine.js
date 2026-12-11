@@ -340,28 +340,28 @@
       '@keyframes ddRigHeroFreezeHold{',
         '0%{transform:translate3d(0,0,0) scale(1);}',
         '10%{transform:translate3d(-10px,2px,0) scale(0.97,1.03);}',
-        '18%{transform:translate3d(66px,-4px,0) scale(1.22);filter:contrast(1.18) drop-shadow(-6px 10px 0 rgba(8,5,14,0.92));}',
-        '84%{transform:translate3d(78px,-5px,0) scale(1.24);filter:contrast(1.14) drop-shadow(-8px 11px 0 rgba(8,5,14,0.88));}',
+        '18%{transform:translate3d(var(--dd-clash-tx,110px),-4px,0) scale(var(--dd-clash-scale,1.22));filter:contrast(1.18) drop-shadow(-6px 10px 0 rgba(8,5,14,0.92));}',
+        '84%{transform:translate3d(var(--dd-clash-tx-peak,122px),-5px,0) scale(var(--dd-clash-scale-peak,1.24));filter:contrast(1.14) drop-shadow(-8px 11px 0 rgba(8,5,14,0.88));}',
         '100%{transform:translate3d(0,0,0) scale(1);filter:none;}}',
       '@keyframes ddRigEnemyFreezeHold{',
         '0%{transform:translate3d(0,0,0) scale(1);}',
         '10%{transform:translate3d(10px,2px,0) scale(0.97,1.03);}',
-        '18%{transform:translate3d(-66px,-4px,0) scale(1.22);filter:contrast(1.18) drop-shadow(6px 10px 0 rgba(8,5,14,0.92));}',
-        '84%{transform:translate3d(-78px,-5px,0) scale(1.24);filter:contrast(1.14) drop-shadow(8px 11px 0 rgba(8,5,14,0.88));}',
+        '18%{transform:translate3d(var(--dd-clash-tx,-110px),-4px,0) scale(var(--dd-clash-scale,1.22));filter:contrast(1.18) drop-shadow(6px 10px 0 rgba(8,5,14,0.92));}',
+        '84%{transform:translate3d(var(--dd-clash-tx-peak,-122px),-5px,0) scale(var(--dd-clash-scale-peak,1.24));filter:contrast(1.14) drop-shadow(8px 11px 0 rgba(8,5,14,0.88));}',
         '100%{transform:translate3d(0,0,0) scale(1);filter:none;}}',
       '@keyframes ddRigTargetBraceHold{',
         '0%{transform:translate3d(0,0,0) scale(1);}',
-        '16%{transform:translate3d(14px,-3px,0) scale(1.08);filter:brightness(1.38) contrast(1.22);}',
-        '82%{transform:translate3d(22px,-2px,0) scale(1.06);filter:brightness(1.10) contrast(1.14);}',
+        '16%{transform:translate3d(var(--dd-clash-tgt-tx,-96px),-3px,0) scale(var(--dd-clash-tgt-scale,1.12));filter:brightness(1.38) contrast(1.22);}',
+        '82%{transform:translate3d(var(--dd-clash-tgt-recoil,-84px),-2px,0) scale(var(--dd-clash-tgt-scale,1.10));filter:brightness(1.10) contrast(1.14);}',
         '100%{transform:translate3d(0,0,0) scale(1);filter:none;}}',
       '@keyframes ddRigTargetHeroBraceHold{',
         '0%{transform:translate3d(0,0,0) scale(1);}',
-        '16%{transform:translate3d(-14px,-3px,0) scale(1.08);filter:brightness(1.38) contrast(1.22);}',
-        '82%{transform:translate3d(-22px,-2px,0) scale(1.06);filter:brightness(1.10) contrast(1.14);}',
+        '16%{transform:translate3d(var(--dd-clash-tgt-tx,96px),-3px,0) scale(var(--dd-clash-tgt-scale,1.12));filter:brightness(1.38) contrast(1.22);}',
+        '82%{transform:translate3d(var(--dd-clash-tgt-recoil,84px),-2px,0) scale(var(--dd-clash-tgt-scale,1.10));filter:brightness(1.10) contrast(1.14);}',
         '100%{transform:translate3d(0,0,0) scale(1);filter:none;}}',
-      '.dd-unit.hero-unit.clash-attacker.act-rush-hero,.dd-unit.hero-unit.clash-attacker.act-cast-hero,.dd-unit.hero-unit.clash-attacker.act-slam-hero,.dd-unit.hero-unit.clash-attacker.act-ranged-hero{',
+      '.dd-unit.hero-unit.clash-attacker.act-rush-hero,.dd-unit.hero-unit.clash-attacker.act-cast-hero,.dd-unit.hero-unit.clash-attacker.act-slam-hero,.dd-unit.hero-unit.clash-attacker.act-ranged-hero,.dd-unit.hero-unit.clash-attacker.act-flurry-hero,.dd-unit.hero-unit.clash-attacker.act-execute-hero,.dd-unit.hero-unit.clash-attacker.act-throw-hero,.dd-unit.hero-unit.clash-attacker.act-retreat-hero,.dd-unit.hero-unit.clash-attacker.act-detonate-hero{',
         'z-index:49!important;animation:ddRigHeroFreezeHold calc(0.56s / var(--anim-speed,1)) cubic-bezier(0.14,0.96,0.22,1) forwards!important;}',
-      '.dd-unit:not(.hero-unit).clash-attacker.act-rush-enemy,.dd-unit:not(.hero-unit).clash-attacker.act-cast-enemy,.dd-unit:not(.hero-unit).clash-attacker.act-slam-enemy,.dd-unit:not(.hero-unit).clash-attacker.act-ranged-enemy,.dd-unit:not(.hero-unit).clash-attacker.act-pounce-enemy,.dd-unit:not(.hero-unit).clash-attacker.act-roar-enemy{',
+      '.dd-unit:not(.hero-unit).clash-attacker.act-rush-enemy,.dd-unit:not(.hero-unit).clash-attacker.act-cast-enemy,.dd-unit:not(.hero-unit).clash-attacker.act-slam-enemy,.dd-unit:not(.hero-unit).clash-attacker.act-ranged-enemy,.dd-unit:not(.hero-unit).clash-attacker.act-pounce-enemy,.dd-unit:not(.hero-unit).clash-attacker.act-roar-enemy,.dd-unit:not(.hero-unit).clash-attacker.act-boss-ult-enemy{',
         'z-index:49!important;animation:ddRigEnemyFreezeHold calc(0.58s / var(--anim-speed,1)) cubic-bezier(0.14,0.96,0.22,1) forwards!important;}',
       '.dd-unit:not(.hero-unit).clash-target.hit-recoil,.dd-unit:not(.hero-unit).clash-target.hit-recoil-crit{',
         'z-index:46!important;animation:ddRigTargetBraceHold calc(0.54s / var(--anim-speed,1)) cubic-bezier(0.14,0.94,0.24,1) forwards!important;}',
@@ -376,7 +376,7 @@
       '.dd-rig-keypose-overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;z-index:6;animation:ddInkBurstSnap calc(0.54s / var(--anim-speed,1)) cubic-bezier(0.14,0.96,0.22,1) forwards;}',
       '@media (prefers-reduced-motion:reduce){#stageCamera.dd-rig-clash,.dd-unit,.dd-rig-ink-burst,.dd-rig-resolve-crown{animation:none!important;transition:none!important;}}'
     ].join('');
-    style.textContent += '\n@media (max-width:640px){#stageFloor.dd-clash-active .dd-unit.clash-attacker{transform:translateX(14px) scale(1.06)!important;}#stageFloor.dd-clash-active .dd-unit.enemy-unit.clash-attacker{transform:translateX(-14px) scale(1.06)!important;}#stageFloor.dd-clash-active .dd-unit.clash-target{transform:translateX(-8px) scale(0.98)!important;}#stageFloor.dd-clash-active .dd-unit.enemy-unit.clash-target{transform:translateX(8px) scale(0.98)!important;}.dd-rig-ink-burst{width:128px!important;height:128px!important;margin:-64px 0 0 -64px!important;}}';
+    style.textContent += '\n@media (max-width:640px){#stageFloor.dd-clash-active .dd-unit.clash-attacker{--dd-clash-scale:1.10;--dd-clash-scale-peak:1.12;}#stageFloor.dd-clash-active .dd-unit.clash-target{--dd-clash-tgt-scale:1.05;}.dd-rig-ink-burst{width:128px!important;height:128px!important;margin:-64px 0 0 -64px!important;}}';
     style.textContent +=
       '\n.dd-rig-walk-layer{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:4;transition:opacity 0.06s linear;}' +
       '\n.dd-rig-walk-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;transform:translateY(6%);pointer-events:none;user-select:none;}' +
@@ -584,8 +584,7 @@
 
   function spawnKeyPoseOverlay(unitEl, poseAssetUrl) {
     if (!hasDoc || !unitEl || !poseAssetUrl) return null;
-    var hid = resolveVerifiedHeroId(unitEl);
-    if (!hid || (_own(VERIFIED_CHIBI_POSES, hid) !== poseAssetUrl && _own(VERIFIED_HURT_POSES, hid) !== poseAssetUrl && _own(VERIFIED_CHARGE_POSES, hid) !== poseAssetUrl)) {
+    if (typeof poseAssetUrl !== 'string' || !/^(?:\.\.\/)?assets\/dd_(?:heroes|monsters)\/rig_parts\/[a-zA-Z0-9_.\-\/]+\.(?:webp|png|jpg|jpeg)$/.test(poseAssetUrl)) {
       restoreUnitBaseOpacity(unitEl);
       return null;
     }
@@ -707,6 +706,87 @@
     return RIG_ASSETS.comic_slash;
   }
 
+  function _readUnitRank(el, fallback) {
+    if (!el) return fallback || 1;
+    var r = Number(el.getAttribute ? (el.getAttribute('data-rank') || el.getAttribute('data-slot')) : 0);
+    if (r >= 1 && r <= 4) return r;
+    var cls = el.className || '';
+    var m = String(cls).match(/rank-([1-4])/);
+    if (m) return Number(m[1]);
+    return fallback || 1;
+  }
+
+  function computeCenterStageClashOffsets(attackerMeta, targetMeta, stageWidth, isMobileOpt) {
+    var sw = Number(stageWidth);
+    if (!isFinite(sw) || sw < 280) sw = 1280;
+    var isMob = typeof isMobileOpt === 'boolean' ? isMobileOpt : (sw <= 640);
+    var att = attackerMeta && typeof attackerMeta === 'object' ? attackerMeta : { side: 'hero', rank: 1 };
+    var tgt = targetMeta && typeof targetMeta === 'object' ? targetMeta : { side: att.side === 'hero' ? 'enemy' : 'hero', rank: 1 };
+    var attSide = att.side === 'enemy' ? 'enemy' : 'hero';
+    var tgtSide = tgt.side === 'enemy' ? 'enemy' : 'hero';
+    var attRank = Math.max(1, Math.min(4, Math.floor(Number(att.rank) || 1)));
+    var tgtRank = Math.max(1, Math.min(4, Math.floor(Number(tgt.rank) || 1)));
+    var heroFracs = [0.425, 0.320, 0.215, 0.110];
+    var enemyFracs = [0.575, 0.680, 0.785, 0.890];
+    var attX = (typeof att.rectX === 'number' && isFinite(att.rectX)) ? att.rectX : sw * (attSide === 'hero' ? heroFracs[attRank - 1] : enemyFracs[attRank - 1]);
+    var tgtX = (typeof tgt.rectX === 'number' && isFinite(tgt.rectX)) ? tgt.rectX : sw * (tgtSide === 'hero' ? heroFracs[tgtRank - 1] : enemyFracs[tgtRank - 1]);
+    var unitW = Math.max(48, Math.min(180, Number(att.width) || (isMob ? 74 : 116)));
+    var safeMargin = isMob ? Math.max(40, Math.round(unitW * 0.54)) : Math.max(66, Math.round(unitW * 0.56));
+    var centerX = sw * 0.5;
+    var halfGap = isMob ? Math.min(26, Math.max(18, Math.round(sw * 0.062))) : Math.min(82, Math.max(48, Math.round(sw * 0.064)));
+    var clampX = function (x) { return Math.max(safeMargin, Math.min(sw - safeMargin, x)); };
+
+    var isFriendly = attSide === tgtSide;
+    var attGoalX, tgtGoalX, recoilDir;
+    if (isFriendly) {
+      attGoalX = clampX(attX + (tgtX - attX) * 0.26);
+      tgtGoalX = clampX(tgtX);
+      recoilDir = attSide === 'hero' ? -1 : 1;
+    } else if (attSide === 'hero') {
+      attGoalX = clampX(centerX - halfGap);
+      tgtGoalX = clampX(centerX + halfGap);
+      recoilDir = 1;
+    } else {
+      attGoalX = clampX(centerX + halfGap);
+      tgtGoalX = clampX(centerX - halfGap);
+      recoilDir = -1;
+    }
+
+    var attTx = Math.round(attGoalX - attX);
+    var tgtTx = Math.round(tgtGoalX - tgtX);
+    var minLunge = isMob ? 24 : 44;
+    var attDir = attSide === 'hero' ? 1 : -1;
+    if (!isFriendly && (attTx * attDir) < minLunge) {
+      attGoalX = clampX(attX + attDir * minLunge);
+      attTx = Math.round(attGoalX - attX);
+    }
+    if (!isFriendly) {
+      var tgtInDir = tgtSide === 'enemy' ? -1 : 1;
+      if ((tgtTx * tgtInDir) < 0) {
+        tgtGoalX = clampX(tgtX);
+        tgtTx = 0;
+      }
+    }
+    var peakStep = isMob ? 8 : 14;
+    var recoilStep = isMob ? 10 : 18;
+    var attPeakX = clampX(attGoalX + (attSide === 'hero' ? peakStep : -peakStep));
+    var tgtRecoilX = clampX(tgtGoalX + recoilDir * recoilStep);
+
+    return {
+      stageWidth: sw,
+      isMobile: isMob,
+      centerX: Math.round(centerX),
+      safeMargin: safeMargin,
+      attackerTx: attTx,
+      attackerPeakTx: Math.round(attPeakX - attX),
+      targetTx: tgtTx,
+      targetRecoilTx: Math.round(tgtRecoilX - tgtX),
+      attackerFinalX: Math.round(attGoalX),
+      targetFinalX: Math.round(tgtGoalX),
+      clipped: (attGoalX < safeMargin || attGoalX > sw - safeMargin || tgtGoalX < safeMargin || tgtGoalX > sw - safeMargin)
+    };
+  }
+
   function activateClashSpotlight(attackerEl, targetEl) {
     if (!hasDoc) return;
     var cam = document.getElementById('stageCamera');
@@ -745,6 +825,42 @@
         if (mobPose) spawnKeyPoseOverlay(attackerEl, mobPose);
       }
 
+      var tgtForGeo = targetEl || (hasDoc && document.querySelector('#stageFloor .dd-unit.clash-target'));
+      var floorElGeo = hasDoc && document.getElementById('stageFloor');
+      var fRect = (floorElGeo && floorElGeo.getBoundingClientRect) ? floorElGeo.getBoundingClientRect() : null;
+      var swGeo = (fRect && fRect.width >= 280) ? fRect.width : (hasWindow && window.innerWidth ? window.innerWidth : 1280);
+      var aRect = (attackerEl && attackerEl.getBoundingClientRect) ? attackerEl.getBoundingClientRect() : null;
+      var tRect = (tgtForGeo && tgtForGeo.getBoundingClientRect) ? tgtForGeo.getBoundingClientRect() : null;
+      var geo = computeCenterStageClashOffsets(
+        { side: isHero ? 'hero' : 'enemy', rank: _readUnitRank(attackerEl, 1), rectX: (aRect && fRect && aRect.width > 0) ? (aRect.left + aRect.width * 0.5 - fRect.left) : undefined, width: aRect ? aRect.width : undefined },
+        { side: (tgtForGeo && tgtForGeo.classList && tgtForGeo.classList.contains('hero-unit')) ? 'hero' : 'enemy', rank: _readUnitRank(tgtForGeo, 1), rectX: (tRect && fRect && tRect.width > 0) ? (tRect.left + tRect.width * 0.5 - fRect.left) : undefined, width: tRect ? tRect.width : undefined },
+        swGeo
+      );
+      if (attackerEl && attackerEl.style && attackerEl.style.setProperty) {
+        attackerEl.style.setProperty('--dd-clash-tx', geo.attackerTx + 'px');
+        attackerEl.style.setProperty('--dd-clash-tx-peak', geo.attackerPeakTx + 'px');
+      }
+      var allClashTargets = hasDoc && document.querySelectorAll ? document.querySelectorAll('#stageFloor .dd-unit.clash-target') : [];
+      var targetList = [];
+      if (tgtForGeo) targetList.push(tgtForGeo);
+      for (var ti = 0; ti < allClashTargets.length; ti++) {
+        if (allClashTargets[ti] && targetList.indexOf(allClashTargets[ti]) === -1) targetList.push(allClashTargets[ti]);
+      }
+      for (var tj = 0; tj < targetList.length; tj++) {
+        var curTgt = targetList[tj];
+        if (!curTgt || !curTgt.style || !curTgt.style.setProperty) continue;
+        var curGeo = geo;
+        if (curTgt !== tgtForGeo) {
+          var ctRect = curTgt.getBoundingClientRect ? curTgt.getBoundingClientRect() : null;
+          curGeo = computeCenterStageClashOffsets(
+            { side: isHero ? 'hero' : 'enemy', rank: _readUnitRank(attackerEl, 1), rectX: (aRect && fRect && aRect.width > 0) ? (aRect.left + aRect.width * 0.5 - fRect.left) : undefined, width: aRect ? aRect.width : undefined },
+            { side: (curTgt.classList && curTgt.classList.contains('hero-unit')) ? 'hero' : 'enemy', rank: _readUnitRank(curTgt, 1), rectX: (ctRect && fRect && ctRect.width > 0) ? (ctRect.left + ctRect.width * 0.5 - fRect.left) : undefined, width: ctRect ? ctRect.width : undefined },
+            swGeo
+          );
+        }
+        curTgt.style.setProperty('--dd-clash-tgt-tx', curGeo.targetTx + 'px');
+        curTgt.style.setProperty('--dd-clash-tgt-recoil', curGeo.targetRecoilTx + 'px');
+      }
       spawnComicImpactBurst(resolveImpactBurstAsset(attackerEl, rig, isBoss, targetEl));
     }
 
@@ -827,6 +943,12 @@
         var units = floor.querySelectorAll('.dd-unit');
         for (var i = 0; i < units.length; i++) {
           if (units[i] && units[i].classList) units[i].classList.remove('clash-attacker', 'clash-target');
+          if (units[i] && units[i].style && units[i].style.removeProperty) {
+            units[i].style.removeProperty('--dd-clash-tx');
+            units[i].style.removeProperty('--dd-clash-tx-peak');
+            units[i].style.removeProperty('--dd-clash-tgt-tx');
+            units[i].style.removeProperty('--dd-clash-tgt-recoil');
+          }
           var wrapEl = (units[i].querySelector && units[i].querySelector('.unit-sprite-wrap')) || units[i];
           if (units[i] && units[i]._ddHurtPoseTimer) { clearTimeout(units[i]._ddHurtPoseTimer); units[i]._ddHurtPoseTimer = null; }
           if (wrapEl && wrapEl._ddRigPoseTimer) { clearTimeout(wrapEl._ddRigPoseTimer); wrapEl._ddRigPoseTimer = null; }
@@ -963,6 +1085,7 @@
     resolveMonsterHurtAsset: resolveMonsterHurtAsset,
     annotateUnitRig: annotateUnitRig,
     activateClashSpotlight: activateClashSpotlight,
+    computeCenterStageClashOffsets: computeCenterStageClashOffsets,
     clearClashSpotlight: clearClashSpotlight,
     resolveImpactBurstAsset: resolveImpactBurstAsset,
     spawnComicImpactBurst: spawnComicImpactBurst,

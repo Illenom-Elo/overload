@@ -233,13 +233,26 @@
       '.unit-bars,.dd-unit-bars,.dd-hp-bar,.dd-stress-bar,.unit-meta,.unit-name{position:relative;z-index:70!important;}' +
       '#bossHpBarWrap{z-index:78!important;}' +
       '.callout,.dd-callout,.float-callout,.cast-tag{z-index:88!important;pointer-events:none!important;}' +
-      '@media (max-width:900px),(max-height:450px){' +
+      '@media (max-width:900px) and (min-height:451px){' +
         'html,body,#hamletView,#dungeonView,#equipScreenView{max-width:100vw!important;overflow-x:hidden!important;}' +
-        touchGroup + '{min-height:44px!important;min-width:44px!important;box-sizing:border-box!important;}' +
+        touchGroup + '{min-height:44px;min-width:44px;box-sizing:border-box;}' +
+        '#dungeonTopBar .q-btn,.top-bar .q-btn,#hamletTopBar .q-btn{min-height:32px!important;min-width:32px!important;padding:4px 8px!important;}' +
         '#btnCloseGlossary,#btnCloseSettings,#btnCloseEquipScreen,#btnCloseFullMap{padding:8px 14px!important;}' +
-        '#btnHudPass,#btnHudMoveFwd,#btnHudMoveBack{min-height:44px!important;min-width:44px!important;flex-shrink:0!important;}' +
+        '#btnHudPass,#btnHudMoveFwd,#btnHudMoveBack,#btnHudFlee{min-height:40px;min-width:40px;flex-shrink:0;}' +
+        '#btnHudFlee{margin-left:8px!important;}' +
         '#settingsModal,#glossaryModal,#fullMapModal,#unitDetailModal,#confirmActionModal,#battleReportModal,#ddFeedbackModal{padding:8px!important;box-sizing:border-box!important;max-width:100vw!important;overflow-x:hidden!important;}' +
         '#settingsModal>* ,#glossaryModal>* ,#fullMapModal>* ,#unitDetailModal>* ,#confirmActionModal>* ,#battleReportModal>* ,#ddFeedbackModal>*{max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important;overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;}' +
+      '}' +
+      '@media (max-width:420px){' +
+        '#stageFloor .team-side{gap:2px!important;}' +
+        '#stageFloor .dd-unit{width:clamp(48px,11.6vw,64px)!important;}' +
+        '.stage-topbar{z-index:30!important;}#bossHpBarWrap{top:92px!important;}' +
+      '}' +
+      '@media (max-height:450px){' +
+        'html,body,#hamletView,#dungeonView,#equipScreenView{max-width:100vw!important;overflow-x:hidden!important;}' +
+        '#dungeonTopBar .q-btn,.top-bar .q-btn{min-height:28px!important;min-width:28px!important;padding:2px 6px!important;}' +
+        '#hudSkillRow .dd-skill-btn,#hudSkillRow .dd-util-btn,#btnHudPass,#btnHudMoveFwd,#btnHudMoveBack,#btnHudFlee{min-height:34px!important;min-width:34px!important;padding:3px 4px!important;flex-shrink:1!important;}' +
+        '#btnHudFlee{margin-left:6px!important;}' +
       '}' +
       '@media (prefers-reduced-motion:reduce){.dd-event-vfx,.vfx-img-burst,.vfx-impact-ring,.vfx-projectile{animation-duration:0.01ms!important;transition-duration:0.01ms!important;}}';
     document.head.appendChild(style);
@@ -388,8 +401,12 @@
     } catch (_) {}
     var playedSfx = false;
     try {
-      if (global && global.DDAudioSFX && typeof global.DDAudioSFX.play === 'function') {
-        global.DDAudioSFX.play(spec.sfxKey);
+      if (global && global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') {
+        var _curVoices = (typeof global.DDAudioSfx.getActiveVoices === 'function') ? global.DDAudioSfx.getActiveVoices() : 0;
+        if (_curVoices < 12) global.DDAudioSfx.playSfx(spec.sfxKey);
+        playedSfx = true;
+      } else if (global && global.DDAudioSfx && typeof global.DDAudioSfx.play === 'function') {
+        global.DDAudioSfx.play(spec.sfxKey);
         playedSfx = true;
       }
     } catch (_) {}
@@ -408,6 +425,10 @@
   }
 
   function init() {
+    if (global && global.DDEvents && typeof global.DDEvents.on === 'function' && !init._sigBound) {
+      init._sigBound = true;
+      global.DDEvents.on('combat:sig_mechanic', function (p) { if (p && p.heroId) spawnHeroSigVfx(p.heroId, p); });
+    }
     if (global.__ddVfxPerfGuardInit) return;
     global.__ddVfxPerfGuardInit = true;
     if (!hasDoc) return;
@@ -586,6 +607,34 @@
     return { lane: chosen, offsetY: -chosen * stepPx, offsetX: (chosen % 2 === 0 ? -1 : 1) * Math.min(18, chosen * 6) };
   }
 
+
+  var HERO_SIG_VFX_PRESETS = Object.freeze({
+    ds_whale:     { id: 'sig_tide',    shape: 'ripple_ring',   color: '#18b6d4', evoColor: '#67e8f9', maxSizePx: 42, durationMs: 420 },
+    gpt_dragon:   { id: 'sig_heat',    shape: 'ember_burst',   color: '#ff5a1f', evoColor: '#fde047', maxSizePx: 44, durationMs: 440 },
+    claude_flame: { id: 'sig_sunlit',  shape: 'solar_halo',    color: '#f5c542', evoColor: '#fff7cc', maxSizePx: 40, durationMs: 400 },
+    gemini_cat:   { id: 'sig_twin',    shape: 'eclipse_arc',   color: '#8b7bff', evoColor: '#ffd166', maxSizePx: 40, durationMs: 380 },
+    grok_vamp:    { id: 'sig_chalice', shape: 'crimson_drop',  color: '#d91e41', evoColor: '#fb7185', maxSizePx: 38, durationMs: 420 }
+  });
+
+  function spawnHeroSigVfx(heroId, opts) {
+    var spec = Object.prototype.hasOwnProperty.call(HERO_SIG_VFX_PRESETS, heroId) ? HERO_SIG_VFX_PRESETS[heroId] : null;
+    if (!spec) return { ok: false, reason: 'unknown_hero' };
+    var evo = (opts && Number(opts.evoStage) > 0) ? Number(opts.evoStage) : 0;
+    var color = evo > 0 ? spec.evoColor : spec.color;
+    var sizePx = Math.min(44, spec.maxSizePx);
+    if (!hasDoc) return { ok: true, id: spec.id, shape: spec.shape, color: color, sizePx: sizePx, evo: evo };
+    var host = (opts && opts.unitUid) ? document.querySelector('[data-unit-uid="' + opts.unitUid + '"] .unit-pedestal') : null;
+    if (!host) { var _rv = resolveVisibleVfxHost(); host = _rv && _rv.host; }
+    if (!host || typeof host.appendChild !== 'function') return { ok: true, id: spec.id, shape: spec.shape, color: color, sizePx: sizePx, evo: evo };
+    var el = document.createElement('div');
+    el.className = 'dd-sig-vfx dd-sig-' + spec.shape;
+    el.style.cssText = 'position:absolute;left:50%;bottom:2px;width:' + sizePx + 'px;height:' + sizePx + 'px;margin-left:-' + Math.round(sizePx / 2) + 'px;pointer-events:none;border-radius:50%;border:2px solid ' + color + ';box-shadow:0 0 10px ' + color + ';opacity:0.9;z-index:4;transition:transform 0.36s ease-out,opacity 0.36s ease-out;';
+    host.appendChild(el);
+    setTimeout(function () { el.style.transform = 'scale(1.22)'; el.style.opacity = '0'; }, 24);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, spec.durationMs);
+    return { ok: true, id: spec.id, shape: spec.shape, color: color, sizePx: sizePx, evo: evo };
+  }
+
   var api = {
     DETONATE_VFX_MAP: DETONATE_VFX_MAP,
     EVENT_VFX_MAP: EVENT_VFX_MAP,
@@ -602,10 +651,14 @@
     triggerTacticalCrescendo: triggerTacticalCrescendo,
     resolveVfxQualityTier: resolveVfxQualityTier,
     evaluateFrameBudgetHealth: evaluateFrameBudgetHealth,
+    HERO_SIG_VFX_PRESETS: HERO_SIG_VFX_PRESETS,
+    spawnHeroSigVfx: spawnHeroSigVfx,
     allocateCalloutLane: allocateCalloutLane,
     applyCalloutLaneOffset: function applyCalloutLaneOffset(el, unitUid, nowMs, opts) {
       var res = allocateCalloutLane(unitUid, nowMs, opts);
       if (el && el.style && el.style.setProperty) {
+        el.style.setProperty('--co-x', res.offsetX + 'px');
+        el.style.setProperty('--co-y', res.offsetY + 'px');
         el.style.setProperty('--dd-callout-dx', res.offsetX + 'px');
         el.style.setProperty('--dd-callout-dy', res.offsetY + 'px');
       }

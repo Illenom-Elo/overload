@@ -33,6 +33,14 @@
       "zh_name": "极寒霜蚀",
       "desc": "光照低于 50 时，英雄全员速度 -2；每回合开始时有 35% 概率叠加「冻伤」（速度 -2、闪避 -8，持续 2 回合）；火把消耗 +15%。"
     },
+    "gimmick": {
+      "id": "frostbite",
+      "zh_name": "极寒霜蚀",
+      "lowTorchThreshold": 50,
+      "lowTorchSpdDelta": -2,
+      "frostChance": 0.35,
+      "desc": "低光(<50)全队速-2，每回合35%叠冻伤"
+    },
     "curios": [
       {
         "id": "runestone_altar",
@@ -987,9 +995,9 @@
   const DD_REGION_BY_ID = Object.create(null);
   for (let i = 0; i < DD_REGIONS.length; i++) DD_REGION_BY_ID[DD_REGIONS[i].id] = DD_REGIONS[i];
   const DD_DIFFICULTIES = {
-    apprentice: { id: 'apprentice', zh: '学徒 (Lv.1)', hpMul: 6.30, dmgMul: 1.50, accAdd: 2, dodgeAdd: 2, protAdd: 2, resAdd: 0, spdAdd: 0, stressMul: 1.35, lootMul: 1.0 },
-    veteran:    { id: 'veteran',    zh: '老兵 (Lv.3)', hpMul: 9.10, dmgMul: 2.50, accAdd: 12, dodgeAdd: 8, protAdd: 14, resAdd: 2, spdAdd: 3, stressMul: 2.65, lootMul: 1.35 },
-    champion:   { id: 'champion',   zh: '冠军 (Lv.5)', hpMul: 12.10, dmgMul: 13.80, accAdd: 26, dodgeAdd: 16, protAdd: 18, resAdd: 22, spdAdd: 8, stressMul: 2.70, lootMul: 1.75 },
+    apprentice: { id: 'apprentice', zh: '学徒 (Lv.1)', hpMul: 7.20, dmgMul: 1.65, accAdd: 2, dodgeAdd: 2, protAdd: 2, resAdd: 0, spdAdd: 0, stressMul: 1.35, lootMul: 1.0 },
+    veteran:    { id: 'veteran',    zh: '老兵 (Lv.3)', hpMul: 9.20, dmgMul: 3.55, accAdd: 12, dodgeAdd: 8, protAdd: 14, resAdd: 2, spdAdd: 3, stressMul: 2.65, lootMul: 1.35 },
+    champion:   { id: 'champion',   zh: '冠军 (Lv.5)', hpMul: 12.80, dmgMul: 8.95, accAdd: 26, dodgeAdd: 16, protAdd: 18, resAdd: 22, spdAdd: 8, stressMul: 2.90, lootMul: 1.75 },
     darkest:    { id: 'darkest',    zh: '极暗 (Lv.6)', hpMul: 15.20, dmgMul: 16.00, accAdd: 36, dodgeAdd: 26, protAdd: 26, resAdd: 44, spdAdd: 12, stressMul: 3.00, lootMul: 2.25 }
   };
   const DD_TORCH_BRACKETS = [

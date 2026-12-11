@@ -69,7 +69,7 @@
       '@keyframes ddShakeLight{0%,100%{transform:translate3d(0,0,0)}30%{transform:translate3d(-2px,1px,0)}65%{transform:translate3d(2px,-1px,0)}}' +
       '@keyframes ddShakeHeavy{0%,100%{transform:translate3d(0,0,0)}22%{transform:translate3d(-5px,2px,0)}52%{transform:translate3d(5px,-2px,0)}78%{transform:translate3d(-3px,1px,0)}}' +
       '@keyframes ddShakeCrit{0%,100%{transform:translate3d(0,0,0)}18%{transform:translate3d(-8px,3px,0) rotate(-0.4deg)}42%{transform:translate3d(8px,-3px,0) rotate(0.4deg)}68%{transform:translate3d(-5px,2px,0)}85%{transform:translate3d(3px,-1px,0)}}' +
-      '@keyframes ddCritFlashScale{0%{transform:scale(1);filter:brightness(1)}22%{transform:scale(1.16);filter:brightness(1.85) saturate(1.35) drop-shadow(0 0 18px #fde047)}60%{transform:scale(1.05);filter:brightness(1.25)}100%{transform:scale(1);filter:brightness(1)}}' +
+      '@keyframes ddCritFlashScale{0%{filter:brightness(1)}22%{filter:brightness(1.85) saturate(1.35) drop-shadow(0 0 18px #fde047)}60%{filter:brightness(1.25)}100%{filter:brightness(1)}}' +
       '@keyframes ddKillAfterimage{0%{opacity:0.72;transform:translate3d(0,0,0) scale(1.04);filter:brightness(1.5) saturate(0.4)}100%{opacity:0;transform:translate3d(26px,-18px,0) scale(1.18);filter:brightness(0.6) saturate(0)}}' +
       '@keyframes ddVirtueAwaken{0%{transform:translate3d(0,0,0) scale(1);filter:brightness(1)}35%{transform:translate3d(0,-14px,0) scale(1.12);filter:brightness(1.65) drop-shadow(0 0 22px #facc15)}100%{transform:translate3d(0,0,0) scale(1);filter:brightness(1)}}' +
       '@keyframes ddAfflictShudder{0%,100%{transform:translate3d(0,0,0) scale(1);filter:brightness(1)}25%{transform:translate3d(-6px,2px,0) scale(0.96);filter:brightness(0.75) drop-shadow(0 0 16px #f43f5e)}60%{transform:translate3d(6px,-2px,0) scale(0.97);filter:brightness(0.82) drop-shadow(0 0 14px #9f1239)}}' +
@@ -92,9 +92,10 @@
       '#ddImpactVignette{position:absolute;inset:0;pointer-events:none;z-index:26;opacity:0;}' +
       '#ddImpactVignette.vig-crit{background:radial-gradient(ellipse at center,transparent 56%,rgba(250,204,21,0.34) 100%);animation:ddVigFlash calc(0.26s / var(--anim-speed,1)) ease-out;}' +
       '#ddImpactVignette.vig-hurt{background:radial-gradient(ellipse at center,transparent 58%,rgba(225,29,72,0.36) 100%);animation:ddVigFlash calc(0.28s / var(--anim-speed,1)) ease-out;}' +
+      '#ddImpactVignette.vig-virtue{background:radial-gradient(ellipse at center,transparent 54%,rgba(250,204,21,0.38) 100%);animation:ddVigFlash calc(0.36s / var(--anim-speed,1)) ease-out;}' +
       '@keyframes ddDeathsDoorPulse{0%,100%{transform:scale(1);filter:brightness(1)}30%{transform:scale(1.06);filter:brightness(0.72) drop-shadow(0 0 18px #dc2626)}65%{transform:scale(0.98);filter:brightness(0.84) drop-shadow(0 0 10px #991b1b)}}' +
       '.dd-unit.dd-deathsdoor-pulse{animation:ddDeathsDoorPulse calc(0.52s / var(--anim-speed,1)) ease-in-out;}' +
-      '@media (prefers-reduced-motion:reduce){#stageCamera.dd-shake-light,#stageCamera.dd-shake-heavy,#stageCamera.dd-shake-crit,.dd-unit.dd-crit-flash,.dd-unit.dd-virtue-awaken,.dd-unit.dd-afflict-shudder,.dd-unit.dd-deathsdoor-pulse,.dd-kill-afterimage,.dd-unit.dd-cue-shield,.dd-unit.dd-cue-break,.dd-unit.dd-cue-bleed,.dd-unit.dd-cue-blight,#ddImpactVignette.vig-crit,#ddImpactVignette.vig-hurt{animation:none!important;}}';
+      '@media (prefers-reduced-motion:reduce){#stageCamera.dd-shake-light,#stageCamera.dd-shake-heavy,#stageCamera.dd-shake-crit,.dd-unit.dd-crit-flash,.dd-unit.dd-virtue-awaken,.dd-unit.dd-afflict-shudder,.dd-unit.dd-deathsdoor-pulse,.dd-kill-afterimage,.dd-unit.dd-cue-shield,.dd-unit.dd-cue-break,.dd-unit.dd-cue-bleed,.dd-unit.dd-cue-blight,#ddImpactVignette.vig-crit,#ddImpactVignette.vig-hurt,#ddImpactVignette.vig-virtue{animation:none!important;}}';
 
     var style = document.createElement('style');
     style.id = 'ddPuppetJuiceStyle';
@@ -190,12 +191,12 @@
         vig.setAttribute('aria-hidden', 'true');
         vp.appendChild(vig);
       }
-      vig.classList.remove('vig-crit', 'vig-hurt');
+      vig.classList.remove('vig-crit', 'vig-hurt', 'vig-virtue');
       void vig.offsetWidth;
-      vig.classList.add(kind === 'crit' ? 'vig-crit' : 'vig-hurt');
+      vig.classList.add(kind === 'crit' ? 'vig-crit' : (kind === 'virtue' ? 'vig-virtue' : 'vig-hurt'));
       if (_vigTimer) clearTimeout(_vigTimer);
       _vigTimer = setTimeout(function () {
-        try { vig.classList.remove('vig-crit', 'vig-hurt'); } catch (_) {}
+        try { vig.classList.remove('vig-crit', 'vig-hurt', 'vig-virtue'); } catch (_) {}
       }, Math.max(120, Math.round(300 / getSpeedMult())));
       return true;
     } catch (_) { return false; }
@@ -386,7 +387,6 @@
           var reduced = !!(global && global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
           var rxTier = (ev && (ev.tier === 'triple' || (ev.req && ev.req.length >= 3))) ? 'triple' : 'dual';
           var feel = computeReactionImpactFeel(rxTier, !!(ev && ev.isCrit), !!(ev && (ev.isBoss || (ev.u && ev.u.tier === 'boss'))), { reducedMotion: reduced });
-          if (global && global.DDPuppetJuice) global.DDPuppetJuice._lastReactionFeel = feel;
           var camEl = (typeof document !== 'undefined') ? document.getElementById('stageCamera') : null;
           if (camEl && camEl.style && camEl.style.setProperty) {
             camEl.style.setProperty('--dd-rx-shake', feel.shakePx + 'px');

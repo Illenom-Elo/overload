@@ -1980,7 +1980,7 @@ const revRx = ctx.resolveOrderedReaction ? ctx.resolveOrderedReaction(['freeze',
 const dim4 = ctx.DDCombat && ctx.DDCombat.diminishingStackFactor ? ctx.DDCombat.diminishingStackFactor(4) : 0;
 const cons5 = ctx.DDCombat && ctx.DDCombat.computeFixedConsumption ? ctx.DDCombat.computeFixedConsumption(5) : null;
 const supHero = ctx.DD_HERO_BY_ID && ctx.DD_HERO_BY_ID.minimax_conch;
-if (ordRx && ordRx.name === '极温融化爆' && revRx === null && dim4 === 2.5 && cons5 && cons5.keep === 1 && supHero && supHero.stats.effectDurBonus >= 1 && ctx.DDCombat && typeof ctx.DDCombat.applyHoT === 'function' && typeof ctx.DDCombat.applySoT === 'function') out.ok.push('c9_rx_order_and_c9_sk1_ok');
+if (ordRx && ordRx.name === '极温融爆' && revRx === null && dim4 === 2.5 && cons5 && cons5.keep === 1 && supHero && supHero.stats.effectDurBonus >= 1 && ctx.DDCombat && typeof ctx.DDCombat.applyHoT === 'function' && typeof ctx.DDCombat.applySoT === 'function') out.ok.push('c9_rx_order_and_c9_sk1_ok');
 else out.failures.push('c9_rx_order_or_c9_sk1_failed');
 
 const sets = ctx.DD_SET_BY_ID ? Object.keys(ctx.DD_SET_BY_ID) : [];
@@ -2972,7 +2972,7 @@ try {
 try {
   // 117. H10-7: Tactical Crescendo VFX/SFX cues in dd_vfx_perf_guard.js
   const _vPlayed = [];
-  const _vCtx = { window: {}, globalThis: {}, console, Math, Date, Object, Array, String, Number, DDAudioSFX: { play(k){ _vPlayed.push(k); } } };
+  const _vCtx = { window: {}, globalThis: {}, console, Math, Date, Object, Array, String, Number, DDAudioSfx: { playSfx(k){ _vPlayed.push(k); } } };
   _vCtx.window = _vCtx; _vCtx.globalThis = _vCtx;
   vm.createContext(_vCtx);
   vm.runInContext(fs.readFileSync(path.join(_h9Root, 'chibi-dungeon/dd_rpg/dd_vfx_perf_guard.js'), 'utf8'), _vCtx);
@@ -4201,7 +4201,7 @@ try {
   _c201.DDCombatTooltip.renderForSkill('sk_ice');
   const _rx201 = _app201.find(c => c.className && c.className.includes('rx-trigger'));
   const _p201 = _c201.DDCombatTooltip.resolvePillTooltip({ getAttribute:(k)=>k==='data-enemy-uid'?'e1':(k==='data-affix-id'?'plated':''), textContent:'铁壁镀层' });
-  if (_rx201 && _rx201.textContent.includes('极温融化爆') && _p201 && _p201.desc && _p201.desc.includes('破甲')) {
+  if (_rx201 && _rx201.textContent.includes('极温融爆') && _p201 && _p201.desc && _p201.desc.includes('破甲')) {
     out.ok.push('r20_combat_tooltip_live_rx_and_affix_wiring_ok');
   } else out.failures.push('r20_combat_tooltip_live_wiring_failed');
 } catch (_e) { out.failures.push('r20_combat_tooltip_live_exc:' + _e.message); }
@@ -4274,7 +4274,7 @@ try {
   _c206.window = _c206; _c206.globalThis = _c206;
   vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_puppet_juice.js'), 'utf8'), _c206);
   _c206.DDEvents.emit('combat:reaction', { tier:'triple', isBoss:true, u:{ uid:'bad"]sel', tier:'boss' } });
-  if (_st205.postmortem && _st205.postmortem.ok && _em205.some(x=>x.e==='combat:victory') && _c206.DDPuppetJuice._lastReactionFeel && _c206.DDPuppetJuice._lastReactionFeel.hitStopMs >= 90 && _pr206['--dd-rx-shake']) {
+  if (_st205.postmortem && _st205.postmortem.ok && _em205.some(x=>x.e==='combat:victory') && _c206.DDPuppetJuice.computeReactionImpactFeel('triple', false, true).hitStopMs >= 90 && _pr206['--dd-rx-shake']) {
     out.ok.push('r20_combat_postmortem_and_puppet_reaction_feel_ok');
   } else out.failures.push('r20_combat_postmortem_puppet_failed');
 } catch (_e) { out.failures.push('r20_combat_postmortem_puppet_exc:' + _e.message); }
@@ -5043,6 +5043,14 @@ for (const reg of all7Regs) {
 const chpRegionFails = Object.entries(chpRegionRes).filter(([r, v]) => !(v.avgTtk >= 5.5 && v.afflictPct >= 20 && v.winPct >= 50));
 const chpRegionOk = chpRegionFails.length === 0;
 
+// All-7-Region Champion Elite Bilateral Gate (no regional Champion Elite <4.0R faceroll, and winPct >= 75%)
+const chpEliteRes = {};
+for (const reg of all7Regs) {
+  chpEliteRes[reg] = runBatch(stdSquad, reg, 'champion', 'elite', 20, { mode: 'hybrid', enhLv: 5, bsLv: 5, heroLv: 6 }, 8);
+}
+const chpEliteFails = Object.entries(chpEliteRes).filter(([r, v]) => !(v.avgTtk >= 4.0 && v.winPct >= 75));
+const chpEliteOk = chpEliteFails.length === 0;
+
 // Torchlight Tension Differential Gate: Pitch Black (torch=10) must inflict strictly higher affliction & damage than Radiant (torch=95)
 const torchRadiant = runBatch(stdSquad, 'celtic_mists', 'veteran', 'boss', 12, { mode: 'crafted', slotCount: 10, enhLv: 3, bsLv: 3, heroLv: 3, pinBoss: true, torch: 95 }, 10);
 const torchBlack   = runBatch(stdSquad, 'celtic_mists', 'veteran', 'boss', 12, { mode: 'crafted', slotCount: 10, enhLv: 3, bsLv: 3, heroLv: 3, pinBoss: true, torch: 10 }, 10);
@@ -5093,6 +5101,118 @@ const h18GuardOk = (h18St.stats.guardIntercepts || 0) >= 1 && h18Events.some(x =
 const ttSrc = fs.readFileSync(path.join(process.argv[1], 'chibi-dungeon', 'dd_rpg', 'dd_combat_tooltip.js'), 'utf8');
 const h18TooltipOk = ttSrc.includes('死门急救') && ttSrc.includes('心脏病发临界') && ttSrc.includes('失位破绽') && ttSrc.includes('斩杀窗口');
 const h18Ok = h18BossBroken && h18DisplacedOk && h18DdRecoveryOk && h18GuardOk && h18TooltipOk;
+
+// H19 Darkest Dungeon Tactical Reads & Stealth/Corpse Behavioral Gate
+const h19Corpse = Object.assign({}, h18St.enemies[1], { uid: 'h19_corpse', zh_name: '测试尸骸', isCorpse: true, dead: false, hp: 10, maxHp: 10, rank: 1 });
+h18St.enemies.unshift(h19Corpse);
+h18St.heroes[0].stress = 20;
+const h19ClearSk = { id: 'h19_clr', name: '清尸测试', type: 'melee', fromRanks: [1,2,3,4], targetRanks: [1,2,3,4], targetScope: 'single', acc: 200, dmgMin: 1, dmgMax: 2, effects: [{ type: 'clearCorpse' }] };
+C.executeSkill(h18St, h18St.heroes[0], h19ClearSk, 'h19_corpse');
+const h19CorpseOk = (h18St.stats.corpsesCleared || 0) >= 1 && h18St.heroes[0].stress <= 17 && h19Corpse.dead;
+const ceSrcH19 = fs.readFileSync(path.join(process.argv[1], 'chibi-dungeon', 'dd_rpg', 'dd_combat_engine.js'), 'utf8');
+const h19StealthFixOk = ceSrcH19.includes("actor.evoDoctrineId === 'assassin_shadow' && ((actor.stealth || 0) > 0");
+const h19TtReadsOk = ttSrc.includes('毒火必死') && ttSrc.includes('反击警戒') && ttSrc.includes('潜行目标') && ttSrc.includes('印记破甲');
+const h19Ok = h19CorpseOk && h19StealthFixOk && h19TtReadsOk;
+
+// H20 Darkest Dungeon Formation Recovery, Tactical Pass Brace, Triple-Rx & Boss Phase-2 Imminent Gate
+h18St.heroes[0].displacedTurns = 2;
+h18St.heroes[0].rank = 2;
+h18St.heroes[1].rank = 1;
+h18St.turnQueue = [{ uid: h18St.heroes[0].uid, side: 'hero' }, { uid: h18St.heroes[1].uid, side: 'hero' }];
+h18St.turnIdx = 0;
+C.stepNextTurn(h18St, { action: 'move', delta: -1 });
+const h20MoveOk = h18St.heroes[0].displacedTurns === 0 && (h18St.heroes[0].mods || []).some(m => m.label === '重整阵型' && m.val === 6) && (h18St.stats.formationRecoveries || 0) >= 1;
+h18St.heroes[1].stress = 30;
+C.stepNextTurn(h18St, { action: 'pass' });
+const h20PassOk = (h18St.heroes[1].mods || []).some(m => m.label === '严阵以待' && m.val === 8) && h18St.heroes[1].stress <= 27;
+const h20TtOk = ttSrc.includes('三元引爆就绪') && ttSrc.includes('Boss二阶段临界');
+const h20Ok = h20MoveOk && h20PassOk && h20TtOk;
+
+// H20 Batch-1 (HERO_SIG_REBUILD_B1) Real Multi-Turn Behavioral + Minimal Copy + Evo Divergence + VFX Gate
+const b1Ids = ['ds_whale', 'gpt_dragon', 'claude_flame', 'gemini_cat', 'grok_vamp'];
+const b1Party = buildParty(['ds_whale', 'gpt_dragon', 'claude_flame', 'gemini_cat'], { mode: 'crafted', slotCount: 6, enhLv: 2, bsLv: 2, lv: 3 });
+const b1Vamp = buildParty(['grok_vamp'], { mode: 'crafted', slotCount: 6, enhLv: 2, bsLv: 2, lv: 3 })[0];
+b1Vamp.rank = 1;
+const b1Enc = C.generateRegionEncounter({ regionId: 'northern_frost', encounterType: 'normal', monstersByRegion: ctx.DD_MONSTERS_BY_REGION, monsterById: ctx.DD_MONSTER_BY_ID, rng: C.createRng(2026) });
+const b1St = C.createCombatState({ region: (ctx.DD_REGIONS || [])[0], difficultyObj: diffById.veteran, heroesCfg: b1Party, enemyTemplates: b1Enc, torch: 30, seed: 2026 });
+const b1Whale = b1St.heroes[0], b1Dragon = b1St.heroes[1], b1Claude = b1St.heroes[2], b1Cat = b1St.heroes[3];
+// 1) ds_whale 蓄潮
+C.executeSkill(b1St, b1Whale, b1Whale.skills[2], b1Dragon.uid);
+const b1EnemyAtk = { id: 'b1_hit', name: '重击', type: 'melee', fromRanks: [1,2,3,4], targetRanks: [1,2,3,4], targetScope: 'single', acc: 200, dmgMin: 18, dmgMax: 20, effects: [] };
+C.executeSkill(b1St, b1St.enemies[0], b1EnemyAtk, b1Dragon.uid);
+const b1WhaleBanked = (b1Whale.tidePool || 0) > 0;
+C.executeSkill(b1St, b1Whale, b1Whale.skills[1], b1Whale.uid);
+const b1WhaleOk = b1WhaleBanked && b1Whale.tidePool === 0 && (b1Dragon.tempShield || 0) >= 8 && (b1Dragon.tideWaveMit || 0) >= 1;
+// 2) gpt_dragon 过热
+b1Dragon.dragonHeat = 0;
+const b1Prot0 = C.getStat(b1Dragon, 'prot', b1St);
+const b1Dmg0 = C.getStat(b1Dragon, 'dmgPct', b1St);
+b1Dragon.dragonHeat = 3;
+const b1Prot3 = C.getStat(b1Dragon, 'prot', b1St);
+const b1Dmg3 = C.getStat(b1Dragon, 'dmgPct', b1St);
+const b1HeatStatOk = b1Dmg3 > b1Dmg0 && b1Prot3 < b1Prot0;
+const b1DragTgt = b1St.enemies[0];
+b1DragTgt.stunned = false; b1DragTgt.dodge = 0; b1DragTgt.hp = Math.max(200, b1DragTgt.hp || 200);
+C.executeSkill(b1St, b1Dragon, b1Dragon.skills[2], b1DragTgt.uid);
+const b1DragonOk = b1HeatStatOk && b1Dragon.dragonHeat === 0 && b1DragTgt.stunned && (b1St.stats.dragonOverheats || 0) >= 1;
+// 3) claude_flame 圣焰
+const b1HpBefore = b1Claude.hp;
+C.executeSkill(b1St, b1Claude, b1Claude.skills[2], b1St.enemies[0].uid);
+const b1IgnitedOk = b1St.torch >= 80 && b1Claude.hp < b1HpBefore && (b1Claude.sunlitVow || 0) >= 2;
+const b1Corpse = Object.assign({}, b1St.enemies[0], { uid: 'b1_corpse', zh_name: '骸骨', isCorpse: true, dead: false, hp: 10, maxHp: 10, rank: 4 });
+b1St.enemies.push(b1Corpse);
+b1St.enemies[0].mods.push({ stat: 'dmgPct', val: 20, dur: 2, label: '狂暴' });
+C.executeSkill(b1St, b1Claude, b1Claude.skills[0], b1St.enemies[0].uid);
+const b1ClaudeOk = b1IgnitedOk && b1Corpse.dead && (b1St.stats.sunlitVowTriggers || 0) >= 2;
+// 4) gemini_cat 昼夜
+const b1CatDay0 = b1Cat.twinPhase === 'day';
+C.executeSkill(b1St, b1Cat, b1Cat.skills[1], b1St.enemies[0].uid);
+const b1CatNight1 = b1Cat.twinPhase === 'night';
+const b1E1HpBefore = b1St.enemies[1] ? b1St.enemies[1].hp : 0;
+C.executeSkill(b1St, b1Cat, b1Cat.skills[2], b1St.enemies[0].uid);
+const b1CatOk = b1CatDay0 && b1CatNight1 && b1Cat.twinPhase === 'day' && (b1St.stats.twinPhaseFlips || 0) >= 2 && (!b1St.enemies[1] || b1St.enemies[1].hp < b1E1HpBefore);
+// 5) grok_vamp 血杯
+const b1VSt = C.createCombatState({ region: (ctx.DD_REGIONS || [])[0], difficultyObj: diffById.veteran, heroesCfg: [b1Vamp], enemyTemplates: b1Enc, torch: 75, seed: 2027 });
+const b1V = b1VSt.heroes[0];
+C.executeSkill(b1VSt, b1V, b1V.skills[1], b1VSt.enemies[0].uid);
+b1VSt.enemies[0].dots.push({ type: 'bleed', dmg: 4, dur: 3 });
+C.processTurnStart(b1VSt, b1VSt.enemies[0], 0);
+C.processTurnStart(b1VSt, b1VSt.enemies[0], 0);
+const b1Charged3 = (b1V.bloodChalices || 0) === 3;
+const b1Lethal = { id: 'b1_kill', name: '致命斩', type: 'melee', fromRanks: [1,2,3,4], targetRanks: [1,2,3,4], targetScope: 'single', acc: 250, dmgMin: 999, dmgMax: 999, effects: [] };
+C.executeSkill(b1VSt, b1VSt.enemies[0], b1Lethal, b1V.uid);
+const b1VampOk = b1Charged3 && (b1VSt.stats.bloodChaliceSaves || 0) >= 1 && !b1V.deathsDoor && b1V.hp > 0 && b1V.bloodChalices === 0;
+// 6) Minimal readability caps for Batch-1 (skill name <=4, desc <=20, passive <=24, effects <=2)
+const b1HeroesObj = b1Ids.map(id => ctx.DD_HERO_BY_ID[id]);
+const b1CopyOk = b1HeroesObj.every(h => h && h.fixedPassive && h.fixedPassive.name.length <= 3 && h.fixedPassive.desc.length <= 24 && h.skills.every(s => s.name.length <= 4 && s.desc.length <= 20 && (s.effects || []).length <= 2));
+// 7) Post-Evolution Jaccard strictly lower than Base Jaccard (<=15%) for Batch-1 heroes
+const b1BaseTags = h => { const s = new Set(); for (const sk of h.skills) { for (const ef of (sk.effects || [])) if (ef && ef.type) s.add('ef:' + ef.type); } return s; };
+if (!ctx.DDSkillEvolution) { vm.runInNewContext(fs.readFileSync(path.join(process.argv[1], 'chibi-dungeon', 'dd_rpg', 'dd_skill_evolution.js'), 'utf8'), ctx); }
+const b1EvoTags = h => {
+  const s = b1BaseTags(h);
+  const st1 = ctx.DDSkillEvolution && ctx.DDSkillEvolution.getHeroStage1List ? ctx.DDSkillEvolution.getHeroStage1List(h.id) : [];
+  for (const st of st1) { if (st && st.addEff && st.addEff.type) s.add('evo:' + st.addEff.type); }
+  return s;
+};
+const _jacSet = (a, b) => { let inter = 0; for (const x of a) if (b.has(x)) inter++; const uni = a.size + b.size - inter; return uni ? (inter / uni) * 100 : 0; };
+let b1BaseMaxJac = 0, b1EvoMaxJac = 0;
+for (let i = 0; i < b1HeroesObj.length; i++) {
+  for (let j = i + 1; j < b1HeroesObj.length; j++) {
+    b1BaseMaxJac = Math.max(b1BaseMaxJac, _jacSet(b1BaseTags(b1HeroesObj[i]), b1BaseTags(b1HeroesObj[j])));
+    b1EvoMaxJac = Math.max(b1EvoMaxJac, _jacSet(b1EvoTags(b1HeroesObj[i]), b1EvoTags(b1HeroesObj[j])));
+  }
+}
+const b1EvoDivergeOk = b1BaseMaxJac <= 15 && b1EvoMaxJac < b1BaseMaxJac && b1EvoMaxJac <= 15;
+// 8) Dedicated non-blocking VFX presets (<=44px, 5 distinct shapes & colors) + HUD Badge wiring
+const vfxSrcB1 = fs.readFileSync(path.join(process.argv[1], 'chibi-dungeon', 'dd_rpg', 'dd_vfx_perf_guard.js'), 'utf8');
+const vfxCtxB1 = { window: {}, globalThis: {}, console }; vfxCtxB1.window = vfxCtxB1; vfxCtxB1.globalThis = vfxCtxB1;
+vm.runInNewContext(vfxSrcB1, vfxCtxB1);
+const vfxP = vfxCtxB1.DDVfxPerfGuard && vfxCtxB1.DDVfxPerfGuard.HERO_SIG_VFX_PRESETS;
+const b1VfxShapes = new Set(b1Ids.map(id => vfxP && vfxP[id] && vfxP[id].shape).filter(Boolean));
+const b1VfxColors = new Set(b1Ids.map(id => vfxP && vfxP[id] && vfxP[id].color).filter(Boolean));
+const b1VfxOk = b1VfxShapes.size === 5 && b1VfxColors.size === 5 && b1Ids.every(id => vfxP[id].maxSizePx <= 44 && vfxCtxB1.DDVfxPerfGuard.spawnHeroSigVfx(id, { evoStage: 1 }).ok);
+const b1BadgesOk = [b1Whale, b1Dragon, b1Claude, b1Cat, b1V].every(u => Boolean(C.getHeroSignatureBadge(u, b1St, false))) && ttSrc.includes('renderHeroSignatureBadgeHtml') && idxHtml.includes('u-sig-mech-row');
+const h20B1Ok = b1WhaleOk && b1DragonOk && b1ClaudeOk && b1CatOk && b1VampOk && b1CopyOk && b1EvoDivergeOk && b1VfxOk && b1BadgesOk;
 
 // Dim 5: Anti-Goodhart Full-Spectrum 15-Hero De-Homogenization (scope + all effects[].type + <=5/15 caps) + Gear Pyramid + 21 Implicits + Dynamic Roll Variance
 const extractTags = h => {
@@ -5169,11 +5289,321 @@ else failures.push(`cold_edge_offmeta_failed(${Object.entries(coldEdgeRes).map((
 if (chpRegionOk) checks.push('all_7_regions_chp_boss_no_faceroll_ok');
 else failures.push(`all_7_regions_chp_boss_faceroll_failed(${chpRegionFails.map(([r,v]) => `${r}=${v.winPct}%/${v.avgTtk}R/${v.afflictPct}%`).join(',')})`);
 
+if (chpEliteOk) checks.push('all_7_regions_chp_elite_no_faceroll_ok');
+else failures.push(`all_7_regions_chp_elite_faceroll_failed(${chpEliteFails.map(([r,v]) => `${r}=${v.winPct}%/${v.avgTtk}R/${v.afflictPct}%`).join(',')})`);
+
 if (torchTensionOk) checks.push('torchlight_tension_differential_ok');
 else failures.push(`torchlight_tension_failed(rad=${torchRadiant.afflictPct}%/${torchRadiant.avgDmgTaken}dmg,blk=${torchBlack.afflictPct}%/${torchBlack.avgDmgTaken}dmg)`);
 
 if (h18Ok) checks.push('h18_dd_benchmark_mechanics_ok');
 else failures.push(`h18_dd_benchmark_failed(boss=${h18BossBroken},disp=${h18DisplacedOk},dd=${h18DdRecoveryOk},guard=${h18GuardOk},tt=${h18TooltipOk})`);
+
+if (h19Ok) checks.push('h19_dd_tactical_reads_ok');
+else failures.push(`h19_dd_tactical_reads_failed(corpse=${h19CorpseOk},stealth=${h19StealthFixOk},tt=${h19TtReadsOk})`);
+
+if (h20Ok) checks.push('h20_dd_formation_and_combo_ok');
+else failures.push(`h20_dd_formation_combo_failed(move=${h20MoveOk},pass=${h20PassOk},tt=${h20TtOk})`);
+
+// SLICE_01_VERTICAL_GOLD: Center-Stage Clash (4v4 desktop+mobile) + Starter-4 Copy/NoPrefix/NoBuffSpam/Jaccard/VFX/Audio + Northern Frost Boss Frost-Theme & Counter-Expose
+const rigSrcS1 = fs.readFileSync(path.join(process.argv[1], 'chibi-dungeon', 'dd_rpg', 'dd_dd_rig_engine.js'), 'utf8');
+const rigCtxS1 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array, Set, JSON, RegExp, Boolean, isFinite };
+rigCtxS1.window = rigCtxS1; rigCtxS1.globalThis = rigCtxS1;
+vm.runInNewContext(rigSrcS1, rigCtxS1);
+const _s1Rig = rigCtxS1.DDRigEngine;
+const _s1Desk4v4 = _s1Rig && _s1Rig.computeCenterStageClashOffsets({ side: 'hero', rank: 4 }, { side: 'enemy', rank: 4 }, 1280, false);
+const _s1Desk1v1 = _s1Rig && _s1Rig.computeCenterStageClashOffsets({ side: 'hero', rank: 1 }, { side: 'enemy', rank: 1 }, 1280, false);
+const _s1Mob4v4  = _s1Rig && _s1Rig.computeCenterStageClashOffsets({ side: 'hero', rank: 4 }, { side: 'enemy', rank: 4 }, 390, true);
+const _s1NoLegacyFixed = !rigSrcS1.includes('translate3d(66px') && !rigSrcS1.includes('translate3d(78px');
+const _s1ClashOk = Boolean(_s1Desk4v4 && _s1Desk1v1 && _s1Mob4v4) && _s1NoLegacyFixed
+  && _s1Desk4v4.attackerTx > 250 && _s1Desk4v4.targetTx < -250 && !_s1Desk4v4.clipped
+  && Math.abs(_s1Desk4v4.attackerFinalX - 640) <= 130 && Math.abs(_s1Desk4v4.targetFinalX - 640) <= 130
+  && Math.abs(_s1Desk4v4.attackerTx) > Math.abs(_s1Desk1v1.attackerTx)
+  && _s1Mob4v4.attackerTx > 60 && _s1Mob4v4.targetTx < -60 && !_s1Mob4v4.clipped
+  && _s1Mob4v4.attackerFinalX >= _s1Mob4v4.safeMargin && _s1Mob4v4.targetFinalX <= (390 - _s1Mob4v4.safeMargin);
+
+const _s1Ids = ['ds_whale', 'gpt_dragon', 'claude_flame', 'gemini_cat'];
+const _s1Heroes = _s1Ids.map(id => ctx.DD_HERO_BY_ID[id]);
+const _s1NoPrefix = _s1Heroes.every(h => (h.skills || []).every(s => !String(s.name || '').includes('【') && s.name.length <= 4));
+const _s1WhaleNoBuffSpam = !(ctx.DD_HERO_BY_ID.ds_whale.skills || []).some(s => (s.effects || []).some(e => e && e.type === 'buff'));
+const _s1CatClean = !(ctx.DD_HERO_BY_ID.gemini_cat.skills || []).some(s => (s.effects || []).some(e => e && ['stealGold','bleed','shock'].includes(e.type)));
+const _s1CopyOk = _s1NoPrefix && _s1WhaleNoBuffSpam && _s1CatClean && _s1Heroes.every(h => h && h.fixedPassive && h.fixedPassive.name.length === 2 && h.fixedPassive.desc.length <= 22 && (h.skills || []).every(s => s.desc.length <= 18 && (s.effects || []).length <= 2));
+let _s1BaseFullMax = 0, _s1BaseEffMax = 0, _s1EvoMax = 0;
+const _s1FullTags = h => {
+  const s = new Set();
+  for (const sk of (h.skills || [])) {
+    s.add('sc:' + (sk.targetScope || 'single'));
+    for (const ef of (sk.effects || [])) if (ef && ef.type) s.add('ef:' + ef.type);
+  }
+  return s;
+};
+for (let i = 0; i < _s1Heroes.length; i++) {
+  for (let j = i + 1; j < _s1Heroes.length; j++) {
+    _s1BaseFullMax = Math.max(_s1BaseFullMax, _jacSet(_s1FullTags(_s1Heroes[i]), _s1FullTags(_s1Heroes[j])));
+    _s1BaseEffMax = Math.max(_s1BaseEffMax, _jacSet(b1BaseTags(_s1Heroes[i]), b1BaseTags(_s1Heroes[j])));
+    _s1EvoMax = Math.max(_s1EvoMax, _jacSet(b1EvoTags(_s1Heroes[i]), b1EvoTags(_s1Heroes[j])));
+  }
+}
+const _s1JacOk = _s1BaseFullMax <= 22 && _s1BaseEffMax <= 15 && _s1EvoMax < _s1BaseEffMax && _s1EvoMax <= 15;
+
+const audSrcS1 = fs.readFileSync(path.join(process.argv[1], 'chibi-dungeon', 'dd_rpg', 'dd_audio_sfx.js'), 'utf8');
+const audCtxS1 = { window: {}, globalThis: {}, console, Math, Date, Number, String, Object, Array, Set, JSON, RegExp, Boolean, isFinite };
+audCtxS1.window = audCtxS1; audCtxS1.globalThis = audCtxS1;
+vm.runInNewContext(audSrcS1, audCtxS1);
+const _s1AudCues = new Set(_s1Ids.map(id => audCtxS1.DDAudioSfx && audCtxS1.DDAudioSfx.selectHeroSignatureAudioCue(id, 'trigger').cueKey).filter(Boolean));
+const _s1AudOk = _s1AudCues.size === 4 && audSrcS1.includes('combat:sig_mechanic');
+
+// Northern Frost core 5 bosses: zero bleed misplacement, zero 灭世降临 copy-paste, 5/5 distinct signatures
+const _nf5 = ['nor_b01','nor_b02','nor_b03','nor_b04','nor_b05'].map(id => ctx.DD_MONSTER_BY_ID[id]);
+const _nf5Sigs = new Set(_nf5.map(b => (b.skills || []).map(s => (s.effects || []).map(e => e.type).join('+')).join('|')));
+const _nfNoBleed = _nf5.every(b => !(b.skills || []).some(s => (s.effects || []).some(e => e && e.type === 'bleed')));
+const _nfNoClone = _nf5.every(b => !(b.skills || []).some(s => String(s.name || '').includes('灭世降临'))) && _nf5Sigs.size === 5;
+const _nfFrostOk = _nf5.every(b => (b.skills || []).some(s => (s.effects || []).some(e => e && e.type === 'freeze'))) && _nfNoBleed && _nfNoClone;
+
+// Northern Frost Boss telegraph -> stun/displacement counter -> vulnerable + armor break + stress heal
+const _nfBossTpl = ctx.DD_MONSTER_BY_ID.nor_b01;
+const _nfParty = buildParty(_s1Ids, { mode: 'crafted', slotCount: 8, enhLv: 3, bsLv: 3, lv: 5 });
+const _nfSt = C.createCombatState({ region: (ctx.DD_REGIONS || []).find(r => r.id === 'northern_frost'), difficultyObj: diffById.champion, heroesCfg: _nfParty, enemyTemplates: [_nfBossTpl], torch: 70, seed: 3030 });
+const _nfBoss = _nfSt.enemies[0];
+_nfSt.heroes.forEach(h => { h.stress = 40; h.acc = 220; });
+_nfBoss.dodge = 0; _nfBoss.res.stun = 0;
+const _probeSk = { id: 's1_probe', name: '破冰试探', type: 'melee', fromRanks: [1,2,3,4], targetRanks: [1,2,3,4], targetScope: 'single', acc: 250, dmgMin: Math.round(_nfBoss.maxHp * 0.30), dmgMax: Math.round(_nfBoss.maxHp * 0.30), effects: [{ type: 'armorPierce' }] };
+C.executeSkill(_nfSt, _nfSt.heroes[0], _probeSk, _nfBoss.uid);
+const _nfTgArmed = Boolean(_nfBoss.bossTelegraph) && (_nfBoss.mods || []).some(m => m.label === '蓄力神甲');
+_nfSt.heroes[1].dragonHeat = 3;
+C.executeSkill(_nfSt, _nfSt.heroes[1], _nfSt.heroes[1].skills[2], _nfBoss.uid);
+const _nfBroken = _nfBoss.bossTelegraph === null && !(_nfBoss.mods || []).some(m => m.label === '蓄力神甲')
+  && (_nfBoss.mods || []).some(m => m.label === '反制破甲') && (_nfBoss.vulnerable || 0) >= 2
+  && _nfSt.heroes[0].stress <= 34 && ttSrc.includes('蓄力预警:');
+// Northern Frost region.gimmick (frostbite) behavioral check: low-torch SPD penalty + round-start chill trigger + tooltip notice
+const _nfRegObj = (ctx.DD_REGIONS || []).find(r => r.id === 'northern_frost');
+const _nfLowSt = C.createCombatState({ region: _nfRegObj, difficultyObj: diffById.apprentice, heroesCfg: buildParty(_s1Ids, { mode: 'crafted', slotCount: 4, enhLv: 1, bsLv: 1, lv: 2 }), enemyTemplates: [_nfBossTpl], torch: 40, seed: 4040 });
+const _nfHiSt  = C.createCombatState({ region: _nfRegObj, difficultyObj: diffById.apprentice, heroesCfg: buildParty(_s1Ids, { mode: 'crafted', slotCount: 4, enhLv: 1, bsLv: 1, lv: 2 }), enemyTemplates: [_nfBossTpl], torch: 80, seed: 4040 });
+const _nfSpdDelta = C.getStat(_nfHiSt.heroes[3], 'spd', _nfHiSt) - C.getStat(_nfLowSt.heroes[3], 'spd', _nfLowSt);
+for (let _ri = 0; _ri < 6 && !(_nfLowSt.stats && _nfLowSt.stats.regionGimmickTriggers > 0); _ri++) {
+  C.stepNextTurn(_nfLowSt, { action: 'pass' });
+  while (_nfLowSt.turnQueue && _nfLowSt.turnQueue.length > 0 && !(_nfLowSt.stats && _nfLowSt.stats.regionGimmickTriggers > 0) && !_nfLowSt.result) {
+    C.stepNextTurn(_nfLowSt, { action: 'pass' });
+  }
+}
+const _nfGimmickOk = Boolean(_nfRegObj && _nfRegObj.gimmick && _nfRegObj.gimmick.id === 'frostbite')
+  && _nfSpdDelta === 2 && (_nfLowSt.stats && (_nfLowSt.stats.regionGimmickTriggers || 0) >= 1)
+  && ttSrc.includes('极寒霜蚀:');
+const _s1SpecExists = fs.existsSync(path.join(process.argv[1], 'chibi-dungeon', 'qa_baseline', 'SLICE_01_SPEC.md'));
+const slice01Ok = _s1ClashOk && _s1CopyOk && _s1JacOk && b1VfxOk && _s1AudOk && _nfFrostOk && _nfTgArmed && _nfBroken && _nfGimmickOk && _s1SpecExists;
+// R25 Red-Team Behavioral Gate (RT-R25-01):
+// 1) All 128 (4 viewports x 2 sides x 16 rank pairs) clash offsets must strictly lunge forward (hero>0, enemy<0), pull target inward (enemy<=0, hero>=0), and never clip
+// 2) All hero/enemy attack action classes (incl. flurry/execute/throw/retreat/detonate/boss-ult) must bind to center-stage clash keyframes
+// 3) Multi-target AoE clashes must compute dynamic --dd-clash-tgt-tx for EVERY .clash-target element, not only the first target
+let _r25ClashFail = null;
+for (const _vw of [1280, 768, 390, 360]) {
+  for (const _side of ['hero', 'enemy']) {
+    const _opp = _side === 'hero' ? 'enemy' : 'hero';
+    for (let _ar = 1; _ar <= 4; _ar++) {
+      for (let _tr = 1; _tr <= 4; _tr++) {
+        const _g = _s1Rig && _s1Rig.computeCenterStageClashOffsets({ side: _side, rank: _ar }, { side: _opp, rank: _tr }, _vw, _vw <= 640);
+        const _attFwd = _side === 'hero' ? (_g && _g.attackerTx > 0) : (_g && _g.attackerTx < 0);
+        const _tgtIn  = _opp  === 'enemy' ? (_g && _g.targetTx <= 0) : (_g && _g.targetTx >= 0);
+        if (!_g || !_attFwd || !_tgtIn || _g.clipped) {
+          _r25ClashFail = `vw=${_vw},${_side}R${_ar}->${_opp}R${_tr}:att=${_g&&_g.attackerTx},tgt=${_g&&_g.targetTx},clip=${_g&&_g.clipped}`;
+          break;
+        }
+      }
+      if (_r25ClashFail) break;
+    }
+    if (_r25ClashFail) break;
+  }
+  if (_r25ClashFail) break;
+}
+const _r25ActClsOk = ['.act-flurry-hero', '.act-execute-hero', '.act-throw-hero', '.act-retreat-hero', '.act-detonate-hero', '.act-boss-ult-enemy'].every(c => rigSrcS1.includes(c));
+const _r25AoeAllTargetsOk = rigSrcS1.includes("querySelectorAll('#stageFloor .dd-unit.clash-target')");
+const _r25Ok = !_r25ClashFail && _r25ActClsOk && _r25AoeAllTargetsOk;
+if (_r25Ok) checks.push('r25_center_stage_clash_all128_and_aoe_ok');
+else failures.push(`r25_center_stage_clash_failed(geo=${_r25ClashFail||'ok'},actCls=${_r25ActClsOk},aoeAll=${_r25AoeAllTargetsOk})`);
+
+// SLICE_02 Behavioral Gates:
+// 1) Legendary (70) vs Mythic (70) 0-overlap implicit split + <=20ch copy + live combat hook
+const _s2Leg = (eq.DD_EQUIPMENT || []).filter(e => e.rarity === 'legendary');
+const _s2Myt = (eq.DD_EQUIPMENT || []).filter(e => e.rarity === 'mythic');
+const _s2LegSet = new Set(_s2Leg.map(e => e.implicitId).filter(Boolean));
+const _s2MytSet = new Set(_s2Myt.map(e => e.implicitId).filter(Boolean));
+const _s2Overlap = [..._s2LegSet].filter(id => _s2MytSet.has(id)).length;
+const _s2AllImps = [...Object.values(eq.DD_IMPLICIT_BY_ID || {}), ...Object.values(eq.DD_MYTHIC_IMPLICIT_BY_ID || {})];
+const _s2ImpCopyOk = _s2AllImps.length === 42 && _s2AllImps.every(im => im && typeof im.desc === 'string' && im.desc.length > 0 && im.desc.length <= 20);
+const _s2MytTestParty = buildParty(['ds_whale','gpt_dragon','claude_flame','gemini_cat'], { mode: 'crafted', slotCount: 4, enhLv: 1, bsLv: 1, lv: 3 });
+_s2MytTestParty[1].equipment = { weapon_l: _s2Myt.find(e => e.region === 'northern_frost' && e.slot === 'weapon_l'), acc_l: _s2Myt.find(e => e.region === 'rlyeh_abyss' && e.slot === 'acc_l') };
+const _s2MytSt = C.createCombatState({ region: (ctx.DD_REGIONS || [])[0], difficultyObj: diffById.apprentice, heroesCfg: _s2MytTestParty, enemyTemplates: [ctx.DD_MONSTER_BY_ID.nor_b01], torch: 75, seed: 5050 });
+_s2MytSt.enemies[0].elements = { freeze: 2 };
+_s2MytSt.enemies[0].elemOrder = ['freeze'];
+_s2MytSt.enemies[0].dodge = 0;
+_s2MytSt.heroes[1].acc = 250;
+const _s2MytSk = { id: 's2_myt_probe', name: '探锋', type: 'melee', fromRanks: [1,2,3,4], targetRanks: [1,2,3,4], targetScope: 'single', acc: 250, dmgMin: 12, dmgMax: 14, effects: [] };
+C.executeSkill(_s2MytSt, _s2MytSt.heroes[1], _s2MytSk, _s2MytSt.enemies[0].uid);
+const _s2MytHookOk = (_s2MytSt.stats && (_s2MytSt.stats.mythicImplicitTriggers || 0) >= 1);
+const _s2MytOk = _s2Leg.length === 70 && _s2Myt.length === 70 && _s2LegSet.size === 21 && _s2MytSet.size === 21 && _s2Overlap === 0 && _s2ImpCopyOk && _s2MytHookOk;
+if (_s2MytOk) checks.push('s2_mythic_implicit_split_0_overlap_ok');
+else failures.push(`s2_mythic_split_failed(leg=${_s2Leg.length}/${_s2LegSet.size},myt=${_s2Myt.length}/${_s2MytSet.size},ov=${_s2Overlap},copy=${_s2ImpCopyOk},hook=${_s2MytHookOk})`);
+
+// 2) 48 Elemental Reactions simplified (name<=4ch, desc<=16ch, 6 tactical archetypes) + live combat tactical trigger
+const _s2Rxs = ctx.DD_REACTIONS || [];
+const _s2RxNames = new Set(_s2Rxs.map(r => r && r.name).filter(Boolean));
+const _s2RxTacs = new Set(_s2Rxs.map(r => r && r.tactical).filter(Boolean));
+const _s2RxCopyOk = _s2Rxs.length === 48 && _s2RxNames.size === 48
+  && _s2Rxs.every(r => r && r.name.length <= 4 && typeof r.desc === 'string' && r.desc.length <= 16)
+  && ['shieldBreak','purgeBuff','forcedSwap','partyStressHeal','executeLowHp','spdSlow'].every(t => _s2RxTacs.has(t));
+const _s2RxSt = C.createCombatState({ region: (ctx.DD_REGIONS || [])[0], difficultyObj: diffById.apprentice, heroesCfg: buildParty(['ds_whale','gpt_dragon','claude_flame','gemini_cat'], { mode: 'crafted', slotCount: 4, enhLv: 1, bsLv: 1, lv: 3 }), enemyTemplates: [ctx.DD_MONSTER_BY_ID.nor_b01], torch: 75, seed: 5051 });
+_s2RxSt.enemies[0].elements = { burn: 2 };
+_s2RxSt.enemies[0].elemOrder = ['burn'];
+_s2RxSt.enemies[0].dodge = 0;
+_s2RxSt.enemies[0].shield = 20;
+_s2RxSt.heroes[1].acc = 250;
+C.applyElementAndCheckReaction(_s2RxSt, _s2RxSt.heroes[1], _s2RxSt.enemies[0], 'shock', 0);
+const _s2RxHookOk = (_s2RxSt.stats && (_s2RxSt.stats.rxTacticalTriggers || 0) >= 1) && _s2RxSt.enemies[0].shield < 20;
+if (_s2RxCopyOk && _s2RxHookOk) checks.push('s2_rx_48_tactical_split_ok');
+else failures.push(`s2_rx_48_failed(copy=${_s2RxCopyOk},tacs=${_s2RxTacs.size},hook=${_s2RxHookOk},sh=${_s2RxSt.enemies[0].shield})`);
+
+// 3) Zombie data audit: DD_HERO_PATHS, DD_AFFILIATIONS, DD_VIRTUES_EXP all live-wired into combat main loop
+const _s2SysBaseParty = buildParty(['gpt_dragon','claude_flame','ds_whale','gemini_cat'], { mode: 'crafted', slotCount: 4, enhLv: 1, bsLv: 1, lv: 3 });
+const _s2SysPathParty = buildParty(['gpt_dragon','claude_flame','ds_whale','gemini_cat'], { mode: 'crafted', slotCount: 4, enhLv: 1, bsLv: 1, lv: 3 });
+_s2SysPathParty[0].heroPath = 'vanguard';
+const _s2SysSt0 = C.createCombatState({ region: (ctx.DD_REGIONS || [])[0], difficultyObj: diffById.apprentice, heroesCfg: _s2SysBaseParty, enemyTemplates: [ctx.DD_MONSTER_BY_ID.nor_b01], torch: 75, seed: 5052 });
+const _s2SysSt1 = C.createCombatState({ region: (ctx.DD_REGIONS || [])[0], difficultyObj: diffById.apprentice, heroesCfg: _s2SysPathParty, enemyTemplates: [ctx.DD_MONSTER_BY_ID.nor_b01], torch: 75, seed: 5052 });
+const _s2PathOk = (_s2SysSt1.heroes[0].dmgPct > _s2SysSt0.heroes[0].dmgPct) && (_s2SysSt1.heroes[0].critMod > _s2SysSt0.heroes[0].critMod);
+const _s2AffOk = Boolean(_s2SysSt0.affiliationAura && _s2SysSt0.affiliationAura.active && _s2SysSt0.affiliationAura.active.some(a => a.id === 'order')) && (_s2SysSt0.heroes[0].stressResist >= 10);
+const _s2ResHero = _s2SysSt0.heroes[0];
+_s2ResHero.stress = 95; _s2ResHero.resolveState = null;
+C.applyStress(_s2SysSt0, _s2ResHero, 20, 'probe');
+const _s2VirtuePool = [...(ctx.DDSystems.DD_VIRTUES_EXP || []), ...(ctx.DDSystems.DD_AFFLICTIONS_EXP || [])].map(x => x.id);
+const _s2ResolveOk = Boolean(_s2ResHero.resolveState && _s2VirtuePool.includes(_s2ResHero.resolveState.id));
+if (_s2PathOk && _s2AffOk && _s2ResolveOk) checks.push('s2_systems_tables_live_wired_ok');
+else failures.push(`s2_systems_tables_failed(path=${_s2PathOk},aff=${_s2AffOk},resolve=${_s2ResolveOk})`);
+
+// R27 Menxia-Sheng P0 Gate: Behavioral verification of all 5 P0 critical fixes
+const _p0Idx = fs.readFileSync(path.join(root, 'chibi-dungeon', 'index.html'), 'utf8');
+const _p0Scripts = [];
+const _p0Re = /<script\s+[^>]*src=["']dd_rpg\/(dd_[a-z0-9_]+\.js)(?:\?[^"']*)?["'][^>]*>/gi;
+let _p0M;
+while ((_p0M = _p0Re.exec(_p0Idx)) !== null) { if (!_p0Scripts.includes(_p0M[1])) _p0Scripts.push(_p0M[1]); }
+const _p0BusFirst = _p0Scripts[0] === 'dd_event_bus.js';
+const _p0SgSrc = fs.readFileSync(path.join(root, 'chibi-dungeon/dd_rpg/dd_save_guard.js'), 'utf8');
+const _p0SysSrc = fs.readFileSync(path.join(root, 'chibi-dungeon/dd_rpg/dd_dd_systems.js'), 'utf8');
+const _p0RigSrc = fs.readFileSync(path.join(root, 'chibi-dungeon/dd_rpg/dd_dd_rig_engine.js'), 'utf8');
+const _p0VfxSrc = fs.readFileSync(path.join(root, 'chibi-dungeon/dd_rpg/dd_vfx_perf_guard.js'), 'utf8');
+const _p0PjSrc = fs.readFileSync(path.join(root, 'chibi-dungeon/dd_rpg/dd_puppet_juice.js'), 'utf8');
+const _p0CeSrc = fs.readFileSync(path.join(root, 'chibi-dungeon/dd_rpg/dd_combat_engine.js'), 'utf8');
+const _p0CiSrc = fs.readFileSync(path.join(root, 'tools/chibi_ci_playwright.py'), 'utf8');
+const _p01Ok = _p0BusFirst && _p0SgSrc.includes('diag.healthy') && !_p0SgSrc.includes('diag.ok') && !_p0SgSrc.includes("closest('[data-save-export]") && _p0SysSrc.includes('auraRes.active') && !_p0SysSrc.includes('auraRes.activeAuras') && !_p0SysSrc.includes('global.DDState');
+const _p02Ok = _p0RigSrc.includes('rig_parts') && !_p0RigSrc.includes('assets\\/dd_rig\\/') && _p0VfxSrc.includes('DDAudioSfx.playSfx') && _p0VfxSrc.includes("'--co-x'") && _p0PjSrc.includes('vig-virtue') && !_p0PjSrc.includes('ddCritFlashScale{0%{transform:scale');
+const _p03Ok = !_p0RigSrc.includes('translateX(14px)') && _p0VfxSrc.includes('@media (max-width:420px)') && _p0VfxSrc.includes('@media (max-height:450px)') && _p0Idx.includes('dd-util-flee');
+// Live behavioral checks for P0-4: rx2_void_shock, imp_mh_armor dmgMod, qwn_5 blocked at 0 summons, ds_whale nerfed, champion/veteran <= 2.65
+const _p0QwnSt = C.createCombatState({ region: (ctx.DD_REGIONS || [])[0], difficultyObj: diffById.apprentice, heroesCfg: buildParty(['qwen_summon','ds_whale','gpt_dragon','claude_flame'], { mode: 'crafted', slotCount: 4, enhLv: 1, bsLv: 1, lv: 3 }), enemyTemplates: [ctx.DD_MONSTER_BY_ID.nor_b01], torch: 75, seed: 7027 });
+const _p0Qwn = _p0QwnSt.heroes[0];
+_p0Qwn.summons = [];
+const _p0Qwn5 = _p0Qwn.skills.find(s => s && (s.effects || []).some(e => e && e.type === 'detonateSummons'));
+const _p0QwnRes = _p0Qwn5 ? C.executeSkill(_p0QwnSt, _p0Qwn, _p0Qwn5, _p0QwnSt.enemies[0].uid) : { ok: true };
+const _p0Ds1 = (ctx.DD_HERO_BY_ID && ctx.DD_HERO_BY_ID.ds_whale && ctx.DD_HERO_BY_ID.ds_whale.skills[0]) || { dmgMax: 99 };
+const _p0CliffRatio = Number(((diffById.champion.dmgMul || 1) / Math.max(0.1, diffById.veteran.dmgMul || 1)).toFixed(2));
+const _p04Ok = _p0CeSrc.includes("'rx2_void_shock'") && !_p0CeSrc.includes("'rx2_shock_void'") && !_p0CeSrc.includes('dmgMul: 0.75') && _p0CeSrc.includes('dmgMod: 0.75') && (_p0QwnRes && _p0QwnRes.ok === false && _p0QwnRes.reason === 'no_summons') && _p0Ds1.dmgMax <= 34 && _p0CliffRatio <= 2.65;
+const _p0DdFiles = fs.readdirSync(path.join(root, 'chibi-dungeon/dd_rpg')).filter(f => f.startsWith('dd_') && f.endsWith('.js'));
+const _p0FakeSinks = [];
+for (const _df of _p0DdFiles) {
+  const _ds = fs.readFileSync(path.join(root, 'chibi-dungeon/dd_rpg', _df), 'utf8');
+  const _ms = _ds.match(/\._last[A-Za-z0-9_]*\s*=/g) || [];
+  for (const _hit of _ms) { if (!_hit.includes('_lastGuardIntercept')) _p0FakeSinks.push(_df + ':' + _hit.trim()); }
+}
+const _p05Ok = _p0CiSrc.includes('run_c1_4module_qa_report_only(browser, url, ARTIFACTS_DIR, report_only=False)') && _p0FakeSinks.length === 0;
+if (_p01Ok && _p02Ok && _p03Ok && _p04Ok && _p05Ok) checks.push('p0_menxia_5_fixes_verified_ok');
+else failures.push(`p0_menxia_failed(p1=${_p01Ok},p2=${_p02Ok},p3=${_p03Ok},p4=${_p04Ok},p5=${_p05Ok},cliff=${_p0CliffRatio},ds1=${_p0Ds1.dmgMax},sinks=${_p0FakeSinks.join(',')})`);
+
+// R28 Red-Team Gate (RT-R28-01): spawnHeroSigVfx unwraps resolveVisibleVfxHost().host without TypeError when pedestal is absent
+let _r28Appended = 0;
+const _r28Body = { appendChild(el) { _r28Appended++; return el; } };
+const _r28Ctx = {
+  console, Math, Date, Object, Array, String, Number, setTimeout: () => 0, clearTimeout: () => {},
+  document: {
+    readyState: 'complete', addEventListener() {},
+    getElementById: () => null, querySelector: () => null, querySelectorAll: () => [],
+    createElement: () => ({ style: {}, classList: { add() {}, remove() {} }, setAttribute() {}, parentNode: null }),
+    head: { appendChild() {} }, body: _r28Body
+  }
+};
+_r28Ctx.window = _r28Ctx; _r28Ctx.globalThis = _r28Ctx;
+vm.runInNewContext(fs.readFileSync(path.join(root, 'chibi-dungeon/dd_rpg/dd_vfx_perf_guard.js'), 'utf8'), _r28Ctx);
+const _r28Res = _r28Ctx.DDVfxPerfGuard.spawnHeroSigVfx('ds_whale', { unitUid: 'missing_pedestal_uid', evoStage: 1 });
+if (_r28Res && _r28Res.ok && _r28Appended === 1) checks.push('r28_sig_vfx_fallback_host_unwrap_ok');
+else failures.push(`r28_sig_vfx_fallback_failed(ok=${_r28Res && _r28Res.ok},appended=${_r28Appended})`);
+
+// R29 S0 Gate (RT-R29-01 + RT-R29-02): real rig_parts key-pose render + landscape 9-col HUD & portrait bossBar clearance
+const _r29RigCtx = {
+  console, Math, Date, Object, Array, String, Number, RegExp, setTimeout: () => 0, clearTimeout: () => {},
+  document: {
+    readyState: 'complete', addEventListener() {},
+    getElementById: () => null, querySelector: () => null, querySelectorAll: () => [],
+    createElement: (tag) => ({ tagName: tag, className: '', alt: '', src: '', style: {}, complete: false, naturalWidth: 0, setAttribute() {}, remove() {} }),
+    head: { appendChild() {} }, body: { appendChild() {} }
+  }
+};
+_r29RigCtx.window = _r29RigCtx; _r29RigCtx.globalThis = _r29RigCtx;
+vm.runInNewContext(fs.readFileSync(path.join(root, 'chibi-dungeon/dd_rpg/dd_dd_rig_engine.js'), 'utf8'), _r29RigCtx);
+const _r29Eng = _r29RigCtx.DDRigEngine;
+const _r29MockWrap = { _children: [], querySelector: () => null, querySelectorAll: () => [], appendChild(el) { this._children.push(el); return el; } };
+const _r29MockUnit = { querySelector: (sel) => sel === '.unit-sprite-wrap' ? _r29MockWrap : null, querySelectorAll: () => [] };
+const _r29Poses = [
+  _r29Eng.RIG_ASSETS.pose_gpt_dragon_attack,
+  _r29Eng.RIG_ASSETS.pose_boss_rlyeh_abyss,
+  _r29Eng.RIG_ASSETS.pose_hero_dodge_evade,
+  _r29Eng.RIG_ASSETS.pose_hero_virtue_rally,
+  _r29Eng.RIG_ASSETS.pose_hero_deaths_door_kneel
+];
+const _r29AllRendered = _r29Poses.every(u => { const ov = _r29Eng.spawnKeyPoseOverlay(_r29MockUnit, u); return !!(ov && ov.src === u); });
+const _r29BadRejected = _r29Eng.spawnKeyPoseOverlay(_r29MockUnit, '../assets/dd_rig/fake.webp') === null;
+const _r29MobileCssOk = _p0Idx.includes('repeat(5, minmax(0, 1fr)) 44px 44px 44px 52px') && _p0Idx.includes('#bossHpBarWrap { top: 92px !important;') && !_p0RigSrc.includes('translateX(14px)');
+if (_r29AllRendered && _r29BadRejected && _r29MobileCssOk) checks.push('s0_rig_parts_and_mobile_viewport_ok');
+else failures.push(`s0_r29_failed(rendered=${_r29AllRendered},badRej=${_r29BadRejected},mobCss=${_r29MobileCssOk})`);
+
+// R26 Red-Team Gate: Mythic tooltip & combat HUD visibility + real forcedSwap/purgeBuff/spdSlow behavior
+const _r26TtCtx = {
+  window: {}, globalThis: {}, console, Math, Date, Number, String, Object, Array, Set, JSON, RegExp, Boolean, Error, isFinite,
+  DD_IMPLICIT_BY_ID: eq.DD_IMPLICIT_BY_ID,
+  DD_MYTHIC_IMPLICIT_BY_ID: eq.DD_MYTHIC_IMPLICIT_BY_ID,
+  DD_EQUIP_BY_ID: eq.DD_EQUIP_BY_ID,
+  lookupImplicitDef: eq.lookupImplicitDef,
+  document: {
+    readyState: 'complete',
+    documentElement: { setAttribute(){}, style:{ setProperty(){} } },
+    head: { appendChild(){} }, body: { appendChild(){} },
+    getElementById(){ return null; }, querySelector(){ return null; }, querySelectorAll(){ return []; },
+    createElement(){ return { id:'', className:'', innerHTML:'', dataset:{}, style:{}, classList:{ add(){}, remove(){}, contains(){ return false; }, toggle(){ return false; } }, setAttribute(){}, getAttribute(){}, appendChild(){}, querySelectorAll(){ return []; } }; },
+    addEventListener(){}
+  },
+  localStorage: { getItem(){ return null; }, setItem(){} },
+  setInterval: () => 1, clearInterval: () => {}, setTimeout: () => 0, clearTimeout: () => {}, addEventListener: () => {}
+};
+_r26TtCtx.window = _r26TtCtx; _r26TtCtx.globalThis = _r26TtCtx;
+vm.runInNewContext(fs.readFileSync(path.join(process.argv[1], 'chibi-dungeon/dd_rpg/dd_combat_tooltip.js'), 'utf8'), _r26TtCtx);
+const _r26MytItem = _s2Myt[0];
+const _r26Tt = _r26TtCtx.DDCombatTooltip.resolveBossImplicitTooltip(_r26MytItem, false);
+const _r26Hud = _r26TtCtx.DDCombatTooltip.formatUnitActiveImplicitsSummary({ equipment: { weapon_l: _r26MytItem }, eqBonus: { implicits: [_r26MytItem.implicitId] } }, false);
+const _r26MytUiOk = Boolean(_r26Tt && _r26Tt.id === _r26MytItem.implicitId && _r26Hud && _r26Hud.count === 1 && _r26Hud.ids.includes(_r26MytItem.implicitId));
+const _r26SwapSt = C.createCombatState({ region: (ctx.DD_REGIONS || [])[0], difficultyObj: diffById.apprentice, heroesCfg: buildParty(['ds_whale','gpt_dragon','claude_flame','gemini_cat'], { mode: 'crafted', slotCount: 4, enhLv: 1, bsLv: 1, lv: 3 }), enemyTemplates: [ctx.DD_MONSTER_BY_ID.nor_01, ctx.DD_MONSTER_BY_ID.nor_02], torch: 75, seed: 6061 });
+const _r26Tgt = _r26SwapSt.enemies[0];
+_r26Tgt.maxHp = 200; _r26Tgt.hp = 200;
+const _r26RankBefore = _r26Tgt.rank;
+_r26Tgt.elements = { sunder: 2 }; _r26Tgt.elemOrder = ['sunder'];
+C.applyElementAndCheckReaction(_r26SwapSt, _r26SwapSt.heroes[1], _r26Tgt, 'void', 0);
+const _r26SwapOk = (_r26Tgt.rank !== _r26RankBefore);
+const _r26PurgeSt = C.createCombatState({ region: (ctx.DD_REGIONS || [])[0], difficultyObj: diffById.apprentice, heroesCfg: buildParty(['ds_whale','gpt_dragon','claude_flame','gemini_cat'], { mode: 'crafted', slotCount: 4, enhLv: 1, bsLv: 1, lv: 3 }), enemyTemplates: [ctx.DD_MONSTER_BY_ID.nor_01], torch: 75, seed: 6062 });
+_r26PurgeSt.enemies[0].mods = [{ stat: 'dmgPct', val: 20, dur: 2, label: '强化' }];
+_r26PurgeSt.enemies[0].elements = { poison: 2 }; _r26PurgeSt.enemies[0].elemOrder = ['poison'];
+C.applyElementAndCheckReaction(_r26PurgeSt, _r26PurgeSt.heroes[1], _r26PurgeSt.enemies[0], 'curse', 0);
+const _r26PurgeOk = _r26PurgeSt.enemies[0].mods.length === 0;
+if (_r26MytUiOk && _r26SwapOk && _r26PurgeOk) checks.push('r26_mythic_tooltip_hud_and_forcedswap_ok');
+else failures.push(`r26_mythic_ui_swap_failed(mytUi=${_r26MytUiOk},swap=${_r26SwapOk},purge=${_r26PurgeOk})`);
+
+if (slice01Ok) checks.push('slice_01_vertical_gold_ok');
+else failures.push(`slice_01_failed(clash=${_s1ClashOk}[d4=${_s1Desk4v4&&_s1Desk4v4.attackerTx},m4=${_s1Mob4v4&&_s1Mob4v4.attackerTx}],copy=${_s1CopyOk},jac=${_s1JacOk}[f=${_s1BaseFullMax.toFixed(1)},e=${_s1BaseEffMax.toFixed(1)}->${_s1EvoMax.toFixed(1)}],vfx=${b1VfxOk},aud=${_s1AudOk},nfFrost=${_nfFrostOk},nfTg=${_nfTgArmed},nfBrk=${_nfBroken},nfGim=${_nfGimmickOk}(dSpd=${_nfSpdDelta},tr=${_nfLowSt.stats&&_nfLowSt.stats.regionGimmickTriggers||0}),spec=${_s1SpecExists})`);
+
+if (h20B1Ok) checks.push('h20_b1_5heroes_signature_mechanics_ok');
+else failures.push(`h20_b1_sig_failed(whale=${b1WhaleOk},dragon=${b1DragonOk}(st=${b1HeatStatOk}[d:${b1Dmg0}->${b1Dmg3},p:${b1Prot0}->${b1Prot3}],h=${b1Dragon.dragonHeat},stun=${b1DragTgt.stunned},ov=${b1St.stats.dragonOverheats||0}),claude=${b1ClaudeOk},cat=${b1CatOk},vamp=${b1VampOk},copy=${b1CopyOk},evo=${b1EvoDivergeOk}(${b1BaseMaxJac.toFixed(1)}->${b1EvoMaxJac.toFixed(1)}),vfx=${b1VfxOk},badges=${b1BadgesOk})`);
 
 if (maxJac <= 42 && over45 === 0 && effCapsOk && uniqueImplicits >= 21 && crossRegionDupes === 0 && nonStackOk && regSetSpread <= 1.25 && clsRelicSpread <= 1.20 && rollVarOk) {
   checks.push('dim5_dehomo_and_gear_pyramid_ok');
@@ -5293,19 +5723,23 @@ const vm = require('vm');
 const path = require('path');
 const root = process.argv[1];
 const dir = path.join(root, 'chibi-dungeon', 'dd_rpg');
-const files = [
-  'dd_event_bus.js', 'dd_regions.js', 'dd_reactions.js', 'dd_heroes_db.js',
-  'dd_monsters_db.js', 'dd_equipment_db.js', 'dd_skill_evolution.js',
-  'dd_dd_systems.js', 'dd_retention_mechanics.js', 'dd_audio_sfx.js',
-  'dd_combat_engine.js', 'dd_dd_rig_engine.js', 'dd_puppet_juice.js',
-  'dd_combat_tooltip.js', 'dd_vfx_perf_guard.js',
-  'dd_sanctuary_ux.js', 'dd_save_guard.js'
-];
+const idxHtml = fs.readFileSync(path.join(root, 'chibi-dungeon', 'index.html'), 'utf8');
+const files = [];
+const scRe = /<script\s+[^>]*src=["']dd_rpg\/(dd_[a-z0-9_]+\.js)(?:\?[^"']*)?["'][^>]*>/gi;
+let _m;
+while ((_m = scRe.exec(idxHtml)) !== null) {
+  if (!files.includes(_m[1])) files.push(_m[1]);
+}
+if (!files.length || files[0] !== 'dd_event_bus.js') {
+  throw new Error('index.html script order violation: dd_event_bus.js must be 1st, got ' + files[0]);
+}
 const ctx = { console, Math, Date, JSON, Object, Array, Number, String, Boolean, Set, Map, RegExp, parseInt, parseFloat, isNaN, isFinite,
-  document: { readyState: 'complete', addEventListener(){}, createElement: () => ({ style: {}, classList: { add(){}, remove(){} }, setAttribute(){}, appendChild(){} }), getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], head: { appendChild(){} }, body: { appendChild(){} } },
+  document: { readyState: 'complete', addEventListener(){}, createElement: () => ({ style: { setProperty(){} }, classList: { add(){}, remove(){}, contains(){ return false; } }, setAttribute(){}, getAttribute: () => null, appendChild(){}, remove(){}, addEventListener(){}, querySelector: () => null, querySelectorAll: () => [] }), getElementById: () => null, querySelector: () => null, querySelectorAll: () => [], head: { appendChild(){} }, body: { appendChild(){} } },
   localStorage: { getItem: () => null, setItem(){}, removeItem(){} },
   navigator: { userAgent: 'node' }, location: { href: '', search: '' },
   requestAnimationFrame: () => 0, cancelAnimationFrame: () => {}, setTimeout: () => 0, clearTimeout: () => {},
+  setInterval: () => 0, clearInterval: () => {},
+  addEventListener(){}, removeEventListener(){}, matchMedia: () => ({ matches: false }),
   performance: { now: () => 0 }
 };
 ctx.globalThis = ctx; ctx.self = ctx; ctx.window = ctx;
@@ -5315,7 +5749,7 @@ const exportsOut = [];
 for (const f of files) {
   const p = path.join(dir, f);
   if (!fs.existsSync(p)) continue;
-  try { vm.runInNewContext(fs.readFileSync(p, 'utf8'), ctx); } catch (_e) {}
+  vm.runInNewContext(fs.readFileSync(p, 'utf8'), ctx, { filename: f });
   for (const k of Object.keys(ctx)) {
     if (prevKeys.has(k)) continue;
     prevKeys.add(k);
@@ -5377,6 +5811,25 @@ console.log(JSON.stringify(exportsOut));
         failures_out.append(f"event_bus_orphan_listeners_failed(orphans={len(orphan_events)}/{len(on_events)}:{','.join(orphan_events[:8])})")
     else:
         checks_out.append(f"event_bus_orphan_listeners_ok(events={len(on_events)},orphans=0)")
+
+    # Third-order dead UI hook audit: every getElementById('X') in dd_*.js must exist in index.html or be dynamically created
+    known_dom_ids = set(_re.findall(r'\bid=["\']([a-zA-Z0-9_\-]+)["\']', idx_html))
+    known_dom_ids.update(_re.findall(r'\.id\s*=\s*["\']([a-zA-Z0-9_\-]+)["\']', idx_html))
+    for _sf, _txt in sources.items():
+        if _sf == "index.html":
+            continue
+        known_dom_ids.update(_re.findall(r'\bid=["\']([a-zA-Z0-9_\-]+)["\']', _txt))
+        known_dom_ids.update(_re.findall(r'\.id\s*=\s*["\']([a-zA-Z0-9_\-]+)["\']', _txt))
+    missing_dom_ids = sorted({
+        f"{_sf}:{_m.group(1)}"
+        for _sf, _txt in sources.items() if _sf != "index.html"
+        for _m in _re.finditer(r"getElementById\(\s*['\"]([a-zA-Z0-9_\-]+)['\"]\s*\)", _txt)
+        if _m.group(1) not in known_dom_ids
+    })
+    if missing_dom_ids:
+        failures_out.append(f"dom_anchor_integrity_failed(missing={len(missing_dom_ids)}:{','.join(missing_dom_ids[:8])})")
+    else:
+        checks_out.append("dom_anchor_integrity_ok(missing=0)")
     return {
         "passed": len(failures_out) == 0,
         "scanned": scanned,
@@ -5497,6 +5950,48 @@ def run_pixel_geometry_grounding_audit(repo_root: Path) -> dict:
     }
 
 
+def run_studio_state_metadata_audit(repo_root: Path, expected_contracts_total: int) -> dict:
+    """Hard Gate: Verify studio_state.json metadata (last_round, contracts_total, latest_zip)
+    is strictly self-consistent and matches live CI contract count.
+    """
+    st_path = repo_root / "chibi-dungeon" / "qa_baseline" / "studio_state.json"
+    if not st_path.exists():
+        return {"passed": False, "checks_ok": [], "failures": ["studio_state_missing"]}
+    try:
+        st = json.loads(st_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return {"passed": False, "checks_ok": [], "failures": [f"studio_state_parse_error:{exc}"]}
+    fails = []
+    last_round = str(st.get("last_round") or "").strip()
+    latest_zip = str(st.get("latest_zip") or "").strip()
+    contracts_total = st.get("contracts_total")
+    if not last_round:
+        fails.append("missing_last_round")
+    if not latest_zip:
+        fails.append("missing_latest_zip")
+    if not isinstance(contracts_total, int) or contracts_total != expected_contracts_total:
+        fails.append(f"contracts_total_mismatch(state={contracts_total},live={expected_contracts_total})")
+    if last_round and latest_zip and last_round.lower() not in latest_zip.lower():
+        fails.append(f"round_not_in_zip(last_round={last_round},latest_zip={latest_zip})")
+    if isinstance(contracts_total, int) and latest_zip and f"{contracts_total}contracts" not in latest_zip:
+        fails.append(f"contracts_not_in_zip(contracts_total={contracts_total},latest_zip={latest_zip})")
+    cum_zip = str(st.get("cumulative_zip") or "").strip()
+    if cum_zip and latest_zip and cum_zip != latest_zip:
+        fails.append(f"cumulative_zip_mismatch(cum={cum_zip},latest={latest_zip})")
+    latest_round = str(st.get("latest_round") or "").strip()
+    if latest_round and last_round and latest_round != last_round:
+        fails.append(f"latest_round_mismatch(last={last_round},latest={latest_round})")
+    return {
+        "passed": len(fails) == 0,
+        "last_round": last_round,
+        "contracts_total": contracts_total,
+        "latest_zip": latest_zip,
+        "expected_contracts_total": expected_contracts_total,
+        "checks_ok": [] if fails else [f"studio_state_metadata_sync_ok(round={last_round},contracts={contracts_total},zip={latest_zip})"],
+        "failures": fails,
+    }
+
+
 def main():
     parser = _c1_argparse.ArgumentParser(add_help=False)
     parser.add_argument('--static-only', action='store_true')
@@ -5508,8 +6003,10 @@ def main():
         m5 = run_multiweek_balance_audit(REPO_ROOT)
         m6 = run_dead_logic_callgraph_audit(REPO_ROOT)
         m7 = run_pixel_geometry_grounding_audit(REPO_ROOT)
-        all_ok = m4['checks_ok'] + m5.get('checks_ok', []) + m6.get('checks_ok', []) + m7.get('checks_ok', [])
-        fails = m3['failures'] + m4['failures'] + m5.get('failures', []) + m6.get('failures', []) + m7.get('failures', [])
+        base_ok = m4['checks_ok'] + m5.get('checks_ok', []) + m6.get('checks_ok', []) + m7.get('checks_ok', [])
+        m8 = run_studio_state_metadata_audit(REPO_ROOT, expected_contracts_total=len(base_ok) + 1)
+        all_ok = base_ok + m8.get('checks_ok', [])
+        fails = m3['failures'] + m4['failures'] + m5.get('failures', []) + m6.get('failures', []) + m7.get('failures', []) + m8.get('failures', [])
         out = {
             'mode': 'static_only',
             'strict_passed': len(fails) == 0,
@@ -5520,6 +6017,7 @@ def main():
             'audit_5dim': m5,
             'audit_dead_logic': m6,
             'audit_pixel_grounding': m7,
+            'audit_studio_state_sync': m8,
         }
         print(json.dumps(out, ensure_ascii=False, indent=2))
         return 0 if (not args.strict or out['strict_passed']) else 1
@@ -5542,7 +6040,7 @@ def main():
             results.append(run_b5_guild_workbench_and_set_infuse_e2e(browser, url))
             results.append(run_p0_mobile_save_and_layout_e2e(browser, url))
             # C1: Consolidated Level-1 Andon (report-only) 4-module QA telemetry
-            results.append(run_c1_4module_qa_report_only(browser, url, ARTIFACTS_DIR, report_only=True))
+            results.append(run_c1_4module_qa_report_only(browser, url, ARTIFACTS_DIR, report_only=False))
             browser.close()
     finally:
         httpd.shutdown()

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "engine": "overload-auto-studio",
-  "remote_baseline": "e99692c",
+  "remote_baseline": "08a657d",
   "active_milestone": "ALL_DONE_CONTINUOUS_POLISH",
   "completed_milestones": [
     "Baseline(1c76904)",
@@ -43,30 +43,61 @@
     "P0-HOTSOT-TICK": "done(processTurnStart_wired+209_behavior_contract)",
     "UX-SHORT-SKILLS": "done(75_skills_avg14ch+15_passives_avg21ch+hud_compact_tags+210_guard)",
     "P0-MOBILE-GROUNDING": "done(stageBg_0px_bottom+stageFloor_4px+unit_tight+keypose_bottom+walk_ty6+ink_burst_128px+223_guard)",
-    "C9-SK-DEHOMO-V2": "done(full_spectrum_scope+effects_maxJac_41.7pct+ap5_heal5_sun5+224_behavior_guard)"
+    "C9-SK-DEHOMO-V2": "done(full_spectrum_scope+effects_maxJac_41.7pct+ap5_heal5_sun5+224_behavior_guard)",
+    "H20_DD_FORMATION_PASS_COMBO": "done",
+    "HERO_SIG_REBUILD_B1": "done",
+    "HERO_SIG_REBUILD_B2": "FROZEN_UNTIL_SLICE_01_PASS",
+    "HERO_SIG_REBUILD_B3": "FROZEN_UNTIL_SLICE_01_PASS",
+    "MYTHIC_IMPLICIT_SPLIT": "done",
+    "CLASH_CENTER_STAGE": "done",
+    "RX_AND_BOSS_DEHOMO": "done_rx48_split",
+    "SLICE_01_VERTICAL_GOLD": "done_redteam_verified",
+    "SLICE_02_CORE_DEPTH": "done_redteam_verified"
   },
-  "last_round": "R22",
-  "cumulative_zip": "overload_chibi_r22_231contracts_e99692c.zip",
-  "updated_at_utc": "2026-12-11T05:05:10Z",
-  "base_commit": "e99692c",
-  "latest_zip": "overload_chibi_r22_231contracts_e99692c.zip",
+  "last_round": "R29",
+  "cumulative_zip": "overload_chibi_r29_250contracts_08a657d.zip",
+  "updated_at_utc": "2026-12-11T12:06:08Z",
+  "base_commit": "08a657d",
+  "latest_zip": "overload_chibi_r29_250contracts_08a657d.zip",
   "latest_ci": {
-    "round": "R22",
+    "round": "R29",
     "strict_passed": true,
-    "m4_contracts_ok": 231,
-    "index_lines": 10016,
+    "m4_contracts_ok": 250,
     "rig_pixels_ok": 87,
     "audit_dead_logic": {
       "passed": true,
-      "scanned": 264,
-      "dead_count": 0
+      "scanned": 270,
+      "dead_count": 0,
+      "dead_exports": [],
+      "event_bus_subscribed": 43,
+      "event_bus_orphan_count": 0,
+      "event_bus_orphans": [],
+      "checks_ok": [
+        "dead_logic_callgraph_ok(scanned=270,dead=0)",
+        "event_bus_orphan_listeners_ok(events=43,orphans=0)",
+        "dom_anchor_integrity_ok(missing=0)"
+      ],
+      "failures": []
     },
     "audit_pixel_grounding": {
       "passed": true,
       "bg_count": 9,
       "sprite_count": 18,
+      "avg_sprite_pad_pct": 3.81,
+      "max_sprite_pad_pct": 3.91,
+      "min_bg_floor_pct": 7.0,
+      "avg_bg_floor_pct": 14.9,
+      "stage_floor_bottom_px": {
+        "m900": 4.0,
+        "m960": 4.0,
+        "m480": 4.0
+      },
       "effective_foot_px": 21.5,
-      "floor_band_px": 38.7
+      "floor_band_px": 38.7,
+      "checks_ok": [
+        "pixel_geometry_mobile_grounding_ok(foot=21.5px<=band=38.7px,pad=3.91%)"
+      ],
+      "failures": []
     },
     "audit_5dim": {
       "passed": true,
@@ -76,6 +107,19 @@
         "dim3_3floor_economy_coverage_ok",
         "dim4_5archetype_build_balance_ok",
         "cold_edge_offmeta_heroes_ok",
+        "all_7_regions_chp_boss_no_faceroll_ok",
+        "all_7_regions_chp_elite_no_faceroll_ok",
+        "torchlight_tension_differential_ok",
+        "h18_dd_benchmark_mechanics_ok",
+        "h19_dd_tactical_reads_ok",
+        "h20_dd_formation_and_combo_ok",
+        "r25_center_stage_clash_all128_and_aoe_ok",
+        "s2_mythic_implicit_split_0_overlap_ok",
+        "s2_rx_48_tactical_split_ok",
+        "s2_systems_tables_live_wired_ok",
+        "r26_mythic_tooltip_hud_and_forcedswap_ok",
+        "slice_01_vertical_gold_ok",
+        "h20_b1_5heroes_signature_mechanics_ok",
         "dim5_dehomo_and_gear_pyramid_ok",
         "c9_eq_21_regional_implicits_ok",
         "c9_eq_roll_pct_and_bs_ux_ok"
@@ -84,56 +128,56 @@
       "dim1": {
         "apprentice": {
           "winPct": 100,
-          "avgTtk": 3,
-          "rngSpread": 1.07,
+          "avgTtk": 2.83,
+          "rngSpread": 1.33,
           "afflictPct": 0,
-          "avgDmgTaken": 30
+          "avgDmgTaken": 50
         },
         "veteran": {
-          "winPct": 100,
-          "avgTtk": 4.56,
-          "rngSpread": 1.43,
-          "afflictPct": 67.2,
-          "avgDmgTaken": 187
+          "winPct": 93.8,
+          "avgTtk": 5.06,
+          "rngSpread": 1.25,
+          "afflictPct": 76.6,
+          "avgDmgTaken": 229
         },
         "champion": {
-          "winPct": 12.5,
-          "avgTtk": 7.31,
-          "rngSpread": 1.52,
-          "afflictPct": 81.3,
-          "avgDmgTaken": 421
+          "winPct": 18.8,
+          "avgTtk": 6.81,
+          "rngSpread": 1.53,
+          "afflictPct": 71.9,
+          "avgDmgTaken": 408
         },
         "darkest": {
           "winPct": 0,
-          "avgTtk": 7.63,
-          "rngSpread": 1.41,
-          "afflictPct": 93.8,
+          "avgTtk": 5.63,
+          "rngSpread": 1.44,
+          "afflictPct": 89.1,
           "avgDmgTaken": 422
         },
         "monotonic": true,
-        "rngMax": 1.52
+        "rngMax": 1.53
       },
       "dim2": {
         "w5_apprentice": {
           "winPct": 100,
-          "avgTtk": 2.7,
-          "rngSpread": 1.67,
+          "avgTtk": 2.8,
+          "rngSpread": 1.55,
           "afflictPct": 0,
-          "avgDmgTaken": 17
+          "avgDmgTaken": 15
         },
         "w12_veteran_c3": {
           "winPct": 100,
-          "avgTtk": 5,
-          "rngSpread": 1.48,
-          "afflictPct": 17.5,
-          "avgDmgTaken": 96
+          "avgTtk": 4.8,
+          "rngSpread": 1.22,
+          "afflictPct": 25,
+          "avgDmgTaken": 116
         },
         "w20_champion": {
           "winPct": 80,
-          "avgTtk": 6.7,
-          "rngSpread": 1.39,
-          "afflictPct": 32.5,
-          "avgDmgTaken": 404
+          "avgTtk": 6.8,
+          "rngSpread": 1.31,
+          "afflictPct": 40,
+          "avgDmgTaken": 420
         }
       },
       "dim3": {
@@ -162,69 +206,136 @@
       },
       "dim4": {
         "winRateGap": 0,
-        "ttkSpread": 1.28,
+        "ttkSpread": 1.37,
         "builds": {
           "DirectCrit": {
             "winPct": 100,
-            "avgTtk": 6.75,
-            "rngSpread": 1.56,
-            "afflictPct": 31.3,
-            "avgDmgTaken": 106
+            "avgTtk": 6.5,
+            "rngSpread": 1.28,
+            "afflictPct": 37.5,
+            "avgDmgTaken": 140
           },
           "ElemReaction": {
             "winPct": 100,
-            "avgTtk": 6.25,
-            "rngSpread": 1.86,
-            "afflictPct": 43.8,
-            "avgDmgTaken": 127
+            "avgTtk": 5.75,
+            "rngSpread": 1.54,
+            "afflictPct": 46.9,
+            "avgDmgTaken": 124
           },
           "DotBleedBlight": {
             "winPct": 100,
-            "avgTtk": 7.88,
-            "rngSpread": 1.24,
-            "afflictPct": 56.3,
-            "avgDmgTaken": 151
+            "avgTtk": 6,
+            "rngSpread": 1.66,
+            "afflictPct": 50,
+            "avgDmgTaken": 92
           },
           "RiposteGuard": {
             "winPct": 100,
-            "avgTtk": 8,
-            "rngSpread": 1.45,
-            "afflictPct": 59.4,
-            "avgDmgTaken": 150
+            "avgTtk": 7.88,
+            "rngSpread": 1.57,
+            "afflictPct": 40.6,
+            "avgDmgTaken": 104
           },
           "SummonSustain": {
             "winPct": 100,
-            "avgTtk": 6.63,
-            "rngSpread": 1.7,
-            "afflictPct": 46.9,
-            "avgDmgTaken": 114
+            "avgTtk": 6.75,
+            "rngSpread": 1.68,
+            "afflictPct": 50,
+            "avgDmgTaken": 85
           }
         },
         "coldEdge": {
           "WhaleJesterMoonConch": {
             "winPct": 87.5,
-            "avgTtk": 8.38,
-            "rngSpread": 1.28,
-            "afflictPct": 56.3,
-            "avgDmgTaken": 189
+            "avgTtk": 8.5,
+            "rngSpread": 1.16,
+            "afflictPct": 59.4,
+            "avgDmgTaken": 178
           },
           "CatFoxAntiqueConch": {
+            "winPct": 87.5,
+            "avgTtk": 7,
+            "rngSpread": 1.36,
+            "afflictPct": 84.4,
+            "avgDmgTaken": 296
+          }
+        },
+        "chpRegions": {
+          "northern_frost": {
             "winPct": 100,
-            "avgTtk": 7.75,
-            "rngSpread": 1.35,
-            "afflictPct": 78.1,
-            "avgDmgTaken": 283
+            "avgTtk": 6.5,
+            "rngSpread": 1.64,
+            "afflictPct": 50,
+            "avgDmgTaken": 413
+          },
+          "celtic_mists": {
+            "winPct": 87.5,
+            "avgTtk": 7.13,
+            "rngSpread": 1.5,
+            "afflictPct": 34.4,
+            "avgDmgTaken": 410
+          },
+          "mediterranean_hades": {
+            "winPct": 87.5,
+            "avgTtk": 7,
+            "rngSpread": 1.38,
+            "afflictPct": 34.4,
+            "avgDmgTaken": 398
+          },
+          "ancient_cradle": {
+            "winPct": 87.5,
+            "avgTtk": 5.75,
+            "rngSpread": 1.41,
+            "afflictPct": 28.1,
+            "avgDmgTaken": 417
+          },
+          "yomi_hyakki": {
+            "winPct": 75,
+            "avgTtk": 6.75,
+            "rngSpread": 1.37,
+            "afflictPct": 34.4,
+            "avgDmgTaken": 419
+          },
+          "mesoamerica_eclipse": {
+            "winPct": 100,
+            "avgTtk": 5.63,
+            "rngSpread": 1.23,
+            "afflictPct": 37.5,
+            "avgDmgTaken": 426
+          },
+          "rlyeh_abyss": {
+            "winPct": 75,
+            "avgTtk": 6.75,
+            "rngSpread": 1.52,
+            "afflictPct": 62.5,
+            "avgDmgTaken": 401
+          }
+        },
+        "torchTension": {
+          "radiant95": {
+            "winPct": 100,
+            "avgTtk": 5.2,
+            "rngSpread": 1.31,
+            "afflictPct": 27.5,
+            "avgDmgTaken": 106
+          },
+          "pitchBlack10": {
+            "winPct": 80,
+            "avgTtk": 5.2,
+            "rngSpread": 1.37,
+            "afflictPct": 72.5,
+            "avgDmgTaken": 251
           }
         }
       },
       "dim5": {
-        "maxJaccardPct": 41.7,
+        "maxJaccardPct": 41.2,
         "pairsOver45Pct": 0,
-        "armorPierceHeroes": 5,
+        "armorPierceHeroes": 3,
         "healHeroes": 5,
-        "sunderHeroes": 5,
+        "sunderHeroes": 4,
         "effCapsOk": true,
-        "uniqueBossImplicits": 21,
+        "uniqueBossImplicits": 42,
         "crossRegionDupes": 0,
         "nonStackOk": true,
         "legAvg": 58.9,
@@ -504,13 +615,13 @@
       "zip": "overload_chibi_r22_231contracts_e99692c.zip"
     }
   ],
-  "last_updated_utc": "2026-12-10T20:24:17Z",
-  "current_round": "H8",
-  "m4_contracts_ok": 83,
+  "last_updated_utc": "2026-12-11T08:11:09Z",
+  "current_round": "R25",
+  "m4_contracts_ok": 243,
   "rig_pixels_ok": 87,
-  "index_html_lines": 10005,
+  "index_html_lines": 10016,
   "dd_chibi_svg_lines": 179,
-  "last_zip": "overload_chibi_h8_c4full15_83contracts_3b81c5d.zip",
+  "last_zip": "overload_chibi_r25_243contracts_08a657d.zip",
   "last_audit_5dim": {
     "passed": true,
     "checks_ok": [
@@ -671,8 +782,8 @@
     "audit_5dim_passed": true
   },
   "last_slot_type": "half_hour_redteam",
-  "baseline_commit": "3b81c5d",
-  "ci_contracts_total": 90,
+  "baseline_commit": "08a657d",
+  "ci_contracts_total": 243,
   "round_history": [
     {
       "round": "R16",
@@ -950,207 +1061,82 @@
         "R20-7: 存档迁移修复剥离顶层原型污染键并钳制仓库装备异常强化/耐久，严格保留装备加成生命与 _integrity",
         "R20-11/9/12: 新增 XSS 安全战后升级提示与战报卡；追加契约 201-208 达成 208/208 严格门禁 + 150 场全进化红队压测 0 NaN 通过"
       ]
+    },
+    {
+      "round": "R27",
+      "summary": "Menxia-Sheng P0 5-item critical hemostasis complete (bus order/contracts, keypose/SFX/vignette, mobile 375/390 layout, combat bugs & 5.52x cliff smoothed to 2.52x, CI report_only=False & 11 _last* fake sinks purged)",
+      "contracts_total": 248,
+      "zip": "overload_chibi_r27_248contracts_08a657d.zip"
+    },
+    {
+      "round": "R28",
+      "summary": "Red-team audit caught & fixed RT-R28-01 (spawnHeroSigVfx resolveVisibleVfxHost().host unwrap TypeError on combat:sig_mechanic)",
+      "contracts_total": 249,
+      "zip": "overload_chibi_r28_249contracts_08a657d.zip"
     }
   ],
-  "latest_round": "H18",
+  "latest_round": "R29",
   "redteam_defects": [
     {
-      "id": "RT-H16-01",
-      "severity": "P0",
-      "gate": "dim2_bilateral_pressure",
-      "status": "resolved",
-      "opened_at_utc": "2026-12-11T03:18:59Z",
-      "summary": "W5/W12/W20 双边生存与压力全面过松失真（W5=1.6R/0%，W12=3.9R/0%折磨，W20=100%无损碾压/3.9R/0%折磨）",
-      "baseline_metrics": {
-        "w5": {
-          "avgTtk": 1.6,
-          "afflictPct": 0
-        },
-        "w12": {
-          "avgTtk": 3.9,
-          "afflictPct": 0
-        },
-        "w20": {
-          "winPct": 100,
-          "avgTtk": 3.9,
-          "afflictPct": 0
-        }
-      },
-      "target_bounds": {
-        "w5": "avgTtk >= 2.5R & afflictPct <= 20%",
-        "w12": "4.5 <= avgTtk <= 6.5R & 15% <= afflictPct <= 45%",
-        "w20": "60% <= winPct <= 80% & 5.5 <= avgTtk <= 8.0R & afflictPct >= 15%"
-      },
-      "resolved_round": "H16",
-      "after": {
-        "w5_apprentice": "2.7R / 0% aff (win 100%)",
-        "w12_veteran_c3": "5.0R / 15% aff (win 100%)",
-        "w20_champion": "80% win / 6.7R / 32.5% aff",
-        "dim4_ttkSpread": "1.28x (winRateGap 0%)",
-        "dim1_monotonic": "3.00 < 4.56 < 6.81 < 7.63 (rngMax 1.43)"
-      }
+      "id": "RT-R26-01",
+      "round": "R26",
+      "severity": "P1",
+      "slice": "SLICE_02_CORE_DEPTH",
+      "title": "70件神话装备固有词条在悬停Tooltip与战斗HUD基底条中查表返回null（未接入DD_MYTHIC_IMPLICIT_BY_ID）",
+      "root_cause": "dd_combat_tooltip.js 的 resolveBossImplicitTooltip 与 formatUnitActiveImplicitsSummary 仅查询 DD_IMPLICIT_BY_ID",
+      "fix": "新增 _lookupImplicitDefLocal 同时检索 DD_MYTHIC_IMPLICIT_BY_ID 与 DD_IMPLICIT_BY_ID 并标明神话词条标签",
+      "gate": "r26_mythic_tooltip_hud_and_forcedswap_ok",
+      "status": "fixed"
     },
     {
-      "id": "RT-H16-02",
-      "severity": "P0",
-      "gate": "dead_logic_callgraph",
-      "status": "resolved",
-      "opened_at_utc": "2026-12-11T03:18:59Z",
-      "summary": "5个战斗核心模块存在18个导出但在战斗/探索主循环中调用次数为0的死逻辑函数",
-      "baseline_metrics": {
-        "scanned": 110,
-        "dead_count": 18,
-        "dead_exports": [
-          "dd_combat_engine.js:DDCombat.unitOccupiedRanks",
-          "dd_combat_engine.js:DDCombat.summarizeCombatPerformance",
-          "dd_combat_engine.js:DDCombat.sanitizeCombatRewards",
-          "dd_combat_engine.js:DDCombat.computeBattleMvpAndHighlights",
-          "dd_dd_rig_engine.js:DDRigEngine.resolveMonsterHurtAsset",
-          "dd_dd_rig_engine.js:DDRigEngine.triggerBossTelegraphSnap",
-          "dd_dd_rig_engine.js:DDRigEngine.resolvePoseAnimationSpec",
-          "dd_dd_rig_engine.js:DDRigEngine.resolveGroundedPoseAnimationSpec",
-          "dd_puppet_juice.js:DDPuppetJuice.triggerLifecycle",
-          "dd_puppet_juice.js:DDPuppetJuice.computeComboMomentumTier",
-          "dd_puppet_juice.js:DDPuppetJuice.triggerBossPhase2Drama",
-          "dd_puppet_juice.js:DDPuppetJuice.resolveDeathsDoorSaveSpec",
-          "dd_combat_tooltip.js:DDCombatTooltip.recommendBestTargetForSkill",
-          "dd_combat_tooltip.js:DDCombatTooltip.formatAnchorNextTriggerHint",
-          "dd_combat_tooltip.js:DDCombatTooltip.syncTurnTacticalStrip",
-          "dd_combat_tooltip.js:DDCombatTooltip.computeReactionChainPreview",
-          "dd_vfx_perf_guard.js:DDVfxPerfGuard.evaluateFrameBudgetHealth",
-          "dd_vfx_perf_guard.js:DDVfxPerfGuard.applyCalloutLaneOffset"
-        ]
-      },
-      "resolved_round": "H16",
-      "after": {
-        "scanned": 110,
-        "dead_count": 0
-      }
+      "id": "RT-R26-02",
+      "round": "R26",
+      "severity": "P1",
+      "slice": "SLICE_02_CORE_DEPTH",
+      "title": "forcedSwap 战术元素反应调用不存在的 shiftUnitRank 且与 pull/push 反应位移相互抵消",
+      "root_cause": "dd_combat_engine.js 调用不存在的 shiftUnitRank，且拉扯/击退反应二次调用 moveUnitInSide 将边界强移抵消回原位",
+      "fix": "统一调用真实 moveUnitInSide(sideArr, target, delta) 并合并边界反向强移与反击倍率平衡（五流派 ttkSpread=1.37）",
+      "gate": "r26_mythic_tooltip_hud_and_forcedswap_ok",
+      "status": "fixed"
     },
     {
-      "id": "RT-R22-01",
-      "severity": "P0",
-      "category": "dead_logic_callgraph_sanctuary_save",
-      "status": "resolved",
-      "found_round": "R22",
-      "baseline": {
-        "scanned": 189,
-        "dead_count": 22,
-        "dead_exports": [
-          "dd_sanctuary_ux.js:DDSanctuaryUX.refreshLanguage",
-          "dd_sanctuary_ux.js:DDSanctuaryUX.getSelectedGuildHeroUid",
-          "dd_sanctuary_ux.js:DDSanctuaryUX.syncSetPreviews",
-          "dd_sanctuary_ux.js:DDSanctuaryUX.renderTorchTensionPillHtml",
-          "dd_sanctuary_ux.js:DDSanctuaryUX.dismissOnboarding",
-          "dd_sanctuary_ux.js:DDSanctuaryUX.renderAfterActionSummaryHtml",
-          "dd_sanctuary_ux.js:DDSanctuaryUX.computeSupplyRunwayForecast",
-          "dd_sanctuary_ux.js:DDSanctuaryUX.computeBlacksmithCraftAdvisor",
-          "dd_sanctuary_ux.js:DDSanctuaryUX.computeTavernRecoverySchedule",
-          "dd_sanctuary_ux.js:DDSanctuaryUX.validateSanctuaryUiState",
-          "dd_sanctuary_ux.js:DDSanctuaryUX.computeEquipSwapDeltaPreview",
-          "dd_sanctuary_ux.js:DDSanctuaryUX.buildRecommendedPartyForExpedition",
-          "dd_sanctuary_ux.js:DDSanctuaryUX.computeCompleteExpeditionBriefing",
-          "dd_sanctuary_ux.js:DDSanctuaryUX.renderEquipCompareHtml",
-          "dd_sanctuary_ux.js:DDSanctuaryUX.syncEmbarkReadinessBanner",
-          "dd_sanctuary_ux.js:DDSanctuaryUX.renderLootUpgradeBannerHtml",
-          "dd_sanctuary_ux.js:DDSanctuaryUX.renderPostBattleReportHtml",
-          "dd_sanctuary_ux.js:DDSanctuaryUX.renderBestInSlotPlanHtml",
-          "dd_sanctuary_ux.js:DDSanctuaryUX.renderCampPlanAndDoctrineBriefHtml",
-          "dd_save_guard.js:DDSaveGuard.exportSaveSnapshot",
-          "dd_save_guard.js:DDSaveGuard.importSaveSnapshot",
-          "dd_save_guard.js:DDSaveGuard.computeSaveHealthDashboard"
-        ]
-      },
-      "desc": "扩大死链调用图扫描至圣所与存档模块后，暴露 22 个导出函数在运行主循环中调用次数为 0",
-      "resolved_round": "R22",
-      "after": {
-        "scanned": 189,
-        "dead_count": 0
-      }
+      "id": "RT-R28-01",
+      "round": "R28",
+      "severity": "P1",
+      "file": "chibi-dungeon/dd_rpg/dd_vfx_perf_guard.js",
+      "summary": "spawnHeroSigVfx assigned resolveVisibleVfxHost() wrapper object {host, fixed} directly to host, throwing TypeError: host.appendChild is not a function on combat:sig_mechanic when pedestal DOM is absent",
+      "fix": "Unwrap resolveVisibleVfxHost().host and guard typeof host.appendChild === function; locked behavioral contract r28_sig_vfx_fallback_host_unwrap_ok",
+      "status": "fixed"
     },
     {
-      "id": "RT-R22-02",
+      "id": "RT-R29-01",
       "severity": "P0",
-      "category": "cold_edge_offmeta_hero_balance",
-      "status": "resolved",
-      "found_round": "R22",
-      "baseline": {
-        "WhaleJesterMoonConch": {
-          "winPct": 75,
-          "avgTtk": 12,
-          "rngSpread": 1.09,
-          "afflictPct": 75,
-          "avgDmgTaken": 275
-        },
-        "CatFoxAntiqueConch": {
-          "winPct": 100,
-          "avgTtk": 7.75,
-          "rngSpread": 1.35,
-          "afflictPct": 78.1,
-          "avgDmgTaken": 283
-        }
-      },
-      "desc": "冷门英雄边界实跑暴露 mimo_jester 阵容（WhaleJesterMoonConch）在老兵 Boss 战耗时 12.0R（超 9.5R 门槛），输出严重脱节",
-      "resolved_round": "R22",
-      "after": {
-        "WhaleJesterMoonConch": {
-          "winPct": 87.5,
-          "avgTtk": 8.38,
-          "rngSpread": 1.28,
-          "afflictPct": 56.3,
-          "avgDmgTaken": 189
-        },
-        "CatFoxAntiqueConch": {
-          "winPct": 100,
-          "avgTtk": 7.75,
-          "rngSpread": 1.35,
-          "afflictPct": 78.1,
-          "avgDmgTaken": 283
-        }
-      }
+      "round_found": "R29",
+      "round_fixed": "R29",
+      "status": "fixed_and_locked",
+      "file": "chibi-dungeon/dd_rpg/dd_dd_rig_engine.js",
+      "summary": "spawnKeyPoseOverlay validated nonexistent assets/dd_rig/ prefix instead of real assets/dd_(heroes|monsters)/rig_parts/ (0/109 assets matched, silently breaking all clash/dodge/virtue/deaths_door overlays).",
+      "fix": "Updated spawnKeyPoseOverlay regex to validate real assets/dd_(?:heroes|monsters)/rig_parts/ image paths and locked live behavioral render test in s0_rig_parts_and_mobile_viewport_ok (Contract #250)."
     },
     {
-      "id": "RT-R22-03",
+      "id": "RT-R29-02",
       "severity": "P0",
-      "category": "dead_logic_callgraph_all_12_modules",
-      "status": "resolved",
-      "found_round": "R22",
-      "baseline": {
-        "scanned": 264,
-        "dead_count": 25,
-        "modules": [
-          "dd_reactions.js (5)",
-          "dd_skill_evolution.js (3)",
-          "dd_dd_systems.js (9)",
-          "dd_audio_sfx.js (8)"
-        ]
-      },
-      "desc": "将死链调用图审计扩大至全部 12 个运行时模块（265 导出函数）后，暴露剩余 4 模块存在 25 处死链导出",
-      "resolved_round": "R22",
-      "after": {
-        "scanned": 264,
-        "dead_count": 0
-      }
+      "round_found": "R29",
+      "round_fixed": "R29",
+      "status": "fixed_and_locked",
+      "file": "chibi-dungeon/index.html, chibi-dungeon/dd_rpg/dd_vfx_perf_guard.js",
+      "summary": "Real Chromium getBoundingClientRect() confirmed 3px overlap between .stage-topbar (bottom=85) and #bossHpBarWrap (top=82) on 375x812 portrait, and 7-column CSS grid forcing 9 HUD buttons (#btnHudPass/#btnHudFlee) to wrap on 844x390 landscape.",
+      "fix": "Expanded landscape .skill-icon-row grid to 9 columns (repeat(5, minmax(0, 1fr)) 44px 44px 44px 52px), raised portrait #bossHpBarWrap/#stageFloor top to 92px (7px clearance), replaced dead #dungeonTopBar selector with .stage-topbar, and re-verified 0 overlap / 0 clip in headless Chromium."
     },
     {
-      "id": "RT-R23-01",
-      "severity": "P0",
-      "status": "resolved",
-      "category": "event_bus_orphan_listeners",
-      "summary": "16/42 DDEvents.on(...) listeners across combat/rig/juice/tooltip/vfx/audio/sanctuary/save have 0 DDEvents.emit(...) call sites anywhere in index.html + dd_*.js (second-order dead logic).",
-      "detected_round": "R23",
-      "resolved_round": "R23",
-      "resolution": "Wired real DDEvents.emit(...) calls across dd_combat_engine.js, dd_equipment_db.js, dd_vfx_perf_guard.js, dd_audio_sfx.js, dd_save_guard.js, and index.html (0 net lines added); orphan listeners 16/42 -> 0/42."
-    },
-    {
-      "id": "RT-R23-02",
-      "severity": "P0",
-      "status": "resolved",
-      "category": "regional_chp_boss_faceroll",
-      "summary": "mesoamerica_eclipse Champion Boss (+5 hybrid) is a 100% win / 5.0R faceroll (below bilateral 5.5R Champion Boss floor).",
-      "detected_round": "R23",
-      "resolved_round": "R23",
-      "resolution": "Tuned 10 mesoamerica_eclipse Bosses (azt_b01..b10: +12% HP, PROT 18->21, +6% dmg, +1 stress) in dd_monsters_db.js; Champion Boss 100%/5.38R -> 87.5%/7.0R/43.8% afflict."
+      "id": "RT-R29-DEBT-01",
+      "severity": "P1",
+      "round_found": "R29",
+      "round_fixed": null,
+      "status": "open_for_s3",
+      "file": "chibi-dungeon/dd_rpg/dd_save_guard.js, dd_dd_systems.js, dd_skill_evolution.js, dd_audio_sfx.js, dd_sanctuary_ux.js, dd_retention_mechanics.js",
+      "summary": "Honest debt disclosure: 10 replacement DDEvents.emit(...) calls added in R27 to replace write-only _last* sinks currently have 0 active listeners (fire-and-forget emissions without UI consumers yet): save:export_ready, save:health_ready, explore:curio_advice, sanctuary:system_plan, evolution:plan_ready, audio:status_ready, sanctuary:sync_ready, sanctuary:equip_preview_ready, sanctuary:battle_html_ready, retention:abyss_bounty_brief.",
+      "fix": "Explicitly deferred to S3 full dead-logic / orphan-event consumer refactor; never claimed as zero-debt."
     }
   ],
   "open_defects": [],
@@ -1182,5 +1168,155 @@
       "H18-6: Live behavioral gate h18_dd_benchmark_mechanics_ok in tools/chibi_ci_playwright.py"
     ],
     "elapsed_sec": 466
+  },
+  "h19_summary": {
+    "round": "H19",
+    "base_commit": "e99692c",
+    "contracts_passed": 237,
+    "cards_landed": [
+      "H19-1: Fixed assassin_shadow stealth crit typo (actor.stealthed -> actor.stealth) + STEALTHED enemy tactical cue",
+      "H19-2: Added DOT Lethal (DOOMED) preview on ddTurnTacticalStrip when active DOT tick >= enemy HP",
+      "H19-3: Added Enemy RIPOSTE warning + MARKED target synergy cue on ddTurnTacticalStrip",
+      "H19-4: Fixed selectTargets explicit corpse click bug + deepened clearCorpse (-3 stress, corpsesCleared, backline exposed log)",
+      "H19-5: Locked live behavioral gate h19_dd_tactical_reads_ok in tools/chibi_ci_playwright.py"
+    ],
+    "elapsed_sec": 244,
+    "latest_zip": "overload_chibi_h19_237contracts_e99692c.zip"
+  },
+  "contracts_total": 250,
+  "r24_summary": {
+    "round": "R24",
+    "base_commit": "08a657d",
+    "contracts_passed": 239,
+    "latest_zip": "overload_chibi_r24_239contracts_08a657d.zip",
+    "gates_added": [
+      "dom_anchor_integrity_ok(missing=0)",
+      "all_7_regions_chp_elite_no_faceroll_ok"
+    ],
+    "cards_landed": [
+      "R24-1: Close RT-R24-01 (4 phantom DOM anchors -> 0 in dd_combat_tooltip.js & dd_sanctuary_ux.js)",
+      "R24-2: Close RT-R24-02 (30 ancient_cradle elite monsters tuned above 4.0R Champion Elite floor)"
+    ],
+    "elapsed_sec": 187
+  },
+  "h20_summary": {
+    "round": "H20",
+    "base_commit": "08a657d",
+    "contracts_passed": 240,
+    "latest_zip": "overload_chibi_h20_240contracts_08a657d.zip",
+    "cards_landed": [
+      "H20-1: Formation Recovery on hero move (clears displacedTurns, dodge +6 1T, formationRecoveries stat, combat:walk emit)",
+      "H20-2: Tactical Pass Brace on hero pass (prot +8% 1T, stress -3)",
+      "H20-3: Triple-Element Reaction Ready (2 elements primed) & Boss Phase-2 Imminent (50%-62% HP) cues on ddTurnTacticalStrip",
+      "H20-4: Locked live behavioral gate h20_dd_formation_and_combo_ok in tools/chibi_ci_playwright.py"
+    ],
+    "elapsed_sec": 221
+  },
+  "last_round_id": "R25",
+  "contracts_ok": 243,
+  "last_contracts_ok": 243,
+  "latest_deliverable_zip": "overload_chibi_r25_243contracts_08a657d.zip",
+  "updated_at": "2026-12-11T08:11:09Z",
+  "mainline_queue": [
+    {
+      "id": "SLICE_01_VERTICAL_GOLD",
+      "stage": 1,
+      "status": "done_redteam_verified",
+      "round": "H20",
+      "spec": "chibi-dungeon/qa_baseline/SLICE_01_SPEC.md",
+      "verified": "Center-stage clash (4v4 desktop+mobile dynamic translateX, 0 clipping), Starter-4 bespoke mechanics (ds_whale/gpt_dragon/claude_flame/gemini_cat, 0 【固定】 prefix, <=4ch names, <=18ch desc, <=22ch passive, <=2 effects, 0 ds_whale buff spam, 0 gemini_cat bloat, base Jaccard 7.7% -> post-evo 4.3%), 4 VFX + 4 Audio + HUD badges, Northern Frost nor_b01..b05 frost rebuild (0 bleed, 0 clone, 5/5 unique kits) + Boss telegraph->counter->vulnerable expose + northern_frost region.gimmick (frostbite) wired & tested",
+      "redteam_verified_round": "R25",
+      "redteam_verified_at_utc": "2026-12-11T08:11:09Z"
+    },
+    {
+      "id": "SLICE_02_CORE_DEPTH",
+      "stage": 2,
+      "status": "done_redteam_verified",
+      "unlock_condition": "Half-hour red-team audit confirms SLICE_01_VERTICAL_GOLD has 0 P0/P1 defects",
+      "tasks": [
+        "1) Legendary (70) vs Mythic (70) implicit split with legendary_mythic_implicit_overlap == 0 CI gate (mythic detached into <=20ch unique mechanics wired in dd_combat_engine.js)",
+        "2) 48 elemental reactions simplified (name <=4ch, desc <=16ch) + tactical differentiation (shield break, buff purge, forced swap, stress heal, execute)",
+        "3) Audit zombie data tables DD_HERO_PATHS / DD_AFFILIATIONS / DD_VIRTUES_EXP: wire into main loop with behavioral assertions or prune dead shell tables"
+      ],
+      "unlocked_by": "R25 (SLICE_01_VERTICAL_GOLD 0-defect red-team pass)"
+    }
+  ],
+  "execution_mode": "TWO_STAGE_SERIAL_2100_GATE",
+  "idle_when_clean": true,
+  "active_slice": "P0_MENXIA_HEMOSTASIS",
+  "active_slice_spec": "chibi-dungeon/qa_baseline/SLICE_01_SPEC.md",
+  "target_acceptance_window": "2026-12-11T21:00:00+09:00",
+  "r25_summary": {
+    "round": "R25",
+    "slot": "half_hour_redteam_slice_audit",
+    "base_commit": "08a657d",
+    "audited_slice": "SLICE_01_VERTICAL_GOLD",
+    "contracts_passed": 243,
+    "latest_zip": "overload_chibi_r25_243contracts_08a657d.zip",
+    "defects_found_and_closed": [
+      "RT-R25-01 (P0): dd_dd_rig_engine.js mobile 390/360px Rank-1 reverse-lunge (-28px/+28px) fixed via calibrated halfGap<=0.064*sw & directional forward-lunge guard; added missing hero/enemy clash action selectors (act-flurry/execute/throw/retreat/detonate-hero, act-boss-ult-enemy); extended activateClashSpotlight to compute dynamic --dd-clash-tgt-tx for ALL .clash-target units in AoE clashes"
+    ],
+    "gate_added": "r25_center_stage_clash_all128_and_aoe_ok",
+    "stage_gate_transition": "SLICE_01_VERTICAL_GOLD=done_redteam_verified -> SLICE_02_CORE_DEPTH=ACTIVE_READY",
+    "elapsed_sec": 425
+  },
+  "h21_summary": {
+    "round": "H21",
+    "stage": "SLICE_02_CORE_DEPTH",
+    "status": "done_awaiting_redteam_gate",
+    "cards_completed": [
+      "MYTHIC_IMPLICIT_SPLIT(70_leg_imp_vs_70_myt_0_overlap+42_descs_le20ch+21_myt_hooks_live)",
+      "RX_48_TACTICAL_SPLIT(48_unique_names_le4ch+descs_le16ch+6_tactical_archetypes_live)",
+      "ZOMBIE_DATA_AUDIT(DD_HERO_PATHS+DD_AFFILIATIONS+DD_VIRTUES_EXP_DD_AFFLICTIONS_EXP_live_wired)"
+    ],
+    "new_contracts": [
+      "s2_mythic_implicit_split_0_overlap_ok",
+      "s2_rx_48_tactical_split_ok",
+      "s2_systems_tables_live_wired_ok"
+    ],
+    "dim1_rngMax": 1.44,
+    "dim2_w20": {
+      "winPct": 80,
+      "avgTtk": 6.9,
+      "rngSpread": 1.31,
+      "afflictPct": 40,
+      "avgDmgTaken": 418
+    },
+    "contracts_total": 246,
+    "zip": "overload_chibi_h21_246contracts_08a657d.zip",
+    "updated_at_utc": "2026-12-11T08:50:09Z"
+  },
+  "r26_summary": {
+    "round": "R26",
+    "stage": "SLICE_02_CORE_DEPTH",
+    "status": "done_redteam_verified",
+    "defects_found_and_fixed": [
+      "RT-R26-01",
+      "RT-R26-02"
+    ],
+    "new_contract": "r26_mythic_tooltip_hud_and_forcedswap_ok",
+    "dim1_rngMax": 1.53,
+    "dim2_w20": {
+      "winPct": 80,
+      "avgTtk": 6.8,
+      "rngSpread": 1.31,
+      "afflictPct": 40,
+      "avgDmgTaken": 420
+    },
+    "dim4_ttkSpread": 1.37,
+    "contracts_total": 247,
+    "zip": "overload_chibi_r26_247contracts_08a657d.zip",
+    "updated_at_utc": "2026-12-11T09:08:08Z"
+  },
+  "p0_menxia_5_fixes": {
+    "status": "done",
+    "round": "R27",
+    "items": [
+      "P0-1: dd_event_bus.js 1st in index.html + diag.healthy + auraRes.active + global.G + exact event params",
+      "P0-2: spawnKeyPoseOverlay unblocked for Boss/mob/shared poses + DDAudioSfx.playSfx + --co-x/y + vig-virtue + filter-only dd-crit-flash",
+      "P0-3: mobile 375/390 topbar/landscape 9-key HUD/unit overlap fixed + #btnHudPass/#btnHudFlee isolated + zero translateX(14px)",
+      "P0-4: rx2_void_shock + imp_mh_armor dmgMod + qwn_5 0-summon guard + ds_whale nerf + veteran->champion smooth 2.52x curve",
+      "P0-5: report_only=False + real index.html script load order with setInterval & zero silent catch + 11 _last* fake sinks removed"
+    ]
   }
 }

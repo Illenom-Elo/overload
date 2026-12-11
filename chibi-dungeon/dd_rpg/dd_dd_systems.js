@@ -378,18 +378,18 @@
 
 
   const DD_VIRTUES_EXP = [
-    { id: 'stalwart',   zh: '坚毅',   desc: '抗压+25%，护甲+12%，闪避+5', stressMod: -25, prot: 12, dodge: 5 },
+    { id: 'stalwart',   zh: '坚毅',   desc: '抗压+20%，护甲+8%，速度+1', stressMod: -20, prot: 8, spd: 1 },
     { id: 'courageous', zh: '无畏',   desc: '伤害+8%，速度+2，抗压+20%，全队减压', stressMod: -20, spd: 2, dmgPct: 8 },
     { id: 'focused',    zh: '专注',   desc: '暴击+10%，伤害+10%，抗压+10%', crit: 10, dmgPct: 10, stressMod: -10 },
-    { id: 'powerful',   zh: '强力',   desc: '伤害+25%，暴击+5%，抗压+10%', dmgPct: 25, crit: 5, stressMod: -10 },
-    { id: 'vigorous',   zh: '活力',   desc: '闪避+10，速度+3，抗压+15%', dodge: 10, spd: 3, stressMod: -15 },
+    { id: 'powerful',   zh: '强力',   desc: '伤害+14%，暴击+5%，抗压+10%', dmgPct: 14, crit: 5, stressMod: -10 },
+    { id: 'vigorous',   zh: '活力',   desc: '伤害+8%，护甲+4%，速度+2，抗压+15%', dmgPct: 8, prot: 4, spd: 2, stressMod: -15 },
   ];
   const DD_AFFLICTIONS_EXP = [
-    { id: 'paranoid',  zh: '偏执', desc: '伤害-8%，闪避-6，受压+20%，全队士气受扰', dodge: -6, dmgPct: -8, stressMod: 20 },
-    { id: 'fearful',   zh: '恐惧', desc: '伤害-15%，速度-2，闪避-4，受压+15%', dmgPct: -15, spd: -2, dodge: -4, stressMod: 15 },
-    { id: 'abusive',   zh: '暴躁', desc: '伤害+12%，闪避-8，受压+25%，易向队友施压', dmgPct: 12, dodge: -8, stressMod: 25 },
-    { id: 'hopeless',  zh: '绝望', desc: '全队受压+20%，伤害-10%，速度-2', dmgPct: -10, spd: -2, stressMod: 20 },
-    { id: 'masochist', zh: '受虐', desc: '护甲-10%，闪避-10，受压+15%', prot: -10, dodge: -10, stressMod: 15 },
+    { id: 'paranoid',  zh: '偏执', desc: '伤害-10%，暴击-3%，闪避-5，受压+20%', dodge: -5, dmgPct: -10, crit: -3, stressMod: 20 },
+    { id: 'fearful',   zh: '恐惧', desc: '伤害-15%，暴击-3%，速度-2，受压+20%', dmgPct: -15, crit: -3, spd: -2, dodge: -4, stressMod: 20 },
+    { id: 'abusive',   zh: '暴躁', desc: '伤害+12%，闪避-10，受压+25%，易向队友施压', dmgPct: 12, dodge: -10, stressMod: 25 },
+    { id: 'hopeless',  zh: '绝望', desc: '伤害-15%，暴击-5%，闪避-5，速度-2，受压+25%', dmgPct: -15, crit: -5, dodge: -5, spd: -2, stressMod: 25 },
+    { id: 'masochist', zh: '受虐', desc: '伤害-12%，暴击-3%，闪避-6，速度-1，受压+24%', dmgPct: -12, crit: -3, dodge: -6, spd: -1, stressMod: 24 },
   ];
 
   function rollResolveCheck(hero, virtueChance, rng) {
@@ -424,6 +424,8 @@
     DD_MEMORIES,
     DD_MEMORY_BY_ID,
     DD_AFFILIATIONS,
+    DD_VIRTUES_EXP,
+    DD_AFFLICTIONS_EXP,
     DD_CAMP_SKILLS,
     DD_CURIO_SUPPLY_INTERACTIONS,
     getHeroAffiliation,
@@ -517,8 +519,8 @@
   function computeCampAndBondReadiness(party, bondsMap, opts) {
     const isEn = !!(opts && opts.forceEn);
     const heroes = Array.isArray(party) ? party.filter(Boolean) : [];
-    const auraRes = (typeof computePartyAffiliationAura === 'function') ? computePartyAffiliationAura(heroes) : { activeAuras: [] };
-    const activeAuras = Array.isArray(auraRes && auraRes.activeAuras) ? auraRes.activeAuras : [];
+    const auraRes = (typeof computePartyAffiliationAura === 'function') ? computePartyAffiliationAura(heroes) : { active: [] };
+    const activeAuras = Array.isArray(auraRes && auraRes.active) ? auraRes.active : [];
 
     let topBondPair = null;
     for (let i = 0; i < heroes.length; i++) {
@@ -954,18 +956,21 @@
   if (global && global.DDEvents && typeof global.DDEvents.on === 'function') {
     global.DDEvents.on('explore:curio_inspect', function (ev) {
       try {
-        var rec = recommendCurioInteraction(ev && ev.curio, ev && ev.supplies);
-        var evalRes = evaluateCurioInteraction(ev && ev.curio, ev && ev.supplyId);
-        if (global.DDSystems) global.DDSystems._lastCurioAdvice = { rec: rec, evalRes: evalRes };
+        var curioObj = ev && ev.curio;
+        var supplies = (ev && ev.supplies) || (global && global.G && global.G.supplies) || {};
+        var rec = recommendCurioInteraction(curioObj, supplies);
+        var curioType = (curioObj && (curioObj.type || curioObj.id)) || curioObj;
+        var evalRes = evaluateCurioInteraction(curioType, supplies);
+        global.DDEvents.emit('explore:curio_advice', { rec: rec, evalRes: evalRes });
       } catch (_e) {}
     });
     global.DDEvents.on('sanctuary:refresh', function (ev) {
       try {
-        var st = (ev && ev.state) || (global && global.DDState) || {};
-        var sanPlan = computeSanitariumTreatmentPlan(st);
+        var st = (ev && ev.state) || (global && global.G) || {};
+        var sanPlan = computeSanitariumTreatmentPlan(st && st.roster, st && st.gold);
         var campPlan = planOptimalCampActions(st && st.party, st);
-        var readiness = computeCampAndBondReadiness(st && st.party, st);
-        if (global.DDSystems) global.DDSystems._lastSystemPlan = { sanPlan: sanPlan, campPlan: campPlan, readiness: readiness };
+        var readiness = computeCampAndBondReadiness(st && st.party, st && st.bonds);
+        global.DDEvents.emit('sanctuary:system_plan', { sanPlan: sanPlan, campPlan: campPlan, readiness: readiness });
       } catch (_e) {}
     });
   }
