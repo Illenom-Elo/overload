@@ -65,25 +65,26 @@
           2
         ],
         "targetScope": "single",
-        "acc": 78,
-        "dmgMin": 12,
-        "dmgMax": 22,
-        "crit": 12,
+        "acc": 86,
+        "dmgMin": 25,
+        "dmgMax": 45,
+        "crit": 16,
         "stress": 0,
         "effects": [
           {
-            "type": "sunder",
-            "dur": 3,
-            "chance": 115
+            "type": "buff",
+            "stat": "dmgPct",
+            "val": 18,
+            "dur": 2
           },
           {
             "type": "buff",
-            "stat": "dmgPct",
-            "val": 15,
+            "stat": "crit",
+            "val": 8,
             "dur": 2
           }
         ],
-        "desc": "高波动重劈 · 破甲 · 自增伤"
+        "desc": "高波动重劈 · 自增伤暴 · 辐射全队"
       },
       {
         "id": "ds_2",
@@ -110,7 +111,7 @@
           {
             "type": "buff",
             "stat": "dmgPct",
-            "val": 28,
+            "val": 42,
             "dur": 3
           },
           {
@@ -122,7 +123,7 @@
           {
             "type": "buff",
             "stat": "crit",
-            "val": 8,
+            "val": 14,
             "dur": 3
           }
         ],
@@ -221,8 +222,8 @@
         ],
         "targetScope": "front2",
         "acc": 84,
-        "dmgMin": 8,
-        "dmgMax": 14,
+        "dmgMin": 12,
+        "dmgMax": 22,
         "crit": 8,
         "stress": 0,
         "effects": [
@@ -232,12 +233,13 @@
             "chance": 110
           },
           {
-            "type": "push",
-            "amount": 1,
-            "chance": 105
+            "type": "buff",
+            "stat": "prot",
+            "val": 12,
+            "dur": 2
           }
         ],
-        "desc": "前排2人 · 冻结 · 击退",
+        "desc": "前排2人 · 冻结 · 自护甲辐射",
         "cooldown": 1
       }
     ]
@@ -332,17 +334,13 @@
           3,
           4
         ],
-        "targetScope": "ally",
+        "targetScope": "self",
         "acc": 100,
         "dmgMin": 0,
         "dmgMax": 0,
         "crit": 0,
         "stress": 0,
         "effects": [
-          {
-            "type": "guard",
-            "dur": 2
-          },
           {
             "type": "buff",
             "stat": "prot",
@@ -352,10 +350,10 @@
           {
             "type": "riposte",
             "dur": 2,
-            "dmgMod": 0.85
+            "dmgMod": 1.2
           }
         ],
-        "desc": "援护队友 · 自护甲+25%+反击",
+        "desc": "龙爪架势 · 自护甲+25%+反击",
         "cooldown": 2
       },
       {
@@ -430,8 +428,8 @@
       },
       {
         "id": "gpt_5",
-        "name": "黑曜逆鳞再生",
-        "type": "heal",
+        "name": "黑曜逆鳞冲锋",
+        "type": "melee",
         "fromRanks": [
           1,
           2,
@@ -441,21 +439,15 @@
         "targetRanks": [
           1,
           2,
-          3,
-          4
+          3
         ],
-        "targetScope": "self",
-        "acc": 100,
-        "dmgMin": 0,
-        "dmgMax": 0,
-        "crit": 0,
+        "targetScope": "single",
+        "acc": 96,
+        "dmgMin": 14,
+        "dmgMax": 21,
+        "crit": 14,
         "stress": 0,
         "effects": [
-          {
-            "type": "heal",
-            "min": 12,
-            "max": 18
-          },
           {
             "type": "selfMove",
             "delta": -2
@@ -463,11 +455,17 @@
           {
             "type": "buff",
             "stat": "prot",
-            "val": 15,
+            "val": 18,
+            "dur": 2
+          },
+          {
+            "type": "buff",
+            "stat": "dmgPct",
+            "val": 20,
             "dur": 2
           }
         ],
-        "desc": "自回血 · 前冲至1号位",
+        "desc": "前冲1号位 · 护甲+18%伤+20%",
         "cooldown": 2
       }
     ],
@@ -758,20 +756,20 @@
         "stress": 0,
         "effects": [
           {
-            "type": "heal",
-            "min": 6,
-            "max": 10
+            "type": "hot",
+            "val": 5,
+            "dur": 2
           },
           {
             "type": "stressHeal",
             "val": 10
           },
           {
-            "type": "selfMove",
-            "delta": 1
+            "type": "torchDelta",
+            "val": 10
           }
         ],
-        "desc": "友军回血+减压 · 自后退",
+        "desc": "友军再生+减压 · 光照+10",
         "cooldown": 1
       }
     ],
@@ -1247,7 +1245,7 @@
           },
           {
             "type": "bleed",
-            "dmg": 4,
+            "dmg": 7,
             "dur": 3,
             "chance": 130
           }
@@ -1277,7 +1275,7 @@
         "effects": [
           {
             "type": "bleed",
-            "dmg": 3,
+            "dmg": 6,
             "dur": 3,
             "chance": 115
           },
@@ -1649,11 +1647,11 @@
             "chance": 130
           },
           {
-            "type": "armorPierce",
-            "val": true
+            "type": "detonateDot",
+            "mult": 1.5
           }
         ],
-        "desc": "穿甲 · 灼烧+破甲收尾",
+        "desc": "灼烧+破甲 · 过载催化引爆",
         "cooldown": 1
       }
     ]
@@ -2299,8 +2297,7 @@
         "stress": 0,
         "effects": [
           {
-            "type": "burn",
-            "dmg": 4,
+            "type": "void",
             "dur": 3,
             "chance": 125
           },
@@ -2319,7 +2316,7 @@
             "max": 70
           }
         ],
-        "desc": "光照-12 · 灼烧+衰变 · 偷金"
+        "desc": "光照-12 · 虚空+衰变 · 偷金"
       },
       {
         "id": "glm_2",
@@ -2394,11 +2391,11 @@
             "max": 95
           },
           {
-            "type": "armorPierce",
-            "val": true
+            "type": "stealth",
+            "dur": 2
           }
         ],
-        "desc": "穿甲 · 窃增益+偷金 · 暗光暴击"
+        "desc": "窃增益+偷金 · 潜行 · 暗光暴击"
       },
       {
         "id": "glm_4",
@@ -2445,21 +2442,20 @@
       },
       {
         "id": "glm_5",
-        "name": "寒霜狐尾扫击",
+        "name": "寒霜狐尾点穴",
         "type": "melee",
         "fromRanks": [
           1,
-          2,
-          3
+          2
         ],
         "targetRanks": [
           1,
           2
         ],
-        "targetScope": "front2",
+        "targetScope": "single",
         "acc": 92,
-        "dmgMin": 6,
-        "dmgMax": 11,
+        "dmgMin": 8,
+        "dmgMax": 13,
         "crit": 12,
         "stress": 0,
         "effects": [
@@ -2473,7 +2469,7 @@
             "delta": 1
           }
         ],
-        "desc": "前排2人冻结 · 自后退1格",
+        "desc": "单体冻结 · 自后退1格",
         "cooldown": 1
       }
     ],
@@ -2597,7 +2593,7 @@
           {
             "type": "summon",
             "count": 3,
-            "power": 5,
+            "power": 18,
             "elem": "shock"
           },
           {
@@ -2626,14 +2622,14 @@
         ],
         "targetScope": "single",
         "acc": 96,
-        "dmgMin": 5,
-        "dmgMax": 8,
+        "dmgMin": 8,
+        "dmgMax": 12,
         "crit": 12,
         "stress": 0,
         "effects": [
           {
             "type": "summonBarrage",
-            "dmgPerSummon": 5
+            "dmgPerSummon": 20
           },
           {
             "type": "mark",
@@ -2668,7 +2664,7 @@
           {
             "type": "summon",
             "count": 3,
-            "power": 6,
+            "power": 20,
             "elem": "burn"
           },
           {
@@ -2737,14 +2733,14 @@
         ],
         "targetScope": "all",
         "acc": 95,
-        "dmgMin": 6,
-        "dmgMax": 10,
+        "dmgMin": 9,
+        "dmgMax": 16,
         "crit": 15,
         "stress": 0,
         "effects": [
           {
             "type": "detonateSummons",
-            "dmgPerSummon": 7
+            "dmgPerSummon": 26
           },
           {
             "type": "void",
@@ -2887,13 +2883,9 @@
             "type": "sunder",
             "dur": 3,
             "chance": 140
-          },
-          {
-            "type": "armorPierce",
-            "val": true
           }
         ],
-        "desc": "自损78%HP · 全体穿甲灼烧+破甲"
+        "desc": "自损78%HP · 全体灼烧+破甲"
       },
       {
         "id": "wnx_2",
@@ -3111,23 +3103,25 @@
         "type": "melee",
         "fromRanks": [
           1,
-          2
+          2,
+          3
         ],
         "targetRanks": [
           1,
           2
         ],
         "targetScope": "single",
-        "acc": 95,
-        "dmgMin": 12,
-        "dmgMax": 19,
-        "crit": 22,
+        "acc": 98,
+        "dmgMin": 16,
+        "dmgMax": 25,
+        "crit": 26,
         "stress": 0,
         "effects": [
           {
-            "type": "sunder",
+            "type": "bleed",
+            "dmg": 6,
             "dur": 3,
-            "chance": 125
+            "chance": 135
           },
           {
             "type": "buff",
@@ -3136,7 +3130,7 @@
             "dur": 2
           }
         ],
-        "desc": "单体破甲+重度流血",
+        "desc": "三连突刺 · 100%重度流血+暴击",
         "cooldown": 2
       },
       {
@@ -3179,11 +3173,11 @@
           1,
           2
         ],
-        "targetScope": "front2",
+        "targetScope": "single",
         "acc": 92,
-        "dmgMin": 7,
-        "dmgMax": 11,
-        "crit": 12,
+        "dmgMin": 9,
+        "dmgMax": 14,
+        "crit": 14,
         "stress": 0,
         "effects": [
           {
@@ -3197,7 +3191,7 @@
             "dur": 2
           }
         ],
-        "desc": "前排横斩 · 后撤2格+高闪避",
+        "desc": "精准刺击 · 后撤2格+高闪避",
         "cooldown": 1
       },
       {
@@ -3449,18 +3443,18 @@
           3,
           4
         ],
-        "targetScope": "back2",
-        "acc": 94,
-        "dmgMin": 8,
-        "dmgMax": 13,
-        "crit": 12,
+        "targetScope": "single",
+        "acc": 96,
+        "dmgMin": 10,
+        "dmgMax": 16,
+        "crit": 14,
         "stress": 0,
         "effects": [
           {
             "type": "blight",
-            "dmg": 4,
+            "dmg": 9,
             "dur": 3,
-            "chance": 125
+            "chance": 130
           },
           {
             "type": "curse",
@@ -3468,7 +3462,7 @@
             "chance": 125
           }
         ],
-        "desc": "后排2人 · 剧毒+衰变",
+        "desc": "单体高额剧毒+衰变",
         "cooldown": 1
       }
     ]
@@ -3744,8 +3738,8 @@
         ],
         "targetScope": "single",
         "acc": 98,
-        "dmgMin": 3,
-        "dmgMax": 6,
+        "dmgMin": 14,
+        "dmgMax": 22,
         "crit": 10,
         "stress": 0,
         "effects": [
@@ -3818,8 +3812,8 @@
         ],
         "targetScope": "back2",
         "acc": 96,
-        "dmgMin": 7,
-        "dmgMax": 11,
+        "dmgMin": 16,
+        "dmgMax": 24,
         "crit": 18,
         "stress": 0,
         "effects": [
@@ -3854,8 +3848,8 @@
         ],
         "targetScope": "all",
         "acc": 92,
-        "dmgMin": 3,
-        "dmgMax": 6,
+        "dmgMin": 9,
+        "dmgMax": 15,
         "crit": 10,
         "stress": 0,
         "effects": [
@@ -3890,8 +3884,8 @@
         ],
         "targetScope": "single",
         "acc": 105,
-        "dmgMin": 16,
-        "dmgMax": 26,
+        "dmgMin": 34,
+        "dmgMax": 52,
         "crit": 28,
         "stress": 0,
         "effects": [

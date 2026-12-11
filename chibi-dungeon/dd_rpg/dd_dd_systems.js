@@ -866,5 +866,107 @@
     global.DDSystems.computeDungeonRetreatAdvisor = computeDungeonRetreatAdvisor;
   }
 
+
+  // H14-8: Recommend optimal campfire respite sequence within 12-point budget
+  function planOptimalCampActions(party, expState, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const budget = Math.max(0, Math.min(24, Number((opts && opts.budget != null) ? opts.budget : 12)));
+    const heroes = Array.isArray(party) ? party.filter((h) => h && !h.dead) : [];
+    const exp = (expState && typeof expState === 'object') ? expState : {};
+    const byId = Object.create(null);
+    for (let i = 0; i < DD_CAMP_SKILLS.length; i++) byId[DD_CAMP_SKILLS[i].id] = DD_CAMP_SKILLS[i];
+
+    let hpPctSum = 0;
+    let stressSum = 0;
+    let maxStress = 0;
+    let hasDisease = false;
+    let hasInjury = false;
+    for (let i = 0; i < heroes.length; i++) {
+      const h = heroes[i];
+      const maxHp = Math.max(1, Number(h.maxHp || (h.stats && h.stats.maxHp) || 100));
+      const hp = Math.max(0, Number(h.hp != null ? h.hp : maxHp));
+      hpPctSum += (hp / maxHp) * 100;
+      const st = Math.max(0, Number(h.stress || 0));
+      stressSum += st;
+      if (st > maxStress) maxStress = st;
+      if (Array.isArray(h.diseases) && h.diseases.length > 0) hasDisease = true;
+      if (h.grievous > 0 || h.injured) hasInjury = true;
+    }
+    const cnt = Math.max(1, heroes.length);
+    const avgHpPct = heroes.length ? Math.round(hpPctSum / cnt) : 100;
+    const avgStress = heroes.length ? Math.round(stressSum / cnt) : 0;
+    const torch = Number.isFinite(Number(exp.torch)) ? Math.max(0, Math.min(100, Number(exp.torch))) : 75;
+    const needWatch = !exp.ambushPrevented;
+
+    const chosen = [];
+    const picked = Object.create(null);
+    let spent = 0;
+    const tryPick = (id, reasonZh, reasonEn) => {
+      const sk = byId[id];
+      if (!sk || picked[id]) return false;
+      const cost = Number(sk.cost || 0);
+      if (spent + cost > budget) return false;
+      picked[id] = true;
+      spent += cost;
+      chosen.push({
+        id: sk.id,
+        zh: sk.zh,
+        icon: sk.icon || '🔥',
+        cost,
+        reason: isEn ? reasonEn : reasonZh
+      });
+      return true;
+    };
+
+    if (needWatch) tryPick('camp_watch', '防夜间伏击+全队先攻', 'Prevent night ambush + SPD');
+    if (hasDisease) tryPick('camp_clinic', '驱散全队疾病+回血', 'Cure diseases + heal');
+    if (maxStress >= 45 || avgStress >= 30) tryPick('camp_song', '全队减压28+羁绊', 'Party stress -28 + bond');
+    if (avgHpPct < 82 || hasInjury) tryPick('camp_feast', '全队回血35%+清重伤', 'Party heal 35% + cure injury');
+    if (torch < 65) tryPick('camp_elem', '补火把+元素反应增伤30%', 'Restore torch +30% reaction DMG');
+    tryPick('camp_sharpen', '下4战伤害+18%暴击+8%', '+18% DMG & +8% CRIT (4 battles)');
+    tryPick('camp_elem', '下4战元素反应增伤30%', '+30% reaction DMG (4 battles)');
+    if (avgStress > 0) tryPick('camp_song', '巩固士气减压', 'Top off stress recovery');
+    if (avgHpPct < 100) tryPick('camp_feast', '补满全队生命', 'Top off party HP');
+
+    const names = chosen.map((a) => `${a.icon}${a.zh}(${a.cost})`).join(' → ');
+    const summaryText = chosen.length
+      ? (isEn
+          ? `⛺ Optimal Camp Plan (${spent}/${budget} pts): ${chosen.map((a) => `${a.id}(${a.cost})`).join(' -> ')}`
+          : `⛺ 最优扎营方案（${spent}/${budget}点）：${names}`)
+      : (isEn ? '⛺ No camp actions fit current budget' : '⛺ 当前扎营点数不足');
+
+    return {
+      ok: true,
+      budget,
+      totalCost: spent,
+      remainingPoints: budget - spent,
+      ambushPrevented: !!picked.camp_watch || !!exp.ambushPrevented,
+      avgHpPct,
+      maxStress,
+      actions: chosen,
+      summaryText
+    };
+  }
+
+  global.planOptimalCampActions = planOptimalCampActions;
+  if (global.DDSystems) global.DDSystems.planOptimalCampActions = planOptimalCampActions;
   if (global.DDSystems) global.DDSystems.computeCampAndBondReadiness = computeCampAndBondReadiness;
+  if (global && global.DDEvents && typeof global.DDEvents.on === 'function') {
+    global.DDEvents.on('explore:curio_inspect', function (ev) {
+      try {
+        var rec = recommendCurioInteraction(ev && ev.curio, ev && ev.supplies);
+        var evalRes = evaluateCurioInteraction(ev && ev.curio, ev && ev.supplyId);
+        if (global.DDSystems) global.DDSystems._lastCurioAdvice = { rec: rec, evalRes: evalRes };
+      } catch (_e) {}
+    });
+    global.DDEvents.on('sanctuary:refresh', function (ev) {
+      try {
+        var st = (ev && ev.state) || (global && global.DDState) || {};
+        var sanPlan = computeSanitariumTreatmentPlan(st);
+        var campPlan = planOptimalCampActions(st && st.party, st);
+        var readiness = computeCampAndBondReadiness(st && st.party, st);
+        if (global.DDSystems) global.DDSystems._lastSystemPlan = { sanPlan: sanPlan, campPlan: campPlan, readiness: readiness };
+      } catch (_e) {}
+    });
+  }
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -263,20 +263,30 @@
     try {
       // Gate 6: First-user-gesture AudioContext.resume() unlock for iOS/Safari
       var unlockOpts = { once: true, capture: true, passive: true };
-      document.addEventListener('pointerdown', unlockAudio, unlockOpts);
-      document.addEventListener('touchstart', unlockAudio, unlockOpts);
-      document.addEventListener('keydown', unlockAudio, unlockOpts);
-      document.addEventListener('click', unlockAudio, unlockOpts);
+      var _onGestureUnlock = function () {
+        unlockAudio();
+        if (global.DDEvents && typeof global.DDEvents.emit === 'function') {
+          global.DDEvents.emit('audio:unlock', {});
+          global.DDEvents.emit('audio:status', {});
+        }
+      };
+      document.addEventListener('pointerdown', _onGestureUnlock, unlockOpts);
+      document.addEventListener('touchstart', _onGestureUnlock, unlockOpts);
+      document.addEventListener('keydown', _onGestureUnlock, unlockOpts);
+      document.addEventListener('click', _onGestureUnlock, unlockOpts);
       document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible' && ctx && (ctx.state === 'suspended' || ctx.state === 'interrupted')) {
           try { ctx.resume().catch(function () {}); } catch (_) {}
         }
       });
 
-      // Sync mute toggle changes
+      // Sync mute & volume toggle changes
       document.addEventListener('change', function (ev) {
         if (ev && ev.target && ev.target.id === 'setSfxMuted') {
           setMuted(!!ev.target.checked);
+          if (global.DDEvents && typeof global.DDEvents.emit === 'function') global.DDEvents.emit('audio:status', {});
+        } else if (ev && ev.target && ev.target.id === 'setSfxVolume') {
+          if (global.DDEvents && typeof global.DDEvents.emit === 'function') global.DDEvents.emit('audio:set_volume', { volume: Number(ev.target.value) });
         }
       }, true);
 
@@ -307,6 +317,8 @@
         });
         global.DDEvents.on('combat:mythic_drop', function (ev) { playSfx(selectCombatAudioCue('mythic_drop', ev).cueKey); });
         global.DDEvents.on('combat:defeat', function () { playSfx(Object.prototype.hasOwnProperty.call(SFX_LIBRARY, 'defeat') ? 'defeat' : 'affliction_toll'); });
+        global.DDEvents.on('combat:hot_tick', function (ev) { playSfx(selectCombatAudioCue('hot_tick', ev).cueKey); });
+        global.DDEvents.on('combat:sot_tick', function (ev) { playSfx(selectCombatAudioCue('sot_tick', ev).cueKey); });
         global.DDEvents.on('combat:deaths_door_save', function () { playSfx('deaths_door_save'); });
         global.DDEvents.on('combat:heal', function () { playSfx('heal'); });
         global.DDEvents.on('combat:stress', function () { playSfx('stress'); });
@@ -315,6 +327,10 @@
         global.DDEvents.on('combat:support', function (ev) { playSfx(ev && ev.isBuff ? 'shield_block' : 'heal'); });
         global.DDEvents.on('combat:resolve', function (ev) { playSfx(ev && ev.isVirtue ? 'virtue_chime' : 'affliction_toll'); });
         global.DDEvents.on('combat:victory', function () { playSfx('victory'); });
+        global.DDEvents.on('combat:boss_telegraph_broken', function () { playSfx(Object.prototype.hasOwnProperty.call(SFX_LIBRARY, 'reaction_triple') ? 'reaction_triple' : 'virtue_chime'); });
+        global.DDEvents.on('combat:unit_displaced', function () { playSfx('dodge'); });
+        global.DDEvents.on('combat:virtue_rally', function () { playSfx('virtue_chime'); });
+        global.DDEvents.on('combat:encounter_surprise', function (ev) { playSfx(ev && ev.ambushed ? 'affliction_toll' : 'virtue_chime'); });
         global.DDEvents.on('log:add', function (ev) {
           var cue = resolveAudioCueForLog(ev && ev.msg);
           if (cue) playSfx(cue);
@@ -389,6 +405,22 @@
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) { global.DDAudioSfx = api; global.DDAudioSFX = api; }
+  if (global && global.DDEvents && typeof global.DDEvents.on === 'function') {
+    global.DDEvents.on('audio:set_volume', function (ev) {
+      try { api.setVolume(ev && ev.volume); } catch (_e) {}
+    });
+    global.DDEvents.on('audio:unlock', function () {
+      try {
+        if (!api.isGestureUnlocked()) api.unlockAudio();
+        api._lastVoices = api.getActiveVoices();
+      } catch (_e) {}
+    });
+    global.DDEvents.on('audio:status', function () {
+      try {
+        api._lastStatus = { unlocked: api.isGestureUnlocked(), voices: api.getActiveVoices() };
+      } catch (_e) {}
+    });
+  }
 
   if (hasDoc) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

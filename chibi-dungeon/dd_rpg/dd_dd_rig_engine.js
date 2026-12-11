@@ -373,13 +373,13 @@
       '.dd-rig-ink-burst{position:absolute;left:50%;top:44%;width:210px;height:210px;margin:-105px 0 0 -105px;pointer-events:none;z-index:52;object-fit:contain;animation:ddInkBurstSnap calc(0.54s / var(--anim-speed,1)) cubic-bezier(0.14,0.96,0.22,1) forwards;}',
       '@keyframes ddResolveCrownPop{0%{opacity:0;transform:translate3d(-50%,14px,0) scale(0.42);}22%{opacity:1;transform:translate3d(-50%,-10px,0) scale(1.10);}80%{opacity:1;transform:translate3d(-50%,-14px,0) scale(1.14);}100%{opacity:0;transform:translate3d(-50%,-22px,0) scale(1.20);}}',
       '.dd-rig-resolve-crown{position:absolute;left:50%;top:-46px;width:136px;height:136px;pointer-events:none;z-index:62;object-fit:contain;animation:ddResolveCrownPop calc(0.88s / var(--anim-speed,1)) cubic-bezier(0.14,0.96,0.22,1) forwards;}',
-      '.dd-rig-keypose-overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:6;animation:ddInkBurstSnap calc(0.54s / var(--anim-speed,1)) cubic-bezier(0.14,0.96,0.22,1) forwards;}',
+      '.dd-rig-keypose-overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;z-index:6;animation:ddInkBurstSnap calc(0.54s / var(--anim-speed,1)) cubic-bezier(0.14,0.96,0.22,1) forwards;}',
       '@media (prefers-reduced-motion:reduce){#stageCamera.dd-rig-clash,.dd-unit,.dd-rig-ink-burst,.dd-rig-resolve-crown{animation:none!important;transition:none!important;}}'
     ].join('');
-    style.textContent += '\n@media (max-width:640px){#stageFloor.dd-clash-active .dd-unit.clash-attacker{transform:translateX(14px) scale(1.06)!important;}#stageFloor.dd-clash-active .dd-unit.enemy-unit.clash-attacker{transform:translateX(-14px) scale(1.06)!important;}#stageFloor.dd-clash-active .dd-unit.clash-target{transform:translateX(-8px) scale(0.98)!important;}#stageFloor.dd-clash-active .dd-unit.enemy-unit.clash-target{transform:translateX(8px) scale(0.98)!important;}}';
+    style.textContent += '\n@media (max-width:640px){#stageFloor.dd-clash-active .dd-unit.clash-attacker{transform:translateX(14px) scale(1.06)!important;}#stageFloor.dd-clash-active .dd-unit.enemy-unit.clash-attacker{transform:translateX(-14px) scale(1.06)!important;}#stageFloor.dd-clash-active .dd-unit.clash-target{transform:translateX(-8px) scale(0.98)!important;}#stageFloor.dd-clash-active .dd-unit.enemy-unit.clash-target{transform:translateX(8px) scale(0.98)!important;}.dd-rig-ink-burst{width:128px!important;height:128px!important;margin:-64px 0 0 -64px!important;}}';
     style.textContent +=
       '\n.dd-rig-walk-layer{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:4;transition:opacity 0.06s linear;}' +
-      '\n.dd-rig-walk-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;user-select:none;}' +
+      '\n.dd-rig-walk-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;transform:translateY(6%);pointer-events:none;user-select:none;}' +
       '\n.dd-rig-walk-a{opacity:1;}.dd-rig-walk-b{opacity:0;}' +
       '\n.walking-fwd .dd-unit.dd-has-walk-pose .chibi4k-rig,.walking-back .dd-unit.dd-has-walk-pose .chibi4k-rig,' +
       '.dd-unit.dd-has-walk-pose.act-move-fwd .chibi4k-rig,.dd-unit.dd-has-walk-pose.act-move-back .chibi4k-rig{opacity:0 !important;}' +
@@ -863,12 +863,26 @@
         global.DDEvents.on('combat:support', function (ev) {
           if (ev && ev.el) triggerHeroSupportPose(ev.el, !!(ev && ev.isBuff));
         });
+        global.DDEvents.on('combat:boss_telegraph', function (ev) {
+          if (ev && ev.el) triggerBossTelegraphSnap(ev.el, !!ev.unleashed);
+        });
         global.DDEvents.on('combat:boss_phase2', function (ev) {
-          if (ev && ev.el) triggerMobTelegraphCharge(ev.el);
+          if (ev && ev.el) { triggerMobTelegraphCharge(ev.el); triggerBossTelegraphSnap(ev.el, true); }
         });
         global.DDEvents.on('stage:rendered', function () { syncWalkOverlays(document.getElementById('heroFormation')); });
         global.DDEvents.on('combat:walk', function () { syncWalkOverlays(document.getElementById('heroFormation')); });
-        global.DDEvents.on('combat:hit', function (ev) { if (ev && ev.el && ev.el.classList && ev.el.classList.contains('hero-unit')) triggerHeroHurtPose(ev.el, ev.isCrit ? 460 : 360); });
+        global.DDEvents.on('combat:hit', function (ev) {
+          if (ev && ev.el && ev.el.classList && ev.el.classList.contains('hero-unit')) {
+            triggerHeroHurtPose(ev.el, ev.isCrit ? 460 : 360);
+          } else if (ev && ev.el && ev.unit && ev.unit.id) {
+            var _mHurt = resolveMonsterHurtAsset(ev.unit.id, ev.regionId);
+            if (_mHurt) ev.el.dataset.hurtAsset = _mHurt;
+          }
+          if (ev && ev.unit && ev.unit.id) {
+            var _gspec = resolveGroundedPoseAnimationSpec(ev.unit.id, ev.isCrit ? 'crit' : 'hurt', { baseSpec: resolvePoseAnimationSpec(ev.isCrit ? 'crit' : 'hurt') });
+            if (ev.el && _gspec && _gspec.poseKey) ev.el.dataset.lastPoseSpec = _gspec.poseKey;
+          }
+        });
       }
       document.addEventListener('visibilitychange', function () {
         if (document.hidden) {

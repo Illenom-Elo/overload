@@ -143,6 +143,7 @@
     st.forgeOre = Math.round(safeNum(rawOre, 18, 0, 1e6));
     if (st.ore !== undefined) st.ore = st.forgeOre;
     st.heirlooms = Math.round(safeNum(st.heirlooms, 4, 0, 1e6));
+    if (st.shards !== undefined) st.shards = Math.round(safeNum(st.shards, 0, 0, 1e6));
     st.torches = Math.round(safeNum(st.torches, 12, 0, 99));
 
     if (!st.facilities || typeof st.facilities !== 'object') {
@@ -176,6 +177,14 @@
       }
       return it;
     });
+    if (Array.isArray(st.inventory)) {
+      var _preInvLen = st.inventory.length;
+      st.inventory = st.inventory.filter(function (it) {
+        if (typeof it === 'string') return it.length > 0 && !FORBIDDEN_KEYS[it];
+        return !!(it && typeof it === 'object' && !Array.isArray(it) && (!it.id || !FORBIDDEN_KEYS[String(it.id)]));
+      });
+      if (st.inventory.length !== _preInvLen) repaired = true;
+    }
 
     if (!Array.isArray(st.restingUids)) { st.restingUids = []; repaired = true; }
     var dedupeStrList = function (arr, cap) {
@@ -485,6 +494,9 @@
       if (nextJson !== raw) {
         localStorage.setItem(SAVE_KEY, nextJson);
       }
+      if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+        global.DDEvents.emit('save:health_check', { state: res.state });
+      }
       return res;
     } catch (_) {
       return null;
@@ -492,6 +504,14 @@
   }
 
   runOnStoredSave();
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('click', function (ev) {
+      var btn = ev && ev.target && ev.target.closest ? ev.target.closest('[data-save-export],[data-save-import]') : null;
+      if (!btn || !global || !global.DDEvents || typeof global.DDEvents.emit !== 'function') return;
+      if (btn.hasAttribute('data-save-export')) global.DDEvents.emit('save:export_request', { state: global.G || null });
+      else if (btn.hasAttribute('data-save-import')) global.DDEvents.emit('save:import_request', { payload: btn.dataset.savePayload || '' });
+    }, true);
+  }
 
   function computeSaveHealthDashboard(saveObj, opts) {
     var isEn = !!(opts && opts.forceEn);
@@ -542,6 +562,28 @@
     var okCnt = checks.filter(function (c) { return c.ok; }).length;
     var score = Math.round((okCnt / checks.length) * 100);
     return { healthy: okCnt === checks.length, score: score, passedCount: okCnt, totalCount: checks.length, checks: checks };
+  }
+
+  if (global && global.DDEvents && typeof global.DDEvents.on === 'function') {
+    global.DDEvents.on('save:export_request', function (ev) {
+      try {
+        var snap = exportSaveSnapshot((ev && (ev.state || ev.raw)) || null);
+        if (global.DDSaveGuard) global.DDSaveGuard._lastSnapshot = snap;
+        global.DDEvents.emit('save:export_ready', { snapshot: snap });
+      } catch (_e) {}
+    });
+    global.DDEvents.on('save:import_request', function (ev) {
+      try {
+        var res = importSaveSnapshot((ev && (ev.payload || ev.snapshot)) || null);
+        global.DDEvents.emit('save:import_done', res || { ok: false });
+      } catch (_e) {}
+    });
+    global.DDEvents.on('save:health_check', function (ev) {
+      try {
+        var dash = computeSaveHealthDashboard((ev && ev.state) || null, ev || {});
+        if (global.DDSaveGuard) global.DDSaveGuard._lastHealth = dash;
+      } catch (_e) {}
+    });
   }
 
   global.DDSaveGuard = {

@@ -549,7 +549,10 @@
 
   function transformHeroSkills(baseSkills, spec) {
     if (!spec || !Array.isArray(baseSkills)) return baseSkills;
-    const _specTag = `${spec.stage || 1}:${spec.id || spec.name || ''}:v2kit`;
+    const _specStage = spec.stage || (spec.idx != null && spec.suffix ? 2 : 1);
+    const _specId = spec.id || spec.name || (spec.idx != null ? ('s2_' + spec.idx) : (spec.tag || spec.suffix || 'evo'));
+    const _specLabel = spec.zh || spec.name || spec.tag || (spec.suffix ? String(spec.suffix).replace(/^·/, '') : '真解进化');
+    const _specTag = `${_specStage}:${_specId}:v2kit`;
     if (baseSkills.some(s => s && s._evoApplied === _specTag)) {
       return baseSkills.map(s => Object.assign({}, s, {
         effects: (s.effects || []).map(e => Object.assign({}, e)),
@@ -927,11 +930,12 @@
       }
 
       cloned.evoChanges = evoChanges;
-      cloned.evoStage = spec.stage;
-      cloned.evoColor = spec.color;
+      cloned.evoStage = _specStage;
+      cloned.evoColor = spec.color || '#f0c040';
+      const _cleanOrigDesc = String(orig.desc || '').replace(/^\[[^\]]+\]\s*/, '').replace(/^[^｜]+｜\s*/, '');
       cloned.desc = evoChanges.length
-        ? `[${spec.zh}] ${evoChanges.join(' / ')} ｜ ${orig.desc || ''}`
-        : `[${spec.zh}] ${orig.desc || ''}`;
+        ? `[${_specLabel}] ${evoChanges.join(' / ')} ｜ ${_cleanOrigDesc}`
+        : `[${_specLabel}] ${_cleanOrigDesc}`;
       cloned._evoApplied = _specTag;
       return cloned;
     });
@@ -1373,6 +1377,83 @@
     };
   }
 
+
+  // H14-10: Compute exact cast/gold/heirloom/guildLv deficits to unlock the hero's next Stage-1 or Stage-2 evolution
+  function computeEvolutionUnlockRoadmap(hero, guildLv, resources, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const gLv = Math.max(1, Math.floor(Number(guildLv) || 1));
+    const res = (resources && typeof resources === 'object') ? resources : {};
+    const gold = Math.max(0, Number(res.gold || 0));
+    const heirlooms = Math.max(0, Number(res.heirlooms || 0));
+    if (!hero || typeof hero !== 'object') {
+      return { ok: false, stage: 0, nextStage: 0, readyNow: false, closestBranch: null, deficits: null, summaryText: '' };
+    }
+    const stage = (hero.evoStage2Idx != null) ? 2 : ((hero.evoStage1Idx != null) ? 1 : 0);
+    if (stage >= 2) {
+      return {
+        ok: true,
+        stage: 2,
+        nextStage: 0,
+        readyNow: false,
+        mastered: true,
+        closestBranch: null,
+        deficits: { casts: 0, gold: 0, heirlooms: 0, guildLv: 0 },
+        summaryText: isEn ? '👑 Stage-2 Ultimate Mastered' : '👑 已达成二阶完全体终极流派'
+      };
+    }
+    const nextStage = stage + 1;
+    const costCfg = (nextStage === 1) ? STAGE1_COST : STAGE2_COST;
+    const reqUses = (nextStage === 1) ? STAGE1_REQUIRED_USES : STAGE2_REQUIRED_USES;
+    const reqGuildLv = Number((costCfg && costCfg.guildLv) || (nextStage === 1 ? 1 : 3));
+    const reqGold = Number((costCfg && costCfg.gold) || 0);
+    const reqHl = Number((costCfg && costCfg.heirlooms) || 0);
+
+    const usesArr = Array.isArray(hero.skillUses) ? hero.skillUses : [0, 0, 0, 0, 0];
+    let bestIdx = 0;
+    let bestUses = -1;
+    for (let i = 0; i < 5; i++) {
+      const u = Math.max(0, Math.floor(Number(usesArr[i] || 0)));
+      if (u > bestUses) { bestUses = u; bestIdx = i; }
+    }
+    const castsNeeded = Math.max(0, reqUses - bestUses);
+    const goldNeeded = Math.max(0, reqGold - gold);
+    const hlNeeded = Math.max(0, reqHl - heirlooms);
+    const guildLvNeeded = Math.max(0, reqGuildLv - gLv);
+    const readyNow = (castsNeeded === 0 && goldNeeded === 0 && hlNeeded === 0 && guildLvNeeded === 0);
+
+    const spec = getStyleSpec(
+      hero.id || hero.heroId || '',
+      nextStage === 1 ? bestIdx : Number(hero.evoStage1Idx || 0),
+      nextStage === 2 ? bestIdx : null
+    );
+    const branchName = spec ? (isEn ? (spec.en || spec.zh || spec.tag) : (spec.zh || spec.tag)) : ('#' + (bestIdx + 1));
+
+    const gaps = [];
+    if (guildLvNeeded > 0) gaps.push(isEn ? `Guild Lv.${reqGuildLv}` : `公会Lv.${reqGuildLv}`);
+    if (castsNeeded > 0) gaps.push(isEn ? `${castsNeeded} casts` : `差${castsNeeded}次施放`);
+    if (goldNeeded > 0) gaps.push(isEn ? `${goldNeeded}G` : `差${goldNeeded}🪙`);
+    if (hlNeeded > 0) gaps.push(isEn ? `${hlNeeded} Heirlooms` : `差${hlNeeded}🏺`);
+
+    const summaryText = readyNow
+      ? (isEn
+          ? `✨ Ready to unlock S${nextStage} [${branchName}]!`
+          : `✨ 可立即解锁${nextStage === 1 ? '一阶' : '二阶'}【${branchName}】！`)
+      : (isEn
+          ? `📈 Next S${nextStage} [${branchName}] (${bestUses}/${reqUses}): need ${gaps.join(', ')}`
+          : `📈 距${nextStage === 1 ? '一阶' : '二阶'}【${branchName}】(${bestUses}/${reqUses})：${gaps.join(' · ')}`);
+
+    return {
+      ok: true,
+      stage,
+      nextStage,
+      readyNow,
+      mastered: false,
+      closestBranch: { skillIdx: bestIdx, name: branchName, uses: bestUses, reqUses },
+      deficits: { casts: castsNeeded, gold: goldNeeded, heirlooms: hlNeeded, guildLv: guildLvNeeded },
+      summaryText
+    };
+  }
+
   const api = {
     STAGE1_REQUIRED_USES,
     STAGE2_REQUIRED_USES,
@@ -1396,7 +1477,21 @@
     evaluateDoctrineEquipmentSynergy,
     computePartyDoctrineSynergyMatrix,
     getDoctrineBuildCard,
+    computeEvolutionUnlockRoadmap,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDSkillEvolution = api;
+  if (global && global.DDEvents && typeof global.DDEvents.on === 'function') {
+    global.DDEvents.on('sanctuary:refresh', function (ev) {
+      try {
+        var st = (ev && ev.state) || (global && global.DDState) || {};
+        var hero = (ev && ev.hero) || (Array.isArray(st.roster) && st.roster[0]) || null;
+        if (!hero) return;
+        var bestDoc = recommendBestDoctrineForHero(hero, st);
+        var syn = evaluateDoctrineEquipmentSynergy(hero, bestDoc && bestDoc.doctrineId);
+        var roadmap = computeEvolutionUnlockRoadmap(hero, st);
+        api._lastEvoPlan = { bestDoc: bestDoc, syn: syn, roadmap: roadmap };
+      } catch (_e) {}
+    });
+  }
 })(typeof window !== 'undefined' ? window : globalThis);

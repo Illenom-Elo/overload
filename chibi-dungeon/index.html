@@ -651,7 +651,9 @@
     .torch-top { font-size: 11px; gap: 4px; }
     .stage-tools .q-btn { padding: 4px 7px; font-size: 11px; }
 
-    #stageFloor { bottom: 34px; top: 52px; padding: 0 1.5%; }
+    #stageBg { background-position: 0px bottom; }
+    #stageFloor { bottom: 4px; top: 52px; padding: 0 1.5%; }
+    .unit-sprite-wrap { margin-bottom: -5px; } .unit-pedestal { height: 10px; margin-top: -10px; } .unit-bars { margin-top: 1px; gap: 1px; }
     .unit-sprite { height: clamp(68px, 19vw, 108px); object-position: center bottom; }
     .dd-unit.span-2 .unit-sprite, .dd-unit.boss-unit .unit-sprite { height: clamp(88px, 24vw, 138px); }
     .u-name-tag { font-size: 9.5px; }
@@ -1263,7 +1265,7 @@
     .dd-skill-btn, .dd-util-btn { min-height: 34px !important; padding: 3px 2px !important; }
     .sk-ico { font-size: 14px !important; }
     .skill-desc-strip { display: flex !important; font-size: 10.5px !important; padding: 2px 6px !important; min-height: 20px !important; }
-    #stageFloor { padding-top: 28px !important; padding-bottom: 6px !important; }
+    #stageFloor { padding-top: 28px !important; bottom: 4px !important; padding-bottom: 0 !important; }
     .unit-sprite { height: clamp(58px, 22vh, 84px) !important; }
     .dd-unit.hero-unit .chibi4k-puppet { width: clamp(58px, 22vh, 84px) !important; height: clamp(58px, 22vh, 84px) !important; }
     .dd-unit.span-2 .unit-sprite, .dd-unit.boss-unit .unit-sprite { height: clamp(72px, 27vh, 102px) !important; }
@@ -1919,7 +1921,7 @@
   }
   @media (max-width: 480px) and (max-height: 720px) {
     html, body, #dungeonView { max-width: 100vw; overflow-x: hidden; }
-    #stageFloor { top: 74px !important; bottom: 28px !important; }
+    #stageFloor { top: 74px !important; bottom: 4px !important; }
     #hudPanel { min-height: 196px !important; }
     .corridor-prop-box { padding-bottom: 2px !important; max-width: 100% !important; }
     .prop-card {
@@ -3513,16 +3515,16 @@
   </div>
 </div>
 
-<script src="dd_rpg/dd_regions.js?v=h13"></script>
-<script src="dd_rpg/dd_reactions.js?v=h13"></script>
-<script src="dd_rpg/dd_heroes_db.js?v=hotfix_8fff777"></script>
+<script src="dd_rpg/dd_regions.js?v=h16"></script>
+<script src="dd_rpg/dd_reactions.js?v=r22"></script>
+<script src="dd_rpg/dd_heroes_db.js?v=r22"></script>
 <script src="dd_rpg/dd_equip_svg.js?v=h13"></script>
-<script src="dd_rpg/dd_equipment_db.js?v=h13"></script>
-<script src="dd_rpg/dd_skill_evolution.js?v=h13"></script>
-<script src="dd_rpg/dd_dd_systems.js?v=h13"></script>
+<script src="dd_rpg/dd_equipment_db.js?v=r23"></script>
+<script src="dd_rpg/dd_skill_evolution.js?v=r22"></script>
+<script src="dd_rpg/dd_dd_systems.js?v=r22"></script>
 <script src="dd_rpg/dd_monsters_db.js"></script>
-<script src="dd_rpg/dd_combat_engine.js?v=r20"></script>
-<script src="dd_rpg/dd_event_bus.js?v=h12"></script><script src="dd_rpg/dd_chibi_svg.js?v=r16"></script><script src="dd_rpg/dd_feedback_reporter.js?v=r20" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=h13" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=r20" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=r20" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=r20" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=r20" defer></script><script src="dd_rpg/dd_save_guard.js?v=r20"></script><script src="dd_rpg/dd_audio_sfx.js?v=r20" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=h13"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=h13" defer></script>
+<script src="dd_rpg/dd_combat_engine.js?v=h18"></script>
+<script src="dd_rpg/dd_event_bus.js?v=h12"></script><script src="dd_rpg/dd_chibi_svg.js?v=r16"></script><script src="dd_rpg/dd_feedback_reporter.js?v=h14" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=h13" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=h17" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=h18" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=r22" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=h18" defer></script><script src="dd_rpg/dd_save_guard.js?v=r23"></script><script src="dd_rpg/dd_audio_sfx.js?v=r23" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=h14"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=h15_h16" defer></script>
 <script>
 (function () {
   const SAVE_KEY = 'overload_dd_rpg_save_v1';
@@ -4313,7 +4315,7 @@
   function toggleLanguage() {
     G.lang = G.lang === 'en' ? 'zh' : 'en';
     persist();
-    applyLanguageUI();
+    applyLanguageUI(); if (window.DDEvents) DDEvents.emit('sanctuary:lang_change', { lang: G.lang });
     if (!document.getElementById('hamletView').classList.contains('hidden')) {
       invalidateHamletTabs();
       updateHamletHud();
@@ -4512,7 +4514,7 @@
     else showHamlet('secStagecoach');
   }
 
-  function equipItemIntoSlot(hero, vaultIdx, targetSlotId) {
+  function equipItemIntoSlot(hero, vaultIdx, targetSlotId) { if (window.DDEvents) DDEvents.emit('sanctuary:equip_preview', { hero, nextItem: G && G.vault && G.vault[vaultIdx], slot: targetSlotId });
     const eqId = G.vault[vaultIdx];
     const it = DD_EQUIP_BY_ID[eqId];
     if (!it) return;
@@ -5950,7 +5952,7 @@
     if (!bar || !window.DDSystems) return;
     if (!G.facilities) G.facilities = { blacksmith: 1, guild: 1, sanitarium: 1, stagecoach: 1 };
     const partyHeroes = G.partyUids.map(u => G.roster.find(x => x.uid === u)).filter(Boolean);
-    const aura = DDSystems.computePartyAffiliationAura(partyHeroes);
+    const aura = DDSystems.computePartyAffiliationAura(partyHeroes); if (window.DDEvents) DDEvents.emit('sanctuary:refresh', { state: G });
     const auraText = aura.active.length
       ? aura.active.map(a => `${a.icon} ${a.zh}（${a.auraDesc}）`).join(' · ')
       : '同阵营上阵≥2人激活阵营光环';
@@ -6902,7 +6904,7 @@
     div.className = `float-callout ${cls}`;
     div.dataset.forUid = String(unitUid);
     div.textContent = text; const _pup = el.querySelector('.chibi4k-puppet'); const _cSig = _pup && HERO_SIGNATURE_VFX[_pup.dataset.heroId]; if (_cSig && _cSig.colors) { div.style.borderColor = _cSig.colors[0]; div.style.boxShadow = `0 0 12px ${_cSig.colors[0]}66`; }
-    if (window.DDEvents) { if (cls === 'heal') DDEvents.emit('combat:heal', {}); else if (cls === 'stress') DDEvents.emit('combat:stress', {}); }
+    if (window.DDEvents) { DDEvents.emit('vfx:callout', { el: div, unitUid: unitUid }); if (cls === 'heal') DDEvents.emit('combat:heal', {}); else if (cls === 'stress') DDEvents.emit('combat:stress', {}); }
     const ox = existing > 0 ? (existing % 2 === 1 ? 14 : -14) : 0, oy = existing > 0 ? (-existing * 22) : 0;
     if (useLayer) {
       const cx = Math.min(Math.max(52, Math.round(uRect.left - vRect.left + uRect.width * 0.5)), Math.max(52, Math.round(vRect.width - 52)));
@@ -8816,7 +8818,7 @@
         ['torch', 'torch'],
         ['bandage', 'bandage'],
       ].filter(([sid]) => (exp.supplies[sid] || 0) > 0);
-      const _curioPrefs = (window.DDSystems && DDSystems.getCurioPreferredSupplies) ? DDSystems.getCurioPreferredSupplies(tile.curio) : [];
+      if (window.DDEvents) DDEvents.emit('explore:curio_inspect', { curio: tile.curio, supplies: G && G.supplies }); const _curioPrefs = (window.DDSystems && DDSystems.getCurioPreferredSupplies) ? DDSystems.getCurioPreferredSupplies(tile.curio) : [];
       const supBtns = (window.DDSystems ? supPairs.map(([sid, ikey]) => {
         const inter = DDSystems.DD_CURIO_SUPPLY_INTERACTIONS[ikey];
         const _m = _curioPrefs.includes(ikey) ? ' data-curio-match="1"' : '';

@@ -729,6 +729,17 @@
             return '<span class="guild-st-chip">' + esc(chipMap[stKey] || stKey) + '</span>';
           }).join('') + '</div>'
         : '';
+      var buildCard = (ev.nextStage > 0 && global.DDSkillEvolution && typeof global.DDSkillEvolution.getDoctrineBuildCard === 'function')
+        ? global.DDSkillEvolution.getDoctrineBuildCard(
+            h.id || h.heroId || '',
+            ev.nextStage === 1 ? ev.idx : (h.evoStage1Idx != null ? h.evoStage1Idx : 0),
+            ev.nextStage === 2 ? ev.idx : null,
+            { forceEn: en }
+          )
+        : null;
+      var buildTipHtml = (buildCard && buildCard.ok && buildCard.summaryText)
+        ? '<div class="guild-build-tip" style="font-size:11px;color:#cbd5e1;margin:3px 0 4px;line-height:1.4;">' + esc(buildCard.summaryText) + '</div>'
+        : '';
       var loopHtml = hook && hook.loopShort ? '<div class="guild-mech-loop">' + esc(hook.loopShort) + '</div>' : '';
       var synHtml = hook && hook.s2Synergy ? '<div class="guild-mech-synergy">✨ ' + esc(hook.s2Synergy) + '</div>' : '';
       var tradeHtml = hook && hook.tradeoffShort ? '<div class="guild-mech-tradeoff">⚠️ ' + esc(hook.tradeoffShort) + '</div>' : '';
@@ -746,7 +757,7 @@
           '<div style="font-size:11px;color:#93c5fd;margin-top:2px;">' + (en ? 'Trigger Skill: ' : '触发技：') + esc(ev.skillName) + ' (' + ev.uses + '/' + ev.reqUses + ')</div></div>' +
           '<button class="q-btn ' + (canLearn ? 'q-btn-mint' : '') + '" style="padding:4px 9px;font-size:11px;white-space:nowrap;" data-guild-evo="' + esc(h.uid) + ':' + ev.idx + ':' + ev.nextStage + '"' + (canLearn ? '' : ' disabled') + '>' + btnTxt + '</button>' +
         '</div>' +
-        loopHtml + statusChips + synHtml + tradeHtml +
+        buildTipHtml + loopHtml + statusChips + synHtml + tradeHtml +
         '<div class="pd-sk-bar"><i style="width:' + ev.pct + '%"></i></div>' +
         diffHtml +
       '</div>';
@@ -3757,6 +3768,88 @@
     '</div>';
   }
 
+
+  // H14-7: XSS-safe mobile-friendly Best-in-Slot upgrade plan card with roll-quality badges
+  function renderBestInSlotPlanHtml(plan, opts) {
+    var en = !!(opts && opts.forceEn) || isEnglish();
+    if (!plan || !plan.ok || !Array.isArray(plan.recommendations) || !plan.recommendations.length) {
+      var emptyMsg = (plan && plan.summaryText) || (en ? '✅ Current loadout is already optimal' : '✅ 当前配装已达仓库最优');
+      return '<div class="dd-bis-plan dd-bis-empty" style="margin:6px 0;padding:7px 10px;border-radius:8px;background:rgba(15,23,42,0.86);border:1px solid rgba(56,189,248,0.32);font-size:11.5px;color:#cbd5e1;">' +
+        escHtml(emptyMsg) + '</div>';
+    }
+    var rows = plan.recommendations.slice(0, 6).map(function (rec) {
+      var badge = (global.DDEquipSvg && typeof global.DDEquipSvg.renderEquipTierFrameBadge === 'function')
+        ? global.DDEquipSvg.renderEquipTierFrameBadge(rec.rarity || 'rare', rec.rollPct || 50, { hasImplicit: !!rec.bossImplicit })
+        : null;
+      var badgeHtml = (badge && badge.html)
+        ? badge.html
+        : '<span style="padding:1px 5px;border-radius:4px;background:rgba(250,204,21,0.16);color:#fde047;font-size:10px;">' + escHtml(String(rec.rollPct || 50) + '%') + '</span>';
+      var infTag = rec.soulInfused
+        ? '<span style="padding:1px 5px;border-radius:4px;background:rgba(168,85,247,0.22);color:#d8b4fe;font-size:10px;">' + (en ? 'Soul' : '魂注') + '</span>'
+        : '';
+      var impTag = rec.bossImplicit
+        ? '<span style="padding:1px 5px;border-radius:4px;background:rgba(244,63,94,0.2);color:#fda4af;font-size:10px;">👑</span>'
+        : '';
+      return '<div class="dd-bis-row" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:4px 0;border-top:1px solid rgba(148,163,184,0.16);">' +
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;min-width:0;">' +
+          '<span style="color:#94a3b8;font-size:10.5px;">[' + escHtml(rec.slot || '') + ']</span>' +
+          '<strong style="color:#f8fafc;">' + escHtml(rec.recommendedItemName || rec.recommendedItemId || '') + '</strong>' +
+          badgeHtml + infTag + impTag +
+        '</div>' +
+        '<span style="color:#4ade80;font-weight:700;white-space:nowrap;">+' + escHtml(String(rec.scoreDelta || 0)) + '</span>' +
+      '</div>';
+    }).join('');
+    return '<div class="dd-bis-plan" data-upgrades="' + escHtml(String(plan.upgradeCount || plan.recommendations.length)) + '" style="margin:6px 0;padding:8px 10px;border-radius:9px;background:rgba(15,23,42,0.92);border:1px solid rgba(74,222,128,0.42);font-size:11.5px;color:#e2e8f0;">' +
+      '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;">' +
+        '<strong style="color:#86efac;">' + escHtml(plan.summaryText || '') + '</strong>' +
+        '<span style="font-size:10.5px;color:#cbd5e1;">' + escHtml((en ? 'Infused ' : '魂注 ') + (plan.soulInfusedCount || 0) + '/2') + '</span>' +
+      '</div>' +
+      rows +
+    '</div>';
+  }
+
+
+  // H14-11: XSS-safe combined campfire respite plan + party doctrine synergy tactical brief card
+  function renderCampPlanAndDoctrineBriefHtml(campPlan, doctrineMatrix, opts) {
+    var en = !!(opts && opts.forceEn) || isEnglish();
+    var cp = (campPlan && typeof campPlan === 'object') ? campPlan : null;
+    var dm = (doctrineMatrix && typeof doctrineMatrix === 'object') ? doctrineMatrix : null;
+    if (!cp && !dm) return '';
+    var campHtml = '';
+    if (cp && cp.summaryText) {
+      var actPills = Array.isArray(cp.actions)
+        ? cp.actions.slice(0, 5).map(function (a) {
+            return '<span style="padding:2px 6px;border-radius:5px;background:rgba(251,191,36,0.15);border:1px solid rgba(251,191,36,0.35);color:#fde68a;font-size:10.5px;">' +
+              escHtml((a.icon || '🔥') + (a.zh || a.id || '') + '(' + (a.cost || 0) + ')') + '</span>';
+          }).join('')
+        : '';
+      var ambBadge = cp.ambushPrevented
+        ? '<span style="padding:1px 6px;border-radius:4px;background:rgba(74,222,128,0.18);color:#86efac;font-size:10px;">' + (en ? '🛡️ No Ambush' : '🛡️ 防伏击') + '</span>'
+        : '<span style="padding:1px 6px;border-radius:4px;background:rgba(248,113,113,0.2);color:#fca5a5;font-size:10px;">' + (en ? '⚠️ Ambush Risk' : '⚠️ 有伏击风险') + '</span>';
+      campHtml = '<div class="dd-camp-plan-sec" style="margin-bottom:5px;">' +
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">' +
+          '<strong style="color:#fcd34d;">' + escHtml(cp.summaryText) + '</strong>' + ambBadge +
+        '</div>' +
+        (actPills ? '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px;">' + actPills + '</div>' : '') +
+      '</div>';
+    }
+    var docHtml = '';
+    if (dm && (dm.summaryText || dm.summaryZh)) {
+      var docTitle = en ? (dm.summaryEn || dm.summaryText || '') : (dm.summaryZh || dm.summaryText || '');
+      var tipsList = en ? (dm.tipsEn || []) : (dm.tipsZh || []);
+      var tipRow = (Array.isArray(tipsList) && tipsList.length)
+        ? '<div style="margin-top:3px;color:#93c5fd;font-size:10.5px;">💡 ' + escHtml(tipsList[0]) + '</div>'
+        : '';
+      docHtml = '<div class="dd-doctrine-brief-sec" style="' + (campHtml ? 'padding-top:5px;border-top:1px solid rgba(148,163,184,0.18);' : '') + '">' +
+        '<div style="color:#e2e8f0;font-weight:600;">' + escHtml(docTitle) + '</div>' +
+        tipRow +
+      '</div>';
+    }
+    return '<div class="dd-camp-doctrine-brief" style="margin:6px 0;padding:8px 10px;border-radius:9px;background:rgba(15,23,42,0.92);border:1px solid rgba(125,211,252,0.34);font-size:11.5px;color:#e2e8f0;">' +
+      campHtml + docHtml +
+    '</div>';
+  }
+
   global.DDSanctuaryUX = {
     SANCTUARY_THEMES: SANCTUARY_THEMES,
     SUPPLY_PRESETS: SUPPLY_PRESETS,
@@ -3831,8 +3924,60 @@
     syncEmbarkReadinessBanner: syncEmbarkReadinessBanner,
     renderWeeklyDigestAndMilestonesHtml: renderWeeklyDigestAndMilestonesHtml,
     renderLootUpgradeBannerHtml: renderLootUpgradeBannerHtml,
-    renderPostBattleReportHtml: renderPostBattleReportHtml
+    renderPostBattleReportHtml: renderPostBattleReportHtml,
+    renderBestInSlotPlanHtml: renderBestInSlotPlanHtml,
+    renderCampPlanAndDoctrineBriefHtml: renderCampPlanAndDoctrineBriefHtml
   };
+
+  if (global && global.DDEvents && typeof global.DDEvents.on === 'function') {
+    global.DDEvents.on('sanctuary:lang_change', function (ev) {
+      try {
+        refreshLanguage();
+        if (ev && ev.dismissOnboarding) dismissOnboarding();
+      } catch (_e) {}
+    });
+    global.DDEvents.on('sanctuary:refresh', function (ev) {
+      try {
+        var st = (ev && ev.state) || (global && global.DDState) || {};
+        var heroUid = getSelectedGuildHeroUid();
+        syncSetPreviews(st, heroUid);
+        var uiCheck = validateSanctuaryUiState(st);
+        var supply = computeSupplyRunwayForecast(st, ev && ev.regionId);
+        var craft = computeBlacksmithCraftAdvisor(st, ev && ev.bsLv);
+        var tavern = computeTavernRecoverySchedule(st);
+        var recParty = buildRecommendedPartyForExpedition(st, ev && ev.regionId);
+        var briefing = computeCompleteExpeditionBriefing(st, ev && ev.regionId, ev && ev.diffId);
+        var torchHtml = renderTorchTensionPillHtml(st && st.torch);
+        var bisHtml = renderBestInSlotPlanHtml(st, heroUid);
+        var campHtml = renderCampPlanAndDoctrineBriefHtml(st, ev && ev.regionId);
+        syncEmbarkReadinessBanner(st, ev && ev.regionId, ev && ev.diffId);
+        if (global.DDSanctuaryUX) {
+          global.DDSanctuaryUX._lastSync = {
+            heroUid: heroUid, uiCheck: uiCheck, supply: supply, craft: craft,
+            tavern: tavern, recParty: recParty, briefing: briefing,
+            torchHtml: torchHtml, bisHtml: bisHtml, campHtml: campHtml
+          };
+        }
+      } catch (_e) {}
+    });
+    global.DDEvents.on('sanctuary:equip_preview', function (ev) {
+      try {
+        var delta = computeEquipSwapDeltaPreview(ev && ev.hero, ev && ev.nextItem, ev && ev.slot);
+        var cmpHtml = renderEquipCompareHtml(ev && ev.curItem, ev && ev.nextItem);
+        var lootHtml = renderLootUpgradeBannerHtml(ev && ev.hero, ev && ev.lootItems);
+        if (global.DDSanctuaryUX) global.DDSanctuaryUX._lastEquipPreview = { delta: delta, cmpHtml: cmpHtml, lootHtml: lootHtml };
+      } catch (_e) {}
+    });
+    var _onBattleDone = function (ev) {
+      try {
+        var aarHtml = renderAfterActionSummaryHtml(ev && ev.report);
+        var postHtml = renderPostBattleReportHtml(ev && ev.report);
+        if (global.DDSanctuaryUX) global.DDSanctuaryUX._lastBattleHtml = { aarHtml: aarHtml, postHtml: postHtml };
+      } catch (_e) {}
+    };
+    global.DDEvents.on('combat:victory', _onBattleDone);
+    global.DDEvents.on('combat:defeat', _onBattleDone);
+  }
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

@@ -416,6 +416,12 @@
 
       // Explicit DDEvents subscription (zero MutationObserver)
       if (global.DDEvents && typeof global.DDEvents.on === 'function') {
+        global.DDEvents.on('vfx:callout', function (ev) {
+          if (ev && ev.el) applyCalloutLaneOffset(ev.el, ev.unitUid || 'u', Date.now(), ev.opts);
+        });
+        global.DDEvents.on('perf:frame_samples', function (ev) {
+          if (ev && Array.isArray(ev.samples)) evaluateFrameBudgetHealth(ev.samples, ev.opts);
+        });
         global.DDEvents.on('banner:show', function (ev) {
           var txt = ev && ev.text ? String(ev.text).trim() : '';
           if (txt && txt !== lastBannerSig) { lastBannerSig = txt; maybeTriggerLogEventVfx(txt); }
@@ -430,6 +436,9 @@
         global.DDEvents.on('combat:boss_phase2', function (ev) {
           triggerTacticalCrescendo('boss_phase2', ev);
         });
+        global.DDEvents.on('combat:boss_telegraph_broken', function (ev) {
+          triggerTacticalCrescendo('boss_telegraph_broken', ev);
+        });
         global.DDEvents.on('combat:reaction:triple', function (ev) {
           triggerTacticalCrescendo('triple_reaction', ev);
         });
@@ -441,9 +450,20 @@
         if (document.hidden) sweepLeakedVfx(true);
       });
 
+      var _lastTickMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      var _frameSamples = [];
       var sweepTimer = setInterval(function () {
         if (typeof document !== 'undefined' && document.hidden) return;
         sweepLeakedVfx(false);
+        var nowMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+        _frameSamples.push(Math.max(1, Math.min(200, (nowMs - _lastTickMs) / 60)));
+        _lastTickMs = nowMs;
+        if (_frameSamples.length >= 6) {
+          if (global.DDEvents && typeof global.DDEvents.emit === 'function') {
+            global.DDEvents.emit('perf:frame_samples', { samples: _frameSamples.slice() });
+          }
+          _frameSamples.length = 0;
+        }
       }, 1000);
       var _cleanupVfx = function () {
         clearInterval(sweepTimer);

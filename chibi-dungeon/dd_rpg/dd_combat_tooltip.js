@@ -660,6 +660,18 @@
       var stInfo = resolveSetTooltip(setId);
       if (stInfo) return stInfo;
     }
+    var hotUnitUid = el.getAttribute('data-hot-unit-uid') || '';
+    if (hotUnitUid) {
+      var _csH = _getLiveCombatState();
+      var _poolH = _csH ? (Array.isArray(_csH.heroes) ? _csH.heroes : []).concat(Array.isArray(_csH.enemies) ? _csH.enemies : []) : [];
+      var _uH = _poolH.find(function (x) { return x && x.uid === hotUnitUid; }) || null;
+      if (_uH) {
+        var _fc = computeUnitHoTSoTForecast(_uH, { forceEn: isEnglish() });
+        if (_fc && _fc.summaryText) {
+          return { label: (_uH.zh_name || '持续恢复'), desc: _fc.summaryText };
+        }
+      }
+    }
     var affixId = el.getAttribute('data-affix-id') || '';
     var enemyUid = el.getAttribute('data-enemy-uid') || '';
     if (affixId || enemyUid) {
@@ -984,6 +996,22 @@
       if (global.DDEvents && typeof global.DDEvents.on === 'function') {
         global.DDEvents.on('stage:rendered', function () { syncTelegraphCounterStrip(); });
         global.DDEvents.on('combat:boss_phase2', function () { syncTelegraphCounterStrip(); });
+        global.DDEvents.on('combat:turn_start', function (ev) {
+          if (!ev || !ev.actor) return;
+          try {
+            syncTurnTacticalStrip(ev.actor, ev.allies || [], ev.enemies || [], { forceEn: !!ev.forceEn });
+            var _sk0 = ev.skill || (ev.actor.skills && ev.actor.skills[0]);
+            if (_sk0 && ev.enemies && ev.enemies.length) {
+              var _rec = recommendBestTargetForSkill(_sk0, ev.enemies, !!ev.forceEn);
+              var _tgt = (_rec && _rec.target) || ev.enemies[0];
+              computeReactionChainPreview(ev.actor, _sk0, _tgt, ev.allies || []);
+              if (_tgt && _tgt.elements) {
+                var _ek = Object.keys(_tgt.elements).find(function (k) { return _tgt.elements[k] > 0; });
+                if (_ek) formatAnchorNextTriggerHint(_ek, !!ev.forceEn);
+              }
+            }
+          } catch (_e) {}
+        });
       }
 
       // Live re-render active formula strip on language toggle
@@ -1020,10 +1048,22 @@
         reasonsEn.push('Triggers Dual Reaction');
       }
       if (e.telegraph || e.bossTelegraph) {
-        score += 22;
-        tags.push('telegraph');
-        reasonsZh.push('打断蓄力预告');
-        reasonsEn.push('Interrupt Telegraph');
+        var _skEffs = Array.isArray(skill.effects) ? skill.effects : [];
+        var _canCounterTg = _skEffs.some(function (ef) {
+          return ef && (ef.type === 'stun' || ef.type === 'pull' || ef.type === 'push' || ef.type === 'mark' || ef.type === 'shuffle');
+        }) || !!(rxPrev && (rxPrev.tier === 'dual' || rxPrev.tier === 'triple'));
+        if (_canCounterTg) {
+          score += 38;
+          tags.push('telegraph_counter');
+          var _tgZh = (e.bossTelegraph && e.bossTelegraph.zh) ? ('【' + e.bossTelegraph.zh + '】') : '蓄力预告';
+          reasonsZh.push('⚡ 可直接反制' + _tgZh);
+          reasonsEn.push('⚡ Directly Counters Telegraph');
+        } else {
+          score += 16;
+          tags.push('telegraph');
+          reasonsZh.push('蓄力目标集火');
+          reasonsEn.push('Focus Telegraph Target');
+        }
       }
       var maxHp = (e.maxHp || (e.stats && e.stats.maxHp) || 1);
       if ((e.marked && e.marked > 0) || (typeof e.hp === 'number' && e.hp / maxHp <= 0.30)) {
@@ -1031,6 +1071,15 @@
         tags.push('execute');
         reasonsZh.push('残血/标记集火');
         reasonsEn.push('Execute / Marked');
+      }
+      var _dispEffs = Array.isArray(skill.effects) ? skill.effects : [];
+      var _hasPull = _dispEffs.some(function (ef) { return ef && ef.type === 'pull'; });
+      var _hasPush = _dispEffs.some(function (ef) { return ef && ef.type === 'push'; });
+      if ((_hasPull && typeof e.rank === 'number' && e.rank >= 3) || (_hasPush && typeof e.rank === 'number' && e.rank <= 2)) {
+        score += 14;
+        tags.push('displace');
+        reasonsZh.push(_hasPull ? '🔀 拉拽后排破阵（命中/闪避-8）' : '🔀 击退前排破阵（命中/闪避-8）');
+        reasonsEn.push(_hasPull ? '🔀 Pull Backline (Disrupt -8 ACC/DODGE)' : '🔀 Push Frontline (Disrupt -8 ACC/DODGE)');
       }
       var wk = formatEnemyWeaknessSummary(e, en);
       var skEls = _extractSkillCanonElems(skill).map(function (k) { return k === 'poison' ? 'blight' : k; });
@@ -1145,6 +1194,7 @@
     var deathsDoor = [];
     var criticalHp = [];
     var highStress = [];
+    var resolveRisk = [];
     for (var i = 0; i < list.length; i++) {
       var u = list[i];
       var nm = String(u.zh_name || u.name || u.id || 'Hero');
@@ -1154,7 +1204,10 @@
       if (Number.isFinite(hp) && hp <= 0) deathsDoor.push(nm);
       else if (Number.isFinite(hp) && (hp / maxHp) <= 0.25) criticalHp.push(nm);
       if (Number.isFinite(stress) && stress >= 150) highStress.push(nm);
+      else if (Number.isFinite(stress) && stress >= 82 && !u.resolveState) resolveRisk.push(nm);
     }
+    var torchVal = (opts && typeof opts.torch === 'number' && Number.isFinite(opts.torch)) ? opts.torch : null;
+    var lowTorch = (torchVal !== null && torchVal <= 25);
     var severity = 'ok';
     var partsZh = [];
     var partsEn = [];
@@ -1173,6 +1226,16 @@
       partsZh.push('🧠 崩溃临界：' + highStress.join('、'));
       partsEn.push('🧠 Stress Critical: ' + highStress.join(', '));
     }
+    if (resolveRisk.length) {
+      if (severity === 'ok') severity = 'warn';
+      partsZh.push('⚡ 折磨临爆：' + resolveRisk.join('、'));
+      partsEn.push('⚡ Resolve Check Soon: ' + resolveRisk.join(', '));
+    }
+    if (lowTorch) {
+      if (severity === 'ok') severity = 'warn';
+      partsZh.push('🕯 漆黑高压（火把 ' + Math.round(torchVal) + ' · 敌伤+15%/压力+35%）');
+      partsEn.push('🕯 Pitch Black (Torch ' + Math.round(torchVal) + ' · +15% Foe DMG/+35% Stress)');
+    }
     var textZh = partsZh.length ? partsZh.join(' · ') : '✅ 全队血线与理智稳定';
     var textEn = partsEn.length ? partsEn.join(' · ') : '✅ Party HP & sanity stable';
     return {
@@ -1180,6 +1243,8 @@
       deathsDoor: deathsDoor,
       criticalHp: criticalHp,
       highStress: highStress,
+      resolveRisk: resolveRisk,
+      lowTorch: lowTorch,
       textZh: textZh,
       textEn: textEn,
       text: isEn ? textEn : textZh
@@ -1191,8 +1256,26 @@
     var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
     var aliveAllies = Array.isArray(allies) ? allies.filter(function (u) { return u && u.alive !== false; }) : [];
     var aliveFoes = Array.isArray(enemies) ? enemies.filter(function (u) { return u && u.alive !== false; }) : [];
-    var skills = actor.skills.filter(function (s) { return s && s.id; });
-    if (!skills.length) return null;
+    var allSkills = actor.skills.filter(function (s) { return s && s.id; });
+    if (!allSkills.length) return null;
+    var skills = (typeof actor.rank === 'number')
+      ? allSkills.filter(function (s) { return !Array.isArray(s.fromRanks) || s.fromRanks.indexOf(actor.rank) !== -1; })
+      : allSkills;
+    if (!skills.length) {
+      var prefTxt = (Array.isArray(actor.prefRanks) && actor.prefRanks.length) ? ('（推荐 ' + actor.prefRanks.join('/') + ' 号位）') : '';
+      return {
+        priority: 'reposition',
+        skillId: null,
+        skillName: isEn ? 'Move' : '换位',
+        targetUid: actor.uid || actor.id || null,
+        targetName: String(actor.zh_name || actor.name || actor.id || ''),
+        reasonZh: '🔄 当前 ' + actor.rank + ' 号位无可用技能 · 优先【换位】归位' + prefTxt,
+        reasonEn: '🔄 Out of position (Rank ' + actor.rank + ') · Reposition to restore skills',
+        text: isEn
+          ? ('🔄 Out of position (Rank ' + actor.rank + ') · Reposition to restore skills')
+          : ('🔄 当前 ' + actor.rank + ' 号位无可用技能 · 优先【换位】归位' + prefTxt)
+      };
+    }
 
     function _hasEff(sk, types) {
       if (!sk) return false;
@@ -1232,8 +1315,11 @@
       }
     }
 
-    // Priority 2: High stress >= 145 relief
-    var stressedAlly = aliveAllies.find(function (u) { return Number(u.stress || 0) >= 145; });
+    // Priority 2: Preemptive stress relief (>=82 before 100 Resolve Check, or >=150 before 200 Heart Attack)
+    var stressedAlly = aliveAllies.find(function (u) {
+      var st = Number(u.stress || 0);
+      return (!u.resolveState && st >= 82) || st >= 150;
+    });
     if (stressedAlly) {
       var calmSk = skills.find(function (s) { return _hasEff(s, ['stressHeal', 'sot']); });
       if (calmSk) {
@@ -1253,9 +1339,9 @@
     }
 
     // Priority 3: Interrupt telegraphing / Phase-2 Boss
-    var teleFoe = aliveFoes.find(function (e) { return !!(e.telegraph || e.charging || (Number(e.bossPhase || 1) >= 2)); });
+    var teleFoe = aliveFoes.find(function (e) { return !!(e.telegraph || e.bossTelegraph || e.charging || (Number(e.bossPhase || 1) >= 2)); });
     if (teleFoe) {
-      var cntSk = skills.find(function (s) { return _hasEff(s, ['stun', 'guard', 'blind', 'mark', 'sunder']); });
+      var cntSk = skills.find(function (s) { return _hasEff(s, ['stun', 'pull', 'push', 'guard', 'blind', 'mark', 'sunder']); });
       if (cntSk) {
         var fn = String(teleFoe.zh_name || teleFoe.name || teleFoe.id || '强敌');
         var fsn = isEn ? (cntSk.en || cntSk.name || cntSk.id) : (cntSk.zh || cntSk.name || cntSk.id);
@@ -1268,6 +1354,26 @@
           reasonZh: '⚠ 用「' + fsn + '」反制蓄力目标 ' + fn,
           reasonEn: '⚠ Counter telegraphing ' + fn + ' with ' + fsn,
           text: isEn ? ('⚠ Counter telegraphing ' + fn + ' with ' + fsn) : ('⚠ 用「' + fsn + '」反制蓄力目标 ' + fn)
+        };
+      }
+    }
+
+    // Priority 3.5: Relight torch in Pitch Black (<= 25) if hero has a torchDelta skill
+    if (opts && typeof opts.torch === 'number' && opts.torch <= 25) {
+      var torchSk = skills.find(function (s) { return _hasEff(s, ['torchDelta']); });
+      if (torchSk) {
+        var tsn = isEn ? (torchSk.en || torchSk.name || torchSk.id) : (torchSk.zh || torchSk.name || torchSk.id);
+        return {
+          priority: 'torch_relight',
+          skillId: torchSk.id,
+          skillName: tsn,
+          targetUid: actor.uid || actor.id || null,
+          targetName: String(actor.zh_name || actor.name || actor.id || ''),
+          reasonZh: '🕯 漆黑高压（火把 ' + Math.round(opts.torch) + '）· 用「' + tsn + '」补火稳住压力',
+          reasonEn: '🕯 Pitch Black (Torch ' + Math.round(opts.torch) + ') · Cast ' + tsn + ' to restore light',
+          text: isEn
+            ? ('🕯 Pitch Black (Torch ' + Math.round(opts.torch) + ') · Cast ' + tsn + ' to restore light')
+            : ('🕯 漆黑高压（火把 ' + Math.round(opts.torch) + '）· 用「' + tsn + '」补火稳住压力')
         };
       }
     }
@@ -1421,15 +1527,68 @@
     var bossPace = (global.DDCombat && typeof global.DDCombat.evaluateBossEncounterPacing === 'function')
       ? global.DDCombat.evaluateBossEncounterPacing({ heroes: allies, enemies: enemies, round: (opts && opts.round) || 1 }, opts)
       : null;
+    var riskForecast = (global.DDCombat && typeof global.DDCombat.computeUpcomingTurnRiskForecast === 'function')
+      ? global.DDCombat.computeUpcomingTurnRiskForecast({
+          heroes: allies,
+          enemies: enemies,
+          turnQueue: (opts && opts.turnQueue) || null,
+          round: (opts && opts.round) || 1
+        }, opts)
+      : null;
     var parts = [];
+    var _ddHero = (Array.isArray(allies) ? allies : []).find(function (h) {
+      return h && !h.dead && !h.isCorpse && (h.deathsDoor || (h.hp || 0) <= 0);
+    });
+    if (_ddHero) {
+      var _isEnDd = !!(opts && opts.forceEn);
+      var _ddName = _isEnDd ? (_ddHero.en_name || _ddHero.zh_name || 'Hero') : (_ddHero.zh_name || _ddHero.en_name || '英雄');
+      parts.push(_isEnDd
+        ? ('☠️ DEATH\'S DOOR: Heal ' + _ddName + ' NOW!')
+        : ('☠️ 死门急救: 立即治疗 ' + _ddName + '！'));
+    }
+    var _haHero = (Array.isArray(allies) ? allies : []).find(function (h) {
+      return h && !h.dead && !h.isCorpse && (h.stress || 0) >= 165;
+    });
+    if (_haHero) {
+      var _isEnHa = !!(opts && opts.forceEn);
+      var _haName = _isEnHa ? (_haHero.en_name || _haHero.zh_name || 'Hero') : (_haHero.zh_name || _haHero.en_name || '英雄');
+      parts.push(_isEnHa
+        ? ('💔 HEART ATTACK RISK: ' + _haName + ' (' + Math.round(_haHero.stress || 0) + '/200)')
+        : ('💔 心脏病发临界: ' + _haName + ' (' + Math.round(_haHero.stress || 0) + '/200)'));
+    }
+    if (riskForecast && riskForecast.riskLevel === 'critical' && riskForecast.summaryText) parts.push(riskForecast.summaryText);
     if (triage && triage.severity !== 'ok' && triage.text) parts.push(triage.text);
     if (bossPace && bossPace.hasBoss && bossPace.phase !== 'steady' && bossPace.summaryText) parts.push(bossPace.summaryText);
+    if (riskForecast && riskForecast.riskLevel === 'warning' && riskForecast.summaryText) parts.push(riskForecast.summaryText);
     if (initiative && initiative.fastInterruptors && initiative.fastInterruptors.length && initiative.summaryText) parts.push(initiative.summaryText);
     else if (threat && threat.count >= 2 && threat.summaryText) parts.push(threat.summaryText);
+    var _oopEnemy = (Array.isArray(enemies) ? enemies : []).find(function (e) {
+      if (!e || e.dead || e.isCorpse) return false;
+      if ((e.displacedTurns || 0) > 0) return true;
+      return Array.isArray(e.prefRanks) && e.prefRanks.length > 0 && e.prefRanks.indexOf(e.rank) === -1;
+    });
+    if (_oopEnemy) {
+      var _isEnOop = !!(opts && opts.forceEn);
+      var _oopName = _isEnOop ? (_oopEnemy.en_name || _oopEnemy.zh_name || 'Enemy') : (_oopEnemy.zh_name || _oopEnemy.en_name || '敌方');
+      parts.push(_isEnOop
+        ? ('🔀 OUT OF POS: ' + _oopName + '(R' + (_oopEnemy.rank || 1) + ') -8 ACC/-8 DODGE')
+        : ('🔀 失位破绽: ' + _oopName + '(R' + (_oopEnemy.rank || 1) + ') 命中/闪避-8'));
+    }
+    var _execEnemy = (Array.isArray(enemies) ? enemies : []).find(function (e) {
+      return e && !e.dead && !e.isCorpse && (e.maxHp || 0) > 0 && ((e.hp || 0) / e.maxHp) <= 0.25 && (e.hp || 0) > 0;
+    });
+    if (_execEnemy) {
+      var _isEnEx = !!(opts && opts.forceEn);
+      var _exName = _isEnEx ? (_execEnemy.en_name || _execEnemy.zh_name || 'Enemy') : (_execEnemy.zh_name || _execEnemy.en_name || '敌方');
+      parts.push(_isEnEx
+        ? ('🎯 FINISH OFF: ' + _exName + ' (' + Math.ceil(_execEnemy.hp || 1) + ' HP)')
+        : ('🎯 斩杀窗口: 集火 ' + _exName + ' (' + Math.ceil(_execEnemy.hp || 1) + ' HP)'));
+    }
     if (hint && hint.text) parts.push(hint.text);
     host.textContent = parts.join('  |  ');
     host.style.display = parts.length ? 'flex' : 'none';
-    return { hint: hint, triage: triage, threat: threat, initiative: initiative, bossPace: bossPace, mounted: true, text: host.textContent };
+    if (host.dataset && riskForecast) host.dataset.riskLevel = riskForecast.riskLevel || 'low';
+    return { hint: hint, triage: triage, threat: threat, initiative: initiative, bossPace: bossPace, riskForecast: riskForecast, mounted: true, text: host.textContent };
   }
 
   function computeReactionChainPreview(actor, skill, target, allies, opts) {
@@ -1738,6 +1897,58 @@
     return { willTrigger: false, tier: 'prime', reaction: null, incomingElem: incomingElem, activeElems: activeElems, badgeText: '✦ ' + incomingElem, hintText: primeHint };
   }
 
+
+  function _dimFactor(stacks) {
+    var s = Math.max(1, Math.min(8, Math.floor(Number(stacks) || 1)));
+    if (s <= 1) return 1.0;
+    if (s <= 4) return 1.0 + (s - 1) * 0.5;
+    return 2.5 + (s - 4) * 0.25;
+  }
+
+  function computeUnitHoTSoTForecast(unit, opts) {
+    var isEn = !!(opts && opts.forceEn);
+    if (!unit || typeof unit !== 'object') {
+      return { ok: false, nextHeal: 0, nextStressHeal: 0, hotTurns: 0, sotTurns: 0, summaryText: '' };
+    }
+    var hots = Array.isArray(unit.hots) ? unit.hots : [];
+    var sots = Array.isArray(unit.sots) ? unit.sots : [];
+    var curseSt = (unit.elements && unit.elements.curse > 0) ? Math.max(1, Number((unit.elemStacks && unit.elemStacks.curse) || 1)) : 0;
+    var curseMul = curseSt > 0 ? Math.max(0.25, 1 - 0.16 * _dimFactor(curseSt)) : 1;
+    var grievMul = (Number(unit.grievous || 0) > 0) ? 0.55 : 1;
+
+    var nextHeal = 0, hotTurns = 0;
+    for (var i = 0; i < hots.length; i++) {
+      var h = hots[i];
+      if (!h || Number(h.dur || 0) <= 0) continue;
+      nextHeal += Math.max(1, Math.round((Number(h.baseVal) || 3) * _dimFactor(h.stacks || 1) * grievMul * curseMul));
+      hotTurns = Math.max(hotTurns, Math.floor(Number(h.dur) || 0));
+    }
+    var nextStressHeal = 0, sotTurns = 0;
+    for (var j = 0; j < sots.length; j++) {
+      var s = sots[j];
+      if (!s || Number(s.dur || 0) <= 0) continue;
+      nextStressHeal += Math.max(1, Math.round((Number(s.baseVal) || 4) * _dimFactor(s.stacks || 1)));
+      sotTurns = Math.max(sotTurns, Math.floor(Number(s.dur) || 0));
+    }
+    var parts = [];
+    if (nextHeal > 0) {
+      parts.push(isEn ? ('💚 Regen +' + nextHeal + ' HP/T (' + hotTurns + 'T' + (grievMul < 1 ? ', Grievous -45%' : '') + ')') : ('💚 下回合回血 +' + nextHeal + '（剩' + hotTurns + '回合' + (grievMul < 1 ? '·重伤-45%' : '') + '）'));
+    }
+    if (nextStressHeal > 0) {
+      parts.push(isEn ? ('🕊️ Calm -' + nextStressHeal + ' Stress/T (' + sotTurns + 'T)') : ('🕊️ 下回合减压 -' + nextStressHeal + '（剩' + sotTurns + '回合）'));
+    }
+    return {
+      ok: true,
+      nextHeal: nextHeal,
+      nextStressHeal: nextStressHeal,
+      hotTurns: hotTurns,
+      sotTurns: sotTurns,
+      grievousReduced: grievMul < 1,
+      curseReduced: curseMul < 1,
+      summaryText: parts.join(' · ')
+    };
+  }
+
   global.DDCombatTooltip = {
     isEnglish: isEnglish,
     ELEM_LABELS_ZH: ELEM_LABELS_ZH,
@@ -1769,7 +1980,8 @@
     computeReactionChainPreview: computeReactionChainPreview,
     computeInitiativeOrderPreview: computeInitiativeOrderPreview,
     resolveEnemyAffixCounterTooltip: resolveEnemyAffixCounterTooltip,
-    computeSkillHoverReactionPreview: computeSkillHoverReactionPreview
+    computeSkillHoverReactionPreview: computeSkillHoverReactionPreview,
+    computeUnitHoTSoTForecast: computeUnitHoTSoTForecast
   };
 
   if (document.readyState === 'loading') {

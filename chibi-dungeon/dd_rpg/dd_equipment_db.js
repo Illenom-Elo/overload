@@ -413,6 +413,7 @@
     }
     if (!picked) picked = pool.length ? pool[Math.floor(r() * pool.length)] : null;
     if (picked && (picked.rarity === 'legendary' || picked.rarity === 'mythic')) {
+      if (picked.rarity === 'mythic' && typeof window !== 'undefined' && window.DDEvents && typeof window.DDEvents.emit === 'function') window.DDEvents.emit('combat:mythic_drop', { item: picked, region: regionId });
       return rollDynamicEquipInstance(picked, r);
     }
     return picked;
@@ -1440,6 +1441,138 @@
     return { count: upgrades.length, upgrades: upgrades.slice(0, 8), topUpgrade: upgrades[0] || null };
   }
 
+
+  // H14-6: Compute optimal Best-in-Slot upgrade plan respecting 10-slot compatibility, heroRestrict, 2-item Soul Infuse cap, and non-stacking Boss Implicits
+  function computeBestInSlotLoadout(hero, vaultItems, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const maxSoulInfused = Math.max(0, Number((opts && opts.maxSoulInfused != null) ? opts.maxSoulInfused : 2));
+    const empty = {
+      ok: true,
+      heroId: (hero && (hero.id || hero.uid)) || '',
+      heroName: (hero && (hero.zh_name || hero.name)) || '',
+      upgradeCount: 0,
+      totalScoreDelta: 0,
+      soulInfusedCount: 0,
+      activeImplicits: [],
+      recommendations: [],
+      summaryText: isEn ? '✅ Current loadout is already optimal' : '✅ 当前配装已达仓库最优'
+    };
+    if (!hero || typeof hero !== 'object') return empty;
+    const eq = (hero.equip && typeof hero.equip === 'object') ? hero.equip : {};
+    const vault = Array.isArray(vaultItems) ? vaultItems.filter((it) => it && typeof it === 'object') : [];
+    const slotIds = Array.isArray(DD_EQUIP_SLOTS)
+      ? DD_EQUIP_SLOTS.map((s) => (typeof s === 'string' ? s : s.id)).filter(Boolean)
+      : ['hat', 'weapon_l', 'clothes', 'bracer', 'acc_l', 'weapon_r', 'pants', 'shoes', 'acc_r', 'acc_c'];
+
+    const isInfused = (it) => !!(it && (it.soulInfused || it.infusedSetId || it.infusedSet));
+    const getImplicitId = (it) => {
+      if (!it) return '';
+      if (typeof it.bossImplicit === 'string') return it.bossImplicit;
+      if (it.bossImplicit && typeof it.bossImplicit === 'object' && it.bossImplicit.id) return String(it.bossImplicit.id);
+      if (typeof it.implicit === 'string') return it.implicit;
+      if (it.implicit && typeof it.implicit === 'object' && it.implicit.id) return String(it.implicit.id);
+      return '';
+    };
+
+    const working = Object.create(null);
+    let infusedCount = 0;
+    const implicitCounts = Object.create(null);
+    for (let i = 0; i < slotIds.length; i++) {
+      const sid = slotIds[i];
+      if (!sid || sid === '__proto__' || sid === 'constructor' || sid === 'prototype') continue;
+      const cur = eq[sid] || null;
+      working[sid] = cur;
+      if (isInfused(cur)) infusedCount++;
+      const imp = getImplicitId(cur);
+      if (imp) implicitCounts[imp] = (implicitCounts[imp] || 0) + 1;
+    }
+
+    const usedUids = Object.create(null);
+    const recommendations = [];
+    let totalScoreDelta = 0;
+    const heroClassId = hero.id || hero.classId || undefined;
+
+    for (let i = 0; i < slotIds.length; i++) {
+      const sid = slotIds[i];
+      if (!sid || sid === '__proto__' || sid === 'constructor' || sid === 'prototype') continue;
+      const cur = working[sid] || null;
+      const curScore = cur ? (Number(scoreEquipStats(cur.stats)) || 0) : 0;
+      const curInfused = isInfused(cur);
+      const curImp = getImplicitId(cur);
+
+      const candidates = [];
+      for (let vi = 0; vi < vault.length; vi++) {
+        const it = vault[vi];
+        const key = String(it.uid || it.instanceId || ((it.id || 'it') + '_' + vi));
+        if (usedUids[key]) continue;
+        let compat = false;
+        try {
+          compat = (typeof canEquipInSlot === 'function')
+            ? !!canEquipInSlot(it, sid, heroClassId)
+            : (it.slot === sid);
+        } catch (_) {
+          compat = (it.slot === sid);
+        }
+        if (!compat) continue;
+        const sc = Number(scoreEquipStats(it.stats)) || 0;
+        const delta = Math.round((sc - curScore) * 10) / 10;
+        if (delta <= 0) continue;
+        const rq = computeEquipRollQuality(it);
+        const rollPct = (rq && Number.isFinite(rq.overallPct)) ? Math.round(rq.overallPct) : 50;
+        candidates.push({ item: it, key, score: sc, delta, rollPct, infused: isInfused(it), imp: getImplicitId(it) });
+      }
+      candidates.sort((a, b) => b.delta - a.delta || b.rollPct - a.rollPct);
+
+      for (let ci = 0; ci < candidates.length; ci++) {
+        const cand = candidates[ci];
+        const nextInfused = infusedCount - (curInfused ? 1 : 0) + (cand.infused ? 1 : 0);
+        if (nextInfused > maxSoulInfused) continue;
+        if (cand.imp) {
+          const existingSame = (implicitCounts[cand.imp] || 0) - (curImp === cand.imp ? 1 : 0);
+          if (existingSame > 0) continue;
+        }
+        usedUids[cand.key] = true;
+        infusedCount = nextInfused;
+        if (curImp && implicitCounts[curImp]) implicitCounts[curImp]--;
+        if (cand.imp) implicitCounts[cand.imp] = (implicitCounts[cand.imp] || 0) + 1;
+        working[sid] = cand.item;
+        totalScoreDelta = Math.round((totalScoreDelta + cand.delta) * 10) / 10;
+        recommendations.push({
+          slot: sid,
+          currentItemName: cur ? (cur.zh_name || cur.name || cur.id || '') : '',
+          recommendedItemId: cand.item.id || '',
+          recommendedItemName: cand.item.zh_name || cand.item.name || cand.item.id || '',
+          rarity: cand.item.rarity || 'rare',
+          rollPct: cand.rollPct,
+          scoreDelta: cand.delta,
+          soulInfused: cand.infused,
+          bossImplicit: cand.imp || null
+        });
+        break;
+      }
+    }
+
+    const activeImplicits = Object.keys(implicitCounts).filter((k) => implicitCounts[k] > 0);
+    const hName = String(hero.zh_name || hero.name || hero.id || 'Hero');
+    const summaryText = recommendations.length
+      ? (isEn
+          ? `🛡️ ${hName} BiS Plan: ${recommendations.length} upgrade(s), +${totalScoreDelta} score (Infused ${infusedCount}/${maxSoulInfused})`
+          : `🛡️ ${hName} 最优配装建议：可替换 ${recommendations.length} 件，总评分 +${totalScoreDelta}（魂注 ${infusedCount}/${maxSoulInfused}）`)
+      : empty.summaryText;
+
+    return {
+      ok: true,
+      heroId: hero.id || hero.uid || '',
+      heroName: hName,
+      upgradeCount: recommendations.length,
+      totalScoreDelta,
+      soulInfusedCount: infusedCount,
+      activeImplicits,
+      recommendations,
+      summaryText
+    };
+  }
+
   const api = {
     DD_EQUIP_SLOTS, DD_EQUIP_CATEGORIES, DD_SLOT_BY_ID,
     DD_SETS, DD_SET_BY_ID, DD_EQUIPMENT, DD_EQUIP_BY_ID, DD_EQUIP_BY_REGION,
@@ -1458,7 +1591,8 @@
     computeVaultSalvagePlan,
     auditEquipmentCatalogIntegrity,
     computeTargetFarmAdvisor,
-    detectRosterUpgrades
+    detectRosterUpgrades,
+    computeBestInSlotLoadout
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) Object.assign(global, api);

@@ -503,8 +503,26 @@
     const regionId = (c && typeof c.regionId === 'string') ? scrubPII(c.regionId).slice(0, 32) : ((g.exp && typeof g.exp.regionId === 'string') ? scrubPII(g.exp.regionId).slice(0, 32) : 'sanctuary');
     const round = (c && Number.isFinite(Number(c.round))) ? Math.max(1, Math.floor(Number(c.round))) : 0;
     const torch = (c && Number.isFinite(Number(c.torch))) ? Math.max(0, Math.min(100, Math.round(Number(c.torch)))) : 100;
-    const line = `game=chibi-dungeon | W${week} | ${regionId} | party=${partySize}${round ? (' | R' + round + ' T' + torch) : ''}`;
-    return { game: 'chibi-dungeon', week, regionId, partySize, round, torch, brief: scrubPII(line) };
+    let saveHealthScore = null;
+    if (root && root.DDSaveGuard && typeof root.DDSaveGuard.computeSaveIntegrityChecklist === 'function') {
+      try {
+        const chk = root.DDSaveGuard.computeSaveIntegrityChecklist(g);
+        if (chk && Number.isFinite(Number(chk.score))) saveHealthScore = Math.round(Number(chk.score));
+      } catch (_) { saveHealthScore = null; }
+    }
+    let combatRisk = 'none';
+    if (c && root && root.DDCombat && typeof root.DDCombat.computeUpcomingTurnRiskForecast === 'function') {
+      try {
+        const rf = root.DDCombat.computeUpcomingTurnRiskForecast(c, opts);
+        if (rf && rf.riskLevel) combatRisk = String(rf.riskLevel);
+      } catch (_) { combatRisk = 'none'; }
+    }
+    const extra = [
+      saveHealthScore != null ? ('save=' + saveHealthScore + '%') : '',
+      combatRisk !== 'none' ? ('risk=' + combatRisk) : ''
+    ].filter(Boolean).join(' | ');
+    const line = `game=chibi-dungeon | W${week} | ${regionId} | party=${partySize}${round ? (' | R' + round + ' T' + torch) : ''}${extra ? (' | ' + extra) : ''}`;
+    return { game: 'chibi-dungeon', week, regionId, partySize, round, torch, saveHealthScore, combatRisk, brief: scrubPII(line) };
   }
 
   const guardApi = {

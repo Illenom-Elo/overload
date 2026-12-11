@@ -946,6 +946,82 @@
     };
   }
 
+
+  // H14-13: Score this week's bounties against party HP/stress/elemental profile to recommend highest-EV lowest-risk pact
+  function recommendBestWeeklyBountyForParty(week, party, opts) {
+    const isEn = (opts && opts.forceEn != null) ? !!opts.forceEn : detectIsEnglish();
+    const w = Math.max(1, Math.floor(Number.isFinite(Number(week)) && Number(week) > 0 ? Number(week) : 1));
+    const saveId = (opts && typeof opts.saveId === 'string' && opts.saveId) ? opts.saveId : 'default';
+    const bounties = getWeeklyBounties(w, saveId);
+    const heroes = Array.isArray(party) ? party.filter((h) => h && !h.dead) : [];
+
+    let hpSum = 0;
+    let maxStress = 0;
+    const elemSet = Object.create(null);
+    for (let i = 0; i < heroes.length; i++) {
+      const h = heroes[i];
+      const maxHp = Math.max(1, Number(h.maxHp || (h.stats && h.stats.maxHp) || 100));
+      const hp = Math.max(0, Number(h.hp != null ? h.hp : maxHp));
+      hpSum += (hp / maxHp) * 100;
+      const st = Math.max(0, Number(h.stress || 0));
+      if (st > maxStress) maxStress = st;
+      if (Array.isArray(h.skills)) {
+        h.skills.forEach((sk) => {
+          if (sk && typeof sk.elem === 'string' && sk.elem && sk.elem !== '__proto__') elemSet[sk.elem] = true;
+        });
+      }
+    }
+    const avgHpPct = heroes.length ? Math.round(hpSum / heroes.length) : 100;
+    const elemCount = (opts && Number.isFinite(Number(opts.elemCount))) ? Math.max(0, Math.floor(Number(opts.elemCount))) : Object.keys(elemSet).length;
+
+    const ranked = bounties.map((b) => {
+      const cm = (b && b.combatMod) || {};
+      const rm = (b && b.rewardMod) || {};
+      let score = 50;
+      score += Number(rm.goldPct || 0) * 0.9;
+      score += Number(rm.oreBonus || 0) * 10;
+      score += Number(rm.heirloomBonus || 0) * 14;
+      score += Number(cm.heroDmgPct || 0) * 1.4;
+      score += Number(cm.heroReactDmgPct || 0) * (elemCount >= 2 ? 1.5 : 0.4);
+      if (Number(cm.startStressAdd || 0) > 0) {
+        if (maxStress >= 50) score -= 32;
+        else if (maxStress >= 30) score -= 14;
+        else score += 6;
+      }
+      if (Number(cm.enemyHpPct || 0) > 0 || Number(cm.enemyProtAdd || 0) > 0) {
+        if (avgHpPct < 60) score -= 18;
+      }
+      if (Number(cm.enemyDmgPct || 0) > 0 && avgHpPct < 70) score -= 22;
+      score = Math.max(0, Math.min(100, Math.round(score)));
+      return {
+        id: b.id,
+        zh: b.zh,
+        en: b.en,
+        icon: b.icon || '📜',
+        fitScore: score,
+        riskText: isEn ? (b.riskEn || '') : (b.riskZh || ''),
+        rewardText: isEn ? (b.rewardEn || '') : (b.rewardZh || '')
+      };
+    }).sort((a, b) => b.fitScore - a.fitScore);
+
+    const best = ranked[0] || null;
+    const summaryText = best
+      ? (isEn
+          ? `📜 Recommended W${w} Pact: ${best.icon} ${best.en} (Fit ${best.fitScore}/100 · ${best.rewardText})`
+          : `📜 第 ${w} 周推荐契约：${best.icon}【${best.zh}】（契合度 ${best.fitScore}分 · ${best.rewardText}）`)
+      : '';
+    return {
+      ok: !!best,
+      week: w,
+      avgHpPct,
+      maxStress,
+      elemCount,
+      best,
+      ranked,
+      summaryText
+    };
+  }
+
   const api = {
     RESONANCE_CONFIG,
     ABYSSAL_BOUNTIES,
@@ -967,6 +1043,7 @@
     ABYSS_FLOOR_MUTATORS,
     computeAbyssFloorForecast,
     computeWeeklyExpeditionDigest,
+    recommendBestWeeklyBountyForParty,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) root.DDRetention = api;

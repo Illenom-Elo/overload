@@ -342,7 +342,11 @@
         global.DDEvents.on('combat:support', function (ev) {
           if (ev && ev.el && ev.isBuff) triggerStatusCue(ev.el, 'shield');
         });
+        global.DDEvents.on('combat:unit_lifecycle', function (ev) {
+          if (ev && ev.el) triggerLifecycle(ev.el, ev.kind || 'spawn');
+        });
         global.DDEvents.on('combat:boss_phase2', function (ev) {
+          try { triggerBossPhase2Drama(ev || {}); } catch (_e) {}
           triggerTieredImpact('heavy', ev && ev.el ? ev.el : null);
         });
         global.DDEvents.on('combat:hit', function (ev) {
@@ -370,6 +374,7 @@
           }
         });
         global.DDEvents.on('combat:reaction', function (ev) {
+          try { var _mt = computeComboMomentumTier((ev && ev.combo) || 1, (ev && ev.reactionCount) || 1); if (ev && ev.el && _mt) ev.el.dataset.momentumTier = String(_mt.tier || ''); } catch (_e) {}
           var spec = resolveReactionJuiceSpec(ev);
           var tgtEl = (ev && ev.el) || null;
           if (!tgtEl && ev && ev.u && ev.u.uid && typeof document !== 'undefined') {
@@ -393,9 +398,72 @@
           }
         });
                 global.DDEvents.on('combat:resolve', function (ev) {
-          if (ev && ev.el) triggerResolveAwakening(ev.el, !!ev.isVirtue);
+          var el = (ev && ev.el) || null;
+          if (!el && ev && ev.unitUid && typeof document !== 'undefined') {
+            try {
+              var safeUid = String(ev.unitUid).replace(/[^a-zA-Z0-9_:-]/g, '');
+              if (safeUid) el = document.querySelector('[data-unit-uid="' + safeUid + '"]');
+            } catch (_eSel) {}
+          }
+          if (el) triggerResolveAwakening(el, !!ev.isVirtue);
+        });
+        global.DDEvents.on('combat:virtue_rally', function (ev) {
+          var reduced = !!(global && global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+          if (!reduced) triggerImpactVignette('virtue');
+        });
+        global.DDEvents.on('combat:deaths_door_save', function (ev) {
+          var tgtEl = (ev && ev.el) || null;
+          if (!tgtEl && ev && ev.unitUid && typeof document !== 'undefined') {
+            try {
+              var safeUid = String(ev.unitUid).replace(/[^a-zA-Z0-9_:-]/g, '');
+              if (safeUid) tgtEl = document.querySelector('[data-unit-uid="' + safeUid + '"]');
+            } catch (_eSel) {}
+          }
+          try { var _sv = resolveDeathsDoorSaveSpec(ev || {}); if (tgtEl && tgtEl.dataset && _sv) tgtEl.dataset.ddSave = String(_sv.label || 'SAVE'); } catch (_e) {}
+          var reduced = !!(global && global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+          if (!reduced) {
+            triggerTieredImpact('heavy', tgtEl);
+            triggerImpactVignette('virtue');
+            if (tgtEl) scheduleDriftReset(tgtEl, 640);
+          }
+        });
+        global.DDEvents.on('combat:boss_telegraph_broken', function (ev) {
+          var tgtEl = (ev && ev.el) || null;
+          if (!tgtEl && ev && ev.targetUid && typeof document !== 'undefined') {
+            try {
+              var safeUid = String(ev.targetUid).replace(/[^a-zA-Z0-9_:-]/g, '');
+              if (safeUid) tgtEl = document.querySelector('[data-unit-uid="' + safeUid + '"]');
+            } catch (_eSel) {}
+          }
+          if (tgtEl && tgtEl.dataset) tgtEl.dataset.telegraphBroken = String((ev && ev.telegraphId) || '1');
+          var reduced = !!(global && global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+          if (!reduced) {
+            triggerTieredImpact('crit', tgtEl);
+            triggerImpactVignette('virtue');
+            if (tgtEl) scheduleDriftReset(tgtEl, 680);
+          }
+        });
+        global.DDEvents.on('combat:boss_telegraph', function (ev) {
+          var reduced = !!(global && global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+          if (!reduced) triggerImpactVignette('hurt');
+        });
+        global.DDEvents.on('combat:unit_displaced', function (ev) {
+          var tgtEl = (ev && ev.el) || null;
+          if (!tgtEl && ev && ev.targetUid && typeof document !== 'undefined') {
+            try {
+              var safeUid = String(ev.targetUid).replace(/[^a-zA-Z0-9_:-]/g, '');
+              if (safeUid) tgtEl = document.querySelector('[data-unit-uid="' + safeUid + '"]');
+            } catch (_eSel) {}
+          }
+          if (tgtEl && tgtEl.dataset) tgtEl.dataset.displaced = String((ev && ev.toRank) || '1');
+          var reduced = !!(global && global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+          if (!reduced) {
+            triggerTieredImpact('light', tgtEl);
+            if (tgtEl) scheduleDriftReset(tgtEl, 520);
+          }
         });
         global.DDEvents.on('combat:deaths_door', function (ev) {
+          try { var _ds = resolveDeathsDoorSaveSpec(ev || {}); if (ev && ev.el && _ds) ev.el.dataset.ddSave = String(_ds.label || ''); } catch (_e) {}
           var el = ev && ev.el;
           var cue = resolveCriticalDangerCue((ev && ev.u) || { deathsDoor: true }, ev && ev.torch);
           if (el && el.classList && cue.pulseCls) {

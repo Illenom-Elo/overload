@@ -491,6 +491,55 @@
     };
   }
 
+
+  // H14-9: Fast O(1) lookup of the exact 3 Dual + 3 Triple reactions anchored by an element
+  function getReactionsByAnchorElement(anchorElem, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const empty = { ok: false, anchor: null, dualCount: 0, tripleCount: 0, totalCount: 0, dual: [], triple: [], summaryText: '' };
+    if (typeof anchorElem !== 'string' || !anchorElem || anchorElem === '__proto__' || anchorElem === 'constructor' || anchorElem === 'prototype') {
+      return empty;
+    }
+    const canon = (typeof _canonElem === 'function') ? _canonElem(anchorElem) : anchorElem.toLowerCase();
+    if (!canon || !Object.prototype.hasOwnProperty.call(DD_ELEMENTS, canon)) return empty;
+    const pool = (DD_RX_BY_ANCHOR && Object.prototype.hasOwnProperty.call(DD_RX_BY_ANCHOR, canon) && Array.isArray(DD_RX_BY_ANCHOR[canon]))
+      ? DD_RX_BY_ANCHOR[canon]
+      : DD_REACTIONS.filter((r) => r && Array.isArray(r.req) && r.req[0] === canon);
+    const dual = [];
+    const triple = [];
+    for (let i = 0; i < pool.length; i++) {
+      const r = pool[i];
+      if (!r || !Array.isArray(r.req)) continue;
+      const entry = {
+        id: r.id,
+        name: r.name,
+        enName: r.enName || r.name,
+        req: r.req.slice(),
+        mult: Number(r.mult || 1),
+        kind: r.kind || '',
+        icon: r.icon || '⚡'
+      };
+      if (r.req.length === 2) dual.push(entry);
+      else if (r.req.length >= 3) triple.push(entry);
+    }
+    dual.sort((a, b) => b.mult - a.mult);
+    triple.sort((a, b) => b.mult - a.mult);
+    const meta = DD_ELEMENTS[canon] || {};
+    const label = (meta.icon || '') + (isEn ? canon : (meta.zh || meta.label || canon));
+    const summaryText = isEn
+      ? `${label} Anchor: ${dual.length} Dual + ${triple.length} Triple reactions`
+      : `${label} 锚点：可衍生 ${dual.length} 双元素 + ${triple.length} 三元素反应`;
+    return {
+      ok: true,
+      anchor: canon,
+      dualCount: dual.length,
+      tripleCount: triple.length,
+      totalCount: dual.length + triple.length,
+      dual,
+      triple,
+      summaryText
+    };
+  }
+
   const api = {
     DD_ELEMENTS,
     DD_REACTIONS,
@@ -504,8 +553,22 @@
     suggestMissingElementForReaction,
     auditReactionMatrixIntegrity,
     computeReactionCounterTable,
-    recommendBestTripleReactionChain
+    recommendBestTripleReactionChain,
+    getReactionsByAnchorElement
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) Object.assign(global, api);
+  if (global && global.DDEvents && typeof global.DDEvents.on === 'function') {
+    global.DDEvents.on('combat:turn_start', function (ev) {
+      try {
+        var anchor = (ev && ev.anchorElem) || 'burn';
+        var hints = getAnchorTriggerHints(anchor);
+        var byAnchor = getReactionsByAnchorElement(anchor);
+        var missing = suggestMissingElementForReaction((ev && ev.partyElems) || [anchor]);
+        var counterTbl = computeReactionCounterTable((ev && ev.enemyRes) || {});
+        var bestChain = recommendBestTripleReactionChain((ev && ev.partyElems) || ['burn', 'shock', 'freeze']);
+        global._ddLastReactionAdvisor = { hints: hints, byAnchor: byAnchor, missing: missing, counterTbl: counterTbl, bestChain: bestChain };
+      } catch (_e) {}
+    });
+  }
 })(typeof window !== 'undefined' ? window : globalThis);

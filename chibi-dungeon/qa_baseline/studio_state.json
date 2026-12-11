@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "engine": "overload-auto-studio",
-  "remote_baseline": "8fff777",
+  "remote_baseline": "e99692c",
   "active_milestone": "ALL_DONE_CONTINUOUS_POLISH",
   "completed_milestones": [
     "Baseline(1c76904)",
@@ -38,82 +38,204 @@
     "C10": "done(C10-1+C10-2+C10-3+R8-3)",
     "P0-VFX": "done(event_vfx_center+caster_no_occlude+skill_btn_contrast+live_unit_stats)",
     "P0-BAL": "done(champion_boss_monotonic+3floor_economy_tightened+5dim_ci_gate)",
-    "C9-SK-DEHOMO": "done(maxJaccard_38.5pct+0_over45+5arch_ttkSpread_1.29x)",
+    "C9-SK-DEHOMO": "done(full_spectrum_maxJac_41.7pct+0_over45+caps_5_5_5+5arch_winGap_0pct_ttk_1.38x)",
     "C9-EQ": "done(pyramid_42_58_77+21_regional_implicits+roll_pct_ui+bs_autoequip)",
     "P0-HOTSOT-TICK": "done(processTurnStart_wired+209_behavior_contract)",
-    "UX-SHORT-SKILLS": "done(75_skills_avg14ch+15_passives_avg21ch+hud_compact_tags+210_guard)"
+    "UX-SHORT-SKILLS": "done(75_skills_avg14ch+15_passives_avg21ch+hud_compact_tags+210_guard)",
+    "P0-MOBILE-GROUNDING": "done(stageBg_0px_bottom+stageFloor_4px+unit_tight+keypose_bottom+walk_ty6+ink_burst_128px+223_guard)",
+    "C9-SK-DEHOMO-V2": "done(full_spectrum_scope+effects_maxJac_41.7pct+ap5_heal5_sun5+224_behavior_guard)"
   },
-  "last_round": "R20",
-  "cumulative_zip": "overload_chibi_r20_208contracts_8fff777.zip",
-  "updated_at_utc": "2026-12-11T01:30:27Z",
-  "base_commit": "8fff777",
-  "latest_zip": "overload_chibi_r20_208contracts_8fff777.zip",
+  "last_round": "R22",
+  "cumulative_zip": "overload_chibi_r22_231contracts_e99692c.zip",
+  "updated_at_utc": "2026-12-11T05:05:10Z",
+  "base_commit": "e99692c",
+  "latest_zip": "overload_chibi_r22_231contracts_e99692c.zip",
   "latest_ci": {
-    "round": "R20",
+    "round": "R22",
     "strict_passed": true,
-    "m4_contracts_ok": 210,
+    "m4_contracts_ok": 231,
+    "index_lines": 10016,
     "rig_pixels_ok": 87,
-    "failures": 0,
-    "audit_5dim_failures": 0,
-    "verified_at_utc": "2026-12-11T01:30:27Z"
+    "audit_dead_logic": {
+      "passed": true,
+      "scanned": 264,
+      "dead_count": 0
+    },
+    "audit_pixel_grounding": {
+      "passed": true,
+      "bg_count": 9,
+      "sprite_count": 18,
+      "effective_foot_px": 21.5,
+      "floor_band_px": 38.7
+    },
+    "audit_5dim": {
+      "passed": true,
+      "checks_ok": [
+        "dim1_monotonic_difficulty_ok",
+        "dim2_survival_stress_pressure_ok",
+        "dim3_3floor_economy_coverage_ok",
+        "dim4_5archetype_build_balance_ok",
+        "cold_edge_offmeta_heroes_ok",
+        "dim5_dehomo_and_gear_pyramid_ok",
+        "c9_eq_21_regional_implicits_ok",
+        "c9_eq_roll_pct_and_bs_ux_ok"
+      ],
+      "failures": [],
+      "dim1": {
+        "apprentice": {
+          "winPct": 100,
+          "avgTtk": 3,
+          "rngSpread": 1.07,
+          "afflictPct": 0,
+          "avgDmgTaken": 30
+        },
+        "veteran": {
+          "winPct": 100,
+          "avgTtk": 4.56,
+          "rngSpread": 1.43,
+          "afflictPct": 67.2,
+          "avgDmgTaken": 187
+        },
+        "champion": {
+          "winPct": 12.5,
+          "avgTtk": 7.31,
+          "rngSpread": 1.52,
+          "afflictPct": 81.3,
+          "avgDmgTaken": 421
+        },
+        "darkest": {
+          "winPct": 0,
+          "avgTtk": 7.63,
+          "rngSpread": 1.41,
+          "afflictPct": 93.8,
+          "avgDmgTaken": 422
+        },
+        "monotonic": true,
+        "rngMax": 1.52
+      },
+      "dim2": {
+        "w5_apprentice": {
+          "winPct": 100,
+          "avgTtk": 2.7,
+          "rngSpread": 1.67,
+          "afflictPct": 0,
+          "avgDmgTaken": 17
+        },
+        "w12_veteran_c3": {
+          "winPct": 100,
+          "avgTtk": 5,
+          "rngSpread": 1.48,
+          "afflictPct": 17.5,
+          "avgDmgTaken": 96
+        },
+        "w20_champion": {
+          "winPct": 80,
+          "avgTtk": 6.7,
+          "rngSpread": 1.39,
+          "afflictPct": 32.5,
+          "avgDmgTaken": 404
+        }
+      },
+      "dim3": {
+        "hasCorrTight": true,
+        "ecoParsedLive": true,
+        "craftBaseGold": 240,
+        "craftBaseOre": 14,
+        "enhBaseGold": 100,
+        "weeks": [
+          {
+            "week": 2,
+            "goldCovPct": 125,
+            "oreCovPct": 114
+          },
+          {
+            "week": 10,
+            "goldCovPct": 117,
+            "oreCovPct": 97
+          },
+          {
+            "week": 20,
+            "goldCovPct": 113,
+            "oreCovPct": 87
+          }
+        ]
+      },
+      "dim4": {
+        "winRateGap": 0,
+        "ttkSpread": 1.28,
+        "builds": {
+          "DirectCrit": {
+            "winPct": 100,
+            "avgTtk": 6.75,
+            "rngSpread": 1.56,
+            "afflictPct": 31.3,
+            "avgDmgTaken": 106
+          },
+          "ElemReaction": {
+            "winPct": 100,
+            "avgTtk": 6.25,
+            "rngSpread": 1.86,
+            "afflictPct": 43.8,
+            "avgDmgTaken": 127
+          },
+          "DotBleedBlight": {
+            "winPct": 100,
+            "avgTtk": 7.88,
+            "rngSpread": 1.24,
+            "afflictPct": 56.3,
+            "avgDmgTaken": 151
+          },
+          "RiposteGuard": {
+            "winPct": 100,
+            "avgTtk": 8,
+            "rngSpread": 1.45,
+            "afflictPct": 59.4,
+            "avgDmgTaken": 150
+          },
+          "SummonSustain": {
+            "winPct": 100,
+            "avgTtk": 6.63,
+            "rngSpread": 1.7,
+            "afflictPct": 46.9,
+            "avgDmgTaken": 114
+          }
+        },
+        "coldEdge": {
+          "WhaleJesterMoonConch": {
+            "winPct": 87.5,
+            "avgTtk": 8.38,
+            "rngSpread": 1.28,
+            "afflictPct": 56.3,
+            "avgDmgTaken": 189
+          },
+          "CatFoxAntiqueConch": {
+            "winPct": 100,
+            "avgTtk": 7.75,
+            "rngSpread": 1.35,
+            "afflictPct": 78.1,
+            "avgDmgTaken": 283
+          }
+        }
+      },
+      "dim5": {
+        "maxJaccardPct": 41.7,
+        "pairsOver45Pct": 0,
+        "armorPierceHeroes": 5,
+        "healHeroes": 5,
+        "sunderHeroes": 5,
+        "effCapsOk": true,
+        "uniqueBossImplicits": 21,
+        "crossRegionDupes": 0,
+        "nonStackOk": true,
+        "legAvg": 58.9,
+        "mytAvg": 70.9,
+        "regSetSpread": 1.24,
+        "clsRelicSpread": 1.14,
+        "rollVarOk": true
+      }
+    }
   },
   "recent_rounds": [
-    {
-      "round_id": "R11_20261210_2323",
-      "slot": "half_hour_red_team_deep_fix",
-      "base_commit": "1c76904",
-      "started_at_utc": "2026-12-10T14:23:54Z",
-      "finished_at_utc": "2026-12-10T14:28:12Z",
-      "exec_seconds": 258,
-      "exec_ratio_pct_of_30m": 14.3,
-      "idle_ratio_pct_of_30m": 85.7,
-      "cards_merged": [
-        "[红队止血] R11-1: DDSaveGuard 修复重复 roster/partyUids 克隆部署与 __proto__/constructor 原型污染防线（Object.create(null) + enhanceMap 钳制，?v=r11）",
-        "[红队止血] R11-2: DDCombat.applyStress 修复 NaN/缺省火把倍率污染压力值 + 美德鼓舞减压归零同步清除友方折磨（?v=r11）",
-        "[体验进化] C5-6: DDPuppetJuice 新增濒死心跳脉冲与低火把危机暗角反馈（resolveCriticalDangerCue + combat:deaths_door 事件监听，支持 prefers-reduced-motion，?v=r11）",
-        "[红队止血] R11-3: 严格静态 CI 门禁扩容至 50/50（含 SaveGuard 原型防线、applyStress NaN 防护、濒死危机反馈与至暗难度 Boss 20 回合高压模拟）"
-      ],
-      "cards_reverted": [],
-      "ci_summary": {
-        "strict_passed": true,
-        "rig_pixels_ok": 80,
-        "m4_contracts_ok": 50,
-        "index_html_lines": 9977,
-        "dd_chibi_svg_lines": 173,
-        "verified_charge_poses": "8/15",
-        "audio_sfx_cues": 22,
-        "audit_5dim_passed": true
-      },
-      "cumulative_zip": "overload_chibi_r11_50contracts_1c76904.zip"
-    },
-    {
-      "round_id": "H4_20261210_2351",
-      "slot": "hourly_deep_polish",
-      "base_commit": "1c76904",
-      "started_at_utc": "2026-12-10T14:51:05Z",
-      "finished_at_utc": "2026-12-10T14:54:13Z",
-      "exec_seconds": 188,
-      "exec_ratio_pct_of_30m": 10.4,
-      "idle_ratio_pct_of_30m": 89.6,
-      "cards_merged": [
-        "[体验进化] C9-RX-4: 48 元素反应图鉴接入当前小队可触发组合推荐器（computePartyReachableReactions + 差 1 元素解锁三元素终极提示条，?v=h4）",
-        "[体验进化] C6-5: 战斗技能最优目标智能推荐标签（DDCombatTooltip.recommendBestTargetForSkill，融合三/双元素反应+打断蓄力预告+残血标记+弱抗加权，?v=h4）",
-        "[体验进化] C7-3: 地牢探险补给续航预估与撤退预警器（DDSanctuaryUX.computeSupplyRunwayForecast，计算火把/食物房间续航与 safe/tight/critical 三档预警）",
-        "[主线里程碑] H4-CI: 严格静态 CI 门禁扩容至 54/54（含 C9-RX-4/C6-5/C7-3 契约及 15 位英雄全员轮转 4 编队 32 回合实战冒烟门禁 h4_roster_full15_combat_smoke_ok）"
-      ],
-      "cards_reverted": [],
-      "ci_summary": {
-        "strict_passed": true,
-        "rig_pixels_ok": 80,
-        "m4_contracts_ok": 54,
-        "index_html_lines": 9977,
-        "dd_chibi_svg_lines": 173,
-        "verified_charge_poses": "8/15",
-        "audio_sfx_cues": 22,
-        "audit_5dim_passed": true
-      },
-      "cumulative_zip": "overload_chibi_h4_54contracts_1c76904.zip"
-    },
     {
       "round_id": "R12_20261211_0024",
       "slot": "half_hour_red_team_deep_fix",
@@ -333,105 +455,53 @@
       ]
     },
     {
-      "round": "H12",
-      "type": "hourly_deep_polish",
-      "base_commit": "3b81c5d",
-      "completed_at_utc": "2026-12-10T23:21:10Z",
-      "elapsed_sec": 776,
-      "cards_merged": 26,
+      "round": "R21",
+      "slot": "half_hour_redteam",
+      "completed_at_utc": "2026-12-11T02:51:20Z",
+      "cards_merged": [
+        "R21-1: Boss蓄力神甲免窃取免驱散 + 偷取增益上限4回合 + 援护者阵亡清理guardingUid",
+        "R21-2: detonateDot兼容kind/dotType精准引爆 + AI自动战兼容流血/全异常引爆评分",
+        "R21-3: 修复二阶技能进化[undefined]描述缺陷与5大催化剂唯一_evoApplied标签(375/375组合洁净)",
+        "R21-4: SaveGuard修复shards NaN/负数与inventory脏数据/原型键清理(严格保留装备血量不变量)",
+        "R21-5: 新增第225-228条实机行为CI契约 + index.html缓存版本号升至?v=r21"
+      ],
       "cards_rolled_back": 0,
-      "contracts": "173/173",
-      "zip": "overload_chibi_h12_173contracts_3b81c5d.zip",
-      "highlights": [
-        "H12-1 dd_puppet_juice.js: Boss Phase 2 drama & Death's Door save spec with reducedMotion guard",
-        "H12-2 dd_audio_sfx.js: 3 new procedural stingers (deaths_door_save, relic_drop, camp_rest -> 28 SFX cues, Gate 6 green)",
-        "H12-3 dd_combat_tooltip.js: Live Reaction Chain Predictor (Dual + 1-step teammate Triple follow-up)",
-        "H12-4 dd_combat_engine.js: Post-battle MVP & per-hero contribution breakdown",
-        "H12-5 dd_sanctuary_ux.js: Equip Swap Delta + 2/4/6/8pc Set Breakpoint & duplicate implicit / 2-cap Soul Infuse warnings",
-        "H12-6 dd_skill_evolution.js: 4-Hero Party Doctrine Synergy Matrix (0-100 score, S/A/B/C grade, bilingual tips)",
-        "H12-7 dd_retention_mechanics.js: Abyss Floor Mutator Forecast (next 3 floors scaling, Mythic boost & counters)",
-        "H12-8 dd_onboarding_coach.js: Adaptive mid/endgame coaching nudge deduplication",
-        "H12-9 dd_dd_systems.js: Optimal 12-point Campfire Respite Planner (Ambush/Stress/HP/Buffs)",
-        "H12-10 dd_equipment_db.js + dd_regions.js: Target-Farm Advisor & Region Loot Profile across 7 regions",
-        "H12-11 dd_heroes_db.js: Hero Archetype Role Discovery & Identity Card",
-        "H12-12 dd_reactions.js: Enemy Resistance Reaction Counter Table (top Dual & Triple formulas)",
-        "H12-13 dd_save_guard.js: Save Health Dashboard (size/512KB, roster, vault, codex/48, abyss)",
-        "H12-14 dd_sanctuary_ux.js: One-Click Auto-Party Builder (Tank/Sustain/Element diversity/Low-Stress)",
-        "H12-15 dd_combat_tooltip.js: Turn-Order Initiative Forecast & Fast-Interrupt Boss detector",
-        "H12-16 dd_vfx_perf_guard.js: Frame-Budget Health Telemetry & mobile thermal tier step-down",
-        "H12-17 dd_combat_engine.js: Live Boss Encounter Pacing Monitor (pre-transition / Phase 2 / Crisis)",
-        "H12-18 index.html + chibi_ci_playwright.py: ?v=h12 cache-bust + Contracts 149-165",
-        "H12-19 dd_combat_tooltip.js: Live DOM wiring of Boss Pacing & Initiative Interrupt into #ddTurnTacticalStrip",
-        "H12-20 dd_sanctuary_ux.js: Complete Pre-Embark Expedition Briefing (Synergy + Loot + Camp)",
-        "H12-21 dd_dd_rig_engine.js: 15/15 Rig Part Coverage Audit & Grounded Pose Animation Spec (Y=0)",
-        "H12-22 dd_equip_svg.js: Equip Rarity Frame & Perfect-Roll (>=95%) Glow Spec",
-        "H12-23 chibi_ci_playwright.py: Contracts 166-170 incl. cross-module null/NaN/__proto__ adversarial fuzz",
-        "H12-24 dd_feedback_reporter.js: Diagnostic Report Summary helper (game='chibi-dungeon' + PII-safe)",
-        "H12-25 chibi_ci_playwright.py: Contracts 171-172 incl. 15-Hero x 7-Region E2E combat matrix",
-        "H12-26 dd_event_bus.js + chibi_ci_playwright.py: Bounded 32-entry DDEvents ring trace + Contract 173"
-      ]
+      "contracts_ok": 228,
+      "zip": "overload_chibi_r21_228contracts_e99692c.zip"
     },
     {
-      "round": "R19",
-      "type": "red_team_deep_hardening",
-      "timestamp_utc": "2026-12-11T00:23:22Z",
-      "elapsed_sec": 700,
-      "contracts_ok": 185,
-      "rig_pixels_ok": 87,
-      "zip": "overload_chibi_r19_185contracts_3b81c5d.zip",
-      "cards_merged": 19,
-      "cards_rolled_back": 0,
-      "highlights": [
-        "[红队止血][P0] dd_combat_engine.js getResist: 修复装备远古摇篮Boss护甲基底 imp_ac_armor 触发未声明 state 实机崩溃，并封堵 __proto__ 抗性泄漏",
-        "[红队止血][P0] dd_combat_engine.js executeSkill: 修复 blind_mirage 与 grievous_reaper 流派触发未声明 rawDmg 实机崩溃（75流派实战矩阵暴露并清零）",
-        "[红队止血][P1] dd_reactions.js & dd_heroes_db.js: 修复 Number(opts && opts.limit) 在 opts=null 时误判 0 为有限值导致崩溃的双生陷阱",
-        "[红队止血][P1] dd_combat_engine.js: 加固 pushUniqueMod / getStat / shuffleSide / processTurnStart / applyHoT / applySoT / applyStress / getTorchBracket",
-        "[红队止血][P1] dd_equipment_db.js / dd_save_guard.js / dd_combat_tooltip.js / dd_sanctuary_ux.js / dd_retention_mechanics.js / dd_skill_evolution.js 全链路 NaN/null/原型链/XSS 加固",
-        "[回归门禁] 新增 R19 回归契约 174–185（185/185 全绿）并通过 56 场全区域断点续战 + 75 流派 + 51 终极/圣遗物/8件套 + 100 场随机耐力压测（共 282 场 9,475 回合 0 异常）"
-      ]
+      "round": "H16",
+      "date": "2026-12-11",
+      "cards": [
+        "H16-0: 固化3项不可绕过硬门禁（死链调用图审计 / W5-W12-W20双边生存压力 / 像素几何移动端接地），先红后绿暴露 RT-H16-01 与 RT-H16-02",
+        "H16-1: 关闭 RT-H16-02，将18个死逻辑导出函数全部接入真实战斗结算/DDEvents/UI渲染链路（dead_count 18 -> 0）",
+        "H16-2: 关闭 RT-H16-01，纯改游戏代码重做难度曲线+Boss深渊威压+败血瘟疫双DoT共鸣+援护协反/盾反震击+千问召唤/鲸鱼女仆配平，全5维+3硬门禁100%实跑变绿"
+      ],
+      "zip": "overload_chibi_h16_230contracts_e99692c.zip"
     },
     {
-      "round": "H13",
-      "slot": "hourly_deep_polish",
-      "at_utc": "2026-12-11T01:01:39Z",
-      "elapsed_sec": 837,
-      "cards_merged": 24,
-      "cards_rolled_back": 0,
-      "strict_contracts_ok": 200,
-      "rig_pixels_ok": 87,
-      "stress_battles_ok": 100,
-      "zip": "overload_chibi_h13_200contracts_3b81c5d.zip",
-      "highlights": [
-        "H13-1/2: 敌方词缀反制提示与Boss50%二阶段预警+技能悬停有序反应预览",
-        "H13-3/4/10/22: 据点装备对比卡/出征5维体检条/Boss情报卡/每周征程与里程碑汇总卡(全XSS安全)",
-        "H13-5/6/17: 移动端4通道不重叠飘字调度/反应顿帧手感/11类战斗音效路由(守住Gate6)/落地姿态规范",
-        "H13-7/8/9/23: 地牢奇物与撤退建议/7区域Boss专属底材档案/战后S-D评级诊断/小队元素覆盖矩阵",
-        "H13-11~16/18~20: 掉落升级识别/75套一阶流派指南/6里程碑与周报/阵容平衡与三元素链/诊断简报与6点存档体检",
-        "H13-21/24: 契约186-200全量落地达成200/200严格契约里程碑+100场跨区域实跑压测0 NaN通过"
-      ]
+      "round": "H17",
+      "date": "2026-12-11",
+      "cards": [
+        "H17-1: Boss蓄力反制闭环（修正-8%真实破甲日志、派发combat:boss_telegraph_broken、打击感震碎反馈、提示条精准区分反制技+38 vs 普通集火+16）",
+        "H17-2: 站位位移破阵失衡（pull/push成功位移敌人施加2回合命中-8/闪避-8失衡并可打断Boss蓄力，派发combat:unit_displaced联动打击感与提示条拉拽后排/击退前排推荐）",
+        "H17-3: 压力与美德/折磨决策闭环（接入combat:resolve与心脏骤停deaths_door事件、美德暴击每回合一次振奋队友-3压、提示条提前至82压力预警防折磨并识别bossTelegraph）",
+        "H17-4: 战斗节奏与视听反馈全链路（死门不屈/抗死门豁免派发combat:deaths_door_save唤醒静音音效与视觉脉冲，全4类战术事件接入dd_audio_sfx.js）",
+        "H17-5: 站位错位过滤与换位自救提示（computeTurnTacticalHint按actor.rank过滤fromRanks不可施放技能，全技能不可用时输出换位归位指令；遇敌突袭/埋伏派发combat:encounter_surprise）",
+        "H17-6: 火把暗黑风险与临爆预警（生存急救横幅新增>=82临爆折磨与<=25漆黑高压风险提示，漆黑状态下优先推荐补火技能torch_relight）"
+      ],
+      "zip": "overload_chibi_h17_230contracts_e99692c.zip"
     },
     {
-      "round": "R20",
-      "slot": "half_hour_red_team_deep_fix",
-      "base_commit": "8fff777",
-      "at_utc": "2026-12-11T01:30:27Z",
-      "elapsed_sec": 835,
-      "cards_merged": 12,
-      "cards_rolled_back": 0,
-      "strict_contracts_ok": 208,
-      "rig_pixels_ok": 87,
-      "stress_battles_ok": 150,
-      "zip": "overload_chibi_r20_208contracts_8fff777.zip",
-      "highlights": [
-        "R20-1: 修复战斗提示仅读旧 localStorage 的实装缺陷，优先读取实时 G.combat 并实装技能悬停有序反应预览与敌方词缀反制胶囊",
-        "R20-2: 据点出征面板实装小队元素覆盖矩阵、折叠区域 Boss 档案与每周征程总览；地牢火把 HUD 实装撤退/扎营实时建议",
-        "R20-3: 修复音效路由表专用键（virtue_chime/affliction_toll/shield_block）并接入 DDEvents 反应/神话掉落/战败音效监听（守住 Gate 6）",
-        "R20-4: 反馈上报链路自动挂载紧凑诊断简报（强制 game='chibi-dungeon' 与 PII 脱敏）",
-        "R20-5/10: 战斗引擎胜负结算自动挂载 postmortem 诊断并直接通过 DDEvents 派发反应/濒死门/Boss二阶段/胜负演出闭环",
-        "R20-6/8: 反应分级顿帧手感实装（支持 reduced-motion 与恶意 UID 选择器防护）；移动端飘字通道增加 64-UID 内存回收与 CSS 偏移接线",
-        "R20-7: 存档迁移修复剥离顶层原型污染键并钳制仓库装备异常强化/耐久，严格保留装备加成生命与 _integrity",
-        "R20-11/9/12: 新增 XSS 安全战后升级提示与战报卡；追加契约 201-208 达成 208/208 严格门禁 + 150 场全进化红队压测 0 NaN 通过"
-      ]
+      "round": "R22",
+      "date": "2026-12-11",
+      "cards": [
+        "R22-0: 扩大死链调用图审计至全部12个运行时模块(264导出)并新增冷门英雄老兵Boss硬门禁，先红暴露 RT-R22-01/02/03 三条P0真实缺陷",
+        "R22-1: 关闭 RT-R22-01，将 dd_sanctuary_ux.js (19) 与 dd_save_guard.js (3) 共22处死链接入DDEvents圣所/存档/战后生命周期",
+        "R22-2: 关闭 RT-R22-02，根因修复 mimo_jester 技能基础伤害、谢幕终曲安可倍率(0.25->0.55)与终曲75%穿甲，WhaleJesterMoonConch 老兵Boss由 75%/12.0R 改善至 87.5%/8.38R",
+        "R22-3: 关闭 RT-R22-03，将 dd_reactions.js/dd_skill_evolution.js/dd_dd_systems.js/dd_audio_sfx.js 剩余25处死链全部接入DDEvents运行主循环，全12模块264导出死链归零"
+      ],
+      "zip": "overload_chibi_r22_231contracts_e99692c.zip"
     }
   ],
   "last_updated_utc": "2026-12-10T20:24:17Z",
@@ -882,5 +952,235 @@
       ]
     }
   ],
-  "latest_round": "R20"
+  "latest_round": "H18",
+  "redteam_defects": [
+    {
+      "id": "RT-H16-01",
+      "severity": "P0",
+      "gate": "dim2_bilateral_pressure",
+      "status": "resolved",
+      "opened_at_utc": "2026-12-11T03:18:59Z",
+      "summary": "W5/W12/W20 双边生存与压力全面过松失真（W5=1.6R/0%，W12=3.9R/0%折磨，W20=100%无损碾压/3.9R/0%折磨）",
+      "baseline_metrics": {
+        "w5": {
+          "avgTtk": 1.6,
+          "afflictPct": 0
+        },
+        "w12": {
+          "avgTtk": 3.9,
+          "afflictPct": 0
+        },
+        "w20": {
+          "winPct": 100,
+          "avgTtk": 3.9,
+          "afflictPct": 0
+        }
+      },
+      "target_bounds": {
+        "w5": "avgTtk >= 2.5R & afflictPct <= 20%",
+        "w12": "4.5 <= avgTtk <= 6.5R & 15% <= afflictPct <= 45%",
+        "w20": "60% <= winPct <= 80% & 5.5 <= avgTtk <= 8.0R & afflictPct >= 15%"
+      },
+      "resolved_round": "H16",
+      "after": {
+        "w5_apprentice": "2.7R / 0% aff (win 100%)",
+        "w12_veteran_c3": "5.0R / 15% aff (win 100%)",
+        "w20_champion": "80% win / 6.7R / 32.5% aff",
+        "dim4_ttkSpread": "1.28x (winRateGap 0%)",
+        "dim1_monotonic": "3.00 < 4.56 < 6.81 < 7.63 (rngMax 1.43)"
+      }
+    },
+    {
+      "id": "RT-H16-02",
+      "severity": "P0",
+      "gate": "dead_logic_callgraph",
+      "status": "resolved",
+      "opened_at_utc": "2026-12-11T03:18:59Z",
+      "summary": "5个战斗核心模块存在18个导出但在战斗/探索主循环中调用次数为0的死逻辑函数",
+      "baseline_metrics": {
+        "scanned": 110,
+        "dead_count": 18,
+        "dead_exports": [
+          "dd_combat_engine.js:DDCombat.unitOccupiedRanks",
+          "dd_combat_engine.js:DDCombat.summarizeCombatPerformance",
+          "dd_combat_engine.js:DDCombat.sanitizeCombatRewards",
+          "dd_combat_engine.js:DDCombat.computeBattleMvpAndHighlights",
+          "dd_dd_rig_engine.js:DDRigEngine.resolveMonsterHurtAsset",
+          "dd_dd_rig_engine.js:DDRigEngine.triggerBossTelegraphSnap",
+          "dd_dd_rig_engine.js:DDRigEngine.resolvePoseAnimationSpec",
+          "dd_dd_rig_engine.js:DDRigEngine.resolveGroundedPoseAnimationSpec",
+          "dd_puppet_juice.js:DDPuppetJuice.triggerLifecycle",
+          "dd_puppet_juice.js:DDPuppetJuice.computeComboMomentumTier",
+          "dd_puppet_juice.js:DDPuppetJuice.triggerBossPhase2Drama",
+          "dd_puppet_juice.js:DDPuppetJuice.resolveDeathsDoorSaveSpec",
+          "dd_combat_tooltip.js:DDCombatTooltip.recommendBestTargetForSkill",
+          "dd_combat_tooltip.js:DDCombatTooltip.formatAnchorNextTriggerHint",
+          "dd_combat_tooltip.js:DDCombatTooltip.syncTurnTacticalStrip",
+          "dd_combat_tooltip.js:DDCombatTooltip.computeReactionChainPreview",
+          "dd_vfx_perf_guard.js:DDVfxPerfGuard.evaluateFrameBudgetHealth",
+          "dd_vfx_perf_guard.js:DDVfxPerfGuard.applyCalloutLaneOffset"
+        ]
+      },
+      "resolved_round": "H16",
+      "after": {
+        "scanned": 110,
+        "dead_count": 0
+      }
+    },
+    {
+      "id": "RT-R22-01",
+      "severity": "P0",
+      "category": "dead_logic_callgraph_sanctuary_save",
+      "status": "resolved",
+      "found_round": "R22",
+      "baseline": {
+        "scanned": 189,
+        "dead_count": 22,
+        "dead_exports": [
+          "dd_sanctuary_ux.js:DDSanctuaryUX.refreshLanguage",
+          "dd_sanctuary_ux.js:DDSanctuaryUX.getSelectedGuildHeroUid",
+          "dd_sanctuary_ux.js:DDSanctuaryUX.syncSetPreviews",
+          "dd_sanctuary_ux.js:DDSanctuaryUX.renderTorchTensionPillHtml",
+          "dd_sanctuary_ux.js:DDSanctuaryUX.dismissOnboarding",
+          "dd_sanctuary_ux.js:DDSanctuaryUX.renderAfterActionSummaryHtml",
+          "dd_sanctuary_ux.js:DDSanctuaryUX.computeSupplyRunwayForecast",
+          "dd_sanctuary_ux.js:DDSanctuaryUX.computeBlacksmithCraftAdvisor",
+          "dd_sanctuary_ux.js:DDSanctuaryUX.computeTavernRecoverySchedule",
+          "dd_sanctuary_ux.js:DDSanctuaryUX.validateSanctuaryUiState",
+          "dd_sanctuary_ux.js:DDSanctuaryUX.computeEquipSwapDeltaPreview",
+          "dd_sanctuary_ux.js:DDSanctuaryUX.buildRecommendedPartyForExpedition",
+          "dd_sanctuary_ux.js:DDSanctuaryUX.computeCompleteExpeditionBriefing",
+          "dd_sanctuary_ux.js:DDSanctuaryUX.renderEquipCompareHtml",
+          "dd_sanctuary_ux.js:DDSanctuaryUX.syncEmbarkReadinessBanner",
+          "dd_sanctuary_ux.js:DDSanctuaryUX.renderLootUpgradeBannerHtml",
+          "dd_sanctuary_ux.js:DDSanctuaryUX.renderPostBattleReportHtml",
+          "dd_sanctuary_ux.js:DDSanctuaryUX.renderBestInSlotPlanHtml",
+          "dd_sanctuary_ux.js:DDSanctuaryUX.renderCampPlanAndDoctrineBriefHtml",
+          "dd_save_guard.js:DDSaveGuard.exportSaveSnapshot",
+          "dd_save_guard.js:DDSaveGuard.importSaveSnapshot",
+          "dd_save_guard.js:DDSaveGuard.computeSaveHealthDashboard"
+        ]
+      },
+      "desc": "扩大死链调用图扫描至圣所与存档模块后，暴露 22 个导出函数在运行主循环中调用次数为 0",
+      "resolved_round": "R22",
+      "after": {
+        "scanned": 189,
+        "dead_count": 0
+      }
+    },
+    {
+      "id": "RT-R22-02",
+      "severity": "P0",
+      "category": "cold_edge_offmeta_hero_balance",
+      "status": "resolved",
+      "found_round": "R22",
+      "baseline": {
+        "WhaleJesterMoonConch": {
+          "winPct": 75,
+          "avgTtk": 12,
+          "rngSpread": 1.09,
+          "afflictPct": 75,
+          "avgDmgTaken": 275
+        },
+        "CatFoxAntiqueConch": {
+          "winPct": 100,
+          "avgTtk": 7.75,
+          "rngSpread": 1.35,
+          "afflictPct": 78.1,
+          "avgDmgTaken": 283
+        }
+      },
+      "desc": "冷门英雄边界实跑暴露 mimo_jester 阵容（WhaleJesterMoonConch）在老兵 Boss 战耗时 12.0R（超 9.5R 门槛），输出严重脱节",
+      "resolved_round": "R22",
+      "after": {
+        "WhaleJesterMoonConch": {
+          "winPct": 87.5,
+          "avgTtk": 8.38,
+          "rngSpread": 1.28,
+          "afflictPct": 56.3,
+          "avgDmgTaken": 189
+        },
+        "CatFoxAntiqueConch": {
+          "winPct": 100,
+          "avgTtk": 7.75,
+          "rngSpread": 1.35,
+          "afflictPct": 78.1,
+          "avgDmgTaken": 283
+        }
+      }
+    },
+    {
+      "id": "RT-R22-03",
+      "severity": "P0",
+      "category": "dead_logic_callgraph_all_12_modules",
+      "status": "resolved",
+      "found_round": "R22",
+      "baseline": {
+        "scanned": 264,
+        "dead_count": 25,
+        "modules": [
+          "dd_reactions.js (5)",
+          "dd_skill_evolution.js (3)",
+          "dd_dd_systems.js (9)",
+          "dd_audio_sfx.js (8)"
+        ]
+      },
+      "desc": "将死链调用图审计扩大至全部 12 个运行时模块（265 导出函数）后，暴露剩余 4 模块存在 25 处死链导出",
+      "resolved_round": "R22",
+      "after": {
+        "scanned": 264,
+        "dead_count": 0
+      }
+    },
+    {
+      "id": "RT-R23-01",
+      "severity": "P0",
+      "status": "resolved",
+      "category": "event_bus_orphan_listeners",
+      "summary": "16/42 DDEvents.on(...) listeners across combat/rig/juice/tooltip/vfx/audio/sanctuary/save have 0 DDEvents.emit(...) call sites anywhere in index.html + dd_*.js (second-order dead logic).",
+      "detected_round": "R23",
+      "resolved_round": "R23",
+      "resolution": "Wired real DDEvents.emit(...) calls across dd_combat_engine.js, dd_equipment_db.js, dd_vfx_perf_guard.js, dd_audio_sfx.js, dd_save_guard.js, and index.html (0 net lines added); orphan listeners 16/42 -> 0/42."
+    },
+    {
+      "id": "RT-R23-02",
+      "severity": "P0",
+      "status": "resolved",
+      "category": "regional_chp_boss_faceroll",
+      "summary": "mesoamerica_eclipse Champion Boss (+5 hybrid) is a 100% win / 5.0R faceroll (below bilateral 5.5R Champion Boss floor).",
+      "detected_round": "R23",
+      "resolved_round": "R23",
+      "resolution": "Tuned 10 mesoamerica_eclipse Bosses (azt_b01..b10: +12% HP, PROT 18->21, +6% dmg, +1 stress) in dd_monsters_db.js; Champion Boss 100%/5.38R -> 87.5%/7.0R/43.8% afflict."
+    }
+  ],
+  "open_defects": [],
+  "r23_summary": {
+    "round": "R23",
+    "base_commit": "e99692c",
+    "contracts_passed": 234,
+    "gates_added": [
+      "event_bus_orphan_listeners_ok(events=42,orphans=0)",
+      "all_7_regions_chp_boss_no_faceroll_ok",
+      "torchlight_tension_differential_ok"
+    ],
+    "cards_landed": [
+      "R23-1: Close RT-R23-01 (Event-Bus orphan listeners 16/42 -> 0/42 across 6 runtime files)",
+      "R23-2: Close RT-R23-02 (mesoamerica_eclipse Champion Boss 100%/5.38R -> 87.5%/7.0R/43.8%)"
+    ],
+    "elapsed_sec": 676
+  },
+  "h18_summary": {
+    "round": "H18",
+    "base_commit": "e99692c",
+    "contracts_passed": 235,
+    "cards_landed": [
+      "H18-1: Boss telegraph counterplay exposed stagger (dodge -10) + unleashed:true rig snap + crescendo VFX",
+      "H18-2: Shuffle displacement disruption (displacedTurns=2 + Boss telegraph break) + OUT OF POS tactical strip cue",
+      "H18-3: Virtue/Affliction act-out combat:resolve/stress event wiring + Heart Attack Risk (stress>=165) alert",
+      "H18-4: Death's Door recovery helper (deathsDoorRecoveries + combat:heal fromDeathsDoor) + top-priority DEATH'S DOOR alert",
+      "H18-5: Guard intercept log/stats/combat:support shield cue + Execution Window (<=25% HP) focus-fire cue",
+      "H18-6: Live behavioral gate h18_dd_benchmark_mechanics_ok in tools/chibi_ci_playwright.py"
+    ],
+    "elapsed_sec": 466
+  }
 }
