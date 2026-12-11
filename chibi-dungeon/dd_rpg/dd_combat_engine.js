@@ -20,15 +20,19 @@
   }
 
   function pushUniqueMod(unit, mod) {
-    if (!unit || !mod) return;
-    if (!unit.mods) unit.mods = [];
+    if (!unit || !mod || typeof mod !== 'object') return;
+    if (typeof mod.stat !== 'string' || !mod.stat || mod.stat === '__proto__' || mod.stat === 'constructor' || mod.stat === 'prototype') return;
+    const safeVal = Number(mod.val);
+    if (!Number.isFinite(safeVal)) return;
+    const safeDur = Number.isFinite(Number(mod.dur)) ? Math.max(1, Math.min(99, Math.round(Number(mod.dur)))) : 1;
+    if (!Array.isArray(unit.mods)) unit.mods = [];
     const key = mod.sourceKey || `${mod.label || ''}:${mod.stat}`;
-    const existing = unit.mods.find((m) => (m.sourceKey || `${m.label || ''}:${m.stat}`) === key);
+    const existing = unit.mods.find((m) => m && (m.sourceKey || `${m.label || ''}:${m.stat}`) === key);
     if (existing) {
-      existing.dur = Math.max(existing.dur || 0, mod.dur || 1);
-      if (Math.abs(mod.val || 0) >= Math.abs(existing.val || 0)) existing.val = mod.val;
+      existing.dur = Math.max(Number.isFinite(existing.dur) ? existing.dur : 0, safeDur);
+      if (Math.abs(safeVal) >= Math.abs(Number.isFinite(existing.val) ? existing.val : 0)) existing.val = safeVal;
     } else {
-      unit.mods.push(Object.assign({ sourceKey: key }, mod));
+      unit.mods.push(Object.assign({}, mod, { sourceKey: key, val: safeVal, dur: safeDur }));
     }
   }
 
@@ -86,17 +90,18 @@
   function applyHoT(target, baseVal, dur, stacks, label) {
     if (!target || target.dead || target.isCorpse) return null;
     if (!Array.isArray(target.hots)) target.hots = [];
-    const st = Math.max(1, Math.min(ELEM_STACK_CAP, Math.floor(Number(stacks) || 1)));
-    const d = Math.max(1, Math.min(ELEM_DUR_CAP, Math.floor(Number(dur) || 3)));
+    const safeBase = Number.isFinite(Number(baseVal)) ? Math.max(1, Math.min(9999, Number(baseVal))) : 3;
+    const st = Math.max(1, Math.min(ELEM_STACK_CAP, Math.floor(Number.isFinite(Number(stacks)) ? Number(stacks) : 1) || 1));
+    const d = Math.max(1, Math.min(ELEM_DUR_CAP, Math.floor(Number.isFinite(Number(dur)) ? Number(dur) : 3) || 3));
     const key = label || '持续治疗';
     const existing = target.hots.find((h) => h.label === key);
     if (existing) {
       existing.stacks = Math.min(ELEM_STACK_CAP, (existing.stacks || 1) + st);
       existing.dur = Math.min(ELEM_DUR_CAP, Math.max(existing.dur || 0, d));
-      existing.baseVal = Math.max(existing.baseVal || 1, Number(baseVal) || 3);
+      existing.baseVal = Math.max(existing.baseVal || 1, safeBase);
       return existing;
     }
-    const entry = { baseVal: Math.max(1, Number(baseVal) || 3), stacks: st, dur: d, label: key };
+    const entry = { baseVal: safeBase, stacks: st, dur: d, label: key };
     target.hots.push(entry);
     return entry;
   }
@@ -104,17 +109,18 @@
   function applySoT(target, baseVal, dur, stacks, label) {
     if (!target || target.dead || target.isCorpse) return null;
     if (!Array.isArray(target.sots)) target.sots = [];
-    const st = Math.max(1, Math.min(ELEM_STACK_CAP, Math.floor(Number(stacks) || 1)));
-    const d = Math.max(1, Math.min(ELEM_DUR_CAP, Math.floor(Number(dur) || 3)));
+    const safeBase = Number.isFinite(Number(baseVal)) ? Math.max(1, Math.min(200, Number(baseVal))) : 4;
+    const st = Math.max(1, Math.min(ELEM_STACK_CAP, Math.floor(Number.isFinite(Number(stacks)) ? Number(stacks) : 1) || 1));
+    const d = Math.max(1, Math.min(ELEM_DUR_CAP, Math.floor(Number.isFinite(Number(dur)) ? Number(dur) : 3) || 3));
     const key = label || '持续减压';
     const existing = target.sots.find((s) => s.label === key);
     if (existing) {
       existing.stacks = Math.min(ELEM_STACK_CAP, (existing.stacks || 1) + st);
       existing.dur = Math.min(ELEM_DUR_CAP, Math.max(existing.dur || 0, d));
-      existing.baseVal = Math.max(existing.baseVal || 1, Number(baseVal) || 4);
+      existing.baseVal = Math.max(existing.baseVal || 1, safeBase);
       return existing;
     }
-    const entry = { baseVal: Math.max(1, Number(baseVal) || 4), stacks: st, dur: d, label: key };
+    const entry = { baseVal: safeBase, stacks: st, dur: d, label: key };
     target.sots.push(entry);
     return entry;
   }
@@ -159,11 +165,16 @@
   }
 
   function getTorchBracket(torch, brackets) {
-    const t = clamp(Math.round(torch), 0, 100);
-    for (let i = 0; i < brackets.length; i++) {
-      if (t >= brackets[i].min && t <= brackets[i].max) return brackets[i];
+    const list = (Array.isArray(brackets) && brackets.length)
+      ? brackets
+      : (global && Array.isArray(global.DD_TORCH_BRACKETS) && global.DD_TORCH_BRACKETS.length ? global.DD_TORCH_BRACKETS : null);
+    if (!list) return { id: 'radiant', min: 75, max: 100, stressMul: 1, heroCrit: 0, enemyDmgMul: 1 };
+    const raw = Number(torch);
+    const t = clamp(Math.round(Number.isFinite(raw) ? raw : 75), 0, 100);
+    for (let i = 0; i < list.length; i++) {
+      if (list[i] && t >= list[i].min && t <= list[i].max) return list[i];
     }
-    return brackets[brackets.length - 1];
+    return list[list.length - 1];
   }
 
   function unitOccupiedRanks(u) {
@@ -184,16 +195,16 @@
 
   function compactSide(units) {
     let cursor = 1;
-    const alive = units.filter((u) => !u.dead);
+    const alive = (Array.isArray(units) ? units : []).filter((u) => u && !u.dead);
     for (let i = 0; i < alive.length; i++) {
-      alive[i].rank = cursor;
-      cursor += alive[i].size || 1;
+      alive[i].rank = clamp(cursor, 1, 4);
+      cursor += Math.max(1, Math.min(4, Number(alive[i].size) || 1));
     }
     return alive;
   }
 
   function moveUnitInSide(units, unit, delta) {
-    if (!unit || unit.dead || unit.isCorpse || delta === 0) return false;
+    if (!Array.isArray(units) || !unit || unit.dead || unit.isCorpse || !Number.isFinite(delta) || delta === 0) return false;
     const alive = units.filter((u) => !u.dead);
     const idx = alive.indexOf(unit);
     if (idx === -1) return false;
@@ -210,12 +221,14 @@
   }
 
   function shuffleSide(units, rng) {
-    const alive = units.filter((u) => !u.dead && !u.isCorpse);
+    if (!Array.isArray(units)) return false;
+    const _rng = typeof rng === 'function' ? rng : Math.random;
+    const alive = units.filter((u) => u && !u.dead && !u.isCorpse);
     if (alive.length <= 1) return false;
-    const corpses = units.filter((u) => !u.dead && u.isCorpse);
-    const dead = units.filter((u) => u.dead);
+    const corpses = units.filter((u) => u && !u.dead && u.isCorpse);
+    const dead = units.filter((u) => u && u.dead);
     for (let i = alive.length - 1; i > 0; i--) {
-      const j = Math.floor(rng() * (i + 1));
+      const j = Math.floor(_rng() * (i + 1));
       const tmp = alive[i];
       alive[i] = alive[j];
       alive[j] = tmp;
@@ -261,6 +274,7 @@
   });
 
   function getStat(unit, statName, state) {
+    if (!unit || typeof unit !== 'object') return 0;
     let val = 0;
     if (statName === 'dmgPct') val = unit.dmgPct || 0;
     else if (statName === 'acc') val = unit.accMod || 0;
@@ -284,8 +298,12 @@
     else if (statName === 'reactDmgPct') val = unit.reactDmgPct || 0;
     else if (statName === 'stressResist') val = unit.stressResist || 0;
 
-    for (let i = 0; i < unit.mods.length; i++) {
-      if (unit.mods[i].stat === statName) val += unit.mods[i].val;
+    if (!Number.isFinite(val)) val = (statName === 'critDmg' ? 150 : 0);
+    if (Array.isArray(unit.mods)) {
+      for (let i = 0; i < unit.mods.length; i++) {
+        const _m = unit.mods[i];
+        if (_m && _m.stat === statName && Number.isFinite(_m.val)) val += _m.val;
+      }
     }
 
     if (unit.side === 'hero' && unit.resolveState) {
@@ -414,7 +432,7 @@
           if (statName === 'dodge') val += 25;
         }
       }
-      if (hasEquipImplicit(unit, 'imp_swift_stride') && state && (state.round || 1) <= 1 && statName === 'spd') {
+      if ((hasEquipImplicit(unit, 'imp_swift_stride') || hasEquipImplicit(unit, 'imp_cm_acc')) && state && (state.round || 1) <= 1 && statName === 'spd') {
         val += 2;
       }
       if (unit.eqBonus && Array.isArray(unit.eqBonus.classSetEffects) && unit.eqBonus.classSetEffects.length) {
@@ -435,6 +453,7 @@
         if (hasClassSetFx(unit, 'cls_mimo_finale') && statName === 'crit') val += 14;
       }
     }
+    if (!Number.isFinite(val)) val = (statName === 'critDmg' ? 150 : 0);
     if (unit.side === 'hero') {
       if (statName === 'prot') return clamp(val, 0, 60);
       if (statName === 'crit' && val > 55) val = Math.round(55 + (val - 55) * 0.35);
@@ -465,15 +484,18 @@
     return val;
   }
 
-  function getResist(unit, resType) {
-    let val = (unit.res && unit.res[resType]) || 0;
-    for (let i = 0; i < unit.mods.length; i++) {
-      if (unit.mods[i].stat === 'res_' + resType || unit.mods[i].stat === 'res_all') {
-        val += unit.mods[i].val;
+  function getResist(unit, resType, state) {
+    if (!unit || typeof resType !== 'string') return 0;
+    let val = (unit.res && Object.prototype.hasOwnProperty.call(unit.res, resType) && Number.isFinite(Number(unit.res[resType]))) ? Number(unit.res[resType]) : 0;
+    const mods = Array.isArray(unit.mods) ? unit.mods : [];
+    for (let i = 0; i < mods.length; i++) {
+      if (mods[i] && (mods[i].stat === 'res_' + resType || mods[i].stat === 'res_all') && Number.isFinite(Number(mods[i].val))) {
+        val += Number(mods[i].val);
       }
     }
-    if (unit && unit.side === 'hero' && hasEquipImplicit(unit, 'imp_heavy_bastion')) {
-      val += Math.floor(Math.max(0, unit.prot || 0) / 10) * 6;
+    const _torchVal = (state && Number.isFinite(Number(state.torch))) ? Number(state.torch) : 75;
+    if (unit.side === 'hero' && (hasEquipImplicit(unit, 'imp_heavy_bastion') || hasEquipImplicit(unit, 'imp_nf_armor') || (hasEquipImplicit(unit, 'imp_ac_armor') && _torchVal >= 75))) {
+      val += Math.floor(Math.max(0, Number.isFinite(Number(unit.prot)) ? Number(unit.prot) : 0) / 10) * 6;
     }
     if (unit && unit.elements && unit.elements.void > 0) {
       val -= Math.round(10 * diminishingStackFactor(getElemStacks(unit, 'void')));
@@ -826,15 +848,29 @@
   }
 
   function createCombatState(opts) {
+    const safeOpts = (opts && typeof opts === 'object') ? opts : {};
     const {
-      region, difficultyObj, torchBrackets, heroesCfg, enemyTemplates,
+      region = null,
+      difficultyObj: rawDiff = null,
+      torchBrackets: rawBrackets = null,
+      heroesCfg: rawHeroesCfg = [],
+      enemyTemplates = [],
       reactionsByKey = (global && global.DD_RX_BY_KEY) || null,
       computeEquipmentBonuses = (global && global.computeEquipmentBonuses) || null,
       torch = 100, seed = Date.now(),
       settings = null,
       gameWeek = 1,
       nowMs = undefined,
-    } = opts;
+    } = safeOpts;
+    const difficultyObj = (rawDiff && typeof rawDiff === 'object')
+      ? rawDiff
+      : { id: 'apprentice', hpMul: 1, dmgMul: 1, stressMul: 1, lootMul: 1, spdAdd: 0 };
+    const torchBrackets = (Array.isArray(rawBrackets) && rawBrackets.length)
+      ? rawBrackets
+      : ((global && Array.isArray(global.DD_TORCH_BRACKETS) && global.DD_TORCH_BRACKETS.length)
+        ? global.DD_TORCH_BRACKETS
+        : [{ id: 'radiant', min: 0, max: 100, heroCrit: 0, heroDodge: 0, enemyAcc: 0, enemyDmg: 0, stressMul: 1 }]);
+    const heroesCfg = Array.isArray(rawHeroesCfg) ? rawHeroesCfg : [];
 
     const modSettings = Object.assign({
       enemyHpMul: 1.0,
@@ -877,9 +913,20 @@
     });
 
     const rng = createRng(seed);
-    const heroes = heroesCfg.map((h, i) => instantiateHero(h, `hero_${i + 1}`, computeEquipmentBonuses));
+    const heroes = heroesCfg.slice(0, 4).map((h, i) => instantiateHero(h, `hero_${i + 1}`, computeEquipmentBonuses));
     compactSide(heroes);
-    const enemies = enemyTemplates.map((m, i) => {
+    const cappedTemplates = [];
+    let occupiedRanks = 0;
+    for (let ti = 0; ti < (enemyTemplates || []).length; ti++) {
+      const tm = enemyTemplates[ti];
+      if (!tm) continue;
+      const sz = Math.max(1, Math.min(4, Number(tm.size) || 1));
+      if (occupiedRanks + sz > 4 && cappedTemplates.length > 0) continue;
+      cappedTemplates.push(tm);
+      occupiedRanks += sz;
+      if (occupiedRanks >= 4) break;
+    }
+    const enemies = cappedTemplates.map((m, i) => {
       const em = instantiateMonster(m, effDiff, `enemy_${i + 1}`);
       // YouTD-inspired Monster Counter Affixes on Veteran/Champion/Darkest Elites & Bosses
       if (effDiff.id !== 'apprentice' && (em.tier === 'elite' || em.tier === 'boss')) {
@@ -962,7 +1009,9 @@
       state.surprisedEnemies = true;
     }
 
-    logEvent(state, `⚔️ 遭遇战开始：【${region.zh_name}】(${difficultyObj.zh}) · 区域机制「${region.mechanic.zh_name}」`);
+    const _regName = (region && (region.zh_name || region.id)) || '未知区域';
+    const _mechName = (region && region.mechanic && region.mechanic.zh_name) || '常态';
+    logEvent(state, `⚔️ 遭遇战开始：【${_regName}】(${difficultyObj.zh || difficultyObj.id || '学徒'}) · 区域机制「${_mechName}」`);
     if (state.affiliationAura && state.affiliationAura.active.length) {
       logEvent(state, `🌟 [阵营光环] ${state.affiliationAura.active.map(a => a.icon + a.zh).join(' + ')} 已激活！`);
     }
@@ -1109,6 +1158,9 @@
     let rxDmg = Math.max(5, Math.round(((6 + actorLv * 1.4) * Math.min(4.0, matched.mult || 2.0) * stackDurMul + dotBurstAdd) * reactBonus));
     const isCritRx = matched.kind === 'crit';
     if (isCritRx) rxDmg = Math.round(rxDmg * 1.25);
+    if (actor && actor.side === 'hero' && matched.req && matched.req.length >= 3 && hasEquipImplicit(actor, 'imp_ra_acc')) {
+      rxDmg = Math.round(rxDmg * 1.18);
+    }
     if (actor && actor.side === 'hero' && global && global.DDRetention && typeof global.DDRetention.onResonanceTrigger === 'function') {
       const _rc = global.DDRetention.onResonanceTrigger(state, actor, rxDmg, matched.zh);
       if (_rc && _rc.bonusDmg > 0) rxDmg += _rc.bonusDmg;
@@ -1124,6 +1176,9 @@
     const preAdj = sideArr.filter((u) => !u.dead && !u.isCorpse && u.uid !== target.uid && isAdjUnit(u, target));
     applyDamage(state, target, rxDmg, { killer: actor, isCrit: isCritRx, armorPierce: rxPierce, sourceLabel: matched.name });
     if (isCritRx && actor && actor.side === 'hero' && !actor.dead) applyStress(state, actor, -5, matched.name);
+    if (actor && actor.side === 'hero' && !actor.dead && hasEquipImplicit(actor, 'imp_nf_acc') && ((matched.id && matched.id.indexOf('freeze') !== -1) || (matched.req && matched.req.indexOf('freeze') !== -1))) {
+      applyStress(state, actor, -3, '极寒凝结');
+    }
     if (actor && actor.side === 'hero' && !actor.dead && actor.eqBonus && actor.eqBonus.rxSelfStress > 0) {
       applyStress(state, actor, actor.eqBonus.rxSelfStress, '过载触媒反噬');
     }
@@ -1362,6 +1417,7 @@
   }
 
   function applyStress(state, hero, rawAmount, sourceLabel) {
+    if (!state || typeof state !== 'object') state = { torch: 75, log: [], stats: { totalStressDealt: 0 } };
     if (!hero || hero.dead || hero.side !== 'hero' || !Number.isFinite(rawAmount) || rawAmount === 0) return 0;
     if (!Number.isFinite(hero.stress)) hero.stress = 0;
     let amt = rawAmount;
@@ -1446,6 +1502,11 @@
 
   function killUnit(state, target, killer, isCritOrDot, reason) {
     if (target.dead) return;
+    if (killer && killer.side === 'hero' && !killer.dead && target.side === 'enemy' && !target.isCorpse && hasEquipImplicit(killer, 'imp_mh_acc')) {
+      const _mhHeal = Math.max(1, Math.round((killer.maxHp || 40) * 0.08));
+      killer.hp = Math.min(killer.maxHp || 40, (killer.hp || 0) + _mhHeal);
+      applyStress(state, killer, -4, '冥火噬魂');
+    }
     if (target.side === 'hero') {
       target.dead = true; if (target.bossTelegraph) { target.bossTelegraph = null; target.mods = (target.mods || []).filter(m => m.label !== '蓄力神甲'); }
       target.hp = 0;
@@ -1541,6 +1602,18 @@
           pushUniqueMod(target, { stat: 'prot', val: 4, dur: 2, label: '荆棘壁垒', sourceKey: 'evo_thorns:prot' });
         }
         logEvent(state, `🌵 [荆棘反伤] ${target.zh_name} 反弹 ${refl} 点伤害给 ${killer.zh_name}${isBulwark ? '（荆棘壁垒护甲+4%）' : ''}！`);
+      }
+    }
+    if (target.side === 'hero' && !isDot && killer && killer.side === 'enemy' && !killer.dead) {
+      if (hasEquipImplicit(target, 'imp_ra_armor')) pushUniqueMod(killer, { stat: 'acc', val: -8, dur: 2, label: '旧日侵蚀', sourceKey: 'imp_ra_armor:acc' });
+      if (hasEquipImplicit(target, 'imp_nf_armor')) killer.slow = Math.max(killer.slow || 0, 1);
+      if (hasEquipImplicit(target, 'imp_mh_armor') && target.deathsDoor) {
+        dmg = Math.max(1, Math.round(dmg * 0.80));
+        if (!target.riposte) target.riposte = { dur: 1, dmgMul: 0.75, acc: 90 };
+      }
+      if (hasEquipImplicit(target, 'imp_me_armor') && sourceLabel !== '黑曜血铠') {
+        if (Array.isArray(killer.dots)) killer.dots.push({ type: 'bleed', dmg: 2, dur: 2 });
+        if (!target.dead && target.hp > 0) target.hp = Math.min(target.maxHp, target.hp + Math.max(1, Math.round((target.maxHp || 30) * 0.03)));
       }
     }
     if (target.side === 'hero' && isCrit && !isDot && target.eqBonus && target.eqBonus.critTakenPct > 0) {
@@ -1667,6 +1740,9 @@
     const isPrimaryAct = !actionIndex;
 
     if (isPrimaryAct) {
+      if (unit.side === 'hero' && hasEquipImplicit(unit, 'imp_cm_armor') && unit.hp > 0 && unit.hp < (unit.maxHp || 40)) {
+        unit.hp = Math.min(unit.maxHp || 40, unit.hp + Math.max(1, Math.round((unit.maxHp || 40) * 0.04)));
+      }
       for (const k in unit.cooldowns) if (unit.cooldowns[k] > 0) unit.cooldowns[k] -= 1;
       if (unit.marked > 0) unit.marked -= 1;
       if (unit.stealth > 0) unit.stealth -= 1;
@@ -1712,16 +1788,22 @@
           }
         }
       }
+      if (!Array.isArray(unit.mods)) unit.mods = [];
       for (let i = unit.mods.length - 1; i >= 0; i--) {
-        unit.mods[i].dur -= 1;
-        if (unit.mods[i].dur <= 0) unit.mods.splice(i, 1);
+        const _pm = unit.mods[i];
+        if (!_pm || typeof _pm !== 'object') { unit.mods.splice(i, 1); continue; }
+        _pm.dur = (Number.isFinite(_pm.dur) ? _pm.dur : 1) - 1;
+        if (_pm.dur <= 0) unit.mods.splice(i, 1);
       }
 
       let totalDotDmg = 0;
+      if (!Array.isArray(unit.dots)) unit.dots = [];
       for (let i = unit.dots.length - 1; i >= 0; i--) {
         const d = unit.dots[i];
-        totalDotDmg += Number(d.dmg != null ? d.dmg : (d.val || 0)) || 0;
-        d.dur -= 1;
+        if (!d || typeof d !== 'object') { unit.dots.splice(i, 1); continue; }
+        const _dv = Number(d.dmg != null ? d.dmg : (d.val || 0));
+        if (Number.isFinite(_dv) && _dv > 0) totalDotDmg += Math.min(9999, _dv);
+        d.dur = (Number.isFinite(d.dur) ? d.dur : 1) - 1;
         if (d.dur <= 0) unit.dots.splice(i, 1);
       }
       if (totalDotDmg > 0) {
@@ -2026,6 +2108,9 @@
           }
         }
         // MiMo encoreStacks handled once per cast after target loop
+        if (actor.side === 'hero' && hasEquipImplicit(actor, 'imp_ac_acc') && hits.length === 0) {
+          state.torch = Math.min(100, (state.torch != null ? state.torch : 100) + 4);
+        }
         logEvent(state, `✨ ${actor.zh_name} 对 ${target.zh_name} 施放「${skill.name}」！`);
         hits.push({ targetUid: target.uid, hit: true, support: true });
         continue;
@@ -2034,11 +2119,15 @@
       // Offensive resolution
       const acc = (skill.acc || 85) + getStat(actor, 'acc', state) - (actor.blind > 0 ? 25 : 0);
       let rawDodge = target.isCorpse ? 0 : getStat(target, 'dodge', state);
-      if (actor.side === 'hero' && hasEquipImplicit(actor, 'imp_true_crown')) rawDodge = Math.max(0, rawDodge - 15);
+      if (actor.side === 'hero' && (hasEquipImplicit(actor, 'imp_true_crown') || (hasEquipImplicit(actor, 'imp_mh_weapon') && target.maxHp > 0 && (target.hp / target.maxHp) <= 0.4))) rawDodge = Math.max(0, rawDodge - 15);
       if (actor.side === 'enemy' && hasEnemyAffix(actor, 'true_sight')) rawDodge = Math.round(rawDodge * 0.70);
       const hitChance = clamp(acc - rawDodge, 5, 95);
       if (state.rng() * 100 >= hitChance) {
         logEvent(state, `💨 ${actor.zh_name} 的「${skill.name}」被 ${target.zh_name} 闪避！`);
+        if (target.side === 'hero' && hasEquipImplicit(target, 'imp_yh_armor') && actor.side === 'enemy' && !actor.dead) {
+          const _yhDmg = Math.max(3, Math.round(((target.dmgMax || 10) + (target.level || 1) * 2) * 0.45));
+          applyDamage(state, actor, _yhDmg, { killer: target, sourceLabel: '妖影连闪' });
+        }
         hits.push({ targetUid: target.uid, hit: false });
         continue;
       }
@@ -2051,11 +2140,7 @@
         critBonus += 15;
       }
       if (actor.side === 'hero' && actor.evoDoctrineId === 'blind_mirage' && (target.blind > 0 || target.slow > 0)) {
-        rawDmg = Math.round(rawDmg * 1.18);
         applyStress(state, actor, -3, '迷雾致盲减压');
-      }
-      if (actor.side === 'hero' && actor.evoDoctrineId === 'grievous_reaper' && target.grievous > 0) {
-        rawDmg = Math.round(rawDmg * 1.12) + Math.max(2, Math.round(rawDmg * 0.12));
       }
       if (actor.side === 'hero' && actor.evoDoctrineId === 'cleave_vanguard' && ((target.rank || 1) <= 2 || (target.elements && target.elements.sunder > 0))) {
         critBonus += 10;
@@ -2063,9 +2148,16 @@
       if (actor.side === 'hero' && actor.evoDoctrineId === 'assassin_shadow' && (actor.stealthed > 0 || (target.maxHp > 0 && target.hp / target.maxHp >= 0.85))) {
         critBonus += 25;
       }
+      if (actor.side === 'hero' && hasEquipImplicit(actor, 'imp_cm_acc') && (state.round || 1) <= 1) critBonus += 10;
+      if (actor.side === 'hero' && hasEquipImplicit(actor, 'imp_me_acc') && (state.torch != null ? state.torch : 100) <= 40) critBonus += 8;
       const critChance = clamp((skill.crit || 5) + getStat(actor, 'crit', state) + critBonus, 0, 90);
       const isCrit = !target.isCorpse && (state.rng() * 100 < critChance);
-      if (isCrit) state.stats.crits += 1;
+      if (isCrit) {
+        state.stats.crits += 1;
+        if (actor.side === 'hero' && hasEquipImplicit(actor, 'imp_yh_acc')) {
+          pushUniqueMod(actor, { stat: 'spd', val: 1, dur: 2, label: '百鬼夜行', sourceKey: 'imp_yh_acc:spd' });
+        }
+      }
 
       let dmg = 0;
       if ((skill.dmgMax || 0) > 0 || extraSummonDmg > 0) {
@@ -2079,6 +2171,17 @@
         let base = isCrit ? Math.round((skill.dmgMax || 0) * _critMul) : randInt(state.rng, skill.dmgMin || 0, skill.dmgMax || 0);
         base += extraSummonDmg;
         base *= (1 + getStat(actor, 'dmgPct', state) / 100);
+        if (actor.side === 'hero' && actor.evoDoctrineId === 'blind_mirage' && (target.blind > 0 || target.slow > 0)) {
+          base = Math.round(base * 1.18);
+        }
+        if (actor.side === 'hero' && actor.evoDoctrineId === 'grievous_reaper' && target.grievous > 0) {
+          base = Math.round(base * 1.12) + Math.max(2, Math.round(base * 0.12));
+        }
+        if (actor.side === 'hero' && hasEquipImplicit(actor, 'imp_nf_weapon') && target.elements && target.elements.freeze > 0) base *= 1.12;
+        if (actor.side === 'hero' && hasEquipImplicit(actor, 'imp_cm_weapon') && (actor.stealth > 0 || actor.stealthed > 0)) base *= 1.18;
+        if (actor.side === 'hero' && hasEquipImplicit(actor, 'imp_me_weapon') && target.elements && (target.elements.burn > 0 || target.elements.shock > 0)) base *= 1.15;
+        if (actor.side === 'hero' && hasEquipImplicit(actor, 'imp_ac_weapon') && getStat(target, 'prot', state) >= 20) base *= 1.12;
+        if (actor.side === 'hero' && hasEquipImplicit(actor, 'imp_ra_weapon') && !target.isCorpse) target.vulnerable = Math.max(target.vulnerable || 0, 2);
         if (actor.side === 'enemy') base *= getTorchBracket(state.torch, state.torchBrackets).enemyDmgMul;
         if (target.marked > 0 || (skill.id === 'grk_5' && target.elements && target.elements.curse > 0)) {
           const markEf = effs.find((e) => e.type === 'bonusVsMarked');
@@ -2534,7 +2637,7 @@
       }
 
       // Boss Implicit: imp_shadow_offhand (non-crit follow-up 45% dmg)
-      if (!isCloneEcho && !isRiposte && !isCrit && actor.side === 'hero' && hasEquipImplicit(actor, 'imp_shadow_offhand') && !actor.dead && !target.dead && !target.isCorpse && dmg > 0) {
+      if (!isCloneEcho && !isRiposte && !isCrit && actor.side === 'hero' && (hasEquipImplicit(actor, 'imp_shadow_offhand') || hasEquipImplicit(actor, 'imp_yh_weapon')) && !actor.dead && !target.dead && !target.isCorpse && dmg > 0) {
         const _offChance = 0.40 + getStat(actor, 'procRate', state) / 100;
         if (state.rng() < _offChance) {
           const _offDmg = Math.max(2, Math.round(dmg * 0.45));
@@ -2816,18 +2919,28 @@
   }
 
   function serializeCombatState(state) {
-    if (!state) return null;
+    if (!state || typeof state !== 'object') return null;
     const copy = Object.assign({}, state);
     if (typeof state.rng === 'function' && typeof state.rng.getState === 'function') {
       copy.rngState = state.rng.getState();
     }
     delete copy.rng; delete copy.reactionsByKey;
-    return JSON.parse(JSON.stringify(copy));
+    try {
+      return JSON.parse(JSON.stringify(copy));
+    } catch (_) {
+      return null;
+    }
   }
 
   function rehydrateCombatState(raw) {
     if (!raw || typeof raw !== 'object') return null;
-    const state = JSON.parse(JSON.stringify(raw));
+    let state;
+    try {
+      state = JSON.parse(JSON.stringify(raw));
+    } catch (_) {
+      return null;
+    }
+    if (!state || typeof state !== 'object') return null;
     const rng = createRng(typeof state.rngState === 'number' ? state.rngState : Date.now());
     state.rng = rng;
     if (!state.reactionsByKey && global && global.DD_RX_BY_KEY) state.reactionsByKey = global.DD_RX_BY_KEY;
@@ -2867,13 +2980,14 @@
         u.maxHp = Math.max(1, Math.round(Number.isFinite(Number(u.maxHp)) && Number(u.maxHp) > 0 ? Number(u.maxHp) : 40));
         u.hp = clamp(Math.round((u.hp !== null && u.hp !== '' && Number.isFinite(Number(u.hp))) ? Number(u.hp) : u.maxHp), 0, u.maxHp);
         if (u.side === 'hero') u.stress = clamp(Math.round(Number.isFinite(Number(u.stress)) ? Number(u.stress) : 0), 0, 200);
-        if (!Array.isArray(u.dots)) u.dots = [];
-        if (!Array.isArray(u.mods)) u.mods = [];
-        if (!Array.isArray(u.skills)) u.skills = [];
+        u.rank = clamp(Math.floor(Number.isFinite(Number(u.rank)) ? Number(u.rank) : (i + 1)), 1, 4);
+        u.dots = Array.isArray(u.dots) ? u.dots.filter((d) => d && typeof d === 'object' && Number.isFinite(Number(d.dur)) && Number(d.dur) > 0) : [];
+        u.mods = Array.isArray(u.mods) ? u.mods.filter((m) => m && typeof m === 'object' && m.val !== null && m.val !== '' && Number.isFinite(Number(m.val))) : [];
+        u.skills = Array.isArray(u.skills) ? u.skills.filter((s) => s && typeof s === 'object') : [];
       }
     };
-    if (!Array.isArray(state.heroes)) state.heroes = [];
-    if (!Array.isArray(state.enemies)) state.enemies = [];
+    state.heroes = Array.isArray(state.heroes) ? state.heroes.filter((u) => u && typeof u === 'object').slice(0, 4) : [];
+    state.enemies = Array.isArray(state.enemies) ? state.enemies.filter((u) => u && typeof u === 'object').slice(0, 4) : [];
     if (!Array.isArray(state.turnQueue)) state.turnQueue = [];
     if (!Array.isArray(state.log)) state.log = [];
     state.torch = clamp(Math.round(Number.isFinite(Number(state.torch)) ? Number(state.torch) : 75), 0, 100);
@@ -2896,9 +3010,16 @@
       if (state.status !== 'ongoing') return { done: true, state };
     }
     if (state.turnQueue.length === 0) return { done: true, state };
-    const token = state.turnQueue.shift();
-    const actor = findUnit(state, token.uid);
-    if (!actor || actor.dead || actor.isCorpse) return stepNextTurn(state, manualHeroDecision);
+    let token = null, actor = null, _skipGuard = 0;
+    while (state.turnQueue.length > 0 && _skipGuard < 64) {
+      _skipGuard++;
+      token = state.turnQueue.shift();
+      if (!token || typeof token !== 'object' || !token.uid) continue;
+      actor = findUnit(state, token.uid);
+      if (actor && !actor.dead && !actor.isCorpse) break;
+      actor = null;
+    }
+    if (!actor) return stepNextTurn(state, manualHeroDecision);
 
     state.currentTurn = token;
     const startRes = processTurnStart(state, actor, token.actionIndex || 0);
@@ -2955,6 +3076,376 @@
     };
   }
 
+  function summarizeCombatPerformance(state, opts) {
+    if (!state || typeof state !== 'object') return null;
+    const isEn = !!(opts && opts.forceEn);
+    const heroes = Array.isArray(state.heroes) ? state.heroes.filter(Boolean) : [];
+    const enemies = Array.isArray(state.enemies) ? state.enemies.filter(Boolean) : [];
+    const st = (state.stats && typeof state.stats === 'object') ? state.stats : {};
+    const safeFin = (v, fb, lo, hi) => {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return fb;
+      let out = n;
+      if (typeof lo === 'number' && out < lo) out = lo;
+      if (typeof hi === 'number' && out > hi) out = hi;
+      return out;
+    };
+    const rounds = Math.floor(safeFin(state.round, 1, 1, 9999));
+    const heroesAlive = heroes.filter(h => !h.dead && h.alive !== false).length;
+    const enemiesDefeated = enemies.filter(e => e.dead || e.isCorpse || e.alive === false).length;
+
+    let hpPctSum = 0, peakStress = 0, mvp = null, mvpScore = -Infinity;
+    for (let i = 0; i < heroes.length; i++) {
+      const h = heroes[i];
+      const alive = !h.dead && h.alive !== false;
+      const mhp = safeFin(h.maxHp || (h.stats && h.stats.maxHp), 1, 1, 999999);
+      const hp = alive ? safeFin(h.hp, 0, 0, mhp) : 0;
+      const hpPct = Math.round((hp / mhp) * 100);
+      const stress = safeFin(h.stress, 0, 0, 200);
+      hpPctSum += hpPct;
+      if (stress > peakStress) peakStress = Math.round(stress);
+      const score = (alive ? 100 : 0) + hpPct - Math.round(stress * 0.4) + (h.virtue ? 35 : 0) - (h.affliction ? 25 : 0);
+      if (score > mvpScore) {
+        mvpScore = score;
+        mvp = {
+          id: h.id || h.uid || null,
+          name: String(h.zh_name || h.name || h.id || 'Hero'),
+          hpPct,
+          stress: Math.round(stress),
+          alive
+        };
+      }
+    }
+    const avgHpPct = heroes.length ? Math.round(hpPctSum / heroes.length) : 0;
+    const dmgDealt = Math.round(safeFin(st.heroDmgDealt != null ? st.heroDmgDealt : st.dmgDealt, 0, 0, 1e9));
+    const dmgTaken = Math.round(safeFin(st.heroDmgTaken != null ? st.heroDmgTaken : st.dmgTaken, 0, 0, 1e9));
+    const reactions = Math.round(safeFin(st.reactionsTriggered != null ? st.reactionsTriggered : st.reactions, 0, 0, 1e6));
+    const crits = Math.round(safeFin(st.heroCrits != null ? st.heroCrits : st.crits, 0, 0, 1e6));
+
+    let grade = 'C';
+    if (state.status === 'victory') {
+      if (heroesAlive === heroes.length && rounds <= 5 && peakStress < 100 && avgHpPct >= 55) grade = 'S';
+      else if (heroesAlive === heroes.length) grade = 'A';
+      else grade = 'B';
+    } else if (state.status === 'ongoing' && heroesAlive === heroes.length && avgHpPct >= 50) {
+      grade = 'A';
+    }
+
+    const mvpName = mvp ? mvp.name : '-';
+    const summaryZh = `🏅 战报评级 ${grade} · ${rounds} 回合 · 存活 ${heroesAlive}/${heroes.length} · 均血 ${avgHpPct}% · 反应 ${reactions} 次 · MVP：${mvpName}`;
+    const summaryEn = `🏅 Battle Grade ${grade} · ${rounds}R · Alive ${heroesAlive}/${heroes.length} · Avg HP ${avgHpPct}% · Reactions ${reactions} · MVP: ${mvpName}`;
+    return {
+      status: state.status || 'ongoing',
+      grade,
+      rounds,
+      heroesAlive,
+      heroesTotal: heroes.length,
+      enemiesDefeated,
+      avgHpPct,
+      peakStress,
+      dmgDealt,
+      dmgTaken,
+      reactions,
+      crits,
+      mvp,
+      summaryZh,
+      summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+  function sanitizeCombatRewards(rawRewards, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const r = (rawRewards && typeof rawRewards === 'object') ? rawRewards : {};
+    const clampInt = (v, maxV) => {
+      const n = Number(v);
+      return Number.isFinite(n) ? Math.max(0, Math.min(maxV, Math.round(n))) : 0;
+    };
+    const FORBID = new Set(['__proto__', 'constructor', 'prototype']);
+    const gold = clampInt(r.gold, 1000000);
+    const ore = clampInt(r.ore != null ? r.ore : r.forgeOre, 10000);
+    const heirlooms = clampInt(r.heirlooms, 10000);
+    const xp = clampInt(r.xp, 100000);
+    const rawDrops = Array.isArray(r.drops) ? r.drops : (Array.isArray(r.items) ? r.items : []);
+    const seen = Object.create(null);
+    const drops = [];
+    for (let i = 0; i < rawDrops.length && drops.length < 16; i++) {
+      const d = rawDrops[i];
+      if (typeof d === 'string') {
+        const s = d.trim();
+        if (!s || FORBID.has(s) || seen[s]) continue;
+        seen[s] = true;
+        drops.push(s);
+      } else if (d && typeof d === 'object' && !Array.isArray(d)) {
+        const key = String(d.uid || d.id || '').trim();
+        if (!key || FORBID.has(key) || seen[key]) continue;
+        seen[key] = true;
+        drops.push(d);
+      }
+    }
+    const summaryZh = `🎁 战利品结算：+${gold}G · +${ore}矿 · +${heirlooms}传家宝 · +${xp}XP` + (drops.length ? ` · 掉落 ${drops.length} 件` : '');
+    const summaryEn = `🎁 Combat Loot: +${gold}G · +${ore} Ore · +${heirlooms} Heirlooms · +${xp} XP` + (drops.length ? ` · ${drops.length} drop(s)` : '');
+    return {
+      gold,
+      ore,
+      heirlooms,
+      xp,
+      drops,
+      summaryZh,
+      summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+  function computeBattleMvpAndHighlights(battleStats, partyUnits, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const stats = (battleStats && typeof battleStats === 'object') ? battleStats : {};
+    const perUnit = (stats.byHero && typeof stats.byHero === 'object') ? stats.byHero : stats;
+    const party = Array.isArray(partyUnits) ? partyUnits : [];
+    const safeNum = (v) => {
+      const n = Number(v);
+      return Number.isFinite(n) && n > 0 ? Math.min(999999, Math.round(n)) : 0;
+    };
+    const breakdown = [];
+    for (let i = 0; i < party.length; i++) {
+      const h = party[i];
+      if (!h || typeof h !== 'object') continue;
+      const key = String(h.uid || h.id || ('hero_' + i));
+      const rec = (Object.prototype.hasOwnProperty.call(perUnit, key) && perUnit[key] && typeof perUnit[key] === 'object')
+        ? perUnit[key]
+        : (h.battleStats && typeof h.battleStats === 'object' ? h.battleStats : {});
+      const dmg = safeNum(rec.dmgDealt != null ? rec.dmgDealt : rec.dmg);
+      const heal = safeNum(rec.healingDone != null ? rec.healingDone : rec.heal);
+      const stressHeal = safeNum(rec.stressHealed != null ? rec.stressHealed : rec.stressHeal);
+      const reactions = safeNum(rec.reactions);
+      const crits = safeNum(rec.crits);
+      const ddSaves = safeNum(rec.deathsDoorSaves != null ? rec.deathsDoorSaves : rec.ddSaves);
+      const score = Math.round(dmg * 1.0 + heal * 1.35 + stressHeal * 2.2 + reactions * 45 + crits * 18 + ddSaves * 60);
+      let roleZh = '主力输出', roleEn = 'Damage Carry';
+      if (ddSaves >= 1 && score > 0 && ddSaves * 60 >= dmg * 0.4) { roleZh = '死门不屈'; roleEn = 'Unbreakable'; }
+      else if (reactions >= 2 && reactions * 45 >= dmg * 0.45) { roleZh = '反应引爆者'; roleEn = 'Reaction Catalyst'; }
+      else if (heal + stressHeal * 1.5 > dmg) { roleZh = '团队支柱'; roleEn = 'Squad Anchor'; }
+      breakdown.push({
+        uid: key,
+        name: String(h.zh_name || h.name || h.id || key),
+        dmg,
+        heal,
+        stressHeal,
+        reactions,
+        crits,
+        ddSaves,
+        score,
+        titleZh: roleZh,
+        titleEn: roleEn
+      });
+    }
+    breakdown.sort((a, b) => b.score - a.score);
+    const mvp = breakdown.length ? breakdown[0] : null;
+    const summaryZh = mvp
+      ? `🏆 本场 MVP：${mvp.name}【${mvp.titleZh}】（输出 ${mvp.dmg} · 治疗 ${mvp.heal} · 反应 ${mvp.reactions}）`
+      : '🏆 本场暂无 MVP 记录';
+    const summaryEn = mvp
+      ? `🏆 Battle MVP: ${mvp.name} [${mvp.titleEn}] (DMG ${mvp.dmg} · Heal ${mvp.heal} · Rx ${mvp.reactions})`
+      : '🏆 No Battle MVP recorded';
+    return {
+      mvpUid: mvp ? mvp.uid : null,
+      mvpName: mvp ? mvp.name : '',
+      titleZh: mvp ? mvp.titleZh : '',
+      titleEn: mvp ? mvp.titleEn : '',
+      breakdown,
+      summaryZh,
+      summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+  function evaluateBossEncounterPacing(combatState, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const st = (combatState && typeof combatState === 'object') ? combatState : {};
+    const enemies = Array.isArray(st.enemies) ? st.enemies : [];
+    const heroes = Array.isArray(st.heroes) ? st.heroes : [];
+    const round = Number.isFinite(Number(st.round)) ? Math.max(1, Math.floor(Number(st.round))) : 1;
+    const boss = enemies.find(e => e && !e.dead && (e.tier === 'boss' || e.isBoss));
+    if (!boss) {
+      return {
+        hasBoss: false,
+        phase: 'none',
+        bossHpPct: 0,
+        round,
+        deathsDoorCount: 0,
+        summaryZh: '⚔️ 当前为常规遭遇战',
+        summaryEn: '⚔️ Standard Encounter',
+        summaryText: isEn ? '⚔️ Standard Encounter' : '⚔️ 当前为常规遭遇战'
+      };
+    }
+    const maxHp = Math.max(1, Number.isFinite(Number(boss.maxHp)) ? Number(boss.maxHp) : 100);
+    const hp = Math.max(0, Math.min(maxHp, Number.isFinite(Number(boss.hp)) ? Number(boss.hp) : maxHp));
+    const bossHpPct = Math.round((hp / maxHp) * 100);
+    const ddCount = heroes.filter(h => h && !h.dead && (h.hp <= 0 || h.atDeathsDoor)).length;
+    const inPhase2 = !!(boss.phase2Triggered || boss.phase >= 2 || bossHpPct <= 50);
+    let phase = 'steady';
+    let summaryZh = `👑 首领战 R${round}（Boss ${bossHpPct}%HP）：稳健推进，铺垫元素反应`;
+    let summaryEn = `👑 Boss Fight R${round} (${bossHpPct}% HP): Steady pace, build elemental reactions`;
+    if (ddCount > 0) {
+      phase = 'crisis';
+      summaryZh = `☠️ 死门危机（${ddCount} 名英雄濒死 · Boss ${bossHpPct}%HP）：优先 1 点急救抬血！`;
+      summaryEn = `☠️ Death's Door Crisis (${ddCount} hero at 0 HP · Boss ${bossHpPct}% HP): Heal immediately!`;
+    } else if (inPhase2) {
+      phase = 'phase2_fury';
+      summaryZh = `🔥 二阶段狂暴（R${round} · Boss ${bossHpPct}%HP）：全力爆发收割并留意蓄力打断`;
+      summaryEn = `🔥 Phase 2 Fury (R${round} · Boss ${bossHpPct}% HP): Burn down & interrupt telegraphs`;
+    } else if (bossHpPct <= 60) {
+      phase = 'pre_transition';
+      summaryZh = `⚠️ 即将转阶段（Boss ${bossHpPct}%HP）：预留眩晕/守护技能应对 50% 狂暴`;
+      summaryEn = `⚠️ Approaching Phase 2 (Boss ${bossHpPct}% HP): Hold Stun/Guard for 50% transition`;
+    }
+    return {
+      hasBoss: true,
+      bossName: String(boss.zh_name || boss.name || boss.id || 'Boss'),
+      phase,
+      inPhase2,
+      bossHpPct,
+      round,
+      deathsDoorCount: ddCount,
+      summaryZh,
+      summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+
+  function diagnoseBattleOutcome(state, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    if (!state || typeof state !== 'object') {
+      return { ok: false, grade: 'C', rootCauses: [], recommendations: [], summaryText: '' };
+    }
+    const heroes = Array.isArray(state.heroes) ? state.heroes.filter(Boolean) : [];
+    const st = (state.stats && typeof state.stats === 'object') ? state.stats : {};
+    const rounds = Number.isFinite(Number(state.round)) ? Math.max(1, Math.round(Number(state.round))) : 1;
+    const torch = Number.isFinite(Number(state.torch)) ? Math.max(0, Math.min(100, Number(state.torch))) : 75;
+    const deadCnt = heroes.filter(h => h.dead).length;
+    const afflictCnt = heroes.filter(h => h.resolveState && h.resolveState.type === 'affliction').length;
+    const avgHpPct = heroes.length
+      ? Math.round(heroes.reduce((acc, h) => acc + ((h.maxHp > 0 && Number.isFinite(h.hp)) ? (Math.max(0, h.hp) / h.maxHp) * 100 : 0), 0) / heroes.length)
+      : 0;
+    const rxCnt = Number.isFinite(Number(st.reactions || st.reactionsTriggered)) ? Number(st.reactions || st.reactionsTriggered) : 0;
+
+    const rootCauses = [];
+    const recommendations = [];
+    if (deadCnt > 0) {
+      rootCauses.push(isEn ? `${deadCnt} hero(es) fell in battle` : `战损 ${deadCnt} 名英雄`);
+      recommendations.push(isEn ? 'Bring a Guard/Tank or prioritize healing before Death\'s Door' : '建议补充嘲讽/护卫前排，或在濒死门前提前群疗');
+    }
+    if (afflictCnt > 0) {
+      rootCauses.push(isEn ? `${afflictCnt} hero(es) suffered Affliction` : `${afflictCnt} 名英雄陷入折磨状态`);
+      recommendations.push(isEn ? 'Focus backline stress dealers first or equip stress-resist relics' : '优先集火后排施压怪，并携带减压技能或抗压饰品');
+    }
+    if (torch < 30) {
+      rootCauses.push(isEn ? `Low torch (${torch}) amplified enemy crit & stress` : `火把过低（${torch}）放大了敌方暴击与压力`);
+      recommendations.push(isEn ? 'Carry >=6 Torches or run low-light specialist builds (GLM Fox / Dark Omen)' : '补足火把至 6+，或改用暗光特化流派');
+    }
+    if (rounds >= 9 && rxCnt === 0) {
+      rootCauses.push(isEn ? `Prolonged fight (${rounds}R) with 0 Elemental Reactions` : `战斗拖长至 ${rounds} 回合且未触发元素反应`);
+      recommendations.push(isEn ? 'Pair complementary element skills to trigger 2x/3x burst reactions' : '编队搭配互补元素技能，触发 2/3 元素反应提速击杀');
+    }
+
+    let grade = 'S';
+    if (state.status === 'defeat' || deadCnt >= 2) grade = 'D';
+    else if (deadCnt === 1 || afflictCnt >= 2 || avgHpPct < 35) grade = 'C';
+    else if (afflictCnt === 1 || avgHpPct < 60 || rounds >= 9) grade = 'B';
+    else if (avgHpPct < 80 || rounds >= 6) grade = 'A';
+
+    const summaryText = recommendations.length
+      ? (isEn ? `📊 Battle Grade ${grade} (${rounds}R, avg HP ${avgHpPct}%): ${recommendations[0]}` : `📊 战局评级 ${grade}（${rounds}回合 · 均血 ${avgHpPct}%）：${recommendations[0]}`)
+      : (isEn ? `🏆 Clean Victory Grade ${grade} (${rounds}R, avg HP ${avgHpPct}%, ${rxCnt} reactions)` : `🏆 完美压制评级 ${grade}（${rounds}回合 · 均血 ${avgHpPct}% · ${rxCnt} 次反应）`);
+    return { ok: true, grade, rounds, avgHpPct, deadCnt, afflictCnt, reactions: rxCnt, rootCauses, recommendations, summaryText };
+  }
+
+
+  function computePartyElementCoverageMatrix(party, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const list = Array.isArray(party) ? party.filter(Boolean) : [];
+    const elemSet = Object.create(null);
+    const elemSources = Object.create(null);
+    const addElem = (rawEl, heroName) => {
+      const ek = normalizeElem(rawEl);
+      if (!ek) return;
+      elemSet[ek] = true;
+      if (!elemSources[ek]) elemSources[ek] = [];
+      if (heroName && elemSources[ek].indexOf(heroName) === -1) elemSources[ek].push(heroName);
+    };
+
+    for (let i = 0; i < list.length; i++) {
+      const h = list[i];
+      if (!h || h.dead) continue;
+      const hName = String(h.zh_name || h.name || h.id || ('Hero' + (i + 1)));
+      const skills = Array.isArray(h.skills) ? h.skills : [];
+      for (let si = 0; si < skills.length; si++) {
+        const sk = skills[si];
+        if (!sk) continue;
+        if (sk.element) addElem(sk.element, hName);
+        if (sk.elem) addElem(sk.elem, hName);
+        if (Array.isArray(sk.elements)) sk.elements.forEach((e) => addElem(e, hName));
+        if (Array.isArray(sk.effects)) {
+          for (let ei = 0; ei < sk.effects.length; ei++) {
+            const ef = sk.effects[ei];
+            if (ef && ef.type) addElem(ef.type, hName);
+          }
+        }
+      }
+      if (h.eqBonus && Array.isArray(h.eqBonus.onHitElems)) {
+        h.eqBonus.onHitElems.forEach((e) => addElem(e, hName));
+      }
+    }
+
+    const activeElements = Object.keys(elemSet);
+    const allRx = (global && Array.isArray(global.DD_REACTIONS)) ? global.DD_REACTIONS : [];
+    const reachableDual = [];
+    const reachableTriple = [];
+    let bestBridge = null;
+
+    for (let ri = 0; ri < allRx.length; ri++) {
+      const rx = allRx[ri];
+      if (!rx || !Array.isArray(rx.req) || rx.req.length < 2) continue;
+      const missing = rx.req.filter((k) => !elemSet[k]);
+      if (missing.length === 0) {
+        const rec = { id: rx.id, name: rx.name, req: rx.req.slice(), mult: Number(rx.mult || 1), kind: rx.kind || '' };
+        if (rx.req.length === 2) reachableDual.push(rec);
+        else if (rx.req.length === 3) reachableTriple.push(rec);
+      } else if (rx.req.length === 3 && missing.length === 1) {
+        if (!bestBridge || Number(rx.mult || 0) > bestBridge.mult) {
+          bestBridge = { id: rx.id, name: rx.name, req: rx.req.slice(), missingElement: missing[0], mult: Number(rx.mult || 1) };
+        }
+      }
+    }
+    reachableDual.sort((a, b) => b.mult - a.mult);
+    reachableTriple.sort((a, b) => b.mult - a.mult);
+
+    const bestOpener = reachableTriple.length ? reachableTriple[0] : (reachableDual.length ? reachableDual[0] : null);
+    const elemMap = (global && global.DD_ELEMENTS) || {};
+    const fmtEl = (k) => (elemMap[k] ? ((elemMap[k].icon || '') + (isEn ? k : (elemMap[k].zh || k))) : k);
+    const summaryText = bestOpener
+      ? (isEn
+          ? `⚗️ Party Elements (${activeElements.length}/8): ${reachableDual.length} Dual + ${reachableTriple.length} Triple · Best: ${bestOpener.name} (${bestOpener.mult.toFixed(2)}x)`
+          : `⚗️ 小队覆盖 ${activeElements.length}/8 元素：可触发 ${reachableDual.length} 双 + ${reachableTriple.length} 三元素反应 · 最优起手「${bestOpener.name}」(${bestOpener.mult.toFixed(2)}×)`)
+      : (isEn
+          ? `⚗️ Party Elements (${activeElements.length}/8): No full reaction combo yet`
+          : `⚗️ 小队覆盖 ${activeElements.length}/8 元素：暂未凑齐元素反应链${bestBridge ? `，补 ${fmtEl(bestBridge.missingElement)} 可解锁「${bestBridge.name}」` : ''}`);
+
+    return {
+      ok: true,
+      activeElements,
+      elemSources,
+      reachableDualCount: reachableDual.length,
+      reachableTripleCount: reachableTriple.length,
+      reachableDual,
+      reachableTriple,
+      bestOpener,
+      bestBridge,
+      summaryText
+    };
+  }
+
   const DDCombat = {
     DD_ENEMY_AFFIXES,
     createRng, createTestParty, generateRegionEncounter, createCombatState, computeTimeWeekEscalation,
@@ -2964,6 +3455,12 @@
     tagElement, resolveElementalReactions, diminishingStackFactor, computeFixedConsumption, applyHoT, applySoT, tickUnitHoTSoT, applyStress, processTurnStart, pushUniqueMod, serializeCombatState, rehydrateCombatState,
     VIRTUES, AFFLICTIONS, ELEM_KEYS, BOSS_PHASE_TELEGRAPHS, getBossTelegraphsForRegion,
     TACTICAL_STATUS_META,
+    summarizeCombatPerformance,
+    sanitizeCombatRewards,
+    computeBattleMvpAndHighlights,
+    evaluateBossEncounterPacing,
+    diagnoseBattleOutcome,
+    computePartyElementCoverageMatrix,
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = DDCombat;

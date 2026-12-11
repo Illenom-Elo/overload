@@ -164,7 +164,9 @@
 
   function computePartyAffiliationAura(heroes) {
     const counts = { order: 0, chaos: 0, wild: 0 };
-    (heroes || []).forEach(h => {
+    const list = Array.isArray(heroes) ? heroes : [];
+    list.forEach(h => {
+      if (!h || typeof h !== 'object') return;
       const af = getHeroAffiliation(h.id);
       counts[af.id] = (counts[af.id] || 0) + 1;
     });
@@ -190,14 +192,19 @@
   }
 
   function getBondLevel(bondsMap, uidA, uidB) {
-    if (!bondsMap || !uidA || !uidB || uidA === uidB) return 0;
-    return Number(bondsMap[bondKey(uidA, uidB)] || 0);
+    if (!bondsMap || typeof bondsMap !== 'object' || !uidA || !uidB || uidA === uidB) return 0;
+    const k = bondKey(String(uidA), String(uidB));
+    if (!Object.prototype.hasOwnProperty.call(bondsMap, k)) return 0;
+    const v = Number(bondsMap[k]);
+    return Number.isFinite(v) ? Math.max(-10, Math.min(10, v)) : 0;
   }
 
   function adjustBond(bondsMap, uidA, uidB, delta) {
-    if (!bondsMap || !uidA || !uidB || uidA === uidB) return 0;
-    const k = bondKey(uidA, uidB);
-    const next = Math.max(-10, Math.min(10, Number(bondsMap[k] || 0) + delta));
+    if (!bondsMap || typeof bondsMap !== 'object' || !uidA || !uidB || uidA === uidB) return 0;
+    const k = bondKey(String(uidA), String(uidB));
+    const cur = getBondLevel(bondsMap, uidA, uidB);
+    const d = Number(delta);
+    const next = Math.max(-10, Math.min(10, cur + (Number.isFinite(d) ? d : 0)));
     bondsMap[k] = next;
     return next;
   }
@@ -259,44 +266,49 @@
       highLightStressRes: 0, highLightAcc: 0,
       res_bleed: 0, res_blight: 0, stressPerTurn: 0,
     };
+    const _has = Object.prototype.hasOwnProperty;
+    const _own = (map, k) => (map && typeof k === 'string' && _has.call(map, k)) ? map[k] : null;
     const addMods = (m) => {
-      if (!m) return;
+      if (!m || typeof m !== 'object') return;
       Object.entries(m).forEach(([k, v]) => {
-        if (typeof v === 'number' && Object.prototype.hasOwnProperty.call(out, k)) out[k] += v;
+        if (typeof v === 'number' && Number.isFinite(v) && _has.call(out, k)) out[k] += v;
       });
     };
     // Path
-    const pathObj = DD_PATH_BY_ID[hero && hero.heroPath ? hero.heroPath : 'wanderer'];
+    const pathKey = (hero && typeof hero.heroPath === 'string') ? hero.heroPath : 'wanderer';
+    const pathObj = _own(DD_PATH_BY_ID, pathKey) || DD_PATH_BY_ID.wanderer;
     if (pathObj) addMods(pathObj.mods);
     // Pos Quirks
-    ((hero && hero.posQuirks) || []).forEach(q => {
+    (Array.isArray(hero && hero.posQuirks) ? hero.posQuirks : []).forEach(q => {
       if (!q) return;
-      const def = DD_QUIRK_BY_ID[typeof q === 'string' ? q : q.id];
+      const def = _own(DD_QUIRK_BY_ID, typeof q === 'string' ? q : q.id);
       if (def) addMods(def.mods);
     });
     // Neg Quirks
-    ((hero && hero.negQuirks) || []).forEach(q => {
+    (Array.isArray(hero && hero.negQuirks) ? hero.negQuirks : []).forEach(q => {
       if (!q) return;
-      const def = DD_QUIRK_BY_ID[typeof q === 'string' ? q : q.id];
+      const def = _own(DD_QUIRK_BY_ID, typeof q === 'string' ? q : q.id);
       if (def) addMods(def.mods);
     });
     // Diseases
-    ((hero && hero.diseases) || []).forEach(d => {
+    (Array.isArray(hero && hero.diseases) ? hero.diseases : []).forEach(d => {
       if (!d) return;
-      const def = DD_QUIRK_BY_ID[typeof d === 'string' ? d : d.id];
+      const def = _own(DD_QUIRK_BY_ID, typeof d === 'string' ? d : d.id);
       if (def) addMods(def.mods);
     });
     // Memories
-    ((hero && hero.memories) || []).forEach(mid => {
-      const def = DD_MEMORY_BY_ID[mid];
+    (Array.isArray(hero && hero.memories) ? hero.memories : []).forEach(mid => {
+      const def = _own(DD_MEMORY_BY_ID, mid);
       if (def) addMods(def.mods);
     });
     return out;
   }
 
   function rollRandomQuirk(list, existingIds, rng) {
-    const r = rng || Math.random;
-    const pool = list.filter(x => !existingIds.includes(x.id));
+    if (!Array.isArray(list) || !list.length) return null;
+    const r = typeof rng === 'function' ? rng : Math.random;
+    const ex = Array.isArray(existingIds) ? existingIds : [];
+    const pool = list.filter(x => x && x.id && !ex.includes(x.id));
     if (!pool.length) return null;
     return pool[Math.floor(r() * pool.length)];
   }
@@ -326,7 +338,7 @@
   };
 
   function getCurioPreferredSupplies(curioObj) {
-    if (curioObj && curioObj.id && DD_CURIO_PREFERRED_MAP[curioObj.id]) {
+    if (curioObj && curioObj.id && Object.prototype.hasOwnProperty.call(DD_CURIO_PREFERRED_MAP, curioObj.id)) {
       return DD_CURIO_PREFERRED_MAP[curioObj.id].slice();
     }
     const name = String((curioObj && (curioObj.zh_name || curioObj.name || '')) || '');
@@ -337,6 +349,31 @@
     if (/釜|锅|尸|腐|毒|网|菇|血|肉|巢|藤|沼|骸/.test(text)) return ['herb', 'bandage'];
     if (/书|卷|典|籍|架|烛|灯|火|炉|炭|壁画/.test(text)) return ['torch', 'holy_water'];
     return ['holy_water', 'skeleton_key'];
+  }
+
+  const DD_SUPPLY_LABELS = {
+    holy_water:   { zh: '圣水',     en: 'Holy Water' },
+    skeleton_key: { zh: '万能钥匙', en: 'Skeleton Key' },
+    bandage:      { zh: '绷带',     en: 'Bandage' },
+    herb:         { zh: '草药',     en: 'Medicinal Herbs' },
+    torch:        { zh: '火把',     en: 'Torch' },
+  };
+  function recommendCurioInteraction(curioObj, supplies, forceEn) {
+    const preferred = getCurioPreferredSupplies(curioObj);
+    const bag = (supplies && typeof supplies === 'object') ? supplies : {};
+    let availableMatch = null;
+    for (let i = 0; i < preferred.length; i++) {
+      const key = preferred[i];
+      const cnt = Number(Object.prototype.hasOwnProperty.call(bag, key) ? bag[key] : 0);
+      if (Number.isFinite(cnt) && cnt > 0) { availableMatch = key; break; }
+    }
+    const primary = preferred[0] || 'holy_water';
+    const hasPreferred = Boolean(availableMatch);
+    const riskLevel = hasPreferred ? 'safe' : 'risky';
+    const info = DD_SUPPLY_LABELS[availableMatch || primary] || { zh: primary, en: primary };
+    const tipZh = hasPreferred ? `推荐使用「${info.zh}」安全净化/开启奇物` : `背包缺少「${info.zh}」，徒手触碰存在风险`;
+    const tipEn = hasPreferred ? `Use ${info.en} for a safe curio interaction` : `Missing ${info.en}; bare-handed interaction is risky`;
+    return { preferredSupply: primary, preferredList: preferred, hasPreferred, availableMatch, riskLevel, tipZh, tipEn, tip: forceEn ? tipEn : tipZh };
   }
 
 
@@ -357,16 +394,21 @@
 
   function rollResolveCheck(hero, virtueChance, rng) {
     const r = typeof rng === 'function' ? rng : Math.random;
-    const vc = Math.max(5, Math.min(75, Number(virtueChance != null ? virtueChance : 25)));
-    const isVirtue = (r() * 100) < vc;
+    const rawVc = Number(virtueChance != null ? virtueChance : 25);
+    const vc = Math.max(5, Math.min(75, Number.isFinite(rawVc) ? rawVc : 25));
+    const safeU = () => { const v = Number(r()); return Number.isFinite(v) ? Math.max(0, Math.min(0.999999, v)) : 0.5; };
+    const isVirtue = (safeU() * 100) < vc;
     const pool = isVirtue ? DD_VIRTUES_EXP : DD_AFFLICTIONS_EXP;
-    const picked = pool[Math.floor(r() * pool.length)];
+    const picked = pool[Math.floor(safeU() * pool.length)] || pool[0];
     const state = Object.assign({
       type: isVirtue ? 'virtue' : 'affliction',
     }, picked);
     if (hero) {
       hero.resolveState = state;
-      if (isVirtue) hero.stress = Math.min(hero.stress || 45, 45);
+      if (isVirtue) {
+        const curS = (typeof hero.stress === 'number' && Number.isFinite(hero.stress)) ? Math.max(0, hero.stress) : 45;
+        hero.stress = Math.min(curS, 45);
+      }
     }
     return state;
   }
@@ -393,6 +435,7 @@
     rollRandomQuirk,
     rollResolveCheck,
     getCurioPreferredSupplies,
+    recommendCurioInteraction,
     playTaskCompleteSfx,
   };
   let _ddSfxCtx = null;
@@ -401,7 +444,7 @@
     try {
       const AC = global.AudioContext || global.webkitAudioContext;
       if (AC) {
-        if (!_ddSfxCtx) _ddSfxCtx = new AC();
+        if (!_ddSfxCtx || _ddSfxCtx.state === 'closed') _ddSfxCtx = new AC();
         if (_ddSfxCtx.state === 'suspended' && typeof _ddSfxCtx.resume === 'function') _ddSfxCtx.resume().catch(() => {});
         const now = _ddSfxCtx.currentTime || 0;
         [[523.25, 0, 0.11], [783.99, 0.085, 0.14]].forEach(([freq, off, dur]) => {
@@ -470,4 +513,358 @@
   }
   global.getStageRectSnap = getStageRectSnap;
   global.invalidateStageRectSnap = invalidateStageRectSnap;
+
+  function computeCampAndBondReadiness(party, bondsMap, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const heroes = Array.isArray(party) ? party.filter(Boolean) : [];
+    const auraRes = (typeof computePartyAffiliationAura === 'function') ? computePartyAffiliationAura(heroes) : { activeAuras: [] };
+    const activeAuras = Array.isArray(auraRes && auraRes.activeAuras) ? auraRes.activeAuras : [];
+
+    let topBondPair = null;
+    for (let i = 0; i < heroes.length; i++) {
+      for (let j = i + 1; j < heroes.length; j++) {
+        const a = heroes[i], b = heroes[j];
+        const aId = a.id || a.templateId || a.uid || '';
+        const bId = b.id || b.templateId || b.uid || '';
+        if (!aId || !bId) continue;
+        const lv = (typeof getBondLevel === 'function') ? getBondLevel(bondsMap || {}, aId, bId) : 0;
+        if (!topBondPair || lv > topBondPair.level) {
+          topBondPair = {
+            aId, bId,
+            aName: String(a.zh_name || a.name || aId),
+            bName: String(b.zh_name || b.name || bId),
+            level: lv
+          };
+        }
+      }
+    }
+
+    let totalStress = 0, maxStress = 0, totalHpPct = 0, minHpPct = 1;
+    for (let i = 0; i < heroes.length; i++) {
+      const h = heroes[i];
+      const _rawSt = Number(h.stress);
+      const st = Number.isFinite(_rawSt) ? Math.max(0, Math.min(200, _rawSt)) : 0;
+      const _rawMhp = Number(h.maxHp || (h.stats && h.stats.maxHp));
+      const mhp = (Number.isFinite(_rawMhp) && _rawMhp > 0) ? _rawMhp : 1;
+      const _rawHp = (h.hp != null) ? Number(h.hp) : mhp;
+      const hp = Number.isFinite(_rawHp) ? Math.max(0, Math.min(mhp, _rawHp)) : mhp;
+      const pct = Math.min(1, hp / mhp);
+      totalStress += st;
+      if (st > maxStress) maxStress = st;
+      totalHpPct += pct;
+      if (pct < minHpPct) minHpPct = pct;
+    }
+    const n = Math.max(1, heroes.length);
+    const avgStress = Math.round(totalStress / n);
+    const avgHpPct = Math.round((totalHpPct / n) * 100);
+
+    let campPriority = 'buff_camp';
+    let campZh = '🔥 营火建议：全队健康，优先开启暴击/加速进攻增益与防夜袭';
+    let campEn = '🔥 Camp Advice: Party healthy — prioritize Crit/Speed buffs & Ambush Prevention';
+    if (maxStress >= 110 || avgStress >= 65) {
+      campPriority = 'stress_camp';
+      campZh = `🧠 营火建议：最高压力 ${maxStress}，优先释放全队减压技稳定理智`;
+      campEn = `🧠 Camp Advice: Peak Stress ${maxStress} — prioritize party Stress Relief skills`;
+    } else if (minHpPct <= 0.35 || avgHpPct <= 65) {
+      campPriority = 'heal_camp';
+      campZh = `💚 营火建议：队均血量 ${avgHpPct}%，优先包扎回血并吃满干粮`;
+      campEn = `💚 Camp Advice: Avg HP ${avgHpPct}% — prioritize Camp Heals & Feast`;
+    }
+
+    const bondTxtZh = (topBondPair && topBondPair.level > 0)
+      ? `💞 最高羁绊：${topBondPair.aName}×${topBondPair.bName}(Lv.${topBondPair.level})`
+      : '💞 羁绊培养中（同队出征可解锁连携增益）';
+    const bondTxtEn = (topBondPair && topBondPair.level > 0)
+      ? `💞 Top Bond: ${topBondPair.aName}×${topBondPair.bName} (Lv.${topBondPair.level})`
+      : '💞 Bonds building (embark together to unlock synergies)';
+
+    return {
+      activeAuras,
+      auraCount: activeAuras.length,
+      topBondPair,
+      avgStress,
+      maxStress,
+      avgHpPct,
+      campPriority,
+      campZh,
+      campEn,
+      summaryZh: `${campZh} · ${bondTxtZh}`,
+      summaryEn: `${campEn} · ${bondTxtEn}`,
+      summaryText: isEn ? `${campEn} · ${bondTxtEn}` : `${campZh} · ${bondTxtZh}`
+    };
+  }
+  global.computeCampAndBondReadiness = computeCampAndBondReadiness;
+  function computeSanitariumTreatmentPlan(roster, gold, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const list = Array.isArray(roster) ? roster.filter(Boolean) : [];
+    const rawGold = Number(gold);
+    const budget = Number.isFinite(rawGold) ? Math.max(0, Math.min(1e9, Math.floor(rawGold))) : 0;
+    const rawSlots = Number(opts && opts.maxSlots);
+    const maxSlots = Number.isFinite(rawSlots) ? Math.max(1, Math.min(4, Math.floor(rawSlots))) : 3;
+    const costs = { disease: 180, locked_neg: 200, neg_quirk: 140, lock_pos: 260 };
+    const tasks = [];
+
+    for (let i = 0; i < list.length; i++) {
+      const h = list[i];
+      const uid = String(h.uid || h.id || ('hero_' + i));
+      const name = String(h.zh_name || h.name || h.id || uid);
+      const diseases = Array.isArray(h.diseases) ? h.diseases.filter(Boolean) : [];
+      const negs = Array.isArray(h.negQuirks) ? h.negQuirks.filter(Boolean) : [];
+      const pos = Array.isArray(h.posQuirks) ? h.posQuirks.filter(Boolean) : [];
+
+      for (let di = 0; di < diseases.length; di++) {
+        const d = diseases[di];
+        const dName = typeof d === 'string' ? d : String(d.zh || d.name || d.id || 'Disease');
+        tasks.push({
+          uid, heroName: name, kind: 'disease', targetName: dName,
+          priority: 100, cost: costs.disease,
+          labelZh: `🩺 治愈疾病「${dName}」`,
+          labelEn: `🩺 Cure Disease [${dName}]`
+        });
+      }
+      for (let ni = 0; ni < negs.length; ni++) {
+        const nq = negs[ni];
+        const locked = !!(nq && typeof nq === 'object' && nq.locked);
+        const qName = typeof nq === 'string' ? nq : String(nq.zh || nq.name || nq.id || 'Quirk');
+        tasks.push({
+          uid, heroName: name, kind: locked ? 'locked_neg' : 'neg_quirk', targetName: qName,
+          priority: locked ? 82 : 64, cost: locked ? costs.locked_neg : costs.neg_quirk,
+          labelZh: `${locked ? '🔒 清除固化负癖' : '🧹 清除负面怪癖'}「${qName}」`,
+          labelEn: `${locked ? '🔒 Purge Locked Quirk' : '🧹 Remove Neg Quirk'} [${qName}]`
+        });
+      }
+      for (let pi = 0; pi < pos.length; pi++) {
+        const pq = pos[pi];
+        if (pq && typeof pq === 'object' && pq.locked) continue;
+        const qName = typeof pq === 'string' ? pq : String(pq.zh || pq.name || pq.id || 'Positive Quirk');
+        tasks.push({
+          uid, heroName: name, kind: 'lock_pos', targetName: qName,
+          priority: 45, cost: costs.lock_pos,
+          labelZh: `✨ 锁定优质怪癖「${qName}」`,
+          labelEn: `✨ Lock Positive Quirk [${qName}]`
+        });
+      }
+    }
+
+    tasks.sort((a, b) => b.priority - a.priority || a.cost - b.cost);
+    const plan = [];
+    const seenHero = Object.create(null);
+    let remGold = budget;
+    let totalCost = 0;
+    let affordableCount = 0;
+    for (let i = 0; i < tasks.length && plan.length < maxSlots; i++) {
+      const t = tasks[i];
+      if (seenHero[t.uid]) continue;
+      seenHero[t.uid] = true;
+      const affordable = remGold >= t.cost;
+      if (affordable) {
+        remGold -= t.cost;
+        totalCost += t.cost;
+        affordableCount++;
+      }
+      plan.push(Object.assign({}, t, { affordable }));
+    }
+
+    const summaryZh = !plan.length
+      ? '🏥 疗养院体检：全员无疾病/高危负癖，暂无需净诊'
+      : `🏥 疗养院排诊 ${affordableCount}/${plan.length} 席（${totalCost}G）：首推 ${plan[0].heroName} · ${plan[0].labelZh}`;
+    const summaryEn = !plan.length
+      ? '🏥 Sanitarium: No diseases or urgent quirks detected'
+      : `🏥 Sanitarium Plan ${affordableCount}/${plan.length} (${totalCost}G): First ${plan[0].heroName} · ${plan[0].labelEn}`;
+
+    return {
+      needsTreatment: plan.length > 0,
+      totalCost,
+      remainingGold: remGold,
+      affordableCount,
+      plan,
+      summaryZh,
+      summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+  global.computeSanitariumTreatmentPlan = computeSanitariumTreatmentPlan;
+  if (global.DDSystems) global.DDSystems.computeSanitariumTreatmentPlan = computeSanitariumTreatmentPlan;
+
+
+  function computeOptimalCampPlan(partyUnits, respitePoints, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const rawPts = Number(respitePoints != null ? respitePoints : 12);
+    const totalPts = Number.isFinite(rawPts) ? Math.max(0, Math.min(24, Math.floor(rawPts))) : 12;
+    const party = Array.isArray(partyUnits) ? partyUnits.filter(h => h && typeof h === 'object' && !h.dead) : [];
+    if (!party.length) {
+      return {
+        totalPoints: totalPts,
+        spentPoints: 0,
+        remainingPoints: totalPts,
+        actions: [],
+        ambushPrevented: false,
+        projectedAvgHpPct: 0,
+        projectedMaxStress: 0,
+        summaryZh: '🏕️ 营火规划：无存活英雄',
+        summaryEn: '🏕️ Camp Plan: No living heroes',
+        summaryText: isEn ? '🏕️ Camp Plan: No living heroes' : '🏕️ 营火规划：无存活英雄'
+      };
+    }
+
+    const sim = party.map((h, i) => {
+      const mhp = Math.max(1, Number.isFinite(Number(h.maxHp)) ? Number(h.maxHp) : 100);
+      const hp = Math.max(0, Math.min(mhp, Number.isFinite(Number(h.hp)) ? Number(h.hp) : mhp));
+      const st = Math.max(0, Math.min(200, Number.isFinite(Number(h.stress)) ? Number(h.stress) : 0));
+      return { uid: String(h.uid || h.id || ('h_' + i)), name: String(h.zh_name || h.name || h.id || ('Hero ' + (i + 1))), hp, maxHp: mhp, stress: st };
+    });
+
+    let rem = totalPts;
+    const actions = [];
+    let ambushPrevented = false;
+
+    // 1. Prevent nighttime ambush first (cost 4) if budget >= 4
+    if (rem >= 4 && !(opts && opts.skipAmbushGuard)) {
+      rem -= 4;
+      ambushPrevented = true;
+      actions.push({ id: 'night_watch', cost: 4, target: 'party', labelZh: '🛡️ 夜间警戒（防夜袭）', labelEn: '🛡️ Night Watch (Prevent Ambush)' });
+    }
+
+    // 2. Prioritize high-stress heroes (cost 3 -> -25 stress)
+    sim.sort((a, b) => b.stress - a.stress);
+    for (let i = 0; i < sim.length && rem >= 3; i++) {
+      if (sim[i].stress >= 45) {
+        rem -= 3;
+        sim[i].stress = Math.max(0, sim[i].stress - 25);
+        actions.push({ id: 'encourage', cost: 3, target: sim[i].uid, targetName: sim[i].name, labelZh: `🎵 鼓舞 ${sim[i].name}（压力 -25）`, labelEn: `🎵 Encourage ${sim[i].name} (-25 Stress)` });
+      }
+    }
+
+    // 3. Heal injured heroes below 75% HP (cost 2 -> +30% maxHp)
+    sim.sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp));
+    for (let i = 0; i < sim.length && rem >= 2; i++) {
+      if ((sim[i].hp / sim[i].maxHp) < 0.75) {
+        rem -= 2;
+        sim[i].hp = Math.min(sim[i].maxHp, Math.round(sim[i].hp + sim[i].maxHp * 0.30));
+        actions.push({ id: 'wound_care', cost: 2, target: sim[i].uid, targetName: sim[i].name, labelZh: `🩹 包扎 ${sim[i].name}（回血 +30%）`, labelEn: `🩹 Wound Care ${sim[i].name} (+30% HP)` });
+      }
+    }
+
+    // 4. Spend remaining >= 3 on Party Battle Buff
+    if (rem >= 3) {
+      rem -= 3;
+      actions.push({ id: 'tactical_brief', cost: 3, target: 'party', labelZh: '⚔️ 战前演练（全队暴击+8% / 速度+2）', labelEn: '⚔️ Tactical Brief (Party +8% Crit / +2 SPD)' });
+    }
+
+    const avgHpPct = Math.round(sim.reduce((acc, u) => acc + (u.hp / u.maxHp) * 100, 0) / sim.length);
+    const maxStress = Math.max.apply(null, sim.map(u => u.stress));
+    const spent = totalPts - rem;
+    const summaryZh = `🏕️ 营火规划（耗 ${spent}/${totalPts} 点）：${actions.map(a => a.labelZh).slice(0, 3).join(' → ')}（预估均血 ${avgHpPct}% · 最高压力 ${maxStress}）`;
+    const summaryEn = `🏕️ Camp Plan (${spent}/${totalPts} pts): ${actions.map(a => a.labelEn).slice(0, 3).join(' -> ')} (Est HP ${avgHpPct}% · Peak Stress ${maxStress})`;
+
+    return {
+      totalPoints: totalPts,
+      spentPoints: spent,
+      remainingPoints: rem,
+      ambushPrevented,
+      actions,
+      projectedAvgHpPct: avgHpPct,
+      projectedMaxStress: maxStress,
+      summaryZh,
+      summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+  global.computeOptimalCampPlan = computeOptimalCampPlan;
+  if (global.DDSystems) global.DDSystems.computeOptimalCampPlan = computeOptimalCampPlan;
+
+
+  const CURIO_SAFE_ITEM_MAP = {
+    altar:     { item: 'holy_water', zh: '圣水', en: 'Holy Water', rewardZh: '净化赐福（全队减压+增益）', rewardEn: 'Purify Blessing (stress heal + buff)' },
+    chest:     { item: 'key',        zh: '万能钥匙', en: 'Skeleton Key', rewardZh: '无伤开启珍宝（双倍金币+装备）', rewardEn: 'Safe Treasure Unlock (2x gold + gear)' },
+    relic:     { item: 'holy_water', zh: '圣水', en: 'Holy Water', rewardZh: '圣遗物共鸣（高品质掉落）', rewardEn: 'Relic Resonance (high-tier loot)' },
+    corpse:    { item: 'herbs',      zh: '草药', en: 'Medicinal Herbs', rewardZh: '安全搜刮（免疫瘟疫与流血）', rewardEn: 'Safe Loot (avoids blight/bleed)' },
+    rubble:    { item: 'shovel',     zh: '铲子', en: 'Shovel', rewardZh: '无伤清理障碍（免HP与压力惩罚）', rewardEn: 'Clear Obstruction (no HP/stress loss)' },
+    bookshelf: { item: 'torch',      zh: '火把', en: 'Torch', rewardZh: '照亮密卷（安全侦察与经验）', rewardEn: 'Illuminate Scrolls (safe scout + XP)' },
+    trap:      { item: 'bandage',    zh: '绷带', en: 'Bandage', rewardZh: '稳妥止血拆除（防流血重创）', rewardEn: 'Safe Disarm (prevents bleed)' }
+  };
+
+  function evaluateCurioInteraction(curioType, bagSupplies, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const key = (typeof curioType === 'string' && Object.prototype.hasOwnProperty.call(CURIO_SAFE_ITEM_MAP, curioType))
+      ? curioType : '';
+    const bag = (bagSupplies && typeof bagSupplies === 'object') ? bagSupplies : {};
+    if (!key) {
+      return {
+        known: false,
+        recommendedItem: null,
+        hasRecommended: false,
+        riskLevel: 'medium',
+        adviceText: isEn ? 'Unknown curio — interact cautiously or skip if party is stressed.' : '未知奇物：若队伍压力偏高建议跳过，状态健康可尝试探索。'
+      };
+    }
+    const spec = CURIO_SAFE_ITEM_MAP[key];
+    const owned = Number.isFinite(Number(bag[spec.item])) ? Math.max(0, Math.floor(Number(bag[spec.item]))) : 0;
+    const hasRec = owned > 0;
+    const adviceText = hasRec
+      ? (isEn ? `✅ Use ${spec.en} (${owned} in bag) → ${spec.rewardEn}` : `✅ 使用【${spec.zh}】（背包余 ${owned}）→ ${spec.rewardZh}`)
+      : (isEn ? `⚠️ Missing ${spec.en} — bare-hand gamble carries trap/stress risk` : `⚠️ 缺少【${spec.zh}】，徒手触碰有陷阱与增压风险`);
+    return {
+      known: true,
+      curioType: key,
+      recommendedItem: spec.item,
+      hasRecommended: hasRec,
+      ownedCount: owned,
+      riskLevel: hasRec ? 'safe' : 'high',
+      adviceText
+    };
+  }
+
+  function computeDungeonRetreatAdvisor(expState, party, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const list = Array.isArray(party) ? party.filter(h => h && typeof h === 'object' && !h.dead) : [];
+    const exp = (expState && typeof expState === 'object') ? expState : {};
+    if (!list.length) {
+      return { action: 'EXTRACT_NOW', dangerScore: 100, summaryText: isEn ? '🚨 No active heroes — extract immediately!' : '🚨 无可战英雄，请立即撤退！' };
+    }
+    let hpPctSum = 0, maxStress = 0, deathsDoorCnt = 0;
+    for (let i = 0; i < list.length; i++) {
+      const h = list[i];
+      const mhp = (Number.isFinite(Number(h.maxHp)) && Number(h.maxHp) > 0) ? Number(h.maxHp) : 40;
+      const hp = Number.isFinite(Number(h.hp)) ? Math.max(0, Number(h.hp)) : mhp;
+      hpPctSum += (hp / mhp) * 100;
+      const st = Number.isFinite(Number(h.stress)) ? Math.max(0, Number(h.stress)) : 0;
+      if (st > maxStress) maxStress = st;
+      if (h.deathsDoor || hp <= 0) deathsDoorCnt++;
+    }
+    const avgHpPct = Math.round(hpPctSum / list.length);
+    const campLeft = Number.isFinite(Number(exp.campfiresLeft)) ? Math.max(0, Math.floor(Number(exp.campfiresLeft))) : 0;
+    const torch = Number.isFinite(Number(exp.torch)) ? Math.max(0, Math.min(100, Number(exp.torch))) : 75;
+    let danger = 0;
+    if (deathsDoorCnt > 0) danger += 45;
+    if (avgHpPct < 45) danger += 30;
+    else if (avgHpPct < 65) danger += 15;
+    if (maxStress >= 140) danger += 35;
+    else if (maxStress >= 95) danger += 20;
+    if (torch < 25) danger += 12;
+    danger = Math.min(100, danger);
+
+    let action = 'PUSH_BOSS';
+    if (danger >= 65 || deathsDoorCnt >= 2 || list.length <= 2) {
+      action = 'EXTRACT_NOW';
+    } else if (danger >= 35 && campLeft > 0) {
+      action = 'CAMP_FIRST';
+    } else if (danger >= 50) {
+      action = 'EXTRACT_NOW';
+    }
+    const summaryText = action === 'EXTRACT_NOW'
+      ? (isEn ? `🚨 Extract Now (avg HP ${avgHpPct}%, peak stress ${Math.round(maxStress)}) — secure your loot!` : `🚨 建议携宝撤退（均血 ${avgHpPct}% · 峰值压力 ${Math.round(maxStress)}），避免团灭！`)
+      : (action === 'CAMP_FIRST'
+        ? (isEn ? `🏕️ Camp First (${campLeft} firewood left) before engaging Boss` : `🏕️ 建议先扎营恢复（余 ${campLeft} 堆篝火）再挑战首领`)
+        : (isEn ? `⚔️ Push to Boss (avg HP ${avgHpPct}%, peak stress ${Math.round(maxStress)})` : `⚔️ 状态稳健（均血 ${avgHpPct}% · 峰值压力 ${Math.round(maxStress)}），可继续推进打首领`));
+    return { action, dangerScore: danger, avgHpPct, maxStress: Math.round(maxStress), deathsDoorCnt, campLeft, summaryText };
+  }
+  global.evaluateCurioInteraction = evaluateCurioInteraction;
+  global.computeDungeonRetreatAdvisor = computeDungeonRetreatAdvisor;
+  if (global.DDSystems) {
+    global.DDSystems.evaluateCurioInteraction = evaluateCurioInteraction;
+    global.DDSystems.computeDungeonRetreatAdvisor = computeDungeonRetreatAdvisor;
+  }
+
+  if (global.DDSystems) global.DDSystems.computeCampAndBondReadiness = computeCampAndBondReadiness;
 })(typeof window !== 'undefined' ? window : globalThis);

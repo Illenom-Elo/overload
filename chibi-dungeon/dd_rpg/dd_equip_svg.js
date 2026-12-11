@@ -195,21 +195,26 @@
   }
 
   const _cache = Object.create(null);
+  const _hasOwn = Object.prototype.hasOwnProperty;
+  const _VALID_SLOTS = { weapon_l:1, weapon_r:1, hat:1, clothes:1, pants:1, shoes:1, bracer:1, acc_l:1, acc_r:1, acc_c:1 };
+  function _own(map, k) { return (typeof k === 'string' && _hasOwn.call(map, k)) ? map[k] : null; }
 
   function getEquipIconUri(item) {
-    if (!item) return '';
-    const isRelic = !!item.isClassRelic && !!item.heroRestrict;
-    const isAmulet = item.slot === 'acc_c';
+    if (!item || typeof item !== 'object') return '';
+    const safeHero = _own(HERO_RELIC_PAL, item.heroRestrict) ? item.heroRestrict : '';
+    const isRelic = !!item.isClassRelic && !!safeHero;
+    const safeSlot = _own(_VALID_SLOTS, item.slot) ? item.slot : 'acc_c';
+    const safeElem = _own(ELEM_PALETTE, item.elem) ? item.elem : 'void';
+    const safeRarity = _own(RARITY_FRAME, item.rarity) ? item.rarity : (isRelic ? 'mythic' : 'rare');
+    const isAmulet = safeSlot === 'acc_c';
     const key = isRelic
-      ? `relic:${item.heroRestrict}:${isAmulet ? 'am' : 'sig'}:${item.rarity || 'mythic'}`
-      : `slot:${item.slot || 'acc_c'}:${item.elem || 'void'}:${item.rarity || 'rare'}`;
+      ? `relic:${safeHero}:${isAmulet ? 'am' : 'sig'}:${safeRarity}`
+      : `slot:${safeSlot}:${safeElem}:${safeRarity}`;
     if (_cache[key]) return _cache[key];
 
-    const p = isRelic
-      ? (HERO_RELIC_PAL[item.heroRestrict] || ELEM_PALETTE.void)
-      : (ELEM_PALETTE[item.elem] || ELEM_PALETTE.void);
-    const rf = RARITY_FRAME[item.rarity] || RARITY_FRAME.rare;
-    const art = isRelic ? renderHeroRelicArt(item.heroRestrict, isAmulet, p) : renderSlotShape(item.slot, p);
+    const p = isRelic ? HERO_RELIC_PAL[safeHero] : ELEM_PALETTE[safeElem];
+    const rf = RARITY_FRAME[safeRarity];
+    const art = isRelic ? renderHeroRelicArt(safeHero, isAmulet, p) : renderSlotShape(safeSlot, p);
 
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
       <defs>
@@ -229,9 +234,41 @@
     return uri;
   }
 
+  function resolveEquipRarityFrameSpec(rarity, hasImplicit, rollPct) {
+    const safeRarity = _own(RARITY_FRAME, rarity) ? rarity : 'rare';
+    const rf = RARITY_FRAME[safeRarity];
+    const pct = Number.isFinite(Number(rollPct)) ? Math.max(0, Math.min(100, Math.round(Number(rollPct)))) : 0;
+    const isPerfectRoll = pct >= 95;
+    const isHighRoll = pct >= 80 && pct < 95;
+    return {
+      rarity: safeRarity,
+      stroke: rf.stroke,
+      star: rf.star,
+      hasImplicit: !!hasImplicit,
+      rollPct: pct,
+      rollTier: isPerfectRoll ? 'perfect' : (isHighRoll ? 'high' : 'standard'),
+      badgeColor: isPerfectRoll ? '#fbbf24' : (isHighRoll ? '#c084fc' : '#94a3b8'),
+      glowStyle: hasImplicit ? ('0 0 8px ' + rf.stroke) : 'none'
+    };
+  }
+
+
+  function renderEquipTierFrameBadge(rarity, rollPct, opts) {
+    var hasImplicit = !!(opts && opts.hasImplicit);
+    var spec = resolveEquipRarityFrameSpec(rarity, hasImplicit, rollPct);
+    var safeRarity = String(spec.rarity || 'common').replace(/[^a-z0-9_-]/gi, '');
+    var safeTier = String(spec.rollTier || 'standard').replace(/[^a-z0-9_-]/gi, '');
+    var safeColor = String(spec.badgeColor || '#94a3b8').replace(/[^#a-z0-9(),.\s-]/gi, '');
+    var pctText = Number.isFinite(Number(spec.rollPct)) ? (Math.round(Number(spec.rollPct)) + '%') : '0%';
+    var impDot = spec.hasImplicit ? ' ★' : '';
+    return '<span class="eq-tier-badge rarity-' + safeRarity + ' tier-' + safeTier + '" style="border-color:' + safeColor + ';color:' + safeColor + '">' + pctText + impDot + '</span>';
+  }
+
   global.DDEquipSvg = {
     getEquipIconUri: getEquipIconUri,
     ELEM_PALETTE: ELEM_PALETTE,
-    HERO_RELIC_PAL: HERO_RELIC_PAL
+    HERO_RELIC_PAL: HERO_RELIC_PAL,
+    resolveEquipRarityFrameSpec: resolveEquipRarityFrameSpec,
+    renderEquipTierFrameBadge: renderEquipTierFrameBadge
   };
 })(typeof window !== 'undefined' ? window : globalThis);

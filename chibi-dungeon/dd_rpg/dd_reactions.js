@@ -100,7 +100,7 @@
     const seen = [];
     for (let i = 0; i < elemOrder.length; i++) {
       const e = elemOrder[i];
-      if (e && DD_ELEMENTS[e] && seen.indexOf(e) === -1) seen.push(e);
+      if (typeof e === 'string' && Object.prototype.hasOwnProperty.call(DD_ELEMENTS, e) && seen.indexOf(e) === -1) seen.push(e);
     }
     if (seen.length < 2) return null;
     const anchor = seen[0];
@@ -121,13 +121,390 @@
     return null;
   }
 
+  function getAnchorTriggerHints(anchorElem) {
+    if (typeof anchorElem !== 'string' || !Object.prototype.hasOwnProperty.call(DD_ELEMENTS, anchorElem)) return null;
+    const list = DD_RX_BY_ANCHOR[anchorElem] || [];
+    const dual = [];
+    const triple = [];
+    for (let i = 0; i < list.length; i++) {
+      const r = list[i];
+      if (!r || !Array.isArray(r.triggers)) continue;
+      if (r.triggers.length === 1) {
+        dual.push({ trigger: r.triggers[0], id: r.id, name: r.name, mult: r.mult, kind: r.kind });
+      } else if (r.triggers.length === 2) {
+        triple.push({ triggers: r.triggers.slice(), id: r.id, name: r.name, mult: r.mult, kind: r.kind });
+      }
+    }
+    return { anchor: anchorElem, elem: DD_ELEMENTS[anchorElem], dual, triple };
+  }
+
+  const _ELEM_ALIAS = { fire: 'burn', ice: 'freeze', thunder: 'shock', blight: 'poison', armor_break: 'sunder', stun: 'shock', mark: 'curse', slow: 'freeze', blind: 'void' };
+
+  function _canonElem(raw) {
+    if (typeof raw !== 'string' || !raw) return null;
+    const k = raw.toLowerCase().trim();
+    const mapped = Object.prototype.hasOwnProperty.call(_ELEM_ALIAS, k) ? _ELEM_ALIAS[k] : k;
+    return Object.prototype.hasOwnProperty.call(DD_ELEMENTS, mapped) ? mapped : null;
+  }
+
+  function planPartyReactionCombos(partyHeroes, maxResults) {
+    const heroes = Array.isArray(partyHeroes) ? partyHeroes.filter(Boolean) : [];
+    const cap = (typeof maxResults === 'number' && Number.isFinite(maxResults)) ? Math.max(1, Math.min(12, Math.floor(maxResults))) : 4;
+    if (!heroes.length) return [];
+
+    // Map each available element -> best hero+skill provider (prefer higher-SPD hero as anchor)
+    const providers = Object.create(null);
+    for (let i = 0; i < heroes.length; i++) {
+      const h = heroes[i];
+      const spd = Number((h.stats && h.stats.spd) != null ? h.stats.spd : (h.spd || 5)) || 5;
+      const hName = h.zh_name || h.name || h.id || ('Hero' + (i + 1));
+      const skills = Array.isArray(h.skills) ? h.skills : [];
+      for (let s = 0; s < skills.length; s++) {
+        const sk = skills[s];
+        if (!sk) continue;
+        const foundElems = [];
+        const directEl = _canonElem(sk.element || sk.elem);
+        if (directEl) foundElems.push(directEl);
+        if (Array.isArray(sk.effects)) {
+          for (let ei = 0; ei < sk.effects.length; ei++) {
+            const ef = sk.effects[ei];
+            const efEl = ef && _canonElem(ef.type || ef.elem || ef.element);
+            if (efEl && foundElems.indexOf(efEl) === -1) foundElems.push(efEl);
+          }
+        }
+        for (let fe = 0; fe < foundElems.length; fe++) {
+          const el = foundElems[fe];
+          if (!providers[el]) providers[el] = [];
+          providers[el].push({
+            heroId: h.id || ('h_' + i),
+            heroName: hName,
+            skillId: sk.id || ('sk_' + s),
+            skillName: sk.zh_name || sk.name || sk.id || el,
+            elem: el,
+            spd
+          });
+        }
+      }
+    }
+    const elemKeys = Object.keys(providers);
+    for (let i = 0; i < elemKeys.length; i++) {
+      providers[elemKeys[i]].sort((a, b) => b.spd - a.spd);
+    }
+
+    const combos = [];
+    const seenRx = Object.create(null);
+    for (let r = 0; r < DD_REACTIONS.length; r++) {
+      const rx = DD_REACTIONS[r];
+      if (!rx || !Array.isArray(rx.req) || rx.req.length < 2 || seenRx[rx.id]) continue;
+      let ok = true;
+      const steps = [];
+      for (let q = 0; q < rx.req.length; q++) {
+        const reqEl = rx.req[q];
+        const list = providers[reqEl];
+        if (!list || !list.length) { ok = false; break; }
+        // Prefer distinct hero from previous step when possible
+        let pick = list[0];
+        if (steps.length > 0 && list.length > 1) {
+          const alt = list.find(p => p.heroId !== steps[steps.length - 1].heroId);
+          if (alt) pick = alt;
+        }
+        steps.push(pick);
+      }
+      if (!ok) continue;
+      seenRx[rx.id] = true;
+      const tier = rx.req.length === 3 ? 'triple' : 'dual';
+      const mult = Number(rx.mult || 1);
+      const chainTextZh = steps.map(st => `${st.heroName}[${st.skillName}]`).join(' → ') + ` ⇒ ${rx.name}(${mult.toFixed(2)}×)`;
+      combos.push({
+        rxId: rx.id,
+        rxName: rx.name,
+        tier,
+        mult,
+        req: rx.req.slice(),
+        steps,
+        chainTextZh
+      });
+    }
+
+    combos.sort((a, b) => {
+      if (a.req.length !== b.req.length) return b.req.length - a.req.length;
+      return b.mult - a.mult;
+    });
+    return combos.slice(0, cap);
+  }
+
+  function computeCodexMasteryStats(party, discoveredIds, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const discSet = Object.create(null);
+    if (Array.isArray(discoveredIds)) {
+      for (let i = 0; i < discoveredIds.length; i++) {
+        if (typeof discoveredIds[i] === 'string' && discoveredIds[i]) discSet[discoveredIds[i]] = true;
+      }
+    } else if (discoveredIds && typeof discoveredIds === 'object') {
+      const ks = Object.keys(discoveredIds);
+      for (let i = 0; i < ks.length; i++) {
+        if (discoveredIds[ks[i]]) discSet[ks[i]] = true;
+      }
+    }
+    let totalDual = 0, totalTriple = 0, discDual = 0, discTriple = 0;
+    for (let i = 0; i < DD_REACTIONS.length; i++) {
+      const rx = DD_REACTIONS[i];
+      if (!rx || !Array.isArray(rx.req)) continue;
+      const isTri = rx.req.length === 3;
+      if (isTri) totalTriple++; else totalDual++;
+      if (discSet[rx.id] || discSet[rx.name]) {
+        if (isTri) discTriple++; else discDual++;
+      }
+    }
+    const total = totalDual + totalTriple;
+    const discovered = discDual + discTriple;
+    const pct = total > 0 ? Math.round((discovered / total) * 100) : 0;
+    let rankZh = '反应新兵', rankEn = 'Novice';
+    if (pct >= 100) { rankZh = '元素反应宗师'; rankEn = 'Grand Alchemist'; }
+    else if (pct >= 75) { rankZh = '大炼金师'; rankEn = 'Master Alchemist'; }
+    else if (pct >= 50) { rankZh = '高阶元素师'; rankEn = 'Elementalist'; }
+    else if (pct >= 25) { rankZh = '秘法学徒'; rankEn = 'Apprentice'; }
+
+    const reachable = Array.isArray(party) && party.length ? planPartyReactionCombos(party, 48) : [];
+    const nextUnlockableByParty = reachable
+      .filter(c => !discSet[c.rxId] && !discSet[c.rxName])
+      .slice(0, 3)
+      .map(c => ({
+        rxId: c.rxId,
+        rxName: c.rxName,
+        tier: c.tier,
+        mult: c.mult,
+        req: c.req,
+        chainTextZh: c.chainTextZh
+      }));
+
+    const nextHintZh = nextUnlockableByParty.length
+      ? ('下局可直接解锁：' + nextUnlockableByParty.map(x => '【' + x.rxName + '】').join('、'))
+      : (discovered >= total ? '已集齐全部 48 种元素反应！' : '可微调出征阵容补齐未探索元素');
+    const nextHintEn = nextUnlockableByParty.length
+      ? ('Unlockable next run: ' + nextUnlockableByParty.map(x => '[' + x.rxName + ']').join(', '))
+      : (discovered >= total ? 'All 48 reactions discovered!' : 'Swap a hero to reach new reactions');
+
+    return {
+      totalReactions: total,
+      discoveredTotal: discovered,
+      totalDual,
+      discoveredDual: discDual,
+      totalTriple,
+      discoveredTriple: discTriple,
+      pct,
+      rankZh,
+      rankEn,
+      nextUnlockableByParty,
+      summaryZh: `📖 图鉴掌控 ${discovered}/${total} (${pct}% · ${rankZh}) · 双元素 ${discDual}/${totalDual} · 三元素 ${discTriple}/${totalTriple} · ${nextHintZh}`,
+      summaryEn: `📖 Codex Mastery ${discovered}/${total} (${pct}% · ${rankEn}) · Dual ${discDual}/${totalDual} · Triple ${discTriple}/${totalTriple} · ${nextHintEn}`,
+      summaryText: isEn
+        ? `📖 Codex Mastery ${discovered}/${total} (${pct}% · ${rankEn}) · Dual ${discDual}/${totalDual} · Triple ${discTriple}/${totalTriple} · ${nextHintEn}`
+        : `📖 图鉴掌控 ${discovered}/${total} (${pct}% · ${rankZh}) · 双元素 ${discDual}/${totalDual} · 三元素 ${discTriple}/${totalTriple} · ${nextHintZh}`
+    };
+  }
+
+  function suggestMissingElementForReaction(partyElements, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const haveSet = Object.create(null);
+    const baseList = Array.isArray(partyElements) ? partyElements : [];
+    for (let i = 0; i < baseList.length; i++) {
+      const k = typeof baseList[i] === 'string' ? baseList[i].trim() : '';
+      if (k && Object.prototype.hasOwnProperty.call(DD_ELEMENTS, k)) haveSet[k] = true;
+    }
+    const baseKeys = Object.keys(haveSet);
+    const countReachable = (elSet) => {
+      let dual = 0, triple = 0;
+      for (let i = 0; i < DD_REACTIONS.length; i++) {
+        const rx = DD_REACTIONS[i];
+        const req = Array.isArray(rx.req) ? rx.req : [];
+        if (req.length && req.every(e => elSet[e])) {
+          if (req.length >= 3) triple++;
+          else dual++;
+        }
+      }
+      return { total: dual + triple, dual, triple };
+    };
+    const baseReach = countReachable(haveSet);
+    const allElems = Object.keys(DD_ELEMENTS);
+    const candidates = [];
+
+    for (let i = 0; i < allElems.length; i++) {
+      const ek = allElems[i];
+      if (haveSet[ek]) continue;
+      const nextSet = Object.assign(Object.create(null), haveSet);
+      nextSet[ek] = true;
+      const nextReach = countReachable(nextSet);
+      const gainTotal = nextReach.total - baseReach.total;
+      const gainTriple = nextReach.triple - baseReach.triple;
+      const gainDual = nextReach.dual - baseReach.dual;
+      const meta = DD_ELEMENTS[ek] || {};
+      candidates.push({
+        element: ek,
+        nameZh: meta.name || ek,
+        icon: meta.icon || '',
+        gainTotal,
+        gainTriple,
+        gainDual,
+        score: gainTriple * 3 + gainDual * 2
+      });
+    }
+
+    candidates.sort((a, b) => b.score - a.score || b.gainTriple - a.gainTriple || b.gainTotal - a.gainTotal);
+    const best = candidates[0] || null;
+    const summaryZh = best
+      ? `⚗️ 补位推荐：加入【${best.icon}${best.nameZh}】可新解锁 +${best.gainTotal} 种反应（含 +${best.gainTriple} 种三元素爆发）`
+      : '⚗️ 当前队伍已覆盖全部 8 种元素，可触发全 48 种元素反应';
+    const summaryEn = best
+      ? `⚗️ Element Fill: Add [${best.icon}${best.element}] to unlock +${best.gainTotal} reactions (+${best.gainTriple} Triples)`
+      : '⚗️ All 8 elements covered — all 48 reactions reachable';
+
+    return {
+      currentElements: baseKeys,
+      currentReachable: baseReach.total,
+      bestElement: best,
+      candidates: candidates.slice(0, 4),
+      summaryZh,
+      summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+  function auditReactionMatrixIntegrity() {
+    const issues = [];
+    const seenIds = Object.create(null);
+    let dualCount = 0, tripleCount = 0, roundtripOk = 0;
+    for (let i = 0; i < DD_REACTIONS.length; i++) {
+      const rx = DD_REACTIONS[i];
+      if (!rx || typeof rx.id !== 'string' || !rx.id) { issues.push('missing_rx_id:' + i); continue; }
+      if (seenIds[rx.id]) issues.push('duplicate_rx_id:' + rx.id);
+      seenIds[rx.id] = true;
+      const req = Array.isArray(rx.req) ? rx.req : [];
+      if (req.length === 2) dualCount++;
+      else if (req.length === 3) tripleCount++;
+      else issues.push('invalid_req_len:' + rx.id);
+      for (let j = 0; j < req.length; j++) {
+        if (!Object.prototype.hasOwnProperty.call(DD_ELEMENTS, req[j])) {
+          issues.push('unknown_elem:' + rx.id + ':' + req[j]);
+        }
+      }
+      if (!Number.isFinite(Number(rx.mult)) || Number(rx.mult) <= 1) {
+        issues.push('invalid_mult:' + rx.id);
+      }
+      const resolved = resolveOrderedReaction(req);
+      if (resolved && resolved.id === rx.id) roundtripOk++;
+      else issues.push('roundtrip_mismatch:' + rx.id);
+    }
+    if (DD_REACTIONS.length !== 48 || dualCount !== 24 || tripleCount !== 24) {
+      issues.push('matrix_shape_mismatch:' + DD_REACTIONS.length + ':' + dualCount + ':' + tripleCount);
+    }
+    return {
+      ok: issues.length === 0,
+      total: DD_REACTIONS.length,
+      dualCount,
+      tripleCount,
+      roundtripOk,
+      issues
+    };
+  }
+
+  function computeReactionCounterTable(enemyResists, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const res = (enemyResists && typeof enemyResists === 'object') ? enemyResists : {};
+    const limit = Math.max(1, Math.min(8, (opts && opts.limit != null && Number.isFinite(Number(opts.limit))) ? Math.floor(Number(opts.limit)) : 3));
+    const scored = DD_REACTIONS.map(r => {
+      const req = Array.isArray(r.req) ? r.req : [];
+      let avgRes = 0;
+      for (let i = 0; i < req.length; i++) {
+        const k = req[i];
+        const v = Object.prototype.hasOwnProperty.call(res, k) ? Number(res[k]) : 20;
+        avgRes += Number.isFinite(v) ? Math.max(-50, Math.min(120, v)) : 20;
+      }
+      avgRes = req.length ? (avgRes / req.length) : 20;
+      const mult = Number.isFinite(Number(r.mult)) ? Number(r.mult) : 1.5;
+      const effScore = Math.round((mult * 100) * (1 - avgRes / 160) * (req.length === 3 ? 1.15 : 1.0));
+      return {
+        id: r.id,
+        tier: req.length === 3 ? 'triple' : 'dual',
+        req,
+        mult,
+        avgEnemyRes: Math.round(avgRes),
+        effScore,
+        nameZh: r.zh || r.name || r.id,
+        nameEn: r.en || r.name || r.id
+      };
+    });
+    scored.sort((a, b) => b.effScore - a.effScore);
+    const topDual = scored.filter(x => x.tier === 'dual').slice(0, limit);
+    const topTriple = scored.filter(x => x.tier === 'triple').slice(0, limit);
+    const lead = topTriple[0] || topDual[0];
+    const summaryZh = lead
+      ? `🧪 抗性克制最优解：三重【${lead.nameZh}】(${lead.req.join('→')}) · 双重首选【${topDual[0].nameZh}】`
+      : '🧪 暂无反应克制表';
+    const summaryEn = lead
+      ? `🧪 Best Counter Reactions: Triple [${lead.nameEn}] (${lead.req.join('->')}) · Top Dual [${topDual[0].nameEn}]`
+      : '🧪 No reaction counter table';
+    return {
+      topDual,
+      topTriple,
+      summaryZh,
+      summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+
+  function recommendBestTripleReactionChain(partyElements, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const have = Object.create(null);
+    const list = Array.isArray(partyElements) ? partyElements : [];
+    for (let i = 0; i < list.length; i++) {
+      const k = typeof list[i] === 'string' ? _canonElem(list[i]) : null;
+      if (k && Object.prototype.hasOwnProperty.call(DD_ELEMENTS, k)) have[k] = true;
+    }
+    const triples = DD_REACTIONS.filter(r => r && Array.isArray(r.req) && r.req.length >= 3);
+    const ready = [];
+    const oneAway = [];
+    for (let i = 0; i < triples.length; i++) {
+      const rx = triples[i];
+      const missing = rx.req.filter(e => !have[e]);
+      const mult = Number.isFinite(Number(rx.mult)) ? Number(rx.mult) : 2.5;
+      if (missing.length === 0) ready.push({ rx, missing: [], mult });
+      else if (missing.length === 1) oneAway.push({ rx, missing, mult });
+    }
+    ready.sort((a, b) => b.mult - a.mult);
+    oneAway.sort((a, b) => b.mult - a.mult);
+    const pick = ready[0] || oneAway[0] || (triples[0] ? { rx: triples[0], missing: triples[0].req.slice(), mult: Number(triples[0].mult) || 2.5 } : null);
+    if (!pick) return { ok: false, readyCount: 0, best: null, summaryText: '' };
+    const seq = pick.rx.req.slice();
+    const seqZh = seq.map(e => (DD_ELEMENTS[e] ? ((DD_ELEMENTS[e].icon || "") + (DD_ELEMENTS[e].zh || DD_ELEMENTS[e].label || DD_ELEMENTS[e].name || e)) : e)).join(' → ');
+    const isReadyNow = pick.missing.length === 0;
+    const summaryText = isReadyNow
+      ? (isEn ? `💥 Ready 3-Elem Chain: [${pick.rx.name}] (${seq.join(' -> ')}, ${pick.mult}x)` : `💥 现成三元素爆发：【${pick.rx.name}】(${seqZh}，${pick.mult}×)`)
+      : (isEn ? `⚗️ Add [${pick.missing.join(',')}] to unlock 3-Elem [${pick.rx.name}] (${seq.join(' -> ')})` : `⚗️ 补齐【${pick.missing.join('、')}】即可解锁三元素【${pick.rx.name}】(${seqZh})`);
+    return {
+      ok: true,
+      readyNow: isReadyNow,
+      readyCount: ready.length,
+      best: { id: pick.rx.id, name: pick.rx.name, mult: pick.mult, sequence: seq, missing: pick.missing },
+      summaryText
+    };
+  }
+
   const api = {
     DD_ELEMENTS,
     DD_REACTIONS,
     DD_RX_BY_ORDER_KEY,
     DD_RX_BY_ANCHOR,
     DD_RX_BY_KEY,
-    resolveOrderedReaction
+    resolveOrderedReaction,
+    getAnchorTriggerHints,
+    planPartyReactionCombos,
+    computeCodexMasteryStats,
+    suggestMissingElementForReaction,
+    auditReactionMatrixIntegrity,
+    computeReactionCounterTable,
+    recommendBestTripleReactionChain
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) Object.assign(global, api);

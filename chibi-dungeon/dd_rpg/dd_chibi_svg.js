@@ -72,13 +72,18 @@
     return changed;
   }
 
+  const _hasOwn = Object.prototype.hasOwnProperty;
+  function _own(map, k) { return (typeof k === 'string' && _hasOwn.call(map, k)) ? map[k] : null; }
+
   function resolveHeroSprite(hero) {
-    const id = (hero && (hero.id || hero.heroId)) || 'gpt_dragon';
-    const defPath = id === 'ds_whale' ? '../assets/dd_heroes/4k/ds_whale_v1.webp' : (HERO_ACCENTS[id] ? `../assets/dd_heroes/4k/${id}.webp` : '../assets/dd_heroes/4k/gpt_dragon.webp');
+    const rawId = (hero && (hero.id || hero.heroId));
+    const id = (typeof rawId === 'string' && _own(HERO_ACCENTS, rawId)) ? rawId : 'gpt_dragon';
+    const defPath = id === 'ds_whale' ? '../assets/dd_heroes/4k/ds_whale_v1.webp' : `../assets/dd_heroes/4k/${id}.webp`;
     if (hero && hero.sprite && typeof hero.sprite === 'string') {
-      const p = normalizeAssetPath(hero.sprite);
+      const p = normalizeAssetPath(hero.sprite.trim());
+      if (!/^(\.\.\/)?assets\/|^(data:image\/)/i.test(p)) return defPath;
       const m = p.match(/assets\/dd_heroes\/4k\/([^/?#]+)$/);
-      if (m && global.DDSaveGuard && global.DDSaveGuard.VALID_4K_SPRITES && !global.DDSaveGuard.VALID_4K_SPRITES[m[1]]) return defPath;
+      if (m && global.DDSaveGuard && global.DDSaveGuard.VALID_4K_SPRITES && !_own(global.DDSaveGuard.VALID_4K_SPRITES, m[1])) return defPath;
       return p;
     }
     return defPath;
@@ -90,11 +95,12 @@
 
   function renderHeroSvg(heroOrId) {
     const hero = (heroOrId && typeof heroOrId === 'object') ? heroOrId : { id: heroOrId || 'gpt_dragon' };
-    const id = hero.id || hero.heroId || 'gpt_dragon';
+    const rawId = hero.id || hero.heroId;
+    const id = (typeof rawId === 'string' && _own(HERO_ACCENTS, rawId)) ? rawId : 'gpt_dragon';
     const name = escapeAttr(hero.zh_name || hero.name || id);
     const sprite = escapeAttr(resolveHeroSprite(hero));
-    const acc = HERO_ACCENTS[id] || HERO_ACCENTS.gpt_dragon;
-    const prof = (hero.isDegraded ? { mode: 'gown' } : (HERO_RIG_PROFILES[id] || { mode: 'gown' }));
+    const acc = _own(HERO_ACCENTS, id) || HERO_ACCENTS.gpt_dragon;
+    const prof = (hero.isDegraded ? { mode: 'gown' } : (_own(HERO_RIG_PROFILES, id) || { mode: 'gown' }));
 
     let rigInner = '';
     if (prof.mode === 'biped') {

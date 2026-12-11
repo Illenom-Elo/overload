@@ -10,6 +10,8 @@
   var hasDoc = typeof document !== 'undefined';
   if (hasWindow && window.__DD_RIG_ENGINE_LOADED__) return;
   if (hasWindow) window.__DD_RIG_ENGINE_LOADED__ = true;
+  var _hasOwn = Object.prototype.hasOwnProperty;
+  function _own(map, k) { return (map && typeof k === 'string' && _hasOwn.call(map, k)) ? map[k] : null; }
 
   var RIG_ASSETS = Object.freeze({
     iron_crown:                   '../assets/dd_heroes/rig_parts/dd_fx_iron_crown.webp',
@@ -91,6 +93,13 @@
     pose_mistral_baguette_charge: '../assets/dd_heroes/rig_parts/pose_mistral_baguette_charge.webp',
     pose_sd_seed_charge:          '../assets/dd_heroes/rig_parts/pose_sd_seed_charge.webp',
     pose_ds_whale_charge:         '../assets/dd_heroes/rig_parts/pose_ds_whale_charge.webp',
+    pose_qwen_summon_charge:         '../assets/dd_heroes/rig_parts/pose_qwen_summon_charge.webp',
+    pose_grok_vamp_charge:         '../assets/dd_heroes/rig_parts/pose_grok_vamp_charge.webp',
+    pose_glm_fox_charge:         '../assets/dd_heroes/rig_parts/pose_glm_fox_charge.webp',
+    pose_wenxin_antique_charge:         '../assets/dd_heroes/rig_parts/pose_wenxin_antique_charge.webp',
+    pose_llama_alpaca_charge:         '../assets/dd_heroes/rig_parts/pose_llama_alpaca_charge.webp',
+    pose_mimo_jester_charge:         '../assets/dd_heroes/rig_parts/pose_mimo_jester_charge.webp',
+    pose_longcat_hunter_charge:         '../assets/dd_heroes/rig_parts/pose_longcat_hunter_charge.webp',
     pose_melee_knight_attack:     '../assets/dd_heroes/rig_parts/pose_melee_knight_attack.webp',
     pose_caster_robe_cast:        '../assets/dd_heroes/rig_parts/pose_caster_robe_cast.webp',
     pose_agile_striker_attack:    '../assets/dd_heroes/rig_parts/pose_agile_striker_attack.webp',
@@ -255,8 +264,8 @@
 
   function resolveHeroRig(heroOrId) {
     var id = typeof heroOrId === 'string' ? heroOrId : (heroOrId && (heroOrId.id || heroOrId.templateId || heroOrId.heroId));
-    var entry = (id && HERO_RIG_MAP[id]) || { archetype: 'melee_knight', bespoke: null, weaponStyle: 'blade', keyPoses: HERO_ARCHETYPES.melee_knight.defaultPoses };
-    var arch = HERO_ARCHETYPES[entry.archetype] || HERO_ARCHETYPES.melee_knight;
+    var entry = _own(HERO_RIG_MAP, id) || { archetype: 'melee_knight', bespoke: null, weaponStyle: 'blade', keyPoses: HERO_ARCHETYPES.melee_knight.defaultPoses };
+    var arch = _own(HERO_ARCHETYPES, entry.archetype) || HERO_ARCHETYPES.melee_knight;
     return {
       heroId: id || 'unknown',
       archetypeId: arch.id,
@@ -273,7 +282,7 @@
   function resolveMonsterRig(monsterOrId, explicitRegion) {
     var m = (typeof monsterOrId === 'object' && monsterOrId) ? monsterOrId : null;
     if (!m && typeof monsterOrId === 'string' && global && global.DD_MONSTER_BY_ID) {
-      m = global.DD_MONSTER_BY_ID[monsterOrId] || null;
+      m = _own(global.DD_MONSTER_BY_ID, monsterOrId) || null;
     }
     var id = (m && m.id) || (typeof monsterOrId === 'string' ? monsterOrId : 'unknown');
     var tier = (m && m.tier) || ((/_b\d+$/i.test(id) || /^boss_|_boss\b/i.test(id)) ? 'boss' : (/_e\d+$/i.test(id) ? 'elite' : 'normal'));
@@ -290,8 +299,8 @@
       archId = 'beast_quadruped';
     }
 
-    var arch = MONSTER_ARCHETYPES[archId] || MONSTER_ARCHETYPES.humanoid_foe;
-    var bossProf = (archId === 'boss_colossus' && REGION_BOSS_PROFILES[region]) ? REGION_BOSS_PROFILES[region] : null;
+    var arch = _own(MONSTER_ARCHETYPES, archId) || MONSTER_ARCHETYPES.humanoid_foe;
+    var bossProf = (archId === 'boss_colossus') ? _own(REGION_BOSS_PROFILES, region) : null;
     return {
       monsterId: id,
       region: region || 'unknown',
@@ -388,6 +397,7 @@
   }
 
   var _spotlightWatchdog = null;
+  var _resolveCrownTimer = null;
 
   function getAnimSpeed() {
     if (!hasDoc || typeof getComputedStyle !== 'function') return 1;
@@ -511,7 +521,14 @@
     minimax_conch:    RIG_ASSETS.pose_minimax_conch_charge,
     mistral_baguette: RIG_ASSETS.pose_mistral_baguette_charge,
     sd_seed:          RIG_ASSETS.pose_sd_seed_charge,
-    ds_whale:         RIG_ASSETS.pose_ds_whale_charge
+    ds_whale:         RIG_ASSETS.pose_ds_whale_charge,
+    qwen_summon: RIG_ASSETS.pose_qwen_summon_charge,
+    grok_vamp: RIG_ASSETS.pose_grok_vamp_charge,
+    glm_fox: RIG_ASSETS.pose_glm_fox_charge,
+    wenxin_antique: RIG_ASSETS.pose_wenxin_antique_charge,
+    llama_alpaca: RIG_ASSETS.pose_llama_alpaca_charge,
+    mimo_jester: RIG_ASSETS.pose_mimo_jester_charge,
+    longcat_hunter: RIG_ASSETS.pose_longcat_hunter_charge
   });
 
   function syncWalkOverlays(rootEl) {
@@ -522,7 +539,7 @@
     for (var i = 0; i < puppets.length; i++) {
       var pup = puppets[i];
       var hid = pup.getAttribute('data-hero-id');
-      var pair = hid && VERIFIED_WALK_POSES[hid];
+      var pair = _own(VERIFIED_WALK_POSES, hid);
       var unitEl = pup.closest ? pup.closest('.dd-unit') : null;
       if (!pair || !unitEl) continue;
       unitEl.classList.add('dd-has-walk-pose');
@@ -553,7 +570,7 @@
   function resolveVerifiedHeroId(unitEl) {
     if (!unitEl) return null;
     var hid = (unitEl.getAttribute && (unitEl.getAttribute('data-rig-hero') || unitEl.getAttribute('data-hero-id'))) || '';
-    if (hid && VERIFIED_CHIBI_POSES[hid]) return hid;
+    if (_own(VERIFIED_CHIBI_POSES, hid)) return hid;
     try {
       var img = unitEl.querySelector && unitEl.querySelector('img:not(.dd-rig-keypose-overlay)');
       var src = img ? String(img.getAttribute('src') || img.src || '') : '';
@@ -568,7 +585,7 @@
   function spawnKeyPoseOverlay(unitEl, poseAssetUrl) {
     if (!hasDoc || !unitEl || !poseAssetUrl) return null;
     var hid = resolveVerifiedHeroId(unitEl);
-    if (!hid || (VERIFIED_CHIBI_POSES[hid] !== poseAssetUrl && VERIFIED_HURT_POSES[hid] !== poseAssetUrl && VERIFIED_CHARGE_POSES[hid] !== poseAssetUrl)) {
+    if (!hid || (_own(VERIFIED_CHIBI_POSES, hid) !== poseAssetUrl && _own(VERIFIED_HURT_POSES, hid) !== poseAssetUrl && _own(VERIFIED_CHARGE_POSES, hid) !== poseAssetUrl)) {
       restoreUnitBaseOpacity(unitEl);
       return null;
     }
@@ -624,7 +641,9 @@
     crown.src = isVirtue ? RIG_ASSETS.virtue_halo : RIG_ASSETS.iron_crown;
     unitEl.appendChild(crown);
 
-    setTimeout(function () {
+    if (_resolveCrownTimer) { clearTimeout(_resolveCrownTimer); _resolveCrownTimer = null; }
+    _resolveCrownTimer = setTimeout(function () {
+      _resolveCrownTimer = null;
       try {
         if (crown && crown.remove) crown.remove();
         if (cam && cam.classList) cam.classList.remove('dd-rig-resolve-zoom');
@@ -689,6 +708,7 @@
   }
 
   function activateClashSpotlight(attackerEl, targetEl) {
+    if (!hasDoc) return;
     var cam = document.getElementById('stageCamera');
     var bd = ensureBackdrop();
     if (bd) bd.classList.add('active');
@@ -714,7 +734,7 @@
       if (isHero && rig && rig.keyPoses) {
         var isCast = attackerEl.classList && attackerEl.classList.contains('act-cast-hero');
         var _hidAct = resolveVerifiedHeroId(attackerEl);
-        var _chargePose = _hidAct && VERIFIED_CHARGE_POSES[_hidAct];
+        var _chargePose = _own(VERIFIED_CHARGE_POSES, _hidAct);
         var poseUrl = (isHealAct || isBuffAct || isCast) && _chargePose ? _chargePose
           : (isHealAct ? RIG_ASSETS.pose_hero_cast_heal
           : (isBuffAct ? RIG_ASSETS.pose_hero_rally_buff
@@ -749,7 +769,7 @@
     if (!hasDoc || !unitEl || !unitEl.classList || !unitEl.classList.contains('hero-unit')) return false;
     if (unitEl.classList.contains('dead') || unitEl.classList.contains('corpse')) return false;
     var hid = resolveVerifiedHeroId(unitEl);
-    var hurtAsset = hid && VERIFIED_HURT_POSES[hid];
+    var hurtAsset = _own(VERIFIED_HURT_POSES, hid);
     if (!hurtAsset) return false;
     if (unitEl._ddHurtPoseTimer) { clearTimeout(unitEl._ddHurtPoseTimer); unitEl._ddHurtPoseTimer = null; }
     var ov = spawnKeyPoseOverlay(unitEl, hurtAsset);
@@ -780,7 +800,8 @@
   function triggerHeroSupportPose(unitEl, isBuff) {
     if (!hasDoc || !unitEl) return null;
     var hid = resolveVerifiedHeroId(unitEl);
-    if (hid && VERIFIED_CHARGE_POSES[hid]) return spawnKeyPoseOverlay(unitEl, VERIFIED_CHARGE_POSES[hid]);
+    var _supCharge = _own(VERIFIED_CHARGE_POSES, hid);
+    if (_supCharge) return spawnKeyPoseOverlay(unitEl, _supCharge);
     return spawnKeyPoseOverlay(unitEl, isBuff ? RIG_ASSETS.pose_hero_rally_buff : RIG_ASSETS.pose_hero_cast_heal);
   }
 
@@ -791,6 +812,8 @@
 
   function clearClashSpotlight(forceFull) {
     if (_spotlightWatchdog) { clearTimeout(_spotlightWatchdog); _spotlightWatchdog = null; }
+    if (_resolveCrownTimer) { clearTimeout(_resolveCrownTimer); _resolveCrownTimer = null; }
+    if (!hasDoc) return;
     var cam = document.getElementById('stageCamera');
     var bd = document.getElementById('ddRigSpotlightBackdrop');
     var floor = document.getElementById('stageFloor');
@@ -805,8 +828,9 @@
         for (var i = 0; i < units.length; i++) {
           if (units[i] && units[i].classList) units[i].classList.remove('clash-attacker', 'clash-target');
           var wrapEl = (units[i].querySelector && units[i].querySelector('.unit-sprite-wrap')) || units[i];
+          if (units[i] && units[i]._ddHurtPoseTimer) { clearTimeout(units[i]._ddHurtPoseTimer); units[i]._ddHurtPoseTimer = null; }
           if (wrapEl && wrapEl._ddRigPoseTimer) { clearTimeout(wrapEl._ddRigPoseTimer); wrapEl._ddRigPoseTimer = null; }
-          var ovs = units[i].querySelectorAll ? units[i].querySelectorAll('.dd-rig-keypose-overlay') : [];
+          var ovs = units[i].querySelectorAll ? units[i].querySelectorAll('.dd-rig-keypose-overlay, .dd-rig-resolve-crown') : [];
           for (var j = 0; j < ovs.length; j++) { if (ovs[j] && ovs[j].remove) ovs[j].remove(); }
           restoreUnitBaseOpacity(units[i]);
         }
@@ -847,12 +871,65 @@
         global.DDEvents.on('combat:hit', function (ev) { if (ev && ev.el && ev.el.classList && ev.el.classList.contains('hero-unit')) triggerHeroHurtPose(ev.el, ev.isCrit ? 460 : 360); });
       }
       document.addEventListener('visibilitychange', function () {
-        if (!document.hidden && !_spotlightWatchdog) {
+        if (document.hidden) {
+          clearClashSpotlight(true);
+        } else if (!_spotlightWatchdog) {
           var _bdCheck = document.getElementById('ddRigSpotlightBackdrop');
           if (_bdCheck && _bdCheck.classList && _bdCheck.classList.contains('active')) clearClashSpotlight(true);
         }
       });
+      if (hasWindow && typeof window.addEventListener === 'function') {
+        var _onRigTeardown = function () { clearClashSpotlight(true); };
+        window.addEventListener('beforeunload', _onRigTeardown);
+        window.addEventListener('pagehide', _onRigTeardown);
+      }
     } catch (_) {}
+  }
+
+  function resolvePoseAnimationSpec(poseKey, opts) {
+    var k = String(poseKey || 'idle').toLowerCase();
+    var reduced = !!(opts && opts.reducedMotion);
+    var SPECS = {
+      idle:   { pose: 'idle', durationMs: 0, bouncePx: 0, groundedY: 0 },
+      walk:   { pose: 'walk', durationMs: reduced ? 0 : 420, bouncePx: 0, groundedY: 0 },
+      attack: { pose: 'attack', durationMs: reduced ? 120 : 360, bouncePx: 0, groundedY: 0 },
+      skill:  { pose: 'skill', durationMs: reduced ? 140 : 420, bouncePx: 0, groundedY: 0 },
+      hurt:   { pose: 'hurt', durationMs: reduced ? 120 : 380, bouncePx: 0, groundedY: 0 },
+      guard:  { pose: 'guard', durationMs: reduced ? 100 : 320, bouncePx: 0, groundedY: 0 },
+      dodge:  { pose: 'dodge', durationMs: reduced ? 100 : 280, bouncePx: 0, groundedY: 0 }
+    };
+    return Object.prototype.hasOwnProperty.call(SPECS, k) ? SPECS[k] : SPECS.idle;
+  }
+
+  function auditRigPartCoverage() {
+    var walkCount = Object.keys(VERIFIED_WALK_POSES || {}).length;
+    var hurtCount = Object.keys(VERIFIED_HURT_POSES || {}).length;
+    var chibiCount = Object.keys(VERIFIED_CHIBI_POSES || {}).length;
+    var heroMapCount = Object.keys(HERO_RIG_MAP || {}).length;
+    return {
+      ok: walkCount >= 15 && hurtCount >= 15 && chibiCount >= 15 && heroMapCount >= 15,
+      walkCount: walkCount,
+      hurtCount: hurtCount,
+      chibiCount: chibiCount,
+      heroMapCount: heroMapCount
+    };
+  }
+
+
+  var GROUNDED_POSE_KINDS = { idle: 0, walk: 280, hurt: 260, guard: 340, charge: 380 };
+  function resolveGroundedPoseAnimationSpec(heroId, poseKind, opts) {
+    var hid = (typeof heroId === 'string' && heroId && heroId !== '__proto__' && heroId !== 'constructor') ? heroId : 'gpt_dragon';
+    var kind = (typeof poseKind === 'string' && Object.prototype.hasOwnProperty.call(GROUNDED_POSE_KINDS, poseKind)) ? poseKind : 'idle';
+    var reduced = !!(opts && opts.reducedMotion);
+    var baseDur = GROUNDED_POSE_KINDS[kind];
+    return {
+      heroId: hid,
+      poseKind: kind,
+      groundedY: 0,
+      durationMs: reduced ? Math.min(120, baseDur) : baseDur,
+      assetHint: kind === 'idle' ? null : ('assets/dd_heroes/rig_parts/pose_' + hid + '_' + kind + '.webp'),
+      reducedMotion: reduced
+    };
   }
 
   var api = {
@@ -881,7 +958,10 @@
     triggerDeathsDoorKneel: triggerDeathsDoorKneel,
     triggerHeroSupportPose: triggerHeroSupportPose,
     triggerMobTelegraphCharge: triggerMobTelegraphCharge,
-    triggerBossTelegraphSnap: triggerBossTelegraphSnap
+    triggerBossTelegraphSnap: triggerBossTelegraphSnap,
+    resolvePoseAnimationSpec: resolvePoseAnimationSpec,
+    auditRigPartCoverage: auditRigPartCoverage,
+    resolveGroundedPoseAnimationSpec: resolveGroundedPoseAnimationSpec
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

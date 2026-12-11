@@ -13,19 +13,52 @@
   const DD_EQUIP_BY_REGION = Object.create(null);
   const _REG_ORDER = ['northern_frost','celtic_mists','mediterranean_hades','ancient_cradle','yomi_hyakki','mesoamerica_eclipse','rlyeh_abyss'];
   const DD_BOSS_IMPLICITS = {
-    hat:      { id: 'imp_true_crown',    zh: '真视之冠', icon: '👁️', desc: '【原生基底】攻击无视目标 15 点闪避，技能急速+6%' },
-    weapon_l: { id: 'imp_blood_fang',    zh: '裂甲重锋', icon: '⚔️', desc: '【原生基底】破甲穿透+12%、暴击伤害+15%' },
-    weapon_r: { id: 'imp_shadow_offhand',zh: '残影副刃', icon: '🗡️', desc: '【原生基底】主手未暴击时有 40%+触发率 追加 45% 副手追击' },
-    clothes:  { id: 'imp_heavy_bastion', zh: '重甲稳态', icon: '🛡️', desc: '【原生基底】每 10% 护甲额外提供 +6% 全异常抗性' },
-    pants:    { id: 'imp_stance_greaves',zh: '踏阵护胫', icon: '🦵', desc: '【原生基底】位移或受位移后获得 2 回合 +15% 护甲并减压 4 点' },
-    shoes:    { id: 'imp_swift_stride',  zh: '疾影踏风', icon: '💨', desc: '【原生基底】触发率+8%、技能急速+6%，首回合速度+2' },
-    bracer:   { id: 'imp_warden_band',   zh: '破势护腕', icon: '⚡', desc: '【原生基底】触发率+10%、破甲穿透+8%' },
-    acc_l:    { id: 'imp_arcane_prism',  zh: '超载棱镜', icon: '💎', desc: '【原生基底】暴击伤害+18%、元素反应伤害+15%' },
-    acc_r:    { id: 'imp_void_focus',    zh: '蚀骨触媒', icon: '🧪', desc: '【原生基底】异常效能+22%、治疗效能+10%' },
-    acc_c:    { id: 'imp_soul_charm',    zh: '不屈魂契', icon: '🧿', desc: '【原生基底】死门抗性+8%、对≤40%残血目标处决伤+15%' },
+    northern_frost: {
+      weapon:    { id: 'imp_nf_weapon', region: 'northern_frost', role: 'weapon',    zh: '霜刃碎甲', icon: '❄️', stats: { armorPen: 8, critDmg: 10 },        desc: '【极北基底】破甲穿透+8%、暴击伤害+10%，攻击冻结目标额外+12%伤害' },
+      armor:     { id: 'imp_nf_armor',  region: 'northern_frost', role: 'armor',     zh: '冰甲反震', icon: '🧊', stats: { prot: 8, res_stun: 14 },           desc: '【极北基底】护甲+8%、晕眩抗性+14%，受击时向攻击者施加寒霜减速' },
+      accessory: { id: 'imp_nf_acc',    region: 'northern_frost', role: 'accessory', zh: '极寒凝结', icon: '💎', stats: { reactDmgPct: 12, statusPotency: 8 },desc: '【极北基底】元素反应伤害+12%、异常效能+8%，冰霜反应额外减压3点' },
+    },
+    celtic_mists: {
+      weapon:    { id: 'imp_cm_weapon', region: 'celtic_mists', role: 'weapon',    zh: '迷雾幻步', icon: '🌫️', stats: { dodge: 6, crit: 5 },                desc: '【迷雾基底】闪避+6、暴击+5%，位移或潜行后首击增伤+18%' },
+      armor:     { id: 'imp_cm_armor',  region: 'celtic_mists', role: 'armor',     zh: '德鲁伊生机', icon: '🌿', stats: { healPct: 10, res_blight: 18 },    desc: '【迷雾基底】治疗效能+10%、毒抗+18%，每回合开始回复4%最大生命' },
+      accessory: { id: 'imp_cm_acc',    region: 'celtic_mists', role: 'accessory', zh: '林境迅捷', icon: '🍃', stats: { spd: 2, skillHaste: 8 },            desc: '【迷雾基底】速度+2、技能急速+8%，首回合先手暴击+10%' },
+    },
+    mediterranean_hades: {
+      weapon:    { id: 'imp_mh_weapon', region: 'mediterranean_hades', role: 'weapon',    zh: '冥河断魂', icon: '⚔️', stats: { executeBonus: 12, critDmg: 10 },   desc: '【冥河基底】处决伤害+12%、暴击伤害+10%，对≤40%残血目标无视15闪避' },
+      armor:     { id: 'imp_mh_armor',  region: 'mediterranean_hades', role: 'armor',     zh: '死神誓约', icon: '🛡️', stats: { deathblowResist: 10, prot: 6 },   desc: '【冥河基底】死门抗性+10%、护甲+6%，死门状态下获得+20%减伤与反击' },
+      accessory: { id: 'imp_mh_acc',    region: 'mediterranean_hades', role: 'accessory', zh: '冥火噬魂', icon: '🔥', stats: { procRate: 8, statusPotency: 12 }, desc: '【冥河基底】触发率+8%、异常效能+12%，击杀敌人回复8%生命并减压4点' },
+    },
+    ancient_cradle: {
+      weapon:    { id: 'imp_ac_weapon', region: 'ancient_cradle', role: 'weapon',    zh: '圣碑重击', icon: '🔨', stats: { dmgPct: 8, armorPen: 7 },          desc: '【两河基底】伤害+8%、破甲穿透+7%，攻击高护甲目标额外穿甲' },
+      armor:     { id: 'imp_ac_armor',  region: 'ancient_cradle', role: 'armor',     zh: '黄金壁垒', icon: '🏛️', stats: { maxHp: 14, stressResist: 11 },    desc: '【两河基底】生命+14、抗压+11%，高光照(≥75)时护甲额外+10%' },
+      accessory: { id: 'imp_ac_acc',    region: 'ancient_cradle', role: 'accessory', zh: '日轮赐福', icon: '☀️', stats: { virtueBonus: 9, healPct: 9 },      desc: '【两河基底】美德率+9%、治疗效能+9%，施放辅助/治疗技能恢复火把+4' },
+    },
+    yomi_hyakki: {
+      weapon:    { id: 'imp_yh_weapon', region: 'yomi_hyakki', role: 'weapon',    zh: '雷鬼迅斩', icon: '⚡', stats: { spd: 2, procRate: 10 },             desc: '【黄泉基底】速度+2、触发率+10%，主手未暴击时45%概率追加40%副手追击' },
+      armor:     { id: 'imp_yh_armor',  region: 'yomi_hyakki', role: 'armor',     zh: '妖影连闪', icon: '👹', stats: { dodge: 6, riposteBonus: 10 },       desc: '【黄泉基底】闪避+6、反击伤害+10%，成功闪避后触发迅捷反击' },
+      accessory: { id: 'imp_yh_acc',    region: 'yomi_hyakki', role: 'accessory', zh: '百鬼夜行', icon: '🏮', stats: { crit: 5, skillHaste: 7 },           desc: '【黄泉基底】暴击+5%、技能急速+7%，每次暴击为自身叠加1层速度+1' },
+    },
+    mesoamerica_eclipse: {
+      weapon:    { id: 'imp_me_weapon', region: 'mesoamerica_eclipse', role: 'weapon',    zh: '太阳耀斑', icon: '🌞', stats: { critDmg: 10, reactDmgPct: 10 },  desc: '【日蚀基底】暴击伤害+10%、元素反应伤害+10%，灼烧/感电伤害+15%' },
+      armor:     { id: 'imp_me_armor',  region: 'mesoamerica_eclipse', role: 'armor',     zh: '黑曜血铠', icon: '🩸', stats: { maxHp: 12, lifesteal: 0.07 },    desc: '【日蚀基底】生命+12、吸血+7%，受击流血反伤并小幅回血' },
+      accessory: { id: 'imp_me_acc',    region: 'mesoamerica_eclipse', role: 'accessory', zh: '日蚀血祭', icon: '🌑', stats: { lowLightDmg: 14, executeBonus: 10 }, desc: '【日蚀基底】低光照增伤+14%、处决伤害+10%，低光照下暴击+8%' },
+    },
+    rlyeh_abyss: {
+      weapon:    { id: 'imp_ra_weapon', region: 'rlyeh_abyss', role: 'weapon',    zh: '虚空裂隙', icon: '🌀', stats: { armorPen: 8, reactDmgPct: 9 },      desc: '【深渊基底】破甲穿透+8%、元素反应伤害+9%，攻击附加虚空易伤' },
+      armor:     { id: 'imp_ra_armor',  region: 'rlyeh_abyss', role: 'armor',     zh: '旧日侵蚀', icon: '👁️', stats: { stressResist: 10, statusPotency: 11 }, desc: '【深渊基底】抗压+10%、异常效能+11%，受击时使攻击者命中-8' },
+      accessory: { id: 'imp_ra_acc',    region: 'rlyeh_abyss', role: 'accessory', zh: '星界坍缩', icon: '✨', stats: { critDmg: 10, procRate: 8 },         desc: '【深渊基底】暴击伤害+10%、触发率+8%，三元素反应爆发伤害额外+18%' },
+    },
   };
   const DD_IMPLICIT_BY_ID = Object.create(null);
-  Object.values(DD_BOSS_IMPLICITS).forEach(im => { DD_IMPLICIT_BY_ID[im.id] = im; });
+  Object.values(DD_BOSS_IMPLICITS).forEach(regMap => {
+    Object.values(regMap).forEach(im => { DD_IMPLICIT_BY_ID[im.id] = im; });
+  });
+  function resolveBossImplicit(regionId, slotId) {
+    const regMap = DD_BOSS_IMPLICITS[regionId] || DD_BOSS_IMPLICITS.northern_frost;
+    const role = (slotId === 'weapon_l' || slotId === 'weapon_r') ? 'weapon'
+      : ((slotId === 'acc_l' || slotId === 'acc_r' || slotId === 'acc_c') ? 'accessory' : 'armor');
+    return regMap[role] || null;
+  }
 
   const DD_ABYSSAL_CORRUPTIONS = [
     { id: 'cor_hubris',      zh: '狂妄裂颅', icon: '💀', slots: ['weapon_l', 'acc_l', 'acc_c'], stats: { critDmg: 45, maxHp: -12 }, penalty: { critTakenPct: 25 }, desc: '【深渊腐化】暴击伤害+45%｜代价：生命-12，受暴击伤害+25%' },
@@ -36,10 +69,135 @@
   const DD_CORRUPTION_BY_ID = Object.create(null);
   DD_ABYSSAL_CORRUPTIONS.forEach(c => { DD_CORRUPTION_BY_ID[c.id] = c; });
 
+  const _EQ_STAT_WEIGHTS = {
+    maxHp: 0.6, dmgPct: 1.5, crit: 2.0, acc: 1.2, dodge: 1.8, prot: 1.8, spd: 3.5,
+    reactDmgPct: 1.1, stressResist: 1.0, goldBonus: 0.5, lifesteal: 180,
+    deathblowResist: 1.0, lowLightDmg: 0.8, healPct: 1.2, virtueBonus: 1.0,
+    res_stun: 0.4, res_blight: 0.4, res_bleed: 0.4, res_burn: 0.4, res_debuff: 0.4, res_move: 0.4,
+    critDmg: 1.0, armorPen: 1.3, statusPotency: 0.9, procRate: 1.2, skillHaste: 1.5,
+    executeBonus: 0.9, effectDurBonus: 14, effectStackBonus: 14, riposteBonus: 1.0, bonusVsMarked: 1.0
+  };
+  function scoreEquipStats(st) {
+    if (!st || typeof st !== 'object') return 0;
+    let s = 0;
+    for (const k in st) {
+      if (!Object.prototype.hasOwnProperty.call(st, k)) continue;
+      const v = st[k];
+      if (typeof v === 'number' && Number.isFinite(v)) {
+        if (k === 'stressTakenPct') s -= v * 0.6;
+        else s += v * (_EQ_STAT_WEIGHTS[k] || 1.0);
+      } else if (k === 'armorPierce' && v) {
+        s += 16;
+      }
+    }
+    return Math.round(s * 10) / 10;
+  }
+  function _scalePositiveStats(st, factor) {
+    if (!st || !Number.isFinite(factor) || factor <= 0) return;
+    for (const k of Object.keys(st)) {
+      const v = st[k];
+      if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0) continue;
+      if (k === 'effectDurBonus' || k === 'effectStackBonus' || k === 'stressTakenPct') continue;
+      if (k === 'lifesteal') st[k] = Number(Math.max(0.02, v * factor).toFixed(2));
+      else st[k] = Math.max(1, Math.round(v * factor));
+    }
+  }
+  // C9-EQ: Compress 21 regional sets into 125-155 budget band (<= 1.25x horizontal spread)
+  DD_SETS.forEach(s => {
+    if (!s || s.isClassSet) return;
+    const totalSc = scoreEquipStats(s.b2) + scoreEquipStats(s.b4) + scoreEquipStats(s.b6);
+    if (totalSc > 0) {
+      const target = Math.max(128, Math.min(152, totalSc));
+      if (totalSc < 126 || totalSc > 154) {
+        const f = target / totalSc;
+        _scalePositiveStats(s.b2, f);
+        _scalePositiveStats(s.b4, f);
+        _scalePositiveStats(s.b6, f);
+      }
+    }
+  });
+
+  function getEquipRollBounds(rarity) {
+    if (rarity === 'mythic') return [0.88, 1.18];
+    if (rarity === 'legendary') return [0.85, 1.12];
+    return [0.90, 1.10];
+  }
+
+  function rollDynamicEquipInstance(item, rng) {
+    if (!item || typeof item !== 'object') return item;
+    if (item.rarity !== 'legendary' && item.rarity !== 'mythic') return item;
+    const r = typeof rng === 'function' ? rng : Math.random;
+    const baseTpl = item._templateStats || item.stats || {};
+    const [minM, maxM] = getEquipRollBounds(item.rarity);
+    let inst;
+    try { inst = JSON.parse(JSON.stringify(item)); } catch (_) { return item; }
+    const safeU = () => { const x = Number(r()); return Number.isFinite(x) ? Math.max(0, Math.min(0.999999, x)) : 0.5; };
+    inst.baseId = item.baseId || item.id;
+    inst.isInstance = true;
+    inst.id = 'inst_' + inst.baseId + '_' + Date.now().toString(36) + '_' + Math.floor(safeU() * 99999).toString(36);
+    inst._templateStats = Object.assign({}, baseTpl);
+    inst.rollMultRange = [minM, maxM];
+    const rolled = {};
+    for (const k of Object.keys(baseTpl)) {
+      const v = baseTpl[k];
+      if (typeof v === 'number' && Number.isFinite(v) && v > 0 && k !== 'stressTakenPct') {
+        const m = minM + safeU() * (maxM - minM);
+        rolled[k] = k === 'lifesteal' ? Number(Math.max(0.01, v * m).toFixed(2)) : Math.max(1, Math.round(v * m));
+      } else {
+        rolled[k] = v;
+      }
+    }
+    inst.stats = rolled;
+    const q = computeEquipRollQuality(inst);
+    inst.rollQualityPct = q.overallPct;
+    inst.icon = item.icon || resolveChibiEquipIcon(inst);
+    DD_EQUIP_BY_ID[inst.id] = inst;
+    return inst;
+  }
+
+  function computeEquipRollQuality(it) {
+    if (!it || !it.stats || typeof it.stats !== 'object') {
+      return { overallPct: 100, tier: 'gold', stats: {} };
+    }
+    const baseTpl = it._templateStats || (it.baseId && Object.prototype.hasOwnProperty.call(DD_EQUIP_BY_ID, it.baseId) && DD_EQUIP_BY_ID[it.baseId]._templateStats) || it.stats;
+    const [minM, maxM] = Array.isArray(it.rollMultRange) && it.rollMultRange.length === 2 ? it.rollMultRange : getEquipRollBounds(it.rarity);
+    const perStat = {};
+    let sumPct = 0, cnt = 0, corruptCnt = 0;
+    for (const k of Object.keys(it.stats)) {
+      const val = it.stats[k];
+      if (typeof val === 'number' && !Number.isFinite(val)) { corruptCnt++; continue; }
+      if (typeof val !== 'number' || val <= 0 || k === 'stressTakenPct') continue;
+      const baseV = (typeof baseTpl[k] === 'number' && Number.isFinite(baseTpl[k]) && baseTpl[k] > 0) ? baseTpl[k] : val;
+      const minV = k === 'lifesteal' ? Number((baseV * minM).toFixed(2)) : Math.max(1, Math.round(baseV * minM));
+      const maxV = k === 'lifesteal' ? Number((baseV * maxM).toFixed(2)) : Math.max(1, Math.round(baseV * maxM));
+      const pct = maxV > 0 ? Math.max(1, Math.min(100, Math.round((val / maxV) * 100))) : 100;
+      perStat[k] = { val, min: minV, max: maxV, pct };
+      sumPct += pct;
+      cnt++;
+    }
+    const overallPct = cnt > 0 ? Math.max(1, Math.min(100, Math.round(sumPct / cnt))) : (corruptCnt > 0 ? 0 : 100);
+    const tier = overallPct >= 95 ? 'gold' : (overallPct >= 80 ? 'purple' : 'muted');
+    return { overallPct, tier, stats: perStat };
+  }
+
+  function formatStatWithRollPct(k, val, it, labelText) {
+    const q = computeEquipRollQuality(it);
+    const info = q.stats && q.stats[k];
+    const pctStr = info ? ` (${info.pct}%)` : '';
+    const vStr = k === 'lifesteal' ? `${Math.round(val * 100)}%` : `${val > 0 ? '+' : ''}${val}${/Pct|crit|prot|res_|Bonus|Pen|Haste|Potency|Rate|Resist/i.test(k) ? '%' : ''}`;
+    return `${labelText || k} ${vStr}${pctStr}`;
+  }
+
+  function renderEquipRollBadgeHtml(it) {
+    const q = computeEquipRollQuality(it);
+    const color = q.tier === 'gold' ? '#f5c542' : (q.tier === 'purple' ? '#c084fc' : '#94a3b8');
+    return `<span class="eq-roll-badge eq-roll-${q.tier}" data-roll-pct="${q.overallPct}" style="font-size:10px;font-weight:700;padding:1px 5px;border-radius:6px;border:1px solid ${color};color:${color};white-space:nowrap;">品质 ${q.overallPct}%</span>`;
+  }
+
   DD_EQUIPMENT.forEach(it => {
     if (it.stats && !it._rawStats) it._rawStats = Object.assign({}, it.stats);
     const _rIdx = Math.max(0, _REG_ORDER.indexOf(it.region || it.regionId));
-    const _rMul = 1 + _rIdx * 0.08;
+    const _rMul = 1 + _rIdx * 0.03;
     if (_rIdx > 0 && it.stats && !it._regScaled) {
       for (const [sk, sv] of Object.entries(it.stats)) {
         if (typeof sv === 'number' && sv > 0 && sk !== 'stressTakenPct') {
@@ -49,7 +207,7 @@
       it._regScaled = true;
     }
     if ((it.rarity === 'mythic' || it.rarity === 'legendary') && !it.isCrafted && !it.implicitId) {
-      const imp = DD_BOSS_IMPLICITS[it.slot];
+      const imp = resolveBossImplicit(it.region || it.regionId, it.slot);
       if (imp) {
         it.implicitId = imp.id;
         it.implicitZh = `${imp.icon} ${imp.zh}`;
@@ -69,6 +227,15 @@
       }
       it._secEnriched = true;
     }
+    // C9-EQ Dual-Route Gear Pyramid normalization: Legendary 58-60, Mythic 70-72 (compensated by ~20 regional Boss implicit)
+    if (it.stats && !it.isCrafted && (it.rarity === 'legendary' || it.rarity === 'mythic')) {
+      const curSc = scoreEquipStats(it.stats);
+      const tgtSc = it.rarity === 'mythic' ? 71 : 59;
+      if (curSc > 0 && (curSc < tgtSc - 3 || curSc > tgtSc + 3)) {
+        _scalePositiveStats(it.stats, tgtSc / curSc);
+      }
+    }
+    if (it.stats && !it._templateStats) it._templateStats = Object.assign({}, it.stats);
     DD_EQUIP_BY_ID[it.id] = it;
     if (!DD_EQUIP_BY_REGION[it.region]) DD_EQUIP_BY_REGION[it.region] = [];
     DD_EQUIP_BY_REGION[it.region].push(it);
@@ -95,9 +262,9 @@
     for (const k in equipMap) {
       const eqId = equipMap[k];
       if (!eqId) continue;
-      const it = DD_EQUIP_BY_ID[eqId];
+      const it = (typeof eqId === 'string' && Object.prototype.hasOwnProperty.call(DD_EQUIP_BY_ID, eqId)) ? DD_EQUIP_BY_ID[eqId] : null;
       if (!it) {
-        if (DD_SLOT_BY_ID[k] && /^(crafted_|clsrelic_)/.test(String(eqId)) && !out[k]) out[k] = eqId;
+        if (DD_SLOT_BY_ID[k] && /^(crafted_|clsrelic_|inst_)/.test(String(eqId)) && !out[k]) out[k] = eqId;
         continue;
       }
       if (DD_SLOT_BY_ID[k] && canEquipInSlot(it, k) && !out[k]) {
@@ -110,6 +277,9 @@
     }
     return out;
   }
+
+  const _eqHasOwn = Object.prototype.hasOwnProperty;
+  function _eqOwn(map, k) { return (map && typeof k === 'string' && _eqHasOwn.call(map, k)) ? map[k] : null; }
 
   function computeEquipmentBonuses(equipMap, enhanceMap) {
     const total = {
@@ -125,51 +295,51 @@
     const enh = enhanceMap || (typeof window !== 'undefined' && window.__DD_ENHANCE_MAP__) || {};
     const setCounts = Object.create(null);
     const addStats = (st, mult) => {
-      if (!st) return;
-      const m = mult || 1;
+      if (!st || typeof st !== 'object') return;
+      const m = (Number.isFinite(mult) && mult > 0) ? mult : 1;
       for (const k in st) {
+        if (!Object.prototype.hasOwnProperty.call(st, k)) continue;
         if (k === 'onHitElem') { if (total.onHitElems.indexOf(st[k]) === -1) total.onHitElems.push(st[k]); }
         else if (k === 'armorPierce') { if (st[k]) total.armorPierce = true; }
-        else if (typeof st[k] === 'number') {
+        else if (typeof st[k] === 'number' && Number.isFinite(st[k]) && _eqHasOwn.call(total, k) && typeof total[k] === 'number') {
           const val = (m === 1 || st[k] < 0 || k === 'stressTakenPct') ? st[k] : (k === 'lifesteal' ? Number((st[k] * m).toFixed(2)) : Math.round(st[k] * m));
-          total[k] = (total[k] || 0) + val;
+          total[k] = total[k] + val;
         }
       }
     };
     for (const slotKey in equipMap) {
+      if (!Object.prototype.hasOwnProperty.call(equipMap, slotKey)) continue;
       const idOrObj = equipMap[slotKey];
-      const it = typeof idOrObj === 'string' ? DD_EQUIP_BY_ID[idOrObj] : idOrObj;
-      if (!it) continue;
-      const lv = it.isCrafted ? Math.max(0, Math.min(5, Number(it.enhanceLv != null ? it.enhanceLv : (enh[it.id] || 0)))) : 0;
-      const enhMult = 1 + lv * 0.07;
+      const it = typeof idOrObj === 'string' ? _eqOwn(DD_EQUIP_BY_ID, idOrObj) : idOrObj;
+      if (!it || typeof it !== 'object') continue;
+      const rawLv = Number(it.enhanceLv != null ? it.enhanceLv : (enh[it.id] || 0));
+      const lv = it.isCrafted ? Math.max(0, Math.min(5, Number.isFinite(rawLv) ? Math.floor(rawLv) : 0)) : 0;
+      const enhMult = 1 + lv * 0.05;
       addStats(it.stats, enhMult);
       // +3 / +5 Enhance Milestone Perks (crafted gear depth)
       if (it.isCrafted && lv >= 3) {
         const m3 = getEnhanceMilestoneBonus(slotKey, 3);
-        addStats(m3, 1);
+        addStats(m3, 0.5);
       }
       if (it.isCrafted && lv >= 5) {
         const m5 = getEnhanceMilestoneBonus(slotKey, 5);
-        addStats(m5, 1);
+        addStats(m5, 0.5);
       }
-      // Build-Defining Mechanical Trait aggregation
-      if (it.traitId && total.traits.indexOf(it.traitId) === -1) {
+      // Build-Defining Mechanical Trait aggregation (validated own-property)
+      const _trDef = _eqOwn(DD_TRAIT_BY_ID, it.traitId);
+      if (_trDef && total.traits.indexOf(it.traitId) === -1) {
         total.traits.push(it.traitId);
       }
-      // Boss/Mythic/Legendary Drop Native Implicit Mechanism
-      if (it.implicitId && total.implicits.indexOf(it.implicitId) === -1) {
+      // Boss/Mythic/Legendary Drop Native Regional Implicit Mechanism (validated & non-stacking per unique implicitId)
+      const _impDef = _eqOwn(DD_IMPLICIT_BY_ID, it.implicitId);
+      if (_impDef && total.implicits.indexOf(it.implicitId) === -1) {
         total.implicits.push(it.implicitId);
-        if (it.implicitId === 'imp_true_crown')   total.skillHaste += 6;
-        if (it.implicitId === 'imp_blood_fang')   { total.armorPen += 12; total.critDmg += 15; }
-        if (it.implicitId === 'imp_swift_stride') { total.procRate += 8; total.skillHaste += 6; }
-        if (it.implicitId === 'imp_warden_band')  { total.procRate += 10; total.armorPen += 8; }
-        if (it.implicitId === 'imp_arcane_prism') { total.critDmg += 18; total.reactDmgPct += 15; }
-        if (it.implicitId === 'imp_void_focus')   { total.statusPotency += 22; total.healPct += 10; }
-        if (it.implicitId === 'imp_soul_charm')   { total.deathblowResist += 8; total.executeBonus += 15; }
+        if (_impDef.stats) addStats(_impDef.stats, 1);
       }
       // Abyssal Double-Edged Corruption Affix
-      if (it.corruptionId && DD_CORRUPTION_BY_ID[it.corruptionId]) {
-        const cor = DD_CORRUPTION_BY_ID[it.corruptionId];
+      const _corDef = _eqOwn(DD_CORRUPTION_BY_ID, it.corruptionId);
+      if (_corDef) {
+        const cor = _corDef;
         if (total.corruptions.indexOf(cor.id) === -1) total.corruptions.push(cor.id);
         addStats(cor.stats, 1);
         if (cor.penalty) {
@@ -201,7 +371,7 @@
     }
     for (const sid in setCounts) {
       const cnt = setCounts[sid];
-      const s = DD_SET_BY_ID[sid];
+      const s = _eqOwn(DD_SET_BY_ID, sid);
       if (!s) continue;
       const tiers = [];
       if (cnt >= 2 && s.b2) { addStats(s.b2); tiers.push(2); }
@@ -234,12 +404,18 @@
 
   function rollLootDrop(regionId, enemyTier, bossId, rng) {
     const r = rng || Math.random;
-    const pool = (DD_EQUIP_BY_REGION[regionId] || []).filter(it => it.dropSource === enemyTier);
+    const regList = _eqOwn(DD_EQUIP_BY_REGION, regionId);
+    const pool = (Array.isArray(regList) ? regList : []).filter(it => it.dropSource === enemyTier);
+    let picked = null;
     if (enemyTier === 'boss' && bossId) {
       const exact = pool.filter(it => it.bossId === bossId);
-      if (exact.length) return exact[Math.floor(r() * exact.length)];
+      if (exact.length) picked = exact[Math.floor(r() * exact.length)];
     }
-    return pool.length ? pool[Math.floor(r() * pool.length)] : null;
+    if (!picked) picked = pool.length ? pool[Math.floor(r() * pool.length)] : null;
+    if (picked && (picked.rarity === 'legendary' || picked.rarity === 'mythic')) {
+      return rollDynamicEquipInstance(picked, r);
+    }
+    return picked;
   }
 
 
@@ -259,13 +435,29 @@
             it.traitId = pool[h % pool.length];
           }
         }
-        const tObj = it.traitId ? DD_TRAIT_BY_ID[it.traitId] : null;
+        const tObj = _eqOwn(DD_TRAIT_BY_ID, it.traitId);
         if (tObj) {
           it.traitZh = tObj.icon ? `${tObj.icon} ${tObj.zh}` : tObj.zh;
           it.traitDesc = tObj.desc;
         }
         const _ci = resolveChibiEquipIcon(it);
         if (_ci) it.icon = _ci;
+      } else if (it.isInstance) {
+        const baseRef = _eqOwn(DD_EQUIP_BY_ID, it.baseId);
+        if (!it._templateStats && baseRef && baseRef._templateStats) {
+          it._templateStats = Object.assign({}, baseRef._templateStats);
+        }
+        if (!it.implicitId && (it.rarity === 'mythic' || it.rarity === 'legendary')) {
+          const imp = resolveBossImplicit(it.region || it.regionId, it.slot);
+          if (imp) { it.implicitId = imp.id; it.implicitZh = `${imp.icon} ${imp.zh}`; it.implicitDesc = imp.desc; }
+        }
+        if (typeof it.rollQualityPct !== 'number' || !Number.isFinite(it.rollQualityPct)) {
+          it.rollQualityPct = computeEquipRollQuality(it).overallPct;
+        }
+        if (!it.icon) {
+          const _ci = resolveChibiEquipIcon(it);
+          if (_ci) it.icon = _ci;
+        }
       }
       DD_EQUIP_BY_ID[it.id] = it;
     });
@@ -344,7 +536,7 @@
     // Guarantee 10/10 full-set coverage when a specific setId is requested
     const regSets = DD_SETS.filter(s => s.region === regionId);
     const fallbackSet = regSets.length ? regSets[Math.floor(rng() * regSets.length)] : DD_SETS[0];
-    const targetSet = (opts.setId && DD_SET_BY_ID[opts.setId]) ? DD_SET_BY_ID[opts.setId] : fallbackSet;
+    const targetSet = (typeof opts.setId === 'string' && Object.prototype.hasOwnProperty.call(DD_SET_BY_ID, opts.setId) && DD_SET_BY_ID[opts.setId]) ? DD_SET_BY_ID[opts.setId] : fallbackSet;
     const tpl = targetSet ? Object.assign({}, baseTpl, { setId: targetSet.id, setZh: targetSet.zh, elem: targetSet.elem || baseTpl.elem }) : baseTpl;
     const rarityRoll = rng() + (bsLv - 1) * 0.14;
     let rarity = 'rare', rarityZh = '精良', mul = 1.0;
@@ -391,9 +583,12 @@
       if (typeof v === 'number') {
         stats[k] = k === 'lifesteal'
           ? Number((v * mul).toFixed(2))
-          : Math.max(1, Math.round(v * mul * _craftRMul * (1 + (bsLv - 1) * 0.05)));
+          : Math.max(1, Math.round(v * mul * _craftRMul * (1 + (bsLv - 1) * 0.04)));
       }
     });
+    const _craftSc = scoreEquipStats(stats);
+    const _craftTarget = 42 + (bsLv - 1) * 1.2;
+    if (_craftSc > 0) _scalePositiveStats(stats, _craftTarget / _craftSc);
     const uid = `crafted_${regionId}_${slotId}_${Date.now().toString(36)}_${Math.floor(rng() * 9999)}`;
     const trPool = REGION_TRAIT_POOLS[regionId] || ['first_strike', 'crit_siphon', 'vanguard_wall', 'dot_catalyst'];
     const rolledTraitId = trPool[Math.floor(rng() * trPool.length)];
@@ -430,9 +625,10 @@
 
   // ===== SET INFUSION (BOSS DROPS) & ABYSSAL CORRUPTION (DOUBLE-EDGED RISK-REWARD) =====
   function cloneEquipInstance(item) {
-    if (!item) return null;
+    if (!item || typeof item !== 'object') return null;
     if (item.isCrafted || item.isInstance) return item;
-    const clone = JSON.parse(JSON.stringify(item));
+    let clone;
+    try { clone = JSON.parse(JSON.stringify(item)); } catch (_) { return null; }
     clone.baseId = item.baseId || item.id;
     clone.isInstance = true;
     clone.id = 'inst_' + clone.baseId + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
@@ -442,27 +638,33 @@
   }
 
   function infuseSetOnDrop(item, setId) {
-    if (!item || item.isCrafted || item.isClassRelic) return { error: '仅限地牢掉落装备进行套装注灵' };
-    const s = DD_SET_BY_ID[setId];
+    if (!item || typeof item !== 'object' || item.isCrafted || item.isClassRelic) return { error: '仅限地牢掉落装备进行套装注灵' };
+    const s = (typeof setId === 'string' && Object.prototype.hasOwnProperty.call(DD_SET_BY_ID, setId)) ? DD_SET_BY_ID[setId] : null;
     if (!s || s.isClassSet) return { error: '无效的区域套装' };
     if (item.infusedSetId === s.id) return { error: '该装备已注入【' + s.zh + '】套装灵魂，无需重复注灵' };
     const target = cloneEquipInstance(item);
+    if (!target) return { error: '装备实例克隆失败' };
     target.infusedSetId = s.id;
     target.infusedSetZh = s.zh;
     return { set: s, item: target, id: s.id, zh: s.zh };
   }
 
   function corruptEquipment(item, opts) {
-    if (!item) return { error: '无效装备' };
+    if (!item || typeof item !== 'object') return { error: '无效装备' };
     if (item.corruptionId) return { error: '该装备已完成深渊腐化，不可重复腐化' };
     opts = opts || {};
-    const rng = opts.rng || Math.random;
+    const rng = typeof opts.rng === 'function' ? opts.rng : Math.random;
     const pool = DD_ABYSSAL_CORRUPTIONS.filter(c => c.slots.includes(item.slot));
     if (!pool.length) return { error: '该部位不支持深渊腐化（仅限帽子/武器/饰品）' };
-    const pick = (opts.corruptionId && DD_CORRUPTION_BY_ID[opts.corruptionId] && DD_CORRUPTION_BY_ID[opts.corruptionId].slots.includes(item.slot))
-      ? DD_CORRUPTION_BY_ID[opts.corruptionId]
-      : pool[Math.floor(rng() * pool.length)];
+    const customCor = (typeof opts.corruptionId === 'string' && Object.prototype.hasOwnProperty.call(DD_CORRUPTION_BY_ID, opts.corruptionId))
+      ? DD_CORRUPTION_BY_ID[opts.corruptionId] : null;
+    const rawR = Number(rng());
+    const safeR = Number.isFinite(rawR) ? Math.max(0, Math.min(0.999999, rawR)) : 0;
+    const pick = (customCor && Array.isArray(customCor.slots) && customCor.slots.includes(item.slot))
+      ? customCor
+      : pool[Math.floor(safeR * pool.length)];
     const target = cloneEquipInstance(item);
+    if (!target) return { error: '装备实例克隆失败' };
     target.corruptionId = pick.id;
     target.corruptionZh = `${pick.icon} ${pick.zh}`;
     target.corruptionDesc = pick.desc;
@@ -807,6 +1009,17 @@
     }
   ];
 
+  // C9-EQ: Compress 15 class relics into 130-155 band (<= 1.20x horizontal spread, lifting support relics)
+  DD_CLASS_RELIC_SETS.forEach(cs => {
+    const sc = scoreEquipStats(cs.amuletStats) + scoreEquipStats(cs.sigStats) + scoreEquipStats(cs.b2);
+    if (sc > 0 && (sc < 132 || sc > 153)) {
+      const tgt = Math.max(134, Math.min(151, sc));
+      const f = tgt / sc;
+      _scalePositiveStats(cs.amuletStats, f);
+      _scalePositiveStats(cs.sigStats, f);
+      _scalePositiveStats(cs.b2, f);
+    }
+  });
   const DD_CLASS_RELIC_BY_HERO = Object.create(null);
   DD_CLASS_RELIC_SETS.forEach(cs => {
     DD_CLASS_RELIC_BY_HERO[cs.heroId] = cs;
@@ -892,8 +1105,8 @@
   }
 
   function getEquipDurabilityRatio(it) {
-    if (!it || typeof it.durability !== 'number') return 1;
-    const maxD = (typeof it.maxDurability === 'number' && it.maxDurability > 0) ? it.maxDurability : 100;
+    if (!it || typeof it.durability !== 'number' || !Number.isFinite(it.durability)) return 1;
+    const maxD = (typeof it.maxDurability === 'number' && Number.isFinite(it.maxDurability) && it.maxDurability > 0) ? it.maxDurability : 100;
     return Math.max(0, Math.min(1, it.durability / maxD));
   }
   function isLowDurability(it) {
@@ -905,8 +1118,10 @@
     return `<span class="eq-dur-warn" data-low-dur="1" title="耐久不足10%（当前 ${pct}%，请修理）">⚠️</span>`;
   }
   function repairEquipment(it) {
-    if (!it) return null;
-    it.durability = (typeof it.maxDurability === 'number' && it.maxDurability > 0) ? it.maxDurability : 100;
+    if (!it || typeof it !== 'object') return null;
+    const maxD = (typeof it.maxDurability === 'number' && Number.isFinite(it.maxDurability) && it.maxDurability > 0) ? Math.round(it.maxDurability) : 100;
+    it.maxDurability = maxD;
+    it.durability = maxD;
     return it;
   }
   function renderChunkedVaultGrid(gridEl, sig, items, renderCard, emptyHtml, onWear, onSalvage, chunkSize) {
@@ -951,19 +1166,299 @@
     gridEl._vaultChunkState = { items, rendered: initEnd, step, renderCard };
   }
 
+  function formatItemRollQualityBadge(item, opts) {
+    if (!item || typeof item !== 'object') return null;
+    const isEn = !!(opts && opts.forceEn);
+    const rawPct = Number(item.rollPct != null ? item.rollPct : (item.rollQuality != null ? item.rollQuality : computeEquipRollQuality(item)));
+    const pct = Number.isFinite(rawPct) ? Math.max(0, Math.min(100, Math.round(rawPct))) : 50;
+    let grade = 'B', color = '#94a3b8', labelZh = 'B 待重铸', labelEn = 'B Reforge';
+    if (pct >= 95) { grade = 'SSS'; color = '#f59e0b'; labelZh = 'SSS 极品'; labelEn = 'SSS God-Roll'; }
+    else if (pct >= 85) { grade = 'SS'; color = '#c084fc'; labelZh = 'SS 珍品'; labelEn = 'SS High-Roll'; }
+    else if (pct >= 70) { grade = 'S'; color = '#38bdf8'; labelZh = 'S 优良'; labelEn = 'S Great'; }
+    else if (pct >= 50) { grade = 'A'; color = '#4ade80'; labelZh = 'A 合格'; labelEn = 'A Solid'; }
+    return {
+      grade,
+      rollPct: pct,
+      color,
+      labelZh: `${labelZh} (${pct}%)`,
+      labelEn: `${labelEn} (${pct}%)`,
+      text: isEn ? `${labelEn} (${pct}%)` : `${labelZh} (${pct}%)`
+    };
+  }
+
+  function summarizeEquipPowerProfile(hero, opts) {
+    if (!hero || typeof hero !== 'object') return null;
+    const isEn = !!(opts && opts.forceEn);
+    const eq = hero.equip || hero.equipment || {};
+    const slotIds = Object.keys(eq).length ? Object.keys(eq) : ['weapon', 'armor', 'trinket1', 'trinket2'];
+    let equippedCount = 0, rollSum = 0, implicitCount = 0, totalScore = 0;
+    const setCounts = Object.create(null);
+    let weakestSlot = null;
+    let weakestScore = Infinity;
+
+    for (let i = 0; i < slotIds.length; i++) {
+      const sl = slotIds[i];
+      if (!Object.prototype.hasOwnProperty.call(eq, sl)) continue;
+      const it = eq[sl];
+      if (!it || typeof it !== 'object') {
+        if (weakestSlot === null || 0 < weakestScore) { weakestSlot = sl; weakestScore = 0; }
+        continue;
+      }
+      equippedCount++;
+      const badge = formatItemRollQualityBadge(it, { forceEn: isEn });
+      rollSum += badge ? badge.rollPct : 50;
+      const sc = scoreEquipStats(it.stats || it);
+      totalScore += sc;
+      if (sc < weakestScore) { weakestScore = sc; weakestSlot = sl; }
+      if (it.bossImplicit) implicitCount++;
+      if (typeof it.setId === 'string' && it.setId && Object.prototype.hasOwnProperty.call(DD_SET_BY_ID, it.setId)) {
+        setCounts[it.setId] = (setCounts[it.setId] || 0) + 1;
+      }
+    }
+    const avgRollPct = equippedCount > 0 ? Math.round(rollSum / equippedCount) : 0;
+    const activeSets = Object.keys(setCounts).filter(k => setCounts[k] >= 2).map(k => ({ setId: k, count: setCounts[k], name: DD_SET_BY_ID[k].zh || k }));
+    const summaryZh = `⚔️ 装等评分 ${Math.round(totalScore)} · 均质 ${avgRollPct}% · 套装 ${activeSets.length} · 基底 ${implicitCount}` + (weakestSlot ? ` · 短板槽：${weakestSlot}` : '');
+    const summaryEn = `⚔️ Gear Score ${Math.round(totalScore)} · Avg Roll ${avgRollPct}% · Sets ${activeSets.length} · Implicits ${implicitCount}` + (weakestSlot ? ` · Weakest: ${weakestSlot}` : '');
+    return {
+      equippedCount,
+      totalScore: Math.round(totalScore),
+      avgRollPct,
+      implicitCount,
+      activeSets,
+      weakestSlot,
+      summaryZh,
+      summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+  function computeVaultSalvagePlan(vaultItems, equippedIds, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const keepRollMin = Math.max(50, Math.min(95, Number((opts && opts.keepRollMin) || 75)));
+    const eqSet = Object.create(null);
+    if (Array.isArray(equippedIds)) {
+      for (let i = 0; i < equippedIds.length; i++) {
+        if (equippedIds[i]) eqSet[String(equippedIds[i])] = true;
+      }
+    }
+    const items = Array.isArray(vaultItems) ? vaultItems : [];
+    const salvage = [];
+    const keep = [];
+    let estGold = 0;
+    let estOre = 0;
+    const GOLD_BY_RARITY = { common: 45, uncommon: 75, rare: 120, epic: 190, legendary: 320, mythic: 500 };
+    const ORE_BY_RARITY = { common: 2, uncommon: 3, rare: 5, epic: 8, legendary: 14, mythic: 22 };
+
+    for (let i = 0; i < items.length; i++) {
+      const raw = items[i];
+      const it = (typeof raw === 'string') ? (Object.prototype.hasOwnProperty.call(DD_EQUIP_BY_ID, raw) ? DD_EQUIP_BY_ID[raw] : null) : raw;
+      if (!it || typeof it !== 'object') continue;
+      const id = String(it.uid || it.id || ('item_' + i));
+      const rarity = String(it.rarity || 'common').toLowerCase();
+      const rollPct = Number.isFinite(Number(it.rollQualityPct)) ? Number(it.rollQualityPct) : 50;
+
+      let protectReason = null;
+      if (eqSet[id] || (it.id && eqSet[String(it.id)])) protectReason = 'equipped';
+      else if (rarity === 'mythic' || rarity === 'legendary') protectReason = 'high_rarity';
+      else if (it.bossImplicit || it.implicitId) protectReason = 'boss_implicit';
+      else if (typeof it.setId === 'string' && it.setId) protectReason = 'set_piece';
+      else if (rollPct >= keepRollMin) protectReason = 'high_roll';
+
+      if (protectReason) {
+        keep.push({ id, name: String(it.zh || it.name || id), rarity, rollPct, reason: protectReason });
+      } else {
+        const g = Object.prototype.hasOwnProperty.call(GOLD_BY_RARITY, rarity) ? GOLD_BY_RARITY[rarity] : 45;
+        const o = Object.prototype.hasOwnProperty.call(ORE_BY_RARITY, rarity) ? ORE_BY_RARITY[rarity] : 2;
+        estGold += g;
+        estOre += o;
+        salvage.push({ id, name: String(it.zh || it.name || id), rarity, rollPct, estGold: g, estOre: o });
+      }
+    }
+
+    const summaryZh = salvage.length
+      ? `♻️ 仓库拆解建议：可安全拆解 ${salvage.length} 件冗余装备（预计回收 ${estGold}G + ${estOre} 锻造矿），已保护 ${keep.length} 件高潜/套装/已穿戴装备`
+      : `♻️ 仓库拆解建议：当前 ${keep.length} 件库存均为高价值或已穿戴装备，无需拆解`;
+    const summaryEn = salvage.length
+      ? `♻️ Vault Salvage: ${salvage.length} safe spare(s) (~${estGold}G + ${estOre} Ore); ${keep.length} protected`
+      : `♻️ Vault Salvage: All ${keep.length} item(s) are protected high-value or equipped gear`;
+
+    return {
+      salvageCount: salvage.length,
+      keepCount: keep.length,
+      estGold,
+      estOre,
+      salvage,
+      keep,
+      summaryZh,
+      summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+  function auditEquipmentCatalogIntegrity() {
+    const issues = [];
+    const seenEq = Object.create(null);
+    for (let i = 0; i < DD_EQUIPMENT.length; i++) {
+      const it = DD_EQUIPMENT[i];
+      if (!it || typeof it.id !== 'string' || !it.id) { issues.push('missing_eq_id:' + i); continue; }
+      if (seenEq[it.id]) issues.push('dup_eq_id:' + it.id);
+      seenEq[it.id] = true;
+      if (it.setId && !Object.prototype.hasOwnProperty.call(DD_SET_BY_ID, it.setId)) {
+        issues.push('unknown_set:' + it.id + ':' + it.setId);
+      }
+      if (it.stats && typeof it.stats === 'object') {
+        const ks = Object.keys(it.stats);
+        for (let k = 0; k < ks.length; k++) {
+          if (!Number.isFinite(Number(it.stats[ks[k]]))) {
+            issues.push('nonfinite_stat:' + it.id + ':' + ks[k]);
+          }
+        }
+      }
+    }
+    const seenImp = Object.create(null);
+    const impList = Array.isArray(DD_BOSS_IMPLICITS) ? DD_BOSS_IMPLICITS : (DD_IMPLICIT_BY_ID ? Object.keys(DD_IMPLICIT_BY_ID).map(k => DD_IMPLICIT_BY_ID[k]) : []);
+    for (let i = 0; i < impList.length; i++) {
+      const imp = impList[i];
+      if (!imp || typeof imp.id !== 'string' || !imp.id) { issues.push('missing_imp_id:' + i); continue; }
+      if (seenImp[imp.id]) issues.push('dup_imp_id:' + imp.id);
+      seenImp[imp.id] = true;
+    }
+    return {
+      ok: issues.length === 0,
+      equipmentCount: DD_EQUIPMENT.length,
+      setCount: DD_SETS.length,
+      bossImplicitCount: impList.length,
+      issues
+    };
+  }
+
+  function computeTargetFarmAdvisor(hero, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const h = (hero && typeof hero === 'object') ? hero : {};
+    const heroId = String(h.id || h.heroId || '').trim();
+    const roleHint = String((opts && opts.role) || h.role || h.archetype || '').toLowerCase();
+    const regionFilter = (opts && typeof opts.regionId === 'string') ? opts.regionId : null;
+
+    const impList = Array.isArray(DD_BOSS_IMPLICITS)
+      ? DD_BOSS_IMPLICITS
+      : (DD_IMPLICIT_BY_ID ? Object.keys(DD_IMPLICIT_BY_ID).map(k => DD_IMPLICIT_BY_ID[k]) : []);
+
+    const byRegion = Object.create(null);
+    for (let i = 0; i < impList.length; i++) {
+      const imp = impList[i];
+      if (!imp || !imp.region) continue;
+      if (!byRegion[imp.region]) byRegion[imp.region] = { regionId: imp.region, implicits: [], sets: [], score: 0 };
+      byRegion[imp.region].implicits.push(imp);
+    }
+    for (let i = 0; i < DD_SETS.length; i++) {
+      const s = DD_SETS[i];
+      if (!s || !s.region) continue;
+      if (!byRegion[s.region]) byRegion[s.region] = { regionId: s.region, implicits: [], sets: [], score: 0 };
+      byRegion[s.region].sets.push(s);
+    }
+
+    const candidates = Object.keys(byRegion)
+      .filter(rid => !regionFilter || rid === regionFilter)
+      .map(rid => {
+        const entry = byRegion[rid];
+        let sc = entry.implicits.length * 10 + entry.sets.length * 8;
+        const textBlob = (entry.implicits.map(x => (x.zh || x.name || '') + ' ' + (x.desc || '')).join(' ') + ' ' + entry.sets.map(x => (x.zh || x.name || '')).join(' ')).toLowerCase();
+        if (/tank|guard|riposte|bulwark/.test(roleHint) && /甲|壁垒|反震|血铠|护盾|防/.test(textBlob)) sc += 25;
+        if (/heal|support|sustain/.test(roleHint) && /生机|赐福|圣|恢复|减压/.test(textBlob)) sc += 25;
+        if (/crit|burst|dps|strike/.test(roleHint) && /刃|重击|迅斩|耀斑|断魂|暴击/.test(textBlob)) sc += 25;
+        if (/elem|dot|void|curse/.test(roleHint) && /虚空|侵蚀|雷|极寒|冥火|日蚀/.test(textBlob)) sc += 25;
+        return {
+          regionId: rid,
+          score: sc,
+          implicitCount: entry.implicits.length,
+          setCount: entry.sets.length,
+          topImplicits: entry.implicits.slice(0, 3).map(x => ({ id: x.id, nameZh: x.zh || x.name || x.id, nameEn: x.en || x.name || x.id })),
+          topSets: entry.sets.slice(0, 3).map(x => ({ id: x.id, nameZh: x.zh || x.name || x.id, nameEn: x.en || x.name || x.id }))
+        };
+      })
+      .sort((a, b) => b.score - a.score);
+
+    const relicSet = (heroId && Object.prototype.hasOwnProperty.call(DD_CLASS_RELIC_BY_HERO, heroId)) ? DD_CLASS_RELIC_BY_HERO[heroId] : null;
+    const top = candidates[0] || null;
+    const summaryZh = top
+      ? `🗺️ 定向刷图推荐：优先攻略【${top.regionId}】（${top.implicitCount} 基底 / ${top.setCount} 套装：` + top.topImplicits.map(x => x.nameZh).join('、') + '）'
+      : '🗺️ 暂无可推荐刷图区域';
+    const summaryEn = top
+      ? `🗺️ Target Farm: Focus [${top.regionId}] (${top.implicitCount} implicits / ${top.setCount} sets: ` + top.topImplicits.map(x => x.nameEn).join(', ') + ')'
+      : '🗺️ No target farming region found';
+    return {
+      heroId,
+      hasClassRelic: !!relicSet,
+      topRegion: top,
+      rankedRegions: candidates.slice(0, 3),
+      summaryZh,
+      summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+
+  function detectRosterUpgrades(droppedItems, roster, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const drops = Array.isArray(droppedItems) ? droppedItems.filter(it => it && typeof it === 'object') : [];
+    const heroes = Array.isArray(roster) ? roster.filter(h => h && typeof h === 'object') : [];
+    const upgrades = [];
+    for (let i = 0; i < drops.length; i++) {
+      const item = drops[i];
+      const slot = typeof item.slot === 'string' ? item.slot : '';
+      if (!slot || slot === '__proto__' || slot === 'constructor') continue;
+      const newScore = scoreEquipStats(item.stats);
+      if (!Number.isFinite(newScore) || newScore <= 0) continue;
+      const rq = computeEquipRollQuality(item);
+      const rollPct = (rq && Number.isFinite(rq.overallPct)) ? Math.round(rq.overallPct) : 0;
+      let bestMatch = null;
+      for (let j = 0; j < heroes.length; j++) {
+        const h = heroes[j];
+        const eq = (h.equip && typeof h.equip === 'object') ? h.equip : {};
+        const cur = eq[slot] || null;
+        const curScore = cur ? scoreEquipStats(cur.stats) : 0;
+        const delta = Math.round((newScore - (Number.isFinite(curScore) ? curScore : 0)) * 10) / 10;
+        if (delta > 0 && (!bestMatch || delta > bestMatch.scoreDelta)) {
+          bestMatch = {
+            itemId: item.id || '',
+            itemName: item.zh_name || item.name || item.id || '',
+            slot,
+            heroId: h.id || '',
+            heroName: h.zh_name || h.name || h.id || '',
+            scoreDelta: delta,
+            rollPct,
+            isEmptySlot: !cur,
+            reasonText: isEn
+              ? `▲ +${delta} score for ${h.en_name || h.name || h.id} (${slot}, roll ${rollPct}%)`
+              : `▲ ${h.zh_name || h.name || h.id}【${slot}】提升 +${delta} 评分（词条 ${rollPct}%）`
+          };
+        }
+      }
+      if (bestMatch) upgrades.push(bestMatch);
+    }
+    upgrades.sort((a, b) => b.scoreDelta - a.scoreDelta || b.rollPct - a.rollPct);
+    return { count: upgrades.length, upgrades: upgrades.slice(0, 8), topUpgrade: upgrades[0] || null };
+  }
+
   const api = {
     DD_EQUIP_SLOTS, DD_EQUIP_CATEGORIES, DD_SLOT_BY_ID,
     DD_SETS, DD_SET_BY_ID, DD_EQUIPMENT, DD_EQUIP_BY_ID, DD_EQUIP_BY_REGION,
     DD_CLASS_RELIC_SETS, DD_CLASS_RELIC_BY_HERO, craftClassRelicEquipment,
     canEquipInSlot, getCompatibleSlots, migrateHeroEquipment,
     computeEquipmentBonuses, rollLootDrop, craftTownEquipment, registerCraftedItems,
-    DD_BOSS_IMPLICITS, DD_IMPLICIT_BY_ID, DD_ABYSSAL_CORRUPTIONS, DD_CORRUPTION_BY_ID,
+    DD_BOSS_IMPLICITS, DD_IMPLICIT_BY_ID, resolveBossImplicit, DD_ABYSSAL_CORRUPTIONS, DD_CORRUPTION_BY_ID,
     cloneEquipInstance, infuseSetOnDrop, corruptEquipment,
     DD_HERO_SLOT_THEMES, getHeroSlotPlaceholder,
     DD_EQUIP_TRAITS, DD_TRAIT_BY_ID, resolveChibiEquipIcon, getEnhanceMilestoneBonus, getEnhanceMilestoneDesc,
     reforgeCraftedEquipment, enchantCraftedEquipment,
     getEquipDurabilityRatio, isLowDurability, renderLowDurabilityBadge, repairEquipment,
-    renderChunkedVaultGrid
+    renderChunkedVaultGrid,
+    scoreEquipStats, getEquipRollBounds, rollDynamicEquipInstance, computeEquipRollQuality, formatStatWithRollPct, renderEquipRollBadgeHtml,
+    formatItemRollQualityBadge, summarizeEquipPowerProfile,
+    computeVaultSalvagePlan,
+    auditEquipmentCatalogIntegrity,
+    computeTargetFarmAdvisor,
+    detectRosterUpgrades
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) Object.assign(global, api);

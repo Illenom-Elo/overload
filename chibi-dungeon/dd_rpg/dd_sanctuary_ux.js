@@ -755,7 +755,13 @@
     var footHtml = en
       ? '<div class="guild-wb-foot"><span>Current Tier: ' + nextStageLabel + '</span><span>Heirlooms ' + (G.heirlooms || 0) + '🏺 · Guild Lv.' + guildLv + '/5</span></div>'
       : '<div class="guild-wb-foot"><span>当前阶段：' + nextStageLabel + '</span><span>传家宝 ' + (G.heirlooms || 0) + '🏺 · 公会 Lv.' + guildLv + '/5</span></div>';
-    grid.innerHTML = stripHtml + '<div class="guild-wb-main">' + bannerHtml + cardsHtml + footHtml + '</div>';
+    var evoRec = (global.DDSkillEvolution && typeof global.DDSkillEvolution.recommendNextEvolutionTarget === 'function')
+      ? global.DDSkillEvolution.recommendNextEvolutionTarget(h, guildLv)
+      : null;
+    var evoRecHtml = (evoRec && evoRec.summaryZh)
+      ? '<div id="guildEvoNextHint" style="margin:0 0 8px 0;padding:6px 10px;border-radius:8px;background:rgba(30,24,52,0.85);border:1px solid ' + (evoRec.ready ? '#4ade80' : 'rgba(250,204,21,0.35)') + ';font-size:11.5px;color:' + (evoRec.ready ? '#86efac' : '#fde68a') + ';font-weight:700;">' + esc(evoRec.summaryZh) + '</div>'
+      : '';
+    grid.innerHTML = stripHtml + '<div class="guild-wb-main">' + bannerHtml + evoRecHtml + cardsHtml + footHtml + '</div>';
 
     grid.querySelectorAll('[data-guild-select]').forEach(function (btn) {
       btn.onclick = function () {
@@ -853,7 +859,7 @@
     var badges = eqView.querySelectorAll('#pdLeftSlots [data-set-id], #pdRightSlots [data-set-id]');
     for (var i = 0; i < badges.length; i++) {
       var sid = badges[i].getAttribute('data-set-id');
-      if (sid && window.DD_SET_BY_ID && window.DD_SET_BY_ID[sid]) {
+      if (typeof sid === 'string' && sid && window.DD_SET_BY_ID && Object.prototype.hasOwnProperty.call(window.DD_SET_BY_ID, sid) && window.DD_SET_BY_ID[sid]) {
         counts[sid] = (counts[sid] || 0) + 1;
       }
     }
@@ -993,12 +999,20 @@
     for (var i = 0; i < heroes.length; i++) {
       var h = heroes[i];
       if (!h) continue;
+      var _rxAlias = { burn: 'burn', bleed: 'bleed', blight: 'poison', poison: 'poison', stun: 'shock', shock: 'shock', mark: 'curse', curse: 'curse', sunder: 'sunder', slow: 'freeze', freeze: 'freeze', blind: 'void', void: 'void', stress: 'curse' };
       if (Array.isArray(h.skills)) {
         for (var si = 0; si < h.skills.length; si++) {
           var sk = h.skills[si];
           if (!sk) continue;
-          if (sk.element) addEl(sk.element);
-          if (Array.isArray(sk.elements)) sk.elements.forEach(addEl);
+          if (sk.element) addEl(_rxAlias[String(sk.element).toLowerCase()] || sk.element);
+          if (sk.elem) addEl(_rxAlias[String(sk.elem).toLowerCase()] || sk.elem);
+          if (Array.isArray(sk.elements)) sk.elements.forEach(function (x) { addEl(_rxAlias[String(x || '').toLowerCase()] || x); });
+          if (Array.isArray(sk.effects)) {
+            for (var ei = 0; ei < sk.effects.length; ei++) {
+              var et = sk.effects[ei] && String(sk.effects[ei].type || '').toLowerCase();
+              if (et && _rxAlias[et]) addEl(_rxAlias[et]);
+            }
+          }
         }
       }
       if (h.eqBonus && Array.isArray(h.eqBonus.onHitElems)) h.eqBonus.onHitElems.forEach(addEl);
@@ -1082,6 +1096,12 @@
           ? ('⚔️ Current Party Reachable: <strong>' + _pm.dualReachable.length + ' Dual</strong> + <strong>' + _pm.tripleReachable.length + ' Triple</strong>' + _nextTip)
           : ('⚔️ 当前小队可触发：<strong>' + _pm.dualReachable.length + ' 种双元素</strong> + <strong>' + _pm.tripleReachable.length + ' 种三元素</strong>' + _nextTip)) +
       '</div>';
+    }
+    if (typeof global.computeCodexMasteryStats === 'function') {
+      var _mast = global.computeCodexMasteryStats(_partyList, _discSet, { forceEn: en });
+      if (_mast && _mast.summaryText) {
+        rulesHtml += '<div class="dd-rx-mastery-bar" style="margin-top:6px;padding:6px 10px;border-radius:8px;background:rgba(168,85,247,0.12);border:1px solid rgba(192,132,252,0.32);font-size:11.5px;color:#f3e8ff;">' + _escRx(_mast.summaryText) + '</div>';
+      }
     }
 
     var tierBtns = [
@@ -1300,7 +1320,47 @@
     var _pHeroes = _pUids.map(function (uid) { return (_gNow.roster || []).find(function (h) { return h && h.uid === uid; }); }).filter(Boolean);
     var _synHtml = _pHeroes.length ? renderSquadSynergyHtml(computeSquadSynergySummary(_pHeroes)) : '';
     var _metaHtml = renderMetaCollectionHtml(computeMetaCollectionProgress(_gNow));
-    host.innerHTML = renderReadinessStripHtml(computeExpeditionReadiness()) + _synHtml + _metaHtml;
+    var _selReg = (global.G && (global.G.selectedRegion || (global.G.exp && global.G.exp.regionId))) || '';
+    var _mAdvice = _selReg ? computeRegionMatchupAdvice(_pHeroes, _selReg) : null;
+    var _matchupHtml = _mAdvice ? renderRegionMatchupHtml(_mAdvice) : '';
+    var _swapAdv = (_pHeroes.length && Array.isArray(_gNow.roster)) ? suggestRosterSwapForRegion(_pHeroes, _gNow.roster, _selReg) : null;
+    var _swapHtml = (_swapAdv && _swapAdv.shouldSwap && _swapAdv.summaryText)
+      ? '<div class="dd-swap-tip" style="margin:4px 0 0;padding:4px 8px;border-radius:7px;background:rgba(16,32,24,0.84);border:1px solid rgba(74,222,128,0.34);font-size:10.5px;color:#bbf7d0;">' + escHtml(_swapAdv.summaryText) + '</div>'
+      : '';
+    var _supLoad = _selReg ? computeSmartSupplyLoadout(_selReg, (_gNow.selectedDifficulty || 'apprentice'), (_gNow.selectedLength || 'short'), (_gNow.gold != null ? _gNow.gold : 9999)) : null;
+    var _supHtml = (_supLoad && _supLoad.summaryText)
+      ? '<div class="dd-smart-supply-tip" style="margin:4px 0 0;padding:4px 8px;border-radius:7px;background:rgba(20,24,36,0.84);border:1px solid rgba(56,189,248,0.30);font-size:10.5px;color:#bae6fd;">' + escHtml(_supLoad.summaryText) + '</div>'
+      : '';
+    var _nudge = (global.DDRetention && typeof global.DDRetention.computeNextMilestoneNudge === 'function')
+      ? global.DDRetention.computeNextMilestoneNudge({
+          discoveredReactions: _gNow.discoveredReactions || [],
+          maxAbyssDepth: _gNow.maxAbyssDepth || _gNow.abyssDepth || 0,
+          bountiesCompletedTotal: _gNow.bountiesCompletedTotal || 0,
+          maxedHeroesCount: (_gNow.roster || []).filter(function (h) { return h && Number(h.level || 1) >= 5; }).length
+        })
+      : null;
+    var _nudgeHtml = (_nudge && _nudge.nudgeText)
+      ? '<div class="dd-milestone-nudge" style="margin:4px 0 0;padding:4px 8px;border-radius:7px;background:rgba(30,20,42,0.84);border:1px solid rgba(192,132,252,0.30);font-size:10.5px;color:#e9d5ff;">' + escHtml(_nudge.nudgeText) + '</div>'
+      : '';
+    var _formAdv = (_pHeroes.length >= 2 && typeof global.computeOptimalFormationOrder === 'function')
+      ? global.computeOptimalFormationOrder(_pHeroes)
+      : null;
+    var _formHtml = (_formAdv && _formAdv.shouldReorder && _formAdv.summaryText)
+      ? '<div class="dd-formation-tip" style="margin:4px 0 0;padding:4px 8px;border-radius:7px;background:rgba(40,26,14,0.88);border:1px solid rgba(251,191,36,0.45);font-size:10.5px;color:#fde68a;">' + escHtml(_formAdv.summaryText) + '</div>'
+      : '';
+    var _scorecard = (_pHeroes.length && typeof computePreEmbarkScorecard === 'function')
+      ? computePreEmbarkScorecard(_pHeroes, _gNow, _selReg)
+      : null;
+    var _scoreHtml = (_scorecard && _scorecard.summaryText)
+      ? '<div class="dd-embark-scorecard" style="margin:4px 0 0;padding:4px 8px;border-radius:7px;background:rgba(24,20,38,0.88);border:1px solid rgba(129,140,248,0.42);font-size:10.5px;color:#c7d2fe;">' + escHtml(_scorecard.summaryText) + '</div>'
+      : '';
+    var _scout = (_selReg && typeof global.scoutRegionBestiaryProfile === 'function' && Array.isArray(global.DD_MONSTERS))
+      ? global.scoutRegionBestiaryProfile(_selReg, global.DD_MONSTERS)
+      : null;
+    var _scoutHtml = (_scout && _scout.summaryText)
+      ? '<div class="dd-region-scout-tip" style="margin:4px 0 0;padding:4px 8px;border-radius:7px;background:rgba(16,28,36,0.88);border:1px solid rgba(56,189,248,0.38);font-size:10.5px;color:#bae6fd;">' + escHtml(_scout.summaryText) + '</div>'
+      : '';
+    host.innerHTML = renderReadinessStripHtml(computeExpeditionReadiness()) + _scoreHtml + _scoutHtml + _synHtml + _matchupHtml + _formHtml + _swapHtml + _supHtml + _nudgeHtml + _metaHtml;
     if (!document.getElementById('ddC9MobileStyle')) {
       var mst = document.createElement('style');
       mst.id = 'ddC9MobileStyle';
@@ -1782,11 +1842,12 @@
 
   function renderRespitePlanHtml(plan, forceEn) {
     var en = (typeof forceEn === 'boolean') ? forceEn : isEnglish();
-    var p = plan || computeRespiteRecoveryPlan([], {}, 100, en);
+    var p = (plan && typeof plan === 'object') ? plan : computeRespiteRecoveryPlan([], {}, 100, en);
     var cls = p.needsRespite ? 'warn' : 'ok';
+    var acts = Array.isArray(p.actions) ? p.actions : [];
     return '<div class="dd-respite-plan ' + cls + '">' +
       '<span class="dd-rp-title">' + (en ? '🏕️ Respite Advice: ' : '🏕️ 扎营休整建议：') + '</span>' +
-      '<span class="dd-rp-body">' + escHtml(p.actions.join(' · ')) + '</span>' +
+      '<span class="dd-rp-body">' + escHtml(acts.join(' · ')) + '</span>' +
       '</div>';
   }
 
@@ -1803,7 +1864,7 @@
     for (var i = 0; i < heroes.length; i++) {
       var h = heroes[i];
       var skills = Array.isArray(h.skills) ? h.skills : [];
-      if (!skills.length && global.DD_HERO_BY_ID && h.id && global.DD_HERO_BY_ID[h.id]) {
+      if (!skills.length && global.DD_HERO_BY_ID && typeof h.id === 'string' && h.id && Object.prototype.hasOwnProperty.call(global.DD_HERO_BY_ID, h.id) && global.DD_HERO_BY_ID[h.id]) {
         skills = global.DD_HERO_BY_ID[h.id].skills || [];
       }
       for (var j = 0; j < skills.length; j++) {
@@ -1816,10 +1877,14 @@
         for (var k = 0; k < efs.length; k++) {
           var ef = efs[k];
           if (!ef) continue;
-          if (ef.element && VALID_ELEM_SET[ef.element]) elemMap[ef.element] = 1;
-          if (ef.type && VALID_ELEM_SET[ef.type]) elemMap[ef.type] = 1;
-          if (ef.type === 'hot' || ef.type === 'heal') hasHealer = true;
-          if (ef.type === 'sot' || ef.type === 'stress_heal') hasStressRelief = true;
+          var _efAlias = { burn: 'burn', bleed: 'bleed', blight: 'poison', poison: 'poison', stun: 'shock', shock: 'shock', mark: 'curse', curse: 'curse', sunder: 'sunder', slow: 'freeze', freeze: 'freeze', blind: 'void', void: 'void', stress: 'curse' };
+          var _efEl = ef.element ? (_efAlias[String(ef.element).toLowerCase()] || ef.element) : '';
+          var _efTy = ef.type ? String(ef.type).toLowerCase() : '';
+          var _efMapped = _efTy && _efAlias[_efTy] ? _efAlias[_efTy] : _efTy;
+          if (_efEl && VALID_ELEM_SET[_efEl]) elemMap[_efEl] = 1;
+          if (_efMapped && VALID_ELEM_SET[_efMapped]) elemMap[_efMapped] = 1;
+          if (_efTy === 'hot' || _efTy === 'heal' || _efTy === 'healall') hasHealer = true;
+          if (_efTy === 'sot' || _efTy === 'stress_heal' || _efTy === 'stressheal' || (_efTy === 'stress' && Number(ef.val) < 0)) hasStressRelief = true;
         }
       }
     }
@@ -1863,11 +1928,25 @@
 
   function renderSquadSynergyHtml(summary, forceEn) {
     var en = (typeof forceEn === 'boolean') ? forceEn : isEnglish();
-    var s = summary || computeSquadSynergySummary([], en);
-    var rxPreview = s.topReactions.length ? (' · ⚡ ' + s.topReactions.join(' / ')) : '';
-    return '<div class="dd-synergy-strip tier-' + s.synergyTier + '">' +
-      '<span class="dd-syn-tier">' + (en ? ('Synergy ' + s.synergyTier) : ('连携评级 ' + s.synergyTier)) + '</span>' +
-      '<span class="dd-syn-meta">' + escHtml(s.advice + rxPreview) + '</span>' +
+    var s = (summary && typeof summary === 'object') ? summary : computeSquadSynergySummary([], en);
+    var topRx = Array.isArray(s.topReactions) ? s.topReactions : [];
+    var rxPreview = topRx.length ? (' · ⚡ ' + topRx.join(' / ')) : '';
+    var comboHint = '';
+    try {
+      var planner = global && typeof global.planPartyReactionCombos === 'function' ? global.planPartyReactionCombos : null;
+      var pHeroes = (global.G && Array.isArray(global.G.party) && Array.isArray(global.G.roster))
+        ? global.G.party.map(function (uid) { return global.G.roster.find(function (h) { return h && (h.uid === uid || h.id === uid); }); }).filter(Boolean)
+        : [];
+      var planned = (planner && pHeroes.length >= 2) ? planner(pHeroes, 1) : [];
+      if (planned && planned.length && planned[0].chainTextZh) {
+        comboHint = '<div class="dd-syn-combo" style="width:100%;margin-top:3px;font-size:10.5px;color:#fde68a;">🧭 ' + escHtml((en ? 'Top Combo: ' : '推荐连招：') + planned[0].chainTextZh) + '</div>';
+      }
+    } catch (_) {}
+    var safeTier = escHtml(String(s.synergyTier || 'C'));
+    return '<div class="dd-synergy-strip tier-' + safeTier + '">' +
+      '<span class="dd-syn-tier">' + (en ? ('Synergy ' + safeTier) : ('连携评级 ' + safeTier)) + '</span>' +
+      '<span class="dd-syn-meta">' + escHtml(String(s.advice || '') + rxPreview) + '</span>' +
+      comboHint +
       '</div>';
   }
 
@@ -1952,10 +2031,19 @@
       g.discoveredSets.forEach(function (sid) { if (sid) setIds[sid] = 1; });
     }
     var setsCollected = Math.min(36, Object.keys(setIds).length);
+    function _sInt(v, defV, minV, maxV) {
+      if (v === null || v === undefined || v === '') return defV;
+      var n = Number(v);
+      if (!Number.isFinite(n)) return defV;
+      var i = Math.floor(n);
+      if (i < minV) return minV;
+      if (maxV !== undefined && i > maxV) return maxV;
+      return i;
+    }
     var rxDiscovered = Array.isArray(g.discoveredReactions)
       ? Math.min(48, new Set(g.discoveredReactions).size)
-      : Math.min(48, Math.max(0, Math.floor(Number(g.reactionsDiscoveredCount || 0))));
-    var abyssDepth = Math.min(15, Math.max(0, Math.floor(Number(g.abyssMaxDepth || (g.stats && g.stats.abyssMaxDepth) || 0))));
+      : _sInt(g.reactionsDiscoveredCount, 0, 0, 48);
+    var abyssDepth = _sInt((g.abyssMaxDepth !== undefined && g.abyssMaxDepth !== null) ? g.abyssMaxDepth : (g.stats && g.stats.abyssMaxDepth), 0, 0, 15);
     var pct = Math.round(((heroesUnlocked / 15) + (setsCollected / 36) + (rxDiscovered / 48) + (abyssDepth / 15)) / 4 * 100);
     var rankLabel = en
       ? (pct >= 90 ? 'Apex Grandmaster' : (pct >= 65 ? 'Abyss Conqueror' : (pct >= 40 ? 'Elemental Savant' : (pct >= 15 ? 'Dungeon Veteran' : 'Apprentice Delver'))))
@@ -1984,11 +2072,21 @@
 
 
   // ===== C10-3: EXPEDITION AFTER-ACTION SUMMARY & NEXT-TIER PREVIEW =====
+  function _safeBoundedInt(val, defVal, minVal, maxVal) {
+    if (val === null || val === undefined || val === '') return defVal;
+    var n = Number(val);
+    if (!Number.isFinite(n)) return defVal;
+    var i = Math.floor(n);
+    if (i < minVal) return minVal;
+    if (maxVal !== undefined && i > maxVal) return maxVal;
+    return i;
+  }
+
   function recordAbyssDepthProgress(depth) {
     var g = global.G;
     if (!g || typeof g !== 'object') return 0;
-    var d = Math.max(0, Math.min(99, Math.floor(Number(depth) || 0)));
-    var prev = Math.max(0, Math.floor(Number(g.abyssMaxDepth || 0)));
+    var d = _safeBoundedInt(depth, 0, 0, 99);
+    var prev = _safeBoundedInt(g.abyssMaxDepth, 0, 0, 99);
     if (d > prev) g.abyssMaxDepth = d;
     return Math.max(prev, d);
   }
@@ -1997,13 +2095,13 @@
     var en = (typeof forceEn === 'boolean') ? forceEn : isEnglish();
     var r = (runStats && typeof runStats === 'object') ? runStats : {};
     var victory = Boolean(r.victory);
-    var gold = Math.max(0, Math.floor(Number(r.gold || 0)));
-    var ore = Math.max(0, Math.floor(Number(r.ore || 0)));
-    var heirlooms = Math.max(0, Math.floor(Number(r.heirlooms || 0)));
-    var reactions = Math.max(0, Math.floor(Number(r.reactionsTriggered || 0)));
-    var deaths = Math.max(0, Math.floor(Number(r.deaths || 0)));
-    var depth = Math.max(0, Math.floor(Number(r.abyssDepth || 0)));
-    var clears = Math.max(0, Math.floor(Number(r.clears || (victory ? 1 : 0))));
+    var gold = _safeBoundedInt(r.gold, 0, 0, 9999999);
+    var ore = _safeBoundedInt(r.ore, 0, 0, 9999999);
+    var heirlooms = _safeBoundedInt(r.heirlooms, 0, 0, 9999999);
+    var reactions = _safeBoundedInt(r.reactionsTriggered, 0, 0, 9999);
+    var deaths = _safeBoundedInt(r.deaths, 0, 0, 4);
+    var depth = _safeBoundedInt(r.abyssDepth, 0, 0, 99);
+    var clears = _safeBoundedInt(r.clears, victory ? 1 : 0, 0, 9999);
     var abyss = getAbyssChallengeTier(depth, clears, en);
     var score = (victory ? 50 : 15) + Math.min(25, reactions * 3) + Math.min(20, depth * 2) - deaths * 18;
     var grade = score >= 80 ? 'S' : (score >= 60 ? 'A' : (score >= 40 ? 'B' : 'C'));
@@ -2025,20 +2123,27 @@
 
   function renderAfterActionSummaryHtml(summary, forceEn) {
     var en = (typeof forceEn === 'boolean') ? forceEn : isEnglish();
-    var s = summary || buildExpeditionAfterActionSummary({}, en);
-    return '<div class="dd-after-action" data-grade="' + s.grade + '">' +
-      '<div class="dd-aa-head">' + escHtml(s.headline) + '</div>' +
+    var s = (summary && typeof summary === 'object') ? summary : buildExpeditionAfterActionSummary({}, en);
+    var ab = (s.abyssTier && typeof s.abyssTier === 'object') ? s.abyssTier : { depth: 0, clears: 0 };
+    var safeGrade = escHtml(String(s.grade || 'B'));
+    var gVal = Number.isFinite(Number(s.gold)) ? Math.round(Number(s.gold)) : 0;
+    var oVal = Number.isFinite(Number(s.ore)) ? Math.round(Number(s.ore)) : 0;
+    var hVal = Number.isFinite(Number(s.heirlooms)) ? Math.round(Number(s.heirlooms)) : 0;
+    var rxVal = Number.isFinite(Number(s.reactionsTriggered)) ? Math.round(Number(s.reactionsTriggered)) : 0;
+    return '<div class="dd-after-action" data-grade="' + safeGrade + '">' +
+      '<div class="dd-aa-head">' + escHtml(String(s.headline || '')) + '</div>' +
       '<div class="dd-aa-stats">' +
-        '<span>💰 ' + s.gold + 'G</span>' +
-        '<span>⚒️ ' + s.ore + '</span>' +
-        '<span>🏛️ ' + s.heirlooms + '</span>' +
-        '<span>⚡ ' + (en ? (s.reactionsTriggered + ' Reactions') : ('触发反应 ' + s.reactionsTriggered + ' 次')) + '</span>' +
+        '<span>💰 ' + gVal + 'G</span>' +
+        '<span>⚒️ ' + oVal + '</span>' +
+        '<span>🏛️ ' + hVal + '</span>' +
+        '<span>⚡ ' + (en ? (rxVal + ' Reactions') : ('触发反应 ' + rxVal + ' 次')) + '</span>' +
       '</div>' +
-      renderAbyssMilestoneBadgeHtml(s.abyssTier.depth, s.abyssTier.clears, en) +
+      renderAbyssMilestoneBadgeHtml(ab.depth || 0, ab.clears || 0, en) +
     '</div>';
   }
 
   function syncSetPreviews() {
+    if (typeof document === 'undefined' || typeof document.getElementById !== 'function') return;
     syncBlacksmithSetPreviews();
     syncPaperdollSetProgress();
     mountStageToolsMoreButton();
@@ -2083,12 +2188,12 @@
   }
 
   function computeSupplyRunwayForecast(expState, forceEn) {
-    var s = expState || {};
-    var rem = Math.max(0, Math.floor(Number(s.remainingRooms) || 0));
-    var food = Math.max(0, Math.floor(Number(s.food) || 0));
-    var torches = Math.max(0, Math.floor(Number(s.torches) || 0));
-    var torch = Math.max(0, Math.min(100, Number.isFinite(Number(s.torch)) ? Number(s.torch) : 75));
-    var alive = Math.max(1, Math.min(4, Math.floor(Number(s.partyAlive) || 4)));
+    var s = (expState && typeof expState === 'object') ? expState : {};
+    var rem = _safeBoundedInt(s.remainingRooms, 0, 0, 999);
+    var food = _safeBoundedInt(s.food, 0, 0, 999);
+    var torches = _safeBoundedInt(s.torches, 0, 0, 999);
+    var torch = _safeBoundedInt(s.torch, 75, 0, 100);
+    var alive = _safeBoundedInt(s.partyAlive, 4, 1, 4);
     var diff = String(s.difficultyId || 'apprentice');
     var drainPerRoom = diff === 'darkest' ? 16 : (diff === 'champion' ? 14 : 11);
     var totalLight = torch + torches * 25;
@@ -2137,8 +2242,18 @@
         if (sk.type === 'heal' || (Number(sk.healMin) || 0) > 0 || sk.hot) hasHeal = true;
         if ((Number(sk.stressHeal) || 0) > 0 || sk.sot) hasStressHeal = true;
         if (sk.guard || sk.taunt) hasFrontline = true;
-        if (sk.type === 'attack' && Array.isArray(sk.targetRanks) && (sk.targetRanks.indexOf(3) !== -1 || sk.targetRanks.indexOf(4) !== -1)) {
+        var isOffense = (sk.type === 'attack' || sk.type === 'melee' || sk.type === 'ranged' || (Number(sk.dmgMax) || 0) > 0);
+        if (isOffense && Array.isArray(sk.targetRanks) && (sk.targetRanks.indexOf(3) !== -1 || sk.targetRanks.indexOf(4) !== -1)) {
           hasBacklineReach = true;
+        }
+        if (Array.isArray(sk.effects)) {
+          for (var ei = 0; ei < sk.effects.length; ei++) {
+            var ef = sk.effects[ei];
+            var et = ef && String(ef.type || '').toLowerCase();
+            if (et === 'heal' || et === 'hot' || et === 'healall') hasHeal = true;
+            if (et === 'stressheal' || et === 'sot' || et === 'stress_heal' || (et === 'stress' && Number(ef.val) < 0)) hasStressHeal = true;
+            if (et === 'guard' || et === 'taunt' || et === 'riposte') hasFrontline = true;
+          }
         }
       }
     }
@@ -2163,6 +2278,1413 @@
       tipsZh: tipsZh,
       tipsEn: tipsEn
     };
+  }
+
+  var _MATCHUP_RES_META = {
+    bleed:  { zh: '🩸流血', en: 'Bleed' },
+    blight: { zh: '☠️剧毒', en: 'Blight' },
+    burn:   { zh: '🔥灼烧', en: 'Burn' },
+    stun:   { zh: '💫眩晕', en: 'Stun' },
+    debuff: { zh: '🔮减益', en: 'Debuff' },
+    move:   { zh: '💨位移', en: 'Move' }
+  };
+
+  function computeRegionMatchupAdvice(partyHeroes, regionId, forceEn) {
+    var en = (typeof forceEn === 'boolean') ? forceEn : isEnglish();
+    var byReg = (typeof global !== 'undefined' && global.DD_MONSTERS_BY_REGION && typeof global.DD_MONSTERS_BY_REGION === 'object')
+      ? global.DD_MONSTERS_BY_REGION : null;
+    var rid = (typeof regionId === 'string' && byReg && Object.prototype.hasOwnProperty.call(byReg, regionId)) ? regionId : '';
+    var mobs = rid ? byReg[rid] : [];
+    if (!Array.isArray(mobs) || !mobs.length) return null;
+
+    var keys = ['bleed', 'blight', 'burn', 'stun', 'debuff', 'move'];
+    var sums = { bleed: 0, blight: 0, burn: 0, stun: 0, debuff: 0, move: 0 };
+    var cnt = 0;
+    for (var i = 0; i < mobs.length; i++) {
+      var m = mobs[i];
+      if (!m || !m.res || typeof m.res !== 'object') continue;
+      cnt++;
+      for (var k = 0; k < keys.length; k++) {
+        var rk = keys[k];
+        var v = Number(m.res[rk]);
+        sums[rk] += Number.isFinite(v) ? v : 35;
+      }
+    }
+    if (!cnt) return null;
+    var avgRes = {};
+    var sortedRes = [];
+    for (var k2 = 0; k2 < keys.length; k2++) {
+      var rk2 = keys[k2];
+      avgRes[rk2] = Math.round(sums[rk2] / cnt);
+      sortedRes.push({ key: rk2, val: avgRes[rk2] });
+    }
+    sortedRes.sort(function (a, b) { return a.val - b.val; });
+    var regionWeakest = sortedRes.slice(0, 2);
+
+    var partyChannels = Object.create(null);
+    var heroes = Array.isArray(partyHeroes) ? partyHeroes.filter(Boolean) : [];
+    for (var hi = 0; hi < heroes.length; hi++) {
+      var sks = Array.isArray(heroes[hi].skills) ? heroes[hi].skills : [];
+      for (var si = 0; si < sks.length; si++) {
+        var sk = sks[si];
+        if (!sk) continue;
+        var el = String(sk.element || sk.elem || '').toLowerCase();
+        if (el === 'bleed' || sk.bleed) partyChannels.bleed = true;
+        if (el === 'poison' || el === 'blight' || sk.blight || sk.poison) partyChannels.blight = true;
+        if (el === 'burn' || el === 'fire' || sk.burn) partyChannels.burn = true;
+        if (sk.stun || sk.stunChance) partyChannels.stun = true;
+        if (el === 'curse' || el === 'sunder' || sk.debuff) partyChannels.debuff = true;
+        if (sk.push || sk.pull || sk.shuffle) partyChannels.move = true;
+        if (Array.isArray(sk.effects)) {
+          for (var ei = 0; ei < sk.effects.length; ei++) {
+            var et = sk.effects[ei] && String(sk.effects[ei].type || '').toLowerCase();
+            if (et === 'bleed') partyChannels.bleed = true;
+            else if (et === 'poison' || et === 'blight') partyChannels.blight = true;
+            else if (et === 'burn' || et === 'fire') partyChannels.burn = true;
+            else if (et === 'stun') partyChannels.stun = true;
+            else if (et === 'curse' || et === 'sunder' || et === 'debuff') partyChannels.debuff = true;
+            else if (et === 'push' || et === 'pull' || et === 'shuffle') partyChannels.move = true;
+          }
+        }
+      }
+    }
+
+    var exploited = [];
+    var resisted = [];
+    for (var k3 = 0; k3 < keys.length; k3++) {
+      var ch = keys[k3];
+      if (!partyChannels[ch]) continue;
+      if (avgRes[ch] <= 35) exploited.push({ key: ch, avgRes: avgRes[ch] });
+      else if (avgRes[ch] >= 55) resisted.push({ key: ch, avgRes: avgRes[ch] });
+    }
+    var grade = (resisted.length > 0 && exploited.length === 0) ? 'resisted'
+      : (exploited.length > 0 ? 'advantaged' : 'neutral');
+
+    var fmtList = function (arr, isE) {
+      return arr.map(function (x) {
+        var meta = _MATCHUP_RES_META[x.key] || { zh: x.key, en: x.key };
+        return (isE ? meta.en : meta.zh) + '(' + (x.avgRes != null ? x.avgRes : x.val) + '%)';
+      }).join(' / ');
+    };
+    var tipZh = grade === 'advantaged'
+      ? ('🎯 区域克制优势：队伍命中弱抗 ' + fmtList(exploited, false) + (resisted.length ? (' · 注意高抗 ' + fmtList(resisted, false)) : ''))
+      : (grade === 'resisted'
+        ? ('⚠️ 区域高抗预警：队伍主力被抵抗 ' + fmtList(resisted, false) + ' · 建议改带 ' + fmtList(regionWeakest, false))
+        : ('🧭 区域抗性参考：本区最弱抗性为 ' + fmtList(regionWeakest, false)));
+    var tipEn = grade === 'advantaged'
+      ? ('🎯 Matchup Advantage: Exploits ' + fmtList(exploited, true) + (resisted.length ? (' · Watch resisted ' + fmtList(resisted, true)) : ''))
+      : (grade === 'resisted'
+        ? ('⚠️ High Resistance Warning: Resisted ' + fmtList(resisted, true) + ' · Bring ' + fmtList(regionWeakest, true))
+        : ('🧭 Region Intel: Weakest resists are ' + fmtList(regionWeakest, true)));
+
+    return {
+      regionId: rid,
+      monsterCount: cnt,
+      avgRes: avgRes,
+      regionWeakest: regionWeakest,
+      exploitedWeaknesses: exploited,
+      resistedWarnings: resisted,
+      grade: grade,
+      tipZh: tipZh,
+      tipEn: tipEn,
+      tip: en ? tipEn : tipZh
+    };
+  }
+
+  function renderRegionMatchupHtml(matchup, forceEn) {
+    if (!matchup || !matchup.tip) return '';
+    var en = (typeof forceEn === 'boolean') ? forceEn : isEnglish();
+    var color = matchup.grade === 'advantaged' ? '#86efac' : (matchup.grade === 'resisted' ? '#fca5a5' : '#bae6fd');
+    var border = matchup.grade === 'advantaged' ? 'rgba(74,222,128,0.42)' : (matchup.grade === 'resisted' ? 'rgba(248,113,113,0.45)' : 'rgba(56,189,248,0.38)');
+    return '<div class="dd-region-matchup-strip" data-matchup-grade="' + matchup.grade + '" style="margin-top:4px;padding:4px 8px;border-radius:8px;background:rgba(15,12,30,0.78);border:1px solid ' + border + ';color:' + color + ';font-size:11px;line-height:1.4;">' +
+      escHtml(en ? matchup.tipEn : matchup.tipZh) +
+      '</div>';
+  }
+
+  var _ALL_10_SLOTS = ['weapon_l', 'weapon_r', 'hat', 'clothes', 'pants', 'shoes', 'bracer', 'acc_l', 'acc_r', 'acc_c'];
+  var _SLOT_LABELS_ZH = {
+    weapon_l: '主手武器', weapon_r: '副手护具', hat: '头饰', clothes: '胸甲', pants: '护腿',
+    shoes: '战靴', bracer: '护腕', acc_l: '左戒', acc_r: '右佩', acc_c: '核心护符'
+  };
+
+  function recommendNextGearUpgradeStep(hero, vaultItems, forceEn) {
+    var en = (typeof forceEn === 'boolean') ? forceEn : isEnglish();
+    var eqById = (typeof global !== 'undefined' && global.DD_EQUIP_BY_ID) ? global.DD_EQUIP_BY_ID : {};
+    var eqMap = (hero && hero.equipment && typeof hero.equipment === 'object') ? hero.equipment : {};
+    var enhMap = (hero && hero.enhanceMap && typeof hero.enhanceMap === 'object') ? hero.enhanceMap : {};
+    var vault = Array.isArray(vaultItems) ? vaultItems : ((global.G && Array.isArray(global.G.vault)) ? global.G.vault : []);
+
+    var resolveItem = function (raw) {
+      if (!raw) return null;
+      if (typeof raw === 'string') return Object.prototype.hasOwnProperty.call(eqById, raw) ? eqById[raw] : null;
+      return (typeof raw === 'object') ? raw : null;
+    };
+
+    var emptySlots = [];
+    var impCounts = Object.create(null);
+    var dupImpId = null;
+    var lowCraft3 = null;
+    var lowCraft5 = null;
+    var infusedCnt = 0;
+    var infusableBoss = null;
+
+    for (var i = 0; i < _ALL_10_SLOTS.length; i++) {
+      var sl = _ALL_10_SLOTS[i];
+      var it = resolveItem(eqMap[sl]);
+      if (!it) {
+        emptySlots.push(sl);
+        continue;
+      }
+      if (it.implicitId) {
+        impCounts[it.implicitId] = (impCounts[it.implicitId] || 0) + 1;
+        if (impCounts[it.implicitId] >= 2 && !dupImpId) dupImpId = it.implicitId;
+      }
+      if (it.isCrafted) {
+        var lv = _safeBoundedInt(it.enhanceLv != null ? it.enhanceLv : enhMap[it.id], 0, 0, 5);
+        if (lv < 3 && !lowCraft3) lowCraft3 = { slot: sl, lv: lv };
+        else if (lv < 5 && !lowCraft5) lowCraft5 = { slot: sl, lv: lv };
+      } else if (!it.isClassRelic) {
+        if (it.infusedSetId) infusedCnt++;
+        else if ((it.rarity === 'mythic' || it.rarity === 'legendary') && !infusableBoss) infusableBoss = { slot: sl, name: it.zh || it.name || sl };
+      }
+    }
+
+    if (emptySlots.length > 0) {
+      var firstEmpty = emptySlots[0];
+      var vaultMatch = null;
+      for (var v = 0; v < vault.length; v++) {
+        var vit = resolveItem(vault[v]);
+        if (vit && vit.slot === firstEmpty && (!vit.heroRestrict || !hero || vit.heroRestrict === hero.id)) {
+          vaultMatch = vit;
+          break;
+        }
+      }
+      var slZh = _SLOT_LABELS_ZH[firstEmpty] || firstEmpty;
+      if (vaultMatch) {
+        return {
+          action: 'equip_empty',
+          slot: firstEmpty,
+          textZh: '仓库已有「' + slZh + '」闲置装备，建议立刻穿戴补齐空槽',
+          textEn: 'Equip available ' + firstEmpty + ' gear from vault to fill empty slot'
+        };
+      }
+      return {
+        action: 'fill_empty',
+        slot: firstEmpty,
+        textZh: '「' + slZh + '」槽位为空（共缺 ' + emptySlots.length + ' 槽），建议铁匠铺定向镇锻补齐',
+        textEn: 'Forge or loot ' + firstEmpty + ' (' + emptySlots.length + ' empty slots)'
+      };
+    }
+
+    if (dupImpId) {
+      return {
+        action: 'dedupe_implicit',
+        implicitId: dupImpId,
+        textZh: '检测到重复 Boss 原生基底（同基底不叠加），建议换装其他区域 Boss 掉落',
+        textEn: 'Duplicate regional Boss implicit detected (non-stacking) — swap one for another region'
+      };
+    }
+
+    if (lowCraft3) {
+      var s3 = _SLOT_LABELS_ZH[lowCraft3.slot] || lowCraft3.slot;
+      return {
+        action: 'enhance_to_3',
+        slot: lowCraft3.slot,
+        textZh: '优先将镇锻「' + s3 + '」(+' + lowCraft3.lv + ') 强化至 +3 解锁淬火共鸣里程碑',
+        textEn: 'Upgrade crafted ' + lowCraft3.slot + ' (+' + lowCraft3.lv + ') to +3 milestone'
+      };
+    }
+
+    if (infusableBoss && infusedCnt < 2) {
+      var sb = _SLOT_LABELS_ZH[infusableBoss.slot] || infusableBoss.slot;
+      return {
+        action: 'soul_infuse',
+        slot: infusableBoss.slot,
+        textZh: '可对「' + sb + '」Boss 散件进行 🔮 秘法注魂（已注魂 ' + infusedCnt + '/2）以激活高阶套装',
+        textEn: 'Soul-Infuse Boss ' + infusableBoss.slot + ' (' + infusedCnt + '/2 used) to bridge set bonus'
+      };
+    }
+
+    if (lowCraft5) {
+      var s5 = _SLOT_LABELS_ZH[lowCraft5.slot] || lowCraft5.slot;
+      return {
+        action: 'enhance_to_5',
+        slot: lowCraft5.slot,
+        textZh: '冲刺将镇锻「' + s5 + '」(+' + lowCraft5.lv + ') 强化至 +5 解锁宗师淬炼天花板',
+        textEn: 'Masterwork crafted ' + lowCraft5.slot + ' (+' + lowCraft5.lv + ') to +5 ceiling'
+      };
+    }
+
+    return {
+      action: 'endgame_complete',
+      slot: null,
+      textZh: '10 槽配装已达毕业水准，可挑战至暗/深渊高阶并追求 95%+ 满roll词条',
+      textEn: 'All 10 slots endgame-ready — push Darkest/Abyss for 95%+ top rolls'
+    };
+  }
+
+  function computeThreeRouteReadiness(hero) {
+    var eqById = (typeof global !== 'undefined' && global.DD_EQUIP_BY_ID) ? global.DD_EQUIP_BY_ID : {};
+    var eqMap = (hero && hero.equipment && typeof hero.equipment === 'object') ? hero.equipment : {};
+    var craftedCount = 0, infusedCount = 0, classRelicCount = 0, mythicCount = 0;
+    var uniqueImplicits = Object.create(null);
+    var uniqueImpCount = 0;
+    for (var sl in eqMap) {
+      if (!Object.prototype.hasOwnProperty.call(eqMap, sl)) continue;
+      var raw = eqMap[sl];
+      var it = (typeof raw === 'string' && Object.prototype.hasOwnProperty.call(eqById, raw)) ? eqById[raw] : raw;
+      if (!it || typeof it !== 'object') continue;
+      if (it.isClassRelic) classRelicCount++;
+      else if (it.isCrafted) craftedCount++;
+      else {
+        if (it.infusedSetId) infusedCount++;
+        if (it.rarity === 'mythic') mythicCount++;
+      }
+      if (it.implicitId && !uniqueImplicits[it.implicitId]) {
+        uniqueImplicits[it.implicitId] = true;
+        uniqueImpCount++;
+      }
+    }
+    var purePct = Math.min(100, Math.round((craftedCount / 8) * 100));
+    var hybridPct = Math.min(100, Math.round(((Math.min(6, craftedCount) + Math.min(2, infusedCount) + Math.min(2, classRelicCount)) / 10) * 100));
+    var rainbowPct = Math.min(100, Math.round(((Math.min(8, mythicCount) + Math.min(4, uniqueImpCount)) / 12) * 100));
+    var bestRoute = 'pure_set';
+    if (hybridPct >= purePct && hybridPct >= rainbowPct) bestRoute = 'hybrid';
+    else if (rainbowPct > purePct && rainbowPct > hybridPct) bestRoute = 'rainbow_mythic';
+    var baseTipZh = bestRoute === 'hybrid'
+      ? '推荐走「6件镇锻+2秘法注魂+2职业圣物」混搭天花板路线'
+      : (bestRoute === 'rainbow_mythic'
+        ? '推荐走「多区域神话散件」路线，叠满不同区域原生基底机制'
+        : '推荐走「8件区域镇锻套装」路线，稳步强化至+3/+5里程碑');
+    var nextStep = recommendNextGearUpgradeStep(hero, global.G && global.G.vault, false);
+    var tipZh = baseTipZh + (nextStep && nextStep.textZh ? (' · 下一步：' + nextStep.textZh) : '');
+    return {
+      craftedCount: craftedCount,
+      infusedCount: infusedCount,
+      classRelicCount: classRelicCount,
+      mythicCount: mythicCount,
+      uniqueImplicitCount: uniqueImpCount,
+      routes: { pure_set: purePct, hybrid: hybridPct, rainbow_mythic: rainbowPct },
+      recommendedRoute: bestRoute,
+      nextStep: nextStep,
+      tipZh: tipZh
+    };
+  }
+
+  function suggestRosterSwapForRegion(partyHeroes, benchRoster, regionId, forceEn) {
+    var en = (typeof forceEn === 'boolean') ? forceEn : isEnglish();
+    var party = Array.isArray(partyHeroes) ? partyHeroes.filter(Boolean) : [];
+    var partyIds = Object.create(null);
+    for (var pi = 0; pi < party.length; pi++) {
+      var pid = party[pi].uid || party[pi].id;
+      if (pid) partyIds[String(pid)] = true;
+    }
+    var bench = (Array.isArray(benchRoster) ? benchRoster : []).filter(function (b) {
+      if (!b || typeof b !== 'object' || b.dead) return false;
+      if ((Number(b.stress) || 0) >= 90) return false;
+      var bid = b.uid || b.id;
+      if (bid && partyIds[String(bid)]) return false;
+      return true;
+    });
+    if (!bench.length) {
+      return { shouldSwap: false, deltaScore: 0, summaryText: '' };
+    }
+
+    var evalSquad = function (sq) {
+      var diag = diagnosePartyBuildGaps(sq, en);
+      var mu = regionId ? computeRegionMatchupAdvice(sq, regionId, en) : null;
+      var rx = computePartyReachableReactions(sq);
+      var muPts = !mu ? 0 : (mu.status === 'advantaged' ? 18 : (mu.status === 'resisted' ? -20 : 0));
+      var rxPts = Math.min(36, (rx.tripleReachable ? rx.tripleReachable.length : 0) * 4 + (rx.dualReachable ? rx.dualReachable.length : 0));
+      var sizePts = Math.min(4, sq.length) * 15;
+      return {
+        total: (diag ? diag.score : 0) + muPts + rxPts + sizePts,
+        diag: diag,
+        mu: mu,
+        rx: rx
+      };
+    };
+
+    var base = evalSquad(party);
+    var best = null;
+    for (var bi = 0; bi < bench.length; bi++) {
+      var cand = bench[bi];
+      if (party.length < 4) {
+        var nextAdd = party.concat([cand]);
+        var evAdd = evalSquad(nextAdd);
+        var dAdd = evAdd.total - base.total;
+        if (!best || dAdd > best.deltaScore) {
+          best = { action: 'add', cand: cand, rep: null, deltaScore: dAdd, ev: evAdd };
+        }
+      } else {
+        for (var si = 0; si < party.length; si++) {
+          var nextSw = party.slice();
+          nextSw[si] = cand;
+          var evSw = evalSquad(nextSw);
+          var dSw = evSw.total - base.total;
+          if (!best || dSw > best.deltaScore) {
+            best = { action: 'swap', cand: cand, rep: party[si], deltaScore: dSw, ev: evSw };
+          }
+        }
+      }
+    }
+
+    if (!best || best.deltaScore < 12) {
+      return { shouldSwap: false, deltaScore: best ? best.deltaScore : 0, summaryText: '' };
+    }
+    var cName = best.cand.name || best.cand.zh || best.cand.id || 'Hero';
+    var rName = best.rep ? (best.rep.name || best.rep.zh || best.rep.id || 'Hero') : null;
+    var reasonsZh = [], reasonsEn = [];
+    if (best.ev.diag && base.diag && best.ev.diag.score > base.diag.score) {
+      reasonsZh.push('补齐队伍职能短板');
+      reasonsEn.push('fills party role gap');
+    }
+    if (best.ev.mu && base.mu && best.ev.mu.status !== base.mu.status && best.ev.mu.status === 'advantaged') {
+      reasonsZh.push('强化区域抗性克制');
+      reasonsEn.push('exploits region weakness');
+    }
+    if (best.ev.rx && base.rx && best.ev.rx.tripleReachable.length > base.rx.tripleReachable.length) {
+      reasonsZh.push('新增' + (best.ev.rx.tripleReachable.length - base.rx.tripleReachable.length) + '组三元素终极反应');
+      reasonsEn.push('unlocks +' + (best.ev.rx.tripleReachable.length - base.rx.tripleReachable.length) + ' triple reactions');
+    }
+    if (!reasonsZh.length) {
+      reasonsZh.push('综合战力评分 +' + best.deltaScore);
+      reasonsEn.push('squad synergy +' + best.deltaScore);
+    }
+    var reasonZh = reasonsZh.join(' · ');
+    var reasonEn = reasonsEn.join(' · ');
+    var sumZh = best.action === 'add'
+      ? ('💡 编队建议：补入「' + cName + '」（' + reasonZh + '）')
+      : ('💡 换人建议：用「' + cName + '」替换「' + rName + '」（' + reasonZh + '）');
+    var sumEn = best.action === 'add'
+      ? ('💡 Squad Tip: Add ' + cName + ' (' + reasonEn + ')')
+      : ('💡 Swap Tip: ' + cName + ' for ' + rName + ' (' + reasonEn + ')');
+    return {
+      shouldSwap: true,
+      action: best.action,
+      benchHeroId: best.cand.uid || best.cand.id || null,
+      benchHeroName: cName,
+      replaceHeroId: best.rep ? (best.rep.uid || best.rep.id || null) : null,
+      replaceHeroName: rName,
+      deltaScore: best.deltaScore,
+      reasonZh: reasonZh,
+      reasonEn: reasonEn,
+      summaryText: en ? sumEn : sumZh
+    };
+  }
+
+  var SUPPLY_UNIT_PRICES = Object.freeze({
+    food: 75,
+    torch: 75,
+    bandage: 150,
+    antivenom: 150,
+    holy_water: 150,
+    laudanum: 100,
+    shovel: 250,
+    key: 200
+  });
+
+  var REGION_SUPPLY_BIAS = Object.freeze({
+    rlyeh_abyss: {
+      extras: { holy_water: 2, laudanum: 2 },
+      zh: '拉莱耶深渊高压力+异界古物，建议多带圣水与镇静剂',
+      en: "R'lyeh Abyss has high stress & eldritch curios — pack Holy Water & Laudanum"
+    },
+    northern_frost: {
+      extras: { food: 4, torch: 2, shovel: 1 },
+      zh: '北境寒霜饥饿与暗度消耗快，建议多带干粮与火把',
+      en: 'Northern Frost drains hunger & light faster — pack extra Food & Torches'
+    },
+    mediterranean_hades: {
+      extras: { holy_water: 2, key: 2 },
+      zh: '冥界神殿诅咒与秘藏多，建议多带圣水与万能钥匙',
+      en: 'Hades Sanctum has curses & locked relics — pack Holy Water & Skeleton Keys'
+    },
+    ancient_cradle: {
+      extras: { antivenom: 2, shovel: 2 },
+      zh: '古文明遗迹流沙塌方与毒雾多，建议多带解毒剂与铁铲',
+      en: 'Ancient Cradle has cave-ins & venom — pack Antivenom & Shovels'
+    },
+    celtic_mists: {
+      extras: { antivenom: 3, bandage: 1 },
+      zh: '凯尔特迷雾腐蚀剧毒密集，建议优先补足解毒剂',
+      en: 'Celtic Mists is heavy on Blight — prioritize Antivenom'
+    },
+    yomi_hyakki: {
+      extras: { bandage: 3, laudanum: 1 },
+      zh: '黄泉百鬼高频流血与怨念，建议多带绷带与镇静剂',
+      en: 'Yomi Hyakki inflicts heavy Bleed & dread — pack Bandages & Laudanum'
+    },
+    mesoamerica_eclipse: {
+      extras: { torch: 3, bandage: 2 },
+      zh: '日蚀祭坛火把衰减与献祭流血高，建议补足火把与绷带',
+      en: 'Mesoamerica Eclipse drains light & bleeds — pack Torches & Bandages'
+    }
+  });
+
+  function computeSmartSupplyLoadout(regionId, difficultyId, lengthId, goldBudget, opts) {
+    var en = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
+    var len = (lengthId === 'long' || lengthId === 'medium') ? lengthId : 'short';
+    var diff = (difficultyId === 'darkest' || difficultyId === 'champion' || difficultyId === 'veteran') ? difficultyId : 'apprentice';
+    var baseMap = {
+      short:  { food: 8,  torch: 6,  bandage: 1, antivenom: 1, holy_water: 1, laudanum: 0, shovel: 1, key: 1 },
+      medium: { food: 12, torch: 10, bandage: 2, antivenom: 2, holy_water: 1, laudanum: 1, shovel: 2, key: 2 },
+      long:   { food: 16, torch: 14, bandage: 3, antivenom: 3, holy_water: 2, laudanum: 2, shovel: 3, key: 2 }
+    };
+    var qty = Object.assign({}, baseMap[len]);
+    var diffBoost = diff === 'darkest' ? 2 : (diff === 'champion' ? 1 : 0);
+    if (diffBoost > 0) {
+      qty.torch += diffBoost * 2;
+      qty.food += diffBoost * 2;
+      qty.laudanum += diffBoost;
+    }
+    var regKey = (typeof regionId === 'string' && Object.prototype.hasOwnProperty.call(REGION_SUPPLY_BIAS, regionId)) ? regionId : null;
+    var regMeta = regKey ? REGION_SUPPLY_BIAS[regKey] : null;
+    if (regMeta && regMeta.extras) {
+      var eKeys = Object.keys(regMeta.extras);
+      for (var i = 0; i < eKeys.length; i++) {
+        var ek = eKeys[i];
+        qty[ek] = (qty[ek] || 0) + regMeta.extras[ek];
+      }
+    }
+    function _calcCost(q) {
+      var sum = 0;
+      var ks = Object.keys(SUPPLY_UNIT_PRICES);
+      for (var k = 0; k < ks.length; k++) {
+        sum += Math.max(0, Math.floor(Number(q[ks[k]]) || 0)) * SUPPLY_UNIT_PRICES[ks[k]];
+      }
+      return sum;
+    }
+    var idealCost = _calcCost(qty);
+    var hasBudget = Number.isFinite(Number(goldBudget)) && Number(goldBudget) >= 0;
+    var budget = hasBudget ? Math.floor(Number(goldBudget)) : Infinity;
+    var trimmed = false;
+    // Trim lowest-priority supplies first when over budget
+    var trimOrder = ['key', 'laudanum', 'holy_water', 'shovel', 'antivenom', 'bandage', 'torch', 'food'];
+    var guard = 0;
+    while (_calcCost(qty) > budget && guard < 200) {
+      guard++;
+      var reduced = false;
+      for (var ti = 0; ti < trimOrder.length; ti++) {
+        var tk = trimOrder[ti];
+        if (qty[tk] > 0) {
+          qty[tk]--;
+          trimmed = true;
+          reduced = true;
+          break;
+        }
+      }
+      if (!reduced) break;
+    }
+    var totalCost = _calcCost(qty);
+    var labelsZh = { food: '干粮', torch: '火把', bandage: '绷带', antivenom: '解毒', holy_water: '圣水', laudanum: '镇静', shovel: '铁铲', key: '钥匙' };
+    var labelsEn = { food: 'Food', torch: 'Torch', bandage: 'Bandage', antivenom: 'Antivenom', holy_water: 'HolyWater', laudanum: 'Laudanum', shovel: 'Shovel', key: 'Key' };
+    var order = ['food', 'torch', 'bandage', 'antivenom', 'holy_water', 'laudanum', 'shovel', 'key'];
+    var items = [];
+    for (var oi = 0; oi < order.length; oi++) {
+      var id = order[oi];
+      if (qty[id] > 0) {
+        items.push({ id: id, qty: qty[id], unitCost: SUPPLY_UNIT_PRICES[id], cost: qty[id] * SUPPLY_UNIT_PRICES[id], labelZh: labelsZh[id], labelEn: labelsEn[id] });
+      }
+    }
+    var affordability = !trimmed ? 'full' : (totalCost > 0 ? 'budget_trimmed' : 'insufficient');
+    var topStrZh = items.slice(0, 4).map(function (it) { return it.labelZh + '×' + it.qty; }).join(' ');
+    var topStrEn = items.slice(0, 4).map(function (it) { return it.labelEn + '×' + it.qty; }).join(' ');
+    var summaryZh = '🎒 推荐补给(' + totalCost + 'G' + (trimmed ? '/预算精简' : '') + ')：' + (topStrZh || '预算不足');
+    var summaryEn = '🎒 Recommended Supplies (' + totalCost + 'G' + (trimmed ? ', trimmed' : '') + '): ' + (topStrEn || 'Low Gold');
+    return {
+      regionId: regKey || 'generic',
+      difficultyId: diff,
+      lengthId: len,
+      items: items,
+      quantities: qty,
+      idealCost: idealCost,
+      totalCost: totalCost,
+      budgetLeft: hasBudget ? Math.max(0, budget - totalCost) : null,
+      affordability: affordability,
+      regionReasonZh: regMeta ? regMeta.zh : '常规远征配置：优先保障火把与干粮续航',
+      regionReasonEn: regMeta ? regMeta.en : 'Standard loadout: prioritize Torch & Food sustain',
+      summaryZh: summaryZh,
+      summaryEn: summaryEn,
+      summaryText: en ? summaryEn : summaryZh
+    };
+  }
+
+  function computeBlacksmithCraftAdvisor(party, vault, resources, regionId, opts) {
+    var en = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
+    var heroes = Array.isArray(party) ? party.filter(Boolean) : [];
+    var bag = Array.isArray(vault) ? vault.filter(Boolean) : [];
+    var res = resources && typeof resources === 'object' ? resources : {};
+    var _rawBsG = Number(res.gold);
+    var _rawBsO = Number(res.ore);
+    var gold = Number.isFinite(_rawBsG) ? Math.max(0, Math.min(1e9, _rawBsG)) : 0;
+    var ore = Number.isFinite(_rawBsO) ? Math.max(0, Math.min(1e6, _rawBsO)) : 0;
+    var slots = ['weapon', 'armor', 'trinket1', 'trinket2'];
+    var rarRank = { common: 1, uncommon: 2, rare: 3, epic: 4, legendary: 5, mythic: 6 };
+    var actions = [];
+
+    // 1. Free 0-gold upgrades sitting in vault
+    for (var hi = 0; hi < heroes.length; hi++) {
+      var h = heroes[hi];
+      var hName = String(h.zh_name || h.name || h.id || 'Hero');
+      for (var bi = 0; bi < bag.length; bi++) {
+        var cand = bag[bi];
+        if (!cand || !cand.slot) continue;
+        var curSlotItem = (h.equip || h.equipment || {})[cand.slot] || null;
+        var sc = scoreGearUpgradeForHero(cand.stats || cand, (curSlotItem && (curSlotItem.stats || curSlotItem)) || {}, false);
+        if (sc && Number(sc.score) >= 5) {
+          actions.push({
+            type: 'equip_from_vault',
+            heroId: h.id || h.uid || null,
+            heroName: hName,
+            slot: cand.slot,
+            itemName: String(cand.zh || cand.name || cand.id || 'Gear'),
+            goldCost: 0,
+            oreCost: 0,
+            affordable: true,
+            roiScore: 1000 + Number(sc.score) * 10,
+            reasonZh: '✨ 免费换装：给 ' + hName + ' 换上仓库【' + (cand.zh || cand.name || cand.id) + '】(+战力 ' + Math.round(sc.score) + ')',
+            reasonEn: '✨ Free Upgrade: Equip [' + (cand.en || cand.name || cand.id) + '] on ' + hName + ' (+' + Math.round(sc.score) + ' score)'
+          });
+        }
+      }
+
+      // 2. Enhance equipped Legendary/Mythic/Epic gear below +5
+      var eq = h.equip || h.equipment || {};
+      var enhMap = h.enhanceMap || {};
+      for (var si = 0; si < slots.length; si++) {
+        var sl = slots[si];
+        var cur = eq[sl];
+        if (cur && typeof cur === 'object') {
+          var rr = rarRank[String(cur.rarity || 'common').toLowerCase()] || 1;
+          var lvl = Math.max(0, Math.min(10, Math.floor(Number(enhMap[sl] || cur.enhance || 0))));
+          if (rr >= 4 && lvl < 5) {
+            var gCost = 100 * (lvl + 1);
+            var oCost = 4 * (lvl + 1);
+            var canAfford = gold >= gCost && ore >= oCost;
+            var gain = rr * 6;
+            actions.push({
+              type: 'enhance_gear',
+              heroId: h.id || h.uid || null,
+              heroName: hName,
+              slot: sl,
+              itemName: String(cur.zh || cur.name || cur.id || sl),
+              currentLevel: lvl,
+              goldCost: gCost,
+              oreCost: oCost,
+              affordable: canAfford,
+              roiScore: (canAfford ? 500 : 120) + Math.round((gain / Math.max(50, gCost)) * 1000),
+              reasonZh: '⚒️ 强化主力：' + hName + ' 的【' + (cur.zh || cur.name || sl) + '】+' + lvl + '→+' + (lvl + 1) + ' (' + gCost + 'G/' + oCost + '精铁)',
+              reasonEn: '⚒️ Enhance: ' + hName + "'s [" + (cur.en || cur.name || sl) + '] +' + lvl + '→+' + (lvl + 1) + ' (' + gCost + 'G/' + oCost + ' Ore)'
+            });
+          }
+        } else {
+          // 3. Craft to fill empty slot (base 240G + 14 Ore)
+          var cGold = 240;
+          var cOre = 14;
+          var cAfford = gold >= cGold && ore >= cOre;
+          actions.push({
+            type: 'craft_region_gear',
+            heroId: h.id || h.uid || null,
+            heroName: hName,
+            slot: sl,
+            regionId: typeof regionId === 'string' ? regionId : null,
+            goldCost: cGold,
+            oreCost: cOre,
+            affordable: cAfford,
+            roiScore: (cAfford ? 650 : 180) + (sl === 'weapon' ? 80 : 40),
+            reasonZh: '🔨 补齐空位：为 ' + hName + ' 打造 ' + sl + ' 槽位装备 (' + cGold + 'G/' + cOre + '精铁)',
+            reasonEn: '🔨 Fill Empty Slot: Craft ' + sl + ' for ' + hName + ' (' + cGold + 'G/' + cOre + ' Ore)'
+          });
+        }
+      }
+    }
+
+    actions.sort(function (a, b) {
+      if (a.affordable !== b.affordable) return a.affordable ? -1 : 1;
+      return b.roiScore - a.roiScore;
+    });
+    var top = actions.slice(0, 5);
+    var best = top[0] || null;
+    var affordableCount = actions.filter(function (a) { return a.affordable; }).length;
+    var sumZh = best ? best.reasonZh : '✅ 当前出征装备已全部齐备，可攒精铁冲击高阶区域基底';
+    var sumEn = best ? best.reasonEn : '✅ Party gear is solid — save Ore for high-tier regional implicits';
+    return {
+      bestAction: best,
+      actions: top,
+      affordableCount: affordableCount,
+      summaryZh: sumZh,
+      summaryEn: sumEn,
+      summaryText: en ? sumEn : sumZh
+    };
+  }
+
+  function computePreEmbarkScorecard(party, state, regionId, opts) {
+    var en = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
+    var heroes = Array.isArray(party) ? party.filter(Boolean).slice(0, 4) : [];
+    var st = (state && typeof state === 'object') ? state : {};
+    var reg = typeof regionId === 'string' ? regionId : (st.selectedRegion || '');
+
+    // 1. Party size & HP/Stress health (max 30)
+    var hpStressScore = 0;
+    var lowHp = 0, hiStress = 0;
+    if (heroes.length >= 4) hpStressScore += 14;
+    else hpStressScore += heroes.length * 3;
+    for (var i = 0; i < heroes.length; i++) {
+      var h = heroes[i];
+      var hp = Number(h.hp != null ? h.hp : (h.maxHp || 1));
+      var mhp = Math.max(1, Number(h.maxHp || (h.stats && h.stats.maxHp) || 1));
+      if (hp / mhp < 0.65) lowHp++;
+      if (Number(h.stress || 0) >= 80) hiStress++;
+    }
+    hpStressScore += Math.max(0, 16 - lowHp * 5 - hiStress * 5);
+
+    // 2. Squad elemental synergy (max 25)
+    var syn = computeSquadSynergySummary(heroes);
+    var synScore = syn && syn.tier === 'S' ? 25 : (syn && syn.tier === 'A' ? 20 : (syn && syn.tier === 'B' ? 14 : 8));
+
+    // 3. Formation usability (max 20)
+    var formAdv = (heroes.length >= 2 && typeof global.computeOptimalFormationOrder === 'function')
+      ? global.computeOptimalFormationOrder(heroes, { forceEn: en })
+      : null;
+    var formScore = (!formAdv || !formAdv.shouldReorder) ? 20 : Math.max(6, 20 - (formAdv.mispositioned ? formAdv.mispositioned.length * 6 : 6));
+
+    // 4. Supply readiness (max 15)
+    var sup = st.supplies || {};
+    var food = Number(sup.food || 0), torch = Number(sup.torch || 0);
+    var supScore = (food >= 8 ? 8 : Math.round((food / 8) * 8)) + (torch >= 6 ? 7 : Math.round((torch / 6) * 7));
+
+    // 5. Boss Implicits / Gear polish bonus (max 10)
+    var impRes = (global.DDRetention && typeof global.DDRetention.computeBossImplicitSynergyTips === 'function')
+      ? global.DDRetention.computeBossImplicitSynergyTips(heroes, { forceEn: en })
+      : null;
+    var impScore = impRes ? Math.min(10, impRes.syncedCount * 4 + (impRes.activeCount > 0 ? 2 : 0)) : 5;
+
+    var total = Math.max(0, Math.min(100, hpStressScore + synScore + formScore + supScore + impScore));
+    var grade = total >= 82 ? 'S' : (total >= 68 ? 'A' : (total >= 50 ? 'B' : 'C'));
+
+    var topActionZh = '✅ 阵容、站位与补给均已就绪，可直接启程';
+    var topActionEn = '✅ Squad, formation & supplies are ready — embark!';
+    if (heroes.length < 4) {
+      topActionZh = '👥 编队未满 4 人，建议先在酒馆补齐阵容';
+      topActionEn = '👥 Party under 4 heroes — recruit before embarking';
+    } else if (lowHp > 0 || hiStress > 0) {
+      topActionZh = '🏥 队内存在残血/高压英雄，建议先休整或轮换替补';
+      topActionEn = '🏥 Low HP or High Stress detected — rest or swap heroes';
+    } else if (formAdv && formAdv.shouldReorder) {
+      topActionZh = formAdv.summaryZh;
+      topActionEn = formAdv.summaryEn;
+    } else if (supScore < 12) {
+      var load = computeSmartSupplyLoadout(reg, st.selectedDifficulty || 'apprentice', st.selectedLength || 'short', st.gold != null ? st.gold : 9999, { forceEn: en });
+      topActionZh = load.summaryZh;
+      topActionEn = load.summaryEn;
+    }
+
+    var summaryZh = '📋 出征综合评级 ' + grade + ' (' + total + '/100) · ' + topActionZh;
+    var summaryEn = '📋 Pre-Embark Rating ' + grade + ' (' + total + '/100) · ' + topActionEn;
+    return {
+      score: total,
+      grade: grade,
+      breakdown: {
+        hpStress: hpStressScore,
+        squadSynergy: synScore,
+        formationUsability: formScore,
+        supplyReadiness: supScore,
+        bossImplicits: impScore
+      },
+      topActionZh: topActionZh,
+      topActionEn: topActionEn,
+      summaryZh: summaryZh,
+      summaryEn: summaryEn,
+      summaryText: en ? summaryEn : summaryZh
+    };
+  }
+
+  function computeTavernRecoverySchedule(roster, partyUids, gold, opts) {
+    var list = Array.isArray(roster) ? roster.filter(Boolean) : [];
+    var pSet = Object.create(null);
+    if (Array.isArray(partyUids)) {
+      for (var pi = 0; pi < partyUids.length; pi++) {
+        if (partyUids[pi]) pSet[String(partyUids[pi])] = true;
+      }
+    }
+    var _rawGold = Number(gold);
+    var budget = Number.isFinite(_rawGold) ? Math.max(0, Math.min(1e9, Math.floor(_rawGold))) : 0;
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
+    var _rawSlots = Number(opts && opts.maxSlots);
+    var maxSlots = Number.isFinite(_rawSlots) ? Math.max(1, Math.min(4, Math.floor(_rawSlots))) : 3;
+
+    var candidates = [];
+    var healthyBench = [];
+    for (var i = 0; i < list.length; i++) {
+      var h = list[i];
+      var uid = String(h.uid || h.id || ('hero_' + i));
+      var inParty = !!pSet[uid];
+      var _rawMhp = Number((h.stats && h.stats.maxHp) || h.maxHp);
+      var mhp = (Number.isFinite(_rawMhp) && _rawMhp > 0) ? _rawMhp : 40;
+      var _rawHp = (h.hp != null) ? Number(h.hp) : mhp;
+      var hp = Number.isFinite(_rawHp) ? Math.max(0, Math.min(mhp, _rawHp)) : mhp;
+      var hpPct = Math.round((hp / mhp) * 100);
+      var _rawSt = Number(h.stress);
+      var stress = Number.isFinite(_rawSt) ? Math.max(0, Math.min(200, Math.round(_rawSt))) : 0;
+      var afflicted = !!(h.affliction || (h.resolveState && h.resolveState.type === 'affliction') || stress >= 100);
+      var name = String(h.zh_name || h.name || h.id || uid);
+
+      if (!inParty && !afflicted && stress < 45 && hpPct >= 75) {
+        healthyBench.push({ uid: uid, name: name, stress: stress, hpPct: hpPct, level: Number(h.level || 1) });
+      }
+      if (!afflicted && stress < 50 && hpPct >= 70) continue;
+
+      var urgency = 0;
+      if (afflicted) urgency += 100;
+      else if (stress >= 80) urgency += 70;
+      else if (stress >= 50) urgency += 40;
+      if (hpPct < 50) urgency += 35;
+      else if (hpPct < 70) urgency += 15;
+      if (inParty) urgency += 15;
+
+      var facility = (afflicted || stress >= 80)
+        ? { id: 'abbey_penance', cost: 220, labelZh: '修道院深层减压', labelEn: 'Abbey Penance' }
+        : (stress >= 50)
+          ? { id: 'tavern_ale', cost: 120, labelZh: '酒馆舒压小酌', labelEn: 'Tavern Ale' }
+          : { id: 'sanitarium_rest', cost: 90, labelZh: '疗养院休整回血', labelEn: 'Sanitarium Rest' };
+
+      candidates.push({
+        uid: uid,
+        name: name,
+        inParty: inParty,
+        stress: stress,
+        hpPct: hpPct,
+        afflicted: afflicted,
+        urgency: urgency,
+        facilityId: facility.id,
+        facilityLabelZh: facility.labelZh,
+        facilityLabelEn: facility.labelEn,
+        cost: facility.cost
+      });
+    }
+
+    candidates.sort(function (a, b) { return b.urgency - a.urgency || b.stress - a.stress; });
+    healthyBench.sort(function (a, b) { return a.stress - b.stress || b.hpPct - a.hpPct || b.level - a.level; });
+
+    var remGold = budget;
+    var schedule = [];
+    var totalCost = 0;
+    var affordableCount = 0;
+    for (var ci = 0; ci < candidates.length && schedule.length < maxSlots; ci++) {
+      var c = candidates[ci];
+      var canAfford = remGold >= c.cost;
+      if (canAfford) {
+        remGold -= c.cost;
+        totalCost += c.cost;
+        affordableCount++;
+      }
+      schedule.push(Object.assign({}, c, { affordable: canAfford }));
+    }
+
+    var swapSuggestions = [];
+    var usedBench = Object.create(null);
+    for (var si = 0; si < schedule.length; si++) {
+      var item = schedule[si];
+      if (!item.inParty) continue;
+      if (!item.afflicted && item.stress < 75 && item.hpPct >= 50) continue;
+      for (var bi = 0; bi < healthyBench.length; bi++) {
+        var b = healthyBench[bi];
+        if (usedBench[b.uid]) continue;
+        usedBench[b.uid] = true;
+        swapSuggestions.push({
+          outUid: item.uid,
+          outName: item.name,
+          inUid: b.uid,
+          inName: b.name,
+          reasonZh: '建议轮换：' + item.name + '（压力' + item.stress + '）→ 替补 ' + b.name + '（压力' + b.stress + '）',
+          reasonEn: 'Swap: ' + item.name + ' (Stress ' + item.stress + ') -> Bench ' + b.name + ' (Stress ' + b.stress + ')'
+        });
+        break;
+      }
+    }
+
+    var needsRecovery = schedule.length > 0;
+    var summaryZh = !needsRecovery
+      ? '🍺 酒馆/修道院排班：全员状态良好，无需休整轮换'
+      : ('🍺 休整排班 ' + affordableCount + '/' + schedule.length + ' 席（预算 ' + totalCost + 'G）：首推 ' + schedule[0].name + ' → ' + schedule[0].facilityLabelZh + (swapSuggestions.length ? (' · ' + swapSuggestions[0].reasonZh) : ''));
+    var summaryEn = !needsRecovery
+      ? '🍺 Recovery Schedule: Roster healthy, no downtime needed'
+      : ('🍺 Recovery ' + affordableCount + '/' + schedule.length + ' slot(s) (' + totalCost + 'G): First ' + schedule[0].name + ' -> ' + schedule[0].facilityLabelEn + (swapSuggestions.length ? (' · ' + swapSuggestions[0].reasonEn) : ''));
+
+    return {
+      needsRecovery: needsRecovery,
+      totalCost: totalCost,
+      remainingGold: remGold,
+      affordableCount: affordableCount,
+      schedule: schedule,
+      swapSuggestions: swapSuggestions,
+      summaryZh: summaryZh,
+      summaryEn: summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+  function validateSanctuaryUiState(gameState, opts) {
+    var g = (gameState && typeof gameState === 'object') ? gameState : null;
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
+    if (!g) {
+      return {
+        valid: false,
+        issues: ['missing_state'],
+        deadInParty: [],
+        orphanPartyUids: [],
+        duplicatePartyUids: [],
+        summaryZh: '⚠️ 圣所状态缺失，已回退至安全默认视图',
+        summaryEn: '⚠️ Sanctuary state missing — using safe fallback view',
+        summaryText: isEn ? '⚠️ Sanctuary state missing — using safe fallback view' : '⚠️ 圣所状态缺失，已回退至安全默认视图'
+      };
+    }
+    var issues = [];
+    var roster = Array.isArray(g.roster) ? g.roster.filter(Boolean) : [];
+    var byUid = Object.create(null);
+    for (var i = 0; i < roster.length; i++) {
+      if (roster[i] && typeof roster[i].uid === 'string' && roster[i].uid) {
+        byUid[roster[i].uid] = roster[i];
+      }
+    }
+    var rawParty = Array.isArray(g.partyUids) ? g.partyUids : (Array.isArray(g.party) ? g.party : []);
+    var seen = Object.create(null);
+    var deadInParty = [];
+    var orphanPartyUids = [];
+    var duplicatePartyUids = [];
+    for (var pi = 0; pi < rawParty.length; pi++) {
+      var uid = rawParty[pi];
+      if (typeof uid !== 'string' || !uid || !byUid[uid]) {
+        orphanPartyUids.push(String(uid));
+        continue;
+      }
+      if (seen[uid]) {
+        duplicatePartyUids.push(uid);
+        continue;
+      }
+      seen[uid] = true;
+      var h = byUid[uid];
+      if (h.dead || h.alive === false) deadInParty.push(uid);
+    }
+    if (orphanPartyUids.length) issues.push('orphan_party_uid');
+    if (duplicatePartyUids.length) issues.push('duplicate_party_uid');
+    if (deadInParty.length) issues.push('dead_hero_in_party');
+
+    var resChecks = [g.gold, (g.forgeOre !== undefined ? g.forgeOre : g.ore), g.heirlooms];
+    for (var ri = 0; ri < resChecks.length; ri++) {
+      var rv = resChecks[ri];
+      if (rv !== undefined && (!Number.isFinite(Number(rv)) || Number(rv) < 0)) {
+        issues.push('invalid_resource_value');
+        break;
+      }
+    }
+
+    var valid = issues.length === 0;
+    var summaryZh = valid
+      ? '✅ 圣所编队与资源状态校验通过'
+      : ('⚠️ 圣所状态异常（' + issues.join(', ') + '），建议自动修正编队与资源');
+    var summaryEn = valid
+      ? '✅ Sanctuary roster & resource state valid'
+      : ('⚠️ Sanctuary state issues (' + issues.join(', ') + ') — auto-repair recommended');
+    return {
+      valid: valid,
+      issues: issues,
+      deadInParty: deadInParty,
+      orphanPartyUids: orphanPartyUids,
+      duplicatePartyUids: duplicatePartyUids,
+      summaryZh: summaryZh,
+      summaryEn: summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+  function computeEquipSwapDeltaPreview(hero, candidateItem, currentItem, opts) {
+    var isEn = !!(opts && opts.forceEn) || isEnglish();
+    var h = (hero && typeof hero === 'object') ? hero : {};
+    var cand = (candidateItem && typeof candidateItem === 'object') ? candidateItem : null;
+    var curr = (currentItem && typeof currentItem === 'object') ? currentItem : null;
+    var STAT_KEYS = ['atk', 'dmgPct', 'hp', 'spd', 'crit', 'def', 'res', 'dodge', 'healPct'];
+    var deltas = {};
+    var netScore = 0;
+    var cStats = (cand && cand.stats && typeof cand.stats === 'object') ? cand.stats : {};
+    var oStats = (curr && curr.stats && typeof curr.stats === 'object') ? curr.stats : {};
+    for (var i = 0; i < STAT_KEYS.length; i++) {
+      var k = STAT_KEYS[i];
+      var cv = Number(Object.prototype.hasOwnProperty.call(cStats, k) ? cStats[k] : 0);
+      var ov = Number(Object.prototype.hasOwnProperty.call(oStats, k) ? oStats[k] : 0);
+      var d = (Number.isFinite(cv) ? cv : 0) - (Number.isFinite(ov) ? ov : 0);
+      if (d !== 0) {
+        deltas[k] = Math.round(d * 100) / 100;
+        netScore += d * (k === 'hp' ? 0.35 : (k === 'spd' ? 3.0 : (k === 'crit' ? 2.2 : 1.5)));
+      }
+    }
+
+    // Collect currently equipped items (excluding the slot being replaced)
+    var slotKey = (cand && cand.slot) || (curr && curr.slot) || '';
+    var eqObj = (h.equipment && typeof h.equipment === 'object') ? h.equipment : (h.equip && typeof h.equip === 'object' ? h.equip : {});
+    var setCountsBefore = Object.create(null);
+    var setCountsAfter = Object.create(null);
+    var implicitCountsAfter = Object.create(null);
+    var infusedAfter = 0;
+
+    var slotKeys = Object.keys(eqObj);
+    for (var s = 0; s < slotKeys.length; s++) {
+      var sk = slotKeys[s];
+      var it = eqObj[sk];
+      if (!it || typeof it !== 'object') continue;
+      if (it.setId && typeof it.setId === 'string') {
+        setCountsBefore[it.setId] = (setCountsBefore[it.setId] || 0) + 1;
+      }
+      var eff = (sk === slotKey && cand) ? cand : it;
+      if (eff.setId && typeof eff.setId === 'string') {
+        setCountsAfter[eff.setId] = (setCountsAfter[eff.setId] || 0) + 1;
+      }
+      var impId = eff.implicitId || (eff.implicit && eff.implicit.id) || null;
+      if (impId && typeof impId === 'string') {
+        implicitCountsAfter[impId] = (implicitCountsAfter[impId] || 0) + 1;
+      }
+      if (eff.soulInfused || eff.infused) infusedAfter++;
+    }
+    if (cand && (!slotKey || !Object.prototype.hasOwnProperty.call(eqObj, slotKey))) {
+      if (cand.setId && typeof cand.setId === 'string') {
+        setCountsAfter[cand.setId] = (setCountsAfter[cand.setId] || 0) + 1;
+      }
+      var cImp = cand.implicitId || (cand.implicit && cand.implicit.id) || null;
+      if (cImp && typeof cImp === 'string') {
+        implicitCountsAfter[cImp] = (implicitCountsAfter[cImp] || 0) + 1;
+      }
+      if (cand.soulInfused || cand.infused) infusedAfter++;
+    }
+
+    var BREAKPOINTS = [2, 4, 6, 8];
+    var breakpointsGained = [];
+    var breakpointsLost = [];
+    var allSets = Object.keys(setCountsBefore).concat(Object.keys(setCountsAfter));
+    var seenSets = Object.create(null);
+    for (var b = 0; b < allSets.length; b++) {
+      var sid = allSets[b];
+      if (seenSets[sid]) continue;
+      seenSets[sid] = true;
+      var bef = setCountsBefore[sid] || 0;
+      var aft = setCountsAfter[sid] || 0;
+      for (var bp = 0; bp < BREAKPOINTS.length; bp++) {
+        var t = BREAKPOINTS[bp];
+        if (bef < t && aft >= t) breakpointsGained.push(sid + ':' + t + 'pc');
+        if (bef >= t && aft < t) breakpointsLost.push(sid + ':' + t + 'pc');
+      }
+    }
+
+    var warningsZh = [];
+    var warningsEn = [];
+    if (breakpointsLost.length) {
+      warningsZh.push('⚠️ 将失去套装阈值：' + breakpointsLost.join(', '));
+      warningsEn.push('⚠️ Loses set threshold: ' + breakpointsLost.join(', '));
+    }
+    var candImp = cand && (cand.implicitId || (cand.implicit && cand.implicit.id)) || null;
+    if (candImp && (implicitCountsAfter[candImp] || 0) > 1) {
+      warningsZh.push('⚠️ 同名首领隐式词条不叠加（' + candImp + '）');
+      warningsEn.push('⚠️ Duplicate Boss implicit does not stack (' + candImp + ')');
+    }
+    if (infusedAfter > 2) {
+      warningsZh.push('⚠️ 超出单英雄秘法注魂上限（最多 2 件）');
+      warningsEn.push('⚠️ Exceeds Soul Infuse cap (max 2 per hero)');
+    }
+
+    var verdict = (warningsZh.length && netScore < 15) ? 'caution' : (netScore > 0 || breakpointsGained.length ? 'upgrade' : (netScore < 0 ? 'downgrade' : 'sidegrade'));
+    var vZh = verdict === 'upgrade' ? '推荐换装' : (verdict === 'caution' ? '注意阈值/词条冲突' : (verdict === 'downgrade' ? '战力下降' : '平替'));
+    var vEn = verdict === 'upgrade' ? 'Recommended Upgrade' : (verdict === 'caution' ? 'Caution: Threshold/Implicit Conflict' : (verdict === 'downgrade' ? 'Downgrade' : 'Sidegrade'));
+    var summaryZh = '⚖️ 换装评估：' + vZh + (breakpointsGained.length ? (' · 激活 ' + breakpointsGained.join(', ')) : '') + (warningsZh.length ? (' · ' + warningsZh[0]) : '');
+    var summaryEn = '⚖️ Swap Eval: ' + vEn + (breakpointsGained.length ? (' · Activates ' + breakpointsGained.join(', ')) : '') + (warningsEn.length ? (' · ' + warningsEn[0]) : '');
+    return {
+      verdict: verdict,
+      netScore: Math.round(netScore * 10) / 10,
+      deltas: deltas,
+      breakpointsGained: breakpointsGained,
+      breakpointsLost: breakpointsLost,
+      infusedAfter: infusedAfter,
+      warningsZh: warningsZh,
+      warningsEn: warningsEn,
+      summaryZh: summaryZh,
+      summaryEn: summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+  function buildRecommendedPartyForExpedition(roster, regionId, difficultyId, opts) {
+    var isEn = !!(opts && opts.forceEn) || isEnglish();
+    var list = Array.isArray(roster) ? roster.filter(function (h) { return h && typeof h === 'object' && !h.dead; }) : [];
+    var diff = String(difficultyId || 'veteran').toLowerCase();
+    var rid = String(regionId || 'northern_frost');
+    if (!list.length) {
+      return {
+        regionId: rid,
+        difficultyId: diff,
+        partyUids: [],
+        partyNames: [],
+        hasSustain: false,
+        hasTank: false,
+        distinctElements: 0,
+        summaryZh: '🧭 一键配队：暂无可用存活英雄',
+        summaryEn: '🧭 Auto-Party: No living heroes available',
+        summaryText: isEn ? '🧭 Auto-Party: No living heroes available' : '🧭 一键配队：暂无可用存活英雄'
+      };
+    }
+
+    var analyze = function (h) {
+      var skills = Array.isArray(h.skills) ? h.skills : [];
+      var hasHeal = false, hasGuard = false, elems = [];
+      for (var i = 0; i < skills.length; i++) {
+        var sk = skills[i];
+        if (!sk) continue;
+        if (sk.heal || sk.stressHeal || sk.hot || sk.sot) hasHeal = true;
+        if (sk.guard || sk.riposte || sk.taunt) hasGuard = true;
+        var ek = sk.elem || sk.element;
+        if (ek && elems.indexOf(ek) === -1) elems.push(ek);
+      }
+      var hp = Number.isFinite(Number(h.hp)) ? Number(h.hp) : 100;
+      var mhp = Math.max(1, Number.isFinite(Number(h.maxHp)) ? Number(h.maxHp) : 100);
+      var st = Number.isFinite(Number(h.stress)) ? Math.max(0, Number(h.stress)) : 0;
+      var lv = Number.isFinite(Number(h.level)) ? Math.max(1, Number(h.level)) : 1;
+      var baseScore = lv * 10 + (hp / mhp) * 35 - st * 0.45 + elems.length * 4;
+      return { h: h, uid: String(h.uid || h.id), name: String(h.zh_name || h.name || h.id || 'Hero'), hasHeal: hasHeal, hasGuard: hasGuard, elems: elems, baseScore: baseScore };
+    };
+
+    var pool = list.map(analyze).sort(function (a, b) { return b.baseScore - a.baseScore; });
+    var chosen = [];
+    var usedUid = Object.create(null);
+    var pick = function (pred) {
+      for (var i = 0; i < pool.length; i++) {
+        if (!usedUid[pool[i].uid] && pred(pool[i])) {
+          usedUid[pool[i].uid] = true;
+          chosen.push(pool[i]);
+          return true;
+        }
+      }
+      return false;
+    };
+
+    // 1. Frontline Tank/Guard, 2. Sustain/Stress Healer, 3-4. Maximize element diversity & score
+    pick(function (x) { return x.hasGuard; });
+    pick(function (x) { return x.hasHeal; });
+    while (chosen.length < 4 && chosen.length < pool.length) {
+      var curElems = Object.create(null);
+      for (var c = 0; c < chosen.length; c++) {
+        for (var e = 0; e < chosen[c].elems.length; e++) curElems[chosen[c].elems[e]] = true;
+      }
+      var bestIdx = -1, bestVal = -1e9;
+      for (var i = 0; i < pool.length; i++) {
+        if (usedUid[pool[i].uid]) continue;
+        var newElemBonus = 0;
+        for (var j = 0; j < pool[i].elems.length; j++) {
+          if (!curElems[pool[i].elems[j]]) newElemBonus += 14;
+        }
+        var val = pool[i].baseScore + newElemBonus;
+        if (val > bestVal) { bestVal = val; bestIdx = i; }
+      }
+      if (bestIdx < 0) break;
+      usedUid[pool[bestIdx].uid] = true;
+      chosen.push(pool[bestIdx]);
+    }
+
+    var allE = Object.create(null);
+    var hasSustain = false, hasTank = false;
+    for (var k = 0; k < chosen.length; k++) {
+      if (chosen[k].hasHeal) hasSustain = true;
+      if (chosen[k].hasGuard) hasTank = true;
+      for (var m = 0; m < chosen[k].elems.length; m++) allE[chosen[k].elems[m]] = true;
+    }
+    var distinctElements = Object.keys(allE).length;
+    var partyUids = chosen.map(function (x) { return x.uid; });
+    var partyNames = chosen.map(function (x) { return x.name; });
+    var summaryZh = '🧭 一键推荐阵容（' + partyNames.join(' · ') + '）：' + distinctElements + ' 元素' + (hasTank ? ' · 含护卫' : '') + (hasSustain ? ' · 含续航' : '');
+    var summaryEn = '🧭 Auto-Party (' + partyNames.join(' · ') + '): ' + distinctElements + ' elems' + (hasTank ? ' · Tank' : '') + (hasSustain ? ' · Sustain' : '');
+    return {
+      regionId: rid,
+      difficultyId: diff,
+      partyUids: partyUids,
+      partyNames: partyNames,
+      hasSustain: hasSustain,
+      hasTank: hasTank,
+      distinctElements: distinctElements,
+      summaryZh: summaryZh,
+      summaryEn: summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+  function computeCompleteExpeditionBriefing(party, regionId, difficultyId, opts) {
+    var isEn = !!(opts && opts.forceEn) || isEnglish();
+    var list = Array.isArray(party) ? party.filter(function (h) { return h && typeof h === 'object' && !h.dead; }) : [];
+    var rid = String(regionId || 'northern_frost');
+    var diff = String(difficultyId || 'veteran');
+    var synergy = (global.DDSkillEvolution && typeof global.DDSkillEvolution.computePartyDoctrineSynergyMatrix === 'function')
+      ? global.DDSkillEvolution.computePartyDoctrineSynergyMatrix(list, opts)
+      : null;
+    var loot = (typeof global.summarizeRegionLootProfile === 'function')
+      ? global.summarizeRegionLootProfile(rid, opts)
+      : null;
+    var camp = (typeof global.computeOptimalCampPlan === 'function')
+      ? global.computeOptimalCampPlan(list, 12, opts)
+      : null;
+    var score = synergy ? synergy.score : (list.length >= 4 ? 70 : 40);
+    var grade = score >= 85 ? 'S' : (score >= 70 ? 'A' : (score >= 52 ? 'B' : 'C'));
+    var summaryZh = '📋 远征战前简报 [' + grade + ']：' + (synergy ? synergy.summaryZh : ('编队 ' + list.length + ' 人')) + (loot && loot.ok ? (' · ' + loot.summaryZh) : '');
+    var summaryEn = '📋 Expedition Briefing [' + grade + ']: ' + (synergy ? synergy.summaryEn : ('Party ' + list.length)) + (loot && loot.ok ? (' · ' + loot.summaryEn) : '');
+    return {
+      regionId: rid,
+      difficultyId: diff,
+      partySize: list.length,
+      score: score,
+      grade: grade,
+      synergy: synergy,
+      lootProfile: loot,
+      campPlan: camp,
+      summaryZh: summaryZh,
+      summaryEn: summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+
+  function _escH13(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function renderEquipCompareHtml(candidateItem, equippedItem, hero, opts) {
+    var isEn = !!(opts && opts.forceEn);
+    if (!candidateItem || typeof candidateItem !== 'object') return '';
+    var cName = _escH13(candidateItem.zh_name || candidateItem.name || candidateItem.id || (isEn ? 'Candidate' : '新装备'));
+    var eName = equippedItem && typeof equippedItem === 'object'
+      ? _escH13(equippedItem.zh_name || equippedItem.name || equippedItem.id || (isEn ? 'Equipped' : '当前装备'))
+      : (isEn ? 'Empty Slot' : '空槽位');
+    var cStats = (candidateItem.stats && typeof candidateItem.stats === 'object') ? candidateItem.stats : {};
+    var eStats = (equippedItem && equippedItem.stats && typeof equippedItem.stats === 'object') ? equippedItem.stats : {};
+    var statLabels = { dmgPct: isEn ? 'DMG%' : '伤害%', crit: isEn ? 'CRIT' : '暴击', acc: isEn ? 'ACC' : '精准', spd: isEn ? 'SPD' : '速度', dodge: isEn ? 'DODGE' : '闪避', prot: isEn ? 'PROT' : '护甲', maxHp: isEn ? 'HP' : '生命', stressResist: isEn ? 'STR-RES' : '抗压' };
+    var keys = Object.keys(Object.assign({}, eStats, cStats));
+    var deltaHtml = [];
+    var netScore = 0;
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+      var cv = Number(cStats[k]); var ev = Number(eStats[k]);
+      cv = Number.isFinite(cv) ? cv : 0;
+      ev = Number.isFinite(ev) ? ev : 0;
+      var diff = Math.round((cv - ev) * 10) / 10;
+      if (diff === 0) continue;
+      netScore += diff;
+      var lbl = _escH13(statLabels[k] || k);
+      var cls = diff > 0 ? 'eq-delta-pos' : 'eq-delta-neg';
+      deltaHtml.push('<span class="' + cls + '">' + lbl + ' ' + (diff > 0 ? '+' : '') + diff + '</span>');
+    }
+    var warnings = [];
+    var heroEq = (hero && hero.equip && typeof hero.equip === 'object') ? hero.equip : {};
+    var candImp = typeof candidateItem.implicitId === 'string' ? candidateItem.implicitId : '';
+    if (candImp) {
+      var eqSlots = Object.keys(heroEq);
+      for (var s = 0; s < eqSlots.length; s++) {
+        var sl = eqSlots[s];
+        var other = heroEq[sl];
+        if (!other || other === equippedItem || sl === candidateItem.slot) continue;
+        if (other.implicitId === candImp) {
+          warnings.push(isEn ? '⚠️ Duplicate Boss Implicit (non-stacking)' : '⚠️ 同区首领基底重复（不叠加）');
+          break;
+        }
+      }
+    }
+    var infusedCount = 0;
+    var slotsAll = Object.keys(heroEq);
+    for (var j = 0; j < slotsAll.length; j++) {
+      var it = heroEq[slotsAll[j]];
+      if (it && it !== equippedItem && it.soulInfused) infusedCount++;
+    }
+    if (candidateItem.soulInfused && infusedCount >= 2) {
+      warnings.push(isEn ? '⚠️ Exceeds 2/hero Soul Infuse cap' : '⚠️ 超出单英雄 2 件秘法注魂上限');
+    }
+    var rq = (typeof global.computeEquipRollQuality === 'function') ? global.computeEquipRollQuality(candidateItem) : null;
+    var rqBadge = (rq && Number.isFinite(rq.overallPct))
+      ? ('<span class="eq-roll-badge tier-' + _escH13(rq.tier || 'muted') + '">' + Math.round(rq.overallPct) + '%</span>')
+      : '';
+    var verdict = netScore > 0
+      ? (isEn ? '▲ Upgrade' : '▲ 推荐换装')
+      : (netScore < 0 ? (isEn ? '▼ Downgrade' : '▼ 保留现装') : (isEn ? '＝ Sidegrade' : '＝ 数值持平'));
+    var warnHtml = warnings.length
+      ? ('<div class="eq-cmp-warn">' + warnings.map(_escH13).join(' · ') + '</div>')
+      : '';
+    return '<div class="dd-equip-compare-card" data-verdict="' + (netScore > 0 ? 'up' : (netScore < 0 ? 'down' : 'even')) + '">' +
+      '<div class="eq-cmp-head"><strong>' + cName + '</strong> ' + rqBadge + ' <span class="eq-cmp-vs">vs ' + eName + '</span> <span class="eq-cmp-verdict">' + _escH13(verdict) + '</span></div>' +
+      '<div class="eq-cmp-deltas">' + (deltaHtml.length ? deltaHtml.join(' ') : ('<span>' + (isEn ? 'No stat delta' : '无基础数值差') + '</span>')) + '</div>' +
+      warnHtml +
+      '</div>';
+  }
+
+  function evaluateExpeditionReadiness(party, regionId, difficulty, supplies, opts) {
+    var isEn = !!(opts && opts.forceEn);
+    var list = Array.isArray(party) ? party.filter(function (h) { return h && typeof h === 'object'; }) : [];
+    var diff = typeof difficulty === 'string' ? difficulty : 'apprentice';
+    var sup = (supplies && typeof supplies === 'object') ? supplies : {};
+    var issues = [];
+    var score = 100;
+
+    if (list.length < 4) {
+      score -= 35;
+      issues.push({ level: 'danger', code: 'party_short', text: isEn ? ('Party incomplete (' + list.length + '/4)') : ('出征队伍未满编（' + list.length + '/4 人）') });
+    }
+    var highStress = 0, lowDur = 0, emptySlots = 0, dupImps = 0;
+    for (var i = 0; i < list.length; i++) {
+      var h = list[i];
+      var stVal = Number.isFinite(Number(h.stress)) ? Number(h.stress) : 0;
+      if (stVal >= 60) highStress++;
+      var eq = (h.equip && typeof h.equip === 'object') ? h.equip : {};
+      var seenImp = Object.create(null);
+      var coreSlots = ['weapon', 'armor'];
+      for (var cs = 0; cs < coreSlots.length; cs++) {
+        if (!eq[coreSlots[cs]]) emptySlots++;
+      }
+      var eqKeys = Object.keys(eq);
+      for (var k = 0; k < eqKeys.length; k++) {
+        var it = eq[eqKeys[k]];
+        if (!it || typeof it !== 'object') continue;
+        if (typeof global.getEquipDurabilityRatio === 'function') {
+          var ratio = global.getEquipDurabilityRatio(it);
+          if (Number.isFinite(ratio) && ratio <= 0.25) lowDur++;
+        }
+        if (typeof it.implicitId === 'string' && it.implicitId) {
+          if (seenImp[it.implicitId]) dupImps++;
+          seenImp[it.implicitId] = true;
+        }
+      }
+    }
+    if (highStress > 0) {
+      score -= Math.min(30, highStress * 12);
+      issues.push({ level: highStress >= 2 ? 'danger' : 'warn', code: 'high_stress', text: isEn ? (highStress + ' hero(es) >=60 stress — visit Tavern') : (highStress + ' 名英雄压力 ≥60，建议先去酒馆减压') });
+    }
+    if (lowDur > 0) {
+      score -= Math.min(20, lowDur * 8);
+      issues.push({ level: 'warn', code: 'low_durability', text: isEn ? (lowDur + ' gear piece(s) <=25% durability — repair at Blacksmith') : (lowDur + ' 件装备耐久 ≤25%，建议铁匠铺修理') });
+    }
+    if (emptySlots > 0) {
+      score -= Math.min(20, emptySlots * 6);
+      issues.push({ level: 'warn', code: 'empty_core_slots', text: isEn ? (emptySlots + ' empty weapon/armor slot(s)') : ('存在 ' + emptySlots + ' 个武器/护甲空槽位') });
+    }
+    if (dupImps > 0) {
+      score -= Math.min(15, dupImps * 8);
+      issues.push({ level: 'warn', code: 'dup_implicit', text: isEn ? (dupImps + ' duplicate Boss implicit(s) wasted') : ('有 ' + dupImps + ' 处同区首领基底重复未叠加') });
+    }
+    var minTorch = diff === 'apprentice' ? 4 : 6;
+    var minFood = diff === 'apprentice' ? 6 : 8;
+    var torchCnt = Number.isFinite(Number(sup.torch)) ? Number(sup.torch) : 0;
+    var foodCnt = Number.isFinite(Number(sup.food)) ? Number(sup.food) : 0;
+    if (torchCnt < minTorch || foodCnt < minFood) {
+      score -= 15;
+      issues.push({ level: 'warn', code: 'low_supplies', text: isEn ? ('Low supplies (Torch ' + torchCnt + '/' + minTorch + ', Food ' + foodCnt + '/' + minFood + ')') : ('补给偏少（火把 ' + torchCnt + '/' + minTorch + '，食物 ' + foodCnt + '/' + minFood + '）') });
+    }
+
+    score = Math.max(0, Math.min(100, Math.round(score)));
+    var status = score >= 80 ? 'READY' : (score >= 55 ? 'WARN' : 'DANGER');
+    var summaryText = status === 'READY'
+      ? (isEn ? ('✅ Ready to Embark (' + score + '/100)') : ('✅ 整备就绪（评分 ' + score + '/100）'))
+      : ((status === 'DANGER' ? '🚨 ' : '⚠️ ') + (issues[0] ? issues[0].text : ''));
+    return { status: status, score: score, regionId: typeof regionId === 'string' ? regionId : '', difficulty: diff, issues: issues, summaryText: summaryText };
+  }
+
+  function renderExpeditionReadinessHtml(report, opts) {
+    var isEn = !!(opts && opts.forceEn);
+    if (!report || typeof report !== 'object') return '';
+    var st = _escH13(report.status || 'WARN');
+    var sc = Number.isFinite(Number(report.score)) ? Math.round(Number(report.score)) : 0;
+    var issues = Array.isArray(report.issues) ? report.issues.filter(Boolean) : [];
+    var itemsHtml = issues.length
+      ? ('<ul class="dd-ready-list">' + issues.slice(0, 4).map(function (it) {
+          return '<li class="ready-' + _escH13(it.level || 'warn') + '">' + _escH13(it.text || '') + '</li>';
+        }).join('') + '</ul>')
+      : ('<div class="dd-ready-ok">' + (isEn ? 'All systems green — safe to embark.' : '全队状态、耐久与补给均达标，可直接出征。') + '</div>');
+    return '<div class="dd-readiness-card status-' + st.toLowerCase() + '" data-score="' + sc + '">' +
+      '<div class="dd-ready-head"><strong>' + _escH13(report.summaryText || '') + '</strong></div>' +
+      itemsHtml +
+      '</div>';
+  }
+
+
+  function renderBossDossierHtml(dossier, opts) {
+    var isEn = !!(opts && opts.forceEn);
+    if (!dossier || typeof dossier !== 'object' || !dossier.ok) return '';
+    var bosses = Array.isArray(dossier.bosses) ? dossier.bosses : [];
+    var imps = Array.isArray(dossier.bossImplicits) ? dossier.bossImplicits : [];
+    var bossLine = bosses.map(function (b) {
+      var nm = _escH13(isEn ? (b.nameEn || b.nameZh || b.id) : (b.nameZh || b.nameEn || b.id));
+      var wk = Array.isArray(b.weakestResists) && b.weakestResists.length
+        ? (' (' + (isEn ? 'Weak: ' : '弱点：') + b.weakestResists.map(function (w) { return _escH13(w.key) + ' ' + w.val + '%'; }).join(', ') + ')')
+        : '';
+      return '<span class="dossier-boss-chip">👑 ' + nm + wk + '</span>';
+    }).join(' ');
+    var impLine = imps.map(function (im) {
+      return '<span class="dossier-imp-chip">✦ ' + _escH13(im.nameZh || im.id) + '</span>';
+    }).join(' ');
+    return '<div class="dd-boss-dossier-card" data-region="' + _escH13(dossier.regionId || '') + '">' +
+      '<div class="dossier-head"><strong>' + _escH13(dossier.summaryText || '') + '</strong></div>' +
+      '<div class="dossier-bosses">' + bossLine + '</div>' +
+      '<div class="dossier-implicits">' + impLine + '</div>' +
+      '</div>';
+  }
+
+  function syncEmbarkReadinessBanner(party, regionId, difficulty, supplies, opts) {
+    var rep = evaluateExpeditionReadiness(party, regionId, difficulty, supplies, opts);
+    var html = renderExpeditionReadinessHtml(rep, opts);
+    if (typeof document !== 'undefined' && document && typeof document.getElementById === 'function') {
+      var host = document.getElementById('ddEmbarkReadinessHost');
+      if (host) host.innerHTML = html;
+    }
+    return rep;
+  }
+
+
+  function renderWeeklyDigestAndMilestonesHtml(saveState, opts) {
+    var o = opts || {};
+    var en = (typeof o.forceEn === 'boolean') ? o.forceEn : isEnglish();
+    var st = (saveState && typeof saveState === 'object') ? saveState : ((global && global.G) || {});
+    var digest = (global && global.DDRetention && typeof global.DDRetention.computeWeeklyExpeditionDigest === 'function')
+      ? global.DDRetention.computeWeeklyExpeditionDigest(st, { forceEn: en })
+      : null;
+    var ms = (global && global.DDOnboardCoach && typeof global.DDOnboardCoach.computeProgressionMilestones === 'function')
+      ? global.DDOnboardCoach.computeProgressionMilestones(st, { forceEn: en })
+      : null;
+    var roster = Array.isArray(st.roster) ? st.roster : [];
+    var roleBal = (global && typeof global.evaluateRosterRoleBalance === 'function')
+      ? global.evaluateRosterRoleBalance(roster, { forceEn: en })
+      : null;
+
+    var weekNum = (digest && Number.isFinite(Number(digest.week))) ? Number(digest.week) : Math.max(1, Number(st.week || 1));
+    var pct = (ms && Number.isFinite(Number(ms.pct))) ? Math.max(0, Math.min(100, Math.round(Number(ms.pct)))) : 0;
+    var doneCnt = (ms && Number.isFinite(Number(ms.completedCount))) ? Number(ms.completedCount) : 0;
+    var totalCnt = (ms && Number.isFinite(Number(ms.totalCount))) ? Number(ms.totalCount) : 6;
+    var nextGoal = (ms && ms.nextMilestone && (ms.nextMilestone.title || ms.nextMilestone.label))
+      ? String(ms.nextMilestone.title || ms.nextMilestone.label)
+      : (en ? 'All Milestones Complete' : '全里程碑已达成');
+    var focusLine = (digest && digest.summaryText)
+      ? String(digest.summaryText)
+      : (en ? ('Week ' + weekNum + ' Sanctuary Active') : ('第 ' + weekNum + ' 周据点整备中'));
+    var roleLine = (roleBal && roleBal.summaryText)
+      ? '<div class="dd-wdm-role" style="margin-top:4px;font-size:11px;color:#cbd5e1;">' + escHtml(roleBal.summaryText) + '</div>'
+      : '';
+
+    return '<div class="dd-weekly-digest-card" data-week="' + escHtml(weekNum) + '" data-milestone-pct="' + escHtml(pct) + '" ' +
+      'style="padding:8px 10px;border-radius:10px;background:rgba(18,15,26,0.92);border:1px solid rgba(229,185,99,0.34);color:#f3ead8;font-size:11.5px;line-height:1.45;max-width:100%;box-sizing:border-box;">' +
+      '<div class="dd-wdm-head" style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:4px;">' +
+        '<strong style="color:#fde68a;">' + escHtml(en ? ('🗓️ Week ' + weekNum + ' Progress') : ('🗓️ 第 ' + weekNum + ' 周征程总览')) + '</strong>' +
+        '<span class="dd-wdm-badge" style="padding:1px 7px;border-radius:999px;background:rgba(74,222,128,0.16);border:1px solid rgba(74,222,128,0.4);color:#86efac;font-weight:800;font-size:10.5px;">' +
+          escHtml((en ? 'Mastery ' : '里程碑 ') + doneCnt + '/' + totalCnt + ' (' + pct + '%)') +
+        '</span>' +
+      '</div>' +
+      '<div class="dd-wdm-focus" style="color:#e2d9c5;">' + escHtml(focusLine) + '</div>' +
+      '<div class="dd-wdm-bar" style="height:5px;margin:5px 0;border-radius:999px;background:rgba(255,255,255,0.1);overflow:hidden;">' +
+        '<div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,#f59e0b,#4ade80);"></div>' +
+      '</div>' +
+      '<div class="dd-wdm-next" style="font-size:11px;color:#93c5fd;">' + escHtml((en ? 'Next Goal: ' : '下阶段目标：') + nextGoal) + '</div>' +
+      roleLine +
+    '</div>';
   }
 
   global.DDSanctuaryUX = {
@@ -2218,7 +3740,26 @@
     recordAbyssDepthProgress: recordAbyssDepthProgress,
     computePartyReachableReactions: computePartyReachableReactions,
     computeSupplyRunwayForecast: computeSupplyRunwayForecast,
-    diagnosePartyBuildGaps: diagnosePartyBuildGaps
+    diagnosePartyBuildGaps: diagnosePartyBuildGaps,
+    computeRegionMatchupAdvice: computeRegionMatchupAdvice,
+    renderRegionMatchupHtml: renderRegionMatchupHtml,
+    recommendNextGearUpgradeStep: recommendNextGearUpgradeStep,
+    computeThreeRouteReadiness: computeThreeRouteReadiness,
+    suggestRosterSwapForRegion: suggestRosterSwapForRegion,
+    computeSmartSupplyLoadout: computeSmartSupplyLoadout,
+    computeBlacksmithCraftAdvisor: computeBlacksmithCraftAdvisor,
+    computePreEmbarkScorecard: computePreEmbarkScorecard,
+    computeTavernRecoverySchedule: computeTavernRecoverySchedule,
+    validateSanctuaryUiState: validateSanctuaryUiState,
+    computeEquipSwapDeltaPreview: computeEquipSwapDeltaPreview,
+    buildRecommendedPartyForExpedition: buildRecommendedPartyForExpedition,
+    computeCompleteExpeditionBriefing: computeCompleteExpeditionBriefing,
+    renderEquipCompareHtml: renderEquipCompareHtml,
+    evaluateExpeditionReadiness: evaluateExpeditionReadiness,
+    renderExpeditionReadinessHtml: renderExpeditionReadinessHtml,
+    renderBossDossierHtml: renderBossDossierHtml,
+    syncEmbarkReadinessBanner: syncEmbarkReadinessBanner,
+    renderWeeklyDigestAndMilestonesHtml: renderWeeklyDigestAndMilestonesHtml
   };
 
   if (document.readyState === 'loading') {

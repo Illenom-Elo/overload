@@ -73,6 +73,7 @@
       '.dd-fm-chip.heal{border-color:rgba(74,222,128,0.45);color:#86efac;font-weight:700;}' +
       '.dd-fm-chip.branch{border-color:rgba(192,132,252,0.5);color:#e9d5ff;}' +
       '.dd-fm-chip.elem{border-color:rgba(56,189,248,0.45);color:#bae6fd;}' +
+      '.dd-fm-chip.implicit{border-color:rgba(251,191,36,0.58);background:rgba(120,53,15,0.34);color:#fde68a;font-weight:700;}' +
       '#hudSkillRow [data-sk]:focus-visible{outline:2px solid #fde047;outline-offset:2px;}' +
       '.dd-unit.targetable{filter:drop-shadow(0 0 10px rgba(248,113,113,0.72));}' +
       '.dd-unit.ally-targetable{filter:drop-shadow(0 0 10px rgba(74,222,128,0.72));}' +
@@ -131,10 +132,29 @@
     void: 'void'
   };
 
+  function _extractSkillCanonElems(skill) {
+    var out = [];
+    if (!skill || typeof skill !== 'object') return out;
+    var push = function (raw) {
+      if (typeof raw !== 'string' || !raw) return;
+      var k = raw.toLowerCase();
+      var c = Object.prototype.hasOwnProperty.call(ELEM_CANON, k) ? ELEM_CANON[k] : null;
+      if (c && out.indexOf(c) === -1) out.push(c);
+    };
+    push(skill.element);
+    push(skill.elem);
+    if (Array.isArray(skill.effects)) {
+      for (var i = 0; i < skill.effects.length; i++) {
+        var ef = skill.effects[i];
+        if (ef && typeof ef === 'object') { push(ef.type); push(ef.elem); push(ef.element); }
+      }
+    }
+    return out;
+  }
+
   function resolveSkillReactionPreview(skill, enemies, forceEn) {
-    if (!skill || !skill.element) return null;
-    var skElem = ELEM_CANON[String(skill.element).toLowerCase()];
-    if (!skElem) return null;
+    var skElems = _extractSkillCanonElems(skill);
+    if (!skElems.length) return null;
     var rxList = (global && Array.isArray(global.DD_REACTIONS)) ? global.DD_REACTIONS : [];
     if (!rxList.length) return null;
     var en = (typeof forceEn === 'boolean') ? forceEn : isEnglish();
@@ -149,30 +169,38 @@
       if (!foe || foe.dead || (typeof foe.hp === 'number' && foe.hp <= 0)) continue;
       if (Array.isArray(foe.elemOrder) && foe.elemOrder.length && global && typeof global.resolveOrderedReaction === 'function') {
         var ord = foe.elemOrder.slice();
-        if (ord.indexOf(skElem) === -1) ord.push(skElem);
+        for (var se = 0; se < skElems.length; se++) {
+          if (ord.indexOf(skElems[se]) === -1) ord.push(skElems[se]);
+        }
         var ordMatch = global.resolveOrderedReaction(ord);
         if (ordMatch && (!best || ordMatch.req.length > best.req.length || (ordMatch.req.length === best.req.length && (ordMatch.mult || 0) > (best.mult || 0)))) {
           best = ordMatch;
           continue;
         }
       }
-      var marks = {};
-      marks[skElem] = true;
+      var marks = Object.create(null);
+      for (var se2 = 0; se2 < skElems.length; se2++) marks[skElems[se2]] = true;
+      var _lookupCanon = function (rawKey) {
+        if (!rawKey) return null;
+        var lk = String(rawKey).toLowerCase();
+        return Object.prototype.hasOwnProperty.call(ELEM_CANON, lk) ? ELEM_CANON[lk] : null;
+      };
       var addFrom = function (src) {
         if (!src) return;
         if (Array.isArray(src)) {
           for (var k = 0; k < src.length; k++) {
             var item = src[k];
+            if (item && typeof item === 'object' && typeof item.dur === 'number' && item.dur <= 0) continue;
             var key = typeof item === 'string' ? item : (item && (item.id || item.type || item.elem));
-            var c = key && ELEM_CANON[String(key).toLowerCase()];
+            var c = _lookupCanon(key);
             if (c) marks[c] = true;
           }
         } else if (typeof src === 'object') {
           var ks = Object.keys(src);
           for (var j = 0; j < ks.length; j++) {
             var v = src[ks[j]];
-            if (v && (v === true || v > 0 || (typeof v === 'object' && (v.turns > 0 || v.stacks > 0)))) {
-              var c2 = ELEM_CANON[String(ks[j]).toLowerCase()];
+            if (v && (v === true || v > 0 || (typeof v === 'object' && (v.turns > 0 || v.stacks > 0 || v.dur > 0)))) {
+              var c2 = _lookupCanon(ks[j]);
               if (c2) marks[c2] = true;
             }
           }
@@ -180,12 +208,14 @@
       };
       addFrom(foe.statuses);
       addFrom(foe.elements);
+      addFrom(foe.elemStacks);
+      addFrom(foe.dots);
       addFrom(foe.marks);
       if (Object.keys(marks).length < 2) continue;
 
       for (var r = 0; r < rxList.length; r++) {
         var rx = rxList[r];
-        if (!rx || !Array.isArray(rx.req) || rx.req.indexOf(skElem) === -1) continue;
+        if (!rx || !Array.isArray(rx.req) || !skElems.some(function (el) { return rx.req.indexOf(el) !== -1; })) continue;
         var ok = true;
         for (var q = 0; q < rx.req.length; q++) {
           if (!marks[rx.req[q]]) { ok = false; break; }
@@ -213,8 +243,16 @@
   }
 
   function computeSkillFormula(hero, sk, forceEn) {
+    if (!sk || typeof sk !== 'object') return [];
     var en = (typeof forceEn === 'boolean') ? forceEn : isEnglish();
-    var skillLv = Math.max(1, Number((hero && hero.skillLv) || 1));
+    var fin = function (v, dft, lo, hi) {
+      var n = Number(v);
+      if (!Number.isFinite(n)) return dft;
+      if (lo != null && n < lo) n = lo;
+      if (hi != null && n > hi) n = hi;
+      return n;
+    };
+    var skillLv = Math.max(1, Math.floor(fin(hero && hero.skillLv, 1, 1, 99)));
     var lvDmgPct = (skillLv - 1) * 10;
     var lvAccAdd = (skillLv - 1) * 3;
 
@@ -226,7 +264,7 @@
       : null;
     var evoMods = (evoKit && evoKit.passive && evoKit.passive.mods) ? evoKit.passive.mods : {};
 
-    var totalDmgPct = lvDmgPct + Number(prog.dmgPct || 0) + Number(evoMods.dmgPct || 0);
+    var totalDmgPct = lvDmgPct + fin(prog.dmgPct, 0, -90, 500) + fin(evoMods.dmgPct, 0, -90, 500);
     var _liveCombat = (global.G && global.G.expedition && global.G.expedition.combat) ? global.G.expedition.combat : null;
     var _resCrit = (_liveCombat && Number(_liveCombat.resonanceChain || 0) >= 2)
       ? ((global.DDRetention && global.DDRetention.RESONANCE_CONFIG && typeof global.DDRetention.RESONANCE_CONFIG.tier1CritBonus === 'number') ? global.DDRetention.RESONANCE_CONFIG.tier1CritBonus : 3)
@@ -239,20 +277,22 @@
         else if (_tt && typeof _tt.crit === 'number') _torchCrit = _tt.crit;
       } catch (_) {}
     }
-    var totalCrit = Number(sk.crit || 0) + Number(prog.crit || 0) + Number(evoMods.crit || 0) + _resCrit + _torchCrit;
-    var totalAcc = Number(sk.acc || 85) + lvAccAdd + Number(prog.acc || 0) + Number(evoMods.acc || 0);
-    var totalHealPct = Number(prog.healPct || 0) + Number(evoMods.healPct || 0);
+    var totalCrit = Math.round(fin(sk.crit, 0, -50, 100) + fin(prog.crit, 0, -50, 100) + fin(evoMods.crit, 0, -50, 100) + fin(_resCrit, 0, 0, 50) + fin(_torchCrit, 0, -50, 50));
+    var totalAcc = Math.round(fin(sk.acc, 85, 0, 200) + lvAccAdd + fin(prog.acc, 0, -50, 100) + fin(evoMods.acc, 0, -50, 100));
+    var totalHealPct = fin(prog.healPct, 0, -90, 500) + fin(evoMods.healPct, 0, -90, 500);
 
     var chips = [];
-    if (sk.dmgMax > 0) {
+    var safeDmgMax = fin(sk.dmgMax, 0, 0, 99999);
+    var safeDmgMin = fin(sk.dmgMin, safeDmgMax > 0 ? 1 : 0, 0, safeDmgMax || 99999);
+    if (safeDmgMax > 0) {
       var mul = Math.max(0.2, 1 + totalDmgPct / 100);
-      var estMin = Math.max(1, Math.round(Number(sk.dmgMin || 1) * mul));
+      var estMin = Math.max(1, Math.round(Math.max(1, safeDmgMin) * mul));
       var estMax = Math.max(estMin, Math.round(Number(sk.dmgMax || 1) * mul));
       chips.push({
         cls: 'dmg',
         text: en
-          ? ('📐 [DMG] ' + sk.dmgMin + '–' + sk.dmgMax + ' × ' + mul.toFixed(2) + ' ≈ ' + estMin + '–' + estMax + ' (ACC ' + totalAcc + ' · CRIT +' + totalCrit + '%)')
-          : ('📐 [伤害] 基础 ' + sk.dmgMin + '–' + sk.dmgMax + ' × ' + mul.toFixed(2) + ' ≈ ' + estMin + '–' + estMax + '（精准 ' + totalAcc + ' · 暴击 +' + totalCrit + '%）')
+          ? ('📐 [DMG] ' + safeDmgMin + '–' + safeDmgMax + ' × ' + mul.toFixed(2) + ' ≈ ' + estMin + '–' + estMax + ' (ACC ' + totalAcc + ' · CRIT +' + totalCrit + '%)')
+          : ('📐 [伤害] 基础 ' + safeDmgMin + '–' + safeDmgMax + ' × ' + mul.toFixed(2) + ' ≈ ' + estMin + '–' + estMax + '（精准 ' + totalAcc + ' · 暴击 +' + totalCrit + '%）')
       });
     } else if (sk.healMin || sk.healMax || sk.type === 'heal') {
       var hMul = Math.max(0.5, 1 + totalHealPct / 100);
@@ -274,12 +314,14 @@
     }
 
     var elemMap = en ? ELEM_LABELS_EN : ELEM_LABELS_ZH;
-    if (sk.element && elemMap[sk.element]) {
+    var skCanonEls = _extractSkillCanonElems(sk).filter(function (k) { return !!elemMap[k]; });
+    if (skCanonEls.length) {
+      var elStr = skCanonEls.map(function (k) { return elemMap[k]; }).join(' + ');
       chips.push({
         cls: 'elem',
         text: en
-          ? ('[ELEM] ' + elemMap[sk.element] + ' · Pair w/ 2nd elem for Resonance')
-          : ('[元素] ' + elemMap[sk.element] + ' · 叠第2元素立即引爆共鸣')
+          ? ('[ELEM] ' + elStr + ' · Pair w/ 2nd elem for Resonance')
+          : ('[元素] ' + elStr + ' · 叠第2元素立即引爆共鸣')
       });
     }
 
@@ -320,6 +362,10 @@
 
     var rxPrev = resolveSkillReactionPreview(sk, null, en);
     if (rxPrev) chips.push({ cls: rxPrev.tier === 'triple' ? 'branch' : 'dmg', text: rxPrev.text });
+    var impSum = formatUnitActiveImplicitsSummary(hero, en);
+    if (impSum && impSum.text) {
+      chips.push({ cls: 'implicit', text: impSum.text });
+    }
     return chips;
   }
 
@@ -519,7 +565,7 @@
         st.descZh = dZh || STATUS_GLOSSARY.debuff.descZh;
         st.descEn = dEn || STATUS_GLOSSARY.debuff.descEn;
       } else if (!st.descZh || !st.descEn) {
-        var g = STATUS_GLOSSARY[st.key];
+        var g = (typeof st.key === 'string' && Object.prototype.hasOwnProperty.call(STATUS_GLOSSARY, st.key)) ? STATUS_GLOSSARY[st.key] : null;
         if (g) {
           if (!st.descZh) st.descZh = g.descZh;
           if (!st.descEn) st.descEn = g.descEn;
@@ -564,7 +610,7 @@
   }
 
   function resolvePillTooltip(el) {
-    if (!el) return null;
+    if (!el || typeof el.getAttribute !== 'function') return null;
     var setId = el.getAttribute('data-set-id') || '';
     if (setId) {
       var stInfo = resolveSetTooltip(setId);
@@ -682,7 +728,7 @@
   function formatEnemyWeaknessSummary(enemy, forceEn) {
     var en = (typeof forceEn === 'boolean') ? forceEn : isEnglish();
     if (!enemy || typeof enemy !== 'object') return { weaknesses: [], strengths: [], summaryText: '' };
-    var res = enemy.resists || enemy.resist || {};
+    var res = enemy.res || enemy.resists || enemy.resist || {};
     var entries = Object.keys(RESIST_META_C6).map(function (k) {
       var raw = res[k];
       if (raw === undefined && k === 'blight' && res.poison !== undefined) raw = res.poison;
@@ -704,6 +750,43 @@
       weaknesses: weaknesses,
       strengths: strengths,
       summaryText: parts.join(' · ')
+    };
+  }
+
+  function formatBossPhaseReadinessSummary(enemy, forceEn) {
+    var en = (typeof forceEn === 'boolean') ? forceEn : isEnglish();
+    if (!enemy || typeof enemy !== 'object') return null;
+    var isBoss = !!(enemy.isBoss || enemy.tier === 'boss' || enemy.role === 'boss' || (enemy.id && String(enemy.id).indexOf('boss') !== -1));
+    if (!isBoss) return null;
+    var maxHp = Math.max(1, Number(enemy.maxHp || enemy.hp || (enemy.stats && enemy.stats.hp) || 1));
+    var curHp = Math.max(0, Number(enemy.hp != null ? enemy.hp : maxHp));
+    var hpPct = Math.round((curHp / maxHp) * 100);
+    var p2Threshold = Math.max(20, Math.min(75, Number(enemy.phase2HpPct || 50)));
+    var inPhase2 = !!(enemy.phase2 || enemy.bossPhase === 2 || hpPct <= p2Threshold);
+    var nearPhase2 = !inPhase2 && (hpPct - p2Threshold <= 15);
+    var wk = formatEnemyWeaknessSummary(enemy, en);
+    var phaseTag;
+    if (inPhase2) {
+      phaseTag = en ? ('🔥 BOSS P2 ACTIVE (' + hpPct + '% HP)') : ('🔥 Boss二阶段已激活（' + hpPct + '%血）');
+    } else if (nearPhase2) {
+      phaseTag = en
+        ? ('⚠️ Near P2 (' + hpPct + '%→' + p2Threshold + '%): Shield/Heal before pushing!')
+        : ('⚠️ 濒临二阶段（' + hpPct + '%→' + p2Threshold + '%）：先补护盾/减压再压血！');
+    } else {
+      phaseTag = en
+        ? ('👑 BOSS P1 (' + hpPct + '% HP · P2 @ ' + p2Threshold + '%)')
+        : ('👑 Boss一阶段（' + hpPct + '%血 · ' + p2Threshold + '%触发二阶段）');
+    }
+    var fullText = wk && wk.summaryText ? (phaseTag + ' · ' + wk.summaryText) : phaseTag;
+    return {
+      isBoss: true,
+      hpPct: hpPct,
+      phase2ThresholdPct: p2Threshold,
+      phase: inPhase2 ? 2 : 1,
+      nearPhase2: nearPhase2,
+      weaknesses: wk ? wk.weaknesses : [],
+      strengths: wk ? wk.strengths : [],
+      text: fullText
     };
   }
 
@@ -729,7 +812,7 @@
     else if (pos >= 2) key = 'backline_caster';
     else if (isBoss || pos === 0 || pos === 1) key = 'frontline_cleave';
     if (!key) return null;
-    var spec = TELEGRAPH_COUNTERS[key];
+    var spec = (typeof key === 'string' && Object.prototype.hasOwnProperty.call(TELEGRAPH_COUNTERS, key)) ? TELEGRAPH_COUNTERS[key] : null; if (!spec) return null;
     return { key: key, text: en ? spec.en : spec.zh };
   }
 
@@ -751,6 +834,24 @@
         strip.appendChild(existing);
       }
       existing.textContent = hint.text;
+      try {
+        var liveC = (global.G && global.G.expedition && global.G.expedition.combat) || global.combat || null;
+        var bossUnit = (liveC && Array.isArray(liveC.enemies))
+          ? liveC.enemies.find(function (u) { return u && !u.dead && !u.isCorpse && (u.isBoss || u.tier === 'boss'); })
+          : null;
+        var bpChip = strip.querySelector('.dd-boss-phase-chip');
+        var bpInfo = bossUnit ? formatBossPhaseReadinessSummary(bossUnit) : null;
+        if (bpInfo && bpInfo.text) {
+          if (!bpChip) {
+            bpChip = document.createElement('span');
+            bpChip.className = 'dd-fm-chip dd-boss-phase-chip';
+            strip.appendChild(bpChip);
+          }
+          bpChip.textContent = bpInfo.text;
+        } else if (bpChip && bpChip.remove) {
+          bpChip.remove();
+        }
+      } catch (_) {}
       strip.classList.add('visible');
       return true;
     } catch (_) { return false; }
@@ -869,8 +970,8 @@
         reasonsEn.push('Execute / Marked');
       }
       var wk = formatEnemyWeaknessSummary(e, en);
-      var skEl = skill.element || '';
-      if (wk && Array.isArray(wk.weaknesses) && skEl && wk.weaknesses.some(function (w) { return w.key === skEl; })) {
+      var skEls = _extractSkillCanonElems(skill).map(function (k) { return k === 'poison' ? 'blight' : k; });
+      if (wk && Array.isArray(wk.weaknesses) && skEls.length && wk.weaknesses.some(function (w) { return skEls.indexOf(w.key) !== -1; })) {
         score += 10;
         tags.push('weakness');
         reasonsZh.push('克制目标弱抗');
@@ -888,6 +989,690 @@
       }
     }
     return best;
+  }
+
+  function resolveBossImplicitTooltip(impOrItem, forceEn) {
+    var impId = (impOrItem && typeof impOrItem === 'object') ? impOrItem.implicitId : impOrItem;
+    if (typeof impId !== 'string' || !impId) return null;
+    var db = (typeof global !== 'undefined' && global.DD_IMPLICIT_BY_ID) ? global.DD_IMPLICIT_BY_ID : null;
+    if (!db || !Object.prototype.hasOwnProperty.call(db, impId)) return null;
+    var im = db[impId];
+    var roleZh = im.role === 'weapon' ? '武器位' : (im.role === 'accessory' ? '饰品位' : '防具位');
+    var roleEn = im.role === 'weapon' ? 'Weapon' : (im.role === 'accessory' ? 'Accessory' : 'Armor');
+    var descZh = (im.desc || '') + '（同基底不叠加，多区域混搭可叠加不同机制）';
+    var descEn = (im.desc || '') + ' [Non-stacking per hero]';
+    return {
+      id: im.id,
+      region: im.region || '',
+      role: im.role || '',
+      label: forceEn ? ((im.icon || '') + ' ' + im.zh + ' (' + roleEn + ' Implicit)') : ((im.icon || '') + ' ' + im.zh + ' · ' + roleZh + '原生基底'),
+      desc: forceEn ? descEn : descZh,
+      descZh: descZh
+    };
+  }
+
+  function formatUnitActiveImplicitsSummary(unit, forceEn) {
+    if (!unit || typeof unit !== 'object') return null;
+    var db = (typeof global !== 'undefined' && global.DD_IMPLICIT_BY_ID) ? global.DD_IMPLICIT_BY_ID : null;
+    var eqById = (typeof global !== 'undefined' && global.DD_EQUIP_BY_ID) ? global.DD_EQUIP_BY_ID : {};
+    if (!db) return null;
+    var seen = Object.create(null);
+    var ids = [];
+    var pushId = function (id) {
+      if (typeof id === 'string' && id && !seen[id] && Object.prototype.hasOwnProperty.call(db, id)) {
+        seen[id] = true;
+        ids.push(id);
+      }
+    };
+    if (unit.eqBonus && Array.isArray(unit.eqBonus.implicits)) {
+      for (var i = 0; i < unit.eqBonus.implicits.length; i++) pushId(unit.eqBonus.implicits[i]);
+    }
+    if (unit.equipment && typeof unit.equipment === 'object') {
+      var slots = Object.keys(unit.equipment);
+      for (var s = 0; s < slots.length; s++) {
+        var raw = unit.equipment[slots[s]];
+        var it = (typeof raw === 'string' && Object.prototype.hasOwnProperty.call(eqById, raw)) ? eqById[raw] : raw;
+        if (it && typeof it === 'object' && it.implicitId) pushId(it.implicitId);
+      }
+    }
+    if (!ids.length) return null;
+    var isEn = (typeof forceEn === 'boolean') ? forceEn : isEnglish();
+    var items = ids.map(function (id) {
+      var im = db[id];
+      return { id: im.id, region: im.region || '', role: im.role || '', icon: im.icon || '👑', zh: im.zh || im.id, desc: im.desc || '' };
+    });
+    var preview = items.slice(0, 3).map(function (x) { return x.icon + x.zh; }).join(' · ');
+    var extra = items.length > 3 ? (' +' + (items.length - 3)) : '';
+    return {
+      count: items.length,
+      ids: ids,
+      items: items,
+      text: isEn
+        ? ('👑 Implicits (' + items.length + '): ' + preview + extra)
+        : ('👑 区域基底(' + items.length + '): ' + preview + extra)
+    };
+  }
+
+  function formatAnchorNextTriggerHint(anchorElem, forceEn) {
+    if (typeof anchorElem !== 'string' || !anchorElem) return null;
+    var getHints = (typeof global !== 'undefined' && typeof global.getAnchorTriggerHints === 'function') ? global.getAnchorTriggerHints : null;
+    if (!getHints) return null;
+    var h = getHints(anchorElem);
+    if (!h || !h.dual || !h.dual.length) return null;
+    var isEn = (typeof forceEn === 'boolean') ? forceEn : isEnglish();
+    var map = isEn ? ELEM_LABELS_EN : ELEM_LABELS_ZH;
+    var anchorLbl = (map && Object.prototype.hasOwnProperty.call(map, anchorElem)) ? map[anchorElem] : anchorElem;
+    var dualParts = h.dual.map(function (d) {
+      var tl = (map && Object.prototype.hasOwnProperty.call(map, d.trigger)) ? map[d.trigger] : d.trigger;
+      return isEn ? (tl + ' (' + d.mult + 'x)') : (tl + '→' + d.name);
+    });
+    return {
+      anchor: anchorElem,
+      dualTriggers: h.dual.map(function (d) { return d.trigger; }),
+      tripleCount: h.triple ? h.triple.length : 0,
+      text: isEn
+        ? ('Anchor [' + anchorLbl + '] → Dual: ' + dualParts.join(' / ') + ' (+' + (h.triple ? h.triple.length : 0) + ' Triples)')
+        : ('先手【' + anchorLbl + '】→ 接 ' + dualParts.join(' / ') + '（另有' + (h.triple ? h.triple.length : 0) + '组三元素终极）')
+    };
+  }
+
+  function computeSurvivalTriageBanner(allies, opts) {
+    var list = Array.isArray(allies) ? allies.filter(function (u) { return u && u.alive !== false; }) : [];
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
+    var deathsDoor = [];
+    var criticalHp = [];
+    var highStress = [];
+    for (var i = 0; i < list.length; i++) {
+      var u = list[i];
+      var nm = String(u.zh_name || u.name || u.id || 'Hero');
+      var hp = Number(u.hp);
+      var maxHp = Math.max(1, Number(u.maxHp || (u.stats && u.stats.maxHp) || 1));
+      var stress = Number(u.stress || 0);
+      if (Number.isFinite(hp) && hp <= 0) deathsDoor.push(nm);
+      else if (Number.isFinite(hp) && (hp / maxHp) <= 0.25) criticalHp.push(nm);
+      if (Number.isFinite(stress) && stress >= 150) highStress.push(nm);
+    }
+    var severity = 'ok';
+    var partsZh = [];
+    var partsEn = [];
+    if (deathsDoor.length) {
+      severity = 'critical';
+      partsZh.push('☠ 死门急救：' + deathsDoor.join('、'));
+      partsEn.push("☠ Death's Door: " + deathsDoor.join(', '));
+    }
+    if (criticalHp.length) {
+      if (severity !== 'critical') severity = 'warn';
+      partsZh.push('🩸 残血警戒：' + criticalHp.join('、'));
+      partsEn.push('🩸 Low HP: ' + criticalHp.join(', '));
+    }
+    if (highStress.length) {
+      if (severity === 'ok') severity = 'warn';
+      partsZh.push('🧠 崩溃临界：' + highStress.join('、'));
+      partsEn.push('🧠 Stress Critical: ' + highStress.join(', '));
+    }
+    var textZh = partsZh.length ? partsZh.join(' · ') : '✅ 全队血线与理智稳定';
+    var textEn = partsEn.length ? partsEn.join(' · ') : '✅ Party HP & sanity stable';
+    return {
+      severity: severity,
+      deathsDoor: deathsDoor,
+      criticalHp: criticalHp,
+      highStress: highStress,
+      textZh: textZh,
+      textEn: textEn,
+      text: isEn ? textEn : textZh
+    };
+  }
+
+  function computeTurnTacticalHint(actor, allies, enemies, opts) {
+    if (!actor || !Array.isArray(actor.skills) || !actor.skills.length) return null;
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
+    var aliveAllies = Array.isArray(allies) ? allies.filter(function (u) { return u && u.alive !== false; }) : [];
+    var aliveFoes = Array.isArray(enemies) ? enemies.filter(function (u) { return u && u.alive !== false; }) : [];
+    var skills = actor.skills.filter(function (s) { return s && s.id; });
+    if (!skills.length) return null;
+
+    function _hasEff(sk, types) {
+      if (!sk) return false;
+      if (types.indexOf(sk.type) !== -1) return true;
+      var effs = Array.isArray(sk.effects) ? sk.effects : [];
+      for (var i = 0; i < effs.length; i++) {
+        if (effs[i] && types.indexOf(effs[i].type) !== -1) return true;
+      }
+      return false;
+    }
+
+    // Priority 1: Death's Door or critical HP <= 28% ally rescue
+    var urgentAlly = null;
+    for (var ai = 0; ai < aliveAllies.length; ai++) {
+      var a = aliveAllies[ai];
+      var hp = Number(a.hp);
+      var mhp = Math.max(1, Number(a.maxHp || (a.stats && a.stats.maxHp) || 1));
+      if (Number.isFinite(hp) && (hp <= 0 || hp / mhp <= 0.28)) {
+        if (!urgentAlly || hp < Number(urgentAlly.hp)) urgentAlly = a;
+      }
+    }
+    if (urgentAlly) {
+      var healSk = skills.find(function (s) { return _hasEff(s, ['heal', 'healAll', 'hot', 'guard']); });
+      if (healSk) {
+        var an = String(urgentAlly.zh_name || urgentAlly.name || urgentAlly.id || '队友');
+        var sn = isEn ? (healSk.en || healSk.name || healSk.id) : (healSk.zh || healSk.name || healSk.id);
+        return {
+          priority: 'rescue',
+          skillId: healSk.id,
+          skillName: sn,
+          targetUid: urgentAlly.uid || urgentAlly.id || null,
+          targetName: an,
+          reasonZh: '🛡 优先用「' + sn + '」急救濒危队友 ' + an,
+          reasonEn: '🛡 Rescue ' + an + ' with ' + sn,
+          text: isEn ? ('🛡 Rescue ' + an + ' with ' + sn) : ('🛡 优先用「' + sn + '」急救濒危队友 ' + an)
+        };
+      }
+    }
+
+    // Priority 2: High stress >= 145 relief
+    var stressedAlly = aliveAllies.find(function (u) { return Number(u.stress || 0) >= 145; });
+    if (stressedAlly) {
+      var calmSk = skills.find(function (s) { return _hasEff(s, ['stressHeal', 'sot']); });
+      if (calmSk) {
+        var cn = String(stressedAlly.zh_name || stressedAlly.name || stressedAlly.id || '队友');
+        var csn = isEn ? (calmSk.en || calmSk.name || calmSk.id) : (calmSk.zh || calmSk.name || calmSk.id);
+        return {
+          priority: 'stress_relief',
+          skillId: calmSk.id,
+          skillName: csn,
+          targetUid: stressedAlly.uid || stressedAlly.id || null,
+          targetName: cn,
+          reasonZh: '🧠 用「' + csn + '」稳住高压队友 ' + cn,
+          reasonEn: '🧠 Calm high-stress ' + cn + ' with ' + csn,
+          text: isEn ? ('🧠 Calm high-stress ' + cn + ' with ' + csn) : ('🧠 用「' + csn + '」稳住高压队友 ' + cn)
+        };
+      }
+    }
+
+    // Priority 3: Interrupt telegraphing / Phase-2 Boss
+    var teleFoe = aliveFoes.find(function (e) { return !!(e.telegraph || e.charging || (Number(e.bossPhase || 1) >= 2)); });
+    if (teleFoe) {
+      var cntSk = skills.find(function (s) { return _hasEff(s, ['stun', 'guard', 'blind', 'mark', 'sunder']); });
+      if (cntSk) {
+        var fn = String(teleFoe.zh_name || teleFoe.name || teleFoe.id || '强敌');
+        var fsn = isEn ? (cntSk.en || cntSk.name || cntSk.id) : (cntSk.zh || cntSk.name || cntSk.id);
+        return {
+          priority: 'counter_telegraph',
+          skillId: cntSk.id,
+          skillName: fsn,
+          targetUid: teleFoe.uid || teleFoe.id || null,
+          targetName: fn,
+          reasonZh: '⚠ 用「' + fsn + '」反制蓄力目标 ' + fn,
+          reasonEn: '⚠ Counter telegraphing ' + fn + ' with ' + fsn,
+          text: isEn ? ('⚠ Counter telegraphing ' + fn + ' with ' + fsn) : ('⚠ 用「' + fsn + '」反制蓄力目标 ' + fn)
+        };
+      }
+    }
+
+    // Priority 4: Detonate Triple or Dual elemental reaction on alive enemies
+    var bestRx = null;
+    for (var si = 0; si < skills.length; si++) {
+      var rxP = resolveSkillReactionPreview(skills[si], aliveFoes, isEn);
+      if (rxP) {
+        var score = (rxP.tier === 'triple' ? 100 : 50) + Number(rxP.mult || 1) * 10;
+        if (!bestRx || score > bestRx.score) {
+          bestRx = { skill: skills[si], rx: rxP, score: score };
+        }
+      }
+    }
+    if (bestRx) {
+      var rsn = isEn ? (bestRx.skill.en || bestRx.skill.name || bestRx.skill.id) : (bestRx.skill.zh || bestRx.skill.name || bestRx.skill.id);
+      var rxName = bestRx.rx.name || bestRx.rx.id || 'Reaction';
+      var tierTagZh = bestRx.rx.tier === 'triple' ? '三元素终极' : '双元素';
+      var tierTagEn = bestRx.rx.tier === 'triple' ? 'Triple' : 'Dual';
+      var tgtFoe = aliveFoes[0] || null;
+      return {
+        priority: bestRx.rx.tier === 'triple' ? 'triple_reaction' : 'dual_reaction',
+        skillId: bestRx.skill.id,
+        skillName: rsn,
+        reactionId: bestRx.rx.id || null,
+        reactionName: rxName,
+        targetUid: tgtFoe ? (tgtFoe.uid || tgtFoe.id || null) : null,
+        targetName: tgtFoe ? String(tgtFoe.zh_name || tgtFoe.name || tgtFoe.id || '') : '',
+        reasonZh: '⚡ 施放「' + rsn + '」引爆' + tierTagZh + '【' + rxName + '】',
+        reasonEn: '⚡ Cast ' + rsn + ' to trigger ' + tierTagEn + ' [' + rxName + ']',
+        text: isEn ? ('⚡ Cast ' + rsn + ' to trigger ' + tierTagEn + ' [' + rxName + ']') : ('⚡ 施放「' + rsn + '」引爆' + tierTagZh + '【' + rxName + '】')
+      };
+    }
+
+    // Priority 5: Focus fire lowest HP alive enemy
+    if (aliveFoes.length) {
+      var atkSk = skills.find(function (s) { return s.type !== 'heal' && s.type !== 'buff' && s.type !== 'guard'; }) || skills[0];
+      var lowFoe = aliveFoes.slice().sort(function (a, b) { return (Number(a.hp) || 0) - (Number(b.hp) || 0); })[0];
+      var asn = isEn ? (atkSk.en || atkSk.name || atkSk.id) : (atkSk.zh || atkSk.name || atkSk.id);
+      var lfn = String(lowFoe.zh_name || lowFoe.name || lowFoe.id || '目标');
+      return {
+        priority: 'focus_fire',
+        skillId: atkSk.id,
+        skillName: asn,
+        targetUid: lowFoe.uid || lowFoe.id || null,
+        targetName: lfn,
+        reasonZh: '🎯 用「' + asn + '」集火压低 ' + lfn,
+        reasonEn: '🎯 Focus ' + lfn + ' with ' + asn,
+        text: isEn ? ('🎯 Focus ' + lfn + ' with ' + asn) : ('🎯 用「' + asn + '」集火压低 ' + lfn)
+      };
+    }
+    return null;
+  }
+
+  function computeEncounterThreatPriority(enemies, opts) {
+    var list = Array.isArray(enemies) ? enemies : [];
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
+    var alive = list.filter(function (e) {
+      return e && !e.dead && !e.isCorpse && e.alive !== false && (Number(e.hp) > 0 || e.hp === undefined);
+    });
+    if (!alive.length) {
+      return {
+        count: 0,
+        topTarget: null,
+        ranked: [],
+        summaryZh: '✅ 场上暂无存活敌方威胁',
+        summaryEn: '✅ No active enemy threats',
+        summaryText: isEn ? '✅ No active enemy threats' : '✅ 场上暂无存活敌方威胁'
+      };
+    }
+
+    var ranked = alive.map(function (e, idx) {
+      var score = 20;
+      var tagsZh = [];
+      var tagsEn = [];
+      var isBoss = !!(e.isBoss || e.tier === 'boss');
+      var isElite = !!(e.isElite || e.tier === 'elite');
+      var isPhase2 = !!(e.phase2 || e.bossPhase === 2);
+      var isTele = !!(e.telegraph || e.charging || e.intent === 'telegraph' || e.telegraphSkill);
+      var arch = String(e.archetype || e.role || '').toLowerCase();
+      var _rawMhp = Number(e.maxHp || (e.stats && e.stats.maxHp) || e.hp);
+      var mhp = (Number.isFinite(_rawMhp) && _rawMhp > 0) ? _rawMhp : 1;
+      var _rawHp = (e.hp !== undefined) ? Number(e.hp) : mhp;
+      var hp = Number.isFinite(_rawHp) ? Math.max(0, Math.min(mhp, _rawHp)) : mhp;
+      var hpPct = Math.round((hp / mhp) * 100);
+      var isStunned = !!(e.stunned || (Array.isArray(e.statuses) && e.statuses.some(function (s) { return s && (s.type === 'stun' || s.id === 'stun'); })));
+
+      if (isBoss) { score += 90; tagsZh.push('Boss'); tagsEn.push('Boss'); }
+      if (isPhase2) { score += 35; tagsZh.push('二阶段'); tagsEn.push('P2'); }
+      if (isTele) { score += 75; tagsZh.push('蓄力预警'); tagsEn.push('Telegraph'); }
+      if (arch.indexOf('stress') >= 0 || arch.indexOf('caster') >= 0) {
+        score += 55; tagsZh.push('压力施法'); tagsEn.push('Stress Caster');
+      } else if (arch.indexOf('heal') >= 0 || arch.indexOf('support') >= 0) {
+        score += 48; tagsZh.push('治疗辅助'); tagsEn.push('Healer');
+      } else if (arch.indexOf('blight') >= 0 || arch.indexOf('marksman') >= 0 || arch.indexOf('ranged') >= 0 || arch.indexOf('backline') >= 0) {
+        score += 38; tagsZh.push('后排输出'); tagsEn.push('Backline DPS');
+      } else if (isElite) {
+        score += 25; tagsZh.push('精英'); tagsEn.push('Elite');
+      } else {
+        score += 15;
+      }
+
+      if (hpPct <= 35) { score += 30; tagsZh.push('可斩杀'); tagsEn.push('Execute'); }
+      else if (hpPct <= 60) { score += 12; }
+      if (isStunned) { score -= 20; tagsZh.push('已眩晕'); tagsEn.push('Stunned'); }
+
+      return {
+        uid: e.uid || e.id || ('enemy_' + idx),
+        name: String(e.zh_name || e.name || e.id || ('Enemy ' + (idx + 1))),
+        rank: Number(e.rank || (idx + 1)),
+        hpPct: hpPct,
+        score: score,
+        tagsZh: tagsZh,
+        tagsEn: tagsEn
+      };
+    });
+
+    ranked.sort(function (a, b) { return b.score - a.score || a.hpPct - b.hpPct; });
+    var top = ranked[0];
+    var topReasonZh = top.tagsZh.length ? ('（' + top.tagsZh.slice(0, 2).join('/') + '）') : '';
+    var topReasonEn = top.tagsEn.length ? (' (' + top.tagsEn.slice(0, 2).join('/') + ')') : '';
+    var summaryZh = '🎯 优先集火：' + top.name + topReasonZh + ' [' + top.hpPct + '%HP]';
+    var summaryEn = '🎯 Focus First: ' + top.name + topReasonEn + ' [' + top.hpPct + '% HP]';
+    return {
+      count: ranked.length,
+      topTarget: top,
+      ranked: ranked,
+      summaryZh: summaryZh,
+      summaryEn: summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+  function syncTurnTacticalStrip(actor, allies, enemies, opts) {
+    if (typeof document === 'undefined') return null;
+    var hint = computeTurnTacticalHint(actor, allies, enemies, opts);
+    var triage = computeSurvivalTriageBanner(allies, opts);
+    var host = document.getElementById('ddTurnTacticalStrip');
+    if (!host) {
+      var anchor = document.getElementById('combatControls') || document.getElementById('combatView') || document.body;
+      if (!anchor || !anchor.appendChild) return { hint: hint, triage: triage, mounted: false };
+      host = document.createElement('div');
+      host.id = 'ddTurnTacticalStrip';
+      host.setAttribute('role', 'status');
+      host.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:5px 10px;margin:4px 0;border-radius:8px;background:rgba(15,18,28,0.88);border:1px solid rgba(148,163,184,0.28);font-size:11.5px;color:#e2e8f0;';
+      anchor.appendChild(host);
+    }
+    var threat = computeEncounterThreatPriority(enemies, opts);
+    var initiative = computeInitiativeOrderPreview(allies, enemies, opts);
+    var bossPace = (global.DDCombat && typeof global.DDCombat.evaluateBossEncounterPacing === 'function')
+      ? global.DDCombat.evaluateBossEncounterPacing({ heroes: allies, enemies: enemies, round: (opts && opts.round) || 1 }, opts)
+      : null;
+    var parts = [];
+    if (triage && triage.severity !== 'ok' && triage.text) parts.push(triage.text);
+    if (bossPace && bossPace.hasBoss && bossPace.phase !== 'steady' && bossPace.summaryText) parts.push(bossPace.summaryText);
+    if (initiative && initiative.fastInterruptors && initiative.fastInterruptors.length && initiative.summaryText) parts.push(initiative.summaryText);
+    else if (threat && threat.count >= 2 && threat.summaryText) parts.push(threat.summaryText);
+    if (hint && hint.text) parts.push(hint.text);
+    host.textContent = parts.join('  |  ');
+    host.style.display = parts.length ? 'flex' : 'none';
+    return { hint: hint, triage: triage, threat: threat, initiative: initiative, bossPace: bossPace, mounted: true, text: host.textContent };
+  }
+
+  function computeReactionChainPreview(actor, skill, target, allies, opts) {
+    var isEn = !!(opts && opts.forceEn) || isEnglish();
+    var resolveRx = (global.DDReactions && typeof global.DDReactions.resolveOrderedReaction === 'function')
+      ? global.DDReactions.resolveOrderedReaction
+      : (typeof global.resolveOrderedReaction === 'function' ? global.resolveOrderedReaction : null);
+    var ELEM_NORM = { fire: 'burn', burn: 'burn', ice: 'freeze', freeze: 'freeze', thunder: 'shock', shock: 'shock', blight: 'poison', poison: 'poison', sunder: 'bleed', bleed: 'bleed', void: 'curse', curse: 'curse' };
+    var normElem = function (e) {
+      var k = String(e || '').toLowerCase();
+      if (global.DD_ELEMENTS && Object.prototype.hasOwnProperty.call(global.DD_ELEMENTS, k)) return k;
+      var mapped = Object.prototype.hasOwnProperty.call(ELEM_NORM, k) ? ELEM_NORM[k] : null;
+      if (mapped && (!global.DD_ELEMENTS || Object.prototype.hasOwnProperty.call(global.DD_ELEMENTS, mapped))) return mapped;
+      return Object.prototype.hasOwnProperty.call(ELEM_LABELS_ZH, k) ? k : null;
+    };
+    var empty = {
+      willTrigger: false,
+      tier: 'none',
+      reactionId: null,
+      reactionNameZh: '',
+      reactionNameEn: '',
+      existingElems: [],
+      skillElem: null,
+      tripleFollowUps: [],
+      summaryZh: '',
+      summaryEn: '',
+      summaryText: ''
+    };
+    if (!skill || !target || target.dead) return empty;
+    var skillElem = skill.elem || skill.element || (Array.isArray(skill.tags) ? skill.tags.find(function (t) { return ELEM_LABELS_ZH && Object.prototype.hasOwnProperty.call(ELEM_LABELS_ZH, t); }) : null);
+    skillElem = normElem(skillElem);
+    if (!skillElem) return empty;
+
+    var existing = [];
+    if (Array.isArray(target.elemStack)) {
+      for (var i = 0; i < target.elemStack.length; i++) {
+        var e = target.elemStack[i];
+        var ek = (typeof e === 'string') ? e : (e && e.elem);
+        var nek = normElem(ek);
+        if (nek && existing.indexOf(nek) === -1) existing.push(nek);
+      }
+    } else if (target.elems && typeof target.elems === 'object') {
+      var keys = Object.keys(target.elems);
+      for (var j = 0; j < keys.length; j++) {
+        var nek2 = normElem(keys[j]);
+        if (target.elems[keys[j]] > 0 && nek2 && existing.indexOf(nek2) === -1) existing.push(nek2);
+      }
+    }
+    var seq = existing.slice();
+    if (seq.indexOf(skillElem) === -1) seq.push(skillElem);
+
+    var resolved = null;
+    if (seq.length >= 2 && resolveRx) {
+      try { resolved = resolveRx(seq); } catch (_) { resolved = null; }
+    }
+    var tier = 'prime';
+    var rxId = null, rxZh = '', rxEn = '';
+    if (resolved) {
+      tier = (seq.length >= 3 || resolved.tier === 3 || resolved.isTriple) ? 'triple' : 'dual';
+      rxId = resolved.id || resolved.key || null;
+      rxZh = String(resolved.zh || resolved.nameZh || resolved.name || rxId || '');
+      rxEn = String(resolved.en || resolved.nameEn || resolved.name || rxId || '');
+    }
+
+    var followUps = [];
+    if (seq.length === 2 && Array.isArray(allies) && resolveRx) {
+      for (var a = 0; a < allies.length; a++) {
+        var mate = allies[a];
+        if (!mate || mate.dead || (actor && mate.uid && actor.uid && mate.uid === actor.uid)) continue;
+        var skills = Array.isArray(mate.skills) ? mate.skills : [];
+        for (var s = 0; s < skills.length; s++) {
+          var sk = skills[s];
+          var me = normElem(sk && (sk.elem || sk.element));
+          if (!me || seq.indexOf(me) !== -1) continue;
+          try {
+            var tri = resolveRx(seq.concat([me]));
+            if (tri) {
+              followUps.push({
+                heroName: String(mate.zh_name || mate.name || mate.id || 'Ally'),
+                skillName: String(sk.zh_name || sk.name || sk.id || ''),
+                elem: me,
+                tripleId: tri.id || tri.key || null,
+                tripleNameZh: String(tri.zh || tri.nameZh || tri.name || ''),
+                tripleNameEn: String(tri.en || tri.nameEn || tri.name || '')
+              });
+              break;
+            }
+          } catch (_) {}
+        }
+      }
+    }
+
+    var elemZh = ELEM_LABELS_ZH[skillElem] || skillElem;
+    var elemEn = ELEM_LABELS_EN[skillElem] || skillElem;
+    var summaryZh = '';
+    var summaryEn = '';
+    if (tier === 'triple') {
+      summaryZh = '🌟 触发三重反应【' + rxZh + '】';
+      summaryEn = '🌟 Triggers Triple Reaction [' + rxEn + ']';
+    } else if (tier === 'dual') {
+      summaryZh = '⚡ 触发双重反应【' + rxZh + '】' + (followUps.length ? (' · 下步可接 ' + followUps[0].heroName + ' 触发三重【' + followUps[0].tripleNameZh + '】') : '');
+      summaryEn = '⚡ Triggers Dual Reaction [' + rxEn + ']' + (followUps.length ? (' · Follow-up: ' + followUps[0].heroName + ' -> [' + followUps[0].tripleNameEn + ']') : '');
+    } else {
+      summaryZh = '🔸 挂载元素【' + elemZh + '】' + (followUps.length ? (' · 下步可接 ' + followUps[0].heroName + ' 触发三重【' + followUps[0].tripleNameZh + '】') : '（等待下个元素触发反应）');
+      summaryEn = '🔸 Primes [' + elemEn + ']' + (followUps.length ? (' · Follow-up: ' + followUps[0].heroName + ' -> [' + followUps[0].tripleNameEn + ']') : ' (ready for follow-up reaction)');
+    }
+    return {
+      willTrigger: tier === 'dual' || tier === 'triple',
+      tier: tier,
+      reactionId: rxId,
+      reactionNameZh: rxZh,
+      reactionNameEn: rxEn,
+      existingElems: existing,
+      skillElem: skillElem,
+      tripleFollowUps: followUps,
+      summaryZh: summaryZh,
+      summaryEn: summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+  function computeInitiativeOrderPreview(allies, enemies, opts) {
+    var isEn = !!(opts && opts.forceEn) || isEnglish();
+    var list = [];
+    var pushSide = function (arr, side) {
+      if (!Array.isArray(arr)) return;
+      for (var i = 0; i < arr.length; i++) {
+        var u = arr[i];
+        if (!u || typeof u !== 'object' || u.dead) continue;
+        var rawSpd = (u.stats && u.stats.spd != null) ? u.stats.spd : (u.spd != null ? u.spd : 5);
+        var spd = Number.isFinite(Number(rawSpd)) ? Math.max(0, Math.min(99, Number(rawSpd))) : 5;
+        list.push({
+          uid: String(u.uid || u.id || (side + '_' + i)),
+          name: String(u.zh_name || u.name || u.id || 'Unit'),
+          side: side,
+          spd: spd,
+          isTelegraphing: !!(u.telegraph || u.chargingSkill || u.nextTelegraph)
+        });
+      }
+    };
+    pushSide(allies, 'ally');
+    pushSide(enemies, 'enemy');
+    list.sort(function (a, b) { return b.spd - a.spd || (a.side === 'ally' ? -1 : 1); });
+
+    var enemiesBeforeFirstAlly = 0;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].side === 'ally') break;
+      enemiesBeforeFirstAlly++;
+    }
+    var fastInterruptors = [];
+    var teleIdx = -1;
+    for (var j = 0; j < list.length; j++) {
+      if (list[j].side === 'enemy' && list[j].isTelegraphing) { teleIdx = j; break; }
+    }
+    if (teleIdx > 0) {
+      for (var k = 0; k < teleIdx; k++) {
+        if (list[k].side === 'ally') fastInterruptors.push(list[k].name);
+      }
+    }
+    var orderZh = list.slice(0, 4).map(function (x) { return (x.side === 'ally' ? '🟢' : '🔴') + x.name + '(' + x.spd + ')'; }).join(' → ');
+    var orderEn = list.slice(0, 4).map(function (x) { return (x.side === 'ally' ? '🟢' : '🔴') + x.name + '(' + x.spd + ')'; }).join(' -> ');
+    var summaryZh = '⏱️ 行动序预览：' + (orderZh || '无存活单位') + (fastInterruptors.length ? (' · 可抢先打断：' + fastInterruptors[0]) : '');
+    var summaryEn = '⏱️ Initiative Order: ' + (orderEn || 'No living units') + (fastInterruptors.length ? (' · Can interrupt first: ' + fastInterruptors[0]) : '');
+    return {
+      order: list,
+      enemiesBeforeFirstAlly: enemiesBeforeFirstAlly,
+      fastInterruptors: fastInterruptors,
+      summaryZh: summaryZh,
+      summaryEn: summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+
+  var AFFIX_COUNTER_TIPS = {
+    resilient: {
+      zh: '韧皮（暴伤-40%）：改用持续流血/中毒/元素反应绕开暴击减免',
+      en: 'Resilient (-40% crit dmg): Pivot to DoTs or Elemental Reactions'
+    },
+    plated: {
+      zh: '硬化甲壳（每回合2层护壳）：优先破甲/高穿甲技或元素反应破壳',
+      en: 'Plated (2 shells/turn): Strip with Sunder, >=35% Armor Pen, or Reactions'
+    },
+    hex_feedback: {
+      zh: '咒印反噬（受反应/连击反噬+4压）：用高单发直伤点杀，避免高频刮痧',
+      en: 'Hex Feedback (+4 stress on combo): Burst with heavy single-hit nukes'
+    },
+    true_sight: {
+      zh: '真视猎杀（无视30%闪避且命中高闪+6压）：改用护盾/格挡/减伤替代堆闪避',
+      en: 'True Sight (ignores 30% dodge): Use Guard/Block/PROT instead of Dodge'
+    }
+  };
+
+  function resolveEnemyAffixCounterTooltip(enemy, opts) {
+    var isEn = !!(opts && opts.forceEn);
+    if (!enemy || typeof enemy !== 'object') {
+      return { ok: false, affixes: [], tips: [], weakestRes: null, bossWarning: '', summaryText: '' };
+    }
+    var rawAff = Array.isArray(enemy.affixes) ? enemy.affixes : [];
+    var affixes = [];
+    var tips = [];
+    for (var i = 0; i < rawAff.length; i++) {
+      var aid = typeof rawAff[i] === 'string' ? rawAff[i] : '';
+      if (aid && Object.prototype.hasOwnProperty.call(AFFIX_COUNTER_TIPS, aid)) {
+        affixes.push(aid);
+        tips.push(isEn ? AFFIX_COUNTER_TIPS[aid].en : AFFIX_COUNTER_TIPS[aid].zh);
+      }
+    }
+    var resMap = (enemy.res && typeof enemy.res === 'object') ? enemy.res : {};
+    var resKeys = ['bleed', 'blight', 'burn', 'stun', 'move'];
+    var resNamesZh = { bleed: '流血', blight: '中毒', burn: '灼烧', stun: '眩晕', move: '位移' };
+    var weakestRes = null;
+    var minVal = Infinity;
+    for (var r = 0; r < resKeys.length; r++) {
+      var rk = resKeys[r];
+      if (!Object.prototype.hasOwnProperty.call(resMap, rk)) continue;
+      var rv = Number(resMap[rk]);
+      if (Number.isFinite(rv) && rv < minVal) {
+        minVal = rv;
+        weakestRes = { key: rk, val: Math.round(rv), labelZh: resNamesZh[rk] || rk };
+      }
+    }
+    var hp = Number.isFinite(Number(enemy.hp)) ? Number(enemy.hp) : 0;
+    var maxHp = Number.isFinite(Number(enemy.maxHp)) && Number(enemy.maxHp) > 0 ? Number(enemy.maxHp) : 1;
+    var hpPct = Math.max(0, Math.min(100, Math.round((hp / maxHp) * 100)));
+    var bossWarning = '';
+    if (enemy.tier === 'boss') {
+      if (hpPct <= 55 && hpPct > 45) {
+        bossWarning = isEn ? '⚠️ Boss near 50% Phase-2 threshold — hold Guard/Heal!' : '⚠️ 首领逼近 50% 二阶段阈值，建议预留护盾/群疗！';
+      } else if (hpPct <= 50) {
+        bossWarning = isEn ? '🔥 Boss Phase-2 Enraged — prioritize burst & cleanse!' : '🔥 首领已入二阶段狂暴，优先集火斩杀与清异常！';
+      }
+    }
+    var parts = [];
+    if (bossWarning) parts.push(bossWarning);
+    if (tips.length) parts.push(tips[0]);
+    if (weakestRes) {
+      parts.push(isEn
+        ? ('🎯 Weakest Resist: ' + weakestRes.key + ' (' + weakestRes.val + '%)')
+        : ('🎯 最低抗性：' + weakestRes.labelZh + ' (' + weakestRes.val + '%)'));
+    }
+    return {
+      ok: true,
+      affixes: affixes,
+      tips: tips,
+      weakestRes: weakestRes,
+      hpPct: hpPct,
+      bossWarning: bossWarning,
+      summaryText: parts.join(' · ')
+    };
+  }
+
+  function computeSkillHoverReactionPreview(skill, target, opts) {
+    var isEn = !!(opts && opts.forceEn);
+    if (!skill || typeof skill !== 'object' || !target || typeof target !== 'object') {
+      return { willTrigger: false, reaction: null, incomingElem: null, activeElems: [], badgeText: '', hintText: '' };
+    }
+    var validElems = { burn: 1, shock: 1, freeze: 1, sunder: 1, poison: 1, bleed: 1, void: 1, curse: 1 };
+    var norm = function (k) {
+      if (k === 'blight') return 'poison';
+      return (typeof k === 'string' && Object.prototype.hasOwnProperty.call(validElems, k)) ? k : null;
+    };
+    var incomingElem = norm(skill.elem || skill.element);
+    if (!incomingElem && Array.isArray(skill.effects)) {
+      for (var i = 0; i < skill.effects.length; i++) {
+        var ef = skill.effects[i];
+        if (!ef || typeof ef !== 'object') continue;
+        var cand = norm(ef.elem || ef.element || ef.type);
+        if (cand) { incomingElem = cand; break; }
+      }
+    }
+    var activeElems = [];
+    if (Array.isArray(target.elemOrder)) {
+      for (var j = 0; j < target.elemOrder.length; j++) {
+        var ek = norm(target.elemOrder[j]);
+        if (ek && activeElems.indexOf(ek) === -1) activeElems.push(ek);
+      }
+    } else if (target.elements && typeof target.elements === 'object') {
+      var ekeys = Object.keys(target.elements);
+      for (var m = 0; m < ekeys.length; m++) {
+        var ek2 = norm(ekeys[m]);
+        if (ek2 && Number(target.elements[ekeys[m]]) > 0 && activeElems.indexOf(ek2) === -1) activeElems.push(ek2);
+      }
+    }
+    if (!incomingElem) {
+      return { willTrigger: false, reaction: null, incomingElem: null, activeElems: activeElems, badgeText: '', hintText: '' };
+    }
+    var seq = activeElems.slice();
+    if (seq.indexOf(incomingElem) === -1) seq.push(incomingElem);
+    var rx = null;
+    if (seq.length >= 2 && typeof global.resolveOrderedReaction === 'function') {
+      rx = global.resolveOrderedReaction(seq);
+    }
+    if (rx && typeof rx === 'object') {
+      var tier = (Array.isArray(rx.req) && rx.req.length >= 3) ? 'triple' : 'dual';
+      var rName = isEn ? (rx.en || rx.name || rx.id || 'Reaction') : (rx.name || rx.zh || rx.id || '元素反应');
+      var badgeText = (tier === 'triple' ? '💥💥 ' : '⚡ ') + rName;
+      var hintText = isEn
+        ? ('Triggers ' + (tier === 'triple' ? '3-Elem ' : '2-Elem ') + rName + ' [' + seq.join('→') + ']')
+        : ('立即触发' + (tier === 'triple' ? '三元素爆发' : '双元素反应') + '【' + rName + '】(' + seq.join('→') + ')');
+      return { willTrigger: true, tier: tier, reaction: rx, incomingElem: incomingElem, activeElems: activeElems, badgeText: badgeText, hintText: hintText };
+    }
+    var primeHint = isEn
+      ? ('Primes [' + incomingElem + '] aura for next-turn reaction')
+      : ('挂上【' + incomingElem + '】元素印记，下回合可衔接元素反应');
+    return { willTrigger: false, tier: 'prime', reaction: null, incomingElem: incomingElem, activeElems: activeElems, badgeText: '✦ ' + incomingElem, hintText: primeHint };
   }
 
   global.DDCombatTooltip = {
@@ -909,7 +1694,19 @@
     syncTelegraphCounterStrip: syncTelegraphCounterStrip,
     resolveSkillReactionPreview: resolveSkillReactionPreview,
     formatEnemyWeaknessSummary: formatEnemyWeaknessSummary,
-    recommendBestTargetForSkill: recommendBestTargetForSkill
+    recommendBestTargetForSkill: recommendBestTargetForSkill,
+    resolveBossImplicitTooltip: resolveBossImplicitTooltip,
+    formatAnchorNextTriggerHint: formatAnchorNextTriggerHint,
+    formatUnitActiveImplicitsSummary: formatUnitActiveImplicitsSummary,
+    formatBossPhaseReadinessSummary: formatBossPhaseReadinessSummary,
+    computeSurvivalTriageBanner: computeSurvivalTriageBanner,
+    computeTurnTacticalHint: computeTurnTacticalHint,
+    syncTurnTacticalStrip: syncTurnTacticalStrip,
+    computeEncounterThreatPriority: computeEncounterThreatPriority,
+    computeReactionChainPreview: computeReactionChainPreview,
+    computeInitiativeOrderPreview: computeInitiativeOrderPreview,
+    resolveEnemyAffixCounterTooltip: resolveEnemyAffixCounterTooltip,
+    computeSkillHoverReactionPreview: computeSkillHoverReactionPreview
   };
 
   if (document.readyState === 'loading') {

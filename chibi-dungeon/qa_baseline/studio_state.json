@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "engine": "overload-auto-studio",
-  "remote_baseline": "393f753",
-  "active_milestone": "C9-SK-DEHOMO",
+  "remote_baseline": "3b81c5d",
+  "active_milestone": "ALL_DONE_CONTINUOUS_POLISH",
   "completed_milestones": [
     "Baseline(1c76904)",
     "C1",
@@ -15,17 +15,20 @@
     "C9-RX(48/48_order+diminishing+4/5+8anchor_codex)",
     "C9-SK(universal_attrs+HoT/SoT+8sets+4doctrines+90mc)",
     "C9(C9-1+C9-2+C9-3)",
-    "C10(C10-1+C10-2)"
+    "C10(C10-1+C10-2)",
+    "P0-VFX",
+    "P0-BAL",
+    "C9-SK-DEHOMO",
+    "C9-EQ",
+    "C4(15/15)"
   ],
-  "in_progress_milestones": [
-    "C4(8/15)"
-  ],
+  "in_progress_milestones": [],
   "roadmap_status": {
     "C1": "done",
     "C2": "done",
     "C3": "done(15/15)",
-    "C4": "in_progress(8/15)",
-    "C5": "done(22_sfx+cues+hot_sot_audio+rx_tiered_juice)",
+    "C4": "done(15/15)",
+    "C5": "done(25_sfx+vol_persist+alias+hot_sot_audio+rx_tiered_juice)",
     "C6": "done(telegraph+rx_preview+hot_sot_hud+elem_stacks)",
     "C7": "done(C7-1+R7-1+C7-2+R8-1)",
     "C8": "done(C8-1+C8-2+C8-3+R8-1)",
@@ -34,68 +37,25 @@
     "C9": "done(C9-1+C9-2+C9-3+R8-2)",
     "C10": "done(C10-1+C10-2+C10-3+R8-3)",
     "P0-VFX": "done(event_vfx_center+caster_no_occlude+skill_btn_contrast+live_unit_stats)",
-    "P0-BAL": "done(champion_boss_monotonic+3floor_economy_tightened)",
-    "C9-SK-DEHOMO": "pending",
-    "C9-EQ": "pending"
+    "P0-BAL": "done(champion_boss_monotonic+3floor_economy_tightened+5dim_ci_gate)",
+    "C9-SK-DEHOMO": "done(maxJaccard_38.5pct+0_over45+5arch_ttkSpread_1.29x)",
+    "C9-EQ": "done(pyramid_42_58_77+21_regional_implicits+roll_pct_ui+bs_autoequip)"
   },
-  "last_round": {
-    "slot": "direct_p0_hotfix",
-    "base_commit": "393f753",
-    "started_at_utc": "2026-12-10T17:40:42Z",
-    "finished_at_utc": "2026-12-10T17:40:42Z",
-    "cards_completed": [
-      "[P0-VFX] 修复事件特效顶栏裁切与偏左（动态读取 #stageViewport/.stage-topbar 居中 + translate(-50%,-50%)）、施法者大特效自遮挡、技能选中态白底白字冲突、单位详情实时 Combat.getStat 展示",
-      "[P0-BAL] 移除冠军首领 284 硬覆盖血量与前7回合 0.64x 减伤壳恢复四难度单调性；收紧3层走廊密度与战斗/宝箱/奇物/分解金币精铁产出"
-    ],
-    "cards_reverted": [],
-    "next_priority": [
-      "C9-SK-DEHOMO: 15英雄技能去同质化（任意两英雄套件Jaccard < 45%）+ 5大流派等预算胜率均衡（直伤/反击/召唤/元素/DOT）",
-      "C9-EQ: 装备双轨金字塔重塑（铁匠铺+0/+3/+5=42/62/80、传说58-60、神话70-72+20区域机制、140件传说/神话去重、动态区间浮动与全装备最大值百分比展示）"
-    ]
-  },
-  "cumulative_zip": "overload_chibi_p0fix_393f753.zip",
-  "updated_at_utc": "2026-12-10T17:40:42Z",
-  "base_commit": "393f753",
-  "latest_zip": "overload_chibi_p0fix_393f753.zip",
+  "last_round": "H13",
+  "cumulative_zip": "overload_chibi_h13_200contracts_3b81c5d.zip",
+  "updated_at_utc": "2026-12-11T01:01:39Z",
+  "base_commit": "3b81c5d",
+  "latest_zip": "overload_chibi_h13_200contracts_3b81c5d.zip",
   "latest_ci": {
+    "round": "H13",
     "strict_passed": true,
-    "rig_pixels_ok": 80,
-    "m4_contracts_ok": 58,
-    "index_html_lines": 9977,
-    "dd_chibi_svg_lines": 173,
-    "verified_charge_poses": "8/15",
-    "audio_sfx_cues": 22,
-    "audit_5dim_passed": true
+    "m4_contracts_ok": 200,
+    "rig_pixels_ok": 87,
+    "failures": 0,
+    "audit_5dim_failures": 0,
+    "verified_at_utc": "2026-12-11T01:01:39Z"
   },
   "recent_rounds": [
-    {
-      "round_id": "H3_20261210_2241",
-      "slot": "hourly_deep_polish",
-      "base_commit": "1c76904",
-      "started_at_utc": "2026-12-10T13:41:40Z",
-      "finished_at_utc": "2026-12-10T13:51:07Z",
-      "exec_seconds": 567,
-      "exec_ratio_pct_of_30m": 31.5,
-      "idle_ratio_pct_of_30m": 68.5,
-      "cards_merged": [
-        "[体验进化] C9-RX-3: 元素反应图鉴支持已发现/未发现状态一键筛选（data-rx-disc 与 filterReactions discovery 过滤）",
-        "[体验进化] C6-4: 敌方弱点/高抗快览摘要（DDCombatTooltip.formatEnemyWeaknessSummary 中英双语 Top2 弱点与抗性）",
-        "[体验进化] C10-4: 深渊进度单调记录器（DDSanctuaryUX.recordAbyssDepthProgress + banner:show 事件联动）",
-        "[红队止血] R10-1: CI 新增 16 回合真实无头战斗模拟断言（r10_headless_combat_sim_ok）及 C9-RX-3/C6-4/C10-4 三项契约门禁（总计 46/46）"
-      ],
-      "cards_reverted": [],
-      "ci_summary": {
-        "strict_passed": true,
-        "rig_pixels_ok": 80,
-        "m4_contracts_ok": 46,
-        "index_html_lines": 9977,
-        "dd_chibi_svg_lines": 173,
-        "verified_charge_poses": "8/15",
-        "audio_sfx_cues": 22,
-        "audit_5dim_passed": true
-      },
-      "cumulative_zip": "overload_chibi_h3_46contracts_1c76904.zip"
-    },
     {
       "round_id": "R11_20261210_2323",
       "slot": "half_hour_red_team_deep_fix",
@@ -179,6 +139,700 @@
         "audit_5dim_passed": true
       },
       "cumulative_zip": "overload_chibi_r12_58contracts_1c76904.zip"
+    },
+    {
+      "round": "R15",
+      "utc": "2026-12-10T18:59:55Z",
+      "base_commit": "3b81c5d",
+      "elapsed_sec": 773,
+      "contracts": "78/78",
+      "audit_5dim_passed": true,
+      "zip": "overload_chibi_r15_78contracts_3b81c5d.zip",
+      "cards": [
+        "[红队止血] R15-1: 修复动态摇取Boss掉落实例刷新丢失(index.html addPendingLoot持久化 + dd_equipment_db.js inst_迁移与复水)",
+        "[红队止血] R15-2: 补全12条区域首领基底战斗触发逻辑(dd_combat_engine.js)",
+        "[红队止血] R15-3: 修复悬赏重复叠加/0火把覆盖/重复计次/共鸣NaN与0压力清除折磨 + 新增周常悬赏推荐 + 特效原型链/并发上限<=3/减动效适配",
+        "[体验进化] R15-4 (C8-C9-ROUTE-UI): 装备界面接入三路线成型度横条(#pdThreeRouteBar)与纸娃娃槽位掉落品质/首领基底徽章",
+        "[红队止血] R15-5: 加固dd_save_guard.js实例去重/NaN清洗/0压力折磨清理 + dd_audio_sfx.js原型链键拦截",
+        "[红队止血] R15-6: 升级5维门禁维度3为动态解析index.html真实打造/强化公式 + 新增8条R15严格契约",
+        "[红队止血] R15-7: 补全剩余6条区域首领基底战斗触发，实现21/21(100%)区域首领基底全实装并纳入严格契约",
+        "[红队止血] R15-8: 加固dd_puppet_juice.js原型链键防护与beforeunload定时器清理 + 第78条严格契约"
+      ]
+    },
+    {
+      "round": "H8",
+      "utc": "2026-12-10T19:45:05Z",
+      "base_commit": "3b81c5d",
+      "elapsed_sec": 423,
+      "contracts": "83/83",
+      "rig_pixels_ok": 87,
+      "audit_5dim_passed": true,
+      "zip": "overload_chibi_h8_c4full15_83contracts_3b81c5d.zip",
+      "cards": [
+        "[主线里程碑] H8-1 (C4圆满收官 8/15→15/15): 生成并抠底转换剩余7位英雄蓄力姿态WebP(qwen_summon/grok_vamp/glm_fox/wenxin_antique/llama_alpaca/mimo_jester/longcat_hunter)，全员15/15接入VERIFIED_CHARGE_POSES与rig像素门禁(87/87)",
+        "[红队止血] H8-2 (dd_onboarding_coach.js + dd_reactions.js ?v=h8): 修复新手引导移动端@media嵌套未闭合CSS语法缺陷并新增第6步双轨装备/首领基底指引；加固dd_reactions.js原型链防线并新增getAnchorTriggerHints先手反应查询",
+        "[体验进化] H8-3 (dd_combat_tooltip.js ?v=h8): 修复resolveBossImplicitTooltip对象参数与descZh兼容，新增formatAnchorNextTriggerHint先手元素下一步反应双语战术提示",
+        "[红队止血] H8-4 (dd_skill_evolution.js ?v=h8): 加固getHeroStage1List原型链防护与技能熟练度NaN清洗，新增recommendNextEvolutionTarget觉醒进度推荐器",
+        "[体验进化] H8-5 (dd_sanctuary_ux.js ?v=h8): 公会工坊接入#guildEvoNextHint流派觉醒下一步进度推荐横条(0行侵入index.html)",
+        "[主线里程碑] H8-6 (tools/chibi_ci_playwright.py): 严格契约由78扩至83项，永久锁定C4全15/15蓄力姿态与全部H8体验/红队护栏"
+      ]
+    },
+    {
+      "round": "H9",
+      "slot_type": "hourly_deep_polish",
+      "started_at_utc": "2026-12-10T20:26:43Z",
+      "finished_at_utc": "2026-12-10T20:44:48Z",
+      "elapsed_seconds": 1085,
+      "active_pct_of_30m_slot": 60.3,
+      "idle_pct_of_30m_slot": 39.7,
+      "base_commit": "3b81c5d",
+      "cards_merged": 13,
+      "cards_rolled_back": 0,
+      "cards": [
+        "[体验进化] H9-1: 战斗技能公式条实时展示角色激活区域基底摘要 (formatUnitActiveImplicitsSummary + .dd-fm-chip.implicit)",
+        "[体验进化] H9-2: 远征准备区实时区域抗性克制预警 (computeRegionMatchupAdvice + renderRegionMatchupHtml)",
+        "[体验进化] H9-3: 英雄配装三路线进度条新增下一步最优养成指引 (recommendNextGearUpgradeStep)",
+        "[体验进化] H9-4: 远征综合收益倍率预览引擎 (computeWeeklyExpeditionBonusPreview 难度×深渊×悬赏)",
+        "[体验进化] H9-5: 队伍出手顺序元素反应连招规划器 (planPartyReactionCombos 按SPD排布Hero→Skill链)",
+        "[体验进化] H9-6: 修复真实英雄技能 effects[] 反应预览并在备战条实装最优反应连招",
+        "[体验进化] H9-7: 修复真实怪物 res 与英雄 effects[]/melee/ranged 在队伍缺口、敌方弱点、目标推荐与公式元素卡中的数据结构对齐",
+        "[体验进化] H9-8: 将远征收益倍率预览与队伍契合悬赏徽标实时挂载至 #ddBountyStrip",
+        "[体验进化] H9-9: 修复 recommendBestWeeklyBounty 识别真实英雄技能 effects[] 元素覆盖",
+        "[体验进化] H9-10: 新增 Boss 二阶段血线预警与抗性弱点简报并接入战斗公式条 (formatBossPhaseReadinessSummary)",
+        "[体验进化] H9-11: 修复 computePartyReachableReactions 规范元素映射并新增区域智能换人推荐 (suggestRosterSwapForRegion)",
+        "[体验进化] H9-12: 升级脚本缓存版本号 ?v=h9 并将严格契约门禁由 90 扩充至 98",
+        "[体验进化] H9-13: 修复 syncExpeditionReadinessStrip 中 _partyHeroes 潜在 ReferenceError、实装连招与智能换人提示并锁入第 99 条实时 DOM 契约"
+      ],
+      "ci": {
+        "strict_passed": true,
+        "m4_contracts_ok": 99,
+        "rig_pixels_ok": 87,
+        "index_html_lines": 10005,
+        "dd_chibi_svg_lines": 179,
+        "audit_5dim_all_green": true
+      },
+      "zip": "overload_chibi_h9_99contracts_3b81c5d.zip"
+    },
+    {
+      "round": "R17",
+      "slot": "half_hour_red_team",
+      "completed_at_utc": "2026-12-10T21:00:51Z",
+      "elapsed_seconds": 838,
+      "active_pct_of_30m": 46.6,
+      "cards_merged": 13,
+      "cards_rolled_back": 0,
+      "contracts_ok": 110,
+      "rig_pixels_ok": 87,
+      "zip": "overload_chibi_r17_110contracts_3b81c5d.zip",
+      "highlights": [
+        "R17-1: XSS escaping in sanctuary readiness strip & weekly loot preview + real effects[] squad synergy mapping",
+        "R17-2: Combat serialize/rehydrate circular-ref try/catch, 4-unit cap, rank 1..4 clamp, NaN/expired dot&mod scrub",
+        "R17-3: Equipment prototype-safe set/corruption/base lookups & NaN RNG safeU() bounds",
+        "R17-4: Save guard prototype heroId repair, javascript:/vbscript:/data:text/html URI block, vault forbidden-key strip",
+        "R17-5: Skill evolution Object.create(null) doctrine cache & integer-only style index bounds",
+        "R17-6: Onboarding stress selector fix + hidden-tab pause & pagehide timer teardown across 3 modules",
+        "R17-7: Reactions full alias map (stun/mark/slow/blind) + systems null/prototype/NaN-safe bond & resolve check",
+        "R17-8: Heroes DB prototype-safe lookups, NaN RNG sprite guard & double-awaken exploit block",
+        "R17-9: Combat tooltip real foe.dots (dur>0) & elemStacks reaction preview with Object.create(null)",
+        "R17-10: Puppet juice real dots/elemStacks/vulnerable/blockStacks cues + unified drift reset & pagehide cleanup",
+        "R17-11: Cache-bust ?v=r17 + strict contracts 99->108",
+        "R17-12: Rig engine _resolveCrownTimer tracking, !hasDoc guards, visibilitychange hidden & beforeunload/pagehide teardown",
+        "R17-13: Strict contracts 108->110 (rig teardown + live 7-region Death's Door Boss serialize/rehydrate chaos fuzz)"
+      ]
+    },
+    {
+      "round": "H10",
+      "slot": "hourly_deep_polish",
+      "completed_at_utc": "2026-12-10T21:23:54Z",
+      "elapsed_seconds": 718,
+      "active_pct_of_30m": 39.9,
+      "cards_merged": 15,
+      "cards_rolled_back": 0,
+      "contracts_ok": 120,
+      "rig_pixels_ok": 87,
+      "zip": "overload_chibi_h10_120contracts_3b81c5d.zip",
+      "highlights": [
+        "H10-1: Combat turn tactical advisor (5-tier priority) & survival triage banner in dd_combat_tooltip.js",
+        "H10-2: 7-region hazard-aware smart supply loadout with strict gold budget trimming in dd_sanctuary_ux.js",
+        "H10-3: Blacksmith craft/enhance/vault-swap ROI advisor in dd_sanctuary_ux.js",
+        "H10-4: 48-reaction Codex mastery stats & top-3 next unlockable party reactions in dd_reactions.js",
+        "H10-5: Regional Boss implicit synergy matcher & closest next-milestone nudge in dd_retention_mechanics.js",
+        "H10-6: 7 mid-game contextual pro tips & DDEvents micro-hint wiring in dd_onboarding_coach.js",
+        "H10-7: Boss Phase-2 / Triple-Reaction / Death's Door save tactical crescendos in dd_vfx_perf_guard.js",
+        "H10-8: Wired Codex mastery bar, smart supply tip & milestone nudge into Sanctuary DOM + ?v=h10",
+        "H10-9: Guild Stage-1 doctrine recommender against party gaps & difficulty in dd_skill_evolution.js",
+        "H10-10: Campfire priority & affiliation/bond readiness brief in dd_dd_systems.js",
+        "H10-11: Equip roll quality grade badge (SSS..B) & hero equip power profile in dd_equipment_db.js",
+        "H10-12: Exact 4-rank optimal formation order solver & misposition alert in dd_heroes_db.js",
+        "H10-13: Wired formation alert into Sanctuary strip & syncTurnTacticalStrip DOM helper in combat tooltip",
+        "H10-14: Strict CI contracts upgraded 110->119 covering all H10 polish capabilities",
+        "H10-15: Pre-Embark 0-100 comprehensive scorecard (S/A/B/C) + landmark Contract 120 PASS"
+      ]
+    },
+    {
+      "round": "H11",
+      "slot": "hourly_deep_polish",
+      "timestamp_utc": "2026-12-10T22:29:15Z",
+      "elapsed_sec": 741,
+      "active_ratio_pct": 41.2,
+      "cards_merged": 15,
+      "cards_rolled_back": 0,
+      "contracts_ok": 133,
+      "zip": "overload_chibi_h11_133contracts_3b81c5d.zip",
+      "highlights": [
+        "H11-1: dd_audio_sfx.js 25 SFX cues (boss_roar/rx_triple/virtue) + volume persistence/clamping + DDAudioSFX/play alias",
+        "H11-2: dd_regions.js scoutRegionBestiaryProfile across 7 regions (500 monsters) + weakest/strongest resist + leadBoss",
+        "H11-3: dd_combat_engine.js summarizeCombatPerformance (S/A/B/C battle grade, MVP, bilingual recap)",
+        "H11-4: dd_combat_tooltip.js computeEncounterThreatPriority + syncTurnTacticalStrip focus-fire integration",
+        "H11-5: dd_sanctuary_ux.js syncExpeditionReadinessStrip live Pre-Embark Scorecard + Region Bestiary Scout DOM wiring",
+        "H11-6: dd_save_guard.js non-destructive diagnoseSaveHealth (score, schema, NaN/dup/orphan/prototype-key checks)",
+        "H11-7: dd_sanctuary_ux.js computeTavernRecoverySchedule (budget-aware stress/HP slots + healthy bench swap)",
+        "H11-8: dd_puppet_juice.js computeComboMomentumTier (4 monotonic tiers: calm/rising/overdrive/cataclysm)",
+        "H11-9: dd_dd_systems.js computeSanitariumTreatmentPlan (disease > locked neg > pos lock priority + budget)",
+        "H11-10: dd_skill_evolution.js evaluateDoctrineEquipmentSynergy (doctrine vs equipped stats & Boss implicits)",
+        "H11-11: dd_retention_mechanics.js computeAbyssPushReadiness (floor push readiness & gap blockers)",
+        "H11-12: dd_equipment_db.js computeVaultSalvagePlan (protects equipped/mythic/implicit/set/high-roll gear)",
+        "H11-13: dd_event_bus.js emitThrottled & getEventBusStats flood protection",
+        "H11-14: index.html ?v=h11 cache bump + Contracts 121-132",
+        "H11-15: dd_reactions.js suggestMissingElementForReaction + Contract 133"
+      ]
+    },
+    {
+      "round": "R18",
+      "type": "half_hour_redteam_deep_hardening",
+      "base_commit": "3b81c5d",
+      "completed_at_utc": "2026-12-10T22:50:57Z",
+      "elapsed_sec": 873,
+      "cards_merged": 20,
+      "cards_rolled_back": 0,
+      "contracts": "148/148",
+      "zip": "overload_chibi_r18_148contracts_3b81c5d.zip",
+      "highlights": [
+        "R18-1 dd_skill_evolution.js: hasOwnProperty guard on WANT_MAP & STAT_LABELS_ZH",
+        "R18-2 dd_combat_engine.js: safeFin finite clamping in summarizeCombatPerformance",
+        "R18-3 dd_puppet_juice.js: finite 0..999 clamp in computeComboMomentumTier",
+        "R18-4 dd_dd_systems.js: finite clamping in computeSanitariumTreatmentPlan",
+        "R18-5 dd_sanctuary_ux.js: NaN/Infinity + hasOwnProperty guards in computeTavernRecoverySchedule",
+        "R18-6 dd_retention_mechanics.js: finite clamping in computeAbyssPushReadiness + _ELEM_KEYS guard",
+        "R18-7 dd_equipment_db.js: P1 __proto__ GOLD/ORE_BY_RARITY prototype pollution fix + hasOwnProperty guards",
+        "R18-8 dd_combat_tooltip.js + dd_regions.js: glossary/telegraph/region hasOwnProperty + threat finite HP clamp",
+        "R18-9 dd_sanctuary_ux.js + dd_dd_systems.js: bilingual summaryEn leak fix + blacksmith/camp finite guards",
+        "R18-10 dd_save_guard.js: FNV-1a checksummed exportSaveSnapshot/importSaveSnapshot (512KB cap + tamper reject)",
+        "R18-11 dd_sanctuary_ux.js: validateSanctuaryUiState orphan/duplicate/dead party & resource audit",
+        "R18-12 dd_combat_engine.js: sanitizeCombatRewards finite clamp + prototype-key filter + drop dedupe",
+        "R18-13 dd_audio_sfx.js: document.hidden battery guard in playSfx + getAudioDiagnostics()",
+        "R18-14 dd_vfx_perf_guard.js: resolveVfxQualityTier adaptive frame-budget tiering",
+        "R18-15 dd_heroes_db.js: auditHeroRosterIntegrity() (15 heroes / 75 skills / 0 issues)",
+        "R18-16 dd_reactions.js: auditReactionMatrixIntegrity() (48/48 Dual+Triple roundtrip)",
+        "R18-17 index.html + chibi_ci_playwright.py: ?v=r18 cache-bust on 14 scripts + Contracts 134-145",
+        "R18-18 chibi_ci_playwright.py: stdin-piped Node runner permanently eliminating Linux 128KB ARG_MAX ceiling",
+        "R18-19 dd_equipment_db.js: auditEquipmentCatalogIntegrity() (350 items / 21 sets / 21 Boss Implicits)",
+        "R18-20 dd_regions.js + chibi_ci_playwright.py: auditMonsterDatabaseIntegrity() (500 monsters / 7 regions) + Contracts 146-148"
+      ]
+    },
+    {
+      "round": "H12",
+      "type": "hourly_deep_polish",
+      "base_commit": "3b81c5d",
+      "completed_at_utc": "2026-12-10T23:21:10Z",
+      "elapsed_sec": 776,
+      "cards_merged": 26,
+      "cards_rolled_back": 0,
+      "contracts": "173/173",
+      "zip": "overload_chibi_h12_173contracts_3b81c5d.zip",
+      "highlights": [
+        "H12-1 dd_puppet_juice.js: Boss Phase 2 drama & Death's Door save spec with reducedMotion guard",
+        "H12-2 dd_audio_sfx.js: 3 new procedural stingers (deaths_door_save, relic_drop, camp_rest -> 28 SFX cues, Gate 6 green)",
+        "H12-3 dd_combat_tooltip.js: Live Reaction Chain Predictor (Dual + 1-step teammate Triple follow-up)",
+        "H12-4 dd_combat_engine.js: Post-battle MVP & per-hero contribution breakdown",
+        "H12-5 dd_sanctuary_ux.js: Equip Swap Delta + 2/4/6/8pc Set Breakpoint & duplicate implicit / 2-cap Soul Infuse warnings",
+        "H12-6 dd_skill_evolution.js: 4-Hero Party Doctrine Synergy Matrix (0-100 score, S/A/B/C grade, bilingual tips)",
+        "H12-7 dd_retention_mechanics.js: Abyss Floor Mutator Forecast (next 3 floors scaling, Mythic boost & counters)",
+        "H12-8 dd_onboarding_coach.js: Adaptive mid/endgame coaching nudge deduplication",
+        "H12-9 dd_dd_systems.js: Optimal 12-point Campfire Respite Planner (Ambush/Stress/HP/Buffs)",
+        "H12-10 dd_equipment_db.js + dd_regions.js: Target-Farm Advisor & Region Loot Profile across 7 regions",
+        "H12-11 dd_heroes_db.js: Hero Archetype Role Discovery & Identity Card",
+        "H12-12 dd_reactions.js: Enemy Resistance Reaction Counter Table (top Dual & Triple formulas)",
+        "H12-13 dd_save_guard.js: Save Health Dashboard (size/512KB, roster, vault, codex/48, abyss)",
+        "H12-14 dd_sanctuary_ux.js: One-Click Auto-Party Builder (Tank/Sustain/Element diversity/Low-Stress)",
+        "H12-15 dd_combat_tooltip.js: Turn-Order Initiative Forecast & Fast-Interrupt Boss detector",
+        "H12-16 dd_vfx_perf_guard.js: Frame-Budget Health Telemetry & mobile thermal tier step-down",
+        "H12-17 dd_combat_engine.js: Live Boss Encounter Pacing Monitor (pre-transition / Phase 2 / Crisis)",
+        "H12-18 index.html + chibi_ci_playwright.py: ?v=h12 cache-bust + Contracts 149-165",
+        "H12-19 dd_combat_tooltip.js: Live DOM wiring of Boss Pacing & Initiative Interrupt into #ddTurnTacticalStrip",
+        "H12-20 dd_sanctuary_ux.js: Complete Pre-Embark Expedition Briefing (Synergy + Loot + Camp)",
+        "H12-21 dd_dd_rig_engine.js: 15/15 Rig Part Coverage Audit & Grounded Pose Animation Spec (Y=0)",
+        "H12-22 dd_equip_svg.js: Equip Rarity Frame & Perfect-Roll (>=95%) Glow Spec",
+        "H12-23 chibi_ci_playwright.py: Contracts 166-170 incl. cross-module null/NaN/__proto__ adversarial fuzz",
+        "H12-24 dd_feedback_reporter.js: Diagnostic Report Summary helper (game='chibi-dungeon' + PII-safe)",
+        "H12-25 chibi_ci_playwright.py: Contracts 171-172 incl. 15-Hero x 7-Region E2E combat matrix",
+        "H12-26 dd_event_bus.js + chibi_ci_playwright.py: Bounded 32-entry DDEvents ring trace + Contract 173"
+      ]
+    },
+    {
+      "round": "R19",
+      "type": "red_team_deep_hardening",
+      "timestamp_utc": "2026-12-11T00:23:22Z",
+      "elapsed_sec": 700,
+      "contracts_ok": 185,
+      "rig_pixels_ok": 87,
+      "zip": "overload_chibi_r19_185contracts_3b81c5d.zip",
+      "cards_merged": 19,
+      "cards_rolled_back": 0,
+      "highlights": [
+        "[红队止血][P0] dd_combat_engine.js getResist: 修复装备远古摇篮Boss护甲基底 imp_ac_armor 触发未声明 state 实机崩溃，并封堵 __proto__ 抗性泄漏",
+        "[红队止血][P0] dd_combat_engine.js executeSkill: 修复 blind_mirage 与 grievous_reaper 流派触发未声明 rawDmg 实机崩溃（75流派实战矩阵暴露并清零）",
+        "[红队止血][P1] dd_reactions.js & dd_heroes_db.js: 修复 Number(opts && opts.limit) 在 opts=null 时误判 0 为有限值导致崩溃的双生陷阱",
+        "[红队止血][P1] dd_combat_engine.js: 加固 pushUniqueMod / getStat / shuffleSide / processTurnStart / applyHoT / applySoT / applyStress / getTorchBracket",
+        "[红队止血][P1] dd_equipment_db.js / dd_save_guard.js / dd_combat_tooltip.js / dd_sanctuary_ux.js / dd_retention_mechanics.js / dd_skill_evolution.js 全链路 NaN/null/原型链/XSS 加固",
+        "[回归门禁] 新增 R19 回归契约 174–185（185/185 全绿）并通过 56 场全区域断点续战 + 75 流派 + 51 终极/圣遗物/8件套 + 100 场随机耐力压测（共 282 场 9,475 回合 0 异常）"
+      ]
+    },
+    {
+      "round": "H13",
+      "slot": "hourly_deep_polish",
+      "at_utc": "2026-12-11T01:01:39Z",
+      "elapsed_sec": 837,
+      "cards_merged": 24,
+      "cards_rolled_back": 0,
+      "strict_contracts_ok": 200,
+      "rig_pixels_ok": 87,
+      "stress_battles_ok": 100,
+      "zip": "overload_chibi_h13_200contracts_3b81c5d.zip",
+      "highlights": [
+        "H13-1/2: 敌方词缀反制提示与Boss50%二阶段预警+技能悬停有序反应预览",
+        "H13-3/4/10/22: 据点装备对比卡/出征5维体检条/Boss情报卡/每周征程与里程碑汇总卡(全XSS安全)",
+        "H13-5/6/17: 移动端4通道不重叠飘字调度/反应顿帧手感/11类战斗音效路由(守住Gate6)/落地姿态规范",
+        "H13-7/8/9/23: 地牢奇物与撤退建议/7区域Boss专属底材档案/战后S-D评级诊断/小队元素覆盖矩阵",
+        "H13-11~16/18~20: 掉落升级识别/75套一阶流派指南/6里程碑与周报/阵容平衡与三元素链/诊断简报与6点存档体检",
+        "H13-21/24: 契约186-200全量落地达成200/200严格契约里程碑+100场跨区域实跑压测0 NaN通过"
+      ]
     }
-  ]
+  ],
+  "last_updated_utc": "2026-12-10T20:24:17Z",
+  "current_round": "H8",
+  "m4_contracts_ok": 83,
+  "rig_pixels_ok": 87,
+  "index_html_lines": 10005,
+  "dd_chibi_svg_lines": 179,
+  "last_zip": "overload_chibi_h8_c4full15_83contracts_3b81c5d.zip",
+  "last_audit_5dim": {
+    "passed": true,
+    "checks_ok": [
+      "dim1_monotonic_difficulty_ok",
+      "dim2_survival_stress_pressure_ok",
+      "dim3_3floor_economy_coverage_ok",
+      "dim4_5archetype_build_balance_ok",
+      "dim5_dehomo_and_gear_pyramid_ok",
+      "c9_eq_21_regional_implicits_ok",
+      "c9_eq_roll_pct_and_bs_ux_ok"
+    ],
+    "failures": [],
+    "dim1": {
+      "apprentice": {
+        "winPct": 100,
+        "avgTtk": 1.83,
+        "rngSpread": 3.67,
+        "afflictPct": 0,
+        "avgDmgTaken": 5
+      },
+      "veteran": {
+        "winPct": 100,
+        "avgTtk": 3.5,
+        "rngSpread": 1.41,
+        "afflictPct": 0,
+        "avgDmgTaken": 65
+      },
+      "champion": {
+        "winPct": 100,
+        "avgTtk": 5.38,
+        "rngSpread": 1.44,
+        "afflictPct": 0,
+        "avgDmgTaken": 219
+      },
+      "darkest": {
+        "winPct": 0,
+        "avgTtk": 14.5,
+        "rngSpread": 1.16,
+        "afflictPct": 76.6,
+        "avgDmgTaken": 422
+      },
+      "monotonic": true,
+      "rngMax": 1.44
+    },
+    "dim2": {
+      "w5_apprentice": {
+        "winPct": 100,
+        "avgTtk": 1.8,
+        "rngSpread": 1.33,
+        "afflictPct": 0,
+        "avgDmgTaken": 5
+      },
+      "w12_veteran_c3": {
+        "winPct": 100,
+        "avgTtk": 4.6,
+        "rngSpread": 1.33,
+        "afflictPct": 0,
+        "avgDmgTaken": 73
+      },
+      "w20_champion": {
+        "winPct": 100,
+        "avgTtk": 4.3,
+        "rngSpread": 1.47,
+        "afflictPct": 0,
+        "avgDmgTaken": 126
+      }
+    },
+    "dim3": {
+      "hasCorrTight": true,
+      "ecoParsedLive": true,
+      "craftBaseGold": 240,
+      "craftBaseOre": 14,
+      "enhBaseGold": 100,
+      "weeks": [
+        {
+          "week": 2,
+          "goldCovPct": 125,
+          "oreCovPct": 114
+        },
+        {
+          "week": 10,
+          "goldCovPct": 117,
+          "oreCovPct": 97
+        },
+        {
+          "week": 20,
+          "goldCovPct": 113,
+          "oreCovPct": 87
+        }
+      ]
+    },
+    "dim4": {
+      "winRateGap": 0,
+      "ttkSpread": 1.29,
+      "builds": {
+        "DirectCrit": {
+          "winPct": 100,
+          "avgTtk": 5.13,
+          "rngSpread": 1.42,
+          "afflictPct": 0,
+          "avgDmgTaken": 66
+        },
+        "ElemReaction": {
+          "winPct": 100,
+          "avgTtk": 4.88,
+          "rngSpread": 1.33,
+          "afflictPct": 0,
+          "avgDmgTaken": 62
+        },
+        "DotBleedBlight": {
+          "winPct": 100,
+          "avgTtk": 5.25,
+          "rngSpread": 1.55,
+          "afflictPct": 0,
+          "avgDmgTaken": 59
+        },
+        "RiposteGuard": {
+          "winPct": 100,
+          "avgTtk": 5.63,
+          "rngSpread": 1.74,
+          "afflictPct": 0,
+          "avgDmgTaken": 85
+        },
+        "SummonSustain": {
+          "winPct": 100,
+          "avgTtk": 4.38,
+          "rngSpread": 1.4,
+          "afflictPct": 0,
+          "avgDmgTaken": 53
+        }
+      }
+    },
+    "dim5": {
+      "maxJaccardPct": 38.5,
+      "pairsOver45Pct": 0,
+      "uniqueBossImplicits": 21,
+      "crossRegionDupes": 0,
+      "nonStackOk": true,
+      "legAvg": 58.9,
+      "mytAvg": 70.9,
+      "regSetSpread": 1.24,
+      "clsRelicSpread": 1.14,
+      "rollVarOk": true
+    }
+  },
+  "last_slot_metrics": {
+    "round": "H8",
+    "slot_type": "hourly_timeboxed_deep_polish",
+    "start_utc": "2026-12-10T19:38:02Z",
+    "end_utc": "2026-12-10T19:45:05Z",
+    "elapsed_sec": 423,
+    "active_pct_of_30m": 23.5,
+    "idle_pct_of_30m": 76.5,
+    "cards_merged": 6,
+    "cards_rolled_back": 0,
+    "contracts_passed": "83/83",
+    "rig_pixels_ok": 87,
+    "audit_5dim_passed": true
+  },
+  "last_slot_type": "half_hour_redteam",
+  "baseline_commit": "3b81c5d",
+  "ci_contracts_total": 90,
+  "round_history": [
+    {
+      "round": "R16",
+      "slot": "half_hour_redteam",
+      "start_utc": "2026-12-10T20:10:58Z",
+      "end_utc": "2026-12-10T20:24:17Z",
+      "elapsed_seconds": 799,
+      "active_pct_of_30m": 44.4,
+      "idle_pct_of_30m": 55.6,
+      "cards_merged": [
+        "R16-1: dd_event_bus.js listener cap (<=64) + re-entrant emit depth lock (<=16) + once(); dd_feedback_reporter.js NaN/Infinity context & NaN nowMs rate-limit guards",
+        "R16-2: 28-battle/1400-turn adversarial combat fuzzer caught & fixed size=4 Boss + escort rank=5 overflow in dd_combat_engine.js createCombatState",
+        "R16-3: dd_chibi_svg.js (179 lines <= 200) & dd_equip_svg.js prototype-key, XSS URL & cache-key hardening",
+        "R16-4: dd_dd_rig_engine.js prototype-key guards + _ddHurtPoseTimer cleanup; dd_sanctuary_ux.js _safeBoundedInt NaN/Infinity/null-torch hardening",
+        "R16-5: dd_combat_engine.js missing difficultyObj/torchBrackets/region.mechanic safety + compactSide 1-4 rank clamp + 15-hero 150-evolved-kit 3000-turn combat fuzz (0 anomalies)",
+        "R16-6: dd_equipment_db.js prototype-key & stat-injection guards (fixed rollLootDrop('toString') crash & computeEquipmentBonuses corruption)",
+        "R16-7: dd_dd_systems.js computeHeroProgressionMods & rollRandomQuirk prototype/NaN/null-array guards",
+        "R16-8: tools/chibi_ci_playwright.py upgraded 83 -> 90 strict contracts (90/90 PASS, 87 rig pixels, 5/5 Dimensions ALL GREEN)"
+      ],
+      "ci_strict_passed": true,
+      "m4_contracts_ok": 90,
+      "rig_pixels_ok": 87,
+      "audit_5dim_passed": true
+    },
+    {
+      "round": "H9",
+      "slot_type": "hourly_deep_polish",
+      "started_at_utc": "2026-12-10T20:26:43Z",
+      "finished_at_utc": "2026-12-10T20:44:48Z",
+      "elapsed_seconds": 1085,
+      "active_pct_of_30m_slot": 60.3,
+      "idle_pct_of_30m_slot": 39.7,
+      "base_commit": "3b81c5d",
+      "cards_merged": 13,
+      "cards_rolled_back": 0,
+      "cards": [
+        "[体验进化] H9-1: 战斗技能公式条实时展示角色激活区域基底摘要 (formatUnitActiveImplicitsSummary + .dd-fm-chip.implicit)",
+        "[体验进化] H9-2: 远征准备区实时区域抗性克制预警 (computeRegionMatchupAdvice + renderRegionMatchupHtml)",
+        "[体验进化] H9-3: 英雄配装三路线进度条新增下一步最优养成指引 (recommendNextGearUpgradeStep)",
+        "[体验进化] H9-4: 远征综合收益倍率预览引擎 (computeWeeklyExpeditionBonusPreview 难度×深渊×悬赏)",
+        "[体验进化] H9-5: 队伍出手顺序元素反应连招规划器 (planPartyReactionCombos 按SPD排布Hero→Skill链)",
+        "[体验进化] H9-6: 修复真实英雄技能 effects[] 反应预览并在备战条实装最优反应连招",
+        "[体验进化] H9-7: 修复真实怪物 res 与英雄 effects[]/melee/ranged 在队伍缺口、敌方弱点、目标推荐与公式元素卡中的数据结构对齐",
+        "[体验进化] H9-8: 将远征收益倍率预览与队伍契合悬赏徽标实时挂载至 #ddBountyStrip",
+        "[体验进化] H9-9: 修复 recommendBestWeeklyBounty 识别真实英雄技能 effects[] 元素覆盖",
+        "[体验进化] H9-10: 新增 Boss 二阶段血线预警与抗性弱点简报并接入战斗公式条 (formatBossPhaseReadinessSummary)",
+        "[体验进化] H9-11: 修复 computePartyReachableReactions 规范元素映射并新增区域智能换人推荐 (suggestRosterSwapForRegion)",
+        "[体验进化] H9-12: 升级脚本缓存版本号 ?v=h9 并将严格契约门禁由 90 扩充至 98",
+        "[体验进化] H9-13: 修复 syncExpeditionReadinessStrip 中 _partyHeroes 潜在 ReferenceError、实装连招与智能换人提示并锁入第 99 条实时 DOM 契约"
+      ],
+      "ci": {
+        "strict_passed": true,
+        "m4_contracts_ok": 99,
+        "rig_pixels_ok": 87,
+        "index_html_lines": 10005,
+        "dd_chibi_svg_lines": 179,
+        "audit_5dim_all_green": true
+      },
+      "zip": "overload_chibi_h9_99contracts_3b81c5d.zip"
+    },
+    {
+      "round": "R17",
+      "slot": "half_hour_red_team",
+      "completed_at_utc": "2026-12-10T21:00:51Z",
+      "elapsed_seconds": 838,
+      "active_pct_of_30m": 46.6,
+      "cards_merged": 13,
+      "cards_rolled_back": 0,
+      "contracts_ok": 110,
+      "rig_pixels_ok": 87,
+      "zip": "overload_chibi_r17_110contracts_3b81c5d.zip",
+      "highlights": [
+        "R17-1: XSS escaping in sanctuary readiness strip & weekly loot preview + real effects[] squad synergy mapping",
+        "R17-2: Combat serialize/rehydrate circular-ref try/catch, 4-unit cap, rank 1..4 clamp, NaN/expired dot&mod scrub",
+        "R17-3: Equipment prototype-safe set/corruption/base lookups & NaN RNG safeU() bounds",
+        "R17-4: Save guard prototype heroId repair, javascript:/vbscript:/data:text/html URI block, vault forbidden-key strip",
+        "R17-5: Skill evolution Object.create(null) doctrine cache & integer-only style index bounds",
+        "R17-6: Onboarding stress selector fix + hidden-tab pause & pagehide timer teardown across 3 modules",
+        "R17-7: Reactions full alias map (stun/mark/slow/blind) + systems null/prototype/NaN-safe bond & resolve check",
+        "R17-8: Heroes DB prototype-safe lookups, NaN RNG sprite guard & double-awaken exploit block",
+        "R17-9: Combat tooltip real foe.dots (dur>0) & elemStacks reaction preview with Object.create(null)",
+        "R17-10: Puppet juice real dots/elemStacks/vulnerable/blockStacks cues + unified drift reset & pagehide cleanup",
+        "R17-11: Cache-bust ?v=r17 + strict contracts 99->108",
+        "R17-12: Rig engine _resolveCrownTimer tracking, !hasDoc guards, visibilitychange hidden & beforeunload/pagehide teardown",
+        "R17-13: Strict contracts 108->110 (rig teardown + live 7-region Death's Door Boss serialize/rehydrate chaos fuzz)"
+      ]
+    },
+    {
+      "round": "H10",
+      "slot": "hourly_deep_polish",
+      "completed_at_utc": "2026-12-10T21:23:54Z",
+      "elapsed_seconds": 718,
+      "active_pct_of_30m": 39.9,
+      "cards_merged": 15,
+      "cards_rolled_back": 0,
+      "contracts_ok": 120,
+      "rig_pixels_ok": 87,
+      "zip": "overload_chibi_h10_120contracts_3b81c5d.zip",
+      "highlights": [
+        "H10-1: Combat turn tactical advisor (5-tier priority) & survival triage banner in dd_combat_tooltip.js",
+        "H10-2: 7-region hazard-aware smart supply loadout with strict gold budget trimming in dd_sanctuary_ux.js",
+        "H10-3: Blacksmith craft/enhance/vault-swap ROI advisor in dd_sanctuary_ux.js",
+        "H10-4: 48-reaction Codex mastery stats & top-3 next unlockable party reactions in dd_reactions.js",
+        "H10-5: Regional Boss implicit synergy matcher & closest next-milestone nudge in dd_retention_mechanics.js",
+        "H10-6: 7 mid-game contextual pro tips & DDEvents micro-hint wiring in dd_onboarding_coach.js",
+        "H10-7: Boss Phase-2 / Triple-Reaction / Death's Door save tactical crescendos in dd_vfx_perf_guard.js",
+        "H10-8: Wired Codex mastery bar, smart supply tip & milestone nudge into Sanctuary DOM + ?v=h10",
+        "H10-9: Guild Stage-1 doctrine recommender against party gaps & difficulty in dd_skill_evolution.js",
+        "H10-10: Campfire priority & affiliation/bond readiness brief in dd_dd_systems.js",
+        "H10-11: Equip roll quality grade badge (SSS..B) & hero equip power profile in dd_equipment_db.js",
+        "H10-12: Exact 4-rank optimal formation order solver & misposition alert in dd_heroes_db.js",
+        "H10-13: Wired formation alert into Sanctuary strip & syncTurnTacticalStrip DOM helper in combat tooltip",
+        "H10-14: Strict CI contracts upgraded 110->119 covering all H10 polish capabilities",
+        "H10-15: Pre-Embark 0-100 comprehensive scorecard (S/A/B/C) + landmark Contract 120 PASS"
+      ]
+    },
+    {
+      "round": "H11",
+      "slot": "hourly_deep_polish",
+      "timestamp_utc": "2026-12-10T22:29:15Z",
+      "elapsed_sec": 741,
+      "active_ratio_pct": 41.2,
+      "cards_merged": 15,
+      "cards_rolled_back": 0,
+      "contracts_ok": 133,
+      "zip": "overload_chibi_h11_133contracts_3b81c5d.zip",
+      "highlights": [
+        "H11-1: dd_audio_sfx.js 25 SFX cues (boss_roar/rx_triple/virtue) + volume persistence/clamping + DDAudioSFX/play alias",
+        "H11-2: dd_regions.js scoutRegionBestiaryProfile across 7 regions (500 monsters) + weakest/strongest resist + leadBoss",
+        "H11-3: dd_combat_engine.js summarizeCombatPerformance (S/A/B/C battle grade, MVP, bilingual recap)",
+        "H11-4: dd_combat_tooltip.js computeEncounterThreatPriority + syncTurnTacticalStrip focus-fire integration",
+        "H11-5: dd_sanctuary_ux.js syncExpeditionReadinessStrip live Pre-Embark Scorecard + Region Bestiary Scout DOM wiring",
+        "H11-6: dd_save_guard.js non-destructive diagnoseSaveHealth (score, schema, NaN/dup/orphan/prototype-key checks)",
+        "H11-7: dd_sanctuary_ux.js computeTavernRecoverySchedule (budget-aware stress/HP slots + healthy bench swap)",
+        "H11-8: dd_puppet_juice.js computeComboMomentumTier (4 monotonic tiers: calm/rising/overdrive/cataclysm)",
+        "H11-9: dd_dd_systems.js computeSanitariumTreatmentPlan (disease > locked neg > pos lock priority + budget)",
+        "H11-10: dd_skill_evolution.js evaluateDoctrineEquipmentSynergy (doctrine vs equipped stats & Boss implicits)",
+        "H11-11: dd_retention_mechanics.js computeAbyssPushReadiness (floor push readiness & gap blockers)",
+        "H11-12: dd_equipment_db.js computeVaultSalvagePlan (protects equipped/mythic/implicit/set/high-roll gear)",
+        "H11-13: dd_event_bus.js emitThrottled & getEventBusStats flood protection",
+        "H11-14: index.html ?v=h11 cache bump + Contracts 121-132",
+        "H11-15: dd_reactions.js suggestMissingElementForReaction + Contract 133"
+      ]
+    },
+    {
+      "round": "R18",
+      "type": "half_hour_redteam_deep_hardening",
+      "base_commit": "3b81c5d",
+      "completed_at_utc": "2026-12-10T22:50:57Z",
+      "elapsed_sec": 873,
+      "cards_merged": 20,
+      "cards_rolled_back": 0,
+      "contracts": "148/148",
+      "zip": "overload_chibi_r18_148contracts_3b81c5d.zip",
+      "highlights": [
+        "R18-1 dd_skill_evolution.js: hasOwnProperty guard on WANT_MAP & STAT_LABELS_ZH",
+        "R18-2 dd_combat_engine.js: safeFin finite clamping in summarizeCombatPerformance",
+        "R18-3 dd_puppet_juice.js: finite 0..999 clamp in computeComboMomentumTier",
+        "R18-4 dd_dd_systems.js: finite clamping in computeSanitariumTreatmentPlan",
+        "R18-5 dd_sanctuary_ux.js: NaN/Infinity + hasOwnProperty guards in computeTavernRecoverySchedule",
+        "R18-6 dd_retention_mechanics.js: finite clamping in computeAbyssPushReadiness + _ELEM_KEYS guard",
+        "R18-7 dd_equipment_db.js: P1 __proto__ GOLD/ORE_BY_RARITY prototype pollution fix + hasOwnProperty guards",
+        "R18-8 dd_combat_tooltip.js + dd_regions.js: glossary/telegraph/region hasOwnProperty + threat finite HP clamp",
+        "R18-9 dd_sanctuary_ux.js + dd_dd_systems.js: bilingual summaryEn leak fix + blacksmith/camp finite guards",
+        "R18-10 dd_save_guard.js: FNV-1a checksummed exportSaveSnapshot/importSaveSnapshot (512KB cap + tamper reject)",
+        "R18-11 dd_sanctuary_ux.js: validateSanctuaryUiState orphan/duplicate/dead party & resource audit",
+        "R18-12 dd_combat_engine.js: sanitizeCombatRewards finite clamp + prototype-key filter + drop dedupe",
+        "R18-13 dd_audio_sfx.js: document.hidden battery guard in playSfx + getAudioDiagnostics()",
+        "R18-14 dd_vfx_perf_guard.js: resolveVfxQualityTier adaptive frame-budget tiering",
+        "R18-15 dd_heroes_db.js: auditHeroRosterIntegrity() (15 heroes / 75 skills / 0 issues)",
+        "R18-16 dd_reactions.js: auditReactionMatrixIntegrity() (48/48 Dual+Triple roundtrip)",
+        "R18-17 index.html + chibi_ci_playwright.py: ?v=r18 cache-bust on 14 scripts + Contracts 134-145",
+        "R18-18 chibi_ci_playwright.py: stdin-piped Node runner permanently eliminating Linux 128KB ARG_MAX ceiling",
+        "R18-19 dd_equipment_db.js: auditEquipmentCatalogIntegrity() (350 items / 21 sets / 21 Boss Implicits)",
+        "R18-20 dd_regions.js + chibi_ci_playwright.py: auditMonsterDatabaseIntegrity() (500 monsters / 7 regions) + Contracts 146-148"
+      ]
+    },
+    {
+      "round": "H12",
+      "type": "hourly_deep_polish",
+      "base_commit": "3b81c5d",
+      "completed_at_utc": "2026-12-10T23:21:10Z",
+      "elapsed_sec": 776,
+      "cards_merged": 26,
+      "cards_rolled_back": 0,
+      "contracts": "173/173",
+      "zip": "overload_chibi_h12_173contracts_3b81c5d.zip",
+      "highlights": [
+        "H12-1 dd_puppet_juice.js: Boss Phase 2 drama & Death's Door save spec with reducedMotion guard",
+        "H12-2 dd_audio_sfx.js: 3 new procedural stingers (deaths_door_save, relic_drop, camp_rest -> 28 SFX cues, Gate 6 green)",
+        "H12-3 dd_combat_tooltip.js: Live Reaction Chain Predictor (Dual + 1-step teammate Triple follow-up)",
+        "H12-4 dd_combat_engine.js: Post-battle MVP & per-hero contribution breakdown",
+        "H12-5 dd_sanctuary_ux.js: Equip Swap Delta + 2/4/6/8pc Set Breakpoint & duplicate implicit / 2-cap Soul Infuse warnings",
+        "H12-6 dd_skill_evolution.js: 4-Hero Party Doctrine Synergy Matrix (0-100 score, S/A/B/C grade, bilingual tips)",
+        "H12-7 dd_retention_mechanics.js: Abyss Floor Mutator Forecast (next 3 floors scaling, Mythic boost & counters)",
+        "H12-8 dd_onboarding_coach.js: Adaptive mid/endgame coaching nudge deduplication",
+        "H12-9 dd_dd_systems.js: Optimal 12-point Campfire Respite Planner (Ambush/Stress/HP/Buffs)",
+        "H12-10 dd_equipment_db.js + dd_regions.js: Target-Farm Advisor & Region Loot Profile across 7 regions",
+        "H12-11 dd_heroes_db.js: Hero Archetype Role Discovery & Identity Card",
+        "H12-12 dd_reactions.js: Enemy Resistance Reaction Counter Table (top Dual & Triple formulas)",
+        "H12-13 dd_save_guard.js: Save Health Dashboard (size/512KB, roster, vault, codex/48, abyss)",
+        "H12-14 dd_sanctuary_ux.js: One-Click Auto-Party Builder (Tank/Sustain/Element diversity/Low-Stress)",
+        "H12-15 dd_combat_tooltip.js: Turn-Order Initiative Forecast & Fast-Interrupt Boss detector",
+        "H12-16 dd_vfx_perf_guard.js: Frame-Budget Health Telemetry & mobile thermal tier step-down",
+        "H12-17 dd_combat_engine.js: Live Boss Encounter Pacing Monitor (pre-transition / Phase 2 / Crisis)",
+        "H12-18 index.html + chibi_ci_playwright.py: ?v=h12 cache-bust + Contracts 149-165",
+        "H12-19 dd_combat_tooltip.js: Live DOM wiring of Boss Pacing & Initiative Interrupt into #ddTurnTacticalStrip",
+        "H12-20 dd_sanctuary_ux.js: Complete Pre-Embark Expedition Briefing (Synergy + Loot + Camp)",
+        "H12-21 dd_dd_rig_engine.js: 15/15 Rig Part Coverage Audit & Grounded Pose Animation Spec (Y=0)",
+        "H12-22 dd_equip_svg.js: Equip Rarity Frame & Perfect-Roll (>=95%) Glow Spec",
+        "H12-23 chibi_ci_playwright.py: Contracts 166-170 incl. cross-module null/NaN/__proto__ adversarial fuzz",
+        "H12-24 dd_feedback_reporter.js: Diagnostic Report Summary helper (game='chibi-dungeon' + PII-safe)",
+        "H12-25 chibi_ci_playwright.py: Contracts 171-172 incl. 15-Hero x 7-Region E2E combat matrix",
+        "H12-26 dd_event_bus.js + chibi_ci_playwright.py: Bounded 32-entry DDEvents ring trace + Contract 173"
+      ]
+    },
+    {
+      "round": "R19",
+      "type": "red_team_deep_hardening",
+      "timestamp_utc": "2026-12-11T00:23:22Z",
+      "elapsed_sec": 700,
+      "contracts_ok": 185,
+      "rig_pixels_ok": 87,
+      "zip": "overload_chibi_r19_185contracts_3b81c5d.zip",
+      "cards_merged": 19,
+      "cards_rolled_back": 0,
+      "highlights": [
+        "[红队止血][P0] dd_combat_engine.js getResist: 修复装备远古摇篮Boss护甲基底 imp_ac_armor 触发未声明 state 实机崩溃，并封堵 __proto__ 抗性泄漏",
+        "[红队止血][P0] dd_combat_engine.js executeSkill: 修复 blind_mirage 与 grievous_reaper 流派触发未声明 rawDmg 实机崩溃（75流派实战矩阵暴露并清零）",
+        "[红队止血][P1] dd_reactions.js & dd_heroes_db.js: 修复 Number(opts && opts.limit) 在 opts=null 时误判 0 为有限值导致崩溃的双生陷阱",
+        "[红队止血][P1] dd_combat_engine.js: 加固 pushUniqueMod / getStat / shuffleSide / processTurnStart / applyHoT / applySoT / applyStress / getTorchBracket",
+        "[红队止血][P1] dd_equipment_db.js / dd_save_guard.js / dd_combat_tooltip.js / dd_sanctuary_ux.js / dd_retention_mechanics.js / dd_skill_evolution.js 全链路 NaN/null/原型链/XSS 加固",
+        "[回归门禁] 新增 R19 回归契约 174–185（185/185 全绿）并通过 56 场全区域断点续战 + 75 流派 + 51 终极/圣遗物/8件套 + 100 场随机耐力压测（共 282 场 9,475 回合 0 异常）"
+      ]
+    },
+    {
+      "round": "H13",
+      "slot": "hourly_deep_polish",
+      "at_utc": "2026-12-11T01:01:39Z",
+      "elapsed_sec": 837,
+      "cards_merged": 24,
+      "cards_rolled_back": 0,
+      "strict_contracts_ok": 200,
+      "rig_pixels_ok": 87,
+      "stress_battles_ok": 100,
+      "zip": "overload_chibi_h13_200contracts_3b81c5d.zip",
+      "highlights": [
+        "H13-1/2: 敌方词缀反制提示与Boss50%二阶段预警+技能悬停有序反应预览",
+        "H13-3/4/10/22: 据点装备对比卡/出征5维体检条/Boss情报卡/每周征程与里程碑汇总卡(全XSS安全)",
+        "H13-5/6/17: 移动端4通道不重叠飘字调度/反应顿帧手感/11类战斗音效路由(守住Gate6)/落地姿态规范",
+        "H13-7/8/9/23: 地牢奇物与撤退建议/7区域Boss专属底材档案/战后S-D评级诊断/小队元素覆盖矩阵",
+        "H13-11~16/18~20: 掉落升级识别/75套一阶流派指南/6里程碑与周报/阵容平衡与三元素链/诊断简报与6点存档体检",
+        "H13-21/24: 契约186-200全量落地达成200/200严格契约里程碑+100场跨区域实跑压测0 NaN通过"
+      ]
+    }
+  ],
+  "latest_round": "H13"
 }

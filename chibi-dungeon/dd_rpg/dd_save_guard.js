@@ -70,20 +70,22 @@
   function resolveHeroTemplate(u) {
     var byId = global.DD_HERO_BY_ID || null;
     if (!byId) return null;
-    if (u.id && byId[u.id]) return byId[u.id];
-    var aliasKey = u.templateId || u.id || '';
-    var mapped = LEGACY_TEMPLATE_ALIAS[aliasKey];
-    if (mapped && byId[mapped]) return byId[mapped];
+    if (typeof u.id === 'string' && Object.prototype.hasOwnProperty.call(byId, u.id) && byId[u.id]) return byId[u.id];
+    var aliasKey = typeof (u.templateId || u.id) === 'string' ? (u.templateId || u.id) : '';
+    var mapped = (aliasKey && Object.prototype.hasOwnProperty.call(LEGACY_TEMPLATE_ALIAS, aliasKey)) ? LEGACY_TEMPLATE_ALIAS[aliasKey] : null;
+    if (mapped && Object.prototype.hasOwnProperty.call(byId, mapped) && byId[mapped]) return byId[mapped];
     return byId.gpt_dragon || (Array.isArray(global.DD_HEROES) && global.DD_HEROES[0]) || null;
   }
 
   function fixHeroSprite(spritePath, tpl) {
     var fallback = (tpl && tpl.sprite) ? fixPath(tpl.sprite) : '../assets/dd_heroes/4k/gpt_dragon.webp';
     if (typeof spritePath !== 'string' || !spritePath.trim()) return fallback;
-    var p = fixPath(spritePath.trim());
+    var trimmed = spritePath.trim();
+    if (/^(?:javascript|vbscript|data:text\/html)/i.test(trimmed)) return fallback;
+    var p = fixPath(trimmed);
     var m = p.match(/assets\/dd_heroes\/4k\/([^/?#]+)$/);
     if (m) {
-      return VALID_4K_SPRITES[m[1]] ? p : fallback;
+      return Object.prototype.hasOwnProperty.call(VALID_4K_SPRITES, m[1]) ? p : fallback;
     }
     return p;
   }
@@ -92,7 +94,7 @@
     if (!u || typeof u !== 'object') return null;
     var tpl = resolveHeroTemplate(u);
     if (!u.uid) u.uid = 'r_' + ((typeof idx === 'number' ? idx : 0) + 1);
-    if (tpl && (!global.DD_HERO_BY_ID || !global.DD_HERO_BY_ID[u.id])) {
+    if (tpl && (!global.DD_HERO_BY_ID || typeof u.id !== 'string' || !Object.prototype.hasOwnProperty.call(global.DD_HERO_BY_ID, u.id))) {
       u.id = tpl.id;
     }
     if (!u.zh_name) u.zh_name = u.name || (tpl && tpl.zh_name) || '冒险者';
@@ -111,10 +113,12 @@
     u.level = Math.round(safeNum(u.level, 0, 0, 6));
     u.skillLv = Math.round(safeNum(u.skillLv, 1, 1, 5));
     u.stress = Math.round(safeNum(u.stress, 0, 0, 200));
+    if (u.stress === 0 && u.resolveState && u.resolveState.type === 'affliction') { u.resolveState = null; }
     var maxHp = Math.max(10, Math.round(safeNum((u.stats && u.stats.maxHp) || u.maxHp, 36, 10, 99999)));
     u.stats.maxHp = maxHp;
     if (u.stats.effectDurBonus !== undefined) u.stats.effectDurBonus = Math.round(safeNum(u.stats.effectDurBonus, 0, 0, 6));
     if (u.stats.effectStackBonus !== undefined) u.stats.effectStackBonus = Math.round(safeNum(u.stats.effectStackBonus, 0, 0, 4));
+    if (u.maxHp !== undefined) u.maxHp = Math.round(safeNum(u.maxHp, maxHp, 1, 99999));
     u.hp = Math.round(safeNum(u.hp, maxHp, 0, 99999));
     if (!Array.isArray(u.posQuirks)) u.posQuirks = [];
     if (!Array.isArray(u.negQuirks)) u.negQuirks = [];
@@ -134,6 +138,7 @@
     st.gold = Math.round(safeNum(st.gold, 650, 0, 1e9));
     var rawOre = (st.forgeOre !== undefined && st.forgeOre !== null) ? st.forgeOre : st.ore;
     st.forgeOre = Math.round(safeNum(rawOre, 18, 0, 1e6));
+    if (st.ore !== undefined) st.ore = st.forgeOre;
     st.heirlooms = Math.round(safeNum(st.heirlooms, 4, 0, 1e6));
     st.torches = Math.round(safeNum(st.torches, 12, 0, 99));
 
@@ -159,7 +164,8 @@
 
     if (!Array.isArray(st.vault)) { st.vault = []; repaired = true; }
     st.vault = st.vault.filter(function (it) {
-      return (typeof it === 'string' && it.length > 0) || (it && typeof it === 'object');
+      if (typeof it === 'string') return it.length > 0 && !FORBIDDEN_KEYS[it];
+      return !!(it && typeof it === 'object' && !Array.isArray(it) && (!it.id || !FORBIDDEN_KEYS[String(it.id)]));
     });
 
     if (!Array.isArray(st.restingUids)) { st.restingUids = []; repaired = true; }
@@ -175,10 +181,37 @@
     if (st.discoveredReactions !== undefined) st.discoveredReactions = dedupeStrList(st.discoveredReactions, 48);
     if (st.discoveredSets !== undefined) st.discoveredSets = dedupeStrList(st.discoveredSets, 36);
     if (st.abyssMaxDepth !== undefined) st.abyssMaxDepth = Math.round(safeNum(st.abyssMaxDepth, 0, 0, 99));
+    if (st.activeBountyId !== undefined && (typeof st.activeBountyId !== 'string' || FORBIDDEN_KEYS[st.activeBountyId])) st.activeBountyId = null;
+    if (st.bountiesCompletedTotal !== undefined) st.bountiesCompletedTotal = Math.round(safeNum(st.bountiesCompletedTotal, 0, 0, 9999));
     if (!Array.isArray(st.craftedItems)) { st.craftedItems = []; repaired = true; }
-    st.craftedItems.forEach(function (c) {
-      if (c && typeof c.icon === 'string') c.icon = fixPath(c.icon);
-    });
+    var seenCraftIds = Object.create(null);
+    var cleanCrafted = [];
+    for (var ci = 0; ci < st.craftedItems.length; ci++) {
+      var c = st.craftedItems[ci];
+      if (!c || typeof c !== 'object' || typeof c.id !== 'string' || !c.id.trim() || FORBIDDEN_KEYS[c.id]) {
+        repaired = true;
+        continue;
+      }
+      if (seenCraftIds[c.id]) { repaired = true; continue; }
+      seenCraftIds[c.id] = true;
+      if (typeof c.icon === 'string') c.icon = fixPath(c.icon);
+      if (c.rollQualityPct !== undefined) {
+        c.rollQualityPct = Math.round(safeNum(c.rollQualityPct, 50, 0, 100));
+      }
+      if (c.stats && typeof c.stats === 'object' && !Array.isArray(c.stats)) {
+        var cleanStats = {};
+        var sks = Object.keys(c.stats);
+        for (var si = 0; si < sks.length; si++) {
+          var sk = sks[si];
+          if (!sk || FORBIDDEN_KEYS[sk]) continue;
+          var sv = Number(c.stats[sk]);
+          if (Number.isFinite(sv)) cleanStats[sk] = sv;
+        }
+        c.stats = cleanStats;
+      }
+      cleanCrafted.push(c);
+    }
+    st.craftedItems = cleanCrafted;
 
     var validUids = Object.create(null);
     st.roster.forEach(function (h, idx) {
@@ -248,6 +281,187 @@
     return { state: st, migrated: repaired, version: CURRENT_SCHEMA_VERSION };
   }
 
+  function diagnoseSaveHealth(rawSave, opts) {
+    var isEn = !!(opts && opts.forceEn);
+    if (!rawSave || typeof rawSave !== 'object' || Array.isArray(rawSave)) {
+      return {
+        healthy: false,
+        score: 0,
+        schemaVersion: 0,
+        heroCount: 0,
+        vaultCount: 0,
+        discoveredRxCount: 0,
+        sizeBytesEst: 0,
+        warnings: ['invalid_root_object'],
+        summaryZh: '⚠️ 存档体检：根节点无效，建议触发自动修复',
+        summaryEn: '⚠️ Save Health: Invalid root object; auto-repair recommended',
+        summaryText: isEn ? '⚠️ Save Health: Invalid root object; auto-repair recommended' : '⚠️ 存档体检：根节点无效，建议触发自动修复'
+      };
+    }
+
+    var warnings = [];
+    var penalty = 0;
+    var ver = Number(rawSave.saveVersion || 0);
+    if (!Number.isFinite(ver) || ver < CURRENT_SCHEMA_VERSION) {
+      warnings.push('outdated_schema');
+      penalty += 15;
+    }
+
+    var numChecks = [rawSave.week, rawSave.gold, (rawSave.forgeOre !== undefined ? rawSave.forgeOre : rawSave.ore)];
+    for (var ni = 0; ni < numChecks.length; ni++) {
+      var nv = numChecks[ni];
+      if (nv !== undefined && (!Number.isFinite(Number(nv)) || Number(nv) < 0)) {
+        warnings.push('invalid_numeric_fields');
+        penalty += 20;
+        break;
+      }
+    }
+
+    var roster = Array.isArray(rawSave.roster) ? rawSave.roster : [];
+    var vault = Array.isArray(rawSave.vault) ? rawSave.vault : [];
+    var discRx = Array.isArray(rawSave.discoveredReactions) ? rawSave.discoveredReactions : [];
+    if (!Array.isArray(rawSave.roster) || roster.length === 0) {
+      warnings.push('empty_roster');
+      penalty += 20;
+    }
+
+    var uidMap = Object.create(null);
+    var hasDupUid = false;
+    var hasUnitAnomaly = false;
+    for (var ri = 0; ri < roster.length; ri++) {
+      var h = roster[ri];
+      if (!h || typeof h !== 'object') { hasUnitAnomaly = true; continue; }
+      var uid = typeof h.uid === 'string' ? h.uid.trim() : '';
+      if (!uid || FORBIDDEN_KEYS[uid]) {
+        hasUnitAnomaly = true;
+      } else if (uidMap[uid]) {
+        hasDupUid = true;
+      } else {
+        uidMap[uid] = true;
+      }
+      if (h.hp !== undefined && !Number.isFinite(Number(h.hp))) hasUnitAnomaly = true;
+      if (h.stress !== undefined && (!Number.isFinite(Number(h.stress)) || Number(h.stress) < 0 || Number(h.stress) > 200)) hasUnitAnomaly = true;
+      if (typeof h.sprite === 'string' && /^(?:javascript|vbscript|data:text\/html)/i.test(h.sprite.trim())) hasUnitAnomaly = true;
+    }
+    if (hasDupUid) { warnings.push('duplicate_uid'); penalty += 15; }
+    if (hasUnitAnomaly) { warnings.push('unit_anomaly'); penalty += 15; }
+
+    var pUids = Array.isArray(rawSave.partyUids) ? rawSave.partyUids : [];
+    for (var pi = 0; pi < pUids.length; pi++) {
+      if (typeof pUids[pi] !== 'string' || !uidMap[pUids[pi]]) {
+        warnings.push('orphan_party_uid');
+        penalty += 15;
+        break;
+      }
+    }
+
+    var hasForbidden = false;
+    for (var vi = 0; vi < vault.length; vi++) {
+      var vit = vault[vi];
+      if (typeof vit === 'string' && FORBIDDEN_KEYS[vit]) { hasForbidden = true; break; }
+      if (vit && typeof vit === 'object' && vit.id && FORBIDDEN_KEYS[String(vit.id)]) { hasForbidden = true; break; }
+    }
+    if (hasForbidden) { warnings.push('forbidden_keys_detected'); penalty += 25; }
+
+    var logOver = (rawSave.exp && Array.isArray(rawSave.exp.log) && rawSave.exp.log.length > 80) ||
+                  (Array.isArray(rawSave.log) && rawSave.log.length > 80);
+    if (logOver) { warnings.push('oversized_logs'); penalty += 10; }
+
+    var sizeBytesEst = 0;
+    try { sizeBytesEst = JSON.stringify(rawSave).length; } catch (_) { sizeBytesEst = 0; }
+    if (sizeBytesEst > 350000) { warnings.push('oversized_save'); penalty += 10; }
+
+    var score = Math.max(0, Math.min(100, 100 - penalty));
+    var healthy = warnings.length === 0;
+    var summaryZh = healthy
+      ? ('✅ 存档健康 100/100 · 英雄 ' + roster.length + ' · 仓库 ' + vault.length + ' · 反应图鉴 ' + discRx.length + '/48')
+      : ('⚠️ 存档体检 ' + score + '/100 · 发现 ' + warnings.length + ' 项异常（' + warnings.slice(0, 3).join(', ') + '）');
+    var summaryEn = healthy
+      ? ('✅ Save Healthy 100/100 · Heroes ' + roster.length + ' · Vault ' + vault.length + ' · Reactions ' + discRx.length + '/48')
+      : ('⚠️ Save Health ' + score + '/100 · ' + warnings.length + ' issue(s) (' + warnings.slice(0, 3).join(', ') + ')');
+
+    return {
+      healthy: healthy,
+      score: score,
+      schemaVersion: Number.isFinite(ver) ? ver : 0,
+      heroCount: roster.length,
+      vaultCount: vault.length,
+      discoveredRxCount: discRx.length,
+      sizeBytesEst: sizeBytesEst,
+      warnings: warnings,
+      summaryZh: summaryZh,
+      summaryEn: summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+  function _fnv1aHex(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return ('00000000' + h.toString(16)).slice(-8);
+  }
+
+  function exportSaveSnapshot(stateObj) {
+    if (!stateObj || typeof stateObj !== 'object' || Array.isArray(stateObj)) return null;
+    try {
+      var cloned = JSON.parse(JSON.stringify(stateObj));
+      var repaired = migrateAndRepairSave(cloned);
+      var payloadStr = JSON.stringify(repaired.state);
+      return JSON.stringify({
+        format: 'overload_dd_save_v4',
+        schemaVersion: CURRENT_SCHEMA_VERSION,
+        checksum: _fnv1aHex(payloadStr),
+        exportedAt: new Date().toISOString(),
+        state: repaired.state
+      });
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function importSaveSnapshot(rawJson, opts) {
+    if (typeof rawJson !== 'string' || !rawJson.trim()) {
+      return { ok: false, error: 'empty_input', state: null, health: null };
+    }
+    if (rawJson.length > 524288) {
+      return { ok: false, error: 'payload_too_large', state: null, health: null };
+    }
+    var parsed;
+    try {
+      parsed = JSON.parse(rawJson);
+    } catch (_) {
+      return { ok: false, error: 'invalid_json', state: null, health: null };
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return { ok: false, error: 'invalid_root', state: null, health: null };
+    }
+    var inner = parsed;
+    var checksumVerified = null;
+    if (parsed.format === 'overload_dd_save_v4' && parsed.state && typeof parsed.state === 'object') {
+      inner = parsed.state;
+      if (typeof parsed.checksum === 'string' && parsed.checksum) {
+        var expected = _fnv1aHex(JSON.stringify(inner));
+        checksumVerified = (expected === parsed.checksum);
+        if (!checksumVerified && !(opts && opts.allowChecksumMismatch)) {
+          return { ok: false, error: 'checksum_mismatch', state: null, health: null };
+        }
+      }
+    }
+    var repaired = migrateAndRepairSave(inner);
+    var health = diagnoseSaveHealth(repaired.state, opts);
+    return {
+      ok: true,
+      error: null,
+      checksumVerified: checksumVerified,
+      migrated: repaired.migrated,
+      state: repaired.state,
+      health: health
+    };
+  }
+
   function runOnStoredSave() {
     if (typeof localStorage === 'undefined') return null;
     try {
@@ -270,10 +484,66 @@
 
   runOnStoredSave();
 
+  function computeSaveHealthDashboard(saveObj, opts) {
+    var isEn = !!(opts && opts.forceEn);
+    var s = (saveObj && typeof saveObj === 'object') ? saveObj : {};
+    var diag = diagnoseSaveHealth(s, opts);
+    var jsonBytes = 0;
+    try { jsonBytes = JSON.stringify(s).length; } catch (_) { jsonBytes = 0; }
+    var sizeKb = Math.round((jsonBytes / 1024) * 10) / 10;
+    var capacityPct = Math.min(100, Math.round((jsonBytes / (512 * 1024)) * 100));
+    var rosterCount = Array.isArray(s.roster) ? s.roster.length : 0;
+    var vaultCount = Array.isArray(s.vault) ? s.vault.length : (Array.isArray(s.inventory) ? s.inventory.length : 0);
+    var abyssDepth = Number.isFinite(Number(s.abyssMaxDepth)) ? Math.max(0, Math.floor(Number(s.abyssMaxDepth))) : 0;
+    var rxCount = Array.isArray(s.discoveredReactions) ? s.discoveredReactions.length : (s.discoveredReactions && typeof s.discoveredReactions === 'object' ? Object.keys(s.discoveredReactions).length : 0);
+    var status = (diag && diag.ok && sizeKb < 450) ? 'healthy' : (sizeKb >= 450 ? 'near_limit' : 'needs_repair');
+    var summaryZh = '💾 存档体检：' + (status === 'healthy' ? '健康' : (status === 'near_limit' ? '接近容量上限' : '建议修复')) + ' · ' + sizeKb + 'KB/512KB · 英雄 ' + rosterCount + ' · 仓库 ' + vaultCount + ' · 图鉴 ' + rxCount + '/48 · 深渊 F' + abyssDepth;
+    var summaryEn = '💾 Save Health: ' + (status === 'healthy' ? 'Healthy' : (status === 'near_limit' ? 'Near Cap' : 'Needs Repair')) + ' · ' + sizeKb + 'KB/512KB · Roster ' + rosterCount + ' · Vault ' + vaultCount + ' · Codex ' + rxCount + '/48 · Abyss F' + abyssDepth;
+    return {
+      status: status,
+      schemaVersion: CURRENT_SCHEMA_VERSION,
+      sizeKb: sizeKb,
+      capacityPct: capacityPct,
+      rosterCount: rosterCount,
+      vaultCount: vaultCount,
+      abyssMaxDepth: abyssDepth,
+      discoveredReactionsCount: rxCount,
+      signedIntegrity: !!s._integrity,
+      health: diag,
+      summaryZh: summaryZh,
+      summaryEn: summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+
+  function computeSaveIntegrityChecklist(saveState) {
+    var st = (saveState && typeof saveState === 'object') ? saveState : null;
+    if (!st) return { healthy: false, score: 0, checks: [{ id: 'save_object', ok: false, label: '存档对象缺失' }] };
+    var roster = Array.isArray(st.roster) ? st.roster : [];
+    var vault = Array.isArray(st.vault) ? st.vault : [];
+    var checks = [
+      { id: 'integrity_block', ok: !!(st._integrity && typeof st._integrity === 'object'), label: '完整性签名块存在' },
+      { id: 'economy_finite', ok: Number.isFinite(Number(st.gold != null ? st.gold : 0)) && Number(st.gold != null ? st.gold : 0) >= 0 && Number.isFinite(Number(st.forgeOre != null ? st.forgeOre : 0)) && Number(st.forgeOre != null ? st.forgeOre : 0) >= 0, label: '金币与锻造矿石非负有限' },
+      { id: 'roster_clean', ok: roster.every(function (h) { return h && typeof h === 'object' && (h.hp === undefined || Number.isFinite(Number(h.hp))) && (h.stress === undefined || (Number.isFinite(Number(h.stress)) && Number(h.stress) >= 0 && Number(h.stress) <= 200)); }), label: '英雄生命与压力数值健康（保留装备加成）' },
+      { id: 'vault_clean', ok: vault.every(function (it) { return it && typeof it === 'object' && (it.enhance === undefined || Number.isFinite(Number(it.enhance))) && (it.durability === undefined || Number.isFinite(Number(it.durability))); }), label: '仓库装备强化与耐久无NaN' },
+      { id: 'week_valid', ok: st.week === undefined || (Number.isFinite(Number(st.week)) && Number(st.week) >= 1), label: '周数计数有效' },
+      { id: 'no_proto_settings', ok: !(st.settings && (Object.prototype.hasOwnProperty.call(st.settings, '__proto__') || Object.prototype.hasOwnProperty.call(st.settings, 'constructor'))), label: '设置对象无原型链污染' }
+    ];
+    var okCnt = checks.filter(function (c) { return c.ok; }).length;
+    var score = Math.round((okCnt / checks.length) * 100);
+    return { healthy: okCnt === checks.length, score: score, passedCount: okCnt, totalCount: checks.length, checks: checks };
+  }
+
   global.DDSaveGuard = {
     CURRENT_SCHEMA_VERSION: CURRENT_SCHEMA_VERSION,
     VALID_4K_SPRITES: VALID_4K_SPRITES,
     migrateAndRepairSave: migrateAndRepairSave,
-    runOnStoredSave: runOnStoredSave
+    runOnStoredSave: runOnStoredSave,
+    diagnoseSaveHealth: diagnoseSaveHealth,
+    exportSaveSnapshot: exportSaveSnapshot,
+    importSaveSnapshot: importSaveSnapshot,
+    computeSaveHealthDashboard: computeSaveHealthDashboard,
+    computeSaveIntegrityChecklist: computeSaveIntegrityChecklist
   };
 })(typeof window !== 'undefined' ? window : globalThis);

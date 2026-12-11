@@ -3513,16 +3513,16 @@
   </div>
 </div>
 
-<script src="dd_rpg/dd_regions.js?v=p0fix1"></script>
-<script src="dd_rpg/dd_reactions.js?v=c9_rx_ord1"></script>
-<script src="dd_rpg/dd_heroes_db.js?v=c9_sk1"></script>
-<script src="dd_rpg/dd_equip_svg.js"></script>
-<script src="dd_rpg/dd_equipment_db.js?v=r5r6c9sk2"></script>
-<script src="dd_rpg/dd_skill_evolution.js?v=r5r6c9sk2"></script>
-<script src="dd_rpg/dd_dd_systems.js"></script>
+<script src="dd_rpg/dd_regions.js?v=h13"></script>
+<script src="dd_rpg/dd_reactions.js?v=h13"></script>
+<script src="dd_rpg/dd_heroes_db.js?v=h13"></script>
+<script src="dd_rpg/dd_equip_svg.js?v=h13"></script>
+<script src="dd_rpg/dd_equipment_db.js?v=h13"></script>
+<script src="dd_rpg/dd_skill_evolution.js?v=h13"></script>
+<script src="dd_rpg/dd_dd_systems.js?v=h13"></script>
 <script src="dd_rpg/dd_monsters_db.js"></script>
-<script src="dd_rpg/dd_combat_engine.js?v=p0fix1"></script>
-<script src="dd_rpg/dd_event_bus.js?v=20261210_arch1"></script><script src="dd_rpg/dd_chibi_svg.js?v=20261209_w3r3"></script><script src="dd_rpg/dd_feedback_reporter.js?v=20261210_p0s1" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=20261210_p0s1" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=r11" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=p0fix1" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=r12" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=h4" defer></script><script src="dd_rpg/dd_save_guard.js?v=r11"></script><script src="dd_rpg/dd_audio_sfx.js?v=r12" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=20261210_p0mt1"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=c4b8" defer></script>
+<script src="dd_rpg/dd_combat_engine.js?v=h13"></script>
+<script src="dd_rpg/dd_event_bus.js?v=h12"></script><script src="dd_rpg/dd_chibi_svg.js?v=r16"></script><script src="dd_rpg/dd_feedback_reporter.js?v=h13" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=h13" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=h13" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=h13" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=h13" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=h13" defer></script><script src="dd_rpg/dd_save_guard.js?v=h13"></script><script src="dd_rpg/dd_audio_sfx.js?v=h13" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=h13"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=h13" defer></script>
 <script>
 (function () {
   const SAVE_KEY = 'overload_dd_rpg_save_v1';
@@ -4336,8 +4336,14 @@
     critDmg: '爆伤%', armorPen: '破甲%', statusPotency: '异常效能%', procRate: '触发率%', skillHaste: '极速%',
     critTakenPct: '受暴增伤%', rxSelfStress: '反应自压', actSelfHpPct: '行动自损HP%',
   };
-  function formatStatsZh(st) {
-    const mapExt = Object.assign({ onHitElem: '附魔元素', stressTakenPct: '承压', res_bleed: '流血抗', res_blight: '瘟疫抗', res_burn: '灼烧抗', res_stun: '眩晕抗' }, STAT_ZH); return Object.entries(st || {}).filter(([, v]) => v !== 0 && v !== '' && v != null).map(([k, v]) => typeof v === 'number' ? `${mapExt[k] || k}${v >= 0 ? '+' : ''}${v}` : `${mapExt[k] || k}:${v}`).join(' · ');
+  function formatStatsZh(st, item) {
+    const mapExt = Object.assign({ onHitElem: '附魔元素', stressTakenPct: '承压', res_bleed: '流血抗', res_blight: '瘟疫抗', res_burn: '灼烧抗', res_stun: '眩晕抗' }, STAT_ZH);
+    const rq = (item && typeof computeEquipRollQuality === 'function') ? computeEquipRollQuality(item) : null;
+    return Object.entries(st || {}).filter(([, v]) => v !== 0 && v !== '' && v != null).map(([k, v]) => {
+      if (typeof v !== 'number') return `${mapExt[k] || k}:${v}`;
+      const p = rq && rq.stats && rq.stats[k] ? ` (${rq.stats[k].pct}%)` : '';
+      return `${mapExt[k] || k}${v >= 0 ? '+' : ''}${v}${p}`;
+    }).join(' · ');
   }
   function resolveSlotIcon(path) {
     return (typeof window.__DD_RESOLVE_ASSET__ === 'function') ? window.__DD_RESOLVE_ASSET__(path) : path;
@@ -4642,9 +4648,16 @@
     G.heirlooms = (G.heirlooms || 0) - hlCost;
     if (!Array.isArray(G.craftedItems)) G.craftedItems = [];
     G.craftedItems.push(crafted);
-    G.vault.unshift(crafted.id);
+    const _autoEquipped = Boolean(hero && hero.equipment && !hero.equipment[slotId]);
+    if (_autoEquipped) {
+      hero.equipment[slotId] = crafted.id;
+    } else {
+      G.vault.unshift(crafted.id);
+    }
     eqCatFilter = DD_SLOT_BY_ID[slotId].category;
-    showBanner(`⚒️ 区域套装锻造成功！【${crafted.name}】已入库（部位特色词条+套装共鸣）！`);
+    showBanner(_autoEquipped
+      ? `⚒️ 打造并直接穿戴成功！【${crafted.name}】已装备至【${DD_SLOT_BY_ID[slotId].zh}】！`
+      : `⚒️ 区域套装锻造成功！【${crafted.name}】已入库（部位特色词条+套装共鸣）！`);
     persist();
     if (!document.getElementById('equipScreenView').classList.contains('hidden')) renderEquipScreen();
   }
@@ -4897,11 +4910,13 @@
       }
     }
     if (msHint) {
+      const routeReadiness = (window.DDSanctuaryUX && typeof window.DDSanctuaryUX.computeThreeRouteReadiness === 'function') ? window.DDSanctuaryUX.computeThreeRouteReadiness(hero) : null;
+      const routeStrip = routeReadiness ? `<div id="pdThreeRouteBar" style="margin-top:4px;font-size:10.5px;color:#cbd5e1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;"><span style="color:#f5c542;font-weight:700;">🧭 三路线成型</span><span class="eq-rune-badge" style="border-color:${routeReadiness.recommendedRoute==='pure_set'?'#f5c542':'#475569'};">纯套装 ${routeReadiness.routes.pure_set}%</span><span class="eq-rune-badge" style="border-color:${routeReadiness.recommendedRoute==='hybrid'?'#22d3ee':'#475569'};">混搭天花板 ${routeReadiness.routes.hybrid}%</span><span class="eq-rune-badge" style="border-color:${routeReadiness.recommendedRoute==='rainbow_mythic'?'#f472b6':'#475569'};">多区神话 ${routeReadiness.routes.rainbow_mythic}%</span><span style="color:#94a3b8;">${escapeHtml(routeReadiness.tipZh)}</span></div>` : '';
       if (selIt && selIt.isCrafted) {
         const msDesc = (typeof getEnhanceMilestoneDesc === 'function') ? getEnhanceMilestoneDesc(selIt.slot, selEnh) : '';
-        msHint.innerHTML = msDesc ? `🌟 <b>里程碑：</b>${msDesc}` : '💡 前往铁匠铺强化至 +3 / +5 解锁淬火共鸣与宗师淬炼';
+        msHint.innerHTML = (msDesc ? `🌟 <b>里程碑：</b>${msDesc}` : '💡 前往铁匠铺强化至 +3 / +5 解锁淬火共鸣与宗师淬炼') + routeStrip;
       } else {
-        msHint.textContent = '💡 铁匠铺工坊支持：定向套装/职业圣物锻造 · +1~+5淬炼 · 词条锁洗重铸。';
+        msHint.innerHTML = '💡 铁匠铺工坊支持：定向套装/职业圣物锻造 · +1~+5淬炼 · 词条锁洗重铸。' + routeStrip;
       }
     }
     if (btnJumpBs) {
@@ -4933,7 +4948,7 @@
           <div class="pd-slot-info">
             <div class="pd-slot-label">${sl.zh}</div>
             <div class="pd-slot-name">${it ? escapeHtml(it.name) : '（空槽位）'}</div>
-            <div class="pd-slot-sub">${it ? (it.isCrafted ? `${it.isClassRelic ? `<span class="eq-class-relic-badge" data-set-id="${it.setId || ''}">👑圣物</span>` : `<span class="eq-crafted-badge" data-set-id="${it.setId || ''}">Q版镇锻</span>`} ${traitTag}${it.setZh || ''}${it.infusedSetZh ? ` <span class="eq-infuse-badge" data-set-id="${it.infusedSetId || ''}">🔮${escapeHtml(it.infusedSetZh)}</span>` : ''}` : `<span class="eq-drop-badge">怪物掉落</span> ${it.infusedSetZh ? `<span class="eq-infuse-badge" data-set-id="${it.infusedSetId || ''}">🔮${escapeHtml(it.infusedSetZh)}</span>` : '无套装'}`) : (sid === 'acc_c' && typeof DD_CLASS_RELIC_BY_HERO !== 'undefined' && DD_CLASS_RELIC_BY_HERO[hero.id] ? `👑 ${DD_CLASS_RELIC_BY_HERO[hero.id].zh}圣物位` : sl.hint)}</div>
+            <div class="pd-slot-sub">${it ? (it.isCrafted ? `${it.isClassRelic ? `<span class="eq-class-relic-badge" data-set-id="${it.setId || ''}">👑圣物</span>` : `<span class="eq-crafted-badge" data-set-id="${it.setId || ''}">Q版镇锻</span>`} ${traitTag}${it.setZh || ''}${it.infusedSetZh ? ` <span class="eq-infuse-badge" data-set-id="${it.infusedSetId || ''}">🔮${escapeHtml(it.infusedSetZh)}</span>` : ''}` : `<span class="eq-drop-badge">怪物掉落</span>${it.rollQualityPct != null ? ` <span class="eq-rune-badge" style="border-color:#f5c542;color:#fde68a;">🎲${it.rollQualityPct}%</span>` : ''}${it.implicitId ? ` <span class="eq-rune-badge" style="border-color:#c084fc;color:#e9d5ff;" title="${escapeHtml((window.DDCombatTooltip && window.DDCombatTooltip.resolveBossImplicitTooltip) ? window.DDCombatTooltip.resolveBossImplicitTooltip(it).descZh : '')}">👑基底</span>` : ''} ${it.infusedSetZh ? `<span class="eq-infuse-badge" data-set-id="${it.infusedSetId || ''}">🔮${escapeHtml(it.infusedSetZh)}</span>` : '无套装'}`) : (sid === 'acc_c' && typeof DD_CLASS_RELIC_BY_HERO !== 'undefined' && DD_CLASS_RELIC_BY_HERO[hero.id] ? `👑 ${DD_CLASS_RELIC_BY_HERO[hero.id].zh}圣物位` : sl.hint)}</div>
           </div>
           ${it ? `<button class="pd-unequip" data-pd-unequip="${sid}" title="卸下">✕</button>` : ''}
           ${(it && it.isCrafted && enh > 0) ? `<span class="pd-slot-enh">+${enh}</span>` : ''}${typeof renderLowDurabilityBadge === 'function' ? renderLowDurabilityBadge(it) : ''}
@@ -5156,13 +5171,13 @@
               <div style="font-size:12px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(it.name)}</div>
               <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:3px;">
                 <span class="eq-part-tag">${it.slotZh}·${it.subTypeZh || ''}</span>
-                <span class="tag t-${it.rarity}">${it.rarityZh}</span>
+                <span class="tag t-${it.rarity}">${it.rarityZh}</span>${typeof renderEquipRollBadgeHtml === 'function' ? renderEquipRollBadgeHtml(it) : ''}
                 ${it.isClassRelic ? `<span class="eq-class-relic-badge" data-set-id="${it.setId || ''}">👑 ${it.heroRestrictZh}专属${(it.enhanceLv || 0) > 0 ? ' +' + it.enhanceLv : ''}</span>` : (it.isCrafted ? `<span class="eq-crafted-badge" data-set-id="${it.setId || ''}">Q版镇锻${(it.enhanceLv || 0) > 0 ? ' +' + it.enhanceLv : ''}·套装</span>` : '<span class="eq-drop-badge">怪物掉落·强化素材</span>')}
               </div>
               <div style="font-size:10px;color:#b6add4;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.isCrafted ? `${it.setZh || ''} · ${it.regionZh}` : `无套装 · ${it.regionZh}`}</div>
             </div>
           </div>
-          <div style="font-size:11px;color:#ffe599;font-weight:700;line-height:1.35;">${formatStatsZh(getEffectiveItemStats(it, hero.enhanceMap))}${(it.isCrafted && (it.enhanceLv || 0) >= 3) ? ` <span class="eq-ms-badge">+${it.enhanceLv}里程碑</span>` : ''}</div>
+          <div style="font-size:11px;color:#ffe599;font-weight:700;line-height:1.35;word-break:break-word;">${formatStatsZh(getEffectiveItemStats(it, hero.enhanceMap), it)}${(it.isCrafted && (it.enhanceLv || 0) >= 3) ? ` <span class="eq-ms-badge">+${it.enhanceLv}里程碑</span>` : ''}</div>
           ${it.infusedSetZh ? `<div style="margin-top:2px;"><span class="eq-infuse-badge" data-set-id="${it.infusedSetId || ''}">🔮 秘法注魂·${escapeHtml(it.infusedSetZh)}</span></div>` : ''}
           ${it.implicitZh ? `<div class="eq-implicit-line"><b>👑 固有·${escapeHtml(it.implicitZh)}</b>：${escapeHtml(it.implicitDesc || '')}</div>` : ''}
           ${it.corruptionZh ? `<div class="eq-corrupt-line"><b>☠️ 腐化·${escapeHtml(it.corruptionZh)}</b>：${escapeHtml(it.corruptionDesc || '')}</div>` : ''}
@@ -6429,11 +6444,12 @@
       const canCraft = G.gold >= ccNow.gold && (G.forgeOre || 0) >= ccNow.ore && (G.heirlooms || 0) >= (ccNow.heirlooms || 2);
       const canRelic = !_ownAllRelic && bsLv >= rcNow.reqBsLv && G.gold >= rcNow.gold && (G.forgeOre || 0) >= rcNow.ore && (G.heirlooms || 0) >= rcNow.heirlooms && (G.bossRelics || 0) >= rcNow.bossRelics;
       bodyEl.innerHTML = `
+        <div class="bs-flow-guide" style="font-size:11px;color:#bae6fd;background:rgba(14,116,144,0.22);border:1px solid rgba(56,189,248,0.4);border-radius:8px;padding:5px 9px;margin-bottom:8px;line-height:1.35;">💡 <b>工坊极速路线</b>：选英雄槽位 → 打造套装（空槽自动穿戴）→ 强化 +3/+5 里程碑或给 Boss 掉落秘法注魂（限2件）</div>
         <div style="font-size:12.5px;font-weight:900;color:#fef08a;margin-bottom:6px;">⚒️ 定向锻造【${selSlotObj.zh}】· 区域蓝图套装</div>
         <div style="font-size:11px;color:#c7bee6;margin-bottom:8px;">城镇锻造自带区域 2/4/6/8 件套属性与随机机制特质，可进一步在工坊强化与锁洗词条。</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
           <select id="bsCraftSetSelect" class="q-select" style="flex:1;min-width:180px;">${setsOpts}</select>
-          <button class="q-btn q-btn-mint" id="btnBsCraftSlot" ${canCraft ? '' : 'disabled'}>⚒️ 锻造【${selSlotObj.zh}】(${ccNow.gold}🪙+${ccNow.ore}⚒️+${ccNow.heirlooms}🏺)</button>
+          <button class="q-btn q-btn-mint" id="btnBsCraftSlot" ${canCraft ? '' : 'disabled'}>⚒️ ${!selIt ? '打造并直接穿戴' : '锻造'}【${selSlotObj.zh}】(${ccNow.gold}🪙+${ccNow.ore}⚒️+${ccNow.heirlooms}🏺)</button>
         </div>
         <div style="padding:10px 12px;border-radius:11px;background:rgba(124,45,18,0.28);border:1.5px solid rgba(245,158,11,0.55);">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -7841,7 +7857,7 @@
     const _so = ore  ? Math.max(1, Math.round(ore * _lm)) : 0;
     if (_sg) { G.exp.pendingGold += _sg; G.exp.lootGold = (G.exp.lootGold || 0) + _sg; }
     if (_so) { G.exp.pendingOre += _so;  G.exp.lootOre = (G.exp.lootOre || 0) + _so; }
-    if (itemId) { G.exp.pendingItems.push(itemId); G.exp.lootItems.push(itemId); }
+    if (itemId) { G.exp.pendingItems.push(itemId); G.exp.lootItems.push(itemId); const _instObj = DD_EQUIP_BY_ID[itemId]; if (_instObj && _instObj.isInstance) { if (!Array.isArray(G.craftedItems)) G.craftedItems = []; if (!G.craftedItems.some(c => c && c.id === _instObj.id)) G.craftedItems.push(_instObj); } }
   }
   function advanceWeekAndRecoverResting() {
     G.week = (G.week || 1) + 1;

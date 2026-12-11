@@ -194,12 +194,8 @@
         "effects": [
           {
             "type": "heal",
-            "min": 14,
-            "max": 20
-          },
-          {
-            "type": "stressHeal",
-            "val": 18
+            "min": 18,
+            "max": 26
           },
           {
             "type": "buff",
@@ -419,12 +415,14 @@
           {
             "type": "buff",
             "stat": "prot",
-            "val": 12,
+            "val": 16,
             "dur": 3
           },
           {
-            "type": "stressHeal",
-            "val": 8
+            "type": "buff",
+            "stat": "dmgPct",
+            "val": 14,
+            "dur": 3
           }
         ],
         "desc": "龙威鼓舞全队获得 +12% 护甲并舒缓 8 点压力。",
@@ -1197,11 +1195,6 @@
         "stress": 0,
         "effects": [
           {
-            "type": "curse",
-            "dur": 3,
-            "chance": 150
-          },
-          {
             "type": "debuff",
             "stat": "prot",
             "val": -20,
@@ -1361,16 +1354,13 @@
         "stress": 0,
         "effects": [
           {
-            "type": "bonusVsMarked",
-            "val": 0.6
+            "type": "detonateDot",
+            "kind": "bleed",
+            "mult": 1.5
           },
           {
-            "type": "armorPierce",
-            "val": true
-          },
-          {
-            "type": "stressHeal",
-            "val": 10
+            "type": "lifesteal",
+            "pct": 0.45
           }
         ],
         "desc": "对标记/衰变目标造成 +60% 破甲处决伤害并愉悦减压。",
@@ -1843,7 +1833,7 @@
         "stress": 0,
         "effects": [
           {
-            "type": "freeze",
+            "type": "shock",
             "dur": 2,
             "chance": 115
           },
@@ -3111,12 +3101,6 @@
             "type": "riposte",
             "dur": 2,
             "dmgMod": 1
-          },
-          {
-            "type": "bleed",
-            "dmg": 3,
-            "dur": 3,
-            "chance": 115
           }
         ],
         "desc": "经典决斗前刺：前移 1 格开启 100% 威力反击架势并附加流血。"
@@ -3146,10 +3130,10 @@
             "chance": 125
           },
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
+            "type": "buff",
+            "stat": "crit",
+            "val": 12,
+            "dur": 2
           }
         ],
         "desc": "极速三连刺击，叠加破甲与重度流血。",
@@ -3178,10 +3162,6 @@
           {
             "type": "armorPierce",
             "val": true
-          },
-          {
-            "type": "bonusVsMarked",
-            "val": 0.5
           }
         ],
         "desc": "无视护甲的剑圣终结技，暴击率极高。",
@@ -3254,10 +3234,6 @@
             "stat": "dmgPct",
             "val": 30,
             "dur": 3
-          },
-          {
-            "type": "stressHeal",
-            "val": 10
           }
         ],
         "desc": "进入明镜止水剑境：暴击 +20%、伤害 +30% 并减压 10 点。",
@@ -3408,10 +3384,6 @@
             "type": "heal",
             "min": 12,
             "max": 22
-          },
-          {
-            "type": "cureDots",
-            "val": true
           },
           {
             "type": "buff",
@@ -3596,19 +3568,16 @@
         "stress": 0,
         "effects": [
           {
-            "type": "stressHeal",
-            "val": 24
-          },
-          {
             "type": "buff",
-            "stat": "prot",
-            "val": 20,
+            "stat": "dmgPct",
+            "val": 18,
             "dur": 3
           },
           {
-            "type": "riposte",
-            "dur": 2,
-            "dmgMod": 0.9
+            "type": "buff",
+            "stat": "crit",
+            "val": 10,
+            "dur": 3
           }
         ],
         "desc": "核心抗压技：瞬间清除自身 24 点压力、护甲 +20% 并开启猎人反击！",
@@ -3635,12 +3604,6 @@
         "crit": 12,
         "stress": 0,
         "effects": [
-          {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 130
-          },
           {
             "type": "freeze",
             "dur": 2,
@@ -3715,14 +3678,13 @@
         "stress": 0,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 5,
-            "dur": 3,
-            "chance": 135
-          },
-          {
             "type": "bonusVsMarked",
             "val": 0.4
+          },
+          {
+            "type": "pull",
+            "delta": -1,
+            "chance": 120
           }
         ],
         "desc": "近战高额流血斩击，专门收割重伤巨兽。",
@@ -3862,14 +3824,15 @@
         "stress": 0,
         "effects": [
           {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
             "type": "selfMove",
             "delta": -1
+          },
+          {
+            "type": "debuff",
+            "stat": "dodge",
+            "val": -12,
+            "dur": 2,
+            "chance": 125
           }
         ],
         "desc": "前跳一步割裂中排双敌，施加流血并叠高谢幕倍率。"
@@ -3906,11 +3869,6 @@
           {
             "type": "shuffle",
             "chance": 110
-          },
-          {
-            "type": "void",
-            "dur": 2,
-            "chance": 115
           }
         ],
         "desc": "香氛扰乱敌方全体命中与站位，附加虚空。",
@@ -3938,16 +3896,19 @@
         "stress": 0,
         "effects": [
           {
-            "type": "armorPierce",
-            "val": true
-          },
-          {
             "type": "selfMove",
             "delta": 3
           },
           {
-            "type": "bonusVsMarked",
-            "val": 0.5
+            "type": "sot",
+            "val": 6,
+            "dur": 2
+          },
+          {
+            "type": "buff",
+            "stat": "dodge",
+            "val": 18,
+            "dur": 2
           }
         ],
         "desc": "经典小丑终曲：前排突刺打出无视护甲的超高暴击终结一击，随后华丽跃回 4 号位！",
@@ -3991,8 +3952,8 @@
 
   function applyRecruitmentDegradeRoll(inst, rng) {
     if (!inst || inst.isDegraded) return false;
-    const r = rng || Math.random;
-    const tpl = DD_HERO_BY_ID[inst.id];
+    const r = (typeof rng === 'function') ? rng : Math.random;
+    const tpl = (inst && typeof inst.id === 'string' && Object.prototype.hasOwnProperty.call(DD_HERO_BY_ID, inst.id)) ? DD_HERO_BY_ID[inst.id] : null;
     if (!tpl || !tpl.canDegrade) return false;
     if (r() < (tpl.degradeChance || 0.14)) {
       inst.isDegraded = true;
@@ -4015,14 +3976,16 @@
   function recruitHeroInstance(heroId, rng, opts) {
     if (rng && typeof rng === 'object' && !opts) { opts = rng; rng = null; }
     const r = (typeof rng === 'function') ? rng : Math.random;
-    const tpl = DD_HERO_BY_ID[heroId];
+    const tpl = (typeof heroId === 'string' && Object.prototype.hasOwnProperty.call(DD_HERO_BY_ID, heroId)) ? DD_HERO_BY_ID[heroId] : null;
     if (!tpl) return null;
     const inst = JSON.parse(JSON.stringify(tpl));
     inst.isDegraded = false;
     inst.variantZh = '标准形态';
     inst.equipment = { hat: null, weapon_l: null, clothes: null, bracer: null, acc_l: null, weapon_r: null, pants: null, shoes: null, acc_r: null, acc_c: null };
     if (tpl.randomSprites && tpl.randomSprites.length) {
-      const pick = tpl.randomSprites[Math.floor(r() * tpl.randomSprites.length)];
+      const rv = Number(r());
+      const safeU = Number.isFinite(rv) ? Math.max(0, Math.min(0.999999, rv)) : 0;
+      const pick = tpl.randomSprites[Math.floor(safeU * tpl.randomSprites.length)] || tpl.randomSprites[0];
       inst.sprite = pick.sprite;
       inst.variantZh = pick.zh;
     }
@@ -4033,9 +3996,10 @@
   }
 
   function awakenDegradedHero(inst) {
-    if (!inst || !inst.isDegraded) return false;
-    const tpl = DD_HERO_BY_ID[inst.id];
+    if (!inst || !inst.isDegraded || inst.awakenedFromDegrade) return false;
+    const tpl = (typeof inst.id === 'string' && Object.prototype.hasOwnProperty.call(DD_HERO_BY_ID, inst.id)) ? DD_HERO_BY_ID[inst.id] : null;
     if (!tpl) return false;
+    if (!inst.stats || typeof inst.stats !== 'object') inst.stats = Object.assign({}, tpl.stats);
     inst.isDegraded = false;
     inst.awakened = true;
     inst.awakenedFromDegrade = true;
@@ -4084,7 +4048,250 @@
       }
     });
   }
-  const api = { DD_HEROES, DD_HERO_BY_ID, recruitHeroInstance, applyRecruitmentDegradeRoll, awakenDegradedHero };
+  function computeOptimalFormationOrder(party, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const heroes = Array.isArray(party) ? party.filter(Boolean).slice(0, 4) : [];
+    if (!heroes.length) return null;
+
+    function _rankScore(h, rank) {
+      const tpl = (h.id && Object.prototype.hasOwnProperty.call(DD_HERO_BY_ID, h.id)) ? DD_HERO_BY_ID[h.id] : h;
+      const pref = Array.isArray(h.prefRanks) ? h.prefRanks : (Array.isArray(tpl && tpl.prefRanks) ? tpl.prefRanks : [1, 2, 3, 4]);
+      const skills = Array.isArray(h.skills) && h.skills.length ? h.skills : (Array.isArray(tpl && tpl.skills) ? tpl.skills : []);
+      let usable = 0;
+      for (let i = 0; i < skills.length; i++) {
+        const sk = skills[i];
+        const fr = sk && (sk.fromRanks || sk.from);
+        if (!Array.isArray(fr) || !fr.length || fr.indexOf(rank) !== -1) usable++;
+      }
+      const inPref = pref.indexOf(rank) !== -1;
+      return usable * 10 + (inPref ? 15 : 0);
+    }
+
+    function _usableCount(h, rank) {
+      const tpl = (h.id && Object.prototype.hasOwnProperty.call(DD_HERO_BY_ID, h.id)) ? DD_HERO_BY_ID[h.id] : h;
+      const skills = Array.isArray(h.skills) && h.skills.length ? h.skills : (Array.isArray(tpl && tpl.skills) ? tpl.skills : []);
+      let usable = 0;
+      for (let i = 0; i < skills.length; i++) {
+        const sk = skills[i];
+        const fr = sk && (sk.fromRanks || sk.from);
+        if (!Array.isArray(fr) || !fr.length || fr.indexOf(rank) !== -1) usable++;
+      }
+      return usable;
+    }
+
+    // Current score (array index 0 -> rank 1, index 3 -> rank 4)
+    let currentScore = 0;
+    const mispositioned = [];
+    for (let i = 0; i < heroes.length; i++) {
+      const r = i + 1;
+      currentScore += _rankScore(heroes[i], r);
+      const uCnt = _usableCount(heroes[i], r);
+      const tpl = (heroes[i].id && Object.prototype.hasOwnProperty.call(DD_HERO_BY_ID, heroes[i].id)) ? DD_HERO_BY_ID[heroes[i].id] : heroes[i];
+      const pref = Array.isArray(heroes[i].prefRanks) ? heroes[i].prefRanks : (Array.isArray(tpl && tpl.prefRanks) ? tpl.prefRanks : [1, 2, 3, 4]);
+      if (uCnt < 2 || pref.indexOf(r) === -1) {
+        mispositioned.push({
+          heroId: heroes[i].id || heroes[i].uid || ('slot_' + r),
+          heroName: String(heroes[i].zh_name || heroes[i].name || heroes[i].id || 'Hero'),
+          currentRank: r,
+          usableSkills: uCnt,
+          prefRanks: pref.slice()
+        });
+      }
+    }
+
+    // Evaluate all permutations (max 4! = 24)
+    const idxs = heroes.map((_, i) => i);
+    let bestScore = currentScore;
+    let bestPerm = idxs.slice();
+    function _permute(arr, start) {
+      if (start === arr.length) {
+        let sc = 0;
+        for (let k = 0; k < arr.length; k++) sc += _rankScore(heroes[arr[k]], k + 1);
+        if (sc > bestScore) { bestScore = sc; bestPerm = arr.slice(); }
+        return;
+      }
+      for (let i = start; i < arr.length; i++) {
+        const tmp = arr[start]; arr[start] = arr[i]; arr[i] = tmp;
+        _permute(arr, start + 1);
+        arr[i] = arr[start]; arr[start] = tmp;
+      }
+    }
+    _permute(idxs, 0);
+
+    const recommendedOrder = bestPerm.map((idx, pos) => ({
+      rank: pos + 1,
+      heroId: heroes[idx].id || heroes[idx].uid || null,
+      heroName: String(heroes[idx].zh_name || heroes[idx].name || heroes[idx].id || 'Hero'),
+      usableSkills: _usableCount(heroes[idx], pos + 1)
+    }));
+    const shouldReorder = bestScore > currentScore;
+    const orderStr = recommendedOrder.map(x => `${x.rank}位:${x.heroName}`).join(' → ');
+    const orderStrEn = recommendedOrder.map(x => `R${x.rank}:${x.heroName}`).join(' → ');
+    const summaryZh = shouldReorder
+      ? `📐 建议调整站位（技能可用度 +${bestScore - currentScore}）：${orderStr}`
+      : `✅ 当前四排站位已达最优（${orderStr}）`;
+    const summaryEn = shouldReorder
+      ? `📐 Reorder Formation (+${bestScore - currentScore} usability): ${orderStrEn}`
+      : `✅ Current formation is optimal (${orderStrEn})`;
+    return {
+      currentScore,
+      bestScore,
+      shouldReorder,
+      mispositioned,
+      recommendedOrder,
+      summaryZh,
+      summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+  function auditHeroRosterIntegrity() {
+    const issues = [];
+    const seenHero = Object.create(null);
+    let totalSkills = 0;
+    for (let i = 0; i < DD_HEROES.length; i++) {
+      const h = DD_HEROES[i];
+      if (!h || typeof h.id !== 'string' || !h.id) { issues.push('missing_hero_id:' + i); continue; }
+      if (seenHero[h.id]) issues.push('duplicate_hero_id:' + h.id);
+      seenHero[h.id] = true;
+      if (!h.stats || !Number.isFinite(Number(h.stats.maxHp)) || Number(h.stats.maxHp) <= 0) {
+        issues.push('invalid_maxHp:' + h.id);
+      }
+      const skills = Array.isArray(h.skills) ? h.skills : [];
+      if (skills.length < 4) issues.push('too_few_skills:' + h.id);
+      const seenSk = Object.create(null);
+      for (let s = 0; s < skills.length; s++) {
+        const sk = skills[s];
+        totalSkills++;
+        if (!sk || typeof sk.id !== 'string' || !sk.id) { issues.push('missing_skill_id:' + h.id + ':' + s); continue; }
+        if (seenSk[sk.id]) issues.push('duplicate_skill_id:' + h.id + ':' + sk.id);
+        seenSk[sk.id] = true;
+        if (!Array.isArray(sk.fromRanks) || !sk.fromRanks.length) issues.push('empty_fromRanks:' + h.id + ':' + sk.id);
+      }
+    }
+    return {
+      ok: issues.length === 0,
+      heroCount: DD_HEROES.length,
+      totalSkills,
+      issues
+    };
+  }
+
+  function summarizeHeroIdentityCard(heroId, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const id = (typeof heroId === 'string' && Object.prototype.hasOwnProperty.call(DD_HERO_BY_ID, heroId)) ? heroId : null;
+    if (!id) return null;
+    const h = DD_HERO_BY_ID[id];
+    const skills = Array.isArray(h.skills) ? h.skills : [];
+    const elems = [];
+    const rankCounts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+    let hasHeal = false, hasStressHeal = false, hasGuard = false, hasDot = false, hasCrit = false;
+    for (let i = 0; i < skills.length; i++) {
+      const sk = skills[i];
+      if (!sk) continue;
+      const ek = sk.elem || sk.element;
+      if (ek && elems.indexOf(ek) === -1) elems.push(ek);
+      const fr = Array.isArray(sk.fromRanks) ? sk.fromRanks : [];
+      for (let r = 0; r < fr.length; r++) {
+        if (Object.prototype.hasOwnProperty.call(rankCounts, fr[r])) rankCounts[fr[r]]++;
+      }
+      if (sk.heal || sk.hot) hasHeal = true;
+      if (sk.stressHeal || sk.sot) hasStressHeal = true;
+      if (sk.guard || sk.riposte || sk.taunt) hasGuard = true;
+      if (sk.bleed || sk.blight || sk.burn || sk.poison) hasDot = true;
+      if ((Number(sk.critMod) || 0) >= 8 || (Number(sk.dmgMult) || 0) >= 1.35) hasCrit = true;
+    }
+    const prefRanks = [1, 2, 3, 4].filter(r => rankCounts[r] >= 3);
+    const roleTags = [];
+    if (hasGuard) roleTags.push('frontline_tank');
+    if (hasHeal || hasStressHeal) roleTags.push('sustain_support');
+    if (elems.length >= 2) roleTags.push('elem_reaction');
+    if (hasDot) roleTags.push('dot_bleed_blight');
+    if (hasCrit || !roleTags.length) roleTags.push('direct_crit');
+    const nameZh = h.zh_name || h.name || id;
+    const nameEn = h.en_name || h.name || id;
+    const summaryZh = `🪪 ${nameZh}（推荐站位 ${prefRanks.join('/') || '全排'} · 元素：${elems.join('/') || '物理'} · 定位：${roleTags.slice(0, 2).join('/')}）`;
+    const summaryEn = `🪪 ${nameEn} (Ranks ${prefRanks.join('/') || 'Any'} · Elems: ${elems.join('/') || 'Phys'} · Roles: ${roleTags.slice(0, 2).join('/')})`;
+    return {
+      heroId: id,
+      nameZh,
+      nameEn,
+      prefRanks,
+      elements: elems,
+      roleTags,
+      skillCount: skills.length,
+      summaryZh,
+      summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+  function recommendHeroesForRole(roleKey, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const key = String(roleKey || 'direct_crit').trim().toLowerCase();
+    const limit = Math.max(1, Math.min(15, (opts && opts.limit != null && Number.isFinite(Number(opts.limit))) ? Math.floor(Number(opts.limit)) : 5));
+    const cards = DD_HEROES.map(h => summarizeHeroIdentityCard(h.id, opts)).filter(Boolean);
+    const matched = cards.filter(c => c.roleTags.indexOf(key) !== -1);
+    const ranked = (matched.length ? matched : cards).slice(0, limit);
+    const summaryZh = `🧭 定位【${key}】推荐英雄（${ranked.length} 名）：` + ranked.map(c => c.nameZh).join('、');
+    const summaryEn = `🧭 Role [${key}] Top Heroes (${ranked.length}): ` + ranked.map(c => c.nameEn).join(', ');
+    return {
+      roleKey: key,
+      matchCount: matched.length,
+      heroes: ranked,
+      summaryZh,
+      summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+
+  function evaluateRosterRoleBalance(roster, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const list = Array.isArray(roster) ? roster.filter(h => h && typeof h === 'object') : [];
+    const ownedIds = Object.create(null);
+    const buckets = { frontline: 0, burst: 0, element_dot: 0, sustain: 0 };
+    const classifyHero = (h) => {
+      const tpl = (h && typeof h.id === 'string' && Object.prototype.hasOwnProperty.call(DD_HERO_BY_ID, h.id)) ? DD_HERO_BY_ID[h.id] : h;
+      const sks = (tpl && Array.isArray(tpl.skills)) ? tpl.skills : [];
+      const roles = [];
+      const hp = (tpl && tpl.stats && Number(tpl.stats.maxHp)) || 40;
+      const prot = (tpl && tpl.stats && Number(tpl.stats.prot)) || 0;
+      if (hp >= 48 || prot >= 10 || sks.some(s => s && Array.isArray(s.effects) && s.effects.some(e => e && (e.type === 'guard' || e.type === 'taunt' || e.type === 'riposte')))) roles.push('frontline');
+      if (sks.some(s => s && Array.isArray(s.effects) && s.effects.some(e => e && (e.type === 'heal' || e.type === 'hot' || e.type === 'sot' || e.type === 'stressHeal')))) roles.push('sustain');
+      if (sks.some(s => s && (s.elem || s.element || (Array.isArray(s.effects) && s.effects.some(e => e && (e.type === 'bleed' || e.type === 'blight' || e.type === 'burn' || e.type === 'shock' || e.type === 'freeze' || e.type === 'curse')))))) roles.push('element_dot');
+      if (sks.some(s => s && ((Number(s.dmgMax) || 0) >= 13 || (Number(s.crit) || 0) >= 12))) roles.push('burst');
+      if (!roles.length) roles.push('burst');
+      return roles;
+    };
+    for (let i = 0; i < list.length; i++) {
+      const h = list[i];
+      if (typeof h.id === 'string') ownedIds[h.id] = true;
+      const rs = classifyHero(h);
+      for (let r = 0; r < rs.length; r++) buckets[rs[r]]++;
+    }
+    const missingRoles = Object.keys(buckets).filter(k => buckets[k] === 0);
+    const recommendations = [];
+    if (missingRoles.length) {
+      const targetRole = missingRoles[0];
+      for (let i = 0; i < DD_HEROES.length && recommendations.length < 2; i++) {
+        const cand = DD_HEROES[i];
+        if (ownedIds[cand.id]) continue;
+        if (classifyHero(cand).indexOf(targetRole) !== -1) {
+          recommendations.push({ id: cand.id, nameZh: cand.zh_name || cand.name || cand.id, nameEn: cand.en_name || cand.name || cand.id, fillsRole: targetRole });
+        }
+      }
+    }
+    const roleLabelsZh = { frontline: '前排护卫', burst: '核心爆发', element_dot: '元素/持续伤害', sustain: '治疗/减压续航' };
+    const summaryText = missingRoles.length
+      ? (isEn
+        ? `🏛️ Roster gap: missing [${missingRoles.join(', ')}] — recruit ${recommendations.map(r => r.nameEn).join(' / ') || 'specialist'}`
+        : `🏛️ 阵容短板：缺少【${missingRoles.map(r => roleLabelsZh[r] || r).join('、')}】— 建议驿站招募 ${recommendations.map(r => r.nameZh).join(' / ') || '对应专精英雄'}`)
+      : (isEn ? '🏛️ Guild roster covers all 4 tactical pillars cleanly!' : '🏛️ 公会阵容已完整覆盖前排、爆发、元素与续航四大职能！');
+    return { rosterCount: list.length, buckets, missingRoles, recommendations, summaryText };
+  }
+
+  const api = { DD_HEROES, DD_HERO_BY_ID, recruitHeroInstance, applyRecruitmentDegradeRoll, awakenDegradedHero, computeOptimalFormationOrder, auditHeroRosterIntegrity, summarizeHeroIdentityCard, recommendHeroesForRole , evaluateRosterRoleBalance };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) Object.assign(global, api);
 })(typeof window !== 'undefined' ? window : globalThis);

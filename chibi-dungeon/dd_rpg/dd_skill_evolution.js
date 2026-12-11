@@ -298,7 +298,7 @@
     return 'cleave_vanguard';
   }
 
-  const _HERO_DOCTRINE_CACHE = {};
+  const _HERO_DOCTRINE_CACHE = Object.create(null);
   const _FALLBACK_POOL_BY_DOC = {
     medic_sanctuary:  ['thorns_bulwark', 'tempo_commander', 'blind_mirage', 'guardian_riposte', 'haste_echo'],
     guardian_riposte: ['thorns_bulwark', 'cleave_vanguard', 'vuln_executioner', 'blind_mirage', 'control_disrupt'],
@@ -318,7 +318,8 @@
   ];
 
   function resolveHeroStage1Doctrines(heroId) {
-    if (_HERO_DOCTRINE_CACHE[heroId]) return _HERO_DOCTRINE_CACHE[heroId];
+    const key = (typeof heroId === 'string' && heroId && heroId !== '__proto__' && heroId !== 'constructor' && heroId !== 'prototype') ? heroId : 'gpt_dragon';
+    if (_HERO_DOCTRINE_CACHE[key]) return _HERO_DOCTRINE_CACHE[key];
     const list = getHeroStage1List(heroId);
     const used = new Set();
     const assigned = [];
@@ -332,7 +333,7 @@
       used.add(chosen);
       assigned.push(chosen);
     }
-    _HERO_DOCTRINE_CACHE[heroId] = assigned;
+    _HERO_DOCTRINE_CACHE[key] = assigned;
     return assigned;
   }
 
@@ -423,12 +424,16 @@
   }
 
   function getHeroStage1List(heroId) {
-    return HERO_STAGE1_STYLES[heroId] || HERO_STAGE1_STYLES.gpt_dragon;
+    return (typeof heroId === 'string' && Object.prototype.hasOwnProperty.call(HERO_STAGE1_STYLES, heroId))
+      ? HERO_STAGE1_STYLES[heroId]
+      : HERO_STAGE1_STYLES.gpt_dragon;
   }
 
   function getStyleSpec(heroId, s1Idx, s2Idx) {
     const list = getHeroStage1List(heroId);
-    if (s1Idx == null || !list[s1Idx]) return null;
+    const n1 = (s1Idx === null || s1Idx === undefined || s1Idx === '') ? NaN : Number(s1Idx);
+    if (!Number.isInteger(n1) || n1 < 0 || n1 >= list.length) return null;
+    s1Idx = n1;
     const s1 = list[s1Idx];
     const heroDocs = resolveHeroStage1Doctrines(heroId);
     const doctrineId = heroDocs[s1Idx] || resolveKitDoctrine(s1);
@@ -444,7 +449,10 @@
       tradeoffShort: mech.tradeoffZh,
       s2Synergy: (kIdx != null && STAGE2_SYNERGY_BY_KEYSTONE[kIdx]) ? STAGE2_SYNERGY_BY_KEYSTONE[kIdx](badge) : '',
     });
-    if (s2Idx == null || !STAGE2_CATALYSTS[s2Idx]) {
+    const n2 = (s2Idx === null || s2Idx === undefined || s2Idx === '') ? NaN : Number(s2Idx);
+    const validS2 = Number.isInteger(n2) && n2 >= 0 && n2 < STAGE2_CATALYSTS.length;
+    if (validS2) s2Idx = n2;
+    if (!validS2) {
       const s1Mods = Object.assign({}, s1.passive.mods);
       Object.entries(mech.tradeoffMods || {}).forEach(([k, v]) => { s1Mods[k] = (s1Mods[k] || 0) + v; });
       return {
@@ -930,9 +938,10 @@
   }
 
   function previewKitTransformation(hero, spec) {
-    if (!hero || !spec) return { changedCount: 0, totalCount: 0, summaryText: '', items: [] };
-    const tpl = (typeof DD_HEROES !== 'undefined' && DD_HEROES.find(x => x.id === hero.id)) || hero;
-    const baseSkills = (tpl && tpl.skills) || hero.skills || [];
+    if (!hero || typeof hero !== 'object' || !spec) return { changedCount: 0, totalCount: 0, summaryText: '', items: [] };
+    const tpl = (typeof DD_HEROES !== 'undefined' && DD_HEROES.find(x => x && x.id === hero.id)) || hero;
+    const _rawBase = (tpl && tpl.skills) || hero.skills || [];
+    const baseSkills = Array.isArray(_rawBase) ? _rawBase.filter(sk => sk && typeof sk === 'object') : [];
     const transformed = transformHeroSkills(baseSkills, spec);
     const items = transformed.map((sk, idx) => ({
       idx,
@@ -947,17 +956,22 @@
   }
 
   function resolveHeroKit(hero) {
+    if (!hero || typeof hero !== 'object') {
+      return { stage: 0, spec: null, skills: [], passive: null, mods: {}, kitSummary: '', kitChanges: [] };
+    }
     ensureEvolutionFields(hero);
-    const tpl = (typeof DD_HEROES !== 'undefined' && DD_HEROES.find(x => x.id === hero.id)) || hero;
+    const tpl = (typeof DD_HEROES !== 'undefined' && DD_HEROES.find(x => x && x.id === hero.id)) || hero;
     if (hero && hero.isDegraded) {
-      const dSk = (Array.isArray(hero.skills) && hero.skills.length)
+      const _rawD = (Array.isArray(hero.skills) && hero.skills.length)
         ? hero.skills
         : ((tpl && tpl.degradedSkills) || []);
+      const dSk = Array.isArray(_rawD) ? _rawD.filter(sk => sk && typeof sk === 'object') : [];
       return { stage: 0, spec: null, skills: dSk, passive: null, mods: {}, kitSummary: '', kitChanges: [] };
     }
-    const baseSkills = (hero && hero._skillsScaled && Array.isArray(hero.skills) && hero.skills.length)
+    const _rawBase = (hero && hero._skillsScaled && Array.isArray(hero.skills) && hero.skills.length)
       ? hero.skills
       : ((tpl && tpl.skills) || (hero && hero.skills) || []);
+    const baseSkills = Array.isArray(_rawBase) ? _rawBase.filter(sk => sk && typeof sk === 'object') : [];
     const evo = hero.skillEvolution || { stage: 0, s1Idx: null, s2Idx: null };
     const spec = evo.stage >= 1 ? getStyleSpec(hero.id, evo.s1Idx, evo.stage >= 2 ? evo.s2Idx : null) : null;
     const skills = transformHeroSkills(baseSkills, spec);
@@ -981,10 +995,12 @@
   }
 
   function getAvailableEvolutions(hero, guildLv) {
+    if (!hero || typeof hero !== 'object') return [];
     ensureEvolutionFields(hero);
     if (hero && hero.isDegraded) return [];
-    const tpl = (typeof DD_HEROES !== 'undefined' && DD_HEROES.find(x => x.id === hero.id)) || hero;
-    const baseSkills = (tpl && tpl.skills) || hero.skills || [];
+    const tpl = (typeof DD_HEROES !== 'undefined' && DD_HEROES.find(x => x && x.id === hero.id)) || hero;
+    const _rawBase = (tpl && tpl.skills) || hero.skills || [];
+    const baseSkills = Array.isArray(_rawBase) ? _rawBase.filter(sk => sk && typeof sk === 'object') : [];
     const evo = hero.skillEvolution;
     const list = getHeroStage1List(hero.id);
     const gLv = guildLv || 1;
@@ -992,7 +1008,7 @@
     const reqUses = nextStage === 1 ? STAGE1_REQUIRED_USES : STAGE2_REQUIRED_USES;
     const cost = nextStage === 1 ? STAGE1_COST : STAGE2_COST;
     return baseSkills.map((sk, idx) => {
-      const uses = Number((hero.skillUseCounts && hero.skillUseCounts[sk.id]) || 0);
+      const _rawUses = Number((hero.skillUseCounts && hero.skillUseCounts[sk.id]) || 0); const uses = (Number.isFinite(_rawUses) && _rawUses > 0) ? Math.floor(_rawUses) : 0;
       const previewSpec = nextStage === 1
         ? getStyleSpec(hero.id, idx, null)
         : (nextStage === 2 ? getStyleSpec(hero.id, evo.s1Idx, idx) : getStyleSpec(hero.id, evo.s1Idx, evo.s2Idx));
@@ -1016,6 +1032,347 @@
     });
   }
 
+
+  function recommendNextEvolutionTarget(hero, guildLv) {
+    const evos = getAvailableEvolutions(hero, guildLv);
+    if (!Array.isArray(evos) || !evos.length) return null;
+    const candidates = evos.filter(e => e && e.nextStage > 0);
+    if (!candidates.length) return null;
+    candidates.sort((a, b) => {
+      if (a.ready !== b.ready) return a.ready ? -1 : 1;
+      if (b.pct !== a.pct) return b.pct - a.pct;
+      return b.uses - a.uses;
+    });
+    const best = candidates[0];
+    const remainingUses = Math.max(0, best.reqUses - best.uses);
+    const stageLbl = best.nextStage === 1 ? '一阶流派' : '二阶终极';
+    const specZh = (best.previewSpec && best.previewSpec.zh) ? best.previewSpec.zh : best.skillName;
+    const summaryZh = best.ready
+      ? `✨ 可立即觉醒${stageLbl}【${specZh}】（熟练度 ${best.uses}/${best.reqUses}）`
+      : (best.guildOk
+        ? `📈 距${stageLbl}【${specZh}】还差 ${remainingUses} 次「${best.skillName}」（${best.pct}%）`
+        : `🏛️ 熟练度已达 ${best.pct}%，需升级公会至 Lv.${best.cost.guildLv} 解锁${stageLbl}`);
+    return {
+      idx: best.idx,
+      skillId: best.skillId,
+      skillName: best.skillName,
+      nextStage: best.nextStage,
+      uses: best.uses,
+      reqUses: best.reqUses,
+      remainingUses,
+      pct: best.pct,
+      ready: best.ready,
+      specZh,
+      summaryZh,
+    };
+  }
+
+  function recommendBestDoctrineForHero(heroId, party, opts) {
+    if (typeof heroId !== 'string' || !heroId) return null;
+    const styles = getHeroStage1List(heroId);
+    const docs = resolveHeroStage1Doctrines(heroId);
+    if (!Array.isArray(styles) || !styles.length || !Array.isArray(docs) || !docs.length) return null;
+    const isEn = !!(opts && opts.forceEn);
+    const difficulty = (opts && opts.difficulty) || 'apprentice';
+    const heroes = Array.isArray(party) ? party.filter(Boolean) : [];
+
+    // Diagnose party needs from teammates
+    let hasHeal = false, hasStressHeal = false, hasGuard = false, dotSkillCount = 0;
+    for (let i = 0; i < heroes.length; i++) {
+      const h = heroes[i];
+      const sks = Array.isArray(h.skills) ? h.skills : [];
+      for (let j = 0; j < sks.length; j++) {
+        const sk = sks[j];
+        if (!sk) continue;
+        if (sk.type === 'heal' || sk.type === 'healAll') hasHeal = true;
+        if (sk.type === 'guard') hasGuard = true;
+        const effs = Array.isArray(sk.effects) ? sk.effects : [];
+        for (let k = 0; k < effs.length; k++) {
+          const t = effs[k] && effs[k].type;
+          if (t === 'heal' || t === 'healAll' || t === 'hot') hasHeal = true;
+          if (t === 'stressHeal' || t === 'sot') hasStressHeal = true;
+          if (t === 'guard') hasGuard = true;
+          if (t === 'bleed' || t === 'blight' || t === 'poison' || t === 'burn') dotSkillCount++;
+        }
+      }
+    }
+
+    const highTier = difficulty === 'champion' || difficulty === 'darkest';
+    const ranked = [];
+    for (let idx = 0; idx < styles.length; idx++) {
+      const st = styles[idx];
+      const docId = docs[idx] || 'cleave_vanguard';
+      const mech = Object.prototype.hasOwnProperty.call(DOCTRINE_MECHANICS, docId) ? DOCTRINE_MECHANICS[docId] : null;
+      const badge = Object.prototype.hasOwnProperty.call(DOCTRINE_BADGES, docId) ? DOCTRINE_BADGES[docId] : null;
+      let score = 50;
+      let reasonZh = '均衡泛用，适合常规推进';
+      let reasonEn = 'Balanced pick for general progression';
+
+      if (!hasHeal && docId === 'medic_sanctuary') {
+        score += 45;
+        reasonZh = '队伍缺乏稳定续航，圣泉溢流可显著稳住血线并净化异常';
+        reasonEn = 'Party lacks sustain — Medic Sanctuary stabilizes HP & cleanses';
+      } else if (!hasStressHeal && (docId === 'tempo_commander' || docId === 'medic_sanctuary')) {
+        score += 36;
+        reasonZh = '队伍缺少减压手段，该流派可有效缓解高压崩溃风险';
+        reasonEn = 'Party lacks stress relief — keeps sanity stable in long runs';
+      } else if ((!hasGuard || highTier) && (docId === 'guardian_riposte' || docId === 'thorns_bulwark' || docId === 'control_disrupt')) {
+        score += 32;
+        reasonZh = highTier ? '高难度/冠军 Boss 爆发高，护卫反击与控场容错最高' : '补足前排护卫与反制能力，降低全队承伤';
+        reasonEn = highTier ? 'High survivability vs Champion/Darkest Boss bursts' : 'Adds frontline guard & counter pressure';
+      } else if (dotSkillCount >= 3 && (docId === 'dot_catalyst' || docId === 'vamp_drain' || docId === 'grievous_reaper')) {
+        score += 34;
+        reasonZh = '队内持续伤害技能密集，可高频叠层并触发异常链爆收益';
+        reasonEn = 'Strong synergy with party DoT stack & catalyst triggers';
+      } else if (docId === 'sniper_pierce' || docId === 'vuln_executioner' || docId === 'assassin_shadow' || docId === 'cleave_vanguard') {
+        score += 18;
+        reasonZh = '强化直伤破甲与点杀效率，加速清场压缩回合数';
+        reasonEn = 'Accelerates burst & armor pierce to shorten combat TTK';
+      } else if (docId === 'haste_echo' || docId === 'aoe_cataclysm' || docId === 'blind_mirage') {
+        score += 16;
+        reasonZh = '强化出手节奏与群控/元素扩散覆盖率';
+        reasonEn = 'Improves turn tempo and AoE/elemental coverage';
+      }
+
+      ranked.push({
+        idx,
+        doctrineId: docId,
+        styleZh: st.zh || st.name || docId,
+        styleEn: st.en || st.zh || docId,
+        roleTag: badge ? badge.roleTag : docId,
+        loopZh: mech ? mech.loopZh : '',
+        tradeoffZh: mech ? mech.tradeoffZh : '',
+        score,
+        reasonZh,
+        reasonEn,
+        reasonText: isEn ? reasonEn : reasonZh
+      });
+    }
+
+    ranked.sort((a, b) => b.score - a.score);
+    const best = ranked[0];
+    return {
+      heroId,
+      best,
+      ranked,
+      summaryZh: `🧭 推荐流派：【${best.styleZh}】(${best.roleTag}) — ${best.reasonZh}`,
+      summaryEn: `🧭 Recommended Doctrine: [${best.styleEn}] — ${best.reasonEn}`,
+      summaryText: isEn ? `🧭 Recommended Doctrine: [${best.styleEn}] — ${best.reasonEn}` : `🧭 推荐流派：【${best.styleZh}】(${best.roleTag}) — ${best.reasonZh}`
+    };
+  }
+
+  function evaluateDoctrineEquipmentSynergy(hero, equipList, opts) {
+    if (!hero || typeof hero !== 'object') return null;
+    const isEn = !!(opts && opts.forceEn);
+    const heroId = hero.id || hero.templateId || '';
+    const doctrines = getHeroStage1List(heroId);
+    const chosenIdx = (hero.evo && Number.isFinite(Number(hero.evo.stage1Choice))) ? Number(hero.evo.stage1Choice) : 0;
+    const activeStyle = (doctrines && doctrines[chosenIdx]) || (doctrines && doctrines[0]) || null;
+    const docId = (opts && opts.doctrineId) || (activeStyle && (activeStyle.doctrine || activeStyle.id)) || resolveKitDoctrine(hero);
+
+    const WANT_MAP = {
+      guardian_riposte: ['prot', 'maxHp', 'dodge', 'dmgPct'],
+      thorns_bulwark: ['prot', 'maxHp', 'dodge'],
+      medic_sanctuary: ['healPct', 'maxHp', 'spd', 'dodge'],
+      tempo_commander: ['spd', 'acc', 'dodge', 'crit'],
+      dot_catalyst: ['acc', 'spd', 'dmgPct', 'crit'],
+      vamp_drain: ['dmgPct', 'maxHp', 'crit', 'acc'],
+      grievous_reaper: ['dmgPct', 'crit', 'acc', 'spd'],
+      sniper_pierce: ['crit', 'dmgPct', 'acc', 'spd'],
+      vuln_executioner: ['crit', 'dmgPct', 'spd', 'acc'],
+      assassin_shadow: ['crit', 'spd', 'dodge', 'dmgPct'],
+      cleave_vanguard: ['dmgPct', 'maxHp', 'prot', 'crit'],
+      haste_echo: ['spd', 'crit', 'acc', 'dmgPct'],
+      aoe_cataclysm: ['dmgPct', 'crit', 'acc', 'spd'],
+      blind_mirage: ['dodge', 'spd', 'acc'],
+      control_disrupt: ['acc', 'spd', 'prot', 'maxHp']
+    };
+    const STAT_LABELS_ZH = {
+      prot: '护甲', maxHp: '生命', dodge: '闪避', dmgPct: '伤害', crit: '暴击',
+      acc: '命中', spd: '速度', healPct: '治疗'
+    };
+    const desired = (typeof docId === 'string' && Object.prototype.hasOwnProperty.call(WANT_MAP, docId)) ? WANT_MAP[docId] : ['dmgPct', 'crit', 'spd', 'maxHp'];
+    const items = Array.isArray(equipList) ? equipList.filter(Boolean) : [];
+    const totals = Object.create(null);
+    let implicitCount = 0;
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i];
+      const st = (it && it.stats && typeof it.stats === 'object') ? it.stats : {};
+      const keys = Object.keys(st);
+      for (let k = 0; k < keys.length; k++) {
+        const key = keys[k];
+        const v = Number(st[key]);
+        if (Number.isFinite(v) && v > 0) totals[key] = (totals[key] || 0) + v;
+      }
+      if (it && (it.bossImplicit || it.implicitId || it.rarity === 'mythic')) implicitCount++;
+    }
+
+    const matched = [];
+    const missing = [];
+    for (let i = 0; i < desired.length; i++) {
+      const statKey = desired[i];
+      if ((totals[statKey] || 0) > 0) matched.push(statKey);
+      else missing.push(statKey);
+    }
+
+    const matchRatio = desired.length ? (matched.length / desired.length) : 0;
+    const score = Math.min(100, Math.round(matchRatio * 75 + Math.min(25, items.length * 5 + implicitCount * 5)));
+    const grade = score >= 85 ? 'S' : score >= 68 ? 'A' : score >= 45 ? 'B' : 'C';
+    const missZh = missing.slice(0, 2).map(k => (Object.prototype.hasOwnProperty.call(STAT_LABELS_ZH, k) ? STAT_LABELS_ZH[k] : k)).join('/');
+    const missEn = missing.slice(0, 2).join('/');
+    const styleNameZh = (activeStyle && (activeStyle.zh || activeStyle.name)) || docId;
+    const styleNameEn = (activeStyle && (activeStyle.en || activeStyle.zh)) || docId;
+    const summaryZh = missing.length
+      ? `⚙️ 构筑契合 ${grade}(${score}分) · 流派「${styleNameZh}」建议补足：${missZh}`
+      : `⚙️ 构筑契合 ${grade}(${score}分) · 流派「${styleNameZh}」核心词条全覆盖`;
+    const summaryEn = missing.length
+      ? `⚙️ Build Synergy ${grade} (${score}/100) · [${styleNameEn}] needs: ${missEn}`
+      : `⚙️ Build Synergy ${grade} (${score}/100) · [${styleNameEn}] core affixes covered`;
+
+    return {
+      heroId,
+      doctrineId: docId,
+      score,
+      grade,
+      equippedCount: items.length,
+      implicitCount,
+      matchedStats: matched,
+      missingStats: missing,
+      summaryZh,
+      summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+  function computePartyDoctrineSynergyMatrix(partyHeroes, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const list = Array.isArray(partyHeroes) ? partyHeroes.filter(h => h && typeof h === 'object') : [];
+    if (!list.length) {
+      return {
+        partySize: 0,
+        score: 0,
+        grade: 'C',
+        distinctDoctrines: 0,
+        distinctElements: 0,
+        hooksZh: [],
+        hooksEn: [],
+        tipsZh: ['请先编入至少 2 名英雄以评估流派联动'],
+        tipsEn: ['Assign at least 2 heroes to evaluate doctrine synergy'],
+        summaryZh: '🧬 小队流派联动：未编队',
+        summaryEn: '🧬 Squad Doctrine Synergy: Empty Party',
+        summaryText: isEn ? '🧬 Squad Doctrine Synergy: Empty Party' : '🧬 小队流派联动：未编队'
+      };
+    }
+
+    const docSet = Object.create(null);
+    const elemSet = Object.create(null);
+    let hasSustain = false;
+    let hasTankOrGuard = false;
+    let hasBurstOrCrit = false;
+    let hasReactionPrimer = false;
+
+    for (let i = 0; i < list.length; i++) {
+      const h = list[i];
+      const doc = String(h.doctrineId || h.stage1Style || h.archetype || h.role || 'balanced').toLowerCase();
+      docSet[doc] = (docSet[doc] || 0) + 1;
+      if (/heal|sustain|support|holy|calm|spirit/.test(doc)) hasSustain = true;
+      if (/guard|tank|riposte|bulwark|bastion|shield/.test(doc)) hasTankOrGuard = true;
+      if (/crit|burst|assassin|execute|strike|direct/.test(doc)) hasBurstOrCrit = true;
+      if (/elem|react|dot|bleed|blight|pyro|frost|shock|burn|void/.test(doc)) hasReactionPrimer = true;
+
+      const skills = Array.isArray(h.skills) ? h.skills : [];
+      for (let s = 0; s < skills.length; s++) {
+        const sk = skills[s];
+        if (!sk) continue;
+        const ek = sk.elem || sk.element;
+        if (ek && typeof ek === 'string') { elemSet[ek] = true; hasReactionPrimer = true; }
+        if (sk.heal || sk.stressHeal || sk.hot || sk.sot) hasSustain = true;
+        if (sk.guard || sk.riposte || sk.taunt) hasTankOrGuard = true;
+      }
+    }
+
+    const distinctDoctrines = Object.keys(docSet).length;
+    const distinctElements = Object.keys(elemSet).length;
+    const hooksZh = [];
+    const hooksEn = [];
+    let score = 35;
+
+    if (distinctElements >= 3) {
+      score += 22;
+      hooksZh.push('🌟 三重元素反应链路完备（' + distinctElements + ' 种元素）');
+      hooksEn.push('🌟 Triple-element reaction chain ready (' + distinctElements + ' elements)');
+    } else if (distinctElements === 2) {
+      score += 12;
+      hooksZh.push('⚡ 双重元素反应就绪');
+      hooksEn.push('⚡ Dual-element reaction ready');
+    }
+    if (hasSustain) { score += 16; hooksZh.push('💚 具备治疗/减压续航'); hooksEn.push('💚 Sustain / stress relief online'); }
+    if (hasTankOrGuard) { score += 14; hooksZh.push('🛡️ 具备前排守护/反击承伤'); hooksEn.push('🛡️ Frontline guard/riposte coverage'); }
+    if (hasBurstOrCrit) { score += 8; hooksZh.push('⚔️ 具备高爆发收割点'); hooksEn.push('⚔️ High-burst finisher present'); }
+    if (distinctDoctrines >= Math.min(3, list.length)) score += 5;
+
+    score = Math.max(0, Math.min(100, score));
+    const grade = score >= 85 ? 'S' : score >= 70 ? 'A' : score >= 52 ? 'B' : 'C';
+
+    const tipsZh = [];
+    const tipsEn = [];
+    if (!hasSustain) { tipsZh.push('建议补入 1 名带治疗或减压技能的辅助位'); tipsEn.push('Add 1 hero with HP/Stress sustain'); }
+    if (!hasTankOrGuard) { tipsZh.push('前排缺乏护卫/反击，高层 Boss 压力较大'); tipsEn.push('Frontline lacks Guard/Riposte for Champion+ Bosses'); }
+    if (distinctElements < 2) { tipsZh.push('队伍元素种类不足 2 种，难以触发元素反应'); tipsEn.push('Fewer than 2 elements; add a primer/detonator pair'); }
+
+    const summaryZh = `🧬 小队流派联动 ${grade}（${score}分 · ${distinctDoctrines}流派 · ${distinctElements}元素）` + (hooksZh.length ? ` · ${hooksZh[0]}` : '');
+    const summaryEn = `🧬 Squad Doctrine Synergy ${grade} (${score}/100 · ${distinctDoctrines} doctrines · ${distinctElements} elems)` + (hooksEn.length ? ` · ${hooksEn[0]}` : '');
+    return {
+      partySize: list.length,
+      score,
+      grade,
+      distinctDoctrines,
+      distinctElements,
+      hasSustain,
+      hasTankOrGuard,
+      hasBurstOrCrit,
+      hasReactionPrimer,
+      hooksZh,
+      hooksEn,
+      tipsZh,
+      tipsEn,
+      summaryZh,
+      summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+
+  function getDoctrineBuildCard(heroId, s1Idx, s2Idx, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    if (typeof heroId !== 'string' || !heroId || heroId === '__proto__' || heroId === 'constructor') {
+      return { ok: false, heroId: '', title: '', coreLoop: '', summaryText: '' };
+    }
+    const idx1 = Number.isFinite(Number(s1Idx)) ? Math.max(0, Math.min(4, Math.floor(Number(s1Idx)))) : 0;
+    const idx2 = (s2Idx != null && Number.isFinite(Number(s2Idx))) ? Math.max(0, Math.min(4, Math.floor(Number(s2Idx)))) : null;
+    const spec = getStyleSpec(heroId, idx1, idx2);
+    if (!spec) return { ok: false, heroId, title: '', coreLoop: '', summaryText: '' };
+    const docId = spec.doctrineId || '';
+    const mech = (DOCTRINE_MECHANICS && Object.prototype.hasOwnProperty.call(DOCTRINE_MECHANICS, docId)) ? DOCTRINE_MECHANICS[docId] : null;
+    const title = isEn ? (spec.en || spec.zh || spec.tag || docId) : (spec.zh || spec.doctrineZh || spec.tag || docId);
+    const coreLoop = isEn
+      ? ((mech && (mech.en || mech.desc)) || spec.desc || 'Core doctrine combat loop')
+      : ((mech && (mech.zh || mech.desc)) || spec.desc || '核心流派连招循环');
+    const stageTag = idx2 != null ? (isEn ? 'Stage-2 Ultimate' : '二阶终极流派') : (isEn ? 'Stage-1 Doctrine' : '一阶流派');
+    const summaryText = `📘 [${stageTag}] ${title} — ${coreLoop}`;
+    return {
+      ok: true,
+      heroId,
+      s1Idx: idx1,
+      s2Idx: idx2,
+      doctrineId: docId,
+      title,
+      coreLoop,
+      stage: idx2 != null ? 2 : 1,
+      summaryText
+    };
+  }
+
   const api = {
     STAGE1_REQUIRED_USES,
     STAGE2_REQUIRED_USES,
@@ -1034,6 +1391,11 @@
     previewKitTransformation,
     resolveHeroKit,
     getAvailableEvolutions,
+    recommendNextEvolutionTarget,
+    recommendBestDoctrineForHero,
+    evaluateDoctrineEquipmentSynergy,
+    computePartyDoctrineSynergyMatrix,
+    getDoctrineBuildCard,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDSkillEvolution = api;

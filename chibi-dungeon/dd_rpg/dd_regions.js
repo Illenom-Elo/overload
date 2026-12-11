@@ -1000,7 +1000,207 @@
     { min: 0,  max: 0,   id: 'blackout', zh: '极暗 (0)',      heroCritAdd: 7, heroDodgeAdd: -5, enemyAccAdd: 9,  enemyDmgMul: 1.20, stressMul: 1.50, lootMul: 1.70 }
   ];
   const DD_CURIO_OUTCOME_EFFECTS = {"全队压力 -15": {"stress": -15}, "获得霜寒抗性增益": {"buff": {"prot": 6, "dodge": 6, "battles": 3}}, "触发寒霜陷阱(流血/冻伤)": {"hpPct": -0.1, "stress": 8}, "回复 30% 生命并清除枯萎": {"healPct": 0.3, "cureDisease": true}, "施加 3 点枯萎(3回合)": {"hpPct": -0.1, "stress": 6}, "获得稀世饰品碎片": {"gold": 95, "heirlooms": 1, "loot": true}, "搜刮大量金币与补给": {"gold": 120, "supplies": {"food": 2, "torch": 2}}, "惊动尸鬼伏兵": {"ambush": true, "stress": 8}, "移除一项负面怪癖/压力 -20": {"removeNegQuirk": true, "stress": -20}, "全队混乱换位并受 12 压力": {"shuffle": true, "stress": 12}, "全队闪避 +10(整场战斗)": {"buff": {"dodge": 10, "battles": 2}}, "全队中幻觉压力 +15": {"stress": 15}, "获得高额战利品": {"gold": 130, "heirlooms": 1, "loot": true}, "触发报丧诅咒(标记+降抗)": {"stress": 14, "hpPct": -0.06}, "侦察地图并全队暴击 +6%": {"scout": true, "buff": {"crit": 6, "battles": 3}}, "吸入毒烟(枯萎+压力)": {"hpPct": -0.09, "stress": 12}, "获取海量黄金与宝石": {"gold": 160, "heirlooms": 2}, "木乃伊诅咒(全抗性 -15%)": {"stress": 14, "hpPct": -0.07}, "全队护甲 +10%(3回合)": {"buff": {"prot": 10, "battles": 2}}, "损失 15% 生命换取压力 -25": {"hpPct": -0.15, "stress": -25}, "全队命中 +10(整场战斗)": {"buff": {"acc": 10, "battles": 2}}, "触发神罚灼烧(3点/3回合)": {"hpPct": -0.1, "stress": 8}, "光照恢复 +40 且伤害 +12%": {"torch": 40, "buff": {"dmgPct": 12, "battles": 3}}, "引燃灼烧并压力 +12": {"hpPct": -0.08, "stress": 12}, "获得高阶饰品与金币": {"gold": 115, "loot": true, "heirlooms": 1}, "剧毒针刺(4点枯萎/3回合)": {"hpPct": -0.12, "stress": 6}, "净化全队异常状态并压力 -18": {"cureDisease": true, "stress": -18}, "荒魂降临(压力 +18)": {"stress": 18}, "光照 +25 并揭示前方敌情": {"torch": 25, "scout": true}, "引出百鬼奇袭": {"ambush": true, "stress": 10}, "获得锋锐增益(暴击 +10%)": {"buff": {"crit": 10, "battles": 3}}, "遭受流血诅咒(3点/3回合)": {"hpPct": -0.1, "stress": 6}, "以 15% 生命换取全队伤害 +20%": {"hpPct": -0.15, "buff": {"dmgPct": 20, "battles": 3}}, "触发血祭流血(4点/3回合)": {"hpPct": -0.12, "stress": 8}, "捞出古玉与黄金": {"gold": 145, "heirlooms": 2}, "溺亡怨灵袭击(压力 +15)": {"ambush": true, "stress": 15}, "光照回复至 85 并减压 15": {"torchSet": 85, "stress": -15}, "日蚀骤降(光照 -35)": {"torch": -35, "stress": 8}, "获得强力暴击与增伤但压力 +25": {"buff": {"dmgPct": 18, "crit": 10, "battles": 3}, "stress": 25}, "理智崩溃(压力 +35)": {"stress": 35}, "获取远古秘宝": {"gold": 140, "heirlooms": 2, "loot": true}, "施加枯萎与疯狂低语": {"hpPct": -0.1, "stress": 18}, "全队回复 25% 生命与压力 -15": {"healPct": 0.25, "stress": -15}, "全队强制乱序换位": {"shuffle": true, "stress": 10}};
-  const api = { DD_REGIONS, DD_REGION_BY_ID, DD_DIFFICULTIES, DD_TORCH_BRACKETS, DD_CURIO_OUTCOME_EFFECTS };
+  function scoutRegionBestiaryProfile(regionId, monstersList, opts) {
+    if (typeof regionId !== 'string' || !regionId || !Object.prototype.hasOwnProperty.call(DD_REGION_BY_ID, regionId) || !DD_REGION_BY_ID[regionId]) return null;
+    const reg = DD_REGION_BY_ID[regionId];
+    const isEn = !!(opts && opts.forceEn);
+    const pool = Array.isArray(monstersList) ? monstersList : (Array.isArray(global && global.DD_MONSTERS) ? global.DD_MONSTERS : []);
+    const mobs = pool.filter(m => m && m.region === regionId);
+    const counts = { normal: 0, elite: 0, boss: 0, total: mobs.length };
+    const resKeys = ['stun', 'blight', 'bleed', 'burn', 'debuff', 'move'];
+    const resLabelsZh = { stun: '眩晕', blight: '枯萎/毒', bleed: '流血', burn: '灼烧', debuff: '减益', move: '位移' };
+    const resLabelsEn = { stun: 'Stun', blight: 'Blight', bleed: 'Bleed', burn: 'Burn', debuff: 'Debuff', move: 'Move' };
+    const resSums = Object.create(null);
+    resKeys.forEach(k => { resSums[k] = 0; });
+    const archCounts = Object.create(null);
+    const archLabels = Object.create(null);
+    let stressMobCount = 0;
+
+    for (let i = 0; i < mobs.length; i++) {
+      const m = mobs[i];
+      if (m.tier === 'boss') counts.boss++;
+      else if (m.tier === 'elite') counts.elite++;
+      else counts.normal++;
+      const r = m.res || {};
+      for (let k = 0; k < resKeys.length; k++) {
+        const rk = resKeys[k];
+        resSums[rk] += Number.isFinite(Number(r[rk])) ? Number(r[rk]) : 40;
+      }
+      if (m.archetype) {
+        archCounts[m.archetype] = (archCounts[m.archetype] || 0) + 1;
+        if (m.archetypeZh) archLabels[m.archetype] = m.archetypeZh;
+      }
+      if (m.archetype === 'stress_caster') stressMobCount++;
+    }
+
+    const avgRes = Object.create(null);
+    let weakestKey = 'burn', weakestVal = Infinity;
+    let strongestKey = 'stun', strongestVal = -Infinity;
+    const denom = Math.max(1, mobs.length);
+    for (let k = 0; k < resKeys.length; k++) {
+      const rk = resKeys[k];
+      const avg = Math.round(resSums[rk] / denom);
+      avgRes[rk] = avg;
+      if (avg < weakestVal) { weakestVal = avg; weakestKey = rk; }
+      if (avg > strongestVal) { strongestVal = avg; strongestKey = rk; }
+    }
+
+    let domArch = 'frontline_bruiser', domCount = 0;
+    Object.keys(archCounts).forEach(ak => {
+      if (archCounts[ak] > domCount) { domCount = archCounts[ak]; domArch = ak; }
+    });
+    const domArchZh = archLabels[domArch] || domArch;
+    const regName = isEn ? (reg.en_name || reg.zh_name || regionId) : (reg.zh_name || reg.en_name || regionId);
+    const bossList = Array.isArray(reg.bosses) ? reg.bosses : [];
+    const leadBoss = bossList[0] ? bossList[0].zh_name : (mobs.find(m => m.tier === 'boss') || {}).zh_name || '';
+
+    const summaryZh = `🔎 ${regName}侦察(${counts.total}种怪物/${counts.boss}Boss)：弱点【${resLabelsZh[weakestKey]} ${weakestVal}%】· 高抗【${resLabelsZh[strongestKey]} ${strongestVal}%】· 主力「${domArchZh}」`;
+    const summaryEn = `🔎 ${regName} Scout (${counts.total} foes / ${counts.boss} Bosses): Weak to [${resLabelsEn[weakestKey]} ${weakestVal}%] · High [${resLabelsEn[strongestKey]} ${strongestVal}%]`;
+    return {
+      regionId,
+      regionName: regName,
+      counts,
+      avgRes,
+      weakest: { key: weakestKey, avgRes: weakestVal, labelZh: resLabelsZh[weakestKey], labelEn: resLabelsEn[weakestKey] },
+      strongest: { key: strongestKey, avgRes: strongestVal, labelZh: resLabelsZh[strongestKey], labelEn: resLabelsEn[strongestKey] },
+      dominantArchetype: domArch,
+      dominantArchetypeZh: domArchZh,
+      stressMobCount,
+      leadBoss,
+      summaryZh,
+      summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+  function auditMonsterDatabaseIntegrity(monstersList) {
+    const list = Array.isArray(monstersList) ? monstersList : (global && Array.isArray(global.DD_MONSTERS) ? global.DD_MONSTERS : []);
+    const issues = [];
+    const seenIds = Object.create(null);
+    const byReg = Object.create(null);
+    for (let i = 0; i < DD_REGIONS.length; i++) {
+      byReg[DD_REGIONS[i].id] = { normal: 0, elite: 0, boss: 0, total: 0 };
+    }
+    for (let i = 0; i < list.length; i++) {
+      const m = list[i];
+      if (!m || typeof m.id !== 'string' || !m.id) { issues.push('missing_mob_id:' + i); continue; }
+      if (seenIds[m.id]) issues.push('dup_mob_id:' + m.id);
+      seenIds[m.id] = true;
+      const rid = m.region || m.regionId || '';
+      if (!rid || !Object.prototype.hasOwnProperty.call(byReg, rid)) {
+        issues.push('unknown_region:' + m.id + ':' + rid);
+      } else {
+        byReg[rid].total++;
+        const tier = m.tier === 'boss' ? 'boss' : (m.tier === 'elite' ? 'elite' : 'normal');
+        byReg[rid][tier]++;
+      }
+      const mhp = Number((m.stats && (m.stats.maxHp || m.stats.hp)) || m.maxHp || m.hp);
+      if (!Number.isFinite(mhp) || mhp <= 0) issues.push('invalid_mob_hp:' + m.id);
+    }
+    const regionIds = Object.keys(byReg);
+    for (let i = 0; i < regionIds.length; i++) {
+      const r = byReg[regionIds[i]];
+      if (r.normal < 1 || r.elite < 1 || r.boss < 1) {
+        issues.push('region_tier_gap:' + regionIds[i]);
+      }
+    }
+    return {
+      ok: issues.length === 0 && list.length === 500,
+      monsterCount: list.length,
+      regionCount: regionIds.length,
+      byRegion: byReg,
+      issues
+    };
+  }
+
+  function summarizeRegionLootProfile(regionId, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const rid = (typeof regionId === 'string' && Object.prototype.hasOwnProperty.call(DD_REGION_BY_ID, regionId)) ? regionId : null;
+    if (!rid) {
+      return {
+        ok: false,
+        regionId: null,
+        regionNameZh: '',
+        regionNameEn: '',
+        bossImplicits: [],
+        regionSets: [],
+        summaryZh: '🗺️ 未知大区掉落档案',
+        summaryEn: '🗺️ Unknown Region Loot Profile',
+        summaryText: isEn ? '🗺️ Unknown Region Loot Profile' : '🗺️ 未知大区掉落档案'
+      };
+    }
+    const r = DD_REGION_BY_ID[rid];
+    const rZh = r.zh_name || r.name || rid;
+    const rEn = r.en_name || r.name || rid;
+    const allImps = (global && Array.isArray(global.DD_BOSS_IMPLICITS)) ? global.DD_BOSS_IMPLICITS : (global && global.DD_IMPLICIT_BY_ID ? Object.keys(global.DD_IMPLICIT_BY_ID).map(k => global.DD_IMPLICIT_BY_ID[k]) : []);
+    const allSets = (global && Array.isArray(global.DD_SETS)) ? global.DD_SETS : [];
+    const bossImplicits = allImps.filter(x => x && x.region === rid).map(x => ({ id: x.id, nameZh: x.zh_name || x.zh || x.name || x.id, nameEn: x.en_name || x.en || x.name || x.id }));
+    const regionSets = allSets.filter(x => x && x.region === rid).map(x => ({ id: x.id, nameZh: x.zh_name || x.zh || x.name || x.id, nameEn: x.en_name || x.en || x.name || x.id }));
+    const summaryZh = `👑 ${rZh} 掉落档案：${bossImplicits.length} 种专属首领基底 · ${regionSets.length} 套区域套装`;
+    const summaryEn = `👑 ${rEn} Loot Profile: ${bossImplicits.length} Boss Implicits · ${regionSets.length} Region Sets`;
+    return {
+      ok: true,
+      regionId: rid,
+      regionNameZh: rZh,
+      regionNameEn: rEn,
+      bossImplicits,
+      regionSets,
+      summaryZh,
+      summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+
+  function getRegionBossDossier(regionId, opts) {
+    const isEn = !!(opts && opts.forceEn);
+    const rid = (typeof regionId === 'string' && Object.prototype.hasOwnProperty.call(DD_REGION_BY_ID, regionId)) ? regionId : '';
+    if (!rid) return { ok: false, regionId: '', bosses: [], bossImplicits: [], weakestResists: [], summaryText: '' };
+    const reg = DD_REGION_BY_ID[rid];
+    const pool = (global && global.DD_MONSTERS_BY_REGION && Array.isArray(global.DD_MONSTERS_BY_REGION[rid]))
+      ? global.DD_MONSTERS_BY_REGION[rid] : [];
+    const bosses = pool.filter(m => m && m.tier === 'boss').map(b => {
+      const res = (b.res && typeof b.res === 'object') ? b.res : {};
+      const entries = ['bleed', 'blight', 'burn', 'stun', 'move']
+        .filter(k => Object.prototype.hasOwnProperty.call(res, k) && Number.isFinite(Number(res[k])))
+        .map(k => ({ key: k, val: Math.round(Number(res[k])) }))
+        .sort((a, b2) => a.val - b2.val);
+      return {
+        id: b.id,
+        nameZh: b.zh_name || b.name || b.id,
+        nameEn: b.en_name || b.name || b.id,
+        baseHp: Number.isFinite(Number(b.hp)) ? Number(b.hp) : 0,
+        weakestResists: entries.slice(0, 2)
+      };
+    });
+    const allImps = (global && global.DD_IMPLICIT_BY_ID) ? Object.values(global.DD_IMPLICIT_BY_ID) : [];
+    const bossImplicits = allImps.filter(x => x && x.region === rid).map(x => ({
+      id: x.id,
+      slotGroup: x.slotGroup || x.slot || '',
+      nameZh: x.zh_name || x.zh || x.name || x.id,
+      descZh: x.desc || ''
+    }));
+    const mechZh = (reg.mechanic && (reg.mechanic.zh_name || reg.mechanic.name || reg.mechanic.desc)) || '';
+    const rZh = reg.zh_name || reg.name || rid;
+    const rEn = reg.en_name || reg.name || rid;
+    const bossNames = bosses.map(b => isEn ? b.nameEn : b.nameZh).join(' / ') || (isEn ? 'Regional Boss' : '区域首领');
+    const summaryText = isEn
+      ? `👑 ${rEn} Boss Dossier: ${bossNames} · ${bossImplicits.length} Exclusive Boss Implicits`
+      : `👑 ${rZh} 首领档案：${bossNames}${mechZh ? (' · 机制：' + mechZh) : ''} · ${bossImplicits.length} 种专属基底`;
+    return {
+      ok: true,
+      regionId: rid,
+      regionNameZh: rZh,
+      regionNameEn: rEn,
+      mechanic: reg.mechanic || null,
+      bosses,
+      bossImplicits,
+      weakestResists: bosses[0] ? bosses[0].weakestResists : [],
+      summaryText
+    };
+  }
+
+  const api = { DD_REGIONS, DD_REGION_BY_ID, DD_DIFFICULTIES, DD_TORCH_BRACKETS, DD_CURIO_OUTCOME_EFFECTS, scoutRegionBestiaryProfile, auditMonsterDatabaseIntegrity, summarizeRegionLootProfile , getRegionBossDossier };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) Object.assign(global, api);
 })(typeof window !== 'undefined' ? window : globalThis);

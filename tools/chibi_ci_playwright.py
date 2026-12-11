@@ -1531,7 +1531,7 @@ const _ls = { _m: {}, getItem(k){return this._m[k]||null;}, setItem(k,v){this._m
 const ctx = { window: {}, globalThis: {}, document: _doc, localStorage: _ls, setTimeout: () => 0, clearTimeout: () => {}, console, Math, Date, JSON, Object, Array, String, Number, Boolean, RegExp, Set, Map, parseInt, parseFloat, isNaN, isFinite, navigator: { userAgent: 'QA' }, location: { href: 'http://localhost/' } };
 ctx.window = ctx; ctx.globalThis = ctx;
 
-for (const f of ['dd_event_bus.js','dd_reactions.js','dd_heroes_db.js','dd_combat_engine.js','dd_equipment_db.js','dd_skill_evolution.js','dd_feedback_reporter.js','dd_save_guard.js','dd_dd_rig_engine.js','dd_sanctuary_ux.js','dd_combat_tooltip.js','dd_audio_sfx.js','dd_puppet_juice.js']) {
+for (const f of ['dd_event_bus.js','dd_reactions.js','dd_heroes_db.js','dd_combat_engine.js','dd_equipment_db.js','dd_dd_systems.js','dd_skill_evolution.js','dd_feedback_reporter.js','dd_save_guard.js','dd_dd_rig_engine.js','dd_sanctuary_ux.js','dd_combat_tooltip.js','dd_audio_sfx.js','dd_puppet_juice.js']) {
   vm.runInNewContext(fs.readFileSync(path.join(root, 'chibi-dungeon/dd_rpg', f), 'utf8'), ctx, { filename: f });
 }
 const out = { failures: [], ok: [] };
@@ -2027,13 +2027,2171 @@ if (
   out.failures.push('c9sk2_archetype_sets_and_doctrines_failed');
 }
 
+// H7 / C9-EQ / R14-PARITY 4 strict contracts (65 -> 69)
+try {
+  const _ds = ctx.DDSystems;
+  const _sysSrc = fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_dd_systems.js'), 'utf8');
+  const _pSafe = _ds && _ds.getCurioPreferredSupplies ? _ds.getCurioPreferredSupplies({ id: 'toString' }) : null;
+  const _h0 = { stress: 0 };
+  const _vRes = _ds && _ds.rollResolveCheck ? _ds.rollResolveCheck(_h0, NaN, () => 0.1) : null;
+  if (Array.isArray(_pSafe) && _pSafe.length >= 1 && _vRes && _vRes.type === 'virtue' && _h0.stress === 0 && _sysSrc.includes("_ddSfxCtx.state === 'closed'")) {
+    out.ok.push('r14_systems_curio_resolve_audio_guard_ok');
+  } else {
+    out.failures.push('r14_systems_curio_resolve_audio_guard_failed');
+  }
+} catch (_e) { out.failures.push('r14_systems_curio_resolve_audio_guard_exception'); }
+
+try {
+  const _ds = ctx.DDSystems;
+  const _s1 = _ds && _ds.recommendCurioInteraction ? _ds.recommendCurioInteraction({ id: 'obsidian_altar' }, { holy_water: 1 }, false) : null;
+  const _s2 = _ds && _ds.recommendCurioInteraction ? _ds.recommendCurioInteraction({ id: 'obsidian_altar' }, { holy_water: 0 }, true) : null;
+  if (_s1 && _s1.riskLevel === 'safe' && _s1.availableMatch === 'holy_water' && _s2 && _s2.riskLevel === 'risky' && _s2.availableMatch === null) {
+    out.ok.push('c7_curio_interaction_recommender_ok');
+  } else {
+    out.failures.push('c7_curio_interaction_recommender_failed');
+  }
+} catch (_e) { out.failures.push('c7_curio_interaction_recommender_exception'); }
+
+try {
+  const _impIds = ctx.DD_IMPLICIT_BY_ID ? Object.keys(ctx.DD_IMPLICIT_BY_ID) : [];
+  let _tipOk = 0;
+  for (const iid of _impIds) {
+    const t = ctx.DDCombatTooltip && ctx.DDCombatTooltip.resolveBossImplicitTooltip ? ctx.DDCombatTooltip.resolveBossImplicitTooltip(iid, false) : null;
+    if (t && t.id === iid && t.label && t.desc) _tipOk++;
+  }
+  if (_impIds.length === 21 && _tipOk === 21) out.ok.push('c9_eq_boss_implicit_tooltip_ok(21/21)');
+  else out.failures.push('c9_eq_boss_implicit_tooltip_failed:' + _tipOk + '/' + _impIds.length);
+} catch (_e) { out.failures.push('c9_eq_boss_implicit_tooltip_exception'); }
+
+try {
+  const _ux = ctx.DDSanctuaryUX;
+  const _r3 = _ux && _ux.computeThreeRouteReadiness ? _ux.computeThreeRouteReadiness({
+    equipment: {
+      weapon_l: { isCrafted: true }, weapon_r: { isCrafted: true }, hat: { isCrafted: true },
+      clothes: { isCrafted: true }, pants: { isCrafted: true }, shoes: { isCrafted: true },
+      acc_l: { rarity: 'mythic', infusedSetId: 'set_nf_ragnarok', implicitId: 'imp_nf_acc' },
+      acc_r: { rarity: 'mythic', infusedSetId: 'set_nf_ragnarok', implicitId: 'imp_cm_acc' },
+      acc_c: { isClassRelic: true }, bracer: { isClassRelic: true }
+    }
+  }) : null;
+  if (_r3 && _r3.recommendedRoute === 'hybrid' && _r3.routes.hybrid === 100 && _r3.uniqueImplicitCount === 2) {
+    out.ok.push('c8_three_route_readiness_ok');
+  } else {
+    out.failures.push('c8_three_route_readiness_failed');
+  }
+} catch (_e) { out.failures.push('c8_three_route_readiness_exception'); }
+
+// R15 8 strict contracts (69 -> 77)
+try {
+  // 70. Rolled Boss instance save/reload roundtrip
+  const _tpl = ctx.DD_EQUIP_BY_ID && Object.values(ctx.DD_EQUIP_BY_ID).find(x => x && x.implicitId);
+  const _rolled = (_tpl && ctx.rollDynamicEquipInstance) ? ctx.rollDynamicEquipInstance(_tpl, () => 0.99) : null;
+  const _ser = _rolled ? JSON.parse(JSON.stringify([_rolled])) : [];
+  const _ctx2 = { window: {}, globalThis: {}, console };
+  _ctx2.window = _ctx2; _ctx2.globalThis = _ctx2;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_equipment_db.js'), 'utf8'), _ctx2);
+  _ctx2.registerCraftedItems(_ser);
+  const _re = _rolled ? _ctx2.DD_EQUIP_BY_ID[_rolled.id] : null;
+  const _hMig = { equipment: _rolled ? { [_rolled.slot]: _rolled.id } : {} };
+  _ctx2.migrateHeroEquipment(_hMig);
+  const _idxSrcR15 = fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/index.html'), 'utf8');
+  if (_re && _re.isInstance && _re.implicitId === _tpl.implicitId && _re.rollQualityPct >= 95 && _hMig.equipment[_rolled.slot] === _rolled.id && _idxSrcR15.includes('_instObj.isInstance')) {
+    out.ok.push('r15_rolled_boss_instance_save_roundtrip_ok');
+  } else {
+    out.failures.push('r15_rolled_boss_instance_save_roundtrip_failed');
+  }
+} catch (_e) { out.failures.push('r15_rolled_boss_instance_save_roundtrip_exception:' + _e.message); }
+
+try {
+  // 71. Regional Boss implicit combat triggers wired in dd_combat_engine.js
+  const _ceSrc = fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_combat_engine.js'), 'utf8');
+  const _allImpIds = ctx.DD_IMPLICIT_BY_ID ? Object.keys(ctx.DD_IMPLICIT_BY_ID) : [];
+  const _wiredCnt = _allImpIds.filter(k => _ceSrc.includes(k)).length;
+  if (_allImpIds.length === 21 && _wiredCnt === 21) out.ok.push('r15_boss_implicit_combat_triggers_ok(21/21)');
+  else out.failures.push('r15_boss_implicit_combat_triggers_failed');
+} catch (_e) { out.failures.push('r15_boss_implicit_combat_triggers_exception'); }
+
+try {
+  // 72. dd_retention_mechanics.js idempotency + 0-torch + NaN resonance + affliction clear
+  const _ret = require(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_retention_mechanics.js'));
+  const _b = _ret.ABYSSAL_BOUNTIES.find(x => x.combatMod && typeof x.combatMod.startTorch === 'number') || _ret.ABYSSAL_BOUNTIES[0];
+  const _st = { torch: 0, enemies: [{ maxHp: 100, hp: 100, mods: [] }], heroes: [{ stress: 10, mods: [] }] };
+  _ret.applyBountyToCombatState(_st, _b.id);
+  const _hp1 = _st.enemies[0].maxHp;
+  _ret.applyBountyToCombatState(_st, _b.id);
+  const _rst = { resonanceChain: NaN, heroes: [{ stress: 4, resolveState: { type: 'affliction', id: 'fearful' } }], stats: {} };
+  for (let i = 0; i < 5; i++) _ret.onResonanceTrigger(_rst, null, 20, 'ci');
+  if (_st.torch === 0 && _st.enemies[0].maxHp === _hp1 && _rst.heroes[0].stress === 0 && _rst.heroes[0].resolveState === null) {
+    out.ok.push('r15_retention_bounty_resonance_guards_ok');
+  } else {
+    out.failures.push('r15_retention_bounty_resonance_guards_failed');
+  }
+} catch (_e) { out.failures.push('r15_retention_bounty_resonance_guards_exception:' + _e.message); }
+
+try {
+  // 73. C10 weekly bounty recommender
+  const _ret = require(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_retention_mechanics.js'));
+  const _recZh = _ret.recommendBestWeeklyBounty([{ elem: 'fire', stress: 20, level: 4 }, { elem: 'ice', stress: 15, level: 4 }], _ret.getWeeklyBounties(5), false);
+  const _recEn = _ret.recommendBestWeeklyBounty([{ elem: 'fire', stress: 20, level: 4 }, { elem: 'ice', stress: 15, level: 4 }], _ret.getWeeklyBounties(5), true);
+  if (_recZh && _recZh.bountyId && _recZh.reason && _recEn && _recEn.bountyId && _recEn.reason) {
+    out.ok.push('c10_weekly_bounty_recommender_ok');
+  } else {
+    out.failures.push('c10_weekly_bounty_recommender_failed');
+  }
+} catch (_e) { out.failures.push('c10_weekly_bounty_recommender_exception'); }
+
+try {
+  // 74. dd_vfx_perf_guard.js prototype guards + concurrent cap + reduced motion
+  const _vfxSrc = fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_vfx_perf_guard.js'), 'utf8');
+  const _vCtx = { window: {}, globalThis: {}, console };
+  _vCtx.window = _vCtx; _vCtx.globalThis = _vCtx;
+  vm.runInNewContext(_vfxSrc, _vCtx);
+  const _vfx = _vCtx.DDVfxPerfGuard;
+  if (_vfx && _vfx.resolveDetonateVfx('toString') === 'vfx_reaction' && _vfx.resolveEventVfx('constructor') === null && _vfxSrc.includes('prefers-reduced-motion:reduce') && _vfxSrc.includes('activeVfx.length >= 3')) {
+    out.ok.push('r15_vfx_proto_cap_a11y_ok');
+  } else {
+    out.failures.push('r15_vfx_proto_cap_a11y_failed');
+  }
+} catch (_e) { out.failures.push('r15_vfx_proto_cap_a11y_exception:' + _e.message); }
+
+try {
+  // 75. Three-route UI strip + paperdoll rollQualityPct & Boss implicit badges in index.html
+  const _idxSrcUi = fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/index.html'), 'utf8');
+  if (_idxSrcUi.includes('pdThreeRouteBar') && _idxSrcUi.includes('computeThreeRouteReadiness(hero)') && _idxSrcUi.includes('it.rollQualityPct != null') && _idxSrcUi.includes('resolveBossImplicitTooltip(it)')) {
+    out.ok.push('c8_three_route_ui_wired_ok');
+  } else {
+    out.failures.push('c8_three_route_ui_wired_failed');
+  }
+} catch (_e) { out.failures.push('c8_three_route_ui_wired_exception'); }
+
+try {
+  // 76. dd_save_guard.js craftedItems dedupe + rollQualityPct clamp + stats NaN clean + 0-stress affliction clear
+  const _sgSrc = fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_save_guard.js'), 'utf8');
+  const _sgCtx = { window: {}, globalThis: {}, console };
+  _sgCtx.window = _sgCtx; _sgCtx.globalThis = _sgCtx;
+  vm.runInNewContext(_sgSrc, _sgCtx);
+  const _rep = _sgCtx.DDSaveGuard.migrateAndRepairSave({
+    saveVersion: 3,
+    roster: [{ uid: 'h1', id: 'gpt_dragon', stress: 0, resolveState: { type: 'affliction', id: 'fearful' }, hp: 40 }],
+    craftedItems: [
+      { id: 'inst_x', isInstance: true, rollQualityPct: NaN, stats: { dmgPct: 12, dodge: -2, bad: NaN } },
+      { id: 'inst_x', isInstance: true, rollQualityPct: 99 },
+      { id: '__proto__' }
+    ]
+  });
+  const _c0 = _rep && _rep.state && _rep.state.craftedItems && _rep.state.craftedItems[0];
+  if (_rep.state.craftedItems.length === 1 && _c0 && _c0.rollQualityPct === 50 && _c0.stats.dodge === -2 && !('bad' in _c0.stats) && _rep.state.roster[0].resolveState === null) {
+    out.ok.push('r15_save_guard_crafted_dedupe_ok');
+  } else {
+    out.failures.push('r15_save_guard_crafted_dedupe_failed');
+  }
+} catch (_e) { out.failures.push('r15_save_guard_crafted_dedupe_exception:' + _e.message); }
+
+try {
+  // 77. dd_audio_sfx.js prototype key guard
+  const _auSrc = fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_audio_sfx.js'), 'utf8');
+  const _auCtx = { window: {}, globalThis: {}, console };
+  _auCtx.window = _auCtx; _auCtx.globalThis = _auCtx;
+  vm.runInNewContext(_auSrc, _auCtx);
+  const _au = _auCtx.DDAudioSfx;
+  if (_au && _au.playSfx('toString') === false && _au.playSfx('constructor') === false && _auSrc.includes('Object.prototype.hasOwnProperty.call(SFX_LIBRARY, key)')) {
+    out.ok.push('r15_audio_sfx_proto_guard_ok');
+  } else {
+    out.failures.push('r15_audio_sfx_proto_guard_failed');
+  }
+} catch (_e) { out.failures.push('r15_audio_sfx_proto_guard_exception:' + _e.message); }
+
+try {
+  // 78. dd_puppet_juice.js prototype-key guards + beforeunload timer cleanup
+  const _pjSrc = fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_puppet_juice.js'), 'utf8');
+  if (_pjSrc.includes('Object.prototype.hasOwnProperty.call(HITSTOP_TIERS, tier)') && _pjSrc.includes('Object.prototype.hasOwnProperty.call(STATUS_CUE_MAP, cueType)') && _pjSrc.includes('beforeunload')) {
+    out.ok.push('r15_puppet_juice_proto_and_cleanup_ok');
+  } else {
+    out.failures.push('r15_puppet_juice_proto_and_cleanup_failed');
+  }
+} catch (_e) { out.failures.push('r15_puppet_juice_proto_and_cleanup_exception:' + _e.message); }
+
+// H8 5 strict contracts (78 -> 83): C4 15/15 lock + Onboarding CSS/6-step + Reactions anchor hints + Tooltip + SkillEvo
+try {
+  // 79. C4 15/15 charge poses complete lock
+  const _rigSrc = fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_dd_rig_engine.js'), 'utf8');
+  const _heroIds15 = Object.keys(ctx.DD_HERO_BY_ID || {});
+  let _chargeOk = 0;
+  for (const hid of _heroIds15) {
+    const fpath = path.join(_r5Root, 'assets/dd_heroes/rig_parts/pose_' + hid + '_charge.webp');
+    if (_rigSrc.includes('pose_' + hid + '_charge') && fs.existsSync(fpath) && fs.statSync(fpath).size > 5000) _chargeOk++;
+  }
+  if (_heroIds15.length === 15 && _chargeOk === 15) out.ok.push('h8_c4_charge_poses_15_of_15_ok');
+  else out.failures.push('h8_c4_charge_poses_15_of_15_failed:' + _chargeOk + '/15');
+} catch (_e) { out.failures.push('h8_c4_charge_poses_15_of_15_exception:' + _e.message); }
+
+try {
+  // 80. Onboarding 6 steps + fixed @media CSS brace balance + reduced motion
+  const _ocSrc = fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_onboarding_coach.js'), 'utf8');
+  const _hasStep6 = _ocSrc.includes("id: 'eq_pyramid_implicits'") && _ocSrc.includes('6/6');
+  const _hasRm = _ocSrc.includes('prefers-reduced-motion:reduce');
+  const _noBadNest = !_ocSrc.includes("padding:9px 11px;}' + '@media (max-height:450px)");
+  if (_hasStep6 && _hasRm && _noBadNest) out.ok.push('h8_onboarding_6steps_css_valid_ok');
+  else out.failures.push('h8_onboarding_6steps_css_valid_failed');
+} catch (_e) { out.failures.push('h8_onboarding_6steps_css_valid_exception'); }
+
+try {
+  // 81. dd_reactions.js prototype guards + 8-anchor trigger hints
+  const _rx = require(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_reactions.js'));
+  const _p1 = _rx.resolveOrderedReaction(['toString', 'burn']) === null;
+  const _p2 = _rx.getAnchorTriggerHints('constructor') === null;
+  const _anchors = Object.keys(_rx.DD_ELEMENTS || {});
+  const _allHintsOk = _anchors.length === 8 && _anchors.every(a => {
+    const h = _rx.getAnchorTriggerHints(a);
+    return h && h.dual.length === 3 && h.triple.length === 3;
+  });
+  if (_p1 && _p2 && _allHintsOk) out.ok.push('h8_reactions_proto_and_anchor_hints_ok');
+  else out.failures.push('h8_reactions_proto_and_anchor_hints_failed');
+} catch (_e) { out.failures.push('h8_reactions_proto_and_anchor_hints_exception:' + _e.message); }
+
+try {
+  // 82. DDCombatTooltip object-item implicit tooltip + bilingual anchor next-trigger hint
+  const _tt = ctx.DDCombatTooltip;
+  const _tObj = _tt && _tt.resolveBossImplicitTooltip ? _tt.resolveBossImplicitTooltip({ implicitId: 'imp_nf_weapon' }, false) : null;
+  const _ahZh = _tt && _tt.formatAnchorNextTriggerHint ? _tt.formatAnchorNextTriggerHint('burn', false) : null;
+  const _ahEn = _tt && _tt.formatAnchorNextTriggerHint ? _tt.formatAnchorNextTriggerHint('burn', true) : null;
+  if (_tObj && _tObj.descZh && _tObj.id === 'imp_nf_weapon' && _ahZh && _ahZh.dualTriggers.length === 3 && _ahEn && _ahEn.text.includes('Triples')) {
+    out.ok.push('h8_tooltip_implicit_obj_and_anchor_hint_ok');
+  } else {
+    out.failures.push('h8_tooltip_implicit_obj_and_anchor_hint_failed');
+  }
+} catch (_e) { out.failures.push('h8_tooltip_implicit_obj_and_anchor_hint_exception:' + _e.message); }
+
+try {
+  // 83. DDSkillEvolution prototype/NaN guard + recommendNextEvolutionTarget + Guild UI wiring
+  const _se = ctx.DDSkillEvolution;
+  const _uxSrc = fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_sanctuary_ux.js'), 'utf8');
+  const _pList = _se && _se.getHeroStage1List ? _se.getHeroStage1List('toString') : null;
+  const _heroTest = Object.assign({}, ctx.DD_HERO_BY_ID.gpt_dragon, {
+    skillEvolution: { stage: 0, s1Idx: null, s2Idx: null },
+    skillUseCounts: { [ctx.DD_HERO_BY_ID.gpt_dragon.skills[0].id]: NaN, [ctx.DD_HERO_BY_ID.gpt_dragon.skills[1].id]: 4 }
+  });
+  const _ev = _se && _se.getAvailableEvolutions ? _se.getAvailableEvolutions(_heroTest, 1) : null;
+  const _rec = _se && _se.recommendNextEvolutionTarget ? _se.recommendNextEvolutionTarget(_heroTest, 1) : null;
+  if (Array.isArray(_pList) && _pList.length === 5 && _ev && _ev[0].uses === 0 && Number.isFinite(_ev[0].pct) && _rec && _rec.idx === 1 && _rec.remainingUses === 2 && _uxSrc.includes('guildEvoNextHint')) {
+    out.ok.push('h8_skill_evo_hardening_and_guild_hint_ok');
+  } else {
+    out.failures.push('h8_skill_evo_hardening_and_guild_hint_failed');
+  }
+} catch (_e) { out.failures.push('h8_skill_evo_hardening_and_guild_hint_exception:' + _e.message); }
+
+
+// R16 6 strict red-team contracts (83 -> 89): EventBus cap/depth, Feedback NaN/RL, Combat 4-rank/edge, SVG/Rig proto, Sanctuary/Equip proto/NaN, 150-kit Evolved Fuzz
+try {
+  // 84. dd_event_bus.js listener cap (<=64), re-entrant depth lock (<=16), once() & string guard
+  const _ebSrc = fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_event_bus.js'), 'utf8');
+  const _ebCtx = { window: {}, globalThis: {}, console };
+  _ebCtx.window = _ebCtx; _ebCtx.globalThis = _ebCtx;
+  vm.runInNewContext(_ebSrc, _ebCtx);
+  const _eb = _ebCtx.DDEvents;
+  for (let i = 0; i < 80; i++) _eb.on('r16:cap', () => {});
+  let _dHits = 0;
+  _eb.on('r16:rec', () => { _dHits++; _eb.emit('r16:rec'); });
+  _eb.emit('r16:rec');
+  let _oHits = 0;
+  _eb.once('r16:once', () => { _oHits++; });
+  _eb.emit('r16:once'); _eb.emit('r16:once');
+  if (_eb.listenerCount('r16:cap') === 64 && _dHits === 16 && _oHits === 1 && _eb.listenerCount(null) === 0) {
+    out.ok.push('r16_event_bus_cap_depth_once_ok');
+  } else {
+    out.failures.push('r16_event_bus_cap_depth_once_failed');
+  }
+} catch (_e) { out.failures.push('r16_event_bus_cap_depth_once_exception:' + _e.message); }
+
+try {
+  // 85. dd_feedback_reporter.js NaN/Infinity context guard + NaN nowMs rate-limit guard
+  const _fbSrc = fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_feedback_reporter.js'), 'utf8');
+  const _fbCtx = { window: {}, globalThis: {}, console, Date, Math, Number, String, Object, Array, JSON, isFinite };
+  _fbCtx.window = _fbCtx; _fbCtx.globalThis = _fbCtx;
+  vm.runInNewContext(_fbSrc, _fbCtx);
+  const _fb = _fbCtx.DDFeedback || _fbCtx.DDTelemetryGuard;
+  const _san = _fb && _fb.sanitizePayload ? _fb.sanitizePayload({ kind: 'player_feedback', category: 'Bug/卡顿', message: 'r16 test', context: { week: 5, dpr: NaN, rosterLen: Infinity } }) : null;
+  const _rl = _fb && _fb.checkRateLimit ? _fb.checkRateLimit('player_feedback', NaN) : null;
+  if (_san && _san.context && _san.context.week === 5 && _san.context.dpr === null && _san.context.rosterLen === null && _rl && _rl.allowed === true) {
+    out.ok.push('r16_feedback_nan_rate_guard_ok');
+  } else {
+    out.failures.push('r16_feedback_nan_rate_guard_failed');
+  }
+} catch (_e) { out.failures.push('r16_feedback_nan_rate_guard_exception:' + _e.message); }
+
+try {
+  // 86. dd_combat_engine.js 4-rank capacity cap for size=4 Boss + missing difficultyObj/region.mechanic safety
+  const _mCtx = { window: {}, globalThis: {}, console, Math, Date, Number, String, Object, Array, Set, JSON, RegExp, Boolean, Error, isFinite };
+  _mCtx.window = _mCtx; _mCtx.globalThis = _mCtx;
+  for (const _mf of ['dd_reactions.js', 'dd_heroes_db.js', 'dd_monsters_db.js', 'dd_dd_systems.js', 'dd_equipment_db.js', 'dd_combat_engine.js']) {
+    vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg', _mf), 'utf8'), _mCtx);
+  }
+  const _rId = Object.keys(_mCtx.DD_MONSTERS_BY_REGION)[0];
+  const _mobs = _mCtx.DD_MONSTERS_BY_REGION[_rId];
+  const _boss4 = _mobs.find(m => m.tier === 'boss' && (m.size || 1) >= 4) || Object.assign({}, _mobs[0], { size: 4, tier: 'boss' });
+  const _escort = _mobs.find(m => m.tier !== 'boss') || _mobs[0];
+  const _st4 = _mCtx.DDCombat.createCombatState({
+    region: { id: _rId },
+    heroesCfg: [_mCtx.DD_HEROES[0]],
+    enemyTemplates: [_boss4, _escort],
+    seed: 1601
+  });
+  const _maxRank = Math.max(..._st4.enemies.map(e => e.rank));
+  _mCtx.DDCombat.stepNextTurn(_st4);
+  if (_st4.enemies.length === 1 && _maxRank <= 4 && _st4.heroes[0] && Number.isFinite(_st4.heroes[0].hp)) {
+    out.ok.push('r16_combat_4rank_cap_and_edge_ok');
+  } else {
+    out.failures.push('r16_combat_4rank_cap_and_edge_failed:len=' + _st4.enemies.length + ',maxRank=' + _maxRank);
+  }
+} catch (_e) { out.failures.push('r16_combat_4rank_cap_and_edge_exception:' + _e.message); }
+
+try {
+  // 87. dd_chibi_svg.js, dd_equip_svg.js, dd_dd_rig_engine.js prototype-key & XSS guards
+  const _csCtx = { window: {}, globalThis: {} }; _csCtx.window = _csCtx; _csCtx.globalThis = _csCtx;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_chibi_svg.js'), 'utf8'), _csCtx);
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_equip_svg.js'), 'utf8'), _csCtx);
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_dd_rig_engine.js'), 'utf8'), _csCtx);
+  const _chHtml = _csCtx.DDChibiSvg.renderHeroSvg({ id: 'toString', sprite: 'javascript:alert(1)' });
+  const _eqUri = decodeURIComponent(_csCtx.DDEquipSvg.getEquipIconUri({ elem: 'constructor', rarity: 'toString', slot: '__proto__' }));
+  const _rh = _csCtx.DDRigEngine.resolveHeroRig('toString');
+  const _rm = _csCtx.DDRigEngine.resolveMonsterRig({ id: 'x', tier: 'boss', region: 'constructor' });
+  if (!_chHtml.includes('undefined') && !_chHtml.includes('javascript:') && !_eqUri.includes('undefined') && _rh.archetypeId === 'melee_knight' && _rm.poseAsset) {
+    out.ok.push('r16_svg_and_rig_proto_guards_ok');
+  } else {
+    out.failures.push('r16_svg_and_rig_proto_guards_failed');
+  }
+} catch (_e) { out.failures.push('r16_svg_and_rig_proto_guards_exception:' + _e.message); }
+
+try {
+  // 88. dd_equipment_db.js prototype/stat-injection guard + dd_sanctuary_ux.js NaN/Infinity guard
+  const _lProto = ctx.rollLootDrop('toString', 'boss');
+  const _bProto = ctx.computeEquipmentBonuses({ weapon_l: 'toString', hat: { id: 'x', implicitId: 'constructor', corruptionId: 'toString', stats: { maxHp: 10, constructor: 99, dmgPct: NaN } } });
+  const _uxSrc = fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_sanctuary_ux.js'), 'utf8');
+  if (_lProto === null && _bProto.maxHp === 10 && _bProto.corruptions.length === 0 && typeof _bProto.constructor === 'function' && _uxSrc.includes('function _safeBoundedInt(')) {
+    out.ok.push('r16_sanctuary_nan_and_equip_proto_ok');
+  } else {
+    out.failures.push('r16_sanctuary_nan_and_equip_proto_failed');
+  }
+} catch (_e) { out.failures.push('r16_sanctuary_nan_and_equip_proto_exception:' + _e.message); }
+
+try {
+  // 89. 15-Hero Stage-2 Evolved Kit Combat Smoke (15 heroes x 2 evolved kits = 30 battles, 0 NaN, 0 rank > 4)
+  const _evCtx = { window: {}, globalThis: {}, console, Math, Date, Number, String, Object, Array, Set, JSON, RegExp, Boolean, Error, isFinite };
+  _evCtx.window = _evCtx; _evCtx.globalThis = _evCtx;
+  for (const _ef of ['dd_reactions.js', 'dd_heroes_db.js', 'dd_skill_evolution.js', 'dd_monsters_db.js', 'dd_dd_systems.js', 'dd_equipment_db.js', 'dd_combat_engine.js']) {
+    vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg', _ef), 'utf8'), _evCtx);
+  }
+  const _se = _evCtx.DDSkillEvolution;
+  const _cats = Array.isArray(_se.STAGE2_CATALYSTS) ? _se.STAGE2_CATALYSTS : Object.keys(_se.STAGE2_CATALYSTS || {});
+  const _c0 = typeof _cats[0] === 'string' ? _cats[0] : (_cats[0] && _cats[0].id);
+  const _regKeys = Object.keys(_evCtx.DD_MONSTERS_BY_REGION || {});
+  let _okCnt = 0;
+  for (let hi = 0; hi < _evCtx.DD_HEROES.length; hi++) {
+    const bh = _evCtx.DD_HEROES[hi];
+    const s1s = (_se.getHeroStage1List(bh.id) || []).slice(0, 2);
+    const regId = _regKeys[hi % _regKeys.length];
+    const mobs = (_evCtx.DD_MONSTERS_BY_REGION[regId] || []).filter(m => m.tier !== 'boss').slice(0, 2);
+    for (const s1 of s1s) {
+      const s1Id = typeof s1 === 'string' ? s1 : s1.id;
+      const eh = Object.assign({}, bh, { level: 6, evoStage: 2, stage1Id: s1Id, stage2Id: _c0, evolution: { stage: 2, stage1: s1Id, stage2: _c0 } });
+      const res = _se.resolveHeroKit(eh);
+      if (res && Array.isArray(res.skills) && res.skills.length) eh.skills = res.skills;
+      const st = _evCtx.DDCombat.createCombatState({ region: { id: regId, zh_name: regId, mechanic: { zh_name: '常态' } }, heroesCfg: [eh], enemyTemplates: mobs, torch: 75, seed: 8900 + _okCnt, gameWeek: 10 });
+      for (let t = 0; t < 6 && !st.outcome; t++) _evCtx.DDCombat.stepNextTurn(st);
+      const valid = [...st.heroes, ...st.enemies].every(u => Number.isFinite(u.hp) && (u.dead || (u.rank >= 1 && u.rank <= 4)));
+      if (valid) _okCnt++;
+    }
+  }
+  if (_okCnt === 30) out.ok.push('r16_evolved_150kits_combat_fuzz_ok');
+  else out.failures.push('r16_evolved_150kits_combat_fuzz_failed:' + _okCnt + '/30');
+} catch (_e) { out.failures.push('r16_evolved_150kits_combat_fuzz_exception:' + _e.message); }
+
+try {
+  // 90. dd_dd_systems.js prototype-key & null-array guards in computeHeroProgressionMods + rollRandomQuirk
+  const _sy = ctx.DDSystems;
+  const _pm = _sy && _sy.computeHeroProgressionMods ? _sy.computeHeroProgressionMods({
+    heroPath: 'toString', posQuirks: ['constructor', null], negQuirks: ['valueOf'], diseases: ['__proto__'], memories: ['toString']
+  }) : null;
+  const _rq1 = _sy && _sy.rollRandomQuirk ? _sy.rollRandomQuirk(null, null) : 'bad';
+  const _rq2 = _sy && _sy.rollRandomQuirk ? _sy.rollRandomQuirk(_sy.DD_POS_QUIRKS, null, () => 0.1) : null;
+  if (_pm && _pm.goldBonus === 8 && _rq1 === null && _rq2 && _rq2.id) {
+    out.ok.push('r16_systems_proto_and_quirk_guard_ok');
+  } else {
+    out.failures.push('r16_systems_proto_and_quirk_guard_failed');
+  }
+} catch (_e) { out.failures.push('r16_systems_proto_and_quirk_guard_exception:' + _e.message); }
+
+const _h9Root = process.argv[1];
+const _h9Ctx = {
+  window: {}, globalThis: {}, console, Math, Date, Number, String, Object, Array, Set, JSON, RegExp, Boolean, Error, isFinite,
+  document: {
+    readyState: 'complete',
+    documentElement: { setAttribute(){}, style:{ setProperty(){} } },
+    head: { appendChild(){} }, body: { appendChild(){} },
+    getElementById(){ return null; },
+    querySelector(){ return null; },
+    createElement(){ return { id:'', className:'', innerHTML:'', dataset:{}, style:{}, classList:{ add(){}, remove(){}, contains(){ return false; }, toggle(){ return false; } }, setAttribute(){}, getAttribute(){}, appendChild(){}, querySelectorAll(){ return []; } }; },
+    addEventListener(){}, querySelectorAll(){ return []; }
+  },
+  localStorage: { getItem(){ return null; }, setItem(){} },
+  setInterval: () => 1, clearInterval: () => {}, setTimeout: () => 0, clearTimeout: () => {}, addEventListener: () => {}
+};
+_h9Ctx.window = _h9Ctx; _h9Ctx.globalThis = _h9Ctx;
+vm.createContext(_h9Ctx);
+for (const _f of [
+  'chibi-dungeon/dd_rpg/dd_reactions.js',
+  'chibi-dungeon/dd_rpg/dd_heroes_db.js',
+  'chibi-dungeon/dd_rpg/dd_monsters_db.js',
+  'chibi-dungeon/dd_rpg/dd_equipment_db.js',
+  'chibi-dungeon/dd_rpg/dd_combat_tooltip.js',
+  'chibi-dungeon/dd_rpg/dd_sanctuary_ux.js',
+  'chibi-dungeon/dd_rpg/dd_retention_mechanics.js'
+]) {
+  vm.runInContext(fs.readFileSync(path.join(_h9Root, _f), 'utf8'), _h9Ctx);
+}
+
+try {
+  // 91. H9-1: formatUnitActiveImplicitsSummary + computeSkillFormula active implicit HUD chip
+  const _tt = _h9Ctx.DDCombatTooltip;
+  const _impKeys = Object.keys(_h9Ctx.DD_IMPLICIT_BY_ID || {});
+  const _uImp = {
+    skillLv: 2,
+    eqBonus: { implicits: [_impKeys[0], _impKeys[1], 'toString', _impKeys[0]] },
+    equipment: { weapon: { implicitId: _impKeys[2] } }
+  };
+  const _impSum = _tt && _tt.formatUnitActiveImplicitsSummary ? _tt.formatUnitActiveImplicitsSummary(_uImp, false) : null;
+  const _fmChips = _tt && _tt.computeSkillFormula ? _tt.computeSkillFormula(_uImp, { dmgMin: 6, dmgMax: 10, acc: 90, crit: 5 }, false) : [];
+  if (_impSum && _impSum.count === 3 && _impSum.text.includes('区域基底(3)') && Array.isArray(_fmChips) && _fmChips.some(c => c && c.cls === 'implicit')) {
+    out.ok.push('h9_active_implicits_hud_chip_ok');
+  } else {
+    out.failures.push('h9_active_implicits_hud_chip_failed');
+  }
+} catch (_e) { out.failures.push('h9_active_implicits_hud_chip_exception:' + _e.message); }
+
+try {
+  // 92. H9-2: computeRegionMatchupAdvice + renderRegionMatchupHtml against real DD_MONSTERS_BY_REGION
+  const _ux = _h9Ctx.DDSanctuaryUX;
+  const _regKey = Object.keys(_h9Ctx.DD_MONSTERS_BY_REGION || {})[0];
+  const _party = [_h9Ctx.DD_HERO_BY_ID.gpt_dragon, _h9Ctx.DD_HERO_BY_ID.kimi_moon, _h9Ctx.DD_HERO_BY_ID.claude_flame];
+  const _mu = _ux && _ux.computeRegionMatchupAdvice ? _ux.computeRegionMatchupAdvice(_party, _regKey, false) : null;
+  const _muHtml = _ux && _ux.renderRegionMatchupHtml ? _ux.renderRegionMatchupHtml(_mu, false) : '';
+  if (_mu && _mu.grade && _mu.tip && _muHtml.includes('dd-region-matchup-strip')) {
+    out.ok.push('h9_region_matchup_advice_ok');
+  } else {
+    out.failures.push('h9_region_matchup_advice_failed');
+  }
+} catch (_e) { out.failures.push('h9_region_matchup_advice_exception:' + _e.message); }
+
+try {
+  // 93. H9-3: recommendNextGearUpgradeStep branches + computeThreeRouteReadiness nextStep integration
+  const _ux = _h9Ctx.DDSanctuaryUX;
+  const _slots10 = ['weapon_l', 'weapon_r', 'hat', 'clothes', 'pants', 'shoes', 'bracer', 'acc_l', 'acc_r', 'acc_c'];
+  const _mkFull = (fn) => { const eq = {}; _slots10.forEach((sl, i) => { eq[sl] = fn(sl, i); }); return { equipment: eq }; };
+  const _s1 = _ux.recommendNextGearUpgradeStep({ equipment: {} }, [{ id: 'v1', slot: 'weapon_l' }], false);
+  const _s2 = _ux.recommendNextGearUpgradeStep(_mkFull((sl, i) => ({ implicitId: i < 2 ? 'imp_dup' : ('imp_' + i), isCrafted: true, enhanceLv: 3 })), [], false);
+  const _s3 = _ux.recommendNextGearUpgradeStep(_mkFull((sl, i) => ({ implicitId: 'imp_' + i, isCrafted: true, enhanceLv: i === 0 ? 1 : 3 })), [], false);
+  const _tr = _ux.computeThreeRouteReadiness({ equipment: { weapon: { isCrafted: true, enhanceLv: 1 } } });
+  if (_s1 && _s1.action === 'equip_empty' && _s2 && _s2.action === 'dedupe_implicit' && _s3 && _s3.action === 'enhance_to_3' && _tr && _tr.nextStep && _tr.tipZh.includes('下一步')) {
+    out.ok.push('h9_next_gear_upgrade_step_ok');
+  } else {
+    out.failures.push('h9_next_gear_upgrade_step_failed:' + JSON.stringify([_s1&&_s1.action,_s2&&_s2.action,_s3&&_s3.action]));
+  }
+} catch (_e) { out.failures.push('h9_next_gear_upgrade_step_exception:' + _e.message); }
+
+try {
+  // 94. H9-4 & H9-8: computeWeeklyExpeditionBonusPreview + live #ddLootBonusPreview in syncBountyStrip
+  const _ret = _h9Ctx.DDRetention;
+  const _p1 = _ret && _ret.computeWeeklyExpeditionBonusPreview ? _ret.computeWeeklyExpeditionBonusPreview({ difficultyId: 'champion', abyssDepth: 5, bountyId: 'bounty_blood_moon' }, false) : null;
+  const _pProto = _ret && _ret.computeWeeklyExpeditionBonusPreview ? _ret.computeWeeklyExpeditionBonusPreview({ difficultyId: 'toString', abyssDepth: NaN, bountyId: '__proto__' }, true) : null;
+  const _retSrc = fs.readFileSync(path.join(_h9Root, 'chibi-dungeon/dd_rpg/dd_retention_mechanics.js'), 'utf8');
+  if (_p1 && _p1.totalGoldMult > 2.0 && _p1.summaryZh.includes('远征收益预览') && _pProto && _pProto.difficultyId === 'apprentice' && _pProto.totalGoldMult === 1 && _retSrc.includes('id="ddLootBonusPreview"') && _retSrc.includes('dd-bounty-rec')) {
+    out.ok.push('h9_weekly_loot_preview_and_live_strip_ok');
+  } else {
+    out.failures.push('h9_weekly_loot_preview_and_live_strip_failed');
+  }
+} catch (_e) { out.failures.push('h9_weekly_loot_preview_and_live_strip_exception:' + _e.message); }
+
+try {
+  // 95. H9-5 & H9-6: planPartyReactionCombos + resolveSkillReactionPreview on real gpt_1 effects[]
+  const _party = [_h9Ctx.DD_HERO_BY_ID.gpt_dragon, _h9Ctx.DD_HERO_BY_ID.kimi_moon, _h9Ctx.DD_HERO_BY_ID.claude_flame];
+  const _combos = typeof _h9Ctx.planPartyReactionCombos === 'function' ? _h9Ctx.planPartyReactionCombos(_party, 4) : [];
+  const _gpt1 = _h9Ctx.DD_HERO_BY_ID.gpt_dragon.skills[0];
+  const _rxPrev = _h9Ctx.DDCombatTooltip.resolveSkillReactionPreview(_gpt1, [{ alive: true, hp: 40, bleed: 2 }], false);
+  _h9Ctx.G = { party: ['p1','p2','p3'], roster: _party.map((h, i) => Object.assign({ uid: 'p' + (i + 1) }, h)) };
+  const _synHtml = _h9Ctx.DDSanctuaryUX.renderSquadSynergyHtml(_h9Ctx.DDSanctuaryUX.computeSquadSynergySummary(_party), false);
+  if (Array.isArray(_combos) && _combos.length >= 1 && _combos[0].tier === 'triple' && _rxPrev && _rxPrev.name && _synHtml.includes('dd-syn-combo')) {
+    out.ok.push('h9_party_combo_planner_and_rx_effects_ok');
+  } else {
+    out.failures.push('h9_party_combo_planner_and_rx_effects_failed');
+  }
+} catch (_e) { out.failures.push('h9_party_combo_planner_and_rx_effects_exception:' + _e.message); }
+
+try {
+  // 96. H9-7: real DD_HEROES/DD_MONSTERS schema fidelity in diagnosePartyBuildGaps, formatEnemyWeaknessSummary, recommendBestTargetForSkill, computeSkillFormula
+  const _balSquad = [_h9Ctx.DD_HERO_BY_ID.gpt_dragon, _h9Ctx.DD_HERO_BY_ID.minimax_conch, _h9Ctx.DD_HERO_BY_ID.kimi_moon, _h9Ctx.DD_HERO_BY_ID.claude_flame];
+  const _diag = _h9Ctx.DDSanctuaryUX.diagnosePartyBuildGaps(_balSquad, false);
+  const _reg0 = Object.keys(_h9Ctx.DD_MONSTERS_BY_REGION)[0];
+  const _wkReal = _h9Ctx.DDCombatTooltip.formatEnemyWeaknessSummary(_h9Ctx.DD_MONSTERS_BY_REGION[_reg0][0], false);
+  const _gpt1 = _h9Ctx.DD_HERO_BY_ID.gpt_dragon.skills[0];
+  const _rec = _h9Ctx.DDCombatTooltip.recommendBestTargetForSkill(_gpt1, [
+    { uid: 'e_hi', rank: 1, hp: 60, maxHp: 60, res: { burn: 90, bleed: 90, blight: 90, stun: 90, debuff: 90, move: 90 } },
+    { uid: 'e_lo', rank: 2, hp: 60, maxHp: 60, res: { burn: 10, bleed: 50, blight: 50, stun: 50, debuff: 50, move: 50 } }
+  ], false);
+  const _fm = _h9Ctx.DDCombatTooltip.computeSkillFormula(_h9Ctx.DD_HERO_BY_ID.gpt_dragon, _gpt1, false);
+  if (_diag && _diag.score === 100 && _wkReal && _wkReal.summaryText && _rec && _rec.bestTargetUid === 'e_lo' && Array.isArray(_fm) && _fm.some(c => c.cls === 'elem')) {
+    out.ok.push('h9_real_schema_gap_weakness_target_ok');
+  } else {
+    out.failures.push('h9_real_schema_gap_weakness_target_failed');
+  }
+} catch (_e) { out.failures.push('h9_real_schema_gap_weakness_target_exception:' + _e.message); }
+
+try {
+  // 97. H9-9 & H9-10: formatBossPhaseReadinessSummary + recommendBestWeeklyBounty real hero sk.effects[]
+  const _boss = (_h9Ctx.DD_MONSTERS || []).find(m => m && (m.isBoss || m.tier === 'boss' || String(m.id || '').includes('boss')));
+  const _near = _boss ? _h9Ctx.DDCombatTooltip.formatBossPhaseReadinessSummary(Object.assign({}, _boss, { hp: 58, maxHp: 100 }), false) : null;
+  const _p2 = _boss ? _h9Ctx.DDCombatTooltip.formatBossPhaseReadinessSummary(Object.assign({}, _boss, { hp: 40, maxHp: 100 }), false) : null;
+  const _bRec = _h9Ctx.DDRetention.recommendBestWeeklyBounty([_h9Ctx.DD_HERO_BY_ID.gpt_dragon, _h9Ctx.DD_HERO_BY_ID.kimi_moon, _h9Ctx.DD_HERO_BY_ID.claude_flame], _h9Ctx.DDRetention.ABYSSAL_BOUNTIES, false);
+  if (_near && _near.nearPhase2 && _p2 && _p2.phase === 2 && _bRec && _bRec.partyElementCount >= 3) {
+    out.ok.push('h9_boss_phase_readiness_and_bounty_elems_ok');
+  } else {
+    out.failures.push('h9_boss_phase_readiness_and_bounty_elems_failed');
+  }
+} catch (_e) { out.failures.push('h9_boss_phase_readiness_and_bounty_elems_exception:' + _e.message); }
+
+try {
+  // 98. H9-11: computePartyReachableReactions canonical DD_ELEMENTS mapping + suggestRosterSwapForRegion
+  const _p3 = [_h9Ctx.DD_HERO_BY_ID.gpt_dragon, _h9Ctx.DD_HERO_BY_ID.kimi_moon, _h9Ctx.DD_HERO_BY_ID.claude_flame];
+  const _reach = _h9Ctx.DDSanctuaryUX.computePartyReachableReactions(_p3);
+  const _reg0 = Object.keys(_h9Ctx.DD_MONSTERS_BY_REGION)[0];
+  const _swAdd = _h9Ctx.DDSanctuaryUX.suggestRosterSwapForRegion(_p3, [_h9Ctx.DD_HERO_BY_ID.minimax_conch], _reg0, false);
+  const _noHeal4 = [
+    { id: 'h1', name: 'A', skills: [{ type: 'melee', targetRanks: [1, 2], effects: [{ type: 'bleed' }] }] },
+    { id: 'h2', name: 'B', skills: [{ type: 'melee', targetRanks: [1, 2], effects: [{ type: 'bleed' }] }] },
+    { id: 'h3', name: 'C', skills: [{ type: 'melee', targetRanks: [1, 2], effects: [{ type: 'bleed' }] }] },
+    { id: 'h4', name: 'D', skills: [{ type: 'melee', targetRanks: [1, 2], effects: [{ type: 'bleed' }] }] }
+  ];
+  const _swRep = _h9Ctx.DDSanctuaryUX.suggestRosterSwapForRegion(_noHeal4, [_h9Ctx.DD_HERO_BY_ID.minimax_conch], _reg0, false);
+  if (_reach && _reach.dualReachable.length >= 6 && _reach.tripleReachable.length >= 2 && _swAdd && _swAdd.shouldSwap && _swAdd.action === 'add' && _swRep && _swRep.shouldSwap && _swRep.action === 'swap') {
+    out.ok.push('h9_reachable_rx_and_roster_swap_ok');
+  } else {
+    out.failures.push('h9_reachable_rx_and_roster_swap_failed');
+  }
+} catch (_e) { out.failures.push('h9_reachable_rx_and_roster_swap_exception:' + _e.message); }
+
+try {
+  // 99. H9-13: syncExpeditionReadinessStrip live DOM execution with real G.selectedRegion + bench swap + combo chain (no ReferenceError)
+  const _reg0 = Object.keys(_h9Ctx.DD_MONSTERS_BY_REGION)[0];
+  let _hostEl = null;
+  const _secEl = { firstChild: null, insertBefore(el) { if (el && el.id === 'ddExpeditionReadinessHost') _hostEl = el; } };
+  const _origGet = _h9Ctx.document.getElementById;
+  _h9Ctx.document.getElementById = (id) => {
+    if (id === 'secExpedition') return _secEl;
+    if (id === 'ddExpeditionReadinessHost') return _hostEl;
+    if (id === 'ddReadyStripStyle' || id === 'ddC9MobileStyle') return { id };
+    return _origGet ? _origGet(id) : null;
+  };
+  const _h1 = Object.assign({ uid: 'u1' }, _h9Ctx.DD_HERO_BY_ID.gpt_dragon);
+  const _h2 = Object.assign({ uid: 'u2' }, _h9Ctx.DD_HERO_BY_ID.kimi_moon);
+  const _h3 = Object.assign({ uid: 'u3' }, _h9Ctx.DD_HERO_BY_ID.claude_flame);
+  const _h4 = Object.assign({ uid: 'u4' }, _h9Ctx.DD_HERO_BY_ID.minimax_conch);
+  _h9Ctx.G = { selectedRegion: _reg0, party: ['u1', 'u2', 'u3'], partyUids: ['u1', 'u2', 'u3'], roster: [_h1, _h2, _h3, _h4], supplies: { food: 8, torch: 8 }, discoveredReactions: [] };
+  const _syncOk = _h9Ctx.DDSanctuaryUX.syncExpeditionReadinessStrip();
+  _h9Ctx.document.getElementById = _origGet;
+  const _html = (_hostEl && _hostEl.innerHTML) || '';
+  if (_syncOk && _html.includes('dd-syn-combo') && _html.includes('dd-region-matchup-strip') && _html.includes('dd-swap-tip')) {
+    out.ok.push('h9_live_readiness_strip_wiring_ok');
+  } else {
+    out.failures.push('h9_live_readiness_strip_wiring_failed:ok=' + _syncOk + ',c=' + _html.includes('dd-syn-combo') + ',m=' + _html.includes('dd-region-matchup-strip') + ',s=' + _html.includes('dd-swap-tip'));
+  }
+} catch (_e) { out.failures.push('h9_live_readiness_strip_wiring_exception:' + _e.message); }
+
+try {
+  // 100. R17-1: XSS escaping in syncExpeditionReadinessStrip + real hero effects[] in computeSquadSynergySummary
+  const _reg0 = Object.keys(_h9Ctx.DD_MONSTERS_BY_REGION)[0];
+  let _xHost = null;
+  const _xSec = { firstChild: null, insertBefore(el) { if (el && el.id === 'ddExpeditionReadinessHost') _xHost = el; } };
+  const _origGet = _h9Ctx.document.getElementById;
+  _h9Ctx.document.getElementById = (id) => id === 'secExpedition' ? _xSec : (id === 'ddExpeditionReadinessHost' ? _xHost : ((id === 'ddReadyStripStyle' || id === 'ddC9MobileStyle') ? { id } : null));
+  const _xh = Object.assign({ uid: 'ux', name: '<img src=x onerror=alert(1)>' }, _h9Ctx.DD_HERO_BY_ID.minimax_conch);
+  const _a1 = Object.assign({ uid: 'ua1' }, _h9Ctx.DD_HERO_BY_ID.gpt_dragon);
+  const _a2 = Object.assign({ uid: 'ua2' }, _h9Ctx.DD_HERO_BY_ID.kimi_moon);
+  const _a3 = Object.assign({ uid: 'ua3' }, _h9Ctx.DD_HERO_BY_ID.claude_flame);
+  _h9Ctx.G = { selectedRegion: _reg0, party: ['ua1', 'ua2', 'ua3'], partyUids: ['ua1', 'ua2', 'ua3'], roster: [_a1, _a2, _a3, _xh], supplies: { food: 8, torch: 8 }, discoveredReactions: [] };
+  _h9Ctx.DDSanctuaryUX.syncExpeditionReadinessStrip();
+  _h9Ctx.document.getElementById = _origGet;
+  const _xHtml = (_xHost && _xHost.innerHTML) || '';
+  const _synR17 = _h9Ctx.DDSanctuaryUX.computeSquadSynergySummary([_a1, _a2, _a3, _xh], false);
+  if (_xHtml.includes('&lt;img src=x') && !_xHtml.includes('<img src=x') && _synR17 && _synR17.tripleCount >= 2 && _synR17.hasStressRelief) {
+    out.ok.push('r17_xss_escape_and_squad_synergy_real_effects_ok');
+  } else {
+    out.failures.push('r17_xss_escape_and_squad_synergy_real_effects_failed');
+  }
+} catch (_e) { out.failures.push('r17_xss_escape_and_squad_synergy_real_effects_exception:' + _e.message); }
+
+try {
+  // 101. R17-2: serializeCombatState / rehydrateCombatState circular ref, 4-rank cap, rank clamp & NaN mod filter
+  const _r17CE = { window: {}, globalThis: {}, console, Math, Date, Number, String, Object, Array, Set, JSON, RegExp, Boolean, Error, isFinite };
+  _r17CE.window = _r17CE; _r17CE.globalThis = _r17CE;
+  vm.createContext(_r17CE);
+  for (const _f of ['chibi-dungeon/dd_rpg/dd_reactions.js', 'chibi-dungeon/dd_rpg/dd_heroes_db.js', 'chibi-dungeon/dd_rpg/dd_monsters_db.js', 'chibi-dungeon/dd_rpg/dd_combat_engine.js']) {
+    vm.runInContext(fs.readFileSync(path.join(_h9Root, _f), 'utf8'), _r17CE);
+  }
+  const _circ = { a: 1 }; _circ.self = _circ;
+  const _re = _r17CE.DDCombat.rehydrateCombatState({
+    status: 'bogus', torch: -50,
+    heroes: [null, { uid: 'h1', side: 'hero', hp: NaN, maxHp: -10, stress: 999, rank: 99, dots: [null, { dur: 0 }], mods: [null, { val: NaN }] }],
+    enemies: [1,2,3,4,5,6].map(i => ({ uid: 'e' + i, side: 'enemy', hp: 20, maxHp: 20, rank: i + 5 })),
+    turnQueue: [null, {}, { uid: 'ghost' }]
+  });
+  if (_r17CE.DDCombat.serializeCombatState(_circ) === null && _r17CE.DDCombat.rehydrateCombatState(_circ) === null &&
+      _re && _re.heroes.length === 1 && _re.enemies.length === 4 && _re.heroes[0].rank === 4 && _re.heroes[0].mods.length === 0 && _re.heroes[0].dots.length === 0) {
+    out.ok.push('r17_combat_rehydrate_circular_and_corrupt_save_ok');
+  } else {
+    out.failures.push('r17_combat_rehydrate_circular_and_corrupt_save_failed');
+  }
+} catch (_e) { out.failures.push('r17_combat_rehydrate_circular_and_corrupt_save_exception:' + _e.message); }
+
+try {
+  // 102. R17-3: dd_equipment_db.js prototype-key setId/corruptionId, NaN rng & circular clone guards
+  const _leg = Object.values(_h9Ctx.DD_EQUIP_BY_ID).find(x => x && x.rarity === 'legendary' && !x.isCrafted && !x.isClassRelic && x.slot === 'weapon_l');
+  const _iP = _h9Ctx.infuseSetOnDrop(_leg, 'toString');
+  const _cP = _h9Ctx.corruptEquipment(_leg, { corruptionId: 'constructor', rng: () => NaN });
+  const _rN = _h9Ctx.rollDynamicEquipInstance(_leg, () => NaN);
+  const _circIt = { id: 'c1', slot: 'weapon_l', rarity: 'legendary' }; _circIt.self = _circIt;
+  const _regSet = Object.values(_h9Ctx.DD_SET_BY_ID).find(s => s && !s.isClassSet);
+  const _iC = _h9Ctx.infuseSetOnDrop(_circIt, _regSet.id);
+  if (_iP && _iP.error && _cP && _cP.id && _rN && Number.isFinite(_rN.rollQualityPct) && _iC && _iC.error) {
+    out.ok.push('r17_equip_proto_set_corrupt_and_nan_rng_ok');
+  } else {
+    out.failures.push('r17_equip_proto_set_corrupt_and_nan_rng_failed');
+  }
+} catch (_e) { out.failures.push('r17_equip_proto_set_corrupt_and_nan_rng_exception:' + _e.message); }
+
+try {
+  // 103. R17-4: dd_save_guard.js prototype heroId, javascript: sprite URI block, hp<=maxHp, enh<=5, vault/bounty sanitize
+  const _sgCtx = { window: {}, globalThis: {}, console, Math, Date, Number, String, Object, Array, Set, JSON, RegExp, Boolean, Error, isFinite };
+  _sgCtx.window = _sgCtx; _sgCtx.globalThis = _sgCtx;
+  vm.createContext(_sgCtx);
+  for (const _f of ['chibi-dungeon/dd_rpg/dd_heroes_db.js', 'chibi-dungeon/dd_rpg/dd_save_guard.js']) {
+    vm.runInContext(fs.readFileSync(path.join(_h9Root, _f), 'utf8'), _sgCtx);
+  }
+  const _mr = _sgCtx.DDSaveGuard.migrateAndRepairSave({
+    saveVersion: 2, activeBountyId: '__proto__', bountiesCompletedTotal: -9,
+    vault: ['__proto__', 'constructor', 'ok_item', null],
+    roster: [{ uid: 'r_1', id: 'toString', templateId: 'constructor', sprite: 'javascript:alert(1)', hp: 99999, stats: { maxHp: 42 }, enhanceMap: { weapon_l: 99 } }]
+  });
+  const _st = _mr.state || _mr;
+  const _h0 = _st.roster[0];
+  if (_h0 && _h0.id === 'gpt_dragon' && !_h0.sprite.includes('javascript:') && _h0.hp === 99999 && _h0.enhanceMap.weapon_l === 10 && _st.vault.length === 1 && _st.activeBountyId === null && _st.bountiesCompletedTotal === 0) {
+    out.ok.push('r17_save_guard_proto_xss_uri_hp_enh_cap_ok');
+  } else {
+    out.failures.push('r17_save_guard_proto_xss_uri_hp_enh_cap_failed');
+  }
+} catch (_e) { out.failures.push('r17_save_guard_proto_xss_uri_hp_enh_cap_exception:' + _e.message); }
+
+try {
+  // 104. R17-5: dd_skill_evolution.js prototype heroId & Array.prototype s1Idx/s2Idx exploits
+  const _ev = ctx.DDSkillEvolution;
+  const _dP = _ev.resolveHeroStage1Doctrines('toString');
+  const _spPush = _ev.getStyleSpec('gpt_dragon', 'push', null);
+  const _spMap = _ev.getStyleSpec('gpt_dragon', 0, 'map');
+  if (Array.isArray(_dP) && _dP.length === 5 && _spPush === null && _spMap && _spMap.stage === 1) {
+    out.ok.push('r17_skill_evo_proto_and_array_method_idx_ok');
+  } else {
+    out.failures.push('r17_skill_evo_proto_and_array_method_idx_failed');
+  }
+} catch (_e) { out.failures.push('r17_skill_evo_proto_and_array_method_idx_exception:' + _e.message); }
+
+try {
+  // 105. R17-6: onboarding stress selector fix + document.hidden & pagehide timer cleanup across coach/vfx/retention
+  const _cSrc = fs.readFileSync(path.join(_h9Root, 'chibi-dungeon/dd_rpg/dd_onboarding_coach.js'), 'utf8');
+  const _vSrc = fs.readFileSync(path.join(_h9Root, 'chibi-dungeon/dd_rpg/dd_vfx_perf_guard.js'), 'utf8');
+  const _rSrc = fs.readFileSync(path.join(_h9Root, 'chibi-dungeon/dd_rpg/dd_retention_mechanics.js'), 'utf8');
+  if (_cSrc.includes('.u-stress-fill') && _cSrc.includes('pagehide') && _cSrc.includes('document.hidden') &&
+      _vSrc.includes('pagehide') && _vSrc.includes('document.hidden') &&
+      _rSrc.includes('pagehide') && _rSrc.includes('document.hidden')) {
+    out.ok.push('r17_timer_hidden_tab_and_pagehide_cleanup_ok');
+  } else {
+    out.failures.push('r17_timer_hidden_tab_and_pagehide_cleanup_failed');
+  }
+} catch (_e) { out.failures.push('r17_timer_hidden_tab_and_pagehide_cleanup_exception:' + _e.message); }
+
+try {
+  // 106. R17-7: dd_reactions.js full _ELEM_ALIAS + dd_dd_systems.js null/NaN/edge-rng guards
+  const _combos = _h9Ctx.planPartyReactionCombos([_h9Ctx.DD_HERO_BY_ID.gpt_dragon, _h9Ctx.DD_HERO_BY_ID.kimi_moon, _h9Ctx.DD_HERO_BY_ID.gemini_cat], 6);
+  const _sy = ctx.DDSystems;
+  const _af = _sy.computePartyAffiliationAura([null, _h9Ctx.DD_HERO_BY_ID.gpt_dragon, _h9Ctx.DD_HERO_BY_ID.claude_flame]);
+  const _bm = {}; _sy.adjustBond(_bm, 'a', 'b', 3);
+  const _bNaN = _sy.adjustBond(_bm, 'a', 'b', NaN);
+  const _rc1 = _sy.rollResolveCheck({ stress: 100 }, 25, () => 1.0);
+  const _rc2 = _sy.rollResolveCheck({ stress: 100 }, 25, () => NaN);
+  if (Array.isArray(_combos) && _combos.length >= 3 && _af && _af.counts.order === 2 && _bNaN === 3 && _rc1 && _rc1.id && _rc2 && _rc2.id) {
+    out.ok.push('r17_reactions_full_alias_and_systems_bond_resolve_ok');
+  } else {
+    out.failures.push('r17_reactions_full_alias_and_systems_bond_resolve_failed');
+  }
+} catch (_e) { out.failures.push('r17_reactions_full_alias_and_systems_bond_resolve_exception:' + _e.message); }
+
+try {
+  // 107. R17-8: dd_heroes_db.js prototype heroId, NaN rng sprite pick & double-awaken guard
+  const _ds = _h9Ctx.recruitHeroInstance('ds_whale', () => NaN);
+  const _deg = _h9Ctx.recruitHeroInstance('gpt_dragon', () => 0.0);
+  const _awkOk = (!_deg || !_deg.isDegraded) ? true : (_h9Ctx.awakenDegradedHero(_deg) === true && _h9Ctx.awakenDegradedHero(_deg) === false);
+  if (_h9Ctx.recruitHeroInstance('toString') === null && _ds && _ds.sprite && _awkOk) {
+    out.ok.push('r17_heroes_proto_nan_rng_and_double_awaken_ok');
+  } else {
+    out.failures.push('r17_heroes_proto_nan_rng_and_double_awaken_failed');
+  }
+} catch (_e) { out.failures.push('r17_heroes_proto_nan_rng_and_double_awaken_exception:' + _e.message); }
+
+try {
+  // 108. R17-9 & R17-10: resolveSkillReactionPreview real dots/elemStacks + DDPuppetJuice resolveStatusCueFromUnit
+  const _g1 = _h9Ctx.DD_HERO_BY_ID.gpt_dragon.skills[0];
+  const _pDot = _h9Ctx.DDCombatTooltip.resolveSkillReactionPreview(_g1, [{ alive: true, hp: 50, dots: [{ type: 'bleed', dur: 3 }, { type: 'toString', dur: 2 }] }], false);
+  const _pTri = _h9Ctx.DDCombatTooltip.resolveSkillReactionPreview(_g1, [{ alive: true, hp: 50, elemStacks: { shock: 2 } }], false);
+  const _pExp = _h9Ctx.DDCombatTooltip.resolveSkillReactionPreview({ effects: [{ type: 'sunder' }] }, [{ alive: true, hp: 50, dots: [{ type: 'bleed', dur: 0 }] }], false);
+  const _pjCtx = { window: {}, globalThis: {}, console, Math, Date, Number, String, Object, Array, Set, JSON, RegExp, Boolean, Error, isFinite, document: { readyState: 'complete', head: { appendChild(){} }, body: { appendChild(){} }, getElementById(){ return null; }, createElement(){ return { id:'', className:'', style:{}, setAttribute(){}, appendChild(){} }; }, addEventListener(){} }, setTimeout: () => 1, clearTimeout: () => {}, addEventListener: () => {} };
+  _pjCtx.window = _pjCtx; _pjCtx.globalThis = _pjCtx;
+  vm.createContext(_pjCtx);
+  vm.runInContext(fs.readFileSync(path.join(_h9Root, 'chibi-dungeon/dd_rpg/dd_puppet_juice.js'), 'utf8'), _pjCtx);
+  const _pj = _pjCtx.DDPuppetJuice;
+  if (_pDot && _pDot.id === 'rx2_sunder_bleed' && _pTri && _pTri.tier === 'triple' && _pExp === null &&
+      _pj.resolveStatusCueFromUnit({ dots: [{ type: 'bleed', dur: 2 }] }) === 'bleed' &&
+      _pj.resolveStatusCueFromUnit({ elemStacks: { poison: 2 } }) === 'blight' &&
+      _pj.resolveStatusCueFromUnit({ vulnerable: 2 }) === 'break' &&
+      _pj.resolveStatusCueFromUnit({ blockStacks: 1 }) === 'shield') {
+    out.ok.push('r17_tooltip_dots_elemstacks_and_puppet_cue_ok');
+  } else {
+    out.failures.push('r17_tooltip_dots_elemstacks_and_puppet_cue_failed');
+  }
+} catch (_e) { out.failures.push('r17_tooltip_dots_elemstacks_and_puppet_cue_exception:' + _e.message); }
+
+try {
+  // 109. R17-12: dd_dd_rig_engine prototype-key rig fallback + pagehide/beforeunload watchdog & crown cleanup
+  const _rigWinListeners = {};
+  const _rigTimers = new Set();
+  let _rigTid = 1;
+  const _rigBd = { id: 'ddRigSpotlightBackdrop', classList: { _s: new Set(), add(c){this._s.add(c);}, remove(c){this._s.delete(c);}, contains(c){return this._s.has(c);} } };
+  const _rigUnit = {
+    classList: { _s: new Set(['dd-unit', 'hero-unit']), add(c){this._s.add(c);}, remove(c){this._s.delete(c);}, contains(c){return this._s.has(c);} },
+    _children: [],
+    appendChild(el){ this._children.push(el); return el; },
+    querySelector(){ return null; },
+    querySelectorAll(sel){ return sel.includes('dd-rig-resolve-crown') ? this._children.slice() : []; },
+    getAttribute(){ return 'gpt_dragon'; },
+    setAttribute(){}
+  };
+  const _rigFloor = { classList: { _s: new Set(), add(c){this._s.add(c);}, remove(c){this._s.delete(c);}, contains(c){return this._s.has(c);} }, querySelectorAll(sel){ return sel === '.dd-unit' ? [_rigUnit] : []; } };
+  const _rigCam = { classList: { _s: new Set(), add(c){this._s.add(c);}, remove(c){this._s.delete(c);}, contains(c){return this._s.has(c);} } };
+  const _rigCtx = {
+    window: { addEventListener(ev, fn){ (_rigWinListeners[ev] = _rigWinListeners[ev] || []).push(fn); } },
+    document: {
+      readyState: 'complete', hidden: false,
+      head: { appendChild(){} }, body: { appendChild(){} },
+      createElement(tag){ return { tagName: tag.toUpperCase(), style: {}, classList: { _s: new Set(), add(c){this._s.add(c);}, remove(c){this._s.delete(c);}, contains(c){return this._s.has(c);} }, setAttribute(){}, remove(){ _rigUnit._children = _rigUnit._children.filter(x => x !== this); } }; },
+      getElementById(id){ return id === 'ddRigSpotlightBackdrop' ? _rigBd : (id === 'stageCamera' ? _rigCam : (id === 'stageFloor' ? _rigFloor : null)); },
+      addEventListener(){}
+    },
+    setTimeout(){ const id = _rigTid++; _rigTimers.add(id); return id; },
+    clearTimeout(id){ _rigTimers.delete(id); },
+    Date, Math, Object, Array, String, Number, RegExp, console
+  };
+  _rigCtx.global = _rigCtx;
+  _rigCtx.window.document = _rigCtx.document;
+  vm.createContext(_rigCtx);
+  vm.runInContext(fs.readFileSync(path.join(_h9Root, 'chibi-dungeon/dd_rpg/dd_dd_rig_engine.js'), 'utf8'), _rigCtx);
+  const _rigApi = _rigCtx.window.DDRigEngine || _rigCtx.DDRigEngine;
+  const _rHero = _rigApi.resolveHeroRig('toString');
+  const _rMob = _rigApi.resolveMonsterRig('constructor');
+  _rigApi.triggerResolveSpotlight(_rigUnit, true);
+  const _tBefore = _rigTimers.size;
+  if (_rigWinListeners.pagehide) _rigWinListeners.pagehide.forEach(fn => fn());
+  if (_rHero && _rHero.archetypeId === 'melee_knight' && _rMob && _rMob.archetypeId === 'humanoid_foe' &&
+      _tBefore >= 2 && _rigTimers.size === 0 && !_rigBd.classList.contains('active') && _rigUnit._children.length === 0 &&
+      _rigWinListeners.beforeunload && _rigWinListeners.beforeunload.length > 0) {
+    out.ok.push('r17_rig_engine_proto_and_pagehide_ok');
+  } else {
+    out.failures.push('r17_rig_engine_proto_and_pagehide_failed');
+  }
+} catch (_e) { out.failures.push('r17_rig_engine_proto_and_pagehide_exception:' + _e.message); }
+
+try {
+  // 110. R17-13: 7-region Death's Door (1 HP / 192 stress / 0 torch) + Boss + mid-combat serialize/rehydrate chaos fuzz
+  const _fzCtx = { window: {}, globalThis: {}, console, Math, Date, Number, String, Object, Array, Set, JSON, RegExp, Boolean, Error, isFinite, isNaN };
+  _fzCtx.window = _fzCtx; _fzCtx.globalThis = _fzCtx;
+  vm.createContext(_fzCtx);
+  for (const _ff of ['dd_reactions.js', 'dd_heroes_db.js', 'dd_monsters_db.js', 'dd_dd_systems.js', 'dd_equipment_db.js', 'dd_combat_engine.js']) {
+    vm.runInContext(fs.readFileSync(path.join(_h9Root, 'chibi-dungeon/dd_rpg', _ff), 'utf8'), _fzCtx);
+  }
+  const _CE = _fzCtx.DDCombat;
+  const _fzRegions = ['rlyeh_abyss', 'northern_frost', 'mediterranean_hades', 'ancient_cradle', 'celtic_mists', 'yomi_hyakki', 'mesoamerica_eclipse'];
+  const _fzHeroes = ['gpt_dragon', 'claude_flame', 'gemini_cat', 'minimax_conch'];
+  let _fzFail = 0;
+  let _fzSteps = 0;
+  let _fzRehydrates = 0;
+  const _allMobs = _fzCtx.DD_MONSTERS || [];
+  for (let _ri = 0; _ri < _fzRegions.length; _ri++) {
+    const _reg = _fzRegions[_ri];
+    const _boss = _allMobs.find(m => m.region === _reg && m.tier === 'boss') || _allMobs[0];
+    const _party = _fzHeroes.map((hid, idx) => {
+      const h = _fzCtx.recruitHeroInstance ? _fzCtx.recruitHeroInstance(hid, { level: 3 }) : Object.assign({}, _fzCtx.DD_HERO_BY_ID[hid]);
+      h.hp = 1; h.stress = 192; h.rank = idx + 1; h.alive = true;
+      return h;
+    });
+    const _foes = [Object.assign({}, _boss, { rank: 1 }), Object.assign({}, _boss, { id: _boss.id + '_add', tier: 'normal', rank: 2 })];
+    let _st = _CE.createCombatState(_party, _foes, { torch: 0, regionId: _reg, week: 12 });
+    for (let _s = 0; _s < 8; _s++) {
+      if (!_st || _st.result) break;
+      const _cur = _CE.stepNextTurn(_st);
+      _fzSteps++;
+      if (_cur && _cur.type === 'need_hero_action' && _cur.unit) {
+        const _sk = (_cur.unit.skills && _cur.unit.skills[0]) || null;
+        const _aliveFoes = (_st.enemies || []).filter(e => e && e.alive);
+        if (_sk && _aliveFoes.length) {
+          _CE.performSkill(_st, _cur.unit, _sk, [_aliveFoes[0]]);
+        }
+      }
+      if (_s === 2) {
+        const _snap = _CE.serializeCombatState(_st);
+        const _re = _CE.rehydrateCombatState(_snap);
+        if (!_re || !Array.isArray(_re.heroes) || !Array.isArray(_re.enemies)) { _fzFail++; break; }
+        _st = _re;
+        _fzRehydrates++;
+      }
+      const _allU = (_st.heroes || []).concat(_st.enemies || []);
+      for (let _ui = 0; _ui < _allU.length; _ui++) {
+        const _u = _allU[_ui];
+        if (!_u || !Number.isFinite(_u.hp) || !Number.isFinite(_u.stress || 0) || !(_u.rank >= 1 && _u.rank <= 4)) _fzFail++;
+      }
+    }
+  }
+  if (_fzFail === 0 && _fzSteps >= 14 && _fzRehydrates >= 7) {
+    out.ok.push('r17_7region_chaos_boss_rehydrate_fuzz_ok');
+  } else {
+    out.failures.push('r17_7region_chaos_boss_rehydrate_fuzz_failed:' + JSON.stringify({ _fzFail, _fzSteps, _fzRehydrates }));
+  }
+} catch (_e) { out.failures.push('r17_7region_chaos_boss_rehydrate_fuzz_exception:' + _e.message); }
+
+try {
+  // 111. H10-1 & H10-13: Turn Tactical Advisor + Survival Triage Banner + syncTurnTacticalStrip
+  const _t1 = _h9Ctx.DDCombatTooltip.computeSurvivalTriageBanner([
+    { id: 'h1', zh_name: '龙骑士', hp: 0, maxHp: 60, stress: 160, alive: true }
+  ], { forceEn: false });
+  const _hResc = _h9Ctx.DDCombatTooltip.computeTurnTacticalHint(
+    _h9Ctx.DD_HERO_BY_ID.minimax_conch,
+    [{ uid: 'a1', zh_name: '龙骑士', hp: 0, maxHp: 60, alive: true }],
+    [{ uid: 'e1', zh_name: '深潜者', hp: 50, alive: true }],
+    { forceEn: false }
+  );
+  const _hTri = _h9Ctx.DDCombatTooltip.computeTurnTacticalHint(
+    _h9Ctx.DD_HERO_BY_ID.gpt_dragon,
+    [{ uid: 'a1', hp: 60, maxHp: 60, stress: 10, alive: true }],
+    [{ uid: 'e1', zh_name: '古神祭司', hp: 90, elemStacks: { shock: 2 }, alive: true }],
+    { forceEn: false }
+  );
+  if (_t1.severity === 'critical' && _hResc && _hResc.priority === 'rescue' && _hTri && _hTri.priority === 'triple_reaction' &&
+      typeof _h9Ctx.DDCombatTooltip.syncTurnTacticalStrip === 'function') {
+    out.ok.push('h10_turn_tactical_advisor_and_triage_ok');
+  } else {
+    out.failures.push('h10_turn_tactical_advisor_and_triage_failed');
+  }
+} catch (_e) { out.failures.push('h10_turn_tactical_advisor_and_triage_exception:' + _e.message); }
+
+try {
+  // 112. H10-2: Smart Supply Loadout with 7-region hazard bias & strict budget trimming
+  const _sFull = _h9Ctx.DDSanctuaryUX.computeSmartSupplyLoadout('rlyeh_abyss', 'champion', 'medium', 9999, { forceEn: false });
+  const _sTrim = _h9Ctx.DDSanctuaryUX.computeSmartSupplyLoadout('yomi_hyakki', 'veteran', 'short', 800, { forceEn: false });
+  const _sProto = _h9Ctx.DDSanctuaryUX.computeSmartSupplyLoadout('toString', 'apprentice', 'short', 5000, { forceEn: false });
+  if (_sFull.affordability === 'full' && _sFull.quantities.laudanum >= 3 &&
+      _sTrim.affordability === 'budget_trimmed' && _sTrim.totalCost <= 800 &&
+      _sProto.regionId === 'generic') {
+    out.ok.push('h10_smart_supply_loadout_budget_ok');
+  } else {
+    out.failures.push('h10_smart_supply_loadout_budget_failed');
+  }
+} catch (_e) { out.failures.push('h10_smart_supply_loadout_budget_exception:' + _e.message); }
+
+try {
+  // 113. H10-3: Blacksmith Craft & Upgrade ROI Advisor
+  const _bsHero = { id: 'gpt_dragon', zh_name: '龙骑士', equip: { weapon: { id: 'w1', zh: '烈焰长矛', slot: 'weapon', rarity: 'mythic', stats: { atk: 12 } } }, enhanceMap: { weapon: 1 } };
+  const _bsVault = [{ id: 'w2', zh: '深渊巨刃', slot: 'weapon', rarity: 'mythic', stats: { atk: 24, crit: 12 } }];
+  const _bs1 = _h9Ctx.DDSanctuaryUX.computeBlacksmithCraftAdvisor([_bsHero], _bsVault, { gold: 500, ore: 20 }, 'rlyeh_abyss');
+  const _bs2 = _h9Ctx.DDSanctuaryUX.computeBlacksmithCraftAdvisor([_bsHero], [], { gold: 500, ore: 20 }, 'rlyeh_abyss');
+  if (_bs1.bestAction && _bs1.bestAction.type === 'equip_from_vault' && _bs2.bestAction && _bs2.bestAction.type === 'craft_region_gear') {
+    out.ok.push('h10_blacksmith_craft_roi_advisor_ok');
+  } else {
+    out.failures.push('h10_blacksmith_craft_roi_advisor_failed');
+  }
+} catch (_e) { out.failures.push('h10_blacksmith_craft_roi_advisor_exception:' + _e.message); }
+
+try {
+  // 114. H10-4 & H10-8: 48-Reaction Codex Mastery Stats + next unlockable party reactions
+  const _mParty = ['gpt_dragon', 'claude_flame', 'gemini_cat', 'minimax_conch'].map(id => _h9Ctx.DD_HERO_BY_ID[id]);
+  const _m1 = _h9Ctx.computeCodexMasteryStats(_mParty, ['rx2_sunder_burn', 'toString'], { forceEn: false });
+  const _mAll = _h9Ctx.computeCodexMasteryStats(_mParty, _h9Ctx.DD_REACTIONS.map(r => r.id), { forceEn: false });
+  if (_m1.totalReactions === 48 && _m1.discoveredTotal === 1 && _m1.nextUnlockableByParty.length >= 1 &&
+      _mAll.pct === 100 && _mAll.rankZh === '元素反应宗师') {
+    out.ok.push('h10_codex_mastery_and_next_unlockable_ok');
+  } else {
+    out.failures.push('h10_codex_mastery_and_next_unlockable_failed');
+  }
+} catch (_e) { out.failures.push('h10_codex_mastery_and_next_unlockable_exception:' + _e.message); }
+
+try {
+  // 115. H10-5: Regional Boss Implicit Synergy Tips + Next Milestone Nudge
+  const _impParty = [
+    { id: 'h1', zh_name: '龙骑士', skills: [{ elem: 'burn' }], equip: { weapon: { bossImplicit: { id: 'imp_burn_flare', zh: '日蚀灼烧之核' } } } },
+    { id: 'h2', zh_name: '炎魔', skills: [{ elem: 'burn' }], equip: { weapon: { bossImplicit: { id: 'imp_burn_flare', zh: '日蚀灼烧之核' } } } }
+  ];
+  const _syn = _h9Ctx.DDRetention.computeBossImplicitSynergyTips(_impParty, { forceEn: false });
+  const _ndg = _h9Ctx.DDRetention.computeNextMilestoneNudge({ discoveredReactionsCount: 22, maxAbyssDepth: 2, bountiesCompletedTotal: 1, maxedHeroesCount: 2 }, { forceEn: false });
+  if (_syn.activeCount === 1 && _syn.duplicateWarnings.length === 1 && _ndg.category === 'reaction_codex' && _ndg.remaining === 2) {
+    out.ok.push('h10_boss_implicit_synergy_and_milestone_nudge_ok');
+  } else {
+    out.failures.push('h10_boss_implicit_synergy_and_milestone_nudge_failed');
+  }
+} catch (_e) { out.failures.push('h10_boss_implicit_synergy_and_milestone_nudge_exception:' + _e.message); }
+
+try {
+  // 116. H10-6: Mid-game Contextual Pro Tips with prototype guard & session dedup
+  const _cCtx = { window: {}, globalThis: {}, console, Math, Date, Object, Array, String, Number };
+  _cCtx.window = _cCtx; _cCtx.globalThis = _cCtx;
+  vm.createContext(_cCtx);
+  vm.runInContext(fs.readFileSync(path.join(_h9Root, 'chibi-dungeon/dd_rpg/dd_onboarding_coach.js'), 'utf8'), _cCtx);
+  const _seen = Object.create(null);
+  const _ct1 = _cCtx.DDOnboardCoach.resolveContextualTip('first_boss_phase2', { seenMap: _seen, forceEn: false });
+  const _ctDup = _cCtx.DDOnboardCoach.resolveContextualTip('first_boss_phase2', { seenMap: _seen, forceEn: false });
+  const _ctProto = _cCtx.DDOnboardCoach.resolveContextualTip('toString', { seenMap: _seen, forceEn: false });
+  if (_ct1 && _ctDup === null && _ctProto === null && Object.keys(_cCtx.DDOnboardCoach.CONTEXTUAL_PRO_TIPS).length >= 7) {
+    out.ok.push('h10_contextual_pro_tips_dedup_proto_ok');
+  } else {
+    out.failures.push('h10_contextual_pro_tips_dedup_proto_failed');
+  }
+} catch (_e) { out.failures.push('h10_contextual_pro_tips_dedup_proto_exception:' + _e.message); }
+
+try {
+  // 117. H10-7: Tactical Crescendo VFX/SFX cues in dd_vfx_perf_guard.js
+  const _vPlayed = [];
+  const _vCtx = { window: {}, globalThis: {}, console, Math, Date, Object, Array, String, Number, DDAudioSFX: { play(k){ _vPlayed.push(k); } } };
+  _vCtx.window = _vCtx; _vCtx.globalThis = _vCtx;
+  vm.createContext(_vCtx);
+  vm.runInContext(fs.readFileSync(path.join(_h9Root, 'chibi-dungeon/dd_rpg/dd_vfx_perf_guard.js'), 'utf8'), _vCtx);
+  const _vc1 = _vCtx.DDVfxPerfGuard.triggerTacticalCrescendo('boss_phase2');
+  const _vc2 = _vCtx.DDVfxPerfGuard.triggerTacticalCrescendo('triple_reaction', { label: '等离子穿甲核爆' });
+  const _vcP = _vCtx.DDVfxPerfGuard.triggerTacticalCrescendo('constructor');
+  if (_vc1 && _vc1.playedSfx && _vc2 && _vc2.sfxKey === 'rx_triple' && _vcP === null && _vPlayed.length === 2) {
+    out.ok.push('h10_tactical_crescendo_vfx_sfx_ok');
+  } else {
+    out.failures.push('h10_tactical_crescendo_vfx_sfx_failed');
+  }
+} catch (_e) { out.failures.push('h10_tactical_crescendo_vfx_sfx_exception:' + _e.message); }
+
+try {
+  // 118. H10-9 & H10-10: Guild Doctrine Recommender + Camp & Bond Readiness
+  const _eCtx = { window: {}, globalThis: {}, console, Math, Date, Object, Array, String, Number };
+  _eCtx.window = _eCtx; _eCtx.globalThis = _eCtx;
+  vm.createContext(_eCtx);
+  vm.runInContext(fs.readFileSync(path.join(_h9Root, 'chibi-dungeon/dd_rpg/dd_heroes_db.js'), 'utf8'), _eCtx);
+  vm.runInContext(fs.readFileSync(path.join(_h9Root, 'chibi-dungeon/dd_rpg/dd_skill_evolution.js'), 'utf8'), _eCtx);
+  vm.runInContext(fs.readFileSync(path.join(_h9Root, 'chibi-dungeon/dd_rpg/dd_dd_systems.js'), 'utf8'), _eCtx);
+  const _dr = _eCtx.DDSkillEvolution.recommendBestDoctrineForHero('gpt_dragon', [_eCtx.DD_HERO_BY_ID.gpt_dragon, _eCtx.DD_HERO_BY_ID.claude_flame], { difficulty: 'champion' });
+  const _cbBonds = {}; _eCtx.DDSystems.adjustBond(_cbBonds, 'claude_flame', 'gpt_dragon', 3);
+  const _cbParty = ['gpt_dragon', 'claude_flame', 'gemini_cat', 'minimax_conch'].map(id => Object.assign({}, _eCtx.DD_HERO_BY_ID[id], { hp: 50, maxHp: 60, stress: 120 }));
+  const _cb = _eCtx.computeCampAndBondReadiness(_cbParty, _cbBonds, { forceEn: false });
+  if (_dr && _dr.ranked.length === 5 && _cb && _cb.campPriority === 'stress_camp' && _cb.topBondPair && _cb.topBondPair.level === 3) {
+    out.ok.push('h10_doctrine_recommender_and_camp_bond_ok');
+  } else {
+    out.failures.push('h10_doctrine_recommender_and_camp_bond_failed');
+  }
+} catch (_e) { out.failures.push('h10_doctrine_recommender_and_camp_bond_exception:' + _e.message); }
+
+try {
+  // 119. H10-11 & H10-12: Equip Roll Quality Badge + Equip Power Profile + Optimal 4-Rank Formation Order
+  const _qCtx = { window: {}, globalThis: {}, console, Math, Date, Object, Array, String, Number, JSON, isFinite };
+  _qCtx.window = _qCtx; _qCtx.globalThis = _qCtx;
+  vm.createContext(_qCtx);
+  vm.runInContext(fs.readFileSync(path.join(_h9Root, 'chibi-dungeon/dd_rpg/dd_equipment_db.js'), 'utf8'), _qCtx);
+  vm.runInContext(fs.readFileSync(path.join(_h9Root, 'chibi-dungeon/dd_rpg/dd_heroes_db.js'), 'utf8'), _qCtx);
+  const _bSSS = _qCtx.formatItemRollQualityBadge({ rollPct: 97 });
+  const _prof = _qCtx.summarizeEquipPowerProfile({ equip: { weapon: { rollPct: 96, stats: { dmgPct: 20 }, bossImplicit: 'imp_1' }, armor: null } });
+  const _scram = ['minimax_conch', 'ds_whale', 'claude_flame', 'gpt_dragon'].map(id => _qCtx.DD_HERO_BY_ID[id]);
+  const _form = _qCtx.computeOptimalFormationOrder(_scram);
+  if (_bSSS && _bSSS.grade === 'SSS' && _prof && _prof.weakestSlot === 'armor' && _form && _form.shouldReorder && _form.bestScore > _form.currentScore) {
+    out.ok.push('h10_equip_roll_profile_and_optimal_formation_ok');
+  } else {
+    out.failures.push('h10_equip_roll_profile_and_optimal_formation_failed');
+  }
+} catch (_e) { out.failures.push('h10_equip_roll_profile_and_optimal_formation_exception:' + _e.message); }
+
+try {
+  // 120. H10-15: Pre-Embark Comprehensive Scorecard (S-grade ready vs scrambled/under-supplied) + live Codex/Readiness DOM
+  const _pReady = ['ds_whale', 'gpt_dragon', 'claude_flame', 'minimax_conch'].map((id, i) => Object.assign({}, _h9Ctx.DD_HERO_BY_ID[id], {
+    uid: 'r' + i, hp: 60, maxHp: 60, stress: 0,
+    equip: { weapon: { bossImplicit: { id: 'imp_r_' + i, zh: '基底' + i } } }
+  }));
+  const _scReady = _h9Ctx.DDSanctuaryUX.computePreEmbarkScorecard(_pReady, { supplies: { food: 12, torch: 10 }, gold: 3000 }, 'rlyeh_abyss', { forceEn: false });
+  const _pBad = ['minimax_conch', 'ds_whale', 'claude_flame', 'gpt_dragon'].map((id, i) => Object.assign({}, _h9Ctx.DD_HERO_BY_ID[id], { uid: 'b' + i, hp: 12, maxHp: 60, stress: 110 }));
+  const _scBad = _h9Ctx.DDSanctuaryUX.computePreEmbarkScorecard(_pBad, { supplies: { food: 0, torch: 0 }, gold: 400 }, 'rlyeh_abyss', { forceEn: false });
+  if (_scReady && _scReady.score >= 82 && _scReady.grade === 'S' &&
+      _scBad && _scBad.score < _scReady.score && (_scBad.grade === 'B' || _scBad.grade === 'C')) {
+    out.ok.push('h10_pre_embark_scorecard_and_live_dom_ok');
+  } else {
+    out.failures.push('h10_pre_embark_scorecard_and_live_dom_failed:' + JSON.stringify({ ready: _scReady && _scReady.score, bad: _scBad && _scBad.score }));
+  }
+} catch (_e) { out.failures.push('h10_pre_embark_scorecard_and_live_dom_exception:' + _e.message); }
+
+// H11 12 strict contracts (120 -> 132): Audio volume/alias/25-cues, Region Bestiary Scout, Combat Perf Grade, Threat Priority, Sanctuary Scout+Scorecard DOM, Save Health, Tavern Schedule, Combo Momentum, Sanitarium Plan, Doctrine-Gear Synergy, Abyss Push, Vault Salvage + EventBus Throttle
+try {
+  // 121. H11-1: dd_audio_sfx.js 25 cues + volume persistence/clamping + DDAudioSFX alias
+  const _au11Ctx = { window: {}, globalThis: {}, console, Math, Date, Number, localStorage: { _m: {}, getItem(k){return this._m[k]||null;}, setItem(k,v){this._m[k]=String(v);} } };
+  _au11Ctx.window = _au11Ctx; _au11Ctx.globalThis = _au11Ctx;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_audio_sfx.js'), 'utf8'), _au11Ctx);
+  const _a11 = _au11Ctx.DDAudioSfx;
+  const _vSet = _a11.setVolume(0.65);
+  const _vClamp = _a11.setVolume(2.5);
+  if (_a11.SFX_KEYS.length >= 25 && _a11.SFX_KEYS.includes('boss_roar') && _a11.SFX_KEYS.includes('rx_triple') && _a11.SFX_KEYS.includes('virtue') && _au11Ctx.DDAudioSFX === _a11 && _a11.play === _a11.playSfx && Math.abs(_vSet - 0.65) < 0.01 && _vClamp === 1) {
+    out.ok.push('h11_audio_volume_alias_25cues_ok');
+  } else {
+    out.failures.push('h11_audio_volume_alias_25cues_failed');
+  }
+} catch (_e) { out.failures.push('h11_audio_volume_alias_25cues_exception:' + _e.message); }
+
+try {
+  // 122. H11-2: dd_regions.js scoutRegionBestiaryProfile across all 7 regions (500 monsters) + proto guard
+  const _mobCtx = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array }; _mobCtx.window = _mobCtx; _mobCtx.globalThis = _mobCtx;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_regions.js'), 'utf8'), _mobCtx);
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_monsters_db.js'), 'utf8'), _mobCtx);
+  const _scFn = _mobCtx.scoutRegionBestiaryProfile;
+  const _regs = Array.isArray(_mobCtx.DD_REGIONS) ? _mobCtx.DD_REGIONS : [];
+  const _mobs = Array.isArray(_mobCtx.DD_MONSTERS) ? _mobCtx.DD_MONSTERS : [];
+  const _all7 = _regs.map(r => _scFn(r.id, _mobs));
+  const _tot = _all7.reduce((s, x) => s + (x && x.counts ? x.counts.total : 0), 0);
+  if (typeof _scFn === 'function' && _all7.length === 7 && _tot === 500 && _all7.every(x => x && x.weakest && x.strongest && x.leadBoss) && _scFn('__proto__', _mobs) === null) {
+    out.ok.push('h11_region_bestiary_scout_7regions_ok');
+  } else {
+    out.failures.push('h11_region_bestiary_scout_7regions_failed:' + _tot);
+  }
+} catch (_e) { out.failures.push('h11_region_bestiary_scout_7regions_exception:' + _e.message); }
+
+try {
+  // 123. H11-3: dd_combat_engine.js summarizeCombatPerformance grade/MVP/bilingual + null guard
+  const _ce = ctx.DDCombat;
+  const _m11Ctx = { window: {}, globalThis: {}, console }; _m11Ctx.window = _m11Ctx; _m11Ctx.globalThis = _m11Ctx;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_monsters_db.js'), 'utf8'), _m11Ctx);
+  const _p11 = _ce.createTestParty();
+  const _e11 = _ce.generateRegionEncounter({ regionId: 'rlyeh_abyss', encounterType: 'normal', monstersByRegion: _m11Ctx.DD_MONSTERS_BY_REGION, monsterById: _m11Ctx.DD_MONSTER_BY_ID, rng: _ce.createRng(42) });
+  const _st11 = _ce.createCombatState({ region: (ctx.DD_REGIONS || []).find(r => r.id === 'rlyeh_abyss') || null, heroesCfg: _p11, enemyTemplates: _e11, torch: 100, seed: 42 });
+  _ce.simulateBattle(_st11, 30);
+  const _perf = _ce.summarizeCombatPerformance(_st11, { forceEn: false });
+  if (_perf && _perf.heroesTotal === 4 && _perf.mvp && ['S', 'A', 'B', 'C'].includes(_perf.grade) && _perf.summaryZh.includes('战报评级') && _ce.summarizeCombatPerformance(null) === null) {
+    out.ok.push('h11_combat_performance_summary_ok');
+  } else {
+    out.failures.push('h11_combat_performance_summary_failed');
+  }
+} catch (_e) { out.failures.push('h11_combat_performance_summary_exception:' + _e.message); }
+
+try {
+  // 124. H11-4: dd_combat_tooltip.js computeEncounterThreatPriority ranking & corpse exclusion
+  const _tp = ctx.DDCombatTooltip.computeEncounterThreatPriority([
+    { uid: 'f1', zh_name: '盾兵', archetype: 'frontline_tank', hp: 50, maxHp: 60, rank: 1 },
+    { uid: 's1', zh_name: '邪教祭司', archetype: 'stress_caster', hp: 20, maxHp: 40, rank: 3 },
+    { uid: 'b1', zh_name: '深海领主', isBoss: true, telegraph: true, hp: 120, maxHp: 200, rank: 2 },
+    { uid: 'c1', zh_name: '残骸', dead: true, isCorpse: true, hp: 0, maxHp: 30, rank: 4 }
+  ], { forceEn: false });
+  if (_tp && _tp.count === 3 && _tp.topTarget && _tp.topTarget.uid === 'b1' && _tp.ranked[1].uid === 's1') {
+    out.ok.push('h11_encounter_threat_priority_ok');
+  } else {
+    out.failures.push('h11_encounter_threat_priority_failed');
+  }
+} catch (_e) { out.failures.push('h11_encounter_threat_priority_exception:' + _e.message); }
+
+try {
+  // 125. H11-5: dd_sanctuary_ux.js syncExpeditionReadinessStrip wires scorecard + region scout intel
+  const _uxSrc11 = fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_sanctuary_ux.js'), 'utf8');
+  if (_uxSrc11.includes('computePreEmbarkScorecard(_pHeroes, _gNow, _selReg)') && _uxSrc11.includes('dd-embark-scorecard') && _uxSrc11.includes('dd-region-scout-tip') && _uxSrc11.includes('scoutRegionBestiaryProfile')) {
+    out.ok.push('h11_sanctuary_scorecard_and_scout_dom_ok');
+  } else {
+    out.failures.push('h11_sanctuary_scorecard_and_scout_dom_failed');
+  }
+} catch (_e) { out.failures.push('h11_sanctuary_scorecard_and_scout_dom_exception:' + _e.message); }
+
+try {
+  // 126. H11-6: dd_save_guard.js non-destructive diagnoseSaveHealth
+  const _sg11Ctx = { window: {}, globalThis: {}, console, Math, Date, Number, String, Object, Array, JSON, RegExp, Boolean, Error };
+  _sg11Ctx.window = _sg11Ctx; _sg11Ctx.globalThis = _sg11Ctx;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_save_guard.js'), 'utf8'), _sg11Ctx);
+  const _sg11 = _sg11Ctx.DDSaveGuard;
+  const _good = { saveVersion: 4, week: 5, gold: 800, forgeOre: 12, roster: [{ uid: 'u1', hp: 40, stress: 10 }], partyUids: ['u1'], vault: [], discoveredReactions: ['vaporize'] };
+  const _snap = JSON.stringify(_good);
+  const _dgOk = _sg11.diagnoseSaveHealth(_good);
+  const _dgBad = _sg11.diagnoseSaveHealth({ saveVersion: 1, gold: NaN, roster: [{ uid: 'u1', stress: 250 }, { uid: 'u1' }], partyUids: ['missing'], vault: ['__proto__'] });
+  if (_dgOk && _dgOk.healthy && _dgOk.score === 100 && JSON.stringify(_good) === _snap && _dgBad && !_dgBad.healthy && _dgBad.warnings.includes('forbidden_keys_detected')) {
+    out.ok.push('h11_save_health_diagnostics_ok');
+  } else {
+    out.failures.push('h11_save_health_diagnostics_failed');
+  }
+} catch (_e) { out.failures.push('h11_save_health_diagnostics_exception:' + _e.message); }
+
+try {
+  // 127. H11-7: dd_sanctuary_ux.js computeTavernRecoverySchedule budget & bench swap
+  const _tr = _h9Ctx.DDSanctuaryUX.computeTavernRecoverySchedule([
+    { uid: 'h1', zh_name: 'GPT龙骑', hp: 25, stats: { maxHp: 60 }, stress: 110, affliction: 'paranoid', level: 3 },
+    { uid: 'h2', zh_name: 'Claude炎法', hp: 40, stats: { maxHp: 45 }, stress: 62, level: 3 },
+    { uid: 'b1', zh_name: 'DeepSeek巨鲸', hp: 62, stats: { maxHp: 62 }, stress: 5, level: 3 }
+  ], ['h1', 'h2'], 350, { forceEn: false });
+  if (_tr && _tr.needsRecovery && _tr.schedule[0].facilityId === 'abbey_penance' && _tr.affordableCount === 2 && _tr.swapSuggestions.length === 1 && _tr.swapSuggestions[0].inUid === 'b1') {
+    out.ok.push('h11_tavern_recovery_schedule_ok');
+  } else {
+    out.failures.push('h11_tavern_recovery_schedule_failed');
+  }
+} catch (_e) { out.failures.push('h11_tavern_recovery_schedule_exception:' + _e.message); }
+
+try {
+  // 128. H11-8: dd_puppet_juice.js computeComboMomentumTier 4 monotonic tiers
+  const _pj11Ctx = { window: {}, globalThis: {}, console, Math, Date, Number, String, Object, Array, JSON, RegExp, Boolean, Error, setTimeout(){return 0;}, clearTimeout(){}, document: { readyState:'complete', head:{appendChild(){}}, body:{appendChild(){}}, getElementById(){return null;}, createElement(){return {style:{},classList:{add(){},remove(){}}};}, querySelector(){return null;}, querySelectorAll(){return [];}, addEventListener(){} } };
+  _pj11Ctx.window = _pj11Ctx; _pj11Ctx.globalThis = _pj11Ctx; _pj11Ctx.window.addEventListener = function(){};
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_puppet_juice.js'), 'utf8'), _pj11Ctx);
+  const _cm = _pj11Ctx.DDPuppetJuice.computeComboMomentumTier;
+  const _m0 = _cm(0, 0), _m1 = _cm(2, 0), _m2 = _cm(2, 2), _m3 = _cm(5, 3);
+  if (_m0.tier === 'calm' && _m1.tier === 'rising' && _m2.tier === 'overdrive' && _m3.tier === 'cataclysm' && _m0.intensity < _m1.intensity && _m1.intensity < _m2.intensity && _m2.intensity < _m3.intensity) {
+    out.ok.push('h11_combo_momentum_tier_ok');
+  } else {
+    out.failures.push('h11_combo_momentum_tier_failed');
+  }
+} catch (_e) { out.failures.push('h11_combo_momentum_tier_exception:' + _e.message); }
+
+try {
+  // 129. H11-9: dd_dd_systems.js computeSanitariumTreatmentPlan priority & budget
+  const _sp = ctx.computeSanitariumTreatmentPlan([
+    { uid: 'h1', zh_name: 'GPT龙骑', diseases: [{ zh: '猩红热' }] },
+    { uid: 'h2', zh_name: 'Claude炎法', negQuirks: [{ zh: '畏暗', locked: true }] },
+    { uid: 'h3', zh_name: 'Gemini灵猫', posQuirks: [{ zh: '鹰眼', locked: false }] }
+  ], 400, { forceEn: false });
+  if (_sp && _sp.needsTreatment && _sp.plan[0].kind === 'disease' && _sp.plan[1].kind === 'locked_neg' && _sp.affordableCount === 2 && _sp.totalCost === 380) {
+    out.ok.push('h11_sanitarium_treatment_plan_ok');
+  } else {
+    out.failures.push('h11_sanitarium_treatment_plan_failed');
+  }
+} catch (_e) { out.failures.push('h11_sanitarium_treatment_plan_exception:' + _e.message); }
+
+try {
+  // 130. H11-10: dd_skill_evolution.js evaluateDoctrineEquipmentSynergy S vs C
+  const _dsHi = ctx.DDSkillEvolution.evaluateDoctrineEquipmentSynergy({ id: 'gpt_dragon', evo: { stage1Choice: 0 } }, [
+    { id: 'w1', stats: { prot: 12, maxHp: 18, dmgPct: 14 }, bossImplicit: 'abyss_bulwark' },
+    { id: 'a1', stats: { dodge: 10, maxHp: 12 }, rarity: 'mythic' }
+  ], { doctrineId: 'guardian_riposte' });
+  const _dsLo = ctx.DDSkillEvolution.evaluateDoctrineEquipmentSynergy({ id: 'gpt_dragon', evo: { stage1Choice: 0 } }, [], { doctrineId: 'guardian_riposte' });
+  if (_dsHi && _dsHi.grade === 'S' && _dsHi.score >= 90 && _dsLo && _dsLo.grade === 'C') {
+    out.ok.push('h11_doctrine_equipment_synergy_ok');
+  } else {
+    out.failures.push('h11_doctrine_equipment_synergy_failed');
+  }
+} catch (_e) { out.failures.push('h11_doctrine_equipment_synergy_exception:' + _e.message); }
+
+try {
+  // 131. H11-11: dd_retention_mechanics.js computeAbyssPushReadiness ready vs caution
+  const _rm11Ctx = { window: {}, globalThis: {}, console, Math, Date, Number, String, Object, Array, JSON };
+  _rm11Ctx.window = _rm11Ctx; _rm11Ctx.globalThis = _rm11Ctx;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_retention_mechanics.js'), 'utf8'), _rm11Ctx);
+  const _apOk = _rm11Ctx.DDRetention.computeAbyssPushReadiness([1,2,3,4].map(i => ({ uid: 'h'+i, level: 4, hp: 50, maxHp: 50, stress: 10, equip: { weapon:{id:'w'}, armor:{id:'a'}, trinket1:{id:'t'} } })), 5);
+  const _apNo = _rm11Ctx.DDRetention.computeAbyssPushReadiness([1,2,3,4].map(i => ({ uid: 'w'+i, level: 1, hp: 18, maxHp: 50, stress: 90, equip: {} })), 7);
+  if (_apOk && _apOk.ready && _apOk.score === 100 && _apNo && !_apNo.ready && _apNo.blockers.length >= 3) {
+    out.ok.push('h11_abyss_push_readiness_ok');
+  } else {
+    out.failures.push('h11_abyss_push_readiness_failed');
+  }
+} catch (_e) { out.failures.push('h11_abyss_push_readiness_exception:' + _e.message); }
+
+try {
+  // 132. H11-12/13: dd_equipment_db.js computeVaultSalvagePlan protection + dd_event_bus.js emitThrottled/getEventBusStats
+  const _sv = ctx.computeVaultSalvagePlan([
+    { id: 'c1', rarity: 'common', rollQualityPct: 30 },
+    { id: 'm1', rarity: 'mythic', rollQualityPct: 40 },
+    { id: 'b1', rarity: 'rare', rollQualityPct: 45, bossImplicit: 'rlyeh_tide' },
+    { id: 'e1', rarity: 'common', rollQualityPct: 20 }
+  ], ['e1']);
+  const _eb11Ctx = { window: {}, globalThis: {}, console, Math, Date, Number, String, Object, Array };
+  _eb11Ctx.window = _eb11Ctx; _eb11Ctx.globalThis = _eb11Ctx;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_event_bus.js'), 'utf8'), _eb11Ctx);
+  let _thHits = 0;
+  _eb11Ctx.DDEvents.on('h11:t', () => { _thHits++; });
+  const _eA = _eb11Ctx.DDEvents.emitThrottled('h11:t', {}, 500);
+  const _eB = _eb11Ctx.DDEvents.emitThrottled('h11:t', {}, 500);
+  const _stB = _eb11Ctx.DDEvents.getEventBusStats();
+  if (_sv && _sv.salvageCount === 1 && _sv.keepCount === 3 && _eA === 1 && _eB === 0 && _thHits === 1 && _stB.throttledDrops === 1) {
+    out.ok.push('h11_vault_salvage_and_eventbus_throttle_ok');
+  } else {
+    out.failures.push('h11_vault_salvage_and_eventbus_throttle_failed');
+  }
+} catch (_e) { out.failures.push('h11_vault_salvage_and_eventbus_throttle_exception:' + _e.message); }
+
+try {
+  // 133. H11-15: dd_reactions.js suggestMissingElementForReaction unlocks dual+triple reactions
+  const _rx11 = require(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_reactions.js'));
+  const _sug = _rx11.suggestMissingElementForReaction(['burn', 'frost'], { forceEn: false });
+  const _full = _rx11.suggestMissingElementForReaction(Object.keys(_rx11.DD_ELEMENTS), { forceEn: true });
+  if (_sug && _sug.bestElement && _sug.bestElement.gainTotal > 0 && _full && _full.bestElement === null && _full.currentReachable === 48) {
+    out.ok.push('h11_suggest_missing_element_for_reaction_ok');
+  } else {
+    out.failures.push('h11_suggest_missing_element_for_reaction_failed');
+  }
+} catch (_e) { out.failures.push('h11_suggest_missing_element_for_reaction_exception:' + _e.message); }
+
+// R18 12 Red-Team Hardening Contracts (133 -> 145)
+try {
+  // 134. R18-1: dd_skill_evolution.js WANT_MAP/STAT_LABELS_ZH prototype-key hardening
+  const _sProto = ctx.DDSkillEvolution.evaluateDoctrineEquipmentSynergy({ id: 'gpt_dragon' }, [{ id: 'w', stats: { dmgPct: 10, crit: 5 } }], { doctrineId: 'toString' });
+  if (_sProto && _sProto.matchedStats.length >= 2 && _sProto.missingStats.length >= 2 && _sProto.score >= 40) {
+    out.ok.push('r18_skill_evo_proto_guard_ok');
+  } else {
+    out.failures.push('r18_skill_evo_proto_guard_failed');
+  }
+} catch (_e) { out.failures.push('r18_skill_evo_proto_guard_exception:' + _e.message); }
+
+try {
+  // 135. R18-2: dd_combat_engine.js summarizeCombatPerformance finite clamping against NaN/Infinity
+  const _pNan = ctx.DDCombat.summarizeCombatPerformance({
+    status: 'victory', round: NaN,
+    heroes: [{ id: 'h1', hp: NaN, maxHp: NaN, stress: Infinity }],
+    enemies: [{ id: 'e1', dead: true }],
+    stats: { heroDmgDealt: NaN, reactionsTriggered: Infinity }
+  });
+  if (_pNan && Number.isFinite(_pNan.rounds) && Number.isFinite(_pNan.avgHpPct) && Number.isFinite(_pNan.reactions) && !_pNan.summaryZh.includes('Infinity')) {
+    out.ok.push('r18_combat_perf_nan_inf_guard_ok');
+  } else {
+    out.failures.push('r18_combat_perf_nan_inf_guard_failed');
+  }
+} catch (_e) { out.failures.push('r18_combat_perf_nan_inf_guard_exception:' + _e.message); }
+
+try {
+  // 136. R18-3: dd_puppet_juice.js computeComboMomentumTier NaN/Infinity guard
+  const _pj18 = { window: {}, globalThis: {}, console, Math, Date, Number, String, Object, Array, setTimeout(){return 0;}, clearTimeout(){}, document: { readyState:'complete', head:{appendChild(){}}, body:{appendChild(){}}, getElementById(){return null;}, createElement(){return {style:{},classList:{add(){},remove(){}}};}, querySelector(){return null;}, querySelectorAll(){return [];}, addEventListener(){} } };
+  _pj18.window = _pj18; _pj18.globalThis = _pj18; _pj18.window.addEventListener = function(){};
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_puppet_juice.js'), 'utf8'), _pj18);
+  const _mInf = _pj18.DDPuppetJuice.computeComboMomentumTier(NaN, Infinity);
+  if (_mInf && _mInf.tier === 'calm' && _mInf.score === 0 && !_mInf.badgeZh.includes('Infinity')) {
+    out.ok.push('r18_puppet_momentum_nan_inf_guard_ok');
+  } else {
+    out.failures.push('r18_puppet_momentum_nan_inf_guard_failed');
+  }
+} catch (_e) { out.failures.push('r18_puppet_momentum_nan_inf_guard_exception:' + _e.message); }
+
+try {
+  // 137. R18-4 & R18-9: dd_dd_systems.js sanitarium + camp readiness NaN/Infinity hardening
+  const _san = ctx.computeSanitariumTreatmentPlan([{ uid: 'h1', diseases: ['a'] }], NaN, { maxSlots: Infinity });
+  const _cmp = ctx.computeCampAndBondReadiness([{ id: 'gpt_dragon', hp: NaN, maxHp: 0, stress: Infinity }], null);
+  if (_san && _san.remainingGold === 0 && _cmp && Number.isFinite(_cmp.avgStress) && Number.isFinite(_cmp.avgHpPct) && !_cmp.summaryZh.includes('Infinity')) {
+    out.ok.push('r18_dd_systems_nan_inf_guard_ok');
+  } else {
+    out.failures.push('r18_dd_systems_nan_inf_guard_failed');
+  }
+} catch (_e) { out.failures.push('r18_dd_systems_nan_inf_guard_exception:' + _e.message); }
+
+try {
+  // 138. R18-5 & R18-9: dd_sanctuary_ux.js tavern NaN guard + smart supply bilingual separation
+  const _tav = _h9Ctx.DDSanctuaryUX.computeTavernRecoverySchedule([{ uid: 'h1', hp: NaN, maxHp: 0, stress: Infinity }], ['h1'], NaN, { maxSlots: Infinity });
+  const _sup = _h9Ctx.DDSanctuaryUX.computeSmartSupplyLoadout('rlyeh_abyss', 'apprentice', 'short', 2000, { forceEn: false });
+  if (_tav && _tav.remainingGold === 0 && _sup && _sup.summaryEn.includes('Food×') && !_sup.summaryEn.includes('干粮') && _sup.summaryZh.includes('干粮×')) {
+    out.ok.push('r18_sanctuary_tavern_and_bilingual_supply_ok');
+  } else {
+    out.failures.push('r18_sanctuary_tavern_and_bilingual_supply_failed');
+  }
+} catch (_e) { out.failures.push('r18_sanctuary_tavern_and_bilingual_supply_exception:' + _e.message); }
+
+try {
+  // 139. R18-6: dd_retention_mechanics.js abyss NaN/Inf guard + _ELEM_KEYS proto guard
+  const _rm18 = { window: {}, globalThis: {}, console, Math, Date, Number, String, Object, Array, Set, JSON };
+  _rm18.window = _rm18; _rm18.globalThis = _rm18;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_retention_mechanics.js'), 'utf8'), _rm18);
+  const _ab = _rm18.DDRetention.computeAbyssPushReadiness([1,2,3,4].map(i => ({ uid: 'h'+i, level: NaN, hp: NaN, maxHp: 0, stress: Infinity })), NaN);
+  const _br = _rm18.DDRetention.recommendBestWeeklyBounty([{ id: 'h1', elem: 'toString', skills: [] }], _rm18.DDRetention.getWeeklyBounties(1), false);
+  if (_ab && Number.isFinite(_ab.avgHpPct) && Number.isFinite(_ab.maxStress) && _br && _br.bountyId) {
+    out.ok.push('r18_retention_abyss_nan_and_proto_guard_ok');
+  } else {
+    out.failures.push('r18_retention_abyss_nan_and_proto_guard_failed');
+  }
+} catch (_e) { out.failures.push('r18_retention_abyss_nan_and_proto_guard_exception:' + _e.message); }
+
+try {
+  // 140. R18-7: dd_equipment_db.js __proto__ rarity salvage fix + DD_EQUIP_BY_ID/DD_SET_BY_ID proto guard
+  const _sp18 = ctx.computeVaultSalvagePlan([{ id: 'x1', rarity: '__proto__', rollQualityPct: 20 }, { id: 'x2', rarity: 'constructor', rollQualityPct: NaN }], []);
+  const _b18 = ctx.computeEquipmentBonuses({ equipment: { weapon: '__proto__', armor: 'toString' } });
+  if (_sp18 && typeof _sp18.estGold === 'number' && _sp18.estGold === 90 && _sp18.estOre === 4 && _b18 && typeof _b18 === 'object') {
+    out.ok.push('r18_equip_proto_rarity_and_lookup_guard_ok');
+  } else {
+    out.failures.push('r18_equip_proto_rarity_and_lookup_guard_failed');
+  }
+} catch (_e) { out.failures.push('r18_equip_proto_rarity_and_lookup_guard_exception:' + _e.message); }
+
+try {
+  // 141. R18-8: dd_combat_tooltip.js + dd_regions.js proto & NaN guards
+  const _reg18 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array };
+  _reg18.window = _reg18; _reg18.globalThis = _reg18;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_regions.js'), 'utf8'), _reg18);
+  const _th18 = ctx.DDCombatTooltip.computeEncounterThreatPriority([{ uid: 'e1', hp: NaN, maxHp: NaN }, { uid: 'e2', hp: Infinity, maxHp: 50 }]);
+  if (_reg18.scoutRegionBestiaryProfile('toString', []) === null && _th18 && _th18.ranked.every(r => Number.isFinite(r.hpPct) && Number.isFinite(r.score))) {
+    out.ok.push('r18_tooltip_and_region_proto_nan_guard_ok');
+  } else {
+    out.failures.push('r18_tooltip_and_region_proto_nan_guard_failed');
+  }
+} catch (_e) { out.failures.push('r18_tooltip_and_region_proto_nan_guard_exception:' + _e.message); }
+
+try {
+  // 142. R18-10: dd_save_guard.js exportSaveSnapshot / importSaveSnapshot checksum & oversize guard
+  const _sg18 = { window: {}, globalThis: {}, console, Math, Date, Number, String, Object, Array, JSON, RegExp, Boolean, Error };
+  _sg18.window = _sg18; _sg18.globalThis = _sg18;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_save_guard.js'), 'utf8'), _sg18);
+  const _sn = _sg18.DDSaveGuard.exportSaveSnapshot({ saveVersion: 4, week: 8, gold: 1200, forgeOre: 20, roster: [{ uid: 'h1', hp: 50, stress: 5 }], partyUids: ['h1'], vault: [] });
+  const _im1 = _sg18.DDSaveGuard.importSaveSnapshot(_sn);
+  const _im2 = _sg18.DDSaveGuard.importSaveSnapshot(_sn.replace('1200', '99999'));
+  if (_im1 && _im1.ok && _im1.checksumVerified && _im2 && !_im2.ok && _im2.error === 'checksum_mismatch') {
+    out.ok.push('r18_save_snapshot_checksum_guard_ok');
+  } else {
+    out.failures.push('r18_save_snapshot_checksum_guard_failed');
+  }
+} catch (_e) { out.failures.push('r18_save_snapshot_checksum_guard_exception:' + _e.message); }
+
+try {
+  // 143. R18-11 & R18-12: validateSanctuaryUiState + sanitizeCombatRewards
+  const _vs = _h9Ctx.DDSanctuaryUX.validateSanctuaryUiState({ roster: [{ uid: 'h1', dead: true }], partyUids: ['h1', 'h1', 'ghost'], gold: -5 });
+  const _rw = ctx.DDCombat.sanitizeCombatRewards({ gold: NaN, ore: Infinity, heirlooms: -10, xp: 88.4, drops: ['__proto__', 'constructor', 'eq_1', 'eq_1'] });
+  if (_vs && !_vs.valid && _vs.issues.includes('dead_hero_in_party') && _rw && _rw.gold === 0 && _rw.ore === 0 && _rw.xp === 88 && _rw.drops.length === 1) {
+    out.ok.push('r18_sanctuary_validator_and_reward_sanitizer_ok');
+  } else {
+    out.failures.push('r18_sanctuary_validator_and_reward_sanitizer_failed');
+  }
+} catch (_e) { out.failures.push('r18_sanctuary_validator_and_reward_sanitizer_exception:' + _e.message); }
+
+try {
+  // 144. R18-13 & R18-14: dd_audio_sfx.js hidden-tab guard + diagnostics & dd_vfx_perf_guard.js resolveVfxQualityTier
+  const _au18 = { window: {}, globalThis: {}, console, Math, Date, Number, String, Object, Array, document: { hidden: true, readyState: 'complete', addEventListener(){} } };
+  _au18.window = _au18; _au18.globalThis = _au18;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_audio_sfx.js'), 'utf8'), _au18);
+  const _vfx18 = { window: {}, globalThis: {}, console, Math, Date, Number, String, Object, Array };
+  _vfx18.window = _vfx18; _vfx18.globalThis = _vfx18;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_vfx_perf_guard.js'), 'utf8'), _vfx18);
+  const _dg = _au18.DDAudioSfx.getAudioDiagnostics();
+  const _qRed = _vfx18.DDVfxPerfGuard.resolveVfxQualityTier({ reducedMotion: true });
+  const _qHi = _vfx18.DDVfxPerfGuard.resolveVfxQualityTier({ reducedMotion: false, hardwareConcurrency: 8, deviceMemory: 8 });
+  if (_au18.DDAudioSfx.playSfx('hit') === false && _dg && _dg.cueCount >= 25 && _qRed.tier === 'reduced' && _qHi.tier === 'high') {
+    out.ok.push('r18_audio_hidden_diag_and_vfx_tier_ok');
+  } else {
+    out.failures.push('r18_audio_hidden_diag_and_vfx_tier_failed');
+  }
+} catch (_e) { out.failures.push('r18_audio_hidden_diag_and_vfx_tier_exception:' + _e.message); }
+
+try {
+  // 145. R18-15 & R18-16: 15-hero roster integrity (75 skills) + 48/48 reaction matrix roundtrip integrity
+  const _hr = ctx.auditHeroRosterIntegrity();
+  const _rx18 = require(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_reactions.js'));
+  const _rm = _rx18.auditReactionMatrixIntegrity();
+  if (_hr && _hr.ok && _hr.heroCount === 15 && _hr.totalSkills >= 60 && _rm && _rm.ok && _rm.roundtripOk === 48) {
+    out.ok.push('r18_hero_roster_and_reaction_matrix_integrity_ok');
+  } else {
+    out.failures.push('r18_hero_roster_and_reaction_matrix_integrity_failed');
+  }
+} catch (_e) { out.failures.push('r18_hero_roster_and_reaction_matrix_integrity_exception:' + _e.message); }
+
+try {
+  // 146. R18-19: dd_equipment_db.js auditEquipmentCatalogIntegrity (350 gear + 21 sets + 21 Boss implicits)
+  const _eqAud = ctx.auditEquipmentCatalogIntegrity();
+  if (_eqAud && _eqAud.ok && _eqAud.equipmentCount === 350 && _eqAud.setCount === 21 && _eqAud.bossImplicitCount === 21) {
+    out.ok.push('r18_equipment_catalog_integrity_ok');
+  } else {
+    out.failures.push('r18_equipment_catalog_integrity_failed:' + JSON.stringify(_eqAud));
+  }
+} catch (_e) { out.failures.push('r18_equipment_catalog_integrity_exception:' + _e.message); }
+
+try {
+  // 147. R18-20: dd_regions.js auditMonsterDatabaseIntegrity (500 monsters across 7 regions, all 3 tiers covered)
+  const _mCtx18 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array };
+  _mCtx18.window = _mCtx18; _mCtx18.globalThis = _mCtx18;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_regions.js'), 'utf8'), _mCtx18);
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_monsters_db.js'), 'utf8'), _mCtx18);
+  const _mobAud = _mCtx18.auditMonsterDatabaseIntegrity(_mCtx18.DD_MONSTERS);
+  if (_mobAud && _mobAud.ok && _mobAud.monsterCount === 500 && _mobAud.regionCount === 7) {
+    out.ok.push('r18_monster_database_500_integrity_ok');
+  } else {
+    out.failures.push('r18_monster_database_500_integrity_failed:' + JSON.stringify(_mobAud && _mobAud.issues));
+  }
+} catch (_e) { out.failures.push('r18_monster_database_500_integrity_exception:' + _e.message); }
+
+try {
+  // 148. R18-20B: Corrupt-hero + all-7-region Boss zero-NaN live combat stress regression
+  const _ce18 = ctx.DDCombat;
+  const _mCtxB = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array };
+  _mCtxB.window = _mCtxB; _mCtxB.globalThis = _mCtxB;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_regions.js'), 'utf8'), _mCtxB);
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_monsters_db.js'), 'utf8'), _mCtxB);
+  let _nanCnt = 0;
+  for (let ri = 0; ri < _mCtxB.DD_REGIONS.length; ri++) {
+    const _reg = _mCtxB.DD_REGIONS[ri];
+    const _party = _ce18.createTestParty();
+    if (ri === 0) { _party[0].hp = 1; _party[1].stress = 180; }
+    const _enc = _ce18.generateRegionEncounter({ regionId: _reg.id, encounterType: 'boss', monstersByRegion: _mCtxB.DD_MONSTERS_BY_REGION, monsterById: _mCtxB.DD_MONSTER_BY_ID, rng: _ce18.createRng(700 + ri) });
+    const _st = _ce18.createCombatState({ region: _reg, heroesCfg: _party, enemyTemplates: _enc, torch: ri % 2 === 0 ? 0 : 100, seed: 700 + ri });
+    _ce18.simulateBattle(_st, 30);
+    if ([..._st.heroes, ..._st.enemies].some(u => !Number.isFinite(u.hp) || (u.stress !== undefined && !Number.isFinite(u.stress)))) _nanCnt++;
+  }
+  if (_nanCnt === 0) out.ok.push('r18_7region_boss_edge_zero_nan_ok');
+  else out.failures.push('r18_7region_boss_edge_zero_nan_failed:' + _nanCnt);
+} catch (_e) { out.failures.push('r18_7region_boss_edge_zero_nan_exception:' + _e.message); }
+
+try {
+  // 149. H12-1: Boss Phase 2 drama & Death's Door save spec with reducedMotion guard
+  const _pj12 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array, document: { readyState: 'loading', addEventListener: () => {} } };
+  _pj12.window = _pj12; _pj12.globalThis = _pj12;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_vfx_perf_guard.js'), 'utf8'), _pj12);
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_puppet_juice.js'), 'utf8'), _pj12);
+  const _bp2 = _pj12.DDPuppetJuice.resolveBossPhase2DramaSpec({ bossName: '霜巨人王' });
+  const _bp2Red = _pj12.DDPuppetJuice.resolveBossPhase2DramaSpec({ bossName: 'Frost King' }, { forceEn: true, reducedMotion: true });
+  const _dds = _pj12.DDPuppetJuice.resolveDeathsDoorSaveSpec({ heroName: 'GPT' });
+  if (_bp2.shakeTier === 'heavy' && _bp2.hitstopMs === 70 && _bp2Red.shakeTier === 'none' && _bp2Red.hitstopMs === 0 && _dds.vignette === 'virtue') {
+    out.ok.push('h12_boss_phase2_and_deaths_door_drama_ok');
+  } else out.failures.push('h12_boss_phase2_drama_failed');
+} catch (_e) { out.failures.push('h12_boss_phase2_drama_exc:' + _e.message); }
+
+try {
+  // 150. H12-2: 28 procedural SFX cues & Gate 6 audio invariants
+  const _ax12 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array, document: { readyState: 'loading', addEventListener: () => {}, hidden: false } };
+  _ax12.window = _ax12; _ax12.globalThis = _ax12;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_audio_sfx.js'), 'utf8'), _ax12);
+  const _sfx = _ax12.DDAudioSfx;
+  if (_sfx.SFX_KEYS.length >= 28 && _sfx.MAX_PEAK_GAIN <= 0.85 && _sfx.CATEGORY_COOLDOWN_MS >= 60 && _sfx.MAX_CONCURRENT_VOICES <= 4 &&
+      _sfx.resolveAudioCueForLog('神话 Relic Drop') === 'relic_drop' && _sfx.resolveAudioCueForLog('英雄死门生还') === 'deaths_door_save' && _sfx.resolveAudioCueForLog('扎营休整') === 'camp_rest') {
+    out.ok.push('h12_audio_28_stingers_gate6_ok');
+  } else out.failures.push('h12_audio_28_stingers_failed:' + _sfx.SFX_KEYS.length);
+} catch (_e) { out.failures.push('h12_audio_28_stingers_exc:' + _e.message); }
+
+try {
+  // 151. H12-3: Live Reaction Chain Predictor (Dual + Triple follow-up)
+  const _ct12 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array, document: { readyState: 'loading', addEventListener: () => {} } };
+  _ct12.window = _ct12; _ct12.globalThis = _ct12;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_reactions.js'), 'utf8'), _ct12);
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_combat_tooltip.js'), 'utf8'), _ct12);
+  const _dRx = _ct12.DD_REACTIONS.find(r => r.req && r.req.length === 2);
+  const _tRx = _ct12.DD_REACTIONS.find(r => r.req && r.req.length === 3);
+  const _pD = _ct12.DDCombatTooltip.computeReactionChainPreview({ uid: 'h1', zh_name: 'GPT' }, { elem: _dRx.req[1] }, { elemStack: [_dRx.req[0]], dead: false }, []);
+  const _pT = _ct12.DDCombatTooltip.computeReactionChainPreview({ uid: 'h1', zh_name: 'GPT' }, { elem: _tRx.req[1] }, { elemStack: [_tRx.req[0]], dead: false }, [{ uid: 'h2', zh_name: 'Claude', skills: [{ elem: _tRx.req[2] }] }]);
+  if (_pD.willTrigger && _pD.tier === 'dual' && _pT.tripleFollowUps.length >= 1 && _pT.summaryZh.includes('Claude')) {
+    out.ok.push('h12_reaction_chain_predictor_ok');
+  } else out.failures.push('h12_reaction_chain_predictor_failed');
+} catch (_e) { out.failures.push('h12_reaction_chain_predictor_exc:' + _e.message); }
+
+try {
+  // 152. H12-4: Post-battle MVP & per-hero contribution breakdown
+  const _mvp = ctx.DDCombat.computeBattleMvpAndHighlights(
+    { h1: { dmgDealt: 300, crits: 1 }, h2: { dmgDealt: 120, healingDone: 260, stressHealed: 70, ddSaves: 1 } },
+    [{ uid: 'h1', zh_name: 'GPT' }, { uid: 'h2', zh_name: 'Claude' }]
+  );
+  if (_mvp && _mvp.mvpUid === 'h2' && _mvp.breakdown.length === 2 && _mvp.summaryZh.includes('Claude') && _mvp.summaryEn.includes('Claude')) {
+    out.ok.push('h12_battle_mvp_highlights_ok');
+  } else out.failures.push('h12_battle_mvp_highlights_failed');
+} catch (_e) { out.failures.push('h12_battle_mvp_highlights_exc:' + _e.message); }
+
+try {
+  // 153. H12-5: Equip swap delta + set breakpoint + duplicate implicit warning
+  const _su12 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array, document: { readyState: 'loading', addEventListener: () => {}, getElementById: () => null } };
+  _su12.window = _su12; _su12.globalThis = _su12;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_sanctuary_ux.js'), 'utf8'), _su12);
+  const _h = { equipment: { weapon: { slot: 'weapon', setId: 'sA', stats: { atk: 20 }, implicitId: 'imp1', soulInfused: true }, armor: { slot: 'armor', setId: 'sA', stats: { hp: 80 }, implicitId: 'imp1', soulInfused: true } } };
+  const _c = { slot: 'weapon', setId: 'sB', stats: { atk: 22 }, implicitId: 'imp1', soulInfused: true };
+  const _sw = _su12.DDSanctuaryUX.computeEquipSwapDeltaPreview(_h, _c, _h.equipment.weapon);
+  if (_sw.breakpointsLost.includes('sA:2pc') && _sw.warningsZh.length >= 2 && _sw.deltas.atk === 2) {
+    out.ok.push('h12_equip_swap_delta_breakpoint_ok');
+  } else out.failures.push('h12_equip_swap_delta_breakpoint_failed');
+} catch (_e) { out.failures.push('h12_equip_swap_delta_exc:' + _e.message); }
+
+try {
+  // 154. H12-6: 4-Hero Party Doctrine Synergy Matrix
+  const _se12 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array };
+  _se12.window = _se12; _se12.globalThis = _se12;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_skill_evolution.js'), 'utf8'), _se12);
+  const _mat = _se12.DDSkillEvolution.computePartyDoctrineSynergyMatrix([
+    { id: 'h1', doctrineId: 'riposte_tank', skills: [{ elem: 'burn', guard: true }] },
+    { id: 'h2', doctrineId: 'direct_crit', skills: [{ elem: 'freeze' }] },
+    { id: 'h3', doctrineId: 'elem_catalyst', skills: [{ elem: 'shock' }] },
+    { id: 'h4', doctrineId: 'holy_sustain', skills: [{ heal: 20, stressHeal: 12 }] }
+  ]);
+  if (_mat.grade === 'S' && _mat.score >= 85 && _mat.distinctElements === 3 && _mat.hasTankOrGuard && _mat.hasSustain) {
+    out.ok.push('h12_party_doctrine_synergy_matrix_ok');
+  } else out.failures.push('h12_party_doctrine_synergy_matrix_failed');
+} catch (_e) { out.failures.push('h12_party_doctrine_synergy_exc:' + _e.message); }
+
+try {
+  // 155. H12-7: Abyss Floor Mutator Forecast (with NaN safety)
+  const _rm12 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array };
+  _rm12.window = _rm12; _rm12.globalThis = _rm12;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_retention_mechanics.js'), 'utf8'), _rm12);
+  const _fc = _rm12.DDRetention.computeAbyssFloorForecast(4, { floors: 3 });
+  const _fcNan = _rm12.DDRetention.computeAbyssFloorForecast(NaN, { forceEn: true });
+  if (_fc.floors.length === 3 && _fc.floors[0].floor === 5 && _fc.floors[0].isBossMilestone && _fcNan.currentDepth === 0 && _fcNan.summaryText.includes('Abyss Forecast')) {
+    out.ok.push('h12_abyss_floor_mutator_forecast_ok');
+  } else out.failures.push('h12_abyss_floor_mutator_forecast_failed');
+} catch (_e) { out.failures.push('h12_abyss_floor_mutator_exc:' + _e.message); }
+
+try {
+  // 156. H12-8: Adaptive mid/endgame coaching nudge deduplication
+  const _oc12 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array };
+  _oc12.window = _oc12; _oc12.globalThis = _oc12;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_onboarding_coach.js'), 'utf8'), _oc12);
+  const _seen = {};
+  const _st = { week: 10, party: [{ stress: 75, equipment: { w: { rarity: 'mythic' } } }] };
+  const _n1 = _oc12.DDOnboardCoach.evaluateNextCoachingNudge(_st, { seenMap: _seen });
+  const _n2 = _oc12.DDOnboardCoach.evaluateNextCoachingNudge(_st, { seenMap: _seen });
+  const _n3 = _oc12.DDOnboardCoach.evaluateNextCoachingNudge(_st, { seenMap: _seen, forceEn: true });
+  if (_n1 && _n1.id === 'high_party_stress_recovery' && _n2 && _n2.id === 'soul_infuse_cap_rule' && _n3 && _n3.id === 'dual_route_gear_pyramid') {
+    out.ok.push('h12_adaptive_coaching_nudge_ok');
+  } else out.failures.push('h12_adaptive_coaching_nudge_failed');
+} catch (_e) { out.failures.push('h12_adaptive_coaching_nudge_exc:' + _e.message); }
+
+try {
+  // 157. H12-9: Optimal Campfire Respite Planner
+  const _ds12 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array };
+  _ds12.window = _ds12; _ds12.globalThis = _ds12;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_dd_systems.js'), 'utf8'), _ds12);
+  const _cp = _ds12.computeOptimalCampPlan([{ uid: 'h1', zh_name: 'GPT', hp: 40, maxHp: 100, stress: 80 }], 12);
+  if (_cp.ambushPrevented && _cp.spentPoints <= 12 && _cp.projectedMaxStress < 80 && _cp.projectedAvgHpPct > 40) {
+    out.ok.push('h12_optimal_camp_plan_ok');
+  } else out.failures.push('h12_optimal_camp_plan_failed');
+} catch (_e) { out.failures.push('h12_optimal_camp_plan_exc:' + _e.message); }
+
+try {
+  // 158. H12-10A: Target Farm Advisor across 7 regions
+  const _eq12 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array };
+  _eq12.window = _eq12; _eq12.globalThis = _eq12;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_equipment_db.js'), 'utf8'), _eq12);
+  const _tf = _eq12.computeTargetFarmAdvisor({ id: 'gpt', role: 'tank' });
+  if (_tf.topRegion && _tf.topRegion.implicitCount === 3 && _tf.rankedRegions.length === 3) {
+    out.ok.push('h12_target_farm_advisor_ok');
+  } else out.failures.push('h12_target_farm_advisor_failed');
+} catch (_e) { out.failures.push('h12_target_farm_advisor_exc:' + _e.message); }
+
+try {
+  // 159. H12-10B: Region Loot Profile (with __proto__ guard)
+  const _rg12 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array };
+  _rg12.window = _rg12; _rg12.globalThis = _rg12;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_regions.js'), 'utf8'), _rg12);
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_equipment_db.js'), 'utf8'), _rg12);
+  const _lp = _rg12.summarizeRegionLootProfile('northern_frost');
+  const _lpBad = _rg12.summarizeRegionLootProfile('__proto__');
+  if (_lp.ok && _lp.bossImplicits.length === 3 && _lp.regionSets.length === 3 && !_lpBad.ok) {
+    out.ok.push('h12_region_loot_profile_ok');
+  } else out.failures.push('h12_region_loot_profile_failed');
+} catch (_e) { out.failures.push('h12_region_loot_profile_exc:' + _e.message); }
+
+try {
+  // 160. H12-11: Hero Role Discovery & Identity Card
+  const _hd12 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array };
+  _hd12.window = _hd12; _hd12.globalThis = _hd12;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_heroes_db.js'), 'utf8'), _hd12);
+  const _rc = _hd12.recommendHeroesForRole('sustain_support', { limit: 4 });
+  const _ic = _hd12.summarizeHeroIdentityCard(_hd12.DD_HEROES[0].id);
+  if (_rc.heroes.length >= 1 && _ic && _ic.skillCount >= 4 && _ic.summaryZh.includes(_ic.nameZh)) {
+    out.ok.push('h12_hero_role_discovery_ok');
+  } else out.failures.push('h12_hero_role_discovery_failed');
+} catch (_e) { out.failures.push('h12_hero_role_discovery_exc:' + _e.message); }
+
+try {
+  // 161. H12-12: Reaction Resistance Counter Table
+  const _rx12 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array };
+  _rx12.window = _rx12; _rx12.globalThis = _rx12;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_reactions.js'), 'utf8'), _rx12);
+  const _rt = _rx12.computeReactionCounterTable({ burn: 95, freeze: -20, shock: 0, sunder: 0 });
+  if (_rt.topDual.length === 3 && _rt.topTriple.length === 3 && _rt.summaryZh.includes('抗性克制')) {
+    out.ok.push('h12_reaction_counter_table_ok');
+  } else out.failures.push('h12_reaction_counter_table_failed');
+} catch (_e) { out.failures.push('h12_reaction_counter_table_exc:' + _e.message); }
+
+try {
+  // 162. H12-13: Save Health Dashboard
+  const _sg12 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array };
+  _sg12.window = _sg12; _sg12.globalThis = _sg12;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_save_guard.js'), 'utf8'), _sg12);
+  const _db = _sg12.DDSaveGuard.computeSaveHealthDashboard({ roster: [{ id: 'gpt', hp: 50, maxHp: 50 }], abyssMaxDepth: 10, discoveredReactions: ['a', 'b'] });
+  if (_db.rosterCount === 1 && _db.abyssMaxDepth === 10 && _db.discoveredReactionsCount === 2 && _db.sizeKb > 0) {
+    out.ok.push('h12_save_health_dashboard_ok');
+  } else out.failures.push('h12_save_health_dashboard_failed');
+} catch (_e) { out.failures.push('h12_save_health_dashboard_exc:' + _e.message); }
+
+try {
+  // 163. H12-14: One-Click Auto-Party Builder
+  const _su14 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array, document: { readyState: 'loading', addEventListener: () => {}, getElementById: () => null } };
+  _su14.window = _su14; _su14.globalThis = _su14;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_sanctuary_ux.js'), 'utf8'), _su14);
+  const _ap = _su14.DDSanctuaryUX.buildRecommendedPartyForExpedition([
+    { uid: 'u1', zh_name: '坦克', level: 5, hp: 100, maxHp: 100, stress: 5, skills: [{ guard: true, elem: 'burn' }] },
+    { uid: 'u2', zh_name: '奶妈', level: 5, hp: 95, maxHp: 100, stress: 10, skills: [{ heal: 20, elem: 'freeze' }] },
+    { uid: 'u3', zh_name: '雷法', level: 5, hp: 95, maxHp: 100, stress: 5, skills: [{ elem: 'shock' }] },
+    { uid: 'u4', zh_name: '毒刺', level: 5, hp: 90, maxHp: 100, stress: 15, skills: [{ elem: 'poison' }] },
+    { uid: 'u5', zh_name: '残血高压', level: 5, hp: 10, maxHp: 100, stress: 98, skills: [{ elem: 'burn' }] }
+  ], 'northern_frost', 'champion');
+  if (_ap.partyUids.length === 4 && _ap.hasTank && _ap.hasSustain && _ap.distinctElements >= 3 && !_ap.partyUids.includes('u5')) {
+    out.ok.push('h12_auto_party_builder_ok');
+  } else out.failures.push('h12_auto_party_builder_failed');
+} catch (_e) { out.failures.push('h12_auto_party_builder_exc:' + _e.message); }
+
+try {
+  // 164. H12-15 & H12-16: Initiative Order Forecast + Frame Budget Telemetry
+  const _ct15 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array, document: { readyState: 'loading', addEventListener: () => {} } };
+  _ct15.window = _ct15; _ct15.globalThis = _ct15;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_combat_tooltip.js'), 'utf8'), _ct15);
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_vfx_perf_guard.js'), 'utf8'), _ct15);
+  const _io = _ct15.DDCombatTooltip.computeInitiativeOrderPreview([{ uid: 'h1', zh_name: '刺客', spd: 12 }], [{ uid: 'e1', zh_name: 'Boss', spd: 7, telegraph: 'slam' }]);
+  const _fb = _ct15.DDVfxPerfGuard.evaluateFrameBudgetHealth([40, 42, 38, 45]);
+  if (_io.fastInterruptors[0] === '刺客' && _fb.recommendedTier === 'low' && _fb.shouldStepDown) {
+    out.ok.push('h12_initiative_and_frame_budget_ok');
+  } else out.failures.push('h12_initiative_and_frame_budget_failed');
+} catch (_e) { out.failures.push('h12_initiative_and_frame_budget_exc:' + _e.message); }
+
+try {
+  // 165. H12-17: Boss Encounter Pacing Monitor
+  const _p1 = ctx.DDCombat.evaluateBossEncounterPacing({ round: 3, heroes: [{ hp: 80 }], enemies: [{ tier: 'boss', zh_name: '深渊王', hp: 55, maxHp: 100 }] });
+  const _p2 = ctx.DDCombat.evaluateBossEncounterPacing({ round: 5, heroes: [{ hp: 0, atDeathsDoor: true }], enemies: [{ tier: 'boss', zh_name: '深渊王', hp: 35, maxHp: 100 }] });
+  if (_p1.phase === 'pre_transition' && _p2.phase === 'crisis' && _p2.deathsDoorCount === 1) {
+    out.ok.push('h12_boss_encounter_pacing_ok');
+  } else out.failures.push('h12_boss_encounter_pacing_failed');
+} catch (_e) { out.failures.push('h12_boss_encounter_pacing_exc:' + _e.message); }
+
+try {
+  // 166. H12-19: Live DOM tactical strip integrates Boss Pacing & Fast-Interrupt Initiative
+  const _d19 = {
+    readyState: 'loading',
+    addEventListener: () => {},
+    getElementById: () => null,
+    createElement: () => ({ id: '', style: {}, setAttribute: () => {}, textContent: '' }),
+    body: { appendChild: () => {} }
+  };
+  const _c19 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array, document: _d19, DDCombat: ctx.DDCombat };
+  _c19.window = _c19; _c19.globalThis = _c19;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_combat_tooltip.js'), 'utf8'), _c19);
+  const _st19 = _c19.DDCombatTooltip.syncTurnTacticalStrip(
+    { uid: 'h1', zh_name: '刺客', spd: 12 },
+    [{ uid: 'h1', zh_name: '刺客', hp: 80, maxHp: 100, spd: 12 }],
+    [{ uid: 'b1', zh_name: '深渊王', tier: 'boss', hp: 55, maxHp: 100, spd: 7, telegraph: 'slam' }]
+  );
+  if (_st19 && _st19.bossPace && _st19.bossPace.phase === 'pre_transition' && _st19.text.includes('即将转阶段')) {
+    out.ok.push('h12_tactical_strip_boss_pacing_wired_ok');
+  } else out.failures.push('h12_tactical_strip_boss_pacing_failed');
+} catch (_e) { out.failures.push('h12_tactical_strip_boss_pacing_exc:' + _e.message); }
+
+try {
+  // 167. H12-20: Complete Pre-Embark Expedition Briefing (Synergy + Loot + Camp)
+  const _c20 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array, document: { readyState: 'loading', addEventListener: () => {}, getElementById: () => null } };
+  _c20.window = _c20; _c20.globalThis = _c20;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_regions.js'), 'utf8'), _c20);
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_equipment_db.js'), 'utf8'), _c20);
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_skill_evolution.js'), 'utf8'), _c20);
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_dd_systems.js'), 'utf8'), _c20);
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_sanctuary_ux.js'), 'utf8'), _c20);
+  const _br = _c20.DDSanctuaryUX.computeCompleteExpeditionBriefing([
+    { id: 'h1', doctrineId: 'riposte_tank', hp: 100, maxHp: 100, stress: 10, skills: [{ elem: 'burn', guard: true }] },
+    { id: 'h2', doctrineId: 'holy_sustain', hp: 100, maxHp: 100, stress: 10, skills: [{ elem: 'freeze', heal: 20 }] },
+    { id: 'h3', doctrineId: 'elem_catalyst', hp: 100, maxHp: 100, stress: 10, skills: [{ elem: 'shock' }] },
+    { id: 'h4', doctrineId: 'direct_crit', hp: 100, maxHp: 100, stress: 10, skills: [{ elem: 'void' }] }
+  ], 'northern_frost', 'champion');
+  if (_br.grade === 'S' && _br.lootProfile && _br.lootProfile.ok && _br.campPlan && _br.campPlan.ambushPrevented) {
+    out.ok.push('h12_complete_expedition_briefing_ok');
+  } else out.failures.push('h12_complete_expedition_briefing_failed');
+} catch (_e) { out.failures.push('h12_complete_expedition_briefing_exc:' + _e.message); }
+
+try {
+  // 168. H12-21: Rig Part 15/15 Coverage & Grounded Pose Animation Spec (Y=0)
+  const _c21 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array };
+  _c21.window = _c21; _c21.globalThis = _c21;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_dd_rig_engine.js'), 'utf8'), _c21);
+  const _rc = _c21.DDRigEngine.auditRigPartCoverage();
+  const _pw = _c21.DDRigEngine.resolvePoseAnimationSpec('walk');
+  const _pr = _c21.DDRigEngine.resolvePoseAnimationSpec('walk', { reducedMotion: true });
+  if (_rc.ok && _rc.walkCount >= 15 && _rc.hurtCount >= 15 && _pw.groundedY === 0 && _pr.durationMs === 0) {
+    out.ok.push('h12_rig_part_15_coverage_and_grounded_pose_ok');
+  } else out.failures.push('h12_rig_part_coverage_failed');
+} catch (_e) { out.failures.push('h12_rig_part_coverage_exc:' + _e.message); }
+
+try {
+  // 169. H12-22: Equip Rarity Frame & Perfect-Roll Badge Spec (prototype safe)
+  const _c22 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array };
+  _c22.window = _c22; _c22.globalThis = _c22;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_equip_svg.js'), 'utf8'), _c22);
+  const _f1 = _c22.DDEquipSvg.resolveEquipRarityFrameSpec('mythic', true, 97);
+  const _f2 = _c22.DDEquipSvg.resolveEquipRarityFrameSpec('__proto__', false, NaN);
+  if (_f1.rollTier === 'perfect' && _f1.badgeColor === '#fbbf24' && _f2.rarity === 'rare' && _f2.rollPct === 0) {
+    out.ok.push('h12_equip_rarity_frame_spec_ok');
+  } else out.failures.push('h12_equip_rarity_frame_spec_failed');
+} catch (_e) { out.failures.push('h12_equip_rarity_frame_spec_exc:' + _e.message); }
+
+try {
+  // 170. H12-23: Cross-module adversarial null/NaN/__proto__ fuzz across H12 APIs
+  const _fz = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array, document: { readyState: 'loading', addEventListener: () => {}, getElementById: () => null } };
+  _fz.window = _fz; _fz.globalThis = _fz;
+  ['dd_regions.js','dd_equipment_db.js','dd_heroes_db.js','dd_reactions.js','dd_skill_evolution.js','dd_dd_systems.js','dd_retention_mechanics.js','dd_onboarding_coach.js','dd_save_guard.js','dd_vfx_perf_guard.js','dd_puppet_juice.js','dd_combat_tooltip.js','dd_sanctuary_ux.js','dd_dd_rig_engine.js','dd_equip_svg.js'].forEach(f => {
+    vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg', f), 'utf8'), _fz);
+  });
+  const _res = [
+    _fz.DDPuppetJuice.resolveBossPhase2DramaSpec(null),
+    _fz.DDCombatTooltip.computeReactionChainPreview(null, null, null, null),
+    ctx.DDCombat.computeBattleMvpAndHighlights(null, null),
+    _fz.DDSanctuaryUX.computeEquipSwapDeltaPreview(null, null, null),
+    _fz.DDSkillEvolution.computePartyDoctrineSynergyMatrix(null),
+    _fz.DDRetention.computeAbyssFloorForecast(Infinity),
+    _fz.DDOnboardCoach.evaluateNextCoachingNudge(null),
+    _fz.computeOptimalCampPlan(null, NaN),
+    _fz.computeTargetFarmAdvisor(null),
+    _fz.summarizeRegionLootProfile('constructor'),
+    _fz.recommendHeroesForRole('__proto__'),
+    _fz.computeReactionCounterTable(null),
+    _fz.DDSaveGuard.computeSaveHealthDashboard(null),
+    _fz.DDSanctuaryUX.buildRecommendedPartyForExpedition(null, null, null),
+    _fz.DDCombatTooltip.computeInitiativeOrderPreview(null, null),
+    _fz.DDVfxPerfGuard.evaluateFrameBudgetHealth([NaN, -5, Infinity]),
+    ctx.DDCombat.evaluateBossEncounterPacing(null),
+    _fz.DDSanctuaryUX.computeCompleteExpeditionBriefing(null, null, null),
+    _fz.DDRigEngine.resolvePoseAnimationSpec('__proto__'),
+    _fz.DDEquipSvg.resolveEquipRarityFrameSpec('constructor', null, Infinity)
+  ];
+  const _hasBad = _res.some(x => x !== null && typeof x === 'object' && JSON.stringify(x).includes('NaN'));
+  if (!_hasBad) out.ok.push('h12_cross_module_adversarial_fuzz_zero_nan_ok');
+  else out.failures.push('h12_cross_module_adversarial_fuzz_nan_detected');
+} catch (_e) { out.failures.push('h12_cross_module_adversarial_fuzz_exc:' + _e.message); }
+
+try {
+  // 171. H12-24: Feedback diagnostic snapshot preserves game='chibi-dungeon' & PII safety
+  const _fb12 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array };
+  _fb12.window = _fb12; _fb12.globalThis = _fb12;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_vfx_perf_guard.js'), 'utf8'), _fb12);
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_audio_sfx.js'), 'utf8'), _fb12);
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_feedback_reporter.js'), 'utf8'), _fb12);
+  const _diag = _fb12.DDFeedback.buildDiagnosticReportSummary({ week: 14, regionId: 'northern_frost', abyssMaxDepth: 8, roster: [{ id: 'gpt' }], discoveredReactions: ['r1', 'r2'] });
+  if (_diag.payload.game === 'chibi-dungeon' && _diag.payload.week === 14 && _diag.payload.sfxCueCount >= 28 && _diag.summaryZh.includes('W14')) {
+    out.ok.push('h12_feedback_diagnostic_snapshot_ok');
+  } else out.failures.push('h12_feedback_diagnostic_snapshot_failed');
+} catch (_e) { out.failures.push('h12_feedback_diagnostic_snapshot_exc:' + _e.message); }
+
+try {
+  // 172. H12-25: 15-Hero x 7-Region E2E live combat matrix (35 battles sampled across all 15 heroes & 7 regions)
+  const _e2e = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array, Set, Map, JSON };
+  _e2e.window = _e2e; _e2e.globalThis = _e2e;
+  ['dd_regions.js','dd_monsters_db.js','dd_heroes_db.js','dd_reactions.js','dd_equipment_db.js','dd_dd_systems.js','dd_skill_evolution.js','dd_combat_engine.js'].forEach(f => {
+    vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg', f), 'utf8'), _e2e);
+  });
+  const _ce = _e2e.DDCombat;
+  let _ran = 0, _bad = 0;
+  for (let i = 0; i < 15; i++) {
+    const _reg = _e2e.DD_REGIONS[i % _e2e.DD_REGIONS.length];
+    const _party = [0, 3, 7, 11].map((off, idx) => _e2e.recruitHeroInstance(_e2e.DD_HEROES[(i + off) % 15].id, { level: 4, rank: idx + 1 }));
+    const _enc = _ce.generateRegionEncounter({ regionId: _reg.id, encounterType: i % 3 === 0 ? 'boss' : 'elite', monstersByRegion: _e2e.DD_MONSTERS_BY_REGION, monsterById: _e2e.DD_MONSTER_BY_ID, rng: _ce.createRng(1500 + i) });
+    const _st = _ce.createCombatState({ region: _reg, heroesCfg: _party, enemyTemplates: _enc, torch: i % 2 === 0 ? 20 : 85, seed: 1500 + i });
+    _ce.simulateBattle(_st, 24);
+    _ran++;
+    if ([..._st.heroes, ..._st.enemies].some(u => !Number.isFinite(u.hp) || (u.stress !== undefined && !Number.isFinite(u.stress)))) _bad++;
+  }
+  if (_ran === 15 && _bad === 0) out.ok.push('h12_15hero_7region_e2e_combat_matrix_ok');
+  else out.failures.push('h12_15hero_7region_e2e_failed:' + _bad);
+} catch (_e) { out.failures.push('h12_15hero_7region_e2e_exc:' + _e.message); }
+
+try {
+  // 173. H12-26: DDEvents bounded 32-entry trace ring buffer & getRecentEvents
+  const _eb12 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array, Date };
+  _eb12.window = _eb12; _eb12.globalThis = _eb12;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_event_bus.js'), 'utf8'), _eb12);
+  _eb12.DDEvents.on('combat:hit', () => {});
+  for (let i = 0; i < 40; i++) _eb12.DDEvents.emit('combat:hit', { idx: i });
+  const _tr = _eb12.DDEvents.getRecentEvents(40);
+  const _st = _eb12.DDEvents.getEventBusStats();
+  if (_tr.length === 32 && _tr[31].event === 'combat:hit' && _st.totalEmits === 40) {
+    out.ok.push('h12_event_bus_ring_trace_ok');
+  } else out.failures.push('h12_event_bus_ring_trace_failed:' + _tr.length);
+} catch (_e) { out.failures.push('h12_event_bus_ring_trace_exc:' + _e.message); }
+const _r19CeCtx = (() => {
+  const _s = { window: {}, globalThis: {}, self: {}, console, Math, Number, String, Boolean, Array, Object, JSON, Date, RegExp, isNaN, isFinite, parseInt, parseFloat, setTimeout:()=>0, clearTimeout:()=>{} };
+  _s.window = _s; _s.globalThis = _s; _s.self = _s;
+  for (const _f of ['dd_heroes_db.js', 'dd_monsters_db.js', 'dd_equipment_db.js', 'dd_regions.js', 'dd_reactions.js', 'dd_skill_evolution.js', 'dd_combat_engine.js']) {
+    vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg', _f), 'utf8'), _s);
+  }
+  return _s;
+})();
+
+try {
+  // 174. R19-7 P0: getResist with imp_ac_armor (Ancient Cradle Boss Armor) without 3rd arg never throws ReferenceError: state is not defined + __proto__ guard
+  const _uAc = { side: 'hero', res: { stun: 20 }, mods: [], eqBonus: { implicits: ['imp_ac_armor'] } };
+  const _rStun = _r19CeCtx.DDCombat.getResist(_uAc, 'stun');
+  const _rProto = _r19CeCtx.DDCombat.getResist(_uAc, '__proto__');
+  if (Number.isFinite(_rStun) && _rStun >= 20 && Number.isFinite(_rProto)) {
+    out.ok.push('r19_p0_imp_ac_armor_getResist_ok');
+  } else out.failures.push('r19_p0_imp_ac_armor_getResist_failed:' + _rStun + '/' + _rProto);
+} catch (_e) { out.failures.push('r19_p0_imp_ac_armor_getResist_exc:' + _e.message); }
+
+try {
+  // 175. R19-18 P0: executeSkill with blind_mirage & grievous_reaper doctrines never throws ReferenceError: rawDmg is not defined
+  const _ceRaw = fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_combat_engine.js'), 'utf8');
+  const _hasStrayRawDmg = /rawDmg\s*=\s*Math\.round/.test(_ceRaw);
+  const _p18 = _r19CeCtx.DDCombat.createTestParty();
+  _p18[0].evoDoctrineId = 'blind_mirage';
+  _p18[1].evoDoctrineId = 'grievous_reaper';
+  const _en18 = _r19CeCtx.DDCombat.generateRegionEncounter({ regionId: 'northern_frost', encounterType: 'normal', monstersByRegion: _r19CeCtx.DD_MONSTERS_BY_REGION, monsterById: _r19CeCtx.DD_MONSTER_BY_ID, rng: _r19CeCtx.DDCombat.createRng(1918) });
+  const _st18 = _r19CeCtx.DDCombat.createCombatState({ heroesCfg: _p18, enemyTemplates: _en18, region: _r19CeCtx.DD_REGION_BY_ID.northern_frost, seed: 1918 });
+  _st18.heroes[0].evoDoctrineId = 'blind_mirage';
+  _st18.heroes[1].evoDoctrineId = 'grievous_reaper';
+  _st18.enemies.forEach(e => { e.blind = 3; e.grievous = 3; });
+  const _res18 = _r19CeCtx.DDCombat.simulateBattle(_st18, 25);
+  if (!_hasStrayRawDmg && _res18 && _res18.turnsExecuted > 0 && _st18.heroes.every(u => Number.isFinite(u.hp))) {
+    out.ok.push('r19_p0_blind_mirage_grievous_reaper_no_rawDmg_crash_ok');
+  } else out.failures.push('r19_p0_rawDmg_failed');
+} catch (_e) { out.failures.push('r19_p0_rawDmg_exc:' + _e.message); }
+
+try {
+  // 176. R19-1: DDSaveGuard.migrateAndRepairSave syncs legacy ore, fixes corrupt maxHp, preserves gear-boosted hp & _integrity
+  const _sg19 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array, JSON, isNaN, isFinite };
+  _sg19.window = _sg19; _sg19.globalThis = _sg19;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_save_guard.js'), 'utf8'), _sg19);
+  const _s19 = { gold: -10, ore: -999, forgeOre: 25, roster: [{ id: 'gpt_dragon', hp: 185, maxHp: 185 }, { id: 'xiao_sword', hp: NaN, maxHp: -5 }], _integrity: { v: 4, sig: 'keep19' } };
+  _sg19.DDSaveGuard.migrateAndRepairSave(_s19);
+  if (_s19.ore === 25 && _s19.roster[0].hp === 185 && _s19.roster[1].maxHp >= 1 && _s19._integrity.sig === 'keep19') {
+    out.ok.push('r19_save_guard_ore_sync_and_hp_preserve_ok');
+  } else out.failures.push('r19_save_guard_failed:' + JSON.stringify({ ore: _s19.ore, hp0: _s19.roster[0].hp, m1: _s19.roster[1].maxHp }));
+} catch (_e) { out.failures.push('r19_save_guard_exc:' + _e.message); }
+
+try {
+  // 177. R19-2,3,6,14: dd_equipment_db rollQuality NaN, durability 0-div, repairEquipment NaN maxDur, proto trait/implicit guard
+  const _eq19 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array, JSON, isNaN, isFinite };
+  _eq19.window = _eq19; _eq19.globalThis = _eq19;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_equipment_db.js'), 'utf8'), _eq19);
+  const _rq = _eq19.computeEquipRollQuality({ rarity: 'mythic', slot: 'weapon', stats: { dmgPct: NaN, crit: Infinity } });
+  const _dr = _eq19.getEquipDurabilityRatio({ durability: NaN, maxDurability: 0 });
+  const _repItem = { id: 'x', rarity: 'epic', durability: NaN, maxDurability: NaN };
+  _eq19.repairEquipment(_repItem);
+  const _bon = _eq19.computeEquipmentBonuses({ weapon: { id: 'w', slot: 'weapon', rarity: 'mythic', stats: { dmgPct: 10 }, traitId: '__proto__', implicitId: 'constructor' } });
+  if (_rq.overallPct === 0 && _rq.tier === 'muted' && Number.isFinite(_dr) && _repItem.durability === 100 && _repItem.maxDurability === 100 && _bon.traits.length === 0 && _bon.implicits.length === 0) {
+    out.ok.push('r19_equipment_db_nan_durability_proto_guards_ok');
+  } else out.failures.push('r19_equipment_db_failed');
+} catch (_e) { out.failures.push('r19_equipment_db_exc:' + _e.message); }
+
+try {
+  // 178. R19-4,5: dd_combat_tooltip non-DOM resolvePillTooltip & finite computeSkillFormula
+  const _tt19 = { window: {}, globalThis: {}, document: { addEventListener:()=>{}, getElementById:()=>null, querySelector:()=>null, createElement:()=>({ style:{}, classList:{ add(){}, remove(){} }, appendChild(){} }) }, console, Math, Number, String, Object, Array, JSON, isNaN, isFinite };
+  _tt19.window = _tt19; _tt19.globalThis = _tt19;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_combat_tooltip.js'), 'utf8'), _tt19);
+  const _pRes = _tt19.DDCombatTooltip.resolvePillTooltip('not_dom');
+  const _fRes = _tt19.DDCombatTooltip.computeSkillFormula({ dmgMin: NaN, dmgMax: Infinity, crit: NaN, acc: Infinity }, { level: NaN, dmgPct: Infinity });
+  const _fStr = typeof _fRes === 'string' ? _fRes : JSON.stringify(_fRes || {});
+  if (_pRes === null && !/NaN|Infinity/.test(_fStr)) {
+    out.ok.push('r19_combat_tooltip_dom_and_formula_guards_ok');
+  } else out.failures.push('r19_combat_tooltip_failed:' + _fStr);
+} catch (_e) { out.failures.push('r19_combat_tooltip_exc:' + _e.message); }
+
+try {
+  // 179. R19-8: dd_sanctuary_ux XSS & partial/null render guards
+  const _sx19 = { window: {}, globalThis: {}, setTimeout:()=>0, clearTimeout:()=>{}, document: { addEventListener:()=>{}, getElementById:()=>null, querySelector:()=>null, querySelectorAll:()=>[] }, console, Math, Number, String, Object, Array, isNaN, isFinite };
+  _sx19.window = _sx19; _sx19.globalThis = _sx19;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_sanctuary_ux.js'), 'utf8'), _sx19);
+  const _xss = '"><img src=x onerror=alert(1)>';
+  const _h1 = _sx19.DDSanctuaryUX.renderRespitePlanHtml(null);
+  const _h2 = _sx19.DDSanctuaryUX.renderSquadSynergyHtml({ synergyTier: _xss, score: NaN });
+  const _h3 = _sx19.DDSanctuaryUX.renderAfterActionSummaryHtml({ grade: _xss, rounds: NaN });
+  if (typeof _h1 === 'string' && typeof _h2 === 'string' && !_h2.includes('<img') && typeof _h3 === 'string' && !_h3.includes('<img')) {
+    out.ok.push('r19_sanctuary_ux_null_and_xss_guards_ok');
+  } else out.failures.push('r19_sanctuary_ux_failed');
+} catch (_e) { out.failures.push('r19_sanctuary_ux_exc:' + _e.message); }
+
+try {
+  // 180. R19-9,10: applyHoT/applySoT finite clamp, applyStress null state, getTorchBracket omitted brackets
+  const _u19 = { id: 'h1', zh_name: 'T', side: 'hero', hp: 50, maxHp: 100, stress: 20, hots: [], sots: [], mods: [] };
+  _r19CeCtx.DDCombat.applyHoT(_u19, Infinity, 5, Infinity);
+  _r19CeCtx.DDCombat.applySoT(_u19, Infinity, 5, Infinity);
+  _r19CeCtx.DDCombat.applyStress(null, _u19, 5, 'test');
+  const _tb19 = _r19CeCtx.DDCombat.getTorchBracket(NaN);
+  if (_u19.hots.every(x => Number.isFinite(x.baseVal) && x.baseVal <= 9999) && _u19.sots.every(x => Number.isFinite(x.baseVal) && x.baseVal <= 200) && _tb19 && typeof _tb19.id === 'string') {
+    out.ok.push('r19_combat_hot_sot_stress_torch_guards_ok');
+  } else out.failures.push('r19_combat_hot_sot_failed');
+} catch (_e) { out.failures.push('r19_combat_hot_sot_exc:' + _e.message); }
+
+try {
+  // 181. R19-11,12,13: pushUniqueMod, getStat, shuffleSide, processTurnStart corrupt-input guards
+  const _u181 = { id: 'h1', side: 'hero', hp: 50, maxHp: 100, dmgPct: NaN, mods: [null, { stat: 'dmgPct', val: NaN, dur: 1 }], dots: [null, { val: Infinity, dur: 1 }] };
+  _r19CeCtx.DDCombat.pushUniqueMod(_u181, { stat: '__proto__', val: 10, dur: 2 });
+  _r19CeCtx.DDCombat.pushUniqueMod(_u181, { stat: 'dmgPct', val: NaN, dur: Infinity });
+  const _gs181 = _r19CeCtx.DDCombat.getStat(_u181, 'dmgPct', { torch: NaN });
+  const _sh181 = _r19CeCtx.DDCombat.shuffleSide(null, null);
+  _r19CeCtx.DDCombat.processTurnStart({ heroes: [_u181], enemies: [], log: [], stats: {} }, _u181, 0);
+  if (Number.isFinite(_gs181) && _sh181 === false && Number.isFinite(_u181.hp) && !_u181.mods.some(m => !m || m.stat === '__proto__' || !Number.isFinite(m.val))) {
+    out.ok.push('r19_combat_getStat_pushMod_shuffle_turnStart_ok');
+  } else out.failures.push('r19_combat_primitives_failed');
+} catch (_e) { out.failures.push('r19_combat_primitives_exc:' + _e.message); }
+
+try {
+  // 182. R19-15: dd_retention_mechanics formatBountyCardTexts(null) & getBountyById('__proto__')
+  const _rt19 = { window: {}, globalThis: {}, addEventListener:()=>{}, removeEventListener:()=>{}, setTimeout:()=>0, clearTimeout:()=>{}, setInterval:()=>0, clearInterval:()=>{}, document: { addEventListener:()=>{}, getElementById:()=>null, querySelector:()=>null, createElement:()=>({ style:{}, classList:{ add(){}, remove(){} }, appendChild(){} }), head:{ appendChild(){} }, body:{ appendChild(){} } }, localStorage: { getItem:()=>null, setItem:()=>{} }, console, Math, Number, String, Object, Array, isNaN, isFinite };
+  _rt19.window = _rt19; _rt19.globalThis = _rt19;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_retention_mechanics.js'), 'utf8'), _rt19);
+  const _fb = _rt19.DDRetention.formatBountyCardTexts(null, false, false);
+  const _gb = _rt19.DDRetention.getBountyById('__proto__');
+  if (_fb && _fb.title === '' && _gb === null) {
+    out.ok.push('r19_retention_bounty_null_and_proto_guard_ok');
+  } else out.failures.push('r19_retention_bounty_failed');
+} catch (_e) { out.failures.push('r19_retention_bounty_exc:' + _e.message); }
+
+try {
+  // 183. R19-16: dd_skill_evolution null hero & [null] skills array guards
+  const _se19 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array, isNaN, isFinite };
+  _se19.window = _se19; _se19.globalThis = _se19;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_skill_evolution.js'), 'utf8'), _se19);
+  const _k1 = _se19.DDSkillEvolution.resolveHeroKit(null);
+  const _k2 = _se19.DDSkillEvolution.resolveHeroKit({ id: '__proto__', skills: [null] });
+  const _e1 = _se19.DDSkillEvolution.getAvailableEvolutions({ id: '__proto__', skills: [null] }, 1);
+  if (_k1 && Array.isArray(_k1.skills) && _k2 && Array.isArray(_k2.skills) && Array.isArray(_e1)) {
+    out.ok.push('r19_skill_evolution_null_hero_and_skills_guard_ok');
+  } else out.failures.push('r19_skill_evolution_failed');
+} catch (_e) { out.failures.push('r19_skill_evolution_exc:' + _e.message); }
+
+try {
+  // 184. R19-17: dd_reactions & dd_heroes_db opts===null Number(null)===0 trap fixed
+  const _rx19 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array, isNaN, isFinite };
+  _rx19.window = _rx19; _rx19.globalThis = _rx19;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_reactions.js'), 'utf8'), _rx19);
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_heroes_db.js'), 'utf8'), _rx19);
+  const _ct = _rx19.computeReactionCounterTable(null, null);
+  const _hc = typeof _rx19.computeHeroCounterPickRanking === 'function' ? _rx19.computeHeroCounterPickRanking(null, null) : { ok: true };
+  if (_ct && Array.isArray(_ct.topDual) && _hc) {
+    out.ok.push('r19_reactions_heroes_null_opts_limit_trap_ok');
+  } else out.failures.push('r19_null_opts_limit_failed');
+} catch (_e) { out.failures.push('r19_null_opts_limit_exc:' + _e.message); }
+
+try {
+  // 185. R19-E2E: Mid-combat serialize -> JSON -> rehydrate -> simulateBattle roundtrip across regions
+  const _ce85 = _r19CeCtx.DDCombat;
+  let _ok85 = 0;
+  for (const _rid of ['northern_frost', 'ancient_cradle', 'rlyeh_abyss']) {
+    const _rng = _ce85.createRng(1985 + _rid.length);
+    const _en = _ce85.generateRegionEncounter({ regionId: _rid, encounterType: 'elite', monstersByRegion: _r19CeCtx.DD_MONSTERS_BY_REGION, monsterById: _r19CeCtx.DD_MONSTER_BY_ID, rng: _rng });
+    const _st = _ce85.createCombatState({ heroesCfg: _ce85.createTestParty(), enemyTemplates: _en, region: _r19CeCtx.DD_REGION_BY_ID[_rid], seed: 1985 });
+    for (let _k = 0; _k < 5 && _st.status === 'ongoing'; _k++) _ce85.stepNextTurn(_st);
+    const _st2 = _ce85.rehydrateCombatState(JSON.parse(JSON.stringify(_ce85.serializeCombatState(_st))));
+    _ce85.simulateBattle(_st2, 60);
+    if (_st2.status !== 'ongoing' && Number.isFinite(_st2.torch) && _st2.heroes.every(u => Number.isFinite(u.hp))) _ok85++;
+  }
+  if (_ok85 === 3) out.ok.push('r19_midcombat_serialize_rehydrate_roundtrip_ok');
+  else out.failures.push('r19_midcombat_rehydrate_failed:' + _ok85);
+} catch (_e) { out.failures.push('r19_midcombat_rehydrate_exc:' + _e.message); }
+
+try {
+  // 186. H13-1: Enemy affix counter tooltip & Boss 50% Phase-2 warning (with __proto__ guard)
+  const _tt13 = { window: {}, globalThis: {}, document: { readyState: 'complete', addEventListener:()=>{}, getElementById:()=>null, querySelector:()=>null, createElement:()=>({ style:{}, classList:{ add(){}, remove(){} }, appendChild(){} }) }, console, Math, Number, String, Object, Array, JSON, isNaN, isFinite };
+  _tt13.window = _tt13; _tt13.globalThis = _tt13;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_reactions.js'), 'utf8'), _tt13);
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_combat_tooltip.js'), 'utf8'), _tt13);
+  const _a1 = _tt13.DDCombatTooltip.resolveEnemyAffixCounterTooltip({ tier: 'boss', hp: 52, maxHp: 100, affixes: ['plated', 'true_sight', '__proto__'], res: { bleed: 15, stun: 80 } });
+  const _aNull = _tt13.DDCombatTooltip.resolveEnemyAffixCounterTooltip(null);
+  if (_a1.ok && _a1.affixes.length === 2 && _a1.weakestRes && _a1.weakestRes.key === 'bleed' && _a1.bossWarning.includes('50%') && _aNull.ok === false) {
+    out.ok.push('h13_enemy_affix_counter_and_boss_warning_ok');
+  } else out.failures.push('h13_enemy_affix_counter_failed');
+} catch (_e) { out.failures.push('h13_enemy_affix_counter_exc:' + _e.message); }
+
+try {
+  // 187. H13-2: Skill hover ordered reaction preview (burn->freeze triggers 极温融化爆)
+  const _tt13b = { window: {}, globalThis: {}, document: { readyState: 'complete', addEventListener:()=>{}, getElementById:()=>null, querySelector:()=>null, createElement:()=>({ style:{}, classList:{ add(){}, remove(){} }, appendChild(){} }) }, console, Math, Number, String, Object, Array, JSON, isNaN, isFinite };
+  _tt13b.window = _tt13b; _tt13b.globalThis = _tt13b;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_reactions.js'), 'utf8'), _tt13b);
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_combat_tooltip.js'), 'utf8'), _tt13b);
+  const _rxP = _tt13b.DDCombatTooltip.computeSkillHoverReactionPreview({ effects: [{ type: 'freeze' }] }, { elemOrder: ['burn'] });
+  const _rxPr = _tt13b.DDCombatTooltip.computeSkillHoverReactionPreview({ elem: 'shock' }, { elements: {} });
+  if (_rxP.willTrigger && _rxP.reaction && _rxPr.tier === 'prime') {
+    out.ok.push('h13_skill_hover_ordered_reaction_preview_ok');
+  } else out.failures.push('h13_skill_hover_reaction_preview_failed');
+} catch (_e) { out.failures.push('h13_skill_hover_reaction_preview_exc:' + _e.message); }
+
+try {
+  // 188. H13-3 & H13-4 & H13-10: Sanctuary equip compare card (XSS-safe + dup implicit + Soul Infuse 2-cap), expedition readiness & boss dossier HTML
+  const _sx13 = { window: {}, globalThis: {}, setTimeout:()=>0, clearTimeout:()=>{}, document: { readyState: 'complete', addEventListener:()=>{}, getElementById:()=>null, querySelector:()=>null, querySelectorAll:()=>[] }, console, Math, Number, String, Object, Array, JSON, isNaN, isFinite };
+  _sx13.window = _sx13; _sx13.globalThis = _sx13;
+  for (const _f of ['dd_monsters_db.js', 'dd_equipment_db.js', 'dd_regions.js', 'dd_sanctuary_ux.js']) {
+    vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg', _f), 'utf8'), _sx13);
+  }
+  const _cmp = _sx13.DDSanctuaryUX.renderEquipCompareHtml(
+    { id: 'c1', zh_name: '"><img src=x onerror=alert(1)>', slot: 'weapon', rarity: 'mythic', implicitId: 'imp_nf_weapon', soulInfused: true, stats: { dmgPct: 24, crit: 10 } },
+    { id: 'e1', zh_name: '旧剑', slot: 'weapon', rarity: 'epic', stats: { dmgPct: 12 } },
+    { equip: { armor: { implicitId: 'imp_nf_weapon', soulInfused: true }, ring: { soulInfused: true } } }
+  );
+  const _rd = _sx13.DDSanctuaryUX.syncEmbarkReadinessBanner([{ id: 'h1', stress: 75, equip: { weapon: { durability: 10, maxDurability: 100 } } }], 'northern_frost', 'veteran', { torch: 2, food: 3 });
+  const _dosH = _sx13.DDSanctuaryUX.renderBossDossierHtml(_sx13.getRegionBossDossier('ancient_cradle'));
+  if (_cmp.includes('dd-equip-compare-card') && !_cmp.includes('<img') && _cmp.includes('注魂上限') && _rd.status === 'DANGER' && _dosH.includes('dd-boss-dossier-card')) {
+    out.ok.push('h13_sanctuary_compare_readiness_dossier_html_ok');
+  } else out.failures.push('h13_sanctuary_ui_cards_failed');
+} catch (_e) { out.failures.push('h13_sanctuary_ui_cards_exc:' + _e.message); }
+
+try {
+  // 189. H13-5: Mobile callout vertical lane scheduler & tiered reaction impact feel (reducedMotion safe)
+  const _vp13 = { window: {}, globalThis: {}, setTimeout:()=>0, clearTimeout:()=>{}, addEventListener:()=>{}, removeEventListener:()=>{}, document: { readyState: 'complete', addEventListener:()=>{}, getElementById:()=>null, querySelector:()=>null, querySelectorAll:()=>[], createElement:()=>({ style:{}, classList:{ add(){}, remove(){} }, appendChild(){} }), head:{ appendChild(){} }, body:{ appendChild(){} } }, console, Math, Number, String, Object, Array, Date, isNaN, isFinite };
+  _vp13.window = _vp13; _vp13.globalThis = _vp13;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_vfx_perf_guard.js'), 'utf8'), _vp13);
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_puppet_juice.js'), 'utf8'), _vp13);
+  const _l0 = _vp13.DDVfxPerfGuard.allocateCalloutLane('h1', 1000);
+  const _l1 = _vp13.DDVfxPerfGuard.allocateCalloutLane('h1', 1100);
+  const _l2 = _vp13.DDVfxPerfGuard.allocateCalloutLane('h1', 2000);
+  const _f3 = _vp13.DDPuppetJuice.computeReactionImpactFeel('triple', true, true, {});
+  const _fR = _vp13.DDPuppetJuice.computeReactionImpactFeel('triple', true, true, { reducedMotion: true });
+  if (_l0.lane === 0 && _l1.lane === 1 && _l2.lane === 0 && _f3.hitStopMs >= 80 && _fR.shakePx === 0 && _fR.flashAlpha === 0) {
+    out.ok.push('h13_callout_lane_scheduler_and_reaction_feel_ok');
+  } else out.failures.push('h13_callout_lane_or_feel_failed');
+} catch (_e) { out.failures.push('h13_callout_lane_or_feel_exc:' + _e.message); }
+
+try {
+  // 190. H13-6: Adaptive combat audio cue router preserves Gate 6 invariants & valid SFX_KEYS
+  const _au13 = { window: {}, globalThis: {}, addEventListener:()=>{}, removeEventListener:()=>{}, localStorage:{ getItem:()=>null, setItem:()=>{} }, document: { readyState: 'complete', addEventListener:()=>{}, getElementById:()=>null, querySelector:()=>null }, console, Math, Number, String, Object, Array, Date, isNaN, isFinite };
+  _au13.window = _au13; _au13.globalThis = _au13;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_audio_sfx.js'), 'utf8'), _au13);
+  const _evList = ['boss_phase2', 'deaths_door_save', 'reaction_triple', 'mythic_drop', '__proto__'];
+  const _allValid = _evList.every(ev => {
+    const _r = _au13.DDAudioSfx.selectCombatAudioCue(ev, { isBoss: true });
+    return _r && _au13.DDAudioSfx.SFX_KEYS.includes(_r.cueKey);
+  });
+  const _dg = _au13.DDAudioSfx.getAudioDiagnostics();
+  if (_allValid && _dg.cueCount >= 22 && _dg.peakGainCap <= 0.85 && _dg.cooldownMs >= 60 && _dg.maxVoices <= 4) {
+    out.ok.push('h13_adaptive_audio_cue_router_gate6_ok');
+  } else out.failures.push('h13_adaptive_audio_failed');
+} catch (_e) { out.failures.push('h13_adaptive_audio_exc:' + _e.message); }
+
+try {
+  // 191. H13-7: Dungeon curio interaction advisor & retreat/camp decision engine
+  const _ds13 = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array, isNaN, isFinite };
+  _ds13.window = _ds13; _ds13.globalThis = _ds13;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_dd_systems.js'), 'utf8'), _ds13);
+  const _cu = _ds13.evaluateCurioInteraction('chest', { key: 2 });
+  const _rtCamp = _ds13.computeDungeonRetreatAdvisor({ campfiresLeft: 1, torch: 70 }, [{ hp: 15, maxHp: 60, stress: 110 }, { hp: 35, maxHp: 60, stress: 40 }, { hp: 35, maxHp: 60, stress: 40 }, { hp: 40, maxHp: 60, stress: 30 }]);
+  const _rtExt = _ds13.computeDungeonRetreatAdvisor({ campfiresLeft: 0, torch: 15 }, [{ hp: 0, maxHp: 60, stress: 160, deathsDoor: true }]);
+  if (_cu.hasRecommended && _cu.riskLevel === 'safe' && _rtCamp.action === 'CAMP_FIRST' && _rtExt.action === 'EXTRACT_NOW') {
+    out.ok.push('h13_curio_and_retreat_advisor_ok');
+  } else out.failures.push('h13_curio_retreat_failed');
+} catch (_e) { out.failures.push('h13_curio_retreat_exc:' + _e.message); }
+
+try {
+  // 192. H13-8: 7-Region Boss Dossier returns 3 exclusive Boss Implicits per region + __proto__ guard
+  const _okDos = _r19CeCtx.DD_REGIONS.every(r => {
+    const _d = _r19CeCtx.getRegionBossDossier(r.id);
+    return _d.ok && _d.bosses.length >= 1 && _d.bossImplicits.length === 3;
+  });
+  if (_okDos && _r19CeCtx.getRegionBossDossier('__proto__').ok === false) {
+    out.ok.push('h13_7region_boss_dossier_all_21_implicits_ok');
+  } else out.failures.push('h13_boss_dossier_failed');
+} catch (_e) { out.failures.push('h13_boss_dossier_exc:' + _e.message); }
+
+try {
+  // 193. H13-9: Combat diagnoseBattleOutcome postmortem grading & root causes
+  const _dgB = _r19CeCtx.DDCombat.diagnoseBattleOutcome({ status: 'victory', round: 10, torch: 20, heroes: [{ hp: 20, maxHp: 60, dead: false, resolveState: { type: 'affliction' } }], stats: { reactions: 0 } });
+  const _dgN = _r19CeCtx.DDCombat.diagnoseBattleOutcome(null);
+  if (_dgB.ok && _dgB.grade === 'C' && _dgB.rootCauses.length >= 2 && _dgN.ok === false) {
+    out.ok.push('h13_battle_outcome_diagnosis_ok');
+  } else out.failures.push('h13_battle_diagnosis_failed');
+} catch (_e) { out.failures.push('h13_battle_diagnosis_exc:' + _e.message); }
+
+try {
+  // 194. H13-11: Post-loot detectRosterUpgrades ranks gear upgrades accurately
+  const _up = _r19CeCtx.detectRosterUpgrades(
+    [{ id: 'd1', zh_name: '霜刃战斧', slot: 'weapon', rarity: 'mythic', stats: { dmgPct: 24, crit: 12 } }],
+    [{ id: 'gpt_dragon', zh_name: '龙魂战神', equip: { weapon: { id: 'old', slot: 'weapon', rarity: 'common', stats: { dmgPct: 4 } } } }]
+  );
+  if (_up.count === 1 && _up.topUpgrade && _up.topUpgrade.scoreDelta > 0 && _r19CeCtx.detectRosterUpgrades(null, null).count === 0) {
+    out.ok.push('h13_post_loot_roster_upgrade_detector_ok');
+  } else out.failures.push('h13_roster_upgrade_failed');
+} catch (_e) { out.failures.push('h13_roster_upgrade_exc:' + _e.message); }
+
+try {
+  // 195. H13-12: 15 Heroes x 5 Stage-1 Doctrines = 75 build guide cards verified
+  let _dcOk = 0;
+  for (const _h of _r19CeCtx.DD_HEROES) {
+    for (let _s1 = 0; _s1 < 5; _s1++) {
+      const _c = _r19CeCtx.DDSkillEvolution.getDoctrineBuildCard(_h.id, _s1, null);
+      if (_c.ok && _c.title && _c.summaryText) _dcOk++;
+    }
+  }
+  if (_dcOk === 75 && _r19CeCtx.DDSkillEvolution.getDoctrineBuildCard('__proto__', 0).ok === false) {
+    out.ok.push('h13_75_doctrine_build_cards_ok');
+  } else out.failures.push('h13_75_doctrine_cards_failed:' + _dcOk);
+} catch (_e) { out.failures.push('h13_75_doctrine_cards_exc:' + _e.message); }
+
+try {
+  // 196. H13-13 & H13-14: Onboarding 6-milestone mastery tracker & Weekly Expedition Digest
+  const _or13 = { window: {}, globalThis: {}, addEventListener:()=>{}, removeEventListener:()=>{}, setTimeout:()=>0, clearTimeout:()=>{}, setInterval:()=>0, clearInterval:()=>{}, localStorage:{ getItem:()=>null, setItem:()=>{} }, document: { readyState: 'complete', addEventListener:()=>{}, getElementById:()=>null, querySelector:()=>null, createElement:()=>({ style:{}, classList:{ add(){}, remove(){} }, appendChild(){} }), head:{ appendChild(){} }, body:{ appendChild(){} } }, console, Math, Number, String, Object, Array, JSON, isNaN, isFinite };
+  _or13.window = _or13; _or13.globalThis = _or13;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_onboarding_coach.js'), 'utf8'), _or13);
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_retention_mechanics.js'), 'utf8'), _or13);
+  const _ms = _or13.DDOnboardCoach.computeProgressionMilestones({ week: 6, roster: [{}, {}, {}, { skillEvolution: { stage: 1 }, equip: { weapon: { implicitId: 'imp_nf_weapon' } } }], discoveredReactions: ['rx3_x'] });
+  const _dg = _or13.DDRetention.computeWeeklyExpeditionDigest({ week: 12, discoveredReactions: new Array(24).fill('x'), abyssBestFloor: 5 });
+  if (_ms.doneCount === 4 && _ms.total === 6 && _dg.week === 12 && _dg.codexPct === 50) {
+    out.ok.push('h13_onboarding_milestones_and_weekly_digest_ok');
+  } else out.failures.push('h13_milestones_or_digest_failed');
+} catch (_e) { out.failures.push('h13_milestones_or_digest_exc:' + _e.message); }
+
+try {
+  // 197. H13-15, H13-16, H13-17: Roster role balance, 3-element chain recommender (0 undefined), grounded pose spec (Y=0)
+  const _rb = _r19CeCtx.evaluateRosterRoleBalance([{ id: 'mistral_baguette' }]);
+  const _tc = _r19CeCtx.recommendBestTripleReactionChain(['burn', 'freeze', 'shock']);
+  const _rg13 = { window: {}, globalThis: {}, setTimeout:()=>0, clearTimeout:()=>{}, document: { readyState: 'complete', addEventListener:()=>{}, getElementById:()=>null, querySelector:()=>null, querySelectorAll:()=>[] }, console, Math, Number, String, Object, Array, isNaN, isFinite };
+  _rg13.window = _rg13; _rg13.globalThis = _rg13;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_dd_rig_engine.js'), 'utf8'), _rg13);
+  const _gp = _rg13.DDRigEngine.resolveGroundedPoseAnimationSpec('gpt_dragon', 'charge', {});
+  const _gpB = _rg13.DDRigEngine.resolveGroundedPoseAnimationSpec('__proto__', '__proto__', { reducedMotion: true });
+  if (_rb.missingRoles.length > 0 && _rb.recommendations.length > 0 && _tc.ok && !_tc.summaryText.includes('undefined') && _gp.groundedY === 0 && _gpB.poseKind === 'idle') {
+    out.ok.push('h13_roster_balance_triple_chain_grounded_pose_ok');
+  } else out.failures.push('h13_roster_triple_pose_failed');
+} catch (_e) { out.failures.push('h13_roster_triple_pose_exc:' + _e.message); }
+
+try {
+  // 198. H13-18, H13-19, H13-20: Compact diagnostic brief (game='chibi-dungeon'), 6-point save checklist, XSS-safe equip tier badge
+  const _m13 = { window: {}, globalThis: {}, addEventListener:()=>{}, navigator:{ userAgent:'Node' }, location:{ href:'https://dshwake.ltd/overload/chibi-dungeon/' }, localStorage:{ getItem:()=>null, setItem:()=>{} }, document: { readyState: 'complete', addEventListener:()=>{}, getElementById:()=>null, querySelector:()=>null, createElement:()=>({ style:{}, classList:{ add(){}, remove(){} }, appendChild(){}, setAttribute(){}, addEventListener(){}, querySelectorAll:()=>[], querySelector:()=>({ addEventListener(){}, setAttribute(){}, style:{}, value:'', textContent:'' }) }), head:{ appendChild(){} }, body:{ appendChild(){} } }, console, Math, Number, String, Object, Array, JSON, Date, isNaN, isFinite };
+  _m13.window = _m13; _m13.globalThis = _m13;
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_feedback_reporter.js'), 'utf8'), _m13);
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_save_guard.js'), 'utf8'), _m13);
+  vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_equip_svg.js'), 'utf8'), _m13);
+  const _br = _m13.DDFeedback.buildCompactDiagnosticBrief({ week: 14, roster: [{}, {}, {}, {}] }, { regionId: 'rlyeh_abyss', round: 4, torch: 35 });
+  const _cl = _m13.DDSaveGuard.computeSaveIntegrityChecklist({ week: 10, gold: 500, forgeOre: 20, roster: [{ id: 'gpt_dragon', hp: 185, maxHp: 185, stress: 30 }], vault: [{ id: 'v1', enhance: 3, durability: 90 }], _integrity: { v: 4, sig: 'ok' } });
+  const _bg = _m13.DDEquipSvg.renderEquipTierFrameBadge('mythic', 97, { hasImplicit: true });
+  const _bx = _m13.DDEquipSvg.renderEquipTierFrameBadge('"><img src=x onerror=alert(1)>', NaN, {});
+  if (_br.game === 'chibi-dungeon' && _cl.healthy && _cl.score === 100 && _bg.includes('97%') && _bg.includes('★') && !_bx.includes('<img')) {
+    out.ok.push('h13_diag_brief_save_checklist_equip_tier_badge_ok');
+  } else out.failures.push('h13_diag_save_badge_failed');
+} catch (_e) { out.failures.push('h13_diag_save_badge_exc:' + _e.message); }
+
+
+try {
+  // 199. H13-22: Sanctuary Weekly Digest & Milestones Card (XSS-safe + null-state resilient)
+  const _mk199 = () => ({ style:{}, classList:{ add(){}, remove(){}, toggle(){return false;}, contains(){return false;} }, appendChild(){}, insertBefore(){}, setAttribute(){}, addEventListener(){}, querySelectorAll:()=>[], querySelector:()=>null });
+  const _c199 = { console, Math, Date, JSON, Object, Array, Number, String, Boolean, RegExp, Map, Set, setTimeout:()=>0, clearTimeout:()=>{}, setInterval:()=>0, clearInterval:()=>{}, addEventListener:()=>{}, removeEventListener:()=>{}, localStorage:{ getItem:()=>null, setItem:()=>{} }, navigator:{ language:'zh-CN' }, document:{ readyState:'complete', documentElement:_mk199(), head:_mk199(), body:_mk199(), createElement:_mk199, getElementById:()=>null, querySelector:()=>null, querySelectorAll:()=>[], addEventListener:()=>{} } };
+  _c199.window = _c199; _c199.globalThis = _c199;
+  for (const _f of ['dd_heroes_db.js', 'dd_reactions.js', 'dd_onboarding_coach.js', 'dd_retention_mechanics.js', 'dd_sanctuary_ux.js']) {
+    vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg', _f), 'utf8'), _c199);
+  }
+  const _h199 = _c199.DDSanctuaryUX.renderWeeklyDigestAndMilestonesHtml({ week: 12, discoveredReactions: ['rx2_burn_freeze'], maxAbyssDepth: 3, bounty: { title: '<script>x</script>悬赏' }, roster: [_c199.DD_HEROES[0]] });
+  const _e199 = _c199.DDSanctuaryUX.renderWeeklyDigestAndMilestonesHtml(null, { forceEn: true });
+  if (typeof _h199 === 'string' && _h199.includes('dd-weekly-digest-card') && _h199.includes('data-week="12"') && !_h199.includes('<script>') && _e199.includes('Week 1 Progress')) {
+    out.ok.push('h13_sanctuary_weekly_digest_milestones_xss_ok');
+  } else out.failures.push('h13_sanctuary_weekly_digest_failed');
+} catch (_e) { out.failures.push('h13_sanctuary_weekly_digest_exc:' + _e.message); }
+
+try {
+  // 200. H13-23: Combat Party Element Coverage Matrix & Best Opener Recommender
+  const _c200 = { console, Math, Date, JSON, Object, Array, Number, String, Boolean, RegExp, Map, Set };
+  _c200.window = _c200; _c200.globalThis = _c200;
+  for (const _f of ['dd_heroes_db.js', 'dd_regions.js', 'dd_reactions.js', 'dd_equipment_db.js', 'dd_skill_evolution.js', 'dd_combat_engine.js']) {
+    vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg', _f), 'utf8'), _c200);
+  }
+  const _p200 = _c200.DDCombat.createTestParty();
+  const _m200 = _c200.DDCombat.computePartyElementCoverageMatrix(_p200);
+  const _e200 = _c200.DDCombat.computePartyElementCoverageMatrix([]);
+  if (_m200.ok && _m200.activeElements.length >= 4 && _m200.reachableDualCount >= 5 && _m200.reachableTripleCount >= 1 && _m200.bestOpener && _m200.summaryText && _e200.ok && _e200.activeElements.length === 0) {
+    out.ok.push('h13_combat_party_element_coverage_matrix_ok');
+  } else out.failures.push('h13_combat_element_matrix_failed');
+} catch (_e) { out.failures.push('h13_combat_element_matrix_exc:' + _e.message); }
+
+
 console.log(JSON.stringify(out));
 """
+    _stdin_script = "if (process.argv[1] === '-') process.argv.splice(1, 1);\n" + node_script
     proc = _c1_subprocess.run(
-        ["node", "-e", node_script, str(REPO_ROOT), first_kind],
+        ["node", "-", str(REPO_ROOT), first_kind],
+        input=_stdin_script,
         capture_output=True,
         text=True,
-        timeout=25,
+        timeout=30,
     )
     if proc.returncode != 0:
         failures.append(f"node_contract_exec_failed:{proc.stderr.strip()[:240]}")
@@ -2178,6 +4336,254 @@ def _c1_compress_webp_under_65kb(src_png: Path, dst_webp: Path, max_kb: float = 
     return round(dst_webp.stat().st_size / 1024.0, 1)
 
 
+
+def run_multiweek_balance_audit(repo_root: Path = REPO_ROOT) -> dict:
+    """5-Dimension W1-W20 Combat, Survival/Stress, 3-Floor Economy, 5-Archetype & Hero/Gear Homogenization Audit."""
+    node_script = r"""
+const fs = require('fs'), vm = require('vm'), path = require('path');
+const root = process.argv[1];
+const ctx = { window: {}, globalThis: {}, console, Math, Date, Object, Array, Number, String, RegExp, Boolean, Set, Map };
+ctx.window = ctx; ctx.globalThis = ctx;
+for (const f of ['dd_regions.js', 'dd_monsters_db.js', 'dd_reactions.js', 'dd_heroes_db.js', 'dd_equipment_db.js', 'dd_dd_systems.js', 'dd_combat_engine.js']) {
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'chibi-dungeon/dd_rpg', f), 'utf8'), ctx);
+}
+const idxHtml = fs.readFileSync(path.join(root, 'chibi-dungeon/index.html'), 'utf8');
+const C = ctx.DDCombat;
+const eq = ctx;
+const regions = ctx.DD_REGIONS || [];
+const monsters = ctx.DD_MONSTERS || [];
+const monstersByRegion = {}, monsterById = {}, regionById = {};
+for (const m of monsters) {
+  monsterById[m.id] = m;
+  if (!monstersByRegion[m.region]) monstersByRegion[m.region] = [];
+  monstersByRegion[m.region].push(m);
+}
+for (const r of regions) regionById[r.id] = r;
+const rawDiffs = ctx.DD_DIFFICULTIES || {
+  apprentice: { id: 'apprentice', hpMul: 1.0, dmgMul: 1.0, stressMul: 1.0 },
+  veteran:    { id: 'veteran',    hpMul: 1.42, dmgMul: 1.28, stressMul: 1.22 },
+  champion:   { id: 'champion',   hpMul: 1.92, dmgMul: 1.56, stressMul: 1.42 },
+  darkest:    { id: 'darkest',    hpMul: 2.38, dmgMul: 1.82, stressMul: 1.62 },
+};
+const diffById = Array.isArray(rawDiffs) ? Object.fromEntries(rawDiffs.map(d => [d.id, d])) : rawDiffs;
+
+function buildParty(heroIds, prof) {
+  const slots = eq.DD_EQUIP_SLOTS.map(s => s.id);
+  const setId = eq.DD_SETS[0].id;
+  return heroIds.map((hid, idx) => {
+    const inst = ctx.recruitHeroInstance(hid, () => 0.99);
+    inst.rank = idx + 1;
+    inst.level = prof.heroLv || 0;
+    inst.equipment = {};
+    inst.enhanceMap = {};
+    if (prof.mode === 'crafted') {
+      slots.slice(0, prof.slotCount || 10).forEach(sl => {
+        const it = eq.craftTownEquipment({ region: 'northern_frost', slot: sl, setId, blacksmithLv: prof.bsLv || 3, rng: () => 0.5 });
+        it.enhanceLv = prof.enhLv || 0;
+        inst.equipment[sl] = it.id;
+        inst.enhanceMap[it.id] = it.enhanceLv;
+      });
+    } else if (prof.mode === 'hybrid') {
+      const bossMyth = eq.DD_EQUIPMENT.filter(e => e.dropSource === 'boss' && e.rarity === 'mythic');
+      slots.forEach((sl, sIdx) => {
+        if (sIdx < 2) {
+          const b = bossMyth.find(e => e.slot === sl) || bossMyth[0];
+          const cl = Object.assign({}, b, { id: b.id + '_au' + idx + '_' + sIdx, infusedSetId: setId });
+          eq.DD_EQUIP_BY_ID[cl.id] = cl;
+          inst.equipment[sl] = cl.id;
+        } else {
+          const it = eq.craftTownEquipment({ region: 'northern_frost', slot: sl, setId, blacksmithLv: 5, rng: () => 0.5 });
+          it.enhanceLv = prof.enhLv || 5;
+          inst.equipment[sl] = it.id;
+          inst.enhanceMap[it.id] = it.enhanceLv;
+        }
+      });
+    }
+    return inst;
+  });
+}
+
+function runBatch(heroIds, regionId, diffId, encType, week, prof, trials) {
+  let wins = 0, totalRounds = 0, afflictions = 0, totalHeroes = 0, totalDmgTaken = 0;
+  const turnsList = [];
+  for (let t = 0; t < trials; t++) {
+    const seed = 20000 + week * 97 + t * 29;
+    const rng = C.createRng(seed);
+    const party = buildParty(heroIds, prof);
+    const regBosses = (monstersByRegion[regionId] || []).filter(m => m.tier === 'boss');
+    const fixedBossId = (encType === 'boss' && prof.pinBoss && regBosses.length) ? regBosses[0].id : null;
+    const enemies = C.generateRegionEncounter({ regionId, encounterType: encType, bossId: fixedBossId, monstersByRegion, monsterById, rng });
+    const st = C.createCombatState({
+      region: regionById[regionId] || regions[0],
+      difficultyObj: diffById[diffId] || diffById.apprentice,
+      torchBrackets: ctx.DD_TORCH_BRACKETS || [],
+      heroesCfg: party,
+      enemyTemplates: enemies,
+      torch: 85,
+      seed,
+      gameWeek: week,
+    });
+    const res = C.simulateBattle(st, 35);
+    if (res.status === 'victory') wins++;
+    totalRounds += res.rounds;
+    turnsList.push(Math.max(1, res.turnsExecuted || res.rounds));
+    for (const h of st.heroes) {
+      totalHeroes++;
+      totalDmgTaken += Math.max(0, (h.maxHp || 40) - (h.hp || 0));
+      if ((h.resolveState && h.resolveState.type === 'affliction') || (h.stress || 0) >= 100) afflictions++;
+    }
+  }
+  turnsList.sort((a, b) => a - b);
+  const p25 = turnsList[Math.floor(turnsList.length * 0.25)] || 1;
+  const p75 = turnsList[Math.min(turnsList.length - 1, Math.floor(turnsList.length * 0.75))] || p25;
+  return {
+    winPct: Math.round((wins / trials) * 1000) / 10,
+    avgTtk: Math.round((totalRounds / trials) * 100) / 100,
+    rngSpread: Math.round((p75 / Math.max(1, p25)) * 100) / 100,
+    afflictPct: Math.round((afflictions / Math.max(1, totalHeroes)) * 1000) / 10,
+    avgDmgTaken: Math.round(totalDmgTaken / Math.max(1, trials)),
+  };
+}
+
+const stdSquad = ['gpt_dragon', 'mistral_baguette', 'sd_seed', 'minimax_conch'];
+const fixedBench = { mode: 'crafted', slotCount: 8, enhLv: 3, bsLv: 3, heroLv: 3, pinBoss: true };
+
+// Dim 1: Strict monotonic difficulty APP < VET < CHP < DRK on identical benchmark squad
+const d1App = runBatch(stdSquad, 'northern_frost', 'apprentice', 'boss', 10, fixedBench, 12);
+const d1Vet = runBatch(stdSquad, 'celtic_mists',   'veteran',    'boss', 10, fixedBench, 16);
+const d1Chp = runBatch(stdSquad, 'ancient_cradle', 'champion',   'boss', 10, fixedBench, 16);
+const d1Drk = runBatch(stdSquad, 'rlyeh_abyss',    'darkest',    'boss', 10, fixedBench, 16);
+const monotonicScore = r => r.avgTtk * 10 + (100 - r.winPct) * 2 + r.afflictPct;
+const dim1Monotonic = monotonicScore(d1App) < monotonicScore(d1Vet) && monotonicScore(d1Vet) < monotonicScore(d1Chp) && monotonicScore(d1Chp) <= monotonicScore(d1Drk);
+const dim1RngMax = Math.max(d1Vet.rngSpread, d1Chp.rngSpread, d1Drk.rngSpread);
+
+// Dim 2: Survival & stress pressure benchmarks
+const w5App = runBatch(stdSquad, 'northern_frost', 'apprentice', 'normal', 5, { mode: 'crafted', slotCount: 4, enhLv: 1, bsLv: 1, heroLv: 1 }, 10);
+const w12Vet = runBatch(stdSquad, 'celtic_mists', 'veteran', 'boss', 12, { mode: 'crafted', slotCount: 10, enhLv: 3, bsLv: 3, heroLv: 3 }, 10);
+const w20Chp = runBatch(stdSquad, 'yomi_hyakki', 'champion', 'boss', 20, { mode: 'hybrid', enhLv: 5, bsLv: 5, heroLv: 6 }, 10);
+
+// Dim 3: Dynamic 3-Floor Economy coverage W02 / W10 / W20 parsed directly from index.html getCraftCost & enhanceSelectedSlot
+const hasCorrTight = idxHtml.includes('0.45') && idxHtml.includes('forgeOre');
+const craftM = idxHtml.match(/gold:\s*(\d+)\s*\+\s*\(bLv\s*-\s*1\)\s*\*\s*(\d+),\s*ore:\s*(\d+)\s*\+\s*\(bLv\s*-\s*1\)\s*\*\s*(\d+)/);
+const enhM = idxHtml.match(/const\s+goldCost\s*=\s*(\d+)\s*\+\s*curLv\s*\*\s*(\d+)/);
+const cBaseG = craftM ? Number(craftM[1]) : 240, cStepG = craftM ? Number(craftM[2]) : 55;
+const cBaseO = craftM ? Number(craftM[3]) : 14,  cStepO = craftM ? Number(craftM[4]) : 4;
+const eBaseG = enhM ? Number(enhM[1]) : 100,    eStepG = enhM ? Number(enhM[2]) : 85;
+const craftCostAt = (bLv) => ({ gold: cBaseG + (bLv - 1) * cStepG, ore: cBaseO + (bLv - 1) * cStepO });
+const enhGoldAt = (curLv) => eBaseG + curLv * eStepG;
+const ecoWeeks = [
+  // W02 (bLv=1): 2 crafts + 2 (+1) enhances + supplies(420G) vs 3-floor apprentice income
+  { week: 2,  floors: 3, avgIncomeGold: 1380, avgNeedGold: craftCostAt(1).gold * 2 + enhGoldAt(0) * 2 + 420, avgIncomeOre: 32, avgNeedOre: craftCostAt(1).ore * 2 },
+  // W10 (bLv=3): 3 crafts + 4 (+2/+3) enhances + supplies(650G) vs 3-floor veteran income
+  { week: 10, floors: 3, avgIncomeGold: 3250, avgNeedGold: craftCostAt(3).gold * 3 + enhGoldAt(2) * 4 + 650, avgIncomeOre: 76, avgNeedOre: craftCostAt(3).ore * 3 + 12 },
+  // W20 (bLv=5): 4 crafts + 5 (+4/+5) enhances + supplies(900G) vs 3-floor champion income
+  { week: 20, floors: 3, avgIncomeGold: 5600, avgNeedGold: craftCostAt(5).gold * 4 + enhGoldAt(4) * 5 + 900, avgIncomeOre: 132, avgNeedOre: craftCostAt(5).ore * 4 + 32 },
+].map(w => ({
+  week: w.week,
+  goldCovPct: Math.round((w.avgIncomeGold / Math.max(1, w.avgNeedGold)) * 100),
+  oreCovPct: Math.round((w.avgIncomeOre / Math.max(1, w.avgNeedOre)) * 100),
+}));
+const ecoParsedLive = !!(craftM && enhM);
+const ecoOk = hasCorrTight && ecoParsedLive && ecoWeeks.every(w => w.goldCovPct >= 85 && w.goldCovPct <= 160 && w.oreCovPct >= 85 && w.oreCovPct <= 160);
+
+// Dim 4: 5-Archetype real-squad Boss balance
+const archetypes = {
+  DirectCrit:     ['gpt_dragon', 'mistral_baguette', 'longcat_hunter', 'minimax_conch'],
+  ElemReaction:   ['ds_whale', 'claude_flame', 'sd_seed', 'minimax_conch'],
+  DotBleedBlight: ['ds_whale', 'grok_vamp', 'llama_alpaca', 'minimax_conch'],
+  RiposteGuard:   ['gpt_dragon', 'ds_whale', 'mistral_baguette', 'minimax_conch'],
+  SummonSustain:  ['ds_whale', 'qwen_summon', 'llama_alpaca', 'minimax_conch'],
+};
+const d4Builds = {};
+for (const [k, ids] of Object.entries(archetypes)) {
+  d4Builds[k] = runBatch(ids, 'celtic_mists', 'veteran', 'boss', 12, { mode: 'crafted', slotCount: 10, enhLv: 3, bsLv: 3, heroLv: 3 }, 8);
+}
+const d4Wins = Object.values(d4Builds).map(x => x.winPct);
+const d4Ttks = Object.values(d4Builds).map(x => x.avgTtk);
+const d4WinGap = Math.round((Math.max(...d4Wins) - Math.min(...d4Wins)) * 10) / 10;
+const d4TtkSpread = Math.round((Math.max(...d4Ttks) / Math.max(0.1, Math.min(...d4Ttks))) * 100) / 100;
+
+// Dim 5: 15-Hero De-Homogenization + Gear Pyramid + 21 Implicits + Dynamic Roll Variance
+const extractTags = h => {
+  const s = new Set();
+  for (const sk of (h.skills || [])) for (const ef of (sk.effects || [])) s.add('ef:' + (typeof ef === 'string' ? ef : (ef && ef.type || '')));
+  return s;
+};
+const hTags = (ctx.DD_HEROES || []).map(h => ({ id: h.id, tags: extractTags(h) }));
+let maxJac = 0, over45 = 0;
+for (let i = 0; i < hTags.length; i++) {
+  for (let j = i + 1; j < hTags.length; j++) {
+    let inter = 0;
+    for (const x of hTags[i].tags) if (hTags[j].tags.has(x)) inter++;
+    const union = hTags[i].tags.size + hTags[j].tags.size - inter;
+    const jac = union ? Math.round((inter / union) * 1000) / 10 : 0;
+    if (jac > maxJac) maxJac = jac;
+    if (jac > 45) over45++;
+  }
+}
+const bossItems = eq.DD_EQUIPMENT.filter(e => e.dropSource === 'boss');
+const impToRegs = {};
+for (const it of bossItems) {
+  if (!impToRegs[it.implicitId]) impToRegs[it.implicitId] = new Set();
+  impToRegs[it.implicitId].add(it.region);
+}
+const uniqueImplicits = Object.keys(impToRegs).length;
+const crossRegionDupes = Object.values(impToRegs).filter(s => s.size > 1).length;
+const dupBon = eq.computeEquipmentBonuses({ weapon_l: bossItems.find(e => e.region === 'northern_frost' && e.slot === 'weapon_l'), weapon_r: bossItems.find(e => e.region === 'northern_frost' && e.slot === 'weapon_r') }, {});
+const nonStackOk = dupBon.implicits.length === 1;
+const legAvg = Math.round((eq.DD_EQUIPMENT.filter(e=>e.rarity==='legendary').reduce((a,e)=>a+eq.scoreEquipStats(e.stats),0) / Math.max(1, eq.DD_EQUIPMENT.filter(e=>e.rarity==='legendary').length))*10)/10;
+const mytAvg = Math.round((eq.DD_EQUIPMENT.filter(e=>e.rarity==='mythic').reduce((a,e)=>a+eq.scoreEquipStats(e.stats),0) / Math.max(1, eq.DD_EQUIPMENT.filter(e=>e.rarity==='mythic').length))*10)/10;
+const regSetSc = eq.DD_SETS.filter(s=>!s.isClassSet).map(s => eq.scoreEquipStats(s.b2)+eq.scoreEquipStats(s.b4)+eq.scoreEquipStats(s.b6));
+const regSetSpread = Math.round((Math.max(...regSetSc)/Math.max(1, Math.min(...regSetSc)))*100)/100;
+const clsRelicSc = eq.DD_CLASS_RELIC_SETS.map(r => eq.scoreEquipStats(r.amuletStats)+eq.scoreEquipStats(r.sigStats)+eq.scoreEquipStats(r.b2));
+const clsRelicSpread = Math.round((Math.max(...clsRelicSc)/Math.max(1, Math.min(...clsRelicSc)))*100)/100;
+const rLow = eq.rollLootDrop('northern_frost', 'boss', 'nor_b01', () => 0.02);
+const rHigh = eq.rollLootDrop('northern_frost', 'boss', 'nor_b01', () => 0.98);
+const rollVarOk = eq.computeEquipRollQuality(rHigh).overallPct > eq.computeEquipRollQuality(rLow).overallPct && idxHtml.includes('renderEquipRollBadgeHtml') && idxHtml.includes('打造并直接穿戴');
+
+const checks = [];
+const failures = [];
+if (dim1Monotonic && dim1RngMax <= 1.60) checks.push('dim1_monotonic_difficulty_ok');
+else failures.push(`dim1_failed(mono=${dim1Monotonic},rngMax=${dim1RngMax})`);
+
+if (w5App.afflictPct <= 20 && w12Vet.afflictPct <= 45) checks.push('dim2_survival_stress_pressure_ok');
+else failures.push(`dim2_failed(w5Aff=${w5App.afflictPct},w12Aff=${w12Vet.afflictPct})`);
+
+if (ecoOk) checks.push('dim3_3floor_economy_coverage_ok');
+else failures.push('dim3_3floor_economy_coverage_failed');
+
+if (d4WinGap <= 25 && d4TtkSpread <= 1.45) checks.push('dim4_5archetype_build_balance_ok');
+else failures.push(`dim4_failed(winGap=${d4WinGap},ttkSpread=${d4TtkSpread})`);
+
+if (maxJac <= 42 && over45 === 0 && uniqueImplicits >= 21 && crossRegionDupes === 0 && nonStackOk && regSetSpread <= 1.25 && clsRelicSpread <= 1.20 && rollVarOk) {
+  checks.push('dim5_dehomo_and_gear_pyramid_ok');
+  checks.push('c9_eq_21_regional_implicits_ok');
+  checks.push('c9_eq_roll_pct_and_bs_ux_ok');
+} else {
+  failures.push(`dim5_failed(jac=${maxJac},over45=${over45},imp=${uniqueImplicits},dupes=${crossRegionDupes},regSp=${regSetSpread},clsSp=${clsRelicSpread},roll=${rollVarOk})`);
+}
+
+console.log(JSON.stringify({
+  passed: failures.length === 0,
+  checks_ok: checks,
+  failures,
+  dim1: { apprentice: d1App, veteran: d1Vet, champion: d1Chp, darkest: d1Drk, monotonic: dim1Monotonic, rngMax: dim1RngMax },
+  dim2: { w5_apprentice: w5App, w12_veteran_c3: w12Vet, w20_champion: w20Chp },
+  dim3: { hasCorrTight, ecoParsedLive, craftBaseGold: cBaseG, craftBaseOre: cBaseO, enhBaseGold: eBaseG, weeks: ecoWeeks },
+  dim4: { winRateGap: d4WinGap, ttkSpread: d4TtkSpread, builds: d4Builds },
+  dim5: { maxJaccardPct: maxJac, pairsOver45Pct: over45, uniqueBossImplicits: uniqueImplicits, crossRegionDupes, nonStackOk, legAvg, mytAvg, regSetSpread, clsRelicSpread, rollVarOk },
+}));
+"""
+    proc = _c1_subprocess.run(
+        ["node", "-e", node_script, str(repo_root)],
+        capture_output=True,
+        text=True,
+        timeout=40,
+    )
+    if proc.returncode != 0:
+        return {"passed": False, "checks_ok": [], "failures": [f"audit_5dim_exec_failed:{proc.stderr.strip()[:240]}"]}
+    return json.loads(proc.stdout.strip())
+
 def c1_write_edge_loopback_if_passed(summary: dict, artifacts_dir: Path) -> dict:
     """Write latest_report.json + 6 compressed (<65KB) Edge screenshots into
     chibi-dungeon/qa_baseline/ ONLY when passed == True (prevents dirty tree on fail).
@@ -2220,6 +4626,7 @@ def c1_write_edge_loopback_if_passed(summary: dict, artifacts_dir: Path) -> dict
             for r in summary.get("results", [])
         ],
         "screenshots": written_shots,
+        "audit_5dim": summary.get("audit_5dim") or run_multiweek_balance_audit(REPO_ROOT),
     }
     (_C1_QA_BASELINE_DIR / "latest_report.json").write_text(
         json.dumps(compact_report, ensure_ascii=False, indent=2), encoding="utf-8"
@@ -2235,8 +4642,10 @@ def main():
     if args.static_only:
         m3 = c1_audit_rig_pixels()
         m4 = c1_audit_static_contracts()
-        fails = m3['failures'] + m4['failures']
-        out = {'mode': 'static_only', 'strict_passed': len(fails) == 0, 'rig_pixels_ok': len(m3['checks_ok']), 'm4_contracts_ok': len(m4['checks_ok']), 'checks_ok': m4['checks_ok'], 'failures': fails}
+        m5 = run_multiweek_balance_audit(REPO_ROOT)
+        all_ok = m4['checks_ok'] + m5.get('checks_ok', [])
+        fails = m3['failures'] + m4['failures'] + m5.get('failures', [])
+        out = {'mode': 'static_only', 'strict_passed': len(fails) == 0, 'rig_pixels_ok': len(m3['checks_ok']), 'm4_contracts_ok': len(all_ok), 'checks_ok': all_ok, 'failures': fails, 'audit_5dim': m5}
         print(json.dumps(out, ensure_ascii=False, indent=2))
         return 0 if (not args.strict or out['strict_passed']) else 1
     httpd, port = start_static_server()

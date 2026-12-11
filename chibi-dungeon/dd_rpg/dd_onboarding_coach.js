@@ -17,8 +17,8 @@
   var STEPS = [
     {
       id: 'party_ranks',
-      badgeZh: '新手速览 1/5 · 站位编队',
-      badgeEn: 'Guide 1/5 · Party & Ranks',
+      badgeZh: '新手速览 1/6 · 站位编队',
+      badgeEn: 'Guide 1/6 · Party & Ranks',
       titleZh: '前排 R1 → 后排 R4：先看「⚠️错位」再出征',
       titleEn: 'Front R1 → Back R4: Check Misaligned Heroes',
       bodyZh: '小队从右到左依次为前排 1 号位至后排 4 号位。前排坦克站 R1/R2、远程/辅助站 R3/R4，点击卡片可快速调整站位，准备好就点「⚔️ 出征远征」。',
@@ -26,8 +26,8 @@
     },
     {
       id: 'combat_pips',
-      badgeZh: '新手速览 2/5 · 技能圆点',
-      badgeEn: 'Guide 2/5 · Skill Rank Pips',
+      badgeZh: '新手速览 2/6 · 技能圆点',
+      badgeEn: 'Guide 2/6 · Skill Rank Pips',
       titleZh: '金点 = 释放站位 · 红/绿点 = 可打/可奶目标',
       titleEn: 'Gold Dots = Launch Ranks · Red/Green = Targets',
       bodyZh: '每个技能下方的金色圆点代表英雄必须站的位置，红色/绿色圆点代表可命中的敌人或队友。若技能标着「站位」变灰，点「前进/后退」换位即可释放！',
@@ -35,8 +35,8 @@
     },
     {
       id: 'stress_dd',
-      badgeZh: '新手速览 3/5 · 压力与死门',
-      badgeEn: 'Guide 3/5 · Stress & Death\'s Door',
+      badgeZh: '新手速览 3/6 · 压力与死门',
+      badgeEn: 'Guide 3/6 · Stress & Death\'s Door',
       titleZh: '压力 100 触发决心 · 0 血进入「死门」不秒死',
       titleEn: '100 Stress = Resolve Test · 0 HP = Death\'s Door',
       bodyZh: '压力满 100 会触发决心检定（随机觉醒美德强增益或折磨减益），达 200 才触发心脏骤停。HP 归 0 时先进入「死门」状态，及时抬血或回城酒馆/修道院即可救回。',
@@ -44,8 +44,8 @@
     },
     {
       id: 'branch_awaken',
-      badgeZh: '新手速览 4/5 · 流派觉醒',
-      badgeEn: 'Guide 4/5 · Branch Awakening',
+      badgeZh: '新手速览 4/6 · 流派觉醒',
+      badgeEn: 'Guide 4/6 · Branch Awakening',
       titleZh: '战斗攒技能熟练度 → 公会解锁 5→25 流派重构',
       titleEn: 'Build Skill Mastery → Unlock 5→25 Branches',
       bodyZh: '战斗中频繁施放核心技能会自动累积熟练度。回城后打开「📜 冒险者公会」，达标即可习得一阶（5分支整组重构）与二阶（25种终极流派 + 专属被动）！',
@@ -53,12 +53,21 @@
     },
     {
       id: 'resonance_bounty',
-      badgeZh: '新手速览 5/5 · 共振链与周悬赏',
-      badgeEn: 'Guide 5/5 · Resonance & Bounties',
+      badgeZh: '新手速览 5/6 · 共振链与周悬赏',
+      badgeEn: 'Guide 5/6 · Resonance & Bounties',
       titleZh: '叠满 5 层共振触发连锁爆发 · 接周悬赏领矿石',
       titleEn: 'Stack 5 Resonance for Chain Burst · Claim Bounties',
       bodyZh: '连续触发元素反应可累积「超载共振链」，叠至 5 层自动引爆全队增伤与减压；回城在「🗺️ 7大远征」勾选每周深渊悬赏，通关即领额外锻造矿石与金币！',
       bodyEn: 'Chaining elemental reactions builds Overload Resonance; at 5 stacks it unleashes a party burst & stress relief. Pick Weekly Abyssal Bounties in Expeditions for bonus Forge Ore & Gold!'
+    },
+    {
+      id: 'eq_pyramid_implicits',
+      badgeZh: '新手速览 6/6 · 双轨装备与首领基底',
+      badgeEn: 'Guide 6/6 · Gear Pyramid & Implicits',
+      titleZh: '镇锻套装强化 + 首领掉落基底 = 三大终局路线',
+      titleEn: 'Crafted Sets + Boss Implicits = 3 Endgame Routes',
+      bodyZh: '城镇铁匠铺打造并强化至 +3/+5 激活套装与淬炼里程碑；7 大区域首领掉落自带 21 种专属「首领基底」与动态品质分，可自由走纯套装、6+2+2 混搭天花板或多区神话散件路线！',
+      bodyEn: 'Forge & enhance town gear to +3/+5 for set milestones; 7 Regional Bosses drop gear with 21 unique Boss Implicits & dynamic roll %, enabling Pure Set, 6+2+2 Hybrid, or Rainbow Mythic builds!'
     }
   ];
 
@@ -134,8 +143,9 @@
       'background:#1b1530;border:1.5px solid #facc15;border-radius:999px;padding:7px 14px;color:#fef08a;' +
       'font:700 12px/1.35 system-ui,-apple-system,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,0.55);pointer-events:none;opacity:0;transition:opacity 0.2s ease;}' +
       '#ddCoachToast.show{opacity:1;}' +
-      '@media (max-width:640px){#ddCoachCard{left:8px;right:8px;top:auto;bottom:max(10px,env(safe-area-inset-bottom));width:auto;padding:9px 11px;}' + '@media (max-height:450px){#ddCoachCard{left:auto;right:8px;top:8px;bottom:auto;width:min(320px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow-y:auto;padding:8px 10px;}}' +
-      '#ddCoachTitle{font-size:12.5px;}#ddCoachBody{font-size:11.5px;margin-bottom:7px;}}';
+      '@media (max-width:640px){#ddCoachCard{left:8px;right:8px;top:auto;bottom:max(10px,env(safe-area-inset-bottom));width:auto;padding:9px 11px;}#ddCoachTitle{font-size:12.5px;}#ddCoachBody{font-size:11.5px;margin-bottom:7px;}}' +
+      '@media (max-height:450px){#ddCoachCard{left:auto;right:8px;top:8px;bottom:auto;width:min(320px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow-y:auto;padding:8px 10px;}}' +
+      '@media (prefers-reduced-motion:reduce){#ddCoachToast{transition:none!important;}}';
     document.head.appendChild(style);
   }
 
@@ -323,7 +333,7 @@
       var lastLang = isEnglish();
       var _coachTickBusy = false;
       var timer = setInterval(function () {
-        if (_coachTickBusy) return;
+        if (_coachTickBusy || (typeof document !== 'undefined' && document.hidden)) return;
         _coachTickBusy = true;
         try {
           var curLang = isEnglish();
@@ -343,7 +353,7 @@
             saveState(state);
             render();
           } else if (inDungeon && state.step === 1 && !state.seen.stress_dd) {
-            var stressFill = document.querySelector('.unit-bars');
+            var stressFill = document.querySelector('.stress-fill, .u-stress-fill, [data-stress-fill], .unit-bars .bar-stress');
             if (stressFill && parseFloat(stressFill.style.width || '0') > 0) {
               state.seen.combat_pips = true;
               state.step = 2;
@@ -358,18 +368,203 @@
         } catch (_) {} finally { _coachTickBusy = false; }
       }, 900);
 
-      window.addEventListener('beforeunload', function () {
+      var _sessionTipsSeen = Object.create(null);
+      if (global.DDEvents && typeof global.DDEvents.on === 'function') {
+        global.DDEvents.on('combat:boss_phase2', function () {
+          var t = resolveContextualTip('first_boss_phase2', { seenMap: _sessionTipsSeen });
+          if (t) showMicroHint(t.titleZh + '：' + t.bodyZh, t.titleEn + ': ' + t.bodyEn);
+        });
+        global.DDEvents.on('combat:deaths_door', function () {
+          var t = resolveContextualTip('first_deaths_door', { seenMap: _sessionTipsSeen });
+          if (t) showMicroHint(t.titleZh + '：' + t.bodyZh, t.titleEn + ': ' + t.bodyEn);
+        });
+      }
+
+      var _cleanupCoach = function () {
         clearInterval(timer);
         if (toastTimer) clearTimeout(toastTimer);
-      });
+      };
+      window.addEventListener('beforeunload', _cleanupCoach);
+      window.addEventListener('pagehide', _cleanupCoach);
 
       render();
     } catch (_) {}
   }
 
+  var CONTEXTUAL_PRO_TIPS = Object.freeze({
+    first_veteran: {
+      id: 'first_veteran',
+      titleZh: '老兵难度进阶提示',
+      titleEn: 'Veteran Tier Tip',
+      bodyZh: '老兵起敌人抗性与压力伤害显著提升，出征前建议强化主力武器至 +2 并带齐区域解控补给。',
+      bodyEn: 'Veteran enemies hit harder on stress & resists — enhance key weapons to +2 and pack regional cures.'
+    },
+    first_champion: {
+      id: 'first_champion',
+      titleZh: '冠军难度与 Boss 基底',
+      titleEn: 'Champion & Boss Implicits',
+      bodyZh: '冠军区 Boss 拥有二阶段蓄力与专属区域基底掉落，建议编入至少 1 名护卫/打断与 1 名稳定减压英雄。',
+      bodyEn: 'Champion Bosses telegraph Phase 2 and drop Regional Implicits — bring a Guard/Stun and a Stress Healer.'
+    },
+    first_boss_phase2: {
+      id: 'first_boss_phase2',
+      titleZh: '⚠ Boss 二阶段蓄力反制',
+      titleEn: '⚠ Boss Phase-2 Counter',
+      bodyZh: 'Boss 亮起蓄力预警时，优先使用眩晕/守护/破甲打断或减伤，避免全队吃满爆发进入死门。',
+      bodyEn: 'When a Boss telegraphs Phase 2, prioritize Stun, Guard, or Sunder to mitigate the burst.'
+    },
+    first_triple_reaction: {
+      id: 'first_triple_reaction',
+      titleZh: '⚡ 三元素终极反应触发！',
+      titleEn: '⚡ Triple Reaction Triggered!',
+      bodyZh: '先手锚点元素决定反应分支；打开右上「元素图鉴」可查看本队可触发的全部 48 种反应配方。',
+      bodyEn: 'Your anchor element steers the branch — check the Reaction Codex for all 48 Dual & Triple formulas.'
+    },
+    first_boss_implicit: {
+      id: 'first_boss_implicit',
+      titleZh: '👑 区域 Boss 专属基底',
+      titleEn: '👑 Regional Boss Implicit',
+      bodyZh: '同名区域基底全队仅生效 1 次（不叠加），混搭不同大区的 Boss 基底可最大化阵容协同。',
+      bodyEn: 'Identical Regional Boss Implicits do not stack — mix implicits from different regions for peak synergy.'
+    },
+    first_deaths_door: {
+      id: 'first_deaths_door',
+      titleZh: '☠ 死门急救法则',
+      titleEn: "☠ Death's Door Rule",
+      bodyZh: '生命归零后不会立刻阵亡，但再次受击有致死检定；任何 1 点治疗即可立刻脱离死门状态！',
+      bodyEn: "At 0 HP a hero enters Death's Door — any 1 HP heal immediately lifts them out of lethal danger!"
+    },
+    low_torch_darkness: {
+      id: 'low_torch_darkness',
+      titleZh: '🕯 低火把暗境风险与收益',
+      titleEn: '🕯 Low-Torch Risk & Reward',
+      bodyZh: '火把低于 25 会提升暴击与战利品掉落，但压力与敌方伤害同步飙升，注意随时补火或准备决意检定。',
+      bodyEn: 'Below 25 Torch boosts crit & loot, but enemy damage and stress surge — relight or brace for Resolve.'
+    },
+    dual_route_gear_pyramid: {
+      id: 'dual_route_gear_pyramid',
+      titleZh: '⚒️ 双轨装备金字塔指南',
+      titleEn: '⚒️ Dual-Route Gear Pyramid',
+      bodyZh: '城镇锻造 +5 拥有最高基础白字并直接凑套装，Boss 神话自带独特区域基底；6件套+2件秘法注魂+2圣物为混搭天花板。',
+      bodyEn: 'Crafted +5 offers peak base stats & set count, while Boss Mythics carry unique Regional Implicits. Mix 6pc + 2 Infused + 2 Relics for endgame ceiling.'
+    },
+    soul_infuse_cap_rule: {
+      id: 'soul_infuse_cap_rule',
+      titleZh: '🔮 秘法注魂上限（每英雄 2 件）',
+      titleEn: '🔮 Soul Infuse Cap (2 per Hero)',
+      bodyZh: '每位英雄最多穿戴 2 件秘法注魂装备，但 Boss 原生掉落件数不限；换装前留意套装阈值与同名基底不叠加规则。',
+      bodyEn: 'Each hero can equip up to 2 Soul-Infused items (unlimited native Boss drops); watch set breakpoints & non-stacking implicits.'
+    },
+    high_party_stress_recovery: {
+      id: 'high_party_stress_recovery',
+      titleZh: '🍺 高压休整与疗养院排程',
+      titleEn: '🍺 High-Stress Tavern & Sanitarium Plan',
+      bodyZh: '英雄压力超过 65 极易在远征中触发折磨，出征前优先安排酒馆减压或在营地使用减压技能。',
+      bodyEn: 'Heroes above 65 Stress risk Affliction mid-run — schedule Tavern relief or camp stress-heal before embarking.'
+    }
+  });
+
+  function resolveContextualTip(eventType, opts) {
+    if (typeof eventType !== 'string' || !Object.prototype.hasOwnProperty.call(CONTEXTUAL_PRO_TIPS, eventType)) {
+      return null;
+    }
+    var seen = (opts && opts.seenMap && typeof opts.seenMap === 'object') ? opts.seenMap : null;
+    if (seen && seen[eventType]) return null;
+    if (seen) seen[eventType] = true;
+    var spec = CONTEXTUAL_PRO_TIPS[eventType];
+    var en = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
+    return {
+      id: spec.id,
+      title: en ? spec.titleEn : spec.titleZh,
+      body: en ? spec.bodyEn : spec.bodyZh,
+      titleZh: spec.titleZh,
+      titleEn: spec.titleEn,
+      bodyZh: spec.bodyZh,
+      bodyEn: spec.bodyEn
+    };
+  }
+
+  function evaluateNextCoachingNudge(gameState, opts) {
+    var g = (gameState && typeof gameState === 'object') ? gameState : {};
+    var seen = (opts && opts.seenMap && typeof opts.seenMap === 'object') ? opts.seenMap : null;
+    var week = Number(g.week);
+    if (!Number.isFinite(week)) week = 1;
+    var party = Array.isArray(g.party) ? g.party : [];
+    var maxStress = 0;
+    var hasBossDrop = false;
+    for (var i = 0; i < party.length; i++) {
+      var h = party[i];
+      if (!h || typeof h !== 'object') continue;
+      var st = Number(h.stress);
+      if (Number.isFinite(st) && st > maxStress) maxStress = st;
+      var eq = (h.equipment && typeof h.equipment === 'object') ? h.equipment : {};
+      var keys = Object.keys(eq);
+      for (var k = 0; k < keys.length; k++) {
+        var it = eq[keys[k]];
+        if (it && (it.implicitId || it.rarity === 'mythic' || it.rarity === 'legendary')) hasBossDrop = true;
+      }
+    }
+    var candidates = [];
+    if (maxStress >= 65) candidates.push('high_party_stress_recovery');
+    if (hasBossDrop) candidates.push('soul_infuse_cap_rule');
+    if (week >= 8) candidates.push('dual_route_gear_pyramid');
+    if (g.hasTripleReady) candidates.push('first_triple_reaction');
+    for (var c = 0; c < candidates.length; c++) {
+      var tip = resolveContextualTip(candidates[c], opts);
+      if (tip) return tip;
+    }
+    return null;
+  }
+
+
+  function computeProgressionMilestones(saveState, opts) {
+    var en = (opts && opts.forceEn != null) ? !!opts.forceEn : isEnglish();
+    var g = (saveState && typeof saveState === 'object') ? saveState : {};
+    var roster = Array.isArray(g.roster) ? g.roster.filter(Boolean) : [];
+    var hasFullSquad = roster.length >= 4;
+    var hasDoctrine = roster.some(function (h) { return h && h.skillEvolution && Number(h.skillEvolution.stage) >= 1; });
+    var hasBossImp = roster.some(function (h) {
+      if (!h || !h.equip || typeof h.equip !== 'object') return false;
+      return Object.keys(h.equip).some(function (k) { return h.equip[k] && h.equip[k].implicitId; });
+    });
+    var hasSet4 = roster.some(function (h) {
+      if (!h || !h.equip || typeof h.equip !== 'object') return false;
+      var counts = Object.create(null);
+      Object.keys(h.equip).forEach(function (k) {
+        var it = h.equip[k];
+        if (it && typeof it.setId === 'string' && it.setId) counts[it.setId] = (counts[it.setId] || 0) + 1;
+      });
+      return Object.keys(counts).some(function (sid) { return counts[sid] >= 4; });
+    });
+    var codex = Array.isArray(g.discoveredReactions) ? g.discoveredReactions : [];
+    var hasTripleRx = codex.some(function (id) { return typeof id === 'string' && id.indexOf('rx3_') === 0; });
+    var abyssFloor = Number.isFinite(Number(g.abyssBestFloor)) ? Math.max(0, Math.floor(Number(g.abyssBestFloor))) : 0;
+    var hasEndgame = abyssFloor >= 1 || Number(g.week || 1) >= 15;
+
+    var items = [
+      { id: 'full_squad', done: hasFullSquad, label: en ? 'Recruit 4-Hero Full Party' : '组建 4 人满编出征队' },
+      { id: 'first_doctrine', done: hasDoctrine, label: en ? 'Awaken First Skill Doctrine' : '觉醒首个一阶技能流派' },
+      { id: 'first_4pc_set', done: hasSet4, label: en ? 'Activate a 4-Piece Region Set' : '激活首个区域 4 件套装效果' },
+      { id: 'first_boss_implicit', done: hasBossImp, label: en ? 'Equip a Regional Boss Implicit' : '穿戴首件区域首领专属基底装备' },
+      { id: 'first_triple_rx', done: hasTripleRx, label: en ? 'Discover a 3-Element Reaction' : '图鉴解锁首个三元素爆发反应' },
+      { id: 'endgame_abyss', done: hasEndgame, label: en ? 'Reach Champion / Endless Abyss' : '踏入冠军难度或无尽深渊' }
+    ];
+    var doneCount = items.filter(function (x) { return x.done; }).length;
+    var pct = Math.round((doneCount / items.length) * 100);
+    var nextGoal = items.find(function (x) { return !x.done; }) || null;
+    var summaryText = nextGoal
+      ? (en ? ('🧭 Mastery ' + doneCount + '/' + items.length + ' (' + pct + '%) · Next: ' + nextGoal.label) : ('🧭 冒险里程碑 ' + doneCount + '/' + items.length + '（' + pct + '%）· 下一步：' + nextGoal.label))
+      : (en ? '🏆 All 6 Expedition Mastery Milestones Complete!' : '🏆 全部 6 项冒险精通里程碑已达成！');
+    return { doneCount: doneCount, total: items.length, pct: pct, nextGoal: nextGoal, items: items, summaryText: summaryText };
+  }
+
   var api = {
     STEPS: STEPS,
-    isEnglish: isEnglish
+    CONTEXTUAL_PRO_TIPS: CONTEXTUAL_PRO_TIPS,
+    isEnglish: isEnglish,
+    resolveContextualTip: resolveContextualTip,
+    evaluateNextCoachingNudge: evaluateNextCoachingNudge,
+    computeProgressionMilestones: computeProgressionMilestones
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDOnboardCoach = api;

@@ -17,9 +17,12 @@
   var CATEGORY_COOLDOWN_MS = 65;     // Strictly >= 60ms per-category anti-spam guard (Gate 6)
   var MAX_CONCURRENT_VOICES = 4;     // Strictly <= 4 concurrent voices cap (Gate 6)
   var MUTE_FALLBACK_KEY = 'overload_dd_sfx_muted_v1';
+  var VOLUME_STORAGE_KEY = 'overload_dd_sfx_vol_v1';
   var ctx = null;
   var masterBus = null;
-  var lastPlayTs = {};
+  var masterGain = null;
+  var cachedVolume = null;
+  var lastPlayTs = Object.create(null);
   var activeVoices = 0;
   var gestureUnlocked = false;
 
@@ -67,6 +70,39 @@
     } catch (_) {}
   }
 
+  function getVolume() {
+    if (cachedVolume !== null) return cachedVolume;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        var raw = localStorage.getItem(VOLUME_STORAGE_KEY);
+        if (raw !== null && raw !== '') {
+          var n = Number(raw);
+          if (Number.isFinite(n)) {
+            cachedVolume = Math.max(0, Math.min(1, n));
+            return cachedVolume;
+          }
+        }
+      }
+    } catch (_) {}
+    cachedVolume = 1;
+    return cachedVolume;
+  }
+
+  function setVolume(vol) {
+    var n = Number(vol);
+    if (!Number.isFinite(n)) return getVolume();
+    cachedVolume = Math.max(0, Math.min(1, Number(n.toFixed(2))));
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(VOLUME_STORAGE_KEY, String(cachedVolume));
+      }
+      if (masterGain && ctx && ctx.state !== 'closed') {
+        masterGain.gain.setValueAtTime(MAX_PEAK_GAIN * cachedVolume, ctx.currentTime);
+      }
+    } catch (_) {}
+    return cachedVolume;
+  }
+
   function ensureBus() {
     var AC = global && (global.AudioContext || global.webkitAudioContext);
     if (!AC) return null;
@@ -78,7 +114,8 @@
       ctx = new AC();
       var comp = ctx.createDynamicsCompressor ? ctx.createDynamicsCompressor() : null;
       var gain = ctx.createGain();
-      gain.gain.setValueAtTime(MAX_PEAK_GAIN, ctx.currentTime);
+      masterGain = gain;
+      gain.gain.setValueAtTime(MAX_PEAK_GAIN * getVolume(), ctx.currentTime);
       if (comp) {
         comp.threshold.setValueAtTime(-8, ctx.currentTime);
         comp.knee.setValueAtTime(12, ctx.currentTime);
@@ -171,7 +208,13 @@
     stun:            function () { tone(920, 660, 0.14, 'sine', 0.14, 0); tone(660, 520, 0.12, 'triangle', 0.11, 0.06); },
     telegraph_warn:  function () { tone(196, 146.83, 0.22, 'sawtooth', 0.15, 0); tone(146.83, 110, 0.24, 'triangle', 0.16, 0.09); },
     virtue_chime:    function () { tone(523.25, 659.25, 0.18, 'sine', 0.16, 0); tone(783.99, 1046.5, 0.24, 'triangle', 0.16, 0.08); },
-    affliction_toll: function () { tone(155.56, 116.54, 0.28, 'sawtooth', 0.16, 0); tone(110, 82.41, 0.30, 'triangle', 0.17, 0.10); }
+    affliction_toll: function () { tone(155.56, 116.54, 0.28, 'sawtooth', 0.16, 0); tone(110, 82.41, 0.30, 'triangle', 0.17, 0.10); },
+    boss_roar:       function () { tone(130.81, 65.41, 0.32, 'sawtooth', 0.18, 0); tone(98.0, 55.0, 0.34, 'triangle', 0.18, 0.08); },
+    rx_triple:       function () { tone(440, 880, 0.14, 'triangle', 0.16, 0); tone(659.25, 1318.5, 0.18, 'sine', 0.17, 0.06); tone(880, 1760, 0.22, 'sine', 0.15, 0.12); },
+    virtue:          function () { tone(523.25, 659.25, 0.18, 'sine', 0.16, 0); tone(783.99, 1046.5, 0.24, 'triangle', 0.16, 0.08); },
+    deaths_door_save: function () { tone(392.0, 523.25, 0.16, 'triangle', 0.16, 0); tone(659.25, 1046.5, 0.24, 'sine', 0.17, 0.08); },
+    relic_drop:      function () { tone(659.25, 880.0, 0.14, 'sine', 0.15, 0); tone(987.77, 1318.5, 0.18, 'triangle', 0.16, 0.07); tone(1318.5, 1760.0, 0.24, 'sine', 0.15, 0.15); },
+    camp_rest:       function () { tone(293.66, 329.63, 0.22, 'sine', 0.11, 0); tone(440.0, 392.0, 0.26, 'triangle', 0.10, 0.12); }
   };
 
   function resolveAudioCueForLog(msg) {
@@ -187,13 +230,19 @@
     if (/格挡|护盾|Guard|Shield|Block/i.test(m)) return 'shield_block';
     if (/心智清明|折磨状态已彻底解除|Affliction Cleared/i.test(m)) return 'virtue_chime';
     if (/持续治疗|持续减压|Regen|Calm \(SoT\)/i.test(m)) return 'heal';
+    if (/死门生还|抵抗死亡|Death's Door Resist|Resisted Death/i.test(m)) return 'deaths_door_save';
+    if (/神话|圣物|Relic|Mythic Drop|Boss Drop/i.test(m)) return 'relic_drop';
+    if (/扎营|营火|Campfire|Respite/i.test(m)) return 'camp_rest';
     return null;
   }
 
   function playSfx(name) {
     if (isMuted()) return false;
-    var fn = SFX_LIBRARY[name];
-    if (!fn) return false;
+    if (typeof document !== 'undefined' && document.hidden) return false;
+    var key = (typeof name === 'string') ? name : '';
+    if (!key || !Object.prototype.hasOwnProperty.call(SFX_LIBRARY, key)) return false;
+    var fn = SFX_LIBRARY[key];
+    if (typeof fn !== 'function') return false;
     var nowMs = Date.now();
     // Gate 6: Per-category cooldown throttling (>= 60ms) to prevent stacking buzz
     if (lastPlayTs[name] && (nowMs - lastPlayTs[name]) < CATEGORY_COOLDOWN_MS) return false;
@@ -249,6 +298,8 @@
         global.DDEvents.on('combat:hit', function (ev) { playSfx(ev && ev.isCrit ? 'crit' : 'hit'); });
         global.DDEvents.on('combat:dodge', function () { playSfx('dodge'); });
         global.DDEvents.on('combat:reaction', function () { playSfx('reaction'); });
+        global.DDEvents.on('combat:reaction:triple', function () { playSfx('rx_triple'); });
+        global.DDEvents.on('combat:deaths_door_save', function () { playSfx('deaths_door_save'); });
         global.DDEvents.on('combat:heal', function () { playSfx('heal'); });
         global.DDEvents.on('combat:stress', function () { playSfx('stress'); });
         global.DDEvents.on('combat:deaths_door', function () { playSfx('deaths_door'); });
@@ -264,22 +315,72 @@
     } catch (_) {}
   }
 
+
+  var COMBAT_EVENT_CUE_MAP = {
+    boss_phase2: ['boss_phase2', 'boss_roar', 'crit', 'hit'],
+    deaths_door_save: ['deaths_door_save', 'virtue', 'heal', 'buff'],
+    reaction_triple: ['rx_triple', 'reaction_triple', 'reaction', 'crit'],
+    reaction_dual: ['rx_dual', 'reaction_dual', 'reaction', 'hit'],
+    crit_kill: ['crit', 'kill', 'hit'],
+    virtue: ['virtue', 'buff', 'heal'],
+    affliction: ['affliction', 'stress', 'debuff'],
+    mythic_drop: ['mythic_drop', 'loot_epic', 'loot', 'victory'],
+    hot_tick: ['hot_tick', 'heal', 'buff'],
+    sot_tick: ['sot_tick', 'stress_heal', 'heal'],
+    guard_block: ['guard', 'block', 'shield', 'buff']
+  };
+
+  function selectCombatAudioCue(eventType, ctx) {
+    var ev = (typeof eventType === 'string' && Object.prototype.hasOwnProperty.call(COMBAT_EVENT_CUE_MAP, eventType))
+      ? eventType : '';
+    var cands = ev ? COMBAT_EVENT_CUE_MAP[ev] : ['hit'];
+    var chosen = null;
+    for (var i = 0; i < cands.length; i++) {
+      if (Object.prototype.hasOwnProperty.call(SFX_LIBRARY, cands[i])) {
+        chosen = cands[i];
+        break;
+      }
+    }
+    if (!chosen) {
+      var allKeys = Object.keys(SFX_LIBRARY);
+      chosen = allKeys.length ? allKeys[0] : 'hit';
+    }
+    var intensity = (ctx && ctx.isBoss) ? 1.0 : ((ctx && ctx.isCrit) ? 0.92 : 0.8);
+    return { eventType: ev || 'generic', cueKey: chosen, gainScale: Math.min(1.0, Math.max(0.2, intensity)) };
+  }
+
   var api = {
     MAX_PEAK_GAIN: MAX_PEAK_GAIN,
     CATEGORY_COOLDOWN_MS: CATEGORY_COOLDOWN_MS,
     MAX_CONCURRENT_VOICES: MAX_CONCURRENT_VOICES,
     SFX_KEYS: Object.keys(SFX_LIBRARY),
     playSfx: playSfx,
+    play: playSfx,
     resolveAudioCueForLog: resolveAudioCueForLog,
     isMuted: isMuted,
     setMuted: setMuted,
+    getVolume: getVolume,
+    setVolume: setVolume,
     unlockAudio: unlockAudio,
     isGestureUnlocked: function () { return gestureUnlocked; },
-    getActiveVoices: function () { return activeVoices; }
+    getActiveVoices: function () { return activeVoices; },
+    getAudioDiagnostics: function () {
+      return {
+        muted: isMuted(),
+        volume: getVolume(),
+        cueCount: Object.keys(SFX_LIBRARY).length,
+        activeVoices: activeVoices,
+        maxVoices: MAX_CONCURRENT_VOICES,
+        peakGainCap: MAX_PEAK_GAIN,
+        cooldownMs: CATEGORY_COOLDOWN_MS,
+        gestureUnlocked: gestureUnlocked
+      };
+    },
+    selectCombatAudioCue: selectCombatAudioCue
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  if (global) global.DDAudioSfx = api;
+  if (global) { global.DDAudioSfx = api; global.DDAudioSFX = api; }
 
   if (hasDoc) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

@@ -112,19 +112,24 @@
     debuff_mark_hex: 'stress'
   };
 
+  function _hasOwn(obj, key) {
+    return !!(obj && Object.prototype.hasOwnProperty.call(obj, key));
+  }
+
   function resolveDetonateVfx(elem) {
     var k = String(elem || '').toLowerCase();
-    return DETONATE_VFX_MAP[k] || 'vfx_reaction';
+    return _hasOwn(DETONATE_VFX_MAP, k) ? DETONATE_VFX_MAP[k] : 'vfx_reaction';
   }
 
   function resolveEventVfx(eventKey) {
     var k = String(eventKey || '').toLowerCase();
-    return EVENT_VFX_MAP[k] || null;
+    return _hasOwn(EVENT_VFX_MAP, k) ? EVENT_VFX_MAP[k] : null;
   }
 
   function playPairedSfx(eventKey) {
     try {
-      var sfxKey = EVENT_SFX_MAP[String(eventKey || '').toLowerCase()];
+      var k = String(eventKey || '').toLowerCase();
+      var sfxKey = _hasOwn(EVENT_SFX_MAP, k) ? EVENT_SFX_MAP[k] : null;
       if (sfxKey && global && global.DDAudioSfx && typeof global.DDAudioSfx.playSfx === 'function') {
         return global.DDAudioSfx.playSfx(sfxKey);
       }
@@ -199,6 +204,14 @@
       var cy = Math.round(topPad + safeH * 0.46);
       var posCss = target.fixed ? ('position:fixed;left:50%;top:' + Math.max(Math.round(sz * 0.55) + 8, Math.round((window.innerHeight || 540) * 0.46)) + 'px;z-index:210;') : ('position:absolute;left:50%;top:' + Math.max(Math.round(topPad + sz * 0.52), cy) + 'px;z-index:50;');
       img.style.cssText = posCss + 'width:' + sz + 'px;height:' + sz + 'px;transform:translate(-50%,-50%);pointer-events:none;object-fit:contain;animation:ddEventVfxPop calc(0.68s / var(--anim-speed,1)) ease-out forwards;';
+      try {
+        var activeVfx = document.querySelectorAll('.dd-event-vfx');
+        if (activeVfx && activeVfx.length >= 3) {
+          for (var ai = 0; ai <= activeVfx.length - 3; ai++) {
+            try { if (activeVfx[ai] && activeVfx[ai].remove) activeVfx[ai].remove(); } catch (_) {}
+          }
+        }
+      } catch (_) {}
       host.appendChild(img);
       setTimeout(function () { try { if (img && img.remove) img.remove(); } catch (_) {} }, Math.max(200, Math.round(720 / spd)));
       return img;
@@ -227,7 +240,8 @@
         '#btnHudPass,#btnHudMoveFwd,#btnHudMoveBack{min-height:44px!important;min-width:44px!important;flex-shrink:0!important;}' +
         '#settingsModal,#glossaryModal,#fullMapModal,#unitDetailModal,#confirmActionModal,#battleReportModal,#ddFeedbackModal{padding:8px!important;box-sizing:border-box!important;max-width:100vw!important;overflow-x:hidden!important;}' +
         '#settingsModal>* ,#glossaryModal>* ,#fullMapModal>* ,#unitDetailModal>* ,#confirmActionModal>* ,#battleReportModal>* ,#ddFeedbackModal>*{max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 16px)!important;overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;}' +
-      '}';
+      '}' +
+      '@media (prefers-reduced-motion:reduce){.dd-event-vfx,.vfx-img-burst,.vfx-impact-ring,.vfx-projectile{animation-duration:0.01ms!important;transition-duration:0.01ms!important;}}';
     document.head.appendChild(style);
   }
 
@@ -319,6 +333,80 @@
     maybeTriggerLogEventVfx(txt);
   }
 
+  var TACTICAL_CRESCENDOS = Object.freeze({
+    boss_phase2: {
+      id: 'boss_phase2',
+      vfxKey: 'telegraph_unleashed',
+      sfxKey: 'boss_roar',
+      color: '#ef4444',
+      labelZh: '⚠ BOSS 二阶段狂暴蓄力！',
+      labelEn: '⚠ BOSS PHASE 2 UNLEASHED!',
+      holdMs: 780
+    },
+    triple_reaction: {
+      id: 'triple_reaction',
+      vfxKey: 'rx_triple_burst',
+      sfxKey: 'rx_triple',
+      color: '#a855f7',
+      labelZh: '⚡ 三元素终极反应引爆！',
+      labelEn: '⚡ TRIPLE REACTION DETONATED!',
+      holdMs: 820
+    },
+    deaths_door_save: {
+      id: 'deaths_door_save',
+      vfxKey: 'heal_burst',
+      sfxKey: 'heal',
+      color: '#22c55e',
+      labelZh: '💚 死门逆转急救！',
+      labelEn: "💚 DEATH'S DOOR SAVED!",
+      holdMs: 680
+    },
+    virtue_awakening: {
+      id: 'virtue_awakening',
+      vfxKey: 'virtue_burst',
+      sfxKey: 'virtue',
+      color: '#f59e0b',
+      labelZh: '✨ 决意觉醒 · 士气高涨！',
+      labelEn: '✨ VIRTUE AWAKENED!',
+      holdMs: 860
+    }
+  });
+
+  function resolveCrescendoSpec(kind) {
+    if (typeof kind !== 'string' || !Object.prototype.hasOwnProperty.call(TACTICAL_CRESCENDOS, kind)) return null;
+    return TACTICAL_CRESCENDOS[kind];
+  }
+
+  function triggerTacticalCrescendo(kind, detail) {
+    var spec = resolveCrescendoSpec(kind);
+    if (!spec) return null;
+    var spawnedVfx = false;
+    try {
+      if (hasDoc && typeof spawnEventVfx === 'function') {
+        spawnedVfx = !!spawnEventVfx(spec.vfxKey);
+      }
+    } catch (_) {}
+    var playedSfx = false;
+    try {
+      if (global && global.DDAudioSFX && typeof global.DDAudioSFX.play === 'function') {
+        global.DDAudioSFX.play(spec.sfxKey);
+        playedSfx = true;
+      }
+    } catch (_) {}
+    var customTitle = (detail && typeof detail.label === 'string' && detail.label.trim()) ? detail.label.trim() : null;
+    return {
+      kind: spec.id,
+      vfxKey: spec.vfxKey,
+      sfxKey: spec.sfxKey,
+      color: spec.color,
+      labelZh: customTitle || spec.labelZh,
+      labelEn: customTitle || spec.labelEn,
+      holdMs: spec.holdMs,
+      spawnedVfx: spawnedVfx,
+      playedSfx: playedSfx
+    };
+  }
+
   function init() {
     if (global.__ddVfxPerfGuardInit) return;
     global.__ddVfxPerfGuardInit = true;
@@ -339,17 +427,134 @@
         global.DDEvents.on('combat:hit', function (ev) {
           if (ev && ev.isCrit) spawnEventVfx('crit_execute');
         });
+        global.DDEvents.on('combat:boss_phase2', function (ev) {
+          triggerTacticalCrescendo('boss_phase2', ev);
+        });
+        global.DDEvents.on('combat:reaction:triple', function (ev) {
+          triggerTacticalCrescendo('triple_reaction', ev);
+        });
+        global.DDEvents.on('combat:deaths_door_save', function (ev) {
+          triggerTacticalCrescendo('deaths_door_save', ev);
+        });
       }
       document.addEventListener('visibilitychange', function () {
         if (document.hidden) sweepLeakedVfx(true);
       });
 
-      var sweepTimer = setInterval(function () { sweepLeakedVfx(false); }, 1000);
-      window.addEventListener('beforeunload', function () {
+      var sweepTimer = setInterval(function () {
+        if (typeof document !== 'undefined' && document.hidden) return;
+        sweepLeakedVfx(false);
+      }, 1000);
+      var _cleanupVfx = function () {
         clearInterval(sweepTimer);
         sweepLeakedVfx(true);
-      });
+      };
+      window.addEventListener('beforeunload', _cleanupVfx);
+      window.addEventListener('pagehide', _cleanupVfx);
     } catch (_) {}
+  }
+
+  function resolveVfxQualityTier(opts) {
+    var o = (opts && typeof opts === 'object') ? opts : {};
+    var reduced = false;
+    if (typeof o.reducedMotion === 'boolean') {
+      reduced = o.reducedMotion;
+    } else if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      try { reduced = !!window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) {}
+    }
+    if (reduced) {
+      return { tier: 'reduced', maxConcurrentNodes: 2, allowScreenShake: false, allowCrescendo: false, particleScale: 0.25 };
+    }
+    var cores = Number(o.hardwareConcurrency != null ? o.hardwareConcurrency : (typeof navigator !== 'undefined' ? navigator.hardwareConcurrency : 8));
+    var mem = Number(o.deviceMemory != null ? o.deviceMemory : (typeof navigator !== 'undefined' ? navigator.deviceMemory : 8));
+    var active = Number(o.activeNodes != null ? o.activeNodes : 0);
+    if (!Number.isFinite(cores) || cores <= 0) cores = 4;
+    if (!Number.isFinite(mem) || mem <= 0) mem = 4;
+    if (!Number.isFinite(active) || active < 0) active = 0;
+
+    if (cores <= 2 || mem <= 2 || active >= 18) {
+      return { tier: 'low', maxConcurrentNodes: 6, allowScreenShake: false, allowCrescendo: true, particleScale: 0.55 };
+    }
+    if (cores <= 4 || mem <= 4 || active >= 10) {
+      return { tier: 'medium', maxConcurrentNodes: 10, allowScreenShake: true, allowCrescendo: true, particleScale: 0.8 };
+    }
+    return { tier: 'high', maxConcurrentNodes: 16, allowScreenShake: true, allowCrescendo: true, particleScale: 1.0 };
+  }
+
+  function evaluateFrameBudgetHealth(frameSamplesMs, opts) {
+    var isEn = !!(opts && opts.forceEn);
+    var samples = Array.isArray(frameSamplesMs)
+      ? frameSamplesMs.map(Number).filter(function (v) { return Number.isFinite(v) && v > 0 && v < 1000; })
+      : [];
+    if (!samples.length) {
+      return {
+        sampleCount: 0,
+        avgMs: 16.7,
+        p95Ms: 16.7,
+        avgFps: 60,
+        droppedPct: 0,
+        recommendedTier: 'high',
+        shouldStepDown: false,
+        summaryZh: '🎞️ 帧率预算：稳定 60 FPS（高画质）',
+        summaryEn: '🎞️ Frame Budget: Stable 60 FPS (High)',
+        summaryText: isEn ? '🎞️ Frame Budget: Stable 60 FPS (High)' : '🎞️ 帧率预算：稳定 60 FPS（高画质）'
+      };
+    }
+    var sorted = samples.slice().sort(function (a, b) { return a - b; });
+    var sum = 0, dropped = 0;
+    for (var i = 0; i < sorted.length; i++) {
+      sum += sorted[i];
+      if (sorted[i] > 22) dropped++;
+    }
+    var avgMs = Math.round((sum / sorted.length) * 10) / 10;
+    var p95Ms = Math.round(sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))] * 10) / 10;
+    var avgFps = Math.min(120, Math.max(1, Math.round(1000 / Math.max(1, avgMs))));
+    var droppedPct = Math.round((dropped / sorted.length) * 100);
+    var recommendedTier = (p95Ms >= 36 || droppedPct >= 30) ? 'low' : ((p95Ms >= 24 || droppedPct >= 15) ? 'medium' : 'high');
+    var shouldStepDown = recommendedTier !== 'high';
+    var summaryZh = '🎞️ 帧率预算：均 ' + avgFps + ' FPS（p95 ' + p95Ms + 'ms · 掉帧 ' + droppedPct + '%）· 建议档位 ' + recommendedTier;
+    var summaryEn = '🎞️ Frame Budget: Avg ' + avgFps + ' FPS (p95 ' + p95Ms + 'ms · Drops ' + droppedPct + '%) · Tier: ' + recommendedTier;
+    return {
+      sampleCount: sorted.length,
+      avgMs: avgMs,
+      p95Ms: p95Ms,
+      avgFps: avgFps,
+      droppedPct: droppedPct,
+      recommendedTier: recommendedTier,
+      shouldStepDown: shouldStepDown,
+      summaryZh: summaryZh,
+      summaryEn: summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+
+  var _calloutLaneMap = Object.create(null);
+  function allocateCalloutLane(unitUid, nowMs, opts) {
+    var uid = (typeof unitUid === 'string' && unitUid && unitUid !== '__proto__' && unitUid !== 'constructor') ? unitUid : '_global';
+    var t = Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now();
+    var maxLanes = (opts && Number.isFinite(Number(opts.maxLanes))) ? Math.max(2, Math.min(6, Math.floor(Number(opts.maxLanes)))) : 4;
+    var stepPx = (opts && Number.isFinite(Number(opts.stepPx))) ? Math.max(12, Math.min(40, Math.round(Number(opts.stepPx)))) : 22;
+    var decayMs = (opts && Number.isFinite(Number(opts.decayMs))) ? Math.max(200, Math.min(2000, Math.round(Number(opts.decayMs)))) : 650;
+    var slots = _calloutLaneMap[uid];
+    if (!Array.isArray(slots) || slots.length !== maxLanes) {
+      slots = new Array(maxLanes).fill(0);
+      _calloutLaneMap[uid] = slots;
+    }
+    var chosen = 0;
+    var oldestTime = Infinity;
+    for (var i = 0; i < maxLanes; i++) {
+      if (t - slots[i] >= decayMs) {
+        chosen = i;
+        break;
+      }
+      if (slots[i] < oldestTime) {
+        oldestTime = slots[i];
+        chosen = i;
+      }
+    }
+    slots[chosen] = t;
+    return { lane: chosen, offsetY: -chosen * stepPx, offsetX: (chosen % 2 === 0 ? -1 : 1) * Math.min(18, chosen * 6) };
   }
 
   var api = {
@@ -362,7 +567,13 @@
     matchLogEventKey: matchLogEventKey,
     maybeTriggerLogEventVfx: maybeTriggerLogEventVfx,
     spawnEventVfx: spawnEventVfx,
-    sweepLeakedVfx: sweepLeakedVfx
+    sweepLeakedVfx: sweepLeakedVfx,
+    TACTICAL_CRESCENDOS: TACTICAL_CRESCENDOS,
+    resolveCrescendoSpec: resolveCrescendoSpec,
+    triggerTacticalCrescendo: triggerTacticalCrescendo,
+    resolveVfxQualityTier: resolveVfxQualityTier,
+    evaluateFrameBudgetHealth: evaluateFrameBudgetHealth,
+    allocateCalloutLane: allocateCalloutLane
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

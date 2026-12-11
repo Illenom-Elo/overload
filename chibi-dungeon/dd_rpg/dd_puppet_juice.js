@@ -104,7 +104,7 @@
 
   var shakeTimer = null;
   function triggerTieredImpact(tier, targetEl) {
-    var spec = HITSTOP_TIERS[tier] || HITSTOP_TIERS.light;
+    var spec = (typeof tier === 'string' && Object.prototype.hasOwnProperty.call(HITSTOP_TIERS, tier)) ? HITSTOP_TIERS[tier] : HITSTOP_TIERS.light;
     var spd = getSpeedMult();
     var freezeMs = Math.max(16, Math.round(spec.freezeMs / spd));
     var shakeMs = Math.max(80, Math.round(spec.shakeMs / spd));
@@ -169,7 +169,7 @@
   var STATUS_CUE_MAP = { shield: 'dd-cue-shield', break: 'dd-cue-break', bleed: 'dd-cue-bleed', blight: 'dd-cue-blight' };
   function triggerStatusCue(unitEl, cueType) {
     if (!unitEl || !unitEl.classList) return false;
-    var cls = STATUS_CUE_MAP[cueType];
+    var cls = (typeof cueType === 'string' && Object.prototype.hasOwnProperty.call(STATUS_CUE_MAP, cueType)) ? STATUS_CUE_MAP[cueType] : null;
     if (!cls) return false;
     unitEl.classList.remove('dd-cue-shield', 'dd-cue-break', 'dd-cue-bleed', 'dd-cue-blight');
     void unitEl.offsetWidth;
@@ -202,15 +202,23 @@
   }
 
   function resolveStatusCueFromUnit(u) {
-    if (!u || !u.statuses) return null;
+    if (!u || typeof u !== 'object') return null;
     var st = u.statuses;
+    var dots = Array.isArray(u.dots) ? u.dots : [];
+    var elems = (u.elemStacks && typeof u.elemStacks === 'object') ? u.elemStacks : (u.elements && typeof u.elements === 'object' ? u.elements : null);
     var has = function (k) {
-      if (Array.isArray(st)) return st.some(function (x) { return x && (x.id === k || x.type === k || x === k); });
-      return !!(st[k] && (st[k] > 0 || st[k].turns > 0 || st[k].stacks > 0));
+      if (st) {
+        if (Array.isArray(st) && st.some(function (x) { return x && (x.id === k || x.type === k || x === k); })) return true;
+        if (!Array.isArray(st) && Object.prototype.hasOwnProperty.call(st, k) && st[k] && (st[k] > 0 || st[k].turns > 0 || st[k].stacks > 0)) return true;
+      }
+      if (dots.some(function (d) { return d && d.type === k && (d.dur === undefined || d.dur > 0); })) return true;
+      if (elems && Object.prototype.hasOwnProperty.call(elems, k) && Number(elems[k]) > 0) return true;
+      return false;
     };
-    if (has('vuln') || has('armor_break') || has('sunder')) return 'break';
+    if (Number(u.vulnerable) > 0 || has('vuln') || has('vulnerable') || has('armor_break') || has('sunder')) return 'break';
     if (has('bleed')) return 'bleed';
     if (has('blight') || has('poison')) return 'blight';
+    if (Number(u.blockStacks || u.block) > 0 || has('block') || has('shield')) return 'shield';
     return null;
   }
 
@@ -220,8 +228,7 @@
     unitEl.classList.remove('dd-virtue-awaken', 'dd-afflict-shudder');
     void unitEl.offsetWidth;
     unitEl.classList.add(cls);
-    var durMs = Math.max(220, Math.round((isVirtue ? 580 : 500) / getSpeedMult()));
-    setTimeout(function () { resetUnitDrift(unitEl); }, durMs);
+    scheduleDriftReset(unitEl, isVirtue ? 580 : 500);
     return true;
   }
 
@@ -401,6 +408,120 @@
     return { level: 'safe', vignette: '', pulseCls: '', shakeTier: '' };
   }
 
+  function computeComboMomentumTier(comboCount, reactionCount, opts) {
+    var rawC = Number(comboCount);
+    var rawR = Number(reactionCount);
+    var combo = Number.isFinite(rawC) ? Math.max(0, Math.min(999, Math.floor(rawC))) : 0;
+    var rx = Number.isFinite(rawR) ? Math.max(0, Math.min(999, Math.floor(rawR))) : 0;
+    var isEn = !!(opts && opts.forceEn);
+    var score = combo + rx * 2;
+    var tier = 'calm';
+    var color = '#94a3b8';
+    var intensity = 1.0;
+    var impactTier = 'light';
+    var labelZh = '平稳节奏';
+    var labelEn = 'Steady Pace';
+    if (score >= 9) {
+      tier = 'cataclysm';
+      color = '#f43f5e';
+      intensity = 1.45;
+      impactTier = 'heavy';
+      labelZh = '灾变超载';
+      labelEn = 'Cataclysm Overdrive';
+    } else if (score >= 5) {
+      tier = 'overdrive';
+      color = '#f59e0b';
+      intensity = 1.28;
+      impactTier = 'heavy';
+      labelZh = '元素过载';
+      labelEn = 'Elemental Overdrive';
+    } else if (score >= 2) {
+      tier = 'rising';
+      color = '#38bdf8';
+      intensity = 1.12;
+      impactTier = 'light';
+      labelZh = '连击升温';
+      labelEn = 'Momentum Rising';
+    }
+    var badgeZh = '⚡ ' + labelZh + '（连击 ' + combo + ' · 反应 ' + rx + '）';
+    var badgeEn = '⚡ ' + labelEn + ' (Combo ' + combo + ' · Rx ' + rx + ')';
+    return {
+      tier: tier,
+      score: score,
+      comboCount: combo,
+      reactionCount: rx,
+      color: color,
+      intensity: intensity,
+      impactTier: impactTier,
+      labelZh: labelZh,
+      labelEn: labelEn,
+      badgeZh: badgeZh,
+      badgeEn: badgeEn,
+      badgeText: isEn ? badgeEn : badgeZh
+    };
+  }
+
+  function resolveBossPhase2DramaSpec(payload, opts) {
+    var p = (payload && typeof payload === 'object') ? payload : {};
+    var isEn = !!(opts && opts.forceEn);
+    var tier = 'high';
+    if (global.DDVfxPerfGuard && typeof global.DDVfxPerfGuard.resolveVfxQualityTier === 'function') {
+      try { tier = global.DDVfxPerfGuard.resolveVfxQualityTier(opts || {}).tier || 'high'; } catch (_) {}
+    }
+    var bossName = String(p.bossName || p.name || (isEn ? 'Boss' : '首领')).slice(0, 48);
+    var allowShake = tier !== 'reduced' && tier !== 'low';
+    return {
+      bossName: bossName,
+      qualityTier: tier,
+      vignette: 'hurt',
+      shakeTier: allowShake ? 'heavy' : 'none',
+      hitstopMs: tier === 'reduced' ? 0 : (tier === 'low' ? 35 : 70),
+      auraColor: '#dc2626',
+      bannerZh: '🔥 ' + bossName + ' 进入二阶段狂暴！',
+      bannerEn: '🔥 ' + bossName + ' enters Phase 2 Fury!',
+      bannerText: isEn ? ('🔥 ' + bossName + ' enters Phase 2 Fury!') : ('🔥 ' + bossName + ' 进入二阶段狂暴！')
+    };
+  }
+
+  function triggerBossPhase2Drama(payload, opts) {
+    var spec = resolveBossPhase2DramaSpec(payload, opts);
+    try {
+      if (spec.vignette && typeof triggerImpactVignette === 'function') triggerImpactVignette(spec.vignette);
+      if (spec.shakeTier !== 'none' && typeof triggerTieredImpact === 'function') triggerTieredImpact(spec.shakeTier);
+    } catch (_) {}
+    return spec;
+  }
+
+  function resolveDeathsDoorSaveSpec(payload, opts) {
+    var p = (payload && typeof payload === 'object') ? payload : {};
+    var isEn = !!(opts && opts.forceEn);
+    var heroName = String(p.heroName || p.name || (isEn ? 'Hero' : '英雄')).slice(0, 48);
+    return {
+      heroName: heroName,
+      vignette: 'virtue',
+      pulseCls: 'dd-resolve-virtue',
+      bannerZh: '✨ ' + heroName + ' 死门生还！意志不屈！',
+      bannerEn: '✨ ' + heroName + ' resisted Death\'s Door!',
+      bannerText: isEn ? ('✨ ' + heroName + ' resisted Death\'s Door!') : ('✨ ' + heroName + ' 死门生还！意志不屈！')
+    };
+  }
+
+
+  function computeReactionImpactFeel(rxTier, isCrit, isBoss, opts) {
+    var reduced = !!(opts && opts.reducedMotion);
+    var tier = (rxTier === 'triple' || rxTier === 'dual') ? rxTier : 'hit';
+    var baseStop = tier === 'triple' ? 88 : (tier === 'dual' ? 52 : (isCrit ? 36 : 0));
+    var baseShake = tier === 'triple' ? 8 : (tier === 'dual' ? 5 : (isCrit ? 3 : 0));
+    if (isBoss && baseStop > 0) baseStop = Math.min(100, baseStop + 10);
+    if (isBoss && baseShake > 0) baseShake = Math.min(10, baseShake + 1);
+    if (reduced) {
+      return { tier: tier, hitStopMs: Math.min(20, Math.round(baseStop * 0.25)), shakePx: 0, flashAlpha: 0, flashColor: 'transparent', reducedMotion: true };
+    }
+    var color = tier === 'triple' ? '#ffd166' : (tier === 'dual' ? '#7bdff2' : (isCrit ? '#ff6b6b' : '#ffffff'));
+    var alpha = tier === 'triple' ? 0.28 : (tier === 'dual' ? 0.18 : (isCrit ? 0.14 : 0));
+    return { tier: tier, hitStopMs: baseStop, shakePx: baseShake, flashAlpha: alpha, flashColor: color, reducedMotion: false };
+  }
+
   global.DDPuppetJuice = {
     HERO_CURVES: HERO_CURVES,
     HITSTOP_TIERS: HITSTOP_TIERS,
@@ -414,9 +535,16 @@
     resolveStatusCueFromUnit: resolveStatusCueFromUnit,
     resetUnitDrift: resetUnitDrift,
     resolveReactionJuiceSpec: resolveReactionJuiceSpec,
-    resolveCriticalDangerCue: resolveCriticalDangerCue
+    resolveCriticalDangerCue: resolveCriticalDangerCue,
+    computeComboMomentumTier: computeComboMomentumTier,
+    resolveBossPhase2DramaSpec: resolveBossPhase2DramaSpec,
+    triggerBossPhase2Drama: triggerBossPhase2Drama,
+    resolveDeathsDoorSaveSpec: resolveDeathsDoorSaveSpec,
+    computeReactionImpactFeel: computeReactionImpactFeel
   };
 
+  var _cleanupJuice = function () { if (shakeTimer) { clearTimeout(shakeTimer); shakeTimer = null; } if (_vigTimer) { clearTimeout(_vigTimer); _vigTimer = null; } };
+  if (typeof window.addEventListener === 'function') { window.addEventListener('beforeunload', _cleanupJuice); window.addEventListener('pagehide', _cleanupJuice); }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {

@@ -130,7 +130,7 @@
         const k = ALLOWED_CONTEXT_KEYS[i];
         if (Object.prototype.hasOwnProperty.call(raw.context, k) && raw.context[k] !== undefined) {
           const v = raw.context[k];
-          ctxOut[k] = typeof v === 'string' ? scrubPII(v, 120) : (typeof v === 'number' || typeof v === 'boolean' || v === null ? v : null);
+          ctxOut[k] = typeof v === 'string' ? scrubPII(v, 120) : ((typeof v === 'number' && Number.isFinite(v)) || typeof v === 'boolean' || v === null ? v : null);
         }
       }
       out.context = ctxOut;
@@ -146,7 +146,7 @@
   }
 
   function checkRateLimit(kind, nowMs, bucket) {
-    const now = typeof nowMs === 'number' ? nowMs : Date.now();
+    const now = (typeof nowMs === 'number' && Number.isFinite(nowMs)) ? nowMs : Date.now();
     const st = bucket || rateState;
     if (kind === 'auto_error') {
       if (st.autoCount >= MAX_AUTO_PER_SESSION) return { allowed: false, reason: 'auto_session_cap' };
@@ -231,6 +231,7 @@
 
     const fp = type + '|' + msg.slice(0, 100);
     if (sentAutoFingerprints.has(fp)) return;
+    if (sentAutoFingerprints.size >= 100) sentAutoFingerprints.clear();
     sentAutoFingerprints.add(fp);
 
     postFeedback({
@@ -446,6 +447,58 @@
     else injectUI();
   }
 
+  function buildDiagnosticReportSummary(gameState, opts) {
+    const isEn = !!(opts && opts.forceEn) || detectIsEnglish();
+    const g = (gameState && typeof gameState === 'object') ? gameState : {};
+    const safeInt = (v, maxV) => {
+      const n = Number(v);
+      return Number.isFinite(n) ? Math.max(0, Math.min(maxV, Math.floor(n))) : 0;
+    };
+    const week = safeInt(g.week != null ? g.week : 1, 9999);
+    const abyssDepth = safeInt(g.abyssMaxDepth, 999);
+    const rosterCount = Array.isArray(g.roster) ? g.roster.length : 0;
+    const rxCount = Array.isArray(g.discoveredReactions) ? g.discoveredReactions.length : 0;
+    const region = typeof g.regionId === 'string' ? scrubPII(g.regionId).slice(0, 40) : 'town';
+    const vfxTier = (root && root.DDVfxPerfGuard && typeof root.DDVfxPerfGuard.resolveVfxQualityTier === 'function')
+      ? root.DDVfxPerfGuard.resolveVfxQualityTier().tier
+      : 'high';
+    const audioDiag = (root && root.DDAudioSfx && typeof root.DDAudioSfx.getAudioDiagnostics === 'function')
+      ? root.DDAudioSfx.getAudioDiagnostics()
+      : null;
+    const payload = {
+      game: 'chibi-dungeon',
+      week,
+      region,
+      abyssDepth,
+      rosterCount,
+      discoveredReactions: rxCount,
+      vfxTier,
+      sfxCueCount: audioDiag ? audioDiag.cueCount : 0,
+      sfxMuted: audioDiag ? !!audioDiag.muted : false
+    };
+    const summaryZh = `🩺 诊断快照：周目 W${week} · 区域 ${region} · 深渊 F${abyssDepth} · 图鉴 ${rxCount}/48 · VFX ${vfxTier}`;
+    const summaryEn = `🩺 Diagnostics: W${week} · Region ${region} · Abyss F${abyssDepth} · Codex ${rxCount}/48 · VFX ${vfxTier}`;
+    return {
+      payload,
+      summaryZh,
+      summaryEn,
+      summaryText: isEn ? summaryEn : summaryZh
+    };
+  }
+
+
+  function buildCompactDiagnosticBrief(saveState, combatState, opts) {
+    const g = (saveState && typeof saveState === 'object') ? saveState : {};
+    const c = (combatState && typeof combatState === 'object') ? combatState : null;
+    const week = Number.isFinite(Number(g.week)) && Number(g.week) > 0 ? Math.floor(Number(g.week)) : 1;
+    const partySize = Array.isArray(g.roster) ? g.roster.filter(Boolean).length : 0;
+    const regionId = (c && typeof c.regionId === 'string') ? scrubPII(c.regionId).slice(0, 32) : ((g.exp && typeof g.exp.regionId === 'string') ? scrubPII(g.exp.regionId).slice(0, 32) : 'sanctuary');
+    const round = (c && Number.isFinite(Number(c.round))) ? Math.max(1, Math.floor(Number(c.round))) : 0;
+    const torch = (c && Number.isFinite(Number(c.torch))) ? Math.max(0, Math.min(100, Math.round(Number(c.torch)))) : 100;
+    const line = `game=chibi-dungeon | W${week} | ${regionId} | party=${partySize}${round ? (' | R' + round + ' T' + torch) : ''}`;
+    return { game: 'chibi-dungeon', week, regionId, partySize, round, torch, brief: scrubPII(line) };
+  }
+
   const guardApi = {
     ALLOWED_KINDS,
     ALLOWED_CATEGORIES,
@@ -462,6 +515,8 @@
     sanitizePayload,
     postFeedback,
     checkRateLimit,
+    buildDiagnosticReportSummary,
+    buildCompactDiagnosticBrief,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = guardApi;
   if (root) { root.DDTelemetryGuard = guardApi; root.DDFeedback = guardApi; }
