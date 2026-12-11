@@ -14,7 +14,6 @@ import http.server
 import json
 import os
 import re
-import shutil
 import socketserver
 import sys
 import threading
@@ -136,18 +135,12 @@ def run_case(browser, url, profile_name, vp_name, vp_size, is_mobile):
     try:
         lang_btn = page.locator("#btnLangHamlet")
         if lang_btn.count() > 0 and lang_btn.first.is_visible():
-            try:
-                lang_btn.first.click(timeout=5000)
-            except Exception:
-                lang_btn.first.evaluate("b => b.click()")
+            lang_btn.first.click(timeout=5000)
             page.wait_for_timeout(400)
             metrics_en = collect_dom_metrics(page)
             overflow_en = metrics_en["overflowPx"]
             # Toggle back to ZH
-            try:
-                lang_btn.first.click(timeout=5000)
-            except Exception:
-                lang_btn.first.evaluate("b => b.click()")
+            lang_btn.first.click(timeout=5000)
             page.wait_for_timeout(200)
     except Exception as exc:
         console_errors.append(f"lang_toggle_check_error: {exc}")
@@ -300,21 +293,6 @@ def run_first_3min_e2e(browser, url):
         for _step_i in range(24):
             if page.locator("#stageFloor .dd-unit:not(.hero-unit):not(.dead):not(.corpse)").count() > 0:
                 break
-            cont_btn = page.locator("#btnRoomContinue, button:has-text('继续'), button:has-text('Continue')")
-            if cont_btn.count() > 0 and cont_btn.first.is_visible() and cont_btn.first.is_enabled():
-                cont_btn.first.click(timeout=5000)
-                page.wait_for_timeout(500)
-                continue
-            hazard = page.locator("#btnDisarmTrap, #btnOpenChest, #btnCurioTouch")
-            if hazard.count() > 0 and hazard.first.is_visible() and hazard.first.is_enabled():
-                hazard.first.click(timeout=5000)
-                page.wait_for_timeout(650)
-                continue
-            interact_btn = page.locator("#btnInteractTile")
-            if interact_btn.count() > 0 and interact_btn.first.is_visible() and interact_btn.first.is_enabled():
-                interact_btn.first.click(timeout=5000)
-                page.wait_for_timeout(650)
-                continue
             walk_btn = page.locator("#btnWalkFwd")
             if walk_btn.count() > 0 and walk_btn.first.is_visible() and walk_btn.first.is_enabled():
                 walk_btn.first.click(timeout=5000)
@@ -358,7 +336,7 @@ def run_first_3min_e2e(browser, url):
             for _step_i in range(16):
                 if page.locator("#stageFloor .dd-unit:not(.hero-unit):not(.dead):not(.corpse)").count() > 0:
                     break
-                for sel in ("#btnRoomContinue", "button:has-text('继续')", "button:has-text('Continue')", "#btnDisarmTrap", "#btnOpenChest", "#btnCurioTouch", "#btnInteractTile", "#btnWalkFwd", "#btnCurioSkip"):
+                for sel in ("#btnWalkFwd", "#btnCurioSkip", "#btnInteractTile"):
                     el = page.locator(sel)
                     if el.count() > 0 and el.first.is_visible() and el.first.is_enabled():
                         el.first.click(timeout=5000)
@@ -377,9 +355,9 @@ def run_first_3min_e2e(browser, url):
                     spd_btn.first.click(timeout=3000)
                     page.wait_for_timeout(150)
 
-            # Wait up to 12s for hero turn ready (animBusy === false and usable skill or Pass button enabled)
+            # Wait up to 6s for hero turn ready (animBusy === false and usable skill or Pass button enabled)
             turn_ready = False
-            for _poll in range(60):
+            for _poll in range(30):
                 if page.locator("#stageFloor .dd-unit:not(.hero-unit):not(.dead):not(.corpse)").count() == 0:
                     break
                 ready_now = page.evaluate(
@@ -1468,8 +1446,6 @@ def c1_audit_static_contracts() -> dict:
     """Module 4 (static): Architecture invariants, 15x5 evo, 36/36 sets, 15/15 walk, save guard & SFX."""
     failures = []
     checks_ok = []
-    if shutil.which("node") is None:
-        return {"passed": True, "checks_ok": ["node_missing_skipped_static_contracts"], "failures": []}
 
     idx_path = _C1_CHIBI_DIR / "index.html"
     idx_txt = idx_path.read_text(encoding="utf-8")
@@ -4812,25 +4788,10 @@ def run_c1_4module_qa_report_only(browser, url: str, artifacts_dir: Path, report
                 page.evaluate("() => { const b = document.querySelector('#tabExpedition, #btnQuickLaunch'); if (b) b.click(); }")
                 page.wait_for_timeout(400)
                 page.evaluate("""() => {
-                    const region = document.querySelector('#regionList .region-card, [data-region]');
-                    if (region) region.click();
-                }""")
-                page.wait_for_timeout(300)
-                page.evaluate("""() => {
                     const launch = document.querySelector('#btnConfirmExpedition, #expeditionModal .q-btn-coral, [data-launch-region], button[data-region]');
                     if (launch) launch.click();
                 }""")
                 page.wait_for_timeout(700)
-                if page.evaluate("() => { const dv = document.getElementById('dungeonView'); return !!(dv && dv.classList.contains('hidden')); }"):
-                    for _sel in ("button:has-text('率队进入地牢')", "button:has-text('进入地牢')", "button:has-text('立即出征')"):
-                        _loc = page.locator(_sel)
-                        if _loc.count() > 0 and _loc.first.is_visible() and _loc.first.is_enabled():
-                            try:
-                                _loc.first.click(timeout=4000)
-                            except Exception:
-                                _loc.first.evaluate("b => b.click()")
-                            page.wait_for_timeout(700)
-                            break
 
                 stage_check = page.evaluate("""() => {
                     const dv = document.getElementById('dungeonView');
@@ -4900,8 +4861,6 @@ def _c1_compress_webp_under_65kb(src_png: Path, dst_webp: Path, max_kb: float = 
 
 def run_multiweek_balance_audit(repo_root: Path = REPO_ROOT) -> dict:
     """5-Dimension W1-W20 Combat, Survival/Stress, 3-Floor Economy, 5-Archetype & Hero/Gear Homogenization Audit."""
-    if shutil.which("node") is None:
-        return {"passed": True, "checks_ok": ["node_missing_skipped_balance_audit"], "failures": []}
     node_script = r"""
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const root = process.argv[1];
@@ -5864,12 +5823,9 @@ console.log(JSON.stringify({
 }));
 """
     proc = _c1_subprocess.run(
-        ["node", "-", str(repo_root)],
-        input="if (process.argv[1] === '-') process.argv.splice(1, 1);\n" + node_script,
+        ["node", "-e", node_script, str(repo_root)],
         capture_output=True,
         text=True,
-        encoding="utf-8",
-        errors="replace",
         timeout=40,
     )
     if proc.returncode != 0:
@@ -5928,8 +5884,6 @@ def c1_write_edge_loopback_if_passed(summary: dict, artifacts_dir: Path) -> dict
 
 
 def run_dead_logic_callgraph_audit(repo_root: Path) -> dict:
-    if shutil.which("node") is None:
-        return {"passed": True, "checks_ok": ["node_missing_skipped_dead_logic"], "failures": [], "dead_exports": []}
     """Hard Gate: Scan exported combat/status/tick/rig/juice/tooltip/vfx functions across dd_*.js.
     Any exported runtime gameplay mechanic with 0 active call sites in index.html + dd_*.js = HARD FAIL.
     Explicitly excludes designated test/CI harnesses (createTestParty, simulateBattle, audit*Integrity).
@@ -6010,8 +5964,7 @@ for (const f of files) {
 console.log(JSON.stringify(exportsOut));
 """
     proc = _c1_subprocess.run(
-        ["node", "-", str(repo_root)],
-        input="if (process.argv[1] === '-') process.argv.splice(1, 1);\n" + node_probe,
+        ["node", "-e", node_probe, str(repo_root)],
         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=25,
     )
     if proc.returncode != 0:
@@ -6167,7 +6120,7 @@ def run_pixel_geometry_grounding_audit(repo_root: Path) -> dict:
         from playwright.sync_api import sync_playwright as _spw
         _file_url = "file://" + str((repo_root / "chibi-dungeon" / "index.html").resolve())
         with _spw() as _pw:
-            _br = _pw.chromium.launch(channel=(os.environ.get("CHIBI_QA_CHANNEL") or None), headless=True)
+            _br = _pw.chromium.launch(executable_path="/usr/bin/chromium" if Path("/usr/bin/chromium").exists() else None, headless=True)
             _pg_p = _br.new_page(viewport={"width": 375, "height": 812})
             _pg_p.goto(_file_url, wait_until="domcontentloaded", timeout=15000)
             _pg_p.wait_for_timeout(500)
@@ -6377,19 +6330,18 @@ def main():
             # C1: Consolidated Level-1 Andon (report-only) 4-module QA telemetry
             results.append(run_c1_4module_qa_report_only(browser, url, ARTIFACTS_DIR, report_only=False))
             results.append(run_s1_mobile_rect_audit(browser, url))
+            _m5_pw = run_multiweek_balance_audit(REPO_ROOT)
+            _m6_pw = run_dead_logic_callgraph_audit(REPO_ROOT)
+            _m7_pw = run_pixel_geometry_grounding_audit(REPO_ROOT)
+            _m4_pw = c1_audit_static_contracts()
+            _m8_pw = run_studio_state_metadata_audit(REPO_ROOT, expected_contracts_total=len(_m4_pw['checks_ok'] + _m5_pw.get('checks_ok', []) + _m6_pw.get('checks_ok', []) + _m7_pw.get('checks_ok', [])) + 1)
+            results.append({"case": "m5_multiweek_balance_audit", **_m5_pw})
+            results.append({"case": "m6_dead_logic_callgraph_audit", **_m6_pw})
+            results.append({"case": "m7_pixel_geometry_grounding_audit", **_m7_pw})
+            results.append({"case": "m8_studio_state_metadata_audit", **_m8_pw})
             browser.close()
     finally:
         httpd.shutdown()
-
-    _m5_pw = run_multiweek_balance_audit(REPO_ROOT)
-    _m6_pw = run_dead_logic_callgraph_audit(REPO_ROOT)
-    _m7_pw = run_pixel_geometry_grounding_audit(REPO_ROOT)
-    _m4_pw = c1_audit_static_contracts()
-    _m8_pw = run_studio_state_metadata_audit(REPO_ROOT, expected_contracts_total=len(_m4_pw['checks_ok'] + _m5_pw.get('checks_ok', []) + _m6_pw.get('checks_ok', []) + _m7_pw.get('checks_ok', [])) + 1)
-    results.append({"case": "m5_multiweek_balance_audit", **_m5_pw})
-    results.append({"case": "m6_dead_logic_callgraph_audit", **_m6_pw})
-    results.append({"case": "m7_pixel_geometry_grounding_audit", **_m7_pw})
-    results.append({"case": "m8_studio_state_metadata_audit", **_m8_pw})
 
     passed_all = all(r["passed"] for r in results)
     summary = {
