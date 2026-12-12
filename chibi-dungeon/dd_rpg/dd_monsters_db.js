@@ -85065,6 +85065,100 @@
     }
   }
 ];
+  /* M2_CARD1_MONSTER_ECOLOGY */
+  (function applyM2Card1Ecology(list) {
+    const REG_ELEMS = {
+      northern_frost: ['freeze', 'shock'],
+      celtic_mists: ['poison', 'curse'],
+      mediterranean_hades: ['burn', 'void'],
+      ancient_cradle: ['burn', 'bleed'],
+      yomi_hyakki: ['shock', 'curse'],
+      mesoamerica_eclipse: ['bleed', 'burn'],
+      rlyeh_abyss: ['void', 'poison']
+    };
+    let eliteIdx = 0;
+    let bossIdx = 0;
+    let celticStealthCount = 0;
+    let aoeIdx = 0;
+    for (let i = 0; i < list.length; i++) {
+      const m = list[i];
+      if (!m || !Array.isArray(m.skills)) continue;
+      const regPair = REG_ELEMS[m.region] || ['burn', 'void'];
+      // 1) >= 25% (target ~32%) of Elites & Bosses gain thematic elemental attachment (sk.elem + sk.element)
+      if (m.tier === 'elite') {
+        if (eliteIdx % 5 < 2) {
+          const el = regPair[eliteIdx % 2];
+          const atkSk = m.skills.find(s => s && s.type !== 'buff' && s.type !== 'heal' && (s.dmgMax || 0) > 0) || m.skills[0];
+          if (atkSk && !atkSk.elem) {
+            atkSk.elem = el;
+            atkSk.element = el;
+          }
+          if (!m.elem) m.elem = el;
+        }
+        eliteIdx++;
+      } else if (m.tier === 'boss') {
+        if (bossIdx % 5 === 0) {
+          const el = regPair[bossIdx % 2];
+          const atkSk = m.skills.find(s => s && (s.phaseReq || 0) < 2 && s.type !== 'buff' && s.type !== 'heal' && (s.dmgMax || 0) > 0) || m.skills[0];
+          if (atkSk && !atkSk.elem) {
+            atkSk.elem = el;
+            atkSk.element = el;
+          }
+          if (!m.elem) m.elem = el;
+        }
+        bossIdx++;
+      }
+      // 2) celtic_mists >= 8 (target 10) stealth monsters obeying stealth field invariant
+      if (m.region === 'celtic_mists' && m.tier !== 'boss' && celticStealthCount < 10) {
+        const hasStealth = !!m.stealth || m.skills.some(s => s && Array.isArray(s.effects) && s.effects.some(e => e && e.type === 'stealth'));
+        if (!hasStealth && (i % 4 === 0 || m.archetype === 'assassin' || m.archetype === 'skirmisher' || m.archetype === 'ranged' || m.archetype === 'caster')) {
+          m.stealth = 2;
+          const utilSk = m.skills.find(s => s && (s.targetScope === 'self' || s.type === 'buff')) || m.skills[m.skills.length - 1];
+          if (utilSk) {
+            if (!Array.isArray(utilSk.effects)) utilSk.effects = [];
+            if (!utilSk.effects.some(e => e && e.type === 'stealth')) {
+              utilSk.effects.push({ type: 'stealth', dur: 2 });
+            }
+          }
+          celticStealthCount++;
+        }
+      }
+      // 3) Reduce 100% AoE stress-bomb ratio down to ~65% (strip stress from non-boss physical/skirmish AoEs, preserve boss horror tension)
+      for (let j = 0; j < m.skills.length; j++) {
+        const s = m.skills[j];
+        if (s && s.targetScope === 'all' && (s.stress || 0) > 0) {
+          if (m.tier === 'normal' && aoeIdx % 4 !== 0) {
+            s.stress = 0;
+          } else if (m.tier === 'elite' && aoeIdx % 3 !== 0) {
+            s.stress = 0;
+          }
+          aoeIdx++;
+        }
+      }
+    }
+  })(DD_MONSTERS);
+  /* M2_CARD2_BOSS_P2_COOLDOWN */
+  (function applyM2Card2BossInvariants(list) {
+    for (let i = 0; i < list.length; i++) {
+      const m = list[i];
+      if (!m || m.tier !== 'boss' || !Array.isArray(m.skills) || !m.skills.length) continue;
+      let hasP2 = false;
+      for (let j = 0; j < m.skills.length; j++) {
+        const s = m.skills[j];
+        if (s && (s.phaseReq || 0) >= 2) {
+          hasP2 = true;
+          if (!(s.cooldown >= 2)) s.cooldown = 2;
+        }
+      }
+      if (!hasP2) {
+        const ult = m.skills[m.skills.length - 1];
+        if (ult) {
+          ult.phaseReq = 2;
+          ult.cooldown = Math.max(2, Number(ult.cooldown) || 3);
+        }
+      }
+    }
+  })(DD_MONSTERS);
   const DD_MONSTER_BY_ID = Object.create(null);
   const DD_MONSTERS_BY_REGION = Object.create(null);
   const DD_MONSTERS_BY_FACTION = Object.create(null);

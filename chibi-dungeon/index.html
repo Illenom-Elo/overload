@@ -653,6 +653,7 @@
 
     #stageBg { background-position: 0px bottom; }
     #stageFloor { bottom: 4px; top: 52px; padding: 0 1.5%; }
+    #corridorTrackBar { top: 50px; bottom: auto; padding: 3px 8px; max-width: 92%; }
     .unit-sprite-wrap { margin-bottom: -5px; } .unit-pedestal { height: 10px; margin-top: -10px; } .unit-bars { margin-top: 1px; gap: 1px; }
     .unit-sprite { height: clamp(68px, 19vw, 108px); object-position: center bottom; }
     .dd-unit.span-2 .unit-sprite, .dd-unit.boss-unit .unit-sprite { height: clamp(88px, 24vw, 138px); }
@@ -1262,8 +1263,9 @@
     .hud-trait-bar { padding: 1px 5px !important; margin: 1px 0 2px !important; font-size: 9.5px !important; }
     .hud-trait-chip { padding: 0 4px !important; font-size: 9px !important; }
     .skill-icon-row { display: grid !important; grid-template-columns: repeat(5, minmax(0, 1fr)) 44px 44px 44px 52px !important; gap: 4px !important; }
-    .dd-skill-btn, .dd-util-btn { min-height: 34px !important; padding: 3px 2px !important; }
-    .sk-ico { font-size: 14px !important; }
+    .dd-skill-btn, .dd-util-btn { min-height: 36px !important; max-height: 48px !important; padding: 2px 3px !important; justify-content: center !important; gap: 1px !important; overflow: hidden !important; font-size: 9.5px !important; line-height: 1.15 !important; }
+    .dd-skill-btn > div, .dd-skill-btn .sk-name { max-width: 100% !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
+    .dd-skill-btn .sk-ico { display: none !important; }
     .skill-desc-strip { display: flex !important; font-size: 10.5px !important; padding: 2px 6px !important; min-height: 20px !important; }
     #stageFloor { padding-top: 28px !important; bottom: 4px !important; padding-bottom: 0 !important; }
     .unit-sprite { height: clamp(58px, 22vh, 84px) !important; }
@@ -1848,9 +1850,9 @@
     .party-dock { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 4px !important; }
     .dock-slot { padding: 4px 3px !important; min-height: 58px !important; gap: 2px !important; }
     .dock-slot img { width: 30px !important; height: 30px !important; }
-    .dock-slot > div:nth-child(2) { font-size: 9.5px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .dock-slot > div:nth-child(2) { font-size: 9px !important; line-height: 1.15 !important; white-space: normal !important; word-break: keep-all !important; max-width: 100%; }
+    .eq-title-main { white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; font-size: 13px !important; }
     .dock-slot .q-btn { min-height: 24px !important; padding: 2px 5px !important; font-size: 9.5px !important; }
-    #btnEmbarkMain { min-height: 40px !important; padding: 8px 12px !important; font-size: 13.5px !important; }
     .estate-nav {
       mask-image: linear-gradient(to right, #000 90%, transparent 100%);
       -webkit-mask-image: linear-gradient(to right, #000 90%, transparent 100%);
@@ -3059,22 +3061,7 @@
     animation: chibi4kHurtRig calc(0.48s / var(--anim-speed, 1)) ease-out forwards !important;
   }
 
-  /* Fix mobile equip screen cascade override after line 1862 */
-  @media (max-width: 620px) {
-    .paperdoll-stage {
-      grid-template-columns: 1fr !important;
-      gap: 10px !important;
-    }
-    .paperdoll-stage .pd-col {
-      display: grid !important;
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      gap: 6px !important;
-    }
-    .eq-header .q-btn {
-      padding: 5px 8px !important;
-      font-size: 11px !important;
-    }
-  }
+  /* Mobile equip & sig-badge overrides externalized to dd_rpg/dd_mobile_ux.css?v=m2r43 */
 
 
 /* === Global Gameplay / Mod Settings Modal (Darkest Dungeon style) === */
@@ -3096,6 +3083,7 @@
 .setting-toggle-row input[type="checkbox"] { width:18px; height:18px; accent-color:#b84735; cursor:pointer; flex-shrink:0; }
 .settings-note { margin-top:10px; font-size:11.5px; color:#6b5442; background:#f8efe0; border:1px solid rgba(122,82,48,.25); border-radius:8px; padding:7px 10px; line-height:1.45; }
 </style>
+<link rel="stylesheet" href="dd_rpg/dd_mobile_ux.css?v=m2r43">
 </head>
 <body>
 <div id="narrationBanner"></div>
@@ -3516,16 +3504,16 @@
 </div>
 
 <script src="dd_rpg/dd_event_bus.js?v=h12"></script>
-<script src="dd_rpg/dd_regions.js?v=h16"></script>
-<script src="dd_rpg/dd_reactions.js?v=r22"></script>
-<script src="dd_rpg/dd_heroes_db.js?v=h20"></script>
+<script src="dd_rpg/dd_regions.js?v=m2r43"></script>
+<script src="dd_rpg/dd_reactions.js?v=m2r43"></script>
+<script src="dd_rpg/dd_heroes_db.js?v=r33"></script>
 <script src="dd_rpg/dd_equip_svg.js?v=h13"></script>
-<script src="dd_rpg/dd_equipment_db.js?v=r23"></script>
-<script src="dd_rpg/dd_skill_evolution.js?v=h20"></script>
-<script src="dd_rpg/dd_dd_systems.js?v=r22"></script>
-<script src="dd_rpg/dd_monsters_db.js"></script>
-<script src="dd_rpg/dd_combat_engine.js?v=h20"></script>
-<script src="dd_rpg/dd_chibi_svg.js?v=r16"></script><script src="dd_rpg/dd_feedback_reporter.js?v=h14" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=h13" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=h17" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=h20" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=r24" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=h20" defer></script><script src="dd_rpg/dd_save_guard.js?v=r23"></script><script src="dd_rpg/dd_audio_sfx.js?v=r23" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=h14"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=h15_h16" defer></script>
+<script src="dd_rpg/dd_equipment_db.js?v=m2r43"></script>
+<script src="dd_rpg/dd_skill_evolution.js?v=m2r43"></script>
+<script src="dd_rpg/dd_dd_systems.js?v=m2r43"></script>
+<script src="dd_rpg/dd_monsters_db.js?v=m2r43"></script>
+<script src="dd_rpg/dd_combat_engine.js?v=m2r43"></script>
+<script src="dd_rpg/dd_chibi_svg.js?v=r16"></script><script src="dd_rpg/dd_feedback_reporter.js?v=h14" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=m2r43" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=h17" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=h20" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=m2r43" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=h20" defer></script><script src="dd_rpg/dd_save_guard.js?v=m2r43"></script><script src="dd_rpg/dd_audio_sfx.js?v=m2r43" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=m2r43"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=m2r43" defer></script>
 <script>
 (function () {
   const SAVE_KEY = 'overload_dd_rpg_save_v1';
@@ -3731,13 +3719,13 @@
   const MOD_SETTING_PRESETS = {
     vanilla: Object.assign({}, DEFAULT_MOD_SETTINGS),
     bloodmoon: {
-      enemyHpMul: 1.35, enemyDmgMul: 1.25, stressGainMul: 1.35, lootMul: 1.25,
+      enemyHpMul: 1.35, enemyDmgMul: 1.25, stressGainMul: 1.35, lootMul: 1.5,
       torchDrainMul: 1.4, corpsesEnabled: true, deathsDoorGrace: false,
       ddResistBonus: -10, combatSpeed: 1, noHeartAttack: false,
       weekScalingEnabled: true, realtimeWeeklyEnabled: true,
     },
     modfarm: {
-      enemyHpMul: 0.8, enemyDmgMul: 0.8, stressGainMul: 0.6, lootMul: 2.0,
+      enemyHpMul: 0.8, enemyDmgMul: 0.8, stressGainMul: 0.6, lootMul: 1.25,
       torchDrainMul: 0.5, corpsesEnabled: false, deathsDoorGrace: true,
       ddResistBonus: 15, combatSpeed: 2, noHeartAttack: true,
       weekScalingEnabled: false, realtimeWeeklyEnabled: false,
@@ -7603,7 +7591,7 @@
         spawnCanvasElementVfx(u.uid, vfxSpec.elem || (usedSkill && usedSkill.element), isCrit || !!vfxSpec.isBossVfx, triggeredRx, vfxSpec.heroId || (actor && actor.side === 'hero' ? actor.id : null), vfxSpec.bossRegion || null);
         if (triggeredRx) spawnVfxBurst(u.uid, (window.DDVfxPerfGuard && DDVfxPerfGuard.resolveDetonateVfx) ? DDVfxPerfGuard.resolveDetonateVfx(vfxSpec.elem || (usedSkill && usedSkill.element)) : 'vfx_reaction', true);
         spawnCallout(u.uid, (isCrit ? (isEn() ? 'CRIT! -' : '暴击! -') : '-') + val, isCrit ? 'crit' : 'dmg');
-        if (triggeredRx) { spawnCallout(u.uid, isEn() ? '⚡ REACTION!' : '⚡ 元素反应!', 'rx'); if (window.DDEvents) DDEvents.emit('combat:reaction', { u }); }
+        if (triggeredRx) { const _rxLbl = u.lastReactionName ? ('⚡ ' + u.lastReactionName) : (isEn() ? '⚡ REACTION!' : '⚡ 元素反应!'); spawnCallout(u.uid, _rxLbl, 'rx'); if (window.DDEvents) DDEvents.emit('combat:reaction', { u, name: u.lastReactionName || '', reactionId: u.lastReaction || '' }); }
       });
 
       killedUnits.forEach(u => { const _kEl = document.querySelector(`[data-unit-uid="${u.uid}"]`); if (window.DDEvents && _kEl) DDEvents.emit('combat:kill', { el: _kEl, u }); scheduleSafe(() => spawnVfxBurst(u.uid, 'vfx_execute', true), Math.round(65 / speedMult)); });
@@ -7980,13 +7968,13 @@
       const affix = G.exp.map && G.exp.map.affix;
       const floorRewardMult = (fl === 1 ? 1.0 : (fl === 2 ? 1.25 : 1.55)) * (affix && affix.id === 'greed' ? 1.45 : 1.0);
       const diffMult = G.exp.diffId === 'darkest' ? 2.0 : (G.exp.diffId === 'champion' ? 1.55 : (G.exp.diffId === 'veteran' ? 1.25 : 1.0));
-      const matDiffMult = 1 + (diffMult - 1) * 0.6;
+      const matDiffMult = 1 + (diffMult - 1) * 0.9;
       const isCorridorNormal = Boolean(G.exp && G.exp.map && !G.exp.map.inRoom && combat._encType === 'normal');
       const corrMult = isCorridorNormal ? 0.45 : 1.0;
-      const goldGain = Math.max(isCorridorNormal ? 12 : 20, Math.round((combat.stats.goldEarned || 90) * 0.22 * floorRewardMult * corrMult));
+      const goldGain = Math.max(isCorridorNormal ? 12 : 20, Math.round((combat.stats.goldEarned || 90) * 0.34 * floorRewardMult * corrMult));
       const baseExp = combat._encType === 'boss' ? 135 : (combat._encType === 'elite' ? 56 : 24);
       const expGain = Math.round(baseExp * diffMult * floorRewardMult);
-      const baseOre = combat._encType === 'boss' ? 4 : (combat._encType === 'elite' ? 2 : (Math.random() < (isCorridorNormal ? 0.30 : 0.55) ? 1 : 0));
+      const baseOre = combat._encType === 'boss' ? 5 : (combat._encType === 'elite' ? 2 : (Math.random() < (isCorridorNormal ? 0.18 : 0.36) ? 1 : 0));
       const oreGain = baseOre > 0 ? Math.max(1, Math.round(baseOre * floorRewardMult * matDiffMult)) : 0;
       const _lootMul = Math.max(0.25, Number(getModSettings().lootMul || 1));
       const _hlBase = combat._encType === 'boss' ? 4 : (combat._encType === 'elite' ? 2 : (Math.random() < 0.45 ? 1 : 0));
@@ -8235,14 +8223,14 @@
       const mh = combat ? (hero.maxHp || getHeroMaxHp(hero)) : getHeroMaxHp(hero);
       const heal = Math.max(8, Math.round(mh * 0.22));
       hero.hp = Math.min(mh, (Number(hero.hp) || 0) + heal);
-      if (combat && hero.hp > 0) hero.deathsDoor = false;
+      if (combat && hero.hp > 0) DDCombat.clearDeathsDoorIfHealed(combat, hero);
       scheduleSafe(() => spawnCallout(hero.uid, '+' + heal, 'heal'), 20);
     } else if (supId === 'bandage' && hero) {
       exp.supplies.bandage--;
       const mh = combat ? (hero.maxHp || getHeroMaxHp(hero)) : getHeroMaxHp(hero);
       const heal = Math.max(5, Math.round(mh * 0.12));
       hero.hp = Math.min(mh, (Number(hero.hp) || 0) + heal);
-      if (combat && hero.hp > 0) hero.deathsDoor = false;
+      if (combat && hero.hp > 0) DDCombat.clearDeathsDoorIfHealed(combat, hero);
       if (hero.dots) hero.dots = hero.dots.filter(d => d.type !== 'bleed');
       scheduleSafe(() => spawnCallout(hero.uid, '+' + heal, 'heal'), 20);
     } else if (supId === 'antivenom' && hero) {
@@ -9433,11 +9421,14 @@
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     showBanner(`💾 已导出带防 SL 密钥的转移存档（序号 #${G.saveSeq} · 仅允许跨设备转移，禁止覆盖回档）！`);
   };
+  let _saveImportGuardFailed = false;
   if (window.DDEvents && typeof window.DDEvents.on === 'function') {
     window.DDEvents.on('save:import_done', (ev) => {
       if (ev && !ev.ok && ev.error && typeof showBanner === 'function') {
+        _saveImportGuardFailed = true;
         showBanner('⚠️ 存档校验异常：' + String(ev.error), true);
       } else if (ev && ev.ok && typeof updateHamletHud === 'function') {
+        _saveImportGuardFailed = false;
         updateHamletHud();
       }
     });
@@ -9452,9 +9443,10 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(String(reader.result || ''));
+          _saveImportGuardFailed = false;
           if (window.DDEvents && typeof window.DDEvents.emit === 'function') window.DDEvents.emit('save:import_request', { raw: JSON.stringify(parsed) });
           const res = validateAndImportSaveObject(parsed);
-          showBanner(res.msg, !res.ok);
+          if (!_saveImportGuardFailed) showBanner(res.msg, !res.ok);
         } catch (err) {
           showBanner('❌ 存档 JSON 解析失败，未覆盖现有进度', true);
         }

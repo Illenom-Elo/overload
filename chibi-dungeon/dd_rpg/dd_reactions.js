@@ -87,6 +87,7 @@
   for (let k = 0; k < DD_REACTIONS.length; k++) {
     const rx = DD_REACTIONS[k];
     const trigSorted = rx.triggers.slice().sort().join('+');
+    if (!rx.zh) rx.zh = rx.name;
     rx.orderKey = rx.anchor + '>' + trigSorted;
     DD_RX_BY_ORDER_KEY[rx.orderKey] = rx;
     if (!DD_RX_BY_ANCHOR[rx.anchor]) DD_RX_BY_ANCHOR[rx.anchor] = [];

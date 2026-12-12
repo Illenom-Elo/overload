@@ -1056,7 +1056,7 @@
         var pushInfo = computeAbyssPushReadiness(party, depth);
         var forecast = computeAbyssFloorForecast(depth);
         var bountyRec = recommendBestWeeklyBountyForParty(st.week || 1, party);
-        global.DDEvents.emit('retention:abyss_bounty_brief', { pushInfo: pushInfo, forecast: forecast, bountyRec: bountyRec });
+        if (ev && typeof ev.onResult === 'function') ev.onResult({ pushInfo: pushInfo, forecast: forecast, bountyRec: bountyRec });
       } catch (_e) {}
     });
   }

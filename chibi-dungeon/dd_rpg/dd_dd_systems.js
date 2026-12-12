@@ -961,7 +961,7 @@
         var rec = recommendCurioInteraction(curioObj, supplies);
         var curioType = (curioObj && (curioObj.type || curioObj.id)) || curioObj;
         var evalRes = evaluateCurioInteraction(curioType, supplies);
-        global.DDEvents.emit('explore:curio_advice', { rec: rec, evalRes: evalRes });
+        if (ev && typeof ev.onResult === 'function') ev.onResult({ rec: rec, evalRes: evalRes });
       } catch (_e) {}
     });
     global.DDEvents.on('sanctuary:refresh', function (ev) {
@@ -970,7 +970,7 @@
         var sanPlan = computeSanitariumTreatmentPlan(st && st.roster, st && st.gold);
         var campPlan = planOptimalCampActions(st && st.party, st);
         var readiness = computeCampAndBondReadiness(st && st.party, st && st.bonds);
-        global.DDEvents.emit('sanctuary:system_plan', { sanPlan: sanPlan, campPlan: campPlan, readiness: readiness });
+        if (ev && typeof ev.onResult === 'function') ev.onResult({ sanPlan: sanPlan, campPlan: campPlan, readiness: readiness });
       } catch (_e) {}
     });
   }

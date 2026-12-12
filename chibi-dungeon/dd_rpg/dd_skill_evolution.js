@@ -34,7 +34,7 @@
     ],
     gemini_cat: [
       { id: 'twin_phantom', zh: '双子星影猫', icon: '🔮', color: '#f472b6', elem: 'void',   tag: '分身连击', prefix: '双影·', dmgMul: 1.16, critAdd: 8, addEff: { type: 'twinMirageEvo', dodgeAdd: 6 }, passive: { zh: '双星镜像', desc: '闪避+14，速度+3，暴击+8%', mods: { dodge: 14, spd: 3, crit: 8 } } },
-      { id: 'void_blade',   zh: '虚空暗杀猫', icon: '🗡️', color: '#c084fc', elem: 'void',   tag: '隐匿背刺', prefix: '虚刃·', dmgMul: 1.24, critAdd: 10, addEff: { type: 'twinVoidEvo', penBonus: 0.25 }, passive: { zh: '星渊背刺', desc: '伤害+18%，暴击+10%，攻击附带虚空并穿透护甲', mods: { dmgPct: 18, crit: 10, armorPierce: true, onHitElem: 'void' } } },
+      { id: 'void_blade',   zh: '虚空暗杀猫', icon: '🗡️', color: '#c084fc', elem: 'void',   tag: '隐匿背刺', prefix: '虚刃·', dmgMul: 1.24, critAdd: 10, addEff: { type: 'twinVoidEvo', penBonus: 0.25 }, passive: { zh: '星渊背刺', desc: '伤害+18%，暴击+10%，攻击附带虚空并穿透护甲', mods: { dmgPct: 18, crit: 10, armorPierce: 0.35, onHitElem: 'void' } } },
       { id: 'star_thief',   zh: '星光怪盗猫', icon: '💎', color: '#67e8f9', elem: 'shock',  tag: '妙手暴富', prefix: '星盗·', dmgMul: 1.12, critAdd: 6, addEff: { type: 'twinHeistEvo', goldBonus: 20 }, passive: { zh: '璀璨窃取', desc: '金币+35%，速度+3，精准+10，闪避+10', mods: { goldBonus: 35, spd: 3, acc: 10, dodge: 10 } } },
       { id: 'constellation',zh: '星座疾闪客', icon: '⚡', color: '#38bdf8', elem: 'shock',  tag: '高速穿梭', prefix: '瞬星·', dmgMul: 1.15, critAdd: 7, addEff: { type: 'twinFlashEvo', spdAdd: 2 }, passive: { zh: '光年游走', desc: '速度+5，闪避+16，反击+22%', mods: { spd: 5, dodge: 16, riposteBonus: 22 } } },
       { id: 'prism_weaver', zh: '维度星索师', icon: '🌌', color: '#a855f7', elem: 'void',   tag: '控制陷阱', prefix: '星索·', dmgMul: 1.14, critAdd: 5, addEff: { type: 'twinWebEvo', dodgeDebuff: -10 }, passive: { zh: '星网牵引', desc: '元素反应+28%，对标记增伤+28%，精准+10', mods: { reactDmgPct: 28, bonusVsMarked: 28, acc: 10 } } },
@@ -44,7 +44,7 @@
       { id: 'crimson_fang', zh: '猩红血牙姬', icon: '🩸', color: '#e11d48', elem: 'bleed',  tag: '高额吸血', prefix: '血牙·', dmgMul: 1.18, critAdd: 6, addEff: { type: 'chaliceFangEvo', healRatio: 0.20 }, passive: { zh: '鲜血契约', desc: '吸血+18%，流血抗性+25%，攻击附带流血', mods: { lifesteal: 0.18, res_bleed: 25, onHitElem: 'bleed' } } },
       { id: 'bat_monarch',  zh: '血幕蝠群主', icon: '🦇', color: '#be123c', elem: 'bleed',  tag: '群攻吸血', prefix: '蝠宴·', dmgMul: 1.15, critAdd: 5, addEff: { type: 'chaliceBatEvo', bleedAdd: 3 }, passive: { zh: '夜幕蝠潮', desc: '闪避+12，速度+3，吸血+12%', mods: { dodge: 12, spd: 3, lifesteal: 0.12 } } },
       { id: 'blood_frenzy', zh: '狂渴真祖形态', icon: '🌙', color: '#9f1239', elem: 'bleed',  tag: '狂暴嗜血', prefix: '真祖·', dmgMul: 1.24, critAdd: 9, addEff: { type: 'chaliceLordEvo', dmgAdd: 10 }, passive: { zh: '猩红狂潮', desc: '伤害+22%，暴击+9%，低光照伤害+20%', mods: { dmgPct: 22, crit: 9, lowLightDmg: 20 } } },
-      { id: 'executioner',  zh: '绯红处决女王', icon: '⚔️', color: '#fda4af', elem: 'bleed',  tag: '斩杀收割', prefix: '虐杀·', dmgMul: 1.22, critAdd: 10, addEff: { type: 'chaliceReapEvo', bleedDet: 0.4 }, passive: { zh: '终末血宴', desc: '暴击+12%，伤害+16%，无视护甲', mods: { crit: 12, dmgPct: 16, armorPierce: true } } },
+      { id: 'executioner',  zh: '绯红处决女王', icon: '⚔️', color: '#fda4af', elem: 'bleed',  tag: '斩杀收割', prefix: '虐杀·', dmgMul: 1.22, critAdd: 10, addEff: { type: 'chaliceReapEvo', bleedDet: 0.4 }, passive: { zh: '终末血宴', desc: '暴击+12%，伤害+16%，无视护甲', mods: { crit: 12, dmgPct: 16, armorPierce: 0.35 } } },
     ],
     sd_seed: [
       { id: 'tri_alchemist',zh: '三元催化师', icon: '⚗️', color: '#4ade80', elem: 'poison', tag: '多元素轰炸', prefix: '三元·', dmgMul: 1.16, critAdd: 5, addEff: { type: 'blight', dmg: 4, dur: 2 }, passive: { zh: '万物催化', desc: '元素反应+34%，攻击附带剧毒，精准+8', mods: { reactDmgPct: 34, acc: 8, onHitElem: 'poison' } } },
@@ -61,7 +61,7 @@
       { id: 'shell_bastion',zh: '回声贝壳壁垒', icon: '🛡️', color: '#99f6e4', elem: 'buff',   tag: '群体护盾', prefix: '贝壁·', dmgMul: 1.08, critAdd: 3, addEff: { type: 'buff', stat: 'prot', val: 8, dur: 2 }, passive: { zh: '珊瑚穹顶', desc: '护甲+15%，生命+18，抗压+18%', mods: { prot: 15, maxHp: 18, stressResist: 18 } } },
     ],
     kimi_moon: [
-      { id: 'lunar_sniper', zh: '银月狙杀手', icon: '🌙', color: '#d8b4fe', elem: 'sunder', tag: '一击必杀', prefix: '月狙·', dmgMul: 1.24, critAdd: 10, addEff: { type: 'armorPierce' }, passive: { zh: '满月瞄准', desc: '伤害+18%，暴击+11%，无视护甲', mods: { dmgPct: 18, crit: 11, armorPierce: true } } },
+      { id: 'lunar_sniper', zh: '银月狙杀手', icon: '🌙', color: '#d8b4fe', elem: 'sunder', tag: '一击必杀', prefix: '月狙·', dmgMul: 1.24, critAdd: 10, addEff: { type: 'armorPierce', ratio: 0.35 }, passive: { zh: '满月瞄准', desc: '伤害+18%，暴击+11%，无视护甲', mods: { dmgPct: 18, crit: 11, armorPierce: 0.35 } } },
       { id: 'bounty_warden',zh: '悬赏印记官', icon: '🎯', color: '#c084fc', elem: 'sunder', tag: '标记处决', prefix: '悬赏·', dmgMul: 1.16, critAdd: 7, addEff: { type: 'mark', dur: 3 }, passive: { zh: '血契赏金', desc: '对标记增伤+42%，金币+25%，精准+12', mods: { bonusVsMarked: 42, goldBonus: 25, acc: 12 } } },
       { id: 'crescent_rain',zh: '新月弹幕姬', icon: '🏹', color: '#e9d5ff', elem: 'bleed',  tag: '高频齐射', prefix: '月雨·', dmgMul: 1.18, critAdd: 6, addEff: { type: 'bleed', dmg: 4, dur: 2 }, passive: { zh: '银弧连发', desc: '速度+4，伤害+14%，攻击附带流血', mods: { spd: 4, dmgPct: 14, onHitElem: 'bleed' } } },
       { id: 'flare_scout',  zh: '月辉照明侦察', icon: '✨', color: '#fef08a', elem: 'light',  tag: '破隐照明', prefix: '月辉·', dmgMul: 1.12, critAdd: 6, addEff: { type: 'deStealth' }, passive: { zh: '破雾月光', desc: '精准+16，暴击+8%，压力抗性+16%', mods: { acc: 16, crit: 8, stressResist: 16 } } },
@@ -89,7 +89,7 @@
       { id: 'gilded_medic', zh: '秘宝金疮圣手', icon: '🏮', color: '#fbbf24', elem: 'heal',   tag: '古方续命', prefix: '金疮·', dmgMul: 1.08, critAdd: 4, addEff: { type: 'cureDots' }, passive: { zh: '御赐金丹', desc: '治疗+30%，生命+20，死门抗性+12%', mods: { healPct: 30, maxHp: 20, deathblowResist: 12 } } },
     ],
     mistral_baguette: [
-      { id: 'en_garde',     zh: '突刺剑圣·恩加德', icon: '🥖', color: '#fde047', elem: 'sunder', tag: '破甲突刺', prefix: '恩加德·', dmgMul: 1.20, critAdd: 8, addEff: { type: 'armorPierce' }, passive: { zh: '骑士穿刺', desc: '伤害+16%，暴击+8%，无视护甲', mods: { dmgPct: 16, crit: 8, armorPierce: true } } },
+      { id: 'en_garde',     zh: '突刺剑圣·恩加德', icon: '🥖', color: '#fde047', elem: 'sunder', tag: '破甲突刺', prefix: '恩加德·', dmgMul: 1.20, critAdd: 8, addEff: { type: 'armorPierce', ratio: 0.35 }, passive: { zh: '骑士穿刺', desc: '伤害+16%，暴击+8%，无视护甲', mods: { dmgPct: 16, crit: 8, armorPierce: 0.35 } } },
       { id: 'waltz_duelist',zh: '华尔兹三连剑豪', icon: '⚔️', color: '#f59e0b', elem: 'bleed',  tag: '疾风连斩', prefix: '华尔兹·', dmgMul: 1.18, critAdd: 9, addEff: { type: 'bleed', dmg: 4, dur: 2 }, passive: { zh: '圆舞剑步', desc: '速度+4，闪避+14，暴击+9%', mods: { spd: 4, dodge: 14, crit: 9 } } },
       { id: 'guillotine',   zh: '断头台裁决骑士', icon: '🪓', color: '#ef4444', elem: 'bleed',  tag: '终结处决', prefix: '断头·', dmgMul: 1.26, critAdd: 11, addEff: { type: 'sunder', chance: 100 }, passive: { zh: '王庭行刑', desc: '伤害+22%，暴击+12%，精准+8', mods: { dmgPct: 22, crit: 12, acc: 8 } } },
       { id: 'parry_master', zh: '优雅反击大师', icon: '🛡️', color: '#fef08a', elem: 'sunder', tag: '格挡反杀', prefix: '格反·', dmgMul: 1.12, critAdd: 6, addEff: { type: 'riposte', dur: 2 }, passive: { zh: '完美招架', desc: '反击伤害+40%，闪避+14，护甲+10%', mods: { riposteBonus: 40, dodge: 14, prot: 10 } } },
@@ -103,7 +103,7 @@
       { id: 'bone_hex',     zh: '蚀骨咒怨灾星', icon: '☠️', color: '#65a30d', elem: 'poison', tag: '剧毒爆发', prefix: '蚀骨·', dmgMul: 1.22, critAdd: 8, addEff: { type: 'blight', dmg: 5, dur: 2 }, passive: { zh: '深林诅咒', desc: '伤害+18%，暴击+8%，攻击附带剧毒', mods: { dmgPct: 18, crit: 8, onHitElem: 'poison' } } },
     ],
     longcat_hunter: [
-      { id: 'dragon_slayer',zh: '猎龙重弩宗师', icon: '🏹', color: '#34d399', elem: 'sunder', tag: '巨兽贯杀', prefix: '猎龙·', dmgMul: 1.24, critAdd: 9, addEff: { type: 'armorPierce' }, passive: { zh: '穿甲重矢', desc: '伤害+20%，暴击+9%，无视护甲', mods: { dmgPct: 20, crit: 9, armorPierce: true } } },
+      { id: 'dragon_slayer',zh: '猎龙重弩宗师', icon: '🏹', color: '#34d399', elem: 'sunder', tag: '巨兽贯杀', prefix: '猎龙·', dmgMul: 1.24, critAdd: 9, addEff: { type: 'armorPierce', ratio: 0.35 }, passive: { zh: '穿甲重矢', desc: '伤害+20%，暴击+9%，无视护甲', mods: { dmgPct: 20, crit: 9, armorPierce: 0.35 } } },
       { id: 'iron_vanguard',zh: '钢铁意志壁垒', icon: '🛡️', color: '#10b981', elem: 'sunder', tag: '嘲讽硬扛', prefix: '钢志·', dmgMul: 1.08, critAdd: 4, addEff: { type: 'riposte', dur: 1 }, passive: { zh: '不动如山', desc: '护甲+16%，生命+24，抗压+24%，死门抗性+12%', mods: { prot: 16, maxHp: 24, stressResist: 24, deathblowResist: 12 } } },
       { id: 'frost_trapper',zh: '寒铁捕兽猎王', icon: '⚙️', color: '#6ee7b7', elem: 'freeze', tag: '陷阱控杀', prefix: '捕兽·', dmgMul: 1.16, critAdd: 7, addEff: { type: 'mark', dur: 3 }, passive: { zh: '血月陷阱', desc: '对标记增伤+36%，精准+10，攻击附带冻结(寒霜)', mods: { bonusVsMarked: 36, acc: 10, onHitElem: 'freeze' } } },
       { id: 'hearth_watch', zh: '篝火守夜队长', icon: '🔥', color: '#fde047', elem: 'heal',   tag: '守夜稳心', prefix: '守夜·', dmgMul: 1.10, critAdd: 5, addEff: { type: 'stressHeal', val: 7 }, passive: { zh: '长夜明灯', desc: '压力抗性+30%，治疗+22%，美德率+14%', mods: { stressResist: 30, healPct: 22, virtueBonus: 14 } } },
@@ -114,7 +114,7 @@
       { id: 'encore_waltz', zh: '安可华尔兹丑角', icon: '🎭', color: '#f472b6', elem: 'light',  tag: '极速叠层', prefix: '安可·', dmgMul: 1.14, critAdd: 8, addEff: { type: 'stressHeal', val: 6 }, passive: { zh: '永不落幕', desc: '速度+5，闪避+14，抗压+22%', mods: { spd: 5, dodge: 14, stressResist: 22 } } },
       { id: 'knife_juggler',zh: '飞刀杂耍怪杰', icon: '🔪', color: '#e11d48', elem: 'bleed',  tag: '高频飞刃', prefix: '飞刀·', dmgMul: 1.20, critAdd: 10, addEff: { type: 'bleed', dmg: 5, dur: 2 }, passive: { zh: '猩红杂耍', desc: '暴击+12%，速度+3，攻击附带流血', mods: { crit: 12, spd: 3, onHitElem: 'bleed' } } },
       { id: 'perfume_mist', zh: '迷情香氛幻术师', icon: '🌸', color: '#fda4af', elem: 'poison', tag: '群体致幻', prefix: '香氛·', dmgMul: 1.15, critAdd: 6, addEff: { type: 'blight', dmg: 4, dur: 2 }, passive: { zh: '醉梦迷香', desc: '元素反应+32%，精准+10，闪避+12', mods: { reactDmgPct: 32, acc: 10, dodge: 12 } } },
-      { id: 'grand_finale', zh: '终曲谢幕巨星', icon: '💥', color: '#fde047', elem: 'burn',   tag: '终幕核爆', prefix: '终曲·', dmgMul: 1.28, critAdd: 12, addEff: { type: 'armorPierce' }, passive: { zh: '谢幕礼炮', desc: '伤害+24%，暴击+12%，无视护甲', mods: { dmgPct: 24, crit: 12, armorPierce: true } } },
+      { id: 'grand_finale', zh: '终曲谢幕巨星', icon: '💥', color: '#fde047', elem: 'burn',   tag: '终幕核爆', prefix: '终曲·', dmgMul: 1.28, critAdd: 12, addEff: { type: 'armorPierce', ratio: 0.35 }, passive: { zh: '谢幕礼炮', desc: '伤害+24%，暴击+12%，无视护甲', mods: { dmgPct: 24, crit: 12, armorPierce: 0.35 } } },
     ],
   };
 
@@ -342,7 +342,7 @@
     {
       idx: 0, suffix: '·破晓真解', tag: '破阵斩首体系', dmgMul: 1.15, critAdd: 5, cdRed: 0,
       kitTag: '全套攻技穿甲+对Boss增伤 · 第1技无视站位 · 主攻扩展前排横扫',
-      extraMods: { dmgPct: 12, crit: 5, armorPierce: true },
+      extraMods: { dmgPct: 12, crit: 5, armorPierce: 0.35 },
     },
     {
       idx: 1, suffix: '·极意共鸣', tag: '全域元素共振体系', dmgMul: 1.11, critAdd: 4, cdRed: 0,
@@ -613,7 +613,7 @@
           _pushUniqueEff(cloned.effects, { type: 'sunder', chance: 100 }, addedEffLabels);
         }
         if (isOff && isLast) {
-          _pushUniqueEff(cloned.effects, { type: 'armorPierce' }, addedEffLabels);
+          _pushUniqueEff(cloned.effects, { type: 'armorPierce', ratio: 0.35 }, addedEffLabels);
           _pushUniqueEff(cloned.effects, { type: 'push', dist: 1, chance: 95 }, addedEffLabels);
         }
         if (isSup) {
@@ -624,7 +624,7 @@
         if (isOff) {
           cloned.targetRanks = [1, 2, 3, 4];
           if (idx <= 1) cloned.fromRanks = [1, 2, 3, 4];
-          if (idx === 0 || isLast) _pushUniqueEff(cloned.effects, { type: 'armorPierce' }, addedEffLabels);
+          if (idx === 0 || isLast) _pushUniqueEff(cloned.effects, { type: 'armorPierce', ratio: 0.35 }, addedEffLabels);
           if (idx === 1 || idx === 2) _pushUniqueEff(cloned.effects, { type: 'bonusVsMarked', pct: 35 }, addedEffLabels);
           cloned.acc = (cloned.acc || 90) + 6;
         }
@@ -690,7 +690,7 @@
       } else if (doctrine === 'assassin_shadow') {
         if (isOff) {
           if (idx <= 2) cloned.fromRanks = [1, 2, 3, 4];
-          if (idx === 0 || isLast) _pushUniqueEff(cloned.effects, { type: 'armorPierce' }, addedEffLabels);
+          if (idx === 0 || isLast) _pushUniqueEff(cloned.effects, { type: 'armorPierce', ratio: 0.35 }, addedEffLabels);
           if (idx === 1) _pushUniqueEff(cloned.effects, { type: 'cloneEcho', ratio: 0.38 }, addedEffLabels);
           if (idx === 2) _pushUniqueEff(cloned.effects, { type: 'deStealth' }, addedEffLabels);
         }
@@ -834,7 +834,7 @@
             s2WidenedOnce = true;
           }
           if (isOff) {
-            _pushUniqueEff(cloned.effects, { type: 'armorPierce' }, addedEffLabels);
+            _pushUniqueEff(cloned.effects, { type: 'armorPierce', ratio: 0.35 }, addedEffLabels);
             if (isLast || idx === 0) _pushUniqueEff(cloned.effects, { type: 'bonusVsBoss', pct: 30 }, addedEffLabels);
           }
         } else if (cat === 1) {
@@ -875,7 +875,7 @@
           }
           if (isOff && idx <= 1) _pushUniqueEff(cloned.effects, { type: 'mark', dur: 3 }, addedEffLabels);
           if (isOff && (idx === 2 || isLast)) {
-            _pushUniqueEff(cloned.effects, { type: 'armorPierce' }, addedEffLabels);
+            _pushUniqueEff(cloned.effects, { type: 'armorPierce', ratio: 0.35 }, addedEffLabels);
             _pushUniqueEff(cloned.effects, { type: 'bonusVsMarked', pct: 45 }, addedEffLabels);
           }
         }
@@ -1490,7 +1490,7 @@
         var bestDoc = recommendBestDoctrineForHero(hero, st);
         var syn = evaluateDoctrineEquipmentSynergy(hero, bestDoc && bestDoc.doctrineId);
         var roadmap = computeEvolutionUnlockRoadmap(hero, st);
-        if (global.DDEvents && typeof global.DDEvents.emit === 'function') global.DDEvents.emit('evolution:plan_ready', { bestDoc: bestDoc, syn: syn, roadmap: roadmap });
+        if (ev && typeof ev.onResult === 'function') ev.onResult({ bestDoc: bestDoc, syn: syn, roadmap: roadmap });
       } catch (_e) {}
     });
   }

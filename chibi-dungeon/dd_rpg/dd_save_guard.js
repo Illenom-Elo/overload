@@ -118,8 +118,9 @@
     u.stats.maxHp = maxHp;
     if (u.stats.effectDurBonus !== undefined) u.stats.effectDurBonus = Math.round(safeNum(u.stats.effectDurBonus, 0, 0, 6));
     if (u.stats.effectStackBonus !== undefined) u.stats.effectStackBonus = Math.round(safeNum(u.stats.effectStackBonus, 0, 0, 4));
-    if (u.maxHp !== undefined) u.maxHp = Math.round(safeNum(u.maxHp, maxHp, 1, 99999));
+    if (u.maxHp !== undefined) u.maxHp = Math.round(safeNum(u.maxHp, maxHp, 10, 99999));
     u.hp = Math.round(safeNum(u.hp, maxHp, 0, 99999));
+    if (u.hp > 0 && u.deathsDoor) u.deathsDoor = false;
     if (!Array.isArray(u.posQuirks)) u.posQuirks = [];
     if (!Array.isArray(u.negQuirks)) u.negQuirks = [];
     if (!Array.isArray(u.diseases)) u.diseases = [];
@@ -561,8 +562,12 @@
     global.DDEvents.on('save:export_request', function (ev) {
       try {
         var snap = exportSaveSnapshot((ev && (ev.state || ev.raw)) || null);
-        global.DDEvents.emit('save:export_ready', { snapshot: snap });
-      } catch (_e) {}
+        if (ev && typeof ev.onResult === 'function') ev.onResult({ snapshot: snap });
+      } catch (err) {
+        var msg = (err && err.message) ? err.message : String(err || 'export_exception');
+        if (typeof console !== 'undefined' && console && typeof console.error === 'function') console.error('[DDSaveGuard] save:export_request failed:', msg);
+        if (ev && typeof ev.onError === 'function') ev.onError(msg);
+      }
     });
     global.DDEvents.on('save:import_request', function (ev) {
       try {
@@ -577,8 +582,12 @@
     global.DDEvents.on('save:health_check', function (ev) {
       try {
         var dash = computeSaveHealthDashboard((ev && ev.state) || null, ev || {});
-        if (dash && global.DDEvents && typeof global.DDEvents.emit === 'function') global.DDEvents.emit('save:health_ready', { health: dash });
-      } catch (_e) {}
+        if (dash && ev && typeof ev.onResult === 'function') ev.onResult({ health: dash });
+      } catch (err) {
+        var msg = (err && err.message) ? err.message : String(err || 'health_check_exception');
+        if (typeof console !== 'undefined' && console && typeof console.error === 'function') console.error('[DDSaveGuard] save:health_check failed:', msg);
+        if (ev && typeof ev.onError === 'function') ev.onError(msg);
+      }
     });
   }
 

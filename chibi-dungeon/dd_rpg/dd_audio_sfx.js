@@ -440,10 +440,13 @@
         if (cue && cue.ok) playSfx(cue.cueKey, { gainScale: ev.kind === 'burst' ? 0.92 : 0.72 });
       } catch (_e) {}
     });
-    global.DDEvents.on('audio:status', function () {
+    global.DDEvents.on('audio:status', function (ev) {
       try {
-        if (global.DDEvents && typeof global.DDEvents.emit === 'function') global.DDEvents.emit('audio:status_ready', { unlocked: api.isGestureUnlocked(), voices: api.getActiveVoices() });
-      } catch (_e) {}
+        var statusObj = { unlocked: api.isGestureUnlocked(), voices: api.getActiveVoices() };
+        if (ev && typeof ev.onResult === 'function') ev.onResult(statusObj);
+      } catch (err) {
+        if (typeof console !== 'undefined' && console && console.error) console.error('[DDAudioSfx] audio:status failed:', err);
+      }
     });
   }
 

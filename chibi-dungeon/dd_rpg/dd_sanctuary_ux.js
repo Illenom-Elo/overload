@@ -3960,8 +3960,8 @@
         var bisHtml = renderBestInSlotPlanHtml(st, heroUid);
         var campHtml = renderCampPlanAndDoctrineBriefHtml(st, ev && ev.regionId);
         syncEmbarkReadinessBanner(st, ev && ev.regionId, ev && ev.diffId);
-        if (global.DDEvents && typeof global.DDEvents.emit === 'function') {
-          global.DDEvents.emit('sanctuary:sync_ready', {
+        if (ev && typeof ev.onResult === 'function') {
+          ev.onResult({
             heroUid: heroUid, uiCheck: uiCheck, supply: supply, craft: craft,
             tavern: tavern, recParty: recParty, briefing: briefing,
             torchHtml: torchHtml, bisHtml: bisHtml, campHtml: campHtml
@@ -3974,14 +3974,14 @@
         var delta = computeEquipSwapDeltaPreview(ev && ev.hero, ev && ev.nextItem, ev && ev.slot);
         var cmpHtml = renderEquipCompareHtml(ev && ev.curItem, ev && ev.nextItem);
         var lootHtml = renderLootUpgradeBannerHtml(ev && ev.hero, ev && ev.lootItems);
-        if (global.DDEvents && typeof global.DDEvents.emit === 'function') global.DDEvents.emit('sanctuary:equip_preview_ready', { delta: delta, cmpHtml: cmpHtml, lootHtml: lootHtml });
+        if (ev && typeof ev.onResult === 'function') ev.onResult({ delta: delta, cmpHtml: cmpHtml, lootHtml: lootHtml });
       } catch (_e) {}
     });
     var _onBattleDone = function (ev) {
       try {
         var aarHtml = renderAfterActionSummaryHtml(ev && ev.report);
         var postHtml = renderPostBattleReportHtml(ev && ev.report);
-        if (global.DDEvents && typeof global.DDEvents.emit === 'function') global.DDEvents.emit('sanctuary:battle_html_ready', { aarHtml: aarHtml, postHtml: postHtml });
+        if (ev && typeof ev.onResult === 'function') ev.onResult({ aarHtml: aarHtml, postHtml: postHtml });
       } catch (_e) {}
     };
     global.DDEvents.on('combat:victory', _onBattleDone);

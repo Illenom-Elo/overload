@@ -1072,7 +1072,7 @@
       poseKind: kind,
       groundedY: 0,
       durationMs: reduced ? Math.min(120, baseDur) : baseDur,
-      assetHint: kind === 'idle' ? null : ('assets/dd_heroes/rig_parts/pose_' + hid + '_' + kind + '.webp'),
+      assetHint: kind === 'idle' ? null : ('../assets/dd_heroes/rig_parts/pose_' + hid + '_' + kind + '.webp'),
       reducedMotion: reduced
     };
   }
