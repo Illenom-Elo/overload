@@ -20,7 +20,7 @@ const fs = require('fs'), vm = require('vm'), path = require('path');
 const root = process.argv[1];
 const ctx = { window: {}, globalThis: {}, console, Math, Date, Object, Array, Number, String, RegExp, Boolean, Set, Map };
 ctx.window = ctx; ctx.globalThis = ctx;
-for (const f of ['dd_event_bus.js', 'dd_regions.js', 'dd_monsters_db.js', 'dd_reactions.js', 'dd_heroes_db.js', 'dd_equipment_db.js', 'dd_dd_systems.js', 'dd_combat_engine.js']) {
+for (const f of ['dd_event_bus.js', 'dd_regions.js', 'dd_monsters_db.js', 'dd_reactions.js', 'dd_heroes_db.js', 'dd_equipment_db.js', 'dd_unique_gear_yomi.js', 'dd_unique_gear_med.js', 'dd_unique_gear_rlyeh.js', 'dd_dd_systems.js', 'dd_combat_engine.js']) {
   vm.runInNewContext(fs.readFileSync(path.join(root, 'chibi-dungeon/dd_rpg', f), 'utf8'), ctx);
 }
 const idxHtml = fs.readFileSync(path.join(root, 'chibi-dungeon/index.html'), 'utf8');
@@ -748,17 +748,19 @@ const _p0Diag = _p0SgCtx.DDSaveGuard.diagnoseSaveHealth(_p0ImpDone && _p0ImpDone
 const _p01Ok = _p0BusFirst && _p0SaveImportE2eOk && Boolean(_p0Diag && typeof _p0Diag.healthy === 'boolean');
 const _p02Ok = Boolean(_s1Rig && _s1Rig.RIG_ASSETS && _s1Rig.RIG_ASSETS.pose_gpt_dragon_attack && _s1Rig.RIG_ASSETS.pose_gpt_dragon_attack.indexOf('rig_parts') !== -1);
 const _p03Ok = Boolean(_s1Rig && _s1Rig.resolveGroundedPoseAnimationSpec('gpt_dragon', 'walk', {}).groundedY === 0);
-// Live behavioral checks for P0-4: rx2_void_shock, qwn_5 blocked at 0 summons, ds_whale nerfed, champion/veteran <= 2.65
+// Live behavioral checks for P0-4 (synced M4_R53): rx2_void_shock, qwn_5 rank-1 + 0-summon base dmg fallback, ds_whale nerfed, champion/veteran <= 2.65
 const _p0QwnSt = C.createCombatState({ region: (ctx.DD_REGIONS || [])[0], difficultyObj: diffById.apprentice, heroesCfg: buildParty(['qwen_summon','ds_whale','gpt_dragon','claude_flame'], { mode: 'crafted', slotCount: 4, enhLv: 1, bsLv: 1, heroLv: 3 }), enemyTemplates: [ctx.DD_MONSTER_BY_ID.nor_b01], torch: 75, seed: 7027 });
 const _p0Qwn = _p0QwnSt.heroes[0];
-_p0Qwn.summons = [];
+_p0Qwn.summons = []; _p0Qwn.rank = 1;
+const _p0QwnE = _p0QwnSt.enemies[0]; _p0QwnE.dodge = 0; const _p0QwnEPreHp = _p0QwnE.hp;
 const _p0Qwn5 = _p0Qwn.skills.find(s => s && (s.effects || []).some(e => e && e.type === 'detonateSummons'));
-const _p0QwnRes = _p0Qwn5 ? C.executeSkill(_p0QwnSt, _p0Qwn, _p0Qwn5, _p0QwnSt.enemies[0].uid) : { ok: true };
+const _p0QwnRes = _p0Qwn5 ? C.executeSkill(_p0QwnSt, _p0Qwn, _p0Qwn5, _p0QwnE.uid) : { ok: false };
+const _p0Qwn5Ok = Boolean(_p0Qwn5 && Array.isArray(_p0Qwn5.fromRanks) && _p0Qwn5.fromRanks.includes(1) && _p0QwnRes && _p0QwnRes.ok === true && _p0QwnE.hp < _p0QwnEPreHp);
 const _p0Ds1 = (ctx.DD_HERO_BY_ID && ctx.DD_HERO_BY_ID.ds_whale && ctx.DD_HERO_BY_ID.ds_whale.skills[0]) || { dmgMax: 99 };
 const _p0CliffRatio = Number(((diffById.champion.dmgMul || 1) / Math.max(0.1, diffById.veteran.dmgMul || 1)).toFixed(2));
 const _p0VoidTgt = _p0QwnSt.enemies[0]; _p0VoidTgt.elements = { void: 2 }; _p0VoidTgt.elemOrder = ['void'];
 const _p0VoidRx = C.applyElementAndCheckReaction(_p0QwnSt, _p0QwnSt.heroes[1], _p0VoidTgt, 'shock', 0);
-const _p04Ok = Boolean(_p0VoidRx && _p0VoidRx.id === 'rx2_void_shock') && (_p0QwnRes && _p0QwnRes.ok === false && _p0QwnRes.reason === 'no_summons') && _p0Ds1.dmgMax <= 34 && _p0CliffRatio <= 2.65;
+const _p04Ok = Boolean(_p0VoidRx && _p0VoidRx.id === 'rx2_void_shock') && _p0Qwn5Ok && _p0Ds1.dmgMax <= 34 && _p0CliffRatio <= 2.65;
 // Check zero write-only _last* sinks across dd_*.js
 const _p0DdFiles = fs.readdirSync(path.join(root, 'chibi-dungeon/dd_rpg')).filter(f => f.startsWith('dd_') && f.endsWith('.js'));
 const _p0FakeSinks = [];

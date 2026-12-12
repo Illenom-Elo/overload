@@ -631,18 +631,35 @@
     if (!spec) return { ok: false, reason: 'unknown_hero' };
     var evo = (opts && Number(opts.evoStage) > 0) ? Number(opts.evoStage) : 0;
     var color = evo > 0 ? spec.evoColor : spec.color;
+    var accent = evo > 0 ? spec.color : spec.evoColor;
     var sizePx = Math.min(44, spec.maxSizePx);
-    if (!hasDoc) return { ok: true, id: spec.id, shape: spec.shape, color: color, sizePx: sizePx, evo: evo };
+    var spd = 1;
+    if (hasDoc && typeof getComputedStyle === 'function') {
+      try {
+        var _sv = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--anim-speed'));
+        if (isFinite(_sv) && _sv >= 1 && _sv <= 4) spd = _sv;
+      } catch (_) {}
+    }
+    var durMs = Math.max(160, Math.round(spec.durationMs / spd));
+    if (!hasDoc) return { ok: true, id: spec.id, shape: spec.shape, color: color, accent: accent, sizePx: sizePx, durationMs: durMs, evo: evo };
     var host = (opts && opts.unitUid) ? document.querySelector('[data-unit-uid="' + opts.unitUid + '"] .unit-pedestal') : null;
     if (!host) { var _rv = resolveVisibleVfxHost(); host = _rv && _rv.host; }
-    if (!host || typeof host.appendChild !== 'function') return { ok: true, id: spec.id, shape: spec.shape, color: color, sizePx: sizePx, evo: evo };
+    if (!host || typeof host.appendChild !== 'function') return { ok: true, id: spec.id, shape: spec.shape, color: color, accent: accent, sizePx: sizePx, durationMs: durMs, evo: evo };
     var el = document.createElement('div');
     el.className = 'dd-sig-vfx dd-sig-' + spec.shape;
-    el.style.cssText = 'position:absolute;left:50%;bottom:2px;width:' + sizePx + 'px;height:' + sizePx + 'px;margin-left:-' + Math.round(sizePx / 2) + 'px;pointer-events:none;border-radius:50%;border:2px solid ' + color + ';box-shadow:0 0 10px ' + color + ';opacity:0.9;z-index:4;transition:transform 0.36s ease-out,opacity 0.36s ease-out;';
+    el.setAttribute('aria-hidden', 'true');
+    el.setAttribute('data-vfx-ts', String(Date.now()));
+    el.setAttribute('data-evo', String(evo));
+    el.setAttribute('data-sig-hero', heroId);
+    if (el.style && el.style.setProperty) {
+      el.style.setProperty('--sig-color', color);
+      el.style.setProperty('--sig-accent', accent);
+      el.style.setProperty('--sig-size', sizePx + 'px');
+      el.style.setProperty('--sig-dur', durMs + 'ms');
+    }
     host.appendChild(el);
-    setTimeout(function () { el.style.transform = 'scale(1.22)'; el.style.opacity = '0'; }, 24);
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, spec.durationMs);
-    return { ok: true, id: spec.id, shape: spec.shape, color: color, sizePx: sizePx, evo: evo };
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, durMs + 40);
+    return { ok: true, id: spec.id, shape: spec.shape, color: color, accent: accent, sizePx: sizePx, durationMs: durMs, evo: evo };
   }
 
   var api = {

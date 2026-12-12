@@ -93,6 +93,188 @@
   const DD_PATH_BY_ID = {};
   DD_HERO_PATHS.forEach(p => { DD_PATH_BY_ID[p.id] = p; });
 
+  // M4_R52 Card-3: 15-Hero Signature Specialized Paths (2 per hero + wanderer; <=1 sigHook/path)
+  const DD_HERO_SPECIALIZED_PATHS = {
+    ds_whale: [
+      { id: 'ds_abyss_tide', heroId: 'ds_whale', zh: '深海潮涌', en: 'Abyss Tide', icon: '🌊', costGold: 0,
+        desc: '元素反应+26%、速度+2；代价：护甲-6%。签名联动：潮汐破浪反应增幅。',
+        mods: { reactDmgPct: 26, spd: 2, prot: -6 },
+        sigHook: { type: 'rx_amp', delta: 12, label: '潮汐反应+12%' } },
+      { id: 'ds_frost_bastion', heroId: 'ds_whale', zh: '玄冰壁垒', en: 'Frost Bastion', icon: '🧊', costGold: 0,
+        desc: '最大生命+16%、护甲+12%、抗压+12%；代价：直伤-10%。签名联动：深海护盾减压。',
+        mods: { maxHpPct: 16, prot: 12, stressResist: 12, dmgPct: -10 },
+        sigHook: { type: 'heal_ward', delta: 12, label: '治疗/减压+12%' } },
+    ],
+    gpt_dragon: [
+      { id: 'gpt_radiant_lance', heroId: 'gpt_dragon', zh: '圣枪破阵', en: 'Radiant Lance', icon: '🐉', costGold: 0,
+        desc: '前排伤害+14%、直伤+14%、暴击+5%；代价：闪避-8。签名联动：开局龙威蓄势+1。',
+        mods: { frontDmgPct: 14, dmgPct: 14, crit: 5, dodge: -8 },
+        sigHook: { type: 'burst_charge', delta: 1, label: '开局爆发蓄能+1' } },
+      { id: 'gpt_aegis_sovereign', heroId: 'gpt_dragon', zh: '龙鳞圣盾', en: 'Aegis Sovereign', icon: '🛡️', costGold: 0,
+        desc: '最大生命+18%、护甲+14%、反击+18%；代价：速度-2。签名联动：龙鳞反击强化。',
+        mods: { maxHpPct: 18, prot: 14, riposteBonus: 18, spd: -2 },
+        sigHook: { type: 'riposte_edge', delta: 18, label: '反击伤害+18%' } },
+    ],
+    claude_flame: [
+      { id: 'claude_cinder_oath', heroId: 'claude_flame', zh: '余烬圣约', en: 'Cinder Oath', icon: '🔥', costGold: 0,
+        desc: '元素反应+28%、命中+6；代价：最大生命-10%。签名联动：灼焰超载反应增幅。',
+        mods: { reactDmgPct: 28, acc: 6, maxHpPct: -10 },
+        sigHook: { type: 'rx_amp', delta: 14, label: '灼焰反应+14%' } },
+      { id: 'claude_hearth_keeper', heroId: 'claude_flame', zh: '炉火守望', en: 'Hearth Keeper', icon: '🕯️', costGold: 0,
+        desc: '治疗/减压+22%、美德+10%、抗压+14%；代价：直伤-12%。签名联动：圣火疗愈强化。',
+        mods: { healPct: 22, virtueBonus: 10, stressResist: 14, dmgPct: -12 },
+        sigHook: { type: 'heal_ward', delta: 15, label: '疗愈减压+15%' } },
+    ],
+    gemini_cat: [
+      { id: 'gemini_prism_twin', heroId: 'gemini_cat', zh: '双相棱镜', en: 'Prism Twin', icon: '🔮', costGold: 0,
+        desc: '元素反应+24%、速度+3、首回合暴击+6%；代价：最大生命-12%。签名联动：双相先攻节拍。',
+        mods: { reactDmgPct: 24, spd: 3, round1Crit: 6, maxHpPct: -12 },
+        sigHook: { type: 'stance_tempo', delta: 2, label: '首回合双相先手' } },
+      { id: 'gemini_shadow_paw', heroId: 'gemini_cat', zh: '幽影猫步', en: 'Shadow Paw', icon: '🐾', costGold: 0,
+        desc: '闪避+12、暴击+6%、反击+16%；代价：护甲-8%。签名联动：灵巧反击强化。',
+        mods: { dodge: 12, crit: 6, riposteBonus: 16, prot: -8 },
+        sigHook: { type: 'riposte_edge', delta: 16, label: '猫步反击+16%' } },
+    ],
+    grok_vamp: [
+      { id: 'grok_crimson_feast', heroId: 'grok_vamp', zh: '猩红盛宴', en: 'Crimson Feast', icon: '🩸', costGold: 0,
+        desc: '直伤+18%、暴击+6%、穿甲+18%；代价：抗压-12%。签名联动：开局血怒蓄能+1。',
+        mods: { dmgPct: 18, crit: 6, armorPierce: 0.18, stressResist: -12 },
+        sigHook: { type: 'burst_charge', delta: 1, label: '开局血怒+1' } },
+      { id: 'grok_nocturne_stalker', heroId: 'grok_vamp', zh: '暗夜猎手', en: 'Nocturne Stalker', icon: '🦇', costGold: 0,
+        desc: '低光伤害+22%、闪避+10、速度+2；代价：最大生命-10%。签名联动：暗夜追猎标记。',
+        mods: { lowLightDmg: 22, dodge: 10, spd: 2, maxHpPct: -10 },
+        sigHook: { type: 'mark_hunt', delta: 15, label: '对标记增伤+15%' } },
+    ],
+    sd_seed: [
+      { id: 'sd_prism_alchemist', heroId: 'sd_seed', zh: '潜影炼金', en: 'Prism Alchemist', icon: '🧪', costGold: 0,
+        desc: '元素反应+30%、后排命中+8；代价：最大生命-12%。签名联动：超载反应催化。',
+        mods: { reactDmgPct: 30, backAcc: 8, maxHpPct: -12 },
+        sigHook: { type: 'rx_amp', delta: 16, label: '潜影反应+16%' } },
+      { id: 'sd_spore_bloom', heroId: 'sd_seed', zh: '孢子复苏', en: 'Spore Bloom', icon: '🌱', costGold: 0,
+        desc: '治疗/减压+20%、毒抗+20%、最大生命+12%；代价：直伤-10%。签名联动：生机疗愈增幅。',
+        mods: { healPct: 20, res_blight: 20, maxHpPct: 12, dmgPct: -10 },
+        sigHook: { type: 'heal_ward', delta: 14, label: '孢子疗愈+14%' } },
+    ],
+    minimax_conch: [
+      { id: 'minimax_aria_resonance', heroId: 'minimax_conch', zh: '海螺共鸣', en: 'Aria Resonance', icon: '🐚', costGold: 0,
+        desc: '治疗/减压+24%、美德+12%、速度+2；代价：直伤-12%。签名联动：回响安抚强化。',
+        mods: { healPct: 24, virtueBonus: 12, spd: 2, dmgPct: -12 },
+        sigHook: { type: 'heal_ward', delta: 16, label: '海螺安抚+16%' } },
+      { id: 'minimax_sonic_breaker', heroId: 'minimax_conch', zh: '声波震荡', en: 'Sonic Breaker', icon: '🔊', costGold: 0,
+        desc: '元素反应+22%、后排暴击+7%、命中+6；代价：护甲-6%。签名联动：音浪反应增幅。',
+        mods: { reactDmgPct: 22, backCrit: 7, acc: 6, prot: -6 },
+        sigHook: { type: 'rx_amp', delta: 12, label: '声波反应+12%' } },
+    ],
+    kimi_moon: [
+      { id: 'kimi_eclipse_sniper', heroId: 'kimi_moon', zh: '月蚀狙击', en: 'Eclipse Sniper', icon: '🌙', costGold: 0,
+        desc: '后排暴击+8%、对标记增伤+18%、穿甲+16%；代价：最大生命-12%。签名联动：月蚀猎印。',
+        mods: { backCrit: 8, bonusVsMarked: 18, armorPierce: 0.16, maxHpPct: -12 },
+        sigHook: { type: 'mark_hunt', delta: 18, label: '月蚀猎印+18%' } },
+      { id: 'kimi_silver_veil', heroId: 'kimi_moon', zh: '银辉幕纱', en: 'Silver Veil', icon: '✨', costGold: 0,
+        desc: '闪避+12、抗压+16%、速度+2；代价：直伤-8%。签名联动：开局月华蓄能+1。',
+        mods: { dodge: 12, stressResist: 16, spd: 2, dmgPct: -8 },
+        sigHook: { type: 'burst_charge', delta: 1, label: '开局月华+1' } },
+    ],
+    glm_fox: [
+      { id: 'glm_spirit_hex', heroId: 'glm_fox', zh: '九尾秘咒', en: 'Spirit Hex', icon: '🦊', costGold: 0,
+        desc: '元素反应+26%、命中+8、速度+2；代价：最大生命-10%。签名联动：狐火反应增幅。',
+        mods: { reactDmgPct: 26, acc: 8, spd: 2, maxHpPct: -10 },
+        sigHook: { type: 'rx_amp', delta: 14, label: '狐火反应+14%' } },
+      { id: 'glm_mirage_dancer', heroId: 'glm_fox', zh: '幻影狐步', en: 'Mirage Dancer', icon: '🏮', costGold: 0,
+        desc: '闪避+14、首回合速度+3、金币+10%；代价：护甲-8%。签名联动：幻步先攻节拍。',
+        mods: { dodge: 14, round1Spd: 3, goldBonus: 10, prot: -8 },
+        sigHook: { type: 'stance_tempo', delta: 3, label: '首回合幻步提速' } },
+    ],
+    qwen_summon: [
+      { id: 'qwen_swarm_architect', heroId: 'qwen_summon', zh: '机蜂矩阵', en: 'Swarm Architect', icon: '🐝', costGold: 0,
+        desc: '元素反应+24%、后排命中+8、暴击+5%；代价：护甲-8%。签名联动：开局机蜂蓄能+1。',
+        mods: { reactDmgPct: 24, backAcc: 8, crit: 5, prot: -8 },
+        sigHook: { type: 'burst_charge', delta: 1, label: '开局机蜂+1' } },
+      { id: 'qwen_bulwark_drone', heroId: 'qwen_summon', zh: '护航阵列', en: 'Bulwark Drone', icon: '🛸', costGold: 0,
+        desc: '最大生命+16%、护甲+10%、抗压+14%；代价：直伤-10%。签名联动：阵列支援疗愈。',
+        mods: { maxHpPct: 16, prot: 10, stressResist: 14, dmgPct: -10 },
+        sigHook: { type: 'heal_ward', delta: 12, label: '阵列支援+12%' } },
+    ],
+    wenxin_antique: [
+      { id: 'wenxin_jade_curator', heroId: 'wenxin_antique', zh: '古玉鉴宝', en: 'Jade Curator', icon: '🏺', costGold: 0,
+        desc: '金币+22%、闪避+10、抗死门+10%；代价：直伤-10%。签名联动：珍宝护身减压。',
+        mods: { goldBonus: 22, dodge: 10, deathblowResist: 10, dmgPct: -10 },
+        sigHook: { type: 'heal_ward', delta: 10, label: '鉴宝安神+10%' } },
+      { id: 'wenxin_ink_brush', heroId: 'wenxin_antique', zh: '泼墨破阵', en: 'Ink Brush', icon: '🖌️', costGold: 0,
+        desc: '命中+8、对标记增伤+16%、元素反应+18%；代价：最大生命-10%。签名联动：朱砂点印增伤。',
+        mods: { acc: 8, bonusVsMarked: 16, reactDmgPct: 18, maxHpPct: -10 },
+        sigHook: { type: 'mark_hunt', delta: 16, label: '朱砂猎印+16%' } },
+    ],
+    mistral_baguette: [
+      { id: 'mistral_duelist_foil', heroId: 'mistral_baguette', zh: '决斗剑客', en: 'Duelist Foil', icon: '🥖', costGold: 0,
+        desc: '反击+22%、闪避+10、暴击+6%；代价：最大生命-10%。签名联动：风刃反击强化。',
+        mods: { riposteBonus: 22, dodge: 10, crit: 6, maxHpPct: -10 },
+        sigHook: { type: 'riposte_edge', delta: 22, label: '决斗反击+22%' } },
+      { id: 'mistral_gale_vanguard', heroId: 'mistral_baguette', zh: '疾风突袭', en: 'Gale Vanguard', icon: '💨', costGold: 0,
+        desc: '首回合速度+4、直伤+14%、穿甲+15%；代价：护甲-8%。签名联动：疾风先攻节拍。',
+        mods: { round1Spd: 4, dmgPct: 14, armorPierce: 0.15, prot: -8 },
+        sigHook: { type: 'stance_tempo', delta: 4, label: '首回合疾风突袭' } },
+    ],
+    llama_alpaca: [
+      { id: 'llama_wool_fortress', heroId: 'llama_alpaca', zh: '羊驼堡垒', en: 'Wool Fortress', icon: '🦙', costGold: 0,
+        desc: '最大生命+22%、护甲+14%、流血抗+20%；代价：速度-2。签名联动：厚毛反震强化。',
+        mods: { maxHpPct: 22, prot: 14, res_bleed: 20, spd: -2 },
+        sigHook: { type: 'riposte_edge', delta: 16, label: '堡垒反震+16%' } },
+      { id: 'llama_stampede', heroId: 'llama_alpaca', zh: '高原冲锋', en: 'Highland Stampede', icon: '⚡', costGold: 0,
+        desc: '前排伤害+16%、直伤+12%、速度+2；代价：闪避-8。签名联动：开局冲锋蓄能+1。',
+        mods: { frontDmgPct: 16, dmgPct: 12, spd: 2, dodge: -8 },
+        sigHook: { type: 'burst_charge', delta: 1, label: '开局冲锋+1' } },
+    ],
+    longcat_hunter: [
+      { id: 'longcat_bounty_mark', heroId: 'longcat_hunter', zh: '悬赏死印', en: 'Bounty Mark', icon: '🎯', costGold: 0,
+        desc: '对标记增伤+24%、暴击+7%、穿甲+18%；代价：最大生命-10%。签名联动：赏金猎印强化。',
+        mods: { bonusVsMarked: 24, crit: 7, armorPierce: 0.18, maxHpPct: -10 },
+        sigHook: { type: 'mark_hunt', delta: 24, label: '赏金死印+24%' } },
+      { id: 'longcat_iron_nerve', heroId: 'longcat_hunter', zh: '铁血猎手', en: 'Iron Nerve', icon: '🗡️', costGold: 0,
+        desc: '抗死门+12%、最大生命+14%、命中+6；代价：速度-2。签名联动：开局专注蓄能+1。',
+        mods: { deathblowResist: 12, maxHpPct: 14, acc: 6, spd: -2 },
+        sigHook: { type: 'burst_charge', delta: 1, label: '开局专注+1' } },
+    ],
+    mimo_jester: [
+      { id: 'mimo_finale_virtuoso', heroId: 'mimo_jester', zh: '终曲大师', en: 'Finale Virtuoso', icon: '🎭', costGold: 0,
+        desc: '直伤+16%、暴击+8%、首回合速度+3；代价：最大生命-12%。签名联动：开局终曲蓄能+1。',
+        mods: { dmgPct: 16, crit: 8, round1Spd: 3, maxHpPct: -12 },
+        sigHook: { type: 'burst_charge', delta: 1, label: '开局终曲+1' } },
+      { id: 'mimo_ballad_soother', heroId: 'mimo_jester', zh: '夜曲抚慰', en: 'Ballad Soother', icon: '🎻', costGold: 0,
+        desc: '治疗/减压+26%、抗压+16%、美德+10%；代价：直伤-14%。签名联动：乐章安抚强化。',
+        mods: { healPct: 26, stressResist: 16, virtueBonus: 10, dmgPct: -14 },
+        sigHook: { type: 'heal_ward', delta: 18, label: '乐章减压+18%' } },
+    ],
+  };
+
+  Object.keys(DD_HERO_SPECIALIZED_PATHS).forEach(hid => {
+    DD_HERO_SPECIALIZED_PATHS[hid].forEach(p => { DD_PATH_BY_ID[p.id] = p; });
+  });
+
+  function getHeroPathsForHero(heroId) {
+    const baseWanderer = DD_PATH_BY_ID.wanderer;
+    const _has = Object.prototype.hasOwnProperty;
+    const spec = (typeof heroId === 'string' && _has.call(DD_HERO_SPECIALIZED_PATHS, heroId))
+      ? DD_HERO_SPECIALIZED_PATHS[heroId]
+      : [];
+    return [baseWanderer].concat(spec);
+  }
+
+  function isValidHeroPath(heroId, pathId) {
+    if (typeof pathId !== 'string' || !pathId) return false;
+    const _has = Object.prototype.hasOwnProperty;
+    if (!_has.call(DD_PATH_BY_ID, pathId)) return false;
+    const p = DD_PATH_BY_ID[pathId];
+    if (!p) return false;
+    return !p.heroId || p.heroId === heroId;
+  }
+
+  function resolveHeroPath(heroId, pathId) {
+    if (isValidHeroPath(heroId, pathId)) return DD_PATH_BY_ID[pathId];
+    return DD_PATH_BY_ID.wanderer;
+  }
+
+
   // =========================================================================
   // C. HAMLET FACILITIES (DD1 / Black Reliquary Upgradeable Buildings Lv.1-5)
   // =========================================================================
@@ -265,6 +447,7 @@
       lowLightDmg: 0, lowLightSpd: 0, lowLightStressVuln: 0,
       highLightStressRes: 0, highLightAcc: 0,
       res_bleed: 0, res_blight: 0, stressPerTurn: 0,
+      armorPierce: 0, sigHook: null,
     };
     const _has = Object.prototype.hasOwnProperty;
     const _own = (map, k) => (map && typeof k === 'string' && _has.call(map, k)) ? map[k] : null;
@@ -274,10 +457,16 @@
         if (typeof v === 'number' && Number.isFinite(v) && _has.call(out, k)) out[k] += v;
       });
     };
-    // Path
+    // Path (hero-scoped specialized paths + legacy generic fallback)
     const pathKey = (hero && typeof hero.heroPath === 'string') ? hero.heroPath : 'wanderer';
-    const pathObj = _own(DD_PATH_BY_ID, pathKey) || DD_PATH_BY_ID.wanderer;
-    if (pathObj) addMods(pathObj.mods);
+    const heroId = (hero && typeof hero.id === 'string') ? hero.id : '';
+    const pathObj = resolveHeroPath(heroId, pathKey);
+    if (pathObj) {
+      addMods(pathObj.mods);
+      if (pathObj.sigHook && typeof pathObj.sigHook === 'object') {
+        out.sigHook = Object.assign({}, pathObj.sigHook);
+      }
+    }
     // Pos Quirks
     (Array.isArray(hero && hero.posQuirks) ? hero.posQuirks : []).forEach(q => {
       if (!q) return;
@@ -366,20 +555,23 @@
     const isMatched = prefs.includes(sk);
     const matrix = (global && global.DD_CURIO_SUPPLY_MATRIX) || {};
     const entry = (cid && Object.prototype.hasOwnProperty.call(matrix, cid)) ? matrix[cid] : null;
-    if (curioMemory && typeof curioMemory === 'object' && cid) {
-      if (!curioMemory[cid] || typeof curioMemory[cid] !== 'object') {
+    const _safeCid = cid && cid !== '__proto__' && cid !== 'constructor' && cid !== 'prototype' && !(cid in Object.prototype);
+    const _safeSk = sk && sk !== '__proto__' && sk !== 'constructor' && sk !== 'prototype' && !(sk in Object.prototype);
+    if (curioMemory && typeof curioMemory === 'object' && _safeCid) {
+      if (!Object.prototype.hasOwnProperty.call(curioMemory, cid) || !curioMemory[cid] || typeof curioMemory[cid] !== 'object') {
         curioMemory[cid] = { optimal: null, wrongTried: [] };
       }
-      if (isMatched) {
+      if (isMatched && _safeSk) {
         curioMemory[cid].optimal = sk;
-      } else {
+      } else if (_safeSk) {
         if (!Array.isArray(curioMemory[cid].wrongTried)) curioMemory[cid].wrongTried = [];
-        if (sk && !curioMemory[cid].wrongTried.includes(sk)) curioMemory[cid].wrongTried.push(sk);
+        if (!curioMemory[cid].wrongTried.includes(sk)) curioMemory[cid].wrongTried.push(sk);
       }
     }
     if (isMatched) {
-      const base = (DD_CURIO_SUPPLY_INTERACTIONS[sk] && typeof DD_CURIO_SUPPLY_INTERACTIONS[sk].apply === 'function')
-        ? DD_CURIO_SUPPLY_INTERACTIONS[sk].apply({})
+      const _inter = (_safeSk && Object.prototype.hasOwnProperty.call(DD_CURIO_SUPPLY_INTERACTIONS, sk)) ? DD_CURIO_SUPPLY_INTERACTIONS[sk] : null;
+      const base = (_inter && typeof _inter.apply === 'function')
+        ? _inter.apply({})
         : {};
       const opt = (entry && entry.optimalSupplyRewards) ? entry.optimalSupplyRewards : {};
       return {
@@ -481,7 +673,11 @@
     DD_DISEASES,
     DD_QUIRK_BY_ID,
     DD_HERO_PATHS,
+    DD_HERO_SPECIALIZED_PATHS,
     DD_PATH_BY_ID,
+    getHeroPathsForHero,
+    isValidHeroPath,
+    resolveHeroPath,
     DD_FACILITIES,
     DD_MEMORIES,
     DD_MEMORY_BY_ID,

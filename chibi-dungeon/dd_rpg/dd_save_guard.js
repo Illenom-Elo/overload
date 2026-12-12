@@ -125,6 +125,14 @@
     if (!Array.isArray(u.negQuirks)) u.negQuirks = [];
     if (!Array.isArray(u.diseases)) u.diseases = [];
     if (!Array.isArray(u.memories)) u.memories = [];
+    var rawPath = (typeof u.heroPath === 'string') ? u.heroPath.trim() : 'wanderer';
+    if (!rawPath || FORBIDDEN_KEYS[rawPath] || (rawPath in Object.prototype) || !/^[a-z0-9_]{1,48}$/i.test(rawPath)) {
+      u.heroPath = 'wanderer';
+    } else if (global.DDSystems && typeof global.DDSystems.isValidHeroPath === 'function') {
+      u.heroPath = global.DDSystems.isValidHeroPath(u.id || '', rawPath) ? rawPath : 'wanderer';
+    } else {
+      u.heroPath = rawPath;
+    }
     return u;
   }
 
@@ -204,17 +212,43 @@
         var _cmKeys = Object.keys(st.curioMemory).slice(0, 32);
         for (var _ci = 0; _ci < _cmKeys.length; _ci++) {
           var _ck = _cmKeys[_ci];
-          if (_ck === '__proto__' || _ck === 'constructor' || _ck === 'prototype') continue;
+          if (FORBIDDEN_KEYS[_ck] || (_ck in Object.prototype)) continue;
           var _cv = st.curioMemory[_ck];
           if (_cv && typeof _cv === 'object') {
+            var _optOk = (typeof _cv.optimal === 'string' && _cv.optimal.length <= 32 && !FORBIDDEN_KEYS[_cv.optimal] && !(_cv.optimal in Object.prototype)) ? _cv.optimal : null;
+            var _wtClean = dedupeStrList(_cv.wrongTried, 6).filter(function (w) { return !FORBIDDEN_KEYS[w] && !(w in Object.prototype); });
             _cmClean[_ck] = {
-              optimal: (typeof _cv.optimal === 'string' && _cv.optimal.length <= 32) ? _cv.optimal : null,
-              wrongTried: dedupeStrList(_cv.wrongTried, 6)
+              optimal: _optOk,
+              wrongTried: _wtClean
             };
           }
         }
       }
       st.curioMemory = _cmClean;
+    }
+    // M4_R52 Card-4: heroPaths persistence with strict prototype-key isolation
+    if (st.heroPaths !== undefined) {
+      var _hpClean = {};
+      if (st.heroPaths && typeof st.heroPaths === 'object' && !Array.isArray(st.heroPaths)) {
+        var _hpKeys = Object.keys(st.heroPaths).slice(0, 32);
+        for (var _hi = 0; _hi < _hpKeys.length; _hi++) {
+          var _hk = _hpKeys[_hi];
+          if (!_hk || FORBIDDEN_KEYS[_hk] || (_hk in Object.prototype) || !/^[a-z0-9_]{1,40}$/i.test(_hk)) {
+            repaired = true;
+            continue;
+          }
+          var _hv = st.heroPaths[_hk];
+          var _hvOk = (typeof _hv === 'string' && _hv.length > 0 && _hv.length <= 48 && !FORBIDDEN_KEYS[_hv] && !(_hv in Object.prototype) && /^[a-z0-9_]{1,48}$/i.test(_hv));
+          if (_hvOk && global.DDSystems && typeof global.DDSystems.isValidHeroPath === 'function') {
+            _hvOk = global.DDSystems.isValidHeroPath(_hk, _hv);
+          }
+          _hpClean[_hk] = _hvOk ? _hv : 'wanderer';
+          if (!_hvOk) repaired = true;
+        }
+      } else {
+        repaired = true;
+      }
+      st.heroPaths = _hpClean;
     }
     if (st.discoveredSets !== undefined) st.discoveredSets = dedupeStrList(st.discoveredSets, 36);
     if (st.abyssMaxDepth !== undefined) st.abyssMaxDepth = Math.round(safeNum(st.abyssMaxDepth, 0, 0, 99));

@@ -2230,7 +2230,7 @@ try {
   const _pNan = ctx.DDCombat.summarizeCombatPerformance({
     status: 'victory', round: NaN,
     heroes: [{ id: 'h1', hp: NaN, maxHp: NaN, stress: Infinity }],
-    enemies: [{ id: 'e1', dead: true }],
+    enemyTemplates: [{ id: 'e1', dead: true }],
     stats: { heroDmgDealt: NaN, reactionsTriggered: Infinity }
   });
   if (_pNan && Number.isFinite(_pNan.rounds) && Number.isFinite(_pNan.avgHpPct) && Number.isFinite(_pNan.reactions) && !_pNan.summaryZh.includes('Infinity')) {
@@ -3981,65 +3981,91 @@ try {
       st.enemies[0].hp = 500; st.enemies[0].maxHp = 500; st.enemies[0].dodge = 0;
       return { st, h: st.heroes[0], e: st.enemies[0] };
     };
-    // 1) qwen_summon: qwn_1 builds swarmCharge (+summons), qwn_5 consumes for shield + burst, badge updates
-    const _q = _mkUnit('qwen_summon', 3);
+    // 1) qwen_summon (M4_R53): real summon ecology (0 swarmCharge), qwn_4 no-summon cost vs sacrifice heal, qwn_2 dual-elem, qwn_5 typed detonate
+    const _q = _mkUnit('qwen_summon', 2);
+    // Add a 2nd ally so qwn_4 retreat-1 is genuinely observable
+    const _qAlly = Object.assign({}, _q.h, { uid: 'q_ally2', rank: 2, hp: 30, maxHp: 40 });
+    _q.st.heroes.push(_qAlly);
+    _q.h.rank = 1; _q.h.hp = 10; _q.h.summons = [];
+    _ce236.executeSkill(_q.st, _q.h, _q.h.skills.find((s) => s.id === 'qwn_4'), _q.h.uid);
+    const _qNoSumPenalty = _q.h.hp > 10 && _q.h.hp <= 16 && _q.h.rank === 2;
     _ce236.executeSkill(_q.st, _q.h, _q.h.skills.find((s) => s.id === 'qwn_1'), _q.h.uid);
-    const _qBuilt = _q.h.swarmCharge === 1;
+    _ce236.executeSkill(_q.st, _q.h, _q.h.skills.find((s) => s.id === 'qwn_3'), _q.h.uid);
+    const _qBuilt = _q.h.summons.length === 4 && _q.h.summons.some((s) => s.kind === 'bee') && _q.h.summons.some((s) => s.kind === 'sentinel') && _q.h.swarmCharge === undefined;
     const _qBadge = _ce236.getHeroSignatureBadge(_q.h, _q.st, false);
-    _q.h.swarmCharge = 3; _q.h.shield = 0; _q.h.rank = 2;
-    _ce236.executeSkill(_q.st, _q.h, _q.h.skills.find((s) => s.id === 'qwn_5'), _q.e.uid);
-    const _qConsumed = _q.h.swarmCharge === 0 && (_q.h.shield || 0) >= 12;
+    _q.h.dots = [{ type: 'bleed', dmg: 3, dur: 2 }, { type: 'burn', dmg: 3, dur: 2 }];
+    const _qHpPreSac = _q.h.hp;
+    _ce236.executeSkill(_q.st, _q.h, _q.h.skills.find((s) => s.id === 'qwn_4'), _q.h.uid);
+    const _qSacHealOk = _q.h.summons.length === 3 && _q.h.hp >= _qHpPreSac + 14 && _q.h.dots.length === 0;
+    _ce236.executeSkill(_q.st, _q.h, _q.h.skills.find((s) => s.id === 'qwn_2'), _q.e.uid);
+    _q.h.rank = 1;
+    const _qwn5Sk = _q.h.skills.find((s) => s.id === 'qwn_5');
+    _ce236.executeSkill(_q.st, _q.h, _qwn5Sk, _q.e.uid);
+    const _qDetBee = (_q.e.mods || []).some((m) => m && m.sourceKey === 'qwn_det_bee:dodge');
+    const _qDetSent = (_q.e.mods || []).some((m) => m && m.sourceKey === 'qwn_det_sent:prot');
+    // Verify qwn_5 rank-1 + 0-summon base damage fallback
+    const _qEPreFallback = _q.e.hp;
+    const _q5FallbackRes = _ce236.executeSkill(_q.st, _q.h, _qwn5Sk, _q.e.uid);
+    const _q5FallbackOk = Boolean(_qwn5Sk && Array.isArray(_qwn5Sk.fromRanks) && _qwn5Sk.fromRanks.includes(1) && _q5FallbackRes && _q5FallbackRes.ok && _q.e.hp < _qEPreFallback);
+    const _qConsumed = _qNoSumPenalty && _qSacHealOk && _q.h.summons.length === 0 && _qDetBee && _qDetSent && _q5FallbackOk;
 
-    // 2) sd_seed: sd_1 builds catalystStacks, sd_5 consumes (>=2) + applies -8% PROT debuff
+    // 2) sd_seed (M4_R55): 0 catalystStacks, sd_1 direct cryo-superconduct + armor break, sd_5 clears target elems + retreats
     const _sd = _mkUnit('sd_seed', 3);
     _ce236.executeSkill(_sd.st, _sd.h, _sd.h.skills.find((s) => s.id === 'sd_1'), _sd.e.uid);
-    const _sdBuilt = _sd.h.catalystStacks === 1;
+    const _sdBuilt = _sd.h.catalystStacks === undefined && (_sd.e.mods || []).some((m) => m && m.sourceKey === 'sd_superconduct:prot');
     const _sdBadge = _ce236.getHeroSignatureBadge(_sd.h, _sd.st, false);
-    _sd.h.catalystStacks = 2; _sd.h.rank = 2;
+    _sd.h.rank = 2;
+    _sd.e.elements.shock = 3; _sd.e.elemOrder = ['shock'];
     _ce236.executeSkill(_sd.st, _sd.h, _sd.h.skills.find((s) => s.id === 'sd_5'), _sd.e.uid);
-    const _sdConsumed = _sd.h.catalystStacks === 0 && (_sd.e.mods || []).some((m) => m && m.sourceKey === 'sd_catalyst:prot');
+    const _sdConsumed = _sd.h.catalystStacks === undefined && Object.keys(_sd.e.elements || {}).length === 0;
 
-    // 3) llama_alpaca: lla_1 builds hexPactStacks, lla_3 consumes for bonus heal
+    // 3) llama_alpaca (M4_R54): pact cost exchange (0 hexPactStacks), lla_2 self-bleed+prot break, lla_5 DoT reverse transfer
     const _ll = _mkUnit('llama_alpaca', 3);
-    _ce236.executeSkill(_ll.st, _ll.h, _ll.h.skills.find((s) => s.id === 'lla_1'), _ll.e.uid);
-    const _llBuilt = _ll.h.hexPactStacks === 1;
+    const _llHpPre2 = _ll.h.hp;
+    _ce236.executeSkill(_ll.st, _ll.h, _ll.h.skills.find((s) => s.id === 'lla_2'), _ll.e.uid);
+    const _llBuilt = _ll.h.hexPactStacks === undefined && _ll.h.hp < _llHpPre2 && (_ll.h.dots || []).some((d) => d && d.type === 'bleed') && (_ll.e.mods || []).some((m) => m && m.sourceKey === 'lla_blood_hex:prot');
     const _llBadge = _ce236.getHeroSignatureBadge(_ll.h, _ll.st, false);
-    _ll.h.hexPactStacks = 2; _ll.h.hp = Math.max(1, _ll.h.maxHp - 25);
-    const _llHpBefore = _ll.h.hp;
-    _ce236.executeSkill(_ll.st, _ll.h, _ll.h.skills.find((s) => s.id === 'lla_3'), _ll.h.uid);
-    const _llConsumed = _ll.h.hexPactStacks === 0 && _ll.h.hp > _llHpBefore;
+    const _llEPre5 = _ll.e.hp;
+    _ce236.executeSkill(_ll.st, _ll.h, _ll.h.skills.find((s) => s.id === 'lla_5'), _ll.e.uid);
+    const _llConsumed = (_ll.h.dots || []).length === 0 && (_ll.e.dots || []).some((d) => d && d.type === 'bleed') && _ll.e.hp < _llEPre5;
 
-    // 4) wenxin_antique: wnx_5 builds kilnHeat, wnx_1 consumes for shield + burst
-    const _wx = _mkUnit('wenxin_antique', 2);
-    _ce236.executeSkill(_wx.st, _wx.h, _wx.h.skills.find((s) => s.id === 'wnx_5'), _wx.h.uid);
-    const _wxBuilt = _wx.h.kilnHeat === 1;
+    // 4) wenxin_antique (M4_R53): porcelain 3-tier HP state (0 kilnHeat), intact vs shattered wnx_2/wnx_4, wnx_5 nirvana >50%
+    const _wx = _mkUnit('wenxin_antique', 1);
+    _wx.h.hp = _wx.h.maxHp;
+    _ce236.executeSkill(_wx.st, _wx.h, _wx.h.skills.find((s) => s.id === 'wnx_2'), _wx.e.uid);
+    const _wxIntactProt = (_wx.h.mods || []).some((m) => m && m.sourceKey === 'wnx_intact:prot') && _wx.h.kilnHeat === undefined;
+    _wx.h.hp = Math.max(1, Math.floor(_wx.h.maxHp * 0.25));
+    const _wxHpBeforeDrain = _wx.h.hp;
+    _ce236.executeSkill(_wx.st, _wx.h, _wx.h.skills.find((s) => s.id === 'wnx_2'), _wx.e.uid);
+    const _wxShatterDrain = _wx.h.hp > _wxHpBeforeDrain;
+    _wx.h.hp = Math.max(1, Math.floor(_wx.h.maxHp * 0.25));
+    _wx.h.stress = 30; _wx.h.dots = [{ type: 'bleed', dmg: 3, dur: 2 }];
     const _wxBadge = _ce236.getHeroSignatureBadge(_wx.h, _wx.st, false);
-    _wx.h.kilnHeat = 2; _wx.h.shield = 0;
-    _ce236.executeSkill(_wx.st, _wx.h, _wx.h.skills.find((s) => s.id === 'wnx_1'), _wx.e.uid);
-    const _wxConsumed = _wx.h.kilnHeat === 0 && (_wx.h.shield || 0) >= 12;
+    _ce236.executeSkill(_wx.st, _wx.h, _wx.h.skills.find((s) => s.id === 'wnx_5'), _wx.h.uid);
+    const _wxNirvanaOk = (_wx.h.hp / _wx.h.maxHp) > 0.50 && _wx.h.dots.length === 0 && _wx.h.stress <= 8;
+    const _wxBuilt = _wxIntactProt && _wxShatterDrain;
+    const _wxConsumed = _wxNirvanaOk;
 
-    // 5) minimax_conch: mmx_5 builds tidalResonance, at 3 triggers crescendo heal + stress triage & resets
+    // 5) minimax_conch (M4_R54): 3 offense/ctrl + 2 single-ally double-beat (0 tidalResonance, 0 all_allies aura) + cadence link (-4 stress/+4 HP)
     const _mm = _mkUnit('minimax_conch', 3);
+    const _mmNoAllAllies = (_mm.h.skills || []).every((s) => s.targetScope !== 'all_allies');
+    _mm.h.conchBeat = 'harmony'; _mm.h.stunned = true; _mm.h.slow = 2;
     _ce236.executeSkill(_mm.st, _mm.h, _mm.h.skills.find((s) => s.id === 'mmx_5'), _mm.h.uid);
-    const _mmBuilt = _mm.h.tidalResonance === 1;
+    const _mmBuilt = _mmNoAllAllies && _mm.h.tidalResonance === undefined && _mm.h.conchBeat === 'forte' && !!(_mm.h.riposte && _mm.h.riposte.dur >= 2) && !_mm.h.stunned && _mm.h.slow === 0;
     const _mmBadge = _ce236.getHeroSignatureBadge(_mm.h, _mm.st, false);
-    _mm.h.tidalResonance = 3; _mm.h.hp = Math.max(1, _mm.h.maxHp - 10); _mm.h.stress = 20;
+    _mm.h.hp = Math.max(1, _mm.h.maxHp - 10); _mm.h.stress = 20;
     const _mmHpBefore = _mm.h.hp; const _mmStBefore = _mm.h.stress;
-    _ce236.executeSkill(_mm.st, _mm.h, _mm.h.skills.find((s) => s.id === 'mmx_5'), _mm.h.uid);
-    const _mmConsumed = _mm.h.tidalResonance === 0 && _mm.h.hp > _mmHpBefore && _mm.h.stress < _mmStBefore;
+    _ce236.executeSkill(_mm.st, _mm.h, _mm.h.skills.find((s) => s.id === 'mmx_3'), _mm.e.uid);
+    const _mmConsumed = _mm.h.conchBeat === 'harmony' && _mm.e.vulnerable >= 2 && (_mm.e.mods || []).some((m) => m && m.sourceKey === 'mmx3_forte:prot') && _mm.h.hp === _mmHpBefore + 4 && _mm.h.stress === _mmStBefore - 4;
 
     const _badgesOk = [_qBadge, _sdBadge, _llBadge, _wxBadge, _mmBadge].every((b) => b && b.icon && b.label && b.desc);
 
     // 6) serializeCombatState -> rehydrateCombatState roundtrip + clamping
     const _serSt = _q.st;
-    _serSt.heroes[0].swarmCharge = 3;
-    _serSt.heroes[0].catalystStacks = 2;
-    _serSt.heroes[0].hexPactStacks = 99;
-    _serSt.heroes[0].kilnHeat = -5;
-    _serSt.heroes[0].tidalResonance = 2;
+    _serSt.heroes[0].conchBeat = 'forte';
     const _reSt = _ce236.rehydrateCombatState(_ce236.serializeCombatState(_serSt));
     const _rh = _reSt && _reSt.heroes && _reSt.heroes[0];
-    const _rehydOk = !!(_rh && _rh.swarmCharge === 3 && _rh.catalystStacks === 2 && _rh.hexPactStacks === 3 && _rh.kilnHeat === 0 && _rh.tidalResonance === 2);
+    const _rehydOk = !!(_rh && _rh.swarmCharge === undefined && _rh.kilnHeat === undefined && _rh.hexPactStacks === undefined && _rh.tidalResonance === undefined && _rh.catalystStacks === undefined && _rh.conchBeat === 'forte');
 
     // 7) No generic hurt silhouette swap + 136px clash burst in dd_dd_rig_engine.js
     const _rigSrc = fs.readFileSync(path.join(root, 'chibi-dungeon/dd_rpg/dd_dd_rig_engine.js'), 'utf8');
@@ -4089,46 +4115,51 @@ try {
       return _st;
     };
 
-    // 1) kimi_moon bountyFocus build & snipe consume
+    // 1) kimi_moon (M4_R56): 0 bountyFocus, kim_2 deStealth+mark -> kim_1 marked kill resets CDs + chains mark + huntChainReady
     const _stK = _mkState237(['kimi_moon', 'glm_fox', 'mistral_baguette', 'longcat_hunter'], 35);
-    const _hk = _stK.heroes[0]; _hk.rank = 3;
-    _ce237.executeSkill(_stK, _hk, _hk.skills.find((s) => s.id === 'kim_2'), _stK.enemies[0].uid);
-    const _kBuilt = (_hk.bountyFocus || 0) === 1;
-    _hk.bountyFocus = 3;
-    _ce237.executeSkill(_stK, _hk, _hk.skills.find((s) => s.id === 'kim_1'), _stK.enemies[0].uid);
-    const _kConsumed = (_hk.bountyFocus || 0) === 0 && (_hk.mods || []).some((m) => m.sourceKey === 'kimi_bounty:crit');
+    const _stK2 = _mkState237(['kimi_moon', 'glm_fox', 'mistral_baguette', 'longcat_hunter'], 35);
+    const _hk = _stK2.heroes[0]; _hk.rank = 3; _stK2.enemies[0].stealth = 2; _hk.cooldowns = { kim_4: 2 };
+    _ce237.executeSkill(_stK2, _hk, _hk.skills.find((s) => s.id === 'kim_2'), _stK2.enemies[0].uid);
+    const _kBuilt = _hk.bountyFocus === undefined && (_stK2.enemies[0].marked || 0) >= 4 && (_stK2.enemies[0].stealth || 0) === 0;
+    _stK2.enemies[0].hp = 1;
+    _ce237.executeSkill(_stK2, _hk, _hk.skills.find((s) => s.id === 'kim_1'), _stK2.enemies[0].uid);
+    const _kConsumed = _hk.bountyFocus === undefined && _hk.cooldowns.kim_4 === 0 && Boolean(_hk.huntChainReady) && (_stK2.enemies[1].marked || 0) >= 2;
 
-    // 2) glm_fox moonveilTails build (+2 in dim torch=35) & steal consume
-    const _hg = _stK.heroes[1]; _hg.rank = 2;
+    // 2) glm_fox (M4_R55): 0 moonveilTails, dark torch<=35 buff steal + stealth break guaranteed crit & ally buff share
+    const _hg = _stK.heroes[1]; _hg.rank = 2; _stK.torch = 35;
+    _stK.enemies[0].mods.push({ stat: 'dmgPct', val: 15, dur: 2, label: '敌方狂怒' });
     _ce237.executeSkill(_stK, _hg, _hg.skills.find((s) => s.id === 'glm_1'), _stK.enemies[0].uid);
-    const _gBuilt = (_hg.moonveilTails || 0) === 2;
+    const _gBuilt = _hg.moonveilTails === undefined && (_hg.mods || []).some((m) => m && m.stat === 'dmgPct' && m.val === 15);
+    _hg.stealth = 2;
+    _stK.enemies[0].mods.push({ stat: 'dodge', val: 12, dur: 2, label: '敌方轻身' });
     _ce237.executeSkill(_stK, _hg, _hg.skills.find((s) => s.id === 'glm_3'), _stK.enemies[0].uid);
-    const _gConsumed = (_hg.moonveilTails || 0) === 0 && (_hg.mods || []).some((m) => m.sourceKey === 'glm_fox:dodge') && ((_stK.stats && _stK.stats.goldEarned) || 0) >= 30;
+    const _gConsumed = _hg.moonveilTails === undefined && (_hg.stealth || 0) === 0 && ((_stK.stats && _stK.stats.goldEarned) || 0) >= 30;
 
-    // 3) mistral_baguette duelTempo build (+2 on mis_1 lunge) & execute consume
-    const _hm = _stK.heroes[2]; _hm.rank = 2;
-    _ce237.executeSkill(_stK, _hm, _hm.skills.find((s) => s.id === 'mis_1'), _stK.enemies[0].uid);
-    const _mBuilt = (_hm.duelTempo || 0) === 2;
-    _hm.rank = 1;
-    _ce237.executeSkill(_stK, _hm, _hm.skills.find((s) => s.id === 'mis_3'), _stK.enemies[0].uid);
-    const _mConsumed = (_hm.duelTempo || 0) === 0 && (_hm.mods || []).some((m) => m.sourceKey === 'mistral_duel:crit');
+    // 3) mistral_baguette (M4_R57): 0 duelTempo, genuine move mis_1 lights stepEdgeReady -> mis_2 consumes stepEdgeReady
+    const _stM = _mkState237(['kimi_moon', 'mistral_baguette', 'glm_fox', 'longcat_hunter'], 75);
+    const _hm = _stM.heroes[1]; _hm.rank = 2; _stM.heroes[0].rank = 1;
+    _ce237.executeSkill(_stM, _hm, _hm.skills.find((s) => s.id === 'mis_1'), _stM.enemies[0].uid);
+    const _mBuilt = _hm.duelTempo === undefined && Boolean(_hm.stepEdgeReady) && _hm.rank === 1 && _hm.riposte && _hm.riposte.dmgMod === 1.25;
+    _ce237.executeSkill(_stM, _hm, _hm.skills.find((s) => s.id === 'mis_2'), _stM.enemies[0].uid);
+    const _mConsumed = _hm.duelTempo === undefined && !_hm.stepEdgeReady;
 
-    // 4) longcat_hunter trophyStacks build & pierce consume with stress calm
-    const _hl = _stK.heroes[3]; _hl.rank = 2; _hl.stress = 30;
-    _ce237.executeSkill(_stK, _hl, _hl.skills.find((s) => s.id === 'lct_2'), _hl.uid);
-    const _lBuilt = (_hl.trophyStacks || 0) === 1;
-    _hl.trophyStacks = 2; _hl.rank = 2;
-    _ce237.executeSkill(_stK, _hl, _hl.skills.find((s) => s.id === 'lct_1'), _stK.enemies[0].uid);
-    const _lConsumed = (_hl.trophyStacks || 0) === 0 && _hl.stress <= 22;
+    // 4) longcat_hunter (M4_R56): 0 trophyStacks, lct_2 real stressHeal+prot+riposte+res_move+spd-3 & lct_1 bossTelegraph interrupt
+    const _stL = _mkState237(['kimi_moon', 'glm_fox', 'mistral_baguette', 'longcat_hunter'], 75);
+    const _hl = _stL.heroes[3]; _hl.rank = 2; _hl.stress = 30;
+    _ce237.executeSkill(_stL, _hl, _hl.skills.find((s) => s.id === 'lct_2'), _hl.uid);
+    const _lBuilt = _hl.trophyStacks === undefined && _hl.stress <= 6 && Boolean(_hl.riposte) && (_hl.mods || []).some((m) => m && m.stat === 'prot' && m.val === 20) && (_hl.mods || []).some((m) => m && m.stat === 'res_move' && m.val === 50);
+    _stL.enemies[0].tier = 'boss'; _stL.enemies[0].size = 2; _stL.enemies[0].dodge = -50; _stL.enemies[0].hp = 9999; _stL.enemies[0].maxHp = 9999; _stL.enemies[0].bossTelegraph = { tier: 1, id: 't1', zh: '蓄力' };
+    _ce237.executeSkill(_stL, _hl, _hl.skills.find((s) => s.id === 'lct_1'), _stL.enemies[0].uid);
+    const _lConsumed = _hl.trophyStacks === undefined && _stL.enemies[0].bossTelegraph === null && (_stL.enemies[0].vulnerable || 0) >= 2;
 
-    // 5) mimo_jester encoreStacks build & finale consume
-    const _stJ = _mkState237(['mimo_jester'], 75);
-    const _hj = _stJ.heroes[0]; _hj.rank = 2;
+    // 5) mimo_jester (M4_R57): 0 encoreStacks, mim_1 boss fallback dazedFlaw & mim_5 live flaw finale + jump to rank 4
+    const _stJ = _mkState237(['mimo_jester', 'kimi_moon', 'glm_fox', 'longcat_hunter'], 75);
+    const _hj = _stJ.heroes[0]; _hj.rank = 2; _stJ.enemies[0].tier = 'boss';
     _ce237.executeSkill(_stJ, _hj, _hj.skills.find((s) => s.id === 'mim_1'), _stJ.enemies[0].uid);
-    const _jBuilt = (_hj.encoreStacks || 0) === 1;
-    _hj.encoreStacks = 3; _hj.rank = 1;
+    const _jBuilt = _hj.encoreStacks === undefined && (_stJ.enemies[0].dazedFlaw || 0) >= 2;
+    _hj.rank = 1;
     _ce237.executeSkill(_stJ, _hj, _hj.skills.find((s) => s.id === 'mim_5'), _stJ.enemies[0].uid);
-    const _jConsumed = (_hj.encoreStacks || 0) === 0;
+    const _jConsumed = _hj.encoreStacks === undefined && _hj.rank === 4;
 
     // 6) ALL 15/15 heroes have valid zh & en signature badges
     const _all15Badges = (_hdb237.DD_HEROES || []).every((h) => {
@@ -4140,13 +4171,11 @@ try {
 
     // 7) rehydrateCombatState clamps corrupt B3 stacks
     const _corruptB3 = _ce237.serializeCombatState(_stK);
-    _corruptB3.heroes[0].bountyFocus = 99;
-    _corruptB3.heroes[1].moonveilTails = -5;
-    _corruptB3.heroes[2].duelTempo = 'NaN';
-    _corruptB3.heroes[3].trophyStacks = 12;
-    _corruptB3.heroes[0].encoreStacks = 99;
+    _corruptB3.enemies[1].anchored = 99;
+    _corruptB3.enemies[0].dazedFlaw = 99;
+    _corruptB3.heroes[1].mistDeflect = 9;
     const _rehB3 = _ce237.rehydrateCombatState(_corruptB3);
-    const _rehB3Ok = _rehB3 && _rehB3.heroes[0].bountyFocus === 3 && _rehB3.heroes[1].moonveilTails === 0 && _rehB3.heroes[2].duelTempo === 0 && _rehB3.heroes[3].trophyStacks === 3 && _rehB3.heroes[0].encoreStacks === 4;
+    const _rehB3Ok = _rehB3 && _rehB3.heroes[0].bountyFocus === undefined && _rehB3.heroes[1].moonveilTails === undefined && _rehB3.heroes[1].mistDeflect === 2 && _rehB3.heroes[2].duelTempo === undefined && _rehB3.heroes[3].trophyStacks === undefined && _rehB3.enemies[1].anchored === 4 && _rehB3.enemies[0].dazedFlaw === 4 && _rehB3.heroes[0].encoreStacks === undefined;
 
     // 8) RT-R29-DEBT-01: genuine Node VM end-to-end behavioral loop DDEvents.emit -> __ddLiveBusCache -> safeContext -> sanitizePayload (zero grep!)
     const _busVm = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array, JSON, Date, Set, Map, Promise, setTimeout: () => 0, clearTimeout: () => {}, location: { pathname: '/chibi-dungeon/' }, innerWidth: 1440, innerHeight: 900, devicePixelRatio: 1, navigator: { maxTouchPoints: 0 }, document: { readyState: 'loading', addEventListener: () => {}, getElementById: () => null } };
@@ -4267,10 +4296,12 @@ try {
     const _biomeRulesOk = _r27.every(r => _baseCss239.includes(`#stageViewport[data-biome="${r}"]`));
     const _motesOk = _baseCss239.includes('.dd-biome-mote') && _baseCss239.includes('@keyframes ddBiomeMoteFloat');
     const _inkSnapOk = _rigJs239.includes('18%{opacity:0.62;') && _rigJs239.includes('78%{opacity:0.58;');
-    if (_r27Ok === 6 && _affixIds.size === 6 && _biomeRulesOk && _motesOk && _inkSnapOk) {
-      out.ok.push(`m4_r51_card2_card3_regions2_7_boss_env_and_biome_vfx_ok(r27=${_r27Ok}/6,uniqAffix=${_affixIds.size},biomeCss=true,inkCap=0.62)`);
+    const _hostileTg = _r51Vm.DDCombat.getBossTelegraphsForRegion('constructor');
+    const _hostileTgOk = Array.isArray(_hostileTg) && _hostileTg.length >= 2 && _hostileTg[0].id === 'nf_t1';
+    if (_r27Ok === 6 && _affixIds.size === 6 && _biomeRulesOk && _motesOk && _inkSnapOk && _hostileTgOk) {
+      out.ok.push(`m4_r51_card2_card3_regions2_7_boss_env_and_biome_vfx_ok(r27=${_r27Ok}/6,uniqAffix=${_affixIds.size},biomeCss=true,inkCap=0.62,protoGuard=true)`);
     } else {
-      out.failures.push(`m4_r51_card2_card3_regions2_7_boss_env_and_biome_vfx_failed(${JSON.stringify({ _r27Ok, uniqAffix: _affixIds.size, _biomeRulesOk, _motesOk, _inkSnapOk })})`);
+      out.failures.push(`m4_r51_card2_card3_regions2_7_boss_env_and_biome_vfx_failed(${JSON.stringify({ _r27Ok, uniqAffix: _affixIds.size, _biomeRulesOk, _motesOk, _inkSnapOk, _hostileTgOk })})`);
     }
   }
 
@@ -4295,16 +4326,74 @@ try {
       if (_rOpt && _rOpt.matched === true && _rOpt.backlash === false && _rOpt.gold >= 95) _optOk++;
       if (_rWrong && _rWrong.matched === false && _rWrong.backlash === true && _rWrong.gold === 0 && _rWrong.stressDelta >= 8 && _rWrong.hpPct < 0) _wrongOk++;
     }
-    // Roundtrip curioMemory through DDSaveGuard with hostile __proto__ key
-    const _rawSave = { week: 4, gold: 400, roster: [], curioMemory: Object.assign(JSON.parse('{"__proto__":{"optimal":"evil"}}'), _mem) };
+    // RT-M4R51-01/02: Hostile prototype keys must NEVER pollute Object.prototype or shadow Object.prototype.toString
+    const _protoProbe = {};
+    _c240Vm.DDSystems.resolveCurioSupplyOutcome({ id: '__proto__' }, 'torch', _protoProbe);
+    _c240Vm.DDSystems.resolveCurioSupplyOutcome({ id: 'toString' }, 'torch', _protoProbe);
+    _c240Vm.DDSystems.resolveCurioSupplyOutcome({ id: 'runestone_altar' }, 'toString', {});
+    const _protoClean = (({}).optimal === undefined) && (({}).wrongTried === undefined) && (typeof _protoProbe.toString === 'function');
+    // Roundtrip curioMemory through DDSaveGuard with hostile __proto__ key & forbidden optimal/wrongTried values
+    const _rawSave = { week: 4, gold: 400, roster: [], curioMemory: Object.assign(JSON.parse('{"__proto__":{"optimal":"evil"}}'), _mem, { fairy_ring: { optimal: '__proto__', wrongTried: ['constructor', 'torch', 'torch'] } }) };
     const _migRes = _c240Vm.DDSaveGuard.migrateAndRepairSave(_rawSave);
     const _migrated = (_migRes && _migRes.state) ? _migRes.state : _migRes;
     const _memOut = (_migrated && _migrated.curioMemory) || {};
-    const _memSurvive = Object.keys(_memOut).length === 21 && !Object.prototype.hasOwnProperty.call(_memOut, '__proto__') && _memOut.runestone_altar && _memOut.runestone_altar.optimal === 'holy_water' && Array.isArray(_memOut.runestone_altar.wrongTried) && _memOut.runestone_altar.wrongTried.length >= 1;
+    const _optSanitized = Boolean(_memOut.fairy_ring && _memOut.fairy_ring.optimal === null && Array.isArray(_memOut.fairy_ring.wrongTried) && !_memOut.fairy_ring.wrongTried.includes('constructor') && _memOut.fairy_ring.wrongTried.length === 1);
+    const _memSurvive = Object.keys(_memOut).length === 21 && !Object.prototype.hasOwnProperty.call(_memOut, '__proto__') && _memOut.runestone_altar && _memOut.runestone_altar.optimal === 'holy_water' && Array.isArray(_memOut.runestone_altar.wrongTried) && _memOut.runestone_altar.wrongTried.length >= 1 && _protoClean && _optSanitized;
     if (_cIds.length === 21 && _optOk === 21 && _wrongOk === 21 && _memSurvive) {
-      out.ok.push(`m4_r51_card4_curio_21_backlash_reward_and_memory_ok(curios=${_cIds.length},opt=${_optOk}/21,wrong=${_wrongOk}/21,memRoundtrip=true)`);
+      out.ok.push(`m4_r51_card4_curio_21_backlash_reward_and_memory_ok(curios=${_cIds.length},opt=${_optOk}/21,wrong=${_wrongOk}/21,memRoundtrip=true,protoGuard=true)`);
     } else {
-      out.failures.push(`m4_r51_card4_curio_21_backlash_reward_and_memory_failed(${JSON.stringify({ total: _cIds.length, _optOk, _wrongOk, _memSurvive })})`);
+      out.failures.push(`m4_r51_card4_curio_21_backlash_reward_and_memory_failed(${JSON.stringify({ total: _cIds.length, _optOk, _wrongOk, _memSurvive, _protoClean, _optSanitized })})`);
+    }
+  }
+
+  // 241. M4_R52 Card-1: ZS-R51-01 Boss marked+elem reaction break priority + XSS DOM sanitizer + UTF-8 byte cap + single-source export
+  {
+    const _c241Vm = { window: {}, globalThis: {}, console, Math, Number, String, Object, Array, JSON, Date, Set, Map, TextEncoder };
+    _c241Vm.window = _c241Vm; _c241Vm.globalThis = _c241Vm;
+    let _ev241 = null;
+    _c241Vm.DDEvents = { emit: (ev, p) => { if (ev === 'combat:boss_telegraph_broken') _ev241 = p; }, on: () => {} };
+    for (const _mf of ['dd_regions.js', 'dd_reactions.js', 'dd_heroes_db.js', 'dd_monsters_db.js', 'dd_combat_engine.js', 'dd_feedback_reporter.js']) {
+      vm.runInNewContext(fs.readFileSync(path.join(root, 'chibi-dungeon/dd_rpg/' + _mf), 'utf8'), _c241Vm);
+    }
+    // (a) ZS-R51-01: Boss already marked>0 + primed with burn, hit by shock skill -> MUST resolve reaction break with rxWindowMatched=true
+    const _b241 = _c241Vm.DD_MONSTERS.find(m => m.region === 'celtic_mists' && m.tier === 'boss');
+    const _h241 = _c241Vm.DD_HEROES[0];
+    const _st241 = _c241Vm.DDCombat.createCombatState({
+      region: _c241Vm.DD_REGION_BY_ID.celtic_mists,
+      heroesCfg: [Object.assign({}, _h241, { level: 5 })],
+      enemyTemplates: [_b241],
+      torch: 75,
+      seed: 5201
+    });
+    const _eb = _st241.enemies[0];
+    const _eh = _st241.heroes[0];
+    _eb.maxHp = Math.max(_eb.maxHp, 300);
+    _eb.hp = Math.ceil(_eb.maxHp * 0.40);
+    _eb.phase = 2;
+    _eb.marked = 2;
+    _eb.dodge = 0; _eb.prot = 0; _eb.shield = 0; _eb.stealth = 0;
+    const _t2cm = _c241Vm.DDCombat.getBossTelegraphsForRegion('celtic_mists')[1];
+    _eb.bossTelegraph = { tier: 2, id: _t2cm.id, zh: _t2cm.zh, counterHint: _t2cm.counterHint, envAffix: _t2cm.envAffix, breakElems: _t2cm.breakElems, regionId: 'celtic_mists', turnsLeft: 1 };
+    _eb.elements = { burn: 3 };
+    _eb.elemOrder = ['burn'];
+    const _shockSk = Object.assign({}, _eh.skills[0], { launch: [1,2,3,4], targets: [1,2,3,4], acc: 200, accMod: 150, dmgMod: 0.25, elem: 'shock', effects: [{ type: 'elem', elem: 'shock', chance: 200 }] });
+    _c241Vm.DDCombat.executeSkill(_st241, _eh, _shockSk, _eb.uid);
+    const _zsOk = Boolean(_ev241 && _ev241.rxWindowMatched === true && _ev241.regionId === 'celtic_mists' && (_st241.stats.bossEnvBreaks || 0) >= 1);
+
+    // (b) Feedback UTF-8 byte cap <= 1800 bytes on 3-byte CJK payload
+    const _bigCjk = '中'.repeat(900);
+    const _fbOut = _c241Vm.DDFeedback.sanitizePayload({ kind: 'player_feedback', category: 'Bug/卡顿', message: _bigCjk, detail: '测'.repeat(400), recentErrors: ['错'.repeat(100), '误'.repeat(100)] });
+    const _fbBytes = Buffer.byteLength(JSON.stringify(_fbOut || {}), 'utf8');
+    const _fbOk = Boolean(_fbOut && _fbBytes <= 1800 && _fbOut.message.length >= 2);
+
+    // (c) Confirm modal strict allowlist sanitizer + single-source export check
+    const _idx241 = fs.readFileSync(path.join(root, 'chibi-dungeon/index.html'), 'utf8');
+    const _xssSanitizerWired = _idx241.includes('function sanitizeConfirmModalHtml(') && !_idx241.includes('\x01') && _idx241.includes('sanitizeConfirmModalHtml(bodyHtml)');
+    const _singleExportOk = _idx241.includes('const jsonStr = _expJson || JSON.stringify(G,');
+    if (_zsOk && _fbOk && _xssSanitizerWired && _singleExportOk) {
+      out.ok.push(`m4_r52_card1_boss_rx_priority_xss_export_utf8_ok(zsRx=true,fbUtf8=${_fbBytes}B,xssDom=true,singleExp=true)`);
+    } else {
+      out.failures.push(`m4_r52_card1_failed(${JSON.stringify({ _zsOk, _fbOk, _fbBytes, _xssSanitizerWired, _singleExportOk })})`);
     }
   }
 
@@ -4328,6 +4417,135 @@ console.log(JSON.stringify(out));
         data = json.loads(proc.stdout.strip())
         checks_ok.extend(data.get("ok", []))
         failures.extend(data.get("failures", []))
+
+
+    # 242) M4_R52 Card-3: 15-Hero DD_HERO_PATHS + real combat engine progMods wiring + hard-cap zero breakthrough
+    try:
+        m4_c3_js = r'''
+const fs = require('fs');
+const vm = require('vm');
+const ctx = { console, Math, Date, JSON, Object, Array, String, Number, Boolean, RegExp, Error, setTimeout: () => 0, clearTimeout: () => {} };
+ctx.window = ctx; ctx.globalThis = ctx; ctx.self = ctx;
+for (const rel of [
+  'chibi-dungeon/dd_rpg/dd_heroes_db.js',
+  'chibi-dungeon/dd_rpg/dd_dd_systems.js',
+  'chibi-dungeon/dd_rpg/dd_reactions.js',
+  'chibi-dungeon/dd_rpg/dd_equipment_db.js',
+  'chibi-dungeon/dd_rpg/dd_combat_engine.js',
+]) {
+  vm.runInNewContext(fs.readFileSync(rel, 'utf8'), ctx);
+}
+const heroes = ctx.DD_HEROES || [];
+const sys = ctx.DDSystems;
+const eng = ctx.DDCombat;
+let covered = 0, totalPaths = 0, sigHookMaxOk = true, crossHeroIsoOk = true;
+let capOk = true, nanFree = true, diffCount = 0;
+for (const h of heroes) {
+  const paths = sys.getHeroPathsForHero(h.id);
+  const spec = (sys.DD_HERO_SPECIALIZED_PATHS || {})[h.id] || [];
+  if (spec.length >= 2 && paths.length >= 3) covered++;
+  totalPaths += spec.length;
+  const foreignPath = h.id === 'ds_whale' ? 'gpt_radiant_lance' : 'ds_abyss_tide';
+  if (sys.resolveHeroPath(h.id, foreignPath).id !== 'wanderer') crossHeroIsoOk = false;
+  const stBase = eng.createCombatState({
+    heroesCfg: [Object.assign({}, h, { uid: h.id + '_w', heroPath: 'wanderer', rank: 1, level: 4, equipment: {}, enhanceMap: {} })],
+    enemyTemplates: [{ id: 'slime', zh_name: '史莱姆', stats: { hp: 60, spd: 5, dodge: 5, prot: 10 }, rank: 1, skills: [{ id: 'atk', zh: '撞击', minDmg: 4, maxDmg: 6, acc: 80, ranks: [1,2,3,4], targets: [1,2,3,4] }] }],
+  });
+  const uBase = stBase.heroes[0];
+  for (const sp of spec) {
+    if (!sp.sigHook || Array.isArray(sp.sigHook) || !sp.sigHook.type) sigHookMaxOk = false;
+    const stP = eng.createCombatState({
+      heroesCfg: [Object.assign({}, h, {
+        uid: h.id + '_' + sp.id, heroPath: sp.id, rank: 1, level: 6,
+        posQuirks: ['q_hard_skinned', 'q_tough'],
+        equipment: { armor: { id: 'cap_test', stats: { prot: 90, armorPierce: 0.9 } } },
+        enhanceMap: {},
+      })],
+      enemyTemplates: [{ id: 'slime', zh_name: '史莱姆', stats: { hp: 60, spd: 5, dodge: 5, prot: 10 }, rank: 1, skills: [{ id: 'atk', zh: '撞击', minDmg: 4, maxDmg: 6, acc: 80, ranks: [1,2,3,4], targets: [1,2,3,4] }] }],
+    });
+    const uP = stP.heroes[0];
+    if (uP.heroPath !== sp.id) capOk = false;
+    if (uP.prot > 60) capOk = false;
+    if (typeof uP.eqBonus.armorPierce === 'number' && uP.eqBonus.armorPierce > 0.65) capOk = false;
+    if (uP.deathblowResist > 85) capOk = false;
+    const nums = [uP.maxHp, uP.hp, uP.prot, uP.dodge, uP.spd, uP.dmgPct, uP.critMod, uP.reactDmgPct, uP.healPctBonus, uP.accMod, uP.stressResist];
+    if (nums.some(v => typeof v !== 'number' || !Number.isFinite(v))) nanFree = false;
+    if (
+      uP.maxHp !== uBase.maxHp || uP.dmgPct !== uBase.dmgPct || uP.prot !== uBase.prot ||
+      uP.spd !== uBase.spd || uP.dodge !== uBase.dodge || uP.critMod !== uBase.critMod ||
+      uP.reactDmgPct !== uBase.reactDmgPct || uP.healPctBonus !== uBase.healPctBonus ||
+      uP.goldBonusPct !== uBase.goldBonusPct
+    ) diffCount++;
+  }
+}
+console.log(JSON.stringify({ heroes: heroes.length, covered, totalPaths, sigHookMaxOk, crossHeroIsoOk, capOk, nanFree, diffCount }));
+'''
+        p242 = subprocess.run(["node", "-e", m4_c3_js], cwd=str(REPO_ROOT), capture_output=True, text=True, timeout=15)
+        if p242.returncode != 0:
+            failures.append(f"m4_r52_card3_node_err:{(p242.stderr or p242.stdout)[:240]}")
+        else:
+            d242 = json.loads(p242.stdout.strip().splitlines()[-1])
+            ok242 = (
+                d242.get("heroes") == 15
+                and d242.get("covered") == 15
+                and d242.get("totalPaths") == 30
+                and d242.get("sigHookMaxOk") is True
+                and d242.get("crossHeroIsoOk") is True
+                and d242.get("capOk") is True
+                and d242.get("nanFree") is True
+                and d242.get("diffCount") == 30
+            )
+            if ok242:
+                checks_ok.append(f"m4_r52_card3_hero_paths_15_engine_and_caps_ok(heroes={d242['covered']}/15,paths={d242['totalPaths']},caps=ok,nan=0)")
+            else:
+                failures.append(f"m4_r52_card3_failed:{d242}")
+    except Exception as exc:
+        failures.append(f"m4_r52_card3_exc:{exc}")
+
+
+
+    # 243) M4_R52 Card-4: Camp Hero Paths UI + DDSaveGuard heroPaths persistence & prototype-pollution isolation
+    try:
+        m4_c4_js = r'''
+const fs = require('fs');
+const vm = require('vm');
+const ctx = { console, Math, Date, JSON, Object, Array, String, Number, Boolean, RegExp, Error, setTimeout: () => 0, clearTimeout: () => {} };
+ctx.window = ctx; ctx.globalThis = ctx; ctx.self = ctx;
+for (const rel of [
+  'chibi-dungeon/dd_rpg/dd_heroes_db.js',
+  'chibi-dungeon/dd_rpg/dd_dd_systems.js',
+  'chibi-dungeon/dd_rpg/dd_save_guard.js',
+]) {
+  vm.runInNewContext(fs.readFileSync(rel, 'utf8'), ctx);
+}
+const htmlSrc = fs.readFileSync('chibi-dungeon/index.html', 'utf8');
+const uiOk = htmlSrc.includes('id="campHeroPathsSection"') && htmlSrc.includes('renderCampHeroPathsSection') && htmlSrc.includes('DDSystems.getHeroPathsForHero');
+const rawPolluted = JSON.parse('{"saveVersion":2,"gold":500,"roster":[{"uid":"h1","id":"ds_whale","heroPath":"ds_abyss_tide"},{"uid":"h2","id":"gpt_dragon","heroPath":"__proto__"}],"heroPaths":{"__proto__":"evil","constructor":"bad","prototype":"bad","toString":"bad","ds_whale":"ds_abyss_tide","gpt_dragon":"ds_abyss_tide"}}');
+const res = ctx.DDSaveGuard.migrateAndRepairSave(rawPolluted);
+const st = res.state;
+const hp = st.heroPaths || {};
+const own = Object.prototype.hasOwnProperty;
+const protoClean = !own.call(hp, '__proto__') && !own.call(hp, 'constructor') && !own.call(hp, 'prototype') && !own.call(hp, 'toString');
+const validKept = hp.ds_whale === 'ds_abyss_tide';
+const crossHeroRejected = hp.gpt_dragon === 'wanderer';
+const unitPathOk = st.roster[0].heroPath === 'ds_abyss_tide' && st.roster[1].heroPath === 'wanderer';
+// Round-trip via exportSaveJson -> importSaveJson
+const expJson = ctx.DDSaveGuard.exportSaveSnapshot(st);
+const impRes = ctx.DDSaveGuard.importSaveSnapshot(expJson);
+const roundTripOk = !!(impRes && impRes.ok && impRes.state && impRes.state.heroPaths && impRes.state.heroPaths.ds_whale === 'ds_abyss_tide' && impRes.state.roster[0].heroPath === 'ds_abyss_tide');
+console.log(JSON.stringify({ uiOk, protoClean, validKept, crossHeroRejected, unitPathOk, roundTripOk }));
+'''
+        p243 = subprocess.run(["node", "-e", m4_c4_js], cwd=str(REPO_ROOT), capture_output=True, text=True, timeout=15)
+        if p243.returncode != 0:
+            failures.append(f"m4_r52_card4_node_err:{(p243.stderr or p243.stdout)[:240]}")
+        else:
+            d243 = json.loads(p243.stdout.strip().splitlines()[-1])
+            if all(d243.get(k) is True for k in ("uiOk", "protoClean", "validKept", "crossHeroRejected", "unitPathOk", "roundTripOk")):
+                checks_ok.append("m4_r52_card4_hero_paths_ui_save_proto_ok(ui=true,protoClean=true,roundTrip=true)")
+            else:
+                failures.append(f"m4_r52_card4_failed:{d243}")
+    except Exception as exc:
+        failures.append(f"m4_r52_card4_exc:{exc}")
 
     return {"passed": len(failures) == 0, "checks_ok": checks_ok, "failures": failures}
 

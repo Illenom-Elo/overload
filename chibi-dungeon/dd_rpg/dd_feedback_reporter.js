@@ -141,11 +141,35 @@
       out.context = ctxOut;
     }
     if (!out.message || out.message.length < 2) return null;
-    const serialized = JSON.stringify(out);
-    if (serialized.length > MAX_PAYLOAD_BYTES) {
-      out.message = out.message.slice(0, 300);
-      if (out.detail) out.detail = out.detail.slice(0, 180);
-      if (out.recentErrors) out.recentErrors = out.recentErrors.slice(-2);
+    const utf8Bytes = (s) => {
+      if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(s).length;
+      try { return unescape(encodeURIComponent(s)).length; } catch (_) { return String(s).length * 3; }
+    };
+    const trimToUtf8Bytes = (s, maxB) => {
+      let str = String(s || '');
+      if (utf8Bytes(str) <= maxB) return str;
+      let lo = 0, hi = str.length;
+      while (lo < hi) {
+        const mid = (lo + hi + 1) >> 1;
+        if (utf8Bytes(str.slice(0, mid)) <= maxB) lo = mid; else hi = mid - 1;
+      }
+      return str.slice(0, lo);
+    };
+    if (utf8Bytes(JSON.stringify(out)) > MAX_PAYLOAD_BYTES) {
+      if (out.recentErrors && out.recentErrors.length > 2) out.recentErrors = out.recentErrors.slice(-2);
+      if (out.detail) out.detail = trimToUtf8Bytes(out.detail, 240);
+      if (out.message) out.message = trimToUtf8Bytes(out.message, 360);
+    }
+    if (utf8Bytes(JSON.stringify(out)) > MAX_PAYLOAD_BYTES && out.recentErrors) {
+      out.recentErrors = [];
+    }
+    if (utf8Bytes(JSON.stringify(out)) > MAX_PAYLOAD_BYTES && out.detail) {
+      out.detail = '';
+    }
+    if (utf8Bytes(JSON.stringify(out)) > MAX_PAYLOAD_BYTES && out.message) {
+      const overhead = utf8Bytes(JSON.stringify(Object.assign({}, out, { message: '' })));
+      const budget = Math.max(12, MAX_PAYLOAD_BYTES - overhead - 8);
+      out.message = trimToUtf8Bytes(out.message, budget);
     }
     return out;
   }

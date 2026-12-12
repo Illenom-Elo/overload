@@ -310,14 +310,19 @@ def run_first_3min_e2e(browser, url):
                 hazard.first.click(timeout=5000)
                 page.wait_for_timeout(650)
                 continue
-            interact_btn = page.locator("#btnInteractTile")
-            if interact_btn.count() > 0 and interact_btn.first.is_visible() and interact_btn.first.is_enabled():
-                interact_btn.first.click(timeout=5000)
+            prop_btn = page.locator("#enemyFormation .prop-actions button:has-text('清理'), #enemyFormation .prop-actions button:has-text('铲'), #enemyFormation .prop-actions button:has-text('徒手'), #enemyFormation .prop-actions button:has-text('拆'), #enemyFormation .prop-actions button:has-text('开'), #enemyFormation .prop-actions button:has-text('查'), #enemyFormation .prop-actions button:has-text('触')")
+            if prop_btn.count() > 0 and prop_btn.first.is_visible() and prop_btn.first.is_enabled():
+                prop_btn.first.click(timeout=5000)
                 page.wait_for_timeout(650)
                 continue
             walk_btn = page.locator("#btnWalkFwd")
             if walk_btn.count() > 0 and walk_btn.first.is_visible() and walk_btn.first.is_enabled():
                 walk_btn.first.click(timeout=5000)
+                page.wait_for_timeout(650)
+                continue
+            interact_btn = page.locator("#btnInteractTile")
+            if interact_btn.count() > 0 and interact_btn.first.is_visible() and interact_btn.first.is_enabled():
+                interact_btn.first.click(timeout=5000)
                 page.wait_for_timeout(650)
                 continue
             curio_skip = page.locator("#btnCurioSkip")
@@ -1517,6 +1522,14 @@ def run_s1_mobile_rect_audit(browser, url: str) -> dict:
 
 
 
+def _check_sig_badge_gap_ok(combat_metrics: dict) -> bool:
+    """M4_R52 XB-M4R51-P0-01: Hard gate — adjacent .u-sig-badge gap must be >= 0px (negative gap = overlap)."""
+    gap = combat_metrics.get("minBadgeGapPx")
+    if gap is not None and float(gap) < 0.0:
+        return False
+    return True
+
+
 def run_w_m1_card3_mobile_ux_geometry(browser, url: str) -> dict:
     """Real Chromium runtime geometry gate for M1 Card-3 (P1-1..P1-6) across 375x812, 390x844, 844x390."""
     failures = []
@@ -1584,10 +1597,25 @@ def run_w_m1_card3_mobile_ux_geometry(browser, url: str) -> dict:
                         gaps.push(Math.round((unp.getBoundingClientRect().left - prev.getBoundingClientRect().right) * 10) / 10);
                     }
                 });
+                const navSlots = Array.from(document.querySelectorAll('.estate-nav .nav-primary-slot')).filter(el => el.offsetParent !== null);
+                const navRects = navSlots.map(el => el.getBoundingClientRect());
+                const enOverflow = en ? Math.max(0, en.scrollWidth - en.clientWidth) : 999;
+                const backEl = document.getElementById('linkBackOverload');
+                const backInHeader = !!(backEl && backEl.closest('.hamlet-header'));
+                let xssSanitizedOk = false;
+                if (typeof window.__DD_SANITIZE_CONFIRM_HTML__ === 'function') {
+                    const out = String(window.__DD_SANITIZE_CONFIRM_HTML__('<img src=x onerror=alert(1)><script>evil()</script><b>Safe</b><br><i>Hi</i>'));
+                    xssSanitizedOk = out.includes('<b>Safe</b>') && !/onerror|<img|<script/i.test(out);
+                }
                 return {
                     vw, vh, docOverflow,
                     hhClipY, hhChildClipped, fbClipY, fbChildClipped,
                     p1_1_totalH: Math.round((hhH + enH) * 10) / 10,
+                    nav5Count: navSlots.length,
+                    nav5Overflow: Math.round(enOverflow * 10) / 10,
+                    nav5MinH: navRects.length ? Math.round(Math.min(...navRects.map(r => r.height)) * 10) / 10 : 0,
+                    backInHeader,
+                    xssSanitizedOk,
                     p1_2_scTop: scR ? Math.round(scR.top * 10) / 10 : -1,
                     p1_2_scBottom: scR ? Math.round(scR.bottom * 10) / 10 : -1,
                     p1_3_count: dockBtns.length,
@@ -1614,6 +1642,10 @@ def run_w_m1_card3_mobile_ux_geometry(browser, url: str) -> dict:
                 failures.append(f"{tag}:p1_3_dock=({town['p1_3_minW']}x{town['p1_3_minH']},gap={town['p1_3_minGap']})")
             if town["p1_4_qlH"] < 44:
                 failures.append(f"{tag}:p1_4_quick_launch_h={town['p1_4_qlH']}<44")
+            if town["nav5Count"] != 5 or town["nav5Overflow"] > 1 or town["nav5MinH"] < 44 or (not town["backInHeader"]):
+                failures.append(f"{tag}:m4_r52_nav5=(cnt={town['nav5Count']},ov={town['nav5Overflow']},minH={town['nav5MinH']},backHdr={town['backInHeader']})")
+            if not town["xssSanitizedOk"]:
+                failures.append(f"{tag}:m4_r52_dom_xss_sanitizer_failed")
 
             # P1-5: Real equipment paperdoll 5 rows x 2 cols (0 orphans) + .pd-slot-label <= 22px
             page.evaluate("() => { const b = document.querySelector('#btnBsOpenEquip'); if (b) b.click(); else if (typeof window.openEquipScreen === 'function') window.openEquipScreen(); }")
@@ -1714,8 +1746,8 @@ def run_w_m1_card3_mobile_ux_geometry(browser, url: str) -> dict:
                 };
             }""")
             req_badges = max(1, min(4, int(combat.get("aliveHeroCount") or 4)))
-            if (not entered) or (not combat["found"]) or combat.get("overlayOverlap") or combat.get("sigBadgeClipped") or int(combat.get("sigBadgeCount") or 0) < req_badges:
-                failures.append(f"{tag}:combat_overlay_or_badge_clip={combat}(entered={entered},req_badges={req_badges})")
+            if (not entered) or (not combat["found"]) or combat.get("overlayOverlap") or combat.get("sigBadgeClipped") or int(combat.get("sigBadgeCount") or 0) < req_badges or (not _check_sig_badge_gap_ok(combat)):
+                failures.append(f"{tag}:combat_overlay_or_badge_clip_or_gap={combat}(entered={entered},req_badges={req_badges})")
             if tag == "landscape_844x390":
                 if combat["display"] != "grid" or combat["btnCount"] < 9 or combat["minBtnH"] < 42:
                     failures.append(f"{tag}:p1_6_combat_skillrow={combat}(entered={entered})")
@@ -1728,8 +1760,46 @@ def run_w_m1_card3_mobile_ux_geometry(browser, url: str) -> dict:
         d_page = d_ctx.new_page()
         d_page.goto(url, wait_until="networkidle", timeout=30000)
         d_page.wait_for_timeout(900)
+        d_town_nav = d_page.evaluate("""() => {
+            const slots = Array.from(document.querySelectorAll('.estate-nav .nav-primary-slot')).filter(el => el.offsetParent !== null);
+            const tops = new Set(slots.map(el => Math.round(el.offsetTop)));
+            const backEl = document.getElementById('linkBackOverload');
+            const backInHeader = !!(backEl && backEl.closest('.hamlet-header'));
+            const prepBtn = document.getElementById('tabPrepHub');
+            if (prepBtn) prepBtn.click();
+            const subnav = document.getElementById('hamletPrepSubnav');
+            const prepVisible = !!(subnav && !subnav.classList.contains('hidden'));
+            const prepTabsOk = ['tabGuild', 'tabTavern', 'tabSanitarium'].every(id => {
+                const el = document.getElementById(id);
+                return !!(el && el.offsetParent !== null);
+            });
+            const codexBtn = document.getElementById('tabCodex');
+            if (codexBtn) codexBtn.click();
+            const gm = document.getElementById('glossaryModal');
+            const codexOpened = !!(gm && !gm.classList.contains('hidden'));
+            if (gm) gm.classList.add('hidden');
+            const scBtn = document.getElementById('tabStagecoach');
+            if (scBtn) scBtn.click();
+            const prepHiddenAfter = !!(subnav && subnav.classList.contains('hidden'));
+            const pathCards = Array.from(document.querySelectorAll('#campHeroPathsSection .camp-path-card'));
+            let pathSwitchOk = false;
+            if (pathCards.length >= 3) {
+                const targetCard = pathCards[1];
+                const pid = targetCard.getAttribute('data-camp-path-id');
+                targetCard.click();
+                const activeCard = document.querySelector('#campHeroPathsSection .camp-path-card.active');
+                pathSwitchOk = !!(activeCard && activeCard.getAttribute('data-camp-path-id') === pid);
+            }
+            return { slotCount: slots.length, rowCount: tops.size, backInHeader, prepVisible, prepTabsOk, codexOpened, prepHiddenAfter, pathCardCount: pathCards.length, pathSwitchOk };
+        }""")
+        if d_town_nav["slotCount"] != 5 or d_town_nav["rowCount"] != 1 or (not d_town_nav["backInHeader"]) or (not d_town_nav["prepVisible"]) or (not d_town_nav["prepTabsOk"]) or (not d_town_nav["codexOpened"]) or (not d_town_nav["prepHiddenAfter"]) or d_town_nav["pathCardCount"] < 3 or (not d_town_nav["pathSwitchOk"]):
+            failures.append(f"desktop_1440x900:m4_r52_nav5={d_town_nav}")
         d_entered = _enter_real_mobile_combat(d_page, want_boss=False)
         d_page.wait_for_timeout(500)
+        try:
+            d_page.wait_for_function("() => !document.querySelector('.dd-unit.anim-clash, .dd-unit.anim-lunge')", timeout=600)
+        except Exception:
+            pass
         d_combat = d_page.evaluate("""() => {
             const sels = ['#narrationBanner', '#ddResonancePill', '#ddCoachCard', '#ddOverheatPill'];
             const rects = [];
@@ -1777,8 +1847,11 @@ def run_w_m1_card3_mobile_ux_geometry(browser, url: str) -> dict:
             return { overlayOverlap: ovOverlap, aliveHeroCount, sigBadgeCount: badges.length, minBadgeH: badges.length ? minBadgeH : 0, minBadgeGapPx: badgeRects.length >= 2 ? minBadgeGapPx : null, maxBadgeOverflowPx, sigBadgeClipped };
         }""")
         d_req_badges = max(1, min(4, int(d_combat.get("aliveHeroCount") or 4)))
-        if (not d_entered) or d_combat.get("overlayOverlap") or d_combat.get("sigBadgeClipped") or int(d_combat.get("sigBadgeCount") or 0) < d_req_badges:
-            failures.append(f"desktop_1440x900:combat_overlay_or_badge_clip={d_combat}(entered={d_entered},req_badges={d_req_badges})")
+        if (not d_entered) or d_combat.get("overlayOverlap") or d_combat.get("sigBadgeClipped") or int(d_combat.get("sigBadgeCount") or 0) < d_req_badges or (not _check_sig_badge_gap_ok(d_combat)):
+            failures.append(f"desktop_1440x900:combat_overlay_or_badge_clip_or_gap={d_combat}(entered={d_entered},req_badges={d_req_badges})")
+        # Negative sample self-test: minBadgeGapPx < 0 MUST fail hard
+        if _check_sig_badge_gap_ok({"minBadgeGapPx": -1.5}) or (not _check_sig_badge_gap_ok({"minBadgeGapPx": 0.0})):
+            failures.append("sig_badge_gap_negative_selftest_failed")
         vp_reports["desktop_1440x900"] = {"combat": d_combat}
     finally:
         d_ctx.close()

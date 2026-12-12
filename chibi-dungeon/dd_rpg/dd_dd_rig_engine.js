@@ -201,6 +201,34 @@
     mimo_jester:      { archetype: 'agile_striker',   bespoke: 'harlequin_dirk_finale',weaponStyle: 'jester_dirk',     keyPoses: { attack: RIG_ASSETS.pose_mimo_jester_clash,      cast: RIG_ASSETS.pose_mimo_jester_clash,      hurt: RIG_ASSETS.pose_striker_hurt_evade } }
   });
 
+  // M4_R55: 6 Base Motion Skeletons + 15 Strictly Unique Hero Nuance 5-Tuples
+  var HERO_MOTION_PROFILES = Object.freeze({
+    heavy_cleave:    { id: 'heavy_cleave',    keyframe: 'ddMotionHeavyCleave',    zh: '重斩蓄力弧线', en: 'Heavy Cleave Arc' },
+    agile_dash:      { id: 'agile_dash',      keyframe: 'ddMotionAgileDash',      zh: '疾步闪切突刺', en: 'Agile Dash Thrust' },
+    occult_levitate: { id: 'occult_levitate', keyframe: 'ddMotionOccultLevitate', zh: '秘术浮空吟唱', en: 'Occult Levitate Cast' },
+    twin_blink:      { id: 'twin_blink',      keyframe: 'ddMotionTwinBlink',      zh: '双相瞬步折跃', en: 'Twin-Phase Blink' },
+    tactical_snipe:  { id: 'tactical_snipe',  keyframe: 'ddMotionTacticalSnipe',  zh: '稳姿瞄准后坐', en: 'Tactical Snipe Recoil' },
+    harmonic_sway:   { id: 'harmonic_sway',   keyframe: 'ddMotionHarmonicSway',   zh: '韵律摇曳变奏', en: 'Harmonic Sway Cadence' }
+  });
+
+  var HERO_MOTION_NUANCES = Object.freeze({
+    gpt_dragon:       { profile: 'heavy_cleave',    dur: 540, arcPx: 14, tiltDeg: 7.5,  scale: 1.25, txMul: 1.08 },
+    longcat_hunter:   { profile: 'heavy_cleave',    dur: 510, arcPx: 18, tiltDeg: 9.0,  scale: 1.23, txMul: 1.12 },
+    wenxin_antique:   { profile: 'heavy_cleave',    dur: 560, arcPx: 10, tiltDeg: 5.5,  scale: 1.20, txMul: 0.96 },
+    mistral_baguette: { profile: 'agile_dash',      dur: 430, arcPx: 6,  tiltDeg: 10.5, scale: 1.21, txMul: 1.18 },
+    grok_vamp:        { profile: 'agile_dash',      dur: 455, arcPx: 12, tiltDeg: 8.5,  scale: 1.24, txMul: 1.14 },
+    glm_fox:          { profile: 'agile_dash',      dur: 470, arcPx: 15, tiltDeg: -6.5, scale: 1.19, txMul: 1.04 },
+    claude_flame:     { profile: 'occult_levitate', dur: 530, arcPx: 16, tiltDeg: -4.0, scale: 1.18, txMul: 0.88 },
+    qwen_summon:      { profile: 'occult_levitate', dur: 500, arcPx: 13, tiltDeg: -5.5, scale: 1.17, txMul: 0.92 },
+    sd_seed:          { profile: 'occult_levitate', dur: 485, arcPx: 11, tiltDeg: 4.5,  scale: 1.16, txMul: 0.94 },
+    llama_alpaca:     { profile: 'occult_levitate', dur: 550, arcPx: 9,  tiltDeg: -7.0, scale: 1.15, txMul: 0.86 },
+    gemini_cat:       { profile: 'twin_blink',      dur: 410, arcPx: 17, tiltDeg: 11.5, scale: 1.22, txMul: 1.20 },
+    mimo_jester:      { profile: 'twin_blink',      dur: 445, arcPx: 20, tiltDeg: -9.5, scale: 1.23, txMul: 1.15 },
+    kimi_moon:        { profile: 'tactical_snipe',  dur: 460, arcPx: 5,  tiltDeg: -3.5, scale: 1.18, txMul: 0.82 },
+    ds_whale:         { profile: 'harmonic_sway',   dur: 575, arcPx: 12, tiltDeg: 6.0,  scale: 1.26, txMul: 0.98 },
+    minimax_conch:    { profile: 'harmonic_sway',   dur: 495, arcPx: 14, tiltDeg: -5.0, scale: 1.17, txMul: 0.90 }
+  });
+
   var MONSTER_ARCHETYPES = Object.freeze({
     humanoid_foe: {
       id: 'humanoid_foe',
@@ -266,6 +294,8 @@
     var id = typeof heroOrId === 'string' ? heroOrId : (heroOrId && (heroOrId.id || heroOrId.templateId || heroOrId.heroId));
     var entry = _own(HERO_RIG_MAP, id) || { archetype: 'melee_knight', bespoke: null, weaponStyle: 'blade', keyPoses: HERO_ARCHETYPES.melee_knight.defaultPoses };
     var arch = _own(HERO_ARCHETYPES, entry.archetype) || HERO_ARCHETYPES.melee_knight;
+    var nuance = _own(HERO_MOTION_NUANCES, id) || HERO_MOTION_NUANCES.gpt_dragon;
+    var motionSpec = _own(HERO_MOTION_PROFILES, nuance.profile) || HERO_MOTION_PROFILES.heavy_cleave;
     return {
       heroId: id || 'unknown',
       archetypeId: arch.id,
@@ -275,7 +305,10 @@
       weaponStyle: entry.weaponStyle,
       clashZoom: arch.clashZoom,
       holdMs: arch.holdMs,
-      keyPoses: entry.keyPoses || arch.defaultPoses || {}
+      keyPoses: entry.keyPoses || arch.defaultPoses || {},
+      motionProfile: motionSpec.id,
+      motionSpec: motionSpec,
+      motionNuance: nuance
     };
   }
 
@@ -676,6 +709,14 @@
       var rig = resolveHeroRig(hid);
       unitEl.setAttribute('data-dd-rig', rig.archetypeId);
       if (rig.bespoke) unitEl.setAttribute('data-dd-bespoke', rig.bespoke);
+      if (rig.motionProfile) unitEl.setAttribute('data-dd-motion', rig.motionProfile);
+      if (rig.motionNuance && unitEl.style && unitEl.style.setProperty) {
+        unitEl.style.setProperty('--dd-m-dur', rig.motionNuance.dur + 'ms');
+        unitEl.style.setProperty('--dd-m-arc', rig.motionNuance.arcPx + 'px');
+        unitEl.style.setProperty('--dd-m-tilt', rig.motionNuance.tiltDeg + 'deg');
+        unitEl.style.setProperty('--dd-m-scale', String(rig.motionNuance.scale));
+        unitEl.style.setProperty('--dd-m-txmul', String(rig.motionNuance.txMul));
+      }
       return rig;
     } else {
       var mid = unitEl.getAttribute('data-monster-id') || unitEl.getAttribute('data-id') || '';
@@ -1092,6 +1133,8 @@
     syncWalkOverlays: syncWalkOverlays,
     HERO_ARCHETYPES: HERO_ARCHETYPES,
     HERO_RIG_MAP: HERO_RIG_MAP,
+    HERO_MOTION_PROFILES: HERO_MOTION_PROFILES,
+    HERO_MOTION_NUANCES: HERO_MOTION_NUANCES,
     MONSTER_ARCHETYPES: MONSTER_ARCHETYPES,
     REGION_BOSS_PROFILES: REGION_BOSS_PROFILES,
     resolveHeroRig: resolveHeroRig,

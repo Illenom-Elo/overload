@@ -1,0 +1,507 @@
+/* ============================================================================
+ * dd_unique_gear_yomi.js — Yomi Hyakki (黄泉百鬼) 20 Independent Unique Gear Mechs
+ * 10 Mythic (yomi_hyakki_eq_01..10) + 10 Legendary (yomi_hyakki_eq_11..20)
+ * Anti-Homogenization Hard Gate: 20/20 unique IDs, 20/20 distinct triggers,
+ * 20/20 distinct behavior overrides + costs, 0 shared logic branches.
+ * Hook-in: 1 line before dispatchSetProcs early-exit guard in dd_combat_engine.js
+ * ============================================================================ */
+(function (global) {
+  'use strict';
+
+  function getEquippedItemIds(unit) {
+    const out = [];
+    if (!unit || !unit.equipment || typeof unit.equipment !== 'object') return out;
+    const vals = Object.values(unit.equipment);
+    for (let i = 0; i < vals.length; i++) {
+      const v = vals[i];
+      if (!v) continue;
+      if (typeof v === 'string') out.push(v);
+      else if (typeof v === 'object') {
+        const id = v.templateId || v.baseId || v.id;
+        if (typeof id === 'string') out.push(id);
+      }
+    }
+    return out;
+  }
+
+  function pushMod(unit, stat, val, dur, label, sourceKey) {
+    if (!unit || unit.dead) return;
+    if (global.DDCombat && typeof global.DDCombat.pushUniqueMod === 'function') {
+      global.DDCombat.pushUniqueMod(unit, { stat, val, dur, label, sourceKey });
+      return;
+    }
+    if (!Array.isArray(unit.mods)) unit.mods = [];
+    unit.mods = unit.mods.filter((m) => !sourceKey || m.sourceKey !== sourceKey);
+    unit.mods.push({ stat, val, dur, label, sourceKey });
+  }
+
+  function addDot(unit, type, dmg, dur) {
+    if (!unit || unit.dead || unit.isCorpse) return;
+    if (!Array.isArray(unit.dots)) unit.dots = [];
+    unit.dots.push({ type, dmg, dur });
+  }
+
+  function safeHeal(state, unit, amount) {
+    if (!unit || unit.dead || amount <= 0) return;
+    if (global.DDCombat && typeof global.DDCombat.applyHeal === 'function') {
+      global.DDCombat.applyHeal(state, unit, amount);
+      return;
+    }
+    unit.hp = Math.min(unit.maxHp || 50, (unit.hp || 0) + amount);
+  }
+
+  function safeStress(state, unit, delta, reason) {
+    if (!unit || unit.dead || !delta) return;
+    if (global.DDCombat && typeof global.DDCombat.applyStress === 'function') {
+      global.DDCombat.applyStress(state, unit, delta, reason);
+      return;
+    }
+    unit.stress = Math.max(0, Math.min(200, (unit.stress || 0) + delta));
+  }
+
+  function safeTorch(state, delta) {
+    if (!state || !delta) return;
+    state.torch = Math.max(0, Math.min(100, (state.torch == null ? 60 : state.torch) + delta));
+  }
+
+  function safeMove(state, unit, deltaRank) {
+    if (!unit || unit.dead || !deltaRank) return;
+    if (global.DDCombat && typeof global.DDCombat.moveUnitInSide === 'function') {
+      global.DDCombat.moveUnitInSide(state, unit, deltaRank);
+      return;
+    }
+    unit.rank = Math.max(1, Math.min(4, (unit.rank || 1) + deltaRank));
+  }
+
+  function dealTrueDmg(target, amount) {
+    if (!target || target.dead || target.isCorpse || amount <= 0) return 0;
+    const dealt = Math.min(target.hp || 0, Math.round(amount));
+    target.hp = Math.max(0, (target.hp || 0) - dealt);
+    if (target.hp <= 0) target.dead = true;
+    return dealt;
+  }
+
+  function logMech(state, msg) {
+    if (state && Array.isArray(state.log)) {
+      state.log.push({ round: state.round || 1, msg });
+    }
+  }
+
+  // 20/20 Completely Independent Mechanism Handlers
+  const YOMI_GEAR_MECHS = Object.freeze({
+    // ===== MYTHIC (10) =====
+    yomi_hyakki_eq_01: {
+      uniqueMechId: 'yomi_m01',
+      hook: 'on_hit',
+      name: '八首噬血斩',
+      run(state, ctx) {
+        const { unit, target, dmg } = ctx;
+        if (!target || target.dead || target.isCorpse) return null;
+        const hasBleed = Array.isArray(target.dots) && target.dots.some((d) => d.type === 'bleed' && (d.dur || d.turns || 0) > 0);
+        if (hasBleed) {
+          const adj = (state.enemies || []).find((e) => !e.dead && !e.isCorpse && e.rank === (target.rank || 1) + 1);
+          if (adj) {
+            const splash = Math.max(2, Math.round((dmg || 6) * 0.4));
+            dealTrueDmg(adj, splash);
+            addDot(adj, 'bleed', 3, 2);
+            logMech(state, `🐍 [八首噬血斩] 流血溅射邻敌，造成 ${splash} 伤害并挂流血！`);
+          }
+          return { triggered: true };
+        }
+        safeStress(state, unit, 4, '八岐嗜血饥渴');
+        logMech(state, '🐍 [八首噬血斩] 目标无流血，妖刃反噬穿戴者 +4 压力！');
+        return { triggered: true };
+      }
+    },
+
+    yomi_hyakki_eq_02: {
+      uniqueMechId: 'yomi_m02',
+      hook: 'on_attack_pre',
+      name: '酒吞醉狂',
+      run(state, ctx) {
+        const { unit } = ctx;
+        if ((unit.stress || 0) < 35) return null;
+        pushMod(unit, 'armorPen', 25, 1, '酒吞醉狂穿甲', 'yomi_m02:pen');
+        pushMod(unit, 'acc', -8, 1, '酒吞醉步失准', 'yomi_m02:acc');
+        logMech(state, '🍶 [酒吞醉狂] 压力>=35，本次增伤 +28% 且穿甲 +25%，代价命中 -8！');
+        return { triggered: true, dmgMul: 1.28 };
+      }
+    },
+
+    yomi_hyakki_eq_03: {
+      uniqueMechId: 'yomi_m03',
+      hook: 'on_hurt',
+      name: '九尾妖惑镜',
+      run(state, ctx) {
+        const { unit, attacker } = ctx;
+        if (!attacker || attacker.dead || attacker.isCorpse) return null;
+        if ((unit.hp || 0) <= (unit.maxHp || 50) * 0.5) return null;
+        if (!attacker.elements) attacker.elements = {};
+        attacker.elements.curse = Math.max(attacker.elements.curse || 0, 2);
+        pushMod(attacker, 'dodge', -12, 2, '九尾妖惑', 'yomi_m03:dodge');
+        safeTorch(state, -5);
+        logMech(state, '🦊 [九尾妖惑镜] 高血反惑攻击者挂虚空与闪避 -12，消耗火把 -5！');
+        return { triggered: true };
+      }
+    },
+
+    yomi_hyakki_eq_04: {
+      uniqueMechId: 'yomi_m04',
+      hook: 'on_hurt',
+      name: '崇德怨念反噬',
+      run(state, ctx) {
+        const { unit, attacker, dmg } = ctx;
+        if ((dmg || 0) < Math.max(4, Math.round((unit.maxHp || 50) * 0.15))) return null;
+        unit._yomiGrudge = true;
+        pushMod(unit, 'prot', 18, 1, '怨灵护体', 'yomi_m04:prot');
+        if (attacker && !attacker.dead && !attacker.isCorpse) {
+          dealTrueDmg(attacker, 8);
+        }
+        safeStress(state, unit, 6, '崇德怨念反噬');
+        logMech(state, '👹 [崇德怨念反噬] 受重创反弹 8 真伤并护甲 +18%，自身承压 +6！');
+        return { triggered: true };
+      }
+    },
+
+    yomi_hyakki_eq_05: {
+      uniqueMechId: 'yomi_m05',
+      hook: 'on_turn_start',
+      name: '黄泉污秽转生',
+      run(state, ctx) {
+        const { unit } = ctx;
+        if (!Array.isArray(unit.dots) || unit.dots.length === 0) return null;
+        unit.dots.shift();
+        unit.shield = Math.min(Math.round((unit.maxHp || 50) * 0.6), (unit.shield || 0) + 10);
+        pushMod(unit, 'spd', 3, 1, '污秽疾行', 'yomi_m05:spd');
+        pushMod(unit, 'healRecvPct', -15, 1, '污秽受疗衰减', 'yomi_m05:heal');
+        logMech(state, '🪦 [黄泉污秽转生] 转化 1 层持续伤为 +10 护盾与 +3 速度，代价 1T 受疗 -15%！');
+        return { triggered: true };
+      }
+    },
+
+    yomi_hyakki_eq_06: {
+      uniqueMechId: 'yomi_m06',
+      hook: 'on_kill',
+      name: '雷暴追步',
+      run(state, ctx) {
+        const { unit } = ctx;
+        safeMove(state, unit, -1);
+        pushMod(unit, 'dodge', 18, 2, '雷暴闪身', 'yomi_m06:dodge');
+        if (unit.cooldowns && typeof unit.cooldowns === 'object') {
+          Object.keys(unit.cooldowns).forEach((k) => {
+            if (unit.cooldowns[k] > 0) unit.cooldowns[k] -= 1;
+          });
+        }
+        pushMod(unit, 'prot', -10, 1, '雷暴突进破绽', 'yomi_m06:prot');
+        logMech(state, '⚡ [雷暴追步] 击杀前移 1 格、闪避 +18 并全技能 CD -1，代价 1T 护甲 -10%！');
+        return { triggered: true };
+      }
+    },
+
+    yomi_hyakki_eq_07: {
+      uniqueMechId: 'yomi_m07',
+      hook: 'on_reaction',
+      name: '黑日蚀链',
+      run(state, ctx) {
+        const { target } = ctx;
+        if (!target || target.dead || target.isCorpse) return null;
+        safeTorch(state, -10);
+        dealTrueDmg(target, 10);
+        pushMod(target, 'dmgTakenPct', 20, 1, '黑日易伤', 'yomi_m07:vuln');
+        (state.heroes || []).forEach((h) => {
+          if (!h.dead) safeStress(state, h, 3, '黑日蚀天');
+        });
+        logMech(state, '🌑 [黑日蚀链] 反应引动黑日：火把 -10、追加 10 真伤与易伤，全队 +3 压力！');
+        return { triggered: true };
+      }
+    },
+
+    yomi_hyakki_eq_08: {
+      uniqueMechId: 'yomi_m08',
+      hook: 'on_hit',
+      name: '天鼓连锁雷',
+      run(state, ctx) {
+        const { unit, target, isCrit } = ctx;
+        if (!isCrit) return null;
+        if (target && !target.dead && !target.isCorpse) {
+          if (!target.elements) target.elements = {};
+          target.elements.shock = Math.max(target.elements.shock || 0, 2);
+        }
+        const living = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse);
+        living.sort((a, b) => (b.rank || 1) - (a.rank || 1));
+        if (living.length > 0) {
+          dealTrueDmg(living[0], 7);
+        }
+        pushMod(unit, 'spd', -2, 1, '天鼓余震', 'yomi_m08:spd');
+        logMech(state, '🥁 [天鼓连锁雷] 暴击感电并连锁后排 7 点雷电真伤，自身 1T 速度 -2！');
+        return { triggered: true };
+      }
+    },
+
+    yomi_hyakki_eq_09: {
+      uniqueMechId: 'yomi_m09',
+      hook: 'on_turn_start',
+      name: '黑风移阵',
+      run(state, ctx) {
+        const { unit } = ctx;
+        if (((state.round || 1) % 2) !== 1 || (unit.rank || 1) < 3) return null;
+        const front = (state.heroes || []).find((h) => !h.dead && h.rank === 1);
+        if (!front) return null;
+        pushMod(front, 'dodge', 12, 1, '黑风护前', 'yomi_m09:frontDodge');
+        safeStress(state, front, -6, '黑风抚慰');
+        pushMod(unit, 'dodge', -8, 1, '风袋空虚', 'yomi_m09:selfDodge');
+        logMech(state, '🌪️ [黑风移阵] 奇数回合护佑 1 号位闪避 +12 并减压 6，自身 1T 闪避 -8！');
+        return { triggered: true };
+      }
+    },
+
+    yomi_hyakki_eq_10: {
+      uniqueMechId: 'yomi_m10',
+      hook: 'on_attack_pre',
+      name: '三剑断甲',
+      run(state, ctx) {
+        const { target } = ctx;
+        if (!target || target.dead || target.isCorpse) return null;
+        const hasArmor = (target.prot || 0) >= 15 || (target.shield || 0) > 0;
+        if (hasArmor && (target.rank || 1) <= 2) {
+          if (target.shield > 0) target.shield = Math.floor(target.shield * 0.5);
+          logMech(state, '⚔️ [三剑断甲] 劈裂前排重甲，削半护盾且本次增伤 +24%！');
+          return { triggered: true, dmgMul: 1.24 };
+        }
+        if (!hasArmor) {
+          logMech(state, '⚔️ [三剑断甲] 重剑斩空轻甲目标，本次伤害 -10%！');
+          return { triggered: true, dmgMul: 0.90 };
+        }
+        return null;
+      }
+    },
+
+    // ===== LEGENDARY (10) =====
+    yomi_hyakki_eq_11: {
+      uniqueMechId: 'yomi_l11',
+      hook: 'on_kill',
+      name: '饿者噬骸',
+      run(state, ctx) {
+        const { unit } = ctx;
+        const corpseIdx = (state.enemies || []).findIndex((e) => e.isCorpse && !e.dead);
+        if (corpseIdx >= 0) {
+          state.enemies[corpseIdx].dead = true;
+        }
+        safeHeal(state, unit, 10);
+        unit.shield = Math.min(Math.round((unit.maxHp || 50) * 0.6), (unit.shield || 0) + 6);
+        safeStress(state, unit, 5, '饿者噬骸');
+        logMech(state, '💀 [饿者噬骸] 吞噬残骸回复 +10 生命与 +6 护盾，承压 +5！');
+        return { triggered: true };
+      }
+    },
+
+    yomi_hyakki_eq_12: {
+      uniqueMechId: 'yomi_l12',
+      hook: 'on_hit',
+      name: '赤鬼震慑',
+      run(state, ctx) {
+        const { unit, target } = ctx;
+        if (!target || target.dead || target.isCorpse) return null;
+        const isMarkedOrStun = !!(target.marked || target.stunned || (target.status && (target.status.marked || target.status.stunned)));
+        if (!isMarkedOrStun) return null;
+        safeMove(state, target, 1);
+        pushMod(target, 'prot', -10, 2, '赤鬼碎甲', 'yomi_l12:prot');
+        pushMod(unit, 'dodge', -6, 1, '重棒收势', 'yomi_l12:dodge');
+        logMech(state, '👹 [赤鬼震慑] 震退标记/眩晕目标 1 格并破甲 -10%，自身 1T 闪避 -6！');
+        return { triggered: true };
+      }
+    },
+
+    yomi_hyakki_eq_13: {
+      uniqueMechId: 'yomi_l13',
+      hook: 'on_turn_start',
+      name: '白面伪装',
+      run(state, ctx) {
+        const { unit } = ctx;
+        if ((state.round || 1) === 1 && !unit._foxMaskUsed) {
+          unit._foxMaskUsed = true;
+          unit.stealth = Math.max(unit.stealth || 0, 1);
+          pushMod(unit, 'crit', 15, 1, '白面伏击', 'yomi_l13:crit');
+          logMech(state, '🎭 [白面伪装] 首回合进入 1T 潜行且暴击 +15%！');
+          return { triggered: true };
+        }
+        if ((state.round || 1) > 1 && !(unit.stealth > 0) && !unit._foxMaskBroken) {
+          unit._foxMaskBroken = true;
+          pushMod(unit, 'prot', -5, 1, '面具裂隙', 'yomi_l13:prot');
+          return { triggered: true };
+        }
+        return null;
+      }
+    },
+
+    yomi_hyakki_eq_14: {
+      uniqueMechId: 'yomi_l14',
+      hook: 'on_hurt',
+      name: '鸟居结界',
+      run(state, ctx) {
+        const { unit } = ctx;
+        if ((state.torch == null ? 60 : state.torch) >= 50) {
+          if (Array.isArray(unit.dots) && unit.dots.length > 0) unit.dots.shift();
+          safeTorch(state, 6);
+          logMech(state, '⛩️ [鸟居结界] 明光受击净化 1 层持续伤并回复火把 +6！');
+          return { triggered: true };
+        }
+        safeStress(state, unit, 4, '暗夜鸟居亵渎');
+        logMech(state, '⛩️ [鸟居结界] 暗光受击触发结界反噬，自身 +4 压力！');
+        return { triggered: true };
+      }
+    },
+
+    yomi_hyakki_eq_15: {
+      uniqueMechId: 'yomi_l15',
+      hook: 'on_attack_pre',
+      name: '怨勾玉疾袭',
+      run(state, ctx) {
+        const { unit, target } = ctx;
+        if (!target || target.dead || target.isCorpse) return null;
+        if ((unit.spd || 0) - (target.spd || 0) < 3) return null;
+        pushMod(unit, 'crit', 10, 1, '勾玉疾影', 'yomi_l15:crit');
+        unit.hp = Math.max(1, (unit.hp || 1) - 3);
+        logMech(state, '💨 [怨勾玉疾袭] 速度压制 >=3，增伤 +18% 且暴击 +10%，代价自损 3 HP！');
+        return { triggered: true, dmgMul: 1.18 };
+      }
+    },
+
+    yomi_hyakki_eq_16: {
+      uniqueMechId: 'yomi_l16',
+      hook: 'on_hurt',
+      name: '黑甲武士反斩',
+      run(state, ctx) {
+        const { unit, attacker } = ctx;
+        if (!attacker || attacker.dead || (attacker.rank || 1) > 2) return null;
+        unit.riposteTurns = Math.max(unit.riposteTurns || 0, 1);
+        pushMod(unit, 'dmgPct', 8, 1, '武士架势', 'yomi_l16:dmg');
+        pushMod(unit, 'spd', -2, 1, '重甲沉步', 'yomi_l16:spd');
+        logMech(state, '🛡️ [黑甲武士反斩] 前排近身受击进入 1T 反击且增伤 +8%，代价速度 -2！');
+        return { triggered: true };
+      }
+    },
+
+    yomi_hyakki_eq_17: {
+      uniqueMechId: 'yomi_l17',
+      hook: 'on_hit',
+      name: '络新妇缚丝',
+      run(state, ctx) {
+        const { unit, target } = ctx;
+        if (!target || target.dead || target.isCorpse) return null;
+        if ((target.rank || 1) >= 3) {
+          pushMod(target, 'spd', -4, 2, '蛛丝缠足', 'yomi_l17:spd');
+          safeMove(state, target, -1);
+          logMech(state, '🕷️ [络新妇缚丝] 拉拽后排目标前移 1 格并减速 -4（2T）！');
+          return { triggered: true };
+        }
+        if ((target.rank || 1) === 1) {
+          pushMod(unit, 'acc', -6, 1, '近身失丝', 'yomi_l17:acc');
+          return { triggered: true };
+        }
+        return null;
+      }
+    },
+
+    yomi_hyakki_eq_18: {
+      uniqueMechId: 'yomi_l18',
+      hook: 'on_reaction',
+      name: '封魔咒印',
+      run(state, ctx) {
+        const { unit, target } = ctx;
+        if (!target || target.dead || target.isCorpse) return null;
+        pushMod(target, 'dmgPct', -18, 2, '封魔抑攻', 'yomi_l18:dmg');
+        safeStress(state, unit, -5, '封魔安神');
+        safeTorch(state, -4);
+        logMech(state, '📜 [封魔咒印] 反应封魔令目标降攻 -18%（2T）并自减压 5，消耗火把 -4！');
+        return { triggered: true };
+      }
+    },
+
+    yomi_hyakki_eq_19: {
+      uniqueMechId: 'yomi_l19',
+      hook: 'on_turn_start',
+      name: '青火鬼灯',
+      run(state, ctx) {
+        const { unit } = ctx;
+        if ((state.torch == null ? 60 : state.torch) > 40) return null;
+        pushMod(unit, 'dmgPct', 14, 1, '青火幽燃', 'yomi_l19:dmg');
+        const living = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse);
+        if (living.length > 0) {
+          addDot(living[0], 'burn', 3, 2);
+        }
+        safeTorch(state, -3);
+        logMech(state, '🏮 [青火鬼灯] 暗光引燃青火：自身增伤 +14% 并灼烧敌人，火把 -3！');
+        return { triggered: true };
+      }
+    },
+
+    yomi_hyakki_eq_20: {
+      uniqueMechId: 'yomi_l20',
+      hook: 'on_turn_start',
+      name: '神乐祓禊',
+      run(state, ctx) {
+        const { unit } = ctx;
+        const stressed = (state.heroes || []).filter((h) => !h.dead && (h.stress || 0) >= 50);
+        if (stressed.length === 0) return null;
+        stressed.sort((a, b) => (b.stress || 0) - (a.stress || 0));
+        const top = stressed[0];
+        safeStress(state, top, -8, '神乐金铃祓禊');
+        pushMod(top, 'stressResist', 10, 1, '神乐清音', 'yomi_l20:sres');
+        safeStress(state, unit, 3, '神乐承响');
+        logMech(state, '🔔 [神乐祓禊] 为最高压队友减压 8 并赋予抗压 +10%，自身承压 +3！');
+        return { triggered: true };
+      }
+    }
+  });
+
+  function dispatchUniqueGearMech(state, hook, ctx) {
+    if (!state || !ctx || !ctx.unit || ctx.unit.side !== 'hero' || ctx.unit.dead) {
+      return { dmgMul: 1 };
+    }
+    const depth = state._mechDepth || 0;
+    if (depth >= 2) return { dmgMul: 1 };
+
+    const unit = ctx.unit;
+    const eqIds = getEquippedItemIds(unit);
+    if (eqIds.length === 0) return { dmgMul: 1 };
+
+    const round = state.round || 1;
+    if (!unit._yomiMechIcd) unit._yomiMechIcd = Object.create(null);
+    const out = { dmgMul: 1 };
+
+    state._mechDepth = depth + 1;
+    try {
+      for (let i = 0; i < eqIds.length; i++) {
+        const itemId = eqIds[i];
+        const entry = YOMI_GEAR_MECHS[itemId];
+        if (!entry || entry.hook !== hook) continue;
+        const icdKey = `${entry.uniqueMechId}:${round}`;
+        if (unit._yomiMechIcd[icdKey]) continue;
+
+        const r = entry.run(state, ctx);
+        if (r && r.triggered) {
+          unit._yomiMechIcd[icdKey] = true;
+          if (state.stats) {
+            state.stats.mechTriggers = (state.stats.mechTriggers || 0) + 1;
+          }
+          if (typeof r.dmgMul === 'number' && r.dmgMul > 0) {
+            out.dmgMul *= r.dmgMul;
+          }
+        }
+      }
+    } finally {
+      state._mechDepth = depth;
+    }
+    return out;
+  }
+
+  const api = {
+    REGION_ID: 'yomi_hyakki',
+    YOMI_GEAR_MECHS,
+    dispatchUniqueGearMech
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (global) global.DDUniqueGearYomi = api;
+})(typeof window !== 'undefined' ? window : globalThis);

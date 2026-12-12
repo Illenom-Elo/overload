@@ -1295,7 +1295,7 @@
     "id": "sd_seed",
     "zh_name": "SD 豆包娘",
     "classZh": "异常 · 控制",
-    "modArchetype": "元素反应发动机·多异常传染与强控大师",
+    "modArchetype": "元素反应链发动机 · 相邻元素溢出与极性互换",
     "sprite": "../assets/dd_heroes/4k/sd_seed.webp",
     "canDegrade": false,
     "prefRanks": [
@@ -1304,10 +1304,10 @@
       4
     ],
     "stats": {
-      "maxHp": 40,
+      "maxHp": 42,
       "dodge": 16,
       "prot": 6,
-      "spd": 9,
+      "spd": 10,
       "deathblowResist": 67
     },
     "res": {
@@ -1320,13 +1320,13 @@
     },
     "fixedPassive": {
       "id": "sd_catalyst",
-      "name": "元素催化器",
-      "desc": "元素反应伤+35%，叠催化层(0-3)强化引爆与破甲"
+      "name": "元素催化链",
+      "desc": "元素反应伤+35%，反应残余元素自动向相邻活敌溢出1层"
     },
     "skills": [
       {
         "id": "sd_1",
-        "name": "三元异常爆弹",
+        "name": "霜雷超导爆弹",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -1341,29 +1341,23 @@
         ],
         "targetScope": "single",
         "acc": 96,
-        "dmgMin": 6,
-        "dmgMax": 10,
-        "crit": 10,
+        "dmgMin": 4,
+        "dmgMax": 8,
+        "crit": 12,
         "stress": 0,
         "effects": [
           {
             "type": "shock",
             "dur": 3,
-            "chance": 130
+            "chance": 175
           },
           {
             "type": "freeze",
             "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "blight",
-            "dmg": 3,
-            "dur": 3,
-            "chance": 125
+            "chance": 175
           }
         ],
-        "desc": "同时挂感电+冻结+剧毒引反应"
+        "desc": "感电+冻结直触超导破甲，3元直爆"
       },
       {
         "id": "sd_2",
@@ -1381,14 +1375,10 @@
         "targetScope": "back2",
         "acc": 95,
         "dmgMin": 4,
-        "dmgMax": 7,
+        "dmgMax": 8,
         "crit": 6,
         "stress": 0,
         "effects": [
-          {
-            "type": "stun",
-            "chance": 135
-          },
           {
             "type": "blight",
             "dmg": 4,
@@ -1396,7 +1386,7 @@
             "chance": 130
           }
         ],
-        "desc": "后排2人 · 高概率眩晕+剧毒4",
+        "desc": "后2剧毒4 · 冻结感电晕且+1T",
         "cooldown": 2
       },
       {
@@ -1428,13 +1418,17 @@
             "type": "curse",
             "dur": 3,
             "chance": 115
+          },
+          {
+            "type": "torchDelta",
+            "val": -10
           }
         ],
-        "desc": "异常扩散全体 · 附加衰变"
+        "desc": "元素扩散全体+衰变 · 光-10自减速"
       },
       {
         "id": "sd_4",
-        "name": "相位混乱手雷",
+        "name": "相位极性反转弹",
         "type": "ranged",
         "fromRanks": [
           3,
@@ -1461,21 +1455,14 @@
             "type": "void",
             "dur": 3,
             "chance": 120
-          },
-          {
-            "type": "debuff",
-            "stat": "spd",
-            "val": -4,
-            "dur": 2,
-            "chance": 120
           }
         ],
-        "desc": "全体乱序 · 虚空 · 大幅减速",
+        "desc": "乱序虚空极性互换重算 · 敌速+2",
         "cooldown": 1
       },
       {
         "id": "sd_5",
-        "name": "过载催化引爆",
+        "name": "过载反应终爆",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -1489,29 +1476,29 @@
           4
         ],
         "targetScope": "single",
-        "acc": 98,
-        "dmgMin": 8,
-        "dmgMax": 12,
-        "crit": 14,
+        "acc": 100,
+        "dmgMin": 9,
+        "dmgMax": 13,
+        "crit": 15,
         "stress": 0,
         "effects": [
           {
             "type": "burn",
             "dmg": 3,
             "dur": 3,
-            "chance": 130
+            "chance": 135
           },
           {
             "type": "sunder",
             "dur": 3,
-            "chance": 130
+            "chance": 135
           },
           {
             "type": "detonateDot",
             "mult": 1.5
           }
         ],
-        "desc": "灼烧+破甲 · 过载催化引爆",
+        "desc": "灼烧破甲引爆溅60% · 清元退1格",
         "cooldown": 1
       }
     ]
@@ -1521,7 +1508,7 @@
     "id": "minimax_conch",
     "zh_name": "MiniMax 海螺娘",
     "classZh": "减压 · 辅助",
-    "modArchetype": "全屏共鸣歌姬（固定机制：所有技能对全体生效）",
+    "modArchetype": "双拍音律节奏师（和弦/强音交替变奏，换技触发音律连携）",
     "sprite": "../assets/dd_heroes/4k/minimax_conch.webp",
     "degradedSprite": "../assets/sprites/char_ds_work.webp",
     "canDegrade": true,
@@ -1532,8 +1519,8 @@
     ],
     "stats": {
       "maxHp": 40,
-      "dodge": 16,
-      "prot": 8,
+      "dodge": 14,
+      "prot": 6,
       "spd": 8,
       "deathblowResist": 72
     },
@@ -1547,207 +1534,164 @@
     },
     "fixedSkillId": "mmx_passive",
     "fixedPassive": {
-      "id": "mmx_all_target",
-      "name": "【固定】海螺全域共鸣",
-      "desc": "5技全体生效，叠潮汐共鸣(0-3)触发高潮群疗减压"
+          "id": "mmx_double_beat",
+          "name": "【固定】双拍音律变奏",
+          "desc": "和弦/强音交替；换技连携(-4压/+4HP)"
     },
     "skills": [
-      {
-        "id": "mmx_1",
-        "name": "【全体】潮汐安魂摇篮曲",
-        "isFixed": true,
-        "type": "heal",
-        "fromRanks": [
-          2,
-          3,
-          4
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "all_allies",
-        "acc": 100,
-        "dmgMin": 0,
-        "dmgMax": 0,
-        "crit": 0,
-        "stress": 0,
-        "effects": [
           {
-            "type": "stressHeal",
-            "val": 14
+                "id": "mmx_1",
+                "name": "破浪音波刺",
+                "type": "ranged",
+                "fromRanks": [
+                      2,
+                      3,
+                      4
+                ],
+                "targetRanks": [
+                      1,
+                      2,
+                      3
+                ],
+                "targetScope": "single",
+                "acc": 95,
+                "dmgMin": 6,
+                "dmgMax": 10,
+                "crit": 8,
+                "stress": 0,
+                "effects": [{"type": "conchBeat"}],
+                "desc": "和弦标2T-8压；强音30穿+25伤击退"
           },
           {
-            "type": "buff",
-            "stat": "res_debuff",
-            "val": 20,
-            "dur": 3
+                "id": "mmx_2",
+                "name": "潮汐回响咏叹",
+                "type": "heal",
+                "fromRanks": [
+                      2,
+                      3,
+                      4
+                ],
+                "targetRanks": [
+                      1,
+                      2,
+                      3,
+                      4
+                ],
+                "targetScope": "ally",
+                "acc": 100,
+                "dmgMin": 0,
+                "dmgMax": 0,
+                "crit": 0,
+                "stress": 0,
+                "cooldown": 2,
+                "effects": [
+                      {
+                            "type": "heal",
+                            "min": 9,
+                            "max": 14
+                      }
+                ],
+                "desc": "奶9-14；和弦净DoT+8盾；强音+22伤"
+          },
+          {
+                "id": "mmx_3",
+                "name": "珊瑚双拍齐奏",
+                "type": "ranged",
+                "fromRanks": [
+                      2,
+                      3,
+                      4
+                ],
+                "targetRanks": [
+                      1,
+                      2
+                ],
+                "targetScope": "front2",
+                "acc": 93,
+                "dmgMin": 5,
+                "dmgMax": 8,
+                "crit": 7,
+                "stress": 0,
+                "cooldown": 1,
+                "effects": [{"type": "conchCrescendo"}],
+                "desc": "前排双目标；和弦-10闪退1；强音易伤破甲"
+          },
+          {
+                "id": "mmx_4",
+                "name": "海妖寒潮回响",
+                "type": "ranged",
+                "fromRanks": [
+                      2,
+                      3,
+                      4
+                ],
+                "targetRanks": [
+                      1,
+                      2,
+                      3,
+                      4
+                ],
+                "targetScope": "all",
+                "acc": 94,
+                "dmgMin": 4,
+                "dmgMax": 7,
+                "crit": 6,
+                "stress": 0,
+                "cooldown": 2,
+                "effects": [
+                      {
+                            "type": "shock",
+                            "dur": 2,
+                            "chance": 115
+                      },
+                      {
+                            "type": "debuff",
+                            "stat": "spd",
+                            "val": -3,
+                            "dur": 2,
+                            "chance": 115
+                      },
+          {"type": "stressHeal", "val": 5, "harmonyOnly": true}
+                ],
+                "desc": "全体感电减速；和弦全-5压；强音+25伤+暴"
+          },
+          {
+                "id": "mmx_5",
+                "name": "贝壳共鸣终章",
+                "type": "buff",
+                "fromRanks": [
+                      1,
+                      2,
+                      3,
+                      4
+                ],
+                "targetRanks": [
+                      1,
+                      2,
+                      3,
+                      4
+                ],
+                "targetScope": "ally",
+                "acc": 100,
+                "dmgMin": 0,
+                "dmgMax": 0,
+                "crit": 0,
+                "stress": 0,
+                "cooldown": 3,
+                "effects": [
+                      {
+                            "type": "buff",
+                            "stat": "prot",
+                            "val": 16,
+                            "dur": 2
+                      },
+                      {
+                            "type": "torchDelta",
+                            "val": 10
+                      }
+                ],
+                "desc": "友+16甲2T反击+光；和弦清控；强音暴震敌"
           }
-        ],
-        "desc": "全队减压14 · 提全抗"
-      },
-      {
-        "id": "mmx_2",
-        "name": "【全体】珍珠圣泉潮涌",
-        "type": "heal",
-        "fromRanks": [
-          2,
-          3,
-          4
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "all_allies",
-        "acc": 100,
-        "dmgMin": 0,
-        "dmgMax": 0,
-        "crit": 0,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "heal",
-            "min": 6,
-            "max": 10
-          },
-          {
-            "type": "cureDots",
-            "val": true
-          }
-        ],
-        "desc": "全队治疗 · 净化所有DoT",
-        "cooldown": 3
-      },
-      {
-        "id": "mmx_3",
-        "name": "【全体】深海和声加速",
-        "type": "buff",
-        "fromRanks": [
-          2,
-          3,
-          4
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "all_allies",
-        "acc": 100,
-        "dmgMin": 0,
-        "dmgMax": 0,
-        "crit": 0,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "buff",
-            "stat": "spd",
-            "val": 4,
-            "dur": 3
-          },
-          {
-            "type": "buff",
-            "stat": "acc",
-            "val": 12,
-            "dur": 3
-          },
-          {
-            "type": "buff",
-            "stat": "crit",
-            "val": 8,
-            "dur": 3
-          }
-        ],
-        "desc": "全队3T：速+4 · 命+12 · 暴+8%",
-        "cooldown": 3
-      },
-      {
-        "id": "mmx_4",
-        "name": "【全体】海妖寒潮回响",
-        "type": "ranged",
-        "fromRanks": [
-          2,
-          3,
-          4
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "all",
-        "acc": 92,
-        "dmgMin": 4,
-        "dmgMax": 7,
-        "crit": 6,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "shock",
-            "dur": 2,
-            "chance": 115
-          },
-          {
-            "type": "debuff",
-            "stat": "spd",
-            "val": -3,
-            "dur": 2,
-            "chance": 115
-          }
-        ],
-        "desc": "全体冻结 · 全体减速",
-        "cooldown": 1
-      },
-      {
-        "id": "mmx_5",
-        "name": "【全体】回声贝壳护盾",
-        "type": "buff",
-        "fromRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "all_allies",
-        "acc": 100,
-        "dmgMin": 0,
-        "dmgMax": 0,
-        "crit": 0,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "buff",
-            "stat": "prot",
-            "val": 16,
-            "dur": 3
-          },
-          {
-            "type": "buff",
-            "stat": "dodge",
-            "val": 10,
-            "dur": 3
-          },
-          {
-            "type": "torchDelta",
-            "val": 12
-          }
-        ],
-        "desc": "全队护甲+16%/闪+10 · 光照+",
-        "cooldown": 3
-      }
     ],
     "degradedSkills": [
       {
@@ -1816,7 +1760,7 @@
     "id": "kimi_moon",
     "zh_name": "Kimi 月亮女仆",
     "classZh": "远程 · 赏金",
-    "modArchetype": "月影赏金猎人·击杀爆金币破甲狙击（固定：击杀额外金币）",
+    "modArchetype": "月影赏金猎人·标记反潜破隐与击杀连环刷新冷却",
     "sprite": "../assets/dd_heroes/4k/kimi_moon.webp",
     "degradedSprite": "../assets/sprites/char_ds_work.webp",
     "canDegrade": true,
@@ -1843,8 +1787,8 @@
     "fixedSkillId": "kim_passive",
     "fixedPassive": {
       "id": "kim_bounty_gold",
-      "name": "【固定】月神赏金契约",
-      "desc": "击杀金币+80%，叠赏金(0-3)强化月轮狙杀"
+      "name": "【固定】月影追猎契约",
+      "desc": "杀标记+120G/全CD清零/标顺延2T/暴+15%"
     },
     "skills": [
       {
@@ -1865,8 +1809,8 @@
         ],
         "targetScope": "single",
         "acc": 98,
-        "dmgMin": 11,
-        "dmgMax": 18,
+        "dmgMin": 12,
+        "dmgMax": 19,
         "crit": 20,
         "stress": 0,
         "effects": [
@@ -1875,15 +1819,12 @@
             "val": 0.65
           },
           {
-            "type": "killGoldBonus",
-            "val": 120
-          },
-          {
             "type": "armorPierce",
-            "val": true
+            "val": true,
+            "conditional": "marked"
           }
         ],
-        "desc": "穿甲 · 对标记+65% · 杀+120G"
+        "desc": "标穿甲+65%·破隐再+25%·未标-15%"
       },
       {
         "id": "kim_2",
@@ -1901,8 +1842,8 @@
         ],
         "targetScope": "single",
         "acc": 100,
-        "dmgMin": 4,
-        "dmgMax": 6,
+        "dmgMin": 5,
+        "dmgMax": 8,
         "crit": 8,
         "stress": 0,
         "effects": [
@@ -1928,7 +1869,7 @@
             "val": true
           }
         ],
-        "desc": "反潜 · 降甲25% · 4T标记"
+        "desc": "4T标+破甲降甲25%+反潜追刃减速"
       },
       {
         "id": "kim_3",
@@ -1944,7 +1885,7 @@
           4
         ],
         "targetScope": "back2",
-        "acc": 93,
+        "acc": 94,
         "dmgMin": 7,
         "dmgMax": 12,
         "crit": 14,
@@ -1953,16 +1894,16 @@
           {
             "type": "shock",
             "dur": 3,
-            "chance": 115
+            "chance": 120
           },
           {
             "type": "bleed",
             "dmg": 3,
             "dur": 3,
-            "chance": 110
+            "chance": 115
           }
         ],
-        "desc": "后排2人 · 感电+流血"
+        "desc": "后2敌感电流血·打标暴+15%延标1T"
       },
       {
         "id": "kim_4",
@@ -2001,7 +1942,7 @@
             "chance": 120
           }
         ],
-        "desc": "光照+28 · 全场反潜+降闪",
+        "desc": "光+28·反潜降闪破隐挂2T标·自闪-10",
         "cooldown": 1
       },
       {
@@ -2018,23 +1959,28 @@
           3
         ],
         "targetScope": "single",
-        "acc": 92,
+        "acc": 94,
         "dmgMin": 7,
         "dmgMax": 11,
         "crit": 12,
         "stress": 0,
         "effects": [
           {
+            "type": "stun",
+            "chance": 115
+          },
+          {
             "type": "selfMove",
             "delta": 2
           },
           {
-            "type": "stun",
-            "chance": 110
+            "type": "mark",
+            "dur": 2,
+            "chance": 150
           }
         ],
-        "desc": "眩晕目标 · 后撤2格",
-        "cooldown": 2
+        "desc": "眩晕+后撤2格+2T标·撤后排速+3",
+        "cooldown": 1
       }
     ],
     "degradedSkills": [
@@ -2096,7 +2042,7 @@
     "id": "glm_fox",
     "zh_name": "智谱 GLM 狐娘",
     "classZh": "学者 · 低亮加成",
-    "modArchetype": "暗火狐狸学者·无火战神与被动偷窃（固定：偷窃被动）",
+    "modArchetype": "暗火潜行窃魂学者 · 低光阈值与破隐共享增益",
     "sprite": "../assets/dd_heroes/4k/glm_fox.webp",
     "degradedSprite": "../assets/sprites/char_ds_work.webp",
     "canDegrade": true,
@@ -2107,10 +2053,10 @@
       4
     ],
     "stats": {
-      "maxHp": 45,
-      "dodge": 22,
-      "prot": 9,
-      "spd": 9,
+      "maxHp": 54,
+      "dodge": 26,
+      "prot": 12,
+      "spd": 10,
       "deathblowResist": 67
     },
     "res": {
@@ -2125,7 +2071,7 @@
     "fixedPassive": {
       "id": "glm_fox_steal",
       "name": "【固定】九尾窃术 · 暗夜学者",
-      "desc": "命中50%偷金，暗光叠狐火(0-3)强化窃魂闪避"
+      "desc": "命中50%偷金，低光(<=35)与潜行破隐强化窃益共享"
     },
     "skills": [
       {
@@ -2145,9 +2091,9 @@
         ],
         "targetScope": "single",
         "acc": 95,
-        "dmgMin": 8,
-        "dmgMax": 13,
-        "crit": 16,
+        "dmgMin": 14,
+        "dmgMax": 20,
+        "crit": 22,
         "stress": 0,
         "effects": [
           {
@@ -2170,7 +2116,7 @@
             "max": 70
           }
         ],
-        "desc": "光照-12 · 虚空+衰变 · 偷金"
+        "desc": "光-12虚空衰变 · 暗窃益亮禁偷"
       },
       {
         "id": "glm_2",
@@ -2211,7 +2157,7 @@
             "chance": 120
           }
         ],
-        "desc": "光照-25 · 全体致盲+虚空"
+        "desc": "光-25致盲虚空 · 暗2T潜行队+6压"
       },
       {
         "id": "glm_3",
@@ -2229,9 +2175,9 @@
         ],
         "targetScope": "single",
         "acc": 98,
-        "dmgMin": 9,
-        "dmgMax": 15,
-        "crit": 18,
+        "dmgMin": 16,
+        "dmgMax": 22,
+        "crit": 22,
         "stress": 0,
         "effects": [
           {
@@ -2245,10 +2191,11 @@
           },
           {
             "type": "stealth",
-            "dur": 2
+            "dur": 1,
+            "conditional": "nonStealthed"
           }
         ],
-        "desc": "窃增益+偷金 · 潜行 · 暗光暴击"
+        "desc": "窃益偷金 · 破隐必暴穿甲50%共享"
       },
       {
         "id": "glm_4",
@@ -2272,23 +2219,14 @@
         "stress": 0,
         "effects": [
           {
-            "type": "buff",
-            "stat": "dodge",
-            "val": 16,
-            "dur": 3
-          },
-          {
-            "type": "buff",
-            "stat": "crit",
-            "val": 10,
-            "dur": 3
-          },
-          {
             "type": "torchDelta",
             "val": -10
+          },
+          {
+            "type": "glmMistVeil"
           }
         ],
-        "desc": "全队闪避+16 · 暴击+10%",
+        "desc": "光-10全队闪+14 · 暗+暴偏折亮+8",
         "cooldown": 3
       },
       {
@@ -2305,9 +2243,9 @@
         ],
         "targetScope": "single",
         "acc": 92,
-        "dmgMin": 8,
-        "dmgMax": 13,
-        "crit": 12,
+        "dmgMin": 9,
+        "dmgMax": 14,
+        "crit": 14,
         "stress": 0,
         "effects": [
           {
@@ -2320,7 +2258,7 @@
             "delta": 1
           }
         ],
-        "desc": "单体冻结 · 自后退1格",
+        "desc": "冻结退1格 · 虚空/暗破护反+潜行",
         "cooldown": 1
       }
     ],
@@ -2412,14 +2350,14 @@
     },
     "fixedSkillId": "qwn_1",
     "fixedPassive": {
-      "id": "qwn_plus2",
-      "name": "【固定】千问蜂群扩展 (+2)",
-      "desc": "召唤+2(上限6)，蓄蜂群充能(0-4)强化核爆与护盾"
+      "id": "qwn_summon_ecology",
+      "name": "【固定】蜂哨双生生态",
+      "desc": "感电机蜂与烈焰哨兵共存(上限4)，联动双元素与献祭"
     },
     "skills": [
       {
         "id": "qwn_1",
-        "name": "【固定】千问灵阵召唤 (+2)",
+        "name": "【固定】感电机蜂部署",
         "isFixed": true,
         "type": "buff",
         "fromRanks": [
@@ -2442,24 +2380,20 @@
         "effects": [
           {
             "type": "summon",
-            "count": 3,
-            "power": 18,
+            "kind": "bee",
+            "count": 2,
+            "power": 16,
             "elem": "shock"
-          },
-          {
-            "type": "buff",
-            "stat": "prot",
-            "val": 10,
-            "dur": 2
           }
         ],
-        "desc": "召唤3机蜂 · 每回合自动感电"
+        "desc": "召2感电机蜂；有哨兵时超频全体电击"
       },
       {
         "id": "qwn_2",
         "name": "机群集火指令",
         "type": "ranged",
         "fromRanks": [
+          2,
           3,
           4
         ],
@@ -2471,14 +2405,14 @@
         ],
         "targetScope": "single",
         "acc": 96,
-        "dmgMin": 8,
-        "dmgMax": 12,
+        "dmgMin": 7,
+        "dmgMax": 11,
         "crit": 12,
         "stress": 0,
         "effects": [
           {
             "type": "summonBarrage",
-            "dmgPerSummon": 20
+            "dmgPerSummon": 14
           },
           {
             "type": "mark",
@@ -2486,13 +2420,14 @@
             "chance": 130
           }
         ],
-        "desc": "全召唤齐射(每只+5伤) · 标记"
+        "desc": "全召唤集火+标记；蜂哨共存触发双元素"
       },
       {
         "id": "qwn_3",
-        "name": "冰火哨兵部署 (+2)",
+        "name": "烈焰哨兵部署",
         "type": "buff",
         "fromRanks": [
+          2,
           3,
           4
         ],
@@ -2511,25 +2446,21 @@
         "effects": [
           {
             "type": "summon",
-            "count": 3,
-            "power": 20,
+            "kind": "sentinel",
+            "count": 2,
+            "power": 18,
             "elem": "burn"
-          },
-          {
-            "type": "buff",
-            "stat": "dmgPct",
-            "val": 15,
-            "dur": 3
           }
         ],
-        "desc": "召唤3烈焰哨兵 · 联动感电",
-        "cooldown": 1
+        "desc": "召2烈焰哨兵；满4只献祭最旧转全队护甲"
       },
       {
         "id": "qwn_4",
-        "name": "灵阵超频护盾",
-        "type": "buff",
+        "name": "灵阵献祭急救",
+        "type": "heal",
         "fromRanks": [
+          1,
+          2,
           3,
           4
         ],
@@ -2539,7 +2470,7 @@
           3,
           4
         ],
-        "targetScope": "all_allies",
+        "targetScope": "ally",
         "acc": 100,
         "dmgMin": 0,
         "dmgMax": 0,
@@ -2547,23 +2478,18 @@
         "stress": 0,
         "effects": [
           {
-            "type": "buff",
-            "stat": "prot",
-            "val": 14,
-            "dur": 2
-          },
-          {
-            "type": "heal",
-            "min": 4,
-            "max": 7
+            "type": "sacrificeSummonHeal",
+            "min": 14,
+            "max": 20,
+            "fallbackMin": 3,
+            "fallbackMax": 5
           }
         ],
-        "desc": "全队回血 · 提升护甲",
-        "cooldown": 3
+        "desc": "献祭1召唤大奶+清流血灼烧；无召唤微回退1"
       },
       {
         "id": "qwn_5",
-        "name": "蜂群过载自毁核爆",
+        "name": "蜂群过载终结引爆",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -2578,23 +2504,17 @@
         ],
         "targetScope": "all",
         "acc": 95,
-        "dmgMin": 9,
-        "dmgMax": 16,
-        "crit": 15,
+        "dmgMin": 8,
+        "dmgMax": 13,
+        "crit": 14,
         "stress": 0,
         "effects": [
           {
             "type": "detonateSummons",
-            "dmgPerSummon": 26
-          },
-          {
-            "type": "void",
-            "dur": 3,
-            "chance": 125
+            "dmgPerSummon": 18
           }
         ],
-        "desc": "引爆全召唤(每只+7全屏虚空)",
-        "cooldown": 1
+        "desc": "引爆全召唤分效；无召唤亦可打基础伤"
       }
     ],
     "degradedSkills": [
@@ -2684,20 +2604,19 @@
       "move": 40
     },
     "fixedPassive": {
-      "id": "wnx_antique_boom",
-      "name": "古玩鉴宝 · 玉碎之躯",
-      "desc": "死门抗85%·金币+100%，蓄窑火(0-3)强化玉碎盾爆"
+      "id": "wnx_porcelain_tier",
+      "name": "青花瓷裂三态",
+      "desc": "按血线切完好(>70%)/冰裂/碎瓷(<35%)，控血换质变"
     },
     "skills": [
       {
         "id": "wnx_1",
-        "name": "【核心】青花玉碎自爆",
+        "name": "【核心】青花碎瓷爆裂",
         "isFixed": true,
         "type": "ranged",
         "fromRanks": [
           1,
-          2,
-          3
+          2
         ],
         "targetRanks": [
           1,
@@ -2707,38 +2626,38 @@
         ],
         "targetScope": "all",
         "acc": 100,
-        "dmgMin": 12,
-        "dmgMax": 18,
-        "crit": 22,
+        "dmgMin": 11,
+        "dmgMax": 17,
+        "crit": 18,
         "stress": 0,
         "effects": [
           {
             "type": "selfSacrifice",
-            "hpPct": 0.78
+            "hpPct": 0.4
           },
           {
             "type": "burn",
             "dmg": 5,
             "dur": 3,
-            "chance": 140
+            "chance": 135
           },
           {
             "type": "sunder",
             "dur": 3,
-            "chance": 140
+            "chance": 135
           }
         ],
-        "desc": "自损78%HP · 全体灼烧+破甲",
+        "desc": "自扣40%HP全灼烧破甲；入碎瓷无视甲+晕前排",
         "cooldown": 3
       },
       {
         "id": "wnx_2",
-        "name": "瓷片暗器抛掷",
+        "name": "瓷片暗器·鉴宝",
         "type": "ranged",
         "fromRanks": [
+          1,
           2,
-          3,
-          4
+          3
         ],
         "targetRanks": [
           1,
@@ -2747,9 +2666,9 @@
           4
         ],
         "targetScope": "single",
-        "acc": 92,
-        "dmgMin": 6,
-        "dmgMax": 10,
+        "acc": 94,
+        "dmgMin": 7,
+        "dmgMax": 11,
         "crit": 12,
         "stress": 0,
         "effects": [
@@ -2757,23 +2676,25 @@
             "type": "bleed",
             "dmg": 3,
             "dur": 3,
-            "chance": 115
+            "chance": 120
           },
           {
             "type": "stealGold",
-            "min": 40,
-            "max": 85
+            "min": 35,
+            "max": 75
           }
         ],
-        "desc": "单体流血 · 额外拾金"
+        "desc": "流血拾金；完好加甲，冰裂/碎瓷吸血双倍金"
       },
       {
         "id": "wnx_3",
-        "name": "藏宝烟雾护身",
+        "name": "青花烟幕护阵",
         "type": "buff",
         "fromRanks": [
+          1,
           2,
-          3
+          3,
+          4
         ],
         "targetRanks": [
           1,
@@ -2791,50 +2712,41 @@
           {
             "type": "buff",
             "stat": "dodge",
-            "val": 16,
-            "dur": 3
+            "val": 14,
+            "dur": 2
           }
         ],
-        "desc": "全队3T闪避+16",
+        "desc": "全队加闪避；冰裂/碎瓷额外全队1T反击",
         "cooldown": 2
       },
       {
         "id": "wnx_4",
-        "name": "火药符箓埋雷",
-        "type": "ranged",
+        "name": "镇窑重击",
+        "type": "melee",
         "fromRanks": [
           1,
-          2,
-          3
+          2
         ],
         "targetRanks": [
           1,
           2
         ],
-        "targetScope": "front2",
-        "acc": 94,
-        "dmgMin": 8,
-        "dmgMax": 13,
+        "targetScope": "single",
+        "acc": 95,
+        "dmgMin": 9,
+        "dmgMax": 14,
         "crit": 10,
         "stress": 0,
         "effects": [
           {
-            "type": "burn",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "stun",
-            "chance": 110
+            "type": "porcelainStrike"
           }
         ],
-        "desc": "前排眩晕+灼烧",
-        "cooldown": 2
+        "desc": "完好晕推；碎瓷高暴灼烧斩杀回25%HP"
       },
       {
         "id": "wnx_5",
-        "name": "秘宝金疮急救",
+        "name": "釉面重塑",
         "type": "heal",
         "fromRanks": [
           1,
@@ -2856,18 +2768,12 @@
         "stress": 0,
         "effects": [
           {
-            "type": "heal",
-            "min": 16,
-            "max": 24
-          },
-          {
-            "type": "buff",
-            "stat": "prot",
-            "val": 18,
-            "dur": 2
+            "type": "porcelainReforge",
+            "healPct": 0.38,
+            "stressHeal": 12
           }
         ],
-        "desc": "自身大额回血重整",
+        "desc": "大额自回+降压；碎瓷拉过50%触发窑变涅槃",
         "cooldown": 2
       }
     ]
@@ -2877,7 +2783,7 @@
     "id": "mistral_baguette",
     "zh_name": "Mistral 法棍猫猫",
     "classZh": "剑士",
-    "modArchetype": "法式西洋剑舞者·站位穿刺反击流（社区Mod女公爵/决斗家风）",
+    "modArchetype": "法式西洋剑舞者·实时站位与真实换位步法锋芒流",
     "sprite": "../assets/dd_heroes/4k/mistral_baguette.webp",
     "canDegrade": false,
     "prefRanks": [
@@ -2886,7 +2792,7 @@
       3
     ],
     "stats": {
-      "maxHp": 46,
+      "maxHp": 41,
       "dodge": 22,
       "prot": 8,
       "spd": 10,
@@ -2903,7 +2809,7 @@
     "fixedPassive": {
       "id": "mis_fencer_tempo",
       "name": "法棍剑舞步",
-      "desc": "换位暴+8%·反击流血，叠连拍(0-3)强化处决"
+      "desc": "真换位亮锋芒(暴+12闪+10)·反击流血·2回未动闪-8"
     },
     "skills": [
       {
@@ -2922,8 +2828,8 @@
         ],
         "targetScope": "single",
         "acc": 96,
-        "dmgMin": 10,
-        "dmgMax": 16,
+        "dmgMin": 14,
+        "dmgMax": 21,
         "crit": 16,
         "stress": 0,
         "effects": [
@@ -2937,7 +2843,7 @@
             "dmgMod": 1
           }
         ],
-        "desc": "前移1格 · 100%反击 · 流血"
+        "desc": "前移1+2T反击流血·进1-2位反1.25×"
       },
       {
         "id": "mis_2",
@@ -2954,8 +2860,8 @@
         ],
         "targetScope": "single",
         "acc": 98,
-        "dmgMin": 16,
-        "dmgMax": 25,
+        "dmgMin": 20,
+        "dmgMax": 29,
         "crit": 26,
         "stress": 0,
         "effects": [
@@ -2970,9 +2876,14 @@
             "stat": "crit",
             "val": 12,
             "dur": 2
+          },
+          {
+            "type": "armorPierce",
+            "val": true,
+            "conditional": "stepEdge"
           }
         ],
-        "desc": "三连突刺 · 100%重度流血+暴击",
+        "desc": "重流血·有锋芒穿甲前移1·原地-20%",
         "cooldown": 2
       },
       {
@@ -2990,8 +2901,8 @@
         ],
         "targetScope": "single",
         "acc": 98,
-        "dmgMin": 13,
-        "dmgMax": 22,
+        "dmgMin": 16,
+        "dmgMax": 25,
         "crit": 25,
         "stress": 0,
         "effects": [
@@ -3000,8 +2911,8 @@
             "val": true
           }
         ],
-        "desc": "无视护甲 · 高暴击终结",
-        "cooldown": 2
+        "desc": "穿甲·1位半血/流血断头+55%必暴退1",
+        "cooldown": 3
       },
       {
         "id": "mis_4",
@@ -3016,9 +2927,9 @@
           2
         ],
         "targetScope": "single",
-        "acc": 92,
-        "dmgMin": 9,
-        "dmgMax": 14,
+        "acc": 94,
+        "dmgMin": 15,
+        "dmgMax": 20,
         "crit": 14,
         "stress": 0,
         "effects": [
@@ -3033,17 +2944,18 @@
             "dur": 2
           }
         ],
-        "desc": "精准刺击 · 后撤2格+高闪避",
+        "desc": "后撤2+2T闪18·途经友闪10·退后亮锋芒",
         "cooldown": 1
       },
       {
         "id": "mis_5",
-        "name": "剑意凝神",
+        "name": "剑意凝神换步",
         "type": "buff",
         "fromRanks": [
           1,
           2,
-          3
+          3,
+          4
         ],
         "targetRanks": [
           1,
@@ -3061,18 +2973,16 @@
           {
             "type": "buff",
             "stat": "crit",
-            "val": 20,
+            "val": 15,
             "dur": 3
           },
           {
-            "type": "buff",
-            "stat": "dmgPct",
-            "val": 30,
-            "dur": 3
+            "type": "misStepFocus",
+            "val": true
           }
         ],
-        "desc": "自身暴+20%/伤+30% · 减压10",
-        "cooldown": 1
+        "desc": "减压10+暴15%+清减速·强移1格亮锋芒",
+        "cooldown": 3
       }
     ]
   },
@@ -3105,204 +3015,216 @@
       "move": 50
     },
     "fixedPassive": {
-      "id": "lla_hex_bind",
-      "name": "开源咒缚链",
-      "desc": "施减益降全抗20%，叠咒契(0-3)强化疗愈与灌注"
+          "id": "lla_pact_exchange",
+          "name": "诅咒契约代价交换",
+          "desc": "自承压力/血/DoT换强咒，可转嫁自身DoT反噬敌方"
     },
     "skills": [
-      {
-        "id": "lla_1",
-        "name": "宿命咒缚锁链",
-        "type": "ranged",
-        "fromRanks": [
-          2,
-          3,
-          4
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "single",
-        "acc": 98,
-        "dmgMin": 6,
-        "dmgMax": 10,
-        "crit": 10,
-        "stress": 0,
-        "effects": [
           {
-            "type": "stun",
-            "chance": 135
+                "id": "lla_1",
+                "name": "宿命咒缚锁链",
+                "type": "ranged",
+                "fromRanks": [
+                      2,
+                      3,
+                      4
+                ],
+                "targetRanks": [
+                      1,
+                      2,
+                      3,
+                      4
+                ],
+                "targetScope": "single",
+                "acc": 94,
+                "dmgMin": 5,
+                "dmgMax": 8,
+                "crit": 8,
+                "stress": 0,
+                "effects": [
+                      {
+                            "type": "stun",
+                            "chance": 135
+                      },
+                      {
+                            "type": "pull",
+                            "amount": 2,
+                            "chance": 130
+                      },
+                      {
+                            "type": "curse",
+                            "dur": 3,
+                            "chance": 140
+                      }
+                ],
+                "desc": "自承+8压拉晕衰变；压力>=40附易伤穿甲40%"
           },
           {
-            "type": "pull",
-            "amount": 2,
-            "chance": 130
+                "id": "lla_2",
+                "name": "抗性剥离血阵",
+                "type": "ranged",
+                "fromRanks": [
+                      3,
+                      4
+                ],
+                "targetRanks": [
+                      1,
+                      2,
+                      3,
+                      4
+                ],
+                "targetScope": "all",
+                "acc": 93,
+                "dmgMin": 3,
+                "dmgMax": 5,
+                "crit": 5,
+                "stress": 0,
+                "cooldown": 3,
+                "effects": [
+                      {
+                            "type": "debuff",
+                            "stat": "res_all",
+                            "val": -25,
+                            "dur": 2,
+                            "chance": 140
+                      },
+                      {
+                            "type": "void",
+                            "dur": 3,
+                            "chance": 125
+                      },
+                      {
+                            "type": "debuff",
+                            "stat": "spd",
+                            "val": -4,
+                            "dur": 3,
+                            "chance": 130
+                      }
+                ],
+                "desc": "自扣12%血挂流血，换全敌降全抗虚空+破甲12%"
           },
           {
-            "type": "curse",
-            "dur": 3,
-            "chance": 140
+                "id": "lla_3",
+                "name": "蚀命转嫁疗愈",
+                "type": "heal",
+                "fromRanks": [
+                      3,
+                      4
+                ],
+                "targetRanks": [
+                      1,
+                      2,
+                      3,
+                      4
+                ],
+                "targetScope": "ally",
+                "acc": 100,
+                "dmgMin": 0,
+                "dmgMax": 0,
+                "crit": 0,
+                "stress": 0,
+                "cooldown": 3,
+                "effects": [
+                      {
+                            "type": "heal",
+                            "min": 10,
+                            "max": 16
+                      },
+                      {
+                            "type": "buff",
+                            "stat": "prot",
+                            "val": 10,
+                            "dur": 2
+                      },
+                      {
+                            "type": "hot",
+                            "val": 3,
+                            "dur": 3,
+                            "stacks": 1
+                      },
+                      {
+                            "type": "sot",
+                            "val": 6,
+                            "dur": 3,
+                            "stacks": 1
+                      }
+                ],
+                "desc": "奶队友并吸其全DoT转嫁自身，按层数真伤敌方"
+          },
+          {
+                "id": "lla_4",
+                "name": "血咒灌注契约",
+                "type": "buff",
+                "fromRanks": [
+                      3,
+                      4
+                ],
+                "targetRanks": [
+                      1,
+                      2,
+                      3,
+                      4
+                ],
+                "targetScope": "ally",
+                "acc": 100,
+                "dmgMin": 0,
+                "dmgMax": 0,
+                "crit": 0,
+                "stress": 0,
+                "cooldown": 2,
+                "effects": [
+                      {
+                            "type": "buff",
+                            "stat": "dmgPct",
+                            "val": 32,
+                            "dur": 2
+                      },
+                      {
+                            "type": "buff",
+                            "stat": "crit",
+                            "val": 12,
+                            "dur": 2
+                      }
+                ],
+                "desc": "友军+32%伤/+12%暴+10压；自身前移1格"
+          },
+          {
+                "id": "lla_5",
+                "name": "厄运反噬爆裂",
+                "type": "ranged",
+                "fromRanks": [
+                      1,
+                      2,
+                      3
+                ],
+                "targetRanks": [
+                      1,
+                      2,
+                      3,
+                      4
+                ],
+                "targetScope": "single",
+                "acc": 94,
+                "dmgMin": 6,
+                "dmgMax": 9,
+                "crit": 8,
+                "stress": 0,
+                "cooldown": 2,
+                "effects": [
+                      {
+                            "type": "blight",
+                            "dmg": 6,
+                            "dur": 2,
+                            "chance": 120
+                      },
+                      {
+                            "type": "curse",
+                            "dur": 3,
+                            "chance": 125
+                      }
+                ],
+                "desc": "剧毒衰变；转嫁自身全DoT给敌加真伤，高压泄压"
           }
-        ],
-        "desc": "拉至前排 · 眩晕+衰变"
-      },
-      {
-        "id": "lla_2",
-        "name": "抗性剥离咒阵",
-        "type": "ranged",
-        "fromRanks": [
-          2,
-          3,
-          4
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "all",
-        "acc": 96,
-        "dmgMin": 4,
-        "dmgMax": 7,
-        "crit": 6,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "debuff",
-            "stat": "res_all",
-            "val": -35,
-            "dur": 3,
-            "chance": 150
-          },
-          {
-            "type": "void",
-            "dur": 3,
-            "chance": 125
-          },
-          {
-            "type": "debuff",
-            "stat": "spd",
-            "val": -4,
-            "dur": 3,
-            "chance": 130
-          }
-        ],
-        "desc": "全体全抗-35% · 速度-4"
-      },
-      {
-        "id": "lla_3",
-        "name": "秘术羊绒疗愈",
-        "type": "heal",
-        "fromRanks": [
-          3,
-          4
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "ally",
-        "acc": 100,
-        "dmgMin": 0,
-        "dmgMax": 0,
-        "crit": 0,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "heal",
-            "min": 12,
-            "max": 22
-          },
-          {
-            "type": "buff",
-            "stat": "prot",
-            "val": 15,
-            "dur": 2
-          }
-        ],
-        "desc": "高上限治疗 · 净化+护甲",
-        "cooldown": 2
-      },
-      {
-        "id": "lla_4",
-        "name": "咒力灌注契约",
-        "type": "buff",
-        "fromRanks": [
-          3,
-          4
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "ally",
-        "acc": 100,
-        "dmgMin": 0,
-        "dmgMax": 0,
-        "crit": 0,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "buff",
-            "stat": "dmgPct",
-            "val": 42,
-            "dur": 3
-          },
-          {
-            "type": "buff",
-            "stat": "crit",
-            "val": 15,
-            "dur": 3
-          }
-        ],
-        "desc": "单体友军3T：伤+42%/暴+15%",
-        "cooldown": 1
-      },
-      {
-        "id": "lla_5",
-        "name": "蚀骨咒怨爆发",
-        "type": "ranged",
-        "fromRanks": [
-          1,
-          2,
-          3
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "single",
-        "acc": 96,
-        "dmgMin": 10,
-        "dmgMax": 16,
-        "crit": 14,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "blight",
-            "dmg": 9,
-            "dur": 3,
-            "chance": 130
-          },
-          {
-            "type": "curse",
-            "dur": 3,
-            "chance": 125
-          }
-        ],
-        "desc": "单体高额剧毒+衰变",
-        "cooldown": 1
-      }
     ]
   },
   {
@@ -3310,7 +3232,7 @@
     "id": "longcat_hunter",
     "zh_name": "LongCat 龙猫",
     "classZh": "抗压 · 巨兽猎手",
-    "modArchetype": "孤胆巨兽猎人·钢铁心智抗压核心（纯陷阱/猎杀，无召唤）",
+    "modArchetype": "孤胆巨兽猎人·巨兽/Boss专精与蓄力打断抗压核心",
     "sprite": "../assets/dd_heroes/4k/longcat_hunter.webp",
     "canDegrade": false,
     "prefRanks": [
@@ -3336,7 +3258,7 @@
     "fixedPassive": {
       "id": "lct_iron_will",
       "name": "钢铁心智 · 巨兽克星",
-      "desc": "承压-40%·对巨兽+35%，叠猎印(0-3)强化贯杀"
+      "desc": "承压-40%·2格+25%·Boss+45%·小怪-8命"
     },
     "skills": [
       {
@@ -3355,9 +3277,9 @@
           4
         ],
         "targetScope": "single",
-        "acc": 96,
-        "dmgMin": 11,
-        "dmgMax": 18,
+        "acc": 98,
+        "dmgMin": 12,
+        "dmgMax": 19,
         "crit": 18,
         "stress": 0,
         "effects": [
@@ -3368,18 +3290,19 @@
           {
             "type": "sunder",
             "dur": 3,
-            "chance": 125
+            "chance": 135
           },
           {
             "type": "armorPierce",
-            "val": true
+            "val": true,
+            "conditional": "giant"
           }
         ],
-        "desc": "穿甲 · 对精英/Boss伤+45%"
+        "desc": "破甲·巨兽/Boss穿甲+45%·断蓄力必暴"
       },
       {
         "id": "lct_2",
-        "name": "钢铁意志嘲讽",
+        "name": "钢铁意志固守",
         "type": "buff",
         "fromRanks": [
           1,
@@ -3400,24 +3323,40 @@
         "stress": 0,
         "effects": [
           {
-            "type": "buff",
-            "stat": "dmgPct",
-            "val": 18,
-            "dur": 3
+            "type": "stressHeal",
+            "val": 24
           },
           {
             "type": "buff",
-            "stat": "crit",
-            "val": 10,
-            "dur": 3
+            "stat": "prot",
+            "val": 20,
+            "dur": 2
+          },
+          {
+            "type": "riposte",
+            "dur": 2,
+            "dmgMod": 0.9
+          },
+          {
+            "type": "buff",
+            "stat": "res_move",
+            "val": 50,
+            "dur": 2
+          },
+          {
+            "type": "debuff",
+            "stat": "spd",
+            "val": -3,
+            "dur": 2,
+            "chance": 200
           }
         ],
-        "desc": "自减压24 · 护甲+20%+反击",
+        "desc": "减压24+甲20%+2T反击+抗移50%·速-3",
         "cooldown": 2
       },
       {
         "id": "lct_3",
-        "name": "寒铁捕兽夹",
+        "name": "寒铁捕兽重夹",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -3429,23 +3368,29 @@
           3
         ],
         "targetScope": "single",
-        "acc": 95,
+        "acc": 96,
         "dmgMin": 8,
         "dmgMax": 13,
         "crit": 12,
         "stress": 0,
         "effects": [
           {
+            "type": "bleed",
+            "dmg": 4,
+            "dur": 3,
+            "chance": 130
+          },
+          {
             "type": "freeze",
             "dur": 2,
-            "chance": 120
+            "chance": 125
           },
           {
             "type": "stun",
-            "chance": 115
+            "chance": 120
           }
         ],
-        "desc": "流血+冻结+眩晕(无召唤)",
+        "desc": "流血冰晕·巨兽2T锚定·小怪拉前1格",
         "cooldown": 2
       },
       {
@@ -3483,9 +3428,13 @@
             "stat": "crit",
             "val": 8,
             "dur": 3
+          },
+          {
+            "type": "lctBonfireWatch",
+            "val": true
           }
         ],
-        "desc": "全队减压10 · 光照+18 · 加暴",
+        "desc": "全队减压10光+18暴+8·危局抗压·伤-15%",
         "cooldown": 3
       },
       {
@@ -3508,16 +3457,13 @@
         "stress": 0,
         "effects": [
           {
-            "type": "bonusVsMarked",
-            "val": 0.4
-          },
-          {
-            "type": "pull",
-            "delta": -1,
-            "chance": 120
+            "type": "bleed",
+            "dmg": 7,
+            "dur": 3,
+            "chance": 145
           }
         ],
-        "desc": "近战高额流血斩击",
+        "desc": "重流血7·破甲/流血巨兽追12%伤自回10%",
         "cooldown": 1
       }
     ]
@@ -3527,7 +3473,7 @@
     "id": "mimo_jester",
     "zh_name": "MiMo 女仆兔娘",
     "classZh": "小丑 · 魅惑",
-    "modArchetype": "马戏团魅惑小丑·洗脑内讧 + 终曲核爆（社区Mod驯兽师×小丑风）",
+    "modArchetype": "马戏团魅惑小丑·魅惑倒戈与敌阵乱序失神破绽流",
     "sprite": "../assets/dd_heroes/4k/mimo_jester.webp",
     "canDegrade": false,
     "prefRanks": [
@@ -3552,8 +3498,8 @@
     },
     "fixedPassive": {
       "id": "mim_charm_finale",
-      "name": "兔耳魅惑终曲",
-      "desc": "魅惑/舞步叠「谢幕」，终曲伤害最高×2"
+      "name": "兔耳失神协奏",
+      "desc": "敌魅惑攻友或被乱序换位:全队减压4挂2T破绽"
     },
     "skills": [
       {
@@ -3582,7 +3528,7 @@
           {
             "type": "charm",
             "dur": 1,
-            "chance": 130
+            "chance": 135
           },
           {
             "type": "curse",
@@ -3590,7 +3536,7 @@
             "chance": 130
           }
         ],
-        "desc": "魅惑目标下回合倒戈攻友"
+        "desc": "魅惑1T倒戈+25%+衰变·免疫挂破绽-20攻"
       },
       {
         "id": "mim_2",
@@ -3629,9 +3575,13 @@
             "stat": "crit",
             "val": 12,
             "dur": 3
+          },
+          {
+            "type": "mimFlawPierce",
+            "val": true
           }
         ],
-        "desc": "单友减压16 · 提速+暴击",
+        "desc": "单友减压16速5暴12·打魅惑/破绽穿30%",
         "cooldown": 1
       },
       {
@@ -3646,7 +3596,7 @@
           2,
           3
         ],
-        "targetScope": "back2",
+        "targetScope": "cleave",
         "acc": 96,
         "dmgMin": 16,
         "dmgMax": 24,
@@ -3654,8 +3604,10 @@
         "stress": 0,
         "effects": [
           {
-            "type": "selfMove",
-            "delta": -1
+            "type": "bleed",
+            "dmg": 4,
+            "dur": 3,
+            "chance": 125
           },
           {
             "type": "debuff",
@@ -3663,9 +3615,13 @@
             "val": -12,
             "dur": 2,
             "chance": 125
+          },
+          {
+            "type": "selfMove",
+            "delta": -1
           }
         ],
-        "desc": "前跳1格 · 中排2人流血 · 叠谢幕"
+        "desc": "中2敌流血降闪+前跳1·强换2敌触破绽"
       },
       {
         "id": "mim_4",
@@ -3682,7 +3638,7 @@
           4
         ],
         "targetScope": "all",
-        "acc": 92,
+        "acc": 94,
         "dmgMin": 9,
         "dmgMax": 15,
         "crit": 10,
@@ -3697,10 +3653,15 @@
           },
           {
             "type": "shuffle",
-            "chance": 110
+            "chance": 115
+          },
+          {
+            "type": "void",
+            "dur": 3,
+            "chance": 120
           }
         ],
-        "desc": "全体降命+乱序 · 虚空",
+        "desc": "全降命乱序虚空·换位挂破绽·魅惑必暴",
         "cooldown": 1
       },
       {
@@ -3725,6 +3686,10 @@
         "stress": 0,
         "effects": [
           {
+            "type": "armorPierce",
+            "val": true
+          },
+          {
             "type": "selfMove",
             "delta": 3
           },
@@ -3740,7 +3705,7 @@
             "dur": 2
           }
         ],
-        "desc": "穿甲超高暴终结 · 跃回4号位",
+        "desc": "穿甲跃回4位·按目标与全场破绽爆发",
         "cooldown": 2
       }
     ]
@@ -3845,9 +3810,9 @@
   }
 
 
-  const _HERO_SEC_BASE = {"ds_whale": {"critDmg": 150, "armorPen": 10, "statusPotency": 10, "procRate": 5, "skillHaste": 8}, "gpt_dragon": {"critDmg": 155, "armorPen": 12, "statusPotency": 8, "procRate": 5, "skillHaste": 5}, "claude_flame": {"critDmg": 155, "armorPen": 6, "statusPotency": 18, "procRate": 8, "skillHaste": 8}, "gemini_cat": {"critDmg": 165, "armorPen": 8, "statusPotency": 6, "procRate": 14, "skillHaste": 10}, "grok_vamp": {"critDmg": 160, "armorPen": 8, "statusPotency": 16, "procRate": 10, "skillHaste": 6}, "sd_seed": {"critDmg": 150, "armorPen": 5, "statusPotency": 22, "procRate": 12, "skillHaste": 8}, "minimax_conch": {"critDmg": 145, "armorPen": 0, "statusPotency": 12, "procRate": 8, "skillHaste": 15}, "kimi_moon": {"critDmg": 170, "armorPen": 15, "statusPotency": 5, "procRate": 8, "skillHaste": 6}, "glm_fox": {"critDmg": 155, "armorPen": 6, "statusPotency": 18, "procRate": 10, "skillHaste": 10}, "qwen_summon": {"critDmg": 150, "armorPen": 8, "statusPotency": 14, "procRate": 14, "skillHaste": 12}, "wenxin_antique": {"critDmg": 155, "armorPen": 6, "statusPotency": 14, "procRate": 12, "skillHaste": 8}, "mistral_baguette": {"critDmg": 165, "armorPen": 14, "statusPotency": 8, "procRate": 12, "skillHaste": 8}, "llama_alpaca": {"critDmg": 145, "armorPen": 4, "statusPotency": 20, "procRate": 10, "skillHaste": 12}, "longcat_hunter": {"critDmg": 160, "armorPen": 16, "statusPotency": 8, "procRate": 6, "skillHaste": 6}, "mimo_jester": {"critDmg": 160, "armorPen": 6, "statusPotency": 12, "procRate": 15, "skillHaste": 14}};
+  const _HERO_SEC_BASE = {"ds_whale": {"critDmg": 150, "armorPen": 10, "statusPotency": 10, "procRate": 5, "skillHaste": 8}, "gpt_dragon": {"critDmg": 155, "armorPen": 12, "statusPotency": 8, "procRate": 5, "skillHaste": 5}, "claude_flame": {"critDmg": 155, "armorPen": 6, "statusPotency": 18, "procRate": 8, "skillHaste": 8}, "gemini_cat": {"critDmg": 165, "armorPen": 8, "statusPotency": 6, "procRate": 14, "skillHaste": 10}, "grok_vamp": {"critDmg": 160, "armorPen": 8, "statusPotency": 16, "procRate": 10, "skillHaste": 6}, "sd_seed": {"critDmg": 150, "armorPen": 5, "statusPotency": 22, "procRate": 12, "skillHaste": 8}, "minimax_conch": {"critDmg": 150, "armorPen": 4, "statusPotency": 28, "procRate": 20, "skillHaste": 15}, "kimi_moon": {"critDmg": 170, "armorPen": 15, "statusPotency": 5, "procRate": 8, "skillHaste": 6}, "glm_fox": {"critDmg": 155, "armorPen": 6, "statusPotency": 18, "procRate": 10, "skillHaste": 10}, "qwen_summon": {"critDmg": 150, "armorPen": 8, "statusPotency": 14, "procRate": 14, "skillHaste": 12}, "wenxin_antique": {"critDmg": 155, "armorPen": 6, "statusPotency": 14, "procRate": 12, "skillHaste": 8}, "mistral_baguette": {"critDmg": 165, "armorPen": 14, "statusPotency": 8, "procRate": 12, "skillHaste": 8}, "llama_alpaca": {"critDmg": 145, "armorPen": 4, "statusPotency": 20, "procRate": 10, "skillHaste": 12}, "longcat_hunter": {"critDmg": 160, "armorPen": 16, "statusPotency": 8, "procRate": 6, "skillHaste": 6}, "mimo_jester": {"critDmg": 160, "armorPen": 6, "statusPotency": 12, "procRate": 15, "skillHaste": 14}};
   const _C9_SK_SUPPORT_ADAPT = {
-    minimax_conch:  { effectDurBonus: 1, effectStackBonus: 0, hot: { val: 4, dur: 3 }, sot: { val: 5, dur: 3 } },
+    minimax_conch:  { effectDurBonus: 1, effectStackBonus: 0 },
     llama_alpaca:   { effectDurBonus: 1, effectStackBonus: 1, hot: { val: 3, dur: 3 }, sot: { val: 6, dur: 3 } },
     ds_whale:       { effectDurBonus: 1, effectStackBonus: 0, hot: { val: 4, dur: 3 }, sot: null },
     wenxin_antique: { effectDurBonus: 1, effectStackBonus: 1, hot: null, sot: { val: 5, dur: 3 } },

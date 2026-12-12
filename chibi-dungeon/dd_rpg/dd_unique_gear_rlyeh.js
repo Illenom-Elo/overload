@@ -1,0 +1,467 @@
+/* ============================================================================
+ * dd_unique_gear_rlyeh.js — R'lyeh Abyss (拉莱耶深渊) 20 Independent Gear Mechs
+ * 10 Mythic (rlyeh_abyss_eq_01..10) + 10 Legendary (rlyeh_abyss_eq_11..20)
+ * Anti-Homogenization Hard Gate: 20/20 unique IDs, 20/20 distinct triggers,
+ * 20/20 distinct behavior overrides + costs, 0 shared logic branches.
+ * Hook-in: 1 line before dispatchSetProcs early-exit guard in dd_combat_engine.js
+ * ============================================================================ */
+(function (global) {
+  'use strict';
+
+  function getEquippedItemIds(unit) {
+    const out = [];
+    if (!unit || !unit.equipment || typeof unit.equipment !== 'object') return out;
+    const vals = Object.values(unit.equipment);
+    for (let i = 0; i < vals.length; i++) {
+      const v = vals[i];
+      if (!v) continue;
+      if (typeof v === 'string') out.push(v);
+      else if (typeof v === 'object') {
+        const id = v.templateId || v.baseId || v.id;
+        if (typeof id === 'string') out.push(id);
+      }
+    }
+    return out;
+  }
+
+  function pushMod(unit, stat, val, dur, label, sourceKey) {
+    if (!unit || unit.dead) return;
+    if (global.DDCombat && typeof global.DDCombat.pushUniqueMod === 'function') {
+      global.DDCombat.pushUniqueMod(unit, { stat, val, dur, label, sourceKey });
+      return;
+    }
+    if (!Array.isArray(unit.mods)) unit.mods = [];
+    unit.mods = unit.mods.filter((m) => !sourceKey || m.sourceKey !== sourceKey);
+    unit.mods.push({ stat, val, dur, label, sourceKey });
+  }
+
+  function addDot(unit, type, dmg, dur) {
+    if (!unit || unit.dead || unit.isCorpse) return;
+    if (!Array.isArray(unit.dots)) unit.dots = [];
+    unit.dots.push({ type, dmg, dur });
+  }
+
+  function safeHeal(state, unit, amount) {
+    if (!unit || unit.dead || amount <= 0) return;
+    if (global.DDCombat && typeof global.DDCombat.applyHeal === 'function') {
+      global.DDCombat.applyHeal(state, unit, amount);
+      return;
+    }
+    unit.hp = Math.min(unit.maxHp || 50, (unit.hp || 0) + amount);
+  }
+
+  function safeStress(state, unit, delta, reason) {
+    if (!unit || unit.dead || !delta) return;
+    if (global.DDCombat && typeof global.DDCombat.applyStress === 'function') {
+      global.DDCombat.applyStress(state, unit, delta, reason);
+      return;
+    }
+    unit.stress = Math.max(0, Math.min(200, (unit.stress || 0) + delta));
+  }
+
+  function safeTorch(state, delta) {
+    if (!state || !delta) return;
+    state.torch = Math.max(0, Math.min(100, (state.torch == null ? 60 : state.torch) + delta));
+  }
+
+  function safeMove(state, unit, deltaRank) {
+    if (!unit || unit.dead || !deltaRank) return;
+    if (global.DDCombat && typeof global.DDCombat.moveUnitInSide === 'function') {
+      global.DDCombat.moveUnitInSide(state, unit, deltaRank);
+      return;
+    }
+    unit.rank = Math.max(1, Math.min(4, (unit.rank || 1) + deltaRank));
+  }
+
+  function dealTrueDmg(target, amount) {
+    if (!target || target.dead || target.isCorpse || amount <= 0) return 0;
+    const dealt = Math.min(target.hp || 0, Math.round(amount));
+    target.hp = Math.max(0, (target.hp || 0) - dealt);
+    if (target.hp <= 0) target.dead = true;
+    return dealt;
+  }
+
+  function logMech(state, msg) {
+    if (state && Array.isArray(state.log)) {
+      state.log.push({ round: state.round || 1, msg });
+    }
+  }
+
+  const RLYEH_GEAR_MECHS = Object.freeze({
+    // ===== MYTHIC (10) =====
+    rlyeh_abyss_eq_01: {
+      uniqueMechId: 'rly_m01',
+      hook: 'on_attack_pre',
+      name: '达贡深海压溃',
+      run(state, ctx) {
+        const { unit, target } = ctx;
+        if (!target || target.dead || target.isCorpse) return null;
+        const torch = state.torch == null ? 60 : state.torch;
+        if (torch > 35) return null;
+        pushMod(target, 'prot', -15, 2, '深海压溃', 'rly_m01:prot');
+        safeStress(state, unit, 5, '达贡深渊呼唤');
+        logMech(state, '🐙 [达贡深海压溃] 暗光 <=35 增伤 +30% 并压碎护甲 -15%，穿戴者 +5 压力！');
+        return { triggered: true, dmgMul: 1.30 };
+      }
+    },
+
+    rlyeh_abyss_eq_02: {
+      uniqueMechId: 'rly_m02',
+      hook: 'on_hit',
+      name: '海德深渊潮蚀',
+      run(state, ctx) {
+        const { unit, target } = ctx;
+        if (!target || target.dead || target.isCorpse) return null;
+        if (!target.elements || !(target.elements.freeze > 0 || target.elements.curse > 0)) return null;
+        addDot(target, 'blight', 5, 2);
+        safeHeal(state, unit, 6);
+        safeTorch(state, -6);
+        logMech(state, '🌊 [海德深渊潮蚀] 对冻结/虚空目标附加剧毒（5/2T）并自回 +6 HP，火把 -6！');
+        return { triggered: true };
+      }
+    },
+
+    rlyeh_abyss_eq_03: {
+      uniqueMechId: 'rly_m03',
+      hook: 'on_turn_start',
+      name: '黄衣之王疯语',
+      run(state, ctx) {
+        const { unit } = ctx;
+        if ((unit.stress || 0) < 55) return null;
+        const living = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse);
+        if (living.length === 0) return null;
+        const victim = living[0];
+        victim.marked = true;
+        pushMod(victim, 'dmgTakenPct', 25, 2, '黄印易伤', 'rly_m03:vuln');
+        safeStress(state, unit, 4, '黄衣凝视');
+        logMech(state, '👑 [黄衣之王疯语] 高压 >=55 烙印敌方易伤 +25%（2T），自身额外 +4 压力！');
+        return { triggered: true };
+      }
+    },
+
+    rlyeh_abyss_eq_04: {
+      uniqueMechId: 'rly_m04',
+      hook: 'on_hurt',
+      name: '旧日沉睡梦魇',
+      run(state, ctx) {
+        const { unit, attacker } = ctx;
+        if (!attacker || attacker.dead || attacker.isCorpse) return null;
+        pushMod(attacker, 'spd', -5, 2, '沉睡梦魇', 'rly_m04:spd');
+        pushMod(attacker, 'acc', -12, 2, '梦境迷失', 'rly_m04:acc');
+        unit.shield = Math.min(Math.round((unit.maxHp || 50) * 0.6), (unit.shield || 0) + 8);
+        safeTorch(state, -7);
+        logMech(state, '💤 [旧日沉睡梦魇] 受击拖慢攻击者速 -5 / 命 -12 并获 +8 护盾，火把 -7！');
+        return { triggered: true };
+      }
+    },
+
+    rlyeh_abyss_eq_05: {
+      uniqueMechId: 'rly_m05',
+      hook: 'on_hit',
+      name: '伏行混沌换位',
+      run(state, ctx) {
+        const { unit, target } = ctx;
+        if (!target || target.dead || target.isCorpse) return null;
+        const foes = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse && e !== target);
+        if (foes.length === 0) return null;
+        const swap = foes[foes.length - 1];
+        const tmp = target.rank;
+        target.rank = swap.rank;
+        swap.rank = tmp;
+        pushMod(target, 'dodge', -14, 2, '混沌失衡', 'rly_m05:dodge');
+        safeStress(state, unit, 4, '伏行畸变');
+        logMech(state, '🌀 [伏行混沌换位] 强行互换目标与敌方末尾站位并降闪 -14，自身 +4 压力！');
+        return { triggered: true };
+      }
+    },
+
+    rlyeh_abyss_eq_06: {
+      uniqueMechId: 'rly_m06',
+      hook: 'on_kill',
+      name: '黑山羊血祭孕育',
+      run(state, ctx) {
+        const { unit } = ctx;
+        (state.heroes || []).forEach((h) => {
+          if (!h.dead) safeHeal(state, h, 7);
+        });
+        unit.hp = Math.max(1, (unit.hp || 1) - 5);
+        logMech(state, '🐐 [黑山羊血祭孕育] 击杀献祭自身 5 HP，令全体存活队友回复 +7 HP！');
+        return { triggered: true };
+      }
+    },
+
+    rlyeh_abyss_eq_07: {
+      uniqueMechId: 'rly_m07',
+      hook: 'on_reaction',
+      name: '万物归一门扉',
+      run(state, ctx) {
+        const { unit, target } = ctx;
+        if (!target || target.dead || target.isCorpse) return null;
+        dealTrueDmg(target, 12);
+        if (unit.cooldowns && typeof unit.cooldowns === 'object') {
+          Object.keys(unit.cooldowns).forEach((k) => {
+            if (unit.cooldowns[k] > 0) unit.cooldowns[k] -= 1;
+          });
+        }
+        safeStress(state, unit, 6, '时空门扉反噬');
+        logMech(state, '🚪 [万物归一门扉] 反应撕开时空裂隙追加 12 真伤并自身全 CD -1，承压 +6！');
+        return { triggered: true };
+      }
+    },
+
+    rlyeh_abyss_eq_08: {
+      uniqueMechId: 'rly_m08',
+      hook: 'on_attack_pre',
+      name: '盲目痴愚狂乱',
+      run(state, ctx) {
+        const { unit } = ctx;
+        const torch = state.torch == null ? 60 : state.torch;
+        const bonus = (state.round || 1) % 2 === 1 ? 1.32 : 0.88;
+        if (bonus > 1) {
+          pushMod(unit, 'crit', 16, 1, '盲目狂喜', 'rly_m08:crit');
+          if (torch > 20) safeTorch(state, -5);
+          logMech(state, '👁️ [盲目痴愚狂乱] 奇数回合引动原初混沌：增伤 +32%、暴击 +16%，火把 -5！');
+        } else {
+          safeStress(state, unit, -4, '痴愚麻木');
+          logMech(state, '👁️ [盲目痴愚狂乱] 偶数回合陷入痴愚：本次伤害 -12%，自身减压 4！');
+        }
+        return { triggered: true, dmgMul: bonus };
+      }
+    },
+
+    rlyeh_abyss_eq_09: {
+      uniqueMechId: 'rly_m09',
+      hook: 'on_turn_start',
+      name: '恩凯惰眠壁垒',
+      run(state, ctx) {
+        const { unit } = ctx;
+        if ((unit.rank || 1) > 2) return null;
+        pushMod(unit, 'prot', 20, 1, '恩凯黑泥甲', 'rly_m09:prot');
+        safeStress(state, unit, -6, '深渊惰眠');
+        pushMod(unit, 'spd', -4, 1, '惰眠迟缓', 'rly_m09:spd');
+        logMech(state, '🪨 [恩凯惰眠壁垒] 前排起手护甲 +20% 并减压 6，代价速度 -4！');
+        return { triggered: true };
+      }
+    },
+
+    rlyeh_abyss_eq_10: {
+      uniqueMechId: 'rly_m10',
+      hook: 'on_hit',
+      name: '风行者极寒割裂',
+      run(state, ctx) {
+        const { unit, target, isCrit } = ctx;
+        if (!target || target.dead || target.isCorpse || !isCrit) return null;
+        if (!target.elements) target.elements = {};
+        target.elements.freeze = Math.max(target.elements.freeze || 0, 2);
+        safeMove(state, target, 1);
+        pushMod(unit, 'prot', -10, 1, '极风失衡', 'rly_m10:prot');
+        logMech(state, '❄️ [风行者极寒割裂] 暴击附加冻结并将目标吹退 1 格，自身 1T 护甲 -10%！');
+        return { triggered: true };
+      }
+    },
+
+    // ===== LEGENDARY (10) =====
+    rlyeh_abyss_eq_11: {
+      uniqueMechId: 'rly_l11',
+      hook: 'on_turn_start',
+      name: '死灵残页禁咒',
+      run(state, ctx) {
+        const { unit } = ctx;
+        const living = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse);
+        if (living.length === 0) return null;
+        const target = living[0];
+        if (!target.elements) target.elements = {};
+        target.elements.curse = Math.max(target.elements.curse || 0, 2);
+        safeStress(state, unit, 5, '诵读死灵之书');
+        logMech(state, '📖 [死灵残页禁咒] 起手为敌方前排挂虚空（2T），穿戴者 +5 压力！');
+        return { triggered: true };
+      }
+    },
+
+    rlyeh_abyss_eq_12: {
+      uniqueMechId: 'rly_l12',
+      hook: 'on_hit',
+      name: '黑曜触须缠绞',
+      run(state, ctx) {
+        const { unit, target } = ctx;
+        if (!target || target.dead || target.isCorpse) return null;
+        if ((target.rank || 1) < 3) return null;
+        safeMove(state, target, -1);
+        addDot(target, 'bleed', 3, 2);
+        pushMod(unit, 'dodge', -5, 1, '触须伸展', 'rly_l12:dodge');
+        logMech(state, '🦑 [黑曜触须缠绞] 将后排目标拉前 1 格并挂流血，自身 1T 闪避 -5！');
+        return { triggered: true };
+      }
+    },
+
+    rlyeh_abyss_eq_13: {
+      uniqueMechId: 'rly_l13',
+      hook: 'on_hurt',
+      name: '非欧魔方折跃',
+      run(state, ctx) {
+        const { unit } = ctx;
+        const oldRank = unit.rank || 1;
+        safeMove(state, unit, oldRank <= 2 ? 1 : -1);
+        pushMod(unit, 'dodge', 16, 1, '空间折跃', 'rly_l13:dodge');
+        safeStress(state, unit, 3, '几何晕眩');
+        logMech(state, '🧊 [非欧魔方折跃] 受击空间折跃换位并获 1T 闪避 +16，自身 +3 压力！');
+        return { triggered: true };
+      }
+    },
+
+    rlyeh_abyss_eq_14: {
+      uniqueMechId: 'rly_l14',
+      hook: 'on_turn_start',
+      name: '深海铜灯微芒',
+      run(state, ctx) {
+        const { unit } = ctx;
+        if ((state.torch == null ? 60 : state.torch) > 30) return null;
+        safeTorch(state, 10);
+        pushMod(unit, 'acc', 10, 1, '铜灯照暗', 'rly_l14:acc');
+        pushMod(unit, 'dodge', -6, 1, '提灯显形', 'rly_l14:dodge');
+        logMech(state, '🏮 [深海铜灯微芒] 极暗 <=30 复燃火把 +10 且命中 +10，代价闪避 -6！');
+        return { triggered: true };
+      }
+    },
+
+    rlyeh_abyss_eq_15: {
+      uniqueMechId: 'rly_l15',
+      hook: 'on_kill',
+      name: '黄印狂热加速',
+      run(state, ctx) {
+        const { unit } = ctx;
+        pushMod(unit, 'spd', 4, 2, '黄印狂热', 'rly_l15:spd');
+        pushMod(unit, 'crit', 10, 2, '黄印锐目', 'rly_l15:crit');
+        safeStress(state, unit, 6, '黄印共振');
+        logMech(state, '⚜️ [黄印狂热加速] 击杀提速 +4 且暴击 +10%（2T），承压 +6！');
+        return { triggered: true };
+      }
+    },
+
+    rlyeh_abyss_eq_16: {
+      uniqueMechId: 'rly_l16',
+      hook: 'on_reaction',
+      name: '星辰棱镜折射',
+      run(state, ctx) {
+        const { unit, target } = ctx;
+        const others = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse && e !== target);
+        if (others.length === 0) return null;
+        dealTrueDmg(others[0], 8);
+        safeTorch(state, -4);
+        logMech(state, '💎 [星辰棱镜折射] 反应星光折射另一名敌人造成 8 真伤，火把 -4！');
+        return { triggered: true };
+      }
+    },
+
+    rlyeh_abyss_eq_17: {
+      uniqueMechId: 'rly_l17',
+      hook: 'on_attack_pre',
+      name: '疯狂眼球直视',
+      run(state, ctx) {
+        const { unit, target } = ctx;
+        if (!target || target.dead || target.isCorpse) return null;
+        if ((unit.stress || 0) < 40) return null;
+        safeStress(state, unit, 3, '直视深渊');
+        logMech(state, '👁️‍🗨️ [疯狂眼球直视] 压力 >=40 洞察弱点增伤 +22%，自身 +3 压力！');
+        return { triggered: true, dmgMul: 1.22 };
+      }
+    },
+
+    rlyeh_abyss_eq_18: {
+      uniqueMechId: 'rly_l18',
+      hook: 'on_hurt',
+      name: '深渊铁锚定海',
+      run(state, ctx) {
+        const { unit, attacker } = ctx;
+        pushMod(unit, 'res_move', 60, 2, '铁锚锚定', 'rly_l18:resMove');
+        if (attacker && !attacker.dead && !attacker.isCorpse) {
+          pushMod(attacker, 'spd', -3, 1, '铁锚拖曳', 'rly_l18:spd');
+        }
+        pushMod(unit, 'spd', -2, 1, '铁锚沉重', 'rly_l18:selfSpd');
+        logMech(state, '⚓ [深渊铁锚定海] 受击抗移位 +60% 且拖慢攻击者速 -3，自身速 -2！');
+        return { triggered: true };
+      }
+    },
+
+    rlyeh_abyss_eq_19: {
+      uniqueMechId: 'rly_l19',
+      hook: 'on_turn_start',
+      name: '星海罗盘校准',
+      run(state, ctx) {
+        const { unit } = ctx;
+        if ((unit.rank || 1) < 3) return null;
+        const allies = (state.heroes || []).filter((h) => !h.dead && h !== unit);
+        if (allies.length === 0) return null;
+        pushMod(allies[0], 'acc', 12, 1, '星盘校射', 'rly_l19:acc');
+        pushMod(allies[0], 'crit', 8, 1, '星盘寻隙', 'rly_l19:crit');
+        safeTorch(state, -3);
+        logMech(state, '🧭 [星海罗盘校准] 后排起手为队友校准命中 +12 / 暴击 +8%，消耗火把 -3！');
+        return { triggered: true };
+      }
+    },
+
+    rlyeh_abyss_eq_20: {
+      uniqueMechId: 'rly_l20',
+      hook: 'on_kill',
+      name: '古神香炉安魂雾',
+      run(state, ctx) {
+        const { unit } = ctx;
+        const stressed = (state.heroes || []).filter((h) => !h.dead).sort((a, b) => (b.stress || 0) - (a.stress || 0))[0];
+        if (stressed) safeStress(state, stressed, -10, '香炉安魂');
+        safeTorch(state, -5);
+        logMech(state, '🪔 [古神香炉安魂雾] 击杀为最高压队友减压 10，代价火把 -5！');
+        return { triggered: true };
+      }
+    }
+  });
+
+  function dispatchUniqueGearMech(state, hook, ctx) {
+    if (!state || !ctx || !ctx.unit || ctx.unit.side !== 'hero' || ctx.unit.dead) {
+      return { dmgMul: 1 };
+    }
+    const depth = state._mechDepth || 0;
+    if (depth >= 2) return { dmgMul: 1 };
+
+    const unit = ctx.unit;
+    const eqIds = getEquippedItemIds(unit);
+    if (eqIds.length === 0) return { dmgMul: 1 };
+
+    const round = state.round || 1;
+    if (!unit._rlyehMechIcd) unit._rlyehMechIcd = Object.create(null);
+    const out = { dmgMul: 1 };
+
+    state._mechDepth = depth + 1;
+    try {
+      for (let i = 0; i < eqIds.length; i++) {
+        const itemId = eqIds[i];
+        const entry = RLYEH_GEAR_MECHS[itemId];
+        if (!entry || entry.hook !== hook) continue;
+        const icdKey = `${entry.uniqueMechId}:${round}`;
+        if (unit._rlyehMechIcd[icdKey]) continue;
+
+        const r = entry.run(state, ctx);
+        if (r && r.triggered) {
+          unit._rlyehMechIcd[icdKey] = true;
+          if (state.stats) {
+            state.stats.mechTriggers = (state.stats.mechTriggers || 0) + 1;
+          }
+          if (typeof r.dmgMul === 'number' && r.dmgMul > 0) {
+            out.dmgMul *= r.dmgMul;
+          }
+        }
+      }
+    } finally {
+      state._mechDepth = depth;
+    }
+    return out;
+  }
+
+  const api = {
+    REGION_ID: 'rlyeh_abyss',
+    RLYEH_GEAR_MECHS,
+    dispatchUniqueGearMech
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (global) global.DDUniqueGearRlyeh = api;
+})(typeof window !== 'undefined' ? window : globalThis);

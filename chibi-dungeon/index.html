@@ -27,22 +27,26 @@
       <span class="res-pill">⚒️ <b id="hudOre">36</b></span>
       <span class="res-pill">🔥 <b id="hudTorches">12</b></span>
       <span class="res-pill">🎒 <b id="hudVaultCount">0</b></span>
+      <a class="nav-pill header-back-pill" href="index.html" id="linkBackOverload">↩ 原版割草</a>
       <button class="q-btn q-btn-cream" id="btnSettingsHamlet" title="全局难度与Mod规则设置">⚙️ 设置</button>
       <button class="q-btn q-btn-cream" id="btnGlossaryHamlet">📖 术语</button>
       <button class="q-btn" id="btnLangHamlet">🌐 EN</button>
     </div>
   </header>
 
-  <nav class="estate-nav">
-    <a class="nav-pill" href="index.html" id="linkBackOverload">↩ 原版割草</a>
-    <button class="nav-pill active" id="tabStagecoach">🐴 驿站马车</button>
-    <button class="nav-pill" id="tabBlacksmith">⚒️ 铁匠铺·10格打造</button>
-    <button class="nav-pill" id="tabGuild">📜 冒险者公会</button>
-    <button class="nav-pill" id="tabTavern">🍺 酒馆与修道院</button>
-    <button class="nav-pill" id="tabSanitarium">🏥 疗养院</button>
-    <button class="nav-pill" id="tabExpedition">🗺️ 7大远征</button>
+  <nav class="estate-nav" aria-label="城镇主导航">
+    <button class="nav-pill nav-primary-slot active" id="tabStagecoach">🏕️ 营地</button>
+    <button class="nav-pill nav-primary-slot" id="tabBlacksmith">⚒️ 锻造</button>
+    <button class="nav-pill nav-primary-slot" id="tabPrepHub">🏛️ 整备</button>
+    <button class="nav-pill nav-primary-slot" id="tabExpedition">🗺️ 远征</button>
+    <button class="nav-pill nav-primary-slot" id="tabCodex">📖 图鉴</button>
     <button class="nav-pill hidden" id="tabResumeDungeon">⚔️ 返回地牢</button>
   </nav>
+  <div class="prep-subnav hidden" id="hamletPrepSubnav" role="tablist" aria-label="整备子设施">
+    <button class="nav-pill prep-sub-pill" id="tabGuild">📜 冒险者公会</button>
+    <button class="nav-pill prep-sub-pill" id="tabTavern">🍺 酒馆与修道院</button>
+    <button class="nav-pill prep-sub-pill" id="tabSanitarium">🏥 疗养院</button>
+  </div>
 
   <main class="hamlet-body">
     <!-- TAB A: DARKEST DUNGEON STAGECOACH -->
@@ -63,6 +67,7 @@
         <div class="section-title" id="txtRosterHeader">📜 营地花名册（已招募 0 人）</div>
       </div>
       <div class="q-grid q-roster" id="rosterGrid"></div>
+      <div id="campHeroPathsSection" class="camp-paths-box"></div>
       <div id="graveyardSection" class="graveyard-box"></div>
     </section>
 
@@ -430,6 +435,9 @@
 <script src="dd_rpg/dd_heroes_db.js?v=m3r48"></script>
 <script src="dd_rpg/dd_equip_svg.js?v=h13"></script>
 <script src="dd_rpg/dd_equipment_db.js?v=m2r45"></script>
+<script src="dd_rpg/dd_unique_gear_yomi.js"></script>
+  <script src="dd_rpg/dd_unique_gear_med.js"></script>
+  <script src="dd_rpg/dd_unique_gear_rlyeh.js"></script>
 <script src="dd_rpg/dd_skill_evolution.js?v=m2r44"></script>
 <script src="dd_rpg/dd_dd_systems.js?v=m2r44"></script>
 <script src="dd_rpg/dd_monsters_db.js?v=m2r44"></script>
@@ -1114,12 +1122,16 @@
     document.getElementById('txtAppTitle').textContent = t.appTitle;
     const backEl = document.getElementById('linkBackOverload');
     if (backEl) backEl.textContent = t.backOverload;
-    document.getElementById('tabStagecoach').textContent = t.tabStagecoach;
-    document.getElementById('tabBlacksmith').textContent = t.tabBlacksmith;
+    document.getElementById('tabStagecoach').textContent = isEn() ? '🏕️ Camp' : '🏕️ 营地';
+    document.getElementById('tabBlacksmith').textContent = isEn() ? '⚒️ Forge' : '⚒️ 锻造';
+    const _prepHubBtn = document.getElementById('tabPrepHub');
+    if (_prepHubBtn) _prepHubBtn.textContent = isEn() ? '🏛️ Prep' : '🏛️ 整备';
     document.getElementById('tabGuild').textContent = isEn() ? '📜 Guild' : '📜 冒险者公会';
     document.getElementById('tabTavern').textContent = isEn() ? '🍺 Tavern & Abbey' : '🍺 酒馆与修道院';
     document.getElementById('tabSanitarium').textContent = isEn() ? '🏥 Sanitarium' : '🏥 疗养院';
-    document.getElementById('tabExpedition').textContent = t.tabExpedition;
+    document.getElementById('tabExpedition').textContent = isEn() ? '🗺️ Quest' : '🗺️ 远征';
+    const _codexBtn = document.getElementById('tabCodex');
+    if (_codexBtn) _codexBtn.textContent = isEn() ? '📖 Codex' : '📖 图鉴';
     document.getElementById('tabResumeDungeon').textContent = t.tabResume;
     document.getElementById('btnGlossaryHamlet').textContent = t.glossaryBtn;
     document.getElementById('btnLangHamlet').textContent = t.langToggle;
@@ -2435,9 +2447,21 @@
     renderDungeonAll();
   }
 
+  let _hamletLastPrepSecId = 'secGuild';
   function switchHamletTab(secId) {
     const map = { secStagecoach: 'tabStagecoach', secBlacksmith: 'tabBlacksmith', secGuild: 'tabGuild', secTavern: 'tabTavern', secSanitarium: 'tabSanitarium', secExpedition: 'tabExpedition' };
+    const prepSecs = { secGuild: true, secTavern: true, secSanitarium: true };
     if (!map[secId]) return;
+    const prepSub = document.getElementById('hamletPrepSubnav');
+    const prepHub = document.getElementById('tabPrepHub');
+    if (prepSecs[secId]) {
+      _hamletLastPrepSecId = secId;
+      if (prepSub) prepSub.classList.remove('hidden');
+      if (prepHub) prepHub.classList.add('active');
+    } else {
+      if (prepSub) prepSub.classList.add('hidden');
+      if (prepHub) prepHub.classList.remove('active');
+    }
     if (_hamletActiveSecId === secId && _hamletTabRenderedRev[secId] === _hamletRenderRev) return;
     if (_hamletActiveSecId && _hamletActiveSecId !== secId) {
       const prevSec = document.getElementById(_hamletActiveSecId); if (prevSec) prevSec.classList.add('hidden');
@@ -2569,12 +2593,49 @@
 
   // ===== UNIFIED CONFIRM MODAL & UNIT/SKILL DETAIL DRAWER =====
   let _confirmCb = null;
+  function sanitizeConfirmModalHtml(rawHtml) {
+    const ALLOWED_TAGS = new Set(['B', 'STRONG', 'I', 'EM', 'BR', 'SPAN', 'DIV', 'P', 'SMALL', 'CODE', 'UL', 'OL', 'LI']);
+    const s = String(rawHtml || '');
+    if (typeof document === 'undefined' || !document.createElement) {
+      return s.replace(/<[^>]*>/g, '');
+    }
+    const tpl = document.createElement('template');
+    tpl.innerHTML = s;
+    const walk = (node) => {
+      const children = Array.from(node.childNodes || []);
+      for (let i = 0; i < children.length; i++) {
+        const ch = children[i];
+        if (ch.nodeType === 1) {
+          const tag = String(ch.tagName || '').toUpperCase();
+          if (!ALLOWED_TAGS.has(tag)) {
+            if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'SVG' || tag === 'IFRAME' || tag === 'OBJECT' || tag === 'EMBED') {
+              ch.remove();
+            } else {
+              const txt = document.createTextNode(ch.textContent || '');
+              ch.replaceWith(txt);
+            }
+            continue;
+          }
+          const attrs = Array.from(ch.attributes || []);
+          for (let a = 0; a < attrs.length; a++) {
+            const an = String(attrs[a].name || '').toLowerCase();
+            if (an !== 'class') ch.removeAttribute(attrs[a].name);
+          }
+          walk(ch);
+        } else if (ch.nodeType === 8) {
+          ch.remove();
+        }
+      }
+    };
+    walk(tpl.content);
+    return tpl.innerHTML;
+  }
+  window.__DD_SANITIZE_CONFIRM_HTML__ = sanitizeConfirmModalHtml;
   function openConfirmModal(title, bodyHtml, onConfirm) {
     const modal = document.getElementById('confirmActionModal');
     if (!modal) { if (onConfirm) onConfirm(); return; }
     document.getElementById('confirmActionTitle').textContent = title || '⚠️ 确认操作';
-    const _safeBody = String(bodyHtml || '').replace(/<script[\s\S]*?<\/script>/gi, '').replace(/\son\w+\s*=\s*(['"]).*?/gi, '');
-    document.getElementById('confirmActionBody').innerHTML = _safeBody;
+    document.getElementById('confirmActionBody').innerHTML = sanitizeConfirmModalHtml(bodyHtml);
     _confirmCb = onConfirm || null;
     modal.classList.remove('hidden');
   }
@@ -3200,7 +3261,67 @@
         );
       };
     });
+    renderCampHeroPathsSection();
     renderGraveyardSection();
+  }
+
+  let _campPathHeroUid = null;
+  function renderCampHeroPathsSection() {
+    const box = document.getElementById('campHeroPathsSection');
+    if (!box || !window.DDSystems || typeof DDSystems.getHeroPathsForHero !== 'function') return;
+    if (!Array.isArray(G.roster) || !G.roster.length) {
+      box.innerHTML = '';
+      return;
+    }
+    if (!G.heroPaths || typeof G.heroPaths !== 'object' || Array.isArray(G.heroPaths)) G.heroPaths = {};
+    let hero = G.roster.find(h => h && h.uid === _campPathHeroUid) || G.roster[0];
+    if (!hero) { box.innerHTML = ''; return; }
+    _campPathHeroUid = hero.uid;
+    const paths = DDSystems.getHeroPathsForHero(hero.id);
+    const curPath = DDSystems.resolveHeroPath ? DDSystems.resolveHeroPath(hero.id, hero.heroPath || G.heroPaths[hero.id] || 'wanderer').id : (hero.heroPath || 'wanderer');
+    const heroOpts = G.roster.map(h => `<option value="${escapeHtml(h.uid)}" ${h.uid === hero.uid ? 'selected' : ''}>${escapeHtml(h.zh_name || h.id)} · Lv.${h.level || 0}</option>`).join('');
+    const cardsHtml = paths.map(p => {
+      const isAct = p.id === curPath;
+      const pm = DDSystems.computeHeroProgressionMods(Object.assign({}, hero, { heroPath: p.id }));
+      const baseStats = hero.stats || {};
+      const estHp = Math.max(12, Math.round((baseStats.maxHp || 40) * (1 + (pm.maxHpPct || 0) / 100)));
+      const estProt = Math.max(0, Math.min(60, (baseStats.prot || 5) + (pm.prot || 0)));
+      const estSpd = (baseStats.spd || 5) + (pm.spd || 0);
+      const estDodge = (baseStats.dodge || 10) + (pm.dodge || 0);
+      const estDmg = (pm.dmgPct || 0);
+      const estRx = (pm.reactDmgPct || 0);
+      const sigBadge = (p.sigHook && p.sigHook.label) ? `<div class="camp-path-sig">✦ ${escapeHtml(p.sigHook.label)}</div>` : '';
+      return `<button type="button" class="camp-path-card${isAct ? ' active' : ''}" data-camp-path-id="${escapeHtml(p.id)}" aria-pressed="${isAct ? 'true' : 'false'}">
+        <div class="camp-path-head"><span>${p.icon || '🧭'} ${escapeHtml(isEn() ? (p.en || p.zh) : p.zh)}</span>${isAct ? '<span class="camp-path-tag">已启用</span>' : ''}</div>
+        <div class="camp-path-desc">${escapeHtml(p.desc || '')}</div>
+        ${sigBadge}
+        <div class="camp-path-preview">HP ${estHp} · 伤 ${estDmg >= 0 ? '+' : ''}${estDmg}% · 甲 ${estProt}% · 速 ${estSpd} · 闪 ${estDodge}${estRx ? ` · 反应+${estRx}%` : ''}</div>
+      </button>`;
+    }).join('');
+    box.innerHTML = `<div class="camp-paths-bar">
+      <div class="camp-paths-title">${isEn() ? '🧭 Hero Paths · Camp Spec Switcher' : '🧭 英雄道途 · 营地实时构筑切换'}</div>
+      <select id="campPathHeroSelect" class="q-select" aria-label="选择切换道途的英雄">${heroOpts}</select>
+    </div>
+    <div class="camp-paths-grid">${cardsHtml}</div>`;
+    const sel = document.getElementById('campPathHeroSelect');
+    if (sel) {
+      sel.onchange = () => {
+        _campPathHeroUid = sel.value;
+        renderCampHeroPathsSection();
+      };
+    }
+    box.querySelectorAll('[data-camp-path-id]').forEach(btn => {
+      btn.onclick = () => {
+        const pid = btn.getAttribute('data-camp-path-id');
+        if (!pid || !DDSystems.isValidHeroPath(hero.id, pid)) return;
+        hero.heroPath = pid;
+        G.heroPaths[hero.id] = pid;
+        const pDef = DDSystems.resolveHeroPath(hero.id, pid);
+        showBanner(`🧭 ${hero.zh_name} 已切换道途：${pDef.zh}`);
+        persist();
+        renderCampHeroPathsSection();
+      };
+    });
   }
 
   function renderGraveyardSection() {
@@ -5752,7 +5873,7 @@
       if (window.DDEvents) DDEvents.emit('explore:curio_inspect', { curio: tile.curio, supplies: G && G.supplies, onResult: (r) => { (window.__ddLiveBusCache = window.__ddLiveBusCache || {}).curioInspect = r; } }); const _curioPrefs = (window.DDSystems && DDSystems.getCurioPreferredSupplies) ? DDSystems.getCurioPreferredSupplies(tile.curio) : [];
       const supBtns = (window.DDSystems ? supPairs.map(([sid, ikey]) => {
         const inter = DDSystems.DD_CURIO_SUPPLY_INTERACTIONS[ikey];
-        const _memRec = (G && G.curioMemory && tile.curio && tile.curio.id) ? G.curioMemory[tile.curio.id] : null;
+        const _memRec = (G && G.curioMemory && tile.curio && tile.curio.id && Object.prototype.hasOwnProperty.call(G.curioMemory, tile.curio.id)) ? G.curioMemory[tile.curio.id] : null;
         const _memBadge = (_memRec && _memRec.optimal === ikey) ? ' ✓已记忆' : ((_memRec && Array.isArray(_memRec.wrongTried) && _memRec.wrongTried.includes(ikey)) ? ' ✗曾反噬' : '');
         const _m = _curioPrefs.includes(ikey) ? ' data-curio-match="1"' : '';
         const _recBadge = _memBadge || (_curioPrefs.includes(ikey) ? ' ★推荐' : '');
@@ -6236,10 +6357,14 @@
   // ===== WIRING =====
   document.getElementById('tabStagecoach').onclick = () => switchHamletTab('secStagecoach');
   document.getElementById('tabBlacksmith').onclick = () => switchHamletTab('secBlacksmith');
+  const _tabPrepHubEl = document.getElementById('tabPrepHub');
+  if (_tabPrepHubEl) _tabPrepHubEl.onclick = () => switchHamletTab(_hamletLastPrepSecId || 'secGuild');
   document.getElementById('tabGuild').onclick = () => switchHamletTab('secGuild');
   document.getElementById('tabTavern').onclick = () => switchHamletTab('secTavern');
   document.getElementById('tabSanitarium').onclick = () => switchHamletTab('secSanitarium');
   document.getElementById('tabExpedition').onclick = () => switchHamletTab('secExpedition');
+  const _tabCodexEl = document.getElementById('tabCodex');
+  if (_tabCodexEl) _tabCodexEl.onclick = () => { const gBtn = document.getElementById('btnGlossaryHamlet'); if (gBtn) gBtn.click(); };
   document.getElementById('tabResumeDungeon').onclick = () => showDungeon();
   document.getElementById('btnQuickLaunch').onclick = () => switchHamletTab('secExpedition');
   document.getElementById('btnLangHamlet').onclick = toggleLanguage;
@@ -6351,9 +6476,17 @@
   window.__DD_GET_SAVE_SNAPSHOT__ = () => { persist(); return JSON.parse(JSON.stringify(G)); };
 
   document.getElementById('btnExportSave').onclick = () => {
-    if (window.DDEvents && typeof window.DDEvents.emit === 'function') window.DDEvents.emit('save:export_request', { state: G, onResult: (r) => { if (r && r.snapshot) (window.__ddLiveBusCache = window.__ddLiveBusCache || {}).lastExport = r.snapshot; } });
     persist();
-    const jsonStr = JSON.stringify(G, (k, v) => (k === 'icon' && typeof v === 'string' && v.startsWith('data:image/svg+xml')) ? undefined : v, 2);
+    let _expJson = null;
+    if (window.DDEvents && typeof window.DDEvents.emit === 'function') {
+      window.DDEvents.emit('save:export_request', { state: G, onResult: (r) => {
+        if (r && r.snapshot) {
+          (window.__ddLiveBusCache = window.__ddLiveBusCache || {}).lastExport = r.snapshot;
+          if (typeof r.snapshot.json === 'string' && r.snapshot.json.length > 2) _expJson = r.snapshot.json;
+        }
+      } });
+    }
+    const jsonStr = _expJson || JSON.stringify(G, (k, v) => (k === 'icon' && typeof v === 'string' && v.startsWith('data:image/svg+xml')) ? undefined : v, 2);
     const blob = new Blob([jsonStr], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

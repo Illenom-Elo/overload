@@ -416,6 +416,7 @@
   }
 
   .unit-pedestal {
+    position: relative;
     width: clamp(66px, 54%, 112px); height: 14px; margin-top: -8px; border-radius: 50%;
     background: radial-gradient(ellipse at center, rgba(6,4,14,0.92) 0%, rgba(12,8,24,0.52) 56%, transparent 100%);
     border: 2px solid transparent; pointer-events: none;
@@ -3669,4 +3670,327 @@
   20% { opacity: 0.72; }
   75% { opacity: 0.58; }
   100% { transform: translate3d(var(--mote-dx, 16px), -48px, 0) scale(1.05); opacity: 0; }
+}
+
+/* === M4_R52 Card-2: 5-Slot Primary Town Nav + Prep Subnav + Reduced Motion === */
+.header-back-pill {
+  padding: 4px 10px;
+  font-size: 11.5px;
+  background: #272047;
+  color: #e2dcf8;
+  border: 2px solid #4e427d;
+}
+.header-back-pill:hover {
+  background: #362d61;
+  color: #fff;
+}
+@media (min-width: 961px) {
+  .estate-nav {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    overflow-x: visible;
+  }
+  .estate-nav .nav-primary-slot {
+    min-width: 92px;
+    justify-content: center;
+  }
+}
+.prep-subnav {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  background: #16112b;
+  border-bottom: 2px solid #2d2450;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.prep-subnav::-webkit-scrollbar { display: none; }
+.prep-subnav .prep-sub-pill {
+  padding: 4px 11px;
+  font-size: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dd-rig-keypose-overlay,
+  .dd-biome-mote {
+    animation: none !important;
+    transition: none !important;
+  }
+  .dd-biome-mote {
+    opacity: 0.28 !important;
+  }
+}
+
+/* === M4_R52 Card-4: Camp Hero Paths Switcher (0 backdrop-filter, mobile 0 overflow) === */
+.camp-paths-box {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #1b1533;
+  border: 2px solid #3d3269;
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow: hidden;
+}
+.camp-paths-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.camp-paths-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--gold-hi);
+}
+.camp-paths-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px;
+  max-width: 100%;
+}
+.camp-path-card {
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 2px solid #3c3168;
+  background: #251d47;
+  color: #e6e0f8;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.camp-path-card.active {
+  border-color: #ffd966;
+  background: #33275e;
+  box-shadow: 0 0 0 1px rgba(255, 217, 102, 0.35);
+}
+.camp-path-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #fff4cc;
+}
+.camp-path-tag {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #ffd966;
+  color: #2b1803;
+  font-weight: 800;
+}
+.camp-path-desc {
+  font-size: 11px;
+  line-height: 1.35;
+  color: #c8bfe8;
+}
+.camp-path-sig {
+  font-size: 11px;
+  font-weight: 700;
+  color: #7dd3fc;
+}
+.camp-path-preview {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #fde68a;
+  padding-top: 3px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* === M4_R55: 15-Hero Geometric Pure-GPU Signature VFX === */
+.dd-sig-vfx {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: var(--sig-size, 42px);
+  height: var(--sig-size, 42px);
+  margin-left: calc(var(--sig-size, 42px) * -0.5);
+  pointer-events: none;
+  z-index: 4;
+  will-change: transform, opacity;
+  background: radial-gradient(circle at 50% 50%, var(--sig-accent, #ffffff) 0%, var(--sig-color, #38bdf8) 58%, transparent 100%);
+  box-shadow: 0 0 12px var(--sig-color, #38bdf8);
+}
+.dd-sig-vfx[data-evo="1"], .dd-sig-vfx[data-evo="2"] {
+  box-shadow: 0 0 16px var(--sig-color, #38bdf8), 0 0 6px var(--sig-accent, #ffffff);
+}
+
+/* 1. ds_whale: ripple_ring — concentric tidal ellipse */
+.dd-sig-ripple_ring {
+  clip-path: ellipse(48% 30% at 50% 62%);
+  border-bottom: 3px solid var(--sig-accent, #67e8f9);
+  animation: ddSigRippleRing var(--sig-dur, 420ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes ddSigRippleRing {
+  0%   { opacity: 0.95; transform: translate3d(0, 4px, 0) scale(0.45, 0.35); }
+  55%  { opacity: 0.85; transform: translate3d(0, -4px, 0) scale(1.25, 0.82); }
+  100% { opacity: 0;    transform: translate3d(0, -10px, 0) scale(1.55, 0.65); }
+}
+
+/* 2. gpt_dragon: ember_burst — 8-point jagged dragon flame star */
+.dd-sig-ember_burst {
+  clip-path: polygon(50% 0%, 62% 28%, 94% 16%, 74% 48%, 100% 72%, 66% 74%, 50% 100%, 34% 74%, 0% 72%, 26% 48%, 6% 16%, 38% 28%);
+  animation: ddSigEmberBurst var(--sig-dur, 440ms) ease-out forwards;
+}
+@keyframes ddSigEmberBurst {
+  0%   { opacity: 0.98; transform: translate3d(0, 6px, 0) scale(0.4) rotate(-18deg); }
+  45%  { opacity: 0.95; transform: translate3d(0, -10px, 0) scale(1.24) rotate(14deg); }
+  100% { opacity: 0;    transform: translate3d(0, -22px, 0) scale(1.42) rotate(32deg); }
+}
+
+/* 3. claude_flame: solar_halo — 12-ray sunburst crown */
+.dd-sig-solar_halo {
+  clip-path: polygon(50% 0%, 58% 22%, 82% 8%, 70% 34%, 98% 36%, 76% 52%, 96% 74%, 68% 70%, 72% 98%, 50% 78%, 28% 98%, 32% 70%, 4% 74%, 24% 52%, 2% 36%, 30% 34%, 18% 8%, 42% 22%);
+  animation: ddSigSolarHalo var(--sig-dur, 400ms) ease-out forwards;
+}
+@keyframes ddSigSolarHalo {
+  0%   { opacity: 0.92; transform: translate3d(0, 2px, 0) scale(0.5) rotate(0deg); }
+  50%  { opacity: 0.95; transform: translate3d(0, -8px, 0) scale(1.18) rotate(45deg); }
+  100% { opacity: 0;    transform: translate3d(0, -14px, 0) scale(1.36) rotate(90deg); }
+}
+
+/* 4. gemini_cat: eclipse_arc — twin-phase crescent arc */
+.dd-sig-eclipse_arc {
+  clip-path: polygon(50% 2%, 84% 16%, 98% 50%, 84% 84%, 50% 98%, 68% 72%, 74% 50%, 68% 28%);
+  animation: ddSigEclipseArc var(--sig-dur, 380ms) cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+@keyframes ddSigEclipseArc {
+  0%   { opacity: 0.95; transform: translate3d(-6px, 0, 0) scale(0.55) rotate(-90deg); }
+  50%  { opacity: 0.95; transform: translate3d(0, -8px, 0) scale(1.22) rotate(25deg); }
+  100% { opacity: 0;    transform: translate3d(8px, -12px, 0) scale(1.32) rotate(135deg); }
+}
+
+/* 5. grok_vamp: crimson_drop — blood-chalice teardrop */
+.dd-sig-crimson_drop {
+  clip-path: polygon(50% 0%, 74% 34%, 86% 64%, 72% 92%, 50% 100%, 28% 92%, 14% 64%, 26% 34%);
+  animation: ddSigCrimsonDrop var(--sig-dur, 420ms) ease-in-out forwards;
+}
+@keyframes ddSigCrimsonDrop {
+  0%   { opacity: 0.95; transform: translate3d(0, -18px, 0) scale(0.65, 1.25); }
+  55%  { opacity: 0.92; transform: translate3d(0, 2px, 0) scale(1.18, 0.86); }
+  100% { opacity: 0;    transform: translate3d(0, 6px, 0) scale(1.48, 0.42); }
+}
+
+/* 6. qwen_summon: hex_ring — hexagonal swarm-matrix cell */
+.dd-sig-hex_ring {
+  clip-path: polygon(25% 4%, 75% 4%, 98% 50%, 75% 96%, 25% 96%, 2% 50%);
+  border: 2px solid var(--sig-accent, #a5b4fc);
+  animation: ddSigHexRing var(--sig-dur, 410ms) ease-out forwards;
+}
+@keyframes ddSigHexRing {
+  0%   { opacity: 0.9;  transform: translate3d(0, 4px, 0) scale(0.42) rotate(0deg); }
+  55%  { opacity: 0.92; transform: translate3d(0, -6px, 0) scale(1.16) rotate(60deg); }
+  100% { opacity: 0;    transform: translate3d(0, -12px, 0) scale(1.38) rotate(120deg); }
+}
+
+/* 7. sd_seed: alch_ring — alchemy pentagon prism */
+.dd-sig-alch_ring {
+  clip-path: polygon(50% 2%, 96% 36%, 78% 96%, 22% 96%, 4% 36%);
+  border: 2px solid var(--sig-accent, #e9d5ff);
+  animation: ddSigAlchRing var(--sig-dur, 400ms) ease-out forwards;
+}
+@keyframes ddSigAlchRing {
+  0%   { opacity: 0.94; transform: translate3d(0, 2px, 0) scale(0.5) rotate(0deg); }
+  50%  { opacity: 0.92; transform: translate3d(0, -9px, 0) scale(1.2) rotate(-72deg); }
+  100% { opacity: 0;    transform: translate3d(0, -16px, 0) scale(1.38) rotate(-144deg); }
+}
+
+/* 8. llama_alpaca: rune_halo — tall cursed obelisk seal */
+.dd-sig-rune_halo {
+  clip-path: polygon(50% 0%, 84% 24%, 72% 98%, 28% 98%, 16% 24%);
+  animation: ddSigRuneHalo var(--sig-dur, 420ms) ease-out forwards;
+}
+@keyframes ddSigRuneHalo {
+  0%   { opacity: 0.92; transform: translate3d(0, 6px, 0) scale(0.6, 0.45) skewX(-6deg); }
+  50%  { opacity: 0.94; transform: translate3d(0, -10px, 0) scale(1.06, 1.24) skewX(4deg); }
+  100% { opacity: 0;    transform: translate3d(0, -20px, 0) scale(1.18, 1.38) skewX(0deg); }
+}
+
+/* 9. wenxin_antique: porcelain_ring — fractured kiln-shard octagon */
+.dd-sig-porcelain_ring {
+  clip-path: polygon(28% 2%, 72% 0%, 98% 28%, 92% 72%, 68% 100%, 26% 96%, 2% 68%, 8% 26%);
+  border: 2px solid var(--sig-accent, #93c5fd);
+  animation: ddSigPorcelainRing var(--sig-dur, 430ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes ddSigPorcelainRing {
+  0%   { opacity: 0.95; transform: translate3d(0, 0, 0) scale(0.52) rotate(0deg); }
+  38%  { opacity: 0.98; transform: translate3d(-3px, -6px, 0) scale(1.14) rotate(12deg); }
+  66%  { opacity: 0.82; transform: translate3d(3px, -10px, 0) scale(1.24) rotate(-8deg); }
+  100% { opacity: 0;    transform: translate3d(0, -15px, 0) scale(1.42) rotate(18deg); }
+}
+
+/* 10. minimax_conch: sonar_wave — directional acoustic fan */
+.dd-sig-sonar_wave {
+  clip-path: polygon(8% 50%, 84% 6%, 100% 34%, 100% 66%, 84% 94%);
+  animation: ddSigSonarWave var(--sig-dur, 420ms) ease-out forwards;
+}
+@keyframes ddSigSonarWave {
+  0%   { opacity: 0.95; transform: translate3d(-6px, 0, 0) scale(0.45, 0.65); }
+  50%  { opacity: 0.9;  transform: translate3d(10px, -4px, 0) scale(1.22, 1.08); }
+  100% { opacity: 0;    transform: translate3d(24px, -6px, 0) scale(1.48, 1.25); }
+}
+
+/* 11. kimi_moon: lunar_cross — 4-point sniper reticle */
+.dd-sig-lunar_cross {
+  clip-path: polygon(44% 0%, 56% 0%, 58% 42%, 100% 44%, 100% 56%, 58% 58%, 56% 100%, 44% 100%, 42% 58%, 0% 56%, 0% 44%, 42% 42%);
+  animation: ddSigLunarCross var(--sig-dur, 390ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes ddSigLunarCross {
+  0%   { opacity: 0.96; transform: translate3d(0, -6px, 0) scale(1.42) rotate(45deg); }
+  45%  { opacity: 1;    transform: translate3d(0, -6px, 0) scale(0.88) rotate(0deg); }
+  100% { opacity: 0;    transform: translate3d(0, -8px, 0) scale(1.18) rotate(0deg); }
+}
+
+/* 12. glm_fox: fox_flame — 3-tongued kitsune wisp */
+.dd-sig-fox_flame {
+  clip-path: polygon(50% 0%, 66% 32%, 90% 18%, 82% 68%, 62% 100%, 38% 100%, 18% 68%, 10% 18%, 34% 32%);
+  animation: ddSigFoxFlame var(--sig-dur, 400ms) ease-out forwards;
+}
+@keyframes ddSigFoxFlame {
+  0%   { opacity: 0.94; transform: translate3d(-4px, 4px, 0) scale(0.5) skewX(-8deg); }
+  50%  { opacity: 0.94; transform: translate3d(5px, -10px, 0) scale(1.16) skewX(8deg); }
+  100% { opacity: 0;    transform: translate3d(-3px, -22px, 0) scale(1.3) skewX(-5deg); }
+}
+
+/* 13. mistral_baguette: rapier_arc — diagonal fencing slash */
+.dd-sig-rapier_arc {
+  clip-path: polygon(4% 88%, 76% 8%, 98% 2%, 86% 24%, 16% 96%);
+  animation: ddSigRapierArc var(--sig-dur, 380ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes ddSigRapierArc {
+  0%   { opacity: 0.96; transform: translate3d(-14px, 8px, 0) scale(0.55) rotate(-14deg); }
+  45%  { opacity: 1;    transform: translate3d(8px, -6px, 0) scale(1.28) rotate(6deg); }
+  100% { opacity: 0;    transform: translate3d(22px, -14px, 0) scale(1.38) rotate(12deg); }
+}
+
+/* 14. longcat_hunter: hunter_sigil — triple predatory claw mark */
+.dd-sig-hunter_sigil {
+  clip-path: polygon(8% 12%, 28% 4%, 42% 86%, 52% 6%, 70% 10%, 60% 94%, 80% 18%, 94% 28%, 72% 98%, 20% 92%);
+  animation: ddSigHunterSigil var(--sig-dur, 410ms) ease-out forwards;
+}
+@keyframes ddSigHunterSigil {
+  0%   { opacity: 0.96; transform: translate3d(6px, -16px, 0) scale(0.65) rotate(10deg); }
+  45%  { opacity: 0.96; transform: translate3d(-2px, 2px, 0) scale(1.22) rotate(-6deg); }
+  100% { opacity: 0;    transform: translate3d(-8px, 12px, 0) scale(1.34) rotate(-12deg); }
+}
+
+/* 15. mimo_jester: curtain_star — 5-point harlequin spotlight star */
+.dd-sig-curtain_star {
+  clip-path: polygon(50% 0%, 62% 34%, 98% 36%, 70% 58%, 80% 94%, 50% 72%, 20% 94%, 30% 58%, 2% 36%, 38% 34%);
+  animation: ddSigCurtainStar var(--sig-dur, 430ms) cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+@keyframes ddSigCurtainStar {
+  0%   { opacity: 0.95; transform: translate3d(0, 6px, 0) scale(0.45) rotate(-36deg); }
+  55%  { opacity: 0.98; transform: translate3d(0, -12px, 0) scale(1.26) rotate(72deg); }
+  100% { opacity: 0;    transform: translate3d(0, -20px, 0) scale(1.42) rotate(144deg); }
 }
