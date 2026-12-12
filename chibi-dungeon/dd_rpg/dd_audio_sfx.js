@@ -187,8 +187,8 @@
   }
 
   var SFX_LIBRARY = {
-    hit:             function () { tone(190, 72, 0.11, 'sawtooth', 0.18, 0); tone(110, 52, 0.09, 'triangle', 0.16, 0.01); },
-    crit:            function () { tone(520, 140, 0.18, 'sawtooth', 0.22, 0); tone(880, 440, 0.14, 'square', 0.14, 0.02); tone(95, 42, 0.22, 'triangle', 0.24, 0.03); },
+    hit:             function () { tone(190, 72, 0.11, 'sawtooth', 0.18, 0); tone(110, 52, 0.09, 'triangle', 0.16, 0.01); playImpactNoiseSynth(1.0); },
+    crit:            function () { tone(520, 140, 0.18, 'sawtooth', 0.22, 0); tone(880, 440, 0.14, 'square', 0.14, 0.02); tone(95, 42, 0.22, 'triangle', 0.24, 0.03); playImpactNoiseSynth(1.4); },
     heal:            function () { tone(523.25, 659.25, 0.16, 'sine', 0.14, 0); tone(659.25, 783.99, 0.20, 'sine', 0.14, 0.07); },
     stress:          function () { tone(233.08, 220.0, 0.24, 'sawtooth', 0.13, 0); tone(246.94, 210.0, 0.26, 'triangle', 0.12, 0.02); },
     deaths_door:     function () { tone(78, 52, 0.28, 'sine', 0.26, 0); tone(74, 48, 0.30, 'sine', 0.22, 0.22); },
@@ -236,6 +236,38 @@
     return null;
   }
 
+
+  function playImpactNoiseSynth(intensity) {
+    try {
+      var bus = ensureBus();
+      if (!bus || !ctx || isMuted()) return false;
+      var now = ctx.currentTime;
+      var amp = intensity >= 1.3 ? 1.4 : (intensity || 1.0);
+      var dur = amp >= 1.3 ? 0.11 : 0.07;
+      var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+      var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+      }
+      var src = ctx.createBufferSource();
+      src.buffer = buf;
+      var flt = ctx.createBiquadFilter();
+      flt.type = 'bandpass';
+      flt.frequency.setValueAtTime(amp >= 1.3 ? 1150 : 780, now);
+      flt.Q.setValueAtTime(1.1, now);
+      var g = ctx.createGain();
+      var peak = Math.min(0.28, 0.14 * amp * getVolume());
+      g.gain.setValueAtTime(Math.max(0.002, peak), now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      src.connect(flt); flt.connect(g); g.connect(bus);
+      src.start(now); src.stop(now + dur);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   function playSfx(name) {
     if (isMuted()) return false;
     if (typeof document !== 'undefined' && document.hidden) return false;
@@ -267,7 +299,7 @@
         unlockAudio();
         if (global.DDEvents && typeof global.DDEvents.emit === 'function') {
           global.DDEvents.emit('audio:unlock', {});
-          global.DDEvents.emit('audio:status', {});
+          global.DDEvents.emit('audio:status', { onResult: function (st) { if (global) (global.__ddLiveBusCache = global.__ddLiveBusCache || {}).audioStatus = st; } });
         }
       };
       document.addEventListener('pointerdown', _onGestureUnlock, unlockOpts);
@@ -284,7 +316,7 @@
       document.addEventListener('change', function (ev) {
         if (ev && ev.target && ev.target.id === 'setSfxMuted') {
           setMuted(!!ev.target.checked);
-          if (global.DDEvents && typeof global.DDEvents.emit === 'function') global.DDEvents.emit('audio:status', {});
+          if (global.DDEvents && typeof global.DDEvents.emit === 'function') global.DDEvents.emit('audio:status', { onResult: function (st) { if (global) (global.__ddLiveBusCache = global.__ddLiveBusCache || {}).audioStatus = st; } });
         } else if (ev && ev.target && ev.target.id === 'setSfxVolume') {
           if (global.DDEvents && typeof global.DDEvents.emit === 'function') global.DDEvents.emit('audio:set_volume', { volume: Number(ev.target.value) });
         }
@@ -341,18 +373,30 @@
 
 
   var HERO_SIG_AUDIO_CUES = Object.freeze({
-    ds_whale:     { cueKey: 'shield_block', burstKey: 'heal',        pitchMul: 0.78, label: '蓄潮共鸣' },
-    gpt_dragon:   { cueKey: 'crit',         burstKey: 'boss_roar',   pitchMul: 1.12, label: '过热爆燃' },
-    claude_flame: { cueKey: 'virtue',       burstKey: 'rx_dual',     pitchMul: 1.24, label: '圣焰钟鸣' },
-    gemini_cat:   { cueKey: 'rx_triple',    burstKey: 'reaction',    pitchMul: 1.32, label: '昼夜星闪' },
-    grok_vamp:    { cueKey: 'bleed',        burstKey: 'kill',        pitchMul: 0.92, label: '血杯沸腾' }
+    ds_whale:         { cueKey: 'shield_block',    burstKey: 'heal',            pitchMul: 0.78, label: '蓄潮共鸣' },
+    gpt_dragon:       { cueKey: 'crit',            burstKey: 'boss_roar',       pitchMul: 1.12, label: '过热爆燃' },
+    claude_flame:     { cueKey: 'virtue',          burstKey: 'rx_triple',       pitchMul: 1.24, label: '圣焰钟鸣' },
+    gemini_cat:       { cueKey: 'rx_triple',       burstKey: 'reaction',        pitchMul: 1.32, label: '昼夜星闪' },
+    grok_vamp:        { cueKey: 'bleed',           burstKey: 'crit',            pitchMul: 0.92, label: '血杯沸腾' },
+    qwen_summon:      { cueKey: 'reaction',        burstKey: 'resonance_burst', pitchMul: 1.18, label: '蜂群充能' },
+    sd_seed:          { cueKey: 'blight',          burstKey: 'armor_break',     pitchMul: 1.08, label: '催化引爆' },
+    llama_alpaca:     { cueKey: 'stress',          burstKey: 'virtue_chime',    pitchMul: 0.96, label: '开源咒契' },
+    wenxin_antique:   { cueKey: 'forge',           burstKey: 'armor_break',     pitchMul: 1.04, label: '窑火玉碎' },
+    minimax_conch:    { cueKey: 'camp_rest',       burstKey: 'heal',            pitchMul: 1.14, label: '潮汐共鸣' },
+    kimi_moon:        { cueKey: 'bounty_complete', burstKey: 'crit',            pitchMul: 1.22, label: '赏金锁定' },
+    glm_fox:          { cueKey: 'dodge',           burstKey: 'relic_drop',      pitchMul: 1.16, label: '九尾狐火' },
+    mistral_baguette: { cueKey: 'equip',           burstKey: 'crit',            pitchMul: 1.26, label: '剑舞连拍' },
+    longcat_hunter:   { cueKey: 'stun',            burstKey: 'armor_break',     pitchMul: 0.86, label: '巨兽猎印' },
+    mimo_jester:      { cueKey: 'virtue',          burstKey: 'resonance_burst', pitchMul: 1.28, label: '谢幕安可' }
   });
+
+  var SIG_BURST_KINDS = Object.freeze({ burst: 1, discharge: 1, detonate: 1, snipe: 1, steal: 1, execute: 1, pierce: 1, finale: 1, peak: 1, infuse: 1, release: 1, crescendo: 1, ignite: 1, save: 1 });
 
   function selectHeroSignatureAudioCue(heroId, kind) {
     var entry = (typeof heroId === 'string' && Object.prototype.hasOwnProperty.call(HERO_SIG_AUDIO_CUES, heroId))
       ? HERO_SIG_AUDIO_CUES[heroId] : null;
     if (!entry) return { heroId: String(heroId || ''), cueKey: 'buff', pitchMul: 1.0, ok: false };
-    var want = (kind === 'burst' || kind === 'discharge' || kind === 'detonate') ? entry.burstKey : entry.cueKey;
+    var want = (typeof kind === 'string' && Object.prototype.hasOwnProperty.call(SIG_BURST_KINDS, kind)) ? entry.burstKey : entry.cueKey;
     var chosen = Object.prototype.hasOwnProperty.call(SFX_LIBRARY, want) ? want : 'buff';
     return { heroId: heroId, cueKey: chosen, pitchMul: entry.pitchMul, label: entry.label, ok: true };
   }
@@ -437,7 +481,7 @@
       try {
         if (!ev || !ev.heroId) return;
         var cue = selectHeroSignatureAudioCue(ev.heroId, ev.kind);
-        if (cue && cue.ok) playSfx(cue.cueKey, { gainScale: ev.kind === 'burst' ? 0.92 : 0.72 });
+        if (cue && cue.ok) playSfx(cue.cueKey, { gainScale: (ev.kind && Object.prototype.hasOwnProperty.call(SIG_BURST_KINDS, ev.kind)) ? 0.92 : 0.72 });
       } catch (_e) {}
     });
     global.DDEvents.on('audio:status', function (ev) {

@@ -85,7 +85,7 @@
         }
       }
     } catch (_) {}
-    return { step: 0, dismissed: false, seen: {} };
+    return { step: 0, dismissed: true, seen: {} };
   }
 
   function saveState(st) {
@@ -116,7 +116,7 @@
     var style = document.createElement('style');
     style.id = 'ddOnboardCoachStyle';
     style.textContent =
-      '#ddCoachCard{position:fixed;right:12px;bottom:12px;z-index:8890;width:min(336px,calc(100vw - 24px));' +
+      '#ddCoachCard{position:fixed;top:66px;right:14px;left:auto;bottom:auto;z-index:8890;width:min(312px,calc(100vw - 28px));' +
       'background:#161326;border:1.5px solid rgba(250,204,21,0.58);border-radius:14px;padding:11px 13px;' +
       'color:#efe9ff;font:500 12.5px/1.48 system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,0.58);}' +
       '#ddCoachCard.hidden{display:none!important;}' +

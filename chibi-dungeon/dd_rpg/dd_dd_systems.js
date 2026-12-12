@@ -358,6 +358,68 @@
     herb:         { zh: '草药',     en: 'Medicinal Herbs' },
     torch:        { zh: '火把',     en: 'Torch' },
   };
+
+  function resolveCurioSupplyOutcome(curioObj, supplyKey, curioMemory) {
+    const cid = (curioObj && curioObj.id) ? String(curioObj.id) : '';
+    const sk = String(supplyKey || '');
+    const prefs = getCurioPreferredSupplies(curioObj);
+    const isMatched = prefs.includes(sk);
+    const matrix = (global && global.DD_CURIO_SUPPLY_MATRIX) || {};
+    const entry = (cid && Object.prototype.hasOwnProperty.call(matrix, cid)) ? matrix[cid] : null;
+    if (curioMemory && typeof curioMemory === 'object' && cid) {
+      if (!curioMemory[cid] || typeof curioMemory[cid] !== 'object') {
+        curioMemory[cid] = { optimal: null, wrongTried: [] };
+      }
+      if (isMatched) {
+        curioMemory[cid].optimal = sk;
+      } else {
+        if (!Array.isArray(curioMemory[cid].wrongTried)) curioMemory[cid].wrongTried = [];
+        if (sk && !curioMemory[cid].wrongTried.includes(sk)) curioMemory[cid].wrongTried.push(sk);
+      }
+    }
+    if (isMatched) {
+      const base = (DD_CURIO_SUPPLY_INTERACTIONS[sk] && typeof DD_CURIO_SUPPLY_INTERACTIONS[sk].apply === 'function')
+        ? DD_CURIO_SUPPLY_INTERACTIONS[sk].apply({})
+        : {};
+      const opt = (entry && entry.optimalSupplyRewards) ? entry.optimalSupplyRewards : {};
+      return {
+        matched: true,
+        backlash: false,
+        gold: Math.max(Number(base.gold) || 0, Number(opt.gold) || 0),
+        ore: Math.max(Number(base.ore) || 0, Number(opt.ore) || 0),
+        heirlooms: Math.max(Number(base.heirlooms) || 0, Number(opt.heirlooms) || 0),
+        stressDelta: (typeof opt.stressDelta === 'number') ? opt.stressDelta : (Number(base.stressDelta) || -10),
+        healPct: Math.max(Number(base.healPct) || 0, Number(opt.healPct) || 0),
+        hpPct: 0,
+        torchDelta: Math.max(Number(base.torchDelta) || 0, Number(opt.torchDelta) || 0),
+        cureDisease: Boolean(base.cureDisease || opt.cureDisease),
+        guaranteedLoot: Boolean(base.guaranteedLoot || opt.guaranteedLoot),
+        grantPosQuirk: Number(base.grantPosQuirk) || 0,
+        removeNegQuirk: Number(base.removeNegQuirk) || 0,
+        msg: opt.msgZh || base.msg || '✨ 对口补给触发奇物高额回报！',
+      };
+    }
+    const wrong = (entry && entry.wrongSupplyEffects)
+      ? entry.wrongSupplyEffects
+      : { stressDelta: 14, hpPct: -0.08, torchDelta: -10, msgZh: '⚠️ 错配补给触发奇物反噬！全队受惊失血！' };
+    return {
+      matched: false,
+      backlash: true,
+      gold: 0,
+      ore: 0,
+      heirlooms: 0,
+      stressDelta: Math.max(8, Number(wrong.stressDelta) || 14),
+      healPct: 0,
+      hpPct: Math.min(-0.05, Number(wrong.hpPct) || -0.08),
+      torchDelta: Math.min(0, Number(wrong.torchDelta) || 0),
+      cureDisease: false,
+      guaranteedLoot: false,
+      grantPosQuirk: 0,
+      removeNegQuirk: 0,
+      msg: '⚠️ [错配反噬] ' + (wrong.msgZh || '补给错配触发奇物反噬！'),
+    };
+  }
+
   function recommendCurioInteraction(curioObj, supplies, forceEn) {
     const preferred = getCurioPreferredSupplies(curioObj);
     const bag = (supplies && typeof supplies === 'object') ? supplies : {};
@@ -953,6 +1015,7 @@
   global.planOptimalCampActions = planOptimalCampActions;
   if (global.DDSystems) global.DDSystems.planOptimalCampActions = planOptimalCampActions;
   if (global.DDSystems) global.DDSystems.computeCampAndBondReadiness = computeCampAndBondReadiness;
+  if (global.DDSystems) global.DDSystems.resolveCurioSupplyOutcome = resolveCurioSupplyOutcome;
   if (global && global.DDEvents && typeof global.DDEvents.on === 'function') {
     global.DDEvents.on('explore:curio_inspect', function (ev) {
       try {

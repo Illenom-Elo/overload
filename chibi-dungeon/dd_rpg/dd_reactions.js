@@ -77,7 +77,7 @@
     { id: 'rx2_curse_poison',  anchor: 'curse', triggers: ['poison'],           req: ['curse','poison'],           name: '腐魂毒咒',       kind: 'corrupt', mult: 2.35, rad: 230, color: '#8be87a', addSt: 'poison', addN: 3, tactical: 'purgeBuff', desc: '毒咒腐魂+清敌增益，叠剧毒×3' },
     { id: 'rx3_supernova_collapse', anchor: 'curse', triggers: ['void','burn'],   req: ['curse','void','burn'],    name: '寂灭新星',     kind: 'pull',    mult: 3.75, rad: 295, color: '#ff8ec6', addSt: 'burn',   addN: 3, tactical: 'partyStressHeal', desc: '终极星爆+团队减压，叠灼烧×3' },
     { id: 'rx3_phase_annihilation', anchor: 'curse', triggers: ['void','shock'],  req: ['curse','void','shock'],   name: '相位寂灭',   kind: 'clear',   mult: 3.50, rad: 330, color: '#c77dff', addSt: 'void',   addN: 3, tactical: 'purgeBuff', desc: '驱散敌方增益+磁暴，叠虚空×3' },
-    { id: 'rx3_plague_sacrifice',   anchor: 'curse', triggers: ['poison','bleed'], req: ['curse','poison','bleed'], name: '瘟疫大祭', kind: 'vamp',    mult: 3.55, rad: 275, color: '#8be87a', addSt: 'poison', addN: 3, tactical: 'partyStressHeal', desc: '血祭回血8%+减压，叠剧毒×3' }
+    { id: 'rx3_plague_sacrifice',   anchor: 'curse', triggers: ['bleed','poison'], req: ['curse','bleed','poison'], name: '瘟疫大祭', kind: 'vamp',    mult: 3.55, rad: 275, color: '#8be87a', addSt: 'poison', addN: 3, tactical: 'partyStressHeal', desc: '血祭回血8%+减压，叠剧毒×3' }
   ];
 
   const DD_RX_BY_ORDER_KEY = Object.create(null);

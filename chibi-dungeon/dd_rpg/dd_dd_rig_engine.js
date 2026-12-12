@@ -326,8 +326,8 @@
     style.textContent = [
       '.dd-clash-active .chibi-fx-arc,.dd-clash-active .svg-arc{opacity:0!important;display:none!important;}',
       '#ddRigSpotlightBackdrop{position:absolute;inset:0;z-index:12;pointer-events:none!important;opacity:0;transition:opacity .12s ease-out;',
-        'background:radial-gradient(ellipse 56% 52% at 50% 48%,rgba(12,8,20,0.12) 0%,rgba(6,4,12,0.78) 62%,rgba(2,1,6,0.94) 100%);}',
-      '#ddRigSpotlightBackdrop.active{opacity:1;}',
+        'background:radial-gradient(ellipse 58% 54% at 50% 48%,rgba(12,8,20,0.08) 0%,rgba(8,5,16,0.56) 64%,rgba(4,2,10,0.78) 100%);}',
+      '#ddRigSpotlightBackdrop.active{opacity:0.52;}',
       '#stageCamera.dd-rig-clash{transform:scale(1.22)!important;transition:transform .14s cubic-bezier(0.16,1,0.3,1)!important;}',
       '#stageCamera.dd-rig-clash.clash-heavy{transform:scale(1.28)!important;}',
       '#stageCamera.dd-rig-clash.clash-from-hero{transform:scale(1.23) translateX(-18px)!important;}',
@@ -336,7 +336,7 @@
       '#stageCamera.dd-rig-clash.clash-heavy.clash-from-enemy{transform:scale(1.28) translateX(24px)!important;}',
       '#stageCamera.dd-rig-resolve-zoom{transform:scale(1.26)!important;transition:transform .18s cubic-bezier(0.16,1,0.3,1)!important;}',
       '#stageFloor.dd-clash-active .dd-unit:not(.clash-attacker):not(.clash-target){',
-        'opacity:0.20!important;filter:brightness(0.42) saturate(0.50)!important;transform:scale(0.92)!important;transition:opacity .12s ease,filter .12s ease,transform .16s ease!important;}',
+        'opacity:0.48!important;filter:brightness(0.68) saturate(0.72)!important;transform:scale(0.94)!important;transition:opacity .12s ease,filter .12s ease,transform .16s ease!important;}',
       '@keyframes ddRigHeroFreezeHold{',
         '0%{transform:translate3d(0,0,0) scale(1);}',
         '10%{transform:translate3d(-10px,2px,0) scale(0.97,1.03);}',
@@ -369,11 +369,12 @@
         'z-index:46!important;animation:ddRigTargetHeroBraceHold calc(0.54s / var(--anim-speed,1)) cubic-bezier(0.14,0.94,0.24,1) forwards!important;}',
       '@keyframes ddRigWalkBob{0%,100%{transform:translate3d(0,0,0) scaleY(1);}50%{transform:translate3d(0,-3.5px,0) scaleY(1.015);}}',
       '.walking-fwd .dd-unit .unit-sprite-wrap,.walking-back .dd-unit .unit-sprite-wrap{animation:ddRigWalkBob 0.52s ease-in-out infinite!important;}',
-      '@keyframes ddInkBurstSnap{0%{opacity:0;transform:scale(0.55) rotate(-8deg);}18%{opacity:1;transform:scale(1.12) rotate(0deg);}78%{opacity:0.96;transform:scale(1.16) rotate(2deg);}100%{opacity:0;transform:scale(1.24) rotate(4deg);}}',
-      '.dd-rig-ink-burst{position:absolute;left:50%;top:44%;width:210px;height:210px;margin:-105px 0 0 -105px;pointer-events:none;z-index:52;object-fit:contain;animation:ddInkBurstSnap calc(0.54s / var(--anim-speed,1)) cubic-bezier(0.14,0.96,0.22,1) forwards;}',
+      '@keyframes ddInkBurstSnap{0%{opacity:0;transform:scale(0.55) rotate(-8deg);}18%{opacity:0.62;transform:scale(1.12) rotate(0deg);}78%{opacity:0.58;transform:scale(1.16) rotate(2deg);}100%{opacity:0;transform:scale(1.24) rotate(4deg);}}',
+      '@keyframes ddKeyposeSnap{0%{opacity:0;transform:scale(0.55) rotate(-8deg);}18%{opacity:1;transform:scale(1.12) rotate(0deg);}78%{opacity:0.96;transform:scale(1.16) rotate(2deg);}100%{opacity:0;transform:scale(1.24) rotate(4deg);}}',
+      '.dd-rig-ink-burst{position:absolute;left:50%;top:40%;width:136px;height:136px;margin:-68px 0 0 -68px;opacity:0.62;-webkit-mask-image:radial-gradient(circle,rgba(0,0,0,0.32) 0%,rgba(0,0,0,0.92) 56%,rgba(0,0,0,0) 100%);mask-image:radial-gradient(circle,rgba(0,0,0,0.32) 0%,rgba(0,0,0,0.92) 56%,rgba(0,0,0,0) 100%);pointer-events:none;z-index:52;object-fit:contain;animation:ddInkBurstSnap calc(0.54s / var(--anim-speed,1)) cubic-bezier(0.14,0.96,0.22,1) forwards;}',
       '@keyframes ddResolveCrownPop{0%{opacity:0;transform:translate3d(-50%,14px,0) scale(0.42);}22%{opacity:1;transform:translate3d(-50%,-10px,0) scale(1.10);}80%{opacity:1;transform:translate3d(-50%,-14px,0) scale(1.14);}100%{opacity:0;transform:translate3d(-50%,-22px,0) scale(1.20);}}',
       '.dd-rig-resolve-crown{position:absolute;left:50%;top:-46px;width:136px;height:136px;pointer-events:none;z-index:62;object-fit:contain;animation:ddResolveCrownPop calc(0.88s / var(--anim-speed,1)) cubic-bezier(0.14,0.96,0.22,1) forwards;}',
-      '.dd-rig-keypose-overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;z-index:6;animation:ddInkBurstSnap calc(0.54s / var(--anim-speed,1)) cubic-bezier(0.14,0.96,0.22,1) forwards;}',
+      '.dd-rig-keypose-overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;z-index:6;animation:ddKeyposeSnap calc(0.54s / var(--anim-speed,1)) cubic-bezier(0.14,0.96,0.22,1) forwards;}',
       '@media (prefers-reduced-motion:reduce){#stageCamera.dd-rig-clash,.dd-unit,.dd-rig-ink-burst,.dd-rig-resolve-crown{animation:none!important;transition:none!important;}}'
     ].join('');
     style.textContent += '\n@media (max-width:640px){#stageFloor.dd-clash-active .dd-unit.clash-attacker{--dd-clash-scale:1.10;--dd-clash-scale-peak:1.12;}#stageFloor.dd-clash-active .dd-unit.clash-target{--dd-clash-tgt-scale:1.05;}.dd-rig-ink-burst{width:128px!important;height:128px!important;margin:-64px 0 0 -64px!important;}}';
@@ -876,9 +877,13 @@
           spawnKeyPoseOverlay(tgt, trig.keyPoses.hurt);
         }
       } else {
-        if (trig && trig.hurtPoseAsset) {
-          spawnKeyPoseOverlay(tgt, trig.hurtPoseAsset);
-        }
+        // M3_R47 Card 2: Never replace real monster art with generic silhouette; use original-art white flash + recoil
+        try {
+          tgt.classList.remove('dd-hit-flash');
+          void tgt.offsetWidth;
+          tgt.classList.add('dd-hit-flash');
+          setTimeout(function () { try { tgt.classList.remove('dd-hit-flash'); } catch (_) {} }, 220);
+        } catch (_) {}
       }
     }
   }

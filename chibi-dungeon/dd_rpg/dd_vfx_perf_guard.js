@@ -609,11 +609,21 @@
 
 
   var HERO_SIG_VFX_PRESETS = Object.freeze({
-    ds_whale:     { id: 'sig_tide',    shape: 'ripple_ring',   color: '#18b6d4', evoColor: '#67e8f9', maxSizePx: 42, durationMs: 420 },
-    gpt_dragon:   { id: 'sig_heat',    shape: 'ember_burst',   color: '#ff5a1f', evoColor: '#fde047', maxSizePx: 44, durationMs: 440 },
-    claude_flame: { id: 'sig_sunlit',  shape: 'solar_halo',    color: '#f5c542', evoColor: '#fff7cc', maxSizePx: 40, durationMs: 400 },
-    gemini_cat:   { id: 'sig_twin',    shape: 'eclipse_arc',   color: '#8b7bff', evoColor: '#ffd166', maxSizePx: 40, durationMs: 380 },
-    grok_vamp:    { id: 'sig_chalice', shape: 'crimson_drop',  color: '#d91e41', evoColor: '#fb7185', maxSizePx: 38, durationMs: 420 }
+    ds_whale:         { id: 'sig_tide',     shape: 'ripple_ring',    color: '#18b6d4', evoColor: '#67e8f9', maxSizePx: 42, durationMs: 420 },
+    gpt_dragon:       { id: 'sig_heat',     shape: 'ember_burst',    color: '#ff5a1f', evoColor: '#fde047', maxSizePx: 44, durationMs: 440 },
+    claude_flame:     { id: 'sig_sunlit',   shape: 'solar_halo',     color: '#f5c542', evoColor: '#fff7cc', maxSizePx: 40, durationMs: 400 },
+    gemini_cat:       { id: 'sig_twin',     shape: 'eclipse_arc',    color: '#8b7bff', evoColor: '#ffd166', maxSizePx: 40, durationMs: 380 },
+    grok_vamp:        { id: 'sig_chalice',  shape: 'crimson_drop',   color: '#d91e41', evoColor: '#fb7185', maxSizePx: 38, durationMs: 420 },
+    qwen_summon:      { id: 'sig_swarm',    shape: 'hex_ring',       color: '#6366f1', evoColor: '#a5b4fc', maxSizePx: 42, durationMs: 410 },
+    sd_seed:          { id: 'sig_catalyst', shape: 'alch_ring',      color: '#a855f7', evoColor: '#e9d5ff', maxSizePx: 42, durationMs: 400 },
+    llama_alpaca:     { id: 'sig_hexpact',  shape: 'rune_halo',      color: '#14b8a6', evoColor: '#99f6e4', maxSizePx: 40, durationMs: 420 },
+    wenxin_antique:   { id: 'sig_kiln',     shape: 'porcelain_ring', color: '#3b82f6', evoColor: '#93c5fd', maxSizePx: 42, durationMs: 430 },
+    minimax_conch:    { id: 'sig_conch',    shape: 'sonar_wave',     color: '#fb923c', evoColor: '#fed7aa', maxSizePx: 42, durationMs: 420 },
+    kimi_moon:        { id: 'sig_bounty',   shape: 'lunar_cross',    color: '#e2e8f0', evoColor: '#f8fafc', maxSizePx: 40, durationMs: 390 },
+    glm_fox:          { id: 'sig_fox',      shape: 'fox_flame',      color: '#38bdf8', evoColor: '#bae6fd', maxSizePx: 40, durationMs: 400 },
+    mistral_baguette: { id: 'sig_tempo',    shape: 'rapier_arc',     color: '#f59e0b', evoColor: '#fef08a', maxSizePx: 40, durationMs: 380 },
+    longcat_hunter:   { id: 'sig_trophy',   shape: 'hunter_sigil',   color: '#84cc16', evoColor: '#d9f99d', maxSizePx: 42, durationMs: 410 },
+    mimo_jester:      { id: 'sig_encore',   shape: 'curtain_star',   color: '#ec4899', evoColor: '#fbcfe8', maxSizePx: 44, durationMs: 430 }
   });
 
   function spawnHeroSigVfx(heroId, opts) {

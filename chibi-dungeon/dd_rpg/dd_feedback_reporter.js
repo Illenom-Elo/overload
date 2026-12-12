@@ -17,7 +17,7 @@
 
   const ALLOWED_KINDS = Object.freeze(['auto_error', 'player_feedback', 'telemetry_ping']);
   const ALLOWED_CATEGORIES = Object.freeze(['视觉/界面', '文案/引导', '战斗/数值', 'Bug/卡顿', 'Bug/自动捕获', '其他建议', 'telemetry']);
-  const ALLOWED_CONTEXT_KEYS = Object.freeze(['url', 'viewport', 'dpr', 'touch', 'week', 'region', 'rosterLen', 'screen']);
+  const ALLOWED_CONTEXT_KEYS = Object.freeze(['url', 'viewport', 'dpr', 'touch', 'week', 'region', 'rosterLen', 'screen', 'busAudioUnlocked', 'busSaveHealthScore', 'busSanctuaryKeys', 'busHasCurio', 'busHasEquipPrev', 'busHasBattleAar', 'busLastExportBytes']);
 
   const UI_I18N = {
     zh: {
@@ -198,7 +198,19 @@
       week: week,
       region: region,
       rosterLen: rosterLen,
-      screen: screen
+      screen: screen,
+      busAudioUnlocked: !!(root && root.__ddLiveBusCache && root.__ddLiveBusCache.audioStatus && root.__ddLiveBusCache.audioStatus.unlocked),
+      busSaveHealthScore: (function () { const sh = root && root.__ddLiveBusCache ? root.__ddLiveBusCache.saveHealth : null; if (!sh) return null; const v = (sh.health && typeof sh.health.score === 'number') ? sh.health.score : (typeof sh.score === 'number' ? sh.score : (typeof sh.capacityPct === 'number' ? (100 - Math.min(100, Math.max(0, Math.round(sh.capacityPct)))) : (sh.status === 'healthy' ? 100 : 50))); return (typeof v === 'number' && Number.isFinite(v)) ? v : null; })(),
+      busSanctuaryKeys: (root && root.__ddLiveBusCache && root.__ddLiveBusCache.sanctuary && typeof root.__ddLiveBusCache.sanctuary === 'object') ? Object.keys(root.__ddLiveBusCache.sanctuary).length : 0,
+      busHasCurio: !!(root && root.__ddLiveBusCache && root.__ddLiveBusCache.curioInspect),
+      busHasEquipPrev: !!(root && root.__ddLiveBusCache && root.__ddLiveBusCache.equipPreview),
+      busHasBattleAar: !!(root && root.__ddLiveBusCache && root.__ddLiveBusCache.battleReport),
+      busLastExportBytes: (function () {
+        const le = root && root.__ddLiveBusCache ? root.__ddLiveBusCache.lastExport : null;
+        if (!le) return 0;
+        if (typeof le === 'string') return le.length;
+        try { return JSON.stringify(le).length; } catch (_) { return 0; }
+      })()
     };
   }
 
@@ -538,6 +550,7 @@
     detectIsEnglish,
     getUiStrings,
     scrubPII,
+    safeContext,
     sanitizePayload,
     postFeedback,
     checkRateLimit,

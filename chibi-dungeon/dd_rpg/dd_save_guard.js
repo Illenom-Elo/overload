@@ -198,6 +198,24 @@
       return out;
     };
     if (st.discoveredReactions !== undefined) st.discoveredReactions = dedupeStrList(st.discoveredReactions, 48);
+    if (st.curioMemory !== undefined) {
+      var _cmClean = {};
+      if (st.curioMemory && typeof st.curioMemory === 'object' && !Array.isArray(st.curioMemory)) {
+        var _cmKeys = Object.keys(st.curioMemory).slice(0, 32);
+        for (var _ci = 0; _ci < _cmKeys.length; _ci++) {
+          var _ck = _cmKeys[_ci];
+          if (_ck === '__proto__' || _ck === 'constructor' || _ck === 'prototype') continue;
+          var _cv = st.curioMemory[_ck];
+          if (_cv && typeof _cv === 'object') {
+            _cmClean[_ck] = {
+              optimal: (typeof _cv.optimal === 'string' && _cv.optimal.length <= 32) ? _cv.optimal : null,
+              wrongTried: dedupeStrList(_cv.wrongTried, 6)
+            };
+          }
+        }
+      }
+      st.curioMemory = _cmClean;
+    }
     if (st.discoveredSets !== undefined) st.discoveredSets = dedupeStrList(st.discoveredSets, 36);
     if (st.abyssMaxDepth !== undefined) st.abyssMaxDepth = Math.round(safeNum(st.abyssMaxDepth, 0, 0, 99));
     if (st.activeBountyId !== undefined && (typeof st.activeBountyId !== 'string' || FORBIDDEN_KEYS[st.activeBountyId])) st.activeBountyId = null;
@@ -496,7 +514,7 @@
         localStorage.setItem(SAVE_KEY, nextJson);
       }
       if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
-        global.DDEvents.emit('save:health_check', { state: res.state });
+        global.DDEvents.emit('save:health_check', { state: res.state, onResult: function (r) { if (r && r.health && global) (global.__ddLiveBusCache = global.__ddLiveBusCache || {}).saveHealth = r.health; } });
       }
       return res;
     } catch (_) {

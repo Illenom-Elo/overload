@@ -14740,7 +14740,7 @@
         "id": "nor_b02_s2",
         "name": "寒汐毒雾",
         "type": "ranged",
-        "element": "blight",
+        "element": "poison",
         "fromRanks": [
           1,
           2,
@@ -15434,7 +15434,7 @@
         "id": "nor_b05_s2",
         "name": "冻毒龙息",
         "type": "ranged",
-        "element": "blight",
+        "element": "poison",
         "fromRanks": [
           1,
           2,

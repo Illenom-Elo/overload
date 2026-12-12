@@ -535,27 +535,27 @@
     ],
     celtic_mists: [
       { tier: 1, hpPct: 0.78, id: 'cm_t1', zh: '魔眼聚能', counterHint: '眩晕/位移/标记或元素反应可反制打断' },
-      { tier: 2, hpPct: 0.48, id: 'cm_t2', zh: '巴罗尔灭世凝视', counterHint: '元素反应/眩晕/护卫可反制二阶段狂暴' }
+      { tier: 2, hpPct: 0.48, id: 'cm_t2', zh: '巴罗尔灭世凝视', counterHint: '灼烧/感电元素反应破雾（额外破隐+易伤2回合）', envAffix: { id: 'cm_mist_veil', zh: '凯尔特迷雾屏障', stat: 'dodge', val: 12 }, breakElems: ['burn', 'shock'] }
     ],
     mediterranean_hades: [
       { tier: 1, hpPct: 0.78, id: 'mh_t1', zh: '冥雷蓄势', counterHint: '眩晕/位移/标记或元素反应可反制打断' },
-      { tier: 2, hpPct: 0.48, id: 'mh_t2', zh: '冥王神罚蓄力', counterHint: '元素反应/眩晕/护卫可反制二阶段狂暴' }
+      { tier: 2, hpPct: 0.48, id: 'mh_t2', zh: '冥王神罚蓄力', counterHint: '感电/破甲元素反应破盾（额外碎甲-14%+易伤2回合）', envAffix: { id: 'mh_styx_aegis', zh: '冥河神罚结界', stat: 'prot', val: 10 }, breakElems: ['shock', 'sunder'] }
     ],
     ancient_cradle: [
       { tier: 1, hpPct: 0.78, id: 'ac_t1', zh: '业火轮蓄', counterHint: '眩晕/位移/标记或元素反应可反制打断' },
-      { tier: 2, hpPct: 0.48, id: 'ac_t2', zh: '红莲业火劫', counterHint: '元素反应/眩晕/护卫可反制二阶段狂暴' }
+      { tier: 2, hpPct: 0.48, id: 'ac_t2', zh: '红莲业火劫', counterHint: '冻结/剧毒元素反应灭火（额外降攻-16%+全队回血8%）', envAffix: { id: 'ac_karmic_furnace', zh: '红莲业火阵', stat: 'dmgPct', val: 14 }, breakElems: ['freeze', 'poison'] }
     ],
     yomi_hyakki: [
       { tier: 1, hpPct: 0.78, id: 'yh_t1', zh: '百鬼妖刀蓄力', counterHint: '眩晕/位移/标记或元素反应可反制打断' },
-      { tier: 2, hpPct: 0.48, id: 'yh_t2', zh: '八岐雷煞狂潮', counterHint: '元素反应/眩晕/护卫可反制二阶段狂暴' }
+      { tier: 2, hpPct: 0.48, id: 'yh_t2', zh: '八岐雷煞狂潮', counterHint: '灼烧/虚空元素反应驱煞（额外全队减压-12+破甲-12%）', envAffix: { id: 'yh_hyakki_miasma', zh: '百鬼妖煞领域', stat: 'acc', val: 10 }, breakElems: ['burn', 'void'] }
     ],
     mesoamerica_eclipse: [
       { tier: 1, hpPct: 0.78, id: 'me_t1', zh: '血阳献祭蓄能', counterHint: '眩晕/位移/标记或元素反应可反制打断' },
-      { tier: 2, hpPct: 0.48, id: 'me_t2', zh: '黑曜日蚀终焉', counterHint: '元素反应/眩晕/护卫可反制二阶段狂暴' }
+      { tier: 2, hpPct: 0.48, id: 'me_t2', zh: '黑曜日蚀终焉', counterHint: '感电/流血元素反应复明（额外复光+18+易伤2回合）', envAffix: { id: 'me_eclipse_drain', zh: '黑曜日蚀吞光', stat: 'crit', val: 8, torchDrain: 8 }, breakElems: ['shock', 'bleed'] }
     ],
     rlyeh_abyss: [
       { tier: 1, hpPct: 0.78, id: 'ra_t1', zh: '星门低语蓄力', counterHint: '眩晕/位移/标记或元素反应可反制打断' },
-      { tier: 2, hpPct: 0.48, id: 'ra_t2', zh: '旧日降临·深渊星门', counterHint: '元素反应/眩晕/护卫可反制二阶段狂暴' }
+      { tier: 2, hpPct: 0.48, id: 'ra_t2', zh: '旧日降临·深渊星门', counterHint: '冻结/诅咒元素反应封门（额外减速-4+全队减压-10+易伤2回合）', envAffix: { id: 'ra_stargaze_whisper', zh: '旧日星门低语', stat: 'spd', val: 3 }, breakElems: ['freeze', 'curse'] }
     ]
   };
 
@@ -749,22 +749,84 @@
     return res;
   }
 
-  function tryCounterBossTelegraph(state, target, reasonZh) {
+  function tryCounterBossTelegraph(state, target, reasonZh, opts) {
     if (!target || target.tier !== 'boss' || !target.bossTelegraph) return false;
     const tg = target.bossTelegraph;
+    const regId = tg.regionId || target.region || (state && state.region && state.region.id) || 'northern_frost';
+    const envAffix = tg.envAffix || null;
+    const breakElems = Array.isArray(tg.breakElems) ? tg.breakElems : [];
+    const rxElems = (opts && Array.isArray(opts.rxElems))
+      ? opts.rxElems
+      : Object.keys(target.elements || {}).filter(ek => (target.elements[ek] || 0) > 0);
+    const rxWindowMatched = breakElems.length > 0 && breakElems.some(be => rxElems.indexOf(be) >= 0);
     target.bossTelegraph = null;
-    target.mods = (target.mods || []).filter(m => m.label !== '蓄力神甲');
-    target.mods.push({ stat: 'prot', val: -10, dur: 2, label: '反制破甲' }); target.mods.push({ stat: 'dodge', val: -10, dur: 1, label: '破绽暴露' }); if ((target.region || (state && state.region && state.region.id)) === 'northern_frost') target.vulnerable = Math.max(target.vulnerable || 0, 2); if (state && Array.isArray(state.heroes)) { for (let _hi = 0; _hi < state.heroes.length; _hi++) { if (!state.heroes[_hi].dead) state.heroes[_hi].stress = Math.max(0, (state.heroes[_hi].stress || 0) - 6); } }
-    if (state && state.stats) state.stats.bossTelegraphsCountered = (state.stats.bossTelegraphsCountered || 0) + 1;
+    target.mods = (target.mods || []).filter(m => m.label !== '蓄力神甲' && !(m.sourceKey && String(m.sourceKey).indexOf('boss_env_affix:') === 0));
+    target.mods.push({ stat: 'prot', val: -10, dur: 2, label: '反制破甲' });
+    target.mods.push({ stat: 'dodge', val: -10, dur: 1, label: '破绽暴露' });
+    if (regId === 'northern_frost') target.vulnerable = Math.max(target.vulnerable || 0, 2);
+    let regionBonusZh = '';
+    if (rxWindowMatched) {
+      if (regId === 'celtic_mists') {
+        target.stealth = 0;
+        target.mods.push({ stat: 'dodge', val: -14, dur: 2, label: '破雾暴露' });
+        target.vulnerable = Math.max(target.vulnerable || 0, 2);
+        regionBonusZh = '【破雾窗口】破隐+闪避-14+易伤2T';
+      } else if (regId === 'mediterranean_hades') {
+        target.mods.push({ stat: 'prot', val: -14, dur: 2, label: '冥盾碎裂' });
+        target.vulnerable = Math.max(target.vulnerable || 0, 2);
+        regionBonusZh = '【破盾窗口】额外碎甲-14%+易伤2T';
+      } else if (regId === 'ancient_cradle') {
+        target.mods.push({ stat: 'dmgPct', val: -16, dur: 2, label: '业火熄灭' });
+        if (state && Array.isArray(state.heroes)) {
+          for (let _ai = 0; _ai < state.heroes.length; _ai++) {
+            const _ah = state.heroes[_ai];
+            if (_ah && !_ah.dead) applyHeal(state, _ah, Math.max(2, Math.round((_ah.maxHp || 40) * 0.08)), '灭火回春');
+          }
+        }
+        regionBonusZh = '【灭火窗口】降攻-16%+全队回血8%';
+      } else if (regId === 'yomi_hyakki') {
+        target.mods.push({ stat: 'prot', val: -12, dur: 2, label: '妖煞驱散' });
+        if (state && Array.isArray(state.heroes)) {
+          for (let _yi = 0; _yi < state.heroes.length; _yi++) {
+            if (state.heroes[_yi] && !state.heroes[_yi].dead) state.heroes[_yi].stress = Math.max(0, (state.heroes[_yi].stress || 0) - 12);
+          }
+        }
+        regionBonusZh = '【驱煞窗口】全队额外减压-12+破甲-12%';
+      } else if (regId === 'mesoamerica_eclipse') {
+        if (state) state.torch = Math.min(100, (Number(state.torch) || 0) + 18);
+        target.vulnerable = Math.max(target.vulnerable || 0, 2);
+        regionBonusZh = '【复明窗口】火把+18+易伤2T';
+      } else if (regId === 'rlyeh_abyss') {
+        target.mods.push({ stat: 'spd', val: -4, dur: 2, label: '星门封印' });
+        target.vulnerable = Math.max(target.vulnerable || 0, 2);
+        if (state && Array.isArray(state.heroes)) {
+          for (let _ri = 0; _ri < state.heroes.length; _ri++) {
+            if (state.heroes[_ri] && !state.heroes[_ri].dead) state.heroes[_ri].stress = Math.max(0, (state.heroes[_ri].stress || 0) - 10);
+          }
+        }
+        regionBonusZh = '【封门窗口】减速-4+全队减压-10+易伤2T';
+      }
+    }
+    if (state && Array.isArray(state.heroes)) {
+      for (let _hi = 0; _hi < state.heroes.length; _hi++) {
+        if (!state.heroes[_hi].dead) state.heroes[_hi].stress = Math.max(0, (state.heroes[_hi].stress || 0) - 6);
+      }
+    }
+    if (state && state.stats) {
+      state.stats.bossTelegraphsCountered = (state.stats.bossTelegraphsCountered || 0) + 1;
+      if (rxWindowMatched) state.stats.bossEnvBreaks = (state.stats.bossEnvBreaks || 0) + 1;
+    }
     if (state && global && global.DDRetention && typeof global.DDRetention.onResonanceTrigger === 'function') global.DDRetention.onResonanceTrigger(state, null, 0, reasonZh);
     if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
       global.DDEvents.emit('combat:boss_telegraph_broken', {
         targetUid: target.uid, targetName: target.zh_name,
         telegraphId: tg.id, telegraphZh: tg.zh, reasonZh: reasonZh,
+        regionId: regId, envAffixId: envAffix ? envAffix.id : null,
+        rxWindowMatched: rxWindowMatched,
         round: state ? state.round : 0, u: target
       });
     }
-    logEvent(state, `⚡ [阶段反制成功] ${reasonZh}打断了 ${target.zh_name} 的【${tg.zh}】，护甲 -8% / 闪避 -10！全队减压 -6！`);
+    logEvent(state, `⚡ [阶段反制成功] ${reasonZh}打断了 ${target.zh_name} 的【${tg.zh}】，护甲 -10% / 闪避 -10！全队减压 -6！${regionBonusZh ? ' ' + regionBonusZh + '！' : ''}`);
     return true;
   }
 
@@ -776,7 +838,8 @@
       const _isCtrl = (k === 'stun' || k === 'move');
       const _knee = _isCtrl ? 88 : 85;
       const _cap = template.tier === 'boss' ? (_isCtrl ? 96 : 93) : (_isCtrl ? 88 : 85);
-      const _soft = _rawRes > _knee ? (_knee + (_rawRes - _knee) * 0.25) : _rawRes;
+      const _slope = _isCtrl ? 0.16 : 0.25;
+      const _soft = _rawRes > _knee ? (_knee + (_rawRes - _knee) * _slope) : _rawRes;
       res[k] = Math.min(_cap, Math.max(0, Math.round(_soft)));
     }
     return {
@@ -940,6 +1003,7 @@
       tidePool: 0,
       tideWaveMit: 0,
       tempShield: 0,
+      swarmCharge: 0, catalystStacks: 0, hexPactStacks: 0, kilnHeat: 0, tidalResonance: 0,
       dragonHeat: 0,
       sunlitVow: 0,
       twinPhase: 'day',
@@ -1297,7 +1361,7 @@
         state.lastSummary = summarizeCombatPerformance(state);
         state.lastMvp = computeBattleMvpAndHighlights(state.stats, state.heroes);
         if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
-          global.DDEvents.emit('combat:victory', { round: state.round, postmortem: state.postmortem });
+          global.DDEvents.emit('combat:victory', { round: state.round, postmortem: state.postmortem, report: state.postmortem, onResult: function (r) { if (r) { if (global) (global.__ddLiveBusCache = global.__ddLiveBusCache || {}).battleReport = r; } } });
         }
       } catch (_ePm) {}
       return true;
@@ -1308,7 +1372,7 @@
       try {
         state.postmortem = diagnoseBattleOutcome(state);
         if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
-          global.DDEvents.emit('combat:defeat', { round: state.round, postmortem: state.postmortem });
+          global.DDEvents.emit('combat:defeat', { round: state.round, postmortem: state.postmortem, report: state.postmortem, onResult: function (r) { if (r) { if (global) (global.__ddLiveBusCache = global.__ddLiveBusCache || {}).battleReport = r; } } });
         }
       } catch (_ePm) {}
       return true;
@@ -1376,6 +1440,10 @@
     target._rxTurnCount += 1;
     target.lastReaction = matched.id || matched.name || '';
     target.lastReactionName = matched.name || '';
+    target._rxJustTriggered = true;
+    if (target.tier === 'boss' && target.bossTelegraph) {
+      tryCounterBossTelegraph(state, target, '元素反应反制(' + (matched.name || '反应') + ')', { rxElems: Array.isArray(matched.req) ? matched.req.slice() : [] });
+    }
 
     // C9-RX Fixed 4/5 Consumption Rule for BOTH stacks & duration: keep = floor(val / 5) (4->0, 5->1)
     let consumedStacksTotal = 0;
@@ -1423,9 +1491,21 @@
     const reactBonus = 1 + Math.min(190, (actor ? getStat(actor, 'reactDmgPct', state) : 0) + (hasEquipTrait(actor, 'dot_catalyst') ? 35 : 0)) / 100;
     const actorLv = (actor && actor.level) ? actor.level : 1;
     const stackDurMul = 1 + Math.min(0.72, Math.max(0, consumedStacksTotal - 1) * 0.06 + Math.max(0, consumedDurTotal - 2) * 0.04);
-    const _wepAvg = actor ? (((Number(actor.dmgMin) || 0) + (Number(actor.dmgMax) || 0)) * 0.5 + (Number(actor.eqBonus && actor.eqBonus.dmgFlat) || 0)) : 0;
+    let _skillAtkAvg = 0;
+    if (actor && Array.isArray(actor.skills)) {
+      let _sum = 0, _cnt = 0;
+      for (let _si = 0; _si < actor.skills.length; _si++) {
+        const _sk = actor.skills[_si];
+        if (_sk && (_sk.dmgMax || 0) > 0) {
+          _sum += ((Number(_sk.dmgMin) || 0) + (Number(_sk.dmgMax) || 0)) * 0.5;
+          _cnt++;
+        }
+      }
+      if (_cnt > 0) _skillAtkAvg = _sum / _cnt;
+    }
     const _eqDmgPct = actor ? Math.max(0, Number(getStat(actor, 'dmgPct', state)) || 0) : 0;
-    const _equipRxAdd = Math.min(2.0, _wepAvg * 0.06 + _eqDmgPct * 0.010);
+    const _wepAtkDelta = _skillAtkAvg * (_eqDmgPct / 100);
+    const _equipRxAdd = Math.min(2.0, Math.max(0, _wepAtkDelta * 0.075));
     let rxDmg = Math.max(5, Math.round(((4.5 + actorLv * 1.1 + _equipRxAdd) * Math.min(4.0, matched.mult || 2.0) * stackDurMul + dotBurstAdd) * reactBonus));
     const isCritRx = matched.kind === 'crit';
     if (matched.tactical === 'executeLowHp' && target && target.maxHp > 0 && (target.hp / target.maxHp) <= 0.35) {
@@ -1449,16 +1529,23 @@
       return a.rank <= bEnd + 1 && b.rank <= aEnd + 1;
     };
     const preAdj = sideArr.filter((u) => !u.dead && !u.isCorpse && u.uid !== target.uid && isAdjUnit(u, target));
+    if (matched.tactical === 'shieldBreak' && target && !target.isCorpse) {
+      if ((target.shield || 0) > 0) target.shield = Math.max(0, target.shield - 15);
+      if (target.guardingUid) {
+        const _gAlly = sideArr.find((u) => u && u.uid === target.guardingUid);
+        if (_gAlly && _gAlly.guardedByUid === target.uid) { _gAlly.guardedByUid = null; _gAlly.guardDur = 0; }
+        target.guardingUid = null;
+      }
+      if (state.stats) state.stats.rxTacticalTriggers = (state.stats.rxTacticalTriggers || 0) + 1;
+    }
     applyDamage(state, target, rxDmg, { killer: actor, isCrit: isCritRx, armorPierce: rxPierce, sourceLabel: matched.name });
     if (isCritRx && actor && actor.side === 'hero' && !actor.dead) applyStress(state, actor, -5, matched.name);
     let _rxAlreadyMoved = false;
     if (matched.tactical && target && !target.isCorpse) {
       if (matched.tactical === 'shieldBreak') {
-        if ((target.shield || 0) > 0) target.shield = Math.max(0, target.shield - 15);
-        if (target.guardingUid) target.guardingUid = null;
-        if (state.stats) state.stats.rxTacticalTriggers = (state.stats.rxTacticalTriggers || 0) + 1;
+        // already applied pre-damage above
       } else if (matched.tactical === 'purgeBuff' && Array.isArray(target.mods)) {
-        const bi = target.mods.findIndex(m => m && m.val > 0 && !m.unpurgeable);
+        const bi = target.mods.findIndex(m => m && m.val > 0 && !m.unpurgeable && m.label !== '蓄力神甲');
         if (bi !== -1) target.mods.splice(bi, 1);
         if (state.stats) state.stats.rxTacticalTriggers = (state.stats.rxTacticalTriggers || 0) + 1;
       } else if (matched.tactical === 'forcedSwap' && matched.kind !== 'pull' && matched.kind !== 'push' && !target.dead && target.tier !== 'boss' && (target.size || 1) < 4) {
@@ -1536,7 +1623,7 @@
     } else if (matched.kind === 'clear') {
       target.riposte = null;
       target.stealth = 0;
-      target.mods = target.mods.filter((m) => m.val < 0);
+      target.mods = target.mods.filter((m) => m.val < 0 || m.unpurgeable || m.label === '蓄力神甲');
     } else if (matched.kind === 'vamp' && actor && !actor.dead) {
       const healV = Math.max(3, Math.round((actor.maxHp || 30) * 0.08));
       applyHeal(state, actor, healV);
@@ -2133,8 +2220,14 @@
           target.bossTelegraphFired.t2 = true;
           target.mods = (target.mods || []).filter(m => m.label !== '蓄力神甲');
           const t2 = tgList2[1];
-          target.bossTelegraph = { tier: 2, id: t2.id, zh: t2.zh, counterHint: t2.counterHint, turnsLeft: 1 }; if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') global.DDEvents.emit('combat:boss_telegraph', { u: target, unitUid: target.uid, tier: 2, id: t2.id, unleashed: false });
+          const _t2RegId = target.region || (state.region && state.region.id) || 'northern_frost';
+          target.bossTelegraph = { tier: 2, id: t2.id, zh: t2.zh, counterHint: t2.counterHint, envAffix: t2.envAffix || null, breakElems: t2.breakElems || null, regionId: _t2RegId, turnsLeft: 1 };
+          if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') global.DDEvents.emit('combat:boss_telegraph', { u: target, unitUid: target.uid, tier: 2, id: t2.id, envAffixId: t2.envAffix ? t2.envAffix.id : null, unleashed: false });
           target.mods.push({ stat: 'prot', val: (state.round <= 7 ? 26 : 16), dur: (state.round <= 7 ? 2 : 1), label: '蓄力神甲', unpurgeable: true });
+          if (t2.envAffix && t2.envAffix.stat) {
+            target.mods.push({ stat: t2.envAffix.stat, val: t2.envAffix.val, dur: 2, label: '环境蓄力:' + t2.envAffix.zh, sourceKey: 'boss_env_affix:' + t2.envAffix.id, unpurgeable: true });
+            if (t2.envAffix.torchDrain && state) state.torch = Math.max(0, (Number(state.torch) || 0) - t2.envAffix.torchDrain);
+          }
           if (state.stats) state.stats.bossTelegraphsTriggered = (state.stats.bossTelegraphsTriggered || 0) + 1;
           logEvent(state, `⚠️ [BOSS 阶段预警·二] ${target.zh_name} 狂暴蓄能【${t2.zh}】！（${t2.counterHint}）`);
         }
@@ -2727,6 +2820,28 @@
         if (actor.side === 'hero' && hasEquipImplicit(actor, 'imp_ac_acc') && hits.length === 0) {
           state.torch = Math.min(100, (state.torch != null ? state.torch : 100) + 4);
         }
+        if (actor.side === 'hero' && actor.id === 'llama_alpaca' && !actor.isDegraded && (skill.id === 'lla_3' || skill.id === 'lla_4')) {
+          if (actor._b2HexConsumed === undefined) {
+            actor._b2HexConsumed = clamp(Math.floor(actor.hexPactStacks || 0), 0, 3);
+            if (actor._b2HexConsumed > 0) {
+              actor.hexPactStacks = 0;
+              if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+                global.DDEvents.emit('combat:sig_mechanic', { heroId: 'llama_alpaca', unitUid: actor.uid, mechanic: 'hexPactStacks', kind: 'release', val: actor._b2HexConsumed, evoStage: actor.evoStage || 0 });
+              }
+            }
+          }
+          if (actor._b2HexConsumed > 0 && target && !target.dead) {
+            if (skill.id === 'lla_3') {
+              const _hxHeal = 4 * actor._b2HexConsumed;
+              applyHeal(state, target, _hxHeal);
+              logEvent(state, `🦙 [咒契疗愈] ${actor.zh_name} 消耗 ${actor._b2HexConsumed} 层咒契，额外回复 ${target.zh_name} ${_hxHeal} HP！`);
+            } else if (skill.id === 'lla_4') {
+              const _hxDmg = 6 * actor._b2HexConsumed;
+              pushUniqueMod(target, { stat: 'dmgPct', val: _hxDmg, dur: 2, label: '咒契灌注', sourceKey: 'lla_hexPact:dmgPct' });
+              logEvent(state, `🦙 [咒契灌注] ${actor.zh_name} 消耗 ${actor._b2HexConsumed} 层咒契，${target.zh_name} 伤害额外 +${_hxDmg}%！`);
+            }
+          }
+        }
         logEvent(state, `✨ ${actor.zh_name} 对 ${target.zh_name} 施放「${skill.name}」！`);
         hits.push({ targetUid: target.uid, hit: true, support: true });
         continue;
@@ -2848,10 +2963,127 @@
           base *= (1 + mm);
         }
         if (actor.side === 'hero' && actor.id === 'mimo_jester' && !actor.isDegraded && actor.encoreStacks > 0 && (skill.id === 'mim_5' || (skill.id || '').includes('finale'))) {
-          const encMul = 1 + actor.encoreStacks * 0.55;
+          const _encVal = clamp(Math.floor(actor.encoreStacks || 0), 0, 4);
+          const encMul = 1 + _encVal * 0.55;
           base *= encMul;
-          logEvent(state, `🎭 [安可终曲] ${actor.zh_name} 消耗 ${actor.encoreStacks} 层安可，伤害 ×${encMul.toFixed(2)}！`);
+          if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+            global.DDEvents.emit('combat:sig_mechanic', { heroId: 'mimo_jester', unitUid: actor.uid, mechanic: 'encoreStacks', kind: 'finale', val: _encVal, evoStage: actor.evoStage || 0 });
+          }
+          logEvent(state, `🎭 [安可终曲] ${actor.zh_name} 消耗 ${_encVal} 层安可，伤害 ×${encMul.toFixed(2)}！`);
           actor.encoreStacks = 0;
+        }
+        // B2 Hero Signature Bursts (qwen_summon / sd_seed / wenxin_antique)
+        if (actor.side === 'hero' && actor.id === 'qwen_summon' && !actor.isDegraded && skill.id === 'qwn_5') {
+          if (actor._b2SwarmBurst === undefined) {
+            actor._b2SwarmBurst = clamp(Math.floor(actor.swarmCharge || 0), 0, 4);
+            if (actor._b2SwarmBurst > 0) {
+              actor.swarmCharge = 0;
+              const _swSh = 4 * actor._b2SwarmBurst;
+              actor.shield = Math.min(Math.round((actor.maxHp || 50) * 0.6), (actor.shield || 0) + _swSh);
+              if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+                global.DDEvents.emit('combat:sig_mechanic', { heroId: 'qwen_summon', unitUid: actor.uid, mechanic: 'swarmCharge', kind: 'burst', val: actor._b2SwarmBurst, evoStage: actor.evoStage || 0 });
+              }
+              logEvent(state, `🐝 [蜂群核爆] ${actor.zh_name} 消耗 ${actor._b2SwarmBurst} 层蜂群充能，伤害+${actor._b2SwarmBurst * 14}% 并获得 ${_swSh} 护盾！`);
+            }
+          }
+          if (actor._b2SwarmBurst > 0) base *= (1 + actor._b2SwarmBurst * 0.14);
+        }
+        if (actor.side === 'hero' && actor.id === 'sd_seed' && !actor.isDegraded && skill.id === 'sd_5') {
+          if (actor._b2CatBurst === undefined) {
+            const _rawCat = clamp(Math.floor(actor.catalystStacks || 0), 0, 3);
+            actor._b2CatBurst = _rawCat >= 2 ? _rawCat : 0;
+            if (actor._b2CatBurst > 0) {
+              actor.catalystStacks = 0;
+              applyStress(state, actor, 2, '催化反冲');
+              if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+                global.DDEvents.emit('combat:sig_mechanic', { heroId: 'sd_seed', unitUid: actor.uid, mechanic: 'catalystStacks', kind: 'detonate', val: actor._b2CatBurst, evoStage: actor.evoStage || 0 });
+              }
+              logEvent(state, `🧪 [催化引爆] ${actor.zh_name} 消耗 ${actor._b2CatBurst} 层催化，伤害+${actor._b2CatBurst * 8}% 并破甲 -8%（反冲+2压）！`);
+            }
+          }
+          if (actor._b2CatBurst > 0) {
+            base *= (1 + actor._b2CatBurst * 0.08);
+            if (target && !target.dead && !target.isCorpse) {
+              pushUniqueMod(target, { stat: 'prot', val: -8, dur: 2, label: '催化破甲', sourceKey: 'sd_catalyst:prot' });
+            }
+          }
+        }
+        if (actor.side === 'hero' && actor.id === 'wenxin_antique' && !actor.isDegraded && skill.id === 'wnx_1') {
+          if (actor._b2KilnBurst === undefined) {
+            actor._b2KilnBurst = clamp(Math.floor(actor.kilnHeat || 0), 0, 3);
+            if (actor._b2KilnBurst > 0) {
+              actor.kilnHeat = 0;
+              const _khSh = 6 * actor._b2KilnBurst;
+              actor.shield = Math.min(Math.round((actor.maxHp || 50) * 0.6), (actor.shield || 0) + _khSh);
+              if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+                global.DDEvents.emit('combat:sig_mechanic', { heroId: 'wenxin_antique', unitUid: actor.uid, mechanic: 'kilnHeat', kind: 'burst', val: actor._b2KilnBurst, evoStage: actor.evoStage || 0 });
+              }
+              logEvent(state, `🏺 [窑火玉碎] ${actor.zh_name} 消耗 ${actor._b2KilnBurst} 层窑火，自爆伤+${actor._b2KilnBurst * 12}% 并获得 ${_khSh} 护盾！`);
+            }
+          }
+          if (actor._b2KilnBurst > 0) base *= (1 + actor._b2KilnBurst * 0.12);
+        }
+        // B3 Hero Signature Bursts (kimi_moon / glm_fox / mistral_baguette / longcat_hunter)
+        if (actor.side === 'hero' && actor.id === 'kimi_moon' && !actor.isDegraded && skill.id === 'kim_1') {
+          if (actor._b3BountyBurst === undefined) {
+            actor._b3BountyBurst = clamp(Math.floor(actor.bountyFocus || 0), 0, 3);
+            if (actor._b3BountyBurst > 0) {
+              actor.bountyFocus = 0;
+              pushUniqueMod(actor, { stat: 'crit', val: actor._b3BountyBurst * 4, dur: 2, label: '赏金锁定', sourceKey: 'kimi_bounty:crit' });
+              if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+                global.DDEvents.emit('combat:sig_mechanic', { heroId: 'kimi_moon', unitUid: actor.uid, mechanic: 'bountyFocus', kind: 'snipe', val: actor._b3BountyBurst, evoStage: actor.evoStage || 0 });
+              }
+              logEvent(state, `🎯 [赏金狙杀] ${actor.zh_name} 消耗 ${actor._b3BountyBurst} 层赏金锁定，伤害+${actor._b3BountyBurst * 14}% 且暴击+${actor._b3BountyBurst * 4}%！`);
+            }
+          }
+          if (actor._b3BountyBurst > 0) base *= (1 + actor._b3BountyBurst * 0.14);
+        }
+        if (actor.side === 'hero' && actor.id === 'glm_fox' && !actor.isDegraded && skill.id === 'glm_3') {
+          if (actor._b3FoxBurst === undefined) {
+            actor._b3FoxBurst = clamp(Math.floor(actor.moonveilTails || 0), 0, 3);
+            if (actor._b3FoxBurst > 0) {
+              actor.moonveilTails = 0;
+              pushUniqueMod(actor, { stat: 'dodge', val: actor._b3FoxBurst * 4, dur: 2, label: '九尾幻影', sourceKey: 'glm_fox:dodge' });
+              const _foxGold = actor._b3FoxBurst * 15;
+              if (state.stats) state.stats.goldEarned = (state.stats.goldEarned || 0) + _foxGold;
+              if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+                global.DDEvents.emit('combat:sig_mechanic', { heroId: 'glm_fox', unitUid: actor.uid, mechanic: 'moonveilTails', kind: 'steal', val: actor._b3FoxBurst, evoStage: actor.evoStage || 0 });
+              }
+              logEvent(state, `🦊 [九尾窃魂] ${actor.zh_name} 消耗 ${actor._b3FoxBurst} 层狐火，伤害+${actor._b3FoxBurst * 12}%、闪避+${actor._b3FoxBurst * 4} 并偷金 +${_foxGold}G！`);
+            }
+          }
+          if (actor._b3FoxBurst > 0) base *= (1 + actor._b3FoxBurst * 0.12);
+        }
+        if (actor.side === 'hero' && actor.id === 'mistral_baguette' && !actor.isDegraded && skill.id === 'mis_3') {
+          if (actor._b3DuelBurst === undefined) {
+            actor._b3DuelBurst = clamp(Math.floor(actor.duelTempo || 0), 0, 3);
+            if (actor._b3DuelBurst > 0) {
+              actor.duelTempo = 0;
+              pushUniqueMod(actor, { stat: 'crit', val: actor._b3DuelBurst * 4, dur: 2, label: '剑舞连拍', sourceKey: 'mistral_duel:crit' });
+              if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+                global.DDEvents.emit('combat:sig_mechanic', { heroId: 'mistral_baguette', unitUid: actor.uid, mechanic: 'duelTempo', kind: 'execute', val: actor._b3DuelBurst, evoStage: actor.evoStage || 0 });
+              }
+              logEvent(state, `🥖 [剑舞处决] ${actor.zh_name} 消耗 ${actor._b3DuelBurst} 层剑舞连拍，处决伤+${actor._b3DuelBurst * 12}% 且暴击+${actor._b3DuelBurst * 4}%！`);
+            }
+          }
+          if (actor._b3DuelBurst > 0) base *= (1 + actor._b3DuelBurst * 0.12);
+        }
+        if (actor.side === 'hero' && actor.id === 'longcat_hunter' && !actor.isDegraded && skill.id === 'lct_1') {
+          if (actor._b3TrophyBurst === undefined) {
+            actor._b3TrophyBurst = clamp(Math.floor(actor.trophyStacks || 0), 0, 3);
+            if (actor._b3TrophyBurst > 0) {
+              actor.trophyStacks = 0;
+              applyStress(state, actor, -4 * actor._b3TrophyBurst, '猎手冷静');
+              if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+                global.DDEvents.emit('combat:sig_mechanic', { heroId: 'longcat_hunter', unitUid: actor.uid, mechanic: 'trophyStacks', kind: 'pierce', val: actor._b3TrophyBurst, evoStage: actor.evoStage || 0 });
+              }
+              logEvent(state, `🏹 [巨兽贯杀] ${actor.zh_name} 消耗 ${actor._b3TrophyBurst} 层猎印，重弩增伤并减压 ${4 * actor._b3TrophyBurst}！`);
+            }
+          }
+          if (actor._b3TrophyBurst > 0) {
+            const _isGiant = target && (target.tier === 'boss' || target.tier === 'elite' || (target.size || 1) >= 2);
+            base *= (1 + actor._b3TrophyBurst * (_isGiant ? 0.16 : 0.12));
+          }
         }
         const bossEf = effs.find((e) => e.type === 'bonusVsBoss');
         if (bossEf && (target.tier === 'boss' || target.tier === 'elite' || (target.size || 1) >= 2)) base *= (1 + (bossEf.val != null ? bossEf.val : ((bossEf.pct || 0) / 100)));
@@ -3651,6 +3883,49 @@
     delete actor._b1HearthTorch; delete actor._b1HeatBuilt; delete actor._b1HeatCharged;
     delete actor._b1SunlitCenser; delete actor._b1SunlitIgnited; delete actor._b1TwinBlinked;
     delete actor._b1BloodPactPaid; delete actor._b1RuptureStress;
+    delete actor._b2SwarmBurst; delete actor._b2CatBurst; delete actor._b2KilnBurst; delete actor._b2HexConsumed;
+    delete actor._b3BountyBurst; delete actor._b3FoxBurst; delete actor._b3DuelBurst; delete actor._b3TrophyBurst;
+    if (actor.side === 'hero' && !actor.dead && !actor.isDegraded && !isRiposte && !isCloneEcho) {
+      if (actor.id === 'qwen_summon' && (skill.id === 'qwn_1' || skill.id === 'qwn_2' || skill.id === 'qwn_3' || skill.id === 'qwn_4')) {
+        actor.swarmCharge = Math.min(4, (actor.swarmCharge || 0) + 1);
+        if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+          global.DDEvents.emit('combat:sig_mechanic', { heroId: 'qwen_summon', unitUid: actor.uid, mechanic: 'swarmCharge', val: actor.swarmCharge, evoStage: actor.evoStage || 0 });
+        }
+      } else if (actor.id === 'sd_seed' && (skill.id === 'sd_1' || skill.id === 'sd_2' || skill.id === 'sd_3' || skill.id === 'sd_4')) {
+        actor.catalystStacks = Math.min(3, (actor.catalystStacks || 0) + 1);
+        if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+          global.DDEvents.emit('combat:sig_mechanic', { heroId: 'sd_seed', unitUid: actor.uid, mechanic: 'catalystStacks', val: actor.catalystStacks, evoStage: actor.evoStage || 0 });
+        }
+      } else if (actor.id === 'llama_alpaca' && (skill.id === 'lla_1' || skill.id === 'lla_2' || skill.id === 'lla_5')) {
+        actor.hexPactStacks = Math.min(3, (actor.hexPactStacks || 0) + 1);
+        if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+          global.DDEvents.emit('combat:sig_mechanic', { heroId: 'llama_alpaca', unitUid: actor.uid, mechanic: 'hexPactStacks', val: actor.hexPactStacks, evoStage: actor.evoStage || 0 });
+        }
+      } else if (actor.id === 'wenxin_antique' && (skill.id === 'wnx_2' || skill.id === 'wnx_3' || skill.id === 'wnx_4' || skill.id === 'wnx_5')) {
+        actor.kilnHeat = Math.min(3, (actor.kilnHeat || 0) + 1);
+        if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+          global.DDEvents.emit('combat:sig_mechanic', { heroId: 'wenxin_antique', unitUid: actor.uid, mechanic: 'kilnHeat', val: actor.kilnHeat, evoStage: actor.evoStage || 0 });
+        }
+      } else if (actor.id === 'minimax_conch' && (skill.id === 'mmx_1' || skill.id === 'mmx_2' || skill.id === 'mmx_3' || skill.id === 'mmx_5')) {
+        if ((actor.tidalResonance || 0) >= 3) {
+          actor.tidalResonance = 0;
+          const _living = (state.heroes || []).filter((h) => h && !h.dead);
+          const _lowest = _living.slice().sort((a, b) => (a.hp / Math.max(1, a.maxHp)) - (b.hp / Math.max(1, b.maxHp)))[0];
+          const _mostStressed = _living.slice().sort((a, b) => (b.stress || 0) - (a.stress || 0))[0];
+          if (_lowest) applyHeal(state, _lowest, 3);
+          if (_mostStressed) applyStress(state, _mostStressed, -3, '潮汐高潮');
+          if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+            global.DDEvents.emit('combat:sig_mechanic', { heroId: 'minimax_conch', unitUid: actor.uid, mechanic: 'tidalResonance', kind: 'crescendo', val: 0, evoStage: actor.evoStage || 0 });
+          }
+          logEvent(state, `🐚 [潮汐高潮] ${actor.zh_name} 触发高潮：${_lowest ? _lowest.zh_name + ' +3 HP' : ''}${_mostStressed ? '，' + _mostStressed.zh_name + ' 减压3' : ''}！`);
+        } else {
+          actor.tidalResonance = Math.min(3, (actor.tidalResonance || 0) + 1);
+          if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+            global.DDEvents.emit('combat:sig_mechanic', { heroId: 'minimax_conch', unitUid: actor.uid, mechanic: 'tidalResonance', val: actor.tidalResonance, evoStage: actor.evoStage || 0 });
+          }
+        }
+      }
+    }
     if (actor.side === 'hero' && !actor.dead && actor.id === 'gemini_cat' && !actor.isDegraded && !isRiposte && !isCloneEcho) {
       const _prevPhase = actor.twinPhase === 'night' ? 'night' : 'day';
       if (_prevPhase === 'day') pushUniqueMod(actor, { stat: 'spd', val: 3, dur: 1, label: '昼相增速', sourceKey: 'twinPhase:spd' });
@@ -3666,9 +3941,39 @@
     if (deferredSelfMove && !actor.dead) {
       moveUnitInSide(actor.side === 'hero' ? state.heroes : state.enemies, actor, deferredSelfMove);
     }
+    if (!isCloneEcho && !isRiposte && actor.side === 'hero' && !actor.dead && !actor.isDegraded) {
+      if (actor.id === 'kimi_moon' && (skill.id === 'kim_2' || skill.id === 'kim_3' || skill.id === 'kim_4' || skill.id === 'kim_5')) {
+        actor.bountyFocus = Math.min(3, (actor.bountyFocus || 0) + 1);
+        if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+          global.DDEvents.emit('combat:sig_mechanic', { heroId: 'kimi_moon', unitUid: actor.uid, mechanic: 'bountyFocus', val: actor.bountyFocus, evoStage: actor.evoStage || 0 });
+        }
+      } else if (actor.id === 'glm_fox' && (skill.id === 'glm_1' || skill.id === 'glm_2' || skill.id === 'glm_4' || skill.id === 'glm_5')) {
+        const _foxGain = (state.torch || 75) < 50 ? 2 : 1;
+        actor.moonveilTails = Math.min(3, (actor.moonveilTails || 0) + _foxGain);
+        if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+          global.DDEvents.emit('combat:sig_mechanic', { heroId: 'glm_fox', unitUid: actor.uid, mechanic: 'moonveilTails', val: actor.moonveilTails, evoStage: actor.evoStage || 0 });
+        }
+      } else if (actor.id === 'mistral_baguette' && (skill.id === 'mis_1' || skill.id === 'mis_2' || skill.id === 'mis_4' || skill.id === 'mis_5')) {
+        const _duelGain = (skill.id === 'mis_1' || skill.id === 'mis_4') ? 2 : 1;
+        actor.duelTempo = Math.min(3, (actor.duelTempo || 0) + _duelGain);
+        if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+          global.DDEvents.emit('combat:sig_mechanic', { heroId: 'mistral_baguette', unitUid: actor.uid, mechanic: 'duelTempo', val: actor.duelTempo, evoStage: actor.evoStage || 0 });
+        }
+      } else if (actor.id === 'longcat_hunter' && (skill.id === 'lct_2' || skill.id === 'lct_3' || skill.id === 'lct_4' || skill.id === 'lct_5')) {
+        actor.trophyStacks = Math.min(3, (actor.trophyStacks || 0) + 1);
+        if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+          global.DDEvents.emit('combat:sig_mechanic', { heroId: 'longcat_hunter', unitUid: actor.uid, mechanic: 'trophyStacks', val: actor.trophyStacks, evoStage: actor.evoStage || 0 });
+        }
+      }
+    }
     if (!isCloneEcho && actor.side === 'hero' && actor.id === 'mimo_jester' && !actor.isDegraded) {
       if (skill.id === 'mim_5' || (skill.id && skill.id.includes('finale'))) actor.encoreStacks = 0;
-      else actor.encoreStacks = Math.min(4, (actor.encoreStacks || 0) + 1);
+      else {
+        actor.encoreStacks = Math.min(4, (actor.encoreStacks || 0) + 1);
+        if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
+          global.DDEvents.emit('combat:sig_mechanic', { heroId: 'mimo_jester', unitUid: actor.uid, mechanic: 'encoreStacks', val: actor.encoreStacks, evoStage: actor.evoStage || 0 });
+        }
+      }
     }
     return { ok: true, hits };
   }
@@ -3677,7 +3982,7 @@
     const usable = [];
     for (let i = 0; i < enemy.skills.length; i++) {
       const sk = enemy.skills[i];
-      if (sk.phaseReq && (enemy.phase || 1) < sk.phaseReq) continue;
+      if ((sk.phaseReq && (enemy.phase || 1) < sk.phaseReq) || (sk.phase2Only && (enemy.phase || 1) < 2)) continue;
       if ((enemy.cooldowns[sk.id] || 0) > 0) continue;
       if (!unitCoversAnyRank(enemy, sk.fromRanks)) continue;
       const tgts = resolveTargets(state, enemy, sk, null);
@@ -3694,7 +3999,7 @@
         if (allEnemiesHealthy && sk.type === 'heal' && !(sk.dmgMax > 0) && usable.length > 1) return 0;
         if (enemy.tier === 'boss' || enemy.tier === 'elite') {
           const se = sk.effects || [];
-          if (enemy.tier === 'boss' && (enemy.phase || 1) >= 2 && (sk.phaseReq >= 2 || sk.targetScope === 'all')) w *= 2.2;
+          if (enemy.tier === 'boss' && (enemy.phase || 1) >= 2 && (sk.phaseReq >= 2 || sk.phase2Only || sk.targetScope === 'all')) w *= 2.2;
           if (hasMarkedHero && se.some(e => e.type === 'bonusVsMarked')) w *= 2.0;
           if (hasHighStressHero && (sk.type === 'stress' || (sk.stress || 0) >= 8)) w *= 1.6;
           if (lowHpBoss && (sk.type === 'heal' || se.some(e => e.type === 'heal' || e.type === 'guard' || e.type === 'riposte'))) w *= 1.8;
@@ -3892,6 +4197,20 @@
             if (sk.id === 'gem_3' && hero.twinPhase === 'night') sc += 18;
           } else if (hero.id === 'grok_vamp') {
             if (sk.id === 'grk_5' && (hero.bloodChalices || 0) >= 2 && (state.enemies || []).some(e => !e.dead && !e.isCorpse && (e.dots || []).some(d => d.type === 'bleed'))) sc += 24;
+          } else if (hero.id === 'qwen_summon') {
+            if (sk.id === 'qwn_5' && (hero.swarmCharge || 0) >= 3) sc += 20;
+          } else if (hero.id === 'llama_alpaca') {
+            if ((sk.id === 'lla_3' || sk.id === 'lla_4') && (hero.hexPactStacks || 0) >= 2) sc += 18;
+          } else if (hero.id === 'wenxin_antique') {
+            if (sk.id === 'wnx_1' && (hero.kilnHeat || 0) >= 2) sc += 18;
+          } else if (hero.id === 'kimi_moon') {
+            if (sk.id === 'kim_1' && (hero.bountyFocus || 0) >= 2 && foe.marked > 0) sc += 16;
+          } else if (hero.id === 'glm_fox') {
+            if (sk.id === 'glm_3' && (hero.moonveilTails || 0) >= 2) sc += 18;
+          } else if (hero.id === 'mistral_baguette') {
+            if (sk.id === 'mis_3' && (hero.duelTempo || 0) >= 2) sc += 20;
+          } else if (hero.id === 'longcat_hunter') {
+            if (sk.id === 'lct_1' && (hero.trophyStacks || 0) >= 2) sc += 20;
           }
           if (hero.id === 'mimo_jester' && hero.encoreStacks >= 2 && (sk.id === 'mim_5' || (sk.id || '').includes('finale'))) {
             sc += hero.encoreStacks * 18;
@@ -4001,6 +4320,18 @@
         u.dots = Array.isArray(u.dots) ? u.dots.filter((d) => d && typeof d === 'object' && Number.isFinite(Number(d.dur)) && Number(d.dur) > 0) : [];
         u.mods = Array.isArray(u.mods) ? u.mods.filter((m) => m && typeof m === 'object' && m.val !== null && m.val !== '' && Number.isFinite(Number(m.val))) : [];
         u.skills = Array.isArray(u.skills) ? u.skills.filter((s) => s && typeof s === 'object') : [];
+        if (u.side === 'hero') {
+          if (u.swarmCharge != null) u.swarmCharge = clamp(Math.floor(Number(u.swarmCharge) || 0), 0, 4);
+          if (u.catalystStacks != null) u.catalystStacks = clamp(Math.floor(Number(u.catalystStacks) || 0), 0, 3);
+          if (u.hexPactStacks != null) u.hexPactStacks = clamp(Math.floor(Number(u.hexPactStacks) || 0), 0, 3);
+          if (u.kilnHeat != null) u.kilnHeat = clamp(Math.floor(Number(u.kilnHeat) || 0), 0, 3);
+          if (u.tidalResonance != null) u.tidalResonance = clamp(Math.floor(Number(u.tidalResonance) || 0), 0, 3);
+          if (u.bountyFocus != null) u.bountyFocus = clamp(Math.floor(Number(u.bountyFocus) || 0), 0, 3);
+          if (u.moonveilTails != null) u.moonveilTails = clamp(Math.floor(Number(u.moonveilTails) || 0), 0, 3);
+          if (u.duelTempo != null) u.duelTempo = clamp(Math.floor(Number(u.duelTempo) || 0), 0, 3);
+          if (u.trophyStacks != null) u.trophyStacks = clamp(Math.floor(Number(u.trophyStacks) || 0), 0, 3);
+          if (u.encoreStacks != null) u.encoreStacks = clamp(Math.floor(Number(u.encoreStacks) || 0), 0, 4);
+        }
       }
     };
     state.heroes = Array.isArray(state.heroes) ? state.heroes.filter((u) => u && typeof u === 'object').slice(0, 4) : [];
@@ -4669,6 +5000,96 @@
         icon: '🍷',
         label: isEn ? (ch >= 3 ? 'Cup 3/3 SAVE' : `Cup ${ch}/3`) : (ch >= 3 ? '血杯 3/3 免死' : `血杯 ${ch}/3`),
         desc: isEn ? `Blood Chalices ${ch}/3` : `血杯 ${ch}/3（满3杯免死门一次）`
+      };
+    }
+    if (id === 'qwen_summon') {
+      const sw = clamp(Math.floor(unit.swarmCharge || 0), 0, 4);
+      return {
+        heroId: id, key: 'swarmCharge', value: sw, max: 4, ready: sw >= 3, tone: sw >= 4 ? 'alert' : (sw >= 3 ? 'ready' : 'neutral'),
+        icon: '🐝',
+        label: isEn ? `Swarm ${sw}/4` : `蜂群 ${sw}/4`,
+        desc: isEn ? `Swarm Charge ${sw}/4 (Nuke +${sw * 14}% & +${sw * 4} Shield)` : `蜂群充能 ${sw}/4（核爆伤+${sw * 14}% / 护盾+${sw * 4}）`
+      };
+    }
+    if (id === 'sd_seed') {
+      const ct = clamp(Math.floor(unit.catalystStacks || 0), 0, 3);
+      return {
+        heroId: id, key: 'catalystStacks', value: ct, max: 3, ready: ct >= 2, tone: ct >= 3 ? 'alert' : (ct >= 2 ? 'ready' : 'neutral'),
+        icon: '🧪',
+        label: isEn ? `Catalyst ${ct}/3` : `催化 ${ct}/3`,
+        desc: isEn ? `Catalyst ${ct}/3 (>=2: Detonate +${ct * 8}% & -8% PROT)` : `催化层 ${ct}/3（满2层引爆伤+${ct * 8}% / 破甲-8%）`
+      };
+    }
+    if (id === 'llama_alpaca') {
+      const hx = clamp(Math.floor(unit.hexPactStacks || 0), 0, 3);
+      return {
+        heroId: id, key: 'hexPactStacks', value: hx, max: 3, ready: hx >= 2, tone: hx >= 3 ? 'ready' : (hx >= 1 ? 'info' : 'neutral'),
+        icon: '🦙',
+        label: isEn ? `Hex ${hx}/3` : `咒契 ${hx}/3`,
+        desc: isEn ? `Hex Pact ${hx}/3 (Heal +${hx * 4} or DMG +${hx * 6}%)` : `咒契 ${hx}/3（疗愈+${hx * 4} 或 灌注伤+${hx * 6}%）`
+      };
+    }
+    if (id === 'wenxin_antique') {
+      const kh = clamp(Math.floor(unit.kilnHeat || 0), 0, 3);
+      return {
+        heroId: id, key: 'kilnHeat', value: kh, max: 3, ready: kh >= 2, tone: kh >= 3 ? 'alert' : (kh >= 2 ? 'warn' : 'neutral'),
+        icon: '🏺',
+        label: isEn ? `Kiln ${kh}/3` : `窑火 ${kh}/3`,
+        desc: isEn ? `Kiln Heat ${kh}/3 (Shatter +${kh * 12}% & +${kh * 6} Shield)` : `窑火 ${kh}/3（玉碎伤+${kh * 12}% / 护盾+${kh * 6}）`
+      };
+    }
+    if (id === 'minimax_conch') {
+      const tr = clamp(Math.floor(unit.tidalResonance || 0), 0, 3);
+      return {
+        heroId: id, key: 'tidalResonance', value: tr, max: 3, ready: tr >= 3, tone: tr >= 3 ? 'ready' : (tr >= 2 ? 'info' : 'neutral'),
+        icon: '🐚',
+        label: isEn ? (tr >= 3 ? 'Tide 3/3 PEAK' : `Tide ${tr}/3`) : (tr >= 3 ? '共鸣 3/3 高潮' : `共鸣 ${tr}/3`),
+        desc: isEn ? `Tidal Resonance ${tr}/3 (At 3: +3 HP & -3 Stress triage)` : `潮汐共鸣 ${tr}/3（满3触发高潮：残血+3HP / 高压减压3）`
+      };
+    }
+    if (id === 'kimi_moon') {
+      const bf = clamp(Math.floor(unit.bountyFocus || 0), 0, 3);
+      return {
+        heroId: id, key: 'bountyFocus', value: bf, max: 3, ready: bf >= 2, tone: bf >= 3 ? 'alert' : (bf >= 2 ? 'ready' : 'neutral'),
+        icon: '🎯',
+        label: isEn ? `Bounty ${bf}/3` : `赏金 ${bf}/3`,
+        desc: isEn ? `Bounty Focus ${bf}/3 (Snipe +${bf * 14}% DMG & +${bf * 4}% CRIT)` : `赏金锁定 ${bf}/3（狙杀伤+${bf * 14}% / 暴+${bf * 4}%）`
+      };
+    }
+    if (id === 'glm_fox') {
+      const mt = clamp(Math.floor(unit.moonveilTails || 0), 0, 3);
+      return {
+        heroId: id, key: 'moonveilTails', value: mt, max: 3, ready: mt >= 2, tone: mt >= 3 ? 'alert' : (mt >= 2 ? 'ready' : 'neutral'),
+        icon: '🦊',
+        label: isEn ? `Tails ${mt}/3` : `狐火 ${mt}/3`,
+        desc: isEn ? `Moonveil Tails ${mt}/3 (Steal +${mt * 12}% DMG & +${mt * 4} Dodge)` : `九尾狐火 ${mt}/3（窃魂伤+${mt * 12}% / 闪+${mt * 4}）`
+      };
+    }
+    if (id === 'mistral_baguette') {
+      const dt = clamp(Math.floor(unit.duelTempo || 0), 0, 3);
+      return {
+        heroId: id, key: 'duelTempo', value: dt, max: 3, ready: dt >= 2, tone: dt >= 3 ? 'alert' : (dt >= 2 ? 'ready' : 'neutral'),
+        icon: '🥖',
+        label: isEn ? `Tempo ${dt}/3` : `连拍 ${dt}/3`,
+        desc: isEn ? `Duel Tempo ${dt}/3 (Execute +${dt * 12}% DMG & +${dt * 4}% CRIT)` : `剑舞连拍 ${dt}/3（处决伤+${dt * 12}% / 暴+${dt * 4}%）`
+      };
+    }
+    if (id === 'longcat_hunter') {
+      const ts = clamp(Math.floor(unit.trophyStacks || 0), 0, 3);
+      return {
+        heroId: id, key: 'trophyStacks', value: ts, max: 3, ready: ts >= 2, tone: ts >= 3 ? 'alert' : (ts >= 2 ? 'ready' : 'neutral'),
+        icon: '🏹',
+        label: isEn ? `Trophy ${ts}/3` : `猎印 ${ts}/3`,
+        desc: isEn ? `Trophy Stacks ${ts}/3 (Pierce +${ts * 12}%/+${ts * 16}% Giant & -${ts * 4} Stress)` : `巨兽猎印 ${ts}/3（贯杀增伤并减压 ${ts * 4}）`
+      };
+    }
+    if (id === 'mimo_jester') {
+      const ec = clamp(Math.floor(unit.encoreStacks || 0), 0, 4);
+      return {
+        heroId: id, key: 'encoreStacks', value: ec, max: 4, ready: ec >= 2, tone: ec >= 4 ? 'alert' : (ec >= 2 ? 'ready' : 'neutral'),
+        icon: '🎭',
+        label: isEn ? `Encore ${ec}/4` : `安可 ${ec}/4`,
+        desc: isEn ? `Encore ${ec}/4 (Finale DMG x${(1 + ec * 0.55).toFixed(2)})` : `安可 ${ec}/4（谢幕终曲伤害 ×${(1 + ec * 0.55).toFixed(2)}）`
       };
     }
     return null;
