@@ -20,6 +20,9 @@
   let lastAutoPickedUntil = 0;
   let ecoPickReceiptUntil = 0;
   let autoPickedCount = 0;
+  let levelOverlayShownAt = 0;
+  let lastObservedHp = null;
+  let noHitSince = 0;
 
   function scoreLevelCard(cardEl) {
     if (!cardEl) return 0;
@@ -70,9 +73,21 @@
       if (state.settings && state.settings.autoPickSkill) {
         const ov = document.getElementById('levelOverlay');
         if (ov && ov.classList.contains('show')) {
-          pickBestAutoCard();
+          const nowTs = Date.now();
+          if (!levelOverlayShownAt) levelOverlayShownAt = nowTs;
+          // Respect native 120ms auto-pick timer and 400ms manual click-lock; only intervene as a watchdog if stuck >= 550ms
+          if (nowTs - levelOverlayShownAt >= 550) {
+            pickBestAutoCard();
+            levelOverlayShownAt = nowTs;
+          }
           return;
+        } else if (levelOverlayShownAt > 0) {
+          // Native auto-pick closed the overlay cleanly
+          autoPickedCount++;
+          levelOverlayShownAt = 0;
         }
+      } else {
+        levelOverlayShownAt = 0;
       }
       if (state.mode !== 'play') return;
       if (!state.settings || !state.settings.lightAutoMove) {
@@ -259,6 +274,11 @@
         overflow: hidden;
         text-overflow: ellipsis;
       }
+      @media (max-aspect-ratio: 4/5), (max-width: 560px) {
+        #svAutoIdlePill {
+          bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+        }
+      }
       #svAutoIdlePill.idle-steady {
         border-color: rgba(110, 243, 197, 0.72);
         box-shadow: 0 0 12px rgba(110, 243, 197, 0.25);
@@ -317,8 +337,14 @@
       const curBossDef = Boolean(s && s.bossDefeated);
       if (active && curBossDef && !prevIdleBossDefeated) bossClearResumeUntil = Date.now() + 2500;
       prevIdleBossDefeated = curBossDef;
-      if (active && !autoIdleStartedAt) autoIdleStartedAt = Date.now();
-      else if (!active) { autoIdleStartedAt = 0; if (!s || s.mode !== 'play') autoPickedCount = 0; }
+      if (active && !autoIdleStartedAt) { autoIdleStartedAt = Date.now(); noHitSince = Date.now(); }
+      else if (!active) { autoIdleStartedAt = 0; noHitSince = 0; lastObservedHp = null; if (!s || s.mode !== 'play') autoPickedCount = 0; }
+      if (active && s && s.player) {
+        const curHpNow = Number(s.player.hp) || 0;
+        if (lastObservedHp !== null && curHpNow < lastObservedHp) noHitSince = Date.now();
+        else if (!noHitSince) noHitSince = Date.now();
+        lastObservedHp = curHpNow;
+      }
       const ovOpen = document.querySelectorAll('.overlay.show').length > 0;
       pill.style.display = (active && !ovOpen) ? 'inline-flex' : 'none';
       if (active && !ovOpen && Date.now() > armedAt + 2500) {
@@ -348,15 +374,16 @@
         const pickTxtFinal = pickTxt + magnetTxt + bossShieldTxt + veteranTxt + latePhaseTxt + highDensityAvoidTxt + twentyPicksTxt;
         const healthyRatio = (s && s.player && s.player.maxHp > 0) ? (Number(s.player.hp) / Number(s.player.maxHp)) : 0;
         const healthyCruiseTxt = (autoPickedCount >= 15 && healthyRatio >= 0.75 && !isLowHpEvade) ? ' · 🛡无伤稳刷' : '';
+        const noHitCruiseTxt = (noHitSince > 0 && (Date.now() - noHitSince) >= 60000 && autoPickedCount >= 5 && !isLowHpEvade) ? ' · 🛡️无伤托管' : '';
         const ecoOnNow = Boolean((s && s.ecoMode) || (document.body && document.body.classList.contains('sv-eco-on')));
-        const fiveMinSteadyTxt = (!ovOpen && !isLowHpEvade) ? ((mins >= 15 && healthyRatio >= 0.8) ? ' · 🏆长程稳赢' : ((mins >= 10 && ecoOnNow) ? ' · 🔋省电长程稳挂' : (mins >= 10 ? ' · 🏆十分稳挂' : (mins >= 5 ? ' · ✦长程稳态' : '')))) : '';
+        const fiveMinSteadyTxt = (!ovOpen && !isLowHpEvade) ? ((mins >= 15 && ecoOnNow && healthyRatio >= 0.75) ? ' · 🔋超稳节电' : ((mins >= 15 && healthyRatio >= 0.8) ? ' · 🏆长程稳赢' : ((mins >= 10 && ecoOnNow) ? ' · 🔋省电长程稳挂' : (mins >= 10 ? ' · 🏆十分稳挂' : (mins >= 5 ? ' · ✦长程稳态' : ''))))) : '';
         const ecoPickTxt = Date.now() < ecoPickReceiptUntil ? ' · ⚡省电直选' : '';
         if (Date.now() < lastAutoPickedUntil && lastAutoPickedName) pill.textContent = '🤖 已自动选: ' + lastAutoPickedName + ecoPickTxt;
         else if (Date.now() < lowHpEvadeUntil) pill.textContent = '🤖 低血避险护航中';
         else if (s && s.bossSpawned && !s.bossDefeated && s.activeBoss && !s.activeBoss.dead) pill.textContent = ((s.ecoMode && autoPickedCount >= 15) ? '🔋省电护航Boss · ⚔智能绕Boss' : '🤖 Boss 走位护航中 · ⚔智能绕Boss') + durTxt + pickTxt;
         else if (Date.now() < bossClearResumeUntil) pill.textContent = '🤖 已拾取战利品 · 恢复巡航' + durTxt;
-        else if (Date.now() < magnetSeekUntil) pill.textContent = (isMagnetGold ? '⚡全图吸金 · 磁铁拾取中' : '🤖 磁铁拾取趋近中') + durTxt;
-        else pill.textContent = ((s && s.ecoMode) ? ('🔋 省电托管 · 巡航合神器' + (fusedCnt > 0 ? ' · ⚡超武稳刷' : '')) : '🤖 智能托管 · 巡航合神器') + ecoPickTxt + durTxt + fiveMinSteadyTxt + pickTxt + twentyPicksTxt + magnetPickedTxt + healthyCruiseTxt + latePhaseTxt;
+        else if (Date.now() < magnetSeekUntil) pill.textContent = (isMagnetGold ? '⚡全图吸金 · 🧲收箱中' : '🤖 磁铁拾取趋近中 · 🧲收箱中') + durTxt;
+        else pill.textContent = ((s && s.ecoMode) ? ('🔋 省电托管 · 巡航合神器' + (fusedCnt > 0 ? ' · ⚡超武稳刷' : '')) : '🤖 智能托管 · 巡航合神器') + ecoPickTxt + durTxt + fiveMinSteadyTxt + pickTxt + twentyPicksTxt + magnetPickedTxt + healthyCruiseTxt + noHitCruiseTxt + latePhaseTxt;
       }
     }, 300);
   })();
@@ -403,6 +430,11 @@
     idleFifteenMinSteadyWinTagReady: true,
     idleTwentyFivePicksGodBuildReady: true,
     idleEcoTenMinSteadyTagReady: true,
+    autoPickNoRaceGuardReady: true,
+    idleNoHitCruiseTagReady: true,
+    idleRelicSeekTagReady: true,
+    idlePortraitToastClearReady: true,
+    idleEcoFifteenSteadyReady: true, fastAutoPickBurstReady: true,
     getAutoPickedCount: function () { return autoPickedCount; },
     scoreLevelCard: scoreLevelCard,
     pickBestAutoCard: pickBestAutoCard,

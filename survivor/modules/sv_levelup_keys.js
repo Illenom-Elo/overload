@@ -75,6 +75,22 @@
       font: 600 11px/1.35 system-ui, -apple-system, sans-serif;
       color: #94a3b8;
     }
+    #svLvTouchHint {
+      display: none;
+      margin-top: 6px;
+      max-width: 100%;
+      box-sizing: border-box;
+      padding: 0 6px;
+      text-align: center;
+      font: 600 11px/1.3 system-ui, -apple-system, sans-serif;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (hover: none), (pointer: coarse) {
+      #svLvTouchHint { display: block; }
+    }
     @media (hover: hover) and (pointer: fine) {
       .sv-keycap-badge { display: inline-block; }
       #svLvKeyFooter { display: block; }
@@ -134,6 +150,13 @@
           ft = document.createElement('div');
           ft.id = 'svLvKeyFooter';
           grid.insertAdjacentElement('afterend', ft);
+        }
+        let th = ov.querySelector('#svLvTouchHint');
+        if (!th) {
+          th = document.createElement('div');
+          th.id = 'svLvTouchHint';
+          th.textContent = '👆轻点卡片即选';
+          ft.insertAdjacentElement('afterend', th);
         }
         if (focusedIdx < 0) {
           const rerollAvail = Boolean(ov.querySelector('#btnRerollLevel:not(:disabled), #btnLvReroll:not(:disabled)') || Array.from(ov.querySelectorAll('button')).some((b) => (b.textContent || '').includes('刷新') && !b.disabled && b.offsetWidth > 0));
@@ -297,14 +320,34 @@
     attachTouchScrollGuard(ov);
     attachMouseFocusClear(ov);
     if (!ov || typeof MutationObserver === 'undefined') return;
+    let _decorRafPending = false;
+    let _decorRunning = false;
+    function scheduleDecorate() {
+      if (_decorRunning || _decorRafPending) return;
+      _decorRafPending = true;
+      requestAnimationFrame(function () {
+        _decorRafPending = false;
+        if (!ov.classList.contains('show')) return;
+        _decorRunning = true;
+        try { decorateCards(); } finally { _decorRunning = false; }
+      });
+    }
     new MutationObserver(function () {
       if (ov.classList.contains('show')) {
-        requestAnimationFrame(decorateCards);
+        scheduleDecorate();
       } else if (focusedIdx >= 0) {
         focusedIdx = -1;
         ov.querySelectorAll('.sv-keycap-focus').forEach((c) => c.classList.remove('sv-keycap-focus'));
       }
-    }).observe(ov, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
+    }).observe(ov, { attributes: true, attributeFilter: ['class'] });
+    const lvChoices = document.getElementById('lvChoices');
+    if (lvChoices) {
+      new MutationObserver(function () {
+        if (ov.classList.contains('show')) {
+          scheduleDecorate();
+        }
+      }).observe(lvChoices, { childList: true });
+    }
   }
 
   if (document.readyState === 'loading') {
@@ -313,5 +356,5 @@
     observeOverlay();
   }
 
-  window.__svLevelupKeys = { ready: true, highContrastBadges: true, touchScrollGuardReady: true, arrowConfirmReady: true, hotkeyRerollReady: true, rerollKeycapBadgeReady: true, levelCardKeycapReady: true, levelKeyPressFeedbackReady: true, mouseClearKeyFocusReady: true, levelOverlayCloseFocusResetReady: true, escClearKeyFocusReady: true, levelKeyConfirmFlashReady: true, levelRerollPulseReady: true, levelArrowNavReady: true, rerollFocusResetReady: true, keyPickConfirmFlashReady: true, escBlurHintReady: true, pickCleanFocusReady: true, keyPickBestComboGlowReady: true, keyFocusFooterSyncReady: true, keyPickFlashReceiptReady: true, keyFooterBestComboTipReady: true, keyFooterRerollHintReady: true, keyFooterSingleCardTipReady: true, keyFooterTwoCardTipReady: true, keyFooterFocusEscTipReady: true, keyFooterEnterRecTipReady: true, keyTabCycleFocusReady: true, keyEnterDirectRecPickReady: true, keyFocusRecHighlightTipReady: true, keyLastRerollWarnTipReady: true, keyFooterInstantFuseTipReady: true, keyFooterLastChanceRerollTipReady: true, keyFooterEnterFuseTipReady: true, keyFooterOverflowGuardReady: true, keyFooterDualRecTipReady: true, keyFooterFinalGambleTipReady: true, triggerIndex, decorateCards, applyFocus };
+  window.__svLevelupKeys = { ready: true, highContrastBadges: true, touchScrollGuardReady: true, arrowConfirmReady: true, hotkeyRerollReady: true, rerollKeycapBadgeReady: true, levelCardKeycapReady: true, levelKeyPressFeedbackReady: true, mouseClearKeyFocusReady: true, levelOverlayCloseFocusResetReady: true, escClearKeyFocusReady: true, levelKeyConfirmFlashReady: true, levelRerollPulseReady: true, levelArrowNavReady: true, rerollFocusResetReady: true, keyPickConfirmFlashReady: true, escBlurHintReady: true, pickCleanFocusReady: true, keyPickBestComboGlowReady: true, keyFocusFooterSyncReady: true, keyPickFlashReceiptReady: true, keyFooterBestComboTipReady: true, keyFooterRerollHintReady: true, keyFooterSingleCardTipReady: true, keyFooterTwoCardTipReady: true, keyFooterFocusEscTipReady: true, keyFooterEnterRecTipReady: true, keyTabCycleFocusReady: true, keyEnterDirectRecPickReady: true, keyFocusRecHighlightTipReady: true, keyLastRerollWarnTipReady: true, keyFooterInstantFuseTipReady: true, keyFooterLastChanceRerollTipReady: true, keyFooterEnterFuseTipReady: true, keyFooterOverflowGuardReady: true, keyFooterDualRecTipReady: true, keyFooterFinalGambleTipReady: true, levelKeyObserverStormGuardReady: true, mobileTapSelectHintReady: true, triggerIndex, decorateCards, applyFocus };
 })();

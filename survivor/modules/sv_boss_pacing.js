@@ -218,7 +218,8 @@
         pill.classList.toggle('fade-out', (victoryUntil - now) <= 1000);
         const lootLeftSec = Math.max(1, Math.ceil((victoryUntil - now) / 1000));
         const lastSecFade = (victoryUntil - now) <= 1000 ? ' · 即将切回常规' : '';
-        pill.textContent = (gearCount > 0 ? `★ BOSS 击破！地面待拾装备 ${gearCount} 件，速拾暗金与经验 (${lootLeftSec}s)` : '★ BOSS 击破！战利品已掉落，速拾暗金与经验') + ' · ✨已安全脱险' + lastSecFade;
+        const relicPickupCue = gearCount > 0 ? ' · 🎁拾取遗物' : '';
+        pill.textContent = (gearCount > 0 ? `★ BOSS 击破！地面待拾装备 ${gearCount} 件，速拾暗金与经验 (${lootLeftSec}s)` : '★ BOSS 击破！战利品已掉落，速拾暗金与经验') + relicPickupCue + ' · ✨已安全脱险' + lastSecFade;
         positionBelowTutorial();
         pill.classList.add('show');
         return;
@@ -229,7 +230,8 @@
         pill.classList.add('rage', 'rage-warn');
         const clarityOn = Boolean(st.settings && st.settings.tacticalClarity);
         pill.classList.toggle('rage-clarity', clarityOn);
-        pill.textContent = clarityOn ? '⚠ 狂暴加速 · 护眼提亮已护航' : '⚠ 狂暴加速 · 弹幕提速（可点清晰提亮）';
+        const dashReadyCue = (st.player && Number(st.player.dashCd || 0) <= 0) ? ' · 💨冲刺就绪' : '';
+        pill.textContent = (clarityOn ? '⚠ 狂暴加速 · 护眼提亮已护航' : '⚠ 狂暴加速 · 弹幕提速（可点清晰提亮）') + dashReadyCue;
         positionBelowTutorial();
         pill.classList.add('show');
         return;
@@ -315,7 +317,9 @@
         const remainSec = goal > prog ? (goal - prog) : 0;
         const fiveSecCue = (remainSec > 0 && remainSec <= 3) ? ' · ⚡3秒迎敌' : ((remainSec > 0 && remainSec <= 5) ? ' · ⚠5秒降临' : '');
         const tenSecCue = (ratio >= 0.90 || (remainSec > 0 && remainSec <= 10)) ? ' · ⚠即将接敌' : '';
-        pill.textContent = (imminent ? `⚡ BOSS 即刻降临 · ${pct}% · 准备迎战` : (ratio >= 0.95 ? `🔥 BOSS 临门终段 · ${pct}% · 准备迎战` : (urgent ? `⚠ BOSS 即将降临 · ${pct}% · 备好冲刺与超载` : (ratio >= 0.90 ? `⚠ BOSS 即将登场 · ${pct}% · 准备走位` : `⚠ BOSS 即将现身 · 进度 ${pct}%`)))) + (fiveSecCue || tenSecCue);
+        const pHpRatio = (st && st.player && Number(st.player.maxHp) > 0) ? (Number(st.player.hp) / Number(st.player.maxHp)) : 1;
+        const lowHpDodgeCue = (remainSec > 0 && remainSec <= 10 && pHpRatio < 0.35) ? ' · ⚡残血稳躲' : '';
+        pill.textContent = (imminent ? `⚡ BOSS 即刻降临 · ${pct}% · 准备迎战` : (ratio >= 0.95 ? `🔥 BOSS 临门终段 · ${pct}% · 准备迎战` : (urgent ? `⚠ BOSS 即将降临 · ${pct}% · 备好冲刺与超载` : (ratio >= 0.90 ? `⚠ BOSS 即将登场 · ${pct}% · 准备走位` : `⚠ BOSS 即将现身 · 进度 ${pct}%`)))) + (fiveSecCue || tenSecCue) + lowHpDodgeCue;
         positionBelowTutorial();
         pill.classList.add('show');
       } else if (ratio >= 0.80 && ratio < 0.85) {
@@ -376,6 +380,9 @@
     bossThreeSecImminentCueReady: true,
     bossExecuteClarityCueReady: true,
     bossRageDualFusedClashCueReady: true,
+    bossLowHpDodgeCueReady: true,
+    bossVictoryRelicPickupCueReady: true,
+    bossRageDashReadyCueReady: true,
     landscapeToastGuardReady: true,
     updatePill,
     triggerVictoryCue() {

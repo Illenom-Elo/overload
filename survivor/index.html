@@ -12817,14 +12817,14 @@ function openFusionBranchModal(fw, forceTier = null) {
   const presetObj = presetBid ? brs.find(x => x.id === presetBid) : null;
   if ((state.settings.autoPickSkill || state.ecoMode || (presetObj && isIdleAutoActive())) && brs.length) {
     const chosen = pickBestFusionBranch(fw, tier, brs) || brs[0];
-    if (state.ecoMode) { pickBranch(chosen.id, chosen.name); return; }
+    if (state.ecoMode || (state.pendingLevelUps || 0) > 0 || (state.pendingFusionBranches?.length || 0) > 0) { pickBranch(chosen.id, chosen.name); return; }
     document.getElementById('levelOverlay').classList.add('show');
     const subEl = document.getElementById('lvModalSub');
     const reason = presetObj ? '图鉴预设' : (chosen.req ? '已激活固定组合契约' : '全局偏好(跳过未激活契约)');
-    if (subEl) subEl.textContent = `将在 0.45s 后按${reason}自动觉醒【${chosen.name}】`;
+    if (subEl) subEl.textContent = `将在 0.12s 后按${reason}自动觉醒【${chosen.name}】`;
     _lvAutoTimer = setTimeout(() => {
       if (document.getElementById('levelOverlay').classList.contains('show')) pickBranch(chosen.id, chosen.name);
-    }, 450);
+    }, 120);
   } else {
     document.getElementById('levelOverlay').classList.add('show');
   }
@@ -21362,7 +21362,7 @@ function openLevelUpModal() {
     const autoChosen = branches.length ? [...branches].sort((a, b) => scoreBr(b) - scoreBr(a))[0] : null;
     titleEl.textContent = `${cfg.icon} ${cfg.name} · ${isLv9 ? 'Lv.9 终极觉醒质变' : (isLv6 ? 'Lv.6 二阶形态质变' : 'Lv.3 核心分支改造')}`;
     subEl.textContent = (state.settings.autoPickSkill && autoChosen)
-      ? `自动挂机将在 0.45s 后按${presetId === autoChosen.id ? '图鉴预设' : '全局偏好'}选择【${autoChosen.name}】`
+      ? `自动挂机将在 0.12s 后按${presetId === autoChosen.id ? '图鉴预设' : '全局偏好'}选择【${autoChosen.name}】`
       : '彻底改变武器机制与标签联动（三选一深度质变，可在图鉴预设）';
     badgeEl.textContent = '三选一质变'; box.className = 'grid-3';
     box.innerHTML = branches.map(br => `
@@ -21388,11 +21388,11 @@ function openLevelUpModal() {
     });
     _scheduleLvAuto = () => {
       if (!autoChosen) return false;
-      if (state.ecoMode) { applyEvo(autoChosen.id, true); return true; }
+      if (state.ecoMode || (state.pendingLevelUps || 0) > 0) { applyEvo(autoChosen.id, true); return true; }
       clearLvAutoTimer();
       _lvAutoTimer = setTimeout(() => {
         if (document.getElementById('levelOverlay').classList.contains('show')) applyEvo(autoChosen.id, true);
-      }, 450);
+      }, 120);
       return false;
     };
     if ((state.settings.autoPickSkill || state.ecoMode) && autoChosen) {
@@ -21566,7 +21566,7 @@ function openLevelUpModal() {
       clearLvAutoTimer();
       _lvAutoTimer = setTimeout(() => {
         if (document.getElementById('levelOverlay').classList.contains('show')) pickChoiceAt(_bi, true);
-      }, 450);
+      }, 120);
       return false;
     };
     if ((state.settings.autoPickSkill || state.ecoMode) && choices.length) {
@@ -21593,15 +21593,15 @@ function openLevelUpModal() {
         closeLevelModal();
       };
       if (bestSc <= -1e5) {
-        if (state.ecoMode) { applyBannedFallback(); return; }
+        if (state.ecoMode || (state.pendingLevelUps || 0) > 0) { applyBannedFallback(); return; }
         _lvAutoTimer = setTimeout(() => {
           if (document.getElementById('levelOverlay').classList.contains('show')) applyBannedFallback();
-        }, 450);
+        }, 120);
       } else {
-        if (state.ecoMode) { pickChoiceAt(bestIdx, true); return; }
+        if (state.ecoMode || (state.pendingLevelUps || 0) > 0) { pickChoiceAt(bestIdx, true); return; }
         _lvAutoTimer = setTimeout(() => {
           if (document.getElementById('levelOverlay').classList.contains('show')) pickChoiceAt(bestIdx, true);
-        }, 450);
+        }, 120);
       }
     }
   }
@@ -21714,7 +21714,7 @@ function openRelicSelectModal() {
     };
     const effAutoFallback = (relicMode === 'auto' || (relicMode === 'planned' && plannedR.length === 0));
     const best = (effAutoFallback && safePicks.length) ? [...safePicks].sort((a, b) => scoreRelic(b) - scoreRelic(a))[0] : null;
-    if (state.ecoMode) {
+    if (state.ecoMode || (state.pendingRelicPicks || 0) > 0 || (state.pendingLevelUps || 0) > 0) {
       if (best) { applyRelicChoice(best, true); return; }
       document.getElementById('relicOverlay').classList.remove('show');
       const reason = relicMode === 'planned' ? '未命中预设秘宝，已自动跳过' : '秘宝全在黑名单中，自动跳过';
@@ -21723,7 +21723,7 @@ function openRelicSelectModal() {
       return;
     }
     const skipBtn = document.getElementById('btnSkipRelic');
-    if (skipBtn) skipBtn.textContent = best ? `暂不获取 (0.5s自动选${best.name.slice(0,4)})` : `暂不获取 (0.5s自动跳过)`;
+    if (skipBtn) skipBtn.textContent = best ? `暂不获取 (0.14s自动选${best.name.slice(0,4)})` : `暂不获取 (0.14s自动跳过)`;
     if (state._relicAutoTimer) { clearTimeout(state._relicAutoTimer); state._relicAutoTimer = null; }
     state._relicAutoTimer = setTimeout(() => {
       state._relicAutoTimer = null;
@@ -21735,7 +21735,7 @@ function openRelicSelectModal() {
         toast(`⚡ ${reason}`, '#ffd56b');
         resumeNextPendingModal();
       }
-    }, 500);
+    }, 140);
   } else {
     const skipBtn = document.getElementById('btnSkipRelic');
     if (skipBtn) skipBtn.textContent = '暂不获取（跳过秘宝）';

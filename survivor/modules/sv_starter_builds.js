@@ -161,10 +161,19 @@
     const matchedNames = [];
     cards.forEach((c) => {
       c.classList.remove('sv-starter-match');
+      const oldEvoTag = c.querySelector('.sv-starter-evo-target'); if (oldEvoTag) oldEvoTag.remove();
       const txt = c.innerText || c.textContent || '';
       const hit = preset.keywords.find((kw) => txt.includes(kw));
       if (hit) {
         c.classList.add('sv-starter-match');
+        if (preset && preset.target) {
+          const evoTag = document.createElement('span');
+          evoTag.className = 'sv-starter-evo-target';
+          evoTag.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(250,204,21,0.18);border:1px solid rgba(250,204,21,0.55);color:#fef08a;font:700 10px/1.25 system-ui,sans-serif;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+          evoTag.textContent = '→ ' + preset.target;
+          const hd = c.querySelector('.card-title, h4, b, strong') || c.firstElementChild;
+          if (hd) hd.appendChild(evoTag);
+        }
         if (!matchedNames.includes(hit)) matchedNames.push(hit);
         if (!firstMatch) {
           firstMatch = c;
@@ -341,5 +350,5 @@
   }
 
   window.__svStarterBuilds = {
-    portraitSwipeReady: true, landscapeTouchReady: true, replayPrefSyncReady: true, matchedPillHighlightReady: true, portraitFadeMaskReady: true, scrollArrowHintReady: true, starterFusionTargetReady: true, starterMatchBadgeReady: true, starterPoolHitCountReady: true, starterMatchScrollCueReady: true, starterPickCenterCueReady: true, starterPresetMatchNameCueReady: true, mobileCompactPillReady: true, landscapeCompactPillReady: true, starterCoreAlignedBadgeReady: true, starterMultiPresetPoolTagReady: true, starterAllPresetJackpotTagReady: true, starterVeteranDualPresetTagReady: true, starterStripOverflowGuardReady: true, starterNewbieCopyPresetTagReady: true, ready: true, count: PRESETS.length };
+    portraitSwipeReady: true, landscapeTouchReady: true, replayPrefSyncReady: true, matchedPillHighlightReady: true, portraitFadeMaskReady: true, scrollArrowHintReady: true, starterFusionTargetReady: true, starterMatchBadgeReady: true, starterPoolHitCountReady: true, starterMatchScrollCueReady: true, starterPickCenterCueReady: true, starterPresetMatchNameCueReady: true, mobileCompactPillReady: true, landscapeCompactPillReady: true, starterCoreAlignedBadgeReady: true, starterMultiPresetPoolTagReady: true, starterAllPresetJackpotTagReady: true, starterVeteranDualPresetTagReady: true, starterStripOverflowGuardReady: true, starterNewbieCopyPresetTagReady: true, starterTargetEvoNameReady: true, ready: true, count: PRESETS.length };
 })();

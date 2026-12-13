@@ -172,11 +172,11 @@
         card.classList.toggle('sv-lv4-combo-highlight', hasPendingCombo);
         lvChip.textContent = instantFuse
           ? `⚡立即可融 · Lv.${curLv} → Lv.5`
-          : (finalPushLv4 ? `🔥临门一脚 · Lv.${curLv} → Lv.5`
+          : (finalPushLv4 ? `🔥差1级进化·临门一脚 · Lv.${curLv} → Lv.5`
           : (corePairReady ? `🔥核心成型对 · Lv.${curLv}`
           : (waitPair ? `⏳待配对融合 · Lv.${curLv}`
           : (hasPendingCombo
-          ? `⚡ 差1级解锁融合 · Lv.${curLv} → Lv.5`
+          ? `🔥差1级进化 · Lv.${curLv} → Lv.5`
           : (isMaxUnlock ? `★ 已持有 Lv.${curLv} · 升满解锁融合` : `⬆ 已持有 Lv.${curLv} → Lv.${curLv + 1}`)))));
         const hd = card.querySelector('.lv-card-head, .lv-card-title, h3, h4') || card.firstElementChild;
         if (hd && hd.parentNode === card) hd.insertAdjacentElement('afterend', lvChip);
@@ -244,6 +244,7 @@
       passiveHint.remove();
     }
     const freeSlots = Math.max(0, 6 - ownedIds.size);
+    const readyCount = Array.from(cards).filter((c) => c.classList.contains('sv-synergy-card-ready')).length;
     const prioCount = Array.from(cards).filter((c) => c.classList.contains('sv-synergy-card-ready') || c.classList.contains('lv-card-prio')).length;
     if (grid && grid.parentNode) {
       const sp = ov.querySelector('#svSlotSummaryPill');
@@ -301,18 +302,40 @@
         if (activeComboLen === 0 && wLenNow >= 6 && !sp.textContent.includes('冲刺首融')) {
           sp.textContent += ' · ⚡冲刺首融';
         }
+        if (ownedIds.size >= 6 && readyCount === 0 && maxSprintCount === 0 && instantFuseCount === 0 && !sp.textContent.includes('纯强化轮')) {
+          sp.textContent += ' · ⚡纯强化轮';
+        }
       }
     }
     return annotated;
   }
 
   const ov = document.getElementById('levelOverlay');
+  let _synAnnotTimer = null;
+  let _synAnnotRunning = false;
+  function scheduleAnnotateLevelChoices() {
+    if (_synAnnotRunning || _synAnnotTimer) return;
+    _synAnnotTimer = setTimeout(() => {
+      _synAnnotTimer = null;
+      if (!ov || !ov.classList.contains('show')) return;
+      _synAnnotRunning = true;
+      try { annotateLevelChoices(); } finally { _synAnnotRunning = false; }
+    }, 30);
+  }
   if (ov && typeof MutationObserver !== 'undefined') {
     new MutationObserver(() => {
       if (ov.classList.contains('show')) {
-        setTimeout(annotateLevelChoices, 30);
+        scheduleAnnotateLevelChoices();
       }
-    }).observe(ov, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
+    }).observe(ov, { attributes: true, attributeFilter: ['class'] });
+    const lvChoices = document.getElementById('lvChoices');
+    if (lvChoices) {
+      new MutationObserver(() => {
+        if (ov.classList.contains('show')) {
+          scheduleAnnotateLevelChoices();
+        }
+      }).observe(lvChoices, { childList: true });
+    }
   }
 
   window.__svSynergyHint = {
@@ -350,6 +373,9 @@
     synergyDoubleInstantFuseTagReady: true,
     synergyTripleFusedBonusTagReady: true,
     synergyFullSlotInstantFuseTagReady: true,
+    synergyObserverStormGuardReady: true,
+    synergyOneLvEvoSprintTagReady: true,
+    synergyPureBuffRoundTagReady: true,
     annotate: annotateLevelChoices,
   };
 })();

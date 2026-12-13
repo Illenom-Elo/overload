@@ -232,7 +232,8 @@
       const midCharge = charge >= 50 && charge < 80;
       const skilledTag = totalGrazes >= 150 ? ' · 💠弹幕神话' : (totalGrazes >= 100 ? ' · 💎无伤传说' : (totalGrazes >= 50 ? ' · 👑弹幕舞者' : (totalGrazes >= 30 ? ' · ✦身法熟练' : '')));
       const tripleOdTag = totalActivations >= 5 ? ' · ⚡超载宗师' : (totalActivations >= 3 ? ' · ⚡连闪达人' : '');
-      if (txt) txt.textContent = (nearReady ? `⚡ 即将超载 ${Math.min(99, Math.round(charge))}%` : (midCharge ? `⚡ 擦弹充能中 ${Math.round(charge)}%` : `⚡ 擦弹 ${Math.min(100, Math.round(charge))}%`)) + tripleOdTag + skilledTag;
+      const nearFullNudge = (charge >= 85 && charge < 100) ? ' · ⚡差一点超载' : '';
+      if (txt) txt.textContent = (nearReady ? `⚡ 即将超载 ${Math.min(99, Math.round(charge))}%` : (midCharge ? `⚡ 擦弹充能中 ${Math.round(charge)}%` : `⚡ 擦弹 ${Math.min(100, Math.round(charge))}%`)) + nearFullNudge + tripleOdTag + skilledTag;
       if (fill) fill.style.width = `${Math.max(0, Math.min(100, charge))}%`;
     }
   }
@@ -391,6 +392,7 @@
     grazeHundredUntouchedTagReady: true,
     grazeTenOdBossSlayerTagReady: true,
     grazeMythicOdTagReady: true,
+    grazeNearFullCueReady: true,
     getStats() {
       return {
         charge: Math.round(charge),

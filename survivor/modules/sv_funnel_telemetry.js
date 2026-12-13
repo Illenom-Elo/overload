@@ -81,6 +81,17 @@
     }
   }
 
+  function milestonePosCss() {
+    const w = window.innerWidth || 0;
+    const h = window.innerHeight || 0;
+    if (h > 0 && h <= 500 && w <= 960) {
+      return 'position:fixed;top:86px;right:12px;left:auto;transform:none;min-height:36px;';
+    }
+    if (w <= 560) {
+      return 'position:fixed;left:50%;bottom:calc(134px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);min-height:40px;';
+    }
+    return 'position:fixed;left:50%;top:96px;transform:translateX(-50%);';
+  }
   function clearMilestonePills() {
     ['svMilestone3mPill', 'svMilestone5mPill', 'svMilestone10mPill', 'svMilestone20mPill'].forEach(function (id) {
       const el = typeof document !== 'undefined' ? document.getElementById(id) : null;
@@ -136,8 +147,7 @@
                 const mp = document.createElement('button');
                 mp.type = 'button';
                 mp.id = 'svMilestone3mPill';
-                const isNarrow = window.innerWidth <= 900;
-                mp.style.cssText = 'position:fixed;left:50%;' + (isNarrow ? 'bottom:108px;min-height:40px;' : 'top:96px;') + 'transform:translateX(-50%);z-index:43;padding:6px 14px;border-radius:999px;background:rgba(12,34,28,0.92);border:1px solid rgba(110,243,197,0.75);color:#6ef3c5;font:700 11.5px/1.2 system-ui,sans-serif;cursor:pointer;white-space:nowrap;touch-action:manipulation;';
+                mp.style.cssText = milestonePosCss() + 'z-index:43;padding:6px 14px;border-radius:999px;background:rgba(12,34,28,0.92);border:1px solid rgba(110,243,197,0.75);color:#6ef3c5;font:700 11.5px/1.2 system-ui,sans-serif;cursor:pointer;white-space:nowrap;touch-action:manipulation;';
                 mp.textContent = '🎉 前 3 分钟达成 · 轻点收起';
                 mp.addEventListener('click', function () { mp.remove(); });
                 document.body.appendChild(mp);
@@ -161,8 +171,7 @@
                 const mp5 = document.createElement('button');
                 mp5.type = 'button';
                 mp5.id = 'svMilestone5mPill';
-                const isNarrow5 = window.innerWidth <= 900;
-                mp5.style.cssText = 'position:fixed;left:50%;' + (isNarrow5 ? 'bottom:108px;min-height:40px;' : 'top:96px;') + 'transform:translateX(-50%);z-index:43;padding:6px 14px;border-radius:999px;background:rgba(30,20,56,0.94);border:1px solid rgba(192,132,252,0.75);color:#e9d5ff;font:700 11.5px/1.2 system-ui,sans-serif;cursor:pointer;white-space:nowrap;touch-action:manipulation;';
+                mp5.style.cssText = milestonePosCss() + 'z-index:43;padding:6px 14px;border-radius:999px;background:rgba(30,20,56,0.94);border:1px solid rgba(192,132,252,0.75);color:#e9d5ff;font:700 11.5px/1.2 system-ui,sans-serif;cursor:pointer;white-space:nowrap;touch-action:manipulation;';
                 mp5.textContent = '🔥 达成 5 分钟潮汐突破 · 轻点收起';
                 mp5.addEventListener('click', function () { mp5.remove(); });
                 document.body.appendChild(mp5);
@@ -185,8 +194,7 @@
                 const mp10 = document.createElement('button');
                 mp10.type = 'button';
                 mp10.id = 'svMilestone10mPill';
-                const isNarrow10 = window.innerWidth <= 900;
-                mp10.style.cssText = 'position:fixed;left:50%;' + (isNarrow10 ? 'bottom:108px;min-height:40px;' : 'top:96px;') + 'transform:translateX(-50%);z-index:43;padding:6px 14px;border-radius:999px;background:rgba(46,24,10,0.94);border:1px solid rgba(251,191,36,0.8);color:#fde68a;font:700 11.5px/1.2 system-ui,sans-serif;cursor:pointer;white-space:nowrap;touch-action:manipulation;';
+                mp10.style.cssText = milestonePosCss() + 'z-index:43;padding:6px 14px;border-radius:999px;background:rgba(46,24,10,0.94);border:1px solid rgba(251,191,36,0.8);color:#fde68a;font:700 11.5px/1.2 system-ui,sans-serif;cursor:pointer;white-space:nowrap;touch-action:manipulation;';
                 mp10.textContent = '👑 达成 10 分钟持久战突破 · 轻点收起';
                 mp10.addEventListener('click', function () { mp10.remove(); });
                 document.body.appendChild(mp10);
@@ -209,8 +217,7 @@
                 const mp20 = document.createElement('button');
                 mp20.type = 'button';
                 mp20.id = 'svMilestone20mPill';
-                const isNarrow20 = window.innerWidth <= 900;
-                mp20.style.cssText = 'position:fixed;left:50%;' + (isNarrow20 ? 'bottom:108px;min-height:40px;' : 'top:96px;') + 'transform:translateX(-50%);z-index:43;padding:6px 14px;border-radius:999px;background:rgba(42,16,38,0.95);border:1px solid rgba(250,204,21,0.9);color:#fef08a;font:800 11.5px/1.2 system-ui,sans-serif;cursor:pointer;white-space:nowrap;touch-action:manipulation;box-shadow:0 4px 18px rgba(250,204,21,0.35);';
+                mp20.style.cssText = milestonePosCss() + 'z-index:43;padding:6px 14px;border-radius:999px;background:rgba(42,16,38,0.95);border:1px solid rgba(250,204,21,0.9);color:#fef08a;font:800 11.5px/1.2 system-ui,sans-serif;cursor:pointer;white-space:nowrap;touch-action:manipulation;box-shadow:0 4px 18px rgba(250,204,21,0.35);';
                 mp20.textContent = '🏆 达成 20 分钟终局持久战 · 轻点收起';
                 mp20.addEventListener('click', function () { mp20.remove(); });
                 document.body.appendChild(mp20);
@@ -237,6 +244,7 @@
   }, 1000);
 
   window.__svFunnel = {
+    milestonePillHudClearReady: true,
     milestone3MinToastReady: true,
     milestoneDismissReady: true,
     milestone5mPillReady: true,

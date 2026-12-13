@@ -143,6 +143,28 @@
               this.hide();
               return;
             }
+            if (this.active && typeof state !== 'undefined' && state && (state.time || 0) <= 180 && Array.isArray(state.activeCombos) && state.activeCombos.length > 0) {
+              const tc = document.getElementById('tutCard');
+              if (tc && !tc.querySelector('.sv-tut-synergy-launch')) {
+                const tag = document.createElement('span');
+                tag.className = 'sv-tut-synergy-launch';
+                tag.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(56,189,248,0.2);border:1px solid rgba(56,189,248,0.55);color:#bae6fd;font-size:10px;font-weight:700;';
+                tag.textContent = '🚀流派启航';
+                const hdr = tc.querySelector('.tut-head, h4, b') || tc;
+                hdr.appendChild(tag);
+              }
+            }
+            if (this.active && typeof state !== 'undefined' && state && (state.time || 0) <= 60 && (Number(state.lv) || 1) >= 2 && state.player && Number(state.player.maxHp) > 0 && (Number(state.player.hp) / Number(state.player.maxHp)) >= 0.7) {
+              const tc2 = document.getElementById('tutCard');
+              if (tc2 && !tc2.querySelector('.sv-tut-early-momentum')) {
+                const mTag = document.createElement('span');
+                mTag.className = 'sv-tut-early-momentum';
+                mTag.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.2);border:1px solid rgba(52,211,153,0.58);color:#6ee7b7;font-size:10px;font-weight:700;';
+                mTag.textContent = '✨开局顺风';
+                const hdr2 = tc2.querySelector('.tut-head, h4, b') || tc2;
+                hdr2.appendChild(mTag);
+              }
+            }
             const elapsed = (typeof state !== 'undefined' && state ? (state.time || 0) : 0) - (this.stepSince || 0);
             const fastLimit = [8, 12, 12, 10, 8][this.step] || 10;
             if (this.active && elapsed > fastLimit) {
@@ -379,5 +401,5 @@
   }
 
   window.SurvivorModules = window.SurvivorModules || {};
-  window.SurvivorModules.onboarding = { ready: true, diffCollapseReady: true, diffCollapseTouchReady: true, n1BadgeReady: true, diffCollapseActiveLabelReady: true, quickStartDiffLabelReady: true, diffTierOverviewReady: true, starterZeroHitRerollCueReady: true, moveHintFadeReady: true, diffCompactSummaryReady: true, quickStartSingleLineGuardReady: true, diffHighRiskBadgeReady: true, presetStarterCornerTagReady: true, diffActiveGlowReady: true, quickStartHighDiffCueReady: true, starterFullMatchCrownReady: true, rerollHitPresetToastReady: true, starterPresetAppliedToastReady: true, starterHighDiffRewardTipReady: true, starterReadyPulseReady: true, quickStartPresetReadyCueReady: true, starterDiffSyncPillReady: true, starterN1SafeCueReady: true, rerollDoubleHitTagReady: true, portraitQuickStartClearanceReady: true, quickStartHighDiffRewardTagReady: true, quickStartRecommendedMatchReady: true, diffDescTwoLineUnclampReady: true, landscapeDiffFullReadReady: true, starterN1SteadyPushTipReady: true, landscapeTutWeaponBarClearReady: true, starterHighDiffCoreTagReady: true, veteranMidDiffStartCueReady: true, starterN1GoldenStartCueReady: true, veteranHighDiffPresetStartCueReady: true, starterMidDiffPresetStartCueReady: true, quickStartBtnOverflowGuardReady: true, veteranVaultReadyStartCueReady: true };
+  window.SurvivorModules.onboarding = { ready: true, diffCollapseReady: true, diffCollapseTouchReady: true, n1BadgeReady: true, diffCollapseActiveLabelReady: true, quickStartDiffLabelReady: true, diffTierOverviewReady: true, starterZeroHitRerollCueReady: true, moveHintFadeReady: true, diffCompactSummaryReady: true, quickStartSingleLineGuardReady: true, diffHighRiskBadgeReady: true, presetStarterCornerTagReady: true, diffActiveGlowReady: true, quickStartHighDiffCueReady: true, starterFullMatchCrownReady: true, rerollHitPresetToastReady: true, starterPresetAppliedToastReady: true, starterHighDiffRewardTipReady: true, starterReadyPulseReady: true, quickStartPresetReadyCueReady: true, starterDiffSyncPillReady: true, starterN1SafeCueReady: true, rerollDoubleHitTagReady: true, portraitQuickStartClearanceReady: true, quickStartHighDiffRewardTagReady: true, quickStartRecommendedMatchReady: true, diffDescTwoLineUnclampReady: true, landscapeDiffFullReadReady: true, starterN1SteadyPushTipReady: true, landscapeTutWeaponBarClearReady: true, starterHighDiffCoreTagReady: true, veteranMidDiffStartCueReady: true, starterN1GoldenStartCueReady: true, veteranHighDiffPresetStartCueReady: true, starterMidDiffPresetStartCueReady: true, quickStartBtnOverflowGuardReady: true, veteranVaultReadyStartCueReady: true, onboardingSynergyLaunchTagReady: true, onboardingEarlyMomentumReady: true };
 })();
