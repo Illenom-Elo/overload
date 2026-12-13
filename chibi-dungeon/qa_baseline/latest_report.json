@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-12T22:36:00Z",
+  "generated_at_utc": "2026-12-12T22:52:37Z",
   "passed": true,
   "total_cases": 21,
   "cases": [
@@ -153,27 +153,27 @@
   ],
   "screenshots": {
     "edge_pc_town.webp": {
-      "kb": 58.4,
+      "kb": 58.6,
       "src": "new_player_pc_1440x900.png"
     },
     "edge_pc_combat.webp": {
-      "kb": 63.7,
+      "kb": 63.5,
       "src": "e2e_frame2_clash.png"
     },
     "edge_mobile_town.webp": {
-      "kb": 41.6,
+      "kb": 41.0,
       "src": "qa_mobile_hamlet.png"
     },
     "edge_mobile_combat.webp": {
-      "kb": 37.9,
+      "kb": 38.7,
       "src": "qa_mobile_combat_375x812.png"
     },
     "edge_mobile_equip.webp": {
-      "kb": 46.8,
+      "kb": 47.1,
       "src": "qa_mobile_equip.png"
     },
     "edge_mobile_landscape.webp": {
-      "kb": 53.8,
+      "kb": 51.3,
       "src": "qa_mobile_landscape_844x390.png"
     }
   },
@@ -223,16 +223,16 @@
       },
       "veteran": {
         "winPct": 81.3,
-        "avgTtk": 5.56,
-        "rngSpread": 1.38,
-        "afflictPct": 82.8,
-        "avgDmgTaken": 320
+        "avgTtk": 5.88,
+        "rngSpread": 1.48,
+        "afflictPct": 76.6,
+        "avgDmgTaken": 313
       },
       "champion": {
         "winPct": 18.8,
-        "avgTtk": 8,
-        "rngSpread": 1.27,
-        "afflictPct": 70.3,
+        "avgTtk": 7.31,
+        "rngSpread": 1.36,
+        "afflictPct": 78.1,
         "avgDmgTaken": 440
       },
       "darkest": {
@@ -490,7 +490,7 @@
     "s1_stats": {
       "battles": 100,
       "shufflePct": 52,
-      "endgameAvgStress": 27.5,
+      "endgameAvgStress": 27.3,
       "rankDist": {
         "1": 112,
         "2": 104,
@@ -616,6 +616,5 @@
       "pixel_geometry_mobile_grounding_ok(foot=55.8px<=band=68.1px,pad=3.91%)"
     ],
     "failures": []
-  },
-  "round": "M4_R68"
+  }
 }

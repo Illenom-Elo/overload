@@ -772,7 +772,18 @@
     var evoRecHtml = (evoRec && evoRec.summaryZh)
       ? '<div id="guildEvoNextHint" style="margin:0 0 8px 0;padding:6px 10px;border-radius:8px;background:rgba(30,24,52,0.85);border:1px solid ' + (evoRec.ready ? '#4ade80' : 'rgba(250,204,21,0.35)') + ';font-size:11.5px;color:' + (evoRec.ready ? '#86efac' : '#fde68a') + ';font-weight:700;">' + esc(evoRec.summaryZh) + '</div>'
       : '';
-    grid.innerHTML = stripHtml + '<div class="guild-wb-main">' + bannerHtml + evoRecHtml + cardsHtml + footHtml + '</div>';
+    var evoMatrixHtml = (global.DDMechUiBridge && typeof global.DDMechUiBridge.renderHeroEvoMatrixPanelHtml === 'function')
+      ? ('<div class="dd-guild-evo-matrix-section" style="margin:8px 0;">' +
+           '<div style="font-size:12px;font-weight:800;color:#fde68a;margin-bottom:4px;">' + (en ? '⚡ Hero Mechanic Evolution Matrix (Select Active Branch)' : '⚡ 英雄机制进化矩阵（二选一非数值规则改写）') + '</div>' +
+           global.DDMechUiBridge.renderHeroEvoMatrixPanelHtml(h) +
+         '</div>')
+      : '';
+    grid.innerHTML = stripHtml + '<div class="guild-wb-main">' + bannerHtml + evoRecHtml + evoMatrixHtml + cardsHtml + footHtml + '</div>';
+    if (helpers && typeof helpers.onSelectEvoBranch === 'function') {
+      grid.querySelectorAll('[data-evo-branch]').forEach(function (eb) {
+        eb.onclick = function () { helpers.onSelectEvoBranch(eb.getAttribute('data-evo-branch')); };
+      });
+    }
 
     grid.querySelectorAll('[data-guild-select]').forEach(function (btn) {
       btn.onclick = function () {
@@ -826,6 +837,9 @@
     return '<div class="dd-set-preview-card" data-set-id="' + escHtml(s.id) + '">' +
       '<div class="dd-set-preview-head"><span>🛡️ ' + escHtml(s.zh || s.id) + '</span>' + badge + '</div>' +
       (rows || ('<div class="dd-set-tier-row">' + escHtml(s.desc || '') + '</div>')) +
+      ((global.DDMechUiBridge && typeof global.DDMechUiBridge.renderSetOrRelicMechHtml === 'function')
+        ? global.DDMechUiBridge.renderSetOrRelicMechHtml(s.id, cnt >= 0 ? cnt : null)
+        : '') +
       '</div>';
   }
 
@@ -3551,6 +3565,12 @@
     return '<div class="dd-equip-compare-card" data-verdict="' + (netScore > 0 ? 'up' : (netScore < 0 ? 'down' : 'even')) + '">' +
       '<div class="eq-cmp-head"><strong>' + cName + '</strong> ' + rqBadge + ' <span class="eq-cmp-vs">vs ' + eName + '</span> <span class="eq-cmp-verdict">' + _escH13(verdict) + '</span></div>' +
       '<div class="eq-cmp-deltas">' + (deltaHtml.length ? deltaHtml.join(' ') : ('<span>' + (isEn ? 'No stat delta' : '无基础数值差') + '</span>')) + '</div>' +
+      ((global.DDMechUiBridge && typeof global.DDMechUiBridge.renderGearMechBadgeHtml === 'function')
+        ? global.DDMechUiBridge.renderGearMechBadgeHtml(candidateItem)
+        : '') +
+      ((candidateItem.setId && global.DDMechUiBridge && typeof global.DDMechUiBridge.renderSetOrRelicMechHtml === 'function')
+        ? global.DDMechUiBridge.renderSetOrRelicMechHtml(candidateItem.setId, null)
+        : '') +
       warnHtml +
       '</div>';
   }

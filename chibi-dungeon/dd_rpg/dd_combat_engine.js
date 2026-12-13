@@ -1022,6 +1022,7 @@
       variantZh: heroCfg.variantZh || '标准形态',
       isDegraded: !!heroCfg.isDegraded,
       fixedPassive: heroCfg.fixedPassive || null,
+      evoBranch: heroCfg.evoBranch || null,
       side: 'hero',
       size: 1,
       rank: heroCfg.rank || 1,
@@ -1202,14 +1203,14 @@
     const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - dow, 0, 0, 0, 0);
     const elapsedMs = Math.max(0, d.getTime() - mon.getTime());
     const elapsedHours = Math.min(168, elapsedMs / 3600000);
-    const elapsedDays = elapsedHours / 24;
+    const elapsedDays = Math.min(5.9, elapsedHours / 24);
     const nextResetHours = Math.max(0, 168 - elapsedHours);
 
-    const rtHp = rtOn ? Number((elapsedDays * 0.05).toFixed(4)) : 0;       // up to +35% by Sunday night
-    const rtDmg = rtOn ? Number((elapsedDays * 0.035).toFixed(4)) : 0;     // up to +24.5%
-    const rtStress = rtOn ? Number((elapsedDays * 0.03).toFixed(4)) : 0;   // up to +21%
-    const rtLoot = rtOn ? Number((elapsedDays * 0.03).toFixed(4)) : 0;     // up to +21% weekend bounty
-    const rtSpd = rtOn ? Math.floor(elapsedDays / 3) : 0;                  // +0..+2 SPD
+    const rtHp = rtOn ? Number((elapsedDays * 0.05).toFixed(4)) : 0;       // smooth cap at 5.9d (no Sunday +2 SPD cliff)
+    const rtDmg = rtOn ? Number((elapsedDays * 0.035).toFixed(4)) : 0;     // smooth cap at 5.9d
+    const rtStress = rtOn ? Number((elapsedDays * 0.03).toFixed(4)) : 0;   // smooth cap at 5.9d
+    const rtLoot = rtOn ? Number((elapsedDays * 0.03).toFixed(4)) : 0;     // weekend bounty cap at 5.9d
+    const rtSpd = rtOn ? Math.floor(elapsedDays / 3) : 0;                  // +0..+1 SPD (capped cleanly below 6.0d)
 
     return {
       gameWeek,

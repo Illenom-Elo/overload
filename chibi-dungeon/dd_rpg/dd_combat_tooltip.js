@@ -650,7 +650,19 @@
       if (s.b6) parts.push('6件：终极套装特效');
       desc = parts.join(' | ');
     }
-    return { label: title, desc: desc };
+    var mechHtml = (global.DDMechUiBridge && typeof global.DDMechUiBridge.renderSetOrRelicMechHtml === 'function')
+      ? global.DDMechUiBridge.renderSetOrRelicMechHtml(s.id, null)
+      : '';
+    if (global.DDMechUiBridge) {
+      var _rm = typeof global.DDMechUiBridge.getRelicMechMeta === 'function' ? global.DDMechUiBridge.getRelicMechMeta(s.id) : null;
+      var _sm = !_rm && typeof global.DDMechUiBridge.getSetMechMeta === 'function' ? global.DDMechUiBridge.getSetMechMeta(s.id) : null;
+      if (_rm) desc += ' | 【职业圣契·' + _rm.hookZh + '】' + _rm.name;
+      else if (_sm) {
+        if (_sm.p4) desc += ' | 【4件机制·' + _sm.p4.hookZh + '】' + _sm.p4.uniqueMechId;
+        if (_sm.p6) desc += ' | 【6件基石·' + _sm.p6.hookZh + '】' + _sm.p6.uniqueMechId;
+      }
+    }
+    return { label: title, desc: desc, mechHtml: mechHtml };
   }
 
   function resolvePillTooltip(el) {
@@ -861,7 +873,10 @@
       nearPhase2: nearPhase2,
       weaknesses: wk ? wk.weaknesses : [],
       strengths: wk ? wk.strengths : [],
-      text: fullText
+      text: fullText,
+      telegraphPreviewHtml: (global.DDMechUiBridge && typeof global.DDMechUiBridge.renderBossTelegraphPreviewHtml === 'function')
+        ? global.DDMechUiBridge.renderBossTelegraphPreviewHtml(enemy, enemy.region || enemy.regionId || '')
+        : ''
     };
   }
 
@@ -923,6 +938,17 @@
             strip.appendChild(bpChip);
           }
           bpChip.textContent = bpInfo.text;
+          var bossPrevEl = strip.querySelector('.dd-boss-mech-preview');
+          if (bpInfo.telegraphPreviewHtml) {
+            if (!bossPrevEl) {
+              bossPrevEl = document.createElement('div');
+              bossPrevEl.className = 'dd-boss-mech-preview';
+              strip.appendChild(bossPrevEl);
+            }
+            bossPrevEl.innerHTML = bpInfo.telegraphPreviewHtml;
+          } else if (bossPrevEl && bossPrevEl.remove) {
+            bossPrevEl.remove();
+          }
         } else if (bpChip && bpChip.remove) {
           bpChip.remove();
         }
@@ -1113,6 +1139,17 @@
   }
 
   function resolveBossImplicitTooltip(impOrItem, forceEn) {
+    if (global.DDMechUiBridge && typeof global.DDMechUiBridge.getGearMechMeta === 'function') {
+      var _gm = global.DDMechUiBridge.getGearMechMeta(impOrItem);
+      if (_gm) {
+        return {
+          id: _gm.uniqueMechId,
+          label: '【独有机制 · ' + _gm.hookZh + '】' + _gm.name,
+          desc: _gm.regionZh + ' · ' + _gm.name,
+          badgeHtml: global.DDMechUiBridge.renderGearMechBadgeHtml(impOrItem)
+        };
+      }
+    }
     var impId = (impOrItem && typeof impOrItem === 'object') ? impOrItem.implicitId : impOrItem;
     var im = _lookupImplicitDefLocal(impId);
     if (!im) return null;

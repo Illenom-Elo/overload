@@ -446,9 +446,12 @@
   <script src="dd_rpg/dd_set_mechs.js"></script>
   <script src="dd_rpg/dd_boss_ai_mechs.js"></script>
   <script src="dd_rpg/dd_hero_evo_matrix.js"></script>
+  <script src="dd_rpg/dd_mech_ui_bridge.js"></script>
 <script src="dd_rpg/dd_skill_evolution.js?v=m2r44"></script>
 <script src="dd_rpg/dd_dd_systems.js?v=m2r44"></script>
 <script src="dd_rpg/dd_monsters_db.js?v=m2r44"></script>
+  <script src="dd_rpg/dd_boss_phase2_dewater.js"></script>
+  <script src="dd_rpg/dd_monster_region_dewater.js"></script>
 <script src="dd_rpg/dd_combat_engine.js?v=m4r51"></script>
 <script src="dd_rpg/dd_chibi_svg.js?v=r16"></script><script src="dd_rpg/dd_feedback_reporter.js?v=m4r51" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=m3r47" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=h17" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=m3r49" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=m2r44" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=h20" defer></script><script src="dd_rpg/dd_save_guard.js?v=m3r49"></script><script src="dd_rpg/dd_audio_sfx.js?v=m4r51" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=m2r44"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=m4r51" defer></script>
 <script>
@@ -2511,6 +2514,19 @@
         const cost = Math.round((150 + (h.skillLv - 1) * 90) * gDisc);
         if (G.gold < cost) return;
         G.gold -= cost; h.skillLv++;
+        persist(); updateHamletHud(); renderGuild();
+      };
+    });
+
+    grid.querySelectorAll('[data-evo-branch]').forEach(b => {
+      b.onclick = () => {
+        if (!window.DDMechUiBridge || typeof DDMechUiBridge.selectHeroEvoBranch !== 'function') return;
+        const [uid, branchKey] = String(b.dataset.evoBranch || '').split(':');
+        const h = G.roster.find(x => x && (x.uid === uid || x.id === uid));
+        if (!h) return;
+        const res = DDMechUiBridge.selectHeroEvoBranch(h, branchKey);
+        if (!res || !res.ok) return;
+        showBanner(`✨ 【${h.zh_name || h.id}】已切换机制进化分支：【${res.evo.name}】！`);
         persist(); updateHamletHud(); renderGuild();
       };
     });
