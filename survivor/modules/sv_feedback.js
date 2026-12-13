@@ -1,0 +1,270 @@
+/* Overload Survivor Mode — Lightweight Player Feedback & Auto-Error Reporter (Plan B: Zero backend conflict) */
+(function () {
+  if (typeof window === 'undefined' || window.__SV_FEEDBACK_INIT__) return;
+  window.__SV_FEEDBACK_INIT__ = true;
+
+  const ENDPOINT = '/overload/api/feedback';
+  const MAX_AUTO_PER_SESSION = 3;
+  const recentErrors = [];
+  const sentAutoFingerprints = new Set();
+  let autoSentCount = 0;
+
+  function isLocalPreview() {
+    try {
+      const h = (window.location && window.location.hostname) || '';
+      return window.location.protocol === 'file:' || h === '127.0.0.1' || h === 'localhost';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function safeSurvivorContext() {
+    const info = {
+      mode: 'survivor',
+      url: String((window.location && window.location.pathname) || '').slice(0, 120),
+      viewport: window.innerWidth + 'x' + window.innerHeight,
+      dpr: Number(window.devicePixelRatio || 1).toFixed(2),
+      touch: ('ontouchstart' in window) || (navigator.maxTouchPoints > 0),
+      stage: null,
+      wave: null,
+      level: null,
+      fps: null,
+      ecoMode: false,
+      autoIdle: false,
+      screen: 'unknown'
+    };
+    try {
+      const st = (typeof state !== 'undefined' && state) ? state : null;
+      if (st) {
+        info.stage = typeof st.stage === 'number' ? st.stage : null;
+        info.wave = typeof st.wave === 'number' ? st.wave : null;
+        info.level = st.player && typeof (st.player.lv ?? st.player.level) === 'number' ? (st.player.lv ?? st.player.level) : null;
+        info.fps = typeof st.fps === 'number' ? Math.round(st.fps) : null;
+        info.ecoMode = Boolean(st.ecoMode);
+        info.autoIdle = Boolean(st.settings && (st.settings.lightAutoMove || st.settings.autoPickSkill));
+        info.screen = (st.mode === 'play' || st.running) ? (st.paused ? 'paused' : 'combat') : (st.mode || 'menu');
+      }
+    } catch (_) {}
+    return info;
+  }
+
+  function postFeedback(payload) {
+    if (isLocalPreview()) {
+      return Promise.resolve({ ok: true, localSkipped: true });
+    }
+    return fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      keepalive: true
+    })
+      .then(function (r) { return r.json().catch(function () { return { ok: r.ok }; }); })
+      .catch(function () { return { ok: false, offline: true }; });
+  }
+
+  function buildDetail(extraDetail, ctx) {
+    const metaLine = '[SURVIVOR_CTX] ' + JSON.stringify({
+      stage: ctx.stage,
+      wave: ctx.wave,
+      level: ctx.level,
+      fps: ctx.fps,
+      ecoMode: ctx.ecoMode,
+      autoIdle: ctx.autoIdle,
+      screen: ctx.screen,
+      viewport: ctx.viewport
+    });
+    const combined = extraDetail ? (metaLine + '\n' + extraDetail) : metaLine;
+    return combined.slice(0, 780);
+  }
+
+  function recordAndReportAutoError(type, message, detail) {
+    const rawMsg = String(message || 'unknown').slice(0, 220);
+    const det = String(detail || '').slice(0, 380);
+    const entry = '[' + type + '] ' + rawMsg + (det ? ' :: ' + det : '');
+    recentErrors.push(entry);
+    if (recentErrors.length > 8) recentErrors.shift();
+
+    const fp = 'survivor|' + type + '|' + rawMsg.slice(0, 100);
+    if (sentAutoFingerprints.has(fp) || autoSentCount >= MAX_AUTO_PER_SESSION) return;
+    sentAutoFingerprints.add(fp);
+    autoSentCount += 1;
+
+    const ctx = safeSurvivorContext();
+    postFeedback({
+      kind: 'auto_error',
+      category: '[SURVIVOR]自动报错',
+      message: '[SURVIVOR] ' + rawMsg,
+      detail: buildDetail(det, ctx),
+      fingerprint: fp,
+      recentErrors: recentErrors.slice(-5),
+      context: {
+        url: ctx.url,
+        viewport: ctx.viewport,
+        dpr: ctx.dpr,
+        touch: ctx.touch,
+        screen: ctx.screen
+      }
+    });
+  }
+
+  window.addEventListener('error', function (ev) {
+    if (ev && ev.target && ev.target.tagName === 'IMG') {
+      const src = ev.target.getAttribute('src') || ev.target.currentSrc || '';
+      if (src && !src.startsWith('data:')) {
+        recordAndReportAutoError('img_404', 'Image load failed: ' + src.slice(0, 140), '');
+      }
+      return;
+    }
+    if (ev && ev.message) {
+      recordAndReportAutoError(
+        'js_error',
+        ev.message,
+        (ev.filename || '') + ':' + (ev.lineno || 0) + ':' + (ev.colno || 0)
+      );
+    }
+  }, true);
+
+  window.addEventListener('unhandledrejection', function (ev) {
+    const r = ev && ev.reason;
+    const msg = r && r.message ? r.message : String(r || 'unhandled_rejection');
+    recordAndReportAutoError('promise_rejection', msg, r && r.stack ? String(r.stack).slice(0, 300) : '');
+  });
+
+  function injectUI() {
+    if (document.getElementById('svFeedbackBtn')) return;
+    const style = document.createElement('style');
+    style.id = 'svFeedbackStyle';
+    style.textContent =
+      '#svFeedbackBtn{position:fixed;right:10px;bottom:10px;z-index:8800;min-width:44px;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid rgba(125,211,252,0.5);background:rgba(12,14,34,0.88);color:#e0f2fe;font:600 12px/1 system-ui,-apple-system,sans-serif;cursor:pointer;display:flex;align-items:center;gap:5px;box-shadow:0 4px 14px rgba(0,0,0,0.45);backdrop-filter:blur(6px);opacity:0.86;transition:opacity .15s,transform .15s;}' +
+      '#svFeedbackBtn:hover,#svFeedbackBtn:focus-visible{opacity:1;}' +
+      '#svFeedbackBtn:active{transform:scale(0.95);}' +
+      '#svFeedbackModal{position:fixed;inset:0;z-index:9960;background:rgba(6,8,20,0.8);display:none;align-items:center;justify-content:center;padding:16px;}' +
+      '#svFeedbackModal.open{display:flex;}' +
+      '#svFeedbackCard{width:min(420px,100%);max-width:calc(100vw - 24px);box-sizing:border-box;overflow-wrap:anywhere;max-height:92vh;overflow-y:auto;background:#11152c;border:1px solid rgba(125,211,252,0.45);border-radius:14px;padding:16px;color:#f0f9ff;font-family:system-ui,-apple-system,sans-serif;box-shadow:0 18px 44px rgba(0,0,0,0.65);}' +
+      '#svFeedbackCard h3{margin:0 0 10px;font-size:16px;color:#7dd3fc;}' +
+      '#svFeedbackCats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}' +
+      '.sv-fb-cat{min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.18);background:#1b2142;color:#cbd5e1;font-size:12px;cursor:pointer;touch-action:manipulation;}' +
+      '.sv-fb-cat.active{border-color:#7dd3fc;background:#163452;color:#f0f9ff;font-weight:700;}' +
+      '#svFeedbackText{width:100%;box-sizing:border-box;min-height:92px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:#0a0d1d;color:#fff;padding:10px;font-size:13px;resize:vertical;}' +
+      '#svFeedbackStatus{min-height:18px;font-size:12px;color:#6ef3c5;margin:8px 0 4px;}' +
+      '#svFeedbackActions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;}' +
+      '#svFeedbackActions button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);cursor:pointer;font-size:13px;}' +
+      '#svFeedbackCancel{background:#1e2545;color:#cbd5e1;}' +
+      '#svFeedbackSend{background:#38bdf8;border-color:#7dd3fc;color:#081226;font-weight:700;}';
+    document.head.appendChild(style);
+
+    const btn = document.createElement('button');
+    btn.id = 'svFeedbackBtn';
+    btn.type = 'button';
+    btn.setAttribute('aria-label', '弹幕模式反馈与建议');
+    btn.textContent = '💬 反馈';
+
+    const modal = document.createElement('div');
+    modal.id = 'svFeedbackModal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.innerHTML =
+      '<div id="svFeedbackCard">' +
+      '<h3>反馈与建议（弹幕生存）</h3>' +
+      '<div id="svFeedbackCats">' +
+      '<button type="button" class="sv-fb-cat active" data-cat="手感与爽感">手感与爽感</button>' +
+      '<button type="button" class="sv-fb-cat" data-cat="画面与弹幕看不清">画面看不清</button>' +
+      '<button type="button" class="sv-fb-cat" data-cat="卡顿与Bug">卡顿与Bug</button>' +
+      '<button type="button" class="sv-fb-cat" data-cat="文案与新手引导">新手与文案</button>' +
+      '</div>' +
+      '<textarea id="svFeedbackText" maxlength="500" placeholder="说说你遇到的问题、卡顿场景或想要的武器/改动（无需登录，自动附带当前视口与局内环境）"></textarea>' +
+      '<div id="svFeedbackStatus"></div>' +
+      '<div id="svFeedbackActions">' +
+      '<button type="button" id="svFeedbackCancel">取消</button>' +
+      '<button type="button" id="svFeedbackSend">提交反馈</button>' +
+      '</div>' +
+      '</div>';
+
+    document.body.appendChild(btn);
+    document.body.appendChild(modal);
+    setInterval(function () {
+      try {
+        const blockingHudModal = Boolean(document.querySelector('#levelOverlay.show, #buildOverlay.show, #lootModal.show'));
+        const inActiveCombat = blockingHudModal || (typeof state !== 'undefined' && state && state.mode === 'play' && !document.querySelector('.overlay.show'));
+        btn.style.display = inActiveCombat ? 'none' : 'flex';
+      } catch (_) {}
+    }, 300);
+
+    let selectedCat = '手感与爽感';
+    modal.querySelectorAll('.sv-fb-cat').forEach(function (el) {
+      el.addEventListener('click', function () {
+        modal.querySelectorAll('.sv-fb-cat').forEach(function (b) { b.classList.remove('active'); });
+        el.classList.add('active');
+        selectedCat = el.getAttribute('data-cat') || '其他建议';
+      });
+    });
+
+    const txt = modal.querySelector('#svFeedbackText');
+    const statusEl = modal.querySelector('#svFeedbackStatus');
+    const sendBtn = modal.querySelector('#svFeedbackSend');
+
+    function closeModal() {
+      modal.classList.remove('open');
+    }
+
+    btn.addEventListener('click', function () {
+      statusEl.textContent = '';
+      modal.classList.add('open');
+      setTimeout(function () { try { txt.focus(); } catch (_) {} }, 30);
+    });
+    modal.querySelector('#svFeedbackCancel').addEventListener('click', closeModal);
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+
+    sendBtn.addEventListener('click', function () {
+      const msg = (txt.value || '').trim();
+      if (msg.length < 2) {
+        statusEl.style.color = '#ff6b98';
+        statusEl.textContent = '请至少输入 2 个字再提交。';
+        return;
+      }
+      sendBtn.disabled = true;
+      statusEl.style.color = '#7dd3fc';
+      statusEl.textContent = '正在提交...';
+      const ctx = safeSurvivorContext();
+      postFeedback({
+        kind: 'player_feedback',
+        category: ('[SURVIVOR]' + selectedCat).slice(0, 32),
+        message: '[SURVIVOR] ' + msg,
+        detail: buildDetail('', ctx),
+        recentErrors: recentErrors.slice(-5),
+        context: {
+          url: ctx.url,
+          viewport: ctx.viewport,
+          dpr: ctx.dpr,
+          touch: ctx.touch,
+          screen: ctx.screen
+        }
+      }).then(function (res) {
+        sendBtn.disabled = false;
+        if (res && res.ok) {
+          txt.value = '';
+          statusEl.style.color = '#6ef3c5';
+          statusEl.textContent = res.localSkipped ? '本地预览模式已模拟提交成功。' : '已收到你的反馈，感谢支持！';
+          setTimeout(closeModal, 900);
+        } else {
+          statusEl.style.color = '#ff6b98';
+          statusEl.textContent = '提交失败或过于频繁，请稍后再试。';
+        }
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', injectUI);
+  } else {
+    injectUI();
+  }
+
+  window.SurvivorModules = window.SurvivorModules || {};
+  window.SurvivorModules.feedback = {
+    getContext: safeSurvivorContext,
+    getRecentErrors: function () { return recentErrors.slice(); },
+    touch44Ready: true,
+    feedbackCardOverflowGuardReady: true
+  };
+})();

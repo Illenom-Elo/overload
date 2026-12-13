@@ -1,0 +1,70 @@
+name: Survivor Issue Triage (Plan B Zero-Conflict Label Router)
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  route-survivor-feedback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Relabel [SURVIVOR] feedback issues without touching chibi-dungeon issues
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const issue = context.payload.issue;
+            if (!issue) return;
+            const title = String(issue.title || '');
+            const body = String(issue.body || '');
+            const isSurvivor = title.includes('[SURVIVOR]') || body.includes('[SURVIVOR_CTX]');
+            if (!isSurvivor) {
+              core.info('Non-Survivor issue detected; skipping to preserve chibi-dungeon labels.');
+              return;
+            }
+
+            const existingLabels = (issue.labels || []).map(l => typeof l === 'string' ? l : l.name);
+            const isAutoError = existingLabels.includes('auto-error') || title.includes('[自动报错]') || title.includes('自动报错');
+
+            const ensureLabel = async (name, color, description) => {
+              try {
+                await github.rest.issues.createLabel({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  name,
+                  color,
+                  description
+                });
+              } catch (_) {}
+            };
+
+            await ensureLabel('survivor-feedback', '0ea5e9', 'Player feedback & reports for Overload Survivor mode');
+            const toAdd = ['survivor-feedback'];
+            if (isAutoError) {
+              await ensureLabel('survivor-auto-error', 'e11d48', 'Automatic client error reports for Overload Survivor mode');
+              toAdd.push('survivor-auto-error');
+            }
+
+            await github.rest.issues.addLabels({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              labels: toAdd
+            });
+
+            for (const genericLabel of ['player-feedback', 'auto-error']) {
+              if (existingLabels.includes(genericLabel)) {
+                try {
+                  await github.rest.issues.removeLabel({
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    issue_number: issue.number,
+                    name: genericLabel
+                  });
+                } catch (_) {}
+              }
+            }
+            core.info(`Relabeled issue #${issue.number} with ${toAdd.join(', ')}.`);

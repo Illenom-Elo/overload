@@ -1,0 +1,345 @@
+/**
+ * Overload Survivor Mode — M21-C1 Starter Archetype Recommendation Strip (sv_starter_builds.js)
+ * Displays 3 compact, non-blocking starter build badges above #startWeaponGrid
+ * (inspired by Brotato / 20 Minutes Till Dawn):
+ *  - Clicking a pill auto-selects & highlights matching starter weapons in #startWeaponGrid
+ *  - If not in current 4-card roll, displays an inline hint & softly pulses the reroll button
+ *  - Re-evaluates automatically when #startWeaponGrid rerolls
+ *  - Uses compact single-line horizontal scroll on short landscape viewports
+ */
+(function () {
+  'use strict';
+  if (typeof window === 'undefined' || window.__SV_STARTER_BUILDS_INIT__) return;
+  window.__SV_STARTER_BUILDS_INIT__ = true;
+
+  const PRESETS = [
+    { id: 'rail', label: '⚡ 磁轨雷暴', tip: '脉冲主炮 + 连锁电弧', shortTip: '脉冲+电弧', target: '磁轨雷暴', keywords: ['脉冲主炮', '连锁电弧'] },
+    { id: 'blade', label: '🔥 熔火蜂刃', tip: '环绕光刃 + 追踪蜂群', shortTip: '光刃+蜂群', target: '熔火蜂刃', keywords: ['环绕光刃', '追踪蜂群'] },
+    { id: 'frost', label: '❄ 极寒碎冰', tip: '极寒冻光束 + 极寒冰核', shortTip: '冻束+冰核', target: '极寒碎冰', keywords: ['极寒冻光束', '极寒冰核'] },
+  ];
+
+  let activePreset = null;
+
+  const style = document.createElement('style');
+  style.textContent = `
+    #svStarterStrip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      box-sizing: border-box;
+      margin: 6px 0 8px;
+      font: 600 11.5px/1.2 system-ui, -apple-system, sans-serif;
+      color: #94a3b8;
+    }
+    #svStarterStrip > span:first-child {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .sv-starter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      background: rgba(15, 23, 48, 0.72);
+      color: #e0f2fe;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      touch-action: manipulation;
+    }
+    .sv-starter-pill.active {
+      border-color: #6ef3c5;
+      background: rgba(16, 62, 58, 0.85);
+      color: #6ef3c5;
+    }
+    .sv-starter-pill.matched {
+      border-color: #fde047;
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.35);
+      color: #fef08a;
+    }
+    .sv-starter-pill.in-pool:not(.matched) {
+      border-color: rgba(110, 243, 197, 0.65);
+    }
+    .sv-pill-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #6ef3c5;
+      box-shadow: 0 0 6px rgba(110, 243, 197, 0.8);
+      margin-left: 2px;
+      flex-shrink: 0;
+    }
+    @media (max-width: 640px) {
+      #svStarterStrip {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+        padding-right: 18px;
+        -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
+        mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
+      }
+      #svStarterStrip::-webkit-scrollbar { display: none; }
+      .sv-starter-pill { min-height: 40px; padding: 6px 11px; }
+      #svStarterScrollArrow { min-width: 36px !important; min-height: 40px !important; }
+    }
+    #svStarterHint {
+      font-size: 11px;
+      color: #fcd34d;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .sv-starter-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .sv-starter-wrap #svStarterStrip { flex: 1; min-width: 0; }
+    #svStarterScrollArrow {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      min-height: 36px;
+      border-radius: 999px;
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      background: rgba(15, 23, 48, 0.9);
+      color: #7dd3fc;
+      font: 800 14px/1 system-ui, sans-serif;
+      cursor: pointer;
+      flex-shrink: 0;
+      touch-action: manipulation;
+    }
+    .sv-starter-match {
+      box-shadow: 0 0 0 2px #6ef3c5, 0 0 16px rgba(110, 243, 197, 0.4) !important;
+    }
+    @keyframes svRerollPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(252, 211, 77, 0.75); }
+      50% { box-shadow: 0 0 0 6px rgba(252, 211, 77, 0); }
+    }
+    .sv-reroll-pulse {
+      animation: svRerollPulse 0.75s ease-in-out 2;
+      border-color: #fcd34d !important;
+    }
+    @media (max-height: 500px) {
+      #svStarterStrip {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        margin: 4px 0 6px;
+        padding-bottom: 2px;
+      }
+      #svStarterStrip::-webkit-scrollbar { display: none; }
+      .sv-starter-pill { min-height: 36px; padding: 5px 10px; font-size: 11.5px; }
+    }
+  `;
+  document.head.appendChild(style);
+
+  function findRerollButton() {
+    const startOverlay = document.getElementById('startOverlay');
+    if (!startOverlay) return null;
+    const btns = startOverlay.querySelectorAll('button');
+    for (let i = 0; i < btns.length; i++) {
+      if ((btns[i].textContent || '').includes('换一批')) return btns[i];
+    }
+    return null;
+  }
+
+  function applyPreset(preset, grid, hintEl, shouldClickMatch) {
+    const cards = Array.from(grid.children);
+    let firstMatch = null;
+    const matchedNames = [];
+    cards.forEach((c) => {
+      c.classList.remove('sv-starter-match');
+      const txt = c.innerText || c.textContent || '';
+      const hit = preset.keywords.find((kw) => txt.includes(kw));
+      if (hit) {
+        c.classList.add('sv-starter-match');
+        if (!matchedNames.includes(hit)) matchedNames.push(hit);
+        if (!firstMatch) {
+          firstMatch = c;
+        }
+      }
+    });
+
+    if (firstMatch) {
+      if (shouldClickMatch && typeof firstMatch.click === 'function') {
+        firstMatch.click();
+        if (window.innerWidth <= 900 && typeof firstMatch.scrollIntoView === 'function') {
+          try { firstMatch.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (_) {}
+        }
+      }
+      if (hintEl) {
+        hintEl.style.color = '#6ef3c5';
+        hintEl.textContent = `已命中「${matchedNames.join(' / ')}」· 目标合【${preset.target}】`;
+      }
+      return 1;
+    } else {
+      if (hintEl) {
+        hintEl.style.color = '#fcd34d';
+        hintEl.textContent = '本轮未刷出，可点「换一批武器」刷新';
+      }
+      const rerollBtn = findRerollButton();
+      if (rerollBtn && shouldClickMatch) {
+        rerollBtn.classList.remove('sv-reroll-pulse');
+        void rerollBtn.offsetWidth;
+        rerollBtn.classList.add('sv-reroll-pulse');
+      }
+      return 0;
+    }
+  }
+
+  function mountStrip() {
+    const grid = document.getElementById('startWeaponGrid');
+    if (!grid || document.getElementById('svStarterStrip')) return;
+    const strip = document.createElement('div');
+    strip.id = 'svStarterStrip';
+    strip.innerHTML = '<span id="svStarterLabel" style="white-space:nowrap;flex-shrink:0;">热门融合流派：</span>';
+
+    const hintEl = document.createElement('span');
+    hintEl.id = 'svStarterHint';
+
+    PRESETS.forEach((preset) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sv-starter-pill';
+      btn.title = `${preset.label}（${preset.tip}）`;
+      const lblSpan = document.createElement('span');
+      lblSpan.className = 'sv-pill-txt';
+      lblSpan.textContent = ((window.innerWidth <= 520 || (window.innerWidth <= 920 && window.innerHeight <= 480)) && preset.shortTip)
+        ? `${preset.label} · ${preset.shortTip}`
+        : `${preset.label}（${preset.tip}）`;
+      btn.appendChild(lblSpan);
+      btn.dataset.presetId = preset.id;
+      btn.addEventListener('click', function () {
+        activePreset = preset;
+        strip.querySelectorAll('.sv-starter-pill').forEach((el) => el.classList.remove('active'));
+        btn.classList.add('active');
+        applyPreset(preset, grid, hintEl, true);
+      });
+      strip.appendChild(btn);
+    });
+
+    strip.appendChild(hintEl);
+    const wrap = document.createElement('div');
+    wrap.className = 'sv-starter-wrap';
+    wrap.appendChild(strip);
+    const arrowBtn = document.createElement('button');
+    arrowBtn.type = 'button';
+    arrowBtn.id = 'svStarterScrollArrow';
+    arrowBtn.setAttribute('aria-label', '向右滑动查看更多流派');
+    arrowBtn.textContent = '›';
+    arrowBtn.addEventListener('click', function () {
+      strip.scrollBy({ left: 140, behavior: 'smooth' });
+    });
+    wrap.appendChild(arrowBtn);
+    grid.parentNode.insertBefore(wrap, grid);
+    function syncPillTextWidth() {
+      const compact = window.innerWidth <= 520 || (window.innerWidth <= 920 && window.innerHeight <= 480);
+      strip.querySelectorAll('.sv-starter-pill').forEach((pill) => {
+        const pr = PRESETS.find((x) => x.id === pill.dataset.presetId);
+        const span = pill.querySelector('.sv-pill-txt');
+        if (pr && span) {
+          span.textContent = compact && pr.shortTip ? `${pr.label} · ${pr.shortTip}` : `${pr.label}（${pr.tip}）`;
+        }
+      });
+    }
+    function syncScrollArrow() {
+      syncPillTextWidth();
+      const canScroll = (strip.scrollWidth - strip.clientWidth - strip.scrollLeft) > 8;
+      arrowBtn.style.display = canScroll ? 'inline-flex' : 'none';
+    }
+    strip.addEventListener('scroll', syncScrollArrow, { passive: true });
+    window.addEventListener('resize', syncScrollArrow, { passive: true });
+    setTimeout(syncScrollArrow, 60);
+
+    function applyReplayPref() {
+      try {
+        const pref = (sessionStorage.getItem('sv_replay_weapon_pref') || '').trim();
+        if (!pref || pref === '初始主武') return false;
+        const cards = Array.from(grid.children);
+        const match = cards.find((c) => (c.innerText || c.textContent || '').includes(pref));
+        if (match) {
+          cards.forEach((c) => c.classList.remove('sv-starter-match'));
+          match.classList.add('sv-starter-match');
+          try { if (typeof match.scrollIntoView === 'function') match.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (_) {}
+          if (typeof match.click === 'function') match.click();
+          if (hintEl) {
+            hintEl.style.color = '#6ef3c5';
+            hintEl.textContent = '⚡ 已沿用上局主力「' + pref + '」';
+          }
+          sessionStorage.removeItem('sv_replay_weapon_pref');
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+    function syncMatchedPresetPills() {
+      try {
+        const cards = Array.from(grid.children);
+        const selCard = cards.find((c) => c.classList.contains('selected') || c.classList.contains('active'));
+        const selTxt = selCard ? (selCard.innerText || selCard.textContent || '') : '';
+        const allTxt = cards.map((c) => c.innerText || c.textContent || '').join('\n');
+        let poolHits = 0;
+        strip.querySelectorAll('.sv-starter-pill').forEach((pill) => {
+          const pr = PRESETS.find((x) => x.id === pill.dataset.presetId);
+          const hit = Boolean(pr && selTxt && pr.keywords.some((kw) => selTxt.includes(kw)));
+          const inPool = Boolean(pr && allTxt && pr.keywords.some((kw) => allTxt.includes(kw)));
+          if (inPool) poolHits++;
+          pill.classList.toggle('matched', hit);
+          pill.classList.toggle('in-pool', inPool);
+          let dot = pill.querySelector('.sv-pill-dot');
+          if (inPool && !dot) {
+            dot = document.createElement('span');
+            dot.className = 'sv-pill-dot';
+            pill.appendChild(dot);
+          } else if (!inPool && dot) {
+            dot.remove();
+          }
+          let alignedTag = pill.querySelector('.sv-starter-core-aligned');
+          if (hit && inPool && !alignedTag) {
+            alignedTag = document.createElement('span');
+            alignedTag.className = 'sv-starter-core-aligned';
+            alignedTag.style.cssText = 'margin-left:4px;padding:0 4px;border-radius:999px;background:rgba(250,204,21,0.22);border:1px solid rgba(250,204,21,0.65);color:#fef08a;font-size:10px;white-space:nowrap;';
+            alignedTag.textContent = '★即刻成核';
+            pill.appendChild(alignedTag);
+          } else if ((!hit || !inPool) && alignedTag) {
+            alignedTag.remove();
+          }
+        });
+        const lbl = strip.querySelector('#svStarterLabel');
+        let isVetStarter = false;
+        try { const rm = JSON.parse(localStorage.getItem('survivor_meta_v2') || '{}'); isVetStarter = Boolean((Array.isArray(rm.vaultGears) && rm.vaultGears.length > 0) || (Number(rm.runs) || 0) >= 3); } catch (_) {}
+        if (lbl) lbl.textContent = poolHits >= 3 ? `热门融合流派(${poolHits}/${PRESETS.length}·👑全流派天胡)：` : (poolHits >= 2 ? `热门融合流派(${poolHits}/${PRESETS.length}·${isVetStarter ? '⚔老兵双线开荒' : '✨新手直抄'})：` : (poolHits > 0 ? `热门融合流派(${poolHits}/${PRESETS.length}${!isVetStarter ? '·✨新手直抄' : ''})：` : '热门融合流派：'));
+      } catch (_) {}
+    }
+    grid.addEventListener('click', function () { setTimeout(syncMatchedPresetPills, 20); });
+    applyReplayPref();
+    setTimeout(syncMatchedPresetPills, 40);
+    if (typeof MutationObserver !== 'undefined') {
+      new MutationObserver(function () {
+        if (!applyReplayPref() && activePreset) applyPreset(activePreset, grid, hintEl, false);
+        setTimeout(syncMatchedPresetPills, 20);
+      }).observe(grid, { childList: true });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountStrip);
+  } else {
+    mountStrip();
+  }
+
+  window.__svStarterBuilds = {
+    portraitSwipeReady: true, landscapeTouchReady: true, replayPrefSyncReady: true, matchedPillHighlightReady: true, portraitFadeMaskReady: true, scrollArrowHintReady: true, starterFusionTargetReady: true, starterMatchBadgeReady: true, starterPoolHitCountReady: true, starterMatchScrollCueReady: true, starterPickCenterCueReady: true, starterPresetMatchNameCueReady: true, mobileCompactPillReady: true, landscapeCompactPillReady: true, starterCoreAlignedBadgeReady: true, starterMultiPresetPoolTagReady: true, starterAllPresetJackpotTagReady: true, starterVeteranDualPresetTagReady: true, starterStripOverflowGuardReady: true, starterNewbieCopyPresetTagReady: true, ready: true, count: PRESETS.length };
+})();
