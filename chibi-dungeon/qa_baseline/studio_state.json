@@ -2,7 +2,7 @@
   "schema_version": 1,
   "engine": "overload-auto-studio",
   "remote_baseline": "a3a84fc",
-  "active_milestone": "M4",
+  "active_milestone": "M5",
   "completed_milestones": [
     "Baseline(1c76904)",
     "C1",
@@ -54,13 +54,19 @@
     "RX_AND_BOSS_DEHOMO": "done_rx48_split",
     "SLICE_01_VERTICAL_GOLD": "done_redteam_verified",
     "SLICE_02_CORE_DEPTH": "done_redteam_verified",
-    "S1_COMBAT_AND_CI_REFACTOR": "done_r32_makeup_verified"
+    "S1_COMBAT_AND_CI_REFACTOR": "done_r32_makeup_verified",
+    "GAP_C_BOSS_UNIQUE_100": "done(100_of_100_unique_boss_mechs+4primitives+tooltip+toast)",
+    "GAP_D_MOB_DECLONE_441": "done(441_cloned_mob_skills_across_7_regions_refactored_to_42_primitives)",
+    "GAP_E_MOTION_VFX_15": "done(15_of_15_zero_drift_keyframes+5_gpu_vfx+0_backdrop_filter)",
+    "M4_R92_GLOBAL_7DIM_SEAL": "done(7_of_7_global_zero_homogenization_audit_green)",
+    "M5_R01_COMBAT_FEEL_POLISH": "done(6_tier_hitstop_le95ms+100_boss_counterplay_strips_wired)",
+    "M5_R02_PRIMITIVE_VFX_SPAWNER": "done(7_events_live_gpu_vfx_cap8_zero_leak)"
   },
-  "last_round": "M4_R72",
-  "cumulative_zip": "overload_chibi_m4_r72_274contracts_7d1e97b.zip",
-  "updated_at_utc": "2026-12-13T03:40:58Z",
+  "last_round": "M5_R02",
+  "cumulative_zip": "overload_chibi_m5_r02_274contracts_7d1e97b.zip",
+  "updated_at_utc": "2026-12-13T11:08:50Z",
   "base_commit": "7d1e97b",
-  "latest_zip": "overload_chibi_m4_r72_274contracts_7d1e97b.zip",
+  "latest_zip": "overload_chibi_m5_r02_274contracts_7d1e97b.zip",
   "latest_ci": {
     "passed": true,
     "strict_passed": true,
@@ -69,10 +75,10 @@
     "contracts_total": 274,
     "m4_contracts_ok": 274,
     "dead_exports": 0,
-    "event_bus_on": 44,
-    "event_bus_emit": 44,
+    "event_bus_on": 48,
+    "event_bus_emit": 48,
     "event_bus_orphans": 0,
-    "index_html_lines": 7121,
+    "index_html_lines": 7192,
     "edge_loopback_written": true,
     "audit_5dim": {
       "passed": true,
@@ -507,10 +513,10 @@
         "m960": 4.0,
         "m480": 4.0
       },
-      "effective_foot_px": 55.8,
-      "floor_band_px": 68.1,
+      "effective_foot_px": 52.8,
+      "floor_band_px": 66.2,
       "checks_ok": [
-        "pixel_geometry_mobile_grounding_ok(foot=55.8px<=band=68.1px,pad=3.91%)"
+        "pixel_geometry_mobile_grounding_ok(foot=52.8px<=band=66.2px,pad=3.91%)"
       ],
       "failures": []
     },
@@ -520,9 +526,9 @@
       "dead_count": 0
     },
     "timestamp": "2026-12-12T15:00:00+09:00",
-    "round": "M4_R72",
+    "round": "M5_R02",
     "rig_pixels_ok": 87,
-    "zip": "overload_chibi_m4_r72_274contracts_7d1e97b.zip",
+    "zip": "overload_chibi_m4_r86_274contracts_7d1e97b.zip",
     "static_contracts_passed": true,
     "static_contracts_count": 0
   },
@@ -796,7 +802,7 @@
     }
   ],
   "rig_pixels_ok": 87,
-  "index_html_lines": 7121,
+  "index_html_lines": 7192,
   "dd_chibi_svg_lines": 179,
   "last_audit_5dim": {
     "passed": true,
@@ -1522,9 +1528,33 @@
       "summary": "Red-team audit caught & fixed RT-R28-01 (spawnHeroSigVfx resolveVisibleVfxHost().host unwrap TypeError on combat:sig_mechanic)",
       "contracts_total": 249,
       "zip": "overload_chibi_r28_249contracts_08a657d.zip"
+    },
+    {
+      "round": "M4_R88",
+      "timestamp_utc": "2026-12-13T10:01:32Z",
+      "summary": "Mounted Gap C (M4_R87+M4_R88): 100/100 Boss unique differentiated mechanisms (dd_boss_unique_mechs_p1.js + p2.js) wired to 4 visible battlefield primitives (32 tileZone, 27 delayedBomb, 20 unitLink, 21 stance), registered 3 Boss stances in STANCE_CATALOG, wired on_boss_phase2 + odd-round chooseEnemyAction (WeakMap guard), surfaced counterplayZh in DDCombatTooltip, and bound combat:boss_unique_mech toast listener.",
+      "zip": "overload_chibi_m4_r88_274contracts_7d1e97b.zip",
+      "contracts_total": 274,
+      "playwright_strict": "21/21"
+    },
+    {
+      "round": "M4_R92",
+      "timestamp_utc": "2026-12-13T10:30:59Z",
+      "summary": "Mounted Gap D (M4_R89: dd_mob_primitives_declone.js, 441 cloned mob skills across 7 regions -> 42+ regional battlefield primitives wired into executeSkill) and Gap E (M4_R91: dd_hero_motion_vfx_overhaul.js, 15/15 independent zero-drift @keyframes + 5 pure-GPU VFX, 0 backdrop-filter, wired into activateClashSpotlight). Achieved 7/7 Global Zero-Homogenization Final Audit Seal.",
+      "zip": "overload_chibi_m4_r92_274contracts_7d1e97b.zip",
+      "contracts_total": 274,
+      "playwright_strict": "21/21"
+    },
+    {
+      "round": "M5_R02",
+      "timestamp_utc": "2026-12-13T11:08:50Z",
+      "summary": "Mounted M5_R01 (dd_m5_combat_feel_polish.js: 6-tier hitstop <=95ms + pure-GPU pop typography + 100/100 Boss 1-line counterplay strips wired into DDCombatTooltip) and M5_R02 (dd_m5_primitive_vfx_spawner.js: live pure-GPU DOM VFX spawner for 7 primitive/Boss/Stage-2 events, <=8 cap, 0 leaks).",
+      "zip": "overload_chibi_m5_r02_274contracts_7d1e97b.zip",
+      "contracts_total": 274,
+      "playwright_strict": "21/21"
     }
   ],
-  "latest_round": "M4_R72",
+  "latest_round": "M5_R02",
   "redteam_defects": [],
   "open_defects": [],
   "r23_summary": {
@@ -2203,7 +2233,7 @@
     }
   },
   "updated_at": "2026-12-12T16:46:21+09:00",
-  "last_zip": "overload_chibi_m4_r72_274contracts_7d1e97b.zip",
+  "last_zip": "overload_chibi_m5_r02_274contracts_7d1e97b.zip",
   "m4_r53_summary": {
     "slice": "M4_R53_B2_QWEN_WENXIN",
     "heroes_rebuilt": [
@@ -2222,5 +2252,7 @@
       "tools/ci_modules/static_contracts.py",
       "chibi-dungeon/qa_baseline/studio_state.json"
     ]
-  }
+  },
+  "current_round": "M5_R02",
+  "latest_summary": "M4_R86 (Gap B) sealed: swept final 4 residual base skills (gpt_4, grk_4, sd_2, lla_4 -> 0 abolished-bar remnants across all 75 base skills) & mounted dd_r86_primitives_sfx_sweep.js with 6 distinct WebAudio battlefield primitive SFX + tiered ui:primitive_callout toast bridge; 274/274 static, 31/31 balance, 21/21 Playwright --strict."
 }

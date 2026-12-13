@@ -1,0 +1,165 @@
+/* ============================================================================
+ * dd_build_synergy_radar.js — M4_R74 Sanctuary Squad Build Synergy Radar
+ * Reads live squad heroes via DDMechUiBridge (zero hardcoded duplication) to:
+ *   1) Audit each hero's active unique gear, class relic, region set 4p/6p,
+ *      and selected DDHeroEvoMatrix branch (branchA / branchB).
+ *   2) Surface actionable player build alerts (e.g. unselected evoBranch,
+ *      3/4 or 5/6 near-complete sets, missing reaction trigger).
+ *   3) Detect cross-hero hook synergies (Reaction Chain, Counter Bulwark,
+ *      Reaper Tempo, Alpha Strike) and render a compact Sanctuary HTML panel.
+ * ============================================================================ */
+(function (global) {
+  'use strict';
+
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function analyzeHeroBuild(hero) {
+    const bridge = global && global.DDMechUiBridge;
+    const heroId = (hero && (hero.id || hero.heroId)) || '';
+    const gearMechs = [];
+    const setCounts = Object.create(null);
+    const hooks = Object.create(null);
+
+    if (hero && hero.equipment && typeof hero.equipment === 'object') {
+      const items = Object.values(hero.equipment);
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        if (!it) continue;
+        const gm = bridge && typeof bridge.getGearMechMeta === 'function' ? bridge.getGearMechMeta(it) : null;
+        if (gm) {
+          gearMechs.push(gm);
+          hooks[gm.hook] = (hooks[gm.hook] || 0) + 1;
+        }
+        if (typeof it === 'object' && typeof it.setId === 'string' && it.setId) {
+          setCounts[it.setId] = (setCounts[it.setId] || 0) + 1;
+        }
+      }
+    }
+
+    const activeRelics = [];
+    const activeSets = [];
+    const nearSets = [];
+    const setIds = Object.keys(setCounts);
+    for (let i = 0; i < setIds.length; i++) {
+      const sid = setIds[i];
+      const cnt = setCounts[sid];
+      if (sid.startsWith('set_cls_')) {
+        const rm = bridge && bridge.getRelicMechMeta ? bridge.getRelicMechMeta(sid) : null;
+        if (cnt >= 2 && rm) {
+          activeRelics.push(rm);
+          hooks[rm.hook] = (hooks[rm.hook] || 0) + 1;
+        } else if (cnt === 1 && rm) {
+          nearSets.push({ setId: sid, count: cnt, target: 2, label: rm.name + '(1/2差1件激活圣契)' });
+        }
+      } else {
+        const sm = bridge && bridge.getSetMechMeta ? bridge.getSetMechMeta(sid) : null;
+        if (sm) {
+          if (cnt >= 4 && sm.p4) {
+            activeSets.push({ setId: sid, tier: 4, mech: sm.p4 });
+            hooks[sm.p4.hook] = (hooks[sm.p4.hook] || 0) + 1;
+          }
+          if (cnt >= 6 && sm.p6) {
+            activeSets.push({ setId: sid, tier: 6, mech: sm.p6 });
+            hooks[sm.p6.hook] = (hooks[sm.p6.hook] || 0) + 1;
+          }
+          if (cnt === 3) nearSets.push({ setId: sid, count: 3, target: 4, label: sid + '(3/4差1件触发4件机制)' });
+          if (cnt === 5) nearSets.push({ setId: sid, count: 5, target: 6, label: sid + '(5/6差1件触发6件基石)' });
+        }
+      }
+    }
+
+    const evoInfo = bridge && bridge.getHeroEvoBranches ? bridge.getHeroEvoBranches(hero) : null;
+    const activeEvo = (evoInfo && evoInfo.activeBranch) ? evoInfo[evoInfo.activeBranch] : null;
+    if (activeEvo) {
+      hooks[activeEvo.hook] = (hooks[activeEvo.hook] || 0) + 1;
+    }
+
+    return {
+      heroId,
+      name: (hero && (hero.zh_name || hero.name)) || heroId,
+      gearMechs,
+      activeRelics,
+      activeSets,
+      nearSets,
+      activeEvo,
+      evoMissing: !!(evoInfo && !activeEvo),
+      hooks,
+      totalActiveMechs: gearMechs.length + activeRelics.length + activeSets.length + (activeEvo ? 1 : 0),
+    };
+  }
+
+  function analyzeSquadSynergy(squad) {
+    const list = Array.isArray(squad) ? squad.filter(Boolean) : [];
+    const heroes = list.map(analyzeHeroBuild);
+    const totalHooks = Object.create(null);
+    const alerts = [];
+    let totalActiveMechs = 0;
+
+    for (let i = 0; i < heroes.length; i++) {
+      const h = heroes[i];
+      totalActiveMechs += h.totalActiveMechs;
+      for (const hk of Object.keys(h.hooks)) {
+        totalHooks[hk] = (totalHooks[hk] || 0) + h.hooks[hk];
+      }
+      if (h.evoMissing) {
+        alerts.push({ kind: 'evo_missing', heroId: h.heroId, text: h.name + ' 尚未装配圣殿进化分支（点击圣殿可免费二选一）' });
+      }
+      for (let j = 0; j < h.nearSets.length; j++) {
+        alerts.push({ kind: 'near_set', heroId: h.heroId, text: h.name + '：' + h.nearSets[j].label });
+      }
+    }
+
+    const synergies = [];
+    if ((totalHooks.on_reaction || 0) >= 2) {
+      synergies.push({ id: 'syn_reaction_chain', name: '元素反应连锁', count: totalHooks.on_reaction, desc: '队内拥有多条元素反应触发机制，建议优先双元素交替出手。' });
+    }
+    if ((totalHooks.on_hurt || 0) >= 1 && (totalHooks.on_turn_start || 0) >= 1) {
+      synergies.push({ id: 'syn_counter_bulwark', name: '受击反制壁垒', count: totalHooks.on_hurt + totalHooks.on_turn_start, desc: '前排受击反制与回合起手护盾/增益形成续航闭环。' });
+    }
+    if ((totalHooks.on_kill || 0) >= 2) {
+      synergies.push({ id: 'syn_reaper_tempo', name: '残血收割连动', count: totalHooks.on_kill, desc: '多条击杀触发机制可滚动滚雪球节奏，优先集火残血目标。' });
+    }
+    if ((totalHooks.on_attack_pre || 0) >= 2 || (totalHooks.on_hit || 0) >= 3) {
+      synergies.push({ id: 'syn_alpha_strike', name: '先手高频压制', count: (totalHooks.on_attack_pre || 0) + (totalHooks.on_hit || 0), desc: '出手前与命中机制密集，首回合即可打出爆发压制。' });
+    }
+
+    return { heroes, totalActiveMechs, totalHooks, synergies, alerts };
+  }
+
+  function renderSquadSynergyRadarHtml(squad) {
+    const res = analyzeSquadSynergy(squad);
+    const synHtml = res.synergies.length
+      ? res.synergies.map((s) =>
+          '<span class="dd-syn-pill" data-syn-id="' + escHtml(s.id) + '" title="' + escHtml(s.desc) + '">' +
+            '✦ ' + escHtml(s.name) + ' ×' + escHtml(s.count) +
+          '</span>'
+        ).join('')
+      : '<span class="dd-syn-empty">装配独有装备、套装或进化分支以激活小队协同</span>';
+
+    const alertHtml = res.alerts.length
+      ? '<div class="dd-syn-alerts">' +
+          res.alerts.slice(0, 4).map((a) => '<div class="dd-syn-alert-row" data-alert-kind="' + escHtml(a.kind) + '">⚠ ' + escHtml(a.text) + '</div>').join('') +
+        '</div>'
+      : '';
+
+    return (
+      '<div class="dd-build-synergy-radar" data-active-mechs="' + escHtml(res.totalActiveMechs) + '">' +
+        '<div class="dd-syn-head"><strong>小队构筑协同雷达</strong> · 已激活机制 <b>' + escHtml(res.totalActiveMechs) + '</b> 项</div>' +
+        '<div class="dd-syn-pills">' + synHtml + '</div>' +
+        alertHtml +
+      '</div>'
+    );
+  }
+
+  const api = {
+    analyzeHeroBuild,
+    analyzeSquadSynergy,
+    renderSquadSynergyRadarHtml,
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (global) global.DDBuildSynergyRadar = api;
+})(typeof window !== 'undefined' ? window : globalThis);

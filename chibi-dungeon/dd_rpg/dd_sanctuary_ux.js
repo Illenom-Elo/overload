@@ -1343,7 +1343,10 @@
     var _gNow = global.G || {};
     var _pUids = Array.isArray(_gNow.partyUids) ? _gNow.partyUids : (Array.isArray(_gNow.party) ? _gNow.party : []);
     var _pHeroes = _pUids.map(function (uid) { return (_gNow.roster || []).find(function (h) { return h && h.uid === uid; }); }).filter(Boolean);
-    var _synHtml = _pHeroes.length ? renderSquadSynergyHtml(computeSquadSynergySummary(_pHeroes)) : '';
+    var _synHtml = (_pHeroes.length ? renderSquadSynergyHtml(computeSquadSynergySummary(_pHeroes)) : '') +
+      (_pHeroes.length && global.DDBuildSynergyRadar && typeof global.DDBuildSynergyRadar.renderSquadSynergyRadarHtml === 'function'
+        ? global.DDBuildSynergyRadar.renderSquadSynergyRadarHtml(_pHeroes)
+        : '');
     var _metaHtml = renderMetaCollectionHtml(computeMetaCollectionProgress(_gNow));
     var _selReg = (global.G && (global.G.selectedRegion || (global.G.exp && global.G.exp.regionId))) || '';
     var _mAdvice = _selReg ? computeRegionMatchupAdvice(_pHeroes, _selReg) : null;

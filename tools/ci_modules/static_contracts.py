@@ -3640,24 +3640,36 @@ try {
     out.failures.push(`r21_detonate_dot_kind_filter_failed(bleedGone=${_bleedGone},burnKept=${_burnKept})`);
   }
 
-  // 227. R21-3: All 375 Stage-1 x Stage-2 evolution combos free of [undefined]/NaN with 5 unique S2 tags
+  // 227. R21-3 -> M4_R85 Upgraded Gate: Full 15x5x5 = 375 Zero-Homogenization Combos (75 exclusive Stage-1 x 75 hero-exclusive Stage-2, ZERO stat-pad tokens)
+  for (const _sf of ['dd_evo_stage2_b1.js', 'dd_evo_stage2_b2.js', 'dd_evo_stage2_b3.js']) {
+    vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg', _sf), 'utf8'), _c225);
+  }
   let _evo375 = 0, _evoBad = 0;
+  const _s2Branches = _c225.DDSkillEvolution.STAGE2_QUALITATIVE_BRANCHES || [];
   const _s2Tags = new Set();
+  const _comboIds = new Set();
   for (const _h of _c225.DD_HEROES) {
-    for (const _s1 of _c225.DDSkillEvolution.getHeroStage1List(_h.id)) {
-      const _t1 = _c225.DDSkillEvolution.transformHeroSkills(_h.skills, _s1);
-      for (const _s2 of _c225.DDSkillEvolution.STAGE2_CATALYSTS) {
+    const _s1List = _c225.DDSkillEvolution.getHeroStage1List(_h.id) || [];
+    for (let _s1i = 0; _s1i < _s1List.length; _s1i++) {
+      for (let _s2i = 0; _s2i < _s2Branches.length; _s2i++) {
         _evo375++;
-        const _t2 = _c225.DDSkillEvolution.transformHeroSkills(_t1, _s2);
-        _s2Tags.add(_t2[0]._evoApplied);
-        if (_t2.some(sk => !sk.desc || sk.desc.includes('undefined') || sk.desc.includes('NaN') || sk.evoStage !== 2)) _evoBad++;
+        const _sp2 = _c225.DDSkillEvolution.getStyleSpec(_h.id, _s1i, _s2i);
+        const _t2 = _c225.DDSkillEvolution.transformHeroSkills(_h.skills, _sp2);
+        if (_sp2 && _sp2.evoBranchKey) _s2Tags.add(_sp2.evoBranchKey);
+        if (_sp2 && _sp2.id) _comboIds.add(_sp2.id);
+        if (!_sp2 || _t2.some(sk => !sk.desc || sk.desc.includes('undefined') || sk.desc.includes('NaN') || sk.evoStage !== 2)) _evoBad++;
       }
     }
   }
-  if (_evo375 === 375 && _evoBad === 0 && _s2Tags.size === 5) {
-    out.ok.push(`r21_stage2_evo_desc_375_ok(combos=${_evo375},uniqS2=${_s2Tags.size})`);
+  const _evoFiles = ['dd_skill_evolution.js', 'dd_evo_stage2_b1.js', 'dd_evo_stage2_b2.js', 'dd_evo_stage2_b3.js'];
+  const _hasBloat = _evoFiles.some(_ef => {
+    const _clean = fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg', _ef), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*/g, '');
+    return /\b(dmgMul|critAdd|cdRed|STAGE2_CATALYSTS)\b/.test(_clean);
+  });
+  if (_evo375 === 375 && _comboIds.size === 375 && _evoBad === 0 && _s2Tags.size === 75 && !_hasBloat) {
+    out.ok.push(`r21_stage2_structural_evo_375_ok(combos=${_comboIds.size},uniqS2=${_s2Tags.size},zeroBloat=true)`);
   } else {
-    out.failures.push(`r21_stage2_evo_desc_375_failed(combos=${_evo375},bad=${_evoBad},uniqS2=${_s2Tags.size})`);
+    out.failures.push(`r21_stage2_structural_evo_375_failed(combos=${_evo375}/${_comboIds.size},bad=${_evoBad},uniqS2=${_s2Tags.size},bloat=${_hasBloat})`);
   }
 
   // 228. R21-4: SaveGuard shards NaN->0, inventory garbage/proto pruning, NaN hp repair & gear-boosted HP preservation

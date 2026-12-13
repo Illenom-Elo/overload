@@ -864,6 +864,9 @@
           : (isBuffAct ? RIG_ASSETS.pose_hero_rally_buff
           : ((isCast && rig.keyPoses.cast) || rig.keyPoses.attack || null)));
         if (poseUrl) spawnKeyPoseOverlay(attackerEl, poseUrl);
+        if (_hidAct && global.DDHeroMotionVfxOverhaul && typeof global.DDHeroMotionVfxOverhaul.triggerHeroAttackMotion === 'function') {
+          global.DDHeroMotionVfxOverhaul.triggerHeroAttackMotion(attackerEl, _hidAct);
+        }
       } else if (!isHero) {
         var mobPose = isTelegraphAct ? RIG_ASSETS.pose_mob_telegraph_charge : (rig && rig.poseAsset);
         if (mobPose) spawnKeyPoseOverlay(attackerEl, mobPose);

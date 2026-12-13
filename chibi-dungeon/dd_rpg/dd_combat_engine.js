@@ -710,7 +710,14 @@
       if (_sm && typeof _sm.dmgMul === 'number' && _sm.dmgMul > 0) res.dmgMul *= _sm.dmgMul;
     }
     if (typeof DDHeroEvoMatrix !== 'undefined' && typeof DDHeroEvoMatrix.dispatchHeroEvolution === 'function') {
-      DDHeroEvoMatrix.dispatchHeroEvolution(state, hook, ctx);
+      const _evoFired = DDHeroEvoMatrix.dispatchHeroEvolution(state, hook, ctx);
+      if (_evoFired && typeof DDMechFeedbackBridge !== 'undefined' && typeof DDMechFeedbackBridge.emitMechTrigger === 'function') {
+        const _ebKey = unit.evoBranch || 'branchA';
+        DDMechFeedbackBridge.emitMechTrigger(state, { category: 'evo_branch', mechId: 'evo_' + (unit.id || 'hero') + '_' + _ebKey, name: (_evoFired.name || (unit.zh_name || unit.id) + '·分支进化'), hook, actorUid: unit.uid });
+      }
+    }
+    if (typeof DDMechFeedbackBridge !== 'undefined' && typeof DDMechFeedbackBridge.emitMechTrigger === 'function' && res.dmgMul !== 1) {
+      DDMechFeedbackBridge.emitMechTrigger(state, { category: 'gear', mechId: 'mech_' + (unit.id || 'hero') + '_' + hook, name: (unit.zh_name || unit.id || '英雄') + '·独有机制', hook, actorUid: unit.uid });
     }
     if (!unit.eqBonus || !Array.isArray(unit.eqBonus.setProcs) || !unit.eqBonus.setProcs.length) {
       return res;
@@ -1791,6 +1798,7 @@
     if (state.status !== 'ongoing') return;
     state.round += 1;
     if (global && global.DDRetention && typeof global.DDRetention.onRoundDecay === 'function') global.DDRetention.onRoundDecay(state);
+    if (typeof DDBattlefieldPrimitives !== 'undefined' && typeof DDBattlefieldPrimitives.tickBattlefieldPrimitivesRoundEnd === 'function') { DDBattlefieldPrimitives.tickBattlefieldPrimitivesRoundEnd(state); }
     for (let i = 0; i < state.enemies.length; i++) {
       const em = state.enemies[i];
       if (!em.dead && !em.isCorpse && hasEnemyAffix(em, 'plated')) em.platedStacks = 2;
@@ -2174,6 +2182,14 @@
         dmg = Math.max(1, Math.round(dmg * 0.80));
         logEvent(state, `🌫️ [雾影偏折] ${target.zh_name} 消耗1层雾影偏折，免疫暴击并减免20%伤害！`);
       }
+      if (typeof DDBattlefieldPrimitives !== 'undefined' && sourceLabel !== '地形触发') {
+        if (killer && !killer.dead && typeof DDBattlefieldPrimitives.triggerTileZoneOnStrike === 'function') {
+          DDBattlefieldPrimitives.triggerTileZoneOnStrike(state, target, killer);
+        }
+        if (dmg > 0 && typeof DDBattlefieldPrimitives.resolveLinkOnDamage === 'function') {
+          DDBattlefieldPrimitives.resolveLinkOnDamage(state, target, dmg);
+        }
+      }
       if (target.thorns > 0 && killer && !killer.dead && killer.uid !== target.uid && sourceLabel !== '荆棘反伤') {
         const isBulwark = target.side === 'hero' && target.evoDoctrineId === 'thorns_bulwark';
         const refl = Math.max(1, Math.round(dmg * (isBulwark ? 0.3375 : 0.25)));
@@ -2334,6 +2350,7 @@
           target.mods.push({ stat: 'prot', val: 12, dur: 1, label: '蓄力神甲', unpurgeable: true });
           if (state.stats) state.stats.bossTelegraphsTriggered = (state.stats.bossTelegraphsTriggered || 0) + 1;
           logEvent(state, `⚠️ [BOSS 阶段预警·一] ${target.zh_name} 蓄力【${t1.zh}】！（${t1.counterHint}）`);
+          if (typeof DDMechFeedbackBridge !== 'undefined' && typeof DDMechFeedbackBridge.emitMechTrigger === 'function') DDMechFeedbackBridge.emitMechTrigger(state, { category: 'boss_telegraph', mechId: t1.id || (target.id + '_t1'), name: t1.zh || 'Boss蓄力', hook: 'on_turn_start', actorUid: target.uid });
         }
       }
       if (target.tier === 'boss' && target.phase === 1 && target.hp > 0 && target.hp / target.maxHp <= 0.48) {
@@ -2354,6 +2371,7 @@
           }
           if (state.stats) state.stats.bossTelegraphsTriggered = (state.stats.bossTelegraphsTriggered || 0) + 1;
           logEvent(state, `⚠️ [BOSS 阶段预警·二] ${target.zh_name} 狂暴蓄能【${t2.zh}】！（${t2.counterHint}）`);
+          if (typeof DDMechFeedbackBridge !== 'undefined' && typeof DDMechFeedbackBridge.emitMechTrigger === 'function') DDMechFeedbackBridge.emitMechTrigger(state, { category: 'boss_telegraph', mechId: t2.id || (target.id + '_t2'), name: t2.zh || 'Boss二阶段蓄力', hook: 'on_turn_start', actorUid: target.uid });
         }
         logEvent(state, `🔥 [BOSS 二阶段] ${target.zh_name} 狂暴觉醒！`);
         try {
@@ -2363,6 +2381,12 @@
         } catch (_eBp2Ev) {}
         if (typeof DDBossAiMechs !== 'undefined' && typeof DDBossAiMechs.dispatchEnemyAiMech === 'function') {
           DDBossAiMechs.dispatchEnemyAiMech(state, target, 'on_boss_phase2');
+        }
+        if (typeof DDBossUniqueMechsP1 !== 'undefined' && typeof DDBossUniqueMechsP1.executeBossUniqueMechP1 === 'function') {
+          DDBossUniqueMechsP1.executeBossUniqueMechP1(state, target);
+        }
+        if (typeof DDBossUniqueMechsP2 !== 'undefined' && typeof DDBossUniqueMechsP2.executeBossUniqueMechP2 === 'function') {
+          DDBossUniqueMechsP2.executeBossUniqueMechP2(state, target);
         }
         if (target.faction === 'cthulhu') target.mods.push({ stat: 'dodge', val: 15, dur: 99, label: '二阶段' });
         if (target.faction === 'greek') {
@@ -3218,12 +3242,47 @@
             }
           }
         }
+        if (typeof DDB1ReworkWhaleDragon !== 'undefined' && actor.side === 'hero' && !actor.isDegraded) {
+          if (actor.id === 'ds_whale' && typeof DDB1ReworkWhaleDragon.resolveWhaleSkillRework === 'function') {
+            DDB1ReworkWhaleDragon.resolveWhaleSkillRework(state, actor, skill, [target]);
+          } else if (actor.id === 'gpt_dragon' && typeof DDB1ReworkWhaleDragon.resolveDragonSkillRework === 'function') {
+            DDB1ReworkWhaleDragon.resolveDragonSkillRework(state, actor, skill, [target]);
+          }
+        }
+        if (typeof DDB1ReworkFlameVamp !== 'undefined' && actor.side === 'hero' && !actor.isDegraded) {
+          if (actor.id === 'claude_flame' && typeof DDB1ReworkFlameVamp.resolveFlameSkillRework === 'function') {
+            DDB1ReworkFlameVamp.resolveFlameSkillRework(state, actor, skill, [target]);
+          } else if (actor.id === 'grok_vamp' && typeof DDB1ReworkFlameVamp.resolveVampSkillRework === 'function') {
+            DDB1ReworkFlameVamp.resolveVampSkillRework(state, actor, skill, [target]);
+          }
+        }
+        if (typeof DDB2PrimitivesCatWenxin !== 'undefined' && actor.side === 'hero' && !actor.isDegraded) {
+          if (actor.id === 'gemini_cat' && typeof DDB2PrimitivesCatWenxin.resolveCatPrimitiveSkill === 'function') {
+            DDB2PrimitivesCatWenxin.resolveCatPrimitiveSkill(state, actor, skill, [target]);
+          } else if (actor.id === 'wenxin_antique' && typeof DDB2PrimitivesCatWenxin.resolveWenxinPrimitiveSkill === 'function') {
+            DDB2PrimitivesCatWenxin.resolveWenxinPrimitiveSkill(state, actor, skill, [target]);
+          }
+        }
+        if (typeof DDB3TileTrapsTrio !== 'undefined' && actor.side === 'hero' && !actor.isDegraded && typeof DDB3TileTrapsTrio.resolveTrioSkill === 'function') {
+          DDB3TileTrapsTrio.resolveTrioSkill(state, actor, skill, [target]);
+        }
+        if (typeof DDB4PrimitivesFinal6 !== 'undefined' && actor.side === 'hero' && !actor.isDegraded && typeof DDB4PrimitivesFinal6.resolveFinal6Skill === 'function') {
+          DDB4PrimitivesFinal6.resolveFinal6Skill(state, actor, skill, [target]);
+        }
+        if (typeof DDR86PrimitivesSfxSweep !== 'undefined' && actor.side === 'hero' && !actor.isDegraded && typeof DDR86PrimitivesSfxSweep.executeSweptSkillPrimitive === 'function') {
+          DDR86PrimitivesSfxSweep.executeSweptSkillPrimitive(state, actor, target, skill);
+        }
         logEvent(state, `✨ ${actor.zh_name} 对 ${target.zh_name} 施放「${skill.name}」！`);
         hits.push({ targetUid: target.uid, hit: true, support: true });
         continue;
       }
 
       // Offensive resolution
+      if (typeof DDBattlefieldPrimitives !== 'undefined' && typeof DDBattlefieldPrimitives.isMeleeBlockedByStance === 'function' && DDBattlefieldPrimitives.isMeleeBlockedByStance(target, skill)) {
+        logEvent(state, `🪽 [姿态规避] ${target.zh_name} 处于【${(target.stance && target.stance.label) || '滞空'}】姿态，免疫了 ${actor.zh_name} 的近战「${skill.name}」！`);
+        hits.push({ targetUid: target.uid, hit: false, blockedByStance: true });
+        continue;
+      }
       const acc = (skill.acc || 85) + getStat(actor, 'acc', state) - (actor.blind > 0 ? 25 : 0);
       let rawDodge = target.isCorpse ? 0 : getStat(target, 'dodge', state);
       if (actor.side === 'hero' && (hasEquipImplicit(actor, 'imp_true_crown') || (hasEquipImplicit(actor, 'imp_mh_weapon') && target.maxHp > 0 && (target.hp / target.maxHp) <= 0.4))) rawDodge = Math.max(0, rawDodge - 15);
@@ -3262,7 +3321,52 @@
       }
       if (actor.side === 'hero' && hasEquipImplicit(actor, 'imp_cm_acc') && (state.round || 1) <= 1) critBonus += 10;
       if (actor.side === 'hero' && hasEquipImplicit(actor, 'imp_me_acc') && (state.torch != null ? state.torch : 100) <= 40) critBonus += 8;
-      if (actor.side === 'hero' && actor.id === 'wenxin_antique' && !actor.isDegraded && skill.id === 'wnx_4' && (actor.hp / Math.max(1, actor.maxHp)) < 0.35) critBonus += 28;
+      if (typeof DDB1ReworkWhaleDragon !== 'undefined' && actor.side === 'hero' && !actor.isDegraded) {
+          if (actor.id === 'ds_whale' && typeof DDB1ReworkWhaleDragon.resolveWhaleSkillRework === 'function') {
+            DDB1ReworkWhaleDragon.resolveWhaleSkillRework(state, actor, skill, [target]);
+          } else if (actor.id === 'gpt_dragon' && typeof DDB1ReworkWhaleDragon.resolveDragonSkillRework === 'function') {
+            DDB1ReworkWhaleDragon.resolveDragonSkillRework(state, actor, skill, [target]);
+          }
+        }
+        if (typeof DDB1ReworkFlameVamp !== 'undefined' && actor.side === 'hero' && !actor.isDegraded) {
+          if (actor.id === 'claude_flame' && typeof DDB1ReworkFlameVamp.resolveFlameSkillRework === 'function') {
+            DDB1ReworkFlameVamp.resolveFlameSkillRework(state, actor, skill, [target]);
+          } else if (actor.id === 'grok_vamp' && typeof DDB1ReworkFlameVamp.resolveVampSkillRework === 'function') {
+            DDB1ReworkFlameVamp.resolveVampSkillRework(state, actor, skill, [target]);
+          }
+        }
+        if (typeof DDB2PrimitivesCatWenxin !== 'undefined' && actor.side === 'hero' && !actor.isDegraded) {
+          if (actor.id === 'gemini_cat' && typeof DDB2PrimitivesCatWenxin.resolveCatPrimitiveSkill === 'function') {
+            DDB2PrimitivesCatWenxin.resolveCatPrimitiveSkill(state, actor, skill, [target]);
+          } else if (actor.id === 'wenxin_antique' && typeof DDB2PrimitivesCatWenxin.resolveWenxinPrimitiveSkill === 'function') {
+            DDB2PrimitivesCatWenxin.resolveWenxinPrimitiveSkill(state, actor, skill, [target]);
+          }
+        }
+        if (typeof DDB3TileTrapsTrio !== 'undefined' && actor.side === 'hero' && !actor.isDegraded && typeof DDB3TileTrapsTrio.resolveTrioSkill === 'function') {
+          DDB3TileTrapsTrio.resolveTrioSkill(state, actor, skill, [target]);
+        }
+        if (typeof DDB4PrimitivesFinal6 !== 'undefined' && actor.side === 'hero' && !actor.isDegraded && typeof DDB4PrimitivesFinal6.resolveFinal6Skill === 'function') {
+          DDB4PrimitivesFinal6.resolveFinal6Skill(state, actor, skill, [target]);
+        }
+        if (typeof DDR86PrimitivesSfxSweep !== 'undefined' && actor.side === 'hero' && !actor.isDegraded && typeof DDR86PrimitivesSfxSweep.executeSweptSkillPrimitive === 'function') {
+          DDR86PrimitivesSfxSweep.executeSweptSkillPrimitive(state, actor, target, skill);
+        }
+        if (typeof DDBattlefieldPrimitives !== 'undefined' && actor.side === 'hero' && !actor.isDegraded) {
+          if (actor.id === 'longcat_hunter' && skill.id === 'lct_2' && typeof DDBattlefieldPrimitives.deployTileZone === 'function') {
+            DDBattlefieldPrimitives.deployTileZone(state, 'enemy', target.rank || 1, { kind: 'bear_trap', dur: 3 });
+          } else if (actor.id === 'ds_whale' && skill.id === 'ds_2' && typeof DDBattlefieldPrimitives.deployTileZone === 'function') {
+            DDBattlefieldPrimitives.deployTileZone(state, 'hero', actor.rank || 1, { kind: 'tide_wall', dur: 2 });
+          } else if (actor.id === 'gpt_dragon' && skill.id === 'gpt_2' && typeof DDBattlefieldPrimitives.setUnitStance === 'function') {
+            DDBattlefieldPrimitives.setUnitStance(state, actor, actor.stance && actor.stance.key === 'airborne' ? null : 'airborne');
+          } else if (actor.id === 'grok_vamp' && skill.id === 'grk_2' && !target.dead && !target.isCorpse && typeof DDBattlefieldPrimitives.createUnitLink === 'function') {
+            DDBattlefieldPrimitives.createUnitLink(state, actor, target, { kind: 'blood_siphon_transfer', ratio: 0.45, dur: 2 });
+          } else if (actor.id === 'llama_alpaca' && skill.id === 'lla_2' && !target.dead && !target.isCorpse && typeof DDBattlefieldPrimitives.createUnitLink === 'function') {
+            DDBattlefieldPrimitives.createUnitLink(state, actor, target, { kind: 'debuff_transfer_chain', dur: 2 });
+          } else if (actor.id === 'claude_flame' && skill.id === 'cla_3' && !target.dead && !target.isCorpse && typeof DDBattlefieldPrimitives.plantDelayedBomb === 'function') {
+            DDBattlefieldPrimitives.plantDelayedBomb(state, target, { label: '余烬时炸', icon: '💣', turnsLeft: 2, dmg: 12, elem: 'burn', detonateOnPush: true });
+          }
+        }
+        if (actor.side === 'hero' && actor.id === 'wenxin_antique' && !actor.isDegraded && skill.id === 'wnx_4' && (actor.hp / Math.max(1, actor.maxHp)) < 0.35) critBonus += 28;
       if (actor.side === 'hero' && actor.id === 'minimax_conch' && !actor.isDegraded && skill.id === 'mmx_4' && actor.conchBeat === 'forte' && ((target.marked || 0) > 0 || (target.elements && target.elements.shock > 0))) critBonus += 15;
       if (_kimiChainUsed) critBonus += 15;
       if (actor.side === 'hero' && actor.id === 'kimi_moon' && !actor.isDegraded && skill.id === 'kim_3' && (target.marked || 0) > 0) critBonus += 15;
@@ -3753,12 +3857,17 @@
             if (state.rng() * 100 < (ef.chance || 100) + pierce - getResist(target, 'debuff')) {
               const _od = actor.side === 'hero' ? Math.max(0, Math.floor(getStat(actor, 'effectDurBonus', state))) : 0;
               pushUniqueMod(target, { stat: ef.stat, val: ef.val, dur: (ef.dur || 2) + _od, label: skill.name, sourceKey: `${skill.id || skill.name}:debuff:${ef.stat}` });
+              if (typeof DDBattlefieldPrimitives !== 'undefined' && typeof DDBattlefieldPrimitives.resolveLinkOnDebuff === 'function') DDBattlefieldPrimitives.resolveLinkOnDebuff(state, target, { type: 'curse', dmg: 2, dur: 2 });
             }
           } else if (ef.type === 'push' || ef.type === 'pull') {
             if (state.rng() * 100 < (ef.chance || 100) + pierce - getResist(target, 'move')) {
               const _oldRank = target.rank;
               const _moved = moveUnitInSide(target.side === 'hero' ? state.heroes : state.enemies, target, ef.type === 'push' ? (ef.amount || 1) : -(ef.amount || 1));
               if (_moved) {
+                if (typeof DDBattlefieldPrimitives !== 'undefined') {
+                  if (typeof DDBattlefieldPrimitives.triggerTileZoneOnMove === 'function') DDBattlefieldPrimitives.triggerTileZoneOnMove(state, target, target.rank);
+                  if (typeof DDBattlefieldPrimitives.detonateBombsOnPush === 'function') DDBattlefieldPrimitives.detonateBombsOnPush(state, target);
+                }
                 if (target.side === 'hero' && hasEquipImplicit(target, 'imp_stance_greaves')) {
                   pushUniqueMod(target, { stat: 'prot', val: 15, dur: 2, label: '踏阵护胫', sourceKey: 'imp_stance:prot' });
                   applyStress(state, target, -4, '踏阵护胫');
@@ -3795,6 +3904,10 @@
                 }
                 const _oldR = _prevRanks.get(_su.uid);
                 if (_oldR != null && _su.rank !== _oldR) {
+                  if (typeof DDBattlefieldPrimitives !== 'undefined') {
+                    if (typeof DDBattlefieldPrimitives.triggerTileZoneOnMove === 'function') DDBattlefieldPrimitives.triggerTileZoneOnMove(state, _su, _su.rank);
+                    if (typeof DDBattlefieldPrimitives.detonateBombsOnPush === 'function') DDBattlefieldPrimitives.detonateBombsOnPush(state, _su);
+                  }
                   _movedCnt++;
                   if (_su.side === 'enemy') {
                     _su.displacedTurns = 2;
@@ -4697,12 +4810,29 @@
         }
       }
     }
+    if (actor && actor.side === 'enemy' && skill && skill.mobPrimitiveSpec && typeof DDMobPrimitivesDeclone !== 'undefined' && typeof DDMobPrimitivesDeclone.executeMobPrimitiveSkill === 'function') {
+      const _mobPrimTgt = (Array.isArray(hits) && hits[0] && hits[0].target) || null;
+      DDMobPrimitivesDeclone.executeMobPrimitiveSkill(state, actor, _mobPrimTgt, skill);
+    }
     return { ok: true, hits };
   }
 
+  const _bossUniqueMechRoundMap = new WeakMap();
   function chooseEnemyAction(state, enemy) {
     if (typeof DDBossAiMechs !== 'undefined' && typeof DDBossAiMechs.dispatchEnemyAiMech === 'function') {
       DDBossAiMechs.dispatchEnemyAiMech(state, enemy, 'on_enemy_turn_start');
+    }
+    if (enemy && (enemy.isBoss || enemy.tier === 'boss')) {
+      const _uRound = Number(state && state.round) || 1;
+      if ((_uRound % 2 === 1) && _bossUniqueMechRoundMap.get(enemy) !== _uRound) {
+        _bossUniqueMechRoundMap.set(enemy, _uRound);
+        if (typeof DDBossUniqueMechsP1 !== 'undefined' && typeof DDBossUniqueMechsP1.executeBossUniqueMechP1 === 'function') {
+          DDBossUniqueMechsP1.executeBossUniqueMechP1(state, enemy);
+        }
+        if (typeof DDBossUniqueMechsP2 !== 'undefined' && typeof DDBossUniqueMechsP2.executeBossUniqueMechP2 === 'function') {
+          DDBossUniqueMechsP2.executeBossUniqueMechP2(state, enemy);
+        }
+      }
     }
     const usable = [];
     for (let i = 0; i < enemy.skills.length; i++) {
@@ -5740,6 +5870,14 @@
   function getHeroSignatureBadge(unit, state, isEn) {
     if (!unit || unit.side !== 'hero' || unit.dead) return null;
     const id = unit.id;
+    if ((id === 'ds_whale' || id === 'gpt_dragon') && typeof DDB1ReworkWhaleDragon !== 'undefined' && typeof DDB1ReworkWhaleDragon.getReworkedHudBadge === 'function') {
+      const _rwb = DDB1ReworkWhaleDragon.getReworkedHudBadge(state, unit);
+      if (_rwb) {
+        const _ic = id === 'ds_whale' ? '🌊' : (unit.stance === 'airborne' ? '🦅' : '☄️');
+        const _short = String(_rwb.label || '').replace(/^[^\s]+\s+/, '');
+        return { heroId: id, key: _rwb.key, value: _short, ready: _rwb.tone === 'ready' || _rwb.tone === 'alert', tone: _rwb.tone, icon: _ic, label: _short, desc: _rwb.label };
+      }
+    }
     if (id === 'ds_whale') {
       const pool = Math.max(0, Math.round(unit.tidePool || 0));
       const sh = Math.max(0, Math.round(unit.tempShield || 0));
@@ -5759,6 +5897,14 @@
         desc: isEn ? `Heat ${heat}/3 (+${heat * 8}% DMG / -${heat * 5}% PROT)` : `过热 ${heat}/3（伤+${heat * 8}% / 甲-${heat * 5}%）`
       };
     }
+    if ((id === 'claude_flame' || id === 'grok_vamp') && typeof DDB1ReworkFlameVamp !== 'undefined' && typeof DDB1ReworkFlameVamp.getReworkedHudBadge === 'function') {
+      const _rwfv = DDB1ReworkFlameVamp.getReworkedHudBadge(state, unit);
+      if (_rwfv) {
+        const _ic = id === 'claude_flame' ? ((state && (state.torch || 0) >= 60) ? '☀️' : '🕯️') : '🩸';
+        const _short = String(_rwfv.label || '').replace(/^[^\s]+\s+/, '');
+        return { heroId: id, key: _rwfv.key, value: _short, ready: _rwfv.tone === 'ready' || _rwfv.tone === 'alert', tone: _rwfv.tone, icon: _ic, label: _short, desc: _rwfv.label };
+      }
+    }
     if (id === 'claude_flame') {
       const vow = clamp(Math.floor(unit.sunlitVow || 0), 0, 3);
       const hi = state ? (state.torch || 0) >= 75 : false;
@@ -5768,6 +5914,14 @@
         label: isEn ? (hi ? `Flame ${vow}/3` : 'Dim') : (hi ? `圣焰 ${vow}/3` : '低光'),
         desc: isEn ? `Sunlit Flame ${vow}/3` : `圣焰 ${vow}/3（${hi ? '高光激活' : '低光可燃血照亮'}）`
       };
+    }
+    if ((id === 'gemini_cat' || id === 'wenxin_antique') && typeof DDB2PrimitivesCatWenxin !== 'undefined' && typeof DDB2PrimitivesCatWenxin.getStanceHudBadge === 'function') {
+      const _rwcw = DDB2PrimitivesCatWenxin.getStanceHudBadge(state, unit);
+      if (_rwcw) {
+        const _ic = id === 'gemini_cat' ? (unit.stance === 'night_lunar' ? '🌙' : '☀️') : (unit.stance === 'shattered_porcelain' ? '💥' : '🏺');
+        const _short = String(_rwcw.label || '').replace(/^[^\s]+\s+/, '');
+        return { heroId: id, key: _rwcw.key, value: _short, ready: _rwcw.tone === 'ready' || _rwcw.tone === 'alert', tone: _rwcw.tone, icon: _ic, label: _short, desc: _rwcw.label };
+      }
     }
     if (id === 'gemini_cat') {
       const ph = unit.twinPhase === 'night' ? 'night' : 'day';

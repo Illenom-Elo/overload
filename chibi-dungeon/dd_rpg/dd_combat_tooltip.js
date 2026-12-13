@@ -864,9 +864,22 @@
         ? ('👑 BOSS P1 (' + hpPct + '% HP · P2 @ ' + p2Threshold + '%)')
         : ('👑 Boss一阶段（' + hpPct + '%血 · ' + p2Threshold + '%触发二阶段）');
     }
+    var uMech = null;
+    if (enemy && enemy.id) {
+      if (global.DDBossUniqueMechsP1 && typeof global.DDBossUniqueMechsP1.getBossUniqueMechP1 === 'function') {
+        uMech = global.DDBossUniqueMechsP1.getBossUniqueMechP1(enemy.id);
+      }
+      if (!uMech && global.DDBossUniqueMechsP2 && typeof global.DDBossUniqueMechsP2.getBossUniqueMechP2 === 'function') {
+        uMech = global.DDBossUniqueMechsP2.getBossUniqueMechP2(enemy.id);
+      }
+    }
     var fullText = wk && wk.summaryText ? (phaseTag + ' · ' + wk.summaryText) : phaseTag;
+    if (uMech && uMech.nameZh) {
+      fullText += ' · ' + (uMech.icon || '👑') + ' ' + uMech.nameZh + (uMech.counterplayZh ? ('（应对：' + uMech.counterplayZh + '）') : '');
+    }
     return {
       isBoss: true,
+      uniqueMech: uMech,
       hpPct: hpPct,
       phase2ThresholdPct: p2Threshold,
       phase: inPhase2 ? 2 : 1,
@@ -874,9 +887,11 @@
       weaknesses: wk ? wk.weaknesses : [],
       strengths: wk ? wk.strengths : [],
       text: fullText,
-      telegraphPreviewHtml: (global.DDMechUiBridge && typeof global.DDMechUiBridge.renderBossTelegraphPreviewHtml === 'function')
+      telegraphPreviewHtml: ((global.DDMechUiBridge && typeof global.DDMechUiBridge.renderBossTelegraphPreviewHtml === 'function')
         ? global.DDMechUiBridge.renderBossTelegraphPreviewHtml(enemy, enemy.region || enemy.regionId || '')
-        : ''
+        : '') + ((global.DDM5CombatFeelPolish && typeof global.DDM5CombatFeelPolish.renderBossCounterplayStripHtml === 'function')
+        ? global.DDM5CombatFeelPolish.renderBossCounterplayStripHtml(enemy)
+        : '')
     };
   }
 
