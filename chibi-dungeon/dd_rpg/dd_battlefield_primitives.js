@@ -191,7 +191,7 @@
     unit.stance = stanceKey;
     const meta = STANCE_CATALOG[stanceKey];
     const res = { ok: true, unitUid: unit.uid, prev, stance: stanceKey, label: meta.label, meleeImmune: !!meta.meleeImmune };
-    emitEv('combat:stance_changed', res);
+    if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') global.DDEvents.emit('combat:stance_changed', res);
     return res;
   }
 

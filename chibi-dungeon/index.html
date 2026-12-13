@@ -470,6 +470,9 @@
   <script src="dd_rpg/dd_hero_motion_vfx_overhaul.js?v=m4r92"></script>
   <script src="dd_rpg/dd_m5_combat_feel_polish.js?v=m5r02"></script>
   <script src="dd_rpg/dd_m5_primitive_vfx_spawner.js?v=m5r02"></script>
+  <script src="dd_rpg/dd_m5_r03_real_settlement.js?v=m5r04"></script>
+  <script src="dd_rpg/dd_evo_stage2_runtime.js?v=m5r04"></script>
+  <script src="dd_rpg/dd_m5_r05_boss_stance_settlement.js?v=m5r05"></script><script src="dd_rpg/dd_m5_r08_primitives_hud_audio.js?v=m5r08"></script><script src="dd_rpg/dd_m5_r11_tooltip_highlight_polish.js?v=m5r11"></script><script src="dd_rpg/dd_m5_r12_stage2_event_triggers.js?v=m5r12"></script><script src="dd_rpg/dd_m5_r13_apex_boss_subrules.js?v=m5r13"></script>
   <script src="dd_rpg/dd_combat_engine.js?v=m4r51"></script>
 <script src="dd_rpg/dd_chibi_svg.js?v=r16"></script><script src="dd_rpg/dd_feedback_reporter.js?v=m4r51" defer></script><script src="dd_rpg/dd_onboarding_coach.js?v=m3r47" defer></script><script src="dd_rpg/dd_puppet_juice.js?v=h17" defer></script><script src="dd_rpg/dd_vfx_perf_guard.js?v=m3r49" defer></script><script src="dd_rpg/dd_sanctuary_ux.js?v=m2r44" defer></script><script src="dd_rpg/dd_combat_tooltip.js?v=h20" defer></script><script src="dd_rpg/dd_save_guard.js?v=m3r49"></script><script src="dd_rpg/dd_audio_sfx.js?v=m4r51" defer></script><script src="dd_rpg/dd_retention_mechanics.js?v=m2r44"></script><script src="dd_rpg/dd_dd_rig_engine.js?v=m4r51" defer></script>
 <script>
@@ -6573,6 +6576,9 @@
     window.DDEvents.on('combat:boss_unique_mech', (ev) => {
       try { if (ev && ev.nameZh && typeof window.DDEvents.emit === 'function') window.DDEvents.emit('ui:primitive_callout', { cueKey: 'boss_unique_' + String(ev.mechId || ''), tier: 'high', text: `👑 ${ev.nameZh}：${ev.telegraphZh || ''}${ev.counterplayZh ? ' · 应对：' + ev.counterplayZh : ''}` }); } catch (_eBossToast) {}
     });
+    window.DDEvents.on('ui:impact_tier_triggered', (sp) => { try { if (sp && sp.tier) (window.__ddLiveBusCache = window.__ddLiveBusCache || {}).lastImpactTier = sp.tier; } catch (_e) {} });
+    window.DDEvents.on('combat:tile_zone_triggered', (ev) => { try { if (ev && ev.zoneKind && typeof window.DDEvents.emit === 'function') window.DDEvents.emit('ui:primitive_callout', { cueKey: 'zone_' + ev.zoneKind, tier: 'medium', text: '⚡ 格区触发：' + ev.zoneKind }); } catch (_e) {} });
+    window.DDEvents.on('combat:stage2_awaken', (ev) => { try { if (ev && ev.stage2Id && typeof window.DDEvents.emit === 'function') window.DDEvents.emit('ui:primitive_callout', { cueKey: 'stage2_' + ev.stage2Id, tier: 'high', text: '✨ 二阶觉醒：' + ev.stage2Id }); } catch (_e) {} });
     window.DDEvents.on('ui:primitive_callout', (c) => {
       try {
         if (!c || !c.text || typeof document === 'undefined') return;

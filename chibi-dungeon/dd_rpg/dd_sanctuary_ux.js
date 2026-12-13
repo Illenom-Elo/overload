@@ -831,12 +831,22 @@
     var rows = tiers.map(function (t) {
       var cls = cnt >= 0 ? (cnt >= t.count ? 'active' : 'dim') : '';
       var mark = cnt >= 0 ? (cnt >= t.count ? '✓ ' : '○ ') : '✦ ';
-      return '<div class="dd-set-tier-row ' + cls + '">' + mark + escHtml(t.text) + '</div>';
+      var rowTxt = (global.DDM5TooltipHighlightPolish && typeof global.DDM5TooltipHighlightPolish.highlightKeywordsHtml === 'function')
+        ? global.DDM5TooltipHighlightPolish.highlightKeywordsHtml(t.text)
+        : escHtml(t.text);
+      return '<div class="dd-set-tier-row ' + cls + '">' + mark + rowTxt + '</div>';
     }).join('');
     var badge = cnt >= 0 ? ('<span>' + cnt + '/' + maxTier + '</span>') : (s.regionZh ? ('<span>' + escHtml(s.regionZh) + '</span>') : '');
+    var r11SetHtml = (global.DDM5TooltipHighlightPolish)
+      ? (s.heroId && typeof global.DDM5TooltipHighlightPolish.renderConciseRelicSummaryHtml === 'function'
+          ? global.DDM5TooltipHighlightPolish.renderConciseRelicSummaryHtml(s)
+          : (typeof global.DDM5TooltipHighlightPolish.renderConciseSetSummaryHtml === 'function'
+              ? global.DDM5TooltipHighlightPolish.renderConciseSetSummaryHtml(s)
+              : ''))
+      : '';
     return '<div class="dd-set-preview-card" data-set-id="' + escHtml(s.id) + '">' +
       '<div class="dd-set-preview-head"><span>🛡️ ' + escHtml(s.zh || s.id) + '</span>' + badge + '</div>' +
-      (rows || ('<div class="dd-set-tier-row">' + escHtml(s.desc || '') + '</div>')) +
+      (rows || r11SetHtml || ('<div class="dd-set-tier-row">' + escHtml(s.desc || '') + '</div>')) +
       ((global.DDMechUiBridge && typeof global.DDMechUiBridge.renderSetOrRelicMechHtml === 'function')
         ? global.DDMechUiBridge.renderSetOrRelicMechHtml(s.id, cnt >= 0 ? cnt : null)
         : '') +
@@ -3573,6 +3583,9 @@
         : '') +
       ((candidateItem.setId && global.DDMechUiBridge && typeof global.DDMechUiBridge.renderSetOrRelicMechHtml === 'function')
         ? global.DDMechUiBridge.renderSetOrRelicMechHtml(candidateItem.setId, null)
+        : '') +
+      ((global.DDM5TooltipHighlightPolish && typeof global.DDM5TooltipHighlightPolish.formatConciseTooltipHtml === 'function' && (candidateItem.specialDesc || candidateItem.desc))
+        ? '<div class="eq-cmp-desc">' + global.DDM5TooltipHighlightPolish.formatConciseTooltipHtml(candidateItem.specialDesc || candidateItem.desc, { maxLen: 36 }) + '</div>'
         : '') +
       warnHtml +
       '</div>';

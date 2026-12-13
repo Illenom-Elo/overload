@@ -1,0 +1,68 @@
+{
+  "generated_at_utc": "2026-12-13T15:47:12Z",
+  "repo": "/working_dir/c_62f44ee79b6c9ef9/repo/chibi-dungeon",
+  "passed": true,
+  "metrics": {
+    "ok": true,
+    "totalRounds": 105,
+    "mutatedRounds": 105,
+    "deadlocks": 0,
+    "bossRounds": 53,
+    "mobRounds": 52,
+    "heroesCovered": 15,
+    "skillsCovered": 75,
+    "stage2Covered": 75,
+    "regionsCovered": 7,
+    "stanceBossTotal": 21,
+    "stanceBossMutated": 21,
+    "hudBadgesVerified": {
+      "available": true,
+      "stance": true,
+      "bomb": true,
+      "link": true,
+      "tileZone": true,
+      "hudDriftPx": 0,
+      "trayBelowHeadZone": true
+    },
+    "r11StorefrontGate": {
+      "available": true,
+      "setsOk": 36,
+      "setsTotal": 36,
+      "relicsOk": 15,
+      "relicsTotal": 15,
+      "kwTiersOk": true
+    },
+    "stage2TextConciseness": {
+      "total": 75,
+      "maxDesc": 26,
+      "maxSyn": 24,
+      "descOver26": 0,
+      "synOver24": 0
+    },
+    "stage2PersistOk": true,
+    "allBossesTotal": 100,
+    "allBossesMutated": 100,
+    "apexSubrulesFired": 7,
+    "apexTooltipVerified": 7,
+    "motionHeroesVerified": 15,
+    "driftPx": 0,
+    "totalVfxSpawned": 518,
+    "maxConcurrentVfxSeen": 8,
+    "vfxKindsSeen": [
+      "bomb_blast",
+      "boss_burst",
+      "link_beam",
+      "stage2_burst",
+      "stance_flash",
+      "tile_trigger",
+      "tile_wave"
+    ],
+    "leakedVfxNodes": 0,
+    "activeCountApi": 0,
+    "mobileOverflowPx": 0,
+    "mobileHitTargetMinH": 44
+  },
+  "page_errors": [],
+  "console_errors": [],
+  "failures": []
+}

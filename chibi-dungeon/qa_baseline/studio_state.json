@@ -60,13 +60,24 @@
     "GAP_E_MOTION_VFX_15": "done(15_of_15_zero_drift_keyframes+5_gpu_vfx+0_backdrop_filter)",
     "M4_R92_GLOBAL_7DIM_SEAL": "done(7_of_7_global_zero_homogenization_audit_green)",
     "M5_R01_COMBAT_FEEL_POLISH": "done(6_tier_hitstop_le95ms+100_boss_counterplay_strips_wired)",
-    "M5_R02_PRIMITIVE_VFX_SPAWNER": "done(7_events_live_gpu_vfx_cap8_zero_leak)"
+    "M5_R02_PRIMITIVE_VFX_SPAWNER": "done(7_events_live_gpu_vfx_cap8_zero_leak)",
+    "M5_R03_P0_REAL_SETTLEMENT": "done(23_of_23_zone_effects+6_vfx_emits+live_impact_float)",
+    "M5_R04_P0_STAGE2_151_RUNTIME": "done(151_of_151_stage2_rule_keys_75_awakenings_live_wired)",
+    "M5_R05_BOSS_STANCE_26KEYS": "done(21_stance_bosses_26_of_26_primSpec_keys_live_settled)",
+    "M5_R06_DEAD_WIRING_GATE": "done(tools_audit_dead_wiring_gate_js_permanent_pre_zip_gate)",
+    "M5_R07_SOAK_MATRIX_105R": "done(tools_chibi_soak_matrix_playwright_py_105rounds_0leaks_0errors)",
+    "M5_R08_PRIMITIVES_HUD_AUDIO": "done(4_primitive_hud_badges+tooltip_bridge+transformSkillForStance+2_m5_audio_cues_90ms_cd)",
+    "M5_R09_SOAK_MATRIX_V2": "done(105r_matrix+21_of_21_stance_bosses+4_of_4_m5r08_hud_badges_0px_drift+stage2_createCombatState_persist)",
+    "M5_R10_TEXT_LAYOUT_POLISH": "done(75_stage2_desc_le26_syn_le24+prim_hud_foot_slot_0px_drift+tooltip_sanctuary_mobile_0px_overflow+soak_v3)",
+    "M5_R11_STOREFRONT_TOOLTIP_POLISH": "done(36_sets_15_relics_350_gear_3tier_kw_highlight+44px_mobile_hit_targets+first3min_readability+phase1_polish_complete)",
+    "M5_R12_STAGE2_EVENT_TRIGGERS": "done(7_real_ddevents_stage2_conditional_triggers+max_reentry2+0_new_event_names+soak_v4_gateF)",
+    "M5_R13_APEX_BOSS_SUBRULES_100BOSS_SOAK": "done(7_regional_final_boss_independent_subrules+tooltip_counterplay+soak_v5_gateG_100_bosses)"
   },
-  "last_round": "M5_R02",
-  "cumulative_zip": "overload_chibi_m5_r02_274contracts_7d1e97b.zip",
-  "updated_at_utc": "2026-12-13T11:08:50Z",
+  "last_round": "M5_R13",
+  "cumulative_zip": "overload_chibi_m5_r13_274contracts_7d1e97b.zip",
+  "updated_at_utc": "2026-12-13T15:43:37Z",
   "base_commit": "7d1e97b",
-  "latest_zip": "overload_chibi_m5_r02_274contracts_7d1e97b.zip",
+  "latest_zip": "overload_chibi_m5_r13_274contracts_7d1e97b.zip",
   "latest_ci": {
     "passed": true,
     "strict_passed": true,
@@ -75,10 +86,10 @@
     "contracts_total": 274,
     "m4_contracts_ok": 274,
     "dead_exports": 0,
-    "event_bus_on": 48,
-    "event_bus_emit": 48,
+    "event_bus_on": 51,
+    "event_bus_emit": 51,
     "event_bus_orphans": 0,
-    "index_html_lines": 7192,
+    "index_html_lines": 7198,
     "edge_loopback_written": true,
     "audit_5dim": {
       "passed": true,
@@ -513,8 +524,8 @@
         "m960": 4.0,
         "m480": 4.0
       },
-      "effective_foot_px": 52.8,
-      "floor_band_px": 66.2,
+      "effective_foot_px": 57.8,
+      "floor_band_px": 68.1,
       "checks_ok": [
         "pixel_geometry_mobile_grounding_ok(foot=52.8px<=band=66.2px,pad=3.91%)"
       ],
@@ -526,7 +537,7 @@
       "dead_count": 0
     },
     "timestamp": "2026-12-12T15:00:00+09:00",
-    "round": "M5_R02",
+    "round": "M5_R13",
     "rig_pixels_ok": 87,
     "zip": "overload_chibi_m4_r86_274contracts_7d1e97b.zip",
     "static_contracts_passed": true,
@@ -802,7 +813,7 @@
     }
   ],
   "rig_pixels_ok": 87,
-  "index_html_lines": 7192,
+  "index_html_lines": 7198,
   "dd_chibi_svg_lines": 179,
   "last_audit_5dim": {
     "passed": true,
@@ -1552,9 +1563,33 @@
       "zip": "overload_chibi_m5_r02_274contracts_7d1e97b.zip",
       "contracts_total": 274,
       "playwright_strict": "21/21"
+    },
+    {
+      "round": "M5_R04",
+      "timestamp_utc": "2026-12-13T11:32:12Z",
+      "summary": "P0 De-Watering Rework: Mounted M5_R03 (dd_m5_r03_real_settlement.js: 2/4-arg deployTileZone + 23/23 Boss/Mob zone.effect stay settlement + real triggerImpactTier/spawnDamageFloat + live VFX events) and M5_R04 (dd_evo_stage2_runtime.js: 151/151 Stage-2 rule keys across 75 awakenings/15 heroes live wired into dd_combat_engine.js executeSkill + combat:stage2_awaken emit).",
+      "zip": "overload_chibi_m5_r04_274contracts_7d1e97b.zip",
+      "contracts_total": 274,
+      "playwright_strict": "21/21"
+    },
+    {
+      "round": "M5_R05",
+      "timestamp_utc": "2026-12-13T12:13:46Z",
+      "summary": "Mounted M5_R05 (dd_m5_r05_boss_stance_settlement.js): real combat settlement for all 26/26 primSpec keys across all 21/21 Stance Bosses in dd_boss_unique_mechs_p1/p2.js. Prepared permanent pre-ZIP gate upgrade queue for M5_R06 (audit_dead_wiring_gate.js) and M5_R07 (chibi_soak_matrix_playwright.py).",
+      "zip": "overload_chibi_m5_r05_274contracts_7d1e97b.zip",
+      "contracts_total": 274,
+      "playwright_strict": "21/21"
+    },
+    {
+      "round": "M5_R07",
+      "timestamp_utc": "2026-12-13T12:21:38Z",
+      "summary": "Mounted M5_R05 (dd_m5_r05_boss_stance_settlement.js: 26/26 primSpec keys across 21 Stance Bosses) + permanent P0 pre-ZIP gates M5_R06 (tools/audit_dead_wiring_gate.js: 0 dead listeners, 0 dead rule/effect/primSpec keys, 0 dead exports) and M5_R07 (tools/chibi_soak_matrix_playwright.py: 105-round real-Chromium zero-mock soak across 15 heroes/75 skills/75 Stage-2/7 regions, 296 VFX spawned, 0 leaks, 0 errors, 0 deadlocks).",
+      "zip": "overload_chibi_m5_r07_274contracts_7d1e97b.zip",
+      "contracts_total": 274,
+      "playwright_strict": "21/21"
     }
   ],
-  "latest_round": "M5_R02",
+  "latest_round": "M5_R13",
   "redteam_defects": [],
   "open_defects": [],
   "r23_summary": {
@@ -1805,8 +1840,8 @@
       "m960": 4.0,
       "m480": 4.0
     },
-    "effective_foot_px": 50.8,
-    "floor_band_px": 66.2,
+    "effective_foot_px": 57.8,
+    "floor_band_px": 68.1,
     "checks_ok": [
       "pixel_geometry_mobile_grounding_ok(foot=50.8px<=band=66.2px,pad=3.91%)"
     ],
@@ -2233,7 +2268,7 @@
     }
   },
   "updated_at": "2026-12-12T16:46:21+09:00",
-  "last_zip": "overload_chibi_m5_r02_274contracts_7d1e97b.zip",
+  "last_zip": "overload_chibi_m5_r13_274contracts_7d1e97b.zip",
   "m4_r53_summary": {
     "slice": "M4_R53_B2_QWEN_WENXIN",
     "heroes_rebuilt": [
@@ -2253,6 +2288,6 @@
       "chibi-dungeon/qa_baseline/studio_state.json"
     ]
   },
-  "current_round": "M5_R02",
+  "current_round": "M5_R13",
   "latest_summary": "M4_R86 (Gap B) sealed: swept final 4 residual base skills (gpt_4, grk_4, sd_2, lla_4 -> 0 abolished-bar remnants across all 75 base skills) & mounted dd_r86_primitives_sfx_sweep.js with 6 distinct WebAudio battlefield primitive SFX + tiered ui:primitive_callout toast bridge; 274/274 static, 31/31 balance, 21/21 Playwright --strict."
 }

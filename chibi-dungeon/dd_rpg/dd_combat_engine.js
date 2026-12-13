@@ -2743,6 +2743,9 @@
       global.DDEvents.emit('combat:turn_start', { actor: actor, skill: skill, allies: _tsAllies, enemies: _tsEnemies, anchorElem: _anchorEl, partyElems: _pElemSet.length ? _pElemSet : [_anchorEl], enemyRes: _enemyRes });
     }
     if (!actor || actor.dead || !skill) return { ok: false };
+    if (global && global.DDM5PrimitivesHudAudio && typeof global.DDM5PrimitivesHudAudio.applyActiveStanceToSkill === 'function') {
+      skill = global.DDM5PrimitivesHudAudio.applyActiveStanceToSkill(actor, skill) || skill;
+    }
     const _skEffsPre = skill.effects || [];
     const _baseSkIdPre = skill.baseId || skill.id || '';
     if (_skEffsPre.some((e) => e && e.type === 'summonBarrage') && (!actor.summons || actor.summons.length === 0)) return { ok: false, reason: 'no_summons' };
@@ -4814,6 +4817,17 @@
       const _mobPrimTgt = (Array.isArray(hits) && hits[0] && hits[0].target) || null;
       DDMobPrimitivesDeclone.executeMobPrimitiveSkill(state, actor, _mobPrimTgt, skill);
     }
+    if (actor && actor.side === 'hero' && typeof DDEvoStage2Runtime !== 'undefined' && typeof DDEvoStage2Runtime.executeStage2Rules === 'function') {
+      const _s2Tgt = (Array.isArray(hits) && hits[0] && hits[0].target) || (state.enemies || []).find(e => e && !e.dead && !e.isCorpse) || null;
+      DDEvoStage2Runtime.executeStage2Rules(state, actor, _s2Tgt);
+    }
+    if (Array.isArray(hits) && hits.length && typeof DDM5CombatFeelPolish !== 'undefined') {
+      const _h0 = hits[0];
+      const _hDmg = Number((_h0 && (_h0.dmg || _h0.damage)) || 0);
+      const _hCtx = { dmg: _hDmg, isCrit: !!(_h0 && _h0.crit), isHeavy: _hDmg >= 24 };
+      if (typeof DDM5CombatFeelPolish.triggerImpactTier === 'function') DDM5CombatFeelPolish.triggerImpactTier(_hCtx);
+      if (_hDmg > 0 && typeof DDM5CombatFeelPolish.spawnDamageFloat === 'function') DDM5CombatFeelPolish.spawnDamageFloat(_hDmg, _hCtx);
+    }
     return { ok: true, hits };
   }
 
@@ -4831,6 +4845,9 @@
         }
         if (typeof DDBossUniqueMechsP2 !== 'undefined' && typeof DDBossUniqueMechsP2.executeBossUniqueMechP2 === 'function') {
           DDBossUniqueMechsP2.executeBossUniqueMechP2(state, enemy);
+        }
+        if (typeof DDM5ApexBossSubrules !== 'undefined' && typeof DDM5ApexBossSubrules.executeApexBossSubrule === 'function') {
+          DDM5ApexBossSubrules.executeApexBossSubrule(state, enemy);
         }
       }
     }

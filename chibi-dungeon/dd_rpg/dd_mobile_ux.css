@@ -499,3 +499,29 @@
     transform: translateX(-50%) scaleX(0.84) !important;
   }
 }
+
+/* === M5_R10 Mobile Layout Polish === */
+@media (max-width: 480px) {
+  .dd-prim-hud-tray {
+    bottom: -14px;
+    height: 13px;
+    gap: 1px;
+  }
+  .dd-prim-hud-tray .dd-stance-badge,
+  .dd-prim-hud-tray .dd-bomb-badge,
+  .dd-prim-hud-tray .dd-link-badge,
+  .dd-prim-hud-tray .dd-tile-zone-badge {
+    font-size: 8.5px;
+    padding: 0 3px;
+  }
+  .dd-tooltip,
+  #ddTooltip,
+  .combat-tooltip {
+    max-width: calc(100vw - 12px);
+    max-height: 54vh;
+    font-size: 11px;
+  }
+  .guild-branch-card {
+    padding: 6px 7px;
+  }
+}

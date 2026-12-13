@@ -653,6 +653,14 @@
     var mechHtml = (global.DDMechUiBridge && typeof global.DDMechUiBridge.renderSetOrRelicMechHtml === 'function')
       ? global.DDMechUiBridge.renderSetOrRelicMechHtml(s.id, null)
       : '';
+    if (global.DDM5TooltipHighlightPolish) {
+      var _r11Html = s.heroId && typeof global.DDM5TooltipHighlightPolish.renderConciseRelicSummaryHtml === 'function'
+        ? global.DDM5TooltipHighlightPolish.renderConciseRelicSummaryHtml(s)
+        : (typeof global.DDM5TooltipHighlightPolish.renderConciseSetSummaryHtml === 'function'
+          ? global.DDM5TooltipHighlightPolish.renderConciseSetSummaryHtml(s)
+          : '');
+      if (_r11Html) mechHtml = _r11Html + mechHtml;
+    }
     if (global.DDMechUiBridge) {
       var _rm = typeof global.DDMechUiBridge.getRelicMechMeta === 'function' ? global.DDMechUiBridge.getRelicMechMeta(s.id) : null;
       var _sm = !_rm && typeof global.DDMechUiBridge.getSetMechMeta === 'function' ? global.DDMechUiBridge.getSetMechMeta(s.id) : null;
@@ -891,6 +899,10 @@
         ? global.DDMechUiBridge.renderBossTelegraphPreviewHtml(enemy, enemy.region || enemy.regionId || '')
         : '') + ((global.DDM5CombatFeelPolish && typeof global.DDM5CombatFeelPolish.renderBossCounterplayStripHtml === 'function')
         ? global.DDM5CombatFeelPolish.renderBossCounterplayStripHtml(enemy)
+        : '') + ((global.DDM5PrimitivesHudAudio && typeof global.DDM5PrimitivesHudAudio.renderUnitPrimitivesTooltipHtml === 'function')
+        ? global.DDM5PrimitivesHudAudio.renderUnitPrimitivesTooltipHtml((global.DDAppState && global.DDAppState.combat) || null, enemy)
+        : '') + ((global.DDM5ApexBossSubrules && typeof global.DDM5ApexBossSubrules.renderApexBossSubruleTooltipHtml === 'function')
+        ? global.DDM5ApexBossSubrules.renderApexBossSubruleTooltipHtml(enemy)
         : '')
     };
   }
