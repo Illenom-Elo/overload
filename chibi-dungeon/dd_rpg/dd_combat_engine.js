@@ -685,6 +685,33 @@
       const _ugRlyeh = DDUniqueGearRlyeh.dispatchUniqueGearMech(state, hook, ctx);
       if (_ugRlyeh && typeof _ugRlyeh.dmgMul === 'number' && _ugRlyeh.dmgMul > 0) res.dmgMul *= _ugRlyeh.dmgMul;
     }
+    if (typeof DDUniqueGearAc !== 'undefined' && typeof DDUniqueGearAc.dispatchUniqueGearMech === 'function') {
+      const _ugAc = DDUniqueGearAc.dispatchUniqueGearMech(state, hook, ctx);
+      if (_ugAc && typeof _ugAc.dmgMul === 'number' && _ugAc.dmgMul > 0) res.dmgMul *= _ugAc.dmgMul;
+    }
+    if (typeof DDUniqueGearMe !== 'undefined' && typeof DDUniqueGearMe.dispatchUniqueGearMech === 'function') {
+      const _ugMe = DDUniqueGearMe.dispatchUniqueGearMech(state, hook, ctx);
+      if (_ugMe && typeof _ugMe.dmgMul === 'number' && _ugMe.dmgMul > 0) res.dmgMul *= _ugMe.dmgMul;
+    }
+    if (typeof DDUniqueGearNf !== 'undefined' && typeof DDUniqueGearNf.dispatchUniqueGearMech === 'function') {
+      const _ugNf = DDUniqueGearNf.dispatchUniqueGearMech(state, hook, ctx);
+      if (_ugNf && typeof _ugNf.dmgMul === 'number' && _ugNf.dmgMul > 0) res.dmgMul *= _ugNf.dmgMul;
+    }
+    if (typeof DDUniqueGearCm !== 'undefined' && typeof DDUniqueGearCm.dispatchUniqueGearMech === 'function') {
+      const _ugCm = DDUniqueGearCm.dispatchUniqueGearMech(state, hook, ctx);
+      if (_ugCm && typeof _ugCm.dmgMul === 'number' && _ugCm.dmgMul > 0) res.dmgMul *= _ugCm.dmgMul;
+    }
+    if (typeof DDRelicMechs !== 'undefined' && typeof DDRelicMechs.dispatchRelicMech === 'function') {
+      const _rm = DDRelicMechs.dispatchRelicMech(state, hook, ctx);
+      if (_rm && typeof _rm.dmgMul === 'number' && _rm.dmgMul > 0) res.dmgMul *= _rm.dmgMul;
+    }
+    if (typeof DDSetMechs !== 'undefined' && typeof DDSetMechs.dispatchRegionSetMech === 'function') {
+      const _sm = DDSetMechs.dispatchRegionSetMech(state, hook, ctx);
+      if (_sm && typeof _sm.dmgMul === 'number' && _sm.dmgMul > 0) res.dmgMul *= _sm.dmgMul;
+    }
+    if (typeof DDHeroEvoMatrix !== 'undefined' && typeof DDHeroEvoMatrix.dispatchHeroEvolution === 'function') {
+      DDHeroEvoMatrix.dispatchHeroEvolution(state, hook, ctx);
+    }
     if (!unit.eqBonus || !Array.isArray(unit.eqBonus.setProcs) || !unit.eqBonus.setProcs.length) {
       return res;
     }
@@ -2294,7 +2321,7 @@
       target.hp = nextHp;
       if (target.tier === 'boss' && target.hp > 0) {
         const hpRatio = target.hp / target.maxHp;
-        const tgList = getBossTelegraphsForRegion(target.region || (state.region && state.region.id));
+        const tgList = (typeof DDBossAiMechs !== 'undefined' && typeof DDBossAiMechs.getBossTelegraphs === 'function') ? DDBossAiMechs.getBossTelegraphs(target, target.region || (state.region && state.region.id)) : getBossTelegraphsForRegion(target.region || (state.region && state.region.id));
         if (!target.bossTelegraphFired) target.bossTelegraphFired = { t1: false, t2: false };
         if (!(opts && opts.deferBossCounter) && target.bossTelegraph && (target.stunned || target.marked > 0 || (Object.keys(target.elements || {}).filter((ek) => (target.elements[ek] || 0) > 0).length >= 2))) {
           tryCounterBossTelegraph(state, target, '控制/元素反制');
@@ -2310,7 +2337,7 @@
       }
       if (target.tier === 'boss' && target.phase === 1 && target.hp > 0 && target.hp / target.maxHp <= 0.48) {
         target.phase = 2;
-        const tgList2 = getBossTelegraphsForRegion(target.region || (state.region && state.region.id));
+        const tgList2 = (typeof DDBossAiMechs !== 'undefined' && typeof DDBossAiMechs.getBossTelegraphs === 'function') ? DDBossAiMechs.getBossTelegraphs(target, target.region || (state.region && state.region.id)) : getBossTelegraphsForRegion(target.region || (state.region && state.region.id));
         if (!target.bossTelegraphFired) target.bossTelegraphFired = { t1: false, t2: false };
         if (!target.bossTelegraphFired.t2) {
           target.bossTelegraphFired.t2 = true;
@@ -2333,6 +2360,9 @@
             global.DDEvents.emit('combat:boss_phase2', { u: target, round: state.round });
           }
         } catch (_eBp2Ev) {}
+        if (typeof DDBossAiMechs !== 'undefined' && typeof DDBossAiMechs.dispatchEnemyAiMech === 'function') {
+          DDBossAiMechs.dispatchEnemyAiMech(state, target, 'on_boss_phase2');
+        }
         if (target.faction === 'cthulhu') target.mods.push({ stat: 'dodge', val: 15, dur: 99, label: '二阶段' });
         if (target.faction === 'greek') {
           target.mods = target.mods.filter(m => m.val >= 0 || m.undispellable);
@@ -4670,6 +4700,9 @@
   }
 
   function chooseEnemyAction(state, enemy) {
+    if (typeof DDBossAiMechs !== 'undefined' && typeof DDBossAiMechs.dispatchEnemyAiMech === 'function') {
+      DDBossAiMechs.dispatchEnemyAiMech(state, enemy, 'on_enemy_turn_start');
+    }
     const usable = [];
     for (let i = 0; i < enemy.skills.length; i++) {
       const sk = enemy.skills[i];
