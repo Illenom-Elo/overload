@@ -65,8 +65,13 @@
             activeSets.push({ setId: sid, tier: 6, mech: sm.p6 });
             hooks[sm.p6.hook] = (hooks[sm.p6.hook] || 0) + 1;
           }
-          if (cnt === 3) nearSets.push({ setId: sid, count: 3, target: 4, label: sid + '(3/4差1件触发4件机制)' });
-          if (cnt === 5) nearSets.push({ setId: sid, count: 5, target: 6, label: sid + '(5/6差1件触发6件基石)' });
+          const setList = Array.isArray(global && global.DD_SETS) ? global.DD_SETS : [];
+          const setMeta = setList.find((s) => s && s.id === sid);
+          const setNameZh = (setMeta && (setMeta.zh || setMeta.name)) || (sm.p4 && sm.p4.nameZh) || sid;
+          const p4Name = (sm.p4 && sm.p4.nameZh) ? ('【4件·' + sm.p4.nameZh + '】') : '4件机制';
+          const p6Name = (sm.p6 && sm.p6.nameZh) ? ('【6件·' + sm.p6.nameZh + '】') : '6件基石';
+          if (cnt === 3) nearSets.push({ setId: sid, count: 3, target: 4, label: setNameZh + '（3/4 差1件触发' + p4Name + '）' });
+          if (cnt === 5) nearSets.push({ setId: sid, count: 5, target: 6, label: setNameZh + '（5/6 差1件触发' + p6Name + '）' });
         }
       }
     }

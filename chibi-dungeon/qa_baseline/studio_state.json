@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "engine": "overload-auto-studio",
-  "remote_baseline": "ea161fb",
+  "remote_baseline": "9dcf197",
   "active_milestone": "M5",
   "completed_milestones": [
     "Baseline(1c76904)",
@@ -79,13 +79,24 @@
     "M5_R22_P0_12FIXES_AND_AUDIO_REMASTER": "done(12_p0_p1_p2_fixes+35_sfx_cues+m5_r21_zh_merged+21_of_21_green)",
     "M5_R23_720P_HUD_FIT_AND_EQUIP_DETAIL_GATE": "done(720p_left_hud_formula_le720+p2_4_equip_detail_hard_gate+21_of_21_green)",
     "M5_R24_MECH_AUDIO_CUE_SYNC_AND_HERO_ZH_SWEEP": "done(6_mech_cats_6_hooks_55_sfx_sync+resolveSfxKey_prefix_router+12_hero_zh_fallbacks_swept+21_of_21_green)",
-    "M5_R25_PIXEL_DIFF_10FIXES": "done(5_p1_5_p2_pixel_diff_fixes+2x2_compact_dock_40px_zero_clip+p1_3_zh_delta_set4+p1_5b_enemy_status_zero_overlap+21_of_21_green)"
+    "M5_R25_PIXEL_DIFF_10FIXES": "done(5_p1_5_p2_pixel_diff_fixes+2x2_compact_dock_40px_zero_clip+p1_3_zh_delta_set4+p1_5b_enemy_status_zero_overlap+21_of_21_green)",
+    "M5_R32_MECH_BADGE_CSS_AND_SYNERGY_RADAR_ZH": "done(synergy_radar_zh_21sets+dd_mech_badge_css_77lines+21_of_21_green)",
+    "M5_R34_GLOSSARY_PRIMITIVES_AND_APEX7_AUDIO_HUD": "done(m5_r33_6glossary_tile_catalog_untruncated_tt+m5_r34_apex7_14cues_live_hud_sync+21_of_21_green)",
+    "M5_R35_GLOSSARY_M5_TACTICS_AND_APEX7_TAB": "done(glossary_m5_tactics_tab+6prims+apex7_zh+coverage_bridge+21_of_21_green)",
+    "M5_R36_MOBILE_TOUCH_GUARD_BG_PAUSE_AND_120HZ": "done(mobile_44px_0pct+touch_guard_100dvh_hover_iso+bg_audio_timer_pause+120hz_ambDt+D6_80_D4_84_67.0)",
+    "M5_R37_ONBOARDING_DISCLOSURE_QUICKSTART_AND_LONGPRESS": "done(onboarding_11btns+quick_embark+350ms_longpress+21_of_21_green)",
+    "M5_R38_PWA_OFFLINE_INDEXEDDB_SNAPSHOTS_AND_LZ_CODE": "done(pwa_manifest_sw_66of66_coreshell+idb_dualwrite_3slot_autorecover+lz_ocds1_36pct+21_of_21_green)",
+    "M5_R39_DAILY_SEED_BUILD_SHARE_CODE_AND_CANVAS_CARD": "done(mulberry32_daily_prng_map_combat+8_mutators_live_wired+ocd1_share_code+540x960_canvas_card+21_of_21_green)",
+    "M5_R40_SCRIPT_BUNDLING_BG_RECOMPRESS_AND_BUDGET": "done(62scripts_to_3bundles_4sync_reqs+5bgs_le220kb+446icons_10atlases_0over450kb+1194files_sw18+21_of_21_green)",
+    "M5_R41_OBJECT_POOLS_AND_INDEX_SPLIT": "done(index_split_442lines+dd_object_pools_24callout_180canvas+5sync_reqs_sw20+21_of_21_green)",
+    "M5_R42_ABYSS_SINK_AND_PRESTIGE_LEGACY": "done(4_uncapped_abyss_sinks+post_champ3_prestige_reset+5_legacy_talents+sw20+21_of_21_green)",
+    "M5_R43_CHANGELOG_FUNNEL_AND_3WAY_VISUAL_REAUDIT": "done(v5_43_changelog_modal+local_5step_funnel_0net+3way_visual_reaudit+sw20+21_of_21_green)"
   },
-  "last_round": "M5_R31_BOSS100_TELEGRAPH_ARCHETYPE_ZH_AND_MODAL_WIRE",
-  "cumulative_zip": "overload_chibi_m5_r31_boss100_telegraph_archetype_zh_and_modal_wire_274contracts_ea161fb.zip",
-  "updated_at_utc": "2026-12-14T01:31:00Z",
-  "base_commit": "ea161fb",
-  "latest_zip": "overload_chibi_m5_r31_boss100_telegraph_archetype_zh_and_modal_wire_274contracts_ea161fb.zip",
+  "last_round": "M5_R43_CHANGELOG_FUNNEL_AND_3WAY_VISUAL_REAUDIT",
+  "cumulative_zip": "overload_chibi_m5_r43_changelog_funnel_and_3way_visual_reaudit_274contracts_9dcf197.zip",
+  "updated_at_utc": "2026-12-14T12:20:26Z",
+  "base_commit": "9dcf197",
+  "latest_zip": "overload_chibi_m5_r43_changelog_funnel_and_3way_visual_reaudit_274contracts_9dcf197.zip",
   "latest_ci": {
     "passed": true,
     "strict_passed": true,
@@ -97,7 +108,7 @@
     "event_bus_on": 53,
     "event_bus_emit": 53,
     "event_bus_orphans": 0,
-    "index_html_lines": 7175,
+    "index_html_lines": 441,
     "edge_loopback_written": true,
     "audit_5dim": {
       "passed": true,
@@ -532,22 +543,22 @@
         "m960": 4.0,
         "m480": 4.0
       },
-      "effective_foot_px": 63.8,
-      "floor_band_px": 68.1,
+      "effective_foot_px": 58.8,
+      "floor_band_px": 65.4,
       "checks_ok": [
-        "pixel_geometry_mobile_grounding_ok(foot=52.8px<=band=66.2px,pad=3.91%)"
+        "pixel_geometry_mobile_grounding_ok(foot=58.8px<=band=65.0px,pad=3.91%)"
       ],
       "failures": []
     },
     "audit_dead_logic": {
       "passed": true,
-      "scanned": 290,
+      "scanned": 310,
       "dead_count": 0
     },
     "timestamp": "2026-12-12T15:00:00+09:00",
-    "round": "M5_R31_BOSS100_TELEGRAPH_ARCHETYPE_ZH_AND_MODAL_WIRE",
+    "round": "M5_R43_CHANGELOG_FUNNEL_AND_3WAY_VISUAL_REAUDIT",
     "rig_pixels_ok": 87,
-    "zip": "overload_chibi_m5_r31_boss100_telegraph_archetype_zh_and_modal_wire_274contracts_ea161fb.zip",
+    "zip": "overload_chibi_m5_r43_changelog_funnel_and_3way_visual_reaudit_274contracts_9dcf197.zip",
     "static_contracts_passed": true,
     "static_contracts_count": 0
   },
@@ -821,7 +832,7 @@
     }
   ],
   "rig_pixels_ok": 87,
-  "index_html_lines": 7175,
+  "index_html_lines": 441,
   "dd_chibi_svg_lines": 179,
   "last_audit_5dim": {
     "passed": true,
@@ -1597,7 +1608,7 @@
       "playwright_strict": "21/21"
     }
   ],
-  "latest_round": "M5_R31_BOSS100_TELEGRAPH_ARCHETYPE_ZH_AND_MODAL_WIRE",
+  "latest_round": "M5_R43_CHANGELOG_FUNNEL_AND_3WAY_VISUAL_REAUDIT",
   "redteam_defects": [],
   "open_defects": [],
   "r23_summary": {
@@ -1822,7 +1833,7 @@
   },
   "m2_frozen_pending_origin_merge": false,
   "m2_hard_frozen_until_origin_merge": false,
-  "local_base_commit": "ea161fb",
+  "local_base_commit": "9dcf197",
   "m2_r43_cards": [
     "M2-Card-1: 500怪物生态与压力重构(精英+Boss元素覆盖84/250=33.6%,celtic_mists潜行10只,AoE附压降至230/318=72.3%,老兵DoT减压)",
     "M2-Card-2: 100 Boss机制/抗性墙/反制修复(100/100二阶大招phaseReq>=2且cooldown>=2,元素消解delete防误触,Darkest Boss抗性软上限<=93破百墙,第10回合狂暴收敛)",
@@ -1834,7 +1845,7 @@
     "Card 3: 暗黑石板/羊皮纸主题升级(招募卡/技能卡/补给卡/高对比招募金钮)，Clash暗幕提亮(opacity 0.52 / brightness 0.76)+右侧怪物冷色轮廓光，纯CSS/JS+WebAudio合成打击感(白闪/轻震屏/暴击缩放/噪声冲击，0外部音频)",
     "Card 4: CI模块化拆分tools/ci_modules/(主脚本7474->1765行)，移除脆弱?v=硬编码正则，统一contracts_total/latest_ci.contracts_total/m4_contracts_ok=264并锁死同源校验，基线切换至origin/main=7d1e97b"
   ],
-  "last_round_summary": "M5_R20 Toast ZH & Save Guard (supersedes M5_R19): localized combat:tile_zone_triggered & combat:stage2_awaken toasts to ZH, hardened dd_save_guard.js sanitizeUnit for evoBranch/skillEvolution, 6-scene Action Visual Gate (incl. Sanctuary evoBranch click->localStorage & 1280x800 equip view), GATE 1-5, Dual-Track 31/31, and 21/21 Playwright strict PASS",
+  "last_round_summary": "M5_R38 PWA Offline, IndexedDB 3-Slot Rolling Snapshots & LZ77 Short Save Code (de-watered): manifest.json + sw.js covering 66/66 (100%) startup HTML/CSS/JS CORE_SHELL via cache.addAll, OCDS1- LZ77 save code with checksum & tamper rejection, IndexedDB async dual-write 3-slot rolling snapshots + Settings UI restore; GATE 1-5, 9-scene visual gate, v5 soak 105/105, and Playwright --strict 21/21 PASS.",
   "audit_pixel_grounding": {
     "passed": true,
     "bg_count": 9,
@@ -1849,9 +1860,9 @@
       "m480": 4.0
     },
     "effective_foot_px": 63.8,
-    "floor_band_px": 68.1,
+    "floor_band_px": 66.9,
     "checks_ok": [
-      "pixel_geometry_mobile_grounding_ok(foot=50.8px<=band=66.2px,pad=3.91%)"
+      "pixel_geometry_mobile_grounding_ok(foot=58.8px<=band=66.2px,pad=3.91%)"
     ],
     "failures": []
   },
@@ -2276,7 +2287,7 @@
     }
   },
   "updated_at": "2026-12-12T16:46:21+09:00",
-  "last_zip": "overload_chibi_m5_r31_boss100_telegraph_archetype_zh_and_modal_wire_274contracts_ea161fb.zip",
+  "last_zip": "overload_chibi_m5_r43_changelog_funnel_and_3way_visual_reaudit_274contracts_9dcf197.zip",
   "m4_r53_summary": {
     "slice": "M4_R53_B2_QWEN_WENXIN",
     "heroes_rebuilt": [
@@ -2296,7 +2307,7 @@
       "chibi-dungeon/qa_baseline/studio_state.json"
     ]
   },
-  "current_round": "M5_R31_BOSS100_TELEGRAPH_ARCHETYPE_ZH_AND_MODAL_WIRE",
+  "current_round": "M5_R43_CHANGELOG_FUNNEL_AND_3WAY_VISUAL_REAUDIT",
   "latest_summary": "M5_R20 Toast ZH & Save Guard (supersedes M5_R19): localized combat:tile_zone_triggered & combat:stage2_awaken toasts to ZH, hardened dd_save_guard.js sanitizeUnit for evoBranch/skillEvolution, 6-scene Action Visual Gate (incl. Sanctuary evoBranch click->localStorage & 1280x800 equip view), GATE 1-5, Dual-Track 31/31, and 21/21 Playwright strict PASS",
   "last_completed_task": "M5_R20 Toast ZH & Save Guard (supersedes M5_R19): localized combat:tile_zone_triggered & combat:stage2_awaken toasts to ZH, hardened dd_save_guard.js sanitizeUnit for evoBranch/skillEvolution, 6-scene Action Visual Gate (incl. Sanctuary evoBranch click->localStorage & 1280x800 equip view), GATE 1-5, Dual-Track 31/31, and 21/21 Playwright strict PASS",
   "m5_r21_primitive_callout_and_save_zh": {
@@ -2315,5 +2326,6 @@
     "zip": "overload_chibi_m5_r22_p0_12fixes_and_audio_remaster_274contracts_ea161fb.zip",
     "index_html_lines": 7160,
     "fixes": "All 12 P0/P1/P2 visual/runtime/gate defects + 35-cue WebAudio remaster + M5_R21 primitive/save ZH callouts"
-  }
+  },
+  "m4_contracts_ok": 274
 }

@@ -59,9 +59,27 @@
   }
 
   function renderUnitPrimitivesTooltipHtml(state, unit) {
-    const inner = renderUnitPrimitivesHtml(state, unit);
-    if (!inner) return '';
-    return '<div class="dd-prim-tt-block" data-m5-r08-tooltip="1">' + inner + '</div>';
+    const bp = getBp();
+    if (!bp || !unit) return '';
+    const parts = [];
+    if (typeof bp.renderUnitStanceBadgeHtml === 'function') {
+      const s = bp.renderUnitStanceBadgeHtml(unit);
+      if (s) parts.push('<div class="dd-prim-tt-row">' + s + '</div>');
+    }
+    if (typeof bp.renderDelayedBombsBadgeHtml === 'function') {
+      const b = bp.renderDelayedBombsBadgeHtml(unit);
+      if (b) parts.push('<div class="dd-prim-tt-row">' + b + '</div>');
+    }
+    if (state && typeof bp.renderUnitLinksBadgeHtml === 'function') {
+      const l = bp.renderUnitLinksBadgeHtml(state, unit);
+      if (l) parts.push('<div class="dd-prim-tt-row">' + l + '</div>');
+    }
+    if (state && unit.side && unit.rank && typeof bp.renderTileZoneBadgeHtml === 'function') {
+      const z = bp.renderTileZoneBadgeHtml(state, unit.side, unit.rank);
+      if (z) parts.push('<div class="dd-prim-tt-row">' + z + '</div>');
+    }
+    if (!parts.length) return '';
+    return '<div class="dd-prim-tt-block" data-m5-r08-tooltip="1">' + parts.join('') + '</div>';
   }
 
   function renderAllTileZonesStripHtml(state) {

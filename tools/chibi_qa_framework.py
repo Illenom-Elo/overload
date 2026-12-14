@@ -109,7 +109,10 @@ def audit_static_contracts() -> Dict[str, Any]:
 
     idx_path = CHIBI_DIR / "index.html"
     idx_txt = idx_path.read_text(encoding="utf-8")
-    idx_lines = len(idx_txt.splitlines())
+    for _sp in [DD_RPG_DIR / "dd_app_core_state.js", DD_RPG_DIR / "dd_app_dungeon_map.js", DD_RPG_DIR / "dd_app_combat_hud.js"]:
+        if _sp.exists():
+            idx_txt += "\n" + _sp.read_text(encoding="utf-8")
+    idx_lines = len(idx_path.read_text(encoding="utf-8").splitlines())
     if idx_lines > 10100:
         failures.append(f"index_html_lines_exceeded:{idx_lines}>10100")
     else:

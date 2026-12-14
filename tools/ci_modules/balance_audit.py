@@ -23,7 +23,8 @@ ctx.window = ctx; ctx.globalThis = ctx;
 for (const f of ['dd_event_bus.js', 'dd_regions.js', 'dd_monsters_db.js', 'dd_boss_phase2_dewater.js', 'dd_monster_region_dewater.js', 'dd_reactions.js', 'dd_heroes_db.js', 'dd_equipment_db.js', 'dd_unique_gear_yomi.js', 'dd_unique_gear_med.js', 'dd_unique_gear_rlyeh.js', 'dd_unique_gear_ac.js', 'dd_unique_gear_me.js', 'dd_unique_gear_nf.js', 'dd_unique_gear_cm.js', 'dd_relic_mechs.js', 'dd_set_mechs.js', 'dd_boss_ai_mechs.js', 'dd_hero_evo_matrix.js', 'dd_dd_systems.js', 'dd_combat_engine.js']) {
   vm.runInNewContext(fs.readFileSync(path.join(root, 'chibi-dungeon/dd_rpg', f), 'utf8'), ctx);
 }
-const idxHtml = fs.readFileSync(path.join(root, 'chibi-dungeon/index.html'), 'utf8');
+const _appMainB = path.join(root, 'chibi-dungeon/dd_rpg/dd_app_main.bundle.js');
+const idxHtml = fs.readFileSync(path.join(root, 'chibi-dungeon/index.html'), 'utf8') + (fs.existsSync(_appMainB) ? '\n' + fs.readFileSync(_appMainB, 'utf8') : '');
 const C = ctx.DDCombat;
 const eq = ctx;
 const regions = ctx.DD_REGIONS || [];

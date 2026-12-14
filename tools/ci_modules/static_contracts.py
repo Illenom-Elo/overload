@@ -458,13 +458,15 @@ def c1_audit_static_contracts() -> dict:
     else:
         failures.append("walk_clash_opacity_leak_risk")
 
+    _app_main_p = _C1_DD_RPG_DIR / "dd_app_main.bundle.js"
+    _idx_with_app = idx_txt + ("\n" + _app_main_p.read_text(encoding="utf-8") if _app_main_p.exists() else "")
     ux_txt = (_C1_DD_RPG_DIR / "dd_sanctuary_ux.js").read_text(encoding="utf-8")
     if (
         "#btnBsOpenEquip" in ux_txt
         and "[data-wear]" in ux_txt
         and "#btnAutoEquipSet" in ux_txt
-        and "closest('[data-set-id]')" in idx_txt
-        and "it.infusedSetId" in idx_txt
+        and "closest('[data-set-id]')" in _idx_with_app
+        and "it.infusedSetId" in _idx_with_app
     ):
         checks_ok.append("paperdoll_set_sync_wired_ok")
     else:
@@ -4399,7 +4401,8 @@ try {
     const _fbOk = Boolean(_fbOut && _fbBytes <= 1800 && _fbOut.message.length >= 2);
 
     // (c) Confirm modal strict allowlist sanitizer + single-source export check
-    const _idx241 = fs.readFileSync(path.join(root, 'chibi-dungeon/index.html'), 'utf8');
+    const _app241 = path.join(root, 'chibi-dungeon/dd_rpg/dd_app_main.bundle.js');
+    const _idx241 = fs.readFileSync(path.join(root, 'chibi-dungeon/index.html'), 'utf8') + (fs.existsSync(_app241) ? '\n' + fs.readFileSync(_app241, 'utf8') : '');
     const _xssSanitizerWired = _idx241.includes('function sanitizeConfirmModalHtml(') && !_idx241.includes('\x01') && _idx241.includes('sanitizeConfirmModalHtml(bodyHtml)');
     const _singleExportOk = _idx241.includes('const jsonStr = _expJson || JSON.stringify(G,');
     if (_zsOk && _fbOk && _xssSanitizerWired && _singleExportOk) {
@@ -4530,7 +4533,8 @@ for (const rel of [
 ]) {
   vm.runInNewContext(fs.readFileSync(rel, 'utf8'), ctx);
 }
-const htmlSrc = fs.readFileSync('chibi-dungeon/index.html', 'utf8');
+const _app243 = 'chibi-dungeon/dd_rpg/dd_app_main.bundle.js';
+const htmlSrc = fs.readFileSync('chibi-dungeon/index.html', 'utf8') + (fs.existsSync(_app243) ? '\n' + fs.readFileSync(_app243, 'utf8') : '');
 const uiOk = htmlSrc.includes('id="campHeroPathsSection"') && htmlSrc.includes('renderCampHeroPathsSection') && htmlSrc.includes('DDSystems.getHeroPathsForHero');
 const rawPolluted = JSON.parse('{"saveVersion":2,"gold":500,"roster":[{"uid":"h1","id":"ds_whale","heroPath":"ds_abyss_tide"},{"uid":"h2","id":"gpt_dragon","heroPath":"__proto__"}],"heroPaths":{"__proto__":"evil","constructor":"bad","prototype":"bad","toString":"bad","ds_whale":"ds_abyss_tide","gpt_dragon":"ds_abyss_tide"}}');
 const res = ctx.DDSaveGuard.migrateAndRepairSave(rawPolluted);

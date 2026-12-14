@@ -1005,3 +1005,71 @@
     margin-left: 0 !important;
   }
 }
+
+/* === M5_R36: Mobile 390x844 >=44x44px Touch Hit-Targets === */
+@media (max-width: 960px) {
+  .dd-ob-close {
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+  #linkBackOverload,
+  #btnSettingsHamlet,
+  #btnGlossaryHamlet,
+  #btnLangHamlet,
+  #btnSpeedToggle,
+  #btnAutoToggle,
+  #btnSettingsStage,
+  #btnStageToolsMore,
+  #btnRetreatHamlet,
+  .prog-mini-btn,
+  .dock-mini-btn,
+  .m-hud-tab,
+  #btnWalkBack,
+  #btnWalkFwd,
+  #btnInteractTile,
+  #dungeonView .q-btn {
+    position: relative;
+  }
+  #linkBackOverload::after,
+  #btnSettingsHamlet::after,
+  #btnGlossaryHamlet::after,
+  #btnLangHamlet::after,
+  #btnSpeedToggle::after,
+  #btnAutoToggle::after,
+  #btnSettingsStage::after,
+  #btnStageToolsMore::after,
+  #btnRetreatHamlet::after,
+  .prog-mini-btn::after,
+  .dock-mini-btn::after,
+  .m-hud-tab::after,
+  #btnWalkBack::after,
+  #btnWalkFwd::after,
+  #btnInteractTile::after,
+  #dungeonView .q-btn::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    background: transparent;
+  }
+  /* Keep .hamlet-header buttons' 44px hit-target pseudo-elements flush with bottom edge so header scrollHeight stays == clientHeight (hhClipY === 0) */
+  #linkBackOverload::after,
+  #btnSettingsHamlet::after,
+  #btnGlossaryHamlet::after,
+  #btnLangHamlet::after {
+    top: auto;
+    bottom: 0;
+    transform: translateX(-50%);
+  }
+}
+@media (max-width: 960px) and (orientation: portrait) {
+  .m-hud-tab,
+  #btnWalkBack,
+  #btnWalkFwd,
+  #btnInteractTile {
+    min-height: 44px !important;
+  }
+}

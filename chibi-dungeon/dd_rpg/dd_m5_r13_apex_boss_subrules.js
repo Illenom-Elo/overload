@@ -200,6 +200,10 @@
     return APEX_BOSS_SUBRULES[id] || null;
   }
 
+  function isCounteredOutcome(outcome) {
+    return typeof outcome === 'string' && (outcome.indexOf('countered_') === 0 || outcome === 'solar_flare_overload');
+  }
+
   function executeApexBossSubrule(state, enemy) {
     if (!state || !enemy || enemy.dead || enemy.hp <= 0) return null;
     const spec = getApexBossSubrule(enemy);
@@ -209,7 +213,17 @@
     enemy._apexSubruleRound = round;
     const outcome = spec.execute(state, enemy);
     enemy._apexLastOutcome = outcome;
-    return { bossId: enemy.id, titleZh: spec.titleZh, outcome };
+    const isCountered = isCounteredOutcome(outcome);
+    const hudAudio = global && global.DDM5PrimitivesHudAudio;
+    if (hudAudio) {
+      if (typeof hudAudio.playM5AudioCue === 'function') {
+        hudAudio.playM5AudioCue(isCountered ? 'bomb_detonate' : 'boss_unique_mech');
+      }
+      if (typeof hudAudio.syncPrimitivesHudToDom === 'function') {
+        hudAudio.syncPrimitivesHudToDom(state);
+      }
+    }
+    return { bossId: enemy.id, titleZh: spec.titleZh, outcome, isCountered };
   }
 
   function renderApexBossSubruleTooltipHtml(enemy) {

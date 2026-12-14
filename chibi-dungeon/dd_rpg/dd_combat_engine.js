@@ -329,6 +329,7 @@
     else if (statName === 'effectStackBonus') val = unit.effectStackBonus || 0;
     else if (statName === 'crit') {
       val = unit.critMod || 0;
+      if (unit.side === 'hero' && state && state.dailySeed && state.dailySeed.mutator && state.dailySeed.mutator.id === 'desperate_edge' && unit.hp > 0 && unit.hp < (unit.maxHp || 1) * 0.5) val += 10;
       if (unit.side === 'hero' && state && state.resonanceChain >= 2) {
         const _rcfg = (global && global.DDRetention && global.DDRetention.RESONANCE_CONFIG) ? global.DDRetention.RESONANCE_CONFIG : null;
         val += (_rcfg && typeof _rcfg.tier1CritBonus === 'number') ? _rcfg.tier1CritBonus : 3;
@@ -648,7 +649,8 @@
     const rawAmt = Number(amount) || 0;
     if (rawAmt <= 0) return 0;
     const grievMul = (unit.grievous > 0 && !(opts && opts.ignoreGrievous)) ? 0.55 : 1;
-    const amt = Math.max(1, Math.round(rawAmt * grievMul));
+    const dailyHealMul = (state && state.dailySeed && state.dailySeed.mutator && state.dailySeed.mutator.id === 'blood_pact') ? 1.20 : 1;
+    const amt = Math.max(1, Math.round(rawAmt * grievMul * dailyHealMul));
     const maxHp = Math.max(1, Number(unit.maxHp) || 40);
     const before = Number(unit.hp) || 0;
     const baseHp = (opts && opts.floorOne) ? Math.max(1, before) : before;
@@ -1338,6 +1340,7 @@
     compactSide(enemies);
 
     const state = {
+      dailySeed: safeOpts.dailySeed || null,
       round: 0,
       torch: clamp(torch, 0, 100),
       region,
@@ -1799,6 +1802,23 @@
   function startNextRound(state) {
     if (state.status !== 'ongoing') return;
     state.round += 1;
+    if (state.dailySeed && state.dailySeed.mutator) { /* daily_round_hook */
+      const _dmId = state.dailySeed.mutator.id;
+      if (_dmId === 'ember_surge') {
+        state.torch = Math.max(0, (Number(state.torch) || 0) - 3);
+        logEvent(state, '🔥 [每日词缀·烬火狂潮] 炙热余烬灼烧火把，光照额外 -3！');
+      } else if (_dmId === 'void_tide' && state.round >= 3) {
+        let _cdCut = 0;
+        for (let hi = 0; hi < (state.heroes || []).length; hi++) {
+          const hh = state.heroes[hi];
+          if (!hh || hh.dead || !hh.skillCds) continue;
+          for (const skId of Object.keys(hh.skillCds)) {
+            if (hh.skillCds[skId] > 0) { hh.skillCds[skId] = Math.max(0, hh.skillCds[skId] - 1); _cdCut++; }
+          }
+        }
+        if (_cdCut > 0) logEvent(state, '🌀 [每日词缀·虚空潮汐] 第 ' + state.round + ' 回合全员技能冷却额外 -1！');
+      }
+    }
     if (global && global.DDRetention && typeof global.DDRetention.onRoundDecay === 'function') global.DDRetention.onRoundDecay(state);
     if (typeof DDBattlefieldPrimitives !== 'undefined' && typeof DDBattlefieldPrimitives.tickBattlefieldPrimitivesRoundEnd === 'function') { DDBattlefieldPrimitives.tickBattlefieldPrimitivesRoundEnd(state); }
     for (let i = 0; i < state.enemies.length; i++) {
@@ -1971,6 +1991,7 @@
       const _modStress = state.modSettings ? clamp(Number(state.modSettings.stressGainMul) || 1, 0.25, 2.5) : 1;
       let mul = _tbMul * _diffMul * _modStress;
       if (state.region && state.region.mechanic && state.region.mechanic.id === 'eldritch_whisper') mul *= 1.2;
+      if (state.dailySeed && state.dailySeed.mutator && state.dailySeed.mutator.id === 'blood_pact') mul *= 1.15; /* daily_blood_pact_stress */
       const pmS = hero.progMods || {};
       if (state.torch < 50 && pmS.lowLightStressVuln) mul *= (1 + pmS.lowLightStressVuln / 100);
       if (state.torch >= 75 && pmS.highLightStressRes) mul *= Math.max(0.4, 1 - pmS.highLightStressRes / 100);
@@ -2160,6 +2181,22 @@
     if (!target || target.dead) return 0;
 
     let dmg = Math.max(1, Math.round(rawDmg));
+    if (state && state.dailySeed && state.dailySeed.mutator) { /* daily_mutator_dmg */
+      const _dmId = state.dailySeed.mutator.id;
+      const _sl = String(sourceLabel || '');
+      const _o = opts || {};
+      if (_dmId === 'ember_surge' && (_o.dotType === 'burn' || _o.elem === 'burn' || _sl.indexOf('灼烧') !== -1 || _sl.indexOf('燃烧') !== -1)) {
+        dmg = Math.max(1, Math.round(dmg * 1.25));
+      } else if (_dmId === 'frost_conduct' && (_o.reactionKey === 'superconduct' || _sl.indexOf('超导') !== -1)) {
+        dmg = Math.max(1, Math.round(dmg * 1.30));
+      } else if (_dmId === 'blood_pact' && (_o.dotType === 'bleed' || _o.elem === 'bleed' || _sl.indexOf('流血') !== -1)) {
+        dmg = Math.max(1, Math.round(dmg * 1.20));
+      } else if (_dmId === 'aegis_bastion' && target.side === 'enemy' && target.tier === 'boss' && (target.shield || 0) > 0) {
+        dmg = Math.max(1, Math.round(dmg * 0.85));
+      } else if (_dmId === 'desperate_edge' && killer && killer.side === 'hero' && killer.hp > 0 && killer.hp < (killer.maxHp || 1) * 0.5) {
+        dmg = Math.max(1, Math.round(dmg * 1.28));
+      }
+    }
     const pierceRatio = armorPierce === true ? 1 : (typeof armorPierce === 'number' ? clamp(armorPierce, 0, 1) : 0);
     if (pierceRatio < 1 && !isDot && !target.isCorpse) {
       const prot = getStat(target, 'prot', state) * (1 - pierceRatio);
@@ -5815,7 +5852,7 @@
       if (isDD || highStress || lowHp) {
         criticalHeroes.push({
           uid: h.uid || h.id || ('hero_' + i),
-          name: String(h.nameZh || h.name || '英雄'),
+          name: String(h.zh_name || h.nameZh || h.name || h.id || '英雄'),
           deathsDoor: isDD,
           stress,
           hpPct: Math.round((hp / maxHp) * 100),
@@ -6089,7 +6126,7 @@
     startNextRound, stepNextTurn, executeSkill, chooseEnemyAction, chooseHeroAutoAction,
     simulateBattle, getStat, getResist, getTorchBracket, unitOccupiedRanks,
     unitCoversAnyRank, moveUnitInSide, shuffleSide, applyElementAndCheckReaction,
-    tagElement, resolveElementalReactions, diminishingStackFactor, computeFixedConsumption, applyHoT, applySoT, tickUnitHoTSoT, applyStress, clearDeathsDoorIfHealed, applyHeal, dispatchSetProcs, processTurnStart, pushUniqueMod, serializeCombatState, rehydrateCombatState,
+    tagElement, resolveElementalReactions, diminishingStackFactor, computeFixedConsumption, applyHoT, applySoT, tickUnitHoTSoT, applyStress, clearDeathsDoorIfHealed, applyHeal, applyDamage, dispatchSetProcs, processTurnStart, pushUniqueMod, serializeCombatState, rehydrateCombatState,
     VIRTUES, AFFLICTIONS, ELEM_KEYS, BOSS_PHASE_TELEGRAPHS, getBossTelegraphsForRegion,
     TACTICAL_STATUS_META,
     summarizeCombatPerformance,

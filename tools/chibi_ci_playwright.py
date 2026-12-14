@@ -1547,6 +1547,24 @@ def run_w_m1_card3_mobile_ux_geometry(browser, url: str) -> dict:
             page.wait_for_timeout(1100)
             page.evaluate("() => { const b = document.getElementById('ddCoachSkip'); if (b) b.click(); }")
             page.wait_for_timeout(200)
+            # M5_R37: Verify new-save progressive disclosure (<=12 visible buttons) & quick-start CTA before expanding full Hamlet
+            r37_onb = page.evaluate("""() => {
+                const btns = Array.from(document.querySelectorAll('button, [role="button"], .nav-tab, .m-hud-tab')).filter(el => {
+                    const r = el.getBoundingClientRect();
+                    const cs = getComputedStyle(el);
+                    return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && parseFloat(cs.opacity) > 0;
+                });
+                return {
+                    onboarding: document.body.classList.contains('dd-m5r37-onboarding'),
+                    visBtns: btns.length,
+                    hasQuickBtn: !!document.getElementById('btnQuickFirstBattle'),
+                    lpMs: window.DDOnboardingAndLongPress ? window.DDOnboardingAndLongPress.LONG_PRESS_MS : 0
+                };
+            }""")
+            if (not r37_onb["onboarding"]) or r37_onb["visBtns"] > 12 or (not r37_onb["hasQuickBtn"]) or r37_onb["lpMs"] != 350:
+                failures.append(f"{tag}:m5_r37_onboarding={r37_onb}")
+            page.evaluate("() => { const b = document.getElementById('btnExpandHamlet'); if (b) b.click(); }")
+            page.wait_for_timeout(150)
             town = page.evaluate("""() => {
                 const vw = window.innerWidth, vh = window.innerHeight;
                 const docOverflow = Math.max(0, document.documentElement.scrollWidth - vw);

@@ -1207,6 +1207,82 @@
     return rulesHtml + filterHtml + '<div class="dd-rx-grid">' + cardsHtml + '</div>';
   }
 
+  function renderM5TacticsCodexHtml(en) {
+    var parts = [];
+    // 1. Live Coverage Strip from DDMechUiBridge
+    var cov = (global && global.DDMechUiBridge && typeof global.DDMechUiBridge.getCoverageSummary === 'function')
+      ? global.DDMechUiBridge.getCoverageSummary() : null;
+    if (cov) {
+      parts.push(
+        '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;padding:8px 10px;border-radius:8px;background:rgba(15,23,42,0.86);border:1px solid rgba(250,204,21,0.34);font-size:11.5px;color:#fde68a;">' +
+          '<span>⚔️ ' + (en ? 'Unique Gear' : '区域专属装备') + ' <b>' + escHtml(cov.gears || 140) + '</b></span>' +
+          '<span>· 🏺 ' + (en ? 'Class Relics' : '职业圣契') + ' <b>' + escHtml(cov.relics || 15) + '</b></span>' +
+          '<span>· 🛡️ ' + (en ? 'Set Mechs' : '套装机制') + ' <b>' + escHtml(cov.sets || 42) + '</b></span>' +
+          '<span>· 👑 ' + (en ? 'Boss Archetypes' : '首领原型') + ' <b>' + escHtml(cov.bosses || 28) + '</b></span>' +
+        '</div>'
+      );
+    }
+
+    // 2. 6 Core M5 Tactical Primitives from DDCombatTooltip.KEYWORD_GLOSSARY
+    var kwList = (global && global.DDCombatTooltip && Array.isArray(global.DDCombatTooltip.KEYWORD_GLOSSARY))
+      ? global.DDCombatTooltip.KEYWORD_GLOSSARY : [];
+    var m5Targets = ['滞空姿态', '战场格区', '延迟雷 / 延时炸弹', '双单位连携', '战斗姿态', '二阶段质变觉醒'];
+    var m5Cards = [];
+    for (var i = 0; i < m5Targets.length; i++) {
+      var targetZh = m5Targets[i];
+      var found = kwList.find(function (x) { return x && x.zh === targetZh; });
+      if (found) {
+        m5Cards.push(
+          '<div style="padding:7px 9px;border-radius:7px;background:rgba(20,27,45,0.88);border:1px solid rgba(56,189,248,0.34);">' +
+            '<div style="font-weight:800;color:#7dd3fc;font-size:12px;margin-bottom:2px;">✦ ' + escHtml(en ? found.en : found.zh) + '</div>' +
+            '<div style="font-size:11.5px;color:#e2e8f0;line-height:1.4;">' + escHtml(en ? found.descEn : found.descZh) + '</div>' +
+          '</div>'
+        );
+      }
+    }
+    if (m5Cards.length) {
+      parts.push(
+        '<div style="font-weight:800;color:#fde047;font-size:13px;margin:4px 0 6px;">' + (en ? '⚡ Battlefield Primitives & Stage-2 Awakening' : '⚡ 六大核心战场原语与二阶质变') + '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:7px;margin-bottom:12px;">' + m5Cards.join('') + '</div>'
+      );
+    }
+
+    // 3. 7 Apex Boss Independent Subrules from DDM5ApexBossSubrules.APEX_BOSS_SUBRULES
+    var apexMap = (global && global.DDM5ApexBossSubrules && global.DDM5ApexBossSubrules.APEX_BOSS_SUBRULES) || null;
+    if (apexMap) {
+      var regionZh = Object.assign({
+        rlyeh_abyss: '拉莱耶深渊',
+        northern_frost: '极北霜林',
+        mediterranean_hades: '冥府地中海',
+        ancient_cradle: '古文明摇篮',
+        celtic_mists: '凯尔特迷雾',
+        yomi_hyakki: '黄泉百鬼',
+        mesoamerica_eclipse: '中美洲日蚀'
+      }, (global && global.DDMechUiBridge && global.DDMechUiBridge.REGION_ZH) || {});
+      var apexIds = Object.keys(apexMap);
+      var apexCards = apexIds.map(function (bid) {
+        var sp = apexMap[bid];
+        var regLabel = regionZh[sp.region] || sp.region || '';
+        return (
+          '<div style="padding:7px 9px;border-radius:7px;background:rgba(30,14,24,0.9);border:1px solid rgba(248,113,113,0.4);">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;">' +
+              '<strong style="color:#fde68a;font-size:12px;">👑 ' + escHtml(sp.titleZh) + '</strong>' +
+              '<span style="font-size:10.5px;color:#fca5a5;">' + escHtml(regLabel) + '</span>' +
+            '</div>' +
+            '<div style="font-size:11.5px;color:#f1f5f9;line-height:1.38;">' + escHtml(sp.ruleZh) + '</div>' +
+            '<div style="font-size:11px;color:#86efac;margin-top:2px;">💡 反制：' + escHtml(sp.counterZh) + '</div>' +
+          '</div>'
+        );
+      });
+      parts.push(
+        '<div style="font-weight:800;color:#fca5a5;font-size:13px;margin:4px 0 6px;">' + (en ? '👑 7 Apex Boss Independent Subrules' : '👑 七大区域关底首领独立子规则速查') + '</div>' +
+        '<div style="display:flex;flex-direction:column;gap:6px;">' + apexCards.join('') + '</div>'
+      );
+    }
+
+    return '<div class="dd-m5-tactics-codex" data-m5-tactics-codex="1" style="padding:10px 14px 14px;">' + parts.join('') + '</div>';
+  }
+
   function mountReactionCodex(defaultTab) {
     if (typeof document === 'undefined') return false;
     injectRxCodexStyles();
@@ -1259,15 +1335,21 @@
         panel.innerHTML = renderReactionCodexHtml(_rxCodexState);
       });
     }
-    if (defaultTab === 'glossary' || defaultTab === 'reactions') _rxCodexState.tab = defaultTab;
-    var isRx = _rxCodexState.tab === 'reactions';
+    if (defaultTab === 'glossary' || defaultTab === 'reactions' || defaultTab === 'm5_mechs') _rxCodexState.tab = defaultTab;
+    var curTab = _rxCodexState.tab;
+    var isRx = curTab === 'reactions';
+    var isM5 = curTab === 'm5_mechs';
     tabs.innerHTML =
-      '<button type="button" class="dd-glossary-tab' + (!isRx ? ' active' : '') + '" data-glossary-tab="glossary">' + (en ? '📖 Combat Glossary' : '📖 基础术语说明') + '</button>' +
-      '<button type="button" class="dd-glossary-tab' + (isRx ? ' active' : '') + '" data-glossary-tab="reactions">' + (en ? '⚗️ 48 Elemental Reactions' : '⚗️ 48 元素反应图鉴') + '</button>';
-    body.style.display = isRx ? 'none' : '';
+      '<button type="button" class="dd-glossary-tab' + (!isRx && !isM5 ? ' active' : '') + '" data-glossary-tab="glossary">' + (en ? '📖 Combat Glossary' : '📖 基础术语说明') + '</button>' +
+      '<button type="button" class="dd-glossary-tab' + (isRx ? ' active' : '') + '" data-glossary-tab="reactions">' + (en ? '⚗️ 48 Elemental Reactions' : '⚗️ 48 元素反应图鉴') + '</button>' +
+      '<button type="button" class="dd-glossary-tab' + (isM5 ? ' active' : '') + '" data-glossary-tab="m5_mechs">' + (en ? '⚔️ M5 Tactics & Apex Bosses' : '⚔️ M5 战术原语与关底律') + '</button>';
+    body.style.display = (isRx || isM5) ? 'none' : '';
     if (isRx) {
       panel.classList.add('active');
       panel.innerHTML = renderReactionCodexHtml(_rxCodexState);
+    } else if (isM5) {
+      panel.classList.add('active');
+      panel.innerHTML = renderM5TacticsCodexHtml(en);
     } else {
       panel.classList.remove('active');
     }
@@ -3932,6 +4014,7 @@
     filterReactions: filterReactions,
     renderReactionCodexHtml: renderReactionCodexHtml,
     mountReactionCodex: mountReactionCodex,
+    renderM5TacticsCodexHtml: renderM5TacticsCodexHtml,
     computeExpeditionReadiness: computeExpeditionReadiness,
     renderReadinessStripHtml: renderReadinessStripHtml,
     syncExpeditionReadinessStrip: syncExpeditionReadinessStrip,

@@ -334,11 +334,23 @@
       document.addEventListener('touchstart', _onGestureUnlock, unlockOpts);
       document.addEventListener('keydown', _onGestureUnlock, unlockOpts);
       document.addEventListener('click', _onGestureUnlock, unlockOpts);
-      document.addEventListener('visibilitychange', function () {
-        if (document.visibilityState === 'visible' && ctx && (ctx.state === 'suspended' || ctx.state === 'interrupted')) {
+      var _pauseBgAudio = function () {
+        if (ctx && ctx.state === 'running' && typeof ctx.suspend === 'function') {
+          try { ctx.suspend().catch(function () {}); } catch (_) {}
+        }
+      };
+      var _resumeBgAudio = function () {
+        if (!document.hidden && !isMuted() && ctx && (ctx.state === 'suspended' || ctx.state === 'interrupted') && typeof ctx.resume === 'function') {
           try { ctx.resume().catch(function () {}); } catch (_) {}
         }
+      };
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) _pauseBgAudio(); else _resumeBgAudio();
       });
+      if (global && typeof global.addEventListener === 'function') {
+        global.addEventListener('blur', _pauseBgAudio);
+        global.addEventListener('focus', _resumeBgAudio);
+      }
 
       // Sync mute & volume toggle changes
       document.addEventListener('change', function (ev) {

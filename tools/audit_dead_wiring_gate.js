@@ -409,7 +409,8 @@ try {
 // === GATE_5_VISUAL_10FIXES ===
 try {
   const vErrs = [];
-  const idxSrc = fs.readFileSync(path.join(report.repo, 'index.html'), 'utf8');
+  const _appMainP = path.join(report.repo, 'dd_rpg', 'dd_app_main.bundle.js');
+  const idxSrc = fs.readFileSync(path.join(report.repo, 'index.html'), 'utf8') + (fs.existsSync(_appMainP) ? '\n' + fs.readFileSync(_appMainP, 'utf8') : '');
   const cssSrc = fs.readFileSync(path.join(report.repo, 'dd_rpg', 'dd_base.css'), 'utf8');
   const rigSrc = fs.readFileSync(path.join(report.repo, 'dd_rpg', 'dd_dd_rig_engine.js'), 'utf8');
   const pjSrc = fs.readFileSync(path.join(report.repo, 'dd_rpg', 'dd_puppet_juice.js'), 'utf8');

@@ -43,6 +43,8 @@ def run_dead_logic_callgraph_audit(repo_root: Path) -> dict:
 
     sources = {"index.html": _strip_comments(idx_html)}
     for fp in sorted(dd_dir.glob("dd_*.js")):
+        if fp.name.endswith(".bundle.js"):
+            continue
         sources[fp.name] = _strip_comments(fp.read_text(encoding="utf-8", errors="replace"))
 
     node_probe = r"""
@@ -53,10 +55,23 @@ const root = process.argv[1];
 const dir = path.join(root, 'chibi-dungeon', 'dd_rpg');
 const idxHtml = fs.readFileSync(path.join(root, 'chibi-dungeon', 'index.html'), 'utf8');
 const files = [];
-const scRe = /<script\s+[^>]*src=["']dd_rpg\/(dd_[a-z0-9_]+\.js)(?:\?[^"']*)?["'][^>]*>/gi;
+const scRe = /<script\s+[^>]*src=["']dd_rpg\/(dd_[a-z0-9_.]+\.js)(?:\?[^"']*)?["'][^>]*>/gi;
 let _m;
 while ((_m = scRe.exec(idxHtml)) !== null) {
-  if (!files.includes(_m[1])) files.push(_m[1]);
+  const sf = _m[1];
+  if (sf.endsWith('.bundle.js')) {
+    const bp = path.join(dir, sf);
+    if (fs.existsSync(bp)) {
+      const bTxt = fs.readFileSync(bp, 'utf8');
+      const modRe = /\/\* === MODULE: dd_rpg\/(dd_[a-z0-9_]+\.js) === \*\//g;
+      let _mm;
+      while ((_mm = modRe.exec(bTxt)) !== null) {
+        if (!files.includes(_mm[1])) files.push(_mm[1]);
+      }
+    }
+  } else if (!files.includes(sf)) {
+    files.push(sf);
+  }
 }
 if (!files.length || files[0] !== 'dd_event_bus.js') {
   throw new Error('index.html script order violation: dd_event_bus.js must be 1st, got ' + files[0]);

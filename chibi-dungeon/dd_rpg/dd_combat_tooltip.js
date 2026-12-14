@@ -559,6 +559,12 @@
     { match: ['压力', 'Stress'], zh: '压力影响', en: 'Stress Impact', descZh: '对目标或自身施加的压力变化；满 100 触发折磨/美德检定。', descEn: 'Stress change applied; reaching 100 triggers an Affliction/Virtue check.' },
     { match: ['全体敌人', '前排2人', '后排2人', 'All Foes', 'Front 2', 'Back 2'], zh: '群体目标范围', en: 'Multi-Target Scope', descZh: '同时命中范围内多名敌人，可穿透「潜行」限制。', descEn: 'Hits multiple enemies at once and bypasses single-target Stealth.' },
     { match: ['全体友军', '单体友军', 'All Allies', 'Ally'], zh: '友军目标范围', en: 'Ally Target Scope', descZh: '作用于指定友军或全队，用于治疗、护盾、增益或减压。', descEn: 'Targets an ally or the whole party for heals, shields, buffs, or stress relief.' },
+    { match: ['滞空', '高空俯冲', 'Airborne'], zh: '滞空姿态', en: 'Airborne Stance', descZh: '进入空中姿态，免疫敌方近战直接锁定并强化俯冲/吐息变招。', descEn: 'Aerial stance that blocks enemy melee attacks and empowers dive/breath skills.' },
+    { match: ['格区', '战术格区', '潮阵', '熔岩格', 'Tile Zone'], zh: '战场格区', en: 'Battlefield Tile Zone', descZh: '铺设在指定站位上的持续地面效果，单位滞留、移动或出招时自动触发。', descEn: 'Persistent floor effect on a rank that triggers on stay, move, or strike.' },
+    { match: ['延迟雷', '延时炸弹', '定时炸弹', 'Delayed Bomb'], zh: '延迟雷 / 延时炸弹', en: 'Delayed Bomb', descZh: '附着在目标身上的倒计时炸弹，回合归零自动爆裂，或被推拉位移提前引爆。', descEn: 'Countdown bomb on a target; detonates at 0T or immediately when pushed/pulled.' },
+    { match: ['连携', '灵魂链接', '双单位连携', 'Unit Link'], zh: '双单位连携', en: 'Unit Link', descZh: '将两名单位绑定为连携状态，按规则传导伤害、护盾或负面效果。', descEn: 'Binds two units together to share damage, shields, or debuffs.' },
+    { match: ['姿态', '架势切换', 'Stance'], zh: '战斗姿态', en: 'Combat Stance', descZh: '切换单位专属姿态以改变技能形态或获得特殊防御特性（如滞空/反制架势）。', descEn: 'Shifts unit stance to transform skills or grant defensive traits.' },
+    { match: ['二阶段质变', '二阶觉醒', '质变分支', 'Stage-2'], zh: '二阶段质变觉醒', en: 'Stage-2 Awakening', descZh: '在圣殿解锁的技能二阶质变或英雄分支机制，在特定战场条件触发质变效果。', descEn: 'Sanctuary Stage-2 skill or hero branch awakening triggered under tactical conditions.' },
     { match: ['单体', '自身', 'Single', 'Self'], zh: '技能作用范围', en: 'Target Scope', descZh: '限定技能作用于单个目标或施法者自身。', descEn: 'Restricts this skill to a single target or the caster.' }
   ];
 
@@ -790,7 +796,7 @@
     if (!info || (!info.label && !info.desc && !info.html)) return;
     var pop = ensureStatusPopover();
     pop.textContent = '';
-    pop.style.maxHeight = 'calc(100vh - 20px)';
+    pop.style.maxHeight = 'calc(100dvh - 20px)';
     pop.style.overflowY = 'auto';
     if (info.label) {
       var b = document.createElement('b');

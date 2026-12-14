@@ -1,0 +1,414 @@
+/* M5_R42: Abyssal Uncapped Resource Sink & Post-Champion-3 Prestige Soft-Reset Legacy Talents */
+(function (global) {
+  'use strict';
+
+  const ABYSS_SINKS = [
+    {
+      id: 'abyss_might',
+      icon: '⚔️',
+      nameZh: '深渊锋刃',
+      descZh: '每级全队伤害 +2% · 破甲 +1%（无上限）',
+      cost(lv) {
+        return {
+          gold: Math.round(600 * Math.pow(1.28, lv)),
+          forgeOre: Math.round(12 * Math.pow(1.22, lv)),
+          heirlooms: 0,
+        };
+      },
+      bonus(lv) {
+        return { dmgPct: lv * 2, armorPenAdd: lv * 1 };
+      },
+    },
+    {
+      id: 'abyss_vital',
+      icon: '❤️',
+      nameZh: '深渊血契',
+      descZh: '每级全队最大生命 +3% · 压力抗性 +1%（无上限）',
+      cost(lv) {
+        return {
+          gold: Math.round(550 * Math.pow(1.28, lv)),
+          forgeOre: 0,
+          heirlooms: Math.round(4 * Math.pow(1.20, lv)),
+        };
+      },
+      bonus(lv) {
+        return { maxHpPct: lv * 3, stressResAdd: lv * 1 };
+      },
+    },
+    {
+      id: 'abyss_tempo',
+      icon: '⚡',
+      nameZh: '深渊疾影',
+      descZh: '每级全队暴击 +1.5% · 元素反应伤 +3%（无上限）',
+      cost(lv) {
+        return {
+          gold: Math.round(650 * Math.pow(1.28, lv)),
+          forgeOre: Math.round(10 * Math.pow(1.22, lv)),
+          heirlooms: Math.round(3 * Math.pow(1.18, lv)),
+        };
+      },
+      bonus(lv) {
+        return { critAdd: Math.round(lv * 1.5), reactDmgPct: lv * 3 };
+      },
+    },
+    {
+      id: 'abyss_fortune',
+      icon: '💎',
+      nameZh: '深渊聚宝',
+      descZh: '每级远征金币与传家宝收益 +4%（无上限）',
+      cost(lv) {
+        return {
+          gold: Math.round(700 * Math.pow(1.30, lv)),
+          forgeOre: 0,
+          heirlooms: Math.round(5 * Math.pow(1.22, lv)),
+        };
+      },
+      bonus(lv) {
+        return { lootPct: lv * 4 };
+      },
+    },
+  ];
+
+  const LEGACY_TALENTS = [
+    { id: 'ancestral_blood', icon: '🩸', nameZh: '先祖血脉', maxLv: 5, costPerLv: 1, descZh: '每级全队最大生命 +6%' },
+    { id: 'abyss_pierce', icon: '🗡️', nameZh: '深渊破壁', maxLv: 5, costPerLv: 1, descZh: '每级全队伤害 +5% · 暴击 +2%' },
+    { id: 'first_strike_momentum', icon: '⚡', nameZh: '初战蓄势', maxLv: 3, costPerLv: 2, descZh: '每级全队速度 +1 · 精准 +4' },
+    { id: 'eternal_sanctity', icon: '🛡️', nameZh: '永恒镇定', maxLv: 5, costPerLv: 1, descZh: '每级压力抗性 +5% · 开局护盾 +4%' },
+    { id: 'guild_dividend', icon: '👑', nameZh: '公会红利', maxLv: 5, costPerLv: 1, descZh: '每级远征金币与传家宝 +10%' },
+  ];
+
+  const PRESTIGE_REQ_CLEARS = 3;
+
+  function ensureState(G) {
+    if (!G || typeof G !== 'object') return null;
+    if (!G.abyssForge || typeof G.abyssForge !== 'object') {
+      G.abyssForge = { abyss_might: 0, abyss_vital: 0, abyss_tempo: 0, abyss_fortune: 0 };
+    }
+    ABYSS_SINKS.forEach(function (s) {
+      if (!Number.isFinite(G.abyssForge[s.id]) || G.abyssForge[s.id] < 0) G.abyssForge[s.id] = 0;
+    });
+    if (!Number.isFinite(G.championClears) || G.championClears < 0) G.championClears = 0;
+    if (!G.prestige || typeof G.prestige !== 'object') {
+      G.prestige = { rank: 0, points: 0, totalEarned: 0, talents: {} };
+    }
+    if (!G.prestige.talents || typeof G.prestige.talents !== 'object') G.prestige.talents = {};
+    LEGACY_TALENTS.forEach(function (t) {
+      if (!Number.isFinite(G.prestige.talents[t.id]) || G.prestige.talents[t.id] < 0) G.prestige.talents[t.id] = 0;
+    });
+    return G;
+  }
+
+  function getSinkSpec(sinkId) {
+    return ABYSS_SINKS.find(function (s) { return s.id === sinkId; }) || null;
+  }
+
+  function getTalentSpec(talentId) {
+    return LEGACY_TALENTS.find(function (t) { return t.id === talentId; }) || null;
+  }
+
+  function getTotalAbyssLevels(G) {
+    if (!G || !G.abyssForge) return 0;
+    return ABYSS_SINKS.reduce(function (acc, s) { return acc + (Number(G.abyssForge[s.id]) || 0); }, 0);
+  }
+
+  function upgradeAbyssSink(G, sinkId) {
+    ensureState(G);
+    const spec = getSinkSpec(sinkId);
+    if (!G || !spec) return { ok: false, reason: '无效熔炉槽位' };
+    const lv = Number(G.abyssForge[sinkId]) || 0;
+    const c = spec.cost(lv);
+    if ((G.gold || 0) < c.gold || (G.forgeOre || 0) < c.forgeOre || (G.heirlooms || 0) < c.heirlooms) {
+      return { ok: false, reason: '资源不足', cost: c };
+    }
+    G.gold = Math.max(0, (G.gold || 0) - c.gold);
+    G.forgeOre = Math.max(0, (G.forgeOre || 0) - c.forgeOre);
+    G.heirlooms = Math.max(0, (G.heirlooms || 0) - c.heirlooms);
+    G.abyssForge[sinkId] = lv + 1;
+    return { ok: true, sinkId: sinkId, newLevel: lv + 1, cost: c };
+  }
+
+  function computePrestigeReward(G) {
+    ensureState(G);
+    if (!G) return 0;
+    const clears = Math.max(0, Number(G.championClears) || 0);
+    const abyssSum = getTotalAbyssLevels(G);
+    return 3 + Math.floor(clears / 2) + Math.floor(abyssSum / 5);
+  }
+
+  function canPrestige(G) {
+    ensureState(G);
+    return !!(G && (G.championClears || 0) >= PRESTIGE_REQ_CLEARS);
+  }
+
+  function performPrestigeReset(G) {
+    ensureState(G);
+    if (!canPrestige(G)) {
+      return { ok: false, reason: '需先击败至少 ' + PRESTIGE_REQ_CLEARS + ' 名冠军/暗黑难度首领' };
+    }
+    const rewardPts = computePrestigeReward(G);
+    G.prestige.rank = (G.prestige.rank || 0) + 1;
+    if (global.DDChangelogFunnel && typeof global.DDChangelogFunnel.recordEvent === 'function') global.DDChangelogFunnel.recordEvent('prestige_reset');
+    G.prestige.points = (G.prestige.points || 0) + rewardPts;
+    G.prestige.totalEarned = (G.prestige.totalEarned || 0) + rewardPts;
+
+    // Soft reset campaign progression while preserving prestige, talents, codex & evo unlocks
+    G.week = 1;
+    G.gold = 650 + G.prestige.rank * 250;
+    G.forgeOre = 18 + G.prestige.rank * 6;
+    G.heirlooms = 12 + G.prestige.rank * 4;
+    G.bossRelics = 0;
+    G.vault = [];
+    G.exp = null;
+    G.championClears = 0;
+    ABYSS_SINKS.forEach(function (s) { G.abyssForge[s.id] = 0; });
+
+    // Soft-reset roster levels/stress while keeping heroes playable (zero softlock)
+    if (Array.isArray(G.roster)) {
+      G.roster.forEach(function (h) {
+        if (!h) return;
+        h.level = 0;
+        h.xp = 0;
+        h.stress = 0;
+        if (h.stats && Number.isFinite(h.stats.maxHp)) h.hp = h.stats.maxHp;
+        h.equips = {};
+      });
+    }
+    G.restingUids = [];
+    return { ok: true, newRank: G.prestige.rank, pointsGained: rewardPts, totalPoints: G.prestige.points };
+  }
+
+  function upgradeLegacyTalent(G, talentId) {
+    ensureState(G);
+    const spec = getTalentSpec(talentId);
+    if (!G || !spec) return { ok: false, reason: '无效传承天赋' };
+    const lv = Number(G.prestige.talents[talentId]) || 0;
+    if (lv >= spec.maxLv) return { ok: false, reason: '已达满级' };
+    if ((G.prestige.points || 0) < spec.costPerLv) return { ok: false, reason: '荣耀印记不足' };
+    G.prestige.points -= spec.costPerLv;
+    G.prestige.talents[talentId] = lv + 1;
+    return { ok: true, talentId: talentId, newLevel: lv + 1, remainingPoints: G.prestige.points };
+  }
+
+  function computeCombatBonuses(G) {
+    ensureState(G);
+    const out = {
+      maxHpPct: 0,
+      dmgPct: 0,
+      critAdd: 0,
+      spdAdd: 0,
+      accAdd: 0,
+      armorPenAdd: 0,
+      reactDmgPct: 0,
+      stressResAdd: 0,
+      startShieldPct: 0,
+      lootPct: 0,
+      lootMul: 1.0,
+    };
+    if (!G) return out;
+    ABYSS_SINKS.forEach(function (s) {
+      const lv = Number(G.abyssForge[s.id]) || 0;
+      if (lv <= 0) return;
+      const b = s.bonus(lv);
+      Object.keys(b).forEach(function (k) { out[k] = (out[k] || 0) + b[k]; });
+    });
+    const t = G.prestige.talents || {};
+    out.maxHpPct += (t.ancestral_blood || 0) * 6;
+    out.dmgPct += (t.abyss_pierce || 0) * 5;
+    out.critAdd += (t.abyss_pierce || 0) * 2;
+    out.spdAdd += (t.first_strike_momentum || 0) * 1;
+    out.accAdd += (t.first_strike_momentum || 0) * 4;
+    out.stressResAdd += (t.eternal_sanctity || 0) * 5;
+    out.startShieldPct += (t.eternal_sanctity || 0) * 4;
+    out.lootPct += (t.guild_dividend || 0) * 10;
+    out.lootMul = +(1 + out.lootPct / 100).toFixed(4);
+    return out;
+  }
+
+  function applyBonusesToHeroCopy(copy, G) {
+    if (!copy || !copy.stats || !G) return null;
+    const b = computeCombatBonuses(G);
+    if (b.maxHpPct > 0) {
+      const mul = 1 + b.maxHpPct / 100;
+      copy.stats.maxHp = Math.max(1, Math.round((copy.stats.maxHp || 30) * mul));
+      if (Number.isFinite(copy.hp)) copy.hp = Math.min(copy.stats.maxHp, Math.round(copy.hp * mul));
+    }
+    if (b.dmgPct > 0) copy.stats.dmgPct = (copy.stats.dmgPct || 0) + b.dmgPct;
+    if (b.critAdd > 0) copy.stats.critMod = (copy.stats.critMod || 0) + b.critAdd;
+    if (b.spdAdd > 0) copy.stats.spd = (copy.stats.spd || 5) + b.spdAdd;
+    if (b.accAdd > 0) copy.stats.accMod = (copy.stats.accMod || 0) + b.accAdd;
+    if (b.armorPenAdd > 0) copy.stats.armorPen = (copy.stats.armorPen || 0) + b.armorPenAdd;
+    if (b.reactDmgPct > 0) copy.stats.reactDmgPct = (copy.stats.reactDmgPct || 0) + b.reactDmgPct;
+    if (b.stressResAdd > 0) copy.stats.stressResist = (copy.stats.stressResist || 0) + b.stressResAdd;
+    return b;
+  }
+
+  function applyBonusesOnCombatStart(combatState, G) {
+    if (!combatState || !G) return null;
+    const b = computeCombatBonuses(G);
+    if (b.startShieldPct > 0 && Array.isArray(combatState.heroes)) {
+      combatState.heroes.forEach(function (h) {
+        if (!h || h.dead) return;
+        const sh = Math.max(1, Math.round((h.maxHp || 30) * (b.startShieldPct / 100)));
+        h.shield = (h.shield || 0) + sh;
+      });
+    }
+    const totalLv = getTotalAbyssLevels(G);
+    if ((totalLv > 0 || (G.prestige && G.prestige.rank > 0)) && Array.isArray(combatState.log)) {
+      combatState.log.push(
+        '🔥 [深渊熔炉 Lv.' + totalLv + ' / 荣耀阶级 ' + ((G.prestige && G.prestige.rank) || 0) + '] ' +
+        '伤害+' + b.dmgPct + '% · 生命+' + b.maxHpPct + '% · 暴击+' + b.critAdd + '% · 收益×' + b.lootMul
+      );
+    }
+    return b;
+  }
+
+  function getLiveG() {
+    if (global.__DD_M5_R37_API__ && typeof global.__DD_M5_R37_API__.getGameState === 'function') {
+      return global.__DD_M5_R37_API__.getGameState();
+    }
+    return null;
+  }
+
+  function persistLive() {
+    if (global.__DD_M5_R37_API__ && typeof global.__DD_M5_R37_API__.persist === 'function') {
+      global.__DD_M5_R37_API__.persist();
+    }
+    if (typeof global.renderAll === 'function') global.renderAll();
+  }
+
+  function renderAbyssPrestigePanel() {
+    if (typeof document === 'undefined') return;
+    const secGuild = document.getElementById('secGuild');
+    if (!secGuild) return;
+    const G = getLiveG();
+    if (!G) return;
+    ensureState(G);
+
+    let card = document.getElementById('ddM5R42AbyssPrestigeCard');
+    if (!card) {
+      card = document.createElement('div');
+      card.id = 'ddM5R42AbyssPrestigeCard';
+      card.style.cssText = 'margin:14px 0 8px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#1b1236 0%,#120d26 100%);border:1.5px solid rgba(168,85,247,0.52);color:#f5f0ff;';
+      secGuild.appendChild(card);
+    }
+    const b = computeCombatBonuses(G);
+    const ready = canPrestige(G);
+    const rew = computePrestigeReward(G);
+
+    const sinksHtml = ABYSS_SINKS.map(function (s) {
+      const lv = G.abyssForge[s.id] || 0;
+      const c = s.cost(lv);
+      const afford = (G.gold || 0) >= c.gold && (G.forgeOre || 0) >= c.forgeOre && (G.heirlooms || 0) >= c.heirlooms;
+      const costParts = [c.gold + '🪙'];
+      if (c.forgeOre > 0) costParts.push(c.forgeOre + '⛏️');
+      if (c.heirlooms > 0) costParts.push(c.heirlooms + '🏺');
+      return (
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.10);">' +
+          '<div style="min-width:170px;flex:1;">' +
+            '<div style="font-weight:800;font-size:13px;color:#fde68a;">' + s.icon + ' ' + s.nameZh + ' <span style="color:#c4b5fd;">Lv.' + lv + '</span></div>' +
+            '<div style="font-size:11.5px;color:#cbd5e1;margin-top:2px;">' + s.descZh + '</div>' +
+          '</div>' +
+          '<button type="button" class="q-btn ' + (afford ? 'q-btn-gold' : '') + '" data-abyss-up="' + s.id + '" style="min-height:44px;min-width:118px;font-size:12px;">强化 (' + costParts.join('+') + ')</button>' +
+        '</div>'
+      );
+    }).join('');
+
+    const talentsHtml = LEGACY_TALENTS.map(function (t) {
+      const lv = G.prestige.talents[t.id] || 0;
+      const maxed = lv >= t.maxLv;
+      const afford = !maxed && (G.prestige.points || 0) >= t.costPerLv;
+      return (
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(250,204,21,0.22);">' +
+          '<div style="min-width:170px;flex:1;">' +
+            '<div style="font-weight:800;font-size:12.5px;color:#fef08a;">' + t.icon + ' ' + t.nameZh + ' (' + lv + '/' + t.maxLv + ')</div>' +
+            '<div style="font-size:11.5px;color:#cbd5e1;">' + t.descZh + '</div>' +
+          '</div>' +
+          '<button type="button" class="q-btn ' + (afford ? 'q-btn-coral' : '') + '" data-legacy-up="' + t.id + '" style="min-height:44px;min-width:104px;font-size:12px;"' + (maxed ? ' disabled' : '') + '>' +
+            (maxed ? '已满级' : ('升级 (' + t.costPerLv + '👑)')) +
+          '</button>' +
+        '</div>'
+      );
+    }).join('');
+
+    card.innerHTML =
+      '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">' +
+        '<div>' +
+          '<div style="font-size:15px;font-weight:900;color:#e9d5ff;">🔥 深渊无尽熔炉 & 👑 荣耀传承（无上限终局成长）</div>' +
+          '<div style="font-size:12px;color:#cbd5e1;margin-top:2px;">当前总加成：伤害+' + b.dmgPct + '% · 生命+' + b.maxHpPct + '% · 暴击+' + b.critAdd + '% · 速度+' + b.spdAdd + ' · 收益×' + b.lootMul + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-bottom:12px;">' + sinksHtml + '</div>' +
+      '<div style="padding:10px 12px;border-radius:12px;background:rgba(88,28,135,0.26);border:1px solid rgba(250,204,21,0.38);">' +
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
+          '<div>' +
+            '<div style="font-weight:900;font-size:13.5px;color:#fde047;">👑 荣耀阶级 ' + G.prestige.rank + ' · 可用荣耀印记：' + G.prestige.points + '</div>' +
+            '<div style="font-size:11.5px;color:#e2e8f0;margin-top:2px;">冠军/暗黑首领击杀进度：' + G.championClears + '/' + PRESTIGE_REQ_CLEARS + '（达标后软重置周目与仓库，永久保留传承天赋并获得 +' + rew + ' 荣耀印记）</div>' +
+          '</div>' +
+          '<button type="button" id="btnTriggerPrestigeReset" class="q-btn ' + (ready ? 'q-btn-coral' : '') + '" style="min-height:44px;min-width:152px;font-size:12.5px;"' + (ready ? '' : ' disabled') + '>👑 荣耀软重置 (+' + rew + '印记)</button>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:7px;">' + talentsHtml + '</div>' +
+      '</div>';
+
+    card.querySelectorAll('[data-abyss-up]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const res = upgradeAbyssSink(G, btn.getAttribute('data-abyss-up'));
+        if (res.ok) persistLive();
+        renderAbyssPrestigePanel();
+      });
+    });
+    card.querySelectorAll('[data-legacy-up]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const res = upgradeLegacyTalent(G, btn.getAttribute('data-legacy-up'));
+        if (res.ok) persistLive();
+        renderAbyssPrestigePanel();
+      });
+    });
+    const resetBtn = card.querySelector('#btnTriggerPrestigeReset');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        const res = performPrestigeReset(G);
+        if (res.ok) persistLive();
+        renderAbyssPrestigePanel();
+      });
+    }
+  }
+
+  function boot() {
+    if (typeof document === 'undefined') return;
+    renderAbyssPrestigePanel();
+    const guildTab = document.querySelector('[data-sec="secGuild"], #tabGuild');
+    if (guildTab) {
+      guildTab.addEventListener('click', function () {
+        if (typeof setTimeout === 'function') setTimeout(renderAbyssPrestigePanel, 40);
+      });
+    }
+
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot, { once: true });
+    } else {
+      boot();
+    }
+  }
+
+  const api = {
+    ABYSS_SINKS: ABYSS_SINKS,
+    LEGACY_TALENTS: LEGACY_TALENTS,
+    PRESTIGE_REQ_CLEARS: PRESTIGE_REQ_CLEARS,
+    ensureState: ensureState,
+    upgradeAbyssSink: upgradeAbyssSink,
+    computePrestigeReward: computePrestigeReward,
+    canPrestige: canPrestige,
+    performPrestigeReset: performPrestigeReset,
+    upgradeLegacyTalent: upgradeLegacyTalent,
+    computeCombatBonuses: computeCombatBonuses,
+    applyBonusesToHeroCopy: applyBonusesToHeroCopy,
+    applyBonusesOnCombatStart: applyBonusesOnCombatStart,
+    renderAbyssPrestigePanel: renderAbyssPrestigePanel,
+  };
+
+  global.DDAbyssPrestige = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);

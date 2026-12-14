@@ -626,24 +626,6 @@
     return { healthy: okCnt === checks.length, score: score, passedCount: okCnt, totalCount: checks.length, checks: checks };
   }
 
-  var SAVE_ERROR_ZH_MAP = {
-    empty_input: '存档内容为空，请选择有效的 JSON 存档文件',
-    payload_too_large: '存档体积超过上限（最大 512KB），导入已拒绝',
-    invalid_json: '存档文件不是合法的 JSON 格式',
-    invalid_root: '存档数据结构异常，缺少根节点对象',
-    checksum_mismatch: '存档防篡改校验失败，文件可能已损坏或被修改',
-    import_returned_empty: '存档导入未返回有效状态',
-    import_exception: '存档导入过程发生异常',
-    export_exception: '存档导出过程发生异常'
-  };
-
-  function formatSaveErrorZh(errCode) {
-    var k = String(errCode == null ? '' : errCode).trim();
-    if (!k) return '未知存档校验异常';
-    if (Object.prototype.hasOwnProperty.call(SAVE_ERROR_ZH_MAP, k)) return SAVE_ERROR_ZH_MAP[k];
-    return /^[a-z0-9_]+$/i.test(k) ? '存档校验异常（格式或签名无效）' : k;
-  }
-
   if (global && global.DDEvents && typeof global.DDEvents.on === 'function') {
     global.DDEvents.on('save:export_request', function (ev) {
       try {
@@ -678,6 +660,544 @@
     });
   }
 
+
+  /* =========================================================================
+   * M5_R38: LZ-Compressed Short Save Code (OCDS1-), Async IndexedDB Dual-Write
+   *         + 3-Slot Rolling Auto-Snapshots + Safe PWA Service Worker Boot
+   * ========================================================================= */
+  var IDB_NAME = 'OverloadChibiDungeonDB';
+  var IDB_VERSION = 1;
+  var IDB_STORE = 'saves';
+  var SNAP_SLOTS = 3;
+  var LZ_PREFIX = 'OCDS1-';
+
+  var SAVE_ERROR_ZH_MAP = {
+    empty_input: '存档内容为空，请选择有效的 JSON 存档文件',
+    payload_too_large: '存档体积超过上限（最大 512KB），导入已拒绝',
+    invalid_json: '存档文件不是合法的 JSON 格式',
+    invalid_root: '存档数据结构异常，缺少根节点对象',
+    checksum_mismatch: '存档防篡改校验失败，文件可能已损坏或被修改',
+    import_returned_empty: '存档导入未返回有效状态',
+    import_exception: '存档导入过程发生异常',
+    export_exception: '存档导出过程发生异常'
+  };
+
+  function formatSaveErrorZh(err) {
+    var msg = (err && err.message) ? String(err.message) : String(err == null ? '' : err).trim();
+    if (!msg) return '未知存档校验异常';
+    if (Object.prototype.hasOwnProperty.call(SAVE_ERROR_ZH_MAP, msg)) return SAVE_ERROR_ZH_MAP[msg];
+    if (/quota|exceeded|storage/i.test(msg)) return '浏览器本地存储空间已满，请清理旧缓存或使用短码备份存档。';
+    if (/json|syntax|parse|unexpected/i.test(msg)) return '存档格式损坏或内容不完整，请检查是否复制了完整短码/JSON。';
+    if (/checksum|corrupt|invalid/i.test(msg)) return '存档短码校验失败，数据可能被截断或篡改。';
+    return /^[a-z0-9_]+$/i.test(msg) ? '存档校验异常（格式或签名无效）' : ('存档处理失败：' + msg);
+  }
+
+  // Self-contained UTF-8 <-> Uint8Array
+  function strToUtf8Bytes(str) {
+    if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(str);
+    var out = [];
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) { out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f)); }
+      else if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {
+        var c2 = str.charCodeAt(++i);
+        var cp = 0x10000 + (((c & 0x3ff) << 10) | (c2 & 0x3ff));
+        out.push(0xf0 | (cp >> 18), 0x80 | ((cp >> 12) & 0x3f), 0x80 | ((cp >> 6) & 0x3f), 0x80 | (cp & 0x3f));
+      } else { out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f)); }
+    }
+    return new Uint8Array(out);
+  }
+
+  function utf8BytesToStr(bytes) {
+    if (typeof TextDecoder !== 'undefined') return new TextDecoder().decode(bytes);
+    var s = '', i = 0;
+    while (i < bytes.length) {
+      var b0 = bytes[i++];
+      if (b0 < 0x80) s += String.fromCharCode(b0);
+      else if ((b0 & 0xe0) === 0xc0) s += String.fromCharCode(((b0 & 0x1f) << 6) | (bytes[i++] & 0x3f));
+      else if ((b0 & 0xf0) === 0xe0) s += String.fromCharCode(((b0 & 0x0f) << 12) | ((bytes[i++] & 0x3f) << 6) | (bytes[i++] & 0x3f));
+      else {
+        var cp = (((b0 & 0x07) << 18) | ((bytes[i++] & 0x3f) << 12) | ((bytes[i++] & 0x3f) << 6) | (bytes[i++] & 0x3f)) - 0x10000;
+        s += String.fromCharCode(0xd800 + (cp >> 10), 0xdc00 + (cp & 0x3ff));
+      }
+    }
+    return s;
+  }
+
+  // Fast pure-JS LZ77 compressor (window 4095, match 3..18, 0xFF escape token)
+  function lz77Compress(input) {
+    var n = input.length;
+    var out = [];
+    // Hash table for 3-byte prefixes to keep compression O(N)
+    var head = new Int32Array(4096);
+    head.fill(-1);
+    var prev = new Int32Array(n);
+    var i = 0;
+    while (i < n) {
+      var bestLen = 0, bestDist = 0;
+      if (i + 2 < n) {
+        var h = ((input[i] << 4) ^ (input[i + 1] << 2) ^ input[i + 2]) & 4095;
+        var pos = head[h];
+        prev[i] = pos;
+        head[h] = i;
+        var steps = 0;
+        while (pos >= 0 && (i - pos) <= 4095 && steps < 24) {
+          var maxL = Math.min(18, n - i);
+          if (input[pos] === input[i] && input[pos + 1] === input[i + 1] && input[pos + 2] === input[i + 2]) {
+            var l = 3;
+            while (l < maxL && input[pos + l] === input[i + l]) l++;
+            if (l > bestLen) {
+              bestLen = l;
+              bestDist = i - pos;
+              if (bestLen === 18) break;
+            }
+          }
+          pos = prev[pos];
+          steps++;
+        }
+      }
+      if (bestLen >= 4) {
+        // Token: 0xFF, ((bestLen - 3) << 4) | (bestDist >> 8), bestDist & 0xFF
+        out.push(0xff, (((bestLen - 3) & 0x0f) << 4) | ((bestDist >> 8) & 0x0f), bestDist & 0xff);
+        for (var k = 1; k < bestLen; k++) {
+          var j = i + k;
+          if (j + 2 < n) {
+            var hj = ((input[j] << 4) ^ (input[j + 1] << 2) ^ input[j + 2]) & 4095;
+            prev[j] = head[hj];
+            head[hj] = j;
+          }
+        }
+        i += bestLen;
+      } else {
+        var b = input[i++];
+        if (b === 0xff) {
+          out.push(0xff, 0x00); // escaped literal 0xFF
+        } else {
+          out.push(b);
+        }
+      }
+    }
+    return new Uint8Array(out);
+  }
+
+  function lz77Decompress(comp) {
+    var out = [];
+    var i = 0, n = comp.length;
+    while (i < n) {
+      var b = comp[i++];
+      if (b !== 0xff) {
+        out.push(b);
+      } else {
+        if (i >= n) throw new Error('corrupt_lz_stream');
+        var hi = comp[i++];
+        if (hi === 0x00) {
+          out.push(0xff);
+        } else {
+          if (i >= n) throw new Error('corrupt_lz_stream');
+          var lo = comp[i++];
+          var len = (hi >> 4) + 3;
+          var dist = ((hi & 0x0f) << 8) | lo;
+          if (dist <= 0 || dist > out.length) throw new Error('corrupt_lz_distance');
+          var start = out.length - dist;
+          for (var k = 0; k < len; k++) {
+            out.push(out[start + k]);
+          }
+        }
+      }
+    }
+    return new Uint8Array(out);
+  }
+
+  function bytesToBase64Url(bytes) {
+    var bin = '';
+    var chunk = 0x8000;
+    for (var i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    var b64 = (typeof btoa === 'function')
+      ? btoa(bin)
+      : Buffer.from(bytes).toString('base64');
+    return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function base64UrlToBytes(str) {
+    var clean = String(str || '').replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
+    while (clean.length % 4) clean += '=';
+    if (typeof atob === 'function') {
+      var bin = atob(clean);
+      var out = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+    return new Uint8Array(Buffer.from(clean, 'base64'));
+  }
+
+  function fnv1aHex(str) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193);
+    }
+    return (h >>> 0).toString(16).padStart(8, '0');
+  }
+
+  function encodeLzSaveCode(saveObj) {
+    var srcObj = (saveObj && typeof saveObj === 'object') ? saveObj : null;
+    if (!srcObj) return { ok: false, error: 'empty_save_object' };
+    try {
+      var jsonStr = JSON.stringify(srcObj, function (k, v) {
+        return (k === 'icon' && typeof v === 'string' && v.indexOf('data:image/svg+xml') === 0) ? undefined : v;
+      });
+      var rawBytes = strToUtf8Bytes(jsonStr);
+      var compBytes = lz77Compress(rawBytes);
+      var b64 = bytesToBase64Url(compBytes);
+      var chk = fnv1aHex(b64);
+      var code = LZ_PREFIX + chk + '-' + b64;
+      var ratio = rawBytes.length > 0 ? Math.round((1 - (code.length / rawBytes.length)) * 1000) / 10 : 0;
+      return {
+        ok: true,
+        code: code,
+        rawBytes: rawBytes.length,
+        codeLength: code.length,
+        savedPct: ratio
+      };
+    } catch (err) {
+      return { ok: false, error: formatSaveErrorZh(err) };
+    }
+  }
+
+  function decodeLzSaveCode(codeStr) {
+    var raw = String(codeStr || '').trim();
+    if (!raw || raw.indexOf(LZ_PREFIX) !== 0) {
+      return { ok: false, error: '短码格式不正确（需以 OCDS1- 开头）' };
+    }
+    var rest = raw.slice(LZ_PREFIX.length);
+    var dashIdx = rest.indexOf('-');
+    if (dashIdx !== 8) {
+      return { ok: false, error: '短码校验头缺失或已损坏' };
+    }
+    var chk = rest.slice(0, 8);
+    var b64 = rest.slice(9).replace(/\s+/g, '');
+    if (fnv1aHex(b64) !== chk) {
+      return { ok: false, error: '短码校验和不匹配，可能复制不完整' };
+    }
+    try {
+      var compBytes = base64UrlToBytes(b64);
+      var rawBytes = lz77Decompress(compBytes);
+      var jsonStr = utf8BytesToStr(rawBytes);
+      var parsed = JSON.parse(jsonStr);
+      var migrated = migrateAndRepairSave(parsed);
+      return { ok: true, state: migrated.state || migrated, rawBytes: rawBytes.length };
+    } catch (err) {
+      return { ok: false, error: formatSaveErrorZh(err) };
+    }
+  }
+
+  // Async IndexedDB Dual-Write & 3-Slot Rolling Auto-Snapshots
+  function openSaveIdb() {
+    return new Promise(function (resolve, reject) {
+      if (typeof indexedDB === 'undefined') return reject(new Error('indexeddb_unavailable'));
+      try {
+        var req = indexedDB.open(IDB_NAME, IDB_VERSION);
+        req.onupgradeneeded = function (ev) {
+          var db = ev.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE, { keyPath: 'slot' });
+          }
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { reject(req.error || new Error('idb_open_failed')); };
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  function idbGetAll(db) {
+    return new Promise(function (resolve, reject) {
+      var tx = db.transaction(IDB_STORE, 'readonly');
+      var store = tx.objectStore(IDB_STORE);
+      var req = store.getAll();
+      req.onsuccess = function () { resolve(req.result || []); };
+      req.onerror = function () { reject(req.error); };
+    });
+  }
+
+  function idbPutMany(db, records) {
+    return new Promise(function (resolve, reject) {
+      var tx = db.transaction(IDB_STORE, 'readwrite');
+      var store = tx.objectStore(IDB_STORE);
+      for (var i = 0; i < records.length; i++) store.put(records[i]);
+      tx.oncomplete = function () { resolve(true); };
+      tx.onerror = function () { reject(tx.error); };
+    });
+  }
+
+  function writeIndexedDbMirror(saveObj, forceSnapshot) {
+    if (!saveObj || typeof saveObj !== 'object') return Promise.resolve({ ok: false, reason: 'invalid_save' });
+    return openSaveIdb().then(function (db) {
+      return idbGetAll(db).then(function (all) {
+        var now = Date.now();
+        var meta = {
+          ts: now,
+          week: Number(saveObj.week) || 1,
+          gold: Number(saveObj.gold) || 0,
+          saveSeq: Number(saveObj.saveSeq) || 0,
+          rosterCount: Array.isArray(saveObj.roster) ? saveObj.roster.length : 0
+        };
+        var payloadJson = JSON.stringify(saveObj);
+        var updates = [{ slot: 'primary', ts: now, meta: meta, json: payloadJson }];
+
+        // Maintain 3 rolling snapshots (snap_0 newest -> snap_2 oldest)
+        var snaps = all.filter(function (r) { return r && /^snap_[0-2]$/.test(r.slot); })
+          .sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+        var latest = snaps[0];
+        var shouldRotate = !!forceSnapshot || !latest ||
+          (latest.meta && (latest.meta.saveSeq !== meta.saveSeq || latest.meta.week !== meta.week)) ||
+          (now - (latest.ts || 0) >= 60000);
+
+        if (shouldRotate) {
+          var nextSnaps = [{ ts: now, meta: meta, json: payloadJson }].concat(snaps).slice(0, SNAP_SLOTS);
+          for (var i = 0; i < nextSnaps.length; i++) {
+            updates.push({
+              slot: 'snap_' + i,
+              ts: nextSnaps[i].ts,
+              meta: nextSnaps[i].meta,
+              json: nextSnaps[i].json
+            });
+          }
+        }
+        return idbPutMany(db, updates).then(function () {
+          try { db.close(); } catch (_) {}
+          return { ok: true, rotated: shouldRotate, slotCount: Math.min(SNAP_SLOTS, snaps.length + (shouldRotate ? 1 : 0)) };
+        });
+      });
+    }).catch(function (err) {
+      return { ok: false, reason: String(err && err.message || err) };
+    });
+  }
+
+  function listIndexedDbSnapshots() {
+    return openSaveIdb().then(function (db) {
+      return idbGetAll(db).then(function (all) {
+        try { db.close(); } catch (_) {}
+        return all.filter(function (r) { return r && /^snap_[0-2]$/.test(r.slot); })
+          .sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); })
+          .map(function (r) {
+            return { slot: r.slot, ts: r.ts, meta: r.meta || {}, bytes: (r.json || '').length };
+          });
+      });
+    }).catch(function () { return []; });
+  }
+
+  function restoreIndexedDbSnapshot(slotKey) {
+    var key = String(slotKey || 'primary');
+    return openSaveIdb().then(function (db) {
+      return idbGetAll(db).then(function (all) {
+        try { db.close(); } catch (_) {}
+        var rec = all.find(function (r) { return r && r.slot === key; });
+        if (!rec || !rec.json) return { ok: false, error: '未找到指定快照槽位' };
+        var parsed = JSON.parse(rec.json);
+        var migrated = migrateAndRepairSave(parsed);
+        var clean = migrated.state || migrated;
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(clean)); } catch (_) {}
+        if (typeof global.__DD_VALIDATE_IMPORT__ === 'function') {
+          try { global.__DD_VALIDATE_IMPORT__(clean); } catch (_) {}
+        }
+        return { ok: true, slot: key, state: clean, meta: rec.meta || {} };
+      });
+    }).catch(function (err) {
+      return { ok: false, error: formatSaveErrorZh(err) };
+    });
+  }
+
+  function recoverFromIndexedDbIfMissing() {
+    try {
+      if (typeof localStorage !== 'undefined' && localStorage.getItem(SAVE_KEY)) {
+        return Promise.resolve({ recovered: false, reason: 'local_present' });
+      }
+    } catch (_) {}
+    return restoreIndexedDbSnapshot('primary').then(function (res) {
+      return { recovered: !!(res && res.ok), res: res };
+    });
+  }
+
+  // Non-invasive debounced dual-write hook on localStorage.setItem(SAVE_KEY, ...)
+  var _idbSyncTimer = null;
+  function installDualWriteHook() {
+    if (typeof window === 'undefined' || !window.localStorage || window.__DD_IDB_DUALWRITE_HOOKED__) return;
+    window.__DD_IDB_DUALWRITE_HOOKED__ = true;
+    try {
+      var origSet = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k, v) {
+        origSet.call(this, k, v);
+        if (k === SAVE_KEY && typeof v === 'string' && v.length > 2) {
+          if (typeof setTimeout === 'function') {
+            if (_idbSyncTimer && typeof clearTimeout === 'function') clearTimeout(_idbSyncTimer);
+            var rawCopy = v;
+            _idbSyncTimer = setTimeout(function () {
+              _idbSyncTimer = null;
+              try { writeIndexedDbMirror(JSON.parse(rawCopy), false); } catch (_) {}
+            }, 250);
+          }
+        }
+      };
+    } catch (_) {}
+  }
+
+  // Safe PWA Service Worker Registration (HTTP/HTTPS only; zero errors on file://)
+  function registerPwaServiceWorker() {
+    if (typeof window === 'undefined' || typeof navigator === 'undefined') return Promise.resolve({ ok: false, reason: 'no_browser' });
+    var proto = window.location && window.location.protocol;
+    if (proto !== 'https:' && proto !== 'http:') {
+      return Promise.resolve({ ok: false, reason: 'non_http_origin' });
+    }
+    if (!('serviceWorker' in navigator)) {
+      return Promise.resolve({ ok: false, reason: 'sw_unsupported' });
+    }
+    return navigator.serviceWorker.register('./sw.js', { scope: './' })
+      .then(function (reg) { return { ok: true, scope: reg.scope }; })
+      .catch(function (err) { return { ok: false, reason: String(err && err.message || err) }; });
+  }
+
+  // Settings Modal UI Injection: LZ Short Code Copy/Import + 3-Slot IndexedDB Snapshot Rollback
+  function mountSettingsSaveToolsUi() {
+    if (typeof document === 'undefined') return;
+    var bar = document.getElementById('settingsSaveActions');
+    if (!bar || document.getElementById('btnCopyLzSaveCode')) return;
+
+    var btnCopy = document.createElement('button');
+    btnCopy.type = 'button';
+    btnCopy.id = 'btnCopyLzSaveCode';
+    btnCopy.className = 'q-btn q-btn-gold';
+    btnCopy.textContent = '📋 复制短码';
+    btnCopy.title = '生成 LZ 压缩短存档码（OCDS1-...）';
+
+    var btnImp = document.createElement('button');
+    btnImp.type = 'button';
+    btnImp.id = 'btnImportLzSaveCode';
+    btnImp.className = 'q-btn';
+    btnImp.textContent = '🔑 短码导入';
+    btnImp.title = '粘贴 OCDS1-... 短码恢复存档';
+
+    var btnSnap = document.createElement('button');
+    btnSnap.type = 'button';
+    btnSnap.id = 'btnToggleIdbSnapshots';
+    btnSnap.className = 'q-btn';
+    btnSnap.textContent = '🛡️ 3槽快照';
+    btnSnap.title = '查看 IndexedDB 异步双写 3 槽自动快照';
+
+    var panel = document.createElement('div');
+    panel.id = 'ddM5R38SavePanel';
+    panel.style.cssText = 'display:none;width:100%;margin-top:8px;padding:10px 12px;border-radius:10px;background:#1a1330;border:1px solid rgba(251,191,36,0.42);color:#f3ecff;font-size:12px;box-sizing:border-box;';
+
+    bar.appendChild(btnCopy);
+    bar.appendChild(btnImp);
+    bar.appendChild(btnSnap);
+    bar.appendChild(panel);
+
+    btnCopy.onclick = function () {
+      var snapObj = (typeof window.__DD_GET_SAVE_SNAPSHOT__ === 'function')
+        ? window.__DD_GET_SAVE_SNAPSHOT__()
+        : (function () { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (_) { return {}; } })();
+      var enc = encodeLzSaveCode(snapObj);
+      panel.style.display = 'block';
+      if (!enc.ok) {
+        panel.innerHTML = '<div style="color:#fca5a5;">❌ ' + enc.error + '</div>';
+        return;
+      }
+      var copied = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(enc.code).catch(function () {});
+          copied = true;
+        }
+      } catch (_) {}
+      panel.innerHTML =
+        '<div style="font-weight:800;color:#fde68a;margin-bottom:6px;">✅ LZ 短码已生成（压缩率 ' + enc.savedPct + '% · ' + enc.codeLength + ' 字符）' + (copied ? ' · 已复制' : '') + '</div>' +
+        '<textarea id="ddLzCodeOutput" readonly rows="3" style="width:100%;box-sizing:border-box;background:#0e0a1c;color:#e9d5ff;border:1px solid rgba(167,139,250,0.4);border-radius:8px;padding:6px;font-size:11px;font-family:monospace;user-select:text;-webkit-user-select:text;"></textarea>';
+      var ta = document.getElementById('ddLzCodeOutput');
+      if (ta) { ta.value = enc.code; ta.select(); }
+    };
+
+    btnImp.onclick = function () {
+      panel.style.display = 'block';
+      panel.innerHTML =
+        '<div style="font-weight:800;color:#fde68a;margin-bottom:6px;">🔑 粘贴 OCDS1-... 短码导入存档：</div>' +
+        '<textarea id="ddLzCodeInput" rows="3" placeholder="粘贴以 OCDS1- 开头的短存档码..." style="width:100%;box-sizing:border-box;background:#0e0a1c;color:#f8f5ff;border:1px solid rgba(167,139,250,0.45);border-radius:8px;padding:6px;font-size:11px;font-family:monospace;user-select:text;-webkit-user-select:text;"></textarea>' +
+        '<div style="display:flex;gap:8px;align-items:center;margin-top:6px;"><button type="button" class="q-btn q-btn-gold" id="btnApplyLzCode">✅ 验证并恢复</button><span id="ddLzImportMsg" style="font-size:11.5px;color:#cbd5e1;"></span></div>';
+      var applyBtn = document.getElementById('btnApplyLzCode');
+      if (applyBtn) {
+        applyBtn.onclick = function () {
+          var inp = document.getElementById('ddLzCodeInput');
+          var msgEl = document.getElementById('ddLzImportMsg');
+          var dec = decodeLzSaveCode(inp ? inp.value : '');
+          if (!dec.ok) {
+            if (msgEl) { msgEl.style.color = '#fca5a5'; msgEl.textContent = '❌ ' + dec.error; }
+            return;
+          }
+          var res = (typeof window.__DD_VALIDATE_IMPORT__ === 'function')
+            ? window.__DD_VALIDATE_IMPORT__(dec.state)
+            : { ok: true, msg: '✅ 短码存档已恢复！' };
+          if (msgEl) {
+            msgEl.style.color = res.ok ? '#86efac' : '#fca5a5';
+            msgEl.textContent = res.msg || (res.ok ? '✅ 短码导入成功！' : '❌ 导入校验失败');
+          }
+        };
+      }
+    };
+
+    btnSnap.onclick = function () {
+      panel.style.display = 'block';
+      panel.innerHTML = '<div style="color:#cbd5e1;">正在读取 IndexedDB 3 槽自动快照...</div>';
+      listIndexedDbSnapshots().then(function (snaps) {
+        if (!snaps.length) {
+          panel.innerHTML = '<div style="color:#fde68a;">🛡️ IndexedDB 异步双写已就绪，首次推进或保存后将自动生成 3 槽滚动快照。</div>';
+          return;
+        }
+        var rows = snaps.map(function (s, idx) {
+          var tStr = new Date(s.ts || Date.now()).toLocaleTimeString();
+          var m = s.meta || {};
+          return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;margin-top:4px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(167,139,250,0.28);">' +
+            '<span><b>槽位 #' + (idx + 1) + '</b> · 第 ' + (m.week || 1) + ' 周 · 🪙' + (m.gold || 0) + ' · 英雄 ' + (m.rosterCount || 0) + ' · ' + tStr + '</span>' +
+            '<button type="button" class="q-btn" data-restore-snap="' + s.slot + '">恢复</button></div>';
+        }).join('');
+        panel.innerHTML = '<div style="font-weight:800;color:#fde68a;margin-bottom:4px;">🛡️ IndexedDB 异步双写快照（共 ' + snaps.length + '/3 槽）</div>' + rows;
+        panel.querySelectorAll('[data-restore-snap]').forEach(function (b) {
+          b.onclick = function () {
+            restoreIndexedDbSnapshot(b.getAttribute('data-restore-snap')).then(function (r) {
+              panel.innerHTML = r.ok
+                ? '<div style="color:#86efac;font-weight:800;">✅ 已从 IndexedDB 快照恢复存档！</div>'
+                : '<div style="color:#fca5a5;">❌ ' + (r.error || '恢复失败') + '</div>';
+            });
+          };
+        });
+      });
+    };
+  }
+
+  installDualWriteHook();
+  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    var bootM5R38 = function () {
+      mountSettingsSaveToolsUi();
+      registerPwaServiceWorker();
+      try {
+        var raw = localStorage.getItem(SAVE_KEY);
+        if (raw && raw.length > 2) {
+          writeIndexedDbMirror(JSON.parse(raw), false);
+        } else {
+          recoverFromIndexedDbIfMissing();
+        }
+      } catch (_) {}
+    };
+    if (document.readyState === 'loading' && typeof document.addEventListener === 'function') {
+      document.addEventListener('DOMContentLoaded', function () { if (typeof setTimeout === 'function') setTimeout(bootM5R38, 120); else bootM5R38(); });
+    } else if (typeof setTimeout === 'function') {
+      setTimeout(bootM5R38, 120);
+    }
+  }
+
   global.DDSaveGuard = {
     CURRENT_SCHEMA_VERSION: CURRENT_SCHEMA_VERSION,
     VALID_4K_SPRITES: VALID_4K_SPRITES,
@@ -688,6 +1208,13 @@
     importSaveSnapshot: importSaveSnapshot,
     computeSaveHealthDashboard: computeSaveHealthDashboard,
     computeSaveIntegrityChecklist: computeSaveIntegrityChecklist,
-    formatSaveErrorZh: formatSaveErrorZh
+    formatSaveErrorZh: formatSaveErrorZh,
+    encodeLzSaveCode: encodeLzSaveCode,
+    decodeLzSaveCode: decodeLzSaveCode,
+    writeIndexedDbMirror: writeIndexedDbMirror,
+    listIndexedDbSnapshots: listIndexedDbSnapshots,
+    restoreIndexedDbSnapshot: restoreIndexedDbSnapshot,
+    recoverFromIndexedDbIfMissing: recoverFromIndexedDbIfMissing,
+    registerPwaServiceWorker: registerPwaServiceWorker
   };
 })(typeof window !== 'undefined' ? window : globalThis);
