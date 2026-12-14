@@ -2694,6 +2694,1024 @@
     },
   };
 
+
+  // M5_R14_STAGE1_DEHOMO: 75/75 Hero-Unique Stage-1 Build Cards (Zero 15-template cross-hero shell)
+  const HERO_STAGE1_UNIQUE_CARDS = Object.freeze({
+  "ds_whale_0": {
+    "roleTag": "潮墙反震",
+    "roleColor": "#38bdf8",
+    "statuses": [
+      "🌊 潮墙格 2T反震",
+      "⬅️ 受击击退1格"
+    ],
+    "loopShort": "【潮墙护阵】潮幕盾在受护格立2T潮墙格，敌方命中该格必吃浪涌反震并击退1格",
+    "tradeoffShort": "代价：潮墙重锚负重，速度-1",
+    "tradeoffMods": {
+      "spd": -1
+    }
+  },
+  "ds_whale_1": {
+    "roleTag": "漩涡拖阵",
+    "roleColor": "#0ea5e9",
+    "statuses": [
+      "🌀 鲸尾拖拉 2格",
+      "🎯 射程延展3位"
+    ],
+    "loopShort": "【漩涡强曳】鲸尾击探至3号位将后排强拖2格贴脸，撞入前排格区即触发潮汐压制",
+    "tradeoffShort": "代价：漩涡摆尾露绽，闪避-6",
+    "tradeoffMods": {
+      "dodge": -6
+    }
+  },
+  "ds_whale_2": {
+    "roleTag": "潜冰引信",
+    "roleColor": "#22d3ee",
+    "statuses": [
+      "🧊 潜冰雷 2T延时",
+      "❄️ 邻格溅射冻结"
+    ],
+    "loopShort": "【潜冰延时】寒流扫在敌脚下埋2T潜冰引信，归零冻结目标并波及左右相邻格位",
+    "tradeoffShort": "代价：潜冰盲埋校准慢，命中-4",
+    "tradeoffMods": {
+      "acc": -4
+    }
+  },
+  "ds_whale_3": {
+    "roleTag": "同潮承链",
+    "roleColor": "#60a5fa",
+    "statuses": [
+      "🔗 同潮链 50%分伤",
+      "🛡️ 异常转护盾"
+    ],
+    "loopShort": "【同潮转盾】代承苦与队友结2T同潮链分摊50%直伤，并将队友1层异常转为自身护盾",
+    "tradeoffShort": "代价：同潮链共担惊惧，受压+8%",
+    "tradeoffMods": {
+      "stressTakenPct": 8
+    }
+  },
+  "ds_whale_4": {
+    "roleTag": "净潮突阵",
+    "roleColor": "#2dd4bf",
+    "statuses": [
+      "🍵 全位净潮茶雾",
+      "⚡ 施放突进1位"
+    ],
+    "loopShort": "【茶雾冲锋】净潮茶改写为全位可放的群体净化茶雾，施放后自身自动突进至1号位顶阵",
+    "tradeoffShort": "代价：净潮突阵卸甲前冲，护甲-4",
+    "tradeoffMods": {
+      "prot": -4
+    }
+  },
+  "gpt_dragon_0": {
+    "roleTag": "滞空吐息",
+    "roleColor": "#f97316",
+    "statuses": [
+      "🦅 滞空态 挡近战",
+      "🌋 熔岩格 2T灼烧"
+    ],
+    "loopShort": "【龙翼升空】龙息升空切换滞空态抵挡近战，并在目标脚下铺设2T持续灼烧的熔岩格",
+    "tradeoffShort": "代价：滞空迎风目标显眼，闪避-7",
+    "tradeoffMods": {
+      "dodge": -7
+    }
+  },
+  "gpt_dragon_1": {
+    "roleTag": "俯冲重砸",
+    "roleColor": "#ef4444",
+    "statuses": [
+      "☄️ 俯冲接地 双砸",
+      "💫 前排眩晕破阵"
+    ],
+    "loopShort": "【陨星俯冲】逆鳞冲自高空砸地切换接地态，前排双格重砸眩晕并引爆脚下熔岩格",
+    "tradeoffShort": "代价：俯冲砸地震裂鳞甲，护甲-5",
+    "tradeoffMods": {
+      "prot": -5
+    }
+  },
+  "gpt_dragon_2": {
+    "roleTag": "余烬引爆",
+    "roleColor": "#fb923c",
+    "statuses": [
+      "💣 余烬核 1T延时",
+      "💥 推拉提前引爆"
+    ],
+    "loopShort": "【移位引核】逆鳞爆在目标体内埋设1T余烬核，倒计时内被推拉移位即刻提前引爆",
+    "tradeoffShort": "代价：余烬蓄势引爆偏慢，速度-1且命中-3",
+    "tradeoffMods": {
+      "spd": -1,
+      "acc": -3
+    }
+  },
+  "gpt_dragon_3": {
+    "roleTag": "龙威碎阵",
+    "roleColor": "#f59e0b",
+    "statuses": [
+      "🐉 全排洗牌 1-4位",
+      "🛑 打断后排蓄力"
+    ],
+    "loopShort": "【龙威震阵】龙威吼强制打乱敌方1-4号全体站位顺序，并当场打断后排蓄力预警",
+    "tradeoffShort": "代价：龙威咆哮碎阵回气，速度-2",
+    "tradeoffMods": {
+      "spd": -2
+    }
+  },
+  "gpt_dragon_4": {
+    "roleTag": "熔壳反灼",
+    "roleColor": "#ea580c",
+    "statuses": [
+      "🔥 熔壳格 2T护身",
+      "🛡️ 触碰必吃灼烧"
+    ],
+    "loopShort": "【熔壳护格】泄压甲在自身脚下铺设2T熔壳格，任何近战触碰龙娘的敌人必吃灼烧",
+    "tradeoffShort": "代价：熔壳凝甲倾注守势，直伤-6%",
+    "tradeoffMods": {
+      "dmgPct": -6
+    }
+  },
+  "claude_flame_0": {
+    "roleTag": "燃炬神罚",
+    "roleColor": "#facc15",
+    "statuses": [
+      "🔦 燃炬-25火把",
+      "☀️ 无甲全排射线"
+    ],
+    "loopShort": "【燃炬贯罚】焚书直耗25点全局火把，改写为无视护甲与站位限制的全排神罚射线",
+    "tradeoffShort": "代价：燃炬孤注灼身，腐蚀抗性-15%",
+    "tradeoffMods": {
+      "res_blight": -15
+    }
+  },
+  "claude_flame_1": {
+    "roleTag": "血燃耀域",
+    "roleColor": "#f59e0b",
+    "statuses": [
+      "🩸 燃血10% +35光",
+      "👁️ 全排剥除潜行"
+    ],
+    "loopShort": "【血燃强光】燃血照献祭10%当前生命瞬拉+35全局火把，并剥除敌方全体潜行状态",
+    "tradeoffShort": "代价：血燃耀域透支生机，最大生命-6%",
+    "tradeoffMods": {
+      "maxHpPct": -6
+    }
+  },
+  "claude_flame_2": {
+    "roleTag": "日冕灼格",
+    "roleColor": "#fbbf24",
+    "statuses": [
+      "🌞 日冕格 2T前排",
+      "🎯 踏入灼烧+标记"
+    ],
+    "loopShort": "【日冕种格】齐燃在敌方1-2号位种下2T日冕格，敌方踏入或被推入即挂灼烧与标记",
+    "tradeoffShort": "代价：日冕立阵步履沉缓，速度-1且闪避-4",
+    "tradeoffMods": {
+      "spd": -1,
+      "dodge": -4
+    }
+  },
+  "claude_flame_3": {
+    "roleTag": "圣火延葬",
+    "roleColor": "#eab308",
+    "statuses": [
+      "🕯️ 圣火引信 2T",
+      "🔥 高光≥75全扩散"
+    ],
+    "loopShort": "【高光延葬】圣焰爆改写为2T圣火引信，引爆瞬间若火把≥75则额外扩散至敌方全体",
+    "tradeoffShort": "代价：圣火延葬分散收束，暴击-4%",
+    "tradeoffMods": {
+      "crit": -4
+    }
+  },
+  "claude_flame_4": {
+    "roleTag": "共明压链",
+    "roleColor": "#fde047",
+    "statuses": [
+      "🔗 共明链 2T队友",
+      "🔦 受10压转+5光"
+    ],
+    "loopShort": "【压转明光】暖炉盾与队友结2T共明链，队友每受10点压力即转化为+5点全局火把",
+    "tradeoffShort": "代价：共明压链分流圣光，治疗效果-15%",
+    "tradeoffMods": {
+      "healPct": -15
+    }
+  },
+  "gemini_cat_0": {
+    "roleTag": "昼阳贯刺",
+    "roleColor": "#fbbf24",
+    "statuses": [
+      "☀️ 昼阳态 切换",
+      "⚡ 穿透1+3号位"
+    ],
+    "loopShort": "【昼阳星贯】昼阳刺切换昼阳形态，将技能改写为穿透敌方1+3号位的直线星光贯刺",
+    "tradeoffShort": "代价：昼阳亮影舍弃潜匿，闪避-5",
+    "tradeoffMods": {
+      "dodge": -5
+    }
+  },
+  "gemini_cat_1": {
+    "roleTag": "夜幕星狙",
+    "roleColor": "#818cf8",
+    "statuses": [
+      "🌙 夜幕态 1T潜行",
+      "🎯 锁定3-4号后排"
+    ],
+    "loopShort": "【夜幕星矢】夜幕星切换夜幕形态进入1T潜行，星矢无视前排直锁敌方3-4号后排",
+    "tradeoffShort": "代价：夜幕星狙紧绷心神，受压+10%",
+    "tradeoffMods": {
+      "stressTakenPct": 10
+    }
+  },
+  "gemini_cat_2": {
+    "roleTag": "星影替身",
+    "roleColor": "#a78bfa",
+    "statuses": [
+      "🔄 任意队友换位",
+      "🪞 原格星影替身"
+    ],
+    "loopShort": "【双相留影】双相步与任意队友互换站位，并在原格留1T星影替身吸收下次单体攻击",
+    "tradeoffShort": "代价：星影分身削薄本体，最大生命-7%",
+    "tradeoffMods": {
+      "maxHpPct": -7
+    }
+  },
+  "gemini_cat_3": {
+    "roleTag": "折叠换位",
+    "roleColor": "#c084fc",
+    "statuses": [
+      "💣 折叠引信 1T",
+      "🔀 强制队尾对调"
+    ],
+    "loopShort": "【维度折爆】星界影埋下1T维度折叠引信，引爆时强制将目标与队尾敌人对调站位",
+    "tradeoffShort": "代价：折叠换位轻装卸防，护甲-3",
+    "tradeoffMods": {
+      "prot": -3
+    }
+  },
+  "gemini_cat_4": {
+    "roleTag": "星索溅链",
+    "roleColor": "#6366f1",
+    "statuses": [
+      "🔗 星索链 绑双敌",
+      "✨ 反应40%溅射"
+    ],
+    "loopShort": "【双子星链】维度索将两名敌人绑成2T星索链，任一触发元素反应另一名同步吃40%溅射",
+    "tradeoffShort": "代价：星索分流牵扯单体，直伤-5%",
+    "tradeoffMods": {
+      "dmgPct": -5
+    }
+  },
+  "grok_vamp_0": {
+    "roleTag": "血链转嫁",
+    "roleColor": "#f43f5e",
+    "statuses": [
+      "🩸 鲜血链 2T绑敌",
+      "♻️ 45%受击转嫁"
+    ],
+    "loopShort": "【鲜血透支】血幕宴将自身与目标绑为2T鲜血链接：敌掉血己回血，自身受击45%转嫁目标",
+    "tradeoffShort": "代价：鲜血转嫁排斥外疗，治疗效果-18%",
+    "tradeoffMods": {
+      "healPct": -18
+    }
+  },
+  "grok_vamp_1": {
+    "roleTag": "血池反哺",
+    "roleColor": "#e11d48",
+    "statuses": [
+      "🕳️ 血池格 2T流血",
+      "🩸 回合末反哺回血"
+    ],
+    "loopShort": "【血池陷落】恶语在目标脚下化出2T血池格，停留敌人回合末必吃流血并反哺吸血鬼生命",
+    "tradeoffShort": "代价：血池沸涌畏惧圣焰，灼烧抗性-15%",
+    "tradeoffMods": {
+      "res_burn": -15
+    }
+  },
+  "grok_vamp_2": {
+    "roleTag": "凝血延爆",
+    "roleColor": "#be123c",
+    "statuses": [
+      "💣 凝血咒 2T延时",
+      "💥 结算全层流血"
+    ],
+    "loopShort": "【凝血清算】血杯爆改为埋设2T凝血定时咒，引爆时立刻一次性结算目标全部剩余流血",
+    "tradeoffShort": "代价：凝血蓄咒延迟爆发，速度-1且灼烧抗性-12%",
+    "tradeoffMods": {
+      "spd": -1,
+      "res_burn": -12
+    }
+  },
+  "grok_vamp_3": {
+    "roleTag": "蝠群远穿",
+    "roleColor": "#9f1239",
+    "statuses": [
+      "🦇 蝠群态 后撤2格",
+      "🏹 全排血蝠穿透"
+    ],
+    "loopShort": "【蝠群虚化】沸血狂切换蝠群形态并后撤2格，期间所有咬击改写为全排远程血蝠穿透",
+    "tradeoffShort": "代价：蝠群虚化削弱体魄，护甲-4且最大生命-5%",
+    "tradeoffMods": {
+      "prot": -4,
+      "maxHpPct": -5
+    }
+  },
+  "grok_vamp_4": {
+    "roleTag": "噬喉拽杀",
+    "roleColor": "#fb7185",
+    "statuses": [
+      "🪝 3位拽前1格",
+      "🩸 流血续杯血链"
+    ],
+    "loopShort": "【噬喉拖咬】燃血牙探至3号位将猎物拖前1格，若目标正流血则额外为鲜血链接续杯1T",
+    "tradeoffShort": "代价：噬喉拽杀透支血契，最大生命-8%",
+    "tradeoffMods": {
+      "maxHpPct": -8
+    }
+  },
+  "sd_seed_0": {
+    "roleTag": "超导地表",
+    "roleColor": "#38bdf8",
+    "statuses": [
+      "⚡ 超导格 2T地表",
+      "❄️ 踏入自动反应"
+    ],
+    "loopShort": "【超导铺场】霜雷超导爆弹在目标格铺设2T超导地表，任意敌方踏入即自动触发霜雷反应",
+    "tradeoffShort": "代价：超导地表易燃反噬，灼烧抗性-14%",
+    "tradeoffMods": {
+      "res_burn": -14
+    }
+  },
+  "sd_seed_1": {
+    "roleTag": "毒网封位",
+    "roleColor": "#4ade80",
+    "statuses": [
+      "🕸️ 毒网 2-3位禁移",
+      "☠️ 强制挂剧毒"
+    ],
+    "loopShort": "【毒网封锁】神经毒素网在敌方2-3号位织出2T封锁毒网，禁止站位移动并挂剧毒持续伤",
+    "tradeoffShort": "代价：毒网封位偏重控场，直伤-6%且暴击-3%",
+    "tradeoffMods": {
+      "dmgPct": -6,
+      "crit": -3
+    }
+  },
+  "sd_seed_2": {
+    "roleTag": "瘟疫延罐",
+    "roleColor": "#22c55e",
+    "statuses": [
+      "🧪 瘟疫罐 2T延时",
+      "☣️ 复制异常给邻格"
+    ],
+    "loopShort": "【瘟疫延扩】异常瘟疫扩散改为埋2T瘟疫罐，引爆时将目标全套持续异常完整复制给邻格",
+    "tradeoffShort": "代价：瘟疫延罐携毒负重，速度-1且护甲-3",
+    "tradeoffMods": {
+      "spd": -1,
+      "prot": -3
+    }
+  },
+  "sd_seed_3": {
+    "roleTag": "极性换格",
+    "roleColor": "#a855f7",
+    "statuses": [
+      "🔀 1位与4位互换",
+      "⚡ 双格地表同爆"
+    ],
+    "loopShort": "【极性反转】相位反转弹强换敌方1号与4号位，并将两格已铺设的元素地表一并引爆",
+    "tradeoffShort": "代价：极性换格扰动准星，闪避-6且命中-3",
+    "tradeoffMods": {
+      "dodge": -6,
+      "acc": -3
+    }
+  },
+  "sd_seed_4": {
+    "roleTag": "过载导链",
+    "roleColor": "#f97316",
+    "statuses": [
+      "🔗 导电链 邻敌2T",
+      "⚡ 反应二次传导"
+    ],
+    "loopShort": "【过载传导】过载终爆将相邻两敌连成2T导电链，任一触发元素反应时自动二次传导邻敌",
+    "tradeoffShort": "代价：过载导链震荡神经，压抗-8",
+    "tradeoffMods": {
+      "stressResist": -8
+    }
+  },
+  "minimax_conch_0": {
+    "roleTag": "共鸣音域",
+    "roleColor": "#38bdf8",
+    "statuses": [
+      "🎵 共鸣格 2T我方",
+      "🔊 出手减压+回响"
+    ],
+    "loopShort": "【音域回响】潮汐咏叹在我方格位展开2T共鸣音域，格内队友出手即减压并触发音波回响",
+    "tradeoffShort": "代价：共鸣音域消耗元气，最大生命-5%",
+    "tradeoffMods": {
+      "maxHpPct": -5
+    }
+  },
+  "minimax_conch_1": {
+    "roleTag": "强弱双拍",
+    "roleColor": "#22d3ee",
+    "statuses": [
+      "🥁 强拍群体破防",
+      "🛡️ 弱拍全队护盾"
+    ],
+    "loopShort": "【双拍变奏】珊瑚齐奏切换强拍/弱拍双形态：强拍群体破防压制，弱拍全队护盾净压",
+    "tradeoffShort": "代价：强弱双拍切破防调，治疗效果-16%",
+    "tradeoffMods": {
+      "healPct": -16
+    }
+  },
+  "minimax_conch_2": {
+    "roleTag": "海妖诱拉",
+    "roleColor": "#06b6d4",
+    "statuses": [
+      "🌊 锁定后排双格",
+      "🪝 双目标前拉1格"
+    ],
+    "loopShort": "【诱潮拖阵】海妖寒潮改写为锁定敌方后排双格并同时前拉1格，强行瓦解远程阵型",
+    "tradeoffShort": "代价：海妖引吭暴露站位，护甲-4且闪避-4",
+    "tradeoffMods": {
+      "prot": -4,
+      "dodge": -4
+    }
+  },
+  "minimax_conch_3": {
+    "roleTag": "延迟和弦",
+    "roleColor": "#818cf8",
+    "statuses": [
+      "🎼 延迟和弦 1T",
+      "🔁 自动回放元素技"
+    ],
+    "loopShort": "【和弦复奏】贝壳终章埋下1T延迟和弦，下回合末自动再回放一次本回合最高元素技",
+    "tradeoffShort": "代价：延迟和弦放慢节拍，速度-1且暴击-3%",
+    "tradeoffMods": {
+      "spd": -1,
+      "crit": -3
+    }
+  },
+  "minimax_conch_4": {
+    "roleTag": "和声共链",
+    "roleColor": "#34d399",
+    "statuses": [
+      "🔗 和声链 2T队友",
+      "💚 治疗减压同步享"
+    ],
+    "loopShort": "【和声共振】破浪音波刺连结1名队友入2T和声链，海螺每次治疗或减压同步共享给该队友",
+    "tradeoffShort": "代价：和声共链专注辅唱，直伤-7%",
+    "tradeoffMods": {
+      "dmgPct": -7
+    }
+  },
+  "kimi_moon_0": {
+    "roleTag": "全排月狙",
+    "roleColor": "#eab308",
+    "statuses": [
+      "🎯 1-4位全图点杀",
+      "🛡️ 无视护卫拦截"
+    ],
+    "loopShort": "【月轮穿卫】赏金月轮改写为无视护卫与站位限制的1-4号位全图点杀，精准收割后排",
+    "tradeoffShort": "代价：全排月狙远距风偏，命中-5",
+    "tradeoffMods": {
+      "acc": -5
+    }
+  },
+  "kimi_moon_1": {
+    "roleTag": "悬赏斩印",
+    "roleColor": "#f59e0b",
+    "statuses": [
+      "⏳ 处决印 2T延时",
+      "💀 ≤25%血直接斩杀"
+    ],
+    "loopShort": "【悬赏处决】银月印记附加2T定时处决印，倒计时结束时若目标血量≤25%直接执行斩杀",
+    "tradeoffShort": "代价：悬赏斩印偏重收尾，暴伤-12%",
+    "tradeoffMods": {
+      "critDmg": -12
+    }
+  },
+  "kimi_moon_2": {
+    "roleTag": "月光聚域",
+    "roleColor": "#fde047",
+    "statuses": [
+      "🔦 拉升+25火把",
+      "🌕 后排聚光破潜行"
+    ],
+    "loopShort": "【信号聚光】月光照明弹瞬拉+25全局火把并在敌后排立2T聚光格，彻底破除潜行与闪避",
+    "tradeoffShort": "代价：月光聚域照亮自身，闪避-8",
+    "tradeoffMods": {
+      "dodge": -8
+    }
+  },
+  "kimi_moon_3": {
+    "roleTag": "钩锁逆换",
+    "roleColor": "#38bdf8",
+    "statuses": [
+      "↩️ 自身撤至4号位",
+      "🪝 猎物强拉2格"
+    ],
+    "loopShort": "【逆向钩锁】女仆钩锁将自身稳撤至4号位，同时把猎物强拉2格至前排暴露给近战队友",
+    "tradeoffShort": "代价：钩锁逆换轻甲机动，护甲-5",
+    "tradeoffMods": {
+      "prot": -5
+    }
+  },
+  "kimi_moon_4": {
+    "roleTag": "新月封区",
+    "roleColor": "#c084fc",
+    "statuses": [
+      "🌙 2-3位月轮封锁",
+      "🏹 移入移出自动补射"
+    ],
+    "loopShort": "【月轮封阵】新月齐射在敌方2-3号位布设2T封锁区，敌人移入或移出该区自动补射一箭",
+    "tradeoffShort": "代价：新月封区架枪固守，速度-1且直伤-4%",
+    "tradeoffMods": {
+      "spd": -1,
+      "dmgPct": -4
+    }
+  },
+  "glm_fox_0": {
+    "roleTag": "狐火墨阵",
+    "roleColor": "#fb923c",
+    "statuses": [
+      "🦊 狐火格 2T铺场",
+      "🔥 踏入灼烧+致盲"
+    ],
+    "loopShort": "【墨阵狐火】狐火论文在目标格铺设2T狐火墨阵，敌方踏入或换位入格即吃灼烧与致盲",
+    "tradeoffShort": "代价：狐火墨阵疏于护体，流血抗性-15%",
+    "tradeoffMods": {
+      "res_bleed": -15
+    }
+  },
+  "glm_fox_1": {
+    "roleTag": "熄灯暗幕",
+    "roleColor": "#6366f1",
+    "statuses": [
+      "🌑 压暗-20火把",
+      "💤 潜行+全体催眠"
+    ],
+    "loopShort": "【暗幕讲座】熄灯讲座主动压暗20点全局火把，自身入潜行并改写为敌全体催眠减命中",
+    "tradeoffShort": "代价：熄灯暗幕侵蚀心智，受压+9%",
+    "tradeoffMods": {
+      "stressTakenPct": 9
+    }
+  },
+  "glm_fox_2": {
+    "roleTag": "九尾窃链",
+    "roleColor": "#a855f7",
+    "statuses": [
+      "🔗 窃魂链 2T绑敌",
+      "✨ 敌增益自动转移"
+    ],
+    "loopShort": "【秘典窃魂】九尾窃魂与目标结2T窃魂链，目标获得任何护甲或增益时自动转移给狐娘",
+    "tradeoffShort": "代价：九尾窃链折损体格，最大生命-6%且护甲-3",
+    "tradeoffMods": {
+      "maxHpPct": -6,
+      "prot": -3
+    }
+  },
+  "glm_fox_3": {
+    "roleTag": "幻狐留替",
+    "roleColor": "#c084fc",
+    "statuses": [
+      "🦊 幻狐态 闪退4位",
+      "🪞 原格替身吃伤"
+    ],
+    "loopShort": "【虚实幻狐】幽影幻境切换幻狐形态闪退至4号位，并在原格留下替身吸收下次攻击",
+    "tradeoffShort": "代价：幻狐留替分神控影，直伤-4%",
+    "tradeoffMods": {
+      "dmgPct": -4
+    }
+  },
+  "glm_fox_4": {
+    "roleTag": "寒霜延时",
+    "roleColor": "#38bdf8",
+    "statuses": [
+      "❄️ 霜穴引信 2T",
+      "🛑 归零冻结断蓄力"
+    ],
+    "loopShort": "【点穴霜爆】寒霜点穴在敌体内封入2T霜穴引信，倒计时归零立刻冻结并打断敌方蓄力",
+    "tradeoffShort": "代价：寒霜延时凝滞步态，速度-1且灼烧抗性-10%",
+    "tradeoffMods": {
+      "spd": -1,
+      "res_burn": -10
+    }
+  },
+  "qwen_summon_0": {
+    "roleTag": "蜂巢雷域",
+    "roleColor": "#38bdf8",
+    "statuses": [
+      "🐝 电蜂巢 2T前排",
+      "⚡ 回合末感电脉冲"
+    ],
+    "loopShort": "【蜂巢脉冲】感电机蜂在敌方前排布设2T电蜂巢格，每回合末对格内敌人释放感电脉冲",
+    "tradeoffShort": "代价：蜂巢雷域遥控分心，闪避-5且护甲-3",
+    "tradeoffMods": {
+      "dodge": -5,
+      "prot": -3
+    }
+  },
+  "qwen_summon_1": {
+    "roleTag": "全域集火",
+    "roleColor": "#facc15",
+    "statuses": [
+      "🎯 无视护卫全锁定",
+      "🤖 全召唤体齐转向"
+    ],
+    "loopShort": "【蜂群集火】集火指令改写为无视护卫的全排锁定，强制所有已部署召唤体立刻转向齐射",
+    "tradeoffShort": "代价：全域集火分散校准，暴击-5%",
+    "tradeoffMods": {
+      "crit": -5
+    }
+  },
+  "qwen_summon_2": {
+    "roleTag": "哨兵炮台",
+    "roleColor": "#fb923c",
+    "statuses": [
+      "🔥 超载炮台态",
+      "🔫 普攻改双格扫射"
+    ],
+    "loopShort": "【炮台架设】烈焰哨兵切换超载炮台态，在脚下架设火炮格并让普攻改写为双格扫射",
+    "tradeoffShort": "代价：哨兵炮台架设迟缓，速度-2且闪避-5",
+    "tradeoffMods": {
+      "spd": -2,
+      "dodge": -5
+    }
+  },
+  "qwen_summon_3": {
+    "roleTag": "灵阵共生",
+    "roleColor": "#4ade80",
+    "statuses": [
+      "🔗 共生链 2T绑蜂",
+      "🛡️ 机蜂代承致死伤"
+    ],
+    "loopShort": "【机蜂代死】灵阵急救将濒危队友与机蜂连成2T共生链，致命伤害优先由机蜂代承抵死",
+    "tradeoffShort": "代价：灵阵共生分流生命，最大生命-5%且治疗效果-12%",
+    "tradeoffMods": {
+      "maxHpPct": -5,
+      "healPct": -12
+    }
+  },
+  "qwen_summon_4": {
+    "roleTag": "蜂群延核",
+    "roleColor": "#22d3ee",
+    "statuses": [
+      "💣 蜂群核 1T延时",
+      "⚡ 感电扩散相邻格"
+    ],
+    "loopShort": "【过载延核】蜂群终结改为埋设1T蜂群延时核，引爆时将感电电荷同步扩散至左右相邻格",
+    "tradeoffShort": "代价：蜂群延核过载耗神，压抗-6",
+    "tradeoffMods": {
+      "stressResist": -6
+    }
+  },
+  "wenxin_antique_0": {
+    "roleTag": "青花瓷阵",
+    "roleColor": "#60a5fa",
+    "statuses": [
+      "🏺 碎瓷格 2T敌阵",
+      "🩸 移位出手即割血"
+    ],
+    "loopShort": "【瓷片割阵】青花爆裂在敌方格位撒下2T碎瓷片格，敌人只要移位或出手即被割裂流血",
+    "tradeoffShort": "代价：青花瓷阵碎碴割手，流血抗性-12%",
+    "tradeoffMods": {
+      "res_bleed": -12
+    }
+  },
+  "wenxin_antique_1": {
+    "roleTag": "完碎双态",
+    "roleColor": "#3b82f6",
+    "statuses": [
+      "🏺 完好/碎瓷切换",
+      "🗡️ 碎瓷无甲穿双格"
+    ],
+    "loopShort": "【釉裂切换】瓷片鉴宝在完好瓷/碎瓷双形态间切换，碎瓷态暗器无视护甲并穿透双格",
+    "tradeoffShort": "代价：完碎双态裂瓷损防，护甲-6",
+    "tradeoffMods": {
+      "prot": -6
+    }
+  },
+  "wenxin_antique_2": {
+    "roleTag": "青花烟幕",
+    "roleColor": "#93c5fd",
+    "statuses": [
+      "🌫️ 烟幕格 2T后排",
+      "↗️ 远程锁定强偏斜"
+    ],
+    "loopShort": "【烟幕护后】青花烟幕在我方后排展开2T烟幕格，格内队友遭受敌方远程锁定强制偏斜",
+    "tradeoffShort": "代价：青花烟幕遮蔽视距，命中-4且直伤-4%",
+    "tradeoffMods": {
+      "acc": -4,
+      "dmgPct": -4
+    }
+  },
+  "wenxin_antique_3": {
+    "roleTag": "镇窑震推",
+    "roleColor": "#2563eb",
+    "statuses": [
+      "🔨 前排双格横砸",
+      "➡️ 强推2格入陷阱"
+    ],
+    "loopShort": "【镇窑推阵】镇窑重击改写为前排双格横砸，并将命中敌人强推2格撞入后排碎瓷陷阱",
+    "tradeoffShort": "代价：镇窑横砸后摇沉重，速度-1且闪避-5",
+    "tradeoffMods": {
+      "spd": -1,
+      "dodge": -5
+    }
+  },
+  "wenxin_antique_4": {
+    "roleTag": "釉火延窑",
+    "roleColor": "#f97316",
+    "statuses": [
+      "🔥 釉火引信 2T",
+      "🏺 引爆重置完好态"
+    ],
+    "loopShort": "【封窑重釉】釉面重塑在目标身上设下2T釉火引信，引爆灼烧目标并令自身重置完好瓷态",
+    "tradeoffShort": "代价：釉火延窑陶胎脆化，腐蚀抗性-14%",
+    "tradeoffMods": {
+      "res_blight": -14
+    }
+  },
+  "mistral_baguette_0": {
+    "roleTag": "长棍突刺",
+    "roleColor": "#f59e0b",
+    "statuses": [
+      "🥖 3位突进1号位",
+      "⚔️ 穿透前排双格"
+    ],
+    "loopShort": "【恩加德突】长棍突刺可由3号位突进至1号位，并将攻击改写为穿透敌方前两格直线刺击",
+    "tradeoffShort": "代价：长棍突刺孤身入阵，闪避-6且流血抗性-10%",
+    "tradeoffMods": {
+      "dodge": -6,
+      "res_bleed": -10
+    }
+  },
+  "mistral_baguette_1": {
+    "roleTag": "华尔兹舞",
+    "roleColor": "#ec4899",
+    "statuses": [
+      "💃 命中前拉1格",
+      "🔄 滑步换位触发连"
+    ],
+    "loopShort": "【三连舞步】西洋剑华尔兹命中将目标前拉1格破阵，自身滑步换位触发队友顺位联动",
+    "tradeoffShort": "代价：华尔兹舞轻身旋步，护甲-4且暴伤-10%",
+    "tradeoffMods": {
+      "prot": -4,
+      "critDmg": -10
+    }
+  },
+  "mistral_baguette_2": {
+    "roleTag": "断头死刑",
+    "roleColor": "#ef4444",
+    "statuses": [
+      "⚖️ 死刑印 1T延时",
+      "🗡️ 下回合无甲斩首"
+    ],
+    "loopShort": "【断头判决】断头台处决改为挂上1T死刑判决，下回合末无视护甲落下斩首处决一击",
+    "tradeoffShort": "代价：断头死刑蓄势偏慢，速度-1且命中-4",
+    "tradeoffMods": {
+      "spd": -1,
+      "acc": -4
+    }
+  },
+  "mistral_baguette_3": {
+    "roleTag": "剑舞格圆",
+    "roleColor": "#38bdf8",
+    "statuses": [
+      "🛡️ 剑舞反击态",
+      "⭕ 原格留格挡圆环"
+    ],
+    "loopShort": "【圆环缴械】后撤格挡切剑舞反击态并在原格留2T格挡圆环，敌方近战触碰必吃缴械反刺",
+    "tradeoffShort": "代价：剑舞格圆以守代攻，直伤-6%且速度-1",
+    "tradeoffMods": {
+      "dmgPct": -6,
+      "spd": -1
+    }
+  },
+  "mistral_baguette_4": {
+    "roleTag": "决斗拦链",
+    "roleColor": "#fb923c",
+    "statuses": [
+      "🔗 决斗链 2T挑衅",
+      "⚔️ 跨格拦截反刺"
+    ],
+    "loopShort": "【决斗约战】剑意凝神与目标结2T决斗链，目标攻击其他队友时法棍立刻跨格拦截反刺",
+    "tradeoffShort": "代价：决斗拦链锁死视野，暴击-4%且闪避-4",
+    "tradeoffMods": {
+      "crit": -4,
+      "dodge": -4
+    }
+  },
+  "llama_alpaca_0": {
+    "roleTag": "宿命转链",
+    "roleColor": "#c084fc",
+    "statuses": [
+      "🔗 转嫁链 2T敌我",
+      "☣️ 异常压力转给敌"
+    ],
+    "loopShort": "【宿命转嫁】咒缚锁链绑定敌我两名单位为2T转嫁链，我方受异常或压力时自动转嫁敌人",
+    "tradeoffShort": "代价：宿命转链反噬灵台，受压+12%",
+    "tradeoffMods": {
+      "stressTakenPct": 12
+    }
+  },
+  "llama_alpaca_1": {
+    "roleTag": "剥抗血格",
+    "roleColor": "#a855f7",
+    "statuses": [
+      "🩸 剥抗格 2-3位",
+      "🚫 护甲与抗性失效"
+    ],
+    "loopShort": "【剥抗血阵】血阵在敌方2-3号位刻下2T剥抗血格，站在此格的敌人护甲与异常抗性失效",
+    "tradeoffShort": "代价：剥抗血格献祭血肉，最大生命-8%且流血抗性-12%",
+    "tradeoffMods": {
+      "maxHpPct": -8,
+      "res_bleed": -12
+    }
+  },
+  "llama_alpaca_2": {
+    "roleTag": "蚀命吸净",
+    "roleColor": "#e879f9",
+    "statuses": [
+      "🧹 全队净化吸异常",
+      "💀 转为下回合咒弹"
+    ],
+    "loopShort": "【吸蚀化咒】蚀命疗愈改写为全队净化，把全队持续异常尽数吸入自身转为下回合诅咒弹药",
+    "tradeoffShort": "代价：蚀命吸净毒浊入腑，腐蚀抗性-16%",
+    "tradeoffMods": {
+      "res_blight": -16
+    }
+  },
+  "llama_alpaca_3": {
+    "roleTag": "血咒熄灯",
+    "roleColor": "#7c3aed",
+    "statuses": [
+      "🌑 献祭-20火把",
+      "💥 全排驱盾+衰变"
+    ],
+    "loopShort": "【熄灯血契】血咒契约主动献祭20点火把光照，驱散敌方全体护盾增益并施加衰变诅咒",
+    "tradeoffShort": "代价：血咒熄灯自损定力，压抗-10",
+    "tradeoffMods": {
+      "stressResist": -10
+    }
+  },
+  "llama_alpaca_4": {
+    "roleTag": "厄运延咒",
+    "roleColor": "#9333ea",
+    "statuses": [
+      "💣 厄运咒 2T延时",
+      "⏩ 新增减益提前爆"
+    ],
+    "loopShort": "【叠衰催爆】厄运爆裂改为埋2T厄运定时咒，期间目标每新增1个减益倒计时提前1T引爆",
+    "tradeoffShort": "代价：厄运延咒隔绝圣愈，治疗效果-14%",
+    "tradeoffMods": {
+      "healPct": -14
+    }
+  },
+  "longcat_hunter_0": {
+    "roleTag": "重弩贯阵",
+    "roleColor": "#eab308",
+    "statuses": [
+      "🏹 穿透2+4号位",
+      "🛡️ 无视前排护卫"
+    ],
+    "loopShort": "【巨兽贯矢】猎龙重弩改写为穿透敌方2+4号位的穿甲长矢，直接无视前排护卫贯穿后排",
+    "tradeoffShort": "代价：重弩贯阵架弩迟缓，速度-1且护甲-4",
+    "tradeoffMods": {
+      "spd": -1,
+      "prot": -4
+    }
+  },
+  "longcat_hunter_1": {
+    "roleTag": "警戒伏击",
+    "roleColor": "#84cc16",
+    "statuses": [
+      "🎯 警戒伏击态",
+      "🏹 敌移位蓄力自动射"
+    ],
+    "loopShort": "【猎手守株】钢铁固守切换警戒伏击态，任何敌人移动站位或蓄力时自动触发重弩警戒射击",
+    "tradeoffShort": "代价：警戒伏击收束主攻，直伤-5%且命中-3",
+    "tradeoffMods": {
+      "dmgPct": -5,
+      "acc": -3
+    }
+  },
+  "longcat_hunter_2": {
+    "roleTag": "寒铁捕夹",
+    "roleColor": "#64748b",
+    "statuses": [
+      "🪤 捕兽格 3T流血",
+      "⛓️ 入格夹伤并定身"
+    ],
+    "loopShort": "【铁夹锁位】寒铁重夹在敌1-3号位埋设3T捕兽夹格，敌人被推拉入格当场夹伤流血定身",
+    "tradeoffShort": "代价：寒铁捕夹俯身布设，暴击-3%且闪避-4",
+    "tradeoffMods": {
+      "crit": -3,
+      "dodge": -4
+    }
+  },
+  "longcat_hunter_3": {
+    "roleTag": "篝火守夜",
+    "roleColor": "#f97316",
+    "statuses": [
+      "🔥 点亮+30火把",
+      "🏕️ 篝火格免惊回压"
+    ],
+    "loopShort": "【守夜燃火】篝火鼓舞瞬亮+30火把并在我方脚下立2T篝火格，格内队友免疫惊吓并回压",
+    "tradeoffShort": "代价：篝火守夜火光露形，闪避-7且灼烧抗性-12%",
+    "tradeoffMods": {
+      "dodge": -7,
+      "res_burn": -12
+    }
+  },
+  "longcat_hunter_4": {
+    "roleTag": "猎刀拽夹",
+    "roleColor": "#ef4444",
+    "statuses": [
+      "🔪 3位拽猎物1格",
+      "🪤 拖入捕夹二连血"
+    ],
+    "loopShort": "【拽夹剥皮】猎刀延展至3号位将猎物强拉1格，精准拖入捕兽夹格立刻触发二次流血重创",
+    "tradeoffShort": "代价：猎刀拽夹近身搏命，最大生命-6%且流血抗性-14%",
+    "tradeoffMods": {
+      "maxHpPct": -6,
+      "res_bleed": -14
+    }
+  },
+  "mimo_jester_0": {
+    "roleTag": "魅惑傀链",
+    "roleColor": "#ec4899",
+    "statuses": [
+      "🔗 魅惑链 绑双敌",
+      "💘 攻击偏转溅同伴"
+    ],
+    "loopShort": "【傀儡互伤】魅惑之吻将两名敌人连成2T魅惑链，被魅惑者攻击时偏转伤害溅射给同伴",
+    "tradeoffShort": "代价：魅惑傀链轻衫戏敌，护甲-5且压抗-6",
+    "tradeoffMods": {
+      "prot": -5,
+      "stressResist": -6
+    }
+  },
+  "mimo_jester_1": {
+    "roleTag": "安可聚光",
+    "roleColor": "#f472b6",
+    "statuses": [
+      "🎭 聚光安可态",
+      "⏩ 推队友条解迟缓"
+    ],
+    "loopShort": "【安可提速】小丑华尔兹切聚光安可态并后撤至3号位，令1名队友行动条前推并解除迟缓",
+    "tradeoffShort": "代价：安可聚光独揽注视，闪避-6且受压+8%",
+    "tradeoffMods": {
+      "dodge": -6,
+      "stressTakenPct": 8
+    }
+  },
+  "mimo_jester_2": {
+    "roleTag": "杂耍洗阵",
+    "roleColor": "#fb7185",
+    "statuses": [
+      "🗡️ 全排飞刀散射",
+      "🔀 强制洗牌1-4位"
+    ],
+    "loopShort": "【乱阵飞刀】杂耍乱舞改写为全排飞刀散射，并强制洗牌打乱敌方全体1-4号站位顺序",
+    "tradeoffShort": "代价：杂耍洗阵飞刀散射，命中-5且暴伤-10%",
+    "tradeoffMods": {
+      "acc": -5,
+      "critDmg": -10
+    }
+  },
+  "mimo_jester_3": {
+    "roleTag": "迷香幻格",
+    "roleColor": "#e879f9",
+    "statuses": [
+      "🌸 迷香格 2T后排",
+      "🎯 出手前强挂标记"
+    ],
+    "loopShort": "【迷香失准】迷情香氛在敌后排铺设2T迷香格，格内敌人出手前强制挂标记并大幅失准",
+    "tradeoffShort": "代价：迷香幻格偏重扰乱，直伤-7%且最大生命-5%",
+    "tradeoffMods": {
+      "dmgPct": -7,
+      "maxHpPct": -5
+    }
+  },
+  "mimo_jester_4": {
+    "roleTag": "谢幕礼花",
+    "roleColor": "#f43f5e",
+    "statuses": [
+      "🎆 礼花弹 2T延时",
+      "💥 清算全队标记"
+    ],
+    "loopShort": "【谢幕清算】兔女郎谢幕改为埋下2T谢幕礼花弹，引爆时清算敌方全队标记并自身后撤1格",
+    "tradeoffShort": "代价：谢幕礼花压轴蓄爆，速度-1且暴击-5%",
+    "tradeoffMods": {
+      "spd": -1,
+      "crit": -5
+    }
+  }
+});
+  function getUniqueStage1Card(heroId, s1Idx) {
+    const key = String(heroId || '') + '_' + String(s1Idx);
+    return Object.prototype.hasOwnProperty.call(HERO_STAGE1_UNIQUE_CARDS, key) ? HERO_STAGE1_UNIQUE_CARDS[key] : null;
+  }
+  // END_M5_R14_STAGE1_DEHOMO
+
   const DOCTRINE_BADGES = Object.freeze({
     cleave_vanguard:  { roleTag: '破阵横扫', roleColor: '#f97316', statuses: ['vulnerable'] },
     sniper_pierce:    { roleTag: '贯甲狙杀', roleColor: '#eab308', statuses: ['vulnerable'] },
@@ -2915,23 +3933,34 @@
     const heroDocs = resolveHeroStage1Doctrines(heroId);
     const doctrineId = heroDocs[s1Idx] || resolveKitDoctrine(s1);
     const doctrine = KIT_DOCTRINES[doctrineId] || KIT_DOCTRINES.cleave_vanguard;
-    const mech = DOCTRINE_MECHANICS[doctrineId] || DOCTRINE_MECHANICS.cleave_vanguard;
-    const badge = DOCTRINE_BADGES[doctrineId] || DOCTRINE_BADGES.cleave_vanguard;
-    const makeHook = (kIdx) => ({
-      id: doctrineId,
-      roleTag: badge.roleTag,
-      roleColor: badge.roleColor,
-      tacticalStatuses: badge.statuses.slice(),
-      loopShort: mech.loopZh,
-      tradeoffShort: mech.tradeoffZh,
-      s2Synergy: (kIdx != null && STAGE2_SYNERGY_BY_KEYSTONE[kIdx]) ? STAGE2_SYNERGY_BY_KEYSTONE[kIdx](badge) : '',
+    const uCard = getUniqueStage1Card(heroId, s1Idx);
+    const activeTradeoffMods = (uCard && uCard.tradeoffMods && typeof uCard.tradeoffMods === 'object')
+      ? uCard.tradeoffMods
+      : {};
+    const effBadge = uCard
+      ? { roleTag: uCard.roleTag, roleColor: uCard.roleColor, statuses: uCard.statuses }
+      : (DOCTRINE_BADGES[doctrineId] || DOCTRINE_BADGES.cleave_vanguard);
+    const effMech = uCard
+      ? { id: `${heroId}_s1_${s1Idx}`, loopZh: uCard.loopShort, tradeoffZh: uCard.tradeoffShort, tradeoffMods: Object.assign({}, activeTradeoffMods) }
+      : { id: doctrineId, loopZh: s1.desc || '', tradeoffZh: '', tradeoffMods: {} };
+    const makeHook = (kIdx, s2Obj) => ({
+      id: uCard ? `${heroId}_s1_${s1Idx}` : doctrineId,
+      roleTag: effBadge.roleTag,
+      roleColor: effBadge.roleColor,
+      tacticalStatuses: (effBadge.statuses || []).slice(),
+      loopShort: effMech.loopZh,
+      tradeoffShort: effMech.tradeoffZh,
+      tradeoffMods: Object.assign({}, activeTradeoffMods),
+      s2Synergy: (s2Obj && s2Obj.synergyHook)
+        ? `【${s2Obj.zh || '二阶'}联动】${s2Obj.synergyHook}`
+        : ((kIdx != null && STAGE2_SYNERGY_BY_KEYSTONE[kIdx]) ? STAGE2_SYNERGY_BY_KEYSTONE[kIdx](effBadge) : ''),
     });
     const n2 = (s2Idx === null || s2Idx === undefined || s2Idx === '') ? NaN : Number(s2Idx);
     const validS2 = Number.isInteger(n2) && n2 >= 0 && n2 < 5;
     if (validS2) s2Idx = n2;
     if (!validS2) {
       const s1Mods = Object.assign({}, s1.passive.mods);
-      Object.entries(mech.tradeoffMods || {}).forEach(([k, v]) => { s1Mods[k] = (s1Mods[k] || 0) + v; });
+      Object.entries(activeTradeoffMods).forEach(([k, v]) => { s1Mods[k] = (s1Mods[k] || 0) + v; });
       return {
         stage: 1,
         s1Idx,
@@ -2944,8 +3973,8 @@
         tag: s1.tag,
         doctrineId,
         doctrineZh: doctrine.zh,
-        doctrineSummary: `${doctrine.summary} ｜ ${mech.loopZh}（${mech.tradeoffZh}）`,
-        doctrineMechanic: mech,
+        doctrineSummary: uCard ? `${uCard.loopShort}（${uCard.tradeoffShort}）` : `${doctrine.summary} ｜ ${effMech.loopZh}`,
+        doctrineMechanic: effMech,
         branchHook: makeHook(null),
         keystone: null,
         prefix: s1.prefix,
@@ -2954,14 +3983,14 @@
         mutation: s1.mutation,
         desc: s1.desc,
         addEff: s1.addEff,
-        passive: { zh: s1.passive.zh, desc: `${s1.passive.desc} ｜ ${mech.loopZh}（${mech.tradeoffZh}）`, mods: s1Mods },
+        passive: { zh: s1.passive.zh, desc: uCard ? `${uCard.loopShort}（${uCard.tradeoffShort}）` : `${s1.passive.desc}`, mods: s1Mods },
       };
     }
     const s2 = getStage2QualitativeBranch(heroId, s2Idx);
     const s2Focus = list[s2Idx % list.length] || s1;
     const keystone = STAGE2_KEYSTONES[s2.idx] || STAGE2_KEYSTONES[0];
     const mergedMods = Object.assign({}, s1.passive.mods, { evoBranchKey: s2.key, evoBranchId: s2.branchId });
-    Object.entries(mech.tradeoffMods || {}).forEach(([k, v]) => { mergedMods[k] = (mergedMods[k] || 0) + v; });
+    Object.entries(activeTradeoffMods).forEach(([k, v]) => { mergedMods[k] = (mergedMods[k] || 0) + v; });
     const comboPrefix = s1.prefix;
     return {
       stage: 2,
@@ -2976,15 +4005,15 @@
       structKind: s1.structKind,
       targetSkillIdx: s1.targetSkillIdx,
       mutation: s1.mutation,
-      desc: `${s1.desc} ｜ ${s2.kitTag}${s2.synergyHook ? (' ｜ ' + s2.synergyHook) : ''}`,
+      desc: s2.synergyHook ? `【二阶觉醒】${s2.kitTag}` : `${s1.desc} ｜ ${s2.kitTag}`,
       stage2Id: s2.branchId,
       stage2Rule: s2.rule || {},
       evoBranch: s2.evoBranch || 'branchA',
       doctrineId,
       doctrineZh: `${doctrine.zh}×${s2.tag}`,
       doctrineSummary: `${s1.desc} ｜ ${s2.kitTag}${s2.synergyHook ? (' ｜ ' + s2.synergyHook) : ''}`,
-      doctrineMechanic: mech,
-      branchHook: makeHook(s2.idx),
+      doctrineMechanic: effMech,
+      branchHook: makeHook(s2.idx, s2),
       keystone,
       evoBranchKey: s2.key,
       prefix: comboPrefix,
@@ -3410,7 +4439,7 @@
         evoChanges.push(`元素:${_ELEM_ZH[cloned.element] || cloned.element}`);
       }
       if (addedEffLabels.length) {
-        const uniq = Array.from(new Set(addedEffLabels)).slice(0, 3);
+        const uniq = Array.from(new Set(addedEffLabels.map(l => (/^struct_/i.test(String(l || '')) || String(l || '').startsWith('【结构突变】')) ? `专属突变(${(spec.branchHook && spec.branchHook.roleTag) || spec.zh || '原语'})` : l))).slice(0, 3);
         evoChanges.push(`新增:${uniq.join('·')}`);
       }
 
@@ -3440,7 +4469,7 @@
     }));
     const changedCount = items.filter(it => it.changes.length > 0).length;
     const totalCount = items.length;
-    const summaryText = `${changedCount}/${totalCount} 技结构重构（${spec.doctrineZh || spec.tag}）`;
+    const summaryText = `${changedCount}/${totalCount} 技能重构（${spec.zh || spec.tag}）`;
     return { changedCount, totalCount, summaryText, items };
   }
 
@@ -3471,7 +4500,7 @@
       changes: Array.isArray(sk.evoChanges) ? sk.evoChanges : [],
     })) : [];
     const changedCount = kitChanges.filter(x => x.changes.length > 0).length;
-    const kitSummary = spec ? `${changedCount}/${skills.length} 技结构重构 · ${spec.doctrineZh || spec.tag}` : '';
+    const kitSummary = spec ? `${changedCount}/${skills.length} 技能重构 · ${spec.zh || spec.tag}` : '';
     return {
       stage: spec ? spec.stage : 0,
       spec,
@@ -3560,7 +4589,7 @@
     if (typeof heroId !== 'string' || !heroId) return null;
     const styles = getHeroStage1List(heroId);
     const docs = resolveHeroStage1Doctrines(heroId);
-    if (!Array.isArray(styles) || !styles.length || !Array.isArray(docs) || !docs.length) return null;
+    if (!Array.isArray(styles) || !styles.length) return null;
     const isEn = !!(opts && opts.forceEn);
     const difficulty = (opts && opts.difficulty) || 'apprentice';
     const heroes = Array.isArray(party) ? party.filter(Boolean) : [];
@@ -3590,37 +4619,59 @@
     const ranked = [];
     for (let idx = 0; idx < styles.length; idx++) {
       const st = styles[idx];
-      const docId = docs[idx] || 'cleave_vanguard';
-      const mech = Object.prototype.hasOwnProperty.call(DOCTRINE_MECHANICS, docId) ? DOCTRINE_MECHANICS[docId] : null;
-      const badge = Object.prototype.hasOwnProperty.call(DOCTRINE_BADGES, docId) ? DOCTRINE_BADGES[docId] : null;
-      let score = 50;
-      let reasonZh = '均衡泛用，适合常规推进';
-      let reasonEn = 'Balanced pick for general progression';
+      const docId = (Array.isArray(docs) && docs[idx]) ? docs[idx] : `${heroId}_s1_${idx}`;
+      const uCard = getUniqueStage1Card(heroId, idx);
+      const roleTag = (uCard && uCard.roleTag) || st.zh || docId;
+      const loopZh = (uCard && uCard.loopShort) || st.desc || '';
+      const tradeoffZh = (uCard && uCard.tradeoffShort) || '';
+      const tMods = (uCard && uCard.tradeoffMods) || {};
+      const statusText = (uCard && Array.isArray(uCard.statuses)) ? uCard.statuses.join(' ') : '';
+      const sig = `${roleTag} ${statusText} ${loopZh} ${st.tag || ''}`;
 
-      if (!hasHeal && docId === 'medic_sanctuary') {
-        score += 45;
-        reasonZh = '队伍缺乏稳定续航，圣泉溢流可显著稳住血线并净化异常';
-        reasonEn = 'Party lacks sustain — Medic Sanctuary stabilizes HP & cleanses';
-      } else if (!hasStressHeal && (docId === 'tempo_commander' || docId === 'medic_sanctuary')) {
+      const isSustain = /治疗|回血|反哺|净潮|茶雾|圣火|吸净|护盾|共生/.test(sig);
+      const isStress = /减压|共明|和声|守夜|安可|净化/.test(sig);
+      const isFrontline = /潮墙|护阵|承链|滞空|熔壳|格挡|替身|炮台|完碎|格圆|伏击|反震/.test(sig);
+      const isDot = /灼烧|流血|毒|瘟疫|凝血|潜冰|寒霜|延爆|引信|余烬|釉火|厄运|剥抗/.test(sig);
+      const isControl = /拖阵|拖拽|封位|换格|诱拉|逆换|封区|碎阵|震推|洗阵|捕夹|魅惑/.test(sig);
+      const isBurst = /贯刺|星狙|月狙|斩印|突刺|死刑|贯阵|拽杀|集火|礼花|俯冲|神罚/.test(sig);
+
+      let score = 50;
+      let reasonZh = `【${roleTag}】机制均衡独立，适合常规推进`;
+      let reasonEn = `[${roleTag}] Balanced hero-specific loop for general progression`;
+
+      if (!hasHeal && isSustain) {
+        score += 44;
+        reasonZh = `队伍缺乏稳定续航，【${roleTag}】可显著稳住血线并补足净化/护盾`;
+        reasonEn = `Party lacks sustain — [${roleTag}] stabilizes HP and cleansing`;
+      } else if (!hasStressHeal && isStress) {
         score += 36;
-        reasonZh = '队伍缺少减压手段，该流派可有效缓解高压崩溃风险';
-        reasonEn = 'Party lacks stress relief — keeps sanity stable in long runs';
-      } else if ((!hasGuard || highTier) && (docId === 'guardian_riposte' || docId === 'thorns_bulwark' || docId === 'control_disrupt')) {
-        score += 32;
-        reasonZh = highTier ? '高难度/冠军 Boss 爆发高，护卫反击与控场容错最高' : '补足前排护卫与反制能力，降低全队承伤';
-        reasonEn = highTier ? 'High survivability vs Champion/Darkest Boss bursts' : 'Adds frontline guard & counter pressure';
-      } else if (dotSkillCount >= 3 && (docId === 'dot_catalyst' || docId === 'vamp_drain' || docId === 'grievous_reaper')) {
+        reasonZh = `队伍缺少减压手段，【${roleTag}】可有效缓解高压崩溃风险`;
+        reasonEn = `Party lacks stress relief — [${roleTag}] keeps sanity stable`;
+      } else if ((!hasGuard || highTier) && isFrontline) {
+        score += 33;
+        reasonZh = highTier
+          ? `高难度/冠军 Boss 爆发高，【${roleTag}】的前排承伤/格挡容错最高`
+          : `补足前排护卫与阵型反制，【${roleTag}】可显著降低全队承伤`;
+        reasonEn = highTier
+          ? `[${roleTag}] provides top survivability vs Champion/Darkest bursts`
+          : `[${roleTag}] reinforces frontline guard and counter pressure`;
+      } else if (dotSkillCount >= 3 && isDot) {
         score += 34;
-        reasonZh = '队内持续伤害技能密集，可高频叠层并触发异常链爆收益';
-        reasonEn = 'Strong synergy with party DoT stack & catalyst triggers';
-      } else if (docId === 'sniper_pierce' || docId === 'vuln_executioner' || docId === 'assassin_shadow' || docId === 'cleave_vanguard') {
+        reasonZh = `队内持续伤害密集，【${roleTag}】可高频叠层并触发延时结算收益`;
+        reasonEn = `Strong DoT synergy — [${roleTag}] amplifies stack & detonation value`;
+      } else if (isBurst) {
+        score += 20;
+        reasonZh = `【${roleTag}】强化核心点杀与破防效率，压缩关键回合数`;
+        reasonEn = `[${roleTag}] accelerates priority burst to shorten combat TTK`;
+      } else if (isControl) {
         score += 18;
-        reasonZh = '强化直伤破甲与点杀效率，加速清场压缩回合数';
-        reasonEn = 'Accelerates burst & armor pierce to shorten combat TTK';
-      } else if (docId === 'haste_echo' || docId === 'aoe_cataclysm' || docId === 'blind_mirage') {
-        score += 16;
-        reasonZh = '强化出手节奏与群控/元素扩散覆盖率';
-        reasonEn = 'Improves turn tempo and AoE/elemental coverage';
+        reasonZh = `【${roleTag}】强化位移打乱与战场封区控场覆盖率`;
+        reasonEn = `[${roleTag}] strengthens displacement & zone control coverage`;
+      }
+
+      // Factor real tradeoffMods risk in Champion/Darkest difficulty
+      if (highTier && ((tMods.maxHpPct || 0) <= -7 || (tMods.stressTakenPct || 0) >= 10)) {
+        score -= 3;
       }
 
       ranked.push({
@@ -3628,9 +4679,10 @@
         doctrineId: docId,
         styleZh: st.zh || st.name || docId,
         styleEn: st.en || st.zh || docId,
-        roleTag: badge ? badge.roleTag : docId,
-        loopZh: mech ? mech.loopZh : '',
-        tradeoffZh: mech ? mech.tradeoffZh : '',
+        roleTag,
+        loopZh,
+        tradeoffZh,
+        tradeoffMods: Object.assign({}, tMods),
         score,
         reasonZh,
         reasonEn,
@@ -3842,12 +4894,12 @@
     const spec = getStyleSpec(heroId, idx1, idx2);
     if (!spec) return { ok: false, heroId, title: '', coreLoop: '', summaryText: '' };
     const docId = spec.doctrineId || '';
-    const mech = (DOCTRINE_MECHANICS && Object.prototype.hasOwnProperty.call(DOCTRINE_MECHANICS, docId)) ? DOCTRINE_MECHANICS[docId] : null;
-    const title = isEn ? (spec.en || spec.zh || spec.tag || docId) : (spec.zh || spec.doctrineZh || spec.tag || docId);
+    const uCard = getUniqueStage1Card(heroId, idx1);
+    const title = isEn ? (spec.en || spec.zh || spec.tag || docId) : (spec.zh || spec.tag || docId);
     const coreLoop = isEn
-      ? ((mech && (mech.en || mech.desc)) || spec.desc || 'Core doctrine combat loop')
-      : ((mech && (mech.zh || mech.desc)) || spec.desc || '核心流派连招循环');
-    const stageTag = idx2 != null ? (isEn ? 'Stage-2 Ultimate' : '二阶终极流派') : (isEn ? 'Stage-1 Doctrine' : '一阶流派');
+      ? (spec.desc || (uCard && uCard.loopShort) || 'Hero primitive combat loop')
+      : (spec.desc || (uCard && uCard.loopShort) || '英雄专属原语循环');
+    const stageTag = idx2 != null ? (isEn ? 'Stage-2 Ultimate' : '二阶终极流派') : (isEn ? 'Stage-1 Primitive' : '一阶专属突变');
     const summaryText = `📘 [${stageTag}] ${title} — ${coreLoop}`;
     return {
       ok: true,
@@ -3855,6 +4907,10 @@
       s1Idx: idx1,
       s2Idx: idx2,
       doctrineId: docId,
+      roleTag: uCard ? uCard.roleTag : (spec.branchHook ? spec.branchHook.roleTag : ''),
+      loopShort: uCard ? uCard.loopShort : (spec.branchHook ? spec.branchHook.loopShort : ''),
+      tradeoffShort: uCard ? uCard.tradeoffShort : (spec.branchHook ? spec.branchHook.tradeoffShort : ''),
+      tacticalStatuses: uCard ? uCard.statuses.slice() : [],
       title,
       coreLoop,
       stage: idx2 != null ? 2 : 1,
@@ -3964,6 +5020,7 @@
     recommendBestDoctrineForHero,
     evaluateDoctrineEquipmentSynergy,
     computePartyDoctrineSynergyMatrix,
+    HERO_STAGE1_UNIQUE_CARDS, getUniqueStage1Card,
     getDoctrineBuildCard,
     computeEvolutionUnlockRoadmap,
   };

@@ -173,8 +173,9 @@
     if (!state || !state.tileZones || !state.tileZones[side]) return '';
     const z = state.tileZones[side][rank];
     if (!z) return '';
+    const col = z.color || '#38bdf8';
     return (
-      '<div class="dd-tile-zone-badge" data-tile-zone="' + escHtml(z.kind) + '" data-side="' + escHtml(side) + '" data-rank="' + escHtml(rank) + '" style="border-color:' + escHtml(z.color) + ';" title="' + escHtml(z.desc) + '">' +
+      '<div class="dd-tile-zone-badge" data-tile-zone="' + escHtml(z.kind) + '" data-side="' + escHtml(side) + '" data-rank="' + escHtml(rank) + '" style="background:' + escHtml(col) + '38;border-color:' + escHtml(col) + ';color:#fff7ed;" title="' + escHtml(z.desc) + '">' +
         '<span class="dd-tz-icon">' + escHtml(z.icon) + '</span>' +
         '<span class="dd-tz-label">' + escHtml(z.label) + '</span>' +
         '<span class="dd-tz-dur">' + escHtml(z.dur) + 'T</span>' +
@@ -189,6 +190,7 @@
     }
     const prev = unit.stance || null;
     unit.stance = stanceKey;
+    if (stanceKey === 'airborne' || stanceKey === 'dragon_airborne') unit.airborneBlockCharges = 1;
     const meta = STANCE_CATALOG[stanceKey];
     const res = { ok: true, unitUid: unit.uid, prev, stance: stanceKey, label: meta.label, meleeImmune: !!meta.meleeImmune };
     if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') global.DDEvents.emit('combat:stance_changed', res);
@@ -199,7 +201,12 @@
     if (!target || !target.stance) return false;
     const meta = STANCE_CATALOG[target.stance];
     if (!meta || !meta.meleeImmune) return false;
-    return !!(skill && skill.type === 'melee');
+    if (!(skill && skill.type === 'melee')) return false;
+    if (typeof target.airborneBlockCharges === 'number') {
+      if (target.airborneBlockCharges <= 0) return false;
+      target.airborneBlockCharges -= 1;
+    }
+    return true;
   }
 
   function transformSkillForStance(unit, skill) {
@@ -216,9 +223,14 @@
   function renderUnitStanceBadgeHtml(unit) {
     if (!unit || !unit.stance || !STANCE_CATALOG[unit.stance]) return '';
     const meta = STANCE_CATALOG[unit.stance];
+    let labelTxt = meta.label;
+    if (unit.stance === 'airborne' || unit.stance === 'dragon_airborne') {
+      const ch = typeof unit.airborneBlockCharges === 'number' ? Math.max(0, unit.airborneBlockCharges) : 1;
+      labelTxt = ch > 0 ? ('滞空(挡近战×' + ch + ')') : '滞空(已消耗)';
+    }
     return (
-      '<span class="dd-stance-badge" data-unit-stance="' + escHtml(unit.stance) + '" style="background:' + escHtml(meta.color) + '22;border-color:' + escHtml(meta.color) + ';color:' + escHtml(meta.color) + ';">' +
-        escHtml(meta.icon) + ' ' + escHtml(meta.label) +
+      '<span class="dd-stance-badge" data-unit-stance="' + escHtml(unit.stance) + '" style="background:' + escHtml(meta.color) + '2e;border-color:' + escHtml(meta.color) + ';color:#fff7ed;">' +
+        escHtml(meta.icon) + ' ' + escHtml(labelTxt) +
       '</span>'
     );
   }

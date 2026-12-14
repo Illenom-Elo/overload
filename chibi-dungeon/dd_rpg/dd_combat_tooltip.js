@@ -353,12 +353,14 @@
     }
 
     if (evoKit && evoKit.spec) {
-      var docId = evoKit.doctrineId;
-      var docObj = (global.DDSkillEvolution && global.DDSkillEvolution.DOCTRINE_MECHANICS && docId)
-        ? global.DDSkillEvolution.DOCTRINE_MECHANICS[docId]
-        : null;
       var specLabel = en ? (evoKit.spec.en || evoKit.spec.zh) : evoKit.spec.zh;
-      var loopLabel = docObj ? (en ? (docObj.loopEn || docObj.loopZh) : docObj.loopZh) : '';
+      var hk = evoKit.spec.branchHook || null;
+      var cardKey = (hero && hero.id && typeof evoKit.branchIdx === 'number') ? (hero.id + '_' + evoKit.branchIdx) : '';
+      var uniqCard = (global.DDSkillEvolution && global.DDSkillEvolution.HERO_STAGE1_UNIQUE_CARDS && cardKey)
+        ? global.DDSkillEvolution.HERO_STAGE1_UNIQUE_CARDS[cardKey] : null;
+      var loopLabel = (hk && hk.loopShort) ? hk.loopShort : (uniqCard ? uniqCard.loopShort : '');
+      var tradeLabel = (hk && hk.tradeoffShort) ? hk.tradeoffShort : (uniqCard ? uniqCard.tradeoffShort : '');
+      if (tradeLabel) loopLabel = loopLabel ? (loopLabel + ' · ' + tradeLabel) : tradeLabel;
       chips.push({
         cls: 'branch',
         text: '🌟 ' + specLabel + (loopLabel ? (' · ' + String(loopLabel).split(/[；;]/)[0]) : '')
@@ -379,8 +381,8 @@
     if (sk.cooldown > 0) _cdSt.push(en ? ('⏳ CD ' + sk.cooldown) : ('⏳ 冷却 ' + sk.cooldown + ' 回合'));
     var _efs = Array.isArray(sk.effects) ? sk.effects : [];
     var _stMap = en
-      ? { vulnerable: '🎯 Vulnerable', thorns: '🌵 Thorns', blind: '🙈 Blind', grievous: '💔 Grievous', haste: '⚡ Haste', slow: '🐌 Slow', block: '🛡️ Block' }
-      : { vulnerable: '🎯 易伤', thorns: '🌵 荆棘', blind: '🙈 致盲', grievous: '💔 重伤', haste: '⚡ 迅捷', slow: '🐌 缓速', block: '🛡️ 格挡' };
+      ? { vulnerable: '🎯 Vulnerable', thorns: '🌵 Thorns', blind: '🙈 Blind', grievous: '💔 Grievous', haste: '⚡ Haste', slow: '🐌 Slow', block: '🛡️ Block', burn: '🔥 Burn', shock: '⚡ Shock', sunder: '🔨 Sunder', bleed: '🩸 Bleed', blight: '☠️ Blight', freeze: '❄️ Freeze', stun: '💫 Stun', mark: '🎯 Mark', void: '🌀 Void', curse: '🔮 Curse' }
+      : { vulnerable: '🎯 易伤', thorns: '🌵 荆棘', blind: '🙈 致盲', grievous: '💔 重伤', haste: '⚡ 迅捷', slow: '🐌 缓速', block: '🛡️ 格挡', burn: '🔥 灼烧', shock: '⚡ 感电', sunder: '🔨 破甲', bleed: '🩸 流血', blight: '☠️ 中毒', freeze: '❄️ 冰冻', stun: '💫 眩晕', mark: '🎯 印记', void: '🌀 虚空', curse: '🔮 诅咒' };
     for (var ei = 0; ei < _efs.length; ei++) {
       var et = _efs[ei] && _efs[ei].type;
       if (et && _stMap[et] && _cdSt.indexOf(_stMap[et]) === -1) _cdSt.push(_stMap[et]);
@@ -420,7 +422,15 @@
     }
     var chips = computeSkillFormula(found.hero, found.skill);
     strip.innerHTML = '';
+    var _zhSan = function (s) {
+      if (isEnglish() || !s) return s;
+      return String(s).replace(/\+\s*(shock|burn|sunder|freeze|bleed|blight|poison|void|curse)\b/gi, function (_, k) {
+        var m = { shock: '⚡感电', burn: '🔥灼烧', sunder: '🔨破甲', freeze: '❄️冰冻', bleed: '🩸流血', blight: '☠️中毒', poison: '☠️中毒', void: '🌀虚空', curse: '🔮诅咒' };
+        return '+ ' + (m[k.toLowerCase()] || k);
+      });
+    };
     for (var i = 0; i < chips.length; i++) {
+      if (chips[i] && chips[i].text) chips[i].text = _zhSan(chips[i].text);
       var sp = document.createElement('span');
       sp.className = 'dd-fm-chip ' + chips[i].cls;
       sp.textContent = chips[i].text;
@@ -1270,7 +1280,7 @@
     var resolveRisk = [];
     for (var i = 0; i < list.length; i++) {
       var u = list[i];
-      var nm = String(u.zh_name || u.name || u.id || 'Hero');
+      var nm = String(u.zh_name || u.name || u.id || (isEn ? 'Hero' : '英雄'));
       var hp = Number(u.hp);
       var maxHp = Math.max(1, Number(u.maxHp || (u.stats && u.stats.maxHp) || 1));
       var stress = Number(u.stress || 0);
@@ -2023,15 +2033,19 @@
       var tier = (Array.isArray(rx.req) && rx.req.length >= 3) ? 'triple' : 'dual';
       var rName = isEn ? (rx.en || rx.name || rx.id || 'Reaction') : (rx.name || rx.zh || rx.id || '元素反应');
       var badgeText = (tier === 'triple' ? '💥💥 ' : '⚡ ') + rName;
+      var _elZhMap = { burn: '灼烧', fire: '灼烧', shock: '感电', thunder: '感电', freeze: '冰冻', ice: '冰冻', sunder: '破甲', bleed: '流血', poison: '中毒', blight: '中毒', void: '虚空', curse: '诅咒' };
+      var seqZh = seq.map(function (k) { return _elZhMap[k] || k; });
       var hintText = isEn
         ? ('Triggers ' + (tier === 'triple' ? '3-Elem ' : '2-Elem ') + rName + ' [' + seq.join('→') + ']')
-        : ('立即触发' + (tier === 'triple' ? '三元素爆发' : '双元素反应') + '【' + rName + '】(' + seq.join('→') + ')');
+        : ('立即触发' + (tier === 'triple' ? '三元素爆发' : '双元素反应') + '【' + rName + '】(' + seqZh.join('→') + ')');
       return { willTrigger: true, tier: tier, reaction: rx, incomingElem: incomingElem, activeElems: activeElems, badgeText: badgeText, hintText: hintText };
     }
+    var _pZhMap = { burn: '灼烧', fire: '灼烧', shock: '感电', thunder: '感电', freeze: '冰冻', ice: '冰冻', sunder: '破甲', bleed: '流血', poison: '中毒', blight: '中毒', void: '虚空', curse: '诅咒' };
+    var incZh = _pZhMap[incomingElem] || incomingElem;
     var primeHint = isEn
       ? ('Primes [' + incomingElem + '] aura for next-turn reaction')
-      : ('挂上【' + incomingElem + '】元素印记，下回合可衔接元素反应');
-    return { willTrigger: false, tier: 'prime', reaction: null, incomingElem: incomingElem, activeElems: activeElems, badgeText: '✦ ' + incomingElem, hintText: primeHint };
+      : ('挂上【' + incZh + '】元素印记，下回合可衔接元素反应');
+    return { willTrigger: false, tier: 'prime', reaction: null, incomingElem: incomingElem, activeElems: activeElems, badgeText: '✦ ' + (isEn ? incomingElem : incZh), hintText: primeHint };
   }
 
 
@@ -2086,6 +2100,83 @@
     };
   }
 
+
+  function escHtml(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function renderUnitDetailMechHtml(unit, forceEn) {
+    if (!unit || typeof unit !== 'object') return '';
+    var en = (typeof forceEn === 'boolean') ? forceEn : isEnglish();
+    var isEnemy = unit.side === 'enemy' || unit.tier != null;
+    var blocks = [];
+
+    if (!isEnemy) {
+      var evoObj = (unit.skillEvolution && typeof unit.skillEvolution === 'object') ? unit.skillEvolution : {};
+      var s1Idx = (typeof evoObj.s1Idx === 'number') ? evoObj.s1Idx : -1;
+      var s2Idx = (typeof evoObj.s2Idx === 'number') ? evoObj.s2Idx : -1;
+      var uCard = (s1Idx >= 0 && global.DDSkillEvolution && typeof global.DDSkillEvolution.getUniqueStage1Card === 'function')
+        ? global.DDSkillEvolution.getUniqueStage1Card(unit.id, s1Idx) : null;
+      var tShort = (uCard && uCard.tradeoffShort) || '';
+      var s2List = (s2Idx >= 0 && global.DDSkillEvolution && typeof global.DDSkillEvolution.getHeroStage2List === 'function')
+        ? (global.DDSkillEvolution.getHeroStage2List(unit.id) || []) : [];
+      var s2Aw = (s2Idx >= 0 && s2List[s2Idx]) ? s2List[s2Idx] : null;
+      var s2Syn = (s2Aw && (s2Aw.synergyHook || s2Aw.desc)) || '';
+      if (tShort) {
+        blocks.push('<div style="margin-top:4px;font-size:11.5px;color:#fbbf24;">⚠️ <b>' + escHtml(en ? 'Branch Tradeoff' : '流派代价') + '</b>：' + escHtml(tShort) + '</div>');
+      }
+      if (s2Aw && s2Aw.zh) {
+        blocks.push('<div style="margin-top:4px;font-size:11.5px;color:#34d399;">🌟 <b>' + escHtml(en ? 'Stage-2 Awakening' : '二阶觉醒') + '【' + escHtml(s2Aw.zh) + '】</b>' + (s2Syn ? '：' + escHtml(s2Syn) : '') + '</div>');
+      }
+      var impSum = formatUnitActiveImplicitsSummary(unit, en);
+      if (impSum) {
+        blocks.push('<div style="margin-top:4px;font-size:11px;color:#fde68a;">👑 <b>' + escHtml(en ? 'Boss Mythic Implicits' : '神话隐含词缀') + '</b>：' + escHtml(impSum) + '</div>');
+      }
+      var eqMap = (unit.equips && typeof unit.equips === 'object') ? unit.equips : null;
+      if (eqMap && global.DDMechUiBridge && typeof global.DDMechUiBridge.renderSetOrRelicMechHtml === 'function') {
+        try {
+          var setCnt = {};
+          var eqVals = Object.keys(eqMap);
+          for (var ei = 0; ei < eqVals.length; ei++) {
+            var eqItem = eqMap[eqVals[ei]];
+            if (eqItem && eqItem.setId) setCnt[eqItem.setId] = (setCnt[eqItem.setId] || 0) + 1;
+          }
+          var sIds = Object.keys(setCnt);
+          for (var si = 0; si < sIds.length; si++) {
+            var sid = sIds[si];
+            if (setCnt[sid] >= 2) {
+              var mHtml = global.DDMechUiBridge.renderSetOrRelicMechHtml(sid, null);
+              if (mHtml) blocks.push('<div style="margin-top:4px;font-size:11px;color:#a5f3fc;">' + mHtml + '</div>');
+            }
+          }
+        } catch (_eS) {}
+      }
+      var clsKey = unit.id ? ('set_cls_' + unit.id) : '';
+      var clsSpec = (clsKey && global.DDRelicMechs && global.DDRelicMechs.CLASS_RELIC_MECHS && global.DDRelicMechs.CLASS_RELIC_MECHS[clsKey]) || null;
+      if (clsSpec && clsSpec.name && eqMap && Object.keys(eqMap).some(function (k) { return eqMap[k] && eqMap[k].setId === clsKey; })) {
+        blocks.push('<div style="margin-top:4px;font-size:11px;color:#c4b5fd;">🏺 <b>' + escHtml(clsSpec.name) + '</b> [' + escHtml(clsSpec.hook || '') + ']</div>');
+      }
+    } else {
+      if (global.DDM5CombatFeelPolish && typeof global.DDM5CombatFeelPolish.renderBossCounterplayStripHtml === 'function') {
+        var cp = global.DDM5CombatFeelPolish.renderBossCounterplayStripHtml(unit);
+        if (cp) blocks.push('<div style="margin-bottom:6px;">' + cp + '</div>');
+      }
+      if (global.DDBossAiMechs && typeof global.DDBossAiMechs.getBossAiMech === 'function') {
+        try {
+          var bm = global.DDBossAiMechs.getBossAiMech(unit.id || unit.bossId);
+          if (bm && (bm.zh || bm.desc)) {
+            blocks.push('<div style="margin-top:4px;font-size:11.5px;color:#fca5a5;">👑 <b>' + escHtml(bm.zh || bm.name || (en ? 'Boss Mechanic' : '首领机制')) + '</b>：' + escHtml(bm.desc || '') + '</div>');
+          }
+        } catch (_eB) {}
+      }
+    }
+
+    if (unit.stance && global.DDBattlefieldPrimitives && typeof global.DDBattlefieldPrimitives.renderUnitStanceBadgeHtml === 'function') {
+      var stBadge = global.DDBattlefieldPrimitives.renderUnitStanceBadgeHtml(unit);
+      if (stBadge) blocks.push('<div style="margin-top:5px;">' + stBadge + '</div>');
+    }
+
+    if (!blocks.length) return '';
+    return '<div class="trait-inline-box dd-unit-detail-mech-box" style="margin-bottom:10px;border-color:rgba(250,204,21,0.38);">' + blocks.join('') + '</div>';
+  }
+
   function renderHeroSignatureBadgeHtml(u, combat, isEn) {
     var _ce = global.DDCombat || (typeof window !== 'undefined' && window.DDCombat);
     if (!u || !_ce || typeof _ce.getHeroSignatureBadge !== 'function') return '';
@@ -2129,7 +2220,8 @@
     computeInitiativeOrderPreview: computeInitiativeOrderPreview,
     resolveEnemyAffixCounterTooltip: resolveEnemyAffixCounterTooltip,
     computeSkillHoverReactionPreview: computeSkillHoverReactionPreview,
-    computeUnitHoTSoTForecast: computeUnitHoTSoTForecast
+    computeUnitHoTSoTForecast: computeUnitHoTSoTForecast,
+    renderUnitDetailMechHtml: renderUnitDetailMechHtml
   };
 
   if (document.readyState === 'loading') {

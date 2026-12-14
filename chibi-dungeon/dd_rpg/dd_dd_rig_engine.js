@@ -408,6 +408,7 @@
       '@keyframes ddResolveCrownPop{0%{opacity:0;transform:translate3d(-50%,14px,0) scale(0.42);}22%{opacity:1;transform:translate3d(-50%,-10px,0) scale(1.10);}80%{opacity:1;transform:translate3d(-50%,-14px,0) scale(1.14);}100%{opacity:0;transform:translate3d(-50%,-22px,0) scale(1.20);}}',
       '.dd-rig-resolve-crown{position:absolute;left:50%;top:-46px;width:136px;height:136px;pointer-events:none;z-index:62;object-fit:contain;animation:ddResolveCrownPop calc(0.88s / var(--anim-speed,1)) cubic-bezier(0.14,0.96,0.22,1) forwards;}',
       '.dd-rig-keypose-overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;z-index:6;animation:ddKeyposeSnap calc(0.54s / var(--anim-speed,1)) cubic-bezier(0.14,0.96,0.22,1) forwards;}',
+      '.unit-sprite-wrap.dd-keypose-active .chibi4k-rig,.unit-sprite-wrap.dd-keypose-active .dd-rig-walk-layer,.unit-sprite-wrap.dd-keypose-active > img.unit-sprite,.unit-sprite-wrap.dd-keypose-active .chibi4k-puppet > *:not(.dd-rig-keypose-overlay){opacity:0!important;visibility:hidden!important;}',
       '@media (prefers-reduced-motion:reduce){#stageCamera.dd-rig-clash,.dd-unit,.dd-rig-ink-burst,.dd-rig-resolve-crown{animation:none!important;transition:none!important;}}'
     ].join('');
     style.textContent += '\n@media (max-width:640px){#stageFloor.dd-clash-active .dd-unit.clash-attacker{--dd-clash-scale:1.10;--dd-clash-scale-peak:1.12;}#stageFloor.dd-clash-active .dd-unit.clash-target{--dd-clash-tgt-scale:1.05;}.dd-rig-ink-burst{width:128px!important;height:128px!important;margin:-64px 0 0 -64px!important;}}';
@@ -465,9 +466,10 @@
   function restoreUnitBaseOpacity(wrap) {
     if (!wrap || !wrap.querySelectorAll) return;
     try {
+      if (wrap.classList) wrap.classList.remove('dd-keypose-active');
       var imgs = wrap.querySelectorAll('img:not(.dd-rig-keypose-overlay):not(.dd-rig-walk-frame)');
       for (var i = 0; i < imgs.length; i++) {
-        if (imgs[i] && imgs[i].style) imgs[i].style.opacity = '';
+        if (imgs[i] && imgs[i].style) { imgs[i].style.opacity = ''; imgs[i].style.visibility = ''; }
       }
     } catch (_) {}
   }
@@ -626,28 +628,41 @@
     try {
       var wrap = (unitEl.querySelector && unitEl.querySelector('.unit-sprite-wrap')) || unitEl;
       if (unitEl._ddHurtPoseTimer) { clearTimeout(unitEl._ddHurtPoseTimer); unitEl._ddHurtPoseTimer = null; }
-      var oldOv = wrap.querySelector && wrap.querySelector('.dd-rig-keypose-overlay');
-      if (oldOv && oldOv.remove) oldOv.remove();
+      var oldOvs = wrap.querySelectorAll ? wrap.querySelectorAll('.dd-rig-keypose-overlay') : [];
+      for (var oi = 0; oi < oldOvs.length; oi++) { try { if (oldOvs[oi].remove) oldOvs[oi].remove(); } catch (_) {} }
       var ov = document.createElement('img');
       ov.className = 'dd-rig-keypose-overlay';
       ov.alt = '';
       ov.setAttribute('aria-hidden', 'true');
       var baseImgs = wrap.querySelectorAll ? wrap.querySelectorAll('img:not(.dd-rig-keypose-overlay):not(.dd-rig-walk-frame)') : [];
       var dimBase = function () {
+        if (wrap.classList) wrap.classList.add('dd-keypose-active');
         for (var i = 0; i < baseImgs.length; i++) {
-          if (baseImgs[i] && baseImgs[i].style) baseImgs[i].style.opacity = '0.02';
+          if (baseImgs[i] && baseImgs[i].style) baseImgs[i].style.opacity = '0';
         }
       };
+      if (unitEl.classList && (unitEl.classList.contains('dead') || unitEl.classList.contains('corpse'))) {
+        restoreUnitBaseOpacity(wrap);
+        return null;
+      }
+      var cleaned = false;
       var cleanup = function () {
+        if (cleaned) return;
+        cleaned = true;
         try { if (ov && ov.remove) ov.remove(); } catch (_) {}
         restoreUnitBaseOpacity(wrap);
       };
       ov.onload = dimBase;
       ov.onerror = cleanup;
+      if (ov.addEventListener) ov.addEventListener('animationend', cleanup, { once: true });
       ov.src = poseAssetUrl;
+      if (!(unitEl.classList && unitEl.classList.contains('deaths-door'))) {
+        dimBase();
+      } else if (ov.complete && ov.naturalWidth > 0) {
+        dimBase();
+      }
       wrap.appendChild(ov);
-      if (ov.complete && ov.naturalWidth > 0) dimBase();
-      var _kpTimer = setTimeout(cleanup, Math.max(180, Math.round(540 / getAnimSpeed())));
+      var _kpTimer = setTimeout(cleanup, Math.max(180, Math.round(520 / getAnimSpeed())));
       _activeKeyPoseCleanups.push({ timer: _kpTimer, cleanup: cleanup });
       return ov;
     } catch (_) {

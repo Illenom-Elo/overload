@@ -42,14 +42,14 @@
         kind: 'tide_wall',
         dur: 2,
         ownerUid: actor.uid,
-        baseDmg: 7,
+        baseDmg: 6,
       });
       let link = null;
       if (guardUnit.uid !== actor.uid) {
         link = prim.createUnitLink(state, actor, guardUnit, {
           kind: 'guard_share',
           label: '潮墙护链',
-          ratio: 0.5,
+          ratio: 0.42,
           dur: 2,
         });
       }
@@ -86,11 +86,11 @@
     const sid = skill.id || '';
     const primaryTarget = Array.isArray(targets) && targets[0] ? targets[0] : null;
 
-    // Abolish legacy 0->3 dragonHeat counter bar
-    actor.dragonHeat = 0;
+    // Preserve legacy dragonHeat counter when gpt_3 overheat burst is about to consume it
+    if (sid !== 'gpt_3' && sid !== 'gpt_5') actor.dragonHeat = 0;
 
     // Lift into Airborne Stance (melee-immune + scorch target rank with magma_strip)
-    if (sid === 'gpt_1' || sid === 'gpt_2') {
+    if (sid === 'gpt_2') {
       const stanceRes = prim.setUnitStance(state, actor, 'airborne');
       let magmaZone = null;
       if (primaryTarget && primaryTarget.side === 'enemy') {
@@ -98,7 +98,7 @@
           kind: 'magma_strip',
           dur: 2,
           ownerUid: actor.uid,
-          baseDmg: 6,
+          baseDmg: 5,
         });
       }
       return {
@@ -117,16 +117,17 @@
       const stanceRes = prim.setUnitStance(state, actor, 'grounded_dive');
       const stunnedUids = [];
       let detonatedCount = 0;
-      const enemyList = (state.enemies || []).filter((e) => e && !e.dead && (!wasAirborne ? (primaryTarget && e.uid === primaryTarget.uid) : (e.rank <= 2)));
+      const enemyList = (state.enemies || []).filter((e) => e && !e.dead && (primaryTarget && e.uid === primaryTarget.uid));
       for (const e of enemyList) {
-        if (wasAirborne) {
+        if (wasAirborne && !e.isBoss && !(e.stunImmunity > 0)) {
           e.stunned = Math.max(e.stunned || 0, 1);
+          e.stunImmunity = 2;
           stunnedUids.push(e.uid);
         }
         const dets = prim.detonateBombsOnPush(state, e);
         detonatedCount += dets.length;
         if (state.tileZones && state.tileZones.enemy && state.tileZones.enemy[e.rank] && state.tileZones.enemy[e.rank].kind === 'magma_strip') {
-          e.hp = Math.max(1, (e.hp || 1) - 8);
+          e.hp = Math.max(1, (e.hp || 1) - 4);
           delete state.tileZones.enemy[e.rank];
           detonatedCount++;
         }
@@ -160,12 +161,13 @@
       };
     }
     if (unit.id === 'gpt_dragon') {
-      const isAir = unit.stance === 'airborne';
+      const isAir = unit.stance === 'airborne' || unit.stance === 'dragon_airborne';
+      if (isAir) return null; // Single authoritative airborne badge rendered by DDBattlefieldPrimitives.renderUnitStanceBadgeHtml
       return {
         heroId: 'gpt_dragon',
         key: 'dragonFlightStance',
-        label: isAir ? '🦅 滞空(近战免疫)' : '☄️ 接地态',
-        tone: isAir ? 'alert' : 'neutral',
+        label: '☄️ 接地态',
+        tone: 'neutral',
         isLegacyCounterBar: false,
       };
     }

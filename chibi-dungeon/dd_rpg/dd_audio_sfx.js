@@ -214,7 +214,14 @@
     virtue:          function () { tone(523.25, 659.25, 0.18, 'sine', 0.16, 0); tone(783.99, 1046.5, 0.24, 'triangle', 0.16, 0.08); },
     deaths_door_save: function () { tone(392.0, 523.25, 0.16, 'triangle', 0.16, 0); tone(659.25, 1046.5, 0.24, 'sine', 0.17, 0.08); },
     relic_drop:      function () { tone(659.25, 880.0, 0.14, 'sine', 0.15, 0); tone(987.77, 1318.5, 0.18, 'triangle', 0.16, 0.07); tone(1318.5, 1760.0, 0.24, 'sine', 0.15, 0.15); },
-    camp_rest:       function () { tone(293.66, 329.63, 0.22, 'sine', 0.11, 0); tone(440.0, 392.0, 0.26, 'triangle', 0.10, 0.12); }
+    camp_rest:       function () { tone(293.66, 329.63, 0.22, 'sine', 0.11, 0); tone(440.0, 392.0, 0.26, 'triangle', 0.10, 0.12); },
+    tile_zone_deploy:  function () { tone(165, 220, 0.14, 'triangle', 0.14, 0); tone(330, 495, 0.16, 'sine', 0.12, 0.05); },
+    tile_zone_trigger: function () { tone(480, 310, 0.11, 'sawtooth', 0.13, 0); tone(720, 960, 0.12, 'triangle', 0.11, 0.04); },
+    bomb_detonate:     function () { tone(140, 38, 0.24, 'sawtooth', 0.22, 0); tone(85, 32, 0.26, 'triangle', 0.20, 0.03); playImpactNoiseSynth(1.35); },
+    unit_link_bind:    function () { tone(587.33, 440, 0.12, 'triangle', 0.13, 0); tone(880, 1174.66, 0.16, 'sine', 0.12, 0.05); },
+    stance_shift:      function () { tone(310, 620, 0.10, 'sine', 0.12, 0); tone(620, 780, 0.09, 'triangle', 0.10, 0.04); },
+    stage2_awaken:     function () { tone(392.0, 523.25, 0.14, 'triangle', 0.16, 0); tone(659.25, 783.99, 0.16, 'sine', 0.16, 0.06); tone(1046.5, 1318.5, 0.26, 'sine', 0.18, 0.12); },
+    boss_unique_mech:  function () { tone(98.0, 55.0, 0.30, 'sawtooth', 0.18, 0); tone(220.0, 146.83, 0.24, 'square', 0.12, 0.07); playImpactNoiseSynth(1.1); }
   };
 
   function resolveAudioCueForLog(msg) {

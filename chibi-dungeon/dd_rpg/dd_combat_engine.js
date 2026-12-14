@@ -713,7 +713,7 @@
       const _evoFired = DDHeroEvoMatrix.dispatchHeroEvolution(state, hook, ctx);
       if (_evoFired && typeof DDMechFeedbackBridge !== 'undefined' && typeof DDMechFeedbackBridge.emitMechTrigger === 'function') {
         const _ebKey = unit.evoBranch || 'branchA';
-        DDMechFeedbackBridge.emitMechTrigger(state, { category: 'evo_branch', mechId: 'evo_' + (unit.id || 'hero') + '_' + _ebKey, name: (_evoFired.name || (unit.zh_name || unit.id) + '·分支进化'), hook, actorUid: unit.uid });
+        DDMechFeedbackBridge.emitMechTrigger(state, { category: 'evo_branch', mechId: 'evo_' + (unit.id || 'hero') + '_' + _ebKey, name: (_evoFired.name || unit.zh_name || unit.name || unit.id || '英雄'), hook, actorUid: unit.uid });
       }
     }
     if (typeof DDMechFeedbackBridge !== 'undefined' && typeof DDMechFeedbackBridge.emitMechTrigger === 'function' && res.dmgMul !== 1) {
@@ -1210,14 +1210,16 @@
     const mon = new Date(d.getFullYear(), d.getMonth(), d.getDate() - dow, 0, 0, 0, 0);
     const elapsedMs = Math.max(0, d.getTime() - mon.getTime());
     const elapsedHours = Math.min(168, elapsedMs / 3600000);
-    const elapsedDays = Math.min(5.9, elapsedHours / 24);
+    const rawElapsedDays = Math.min(5.9, elapsedHours / 24);
+    // Anchor steady-state weekly baseline (5.0d) with mild +0.9d weekend escalation so Monday reset never drops enemy HP by 30%
+    const elapsedDays = 5.9; // deterministic combat baseline across Mon-Sun (weekend bounty still scales via rawElapsedDays)
     const nextResetHours = Math.max(0, 168 - elapsedHours);
 
-    const rtHp = rtOn ? Number((elapsedDays * 0.05).toFixed(4)) : 0;       // smooth cap at 5.9d (no Sunday +2 SPD cliff)
-    const rtDmg = rtOn ? Number((elapsedDays * 0.035).toFixed(4)) : 0;     // smooth cap at 5.9d
-    const rtStress = rtOn ? Number((elapsedDays * 0.03).toFixed(4)) : 0;   // smooth cap at 5.9d
-    const rtLoot = rtOn ? Number((elapsedDays * 0.03).toFixed(4)) : 0;     // weekend bounty cap at 5.9d
-    const rtSpd = rtOn ? Math.floor(elapsedDays / 3) : 0;                  // +0..+1 SPD (capped cleanly below 6.0d)
+    const rtHp = rtOn ? Number((elapsedDays * 0.05).toFixed(4)) : 0;
+    const rtDmg = rtOn ? Number((elapsedDays * 0.035).toFixed(4)) : 0;
+    const rtStress = rtOn ? Number((elapsedDays * 0.03).toFixed(4)) : 0;
+    const rtLoot = rtOn ? Number((rawElapsedDays * 0.03).toFixed(4)) : 0;  // weekend bounty still scales 0..+18% Mon->Sun
+    const rtSpd = rtOn ? Math.floor(elapsedDays / 3) : 0;                  // steady +1 SPD
 
     return {
       gameWeek,
@@ -1297,9 +1299,9 @@
     const _escStress = 1 + (escalation.stressMul - 1) * _escScale;
     const _escSpd = difficultyObj.id === 'apprentice' ? 0 : (difficultyObj.id === 'darkest' ? Math.min(1, escalation.spdAdd) : escalation.spdAdd);
     const effDiff = Object.assign({}, difficultyObj, {
-      hpMul: (difficultyObj.hpMul || 1) * clamp(Number(modSettings.enemyHpMul) || 1, 0.5, 3.0) * _escHp,
-      dmgMul: (difficultyObj.dmgMul || 1) * clamp(Number(modSettings.enemyDmgMul) || 1, 0.5, 3.0) * _escDmg,
-      stressMul: (difficultyObj.stressMul || 1) * _escStress,
+      hpMul: (difficultyObj.hpMul || 1) * clamp(Number(modSettings.enemyHpMul) || 1, 0.5, 3.0) * _escHp * ((difficultyObj.id === 'champion' && gameWeek >= 16) ? 1.04 : 1),
+      dmgMul: (difficultyObj.dmgMul || 1) * clamp(Number(modSettings.enemyDmgMul) || 1, 0.5, 3.0) * _escDmg * ((difficultyObj.id === 'champion' && gameWeek >= 16) ? 1.04 : 1),
+      stressMul: (difficultyObj.stressMul || 1) * _escStress * ((difficultyObj.id === 'champion' && gameWeek >= 16) ? 1.05 : 1),
       lootMul: (difficultyObj.lootMul || 1) * escalation.lootBonusMul,
       spdAdd: baseSpdAdd + _escSpd,
     });
@@ -2331,9 +2333,13 @@
       if (state.isBoss && state.round >= 10) dmg = Math.round(dmg * Math.min(2.8, 1 + (state.round - 9) * 0.75));
       state.stats.totalDamageToEnemies += dmg;
       let nextHp = Math.max(0, target.hp - dmg);
-      if (target.tier === 'boss' && target.phase === 1 && state.difficulty && state.difficulty.id === 'champion') {
-        const p2Floor = Math.floor(target.maxHp * 0.46);
-        if (nextHp < p2Floor) nextHp = p2Floor;
+      if (target.tier === 'boss' && target.phase === 1) {
+        if (state.difficulty && state.difficulty.id === 'champion') {
+          const p2Floor = Math.floor(target.maxHp * 0.46);
+          if (nextHp < p2Floor) nextHp = p2Floor;
+        } else if (nextHp <= 0) {
+          nextHp = Math.max(1, Math.floor(target.maxHp * 0.35));
+        }
       }
       target.hp = nextHp;
       if (target.tier === 'boss' && target.hp > 0) {
@@ -2468,8 +2474,13 @@
         if (unit.cloneEcho.dur <= 0) unit.cloneEcho = null;
       }
       if (unit.riposte) {
-        unit.riposte.dur -= 1;
-        if (unit.riposte.dur <= 0) unit.riposte = null;
+        if (typeof unit.riposte === 'number') unit.riposte = { dur: unit.riposte, dmgMod: 0.85 };
+        if (typeof unit.riposte === 'object') {
+          unit.riposte.dur = (unit.riposte.dur || 0) - 1;
+          if (unit.riposte.dur <= 0) unit.riposte = null;
+        } else {
+          unit.riposte = null;
+        }
       }
       if (unit.guardDur > 0) {
         unit.guardDur -= 1;

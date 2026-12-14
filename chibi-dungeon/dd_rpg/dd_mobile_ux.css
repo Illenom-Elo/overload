@@ -301,26 +301,50 @@
     align-items: center !important;
   }
   .hamlet-footer {
-    padding: 6px 8px !important;
-    gap: 6px !important;
+    padding: 4px 6px !important;
+    gap: 4px !important;
   }
+  /* P0-3 + P1-3: Compact single-row scrollable .party-dock (<= 112px height) with full 40x40 touch targets & 12px gap */
   .party-dock {
     display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 6px !important;
+    grid-auto-flow: column !important;
+    grid-auto-columns: 168px !important;
+    grid-template-columns: none !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    gap: 8px !important;
+    max-height: 112px !important;
+    padding-bottom: 2px !important;
   }
   .dock-slot {
     padding: 4px 6px !important;
-    gap: 4px !important;
-    min-width: 0 !important;
-    flex-wrap: wrap !important;
+    gap: 3px !important;
+    min-width: 168px !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+  }
+  .dock-slot img {
+    width: 26px !important;
+    height: 26px !important;
+  }
+  .dock-slot .dock-name, .dock-slot .dock-meta {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
   }
   .dock-btns {
     display: flex !important;
     align-items: center !important;
-    gap: 4px !important;
+    justify-content: center !important;
+    gap: 12px !important;
     flex-wrap: nowrap !important;
-    margin-left: auto !important;
+    margin-left: 0 !important;
+    width: 100% !important;
   }
   .dock-mini-btn {
     min-width: 40px !important;
@@ -328,14 +352,14 @@
     width: 40px !important;
     height: 40px !important;
     padding: 0 !important;
-    font-size: 13px !important;
+    font-size: 14px !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
     flex-shrink: 0 !important;
   }
   .dock-mini-btn[data-unparty] {
-    margin-left: 10px !important;
+    margin-left: 2px !important;
   }
 
   /* P1-5: True 5 rows x 2 columns equipment paperdoll (0 orphans) */
@@ -523,5 +547,62 @@
   }
   .guild-branch-card {
     padding: 6px 7px;
+  }
+}
+
+/* === P1_4_MOBILE_TOPBAR_AND_DOCK_CLEARANCE === */
+@media (max-width: 620px) {
+  #stageViewport .stage-topbar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 4px 6px !important;
+  }
+  #stageViewport .stage-topbar .topbar-actions,
+  #stageViewport .stage-topbar .tb-right {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 4px !important;
+    max-width: 100% !important;
+  }
+  #btnDungeonEquip, #btnAutoBattle, #btnSpeedToggle, #btnSettings, #btnLang {
+    position: static !important;
+    flex-shrink: 0 !important;
+    min-width: 28px !important;
+    height: 28px !important;
+    padding: 2px 6px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+  }
+  /* Reserve full bottom clearance above .party-dock so Sanctuary cards are never bisected */
+  #hamletView, .hamlet-body, #secSanctuary, #secGuild {
+    padding-bottom: 185px !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* P1 #4b: Wrap .stage-tools cleanly & move .dd-mech-toast-host below wrapped mobile topbar */
+@media (max-width: 620px) {
+  #stageViewport .stage-topbar .stage-tools {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 4px !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+  #stageViewport .stage-topbar .stage-tools .q-btn {
+    position: static !important;
+    flex: 0 0 auto !important;
+    min-width: 28px !important;
+    height: 28px !important;
+    padding: 2px 6px !important;
+    font-size: 11px !important;
+  }
+  .dd-mech-toast-host {
+    top: 108px !important;
+    max-width: 200px !important;
   }
 }

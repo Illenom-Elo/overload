@@ -47,7 +47,7 @@
           label: '维度折叠雷',
           icon: '🌌',
           turns: 1,
-          baseDmg: 9,
+          baseDmg: 4,
           elem: 'shock',
           detonateOnPush: true,
         });
@@ -87,13 +87,13 @@
         kind: 'porcelain_caltrops',
         dur: 2,
         ownerUid: actor.uid,
-        baseDmg: 5,
+        baseDmg: 3,
       });
       const z2 = prim.deployTileZone(state, 'enemy', 2, {
         kind: 'porcelain_caltrops',
         dur: 2,
         ownerUid: actor.uid,
-        baseDmg: 5,
+        baseDmg: 3,
       });
       return { wired: true, heroId: 'wenxin_antique', mode: 'shattered_caltrops_burst', stance: st.stance, zones: [z1, z2] };
     }
@@ -123,7 +123,7 @@
         label: '镇窑闷烧雷',
         icon: '🏺',
         turns: 2,
-        baseDmg: 11,
+        baseDmg: 5,
         elem: 'burn',
         detonateOnPush: true,
       });

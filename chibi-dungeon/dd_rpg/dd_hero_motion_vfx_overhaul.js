@@ -69,17 +69,17 @@
   };
 
   const PRIMITIVE_VFX_CSS = [
-    '@keyframes ddPrimTileWave{0%{opacity:0.95;transform:translate3d(-50%,-50%,0) scale(0.35)}65%{opacity:0.70;transform:translate3d(-50%,-50%,0) scale(1.15)}100%{opacity:0;transform:translate3d(-50%,-50%,0) scale(1.42)}}',
+    '@keyframes ddPrimTileWave{0%{opacity:0.92;transform:translate3d(-50%,-50%,0) scale(0.45)}65%{opacity:0.74;transform:translate3d(-50%,-50%,0) scale(1.02)}100%{opacity:0;transform:translate3d(-50%,-50%,0) scale(1.15)}}',
     '@keyframes ddPrimLinkBeam{0%{opacity:0;transform:scaleX(0.15)}25%{opacity:0.92;transform:scaleX(1)}80%{opacity:0.75;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1.05)}}',
     '@keyframes ddPrimStanceFlash{0%{opacity:0;transform:translate3d(-50%,-50%,0) scale(0.6) rotate(-15deg)}35%{opacity:0.95;transform:translate3d(-50%,-50%,0) scale(1.18) rotate(8deg)}100%{opacity:0;transform:translate3d(-50%,-50%,0) scale(1.36) rotate(22deg)}}',
     '@keyframes ddPrimBombBlast{0%{opacity:1;transform:translate3d(-50%,-50%,0) scale(0.25)}40%{opacity:0.95;transform:translate3d(-50%,-50%,0) scale(1.35)}100%{opacity:0;transform:translate3d(-50%,-50%,0) scale(1.75)}}',
-    '@keyframes ddStage2AwakenBurst{0%{opacity:0;transform:translate3d(-50%,-50%,0) scale(0.3) rotate(0deg)}30%{opacity:1;transform:translate3d(-50%,-50%,0) scale(1.28) rotate(45deg)}100%{opacity:0;transform:translate3d(-50%,-50%,0) scale(1.65) rotate(120deg)}}',
+    '@keyframes ddStage2AwakenBurst{0%{opacity:0;transform:translate3d(-50%,-50%,0) scale(0.45)}30%{opacity:0.92;transform:translate3d(-50%,-50%,0) scale(1.02)}100%{opacity:0;transform:translate3d(-50%,-50%,0) scale(1.16)}}',
     '.dd-r91-vfx-layer{position:absolute;pointer-events:none;will-change:transform,opacity;z-index:28;border-radius:50%;}',
-    '.dd-r91-tile-wave{width:110px;height:110px;border:3px solid #38bdf8;box-shadow:0 0 22px rgba(56,189,248,0.65);animation:ddPrimTileWave 480ms ease-out forwards;}',
+    '.dd-r91-tile-wave{width:112px;height:34px;border-radius:50%;border:2px solid #f97316;box-shadow:0 0 14px rgba(249,115,22,0.55);animation:ddPrimTileWave 480ms ease-out forwards;}',
     '.dd-r91-link-beam{position:absolute;height:4px;border-radius:999px;pointer-events:none;will-change:transform,opacity;z-index:27;background:linear-gradient(90deg,#f43f5e,#fde047,#38bdf8);box-shadow:0 0 14px rgba(244,63,94,0.7);animation:ddPrimLinkBeam 560ms ease-out forwards;}',
     '.dd-r91-stance-flash{width:104px;height:104px;background:radial-gradient(circle,rgba(250,204,21,0.75) 0%,rgba(192,132,252,0.35) 55%,transparent 75%);animation:ddPrimStanceFlash 460ms ease-out forwards;}',
     '.dd-r91-bomb-blast{width:128px;height:128px;background:radial-gradient(circle,rgba(254,240,138,0.95) 0%,rgba(251,146,60,0.75) 45%,rgba(220,38,38,0.35) 70%,transparent 82%);animation:ddPrimBombBlast 520ms cubic-bezier(0.16,1,0.3,1) forwards;}',
-    '.dd-r91-stage2-burst{width:136px;height:136px;border:3px solid #fde047;background:radial-gradient(circle,rgba(254,249,195,0.85) 0%,rgba(250,204,21,0.45) 48%,transparent 76%);animation:ddStage2AwakenBurst 640ms cubic-bezier(0.22,1,0.36,1) forwards;}',
+    '.dd-r91-stage2-burst{width:124px;height:38px;border-radius:50%;border:2px solid #fde047;background:radial-gradient(ellipse at center,rgba(254,249,195,0.72) 0%,rgba(250,204,21,0.34) 50%,transparent 76%);box-shadow:0 0 14px rgba(250,204,21,0.48);animation:ddStage2AwakenBurst 640ms cubic-bezier(0.22,1,0.36,1) forwards;}',
   ].join('\n');
 
   function buildMotionAndVfxCss() {
@@ -108,7 +108,7 @@
     const spec = getHeroMotionSpec(heroId);
     if (!el || !spec || !el.classList) return false;
     const cls = `dd-hero-atk-${heroId}`;
-    el.classList.remove(cls);
+    el.classList.remove(cls); if (el && el.style) el.style.transform = '';
     el.classList.add(cls);
     return { cls, kfName: spec.kfName, durMs: spec.durMs, labelZh: spec.labelZh };
   }

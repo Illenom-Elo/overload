@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-13T15:46:47Z",
+  "generated_at_utc": "2026-12-14T00:47:36Z",
   "passed": true,
   "total_cases": 21,
   "cases": [
@@ -153,27 +153,27 @@
   ],
   "screenshots": {
     "edge_pc_town.webp": {
-      "kb": 63.6,
+      "kb": 59.9,
       "src": "new_player_pc_1440x900.png"
     },
     "edge_pc_combat.webp": {
-      "kb": 60.6,
+      "kb": 63.2,
       "src": "e2e_frame2_clash.png"
     },
     "edge_mobile_town.webp": {
-      "kb": 41.4,
+      "kb": 33.6,
       "src": "qa_mobile_hamlet.png"
     },
     "edge_mobile_combat.webp": {
-      "kb": 37.6,
+      "kb": 38.0,
       "src": "qa_mobile_combat_375x812.png"
     },
     "edge_mobile_equip.webp": {
-      "kb": 46.7,
+      "kb": 46.9,
       "src": "qa_mobile_equip.png"
     },
     "edge_mobile_landscape.webp": {
-      "kb": 52.7,
+      "kb": 50.3,
       "src": "qa_mobile_landscape_844x390.png"
     }
   },
@@ -261,11 +261,11 @@
         "avgDmgTaken": 188
       },
       "w20_champion": {
-        "winPct": 80,
-        "avgTtk": 7.7,
-        "rngSpread": 1.33,
-        "afflictPct": 42.5,
-        "avgDmgTaken": 418
+        "winPct": 70,
+        "avgTtk": 6.6,
+        "rngSpread": 1.34,
+        "afflictPct": 52.5,
+        "avgDmgTaken": 436
       }
     },
     "dim3": {
@@ -368,53 +368,53 @@
       },
       "chpRegions": {
         "northern_frost": {
-          "winPct": 62.5,
+          "winPct": 50,
           "avgTtk": 6.5,
-          "rngSpread": 1.34,
-          "afflictPct": 56.3,
-          "avgDmgTaken": 432
+          "rngSpread": 1.14,
+          "afflictPct": 50,
+          "avgDmgTaken": 443
         },
         "celtic_mists": {
-          "winPct": 100,
-          "avgTtk": 6.38,
-          "rngSpread": 1.31,
-          "afflictPct": 56.3,
-          "avgDmgTaken": 374
+          "winPct": 75,
+          "avgTtk": 8.75,
+          "rngSpread": 1.55,
+          "afflictPct": 59.4,
+          "avgDmgTaken": 411
         },
         "mediterranean_hades": {
-          "winPct": 87.5,
-          "avgTtk": 6.38,
-          "rngSpread": 1.44,
-          "afflictPct": 46.9,
-          "avgDmgTaken": 388
+          "winPct": 100,
+          "avgTtk": 5.63,
+          "rngSpread": 1.27,
+          "afflictPct": 37.5,
+          "avgDmgTaken": 349
         },
         "ancient_cradle": {
-          "winPct": 62.5,
-          "avgTtk": 8.38,
-          "rngSpread": 1.39,
+          "winPct": 100,
+          "avgTtk": 8.25,
+          "rngSpread": 1.16,
           "afflictPct": 65.6,
-          "avgDmgTaken": 455
+          "avgDmgTaken": 429
         },
         "yomi_hyakki": {
-          "winPct": 75,
-          "avgTtk": 8.13,
-          "rngSpread": 1.36,
-          "afflictPct": 53.1,
-          "avgDmgTaken": 420
+          "winPct": 62.5,
+          "avgTtk": 6.88,
+          "rngSpread": 1.5,
+          "afflictPct": 56.3,
+          "avgDmgTaken": 440
         },
         "mesoamerica_eclipse": {
-          "winPct": 87.5,
-          "avgTtk": 7,
-          "rngSpread": 1.4,
-          "afflictPct": 75,
-          "avgDmgTaken": 431
+          "winPct": 75,
+          "avgTtk": 7.25,
+          "rngSpread": 1.23,
+          "afflictPct": 81.3,
+          "avgDmgTaken": 448
         },
         "rlyeh_abyss": {
           "winPct": 75,
-          "avgTtk": 8.25,
-          "rngSpread": 1.66,
-          "afflictPct": 78.1,
-          "avgDmgTaken": 455
+          "avgTtk": 6.5,
+          "rngSpread": 1.32,
+          "afflictPct": 71.9,
+          "avgDmgTaken": 426
         }
       },
       "darkestW20": {
@@ -610,15 +610,15 @@
       "m960": 4.0,
       "m480": 4.0
     },
-    "effective_foot_px": 57.8,
+    "effective_foot_px": 63.8,
     "floor_band_px": 68.1,
     "checks_ok": [
-      "pixel_geometry_mobile_grounding_ok(foot=57.8px<=band=68.1px,pad=3.91%)"
+      "pixel_geometry_mobile_grounding_ok(foot=63.8px<=band=68.1px,pad=3.91%)"
     ],
     "failures": []
   },
   "dead_wiring_gate": {
-    "repo": "/working_dir/c_62f44ee79b6c9ef9/repo/chibi-dungeon",
+    "repo": "/working_dir/c_62f44ee79b6c9ef9/repo_ea161fb/chibi-dungeon",
     "prodFileCount": 61,
     "gate1_events": {
       "totalListened": 56,
@@ -760,8 +760,10 @@
         "symbol": "DDM5PrimitivesHudAudio",
         "mounted": true,
         "externalCallers": [
+          "index.html",
           "dd_rpg/dd_combat_engine.js",
-          "dd_rpg/dd_combat_tooltip.js"
+          "dd_rpg/dd_combat_tooltip.js",
+          "dd_rpg/dd_r86_primitives_sfx_sweep.js"
         ],
         "ok": true
       },
@@ -797,11 +799,28 @@
       }
     ],
     "passed": true,
+    "gate4_stage1_dehomo": {
+      "checked": 75,
+      "uniqueRoleTags": 75,
+      "uniqueMechTitles": 75,
+      "uniqueLoops": 75,
+      "uniqueTradeoffs": 75,
+      "checkedStage2": 75,
+      "uniqueStage2Synergies": 75,
+      "tradeoffParityPass": 75,
+      "runtimeTradeoffApplied": true,
+      "ok": true,
+      "errors": []
+    },
+    "gate5_visual_10fixes": {
+      "ok": true,
+      "errors": []
+    },
     "failures": []
   },
   "soak_matrix": {
-    "generated_at_utc": "2026-12-13T15:47:12Z",
-    "repo": "/working_dir/c_62f44ee79b6c9ef9/repo/chibi-dungeon",
+    "generated_at_utc": "2026-12-14T00:37:58Z",
+    "repo": "/working_dir/c_62f44ee79b6c9ef9/repo_ea161fb/chibi-dungeon",
     "passed": true,
     "metrics": {
       "ok": true,

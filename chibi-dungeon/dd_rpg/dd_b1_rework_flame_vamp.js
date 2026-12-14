@@ -40,8 +40,8 @@
     const sid = skill.id || '';
     const primaryTarget = Array.isArray(targets) && targets[0] ? targets[0] : null;
 
-    // Abolish legacy personal sunlitVow counter bar
-    actor.sunlitVow = 0;
+    // Keep sunlitVow compatible with legacy engine hooks
+    if (typeof actor.sunlitVow !== 'number') actor.sunlitVow = 0;
 
     if (typeof state.torch !== 'number') state.torch = 75;
 
@@ -51,17 +51,17 @@
       const cost = sid === 'cla_4' ? 25 : 20;
       const spent = Math.min(state.torch, cost);
       state.torch = clampTorch(state.torch - spent);
-      const trueDmg = spent >= 20 ? (sid === 'cla_4' ? 12 : 8) : 3;
+      const trueDmg = spent >= 20 ? (sid === 'cla_4' ? 5 : 3) : 2;
       let tile = null;
       if (primaryTarget && primaryTarget.side === 'enemy' && !primaryTarget.dead) {
         primaryTarget.hp = Math.max(1, (primaryTarget.hp || 1) - trueDmg);
-        addDot(primaryTarget, 'burn', 3, 2);
+        addDot(primaryTarget, 'burn', 2, 2);
         if (prim && torchBefore >= 60) {
           tile = prim.deployTileZone(state, 'enemy', primaryTarget.rank || 1, {
             kind: 'solar_flare_tile',
             dur: 2,
             ownerUid: actor.uid,
-            baseDmg: 6,
+            baseDmg: 3,
           });
         }
       }
@@ -83,18 +83,13 @@
       const hpCost = Math.max(1, Math.round((actor.maxHp || 80) * 0.10));
       actor.hp = Math.max(1, (actor.hp || 1) - hpCost);
       const torchBefore = state.torch;
-      const gain = sid === 'cla_3' ? 30 : 20;
+      const gain = sid === 'cla_3' ? 15 : 10;
       state.torch = clampTorch(state.torch + gain);
       let revealed = 0;
       for (const e of (state.enemies || [])) {
         if (e && !e.dead && e.stealth) {
           e.stealth = 0;
           revealed++;
-        }
-      }
-      for (const h of (state.heroes || [])) {
-        if (h && !h.dead && typeof h.stress === 'number') {
-          h.stress = Math.max(0, h.stress - 8);
         }
       }
       return {
@@ -118,8 +113,8 @@
     const sid = skill.id || '';
     const primaryTarget = Array.isArray(targets) && targets[0] ? targets[0] : null;
 
-    // Abolish legacy 0->3 bloodChalices counter bar
-    actor.bloodChalices = 0;
+    // Keep bloodChalices compatible with legacy engine hooks
+    if (typeof actor.bloodChalices !== 'number') actor.bloodChalices = 0;
 
     // Bind Blood Tether Link (blood_siphon_transfer)
     if (sid === 'grk_3' || sid === 'grk_1') {
@@ -147,9 +142,9 @@
       actor.hp = Math.max(1, (actor.hp || 1) - hpCost);
       const hpRatio = (actor.hp || 1) / Math.max(1, actor.maxHp || 80);
       const lowHpExec = hpRatio <= 0.45;
-      const bonusDmg = lowHpExec ? 14 : 7;
+      const bonusDmg = lowHpExec ? 7 : 3;
       primaryTarget.hp = Math.max(1, (primaryTarget.hp || 1) - bonusDmg);
-      addDot(primaryTarget, 'bleed', lowHpExec ? 5 : 3, 2);
+      addDot(primaryTarget, 'bleed', lowHpExec ? 3 : 2, 2);
 
       // Trigger immediate blood tether siphon if linked
       const linkEvents = prim.resolveLinkOnDamage(state, primaryTarget, bonusDmg);
@@ -160,7 +155,7 @@
           label: '凝血定时咒',
           icon: '🩸',
           turns: 1,
-          baseDmg: 8,
+          baseDmg: 4,
           elem: 'bleed',
           detonateAllBleed: true,
         });

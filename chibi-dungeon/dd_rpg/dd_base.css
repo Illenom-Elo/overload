@@ -4104,3 +4104,500 @@
   max-height: 132px;
   overflow-y: auto;
 }
+
+/* === P0_VISUAL_10FIXES_LAYOUT_VFX_ANCHOR === */
+/* Bug 4 & Bug 9: Absolute footer badges strictly below .unit-bars so all heroes align 0px horizontally and badges never overlap HP/stress bars */
+#heroFormation, #enemyFormation {
+  padding-bottom: 32px;
+  align-items: flex-end;
+}
+.dd-unit {
+  overflow: visible;
+}
+.unit-footer-badges {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 128%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+  z-index: 14;
+}
+.unit-footer-badges .u-sig-mech-row,
+.unit-footer-badges .u-bf-prim-row,
+.unit-footer-badges .enemy-affix-row {
+  margin-top: 0 !important;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 2px;
+}
+.unit-footer-badges .u-sig-mech-row:empty,
+.unit-footer-badges .u-bf-prim-row:empty,
+.unit-footer-badges .enemy-affix-row:empty {
+  display: none;
+}
+.dd-prim-hud-tray {
+  top: calc(100% + 3px) !important;
+  bottom: auto !important;
+  height: 16px;
+}
+
+/* Bug 6 & Bug 7: Uniform overhead status bar anchored directly above .unit-sprite-wrap; compact side-crest riposte icon with 0 overlap */
+.unit-sprite-wrap > .unit-statuses {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  top: auto;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 136px;
+  z-index: 34;
+}
+.unit-status-aura.aura-crest {
+  width: 26% !important;
+  max-width: 34px !important;
+  left: auto !important;
+  right: -2px !important;
+  top: 22% !important;
+  transform: translate(0, 0) !important;
+  opacity: 0.90;
+  z-index: 15;
+  animation: statusCrestBobSide 1.85s ease-in-out infinite !important;
+}
+@keyframes statusCrestBobSide {
+  0%, 100% { transform: translateY(0) scale(0.95); opacity: 0.86; }
+  50%      { transform: translateY(-3px) scale(1.04); opacity: 0.96; }
+}
+
+/* Bug 8: Flatten ground-zone .aura-ring to foot-level perspective ellipse & color-code .dd-tile-zone-badge by element */
+.unit-status-aura.aura-ring {
+  width: 108% !important;
+  max-width: 156px !important;
+  top: auto !important;
+  bottom: -6px !important;
+  left: 50% !important;
+  transform: translateX(-50%) scaleY(0.32) !important;
+  opacity: 0.78;
+  z-index: 2;
+  animation: statusAuraGroundPulse 3.2s ease-in-out infinite !important;
+}
+@keyframes statusAuraGroundPulse {
+  0%, 100% { transform: translateX(-50%) scaleY(0.32) scaleX(0.96); opacity: 0.72; }
+  50%      { transform: translateX(-50%) scaleY(0.34) scaleX(1.04); opacity: 0.86; }
+}
+.dd-tile-zone-badge[data-tile-zone*="magma"],
+.dd-tile-zone-badge[data-tile-zone*="lava"],
+.dd-tile-zone-badge[data-tile-zone*="solar"],
+.dd-tile-zone-badge[data-tile-zone*="molten"],
+.dd-tile-zone-badge[data-tile-zone*="burn"] {
+  background: rgba(185, 45, 18, 0.92) !important;
+  border-color: #fb923c !important;
+  color: #fff7ed !important;
+}
+.dd-tile-zone-badge[data-tile-zone*="blood"] {
+  background: rgba(153, 27, 27, 0.92) !important;
+  border-color: #fb7185 !important;
+  color: #ffe4e6 !important;
+}
+.dd-tile-zone-badge[data-tile-zone*="poison"],
+.dd-tile-zone-badge[data-tile-zone*="toxic"],
+.dd-tile-zone-badge[data-tile-zone*="blight"],
+.dd-tile-zone-badge[data-tile-zone*="neuro"] {
+  background: rgba(54, 83, 20, 0.92) !important;
+  border-color: #a3e635 !important;
+  color: #ecfccb !important;
+}
+.dd-tile-zone-badge[data-tile-zone*="tide"],
+.dd-tile-zone-badge[data-tile-zone*="ice"],
+.dd-tile-zone-badge[data-tile-zone*="frost"] {
+  background: rgba(14, 116, 144, 0.92) !important;
+  border-color: #38bdf8 !important;
+  color: #e0f2fe !important;
+}
+
+/* Bug 5: Soften VFX opacity/size so faces & bosses remain legible */
+.vfx-img-burst {
+  max-width: 172px;
+  max-height: 172px;
+}
+.vfx-img-burst.big, .vfx-img-burst.crit-overlay {
+  max-width: 192px;
+  max-height: 192px;
+}
+.vfx-img-burst.vfx-soft-ring {
+  mix-blend-mode: screen;
+  opacity: 0.72 !important;
+  max-width: 128px;
+  max-height: 128px;
+}
+
+/* === P0_ROUND2_11FIXES_AUDIT_RECTIFY === */
+/* P0 #1: Keep .unit-footer-badges strictly inside slot width (<=100%) with clean wrap & 0 cross-unit collision */
+.unit-footer-badges {
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 0 2px;
+  box-sizing: border-box;
+}
+.unit-footer-badges .u-bf-prim-row,
+.unit-footer-badges .u-sig-mech-row,
+.unit-footer-badges .enemy-affix-row {
+  flex-wrap: wrap !important;
+  max-width: 100% !important;
+  max-height: 36px;
+  overflow: hidden;
+  justify-content: center;
+}
+.dd-prim-more {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 1px 4px; border-radius: 4px; font-size: 9px; font-weight: 800;
+  background: rgba(30, 20, 52, 0.92); color: #fde68a;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+}
+
+/* P0 #2: Enemy stress-pips transparent spacer for <=1px Hero/Enemy HP bar alignment + uniform overhead status baseline */
+.dd-stress-pips.dd-stress-spacer {
+  visibility: hidden !important;
+  pointer-events: none;
+  height: 4.5px;
+}
+#heroFormation .unit-sprite-wrap,
+#enemyFormation .unit-sprite-wrap {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.unit-sprite-wrap > .unit-statuses {
+  bottom: calc(100% + 4px) !important;
+  top: auto !important;
+}
+
+/* P0 #3: Translucent screen-blended VFX bursts so caster/target faces & chibi bodies are never buried */
+.vfx-img-burst {
+  max-width: 116px !important;
+  max-height: 116px !important;
+  opacity: 0.76;
+  mix-blend-mode: screen;
+}
+.vfx-img-burst.big, .vfx-img-burst.crit-overlay {
+  max-width: 126px !important;
+  max-height: 126px !important;
+}
+@keyframes vfxBurstAnim {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.45) rotate(-8deg); }
+  18%  { opacity: 0.78; transform: translate(-50%, -50%) scale(1.04) rotate(2deg); }
+  66%  { opacity: 0.72; transform: translate(-50%, -50%) scale(1.00) rotate(0deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.12) rotate(4deg); }
+}
+@keyframes vfxBurstAnimFlip {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scaleX(-1) scale(0.45) rotate(-8deg); }
+  18%  { opacity: 0.78; transform: translate(-50%, -50%) scaleX(-1) scale(1.04) rotate(2deg); }
+  66%  { opacity: 0.72; transform: translate(-50%, -50%) scaleX(-1) scale(1.00) rotate(0deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scaleX(-1) scale(1.12) rotate(4deg); }
+}
+.st-vfx-badge .st-emoji-ic {
+  font-size: 13px; line-height: 1; color: #fde68a;
+}
+
+/* P1 #5 & P2 #9: Compact #ddFormulaStrip (zero bottom clipping at 1280x800) + .hud-trait-chip wrap + clean skill name wrap */
+#ddFormulaStrip {
+  font-size: 10.5px !important;
+  line-height: 1.25 !important;
+  gap: 3px !important;
+  padding: 3px 6px !important;
+  max-height: 54px;
+  overflow-y: auto;
+}
+.hud-trait-chip, .hud-trait-chip.is-evo {
+  max-width: 100% !important;
+  white-space: normal !important;
+  word-break: break-word;
+  line-height: 1.25 !important;
+}
+.dd-skill-btn .sk-name {
+  font-size: 10.5px !important;
+  line-height: 1.15 !important;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* P1 #7: Remove 132px hard clip on .guild-kit-diff & toggle summary expand/collapse label */
+.guild-kit-diff {
+  max-height: none !important;
+  overflow: visible !important;
+}
+.guild-kit-diff[open] .gk-hint-closed { display: none; }
+.guild-kit-diff:not([open]) .gk-hint-open { display: none; }
+
+/* P1 #8: Dark-Gold Gothic RPG theme for .dd-evo-matrix-panel & .dd-evo-branch-card */
+.dd-evo-matrix-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(26, 18, 44, 0.94), rgba(15, 10, 28, 0.96));
+  border: 1.5px solid rgba(201, 154, 69, 0.48);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+.dd-evo-branch-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(34, 24, 58, 0.88);
+  border: 1.5px solid rgba(148, 120, 200, 0.35);
+  color: #f3ecff;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.dd-evo-branch-card.is-selected {
+  border-color: #eab308;
+  background: linear-gradient(180deg, rgba(66, 45, 22, 0.65), rgba(30, 20, 48, 0.94));
+  box-shadow: 0 0 14px rgba(234, 179, 8, 0.25);
+}
+.dd-evo-branch-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.dd-evo-branch-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(201, 154, 69, 0.22);
+  border: 1px solid rgba(253, 224, 71, 0.45);
+  color: #fde68a;
+}
+.dd-evo-branch-head strong {
+  font-size: 13px;
+  color: #fff7ed;
+}
+.dd-evo-branch-desc {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #d8ccf0;
+  flex: 1;
+}
+.dd-evo-branch-card .q-btn {
+  align-self: flex-start;
+  padding: 5px 12px;
+  font-size: 11.5px;
+  font-weight: 800;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #3b2a66, #251942);
+  border: 1.5px solid #c99a45;
+  color: #fef3c7;
+}
+.dd-evo-branch-card.is-selected .q-btn {
+  background: linear-gradient(180deg, #b45309, #78350f);
+  border-color: #fde047;
+  color: #fffbeb;
+}
+
+/* P2 #10: Equipment screen compact tabs & bottom padding for 1280x800 */
+#equipScreenOverlay .equip-hero-tabs,
+.equip-hero-tabs {
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+}
+#equipScreenOverlay .equip-screen-card,
+.equip-screen-card {
+  max-height: calc(100vh - 18px) !important;
+  overflow-y: auto !important;
+  padding-bottom: 16px !important;
+}
+
+/* P2 #11: Keep #narrationBanner strictly below modal dialogs (#unitDetailModal) */
+#narrationBanner {
+  z-index: 80 !important;
+}
+.modal-backdrop, #unitDetailModal {
+  z-index: 1200 !important;
+}
+
+/* P0 #1b: Compact pill styling for multi-primitive badges so they never clip .u-sig-mech-row */
+.u-bf-prim-row .dd-prim-badge,
+.u-bf-prim-row .dd-bf-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 9.5px;
+  line-height: 1.15;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.86);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #e2e8f0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* M5_R15C_MOBILE_GROUNDING */
+@media (max-width: 900px) {
+  #heroFormation, #enemyFormation { padding-bottom: 8px; }
+}
+@media (max-width: 960px) and (max-height: 500px) {
+  #heroFormation, #enemyFormation { padding-bottom: 0 !important; }
+}
+
+/* =========================================================================
+   M5_R21 P0/P1/P2 MASTER VISUAL RECTIFICATION
+   ========================================================================= */
+/* P0-2: Ensure #stageViewport clips all stage VFX cleanly */
+#stageViewport {
+  overflow: hidden !important;
+}
+
+/* P1-2: Brighten dark purple status badges so icons are clearly legible on PC & Mobile */
+.st-vfx-badge {
+  background: rgba(44, 34, 78, 0.96) !important;
+  border-color: rgba(186, 168, 245, 0.72) !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.16) !important;
+}
+.st-vfx-badge img {
+  filter: brightness(1.55) contrast(1.18) drop-shadow(0 0 2px rgba(255, 255, 255, 0.32)) !important;
+}
+
+/* P1-3: Wrap .hud-trait-bar cleanly (no right-edge clipping of .is-evo) & keep #ddFormulaStrip 2 lines inside 800px */
+.hud-trait-bar {
+  flex-wrap: wrap !important;
+  white-space: normal !important;
+  overflow-x: visible !important;
+  gap: 4px !important;
+  padding: 2px 5px !important;
+  margin: 2px 0 3px !important;
+}
+.hud-trait-chip, .hud-trait-chip.is-evo {
+  flex-shrink: 1 !important;
+}
+@media (max-height: 860px) and (min-width: 961px) {
+  .combat-hud, #combatHud {
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+  }
+  #ddFormulaStrip {
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+    padding: 2px 6px !important;
+    margin-top: 2px !important;
+    max-height: 42px !important;
+  }
+  /* P1-1: Fit #equipScreenView bottom guide bar & #btnJumpBlacksmith 100% inside 1280x800 */
+  #equipScreenView .eq-header {
+    padding: 5px 12px !important;
+  }
+  #equipScreenView .eq-hero-tabs {
+    padding: 4px 12px !important;
+  }
+  #equipScreenView .eq-workspace {
+    padding: 7px 12px !important;
+    gap: 8px !important;
+  }
+  #equipScreenView .eq-left-pane {
+    gap: 6px !important;
+  }
+  #equipScreenView .paperdoll-stage {
+    padding: 7px 9px !important;
+    gap: 7px !important;
+  }
+  #equipScreenView .pd-col {
+    gap: 4px !important;
+  }
+  #equipScreenView .pd-slot {
+    padding: 4px 6px !important;
+    gap: 5px !important;
+  }
+  #equipScreenView .pd-slot-ico {
+    width: 30px !important;
+    height: 30px !important;
+  }
+  #equipScreenView .pd-pedestal-stage {
+    height: 106px !important;
+    min-height: 106px !important;
+  }
+  #equipScreenView .pd-hero-standee {
+    height: 100px !important;
+  }
+  #equipScreenView .pd-stat-grid {
+    padding: 4px 6px !important;
+    gap: 4px !important;
+  }
+  #equipScreenView #pdForgeBar {
+    padding: 6px 10px !important;
+  }
+  #equipScreenView #pdForgeMilestoneHint {
+    font-size: 10.5px !important;
+    margin-top: 1px !important;
+  }
+}
+
+/* P2-1: Unify hero vs enemy .unit-sprite-wrap height on desktop so overhead .unit-statuses sit on the exact same baseline (preserves mobile m7 grounding & 844x390 landscape clearance) */
+@media (min-width: 961px) {
+  #heroFormation .unit-sprite-wrap,
+  #enemyFormation .unit-sprite-wrap {
+    height: 122px !important;
+    min-height: 122px !important;
+  }
+}
+
+/* P2-2: Prevent 1-char orphan wrap in skill button names (e.g. 滞空·龙息) */
+.dd-skill-btn {
+  min-width: 58px;
+}
+.dd-skill-btn .sk-name {
+  font-size: 10px !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.25px;
+  text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+/* P1-3b: 1280x720 ultra-compact left HUD so #ddFormulaStrip 2 lines never clip even at 720px height */
+@media (max-height: 760px) and (min-width: 961px) {
+  .hud-hero-bar, .hud-hero-header {
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+    margin-bottom: 2px !important;
+  }
+  .hud-trait-bar {
+    padding: 1px 5px !important;
+    margin: 1px 0 2px !important;
+    font-size: 10px !important;
+  }
+  #hudSkillRow {
+    gap: 4px !important;
+    margin-bottom: 2px !important;
+  }
+  #hudSkillRow .dd-skill-btn {
+    padding-top: 3px !important;
+    padding-bottom: 3px !important;
+    min-height: 54px !important;
+  }
+  #hudSkillDesc {
+    font-size: 10.5px !important;
+    line-height: 1.2 !important;
+    padding: 2px 5px !important;
+    margin-top: 1px !important;
+    margin-bottom: 1px !important;
+  }
+  #ddFormulaStrip {
+    font-size: 9.8px !important;
+    line-height: 1.18 !important;
+    padding: 1px 5px !important;
+    margin-top: 1px !important;
+    max-height: 36px !important;
+  }
+}

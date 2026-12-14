@@ -27,7 +27,7 @@
           return 'countered_prot_shatter';
         }
         for (const h of (state.heroes || [])) {
-          if (h && !h.dead && h.hp > 0 && (h.rank || 1) <= 2) h.stress = Math.min(200, (h.stress || 0) + 10);
+          if (h && !h.dead && h.hp > 0 && (h.rank || 1) <= 2) h.stress = Math.min(200, (h.stress || 0) + 6);
         }
         if (Array.isArray(state.log)) state.log.push('🌊 [关底律·深渊潮汐审判] 低火把引发深渊潮压，前排压力+10！');
         return 'tidal_pressure';
@@ -80,8 +80,8 @@
             if (Array.isArray(state.log)) state.log.push('⚖️ [关底律·冥秤灵魂裁决] 队伍血线稳健反破冥秤，全队减压12！');
             return 'countered_scale_balanced';
           }
-          low.stress = Math.min(200, (low.stress || 0) + 8);
-          high.stress = Math.min(200, (high.stress || 0) + 8);
+          low.stress = Math.min(200, (low.stress || 0) + 5);
+          high.stress = Math.min(200, (high.stress || 0) + 5);
           if (Array.isArray(state.log)) state.log.push('⚖️ [关底律·冥秤灵魂裁决] 冥秤失衡，灵魂链双端压力+8！');
           return 'soul_scale_imbalance';
         }
@@ -109,7 +109,7 @@
           if (Array.isArray(state.log)) state.log.push('📜 [关底律·星象泥板律令] 全队避开泥板禁区，Boss暴露易伤！');
           return 'countered_edict_dodged';
         }
-        for (const h of caught) h.spdMod = (h.spdMod || 0) - 2;
+        for (const h of caught) h.spdMod = Math.max(-4, (h.spdMod || 0) - 1);
         if (Array.isArray(state.log)) state.log.push(`📜 [关底律·星象泥板律令] ${forbidFront ? '前排' : '后排'}禁行律令生效，${caught.length}名英雄降速！`);
         return 'edict_enforced';
       }

@@ -2838,6 +2838,7 @@
       </div>
       ${degradeBanner}
       ${modalTraitsHtml}
+      ${(window.DDCombatTooltip && DDCombatTooltip.renderUnitDetailMechHtml) ? DDCombatTooltip.renderUnitDetailMechHtml(unit, isEn()) : ''}
       ${resHtml}
       ${statusHtml}
       <div style="font-size:13px;font-weight:900;color:#ffe799;margin-bottom:6px;">⚔️ 技能效果详情（${(unit.skills || []).length} 项）</div>
@@ -3968,12 +3969,9 @@
   }
 
   function spawnCallout(unitUid, text, cls) {
-    const snap = getStageRectSnap(), uEntry = snap && snap.units[unitUid];
-    const el = (uEntry && uEntry.el) || document.querySelector(`[data-unit-uid="${unitUid}"]`);
-    if (!el) return;
-    const layer = snap ? snap.layer : document.getElementById('stageCalloutLayer');
-    const vRect = snap ? snap.vRect : null, uRect = uEntry ? uEntry.rect : null;
-    const useLayer = !!(layer && vRect && uRect && uRect.width > 0);
+    const el = document.querySelector(`[data-unit-uid="${unitUid}"]`), liveRect = el && el.isConnected && el.getBoundingClientRect ? el.getBoundingClientRect() : null, _csCo = el && typeof getComputedStyle === 'function' ? getComputedStyle(el) : null;
+    if (!liveRect || liveRect.width < 4 || liveRect.height < 4 || (_csCo && (_csCo.display === 'none' || _csCo.visibility === 'hidden' || parseFloat(_csCo.opacity) < 0.08))) return;
+    const snap = getStageRectSnap(), layer = (snap && snap.layer) || document.getElementById('stageCalloutLayer'), vRect = (layer && layer.getBoundingClientRect) ? layer.getBoundingClientRect() : (snap ? snap.vRect : null), uRect = liveRect, useLayer = !!(layer && vRect && uRect && uRect.width > 0);
     const host = useLayer ? layer : el, cntMap = host._coCnt || (host._coCnt = Object.create(null));
     const existing = cntMap[unitUid] || 0; cntMap[unitUid] = existing + 1;
     const div = document.createElement('div');
@@ -4316,37 +4314,21 @@
   }
 
   function spawnVfxBurst(unitUid, vfxName, variant, sideHint) {
-    const snap = getStageRectSnap(), uEntry = snap && snap.units[unitUid];
-    const el = (uEntry && uEntry.el) || document.querySelector(`[data-unit-uid="${unitUid}"]`);
-    if (!el || !vfxName) return;
-    const layer = snap ? snap.layer : document.getElementById('stageCalloutLayer');
-    const vRect = snap ? snap.vRect : null, uRect = uEntry ? uEntry.rect : null;
-    const useLayer = !!(layer && vRect && uRect && uRect.width > 0);
-    const isTargetHero = el.classList.contains('hero-unit');
-    const fromEnemy = sideHint ? (sideHint === 'enemy') : isTargetHero;
-    const isStatus = variant === 'status-burst';
-    const isCritOv = variant === 'crit-overlay';
-    const isBig = variant === true;
-    const cls = (isBig ? ' big' : (typeof variant === 'string' && variant ? (' ' + variant) : ''))
-      + (!isStatus ? (fromEnemy ? ' vfx-from-enemy' : ' vfx-from-hero') : '');
-    const img = document.createElement('img');
-    img.className = 'vfx-img-burst' + cls;
-    img.src = resolveVfxPath(vfxName);
+    const el = vfxName ? document.querySelector(`[data-unit-uid="${unitUid}"]`) : null, liveRect = el && el.isConnected && el.getBoundingClientRect ? el.getBoundingClientRect() : null, _csVx = el && typeof getComputedStyle === 'function' ? getComputedStyle(el) : null;
+    if (!liveRect || liveRect.width < 4 || liveRect.height < 4 || (_csVx && (_csVx.display === 'none' || _csVx.visibility === 'hidden' || parseFloat(_csVx.opacity) < 0.08))) return;
+    const snap = getStageRectSnap(), layer = (snap && snap.layer) || document.getElementById('stageCalloutLayer'), vRect = (layer && layer.getBoundingClientRect) ? layer.getBoundingClientRect() : (snap ? snap.vRect : null), uRect = liveRect, useLayer = !!(layer && vRect && uRect && uRect.width > 0);
+    const _vfxHost = useLayer ? layer : el, _activeForUnit = _vfxHost.querySelectorAll ? _vfxHost.querySelectorAll(`.vfx-img-burst[data-vfx-uid="${String(unitUid).replace(/"/g, '')}"]`) : [];
+    if (_activeForUnit.length >= 2) { if (variant === 'status-burst' || variant === 'crit-overlay') return; try { if (_activeForUnit[0] && _activeForUnit[0].remove) _activeForUnit[0].remove(); } catch (_) {} }
+    const isTargetHero = el.classList.contains('hero-unit'), fromEnemy = sideHint ? (sideHint === 'enemy') : isTargetHero, isStatus = variant === 'status-burst', isCritOv = variant === 'crit-overlay', isBig = variant === true, isSoftRing = isTargetHero && (isStatus || /coral_aria|conch|heal|stress_heal|buff/i.test(String(vfxName)));
+    const cls = (isBig ? ' big' : (typeof variant === 'string' && variant ? (' ' + variant) : '')) + (isSoftRing ? ' vfx-soft-ring' : '') + (!isStatus ? (fromEnemy ? ' vfx-from-enemy' : ' vfx-from-hero') : '');
+    const img = document.createElement('img'); img.className = 'vfx-img-burst' + cls; img.setAttribute('data-vfx-uid', String(unitUid)); img.src = resolveVfxPath(vfxName);
     if (useLayer) {
-      const spEl = el.querySelector('.chibi4k-puppet, .unit-sprite') || el;
-      const sRect = (spEl && spEl.getBoundingClientRect && spEl.getBoundingClientRect().height > 0) ? spEl.getBoundingClientRect() : uRect;
-      const cx = Math.round(sRect.left - vRect.left + sRect.width * 0.5);
-      const unitBasis = Math.min(Math.max(sRect.height * 0.96, 68), 196);
-      const scaleMult = isBig ? 1.28 : (isCritOv ? 1.22 : (isStatus ? 0.76 : 1.0));
-      const mobCap = vRect.width <= 600 ? Math.min(vRect.width * ((isBig || isCritOv) ? 0.30 : 0.25), (isBig || isCritOv) ? 128 : 108) : vRect.width * 0.30;
-      const sz = Math.round(Math.max(48, Math.min(mobCap, vRect.height * 0.42, unitBasis * scaleMult)));
-      const tbEl = document.querySelector('#stageViewport .stage-topbar');
-      const tbH = tbEl ? tbEl.getBoundingClientRect().height : 56;
-      const cy = Math.round(Math.max(tbH + sz * 0.45, sRect.bottom - vRect.top - sRect.height * 0.48));
-      img.style.left = `${cx}px`;
-      img.style.top = `${cy}px`;
-      img.style.width = `${sz}px`;
-      img.style.height = `${sz}px`;
+      const spEl = el.querySelector('.chibi4k-puppet, .unit-sprite') || el, sRect = (spEl && spEl.getBoundingClientRect && spEl.getBoundingClientRect().height > 0) ? spEl.getBoundingClientRect() : uRect;
+      const cx = Math.round(sRect.left - vRect.left + sRect.width * 0.5), unitBasis = Math.min(Math.max(sRect.height * 0.78, 56), 156), scaleMult = isBig ? 0.96 : (isCritOv ? 0.86 : (isStatus ? 0.62 : 0.78));
+      const mobCap = vRect.width <= 600 ? Math.min(vRect.width * ((isBig || isCritOv) ? 0.24 : 0.20), (isBig || isCritOv) ? 106 : 90) : vRect.width * 0.22;
+      const sz = Math.round(Math.max(44, Math.min(mobCap, vRect.height * 0.34, unitBasis * scaleMult))), tbEl = document.querySelector('#stageViewport .stage-topbar'), tbH = tbEl ? tbEl.getBoundingClientRect().height : 56;
+      const cy = Math.round(Math.max(tbH + sz * 0.45, sRect.bottom - vRect.top - sRect.height * (isSoftRing ? 0.28 : 0.44)));
+      img.style.left = `${cx}px`; img.style.top = `${cy}px`; img.style.width = `${sz}px`; img.style.height = `${sz}px`;
       if (!isStatus && (isBig || isCritOv || vfxName === 'vfx_reaction')) {
         const ring = document.createElement('div');
         const rSz = Math.round(sz * 0.72);
@@ -4653,7 +4635,8 @@
       }
 
       hits.forEach(({ u, val }) => {
-        const el = document.querySelector(`[data-unit-uid="${u.uid}"]`);
+        const el = document.querySelector(`[data-unit-uid="${u.uid}"]`), _hRect = el && el.isConnected && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+        if (!_hRect || _hRect.width < 4 || _hRect.height < 4) return;
         const recCls = isCrit ? 'hit-recoil-crit' : 'hit-recoil';
         if (el && !u.dead && !u.isCorpse) {
           el.classList.remove('hit-recoil', 'hit-recoil-crit', 'act-hurt-hero');
@@ -4694,16 +4677,12 @@
         }
       });
       movedUnits.forEach(u => {
-        const b = beforeSnap[u.uid];
-        const mEl = document.querySelector(`[data-unit-uid="${u.uid}"]`);
+        const b = beforeSnap[u.uid], mEl = document.querySelector(`[data-unit-uid="${u.uid}"]`);
         if (mEl && b) {
-          const movedFwd = u.rank < b.rank;
-          const mCls = u.side === 'enemy'
-            ? (movedFwd ? 'act-move-fwd-enemy' : 'act-move-back-enemy')
-            : (movedFwd ? 'act-move-fwd' : 'act-move-back');
-          mEl.classList.remove('act-move-fwd', 'act-move-back', 'act-move-fwd-enemy', 'act-move-back-enemy');
-          void mEl.offsetWidth;
-          mEl.classList.add(mCls);
+          const movedFwd = u.rank < b.rank, mCls = u.side === 'enemy' ? (movedFwd ? 'act-move-fwd-enemy' : 'act-move-back-enemy') : (movedFwd ? 'act-move-fwd' : 'act-move-back');
+          mEl.classList.remove('act-move-fwd', 'act-move-back', 'act-move-fwd-enemy', 'act-move-back-enemy'); void mEl.offsetWidth; mEl.classList.add(mCls);
+          if (window.DDEvents) DDEvents.emit('combat:unit_displaced', { el: mEl, targetUid: u.uid, fromRank: b.rank, toRank: u.rank });
+          scheduleSafe(() => { const curEl = document.querySelector(`[data-unit-uid="${u.uid}"]`) || mEl; if (!curEl) return; curEl.classList.remove('act-move-fwd','act-move-back','act-move-fwd-enemy','act-move-back-enemy','walking-fwd','walking-back'); const _sf = document.getElementById('stageFloor'); if (_sf && combat && combat.status === 'ongoing') _sf.classList.remove('walking-fwd','walking-back'); if (curEl.style) { curEl.style.transform=''; curEl.style.left=''; curEl.style.top=''; curEl.style.transition=''; } if (window.DDPuppetJuice && window.DDPuppetJuice.resetUnitDrift) window.DDPuppetJuice.resetUnitDrift(curEl); if (typeof invalidateStageRectSnap === 'function') invalidateStageRectSnap(); }, Math.round(460 / Math.max(1, speedMult)));
         }
         if (!isMoveAct) pushStVfx(u.uid, 'vfx_push_pull');
       });
@@ -5458,7 +5437,7 @@
         let p = '';
         for (let i = 1; i <= 10; i++) p += `<span class="spip ${st >= 100 + i * 10 ? 'over' : (st >= i * 10 ? 'filled' : '')}"></span>`;
         stressHtml = `<div class="dd-stress-pips ${st >= 80 ? 'stress-crit' : ''}">${p}</div>`;
-      }
+      } else { stressHtml = '<div class="dd-stress-pips dd-stress-spacer" aria-hidden="true"></div>'; }
       const activeStatuses = collectUnitStatuses(u);
       if (u.stealth > 0) cls += ' has-stealth';
       let auraHtml = '';
@@ -5475,27 +5454,10 @@
       const statusBadgesHtml = visibleStatuses.map(s => {
         const lbl = isEn() ? s.en : s.zh;
         const cntTag = s.cnt > 0 ? `<span class="st-cnt">${s.cnt}</span>` : '';
-        const ic = s.icon ? `<span class="st-emoji-ic">${s.icon}</span>` : `<img src="${resolveVfxPath(s.vfx)}" alt="${lbl}">`; const ds = isEn() ? (s.descEn || '') : (s.descZh || ''); return `<span class="st-vfx-badge st-${s.tone}" data-st-label="${lbl}${s.cnt > 0 ? ' (' + s.cnt + ')' : ''}" data-st-desc="${ds}" title="${lbl}${ds ? '：' + ds : ''}">${ic}${cntTag}</span>`;
+        const ic = s.icon ? `<span class="st-emoji-ic">${s.icon}</span>` : (s.vfx ? `<img src="${resolveVfxPath(s.vfx)}" alt="${lbl}" onerror="this.outerHTML='<span class=st-emoji-ic>✦</span>'">` : '<span class="st-emoji-ic">✦</span>'); const ds = isEn() ? (s.descEn || '') : (s.descZh || ''); return `<span class="st-vfx-badge st-${s.tone}" data-st-label="${lbl}${s.cnt > 0 ? ' (' + s.cnt + ')' : ''}" data-st-desc="${ds}" title="${lbl}${ds ? '：' + ds : ''}">${ic}${cntTag}</span>`;
       }).join('') + (overflowCount > 0 ? `<span class="st-vfx-more" title="${activeStatuses.slice(4).map(s => isEn() ? s.en : s.zh).join(' / ')}">+${overflowCount}</span>` : '');
 
-      return `
-        <div class="${cls}" data-unit-uid="${u.uid}">
-          ${arrow}
-          <div class="unit-sprite-wrap">
-            ${auraHtml}
-            ${(isHero && !u.isCorpse && window.DDChibiSvg) ? window.DDChibiSvg.renderHeroSvg(u) : `<img src="${u.isCorpse ? resolvePropPath('prop_corpse') : escapeHtml(u.sprite)}" class="unit-sprite" alt="${escapeHtml(u.zh_name)}">`}
-          </div>
-          <div class="unit-pedestal"></div>
-          <div class="unit-bars">
-            <div class="u-name-tag">${escapeHtml(u.zh_name)}</div>
-            <div class="dd-hp-bar"><div class="dd-hp-trail" style="width:${hpPct}%"></div><div class="dd-hp-fill" style="width:${hpPct}%"></div></div>
-            ${stressHtml}
-          </div>
-          ${(!isHero && Array.isArray(u.affixes) && u.affixes.length && window.DDCombat && DDCombat.DD_ENEMY_AFFIXES) ? `<div class="enemy-affix-row">${u.affixes.map(aid => { const af = DDCombat.DD_ENEMY_AFFIXES[aid]; return af ? `<span class="enemy-affix-badge" title="${escapeHtml(af.desc)}">${af.icon}${escapeHtml(isEn() ? af.en : af.zh)}</span>` : ''; }).join('')}</div>` : ''}
-          ${isHero && window.DDCombatTooltip && window.DDCombatTooltip.renderHeroSignatureBadgeHtml ? `<div class="u-sig-mech-row">${window.DDCombatTooltip.renderHeroSignatureBadgeHtml(u, combat, isEn())}</div>` : ''}
-          ${(window.DDBattlefieldPrimitives && combat) ? `<div class="u-bf-prim-row">` + (window.DDBattlefieldPrimitives.renderTileZoneBadgeHtml(combat, isHero ? 'hero' : 'enemy', u.rank) || '') + (window.DDBattlefieldPrimitives.renderUnitStanceBadgeHtml(u) || '') + (window.DDBattlefieldPrimitives.renderDelayedBombsBadgeHtml(u) || '') + (window.DDBattlefieldPrimitives.renderUnitLinksBadgeHtml(combat, u) || '') + `</div>` : ''}
-          <div class="unit-statuses">${statusBadgesHtml}</div>
-        </div>`;
+      return `<div class="${cls}" data-unit-uid="${u.uid}">${arrow}<div class="unit-sprite-wrap"><div class="unit-statuses">${statusBadgesHtml}</div>${auraHtml}${(isHero && !u.isCorpse && window.DDChibiSvg) ? window.DDChibiSvg.renderHeroSvg(u) : `<img src="${u.isCorpse ? resolvePropPath('prop_corpse') : escapeHtml(u.sprite)}" class="unit-sprite" alt="${escapeHtml(u.zh_name)}">`}</div><div class="unit-pedestal"></div><div class="unit-bars"><div class="u-name-tag">${escapeHtml(u.zh_name)}</div><div class="dd-hp-bar"><div class="dd-hp-trail" style="width:${hpPct}%"></div><div class="dd-hp-fill" style="width:${hpPct}%"></div></div>${stressHtml}</div><div class="unit-footer-badges">${(!isHero && Array.isArray(u.affixes) && u.affixes.length && window.DDCombat && DDCombat.DD_ENEMY_AFFIXES) ? `<div class="enemy-affix-row">${u.affixes.map(aid => { const af = DDCombat.DD_ENEMY_AFFIXES[aid]; return af ? `<span class="enemy-affix-badge" title="${escapeHtml(af.desc)}">${af.icon}${escapeHtml(isEn() ? af.en : af.zh)}</span>` : ''; }).join('')}</div>` : ''}${isHero && window.DDCombatTooltip && window.DDCombatTooltip.renderHeroSignatureBadgeHtml ? `<div class="u-sig-mech-row">${window.DDCombatTooltip.renderHeroSignatureBadgeHtml(u, combat, isEn())}</div>` : ''}${(window.DDBattlefieldPrimitives && combat) ? `<div class="u-bf-prim-row">` + (window.DDBattlefieldPrimitives.renderTileZoneBadgeHtml(combat, isHero ? 'hero' : 'enemy', u.rank) || '') + (window.DDBattlefieldPrimitives.renderUnitStanceBadgeHtml(u) || '') + (window.DDBattlefieldPrimitives.renderDelayedBombsBadgeHtml(u) || '') + (window.DDBattlefieldPrimitives.renderUnitLinksBadgeHtml(combat, u) || '') + `</div>` : ''}</div></div>`;
     }
 
     const heroes = combat
@@ -6577,8 +6539,8 @@
       try { if (ev && ev.nameZh && typeof window.DDEvents.emit === 'function') window.DDEvents.emit('ui:primitive_callout', { cueKey: 'boss_unique_' + String(ev.mechId || ''), tier: 'high', text: `👑 ${ev.nameZh}：${ev.telegraphZh || ''}${ev.counterplayZh ? ' · 应对：' + ev.counterplayZh : ''}` }); } catch (_eBossToast) {}
     });
     window.DDEvents.on('ui:impact_tier_triggered', (sp) => { try { if (sp && sp.tier) (window.__ddLiveBusCache = window.__ddLiveBusCache || {}).lastImpactTier = sp.tier; } catch (_e) {} });
-    window.DDEvents.on('combat:tile_zone_triggered', (ev) => { try { if (ev && ev.zoneKind && typeof window.DDEvents.emit === 'function') window.DDEvents.emit('ui:primitive_callout', { cueKey: 'zone_' + ev.zoneKind, tier: 'medium', text: '⚡ 格区触发：' + ev.zoneKind }); } catch (_e) {} });
-    window.DDEvents.on('combat:stage2_awaken', (ev) => { try { if (ev && ev.stage2Id && typeof window.DDEvents.emit === 'function') window.DDEvents.emit('ui:primitive_callout', { cueKey: 'stage2_' + ev.stage2Id, tier: 'high', text: '✨ 二阶觉醒：' + ev.stage2Id }); } catch (_e) {} });
+    window.DDEvents.on('combat:tile_zone_triggered', (ev) => { try { if (ev && ev.zoneKind && typeof window.DDEvents.emit === 'function') window.DDEvents.emit('ui:primitive_callout', { cueKey: 'zone_' + ev.zoneKind, tier: 'medium', text: (window.DDM5PrimitivesHudAudio && DDM5PrimitivesHudAudio.formatTileZoneCalloutZh) ? DDM5PrimitivesHudAudio.formatTileZoneCalloutZh(ev) : ('⚡ 格区触发：' + (ev.label || '战术格区')) }); } catch (_e) {} });
+    window.DDEvents.on('combat:stage2_awaken', (ev) => { try { if (ev && ev.stage2Id && typeof window.DDEvents.emit === 'function') window.DDEvents.emit('ui:primitive_callout', { cueKey: 'stage2_' + ev.stage2Id, tier: 'high', text: (window.DDM5PrimitivesHudAudio && DDM5PrimitivesHudAudio.formatStage2AwakenCalloutZh) ? DDM5PrimitivesHudAudio.formatStage2AwakenCalloutZh(ev) : ('✨ 二阶觉醒：' + (ev.nameZh || '终极觉醒')) }); } catch (_e) {} });
     window.DDEvents.on('ui:primitive_callout', (c) => {
       try {
         if (!c || !c.text || typeof document === 'undefined') return;
@@ -6601,7 +6563,7 @@
     window.DDEvents.on('save:import_done', (ev) => {
       if (ev && !ev.ok && ev.error && typeof showBanner === 'function') {
         _saveImportGuardFailed = true;
-        showBanner('⚠️ 存档校验异常：' + String(ev.error), true);
+        showBanner('⚠️ 存档校验异常：' + String(ev.errorZh || (window.DDSaveGuard && DDSaveGuard.formatSaveErrorZh ? DDSaveGuard.formatSaveErrorZh(ev.error) : ev.error)), true);
       } else if (ev && ev.ok && typeof updateHamletHud === 'function') {
         _saveImportGuardFailed = false;
         updateHamletHud();
