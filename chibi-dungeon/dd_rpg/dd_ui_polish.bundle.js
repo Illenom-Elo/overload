@@ -1,4 +1,4 @@
-/* M5_R40 Auto-generated bundle: dd_ui_polish.bundle.js (10 modules) */
+/* M5_R53+R52+R51+R50+R49 Auto-generated bundle: dd_ui_polish.bundle.js (18 modules) */
 
 /* === MODULE: dd_rpg/dd_feedback_reporter.js === */
 /* Overload Chibi-Dungeon Lightweight Player Feedback & Error Reporter (M14/W3-2 Whitelist + Rate-Limit + PII Guard + Full ZH/EN & Keyboard A11y) */
@@ -2073,8 +2073,8 @@
       '.vfx-img-burst.big,.vfx-img-burst.crit-overlay{z-index:50!important;transform-origin:50% 42%!important;}' +
       '.vfx-img-burst.dd-event-vfx{pointer-events:none!important;}' +
       '.unit-bars,.dd-unit-bars,.dd-hp-bar,.dd-stress-bar,.unit-meta,.unit-name{position:relative;z-index:70!important;}' +
-      '#bossHpBarWrap{z-index:78!important;}' +
-      '.callout,.dd-callout,.float-callout,.cast-tag{z-index:88!important;pointer-events:none!important;}' +
+      '#bossHpBarWrap{z-index:92!important;}' +
+      '.callout,.dd-callout,.float-callout,.cast-tag{z-index:82!important;pointer-events:none!important;}' +
       '@media (max-width:900px) and (min-height:451px){' +
         'html,body,#hamletView,#dungeonView,#equipScreenView{max-width:100vw!important;overflow-x:hidden!important;}' +
         touchGroup + '{min-height:44px;min-width:44px;box-sizing:border-box;}' +
@@ -2092,8 +2092,8 @@
       '}' +
       '@media (max-height:450px){' +
         'html,body,#hamletView,#dungeonView,#equipScreenView{max-width:100vw!important;overflow-x:hidden!important;}' +
-        '#dungeonTopBar .q-btn,.top-bar .q-btn{min-height:28px!important;min-width:28px!important;padding:2px 6px!important;}' +
-        '#hudSkillRow .dd-skill-btn,#hudSkillRow .dd-util-btn,#btnHudPass,#btnHudMoveFwd,#btnHudMoveBack,#btnHudFlee{min-height:34px!important;min-width:34px!important;padding:3px 4px!important;flex-shrink:1!important;}' +
+        '#dungeonTopBar .q-btn,.top-bar .q-btn{min-height:44px!important;min-width:44px!important;padding:4px 8px!important;}' +
+        '#hudSkillRow .dd-skill-btn,#hudSkillRow .dd-util-btn,#btnHudPass,#btnHudMoveFwd,#btnHudMoveBack,#btnHudFlee{min-height:44px!important;min-width:44px!important;padding:4px 6px!important;flex-shrink:1!important;}' +
         '#btnHudFlee{margin-left:6px!important;}' +
       '}' +
       '@media (prefers-reduced-motion:reduce){.dd-event-vfx,.vfx-img-burst,.vfx-impact-ring,.vfx-projectile{animation-duration:0.01ms!important;transition-duration:0.01ms!important;}}';
@@ -7751,6 +7751,11 @@
         }
         hideStatusPopover(true);
       }, true);
+      if (global.DDEvents && typeof global.DDEvents.on === 'function') {
+        global.DDEvents.on('ui:clear_dungeon_overlays', function () {
+          try { hideStatusPopover(true); var fs = document.getElementById('ddFormulaStrip'); if (fs) fs.classList.remove('visible'); } catch (_) {}
+        });
+      }
 
       document.addEventListener('keydown', function (ev) {
         if (ev && ev.key === 'Escape') hideStatusPopover(true);
@@ -12194,798 +12199,1398 @@
 })(typeof window !== 'undefined' ? window : globalThis);
 
 ;
-/* === BUNDLE: dd_abyss_prestige.js (M5_R42) === */
-/* M5_R42: Abyssal Uncapped Resource Sink & Post-Champion-3 Prestige Soft-Reset Legacy Talents */
+
+/* === MODULE: dd_rpg/dd_combat_ux_speed_log.js === */
+/* M5_R45: Combat Speed Persistence & Combat Log Category Filter Bar */
 (function (global) {
   'use strict';
 
-  const ABYSS_SINKS = [
-    {
-      id: 'abyss_might',
-      icon: '⚔️',
-      nameZh: '深渊锋刃',
-      descZh: '每级全队伤害 +2% · 破甲 +1%（无上限）',
-      cost(lv) {
-        return {
-          gold: Math.round(600 * Math.pow(1.28, lv)),
-          forgeOre: Math.round(12 * Math.pow(1.22, lv)),
-          heirlooms: 0,
-        };
-      },
-      bonus(lv) {
-        return { dmgPct: lv * 2, armorPenAdd: lv * 1 };
-      },
-    },
-    {
-      id: 'abyss_vital',
-      icon: '❤️',
-      nameZh: '深渊血契',
-      descZh: '每级全队最大生命 +3% · 压力抗性 +1%（无上限）',
-      cost(lv) {
-        return {
-          gold: Math.round(550 * Math.pow(1.28, lv)),
-          forgeOre: 0,
-          heirlooms: Math.round(4 * Math.pow(1.20, lv)),
-        };
-      },
-      bonus(lv) {
-        return { maxHpPct: lv * 3, stressResAdd: lv * 1 };
-      },
-    },
-    {
-      id: 'abyss_tempo',
-      icon: '⚡',
-      nameZh: '深渊疾影',
-      descZh: '每级全队暴击 +1.5% · 元素反应伤 +3%（无上限）',
-      cost(lv) {
-        return {
-          gold: Math.round(650 * Math.pow(1.28, lv)),
-          forgeOre: Math.round(10 * Math.pow(1.22, lv)),
-          heirlooms: Math.round(3 * Math.pow(1.18, lv)),
-        };
-      },
-      bonus(lv) {
-        return { critAdd: Math.round(lv * 1.5), reactDmgPct: lv * 3 };
-      },
-    },
-    {
-      id: 'abyss_fortune',
-      icon: '💎',
-      nameZh: '深渊聚宝',
-      descZh: '每级远征金币与传家宝收益 +4%（无上限）',
-      cost(lv) {
-        return {
-          gold: Math.round(700 * Math.pow(1.30, lv)),
-          forgeOre: 0,
-          heirlooms: Math.round(5 * Math.pow(1.22, lv)),
-        };
-      },
-      bonus(lv) {
-        return { lootPct: lv * 4 };
-      },
-    },
+  const LS_SPEED_KEY = 'dd_combat_speed_pref_v1';
+  const LS_LOG_FILTER_KEY = 'dd_log_filter_pref_v1';
+  const VALID_SPEEDS = [1, 2, 4];
+  const LOG_CATS = [
+    { id: 'all', labelZh: '全部' },
+    { id: 'damage', labelZh: '⚔️ 伤害' },
+    { id: 'reaction', labelZh: '⚡ 反应' },
+    { id: 'boss', labelZh: '👑 首领' },
   ];
 
-  const LEGACY_TALENTS = [
-    { id: 'ancestral_blood', icon: '🩸', nameZh: '先祖血脉', maxLv: 5, costPerLv: 1, descZh: '每级全队最大生命 +6%' },
-    { id: 'abyss_pierce', icon: '🗡️', nameZh: '深渊破壁', maxLv: 5, costPerLv: 1, descZh: '每级全队伤害 +5% · 暴击 +2%' },
-    { id: 'first_strike_momentum', icon: '⚡', nameZh: '初战蓄势', maxLv: 3, costPerLv: 2, descZh: '每级全队速度 +1 · 精准 +4' },
-    { id: 'eternal_sanctity', icon: '🛡️', nameZh: '永恒镇定', maxLv: 5, costPerLv: 1, descZh: '每级压力抗性 +5% · 开局护盾 +4%' },
-    { id: 'guild_dividend', icon: '👑', nameZh: '公会红利', maxLv: 5, costPerLv: 1, descZh: '每级远征金币与传家宝 +10%' },
-  ];
+  let _mem = Object.create(null);
+  let _activeCat = 'all';
 
-  const PRESTIGE_REQ_CLEARS = 3;
+  function safeGet(k) {
+    try { if (global.localStorage) return global.localStorage.getItem(k); } catch (_) {}
+    return _mem[k] || null;
+  }
 
-  function ensureState(G) {
-    if (!G || typeof G !== 'object') return null;
-    if (!G.abyssForge || typeof G.abyssForge !== 'object') {
-      G.abyssForge = { abyss_might: 0, abyss_vital: 0, abyss_tempo: 0, abyss_fortune: 0 };
+  function safeSet(k, v) {
+    _mem[k] = String(v);
+    try { if (global.localStorage) global.localStorage.setItem(k, String(v)); } catch (_) {}
+  }
+
+  function loadSavedSpeed() {
+    const raw = Number(safeGet(LS_SPEED_KEY));
+    return VALID_SPEEDS.includes(raw) ? raw : 1;
+  }
+
+  function saveSpeed(mult) {
+    const v = VALID_SPEEDS.includes(Number(mult)) ? Number(mult) : 1;
+    safeSet(LS_SPEED_KEY, v);
+    if (typeof document !== 'undefined') {
+      document.documentElement.style.setProperty('--anim-speed', String(v));
     }
-    ABYSS_SINKS.forEach(function (s) {
-      if (!Number.isFinite(G.abyssForge[s.id]) || G.abyssForge[s.id] < 0) G.abyssForge[s.id] = 0;
-    });
-    if (!Number.isFinite(G.championClears) || G.championClears < 0) G.championClears = 0;
-    if (!G.prestige || typeof G.prestige !== 'object') {
-      G.prestige = { rank: 0, points: 0, totalEarned: 0, talents: {} };
+    return v;
+  }
+
+  function loadSavedFilter() {
+    const raw = safeGet(LS_LOG_FILTER_KEY);
+    if (LOG_CATS.some(function (c) { return c.id === raw; })) {
+      _activeCat = raw;
     }
-    if (!G.prestige.talents || typeof G.prestige.talents !== 'object') G.prestige.talents = {};
-    LEGACY_TALENTS.forEach(function (t) {
-      if (!Number.isFinite(G.prestige.talents[t.id]) || G.prestige.talents[t.id] < 0) G.prestige.talents[t.id] = 0;
-    });
-    return G;
+    return _activeCat;
   }
 
-  function getSinkSpec(sinkId) {
-    return ABYSS_SINKS.find(function (s) { return s.id === sinkId; }) || null;
+  function setActiveFilter(catId) {
+    if (!LOG_CATS.some(function (c) { return c.id === catId; })) catId = 'all';
+    _activeCat = catId;
+    safeSet(LS_LOG_FILTER_KEY, catId);
+    return _activeCat;
   }
 
-  function getTalentSpec(talentId) {
-    return LEGACY_TALENTS.find(function (t) { return t.id === talentId; }) || null;
-  }
-
-  function getTotalAbyssLevels(G) {
-    if (!G || !G.abyssForge) return 0;
-    return ABYSS_SINKS.reduce(function (acc, s) { return acc + (Number(G.abyssForge[s.id]) || 0); }, 0);
-  }
-
-  function upgradeAbyssSink(G, sinkId) {
-    ensureState(G);
-    const spec = getSinkSpec(sinkId);
-    if (!G || !spec) return { ok: false, reason: '无效熔炉槽位' };
-    const lv = Number(G.abyssForge[sinkId]) || 0;
-    const c = spec.cost(lv);
-    if ((G.gold || 0) < c.gold || (G.forgeOre || 0) < c.forgeOre || (G.heirlooms || 0) < c.heirlooms) {
-      return { ok: false, reason: '资源不足', cost: c };
-    }
-    G.gold = Math.max(0, (G.gold || 0) - c.gold);
-    G.forgeOre = Math.max(0, (G.forgeOre || 0) - c.forgeOre);
-    G.heirlooms = Math.max(0, (G.heirlooms || 0) - c.heirlooms);
-    G.abyssForge[sinkId] = lv + 1;
-    return { ok: true, sinkId: sinkId, newLevel: lv + 1, cost: c };
-  }
-
-  function computePrestigeReward(G) {
-    ensureState(G);
-    if (!G) return 0;
-    const clears = Math.max(0, Number(G.championClears) || 0);
-    const abyssSum = getTotalAbyssLevels(G);
-    return 3 + Math.floor(clears / 2) + Math.floor(abyssSum / 5);
-  }
-
-  function canPrestige(G) {
-    ensureState(G);
-    return !!(G && (G.championClears || 0) >= PRESTIGE_REQ_CLEARS);
-  }
-
-  function performPrestigeReset(G) {
-    ensureState(G);
-    if (!canPrestige(G)) {
-      return { ok: false, reason: '需先击败至少 ' + PRESTIGE_REQ_CLEARS + ' 名冠军/暗黑难度首领' };
-    }
-    const rewardPts = computePrestigeReward(G);
-    G.prestige.rank = (G.prestige.rank || 0) + 1;
-    if (global.DDChangelogFunnel && typeof global.DDChangelogFunnel.recordEvent === 'function') global.DDChangelogFunnel.recordEvent('prestige_reset');
-    G.prestige.points = (G.prestige.points || 0) + rewardPts;
-    G.prestige.totalEarned = (G.prestige.totalEarned || 0) + rewardPts;
-
-    // Soft reset campaign progression while preserving prestige, talents, codex & evo unlocks
-    G.week = 1;
-    G.gold = 650 + G.prestige.rank * 250;
-    G.forgeOre = 18 + G.prestige.rank * 6;
-    G.heirlooms = 12 + G.prestige.rank * 4;
-    G.bossRelics = 0;
-    G.vault = [];
-    G.exp = null;
-    G.championClears = 0;
-    ABYSS_SINKS.forEach(function (s) { G.abyssForge[s.id] = 0; });
-
-    // Soft-reset roster levels/stress while keeping heroes playable (zero softlock)
-    if (Array.isArray(G.roster)) {
-      G.roster.forEach(function (h) {
-        if (!h) return;
-        h.level = 0;
-        h.xp = 0;
-        h.stress = 0;
-        if (h.stats && Number.isFinite(h.stats.maxHp)) h.hp = h.stats.maxHp;
-        h.equips = {};
-      });
-    }
-    G.restingUids = [];
-    return { ok: true, newRank: G.prestige.rank, pointsGained: rewardPts, totalPoints: G.prestige.points };
-  }
-
-  function upgradeLegacyTalent(G, talentId) {
-    ensureState(G);
-    const spec = getTalentSpec(talentId);
-    if (!G || !spec) return { ok: false, reason: '无效传承天赋' };
-    const lv = Number(G.prestige.talents[talentId]) || 0;
-    if (lv >= spec.maxLv) return { ok: false, reason: '已达满级' };
-    if ((G.prestige.points || 0) < spec.costPerLv) return { ok: false, reason: '荣耀印记不足' };
-    G.prestige.points -= spec.costPerLv;
-    G.prestige.talents[talentId] = lv + 1;
-    return { ok: true, talentId: talentId, newLevel: lv + 1, remainingPoints: G.prestige.points };
-  }
-
-  function computeCombatBonuses(G) {
-    ensureState(G);
-    const out = {
-      maxHpPct: 0,
-      dmgPct: 0,
-      critAdd: 0,
-      spdAdd: 0,
-      accAdd: 0,
-      armorPenAdd: 0,
-      reactDmgPct: 0,
-      stressResAdd: 0,
-      startShieldPct: 0,
-      lootPct: 0,
-      lootMul: 1.0,
+  function classifyLogLine(text) {
+    const s = String(text || '');
+    return {
+      damage: /造成|暴击|CRIT|灼烧|流血|枯萎|伤|击杀|阵亡|dmg|Burn|Bleed|Blight/i.test(s),
+      reaction: /反应|过载|感电|冻结|蒸发|融化|绽放|超导|扩散|结晶|Reaction|Overload|Melt|Vaporize/i.test(s),
+      boss: /首领|Boss|阶段|立场|荣耀|深渊|冠军|暗黑|Phase|Stance/i.test(s),
     };
-    if (!G) return out;
-    ABYSS_SINKS.forEach(function (s) {
-      const lv = Number(G.abyssForge[s.id]) || 0;
-      if (lv <= 0) return;
-      const b = s.bonus(lv);
-      Object.keys(b).forEach(function (k) { out[k] = (out[k] || 0) + b[k]; });
+  }
+
+  function matchesCategory(text, catId) {
+    if (!catId || catId === 'all') return true;
+    const tags = classifyLogLine(text);
+    return Boolean(tags[catId]);
+  }
+
+  function enhanceLogPane(logEl) {
+    if (typeof document === 'undefined') return null;
+    logEl = logEl || document.getElementById('cPaneLog');
+    if (!logEl) return null;
+
+    loadSavedFilter();
+    const rows = Array.from(logEl.children).filter(function (el) {
+      return el.id !== 'ddLogFilterBar';
     });
-    const t = G.prestige.talents || {};
-    out.maxHpPct += (t.ancestral_blood || 0) * 6;
-    out.dmgPct += (t.abyss_pierce || 0) * 5;
-    out.critAdd += (t.abyss_pierce || 0) * 2;
-    out.spdAdd += (t.first_strike_momentum || 0) * 1;
-    out.accAdd += (t.first_strike_momentum || 0) * 4;
-    out.stressResAdd += (t.eternal_sanctity || 0) * 5;
-    out.startShieldPct += (t.eternal_sanctity || 0) * 4;
-    out.lootPct += (t.guild_dividend || 0) * 10;
-    out.lootMul = +(1 + out.lootPct / 100).toFixed(4);
-    return out;
-  }
 
-  function applyBonusesToHeroCopy(copy, G) {
-    if (!copy || !copy.stats || !G) return null;
-    const b = computeCombatBonuses(G);
-    if (b.maxHpPct > 0) {
-      const mul = 1 + b.maxHpPct / 100;
-      copy.stats.maxHp = Math.max(1, Math.round((copy.stats.maxHp || 30) * mul));
-      if (Number.isFinite(copy.hp)) copy.hp = Math.min(copy.stats.maxHp, Math.round(copy.hp * mul));
+    const counts = { all: rows.length, damage: 0, reaction: 0, boss: 0 };
+    rows.forEach(function (row) {
+      const txt = row.textContent || '';
+      const tags = classifyLogLine(txt);
+      if (tags.damage) counts.damage += 1;
+      if (tags.reaction) counts.reaction += 1;
+      if (tags.boss) counts.boss += 1;
+      const show = matchesCategory(txt, _activeCat);
+      row.style.display = show ? '' : 'none';
+    });
+
+    let bar = document.getElementById('ddLogFilterBar');
+    if (!bar || bar.parentElement !== logEl) {
+      bar = document.createElement('div');
+      bar.id = 'ddLogFilterBar';
+      bar.style.cssText = 'position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 6px;margin-bottom:4px;background:#140f28;border-bottom:1px solid rgba(168,85,247,0.28);';
+      logEl.insertBefore(bar, logEl.firstChild);
     }
-    if (b.dmgPct > 0) copy.stats.dmgPct = (copy.stats.dmgPct || 0) + b.dmgPct;
-    if (b.critAdd > 0) copy.stats.critMod = (copy.stats.critMod || 0) + b.critAdd;
-    if (b.spdAdd > 0) copy.stats.spd = (copy.stats.spd || 5) + b.spdAdd;
-    if (b.accAdd > 0) copy.stats.accMod = (copy.stats.accMod || 0) + b.accAdd;
-    if (b.armorPenAdd > 0) copy.stats.armorPen = (copy.stats.armorPen || 0) + b.armorPenAdd;
-    if (b.reactDmgPct > 0) copy.stats.reactDmgPct = (copy.stats.reactDmgPct || 0) + b.reactDmgPct;
-    if (b.stressResAdd > 0) copy.stats.stressResist = (copy.stats.stressResist || 0) + b.stressResAdd;
-    return b;
-  }
 
-  function applyBonusesOnCombatStart(combatState, G) {
-    if (!combatState || !G) return null;
-    const b = computeCombatBonuses(G);
-    if (b.startShieldPct > 0 && Array.isArray(combatState.heroes)) {
-      combatState.heroes.forEach(function (h) {
-        if (!h || h.dead) return;
-        const sh = Math.max(1, Math.round((h.maxHp || 30) * (b.startShieldPct / 100)));
-        h.shield = (h.shield || 0) + sh;
-      });
-    }
-    const totalLv = getTotalAbyssLevels(G);
-    if ((totalLv > 0 || (G.prestige && G.prestige.rank > 0)) && Array.isArray(combatState.log)) {
-      combatState.log.push(
-        '🔥 [深渊熔炉 Lv.' + totalLv + ' / 荣耀阶级 ' + ((G.prestige && G.prestige.rank) || 0) + '] ' +
-        '伤害+' + b.dmgPct + '% · 生命+' + b.maxHpPct + '% · 暴击+' + b.critAdd + '% · 收益×' + b.lootMul
-      );
-    }
-    return b;
-  }
-
-  function getLiveG() {
-    if (global.__DD_M5_R37_API__ && typeof global.__DD_M5_R37_API__.getGameState === 'function') {
-      return global.__DD_M5_R37_API__.getGameState();
-    }
-    return null;
-  }
-
-  function persistLive() {
-    if (global.__DD_M5_R37_API__ && typeof global.__DD_M5_R37_API__.persist === 'function') {
-      global.__DD_M5_R37_API__.persist();
-    }
-    if (typeof global.renderAll === 'function') global.renderAll();
-  }
-
-  function renderAbyssPrestigePanel() {
-    if (typeof document === 'undefined') return;
-    const secGuild = document.getElementById('secGuild');
-    if (!secGuild) return;
-    const G = getLiveG();
-    if (!G) return;
-    ensureState(G);
-
-    let card = document.getElementById('ddM5R42AbyssPrestigeCard');
-    if (!card) {
-      card = document.createElement('div');
-      card.id = 'ddM5R42AbyssPrestigeCard';
-      card.style.cssText = 'margin:14px 0 8px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#1b1236 0%,#120d26 100%);border:1.5px solid rgba(168,85,247,0.52);color:#f5f0ff;';
-      secGuild.appendChild(card);
-    }
-    const b = computeCombatBonuses(G);
-    const ready = canPrestige(G);
-    const rew = computePrestigeReward(G);
-
-    const sinksHtml = ABYSS_SINKS.map(function (s) {
-      const lv = G.abyssForge[s.id] || 0;
-      const c = s.cost(lv);
-      const afford = (G.gold || 0) >= c.gold && (G.forgeOre || 0) >= c.forgeOre && (G.heirlooms || 0) >= c.heirlooms;
-      const costParts = [c.gold + '🪙'];
-      if (c.forgeOre > 0) costParts.push(c.forgeOre + '⛏️');
-      if (c.heirlooms > 0) costParts.push(c.heirlooms + '🏺');
+    bar.innerHTML = LOG_CATS.map(function (c) {
+      const active = _activeCat === c.id;
       return (
-        '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.10);">' +
-          '<div style="min-width:170px;flex:1;">' +
-            '<div style="font-weight:800;font-size:13px;color:#fde68a;">' + s.icon + ' ' + s.nameZh + ' <span style="color:#c4b5fd;">Lv.' + lv + '</span></div>' +
-            '<div style="font-size:11.5px;color:#cbd5e1;margin-top:2px;">' + s.descZh + '</div>' +
-          '</div>' +
-          '<button type="button" class="q-btn ' + (afford ? 'q-btn-gold' : '') + '" data-abyss-up="' + s.id + '" style="min-height:44px;min-width:118px;font-size:12px;">强化 (' + costParts.join('+') + ')</button>' +
-        '</div>'
+        '<button type="button" class="q-btn ' + (active ? 'q-btn-gold' : '') + '" data-log-cat="' + c.id + '" ' +
+        'style="min-height:44px;min-width:68px;padding:0 10px;font-size:11.5px;flex:1 1 auto;">' +
+        c.labelZh + ' (' + counts[c.id] + ')</button>'
       );
     }).join('');
 
-    const talentsHtml = LEGACY_TALENTS.map(function (t) {
-      const lv = G.prestige.talents[t.id] || 0;
-      const maxed = lv >= t.maxLv;
-      const afford = !maxed && (G.prestige.points || 0) >= t.costPerLv;
+    bar.querySelectorAll('[data-log-cat]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        setActiveFilter(btn.getAttribute('data-log-cat'));
+        enhanceLogPane(logEl);
+      });
+    });
+
+    return { activeCat: _activeCat, counts: counts };
+  }
+
+  function syncSpeedOnBoot() {
+    if (typeof document === 'undefined') return;
+    const saved = loadSavedSpeed();
+    if (saved > 1) {
+      document.documentElement.style.setProperty('--anim-speed', String(saved));
+      const sb = document.getElementById('btnSpeedToggle');
+      if (sb) {
+        sb.textContent = '⏩ ' + saved + '×';
+        sb.classList.add('active');
+        sb.setAttribute('aria-pressed', 'true');
+        sb.dataset.speed = String(saved);
+      }
+    }
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', syncSpeedOnBoot, { once: true });
+    } else {
+      syncSpeedOnBoot();
+    }
+  }
+
+  const api = {
+    VALID_SPEEDS: VALID_SPEEDS,
+    LOG_CATS: LOG_CATS,
+    loadSavedSpeed: loadSavedSpeed,
+    saveSpeed: saveSpeed,
+    loadSavedFilter: loadSavedFilter,
+    setActiveFilter: setActiveFilter,
+    classifyLogLine: classifyLogLine,
+    matchesCategory: matchesCategory,
+    enhanceLogPane: enhanceLogPane,
+  };
+
+  global.DDCombatUxSpeedLog = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+;
+
+/* === MODULE: dd_rpg/dd_party_presets.js === */
+/* M5_R46: 3-Slot Party Preset Loadouts with 1-Tap Swap */
+(function (global) {
+  'use strict';
+
+  const LS_PRESETS_KEY = 'dd_party_presets_v1';
+  const MAX_SLOTS = 3;
+  const DEFAULT_NAMES = ['预设一 · 攻坚队', '预设二 · 速刷队', '预设三 · 备战组'];
+
+  let _mem = Object.create(null);
+
+  function safeGet(k) {
+    try { if (global.localStorage) return global.localStorage.getItem(k); } catch (_) {}
+    return _mem[k] || null;
+  }
+
+  function safeSet(k, v) {
+    _mem[k] = String(v);
+    try { if (global.localStorage) global.localStorage.setItem(k, String(v)); } catch (_) {}
+  }
+
+  function emptySlots() {
+    return [null, null, null];
+  }
+
+  function loadPresets() {
+    try {
+      const raw = safeGet(LS_PRESETS_KEY);
+      if (!raw) return emptySlots();
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return emptySlots();
+      return [0, 1, 2].map(function (i) {
+        const s = arr[i];
+        if (!s || !Array.isArray(s.uids) || s.uids.length === 0) return null;
+        return {
+          name: String(s.name || DEFAULT_NAMES[i]).slice(0, 24),
+          uids: s.uids.slice(0, 4).map(String),
+          names: Array.isArray(s.names) ? s.names.slice(0, 4).map(String) : [],
+          savedAt: Number(s.savedAt) || 0,
+        };
+      });
+    } catch (_) {
+      return emptySlots();
+    }
+  }
+
+  function savePresets(slots) {
+    const clean = [0, 1, 2].map(function (i) { return (slots && slots[i]) || null; });
+    safeSet(LS_PRESETS_KEY, JSON.stringify(clean));
+    return clean;
+  }
+
+  function getPartyApi(overrideApi) {
+    return overrideApi || global.__DD_PARTY_API__ || null;
+  }
+
+  function saveCurrentToSlot(slotIdx, overrideApi, customName) {
+    const idx = Number(slotIdx);
+    if (idx < 0 || idx >= MAX_SLOTS) return { ok: false, reason: 'invalid_slot' };
+    const api = getPartyApi(overrideApi);
+    if (!api || typeof api.getPartyUids !== 'function') return { ok: false, reason: 'no_party_api' };
+    const uids = (api.getPartyUids() || []).slice(0, 4);
+    if (!uids.length) return { ok: false, reason: 'empty_party' };
+    const roster = typeof api.getRoster === 'function' ? (api.getRoster() || []) : [];
+    const names = uids.map(function (u) {
+      const h = roster.find(function (x) { return x && x.uid === u; });
+      return h ? (h.zh_name || h.id || u) : u;
+    });
+    const slots = loadPresets();
+    slots[idx] = {
+      name: String(customName || (slots[idx] && slots[idx].name) || DEFAULT_NAMES[idx]).slice(0, 24),
+      uids: uids,
+      names: names,
+      savedAt: Date.now(),
+    };
+    savePresets(slots);
+    return { ok: true, slot: slots[idx] };
+  }
+
+  function applySlotToParty(slotIdx, overrideApi) {
+    const idx = Number(slotIdx);
+    if (idx < 0 || idx >= MAX_SLOTS) return { ok: false, reason: 'invalid_slot' };
+    const api = getPartyApi(overrideApi);
+    if (!api || typeof api.applyPartyUids !== 'function') return { ok: false, reason: 'no_party_api' };
+    const slots = loadPresets();
+    const slot = slots[idx];
+    if (!slot || !Array.isArray(slot.uids) || !slot.uids.length) return { ok: false, reason: 'empty_slot' };
+
+    const roster = typeof api.getRoster === 'function' ? (api.getRoster() || []) : [];
+    const resting = new Set(typeof api.getRestingUids === 'function' ? (api.getRestingUids() || []) : []);
+    const validSet = new Set(roster.map(function (h) { return h && h.uid; }).filter(Boolean));
+    const validUids = slot.uids.filter(function (u) { return validSet.has(u) && !resting.has(u); });
+    if (!validUids.length) return { ok: false, reason: 'no_available_heroes' };
+
+    api.applyPartyUids(validUids.slice(0, 4));
+    return {
+      ok: true,
+      appliedCount: validUids.length,
+      skippedCount: slot.uids.length - validUids.length,
+      appliedUids: validUids.slice(0, 4),
+    };
+  }
+
+  function clearSlot(slotIdx) {
+    const idx = Number(slotIdx);
+    if (idx < 0 || idx >= MAX_SLOTS) return { ok: false };
+    const slots = loadPresets();
+    slots[idx] = null;
+    savePresets(slots);
+    return { ok: true };
+  }
+
+  function renderPresetBar() {
+    if (typeof document === 'undefined') return null;
+    const sec = document.getElementById('secStagecoach');
+    const rosterGrid = document.getElementById('rosterGrid');
+    if (!sec || !rosterGrid) return null;
+
+    let card = document.getElementById('ddPartyPresetsCard');
+    if (!card) {
+      card = document.createElement('div');
+      card.id = 'ddPartyPresetsCard';
+      card.style.cssText = 'margin:10px 0 12px;padding:12px;border-radius:14px;background:linear-gradient(135deg,#1b1438 0%,#120d26 100%);border:1.5px solid rgba(250,204,21,0.34);color:#f5f0ff;';
+      sec.insertBefore(card, rosterGrid);
+    }
+
+    if (!document.getElementById('ddPartyPresetsOnboardingStyle')) {
+      const st = document.createElement('style');
+      st.id = 'ddPartyPresetsOnboardingStyle';
+      st.textContent = 'body.dd-m5r37-onboarding #ddPartyPresetsCard { display: none !important; }';
+      (document.head || document.documentElement).appendChild(st);
+    }
+    const G = global.__DD_M5_R37_API__ && typeof global.__DD_M5_R37_API__.getGameState === 'function'
+      ? global.__DD_M5_R37_API__.getGameState()
+      : null;
+    const isOnboardingNew = Boolean(
+      (document.body && document.body.classList && document.body.classList.contains('dd-m5r37-onboarding')) ||
+      (G && G.onboarding && Number(G.onboarding.stage || 0) < 2)
+    );
+    card.style.display = isOnboardingNew ? 'none' : '';
+
+    const slots = loadPresets();
+    const rowsHtml = [0, 1, 2].map(function (i) {
+      const s = slots[i];
+      const members = s ? (s.names && s.names.length ? s.names.join(' · ') : s.uids.length + ' 名英雄') : '空槽位（可将当前出战小队一键存入）';
       return (
-        '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(250,204,21,0.22);">' +
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.10);">' +
           '<div style="min-width:170px;flex:1;">' +
-            '<div style="font-weight:800;font-size:12.5px;color:#fef08a;">' + t.icon + ' ' + t.nameZh + ' (' + lv + '/' + t.maxLv + ')</div>' +
-            '<div style="font-size:11.5px;color:#cbd5e1;">' + t.descZh + '</div>' +
+            '<div style="font-weight:800;font-size:13px;color:#fde68a;">' + (s ? s.name : DEFAULT_NAMES[i]) + '</div>' +
+            '<div style="font-size:11.5px;color:#cbd5e1;margin-top:2px;">' + members + '</div>' +
           '</div>' +
-          '<button type="button" class="q-btn ' + (afford ? 'q-btn-coral' : '') + '" data-legacy-up="' + t.id + '" style="min-height:44px;min-width:104px;font-size:12px;"' + (maxed ? ' disabled' : '') + '>' +
-            (maxed ? '已满级' : ('升级 (' + t.costPerLv + '👑)')) +
-          '</button>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+            '<button type="button" class="q-btn" data-preset-save="' + i + '" style="min-height:44px;min-width:66px;font-size:12px;">💾 存入</button>' +
+            '<button type="button" class="q-btn ' + (s ? 'q-btn-gold' : '') + '" data-preset-apply="' + i + '" style="min-height:44px;min-width:86px;font-size:12px;"' + (s ? '' : ' disabled') + '>⚔️ 一键上阵</button>' +
+            (s ? '<button type="button" class="q-btn q-btn-coral" data-preset-clear="' + i + '" style="min-height:44px;min-width:56px;font-size:12px;">✕</button>' : '') +
+          '</div>' +
         '</div>'
       );
     }).join('');
 
     card.innerHTML =
-      '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">' +
-        '<div>' +
-          '<div style="font-size:15px;font-weight:900;color:#e9d5ff;">🔥 深渊无尽熔炉 & 👑 荣耀传承（无上限终局成长）</div>' +
-          '<div style="font-size:12px;color:#cbd5e1;margin-top:2px;">当前总加成：伤害+' + b.dmgPct + '% · 生命+' + b.maxHpPct + '% · 暴击+' + b.critAdd + '% · 速度+' + b.spdAdd + ' · 收益×' + b.lootMul + '</div>' +
-        '</div>' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
+        '<strong style="font-size:13.5px;color:#fde047;">🛡️ 4 人出战阵容预设（3 槽位一键切换）</strong>' +
       '</div>' +
-      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-bottom:12px;">' + sinksHtml + '</div>' +
-      '<div style="padding:10px 12px;border-radius:12px;background:rgba(88,28,135,0.26);border:1px solid rgba(250,204,21,0.38);">' +
-        '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
-          '<div>' +
-            '<div style="font-weight:900;font-size:13.5px;color:#fde047;">👑 荣耀阶级 ' + G.prestige.rank + ' · 可用荣耀印记：' + G.prestige.points + '</div>' +
-            '<div style="font-size:11.5px;color:#e2e8f0;margin-top:2px;">冠军/暗黑首领击杀进度：' + G.championClears + '/' + PRESTIGE_REQ_CLEARS + '（达标后软重置周目与仓库，永久保留传承天赋并获得 +' + rew + ' 荣耀印记）</div>' +
-          '</div>' +
-          '<button type="button" id="btnTriggerPrestigeReset" class="q-btn ' + (ready ? 'q-btn-coral' : '') + '" style="min-height:44px;min-width:152px;font-size:12.5px;"' + (ready ? '' : ' disabled') + '>👑 荣耀软重置 (+' + rew + '印记)</button>' +
-        '</div>' +
-        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:7px;">' + talentsHtml + '</div>' +
-      '</div>';
+      '<div style="display:grid;gap:8px;">' + rowsHtml + '</div>';
 
-    card.querySelectorAll('[data-abyss-up]').forEach(function (btn) {
+    card.querySelectorAll('[data-preset-save]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        const res = upgradeAbyssSink(G, btn.getAttribute('data-abyss-up'));
-        if (res.ok) persistLive();
-        renderAbyssPrestigePanel();
+        saveCurrentToSlot(Number(btn.getAttribute('data-preset-save')));
+        renderPresetBar();
       });
     });
-    card.querySelectorAll('[data-legacy-up]').forEach(function (btn) {
+    card.querySelectorAll('[data-preset-apply]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        const res = upgradeLegacyTalent(G, btn.getAttribute('data-legacy-up'));
-        if (res.ok) persistLive();
-        renderAbyssPrestigePanel();
+        applySlotToParty(Number(btn.getAttribute('data-preset-apply')));
+        renderPresetBar();
       });
     });
-    const resetBtn = card.querySelector('#btnTriggerPrestigeReset');
-    if (resetBtn) {
-      resetBtn.addEventListener('click', function () {
-        const res = performPrestigeReset(G);
-        if (res.ok) persistLive();
-        renderAbyssPrestigePanel();
+    card.querySelectorAll('[data-preset-clear]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        clearSlot(Number(btn.getAttribute('data-preset-clear')));
+        renderPresetBar();
       });
-    }
-  }
-
-  function boot() {
-    if (typeof document === 'undefined') return;
-    renderAbyssPrestigePanel();
-    const guildTab = document.querySelector('[data-sec="secGuild"], #tabGuild');
-    if (guildTab) {
-      guildTab.addEventListener('click', function () {
-        if (typeof setTimeout === 'function') setTimeout(renderAbyssPrestigePanel, 40);
-      });
-    }
-
-  }
-
-  if (typeof document !== 'undefined') {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', boot, { once: true });
-    } else {
-      boot();
-    }
+    });
+    return card;
   }
 
   const api = {
-    ABYSS_SINKS: ABYSS_SINKS,
-    LEGACY_TALENTS: LEGACY_TALENTS,
-    PRESTIGE_REQ_CLEARS: PRESTIGE_REQ_CLEARS,
-    ensureState: ensureState,
-    upgradeAbyssSink: upgradeAbyssSink,
-    computePrestigeReward: computePrestigeReward,
-    canPrestige: canPrestige,
-    performPrestigeReset: performPrestigeReset,
-    upgradeLegacyTalent: upgradeLegacyTalent,
-    computeCombatBonuses: computeCombatBonuses,
-    applyBonusesToHeroCopy: applyBonusesToHeroCopy,
-    applyBonusesOnCombatStart: applyBonusesOnCombatStart,
-    renderAbyssPrestigePanel: renderAbyssPrestigePanel,
+    MAX_SLOTS: MAX_SLOTS,
+    loadPresets: loadPresets,
+    saveCurrentToSlot: saveCurrentToSlot,
+    applySlotToParty: applySlotToParty,
+    clearSlot: clearSlot,
+    renderPresetBar: renderPresetBar,
   };
 
-  global.DDAbyssPrestige = api;
+  global.DDPartyPresets = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
-/* === BUNDLE: dd_changelog_and_funnel.js (M5_R43) === */
-/* M5_R43: Version Changelog Modal & 100% Local Anonymous Funnel Stats Panel */
+;
+
+/* === MODULE: dd_rpg/dd_turn_order_and_status_ux.js === */
+/* M5_R47: In-Combat Turn-Order Preview Strip & Status Stack Clarity Helper */
 (function (global) {
   'use strict';
 
-  const CURRENT_VERSION = 'v5.43';
-  const LS_SEEN_VER = 'dd_last_seen_ver_v1';
-  const LS_FUNNEL = 'dd_local_funnel_v1';
-  const SESSION_BOOT_TS = Date.now();
+  const STATUS_META = {
+    burn: { icon: '🔥', nameZh: '灼烧', descZh: '回合初受到火焰持续伤害' },
+    bleed: { icon: '🩸', nameZh: '流血', descZh: '回合初受到流血持续伤害' },
+    blight: { icon: '☠️', nameZh: '枯萎', descZh: '回合初受到毒素持续伤害' },
+    stun: { icon: '💫', nameZh: '眩晕', descZh: '跳过下一次行动' },
+    guard: { icon: '🛡️', nameZh: '援护', descZh: '替友方承担攻击并减伤' },
+    riposte: { icon: '⚔️', nameZh: '反击', descZh: '受击时立即反打一次' },
+    mark: { icon: '🎯', nameZh: '标记', descZh: '成为集火目标并承受额外伤害' },
+    slow: { icon: '❄️', nameZh: '减速', descZh: '速度降低，行动次序延后' },
+    vuln: { icon: '💔', nameZh: '易伤', descZh: '受到的伤害提高' },
+  };
 
-  const CHANGELOG_ENTRIES = [
-    {
-      version: 'v5.43',
-      tag: '最新',
-      titleZh: '版本更新日志 & 本地匿名漏斗统计 + 三端视觉复检',
-      itemsZh: [
-        '新增版本更新日志弹窗与新版本未读提示，方便随时查阅迭代内容。',
-        '新增 100% 本地离线匿名漏斗统计面板（零网络上报），记录首战耗时与 5 步转化里程碑，支持一键清空。',
-        '完成竖屏手机（390×844）、横屏手机（844×390）与桌面端（1280×800）三端全流程实机视觉复检。',
-      ],
-    },
-    {
-      version: 'v5.42',
-      tag: '终局循环',
-      titleZh: '深渊熔炉无上限消耗 & 冠军 3 通荣耀软重置',
-      itemsZh: [
-        '冒险者工会新增 4 项无上限深渊熔炉强化（深渊锋刃/血契/疾影/聚宝），指数消耗冗余金币、精铁与传家宝。',
-        '击败冠军/暗黑首领满 3 次可触发荣耀软重置，永久保留并解锁 5 项先祖传承天赋。',
-      ],
-    },
-    {
-      version: 'v5.41',
-      tag: '性能架构',
-      titleZh: '零 GC 浮字/粒子对象池 & 主入口模块解耦',
-      itemsZh: [
-        '24 节点预分配 DOM 浮字池与 180 槽位扁平 Canvas 粒子池上线，切后台/空闲自动暂停。',
-        '主入口 index.html 从 7,172 行精简至 442 行，核心状态、地牢地图与战斗 HUD 彻底解耦。',
-      ],
-    },
-    {
-      version: 'v5.40',
-      tag: '加载提速',
-      titleZh: '脚本打包、背景图重压缩与 WebP 图标图集合并',
-      itemsZh: [
-        '首屏同步脚本合并至 5 个以内请求，5 张超大图压缩至 220KB 以内，446 张散碎图标合并为 10 张 WebP 图集。',
-      ],
-    },
-    {
-      version: 'v5.39',
-      tag: '每日挑战',
-      titleZh: '确定性每日种子、8 套战术词缀与战报长图分享',
-      itemsZh: [
-        '接入 Mulberry32 确定性随机数驱动同日同图同遭遇，8 套每日词缀全部接入真实战斗结算。',
-        '支持 OCD1 构筑分享码与 540×960 战报长图导出。',
-      ],
-    },
-    {
-      version: 'v5.38',
-      tag: '离线安全',
-      titleZh: 'PWA 离线缓存、IndexedDB 三槽位快照与 LZ77 存档码',
-      itemsZh: [
-        'Service Worker 完整预缓存启动资源与图集，支持断网游玩与三槽位历史快照回滚。',
-      ],
-    },
-    {
-      version: 'v5.37',
-      tag: '首屏体验',
-      titleZh: '新档渐进解锁、1 键 3 秒进首战与长按详情抽屉',
-      itemsZh: [
-        '首屏按钮精简至 12 个以内，新增 1 键直达首战与 350ms 长按悬浮详情抽屉。',
-      ],
-    },
-    {
-      version: 'v5.36',
-      tag: '触控手感',
-      titleZh: '移动端 44px 实体热区、防误触保护与 120Hz 帧率适配',
-      itemsZh: [
-        '全界面按钮物理热区不小于 44×44px 且零重叠，切后台自动静音暂停，修复高刷屏动画倍速问题。',
-      ],
-    },
-  ];
-
-  function defaultFunnel() {
-    return {
-      sessions: 0,
-      firstBattleSessions: 0,
-      firstBattleTotalMs: 0,
-      battlesStarted: 0,
-      battlesWon: 0,
-      bossesSlain: 0,
-      expeditionsSettled: 0,
-      prestigeResets: 0,
-      lastUpdatedAt: 0,
-    };
+  function formatStatusBadgeDetail(statusObj) {
+    if (!statusObj || typeof statusObj !== 'object') return '';
+    const key = String(statusObj.type || statusObj.id || '').toLowerCase();
+    const meta = STATUS_META[key] || { icon: '✨', nameZh: statusObj.nameZh || key || '状态', descZh: '持续生效中' };
+    const stacks = Number(statusObj.stacks || statusObj.val || 0);
+    const turns = Number(statusObj.turns || statusObj.dur || 0);
+    const parts = [meta.icon + ' ' + meta.nameZh];
+    if (stacks > 0) parts.push('×' + stacks);
+    const notes = [];
+    if (turns > 0) notes.push(turns + '回合');
+    if (Number(statusObj.dmg) > 0) notes.push('每回合' + statusObj.dmg + '伤');
+    else if (meta.descZh) notes.push(meta.descZh);
+    return parts.join('') + (notes.length ? '（' + notes.join(' · ') + '）' : '');
   }
 
-  let _memStore = Object.create(null);
-  let _sessionFirstBattleRecorded = false;
-
-  function safeGet(key) {
-    try {
-      if (global.localStorage) return global.localStorage.getItem(key);
-    } catch (_) {}
-    return _memStore[key] || null;
-  }
-
-  function safeSet(key, val) {
-    _memStore[key] = String(val);
-    try {
-      if (global.localStorage) global.localStorage.setItem(key, String(val));
-    } catch (_) {}
-  }
-
-  function loadFunnel() {
-    const base = defaultFunnel();
-    try {
-      const raw = safeGet(LS_FUNNEL);
-      if (!raw) return base;
-      const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== 'object') return base;
-      Object.keys(base).forEach(function (k) {
-        if (Number.isFinite(Number(parsed[k])) && Number(parsed[k]) >= 0) {
-          base[k] = Number(parsed[k]);
-        }
+  function buildTurnOrderEntries(combat, limit) {
+    limit = limit || 6;
+    if (!combat || combat.status !== 'ongoing' || !Array.isArray(combat.turnQueue)) return [];
+    const heroes = Array.isArray(combat.heroes) ? combat.heroes : [];
+    const enemies = Array.isArray(combat.enemies) ? combat.enemies : [];
+    const out = [];
+    for (let i = 0; i < combat.turnQueue.length && out.length < limit; i++) {
+      const tok = combat.turnQueue[i];
+      if (!tok || !tok.uid) continue;
+      let u = heroes.find(function (x) { return x && x.uid === tok.uid; });
+      let isHero = true;
+      if (!u) {
+        u = enemies.find(function (x) { return x && x.uid === tok.uid; });
+        isHero = false;
+      }
+      if (!u || u.dead || u.isCorpse) continue;
+      const spd = (u.stats && Number.isFinite(u.stats.spd)) ? u.stats.spd : (Number.isFinite(u.spd) ? u.spd : 5);
+      out.push({
+        uid: u.uid,
+        name: String(u.zh_name || u.id || '单位').slice(0, 6),
+        isHero: isHero,
+        isCurrent: out.length === 0,
+        spd: spd,
+        hpPct: Math.max(0, Math.min(100, Math.round(((u.hp || 0) / Math.max(1, u.maxHp || 1)) * 100))),
       });
-    } catch (_) {}
-    return base;
-  }
-
-  function saveFunnel(data) {
-    data.lastUpdatedAt = Date.now();
-    safeSet(LS_FUNNEL, JSON.stringify(data));
-    return data;
-  }
-
-  function recordEvent(eventName, meta) {
-    const f = loadFunnel();
-    if (eventName === 'session_start') {
-      f.sessions += 1;
-    } else if (eventName === 'battle_start') {
-      f.battlesStarted += 1;
-      if (!_sessionFirstBattleRecorded) {
-        _sessionFirstBattleRecorded = true;
-        f.firstBattleSessions += 1;
-        const elapsed = Math.max(100, Math.min(300000, (meta && Number(meta.elapsedMs)) || (Date.now() - SESSION_BOOT_TS)));
-        f.firstBattleTotalMs += elapsed;
-      }
-    } else if (eventName === 'battle_win') {
-      f.battlesWon += 1;
-      if (meta && meta.isBoss) f.bossesSlain += 1;
-    } else if (eventName === 'expedition_settled') {
-      f.expeditionsSettled += 1;
-    } else if (eventName === 'prestige_reset') {
-      f.prestigeResets += 1;
     }
-    return saveFunnel(f);
+    return out;
   }
 
-  function resetFunnel() {
-    _sessionFirstBattleRecorded = false;
-    return saveFunnel(defaultFunnel());
-  }
-
-  function getFunnelSummary() {
-    const f = loadFunnel();
-    const denom = Math.max(1, f.sessions);
-    const avgFirstBattleMs = f.firstBattleSessions > 0
-      ? Math.round(f.firstBattleTotalMs / f.firstBattleSessions)
-      : 0;
-    const pct = function (num) {
-      return Math.min(100, Math.round((num / denom) * 100));
-    };
-    return {
-      raw: f,
-      avgFirstBattleMs: avgFirstBattleMs,
-      steps: [
-        { id: 'sessions', labelZh: '启动会话', count: f.sessions, ratePct: f.sessions > 0 ? 100 : 0 },
-        { id: 'first_battle', labelZh: '首战开打', count: f.firstBattleSessions, ratePct: pct(f.firstBattleSessions) },
-        { id: 'battle_win', labelZh: '战斗获胜', count: f.battlesWon, ratePct: pct(Math.min(f.sessions, f.battlesWon)) },
-        { id: 'boss_slain', labelZh: '斩杀首领', count: f.bossesSlain, ratePct: pct(Math.min(f.sessions, f.bossesSlain)) },
-        { id: 'prestige', labelZh: '荣耀转生', count: f.prestigeResets, ratePct: pct(Math.min(f.sessions, f.prestigeResets)) },
-      ],
-    };
-  }
-
-  function hasUnreadChangelog() {
-    return safeGet(LS_SEEN_VER) !== CURRENT_VERSION;
-  }
-
-  function markChangelogSeen() {
-    safeSet(LS_SEEN_VER, CURRENT_VERSION);
-    updateBadgeVisual();
-  }
-
-  function updateBadgeVisual() {
-    if (typeof document === 'undefined') return;
-    const btn = document.getElementById('btnOpenChangelogFunnel');
-    if (!btn) return;
-    const unread = hasUnreadChangelog();
-    btn.innerHTML = unread
-      ? '📜 日志/统计 <span style="display:inline-block;padding:1px 5px;border-radius:99px;background:#f43f5e;color:#fff;font-size:10px;font-weight:900;margin-left:3px;">NEW</span>'
-      : '📜 日志/统计 (' + CURRENT_VERSION + ')';
-  }
-
-  let _activeTab = 'changelog';
-
-  function renderModalContent() {
-    if (typeof document === 'undefined') return;
-    const body = document.getElementById('ddChangelogFunnelBody');
-    const tabLog = document.getElementById('ddTabChangelog');
-    const tabFun = document.getElementById('ddTabFunnel');
-    if (!body) return;
-
-    if (tabLog) tabLog.className = 'q-btn ' + (_activeTab === 'changelog' ? 'q-btn-gold' : '');
-    if (tabFun) tabFun.className = 'q-btn ' + (_activeTab === 'funnel' ? 'q-btn-gold' : '');
-
-    if (_activeTab === 'changelog') {
-      body.innerHTML = CHANGELOG_ENTRIES.map(function (entry) {
-        const lis = entry.itemsZh.map(function (t) {
-          return '<li style="margin:4px 0;line-height:1.45;color:#e2e8f0;">' + t + '</li>';
-        }).join('');
-        return (
-          '<div style="padding:11px 12px;margin-bottom:10px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(168,85,247,0.34);">' +
-            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
-              '<span style="padding:2px 8px;border-radius:99px;background:#7c3aed;color:#fff;font-weight:900;font-size:11.5px;">' + entry.version + '</span>' +
-              '<span style="padding:2px 7px;border-radius:99px;background:rgba(250,204,21,0.18);color:#fde047;font-weight:800;font-size:11px;">' + entry.tag + '</span>' +
-              '<strong style="font-size:13.5px;color:#fff;">' + entry.titleZh + '</strong>' +
-            '</div>' +
-            '<ul style="margin:0;padding-left:18px;font-size:12px;">' + lis + '</ul>' +
-          '</div>'
-        );
-      }).join('');
-    } else {
-      const sum = getFunnelSummary();
-      const f = sum.raw;
-      const avgSec = sum.avgFirstBattleMs > 0 ? (sum.avgFirstBattleMs / 1000).toFixed(1) + 's' : '暂无';
-      const bars = sum.steps.map(function (st) {
-        return (
-          '<div style="margin-bottom:9px;">' +
-            '<div style="display:flex;justify-content:space-between;font-size:12px;color:#e2e8f0;margin-bottom:4px;">' +
-              '<span>' + st.labelZh + '</span>' +
-              '<span style="font-weight:800;color:#fde68a;">' + st.count + ' 次 (' + st.ratePct + '%)</span>' +
-            '</div>' +
-            '<div style="height:10px;border-radius:99px;background:rgba(255,255,255,0.10);overflow:hidden;">' +
-              '<div style="height:100%;width:' + st.ratePct + '%;background:linear-gradient(90deg,#8b5cf6,#ec4899);border-radius:99px;"></div>' +
-            '</div>' +
-          '</div>'
-        );
-      }).join('');
-      body.innerHTML =
-        '<div style="padding:10px 12px;border-radius:12px;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.35);font-size:12px;color:#a7f3d0;margin-bottom:12px;">' +
-          '🔒 100% 本地匿名统计：仅保存在当前浏览器 localStorage，零网络请求、零隐私上报。' +
-        '</div>' +
-        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px;">' +
-          '<div style="padding:9px;border-radius:10px;background:rgba(255,255,255,0.05);text-align:center;"><div style="font-size:11px;color:#cbd5e1;">平均进首战耗时</div><div style="font-size:16px;font-weight:900;color:#fde047;">' + avgSec + '</div></div>' +
-          '<div style="padding:9px;border-radius:10px;background:rgba(255,255,255,0.05);text-align:center;"><div style="font-size:11px;color:#cbd5e1;">累计战斗场次</div><div style="font-size:16px;font-weight:900;color:#93c5fd;">' + f.battlesStarted + '</div></div>' +
-          '<div style="padding:9px;border-radius:10px;background:rgba(255,255,255,0.05);text-align:center;"><div style="font-size:11px;color:#cbd5e1;">远征结算次数</div><div style="font-size:16px;font-weight:900;color:#86efac;">' + f.expeditionsSettled + '</div></div>' +
-        '</div>' +
-        '<div style="padding:11px 12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.10);margin-bottom:12px;">' +
-          '<div style="font-weight:900;font-size:13px;color:#f5f0ff;margin-bottom:8px;">📊 5 步核心转化漏斗</div>' +
-          bars +
-        '</div>' +
-        '<div style="display:flex;justify-content:flex-end;">' +
-          '<button type="button" id="btnResetLocalFunnel" class="q-btn q-btn-coral" style="min-height:44px;min-width:136px;font-size:12.5px;">🗑️ 清空本地统计</button>' +
-        '</div>';
-
-      const resetBtn = document.getElementById('btnResetLocalFunnel');
-      if (resetBtn) {
-        resetBtn.addEventListener('click', function () {
-          resetFunnel();
-          renderModalContent();
-        });
-      }
-    }
-  }
-
-  function ensureModalDom() {
+  function renderTurnOrderStrip(combat) {
     if (typeof document === 'undefined') return null;
-    let modal = document.getElementById('ddChangelogFunnelModal');
-    if (modal) return modal;
+    const host = document.getElementById('hudCenterCol');
+    if (!host) return null;
 
-    modal = document.createElement('div');
-    modal.id = 'ddChangelogFunnelModal';
-    modal.className = 'modal-backdrop hidden';
-    modal.style.cssText = 'position:fixed;inset:0;z-index:9990;background:rgba(8,6,18,0.82);display:flex;align-items:center;justify-content:center;padding:12px;';
-    modal.innerHTML =
-      '<div style="width:min(560px,96vw);max-height:86vh;display:flex;flex-direction:column;border-radius:16px;background:linear-gradient(160deg,#1a1233 0%,#100b22 100%);border:1.5px solid rgba(168,85,247,0.55);color:#f8fafc;overflow:hidden;">' +
-        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;border-bottom:1px solid rgba(255,255,255,0.12);">' +
-          '<strong style="font-size:15px;color:#fde68a;">📜 版本日志 & 本地漏斗 (' + CURRENT_VERSION + ')</strong>' +
-          '<button type="button" id="btnCloseChangelogFunnel" class="q-btn q-btn-coral" style="min-height:44px;min-width:44px;padding:0 12px;">✕</button>' +
-        '</div>' +
-        '<div style="display:flex;gap:8px;padding:10px 14px 6px;">' +
-          '<button type="button" id="ddTabChangelog" class="q-btn q-btn-gold" style="min-height:44px;flex:1;font-size:12.5px;">📜 更新日志</button>' +
-          '<button type="button" id="ddTabFunnel" class="q-btn" style="min-height:44px;flex:1;font-size:12.5px;">📊 本地漏斗统计</button>' +
-        '</div>' +
-        '<div id="ddChangelogFunnelBody" style="padding:10px 14px 14px;overflow-y:auto;flex:1;"></div>' +
-      '</div>';
-    document.body.appendChild(modal);
-
-    document.getElementById('btnCloseChangelogFunnel').addEventListener('click', closeModal);
-    document.getElementById('ddTabChangelog').addEventListener('click', function () {
-      _activeTab = 'changelog';
-      renderModalContent();
-    });
-    document.getElementById('ddTabFunnel').addEventListener('click', function () {
-      _activeTab = 'funnel';
-      renderModalContent();
-    });
-    modal.addEventListener('click', function (ev) {
-      if (ev.target === modal) closeModal();
-    });
-    return modal;
-  }
-
-  function openModal(tab) {
-    if (tab === 'changelog' || tab === 'funnel') _activeTab = tab;
-    const modal = ensureModalDom();
-    if (!modal) return;
-    markChangelogSeen();
-    modal.classList.remove('hidden');
-    modal.style.display = 'flex';
-    renderModalContent();
-  }
-
-  function closeModal() {
-    if (typeof document === 'undefined') return;
-    const modal = document.getElementById('ddChangelogFunnelModal');
-    if (modal) {
-      modal.classList.add('hidden');
-      modal.style.display = 'none';
+    let strip = document.getElementById('ddTurnOrderStrip');
+    if (!strip) {
+      strip = document.createElement('div');
+      strip.id = 'ddTurnOrderStrip';
+      strip.style.cssText = 'display:none;align-items:center;gap:4px;flex-wrap:nowrap;overflow-x:auto;padding:4px 6px;margin-bottom:4px;border-radius:8px;background:rgba(15,10,32,0.88);border:1px solid rgba(168,85,247,0.34);font-size:11px;scrollbar-width:none;';
+      host.insertBefore(strip, host.firstChild);
     }
-  }
 
-  function mountSettingsEntryButton() {
-    if (typeof document === 'undefined') return;
-    const bar = document.getElementById('settingsSaveActions');
-    if (!bar || document.getElementById('btnOpenChangelogFunnel')) return;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.id = 'btnOpenChangelogFunnel';
-    btn.className = 'q-btn q-btn-gold';
-    btn.style.cssText = 'min-height:44px;min-width:124px;font-size:12px;';
-    btn.addEventListener('click', function () { openModal('changelog'); });
-    bar.appendChild(btn);
-    updateBadgeVisual();
-  }
-
-  function boot() {
-    recordEvent('session_start');
-    if (typeof document !== 'undefined') {
-      mountSettingsEntryButton();
+    const entries = buildTurnOrderEntries(combat, 6);
+    if (!entries.length) {
+      strip.style.display = 'none';
+      strip.innerHTML = '';
+      return { visible: false, count: 0 };
     }
-  }
 
-  if (typeof document !== 'undefined') {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', boot, { once: true });
-    } else {
-      boot();
-    }
+    strip.style.display = 'flex';
+    const pills = entries.map(function (e, idx) {
+      const bg = e.isHero ? 'rgba(59,130,246,0.24)' : 'rgba(225,29,72,0.26)';
+      const bd = e.isCurrent ? '#fde047' : (e.isHero ? 'rgba(96,165,250,0.55)' : 'rgba(251,113,133,0.55)');
+      const tag = e.isCurrent ? '▶ ' : (idx + 1) + '.';
+      return (
+        '<span title="' + e.name + ' · 速度 ' + e.spd + ' · HP ' + e.hpPct + '%" ' +
+        'style="display:inline-flex;align-items:center;gap:3px;white-space:nowrap;padding:2px 6px;border-radius:99px;background:' + bg + ';border:1.5px solid ' + bd + ';color:#f8fafc;font-weight:' + (e.isCurrent ? '900' : '700') + ';">' +
+        tag + e.name + ' <em style="font-style:normal;color:#fde68a;font-size:10px;">⚡' + e.spd + '</em></span>'
+      );
+    }).join('');
+    strip.innerHTML = '<span style="color:#c4b5fd;font-weight:800;white-space:nowrap;margin-right:2px;">⏱️ 顺位</span>' + pills;
+    return { visible: true, count: entries.length };
   }
 
   const api = {
-    CURRENT_VERSION: CURRENT_VERSION,
-    CHANGELOG_ENTRIES: CHANGELOG_ENTRIES,
-    loadFunnel: loadFunnel,
-    recordEvent: recordEvent,
-    resetFunnel: resetFunnel,
-    getFunnelSummary: getFunnelSummary,
-    hasUnreadChangelog: hasUnreadChangelog,
-    markChangelogSeen: markChangelogSeen,
-    openModal: openModal,
-    closeModal: closeModal,
+    STATUS_META: STATUS_META,
+    formatStatusBadgeDetail: formatStatusBadgeDetail,
+    buildTurnOrderEntries: buildTurnOrderEntries,
+    renderTurnOrderStrip: renderTurnOrderStrip,
   };
 
-  global.DDChangelogFunnel = api;
+  global.DDTurnOrderStatusUX = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+;
+
+/* === MODULE: dd_rpg/dd_squad_power_gear.js === */
+/* M5_R48: Squad Combat Power Readout & 1-Tap Full-Party Auto-Equip */
+(function (global) {
+  'use strict';
+
+  const RARITY_SCORE = { mythic: 65, legendary: 48, epic: 34, rare: 22, uncommon: 12, common: 6 };
+
+  function scoreItem(it, wornSets) {
+    if (!it || typeof it !== 'object') return 0;
+    const base = (RARITY_SCORE[it.rarity] || 6)
+      + (it.isClassRelic ? 260 : 0)
+      + (it.isCrafted ? 120 : 0)
+      + ((it.enhanceLv || 0) * 18);
+    const setBonus = (it.setId && wornSets && wornSets[it.setId]) ? wornSets[it.setId] * 16 : 0;
+    return base + setBonus;
+  }
+
+  function computeHeroPower(hero, eqById, G) {
+    if (!hero || typeof hero !== 'object') return 0;
+    const lv = Math.max(0, Number(hero.level || 0));
+    const sk = Math.max(1, Number(hero.skillLv || 1));
+    let p = 100 + lv * 35 + (sk - 1) * 22;
+    const eq = hero.equipment || {};
+    const wornSets = {};
+    Object.values(eq).forEach(function (id) {
+      const it = id && eqById && eqById[id];
+      if (it && it.setId) wornSets[it.setId] = (wornSets[it.setId] || 0) + 1;
+    });
+    Object.values(eq).forEach(function (id) {
+      const it = id && eqById && eqById[id];
+      if (it) p += scoreItem(it, wornSets);
+    });
+    if (G && global.DDAbyssPrestige && typeof global.DDAbyssPrestige.computeCombatBonuses === 'function') {
+      const b = global.DDAbyssPrestige.computeCombatBonuses(G);
+      p = Math.round(p * (1 + (b.dmgPct + b.maxHpPct) / 200));
+    }
+    return Math.round(p);
+  }
+
+  function computeSquadPower(G, eqById) {
+    if (!G || !Array.isArray(G.partyUids) || !Array.isArray(G.roster)) return 0;
+    return G.partyUids.reduce(function (sum, uid) {
+      const h = G.roster.find(function (x) { return x && x.uid === uid; });
+      return sum + (h ? computeHeroPower(h, eqById, G) : 0);
+    }, 0);
+  }
+
+  function autoEquipFullParty(G, eqById, slots, canEquipFn) {
+    if (!G || !Array.isArray(G.partyUids) || !Array.isArray(G.roster) || !Array.isArray(G.vault)) {
+      return { ok: false, heroesUpdated: 0, slotsChanged: 0, powerBefore: 0, powerAfter: 0, powerDelta: 0 };
+    }
+    const powerBefore = computeSquadPower(G, eqById);
+    let heroesUpdated = 0;
+    let slotsChanged = 0;
+
+    G.partyUids.forEach(function (uid) {
+      const hero = G.roster.find(function (x) { return x && x.uid === uid; });
+      if (!hero) return;
+      if (!hero.equipment || typeof hero.equipment !== 'object') hero.equipment = {};
+      const wornSets = {};
+      Object.values(hero.equipment).forEach(function (id) {
+        const it = id && eqById && eqById[id];
+        if (it && it.setId) wornSets[it.setId] = (wornSets[it.setId] || 0) + 1;
+      });
+      let heroChanged = false;
+      (slots || []).forEach(function (sl) {
+        const slotId = typeof sl === 'string' ? sl : sl.id;
+        const curId = hero.equipment[slotId] || null;
+        const curIt = curId && eqById ? eqById[curId] : null;
+        const curScore = curIt ? scoreItem(curIt, wornSets) : -1;
+        let bestIdx = -1;
+        let bestVal = curScore;
+        for (let i = 0; i < G.vault.length; i++) {
+          const it = eqById ? eqById[G.vault[i]] : null;
+          if (!it) continue;
+          if (it.heroRestrict && it.heroRestrict !== hero.id) continue;
+          if (typeof canEquipFn === 'function' && !canEquipFn(it, slotId, hero.id)) continue;
+          const val = scoreItem(it, wornSets);
+          if (val > bestVal) {
+            bestVal = val;
+            bestIdx = i;
+          }
+        }
+        if (bestIdx !== -1) {
+          const picked = G.vault.splice(bestIdx, 1)[0];
+          if (curId) {
+            G.vault.push(curId);
+            if (curIt && curIt.setId) wornSets[curIt.setId] = Math.max(0, (wornSets[curIt.setId] || 1) - 1);
+          }
+          hero.equipment[slotId] = picked;
+          const pit = eqById ? eqById[picked] : null;
+          if (pit && pit.setId) wornSets[pit.setId] = (wornSets[pit.setId] || 0) + 1;
+          heroChanged = true;
+          slotsChanged += 1;
+        }
+      });
+      if (heroChanged) heroesUpdated += 1;
+    });
+
+    const powerAfter = computeSquadPower(G, eqById);
+    return {
+      ok: true,
+      heroesUpdated: heroesUpdated,
+      slotsChanged: slotsChanged,
+      powerBefore: powerBefore,
+      powerAfter: powerAfter,
+      powerDelta: powerAfter - powerBefore,
+    };
+  }
+
+  function renderExpeditionPowerBar(G, opts) {
+    if (typeof document === 'undefined' || !G) return null;
+    const sec = document.getElementById('secExpedition');
+    if (!sec) return null;
+    const eqById = (opts && opts.eqById) || global.DD_EQUIP_BY_ID || {};
+    const slots = (opts && opts.slots) || global.DD_EQUIP_SLOTS || [];
+    const canEquipFn = opts && opts.canEquipFn;
+
+    let bar = document.getElementById('ddSquadPowerBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'ddSquadPowerBar';
+      bar.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 10px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#1d143a 0%,#120d26 100%);border:1.5px solid rgba(250,204,21,0.38);color:#f8fafc;';
+      sec.insertBefore(bar, sec.firstChild);
+    }
+
+    const totalPower = computeSquadPower(G, eqById);
+    const partyLen = Array.isArray(G.partyUids) ? G.partyUids.length : 0;
+    bar.innerHTML =
+      '<div>' +
+        '<div style="font-weight:900;font-size:13.5px;color:#fde047;">⚔️ 当前出战小队综合战力：' + totalPower + '</div>' +
+        '<div style="font-size:11.5px;color:#cbd5e1;margin-top:2px;">已编队 ' + partyLen + '/4 人 · 仓库待分配装备 ' + ((G.vault && G.vault.length) || 0) + ' 件</div>' +
+      '</div>' +
+      '<button type="button" id="btnAutoEquipFullParty" class="q-btn q-btn-gold" style="min-height:44px;min-width:136px;font-size:12.5px;">⚡ 一键全队配装</button>';
+
+    const btn = document.getElementById('btnAutoEquipFullParty');
+    if (btn) {
+      btn.onclick = function () {
+        const res = autoEquipFullParty(G, eqById, slots, canEquipFn);
+        if (opts && typeof opts.onApplied === 'function') opts.onApplied(res);
+        renderExpeditionPowerBar(G, opts);
+      };
+    }
+    return { totalPower: totalPower, partyLen: partyLen };
+  }
+
+  const api = {
+    scoreItem: scoreItem,
+    computeHeroPower: computeHeroPower,
+    computeSquadPower: computeSquadPower,
+    autoEquipFullParty: autoEquipFullParty,
+    renderExpeditionPowerBar: renderExpeditionPowerBar,
+  };
+
+  global.DDSquadPowerGear = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+;
+
+/* === MODULE: dd_rpg/dd_expedition_readiness_guard.js === */
+/* ============================================================================
+   M5_R50: Expedition Readiness Guard & 1-Tap Tavern/Sanitarium Redirect
+   - Pure deterministic party health/stress/disease readiness evaluation
+   - Renders #ddReadinessGuardBar inside #secExpedition right below #ddSquadPowerBar
+   - Zero MutationObserver, zero backdrop-filter, >=44px mobile touch targets
+   ============================================================================ */
+(function (global) {
+  'use strict';
+
+  function getSafeMaxHp(hero, getMaxHpFn) {
+    if (!hero) return 1;
+    if (typeof getMaxHpFn === 'function') {
+      try {
+        var v = Number(getMaxHpFn(hero));
+        if (v > 0 && isFinite(v)) return v;
+      } catch (_) {}
+    }
+    return Math.max(1, Number(hero.maxHp || (hero.stats && (hero.stats.maxHp || hero.stats.hp)) || 40));
+  }
+
+  function evaluatePartyReadiness(G, getMaxHpFn) {
+    var out = {
+      level: 'ok',
+      partyCount: 0,
+      lowHpHeroes: [],
+      highStressHeroes: [],
+      diseasedHeroes: [],
+      issues: [],
+      recommendedTab: null,
+      summaryZh: '✅ 全队状态满格（HP ≥ 75% · 压力安全 · 无伤病），可放心出发',
+      summaryEn: '✅ Squad fully ready (HP ≥ 75% · Low Stress · Healthy)',
+    };
+    if (!G || !Array.isArray(G.partyUids) || !Array.isArray(G.roster)) return out;
+
+    var party = G.partyUids
+      .map(function (uid) { return G.roster.find(function (h) { return h && h.uid === uid; }); })
+      .filter(Boolean);
+    out.partyCount = party.length;
+    if (!party.length) {
+      out.level = 'warn';
+      out.summaryZh = '⚠️ 当前尚未编入出战英雄，请先在营地完成编队';
+      out.summaryEn = '⚠️ No heroes assigned to party yet';
+      return out;
+    }
+
+    var danger = false;
+    var issueTagsZh = [];
+    var issueTagsEn = [];
+
+    for (var i = 0; i < party.length; i++) {
+      var h = party[i];
+      var nameZh = h.zh_name || h.en_name || h.id || '英雄';
+      var nameEn = h.en_name || h.zh_name || h.id || 'Hero';
+      var maxHp = getSafeMaxHp(h, getMaxHpFn);
+      var hp = Math.max(0, Number(h.hp != null ? h.hp : maxHp));
+      var hpPct = Math.round((hp / maxHp) * 100);
+      var stress = Math.max(0, Math.round(Number(h.stress || 0)));
+      var hasAff = Boolean(h.resolveState && h.resolveState.type === 'affliction');
+      var disCnt = Array.isArray(h.diseases) ? h.diseases.length : 0;
+      var injured = Boolean(h.injured);
+
+      if (hpPct < 75) {
+        out.lowHpHeroes.push({ uid: h.uid, name: nameZh, hpPct: hpPct });
+        if (hpPct < 45) danger = true;
+        issueTagsZh.push(nameZh + ' (HP ' + hpPct + '%)');
+        issueTagsEn.push(nameEn + ' (HP ' + hpPct + '%)');
+      }
+      if (stress >= 50 || hasAff) {
+        out.highStressHeroes.push({ uid: h.uid, name: nameZh, stress: stress, afflicted: hasAff });
+        if (stress >= 80 || hasAff) danger = true;
+        issueTagsZh.push(nameZh + ' (' + (hasAff ? '折磨/' : '') + '压力 ' + stress + ')');
+        issueTagsEn.push(nameEn + ' (Stress ' + stress + ')');
+      }
+      if (disCnt > 0 || injured) {
+        out.diseasedHeroes.push({ uid: h.uid, name: nameZh, diseases: disCnt, injured: injured });
+        issueTagsZh.push(nameZh + ' (' + (injured ? '负伤' : ('疾病×' + disCnt)) + ')');
+        issueTagsEn.push(nameEn + ' (' + (injured ? 'Injured' : ('Disease×' + disCnt)) + ')');
+      }
+    }
+
+    out.issues = issueTagsZh;
+    if (issueTagsZh.length > 0) {
+      out.level = danger ? 'danger' : 'warn';
+      if (out.lowHpHeroes.length > 0 || out.diseasedHeroes.length > 0) {
+        out.recommendedTab = 'secSanitarium';
+      } else if (out.highStressHeroes.length > 0) {
+        out.recommendedTab = 'secTavern';
+      }
+      var prefixZh = danger ? '🚨 高危出征预警：' : '⚠️ 出征整备提示：';
+      var prefixEn = danger ? '🚨 High-Risk Departure: ' : '⚠️ Pre-Departure Alert: ';
+      out.summaryZh = prefixZh + issueTagsZh.slice(0, 4).join(' · ') + (issueTagsZh.length > 4 ? ' 等' : '');
+      out.summaryEn = prefixEn + issueTagsEn.slice(0, 4).join(' · ');
+    }
+    return out;
+  }
+
+  function injectStylesOnce() {
+    if (typeof document === 'undefined' || document.getElementById('ddReadinessGuardStyle')) return;
+    var st = document.createElement('style');
+    st.id = 'ddReadinessGuardStyle';
+    st.textContent =
+      '#ddReadinessGuardBar{margin:0 0 10px;padding:8px 12px;border-radius:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;line-height:1.4;border:1.5px solid rgba(110,231,183,0.38);background:rgba(16,42,36,0.72);color:#d1fae5;}' +
+      '#ddReadinessGuardBar.is-warn{border-color:rgba(251,191,36,0.65);background:rgba(52,36,12,0.84);color:#fef3c7;}' +
+      '#ddReadinessGuardBar.is-danger{border-color:rgba(248,113,113,0.78);background:rgba(62,16,24,0.88);color:#fee2e2;}' +
+      '#ddReadinessGuardBar .dd-rg-msg{font-weight:700;flex:1 1 200px;min-width:0;word-break:break-word;}' +
+      '#ddReadinessGuardBar .dd-rg-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}' +
+      '#ddReadinessGuardBar .dd-rg-btn{min-height:44px;min-width:44px;padding:6px 12px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;border:1.5px solid rgba(255,209,102,0.6);background:linear-gradient(180deg,#3d2b5c,#271b3d);color:#ffe7a0;white-space:nowrap;}' +
+      '#ddReadinessGuardBar .dd-rg-btn:hover{filter:brightness(1.12);}' +
+      '#ddReadinessGuardBar .dd-rg-btn.is-sanitarium{border-color:rgba(125,211,252,0.65);color:#e0f2fe;}';
+    document.head.appendChild(st);
+  }
+
+  function renderReadinessGuardBar(G, opts) {
+    if (typeof document === 'undefined') return null;
+    var sec = document.getElementById('secExpedition');
+    if (!sec) return null;
+    injectStylesOnce();
+
+    var o = opts || {};
+    var isEn = Boolean(G && G.lang === 'en');
+    var evalRes = evaluatePartyReadiness(G, o.getMaxHpFn);
+
+    var bar = document.getElementById('ddReadinessGuardBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'ddReadinessGuardBar';
+      bar.setAttribute('role', 'status');
+      var powerBar = document.getElementById('ddSquadPowerBar');
+      if (powerBar && powerBar.parentNode === sec) {
+        if (powerBar.nextSibling) sec.insertBefore(bar, powerBar.nextSibling);
+        else sec.appendChild(bar);
+      } else if (sec.firstChild) {
+        sec.insertBefore(bar, sec.firstChild);
+      } else {
+        sec.appendChild(bar);
+      }
+    }
+
+    bar.className = evalRes.level === 'danger' ? 'is-danger' : (evalRes.level === 'warn' ? 'is-warn' : 'is-ok');
+    bar.dataset.readinessLevel = evalRes.level;
+
+    var actionsHtml = '';
+    if (evalRes.level !== 'ok') {
+      var btns = [];
+      if (evalRes.lowHpHeroes.length > 0 || evalRes.diseasedHeroes.length > 0) {
+        btns.push('<button type="button" class="dd-rg-btn is-sanitarium" id="btnQuickGoSanitarium">' + (isEn ? '🏥 Sanitarium' : '🏥 前往疗养院治伤') + '</button>');
+      }
+      if (evalRes.highStressHeroes.length > 0) {
+        btns.push('<button type="button" class="dd-rg-btn" id="btnQuickGoTavern">' + (isEn ? '🍺 Tavern Stress' : '🍺 前往酒馆减压') + '</button>');
+      }
+      if (btns.length) {
+        actionsHtml = '<div class="dd-rg-actions">' + btns.join('') + '</div>';
+      }
+    }
+
+    bar.innerHTML =
+      '<div class="dd-rg-msg">' + (isEn ? evalRes.summaryEn : evalRes.summaryZh) + '</div>' +
+      actionsHtml;
+
+    var btnSan = document.getElementById('btnQuickGoSanitarium');
+    if (btnSan) {
+      btnSan.onclick = function () {
+        if (typeof o.onSwitchTab === 'function') o.onSwitchTab('secSanitarium');
+        else {
+          var t = document.getElementById('tabSanitarium');
+          if (t) t.click();
+        }
+      };
+    }
+    var btnTav = document.getElementById('btnQuickGoTavern');
+    if (btnTav) {
+      btnTav.onclick = function () {
+        if (typeof o.onSwitchTab === 'function') o.onSwitchTab('secTavern');
+        else {
+          var t = document.getElementById('tabTavern');
+          if (t) t.click();
+        }
+      };
+    }
+
+    return evalRes;
+  }
+
+  global.DDExpeditionReadinessGuard = {
+    evaluatePartyReadiness: evaluatePartyReadiness,
+    renderReadinessGuardBar: renderReadinessGuardBar,
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+;
+
+/* === MODULE: dd_rpg/dd_vault_batch_salvage.js === */
+/* ============================================================================
+   M5_R51: Blacksmith Vault Batch-Salvage & Rarity Quick-Filter
+   - Safe deterministic batch-salvage of spare Common/Rare/Epic vault items
+     into Gold + Forge Ore with automatic protection for Legendary/Mythic,
+     Class Relics, Infused Sets, and Enhanced Crafted items.
+   - Renders #ddVaultSalvageBar right above #vaultGrid in #secBlacksmith.
+   - Zero MutationObserver, zero backdrop-filter, >=44px mobile touch targets.
+   ============================================================================ */
+(function (global) {
+  'use strict';
+
+  var TIER_ORDER = { common: 1, uncommon: 1, rare: 2, epic: 3, legendary: 4, mythic: 5 };
+  var SALVAGE_TABLE = {
+    common:   { gold: 25,  ore: 1 },
+    uncommon: { gold: 30,  ore: 1 },
+    rare:     { gold: 55,  ore: 2 },
+    epic:     { gold: 110, ore: 4 },
+  };
+
+  function isProtectedItem(it) {
+    if (!it) return true;
+    var r = String(it.rarity || 'common').toLowerCase();
+    if (r === 'legendary' || r === 'mythic') return true;
+    if (it.isClassRelic || it.heroRestrict) return true;
+    if (it.infusedSetId || it.corruptionId) return true;
+    if (it.isCrafted && Number(it.enhanceLv || 0) >= 1) return true;
+    return false;
+  }
+
+  function getItemSalvageValue(it) {
+    if (!it || isProtectedItem(it)) return { gold: 0, ore: 0, eligible: false };
+    var r = String(it.rarity || 'common').toLowerCase();
+    var row = SALVAGE_TABLE[r];
+    if (!row) return { gold: 0, ore: 0, eligible: false };
+    return { gold: row.gold, ore: row.ore, eligible: true };
+  }
+
+  function previewBatchSalvage(G, eqById, maxTier) {
+    var out = { count: 0, goldGain: 0, oreGain: 0, indices: [], protectedSkipped: 0 };
+    if (!G || !Array.isArray(G.vault) || !eqById) return out;
+    var maxOrd = TIER_ORDER[String(maxTier || 'rare').toLowerCase()] || 2;
+    if (maxOrd > 3) maxOrd = 3; // Never allow legendary/mythic batch salvage
+
+    for (var i = 0; i < G.vault.length; i++) {
+      var it = eqById[G.vault[i]];
+      if (!it) continue;
+      if (isProtectedItem(it)) {
+        out.protectedSkipped++;
+        continue;
+      }
+      var ord = TIER_ORDER[String(it.rarity || 'common').toLowerCase()] || 99;
+      if (ord <= maxOrd) {
+        var val = getItemSalvageValue(it);
+        if (val.eligible) {
+          out.count++;
+          out.goldGain += val.gold;
+          out.oreGain += val.ore;
+          out.indices.push(i);
+        }
+      }
+    }
+    return out;
+  }
+
+  function executeBatchSalvage(G, eqById, maxTier) {
+    var prev = previewBatchSalvage(G, eqById, maxTier);
+    if (!prev.count) return { count: 0, goldGain: 0, oreGain: 0 };
+    for (var k = prev.indices.length - 1; k >= 0; k--) {
+      G.vault.splice(prev.indices[k], 1);
+    }
+    G.gold = (G.gold || 0) + prev.goldGain;
+    G.forgeOre = (G.forgeOre || 0) + prev.oreGain;
+    return { count: prev.count, goldGain: prev.goldGain, oreGain: prev.oreGain };
+  }
+
+  function injectStylesOnce() {
+    if (typeof document === 'undefined' || document.getElementById('ddVaultSalvageStyle')) return;
+    var st = document.createElement('style');
+    st.id = 'ddVaultSalvageStyle';
+    st.textContent =
+      '#ddVaultSalvageBar{margin:8px 0 10px;padding:10px 12px;border-radius:12px;background:rgba(24,18,44,0.92);border:1.5px solid rgba(167,139,250,0.42);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;}' +
+      '#ddVaultSalvageBar .dd-vs-info{flex:1 1 220px;min-width:0;font-size:12px;color:#e9d5ff;line-height:1.4;}' +
+      '#ddVaultSalvageBar .dd-vs-sub{font-size:11px;color:#c4b5fd;margin-top:2px;}' +
+      '#ddVaultSalvageBar .dd-vs-ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}' +
+      '#ddVaultSalvageBar select{min-height:44px;padding:6px 10px;border-radius:10px;background:#1a1333;color:#fef3c7;border:1.5px solid rgba(251,191,36,0.5);font-size:12px;font-weight:700;}' +
+      '#ddVaultSalvageBar #btnBatchSalvageVault{min-height:44px;min-width:132px;padding:6px 14px;border-radius:10px;font-size:12.5px;font-weight:800;cursor:pointer;border:1.5px solid #fbbf24;background:linear-gradient(180deg,#6d4a1b,#472d0e);color:#fef08a;white-space:nowrap;}' +
+      '#ddVaultSalvageBar #btnBatchSalvageVault:disabled{opacity:0.45;cursor:not-allowed;}';
+    document.head.appendChild(st);
+  }
+
+  function renderVaultSalvageBar(G, opts) {
+    if (typeof document === 'undefined') return null;
+    var grid = document.getElementById('vaultGrid');
+    if (!grid || !grid.parentNode) return null;
+    injectStylesOnce();
+
+    var o = opts || {};
+    var eqById = o.eqById || global.DD_EQUIP_BY_ID || {};
+    var isEn = Boolean(G && G.lang === 'en');
+    var tier = global._ddSalvageMaxTier || 'rare';
+
+    var bar = document.getElementById('ddVaultSalvageBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'ddVaultSalvageBar';
+      grid.parentNode.insertBefore(bar, grid);
+    }
+
+    var prev = previewBatchSalvage(G, eqById, tier);
+    bar.dataset.salvageCount = String(prev.count);
+    bar.innerHTML =
+      '<div class="dd-vs-info">' +
+        '<div><b>♻️ ' + (isEn ? 'Batch Salvage Spare Gear' : '仓库一键批量分解') + '</b> · ' +
+          (prev.count > 0
+            ? (isEn
+                ? ('<b>' + prev.count + '</b> items → <b style="color:#fde047">+' + prev.goldGain + 'G</b> & <b style="color:#7dd3fc">+' + prev.oreGain + ' Ore</b>')
+                : ('可分解 <b style="color:#fde047">' + prev.count + ' 件</b> → <b style="color:#fde047">+' + prev.goldGain + 'G</b> · <b style="color:#7dd3fc">+' + prev.oreGain + ' 精铁</b>'))
+            : (isEn ? 'No eligible spare items in this tier' : '当前档位暂无可分解闲置装备')) +
+        '</div>' +
+        '<div class="dd-vs-sub">🔒 ' + (isEn ? 'Auto-protected: Legendary/Mythic, Class Relics, Infused & Enhanced gear' : '自动锁定保护：传说/神话、专属遗物、注灵与已强化装备（绝不误拆）') + '</div>' +
+      '</div>' +
+      '<div class="dd-vs-ctrl">' +
+        '<select id="ddSalvageTierSel" aria-label="Salvage Tier">' +
+          '<option value="common"' + (tier === 'common' ? ' selected' : '') + '>' + (isEn ? 'Common only' : '仅分解普通装') + '</option>' +
+          '<option value="rare"' + (tier === 'rare' ? ' selected' : '') + '>' + (isEn ? 'Rare & below' : '稀有及以下') + '</option>' +
+          '<option value="epic"' + (tier === 'epic' ? ' selected' : '') + '>' + (isEn ? 'Epic & below' : '史诗及以下') + '</option>' +
+        '</select>' +
+        '<button type="button" id="btnBatchSalvageVault"' + (prev.count > 0 ? '' : ' disabled') + '>' +
+          (isEn ? ('♻️ Salvage (' + prev.count + ')') : ('♻️ 一键分解 (' + prev.count + ')')) +
+        '</button>' +
+      '</div>';
+
+    var sel = document.getElementById('ddSalvageTierSel');
+    if (sel) {
+      sel.onchange = function () {
+        global._ddSalvageMaxTier = sel.value;
+        renderVaultSalvageBar(G, o);
+      };
+    }
+    var btn = document.getElementById('btnBatchSalvageVault');
+    if (btn) {
+      btn.onclick = function () {
+        var res = executeBatchSalvage(G, eqById, global._ddSalvageMaxTier || 'rare');
+        if (typeof o.onSalvaged === 'function') o.onSalvaged(res);
+      };
+    }
+    return prev;
+  }
+
+  global.DDVaultBatchSalvage = {
+    isProtectedItem: isProtectedItem,
+    getItemSalvageValue: getItemSalvageValue,
+    previewBatchSalvage: previewBatchSalvage,
+    executeBatchSalvage: executeBatchSalvage,
+    renderVaultSalvageBar: renderVaultSalvageBar,
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+;
+
+/* === MODULE: dd_rpg/dd_squad_recovery_bar.js === */
+/* ============================================================================
+   M5_R52: One-Tap Squad Recovery & Cost Preview (Sanitarium + Tavern)
+   - Renders #ddSanitariumQuickHealBar above #sanitariumGrid and
+     #ddTavernQuickAleBar above #tavernGrid.
+   - Uses exact in-game facility discount formulas (cHeal / cDrink) and weekly
+     limits; prioritizes lowest HP / injured / diseased or highest stress
+     active party members when Gold only covers a subset.
+   - Zero MutationObserver, zero backdrop-filter, >=44px mobile touch targets.
+   ============================================================================ */
+(function (global) {
+  'use strict';
+
+  function getFacilityDiscount(G) {
+    var sanLv = (G && G.facilities && G.facilities.sanitarium) || 1;
+    return Math.max(0.4, 1 - (sanLv - 1) * 0.12);
+  }
+
+  function getActiveSquad(G) {
+    if (!G || !Array.isArray(G.roster)) return [];
+    var uids = Array.isArray(G.partyUids) && G.partyUids.length ? G.partyUids : G.roster.slice(0, 4).map(function (h) { return h.uid; });
+    var out = [];
+    for (var i = 0; i < uids.length; i++) {
+      var h = G.roster.find(function (x) { return x && x.uid === uids[i]; });
+      if (h) out.push(h);
+    }
+    return out;
+  }
+
+  function previewSquadHeal(G, getMaxHpFn) {
+    var disc = getFacilityDiscount(G);
+    var unitCost = Math.round(100 * disc);
+    var squad = getActiveSquad(G);
+    var candidates = [];
+    for (var i = 0; i < squad.length; i++) {
+      var h = squad[i];
+      var maxHp = typeof getMaxHpFn === 'function' ? Number(getMaxHpFn(h) || h.maxHp || 100) : Number(h.maxHp || 100);
+      var hp = Number(h.hp != null ? h.hp : maxHp);
+      var hasDisease = Array.isArray(h.diseases) && h.diseases.length > 0;
+      if (hp < maxHp || h.injured || hasDisease) {
+        var ratio = maxHp > 0 ? hp / maxHp : 1;
+        candidates.push({ hero: h, maxHp: maxHp, ratio: ratio, injured: !!h.injured, hasDisease: hasDisease });
+      }
+    }
+    candidates.sort(function (a, b) {
+      if (a.ratio !== b.ratio) return a.ratio - b.ratio;
+      if (a.hasDisease !== b.hasDisease) return a.hasDisease ? -1 : 1;
+      return a.injured === b.injured ? 0 : (a.injured ? -1 : 1);
+    });
+    var gold = Number((G && G.gold) || 0);
+    var affordable = unitCost > 0 ? Math.min(candidates.length, Math.floor(gold / unitCost)) : candidates.length;
+    return {
+      unitCost: unitCost,
+      needCount: candidates.length,
+      affordableCount: affordable,
+      totalCost: candidates.length * unitCost,
+      affordableCost: affordable * unitCost,
+      candidates: candidates,
+    };
+  }
+
+  function executeSquadHeal(G, getMaxHpFn) {
+    var prev = previewSquadHeal(G, getMaxHpFn);
+    if (!prev.affordableCount) return { count: 0, spent: 0, remainingNeed: prev.needCount };
+    var healed = 0;
+    var spent = 0;
+    for (var i = 0; i < prev.affordableCount; i++) {
+      var c = prev.candidates[i];
+      if ((G.gold || 0) < prev.unitCost) break;
+      G.gold -= prev.unitCost;
+      c.hero.injured = false;
+      c.hero.diseases = [];
+      c.hero.hp = c.maxHp;
+      healed++;
+      spent += prev.unitCost;
+    }
+    return { count: healed, spent: spent, remainingNeed: Math.max(0, prev.needCount - healed) };
+  }
+
+  function previewSquadAle(G) {
+    var disc = getFacilityDiscount(G);
+    var unitCost = Math.round(120 * disc);
+    var squad = getActiveSquad(G);
+    var week = (G && G.week) || 1;
+    var candidates = [];
+    for (var i = 0; i < squad.length; i++) {
+      var h = squad[i];
+      var st = Number(h.stress || 0);
+      if (st > 0 && h._drankWeek !== week) {
+        candidates.push({ hero: h, stress: st });
+      }
+    }
+    candidates.sort(function (a, b) { return b.stress - a.stress; });
+    var gold = Number((G && G.gold) || 0);
+    var affordable = unitCost > 0 ? Math.min(candidates.length, Math.floor(gold / unitCost)) : candidates.length;
+    return {
+      unitCost: unitCost,
+      needCount: candidates.length,
+      affordableCount: affordable,
+      totalCost: candidates.length * unitCost,
+      affordableCost: affordable * unitCost,
+      candidates: candidates,
+    };
+  }
+
+  function executeSquadAle(G) {
+    var prev = previewSquadAle(G);
+    if (!prev.affordableCount) return { count: 0, spent: 0, remainingNeed: prev.needCount };
+    var week = (G && G.week) || 1;
+    var treated = 0;
+    var spent = 0;
+    for (var i = 0; i < prev.affordableCount; i++) {
+      var h = prev.candidates[i].hero;
+      if ((G.gold || 0) < prev.unitCost) break;
+      G.gold -= prev.unitCost;
+      h.stress = Math.max(0, (h.stress || 0) - 25);
+      if (h.stress <= 0 && h.resolveState && h.resolveState.type === 'affliction') {
+        h.resolveState = null;
+      }
+      h._drankWeek = week;
+      treated++;
+      spent += prev.unitCost;
+    }
+    return { count: treated, spent: spent, remainingNeed: Math.max(0, prev.needCount - treated) };
+  }
+
+  function injectStylesOnce() {
+    if (typeof document === 'undefined' || document.getElementById('ddSquadRecoveryStyle')) return;
+    var st = document.createElement('style');
+    st.id = 'ddSquadRecoveryStyle';
+    st.textContent =
+      '.dd-sq-rec-bar{margin:8px 0 10px;padding:10px 12px;border-radius:12px;background:rgba(16,28,44,0.92);border:1.5px solid rgba(52,211,153,0.45);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;}' +
+      '.dd-sq-rec-bar.is-tavern{background:rgba(36,20,44,0.92);border-color:rgba(251,191,36,0.48);}' +
+      '.dd-sq-rec-info{flex:1 1 210px;min-width:0;font-size:12px;color:#e2f8f0;line-height:1.4;}' +
+      '.dd-sq-rec-sub{font-size:11px;color:#a7f3d0;margin-top:2px;}' +
+      '.dd-sq-rec-bar.is-tavern .dd-sq-rec-info{color:#fef3c7;}' +
+      '.dd-sq-rec-bar.is-tavern .dd-sq-rec-sub{color:#fde68a;}' +
+      '.dd-sq-rec-btn{min-height:44px;min-width:152px;padding:6px 14px;border-radius:10px;font-size:12.5px;font-weight:800;cursor:pointer;border:1.5px solid #34d399;background:linear-gradient(180deg,#115e59,#0f3f3c);color:#d1fae5;white-space:nowrap;}' +
+      '.dd-sq-rec-bar.is-tavern .dd-sq-rec-btn{border-color:#fbbf24;background:linear-gradient(180deg,#78350f,#451a03);color:#fef08a;}' +
+      '.dd-sq-rec-btn:disabled{opacity:0.45;cursor:not-allowed;}';
+    document.head.appendChild(st);
+  }
+
+  function renderSanitariumRecoveryBar(G, opts) {
+    if (typeof document === 'undefined') return null;
+    var grid = document.getElementById('sanitariumGrid');
+    if (!grid || !grid.parentNode) return null;
+    injectStylesOnce();
+
+    var o = opts || {};
+    var isEn = Boolean(G && G.lang === 'en');
+    var bar = document.getElementById('ddSanitariumQuickHealBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'ddSanitariumQuickHealBar';
+      bar.className = 'dd-sq-rec-bar';
+      grid.parentNode.insertBefore(bar, grid);
+    }
+
+    var prev = previewSquadHeal(G, o.getHeroMaxHp);
+    bar.dataset.needCount = String(prev.needCount);
+    bar.dataset.affordableCount = String(prev.affordableCount);
+    var summary = prev.needCount === 0
+      ? (isEn ? 'All active squad heroes are at full HP & disease-free' : '出征小队全员满血无伤病，可直接出征')
+      : (prev.affordableCount > 0
+          ? (isEn
+              ? ('<b>' + prev.affordableCount + '/' + prev.needCount + '</b> squad heroes ready to heal · <b style="color:#fde047">' + prev.affordableCost + '🪙</b>')
+              : ('出征小队 <b style="color:#6ee7b7">' + prev.affordableCount + '/' + prev.needCount + ' 人</b> 可一键满血清病 · 需 <b style="color:#fde047">' + prev.affordableCost + '🪙</b>'))
+          : (isEn
+              ? ('Need <b>' + prev.unitCost + '🪙</b> per hero (insufficient Gold)')
+              : ('小队 ' + prev.needCount + ' 人待治疗，单人需 <b style="color:#fde047">' + prev.unitCost + '🪙</b>（当前金币不足）')));
+
+    bar.innerHTML =
+      '<div class="dd-sq-rec-info">' +
+        '<div><b>💉 ' + (isEn ? 'One-Tap Squad Recovery' : '全队一键伤病全愈') + '</b> · ' + summary + '</div>' +
+        '<div class="dd-sq-rec-sub">' + (isEn ? 'Prioritizes lowest HP & diseased squad members; uses exact facility discount.' : '优先治疗血量最低与带病英雄，严格按疗养院折扣结算，绝不超扣。') + '</div>' +
+      '</div>' +
+      '<button type="button" id="btnSquadQuickHeal" class="dd-sq-rec-btn"' + (prev.affordableCount > 0 ? '' : ' disabled') + '>' +
+        (isEn ? ('💉 Heal Squad (' + prev.affordableCount + ')') : ('💉 全队全愈 (' + prev.affordableCount + '人)')) +
+      '</button>';
+
+    var btn = document.getElementById('btnSquadQuickHeal');
+    if (btn) {
+      btn.onclick = function () {
+        var res = executeSquadHeal(G, o.getHeroMaxHp);
+        if (typeof o.onRecovered === 'function') o.onRecovered(res);
+      };
+    }
+    return prev;
+  }
+
+  function renderTavernRecoveryBar(G, opts) {
+    if (typeof document === 'undefined') return null;
+    var grid = document.getElementById('tavernGrid');
+    if (!grid || !grid.parentNode) return null;
+    injectStylesOnce();
+
+    var o = opts || {};
+    var isEn = Boolean(G && G.lang === 'en');
+    var bar = document.getElementById('ddTavernQuickAleBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'ddTavernQuickAleBar';
+      bar.className = 'dd-sq-rec-bar is-tavern';
+      grid.parentNode.insertBefore(bar, grid);
+    }
+
+    var prev = previewSquadAle(G);
+    bar.dataset.needCount = String(prev.needCount);
+    bar.dataset.affordableCount = String(prev.affordableCount);
+    var summary = prev.needCount === 0
+      ? (isEn ? 'No stressed squad heroes eligible for Quick Ale this week' : '出征小队暂无压力或本周已全员饮酒减压')
+      : (prev.affordableCount > 0
+          ? (isEn
+              ? ('<b>' + prev.affordableCount + '/' + prev.needCount + '</b> squad heroes -25 Stress · <b style="color:#fde047">' + prev.affordableCost + '🪙</b>')
+              : ('出征小队 <b style="color:#fde047">' + prev.affordableCount + '/' + prev.needCount + ' 人</b> 可应急减压 -25 · 需 <b style="color:#fde047">' + prev.affordableCost + '🪙</b>'))
+          : (isEn
+              ? ('Need <b>' + prev.unitCost + '🪙</b> per hero (insufficient Gold)')
+              : ('小队 ' + prev.needCount + ' 人待减压，单人需 <b style="color:#fde047">' + prev.unitCost + '🪙</b>（当前金币不足）')));
+
+    bar.innerHTML =
+      '<div class="dd-sq-rec-info">' +
+        '<div><b>🍺 ' + (isEn ? 'One-Tap Squad Stress Relief' : '全队一键应急减压') + '</b> · ' + summary + '</div>' +
+        '<div class="dd-sq-rec-sub">' + (isEn ? 'Prioritizes highest-stress squad members; respects 1×/week limit.' : '优先安抚高压英雄，严格遵守每周 1 次应急畅饮上限与设施折扣。') + '</div>' +
+      '</div>' +
+      '<button type="button" id="btnSquadQuickAle" class="dd-sq-rec-btn"' + (prev.affordableCount > 0 ? '' : ' disabled') + '>' +
+        (isEn ? ('🍺 Destress (' + prev.affordableCount + ')') : ('🍺 全队减压 (' + prev.affordableCount + '人)')) +
+      '</button>';
+
+    var btn = document.getElementById('btnSquadQuickAle');
+    if (btn) {
+      btn.onclick = function () {
+        var res = executeSquadAle(G);
+        if (typeof o.onRecovered === 'function') o.onRecovered(res);
+      };
+    }
+    return prev;
+  }
+
+  global.DDSquadRecoveryBar = {
+    getFacilityDiscount: getFacilityDiscount,
+    previewSquadHeal: previewSquadHeal,
+    executeSquadHeal: executeSquadHeal,
+    previewSquadAle: previewSquadAle,
+    executeSquadAle: executeSquadAle,
+    renderSanitariumRecoveryBar: renderSanitariumRecoveryBar,
+    renderTavernRecoveryBar: renderTavernRecoveryBar,
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+;
+
+/* === MODULE: dd_rpg/dd_expedition_intel_bar.js === */
+/* ============================================================================
+   M5_R53: Expedition Difficulty Intel & Supply Fee Preview Bar
+   - Renders #ddExpeditionIntelBar right above #regionMapGrid in #secExpedition.
+   - Reads real DD_DIFFICULTIES scaling (hpMul/dmgMul/stressMul/lootMul),
+     exact supply fee & barebones fallback rules, and active squad avg resolve
+     level vs recommended tier.
+   - Live-updates when #mapDiffSelect or #mapLengthSelect changes.
+   - Zero MutationObserver, zero backdrop-filter, responsive 390px mobile safe.
+   ============================================================================ */
+(function (global) {
+  'use strict';
+
+  var REC_LV = { apprentice: 0, veteran: 2, champion: 4, darkest: 5 };
+
+  function computeExpeditionPreview(G, diffId, totalFloors, diffsMap) {
+    var dKey = String(diffId || 'apprentice');
+    var floors = Math.max(1, Math.min(3, Number(totalFloors || 3)));
+    var diffs = diffsMap || (global.DD_DIFFICULTIES || {});
+    var spec = diffs[dKey] || diffs.apprentice || {
+      id: dKey, zh: dKey, hpMul: 1, dmgMul: 1, stressMul: 1, lootMul: 1
+    };
+
+    var week = Number((G && G.week) || 1);
+    var gold = Number((G && G.gold) || 0);
+    var torches = Number((G && G.torches) || 0);
+    var rawFee = (week <= 2 || floors <= 1) ? 0 : (floors === 3 ? 420 : 260);
+    var barebones = rawFee > 0 && gold < rawFee;
+    var paidFee = barebones ? 0 : rawFee;
+    var torchSpend = torches >= 2 ? 2 : 0;
+
+    var roster = (G && Array.isArray(G.roster)) ? G.roster : [];
+    var uids = (G && Array.isArray(G.partyUids) && G.partyUids.length)
+      ? G.partyUids
+      : roster.slice(0, 4).map(function (h) { return h.uid; });
+    var squad = [];
+    for (var i = 0; i < uids.length; i++) {
+      var h = roster.find(function (x) { return x && x.uid === uids[i]; });
+      if (h) squad.push(h);
+    }
+    var avgLv = squad.length
+      ? squad.reduce(function (s, h) { return s + Number(h.level || 0); }, 0) / squad.length
+      : 0;
+    var recLv = REC_LV[dKey] != null ? REC_LV[dKey] : 0;
+    var gap = avgLv - recLv;
+    var tier = gap >= 0 ? 'ready' : (gap >= -1.5 ? 'caution' : 'danger');
+
+    return {
+      diffId: dKey,
+      diffZh: spec.zh || dKey,
+      floors: floors,
+      hpMul: Number(spec.hpMul || 1),
+      dmgMul: Number(spec.dmgMul || 1),
+      stressMul: Number(spec.stressMul || 1),
+      lootMul: Number(spec.lootMul || 1),
+      rawFee: rawFee,
+      paidFee: paidFee,
+      barebones: barebones,
+      torchSpend: torchSpend,
+      weekFree: week <= 2 && floors > 1,
+      avgLv: Math.round(avgLv * 10) / 10,
+      recLv: recLv,
+      matchupTier: tier,
+    };
+  }
+
+  function injectStylesOnce() {
+    if (typeof document === 'undefined' || document.getElementById('ddExpeditionIntelStyle')) return;
+    var st = document.createElement('style');
+    st.id = 'ddExpeditionIntelStyle';
+    st.textContent =
+      '#ddExpeditionIntelBar{margin:8px 0 10px;padding:10px 12px;border-radius:12px;background:rgba(20,24,46,0.92);border:1.5px solid rgba(96,165,250,0.45);display:flex;flex-direction:column;gap:6px;font-size:12px;color:#e2e8f0;line-height:1.4;}' +
+      '#ddExpeditionIntelBar .dd-ei-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;}' +
+      '#ddExpeditionIntelBar .dd-ei-badge{padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap;}' +
+      '#ddExpeditionIntelBar .dd-ei-badge.ready{background:rgba(16,185,129,0.22);border:1px solid #34d399;color:#a7f3d0;}' +
+      '#ddExpeditionIntelBar .dd-ei-badge.caution{background:rgba(245,158,11,0.22);border:1px solid #fbbf24;color:#fde68a;}' +
+      '#ddExpeditionIntelBar .dd-ei-badge.danger{background:rgba(239,68,68,0.24);border:1px solid #f87171;color:#fecaca;}' +
+      '#ddExpeditionIntelBar .dd-ei-chips{display:flex;flex-wrap:wrap;gap:6px;}' +
+      '#ddExpeditionIntelBar .dd-ei-chip{padding:3px 8px;border-radius:8px;background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.3);font-size:11.5px;color:#cbd5e1;}';
+    document.head.appendChild(st);
+  }
+
+  function renderExpeditionIntelBar(G, opts) {
+    if (typeof document === 'undefined') return null;
+    var grid = document.getElementById('regionMapGrid');
+    if (!grid || !grid.parentNode) return null;
+    injectStylesOnce();
+
+    var o = opts || {};
+    var diffSel = document.getElementById('mapDiffSelect');
+    var lenSel = document.getElementById('mapLengthSelect');
+    var diffId = (diffSel && diffSel.value) || 'apprentice';
+    var floors = Number((lenSel && lenSel.value) || 3);
+    var isEn = Boolean(G && G.lang === 'en');
+
+    var info = computeExpeditionPreview(G, diffId, floors, o.difficulties || global.DD_DIFFICULTIES);
+
+    var bar = document.getElementById('ddExpeditionIntelBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'ddExpeditionIntelBar';
+      grid.parentNode.insertBefore(bar, grid);
+    }
+
+    var badgeText = info.matchupTier === 'ready'
+      ? (isEn ? '✅ Squad Ready' : '✅ 战力稳健')
+      : (info.matchupTier === 'caution'
+          ? (isEn ? '⚠️ Challenging · Upgrade Advised' : '⚠️ 略有压力 · 建议先强化')
+          : (isEn ? '🔥 High Risk · Under-leveled' : '🔥 越级高压攻坚'));
+
+    var feeText = info.barebones
+      ? (isEn ? '0🪙 (Free Light Kit Fallback)' : '0🪙（金币不足自动转轻装免押金补给）')
+      : (info.paidFee === 0
+          ? (info.weekFree
+              ? (isEn ? '0🪙 (Week 1-2 Free Supplies)' : '0🪙（前2周目新手免补给费）')
+              : (isEn ? '0🪙 (1-Floor Free Entry)' : '0🪙（1层速刷免补给费）'))
+          : (info.paidFee + '🪙'));
+
+    bar.dataset.diffId = info.diffId;
+    bar.dataset.floors = String(info.floors);
+    bar.dataset.matchup = info.matchupTier;
+    bar.innerHTML =
+      '<div class="dd-ei-top">' +
+        '<div><b>🧭 ' + (isEn ? 'Expedition Intel' : '远征情报与补给预估') + '</b> · ' +
+          '<b style="color:#93c5fd">' + info.diffZh + '</b> · ' + info.floors + (isEn ? 'F' : ' 层') +
+        '</div>' +
+        '<span class="dd-ei-badge ' + info.matchupTier + '">' + badgeText + ' (Lv.' + info.avgLv + '/' + info.recLv + ')</span>' +
+      '</div>' +
+      '<div class="dd-ei-chips">' +
+        '<span class="dd-ei-chip">' + (isEn ? 'Enemy HP ' : '敌血 ') + '<b>×' + info.hpMul.toFixed(2) + '</b></span>' +
+        '<span class="dd-ei-chip">' + (isEn ? 'Enemy DMG ' : '敌伤 ') + '<b>×' + info.dmgMul.toFixed(2) + '</b></span>' +
+        '<span class="dd-ei-chip">' + (isEn ? 'Stress ' : '压力 ') + '<b>×' + info.stressMul.toFixed(2) + '</b></span>' +
+        '<span class="dd-ei-chip" style="color:#fde047">' + (isEn ? 'Loot ' : '战利品 ') + '<b>×' + info.lootMul.toFixed(2) + '</b></span>' +
+        '<span class="dd-ei-chip">' + (isEn ? 'Supply Fee: ' : '补给费：') + '<b>' + feeText + '</b></span>' +
+        '<span class="dd-ei-chip">' + (isEn ? 'Torch: ' : '火把：') + '<b>-' + info.torchSpend + '🔥</b></span>' +
+      '</div>';
+
+    var bindRefresh = function (el) {
+      if (el && !el.dataset.ddIntelBound) {
+        el.dataset.ddIntelBound = '1';
+        el.addEventListener('change', function () {
+          renderExpeditionIntelBar(G, o);
+        });
+      }
+    };
+    bindRefresh(diffSel);
+    bindRefresh(lenSel);
+    return info;
+  }
+
+  global.DDExpeditionIntelBar = {
+    computeExpeditionPreview: computeExpeditionPreview,
+    renderExpeditionIntelBar: renderExpeditionIntelBar,
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+;

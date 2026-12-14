@@ -1,4 +1,4 @@
-/* M5_R40 Auto-generated bundle: dd_combat_systems.bundle.js (25 modules) */
+/* M5_R49 Auto-generated bundle: dd_combat_systems.bundle.js (26 modules) */
 
 /* === MODULE: dd_rpg/dd_monster_region_dewater.js === */
 /* ============================================================================
@@ -10233,9 +10233,9 @@
               const al = allies[a];
               if (scope === 'self' && al.uid !== hero.uid) continue;
               let sc = 0;
-              if (al.deathsDoor) sc += 120;
-              else if (al.hp / al.maxHp < 0.45) sc += 82;
-              else if (al.hp / al.maxHp < 0.65) sc += 44;
+              if (al.deathsDoor) sc += 124;
+              else if (al.hp / al.maxHp < 0.46) sc += 86;
+              else if (al.hp / al.maxHp < 0.65) sc += 46;
               if (hasCure && al.dots && al.dots.length) sc += 25 + al.dots.length * 10;
               if (hero.id === 'minimax_conch' && sk.id === 'mmx_2') { if (hero.conchBeat === 'harmony' && al.dots && al.dots.length) sc += 20 + al.dots.length * 8; if (al.hp / al.maxHp < 0.55) sc += 22; else if (al.hp / al.maxHp < 0.72) sc += 12; if (hero.lastConchSkillId && hero.lastConchSkillId !== sk.id) sc += 8; }
               if (sc > bestScore) { bestScore = sc; bestDecision = { action: 'skill', skill: sk, targetUid: al.uid }; }
@@ -10259,9 +10259,9 @@
           if (sc > bestScore) { bestScore = sc; bestDecision = { action: 'skill', skill: sk }; }
         }
         if (hasGuard) {
-          const fragile = allies.find((a) => a.uid !== hero.uid && !a.guardedByUid && (a.deathsDoor || a.hp / a.maxHp < 0.48));
+          const fragile = allies.find((a) => a.uid !== hero.uid && !a.guardedByUid && (a.deathsDoor || a.hp / a.maxHp < 0.50));
           if (fragile) {
-            const sc = fragile.deathsDoor ? 95 : 58;
+            const sc = fragile.deathsDoor ? 98 : 62;
             if (sc > bestScore) { bestScore = sc; bestDecision = { action: 'skill', skill: sk, targetUid: fragile.uid }; }
           }
         }
@@ -10352,11 +10352,21 @@
           const foe = validLiving[f];
           if (foe.stealth > 0 && validLiving.some((x) => x.stealth <= 0)) continue;
           let sc = avgDmg * 1.8 + 12;
-          // Prioritize finishing off low-HP enemies
-          if (foe.hp <= avgDmg * 1.15) sc += 38;
+          // Prioritize finishing off low-HP enemies & focus-fire wounded targets
+          if (foe.hp <= avgDmg * 1.25) sc += 46;
+          else if (foe.maxHp > 0 && (foe.hp / foe.maxHp) <= 0.45) sc += 22;
           // Prioritize backline stress casters / bosses
           if (foe.rank >= 3) sc += 10;
-          if (foe.tier === 'boss') sc += 8;
+          if (foe.tier === 'boss') sc += 10;
+          // M5_R49: Direct-Crit / Execute / Armor-Pierce / Curse-DoT / Boss Counterplay parity
+          if ((sk.critMod || 0) >= 8) sc += (foe.maxHp > 0 && foe.hp / foe.maxHp <= 0.6 ? 26 : 16);
+          if (effs.some((e) => e.type === 'armorPierce' || e.type === 'shredProt') && (foe.prot || 0) >= 18) sc += 26;
+          if (effs.some((e) => e.type === 'curse' || e.type === 'bleed' || e.type === 'blight' || e.type === 'burn')) {
+            const _hasDot = (foe.dots || []).length > 0;
+            sc += _hasDot ? 10 : 16;
+          }
+          if (effs.some((e) => e.type === 'bonusVsBleed' || e.type === 'bonusVsBlight' || e.type === 'bonusVsCursed' || e.type === 'bloodRupture' || e.type === 'detonateDots') && (foe.dots || []).length > 0) sc += 28;
+          if (foe.tier === 'boss' && (foe.telegraphing || foe.guarded || (foe.shield || 0) > 0) && effs.some((e) => e.type === 'stun' || e.type === 'pull' || e.type === 'push' || e.type === 'stripGuard' || e.type === 'armorPierce' || e.type === 'vulnerable')) sc += 30;
           // Tactical 7-status & doctrine synergy scoring
           if (foe.vulnerable > 0) sc += (hero.evoDoctrineId === 'vuln_executioner' ? 38 : 18);
           if (hero.evoDoctrineId === 'blind_mirage' && (foe.blind > 0 || foe.slow > 0)) sc += 24;
@@ -12632,9 +12642,19 @@
     if (!('serviceWorker' in navigator)) {
       return Promise.resolve({ ok: false, reason: 'sw_unsupported' });
     }
-    return navigator.serviceWorker.register('./sw.js', { scope: './' })
-      .then(function (reg) { return { ok: true, scope: reg.scope }; })
-      .catch(function (err) { return { ok: false, reason: String(err && err.message || err) }; });
+    var doRegister = function () {
+      return navigator.serviceWorker.register('./sw.js', { scope: './' })
+        .then(function (reg) { return { ok: true, scope: reg.scope }; })
+        .catch(function (err) { return { ok: false, reason: String(err && err.message || err) }; });
+    };
+    if (typeof window !== 'undefined' && typeof document !== 'undefined' && document.readyState !== 'complete') {
+      return new Promise(function (resolve) {
+        window.addEventListener('load', function () {
+          setTimeout(function () { doRegister().then(resolve); }, 0);
+        }, { once: true });
+      });
+    }
+    return doRegister();
   }
 
   // Settings Modal UI Injection: LZ Short Code Copy/Import + 3-Slot IndexedDB Snapshot Rollback

@@ -1056,9 +1056,19 @@
     if (!('serviceWorker' in navigator)) {
       return Promise.resolve({ ok: false, reason: 'sw_unsupported' });
     }
-    return navigator.serviceWorker.register('./sw.js', { scope: './' })
-      .then(function (reg) { return { ok: true, scope: reg.scope }; })
-      .catch(function (err) { return { ok: false, reason: String(err && err.message || err) }; });
+    var doRegister = function () {
+      return navigator.serviceWorker.register('./sw.js', { scope: './' })
+        .then(function (reg) { return { ok: true, scope: reg.scope }; })
+        .catch(function (err) { return { ok: false, reason: String(err && err.message || err) }; });
+    };
+    if (typeof window !== 'undefined' && typeof document !== 'undefined' && document.readyState !== 'complete') {
+      return new Promise(function (resolve) {
+        window.addEventListener('load', function () {
+          setTimeout(function () { doRegister().then(resolve); }, 0);
+        }, { once: true });
+      });
+    }
+    return doRegister();
   }
 
   // Settings Modal UI Injection: LZ Short Code Copy/Import + 3-Slot IndexedDB Snapshot Rollback

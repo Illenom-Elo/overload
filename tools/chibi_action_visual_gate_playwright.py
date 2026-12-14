@@ -747,6 +747,55 @@ def main():
         m_page.screenshot(path=str(shot_msanc))
         report["screenshots"].append(str(shot_msanc))
         report["checks"]["mobile_dock_390"] = m_dock_metrics
+        r37_res = m_page.evaluate('''() => {
+          const btns = Array.from(document.querySelectorAll('button, [role="button"], .nav-tab, .m-hud-tab')).filter(el => {
+            const r = el.getBoundingClientRect();
+            const cs = getComputedStyle(el);
+            return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && parseFloat(cs.opacity) > 0;
+          });
+          return {
+            onboarding: document.body.classList.contains('dd-m5r37-onboarding'),
+            visBtns: btns.length,
+            hasQuickBtn: !!document.getElementById('btnQuickFirstBattle'),
+            longPressMs: window.DDOnboardingAndLongPress ? window.DDOnboardingAndLongPress.LONG_PRESS_MS : 0
+          };
+        }''')
+        report["checks"]["m5_r37_onboarding_and_longpress"] = r37_res
+        if (not r37_res["onboarding"]) or r37_res["visBtns"] > 12 or (not r37_res["hasQuickBtn"]) or r37_res["longPressMs"] != 350:
+            report["failures"].append(f"m5_r37_onboarding_and_longpress_failed: {r37_res}")
+        m_page.evaluate("() => { const b = document.getElementById('btnExpandHamlet'); if (b) b.click(); }")
+        m_page.wait_for_timeout(150)
+        r36_res = m_page.evaluate('''() => {
+          const btns = [...document.querySelectorAll('button, .q-btn, [role="button"], a.header-back-pill')];
+          let total = 0, small = 0, topbarSmall = 0;
+          for (const b of btns) {
+            const st = getComputedStyle(b);
+            if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) === 0) continue;
+            const r = b.getBoundingClientRect();
+            if (r.width <= 0 || r.height <= 0) continue;
+            total++;
+            const aft = getComputedStyle(b, '::after');
+            let ew = r.width, eh = r.height;
+            if (aft && aft.content && aft.content !== 'none' && aft.position === 'absolute') {
+              ew = Math.max(ew, parseFloat(aft.width) || 0);
+              eh = Math.max(eh, parseFloat(aft.height) || 0);
+            }
+            if (Math.min(ew, eh) < 44) {
+              small++;
+              if (['linkBackOverload','btnSettingsHamlet','btnGlossaryHamlet','btnLangHamlet'].includes(b.id)) topbarSmall++;
+            }
+          }
+          const bs = getComputedStyle(document.body);
+          return {
+            total, small, smallPct: total ? Math.round(small * 1000 / total) / 10 : 0,
+            topbarSmall,
+            overscrollNone: bs.overscrollBehavior === 'none',
+            userSelectNone: bs.userSelect === 'none'
+          };
+        }''')
+        report["checks"]["m5_r36_touch_guard"] = r36_res
+        if r36_res["smallPct"] >= 5.0 or r36_res["topbarSmall"] > 0 or not r36_res["overscrollNone"]:
+            report["failures"].append(f"m5_r36_touch_guard_failed: {r36_res}")
         m_combat = enter_real_combat(m_page)
         m_page.wait_for_timeout(450)
         mobile_metrics = m_page.evaluate(r"""() => {

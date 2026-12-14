@@ -231,8 +231,8 @@
       '.vfx-img-burst.big,.vfx-img-burst.crit-overlay{z-index:50!important;transform-origin:50% 42%!important;}' +
       '.vfx-img-burst.dd-event-vfx{pointer-events:none!important;}' +
       '.unit-bars,.dd-unit-bars,.dd-hp-bar,.dd-stress-bar,.unit-meta,.unit-name{position:relative;z-index:70!important;}' +
-      '#bossHpBarWrap{z-index:78!important;}' +
-      '.callout,.dd-callout,.float-callout,.cast-tag{z-index:88!important;pointer-events:none!important;}' +
+      '#bossHpBarWrap{z-index:92!important;}' +
+      '.callout,.dd-callout,.float-callout,.cast-tag{z-index:82!important;pointer-events:none!important;}' +
       '@media (max-width:900px) and (min-height:451px){' +
         'html,body,#hamletView,#dungeonView,#equipScreenView{max-width:100vw!important;overflow-x:hidden!important;}' +
         touchGroup + '{min-height:44px;min-width:44px;box-sizing:border-box;}' +
@@ -250,8 +250,8 @@
       '}' +
       '@media (max-height:450px){' +
         'html,body,#hamletView,#dungeonView,#equipScreenView{max-width:100vw!important;overflow-x:hidden!important;}' +
-        '#dungeonTopBar .q-btn,.top-bar .q-btn{min-height:28px!important;min-width:28px!important;padding:2px 6px!important;}' +
-        '#hudSkillRow .dd-skill-btn,#hudSkillRow .dd-util-btn,#btnHudPass,#btnHudMoveFwd,#btnHudMoveBack,#btnHudFlee{min-height:34px!important;min-width:34px!important;padding:3px 4px!important;flex-shrink:1!important;}' +
+        '#dungeonTopBar .q-btn,.top-bar .q-btn{min-height:44px!important;min-width:44px!important;padding:4px 8px!important;}' +
+        '#hudSkillRow .dd-skill-btn,#hudSkillRow .dd-util-btn,#btnHudPass,#btnHudMoveFwd,#btnHudMoveBack,#btnHudFlee{min-height:44px!important;min-width:44px!important;padding:4px 6px!important;flex-shrink:1!important;}' +
         '#btnHudFlee{margin-left:6px!important;}' +
       '}' +
       '@media (prefers-reduced-motion:reduce){.dd-event-vfx,.vfx-img-burst,.vfx-impact-ring,.vfx-projectile{animation-duration:0.01ms!important;transition-duration:0.01ms!important;}}';

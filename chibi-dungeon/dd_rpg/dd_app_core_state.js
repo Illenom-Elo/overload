@@ -396,10 +396,11 @@
     const vault = [];
     for (let i = 0; i < 6; i++) vault.push(DD_EQUIP_BY_REGION.northern_frost[i].id);
     for (let i = 0; i < 6; i++) vault.push(DD_EQUIP_BY_REGION.celtic_mists[i + 20].id);
-    return { saveId: 'dd_init_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8), saveSeq: 0, _starterGearV2Granted: true, gold: 650, forgeOre: 18, heirlooms: 4, bossRelics: 0, torches: 12, nextUid: 10, week: 1, lang: 'zh', facilities: { blacksmith: 1, guild: 1, sanitarium: 1, stagecoach: 1 }, craftedItems: [], bonds: {}, restingUids: [], graveyard: [], pendingResurrection: null, stagecoach: rollStagecoachBatch(5), roster, partyUids: roster.map(r => r.uid), vault, exp: null };
+    return { saveId: 'dd_init_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8), saveSeq: 0, _starterGearV2Granted: true, gold: 820, forgeOre: 18, heirlooms: 8, bossRelics: 0, torches: 12, nextUid: 10, week: 1, lang: 'zh', facilities: { blacksmith: 1, guild: 1, sanitarium: 1, stagecoach: 1 }, craftedItems: [], bonds: {}, restingUids: [], graveyard: [], pendingResurrection: null, stagecoach: rollStagecoachBatch(5), roster, partyUids: roster.map(r => r.uid), vault, exp: null };
   }
 
   let G = loadSave();
+  if (G && G.exp && G.exp._defeated) { G.exp = null; }
   let combat = null;
   window.DDAppState = { get G() { return G; }, get combat() { return combat; } };
   let inspectHeroUid = null;

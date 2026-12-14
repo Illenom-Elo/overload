@@ -1,0 +1,198 @@
+/* M5_R46: 3-Slot Party Preset Loadouts with 1-Tap Swap */
+(function (global) {
+  'use strict';
+
+  const LS_PRESETS_KEY = 'dd_party_presets_v1';
+  const MAX_SLOTS = 3;
+  const DEFAULT_NAMES = ['预设一 · 攻坚队', '预设二 · 速刷队', '预设三 · 备战组'];
+
+  let _mem = Object.create(null);
+
+  function safeGet(k) {
+    try { if (global.localStorage) return global.localStorage.getItem(k); } catch (_) {}
+    return _mem[k] || null;
+  }
+
+  function safeSet(k, v) {
+    _mem[k] = String(v);
+    try { if (global.localStorage) global.localStorage.setItem(k, String(v)); } catch (_) {}
+  }
+
+  function emptySlots() {
+    return [null, null, null];
+  }
+
+  function loadPresets() {
+    try {
+      const raw = safeGet(LS_PRESETS_KEY);
+      if (!raw) return emptySlots();
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return emptySlots();
+      return [0, 1, 2].map(function (i) {
+        const s = arr[i];
+        if (!s || !Array.isArray(s.uids) || s.uids.length === 0) return null;
+        return {
+          name: String(s.name || DEFAULT_NAMES[i]).slice(0, 24),
+          uids: s.uids.slice(0, 4).map(String),
+          names: Array.isArray(s.names) ? s.names.slice(0, 4).map(String) : [],
+          savedAt: Number(s.savedAt) || 0,
+        };
+      });
+    } catch (_) {
+      return emptySlots();
+    }
+  }
+
+  function savePresets(slots) {
+    const clean = [0, 1, 2].map(function (i) { return (slots && slots[i]) || null; });
+    safeSet(LS_PRESETS_KEY, JSON.stringify(clean));
+    return clean;
+  }
+
+  function getPartyApi(overrideApi) {
+    return overrideApi || global.__DD_PARTY_API__ || null;
+  }
+
+  function saveCurrentToSlot(slotIdx, overrideApi, customName) {
+    const idx = Number(slotIdx);
+    if (idx < 0 || idx >= MAX_SLOTS) return { ok: false, reason: 'invalid_slot' };
+    const api = getPartyApi(overrideApi);
+    if (!api || typeof api.getPartyUids !== 'function') return { ok: false, reason: 'no_party_api' };
+    const uids = (api.getPartyUids() || []).slice(0, 4);
+    if (!uids.length) return { ok: false, reason: 'empty_party' };
+    const roster = typeof api.getRoster === 'function' ? (api.getRoster() || []) : [];
+    const names = uids.map(function (u) {
+      const h = roster.find(function (x) { return x && x.uid === u; });
+      return h ? (h.zh_name || h.id || u) : u;
+    });
+    const slots = loadPresets();
+    slots[idx] = {
+      name: String(customName || (slots[idx] && slots[idx].name) || DEFAULT_NAMES[idx]).slice(0, 24),
+      uids: uids,
+      names: names,
+      savedAt: Date.now(),
+    };
+    savePresets(slots);
+    return { ok: true, slot: slots[idx] };
+  }
+
+  function applySlotToParty(slotIdx, overrideApi) {
+    const idx = Number(slotIdx);
+    if (idx < 0 || idx >= MAX_SLOTS) return { ok: false, reason: 'invalid_slot' };
+    const api = getPartyApi(overrideApi);
+    if (!api || typeof api.applyPartyUids !== 'function') return { ok: false, reason: 'no_party_api' };
+    const slots = loadPresets();
+    const slot = slots[idx];
+    if (!slot || !Array.isArray(slot.uids) || !slot.uids.length) return { ok: false, reason: 'empty_slot' };
+
+    const roster = typeof api.getRoster === 'function' ? (api.getRoster() || []) : [];
+    const resting = new Set(typeof api.getRestingUids === 'function' ? (api.getRestingUids() || []) : []);
+    const validSet = new Set(roster.map(function (h) { return h && h.uid; }).filter(Boolean));
+    const validUids = slot.uids.filter(function (u) { return validSet.has(u) && !resting.has(u); });
+    if (!validUids.length) return { ok: false, reason: 'no_available_heroes' };
+
+    api.applyPartyUids(validUids.slice(0, 4));
+    return {
+      ok: true,
+      appliedCount: validUids.length,
+      skippedCount: slot.uids.length - validUids.length,
+      appliedUids: validUids.slice(0, 4),
+    };
+  }
+
+  function clearSlot(slotIdx) {
+    const idx = Number(slotIdx);
+    if (idx < 0 || idx >= MAX_SLOTS) return { ok: false };
+    const slots = loadPresets();
+    slots[idx] = null;
+    savePresets(slots);
+    return { ok: true };
+  }
+
+  function renderPresetBar() {
+    if (typeof document === 'undefined') return null;
+    const sec = document.getElementById('secStagecoach');
+    const rosterGrid = document.getElementById('rosterGrid');
+    if (!sec || !rosterGrid) return null;
+
+    let card = document.getElementById('ddPartyPresetsCard');
+    if (!card) {
+      card = document.createElement('div');
+      card.id = 'ddPartyPresetsCard';
+      card.style.cssText = 'margin:10px 0 12px;padding:12px;border-radius:14px;background:linear-gradient(135deg,#1b1438 0%,#120d26 100%);border:1.5px solid rgba(250,204,21,0.34);color:#f5f0ff;';
+      sec.insertBefore(card, rosterGrid);
+    }
+
+    if (!document.getElementById('ddPartyPresetsOnboardingStyle')) {
+      const st = document.createElement('style');
+      st.id = 'ddPartyPresetsOnboardingStyle';
+      st.textContent = 'body.dd-m5r37-onboarding #ddPartyPresetsCard { display: none !important; }';
+      (document.head || document.documentElement).appendChild(st);
+    }
+    const G = global.__DD_M5_R37_API__ && typeof global.__DD_M5_R37_API__.getGameState === 'function'
+      ? global.__DD_M5_R37_API__.getGameState()
+      : null;
+    const isOnboardingNew = Boolean(
+      (document.body && document.body.classList && document.body.classList.contains('dd-m5r37-onboarding')) ||
+      (G && G.onboarding && Number(G.onboarding.stage || 0) < 2)
+    );
+    card.style.display = isOnboardingNew ? 'none' : '';
+
+    const slots = loadPresets();
+    const rowsHtml = [0, 1, 2].map(function (i) {
+      const s = slots[i];
+      const members = s ? (s.names && s.names.length ? s.names.join(' · ') : s.uids.length + ' 名英雄') : '空槽位（可将当前出战小队一键存入）';
+      return (
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.10);">' +
+          '<div style="min-width:170px;flex:1;">' +
+            '<div style="font-weight:800;font-size:13px;color:#fde68a;">' + (s ? s.name : DEFAULT_NAMES[i]) + '</div>' +
+            '<div style="font-size:11.5px;color:#cbd5e1;margin-top:2px;">' + members + '</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+            '<button type="button" class="q-btn" data-preset-save="' + i + '" style="min-height:44px;min-width:66px;font-size:12px;">💾 存入</button>' +
+            '<button type="button" class="q-btn ' + (s ? 'q-btn-gold' : '') + '" data-preset-apply="' + i + '" style="min-height:44px;min-width:86px;font-size:12px;"' + (s ? '' : ' disabled') + '>⚔️ 一键上阵</button>' +
+            (s ? '<button type="button" class="q-btn q-btn-coral" data-preset-clear="' + i + '" style="min-height:44px;min-width:56px;font-size:12px;">✕</button>' : '') +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    card.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
+        '<strong style="font-size:13.5px;color:#fde047;">🛡️ 4 人出战阵容预设（3 槽位一键切换）</strong>' +
+      '</div>' +
+      '<div style="display:grid;gap:8px;">' + rowsHtml + '</div>';
+
+    card.querySelectorAll('[data-preset-save]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        saveCurrentToSlot(Number(btn.getAttribute('data-preset-save')));
+        renderPresetBar();
+      });
+    });
+    card.querySelectorAll('[data-preset-apply]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        applySlotToParty(Number(btn.getAttribute('data-preset-apply')));
+        renderPresetBar();
+      });
+    });
+    card.querySelectorAll('[data-preset-clear]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        clearSlot(Number(btn.getAttribute('data-preset-clear')));
+        renderPresetBar();
+      });
+    });
+    return card;
+  }
+
+  const api = {
+    MAX_SLOTS: MAX_SLOTS,
+    loadPresets: loadPresets,
+    saveCurrentToSlot: saveCurrentToSlot,
+    applySlotToParty: applySlotToParty,
+    clearSlot: clearSlot,
+    renderPresetBar: renderPresetBar,
+  };
+
+  global.DDPartyPresets = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);

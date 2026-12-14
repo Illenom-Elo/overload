@@ -132,6 +132,15 @@
 
   function showHamlet(subTab) {
     clearStageCalloutLayer();
+    try {
+      const mth = document.getElementById('ddMechToastHost'); if (mth) mth.innerHTML = '';
+      const ct = document.getElementById('ddCoachToast'); if (ct) ct.classList.remove('visible');
+      const shp = document.getElementById('ddStatusHoverPop'); if (shp) { shp.classList.remove('visible'); shp.setAttribute('aria-hidden', 'true'); }
+      const tt = document.getElementById('ddTouchTooltip'); if (tt) tt.classList.remove('open');
+      const bw = document.getElementById('bossHpBarWrap'); if (bw) bw.classList.add('hidden');
+      const fs = document.getElementById('ddFormulaStrip'); if (fs) fs.classList.remove('visible');
+      if (window.DDEvents && typeof window.DDEvents.emit === 'function') window.DDEvents.emit('ui:clear_dungeon_overlays', { reason: 'showHamlet' });
+    } catch (_eClr) {}
     resetDungeonRuntimeTimers(); if (!G.exp || !G.exp.map) renderDungeonGridMap();
     document.getElementById('dungeonView').classList.add('hidden');
     document.getElementById('hamletView').classList.remove('hidden');
@@ -214,6 +223,7 @@
     const sec = document.getElementById(secId); if (sec) sec.classList.remove('hidden');
     const tab = document.getElementById(map[secId]); if (tab) tab.classList.add('active');
     _hamletActiveSecId = secId;
+    if (secId === 'secExpedition' && window.DDExpeditionReadinessGuard && typeof window.DDExpeditionReadinessGuard.renderReadinessGuardBar === 'function') window.DDExpeditionReadinessGuard.renderReadinessGuardBar(G, { getMaxHpFn: getHeroMaxHp, onSwitchTab: switchHamletTab });
     if (_hamletTabRenderedRev[secId] === _hamletRenderRev) return;
     if (secId === 'secStagecoach') renderStagecoach();
     else if (secId === 'secBlacksmith') renderBlacksmith();
@@ -298,6 +308,16 @@
 
   function renderTavern() {
     const grid = document.getElementById('tavernGrid'); if (!grid) return;
+    if (window.DDSquadRecoveryBar && typeof window.DDSquadRecoveryBar.renderTavernRecoveryBar === 'function') {
+      window.DDSquadRecoveryBar.renderTavernRecoveryBar(G, {
+        onRecovered: (res) => {
+          if (res && res.count > 0) {
+            showBanner(`🍺 已为 ${res.count} 名出征英雄应急减压 -25（花费 ${res.spent}🪙）。`);
+            persist(); updateHamletHud(); renderTavern();
+          }
+        }
+      });
+    }
     const en = isEn();
     const sanLv = (G.facilities && G.facilities.sanitarium) || 1;
     const disc = Math.max(0.4, 1 - (sanLv - 1) * 0.12);
@@ -560,6 +580,17 @@
 
   function renderSanitarium() {
     const grid = document.getElementById('sanitariumGrid'); if (!grid) return;
+    if (window.DDSquadRecoveryBar && typeof window.DDSquadRecoveryBar.renderSanitariumRecoveryBar === 'function') {
+      window.DDSquadRecoveryBar.renderSanitariumRecoveryBar(G, {
+        getHeroMaxHp,
+        onRecovered: (res) => {
+          if (res && res.count > 0) {
+            showBanner(`💉 已为 ${res.count} 名出征英雄伤病全愈（花费 ${res.spent}🪙）。`);
+            persist(); updateHamletHud(); renderSanitarium();
+          }
+        }
+      });
+    }
     const en = isEn();
     const sanLv = (G.facilities && G.facilities.sanitarium) || 1;
     const disc = Math.max(0.4, 1 - (sanLv - 1) * 0.12);
@@ -1162,6 +1193,7 @@
       showBanner('🕯️ 魂火缓缓熄灭，亡魂重归安宁。');
       persist(); renderStagecoach();
     };
+    if (window.DDPartyPresets && typeof window.DDPartyPresets.renderPresetBar === 'function') window.DDPartyPresets.renderPresetBar();
   }
 
   function renderBlacksmith() {
@@ -1375,6 +1407,17 @@
       };
     }
 
+    if (window.DDVaultBatchSalvage && typeof window.DDVaultBatchSalvage.renderVaultSalvageBar === 'function') {
+      window.DDVaultBatchSalvage.renderVaultSalvageBar(G, {
+        eqById: DD_EQUIP_BY_ID,
+        onSalvaged: (res) => {
+          if (res && res.count > 0) {
+            persist(); updateHamletHud(); renderBlacksmith();
+            showBanner(`♻️ 批量分解完成！共分解 ${res.count} 件闲置装备，获得 +${res.goldGain}G · +${res.oreGain} 精铁！`);
+          }
+        },
+      });
+    }
     // Bottom Warehouse quick-equip
     const rf = document.getElementById('vaultRegionFilter').value;
     const sf = document.getElementById('vaultSlotFilter').value;
@@ -1418,6 +1461,23 @@
   }
 
   function renderExpeditionSelect() {
+    if (window.DDSquadPowerGear && typeof window.DDSquadPowerGear.renderExpeditionPowerBar === 'function') {
+      window.DDSquadPowerGear.renderExpeditionPowerBar(G, {
+        eqById: DD_EQUIP_BY_ID, slots: DD_EQUIP_SLOTS, canEquipFn: canEquipInSlot,
+        onApplied: (res) => {
+          (G.partyUids || []).forEach(u => { const h = G.roster.find(x => x.uid === u); if (h) clampHeroHp(h); });
+          persist(); updateHamletHud();
+          if (res && res.slotsChanged > 0) showBanner(`⚡ 一键全队配装完成！更新 ${res.heroesUpdated} 人 ${res.slotsChanged} 件装备，小队战力 +${res.powerDelta}（${res.powerBefore} → ${res.powerAfter}）`);
+          else showBanner('⚡ 当前出战小队已穿戴仓库最优装备！');
+        },
+      });
+    }
+    if (window.DDExpeditionReadinessGuard && typeof window.DDExpeditionReadinessGuard.renderReadinessGuardBar === 'function') {
+      window.DDExpeditionReadinessGuard.renderReadinessGuardBar(G, { getMaxHpFn: getHeroMaxHp, onSwitchTab: switchHamletTab });
+    }
+    if (window.DDExpeditionIntelBar && typeof window.DDExpeditionIntelBar.renderExpeditionIntelBar === 'function') {
+      window.DDExpeditionIntelBar.renderExpeditionIntelBar(G, { difficulties: DD_DIFFICULTIES });
+    }
     const t = T();
     document.getElementById('regionMapGrid').innerHTML = DD_REGIONS.map(r => `
       <div class="story-card" style="border-top:5px solid ${r.themeColor};justify-content:space-between;">
@@ -1580,6 +1640,7 @@
       window.DDAbyssPrestige.applyBonusesOnCombatStart(combat, G);
     }
     if (window.DDChangelogFunnel && typeof window.DDChangelogFunnel.recordEvent === 'function') window.DDChangelogFunnel.recordEvent('battle_start');
+    if (encounterType === 'boss' && window.DDAudioKeyboardUX && typeof window.DDAudioKeyboardUX.playCombatCue === 'function') window.DDAudioKeyboardUX.playCombatCue('boss_phase');
     combat._encType = encounterType; if (exp.dailySeed && window.DDDailySeedAndShare && typeof window.DDDailySeedAndShare.applyDailyMutatorInit === 'function') window.DDDailySeedAndShare.applyDailyMutatorInit(combat, exp.dailySeed);
     combat._isAmbush = !!opts.forceAmbush;
     combat._onWin = onWin || null;

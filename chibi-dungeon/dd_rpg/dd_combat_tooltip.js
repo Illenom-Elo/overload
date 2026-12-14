@@ -1069,6 +1069,11 @@
         }
         hideStatusPopover(true);
       }, true);
+      if (global.DDEvents && typeof global.DDEvents.on === 'function') {
+        global.DDEvents.on('ui:clear_dungeon_overlays', function () {
+          try { hideStatusPopover(true); var fs = document.getElementById('ddFormulaStrip'); if (fs) fs.classList.remove('visible'); } catch (_) {}
+        });
+      }
 
       document.addEventListener('keydown', function (ev) {
         if (ev && ev.key === 'Escape') hideStatusPopover(true);

@@ -788,13 +788,16 @@
       renderDungeonAll();
       if (combat && combat.status === 'victory' && autoMode) {
         scheduleSafe(scheduleAutoExploreStep, Math.round(320 / speedMult));
+      } else if (combat && combat.status === 'defeat' && !document.getElementById('btnDefeatReturn')) {
+        renderStageUnitsOnly();
       }
       if (doneCb) doneCb();
     } catch (_e) { console.error('[DDCombat Finish]', _e); } finally { animBusy = false; window.__ddAnimBusy = false; if (window._animWatchdog) { clearTimeout(window._animWatchdog); window._animWatchdog = null; } if (floorEl) floorEl.classList.remove('dd-clash-active'); if (window.DDRigEngine && DDRigEngine.clearClashSpotlight) DDRigEngine.clearClashSpotlight(true); } }, Math.round(finishDelay / speedMult));
   }
 
   function runUntilHeroTurnAnimated() {
-    if (!combat || combat.status !== 'ongoing' || animBusy) return;
+    if (!combat || animBusy) return;
+    if (combat.status !== 'ongoing') { if (!combat._settled) handleCombatFinished(); renderDungeonAll(); if (combat && combat.status === 'defeat' && !document.getElementById('btnDefeatReturn')) renderStageUnitsOnly(); return; }
     let guard = 0;
     while (combat.status === 'ongoing' && guard < 40) {
       if (combat.turnQueue.length === 0) { DDCombat.startNextRound(combat); guard++; continue; }
@@ -825,6 +828,14 @@
       const closeBtn = document.getElementById('btnCloseVictory');
       if (closeBtn) { closeBtn.click(); }
       autoExploreTimer = scheduleSafe(scheduleAutoExploreStep, Math.round(450 / speedMult));
+      return;
+    }
+    if (combat && combat.status === 'defeat') {
+      autoMode = false;
+      const _abD = document.getElementById('btnAutoToggle');
+      if (_abD) { _abD.classList.remove('active'); _abD.textContent = I18N[G.lang || 'zh'].autoOff; }
+      if (!combat._settled) handleCombatFinished();
+      if (!document.getElementById('btnDefeatReturn')) renderStageUnitsOnly();
       return;
     }
     autoExploreTimer = scheduleSafe(() => {
@@ -986,8 +997,7 @@
   function settleExpeditionLoot(ratio, reasonLabel) {
     if (!G.exp || G.exp._settled) return;
     G.exp._settled = true; if (ratio >= 1 && typeof playTaskCompleteSfx === 'function') playTaskCompleteSfx(getModSettings().sfxMuted); if (window.DDChangelogFunnel && typeof window.DDChangelogFunnel.recordEvent === 'function') window.DDChangelogFunnel.recordEvent('expedition_settled');
-    const _abyssLootMul = (window.DDAbyssPrestige && typeof window.DDAbyssPrestige.computeCombatBonuses === 'function') ? window.DDAbyssPrestige.computeCombatBonuses(G).lootMul : 1.0;
-    const _rfMul = ((G.exp.dailySeed && G.exp.dailySeed.mutator && G.exp.dailySeed.mutator.id === 'relic_feast') ? 1.45 : 1.0) * _abyssLootMul;
+    const _abyssLootMul = (window.DDAbyssPrestige && typeof window.DDAbyssPrestige.computeCombatBonuses === 'function') ? window.DDAbyssPrestige.computeCombatBonuses(G).lootMul : 1.0; const _rfMul = ((G.exp.dailySeed && G.exp.dailySeed.mutator && G.exp.dailySeed.mutator.id === 'relic_feast') ? 1.45 : 1.0) * _abyssLootMul;
     const _bb = (ratio >= 1 && G.activeBountyId && window.DDRetention) ? window.DDRetention.computeBountyRewardBonus(G.activeBountyId, G.exp.pendingGold || 0, G.exp.pendingOre || 0, G.exp.pendingHeirlooms || 0) : { goldAdd: 0, oreAdd: 0, hlAdd: 0 }; const g = Math.round((G.exp.pendingGold || 0) * ratio * _rfMul) + _bb.goldAdd;
     const o = ratio >= 1 ? ((G.exp.pendingOre || 0) + _bb.oreAdd) : 0;
     const hl = ratio >= 1 ? (Math.round((G.exp.pendingHeirlooms || 0) * _rfMul) + _bb.hlAdd) : Math.floor((G.exp.pendingHeirlooms || 0) * 0.3); if (ratio >= 1 && G.activeBountyId) G.activeBountyId = null;
@@ -1077,7 +1087,7 @@
     }
     if (combat.status === 'victory') {
       const _pendingGoldBefore = G.exp.pendingGold || 0;
-      G.exp.battlesWon = (G.exp.battlesWon || 0) + 1; if (window.DDChangelogFunnel && typeof window.DDChangelogFunnel.recordEvent === 'function') window.DDChangelogFunnel.recordEvent('battle_win', { isBoss: combat._encType === 'boss' });
+      G.exp.battlesWon = (G.exp.battlesWon || 0) + 1; if (window.DDChangelogFunnel && typeof window.DDChangelogFunnel.recordEvent === 'function') window.DDChangelogFunnel.recordEvent('battle_win', { isBoss: combat._encType === 'boss' }); if (window.DDAudioKeyboardUX && typeof window.DDAudioKeyboardUX.playCombatCue === 'function') window.DDAudioKeyboardUX.playCombatCue('victory');
       const fl = G.exp.floor || 1;
       const affix = G.exp.map && G.exp.map.affix;
       const floorRewardMult = (fl === 1 ? 1.0 : (fl === 2 ? 1.25 : 1.55)) * (affix && affix.id === 'greed' ? 1.45 : 1.0);
@@ -1192,13 +1202,17 @@
       if (autoMode) scheduleSafe(scheduleAutoExploreStep, Math.round(600 / speedMult));
     } else if (combat.status === 'defeat') {
       autoMode = false; { const _ab = document.getElementById('btnAutoToggle'); if (_ab) { _ab.classList.remove('active'); _ab.textContent = I18N[G.lang || 'zh'].autoOff; } }
-      document.getElementById('btnAutoToggle').textContent = T().autoOff;
+      const _abTxt = document.getElementById('btnAutoToggle'); if (_abTxt) _abTxt.textContent = T().autoOff;
       const _pendingBeforeDefeat = G.exp ? (G.exp.pendingGold || 0) : 0;
-      const _salvagedGold = Math.round(_pendingBeforeDefeat * 0.30);
+      const _salvagedGold = Math.round(_pendingBeforeDefeat * 0.55);
       const _lostGold = Math.max(0, _pendingBeforeDefeat - _salvagedGold);
-      combat._goldSummary = { delta: _lostGold > 0 ? -_lostGold : _salvagedGold, loot: _salvagedGold, loss: _lostGold, reasonZh: _lostGold > 0 ? '撤退与修理损耗' : '战利品/修理无损耗', reasonEn: _lostGold > 0 ? 'Retreat & Repair Loss' : 'No Gold Loss' };
-      settleExpeditionLoot(0.30, '小队团灭溃逃');
-      G.exp = null;
+      settleExpeditionLoot(0.55, '小队团灭溃逃');
+      let _reliefBonus = 0;
+      if ((G.gold || 0) < 360) { _reliefBonus = Math.min(220, 360 - (G.gold || 0)); G.gold = (G.gold || 0) + _reliefBonus; }
+      const _totalSalv = _salvagedGold + _reliefBonus;
+      combat._goldSummary = { delta: _lostGold > 0 ? -_lostGold : _totalSalv, loot: _totalSalv, loss: _lostGold, reasonZh: _reliefBonus > 0 ? '撤退抢救+工会补助' : (_lostGold > 0 ? '撤退与修理损耗' : '战利品无损耗'), reasonEn: _reliefBonus > 0 ? 'Salvaged + Guild Relief' : (_lostGold > 0 ? 'Retreat & Repair Loss' : 'No Gold Loss') };
+      if (G.exp) G.exp._defeated = true;
+      const _nbDef = document.getElementById('narrationBanner'); if (_nbDef) _nbDef.classList.remove('show');
     } else if (combat.status === 'fled') { combat = null; setMobileHudCol('hudRightCol'); }
     persist();
   }
@@ -1440,7 +1454,7 @@
   }
 
   function renderStageUnitsOnly() {
-    if (typeof invalidateStageRectSnap === 'function') invalidateStageRectSnap(); const exp = G.exp; if (!exp) return;
+    if (typeof invalidateStageRectSnap === 'function') invalidateStageRectSnap(); const exp = G.exp; if (!exp && !(combat && combat.status === 'defeat')) return;
     const heroEl = document.getElementById('heroFormation');
     const enemyEl = document.getElementById('enemyFormation');
     const activeActor = (combat && combat.status === 'ongoing' && combat.turnQueue.length)
@@ -1603,6 +1617,7 @@
     };
     patchFormationInPlace(heroEl, heroes, true); if (window.DDEvents) DDEvents.emit('stage:rendered', { heroEl });
 
+    if (window.DDTurnOrderStatusUX && typeof window.DDTurnOrderStatusUX.renderTurnOrderStrip === 'function') window.DDTurnOrderStatusUX.renderTurnOrderStrip(combat);
     const bossWrap = document.getElementById('bossHpBarWrap');
     if (combat && combat.status === 'ongoing') {
       const aliveEnemies = combat.enemies.filter(u => !u.dead).sort((a, b) => a.rank - b.rank);
@@ -1625,7 +1640,8 @@
         const nb = document.getElementById('narrationBanner');
         if (nb) nb.classList.remove('show');
       }
-      enemyEl.innerHTML = `<div class="corridor-prop-box"><div class="prop-card" style="${isBoss ? 'border:2.5px solid #ffd166;box-shadow:0 0 32px rgba(255,209,102,0.45),0 14px 36px rgba(0,0,0,0.88);' : ''}">
+      const _nbV = document.getElementById('narrationBanner'); if (_nbV) _nbV.classList.remove('show');
+      enemyEl.innerHTML = `<div class="corridor-prop-box dd-settlement-modal"><div class="prop-card" style="${isBoss ? 'border:2.5px solid #ffd166;box-shadow:0 0 32px rgba(255,209,102,0.45),0 14px 36px rgba(0,0,0,0.88);' : ''}">
         ${isBoss ? `<img class="prop-art-img" src="${resolvePropPath('prop_expedition_victory')}" style="width:240px;height:135px;border-radius:12px;border:2px solid #ffd166;" alt="victory">` : `<div class="prop-icon-big">🏆</div>`}
         <div class="prop-title">${isBoss ? (isEn() ? '👑 Boss Slain!' : '👑 区域 Boss 讨伐大捷！') : (isEn() ? 'Victory!' : '战斗大捷！')}</div>
         ${(() => {
@@ -1647,7 +1663,8 @@
         else { combat = null; setMobileHudCol('hudRightCol'); renderDungeonAll(); }
       };
     } else if (combat && combat.status === 'defeat') {
-      enemyEl.innerHTML = `<div class="corridor-prop-box"><div class="prop-card">
+      const _nbD = document.getElementById('narrationBanner'); if (_nbD) _nbD.classList.remove('show');
+      enemyEl.innerHTML = `<div class="corridor-prop-box dd-settlement-modal"><div class="prop-card">
         <div class="prop-icon-big">💀</div>
         <div class="prop-title">${isEn() ? 'Retreated' : '远征受挫'}</div>
         ${(() => {
@@ -1659,7 +1676,7 @@
           const salvNote = gs.loss > 0 && gs.loot > 0 ? ` · <span style="color:#7ef5b8;">+${gs.loot}G（${isEn() ? 'Salvaged' : '抢救战利品'}）</span>` : '';
           return `<div class="settlement-gold-delta" data-gold-delta="${sign}${Math.abs(gs.delta)}" style="margin:6px 0 4px;padding:4px 10px;border-radius:8px;background:${bg};border:1px solid ${bd};font-size:12px;font-weight:900;color:${col};">🪙 ${sign}${Math.abs(gs.delta)}G（${isEn() ? gs.reasonEn : gs.reasonZh}）${salvNote}<span style="color:#d6cef2;font-weight:600;margin-left:6px;">${isEn() ? 'Total' : '当前'} ${G.gold}G</span></div>`;
         })()}
-        <div class="prop-actions"><button class="q-btn q-btn-coral" id="btnDefeatReturn">${isEn() ? '🏰 Hamlet' : '🏰 返回城镇'}</button></div>
+        <div class="prop-actions"><button class="q-btn q-btn-coral" id="btnDefeatReturn" style="min-height:44px;min-width:132px;">${isEn() ? '🏰 Hamlet' : '🏰 返回城镇'}</button></div>
       </div></div>`;
       document.getElementById('btnDefeatReturn').onclick = () => { if (combat && !combat._settled) handleCombatFinished(); G.exp = null; combat = null; persist(); showHamlet('secStagecoach'); };
       } else {
@@ -2357,6 +2374,7 @@
         : (/造成|灼烧|流血|枯萎|伤|dmg|Burn|Bleed|Blight/i.test(s) ? 'log-dmg' : ''))));
       return `<div class="${cls}">${escapeHtml(s)}</div>`;
     }).join('');
+    if (window.DDCombatUxSpeedLog && typeof window.DDCombatUxSpeedLog.enhanceLogPane === 'function') window.DDCombatUxSpeedLog.enhanceLogPane(logEl);
     logEl.scrollTop = logEl.scrollHeight;
   }
 
@@ -2574,6 +2592,7 @@
     window.DDEvents.on('ui:mech_toast', (payload) => {
       try {
         if (!payload || !payload.html || typeof document === 'undefined') return;
+        const _dvT = document.getElementById('dungeonView'); if (!_dvT || _dvT.classList.contains('hidden')) return;
         let host = document.getElementById('ddMechToastHost');
         if (!host) {
           host = document.createElement('div');
@@ -2599,6 +2618,7 @@
     window.DDEvents.on('ui:primitive_callout', (c) => {
       try {
         if (!c || !c.text || typeof document === 'undefined') return;
+        const _dvP = document.getElementById('dungeonView'); if (!_dvP || _dvP.classList.contains('hidden')) return;
         let host = document.getElementById('ddMechToastHost');
         if (!host) {
           host = document.createElement('div');
@@ -2709,6 +2729,7 @@
   document.getElementById('btnSpeedToggle').onclick = () => {
     speedMult = speedMult === 1 ? 2 : (speedMult === 2 ? 4 : 1);
     G.settings = Object.assign(getModSettings(), { combatSpeed: speedMult });
+    if (window.DDCombatUxSpeedLog && typeof window.DDCombatUxSpeedLog.saveSpeed === 'function') window.DDCombatUxSpeedLog.saveSpeed(speedMult);
     document.documentElement.style.setProperty('--anim-speed', String(speedMult));
     const sb = document.getElementById('btnSpeedToggle'); sb.textContent = `⏩ ${speedMult}×`; sb.classList.toggle('active', speedMult > 1); sb.setAttribute('aria-pressed', String(speedMult > 1)); sb.dataset.speed = String(speedMult); sb.classList.remove('speed-flash'); void sb.offsetWidth; sb.classList.add('speed-flash'); clearTimeout(sb._flashTimer); sb._flashTimer = setTimeout(() => sb.classList.remove('speed-flash'), 400);
     persist(false);

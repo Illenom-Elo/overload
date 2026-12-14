@@ -1,4 +1,4 @@
-/* M5_R40 Auto-generated bundle: dd_core_data.bundle.js (27 modules) */
+/* M5_R49 Auto-generated bundle: dd_core_data.bundle.js (27 modules) */
 
 /* === MODULE: dd_rpg/dd_icon_atlas.js === */
 /* M5_R40 Icon Sprite-Sheet Atlas Resolver (446 loose icons -> 10 WebP sheets, Zero-MO) */
@@ -1128,8 +1128,8 @@
   for (let i = 0; i < DD_REGIONS.length; i++) DD_REGION_BY_ID[DD_REGIONS[i].id] = DD_REGIONS[i];
   const DD_DIFFICULTIES = {
     apprentice: { id: 'apprentice', zh: '学徒 (Lv.1)', hpMul: 7.20, dmgMul: 1.65, accAdd: 2, dodgeAdd: 2, protAdd: 2, resAdd: 0, spdAdd: 0, stressMul: 1.35, lootMul: 1.0 },
-    veteran:    { id: 'veteran',    zh: '老兵 (Lv.3)', hpMul: 8.95, dmgMul: 3.85, accAdd: 12, dodgeAdd: 8, protAdd: 14, resAdd: 8, spdAdd: 3, stressMul: 2.65, lootMul: 1.35 },
-    champion:   { id: 'champion',   zh: '冠军 (Lv.5)', hpMul: 13.35, dmgMul: 9.45, accAdd: 26, dodgeAdd: 17, protAdd: 19, resAdd: 22, spdAdd: 9, stressMul: 3.08, lootMul: 1.75 },
+    veteran:    { id: 'veteran',    zh: '老兵 (Lv.3)', hpMul: 8.95, dmgMul: 3.65, accAdd: 12, dodgeAdd: 8, protAdd: 14, resAdd: 8, spdAdd: 3, stressMul: 2.62, lootMul: 1.35 },
+    champion:   { id: 'champion',   zh: '冠军 (Lv.5)', hpMul: 12.65, dmgMul: 8.85, accAdd: 26, dodgeAdd: 17, protAdd: 19, resAdd: 22, spdAdd: 9, stressMul: 3.05, lootMul: 1.75 },
     darkest:    { id: 'darkest',    zh: '极暗 (Lv.6)', hpMul: 15.00, dmgMul: 16.80, accAdd: 40, dodgeAdd: 18, protAdd: 24, resAdd: 44, spdAdd: 12, stressMul: 3.60, lootMul: 2.25 }
   };
   const DD_TORCH_BRACKETS = [
@@ -20482,7 +20482,7 @@
       icon: '🏥',
       maxLv: 5,
       descByLv: (lv) => `周目休养槽位 ${lv + 1} 个 · 怪癖/疾病/减压费用 -${(lv - 1) * 12}%`,
-      cost: (lv) => ({ gold: [0, 520, 1300, 2700, 4900][lv] || 4900, heirlooms: [0, 10, 22, 42, 70][lv] || 70 }),
+      cost: (lv) => ({ gold: [0, 420, 1300, 2700, 4900][lv] || 4900, heirlooms: [0, 8, 22, 42, 70][lv] || 70 }),
     },
     {
       id: 'stagecoach',
@@ -20490,7 +20490,7 @@
       icon: '🐴',
       maxLv: 5,
       descByLv: (lv) => `招募英雄自带决心 Lv.${lv} · 初始正面怪癖 ${Math.min(3, 1 + Math.floor(lv / 2))} 条`,
-      cost: (lv) => ({ gold: [0, 480, 1200, 2500, 4500][lv] || 4500, heirlooms: [0, 10, 20, 38, 64][lv] || 64 }),
+      cost: (lv) => ({ gold: [0, 360, 1200, 2500, 4500][lv] || 4500, heirlooms: [0, 6, 20, 38, 64][lv] || 64 }),
     },
   ];
 

@@ -781,7 +781,7 @@
   }
   /* P0-7: Landscape Boss HP bar & narration banner hug top cleanly without covering unit heads */
   #bossHpBarWrap {
-    top: 52px !important;
+    top: 57px !important;
     width: min(260px, 38vw) !important;
     padding: 1px 7px 2px !important;
     border-radius: 8px !important;
@@ -909,7 +909,7 @@
 @media (max-width: 960px) and (max-height: 500px) {
   /* P2-H: Landscape corridor bar below topbar (>2px gap), prop-card buttons unclipped, stageCamera 1.00 */
   #corridorTrackBar {
-    top: 54px !important;
+    top: 58px !important;
     bottom: auto !important;
     padding: 2px 8px !important;
   }
@@ -1071,5 +1071,78 @@
   #btnWalkFwd,
   #btnInteractTile {
     min-height: 44px !important;
+  }
+}
+
+/* === M5_R49: Landscape 844x390 Corridor Touch Guard, Merchant Wrap, Toast Offset & Portrait Stagecoach Dock Clearance === */
+@media (max-width: 620px) {
+  #secStagecoach {
+    padding-bottom: 148px !important;
+  }
+  #hamletView .hamlet-body {
+    padding-bottom: 148px !important;
+  }
+}
+@media (max-width: 960px) and (max-height: 500px) {
+  #dungeonView .stage-topbar {
+    padding: 2px 8px !important;
+  }
+  #dungeonView #stageFloor {
+    top: 48px !important;
+    bottom: 6px !important;
+    padding-bottom: 14px !important;
+  }
+  #dungeonView #stageFloor .unit-sprite-wrap {
+    height: 64px !important;
+    min-height: 64px !important;
+  }
+  #dungeonView #stageFloor .unit-sprite-wrap img {
+    max-height: 64px !important;
+  }
+  #dungeonView .m-hud-tab,
+  #dungeonView .stage-topbar .q-btn,
+  #dungeonView #mobileWalkFloat button,
+  #dungeonView .corridor-prop-box .prop-actions button,
+  #dungeonView #hudRightCol .q-btn,
+  #dungeonView #hudRightCol button,
+  #dungeonView #hudCenterCol .q-btn,
+  #dungeonView #hudSkillRow .dd-skill-btn,
+  #dungeonView #hudSkillRow .dd-util-btn,
+  #dungeonView #btnHudPass,
+  #dungeonView #btnHudMoveFwd,
+  #dungeonView #btnHudMoveBack,
+  #dungeonView #btnHudFlee {
+    min-height: 44px !important;
+    min-width: 44px !important;
+    box-sizing: border-box !important;
+  }
+  #dungeonView .prop-card .prop-title {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    line-height: 1.25 !important;
+    font-size: 12px !important;
+  }
+  #dungeonView .prop-card .prop-desc {
+    display: block !important;
+    font-size: 10.5px !important;
+    line-height: 1.28 !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    margin-bottom: 4px !important;
+  }
+  #narrationBanner {
+    top: 58px !important;
+    bottom: auto !important;
+    left: auto !important;
+    right: 8px !important;
+    transform: none !important;
+    max-width: 44vw !important;
+    font-size: 11px !important;
+    padding: 3px 10px !important;
+    pointer-events: none !important;
+  }
+  #narrationBanner.show {
+    transform: none !important;
   }
 }
