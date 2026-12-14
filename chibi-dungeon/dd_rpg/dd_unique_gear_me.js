@@ -93,6 +93,7 @@
       uniqueMechId: 'me_m01',
       hook: 'on_attack_pre',
       name: '堕落羽蛇风雷斩',
+      descZh: '晨昏光段（40–65）增伤 +27% 且提速 +4，火把 -6',
       run(state, ctx) {
         const { unit } = ctx;
         const torch = state.torch == null ? 60 : state.torch;
@@ -108,6 +109,7 @@
       uniqueMechId: 'me_m02',
       hook: 'on_hurt',
       name: '烟雾镜幻影反蚀',
+      descZh: '受击遁入 1T 潜行并令攻击者失明（命 -16），火把 -8',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
@@ -123,6 +125,7 @@
       uniqueMechId: 'me_m03',
       hook: 'on_kill',
       name: '米克特兰骸骨税',
+      descZh: '击杀全技能 CD -1 且全队获 +6 护盾，自身 +5 压力',
       run(state, ctx) {
         const { unit } = ctx;
         if (unit.cooldowns && typeof unit.cooldowns === 'object') {
@@ -143,6 +146,7 @@
       uniqueMechId: 'me_m04',
       hook: 'on_turn_start',
       name: '血阳战神献心燃',
+      descZh: '献祭 5 HP 换取火把 +15 与 1T 增伤 +24%',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.hp || 0) <= 8) return null;
@@ -158,6 +162,7 @@
       uniqueMechId: 'me_m05',
       hook: 'on_hurt',
       name: '蛇裙大地毒棘',
+      descZh: '受击反挂剧毒与流血（2T），自身 1T 速度 -3',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
@@ -173,6 +178,7 @@
       uniqueMechId: 'me_m06',
       hook: 'on_hit',
       name: '西巴尔巴暗影步',
+      descZh: '暗光命中后换位并获 1T 闪避 +16，自身 +3 压力',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -189,6 +195,7 @@
       uniqueMechId: 'me_m07',
       hook: 'on_reaction',
       name: '玛雅飓风卷阵',
+      descZh: '反应吹退敌方全员并降闪 -10（2T），自身 1T 命中 -6',
       run(state, ctx) {
         const { unit } = ctx;
         const living = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse);
@@ -206,6 +213,7 @@
       uniqueMechId: 'me_m08',
       hook: 'on_turn_start',
       name: '腐朽铃冠冥唱',
+      descZh: '残血起手摇铃令敌全体降攻 -16%（1T），自身 +5 压力',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.hp || 0) > (unit.maxHp || 50) * 0.45) return null;
@@ -222,6 +230,7 @@
       uniqueMechId: 'me_m09',
       hook: 'on_reaction',
       name: '雷暴玉面暴雨疗',
+      descZh: '反应唤雨回复全队 +6 HP，代价火把 -5',
       run(state, ctx) {
         const { unit } = ctx;
         (state.heroes || []).forEach((h) => {
@@ -237,6 +246,7 @@
       uniqueMechId: 'me_m10',
       hook: 'on_hit',
       name: '剥皮之主蜕生刃',
+      descZh: '命中流血目标破甲 -12% 并自回 +8 HP，自身 +4 压力',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -255,6 +265,7 @@
       uniqueMechId: 'me_l11',
       hook: 'on_hit',
       name: '黑曜锯剑裂伤',
+      descZh: '暴击造成重流血（5/3T），自身 1T 护甲 -6%',
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!target || target.dead || target.isCorpse || !isCrit) return null;
@@ -269,6 +280,7 @@
       uniqueMechId: 'me_l12',
       hook: 'on_attack_pre',
       name: '美洲豹暗扑',
+      descZh: '潜行或暗光 ≤45 增伤 +22% 且暴击 +12%，代价护甲 -8%',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -284,6 +296,7 @@
       uniqueMechId: 'me_l13',
       hook: 'on_turn_start',
       name: '太阳历盘日冕',
+      descZh: '每 3 回合首轮回火把 +10 并护甲 +12%，自身闪避 -6',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.round || 1) % 3 !== 1) return null;
@@ -299,6 +312,7 @@
       uniqueMechId: 'me_l14',
       hook: 'on_hurt',
       name: '翡翠葬面镇魂',
+      descZh: '高压受击自减压 7，代价 1T 速度 -2',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.stress || 0) < 35) return null;
@@ -313,6 +327,7 @@
       uniqueMechId: 'me_l15',
       hook: 'on_kill',
       name: '挖心黑曜祭匕',
+      descZh: '击杀献心回血 +9 并回火把 +8，自身 +6 压力',
       run(state, ctx) {
         const { unit } = ctx;
         safeHeal(state, unit, 9);
@@ -327,6 +342,7 @@
       uniqueMechId: 'me_l16',
       hook: 'on_turn_start',
       name: '血祭圣杯共饮',
+      descZh: '吸净队友流血换取自身 +18% 伤害（2T），自身 +4 压力',
       run(state, ctx) {
         const { unit } = ctx;
         const bleedingAlly = (state.heroes || []).find((h) => !h.dead && Array.isArray(h.dots) && h.dots.some((d) => d.type === 'bleed'));
@@ -343,6 +359,7 @@
       uniqueMechId: 'me_l17',
       hook: 'on_hurt',
       name: '雄鹰金羽振翼',
+      descZh: '前排受击后撤 1 格并获 +8 护盾，代价 1T 命中 -5',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) > 2) return null;
@@ -358,6 +375,7 @@
       uniqueMechId: 'me_l18',
       hook: 'on_turn_start',
       name: '冥界骨笛招魂曲',
+      descZh: '后排吹笛削弱敌首速 -3 / 抗移位 -35%，自身 +3 压力',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) < 3) return null;
@@ -375,6 +393,7 @@
       uniqueMechId: 'me_l19',
       hook: 'on_hit',
       name: '绿松石火蛇噬炎',
+      descZh: '明光命中附加灼烧（4/2T），消耗火把 -5',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -390,6 +409,7 @@
       uniqueMechId: 'me_l20',
       hook: 'on_attack_pre',
       name: '日蚀石盘阴阳逆',
+      descZh: '极暗或极亮触发日蚀增伤 +23%，自身 +4 压力',
       run(state, ctx) {
         const { unit } = ctx;
         const torch = state.torch == null ? 60 : state.torch;

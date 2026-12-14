@@ -20,6 +20,13 @@
     u.shield = (u.shield || 0) + Math.max(1, Math.round(val));
   }
 
+  function setRiposte(u, dur, dmgMod) {
+    if (!u || u.dead) return;
+    const d = Math.max(1, Math.round(dur || 2));
+    const curDur = (u.riposte && typeof u.riposte === 'object') ? (u.riposte.dur || 0) : (typeof u.riposte === 'number' ? u.riposte : 0);
+    u.riposte = { dur: Math.max(curDur, d), dmgMod: dmgMod || (u.riposte && u.riposte.dmgMod) || 0.85 };
+  }
+
   function addStress(u, delta) {
     if (!u || u.dead) return;
     u.stress = Math.max(0, Math.min(200, (u.stress || 0) + Math.round(delta)));
@@ -156,8 +163,8 @@
     linkMirrorsStunAndMark: (st, a, t) => { living(st.enemies).slice(0, 2).forEach(e => { e.marked = Math.max(e.marked || 0, 2); e.stunned = true; }); },
     linkSharesTorchHeal: (st) => { st.torch = Math.min(100, (st.torch == null ? 75 : st.torch) + 8); living(st.heroes).forEach(h => healUnit(h, 5)); },
     duelLinkForces1v1Focus: (st, a, t) => { if (t) { ensureLink(st, a, t, 'curse_link', '决斗死锁链', 0.45, 2); t.tauntTargetUid = a.uid; } },
-    counterIfLinkedAttacksAlly: (st, a, t) => { a.riposte = Math.max(a.riposte || 0, 2); if (t) dmgUnit(t, 7); },
-    coverLinkTriggersCounterCrossbow: (st, a, t) => { a.riposte = Math.max(a.riposte || 0, 2); if (t) dmgUnit(t, 9); },
+    counterIfLinkedAttacksAlly: (st, a, t) => { setRiposte(a, 2); if (t) dmgUnit(t, 7); },
+    coverLinkTriggersCounterCrossbow: (st, a, t) => { setRiposte(a, 2); if (t) dmgUnit(t, 9); },
     echoHealsLinkedAlly: (st) => { living(st.heroes).forEach(h => healUnit(h, 6)); },
     echoSummonHitToLinked: (st, a, t) => { if (t) dmgUnit(t, 9); },
     harmonyLinkSharesFreeAction: (st, a) => { a.freeAction = true; living(st.heroes).forEach(h => addStress(h, -4)); },
@@ -165,7 +172,7 @@
     neuralLinkSharesShieldAndShock: (st, a, t) => { living(st.heroes).forEach(h => addShield(h, 6)); if (t) addDot(t, 'shock', 4, 2); },
     puppetLinkForcesFriendlyStrike: (st, a, t) => { living(st.enemies).forEach(e => dmgUnit(e, 7)); },
     redirectFatalToLinkedEnemy: (st, a, t) => { a.deathDoorImmune = Math.max(a.deathDoorImmune || 0, 1); if (t) dmgUnit(t, 12); },
-    soulLinkStealsShieldAndCounter: (st, a, t) => { if (t) { const stolen = Math.max(6, t.shield || 0); t.shield = 0; addShield(a, stolen); a.riposte = Math.max(a.riposte || 0, 2); } },
+    soulLinkStealsShieldAndCounter: (st, a, t) => { if (t) { const stolen = Math.max(6, t.shield || 0); t.shield = 0; addShield(a, stolen); setRiposte(a, 2); } },
     swarmBiteHitsAllLinked: (st) => { living(st.enemies).forEach(e => { dmgUnit(e, 7); addDot(e, 'bleed', 3, 2); }); },
     transferChainMirrorsStunAndStress: (st, a, t) => { addStress(a, -6); if (t) t.stunned = true; },
     allyActEchoesHeal: (st) => { living(st.heroes).forEach(h => healUnit(h, 5)); },
@@ -201,11 +208,11 @@
     polarityInvertFullLineup: (st) => { living(st.enemies).forEach(e => { e.rank = 5 - Math.max(1, Math.min(4, e.rank || 1)); }); },
     swarmPullsBacklineIntoHive: (st) => { living(st.enemies).forEach(e => { e.rank = 1; }); ensureTile(st, 'enemy', 1, 's2_hive_tile', '蜂群聚巢格', 2); },
     encoreGrantsFreeRankDance: (st, a) => { a.freeAction = true; a.rank = ((a.rank || 1) % 2) + 1; },
-    decoyAbsorbsAndCounters: (st, a, t) => { addShield(a, 10); a.riposte = Math.max(a.riposte || 0, 2); if (t) dmgUnit(t, 7); },
+    decoyAbsorbsAndCounters: (st, a, t) => { addShield(a, 10); setRiposte(a, 2); if (t) dmgUnit(t, 7); },
     swapEnemyOnDecoyBreak: (st, a, t) => { if (t) t.rank = ((t.rank || 1) % 4) + 1; },
-    riposteHitsFrontTwoRanks: (st, a) => { a.riposte = Math.max(a.riposte || 0, 2); living(st.enemies).slice(0, 2).forEach(e => dmgUnit(e, 7)); },
+    riposteHitsFrontTwoRanks: (st, a) => { setRiposte(a, 2); living(st.enemies).slice(0, 2).forEach(e => dmgUnit(e, 7)); },
     enemyMissGrantsTeamCritBuf: (st) => { living(st.heroes).forEach(h => { h.critBonus = (h.critBonus || 0) + 12; }); },
-    enemyMissTriggersCounter: (st, a, t) => { a.riposte = Math.max(a.riposte || 0, 2); if (t) dmgUnit(t, 8); },
+    enemyMissTriggersCounter: (st, a, t) => { setRiposte(a, 2); if (t) dmgUnit(t, 8); },
     parryAppliesBleedAndMark: (st, a, t) => { addShield(a, 6); if (t) { addDot(t, 'bleed', 4, 2); t.marked = Math.max(t.marked || 0, 2); } },
 
     // --- Strips, Interrupts, Executions, Statuses, Torch, Cooldowns & Saves ---
@@ -216,7 +223,7 @@
     appraiseStripsAllPositives: (st, a, t) => { if (t) { t.shield = 0; t.prot = 0; t.buffs = []; } },
     forteStripsEnemyShield: (st, a, t) => { if (t) t.shield = 0; },
     shockStripsEnemyShield: (st, a, t) => { if (t) { t.shield = 0; addDot(t, 'shock', 4, 2); } },
-    stripEnemyCounterAndProt: (st, a, t) => { if (t) { t.riposte = 0; t.prot = 0; } },
+    stripEnemyCounterAndProt: (st, a, t) => { if (t) { t.riposte = null; t.prot = 0; } },
     meltEnemyProt: (st, a, t) => { if (t) { t.prot = Math.max(-40, (t.prot || 0) - 25); addDot(t, 'burn', 4, 2); } },
     shatterProtOnWallHit: (st, a, t) => { if (t) { t.prot = Math.max(-40, (t.prot || 0) - 30); dmgUnit(t, 9); } },
     invertEnemyBuffsToDots: (st, a, t) => { if (t) { t.buffs = []; addDot(t, 'blight', 5, 2); addDot(t, 'burn', 4, 2); } },

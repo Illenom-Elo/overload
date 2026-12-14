@@ -1671,7 +1671,7 @@
     }
 
     const activeImplicits = Object.keys(implicitCounts).filter((k) => implicitCounts[k] > 0);
-    const hName = String(hero.zh_name || hero.name || hero.id || 'Hero');
+    const hName = String(hero.zh_name || hero.name || hero.id || '英雄');
     const summaryText = recommendations.length
       ? (isEn
           ? `🛡️ ${hName} BiS Plan: ${recommendations.length} upgrade(s), +${totalScoreDelta} score (Infused ${infusedCount}/${maxSoulInfused})`

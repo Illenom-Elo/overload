@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-13T15:46:47Z",
+  "generated_at_utc": "2026-12-14T04:55:40Z",
   "passed": true,
   "total_cases": 21,
   "cases": [
@@ -153,27 +153,27 @@
   ],
   "screenshots": {
     "edge_pc_town.webp": {
-      "kb": 63.6,
+      "kb": 61.8,
       "src": "new_player_pc_1440x900.png"
     },
     "edge_pc_combat.webp": {
-      "kb": 60.6,
+      "kb": 57.0,
       "src": "e2e_frame2_clash.png"
     },
     "edge_mobile_town.webp": {
-      "kb": 41.4,
+      "kb": 42.5,
       "src": "qa_mobile_hamlet.png"
     },
     "edge_mobile_combat.webp": {
-      "kb": 37.6,
+      "kb": 39.8,
       "src": "qa_mobile_combat_375x812.png"
     },
     "edge_mobile_equip.webp": {
-      "kb": 46.7,
+      "kb": 49.1,
       "src": "qa_mobile_equip.png"
     },
     "edge_mobile_landscape.webp": {
-      "kb": 52.7,
+      "kb": 46.3,
       "src": "qa_mobile_landscape_844x390.png"
     }
   },
@@ -261,11 +261,11 @@
         "avgDmgTaken": 188
       },
       "w20_champion": {
-        "winPct": 80,
-        "avgTtk": 7.7,
-        "rngSpread": 1.33,
-        "afflictPct": 42.5,
-        "avgDmgTaken": 418
+        "winPct": 70,
+        "avgTtk": 6.6,
+        "rngSpread": 1.34,
+        "afflictPct": 52.5,
+        "avgDmgTaken": 436
       }
     },
     "dim3": {
@@ -368,53 +368,53 @@
       },
       "chpRegions": {
         "northern_frost": {
-          "winPct": 62.5,
+          "winPct": 50,
           "avgTtk": 6.5,
-          "rngSpread": 1.34,
-          "afflictPct": 56.3,
-          "avgDmgTaken": 432
+          "rngSpread": 1.14,
+          "afflictPct": 50,
+          "avgDmgTaken": 443
         },
         "celtic_mists": {
-          "winPct": 100,
-          "avgTtk": 6.38,
-          "rngSpread": 1.31,
-          "afflictPct": 56.3,
-          "avgDmgTaken": 374
+          "winPct": 75,
+          "avgTtk": 8.75,
+          "rngSpread": 1.55,
+          "afflictPct": 59.4,
+          "avgDmgTaken": 411
         },
         "mediterranean_hades": {
-          "winPct": 87.5,
-          "avgTtk": 6.38,
-          "rngSpread": 1.44,
-          "afflictPct": 46.9,
-          "avgDmgTaken": 388
+          "winPct": 100,
+          "avgTtk": 5.63,
+          "rngSpread": 1.27,
+          "afflictPct": 37.5,
+          "avgDmgTaken": 349
         },
         "ancient_cradle": {
-          "winPct": 62.5,
-          "avgTtk": 8.38,
-          "rngSpread": 1.39,
+          "winPct": 100,
+          "avgTtk": 8.25,
+          "rngSpread": 1.16,
           "afflictPct": 65.6,
-          "avgDmgTaken": 455
+          "avgDmgTaken": 429
         },
         "yomi_hyakki": {
-          "winPct": 75,
-          "avgTtk": 8.13,
-          "rngSpread": 1.36,
-          "afflictPct": 53.1,
-          "avgDmgTaken": 420
+          "winPct": 62.5,
+          "avgTtk": 6.88,
+          "rngSpread": 1.5,
+          "afflictPct": 56.3,
+          "avgDmgTaken": 440
         },
         "mesoamerica_eclipse": {
-          "winPct": 87.5,
-          "avgTtk": 7,
-          "rngSpread": 1.4,
-          "afflictPct": 75,
-          "avgDmgTaken": 431
+          "winPct": 75,
+          "avgTtk": 7.25,
+          "rngSpread": 1.23,
+          "afflictPct": 81.3,
+          "avgDmgTaken": 448
         },
         "rlyeh_abyss": {
           "winPct": 75,
-          "avgTtk": 8.25,
-          "rngSpread": 1.66,
-          "afflictPct": 78.1,
-          "avgDmgTaken": 455
+          "avgTtk": 6.5,
+          "rngSpread": 1.32,
+          "afflictPct": 71.9,
+          "avgDmgTaken": 426
         }
       },
       "darkestW20": {
@@ -610,261 +610,11 @@
       "m960": 4.0,
       "m480": 4.0
     },
-    "effective_foot_px": 57.8,
-    "floor_band_px": 68.1,
+    "effective_foot_px": 58.8,
+    "floor_band_px": 66.2,
     "checks_ok": [
-      "pixel_geometry_mobile_grounding_ok(foot=57.8px<=band=68.1px,pad=3.91%)"
+      "pixel_geometry_mobile_grounding_ok(foot=58.8px<=band=66.2px,pad=3.91%)"
     ],
-    "failures": []
-  },
-  "dead_wiring_gate": {
-    "repo": "/working_dir/c_62f44ee79b6c9ef9/repo/chibi-dungeon",
-    "prodFileCount": 61,
-    "gate1_events": {
-      "totalListened": 56,
-      "totalEmitted": 56,
-      "deadListeners": []
-    },
-    "gate2_config_keys": {
-      "stage2RuleKeys": {
-        "defined": 151,
-        "dead": 0
-      },
-      "bossZoneEffectKeys": {
-        "defined": 23,
-        "dead": 0
-      },
-      "bossStanceSpecKeys": {
-        "defined": 26,
-        "dead": 0
-      },
-      "mobPrimsOk": true
-    },
-    "gate3_module_hooks": [
-      {
-        "file": "dd_rpg/dd_evo_stage2_runtime.js",
-        "symbol": "executeStage2Rules",
-        "mounted": true,
-        "externalCallers": [
-          "dd_rpg/dd_combat_engine.js"
-        ],
-        "ok": true
-      },
-      {
-        "file": "dd_rpg/dd_m5_combat_feel_polish.js",
-        "symbol": "triggerImpactTier",
-        "mounted": true,
-        "externalCallers": [
-          "dd_rpg/dd_combat_engine.js",
-          "dd_rpg/dd_evo_stage2_runtime.js",
-          "dd_rpg/dd_m5_r03_real_settlement.js"
-        ],
-        "ok": true
-      },
-      {
-        "file": "dd_rpg/dd_m5_combat_feel_polish.js",
-        "symbol": "spawnDamageFloat",
-        "mounted": true,
-        "externalCallers": [
-          "dd_rpg/dd_combat_engine.js",
-          "dd_rpg/dd_m5_r03_real_settlement.js"
-        ],
-        "ok": true
-      },
-      {
-        "file": "dd_rpg/dd_m5_combat_feel_polish.js",
-        "symbol": "renderBossCounterplayStripHtml",
-        "mounted": true,
-        "externalCallers": [
-          "dd_rpg/dd_combat_tooltip.js"
-        ],
-        "ok": true
-      },
-      {
-        "file": "dd_rpg/dd_hero_motion_vfx_overhaul.js",
-        "symbol": "triggerHeroAttackMotion",
-        "mounted": true,
-        "externalCallers": [
-          "dd_rpg/dd_dd_rig_engine.js"
-        ],
-        "ok": true
-      },
-      {
-        "file": "dd_rpg/dd_mob_primitives_declone.js",
-        "symbol": "executeMobPrimitiveSkill",
-        "mounted": true,
-        "externalCallers": [
-          "dd_rpg/dd_combat_engine.js"
-        ],
-        "ok": true
-      },
-      {
-        "file": "dd_rpg/dd_boss_unique_mechs_p1.js",
-        "symbol": "executeBossUniqueMechP1",
-        "mounted": true,
-        "externalCallers": [
-          "dd_rpg/dd_combat_engine.js",
-          "dd_rpg/dd_m5_r05_boss_stance_settlement.js"
-        ],
-        "ok": true
-      },
-      {
-        "file": "dd_rpg/dd_boss_unique_mechs_p2.js",
-        "symbol": "executeBossUniqueMechP2",
-        "mounted": true,
-        "externalCallers": [
-          "dd_rpg/dd_combat_engine.js",
-          "dd_rpg/dd_m5_r05_boss_stance_settlement.js"
-        ],
-        "ok": true
-      },
-      {
-        "file": "dd_rpg/dd_r86_primitives_sfx_sweep.js",
-        "symbol": "executeSweptSkillPrimitive",
-        "mounted": true,
-        "externalCallers": [
-          "dd_rpg/dd_combat_engine.js"
-        ],
-        "ok": true
-      },
-      {
-        "file": "dd_rpg/dd_battlefield_primitives.js",
-        "symbol": "tickBattlefieldPrimitivesRoundEnd",
-        "mounted": true,
-        "externalCallers": [
-          "dd_rpg/dd_combat_engine.js",
-          "dd_rpg/dd_m5_r03_real_settlement.js"
-        ],
-        "ok": true
-      },
-      {
-        "file": "dd_rpg/dd_m5_r03_real_settlement.js",
-        "symbol": "dd_m5_r03_real_settlement.js",
-        "mounted": true,
-        "externalCallers": [
-          "index.html"
-        ],
-        "ok": true
-      },
-      {
-        "file": "dd_rpg/dd_m5_r05_boss_stance_settlement.js",
-        "symbol": "dd_m5_r05_boss_stance_settlement.js",
-        "mounted": true,
-        "externalCallers": [
-          "index.html"
-        ],
-        "ok": true
-      },
-      {
-        "file": "dd_rpg/dd_m5_r08_primitives_hud_audio.js",
-        "symbol": "DDM5PrimitivesHudAudio",
-        "mounted": true,
-        "externalCallers": [
-          "dd_rpg/dd_combat_engine.js",
-          "dd_rpg/dd_combat_tooltip.js"
-        ],
-        "ok": true
-      },
-      {
-        "file": "dd_rpg/dd_m5_r11_tooltip_highlight_polish.js",
-        "symbol": "DDM5TooltipHighlightPolish",
-        "mounted": true,
-        "externalCallers": [
-          "dd_rpg/dd_combat_tooltip.js",
-          "dd_rpg/dd_m5_r13_apex_boss_subrules.js",
-          "dd_rpg/dd_sanctuary_ux.js"
-        ],
-        "ok": true
-      },
-      {
-        "file": "dd_rpg/dd_m5_r12_stage2_event_triggers.js",
-        "symbol": "DDM5Stage2EventTriggers",
-        "mounted": true,
-        "externalCallers": [
-          "dd_rpg/dd_evo_stage2_runtime.js"
-        ],
-        "ok": true
-      },
-      {
-        "file": "dd_rpg/dd_m5_r13_apex_boss_subrules.js",
-        "symbol": "DDM5ApexBossSubrules",
-        "mounted": true,
-        "externalCallers": [
-          "dd_rpg/dd_combat_engine.js",
-          "dd_rpg/dd_combat_tooltip.js"
-        ],
-        "ok": true
-      }
-    ],
-    "passed": true,
-    "failures": []
-  },
-  "soak_matrix": {
-    "generated_at_utc": "2026-12-13T15:47:12Z",
-    "repo": "/working_dir/c_62f44ee79b6c9ef9/repo/chibi-dungeon",
-    "passed": true,
-    "metrics": {
-      "ok": true,
-      "totalRounds": 105,
-      "mutatedRounds": 105,
-      "deadlocks": 0,
-      "bossRounds": 53,
-      "mobRounds": 52,
-      "heroesCovered": 15,
-      "skillsCovered": 75,
-      "stage2Covered": 75,
-      "regionsCovered": 7,
-      "stanceBossTotal": 21,
-      "stanceBossMutated": 21,
-      "hudBadgesVerified": {
-        "available": true,
-        "stance": true,
-        "bomb": true,
-        "link": true,
-        "tileZone": true,
-        "hudDriftPx": 0,
-        "trayBelowHeadZone": true
-      },
-      "r11StorefrontGate": {
-        "available": true,
-        "setsOk": 36,
-        "setsTotal": 36,
-        "relicsOk": 15,
-        "relicsTotal": 15,
-        "kwTiersOk": true
-      },
-      "stage2TextConciseness": {
-        "total": 75,
-        "maxDesc": 26,
-        "maxSyn": 24,
-        "descOver26": 0,
-        "synOver24": 0
-      },
-      "stage2PersistOk": true,
-      "allBossesTotal": 100,
-      "allBossesMutated": 100,
-      "apexSubrulesFired": 7,
-      "apexTooltipVerified": 7,
-      "motionHeroesVerified": 15,
-      "driftPx": 0,
-      "totalVfxSpawned": 518,
-      "maxConcurrentVfxSeen": 8,
-      "vfxKindsSeen": [
-        "bomb_blast",
-        "boss_burst",
-        "link_beam",
-        "stage2_burst",
-        "stance_flash",
-        "tile_trigger",
-        "tile_wave"
-      ],
-      "leakedVfxNodes": 0,
-      "activeCountApi": 0,
-      "mobileOverflowPx": 0,
-      "mobileHitTargetMinH": 44
-    },
-    "page_errors": [],
-    "console_errors": [],
     "failures": []
   }
 }

@@ -455,10 +455,32 @@
     return h;
   }
 
+  const PREFIX_TO_REGION = Object.freeze({
+    cth: 'rlyeh_abyss',
+    nor: 'northern_frost',
+    sla: 'northern_frost',
+    grk: 'mediterranean_hades',
+    egy: 'mediterranean_hades',
+    ind: 'ancient_cradle',
+    sum: 'ancient_cradle',
+    cel: 'celtic_mists',
+    jpn: 'yomi_hyakki',
+    azt: 'mesoamerica_eclipse'
+  });
+
+  function inferRegionFromBossId(boss) {
+    const bid = typeof boss === 'string' ? boss : (boss && (boss.id || boss.bossId));
+    if (!bid) return '';
+    const prefix = String(bid).split('_')[0];
+    return PREFIX_TO_REGION[prefix] || '';
+  }
+
   function getBossArchetype(boss, regionId) {
-    const reg = (boss && boss.region) || regionId || 'northern_frost';
+    const rawReg = (boss && boss.region) || regionId || '';
+    const reg = REGION_ARCHETYPE_LIST[rawReg] ? rawReg : (inferRegionFromBossId(boss) || 'northern_frost');
     const list = REGION_ARCHETYPE_LIST[reg] || REGION_ARCHETYPE_LIST.northern_frost;
-    const key = boss && boss.id ? list[hashId(String(boss.id)) % list.length] : list[0];
+    const bid = typeof boss === 'string' ? boss : (boss && (boss.id || boss.bossId));
+    const key = bid ? list[hashId(String(bid)) % list.length] : list[0];
     return BOSS_ARCHETYPES[key];
   }
 

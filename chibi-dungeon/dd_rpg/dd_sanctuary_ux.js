@@ -743,9 +743,10 @@
       var loopHtml = hook && hook.loopShort ? '<div class="guild-mech-loop">' + esc(hook.loopShort) + '</div>' : '';
       var synHtml = hook && hook.s2Synergy ? '<div class="guild-mech-synergy">✨ ' + esc(hook.s2Synergy) + '</div>' : '';
       var tradeHtml = hook && hook.tradeoffShort ? '<div class="guild-mech-tradeoff">⚠️ ' + esc(hook.tradeoffShort) + '</div>' : '';
-      var diffSuffix = en ? ' (Click to expand 5-skill diff)' : '（点击展开5技重构明细）';
+      var diffClosed = en ? ' (Click to expand 5-skill diff)' : '（点击展开5技重构明细）';
+      var diffOpen = en ? ' (Click to collapse)' : '（点击收起）';
       var diffHtml = (ev.nextStage > 0 && ev.kitPreview && ev.kitPreview.items && ev.kitPreview.items.length)
-        ? '<details class="guild-kit-diff"><summary style="color:#fde68a;font-weight:800;cursor:pointer;">🔄 ' + esc(ev.kitPreview.summaryText) + diffSuffix + '</summary>' +
+        ? '<details class="guild-kit-diff"><summary style="color:#fde68a;font-weight:800;cursor:pointer;">🔄 ' + esc(ev.kitPreview.summaryText) + '<span class="gk-hint-closed">' + diffClosed + '</span><span class="gk-hint-open">' + diffOpen + '</span></summary>' +
           ev.kitPreview.items.filter(function (it) { return it.changes && it.changes.length; }).slice(0, 5).map(function (it) {
             return '<div class="guild-kit-diff-item"><span style="color:#a5f3fc;">• ' + esc(it.baseName) + '</span><span>→ ' + esc(it.changes.join(' · ')) + '</span></div>';
           }).join('') + '</details>'
@@ -1276,9 +1277,9 @@
 
   /* ==================== C9-1: Expedition Pre-Flight Readiness Strip ==================== */
   function computeExpeditionReadiness(gameState) {
-    var g = gameState || (global && global.G) || null;
+    var g = gameState || (global && global.DDAppState && global.DDAppState.G) || (global && global.G) || null;
     var roster = (g && Array.isArray(g.roster)) ? g.roster : [];
-    var partyUids = (g && Array.isArray(g.party)) ? g.party : [];
+    var partyUids = (g && Array.isArray(g.partyUids) && g.partyUids.length) ? g.partyUids : ((g && Array.isArray(g.party)) ? g.party : []);
     var active = [];
     for (var i = 0; i < partyUids.length; i++) {
       for (var j = 0; j < roster.length; j++) {
@@ -1295,8 +1296,8 @@
       if (stress >= 60) highStress++;
     }
     var sup = (g && g.supplies && typeof g.supplies === 'object') ? g.supplies : {};
-    var food = Number(sup.food || 0);
-    var torch = Number(sup.torch || 0);
+    var food = Number(sup.food != null ? sup.food : ((g && g.exp && g.exp.food != null) ? g.exp.food : ((g && g.food != null) ? g.food : 6)));
+    var torch = Number(sup.torch != null ? sup.torch : ((g && g.torches != null) ? g.torches : ((g && g.exp && g.exp.torches != null) ? g.exp.torches : 0)));
     var warnings = [];
     if (active.length < 4) warnings.push('party_incomplete');
     if (lowHp > 0) warnings.push('low_hp');
@@ -1636,7 +1637,20 @@
     hotBonusPct: ['持续治疗', 'HoT%'],
     shieldBonusPct: ['护盾效能', 'SHD%'],
     prot: ['减伤', 'PROT'],
-    dmgPct: ['伤害%', 'DMG%']
+    dmgPct: ['伤害%', 'DMG%'],
+    statusPotency: ['异常效能', 'POTENCY'],
+    critDmg: ['暴击伤害', 'CRIT-DMG'],
+    armorPen: ['护甲穿透', 'ARMOR-PEN'],
+    lifesteal: ['生命偷取', 'LIFESTEAL'],
+    skillHaste: ['技能极速', 'HASTE'],
+    procRate: ['触发率', 'PROC%'],
+    res_bleed: ['流血抗性', 'BLEED-RES'],
+    res_blight: ['瘟疫抗性', 'BLIGHT-RES'],
+    res_burn: ['灼烧抗性', 'BURN-RES'],
+    res_stun: ['眩晕抗性', 'STUN-RES'],
+    res_debuff: ['减益抗性', 'DEBUFF-RES'],
+    res_move: ['位移抗性', 'MOVE-RES'],
+    res_death: ['死门抗性', 'DD-RES']
   };
 
   function ensureEquipDeltaStyle() {
@@ -1756,7 +1770,7 @@
 
   function getOnboardingChecklist(state, forceEn) {
     var en = (typeof forceEn === 'boolean') ? forceEn : isEnglish();
-    var g = state || global.G || {};
+    var g = state || (global.DDAppState && global.DDAppState.G) || global.G || {};
     var party = Array.isArray(g.partyUids) ? g.partyUids : (Array.isArray(g.party) ? g.party : []);
     var sup = (g.supplies && typeof g.supplies === 'object') ? g.supplies : {};
     var roster = Array.isArray(g.roster) ? g.roster : [];
@@ -1767,7 +1781,7 @@
     var inExp = Boolean(g.exp);
     var steps = [
       { id: 'squad_4', done: party.length >= 4, label: en ? 'Form 4-Hero Squad' : '编齐 4 人小队', tip: en ? 'Pick 4 heroes in Barracks' : '在兵营选满 4 名英雄' },
-      { id: 'supplies_stocked', done: Number(sup.food || 0) >= 2 && Number(sup.torch || 0) >= 2, label: en ? 'Stock Food & Torches' : '备齐干粮与火把', tip: en ? 'Use 1-tap Supply Preset' : '一键应用补给预设' },
+      { id: 'supplies_stocked', done: Number(sup.food != null ? sup.food : ((g.exp && g.exp.food != null) ? g.exp.food : 6)) >= 2 && Number(sup.torch != null ? sup.torch : (g.torches || 0)) >= 2, label: en ? 'Stock Food & Torches' : '备齐干粮与火把', tip: en ? 'Use 1-tap Supply Preset' : '一键应用补给预设' },
       { id: 'first_equip', done: hasEquip, label: en ? 'Equip or Forge Gear' : '穿戴或锻造装备', tip: en ? 'Check green ▲+ delta badges' : '查看绿色 ▲+ 提升徽章' },
       { id: 'first_expedition', done: inExp || clearedRuns > 0, label: en ? 'Embark on First Run' : '开启首次地牢远征', tip: en ? 'Trigger 48 elemental reactions' : '在战斗中触发 48 种元素反应' }
     ];
@@ -2126,7 +2140,7 @@
     return '<div class="dd-meta-codex" data-meta-pct="' + p.completionPct + '">' +
       '<span class="dd-mc-rank">🏆 ' + escHtml(p.rankLabel) + ' (' + p.completionPct + '%)</span>' +
       '<span class="dd-mc-pill">' + (en ? 'Heroes ' : '英雄 ') + p.heroes.current + '/15</span>' +
-      '<span class="dd-mc-pill">' + (en ? 'Sets ' : '套装 ') + p.sets.current + '/36</span>' +
+      '<span class="dd-mc-pill">' + (en ? 'Sets ' : '套装 ') + p.sets.current + '/' + ((global.DDSetMechs && global.DDSetMechs.REGION_SET_MECHS) ? (Object.keys(global.DDSetMechs.REGION_SET_MECHS).length * 2) : 42) + '</span>' +
       '<span class="dd-mc-pill">' + (en ? 'Reactions ' : '反应 ') + p.reactions.current + '/48</span>' +
       '<span class="dd-mc-pill">' + (en ? 'Abyss D' : '深渊 D') + p.abyssDepth.current + '/15</span>' +
       '</div>';
@@ -2694,8 +2708,8 @@
     if (!best || best.deltaScore < 12) {
       return { shouldSwap: false, deltaScore: best ? best.deltaScore : 0, summaryText: '' };
     }
-    var cName = best.cand.name || best.cand.zh || best.cand.id || 'Hero';
-    var rName = best.rep ? (best.rep.name || best.rep.zh || best.rep.id || 'Hero') : null;
+    var cName = best.cand.zh || best.cand.name || best.cand.id || '英雄';
+    var rName = best.rep ? (best.rep.zh || best.rep.name || best.rep.id || '英雄') : null;
     var reasonsZh = [], reasonsEn = [];
     if (best.ev.diag && base.diag && best.ev.diag.score > base.diag.score) {
       reasonsZh.push('补齐队伍职能短板');
@@ -2888,7 +2902,7 @@
     // 1. Free 0-gold upgrades sitting in vault
     for (var hi = 0; hi < heroes.length; hi++) {
       var h = heroes[hi];
-      var hName = String(h.zh_name || h.name || h.id || 'Hero');
+      var hName = String(h.zh_name || h.name || h.id || '英雄');
       for (var bi = 0; bi < bag.length; bi++) {
         var cand = bag[bi];
         if (!cand || !cand.slot) continue;
@@ -3409,7 +3423,7 @@
       var st = Number.isFinite(Number(h.stress)) ? Math.max(0, Number(h.stress)) : 0;
       var lv = Number.isFinite(Number(h.level)) ? Math.max(1, Number(h.level)) : 1;
       var baseScore = lv * 10 + (hp / mhp) * 35 - st * 0.45 + elems.length * 4;
-      return { h: h, uid: String(h.uid || h.id), name: String(h.zh_name || h.name || h.id || 'Hero'), hasHeal: hasHeal, hasGuard: hasGuard, elems: elems, baseScore: baseScore };
+      return { h: h, uid: String(h.uid || h.id), name: String(h.zh_name || h.name || h.id || '英雄'), hasHeal: hasHeal, hasGuard: hasGuard, elems: elems, baseScore: baseScore };
     };
 
     var pool = list.map(analyze).sort(function (a, b) { return b.baseScore - a.baseScore; });

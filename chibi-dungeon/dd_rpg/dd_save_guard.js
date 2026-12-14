@@ -133,6 +133,22 @@
     } else {
       u.heroPath = rawPath;
     }
+    if (u.evoBranch !== undefined && u.evoBranch !== null) {
+      if (u.evoBranch !== 'branchA' && u.evoBranch !== 'branchB') {
+        u.evoBranch = null;
+        delete u.evoBranchId;
+        delete u.evoBranchName;
+      } else {
+        if (typeof u.evoBranchId !== 'string' || FORBIDDEN_KEYS[u.evoBranchId]) u.evoBranchId = '';
+        if (typeof u.evoBranchName !== 'string' || FORBIDDEN_KEYS[u.evoBranchName]) u.evoBranchName = '';
+      }
+    }
+    if (u.skillEvolution && typeof u.skillEvolution === 'object' && !Array.isArray(u.skillEvolution)) {
+      var seStage = Math.round(safeNum(u.skillEvolution.stage, 0, 0, 2));
+      var seS1 = (typeof u.skillEvolution.s1Idx === 'number' && Number.isFinite(u.skillEvolution.s1Idx) && u.skillEvolution.s1Idx >= 0 && u.skillEvolution.s1Idx <= 4) ? Math.round(u.skillEvolution.s1Idx) : null;
+      var seS2 = (typeof u.skillEvolution.s2Idx === 'number' && Number.isFinite(u.skillEvolution.s2Idx) && u.skillEvolution.s2Idx >= 0 && u.skillEvolution.s2Idx <= 4) ? Math.round(u.skillEvolution.s2Idx) : null;
+      u.skillEvolution = { stage: seStage, s1Idx: seS1, s2Idx: seS2 };
+    }
     return u;
   }
 
@@ -610,6 +626,24 @@
     return { healthy: okCnt === checks.length, score: score, passedCount: okCnt, totalCount: checks.length, checks: checks };
   }
 
+  var SAVE_ERROR_ZH_MAP = {
+    empty_input: '存档内容为空，请选择有效的 JSON 存档文件',
+    payload_too_large: '存档体积超过上限（最大 512KB），导入已拒绝',
+    invalid_json: '存档文件不是合法的 JSON 格式',
+    invalid_root: '存档数据结构异常，缺少根节点对象',
+    checksum_mismatch: '存档防篡改校验失败，文件可能已损坏或被修改',
+    import_returned_empty: '存档导入未返回有效状态',
+    import_exception: '存档导入过程发生异常',
+    export_exception: '存档导出过程发生异常'
+  };
+
+  function formatSaveErrorZh(errCode) {
+    var k = String(errCode == null ? '' : errCode).trim();
+    if (!k) return '未知存档校验异常';
+    if (Object.prototype.hasOwnProperty.call(SAVE_ERROR_ZH_MAP, k)) return SAVE_ERROR_ZH_MAP[k];
+    return /^[a-z0-9_]+$/i.test(k) ? '存档校验异常（格式或签名无效）' : k;
+  }
+
   if (global && global.DDEvents && typeof global.DDEvents.on === 'function') {
     global.DDEvents.on('save:export_request', function (ev) {
       try {
@@ -624,11 +658,12 @@
     global.DDEvents.on('save:import_request', function (ev) {
       try {
         var res = importSaveSnapshot((ev && (ev.raw || ev.payload || ev.snapshot)) || null);
-        global.DDEvents.emit('save:import_done', res || { ok: false, error: 'import_returned_empty' });
+        if (res && !res.ok && !res.errorZh) res.errorZh = formatSaveErrorZh(res.error);
+        global.DDEvents.emit('save:import_done', res || { ok: false, error: 'import_returned_empty', errorZh: formatSaveErrorZh('import_returned_empty') });
       } catch (err) {
         var msg = (err && err.message) ? err.message : String(err || 'import_exception');
         if (typeof console !== 'undefined' && console && typeof console.error === 'function') console.error('[DDSaveGuard] save:import_request failed:', msg);
-        global.DDEvents.emit('save:import_done', { ok: false, error: msg });
+        global.DDEvents.emit('save:import_done', { ok: false, error: msg, errorZh: formatSaveErrorZh(msg) });
       }
     });
     global.DDEvents.on('save:health_check', function (ev) {
@@ -652,6 +687,7 @@
     exportSaveSnapshot: exportSaveSnapshot,
     importSaveSnapshot: importSaveSnapshot,
     computeSaveHealthDashboard: computeSaveHealthDashboard,
-    computeSaveIntegrityChecklist: computeSaveIntegrityChecklist
+    computeSaveIntegrityChecklist: computeSaveIntegrityChecklist,
+    formatSaveErrorZh: formatSaveErrorZh
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -31,12 +31,12 @@
     const applied = [];
 
     if (eff.dmgOnStay > 0) {
-      const dmg = Math.max(1, Math.round(eff.dmgOnStay));
+      const dmg = Math.max(1, Math.min(3, Math.round(eff.dmgOnStay * 0.5)));
       unit.hp = Math.max(1, (unit.hp || 1) - dmg);
       applied.push(`dmgOnStay:${dmg}`);
     }
     if (eff.stressTick > 0) {
-      const st = Math.max(1, Math.round(eff.stressTick));
+      const st = Math.max(1, Math.min(1, Math.round(eff.stressTick * 0.2)));
       unit.stress = Math.min(200, (unit.stress || 0) + st);
       applied.push(`stressTick:${st}`);
     }
@@ -46,17 +46,17 @@
     if (eff.freezeTick > 0) { addDotSafe(unit, 'freeze', eff.freezeTick, 2); applied.push(`freeze:${eff.freezeTick}`); }
     if (eff.shockTick > 0) { addDotSafe(unit, 'shock', eff.shockTick, 2); applied.push(`shock:${eff.shockTick}`); }
 
-    if (eff.blindChance > 0) { unit.blind = Math.max(unit.blind || 0, 1); applied.push('blind'); }
-    if (eff.stunChance > 0) { unit.stunned = true; applied.push('stun'); }
+    if (eff.blindChance > 0) { if (!unit._m5BlindApplied) { unit.blind = Math.max(unit.blind || 0, 1); unit._m5BlindApplied = true; } applied.push('blind'); }
+    if (eff.stunChance > 0) { if (!(unit.stunImmunity > 0)) { unit.stunned = true; unit.stunImmunity = 2; } applied.push('stun'); }
     if (eff.grievous) { unit.grievous = Math.max(unit.grievous || 0, 2); applied.push('grievous'); }
     if (eff.healBlock) { unit.healBlock = Math.max(unit.healBlock || 0, 2); applied.push('healBlock'); }
-    if (eff.protShred > 0) { unit.prot = Math.max(-50, (unit.prot || 0) - eff.protShred); applied.push(`protShred:${eff.protShred}`); }
+    if (eff.protShred > 0) { unit.prot = Math.max(0, (unit.prot || 0) - Math.min(8, eff.protShred)); applied.push(`protShred:${eff.protShred}`); }
     if (eff.pushBack > 0) { unit.rank = Math.min(4, (Number(unit.rank) || 1) + eff.pushBack); applied.push(`pushBack:${eff.pushBack}`); }
-    if (eff.rootSlow > 0) { unit.spd = Math.max(0, (unit.spd || 5) - eff.rootSlow); unit.rooted = Math.max(unit.rooted || 0, 1); applied.push(`rootSlow:${eff.rootSlow}`); }
-    if (eff.slowSpd > 0) { unit.spd = Math.max(0, (unit.spd || 5) - eff.slowSpd); applied.push(`slowSpd:${eff.slowSpd}`); }
-    if (eff.dodgeDown > 0) { unit.dodge = Math.max(0, (unit.dodge || 0) - eff.dodgeDown); applied.push(`dodgeDown:${eff.dodgeDown}`); }
-    if (eff.dmgDown > 0) { unit.dmgModPct = (unit.dmgModPct || 0) - eff.dmgDown; applied.push(`dmgDown:${eff.dmgDown}`); }
-    if (eff.bothDmgUp > 0) { unit.dmgModPct = (unit.dmgModPct || 0) + eff.bothDmgUp; applied.push(`bothDmgUp:${eff.bothDmgUp}`); }
+    if (eff.rootSlow > 0) { unit.spd = Math.max(2, (unit.spd || 5) - Math.min(2, eff.rootSlow)); unit.rooted = Math.max(unit.rooted || 0, 1); applied.push(`rootSlow:${eff.rootSlow}`); }
+    if (eff.slowSpd > 0) { const _slCap = (unit.isBoss || unit.tier === 'boss') ? 2 : 1; unit.spd = Math.max(2, (unit.spd || 5) - Math.min(_slCap, eff.slowSpd)); applied.push(`slowSpd:${eff.slowSpd}`); }
+    if (eff.dodgeDown > 0) { unit.dodge = Math.max(0, (unit.dodge || 0) - Math.min(8, eff.dodgeDown)); applied.push(`dodgeDown:${eff.dodgeDown}`); }
+    if (eff.dmgDown > 0) { unit.dmgModPct = Math.max(-15, (unit.dmgModPct || 0) - Math.min(8, eff.dmgDown)); applied.push(`dmgDown:${eff.dmgDown}`); }
+    if (eff.bothDmgUp > 0) { unit.dmgModPct = Math.min(20, (unit.dmgModPct || 0) + Math.min(10, eff.bothDmgUp)); applied.push(`bothDmgUp:${eff.bothDmgUp}`); }
     if (eff.cdDelay > 0) { unit.cdDelay = (unit.cdDelay || 0) + eff.cdDelay; applied.push(`cdDelay:${eff.cdDelay}`); }
     if (eff.armorPierce) { unit.vulnerable = Math.max(unit.vulnerable || 0, 2); applied.push('armorPierce:vuln'); }
     if (eff.shuffleTeam) { unit.rank = ((Number(unit.rank) || 1) % 4) + 1; applied.push('shuffleTeam'); }

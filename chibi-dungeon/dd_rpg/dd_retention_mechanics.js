@@ -614,7 +614,7 @@
     const duplicateWarnings = [];
     for (let hi = 0; hi < heroes.length; hi++) {
       const h = heroes[hi];
-      const hName = String(h.zh_name || h.name || h.id || 'Hero');
+      const hName = String(h.zh_name || h.name || h.id || '英雄');
       const eq = h.equip || h.equipment || {};
       for (let si = 0; si < slots.length; si++) {
         const it = eq[slots[si]];

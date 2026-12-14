@@ -29,7 +29,7 @@
         kind: 'iron_bear_trap',
         dur: 3,
         ownerUid: actor.uid,
-        baseDmg: 9,
+        baseDmg: 4,
       });
       return { wired: true, heroId: 'longcat_hunter', mode: 'bear_trap_plant', zone };
     }
@@ -73,8 +73,10 @@
         kind: 'resonance_stage',
         dur: 2,
         ownerUid: actor.uid,
-        baseDmg: 5,
+        baseDmg: 3,
       });
+      const _rsRelief = (typeof state.torch === 'number' && state.torch >= 50) ? 4 : 3;
+      for (const _h of (state.heroes || [])) { if (_h && !_h.dead && typeof _h.stress === 'number') _h.stress = Math.max(0, _h.stress - _rsRelief); }
       return { wired: true, heroId: 'minimax_conch', mode: 'resonance_stage_deploy', zone };
     }
 
@@ -89,7 +91,7 @@
         label: '延迟和弦',
         icon: '🔔',
         turns: 1,
-        baseDmg: 10,
+        baseDmg: 4,
         elem: 'freeze',
       });
       return { wired: true, heroId: 'minimax_conch', mode: 'crescendo_bomb_plant', bomb };
@@ -111,7 +113,7 @@
         kind: 'superconduct_tile',
         dur: 2,
         ownerUid: actor.uid,
-        baseDmg: 7,
+        baseDmg: 3,
       });
       return { wired: true, heroId: 'sd_seed', mode: 'superconduct_tile_deploy', zone };
     }
@@ -122,7 +124,7 @@
         label: '瘟疫延时罐',
         icon: '🧪',
         turns: 2,
-        baseDmg: 9,
+        baseDmg: 4,
         elem: 'blight',
         detonateOnPush: true,
       });

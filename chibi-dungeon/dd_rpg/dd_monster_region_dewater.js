@@ -139,6 +139,72 @@
       }
     }
 
+    // Pass 2 (M5_R16): Eliminate ALL remaining duplicate skill names & descriptions across 500 monsters
+    const seenNames = new Set();
+    const seenDescs = new Set();
+    let namesDecloned = 0;
+    let descsDecloned = 0;
+    const _effZh = {
+      bleed: '流血', blight: '枯萎', burn: '灼烧', stun: '眩晕',
+      mark: '印记', push: '击退', pull: '拉近', guard: '护卫',
+      riposte: '反击', stealth: '潜行', heal: '治疗', buff: '强化',
+      selfBuff: '自增益', debuff: '削弱', torchDelta: '火把扰动', shuffle: '乱阵'
+    };
+
+    for (let i = 0; i < keys.length; i++) {
+      const m = monstersDb[keys[i]];
+      if (!m || !Array.isArray(m.skills)) continue;
+      const monTag = String(m.zh_name || m.id || ('M' + i)).replace(/[·•\s]/g, '').slice(-3) || ('怪' + i);
+      const flavor = REGION_FLAVORS[m.region] || REGION_FLAVORS.yomi_hyakki;
+
+      for (let j = 0; j < m.skills.length; j++) {
+        const sk = m.skills[j];
+        if (!sk) continue;
+
+        let curName = String(sk.name || ('技能' + (j + 1)));
+        if (seenNames.has(curName) && !(sk.phaseReq >= 2)) {
+          const baseRoot = curName.replace(/^[\u4e00-\u9fa5]{1,2}·/, '');
+          let candidate = monTag + '·' + baseRoot;
+          if (seenNames.has(candidate)) {
+            const pre = flavor.prefixes[(i + j) % flavor.prefixes.length];
+            candidate = monTag + '·' + pre + baseRoot.slice(-2);
+          }
+          let nTry = 2;
+          while (seenNames.has(candidate)) {
+            candidate = monTag + '·' + baseRoot.slice(-2) + nTry;
+            nTry++;
+          }
+          sk.name = candidate;
+          curName = candidate;
+          namesDecloned++;
+        }
+        seenNames.add(curName);
+
+        let curDesc = String(sk.desc || '').trim();
+        if (!curDesc || seenDescs.has(curDesc)) {
+          const scopeZh = sk.targetScope === 'all' ? '全体' : (sk.type === 'heal' || sk.type === 'buff' ? '友方' : '单体');
+          const dmgPart = (sk.dmgMax > 0) ? (scopeZh + sk.dmgMin + '-' + sk.dmgMax + '伤') : (scopeZh + '战术');
+          const effList = Array.isArray(sk.effects)
+            ? sk.effects.map((e) => (e && _effZh[e.type]) || '').filter(Boolean)
+            : [];
+          const uniqEff = Array.from(new Set(effList)).slice(0, 2).join('+');
+          const stressPart = (sk.stress > 0) ? ('·压+' + sk.stress) : '';
+          const tacSpec = (curDesc ? curDesc.replace(/。$/, '') + '；' : '')
+            + '【' + (m.zh_name || monTag) + '】' + dmgPart + (uniqEff ? '·' + uniqEff : '') + stressPart + '。';
+          let dCandidate = tacSpec;
+          let dTry = 2;
+          while (seenDescs.has(dCandidate)) {
+            dCandidate = tacSpec.replace(/。$/, '') + '（技' + (j + 1) + (dTry > 2 ? '#' + dTry : '') + '）。';
+            dTry++;
+          }
+          sk.desc = dCandidate;
+          curDesc = dCandidate;
+          descsDecloned++;
+        }
+        seenDescs.add(curDesc);
+      }
+    }
+
     let cloneHitsRemaining = 0;
     for (let i = 0; i < keys.length; i++) {
       const m = monstersDb[keys[i]];
@@ -147,7 +213,7 @@
         if (s && CLONE_SKILL_NAMES.has(s.name)) cloneHitsRemaining++;
       }
     }
-    return { refactored, cloneHitsRemaining };
+    return { refactored, cloneHitsRemaining, namesDecloned, descsDecloned, uniqueNames: seenNames.size, uniqueDescs: seenDescs.size };
   }
 
   const api = {

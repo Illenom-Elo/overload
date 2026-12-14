@@ -56,11 +56,18 @@
   function renderBossCounterplayStripHtml(boss) {
     if (!boss || (!boss.id && !boss.bossId)) return '';
     const spec = lookupBossUniqueSpec(boss.id || boss.bossId);
-    if (!spec || !spec.counterplayZh) return '';
+    if (!spec || (!spec.telegraphZh && !spec.counterplayZh)) return '';
+    const mechHtml = spec.telegraphZh
+      ? '<div class="dd-m5-cp-mech">⚡ 机制：' + escHtml(spec.telegraphZh) + '</div>'
+      : '';
+    const tipHtml = spec.counterplayZh
+      ? '<div class="dd-m5-cp-tip">💡 反制：' + escHtml(spec.counterplayZh) + '</div>'
+      : '';
     return (
       '<div class="dd-m5-counterplay-strip" data-boss-counterplay="' + escHtml(spec.mechId) + '">' +
-        '<span class="dd-m5-cp-badge">' + escHtml(spec.icon || '⚠️') + ' ' + escHtml(spec.nameZh) + '</span>' +
-        '<span class="dd-m5-cp-tip">💡 反制：' + escHtml(spec.counterplayZh) + '</span>' +
+        '<div class="dd-m5-cp-head"><span class="dd-m5-cp-badge">' + escHtml(spec.icon || '⚠️') + ' ' + escHtml(spec.nameZh) + '</span></div>' +
+        mechHtml +
+        tipHtml +
       '</div>'
     );
   }
@@ -68,9 +75,11 @@
   const POLISH_CSS = [
     '@keyframes ddM5PopNum{0%{opacity:0;transform:translate3d(-50%,6px,0) scale(0.65)}24%{opacity:1;transform:translate3d(-50%,-10px,0) scale(var(--m5-peak,1.2))}100%{opacity:0;transform:translate3d(-50%,-34px,0) scale(0.95)}}',
     '.dd-m5-float-num{position:absolute;pointer-events:none;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,0.85);will-change:transform,opacity;animation:ddM5PopNum 680ms cubic-bezier(0.16,1,0.3,1) forwards;}',
-    '.dd-m5-counterplay-strip{display:flex;align-items:center;gap:8px;padding:4px 10px;border-radius:8px;background:rgba(15,23,42,0.92);border:1px solid rgba(250,204,21,0.45);font-size:12px;color:#fef3c7;line-height:1.35;}',
+    '.dd-m5-counterplay-strip{display:flex;flex-direction:column;gap:3px;padding:6px 10px;border-radius:8px;background:rgba(15,23,42,0.92);border:1px solid rgba(250,204,21,0.45);font-size:11.5px;color:#fef3c7;line-height:1.38;margin-top:4px;}',
+    '.dd-m5-cp-head{display:flex;align-items:center;gap:6px;}',
     '.dd-m5-cp-badge{font-weight:800;color:#fde047;white-space:nowrap;}',
-    '.dd-m5-cp-tip{color:#e2e8f0;}',
+    '.dd-m5-cp-mech{color:#fca5a5;word-break:break-word;}',
+    '.dd-m5-cp-tip{color:#e2e8f0;word-break:break-word;}',
   ].join('\n');
 
   function injectPolishStyles(doc) {

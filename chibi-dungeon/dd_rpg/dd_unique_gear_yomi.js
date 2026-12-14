@@ -94,6 +94,7 @@
       uniqueMechId: 'yomi_m01',
       hook: 'on_hit',
       name: '八首噬血斩',
+      descZh: '命中流血目标溅射邻敌40%伤害(至少2点)并挂流血(3/2T)；目标无流血则反噬+4压力',
       run(state, ctx) {
         const { unit, target, dmg } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -118,6 +119,7 @@
       uniqueMechId: 'yomi_m02',
       hook: 'on_attack_pre',
       name: '酒吞醉狂',
+      descZh: '压力≥35，本次增伤 +28% 且穿甲 +25%，代价命中 -8',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.stress || 0) < 35) return null;
@@ -132,6 +134,7 @@
       uniqueMechId: 'yomi_m03',
       hook: 'on_hurt',
       name: '九尾妖惑镜',
+      descZh: '高血反惑攻击者挂虚空与闪避 -12，消耗火把 -5',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
@@ -149,6 +152,7 @@
       uniqueMechId: 'yomi_m04',
       hook: 'on_hurt',
       name: '崇德怨念反噬',
+      descZh: '受重创反弹 8 真伤并护甲 +18%，自身承压 +6',
       run(state, ctx) {
         const { unit, attacker, dmg } = ctx;
         if ((dmg || 0) < Math.max(4, Math.round((unit.maxHp || 50) * 0.15))) return null;
@@ -167,6 +171,7 @@
       uniqueMechId: 'yomi_m05',
       hook: 'on_turn_start',
       name: '黄泉污秽转生',
+      descZh: '转化 1 层持续伤为 +10 护盾与 +3 速度，代价 1T 受疗 -15%',
       run(state, ctx) {
         const { unit } = ctx;
         if (!Array.isArray(unit.dots) || unit.dots.length === 0) return null;
@@ -183,6 +188,7 @@
       uniqueMechId: 'yomi_m06',
       hook: 'on_kill',
       name: '雷暴追步',
+      descZh: '击杀前移 1 格、闪避 +18 并全技能 CD -1，代价 1T 护甲 -10%',
       run(state, ctx) {
         const { unit } = ctx;
         safeMove(state, unit, -1);
@@ -202,6 +208,7 @@
       uniqueMechId: 'yomi_m07',
       hook: 'on_reaction',
       name: '黑日蚀链',
+      descZh: '反应引动黑日：火把 -10、追加 10 真伤与易伤，全队 +3 压力',
       run(state, ctx) {
         const { target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -220,6 +227,7 @@
       uniqueMechId: 'yomi_m08',
       hook: 'on_hit',
       name: '天鼓连锁雷',
+      descZh: '暴击感电并连锁后排 7 点雷电真伤，自身 1T 速度 -2',
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!isCrit) return null;
@@ -242,6 +250,7 @@
       uniqueMechId: 'yomi_m09',
       hook: 'on_turn_start',
       name: '黑风移阵',
+      descZh: '奇数回合护佑 1 号位闪避 +12 并减压 6，自身 1T 闪避 -8',
       run(state, ctx) {
         const { unit } = ctx;
         if (((state.round || 1) % 2) !== 1 || (unit.rank || 1) < 3) return null;
@@ -259,6 +268,7 @@
       uniqueMechId: 'yomi_m10',
       hook: 'on_attack_pre',
       name: '三剑断甲',
+      descZh: '命中前排重甲削半护盾且增伤+24%；命中轻甲目标则伤害-10%',
       run(state, ctx) {
         const { target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -281,6 +291,7 @@
       uniqueMechId: 'yomi_l11',
       hook: 'on_kill',
       name: '饿者噬骸',
+      descZh: '吞噬残骸回复 +10 生命与 +6 护盾，承压 +5',
       run(state, ctx) {
         const { unit } = ctx;
         const corpseIdx = (state.enemies || []).findIndex((e) => e.isCorpse && !e.dead);
@@ -299,6 +310,7 @@
       uniqueMechId: 'yomi_l12',
       hook: 'on_hit',
       name: '赤鬼震慑',
+      descZh: '震退标记/眩晕目标 1 格并破甲 -10%，自身 1T 闪避 -6',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -316,6 +328,7 @@
       uniqueMechId: 'yomi_l13',
       hook: 'on_turn_start',
       name: '白面伪装',
+      descZh: '首回合进入 1T 潜行且暴击 +15%',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.round || 1) === 1 && !unit._foxMaskUsed) {
@@ -338,6 +351,7 @@
       uniqueMechId: 'yomi_l14',
       hook: 'on_hurt',
       name: '鸟居结界',
+      descZh: '明光受击净化1层持续伤并回复火把+6；暗光受击则反噬自身+4压力',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) >= 50) {
@@ -356,6 +370,7 @@
       uniqueMechId: 'yomi_l15',
       hook: 'on_attack_pre',
       name: '怨勾玉疾袭',
+      descZh: '速度压制 ≥3，增伤 +18% 且暴击 +10%，代价自损 3 HP',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -371,6 +386,7 @@
       uniqueMechId: 'yomi_l16',
       hook: 'on_hurt',
       name: '黑甲武士反斩',
+      descZh: '前排近身受击进入 1T 反击且增伤 +8%，代价速度 -2',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || (attacker.rank || 1) > 2) return null;
@@ -386,6 +402,7 @@
       uniqueMechId: 'yomi_l17',
       hook: 'on_hit',
       name: '络新妇缚丝',
+      descZh: '拉拽后排目标前移 1 格并减速 -4（2T）',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -407,6 +424,7 @@
       uniqueMechId: 'yomi_l18',
       hook: 'on_reaction',
       name: '封魔咒印',
+      descZh: '反应封魔令目标降攻 -18%（2T）并自减压 5，消耗火把 -4',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -422,6 +440,7 @@
       uniqueMechId: 'yomi_l19',
       hook: 'on_turn_start',
       name: '青火鬼灯',
+      descZh: '暗光引燃青火：自身增伤 +14% 并灼烧敌人，火把 -3',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) > 40) return null;
@@ -440,6 +459,7 @@
       uniqueMechId: 'yomi_l20',
       hook: 'on_turn_start',
       name: '神乐祓禊',
+      descZh: '为最高压队友减压 8 并赋予抗压 +10%，自身承压 +3',
       run(state, ctx) {
         const { unit } = ctx;
         const stressed = (state.heroes || []).filter((h) => !h.dead && (h.stress || 0) >= 50);

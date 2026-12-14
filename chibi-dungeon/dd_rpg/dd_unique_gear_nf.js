@@ -93,6 +93,7 @@
       uniqueMechId: 'nf_m01',
       hook: 'on_attack_pre',
       name: '芬里尔噬链狂袭',
+      descZh: '血量 ≤60% 触发增伤 +28% 与穿甲 +30%，自身 +5 压力',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -108,6 +109,7 @@
       uniqueMechId: 'nf_m02',
       hook: 'on_hit',
       name: '耶梦加得环世毒',
+      descZh: '剧毒蔓延至相邻敌人，自身 1T 速度 -2',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -124,6 +126,7 @@
       uniqueMechId: 'nf_m03',
       hook: 'on_kill',
       name: '海拉冥霜收魂',
+      descZh: '击杀令存活敌全员陷入冻结（2T），火把 -8',
       run(state, ctx) {
         const { unit } = ctx;
         (state.enemies || []).forEach((e) => {
@@ -142,6 +145,7 @@
       uniqueMechId: 'nf_m04',
       hook: 'on_hurt',
       name: '苏尔特尔烬甲爆',
+      descZh: '受击反烧攻击者（5/2T）并回火把 +6，自灼 3 HP',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
@@ -157,6 +161,7 @@
       uniqueMechId: 'nf_m05',
       hook: 'on_reaction',
       name: '尼德霍格噬根腐',
+      descZh: '反应啃蚀目标护甲 -18% 并追加 9 真伤，自身 +5 压力',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -172,6 +177,7 @@
       uniqueMechId: 'nf_m06',
       hook: 'on_turn_start',
       name: '尤弥尔寒冰巨步',
+      descZh: '1 号位起手获 +12 护盾与抗移位 +50%，代价闪避 -10',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) !== 1) return null;
@@ -187,6 +193,7 @@
       uniqueMechId: 'nf_m07',
       hook: 'on_attack_pre',
       name: '奥丁独眼洞悉',
+      descZh: '攻击标记目标增伤 +24% 且暴击 +18%，自身 +4 压力',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse || !target.marked) return null;
@@ -201,6 +208,7 @@
       uniqueMechId: 'nf_m08',
       hook: 'on_hit',
       name: '堕落雷神链锤',
+      descZh: '暴击感电并击退目标 1 格，自身 1T 闪避 -8',
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!target || target.dead || target.isCorpse || !isCrit) return null;
@@ -217,6 +225,7 @@
       uniqueMechId: 'nf_m09',
       hook: 'on_turn_start',
       name: '洛基诡计换影',
+      descZh: '偶数回合起手换位并潜行 1T，自身 +4 压力',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.round || 1) % 2 !== 0) return null;
@@ -232,6 +241,7 @@
       uniqueMechId: 'nf_m10',
       hook: 'on_kill',
       name: '法夫纳贪金龙息',
+      descZh: '击杀掠金 +80G 且增伤 +15%（2T），承压 +6',
       run(state, ctx) {
         const { unit } = ctx;
         state.bonusGold = (state.bonusGold || 0) + 80;
@@ -247,6 +257,7 @@
       uniqueMechId: 'nf_l11',
       hook: 'on_hurt',
       name: '芭芭雅嘎铁臼碾',
+      descZh: '受击震退攻击者 1 格并减速 -3，自身命中 -5',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
@@ -262,6 +273,7 @@
       uniqueMechId: 'nf_l12',
       hook: 'on_turn_start',
       name: '黑神暗球吸光',
+      descZh: '吞光 -10 换取 1T 暴击 +12%',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) < 40) return null;
@@ -276,6 +288,7 @@
       uniqueMechId: 'nf_l13',
       hook: 'on_attack_pre',
       name: '莫拉娜冬镰收割',
+      descZh: '对冻结目标增伤 +22%，自身 1T 护甲 -6%',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -290,6 +303,7 @@
       uniqueMechId: 'nf_l14',
       hook: 'on_reaction',
       name: '佩伦雷斧劈雷',
+      descZh: '反应追加 7 点雷电真伤，自身 1T 速度 -2',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -304,6 +318,7 @@
       uniqueMechId: 'nf_l15',
       hook: 'on_turn_start',
       name: '斯瓦罗格锻炉护',
+      descZh: '前 2 回合淬甲 +12% 且火把 +5，代价闪避 -5',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.round || 1) > 2) return null;
@@ -319,6 +334,7 @@
       uniqueMechId: 'nf_l16',
       hook: 'on_hit',
       name: '冰霜渡鸦啄目',
+      descZh: '命中后排降命 -12（2T），火把 -3',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse || (target.rank || 1) < 3) return null;
@@ -333,6 +349,7 @@
       uniqueMechId: 'nf_l17',
       hook: 'on_hurt',
       name: '极北狼皮御寒',
+      descZh: '受击抖落 1 层持续伤并回血 +5，代价速度 -2',
       run(state, ctx) {
         const { unit } = ctx;
         if (!Array.isArray(unit.dots) || unit.dots.length === 0) return null;
@@ -348,6 +365,7 @@
       uniqueMechId: 'nf_l18',
       hook: 'on_turn_start',
       name: '琥珀暖心护符',
+      descZh: '压力 ≥30 抚慰减压 6，消耗火把 -3',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.stress || 0) < 30) return null;
@@ -362,6 +380,7 @@
       uniqueMechId: 'nf_l19',
       hook: 'on_kill',
       name: '冻土骨哨集结',
+      descZh: '击杀吹哨令全队速 +2（1T），自身 +3 压力',
       run(state, ctx) {
         const { unit } = ctx;
         (state.heroes || []).forEach((h) => {
@@ -377,6 +396,7 @@
       uniqueMechId: 'nf_l20',
       hook: 'on_turn_start',
       name: '永冬提灯破霜',
+      descZh: '低光 ≤50 回火把 +10 且命中 +8，自身 +3 压力',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) > 50) return null;

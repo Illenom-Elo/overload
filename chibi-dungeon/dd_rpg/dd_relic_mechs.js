@@ -89,6 +89,8 @@
       uniqueMechId: 'relic_ds_whale',
       hook: 'on_hurt',
       name: '深渊潮汐圣契',
+      descZh: '受击时为全体存活队友提供+10%护甲(1T)，并对攻击者反挂2层冻结',
+      costZh: '自身1T速度-2',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         (state.heroes || []).forEach((h) => {
@@ -108,6 +110,8 @@
       uniqueMechId: 'relic_gpt_dragon',
       hook: 'on_attack_pre',
       name: '暴君龙心王契',
+      descZh: '位于前排(1-2号位)出手前增伤+22%且穿甲+20%(1T)',
+      costZh: '自身+4压力',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -123,6 +127,8 @@
       uniqueMechId: 'relic_claude_flame',
       hook: 'on_turn_start',
       name: '辉阳诗篇圣契',
+      descZh: '火把≥65起手时为当前最残血队友回复+7生命',
+      costZh: '消耗火把-5',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) < 65) return null;
@@ -138,6 +144,8 @@
       uniqueMechId: 'relic_gemini_cat',
       hook: 'on_reaction',
       name: '双子星棱镜契',
+      descZh: '触发元素反应时对目标追加10点真伤，并获得+12%暴击(1T)',
+      costZh: '自身1T闪避-6',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -153,6 +161,8 @@
       uniqueMechId: 'relic_grok_vamp',
       hook: 'on_hit',
       name: '腥红血月宫廷契',
+      descZh: '命中处于流血状态的目标时吸取+8生命',
+      costZh: '自身+3压力',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -169,6 +179,8 @@
       uniqueMechId: 'relic_sd_seed',
       hook: 'on_reaction',
       name: '世界树孢子圣契',
+      descZh: '触发元素反应时将孢子溅射至另一名存活敌人并施加剧毒(4/2T)',
+      costZh: '消耗火把-4',
       run(state, ctx) {
         const { unit, target } = ctx;
         const others = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse && e !== target);
@@ -184,6 +196,8 @@
       uniqueMechId: 'relic_minimax_conch',
       hook: 'on_turn_start',
       name: '潮音咏叹圣契',
+      descZh: '位于后排(3-4号位)起手时为全队有压力队友减压4点',
+      costZh: '自身1T护甲-8%',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) < 3) return null;
@@ -200,6 +214,8 @@
       uniqueMechId: 'relic_kimi_moon',
       hook: 'on_kill',
       name: '长夜银月剑契',
+      descZh: '击杀敌人后锁定下名存活敌人(标记2T且闪避-12)并回复火把+6',
+      costZh: '自身1T护甲-6%',
       run(state, ctx) {
         const { unit } = ctx;
         const next = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse)[0];
@@ -218,6 +234,8 @@
       uniqueMechId: 'relic_glm_fox',
       hook: 'on_attack_pre',
       name: '幽冥狐火暗契',
+      descZh: '潜行态或火把≤35出手前增伤+24%且暴击+15%(1T)',
+      costZh: '消耗火把-5',
       run(state, ctx) {
         const { unit } = ctx;
         if (!(unit.stealth > 0) && (state.torch == null ? 60 : state.torch) > 35) return null;
@@ -232,6 +250,8 @@
       uniqueMechId: 'relic_qwen_summon',
       hook: 'on_hit',
       name: '星穹矩阵蜂契',
+      descZh: '命中挂2层感电，场上≥2名敌人时遥控蜂群追加电击敌后排6点真伤',
+      costZh: '自身+3压力',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -249,6 +269,8 @@
       uniqueMechId: 'relic_wenxin_antique',
       hook: 'on_hurt',
       name: '镇窑青花玉契',
+      descZh: '受击凝成+10护盾(上限60%最大生命)并获得+40%抗移位(2T)',
+      costZh: '自身1T速度-2',
       run(state, ctx) {
         const { unit } = ctx;
         unit.shield = Math.min(Math.round((unit.maxHp || 50) * 0.6), (unit.shield || 0) + 10);
@@ -263,6 +285,8 @@
       uniqueMechId: 'relic_mistral_baguette',
       hook: 'on_hit',
       name: '烤炉骑士剑契',
+      descZh: '暴击命中时追加流血(4/2T)并令自身获得+12闪避(1T)',
+      costZh: '自身1T护甲-6%',
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!target || target.dead || target.isCorpse || !isCrit) return null;
@@ -278,6 +302,8 @@
       uniqueMechId: 'relic_llama_alpaca',
       hook: 'on_turn_start',
       name: '卢恩牧歌星契',
+      descZh: '压力≥35起手时获得+20%增伤与+10命中(1T)',
+      costZh: '自身+3压力',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.stress || 0) < 35) return null;
@@ -293,6 +319,8 @@
       uniqueMechId: 'relic_longcat_hunter',
       hook: 'on_attack_pre',
       name: '苍月猎魂狼契',
+      descZh: '瞄准巨型单位/精英/Boss出手前增伤+26%且暴击+14%(1T)',
+      costZh: '自身1T闪避-8',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -309,6 +337,8 @@
       uniqueMechId: 'relic_mimo_jester',
       hook: 'on_hit',
       name: '终幕假面狂契',
+      descZh: '命中魅惑或破绽目标时为全体存活队友减压5点',
+      costZh: '自身1T护甲-8%',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;

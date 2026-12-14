@@ -238,6 +238,9 @@
     'act-rush-hero', 'act-cast-hero', 'act-slam-hero', 'act-ranged-hero',
     'act-guard-hero', 'act-rush-enemy', 'act-cast-enemy', 'act-slam-enemy',
     'act-ranged-enemy', 'act-guard-enemy', 'act-pounce-enemy', 'act-roar-enemy',
+    'act-move-fwd', 'act-move-back', 'act-move-fwd-enemy', 'act-move-back-enemy', 'walking-fwd', 'walking-back', 'clash-attacker', 'clash-target', 'clash-dim',
+    'act-flurry-hero', 'act-execute-hero', 'act-throw-hero', 'act-retreat-hero',
+    'act-detonate-hero', 'act-boss-ult-enemy', 'act-boss-phase2', 'act-support',
     'dd-crit-flash', 'dd-virtue-awaken', 'dd-afflict-shudder', 'dd-hitstop-freeze',
     'dd-cue-shield', 'dd-cue-break', 'dd-cue-bleed', 'dd-cue-blight'
   ];
@@ -255,10 +258,32 @@
     for (var i = 0; i < TRANSIENT_CLASSES.length; i++) {
       el.classList.remove(TRANSIENT_CLASSES[i]);
     }
+    if (el.className && typeof el.className === 'string' && el.className.indexOf('dd-hero-atk-') !== -1) {
+      el.className = el.className.replace(/\bdd-hero-atk-[a-z0-9_]+\b/g, '').replace(/\s{2,}/g, ' ').trim();
+    }
     if (el.style) {
       if (el.style.transform) el.style.transform = '';
+      if (el.style.left) el.style.left = '';
+      if (el.style.top) el.style.top = '';
+      if (el.style.transition) el.style.transition = '';
       if (el.style.opacity) el.style.opacity = '';
       if (el.style.filter) el.style.filter = '';
+    }
+    if (el.querySelectorAll) {
+      var sf = typeof document !== 'undefined' && document.getElementById('stageFloor');
+      if (sf && sf.classList) { sf.classList.remove('walking-fwd', 'walking-back'); }
+      var wls = el.querySelectorAll('.dd-rig-walk-layer');
+      for (var wi = 0; wi < wls.length; wi++) { if (wls[wi] && wls[wi].style) wls[wi].style.opacity = ''; }
+      var stBars = el.querySelectorAll('.unit-statuses');
+      for (var sti = 0; sti < stBars.length; sti++) { if (stBars[sti] && stBars[sti].style) { stBars[sti].style.top = ''; stBars[sti].style.bottom = ''; stBars[sti].style.transform = ''; } }
+      var sub = el.querySelectorAll('.unit-sprite-wrap, .chibi4k-puppet, .chibi4k-rig, .unit-sprite');
+      for (var si = 0; si < sub.length; si++) {
+        if (sub[si] && sub[si].style) {
+          if (sub[si].style.transform) sub[si].style.transform = '';
+          if (sub[si].style.left) sub[si].style.left = '';
+          if (sub[si].style.top) sub[si].style.top = '';
+        }
+      }
     }
   }
 
@@ -459,7 +484,9 @@
           var reduced = !!(global && global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
           if (!reduced) {
             triggerTieredImpact('light', tgtEl);
-            if (tgtEl) scheduleDriftReset(tgtEl, 520);
+            if (tgtEl) scheduleDriftReset(tgtEl, 480);
+          } else if (tgtEl) {
+            resetUnitDrift(tgtEl);
           }
         });
         global.DDEvents.on('combat:deaths_door', function (ev) {

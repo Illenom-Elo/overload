@@ -93,6 +93,7 @@
       uniqueMechId: 'med_m01',
       hook: 'on_kill',
       name: '冥王双叉摄魂',
+      descZh: '击杀赐予最残血队友 +12 护盾并自身增伤 +16%（2T），代价火把 -8',
       run(state, ctx) {
         const { unit } = ctx;
         const lowest = (state.heroes || []).filter((h) => !h.dead).sort((a, b) => (a.hp || 0) - (b.hp || 0))[0];
@@ -110,6 +111,7 @@
       uniqueMechId: 'med_m02',
       hook: 'on_hit',
       name: '堕落雷霆过载',
+      descZh: '引爆感电追加9点真伤并击晕，反噬自身4生命',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -127,6 +129,7 @@
       uniqueMechId: 'med_m03',
       hook: 'on_reaction',
       name: '堕落海皇逆潮',
+      descZh: '反应掀翻敌方前排击退 1 格且降命 -10，穿戴者 +5 压力',
       run(state, ctx) {
         const { unit } = ctx;
         (state.enemies || []).forEach((e) => {
@@ -145,6 +148,7 @@
       uniqueMechId: 'med_m04',
       hook: 'on_hurt',
       name: '万妖之父炎甲',
+      descZh: '受击灼烧攻击者并破甲 -12%（2T），自身 1T 闪避 -10',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
@@ -160,6 +164,7 @@
       uniqueMechId: 'med_m05',
       hook: 'on_turn_start',
       name: '时间泰坦回溯',
+      descZh: '第 3 的倍数回合重置全部技能冷却，代价承压 +7',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.round || 1) % 3 !== 0) return null;
@@ -176,6 +181,7 @@
       uniqueMechId: 'med_m06',
       hook: 'on_hit',
       name: '蛇发女妖石化瞳',
+      descZh: '凝视前排目标令其速 -5、闪 -15（2T），自身后退 1 格',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -192,6 +198,7 @@
       uniqueMechId: 'med_m07',
       hook: 'on_attack_pre',
       name: '地狱三头连噬',
+      descZh: '目标身负 ≥2 持续伤，本次增伤 +26% 且暴击 +14%，代价护甲 -8%',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -208,6 +215,7 @@
       uniqueMechId: 'med_m08',
       hook: 'on_hurt',
       name: '勒拿七头断再生',
+      descZh: '残血受击自回 +8 HP 并反喷剧毒，代价 1T 攻击 -10%',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if ((unit.hp || 0) > (unit.maxHp || 50) * 0.45) return null;
@@ -225,6 +233,7 @@
       uniqueMechId: 'med_m09',
       hook: 'on_turn_start',
       name: '血战之神嗜血令',
+      descZh: '前排起手增伤 +22%（1T），代价自挂 1T 流血',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) > 2) return null;
@@ -239,6 +248,7 @@
       uniqueMechId: 'med_m10',
       hook: 'on_attack_pre',
       name: '死神塔纳断命斩',
+      descZh: '目标生命 ≤35%，触发处决增伤 +35%',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -260,6 +270,7 @@
       uniqueMechId: 'med_l11',
       hook: 'on_turn_start',
       name: '黑日圆盘灼耀',
+      descZh: '高亮献祭火把 -10，全队获得 +8 命中（1T）',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) < 70) return null;
@@ -276,6 +287,7 @@
       uniqueMechId: 'med_l12',
       hook: 'on_kill',
       name: '塞赫麦特狮血狂饮',
+      descZh: '击杀回血 +7 且暴击 +12%（2T），自身 +5 压力',
       run(state, ctx) {
         const { unit } = ctx;
         safeHeal(state, unit, 7);
@@ -290,6 +302,7 @@
       uniqueMechId: 'med_l13',
       hook: 'on_reaction',
       name: '托特禁忌密录',
+      descZh: '触发反应使自身全技能 CD -1，代价承压 +4',
       run(state, ctx) {
         const { unit } = ctx;
         if (unit.cooldowns && typeof unit.cooldowns === 'object') {
@@ -307,6 +320,7 @@
       uniqueMechId: 'med_l14',
       hook: 'on_hurt',
       name: '斯巴达青铜方阵',
+      descZh: '1 号位受击获得 +9 护盾，代价 1T 速度 -2',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) !== 1) return null;
@@ -321,6 +335,7 @@
       uniqueMechId: 'med_l15',
       hook: 'on_hit',
       name: '科佩弯刀勾裂',
+      descZh: '击碎目标全部护盾并挂流血（3/2T），自身 1T 闪避 -5',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -337,6 +352,7 @@
       uniqueMechId: 'med_l16',
       hook: 'on_turn_start',
       name: '安卡十字逆死门',
+      descZh: '垂危起手回血 +11 并减压 6，代价 1T 伤害 -12%',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.hp || 0) > (unit.maxHp || 50) * 0.25) return null;
@@ -352,6 +368,7 @@
       uniqueMechId: 'med_l17',
       hook: 'on_kill',
       name: '卡诺匹斯圣罐储魂',
+      descZh: '击杀为全队减压 4，自身 1T 速度 -2',
       run(state, ctx) {
         const { unit } = ctx;
         (state.heroes || []).forEach((h) => {
@@ -367,6 +384,7 @@
       uniqueMechId: 'med_l18',
       hook: 'on_turn_start',
       name: '圣甲虫晨光再生',
+      descZh: '暗光回合回火把 +12 并护甲 +10%，穿戴者 +3 压力',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) > 45) return null;
@@ -382,6 +400,7 @@
       uniqueMechId: 'med_l19',
       hook: 'on_attack_pre',
       name: '冥河渡魂灯幽火',
+      descZh: '对虚空目标增伤 +20%，消耗火把 -4',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -397,6 +416,7 @@
       uniqueMechId: 'med_l20',
       hook: 'on_hit',
       name: '荷鲁斯真视破隐',
+      descZh: '破除潜行/高闪目标隐身并挂标记与闪避 -14，自身 +3 压力',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;

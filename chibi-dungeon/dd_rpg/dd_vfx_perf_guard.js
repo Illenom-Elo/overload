@@ -246,7 +246,7 @@
       '@media (max-width:420px){' +
         '#stageFloor .team-side{gap:2px!important;}' +
         '#stageFloor .dd-unit{width:clamp(48px,11.6vw,64px)!important;}' +
-        '.stage-topbar{z-index:30!important;}#bossHpBarWrap{top:92px!important;}' +
+        '.stage-topbar{z-index:30!important;}#bossHpBarWrap{top:104px!important;}' +
       '}' +
       '@media (max-height:450px){' +
         'html,body,#hamletView,#dungeonView,#equipScreenView{max-width:100vw!important;overflow-x:hidden!important;}' +

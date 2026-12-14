@@ -32,11 +32,12 @@
     const heroes = living(state.heroes);
 
     if (primSpec.torchDelta) {
-      state.torch = Math.max(0, Math.min(100, (state.torch == null ? 75 : state.torch) + Number(primSpec.torchDelta)));
+      const _td = Math.max(-4, Math.min(10, Number(primSpec.torchDelta)));
+      state.torch = Math.max(0, Math.min(100, (state.torch == null ? 75 : state.torch) + _td));
       applied.push('torchDelta');
     }
     if (primSpec.stressAll > 0) {
-      heroes.forEach(h => { h.stress = Math.min(200, (h.stress || 0) + Number(primSpec.stressAll)); });
+      if (!boss._m5StanceStressApplied) { const _stAdd = Math.max(1, Math.min(2, Math.round(Number(primSpec.stressAll) * 0.25))); heroes.forEach(h => { h.stress = Math.min(200, (h.stress || 0) + _stAdd); }); boss._m5StanceStressApplied = true; }
       applied.push('stressAll');
     }
     if (primSpec.slowAll > 0) {
@@ -52,28 +53,31 @@
       applied.push('cdDelay');
     }
     if (primSpec.selfHealPct > 0) {
-      const heal = Math.max(1, Math.round((boss.maxHp || 200) * Number(primSpec.selfHealPct)));
-      boss.hp = Math.min(boss.maxHp || (boss.hp + heal), (boss.hp || 0) + heal);
+      boss._m5StanceHealCnt = (boss._m5StanceHealCnt || 0) + 1;
+      if (boss._m5StanceHealCnt <= 0) {
+        const heal = Math.max(1, Math.round((boss.maxHp || 200) * Math.min(0.06, Number(primSpec.selfHealPct))));
+        boss.hp = Math.min(boss.maxHp || (boss.hp + heal), (boss.hp || 0) + heal);
+      }
       applied.push('selfHealPct');
     }
-    if (primSpec.protBonus > 0) { boss.prot = (boss.prot || 0) + Number(primSpec.protBonus); applied.push('protBonus'); }
-    if (primSpec.dmgBonus > 0) { boss.dmgModPct = (boss.dmgModPct || 0) + Number(primSpec.dmgBonus); applied.push('dmgBonus'); }
-    if (primSpec.spdBonus > 0) { boss.spd = (boss.spd || 5) + Number(primSpec.spdBonus); applied.push('spdBonus'); }
-    if (primSpec.critBonus > 0) { boss.crit = (boss.crit || 5) + Number(primSpec.critBonus); applied.push('critBonus'); }
-    if (primSpec.accBonus > 0) { boss.acc = (boss.acc || 85) + Number(primSpec.accBonus); applied.push('accBonus'); }
-    if (primSpec.dodgeBonus > 0) { boss.dodge = (boss.dodge || 10) + Number(primSpec.dodgeBonus); applied.push('dodgeBonus'); }
-    if (primSpec.thornsDmg > 0) { boss.thorns = (boss.thorns || 0) + Number(primSpec.thornsDmg); applied.push('thornsDmg'); }
+    if (primSpec.protBonus > 0) { if (!boss._m5StanceProtApplied) { boss.prot = Math.min(52, (boss.prot || 0) + Math.min(3, Number(primSpec.protBonus))); boss._m5StanceProtApplied = true; } applied.push('protBonus'); }
+    if (primSpec.dmgBonus > 0) { if (!boss._m5StanceDmgApplied) { boss.dmgModPct = Math.min(16, (boss.dmgModPct || 0) + Math.min(4, Number(primSpec.dmgBonus))); boss._m5StanceDmgApplied = true; } applied.push('dmgBonus'); }
+    if (primSpec.spdBonus > 0) { if (!boss._m5StanceSpdApplied) { boss.spd = (boss.spd || 5) + Math.min(3, Number(primSpec.spdBonus)); boss._m5StanceSpdApplied = true; } applied.push('spdBonus'); }
+    if (primSpec.critBonus > 0) { if (!boss._m5StanceCritApplied) { boss.crit = (boss.crit || 5) + Math.min(4, Number(primSpec.critBonus)); boss._m5StanceCritApplied = true; } applied.push('critBonus'); }
+    if (primSpec.accBonus > 0) { if (!boss._m5StanceAccApplied) { boss.acc = (boss.acc || 85) + Math.min(10, Number(primSpec.accBonus)); boss._m5StanceAccApplied = true; } applied.push('accBonus'); }
+    if (primSpec.dodgeBonus > 0) { if (!boss._m5StanceDodgeApplied) { boss.dodge = Math.min(40, (boss.dodge || 10) + Math.min(3, Number(primSpec.dodgeBonus))); boss._m5StanceDodgeApplied = true; } applied.push('dodgeBonus'); }
+    if (primSpec.thornsDmg > 0) { if (!boss._m5StanceThornsApplied) { boss.thorns = (boss.thorns || 0) + Math.min(2, Number(primSpec.thornsDmg)); boss._m5StanceThornsApplied = true; } applied.push('thornsDmg'); }
     if (primSpec.lifesteal > 0) { boss.lifesteal = Math.max(boss.lifesteal || 0, Number(primSpec.lifesteal)); applied.push('lifesteal'); }
     if (primSpec.dmgReflect > 0) { boss.dmgReflect = Math.max(boss.dmgReflect || 0, Number(primSpec.dmgReflect)); applied.push('dmgReflect'); }
     if (primSpec.resistAll > 0) { boss.resistAllBonus = (boss.resistAllBonus || 0) + Number(primSpec.resistAll); applied.push('resistAll'); }
-    if (primSpec.actionsBonus > 0) { boss.actionsPerTurn = (boss.actionsPerTurn || 1) + Number(primSpec.actionsBonus); applied.push('actionsBonus'); }
+    if (primSpec.actionsBonus > 0) { if (!boss._m5StanceActApplied) { boss.actionsPerTurn = Math.min(2, (boss.actionsPerTurn || 1) + Math.min(1, Number(primSpec.actionsBonus))); boss._m5StanceActApplied = true; } applied.push('actionsBonus'); }
     if (primSpec.markBonus > 0) { boss.markBonusPct = (boss.markBonusPct || 0) + Number(primSpec.markBonus); applied.push('markBonus'); }
     if (primSpec.pushOnHit > 0) { boss.pushOnHit = Math.max(boss.pushOnHit || 0, Number(primSpec.pushOnHit)); applied.push('pushOnHit'); }
     if (primSpec.bleedOnHit > 0) { boss.bleedOnHit = Math.max(boss.bleedOnHit || 0, Number(primSpec.bleedOnHit)); applied.push('bleedOnHit'); }
     if (primSpec.burnOnHit > 0) { boss.burnOnHit = Math.max(boss.burnOnHit || 0, Number(primSpec.burnOnHit)); applied.push('burnOnHit'); }
     if (primSpec.shockOnHit > 0) { boss.shockOnHit = Math.max(boss.shockOnHit || 0, Number(primSpec.shockOnHit)); applied.push('shockOnHit'); }
     if (primSpec.riposte) { boss.riposte = Math.max(boss.riposte || 0, 2); applied.push('riposte'); }
-    if (primSpec.meleeImmune) { boss.meleeImmuneTurns = Math.max(boss.meleeImmuneTurns || 0, 2); applied.push('meleeImmune'); }
+    if (primSpec.meleeImmune) { boss.meleeImmuneTurns = Math.max(boss.meleeImmuneTurns || 0, 1); applied.push('meleeImmune'); }
     if (primSpec.shieldBreak) {
       boss.shieldBreakActive = true;
       heroes.forEach(h => { if (h.shield > 0) h.shield = Math.floor(h.shield * 0.5); });

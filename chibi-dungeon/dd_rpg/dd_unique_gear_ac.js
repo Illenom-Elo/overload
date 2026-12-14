@@ -93,6 +93,7 @@
       uniqueMechId: 'ac_m01',
       hook: 'on_hit',
       name: '十首罗刹连斩',
+      descZh: '暴击横斩另一名敌人造成9点真伤，穿戴者+5压力',
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!target || target.dead || target.isCorpse || !isCrit) return null;
@@ -109,6 +110,7 @@
       uniqueMechId: 'ac_m02',
       hook: 'on_attack_pre',
       name: '水牛魔皇狂冲',
+      descZh: '前排重撞击退目标 1 格且增伤 +25%，代价 1T 闪避 -12',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse || (unit.rank || 1) > 2) return null;
@@ -123,6 +125,7 @@
       uniqueMechId: 'ac_m03',
       hook: 'on_reaction',
       name: '旱灾雷龙焦土',
+      descZh: '反应灼烧敌全体并火把 +10，自身 2T 受疗 -20%',
       run(state, ctx) {
         const { unit } = ctx;
         (state.enemies || []).forEach((e) => {
@@ -139,6 +142,7 @@
       uniqueMechId: 'ac_m04',
       hook: 'on_kill',
       name: '迦梨黑母血舞',
+      descZh: '击杀增伤 +24% / 速 +3（2T），代价护甲 -12%',
       run(state, ctx) {
         const { unit } = ctx;
         pushMod(unit, 'dmgPct', 24, 2, '黑母狂舞', 'ac_m04:dmg');
@@ -153,6 +157,7 @@
       uniqueMechId: 'ac_m05',
       hook: 'on_turn_start',
       name: '阎摩业报秤',
+      descZh: '凭敌方亡魂自回血并减压 5，消耗火把 -6',
       run(state, ctx) {
         const { unit } = ctx;
         const deadCount = (state.enemies || []).filter((e) => e.dead || e.isCorpse).length;
@@ -169,6 +174,7 @@
       uniqueMechId: 'ac_m06',
       hook: 'on_turn_start',
       name: '罗睺蚀日疾步',
+      descZh: '吞噬火把 -15 换取 1T 速度 +5 与暴击 +12%',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) < 55) return null;
@@ -184,6 +190,7 @@
       uniqueMechId: 'ac_m07',
       hook: 'on_hit',
       name: '计都彗尾毒蚀',
+      descZh: '命中后排挂剧毒（5/3T）与降命 -12，反噬自身 3 HP',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -200,6 +207,7 @@
       uniqueMechId: 'ac_m08',
       hook: 'on_hurt',
       name: '黄金阿修罗战意',
+      descZh: '受击激发 1T 反击且暴击 +15%（2T），自身 +6 压力',
       run(state, ctx) {
         const { unit } = ctx;
         pushMod(unit, 'crit', 15, 2, '阿修罗战意', 'ac_m08:crit');
@@ -214,6 +222,7 @@
       uniqueMechId: 'ac_m09',
       hook: 'on_turn_start',
       name: '昆巴卡纳沉眠甲',
+      descZh: '偶数回合获 +14 护盾并减压 6，代价速度 -5',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.round || 1) % 2 !== 0) return null;
@@ -229,6 +238,7 @@
       uniqueMechId: 'ac_m10',
       hook: 'on_attack_pre',
       name: '婆苏吉七首毒牙',
+      descZh: '对中毒目标增伤 +28% 并融甲 -14%，自身 +3 压力',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -246,6 +256,7 @@
       uniqueMechId: 'ac_l11',
       hook: 'on_hurt',
       name: '蚀日颚噬光盾',
+      descZh: '受击吞光 -8 化作 +10 护盾',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) < 30) return null;
@@ -260,6 +271,7 @@
       uniqueMechId: 'ac_l12',
       hook: 'on_reaction',
       name: '七首玉毒雾弥散',
+      descZh: '反应追加剧毒（4/2T），自身 1T 闪避 -5',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -274,6 +286,7 @@
       uniqueMechId: 'ac_l13',
       hook: 'on_hurt',
       name: '巨钟震荡余波',
+      descZh: '受击回震攻击者 5 真伤并降命 -10，自身速 -2',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
@@ -289,6 +302,7 @@
       uniqueMechId: 'ac_l14',
       hook: 'on_hit',
       name: '金刚杵破邪雷',
+      descZh: '挂感电并击碎至多 8 点护盾，自身 +3 压力',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -305,6 +319,7 @@
       uniqueMechId: 'ac_l15',
       hook: 'on_turn_start',
       name: '青金石楔形密律',
+      descZh: '首回合全队速度 +2（2T），消耗火把 -5',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.round || 1) !== 1) return null;
@@ -321,6 +336,7 @@
       uniqueMechId: 'ac_l16',
       hook: 'on_attack_pre',
       name: '黄金战轮回旋斩',
+      descZh: '专克中排（2–3 号位）增伤 +20%，自身 1T 护甲 -6%',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -335,6 +351,7 @@
       uniqueMechId: 'ac_l17',
       hook: 'on_turn_start',
       name: '拉玛苏门神庇佑',
+      descZh: '为残血队友赋予 +15% 护甲（1T），自身攻击 -10%',
       run(state, ctx) {
         const { unit } = ctx;
         const low = (state.heroes || []).find((h) => !h.dead && (h.hp || 0) <= (h.maxHp || 50) * 0.4);
@@ -350,6 +367,7 @@
       uniqueMechId: 'ac_l18',
       hook: 'on_kill',
       name: '那伽毒匕淬刃',
+      descZh: '击杀回血 +5 且闪避 +14（2T），自身 +4 压力',
       run(state, ctx) {
         const { unit } = ctx;
         pushMod(unit, 'dodge', 14, 2, '那伽蛇步', 'ac_l18:dodge');
@@ -364,6 +382,7 @@
       uniqueMechId: 'ac_l19',
       hook: 'on_turn_start',
       name: '黑曜莲花静心',
+      descZh: '高压 ≥40 自损 3 HP 换取减压 9',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.stress || 0) < 40) return null;
@@ -378,6 +397,7 @@
       uniqueMechId: 'ac_l20',
       hook: 'on_hit',
       name: '业火青铜鼎熔铸',
+      descZh: '命中灼烧目标追加 7 真伤并回火把 +5，自身 +3 压力',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;

@@ -212,7 +212,14 @@
     const spec = PRIMITIVE_SFX_SPECS[cueKey];
     if (!spec) return null;
     const p = payload || {};
-    const detail = p.label || p.nameZh || p.kind || (p.bomb && (p.bomb.label || p.bomb.nameZh)) || '';
+    let detail = '';
+    if (global && global.DDM5PrimitivesHudAudio && typeof global.DDM5PrimitivesHudAudio.resolvePrimitiveDetailZh === 'function') {
+      detail = global.DDM5PrimitivesHudAudio.resolvePrimitiveDetailZh(cueKey, p) || '';
+    }
+    if (!detail) {
+      const raw = p.label || p.nameZh || (p.zone && p.zone.label) || (p.link && p.link.label) || (p.bomb && (p.bomb.label || p.bomb.nameZh)) || '';
+      detail = (raw && !/^[a-z0-9_]+$/i.test(String(raw).trim())) ? String(raw) : '';
+    }
     return {
       cueKey,
       tier: spec.tier,

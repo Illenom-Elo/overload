@@ -12,7 +12,7 @@
     cth_b10: {
       region: 'rlyeh_abyss',
       titleZh: '深渊潮汐审判',
-      ruleZh: '奇数回合吸取8火把并布潮墙；火把<35时前排+10压。',
+      ruleZh: '每回合吸取8火把并布潮墙；火把<50时前排+6压。',
       counterZh: '维持火把≥50可震碎Boss15%护甲。',
       execute(state, boss) {
         const bp = global && global.DDBattlefieldPrimitives;
@@ -23,13 +23,13 @@
         }
         if (state.torch >= 50) {
           boss.prot = Math.max(0, (boss.prot || 0) - 15);
-          if (Array.isArray(state.log)) state.log.push('🌊 [关底律·深渊潮汐审判] 队伍高火把反制潮汐，Boss护甲碎裂-15%！');
+          if (Array.isArray(state.log)) state.log.push({ msg: '🌊 [关底律·深渊潮汐审判] 队伍高火把反制潮汐，Boss护甲碎裂-15%！', kind: 'boss' });
           return 'countered_prot_shatter';
         }
         for (const h of (state.heroes || [])) {
-          if (h && !h.dead && h.hp > 0 && (h.rank || 1) <= 2) h.stress = Math.min(200, (h.stress || 0) + 10);
+          if (h && !h.dead && h.hp > 0 && (h.rank || 1) <= 2) h.stress = Math.min(200, (h.stress || 0) + 6);
         }
-        if (Array.isArray(state.log)) state.log.push('🌊 [关底律·深渊潮汐审判] 低火把引发深渊潮压，前排压力+10！');
+        if (Array.isArray(state.log)) state.log.push({ msg: '🌊 [关底律·深渊潮汐审判] 低火把引发深渊潮压，前排压力+6！', kind: 'boss' });
         return 'tidal_pressure';
       }
     },
@@ -47,21 +47,21 @@
         }
         if (boss.stance && boss.stance.id !== 'frost_aegis') {
           boss.hp = Math.max(1, (boss.hp || 50) - 18);
-          if (Array.isArray(state.log)) state.log.push('❄️ [关底律·霜契冰封律] 冰甲态被破，寒霜反噬Boss 18点伤害！');
+          if (Array.isArray(state.log)) state.log.push({ msg: '❄️ [关底律·霜契冰封律] 冰甲态被破，寒霜反噬Boss 18点伤害！', kind: 'boss' });
           return 'countered_frost_recoil';
         }
         if (bp && typeof bp.setUnitStance === 'function') {
           bp.setUnitStance(state, boss, { id: 'frost_aegis', label: '霜甲态', icon: '🧊', dur: 2, protBonus: 15 });
         }
         boss.prot = Math.min(80, (boss.prot || 0) + 15);
-        if (Array.isArray(state.log)) state.log.push('❄️ [关底律·霜契冰封律] Boss凝结霜甲态并在低血英雄身下埋设霜印雷！');
+        if (Array.isArray(state.log)) state.log.push({ msg: '❄️ [关底律·霜契冰封律] Boss凝结霜甲态并在低血英雄身下埋设霜印雷！', kind: 'boss' });
         return 'frost_seal_planted';
       }
     },
     egy_b10: {
       region: 'mediterranean_hades',
       titleZh: '冥秤灵魂裁决',
-      ruleZh: '连接最高与最低血英雄形成冥秤血链，失衡则双人+8压。',
+      ruleZh: '连接最高与最低血英雄形成冥秤血链，失衡则双人+5压。',
       counterZh: '双人血量均≥60%则反破冥秤，全队减压12。',
       execute(state, boss) {
         const bp = global && global.DDBattlefieldPrimitives;
@@ -77,12 +77,12 @@
           const highPct = (high.hp || 0) / Math.max(1, high.maxHp || 1);
           if (lowPct >= 0.6 && highPct >= 0.6) {
             for (const h of heroes) h.stress = Math.max(0, (h.stress || 0) - 12);
-            if (Array.isArray(state.log)) state.log.push('⚖️ [关底律·冥秤灵魂裁决] 队伍血线稳健反破冥秤，全队减压12！');
+            if (Array.isArray(state.log)) state.log.push({ msg: '⚖️ [关底律·冥秤灵魂裁决] 队伍血线稳健反破冥秤，全队减压12！', kind: 'boss' });
             return 'countered_scale_balanced';
           }
-          low.stress = Math.min(200, (low.stress || 0) + 8);
-          high.stress = Math.min(200, (high.stress || 0) + 8);
-          if (Array.isArray(state.log)) state.log.push('⚖️ [关底律·冥秤灵魂裁决] 冥秤失衡，灵魂链双端压力+8！');
+          low.stress = Math.min(200, (low.stress || 0) + 5);
+          high.stress = Math.min(200, (high.stress || 0) + 5);
+          if (Array.isArray(state.log)) state.log.push({ msg: '⚖️ [关底律·冥秤灵魂裁决] 冥秤失衡，灵魂链双端压力+5！', kind: 'boss' });
           return 'soul_scale_imbalance';
         }
         boss.prot = Math.min(80, (boss.prot || 0) + 5);
@@ -106,11 +106,11 @@
         const caught = heroes.filter((h) => forbidFront ? (h.rank || 1) <= 2 : (h.rank || 1) >= 3);
         if (!caught.length) {
           boss.vuln = Math.max(boss.vuln || 0, 2);
-          if (Array.isArray(state.log)) state.log.push('📜 [关底律·星象泥板律令] 全队避开泥板禁区，Boss暴露易伤！');
+          if (Array.isArray(state.log)) state.log.push({ msg: '📜 [关底律·星象泥板律令] 全队避开泥板禁区，Boss暴露易伤！', kind: 'boss' });
           return 'countered_edict_dodged';
         }
-        for (const h of caught) h.spdMod = (h.spdMod || 0) - 2;
-        if (Array.isArray(state.log)) state.log.push(`📜 [关底律·星象泥板律令] ${forbidFront ? '前排' : '后排'}禁行律令生效，${caught.length}名英雄降速！`);
+        for (const h of caught) h.spdMod = Math.max(-4, (h.spdMod || 0) - 1);
+        if (Array.isArray(state.log)) state.log.push({ msg: `📜 [关底律·星象泥板律令] ${forbidFront ? '前排' : '后排'}禁行律令生效，${caught.length}名英雄降速！`, kind: 'boss' });
         return 'edict_enforced';
       }
     },
@@ -123,7 +123,7 @@
         const bp = global && global.DDBattlefieldPrimitives;
         if (boss.marked || boss.markTurns > 0) {
           boss.prot = Math.max(0, (boss.prot || 0) - 15);
-          if (Array.isArray(state.log)) state.log.push('🌫️ [关底律·迷雾幻境法则] 标记识破迷雾真身，Boss护甲-15！');
+          if (Array.isArray(state.log)) state.log.push({ msg: '🌫️ [关底律·迷雾幻境法则] 标记识破迷雾真身，Boss护甲-15！', kind: 'boss' });
           return 'countered_mist_revealed';
         }
         if (bp && typeof bp.setUnitStance === 'function') {
@@ -133,7 +133,7 @@
           bp.deployTileZone(state, 'enemy', boss.rank || 1, 'mist_shroud', 2, boss);
         }
         boss.dodge = Math.min(80, (boss.dodge || 0) + 10);
-        if (Array.isArray(state.log)) state.log.push('🌫️ [关底律·迷雾幻境法则] Boss隐入迷雾态，闪避提升！');
+        if (Array.isArray(state.log)) state.log.push({ msg: '🌫️ [关底律·迷雾幻境法则] Boss隐入迷雾态，闪避提升！', kind: 'boss' });
         return 'mist_veil_active';
       }
     },
@@ -152,13 +152,13 @@
         boss._apexCurseStacks = debuffs;
         if (debuffs === 0) {
           boss.prot = Math.max(0, (boss.prot || 0) - 10);
-          if (Array.isArray(state.log)) state.log.push('🏮 [关底律·百鬼夜行怨律] 队伍洁净无异常，怨律反噬Boss破甲-10！');
+          if (Array.isArray(state.log)) state.log.push({ msg: '🏮 [关底律·百鬼夜行怨律] 队伍洁净无异常，怨律反噬Boss破甲-10！', kind: 'boss' });
           return 'countered_clean_party';
         }
         if (debuffs >= 2 && bp && typeof bp.plantDelayedBomb === 'function') {
           const back = heroes.slice().sort((a, b) => (b.rank || 1) - (a.rank || 1))[0];
           if (back) bp.plantDelayedBomb(state, back, { id: 'apex_oni_bell', label: '百鬼丧钟', icon: '🔔', turns: 2, baseDmg: 18, elem: 'curse' });
-          if (Array.isArray(state.log)) state.log.push('🏮 [关底律·百鬼夜行怨律] 怨符叠满，后排被埋百鬼丧钟雷！');
+          if (Array.isArray(state.log)) state.log.push({ msg: '🏮 [关底律·百鬼夜行怨律] 怨符叠满，后排被埋百鬼丧钟雷！', kind: 'boss' });
           return 'oni_bell_planted';
         }
         boss.atkMod = (boss.atkMod || 0) + 4;
@@ -184,11 +184,11 @@
           if (bp && typeof bp.deployTileZone === 'function') {
             bp.deployTileZone(state, 'enemy', boss.rank || 1, 'obsidian_altar', 2, boss);
           }
-          if (Array.isArray(state.log)) state.log.push('🌑 [关底律·黑曜日蚀祭坛] 日蚀降临，火把-6并升起黑曜祭坛！');
+          if (Array.isArray(state.log)) state.log.push({ msg: '🌑 [关底律·黑曜日蚀祭坛] 日蚀降临，火把-6并升起黑曜祭坛！', kind: 'boss' });
           return 'eclipse_altar_raised';
         }
         boss.hp = Math.max(1, (boss.hp || 50) - 22);
-        if (Array.isArray(state.log)) state.log.push('☀️ [关底律·黑曜日蚀祭坛] 耀斑过载引爆黑曜祭坛，Boss受22点真伤！');
+        if (Array.isArray(state.log)) state.log.push({ msg: '☀️ [关底律·黑曜日蚀祭坛] 耀斑过载引爆黑曜祭坛，Boss受22点真伤！', kind: 'boss' });
         return 'solar_flare_overload';
       }
     }

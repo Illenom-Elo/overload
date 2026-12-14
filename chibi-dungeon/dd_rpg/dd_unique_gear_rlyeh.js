@@ -93,6 +93,7 @@
       uniqueMechId: 'rly_m01',
       hook: 'on_attack_pre',
       name: '达贡深海压溃',
+      descZh: '暗光 ≤35 增伤 +30% 并压碎护甲 -15%，穿戴者 +5 压力',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -109,6 +110,7 @@
       uniqueMechId: 'rly_m02',
       hook: 'on_hit',
       name: '海德深渊潮蚀',
+      descZh: '对冻结/虚空目标附加剧毒（5/2T）并自回 +6 HP，火把 -6',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -125,6 +127,7 @@
       uniqueMechId: 'rly_m03',
       hook: 'on_turn_start',
       name: '黄衣之王疯语',
+      descZh: '高压 ≥55 烙印敌方易伤 +25%（2T），自身额外 +4 压力',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.stress || 0) < 55) return null;
@@ -143,6 +146,7 @@
       uniqueMechId: 'rly_m04',
       hook: 'on_hurt',
       name: '旧日沉睡梦魇',
+      descZh: '受击拖慢攻击者速 -5 / 命 -12 并获 +8 护盾，火把 -7',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
@@ -159,6 +163,7 @@
       uniqueMechId: 'rly_m05',
       hook: 'on_hit',
       name: '伏行混沌换位',
+      descZh: '强行互换目标与敌方末尾站位并降闪 -14，自身 +4 压力',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -179,6 +184,7 @@
       uniqueMechId: 'rly_m06',
       hook: 'on_kill',
       name: '黑山羊血祭孕育',
+      descZh: '击杀献祭自身 5 HP，令全体存活队友回复 +7 HP',
       run(state, ctx) {
         const { unit } = ctx;
         (state.heroes || []).forEach((h) => {
@@ -194,6 +200,7 @@
       uniqueMechId: 'rly_m07',
       hook: 'on_reaction',
       name: '万物归一门扉',
+      descZh: '反应撕开时空裂隙追加 12 真伤并自身全 CD -1，承压 +6',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -213,6 +220,7 @@
       uniqueMechId: 'rly_m08',
       hook: 'on_attack_pre',
       name: '盲目痴愚狂乱',
+      descZh: '奇数回合增伤+32%、暴击+16%且火把-5；偶数回合伤害-12%并自身减压4',
       run(state, ctx) {
         const { unit } = ctx;
         const torch = state.torch == null ? 60 : state.torch;
@@ -233,6 +241,7 @@
       uniqueMechId: 'rly_m09',
       hook: 'on_turn_start',
       name: '恩凯惰眠壁垒',
+      descZh: '前排起手护甲 +20% 并减压 6，代价速度 -4',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) > 2) return null;
@@ -248,6 +257,7 @@
       uniqueMechId: 'rly_m10',
       hook: 'on_hit',
       name: '风行者极寒割裂',
+      descZh: '暴击附加冻结并将目标吹退 1 格，自身 1T 护甲 -10%',
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!target || target.dead || target.isCorpse || !isCrit) return null;
@@ -265,6 +275,7 @@
       uniqueMechId: 'rly_l11',
       hook: 'on_turn_start',
       name: '死灵残页禁咒',
+      descZh: '起手为敌方前排挂虚空（2T），穿戴者 +5 压力',
       run(state, ctx) {
         const { unit } = ctx;
         const living = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse);
@@ -282,6 +293,7 @@
       uniqueMechId: 'rly_l12',
       hook: 'on_hit',
       name: '黑曜触须缠绞',
+      descZh: '将后排目标拉前 1 格并挂流血，自身 1T 闪避 -5',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -298,6 +310,7 @@
       uniqueMechId: 'rly_l13',
       hook: 'on_hurt',
       name: '非欧魔方折跃',
+      descZh: '受击空间折跃换位并获 1T 闪避 +16，自身 +3 压力',
       run(state, ctx) {
         const { unit } = ctx;
         const oldRank = unit.rank || 1;
@@ -313,6 +326,7 @@
       uniqueMechId: 'rly_l14',
       hook: 'on_turn_start',
       name: '深海铜灯微芒',
+      descZh: '极暗 ≤30 复燃火把 +10 且命中 +10，代价闪避 -6',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) > 30) return null;
@@ -328,6 +342,7 @@
       uniqueMechId: 'rly_l15',
       hook: 'on_kill',
       name: '黄印狂热加速',
+      descZh: '击杀提速 +4 且暴击 +10%（2T），承压 +6',
       run(state, ctx) {
         const { unit } = ctx;
         pushMod(unit, 'spd', 4, 2, '黄印狂热', 'rly_l15:spd');
@@ -342,6 +357,7 @@
       uniqueMechId: 'rly_l16',
       hook: 'on_reaction',
       name: '星辰棱镜折射',
+      descZh: '反应星光折射另一名敌人造成 8 真伤，火把 -4',
       run(state, ctx) {
         const { unit, target } = ctx;
         const others = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse && e !== target);
@@ -357,6 +373,7 @@
       uniqueMechId: 'rly_l17',
       hook: 'on_attack_pre',
       name: '疯狂眼球直视',
+      descZh: '压力 ≥40 洞察弱点增伤 +22%，自身 +3 压力',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -371,6 +388,7 @@
       uniqueMechId: 'rly_l18',
       hook: 'on_hurt',
       name: '深渊铁锚定海',
+      descZh: '受击抗移位 +60% 且拖慢攻击者速 -3，自身速 -2',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         pushMod(unit, 'res_move', 60, 2, '铁锚锚定', 'rly_l18:resMove');
@@ -387,6 +405,7 @@
       uniqueMechId: 'rly_l19',
       hook: 'on_turn_start',
       name: '星海罗盘校准',
+      descZh: '后排起手为队友校准命中 +12 / 暴击 +8%，消耗火把 -3',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) < 3) return null;
@@ -404,6 +423,7 @@
       uniqueMechId: 'rly_l20',
       hook: 'on_kill',
       name: '古神香炉安魂雾',
+      descZh: '击杀为最高压队友减压 10，代价火把 -5',
       run(state, ctx) {
         const { unit } = ctx;
         const stressed = (state.heroes || []).filter((h) => !h.dead).sort((a, b) => (b.stress || 0) - (a.stress || 0))[0];

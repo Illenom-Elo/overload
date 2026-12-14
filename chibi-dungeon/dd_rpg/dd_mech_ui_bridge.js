@@ -78,6 +78,7 @@
           id,
           uniqueMechId: entry.uniqueMechId || id,
           name: entry.name || id,
+          descZh: entry.descZh || '',
           hook: entry.hook || 'on_hit',
           hookZh: hookLabel(entry.hook),
           region,
@@ -103,6 +104,7 @@
           id,
           uniqueMechId: entry.uniqueMechId || id,
           name: entry.name || id,
+          descZh: entry.descZh || '',
           hook: entry.hook || 'on_hit',
           hookZh: hookLabel(entry.hook),
           region,
@@ -123,6 +125,8 @@
       setId,
       uniqueMechId: entry.uniqueMechId || setId,
       name: entry.name || setId,
+      descZh: entry.descZh || '',
+      costZh: entry.costZh || '',
       hook: entry.hook || 'on_hit',
       hookZh: hookLabel(entry.hook),
     };
@@ -134,15 +138,23 @@
     const map = mod && mod.REGION_SET_MECHS;
     if (!map || !Object.prototype.hasOwnProperty.call(map, setId)) return null;
     const entry = map[setId];
+    const ddSet = (global && global.DD_SETS && global.DD_SETS[setId]) || null;
+    const setZh = (ddSet && (ddSet.zh || ddSet.name)) || '区域套装';
+    const p4Zh = (entry.p4 && (entry.p4.nameZh || entry.p4.name)) || (ddSet && ddSet.p4Title) || (setZh + '·四件套战术特效');
+    const p6Zh = (entry.p6 && (entry.p6.nameZh || entry.p6.name)) || (ddSet && ddSet.p6Title) || (setZh + '·六件套基石律令');
     return {
       setId,
       p4: entry.p4 ? {
         uniqueMechId: entry.p4.uniqueMechId || (setId + '_p4'),
+        nameZh: p4Zh,
+        descZh: (entry.p4 && entry.p4.descZh) || '',
         hook: entry.p4.hook || 'on_hit',
         hookZh: hookLabel(entry.p4.hook),
       } : null,
       p6: entry.p6 ? {
         uniqueMechId: entry.p6.uniqueMechId || (setId + '_p6'),
+        nameZh: p6Zh,
+        descZh: (entry.p6 && entry.p6.descZh) || '',
         hook: entry.p6.hook || 'on_attack_pre',
         hookZh: hookLabel(entry.p6.hook),
       } : null,
@@ -240,10 +252,12 @@
   function renderGearMechBadgeHtml(itemOrId) {
     const m = getGearMechMeta(itemOrId);
     if (!m) return '';
+    const descPart = m.descZh ? ('：' + escHtml(m.descZh)) : '';
     return (
       '<div class="dd-mech-badge dd-mech-gear" data-mech-id="' + escHtml(m.uniqueMechId) + '">' +
         '<span class="dd-mech-tag">【独有机制 · ' + escHtml(m.hookZh) + '】</span>' +
         '<strong class="dd-mech-name">' + escHtml(m.name) + '</strong>' +
+        (descPart ? '<span class="dd-mech-desc">' + descPart + '</span>' : '') +
       '</div>'
     );
   }
@@ -252,10 +266,14 @@
     const relic = getRelicMechMeta(setId);
     if (relic) {
       const active = (pieceCount == null || pieceCount >= 2);
+      const descPart = relic.descZh ? ('：' + escHtml(relic.descZh)) : '';
+      const costPart = relic.costZh ? ('<span class="dd-mech-cost" style="color:#fda4af;margin-left:4px;">⚠️ 代价：' + escHtml(relic.costZh) + '</span>') : '';
       return (
         '<div class="dd-mech-badge dd-mech-relic' + (active ? ' is-active' : '') + '" data-mech-id="' + escHtml(relic.uniqueMechId) + '">' +
           '<span class="dd-mech-tag">【职业圣契 · ' + escHtml(relic.hookZh) + '】</span>' +
           '<strong class="dd-mech-name">' + escHtml(relic.name) + '</strong>' +
+          (descPart ? '<span class="dd-mech-desc">' + descPart + '</span>' : '') +
+          costPart +
         '</div>'
       );
     }
@@ -267,7 +285,7 @@
       parts.push(
         '<div class="dd-mech-badge dd-mech-set4' + (on4 ? ' is-active' : '') + '" data-mech-id="' + escHtml(sm.p4.uniqueMechId) + '">' +
           '<span class="dd-mech-tag">【4件机制 · ' + escHtml(sm.p4.hookZh) + '】</span>' +
-          '<span class="dd-mech-id">' + escHtml(sm.p4.uniqueMechId) + '</span>' +
+          '<span class="dd-mech-name">' + escHtml(sm.p4.nameZh || '四件套战术特效') + (sm.p4.descZh ? '：' + escHtml(sm.p4.descZh) : '') + '</span>' +
         '</div>'
       );
     }
@@ -276,7 +294,7 @@
       parts.push(
         '<div class="dd-mech-badge dd-mech-set6' + (on6 ? ' is-active' : '') + '" data-mech-id="' + escHtml(sm.p6.uniqueMechId) + '">' +
           '<span class="dd-mech-tag">【6件基石 · ' + escHtml(sm.p6.hookZh) + '】</span>' +
-          '<span class="dd-mech-id">' + escHtml(sm.p6.uniqueMechId) + '</span>' +
+          '<span class="dd-mech-name">' + escHtml(sm.p6.nameZh || '六件套基石律令') + (sm.p6.descZh ? '：' + escHtml(sm.p6.descZh) : '') + '</span>' +
         '</div>'
       );
     }
@@ -288,7 +306,8 @@
     if (!b || !b.telegraphs.length) return '';
     const rows = b.telegraphs.map((t) => {
       const envTxt = t.envAffix ? (' · 领域[' + escHtml(t.envAffix.zh) + ']') : '';
-      const brkTxt = t.breakElems.length ? (' · 破盾元素[' + escHtml(t.breakElems.join('/')) + ']') : '';
+      const BREAK_ELEM_ZH = { burn: '灼烧', shock: '感电', freeze: '冻结', bleed: '流血', curse: '诅咒' };
+      const brkTxt = t.breakElems.length ? (' · 破盾元素[' + escHtml(t.breakElems.map((e) => BREAK_ELEM_ZH[e] || e).join('/')) + ']') : '';
       return (
         '<div class="dd-boss-telegraph-row" data-telegraph-id="' + escHtml(t.id) + '">' +
           '<span class="dd-boss-tier">T' + escHtml(t.tier) + ' (' + Math.round((t.hpPct || 0) * 100) + '%HP)</span> ' +

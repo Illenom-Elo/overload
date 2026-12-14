@@ -3885,7 +3885,7 @@
       if (uCnt < 2 || pref.indexOf(r) === -1) {
         mispositioned.push({
           heroId: heroes[i].id || heroes[i].uid || ('slot_' + r),
-          heroName: String(heroes[i].zh_name || heroes[i].name || heroes[i].id || 'Hero'),
+          heroName: String(heroes[i].zh_name || heroes[i].name || heroes[i].id || '英雄'),
           currentRank: r,
           usableSkills: uCnt,
           prefRanks: pref.slice()
@@ -3915,7 +3915,7 @@
     const recommendedOrder = bestPerm.map((idx, pos) => ({
       rank: pos + 1,
       heroId: heroes[idx].id || heroes[idx].uid || null,
-      heroName: String(heroes[idx].zh_name || heroes[idx].name || heroes[idx].id || 'Hero'),
+      heroName: String(heroes[idx].zh_name || heroes[idx].name || heroes[idx].id || '英雄'),
       usableSkills: _usableCount(heroes[idx], pos + 1)
     }));
     const shouldReorder = bestScore > currentScore;

@@ -93,6 +93,7 @@
       uniqueMechId: 'cm_m01',
       hook: 'on_attack_pre',
       name: '巴罗尔魔眼焚视',
+      descZh: '后排凝视增伤 +26% 并灼烧目标，自身 +5 压力',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -108,6 +109,7 @@
       uniqueMechId: 'cm_m02',
       hook: 'on_kill',
       name: '莫瑞甘鸦群盛宴',
+      descZh: '击杀暴击 +16% / 速 +3 且敌全体闪避 -10，自身 +4 压力',
       run(state, ctx) {
         const { unit } = ctx;
         pushMod(unit, 'crit', 16, 2, '战鸦狂鸣', 'cm_m02:crit');
@@ -125,6 +127,7 @@
       uniqueMechId: 'cm_m03',
       hook: 'on_turn_start',
       name: '科尔努诺斯森佑',
+      descZh: '起手为受伤队友各回 +4 HP，自身 1T 攻击 -12%',
       run(state, ctx) {
         const { unit } = ctx;
         const hurtAllies = (state.heroes || []).filter((h) => !h.dead && (h.hp || 0) < (h.maxHp || 50));
@@ -140,6 +143,7 @@
       uniqueMechId: 'cm_m04',
       hook: 'on_hurt',
       name: '克罗姆金蛇血契',
+      descZh: '受击反挂流血并自身下击增伤 +18%，火把 -6',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
@@ -155,6 +159,7 @@
       uniqueMechId: 'cm_m05',
       hook: 'on_hit',
       name: '安温猎王追猎',
+      descZh: '标记目标或对已标记目标追加 8 真伤，自身护甲 -8%',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -174,6 +179,7 @@
       uniqueMechId: 'cm_m06',
       hook: 'on_attack_pre',
       name: '狂化魔枪棘刺突',
+      descZh: '前排自损 4 HP 换取增伤 +28% 与穿甲 +25%',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -189,6 +195,7 @@
       uniqueMechId: 'cm_m07',
       hook: 'on_reaction',
       name: '死王暴君威压',
+      descZh: '反应削弱目标攻击 -22%（2T）并追加 9 真伤，自身 +5 压力',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -204,6 +211,7 @@
       uniqueMechId: 'cm_m08',
       hook: 'on_hit',
       name: '凯西噬盾魔爪',
+      descZh: '窃取目标至多12点护盾归己所有，自身+3压力',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse || !(target.shield > 0)) return null;
@@ -220,6 +228,7 @@
       uniqueMechId: 'cm_m09',
       hook: 'on_turn_start',
       name: '斯卡哈影枪教导',
+      descZh: '指导前排队友暴击 +12% / 命中 +8，自身 1T 闪避 -8',
       run(state, ctx) {
         const { unit } = ctx;
         const front = (state.heroes || []).find((h) => !h.dead && h !== unit && (h.rank || 1) <= 2);
@@ -236,6 +245,7 @@
       uniqueMechId: 'cm_m10',
       hook: 'on_hit',
       name: '沼泽海龙酸雾吞',
+      descZh: '暴击喷吐剧毒（5/3T）并蚀甲 -14%，火把 -5',
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!target || target.dead || target.isCorpse || !isCrit) return null;
@@ -252,6 +262,7 @@
       uniqueMechId: 'cm_l11',
       hook: 'on_hurt',
       name: '班西银梳哀嚎',
+      descZh: '受击发出哀嚎令攻击者减速 -4（2T），自身 +4 压力',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
@@ -266,6 +277,7 @@
       uniqueMechId: 'cm_l12',
       hook: 'on_turn_start',
       name: '迷雾圣杯甘露',
+      descZh: '血量 <70% 自饮甘露回血 +7，代价 1T 速度 -2',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.hp || 0) >= (unit.maxHp || 50) * 0.7) return null;
@@ -280,6 +292,7 @@
       uniqueMechId: 'cm_l13',
       hook: 'on_hurt',
       name: '翡翠荆棘反刺',
+      descZh: '受击反刺攻击者 6 真伤并挂流血，自身闪避 -5',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
@@ -295,6 +308,7 @@
       uniqueMechId: 'cm_l14',
       hook: 'on_turn_start',
       name: '巨石阵古铭稳阵',
+      descZh: '奇数回合抗移位 +60% / 护甲 +10%，代价速度 -2',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.round || 1) % 2 !== 1) return null;
@@ -310,6 +324,7 @@
       uniqueMechId: 'cm_l15',
       hook: 'on_kill',
       name: '妖精竖琴慰藉',
+      descZh: '击杀奏响竖琴令全队减压 5，火把 -4',
       run(state, ctx) {
         const { unit } = ctx;
         (state.heroes || []).forEach((h) => {
@@ -325,6 +340,7 @@
       uniqueMechId: 'cm_l16',
       hook: 'on_reaction',
       name: '凯尔特结戒回响',
+      descZh: '反应编织结戒获 +9 护盾，自身 1T 命中 -5',
       run(state, ctx) {
         const { unit } = ctx;
         unit.shield = Math.min(Math.round((unit.maxHp || 50) * 0.6), (unit.shield || 0) + 9);
@@ -338,6 +354,7 @@
       uniqueMechId: 'cm_l17',
       hook: 'on_turn_start',
       name: '泥炭护符吸毒',
+      descZh: '净除自身全部剧毒并闪避 +12，自身 +3 压力',
       run(state, ctx) {
         const { unit } = ctx;
         if (!Array.isArray(unit.dots) || !unit.dots.some((d) => d.type === 'blight')) return null;
@@ -353,6 +370,7 @@
       uniqueMechId: 'cm_l18',
       hook: 'on_hit',
       name: '幽灵火瓶鬼火引',
+      descZh: '低光命中挂灼烧元素并回火把 +5，自身 +3 压力',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -370,6 +388,7 @@
       uniqueMechId: 'cm_l19',
       hook: 'on_attack_pre',
       name: '荆棘长弓穿林箭',
+      descZh: '狙击后排（3–4 号位）增伤 +21%，自身 1T 闪避 -6',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -384,6 +403,7 @@
       uniqueMechId: 'cm_l20',
       hook: 'on_kill',
       name: '德鲁伊鹿颅献祭',
+      descZh: '击杀全技能 CD -1 并回血 +6，自身 +5 压力',
       run(state, ctx) {
         const { unit } = ctx;
         if (unit.cooldowns && typeof unit.cooldowns === 'object') {

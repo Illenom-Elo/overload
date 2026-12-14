@@ -158,7 +158,7 @@
     for (let i = 0; i < heroes.length; i++) {
       const h = heroes[i];
       const spd = Number((h.stats && h.stats.spd) != null ? h.stats.spd : (h.spd || 5)) || 5;
-      const hName = h.zh_name || h.name || h.id || ('Hero' + (i + 1));
+      const hName = h.zh_name || h.name || h.id || ('英雄' + (i + 1));
       const skills = Array.isArray(h.skills) ? h.skills : [];
       for (let s = 0; s < skills.length; s++) {
         const sk = skills[s];

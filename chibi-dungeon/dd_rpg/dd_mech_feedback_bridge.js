@@ -13,25 +13,25 @@
 
   const CATEGORY_META = {
     gear: { label: '独有装备', color: '#f5b942', defaultCue: 'crit', gain: 0.72 },
-    relic: { label: '职业圣契', color: '#c084fc', defaultCue: 'buff', gain: 0.80 },
+    relic: { label: '职业圣契', color: '#c084fc', defaultCue: 'virtue_chime', gain: 0.80 },
     set4: { label: '4件套装', color: '#38bdf8', defaultCue: 'hit', gain: 0.70 },
     set6: { label: '6件基石', color: '#fb7185', defaultCue: 'reaction', gain: 0.86 },
-    boss_telegraph: { label: 'Boss预告', color: '#ef4444', defaultCue: 'telegraph', gain: 0.92 },
-    evo_branch: { label: '分支进化', color: '#34d399', defaultCue: 'sig_burst', gain: 0.84 },
+    boss_telegraph: { label: 'Boss预告', color: '#ef4444', defaultCue: 'telegraph_warn', gain: 0.92 },
+    evo_branch: { label: '分支进化', color: '#34d399', defaultCue: 'stage2_awaken', gain: 0.84 },
   };
 
   const HOOK_CUE_MAP = {
     on_hit: 'hit',
-    on_hurt: 'block',
-    on_kill: 'kill',
+    on_hurt: 'shield_block',
+    on_kill: 'crit',
     on_reaction: 'reaction',
-    on_turn_start: 'buff',
-    on_attack_pre: 'charge',
+    on_turn_start: 'stance_shift',
+    on_attack_pre: 'resonance_burst',
   };
 
   function resolveCue(category, hook) {
     const cat = CATEGORY_META[category] || CATEGORY_META.gear;
-    if (category === 'boss_telegraph') return { cueKey: 'telegraph', gainScale: cat.gain };
+    if (category === 'boss_telegraph') return { cueKey: 'telegraph_warn', gainScale: cat.gain };
     if (category === 'evo_branch') return { cueKey: HOOK_CUE_MAP[hook] || cat.defaultCue, gainScale: cat.gain };
     if (category === 'set6') return { cueKey: 'reaction', gainScale: cat.gain };
     return { cueKey: HOOK_CUE_MAP[hook] || cat.defaultCue, gainScale: cat.gain };
@@ -94,7 +94,7 @@
     }
 
     if (global && global.DDAudio && typeof global.DDAudio.playSfx === 'function') {
-      try { global.DDAudio.playSfx(audio.cueKey, { gainScale: audio.gainScale }); } catch (_e) {}
+      try { const k = typeof global.DDAudio.resolveSfxKey === 'function' ? global.DDAudio.resolveSfxKey(audio.cueKey) : audio.cueKey; global.DDAudio.playSfx(k, { gainScale: audio.gainScale }); } catch (_e) {}
     } else if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
       try { global.DDEvents.emit('audio:play', { cueKey: audio.cueKey, gainScale: audio.gainScale }); } catch (_e) {}
     }

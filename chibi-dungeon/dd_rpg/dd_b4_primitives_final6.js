@@ -47,7 +47,7 @@
           label: '厄运延时咒',
           icon: '💣',
           turns: 2,
-          baseDmg: 10,
+          baseDmg: 4,
           elem: 'blight',
         });
         return { wired: true, heroId: hid, mode: 'doom_backlash_fuse', bomb };
@@ -80,7 +80,7 @@
           kind: 'charm_perfume_tile',
           dur: 2,
           ownerUid: actor.uid,
-          baseDmg: 5,
+          baseDmg: 3,
         });
         return { wired: true, heroId: hid, mode: 'charm_perfume_tile', zone };
       }
@@ -90,7 +90,7 @@
           label: '谢幕礼花雷',
           icon: '🎆',
           turns: 1,
-          baseDmg: 11,
+          baseDmg: 5,
           elem: 'burn',
         });
         return { wired: true, heroId: hid, mode: 'finale_firework_bomb', bomb };
@@ -107,7 +107,7 @@
           desc: '敌方触碰必遭反击并被标记',
           dur: 2,
           ownerUid: actor.uid,
-          baseDmg: 6,
+          baseDmg: 7,
         });
         return { wired: true, heroId: hid, mode: 'duelist_parry_tile', zone };
       }
@@ -117,7 +117,7 @@
           label: '断头台预告',
           icon: '🪓',
           turns: 1,
-          baseDmg: 12,
+          baseDmg: 10,
           elem: 'bleed',
         });
         return { wired: true, heroId: hid, mode: 'guillotine_verdict', bomb };
@@ -131,7 +131,7 @@
           label: '狐火延时咒',
           icon: '🦊',
           turns: 2,
-          baseDmg: 10,
+          baseDmg: 4,
           elem: 'burn',
         });
         return { wired: true, heroId: hid, mode: 'foxfire_thesis_bomb', bomb };
@@ -155,7 +155,7 @@
           desc: '敌方落空反手冻结',
           dur: 2,
           ownerUid: actor.uid,
-          baseDmg: 5,
+          baseDmg: 3,
         });
         return { wired: true, heroId: hid, mode: 'fox_mist_tile', zone };
       }
@@ -172,7 +172,7 @@
           desc: '敌方行动自动感电',
           dur: 2,
           ownerUid: actor.uid,
-          baseDmg: 6,
+          baseDmg: 3,
         });
         return { wired: true, heroId: hid, mode: 'shock_hive_tile', zone };
       }
@@ -182,7 +182,7 @@
           label: '蜂群延时核',
           icon: '💣',
           turns: 1,
-          baseDmg: 11,
+          baseDmg: 5,
           elem: 'shock',
         });
         return { wired: true, heroId: hid, mode: 'swarm_countdown_core', bomb };
@@ -190,13 +190,14 @@
     }
 
     if (hid === 'kimi_moon') {
+      if (typeof actor.stress === 'number') actor.stress = Math.min(200, actor.stress + 3);
       if (sid === 'kim_2' && primaryTarget && primaryTarget.side === 'enemy' && !primaryTarget.dead) {
         const bomb = prim.plantDelayedBomb(state, primaryTarget, {
           id: 'silver_bounty_timer',
           label: '悬赏处决印',
           icon: '🎯',
           turns: 2,
-          baseDmg: 10,
+          baseDmg: 4,
           elem: 'bleed',
         });
         return { wired: true, heroId: hid, mode: 'silver_bounty_timer', bomb };
@@ -207,7 +208,7 @@
           kind: 'crescent_killzone',
           dur: 2,
           ownerUid: actor.uid,
-          baseDmg: 7,
+          baseDmg: 3,
         });
         return { wired: true, heroId: hid, mode: 'crescent_killzone', zone };
       }

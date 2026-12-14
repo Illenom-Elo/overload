@@ -99,7 +99,7 @@
     // ===== 1. Northern Frost (3 sets) =====
     set_nf_ragnarok: {
       p4: {
-        uniqueMechId: 's4_nf_ragnarok',
+        uniqueMechId: 's4_nf_ragnarok', nameZh: '霜蚀碎冰斩', descZh: '命中≥2层冻结目标时引爆霜蚀增伤',
         hook: 'on_hit',
         run(state, ctx) {
           const { unit, target } = ctx;
@@ -111,7 +111,7 @@
         }
       },
       p6: {
-        uniqueMechId: 's6_nf_ragnarok',
+        uniqueMechId: 's6_nf_ragnarok', nameZh: '诸神黄昏·冰封裁决', descZh: '攻击≥2层冻结目标前触发冰封处决加成',
         hook: 'on_attack_pre',
         run(state, ctx) {
           const { unit, target } = ctx;
@@ -127,7 +127,7 @@
 
     set_nf_blackwood: {
       p4: {
-        uniqueMechId: 's4_nf_blackwood',
+        uniqueMechId: 's4_nf_blackwood', nameZh: '黑森毒瘴侵蚀', descZh: '命中附带3点2回合瘟疫侵蚀',
         hook: 'on_hit',
         run(state, ctx) {
           const { target } = ctx;
@@ -138,7 +138,7 @@
         }
       },
       p6: {
-        uniqueMechId: 's6_nf_blackwood',
+        uniqueMechId: 's6_nf_blackwood', nameZh: '黑森绝域·群盲雾障', descZh: '元素反应后全敌闪避-12',
         hook: 'on_reaction',
         run(state, ctx) {
           const { unit } = ctx;
@@ -154,7 +154,7 @@
 
     set_nf_rune: {
       p4: {
-        uniqueMechId: 's4_nf_rune',
+        uniqueMechId: 's4_nf_rune', nameZh: '古符奇数校准', descZh: '奇数回合开始自身命中+8',
         hook: 'on_turn_start',
         run(state, ctx) {
           const { unit } = ctx;
@@ -165,7 +165,7 @@
         }
       },
       p6: {
-        uniqueMechId: 's6_nf_rune',
+        uniqueMechId: 's6_nf_rune', nameZh: '古符反噬·真伤疾步', descZh: '受击时对攻击者造成7点真实伤害并提速',
         hook: 'on_hurt',
         run(state, ctx) {
           const { unit, attacker } = ctx;
@@ -181,7 +181,7 @@
     // ===== 2. Celtic Mists (3 sets) =====
     set_cm_balor: {
       p4: {
-        uniqueMechId: 's4_cm_balor',
+        uniqueMechId: 's4_cm_balor', nameZh: '魔眼暴燃烙印', descZh: '暴击命中附带4点2回合灼烧',
         hook: 'on_hit',
         run(state, ctx) {
           const { target, isCrit } = ctx;
@@ -192,7 +192,7 @@
         }
       },
       p6: {
-        uniqueMechId: 's6_cm_balor',
+        uniqueMechId: 's6_cm_balor', nameZh: '巴罗尔凝视·后排崩解', descZh: '攻击3-4号位后排前触发魔眼压制',
         hook: 'on_attack_pre',
         run(state, ctx) {
           const { unit, target } = ctx;
@@ -206,7 +206,7 @@
 
     set_cm_druid: {
       p4: {
-        uniqueMechId: 's4_cm_druid',
+        uniqueMechId: 's4_cm_druid', nameZh: '橡木生息回春', descZh: '未满血回合开始自回5点生命',
         hook: 'on_turn_start',
         run(state, ctx) {
           const { unit } = ctx;
@@ -217,7 +217,7 @@
         }
       },
       p6: {
-        uniqueMechId: 's6_cm_druid',
+        uniqueMechId: 's6_cm_druid', nameZh: '德鲁伊圣环·净毒疗愈', descZh: '回合开始净化染毒队友并赐福',
         hook: 'on_turn_start',
         run(state, ctx) {
           const { unit } = ctx;
@@ -233,7 +233,7 @@
 
     set_cm_unseelie: {
       p4: {
-        uniqueMechId: 's4_cm_unseelie',
+        uniqueMechId: 's4_cm_unseelie', nameZh: '冬庭幻影化雾', descZh: '击杀后获得闪避+12（2回合）',
         hook: 'on_kill',
         run(state, ctx) {
           const { unit } = ctx;
@@ -243,7 +243,7 @@
         }
       },
       p6: {
-        uniqueMechId: 's6_cm_unseelie',
+        uniqueMechId: 's6_cm_unseelie', nameZh: '妖精戏弄·致盲反制', descZh: '受击时使攻击者命中-15（2回合）',
         hook: 'on_hurt',
         run(state, ctx) {
           const { unit, attacker } = ctx;
@@ -259,7 +259,7 @@
     // ===== 3. Mediterranean Hades (3 sets) =====
     set_mh_olympus: {
       p4: {
-        uniqueMechId: 's4_mh_olympus',
+        uniqueMechId: 's4_mh_olympus', nameZh: '奥林匹斯雷霆感电', descZh: '命中叠加雷电元素感电',
         hook: 'on_hit',
         run(state, ctx) {
           const { target } = ctx;
@@ -271,7 +271,7 @@
         }
       },
       p6: {
-        uniqueMechId: 's6_mh_olympus',
+        uniqueMechId: 's6_mh_olympus', nameZh: '宙斯天罚·反应落雷', descZh: '元素反应后劈落11点真实伤害并提闪',
         hook: 'on_reaction',
         run(state, ctx) {
           const { unit, target } = ctx;
@@ -286,7 +286,7 @@
 
     set_mh_duat: {
       p4: {
-        uniqueMechId: 's4_mh_duat',
+        uniqueMechId: 's4_mh_duat', nameZh: '杜阿特冥秤静心', descZh: '压力≥30回合开始自减5点压力',
         hook: 'on_turn_start',
         run(state, ctx) {
           const { unit } = ctx;
@@ -297,7 +297,7 @@
         }
       },
       p6: {
-        uniqueMechId: 's6_mh_duat',
+        uniqueMechId: 's6_mh_duat', nameZh: '冥界凯歌·熄火愈伤', descZh: '击杀后全队回血6点（微降火把5）',
         hook: 'on_kill',
         run(state, ctx) {
           const { unit } = ctx;
@@ -313,7 +313,7 @@
 
     set_mh_styx: {
       p4: {
-        uniqueMechId: 's4_mh_styx',
+        uniqueMechId: 's4_mh_styx', nameZh: '冥河铁壁护盾', descZh: '受击时凝聚7点护盾',
         hook: 'on_hurt',
         run(state, ctx) {
           const { unit } = ctx;
@@ -323,7 +323,7 @@
         }
       },
       p6: {
-        uniqueMechId: 's6_mh_styx',
+        uniqueMechId: 's6_mh_styx', nameZh: '冥河渡厄·斩杀律令', descZh: '攻击≤45%血量目标前触发斩杀增幅',
         hook: 'on_attack_pre',
         run(state, ctx) {
           const { unit, target } = ctx;
@@ -338,7 +338,7 @@
     // ===== 4. Ancient Cradle (3 sets) =====
     set_ac_babylon: {
       p4: {
-        uniqueMechId: 's4_ac_babylon',
+        uniqueMechId: 's4_ac_babylon', nameZh: '巴比伦圣火启明', descZh: '首回合开始火把光照+10',
         hook: 'on_turn_start',
         run(state, ctx) {
           if ((state.round || 1) !== 1) return null;
@@ -348,7 +348,7 @@
         }
       },
       p6: {
-        uniqueMechId: 's6_ac_babylon',
+        uniqueMechId: 's6_ac_babylon', nameZh: '天梯辉光·全队祝圣', descZh: '光照≥70回合开始全队获得增益',
         hook: 'on_turn_start',
         run(state, ctx) {
           const { unit } = ctx;
@@ -365,7 +365,7 @@
 
     set_ac_asura: {
       p4: {
-        uniqueMechId: 's4_ac_asura',
+        uniqueMechId: 's4_ac_asura', nameZh: '阿修罗战血沸腾', descZh: '受击激怒下回合伤害+16%',
         hook: 'on_hurt',
         run(state, ctx) {
           const { unit } = ctx;
@@ -375,7 +375,7 @@
         }
       },
       p6: {
-        uniqueMechId: 's6_ac_asura',
+        uniqueMechId: 's6_ac_asura', nameZh: '修罗连斩·冷却重置', descZh: '击杀后缩减自身技能冷却',
         hook: 'on_kill',
         run(state, ctx) {
           const { unit } = ctx;
@@ -393,7 +393,7 @@
 
     set_ac_naga: {
       p4: {
-        uniqueMechId: 's4_ac_naga',
+        uniqueMechId: 's4_ac_naga', nameZh: '那伽毒蚀破甲', descZh: '命中削弱目标护甲-10（2回合）',
         hook: 'on_hit',
         run(state, ctx) {
           const { target } = ctx;
@@ -404,7 +404,7 @@
         }
       },
       p6: {
-        uniqueMechId: 's6_ac_naga',
+        uniqueMechId: 's6_ac_naga', nameZh: '蛇神噬痛·异常追击', descZh: '攻击带有持续伤害目标前强化伤害',
         hook: 'on_attack_pre',
         run(state, ctx) {
           const { unit, target } = ctx;
@@ -419,7 +419,7 @@
     // ===== 5. Yomi Hyakki (3 sets) =====
     set_yh_orochi: {
       p4: {
-        uniqueMechId: 's4_yh_orochi',
+        uniqueMechId: 's4_yh_orochi', nameZh: '八岐蛇牙割裂', descZh: '命中附带3点2回合流血',
         hook: 'on_hit',
         run(state, ctx) {
           const { target } = ctx;
@@ -430,7 +430,7 @@
         }
       },
       p6: {
-        uniqueMechId: 's6_yh_orochi',
+        uniqueMechId: 's6_yh_orochi', nameZh: '八首吞噬·狂血盛宴', descZh: '击杀自回10血并获得伤害+18%（2回合）',
         hook: 'on_kill',
         run(state, ctx) {
           const { unit } = ctx;
@@ -445,7 +445,7 @@
 
     set_yh_kitsune: {
       p4: {
-        uniqueMechId: 's4_yh_kitsune',
+        uniqueMechId: 's4_yh_kitsune', nameZh: '妖狐幽暗窥伺', descZh: '光照≤45回合开始暴击+10',
         hook: 'on_turn_start',
         run(state, ctx) {
           const { unit } = ctx;
@@ -456,7 +456,7 @@
         }
       },
       p6: {
-        uniqueMechId: 's6_yh_kitsune',
+        uniqueMechId: 's6_yh_kitsune', nameZh: '玉藻隐身·熄灯遁影', descZh: '受击进入1回合潜行（微降火把6）',
         hook: 'on_hurt',
         run(state, ctx) {
           const { unit } = ctx;
@@ -470,7 +470,7 @@
 
     set_yh_raijin: {
       p4: {
-        uniqueMechId: 's4_yh_raijin',
+        uniqueMechId: 's4_yh_raijin', nameZh: '雷神太鼓疾行', descZh: '回合开始速度+2',
         hook: 'on_turn_start',
         run(state, ctx) {
           const { unit } = ctx;
@@ -480,7 +480,7 @@
         }
       },
       p6: {
-        uniqueMechId: 's6_yh_raijin',
+        uniqueMechId: 's6_yh_raijin', nameZh: '天雷震域·反应群劈', descZh: '元素反应后对全敌降下6点真实伤害',
         hook: 'on_reaction',
         run(state, ctx) {
           const { unit } = ctx;
@@ -497,7 +497,7 @@
     // ===== 6. Mesoamerica Eclipse (3 sets) =====
     set_me_bloodsun: {
       p4: {
-        uniqueMechId: 's4_me_bloodsun',
+        uniqueMechId: 's4_me_bloodsun', nameZh: '血阳献祭燃炬', descZh: '回合开始自耗3血并提升光照',
         hook: 'on_turn_start',
         run(state, ctx) {
           const { unit } = ctx;
@@ -509,7 +509,7 @@
         }
       },
       p6: {
-        uniqueMechId: 's6_me_bloodsun',
+        uniqueMechId: 's6_me_bloodsun', nameZh: '血日狂怒·残血律令', descZh: '生命≤65%攻击前触发狂暴增伤',
         hook: 'on_attack_pre',
         run(state, ctx) {
           const { unit } = ctx;
@@ -523,7 +523,7 @@
 
     set_me_mirror: {
       p4: {
-        uniqueMechId: 's4_me_mirror',
+        uniqueMechId: 's4_me_mirror', nameZh: '黑曜镜映削锋', descZh: '受击时使攻击者下回合伤害-14%',
         hook: 'on_hurt',
         run(state, ctx) {
           const { attacker } = ctx;
@@ -534,7 +534,7 @@
         }
       },
       p6: {
-        uniqueMechId: 's6_me_mirror',
+        uniqueMechId: 's6_me_mirror', nameZh: '烟镜移位·强推破阵', descZh: '命中强制推移目标站位+1',
         hook: 'on_hit',
         run(state, ctx) {
           const { unit, target } = ctx;
@@ -549,7 +549,7 @@
 
     set_me_jade: {
       p4: {
-        uniqueMechId: 's4_me_jade',
+        uniqueMechId: 's4_me_jade', nameZh: '翡翠葬玉回春', descZh: '元素反应后自回6点生命',
         hook: 'on_reaction',
         run(state, ctx) {
           const { unit } = ctx;
@@ -559,7 +559,7 @@
         }
       },
       p6: {
-        uniqueMechId: 's6_me_jade',
+        uniqueMechId: 's6_me_jade', nameZh: '翠玉偶数·全队润泽', descZh: '偶数回合开始为全队提供续航增益',
         hook: 'on_turn_start',
         run(state, ctx) {
           const { unit } = ctx;
@@ -577,7 +577,7 @@
     // ===== 7. R'lyeh Abyss (3 sets) =====
     set_ra_cthulhu: {
       p4: {
-        uniqueMechId: 's4_ra_cthulhu',
+        uniqueMechId: 's4_ra_cthulhu', nameZh: '深渊暗潮增幅', descZh: '光照≤35回合开始伤害+16%',
         hook: 'on_turn_start',
         run(state, ctx) {
           const { unit } = ctx;
@@ -588,7 +588,7 @@
         }
       },
       p6: {
-        uniqueMechId: 's6_ra_cthulhu',
+        uniqueMechId: 's6_ra_cthulhu', nameZh: '拉莱耶低语·疯癫律令', descZh: '低光照攻击前以微压换取毁灭增幅',
         hook: 'on_attack_pre',
         run(state, ctx) {
           const { unit } = ctx;
@@ -602,7 +602,7 @@
 
     set_ra_hastur: {
       p4: {
-        uniqueMechId: 's4_ra_hastur',
+        uniqueMechId: 's4_ra_hastur', nameZh: '黄衣之印标记', descZh: '命中为目标施加2回合标记',
         hook: 'on_hit',
         run(state, ctx) {
           const { target } = ctx;
@@ -613,7 +613,7 @@
         }
       },
       p6: {
-        uniqueMechId: 's6_ra_hastur',
+        uniqueMechId: 's6_ra_hastur', nameZh: '卡尔克萨迟滞·反应减速', descZh: '元素反应后使目标速度-4（2回合）',
         hook: 'on_reaction',
         run(state, ctx) {
           const { unit, target } = ctx;
@@ -629,7 +629,7 @@
 
     set_ra_yog: {
       p4: {
-        uniqueMechId: 's4_ra_yog',
+        uniqueMechId: 's4_ra_yog', nameZh: '犹格门扉跃迁', descZh: '击杀后时空折跃速度+4',
         hook: 'on_kill',
         run(state, ctx) {
           const { unit } = ctx;
@@ -639,7 +639,7 @@
         }
       },
       p6: {
-        uniqueMechId: 's6_ra_yog',
+        uniqueMechId: 's6_ra_yog', nameZh: '全视之门·三回减冷', descZh: '每3回合开始刷新缩减技能冷却',
         hook: 'on_turn_start',
         run(state, ctx) {
           const { unit } = ctx;
