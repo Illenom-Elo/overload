@@ -571,8 +571,9 @@
       return { triggered: true };
     },
     mesoamerica_eclipse(state, enemy) {
+      if ((state.round || 1) % 2 === 0) return { triggered: false };
       const h = livingHeroes(state)[0];
-      if (h) addDot(h, 'bleed', 3, 2);
+      if (h) addDot(h, 'bleed', 2, 2);
       logMech(state, `🩸 [日蚀精英·血祭] ${enemy.zh_name || enemy.id} 祭刀划伤前排附加流血！`);
       return { triggered: true };
     },

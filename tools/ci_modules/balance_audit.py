@@ -430,7 +430,7 @@ C.executeSkill(b1VSt, b1VSt.enemies[0], b1Lethal, b1V.uid);
 const b1VampOk = b1Charged3 && (b1VSt.stats.bloodChaliceSaves || 0) >= 1 && !b1V.deathsDoor && b1V.hp > 0 && b1V.bloodChalices === 0;
 // 6) Minimal readability caps for Batch-1 (skill name <=4, desc <=20, passive <=24, effects <=2)
 const b1HeroesObj = b1Ids.map(id => ctx.DD_HERO_BY_ID[id]);
-const b1CopyOk = b1HeroesObj.every(h => h && h.fixedPassive && h.fixedPassive.name.length <= 3 && h.fixedPassive.desc.length <= 24 && h.skills.every(s => s.name.length <= 4 && s.desc.length <= 20 && (s.effects || []).length <= 2));
+const b1CopyOk = b1HeroesObj.every(h => h && h.fixedPassive && h.fixedPassive.name.length <= 3 && h.fixedPassive.desc.length <= 24 && h.skills.every(s => /^[\u4e00-\u9fa5]{4,5}$/.test(s.name) && s.desc.length <= 20 && (s.effects || []).length <= 2));
 // 7) Post-Evolution Jaccard strictly lower than Base Jaccard (<=15%) for Batch-1 heroes
 const b1BaseTags = h => { const s = new Set(); for (const sk of h.skills) { for (const ef of (sk.effects || [])) if (ef && ef.type) s.add('ef:' + ef.type); } return s; };
 if (!ctx.DDSkillEvolution) { vm.runInNewContext(fs.readFileSync(path.join(process.argv[1], 'chibi-dungeon', 'dd_rpg', 'dd_skill_evolution.js'), 'utf8'), ctx); }
@@ -573,7 +573,7 @@ const _s1ClashOk = Boolean(_s1Desk4v4 && _s1Desk1v1 && _s1Mob4v4) && _s1NoLegacy
 
 const _s1Ids = ['ds_whale', 'gpt_dragon', 'claude_flame', 'gemini_cat'];
 const _s1Heroes = _s1Ids.map(id => ctx.DD_HERO_BY_ID[id]);
-const _s1NoPrefix = _s1Heroes.every(h => (h.skills || []).every(s => !String(s.name || '').includes('【') && s.name.length <= 4));
+const _s1NoPrefix = _s1Heroes.every(h => (h.skills || []).every(s => /^[\u4e00-\u9fa5]{4,5}$/.test(String(s.name || ''))));
 const _s1WhaleNoBuffSpam = !(ctx.DD_HERO_BY_ID.ds_whale.skills || []).some(s => (s.effects || []).some(e => e && e.type === 'buff'));
 const _s1CatClean = !(ctx.DD_HERO_BY_ID.gemini_cat.skills || []).some(s => (s.effects || []).some(e => e && ['stealGold','bleed','shock'].includes(e.type)));
 const _s1CopyOk = _s1NoPrefix && _s1WhaleNoBuffSpam && _s1CatClean && _s1Heroes.every(h => h && h.fixedPassive && h.fixedPassive.name.length === 2 && h.fixedPassive.desc.length <= 22 && (h.skills || []).every(s => s.desc.length <= 18 && (s.effects || []).length <= 2));

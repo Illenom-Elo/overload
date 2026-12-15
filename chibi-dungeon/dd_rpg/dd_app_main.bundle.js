@@ -1,4 +1,4 @@
-/* Overload Chibi-Dungeon — M5_R53+R52+R51+R50+R49 Split App Bundle (3 modules) */
+/* Overload Chibi-Dungeon — M5_B01(R55-R58)+R54 Split App Bundle (3 modules) */
 /* M5_R41 Module 1/3: Core State, Hamlet UI, Blacksmith & Expedition Setup */
 (function () {
   const SAVE_KEY = 'overload_dd_rpg_save_v1';
@@ -606,6 +606,9 @@
         renderSettingsModal();
       };
     });
+    if (window.DDSettingsSaveSummary && typeof window.DDSettingsSaveSummary.mount === 'function') {
+      window.DDSettingsSaveSummary.mount(G, getModSettings(), isEn);
+    }
   }
   function openSettingsModal() {
     renderSettingsModal();
@@ -799,7 +802,11 @@
 
     // Glossary content
     document.getElementById('glossaryTitle').textContent = t.glossaryTitle;
-    document.getElementById('glossaryBody').innerHTML = t.terms.map(([title, desc]) => `<div class="term-item"><b>${title}</b><div>${desc}</div></div>`).join('');
+    if (window.DDCodexBrowser && typeof window.DDCodexBrowser.mountCodex === 'function') {
+      window.DDCodexBrowser.mountCodex(t.terms, isEn() ? 'en' : 'zh');
+    } else {
+      document.getElementById('glossaryBody').innerHTML = t.terms.map(([title, desc]) => `<div class="term-item"><b>${title}</b><div>${desc}</div></div>`).join('');
+    }
   }
 
   function toggleLanguage() {
@@ -1826,6 +1833,12 @@
         enterCorridorTo(Number(g.getAttribute('data-map-room')));
       };
     });
+    if (window.DDFloorIntelHud && typeof window.DDFloorIntelHud.mountFloorIntel === 'function') {
+      window.DDFloorIntelHud.mountFloorIntel(G.exp, isEn(), (rid) => {
+        document.getElementById('fullMapModal').classList.add('hidden');
+        enterCorridorTo(rid);
+      });
+    }
   }
 
 
@@ -1839,7 +1852,6 @@
   }
 
   // ===== DUNGEON MAP GENERATOR =====
-
 /* M5_R41 Module 2/3: Dungeon Map, Corridor & Combat Setup */
   function createDungeonMap(regionId, floorNum, totalFloors, dailySeedSpec) {
     const fl = floorNum || 1, tot = totalFloors || 3, reg = DD_REGION_BY_ID[regionId];
@@ -2078,6 +2090,16 @@
 
   function renderGuild() {
     const grid = document.getElementById('guildGrid'); if (!grid) return;
+    if (window.DDGuildSquadUpgrade && typeof window.DDGuildSquadUpgrade.renderGuildSquadUpgradeBar === 'function') {
+      window.DDGuildSquadUpgrade.renderGuildSquadUpgradeBar(G, {
+        onUpgraded: (res) => {
+          if (res && res.count > 0) {
+            showBanner(`📜 已为 ${res.count} 名出征英雄提升技能阶位 +1（花费 ${res.spent}🪙）。`);
+            persist(); updateHamletHud(); renderGuild();
+          }
+        }
+      });
+    }
     if (window.DDSanctuaryUX && DDSanctuaryUX.renderGuildWorkbench) {
       DDSanctuaryUX.renderGuildWorkbench(grid, G, {
         ensureHeroRpgFields, getResolveTitle, escapeHtml, isEn,
@@ -2204,6 +2226,9 @@
         persist(); updateHamletHud(); renderTavern();
       };
     });
+    if (window.DDPrepWardPolish && typeof window.DDPrepWardPolish.enhanceTavernPanel === 'function') {
+      window.DDPrepWardPolish.enhanceTavernPanel(G);
+    }
   }
 
 
@@ -2485,6 +2510,18 @@
         persist(); updateHamletHud(); renderSanitarium(); renderStagecoach();
       };
     });
+    if (window.DDPrepWardPolish && typeof window.DDPrepWardPolish.enhanceSanitariumPanel === 'function') {
+      window.DDPrepWardPolish.enhanceSanitariumPanel(G, {
+        onTonicApplied: (res) => {
+          if (res && res.count > 0) {
+            showBanner(isEn()
+              ? `🧪 Applied +12% RES Tonic to ${res.count} party hero(es) (-${res.spent}🪙).`
+              : `🧪 已为 ${res.count} 名出征英雄购入全抗性 +12% 药剂（花费 ${res.spent}🪙）。`);
+            persist(); updateHamletHud(); renderSanitarium();
+          }
+        }
+      });
+    }
   }
 
   function updateHamletHud() {
@@ -2498,7 +2535,18 @@
       const h = uid ? G.roster.find(x => x.uid === uid) : null;
       return h ? `${i}:${h.uid}:${h.zh_name}:${h.sprite}:${(h.prefRanks || []).join(',')}` : `${i}:-`;
     }).join('|');
-    if (dock.dataset.dockSig === dockSig) return;
+    if (dock.dataset.dockSig === dockSig) {
+      if (window.DDPartySynergyRankBar && typeof window.DDPartySynergyRankBar.renderPartySynergyBar === 'function') {
+        window.DDPartySynergyRankBar.renderPartySynergyBar(G, {
+          ddSystems: window.DDSystems,
+          onSorted: (res) => {
+            showBanner(`🎯 已一键排布最优站位（${res.currentFitCount}→${res.optimalFitCount}/${res.partyCount} 契合）！`);
+            persist(); updateHamletHud(); renderStagecoach();
+          }
+        });
+      }
+      return;
+    }
     dock.dataset.dockSig = dockSig;
     let html = '';
     for (let rank = 4; rank >= 1; rank--) {
@@ -2593,6 +2641,9 @@
         persist(); updateHamletHud(); renderStagecoach();
       };
     });
+    if (window.DDHamletFacilityPreview && typeof window.DDHamletFacilityPreview.enhanceHamletFacilities === 'function') {
+      window.DDHamletFacilityPreview.enhanceHamletFacilities(G, { facilities: DDSystems.DD_FACILITIES });
+    }
   }
 
   function renderStagecoach() {
@@ -2687,6 +2738,18 @@
     if (!Array.isArray(G.restingUids)) G.restingUids = [];
 
     document.getElementById('txtRosterHeader').textContent = t.rosterHeader(G.roster.length);
+    if (window.DDRosterFilterBar && typeof window.DDRosterFilterBar.renderRosterToolbar === 'function') {
+      window.DDRosterFilterBar.renderRosterToolbar(G, {
+        getHeroMaxHp,
+        onSquadFilled: (res) => {
+          if (res && res.added > 0) {
+            showBanner(`⚡ 已按健康度优先补齐 ${res.added} 名出征队员（当前 ${res.partyCount}/4 人）。`);
+            persist(); updateHamletHud(); renderStagecoach();
+          }
+        },
+        onFilterChange: () => renderStagecoach()
+      });
+    }
     document.getElementById('rosterGrid').innerHTML = G.roster.map(h => {
       ensureHeroRpgFields(h);
       const inParty = G.partyUids.includes(h.uid);
@@ -2950,6 +3013,9 @@
         renderCampHeroPathsSection();
       };
     });
+    if (window.DDHeroPathDeltaStrip && typeof window.DDHeroPathDeltaStrip.enhanceCampHeroPaths === 'function') {
+      window.DDHeroPathDeltaStrip.enhanceCampHeroPaths(G, { ddSystems: window.DDSystems });
+    }
   }
 
   function renderGraveyardSection() {
@@ -3092,6 +3158,18 @@
       });
     }
 
+    if (window.DDBlacksmithBatchEnhance && typeof window.DDBlacksmithBatchEnhance.mount === 'function') {
+      window.DDBlacksmithBatchEnhance.mount(G, hero, DD_EQUIP_BY_ID, getBlacksmithMaxEnhance(), getHeroMaxHp, isEn(), (res) => {
+        if (res && res.upgraded > 0) {
+          showBanner(isEn()
+            ? `🔨 Batch Enhanced ${res.upgraded} crafted item(s) +1 (-${res.totalGold}G${res.totalOre ? ` -${res.totalOre}⚒️` : ''})`
+            : `🔨 批量淬炼成功！${res.upgraded} 件镇锻装备全部 +1（消耗 ${res.totalGold}G${res.totalOre ? ` + ${res.totalOre}⚒️` : ''}${res.totalSac ? ` + ${res.totalSac} 掉落素材` : ''}）`);
+          persist();
+          updateHamletHud();
+          renderBlacksmith();
+        }
+      });
+    }
     const bodyEl = document.getElementById('bsWorkbenchBody');
     const selEqId = hero.equipment[selSlotId];
     const selIt = selEqId ? DD_EQUIP_BY_ID[selEqId] : null;
@@ -3205,8 +3283,14 @@
         const bRf = document.getElementById('btnBsReforge');
         if (bRf) bRf.onclick = () => {
           if (G.gold < rfGold || (G.forgeOre || 0) < rfOre || typeof reforgeCraftedEquipment !== 'function') return;
+          const _rfBefore = (window.DDBlacksmithReforgeDiff && typeof window.DDBlacksmithReforgeDiff.cloneNumericStats === 'function')
+            ? window.DDBlacksmithReforgeDiff.cloneNumericStats(selIt.stats)
+            : Object.assign({}, selIt.stats || {});
           const rfRes = reforgeCraftedEquipment(selIt, { lockStatKey: lockKey, blacksmithLv: bsLv });
           if (!rfRes || rfRes.error) { showBanner((rfRes && rfRes.error) || '❌ 重铸失败，未扣除资源', true); return; }
+          if (window.DDBlacksmithReforgeDiff && typeof window.DDBlacksmithReforgeDiff.recordReforgeResult === 'function') {
+            window.DDBlacksmithReforgeDiff.recordReforgeResult(selIt.id, _rfBefore, selIt.stats, lockKey, STAT_ZH);
+          }
           G.gold -= rfGold; G.forgeOre -= rfOre;
           const _ciIdx = (G.craftedItems || []).findIndex(x => x && x.id === selIt.id);
           if (_ciIdx !== -1) G.craftedItems[_ciIdx] = selIt;
@@ -3214,6 +3298,9 @@
           persist(); updateHamletHud(); renderBlacksmith();
           showBanner(`🎲 重铸完成！${lockKey ? `已锁定【${STAT_ZH[lockKey] || lockKey}】` : '词条已刷新'}`);
         };
+        if (window.DDBlacksmithReforgeDiff && typeof window.DDBlacksmithReforgeDiff.enhanceReforgePanel === 'function') {
+          window.DDBlacksmithReforgeDiff.enhanceReforgePanel(G, selIt, lockKey, STAT_ZH);
+        }
       }
     } else if (window._bsActiveTab === 'abyss') {
       const setsOpts = DD_SETS.filter(s => !s.isClassSet).map(s => `<option value="${s.id}">${s.zh} (${s.regionZh || ''})</option>`).join('');
@@ -3337,6 +3424,9 @@
     document.getElementById('regionMapGrid').querySelectorAll('[data-launch]').forEach(b => {
       b.onclick = () => launchExpedition(b.dataset.launch);
     });
+    if (window.DDRegionCardIntel && typeof window.DDRegionCardIntel.enhanceRegionCards === 'function') {
+      window.DDRegionCardIntel.enhanceRegionCards(G, { regions: DD_REGIONS, sets: DD_SETS, equipById: DD_EQUIP_BY_ID });
+    }
   }
 
   // ===== EXPEDITION & COMBAT =====
@@ -3589,8 +3679,6 @@
     });
     return snap;
   }
-
-
 /* M5_R41 Module 3/3: Combat HUD, Callouts, Turn Loop & Boot */
   function spawnCallout(unitUid, text, cls) {
     if (typeof window !== 'undefined' && !window.__DD_SPAWN_CALLOUT__) window.__DD_SPAWN_CALLOUT__ = spawnCallout;
@@ -5392,6 +5480,47 @@
           showBanner(wasGuarded ? '🌙 守夜平安度过黑夜！扎营增益已生效。' : '🌙 安然入眠，全队恢复整备完毕！');
           persist(); renderDungeonAll();
         };
+        if (window.DDCampfireTriageAdvisor && typeof window.DDCampfireTriageAdvisor.enhanceCampfireCard === 'function') {
+          window.DDCampfireTriageAdvisor.enhanceCampfireCard(container, G, {
+            campSkills: DDSystems.DD_CAMP_SKILLS,
+            getHeroMaxHp,
+            onApplyPlan: (ids) => {
+              let applied = 0;
+              for (const sid of ids) {
+                const sk = DDSystems.DD_CAMP_SKILLS.find(x => x.id === sid);
+                if (!exp.activeCamp || !sk || ac.points < sk.cost || ac.used.includes(sk.id)) continue;
+                ac.points -= sk.cost;
+                ac.used.push(sk.id);
+                exp.hasUsedSupplyOrCamp = true;
+                if (sk.preventAmbush) ac.guarded = true;
+                if (sk.torch) exp.torch = Math.min(100, (exp.torch || 0) + sk.torch);
+                G.partyUids.forEach(uid => {
+                  const h = G.roster.find(x => x.uid === uid);
+                  if (!h) return;
+                  if (sk.cureInjury) h.injured = false;
+                  if (sk.healPct) h.hp = Math.min(getHeroMaxHp(h), h.hp + Math.round(getHeroMaxHp(h) * sk.healPct));
+                  if (sk.stressHeal) { h.stress = Math.max(0, (h.stress || 0) - sk.stressHeal); if (h.stress <= 0 && h.resolveState && h.resolveState.type === 'affliction') h.resolveState = null; }
+                  if (sk.cureDisease) h.diseases = [];
+                });
+                if (sk.bondDelta) {
+                  if (!G.bonds) G.bonds = {};
+                  for (let a = 0; a < G.partyUids.length; a++) {
+                    for (let b = a + 1; b < G.partyUids.length; b++) DDSystems.adjustBond(G.bonds, G.partyUids[a], G.partyUids[b], sk.bondDelta);
+                  }
+                }
+                if (sk.buff) {
+                  if (!Array.isArray(exp.campBuffs)) exp.campBuffs = [];
+                  exp.campBuffs = exp.campBuffs.filter(b => b._skId !== sk.id); exp.campBuffs.push(Object.assign({ _skId: sk.id }, sk.buff));
+                }
+                applied++;
+              }
+              if (applied > 0) {
+                showBanner(`⚡ 已一键执行 ${applied} 项推荐扎营技能！`);
+                persist(); renderDungeonAll();
+              }
+            }
+          });
+        }
         return;
       }
             if (room.type === 'peddler') {
@@ -5936,7 +6065,12 @@
   function renderHudCenterPanel() {
     const exp = G.exp; if (!exp) return;
     const supEl = document.getElementById('cPaneSupplies');
-    const supSig = (isEn() ? '1' : '0') + '|' + SUPPLY_DEFS.map(s => exp.supplies[s.id] || 0).join(',');
+    const _supHeroes = combat
+      ? combat.heroes
+      : G.partyUids.map(uid => G.roster.find(h => h.uid === uid)).filter(Boolean);
+    const _supHeroSig = _supHeroes.map(h => `${h.rosterUid || h.uid}:${Math.round(h.hp || 0)}:${Math.round(h.stress || 0)}`).join('|');
+    const _supTorch = Math.round(Number(combat ? combat.torch : exp.torch) || 0);
+    const supSig = `${isEn() ? '1' : '0'}|${inspectHeroUid || ''}|${_supTorch}|${_supHeroSig}|` + SUPPLY_DEFS.map(s => exp.supplies[s.id] || 0).join(',');
     if (supEl.dataset.supSig !== supSig) {
       supEl.dataset.supSig = supSig;
       supEl.innerHTML = SUPPLY_DEFS.map(s => {
@@ -5946,13 +6080,27 @@
         </div>`;
       }).join('');
       supEl.querySelectorAll('[data-sup]').forEach(el => { el.onclick = () => useSupply(el.dataset.sup); });
+      if (window.DDSupplyTriageBar && typeof window.DDSupplyTriageBar.mountSupplyTriage === 'function') {
+        const _expView = combat ? Object.assign({}, exp, { torch: combat.torch }) : exp;
+        window.DDSupplyTriageBar.mountSupplyTriage(supEl, _expView, _supHeroes, inspectHeroUid, getHeroMaxHp, isEn(), (uid) => {
+          inspectHeroUid = uid;
+          supEl.dataset.supSig = '';
+          renderHudCenterPanel();
+        });
+      }
     }
     const lootEl = document.getElementById('cPaneLoot');
-    const lootSig = `${exp.lootGold}|${exp.lootItems.length}:${exp.lootItems[exp.lootItems.length - 1] || ''}`;
+    const _lootRooms = (exp.map && Array.isArray(exp.map.rooms)) ? exp.map.rooms : (Array.isArray(exp.rooms) ? exp.rooms : []); const _lootVisitedCnt = _lootRooms.filter(r => r && r.visited).length;
+    const lootSig = `${exp.lootGold}|${exp.lootOre || 0}|${exp.lootHeirlooms || 0}|${exp.floor || 1}|${_lootVisitedCnt}|${G.lang}|${exp.lootItems.length}:${exp.lootItems[exp.lootItems.length - 1] || ''}`;
     if (lootEl.dataset.lootSig !== lootSig) {
       lootEl.dataset.lootSig = lootSig;
-      lootEl.innerHTML = [`<div>🪙 <b style="color:var(--gold-hi)">+${exp.lootGold}G</b></div>`]
-        .concat(exp.lootItems.map(id => { const it = DD_EQUIP_BY_ID[id]; return it ? `<div>🎁 <b>${escapeHtml(it.name)}</b> (${escapeHtml(it.setZh || '')})</div>` : ''; })).join('');
+      if (window.DDDungeonLootSummary && typeof window.DDDungeonLootSummary.renderLootPaneHtml === 'function') {
+        lootEl.innerHTML = window.DDDungeonLootSummary.renderLootPaneHtml(exp, DD_EQUIP_BY_ID, isEn());
+        window.DDDungeonLootSummary.syncLootTabBadge(exp, isEn());
+      } else {
+        lootEl.innerHTML = [`<div>🪙 <b style="color:var(--gold-hi)">+${exp.lootGold}G</b></div>`]
+          .concat(exp.lootItems.map(id => { const it = DD_EQUIP_BY_ID[id]; return it ? `<div>🎁 <b>${escapeHtml(it.name)}</b> (${escapeHtml(it.setZh || '')})</div>` : ''; })).join('');
+      }
     }
     const logEl = document.getElementById('cPaneLog');
     const logSig = exp.log.length + ':' + (exp.log[exp.log.length - 1] || '');

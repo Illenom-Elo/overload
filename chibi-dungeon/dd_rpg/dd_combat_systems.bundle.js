@@ -1,4 +1,4 @@
-/* M5_R49 Auto-generated bundle: dd_combat_systems.bundle.js (26 modules) */
+/* M5_B00B_R75 Auto-generated bundle: dd_combat_systems.bundle.js (26 modules) */
 
 /* === MODULE: dd_rpg/dd_monster_region_dewater.js === */
 /* ============================================================================
@@ -83,8 +83,8 @@
       prefixes: ['黑曜', '日蚀', '羽蛇', '血祭', '金字', '太阳'],
       suffixes: ['曜刃刺', '影潜退', '豹影冲', '蛇毒咬', '阳炎跃', '吹箭射'],
       tactics: [
-        { eff: { type: 'bleed', dmg: 3, dur: 2, chance: 90 }, zh: '黑曜割伤(3×2T)' },
-        { eff: { type: 'burn', dmg: 2, dur: 2, chance: 90 }, zh: '日蚀炙烤(2×2T)' },
+        { eff: { type: 'bleed', dmg: 2, dur: 2, chance: 75 }, zh: '黑曜割伤(2×2T)' },
+        { eff: { type: 'burn', dmg: 2, dur: 2, chance: 75 }, zh: '日蚀炙烤(2×2T)' },
         { eff: { type: 'debuff', stat: 'prot', val: -8, dur: 2, chance: 90 }, zh: '碎甲-8%' },
         { eff: { type: 'mark', dur: 2, chance: 95 }, zh: '献祭标记(2T)' },
       ],
@@ -232,9 +232,7 @@
       global.__DD_MONSTER_REGION_DEWATERED__ = api.applyMonsterRegionDewater(global.DD_MONSTERS);
     }
   }
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_battlefield_primitives.js === */
 /* ============================================================================
@@ -694,9 +692,7 @@
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDBattlefieldPrimitives = api;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_b1_rework_whale_dragon.js === */
 /* ============================================================================
@@ -884,9 +880,7 @@
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDB1ReworkWhaleDragon = api;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_b1_rework_flame_vamp.js === */
 /* ============================================================================
@@ -1101,9 +1095,7 @@
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDB1ReworkFlameVamp = api;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_b2_primitives_cat_wenxin.js === */
 /* ============================================================================
@@ -1275,9 +1267,7 @@
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDB2PrimitivesCatWenxin = api;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_b3_tile_traps_trio.js === */
 /* ============================================================================
@@ -1450,9 +1440,7 @@
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDB3TileTrapsTrio = api;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_b4_primitives_final6.js === */
 /* ============================================================================
@@ -1682,9 +1670,7 @@
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDB4PrimitivesFinal6 = api;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_r86_primitives_sfx_sweep.js === */
 (function (global) {
@@ -1958,9 +1944,7 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   }
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_boss_unique_mechs_p1.js === */
 (function (global) {
@@ -2445,9 +2429,7 @@
 
   global.DDBossUniqueMechsP1 = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_boss_unique_mechs_p2.js === */
 (function (global) {
@@ -2931,9 +2913,7 @@
 
   global.DDBossUniqueMechsP2 = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_mob_primitives_declone.js === */
 (function (global) {
@@ -3113,9 +3093,7 @@
 
   global.DDMobPrimitivesDeclone = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_hero_motion_vfx_overhaul.js === */
 (function (global) {
@@ -3248,9 +3226,7 @@
 
   global.DDHeroMotionVfxOverhaul = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_m5_combat_feel_polish.js === */
 (function (global) {
@@ -3363,9 +3339,7 @@
 
   global.DDM5CombatFeelPolish = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_m5_primitive_vfx_spawner.js === */
 /* =========================================================================
@@ -3547,9 +3521,7 @@
     getActiveVfxCount: getActiveVfxCount,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_m5_r03_real_settlement.js === */
 (function (global) {
@@ -3720,22 +3692,49 @@
       return spec;
     };
 
+    target._activeFloats = target._activeFloats || [];
+    target.clearDamageFloats = function () {
+      while (target._activeFloats.length) {
+        const oldEl = target._activeFloats.shift();
+        if (oldEl && oldEl.parentNode) oldEl.parentNode.removeChild(oldEl);
+      }
+    };
     target.spawnDamageFloat = function (dmg, ctx, stageEl, docOverride) {
       const spec = target.getImpactSpec(ctx);
       const d = docOverride || (typeof document !== 'undefined' ? document : null);
-      const root = stageEl || (d && d.querySelector ? d.querySelector('#dungeonView .battle-stage, .battle-stage, body') : null);
-      if (!d || !root || typeof d.createElement !== 'function') {
+      if (!d || typeof d.createElement !== 'function') {
         return { spawned: false, dmg, tier: spec.tier };
+      }
+      if (!stageEl && !docOverride) {
+        const dv = d.getElementById ? d.getElementById('dungeonView') : null;
+        if (dv && typeof getComputedStyle === 'function' && getComputedStyle(dv).display === 'none') {
+          return { spawned: false, dmg, tier: spec.tier, skippedHidden: true };
+        }
+      }
+      const root = stageEl || (d.querySelector ? d.querySelector('#dungeonView .battle-stage, .battle-stage, #stageViewport') : null) || (docOverride ? d.body : null);
+      if (!root) {
+        return { spawned: false, dmg, tier: spec.tier };
+      }
+      const MAX_FLOATS = 16;
+      while (target._activeFloats.length >= MAX_FLOATS) {
+        const oldEl = target._activeFloats.shift();
+        if (oldEl && oldEl.parentNode) oldEl.parentNode.removeChild(oldEl);
       }
       const el = d.createElement('div');
       el.className = 'dd-m5-float-num';
       el.setAttribute('data-impact-tier', spec.tier);
+      el.setAttribute('data-vfx-ts', String(Date.now()));
       el.style.fontSize = spec.fontSizePx + 'px';
       el.style.color = spec.color;
       el.textContent = (dmg > 0 ? '-' + Math.round(dmg) : String(dmg));
       root.appendChild(el);
+      target._activeFloats.push(el);
       if (typeof setTimeout === 'function') {
-        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 700);
+        setTimeout(function () {
+          const i = target._activeFloats.indexOf(el);
+          if (i >= 0) target._activeFloats.splice(i, 1);
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 700);
       }
       return { spawned: true, dmg, tier: spec.tier, fontSizePx: spec.fontSizePx, el };
     };
@@ -3755,9 +3754,7 @@
 
   global.DDM5R03RealSettlement = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_evo_stage2_runtime.js === */
 (function (global) {
@@ -4073,9 +4070,7 @@
 
   global.DDEvoStage2Runtime = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_m5_r05_boss_stance_settlement.js === */
 (function (global) {
@@ -4212,9 +4207,7 @@
 
   global.DDM5R05BossStanceSettlement = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_m5_r08_primitives_hud_audio.js === */
 /* ============================================================================
@@ -4548,9 +4541,7 @@
     wirePrimitivesHudAndAudio();
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_m5_r11_tooltip_highlight_polish.js === */
 /* ============================================================================
@@ -4693,9 +4684,7 @@
     injectStorefrontPolishStyles();
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_m5_r12_stage2_event_triggers.js === */
 /* ============================================================================
@@ -4983,9 +4972,7 @@
     wireStage2EventTriggers();
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_m5_r13_apex_boss_subrules.js === */
 /* ============================================================================
@@ -5238,9 +5225,7 @@
 
   if (global) global.DDM5ApexBossSubrules = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_combat_engine.js === */
 // Darkest Dungeon-Style 4v4 Turn-Based Combat Engine for Overload Standalone DD Mode
@@ -5681,8 +5666,9 @@
             if (!h.dead && (h.dots.some((d) => d.type === 'bleed') || (h.elements && h.elements.bleed > 0))) bleedingHeroes++;
           }
           if (bleedingHeroes > 0) {
-            if (statName === 'dmgPct') val += bleedingHeroes * 8;
-            if (statName === 'crit') val += bleedingHeroes * 4;
+            const _beStacks = Math.min(3, bleedingHeroes);
+            if (statName === 'dmgPct') val += _beStacks * 5;
+            if (statName === 'crit') val += _beStacks * 2;
           }
         }
         if (unit.tier === 'boss' && unit.faction === 'norse') {
@@ -5895,7 +5881,8 @@
     if (rawAmt <= 0) return 0;
     const grievMul = (unit.grievous > 0 && !(opts && opts.ignoreGrievous)) ? 0.55 : 1;
     const dailyHealMul = (state && state.dailySeed && state.dailySeed.mutator && state.dailySeed.mutator.id === 'blood_pact') ? 1.20 : 1;
-    const amt = Math.max(1, Math.round(rawAmt * grievMul * dailyHealMul));
+    const fatigueHealMul = (state && state.round >= 12) ? Math.max(0.15, 1 - (state.round - 11) * 0.15) : 1;
+    const amt = Math.max(1, Math.round(rawAmt * grievMul * dailyHealMul * fatigueHealMul));
     const maxHp = Math.max(1, Number(unit.maxHp) || 40);
     const before = Number(unit.hp) || 0;
     const baseHp = (opts && opts.floorOne) ? Math.max(1, before) : before;
@@ -6196,7 +6183,7 @@
       prot: clamp(template.stats.prot + diffObj.protAdd, 0, 75),
       spd: template.stats.spd + (typeof diffObj.spdAdd === 'number' ? diffObj.spdAdd : (diffObj.id === 'darkest' ? 7 : (diffObj.id === 'champion' ? 4 : (diffObj.id === 'veteran' ? 2 : 0)))),
       accMod: diffObj.accAdd,
-      dmgPct: Math.round((diffObj.dmgMul - 1) * 100) + ((template.stats && template.stats.dmgPct) || 0),
+      dmgPct: Math.round((((diffObj.id !== 'apprentice' && template.tier !== 'boss' && (diffObj._eliteDmgScale || diffObj._normalDmgScale)) ? (1 + (diffObj.dmgMul - 1) * (template.tier === 'elite' ? (diffObj._eliteDmgScale || 1) : (diffObj._normalDmgScale || 1))) : diffObj.dmgMul) - 1) * 100) + ((template.stats && template.stats.dmgPct) || 0),
       critMod: diffObj.id === 'darkest' ? 10 : (diffObj.id === 'champion' ? 6 : 0),
       res,
       skills: template.skills,
@@ -6553,9 +6540,43 @@
       spdAdd: baseSpdAdd + _escSpd,
     });
 
+    try {
+      if (global && global.DDVfxPerfGuard && typeof global.DDVfxPerfGuard.sweepLeakedVfx === 'function') global.DDVfxPerfGuard.sweepLeakedVfx(true);
+      if (global && global.DDM5CombatFeelPolish && typeof global.DDM5CombatFeelPolish.clearDamageFloats === 'function') global.DDM5CombatFeelPolish.clearDamageFloats();
+    } catch (_eSweep) {}
     const rng = createRng(seed);
     const heroes = heroesCfg.slice(0, 4).map((h, i) => instantiateHero(h, `hero_${i + 1}`, computeEquipmentBonuses));
     compactSide(heroes);
+    // M5_R75: Apprentice Region-6 (mesoamerica_eclipse) anomaly calibration (restores >=80% parity with other 6 regions)
+    if (effDiff.id === 'apprentice' && region && region.id === 'mesoamerica_eclipse') {
+      effDiff.hpMul *= 0.85;
+      effDiff.dmgMul *= 0.86;
+      effDiff.protAdd = Math.max(0, (effDiff.protAdd || 0) - 4);
+      effDiff.stressMul = (effDiff.stressMul || 1) * 0.88;
+    }
+    // M5_R75: Progressive gear-readiness floor for early/under-geared squads entering Veteran/Champion/Darkest
+    // (Full 8-10 slot endgame squads get 1.0x unscaled difficulty; under-geared squads get a smooth playable progressive curve)
+    if (effDiff.id !== 'apprentice' && heroes.length > 0) {
+      let _totalEqSlots = 0;
+      for (let _hi = 0; _hi < heroesCfg.length && _hi < 4; _hi++) {
+        const _eqObj = heroesCfg[_hi] && heroesCfg[_hi].equipment;
+        if (_eqObj && typeof _eqObj === 'object') {
+          _totalEqSlots += Object.keys(_eqObj).filter((k) => !!_eqObj[k]).length;
+        }
+      }
+      const _avgEq = _totalEqSlots / Math.min(4, heroesCfg.length);
+      if (_avgEq < 5) {
+        const _gap = (5 - _avgEq) / 5;
+        const _floorHp = effDiff.id === 'veteran' ? 0.56 : (effDiff.id === 'champion' ? 0.48 : 0.52);
+        const _floorDmg = effDiff.id === 'veteran' ? 0.46 : (effDiff.id === 'champion' ? 0.25 : 0.19);
+        const _floorStress = effDiff.id === 'veteran' ? 0.74 : (effDiff.id === 'champion' ? 0.68 : 0.64);
+        effDiff.hpMul = Math.max(4.5, effDiff.hpMul * (1 - _gap * (1 - _floorHp)));
+        effDiff.dmgMul = Math.max(1.45, effDiff.dmgMul * (1 - _gap * (1 - _floorDmg)));
+        effDiff.stressMul = Math.max(1.25, (effDiff.stressMul || 1) * (1 - _gap * (1 - _floorStress)));
+        effDiff._eliteDmgScale = 0.68;
+        effDiff._normalDmgScale = 0.64;
+      }
+    }
     const cappedTemplates = [];
     let occupiedRanks = 0;
     for (let ti = 0; ti < (enemyTemplates || []).length; ti++) {
@@ -7155,7 +7176,7 @@
       }
     } else if (mechId === 'blood_eclipse' && state.round > 1) {
       const _tdm = state.modSettings ? Math.max(0, Number(state.modSettings.torchDrainMul != null ? state.modSettings.torchDrainMul : 1)) : 1;
-      if (_tdm > 0) state.torch = clamp(state.torch - Math.max(1, Math.round(4 * _tdm)), 0, 100);
+      if (_tdm > 0) state.torch = clamp(state.torch - Math.max(1, Math.round(3 * _tdm)), 0, 100);
     } else if (mechId === 'eldritch_whisper' && state.torch < 75 && aliveHeroes.length) {
       const victim = aliveHeroes[Math.floor(state.rng() * aliveHeroes.length)];
       applyStress(state, victim, 4, '不可名状低语');
@@ -7173,6 +7194,21 @@
         e.mods.push({ stat: 'prot', val: -Math.min(60, (state.round - 9) * 20), dur: 1, label: '护甲崩解' });
         e.mods.push({ stat: 'dodge', val: -Math.min(45, (state.round - 9) * 15), dur: 1, label: '破绽暴露' });
         for (let _sh = 0; _sh < aliveHeroes.length; _sh++) aliveHeroes[_sh].mods.push({ stat: 'dmgPct', val: _ramp + 20, dur: 1, label: '决死共鸣' });
+      } else if (e.tier !== 'boss' && state.round >= 12) {
+        const _fatStep = state.round - 11;
+        const _fatDmg = Math.min(250, _fatStep * 30);
+        const _fatShred = Math.min(75, _fatStep * 15);
+        e.mods.push({ stat: 'dmgPct', val: _fatDmg, dur: 1, label: '持久战疲劳' });
+        e.mods.push({ stat: 'prot', val: -_fatShred, dur: 1, label: '疲劳破甲' });
+        e.mods.push({ stat: 'dodge', val: -_fatShred, dur: 1, label: '疲劳失衡' });
+        if ((e.shield || 0) > 0) e.shield = Math.floor(e.shield * 0.5);
+        if (i === 0) {
+          for (let _sh = 0; _sh < aliveHeroes.length; _sh++) {
+            aliveHeroes[_sh].mods.push({ stat: 'dmgPct', val: _fatDmg + 25, dur: 1, label: '持久战决意' });
+            aliveHeroes[_sh].mods.push({ stat: 'acc', val: Math.min(45, _fatStep * 10), dur: 1, label: '破局专注' });
+            if ((aliveHeroes[_sh].shield || 0) > 0) aliveHeroes[_sh].shield = Math.floor(aliveHeroes[_sh].shield * 0.5);
+          }
+        }
       }
       if (e.tier === 'boss' && e.bossTelegraph) {
         const tg = e.bossTelegraph;
@@ -11396,9 +11432,7 @@
 
   if (typeof module !== 'undefined' && module.exports) module.exports = DDCombat;
   if (global) global.DDCombat = DDCombat;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_chibi_svg.js === */
 /* ============================================================================
@@ -11579,9 +11613,7 @@
     HERO_ACCENTS,
     HERO_RIG_PROFILES,
   };
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_save_guard.js === */
 /* Overload Chibi-Dungeon — M02/W3-0 Idempotent v1-v4 Save Schema Migration & Corrupt-Save Auto-Repair Guard
@@ -12813,9 +12845,7 @@
     recoverFromIndexedDbIfMissing: recoverFromIndexedDbIfMissing,
     registerPwaServiceWorker: registerPwaServiceWorker
   };
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_retention_mechanics.js === */
 /* Overload Chibi-Dungeon — M13/W3-2 Competitor-Benchmarked High-Retention Mechanics
@@ -13880,9 +13910,7 @@
       } catch (_e) {}
     });
   }
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_object_pools.js === */
 /* M5_R41 Pre-allocated Object Pools:
@@ -14110,6 +14138,4 @@
 
   global.DDObjectPools = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;

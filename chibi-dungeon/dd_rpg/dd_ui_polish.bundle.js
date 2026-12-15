@@ -1,4 +1,4 @@
-/* M5_R53+R52+R51+R50+R49 Auto-generated bundle: dd_ui_polish.bundle.js (18 modules) */
+/* M5_B01_R55_R58 Auto-generated bundle: dd_ui_polish.bundle.js (23 modules) */
 
 /* === MODULE: dd_rpg/dd_feedback_reporter.js === */
 /* Overload Chibi-Dungeon Lightweight Player Feedback & Error Reporter (M14/W3-2 Whitelist + Rate-Limit + PII Guard + Full ZH/EN & Keyboard A11y) */
@@ -586,9 +586,7 @@
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = guardApi;
   if (root) { root.DDTelemetryGuard = guardApi; root.DDFeedback = guardApi; }
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_onboarding_coach.js === */
 /* Overload Chibi-Dungeon — M12/W3-POST First-3-Minute Contextual Onboarding Coach
@@ -1166,9 +1164,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
   }
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_puppet_juice.js === */
 /* Overload Chibi-Dungeon — M04 Full Puppet Lifecycle, Bespoke 15-Hero Curves, Crit Flash/Scale, Kill Afterimage & 0 Drift
@@ -1835,9 +1831,7 @@
   } else {
     init();
   }
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_vfx_perf_guard.js === */
 /* Overload Chibi-Dungeon — M05/W3-3/W3-POST/W4-4 Banana 3.0 VFX Matrix, Live SFX Pairing, 0% Occlusion & M03 Perf/Leak Guard
@@ -1858,7 +1852,10 @@
   if (hasWindow && window.__DD_VFX_PERF_GUARD_LOADED__) return;
   if (hasWindow) window.__DD_VFX_PERF_GUARD_LOADED__ = true;
 
-  var VFX_SELECTORS = '.vfx-img-burst, .vfx-impact-ring, .vfx-projectile, .cast-tag, .callout, .dd-callout, .dd-kill-afterimage';
+  var VFX_SELECTORS = '.vfx-img-burst, .vfx-impact-ring, .vfx-projectile, .cast-tag, .callout, .dd-callout, .dd-kill-afterimage, .dd-m5-float-num, .dd-sig-vfx';
+  var _activeSigVfxNodes = [];
+  var MAX_ACTIVE_SIG_VFX = 16;
+  var _cachedAnimSpeed = { val: 1, ts: 0 };
   var MAX_TTL_MS = 1800;
   var EVENT_COOLDOWN_MS = 650;
   var lastEventTs = {};
@@ -2476,17 +2473,30 @@
     var accent = evo > 0 ? spec.color : spec.evoColor;
     var sizePx = Math.min(44, spec.maxSizePx);
     var spd = 1;
-    if (hasDoc && typeof getComputedStyle === 'function') {
+    var _nowSpd = Date.now();
+    if (_nowSpd - _cachedAnimSpeed.ts < 500) {
+      spd = _cachedAnimSpeed.val;
+    } else if (hasDoc && typeof getComputedStyle === 'function') {
       try {
         var _sv = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--anim-speed'));
         if (isFinite(_sv) && _sv >= 1 && _sv <= 4) spd = _sv;
+        _cachedAnimSpeed.val = spd;
+        _cachedAnimSpeed.ts = _nowSpd;
       } catch (_) {}
     }
     var durMs = Math.max(160, Math.round(spec.durationMs / spd));
     if (!hasDoc) return { ok: true, id: spec.id, shape: spec.shape, color: color, accent: accent, sizePx: sizePx, durationMs: durMs, evo: evo };
+    var dvCheck = document.getElementById('dungeonView');
+    if (dvCheck && !isElementVisible(dvCheck)) {
+      return { ok: true, id: spec.id, shape: spec.shape, color: color, accent: accent, sizePx: sizePx, durationMs: durMs, evo: evo, skippedHidden: true };
+    }
     var host = (opts && opts.unitUid) ? document.querySelector('[data-unit-uid="' + opts.unitUid + '"] .unit-pedestal') : null;
     if (!host) { var _rv = resolveVisibleVfxHost(); host = _rv && _rv.host; }
     if (!host || typeof host.appendChild !== 'function') return { ok: true, id: spec.id, shape: spec.shape, color: color, accent: accent, sizePx: sizePx, durationMs: durMs, evo: evo };
+    while (_activeSigVfxNodes.length >= MAX_ACTIVE_SIG_VFX) {
+      var _oldSig = _activeSigVfxNodes.shift();
+      if (_oldSig && _oldSig.parentNode) _oldSig.parentNode.removeChild(_oldSig);
+    }
     var el = document.createElement('div');
     el.className = 'dd-sig-vfx dd-sig-' + spec.shape;
     el.setAttribute('aria-hidden', 'true');
@@ -2500,7 +2510,12 @@
       el.style.setProperty('--sig-dur', durMs + 'ms');
     }
     host.appendChild(el);
-    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, durMs + 40);
+    _activeSigVfxNodes.push(el);
+    setTimeout(function () {
+      var _idx = _activeSigVfxNodes.indexOf(el);
+      if (_idx >= 0) _activeSigVfxNodes.splice(_idx, 1);
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }, durMs + 40);
     return { ok: true, id: spec.id, shape: spec.shape, color: color, accent: accent, sizePx: sizePx, durationMs: durMs, evo: evo };
   }
 
@@ -2542,9 +2557,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
   }
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_sanctuary_ux.js === */
 /* Overload Chibi-Dungeon — M11/W3-2 6 Zero-Flicker Sanctuary Themes, Bilingual Parity & Accessible <=2-Tap Mobile UX
@@ -3782,7 +3795,7 @@
       var found = kwList.find(function (x) { return x && x.zh === targetZh; });
       if (found) {
         m5Cards.push(
-          '<div style="padding:7px 9px;border-radius:7px;background:rgba(20,27,45,0.88);border:1px solid rgba(56,189,248,0.34);">' +
+          '<div class="dd-m5-codex-card" style="padding:7px 9px;border-radius:7px;background:rgba(20,27,45,0.88);border:1px solid rgba(56,189,248,0.34);">' +
             '<div style="font-weight:800;color:#7dd3fc;font-size:12px;margin-bottom:2px;">✦ ' + escHtml(en ? found.en : found.zh) + '</div>' +
             '<div style="font-size:11.5px;color:#e2e8f0;line-height:1.4;">' + escHtml(en ? found.descEn : found.descZh) + '</div>' +
           '</div>'
@@ -3813,7 +3826,7 @@
         var sp = apexMap[bid];
         var regLabel = regionZh[sp.region] || sp.region || '';
         return (
-          '<div style="padding:7px 9px;border-radius:7px;background:rgba(30,14,24,0.9);border:1px solid rgba(248,113,113,0.4);">' +
+          '<div class="dd-m5-codex-card" style="padding:7px 9px;border-radius:7px;background:rgba(30,14,24,0.9);border:1px solid rgba(248,113,113,0.4);">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;">' +
               '<strong style="color:#fde68a;font-size:12px;">👑 ' + escHtml(sp.titleZh) + '</strong>' +
               '<span style="font-size:10.5px;color:#fca5a5;">' + escHtml(regLabel) + '</span>' +
@@ -6675,9 +6688,7 @@
   } else {
     init();
   }
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_combat_tooltip.js === */
 /* Overload Chibi-Dungeon — M12/W3-2 In-Combat Real Affix & Damage Formula Inspector
@@ -8967,9 +8978,7 @@
   } else {
     init();
   }
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_audio_sfx.js === */
 /* Overload Chibi-Dungeon — M06 Procedural WebAudio SFX Engine (Gate 6: Anti-Clip <=0.85, Cooldown >=60ms, Max Voices <=4, iOS Unlock)
@@ -9513,9 +9522,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
   }
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_dd_rig_engine.js === */
 /* Overload Chibi-Dungeon — Authentic Darkest Dungeon Key-Pose Swap & Spotlight Clash Engine
@@ -10704,9 +10711,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
   }
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_onboarding_and_longpress.js === */
 /* Overload Chibi-Dungeon — M5_R37
@@ -11518,9 +11523,7 @@
   } else {
     setTimeout(init, 40);
   }
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_daily_seed_and_share.js === */
 /* Overload Chibi-Dungeon — M5_R39
@@ -12196,9 +12199,7 @@
       setTimeout(boot, 100);
     }
   }
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_combat_ux_speed_log.js === */
 /* M5_R45: Combat Speed Persistence & Combat Log Category Filter Bar */
@@ -12357,9 +12358,7 @@
 
   global.DDCombatUxSpeedLog = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_party_presets.js === */
 /* M5_R46: 3-Slot Party Preset Loadouts with 1-Tap Swap */
@@ -12559,9 +12558,7 @@
 
   global.DDPartyPresets = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_turn_order_and_status_ux.js === */
 /* M5_R47: In-Combat Turn-Order Preview Strip & Status Stack Clarity Helper */
@@ -12668,9 +12665,7 @@
 
   global.DDTurnOrderStatusUX = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_squad_power_gear.js === */
 /* M5_R48: Squad Combat Power Readout & 1-Tap Full-Party Auto-Equip */
@@ -12828,9 +12823,7 @@
 
   global.DDSquadPowerGear = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_expedition_readiness_guard.js === */
 /* ============================================================================
@@ -13020,9 +13013,7 @@
     evaluatePartyReadiness: evaluatePartyReadiness,
     renderReadinessGuardBar: renderReadinessGuardBar,
   };
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_vault_batch_salvage.js === */
 /* ============================================================================
@@ -13181,9 +13172,7 @@
     executeBatchSalvage: executeBatchSalvage,
     renderVaultSalvageBar: renderVaultSalvageBar,
   };
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_squad_recovery_bar.js === */
 /* ============================================================================
@@ -13433,9 +13422,7 @@
     renderSanitariumRecoveryBar: renderSanitariumRecoveryBar,
     renderTavernRecoveryBar: renderTavernRecoveryBar,
   };
-})(typeof window !== 'undefined' ? window : globalThis);
-
-;
+})(typeof window !== 'undefined' ? window : globalThis);;
 
 /* === MODULE: dd_rpg/dd_expedition_intel_bar.js === */
 /* ============================================================================
@@ -13591,6 +13578,1109 @@
     computeExpeditionPreview: computeExpeditionPreview,
     renderExpeditionIntelBar: renderExpeditionIntelBar,
   };
-})(typeof window !== 'undefined' ? window : globalThis);
+})(typeof window !== 'undefined' ? window : globalThis);;
 
-;
+/* === MODULE: dd_rpg/dd_guild_squad_upgrade.js === */
+/* ============================================================================
+   M5_R54: Guild One-Tap Squad Skill Upgrade Bar
+   - Renders #ddGuildSquadUpgradeBar above #guildGrid in #secGuild.
+   - Uses exact in-game Guild level cap (G.facilities.guild) and discount
+     formula: cost = Math.round((150 + (h.skillLv - 1) * 90) * gDisc).
+   - Upgrades lowest-skillLv active squad members first within available Gold.
+   - Zero MutationObserver, zero backdrop-filter, >=44px mobile touch targets.
+   ============================================================================ */
+(function (global) {
+  'use strict';
+
+  function getGuildDiscount(G) {
+    var curGLv = (G && G.facilities && G.facilities.guild) || 1;
+    return {
+      guildLv: curGLv,
+      disc: Math.max(0.5, 1 - (curGLv - 1) * 0.10),
+    };
+  }
+
+  function getHeroSkillUpgradeCost(skillLv, disc) {
+    var lv = Math.max(1, Number(skillLv || 1));
+    return Math.round((150 + (lv - 1) * 90) * disc);
+  }
+
+  function getActiveSquad(G) {
+    if (!G || !Array.isArray(G.roster)) return [];
+    var uids = (Array.isArray(G.partyUids) && G.partyUids.length)
+      ? G.partyUids
+      : G.roster.slice(0, 4).map(function (h) { return h.uid; });
+    var out = [];
+    for (var i = 0; i < uids.length; i++) {
+      var h = G.roster.find(function (x) { return x && x.uid === uids[i]; });
+      if (h) out.push(h);
+    }
+    return out;
+  }
+
+  function previewSquadSkillUpgrade(G) {
+    var info = getGuildDiscount(G);
+    var squad = getActiveSquad(G);
+    var candidates = [];
+    for (var i = 0; i < squad.length; i++) {
+      var h = squad[i];
+      var lv = Math.max(1, Number(h.skillLv || 1));
+      if (lv < info.guildLv) {
+        candidates.push({
+          hero: h,
+          skillLv: lv,
+          cost: getHeroSkillUpgradeCost(lv, info.disc),
+        });
+      }
+    }
+    candidates.sort(function (a, b) { return a.skillLv - b.skillLv; });
+
+    var gold = Number((G && G.gold) || 0);
+    var remGold = gold;
+    var affordable = [];
+    var affordableCost = 0;
+    var totalCost = 0;
+    for (var j = 0; j < candidates.length; j++) {
+      totalCost += candidates[j].cost;
+      if (remGold >= candidates[j].cost) {
+        remGold -= candidates[j].cost;
+        affordable.push(candidates[j]);
+        affordableCost += candidates[j].cost;
+      }
+    }
+    return {
+      guildLv: info.guildLv,
+      disc: info.disc,
+      eligibleCount: candidates.length,
+      affordableCount: affordable.length,
+      totalCost: totalCost,
+      affordableCost: affordableCost,
+      minCost: candidates.length ? candidates[0].cost : 0,
+      affordable: affordable,
+    };
+  }
+
+  function executeSquadSkillUpgrade(G) {
+    var prev = previewSquadSkillUpgrade(G);
+    if (!prev.affordableCount) {
+      return { count: 0, spent: 0, remainingEligible: prev.eligibleCount };
+    }
+    var upgraded = 0;
+    var spent = 0;
+    for (var i = 0; i < prev.affordable.length; i++) {
+      var c = prev.affordable[i];
+      if ((G.gold || 0) < c.cost) break;
+      if ((c.hero.skillLv || 1) >= prev.guildLv) continue;
+      G.gold -= c.cost;
+      c.hero.skillLv = (c.hero.skillLv || 1) + 1;
+      upgraded++;
+      spent += c.cost;
+    }
+    return {
+      count: upgraded,
+      spent: spent,
+      remainingEligible: Math.max(0, prev.eligibleCount - upgraded),
+    };
+  }
+
+  function injectStylesOnce() {
+    if (typeof document === 'undefined' || document.getElementById('ddGuildSquadUpgradeStyle')) return;
+    var st = document.createElement('style');
+    st.id = 'ddGuildSquadUpgradeStyle';
+    st.textContent =
+      '#ddGuildSquadUpgradeBar{margin:8px 0 10px;padding:10px 12px;border-radius:12px;background:rgba(28,22,48,0.92);border:1.5px solid rgba(192,132,252,0.45);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;}' +
+      '#ddGuildSquadUpgradeBar .dd-gu-info{flex:1 1 210px;min-width:0;font-size:12px;color:#f3e8ff;line-height:1.4;}' +
+      '#ddGuildSquadUpgradeBar .dd-gu-sub{font-size:11px;color:#d8b4fe;margin-top:2px;}' +
+      '#btnGuildSquadUpgrade{min-height:44px;min-width:156px;padding:6px 14px;border-radius:10px;font-size:12.5px;font-weight:800;cursor:pointer;border:1.5px solid #c084fc;background:linear-gradient(180deg,#581c87,#3b0764);color:#f5d0fe;white-space:nowrap;}' +
+      '#btnGuildSquadUpgrade:disabled{opacity:0.45;cursor:not-allowed;}';
+    document.head.appendChild(st);
+  }
+
+  function renderGuildSquadUpgradeBar(G, opts) {
+    if (typeof document === 'undefined') return null;
+    var grid = document.getElementById('guildGrid');
+    if (!grid || !grid.parentNode) return null;
+    injectStylesOnce();
+
+    var o = opts || {};
+    var isEn = Boolean(G && G.lang === 'en');
+    var bar = document.getElementById('ddGuildSquadUpgradeBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'ddGuildSquadUpgradeBar';
+      grid.parentNode.insertBefore(bar, grid);
+    }
+
+    var prev = previewSquadSkillUpgrade(G);
+    bar.dataset.guildLv = String(prev.guildLv);
+    bar.dataset.eligibleCount = String(prev.eligibleCount);
+    bar.dataset.affordableCount = String(prev.affordableCount);
+
+    var summary = prev.eligibleCount === 0
+      ? (isEn
+          ? ('All active squad heroes reached Guild cap (Lv.' + prev.guildLv + ')')
+          : ('出征小队已全员达到当前公会技能上限（Lv.' + prev.guildLv + '），升级城镇公会可解锁更高阶位'))
+      : (prev.affordableCount > 0
+          ? (isEn
+              ? ('<b>' + prev.affordableCount + '/' + prev.eligibleCount + '</b> squad heroes ready for +1 Skill Lv · <b style="color:#fde047">' + prev.affordableCost + '🪙</b>')
+              : ('出征小队 <b style="color:#e9d5ff">' + prev.affordableCount + '/' + prev.eligibleCount + ' 人</b> 可一键升阶 +1 · 需 <b style="color:#fde047">' + prev.affordableCost + '🪙</b>'))
+          : (isEn
+              ? (prev.eligibleCount + ' squad heroes eligible · Next upgrade needs <b>' + prev.minCost + '🪙</b>')
+              : ('小队 ' + prev.eligibleCount + ' 人可升阶，最低需 <b style="color:#fde047">' + prev.minCost + '🪙</b>（当前金币不足）')));
+
+    bar.innerHTML =
+      '<div class="dd-gu-info">' +
+        '<div><b>📜 ' + (isEn ? 'One-Tap Squad Skill Upgrade' : '全队技能一键升阶') + '</b> · ' + summary + '</div>' +
+        '<div class="dd-gu-sub">' + (isEn ? 'Prioritizes lowest skill-level squad heroes; uses exact Guild cap & discount.' : '优先提升技能阶位最低的出征英雄，严格按公会等级上限与折扣结算。') + '</div>' +
+      '</div>' +
+      '<button type="button" id="btnGuildSquadUpgrade"' + (prev.affordableCount > 0 ? '' : ' disabled') + '>' +
+        (isEn ? ('📜 Upgrade Squad (' + prev.affordableCount + ')') : ('📜 全队升阶 (' + prev.affordableCount + '人)')) +
+      '</button>';
+
+    var btn = document.getElementById('btnGuildSquadUpgrade');
+    if (btn) {
+      btn.onclick = function () {
+        var res = executeSquadSkillUpgrade(G);
+        if (typeof o.onUpgraded === 'function') o.onUpgraded(res);
+      };
+    }
+    return prev;
+  }
+
+  global.DDGuildSquadUpgrade = {
+    getGuildDiscount: getGuildDiscount,
+    getHeroSkillUpgradeCost: getHeroSkillUpgradeCost,
+    previewSquadSkillUpgrade: previewSquadSkillUpgrade,
+    executeSquadSkillUpgrade: executeSquadSkillUpgrade,
+    renderGuildSquadUpgradeBar: renderGuildSquadUpgradeBar,
+  };
+})(typeof window !== 'undefined' ? window : globalThis);;
+
+/* === MODULE: dd_rpg/dd_roster_filter_bar.js === */
+/* ============================================================================
+   M5_R55: Roster Filter, Smart Sort & Healthy Squad Auto-Fill Bar
+   - Renders #ddRosterToolbar right above #rosterGrid in #secStagecoach
+     (below #stagecoachGrid so desktop 5-col stagecoach layout is untouched).
+   - Supports instant filtering (all / in_party / needs_care / resting),
+     deterministic sorting (default / level / stress / hp_ratio), and 1-tap
+     healthy squad auto-fill (#btnRosterAutoFillSquad) when partyUids < 4.
+   - Zero MutationObserver, zero backdrop-filter, >=44px mobile touch targets.
+   ============================================================================ */
+(function (global) {
+  'use strict';
+
+  function getHeroHealthRatio(h, getMaxHpFn) {
+    if (!h) return 1;
+    var maxHp = typeof getMaxHpFn === 'function' ? Number(getMaxHpFn(h) || h.maxHp || 100) : Number((h.stats && h.stats.maxHp) || h.maxHp || 100);
+    var hp = Number(h.hp != null ? h.hp : maxHp);
+    return maxHp > 0 ? hp / maxHp : 1;
+  }
+
+  function heroNeedsCare(h, getMaxHpFn) {
+    if (!h) return false;
+    var ratio = getHeroHealthRatio(h, getMaxHpFn);
+    var stress = Number(h.stress || 0);
+    var hasDisease = Array.isArray(h.diseases) && h.diseases.length > 0;
+    var hasAff = Boolean(h.resolveState && h.resolveState.type === 'affliction');
+    return ratio < 0.85 || stress >= 40 || !!h.injured || hasDisease || hasAff;
+  }
+
+  function computeFilteredSortedUids(G, filterMode, sortMode, getMaxHpFn) {
+    if (!G || !Array.isArray(G.roster)) return [];
+    var partySet = new Set(Array.isArray(G.partyUids) ? G.partyUids : []);
+    var restSet = new Set(Array.isArray(G.restingUids) ? G.restingUids : []);
+    var f = String(filterMode || 'all');
+    var s = String(sortMode || 'default');
+
+    var list = G.roster.map(function (h, idx) {
+      return {
+        h: h,
+        uid: h.uid,
+        idx: idx,
+        inParty: partySet.has(h.uid),
+        resting: restSet.has(h.uid),
+        needsCare: heroNeedsCare(h, getMaxHpFn),
+        hpRatio: getHeroHealthRatio(h, getMaxHpFn),
+        stress: Number(h.stress || 0),
+        level: Number(h.level || 0),
+      };
+    });
+
+    if (f === 'in_party') list = list.filter(function (x) { return x.inParty; });
+    else if (f === 'needs_care') list = list.filter(function (x) { return x.needsCare; });
+    else if (f === 'resting') list = list.filter(function (x) { return x.resting; });
+
+    if (s === 'level_desc') {
+      list.sort(function (a, b) { return (b.level - a.level) || (a.idx - b.idx); });
+    } else if (s === 'stress_desc') {
+      list.sort(function (a, b) { return (b.stress - a.stress) || (a.idx - b.idx); });
+    } else if (s === 'hp_asc') {
+      list.sort(function (a, b) { return (a.hpRatio - b.hpRatio) || (a.idx - b.idx); });
+    }
+    return list.map(function (x) { return x.uid; });
+  }
+
+  function autoFillHealthySquad(G, getMaxHpFn) {
+    if (!G || !Array.isArray(G.roster)) return { added: 0, partyCount: 0 };
+    if (!Array.isArray(G.partyUids)) G.partyUids = [];
+    var restSet = new Set(Array.isArray(G.restingUids) ? G.restingUids : []);
+    // Clean stale/resting UIDs first
+    var validSet = new Set(G.roster.map(function (h) { return h.uid; }));
+    G.partyUids = G.partyUids.filter(function (u) { return validSet.has(u) && !restSet.has(u); });
+    if (G.partyUids.length >= 4) return { added: 0, partyCount: G.partyUids.length };
+
+    var inParty = new Set(G.partyUids);
+    var avail = G.roster.filter(function (h) { return !inParty.has(h.uid) && !restSet.has(h.uid); });
+    avail.sort(function (a, b) {
+      var ra = getHeroHealthRatio(a, getMaxHpFn);
+      var rb = getHeroHealthRatio(b, getMaxHpFn);
+      var sa = (ra * 100) - (Number(a.stress || 0) * 0.6) + (Number(a.level || 0) * 8) - (a.injured ? 30 : 0);
+      var sb = (rb * 100) - (Number(b.stress || 0) * 0.6) + (Number(b.level || 0) * 8) - (b.injured ? 30 : 0);
+      return sb - sa;
+    });
+
+    var added = 0;
+    for (var i = 0; i < avail.length && G.partyUids.length < 4; i++) {
+      G.partyUids.push(avail[i].uid);
+      added++;
+    }
+    return { added: added, partyCount: G.partyUids.length };
+  }
+
+  function injectStylesOnce() {
+    if (typeof document === 'undefined' || document.getElementById('ddRosterToolbarStyle')) return;
+    var st = document.createElement('style');
+    st.id = 'ddRosterToolbarStyle';
+    st.textContent =
+      'body.dd-m5r37-onboarding #ddRosterToolbar{display:none!important;}' +
+      '#ddRosterToolbar{margin:6px 0 10px;padding:8px 10px;border-radius:12px;background:rgba(22,19,40,0.92);border:1.5px solid rgba(148,163,184,0.35);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;}' +
+      '#ddRosterToolbar .dd-rt-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}' +
+      '#ddRosterToolbar .dd-rt-chip{min-height:44px;padding:6px 11px;border-radius:10px;border:1px solid rgba(148,163,184,0.4);background:#1b1633;color:#cbd5e1;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;}' +
+      '#ddRosterToolbar .dd-rt-chip.active{border-color:#fbbf24;background:rgba(251,191,36,0.2);color:#fef08a;}' +
+      '#ddRosterToolbar .dd-rt-right{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}' +
+      '#ddRosterSortSel{min-height:44px;padding:6px 10px;border-radius:10px;background:#1b1633;color:#e2e8f0;border:1px solid rgba(148,163,184,0.45);font-size:12px;font-weight:700;}' +
+      '#btnRosterAutoFillSquad{min-height:44px;min-width:136px;padding:6px 12px;border-radius:10px;border:1.5px solid #34d399;background:linear-gradient(180deg,#065f46,#064e3b);color:#d1fae5;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;}' +
+      '#btnRosterAutoFillSquad:disabled{opacity:0.45;cursor:not-allowed;}';
+    document.head.appendChild(st);
+  }
+
+  function applyFilterAndSortDom(G, grid, filterMode, sortMode, getMaxHpFn) {
+    if (!grid) return 0;
+    var cards = Array.prototype.slice.call(grid.children);
+    var byUid = Object.create(null);
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i];
+      var marker = c.querySelector('[data-goto-guild]');
+      var uid = (marker && marker.getAttribute('data-goto-guild')) || (G.roster[i] && G.roster[i].uid);
+      if (uid) {
+        c.dataset.rosterUid = uid;
+        byUid[uid] = c;
+      }
+    }
+    var visibleUids = computeFilteredSortedUids(G, filterMode, sortMode, getMaxHpFn);
+    var visSet = new Set(visibleUids);
+    for (var k = 0; k < cards.length; k++) {
+      var u = cards[k].dataset.rosterUid;
+      cards[k].style.display = (!u || visSet.has(u)) ? '' : 'none';
+    }
+    for (var j = 0; j < visibleUids.length; j++) {
+      var el = byUid[visibleUids[j]];
+      if (el) grid.appendChild(el);
+    }
+    return visibleUids.length;
+  }
+
+  function renderRosterToolbar(G, opts) {
+    if (typeof document === 'undefined') return null;
+    var grid = document.getElementById('rosterGrid');
+    if (!grid || !grid.parentNode) return null;
+    injectStylesOnce();
+
+    var o = opts || {};
+    var isEn = Boolean(G && G.lang === 'en');
+    var filterMode = global._ddRosterFilter || 'all';
+    var sortMode = global._ddRosterSort || 'default';
+
+    var bar = document.getElementById('ddRosterToolbar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'ddRosterToolbar';
+      grid.parentNode.insertBefore(bar, grid);
+    }
+
+    var restSet = new Set(Array.isArray(G.restingUids) ? G.restingUids : []);
+    var partyLen = Array.isArray(G.partyUids) ? G.partyUids.length : 0;
+    var availToFill = (G.roster || []).filter(function (h) {
+      return !(G.partyUids || []).includes(h.uid) && !restSet.has(h.uid);
+    }).length;
+    var canFill = partyLen < 4 && availToFill > 0;
+    var careCount = (G.roster || []).filter(function (h) { return heroNeedsCare(h, o.getHeroMaxHp); }).length;
+
+    bar.dataset.filter = filterMode;
+    bar.dataset.sort = sortMode;
+    bar.innerHTML =
+      '<div class="dd-rt-filters">' +
+        '<button type="button" class="dd-rt-chip' + (filterMode === 'all' ? ' active' : '') + '" data-rt-filter="all">' + (isEn ? 'All' : '全部') + ' (' + (G.roster || []).length + ')</button>' +
+        '<button type="button" class="dd-rt-chip' + (filterMode === 'in_party' ? ' active' : '') + '" data-rt-filter="in_party">🛡️ ' + (isEn ? 'Squad' : '出战中') + ' (' + partyLen + ')</button>' +
+        '<button type="button" class="dd-rt-chip' + (filterMode === 'needs_care' ? ' active' : '') + '" data-rt-filter="needs_care">🩺 ' + (isEn ? 'Needs Care' : '伤病/高压') + ' (' + careCount + ')</button>' +
+        '<button type="button" class="dd-rt-chip' + (filterMode === 'resting' ? ' active' : '') + '" data-rt-filter="resting">⛺ ' + (isEn ? 'Resting' : '休养中') + ' (' + restSet.size + ')</button>' +
+      '</div>' +
+      '<div class="dd-rt-right">' +
+        '<select id="ddRosterSortSel" aria-label="Roster Sort">' +
+          '<option value="default"' + (sortMode === 'default' ? ' selected' : '') + '>' + (isEn ? 'Default Order' : '默认排序') + '</option>' +
+          '<option value="level_desc"' + (sortMode === 'level_desc' ? ' selected' : '') + '>' + (isEn ? 'Level ↓' : '等级从高到低') + '</option>' +
+          '<option value="stress_desc"' + (sortMode === 'stress_desc' ? ' selected' : '') + '>' + (isEn ? 'Stress ↓' : '压力从高到低') + '</option>' +
+          '<option value="hp_asc"' + (sortMode === 'hp_asc' ? ' selected' : '') + '>' + (isEn ? 'HP% ↑' : '血量从低到高') + '</option>' +
+        '</select>' +
+        '<button type="button" id="btnRosterAutoFillSquad"' + (canFill ? '' : ' disabled') + '>' +
+          (isEn ? ('⚡ Fill Squad (' + partyLen + '/4)') : ('⚡ 补齐健康小队 (' + partyLen + '/4)')) +
+        '</button>' +
+      '</div>';
+
+    var visCount = applyFilterAndSortDom(G, grid, filterMode, sortMode, o.getHeroMaxHp);
+    bar.dataset.visibleCount = String(visCount);
+
+    bar.querySelectorAll('[data-rt-filter]').forEach(function (btn) {
+      btn.onclick = function () {
+        global._ddRosterFilter = btn.getAttribute('data-rt-filter') || 'all';
+        renderRosterToolbar(G, o);
+      };
+    });
+    var sel = document.getElementById('ddRosterSortSel');
+    if (sel) {
+      sel.onchange = function () {
+        global._ddRosterSort = sel.value || 'default';
+        renderRosterToolbar(G, o);
+      };
+    }
+    var fillBtn = document.getElementById('btnRosterAutoFillSquad');
+    if (fillBtn) {
+      fillBtn.onclick = function () {
+        var res = autoFillHealthySquad(G, o.getHeroMaxHp);
+        if (typeof o.onSquadFilled === 'function') o.onSquadFilled(res);
+      };
+    }
+    return { visibleCount: visCount, careCount: careCount, canFill: canFill };
+  }
+
+  global.DDRosterFilterBar = {
+    heroNeedsCare: heroNeedsCare,
+    computeFilteredSortedUids: computeFilteredSortedUids,
+    autoFillHealthySquad: autoFillHealthySquad,
+    renderRosterToolbar: renderRosterToolbar,
+  };
+})(typeof window !== 'undefined' ? window : globalThis);;
+
+/* === MODULE: dd_rpg/dd_codex_quick_search.js === */
+/**
+ * Overload: Chibi-Dungeon — M5_R56 Codex Quick Search & Multi-Tab Filter Bar
+ * Mounts #ddCodexSearchBar inside #glossaryModal to filter Combat Glossary terms,
+ * 48 Elemental Reactions, and M5 Tactics / 7 Apex Boss subrules in real time.
+ * Zero MutationObserver, zero backdrop-filter, >=44px mobile touch targets.
+ */
+(function (global) {
+  'use strict';
+
+  var STYLE_ID = 'ddCodexQuickSearchStyles';
+  var BAR_ID = 'ddCodexSearchBar';
+  var INPUT_ID = 'ddCodexSearchInput';
+  var CLEAR_ID = 'btnCodexSearchClear';
+  var COUNT_ID = 'ddCodexSearchCount';
+  var EMPTY_ID = 'ddCodexSearchEmpty';
+
+  var _state = {
+    query: '',
+    lastStats: { tab: 'glossary', visible: 0, total: 0, query: '' }
+  };
+
+  function isEnglish() {
+    try {
+      return !!(global && global.G && global.G.lang === 'en');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function tokenizeQuery(query) {
+    var raw = String(query == null ? '' : query).trim().toLowerCase();
+    if (!raw) return [];
+    return raw.split(/\s+/).filter(Boolean);
+  }
+
+  function filterTextMatch(text, query) {
+    var tokens = tokenizeQuery(query);
+    if (!tokens.length) return true;
+    var hay = String(text == null ? '' : text).toLowerCase();
+    for (var i = 0; i < tokens.length; i++) {
+      if (hay.indexOf(tokens[i]) === -1) return false;
+    }
+    return true;
+  }
+
+  function injectStyles() {
+    if (typeof document === 'undefined' || !document.head) return;
+    if (document.getElementById(STYLE_ID)) return;
+    var st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = [
+      '#' + BAR_ID + '{display:flex;flex-direction:column;gap:6px;padding:8px 14px;background:rgba(15,23,42,0.92);border-bottom:1px solid rgba(250,204,21,0.22);box-sizing:border-box;max-width:100%;}',
+      '.dd-codex-search-row{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;}',
+      '#' + INPUT_ID + '{flex:1 1 160px;min-width:0;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid rgba(250,204,21,0.38);background:rgba(9,13,24,0.94);color:#f8fafc;font-size:13px;line-height:1.3;box-sizing:border-box;outline:none;}',
+      '#' + INPUT_ID + ':focus{border-color:#facc15;box-shadow:0 0 0 2px rgba(250,204,21,0.22);}',
+      '#' + INPUT_ID + '::placeholder{color:#94a3b8;}',
+      '#' + CLEAR_ID + '{flex:0 0 auto;min-height:44px;min-width:68px;padding:0 12px;border-radius:10px;border:1px solid rgba(248,113,113,0.45);background:rgba(127,29,29,0.55);color:#fecaca;font-size:12.5px;font-weight:700;cursor:pointer;box-sizing:border-box;white-space:nowrap;}',
+      '#' + CLEAR_ID + ':hover{background:rgba(153,27,27,0.78);color:#fff;}',
+      '#' + CLEAR_ID + '[data-empty="1"]{opacity:0.55;}',
+      '.dd-codex-search-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;color:#cbd5e1;}',
+      '#' + COUNT_ID + '{color:#fde68a;font-weight:700;}',
+      '#' + EMPTY_ID + '{display:none;padding:8px 10px;border-radius:8px;background:rgba(127,29,29,0.28);border:1px dashed rgba(248,113,113,0.48);color:#fecaca;font-size:12px;line-height:1.4;}',
+      '#' + EMPTY_ID + '.visible{display:block;}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function getActiveTab() {
+    if (typeof document === 'undefined') return 'glossary';
+    var activeBtn = document.querySelector('#ddGlossaryTabs .dd-glossary-tab.active');
+    if (activeBtn && activeBtn.getAttribute) {
+      var t = activeBtn.getAttribute('data-glossary-tab');
+      if (t) return t;
+    }
+    var panel = document.getElementById('ddRxCodexPanel');
+    if (panel && panel.classList && panel.classList.contains('active')) {
+      return panel.querySelector('.dd-rx-card') ? 'reactions' : 'm5_mechs';
+    }
+    return 'glossary';
+  }
+
+  function getTargetCards(tab) {
+    if (typeof document === 'undefined') return [];
+    var nodeList = null;
+    if (tab === 'reactions') {
+      nodeList = document.querySelectorAll('#ddRxCodexPanel .dd-rx-card');
+    } else if (tab === 'm5_mechs') {
+      nodeList = document.querySelectorAll('#ddRxCodexPanel .dd-m5-codex-card');
+    } else {
+      nodeList = document.querySelectorAll('#glossaryBody .term-item');
+    }
+    return nodeList ? Array.prototype.slice.call(nodeList) : [];
+  }
+
+  function updateCopyLabels() {
+    if (typeof document === 'undefined') return;
+    var en = isEnglish();
+    var input = document.getElementById(INPUT_ID);
+    var clearBtn = document.getElementById(CLEAR_ID);
+    if (input) {
+      input.setAttribute('placeholder', en
+        ? '🔍 Search terms, reactions, or Apex Bosses...'
+        : '🔍 搜术语 / 元素反应 / 关底首领（如：过载、流血、拉莱耶）');
+      input.setAttribute('aria-label', en ? 'Search Codex entries' : '搜索图鉴条目');
+    }
+    if (clearBtn) {
+      clearBtn.textContent = en ? '✕ Clear' : '✕ 清空';
+    }
+  }
+
+  function mount() {
+    if (typeof document === 'undefined') return false;
+    var modal = document.getElementById('glossaryModal');
+    var body = document.getElementById('glossaryBody');
+    if (!modal || !body || !body.parentNode) return false;
+    injectStyles();
+    var sheet = body.parentNode;
+    var bar = document.getElementById(BAR_ID);
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = BAR_ID;
+      bar.setAttribute('role', 'search');
+
+      var row = document.createElement('div');
+      row.className = 'dd-codex-search-row';
+
+      var input = document.createElement('input');
+      input.id = INPUT_ID;
+      input.type = 'search';
+      input.autocomplete = 'off';
+      input.spellcheck = false;
+      input.value = _state.query;
+
+      var clearBtn = document.createElement('button');
+      clearBtn.id = CLEAR_ID;
+      clearBtn.type = 'button';
+
+      row.appendChild(input);
+      row.appendChild(clearBtn);
+
+      var meta = document.createElement('div');
+      meta.className = 'dd-codex-search-meta';
+      var countEl = document.createElement('span');
+      countEl.id = COUNT_ID;
+      meta.appendChild(countEl);
+
+      var emptyEl = document.createElement('div');
+      emptyEl.id = EMPTY_ID;
+
+      bar.appendChild(row);
+      bar.appendChild(meta);
+      bar.appendChild(emptyEl);
+
+      var tabs = document.getElementById('ddGlossaryTabs');
+      if (tabs && tabs.parentNode === sheet && tabs.nextSibling) {
+        sheet.insertBefore(bar, tabs.nextSibling);
+      } else {
+        sheet.insertBefore(bar, body);
+      }
+
+      input.addEventListener('input', function () {
+        _state.query = input.value || '';
+        applyFilter();
+      });
+
+      clearBtn.addEventListener('click', function () {
+        clearQuery();
+      });
+    } else {
+      // Ensure search bar stays right below #ddGlossaryTabs if tabs were mounted later
+      var tabsNow = document.getElementById('ddGlossaryTabs');
+      if (tabsNow && tabsNow.parentNode === sheet && bar.previousSibling !== tabsNow) {
+        sheet.insertBefore(bar, tabsNow.nextSibling);
+      }
+    }
+    updateCopyLabels();
+    return true;
+  }
+
+  function applyFilter() {
+    if (typeof document === 'undefined') return _state.lastStats;
+    var en = isEnglish();
+    var tab = getActiveTab();
+    var cards = getTargetCards(tab);
+    var q = String(_state.query || '').trim();
+    var visible = 0;
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var hit = !q || filterTextMatch(card.textContent || '', q);
+      card.style.display = hit ? '' : 'none';
+      if (hit) visible++;
+    }
+    var stats = { tab: tab, visible: visible, total: cards.length, query: q };
+    _state.lastStats = stats;
+
+    var countEl = document.getElementById(COUNT_ID);
+    var emptyEl = document.getElementById(EMPTY_ID);
+    var clearBtn = document.getElementById(CLEAR_ID);
+    var tabLabel = tab === 'reactions'
+      ? (en ? 'Elemental Reactions' : '元素反应')
+      : (tab === 'm5_mechs'
+        ? (en ? 'M5 Tactics & Apex Bosses' : 'M5 战术与关底首领')
+        : (en ? 'Combat Glossary' : '基础术语'));
+
+    if (countEl) {
+      if (q) {
+        countEl.textContent = en
+          ? (tabLabel + ': ' + visible + ' / ' + cards.length + ' matches')
+          : (tabLabel + '：匹配 ' + visible + ' / ' + cards.length + ' 项');
+      } else {
+        countEl.textContent = en
+          ? (tabLabel + ': ' + cards.length + ' entries')
+          : (tabLabel + '：共 ' + cards.length + ' 项');
+      }
+    }
+    if (clearBtn) {
+      clearBtn.setAttribute('data-empty', q ? '0' : '1');
+    }
+    if (emptyEl) {
+      if (q && cards.length > 0 && visible === 0) {
+        emptyEl.textContent = en
+          ? ('No matches for "' + q + '" in ' + tabLabel + '. Try clearing the filter or switching tabs above.')
+          : ('当前「' + tabLabel + '」未找到包含「' + q + '」的条目，可点「清空」或切换上方其他图鉴标签继续查找。');
+        emptyEl.classList.add('visible');
+      } else {
+        emptyEl.textContent = '';
+        emptyEl.classList.remove('visible');
+      }
+    }
+    return stats;
+  }
+
+  function setQuery(q) {
+    _state.query = String(q == null ? '' : q);
+    if (typeof document !== 'undefined') {
+      var input = document.getElementById(INPUT_ID);
+      if (input && input.value !== _state.query) input.value = _state.query;
+    }
+    return applyFilter();
+  }
+
+  function clearQuery() {
+    return setQuery('');
+  }
+
+  function getQuery() {
+    return _state.query;
+  }
+
+  function getStats() {
+    return Object.assign({}, _state.lastStats);
+  }
+
+  function sync() {
+    if (!mount()) return _state.lastStats;
+    return applyFilter();
+  }
+
+  function initBindings() {
+    if (typeof document === 'undefined') return;
+    if (global.DDEvents && typeof global.DDEvents.on === 'function') {
+      global.DDEvents.on('sanctuary:lang_change', function () {
+        sync();
+      });
+    }
+    var runInit = function () {
+      sync();
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', runInit, { once: true });
+    } else {
+      runInit();
+    }
+  }
+
+  global.DDCodexQuickSearch = {
+    version: 'm5_r56',
+    tokenizeQuery: tokenizeQuery,
+    filterTextMatch: filterTextMatch,
+    mount: mount,
+    sync: sync,
+    applyFilter: applyFilter,
+    setQuery: setQuery,
+    clearQuery: clearQuery,
+    getQuery: getQuery,
+    getStats: getStats
+  };
+
+  initBindings();
+})(typeof window !== 'undefined' ? window : globalThis);;
+
+/* === MODULE: dd_rpg/dd_dungeon_loot_summary.js === */
+/**
+ * Overload: Chibi-Dungeon — M5_R57 Dungeon Loot Haul Summary, Rarity Color-Coding & Live Bag Counter
+ * Renders #ddLootHaulSummaryBar inside #cPaneLoot with live gold/ore/heirloom totals,
+ * rarity breakdown, estimated liquidation value, room exploration progress, rarity-sorted items,
+ * and live item count badge on #cTabLoot.
+ * Zero MutationObserver, zero backdrop-filter, mobile-safe layout.
+ */
+(function (global) {
+  'use strict';
+
+  var STYLE_ID = 'ddDungeonLootSummaryStyles';
+
+  var RARITY_META = {
+    mythic:    { order: 0, zh: '神话', en: 'Mythic',    color: '#fb7185', bg: 'rgba(244,63,94,0.18)',  border: 'rgba(251,113,133,0.52)', estGold: 320 },
+    legendary: { order: 1, zh: '传说', en: 'Legendary', color: '#fbbf24', bg: 'rgba(245,158,11,0.18)', border: 'rgba(251,191,36,0.52)',  estGold: 180 },
+    epic:      { order: 2, zh: '史诗', en: 'Epic',      color: '#c084fc', bg: 'rgba(168,85,247,0.18)', border: 'rgba(192,132,252,0.5)',  estGold: 95  },
+    rare:      { order: 3, zh: '精良', en: 'Rare',      color: '#38bdf8', bg: 'rgba(56,189,248,0.16)', border: 'rgba(56,189,248,0.48)',  estGold: 45  },
+    uncommon:  { order: 4, zh: '优秀', en: 'Uncommon',  color: '#4ade80', bg: 'rgba(74,222,128,0.15)', border: 'rgba(74,222,128,0.45)',  estGold: 20  }
+  };
+  var RARITY_ORDER = ['mythic', 'legendary', 'epic', 'rare', 'uncommon'];
+
+  function escHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function injectStyles() {
+    if (typeof document === 'undefined' || !document.head) return;
+    if (document.getElementById(STYLE_ID)) return;
+    var st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = [
+      '#ddLootHaulSummaryBar{display:flex;flex-direction:column;gap:5px;padding:7px 9px;margin-bottom:6px;border-radius:8px;background:rgba(15,23,42,0.92);border:1px solid rgba(250,204,21,0.32);box-sizing:border-box;max-width:100%;}',
+      '.dd-loot-sum-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:11.5px;color:#f8fafc;}',
+      '.dd-loot-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:6px;background:rgba(30,41,59,0.88);border:1px solid rgba(148,163,184,0.28);font-weight:700;font-size:11px;white-space:nowrap;}',
+      '.dd-loot-chip.gold{color:#fde047;border-color:rgba(250,204,21,0.42);}',
+      '.dd-loot-chip.est{color:#86efac;border-color:rgba(74,222,128,0.4);}',
+      '.dd-loot-chip.room{color:#7dd3fc;border-color:rgba(56,189,248,0.38);}',
+      '.dd-loot-sum-rarities{display:flex;flex-wrap:wrap;gap:4px;align-items:center;}',
+      '.dd-loot-rar-pill{display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:800;border:1px solid transparent;white-space:nowrap;}',
+      '.dd-loot-item-list{display:flex;flex-direction:column;gap:4px;max-width:100%;box-sizing:border-box;}',
+      '.dd-loot-item-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 7px;border-radius:6px;background:rgba(20,16,40,0.84);border-left:3px solid #94a3b8;font-size:11.5px;box-sizing:border-box;max-width:100%;}',
+      '.dd-loot-item-main{display:flex;align-items:center;gap:5px;min-width:0;flex:1 1 auto;overflow:hidden;}',
+      '.dd-loot-item-name{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+      '.dd-loot-item-set{font-size:10.5px;color:#cbd5e1;white-space:nowrap;flex-shrink:0;}',
+      '.dd-loot-item-val{font-size:10.5px;color:#fde68a;font-weight:700;white-space:nowrap;flex-shrink:0;}',
+      '.dd-loot-empty{padding:8px 6px;font-size:11.5px;color:#94a3b8;text-align:center;}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function normalizeRarity(r) {
+    var k = String(r || 'uncommon').toLowerCase();
+    return RARITY_META[k] ? k : 'uncommon';
+  }
+
+  function computeLootSummary(exp, equipById) {
+    var e = exp || {};
+    var db = equipById || (global && global.DD_EQUIP_BY_ID) || {};
+    var rawItems = Array.isArray(e.lootItems) ? e.lootItems : [];
+    var counts = { mythic: 0, legendary: 0, epic: 0, rare: 0, uncommon: 0 };
+    var estGearGold = 0;
+    var items = [];
+
+    for (var i = 0; i < rawItems.length; i++) {
+      var id = rawItems[i];
+      var it = db[id];
+      if (!it) continue;
+      var rar = normalizeRarity(it.rarity);
+      var meta = RARITY_META[rar];
+      counts[rar] = (counts[rar] || 0) + 1;
+      estGearGold += meta.estGold;
+      items.push({
+        id: id,
+        name: it.name || id,
+        setZh: it.setZh || '',
+        slot: it.slot || '',
+        rarity: rar,
+        order: meta.order,
+        estGold: meta.estGold
+      });
+    }
+
+    items.sort(function (a, b) {
+      if (a.order !== b.order) return a.order - b.order;
+      return String(a.name).localeCompare(String(b.name));
+    });
+
+    var rooms = (e.map && Array.isArray(e.map.rooms)) ? e.map.rooms : (Array.isArray(e.rooms) ? e.rooms : []);
+    var visitedRooms = 0;
+    for (var ri = 0; ri < rooms.length; ri++) {
+      if (rooms[ri] && rooms[ri].visited) visitedRooms++;
+    }
+
+    var gold = Math.max(0, Math.round(Number(e.lootGold || 0)));
+    var ore = Math.max(0, Math.round(Number(e.lootOre || 0)));
+    var heirlooms = Math.max(0, Math.round(Number(e.lootHeirlooms || 0)));
+
+    return {
+      gold: gold,
+      ore: ore,
+      heirlooms: heirlooms,
+      itemCount: items.length,
+      counts: counts,
+      estGearGold: estGearGold,
+      totalEstGold: gold + estGearGold,
+      floor: Number(e.floor || 1),
+      visitedRooms: visitedRooms,
+      totalRooms: rooms.length,
+      items: items
+    };
+  }
+
+  function renderLootPaneHtml(exp, equipById, isEn) {
+    injectStyles();
+    var en = !!isEn;
+    var sum = computeLootSummary(exp, equipById);
+
+    var topChips = [
+      '<span class="dd-loot-chip gold">🪙 +' + sum.gold + 'G</span>',
+      '<span class="dd-loot-chip">📦 ' + (en ? (sum.itemCount + ' Gear') : ('装备 ' + sum.itemCount + ' 件')) + '</span>',
+      '<span class="dd-loot-chip est">💰 ' + (en ? ('Est. ' + sum.totalEstGold + 'G') : ('总估值 ≈ ' + sum.totalEstGold + 'G')) + '</span>'
+    ];
+    if (sum.ore > 0) {
+      topChips.push('<span class="dd-loot-chip">⚒️ +' + sum.ore + '</span>');
+    }
+    if (sum.heirlooms > 0) {
+      topChips.push('<span class="dd-loot-chip">🏺 +' + sum.heirlooms + '</span>');
+    }
+    if (sum.totalRooms > 0) {
+      topChips.push('<span class="dd-loot-chip room">🗺️ ' + (en ? ('F' + sum.floor + ' · ' + sum.visitedRooms + '/' + sum.totalRooms) : ('第' + sum.floor + '层 · ' + sum.visitedRooms + '/' + sum.totalRooms + '房')) + '</span>');
+    }
+
+    var rarPills = [];
+    for (var i = 0; i < RARITY_ORDER.length; i++) {
+      var rk = RARITY_ORDER[i];
+      var cnt = sum.counts[rk] || 0;
+      if (cnt <= 0) continue;
+      var rm = RARITY_META[rk];
+      rarPills.push(
+        '<span class="dd-loot-rar-pill" style="color:' + rm.color + ';background:' + rm.bg + ';border-color:' + rm.border + ';">' +
+          escHtml(en ? rm.en : rm.zh) + ' ×' + cnt +
+        '</span>'
+      );
+    }
+
+    var summaryHtml =
+      '<div id="ddLootHaulSummaryBar">' +
+        '<div class="dd-loot-sum-top">' + topChips.join('') + '</div>' +
+        (rarPills.length ? '<div class="dd-loot-sum-rarities">' + rarPills.join('') + '</div>' : '') +
+      '</div>';
+
+    if (!sum.items.length) {
+      return summaryHtml +
+        '<div class="dd-loot-empty">' +
+          (en ? 'No gear looted yet — defeat enemies or open curios/vaults to collect loot.' : '尚未拾取装备，击败遭遇战或开启秘宝宝库即可收获战利品。') +
+        '</div>';
+    }
+
+    var rowsHtml = sum.items.map(function (item) {
+      var rm = RARITY_META[item.rarity] || RARITY_META.uncommon;
+      var setLabel = item.setZh ? ('[' + escHtml(item.setZh) + ']') : '';
+      return (
+        '<div class="dd-loot-item-row" data-rarity="' + escHtml(item.rarity) + '" style="border-left-color:' + rm.color + ';">' +
+          '<div class="dd-loot-item-main">' +
+            '<span class="dd-loot-rar-pill" style="color:' + rm.color + ';background:' + rm.bg + ';border-color:' + rm.border + ';">' + escHtml(en ? rm.en : rm.zh) + '</span>' +
+            '<span class="dd-loot-item-name" style="color:' + rm.color + ';">' + escHtml(item.name) + '</span>' +
+            (setLabel ? '<span class="dd-loot-item-set">' + setLabel + '</span>' : '') +
+          '</div>' +
+          '<span class="dd-loot-item-val">≈' + item.estGold + 'G</span>' +
+        '</div>'
+      );
+    }).join('');
+
+    return summaryHtml + '<div class="dd-loot-item-list">' + rowsHtml + '</div>';
+  }
+
+  function syncLootTabBadge(exp, isEn) {
+    if (typeof document === 'undefined') return false;
+    var tab = document.getElementById('cTabLoot');
+    if (!tab) return false;
+    var n = (exp && Array.isArray(exp.lootItems)) ? exp.lootItems.length : 0;
+    var base = isEn ? '🎁 Loot' : '🎁 战利品';
+    var nextText = n > 0 ? (base + ' (' + n + ')') : base;
+    if (tab.textContent !== nextText) {
+      tab.textContent = nextText;
+    }
+    return true;
+  }
+
+  global.DDDungeonLootSummary = {
+    version: 'm5_r57',
+    RARITY_META: RARITY_META,
+    computeLootSummary: computeLootSummary,
+    renderLootPaneHtml: renderLootPaneHtml,
+    syncLootTabBadge: syncLootTabBadge
+  };
+})(typeof window !== 'undefined' ? window : globalThis);;
+
+/* === MODULE: dd_rpg/dd_floor_intel_hud.js === */
+/**
+ * Overload: Chibi-Dungeon — M5_R58 Dungeon Floor Intel & Adjacent Room Quick-Travel Bar
+ * Renders #ddFloorIntelStrip inside #fullMapModal showing live floor progress, remaining
+ * Treasure/Campfire/Elite/Encounter/Special POIs, active floor affix, and >=44px mobile-friendly
+ * adjacent room quick-travel buttons.
+ * Zero MutationObserver, zero backdrop-filter, mobile-safe layout.
+ */
+(function (global) {
+  'use strict';
+
+  var STYLE_ID = 'ddFloorIntelHudStyles';
+  var STRIP_ID = 'ddFloorIntelStrip';
+
+  function escHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function injectStyles() {
+    if (typeof document === 'undefined' || !document.head) return;
+    if (document.getElementById(STYLE_ID)) return;
+    var st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = [
+      '#' + STRIP_ID + '{display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:10px;background:rgba(15,23,42,0.92);border:1px solid rgba(250,204,21,0.32);box-sizing:border-box;max-width:100%;}',
+      '.dd-fi-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}',
+      '.dd-fi-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700;background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.28);color:#e2e8f0;white-space:nowrap;}',
+      '.dd-fi-chip.goal{color:#fde047;border-color:rgba(250,204,21,0.48);}',
+      '.dd-fi-chip.done{color:#86efac;border-color:rgba(74,222,128,0.45);}',
+      '.dd-fi-chip.treasure{color:#fbbf24;border-color:rgba(245,158,11,0.45);}',
+      '.dd-fi-chip.camp{color:#4ade80;border-color:rgba(74,222,128,0.45);}',
+      '.dd-fi-chip.elite{color:#fb7185;border-color:rgba(244,63,94,0.45);}',
+      '.dd-fi-chip.special{color:#7dd3fc;border-color:rgba(56,189,248,0.4);}',
+      '.dd-fi-chip.affix{color:#f5d0fe;border-color:rgba(192,132,252,0.45);background:rgba(88,28,135,0.35);}',
+      '.dd-fi-adj-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}',
+      '.dd-fi-adj-label{font-size:11px;font-weight:800;color:#cbd5e1;white-space:nowrap;}',
+      '.dd-floor-adj-btn{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:6px 12px;border-radius:9px;border:1px solid rgba(74,222,128,0.52);background:rgba(20,83,45,0.48);color:#ecfdf5;font-size:12px;font-weight:800;cursor:pointer;box-sizing:border-box;white-space:nowrap;}',
+      '.dd-floor-adj-btn:hover{background:rgba(22,101,52,0.75);}',
+      '.dd-floor-adj-btn.visited{border-color:rgba(148,163,184,0.42);background:rgba(30,41,59,0.78);color:#cbd5e1;}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function computeFloorIntel(exp) {
+    var e = exp || {};
+    var map = e.map || {};
+    var rooms = Array.isArray(map.rooms) ? map.rooms : [];
+    var corridors = Array.isArray(map.corridors) ? map.corridors : [];
+
+    var visitedRooms = 0;
+    var clearedRooms = 0;
+    var counts = {
+      treasure: { rem: 0, tot: 0 },
+      camp:     { rem: 0, tot: 0 },
+      elite:    { rem: 0, tot: 0 },
+      normal:   { rem: 0, tot: 0 },
+      special:  { rem: 0, tot: 0 }
+    };
+    var goal = null;
+    var byId = {};
+
+    for (var i = 0; i < rooms.length; i++) {
+      var r = rooms[i];
+      if (!r) continue;
+      byId[r.id] = r;
+      if (r.visited) visitedRooms++;
+      if (r.cleared) clearedRooms++;
+      var t = r.type;
+      if (t === 'treasure' || t === 'camp' || t === 'elite' || t === 'normal') {
+        counts[t].tot++;
+        if (!r.cleared) counts[t].rem++;
+      } else if (t === 'curio' || t === 'peddler') {
+        counts.special.tot++;
+        if (!r.cleared) counts.special.rem++;
+      } else if (t === 'boss' || t === 'stairs') {
+        goal = { id: r.id, type: t, cleared: !!r.cleared, visited: !!r.visited, zh: r.zh || '', icon: r.icon || (t === 'boss' ? '👑' : '⬇️') };
+      }
+    }
+
+    var adjacentRooms = [];
+    if (map.inRoom !== false && typeof map.roomId === 'number') {
+      var seenAdj = {};
+      for (var ci = 0; ci < corridors.length; ci++) {
+        var c = corridors[ci];
+        if (!c) continue;
+        var nextId = null;
+        if (c.from === map.roomId) nextId = c.to;
+        else if (c.to === map.roomId) nextId = c.from;
+        if (nextId !== null && !seenAdj[nextId] && byId[nextId]) {
+          seenAdj[nextId] = true;
+          var nr = byId[nextId];
+          adjacentRooms.push({
+            id: nr.id,
+            type: nr.type,
+            zh: nr.zh || ('Room ' + nr.id),
+            icon: nr.icon || '🚪',
+            visited: !!nr.visited,
+            cleared: !!nr.cleared
+          });
+        }
+      }
+    }
+
+    return {
+      floor: Number(e.floor || 1),
+      totalFloors: Number(e.totalFloors || 1),
+      totalRooms: rooms.length,
+      visitedRooms: visitedRooms,
+      clearedRooms: clearedRooms,
+      counts: counts,
+      goal: goal,
+      affix: map.affix || null,
+      inRoom: map.inRoom !== false,
+      curRoomId: typeof map.roomId === 'number' ? map.roomId : 0,
+      adjacentRooms: adjacentRooms
+    };
+  }
+
+  function renderFloorIntelHtml(exp, isEn) {
+    var en = !!isEn;
+    var intel = computeFloorIntel(exp);
+
+    var topChips = [
+      '<span class="dd-fi-chip">🗺️ ' + (en
+        ? ('Floor ' + intel.floor + '/' + intel.totalFloors + ' · Cleared ' + intel.clearedRooms + '/' + intel.totalRooms)
+        : ('第 ' + intel.floor + '/' + intel.totalFloors + ' 层 · 已清 ' + intel.clearedRooms + '/' + intel.totalRooms + ' 房')) + '</span>'
+    ];
+    if (intel.goal) {
+      var goalText;
+      if (intel.goal.type === 'boss') {
+        goalText = intel.goal.cleared
+          ? (en ? '✅ Boss Defeated' : '✅ 首领已讨伐')
+          : (en ? '👑 Boss Active' : '👑 首领待讨伐');
+      } else {
+        goalText = intel.goal.cleared
+          ? (en ? '✅ Stairs Reached' : '✅ 阶梯已开启')
+          : (en ? '⬇️ Stairs Ahead' : '⬇️ 下层阶梯待抵达');
+      }
+      topChips.push('<span class="dd-fi-chip ' + (intel.goal.cleared ? 'done' : 'goal') + '">' + escHtml(goalText) + '</span>');
+    }
+    if (intel.affix && intel.affix.zh) {
+      topChips.push('<span class="dd-fi-chip affix" title="' + escHtml(intel.affix.desc || '') + '">' + escHtml(intel.affix.zh) + '</span>');
+    }
+
+    var poiChips = [
+      { cls: 'treasure', ico: '🎁', zh: '宝库', en: 'Vault', c: intel.counts.treasure },
+      { cls: 'camp',     ico: '🏕️', zh: '篝火', en: 'Camp',  c: intel.counts.camp },
+      { cls: 'elite',    ico: '💀', zh: '精英', en: 'Elite', c: intel.counts.elite },
+      { cls: '',         ico: '⚔️', zh: '遭遇', en: 'Fight', c: intel.counts.normal },
+      { cls: 'special',  ico: '🏛️', zh: '奇遇/游商', en: 'Curio/Shop', c: intel.counts.special }
+    ].filter(function (p) { return p.c && p.c.tot > 0; }).map(function (p) {
+      var done = p.c.rem === 0;
+      var lbl = en
+        ? (p.ico + ' ' + p.en + ' ' + p.c.rem + '/' + p.c.tot)
+        : (p.ico + ' ' + p.zh + (done ? ' 已清' : (' 剩 ' + p.c.rem + '/' + p.c.tot)));
+      return '<span class="dd-fi-chip ' + (done ? 'done' : p.cls) + '">' + escHtml(lbl) + '</span>';
+    });
+
+    var adjHtml = '';
+    if (intel.adjacentRooms.length) {
+      var btns = intel.adjacentRooms.map(function (r) {
+        var tag = r.cleared ? (en ? 'Cleared' : '已清') : (r.visited ? (en ? 'Visited' : '已探') : (en ? 'New' : '未探'));
+        var arrow = r.visited ? '↩' : '➡';
+        return '<button type="button" class="dd-floor-adj-btn' + (r.visited ? ' visited' : '') + '" data-intel-room="' + r.id + '">' +
+          arrow + ' ' + escHtml(r.icon) + ' ' + escHtml(r.zh) + ' (' + escHtml(tag) + ')' +
+        '</button>';
+      }).join('');
+      adjHtml = '<div class="dd-fi-adj-row"><span class="dd-fi-adj-label">' + (en ? 'Quick Move:' : '相邻直达：') + '</span>' + btns + '</div>';
+    }
+
+    return (
+      '<div class="dd-fi-row">' + topChips.join('') + '</div>' +
+      (poiChips.length ? '<div class="dd-fi-row">' + poiChips.join('') + '</div>' : '') +
+      adjHtml
+    );
+  }
+
+  function mountFloorIntel(exp, isEn, onSelectRoom) {
+    if (typeof document === 'undefined') return false;
+    var modal = document.getElementById('fullMapModal');
+    var svg = document.getElementById('fullMapSvg');
+    if (!modal || !svg || !svg.parentNode || !svg.parentNode.parentNode) return false;
+    injectStyles();
+
+    var box = svg.parentNode.parentNode;
+    var strip = document.getElementById(STRIP_ID);
+    if (!strip) {
+      strip = document.createElement('div');
+      strip.id = STRIP_ID;
+      box.insertBefore(strip, svg.parentNode);
+    }
+    strip.innerHTML = renderFloorIntelHtml(exp, isEn);
+
+    if (typeof onSelectRoom === 'function') {
+      var btns = strip.querySelectorAll('[data-intel-room]');
+      for (var i = 0; i < btns.length; i++) {
+        (function (btn) {
+          btn.onclick = function () {
+            var rid = Number(btn.getAttribute('data-intel-room'));
+            if (!isNaN(rid)) onSelectRoom(rid);
+          };
+        })(btns[i]);
+      }
+    }
+    return true;
+  }
+
+  global.DDFloorIntelHud = {
+    version: 'm5_r58',
+    computeFloorIntel: computeFloorIntel,
+    renderFloorIntelHtml: renderFloorIntelHtml,
+    mountFloorIntel: mountFloorIntel
+  };
+})(typeof window !== 'undefined' ? window : globalThis);;

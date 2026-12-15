@@ -57,7 +57,7 @@
         primitive: 'stance_shift',
         rule: { airborneExtendTurns: 1, airborneAllSkillsRanged: true },
         desc: '滞空态全技无视前排格挡，额外免疫1次远程集火。',
-        synergyHook: '滞空期每次龙息将熔岩格蔓延至相邻空位。'
+        synergyHook: '滞空期每次炽翼龙息焰将熔岩格蔓延至相邻空位。'
       },
       {
         idx: 1, id: 'dragon_s2_cataclysm_touchdown', zh: '陨星贯地俯冲', icon: '☄️',
@@ -71,7 +71,7 @@
         primitive: 'tile_zone',
         rule: { magmaPersistOnDetonate: true, meltEnemyProt: 15 },
         desc: '熔岩/熔壳引爆后留1回合余烬地表，站立敌护甲归0。',
-        synergyHook: '龙威吼洗牌敌阵时，踩过熔岩格敌额外吃1灼烧。'
+        synergyHook: '苍穹龙威吼洗牌敌阵时，踩过熔岩格敌额外吃1灼烧。'
       },
       {
         idx: 3, id: 'dragon_s2_supernova_fuse', zh: '超新星连环核', icon: '💣',
@@ -84,7 +84,7 @@
         idx: 4, id: 'dragon_s2_sovereign_roar_break', zh: '龙皇威压破警', icon: '👑',
         primitive: 'rank_disrupt',
         rule: { roarInterruptsBossTelegraph: true, forceEnemyBacklineFront: true },
-        desc: '龙威吼/俯冲打断Boss预告，将敌4号位拖至1号位。',
+        desc: '苍穹龙威吼/俯冲打断Boss预告，将敌4号位拖至1号位。',
         synergyHook: '打断预告后龙娘立刻免费升空进入滞空态。'
       },
     ],
@@ -108,14 +108,14 @@
         primitive: 'tile_zone',
         rule: { solarTileSpreadsOnTurnEnd: true, blindInSolarTile: true },
         desc: '日冕格回合末向邻空位蔓延1格，格内敌人必致盲。',
-        synergyHook: '焚书/齐燃命中日冕格目标，火把+10并引爆灼烧。'
+        synergyHook: '焚典日冕罚/向阳齐燃火命中日冕格目标，火把+10并引爆灼烧。'
       },
       {
         idx: 3, id: 'flame_s2_pyre_judgement', zh: '圣火审判引信', icon: '⏳',
         primitive: 'delayed_bomb',
         rule: { pyreDetonateAtTorchThreshold: 85, splashAllAtHighTorch: true },
         desc: '火把升至≥85瞬间，全场圣火引信提前引爆波及全体。',
-        synergyHook: '燃血照拉高火把可直接手动引爆上回合圣火葬。'
+        synergyHook: '燃血明炬照拉高火把可直接手动引爆上回合圣火葬。'
       },
       {
         idx: 4, id: 'flame_s2_hearth_covenant', zh: '炉火共明血契', icon: '🕯️',
@@ -131,7 +131,7 @@
         primitive: 'stance_shift',
         rule: { dualStanceFreeFollowup: true, alternateStanceBonusEffect: 'strip_buffs' },
         desc: '昼阳/夜幕交替当回合剥除目标全增益并可再移1格。',
-        synergyHook: '昼阳刺后切夜幕隐匿瞬间，原格留星影替身格。'
+        synergyHook: '昼阳破晓刺后切夜幕隐匿瞬间，原格留星影替身格。'
       },
       {
         idx: 1, id: 'cat_s2_astral_decoy_maze', zh: '星影替身迷宫', icon: '✨',
@@ -145,7 +145,7 @@
         primitive: 'delayed_bomb',
         rule: { foldBombPullsAllToCenter: true, detonateTriggersEchoLink: true },
         desc: '折叠雷引爆将敌1/4号位拉向中排，触发星索链共鸣。',
-        synergyHook: '昼阳刺命中折叠雷目标，引信转双目标穿透爆。'
+        synergyHook: '昼阳破晓刺命中折叠雷目标，引信转双目标穿透爆。'
       },
       {
         idx: 3, id: 'cat_s2_twin_constellation', zh: '双子星图共鸣链', icon: '🔗',
@@ -168,7 +168,7 @@
         primitive: 'unit_link',
         rule: { allowDualBloodLinks: true, redirectFatalToLinkedEnemy: true },
         desc: '血链上限升至2敌；触发死门伤害由血链目标代承1次。',
-        synergyHook: '燃血牙拖拽或血池跳字时，双血链同步回血。'
+        synergyHook: '猩红燃血牙拖拽或血池跳字时，双血链同步回血。'
       },
       {
         idx: 1, id: 'vamp_s2_sanguine_lake', zh: '永夜血湖领域', icon: '🦇',

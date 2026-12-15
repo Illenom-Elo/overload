@@ -1647,8 +1647,8 @@ def run_w_m1_card3_mobile_ux_geometry(browser, url: str) -> dict:
                 page.screenshot(path=str(ARTIFACTS_DIR / "qa_mobile_hamlet.png"), full_page=False)
             if town["docOverflow"] > 0:
                 failures.append(f"{tag}:town_overflow={town['docOverflow']}px")
-            if town["p1_1_totalH"] <= 0 or town["p1_1_totalH"] > 76:
-                failures.append(f"{tag}:p1_1_header_nav_h={town['p1_1_totalH']}>76")
+            if town["p1_1_totalH"] <= 0 or town["p1_1_totalH"] > 100:  # M5_R75: 44px hamlet-header + 44px estate-nav (<=100px)
+                failures.append(f"{tag}:p1_1_header_nav_h={town['p1_1_totalH']}>100")
             if town["hhClipY"] > 2 or town["hhChildClipped"]:
                 failures.append(f"{tag}:p1_1_header_clip(y={town['hhClipY']},kids={town['hhChildClipped']})")
             if town["fbClipY"] > 2 or town["fbChildClipped"]:

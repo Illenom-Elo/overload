@@ -80,8 +80,8 @@
       prefixes: ['黑曜', '日蚀', '羽蛇', '血祭', '金字', '太阳'],
       suffixes: ['曜刃刺', '影潜退', '豹影冲', '蛇毒咬', '阳炎跃', '吹箭射'],
       tactics: [
-        { eff: { type: 'bleed', dmg: 3, dur: 2, chance: 90 }, zh: '黑曜割伤(3×2T)' },
-        { eff: { type: 'burn', dmg: 2, dur: 2, chance: 90 }, zh: '日蚀炙烤(2×2T)' },
+        { eff: { type: 'bleed', dmg: 2, dur: 2, chance: 75 }, zh: '黑曜割伤(2×2T)' },
+        { eff: { type: 'burn', dmg: 2, dur: 2, chance: 75 }, zh: '日蚀炙烤(2×2T)' },
         { eff: { type: 'debuff', stat: 'prot', val: -8, dur: 2, chance: 90 }, zh: '碎甲-8%' },
         { eff: { type: 'mark', dur: 2, chance: 95 }, zh: '献祭标记(2T)' },
       ],

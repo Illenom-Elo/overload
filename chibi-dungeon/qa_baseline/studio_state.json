@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "engine": "overload-auto-studio",
-  "remote_baseline": "2922898",
+  "remote_baseline": "29c75bd",
   "active_milestone": "M5",
   "completed_milestones": [
     "Baseline(1c76904)",
@@ -95,11 +95,11 @@
     "M5_R49_PLAYTHROUGH22_BALANCE_DEFEAT_AND_HUD_FIXES": "done(p0_1_defeat_return_fallback+p0_2_week1_820g_8hl_ai_parity+p1_1_overlap+p1_2_844x390_0small_toast+p1_3_stagecoach_5row+sw_dedup_force_cache+triumph_boss_float_cleanup+21_of_21_green)",
     "M5_R45_BATTLE_SPEED_PERSIST_AND_COMBAT_LOG_FILTER": "done(speed_1x2x4x_localStorage_persist+ddLogFilterBar_4cats_44px+dd_combat_ux_speed_log_bundled+21_of_21_green)"
   },
-  "last_round": "M5_R53_EXPEDITION_DIFFICULTY_INTEL_AND_FEE_PREVIEW",
-  "cumulative_zip": "overload_chibi_m5_r53_expedition_difficulty_intel_and_fee_preview_274contracts_2922898.zip",
-  "updated_at_utc": "2026-12-14T15:41:07Z",
-  "base_commit": "2922898",
-  "latest_zip": "overload_chibi_m5_r53_expedition_difficulty_intel_and_fee_preview_274contracts_2922898.zip",
+  "last_round": "M5_B01_R55_R58",
+  "cumulative_zip": "overload_chibi_m5_b01_r55_r58_274contracts_29c75bd.zip",
+  "updated_at_utc": "2026-12-14T23:27:54Z",
+  "base_commit": "29c75bd",
+  "latest_zip": "overload_chibi_m5_b01_r55_r58_274contracts_29c75bd.zip",
   "latest_ci": {
     "passed": true,
     "strict_passed": true,
@@ -540,16 +540,16 @@
       "avg_sprite_pad_pct": 3.81,
       "max_sprite_pad_pct": 3.91,
       "min_bg_floor_pct": 7.0,
-      "avg_bg_floor_pct": 14.9,
+      "avg_bg_floor_pct": 15.0,
       "stage_floor_bottom_px": {
         "m900": 4.0,
         "m960": 4.0,
         "m480": 4.0
       },
-      "effective_foot_px": 63.8,
-      "floor_band_px": 67.3,
+      "effective_foot_px": 58.8,
+      "floor_band_px": 65.4,
       "checks_ok": [
-        "pixel_geometry_mobile_grounding_ok(foot=58.8px<=band=65.0px,pad=3.91%)"
+        "pixel_geometry_mobile_grounding_ok(foot=58.8px<=band=65.4px,pad=3.91%)"
       ],
       "failures": []
     },
@@ -559,9 +559,9 @@
       "dead_count": 0
     },
     "timestamp": "2026-12-12T15:00:00+09:00",
-    "round": "M5_R53_EXPEDITION_DIFFICULTY_INTEL_AND_FEE_PREVIEW",
+    "round": "M5_B01_R55_R58",
     "rig_pixels_ok": 87,
-    "zip": "overload_chibi_m5_r53_expedition_difficulty_intel_and_fee_preview_274contracts_2922898.zip",
+    "zip": "overload_chibi_m5_b01_r55_r58_274contracts_29c75bd.zip",
     "static_contracts_passed": true,
     "static_contracts_count": 0
   },
@@ -1258,7 +1258,7 @@
     }
   },
   "last_slot_metrics": {
-    "round": "H8",
+    "round": "M5_B01_R55_R58",
     "slot_type": "hourly_timeboxed_deep_polish",
     "start_utc": "2026-12-10T19:38:02Z",
     "end_utc": "2026-12-10T19:45:05Z",
@@ -1611,11 +1611,11 @@
       "playwright_strict": "21/21"
     }
   ],
-  "latest_round": "M5_R53_EXPEDITION_DIFFICULTY_INTEL_AND_FEE_PREVIEW",
+  "latest_round": "M5_B01_R55_R58",
   "redteam_defects": [],
   "open_defects": [],
   "r23_summary": {
-    "round": "R23",
+    "round": "M5_B01_R55_R58",
     "base_commit": "e99692c",
     "contracts_passed": 234,
     "gates_added": [
@@ -1630,7 +1630,7 @@
     "elapsed_sec": 676
   },
   "h18_summary": {
-    "round": "H18",
+    "round": "M5_B01_R55_R58",
     "base_commit": "e99692c",
     "contracts_passed": 235,
     "cards_landed": [
@@ -1644,7 +1644,7 @@
     "elapsed_sec": 466
   },
   "h19_summary": {
-    "round": "H19",
+    "round": "M5_B01_R55_R58",
     "base_commit": "e99692c",
     "contracts_passed": 237,
     "cards_landed": [
@@ -1655,14 +1655,14 @@
       "H19-5: Locked live behavioral gate h19_dd_tactical_reads_ok in tools/chibi_ci_playwright.py"
     ],
     "elapsed_sec": 244,
-    "latest_zip": "overload_chibi_h19_237contracts_e99692c.zip"
+    "latest_zip": "overload_chibi_m5_b01_r55_r58_274contracts_29c75bd.zip"
   },
   "contracts_total": 274,
   "r24_summary": {
-    "round": "R24",
+    "round": "M5_B01_R55_R58",
     "base_commit": "08a657d",
     "contracts_passed": 239,
-    "latest_zip": "overload_chibi_r24_239contracts_08a657d.zip",
+    "latest_zip": "overload_chibi_m5_b01_r55_r58_274contracts_29c75bd.zip",
     "gates_added": [
       "dom_anchor_integrity_ok(missing=0)",
       "all_7_regions_chp_elite_no_faceroll_ok"
@@ -1674,10 +1674,10 @@
     "elapsed_sec": 187
   },
   "h20_summary": {
-    "round": "H20",
+    "round": "M5_B01_R55_R58",
     "base_commit": "08a657d",
     "contracts_passed": 240,
-    "latest_zip": "overload_chibi_h20_240contracts_08a657d.zip",
+    "latest_zip": "overload_chibi_m5_b01_r55_r58_274contracts_29c75bd.zip",
     "cards_landed": [
       "H20-1: Formation Recovery on hero move (clears displacedTurns, dodge +6 1T, formationRecoveries stat, combat:walk emit)",
       "H20-2: Tactical Pass Brace on hero pass (prot +8% 1T, stress -3)",
@@ -1716,12 +1716,12 @@
   "active_slice_spec": "chibi-dungeon/qa_baseline/SLICE_01_SPEC.md",
   "target_acceptance_window": "2026-12-11T21:00:00+09:00",
   "r25_summary": {
-    "round": "R25",
+    "round": "M5_B01_R55_R58",
     "slot": "half_hour_redteam_slice_audit",
     "base_commit": "08a657d",
     "audited_slice": "SLICE_01_VERTICAL_GOLD",
     "contracts_passed": 243,
-    "latest_zip": "overload_chibi_r25_243contracts_08a657d.zip",
+    "latest_zip": "overload_chibi_m5_b01_r55_r58_274contracts_29c75bd.zip",
     "defects_found_and_closed": [
       "RT-R25-01 (P0): dd_dd_rig_engine.js mobile 390/360px Rank-1 reverse-lunge (-28px/+28px) fixed via calibrated halfGap<=0.064*sw & directional forward-lunge guard; added missing hero/enemy clash action selectors (act-flurry/execute/throw/retreat/detonate-hero, act-boss-ult-enemy); extended activateClashSpotlight to compute dynamic --dd-clash-tgt-tx for ALL .clash-target units in AoE clashes"
     ],
@@ -1730,7 +1730,7 @@
     "elapsed_sec": 425
   },
   "h21_summary": {
-    "round": "H21",
+    "round": "M5_B01_R55_R58",
     "stage": "SLICE_02_CORE_DEPTH",
     "status": "done_awaiting_redteam_gate",
     "cards_completed": [
@@ -1752,11 +1752,11 @@
       "avgDmgTaken": 418
     },
     "contracts_total": 246,
-    "zip": "overload_chibi_h21_246contracts_08a657d.zip",
+    "zip": "overload_chibi_m5_b01_r55_r58_274contracts_29c75bd.zip",
     "updated_at_utc": "2026-12-11T08:50:09Z"
   },
   "r26_summary": {
-    "round": "R26",
+    "round": "M5_B01_R55_R58",
     "stage": "SLICE_02_CORE_DEPTH",
     "status": "done_redteam_verified",
     "defects_found_and_fixed": [
@@ -1774,12 +1774,12 @@
     },
     "dim4_ttkSpread": 1.37,
     "contracts_total": 247,
-    "zip": "overload_chibi_r26_247contracts_08a657d.zip",
+    "zip": "overload_chibi_m5_b01_r55_r58_274contracts_29c75bd.zip",
     "updated_at_utc": "2026-12-11T09:08:08Z"
   },
   "p0_menxia_5_fixes": {
     "status": "done",
-    "round": "R27",
+    "round": "M5_B01_R55_R58",
     "items": [
       "P0-1: dd_event_bus.js 1st in index.html + diag.healthy + auraRes.active + global.G + exact event params",
       "P0-2: spawnKeyPoseOverlay unblocked for Boss/mob/shared poses + DDAudioSfx.playSfx + --co-x/y + vig-virtue + filter-only dd-crit-flash",
@@ -1856,16 +1856,16 @@
     "avg_sprite_pad_pct": 3.81,
     "max_sprite_pad_pct": 3.91,
     "min_bg_floor_pct": 7.0,
-    "avg_bg_floor_pct": 14.9,
+    "avg_bg_floor_pct": 15.0,
     "stage_floor_bottom_px": {
       "m900": 4.0,
       "m960": 4.0,
       "m480": 4.0
     },
-    "effective_foot_px": 63.8,
-    "floor_band_px": 66.9,
+    "effective_foot_px": 58.8,
+    "floor_band_px": 65.4,
     "checks_ok": [
-      "pixel_geometry_mobile_grounding_ok(foot=58.8px<=band=66.2px,pad=3.91%)"
+      "pixel_geometry_mobile_grounding_ok(foot=58.8px<=band=65.4px,pad=3.91%)"
     ],
     "failures": []
   },
@@ -2290,7 +2290,7 @@
     }
   },
   "updated_at": "2026-12-12T16:46:21+09:00",
-  "last_zip": "overload_chibi_m5_r53_expedition_difficulty_intel_and_fee_preview_274contracts_2922898.zip",
+  "last_zip": "overload_chibi_m5_b01_r55_r58_274contracts_29c75bd.zip",
   "m4_r53_summary": {
     "slice": "M4_R53_B2_QWEN_WENXIN",
     "heroes_rebuilt": [
@@ -2310,12 +2310,12 @@
       "chibi-dungeon/qa_baseline/studio_state.json"
     ]
   },
-  "current_round": "M5_R53_EXPEDITION_DIFFICULTY_INTEL_AND_FEE_PREVIEW",
+  "current_round": "M5_B01_R55_R58",
   "latest_summary": "M5_R20 Toast ZH & Save Guard (supersedes M5_R19): localized combat:tile_zone_triggered & combat:stage2_awaken toasts to ZH, hardened dd_save_guard.js sanitizeUnit for evoBranch/skillEvolution, 6-scene Action Visual Gate (incl. Sanctuary evoBranch click->localStorage & 1280x800 equip view), GATE 1-5, Dual-Track 31/31, and 21/21 Playwright strict PASS",
   "last_completed_task": "M5_R20 Toast ZH & Save Guard (supersedes M5_R19): localized combat:tile_zone_triggered & combat:stage2_awaken toasts to ZH, hardened dd_save_guard.js sanitizeUnit for evoBranch/skillEvolution, 6-scene Action Visual Gate (incl. Sanctuary evoBranch click->localStorage & 1280x800 equip view), GATE 1-5, Dual-Track 31/31, and 21/21 Playwright strict PASS",
   "m5_r21_primitive_callout_and_save_zh": {
-    "round": "M5_R21_PRIMITIVE_CALLOUT_AND_SAVE_ZH",
-    "zip": "overload_chibi_m5_r21_primitive_callout_and_save_zh_274contracts_ea161fb.zip",
+    "round": "M5_B01_R55_R58",
+    "zip": "overload_chibi_m5_b01_r55_r58_274contracts_29c75bd.zip",
     "index_html_lines": 7160,
     "fixes": [
       "dd_m5_r08_primitives_hud_audio.js: fixed TILE_ZONE_CATALOG lookup + expanded ZONE_KIND_ZH_MAP + added LINK_KIND_ZH_MAP & resolvePrimitiveDetailZh",
@@ -2325,8 +2325,8 @@
     ]
   },
   "m5_r22_p0_12fixes_and_audio_remaster": {
-    "round": "M5_R22_P0_12FIXES_AND_AUDIO_REMASTER",
-    "zip": "overload_chibi_m5_r22_p0_12fixes_and_audio_remaster_274contracts_ea161fb.zip",
+    "round": "M5_B01_R55_R58",
+    "zip": "overload_chibi_m5_b01_r55_r58_274contracts_29c75bd.zip",
     "index_html_lines": 7160,
     "fixes": "All 12 P0/P1/P2 visual/runtime/gate defects + 35-cue WebAudio remaster + M5_R21 primitive/save ZH callouts"
   },

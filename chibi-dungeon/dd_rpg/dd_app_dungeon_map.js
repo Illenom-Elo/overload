@@ -236,6 +236,16 @@
 
   function renderGuild() {
     const grid = document.getElementById('guildGrid'); if (!grid) return;
+    if (window.DDGuildSquadUpgrade && typeof window.DDGuildSquadUpgrade.renderGuildSquadUpgradeBar === 'function') {
+      window.DDGuildSquadUpgrade.renderGuildSquadUpgradeBar(G, {
+        onUpgraded: (res) => {
+          if (res && res.count > 0) {
+            showBanner(`📜 已为 ${res.count} 名出征英雄提升技能阶位 +1（花费 ${res.spent}🪙）。`);
+            persist(); updateHamletHud(); renderGuild();
+          }
+        }
+      });
+    }
     if (window.DDSanctuaryUX && DDSanctuaryUX.renderGuildWorkbench) {
       DDSanctuaryUX.renderGuildWorkbench(grid, G, {
         ensureHeroRpgFields, getResolveTitle, escapeHtml, isEn,
@@ -362,6 +372,9 @@
         persist(); updateHamletHud(); renderTavern();
       };
     });
+    if (window.DDPrepWardPolish && typeof window.DDPrepWardPolish.enhanceTavernPanel === 'function') {
+      window.DDPrepWardPolish.enhanceTavernPanel(G);
+    }
   }
 
 
@@ -643,6 +656,18 @@
         persist(); updateHamletHud(); renderSanitarium(); renderStagecoach();
       };
     });
+    if (window.DDPrepWardPolish && typeof window.DDPrepWardPolish.enhanceSanitariumPanel === 'function') {
+      window.DDPrepWardPolish.enhanceSanitariumPanel(G, {
+        onTonicApplied: (res) => {
+          if (res && res.count > 0) {
+            showBanner(isEn()
+              ? `🧪 Applied +12% RES Tonic to ${res.count} party hero(es) (-${res.spent}🪙).`
+              : `🧪 已为 ${res.count} 名出征英雄购入全抗性 +12% 药剂（花费 ${res.spent}🪙）。`);
+            persist(); updateHamletHud(); renderSanitarium();
+          }
+        }
+      });
+    }
   }
 
   function updateHamletHud() {
@@ -656,7 +681,18 @@
       const h = uid ? G.roster.find(x => x.uid === uid) : null;
       return h ? `${i}:${h.uid}:${h.zh_name}:${h.sprite}:${(h.prefRanks || []).join(',')}` : `${i}:-`;
     }).join('|');
-    if (dock.dataset.dockSig === dockSig) return;
+    if (dock.dataset.dockSig === dockSig) {
+      if (window.DDPartySynergyRankBar && typeof window.DDPartySynergyRankBar.renderPartySynergyBar === 'function') {
+        window.DDPartySynergyRankBar.renderPartySynergyBar(G, {
+          ddSystems: window.DDSystems,
+          onSorted: (res) => {
+            showBanner(`🎯 已一键排布最优站位（${res.currentFitCount}→${res.optimalFitCount}/${res.partyCount} 契合）！`);
+            persist(); updateHamletHud(); renderStagecoach();
+          }
+        });
+      }
+      return;
+    }
     dock.dataset.dockSig = dockSig;
     let html = '';
     for (let rank = 4; rank >= 1; rank--) {
@@ -751,6 +787,9 @@
         persist(); updateHamletHud(); renderStagecoach();
       };
     });
+    if (window.DDHamletFacilityPreview && typeof window.DDHamletFacilityPreview.enhanceHamletFacilities === 'function') {
+      window.DDHamletFacilityPreview.enhanceHamletFacilities(G, { facilities: DDSystems.DD_FACILITIES });
+    }
   }
 
   function renderStagecoach() {
@@ -845,6 +884,18 @@
     if (!Array.isArray(G.restingUids)) G.restingUids = [];
 
     document.getElementById('txtRosterHeader').textContent = t.rosterHeader(G.roster.length);
+    if (window.DDRosterFilterBar && typeof window.DDRosterFilterBar.renderRosterToolbar === 'function') {
+      window.DDRosterFilterBar.renderRosterToolbar(G, {
+        getHeroMaxHp,
+        onSquadFilled: (res) => {
+          if (res && res.added > 0) {
+            showBanner(`⚡ 已按健康度优先补齐 ${res.added} 名出征队员（当前 ${res.partyCount}/4 人）。`);
+            persist(); updateHamletHud(); renderStagecoach();
+          }
+        },
+        onFilterChange: () => renderStagecoach()
+      });
+    }
     document.getElementById('rosterGrid').innerHTML = G.roster.map(h => {
       ensureHeroRpgFields(h);
       const inParty = G.partyUids.includes(h.uid);
@@ -1108,6 +1159,9 @@
         renderCampHeroPathsSection();
       };
     });
+    if (window.DDHeroPathDeltaStrip && typeof window.DDHeroPathDeltaStrip.enhanceCampHeroPaths === 'function') {
+      window.DDHeroPathDeltaStrip.enhanceCampHeroPaths(G, { ddSystems: window.DDSystems });
+    }
   }
 
   function renderGraveyardSection() {
@@ -1250,6 +1304,18 @@
       });
     }
 
+    if (window.DDBlacksmithBatchEnhance && typeof window.DDBlacksmithBatchEnhance.mount === 'function') {
+      window.DDBlacksmithBatchEnhance.mount(G, hero, DD_EQUIP_BY_ID, getBlacksmithMaxEnhance(), getHeroMaxHp, isEn(), (res) => {
+        if (res && res.upgraded > 0) {
+          showBanner(isEn()
+            ? `🔨 Batch Enhanced ${res.upgraded} crafted item(s) +1 (-${res.totalGold}G${res.totalOre ? ` -${res.totalOre}⚒️` : ''})`
+            : `🔨 批量淬炼成功！${res.upgraded} 件镇锻装备全部 +1（消耗 ${res.totalGold}G${res.totalOre ? ` + ${res.totalOre}⚒️` : ''}${res.totalSac ? ` + ${res.totalSac} 掉落素材` : ''}）`);
+          persist();
+          updateHamletHud();
+          renderBlacksmith();
+        }
+      });
+    }
     const bodyEl = document.getElementById('bsWorkbenchBody');
     const selEqId = hero.equipment[selSlotId];
     const selIt = selEqId ? DD_EQUIP_BY_ID[selEqId] : null;
@@ -1363,8 +1429,14 @@
         const bRf = document.getElementById('btnBsReforge');
         if (bRf) bRf.onclick = () => {
           if (G.gold < rfGold || (G.forgeOre || 0) < rfOre || typeof reforgeCraftedEquipment !== 'function') return;
+          const _rfBefore = (window.DDBlacksmithReforgeDiff && typeof window.DDBlacksmithReforgeDiff.cloneNumericStats === 'function')
+            ? window.DDBlacksmithReforgeDiff.cloneNumericStats(selIt.stats)
+            : Object.assign({}, selIt.stats || {});
           const rfRes = reforgeCraftedEquipment(selIt, { lockStatKey: lockKey, blacksmithLv: bsLv });
           if (!rfRes || rfRes.error) { showBanner((rfRes && rfRes.error) || '❌ 重铸失败，未扣除资源', true); return; }
+          if (window.DDBlacksmithReforgeDiff && typeof window.DDBlacksmithReforgeDiff.recordReforgeResult === 'function') {
+            window.DDBlacksmithReforgeDiff.recordReforgeResult(selIt.id, _rfBefore, selIt.stats, lockKey, STAT_ZH);
+          }
           G.gold -= rfGold; G.forgeOre -= rfOre;
           const _ciIdx = (G.craftedItems || []).findIndex(x => x && x.id === selIt.id);
           if (_ciIdx !== -1) G.craftedItems[_ciIdx] = selIt;
@@ -1372,6 +1444,9 @@
           persist(); updateHamletHud(); renderBlacksmith();
           showBanner(`🎲 重铸完成！${lockKey ? `已锁定【${STAT_ZH[lockKey] || lockKey}】` : '词条已刷新'}`);
         };
+        if (window.DDBlacksmithReforgeDiff && typeof window.DDBlacksmithReforgeDiff.enhanceReforgePanel === 'function') {
+          window.DDBlacksmithReforgeDiff.enhanceReforgePanel(G, selIt, lockKey, STAT_ZH);
+        }
       }
     } else if (window._bsActiveTab === 'abyss') {
       const setsOpts = DD_SETS.filter(s => !s.isClassSet).map(s => `<option value="${s.id}">${s.zh} (${s.regionZh || ''})</option>`).join('');
@@ -1495,6 +1570,9 @@
     document.getElementById('regionMapGrid').querySelectorAll('[data-launch]').forEach(b => {
       b.onclick = () => launchExpedition(b.dataset.launch);
     });
+    if (window.DDRegionCardIntel && typeof window.DDRegionCardIntel.enhanceRegionCards === 'function') {
+      window.DDRegionCardIntel.enhanceRegionCards(G, { regions: DD_REGIONS, sets: DD_SETS, equipById: DD_EQUIP_BY_ID });
+    }
   }
 
   // ===== EXPEDITION & COMBAT =====

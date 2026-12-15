@@ -436,8 +436,9 @@
             if (!h.dead && (h.dots.some((d) => d.type === 'bleed') || (h.elements && h.elements.bleed > 0))) bleedingHeroes++;
           }
           if (bleedingHeroes > 0) {
-            if (statName === 'dmgPct') val += bleedingHeroes * 8;
-            if (statName === 'crit') val += bleedingHeroes * 4;
+            const _beStacks = Math.min(3, bleedingHeroes);
+            if (statName === 'dmgPct') val += _beStacks * 5;
+            if (statName === 'crit') val += _beStacks * 2;
           }
         }
         if (unit.tier === 'boss' && unit.faction === 'norse') {
@@ -650,7 +651,8 @@
     if (rawAmt <= 0) return 0;
     const grievMul = (unit.grievous > 0 && !(opts && opts.ignoreGrievous)) ? 0.55 : 1;
     const dailyHealMul = (state && state.dailySeed && state.dailySeed.mutator && state.dailySeed.mutator.id === 'blood_pact') ? 1.20 : 1;
-    const amt = Math.max(1, Math.round(rawAmt * grievMul * dailyHealMul));
+    const fatigueHealMul = (state && state.round >= 12) ? Math.max(0.15, 1 - (state.round - 11) * 0.15) : 1;
+    const amt = Math.max(1, Math.round(rawAmt * grievMul * dailyHealMul * fatigueHealMul));
     const maxHp = Math.max(1, Number(unit.maxHp) || 40);
     const before = Number(unit.hp) || 0;
     const baseHp = (opts && opts.floorOne) ? Math.max(1, before) : before;
@@ -951,7 +953,7 @@
       prot: clamp(template.stats.prot + diffObj.protAdd, 0, 75),
       spd: template.stats.spd + (typeof diffObj.spdAdd === 'number' ? diffObj.spdAdd : (diffObj.id === 'darkest' ? 7 : (diffObj.id === 'champion' ? 4 : (diffObj.id === 'veteran' ? 2 : 0)))),
       accMod: diffObj.accAdd,
-      dmgPct: Math.round((diffObj.dmgMul - 1) * 100) + ((template.stats && template.stats.dmgPct) || 0),
+      dmgPct: Math.round((((diffObj.id !== 'apprentice' && template.tier !== 'boss' && (diffObj._eliteDmgScale || diffObj._normalDmgScale)) ? (1 + (diffObj.dmgMul - 1) * (template.tier === 'elite' ? (diffObj._eliteDmgScale || 1) : (diffObj._normalDmgScale || 1))) : diffObj.dmgMul) - 1) * 100) + ((template.stats && template.stats.dmgPct) || 0),
       critMod: diffObj.id === 'darkest' ? 10 : (diffObj.id === 'champion' ? 6 : 0),
       res,
       skills: template.skills,
@@ -1308,9 +1310,43 @@
       spdAdd: baseSpdAdd + _escSpd,
     });
 
+    try {
+      if (global && global.DDVfxPerfGuard && typeof global.DDVfxPerfGuard.sweepLeakedVfx === 'function') global.DDVfxPerfGuard.sweepLeakedVfx(true);
+      if (global && global.DDM5CombatFeelPolish && typeof global.DDM5CombatFeelPolish.clearDamageFloats === 'function') global.DDM5CombatFeelPolish.clearDamageFloats();
+    } catch (_eSweep) {}
     const rng = createRng(seed);
     const heroes = heroesCfg.slice(0, 4).map((h, i) => instantiateHero(h, `hero_${i + 1}`, computeEquipmentBonuses));
     compactSide(heroes);
+    // M5_R75: Apprentice Region-6 (mesoamerica_eclipse) anomaly calibration (restores >=80% parity with other 6 regions)
+    if (effDiff.id === 'apprentice' && region && region.id === 'mesoamerica_eclipse') {
+      effDiff.hpMul *= 0.85;
+      effDiff.dmgMul *= 0.86;
+      effDiff.protAdd = Math.max(0, (effDiff.protAdd || 0) - 4);
+      effDiff.stressMul = (effDiff.stressMul || 1) * 0.88;
+    }
+    // M5_R75: Progressive gear-readiness floor for early/under-geared squads entering Veteran/Champion/Darkest
+    // (Full 8-10 slot endgame squads get 1.0x unscaled difficulty; under-geared squads get a smooth playable progressive curve)
+    if (effDiff.id !== 'apprentice' && heroes.length > 0) {
+      let _totalEqSlots = 0;
+      for (let _hi = 0; _hi < heroesCfg.length && _hi < 4; _hi++) {
+        const _eqObj = heroesCfg[_hi] && heroesCfg[_hi].equipment;
+        if (_eqObj && typeof _eqObj === 'object') {
+          _totalEqSlots += Object.keys(_eqObj).filter((k) => !!_eqObj[k]).length;
+        }
+      }
+      const _avgEq = _totalEqSlots / Math.min(4, heroesCfg.length);
+      if (_avgEq < 5) {
+        const _gap = (5 - _avgEq) / 5;
+        const _floorHp = effDiff.id === 'veteran' ? 0.56 : (effDiff.id === 'champion' ? 0.48 : 0.52);
+        const _floorDmg = effDiff.id === 'veteran' ? 0.46 : (effDiff.id === 'champion' ? 0.25 : 0.19);
+        const _floorStress = effDiff.id === 'veteran' ? 0.74 : (effDiff.id === 'champion' ? 0.68 : 0.64);
+        effDiff.hpMul = Math.max(4.5, effDiff.hpMul * (1 - _gap * (1 - _floorHp)));
+        effDiff.dmgMul = Math.max(1.45, effDiff.dmgMul * (1 - _gap * (1 - _floorDmg)));
+        effDiff.stressMul = Math.max(1.25, (effDiff.stressMul || 1) * (1 - _gap * (1 - _floorStress)));
+        effDiff._eliteDmgScale = 0.68;
+        effDiff._normalDmgScale = 0.64;
+      }
+    }
     const cappedTemplates = [];
     let occupiedRanks = 0;
     for (let ti = 0; ti < (enemyTemplates || []).length; ti++) {
@@ -1910,7 +1946,7 @@
       }
     } else if (mechId === 'blood_eclipse' && state.round > 1) {
       const _tdm = state.modSettings ? Math.max(0, Number(state.modSettings.torchDrainMul != null ? state.modSettings.torchDrainMul : 1)) : 1;
-      if (_tdm > 0) state.torch = clamp(state.torch - Math.max(1, Math.round(4 * _tdm)), 0, 100);
+      if (_tdm > 0) state.torch = clamp(state.torch - Math.max(1, Math.round(3 * _tdm)), 0, 100);
     } else if (mechId === 'eldritch_whisper' && state.torch < 75 && aliveHeroes.length) {
       const victim = aliveHeroes[Math.floor(state.rng() * aliveHeroes.length)];
       applyStress(state, victim, 4, '不可名状低语');
@@ -1928,6 +1964,21 @@
         e.mods.push({ stat: 'prot', val: -Math.min(60, (state.round - 9) * 20), dur: 1, label: '护甲崩解' });
         e.mods.push({ stat: 'dodge', val: -Math.min(45, (state.round - 9) * 15), dur: 1, label: '破绽暴露' });
         for (let _sh = 0; _sh < aliveHeroes.length; _sh++) aliveHeroes[_sh].mods.push({ stat: 'dmgPct', val: _ramp + 20, dur: 1, label: '决死共鸣' });
+      } else if (e.tier !== 'boss' && state.round >= 12) {
+        const _fatStep = state.round - 11;
+        const _fatDmg = Math.min(250, _fatStep * 30);
+        const _fatShred = Math.min(75, _fatStep * 15);
+        e.mods.push({ stat: 'dmgPct', val: _fatDmg, dur: 1, label: '持久战疲劳' });
+        e.mods.push({ stat: 'prot', val: -_fatShred, dur: 1, label: '疲劳破甲' });
+        e.mods.push({ stat: 'dodge', val: -_fatShred, dur: 1, label: '疲劳失衡' });
+        if ((e.shield || 0) > 0) e.shield = Math.floor(e.shield * 0.5);
+        if (i === 0) {
+          for (let _sh = 0; _sh < aliveHeroes.length; _sh++) {
+            aliveHeroes[_sh].mods.push({ stat: 'dmgPct', val: _fatDmg + 25, dur: 1, label: '持久战决意' });
+            aliveHeroes[_sh].mods.push({ stat: 'acc', val: Math.min(45, _fatStep * 10), dur: 1, label: '破局专注' });
+            if ((aliveHeroes[_sh].shield || 0) > 0) aliveHeroes[_sh].shield = Math.floor(aliveHeroes[_sh].shield * 0.5);
+          }
+        }
       }
       if (e.tier === 'boss' && e.bossTelegraph) {
         const tg = e.bossTelegraph;

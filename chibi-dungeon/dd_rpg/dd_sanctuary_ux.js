@@ -1233,7 +1233,7 @@
       var found = kwList.find(function (x) { return x && x.zh === targetZh; });
       if (found) {
         m5Cards.push(
-          '<div style="padding:7px 9px;border-radius:7px;background:rgba(20,27,45,0.88);border:1px solid rgba(56,189,248,0.34);">' +
+          '<div class="dd-m5-codex-card" style="padding:7px 9px;border-radius:7px;background:rgba(20,27,45,0.88);border:1px solid rgba(56,189,248,0.34);">' +
             '<div style="font-weight:800;color:#7dd3fc;font-size:12px;margin-bottom:2px;">✦ ' + escHtml(en ? found.en : found.zh) + '</div>' +
             '<div style="font-size:11.5px;color:#e2e8f0;line-height:1.4;">' + escHtml(en ? found.descEn : found.descZh) + '</div>' +
           '</div>'
@@ -1264,7 +1264,7 @@
         var sp = apexMap[bid];
         var regLabel = regionZh[sp.region] || sp.region || '';
         return (
-          '<div style="padding:7px 9px;border-radius:7px;background:rgba(30,14,24,0.9);border:1px solid rgba(248,113,113,0.4);">' +
+          '<div class="dd-m5-codex-card" style="padding:7px 9px;border-radius:7px;background:rgba(30,14,24,0.9);border:1px solid rgba(248,113,113,0.4);">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;">' +
               '<strong style="color:#fde68a;font-size:12px;">👑 ' + escHtml(sp.titleZh) + '</strong>' +
               '<span style="font-size:10.5px;color:#fca5a5;">' + escHtml(regLabel) + '</span>' +

@@ -1799,6 +1799,47 @@
           showBanner(wasGuarded ? '🌙 守夜平安度过黑夜！扎营增益已生效。' : '🌙 安然入眠，全队恢复整备完毕！');
           persist(); renderDungeonAll();
         };
+        if (window.DDCampfireTriageAdvisor && typeof window.DDCampfireTriageAdvisor.enhanceCampfireCard === 'function') {
+          window.DDCampfireTriageAdvisor.enhanceCampfireCard(container, G, {
+            campSkills: DDSystems.DD_CAMP_SKILLS,
+            getHeroMaxHp,
+            onApplyPlan: (ids) => {
+              let applied = 0;
+              for (const sid of ids) {
+                const sk = DDSystems.DD_CAMP_SKILLS.find(x => x.id === sid);
+                if (!exp.activeCamp || !sk || ac.points < sk.cost || ac.used.includes(sk.id)) continue;
+                ac.points -= sk.cost;
+                ac.used.push(sk.id);
+                exp.hasUsedSupplyOrCamp = true;
+                if (sk.preventAmbush) ac.guarded = true;
+                if (sk.torch) exp.torch = Math.min(100, (exp.torch || 0) + sk.torch);
+                G.partyUids.forEach(uid => {
+                  const h = G.roster.find(x => x.uid === uid);
+                  if (!h) return;
+                  if (sk.cureInjury) h.injured = false;
+                  if (sk.healPct) h.hp = Math.min(getHeroMaxHp(h), h.hp + Math.round(getHeroMaxHp(h) * sk.healPct));
+                  if (sk.stressHeal) { h.stress = Math.max(0, (h.stress || 0) - sk.stressHeal); if (h.stress <= 0 && h.resolveState && h.resolveState.type === 'affliction') h.resolveState = null; }
+                  if (sk.cureDisease) h.diseases = [];
+                });
+                if (sk.bondDelta) {
+                  if (!G.bonds) G.bonds = {};
+                  for (let a = 0; a < G.partyUids.length; a++) {
+                    for (let b = a + 1; b < G.partyUids.length; b++) DDSystems.adjustBond(G.bonds, G.partyUids[a], G.partyUids[b], sk.bondDelta);
+                  }
+                }
+                if (sk.buff) {
+                  if (!Array.isArray(exp.campBuffs)) exp.campBuffs = [];
+                  exp.campBuffs = exp.campBuffs.filter(b => b._skId !== sk.id); exp.campBuffs.push(Object.assign({ _skId: sk.id }, sk.buff));
+                }
+                applied++;
+              }
+              if (applied > 0) {
+                showBanner(`⚡ 已一键执行 ${applied} 项推荐扎营技能！`);
+                persist(); renderDungeonAll();
+              }
+            }
+          });
+        }
         return;
       }
             if (room.type === 'peddler') {
@@ -2343,7 +2384,12 @@
   function renderHudCenterPanel() {
     const exp = G.exp; if (!exp) return;
     const supEl = document.getElementById('cPaneSupplies');
-    const supSig = (isEn() ? '1' : '0') + '|' + SUPPLY_DEFS.map(s => exp.supplies[s.id] || 0).join(',');
+    const _supHeroes = combat
+      ? combat.heroes
+      : G.partyUids.map(uid => G.roster.find(h => h.uid === uid)).filter(Boolean);
+    const _supHeroSig = _supHeroes.map(h => `${h.rosterUid || h.uid}:${Math.round(h.hp || 0)}:${Math.round(h.stress || 0)}`).join('|');
+    const _supTorch = Math.round(Number(combat ? combat.torch : exp.torch) || 0);
+    const supSig = `${isEn() ? '1' : '0'}|${inspectHeroUid || ''}|${_supTorch}|${_supHeroSig}|` + SUPPLY_DEFS.map(s => exp.supplies[s.id] || 0).join(',');
     if (supEl.dataset.supSig !== supSig) {
       supEl.dataset.supSig = supSig;
       supEl.innerHTML = SUPPLY_DEFS.map(s => {
@@ -2353,13 +2399,27 @@
         </div>`;
       }).join('');
       supEl.querySelectorAll('[data-sup]').forEach(el => { el.onclick = () => useSupply(el.dataset.sup); });
+      if (window.DDSupplyTriageBar && typeof window.DDSupplyTriageBar.mountSupplyTriage === 'function') {
+        const _expView = combat ? Object.assign({}, exp, { torch: combat.torch }) : exp;
+        window.DDSupplyTriageBar.mountSupplyTriage(supEl, _expView, _supHeroes, inspectHeroUid, getHeroMaxHp, isEn(), (uid) => {
+          inspectHeroUid = uid;
+          supEl.dataset.supSig = '';
+          renderHudCenterPanel();
+        });
+      }
     }
     const lootEl = document.getElementById('cPaneLoot');
-    const lootSig = `${exp.lootGold}|${exp.lootItems.length}:${exp.lootItems[exp.lootItems.length - 1] || ''}`;
+    const _lootRooms = (exp.map && Array.isArray(exp.map.rooms)) ? exp.map.rooms : (Array.isArray(exp.rooms) ? exp.rooms : []); const _lootVisitedCnt = _lootRooms.filter(r => r && r.visited).length;
+    const lootSig = `${exp.lootGold}|${exp.lootOre || 0}|${exp.lootHeirlooms || 0}|${exp.floor || 1}|${_lootVisitedCnt}|${G.lang}|${exp.lootItems.length}:${exp.lootItems[exp.lootItems.length - 1] || ''}`;
     if (lootEl.dataset.lootSig !== lootSig) {
       lootEl.dataset.lootSig = lootSig;
-      lootEl.innerHTML = [`<div>🪙 <b style="color:var(--gold-hi)">+${exp.lootGold}G</b></div>`]
-        .concat(exp.lootItems.map(id => { const it = DD_EQUIP_BY_ID[id]; return it ? `<div>🎁 <b>${escapeHtml(it.name)}</b> (${escapeHtml(it.setZh || '')})</div>` : ''; })).join('');
+      if (window.DDDungeonLootSummary && typeof window.DDDungeonLootSummary.renderLootPaneHtml === 'function') {
+        lootEl.innerHTML = window.DDDungeonLootSummary.renderLootPaneHtml(exp, DD_EQUIP_BY_ID, isEn());
+        window.DDDungeonLootSummary.syncLootTabBadge(exp, isEn());
+      } else {
+        lootEl.innerHTML = [`<div>🪙 <b style="color:var(--gold-hi)">+${exp.lootGold}G</b></div>`]
+          .concat(exp.lootItems.map(id => { const it = DD_EQUIP_BY_ID[id]; return it ? `<div>🎁 <b>${escapeHtml(it.name)}</b> (${escapeHtml(it.setZh || '')})</div>` : ''; })).join('');
+      }
     }
     const logEl = document.getElementById('cPaneLog');
     const logSig = exp.log.length + ':' + (exp.log[exp.log.length - 1] || '');

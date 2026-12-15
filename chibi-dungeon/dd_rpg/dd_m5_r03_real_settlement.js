@@ -166,22 +166,49 @@
       return spec;
     };
 
+    target._activeFloats = target._activeFloats || [];
+    target.clearDamageFloats = function () {
+      while (target._activeFloats.length) {
+        const oldEl = target._activeFloats.shift();
+        if (oldEl && oldEl.parentNode) oldEl.parentNode.removeChild(oldEl);
+      }
+    };
     target.spawnDamageFloat = function (dmg, ctx, stageEl, docOverride) {
       const spec = target.getImpactSpec(ctx);
       const d = docOverride || (typeof document !== 'undefined' ? document : null);
-      const root = stageEl || (d && d.querySelector ? d.querySelector('#dungeonView .battle-stage, .battle-stage, body') : null);
-      if (!d || !root || typeof d.createElement !== 'function') {
+      if (!d || typeof d.createElement !== 'function') {
         return { spawned: false, dmg, tier: spec.tier };
+      }
+      if (!stageEl && !docOverride) {
+        const dv = d.getElementById ? d.getElementById('dungeonView') : null;
+        if (dv && typeof getComputedStyle === 'function' && getComputedStyle(dv).display === 'none') {
+          return { spawned: false, dmg, tier: spec.tier, skippedHidden: true };
+        }
+      }
+      const root = stageEl || (d.querySelector ? d.querySelector('#dungeonView .battle-stage, .battle-stage, #stageViewport') : null) || (docOverride ? d.body : null);
+      if (!root) {
+        return { spawned: false, dmg, tier: spec.tier };
+      }
+      const MAX_FLOATS = 16;
+      while (target._activeFloats.length >= MAX_FLOATS) {
+        const oldEl = target._activeFloats.shift();
+        if (oldEl && oldEl.parentNode) oldEl.parentNode.removeChild(oldEl);
       }
       const el = d.createElement('div');
       el.className = 'dd-m5-float-num';
       el.setAttribute('data-impact-tier', spec.tier);
+      el.setAttribute('data-vfx-ts', String(Date.now()));
       el.style.fontSize = spec.fontSizePx + 'px';
       el.style.color = spec.color;
       el.textContent = (dmg > 0 ? '-' + Math.round(dmg) : String(dmg));
       root.appendChild(el);
+      target._activeFloats.push(el);
       if (typeof setTimeout === 'function') {
-        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 700);
+        setTimeout(function () {
+          const i = target._activeFloats.indexOf(el);
+          if (i >= 0) target._activeFloats.splice(i, 1);
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 700);
       }
       return { spawned: true, dmg, tier: spec.tier, fontSizePx: spec.fontSizePx, el };
     };

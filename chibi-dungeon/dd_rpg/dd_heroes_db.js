@@ -54,7 +54,7 @@
     "skills": [
       {
         "id": "ds_1",
-        "name": "鲸尾击",
+        "name": "惊涛鲸尾斩",
         "type": "melee",
         "element": null,
         "fromRanks": [
@@ -81,7 +81,7 @@
       },
       {
         "id": "ds_2",
-        "name": "潮幕盾",
+        "name": "沧澜潮幕盾",
         "type": "buff",
         "element": null,
         "fromRanks": [
@@ -116,7 +116,7 @@
       },
       {
         "id": "ds_3",
-        "name": "代承苦",
+        "name": "苦修代承契",
         "type": "buff",
         "element": null,
         "fromRanks": [
@@ -151,7 +151,7 @@
       },
       {
         "id": "ds_4",
-        "name": "净潮茶",
+        "name": "净潮安神茶",
         "type": "heal",
         "element": null,
         "fromRanks": [
@@ -188,7 +188,7 @@
       },
       {
         "id": "ds_5",
-        "name": "寒流扫",
+        "name": "极渊寒流扫",
         "type": "melee",
         "element": "freeze",
         "fromRanks": [
@@ -259,7 +259,7 @@
     "skills": [
       {
         "id": "gpt_1",
-        "name": "龙息",
+        "name": "炽翼龙息焰",
         "type": "ranged",
         "element": "sunder",
         "elemChance": 30,
@@ -294,7 +294,7 @@
       },
       {
         "id": "gpt_2",
-        "name": "泄压甲",
+        "name": "腾空龙鳞甲",
         "type": "buff",
         "element": null,
         "fromRanks": [
@@ -330,7 +330,7 @@
       },
       {
         "id": "gpt_3",
-        "name": "逆鳞爆",
+        "name": "逆鳞坠天爆",
         "type": "melee",
         "element": null,
         "fromRanks": [
@@ -357,7 +357,7 @@
       },
       {
         "id": "gpt_4",
-        "name": "龙威吼",
+        "name": "苍穹龙威吼",
         "type": "buff",
         "element": null,
         "fromRanks": [
@@ -389,7 +389,7 @@
       },
       {
         "id": "gpt_5",
-        "name": "逆鳞冲",
+        "name": "裂地逆鳞冲",
         "type": "melee",
         "element": null,
         "fromRanks": [
@@ -538,7 +538,7 @@
     "skills": [
       {
         "id": "cla_1",
-        "name": "焚书",
+        "name": "焚典日冕罚",
         "type": "ranged",
         "element": "burn",
         "fromRanks": [
@@ -574,7 +574,7 @@
       },
       {
         "id": "cla_2",
-        "name": "齐燃",
+        "name": "向阳齐燃火",
         "type": "ranged",
         "element": "burn",
         "fromRanks": [
@@ -607,7 +607,7 @@
       },
       {
         "id": "cla_3",
-        "name": "燃血照",
+        "name": "燃血明炬照",
         "type": "ranged",
         "element": "burn",
         "fromRanks": [
@@ -643,7 +643,7 @@
       },
       {
         "id": "cla_4",
-        "name": "圣焰爆",
+        "name": "圣焰耀斑爆",
         "type": "ranged",
         "element": "burn",
         "fromRanks": [
@@ -673,7 +673,7 @@
       },
       {
         "id": "cla_5",
-        "name": "暖炉盾",
+        "name": "暖阳心火盾",
         "type": "buff",
         "element": null,
         "fromRanks": [
@@ -811,7 +811,7 @@
     "skills": [
       {
         "id": "gem_1",
-        "name": "星界影",
+        "name": "星界幻影袭",
         "type": "buff",
         "element": null,
         "fromRanks": [
@@ -844,7 +844,7 @@
       },
       {
         "id": "gem_2",
-        "name": "昼阳刺",
+        "name": "昼阳破晓刺",
         "type": "melee",
         "element": "void",
         "fromRanks": [
@@ -874,7 +874,7 @@
       },
       {
         "id": "gem_3",
-        "name": "夜幕星",
+        "name": "夜幕折星雷",
         "type": "ranged",
         "element": "shock",
         "fromRanks": [
@@ -904,7 +904,7 @@
       },
       {
         "id": "gem_4",
-        "name": "双相步",
+        "name": "双相星轨步",
         "type": "melee",
         "element": "bleed",
         "fromRanks": [
@@ -934,7 +934,7 @@
       },
       {
         "id": "gem_5",
-        "name": "维度索",
+        "name": "双子维度索",
         "type": "ranged",
         "element": "void",
         "fromRanks": [
@@ -1066,7 +1066,7 @@
     "skills": [
       {
         "id": "grk_1",
-        "name": "恶语",
+        "name": "绯红恶语咒",
         "type": "ranged",
         "element": "curse",
         "fromRanks": [
@@ -1098,7 +1098,7 @@
       },
       {
         "id": "grk_2",
-        "name": "燃血牙",
+        "name": "猩红燃血牙",
         "type": "melee",
         "element": "bleed",
         "fromRanks": [
@@ -1132,7 +1132,7 @@
       },
       {
         "id": "grk_3",
-        "name": "血幕宴",
+        "name": "猩红血幕宴",
         "type": "ranged",
         "element": "bleed",
         "fromRanks": [
@@ -1167,7 +1167,7 @@
       },
       {
         "id": "grk_4",
-        "name": "沸血狂",
+        "name": "沸血狂澜斩",
         "type": "buff",
         "element": null,
         "fromRanks": [
@@ -1199,7 +1199,7 @@
       },
       {
         "id": "grk_5",
-        "name": "血杯爆",
+        "name": "圣杯凝血爆",
         "type": "melee",
         "element": null,
         "fromRanks": [
@@ -1326,7 +1326,7 @@
     "skills": [
       {
         "id": "sd_1",
-        "name": "霜雷超导爆弹",
+        "name": "霜雷超导弹",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -1361,7 +1361,7 @@
       },
       {
         "id": "sd_2",
-        "name": "神经毒素瘫痪网",
+        "name": "神经毒瘫网",
         "type": "ranged",
         "fromRanks": [
           3,
@@ -1391,7 +1391,7 @@
       },
       {
         "id": "sd_3",
-        "name": "异常瘟疫扩散",
+        "name": "异变瘟疫罐",
         "type": "ranged",
         "fromRanks": [
           3,
@@ -1428,7 +1428,7 @@
       },
       {
         "id": "sd_4",
-        "name": "相位极性反转弹",
+        "name": "极性反转弹",
         "type": "ranged",
         "fromRanks": [
           3,
@@ -1462,7 +1462,7 @@
       },
       {
         "id": "sd_5",
-        "name": "过载反应终爆",
+        "name": "过载电链爆",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -1564,7 +1564,7 @@
           },
           {
                 "id": "mmx_2",
-                "name": "潮汐回响咏叹",
+                "name": "潮汐咏叹调",
                 "type": "heal",
                 "fromRanks": [
                       2,
@@ -1595,7 +1595,7 @@
           },
           {
                 "id": "mmx_3",
-                "name": "珊瑚双拍齐奏",
+                "name": "珊瑚双拍奏",
                 "type": "ranged",
                 "fromRanks": [
                       2,
@@ -1618,7 +1618,7 @@
           },
           {
                 "id": "mmx_4",
-                "name": "海妖寒潮回响",
+                "name": "海妖寒潮音",
                 "type": "ranged",
                 "fromRanks": [
                       2,
@@ -1657,7 +1657,7 @@
           },
           {
                 "id": "mmx_5",
-                "name": "贝壳共鸣终章",
+                "name": "螺壳共鸣章",
                 "type": "buff",
                 "fromRanks": [
                       1,
@@ -1793,7 +1793,7 @@
     "skills": [
       {
         "id": "kim_1",
-        "name": "【固定】赏金月轮狙杀",
+        "name": "月轮赏金狙",
         "isFixed": true,
         "type": "ranged",
         "fromRanks": [
@@ -1828,7 +1828,7 @@
       },
       {
         "id": "kim_2",
-        "name": "银月悬赏印记",
+        "name": "银月悬赏印",
         "type": "ranged",
         "fromRanks": [
           3,
@@ -1873,7 +1873,7 @@
       },
       {
         "id": "kim_3",
-        "name": "新月弹幕齐射",
+        "name": "新月弹幕射",
         "type": "ranged",
         "fromRanks": [
           3,
@@ -1907,7 +1907,7 @@
       },
       {
         "id": "kim_4",
-        "name": "月光信号照明弹",
+        "name": "月辉照明弹",
         "type": "ranged",
         "fromRanks": [
           3,
@@ -1947,7 +1947,7 @@
       },
       {
         "id": "kim_5",
-        "name": "女仆撤步钩锁",
+        "name": "撤步银钩锁",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -2076,7 +2076,7 @@
     "skills": [
       {
         "id": "glm_1",
-        "name": "暗夜狐火论文",
+        "name": "狐火秘录篇",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -2120,7 +2120,7 @@
       },
       {
         "id": "glm_2",
-        "name": "熄灯学术讲座",
+        "name": "熄灯讲经阵",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -2161,7 +2161,7 @@
       },
       {
         "id": "glm_3",
-        "name": "九尾秘典窃魂",
+        "name": "九尾窃魂典",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -2199,7 +2199,7 @@
       },
       {
         "id": "glm_4",
-        "name": "幽影狐雾幻境",
+        "name": "幽影狐雾阵",
         "type": "buff",
         "fromRanks": [
           2,
@@ -2231,7 +2231,7 @@
       },
       {
         "id": "glm_5",
-        "name": "寒霜狐尾点穴",
+        "name": "霜尾点穴手",
         "type": "melee",
         "fromRanks": [
           1,
@@ -2357,7 +2357,7 @@
     "skills": [
       {
         "id": "qwn_1",
-        "name": "【固定】感电机蜂部署",
+        "name": "感电机蜂阵",
         "isFixed": true,
         "type": "buff",
         "fromRanks": [
@@ -2390,7 +2390,7 @@
       },
       {
         "id": "qwn_2",
-        "name": "机群集火指令",
+        "name": "机群集火令",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -2424,7 +2424,7 @@
       },
       {
         "id": "qwn_3",
-        "name": "烈焰哨兵部署",
+        "name": "烈焰哨兵阵",
         "type": "buff",
         "fromRanks": [
           2,
@@ -2456,7 +2456,7 @@
       },
       {
         "id": "qwn_4",
-        "name": "灵阵献祭急救",
+        "name": "灵阵献祭愈",
         "type": "heal",
         "fromRanks": [
           1,
@@ -2489,7 +2489,7 @@
       },
       {
         "id": "qwn_5",
-        "name": "蜂群过载终结引爆",
+        "name": "蜂群过载爆",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -2611,7 +2611,7 @@
     "skills": [
       {
         "id": "wnx_1",
-        "name": "【核心】青花碎瓷爆裂",
+        "name": "青花碎瓷爆",
         "isFixed": true,
         "type": "ranged",
         "fromRanks": [
@@ -2652,7 +2652,7 @@
       },
       {
         "id": "wnx_2",
-        "name": "瓷片暗器·鉴宝",
+        "name": "鉴宝飞瓷刃",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -2688,7 +2688,7 @@
       },
       {
         "id": "wnx_3",
-        "name": "青花烟幕护阵",
+        "name": "青花烟幕阵",
         "type": "buff",
         "fromRanks": [
           1,
@@ -2814,7 +2814,7 @@
     "skills": [
       {
         "id": "mis_1",
-        "name": "长棍突刺·恩加德",
+        "name": "恩加德突刺",
         "type": "melee",
         "fromRanks": [
           2,
@@ -2847,7 +2847,7 @@
       },
       {
         "id": "mis_2",
-        "name": "三连西洋剑华尔兹",
+        "name": "西洋剑连舞",
         "type": "melee",
         "fromRanks": [
           1,
@@ -2888,7 +2888,7 @@
       },
       {
         "id": "mis_3",
-        "name": "断头台处决斩",
+        "name": "断头台斩决",
         "type": "melee",
         "fromRanks": [
           1,
@@ -2916,7 +2916,7 @@
       },
       {
         "id": "mis_4",
-        "name": "优雅后撤格挡",
+        "name": "优雅撤步挡",
         "type": "melee",
         "fromRanks": [
           1,
@@ -2949,7 +2949,7 @@
       },
       {
         "id": "mis_5",
-        "name": "剑意凝神换步",
+        "name": "凝神剑意步",
         "type": "buff",
         "fromRanks": [
           1,
@@ -3022,7 +3022,7 @@
     "skills": [
           {
                 "id": "lla_1",
-                "name": "宿命咒缚锁链",
+                "name": "宿命咒缚链",
                 "type": "ranged",
                 "fromRanks": [
                       2,
@@ -3061,7 +3061,7 @@
           },
           {
                 "id": "lla_2",
-                "name": "抗性剥离血阵",
+                "name": "剥离血咒阵",
                 "type": "ranged",
                 "fromRanks": [
                       3,
@@ -3105,7 +3105,7 @@
           },
           {
                 "id": "lla_3",
-                "name": "蚀命转嫁疗愈",
+                "name": "蚀命转嫁愈",
                 "type": "heal",
                 "fromRanks": [
                       3,
@@ -3153,7 +3153,7 @@
           },
           {
                 "id": "lla_4",
-                "name": "血咒灌注契约",
+                "name": "血咒灌注契",
                 "type": "buff",
                 "fromRanks": [
                       3,
@@ -3190,7 +3190,7 @@
           },
           {
                 "id": "lla_5",
-                "name": "厄运反噬爆裂",
+                "name": "厄运反噬爆",
                 "type": "ranged",
                 "fromRanks": [
                       1,
@@ -3263,7 +3263,7 @@
     "skills": [
       {
         "id": "lct_1",
-        "name": "猎龙重弩贯杀",
+        "name": "猎龙重弩贯",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -3302,7 +3302,7 @@
       },
       {
         "id": "lct_2",
-        "name": "钢铁意志固守",
+        "name": "钢志固守阵",
         "type": "buff",
         "fromRanks": [
           1,
@@ -3356,7 +3356,7 @@
       },
       {
         "id": "lct_3",
-        "name": "寒铁捕兽重夹",
+        "name": "寒铁捕兽夹",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -3395,7 +3395,7 @@
       },
       {
         "id": "lct_4",
-        "name": "篝火守夜鼓舞",
+        "name": "守夜篝火谣",
         "type": "heal",
         "fromRanks": [
           1,
@@ -3439,7 +3439,7 @@
       },
       {
         "id": "lct_5",
-        "name": "近身猎刀剥皮",
+        "name": "猎刀剥皮斩",
         "type": "melee",
         "fromRanks": [
           1,
@@ -3504,7 +3504,7 @@
     "skills": [
       {
         "id": "mim_1",
-        "name": "【核心】兔耳魅惑之吻",
+        "name": "兔耳魅惑吻",
         "isFixed": true,
         "type": "ranged",
         "fromRanks": [
@@ -3540,7 +3540,7 @@
       },
       {
         "id": "mim_2",
-        "name": "小丑华尔兹安可",
+        "name": "小丑安可舞",
         "type": "buff",
         "fromRanks": [
           2,
@@ -3586,7 +3586,7 @@
       },
       {
         "id": "mim_3",
-        "name": "飞刀杂耍乱舞",
+        "name": "杂耍飞刀舞",
         "type": "melee",
         "fromRanks": [
           2,
@@ -3625,7 +3625,7 @@
       },
       {
         "id": "mim_4",
-        "name": "迷情香氛全体魅影",
+        "name": "迷情香氛影",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -3666,7 +3666,7 @@
       },
       {
         "id": "mim_5",
-        "name": "【终曲】兔女郎谢幕爆裂",
+        "name": "终曲谢幕爆",
         "type": "melee",
         "fromRanks": [
           1,

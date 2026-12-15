@@ -107,6 +107,18 @@
     };
   }
 
+  function off(eventName, fn) {
+    if (typeof eventName !== 'string' || !eventName || typeof fn !== 'function') return false;
+    var cur = listeners[eventName];
+    if (!cur) return false;
+    var idx = cur.indexOf(fn);
+    if (idx >= 0) {
+      cur.splice(idx, 1);
+      return true;
+    }
+    return false;
+  }
+
   function clear(eventName) {
     if (typeof eventName === 'string' && eventName) {
       delete listeners[eventName];
@@ -121,6 +133,7 @@
   var api = {
     __v: 2,
     on: on,
+    off: off,
     once: once,
     emit: emit,
     emitThrottled: emitThrottled,

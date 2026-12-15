@@ -605,6 +605,9 @@
         renderSettingsModal();
       };
     });
+    if (window.DDSettingsSaveSummary && typeof window.DDSettingsSaveSummary.mount === 'function') {
+      window.DDSettingsSaveSummary.mount(G, getModSettings(), isEn);
+    }
   }
   function openSettingsModal() {
     renderSettingsModal();
@@ -798,7 +801,11 @@
 
     // Glossary content
     document.getElementById('glossaryTitle').textContent = t.glossaryTitle;
-    document.getElementById('glossaryBody').innerHTML = t.terms.map(([title, desc]) => `<div class="term-item"><b>${title}</b><div>${desc}</div></div>`).join('');
+    if (window.DDCodexBrowser && typeof window.DDCodexBrowser.mountCodex === 'function') {
+      window.DDCodexBrowser.mountCodex(t.terms, isEn() ? 'en' : 'zh');
+    } else {
+      document.getElementById('glossaryBody').innerHTML = t.terms.map(([title, desc]) => `<div class="term-item"><b>${title}</b><div>${desc}</div></div>`).join('');
+    }
   }
 
   function toggleLanguage() {
@@ -1825,6 +1832,12 @@
         enterCorridorTo(Number(g.getAttribute('data-map-room')));
       };
     });
+    if (window.DDFloorIntelHud && typeof window.DDFloorIntelHud.mountFloorIntel === 'function') {
+      window.DDFloorIntelHud.mountFloorIntel(G.exp, isEn(), (rid) => {
+        document.getElementById('fullMapModal').classList.add('hidden');
+        enterCorridorTo(rid);
+      });
+    }
   }
 
 

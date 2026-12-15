@@ -33,7 +33,7 @@
           "onEnemyStrike": "push_1_and_recoil"
         }
       },
-      "desc": "【结构突变】潮幕盾在受护格位立起「潮墙格(2T)」，攻击该格的敌人必被浪涌反震击退1格。",
+      "desc": "【结构突变】沧澜潮幕盾在受护格位立起「潮墙格(2T)」，攻击该格的敌人必被浪涌反震击退1格。",
       "addEff": {
         "type": "struct_whale_s1_tidewall",
         "structKind": "tile_zone",
@@ -41,7 +41,7 @@
       },
       "passive": {
         "zh": "潮墙护阵·构型",
-        "desc": "【结构突变】潮幕盾在受护格位立起「潮墙格(2T)」，攻击该格的敌人必被浪涌反震击退1格。",
+        "desc": "【结构突变】沧澜潮幕盾在受护格位立起「潮墙格(2T)」，攻击该格的敌人必被浪涌反震击退1格。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "freeze"
@@ -71,7 +71,7 @@
           "chance": 115
         }
       },
-      "desc": "【结构突变】鲸尾击射程延展至3号位，命中后将后排目标强拖2格至前排贴脸。",
+      "desc": "【结构突变】惊涛鲸尾斩射程延展至3号位，命中后将后排目标强拖2格至前排贴脸。",
       "addEff": {
         "type": "struct_whale_s1_abyss_pull",
         "structKind": "rank_disrupt",
@@ -79,7 +79,7 @@
       },
       "passive": {
         "zh": "漩涡拖阵·构型",
-        "desc": "【结构突变】鲸尾击射程延展至3号位，命中后将后排目标强拖2格至前排贴脸。",
+        "desc": "【结构突变】惊涛鲸尾斩射程延展至3号位，命中后将后排目标强拖2格至前排贴脸。",
         "mods": {
           "structKind": "rank_disrupt",
           "onHitElem": "freeze"
@@ -105,7 +105,7 @@
           "splashAdj": true
         }
       },
-      "desc": "【结构突变】寒流扫在目标脚下埋设「潜冰引信(2T)」，倒计时归零冻结目标并波及相邻格位。",
+      "desc": "【结构突变】极渊寒流扫在目标脚下埋设「潜冰引信(2T)」，倒计时归零冻结目标并波及相邻格位。",
       "addEff": {
         "type": "struct_whale_s1_frost_mine",
         "structKind": "delayed_bomb",
@@ -113,7 +113,7 @@
       },
       "passive": {
         "zh": "潜冰延迟雷·构型",
-        "desc": "【结构突变】寒流扫在目标脚下埋设「潜冰引信(2T)」，倒计时归零冻结目标并波及相邻格位。",
+        "desc": "【结构突变】极渊寒流扫在目标脚下埋设「潜冰引信(2T)」，倒计时归零冻结目标并波及相邻格位。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "freeze"
@@ -139,7 +139,7 @@
           "cleanseOnTrigger": true
         }
       },
-      "desc": "【结构突变】代承苦与队友建立「同潮链(2T)」，分摊50%直伤并将队友1层异常转为自身护盾。",
+      "desc": "【结构突变】苦修代承契与队友建立「同潮链(2T)」，分摊50%直伤并将队友1层异常转为自身护盾。",
       "addEff": {
         "type": "struct_whale_s1_martyr_link",
         "structKind": "unit_link",
@@ -147,7 +147,7 @@
       },
       "passive": {
         "zh": "同潮承伤链·构型",
-        "desc": "【结构突变】代承苦与队友建立「同潮链(2T)」，分摊50%直伤并将队友1层异常转为自身护盾。",
+        "desc": "【结构突变】苦修代承契与队友建立「同潮链(2T)」，分摊50%直伤并将队友1层异常转为自身护盾。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "freeze"
@@ -175,7 +175,7 @@
         "targetScopeOverride": "all_allies",
         "swapSelfRank": 1
       },
-      "desc": "【结构突变】净潮茶改写为任意站位可施放的全队净化茶雾，施放后自身自动突进至1号位顶阵。",
+      "desc": "【结构突变】净潮安神茶改写为任意站位可施放的全队净化茶雾，施放后自身自动突进至1号位顶阵。",
       "addEff": {
         "type": "struct_whale_s1_backline_tea",
         "structKind": "range_rewrite",
@@ -183,7 +183,7 @@
       },
       "passive": {
         "zh": "全阵净潮域·构型",
-        "desc": "【结构突变】净潮茶改写为任意站位可施放的全队净化茶雾，施放后自身自动突进至1号位顶阵。",
+        "desc": "【结构突变】净潮安神茶改写为任意站位可施放的全队净化茶雾，施放后自身自动突进至1号位顶阵。",
         "mods": {
           "structKind": "range_rewrite",
           "onHitElem": "freeze"
@@ -212,7 +212,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】龙息升空切换「滞空形态」，免疫近战攻击并在目标脚下铺设2回合熔岩格。",
+      "desc": "【结构突变】炽翼龙息焰升空切换「滞空形态」，免疫近战攻击并在目标脚下铺设2回合熔岩格。",
       "addEff": {
         "type": "struct_dragon_s1_sky_stance",
         "structKind": "stance_shift",
@@ -220,7 +220,7 @@
       },
       "passive": {
         "zh": "滞空吐息态·构型",
-        "desc": "【结构突变】龙息升空切换「滞空形态」，免疫近战攻击并在目标脚下铺设2回合熔岩格。",
+        "desc": "【结构突变】炽翼龙息焰升空切换「滞空形态」，免疫近战攻击并在目标脚下铺设2回合熔岩格。",
         "mods": {
           "structKind": "stance_shift",
           "onHitElem": "burn"
@@ -247,7 +247,7 @@
           "chance": 110
         }
       },
-      "desc": "【结构突变】逆鳞冲从空中俯冲砸地切换「接地形态」，改写为前排双格重砸眩晕但自身解除近战免疫。",
+      "desc": "【结构突变】裂地逆鳞冲从空中俯冲砸地切换「接地形态」，改写为前排双格重砸眩晕但自身解除近战免疫。",
       "addEff": {
         "type": "struct_dragon_s1_meteor_dive",
         "structKind": "stance_shift",
@@ -255,7 +255,7 @@
       },
       "passive": {
         "zh": "俯冲砸地态·构型",
-        "desc": "【结构突变】逆鳞冲从空中俯冲砸地切换「接地形态」，改写为前排双格重砸眩晕但自身解除近战免疫。",
+        "desc": "【结构突变】裂地逆鳞冲从空中俯冲砸地切换「接地形态」，改写为前排双格重砸眩晕但自身解除近战免疫。",
         "mods": {
           "structKind": "stance_shift",
           "onHitElem": "burn"
@@ -281,7 +281,7 @@
           "detonateOnPush": true
         }
       },
-      "desc": "【结构突变】逆鳞爆改写为埋设「余烬核(1T)」，若目标在倒计时内被推拉移位则立刻提前引爆。",
+      "desc": "【结构突变】逆鳞坠天爆改写为埋设「余烬核(1T)」，若目标在倒计时内被推拉移位则立刻提前引爆。",
       "addEff": {
         "type": "struct_dragon_s1_cinder_bomb",
         "structKind": "delayed_bomb",
@@ -289,7 +289,7 @@
       },
       "passive": {
         "zh": "余烬延时核·构型",
-        "desc": "【结构突变】逆鳞爆改写为埋设「余烬核(1T)」，若目标在倒计时内被推拉移位则立刻提前引爆。",
+        "desc": "【结构突变】逆鳞坠天爆改写为埋设「余烬核(1T)」，若目标在倒计时内被推拉移位则立刻提前引爆。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "burn"
@@ -314,7 +314,7 @@
           "chance": 115
         }
       },
-      "desc": "【结构突变】龙威吼强制打乱敌方全体1–4号站位顺序，并打断所有后排蓄力预警。",
+      "desc": "【结构突变】苍穹龙威吼强制打乱敌方全体1–4号站位顺序，并打断所有后排蓄力预警。",
       "addEff": {
         "type": "struct_dragon_s1_roar_scatter",
         "structKind": "rank_disrupt",
@@ -322,7 +322,7 @@
       },
       "passive": {
         "zh": "龙威碎阵吼·构型",
-        "desc": "【结构突变】龙威吼强制打乱敌方全体1–4号站位顺序，并打断所有后排蓄力预警。",
+        "desc": "【结构突变】苍穹龙威吼强制打乱敌方全体1–4号站位顺序，并打断所有后排蓄力预警。",
         "mods": {
           "structKind": "rank_disrupt",
           "onHitElem": "burn"
@@ -348,7 +348,7 @@
           "onEnemyStrike": "inflict_burn"
         }
       },
-      "desc": "【结构突变】泄压甲不再单纯叠甲，而在自身格位铺设「熔壳格(2T)」，近战触碰者必吃灼烧。",
+      "desc": "【结构突变】腾空龙鳞甲不再单纯叠甲，而在自身格位铺设「熔壳格(2T)」，近战触碰者必吃灼烧。",
       "addEff": {
         "type": "struct_dragon_s1_molten_tile",
         "structKind": "tile_zone",
@@ -356,7 +356,7 @@
       },
       "passive": {
         "zh": "泄压熔壳格·构型",
-        "desc": "【结构突变】泄压甲不再单纯叠甲，而在自身格位铺设「熔壳格(2T)」，近战触碰者必吃灼烧。",
+        "desc": "【结构突变】腾空龙鳞甲不再单纯叠甲，而在自身格位铺设「熔壳格(2T)」，近战触碰者必吃灼烧。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "burn"
@@ -386,7 +386,7 @@
           4
         ]
       },
-      "desc": "【结构突变】焚书直接消耗25点全局火把，改写为无视护甲与站位的全排神罚射线。",
+      "desc": "【结构突变】焚典日冕罚直接消耗25点全局火把，改写为无视护甲与站位的全排神罚射线。",
       "addEff": {
         "type": "struct_flame_s1_torch_smite",
         "structKind": "torch_trade",
@@ -394,7 +394,7 @@
       },
       "passive": {
         "zh": "燃炬破甲罚·构型",
-        "desc": "【结构突变】焚书直接消耗25点全局火把，改写为无视护甲与站位的全排神罚射线。",
+        "desc": "【结构突变】焚典日冕罚直接消耗25点全局火把，改写为无视护甲与站位的全排神罚射线。",
         "mods": {
           "structKind": "torch_trade",
           "onHitElem": "burn"
@@ -417,7 +417,7 @@
         "torchDelta": 35,
         "revealStealth": true
       },
-      "desc": "【结构突变】燃血照牺牲10%当前生命瞬间拉升35点全局火把，并剥除敌方全体潜行。",
+      "desc": "【结构突变】燃血明炬照牺牲10%当前生命瞬间拉升35点全局火把，并剥除敌方全体潜行。",
       "addEff": {
         "type": "struct_flame_s1_blood_beacon",
         "structKind": "torch_trade",
@@ -425,7 +425,7 @@
       },
       "passive": {
         "zh": "血燃照耀域·构型",
-        "desc": "【结构突变】燃血照牺牲10%当前生命瞬间拉升35点全局火把，并剥除敌方全体潜行。",
+        "desc": "【结构突变】燃血明炬照牺牲10%当前生命瞬间拉升35点全局火把，并剥除敌方全体潜行。",
         "mods": {
           "structKind": "torch_trade",
           "onHitElem": "burn"
@@ -451,7 +451,7 @@
           "onEnter": "burn_and_mark"
         }
       },
-      "desc": "【结构突变】齐燃在敌方前两格种下「日冕格(2T)」，敌方踏入或被推入时附加灼烧与标记。",
+      "desc": "【结构突变】向阳齐燃火在敌方前两格种下「日冕格(2T)」，敌方踏入或被推入时附加灼烧与标记。",
       "addEff": {
         "type": "struct_flame_s1_sun_tile",
         "structKind": "tile_zone",
@@ -459,7 +459,7 @@
       },
       "passive": {
         "zh": "日冕灼烧格·构型",
-        "desc": "【结构突变】齐燃在敌方前两格种下「日冕格(2T)」，敌方踏入或被推入时附加灼烧与标记。",
+        "desc": "【结构突变】向阳齐燃火在敌方前两格种下「日冕格(2T)」，敌方踏入或被推入时附加灼烧与标记。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "burn"
@@ -485,7 +485,7 @@
           "scalesWithTorch": true
         }
       },
-      "desc": "【结构突变】圣焰爆改写为「圣火引信(2T)」，引爆时若火把≥75则额外扩散至敌方全体。",
+      "desc": "【结构突变】圣焰耀斑爆改写为「圣火引信(2T)」，引爆时若火把≥75则额外扩散至敌方全体。",
       "addEff": {
         "type": "struct_flame_s1_delayed_pyre",
         "structKind": "delayed_bomb",
@@ -493,7 +493,7 @@
       },
       "passive": {
         "zh": "延时圣火葬·构型",
-        "desc": "【结构突变】圣焰爆改写为「圣火引信(2T)」，引爆时若火把≥75则额外扩散至敌方全体。",
+        "desc": "【结构突变】圣焰耀斑爆改写为「圣火引信(2T)」，引爆时若火把≥75则额外扩散至敌方全体。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "burn"
@@ -517,7 +517,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】暖炉盾与队友结成「共明链(2T)」，队友每受10点压力即转化为+5全局火把。",
+      "desc": "【结构突变】暖阳心火盾与队友结成「共明链(2T)」，队友每受10点压力即转化为+5全局火把。",
       "addEff": {
         "type": "struct_flame_s1_hearth_link",
         "structKind": "unit_link",
@@ -525,7 +525,7 @@
       },
       "passive": {
         "zh": "暖炉共明链·构型",
-        "desc": "【结构突变】暖炉盾与队友结成「共明链(2T)」，队友每受10点压力即转化为+5全局火把。",
+        "desc": "【结构突变】暖阳心火盾与队友结成「共明链(2T)」，队友每受10点压力即转化为+5全局火把。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "burn"
@@ -549,7 +549,7 @@
         "setStance": "day_solar",
         "targetScopeOverride": "pierce_1_3"
       },
-      "desc": "【结构突变】昼阳刺切换「昼阳形态」，技能改写为穿透1+3号位的直线星光贯刺。",
+      "desc": "【结构突变】昼阳破晓刺切换「昼阳形态」，技能改写为穿透1+3号位的直线星光贯刺。",
       "addEff": {
         "type": "struct_cat_s1_solar_form",
         "structKind": "stance_shift",
@@ -557,7 +557,7 @@
       },
       "passive": {
         "zh": "昼阳穿刺态·构型",
-        "desc": "【结构突变】昼阳刺切换「昼阳形态」，技能改写为穿透1+3号位的直线星光贯刺。",
+        "desc": "【结构突变】昼阳破晓刺切换「昼阳形态」，技能改写为穿透1+3号位的直线星光贯刺。",
         "mods": {
           "structKind": "stance_shift",
           "onHitElem": "void"
@@ -583,7 +583,7 @@
           4
         ]
       },
-      "desc": "【结构突变】夜幕星切换「夜幕形态」，自身进入1回合潜行并将星矢锁定敌方3–4号位。",
+      "desc": "【结构突变】夜幕折星雷切换「夜幕形态」，自身进入1回合潜行并将星矢锁定敌方3–4号位。",
       "addEff": {
         "type": "struct_cat_s1_lunar_form",
         "structKind": "stance_shift",
@@ -591,7 +591,7 @@
       },
       "passive": {
         "zh": "夜幕隐匿态·构型",
-        "desc": "【结构突变】夜幕星切换「夜幕形态」，自身进入1回合潜行并将星矢锁定敌方3–4号位。",
+        "desc": "【结构突变】夜幕折星雷切换「夜幕形态」，自身进入1回合潜行并将星矢锁定敌方3–4号位。",
         "mods": {
           "structKind": "stance_shift",
           "onHitElem": "void"
@@ -613,7 +613,7 @@
         "swapWithAlly": true,
         "leaveDecoyTile": true
       },
-      "desc": "【结构突变】双相步与任意队友互换站位，并在原格留下1回合「星影替身格」吸收下次单体攻击。",
+      "desc": "【结构突变】双相星轨步与任意队友互换站位，并在原格留下1回合「星影替身格」吸收下次单体攻击。",
       "addEff": {
         "type": "struct_cat_s1_phase_swap",
         "structKind": "rank_disrupt",
@@ -621,7 +621,7 @@
       },
       "passive": {
         "zh": "双相换位影·构型",
-        "desc": "【结构突变】双相步与任意队友互换站位，并在原格留下1回合「星影替身格」吸收下次单体攻击。",
+        "desc": "【结构突变】双相星轨步与任意队友互换站位，并在原格留下1回合「星影替身格」吸收下次单体攻击。",
         "mods": {
           "structKind": "rank_disrupt",
           "onHitElem": "void"
@@ -646,7 +646,7 @@
           "swapOnDetonate": true
         }
       },
-      "desc": "【结构突变】星界影埋下「维度折叠引信(1T)」，引爆时强制将目标与队尾敌人对调站位。",
+      "desc": "【结构突变】星界幻影袭埋下「维度折叠引信(1T)」，引爆时强制将目标与队尾敌人对调站位。",
       "addEff": {
         "type": "struct_cat_s1_rift_bomb",
         "structKind": "delayed_bomb",
@@ -654,7 +654,7 @@
       },
       "passive": {
         "zh": "维度折叠雷·构型",
-        "desc": "【结构突变】星界影埋下「维度折叠引信(1T)」，引爆时强制将目标与队尾敌人对调站位。",
+        "desc": "【结构突变】星界幻影袭埋下「维度折叠引信(1T)」，引爆时强制将目标与队尾敌人对调站位。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "void"
@@ -679,7 +679,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】维度索将两名敌人绑成「星索链(2T)」，任一目标受元素反应时另一目标同步承受40%溅射。",
+      "desc": "【结构突变】双子维度索将两名敌人绑成「星索链(2T)」，任一目标受元素反应时另一目标同步承受40%溅射。",
       "addEff": {
         "type": "struct_cat_s1_twin_tether",
         "structKind": "unit_link",
@@ -687,7 +687,7 @@
       },
       "passive": {
         "zh": "双子星索链·构型",
-        "desc": "【结构突变】维度索将两名敌人绑成「星索链(2T)」，任一目标受元素反应时另一目标同步承受40%溅射。",
+        "desc": "【结构突变】双子维度索将两名敌人绑成「星索链(2T)」，任一目标受元素反应时另一目标同步承受40%溅射。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "void"
@@ -714,7 +714,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】血幕宴将自身与目标绑为「鲜血链接(2T)」：目标掉血自身回血，自身受击45%转嫁目标。",
+      "desc": "【结构突变】猩红血幕宴将自身与目标绑为「鲜血链接(2T)」：目标掉血自身回血，自身受击45%转嫁目标。",
       "addEff": {
         "type": "struct_vamp_s1_blood_tether",
         "structKind": "unit_link",
@@ -722,7 +722,7 @@
       },
       "passive": {
         "zh": "鲜血透支链·构型",
-        "desc": "【结构突变】血幕宴将自身与目标绑为「鲜血链接(2T)」：目标掉血自身回血，自身受击45%转嫁目标。",
+        "desc": "【结构突变】猩红血幕宴将自身与目标绑为「鲜血链接(2T)」：目标掉血自身回血，自身受击45%转嫁目标。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "bleed"
@@ -748,7 +748,7 @@
           "onTurnEnd": "bleed_and_heal_caster"
         }
       },
-      "desc": "【结构突变】恶语在目标脚下化出「血池格(2T)」，停留其中的敌人回合末流血并反哺吸血鬼生命。",
+      "desc": "【结构突变】绯红恶语咒在目标脚下化出「血池格(2T)」，停留其中的敌人回合末流血并反哺吸血鬼生命。",
       "addEff": {
         "type": "struct_vamp_s1_crimson_trap",
         "structKind": "tile_zone",
@@ -756,7 +756,7 @@
       },
       "passive": {
         "zh": "血池陷落格·构型",
-        "desc": "【结构突变】恶语在目标脚下化出「血池格(2T)」，停留其中的敌人回合末流血并反哺吸血鬼生命。",
+        "desc": "【结构突变】绯红恶语咒在目标脚下化出「血池格(2T)」，停留其中的敌人回合末流血并反哺吸血鬼生命。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "bleed"
@@ -781,7 +781,7 @@
           "detonateAllBleed": true
         }
       },
-      "desc": "【结构突变】血杯爆改为埋设「凝血定时咒(2T)」，引爆时立刻结算目标身上全部剩余流血层数。",
+      "desc": "【结构突变】圣杯凝血爆改为埋设「凝血定时咒(2T)」，引爆时立刻结算目标身上全部剩余流血层数。",
       "addEff": {
         "type": "struct_vamp_s1_clot_bomb",
         "structKind": "delayed_bomb",
@@ -789,7 +789,7 @@
       },
       "passive": {
         "zh": "凝血延时爆·构型",
-        "desc": "【结构突变】血杯爆改为埋设「凝血定时咒(2T)」，引爆时立刻结算目标身上全部剩余流血层数。",
+        "desc": "【结构突变】圣杯凝血爆改为埋设「凝血定时咒(2T)」，引爆时立刻结算目标身上全部剩余流血层数。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "bleed"
@@ -817,7 +817,7 @@
         ],
         "pushSelfBack": 2
       },
-      "desc": "【结构突变】沸血狂切换「蝠群形态」并后撤2格，期间所有咬击改写为全排远程血蝠穿透。",
+      "desc": "【结构突变】沸血狂澜斩切换「蝠群形态」并后撤2格，期间所有咬击改写为全排远程血蝠穿透。",
       "addEff": {
         "type": "struct_vamp_s1_bat_stance",
         "structKind": "stance_shift",
@@ -825,7 +825,7 @@
       },
       "passive": {
         "zh": "蝠群虚化态·构型",
-        "desc": "【结构突变】沸血狂切换「蝠群形态」并后撤2格，期间所有咬击改写为全排远程血蝠穿透。",
+        "desc": "【结构突变】沸血狂澜斩切换「蝠群形态」并后撤2格，期间所有咬击改写为全排远程血蝠穿透。",
         "mods": {
           "structKind": "stance_shift",
           "onHitElem": "bleed"
@@ -855,7 +855,7 @@
           "chance": 115
         }
       },
-      "desc": "【结构突变】燃血牙改写为可咬击3号位并将猎物拖前1格，若目标处于流血则额外触发鲜血链接续杯。",
+      "desc": "【结构突变】猩红燃血牙改写为可咬击3号位并将猎物拖前1格，若目标处于流血则额外触发鲜血链接续杯。",
       "addEff": {
         "type": "struct_vamp_s1_fang_pull",
         "structKind": "rank_disrupt",
@@ -863,7 +863,7 @@
       },
       "passive": {
         "zh": "噬喉拽杀牙·构型",
-        "desc": "【结构突变】燃血牙改写为可咬击3号位并将猎物拖前1格，若目标处于流血则额外触发鲜血链接续杯。",
+        "desc": "【结构突变】猩红燃血牙改写为可咬击3号位并将猎物拖前1格，若目标处于流血则额外触发鲜血链接续杯。",
         "mods": {
           "structKind": "rank_disrupt",
           "onHitElem": "bleed"
@@ -891,7 +891,7 @@
           "elem": "shock"
         }
       },
-      "desc": "【结构突变】霜雷超导爆弹在目标格位铺设「超导地表(2T)」，任意敌方踏入即自动触发霜雷反应。",
+      "desc": "【结构突变】霜雷超导弹在目标格位铺设「超导地表(2T)」，任意敌方踏入即自动触发霜雷反应。",
       "addEff": {
         "type": "struct_sd_s1_frost_shock_tile",
         "structKind": "tile_zone",
@@ -899,7 +899,7 @@
       },
       "passive": {
         "zh": "超导元素格·构型",
-        "desc": "【结构突变】霜雷超导爆弹在目标格位铺设「超导地表(2T)」，任意敌方踏入即自动触发霜雷反应。",
+        "desc": "【结构突变】霜雷超导弹在目标格位铺设「超导地表(2T)」，任意敌方踏入即自动触发霜雷反应。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "shock"
@@ -925,7 +925,7 @@
           "preventMove": true
         }
       },
-      "desc": "【结构突变】神经毒素瘫痪网在敌方2–3号位织出「封锁毒网(2T)」，禁止站位移动并施加剧毒。",
+      "desc": "【结构突变】神经毒瘫网在敌方2–3号位织出「封锁毒网(2T)」，禁止站位移动并施加剧毒。",
       "addEff": {
         "type": "struct_sd_s1_toxin_web_tile",
         "structKind": "tile_zone",
@@ -933,7 +933,7 @@
       },
       "passive": {
         "zh": "毒网封锁格·构型",
-        "desc": "【结构突变】神经毒素瘫痪网在敌方2–3号位织出「封锁毒网(2T)」，禁止站位移动并施加剧毒。",
+        "desc": "【结构突变】神经毒瘫网在敌方2–3号位织出「封锁毒网(2T)」，禁止站位移动并施加剧毒。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "shock"
@@ -958,7 +958,7 @@
           "spreadDotsToAdj": true
         }
       },
-      "desc": "【结构突变】异常瘟疫扩散改写为埋设「瘟疫罐(2T)」，引爆时将目标所有持续异常完整复制给左右相邻格。",
+      "desc": "【结构突变】异变瘟疫罐改写为埋设「瘟疫罐(2T)」，引爆时将目标所有持续异常完整复制给左右相邻格。",
       "addEff": {
         "type": "struct_sd_s1_plague_bomb",
         "structKind": "delayed_bomb",
@@ -966,7 +966,7 @@
       },
       "passive": {
         "zh": "瘟疫延时罐·构型",
-        "desc": "【结构突变】异常瘟疫扩散改写为埋设「瘟疫罐(2T)」，引爆时将目标所有持续异常完整复制给左右相邻格。",
+        "desc": "【结构突变】异变瘟疫罐改写为埋设「瘟疫罐(2T)」，引爆时将目标所有持续异常完整复制给左右相邻格。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "shock"
@@ -988,7 +988,7 @@
         "targetScopeOverride": "front_and_back",
         "swapTargetRanks": true
       },
-      "desc": "【结构突变】相位极性反转弹强制将敌方1号位与4号位互换，并把两格元素地表一并触发。",
+      "desc": "【结构突变】极性反转弹强制将敌方1号位与4号位互换，并把两格元素地表一并触发。",
       "addEff": {
         "type": "struct_sd_s1_polarity_swap",
         "structKind": "rank_disrupt",
@@ -996,7 +996,7 @@
       },
       "passive": {
         "zh": "极性换位弹·构型",
-        "desc": "【结构突变】相位极性反转弹强制将敌方1号位与4号位互换，并把两格元素地表一并触发。",
+        "desc": "【结构突变】极性反转弹强制将敌方1号位与4号位互换，并把两格元素地表一并触发。",
         "mods": {
           "structKind": "rank_disrupt",
           "onHitElem": "shock"
@@ -1020,7 +1020,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】过载反应终爆将相邻两名敌人连成「导电链(2T)」，任一触发元素反应时自动二次传导。",
+      "desc": "【结构突变】过载电链爆将相邻两名敌人连成「导电链(2T)」，任一触发元素反应时自动二次传导。",
       "addEff": {
         "type": "struct_sd_s1_overload_link",
         "structKind": "unit_link",
@@ -1028,7 +1028,7 @@
       },
       "passive": {
         "zh": "过载导电链·构型",
-        "desc": "【结构突变】过载反应终爆将相邻两名敌人连成「导电链(2T)」，任一触发元素反应时自动二次传导。",
+        "desc": "【结构突变】过载电链爆将相邻两名敌人连成「导电链(2T)」，任一触发元素反应时自动二次传导。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "shock"
@@ -1056,7 +1056,7 @@
           "onAllyAct": "heal_stress_and_echo"
         }
       },
-      "desc": "【结构突变】潮汐回响咏叹在我方格位展开「共鸣音域(2T)」，站在此格出手的队友减压并触发音波回响。",
+      "desc": "【结构突变】潮汐咏叹调在我方格位展开「共鸣音域(2T)」，站在此格出手的队友减压并触发音波回响。",
       "addEff": {
         "type": "struct_mmx_s1_sonic_zone",
         "structKind": "tile_zone",
@@ -1064,7 +1064,7 @@
       },
       "passive": {
         "zh": "共鸣音域格·构型",
-        "desc": "【结构突变】潮汐回响咏叹在我方格位展开「共鸣音域(2T)」，站在此格出手的队友减压并触发音波回响。",
+        "desc": "【结构突变】潮汐咏叹调在我方格位展开「共鸣音域(2T)」，站在此格出手的队友减压并触发音波回响。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "freeze"
@@ -1086,7 +1086,7 @@
         "setStance": "forte_allegro",
         "toggleOnCast": true
       },
-      "desc": "【结构突变】珊瑚双拍齐奏切换「强拍/弱拍双形态」：强拍群体破防、弱拍全队护盾净压。",
+      "desc": "【结构突变】珊瑚双拍奏切换「强拍/弱拍双形态」：强拍群体破防、弱拍全队护盾净压。",
       "addEff": {
         "type": "struct_mmx_s1_duo_stance",
         "structKind": "stance_shift",
@@ -1094,7 +1094,7 @@
       },
       "passive": {
         "zh": "强弱拍双态·构型",
-        "desc": "【结构突变】珊瑚双拍齐奏切换「强拍/弱拍双形态」：强拍群体破防、弱拍全队护盾净压。",
+        "desc": "【结构突变】珊瑚双拍奏切换「强拍/弱拍双形态」：强拍群体破防、弱拍全队护盾净压。",
         "mods": {
           "structKind": "stance_shift",
           "onHitElem": "freeze"
@@ -1120,7 +1120,7 @@
           "chance": 115
         }
       },
-      "desc": "【结构突变】海妖寒潮回响改写为锁定后排双格并同时前拉1格，强制打散远程阵容。",
+      "desc": "【结构突变】海妖寒潮音改写为锁定后排双格并同时前拉1格，强制打散远程阵容。",
       "addEff": {
         "type": "struct_mmx_s1_siren_pull",
         "structKind": "rank_disrupt",
@@ -1128,7 +1128,7 @@
       },
       "passive": {
         "zh": "海妖诱潮拉·构型",
-        "desc": "【结构突变】海妖寒潮回响改写为锁定后排双格并同时前拉1格，强制打散远程阵容。",
+        "desc": "【结构突变】海妖寒潮音改写为锁定后排双格并同时前拉1格，强制打散远程阵容。",
         "mods": {
           "structKind": "rank_disrupt",
           "onHitElem": "freeze"
@@ -1153,7 +1153,7 @@
           "repeatLastSkillAtHalf": true
         }
       },
-      "desc": "【结构突变】贝壳共鸣终章埋下「延迟和弦(1T)」，下回合末自动再回放一次本回合最高元素技。",
+      "desc": "【结构突变】螺壳共鸣章埋下「延迟和弦(1T)」，下回合末自动再回放一次本回合最高元素技。",
       "addEff": {
         "type": "struct_mmx_s1_echo_bomb",
         "structKind": "delayed_bomb",
@@ -1161,7 +1161,7 @@
       },
       "passive": {
         "zh": "延迟和弦爆·构型",
-        "desc": "【结构突变】贝壳共鸣终章埋下「延迟和弦(1T)」，下回合末自动再回放一次本回合最高元素技。",
+        "desc": "【结构突变】螺壳共鸣章埋下「延迟和弦(1T)」，下回合末自动再回放一次本回合最高元素技。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "freeze"
@@ -1228,7 +1228,7 @@
         ],
         "ignoreGuard": true
       },
-      "desc": "【结构突变】赏金月轮狙杀改写为无视护卫与站位限制的1–4号位全图点杀。",
+      "desc": "【结构突变】月轮赏金狙改写为无视护卫与站位限制的1–4号位全图点杀。",
       "addEff": {
         "type": "struct_kimi_s1_snipe_rewrite",
         "structKind": "range_rewrite",
@@ -1236,7 +1236,7 @@
       },
       "passive": {
         "zh": "全排月轮狙·构型",
-        "desc": "【结构突变】赏金月轮狙杀改写为无视护卫与站位限制的1–4号位全图点杀。",
+        "desc": "【结构突变】月轮赏金狙改写为无视护卫与站位限制的1–4号位全图点杀。",
         "mods": {
           "structKind": "range_rewrite",
           "onHitElem": "sunder"
@@ -1261,7 +1261,7 @@
           "executeBelowPct": 25
         }
       },
-      "desc": "【结构突变】银月悬赏印记附加「定时处决印(2T)」，倒计时结束时若目标血量低于25%直接斩杀。",
+      "desc": "【结构突变】银月悬赏印附加「定时处决印(2T)」，倒计时结束时若目标血量低于25%直接斩杀。",
       "addEff": {
         "type": "struct_kimi_s1_bounty_bomb",
         "structKind": "delayed_bomb",
@@ -1269,7 +1269,7 @@
       },
       "passive": {
         "zh": "悬赏定时印·构型",
-        "desc": "【结构突变】银月悬赏印记附加「定时处决印(2T)」，倒计时结束时若目标血量低于25%直接斩杀。",
+        "desc": "【结构突变】银月悬赏印附加「定时处决印(2T)」，倒计时结束时若目标血量低于25%直接斩杀。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "sunder"
@@ -1295,7 +1295,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】月光信号照明弹拉升25点全局火把并在敌方后排立起「月光聚光格(2T)」，破除潜行与闪避。",
+      "desc": "【结构突变】月辉照明弹拉升25点全局火把并在敌方后排立起「月光聚光格(2T)」，破除潜行与闪避。",
       "addEff": {
         "type": "struct_kimi_s1_flare_torch",
         "structKind": "torch_trade",
@@ -1303,7 +1303,7 @@
       },
       "passive": {
         "zh": "信号照明域·构型",
-        "desc": "【结构突变】月光信号照明弹拉升25点全局火把并在敌方后排立起「月光聚光格(2T)」，破除潜行与闪避。",
+        "desc": "【结构突变】月辉照明弹拉升25点全局火把并在敌方后排立起「月光聚光格(2T)」，破除潜行与闪避。",
         "mods": {
           "structKind": "torch_trade",
           "onHitElem": "sunder"
@@ -1325,7 +1325,7 @@
         "pushSelfBack": 2,
         "pullTargetForward": 2
       },
-      "desc": "【结构突变】女仆撤步钩锁同时将自己撤至4号位并将目标强拉2格至前排暴露给近战队友。",
+      "desc": "【结构突变】撤步银钩锁同时将自己撤至4号位并将目标强拉2格至前排暴露给近战队友。",
       "addEff": {
         "type": "struct_kimi_s1_hook_swap",
         "structKind": "rank_disrupt",
@@ -1333,7 +1333,7 @@
       },
       "passive": {
         "zh": "钩锁逆向换·构型",
-        "desc": "【结构突变】女仆撤步钩锁同时将自己撤至4号位并将目标强拉2格至前排暴露给近战队友。",
+        "desc": "【结构突变】撤步银钩锁同时将自己撤至4号位并将目标强拉2格至前排暴露给近战队友。",
         "mods": {
           "structKind": "rank_disrupt",
           "onHitElem": "sunder"
@@ -1359,7 +1359,7 @@
           "onMove": "trigger_snipe"
         }
       },
-      "desc": "【结构突变】新月弹幕齐射在敌方2–3号位布设「月轮封锁区(2T)」，敌人移出或移入时自动补射一箭。",
+      "desc": "【结构突变】新月弹幕射在敌方2–3号位布设「月轮封锁区(2T)」，敌人移出或移入时自动补射一箭。",
       "addEff": {
         "type": "struct_kimi_s1_barrage_zone",
         "structKind": "tile_zone",
@@ -1367,7 +1367,7 @@
       },
       "passive": {
         "zh": "新月弹幕区·构型",
-        "desc": "【结构突变】新月弹幕齐射在敌方2–3号位布设「月轮封锁区(2T)」，敌人移出或移入时自动补射一箭。",
+        "desc": "【结构突变】新月弹幕射在敌方2–3号位布设「月轮封锁区(2T)」，敌人移出或移入时自动补射一箭。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "sunder"
@@ -1395,7 +1395,7 @@
           "onEnter": "burn_and_blind"
         }
       },
-      "desc": "【结构突变】暗夜狐火论文在目标格位铺设「狐火墨阵(2T)」，敌方踏入或换位入格即吃灼烧与致盲。",
+      "desc": "【结构突变】狐火秘录篇在目标格位铺设「狐火墨阵(2T)」，敌方踏入或换位入格即吃灼烧与致盲。",
       "addEff": {
         "type": "struct_fox_s1_ink_trap",
         "structKind": "tile_zone",
@@ -1403,7 +1403,7 @@
       },
       "passive": {
         "zh": "狐火墨阵格·构型",
-        "desc": "【结构突变】暗夜狐火论文在目标格位铺设「狐火墨阵(2T)」，敌方踏入或换位入格即吃灼烧与致盲。",
+        "desc": "【结构突变】狐火秘录篇在目标格位铺设「狐火墨阵(2T)」，敌方踏入或换位入格即吃灼烧与致盲。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "burn"
@@ -1426,7 +1426,7 @@
         "grantStealth": 1,
         "targetScopeOverride": "all"
       },
-      "desc": "【结构突变】熄灯学术讲座主动压暗20点全局火把，自身进入潜行并改写为敌方全体催眠减命中。",
+      "desc": "【结构突变】熄灯讲经阵主动压暗20点全局火把，自身进入潜行并改写为敌方全体催眠减命中。",
       "addEff": {
         "type": "struct_fox_s1_blackout_torch",
         "structKind": "torch_trade",
@@ -1434,7 +1434,7 @@
       },
       "passive": {
         "zh": "熄灯暗幕潮·构型",
-        "desc": "【结构突变】熄灯学术讲座主动压暗20点全局火把，自身进入潜行并改写为敌方全体催眠减命中。",
+        "desc": "【结构突变】熄灯讲经阵主动压暗20点全局火把，自身进入潜行并改写为敌方全体催眠减命中。",
         "mods": {
           "structKind": "torch_trade",
           "onHitElem": "curse"
@@ -1458,7 +1458,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】九尾秘典窃魂将目标与自身结成「窃魂链(2T)」，目标获得任何增益时自动转移给狐娘。",
+      "desc": "【结构突变】九尾窃魂典将目标与自身结成「窃魂链(2T)」，目标获得任何增益时自动转移给狐娘。",
       "addEff": {
         "type": "struct_fox_s1_soul_tether",
         "structKind": "unit_link",
@@ -1466,7 +1466,7 @@
       },
       "passive": {
         "zh": "九尾窃魂链·构型",
-        "desc": "【结构突变】九尾秘典窃魂将目标与自身结成「窃魂链(2T)」，目标获得任何增益时自动转移给狐娘。",
+        "desc": "【结构突变】九尾窃魂典将目标与自身结成「窃魂链(2T)」，目标获得任何增益时自动转移给狐娘。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "void"
@@ -1489,7 +1489,7 @@
         "swapSelfRank": 4,
         "leaveDecoyTile": true
       },
-      "desc": "【结构突变】幽影狐雾幻境切换「幻狐形态」并闪退至4号位，在原格留下替身吸收下次攻击。",
+      "desc": "【结构突变】幽影狐雾阵切换「幻狐形态」并闪退至4号位，在原格留下替身吸收下次攻击。",
       "addEff": {
         "type": "struct_fox_s1_mist_stance",
         "structKind": "stance_shift",
@@ -1497,7 +1497,7 @@
       },
       "passive": {
         "zh": "幻狐虚实态·构型",
-        "desc": "【结构突变】幽影狐雾幻境切换「幻狐形态」并闪退至4号位，在原格留下替身吸收下次攻击。",
+        "desc": "【结构突变】幽影狐雾阵切换「幻狐形态」并闪退至4号位，在原格留下替身吸收下次攻击。",
         "mods": {
           "structKind": "stance_shift",
           "onHitElem": "void"
@@ -1523,7 +1523,7 @@
           "stunOnDetonate": true
         }
       },
-      "desc": "【结构突变】寒霜狐尾点穴在目标体内封入「霜穴引信(2T)」，倒计时归零时冻结并打断蓄力。",
+      "desc": "【结构突变】霜尾点穴手在目标体内封入「霜穴引信(2T)」，倒计时归零时冻结并打断蓄力。",
       "addEff": {
         "type": "struct_fox_s1_acupoint_bomb",
         "structKind": "delayed_bomb",
@@ -1531,7 +1531,7 @@
       },
       "passive": {
         "zh": "寒霜延时穴·构型",
-        "desc": "【结构突变】寒霜狐尾点穴在目标体内封入「霜穴引信(2T)」，倒计时归零时冻结并打断蓄力。",
+        "desc": "【结构突变】霜尾点穴手在目标体内封入「霜穴引信(2T)」，倒计时归零时冻结并打断蓄力。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "freeze"
@@ -1559,7 +1559,7 @@
           "onTurnEnd": "shock_pulse"
         }
       },
-      "desc": "【结构突变】感电机蜂部署在敌方前排布设「电蜂巢格(2T)」，每回合末对格内敌人释放感电脉冲。",
+      "desc": "【结构突变】感电机蜂阵在敌方前排布设「电蜂巢格(2T)」，每回合末对格内敌人释放感电脉冲。",
       "addEff": {
         "type": "struct_qwen_s1_hive_tile",
         "structKind": "tile_zone",
@@ -1567,7 +1567,7 @@
       },
       "passive": {
         "zh": "蜂巢雷域格·构型",
-        "desc": "【结构突变】感电机蜂部署在敌方前排布设「电蜂巢格(2T)」，每回合末对格内敌人释放感电脉冲。",
+        "desc": "【结构突变】感电机蜂阵在敌方前排布设「电蜂巢格(2T)」，每回合末对格内敌人释放感电脉冲。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "shock"
@@ -1600,7 +1600,7 @@
         ],
         "ignoreGuard": true
       },
-      "desc": "【结构突变】机群集火指令改写为无视护卫的全排锁定，强制所有已部署召唤体同时转向该目标。",
+      "desc": "【结构突变】机群集火令改写为无视护卫的全排锁定，强制所有已部署召唤体同时转向该目标。",
       "addEff": {
         "type": "struct_qwen_s1_crossfire_range",
         "structKind": "range_rewrite",
@@ -1608,7 +1608,7 @@
       },
       "passive": {
         "zh": "全域集火网·构型",
-        "desc": "【结构突变】机群集火指令改写为无视护卫的全排锁定，强制所有已部署召唤体同时转向该目标。",
+        "desc": "【结构突变】机群集火令改写为无视护卫的全排锁定，强制所有已部署召唤体同时转向该目标。",
         "mods": {
           "structKind": "range_rewrite",
           "onHitElem": "shock"
@@ -1634,7 +1634,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】烈焰哨兵部署切换「超载炮台态」，在脚下架设火炮格并让普攻改为双格扫射。",
+      "desc": "【结构突变】烈焰哨兵阵切换「超载炮台态」，在脚下架设火炮格并让普攻改为双格扫射。",
       "addEff": {
         "type": "struct_qwen_s1_pyro_sentry_stance",
         "structKind": "stance_shift",
@@ -1642,7 +1642,7 @@
       },
       "passive": {
         "zh": "哨兵炮台态·构型",
-        "desc": "【结构突变】烈焰哨兵部署切换「超载炮台态」，在脚下架设火炮格并让普攻改为双格扫射。",
+        "desc": "【结构突变】烈焰哨兵阵切换「超载炮台态」，在脚下架设火炮格并让普攻改为双格扫射。",
         "mods": {
           "structKind": "stance_shift",
           "onHitElem": "burn"
@@ -1666,7 +1666,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】灵阵献祭急救将濒危队友与机蜂连成「共生链(2T)」，致命伤害优先由机蜂代承。",
+      "desc": "【结构突变】灵阵献祭愈将濒危队友与机蜂连成「共生链(2T)」，致命伤害优先由机蜂代承。",
       "addEff": {
         "type": "struct_qwen_s1_spirit_link",
         "structKind": "unit_link",
@@ -1674,7 +1674,7 @@
       },
       "passive": {
         "zh": "灵阵共生链·构型",
-        "desc": "【结构突变】灵阵献祭急救将濒危队友与机蜂连成「共生链(2T)」，致命伤害优先由机蜂代承。",
+        "desc": "【结构突变】灵阵献祭愈将濒危队友与机蜂连成「共生链(2T)」，致命伤害优先由机蜂代承。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "heal"
@@ -1736,7 +1736,7 @@
           "onMove": "bleed_shred"
         }
       },
-      "desc": "【结构突变】青花碎瓷爆裂在敌方格位撒下「碎瓷片格(2T)」，敌人只要移位或出手即被瓷片割裂流血。",
+      "desc": "【结构突变】青花碎瓷爆在敌方格位撒下「碎瓷片格(2T)」，敌人只要移位或出手即被瓷片割裂流血。",
       "addEff": {
         "type": "struct_wx_s1_shard_tile",
         "structKind": "tile_zone",
@@ -1744,7 +1744,7 @@
       },
       "passive": {
         "zh": "青花瓷片阵·构型",
-        "desc": "【结构突变】青花碎瓷爆裂在敌方格位撒下「碎瓷片格(2T)」，敌人只要移位或出手即被瓷片割裂流血。",
+        "desc": "【结构突变】青花碎瓷爆在敌方格位撒下「碎瓷片格(2T)」，敌人只要移位或出手即被瓷片割裂流血。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "bleed"
@@ -1767,7 +1767,7 @@
         "toggleOnCast": true,
         "ignoreProt": true
       },
-      "desc": "【结构突变】瓷片暗器·鉴宝在「完好瓷/碎瓷双形态」间切换：碎瓷态暗器无视护甲并穿透双格。",
+      "desc": "【结构突变】鉴宝飞瓷刃在「完好瓷/碎瓷双形态」间切换：碎瓷态暗器无视护甲并穿透双格。",
       "addEff": {
         "type": "struct_wx_s1_shatter_stance",
         "structKind": "stance_shift",
@@ -1775,7 +1775,7 @@
       },
       "passive": {
         "zh": "完好碎瓷态·构型",
-        "desc": "【结构突变】瓷片暗器·鉴宝在「完好瓷/碎瓷双形态」间切换：碎瓷态暗器无视护甲并穿透双格。",
+        "desc": "【结构突变】鉴宝飞瓷刃在「完好瓷/碎瓷双形态」间切换：碎瓷态暗器无视护甲并穿透双格。",
         "mods": {
           "structKind": "stance_shift",
           "onHitElem": "sunder"
@@ -1801,7 +1801,7 @@
           "grantStealthOnEnter": true
         }
       },
-      "desc": "【结构突变】青花烟幕护阵在我方后排展开「青花烟幕格(2T)」，格内队友受远程锁定强制偏斜。",
+      "desc": "【结构突变】青花烟幕阵在我方后排展开「青花烟幕格(2T)」，格内队友受远程锁定强制偏斜。",
       "addEff": {
         "type": "struct_wx_s1_smoke_zone",
         "structKind": "tile_zone",
@@ -1809,7 +1809,7 @@
       },
       "passive": {
         "zh": "青花烟幕域·构型",
-        "desc": "【结构突变】青花烟幕护阵在我方后排展开「青花烟幕格(2T)」，格内队友受远程锁定强制偏斜。",
+        "desc": "【结构突变】青花烟幕阵在我方后排展开「青花烟幕格(2T)」，格内队友受远程锁定强制偏斜。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "light"
@@ -1906,7 +1906,7 @@
         "targetScopeOverride": "pierce_1_2",
         "swapSelfRank": 1
       },
-      "desc": "【结构突变】长棍突刺·恩加德可从3号位突进至1号位，并将攻击改写为穿透敌方前两格的直线突刺。",
+      "desc": "【结构突变】恩加德突刺可从3号位突进至1号位，并将攻击改写为穿透敌方前两格的直线突刺。",
       "addEff": {
         "type": "struct_mis_s1_lunge_rewrite",
         "structKind": "range_rewrite",
@@ -1914,7 +1914,7 @@
       },
       "passive": {
         "zh": "长棍穿刺步·构型",
-        "desc": "【结构突变】长棍突刺·恩加德可从3号位突进至1号位，并将攻击改写为穿透敌方前两格的直线突刺。",
+        "desc": "【结构突变】恩加德突刺可从3号位突进至1号位，并将攻击改写为穿透敌方前两格的直线突刺。",
         "mods": {
           "structKind": "range_rewrite",
           "onHitElem": "sunder"
@@ -1940,7 +1940,7 @@
           "chance": 110
         }
       },
-      "desc": "【结构突变】三连西洋剑华尔兹命中后将目标前拉1格破阵，自身同步滑步换位触发队友联动。",
+      "desc": "【结构突变】西洋剑连舞命中后将目标前拉1格破阵，自身同步滑步换位触发队友联动。",
       "addEff": {
         "type": "struct_mis_s1_waltz_disrupt",
         "structKind": "rank_disrupt",
@@ -1948,7 +1948,7 @@
       },
       "passive": {
         "zh": "华尔兹乱舞·构型",
-        "desc": "【结构突变】三连西洋剑华尔兹命中后将目标前拉1格破阵，自身同步滑步换位触发队友联动。",
+        "desc": "【结构突变】西洋剑连舞命中后将目标前拉1格破阵，自身同步滑步换位触发队友联动。",
         "mods": {
           "structKind": "rank_disrupt",
           "onHitElem": "bleed"
@@ -1974,7 +1974,7 @@
           "executeBelowPct": 30
         }
       },
-      "desc": "【结构突变】断头台处决斩改为挂上「死刑判决(1T)」，下回合末无视护甲落下斩首处决。",
+      "desc": "【结构突变】断头台斩决改为挂上「死刑判决(1T)」，下回合末无视护甲落下斩首处决。",
       "addEff": {
         "type": "struct_mis_s1_guillotine_bomb",
         "structKind": "delayed_bomb",
@@ -1982,7 +1982,7 @@
       },
       "passive": {
         "zh": "断头台死刑印·构型",
-        "desc": "【结构突变】断头台处决斩改为挂上「死刑判决(1T)」，下回合末无视护甲落下斩首处决。",
+        "desc": "【结构突变】断头台斩决改为挂上「死刑判决(1T)」，下回合末无视护甲落下斩首处决。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "bleed"
@@ -2009,7 +2009,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】优雅后撤格挡切换「剑舞反击态」并在原格留设「格挡圆环(2T)」，敌方近战必吃缴械反刺。",
+      "desc": "【结构突变】优雅撤步挡切换「剑舞反击态」并在原格留设「格挡圆环(2T)」，敌方近战必吃缴械反刺。",
       "addEff": {
         "type": "struct_mis_s1_parry_stance",
         "structKind": "stance_shift",
@@ -2017,7 +2017,7 @@
       },
       "passive": {
         "zh": "剑舞格挡态·构型",
-        "desc": "【结构突变】优雅后撤格挡切换「剑舞反击态」并在原格留设「格挡圆环(2T)」，敌方近战必吃缴械反刺。",
+        "desc": "【结构突变】优雅撤步挡切换「剑舞反击态」并在原格留设「格挡圆环(2T)」，敌方近战必吃缴械反刺。",
         "mods": {
           "structKind": "stance_shift",
           "onHitElem": "sunder"
@@ -2041,7 +2041,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】剑意凝神换步与目标结成「决斗链(2T)」，目标攻击其他队友时法棍猫猫立即跨格拦截反刺。",
+      "desc": "【结构突变】凝神剑意步与目标结成「决斗链(2T)」，目标攻击其他队友时法棍猫猫立即跨格拦截反刺。",
       "addEff": {
         "type": "struct_mis_s1_duel_link",
         "structKind": "unit_link",
@@ -2049,7 +2049,7 @@
       },
       "passive": {
         "zh": "决斗挑衅链·构型",
-        "desc": "【结构突变】剑意凝神换步与目标结成「决斗链(2T)」，目标攻击其他队友时法棍猫猫立即跨格拦截反刺。",
+        "desc": "【结构突变】凝神剑意步与目标结成「决斗链(2T)」，目标攻击其他队友时法棍猫猫立即跨格拦截反刺。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "sunder"
@@ -2075,7 +2075,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】宿命咒缚锁链绑定敌我两名单位为「转嫁链(2T)」，我方受异常或压力时自动转嫁给链接敌人。",
+      "desc": "【结构突变】宿命咒缚链绑定敌我两名单位为「转嫁链(2T)」，我方受异常或压力时自动转嫁给链接敌人。",
       "addEff": {
         "type": "struct_lla_s1_fate_link",
         "structKind": "unit_link",
@@ -2083,7 +2083,7 @@
       },
       "passive": {
         "zh": "宿命转嫁链·构型",
-        "desc": "【结构突变】宿命咒缚锁链绑定敌我两名单位为「转嫁链(2T)」，我方受异常或压力时自动转嫁给链接敌人。",
+        "desc": "【结构突变】宿命咒缚链绑定敌我两名单位为「转嫁链(2T)」，我方受异常或压力时自动转嫁给链接敌人。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "curse"
@@ -2109,7 +2109,7 @@
           "stripResist": true
         }
       },
-      "desc": "【结构突变】抗性剥离血阵在敌方2–3号位刻下「剥抗血格(2T)」，站在此格的敌人免疫护甲与异常抗性失效。",
+      "desc": "【结构突变】剥离血咒阵在敌方2–3号位刻下「剥抗血格(2T)」，站在此格的敌人免疫护甲与异常抗性失效。",
       "addEff": {
         "type": "struct_lla_s1_hex_tile",
         "structKind": "tile_zone",
@@ -2117,7 +2117,7 @@
       },
       "passive": {
         "zh": "剥抗血阵格·构型",
-        "desc": "【结构突变】抗性剥离血阵在敌方2–3号位刻下「剥抗血格(2T)」，站在此格的敌人免疫护甲与异常抗性失效。",
+        "desc": "【结构突变】剥离血咒阵在敌方2–3号位刻下「剥抗血格(2T)」，站在此格的敌人免疫护甲与异常抗性失效。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "curse"
@@ -2145,7 +2145,7 @@
         "targetScopeOverride": "all_allies",
         "absorbAllDotsToSelf": true
       },
-      "desc": "【结构突变】蚀命转嫁疗愈改写为全队范围净化，把全队持续异常尽数吸入自身并转化为下回合诅咒弹药。",
+      "desc": "【结构突变】蚀命转嫁愈改写为全队范围净化，把全队持续异常尽数吸入自身并转化为下回合诅咒弹药。",
       "addEff": {
         "type": "struct_lla_s1_martyr_rewrite",
         "structKind": "range_rewrite",
@@ -2153,7 +2153,7 @@
       },
       "passive": {
         "zh": "全排蚀命渡·构型",
-        "desc": "【结构突变】蚀命转嫁疗愈改写为全队范围净化，把全队持续异常尽数吸入自身并转化为下回合诅咒弹药。",
+        "desc": "【结构突变】蚀命转嫁愈改写为全队范围净化，把全队持续异常尽数吸入自身并转化为下回合诅咒弹药。",
         "mods": {
           "structKind": "range_rewrite",
           "onHitElem": "heal"
@@ -2176,7 +2176,7 @@
         "purgeEnemyBuffs": true,
         "applyCurseAll": true
       },
-      "desc": "【结构突变】血咒灌注契约主动献祭20点火把光照，驱散敌方全体护盾与增益并施加衰变诅咒。",
+      "desc": "【结构突变】血咒灌注契主动献祭20点火把光照，驱散敌方全体护盾与增益并施加衰变诅咒。",
       "addEff": {
         "type": "struct_lla_s1_pact_torch",
         "structKind": "torch_trade",
@@ -2184,7 +2184,7 @@
       },
       "passive": {
         "zh": "血咒熄灯契·构型",
-        "desc": "【结构突变】血咒灌注契约主动献祭20点火把光照，驱散敌方全体护盾与增益并施加衰变诅咒。",
+        "desc": "【结构突变】血咒灌注契主动献祭20点火把光照，驱散敌方全体护盾与增益并施加衰变诅咒。",
         "mods": {
           "structKind": "torch_trade",
           "onHitElem": "curse"
@@ -2210,7 +2210,7 @@
           "detonateOnDebuff": true
         }
       },
-      "desc": "【结构突变】厄运反噬爆裂改为埋下「厄运定时咒(2T)」，期间目标每新增1个减益则倒计时提前1回合引爆。",
+      "desc": "【结构突变】厄运反噬爆改为埋下「厄运定时咒(2T)」，期间目标每新增1个减益则倒计时提前1回合引爆。",
       "addEff": {
         "type": "struct_lla_s1_doom_bomb",
         "structKind": "delayed_bomb",
@@ -2218,7 +2218,7 @@
       },
       "passive": {
         "zh": "厄运延时咒·构型",
-        "desc": "【结构突变】厄运反噬爆裂改为埋下「厄运定时咒(2T)」，期间目标每新增1个减益则倒计时提前1回合引爆。",
+        "desc": "【结构突变】厄运反噬爆改为埋下「厄运定时咒(2T)」，期间目标每新增1个减益则倒计时提前1回合引爆。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "curse"
@@ -2247,7 +2247,7 @@
         "targetScopeOverride": "pierce_2_4",
         "ignoreProt": true
       },
-      "desc": "【结构突变】猎龙重弩贯杀改写为穿透2+4号位的穿甲长矢，直接无视前排护卫贯穿后排。",
+      "desc": "【结构突变】猎龙重弩贯改写为穿透2+4号位的穿甲长矢，直接无视前排护卫贯穿后排。",
       "addEff": {
         "type": "struct_lc_s1_ballista_rewrite",
         "structKind": "range_rewrite",
@@ -2255,7 +2255,7 @@
       },
       "passive": {
         "zh": "重弩贯阵矢·构型",
-        "desc": "【结构突变】猎龙重弩贯杀改写为穿透2+4号位的穿甲长矢，直接无视前排护卫贯穿后排。",
+        "desc": "【结构突变】猎龙重弩贯改写为穿透2+4号位的穿甲长矢，直接无视前排护卫贯穿后排。",
         "mods": {
           "structKind": "range_rewrite",
           "onHitElem": "sunder"
@@ -2277,7 +2277,7 @@
         "setStance": "hunter_overwatch",
         "autoInterceptMove": true
       },
-      "desc": "【结构突变】钢铁意志固守切换「警戒伏击态」，任何敌人移动站位或蓄力时自动触发重弩警戒射击。",
+      "desc": "【结构突变】钢志固守阵切换「警戒伏击态」，任何敌人移动站位或蓄力时自动触发重弩警戒射击。",
       "addEff": {
         "type": "struct_lc_s1_fortress_stance",
         "structKind": "stance_shift",
@@ -2285,7 +2285,7 @@
       },
       "passive": {
         "zh": "猎手伏击态·构型",
-        "desc": "【结构突变】钢铁意志固守切换「警戒伏击态」，任何敌人移动站位或蓄力时自动触发重弩警戒射击。",
+        "desc": "【结构突变】钢志固守阵切换「警戒伏击态」，任何敌人移动站位或蓄力时自动触发重弩警戒射击。",
         "mods": {
           "structKind": "stance_shift",
           "onHitElem": "sunder"
@@ -2311,7 +2311,7 @@
           "onEnter": "bleed_and_root"
         }
       },
-      "desc": "【结构突变】寒铁捕兽重夹在敌方1–3号位埋设「捕兽夹格(3T)」，敌人被推拉入格当场夹伤流血并定身。",
+      "desc": "【结构突变】寒铁捕兽夹在敌方1–3号位埋设「捕兽夹格(3T)」，敌人被推拉入格当场夹伤流血并定身。",
       "addEff": {
         "type": "struct_lc_s1_bear_trap_tile",
         "structKind": "tile_zone",
@@ -2319,7 +2319,7 @@
       },
       "passive": {
         "zh": "寒铁捕兽格·构型",
-        "desc": "【结构突变】寒铁捕兽重夹在敌方1–3号位埋设「捕兽夹格(3T)」，敌人被推拉入格当场夹伤流血并定身。",
+        "desc": "【结构突变】寒铁捕兽夹在敌方1–3号位埋设「捕兽夹格(3T)」，敌人被推拉入格当场夹伤流血并定身。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "bleed"
@@ -2345,7 +2345,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】篝火守夜鼓舞瞬间点亮30点火把并在我方脚下立起「篝火格(2T)」，格内队友免疫惊吓并回压。",
+      "desc": "【结构突变】守夜篝火谣瞬间点亮30点火把并在我方脚下立起「篝火格(2T)」，格内队友免疫惊吓并回压。",
       "addEff": {
         "type": "struct_lc_s1_bonfire_torch",
         "structKind": "torch_trade",
@@ -2353,7 +2353,7 @@
       },
       "passive": {
         "zh": "篝火强燃域·构型",
-        "desc": "【结构突变】篝火守夜鼓舞瞬间点亮30点火把并在我方脚下立起「篝火格(2T)」，格内队友免疫惊吓并回压。",
+        "desc": "【结构突变】守夜篝火谣瞬间点亮30点火把并在我方脚下立起「篝火格(2T)」，格内队友免疫惊吓并回压。",
         "mods": {
           "structKind": "torch_trade",
           "onHitElem": "light"
@@ -2383,7 +2383,7 @@
           "chance": 115
         }
       },
-      "desc": "【结构突变】近身猎刀剥皮延展至3号位并将猎物强拉1格，精准拖入捕兽夹格触发二次流血。",
+      "desc": "【结构突变】猎刀剥皮斩延展至3号位并将猎物强拉1格，精准拖入捕兽夹格触发二次流血。",
       "addEff": {
         "type": "struct_lc_s1_flay_pull",
         "structKind": "rank_disrupt",
@@ -2391,7 +2391,7 @@
       },
       "passive": {
         "zh": "猎刀拽陷阱·构型",
-        "desc": "【结构突变】近身猎刀剥皮延展至3号位并将猎物强拉1格，精准拖入捕兽夹格触发二次流血。",
+        "desc": "【结构突变】猎刀剥皮斩延展至3号位并将猎物强拉1格，精准拖入捕兽夹格触发二次流血。",
         "mods": {
           "structKind": "rank_disrupt",
           "onHitElem": "bleed"
@@ -2417,7 +2417,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】兔耳魅惑之吻将两名敌人连成「魅惑链(2T)」，被魅惑者攻击时偏转伤害溅射给另一名同伴。",
+      "desc": "【结构突变】兔耳魅惑吻将两名敌人连成「魅惑链(2T)」，被魅惑者攻击时偏转伤害溅射给另一名同伴。",
       "addEff": {
         "type": "struct_mimo_s1_charm_link",
         "structKind": "unit_link",
@@ -2425,7 +2425,7 @@
       },
       "passive": {
         "zh": "魅惑傀儡链·构型",
-        "desc": "【结构突变】兔耳魅惑之吻将两名敌人连成「魅惑链(2T)」，被魅惑者攻击时偏转伤害溅射给另一名同伴。",
+        "desc": "【结构突变】兔耳魅惑吻将两名敌人连成「魅惑链(2T)」，被魅惑者攻击时偏转伤害溅射给另一名同伴。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "curse"
@@ -2448,7 +2448,7 @@
         "swapSelfRank": 3,
         "grantAllyExtraTurn": true
       },
-      "desc": "【结构突变】小丑华尔兹安可切换「聚光安可态」并后撤至3号位，令1名队友行动条前推并解除迟缓。",
+      "desc": "【结构突变】小丑安可舞切换「聚光安可态」并后撤至3号位，令1名队友行动条前推并解除迟缓。",
       "addEff": {
         "type": "struct_mimo_s1_encore_stance",
         "structKind": "stance_shift",
@@ -2456,7 +2456,7 @@
       },
       "passive": {
         "zh": "安可双拍态·构型",
-        "desc": "【结构突变】小丑华尔兹安可切换「聚光安可态」并后撤至3号位，令1名队友行动条前推并解除迟缓。",
+        "desc": "【结构突变】小丑安可舞切换「聚光安可态」并后撤至3号位，令1名队友行动条前推并解除迟缓。",
         "mods": {
           "structKind": "stance_shift",
           "onHitElem": "light"
@@ -2481,7 +2481,7 @@
           "chance": 115
         }
       },
-      "desc": "【结构突变】飞刀杂耍乱舞改写为全排飞刀散射并强制洗牌敌方全体1–4号站位。",
+      "desc": "【结构突变】杂耍飞刀舞改写为全排飞刀散射并强制洗牌敌方全体1–4号站位。",
       "addEff": {
         "type": "struct_mimo_s1_knife_shuffle",
         "structKind": "rank_disrupt",
@@ -2489,7 +2489,7 @@
       },
       "passive": {
         "zh": "杂耍乱阵刀·构型",
-        "desc": "【结构突变】飞刀杂耍乱舞改写为全排飞刀散射并强制洗牌敌方全体1–4号站位。",
+        "desc": "【结构突变】杂耍飞刀舞改写为全排飞刀散射并强制洗牌敌方全体1–4号站位。",
         "mods": {
           "structKind": "rank_disrupt",
           "onHitElem": "bleed"
@@ -2515,7 +2515,7 @@
           "onAct": "miss_and_mark"
         }
       },
-      "desc": "【结构突变】迷情香氛全体魅影在敌方后排铺设「迷香格(2T)」，格内敌人出手前强制挂标记并大幅失准。",
+      "desc": "【结构突变】迷情香氛影在敌方后排铺设「迷香格(2T)」，格内敌人出手前强制挂标记并大幅失准。",
       "addEff": {
         "type": "struct_mimo_s1_perfume_tile",
         "structKind": "tile_zone",
@@ -2523,7 +2523,7 @@
       },
       "passive": {
         "zh": "迷香幻雾格·构型",
-        "desc": "【结构突变】迷情香氛全体魅影在敌方后排铺设「迷香格(2T)」，格内敌人出手前强制挂标记并大幅失准。",
+        "desc": "【结构突变】迷情香氛影在敌方后排铺设「迷香格(2T)」，格内敌人出手前强制挂标记并大幅失准。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "void"
@@ -2549,7 +2549,7 @@
           "detonateAllMarks": true
         }
       },
-      "desc": "【结构突变】兔女郎谢幕爆裂改为埋下「谢幕礼花弹(2T)」，引爆时同时清算敌方全队标记并强退自身1格。",
+      "desc": "【结构突变】终曲谢幕爆改为埋下「谢幕礼花弹(2T)」，引爆时同时清算敌方全队标记并强退自身1格。",
       "addEff": {
         "type": "struct_mimo_s1_finale_bomb",
         "structKind": "delayed_bomb",
@@ -2557,7 +2557,7 @@
       },
       "passive": {
         "zh": "谢幕礼花弹·构型",
-        "desc": "【结构突变】兔女郎谢幕爆裂改为埋下「谢幕礼花弹(2T)」，引爆时同时清算敌方全队标记并强退自身1格。",
+        "desc": "【结构突变】终曲谢幕爆改为埋下「谢幕礼花弹(2T)」，引爆时同时清算敌方全队标记并强退自身1格。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "burn"
@@ -2704,7 +2704,7 @@
       "🌊 潮墙格 2T反震",
       "⬅️ 受击击退1格"
     ],
-    "loopShort": "【潮墙护阵】潮幕盾在受护格立2T潮墙格，敌方命中该格必吃浪涌反震并击退1格",
+    "loopShort": "【潮墙护阵】沧澜潮幕盾在受护格立2T潮墙格，敌方命中该格必吃浪涌反震并击退1格",
     "tradeoffShort": "代价：潮墙重锚负重，速度-1",
     "tradeoffMods": {
       "spd": -1
@@ -2717,7 +2717,7 @@
       "🌀 鲸尾拖拉 2格",
       "🎯 射程延展3位"
     ],
-    "loopShort": "【漩涡强曳】鲸尾击探至3号位将后排强拖2格贴脸，撞入前排格区即触发潮汐压制",
+    "loopShort": "【漩涡强曳】惊涛鲸尾斩探至3号位将后排强拖2格贴脸，撞入前排格区即触发潮汐压制",
     "tradeoffShort": "代价：漩涡摆尾露绽，闪避-6",
     "tradeoffMods": {
       "dodge": -6
@@ -2730,7 +2730,7 @@
       "🧊 潜冰雷 2T延时",
       "❄️ 邻格溅射冻结"
     ],
-    "loopShort": "【潜冰延时】寒流扫在敌脚下埋2T潜冰引信，归零冻结目标并波及左右相邻格位",
+    "loopShort": "【潜冰延时】极渊寒流扫在敌脚下埋2T潜冰引信，归零冻结目标并波及左右相邻格位",
     "tradeoffShort": "代价：潜冰盲埋校准慢，命中-4",
     "tradeoffMods": {
       "acc": -4
@@ -2743,7 +2743,7 @@
       "🔗 同潮链 50%分伤",
       "🛡️ 异常转护盾"
     ],
-    "loopShort": "【同潮转盾】代承苦与队友结2T同潮链分摊50%直伤，并将队友1层异常转为自身护盾",
+    "loopShort": "【同潮转盾】苦修代承契与队友结2T同潮链分摊50%直伤，并将队友1层异常转为自身护盾",
     "tradeoffShort": "代价：同潮链共担惊惧，受压+8%",
     "tradeoffMods": {
       "stressTakenPct": 8
@@ -2753,10 +2753,10 @@
     "roleTag": "净潮突阵",
     "roleColor": "#2dd4bf",
     "statuses": [
-      "🍵 全位净潮茶雾",
+      "🍵 全位净潮安神茶雾",
       "⚡ 施放突进1位"
     ],
-    "loopShort": "【茶雾冲锋】净潮茶改写为全位可放的群体净化茶雾，施放后自身自动突进至1号位顶阵",
+    "loopShort": "【茶雾冲锋】净潮安神茶改写为全位可放的群体净化茶雾，施放后自身自动突进至1号位顶阵",
     "tradeoffShort": "代价：净潮突阵卸甲前冲，护甲-4",
     "tradeoffMods": {
       "prot": -4
@@ -2769,7 +2769,7 @@
       "🦅 滞空态 挡近战",
       "🌋 熔岩格 2T灼烧"
     ],
-    "loopShort": "【龙翼升空】龙息升空切换滞空态抵挡近战，并在目标脚下铺设2T持续灼烧的熔岩格",
+    "loopShort": "【龙翼升空】炽翼龙息焰升空切换滞空态抵挡近战，并在目标脚下铺设2T持续灼烧的熔岩格",
     "tradeoffShort": "代价：滞空迎风目标显眼，闪避-7",
     "tradeoffMods": {
       "dodge": -7
@@ -2782,7 +2782,7 @@
       "☄️ 俯冲接地 双砸",
       "💫 前排眩晕破阵"
     ],
-    "loopShort": "【陨星俯冲】逆鳞冲自高空砸地切换接地态，前排双格重砸眩晕并引爆脚下熔岩格",
+    "loopShort": "【陨星俯冲】裂地逆鳞冲自高空砸地切换接地态，前排双格重砸眩晕并引爆脚下熔岩格",
     "tradeoffShort": "代价：俯冲砸地震裂鳞甲，护甲-5",
     "tradeoffMods": {
       "prot": -5
@@ -2795,7 +2795,7 @@
       "💣 余烬核 1T延时",
       "💥 推拉提前引爆"
     ],
-    "loopShort": "【移位引核】逆鳞爆在目标体内埋设1T余烬核，倒计时内被推拉移位即刻提前引爆",
+    "loopShort": "【移位引核】逆鳞坠天爆在目标体内埋设1T余烬核，倒计时内被推拉移位即刻提前引爆",
     "tradeoffShort": "代价：余烬蓄势引爆偏慢，速度-1且命中-3",
     "tradeoffMods": {
       "spd": -1,
@@ -2809,7 +2809,7 @@
       "🐉 全排洗牌 1-4位",
       "🛑 打断后排蓄力"
     ],
-    "loopShort": "【龙威震阵】龙威吼强制打乱敌方1-4号全体站位顺序，并当场打断后排蓄力预警",
+    "loopShort": "【龙威震阵】苍穹龙威吼强制打乱敌方1-4号全体站位顺序，并当场打断后排蓄力预警",
     "tradeoffShort": "代价：龙威咆哮碎阵回气，速度-2",
     "tradeoffMods": {
       "spd": -2
@@ -2822,7 +2822,7 @@
       "🔥 熔壳格 2T护身",
       "🛡️ 触碰必吃灼烧"
     ],
-    "loopShort": "【熔壳护格】泄压甲在自身脚下铺设2T熔壳格，任何近战触碰龙娘的敌人必吃灼烧",
+    "loopShort": "【熔壳护格】腾空龙鳞甲在自身脚下铺设2T熔壳格，任何近战触碰龙娘的敌人必吃灼烧",
     "tradeoffShort": "代价：熔壳凝甲倾注守势，直伤-6%",
     "tradeoffMods": {
       "dmgPct": -6
@@ -2835,7 +2835,7 @@
       "🔦 燃炬-25火把",
       "☀️ 无甲全排射线"
     ],
-    "loopShort": "【燃炬贯罚】焚书直耗25点全局火把，改写为无视护甲与站位限制的全排神罚射线",
+    "loopShort": "【燃炬贯罚】焚典日冕罚直耗25点全局火把，改写为无视护甲与站位限制的全排神罚射线",
     "tradeoffShort": "代价：燃炬孤注灼身，腐蚀抗性-15%",
     "tradeoffMods": {
       "res_blight": -15
@@ -2848,7 +2848,7 @@
       "🩸 燃血10% +35光",
       "👁️ 全排剥除潜行"
     ],
-    "loopShort": "【血燃强光】燃血照献祭10%当前生命瞬拉+35全局火把，并剥除敌方全体潜行状态",
+    "loopShort": "【血燃强光】燃血明炬照献祭10%当前生命瞬拉+35全局火把，并剥除敌方全体潜行状态",
     "tradeoffShort": "代价：血燃耀域透支生机，最大生命-6%",
     "tradeoffMods": {
       "maxHpPct": -6
@@ -2861,7 +2861,7 @@
       "🌞 日冕格 2T前排",
       "🎯 踏入灼烧+标记"
     ],
-    "loopShort": "【日冕种格】齐燃在敌方1-2号位种下2T日冕格，敌方踏入或被推入即挂灼烧与标记",
+    "loopShort": "【日冕种格】向阳齐燃火在敌方1-2号位种下2T日冕格，敌方踏入或被推入即挂灼烧与标记",
     "tradeoffShort": "代价：日冕立阵步履沉缓，速度-1且闪避-4",
     "tradeoffMods": {
       "spd": -1,
@@ -2875,7 +2875,7 @@
       "🕯️ 圣火引信 2T",
       "🔥 高光≥75全扩散"
     ],
-    "loopShort": "【高光延葬】圣焰爆改写为2T圣火引信，引爆瞬间若火把≥75则额外扩散至敌方全体",
+    "loopShort": "【高光延葬】圣焰耀斑爆改写为2T圣火引信，引爆瞬间若火把≥75则额外扩散至敌方全体",
     "tradeoffShort": "代价：圣火延葬分散收束，暴击-4%",
     "tradeoffMods": {
       "crit": -4
@@ -2888,7 +2888,7 @@
       "🔗 共明链 2T队友",
       "🔦 受10压转+5光"
     ],
-    "loopShort": "【压转明光】暖炉盾与队友结2T共明链，队友每受10点压力即转化为+5点全局火把",
+    "loopShort": "【压转明光】暖阳心火盾与队友结2T共明链，队友每受10点压力即转化为+5点全局火把",
     "tradeoffShort": "代价：共明压链分流圣光，治疗效果-15%",
     "tradeoffMods": {
       "healPct": -15
@@ -2901,21 +2901,21 @@
       "☀️ 昼阳态 切换",
       "⚡ 穿透1+3号位"
     ],
-    "loopShort": "【昼阳星贯】昼阳刺切换昼阳形态，将技能改写为穿透敌方1+3号位的直线星光贯刺",
+    "loopShort": "【昼阳星贯】昼阳破晓刺切换昼阳形态，将技能改写为穿透敌方1+3号位的直线星光贯刺",
     "tradeoffShort": "代价：昼阳亮影舍弃潜匿，闪避-5",
     "tradeoffMods": {
       "dodge": -5
     }
   },
   "gemini_cat_1": {
-    "roleTag": "夜幕星狙",
+    "roleTag": "夜幕折星雷狙",
     "roleColor": "#818cf8",
     "statuses": [
       "🌙 夜幕态 1T潜行",
       "🎯 锁定3-4号后排"
     ],
-    "loopShort": "【夜幕星矢】夜幕星切换夜幕形态进入1T潜行，星矢无视前排直锁敌方3-4号后排",
-    "tradeoffShort": "代价：夜幕星狙紧绷心神，受压+10%",
+    "loopShort": "【夜幕折星雷矢】夜幕折星雷切换夜幕形态进入1T潜行，星矢无视前排直锁敌方3-4号后排",
+    "tradeoffShort": "代价：夜幕折星雷狙紧绷心神，受压+10%",
     "tradeoffMods": {
       "stressTakenPct": 10
     }
@@ -2927,7 +2927,7 @@
       "🔄 任意队友换位",
       "🪞 原格星影替身"
     ],
-    "loopShort": "【双相留影】双相步与任意队友互换站位，并在原格留1T星影替身吸收下次单体攻击",
+    "loopShort": "【双相留影】双相星轨步与任意队友互换站位，并在原格留1T星影替身吸收下次单体攻击",
     "tradeoffShort": "代价：星影分身削薄本体，最大生命-7%",
     "tradeoffMods": {
       "maxHpPct": -7
@@ -2940,7 +2940,7 @@
       "💣 折叠引信 1T",
       "🔀 强制队尾对调"
     ],
-    "loopShort": "【维度折爆】星界影埋下1T维度折叠引信，引爆时强制将目标与队尾敌人对调站位",
+    "loopShort": "【维度折爆】星界幻影袭埋下1T维度折叠引信，引爆时强制将目标与队尾敌人对调站位",
     "tradeoffShort": "代价：折叠换位轻装卸防，护甲-3",
     "tradeoffMods": {
       "prot": -3
@@ -2953,7 +2953,7 @@
       "🔗 星索链 绑双敌",
       "✨ 反应40%溅射"
     ],
-    "loopShort": "【双子星链】维度索将两名敌人绑成2T星索链，任一触发元素反应另一名同步吃40%溅射",
+    "loopShort": "【双子星链】双子维度索将两名敌人绑成2T星索链，任一触发元素反应另一名同步吃40%溅射",
     "tradeoffShort": "代价：星索分流牵扯单体，直伤-5%",
     "tradeoffMods": {
       "dmgPct": -5
@@ -2966,7 +2966,7 @@
       "🩸 鲜血链 2T绑敌",
       "♻️ 45%受击转嫁"
     ],
-    "loopShort": "【鲜血透支】血幕宴将自身与目标绑为2T鲜血链接：敌掉血己回血，自身受击45%转嫁目标",
+    "loopShort": "【鲜血透支】猩红血幕宴将自身与目标绑为2T鲜血链接：敌掉血己回血，自身受击45%转嫁目标",
     "tradeoffShort": "代价：鲜血转嫁排斥外疗，治疗效果-18%",
     "tradeoffMods": {
       "healPct": -18
@@ -2979,7 +2979,7 @@
       "🕳️ 血池格 2T流血",
       "🩸 回合末反哺回血"
     ],
-    "loopShort": "【血池陷落】恶语在目标脚下化出2T血池格，停留敌人回合末必吃流血并反哺吸血鬼生命",
+    "loopShort": "【血池陷落】绯红恶语咒在目标脚下化出2T血池格，停留敌人回合末必吃流血并反哺吸血鬼生命",
     "tradeoffShort": "代价：血池沸涌畏惧圣焰，灼烧抗性-15%",
     "tradeoffMods": {
       "res_burn": -15
@@ -2992,7 +2992,7 @@
       "💣 凝血咒 2T延时",
       "💥 结算全层流血"
     ],
-    "loopShort": "【凝血清算】血杯爆改为埋设2T凝血定时咒，引爆时立刻一次性结算目标全部剩余流血",
+    "loopShort": "【凝血清算】圣杯凝血爆改为埋设2T凝血定时咒，引爆时立刻一次性结算目标全部剩余流血",
     "tradeoffShort": "代价：凝血蓄咒延迟爆发，速度-1且灼烧抗性-12%",
     "tradeoffMods": {
       "spd": -1,
@@ -3006,7 +3006,7 @@
       "🦇 蝠群态 后撤2格",
       "🏹 全排血蝠穿透"
     ],
-    "loopShort": "【蝠群虚化】沸血狂切换蝠群形态并后撤2格，期间所有咬击改写为全排远程血蝠穿透",
+    "loopShort": "【蝠群虚化】沸血狂澜斩切换蝠群形态并后撤2格，期间所有咬击改写为全排远程血蝠穿透",
     "tradeoffShort": "代价：蝠群虚化削弱体魄，护甲-4且最大生命-5%",
     "tradeoffMods": {
       "prot": -4,
@@ -3020,7 +3020,7 @@
       "🪝 3位拽前1格",
       "🩸 流血续杯血链"
     ],
-    "loopShort": "【噬喉拖咬】燃血牙探至3号位将猎物拖前1格，若目标正流血则额外为鲜血链接续杯1T",
+    "loopShort": "【噬喉拖咬】猩红燃血牙探至3号位将猎物拖前1格，若目标正流血则额外为鲜血链接续杯1T",
     "tradeoffShort": "代价：噬喉拽杀透支血契，最大生命-8%",
     "tradeoffMods": {
       "maxHpPct": -8
@@ -3033,7 +3033,7 @@
       "⚡ 超导格 2T地表",
       "❄️ 踏入自动反应"
     ],
-    "loopShort": "【超导铺场】霜雷超导爆弹在目标格铺设2T超导地表，任意敌方踏入即自动触发霜雷反应",
+    "loopShort": "【超导铺场】霜雷超导弹在目标格铺设2T超导地表，任意敌方踏入即自动触发霜雷反应",
     "tradeoffShort": "代价：超导地表易燃反噬，灼烧抗性-14%",
     "tradeoffMods": {
       "res_burn": -14
@@ -3060,7 +3060,7 @@
       "🧪 瘟疫罐 2T延时",
       "☣️ 复制异常给邻格"
     ],
-    "loopShort": "【瘟疫延扩】异常瘟疫扩散改为埋2T瘟疫罐，引爆时将目标全套持续异常完整复制给邻格",
+    "loopShort": "【瘟疫延扩】异变瘟疫罐改为埋2T瘟疫罐，引爆时将目标全套持续异常完整复制给邻格",
     "tradeoffShort": "代价：瘟疫延罐携毒负重，速度-1且护甲-3",
     "tradeoffMods": {
       "spd": -1,
