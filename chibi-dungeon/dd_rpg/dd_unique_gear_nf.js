@@ -109,7 +109,7 @@
       uniqueMechId: 'nf_m02',
       hook: 'on_hit',
       name: '耶梦加得环世毒',
-      descZh: '剧毒蔓延至相邻敌人，自身 1T 速度 -2',
+      descZh: '剧毒蔓延至相邻敌人，自身1回合速度 -2',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -117,7 +117,7 @@
         const adj = (state.enemies || []).find((e) => !e.dead && !e.isCorpse && Math.abs((e.rank || 1) - (target.rank || 1)) === 1);
         if (adj) addDot(adj, 'blight', 3, 2);
         pushMod(unit, 'spd', -2, 1, '巨蟒盘绕', 'nf_m02:spd');
-        logMech(state, '🐍 [耶梦加得环世毒] 剧毒蔓延至相邻敌人，自身 1T 速度 -2！');
+        logMech(state, '🐍 [耶梦加得环世毒] 剧毒蔓延至相邻敌人，自身1回合速度 -2！');
         return { triggered: true };
       }
     },
@@ -126,7 +126,7 @@
       uniqueMechId: 'nf_m03',
       hook: 'on_kill',
       name: '海拉冥霜收魂',
-      descZh: '击杀令存活敌全员陷入冻结（2T），火把 -8',
+      descZh: '击杀令存活敌全员陷入冻结（2回合），火把 -8',
       run(state, ctx) {
         const { unit } = ctx;
         (state.enemies || []).forEach((e) => {
@@ -136,7 +136,7 @@
           }
         });
         safeTorch(state, -8);
-        logMech(state, '❄️ [海拉冥霜收魂] 击杀令存活敌全员陷入冻结（2T），火把 -8！');
+        logMech(state, '❄️ [海拉冥霜收魂] 击杀令存活敌全员陷入冻结（2回合），火把 -8！');
         return { triggered: true };
       }
     },
@@ -145,14 +145,14 @@
       uniqueMechId: 'nf_m04',
       hook: 'on_hurt',
       name: '苏尔特尔烬甲爆',
-      descZh: '受击反烧攻击者（5/2T）并回火把 +6，自灼 3 HP',
+      descZh: '受击反烧攻击者（每回合5点·2回合）并回火把 +6，自灼 3 HP',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
         addDot(attacker, 'burn', 5, 2);
         safeTorch(state, 6);
         unit.hp = Math.max(1, (unit.hp || 1) - 3);
-        logMech(state, '🔥 [苏尔特尔烬甲爆] 受击反烧攻击者（5/2T）并回火把 +6，自灼 3 HP！');
+        logMech(state, '🔥 [苏尔特尔烬甲爆] 受击反烧攻击者（每回合5点·2回合）并回火把 +6，自灼 3 HP！');
         return { triggered: true };
       }
     },
@@ -208,7 +208,7 @@
       uniqueMechId: 'nf_m08',
       hook: 'on_hit',
       name: '堕落雷神链锤',
-      descZh: '暴击感电并击退目标 1 格，自身 1T 闪避 -8',
+      descZh: '暴击感电并击退目标 1 格，自身1回合闪避 -8',
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!target || target.dead || target.isCorpse || !isCrit) return null;
@@ -216,7 +216,7 @@
         target.elements.shock = Math.max(target.elements.shock || 0, 2);
         safeMove(state, target, 1);
         pushMod(unit, 'dodge', -8, 1, '雷锤僵直', 'nf_m08:dodge');
-        logMech(state, '⚡ [堕落雷神链锤] 暴击感电并击退目标 1 格，自身 1T 闪避 -8！');
+        logMech(state, '⚡ [堕落雷神链锤] 暴击感电并击退目标 1 格，自身1回合闪避 -8！');
         return { triggered: true };
       }
     },
@@ -225,14 +225,14 @@
       uniqueMechId: 'nf_m09',
       hook: 'on_turn_start',
       name: '洛基诡计换影',
-      descZh: '偶数回合起手换位并潜行 1T，自身 +4 压力',
+      descZh: '偶数回合起手换位并潜行 1回合，自身 +4 压力',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.round || 1) % 2 !== 0) return null;
         safeMove(state, unit, (unit.rank || 1) <= 2 ? 1 : -1);
         unit.stealth = Math.max(unit.stealth || 0, 1);
         safeStress(state, unit, 4, '诡计反噬');
-        logMech(state, '🃏 [洛基诡计换影] 偶数回合起手换位并潜行 1T，自身 +4 压力！');
+        logMech(state, '🃏 [洛基诡计换影] 偶数回合起手换位并潜行 1回合，自身 +4 压力！');
         return { triggered: true };
       }
     },
@@ -241,13 +241,13 @@
       uniqueMechId: 'nf_m10',
       hook: 'on_kill',
       name: '法夫纳贪金龙息',
-      descZh: '击杀掠金 +80G 且增伤 +15%（2T），承压 +6',
+      descZh: '击杀掠金 +80G 且增伤 +15%（2回合），承压 +6',
       run(state, ctx) {
         const { unit } = ctx;
         state.bonusGold = (state.bonusGold || 0) + 80;
         pushMod(unit, 'dmgPct', 15, 2, '龙金贪欲', 'nf_m10:dmg');
         safeStress(state, unit, 6, '龙咒贪念');
-        logMech(state, '💰 [法夫纳贪金龙息] 击杀掠金 +80G 且增伤 +15%（2T），承压 +6！');
+        logMech(state, '💰 [法夫纳贪金龙息] 击杀掠金 +80G 且增伤 +15%（2回合），承压 +6！');
         return { triggered: true };
       }
     },
@@ -273,13 +273,13 @@
       uniqueMechId: 'nf_l12',
       hook: 'on_turn_start',
       name: '黑神暗球吸光',
-      descZh: '吞光 -10 换取 1T 暴击 +12%',
+      descZh: '吞光 -10 换取1回合暴击 +12%',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) < 40) return null;
         safeTorch(state, -10);
         pushMod(unit, 'crit', 12, 1, '暗球凝神', 'nf_l12:crit');
-        logMech(state, '⚫ [黑神暗球吸光] 吞光 -10 换取 1T 暴击 +12%！');
+        logMech(state, '⚫ [黑神暗球吸光] 吞光 -10 换取1回合暴击 +12%！');
         return { triggered: true };
       }
     },
@@ -288,13 +288,13 @@
       uniqueMechId: 'nf_l13',
       hook: 'on_attack_pre',
       name: '莫拉娜冬镰收割',
-      descZh: '对冻结目标增伤 +22%，自身 1T 护甲 -6%',
+      descZh: '对冻结目标增伤 +22%，自身1回合护甲 -6%',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
         if (!target.elements || !(target.elements.freeze > 0)) return null;
         pushMod(unit, 'prot', -6, 1, '冬镰寒脆', 'nf_l13:prot');
-        logMech(state, '❄️ [莫拉娜冬镰收割] 对冻结目标增伤 +22%，自身 1T 护甲 -6%！');
+        logMech(state, '❄️ [莫拉娜冬镰收割] 对冻结目标增伤 +22%，自身1回合护甲 -6%！');
         return { triggered: true, dmgMul: 1.22 };
       }
     },
@@ -303,13 +303,13 @@
       uniqueMechId: 'nf_l14',
       hook: 'on_reaction',
       name: '佩伦雷斧劈雷',
-      descZh: '反应追加 7 点雷电真伤，自身 1T 速度 -2',
+      descZh: '反应追加 7 点雷电真伤，自身1回合速度 -2',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
         dealTrueDmg(target, 7);
         pushMod(unit, 'spd', -2, 1, '雷斧后坐', 'nf_l14:spd');
-        logMech(state, '🪓 [佩伦雷斧劈雷] 反应追加 7 点雷电真伤，自身 1T 速度 -2！');
+        logMech(state, '🪓 [佩伦雷斧劈雷] 反应追加 7 点雷电真伤，自身1回合速度 -2！');
         return { triggered: true };
       }
     },
@@ -334,13 +334,13 @@
       uniqueMechId: 'nf_l16',
       hook: 'on_hit',
       name: '冰霜渡鸦啄目',
-      descZh: '命中后排降命 -12（2T），火把 -3',
+      descZh: '命中后排降命 -12（2回合），火把 -3',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse || (target.rank || 1) < 3) return null;
         pushMod(target, 'acc', -12, 2, '渡鸦盲目', 'nf_l16:acc');
         safeTorch(state, -3);
-        logMech(state, '🐦‍⬛ [冰霜渡鸦啄目] 命中后排降命 -12（2T），火把 -3！');
+        logMech(state, '🐦‍⬛ [冰霜渡鸦啄目] 命中后排降命 -12（2回合），火把 -3！');
         return { triggered: true };
       }
     },
@@ -380,14 +380,14 @@
       uniqueMechId: 'nf_l19',
       hook: 'on_kill',
       name: '冻土骨哨集结',
-      descZh: '击杀吹哨令全队速 +2（1T），自身 +3 压力',
+      descZh: '击杀吹哨令全队速 +2（1回合），自身 +3 压力',
       run(state, ctx) {
         const { unit } = ctx;
         (state.heroes || []).forEach((h) => {
           if (!h.dead) pushMod(h, 'spd', 2, 1, '骨哨疾号', 'nf_l19:spd');
         });
         safeStress(state, unit, 3, '凄厉哨音');
-        logMech(state, '🦴 [冻土骨哨集结] 击杀吹哨令全队速 +2（1T），自身 +3 压力！');
+        logMech(state, '🦴 [冻土骨哨集结] 击杀吹哨令全队速 +2（1回合），自身 +3 压力！');
         return { triggered: true };
       }
     },

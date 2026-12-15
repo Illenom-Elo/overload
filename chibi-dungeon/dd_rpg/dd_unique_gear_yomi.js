@@ -94,7 +94,7 @@
       uniqueMechId: 'yomi_m01',
       hook: 'on_hit',
       name: '八首噬血斩',
-      descZh: '命中流血目标溅射邻敌40%伤害(至少2点)并挂流血(3/2T)；目标无流血则反噬+4压力',
+      descZh: '命中流血目标溅射邻敌40%伤害(至少2点)并挂流血(每回合3点·2回合)；目标无流血则反噬+4压力',
       run(state, ctx) {
         const { unit, target, dmg } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -171,7 +171,7 @@
       uniqueMechId: 'yomi_m05',
       hook: 'on_turn_start',
       name: '黄泉污秽转生',
-      descZh: '转化 1 层持续伤为 +10 护盾与 +3 速度，代价 1T 受疗 -15%',
+      descZh: '转化 1 层持续伤为 +10 护盾与 +3 速度，代价1回合受疗 -15%',
       run(state, ctx) {
         const { unit } = ctx;
         if (!Array.isArray(unit.dots) || unit.dots.length === 0) return null;
@@ -179,7 +179,7 @@
         unit.shield = Math.min(Math.round((unit.maxHp || 50) * 0.6), (unit.shield || 0) + 10);
         pushMod(unit, 'spd', 3, 1, '污秽疾行', 'yomi_m05:spd');
         pushMod(unit, 'healRecvPct', -15, 1, '污秽受疗衰减', 'yomi_m05:heal');
-        logMech(state, '🪦 [黄泉污秽转生] 转化 1 层持续伤为 +10 护盾与 +3 速度，代价 1T 受疗 -15%！');
+        logMech(state, '🪦 [黄泉污秽转生] 转化 1 层持续伤为 +10 护盾与 +3 速度，代价1回合受疗 -15%！');
         return { triggered: true };
       }
     },
@@ -188,7 +188,7 @@
       uniqueMechId: 'yomi_m06',
       hook: 'on_kill',
       name: '雷暴追步',
-      descZh: '击杀前移 1 格、闪避 +18 并全技能 CD -1，代价 1T 护甲 -10%',
+      descZh: '击杀前移 1 格、闪避 +18 并全技能冷却 -1，代价1回合护甲 -10%',
       run(state, ctx) {
         const { unit } = ctx;
         safeMove(state, unit, -1);
@@ -199,7 +199,7 @@
           });
         }
         pushMod(unit, 'prot', -10, 1, '雷暴突进破绽', 'yomi_m06:prot');
-        logMech(state, '⚡ [雷暴追步] 击杀前移 1 格、闪避 +18 并全技能 CD -1，代价 1T 护甲 -10%！');
+        logMech(state, '⚡ [雷暴追步] 击杀前移 1 格、闪避 +18 并全技能冷却 -1，代价1回合护甲 -10%！');
         return { triggered: true };
       }
     },
@@ -227,7 +227,7 @@
       uniqueMechId: 'yomi_m08',
       hook: 'on_hit',
       name: '天鼓连锁雷',
-      descZh: '暴击感电并连锁后排 7 点雷电真伤，自身 1T 速度 -2',
+      descZh: '暴击感电并连锁后排 7 点雷电真伤，自身1回合速度 -2',
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!isCrit) return null;
@@ -241,7 +241,7 @@
           dealTrueDmg(living[0], 7);
         }
         pushMod(unit, 'spd', -2, 1, '天鼓余震', 'yomi_m08:spd');
-        logMech(state, '🥁 [天鼓连锁雷] 暴击感电并连锁后排 7 点雷电真伤，自身 1T 速度 -2！');
+        logMech(state, '🥁 [天鼓连锁雷] 暴击感电并连锁后排 7 点雷电真伤，自身1回合速度 -2！');
         return { triggered: true };
       }
     },
@@ -250,7 +250,7 @@
       uniqueMechId: 'yomi_m09',
       hook: 'on_turn_start',
       name: '黑风移阵',
-      descZh: '奇数回合护佑 1 号位闪避 +12 并减压 6，自身 1T 闪避 -8',
+      descZh: '奇数回合护佑 1 号位闪避 +12 并减压 6，自身1回合闪避 -8',
       run(state, ctx) {
         const { unit } = ctx;
         if (((state.round || 1) % 2) !== 1 || (unit.rank || 1) < 3) return null;
@@ -259,7 +259,7 @@
         pushMod(front, 'dodge', 12, 1, '黑风护前', 'yomi_m09:frontDodge');
         safeStress(state, front, -6, '黑风抚慰');
         pushMod(unit, 'dodge', -8, 1, '风袋空虚', 'yomi_m09:selfDodge');
-        logMech(state, '🌪️ [黑风移阵] 奇数回合护佑 1 号位闪避 +12 并减压 6，自身 1T 闪避 -8！');
+        logMech(state, '🌪️ [黑风移阵] 奇数回合护佑 1 号位闪避 +12 并减压 6，自身1回合闪避 -8！');
         return { triggered: true };
       }
     },
@@ -310,7 +310,7 @@
       uniqueMechId: 'yomi_l12',
       hook: 'on_hit',
       name: '赤鬼震慑',
-      descZh: '震退标记/眩晕目标 1 格并破甲 -10%，自身 1T 闪避 -6',
+      descZh: '震退标记/眩晕目标 1 格并破甲 -10%，自身1回合闪避 -6',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -319,7 +319,7 @@
         safeMove(state, target, 1);
         pushMod(target, 'prot', -10, 2, '赤鬼碎甲', 'yomi_l12:prot');
         pushMod(unit, 'dodge', -6, 1, '重棒收势', 'yomi_l12:dodge');
-        logMech(state, '👹 [赤鬼震慑] 震退标记/眩晕目标 1 格并破甲 -10%，自身 1T 闪避 -6！');
+        logMech(state, '👹 [赤鬼震慑] 震退标记/眩晕目标 1 格并破甲 -10%，自身1回合闪避 -6！');
         return { triggered: true };
       }
     },
@@ -328,14 +328,14 @@
       uniqueMechId: 'yomi_l13',
       hook: 'on_turn_start',
       name: '白面伪装',
-      descZh: '首回合进入 1T 潜行且暴击 +15%',
+      descZh: '首回合进入1回合潜行且暴击 +15%',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.round || 1) === 1 && !unit._foxMaskUsed) {
           unit._foxMaskUsed = true;
           unit.stealth = Math.max(unit.stealth || 0, 1);
           pushMod(unit, 'crit', 15, 1, '白面伏击', 'yomi_l13:crit');
-          logMech(state, '🎭 [白面伪装] 首回合进入 1T 潜行且暴击 +15%！');
+          logMech(state, '🎭 [白面伪装] 首回合进入1回合潜行且暴击 +15%！');
           return { triggered: true };
         }
         if ((state.round || 1) > 1 && !(unit.stealth > 0) && !unit._foxMaskBroken) {
@@ -386,14 +386,14 @@
       uniqueMechId: 'yomi_l16',
       hook: 'on_hurt',
       name: '黑甲武士反斩',
-      descZh: '前排近身受击进入 1T 反击且增伤 +8%，代价速度 -2',
+      descZh: '前排近身受击进入1回合反击且增伤 +8%，代价速度 -2',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || (attacker.rank || 1) > 2) return null;
         unit.riposteTurns = Math.max(unit.riposteTurns || 0, 1);
         pushMod(unit, 'dmgPct', 8, 1, '武士架势', 'yomi_l16:dmg');
         pushMod(unit, 'spd', -2, 1, '重甲沉步', 'yomi_l16:spd');
-        logMech(state, '🛡️ [黑甲武士反斩] 前排近身受击进入 1T 反击且增伤 +8%，代价速度 -2！');
+        logMech(state, '🛡️ [黑甲武士反斩] 前排近身受击进入1回合反击且增伤 +8%，代价速度 -2！');
         return { triggered: true };
       }
     },
@@ -402,14 +402,14 @@
       uniqueMechId: 'yomi_l17',
       hook: 'on_hit',
       name: '络新妇缚丝',
-      descZh: '拉拽后排目标前移 1 格并减速 -4（2T）',
+      descZh: '拉拽后排目标前移 1 格并减速 -4（2回合）',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
         if ((target.rank || 1) >= 3) {
           pushMod(target, 'spd', -4, 2, '蛛丝缠足', 'yomi_l17:spd');
           safeMove(state, target, -1);
-          logMech(state, '🕷️ [络新妇缚丝] 拉拽后排目标前移 1 格并减速 -4（2T）！');
+          logMech(state, '🕷️ [络新妇缚丝] 拉拽后排目标前移 1 格并减速 -4（2回合）！');
           return { triggered: true };
         }
         if ((target.rank || 1) === 1) {
@@ -424,14 +424,14 @@
       uniqueMechId: 'yomi_l18',
       hook: 'on_reaction',
       name: '封魔咒印',
-      descZh: '反应封魔令目标降攻 -18%（2T）并自减压 5，消耗火把 -4',
+      descZh: '反应封魔令目标降攻 -18%（2回合）并自减压 5，消耗火把 -4',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
         pushMod(target, 'dmgPct', -18, 2, '封魔抑攻', 'yomi_l18:dmg');
         safeStress(state, unit, -5, '封魔安神');
         safeTorch(state, -4);
-        logMech(state, '📜 [封魔咒印] 反应封魔令目标降攻 -18%（2T）并自减压 5，消耗火把 -4！');
+        logMech(state, '📜 [封魔咒印] 反应封魔令目标降攻 -18%（2回合）并自减压 5，消耗火把 -4！');
         return { triggered: true };
       }
     },

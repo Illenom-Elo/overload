@@ -1,4 +1,4 @@
-/* M5_B01_R55_R58 Auto-generated bundle: dd_ui_polish.bundle.js (23 modules) */
+/* M5_B07D_R93_MOBILE_FIRST_SCREEN_SUBTRACTION Auto-generated bundle: dd_ui_polish.bundle.js (44 modules) */
 
 /* === MODULE: dd_rpg/dd_feedback_reporter.js === */
 /* Overload Chibi-Dungeon Lightweight Player Feedback & Error Reporter (M14/W3-2 Whitelist + Rate-Limit + PII Guard + Full ZH/EN & Keyboard A11y) */
@@ -14148,6 +14148,7 @@
       }
     }
     updateCopyLabels();
+    if (body.children && body.children.length > 0) applyFilter();
     return true;
   }
 
@@ -14237,8 +14238,19 @@
         sync();
       });
     }
+    document.addEventListener('click', function (ev) {
+      var t = ev.target && ev.target.closest
+        ? ev.target.closest('#btnGlossaryHamlet, #btnGlossaryStage, #btnGlossaryDungeon, #tabCodex, .dd-glossary-tab, [data-codex-tab]')
+        : null;
+      if (t) {
+        setTimeout(sync, 40);
+        setTimeout(sync, 180);
+      }
+    }, true);
     var runInit = function () {
       sync();
+      setTimeout(sync, 150);
+      setTimeout(sync, 450);
     };
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', runInit, { once: true });
@@ -14684,3 +14696,5717 @@
     mountFloorIntel: mountFloorIntel
   };
 })(typeof window !== 'undefined' ? window : globalThis);;
+
+/* === MODULE: dd_rpg/dd_supply_triage_bar.js === */
+/**
+ * Overload: Chibi-Dungeon — M5_R59 Dungeon Supply Target Selector & Smart Triage Strip
+ * Mounts #ddSupplyTriageBar at the top of #cPaneSupplies so players can 1-tap select
+ * which hero receives Food/Bandage/Antivenom/HolyWater directly inside the Bag tab,
+ * with live HP%/Stress/DoT indicators and smart highlight on urgently needed supplies.
+ * Zero MutationObserver, zero backdrop-filter, >=44px mobile touch targets.
+ */
+(function (global) {
+  'use strict';
+
+  var STYLE_ID = 'ddSupplyTriageBarStyles';
+  var BAR_ID = 'ddSupplyTriageBar';
+
+  function escHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function injectStyles() {
+    if (typeof document === 'undefined' || !document.head) return;
+    if (document.getElementById(STYLE_ID)) return;
+    var st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = [
+      '#' + BAR_ID + '{grid-column:1 / -1;display:flex;flex-direction:column;gap:5px;padding:7px 8px;border-radius:8px;background:rgba(15,23,42,0.92);border:1px solid rgba(250,204,21,0.3);box-sizing:border-box;max-width:100%;}',
+      '.dd-sup-triage-heroes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;width:100%;box-sizing:border-box;}',
+      '.dd-sup-hero-pill{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:44px;padding:4px 7px;border-radius:8px;border:1px solid rgba(148,163,184,0.3);background:rgba(30,41,59,0.84);color:#e2e8f0;font-size:11px;text-align:left;cursor:pointer;box-sizing:border-box;min-width:0;}',
+      '.dd-sup-hero-pill.active{border-color:#facc15;background:rgba(113,63,18,0.45);box-shadow:0 0 0 1px rgba(250,204,21,0.32);}',
+      '.dd-sup-hero-pill.urgent{border-color:rgba(248,113,113,0.62);}',
+      '.dd-sup-hero-pill.active.urgent{border-color:#facc15;}',
+      '.dd-sup-hero-top{display:flex;align-items:center;justify-content:space-between;gap:4px;font-weight:800;white-space:nowrap;overflow:hidden;}',
+      '.dd-sup-hero-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+      '.dd-sup-hero-meta{display:flex;align-items:center;gap:5px;font-size:10px;color:#cbd5e1;white-space:nowrap;}',
+      '.dd-sup-hp-low{color:#fca5a5;font-weight:800;}',
+      '.dd-sup-hp-ok{color:#86efac;font-weight:700;}',
+      '.dd-sup-stress-hi{color:#f5d0fe;font-weight:800;}',
+      '.dd-sup-triage-hint{font-size:11px;font-weight:700;color:#fde68a;line-height:1.35;}',
+      '.dd-sup-triage-hint.ok{color:#86efac;}',
+      '#cPaneSupplies .supply-item.dd-sup-recommended{border-color:#facc15 !important;box-shadow:0 0 0 1px rgba(250,204,21,0.45),inset 0 0 10px rgba(250,204,21,0.14) !important;}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function hasStatus(hero, keys) {
+    if (!hero) return false;
+    var st = hero.statuses || hero.status || hero.effects || null;
+    if (!st) return false;
+    if (Array.isArray(st)) {
+      for (var i = 0; i < st.length; i++) {
+        var item = st[i];
+        var k = String((item && (item.id || item.type || item.key)) || item || '').toLowerCase();
+        for (var j = 0; j < keys.length; j++) {
+          if (k.indexOf(keys[j]) !== -1) return true;
+        }
+      }
+      return false;
+    }
+    if (typeof st === 'object') {
+      for (var j2 = 0; j2 < keys.length; j2++) {
+        var val = st[keys[j2]];
+        if (val && ((typeof val === 'number' && val > 0) || (typeof val === 'object' && (val.stacks > 0 || val.turns > 0)))) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function computeSupplyTriage(exp, heroes, selectedUid, getHeroMaxHpFn) {
+    var e = exp || {};
+    var sup = e.supplies || {};
+    var list = Array.isArray(heroes) ? heroes.filter(function (h) { return h && !h.dead && Number(h.hp) > 0; }) : [];
+    var rows = list.map(function (h) {
+      var uid = h.rosterUid || h.uid || '';
+      var maxHp = Math.max(1, Number(h.maxHp || (typeof getHeroMaxHpFn === 'function' ? getHeroMaxHpFn(h) : 100) || 100));
+      var hp = Math.max(0, Math.min(maxHp, Math.round(Number(h.hp || 0))));
+      var hpPct = Math.round((hp / maxHp) * 100);
+      var stress = Math.max(0, Math.round(Number(h.stress || 0)));
+      var bleed = hasStatus(h, ['bleed']);
+      var poisonOrBurn = hasStatus(h, ['blight', 'poison', 'burn']);
+      var urgent = bleed || poisonOrBurn || hpPct < 70 || stress >= 60;
+      var hDef = (global && global.DD_HERO_BY_ID && (global.DD_HERO_BY_ID[h.heroId] || global.DD_HERO_BY_ID[h.id])) || null;
+      var fullName = String((hDef && (hDef.zh_name || hDef.zh || hDef.name)) || h.zh_name || h.zh || h.name || h.heroId || h.id || 'Hero');
+      var shortName = fullName.length > 6 ? fullName.slice(0, 6) : fullName;
+      return {
+        uid: uid,
+        name: fullName,
+        shortName: shortName,
+        hp: hp,
+        maxHp: maxHp,
+        hpPct: hpPct,
+        stress: stress,
+        bleed: bleed,
+        poisonOrBurn: poisonOrBurn,
+        urgent: urgent
+      };
+    });
+
+    var activeRow = null;
+    if (selectedUid) {
+      activeRow = rows.find(function (r) { return r.uid === selectedUid; }) || null;
+    }
+    if (!activeRow) {
+      activeRow = rows.find(function (r) { return r.urgent; }) || rows[0] || null;
+    }
+    var activeUid = activeRow ? activeRow.uid : '';
+
+    var rec = [];
+    var reasonsZh = [];
+    var reasonsEn = [];
+    var torchVal = Number(e.torch != null ? e.torch : 100);
+    if (torchVal < 55 && Number(sup.torch || 0) > 0) {
+      rec.push('torch');
+      reasonsZh.push('🔥火把(光照' + Math.round(torchVal) + ')');
+      reasonsEn.push('🔥Torch(' + Math.round(torchVal) + ')');
+    }
+    if (activeRow) {
+      if (activeRow.bleed && Number(sup.bandage || 0) > 0) {
+        rec.push('bandage');
+        reasonsZh.push('🩹绷带(' + activeRow.shortName + '流血)');
+        reasonsEn.push('🩹Bandage(' + activeRow.shortName + ' Bleed)');
+      }
+      if (activeRow.poisonOrBurn && Number(sup.antivenom || 0) > 0) {
+        rec.push('antivenom');
+        reasonsZh.push('🧪解毒剂(' + activeRow.shortName + '毒/灼)');
+        reasonsEn.push('🧪Antivenom(' + activeRow.shortName + ' DoT)');
+      }
+      if (activeRow.hpPct < 75 && Number(sup.food || 0) > 0) {
+        rec.push('food');
+        reasonsZh.push('🍖食物(' + activeRow.shortName + ' HP ' + activeRow.hpPct + '%)');
+        reasonsEn.push('🍖Food(' + activeRow.shortName + ' ' + activeRow.hpPct + '%)');
+      }
+      if (activeRow.stress >= 55 && Number(sup.holywater || 0) > 0) {
+        rec.push('holywater');
+        reasonsZh.push('🏺圣水(' + activeRow.shortName + ' 压力' + activeRow.stress + ')');
+        reasonsEn.push('🏺HolyWater(' + activeRow.shortName + ' Str ' + activeRow.stress + ')');
+      }
+    }
+    if (rows.length > 0 && Number(sup.herbs || 0) > 0) {
+      var avgStress = rows.reduce(function (s, r) { return s + r.stress; }, 0) / rows.length;
+      if (avgStress >= 45) {
+        rec.push('herbs');
+        reasonsZh.push('🌿药草(全队均压' + Math.round(avgStress) + ')');
+        reasonsEn.push('🌿Herbs(Avg Str ' + Math.round(avgStress) + ')');
+      }
+    }
+
+    return {
+      activeUid: activeUid,
+      heroes: rows,
+      recommendedSupIds: rec,
+      hintZh: reasonsZh.length
+        ? ('💡 推荐补给：' + reasonsZh.slice(0, 2).join(' · '))
+        : ('✅ 目标：' + (activeRow ? activeRow.shortName : '全队') + '（点上方头像可切补给对象）'),
+      hintEn: reasonsEn.length
+        ? ('💡 Suggested: ' + reasonsEn.slice(0, 2).join(' · '))
+        : ('✅ Target: ' + (activeRow ? activeRow.shortName : 'Party') + ' (tap hero to switch)')
+    };
+  }
+
+  function renderTriageBarHtml(triage, isEn) {
+    var en = !!isEn;
+    var pillsHtml = (triage.heroes || []).map(function (h) {
+      var isAct = h.uid === triage.activeUid;
+      var flags = (h.bleed ? '🩸' : '') + (h.poisonOrBurn ? '☠️' : '');
+      var hpCls = h.hpPct < 70 ? 'dd-sup-hp-low' : 'dd-sup-hp-ok';
+      var stCls = h.stress >= 55 ? 'dd-sup-stress-hi' : '';
+      return (
+        '<button type="button" class="dd-sup-hero-pill' + (isAct ? ' active' : '') + (h.urgent ? ' urgent' : '') + '" data-sup-hero="' + escHtml(h.uid) + '">' +
+          '<div class="dd-sup-hero-top">' +
+            '<span class="dd-sup-hero-nm">' + (isAct ? '🎯 ' : '') + escHtml(h.shortName) + '</span>' +
+            '<span>' + flags + '</span>' +
+          '</div>' +
+          '<div class="dd-sup-hero-meta">' +
+            '<span class="' + hpCls + '">❤ ' + h.hpPct + '%</span>' +
+            '<span class="' + stCls + '">⚡' + h.stress + '</span>' +
+          '</div>' +
+        '</button>'
+      );
+    }).join('');
+
+    var hasRec = triage.recommendedSupIds && triage.recommendedSupIds.length > 0;
+    return (
+      '<div id="' + BAR_ID + '">' +
+        (pillsHtml ? '<div class="dd-sup-triage-heroes">' + pillsHtml + '</div>' : '') +
+        '<div id="ddSupplyTriageHint" class="dd-sup-triage-hint' + (hasRec ? '' : ' ok') + '">' +
+          escHtml(en ? triage.hintEn : triage.hintZh) +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function mountSupplyTriage(supEl, exp, heroes, selectedUid, getHeroMaxHpFn, isEn, onSelectHero) {
+    if (typeof document === 'undefined' || !supEl) return null;
+    injectStyles();
+    var triage = computeSupplyTriage(exp, heroes, selectedUid, getHeroMaxHpFn);
+    var oldBar = document.getElementById(BAR_ID);
+    if (oldBar && oldBar.parentNode) oldBar.parentNode.removeChild(oldBar);
+
+    var wrap = document.createElement('div');
+    wrap.innerHTML = renderTriageBarHtml(triage, isEn);
+    var barNode = wrap.firstElementChild;
+    if (barNode) {
+      supEl.insertBefore(barNode, supEl.firstChild);
+      if (typeof onSelectHero === 'function') {
+        var btns = barNode.querySelectorAll('[data-sup-hero]');
+        for (var i = 0; i < btns.length; i++) {
+          (function (btn) {
+            btn.onclick = function () {
+              var uid = btn.getAttribute('data-sup-hero');
+              if (uid) onSelectHero(uid);
+            };
+          })(btns[i]);
+        }
+      }
+    }
+
+    var recSet = {};
+    for (var ri = 0; ri < triage.recommendedSupIds.length; ri++) {
+      recSet[triage.recommendedSupIds[ri]] = true;
+    }
+    var items = supEl.querySelectorAll('[data-sup]');
+    for (var si = 0; si < items.length; si++) {
+      var sid = items[si].getAttribute('data-sup');
+      if (recSet[sid]) items[si].classList.add('dd-sup-recommended');
+      else items[si].classList.remove('dd-sup-recommended');
+    }
+    return triage;
+  }
+
+  global.DDSupplyTriageBar = {
+    version: 'm5_r59',
+    computeSupplyTriage: computeSupplyTriage,
+    renderTriageBarHtml: renderTriageBarHtml,
+    mountSupplyTriage: mountSupplyTriage
+  };
+})(typeof window !== 'undefined' ? window : globalThis);;
+
+/* === MODULE: dd_rpg/dd_settings_save_summary.js === */
+/**
+ * Overload: Chibi-Dungeon — M5_R60 Settings Save Health Snapshot & Active Mod Impact Summary Bar
+ * Mounts #ddSettingsSaveSummaryBar inside #settingsModal showing live save progress,
+ * storage footprint (KB), classified Mod/Difficulty rule profile, and a >=44px 1-tap
+ * Copy Save JSON backup button for mobile/desktop players.
+ * Zero MutationObserver, zero backdrop-filter, mobile-safe layout.
+ */
+(function (global) {
+  'use strict';
+
+  var STYLE_ID = 'ddSettingsSaveSummaryStyles';
+  var BAR_ID = 'ddSettingsSaveSummaryBar';
+  var COPY_BTN_ID = 'btnQuickCopySaveJson';
+  var STATUS_ID = 'ddCopySaveStatus';
+  var SAVE_KEY = 'overload_dd_rpg_save_v1';
+
+  function escHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function injectStyles() {
+    if (typeof document === 'undefined' || !document.head) return;
+    if (document.getElementById(STYLE_ID)) return;
+    var st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = [
+      '#' + BAR_ID + '{display:flex;flex-direction:column;gap:6px;padding:8px 14px;background:rgba(15,23,42,0.92);border-bottom:1px solid rgba(250,204,21,0.24);box-sizing:border-box;max-width:100%;}',
+      '.dd-ss-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}',
+      '.dd-ss-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700;background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.28);color:#e2e8f0;white-space:nowrap;}',
+      '.dd-ss-chip.gold{color:#fde047;border-color:rgba(250,204,21,0.42);}',
+      '.dd-ss-chip.vanilla{color:#86efac;border-color:rgba(74,222,128,0.45);}',
+      '.dd-ss-chip.bloodmoon{color:#fda4af;border-color:rgba(244,63,94,0.5);background:rgba(136,19,55,0.35);}',
+      '.dd-ss-chip.modfarm{color:#7dd3fc;border-color:rgba(56,189,248,0.48);background:rgba(12,74,110,0.35);}',
+      '.dd-ss-chip.custom{color:#f5d0fe;border-color:rgba(192,132,252,0.45);}',
+      '.dd-ss-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;}',
+      '.dd-ss-muls{font-size:11px;color:#cbd5e1;font-weight:600;}',
+      '#' + COPY_BTN_ID + '{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 12px;border-radius:9px;border:1px solid rgba(250,204,21,0.48);background:rgba(113,63,18,0.42);color:#fef08a;font-size:12px;font-weight:800;cursor:pointer;box-sizing:border-box;white-space:nowrap;}',
+      '#' + COPY_BTN_ID + ':hover{background:rgba(133,77,14,0.68);color:#fff;}',
+      '#' + STATUS_ID + '{font-size:11px;font-weight:700;color:#86efac;}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function classifyModProfile(ms) {
+    var m = ms || {};
+    var hp = Number(m.enemyHpMul != null ? m.enemyHpMul : 1);
+    var dmg = Number(m.enemyDmgMul != null ? m.enemyDmgMul : 1);
+    var str = Number(m.stressGainMul != null ? m.stressGainMul : 1);
+    var loot = Number(m.lootMul != null ? m.lootMul : 1);
+    var torch = Number(m.torchDrainMul != null ? m.torchDrainMul : 1);
+
+    var isVanilla = Math.abs(hp - 1) < 0.01 && Math.abs(dmg - 1) < 0.01 && Math.abs(str - 1) < 0.01 && Math.abs(loot - 1) < 0.01 && Math.abs(torch - 1) < 0.01 && m.deathsDoorGrace !== false && !m.noHeartAttack;
+    if (isVanilla) return { id: 'vanilla', zh: '⚖️ 原版平衡', en: '⚖️ Vanilla Balance' };
+
+    if (hp >= 1.15 || dmg >= 1.15 || str >= 1.15 || m.deathsDoorGrace === false) {
+      return { id: 'bloodmoon', zh: '🩸 血月硬核', en: '🩸 Bloodmoon Hardcore' };
+    }
+    if (loot >= 1.25 || hp <= 0.9 || dmg <= 0.9 || torch === 0 || m.noHeartAttack) {
+      return { id: 'modfarm', zh: '⚡ 爽刷福利', en: '⚡ Relaxed Loot Mod' };
+    }
+    return { id: 'custom', zh: '🎛️ 自定义规则', en: '🎛️ Custom Rules' };
+  }
+
+  function readRawSave(overrideStr) {
+    if (typeof overrideStr === 'string') return overrideStr;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        return localStorage.getItem(SAVE_KEY) || '';
+      }
+    } catch (_) {}
+    return '';
+  }
+
+  function computeSaveSnapshot(gState, ms, rawSaveOverride) {
+    var g = gState || {};
+    var m = ms || {};
+    var raw = readRawSave(rawSaveOverride);
+    var bytes = raw ? raw.length : 0;
+    var saveKb = Math.round((bytes / 1024) * 10) / 10;
+    return {
+      week: Math.max(1, Number(g.week || 1)),
+      rosterCount: Array.isArray(g.roster) ? g.roster.length : 0,
+      vaultCount: Array.isArray(g.vault) ? g.vault.length : 0,
+      gold: Math.max(0, Math.round(Number(g.gold || 0))),
+      ore: Math.max(0, Math.round(Number(g.ore || 0))),
+      heirlooms: Math.max(0, Math.round(Number(g.heirlooms || 0))),
+      saveBytes: bytes,
+      saveKb: saveKb,
+      profile: classifyModProfile(m),
+      enemyHpMul: Number(m.enemyHpMul != null ? m.enemyHpMul : 1),
+      enemyDmgMul: Number(m.enemyDmgMul != null ? m.enemyDmgMul : 1),
+      lootMul: Number(m.lootMul != null ? m.lootMul : 1)
+    };
+  }
+
+  function renderSummaryHtml(snap, isEn) {
+    var en = !!isEn;
+    var prof = snap.profile || { id: 'vanilla', zh: '⚖️ 原版平衡', en: '⚖️ Vanilla Balance' };
+    var mulText = en
+      ? ('HP ' + snap.enemyHpMul.toFixed(2) + '× · DMG ' + snap.enemyDmgMul.toFixed(2) + '× · Loot ' + snap.lootMul.toFixed(2) + '×')
+      : ('敌血 ' + snap.enemyHpMul.toFixed(2) + '× · 敌伤 ' + snap.enemyDmgMul.toFixed(2) + '× · 掉率 ' + snap.lootMul.toFixed(2) + '×');
+
+    return (
+      '<div class="dd-ss-row">' +
+        '<span class="dd-ss-chip">📅 ' + (en ? ('Week ' + snap.week) : ('第 ' + snap.week + ' 周')) + '</span>' +
+        '<span class="dd-ss-chip">👥 ' + (en ? (snap.rosterCount + ' Heroes') : (snap.rosterCount + ' 名英雄')) + '</span>' +
+        '<span class="dd-ss-chip">🎒 ' + (en ? (snap.vaultCount + ' Vault') : ('仓库 ' + snap.vaultCount + ' 件')) + '</span>' +
+        '<span class="dd-ss-chip gold">🪙 ' + snap.gold + 'G</span>' +
+        '<span class="dd-ss-chip">💾 ' + snap.saveKb.toFixed(1) + ' KB</span>' +
+      '</div>' +
+      '<div class="dd-ss-foot">' +
+        '<div class="dd-ss-row">' +
+          '<span class="dd-ss-chip ' + escHtml(prof.id) + '">' + escHtml(en ? prof.en : prof.zh) + '</span>' +
+          '<span class="dd-ss-muls">' + escHtml(mulText) + '</span>' +
+          '<span id="' + STATUS_ID + '"></span>' +
+        '</div>' +
+        '<button type="button" id="' + COPY_BTN_ID + '">' + (en ? '📋 Copy Save JSON' : '📋 一键复制存档') + '</button>' +
+      '</div>'
+    );
+  }
+
+  function mount(gState, ms, isEn) {
+    if (typeof document === 'undefined') return null;
+    var modal = document.getElementById('settingsModal');
+    var body = document.getElementById('settingsBody');
+    if (!modal || !body || !body.parentNode) return null;
+    injectStyles();
+
+    var sheet = body.parentNode;
+    var bar = document.getElementById(BAR_ID);
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = BAR_ID;
+      sheet.insertBefore(bar, body);
+    }
+
+    var snap = computeSaveSnapshot(gState, ms);
+    bar.innerHTML = renderSummaryHtml(snap, isEn);
+
+    var copyBtn = document.getElementById(COPY_BTN_ID);
+    if (copyBtn) {
+      copyBtn.onclick = function () {
+        var raw = readRawSave() || JSON.stringify(gState || {});
+        var kb = (raw.length / 1024).toFixed(1);
+        var statusEl = document.getElementById(STATUS_ID);
+        var doneMsg = isEn ? ('✅ Copied (' + kb + ' KB)') : ('✅ 已复制 (' + kb + ' KB)');
+        try {
+          if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            navigator.clipboard.writeText(raw).catch(function () {});
+          }
+        } catch (_) {}
+        if (statusEl) statusEl.textContent = doneMsg;
+      };
+    }
+    return snap;
+  }
+
+  global.DDSettingsSaveSummary = {
+    version: 'm5_r60',
+    classifyModProfile: classifyModProfile,
+    computeSaveSnapshot: computeSaveSnapshot,
+    renderSummaryHtml: renderSummaryHtml,
+    mount: mount
+  };
+})(typeof window !== 'undefined' ? window : globalThis);;
+
+/* === MODULE: dd_rpg/dd_blacksmith_batch_enhance.js === */
+/**
+ * Overload: Chibi-Dungeon — M5_R61 Blacksmith One-Tap Hero Gear Batch-Enhance (+1 All) Bar
+ * Mounts #ddBsBatchEnhanceBar inside #bsCraftPanel showing equipped crafted gear count,
+ * eligible upgradeable items (< maxEnh), exact gold/ore/sacrifice preview, and a >=44px
+ * 1-tap batch +1 enhance button using the exact enhanceSelectedSlot cost & persistence rules.
+ * Zero MutationObserver, zero backdrop-filter, mobile-safe layout.
+ */
+(function (global) {
+  'use strict';
+
+  var STYLE_ID = 'ddBsBatchEnhanceStyles';
+  var BAR_ID = 'ddBsBatchEnhanceBar';
+  var BTN_ID = 'btnBsBatchEnhanceAll';
+
+  function escHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function injectStyles() {
+    if (typeof document === 'undefined' || !document.head) return;
+    if (document.getElementById(STYLE_ID)) return;
+    var st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = [
+      '#' + BAR_ID + '{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;margin:8px 0;border-radius:9px;background:rgba(15,23,42,0.9);border:1px solid rgba(250,204,21,0.3);box-sizing:border-box;max-width:100%;}',
+      '.dd-bs-be-info{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex:1 1 220px;min-width:0;max-width:100%;}',
+      '.dd-bs-be-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:700;background:rgba(30,41,59,0.9);border:1px solid rgba(148,163,184,0.28);color:#e2e8f0;max-width:100%;white-space:normal;line-height:1.3;}',
+      '.dd-bs-be-chip.gold{color:#fde047;border-color:rgba(250,204,21,0.45);}',
+      '.dd-bs-be-chip.ok{color:#86efac;border-color:rgba(74,222,128,0.45);}',
+      '.dd-bs-be-chip.warn{color:#fca5a5;border-color:rgba(248,113,113,0.45);}',
+      '#' + BTN_ID + '{flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:9px;border:1px solid rgba(250,204,21,0.55);background:linear-gradient(135deg,rgba(180,83,9,0.88),rgba(146,64,14,0.92));color:#fef08a;font-size:12.5px;font-weight:900;cursor:pointer;box-sizing:border-box;white-space:nowrap;}',
+      '#' + BTN_ID + ':hover:not(:disabled){filter:brightness(1.12);}',
+      '#' + BTN_ID + ':disabled{opacity:0.48;cursor:not-allowed;filter:none;}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function countVaultMonsterDrops(vault, equipById) {
+    var list = Array.isArray(vault) ? vault : [];
+    var db = equipById || {};
+    var cnt = 0;
+    for (var i = 0; i < list.length; i++) {
+      var it = db[list[i]];
+      if (it && !it.isCrafted) cnt++;
+    }
+    return cnt;
+  }
+
+  function findFirstMonsterDropIdx(vault, equipById) {
+    var list = Array.isArray(vault) ? vault : [];
+    var db = equipById || {};
+    for (var i = 0; i < list.length; i++) {
+      var it = db[list[i]];
+      if (it && !it.isCrafted) return i;
+    }
+    return -1;
+  }
+
+  function computeBatchEnhancePlan(gState, hero, equipById, maxEnh) {
+    var g = gState || {};
+    var h = hero || {};
+    var db = equipById || (global && global.DD_EQUIP_BY_ID) || {};
+    var cap = Math.min(5, Math.max(0, Number(maxEnh || 0)));
+    var eqMap = (h && h.equipment && typeof h.equipment === 'object') ? h.equipment : {};
+    var enhMap = (h && h.enhanceMap && typeof h.enhanceMap === 'object') ? h.enhanceMap : {};
+
+    var craftedCount = 0;
+    var candidates = [];
+    var seenIds = {};
+    var slots = Object.keys(eqMap);
+    for (var i = 0; i < slots.length; i++) {
+      var eqId = eqMap[slots[i]];
+      if (!eqId || seenIds[eqId]) continue;
+      seenIds[eqId] = true;
+      var it = db[eqId];
+      if (!it || !it.isCrafted) continue;
+      craftedCount++;
+      var curLv = Math.min(5, Math.max(0, Number(it.enhanceLv != null ? it.enhanceLv : (enhMap[it.id] || 0))));
+      if (curLv < cap) {
+        candidates.push({
+          slot: slots[i],
+          id: it.id,
+          name: it.name || it.id,
+          curLv: curLv,
+          nextLv: curLv + 1,
+          goldCost: 100 + curLv * 85,
+          baseOreCost: curLv >= 2 ? (curLv - 1) * 4 : 0
+        });
+      }
+    }
+
+    // Upgrade lowest enhanceLv first for balanced power curve
+    candidates.sort(function (a, b) {
+      if (a.curLv !== b.curLv) return a.curLv - b.curLv;
+      return String(a.slot).localeCompare(String(b.slot));
+    });
+
+    var remGold = Math.max(0, Number(g.gold || 0));
+    var remOre = Math.max(0, Number(g.forgeOre || 0));
+    var remDrops = countVaultMonsterDrops(g.vault, db);
+
+    var affordable = [];
+    var totalGold = 0;
+    var totalOre = 0;
+    var totalSac = 0;
+
+    for (var ci = 0; ci < candidates.length; ci++) {
+      var c = candidates[ci];
+      var useFallback = remDrops <= 0;
+      var oreNeed = c.baseOreCost + (useFallback ? 8 : 0);
+      if (remGold >= c.goldCost && remOre >= oreNeed) {
+        remGold -= c.goldCost;
+        remOre -= oreNeed;
+        if (!useFallback) {
+          remDrops -= 1;
+          totalSac += 1;
+        }
+        totalGold += c.goldCost;
+        totalOre += oreNeed;
+        affordable.push(Object.assign({}, c, { oreNeed: oreNeed, useFallback: useFallback }));
+      }
+    }
+
+    return {
+      maxEnh: cap,
+      craftedCount: craftedCount,
+      eligibleCount: candidates.length,
+      affordableCount: affordable.length,
+      totalGold: totalGold,
+      totalOre: totalOre,
+      totalSac: totalSac,
+      affordable: affordable
+    };
+  }
+
+  function executeBatchEnhance(gState, hero, equipById, maxEnh, getHeroMaxHpFn) {
+    var plan = computeBatchEnhancePlan(gState, hero, equipById, maxEnh);
+    if (!plan.affordableCount) return { upgraded: 0, totalGold: 0, totalOre: 0, totalSac: 0 };
+
+    var g = gState;
+    var db = equipById || (global && global.DD_EQUIP_BY_ID) || {};
+    if (!hero.enhanceMap || typeof hero.enhanceMap !== 'object') hero.enhanceMap = {};
+
+    var upgraded = 0;
+    var spentGold = 0;
+    var spentOre = 0;
+    var spentSac = 0;
+
+    for (var i = 0; i < plan.affordable.length; i++) {
+      var step = plan.affordable[i];
+      var it = db[step.id];
+      if (!it || !it.isCrafted) continue;
+      var curLv = Math.min(5, Math.max(0, Number(it.enhanceLv != null ? it.enhanceLv : (hero.enhanceMap[it.id] || 0))));
+      if (curLv >= plan.maxEnh) continue;
+
+      var goldCost = 100 + curLv * 85;
+      var baseOre = curLv >= 2 ? (curLv - 1) * 4 : 0;
+      var matIdx = findFirstMonsterDropIdx(g.vault, db);
+      var useFallback = (matIdx === -1);
+      var oreNeed = baseOre + (useFallback ? 8 : 0);
+
+      if ((g.gold || 0) < goldCost || (g.forgeOre || 0) < oreNeed) break;
+
+      if (!useFallback) {
+        g.vault.splice(matIdx, 1);
+        spentSac++;
+      }
+      g.gold -= goldCost;
+      spentGold += goldCost;
+      if (oreNeed > 0) {
+        g.forgeOre = (g.forgeOre || 0) - oreNeed;
+        spentOre += oreNeed;
+      }
+
+      it.enhanceLv = curLv + 1;
+      hero.enhanceMap[it.id] = curLv + 1;
+      if (Array.isArray(g.craftedItems)) {
+        var ci = g.craftedItems.find(function (x) { return x && x.id === it.id; });
+        if (ci) ci.enhanceLv = curLv + 1;
+      }
+      if (typeof getHeroMaxHpFn === 'function') {
+        hero.hp = Math.min(getHeroMaxHpFn(hero), Number(hero.hp || 0) + 4);
+      }
+      upgraded++;
+    }
+
+    return { upgraded: upgraded, totalGold: spentGold, totalOre: spentOre, totalSac: spentSac };
+  }
+
+  function renderBarHtml(plan, isEn) {
+    var en = !!isEn;
+    var chips = [
+      '<span class="dd-bs-be-chip">🔨 ' + (en
+        ? ('Crafted ' + plan.craftedCount + ' · Upgradable ' + plan.eligibleCount + ' (Cap +' + plan.maxEnh + ')')
+        : ('已穿镇锻 ' + plan.craftedCount + ' 件 · 可淬炼 ' + plan.eligibleCount + ' 件 (上限 +' + plan.maxEnh + ')')) + '</span>'
+    ];
+
+    if (plan.affordableCount > 0) {
+      var costParts = [plan.totalGold + 'G'];
+      if (plan.totalOre > 0) costParts.push(plan.totalOre + '⚒️');
+      if (plan.totalSac > 0) costParts.push(plan.totalSac + (en ? ' Drop Mat' : ' 掉落素材'));
+      chips.push('<span class="dd-bs-be-chip gold">💰 ' + (en ? 'Cost: ' : '合计：') + escHtml(costParts.join(' + ')) + '</span>');
+    } else if (plan.craftedCount === 0) {
+      chips.push('<span class="dd-bs-be-chip">' + (en ? 'Craft town gear to enable +1~+5 enhance' : '穿戴城镇打造的镇锻装备后可批量淬炼') + '</span>');
+    } else if (plan.eligibleCount === 0) {
+      chips.push('<span class="dd-bs-be-chip ok">' + (en ? ('✅ All crafted gear at +' + plan.maxEnh + ' cap') : ('✅ 全身镇锻已满当前上限 +' + plan.maxEnh)) + '</span>');
+    } else {
+      chips.push('<span class="dd-bs-be-chip warn">' + (en ? '⚠️ Insufficient Gold/Ore for +1' : '⚠️ 金币或精铁不足，暂无法批量强化') + '</span>');
+    }
+
+    var btnLabel = plan.affordableCount > 0
+      ? (en ? ('⚡ Enhance All +1 (' + plan.affordableCount + ')') : ('⚡ 一键全套+1 (' + plan.affordableCount + '件)'))
+      : (en ? '⚡ Enhance All +1' : '⚡ 一键全套+1');
+
+    return (
+      '<div class="dd-bs-be-info">' + chips.join('') + '</div>' +
+      '<button type="button" id="' + BTN_ID + '"' + (plan.affordableCount <= 0 ? ' disabled' : '') + '>' + escHtml(btnLabel) + '</button>'
+    );
+  }
+
+  function mount(gState, hero, equipById, maxEnh, getHeroMaxHpFn, isEn, onAfterEnhance) {
+    if (typeof document === 'undefined') return null;
+    var panel = document.getElementById('bsCraftPanel');
+    var body = document.getElementById('bsWorkbenchBody');
+    if (!panel || !body || !body.parentNode) return null;
+    injectStyles();
+
+    var bar = document.getElementById(BAR_ID);
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = BAR_ID;
+      panel.insertBefore(bar, body);
+    }
+
+    var plan = computeBatchEnhancePlan(gState, hero, equipById, maxEnh);
+    bar.innerHTML = renderBarHtml(plan, isEn);
+
+    var btn = document.getElementById(BTN_ID);
+    if (btn && plan.affordableCount > 0) {
+      btn.onclick = function () {
+        var res = executeBatchEnhance(gState, hero, equipById, maxEnh, getHeroMaxHpFn);
+        if (typeof onAfterEnhance === 'function') onAfterEnhance(res);
+      };
+    }
+    return plan;
+  }
+
+  global.DDBlacksmithBatchEnhance = {
+    version: 'm5_r61',
+    computeBatchEnhancePlan: computeBatchEnhancePlan,
+    executeBatchEnhance: executeBatchEnhance,
+    renderBarHtml: renderBarHtml,
+    mount: mount
+  };
+})(typeof window !== 'undefined' ? window : globalThis);;
+
+/* === MODULE: dd_rpg/dd_region_card_intel.js === */
+/* M5_R62: Expedition 7-Region Card Boss, Set-Drop & Torch-Drain Tactical Intel
+ * Enriches each region card inside #regionMapGrid with:
+ *   1. Recommended difficulty tier badge (live-compared against #mapDiffSelect)
+ *   2. Exact torch drain modifier (+15%, -10%, standard)
+ *   3. Owned gear collection count for that region (vault + equipped + crafted)
+ *   4. Regional Boss lineup preview (top 3 bosses + total count)
+ *   5. Regional exclusive Equipment Sets (3 sets per region with element icon & hover tooltip)
+ * Zero backdrop-filter, zero MutationObserver, 100% pure-function unit-testable.
+ */
+(function (root) {
+  'use strict';
+
+  var TIER_LABELS = {
+    zh: { apprentice: '见习', veteran: '老兵', champion: '冠军', darkest: '极暗' },
+    en: { apprentice: 'Apprentice', veteran: 'Veteran', champion: 'Champion', darkest: 'Darkest' },
+  };
+  var TIER_ORDER = { apprentice: 0, veteran: 1, champion: 2, darkest: 3 };
+  var ELEM_ICONS = {
+    freeze: '❄️',
+    burn: '🔥',
+    poison: '☠️',
+    bleed: '🩸',
+    shock: '⚡',
+    void: '🌀',
+    sunder: '💥',
+    curse: '🕯️',
+    holy: '✨',
+  };
+
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function resolveItemRegion(itemOrId, equipById) {
+    if (!itemOrId) return '';
+    if (typeof itemOrId === 'string') {
+      var ref = equipById && equipById[itemOrId];
+      return ref ? (ref.region || ref.regionId || '') : '';
+    }
+    if (typeof itemOrId === 'object') {
+      if (itemOrId.region) return itemOrId.region;
+      if (itemOrId.regionId) return itemOrId.regionId;
+      if (itemOrId.id && equipById && equipById[itemOrId.id]) {
+        return equipById[itemOrId.id].region || equipById[itemOrId.id].regionId || '';
+      }
+    }
+    return '';
+  }
+
+  function countOwnedRegionGear(state, regionId, equipById) {
+    if (!state || !regionId) return 0;
+    var count = 0;
+    var seenCrafted = {};
+    if (Array.isArray(state.vault)) {
+      for (var i = 0; i < state.vault.length; i++) {
+        var v = state.vault[i];
+        if (resolveItemRegion(v, equipById) === regionId) count++;
+        if (v && typeof v === 'string' && v.indexOf('crafted_') === 0) seenCrafted[v] = true;
+      }
+    }
+    if (Array.isArray(state.roster)) {
+      for (var r = 0; r < state.roster.length; r++) {
+        var h = state.roster[r];
+        if (!h || !h.equip || typeof h.equip !== 'object') continue;
+        var keys = Object.keys(h.equip);
+        for (var k = 0; k < keys.length; k++) {
+          var eqVal = h.equip[keys[k]];
+          if (!eqVal) continue;
+          if (resolveItemRegion(eqVal, equipById) === regionId) count++;
+          if (typeof eqVal === 'string' && eqVal.indexOf('crafted_') === 0) seenCrafted[eqVal] = true;
+        }
+      }
+    }
+    if (Array.isArray(state.craftedItems)) {
+      for (var c = 0; c < state.craftedItems.length; c++) {
+        var ci = state.craftedItems[c];
+        if (!ci || !ci.id || seenCrafted[ci.id]) continue;
+        if (resolveItemRegion(ci, equipById) === regionId) count++;
+      }
+    }
+    return count;
+  }
+
+  function computeRegionIntel(region, ctx) {
+    ctx = ctx || {};
+    var lang = ctx.lang === 'en' ? 'en' : 'zh';
+    var recTier = (region && region.recommendedTier) || 'apprentice';
+    var selDiff = ctx.selectedDiffId || 'apprentice';
+    var recOrd = TIER_ORDER[recTier] != null ? TIER_ORDER[recTier] : 0;
+    var selOrd = TIER_ORDER[selDiff] != null ? TIER_ORDER[selDiff] : 0;
+    var tierMatch = selOrd === recOrd ? 'match' : (selOrd > recOrd ? 'over' : 'under');
+
+    var torchMod = Number(region && region.torchDrainMod);
+    if (!isFinite(torchMod) || torchMod <= 0) torchMod = 1;
+    var torchDrainPct = Math.round((torchMod - 1) * 100);
+
+    var bosses = Array.isArray(region && region.bosses) ? region.bosses : [];
+    var bossNames = [];
+    for (var i = 0; i < Math.min(3, bosses.length); i++) {
+      var b = bosses[i];
+      var bn = lang === 'en' ? (b.en_name || b.zh_name || b.id) : (b.zh_name || b.en_name || b.id);
+      if (bn) bossNames.push(bn);
+    }
+
+    var allSets = Array.isArray(ctx.sets) ? ctx.sets : [];
+    var regionSets = [];
+    for (var s = 0; s < allSets.length; s++) {
+      var st = allSets[s];
+      if (!st || (st.region !== region.id && st.regionId !== region.id)) continue;
+      regionSets.push({
+        id: st.id,
+        zh: st.zh || st.en || st.id,
+        elem: st.elem || '',
+        elemIcon: ELEM_ICONS[st.elem] || '✨',
+        desc: st.desc || '',
+        setProcZh: (st.setProc && st.setProc.zh) ? st.setProc.zh : '',
+      });
+    }
+
+    var ownedGear = countOwnedRegionGear(ctx.state, region && region.id, ctx.equipById);
+    var recLabel = (TIER_LABELS[lang] && TIER_LABELS[lang][recTier]) || recTier;
+
+    return {
+      regionId: region ? region.id : '',
+      recommendedTier: recTier,
+      recommendedTierLabel: recLabel,
+      selectedDiffId: selDiff,
+      tierMatch: tierMatch,
+      torchDrainMod: torchMod,
+      torchDrainPct: torchDrainPct,
+      bossNames: bossNames,
+      bossTotal: bosses.length,
+      regionSets: regionSets,
+      ownedRegionGearCount: ownedGear,
+    };
+  }
+
+  function buildRegionIntelHtml(intel, lang) {
+    var en = lang === 'en';
+    var tierCls = intel.tierMatch === 'match'
+      ? 'dd-ri-tier-match'
+      : (intel.tierMatch === 'under' ? 'dd-ri-tier-warn' : 'dd-ri-tier-easy');
+    var tierNote = intel.tierMatch === 'match'
+      ? (en ? 'Matched' : '难度契合')
+      : (intel.tierMatch === 'under'
+        ? (en ? 'Under-tiered' : '建议提升难度')
+        : (en ? 'Higher Diff' : '越级挑战'));
+    var torchText = intel.torchDrainPct === 0
+      ? (en ? '🔥 Torch Std' : '🔥 标准火把')
+      : (intel.torchDrainPct > 0
+        ? (en ? ('🔥 Torch +' + intel.torchDrainPct + '%') : ('🔥 火把消耗 +' + intel.torchDrainPct + '%'))
+        : (en ? ('🔥 Torch ' + intel.torchDrainPct + '%') : ('🔥 火把消耗 ' + intel.torchDrainPct + '%')));
+    var torchCls = intel.torchDrainPct > 0 ? 'dd-ri-torch-hi' : (intel.torchDrainPct < 0 ? 'dd-ri-torch-lo' : '');
+    var gearText = en
+      ? ('📦 Owned ' + intel.ownedRegionGearCount)
+      : ('📦 已收装备 ' + intel.ownedRegionGearCount + ' 件');
+
+    var bossLine = '';
+    if (intel.bossNames.length > 0) {
+      var moreTxt = intel.bossTotal > intel.bossNames.length
+        ? (en ? (' +' + (intel.bossTotal - intel.bossNames.length)) : (' 等共' + intel.bossTotal + '位'))
+        : '';
+      bossLine =
+        '<div class="dd-ri-row dd-ri-boss">' +
+          '<span class="dd-ri-lbl">' + (en ? '👑 Bosses: ' : '👑 镇守首领：') + '</span>' +
+          '<span class="dd-ri-val">' + escHtml(intel.bossNames.join(' · ') + moreTxt) + '</span>' +
+        '</div>';
+    }
+
+    var setsLine = '';
+    if (intel.regionSets.length > 0) {
+      var pills = intel.regionSets.map(function (st) {
+        var tip = st.desc || st.setProcZh || st.zh;
+        return '<span class="dd-ri-set-pill" title="' + escHtml(tip) + '">' +
+          st.elemIcon + ' ' + escHtml(st.zh) +
+        '</span>';
+      }).join('');
+      setsLine =
+        '<div class="dd-ri-row dd-ri-sets">' +
+          '<span class="dd-ri-lbl">' + (en ? '🎁 Sets: ' : '🎁 专属套装：') + '</span>' +
+          '<span class="dd-ri-set-list">' + pills + '</span>' +
+        '</div>';
+    }
+
+    return (
+      '<div class="dd-reg-intel-block" data-region-intel="' + escHtml(intel.regionId) + '">' +
+        '<div class="dd-ri-badges">' +
+          '<span class="dd-ri-pill ' + tierCls + '">🎯 ' + (en ? 'Rec: ' : '推荐：') + escHtml(intel.recommendedTierLabel) + ' · ' + tierNote + '</span>' +
+          '<span class="dd-ri-pill ' + torchCls + '">' + torchText + '</span>' +
+          '<span class="dd-ri-pill">' + gearText + '</span>' +
+        '</div>' +
+        bossLine +
+        setsLine +
+      '</div>'
+    );
+  }
+
+  function injectStyles() {
+    if (typeof document === 'undefined') return;
+    if (document.getElementById('ddRegionCardIntelStyles')) return;
+    var st = document.createElement('style');
+    st.id = 'ddRegionCardIntelStyles';
+    st.textContent = [
+      '.dd-reg-intel-block{margin:8px 0 6px;padding:7px 9px;background:rgba(20,16,34,0.92);border:1px solid rgba(138,112,174,0.45);border-radius:10px;display:flex;flex-direction:column;gap:5px;font-size:11.5px;line-height:1.4;color:#e6ddf3;}',
+      '.dd-ri-badges{display:flex;flex-wrap:wrap;gap:5px;align-items:center;}',
+      '.dd-ri-pill{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(48,39,74,0.95);border:1px solid rgba(154,132,190,0.45);color:#efe6ff;white-space:nowrap;}',
+      '.dd-ri-tier-match{background:rgba(24,78,56,0.92);border-color:rgba(92,214,158,0.65);color:#c7ffe3;}',
+      '.dd-ri-tier-warn{background:rgba(88,58,20,0.92);border-color:rgba(245,190,82,0.65);color:#ffe4a6;}',
+      '.dd-ri-tier-easy{background:rgba(32,56,94,0.92);border-color:rgba(116,174,245,0.65);color:#d1e7ff;}',
+      '.dd-ri-torch-hi{background:rgba(94,36,28,0.92);border-color:rgba(235,120,96,0.6);color:#ffd0c4;}',
+      '.dd-ri-torch-lo{background:rgba(26,70,62,0.92);border-color:rgba(98,210,185,0.55);color:#c7fff0;}',
+      '.dd-ri-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px;}',
+      '.dd-ri-lbl{color:#bfaee0;font-weight:700;white-space:nowrap;}',
+      '.dd-ri-val{color:#f5ebd4;}',
+      '.dd-ri-set-list{display:inline-flex;flex-wrap:wrap;gap:4px;}',
+      '.dd-ri-set-pill{display:inline-flex;align-items:center;padding:1px 6px;border-radius:6px;background:rgba(62,46,96,0.9);border:1px solid rgba(212,175,92,0.45);color:#ffeab8;font-size:11px;font-weight:700;}',
+      '@media (max-width:520px){.dd-reg-intel-block{padding:6px 8px;font-size:11px;}.dd-ri-pill,.dd-ri-set-pill{font-size:10.5px;}}',
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function enhanceRegionCards(state, opts) {
+    if (typeof document === 'undefined') return 0;
+    opts = opts || {};
+    var grid = document.getElementById('regionMapGrid');
+    if (!grid) return 0;
+    injectStyles();
+
+    var regions = Array.isArray(opts.regions) ? opts.regions : (typeof root.DD_REGIONS !== 'undefined' ? root.DD_REGIONS : []);
+    var sets = Array.isArray(opts.sets) ? opts.sets : (typeof root.DD_SETS !== 'undefined' ? root.DD_SETS : []);
+    var equipById = opts.equipById || (typeof root.DD_EQUIP_BY_ID !== 'undefined' ? root.DD_EQUIP_BY_ID : null);
+    var diffSel = document.getElementById('mapDiffSelect');
+    var selectedDiffId = (diffSel && diffSel.value) || 'apprentice';
+    var lang = (state && state.lang === 'en') ? 'en' : 'zh';
+
+    var regById = {};
+    for (var i = 0; i < regions.length; i++) {
+      if (regions[i] && regions[i].id) regById[regions[i].id] = regions[i];
+    }
+
+    var btns = grid.querySelectorAll('[data-launch]');
+    var updated = 0;
+    for (var b = 0; b < btns.length; b++) {
+      var btn = btns[b];
+      var rid = btn.getAttribute('data-launch');
+      var reg = regById[rid];
+      if (!reg) continue;
+      var card = btn.parentElement;
+      if (!card) continue;
+      var prev = card.querySelector('.dd-reg-intel-block');
+      if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
+
+      var intel = computeRegionIntel(reg, {
+        sets: sets,
+        state: state,
+        selectedDiffId: selectedDiffId,
+        equipById: equipById,
+        lang: lang,
+      });
+      var wrap = document.createElement('div');
+      wrap.innerHTML = buildRegionIntelHtml(intel, lang);
+      var node = wrap.firstElementChild;
+      if (node) {
+        card.insertBefore(node, btn);
+        updated++;
+      }
+    }
+
+    if (diffSel && !diffSel.dataset.ddRegIntelBound) {
+      diffSel.dataset.ddRegIntelBound = '1';
+      diffSel.addEventListener('change', function () {
+        var liveState = (root.DDAppState && root.DDAppState.G) ? root.DDAppState.G : state;
+        enhanceRegionCards(liveState, opts);
+      });
+    }
+    return updated;
+  }
+
+  var api = {
+    TIER_LABELS: TIER_LABELS,
+    TIER_ORDER: TIER_ORDER,
+    ELEM_ICONS: ELEM_ICONS,
+    countOwnedRegionGear: countOwnedRegionGear,
+    computeRegionIntel: computeRegionIntel,
+    buildRegionIntelHtml: buildRegionIntelHtml,
+    enhanceRegionCards: enhanceRegionCards,
+  };
+
+  root.DDRegionCardIntel = api;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);;
+
+/* === MODULE: dd_rpg/dd_hamlet_facility_preview.js === */
+/* M5_R63: Hamlet Facility Next-Level Preview, Resource Shortage Readout & 44px Touch Upgrade Enhancement
+ * Enriches #hamletFacilitiesBar rendered by renderHamletFacilitiesBar():
+ *   1. Town development progress summary pill (totalLv/maxTotalLv + affordable upgrade count)
+ *   2. Per-facility mini level bar + exact Next-Level unlock preview (f.descByLv(lv + 1))
+ *   3. Exact resource shortage readout (gold / heirlooms deficit) or ready-to-upgrade badge
+ *   4. Upgrades all [data-up-fac] buttons to >=44px mobile touch targets with clean contrast
+ * Zero backdrop-filter, zero MutationObserver, 100% unit-testable pure functions.
+ */
+(function (root) {
+  'use strict';
+
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function computeFacilityPlans(state, facilities) {
+    var facState = (state && state.facilities) || {};
+    var gold = Math.max(0, Number(state && state.gold) || 0);
+    var heirlooms = Math.max(0, Number(state && state.heirlooms) || 0);
+    var list = Array.isArray(facilities) ? facilities : [];
+
+    var totalLv = 0;
+    var maxTotalLv = 0;
+    var upgradableCount = 0;
+    var plans = [];
+
+    for (var i = 0; i < list.length; i++) {
+      var f = list[i];
+      if (!f || !f.id) continue;
+      var maxLv = Number(f.maxLv) || 5;
+      var lv = Math.max(1, Math.min(maxLv, Number(facState[f.id]) || 1));
+      var isMax = lv >= maxLv;
+      var c = (!isMax && typeof f.cost === 'function') ? (f.cost(lv) || {}) : { gold: 0, heirlooms: 0 };
+      var costGold = Math.max(0, Number(c.gold) || 0);
+      var costHeirlooms = Math.max(0, Number(c.heirlooms) || 0);
+      var needGold = isMax ? 0 : Math.max(0, costGold - gold);
+      var needHeirlooms = isMax ? 0 : Math.max(0, costHeirlooms - heirlooms);
+      var canUpgrade = !isMax && needGold === 0 && needHeirlooms === 0;
+
+      totalLv += lv;
+      maxTotalLv += maxLv;
+      if (canUpgrade) upgradableCount++;
+
+      plans.push({
+        id: f.id,
+        zh: f.zh || f.id,
+        icon: f.icon || '🏰',
+        lv: lv,
+        maxLv: maxLv,
+        isMax: isMax,
+        progressPct: Math.round((lv / maxLv) * 100),
+        curDesc: typeof f.descByLv === 'function' ? String(f.descByLv(lv) || '') : '',
+        nextDesc: (!isMax && typeof f.descByLv === 'function') ? String(f.descByLv(lv + 1) || '') : '',
+        costGold: costGold,
+        costHeirlooms: costHeirlooms,
+        needGold: needGold,
+        needHeirlooms: needHeirlooms,
+        canUpgrade: canUpgrade,
+      });
+    }
+
+    return {
+      totalLv: totalLv,
+      maxTotalLv: maxTotalLv,
+      upgradableCount: upgradableCount,
+      plans: plans,
+    };
+  }
+
+  function formatShortageText(plan, lang) {
+    if (!plan || plan.isMax || plan.canUpgrade) return '';
+    var en = lang === 'en';
+    var parts = [];
+    if (plan.needGold > 0) parts.push(plan.needGold + '🪙');
+    if (plan.needHeirlooms > 0) parts.push(plan.needHeirlooms + '🏺');
+    if (!parts.length) return '';
+    return (en ? 'Need ' : '差 ') + parts.join(' + ');
+  }
+
+  function buildFacilitySummaryHtml(summary, lang) {
+    var en = lang === 'en';
+    var readyCls = summary.upgradableCount > 0 ? 'dd-fac-sum-ready' : 'dd-fac-sum-wait';
+    var readyTxt = summary.upgradableCount > 0
+      ? (en ? ('⚡ ' + summary.upgradableCount + ' Ready to Upgrade') : ('⚡ 当前可升级 ' + summary.upgradableCount + ' 项'))
+      : (en ? '⏳ Gather Gold / Heirlooms' : '⏳ 暂无可立即升级项');
+    return (
+      '<div id="ddHamletFacSummaryRow" class="dd-fac-sum-row">' +
+        '<span class="dd-fac-sum-pill">🏛️ ' + (en ? 'Town Lv ' : '城镇建设 ') + summary.totalLv + '/' + summary.maxTotalLv + '</span>' +
+        '<span class="dd-fac-sum-pill ' + readyCls + '">' + readyTxt + '</span>' +
+      '</div>'
+    );
+  }
+
+  function buildNextPreviewHtml(plan, lang) {
+    var en = lang === 'en';
+    var statusHtml = '';
+    if (plan.isMax) {
+      statusHtml = '<div class="dd-fac-status dd-fac-status-max">👑 ' + (en ? 'Max Level Reached' : '已达最高等级') + '</div>';
+    } else if (plan.canUpgrade) {
+      statusHtml = '<div class="dd-fac-status dd-fac-status-ready">✨ ' + (en ? 'Resources Ready' : '资源已齐，可立即升级') + '</div>';
+    } else {
+      statusHtml = '<div class="dd-fac-status dd-fac-status-short">⚠️ ' + escHtml(formatShortageText(plan, lang)) + '</div>';
+    }
+
+    var nextLine = plan.isMax
+      ? ''
+      : '<div class="dd-fac-next-txt"><span class="dd-fac-next-lbl">⬆️ ' + (en ? ('Lv.' + (plan.lv + 1) + ': ') : ('下级 Lv.' + (plan.lv + 1) + '：')) + '</span>' + escHtml(plan.nextDesc) + '</div>';
+
+    return (
+      '<div class="dd-fac-next-box" data-fac-preview="' + escHtml(plan.id) + '">' +
+        '<div class="dd-fac-prog-track"><div class="dd-fac-prog-fill" style="width:' + plan.progressPct + '%"></div></div>' +
+        nextLine +
+        statusHtml +
+      '</div>'
+    );
+  }
+
+  function injectStyles() {
+    if (typeof document === 'undefined') return;
+    if (document.getElementById('ddHamletFacPreviewStyles')) return;
+    var st = document.createElement('style');
+    st.id = 'ddHamletFacPreviewStyles';
+    st.textContent = [
+      '.dd-fac-sum-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;align-items:center;}',
+      '.dd-fac-sum-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(46,37,72,0.94);border:1px solid rgba(154,132,190,0.5);color:#efe6ff;}',
+      '.dd-fac-sum-ready{background:rgba(22,82,58,0.94);border-color:rgba(92,218,162,0.7);color:#c8ffe4;}',
+      '.dd-fac-sum-wait{background:rgba(52,44,70,0.88);border-color:rgba(148,136,176,0.45);color:#cfc6e2;}',
+      '.dd-fac-next-box{margin:6px 0 8px;padding:6px 8px;background:rgba(19,15,34,0.9);border:1px solid rgba(132,108,172,0.42);border-radius:8px;display:flex;flex-direction:column;gap:4px;font-size:11px;line-height:1.38;}',
+      '.dd-fac-prog-track{height:5px;border-radius:999px;background:rgba(62,50,92,0.85);overflow:hidden;}',
+      '.dd-fac-prog-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#d9a441,#ffe082);}',
+      '.dd-fac-next-txt{color:#e8def8;}',
+      '.dd-fac-next-lbl{color:#ffd875;font-weight:800;}',
+      '.dd-fac-status{font-size:10.5px;font-weight:800;}',
+      '.dd-fac-status-ready{color:#9ff7cb;}',
+      '.dd-fac-status-short{color:#ffcf87;}',
+      '.dd-fac-status-max{color:#ffe494;}',
+      '#hamletFacilitiesBar [data-up-fac]{min-height:44px !important;padding:8px 10px !important;font-size:12px !important;font-weight:800 !important;display:inline-flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;}',
+      '@media (max-width:960px) and (max-height:500px){.dd-fac-sum-row,.dd-fac-next-box{display:none !important;}}',
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function enhanceHamletFacilities(state, opts) {
+    if (typeof document === 'undefined') return 0;
+    opts = opts || {};
+    var bar = document.getElementById('hamletFacilitiesBar');
+    if (!bar) return 0;
+    injectStyles();
+
+    var facilities = Array.isArray(opts.facilities)
+      ? opts.facilities
+      : ((root.DDSystems && Array.isArray(root.DDSystems.DD_FACILITIES)) ? root.DDSystems.DD_FACILITIES : []);
+    if (!facilities.length) return 0;
+
+    var lang = (state && state.lang === 'en') ? 'en' : 'zh';
+    var summary = computeFacilityPlans(state, facilities);
+
+    var head = bar.querySelector('.hamlet-fac-head');
+    if (head) {
+      var prevSum = head.querySelector('#ddHamletFacSummaryRow');
+      if (prevSum && prevSum.parentNode) prevSum.parentNode.removeChild(prevSum);
+      var wrapSum = document.createElement('div');
+      wrapSum.innerHTML = buildFacilitySummaryHtml(summary, lang);
+      if (wrapSum.firstElementChild) head.appendChild(wrapSum.firstElementChild);
+    }
+
+    var planById = {};
+    for (var i = 0; i < summary.plans.length; i++) {
+      planById[summary.plans[i].id] = summary.plans[i];
+    }
+
+    var btns = bar.querySelectorAll('[data-up-fac]');
+    var enhanced = 0;
+    for (var b = 0; b < btns.length; b++) {
+      var btn = btns[b];
+      var fid = btn.getAttribute('data-up-fac');
+      var plan = planById[fid];
+      if (!plan) continue;
+      var card = btn.parentElement;
+      if (!card) continue;
+      var prevBox = card.querySelector('.dd-fac-next-box');
+      if (prevBox && prevBox.parentNode) prevBox.parentNode.removeChild(prevBox);
+      var wrapBox = document.createElement('div');
+      wrapBox.innerHTML = buildNextPreviewHtml(plan, lang);
+      if (wrapBox.firstElementChild) {
+        card.insertBefore(wrapBox.firstElementChild, btn);
+        enhanced++;
+      }
+    }
+    return enhanced;
+  }
+
+  var api = {
+    computeFacilityPlans: computeFacilityPlans,
+    formatShortageText: formatShortageText,
+    buildFacilitySummaryHtml: buildFacilitySummaryHtml,
+    buildNextPreviewHtml: buildNextPreviewHtml,
+    enhanceHamletFacilities: enhanceHamletFacilities,
+  };
+
+  if (typeof document !== 'undefined') {
+    var _bootFacPreview = function () {
+      var bar = document.getElementById('hamletFacilitiesBar');
+      if (bar && bar.querySelector('[data-up-fac]') && !bar.querySelector('.dd-fac-next-box')) {
+        enhanceHamletFacilities((root.DDAppState && root.DDAppState.G) || null, {});
+      }
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _bootFacPreview);
+    else _bootFacPreview();
+  }
+
+  root.DDHamletFacilityPreview = api;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);;
+
+/* === MODULE: dd_rpg/dd_party_synergy_and_rank_bar.js === */
+/* M5_R64: Party Formation Fit, Affiliation Aura Breakdown & One-Tap Optimal Rank Auto-Sort Bar
+ * Mounts #ddPartySynergyRankBar right above #rosterGrid (without touching .hamlet-footer height):
+ *   1. Evaluates current party rank fit against each hero's prefRanks (R1=index 0 .. R4=index 3)
+ *   2. Computes exact maximum-fit permutation across all <=24 permutations with minimal-swap tie-breaker
+ *   3. Displays live Affiliation Aura breakdown (order / chaos / wild: active vs 1-away progress)
+ *   4. Provides a 44px one-tap "🎯 一键最优站位" CTA button to fix misplaced heroes instantly
+ * Zero backdrop-filter, zero MutationObserver, defer-safe self-bootstrap, 100% unit-testable.
+ */
+(function (root) {
+  'use strict';
+
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function isRankFit(hero, rank) {
+    if (!hero) return true;
+    if (!Array.isArray(hero.prefRanks) || !hero.prefRanks.length) return true;
+    return hero.prefRanks.indexOf(rank) !== -1;
+  }
+
+  function permuteIndices(n) {
+    var results = [];
+    var arr = [];
+    for (var i = 0; i < n; i++) arr.push(i);
+    function gen(k) {
+      if (k === n) {
+        results.push(arr.slice());
+        return;
+      }
+      for (var j = k; j < n; j++) {
+        var tmp = arr[k]; arr[k] = arr[j]; arr[j] = tmp;
+        gen(k + 1);
+        tmp = arr[k]; arr[k] = arr[j]; arr[j] = tmp;
+      }
+    }
+    gen(0);
+    return results;
+  }
+
+  function computeOptimalPartyOrder(partyUids, roster) {
+    var uids = Array.isArray(partyUids) ? partyUids.filter(Boolean).slice(0, 4) : [];
+    var rosterArr = Array.isArray(roster) ? roster : [];
+    var byUid = {};
+    for (var i = 0; i < rosterArr.length; i++) {
+      if (rosterArr[i] && rosterArr[i].uid) byUid[rosterArr[i].uid] = rosterArr[i];
+    }
+
+    var heroes = uids.map(function (u) { return byUid[u] || null; }).filter(Boolean);
+    var n = heroes.length;
+    if (n === 0) {
+      return {
+        partyCount: 0,
+        currentFitCount: 0,
+        optimalFitCount: 0,
+        misplacedCount: 0,
+        misplacedNames: [],
+        optimalUids: [],
+        needsReorder: false,
+      };
+    }
+
+    var currentFitCount = 0;
+    var misplacedNames = [];
+    for (var r = 0; r < n; r++) {
+      var rank = r + 1;
+      if (isRankFit(heroes[r], rank)) {
+        currentFitCount++;
+      } else {
+        misplacedNames.push('R' + rank + ' ' + (heroes[r].zh_name || heroes[r].id || 'Hero'));
+      }
+    }
+
+    var perms = permuteIndices(n);
+    var bestPerm = null;
+    var bestFit = -1;
+    var bestStay = -1;
+    var bestPrefDist = 9999;
+
+    for (var p = 0; p < perms.length; p++) {
+      var perm = perms[p];
+      var fit = 0;
+      var stay = 0;
+      var prefDist = 0;
+      for (var pos = 0; pos < n; pos++) {
+        var h = heroes[perm[pos]];
+        var rankNum = pos + 1;
+        if (isRankFit(h, rankNum)) fit++;
+        if (perm[pos] === pos) stay++;
+        if (Array.isArray(h.prefRanks) && h.prefRanks.length) {
+          var minD = 99;
+          for (var k = 0; k < h.prefRanks.length; k++) {
+            var d = Math.abs(h.prefRanks[k] - rankNum);
+            if (d < minD) minD = d;
+          }
+          prefDist += minD;
+        }
+      }
+      if (
+        fit > bestFit ||
+        (fit === bestFit && prefDist < bestPrefDist) ||
+        (fit === bestFit && prefDist === bestPrefDist && stay > bestStay)
+      ) {
+        bestFit = fit;
+        bestPrefDist = prefDist;
+        bestStay = stay;
+        bestPerm = perm;
+      }
+    }
+
+    var optimalUids = bestPerm ? bestPerm.map(function (idx) { return heroes[idx].uid; }) : uids.slice();
+    var needsReorder = bestFit > currentFitCount;
+    // Also allow fixing order if current has misplaced heroes and optimal strictly lowers total prefDist
+    if (!needsReorder && misplacedNames.length > 0) {
+      var curDist = 0;
+      for (var c = 0; c < n; c++) {
+        var hc = heroes[c];
+        if (Array.isArray(hc.prefRanks) && hc.prefRanks.length) {
+          var md = 99;
+          for (var ck = 0; ck < hc.prefRanks.length; ck++) {
+            var cd = Math.abs(hc.prefRanks[ck] - (c + 1));
+            if (cd < md) md = cd;
+          }
+          curDist += md;
+        }
+      }
+      if (bestPrefDist < curDist) needsReorder = true;
+    }
+
+    return {
+      partyCount: n,
+      currentFitCount: currentFitCount,
+      optimalFitCount: bestFit,
+      misplacedCount: misplacedNames.length,
+      misplacedNames: misplacedNames,
+      optimalUids: optimalUids,
+      needsReorder: needsReorder,
+    };
+  }
+
+  function computeAffiliationBreakdown(partyHeroes, ddSystems) {
+    var sys = ddSystems || root.DDSystems || null;
+    var affMap = (sys && sys.DD_AFFILIATIONS) || {
+      order: { id: 'order', zh: '圣辉秩序', icon: '☀️', auraDesc: '同阵营≥2人：全队受压-10%、美德率+6%' },
+      chaos: { id: 'chaos', zh: '深渊异端', icon: '🔮', auraDesc: '同阵营≥2人：全队元素反应+18%、暴击+4%' },
+      wild: { id: 'wild', zh: '秘境自然', icon: '🌿', auraDesc: '同阵营≥2人：全队速度+1、抗性+12%' },
+    };
+    var counts = { order: 0, chaos: 0, wild: 0 };
+    var heroes = Array.isArray(partyHeroes) ? partyHeroes : [];
+    for (var i = 0; i < heroes.length; i++) {
+      var h = heroes[i];
+      if (!h) continue;
+      var aff = (sys && typeof sys.getHeroAffiliation === 'function')
+        ? sys.getHeroAffiliation(h.id || h)
+        : (h.affiliation || null);
+      var aid = aff && typeof aff === 'object' ? aff.id : aff;
+      if (aid && counts[aid] != null) counts[aid]++;
+    }
+    var keys = ['order', 'chaos', 'wild'];
+    var items = [];
+    var activeCount = 0;
+    for (var k = 0; k < keys.length; k++) {
+      var id = keys[k];
+      var def = affMap[id] || { id: id, zh: id, icon: '✨', auraDesc: '' };
+      var cnt = counts[id] || 0;
+      var active = cnt >= 2;
+      if (active) activeCount++;
+      items.push({
+        id: id,
+        zh: def.zh || id,
+        icon: def.icon || '✨',
+        auraDesc: def.auraDesc || '',
+        count: cnt,
+        active: active,
+        oneAway: cnt === 1,
+      });
+    }
+    return { activeCount: activeCount, items: items };
+  }
+
+  function buildSynergyRankBarHtml(orderInfo, affInfo, lang) {
+    var en = lang === 'en';
+    var fitCls = orderInfo.misplacedCount === 0 ? 'dd-psr-ok' : 'dd-psr-warn';
+    var fitTxt = orderInfo.partyCount === 0
+      ? (en ? '⚠️ No active party' : '⚠️ 尚未编入出战英雄')
+      : (orderInfo.misplacedCount === 0
+        ? (en ? ('✅ Ranks Fit ' + orderInfo.currentFitCount + '/' + orderInfo.partyCount) : ('✅ 站位全契合 ' + orderInfo.currentFitCount + '/' + orderInfo.partyCount))
+        : (en ? ('⚠️ ' + orderInfo.misplacedCount + ' Misplaced (' + orderInfo.currentFitCount + '/' + orderInfo.partyCount + ')') : ('⚠️ ' + orderInfo.misplacedCount + ' 人错位（' + orderInfo.currentFitCount + '/' + orderInfo.partyCount + ' 契合）')));
+
+    var affPills = affInfo.items.map(function (it) {
+      var cls = it.active ? 'dd-psr-aff-on' : (it.oneAway ? 'dd-psr-aff-near' : 'dd-psr-aff-off');
+      var tag = it.active ? (en ? ' · Active' : ' · 已激活') : (it.oneAway ? (en ? ' · 1 away' : ' · 差1人') : '');
+      return '<span class="dd-psr-pill ' + cls + '" title="' + escHtml(it.auraDesc) + '">' +
+        it.icon + ' ' + escHtml(it.zh) + ' ' + it.count + '/2' + tag +
+      '</span>';
+    }).join('');
+
+    var btnDisabled = !orderInfo.needsReorder ? 'disabled' : '';
+    var btnCls = orderInfo.needsReorder ? 'q-btn q-btn-gold' : 'q-btn';
+    var btnLabel = orderInfo.needsReorder
+      ? (en ? ('🎯 Auto-Sort Ranks (' + orderInfo.currentFitCount + '→' + orderInfo.optimalFitCount + ')') : ('🎯 一键最优站位（' + orderInfo.currentFitCount + '→' + orderInfo.optimalFitCount + ' 契合）'))
+      : (en ? '✅ Formation Optimal' : '✅ 当前站位已达最优');
+
+    return (
+      '<div id="ddPartySynergyRankBar" class="dd-psr-bar">' +
+        '<div class="dd-psr-top">' +
+          '<span class="dd-psr-pill ' + fitCls + '">' + fitTxt + '</span>' +
+          affPills +
+        '</div>' +
+        '<button type="button" id="btnAutoSortPartyRanks" class="' + btnCls + ' dd-psr-btn" ' + btnDisabled + '>' + btnLabel + '</button>' +
+      '</div>'
+    );
+  }
+
+  function injectStyles() {
+    if (typeof document === 'undefined') return;
+    if (document.getElementById('ddPartySynergyRankStyles')) return;
+    var st = document.createElement('style');
+    st.id = 'ddPartySynergyRankStyles';
+    st.textContent = [
+      '.dd-psr-bar{margin:8px 0 10px;padding:8px 10px;background:rgba(22,18,38,0.94);border:1px solid rgba(146,122,188,0.48);border-radius:11px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;}',
+      '.dd-psr-top{display:flex;flex-wrap:wrap;gap:5px;align-items:center;flex:1 1 220px;}',
+      '.dd-psr-pill{display:inline-flex;align-items:center;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;border:1px solid rgba(154,132,190,0.45);background:rgba(44,36,68,0.92);color:#e9e1f8;}',
+      '.dd-psr-ok{background:rgba(22,82,58,0.92);border-color:rgba(92,218,162,0.68);color:#c8ffe4;}',
+      '.dd-psr-warn{background:rgba(94,48,24,0.94);border-color:rgba(244,174,78,0.72);color:#ffe2a8;}',
+      '.dd-psr-aff-on{background:rgba(66,46,104,0.95);border-color:rgba(232,192,98,0.72);color:#fff0be;}',
+      '.dd-psr-aff-near{background:rgba(46,42,74,0.92);border-color:rgba(162,146,204,0.55);color:#dcd3f2;}',
+      '.dd-psr-aff-off{background:rgba(32,28,50,0.78);border-color:rgba(116,104,148,0.35);color:#9f96b8;}',
+      '.dd-psr-btn{min-height:44px !important;padding:8px 14px !important;font-size:12px !important;font-weight:800 !important;flex:0 0 auto;}',
+      '@media (max-width:520px){.dd-psr-btn{width:100%;}.dd-psr-pill{font-size:10.5px;}}',
+      '@media (max-height:460px) and (orientation:landscape){.dd-psr-bar{display:none !important;}}',
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function renderPartySynergyBar(state, opts) {
+    if (typeof document === 'undefined') return null;
+    opts = opts || {};
+    var rosterGrid = document.getElementById('rosterGrid');
+    if (!rosterGrid || !rosterGrid.parentNode) return null;
+    injectStyles();
+
+    var liveG = state || (root.DDAppState && root.DDAppState.G) || null;
+    if (!liveG) return null;
+
+    var orderInfo = computeOptimalPartyOrder(liveG.partyUids, liveG.roster);
+    var partyHeroes = (liveG.partyUids || []).map(function (u) {
+      return (liveG.roster || []).find(function (h) { return h && h.uid === u; });
+    }).filter(Boolean);
+    var affInfo = computeAffiliationBreakdown(partyHeroes, opts.ddSystems || root.DDSystems);
+    var lang = liveG.lang === 'en' ? 'en' : 'zh';
+
+    var prev = document.getElementById('ddPartySynergyRankBar');
+    if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
+
+    var wrap = document.createElement('div');
+    wrap.innerHTML = buildSynergyRankBarHtml(orderInfo, affInfo, lang);
+    var node = wrap.firstElementChild;
+    if (!node) return null;
+
+    // Insert right before #rosterGrid (or right before #ddRosterFilterBar if M5_R55 mounted it)
+    var filterBar = rosterGrid.parentNode.querySelector('#ddRosterFilterBar');
+    var anchor = (filterBar && filterBar.parentNode === rosterGrid.parentNode) ? filterBar : rosterGrid;
+    rosterGrid.parentNode.insertBefore(node, anchor);
+
+    var btn = document.getElementById('btnAutoSortPartyRanks');
+    if (btn && orderInfo.needsReorder) {
+      btn.onclick = function () {
+        var g = (root.DDAppState && root.DDAppState.G) || liveG;
+        if (!g) return;
+        var fresh = computeOptimalPartyOrder(g.partyUids, g.roster);
+        if (!fresh.needsReorder) return;
+        g.partyUids = fresh.optimalUids.slice();
+        if (typeof opts.onSorted === 'function') {
+          opts.onSorted(fresh);
+        } else {
+          renderPartySynergyBar(g, opts);
+        }
+      };
+    }
+    return { orderInfo: orderInfo, affInfo: affInfo };
+  }
+
+  var api = {
+    isRankFit: isRankFit,
+    computeOptimalPartyOrder: computeOptimalPartyOrder,
+    computeAffiliationBreakdown: computeAffiliationBreakdown,
+    buildSynergyRankBarHtml: buildSynergyRankBarHtml,
+    renderPartySynergyBar: renderPartySynergyBar,
+  };
+
+  if (typeof document !== 'undefined') {
+    var _bootPartySynergy = function () {
+      var rg = document.getElementById('rosterGrid');
+      if (rg && !document.getElementById('ddPartySynergyRankBar')) {
+        renderPartySynergyBar((root.DDAppState && root.DDAppState.G) || null, {});
+      }
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _bootPartySynergy);
+    else { _bootPartySynergy(); if (typeof window !== 'undefined' && document.readyState !== 'complete') window.addEventListener('load', _bootPartySynergy); }
+  }
+
+  root.DDPartySynergyRankBar = api;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);;
+
+/* === MODULE: dd_rpg/dd_hero_path_delta_and_party_strip.js === */
+/* M5_R65: Hero Path Party Quick-Switch Strip & Live Stat-Delta Comparison Chips
+ * Enriches #campHeroPathsSection rendered by renderCampHeroPathsSection():
+ *   1. Displays a party-wide specialization status pill (e.g., "🧭 小队专精 2/4") + 44px quick-switch
+ *      pills for each active party hero showing their current Hero Path name.
+ *   2. Injects exact color-coded stat delta chips (vs. the hero's currently active path) onto every
+ *      candidate .camp-path-card (HP, DMG%, CRIT%, PROT%, SPD, DODGE, REACT%, HEAL%) so build
+ *      trade-offs are immediately readable without mental arithmetic.
+ * Zero backdrop-filter, zero MutationObserver, defer-safe self-bootstrap, 100% unit-testable.
+ */
+(function (root) {
+  'use strict';
+
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function resolvePathObj(hero, state, ddSystems) {
+    var sys = ddSystems || root.DDSystems;
+    var rawId = (hero && hero.heroPath) || (state && state.heroPaths && hero && state.heroPaths[hero.id]) || 'wanderer';
+    if (sys && typeof sys.resolveHeroPath === 'function') {
+      return sys.resolveHeroPath(hero && hero.id, rawId) || { id: rawId, zh: rawId, icon: '🧭' };
+    }
+    return { id: rawId, zh: rawId, icon: '🧭' };
+  }
+
+  function computeEffectiveSnapshot(hero, pathId, ddSystems) {
+    var sys = ddSystems || root.DDSystems;
+    var pm = (sys && typeof sys.computeHeroProgressionMods === 'function')
+      ? (sys.computeHeroProgressionMods(Object.assign({}, hero, { heroPath: pathId })) || {})
+      : {};
+    var base = (hero && hero.stats) || {};
+    return {
+      hp: Math.max(12, Math.round((base.maxHp || 40) * (1 + (pm.maxHpPct || 0) / 100))),
+      dmgPct: Number(pm.dmgPct) || 0,
+      crit: Number(pm.crit) || 0,
+      prot: Math.max(0, Math.min(60, (base.prot || 5) + (pm.prot || 0))),
+      spd: (base.spd || 5) + (pm.spd || 0),
+      dodge: (base.dodge || 10) + (pm.dodge || 0),
+      reactDmgPct: Number(pm.reactDmgPct) || 0,
+      healPct: Number(pm.healPct) || 0,
+    };
+  }
+
+  function computePathStatDeltas(hero, candidatePathId, activePathId, ddSystems, lang) {
+    var en = lang === 'en';
+    var cur = computeEffectiveSnapshot(hero, activePathId, ddSystems);
+    var cand = computeEffectiveSnapshot(hero, candidatePathId, ddSystems);
+    var fields = [
+      { key: 'hp', zh: '生命', en: 'HP', suffix: '' },
+      { key: 'dmgPct', zh: '伤害', en: 'DMG', suffix: '%' },
+      { key: 'crit', zh: '暴击', en: 'CRIT', suffix: '%' },
+      { key: 'prot', zh: '护甲', en: 'PROT', suffix: '%' },
+      { key: 'spd', zh: '速度', en: 'SPD', suffix: '' },
+      { key: 'dodge', zh: '闪避', en: 'DODGE', suffix: '' },
+      { key: 'reactDmgPct', zh: '反应', en: 'REACT', suffix: '%' },
+      { key: 'healPct', zh: '治疗', en: 'HEAL', suffix: '%' },
+    ];
+    var deltas = [];
+    for (var i = 0; i < fields.length; i++) {
+      var f = fields[i];
+      var d = cand[f.key] - cur[f.key];
+      if (!d) continue;
+      deltas.push({
+        key: f.key,
+        delta: d,
+        positive: d > 0,
+        label: (en ? f.en : f.zh) + (d > 0 ? '+' : '') + d + f.suffix,
+      });
+    }
+    return deltas;
+  }
+
+  function computePartyPathSummary(state, selectedUid, ddSystems) {
+    var g = state || {};
+    var roster = Array.isArray(g.roster) ? g.roster : [];
+    var partyUids = Array.isArray(g.partyUids) ? g.partyUids : [];
+    var byUid = {};
+    for (var i = 0; i < roster.length; i++) {
+      if (roster[i] && roster[i].uid) byUid[roster[i].uid] = roster[i];
+    }
+    var members = [];
+    var specializedCount = 0;
+    for (var p = 0; p < partyUids.length; p++) {
+      var h = byUid[partyUids[p]];
+      if (!h) continue;
+      var pathObj = resolvePathObj(h, g, ddSystems);
+      var isSpecialized = pathObj.id !== 'wanderer';
+      if (isSpecialized) specializedCount++;
+      members.push({
+        rank: p + 1,
+        uid: h.uid,
+        id: h.id,
+        name: h.zh_name || h.id,
+        pathId: pathObj.id,
+        pathName: pathObj.zh || pathObj.id,
+        pathIcon: pathObj.icon || '🧭',
+        isSpecialized: isSpecialized,
+        isSelected: h.uid === selectedUid,
+      });
+    }
+    return {
+      partyCount: members.length,
+      specializedCount: specializedCount,
+      members: members,
+    };
+  }
+
+  function buildPartyStripHtml(summary, lang) {
+    var en = lang === 'en';
+    var statusCls = summary.specializedCount === summary.partyCount && summary.partyCount > 0
+      ? 'dd-hp-sum-done'
+      : 'dd-hp-sum-hint';
+    var statusTxt = summary.partyCount === 0
+      ? (en ? '🧭 No active party' : '🧭 暂无出战小队')
+      : (en
+        ? ('🧭 Party Paths ' + summary.specializedCount + '/' + summary.partyCount + ' Specialized')
+        : ('🧭 出战小队道途专精 ' + summary.specializedCount + '/' + summary.partyCount));
+
+    var pills = summary.members.map(function (m) {
+      var cls = 'dd-hp-member-btn' + (m.isSelected ? ' active' : '') + (m.isSpecialized ? ' spec' : '');
+      return '<button type="button" class="' + cls + '" data-path-hero-uid="' + escHtml(m.uid) + '">' +
+        '<span class="dd-hp-m-rank">R' + m.rank + '</span>' +
+        '<span class="dd-hp-m-name">' + escHtml(m.name) + '</span>' +
+        '<span class="dd-hp-m-path">' + m.pathIcon + ' ' + escHtml(m.pathName) + '</span>' +
+      '</button>';
+    }).join('');
+
+    return (
+      '<div id="ddPathPartyStrip" class="dd-hp-strip">' +
+        '<div class="dd-hp-strip-head">' +
+          '<span class="dd-hp-sum-pill ' + statusCls + '">' + statusTxt + '</span>' +
+          '<span class="dd-hp-tip">' + (en ? 'Tap hero to compare stat deltas' : '点选出战英雄直看道途属性差值') + '</span>' +
+        '</div>' +
+        '<div class="dd-hp-member-row">' + pills + '</div>' +
+      '</div>'
+    );
+  }
+
+  function buildDeltaChipsHtml(deltas, isActive, lang) {
+    var en = lang === 'en';
+    if (isActive) {
+      return '<div class="dd-hp-delta-row"><span class="dd-hp-d-cur">✦ ' + (en ? 'Active Path Baseline' : '当前启用道途基准') + '</span></div>';
+    }
+    if (!deltas || !deltas.length) {
+      return '<div class="dd-hp-delta-row"><span class="dd-hp-d-eq">' + (en ? 'Same base stats' : '基础属性持平') + '</span></div>';
+    }
+    var chips = deltas.map(function (d) {
+      return '<span class="dd-hp-d-chip ' + (d.positive ? 'pos' : 'neg') + '">' + escHtml(d.label) + '</span>';
+    }).join('');
+    return '<div class="dd-hp-delta-row"><span class="dd-hp-d-lbl">' + (en ? 'vs Cur:' : '较当前:') + '</span>' + chips + '</div>';
+  }
+
+  function injectStyles() {
+    if (typeof document === 'undefined') return;
+    if (document.getElementById('ddHeroPathDeltaStyles')) return;
+    var st = document.createElement('style');
+    st.id = 'ddHeroPathDeltaStyles';
+    st.textContent = [
+      '.dd-hp-strip{margin:6px 0 10px;padding:8px 9px;background:rgba(20,16,36,0.92);border:1px solid rgba(142,118,184,0.44);border-radius:10px;display:flex;flex-direction:column;gap:7px;}',
+      '.dd-hp-strip-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;}',
+      '.dd-hp-sum-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;}',
+      '.dd-hp-sum-done{background:rgba(22,82,58,0.92);border:1px solid rgba(92,218,162,0.68);color:#c8ffe4;}',
+      '.dd-hp-sum-hint{background:rgba(56,42,88,0.94);border:1px solid rgba(212,175,92,0.58);color:#ffe9b5;}',
+      '.dd-hp-tip{font-size:11px;color:#b8acd0;}',
+      '.dd-hp-member-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}',
+      '@media (min-width:720px){.dd-hp-member-row{grid-template-columns:repeat(4,minmax(0,1fr));}}',
+      '.dd-hp-member-btn{min-height:44px;padding:6px 8px;border-radius:9px;background:rgba(36,29,58,0.94);border:1px solid rgba(142,120,180,0.45);color:#efe6ff;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;cursor:pointer;text-align:left;box-sizing:border-box;}',
+      '.dd-hp-member-btn.active{background:rgba(70,50,108,0.96);border-color:#f5c556;box-shadow:0 0 0 1px rgba(245,197,86,0.45);}',
+      '.dd-hp-member-btn.spec .dd-hp-m-path{color:#9ff7cb;}',
+      '.dd-hp-m-rank{font-size:10px;font-weight:900;color:#ffd875;}',
+      '.dd-hp-m-name{font-size:11.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}',
+      '.dd-hp-m-path{font-size:10.5px;color:#c9bedf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}',
+      '.dd-hp-delta-row{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:5px;}',
+      '.dd-hp-d-lbl{font-size:10.5px;color:#b6a9ce;font-weight:700;}',
+      '.dd-hp-d-chip{display:inline-flex;align-items:center;padding:1px 6px;border-radius:6px;font-size:10.5px;font-weight:800;}',
+      '.dd-hp-d-chip.pos{background:rgba(22,82,58,0.92);border:1px solid rgba(92,218,162,0.58);color:#c8ffe4;}',
+      '.dd-hp-d-chip.neg{background:rgba(94,32,36,0.92);border:1px solid rgba(238,118,118,0.58);color:#ffd2d2;}',
+      '.dd-hp-d-cur{font-size:10.5px;font-weight:800;color:#ffe494;}',
+      '.dd-hp-d-eq{font-size:10.5px;color:#b8acd0;}',
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function enhanceCampHeroPaths(state, opts) {
+    if (typeof document === 'undefined') return 0;
+    opts = opts || {};
+    var box = document.getElementById('campHeroPathsSection');
+    if (!box) return 0;
+    var sel = document.getElementById('campPathHeroSelect');
+    if (!sel) return 0;
+    injectStyles();
+
+    var liveG = state || (root.DDAppState && root.DDAppState.G) || null;
+    if (!liveG || !Array.isArray(liveG.roster)) return 0;
+    var ddSystems = opts.ddSystems || root.DDSystems;
+    var lang = liveG.lang === 'en' ? 'en' : 'zh';
+    var selectedUid = sel.value;
+    var hero = liveG.roster.find(function (h) { return h && h.uid === selectedUid; }) || liveG.roster[0];
+    if (!hero) return 0;
+
+    // 1. Mount party quick-switch strip right below .camp-paths-bar
+    var prevStrip = box.querySelector('#ddPathPartyStrip');
+    if (prevStrip && prevStrip.parentNode) prevStrip.parentNode.removeChild(prevStrip);
+    var summary = computePartyPathSummary(liveG, hero.uid, ddSystems);
+    var wrapStrip = document.createElement('div');
+    wrapStrip.innerHTML = buildPartyStripHtml(summary, lang);
+    var stripNode = wrapStrip.firstElementChild;
+    var grid = box.querySelector('.camp-paths-grid');
+    if (stripNode && grid && grid.parentNode) {
+      grid.parentNode.insertBefore(stripNode, grid);
+      stripNode.querySelectorAll('[data-path-hero-uid]').forEach(function (btn) {
+        btn.onclick = function () {
+          var targetUid = btn.getAttribute('data-path-hero-uid');
+          var liveSel = document.getElementById('campPathHeroSelect');
+          if (liveSel && targetUid && liveSel.value !== targetUid) {
+            liveSel.value = targetUid;
+            if (typeof liveSel.onchange === 'function') liveSel.onchange();
+            else liveSel.dispatchEvent(new Event('change'));
+          }
+        };
+      });
+    }
+
+    // 2. Inject stat delta chips into each .camp-path-card
+    var activePathId = resolvePathObj(hero, liveG, ddSystems).id;
+    var cards = box.querySelectorAll('.camp-path-card[data-camp-path-id]');
+    var updated = 0;
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      var pid = card.getAttribute('data-camp-path-id');
+      var prevDelta = card.querySelector('.dd-hp-delta-row');
+      if (prevDelta && prevDelta.parentNode) prevDelta.parentNode.removeChild(prevDelta);
+      var isAct = pid === activePathId;
+      var deltas = isAct ? [] : computePathStatDeltas(hero, pid, activePathId, ddSystems, lang);
+      var w = document.createElement('div');
+      w.innerHTML = buildDeltaChipsHtml(deltas, isAct, lang);
+      if (w.firstElementChild) {
+        card.appendChild(w.firstElementChild);
+        updated++;
+      }
+    }
+    return updated;
+  }
+
+  var api = {
+    computeEffectiveSnapshot: computeEffectiveSnapshot,
+    computePathStatDeltas: computePathStatDeltas,
+    computePartyPathSummary: computePartyPathSummary,
+    buildPartyStripHtml: buildPartyStripHtml,
+    buildDeltaChipsHtml: buildDeltaChipsHtml,
+    enhanceCampHeroPaths: enhanceCampHeroPaths,
+  };
+
+  if (typeof document !== 'undefined') {
+    var _bootPathDelta = function () {
+      var box = document.getElementById('campHeroPathsSection');
+      if (box && document.getElementById('campPathHeroSelect') && !document.getElementById('ddPathPartyStrip')) {
+        enhanceCampHeroPaths((root.DDAppState && root.DDAppState.G) || null, {});
+      }
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _bootPathDelta);
+    else _bootPathDelta();
+  }
+
+  root.DDHeroPathDeltaStrip = api;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);;
+
+/* === MODULE: dd_rpg/dd_campfire_triage_advisor.js === */
+/* M5_R66: Dungeon Campfire Squad Triage Strip & One-Tap Smart Camp Plan
+ * Enriches the active campfire card inside renderExplorationProp() when exp.activeCamp is open:
+ *   1. Shows live squad triage pills (avg/min HP%, max Stress, Torch, Injured/Diseased counts)
+ *   2. Computes a need-ranked camp skill plan fitting within remaining ac.points (prevent ambush,
+ *      cure disease/injury, heal low HP, relieve high stress, boost torch/offense)
+ *   3. Highlights recommended .camp-skill-btn cards and offers a 44px one-tap "⚡ 一键执行推荐扎营" CTA
+ *   4. Ensures campfire skill buttons and #btnFinishCamp meet >=44px mobile touch targets
+ * Zero backdrop-filter, zero MutationObserver, 100% pure-function unit-testable.
+ */
+(function (root) {
+  'use strict';
+
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getMaxHpSafe(hero, getHeroMaxHpFn) {
+    if (typeof getHeroMaxHpFn === 'function') {
+      var v = Number(getHeroMaxHpFn(hero));
+      if (isFinite(v) && v > 0) return v;
+    }
+    var s = hero && hero.stats && Number(hero.stats.maxHp);
+    if (isFinite(s) && s > 0) return s;
+    return Math.max(1, Number(hero && hero.maxHp) || 50);
+  }
+
+  function computeCampTriagePlan(state, campSkills, opts) {
+    opts = opts || {};
+    var g = state || {};
+    var exp = g.exp || {};
+    var ac = exp.activeCamp || { points: 0, used: [], guarded: false };
+    var skills = Array.isArray(campSkills) ? campSkills : [];
+    var roster = Array.isArray(g.roster) ? g.roster : [];
+    var partyUids = Array.isArray(g.partyUids) ? g.partyUids : [];
+    var party = partyUids.map(function (u) {
+      return roster.find(function (h) { return h && h.uid === u; });
+    }).filter(Boolean);
+
+    var sumHpPct = 0;
+    var minHpPct = 100;
+    var maxStress = 0;
+    var injuredCount = 0;
+    var diseasedCount = 0;
+
+    for (var i = 0; i < party.length; i++) {
+      var h = party[i];
+      var mhp = getMaxHpSafe(h, opts.getHeroMaxHp);
+      var hp = Math.max(0, Number(h.hp) || 0);
+      var pct = Math.round((hp / mhp) * 100);
+      sumHpPct += pct;
+      if (pct < minHpPct) minHpPct = pct;
+      var st = Math.max(0, Number(h.stress) || 0);
+      if (st > maxStress) maxStress = st;
+      if (h.injured) injuredCount++;
+      if (Array.isArray(h.diseases) && h.diseases.length > 0) diseasedCount++;
+    }
+    var avgHpPct = party.length ? Math.round(sumHpPct / party.length) : 100;
+    if (!party.length) minHpPct = 100;
+    var torch = Math.max(0, Math.min(100, Math.round(Number(exp.torch) || 0)));
+
+    var usedSet = {};
+    var usedArr = Array.isArray(ac.used) ? ac.used : [];
+    for (var u = 0; u < usedArr.length; u++) usedSet[usedArr[u]] = true;
+
+    var scored = [];
+    for (var s = 0; s < skills.length; s++) {
+      var sk = skills[s];
+      if (!sk || !sk.id || usedSet[sk.id]) continue;
+      var score = 10;
+      if (sk.preventAmbush) {
+        score = ac.guarded ? 1 : 100;
+      } else if (sk.cureDisease) {
+        score = diseasedCount > 0 ? 92 : (minHpPct < 60 ? 52 : 18);
+      } else if (sk.healPct && sk.cureInjury) {
+        score = (injuredCount > 0 || minHpPct < 65) ? 88 : (avgHpPct < 88 ? 62 : 22);
+      } else if (sk.stressHeal) {
+        score = maxStress >= 55 ? 86 : (maxStress >= 25 ? 68 : 34);
+      } else if (sk.torch) {
+        score = torch < 55 ? 80 : 58;
+      } else if (sk.buff && sk.buff.dmgPct) {
+        score = 64;
+      }
+      scored.push({ sk: sk, score: score });
+    }
+    scored.sort(function (a, b) { return b.score - a.score; });
+
+    var budget = Math.max(0, Number(ac.points) || 0);
+    var recSkills = [];
+    var totalCost = 0;
+    for (var k = 0; k < scored.length; k++) {
+      var item = scored[k];
+      var cost = Math.max(0, Number(item.sk.cost) || 0);
+      if (cost <= budget) {
+        recSkills.push(item.sk);
+        budget -= cost;
+        totalCost += cost;
+      }
+    }
+
+    return {
+      partyCount: party.length,
+      avgHpPct: avgHpPct,
+      minHpPct: minHpPct,
+      maxStress: maxStress,
+      injuredCount: injuredCount,
+      diseasedCount: diseasedCount,
+      torch: torch,
+      pointsLeft: Math.max(0, Number(ac.points) || 0),
+      guarded: Boolean(ac.guarded),
+      recommendedSkills: recSkills,
+      recommendedIds: recSkills.map(function (x) { return x.id; }),
+      totalCost: totalCost,
+      remainingPointsAfter: budget,
+    };
+  }
+
+  function buildCampTriageHtml(plan, lang) {
+    var en = lang === 'en';
+    var hpCls = plan.minHpPct < 65 ? 'dd-ct-warn' : 'dd-ct-ok';
+    var stCls = plan.maxStress >= 55 ? 'dd-ct-warn' : 'dd-ct-ok';
+    var torchCls = plan.torch < 55 ? 'dd-ct-warn' : 'dd-ct-ok';
+
+    var extraPills = '';
+    if (plan.injuredCount > 0) {
+      extraPills += '<span class="dd-ct-pill dd-ct-danger">🩹 ' + (en ? ('Injured ' + plan.injuredCount) : ('重伤 ' + plan.injuredCount + '人')) + '</span>';
+    }
+    if (plan.diseasedCount > 0) {
+      extraPills += '<span class="dd-ct-pill dd-ct-danger">🦠 ' + (en ? ('Diseased ' + plan.diseasedCount) : ('染病 ' + plan.diseasedCount + '人')) + '</span>';
+    }
+
+    var recHtml = '';
+    if (plan.recommendedSkills.length > 0) {
+      var names = plan.recommendedSkills.map(function (sk) {
+        return (sk.icon || '✨') + ' ' + escHtml(sk.zh || sk.id);
+      }).join(' + ');
+      recHtml =
+        '<div class="dd-ct-plan-row">' +
+          '<div class="dd-ct-plan-txt">💡 ' + (en ? 'Suggested: ' : '推荐方案：') + names +
+            ' <span class="dd-ct-cost">(' + plan.totalCost + '/' + plan.pointsLeft + (en ? ' pts)' : '点)') + '</span></div>' +
+          '<button type="button" id="btnApplySmartCampPlan" class="q-btn q-btn-gold dd-ct-btn">⚡ ' +
+            (en ? ('Apply Smart Camp (' + plan.recommendedSkills.length + ')') : ('一键智能扎营 (' + plan.recommendedSkills.length + '项)')) +
+          '</button>' +
+        '</div>';
+    } else {
+      recHtml =
+        '<div class="dd-ct-done">' +
+          (plan.guarded
+            ? (en ? '✅ Camp points spent & watch guarded — safe to rest.' : '✅ 休整点已充分分配且已守夜，可安心入睡。')
+            : (en ? '⚠️ Points spent (unguarded: 35% ambush risk).' : '⚠️ 休整点已耗尽（未守夜，存在 35% 夜袭风险）。')) +
+        '</div>';
+    }
+
+    return (
+      '<div id="ddCampTriageBar" class="dd-ct-bar">' +
+        '<div class="dd-ct-pills">' +
+          '<span class="dd-ct-pill ' + hpCls + '">❤️ ' + (en ? 'Avg HP ' : '均血 ') + plan.avgHpPct + '% (' + (en ? 'Min ' : '最低 ') + plan.minHpPct + '%)</span>' +
+          '<span class="dd-ct-pill ' + stCls + '">🧠 ' + (en ? 'Max Stress ' : '最高压 ') + plan.maxStress + '</span>' +
+          '<span class="dd-ct-pill ' + torchCls + '">🔥 ' + (en ? 'Torch ' : '光照 ') + plan.torch + '</span>' +
+          extraPills +
+        '</div>' +
+        recHtml +
+      '</div>'
+    );
+  }
+
+  function injectStyles() {
+    if (typeof document === 'undefined') return;
+    if (document.getElementById('ddCampTriageStyles')) return;
+    var st = document.createElement('style');
+    st.id = 'ddCampTriageStyles';
+    st.textContent = [
+      '.dd-ct-bar{margin:6px 0 8px;padding:7px 8px;background:rgba(20,16,34,0.94);border:1px solid rgba(212,175,92,0.5);border-radius:10px;display:flex;flex-direction:column;gap:6px;text-align:left;box-sizing:border-box;max-width:100%;overflow:hidden;}',
+      '.dd-ct-pills{display:flex;flex-wrap:wrap;gap:5px;align-items:center;}',
+      '.dd-ct-pill{display:inline-flex;align-items:center;padding:2px 6px;border-radius:999px;font-size:10.5px;font-weight:800;max-width:100%;box-sizing:border-box;}',
+      '.dd-ct-ok{background:rgba(24,78,56,0.92);border:1px solid rgba(92,214,158,0.62);color:#c8ffe4;}',
+      '.dd-ct-warn{background:rgba(92,56,20,0.94);border:1px solid rgba(244,182,78,0.68);color:#ffe4a8;}',
+      '.dd-ct-danger{background:rgba(104,28,36,0.94);border:1px solid rgba(240,114,114,0.68);color:#ffd2d2;}',
+      '.dd-ct-plan-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px;}',
+      '.dd-ct-plan-txt{font-size:11.5px;color:#f5ebd4;line-height:1.4;flex:1 1 200px;}',
+      '.dd-ct-cost{color:#ffd875;font-weight:800;}',
+      '.dd-ct-btn{min-height:44px !important;padding:6px 10px !important;font-size:11.5px !important;font-weight:900 !important;box-sizing:border-box !important;max-width:100% !important;white-space:normal !important;line-height:1.25 !important;}',
+      '.dd-ct-done{font-size:11.5px;font-weight:800;color:#b8f3d4;}',
+      '.camp-skill-btn.dd-camp-rec{border-color:#f5c556 !important;box-shadow:0 0 0 1px rgba(245,197,86,0.45);}',
+      '.camp-skill-btn,#btnFinishCamp{min-height:44px !important;}',
+      '@media (max-width:520px){.dd-ct-btn{width:100%;}}',
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function enhanceCampfireCard(container, state, opts) {
+    if (typeof document === 'undefined' || !container) return null;
+    opts = opts || {};
+    var grid = container.querySelector('.camp-skill-grid');
+    if (!grid || !grid.parentNode) return null;
+    injectStyles();
+
+    var campSkills = Array.isArray(opts.campSkills)
+      ? opts.campSkills
+      : ((root.DDSystems && Array.isArray(root.DDSystems.DD_CAMP_SKILLS)) ? root.DDSystems.DD_CAMP_SKILLS : []);
+    var plan = computeCampTriagePlan(state, campSkills, opts);
+    var lang = (state && state.lang === 'en') ? 'en' : 'zh';
+
+    var prev = container.querySelector('#ddCampTriageBar');
+    if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
+
+    var wrap = document.createElement('div');
+    wrap.innerHTML = buildCampTriageHtml(plan, lang);
+    if (wrap.firstElementChild) {
+      grid.parentNode.insertBefore(wrap.firstElementChild, grid);
+    }
+
+    // Highlight recommended skill cards
+    var recMap = {};
+    for (var i = 0; i < plan.recommendedIds.length; i++) recMap[plan.recommendedIds[i]] = true;
+    grid.querySelectorAll('[data-camp-sk]').forEach(function (btn) {
+      var sid = btn.getAttribute('data-camp-sk');
+      if (recMap[sid]) btn.classList.add('dd-camp-rec');
+      else btn.classList.remove('dd-camp-rec');
+    });
+
+    var applyBtn = container.querySelector('#btnApplySmartCampPlan');
+    if (applyBtn && plan.recommendedIds.length > 0) {
+      applyBtn.onclick = function () {
+        if (typeof opts.onApplyPlan === 'function') {
+          opts.onApplyPlan(plan.recommendedIds.slice());
+        }
+      };
+    }
+    return plan;
+  }
+
+  var api = {
+    computeCampTriagePlan: computeCampTriagePlan,
+    buildCampTriageHtml: buildCampTriageHtml,
+    enhanceCampfireCard: enhanceCampfireCard,
+  };
+
+  root.DDCampfireTriageAdvisor = api;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);;
+
+/* === MODULE: dd_rpg/dd_blacksmith_reforge_diff.js === */
+/* M5_R67: Blacksmith Affix Reforge Before/After Diff Strip, Affordable Rolls Counter & 44px Lock Pills
+ * Enriches the 'reforge' sub-tab inside renderBlacksmith():
+ *   1. Shows exact remaining affordable reforge count (or exact gold/ore shortage) for free vs locked mode
+ *   2. Snapshots item affixes before reforge and displays color-coded before/after diff chips
+ *      (🔒 locked, 📈 increased, 📉 decreased, 🆕 newly rolled, ❌ replaced) immediately after reforge
+ *   3. Upgrades .bs-affix-pill and #btnBsReforge to >=44px mobile touch targets
+ * Zero backdrop-filter, zero MutationObserver, 100% pure-function unit-testable.
+ */
+(function (root) {
+  'use strict';
+
+  var _lastDiffByItem = {};
+
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function cloneNumericStats(stats) {
+    var out = {};
+    if (!stats || typeof stats !== 'object') return out;
+    var keys = Object.keys(stats);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (k === 'stressTakenPct') continue;
+      var v = stats[k];
+      if (typeof v === 'number' && isFinite(v) && v > 0) out[k] = v;
+    }
+    return out;
+  }
+
+  function computeReforgeBudget(state, lockKey) {
+    var gold = Math.max(0, Number(state && state.gold) || 0);
+    var ore = Math.max(0, Number(state && state.forgeOre) || 0);
+    var locked = Boolean(lockKey);
+    var rfGold = locked ? 110 : 70;
+    var rfOre = locked ? 6 : 4;
+    var maxRolls = Math.min(Math.floor(gold / rfGold), Math.floor(ore / rfOre));
+    var needGold = Math.max(0, rfGold - gold);
+    var needOre = Math.max(0, rfOre - ore);
+    return {
+      locked: locked,
+      rfGold: rfGold,
+      rfOre: rfOre,
+      maxRolls: maxRolls,
+      canAfford: maxRolls >= 1,
+      needGold: needGold,
+      needOre: needOre,
+    };
+  }
+
+  function computeReforgeDiff(beforeStats, afterStats, lockStatKey, statZhMap) {
+    var before = cloneNumericStats(beforeStats);
+    var after = cloneNumericStats(afterStats);
+    var zh = statZhMap || {};
+    var keySet = {};
+    Object.keys(before).forEach(function (k) { keySet[k] = true; });
+    Object.keys(after).forEach(function (k) { keySet[k] = true; });
+    var keys = Object.keys(keySet);
+
+    var entries = [];
+    var improvedCount = 0;
+    var droppedCount = 0;
+    var addedCount = 0;
+    var removedCount = 0;
+
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var b = before[k] || 0;
+      var a = after[k] || 0;
+      var name = zh[k] || k;
+      if (k === lockStatKey && b > 0 && a > 0) {
+        entries.push({ key: k, kind: 'locked', name: name, before: b, after: a, delta: a - b });
+      } else if (b === 0 && a > 0) {
+        addedCount++;
+        entries.push({ key: k, kind: 'added', name: name, before: 0, after: a, delta: a });
+      } else if (b > 0 && a === 0) {
+        removedCount++;
+        entries.push({ key: k, kind: 'removed', name: name, before: b, after: 0, delta: -b });
+      } else if (a > b) {
+        improvedCount++;
+        entries.push({ key: k, kind: 'up', name: name, before: b, after: a, delta: a - b });
+      } else if (a < b) {
+        droppedCount++;
+        entries.push({ key: k, kind: 'down', name: name, before: b, after: a, delta: a - b });
+      } else if (a > 0) {
+        entries.push({ key: k, kind: 'same', name: name, before: b, after: a, delta: 0 });
+      }
+    }
+
+    var order = { locked: 1, up: 2, added: 3, same: 4, down: 5, removed: 6 };
+    entries.sort(function (x, y) { return (order[x.kind] || 9) - (order[y.kind] || 9); });
+
+    return {
+      entries: entries,
+      improvedCount: improvedCount,
+      droppedCount: droppedCount,
+      addedCount: addedCount,
+      removedCount: removedCount,
+    };
+  }
+
+  function recordReforgeResult(itemId, beforeStats, afterStats, lockStatKey, statZhMap) {
+    if (!itemId) return null;
+    var diff = computeReforgeDiff(beforeStats, afterStats, lockStatKey, statZhMap);
+    diff.itemId = itemId;
+    _lastDiffByItem[itemId] = diff;
+    return diff;
+  }
+
+  function getLastReforgeDiff(itemId) {
+    return (itemId && _lastDiffByItem[itemId]) ? _lastDiffByItem[itemId] : null;
+  }
+
+  function buildReforgePanelHtml(budget, lastDiff, lang) {
+    var en = lang === 'en';
+    var rollCls = budget.canAfford ? 'dd-rf-ok' : 'dd-rf-short';
+    var rollTxt = '';
+    if (budget.canAfford) {
+      rollTxt = en
+        ? ('🎲 ' + budget.maxRolls + ' Reforges Affordable')
+        : ('🎲 当前余额可重铸 ' + budget.maxRolls + ' 次');
+    } else {
+      var parts = [];
+      if (budget.needGold > 0) parts.push(budget.needGold + '🪙');
+      if (budget.needOre > 0) parts.push(budget.needOre + '⚒️');
+      rollTxt = (en ? '⚠️ Need ' : '⚠️ 资源不足：差 ') + parts.join(' + ');
+    }
+    var modeTxt = budget.locked
+      ? (en ? ('🔒 1 Affix Locked (' + budget.rfGold + '🪙+' + budget.rfOre + '⚒️)') : ('🔒 锁词条模式 (' + budget.rfGold + '🪙+' + budget.rfOre + '⚒️)'))
+      : (en ? ('🔓 Free Reforge (' + budget.rfGold + '🪙+' + budget.rfOre + '⚒️)') : ('🔓 自由重铸模式 (' + budget.rfGold + '🪙+' + budget.rfOre + '⚒️)'));
+
+    var diffHtml = '';
+    if (lastDiff && Array.isArray(lastDiff.entries) && lastDiff.entries.length > 0) {
+      var chips = lastDiff.entries.map(function (e) {
+        if (e.kind === 'locked') {
+          return '<span class="dd-rf-chip dd-rf-c-lock">🔒 ' + escHtml(e.name) + ' +' + e.after + '</span>';
+        }
+        if (e.kind === 'up') {
+          return '<span class="dd-rf-chip dd-rf-c-pos">📈 ' + escHtml(e.name) + ' ' + e.before + '→' + e.after + ' (+' + e.delta + ')</span>';
+        }
+        if (e.kind === 'added') {
+          return '<span class="dd-rf-chip dd-rf-c-pos">🆕 ' + escHtml(e.name) + ' +' + e.after + '</span>';
+        }
+        if (e.kind === 'down') {
+          return '<span class="dd-rf-chip dd-rf-c-neg">📉 ' + escHtml(e.name) + ' ' + e.before + '→' + e.after + ' (' + e.delta + ')</span>';
+        }
+        if (e.kind === 'removed') {
+          return '<span class="dd-rf-chip dd-rf-c-neg">❌ ' + escHtml(e.name) + ' -' + e.before + '</span>';
+        }
+        return '<span class="dd-rf-chip dd-rf-c-eq">＝ ' + escHtml(e.name) + ' +' + e.after + '</span>';
+      }).join('');
+      diffHtml =
+        '<div id="ddBsReforgeDiffBox" class="dd-rf-diff-box">' +
+          '<div class="dd-rf-diff-title">✨ ' + (en ? 'Last Reforge Changes:' : '本次重铸词条变化：') + '</div>' +
+          '<div class="dd-rf-diff-chips">' + chips + '</div>' +
+        '</div>';
+    }
+
+    return (
+      '<div id="ddBsReforgeEnhWrap" class="dd-rf-wrap">' +
+        '<div id="ddBsReforgeBudgetBar" class="dd-rf-budget">' +
+          '<span class="dd-rf-pill ' + rollCls + '">' + rollTxt + '</span>' +
+          '<span class="dd-rf-pill dd-rf-mode">' + modeTxt + '</span>' +
+        '</div>' +
+        diffHtml +
+      '</div>'
+    );
+  }
+
+  function injectStyles() {
+    if (typeof document === 'undefined') return;
+    if (document.getElementById('ddBsReforgeDiffStyles')) return;
+    var st = document.createElement('style');
+    st.id = 'ddBsReforgeDiffStyles';
+    st.textContent = [
+      '.dd-rf-wrap{margin-top:8px;display:flex;flex-direction:column;gap:7px;}',
+      '.dd-rf-budget{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}',
+      '.dd-rf-pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;}',
+      '.dd-rf-ok{background:rgba(22,82,58,0.92);border:1px solid rgba(92,218,162,0.65);color:#c8ffe4;}',
+      '.dd-rf-short{background:rgba(94,48,24,0.94);border:1px solid rgba(244,174,78,0.68);color:#ffe4a8;}',
+      '.dd-rf-mode{background:rgba(48,38,76,0.94);border:1px solid rgba(154,132,190,0.48);color:#efe6ff;}',
+      '.dd-rf-diff-box{padding:8px 9px;background:rgba(18,14,32,0.94);border:1px solid rgba(212,175,92,0.52);border-radius:10px;display:flex;flex-direction:column;gap:5px;}',
+      '.dd-rf-diff-title{font-size:11.5px;font-weight:900;color:#ffe494;}',
+      '.dd-rf-diff-chips{display:flex;flex-wrap:wrap;gap:5px;}',
+      '.dd-rf-chip{display:inline-flex;align-items:center;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:800;}',
+      '.dd-rf-c-lock{background:rgba(76,58,24,0.92);border:1px solid rgba(245,197,86,0.65);color:#fff0be;}',
+      '.dd-rf-c-pos{background:rgba(22,82,58,0.92);border:1px solid rgba(92,218,162,0.62);color:#c8ffe4;}',
+      '.dd-rf-c-neg{background:rgba(96,30,36,0.92);border:1px solid rgba(238,118,118,0.62);color:#ffd2d2;}',
+      '.dd-rf-c-eq{background:rgba(44,36,66,0.9);border:1px solid rgba(144,128,176,0.42);color:#d7cee9;}',
+      '#bsWorkbenchBody .bs-affix-pill{min-height:44px !important;padding:6px 10px !important;display:inline-flex;align-items:center;}',
+      '#btnBsReforge{min-height:44px !important;width:100%;}',
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function enhanceReforgePanel(state, selIt, lockKey, statZhMap) {
+    if (typeof document === 'undefined' || !selIt || !selIt.isCrafted) return null;
+    var bodyEl = document.getElementById('bsWorkbenchBody');
+    if (!bodyEl) return null;
+    injectStyles();
+
+    var prev = bodyEl.querySelector('#ddBsReforgeEnhWrap');
+    if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
+
+    var budget = computeReforgeBudget(state, lockKey);
+    var lastDiff = getLastReforgeDiff(selIt.id);
+    var lang = (state && state.lang === 'en') ? 'en' : 'zh';
+
+    var wrap = document.createElement('div');
+    wrap.innerHTML = buildReforgePanelHtml(budget, lastDiff, lang);
+    if (wrap.firstElementChild) {
+      bodyEl.appendChild(wrap.firstElementChild);
+    }
+    return { budget: budget, lastDiff: lastDiff };
+  }
+
+  var api = {
+    cloneNumericStats: cloneNumericStats,
+    computeReforgeBudget: computeReforgeBudget,
+    computeReforgeDiff: computeReforgeDiff,
+    recordReforgeResult: recordReforgeResult,
+    getLastReforgeDiff: getLastReforgeDiff,
+    buildReforgePanelHtml: buildReforgePanelHtml,
+    enhanceReforgePanel: enhanceReforgePanel,
+  };
+
+  root.DDBlacksmithReforgeDiff = api;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);;
+
+/* === MODULE: dd_rpg/dd_prep_ward_polish.js === */
+/* M5_R68: Sanitarium One-Tap Squad Resistance Tonic (+12% RES),
+ * Tavern Weekly Rest Capacity & Stress Risk Triage Strip, Party-First Badges & 44px Facility Touch Targets.
+ * Zero backdrop-filter, zero MutationObserver, 100% pure-function unit-testable.
+ */
+(function (root) {
+  'use strict';
+
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getSanitariumLevel(state) {
+    return Math.max(1, Number(state && state.facilities && state.facilities.sanitarium) || 1);
+  }
+
+  function getSanitariumDiscount(state) {
+    var sanLv = getSanitariumLevel(state);
+    return Math.max(0.4, 1 - (sanLv - 1) * 0.12);
+  }
+
+  function getActivePartyHeroes(state) {
+    if (!state || !Array.isArray(state.roster)) return [];
+    var uids = Array.isArray(state.partyUids) ? state.partyUids : [];
+    var out = [];
+    for (var i = 0; i < uids.length; i++) {
+      var u = uids[i];
+      if (!u) continue;
+      for (var j = 0; j < state.roster.length; j++) {
+        if (state.roster[j] && state.roster[j].uid === u) {
+          out.push(state.roster[j]);
+          break;
+        }
+      }
+    }
+    return out;
+  }
+
+  function computeSquadTonicPlan(state) {
+    var party = getActivePartyHeroes(state);
+    var disc = getSanitariumDiscount(state);
+    var unitCost = Math.round(180 * disc);
+    var gold = Math.max(0, Number(state && state.gold) || 0);
+    var needHeroes = [];
+    var readyCount = 0;
+    for (var i = 0; i < party.length; i++) {
+      var h = party[i];
+      if ((Number(h.tonicResBonus) || 0) > 0) {
+        readyCount++;
+      } else {
+        needHeroes.push(h);
+      }
+    }
+    var totalCost = needHeroes.length * unitCost;
+    var affordableCount = unitCost > 0 ? Math.min(needHeroes.length, Math.floor(gold / unitCost)) : needHeroes.length;
+    var affordableCost = affordableCount * unitCost;
+    var goldShort = needHeroes.length > 0 ? Math.max(0, unitCost - gold) : 0;
+    return {
+      sanLv: getSanitariumLevel(state),
+      unitCost: unitCost,
+      partyCount: party.length,
+      readyCount: readyCount,
+      needCount: needHeroes.length,
+      needUids: needHeroes.map(function (h) { return h.uid; }),
+      totalCost: totalCost,
+      affordableCount: affordableCount,
+      affordableCost: affordableCost,
+      goldShort: goldShort,
+      allReady: party.length > 0 && needHeroes.length === 0,
+    };
+  }
+
+  function executeSquadTonicAll(state) {
+    var plan = computeSquadTonicPlan(state);
+    if (!plan.affordableCount || plan.affordableCount <= 0) {
+      return { count: 0, spent: 0, remaining: plan.needCount };
+    }
+    var party = getActivePartyHeroes(state);
+    var applied = 0;
+    var spent = 0;
+    for (var i = 0; i < party.length && applied < plan.affordableCount; i++) {
+      var h = party[i];
+      if ((Number(h.tonicResBonus) || 0) > 0) continue;
+      if ((Number(state.gold) || 0) < plan.unitCost) break;
+      state.gold -= plan.unitCost;
+      h.tonicResBonus = 12;
+      applied++;
+      spent += plan.unitCost;
+    }
+    return {
+      count: applied,
+      spent: spent,
+      remaining: Math.max(0, plan.needCount - applied),
+    };
+  }
+
+  function computeTavernRestSummary(state) {
+    var sanLv = getSanitariumLevel(state);
+    var restMax = sanLv + 1;
+    var restingUids = Array.isArray(state && state.restingUids) ? state.restingUids : [];
+    var roster = Array.isArray(state && state.roster) ? state.roster : [];
+    var restingNames = [];
+    for (var i = 0; i < restingUids.length; i++) {
+      for (var j = 0; j < roster.length; j++) {
+        if (roster[j] && roster[j].uid === restingUids[i]) {
+          restingNames.push(roster[j].zh_name || roster[j].id || restingUids[i]);
+          break;
+        }
+      }
+    }
+    var party = getActivePartyHeroes(state);
+    var highStressCount = 0;
+    var midStressCount = 0;
+    var maxPartyStress = 0;
+    for (var k = 0; k < party.length; k++) {
+      var st = Math.max(0, Number(party[k].stress) || 0);
+      if (st > maxPartyStress) maxPartyStress = st;
+      if (st >= 80) highStressCount++;
+      else if (st >= 40) midStressCount++;
+    }
+    return {
+      sanLv: sanLv,
+      restUsed: restingUids.length,
+      restMax: restMax,
+      restFree: Math.max(0, restMax - restingUids.length),
+      restingNames: restingNames,
+      partyCount: party.length,
+      highStressCount: highStressCount,
+      midStressCount: midStressCount,
+      maxPartyStress: maxPartyStress,
+    };
+  }
+
+  function buildSanitariumTonicHtml(plan, lang) {
+    var en = lang === 'en';
+    var statusCls = plan.allReady ? 'dd-pw-ok' : (plan.affordableCount > 0 ? 'dd-pw-info' : 'dd-pw-warn');
+    var statusTxt = '';
+    if (plan.partyCount === 0) {
+      statusTxt = en ? '🧪 No active party selected' : '🧪 当前尚未编入出征小队';
+    } else if (plan.allReady) {
+      statusTxt = en
+        ? ('✅ Squad Tonic Ready (' + plan.readyCount + '/' + plan.partyCount + ' +12% RES)')
+        : ('✅ 出征小队全员已服药 (' + plan.readyCount + '/' + plan.partyCount + ' · 全抗性+12%)');
+    } else {
+      statusTxt = en
+        ? ('🧪 Party Tonic: ' + plan.readyCount + '/' + plan.partyCount + ' Ready · ' + plan.unitCost + '🪙/hero')
+        : ('🧪 出征全抗药剂：' + plan.readyCount + '/' + plan.partyCount + ' 已服 · 单价 ' + plan.unitCost + '🪙');
+    }
+
+    var btnLabel = '';
+    if (plan.allReady) {
+      btnLabel = en ? '✅ All Party +12% RES Ready' : '✅ 全队 +12% 全抗药剂已就绪';
+    } else if (plan.partyCount === 0) {
+      btnLabel = en ? '🧪 Squad Tonic (Select Party)' : '🧪 一键全队抗性药剂（请先编队）';
+    } else if (plan.affordableCount === 0) {
+      btnLabel = en
+        ? ('⚠️ Need ' + plan.goldShort + '🪙 more for 1 Tonic')
+        : ('⚠️ 金币不足：差 ' + plan.goldShort + '🪙 购入首瓶药剂');
+    } else if (plan.affordableCount < plan.needCount) {
+      btnLabel = en
+        ? ('🧪 Tonic ' + plan.affordableCount + '/' + plan.needCount + ' Heroes (' + plan.affordableCost + '🪙)')
+        : ('🧪 购入 ' + plan.affordableCount + '/' + plan.needCount + ' 名英雄抗性药剂 (' + plan.affordableCost + '🪙)');
+    } else {
+      btnLabel = en
+        ? ('🧪 Squad +12% RES Tonic ×' + plan.affordableCount + ' (' + plan.affordableCost + '🪙)')
+        : ('🧪 一键全队 +12% 抗性药剂 ×' + plan.affordableCount + ' (' + plan.affordableCost + '🪙)');
+    }
+
+    return (
+      '<div id="ddSanitariumTonicBar" class="dd-pw-bar">' +
+        '<div class="dd-pw-meta">' +
+          '<span class="dd-pw-pill ' + statusCls + '">' + statusTxt + '</span>' +
+          '<span class="dd-pw-pill dd-pw-sub">' + (en ? ('🏥 Ward Lv.' + plan.sanLv) : ('🏥 疗养院 Lv.' + plan.sanLv + ' 折扣已计入')) + '</span>' +
+        '</div>' +
+        '<button type="button" id="btnSquadTonicAll" class="dd-pw-btn"' + (plan.affordableCount > 0 ? '' : ' disabled') + '>' + btnLabel + '</button>' +
+      '</div>'
+    );
+  }
+
+  function buildTavernRestHtml(summary, lang) {
+    var en = lang === 'en';
+    var slotCls = summary.restFree > 0 ? 'dd-pw-ok' : 'dd-pw-warn';
+    var slotTxt = en
+      ? ('⛪ Abbey Rest Slots: ' + summary.restUsed + '/' + summary.restMax + ' (' + summary.restFree + ' free)')
+      : ('⛪ 修道院周目休养槽位：' + summary.restUsed + '/' + summary.restMax + '（剩余 ' + summary.restFree + ' 席）');
+
+    var stressCls = summary.highStressCount > 0 ? 'dd-pw-danger' : (summary.midStressCount > 0 ? 'dd-pw-warn' : 'dd-pw-ok');
+    var stressTxt = '';
+    if (summary.highStressCount > 0) {
+      stressTxt = en
+        ? ('🔴 ' + summary.highStressCount + ' Party Hero(es) High Stress (Peak ' + summary.maxPartyStress + ')')
+        : ('🔴 出征队 ' + summary.highStressCount + ' 人高压警戒（峰值 ' + summary.maxPartyStress + '/200）');
+    } else if (summary.midStressCount > 0) {
+      stressTxt = en
+        ? ('🟡 ' + summary.midStressCount + ' Party Hero(es) Moderate Stress (Peak ' + summary.maxPartyStress + ')')
+        : ('🟡 出征队 ' + summary.midStressCount + ' 人中度压力（峰值 ' + summary.maxPartyStress + '/200）');
+    } else {
+      stressTxt = en
+        ? ('🟢 Party Stress Stable (Peak ' + summary.maxPartyStress + ')')
+        : ('🟢 出征小队心智平稳（峰值 ' + summary.maxPartyStress + '/200）');
+    }
+
+    var restingLine = summary.restingNames.length > 0
+      ? ('<div class="dd-pw-note">' + (en ? '⛪ Resting: ' : '⛪ 本周驻留休养：') + escHtml(summary.restingNames.join(' · ')) + '</div>')
+      : '';
+
+    return (
+      '<div id="ddTavernRestStrip" class="dd-pw-bar">' +
+        '<div class="dd-pw-meta">' +
+          '<span class="dd-pw-pill ' + slotCls + '">' + slotTxt + '</span>' +
+          '<span class="dd-pw-pill ' + stressCls + '">' + stressTxt + '</span>' +
+        '</div>' +
+        restingLine +
+      '</div>'
+    );
+  }
+
+  function injectStyles() {
+    if (typeof document === 'undefined') return;
+    if (document.getElementById('ddPrepWardPolishStyles')) return;
+    var st = document.createElement('style');
+    st.id = 'ddPrepWardPolishStyles';
+    st.textContent = [
+      '.dd-pw-bar{margin:0 0 10px 0;padding:9px 11px;border-radius:12px;background:rgba(24,18,44,0.94);border:1px solid rgba(154,132,190,0.46);display:flex;flex-direction:column;gap:8px;}',
+      '.dd-pw-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}',
+      '.dd-pw-pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:800;line-height:1.25;}',
+      '.dd-pw-ok{background:rgba(20,82,58,0.92);border:1px solid rgba(86,216,158,0.62);color:#c8ffe4;}',
+      '.dd-pw-info{background:rgba(34,54,104,0.92);border:1px solid rgba(114,174,248,0.62);color:#d7ecff;}',
+      '.dd-pw-warn{background:rgba(96,54,22,0.94);border:1px solid rgba(244,178,78,0.66);color:#ffe7b0;}',
+      '.dd-pw-danger{background:rgba(104,28,36,0.94);border:1px solid rgba(244,114,114,0.68);color:#ffd4d4;}',
+      '.dd-pw-sub{background:rgba(46,36,74,0.9);border:1px solid rgba(146,128,184,0.44);color:#e4daf8;}',
+      '.dd-pw-note{font-size:11.5px;color:#d6ccf2;font-weight:700;}',
+      '.dd-pw-btn{min-height:44px;width:100%;padding:8px 12px;border-radius:10px;border:1.5px solid rgba(245,197,86,0.75);background:linear-gradient(180deg,#d99a2b,#a86d14);color:#1b1004;font-size:13px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;}',
+      '.dd-pw-btn:disabled{opacity:0.55;cursor:not-allowed;background:rgba(52,44,74,0.85);border-color:rgba(130,118,162,0.42);color:#bcb3d6;}',
+      '.dd-pw-party-tag{display:inline-flex;align-items:center;margin-left:5px;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:900;background:rgba(76,56,22,0.95);border:1px solid rgba(245,197,86,0.65);color:#ffe89c;vertical-align:middle;}',
+      '.dd-pw-party-card{order:-1;border-color:rgba(245,197,86,0.58) !important;}',
+      '#sanitariumGrid .facility-btns .q-btn, #tavernGrid .facility-btns .q-btn{min-height:44px !important;}',
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function tagPartyCards(gridEl, state, btnAttr) {
+    if (!gridEl || !state) return;
+    var partySet = {};
+    var uids = Array.isArray(state.partyUids) ? state.partyUids : [];
+    for (var i = 0; i < uids.length; i++) {
+      if (uids[i]) partySet[uids[i]] = true;
+    }
+    var en = state.lang === 'en';
+    var cards = gridEl.querySelectorAll('.facility-card');
+    for (var c = 0; c < cards.length; c++) {
+      var card = cards[c];
+      var btn = card.querySelector('[' + btnAttr + ']');
+      var uid = btn ? btn.getAttribute(btnAttr) : null;
+      if (uid && partySet[uid]) {
+        card.classList.add('dd-pw-party-card');
+        var titleEl = card.querySelector('.facility-head > div > div:first-child');
+        if (titleEl && !titleEl.querySelector('.dd-pw-party-tag')) {
+          var badge = document.createElement('span');
+          badge.className = 'dd-pw-party-tag';
+          badge.textContent = en ? '⚔️ Party' : '⚔️ 出征中';
+          titleEl.appendChild(badge);
+        }
+      }
+    }
+  }
+
+  function enhanceSanitariumPanel(state, opts) {
+    if (typeof document === 'undefined') return null;
+    var grid = document.getElementById('sanitariumGrid');
+    if (!grid || !grid.parentNode) return null;
+    injectStyles();
+
+    var prev = document.getElementById('ddSanitariumTonicBar');
+    if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
+
+    var plan = computeSquadTonicPlan(state);
+    var lang = (state && state.lang === 'en') ? 'en' : 'zh';
+    var wrap = document.createElement('div');
+    wrap.innerHTML = buildSanitariumTonicHtml(plan, lang);
+    if (wrap.firstElementChild) {
+      grid.parentNode.insertBefore(wrap.firstElementChild, grid);
+    }
+
+    var btn = document.getElementById('btnSquadTonicAll');
+    if (btn) {
+      btn.onclick = function () {
+        var res = executeSquadTonicAll(state);
+        if (opts && typeof opts.onTonicApplied === 'function') {
+          opts.onTonicApplied(res);
+        }
+      };
+    }
+
+    tagPartyCards(grid, state, 'data-san-tonic');
+    return plan;
+  }
+
+  function enhanceTavernPanel(state) {
+    if (typeof document === 'undefined') return null;
+    var grid = document.getElementById('tavernGrid');
+    if (!grid || !grid.parentNode) return null;
+    injectStyles();
+
+    var prev = document.getElementById('ddTavernRestStrip');
+    if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
+
+    var summary = computeTavernRestSummary(state);
+    var lang = (state && state.lang === 'en') ? 'en' : 'zh';
+    var wrap = document.createElement('div');
+    wrap.innerHTML = buildTavernRestHtml(summary, lang);
+    if (wrap.firstElementChild) {
+      grid.parentNode.insertBefore(wrap.firstElementChild, grid);
+    }
+
+    tagPartyCards(grid, state, 'data-tav-drink');
+    return summary;
+  }
+
+  var api = {
+    getSanitariumLevel: getSanitariumLevel,
+    getSanitariumDiscount: getSanitariumDiscount,
+    computeSquadTonicPlan: computeSquadTonicPlan,
+    executeSquadTonicAll: executeSquadTonicAll,
+    computeTavernRestSummary: computeTavernRestSummary,
+    buildSanitariumTonicHtml: buildSanitariumTonicHtml,
+    buildTavernRestHtml: buildTavernRestHtml,
+    enhanceSanitariumPanel: enhanceSanitariumPanel,
+    enhanceTavernPanel: enhanceTavernPanel,
+  };
+
+  root.DDPrepWardPolish = api;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);;
+
+/* === MODULE: dd_rpg/dd_codex_browser.js === */
+/* M5_R69: Interactive 4-Tab Codex Browser (Terms / Equipment Sets / Class Relics / Boss Compendium)
+ * Upgrades #glossaryModal (#tabCodex / #btnGlossaryHamlet) with:
+ *   - 4x 44px category tabs: Terms, Equipment Sets (all DD_SETS), Class Relics (15), Boss Compendium (all bosses)
+ *   - Live keyword search (#ddCodexSearch) with instant result counter & clear button
+ *   - 44px mobile touch controls (#btnCloseGlossary, tabs, search input)
+ * Zero backdrop-filter, zero MutationObserver, defer-safe, 100% pure-function unit-testable.
+ */
+(function (root) {
+  'use strict';
+
+  var _activeTab = 'terms';
+  var _query = '';
+  var _cachedTerms = [];
+
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function normStr(s) {
+    return String(s == null ? '' : s).toLowerCase().trim();
+  }
+
+  function collectCodexData(src) {
+    var s = src || root || {};
+    var regionMap = {};
+    var regions = Array.isArray(s.DD_REGIONS) ? s.DD_REGIONS : [];
+    for (var r = 0; r < regions.length; r++) {
+      if (regions[r] && regions[r].id) {
+        regionMap[regions[r].id] = regions[r].zh_name || regions[r].en_name || regions[r].id;
+      }
+    }
+
+    var terms = Array.isArray(s.terms) ? s.terms.map(function (pair) {
+      return {
+        title: String((pair && pair[0]) || ''),
+        desc: String((pair && pair[1]) || ''),
+        tags: [],
+      };
+    }) : [];
+
+    var rawSets = Array.isArray(s.DD_SETS) ? s.DD_SETS : [];
+    var sets = rawSets.filter(Boolean).map(function (it) {
+      var tags = [];
+      if (it.regionZh) tags.push(it.regionZh);
+      else if (it.isClassSet) tags.push('职业专属');
+      if (it.elem) tags.push(String(it.elem).toUpperCase());
+      return {
+        id: it.id || '',
+        title: it.zh || it.en || it.id || '套装',
+        desc: it.desc || '',
+        tags: tags,
+      };
+    });
+
+    var relicObj = (s.DD_CLASS_RELIC_BY_HERO && typeof s.DD_CLASS_RELIC_BY_HERO === 'object') ? s.DD_CLASS_RELIC_BY_HERO : {};
+    var relicKeys = Object.keys(relicObj);
+    var relics = relicKeys.map(function (k) {
+      var it = relicObj[k] || {};
+      var pieces = [];
+      if (it.amuletName) pieces.push('护符：' + it.amuletName);
+      if (it.sigName) pieces.push('信物：' + it.sigName);
+      var desc = (pieces.length ? (pieces.join(' · ') + ' — ') : '') + (it.desc || '2件套激活英雄专属质变机制。');
+      var tags = [];
+      if (it.heroZh) tags.push(it.heroZh);
+      if (it.elem) tags.push(String(it.elem).toUpperCase());
+      return {
+        id: it.setId || k,
+        title: it.zh || k,
+        desc: desc,
+        tags: tags,
+      };
+    });
+
+    var rawMonsters = Array.isArray(s.DD_MONSTERS) ? s.DD_MONSTERS : [];
+    var bosses = rawMonsters.filter(function (m) {
+      return m && (m.tier === 'boss' || m.isBoss || m.archetype === 'apex_boss');
+    }).map(function (m) {
+      var regName = regionMap[m.region] || m.factionZh || m.region || '';
+      var tags = [];
+      if (regName) tags.push(regName);
+      if (m.archetypeZh) tags.push(m.archetypeZh);
+      if (m.actionsPerTurn && m.actionsPerTurn > 1) tags.push(m.actionsPerTurn + '动/回合');
+      var skNames = Array.isArray(m.skills)
+        ? m.skills.slice(0, 3).map(function (sk) { return sk && (sk.zh || sk.name || sk.id); }).filter(Boolean)
+        : [];
+      var desc = (m.en_name ? (m.en_name + ' · ') : '') +
+        (skNames.length ? ('代表技能：' + skNames.join(' / ')) : (m.factionZh || '区域首领'));
+      return {
+        id: m.id || '',
+        title: m.zh_name || m.en_name || m.id || 'Boss',
+        desc: desc,
+        tags: tags,
+      };
+    });
+
+    return {
+      terms: terms,
+      sets: sets,
+      relics: relics,
+      bosses: bosses,
+    };
+  }
+
+  function filterCodexItems(items, query, limit) {
+    var arr = Array.isArray(items) ? items : [];
+    var q = normStr(query);
+    var matched = !q ? arr : arr.filter(function (it) {
+      var hay = normStr(it.title + ' ' + it.desc + ' ' + (Array.isArray(it.tags) ? it.tags.join(' ') : ''));
+      return hay.indexOf(q) !== -1;
+    });
+    var cap = (typeof limit === 'number' && limit > 0) ? limit : matched.length;
+    return {
+      total: arr.length,
+      matchedCount: matched.length,
+      items: matched.slice(0, cap),
+      truncated: matched.length > cap,
+    };
+  }
+
+  function buildCodexListHtml(filtered, lang) {
+    var en = lang === 'en';
+    if (!filtered.items.length) {
+      return '<div class="dd-cdx-empty">' + (en ? 'No matching entries found.' : '未检索到匹配词条，请尝试更短的关键词。') + '</div>';
+    }
+    var rows = filtered.items.map(function (it) {
+      var tagsHtml = (it.tags && it.tags.length)
+        ? ('<div class="dd-cdx-tags">' + it.tags.map(function (t) { return '<span class="dd-cdx-tag">' + escHtml(t) + '</span>'; }).join('') + '</div>')
+        : '';
+      return (
+        '<div class="term-item dd-cdx-card">' +
+          '<div class="dd-cdx-card-head"><b>' + escHtml(it.title) + '</b>' + tagsHtml + '</div>' +
+          '<div class="dd-cdx-desc">' + escHtml(it.desc) + '</div>' +
+        '</div>'
+      );
+    }).join('');
+    if (filtered.truncated) {
+      rows += '<div class="dd-cdx-more">' +
+        (en
+          ? ('Showing ' + filtered.items.length + ' of ' + filtered.matchedCount + ' — type in search to narrow down.')
+          : ('当前展示前 ' + filtered.items.length + ' / ' + filtered.matchedCount + ' 项，输入关键词可精准筛选。')) +
+      '</div>';
+    }
+    return rows;
+  }
+
+  function buildCodexShellHtml(data, activeTab, query, lang) {
+    var en = lang === 'en';
+    var tabs = [
+      { id: 'terms', label: (en ? '📚 Terms' : '📚 术语') + ' (' + data.terms.length + ')' },
+      { id: 'sets', label: (en ? '🛡️ Sets' : '🛡️ 套装') + ' (' + data.sets.length + ')' },
+      { id: 'relics', label: (en ? '👑 Relics' : '👑 圣物') + ' (' + data.relics.length + ')' },
+      { id: 'bosses', label: (en ? '👹 Bosses' : '👹 首领') + ' (' + data.bosses.length + ')' },
+    ];
+    var list = data[activeTab] || data.terms || [];
+    var limit = (activeTab === 'bosses' && !normStr(query)) ? 30 : 80;
+    var filtered = filterCodexItems(list, query, limit);
+    var countTxt = en
+      ? ('Showing ' + filtered.items.length + ' / ' + filtered.matchedCount)
+      : ('显示 ' + filtered.items.length + ' / ' + filtered.matchedCount + ' 项');
+
+    return (
+      '<div id="ddCodexBrowser" class="dd-cdx-wrap">' +
+        '<div class="dd-cdx-tabs" role="tablist">' +
+          tabs.map(function (t) {
+            var active = t.id === activeTab ? ' active' : '';
+            return '<button type="button" class="dd-cdx-tab' + active + '" data-cdx-tab="' + t.id + '">' + escHtml(t.label) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="dd-cdx-search-row">' +
+          '<input id="ddCodexSearch" class="dd-cdx-input" type="search" value="' + escHtml(query) + '" placeholder="' + (en ? 'Search terms, sets, relics, bosses...' : '搜索术语、套装名、圣物或首领...') + '">' +
+          '<span id="ddCodexCount" class="dd-cdx-count">' + countTxt + '</span>' +
+        '</div>' +
+        '<div id="ddCodexList" class="dd-cdx-list">' + buildCodexListHtml(filtered, lang) + '</div>' +
+      '</div>'
+    );
+  }
+
+  function injectStyles() {
+    if (typeof document === 'undefined') return;
+    if (document.getElementById('ddCodexBrowserStyles')) return;
+    var st = document.createElement('style');
+    st.id = 'ddCodexBrowserStyles';
+    st.textContent = [
+      '#btnCloseGlossary{min-height:44px !important;min-width:44px !important;}',
+      '.dd-cdx-wrap{display:flex;flex-direction:column;gap:8px;}',
+      '.dd-cdx-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}',
+      '@media(min-width:600px){.dd-cdx-tabs{grid-template-columns:repeat(4,minmax(0,1fr));}}',
+      '.dd-cdx-tab{min-height:44px;padding:6px 8px;border-radius:10px;border:1px solid rgba(154,132,190,0.45);background:rgba(34,26,58,0.92);color:#e4daf8;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;}',
+      '.dd-cdx-tab.active{background:linear-gradient(180deg,#d99a2b,#a86d14);border-color:rgba(255,224,130,0.85);color:#1a0f04;}',
+      '.dd-cdx-search-row{display:flex;gap:6px;align-items:center;}',
+      '.dd-cdx-input{flex:1;min-width:0;min-height:44px;padding:8px 11px;border-radius:10px;border:1px solid rgba(154,132,190,0.52);background:rgba(18,14,32,0.95);color:#f5f0ff;font-size:13px;font-weight:700;outline:none;}',
+      '.dd-cdx-input:focus{border-color:#f5c556;}',
+      '.dd-cdx-count{flex-shrink:0;padding:4px 8px;border-radius:999px;background:rgba(44,36,70,0.9);border:1px solid rgba(154,132,190,0.4);color:#d7cee9;font-size:11px;font-weight:800;}',
+      '.dd-cdx-list{display:flex;flex-direction:column;gap:7px;}',
+      '.dd-cdx-card{padding:9px 10px !important;border-radius:10px;background:rgba(24,18,44,0.92);border:1px solid rgba(146,126,184,0.38);}',
+      '.dd-cdx-card-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;margin-bottom:4px;}',
+      '.dd-cdx-tags{display:flex;flex-wrap:wrap;gap:4px;}',
+      '.dd-cdx-tag{padding:1px 6px;border-radius:999px;background:rgba(66,50,104,0.92);border:1px solid rgba(176,154,218,0.48);color:#ffe89c;font-size:10.5px;font-weight:800;}',
+      '.dd-cdx-desc{font-size:12px;line-height:1.45;color:#dfd6f5;}',
+      '.dd-cdx-empty,.dd-cdx-more{padding:10px;border-radius:10px;text-align:center;font-size:12px;font-weight:700;color:#c7bee6;background:rgba(28,22,48,0.85);}',
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function extractExistingTermsFromDom(bodyEl) {
+    if (!bodyEl) return [];
+    var nodes = bodyEl.querySelectorAll('.term-item');
+    var out = [];
+    for (var i = 0; i < nodes.length; i++) {
+      var b = nodes[i].querySelector('b');
+      var d = nodes[i].querySelector('div');
+      if (b) {
+        out.push([b.textContent || '', d ? (d.textContent || '') : '']);
+      }
+    }
+    return out;
+  }
+
+  function mountCodex(termsPairs, lang) {
+    if (typeof document === 'undefined') return null;
+    var bodyEl = document.getElementById('glossaryBody');
+    if (!bodyEl) return null;
+    injectStyles();
+
+    if (Array.isArray(termsPairs) && termsPairs.length > 0) {
+      _cachedTerms = termsPairs.slice();
+    } else if (_cachedTerms.length === 0 && !bodyEl.querySelector('#ddCodexBrowser')) {
+      _cachedTerms = extractExistingTermsFromDom(bodyEl);
+    }
+
+    var resolvedLang = lang === 'en' ? 'en' : 'zh';
+    var data = collectCodexData({
+      terms: _cachedTerms,
+      DD_SETS: root.DD_SETS,
+      DD_CLASS_RELIC_BY_HERO: root.DD_CLASS_RELIC_BY_HERO,
+      DD_MONSTERS: root.DD_MONSTERS,
+      DD_REGIONS: root.DD_REGIONS,
+    });
+
+    bodyEl.innerHTML = buildCodexShellHtml(data, _activeTab, _query, resolvedLang);
+
+    function rerenderListOnly() {
+      var listEl = document.getElementById('ddCodexList');
+      var cntEl = document.getElementById('ddCodexCount');
+      if (!listEl) return;
+      var list = data[_activeTab] || data.terms || [];
+      var limit = (_activeTab === 'bosses' && !normStr(_query)) ? 30 : 80;
+      var filtered = filterCodexItems(list, _query, limit);
+      listEl.innerHTML = buildCodexListHtml(filtered, resolvedLang);
+      if (cntEl) {
+        cntEl.textContent = resolvedLang === 'en'
+          ? ('Showing ' + filtered.items.length + ' / ' + filtered.matchedCount)
+          : ('显示 ' + filtered.items.length + ' / ' + filtered.matchedCount + ' 项');
+      }
+    }
+
+    var tabBtns = bodyEl.querySelectorAll('[data-cdx-tab]');
+    for (var i = 0; i < tabBtns.length; i++) {
+      (function (btn) {
+        btn.onclick = function () {
+          _activeTab = btn.getAttribute('data-cdx-tab') || 'terms';
+          for (var j = 0; j < tabBtns.length; j++) {
+            tabBtns[j].classList.toggle('active', tabBtns[j] === btn);
+          }
+          rerenderListOnly();
+        };
+      })(tabBtns[i]);
+    }
+
+    var modalEl = document.getElementById('glossaryModal');
+    var outerInp = modalEl ? modalEl.querySelector('input:not(#ddCodexSearch)') : null;
+    var innerRow = bodyEl.querySelector('.dd-cdx-search-row');
+    var inp = document.getElementById('ddCodexSearch');
+    if (outerInp && innerRow) {
+      // Reuse the single outer glossary search bar to avoid duplicate search boxes on mobile
+      if (inp) inp.style.display = 'none';
+      innerRow.style.justifyContent = 'flex-end';
+      _query = outerInp.value || '';
+      rerenderListOnly();
+      if (!outerInp._ddCdxBound) {
+        outerInp._ddCdxBound = true;
+        outerInp.addEventListener('input', function () {
+          _query = outerInp.value || '';
+          rerenderListOnly();
+        });
+        var clearBtn = outerInp.parentNode ? outerInp.parentNode.querySelector('button') : null;
+        if (clearBtn) {
+          clearBtn.addEventListener('click', function () {
+            setTimeout(function () {
+              _query = outerInp.value || '';
+              rerenderListOnly();
+            }, 0);
+          });
+        }
+      }
+    } else if (inp) {
+      inp.oninput = function () {
+        _query = inp.value || '';
+        rerenderListOnly();
+      };
+    }
+
+    return data;
+  }
+
+  var api = {
+    collectCodexData: collectCodexData,
+    filterCodexItems: filterCodexItems,
+    buildCodexListHtml: buildCodexListHtml,
+    buildCodexShellHtml: buildCodexShellHtml,
+    mountCodex: mountCodex,
+  };
+
+  root.DDCodexBrowser = api;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+
+  // Defer-safe self-bootstrap when loaded after applyLanguageUI()
+  if (typeof document !== 'undefined') {
+    var boot = function () {
+      var bodyEl = document.getElementById('glossaryBody');
+      if (bodyEl && !bodyEl.querySelector('#ddCodexBrowser')) {
+        mountCodex(null, 'zh');
+      }
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot);
+    } else {
+      setTimeout(boot, 0);
+    }
+  }
+})(typeof window !== 'undefined' ? window : globalThis);;
+
+/* === MODULE: dd_rpg/dd_stagecoach_recruit_advisor.js === */
+/* Overload Chibi-Dungeon — M5_R70 Stagecoach Recruit Advisor
+ * Pure-data recruit fit scoring against real DD_HEROES/DD_REACTIONS + ownership/role/synergy chips + live filter bar.
+ */
+(function (root) {
+  'use strict';
+
+  const STYLE_ID = 'dd-m5-r70-stagecoach-advisor-style';
+  let activeFilter = 'all'; // 'all' | 'unowned' | 'gap'
+
+  const ELEM_META = {
+    burn: { icon: '🔥', zh: '灼烧', en: 'Burn' },
+    freeze: { icon: '❄️', zh: '霜冻', en: 'Freeze' },
+    shock: { icon: '⚡', zh: '感电', en: 'Shock' },
+    poison: { icon: '☠️', zh: '剧毒', en: 'Poison' },
+    bleed: { icon: '🩸', zh: '流血', en: 'Bleed' },
+    sunder: { icon: '🛡️', zh: '破甲', en: 'Sunder' },
+    void: { icon: '🌌', zh: '虚空', en: 'Void' },
+    curse: { icon: '🕯️', zh: '诅咒', en: 'Curse' },
+    radiant: { icon: '✨', zh: '圣辉', en: 'Radiant' },
+    tide: { icon: '🌊', zh: '潮涌', en: 'Tide' },
+    fire: { icon: '🔥', zh: '火', en: 'Fire' },
+    water: { icon: '💧', zh: '水', en: 'Water' },
+    ice: { icon: '❄️', zh: '冰', en: 'Ice' },
+    lightning: { icon: '⚡', zh: '雷', en: 'Bolt' },
+    wind: { icon: '🌪️', zh: '风', en: 'Wind' },
+    phys: { icon: '⚔️', zh: '物理', en: 'Phys' }
+  };
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function injectStyles() {
+    if (typeof document === 'undefined' || document.getElementById(STYLE_ID)) return;
+    const st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = `
+      body.dd-m5r37-onboarding #ddStagecoachAdvisorBar {
+        display: none !important;
+      }
+      @media (max-width: 960px) and (max-height: 500px) { #ddStagecoachAdvisorBar, .dd-coach-fit-strip { display: none !important; } }
+      @media (max-width: 420px) { .dd-coach-fit-strip { display: none !important; } }
+      .dd-coach-advisor-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin: 8px 0 10px;
+        padding: 9px 11px;
+        border-radius: 10px;
+        background: rgba(24, 19, 36, 0.92);
+        border: 1px solid rgba(255, 214, 112, 0.34);
+        box-sizing: border-box;
+        max-width: 100%;
+      }
+      .dd-coach-adv-summary {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: #f4ead6;
+        min-width: 0;
+        flex: 1 1 200px;
+      }
+      .dd-coach-adv-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        background: rgba(255, 255, 255, 0.08);
+        color: #efe2c6;
+        white-space: nowrap;
+      }
+      .dd-coach-adv-pill.is-top {
+        background: rgba(255, 206, 86, 0.18);
+        border: 1px solid rgba(255, 206, 86, 0.48);
+        color: #ffe28a;
+        white-space: normal;
+      }
+      .dd-coach-adv-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+      }
+      .dd-coach-filter-btn {
+        min-height: 44px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(34, 28, 48, 0.92);
+        color: #dfd3bd;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .dd-coach-filter-btn.is-active {
+        background: rgba(255, 205, 86, 0.22);
+        border-color: rgba(255, 205, 86, 0.72);
+        color: #fff0ba;
+      }
+      .story-card.is-coach-top-pick {
+        border-color: rgba(255, 208, 92, 0.78) !important;
+        box-shadow: 0 0 0 1px rgba(255, 208, 92, 0.35), 0 6px 16px rgba(0, 0, 0, 0.32);
+      }
+      .dd-coach-fit-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin: 6px 0 4px;
+      }
+      .dd-coach-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 2px 7px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 1.35;
+        background: rgba(255, 255, 255, 0.08);
+        color: #e6dbc5;
+      }
+      .dd-coach-chip.is-new {
+        background: rgba(74, 222, 128, 0.18);
+        border: 1px solid rgba(74, 222, 128, 0.45);
+        color: #a7f3c0;
+      }
+      .dd-coach-chip.is-owned {
+        background: rgba(148, 163, 184, 0.16);
+        color: #cbd5e1;
+      }
+      .dd-coach-chip.is-top-badge {
+        background: rgba(255, 204, 77, 0.24);
+        border: 1px solid rgba(255, 204, 77, 0.6);
+        color: #ffe38d;
+      }
+      .dd-coach-chip.is-gap {
+        background: rgba(125, 211, 252, 0.18);
+        border: 1px solid rgba(125, 211, 252, 0.45);
+        color: #bae6fd;
+      }
+      .dd-coach-chip.is-syn {
+        background: rgba(192, 132, 252, 0.2);
+        border: 1px solid rgba(192, 132, 252, 0.45);
+        color: #e9d5ff;
+      }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function getHeroElements(hero) {
+    const out = [];
+    const seen = new Set();
+    const pushEl = function (el) {
+      if (el && el !== 'phys' && !seen.has(el)) {
+        seen.add(el);
+        out.push(el);
+      }
+    };
+    if (hero && hero.element) pushEl(hero.element);
+    if (hero && hero.elem) pushEl(hero.elem);
+    const skills = Array.isArray(hero && hero.skills) ? hero.skills : [];
+    for (let i = 0; i < skills.length; i++) {
+      const sk = skills[i] || {};
+      if (sk.element) pushEl(sk.element);
+      if (sk.elem) pushEl(sk.elem);
+      const effs = Array.isArray(sk.effects) ? sk.effects : [];
+      for (let j = 0; j < effs.length; j++) {
+        if (effs[j] && effs[j].element) pushEl(effs[j].element);
+      }
+    }
+    return out;
+  }
+
+  function inferHeroRoleAndRanks(hero) {
+    const skills = Array.isArray(hero && hero.skills) ? hero.skills : [];
+    let hasHeal = false;
+    let hasStressHeal = false;
+    let hasGuard = false;
+    let frontVotes = 0;
+    let backVotes = 0;
+
+    for (let i = 0; i < skills.length; i++) {
+      const sk = skills[i] || {};
+      const effs = Array.isArray(sk.effects) ? sk.effects : [];
+      const text = (sk.name || '') + (sk.desc || '');
+      if (sk.heal || sk.healPct || sk.type === 'heal' || effs.some(function (e) { return e && /heal|regen|lifesteal/i.test(e.type || ''); }) || /治|疗|愈|回血|heal/i.test(text)) {
+        hasHeal = true;
+      }
+      if (sk.stressHeal || sk.stressDown || effs.some(function (e) { return e && /stress.*heal|calm|inspire/i.test(e.type || ''); }) || /减压|鼓舞|安抚|纾解|stress/i.test(text)) {
+        hasStressHeal = true;
+      }
+      if (sk.guard || sk.taunt || sk.shield || effs.some(function (e) { return e && /guard|taunt|shield|prot|block/i.test(e.type || ''); }) || /护盾|援护|嘲讽|防御|守护|guard|taunt/i.test(text)) {
+        hasGuard = true;
+      }
+      const ranks = Array.isArray(sk.fromRanks) ? sk.fromRanks : [];
+      for (let r = 0; r < ranks.length; r++) {
+        if (ranks[r] <= 2) frontVotes++;
+        else backVotes++;
+      }
+    }
+
+    const classStr = String((hero && hero.classZh) || '');
+    if (/治疗|奶|圣职|医/i.test(classStr)) hasHeal = true;
+    if (/减压|吟游|安抚/i.test(classStr)) hasStressHeal = true;
+    if (/前排|防御|坦克|盾/i.test(classStr)) hasGuard = true;
+
+    const maxHp = Number(hero && hero.stats && hero.stats.maxHp) || 0;
+    let role = 'dps';
+    let roleZh = '⚔️ 输出';
+    let roleEn = '⚔️ DPS';
+    if (hasHeal) {
+      role = 'healer';
+      roleZh = '💚 治疗';
+      roleEn = '💚 Healer';
+    } else if (hasStressHeal) {
+      role = 'stress';
+      roleZh = '🕯️ 减压';
+      roleEn = '🕯️ Stress';
+    } else if (hasGuard || (frontVotes > backVotes && maxHp >= 44)) {
+      role = 'tank';
+      roleZh = '🛡️ 前排';
+      roleEn = '🛡️ Front';
+    }
+
+    let prefLine = 'flex';
+    let rankLabelZh = '1-4位';
+    let rankLabelEn = 'R1-4';
+    const prefRanks = Array.isArray(hero && hero.prefRanks) && hero.prefRanks.length ? hero.prefRanks : null;
+    if (prefRanks) {
+      const minR = Math.min.apply(null, prefRanks);
+      const maxR = Math.max.apply(null, prefRanks);
+      if (maxR <= 2) {
+        prefLine = 'front';
+        rankLabelZh = minR + '-' + maxR + '前排';
+        rankLabelEn = 'R' + minR + '-' + maxR + ' Front';
+      } else if (minR >= 3) {
+        prefLine = 'back';
+        rankLabelZh = minR + '-' + maxR + '后排';
+        rankLabelEn = 'R' + minR + '-' + maxR + ' Back';
+      } else {
+        prefLine = 'flex';
+        rankLabelZh = minR + '-' + maxR + '位';
+        rankLabelEn = 'R' + minR + '-' + maxR;
+      }
+    } else if (frontVotes >= backVotes + 2) {
+      prefLine = 'front';
+      rankLabelZh = '1-2前排';
+      rankLabelEn = 'R1-2 Front';
+    } else if (backVotes >= frontVotes + 2) {
+      prefLine = 'back';
+      rankLabelZh = '3-4后排';
+      rankLabelEn = 'R3-4 Back';
+    }
+
+    const elements = getHeroElements(hero);
+    return {
+      role,
+      roleZh,
+      roleEn,
+      hasHeal,
+      hasStressHeal,
+      hasGuard,
+      prefLine,
+      rankLabelZh,
+      rankLabelEn,
+      elements,
+      elem: elements[0] || 'phys'
+    };
+  }
+
+  function countNewReactions(candidateElems, partyElems, reactionsList) {
+    const cElems = Array.isArray(candidateElems) ? candidateElems : [];
+    const pSet = new Set(Array.isArray(partyElems) ? partyElems : []);
+    const novelElems = cElems.filter(function (e) { return e && e !== 'phys' && !pSet.has(e); });
+    if (novelElems.length === 0 || pSet.size === 0) return 0;
+
+    const tbl = reactionsList || (typeof root !== 'undefined' && root.DD_REACTIONS) || null;
+    if (Array.isArray(tbl)) {
+      const unlocked = new Set();
+      for (let i = 0; i < tbl.length; i++) {
+        const rx = tbl[i];
+        const req = Array.isArray(rx && rx.req) ? rx.req : [];
+        if (req.length !== 2) continue;
+        const a = req[0], b = req[1];
+        const alreadyHave = pSet.has(a) && pSet.has(b);
+        if (alreadyHave) continue;
+        const combinedHasA = pSet.has(a) || novelElems.includes(a);
+        const combinedHasB = pSet.has(b) || novelElems.includes(b);
+        if (combinedHasA && combinedHasB) {
+          unlocked.add(rx.id || (a + '+' + b));
+        }
+      }
+      return unlocked.size;
+    }
+
+    // Fallback when DD_REACTIONS not loaded in unit tests
+    return novelElems.length * pSet.size;
+  }
+
+  function computeSquadGapProfile(G) {
+    const roster = Array.isArray(G && G.roster) ? G.roster : [];
+    const partyUids = Array.isArray(G && G.partyUids) ? G.partyUids : [];
+    const ownedById = {};
+    for (let i = 0; i < roster.length; i++) {
+      const id = roster[i] && roster[i].id;
+      if (id) ownedById[id] = (ownedById[id] || 0) + 1;
+    }
+
+    const party = partyUids
+      .map(function (uid) { return roster.find(function (h) { return h && h.uid === uid; }); })
+      .filter(Boolean);
+
+    let hasHealer = false;
+    let hasStress = false;
+    let hasFront = false;
+    const partyElems = new Set();
+
+    for (let i = 0; i < party.length; i++) {
+      const info = inferHeroRoleAndRanks(party[i]);
+      if (info.hasHeal) hasHealer = true;
+      if (info.hasStressHeal) hasStress = true;
+      if (info.role === 'tank' || info.prefLine === 'front') hasFront = true;
+      for (let j = 0; j < info.elements.length; j++) {
+        partyElems.add(info.elements[j]);
+      }
+    }
+
+    return {
+      ownedById,
+      uniqueOwnedCount: Object.keys(ownedById).length,
+      partySize: party.length,
+      partyElems: Array.from(partyElems),
+      needHealer: !hasHealer,
+      needStress: !hasStress,
+      needFrontline: !hasFront
+    };
+  }
+
+  function evaluateCoachCandidate(hero, G, opts) {
+    const profile = (opts && opts.profile) || computeSquadGapProfile(G);
+    const info = inferHeroRoleAndRanks(hero);
+    const ownedCount = (hero && hero.id && profile.ownedById[hero.id]) || 0;
+    const isUnowned = ownedCount === 0;
+
+    const reactionsList = (opts && opts.reactionsList) || (typeof root !== 'undefined' && root.DD_REACTIONS) || null;
+    const newReactionCount = countNewReactions(info.elements, profile.partyElems, reactionsList);
+
+    const gapTagsZh = [];
+    const gapTagsEn = [];
+    if (profile.needHealer && info.hasHeal) {
+      gapTagsZh.push('补治疗');
+      gapTagsEn.push('Fills Heal');
+    }
+    if (profile.needStress && info.hasStressHeal) {
+      gapTagsZh.push('补减压');
+      gapTagsEn.push('Fills Stress');
+    }
+    if (profile.needFrontline && (info.role === 'tank' || info.prefLine === 'front')) {
+      gapTagsZh.push('补前排');
+      gapTagsEn.push('Fills Front');
+    }
+
+    const fillsGap = gapTagsZh.length > 0 || newReactionCount > 0;
+    let score = 0;
+    if (isUnowned) score += 40;
+    score += gapTagsZh.length * 25;
+    score += Math.min(30, newReactionCount * 8);
+    score += Math.min(15, Math.round((Number(hero && hero.stats && hero.stats.spd) || 0) * 1.2));
+
+    const reasonsZh = [];
+    const reasonsEn = [];
+    if (isUnowned) {
+      reasonsZh.push('未拥有');
+      reasonsEn.push('New Hero');
+    }
+    for (let i = 0; i < gapTagsZh.length; i++) {
+      reasonsZh.push(gapTagsZh[i]);
+      reasonsEn.push(gapTagsEn[i]);
+    }
+    if (newReactionCount > 0) {
+      reasonsZh.push('+' + newReactionCount + '反应');
+      reasonsEn.push('+' + newReactionCount + ' Rx');
+    }
+    if (reasonsZh.length === 0) {
+      reasonsZh.push(info.roleZh.replace(/^\S+\s*/, ''));
+      reasonsEn.push(info.roleEn.replace(/^\S+\s*/, ''));
+    }
+
+    return {
+      heroId: hero && hero.id,
+      zhName: (hero && hero.zh_name) || '',
+      enName: (hero && (hero.en_name || hero.zh_name)) || '',
+      ownedCount,
+      isUnowned,
+      info,
+      newReactionCount,
+      gapTagsZh,
+      gapTagsEn,
+      fillsGap,
+      score,
+      reasonsZh,
+      reasonsEn
+    };
+  }
+
+  function rankStagecoachCandidates(G, opts) {
+    const coach = Array.isArray(G && G.stagecoach) ? G.stagecoach : [];
+    const profile = computeSquadGapProfile(G);
+    const items = coach.map(function (h, idx) {
+      const ev = evaluateCoachCandidate(h, G, Object.assign({ profile }, opts || {}));
+      ev.idx = idx;
+      return ev;
+    });
+
+    let bestIdx = -1;
+    let bestScore = -1;
+    let unownedCount = 0;
+    let gapFillCount = 0;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].isUnowned) unownedCount++;
+      if (items[i].fillsGap) gapFillCount++;
+      if (items[i].score > bestScore) {
+        bestScore = items[i].score;
+        bestIdx = i;
+      }
+    }
+
+    return {
+      profile,
+      items,
+      bestIdx,
+      bestItem: bestIdx >= 0 ? items[bestIdx] : null,
+      total: items.length,
+      unownedCount,
+      gapFillCount
+    };
+  }
+
+  function applyFilterToGrid(gridEl, ranked) {
+    if (!gridEl) return;
+    const cards = gridEl.querySelectorAll('.story-card');
+    cards.forEach(function (card, idx) {
+      const ev = ranked.items[idx];
+      if (!ev) return;
+      let visible = true;
+      if (activeFilter === 'unowned') visible = ev.isUnowned;
+      else if (activeFilter === 'gap') visible = ev.fillsGap;
+      card.style.display = visible ? '' : 'none';
+    });
+  }
+
+  function enhanceStagecoach(gridEl, G, opts) {
+    if (typeof document === 'undefined' || !gridEl || !G) return null;
+    injectStyles();
+
+    const isEn = Boolean(opts && opts.isEn);
+    const ranked = rankStagecoachCandidates(G, opts);
+
+    if (activeFilter === 'unowned' && ranked.unownedCount === 0) activeFilter = 'all';
+    if (activeFilter === 'gap' && ranked.gapFillCount === 0) activeFilter = 'all';
+
+    let bar = document.getElementById('ddStagecoachAdvisorBar');
+    if (ranked.total === 0) {
+      if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+      return ranked;
+    }
+
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'ddStagecoachAdvisorBar';
+      bar.className = 'dd-coach-advisor-bar';
+      gridEl.parentNode.insertBefore(bar, gridEl);
+    }
+
+    const totalPool = (typeof root !== 'undefined' && Array.isArray(root.DD_HEROES) && root.DD_HEROES.length) || 15;
+    const hireCost = Number(opts && opts.hireCost) || 0;
+    const isEmergencyFree = Boolean(opts && opts.isEmergencyFree);
+    const costText = isEmergencyFree
+      ? (isEn ? '🆓 Emergency Free' : '🆓 应急免费')
+      : (isEn ? ('🪙 ' + hireCost + 'G') : ('🪙 招募费 ' + hireCost + 'G'));
+
+    const top = ranked.bestItem;
+    const topText = top
+      ? (isEn
+        ? ('⭐ Top Pick: ' + esc(top.enName) + ' · ' + esc(top.reasonsEn.slice(0, 3).join(' / ')))
+        : ('⭐ 推荐招募：' + esc(top.zhName) + ' · ' + esc(top.reasonsZh.slice(0, 3).join(' / '))))
+      : '';
+
+    const filters = [
+      { id: 'all', label: isEn ? ('All (' + ranked.total + ')') : ('全部 (' + ranked.total + ')') },
+      { id: 'unowned', label: isEn ? ('✨ New (' + ranked.unownedCount + ')') : ('✨ 未拥有 (' + ranked.unownedCount + ')') },
+      { id: 'gap', label: isEn ? ('🎯 Synergy (' + ranked.gapFillCount + ')') : ('🎯 补缺口 (' + ranked.gapFillCount + ')') }
+    ];
+
+    bar.innerHTML =
+      '<div class="dd-coach-adv-summary">' +
+        '<span class="dd-coach-adv-pill">' +
+          (isEn ? ('Roster ' + ranked.profile.uniqueOwnedCount + '/' + totalPool) : ('图鉴收集 ' + ranked.profile.uniqueOwnedCount + '/' + totalPool)) +
+        '</span>' +
+        '<span class="dd-coach-adv-pill">' + costText + '</span>' +
+        (topText ? '<span class="dd-coach-adv-pill is-top">' + topText + '</span>' : '') +
+      '</div>' +
+      '<div class="dd-coach-adv-filters" role="group" aria-label="' + (isEn ? 'Recruit filter' : '招募筛选') + '">' +
+        filters.map(function (f) {
+          const on = activeFilter === f.id;
+          return '<button type="button" class="dd-coach-filter-btn' + (on ? ' is-active' : '') + '" data-coach-filter="' + f.id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + f.label + '</button>';
+        }).join('') +
+      '</div>';
+
+    bar.querySelectorAll('[data-coach-filter]').forEach(function (btn) {
+      btn.onclick = function () {
+        activeFilter = btn.dataset.coachFilter || 'all';
+        bar.querySelectorAll('[data-coach-filter]').forEach(function (b) {
+          const isAct = b.dataset.coachFilter === activeFilter;
+          b.classList.toggle('is-active', isAct);
+          b.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+        });
+        applyFilterToGrid(gridEl, ranked);
+      };
+    });
+
+    const cards = gridEl.querySelectorAll('.story-card');
+    cards.forEach(function (card, idx) {
+      const ev = ranked.items[idx];
+      if (!ev) return;
+      card.dataset.coachUnowned = ev.isUnowned ? '1' : '0';
+      card.dataset.coachGap = ev.fillsGap ? '1' : '0';
+      const isTop = idx === ranked.bestIdx;
+      card.classList.toggle('is-coach-top-pick', isTop);
+
+      const oldStrip = card.querySelector('.dd-coach-fit-strip');
+      if (oldStrip) oldStrip.remove();
+
+      const em = ELEM_META[ev.info.elem] || ELEM_META.phys;
+      const chips = [];
+      if (isTop) {
+        chips.push('<span class="dd-coach-chip is-top-badge">' + (isEn ? '⭐ Top Pick' : '⭐ 推荐') + '</span>');
+      }
+      if (ev.isUnowned) {
+        chips.push('<span class="dd-coach-chip is-new">' + (isEn ? '✨ New' : '✨ 未拥有') + '</span>');
+      } else {
+        chips.push('<span class="dd-coach-chip is-owned">' + (isEn ? ('Owned ×' + ev.ownedCount) : ('已有 ×' + ev.ownedCount)) + '</span>');
+      }
+      chips.push('<span class="dd-coach-chip">' + (isEn ? ev.info.roleEn : ev.info.roleZh) + ' · ' + (isEn ? ev.info.rankLabelEn : ev.info.rankLabelZh) + '</span>');
+      chips.push('<span class="dd-coach-chip">' + em.icon + (isEn ? em.en : em.zh) + '</span>');
+      if (ev.newReactionCount > 0) {
+        chips.push('<span class="dd-coach-chip is-syn">⚡ +' + ev.newReactionCount + (isEn ? ' Rx' : '反应') + '</span>');
+      }
+      const gapTags = isEn ? ev.gapTagsEn : ev.gapTagsZh;
+      for (let g = 0; g < gapTags.length; g++) {
+        chips.push('<span class="dd-coach-chip is-gap">🎯 ' + esc(gapTags[g]) + '</span>');
+      }
+
+      const strip = document.createElement('div');
+      strip.className = 'dd-coach-fit-strip';
+      strip.innerHTML = chips.join('');
+
+      const hireBtn = card.querySelector('[data-hire-idx]');
+      if (hireBtn && hireBtn.parentNode === card) {
+        card.insertBefore(strip, hireBtn);
+      } else {
+        card.appendChild(strip);
+      }
+    });
+
+    applyFilterToGrid(gridEl, ranked);
+    return ranked;
+  }
+
+  function resetFilter() {
+    activeFilter = 'all';
+  }
+
+  const api = {
+    getHeroElements,
+    inferHeroRoleAndRanks,
+    countNewReactions,
+    computeSquadGapProfile,
+    evaluateCoachCandidate,
+    rankStagecoachCandidates,
+    enhanceStagecoach,
+    resetFilter
+  };
+
+  root.DDStagecoachRecruitAdvisor = api;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);;
+
+/* === MODULE: dd_rpg/dd_stairs_and_peddler_advisor.js === */
+/* Overload Chibi-Dungeon — M5_R71 Abyss Stairs Risk Advisor & Peddler Stock Bar
+ * Pure-data descent readiness assessment (Safe / Caution / Extract) + 1-tap stair ration heal + peddler live inventory shortage bar.
+ */
+(function (root) {
+  'use strict';
+
+  const STYLE_ID = 'dd-m5-r71-stairs-peddler-style';
+
+  const PEDDLER_KEYS = [
+    { id: 'torch', icon: '🔥', zh: '火把', en: 'Torch', lowAt: 3 },
+    { id: 'food', icon: '🍖', zh: '食物', en: 'Food', lowAt: 4 },
+    { id: 'shovel', icon: '⛏️', zh: '铁铲', en: 'Shovel', lowAt: 1 },
+    { id: 'key', icon: '🗝️', zh: '钥匙', en: 'Key', lowAt: 1 },
+    { id: 'firewood', icon: '🪵', zh: '柴火', en: 'Wood', lowAt: 1 }
+  ];
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function injectStyles() {
+    if (typeof document === 'undefined' || document.getElementById(STYLE_ID)) return;
+    const st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = `
+      .dd-stairs-advisor {
+        margin: 8px 0 10px;
+        padding: 9px 11px;
+        border-radius: 10px;
+        background: rgba(18, 15, 30, 0.9);
+        border: 1px solid rgba(255, 214, 112, 0.34);
+        text-align: left;
+        box-sizing: border-box;
+      }
+      .dd-stairs-advisor.is-safe { border-color: rgba(74, 222, 128, 0.52); }
+      .dd-stairs-advisor.is-caution { border-color: rgba(251, 191, 36, 0.62); }
+      .dd-stairs-advisor.is-extract { border-color: rgba(248, 113, 113, 0.72); }
+      .dd-stairs-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        margin-bottom: 6px;
+      }
+      .dd-stairs-verdict {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+      }
+      .dd-stairs-advisor.is-safe .dd-stairs-verdict {
+        background: rgba(74, 222, 128, 0.18);
+        color: #a7f3c0;
+      }
+      .dd-stairs-advisor.is-caution .dd-stairs-verdict {
+        background: rgba(251, 191, 36, 0.2);
+        color: #fde68a;
+      }
+      .dd-stairs-advisor.is-extract .dd-stairs-verdict {
+        background: rgba(248, 113, 113, 0.22);
+        color: #fecaca;
+      }
+      .dd-stairs-metrics {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-bottom: 6px;
+      }
+      .dd-stairs-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 2px 7px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        background: rgba(255, 255, 255, 0.08);
+        color: #ece1cb;
+      }
+      .dd-stairs-chip.is-warn {
+        background: rgba(248, 113, 113, 0.2);
+        color: #fecaca;
+      }
+      .dd-stairs-chip.is-bonus {
+        background: rgba(56, 189, 248, 0.16);
+        color: #bae6fd;
+      }
+      .dd-stairs-quick-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin-top: 6px;
+      }
+      .dd-stairs-quick-btn {
+        min-height: 44px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid rgba(74, 222, 128, 0.55);
+        background: rgba(22, 78, 52, 0.72);
+        color: #d1fae5;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .dd-peddler-stock {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+        margin: 6px 0 10px;
+        padding: 7px 9px;
+        border-radius: 9px;
+        background: rgba(18, 15, 30, 0.85);
+        border: 1px solid rgba(255, 214, 112, 0.28);
+      }
+      .dd-peddler-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 2px 7px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        background: rgba(255, 255, 255, 0.08);
+        color: #eadfc8;
+      }
+      .dd-peddler-chip.is-low {
+        background: rgba(251, 146, 60, 0.22);
+        border: 1px solid rgba(251, 146, 60, 0.58);
+        color: #fed7aa;
+      }
+      .q-btn.dd-peddler-need {
+        box-shadow: 0 0 0 1.5px rgba(251, 191, 36, 0.75);
+      }
+      .q-btn.dd-stairs-rec-btn {
+        box-shadow: 0 0 0 2px rgba(255, 224, 128, 0.85);
+      }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function resolveMaxHp(hero, getHeroMaxHp) {
+    if (typeof getHeroMaxHp === 'function') {
+      const v = Number(getHeroMaxHp(hero));
+      if (v > 0) return v;
+    }
+    return Math.max(1, Number((hero && hero.maxHp) || (hero && hero.stats && hero.stats.maxHp) || 30));
+  }
+
+  function assessDescentReadiness(G, exp, getHeroMaxHp) {
+    const roster = Array.isArray(G && G.roster) ? G.roster : [];
+    const partyUids = Array.isArray(G && G.partyUids) ? G.partyUids : [];
+    const party = partyUids
+      .map(function (uid) { return roster.find(function (h) { return h && h.uid === uid; }); })
+      .filter(Boolean);
+
+    let sumHpPct = 0;
+    let minHpPct = 100;
+    let lowHpHero = null;
+    let maxStress = 0;
+    let highStressHero = null;
+    let afflictedCount = 0;
+    let injuredCount = 0;
+
+    for (let i = 0; i < party.length; i++) {
+      const h = party[i];
+      const maxHp = resolveMaxHp(h, getHeroMaxHp);
+      const hp = Math.max(0, Number(h.hp != null ? h.hp : maxHp));
+      const pct = Math.round((hp / maxHp) * 100);
+      sumHpPct += pct;
+      if (pct < minHpPct) {
+        minHpPct = pct;
+        lowHpHero = h;
+      }
+      const st = Math.max(0, Math.round(Number(h.stress || 0)));
+      if (st > maxStress) {
+        maxStress = st;
+        highStressHero = h;
+      }
+      if (h.resolveState && h.resolveState.type === 'affliction') afflictedCount++;
+      if (h.injured) injuredCount++;
+    }
+
+    const avgHpPct = party.length ? Math.round(sumHpPct / party.length) : 100;
+    const sup = (exp && exp.supplies) || {};
+    const food = Number(sup.food || 0);
+    const torch = Math.round(Number((exp && exp.torch) || 0));
+    const lootSummary = {
+      gold: Number((exp && (exp.pendingGold != null ? exp.pendingGold : exp.lootGold)) || 0),
+      ore: Number((exp && (exp.pendingOre != null ? exp.pendingOre : exp.lootOre)) || 0),
+      heirlooms: Number((exp && (exp.pendingHeirlooms != null ? exp.pendingHeirlooms : exp.lootHeirlooms)) || 0),
+      items: Array.isArray(exp && exp.pendingItems)
+        ? exp.pendingItems.length
+        : (Array.isArray(exp && exp.lootItems) ? exp.lootItems.length : 0)
+    };
+
+    let verdict = 'safe';
+    const reasonsZh = [];
+    const reasonsEn = [];
+
+    if (minHpPct < 45 || maxStress >= 80 || afflictedCount > 0 || injuredCount > 0) {
+      verdict = 'extract';
+      if (minHpPct < 45 && lowHpHero) {
+        reasonsZh.push((lowHpHero.zh_name || '队员') + ' 血量仅 ' + minHpPct + '%');
+        reasonsEn.push((lowHpHero.en_name || lowHpHero.zh_name || 'Hero') + ' at ' + minHpPct + '% HP');
+      }
+      if (maxStress >= 80 && highStressHero) {
+        reasonsZh.push((highStressHero.zh_name || '队员') + ' 压力 ' + maxStress);
+        reasonsEn.push((highStressHero.en_name || highStressHero.zh_name || 'Hero') + ' Stress ' + maxStress);
+      }
+      if (afflictedCount > 0) {
+        reasonsZh.push(afflictedCount + '人折磨');
+        reasonsEn.push(afflictedCount + ' Afflicted');
+      }
+      if (injuredCount > 0) {
+        reasonsZh.push(injuredCount + '人重伤');
+        reasonsEn.push(injuredCount + ' Injured');
+      }
+    } else if (avgHpPct < 70 || minHpPct < 60 || maxStress >= 55) {
+      verdict = 'caution';
+      if (avgHpPct < 70) {
+        reasonsZh.push('全队均血 ' + avgHpPct + '%');
+        reasonsEn.push('Avg HP ' + avgHpPct + '%');
+      }
+      if (maxStress >= 55) {
+        reasonsZh.push('最高压力 ' + maxStress);
+        reasonsEn.push('Peak Stress ' + maxStress);
+      }
+    } else {
+      reasonsZh.push('全队均血 ' + avgHpPct + '% · 压力可控');
+      reasonsEn.push('Avg HP ' + avgHpPct + '% · Stress steady');
+    }
+
+    const canQuickEat = food > 0 && minHpPct < 85 && Boolean(lowHpHero);
+
+    return {
+      verdict,
+      partyCount: party.length,
+      avgHpPct,
+      minHpPct,
+      lowHpHero,
+      maxStress,
+      highStressHero,
+      afflictedCount,
+      injuredCount,
+      torch,
+      food,
+      lootSummary,
+      reasonsZh,
+      reasonsEn,
+      canQuickEat
+    };
+  }
+
+  function summarizePeddlerInventory(exp) {
+    const sup = (exp && exp.supplies) || {};
+    const items = PEDDLER_KEYS.map(function (k) {
+      const qty = Number(sup[k.id] || 0);
+      return {
+        id: k.id,
+        icon: k.icon,
+        zh: k.zh,
+        en: k.en,
+        qty,
+        low: qty < k.lowAt
+      };
+    });
+    return {
+      items,
+      lowIds: items.filter(function (x) { return x.low; }).map(function (x) { return x.id; })
+    };
+  }
+
+  function enhanceStairsCard(container, G, exp, opts) {
+    if (typeof document === 'undefined' || !container || !G || !exp) return null;
+    injectStyles();
+
+    const isEn = Boolean(opts && opts.isEn);
+    const getHeroMaxHp = opts && opts.getHeroMaxHp;
+    const assessment = assessDescentReadiness(G, exp, getHeroMaxHp);
+    const card = container.querySelector('.prop-card');
+    if (!card) return assessment;
+
+    const old = card.querySelector('#ddStairsAdvisorBox');
+    if (old) old.remove();
+
+    const verdictLabel = assessment.verdict === 'safe'
+      ? (isEn ? '🟢 Safe to Descend' : '🟢 续航充沛 · 推荐贪层')
+      : (assessment.verdict === 'caution'
+        ? (isEn ? '🟡 Caution — Prep First' : '🟡 状态偏紧 · 建议先补给/换装')
+        : (isEn ? '🔴 High Risk — Safe Extract Advised' : '🔴 风险偏高 · 强烈建议安全撤离'));
+
+    const nextTorch = Math.min(100, assessment.torch + 25);
+    const lootAtStake = assessment.lootSummary.gold + 'G · ' + assessment.lootSummary.ore + '⚒️ · ' + assessment.lootSummary.heirlooms + '🏺 · ' + assessment.lootSummary.items + (isEn ? ' Gear' : '件装备');
+
+    const box = document.createElement('div');
+    box.id = 'ddStairsAdvisorBox';
+    box.className = 'dd-stairs-advisor is-' + assessment.verdict;
+    box.innerHTML =
+      '<div class="dd-stairs-head">' +
+        '<span class="dd-stairs-verdict">' + verdictLabel + '</span>' +
+        '<span class="dd-stairs-chip">' + esc((isEn ? assessment.reasonsEn : assessment.reasonsZh).slice(0, 2).join(' · ')) + '</span>' +
+      '</div>' +
+      '<div class="dd-stairs-metrics">' +
+        '<span class="dd-stairs-chip' + (assessment.minHpPct < 55 ? ' is-warn' : '') + '">❤️ ' + (isEn ? 'Avg ' : '均血 ') + assessment.avgHpPct + '% (' + (isEn ? 'Min ' : '最低 ') + assessment.minHpPct + '%)</span>' +
+        '<span class="dd-stairs-chip' + (assessment.maxStress >= 65 ? ' is-warn' : '') + '">🕯️ ' + (isEn ? 'Max Stress ' : '最高压力 ') + assessment.maxStress + '</span>' +
+        '<span class="dd-stairs-chip is-bonus">📦 ' + (isEn ? 'Descent Bonus: ' : '下层补给箱：') + '+4🍖 +3🔥 +2⛏️ (🔥→' + nextTorch + ')</span>' +
+        '<span class="dd-stairs-chip">💰 ' + (isEn ? 'At Stake: ' : '撤离保底：') + lootAtStake + '</span>' +
+      '</div>' +
+      (assessment.canQuickEat && typeof (opts && opts.onQuickEat) === 'function'
+        ? '<div class="dd-stairs-quick-row"><button type="button" class="dd-stairs-quick-btn" id="btnStairsQuickEat">🍖 ' +
+            (isEn
+              ? ('Quick Feed ' + esc(assessment.lowHpHero.en_name || assessment.lowHpHero.zh_name) + ' (-1 Food)')
+              : ('阶梯补粮回血：' + esc(assessment.lowHpHero.zh_name) + '（消耗1🍖，余' + assessment.food + '）')) +
+          '</button></div>'
+        : '');
+
+    const actions = card.querySelector('.prop-actions');
+    if (actions && actions.parentNode === card) {
+      card.insertBefore(box, actions);
+    } else {
+      card.appendChild(box);
+    }
+
+    const descendBtn = card.querySelector('#btnDescendFloor');
+    const extractBtn = card.querySelector('#btnSafeExtract');
+    if (descendBtn) descendBtn.classList.toggle('dd-stairs-rec-btn', assessment.verdict === 'safe');
+    if (extractBtn) extractBtn.classList.toggle('dd-stairs-rec-btn', assessment.verdict === 'extract');
+
+    const eatBtn = box.querySelector('#btnStairsQuickEat');
+    if (eatBtn && typeof (opts && opts.onQuickEat) === 'function') {
+      eatBtn.onclick = function () {
+        opts.onQuickEat(assessment.lowHpHero);
+      };
+    }
+
+    return assessment;
+  }
+
+  function enhancePeddlerCard(container, G, exp, opts) {
+    if (typeof document === 'undefined' || !container || !exp) return null;
+    injectStyles();
+
+    const isEn = Boolean(opts && opts.isEn);
+    const inv = summarizePeddlerInventory(exp);
+    const card = container.querySelector('.prop-card');
+    if (!card) return inv;
+
+    const old = card.querySelector('#ddPeddlerStockBar');
+    if (old) old.remove();
+
+    const bar = document.createElement('div');
+    bar.id = 'ddPeddlerStockBar';
+    bar.className = 'dd-peddler-stock';
+    bar.innerHTML = inv.items.map(function (it) {
+      return '<span class="dd-peddler-chip' + (it.low ? ' is-low' : '') + '" data-peddler-stock="' + it.id + '">' +
+        it.icon + (isEn ? it.en : it.zh) + ' ×' + it.qty + (it.low ? (isEn ? ' (Low)' : ' 偏少') : '') +
+      '</span>';
+    }).join('');
+
+    const actions = card.querySelector('.prop-actions');
+    if (actions && actions.parentNode === card) {
+      card.insertBefore(bar, actions);
+    } else {
+      card.appendChild(bar);
+    }
+
+    card.querySelectorAll('[data-buy]').forEach(function (btn) {
+      const k = String(btn.dataset.buy || '').split(':')[0];
+      btn.classList.toggle('dd-peddler-need', !btn.disabled && inv.lowIds.includes(k));
+    });
+
+    return inv;
+  }
+
+  const api = {
+    assessDescentReadiness,
+    summarizePeddlerInventory,
+    enhanceStairsCard,
+    enhancePeddlerCard
+  };
+
+  root.DDStairsAndPeddlerAdvisor = api;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);;
+
+/* === MODULE: dd_rpg/dd_corridor_hazard_intel.js === */
+/* Overload Chibi-Dungeon — M5_R72 Corridor Hazard & Track Intel
+ * Pure-data consequence previews for Collapsed Rubble (obstacle), Floor Trap (trap), and Corridor Track progress pill.
+ */
+(function (root) {
+  'use strict';
+
+  const STYLE_ID = 'dd-m5-r72-corridor-hazard-style';
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function injectStyles() {
+    if (typeof document === 'undefined' || document.getElementById(STYLE_ID)) return;
+    const st = document.createElement('style');
+    st.id = STYLE_ID;
+    st.textContent = `
+      .dd-hazard-intel {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 5px;
+        margin: 6px 0 10px;
+        padding: 8px 10px;
+        border-radius: 9px;
+        background: rgba(18, 15, 30, 0.88);
+        border: 1px solid rgba(255, 214, 112, 0.3);
+        box-sizing: border-box;
+      }
+      .dd-hazard-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 2px 7px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 700;
+        background: rgba(255, 255, 255, 0.08);
+        color: #ede2cc;
+      }
+      .dd-hazard-chip.is-ok {
+        background: rgba(74, 222, 128, 0.18);
+        border: 1px solid rgba(74, 222, 128, 0.45);
+        color: #a7f3c0;
+      }
+      .dd-hazard-chip.is-warn {
+        background: rgba(251, 146, 60, 0.2);
+        border: 1px solid rgba(251, 146, 60, 0.5);
+        color: #fed7aa;
+      }
+      .dd-hazard-chip.is-danger {
+        background: rgba(248, 113, 113, 0.22);
+        border: 1px solid rgba(248, 113, 113, 0.58);
+        color: #fecaca;
+      }
+      .q-btn.dd-hazard-rec {
+        box-shadow: 0 0 0 2px rgba(255, 224, 128, 0.85);
+      }
+      .dd-corridor-progress-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-left: 6px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+        background: rgba(255, 214, 112, 0.16);
+        border: 1px solid rgba(255, 214, 112, 0.38);
+        color: #ffe7a0;
+        white-space: nowrap;
+      }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function resolveMaxHp(hero, getHeroMaxHp) {
+    if (typeof getHeroMaxHp === 'function') {
+      const v = Number(getHeroMaxHp(hero));
+      if (v > 0) return v;
+    }
+    return Math.max(1, Number((hero && hero.maxHp) || (hero && hero.stats && hero.stats.maxHp) || 30));
+  }
+
+  function analyzeObstacleImpact(G, exp, getHeroMaxHp) {
+    const shovels = Number((exp && exp.supplies && exp.supplies.shovel) || 0);
+    const roster = Array.isArray(G && G.roster) ? G.roster : [];
+    const partyUids = Array.isArray(G && G.partyUids) ? G.partyUids : [];
+    const party = partyUids
+      .map(function (uid) { return roster.find(function (h) { return h && h.uid === uid; }); })
+      .filter(Boolean);
+
+    let totalHpLoss = 0;
+    let maxHeroLoss = 0;
+    const atRiskHeroes = [];
+
+    for (let i = 0; i < party.length; i++) {
+      const h = party[i];
+      const maxHp = resolveMaxHp(h, getHeroMaxHp);
+      const hp = Math.max(1, Number(h.hp != null ? h.hp : maxHp));
+      const loss = Math.round(maxHp * 0.12);
+      const afterHp = Math.max(1, hp - loss);
+      const afterPct = Math.round((afterHp / maxHp) * 100);
+      const afterStress = Math.round(Number(h.stress || 0)) + 10;
+      totalHpLoss += loss;
+      if (loss > maxHeroLoss) maxHeroLoss = loss;
+      if (afterPct < 35 || afterStress >= 80) {
+        atRiskHeroes.push(h.zh_name || h.en_name || 'Hero');
+      }
+    }
+
+    return {
+      shovels,
+      recommendShovel: shovels > 0,
+      totalHpLoss,
+      maxHeroLoss,
+      stressGain: 10,
+      atRiskHeroes
+    };
+  }
+
+  function analyzeTrapOdds(G, getHeroMaxHp) {
+    const roster = Array.isArray(G && G.roster) ? G.roster : [];
+    const frontUid = Array.isArray(G && G.partyUids) ? G.partyUids[0] : null;
+    const front = roster.find(function (h) { return h && h.uid === frontUid; }) || null;
+    const frontMaxHp = resolveMaxHp(front, getHeroMaxHp);
+    const frontHp = Math.max(1, Number((front && front.hp != null) ? front.hp : frontMaxHp));
+    const frontHpLoss = Math.round(frontMaxHp * 0.15);
+    const frontStress = Math.round(Number((front && front.stress) || 0));
+    const afterPct = Math.round((Math.max(1, frontHp - frontHpLoss) / frontMaxHp) * 100);
+    const dangerFlag = afterPct < 40 || (frontStress + 12) >= 80;
+
+    return {
+      frontHeroName: (front && front.zh_name) || '1号位',
+      frontHeroNameEn: (front && (front.en_name || front.zh_name)) || 'Rank 1',
+      frontHp,
+      frontMaxHp,
+      frontHpLoss,
+      frontStress,
+      successPct: 70,
+      failPct: 30,
+      stressReward: 10,
+      stressPenalty: 12,
+      diseasePct: 30,
+      dangerFlag
+    };
+  }
+
+  function summarizeCorridorProgress(map, roomLabelFn) {
+    if (!map || map.inRoom) {
+      return { inRoom: true, stepsRemaining: 0, totalTiles: 0, scoutedHazards: 0, destLabel: '', destIcon: '' };
+    }
+    const corr = (Array.isArray(map.corridors) ? map.corridors : []).find(function (c) { return c && c.id === map.corridorId; });
+    const tiles = (corr && Array.isArray(corr.tiles)) ? corr.tiles : [];
+    const totalTiles = tiles.length;
+    const dir = map.dir === -1 ? -1 : 1;
+    const tileIdx = Number(map.tileIdx || 0);
+    const stepsRemaining = dir === 1 ? Math.max(0, totalTiles - tileIdx) : Math.max(0, tileIdx + 1);
+
+    let scoutedHazards = 0;
+    for (let i = 0; i < tiles.length; i++) {
+      const t = tiles[i];
+      if (!t || t.resolved) continue;
+      const ahead = dir === 1 ? (t.idx > tileIdx) : (t.idx < tileIdx);
+      if (ahead && t.scouted && (t.type === 'battle' || t.type === 'trap' || t.type === 'obstacle')) {
+        scoutedHazards++;
+      }
+    }
+
+    const destRoom = Array.isArray(map.rooms) ? map.rooms[map.destRoomId] : null;
+    const destIcon = (destRoom && destRoom.icon) || '🚪';
+    const destLabel = destRoom
+      ? (typeof roomLabelFn === 'function' ? roomLabelFn(destRoom) : (destRoom.type || 'Room'))
+      : '';
+
+    return {
+      inRoom: false,
+      stepsRemaining,
+      totalTiles,
+      scoutedHazards,
+      destLabel,
+      destIcon
+    };
+  }
+
+  function enhanceObstacleCard(container, G, exp, opts) {
+    if (typeof document === 'undefined' || !container || !G || !exp) return null;
+    injectStyles();
+    const isEn = Boolean(opts && opts.isEn);
+    const info = analyzeObstacleImpact(G, exp, opts && opts.getHeroMaxHp);
+    const card = container.querySelector('.prop-card');
+    if (!card) return info;
+
+    const old = card.querySelector('#ddObstacleIntelStrip');
+    if (old) old.remove();
+
+    const strip = document.createElement('div');
+    strip.id = 'ddObstacleIntelStrip';
+    strip.className = 'dd-hazard-intel';
+    const chips = [];
+    if (info.recommendShovel) {
+      chips.push('<span class="dd-hazard-chip is-ok">⛏️ ' + (isEn ? ('Shovels: ' + info.shovels + ' (Zero Loss)') : ('铁铲库存 ×' + info.shovels + ' · 零伤清理')) + '</span>');
+    } else {
+      chips.push('<span class="dd-hazard-chip is-danger">⛏️ ' + (isEn ? 'No Shovels Left' : '无铁铲库存') + '</span>');
+    }
+    chips.push('<span class="dd-hazard-chip is-warn">🖐️ ' + (isEn ? ('Hand Dig: -12% HP (~' + info.totalHpLoss + ') & +10 Stress') : ('徒手代价：全队 -12% HP(共约-' + info.totalHpLoss + ') · 压力 +10')) + '</span>');
+    if (info.atRiskHeroes.length > 0) {
+      chips.push('<span class="dd-hazard-chip is-danger">⚠️ ' + (isEn ? ('At Risk: ' + esc(info.atRiskHeroes.join(', '))) : ('高危预警：' + esc(info.atRiskHeroes.join('、')))) + '</span>');
+    }
+    strip.innerHTML = chips.join('');
+
+    const actions = card.querySelector('.prop-actions');
+    if (actions && actions.parentNode === card) card.insertBefore(strip, actions);
+    else card.appendChild(strip);
+
+    const sb = card.querySelector('#btnUseShovel');
+    if (sb) sb.classList.toggle('dd-hazard-rec', info.recommendShovel);
+    return info;
+  }
+
+  function enhanceTrapCard(container, G, opts) {
+    if (typeof document === 'undefined' || !container || !G) return null;
+    injectStyles();
+    const isEn = Boolean(opts && opts.isEn);
+    const info = analyzeTrapOdds(G, opts && opts.getHeroMaxHp);
+    const card = container.querySelector('.prop-card');
+    if (!card) return info;
+
+    const old = card.querySelector('#ddTrapIntelStrip');
+    if (old) old.remove();
+
+    const strip = document.createElement('div');
+    strip.id = 'ddTrapIntelStrip';
+    strip.className = 'dd-hazard-intel';
+    const heroNm = esc(isEn ? info.frontHeroNameEn : info.frontHeroName);
+    strip.innerHTML =
+      '<span class="dd-hazard-chip is-ok">✅ ' + (isEn ? '70% Disarm: Party -10 Stress' : '70% 拆除：全队压力 -10') + '</span>' +
+      '<span class="dd-hazard-chip ' + (info.dangerFlag ? 'is-danger' : 'is-warn') + '">💥 ' +
+        (isEn
+          ? ('30% Fail: ' + heroNm + ' -' + info.frontHpLoss + ' HP · +12 Stress · 30% Disease')
+          : ('30% 失手：' + heroNm + ' -' + info.frontHpLoss + ' HP · 压力 +12 · 30% 染病')) +
+      '</span>';
+
+    const actions = card.querySelector('.prop-actions');
+    if (actions && actions.parentNode === card) card.insertBefore(strip, actions);
+    else card.appendChild(strip);
+    return info;
+  }
+
+  function enhanceCorridorTrackBar(barEl, map, opts) {
+    if (typeof document === 'undefined' || !barEl || !map || map.inRoom) return null;
+    injectStyles();
+    const isEn = Boolean(opts && opts.isEn);
+    const info = summarizeCorridorProgress(map, opts && opts.roomLabelFn);
+    if (info.inRoom) return info;
+
+    const old = barEl.querySelector('#ddCorridorProgressPill');
+    if (old) old.remove();
+
+    const pill = document.createElement('span');
+    pill.id = 'ddCorridorProgressPill';
+    pill.className = 'dd-corridor-progress-pill';
+    const hazTxt = info.scoutedHazards > 0
+      ? (isEn ? (' · ⚠️ ' + info.scoutedHazards + ' Ahead') : (' · ⚠️ 前方 ' + info.scoutedHazards + ' 险'))
+      : '';
+    pill.textContent = isEn
+      ? ('→ ' + info.stepsRemaining + ' step(s) to ' + info.destIcon + info.destLabel + hazTxt)
+      : ('→ 距 ' + info.destIcon + info.destLabel + ' ' + info.stepsRemaining + ' 步' + hazTxt);
+    barEl.appendChild(pill);
+    return info;
+  }
+
+  const api = {
+    analyzeObstacleImpact,
+    analyzeTrapOdds,
+    summarizeCorridorProgress,
+    enhanceObstacleCard,
+    enhanceTrapCard,
+    enhanceCorridorTrackBar
+  };
+
+  root.DDCorridorHazardIntel = api;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);;
+
+/* === MODULE: dd_rpg/dd_combat_tactical_preview.js === */
+/* M5_R76: Real-Time Skill Tactical Preview Bar + Post-Defeat Build Diagnostic Advisor (Standalone Additive Module) */
+(function (global) {
+  'use strict';
+  if (global.__DD_COMBAT_TACTICAL_PREVIEW_V1__) return;
+  global.__DD_COMBAT_TACTICAL_PREVIEW_V1__ = true;
+
+  var ELEM_ZH = {
+    fire: '灼烧',
+    ice: '冰霜',
+    frost: '冰霜',
+    lightning: '感电',
+    shock: '感电',
+    bleed: '流血',
+    poison: '剧毒',
+    blight: '瘟疫',
+    dark: '暗蚀',
+    holy: '圣焰',
+    arcane: '奥术'
+  };
+
+  var REACTION_HINTS = {
+    'fire+ice': '融化爆发',
+    'ice+fire': '融化爆发',
+    'fire+frost': '融化爆发',
+    'frost+fire': '融化爆发',
+    'fire+lightning': '超载震荡',
+    'lightning+fire': '超载震荡',
+    'ice+lightning': '超导破甲',
+    'lightning+ice': '超导破甲',
+    'frost+lightning': '超导破甲',
+    'bleed+poison': '蚀血剧毒',
+    'poison+bleed': '蚀血剧毒',
+    'bleed+blight': '蚀血瘟疫',
+    'blight+bleed': '蚀血瘟疫',
+    'dark+holy': '极光湮灭',
+    'holy+dark': '极光湮灭'
+  };
+
+  function isEn() {
+    try {
+      return (document.documentElement && document.documentElement.lang === 'en') ||
+        (global.localStorage && global.localStorage.getItem('dd_lang') === 'en');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function findSkillById(skillId) {
+    if (!skillId) return null;
+    var heroes = global.DD_HEROES || (global.DD_HERO_BY_ID ? Object.values(global.DD_HERO_BY_ID) : []);
+    for (var i = 0; i < heroes.length; i++) {
+      var h = heroes[i];
+      if (!h || !Array.isArray(h.skills)) continue;
+      for (var j = 0; j < h.skills.length; j++) {
+        if (h.skills[j] && h.skills[j].id === skillId) return h.skills[j];
+      }
+    }
+    return null;
+  }
+
+  function fmtRanks(ranks) {
+    if (!Array.isArray(ranks) || !ranks.length) return 'R1-R4';
+    return ranks.map(function (r) { return 'R' + r; }).join('/');
+  }
+
+  function collectStageEnemies() {
+    var out = [];
+    if (typeof document === 'undefined') return out;
+    var nodes = document.querySelectorAll('#enemyFormation .dd-unit, .enemy-formation .dd-unit');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.classList.contains('is-dead') || el.classList.contains('dead')) continue;
+      var hpText = (el.querySelector('.hp-txt, .unit-hp-txt, .hp-val') || {}).textContent || '';
+      var m = /(\d+)\s*\/\s*(\d+)/.exec(hpText);
+      var hp = m ? parseInt(m[1], 10) : 0;
+      var maxHp = m ? parseInt(m[2], 10) : 0;
+      var name = ((el.querySelector('.unit-name, .u-name') || {}).textContent || '').trim() || ('敌方#' + (i + 1));
+      var badgeTxt = (el.textContent || '');
+      var elems = [];
+      if (/灼|🔥|burn|fire/i.test(badgeTxt)) elems.push('fire');
+      if (/冰|冻|❄️|frost|ice/i.test(badgeTxt)) elems.push('ice');
+      if (/电|⚡|shock|lightning/i.test(badgeTxt)) elems.push('lightning');
+      if (/血|🩸|bleed/i.test(badgeTxt)) elems.push('bleed');
+      if (/毒|瘟|☠️|poison|blight/i.test(badgeTxt)) elems.push('poison');
+      if (/暗|🌑|dark/i.test(badgeTxt)) elems.push('dark');
+      if (/圣|✨|holy/i.test(badgeTxt)) elems.push('holy');
+      out.push({
+        uid: el.dataset ? el.dataset.unitUid : ('e' + i),
+        rank: i + 1,
+        name: name,
+        hp: hp,
+        maxHp: maxHp,
+        elems: elems
+      });
+    }
+    return out;
+  }
+
+  function analyzeSkill(skillObj, opts) {
+    opts = opts || {};
+    var en = !!opts.en;
+    if (!skillObj) return null;
+    var cd = Math.max(0, Number(opts.cd || 0) || 0);
+    var usable = opts.usable !== false;
+    var isSup = skillObj.type === 'heal' || skillObj.type === 'buff' ||
+      skillObj.targetScope === 'self' || skillObj.targetScope === 'ally' || skillObj.targetScope === 'all_allies';
+    var badges = [];
+
+    if (cd > 0) {
+      badges.push({ kind: 'warn', text: en ? ('CD ' + cd + 'T') : ('⏳ 冷却中（余 ' + cd + ' 回合）') });
+    } else if (!usable) {
+      badges.push({
+        kind: 'warn',
+        text: en
+          ? ('Need ' + fmtRanks(skillObj.fromRanks) + ' -> ' + fmtRanks(skillObj.targetRanks))
+          : ('📍 需站位 ' + fmtRanks(skillObj.fromRanks) + ' · 目标 ' + fmtRanks(skillObj.targetRanks))
+      });
+    } else {
+      badges.push({
+        kind: 'ok',
+        text: en
+          ? (fmtRanks(skillObj.fromRanks) + ' -> ' + fmtRanks(skillObj.targetRanks))
+          : ('🎯 站位 ' + fmtRanks(skillObj.fromRanks) + '→' + fmtRanks(skillObj.targetRanks))
+      });
+    }
+
+    if (skillObj.dmgMax > 0) {
+      var minD = Math.max(1, Math.round(Number(skillObj.dmgMin || 1)));
+      var maxD = Math.max(minD, Math.round(Number(skillObj.dmgMax || minD)));
+      badges.push({ kind: 'dmg', text: en ? ('Est ' + minD + '-' + maxD) : ('⚔️ 基准伤 ' + minD + '-' + maxD) });
+
+      var enemies = Array.isArray(opts.enemies) ? opts.enemies : collectStageEnemies();
+      var targetRanks = Array.isArray(skillObj.targetRanks) && skillObj.targetRanks.length ? skillObj.targetRanks : [1, 2, 3, 4];
+      var killTarget = null;
+      var reactionHit = null;
+      for (var i = 0; i < enemies.length; i++) {
+        var e = enemies[i];
+        if (skillObj.targetScope !== 'all' && targetRanks.indexOf(e.rank) === -1) continue;
+        if (!killTarget && e.hp > 0 && e.hp <= maxD) {
+          killTarget = e;
+        }
+        if (!reactionHit && skillObj.element && Array.isArray(e.elems)) {
+          for (var k = 0; k < e.elems.length; k++) {
+            var key = skillObj.element + '+' + e.elems[k];
+            if (REACTION_HINTS[key]) {
+              reactionHit = { name: REACTION_HINTS[key], target: e.name };
+              break;
+            }
+          }
+        }
+      }
+      if (killTarget) {
+        badges.push({
+          kind: 'kill',
+          text: en ? ('⚡ Lethal: ' + killTarget.name) : ('⚡ 可斩杀 ' + killTarget.name + '（余' + killTarget.hp + 'HP）')
+        });
+      }
+      if (reactionHit) {
+        badges.push({
+          kind: 'rx',
+          text: en ? ('✨ Reaction: ' + reactionHit.name) : ('✨ 反应预告：' + reactionHit.name)
+        });
+      } else if (skillObj.element && ELEM_ZH[skillObj.element]) {
+        badges.push({
+          kind: 'elem',
+          text: en ? ('Elem: ' + skillObj.element) : ('🔹 附着：' + ELEM_ZH[skillObj.element])
+        });
+      }
+    } else if (isSup) {
+      badges.push({
+        kind: 'sup',
+        text: en ? '🛡️ Support / Recovery' : '🛡️ 续航/增益技能（可选己方目标）'
+      });
+    }
+
+    return {
+      skillId: skillObj.id,
+      skillName: skillObj.name || skillObj.id,
+      usable: usable && cd <= 0,
+      badges: badges
+    };
+  }
+
+  function diagnoseDefeat(saveSnap, opts) {
+    opts = opts || {};
+    var en = !!opts.en;
+    var tips = [];
+    var snap = saveSnap;
+    if (!snap && typeof global.__DD_GET_SAVE_SNAPSHOT__ === 'function') {
+      try { snap = global.__DD_GET_SAVE_SNAPSHOT__(); } catch (_) { snap = null; }
+    }
+    var party = [];
+    var _pids = (snap && Array.isArray(snap.partyUids)) ? snap.partyUids : ((snap && Array.isArray(snap.party)) ? snap.party : null);
+    if (snap && _pids && Array.isArray(snap.roster)) {
+      for (var i = 0; i < _pids.length; i++) {
+        var pid = _pids[i];
+        var found = snap.roster.find(function (h) { return h && (h.uid === pid || h.id === pid); });
+        if (found) party.push(found);
+      }
+    } else if (snap && Array.isArray(snap.heroes)) {
+      party = snap.heroes;
+    }
+
+    var totalSlots = 0;
+    var highStress = 0;
+    var avgLv = 0;
+    var hasEvo = 0;
+    for (var j = 0; j < party.length; j++) {
+      var h = party[j];
+      var eq = h && h.equipment;
+      if (eq && typeof eq === 'object') {
+        totalSlots += Object.keys(eq).filter(function (k) { return !!eq[k]; }).length;
+      }
+      if ((Number(h && h.stress) || 0) >= 60) highStress++;
+      avgLv += Math.max(1, Number(h && h.level) || 1);
+      if (h && (h.evoBranch || (h.evoBranches && Object.keys(h.evoBranches).length > 0))) hasEvo++;
+    }
+    var cnt = Math.max(1, party.length);
+    var avgSlots = totalSlots / cnt;
+    avgLv = avgLv / cnt;
+
+    if (party.length > 0 && avgSlots < 4) {
+      tips.push(en
+        ? ('⚒️ Low Gear Coverage (' + avgSlots.toFixed(1) + '/8 slots): Visit Blacksmith to forge & enhance before re-entering.')
+        : ('⚒️ 装备槽位偏少（队均 ' + avgSlots.toFixed(1) + '/8 槽）：建议先去铁匠铺锻造并强化至 +2 以上再出征。'));
+    }
+    if (highStress >= 1) {
+      tips.push(en
+        ? ('🕯️ Stress Overload (' + highStress + ' heroes >=60): Rest at Tavern/Abbey or bring a stress-healer & extra torches.')
+        : ('🕯️ 压力偏危（' + highStress + ' 名英雄压力≥60）：建议酒馆/修道院减压，并携带减压技能与足量火把。'));
+    }
+    if (party.length > 0 && hasEvo === 0 && avgLv >= 2) {
+      tips.push(en
+        ? '✨ Unspent Evolution: Open Sanctuary to unlock Stage-1/Stage-2 skill evolutions for stronger sustain & control.'
+        : '✨ 尚未激活技能进化：可在圣殿为小队解锁一阶/二阶进化，显著提升续航与破防效率。');
+    }
+    if (tips.length === 0) {
+      tips.push(en
+        ? '🛡️ Tactical Tip: Prioritize backline stress casters first and use Move/Guard to protect low-HP frontline.'
+        : '🛡️ 战术建议：优先集火后排施压怪，前排残血时善用换位/护盾并利用元素反应打断 Boss 蓄力。');
+    }
+    return tips.slice(0, 2);
+  }
+
+  function ensureStyle() {
+    if (typeof document === 'undefined' || document.getElementById('ddM5R76TacticalStyle')) return;
+    var st = document.createElement('style');
+    st.id = 'ddM5R76TacticalStyle';
+    st.textContent = [
+      '.dd-tactical-preview-bar{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:4px 8px;margin:0 0 4px;border-radius:8px;background:rgba(16,12,32,0.86);border:1px solid rgba(165,243,252,0.28);font-size:11px;line-height:1.25;color:#e8e3ff;box-sizing:border-box;max-width:100%;overflow:hidden;}',
+      '.dd-tactical-preview-bar.is-empty{display:none;}',
+      '.dd-tp-pill{display:inline-flex;align-items:center;padding:2px 6px;border-radius:6px;font-weight:700;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;}',
+      '.dd-tp-pill.is-ok{background:rgba(56,189,248,0.16);color:#bae6fd;border:1px solid rgba(56,189,248,0.35);}',
+      '.dd-tp-pill.is-dmg{background:rgba(251,191,36,0.16);color:#fde68a;border:1px solid rgba(251,191,36,0.35);}',
+      '.dd-tp-pill.is-kill{background:rgba(244,63,94,0.22);color:#fda4af;border:1px solid rgba(244,63,94,0.55);}',
+      '.dd-tp-pill.is-rx{background:rgba(168,85,247,0.24);color:#e9d5ff;border:1px solid rgba(192,132,252,0.55);}',
+      '.dd-tp-pill.is-elem{background:rgba(99,102,241,0.18);color:#c7d2fe;border:1px solid rgba(129,140,248,0.35);}',
+      '.dd-tp-pill.is-sup{background:rgba(52,211,153,0.16);color:#a7f3d0;border:1px solid rgba(52,211,153,0.35);}',
+      '.dd-tp-pill.is-warn{background:rgba(248,113,113,0.18);color:#fecaca;border:1px solid rgba(248,113,113,0.45);}',
+      '.dd-defeat-advisor{margin:8px 0 6px;padding:8px 10px;border-radius:10px;background:rgba(22,16,44,0.88);border:1px solid rgba(251,191,36,0.38);text-align:left;font-size:11.5px;line-height:1.45;color:#f1ebff;box-sizing:border-box;max-width:100%;}',
+      '.dd-defeat-advisor-title{font-weight:900;color:#fcd34d;margin-bottom:4px;font-size:12px;}',
+      '.dd-defeat-advisor-item{margin:3px 0;color:#e2dcf8;}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function ensurePreviewBar() {
+    if (typeof document === 'undefined') return null;
+    var desc = document.getElementById('hudSkillDesc');
+    if (!desc || !desc.parentNode) return null;
+    var bar = document.getElementById('ddTacticalPreviewStrip');
+    if (!bar) {
+      ensureStyle();
+      bar = document.createElement('div');
+      bar.id = 'ddTacticalPreviewStrip';
+      bar.className = 'dd-tactical-preview-bar is-empty';
+      desc.parentNode.insertBefore(bar, desc);
+    }
+    return bar;
+  }
+
+  function renderPreviewForBtn(btn) {
+    var bar = ensurePreviewBar();
+    if (!bar) return null;
+    if (!btn || !btn.dataset || !btn.dataset.sk) {
+      bar.className = 'dd-tactical-preview-bar is-empty';
+      bar.innerHTML = '';
+      return null;
+    }
+    var sk = findSkillById(btn.dataset.sk);
+    if (!sk) return null;
+    var info = analyzeSkill(sk, {
+      en: isEn(),
+      usable: btn.dataset.usable !== '0',
+      cd: Number(btn.dataset.cd || 0)
+    });
+    if (!info || !info.badges.length) return null;
+    bar.className = 'dd-tactical-preview-bar';
+    bar.innerHTML = info.badges.map(function (b) {
+      return '<span class="dd-tp-pill is-' + b.kind + '">' + b.text + '</span>';
+    }).join('');
+    return info;
+  }
+
+  function refreshSkillPreview() {
+    if (typeof document === 'undefined') return null;
+    var row = document.getElementById('hudSkillRow');
+    if (!row) return null;
+    var active = row.querySelector('.dd-skill-btn.selected') || row.querySelector('.dd-skill-btn[data-usable="1"]');
+    return renderPreviewForBtn(active);
+  }
+
+  function injectDefeatAdvisor(root) {
+    if (typeof document === 'undefined') return false;
+    var host = (root || document).querySelector('.dd-settlement-modal .prop-card');
+    if (!host) return false;
+    if (!host.querySelector('#btnDefeatReturn')) return false;
+    if (host.querySelector('.dd-defeat-advisor')) return true;
+    ensureStyle();
+    var tips = diagnoseDefeat(null, { en: isEn() });
+    if (!tips.length) return false;
+    var box = document.createElement('div');
+    box.className = 'dd-defeat-advisor';
+    box.innerHTML = '<div class="dd-defeat-advisor-title">' +
+      (isEn() ? '🧭 Defeat Diagnostic Advisor' : '🧭 战败复盘与提战建议') +
+      '</div>' +
+      tips.map(function (t) { return '<div class="dd-defeat-advisor-item">' + t + '</div>'; }).join('');
+    var actions = host.querySelector('.prop-actions');
+    if (actions) host.insertBefore(box, actions);
+    else host.appendChild(box);
+    return true;
+  }
+
+  function bootDomHooks() {
+    if (typeof document === 'undefined') return;
+    ensureStyle();
+    document.addEventListener('mouseover', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('#hudSkillRow .dd-skill-btn') : null;
+      if (btn) renderPreviewForBtn(btn);
+    }, true);
+    document.addEventListener('focusin', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('#hudSkillRow .dd-skill-btn') : null;
+      if (btn) renderPreviewForBtn(btn);
+    }, true);
+    document.addEventListener('click', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('#hudSkillRow .dd-skill-btn') : null;
+      if (btn) setTimeout(function () { renderPreviewForBtn(btn); }, 20);
+    }, true);
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootDomHooks, { once: true });
+    } else {
+      bootDomHooks();
+    }
+  }
+
+  var api = {
+    version: 'm5_r76_v1',
+    analyzeSkill: analyzeSkill,
+    diagnoseDefeat: diagnoseDefeat,
+    refreshSkillPreview: refreshSkillPreview,
+    injectDefeatAdvisor: injectDefeatAdvisor
+  };
+  global.DDCombatTacticalPreview = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);;
+
+/* === MODULE: dd_rpg/dd_victory_mvp_summary.js === */
+/* M5_R77: Victory Battle Telemetry & MVP Summary Card (Standalone Additive UI Module) */
+(function (global) {
+  'use strict';
+  if (global.__DD_VICTORY_MVP_SUMMARY_V1__) return;
+  global.__DD_VICTORY_MVP_SUMMARY_V1__ = true;
+
+  var stats = {
+    hits: 0,
+    crits: 0,
+    kills: 0,
+    heals: 0,
+    deathsDoor: 0,
+    virtues: 0,
+    afflictions: 0,
+    actorHits: Object.create(null)
+  };
+  var lastAttackerName = '';
+
+  function resetStats() {
+    stats.hits = 0;
+    stats.crits = 0;
+    stats.kills = 0;
+    stats.heals = 0;
+    stats.deathsDoor = 0;
+    stats.virtues = 0;
+    stats.afflictions = 0;
+    stats.actorHits = Object.create(null);
+    lastAttackerName = '';
+  }
+
+  function isEn() {
+    try {
+      return (document.documentElement && document.documentElement.lang === 'en') ||
+        (global.localStorage && global.localStorage.getItem('dd_lang') === 'en');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function resolveUnitName(el) {
+    if (!el || typeof el.querySelector !== 'function') return '';
+    var nmEl = el.querySelector('.unit-name, .u-name, .hero-name');
+    return nmEl ? (nmEl.textContent || '').trim() : '';
+  }
+
+  function bindEventBus() {
+    if (!global.DDEvents || typeof global.DDEvents.on !== 'function') return;
+    global.DDEvents.on('combat:clash:start', function (ev) {
+      if (ev && ev.attackerEl) {
+        var nm = resolveUnitName(ev.attackerEl);
+        if (nm) lastAttackerName = nm;
+      }
+    });
+    global.DDEvents.on('combat:hit', function (ev) {
+      stats.hits++;
+      if (ev && ev.isCrit) stats.crits++;
+      if (lastAttackerName) {
+        stats.actorHits[lastAttackerName] = (stats.actorHits[lastAttackerName] || 0) + (ev && ev.isCrit ? 2 : 1);
+      }
+    });
+    global.DDEvents.on('combat:kill', function () {
+      stats.kills++;
+      if (lastAttackerName) {
+        stats.actorHits[lastAttackerName] = (stats.actorHits[lastAttackerName] || 0) + 3;
+      }
+    });
+    global.DDEvents.on('combat:heal', function () {
+      stats.heals++;
+    });
+    global.DDEvents.on('combat:deaths_door', function () {
+      stats.deathsDoor++;
+    });
+    global.DDEvents.on('combat:resolve', function (ev) {
+      if (ev && ev.isVirtue) stats.virtues++;
+      else stats.afflictions++;
+    });
+    global.DDEvents.on('combat:walk', function () {
+      // Reset telemetry cleanly when transitioning to next corridor room
+      if (stats.hits > 0 || stats.kills > 0) resetStats();
+    });
+  }
+
+  function computeSummary(customStats) {
+    var s = customStats || stats;
+    var actorMap = s.actorHits || {};
+    var mvpName = '';
+    var mvpScore = 0;
+    var keys = Object.keys(actorMap);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (actorMap[k] > mvpScore) {
+        mvpScore = actorMap[k];
+        mvpName = k;
+      }
+    }
+    if (!mvpName && typeof document !== 'undefined') {
+      var firstAlive = document.querySelector('#heroFormation .dd-unit:not(.dead):not(.is-dead)');
+      mvpName = resolveUnitName(firstAlive);
+    }
+    var grade = 'A';
+    if ((s.deathsDoor || 0) === 0 && (s.afflictions || 0) === 0 && ((s.crits || 0) >= 2 || (s.kills || 0) >= 2)) {
+      grade = 'S';
+    } else if ((s.deathsDoor || 0) >= 2 || (s.afflictions || 0) >= 2) {
+      grade = 'B';
+    }
+    return {
+      grade: grade,
+      mvpName: mvpName || (isEn() ? 'Vanguard Squad' : '先锋小队'),
+      hits: s.hits || 0,
+      crits: s.crits || 0,
+      kills: s.kills || 0,
+      heals: s.heals || 0,
+      deathsDoor: s.deathsDoor || 0
+    };
+  }
+
+  function ensureStyle() {
+    if (typeof document === 'undefined' || document.getElementById('ddM5R77VictoryMvpStyle')) return;
+    var st = document.createElement('style');
+    st.id = 'ddM5R77VictoryMvpStyle';
+    st.textContent = [
+      '.dd-victory-mvp-card{margin:8px 0 6px;padding:8px 10px;border-radius:10px;background:rgba(18,14,38,0.88);border:1px solid rgba(255,209,102,0.42);text-align:left;font-size:11.5px;line-height:1.4;color:#f3eeff;box-sizing:border-box;max-width:100%;}',
+      '.dd-vmvp-head{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;}',
+      '.dd-vmvp-mvp{font-weight:900;color:#fde68a;font-size:11.5px;min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+      '.dd-vmvp-grade{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;white-space:nowrap;min-width:30px;height:20px;padding:0 6px;border-radius:6px;font-weight:900;font-size:11px;line-height:1;}',
+      '.dd-vmvp-grade.is-S{background:rgba(251,191,36,0.24);color:#fde68a;border:1px solid rgba(251,191,36,0.6);}',
+      '.dd-vmvp-grade.is-A{background:rgba(56,189,248,0.2);color:#bae6fd;border:1px solid rgba(56,189,248,0.5);}',
+      '.dd-vmvp-grade.is-B{background:rgba(167,139,250,0.2);color:#ddd6fe;border:1px solid rgba(167,139,250,0.5);}',
+      '.dd-vmvp-pills{display:flex;flex-wrap:wrap;gap:4px;}',
+      '.dd-vmvp-pill{display:inline-flex;align-items:center;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);font-size:10.5px;font-weight:700;color:#e0d8fa;white-space:nowrap;}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function injectVictoryCard(root, customStats) {
+    if (typeof document === 'undefined') return false;
+    var host = (root || document).querySelector('.dd-settlement-modal .prop-card');
+    if (!host) return false;
+    if (!host.querySelector('#btnCloseVictory')) return false;
+    if (host.querySelector('.dd-victory-mvp-card')) return true;
+    ensureStyle();
+    var en = isEn();
+    var sum = computeSummary(customStats);
+    var card = document.createElement('div');
+    card.className = 'dd-victory-mvp-card';
+    card.innerHTML =
+      '<div class="dd-vmvp-head">' +
+        '<span class="dd-vmvp-mvp">🏅 MVP · ' + sum.mvpName + '</span>' +
+        '<span class="dd-vmvp-grade is-' + sum.grade + '">' + (en ? sum.grade : (sum.grade + '级')) + '</span>' +
+      '</div>' +
+      '<div class="dd-vmvp-pills">' +
+        '<span class="dd-vmvp-pill">⚔️ ' + (en ? 'Hits ' : '命中 ') + sum.hits + '</span>' +
+        '<span class="dd-vmvp-pill">💥 ' + (en ? 'Crits ' : '暴击 ') + sum.crits + '</span>' +
+        '<span class="dd-vmvp-pill">☠️ ' + (en ? 'Kills ' : '击杀 ') + sum.kills + '</span>' +
+        '<span class="dd-vmvp-pill">💚 ' + (en ? 'Heals ' : '治疗 ') + sum.heals + '</span>' +
+        (sum.deathsDoor > 0 ? ('<span class="dd-vmvp-pill">🕯️ ' + (en ? 'DD Saves ' : '死门抢救 ') + sum.deathsDoor + '</span>') : '') +
+      '</div>';
+    var actions = host.querySelector('.prop-actions');
+    if (actions) host.insertBefore(card, actions);
+    else host.appendChild(card);
+    return true;
+  }
+
+  function boot() {
+    bindEventBus();
+    if (typeof document === 'undefined') return;
+    ensureStyle();
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+    else boot();
+  }
+
+  var api = {
+    version: 'm5_r77_v1',
+    getStats: function () { return Object.assign({}, stats); },
+    resetStats: resetStats,
+    computeSummary: computeSummary,
+    injectVictoryCard: injectVictoryCard
+  };
+  global.DDVictoryMvpSummary = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);;
+
+/* === MODULE: dd_rpg/dd_embark_readiness_banner.js === */
+/* M5_R78: Hamlet Pre-Embark Squad Readiness & Elemental Coverage Strip (Standalone Additive Module) */
+(function (global) {
+  'use strict';
+  if (global.__DD_EMBARK_READINESS_BANNER_V1__) return;
+  global.__DD_EMBARK_READINESS_BANNER_V1__ = true;
+
+  function isEn() {
+    try {
+      return (document.documentElement && document.documentElement.lang === 'en') ||
+        (global.localStorage && global.localStorage.getItem('dd_lang') === 'en');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function computeReadiness(saveSnap) {
+    var snap = saveSnap;
+    if (!snap && typeof global.__DD_GET_SAVE_SNAPSHOT__ === 'function') {
+      try { snap = global.__DD_GET_SAVE_SNAPSHOT__(); } catch (_) { snap = null; }
+    }
+    var party = [];
+    var _pids = (snap && Array.isArray(snap.partyUids)) ? snap.partyUids : ((snap && Array.isArray(snap.party)) ? snap.party : null);
+    if (snap && _pids && Array.isArray(snap.roster)) {
+      for (var i = 0; i < _pids.length; i++) {
+        var pid = _pids[i];
+        var h = snap.roster.find(function (u) { return u && (u.uid === pid || u.id === pid); });
+        if (h) party.push(h);
+      }
+    }
+    var slotsFilled = 0;
+    var maxSlots = Math.max(1, party.length) * 8;
+    var highStress = 0;
+    var wounded = 0;
+    var elems = Object.create(null);
+
+    for (var j = 0; j < party.length; j++) {
+      var u = party[j];
+      var eq = u && u.equipment;
+      if (eq && typeof eq === 'object') {
+        slotsFilled += Object.keys(eq).filter(function (k) { return !!eq[k]; }).length;
+      }
+      if ((Number(u && u.stress) || 0) >= 50) highStress++;
+      var maxHp = Math.max(1, Number(u && u.maxHp) || 50);
+      var hp = (u && u.hp != null) ? Number(u.hp) : maxHp;
+      if (hp < maxHp * 0.7) wounded++;
+      var tpl = (global.DD_HERO_BY_ID && u) ? (global.DD_HERO_BY_ID[u.heroId || u.tplId || u.id] || u) : u;
+      var skills = (tpl && Array.isArray(tpl.skills)) ? tpl.skills : [];
+      for (var s = 0; s < skills.length; s++) {
+        var sk = skills[s];
+        if (sk && sk.element) elems[sk.element] = true;
+      }
+    }
+    var elemCount = Object.keys(elems).length;
+    var readyLevel = (party.length >= 4 && highStress === 0 && wounded === 0)
+      ? (slotsFilled >= 8 ? 'optimal' : 'ready')
+      : 'warn';
+
+    return {
+      partyCount: party.length,
+      slotsFilled: slotsFilled,
+      maxSlots: maxSlots,
+      highStress: highStress,
+      wounded: wounded,
+      elemCount: elemCount,
+      readyLevel: readyLevel
+    };
+  }
+
+  function ensureStyle() {
+    if (typeof document === 'undefined' || document.getElementById('ddM5R78EmbarkReadinessStyle')) return;
+    var st = document.createElement('style');
+    st.id = 'ddM5R78EmbarkReadinessStyle';
+    st.textContent = [
+      '.dd-embark-readiness-bar{display:flex;flex-wrap:nowrap;overflow:hidden;align-items:center;justify-content:center;gap:3px;margin:2px 0;padding:2px 4px;border-radius:8px;background:rgba(16,12,32,0.86);border:1px solid rgba(167,139,250,0.32);font-size:10px;line-height:1.15;color:#e8e3ff;box-sizing:border-box;max-width:100%;}',
+      '.dd-er-pill{display:inline-flex;align-items:center;gap:2px;padding:2px 6px;border-radius:6px;font-weight:700;white-space:nowrap;}',
+      '.dd-er-pill.is-ok{background:rgba(52,211,153,0.16);color:#a7f3d0;border:1px solid rgba(52,211,153,0.36);}',
+      '.dd-er-pill.is-info{background:rgba(56,189,248,0.16);color:#bae6fd;border:1px solid rgba(56,189,248,0.34);}',
+      '.dd-er-pill.is-warn{background:rgba(248,113,113,0.2);color:#fecaca;border:1px solid rgba(248,113,113,0.45);}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function renderReadiness(customSnap) {
+    if (typeof document === 'undefined') return null;
+    var btn = document.getElementById('btnQuickLaunch');
+    if (!btn || !btn.parentNode) return null;
+    ensureStyle();
+    var bar = document.getElementById('ddEmbarkReadinessBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'ddEmbarkReadinessBar';
+      bar.className = 'dd-embark-readiness-bar';
+      btn.parentNode.insertBefore(bar, btn);
+    }
+    var r = computeReadiness(customSnap);
+    var en = isEn();
+    var pills = [];
+    pills.push({
+      cls: r.slotsFilled >= 8 ? 'is-ok' : 'is-info',
+      txt: en ? ('⚔️ Gear ' + r.slotsFilled + '/' + r.maxSlots) : ('⚔️ 装备 ' + r.slotsFilled + '/' + r.maxSlots + '槽')
+    });
+    pills.push({
+      cls: r.highStress > 0 ? 'is-warn' : 'is-ok',
+      txt: r.highStress > 0
+        ? (en ? ('⚠️ Stress ' + r.highStress) : ('⚠️ ' + r.highStress + '人高压'))
+        : (en ? '🕯️ Stress OK' : '🕯️ 压力良好')
+    });
+    if (r.wounded > 0) {
+      pills.push({
+        cls: 'is-warn',
+        txt: en ? ('❤️ Wounded ' + r.wounded) : ('❤️ ' + r.wounded + '人残血')
+      });
+    }
+    pills.push({
+      cls: r.elemCount >= 2 ? 'is-ok' : 'is-info',
+      txt: en ? ('✨ ' + r.elemCount + ' Elems') : ('✨ ' + r.elemCount + '系元素')
+    });
+    bar.innerHTML = pills.map(function (p) {
+      return '<span class="dd-er-pill ' + p.cls + '">' + p.txt + '</span>';
+    }).join('');
+    return r;
+  }
+
+  function boot() {
+    if (typeof document === 'undefined') return;
+    ensureStyle();
+    renderReadiness();
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+    else boot();
+  }
+
+  var api = {
+    version: 'm5_r78_v1',
+    computeReadiness: computeReadiness,
+    renderReadiness: renderReadiness
+  };
+  global.DDEmbarkReadinessBanner = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);;
+
+/* === MODULE: dd_rpg/dd_torch_tier_intel.js === */
+/* M5_R79: Dungeon Torch Light-Tier Real-Time Modifiers & Threshold Popover (Standalone Additive Module) */
+(function (global) {
+  'use strict';
+  if (global.__DD_TORCH_TIER_INTEL_V1__) return;
+  global.__DD_TORCH_TIER_INTEL_V1__ = true;
+
+  var TIERS = [
+    {
+      id: 'radiant',
+      min: 75,
+      max: 100,
+      zh: '炽耀',
+      en: 'Radiant',
+      color: '#fde68a',
+      border: 'rgba(251,191,36,0.55)',
+      buffZh: '侦查 +15% · 英雄闪避 +4 · 奇袭敌方↑',
+      buffEn: 'Scout +15% · Hero Dodge +4 · Surprise ↑',
+      riskZh: '受压正常（1.0×）· 常规掉落',
+      riskEn: 'Normal Stress (1.0x) · Base Loot',
+      nextThreshold: 74,
+      nextZh: '微光'
+    },
+    {
+      id: 'dim',
+      min: 50,
+      max: 74,
+      zh: '微光',
+      en: 'Dim',
+      color: '#fdba74',
+      border: 'rgba(251,146,60,0.55)',
+      buffZh: '战利品 +10% · 英雄暴击 +2%',
+      buffEn: 'Loot +10% · Hero Crit +2%',
+      riskZh: '受压 +10% · 敌方精准 +4',
+      riskEn: 'Stress +10% · Enemy ACC +4',
+      nextThreshold: 49,
+      nextZh: '昏暗'
+    },
+    {
+      id: 'shadowy',
+      min: 25,
+      max: 49,
+      zh: '昏暗',
+      en: 'Shadowy',
+      color: '#c4b5fd',
+      border: 'rgba(167,139,250,0.58)',
+      buffZh: '战利品 +25% · 英雄暴击 +5%',
+      buffEn: 'Loot +25% · Hero Crit +5%',
+      riskZh: '受压 +20% · 敌方伤害 +12%',
+      riskEn: 'Stress +20% · Enemy DMG +12%',
+      nextThreshold: 24,
+      nextZh: '漆黑'
+    },
+    {
+      id: 'pitch_black',
+      min: 0,
+      max: 24,
+      zh: '漆黑',
+      en: 'Pitch Black',
+      color: '#fda4af',
+      border: 'rgba(244,63,94,0.62)',
+      buffZh: '战利品 +50% · 英雄暴击 +8%',
+      buffEn: 'Loot +50% · Hero Crit +8%',
+      riskZh: '高危：受压 +40% · 敌方伤害 +25%',
+      riskEn: 'Danger: Stress +40% · Enemy DMG +25%',
+      nextThreshold: null,
+      nextZh: null
+    }
+  ];
+
+  function isEn() {
+    try {
+      return (document.documentElement && document.documentElement.lang === 'en') ||
+        (global.localStorage && global.localStorage.getItem('dd_lang') === 'en');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function readLiveTorch() {
+    if (typeof global.__DD_GET_SAVE_SNAPSHOT__ === 'function') {
+      try {
+        var snap = global.__DD_GET_SAVE_SNAPSHOT__();
+        if (snap && snap.exp && typeof snap.exp.torch === 'number') {
+          return Math.max(0, Math.min(100, Math.round(snap.exp.torch)));
+        }
+      } catch (_) {}
+    }
+    if (typeof document !== 'undefined') {
+      var pill = document.getElementById('btnStageTorch');
+      if (pill) {
+        var m = /(\d{1,3})/.exec(pill.textContent || '');
+        if (m) return Math.max(0, Math.min(100, parseInt(m[1], 10)));
+      }
+      var fill = document.getElementById('stageTorchFill');
+      if (fill && fill.style && fill.style.width) {
+        var w = parseFloat(fill.style.width);
+        if (!isNaN(w)) return Math.max(0, Math.min(100, Math.round(w)));
+      }
+    }
+    return 100;
+  }
+
+  function getTorchTierInfo(torchVal, en) {
+    var v = (typeof torchVal === 'number' && !isNaN(torchVal))
+      ? Math.max(0, Math.min(100, Math.round(torchVal)))
+      : readLiveTorch();
+    var tier = TIERS[TIERS.length - 1];
+    for (var i = 0; i < TIERS.length; i++) {
+      if (v >= TIERS[i].min && v <= TIERS[i].max) {
+        tier = TIERS[i];
+        break;
+      }
+    }
+    var deltaToNext = (tier.nextThreshold != null) ? Math.max(1, v - tier.nextThreshold) : 0;
+    return {
+      torch: v,
+      id: tier.id,
+      label: en ? tier.en : tier.zh,
+      color: tier.color,
+      border: tier.border,
+      buff: en ? tier.buffEn : tier.buffZh,
+      risk: en ? tier.riskEn : tier.riskZh,
+      deltaToNext: deltaToNext,
+      nextLabel: tier.nextZh
+    };
+  }
+
+  function ensureStyle() {
+    if (typeof document === 'undefined' || document.getElementById('ddM5R79TorchIntelStyle')) return;
+    var st = document.createElement('style');
+    st.id = 'ddM5R79TorchIntelStyle';
+    st.textContent = [
+      '.dd-torch-intel-pop{position:fixed;top:98px;right:8px;width:min(252px,calc(100vw - 16px));padding:8px 10px;border-radius:10px;background:rgba(16,12,32,0.95);border:1px solid rgba(251,191,36,0.5);box-shadow:0 8px 24px rgba(0,0,0,0.65);z-index:960;font-size:11px;line-height:1.4;color:#f3eeff;box-sizing:border-box;display:none;}',
+      '.dd-torch-intel-pop.is-open{display:block;}',
+      '.dd-ti-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;font-weight:900;font-size:12px;}',
+      '.dd-ti-close{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#e2dcf8;border-radius:6px;padding:1px 6px;font-size:11px;cursor:pointer;}',
+      '.dd-ti-row{margin:2px 0;}',
+      '.dd-ti-buff{color:#a7f3d0;font-weight:700;}',
+      '.dd-ti-risk{color:#fecaca;}',
+      '.dd-ti-next{margin-top:4px;padding-top:4px;border-top:1px solid rgba(255,255,255,0.12);color:#cbd5e1;font-size:10.5px;}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function ensurePop() {
+    if (typeof document === 'undefined') return null;
+    ensureStyle();
+    var pop = document.getElementById('ddTorchTierIntelPop');
+    if (!pop) {
+      pop = document.createElement('div');
+      pop.id = 'ddTorchTierIntelPop';
+      pop.className = 'dd-torch-intel-pop';
+      document.body.appendChild(pop);
+    }
+    return pop;
+  }
+
+  function showIntel(customTorch) {
+    var pop = ensurePop();
+    if (!pop) return null;
+    var en = isEn();
+    var info = getTorchTierInfo(customTorch, en);
+    pop.style.borderColor = info.border;
+    pop.innerHTML =
+      '<div class="dd-ti-head">' +
+        '<span style="color:' + info.color + ';">🔥 ' + info.torch + ' · ' + info.label + '</span>' +
+        '<button type="button" class="dd-ti-close" id="btnCloseTorchIntel">✕</button>' +
+      '</div>' +
+      '<div class="dd-ti-row dd-ti-buff">✦ ' + info.buff + '</div>' +
+      '<div class="dd-ti-row dd-ti-risk">⚠ ' + info.risk + '</div>' +
+      (info.deltaToNext > 0
+        ? ('<div class="dd-ti-next">' + (en ? ('Next tier in -' + info.deltaToNext + ' torch') : ('再降 ' + info.deltaToNext + ' 点火把 → 进入「' + info.nextLabel + '」')) + '</div>')
+        : ('<div class="dd-ti-next">' + (en ? 'Minimum light tier (max loot / max danger)' : '已达最低光阶（战利品最高 / 高危状态）') + '</div>'));
+    pop.classList.add('is-open');
+    var clsBtn = document.getElementById('btnCloseTorchIntel');
+    if (clsBtn) clsBtn.onclick = hideIntel;
+    return info;
+  }
+
+  function hideIntel() {
+    var pop = (typeof document !== 'undefined') ? document.getElementById('ddTorchTierIntelPop') : null;
+    if (pop) pop.classList.remove('is-open');
+  }
+
+  function toggleIntel(customTorch) {
+    var pop = ensurePop();
+    if (!pop) return null;
+    if (pop.classList.contains('is-open')) {
+      hideIntel();
+      return null;
+    }
+    return showIntel(customTorch);
+  }
+
+  function boot() {
+    if (typeof document === 'undefined') return;
+    ensureStyle();
+    var pill = document.getElementById('btnStageTorch');
+    if (pill && !pill.__ddTorchIntelBound) {
+      pill.__ddTorchIntelBound = true;
+      pill.addEventListener('mouseenter', function () { showIntel(); });
+      pill.addEventListener('mouseleave', function () { hideIntel(); });
+      pill.addEventListener('contextmenu', function (ev) {
+        ev.preventDefault();
+        toggleIntel();
+      });
+    }
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+    else boot();
+  }
+
+  var api = {
+    version: 'm5_r79_v1',
+    getTorchTierInfo: getTorchTierInfo,
+    showIntel: showIntel,
+    hideIntel: hideIntel,
+    toggleIntel: toggleIntel
+  };
+  global.DDTorchTierIntel = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);;
+
+/* === MODULE: dd_rpg/dd_sanctuary_evo_advisor.js === */
+/* M5_R80: Sanctuary Evolution Progress & Squad Unspent-Evo Advisor (Standalone Additive Module) */
+(function (global) {
+  'use strict';
+  if (global.__DD_SANCTUARY_EVO_ADVISOR_V1__) return;
+  global.__DD_SANCTUARY_EVO_ADVISOR_V1__ = true;
+
+  function isEn() {
+    try {
+      return (document.documentElement && document.documentElement.lang === 'en') ||
+        (global.localStorage && global.localStorage.getItem('dd_lang') === 'en');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function hasHeroEvolution(u) {
+    if (!u || typeof u !== 'object') return false;
+    if (u.evoBranch) return true;
+    if (u.evoBranches && typeof u.evoBranches === 'object' && Object.keys(u.evoBranches).length > 0) return true;
+    if (u.skillEvolution && typeof u.skillEvolution === 'object') {
+      var vals = Object.values(u.skillEvolution);
+      for (var i = 0; i < vals.length; i++) {
+        if (vals[i] && (typeof vals[i] === 'string' || (typeof vals[i] === 'object' && Object.keys(vals[i]).length > 0))) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function analyzeSquadEvo(saveSnap) {
+    var snap = saveSnap;
+    if (!snap && typeof global.__DD_GET_SAVE_SNAPSHOT__ === 'function') {
+      try { snap = global.__DD_GET_SAVE_SNAPSHOT__(); } catch (_) { snap = null; }
+    }
+    var pids = (snap && Array.isArray(snap.partyUids)) ? snap.partyUids : ((snap && Array.isArray(snap.party)) ? snap.party : []);
+    var roster = (snap && Array.isArray(snap.roster)) ? snap.roster : [];
+    var party = [];
+    for (var i = 0; i < pids.length; i++) {
+      var pid = pids[i];
+      var found = roster.find(function (u) { return u && (u.uid === pid || u.id === pid); });
+      if (found) party.push(found);
+    }
+    var evolved = 0;
+    var pending = [];
+    for (var j = 0; j < party.length; j++) {
+      var h = party[j];
+      if (hasHeroEvolution(h)) {
+        evolved++;
+      } else {
+        pending.push({
+          uid: h.uid || h.id,
+          name: h.zh_name || h.name || h.id || ('Hero#' + (j + 1)),
+          level: Math.max(1, Number(h.level) || 1)
+        });
+      }
+    }
+    pending.sort(function (a, b) { return b.level - a.level; });
+    return {
+      total: party.length,
+      evolved: evolved,
+      pendingCount: pending.length,
+      topPending: pending.length ? pending[0] : null
+    };
+  }
+
+  function ensureStyle() {
+    if (typeof document === 'undefined' || document.getElementById('ddM5R80SanctuaryEvoStyle')) return;
+    var st = document.createElement('style');
+    st.id = 'ddM5R80SanctuaryEvoStyle';
+    st.textContent = [
+      '#tabPrepHub{position:relative;}',
+      '.dd-evo-tab-dot{position:absolute;top:2px;right:4px;min-width:14px;height:14px;padding:0 3px;border-radius:999px;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;font-size:9px;font-weight:900;line-height:14px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,0.5);pointer-events:none;}',
+      '.dd-sanctuary-evo-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:4px 8px 6px;padding:6px 10px;border-radius:10px;background:rgba(20,14,42,0.9);border:1px solid rgba(251,191,36,0.4);font-size:11px;line-height:1.3;color:#f3eeff;box-sizing:border-box;max-width:calc(100% - 16px);}',
+      '.dd-sanctuary-evo-bar.is-hidden{display:none;}',
+      '.dd-se-badge{display:inline-flex;align-items:center;padding:2px 6px;border-radius:6px;font-weight:800;white-space:nowrap;}',
+      '.dd-se-badge.is-prog{background:rgba(251,191,36,0.18);color:#fde68a;border:1px solid rgba(251,191,36,0.45);}',
+      '.dd-se-badge.is-done{background:rgba(52,211,153,0.18);color:#a7f3d0;border:1px solid rgba(52,211,153,0.45);}',
+      '.dd-se-hint{color:#ddd6fe;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1 1 140px;}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function renderAdvisor(customSnap) {
+    if (typeof document === 'undefined') return null;
+    ensureStyle();
+    var info = analyzeSquadEvo(customSnap);
+    var en = isEn();
+
+    var tab = document.getElementById('tabPrepHub');
+    if (tab) {
+      var dot = tab.querySelector('.dd-evo-tab-dot');
+      if (info.pendingCount > 0) {
+        if (!dot) {
+          dot = document.createElement('span');
+          dot.className = 'dd-evo-tab-dot';
+          tab.appendChild(dot);
+        }
+        dot.textContent = String(info.pendingCount);
+      } else if (dot) {
+        dot.remove();
+      }
+    }
+
+    var subnav = document.getElementById('hamletPrepSubnav');
+    if (subnav && subnav.parentNode) {
+      var bar = document.getElementById('ddSanctuaryEvoAdvisorBar');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'ddSanctuaryEvoAdvisorBar';
+        bar.className = 'dd-sanctuary-evo-bar';
+        subnav.parentNode.insertBefore(bar, subnav.nextSibling);
+      }
+      var hidden = subnav.classList.contains('hidden');
+      bar.className = 'dd-sanctuary-evo-bar' + (hidden ? ' is-hidden' : '');
+      if (!hidden) {
+        var progCls = info.pendingCount === 0 && info.total > 0 ? 'is-done' : 'is-prog';
+        var progTxt = en
+          ? ('✨ Evo ' + info.evolved + '/' + info.total)
+          : ('✨ 队伍进化 ' + info.evolved + '/' + info.total);
+        var hintTxt = info.topPending
+          ? (en
+            ? ('Priority: ' + info.topPending.name + ' (Lv.' + info.topPending.level + ')')
+            : ('优先圣殿进化：' + info.topPending.name + '（Lv.' + info.topPending.level + '）'))
+          : (en ? 'All squad heroes evolved!' : '当前小队全员已激活圣殿进化！');
+        bar.innerHTML =
+          '<span class="dd-se-badge ' + progCls + '">' + progTxt + '</span>' +
+          '<span class="dd-se-hint">' + hintTxt + '</span>';
+      }
+    }
+    return info;
+  }
+
+  function boot() {
+    if (typeof document === 'undefined') return;
+    ensureStyle();
+    renderAdvisor();
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+    else boot();
+  }
+
+  var api = {
+    version: 'm5_r80_v1',
+    hasHeroEvolution: hasHeroEvolution,
+    analyzeSquadEvo: analyzeSquadEvo,
+    renderAdvisor: renderAdvisor
+  };
+  global.DDSanctuaryEvoAdvisor = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);;
+
+/* === MODULE: dd_rpg/dd_gear_compare_delta.js === */
+/* M5_R81: Blacksmith Selected-Hero Gear Gap & Vault Item Delta Comparator (Standalone Additive Module) */
+(function (global) {
+  'use strict';
+  if (global.__DD_GEAR_COMPARE_DELTA_V1__) return;
+  global.__DD_GEAR_COMPARE_DELTA_V1__ = true;
+
+  var STAT_META = [
+    { key: 'atk', zh: '攻', en: 'ATK' },
+    { key: 'hp', zh: '血', en: 'HP' },
+    { key: 'def', zh: '防', en: 'DEF' },
+    { key: 'prot', zh: '护', en: 'PROT' },
+    { key: 'spd', zh: '速', en: 'SPD' },
+    { key: 'crit', zh: '暴', en: 'CRIT' },
+    { key: 'acc', zh: '准', en: 'ACC' },
+    { key: 'dodge', zh: '闪', en: 'DODGE' }
+  ];
+
+  var SLOT_ZH = {
+    hat: '帽饰', weapon_l: '主手', weapon_r: '副手', clothes: '上衣', pants: '下装',
+    bracer: '护腕', shoes: '战靴', acc_l: '左饰', acc_r: '右饰', acc_c: '核心圣物',
+    weapon: '武器', offhand: '副手', helm: '头盔', armor: '护甲',
+    gloves: '护手', boots: '战靴', ring: '戒指', amulet: '护符', trinket: '饰品', relic: '圣物'
+  };
+
+  function isEn() {
+    try {
+      return (document.documentElement && document.documentElement.lang === 'en') ||
+        (global.localStorage && global.localStorage.getItem('dd_lang') === 'en');
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function extractStats(item) {
+    var out = Object.create(null);
+    if (!item || typeof item !== 'object') return out;
+    var src = item.stats || item.bonuses || item;
+    for (var i = 0; i < STAT_META.length; i++) {
+      var k = STAT_META[i].key;
+      var v = Number(src[k]);
+      if (!isNaN(v) && v !== 0) out[k] = v;
+    }
+    return out;
+  }
+
+  function compareItems(candidate, current, en) {
+    if (!candidate) return { isUpgrade: false, emptySlot: false, deltas: [] };
+    if (!current) {
+      return {
+        isUpgrade: true,
+        emptySlot: true,
+        deltas: [{ key: 'slot', delta: 1, text: en ? '✨ Empty Slot Fit' : '✨ 空槽直装', cls: 'is-up' }]
+      };
+    }
+    var a = extractStats(candidate);
+    var b = extractStats(current);
+    var deltas = [];
+    var score = 0;
+    for (var i = 0; i < STAT_META.length; i++) {
+      var m = STAT_META[i];
+      var d = (a[m.key] || 0) - (b[m.key] || 0);
+      if (d !== 0) {
+        score += d;
+        deltas.push({
+          key: m.key,
+          delta: d,
+          text: (d > 0 ? '▲ ' : '▼ ') + (en ? m.en : m.zh) + (d > 0 ? '+' : '') + d,
+          cls: d > 0 ? 'is-up' : 'is-down'
+        });
+      }
+    }
+    return { isUpgrade: score > 0, emptySlot: false, deltas: deltas.slice(0, 3) };
+  }
+
+  function analyzeHeroGear(heroObj, en) {
+    if (!heroObj || typeof heroObj !== 'object') {
+      return { filled: 0, totalSlots: 10, lowestEnhanceSlot: null, emptySlots: [] };
+    }
+    var eq = heroObj.equipment && typeof heroObj.equipment === 'object' ? heroObj.equipment : {};
+    var keys = Object.keys(eq);
+    var totalSlots = Math.max(10, keys.length || 10);
+    var filled = 0;
+    var emptySlots = [];
+    var lowest = null;
+    for (var i = 0; i < keys.length; i++) {
+      var slot = keys[i];
+      var it = eq[slot];
+      if (it) {
+        filled++;
+        var elv = Math.max(0, Number(it.enhance || it.enhanceLv || 0) || 0);
+        if (!lowest || elv < lowest.elv) {
+          lowest = { slot: slot, label: en ? slot : (SLOT_ZH[slot] || slot), elv: elv };
+        }
+      } else {
+        emptySlots.push(en ? slot : (SLOT_ZH[slot] || slot));
+      }
+    }
+    return {
+      heroName: heroObj.zh_name || heroObj.name || heroObj.id || 'Hero',
+      filled: filled,
+      totalSlots: totalSlots,
+      lowestEnhanceSlot: lowest,
+      emptySlots: emptySlots
+    };
+  }
+
+  function getSelectedHero(customSnap) {
+    var snap = customSnap;
+    if (!snap && typeof global.__DD_GET_SAVE_SNAPSHOT__ === 'function') {
+      try { snap = global.__DD_GET_SAVE_SNAPSHOT__(); } catch (_) { snap = null; }
+    }
+    if (!snap || !Array.isArray(snap.roster) || !snap.roster.length) return null;
+    var sel = (typeof document !== 'undefined') ? document.getElementById('gearHeroSelect') : null;
+    var uid = sel ? sel.value : '';
+    if (uid) {
+      var found = snap.roster.find(function (u) { return u && (u.uid === uid || u.id === uid); });
+      if (found) return found;
+    }
+    var pids = Array.isArray(snap.partyUids) ? snap.partyUids : [];
+    if (pids.length) {
+      var lead = snap.roster.find(function (u) { return u && (u.uid === pids[0] || u.id === pids[0]); });
+      if (lead) return lead;
+    }
+    return snap.roster[0];
+  }
+
+  function ensureStyle() {
+    if (typeof document === 'undefined' || document.getElementById('ddM5R81GearDeltaStyle')) return;
+    var st = document.createElement('style');
+    st.id = 'ddM5R81GearDeltaStyle';
+    st.textContent = [
+      '.dd-gear-delta-bar{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:6px 0 4px;padding:5px 8px;border-radius:8px;background:rgba(16,12,32,0.88);border:1px solid rgba(56,189,248,0.34);font-size:11px;line-height:1.3;color:#e8e3ff;box-sizing:border-box;max-width:100%;}',
+      '.dd-gd-pill{display:inline-flex;align-items:center;padding:2px 6px;border-radius:6px;font-weight:800;white-space:nowrap;}',
+      '.dd-gd-pill.is-up{background:rgba(52,211,153,0.18);color:#a7f3d0;border:1px solid rgba(52,211,153,0.45);}',
+      '.dd-gd-pill.is-down{background:rgba(248,113,113,0.18);color:#fecaca;border:1px solid rgba(248,113,113,0.45);}',
+      '.dd-gd-pill.is-info{background:rgba(56,189,248,0.16);color:#bae6fd;border:1px solid rgba(56,189,248,0.38);}',
+      '.dd-gd-pill.is-warn{background:rgba(251,191,36,0.18);color:#fde68a;border:1px solid rgba(251,191,36,0.45);}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function renderBlacksmithDeltaBar(customSnap) {
+    if (typeof document === 'undefined') return null;
+    var anchor = document.getElementById('heroActiveSets');
+    if (!anchor || !anchor.parentNode) return null;
+    ensureStyle();
+    var en = isEn();
+    var hero = getSelectedHero(customSnap);
+    var info = analyzeHeroGear(hero, en);
+    var bar = document.getElementById('ddGearCompareDeltaBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'ddGearCompareDeltaBar';
+      bar.className = 'dd-gear-delta-bar';
+      anchor.parentNode.insertBefore(bar, anchor.nextSibling);
+    }
+    var pills = [];
+    pills.push({
+      cls: info.filled >= 6 ? 'is-up' : 'is-info',
+      txt: en
+        ? ('🛡️ ' + info.heroName + ': ' + info.filled + '/' + info.totalSlots + ' Slots')
+        : ('🛡️ ' + info.heroName + ' · 已穿 ' + info.filled + '/' + info.totalSlots + ' 槽')
+    });
+    if (info.emptySlots.length > 0) {
+      pills.push({
+        cls: 'is-warn',
+        txt: en
+          ? ('Empty: ' + info.emptySlots.slice(0, 2).join('/'))
+          : ('优先补槽：' + info.emptySlots.slice(0, 2).join('/'))
+      });
+    } else if (info.lowestEnhanceSlot) {
+      pills.push({
+        cls: 'is-info',
+        txt: en
+          ? ('Lowest: ' + info.lowestEnhanceSlot.label + ' +' + info.lowestEnhanceSlot.elv)
+          : ('优先强化：' + info.lowestEnhanceSlot.label + ' +' + info.lowestEnhanceSlot.elv)
+      });
+    } else {
+      pills.push({
+        cls: 'is-warn',
+        txt: en ? 'Tip: Forge starter weapon/armor first' : '建议：优先锻造武器/护甲填满基础槽位'
+      });
+    }
+    bar.innerHTML = pills.map(function (p) {
+      return '<span class="dd-gd-pill ' + p.cls + '">' + p.txt + '</span>';
+    }).join('');
+    return info;
+  }
+
+  function boot() {
+    if (typeof document === 'undefined') return;
+    ensureStyle();
+    renderBlacksmithDeltaBar();
+    var sel = document.getElementById('gearHeroSelect');
+    if (sel && !sel.__ddGearDeltaBound) {
+      sel.__ddGearDeltaBound = true;
+      sel.addEventListener('change', function () { renderBlacksmithDeltaBar(); });
+    }
+  }
+
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+    else boot();
+  }
+
+  var api = {
+    version: 'm5_r81_v1',
+    compareItems: compareItems,
+    analyzeHeroGear: analyzeHeroGear,
+    renderBlacksmithDeltaBar: renderBlacksmithDeltaBar
+  };
+  global.DDGearCompareDelta = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);;
+
+/* === MODULE: dd_rpg/dd_m5_r93_mobile_subtraction.js === */
+/* M5_B07D_R93: Mobile First-Screen Subtraction & First-3-Minutes Clean UX
+ * Strictly mobile-scoped (<= 768px). Preserves 100% of features via 1-tap <details> folds
+ * while removing information-wall clutter and duplicate docks from the first screen.
+ */
+(function () {
+  'use strict';
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  if (window.__DD_M5_R93_SUBTRACTION_INIT__) return;
+  window.__DD_M5_R93_SUBTRACTION_INIT__ = true;
+
+  function isMobileViewport() {
+    return window.innerWidth <= 768;
+  }
+
+  function ensureFold(id, summaryText, parent, beforeNode) {
+    let det = document.getElementById(id);
+    if (!det) {
+      det = document.createElement('details');
+      det.id = id;
+      det.className = 'dd-mob-fold';
+      const sum = document.createElement('summary');
+      sum.className = 'dd-mob-fold-sum';
+      sum.textContent = summaryText;
+      det.appendChild(sum);
+      const body = document.createElement('div');
+      body.className = 'dd-mob-fold-body';
+      det.appendChild(body);
+      if (beforeNode && beforeNode.parentNode === parent) {
+        parent.insertBefore(det, beforeNode);
+      } else {
+        parent.appendChild(det);
+      }
+    }
+    return det;
+  }
+
+  function moveIntoFold(el, foldId, summaryText, parent, beforeNode) {
+    if (!el || !parent) return;
+    const det = ensureFold(foldId, summaryText, parent, beforeNode);
+    const body = det.querySelector('.dd-mob-fold-body');
+    if (body && el.parentNode !== body) {
+      body.appendChild(el);
+    }
+  }
+
+  function syncQuickstartFooterClass() {
+    const qs = document.getElementById('ddQuickStartCard');
+    const sec = document.getElementById('secStagecoach');
+    const hamlet = document.getElementById('hamletView');
+    const qsVisible = !!(
+      isMobileViewport() &&
+      qs &&
+      sec && !sec.classList.contains('hidden') &&
+      hamlet && !hamlet.classList.contains('hidden') &&
+      qs.offsetParent !== null &&
+      qs.getBoundingClientRect().height > 20
+    );
+    if (document.body && document.body.classList) document.body.classList.toggle('dd-r93-qs-clean', qsVisible);
+  }
+
+  function applyMobileSubtraction() {
+    syncQuickstartFooterClass();
+    if (!isMobileViewport()) return;
+
+    // 1. Stagecoach (#secStagecoach): fold Town Facilities + Party Presets/Roster Toolbar
+    const secSc = document.getElementById('secStagecoach');
+    if (secSc) {
+      const scGrid = document.getElementById('stagecoachGrid');
+      if (scGrid) {
+        ['hamletFacilitiesBar', 'ddStagecoachAdvisorBar'].forEach((cid) => {
+          const el = document.getElementById(cid);
+          if (el && el.parentNode === secSc) {
+            moveIntoFold(
+              el,
+              'ddMobFacFold',
+              '🏰 城镇设施升级与招募筛选（点击展开）',
+              secSc,
+              scGrid
+            );
+          }
+        });
+      }
+
+      const rosterGrid = document.getElementById('rosterGrid');
+      if (rosterGrid) {
+        ['ddPartyPresetBar', 'ddRosterToolbar', 'ddPartyPresetsCard'].forEach((cid) => {
+          const el = document.getElementById(cid);
+          if (el && el.parentNode === secSc) {
+            moveIntoFold(
+              el,
+              'ddMobRosterToolsFold',
+              '⚙️ 编队预设与花名册筛选（点击展开）',
+              secSc,
+              rosterGrid
+            );
+          }
+        });
+      }
+    }
+
+    // 2. Expedition (#secExpedition): bring Region Map + Supply Presets to Screen 1,
+    //    fold secondary telemetry bars, and move Daily Seed hub below Region Map
+    const secExp = document.getElementById('secExpedition');
+    if (secExp) {
+      const regionGrid = document.getElementById('regionMapGrid');
+      const supplyBar = document.getElementById('ddSupplyPresetBar');
+      const sectionBar = Array.from(secExp.children).find(
+        (el) => el.classList && el.classList.contains('section-bar')
+      );
+      const anchorBefore = sectionBar || supplyBar || regionGrid;
+
+      ['ddReadinessGuardBar', 'ddExpeditionReadinessHost', 'ddOnboardingHost', 'ddExpeditionIntelBar'].forEach((cid) => {
+        const el = document.getElementById(cid);
+        if (el && el.parentNode === secExp) {
+          moveIntoFold(
+            el,
+            'ddMobExpTelemetryFold',
+            '📊 战力评估、成就与新手进度（点击展开）',
+            secExp,
+            anchorBefore
+          );
+        }
+      });
+
+      // Place Daily Seed / Build Code hub cleanly right after regionMapGrid so dungeons appear on Screen 1
+      const hubCard = document.getElementById('ddM5R39HubCard');
+      if (hubCard && regionGrid && hubCard.parentNode === secExp && hubCard.compareDocumentPosition(regionGrid) & Node.DOCUMENT_POSITION_FOLLOWING) {
+        if (regionGrid.nextSibling) {
+          secExp.insertBefore(hubCard, regionGrid.nextSibling);
+        } else {
+          secExp.appendChild(hubCard);
+        }
+      }
+    }
+  }
+
+  function scheduleApply() {
+    if (scheduleApply._t) clearTimeout(scheduleApply._t);
+    scheduleApply._t = setTimeout(applyMobileSubtraction, 60);
+  }
+
+  function boot() {
+    applyMobileSubtraction();
+    setTimeout(applyMobileSubtraction, 120);
+    setTimeout(applyMobileSubtraction, 360);
+    setTimeout(applyMobileSubtraction, 800);
+    if (window.DDEvents && typeof window.DDEvents.on === 'function') {
+      ['sanctuary:render', 'sanctuary:tab_change', 'hamlet:render', 'combat:start', 'combat:turn', 'ui:refresh'].forEach((evName) => {
+        window.DDEvents.on(evName, () => {
+          syncQuickstartFooterClass();
+          scheduleApply();
+        });
+      });
+    }
+    window.addEventListener('resize', scheduleApply, { passive: true });
+    document.addEventListener('click', (ev) => {
+      const target = ev.target && ev.target.closest
+        ? ev.target.closest('#btnExpandHamlet, #btnQuickStart, .nav-pill, .nav-tab, .q-btn, #tabStagecoach, #tabExpedition, #tabPrepHub, #tabBlacksmith, #tabTavern, #tabSanitarium, #tabCodex, #btnStartExpedition, .dd-supply-preset-btn, #btnQuickLaunch')
+        : null;
+      if (target) {
+        syncQuickstartFooterClass();
+        setTimeout(applyMobileSubtraction, 60);
+        setTimeout(applyMobileSubtraction, 240);
+      }
+    }, true);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+
+  window.DDM5R93MobileSubtraction = { apply: applyMobileSubtraction };
+})();;

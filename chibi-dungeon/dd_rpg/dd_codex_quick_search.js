@@ -174,6 +174,7 @@
       }
     }
     updateCopyLabels();
+    if (body.children && body.children.length > 0) applyFilter();
     return true;
   }
 
@@ -263,8 +264,19 @@
         sync();
       });
     }
+    document.addEventListener('click', function (ev) {
+      var t = ev.target && ev.target.closest
+        ? ev.target.closest('#btnGlossaryHamlet, #btnGlossaryStage, #btnGlossaryDungeon, #tabCodex, .dd-glossary-tab, [data-codex-tab]')
+        : null;
+      if (t) {
+        setTimeout(sync, 40);
+        setTimeout(sync, 180);
+      }
+    }, true);
     var runInit = function () {
       sync();
+      setTimeout(sync, 150);
+      setTimeout(sync, 450);
     };
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', runInit, { once: true });

@@ -4815,3 +4815,58 @@ select,
     padding: 8px !important;
   }
 }
+
+/* ===== M5_R92: Skill & Passive Description Readability & Semantic Highlighting ===== */
+.sd-hl-meta {
+  color: #a5f3fc;
+  font-weight: 800;
+  margin-right: 6px;
+  font-size: 0.94em;
+}
+.sd-hl-tag {
+  color: #fde047;
+  font-weight: 800;
+}
+.sd-hl-kw {
+  color: #7dd3fc;
+  font-weight: 700;
+}
+.sd-hl-num {
+  color: #86efac;
+  font-weight: 800;
+}
+.skill-desc-strip,
+#hudSkillDesc {
+  font-size: 13px !important;
+  line-height: 1.48 !important;
+  color: #f3eeff !important;
+  padding: 6px 9px !important;
+  min-height: 38px !important;
+  max-height: none !important;
+  height: auto !important;
+  flex-shrink: 0 !important;
+  overflow: visible !important;
+  white-space: normal !important;
+  align-items: flex-start !important;
+}
+.pd-sk-desc {
+  font-size: 12.5px !important;
+  line-height: 1.48 !important;
+  color: #e2daf8 !important;
+  display: block !important;
+  -webkit-line-clamp: unset !important;
+  overflow: visible !important;
+}
+.trait-fixed-line,
+.trait-passive-line {
+  font-size: 12.5px !important;
+  line-height: 1.48 !important;
+}
+.hud-trait-chip {
+  display: inline-block !important;
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+  padding: 4px 8px !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+}

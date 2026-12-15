@@ -209,6 +209,9 @@
       if (prepSub) prepSub.classList.add('hidden');
       if (prepHub) prepHub.classList.remove('active');
     }
+    if (window.DDSanctuaryEvoAdvisor && typeof window.DDSanctuaryEvoAdvisor.renderAdvisor === 'function') {
+      window.DDSanctuaryEvoAdvisor.renderAdvisor(G);
+    }
     if (_hamletActiveSecId === secId && _hamletTabRenderedRev[secId] === _hamletRenderRev) return;
     if (_hamletActiveSecId && _hamletActiveSecId !== secId) {
       const prevSec = document.getElementById(_hamletActiveSecId); if (prevSec) prevSec.classList.add('hidden');
@@ -474,6 +477,7 @@
   }
 
   function openUnitDetailModal(unit, focusSkillId) {
+    try { const _hp = document.getElementById('ddStatusHoverPop'); if (_hp) { _hp.classList.remove('visible', 'show'); _hp.style.display = 'none'; } } catch (_) {}
     const modal = document.getElementById('unitDetailModal');
     const box = document.getElementById('unitDetailContent');
     if (!modal || !box || !unit) return;
@@ -554,7 +558,7 @@
             <strong style="font-size:13.5px;color:#ffe799;">${sk.name}</strong>
             <span style="font-size:11px;color:#b8a9de;">站位 ${formatRanksText(sk.fromRanks)} ➔ 目标 ${formatRanksText(sk.targetRanks)}</span>
           </div>
-          <div style="font-size:12px;color:#e6ddf7;line-height:1.45;">${sk.desc || '无额外描述'}</div>
+          <div style="font-size:12.5px;color:#ede7ff;line-height:1.48;">${window.DDFormatSkillDescHtml ? window.DDFormatSkillDescHtml(sk.desc || '无额外描述') : escapeHtml(sk.desc || '无额外描述')}</div>
           <div class="detail-badge-row">${pills}</div>
         </div>`;
     }).join('');
@@ -738,7 +742,22 @@
         persist(); updateHamletHud(); renderStagecoach();
       };
     });
-    window.__DD_PARTY_API__ = { getPartyUids: () => (G.partyUids || []).slice(), getRoster: () => G.roster || [], getRestingUids: () => G.restingUids || [], applyPartyUids: (uids) => { G.partyUids = uids.slice(0, 4); persist(); updateHamletHud(); renderStagecoach(); } }; }
+    window.__DD_PARTY_API__ = { getPartyUids: () => (G.partyUids || []).slice(), getRoster: () => G.roster || [], getRestingUids: () => G.restingUids || [], applyPartyUids: (uids) => { G.partyUids = uids.slice(0, 4); persist(); updateHamletHud(); renderStagecoach(); } };
+    if (window.DDEmbarkReadinessBanner && typeof window.DDEmbarkReadinessBanner.renderReadiness === 'function') {
+      window.DDEmbarkReadinessBanner.renderReadiness(G);
+    }
+    if (window.DDSanctuaryEvoAdvisor && typeof window.DDSanctuaryEvoAdvisor.renderAdvisor === 'function') {
+      window.DDSanctuaryEvoAdvisor.renderAdvisor(G);
+    }
+    if (window.DDPartySynergyRankBar && typeof window.DDPartySynergyRankBar.renderPartySynergyBar === 'function') {
+      window.DDPartySynergyRankBar.renderPartySynergyBar(G, {
+        ddSystems: window.DDSystems,
+        onSorted: (res) => {
+          showBanner(`🎯 已一键排布最优站位（${res.currentFitCount}→${res.optimalFitCount}/${res.partyCount} 契合）！`);
+          persist(); updateHamletHud(); renderStagecoach();
+        }
+      });
+    } }
 
   function renderHamletFacilitiesBar() {
     const bar = document.getElementById('hamletFacilitiesBar');
@@ -874,6 +893,13 @@
         if (h) openUnitDetailModal(h, skId);
       };
     });
+    if (window.DDStagecoachRecruitAdvisor && typeof window.DDStagecoachRecruitAdvisor.enhanceStagecoach === 'function') {
+      window.DDStagecoachRecruitAdvisor.enhanceStagecoach(document.getElementById('stagecoachGrid'), G, {
+        isEn: isEn(),
+        hireCost,
+        isEmergencyFree
+      });
+    }
 
     const sanLv = (G.facilities && G.facilities.sanitarium) || 1;
     const sanDisc = Math.max(0.4, 1 - (sanLv - 1) * 0.12);
@@ -1269,7 +1295,7 @@
     const facInfo = document.getElementById('bsFacilityInfo');
     if (facInfo) facInfo.textContent = isEn()
       ? `Blacksmith Lv.${bsLv}/5 · Max Enhance +${maxEnh} · Ore ${G.forgeOre || 0}⚒️ · Heirlooms ${G.heirlooms || 0}🏺 · Boss Relics ${G.bossRelics || 0}💎`
-      : `铁匠铺 Lv.${bsLv}/5 · 强化上限 +${maxEnh} · 精铁 ${G.forgeOre || 0}⚒️ · 传家宝 ${G.heirlooms || 0}🏺 · 首领印记 ${G.bossRelics || 0}💎`;
+      : `铁匠铺 Lv.${bsLv}/5 · 强化 +${maxEnh} · 精铁 ${G.forgeOre || 0}⚒️ · 传家宝 ${G.heirlooms || 0}🏺 · 首领印记 ${G.bossRelics || 0}💎`;
 
     const bonus = computeEquipmentBonuses(hero.equipment, hero.enhanceMap);
     document.getElementById('heroActiveSets').innerHTML =
@@ -1294,6 +1320,9 @@
     document.getElementById('heroEquipSlots').querySelectorAll('[data-bs-slot]').forEach(btn => {
       btn.onclick = () => { window._bsSelectedSlotId = btn.dataset.bsSlot; window._bsLockStatKey = null; renderBlacksmith(); };
     });
+    if (window.DDGearCompareDelta && typeof window.DDGearCompareDelta.renderBlacksmithDeltaBar === 'function') {
+      window.DDGearCompareDelta.renderBlacksmithDeltaBar(G);
+    }
 
     // Workbench tabs
     const tabsEl = document.getElementById('bsWorkbenchTabs');

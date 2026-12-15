@@ -139,7 +139,7 @@
       onPhase2(state, boss) {
         boss.stealth = 1;
         livingHeroes(state).forEach((h) => pushMod(h, 'dodge', -10, 2, '鸦群袭目', 'b_cm_mor:dodge'));
-        logMech(state, '🐦‍⬛ [二阶段·鸦群蔽空] Boss 遁入 1T 潜行，英雄全体闪避 -10！');
+        logMech(state, '🐦‍⬛ [二阶段·鸦群蔽空] Boss 遁入1回合潜行，英雄全体闪避 -10！');
         return { triggered: true };
       }
     },
@@ -193,7 +193,7 @@
       onPhase2(state, boss) {
         const low = livingHeroes(state).sort((a, b) => (a.hp || 0) - (b.hp || 0))[0];
         if (low) { low.marked = 3; safeStress(state, low, 10, '天平判死'); }
-        logMech(state, '⚖️ [二阶段·天平判死] 锁定最残血英雄 3T 标记并 +10 压力！');
+        logMech(state, '⚖️ [二阶段·天平判死] 锁定最残血英雄3回合标记并 +10 压力！');
         return { triggered: true };
       }
     },
@@ -206,7 +206,7 @@
       onPhase2(state, boss) {
         livingHeroes(state).forEach((h) => pushMod(h, 'spd', -3, 2, '石化僵硬', 'b_mh_med:spd'));
         pushMod(boss, 'acc', 12, 2, '蛇发锁目', 'b_mh_med:acc');
-        logMech(state, '🐍 [二阶段·石化死域] 英雄全员减速 -3（2T），Boss 命中 +12！');
+        logMech(state, '🐍 [二阶段·石化死域] 英雄全员减速 -3（2回合），Boss 命中 +12！');
         return { triggered: true };
       }
     },
@@ -234,7 +234,7 @@
       onPhase2(state, boss) {
         boss.riposteTurns = Math.max(boss.riposteTurns || 0, 2);
         pushMod(boss, 'dmgPct', 16, 2, '十首狂怒', 'b_ac_rav:dmg');
-        logMech(state, '⚔️ [二阶段·十首反击阵] Boss 开启 2T 反击且增伤 +16%！');
+        logMech(state, '⚔️ [二阶段·十首反击阵] Boss 开启2回合反击且增伤 +16%！');
         return { triggered: true };
       }
     },
@@ -260,7 +260,7 @@
       onPhase2(state, boss) {
         livingHeroes(state).forEach((h) => addDot(h, 'bleed', 4, 2));
         pushMod(boss, 'spd', 3, 2, '血母狂步', 'b_ac_kal:spd');
-        logMech(state, '🩸 [二阶段·迦梨血舞] 全队流血（4/2T），Boss 速度 +3！');
+        logMech(state, '🩸 [二阶段·迦梨血舞] 全队流血（每回合4点·2回合），Boss 速度 +3！');
         return { triggered: true };
       }
     },
@@ -300,7 +300,7 @@
       onPhase2(state, boss) {
         boss.stealth = 1;
         livingHeroes(state).forEach((h) => safeStress(state, h, 9, '杀生石低语'));
-        logMech(state, '🦊 [二阶段·杀生石幻境] Boss 潜行 1T，全队 +9 压力！');
+        logMech(state, '🦊 [二阶段·杀生石幻境] Boss 潜行 1回合，全队 +9 压力！');
         return { triggered: true };
       }
     },
@@ -354,7 +354,7 @@
       onPhase2(state, boss) {
         boss.stealth = 1;
         safeTorch(state, -15);
-        logMech(state, '🪞 [二阶段·暗镜隐匿] Boss 潜行 1T 并压低火把 -15！');
+        logMech(state, '🪞 [二阶段·暗镜隐匿] Boss 潜行1回合并压低火把 -15！');
         return { triggered: true };
       }
     },
@@ -367,7 +367,7 @@
       onPhase2(state, boss) {
         safeTorch(state, 18);
         livingHeroes(state).forEach((h) => addDot(h, 'burn', 4, 2));
-        logMech(state, '☀️ [二阶段·血日暴晒] 强燃火把 +18 并令全队灼烧（4/2T）！');
+        logMech(state, '☀️ [二阶段·血日暴晒] 强燃火把 +18 并令全队灼烧（每回合4点·2回合）！');
         return { triggered: true };
       }
     },
@@ -407,7 +407,7 @@
       ],
       onPhase2(state, boss) {
         livingHeroes(state).forEach((h) => { h.marked = 2; pushMod(h, 'dodge', -12, 2, '黄印烙身', 'b_ra_has:dodge'); });
-        logMech(state, '👑 [二阶段·黄印遍布] 全队被标记 2T 且闪避 -12！');
+        logMech(state, '👑 [二阶段·黄印遍布] 全队被标记2回合且闪避 -12！');
         return { triggered: true };
       }
     },
@@ -433,7 +433,7 @@
       onPhase2(state, boss) {
         livingHeroes(state).forEach((h) => pushMod(h, 'spd', -4, 2, '时空凝滞', 'b_ra_yog:spd'));
         boss.shield = (boss.shield || 0) + 24;
-        logMech(state, '🔮 [二阶段·万物归一] 全队减速 -4（2T），Boss 获 24 时空护盾！');
+        logMech(state, '🔮 [二阶段·万物归一] 全队减速 -4（2回合），Boss 获 24 时空护盾！');
         return { triggered: true };
       }
     }
@@ -528,7 +528,7 @@
       if ((state.torch == null ? 60 : state.torch) > 45 || (enemy.stealth || 0) > 0) return null;
       enemy.stealth = 1;
       pushMod(enemy, 'crit', 12, 1, '暗影伏击', 'mp_sa:crit');
-      logMech(state, `👤 [暗影伏击] ${enemy.zh_name || enemy.id} 借暗光遁入 1T 潜行！`);
+      logMech(state, `👤 [暗影伏击] ${enemy.zh_name || enemy.id} 借暗光遁入1回合潜行！`);
       return { triggered: true };
     },
     pack_enrager(state, enemy) {

@@ -449,6 +449,17 @@
   function escapeHtml(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
   }
+  function formatSkillDescHtml(raw) {
+    const esc = escapeHtml(String(raw || ''));
+    const re = /(【[^】]+】)|(无视护甲|穿透护甲|护甲穿透|持续伤害|破隐|反潜|隐身|灼烧|冻结|冰冻|感电|超载|流血|衰变|眩晕|魅惑|标记|破绽|易伤|护盾|援护|反击|格挡|偏折|暴击|闪避|命中|护甲|压力|治疗|净化|驱散|击退|拉拽|拉扯|火把|暗光|高光|死门)|([+-]?\d+(?:\.\d+)?(?:%|点|回合|层|次|格|号位)?|[≤≥]\d+)/g;
+    return esc.replace(re, (m, tag, kw, num) => {
+      if (tag) return `<span class="sd-hl-tag">${tag}</span>`;
+      if (kw) return `<span class="sd-hl-kw">${kw}</span>`;
+      if (num) return `<span class="sd-hl-num">${num}</span>`;
+      return m;
+    });
+  }
+  window.DDFormatSkillDescHtml = formatSkillDescHtml;
   function getLiveEscalationInfo() {
     const ms = getModSettings();
     if (window.DDCombat && typeof DDCombat.computeTimeWeekEscalation === 'function') {
@@ -1519,8 +1530,8 @@
           ${evoKit && evoKit.kitSummary ? `<div style="font-size:10.5px;color:#fde68a;font-weight:700;">🔄 ${escapeHtml(evoKit.kitSummary)}</div>` : ''}
         </div>
         <div class="trait-inline-box" style="margin-bottom:8px;">
-          ${fpObj ? `<div class="trait-fixed-line">🌟 <b>原生被动【${escapeHtml(fpObj.name)}】</b>：${escapeHtml(fpObj.desc)}</div>` : ''}
-          ${evoPassive ? `<div class="trait-passive-line">✨ <b>流派被动【${escapeHtml(evoPassive.zh)}】</b>：${escapeHtml(evoPassive.desc)}</div>` : ''}
+          ${fpObj ? `<div class="trait-fixed-line">🌟 <b>原生被动【${escapeHtml(fpObj.name)}】</b>：${formatSkillDescHtml(fpObj.desc)}</div>` : ''}
+          ${evoPassive ? `<div class="trait-passive-line">✨ <b>流派被动【${escapeHtml(evoPassive.zh)}】</b>：${formatSkillDescHtml(evoPassive.desc)}</div>` : ''}
           ${pdQuirkChips ? `<div class="trait-inline-row">${pdQuirkChips}</div>` : '<div style="font-size:10.5px;color:#a89ec9;">当前无怪癖/疾病</div>'}
         </div>
         <div class="pd-skill-cards">
@@ -1528,8 +1539,8 @@
             const baseId = sk.baseId || sk.id;
             const uses = Number(counts[baseId] || 0);
             const pct = evoStage >= 2 ? 100 : Math.min(100, Math.round((uses / nextReq) * 100));
-            const dmgTxt = (sk.dmgMax > 0) ? `${sk.dmgMin}-${sk.dmgMax}伤` : (sk.type === 'heal' ? '治疗' : '辅助');
-            const ranksTxt = `位${(sk.fromRanks || [1,2,3,4]).join('')}`;
+            const dmgTxt = (sk.dmgMax > 0) ? `伤害 ${sk.dmgMin}-${sk.dmgMax}` : (sk.type === 'heal' ? '治疗' : '辅助');
+            const ranksTxt = `站位 ${(sk.fromRanks || [1,2,3,4]).join('/')}`;
             const evoTags = Array.isArray(sk.evoChanges) && sk.evoChanges.length
               ? `<div class="pd-sk-evo-tags">${sk.evoChanges.map(c => `<span class="pd-sk-evo-tag">${escapeHtml(c)}</span>`).join('')}</div>`
               : '';
@@ -1540,7 +1551,7 @@
               </div>
               <div class="pd-sk-meta"><span>${dmgTxt} · ${ranksTxt}</span><span style="color:#7dd3fc;">${evoStage >= 2 ? '👑 满阶 · ' + uses : '熟练 ' + uses + '/' + nextReq}</span></div>
               ${evoTags}
-              <div class="pd-sk-desc" title="${escapeHtml(sk.desc || '')}">${escapeHtml(sk.desc || '')}</div>
+              <div class="pd-sk-desc" title="${escapeHtml(sk.desc || '')}">${formatSkillDescHtml(sk.desc || '')}</div>
               <div class="pd-sk-bar"><i style="width:${pct}%"></i></div>
             </div>`;
           }).join('')}

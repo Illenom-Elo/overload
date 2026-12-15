@@ -25,8 +25,11 @@ const RE_VALID = /^[\u4e00-\u9fa5]{4,5}$/;
 const RE_FORBIDDEN = /[【】\[\]·・\s]/;
 
 const failures = [];
-const seen = new Map();
+const seenSkills = new Map();
+const seenPassives = new Map();
+const skillNameById = new Map();
 let totalSkills = 0;
+let totalPassives = 0;
 
 if (heroes.length !== 15) {
   failures.push(`Expected 15 heroes, got ${heroes.length}`);
@@ -40,21 +43,60 @@ for (const h of heroes) {
   for (const sk of skills) {
     totalSkills++;
     const nm = String((sk && sk.name) || '');
+    skillNameById.set(sk.id, nm);
     if (!RE_VALID.test(nm)) {
       failures.push(`${h.id}.${sk.id} invalid length/charset: "${nm}"`);
     }
     if (RE_FORBIDDEN.test(nm)) {
       failures.push(`${h.id}.${sk.id} contains forbidden punctuation/prefix: "${nm}"`);
     }
-    if (seen.has(nm)) {
-      failures.push(`Duplicate skill name "${nm}" in ${seen.get(nm)} and ${h.id}.${sk.id}`);
+    if (seenSkills.has(nm)) {
+      failures.push(`Duplicate skill name "${nm}" in ${seenSkills.get(nm)} and ${h.id}.${sk.id}`);
     } else {
-      seen.set(nm, `${h.id}.${sk.id}`);
+      seenSkills.set(nm, `${h.id}.${sk.id}`);
     }
+  }
+
+  // M5_R91: All 15 heroes' fixedPassive.name must also be 4-5 pure CJK chars, unique, zero 【固定】/·
+  totalPassives++;
+  const fpName = String((h.fixedPassive && h.fixedPassive.name) || '');
+  if (!RE_VALID.test(fpName)) {
+    failures.push(`${h.id}.fixedPassive.name invalid length/charset: "${fpName}"`);
+  }
+  if (RE_FORBIDDEN.test(fpName)) {
+    failures.push(`${h.id}.fixedPassive.name contains forbidden punctuation/prefix: "${fpName}"`);
+  }
+  if (seenPassives.has(fpName)) {
+    failures.push(`Duplicate fixedPassive.name "${fpName}" in ${seenPassives.get(fpName)} and ${h.id}`);
+  } else {
+    seenPassives.set(fpName, h.id);
+  }
+  if (seenSkills.has(fpName)) {
+    failures.push(`fixedPassive.name "${fpName}" in ${h.id} collides with active skill ${seenSkills.get(fpName)}`);
   }
 }
 
-// Verify 0 stale pre-M5_R73 skill names remain in evolution descriptions & stage2 synergy hooks
+// M5_R91: Verify all 75 HERO_SKILL_ACTION_MAP labelZh entries in dd_app_combat_hud.js match DD_HEROES
+const hudSrc = fs.readFileSync(path.join(repoRoot, 'chibi-dungeon/dd_rpg/dd_app_combat_hud.js'), 'utf8');
+let hudSyncedCount = 0;
+const hudActionRe = /\b([a-z]{2,3}_[1-5]):\s*\{[^}]*?labelZh:\s*'[^\s']+\s+([^']+)'/g;
+let hm;
+while ((hm = hudActionRe.exec(hudSrc)) !== null) {
+  const sid = hm[1];
+  const labelName = hm[2].trim();
+  if (skillNameById.has(sid)) {
+    hudSyncedCount++;
+    const expected = skillNameById.get(sid);
+    if (labelName !== expected) {
+      failures.push(`HERO_SKILL_ACTION_MAP.${sid} labelZh "${labelName}" !== DD_HEROES "${expected}"`);
+    }
+  }
+}
+if (hudSyncedCount !== 75) {
+  failures.push(`Expected 75 HERO_SKILL_ACTION_MAP entries in dd_app_combat_hud.js, found ${hudSyncedCount}`);
+}
+
+// Verify 0 stale pre-M5_R73 skill names & zero 【固定】 / 固定技能： remain across source modules
 const STALE_NAMES = [
   '鲸尾击', '潮幕盾', '代承苦', '净潮茶', '寒流扫',
   '泄压甲', '逆鳞爆', '龙威吼', '逆鳞冲',
@@ -71,32 +113,42 @@ const STALE_NAMES = [
   '宿命咒缚锁链', '抗性剥离血阵', '蚀命转嫁疗愈', '血咒灌注契约', '厄运反噬爆裂',
   '猎龙重弩贯杀', '钢铁意志固守', '寒铁捕兽重夹', '篝火守夜鼓舞', '近身猎刀剥皮',
   '兔耳魅惑之吻', '小丑华尔兹安可', '飞刀杂耍乱舞', '迷情香氛全体魅影', '兔女郎谢幕爆裂',
+  '燃血照亮', '焚书灼穿', '固定技能：', '【固定】',
 ];
-const evoFiles = [
+const checkedFiles = [
+  'chibi-dungeon/dd_rpg/dd_heroes_db.js',
+  'chibi-dungeon/dd_rpg/dd_app_combat_hud.js',
+  'chibi-dungeon/dd_rpg/dd_combat_engine.js',
+  'chibi-dungeon/dd_rpg/dd_b1_rework_flame_vamp.js',
+  'chibi-dungeon/dd_rpg/dd_b1_rework_whale_dragon.js',
+  'chibi-dungeon/dd_rpg/dd_b2_primitives_cat_wenxin.js',
   'chibi-dungeon/dd_rpg/dd_skill_evolution.js',
   'chibi-dungeon/dd_rpg/dd_evo_stage2_b1.js',
   'chibi-dungeon/dd_rpg/dd_evo_stage2_b2.js',
   'chibi-dungeon/dd_rpg/dd_evo_stage2_b3.js',
 ];
 let staleHits = 0;
-const NEW_NAMES = Array.from(seen.keys());
-for (const rel of evoFiles) {
+const NEW_NAMES = Array.from(seenSkills.keys()).concat(Array.from(seenPassives.keys()));
+for (const rel of checkedFiles) {
   let cleaned = fs.readFileSync(path.join(repoRoot, rel), 'utf8');
   for (const nn of NEW_NAMES) cleaned = cleaned.split(nn).join('');
   for (const old of STALE_NAMES) {
     if (cleaned.includes(old)) {
       staleHits++;
-      failures.push(`Stale pre-M5_R73 skill name "${old}" found in ${rel}`);
+      failures.push(`Stale skill/passive name "${old}" found in ${rel}`);
     }
   }
 }
 
 const report = {
-  passed: failures.length === 0 && totalSkills === 75 && seen.size === 75 && staleHits === 0,
+  passed: failures.length === 0 && totalSkills === 75 && seenSkills.size === 75 && totalPassives === 15 && seenPassives.size === 15 && hudSyncedCount === 75 && staleHits === 0,
   heroCount: heroes.length,
   totalSkills,
-  uniqueNames: seen.size,
-  staleEvoHits: staleHits,
+  uniqueSkillNames: seenSkills.size,
+  totalPassives,
+  uniquePassiveNames: seenPassives.size,
+  hudSyncedCount,
+  staleHits,
   pattern: '^[\\u4e00-\\u9fa5]{4,5}$',
   failures,
 };

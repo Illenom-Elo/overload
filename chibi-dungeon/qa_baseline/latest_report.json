@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-14T22:55:46Z",
+  "generated_at_utc": "2026-12-15T10:36:03Z",
   "passed": true,
   "total_cases": 21,
   "cases": [
@@ -153,27 +153,27 @@
   ],
   "screenshots": {
     "edge_pc_town.webp": {
-      "kb": 36.8,
+      "kb": 42.3,
       "src": "new_player_pc_1440x900.png"
     },
     "edge_pc_combat.webp": {
-      "kb": 56.8,
+      "kb": 57.4,
       "src": "e2e_frame2_clash.png"
     },
     "edge_mobile_town.webp": {
-      "kb": 44.0,
+      "kb": 36.9,
       "src": "qa_mobile_hamlet.png"
     },
     "edge_mobile_combat.webp": {
-      "kb": 39.0,
+      "kb": 43.6,
       "src": "qa_mobile_combat_375x812.png"
     },
     "edge_mobile_equip.webp": {
-      "kb": 48.8,
+      "kb": 48.2,
       "src": "qa_mobile_equip.png"
     },
     "edge_mobile_landscape.webp": {
-      "kb": 53.6,
+      "kb": 51.4,
       "src": "qa_mobile_landscape_844x390.png"
     }
   },
@@ -403,11 +403,11 @@
           "avgDmgTaken": 456
         },
         "mesoamerica_eclipse": {
-          "winPct": 87.5,
-          "avgTtk": 6.88,
-          "rngSpread": 1.39,
-          "afflictPct": 68.8,
-          "avgDmgTaken": 428
+          "winPct": 100,
+          "avgTtk": 6.75,
+          "rngSpread": 1.31,
+          "afflictPct": 65.6,
+          "avgDmgTaken": 427
         },
         "rlyeh_abyss": {
           "winPct": 87.5,
@@ -433,10 +433,10 @@
           "avgDmgTaken": 452
         },
         "mediterranean_hades": {
-          "winPct": 44,
-          "avgTtk": 7.22,
+          "winPct": 46,
+          "avgTtk": 7.2,
           "rngSpread": 1.47,
-          "afflictPct": 70,
+          "afflictPct": 70.5,
           "avgDmgTaken": 462
         },
         "ancient_cradle": {
@@ -454,10 +454,10 @@
           "avgDmgTaken": 465
         },
         "mesoamerica_eclipse": {
-          "winPct": 44,
-          "avgTtk": 7.16,
-          "rngSpread": 1.3,
-          "afflictPct": 62.5,
+          "winPct": 42,
+          "avgTtk": 7.04,
+          "rngSpread": 1.33,
+          "afflictPct": 61,
           "avgDmgTaken": 462
         },
         "rlyeh_abyss": {
@@ -468,7 +468,7 @@
           "avgDmgTaken": 474
         }
       },
-      "p16StressMul": 5,
+      "p16StressMul": 4.6,
       "p16ApDmg": 100,
       "torchTension": {
         "radiant95": {
@@ -489,16 +489,16 @@
     },
     "s1_stats": {
       "battles": 100,
-      "shufflePct": 53,
-      "endgameAvgStress": 28.5,
+      "shufflePct": 49,
+      "endgameAvgStress": 25.4,
       "rankDist": {
-        "1": 108,
-        "2": 111,
-        "3": 97,
-        "4": 84
+        "1": 106,
+        "2": 106,
+        "3": 99,
+        "4": 89
       },
-      "deathsDoorTriggered": 83,
-      "deathsDoorRecovered": 43,
+      "deathsDoorTriggered": 46,
+      "deathsDoorRecovered": 22,
       "formLe2Pct": 45.3,
       "formEq4Pct": 8
     },
@@ -610,10 +610,10 @@
       "m960": 4.0,
       "m480": 4.0
     },
-    "effective_foot_px": 58.8,
-    "floor_band_px": 65.4,
+    "effective_foot_px": 63.8,
+    "floor_band_px": 67.3,
     "checks_ok": [
-      "pixel_geometry_mobile_grounding_ok(foot=58.8px<=band=65.4px,pad=3.91%)"
+      "pixel_geometry_mobile_grounding_ok(foot=63.8px<=band=67.3px,pad=3.91%)"
     ],
     "failures": []
   }

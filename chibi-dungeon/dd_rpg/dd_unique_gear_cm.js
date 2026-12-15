@@ -127,14 +127,14 @@
       uniqueMechId: 'cm_m03',
       hook: 'on_turn_start',
       name: '科尔努诺斯森佑',
-      descZh: '起手为受伤队友各回 +4 HP，自身 1T 攻击 -12%',
+      descZh: '起手为受伤队友各回 +4 HP，自身1回合攻击 -12%',
       run(state, ctx) {
         const { unit } = ctx;
         const hurtAllies = (state.heroes || []).filter((h) => !h.dead && (h.hp || 0) < (h.maxHp || 50));
         if (hurtAllies.length === 0) return null;
         hurtAllies.forEach((h) => safeHeal(state, h, 4));
         pushMod(unit, 'dmgPct', -12, 1, '自然静谧', 'cm_m03:dmg');
-        logMech(state, '🦌 [科尔努诺斯森佑] 起手为受伤队友各回 +4 HP，自身 1T 攻击 -12%！');
+        logMech(state, '🦌 [科尔努诺斯森佑] 起手为受伤队友各回 +4 HP，自身1回合攻击 -12%！');
         return { triggered: true };
       }
     },
@@ -195,14 +195,14 @@
       uniqueMechId: 'cm_m07',
       hook: 'on_reaction',
       name: '死王暴君威压',
-      descZh: '反应削弱目标攻击 -22%（2T）并追加 9 真伤，自身 +5 压力',
+      descZh: '反应削弱目标攻击 -22%（2回合）并追加 9 真伤，自身 +5 压力',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
         pushMod(target, 'dmgPct', -22, 2, '死王慑服', 'cm_m07:dmg');
         dealTrueDmg(target, 9);
         safeStress(state, unit, 5, '暴君冷血');
-        logMech(state, '👑 [死王暴君威压] 反应削弱目标攻击 -22%（2T）并追加 9 真伤，自身 +5 压力！');
+        logMech(state, '👑 [死王暴君威压] 反应削弱目标攻击 -22%（2回合）并追加 9 真伤，自身 +5 压力！');
         return { triggered: true };
       }
     },
@@ -228,7 +228,7 @@
       uniqueMechId: 'cm_m09',
       hook: 'on_turn_start',
       name: '斯卡哈影枪教导',
-      descZh: '指导前排队友暴击 +12% / 命中 +8，自身 1T 闪避 -8',
+      descZh: '指导前排队友暴击 +12% / 命中 +8，自身1回合闪避 -8',
       run(state, ctx) {
         const { unit } = ctx;
         const front = (state.heroes || []).find((h) => !h.dead && h !== unit && (h.rank || 1) <= 2);
@@ -236,7 +236,7 @@
         pushMod(front, 'crit', 12, 1, '影国枪术', 'cm_m09:crit');
         pushMod(front, 'acc', 8, 1, '影枪指点', 'cm_m09:acc');
         pushMod(unit, 'dodge', -8, 1, '示枪破绽', 'cm_m09:dodge');
-        logMech(state, '⚔️ [斯卡哈影枪教导] 指导前排队友暴击 +12% / 命中 +8，自身 1T 闪避 -8！');
+        logMech(state, '⚔️ [斯卡哈影枪教导] 指导前排队友暴击 +12% / 命中 +8，自身1回合闪避 -8！');
         return { triggered: true };
       }
     },
@@ -245,14 +245,14 @@
       uniqueMechId: 'cm_m10',
       hook: 'on_hit',
       name: '沼泽海龙酸雾吞',
-      descZh: '暴击喷吐剧毒（5/3T）并蚀甲 -14%，火把 -5',
+      descZh: '暴击喷吐剧毒（每回合5点·3回合）并蚀甲 -14%，火把 -5',
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!target || target.dead || target.isCorpse || !isCrit) return null;
         addDot(target, 'blight', 5, 3);
         pushMod(target, 'prot', -14, 2, '酸雾蚀甲', 'cm_m10:prot');
         safeTorch(state, -5);
-        logMech(state, '🐊 [沼泽海龙酸雾吞] 暴击喷吐剧毒（5/3T）并蚀甲 -14%，火把 -5！');
+        logMech(state, '🐊 [沼泽海龙酸雾吞] 暴击喷吐剧毒（每回合5点·3回合）并蚀甲 -14%，火把 -5！');
         return { triggered: true };
       }
     },
@@ -262,13 +262,13 @@
       uniqueMechId: 'cm_l11',
       hook: 'on_hurt',
       name: '班西银梳哀嚎',
-      descZh: '受击发出哀嚎令攻击者减速 -4（2T），自身 +4 压力',
+      descZh: '受击发出哀嚎令攻击者减速 -4（2回合），自身 +4 压力',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
         pushMod(attacker, 'spd', -4, 2, '女妖哀嚎', 'cm_l11:spd');
         safeStress(state, unit, 4, '银梳悲鸣');
-        logMech(state, '🪮 [班西银梳哀嚎] 受击发出哀嚎令攻击者减速 -4（2T），自身 +4 压力！');
+        logMech(state, '🪮 [班西银梳哀嚎] 受击发出哀嚎令攻击者减速 -4（2回合），自身 +4 压力！');
         return { triggered: true };
       }
     },
@@ -277,13 +277,13 @@
       uniqueMechId: 'cm_l12',
       hook: 'on_turn_start',
       name: '迷雾圣杯甘露',
-      descZh: '血量 <70% 自饮甘露回血 +7，代价 1T 速度 -2',
+      descZh: '血量 <70% 自饮甘露回血 +7，代价1回合速度 -2',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.hp || 0) >= (unit.maxHp || 50) * 0.7) return null;
         safeHeal(state, unit, 7);
         pushMod(unit, 'spd', -2, 1, '圣杯沉醉', 'cm_l12:spd');
-        logMech(state, '🏆 [迷雾圣杯甘露] 血量 <70% 自饮甘露回血 +7，代价 1T 速度 -2！');
+        logMech(state, '🏆 [迷雾圣杯甘露] 血量 <70% 自饮甘露回血 +7，代价1回合速度 -2！');
         return { triggered: true };
       }
     },
@@ -340,12 +340,12 @@
       uniqueMechId: 'cm_l16',
       hook: 'on_reaction',
       name: '凯尔特结戒回响',
-      descZh: '反应编织结戒获 +9 护盾，自身 1T 命中 -5',
+      descZh: '反应编织结戒获 +9 护盾，自身1回合命中 -5',
       run(state, ctx) {
         const { unit } = ctx;
         unit.shield = Math.min(Math.round((unit.maxHp || 50) * 0.6), (unit.shield || 0) + 9);
         pushMod(unit, 'acc', -5, 1, '结戒分神', 'cm_l16:acc');
-        logMech(state, '♾️ [凯尔特结戒回响] 反应编织结戒获 +9 护盾，自身 1T 命中 -5！');
+        logMech(state, '♾️ [凯尔特结戒回响] 反应编织结戒获 +9 护盾，自身1回合命中 -5！');
         return { triggered: true };
       }
     },
@@ -388,13 +388,13 @@
       uniqueMechId: 'cm_l19',
       hook: 'on_attack_pre',
       name: '荆棘长弓穿林箭',
-      descZh: '狙击后排（3–4 号位）增伤 +21%，自身 1T 闪避 -6',
+      descZh: '狙击后排（3–4 号位）增伤 +21%，自身1回合闪避 -6',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
         if ((target.rank || 1) < 3) return null;
         pushMod(unit, 'dodge', -6, 1, '拉弓驻足', 'cm_l19:dodge');
-        logMech(state, '🏹 [荆棘长弓穿林箭] 狙击后排（3–4 号位）增伤 +21%，自身 1T 闪避 -6！');
+        logMech(state, '🏹 [荆棘长弓穿林箭] 狙击后排（3–4 号位）增伤 +21%，自身1回合闪避 -6！');
         return { triggered: true, dmgMul: 1.21 };
       }
     },
@@ -403,7 +403,7 @@
       uniqueMechId: 'cm_l20',
       hook: 'on_kill',
       name: '德鲁伊鹿颅献祭',
-      descZh: '击杀全技能 CD -1 并回血 +6，自身 +5 压力',
+      descZh: '击杀全技能冷却 -1 并回血 +6，自身 +5 压力',
       run(state, ctx) {
         const { unit } = ctx;
         if (unit.cooldowns && typeof unit.cooldowns === 'object') {
@@ -413,7 +413,7 @@
         }
         safeHeal(state, unit, 6);
         safeStress(state, unit, 5, '林神献祭');
-        logMech(state, '🦴 [德鲁伊鹿颅献祭] 击杀全技能 CD -1 并回血 +6，自身 +5 压力！');
+        logMech(state, '🦴 [德鲁伊鹿颅献祭] 击杀全技能冷却 -1 并回血 +6，自身 +5 压力！');
         return { triggered: true };
       }
     }

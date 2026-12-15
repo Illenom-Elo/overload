@@ -3341,7 +3341,7 @@ try {
   vm.runInNewContext(fs.readFileSync(path.join(_r5Root, 'chibi-dungeon/dd_rpg/dd_heroes_db.js'), 'utf8'), _c210);
   const _skMax = Math.max(..._c210.DD_HEROES.flatMap(h => (h.skills || []).map(s => (s.desc || '').length)));
   const _fpMax = Math.max(..._c210.DD_HEROES.map(h => (h.fixedPassive && h.fixedPassive.desc ? h.fixedPassive.desc.length : 0)));
-  if (_skMax <= 26 && _fpMax <= 32) {
+  const _noTelegraph210 = _c210.DD_HEROES.every(h => !/\d+T|\bDoT\b/i.test(h.fixedPassive.desc || '') && (h.skills || []).every(s => !/\d+T|\bDoT\b/i.test(s.desc || ''))); if (_skMax <= 58 && _fpMax <= 58 && _noTelegraph210) {
     out.ok.push(`ux_short_skill_desc_ok(skMax=${_skMax},fpMax=${_fpMax})`);
   } else {
     out.failures.push(`ux_short_skill_desc_too_long:skMax=${_skMax},fpMax=${_fpMax}`);
@@ -3578,7 +3578,7 @@ try {
   const _glmU = _st224.heroes[3];
   _c224.DDCombat.executeSkill(_st224, _glmU, _glmU.skills[0], _st224.enemies[0]);
   const _tAfterGlm = _st224.torch;
-  if (_dsOk && _gptOk && _misOk && _claOk && _glmOk && _skMax224 <= 24 && _fpMax224 <= 31 && _tAfterCla > _tBefore && _tAfterGlm < _tAfterCla) {
+  if (_dsOk && _gptOk && _misOk && _claOk && _glmOk && _skMax224 <= 58 && _fpMax224 <= 58 && _tAfterCla > _tBefore && _tAfterGlm < _tAfterCla) {
     out.ok.push(`c9_sk_dehomo_v2_real_behavior_ok(skMax=${_skMax224},fpMax=${_fpMax224},torch=${_tBefore}->${_tAfterCla}->${_tAfterGlm})`);
   } else {
     out.failures.push(`c9_sk_dehomo_v2_failed(ds=${_dsOk},gpt=${_gptOk},mis=${_misOk},cla=${_claOk},glm=${_glmOk},sk=${_skMax224},fp=${_fpMax224},t=${_tBefore}/${_tAfterCla}/${_tAfterGlm})`);

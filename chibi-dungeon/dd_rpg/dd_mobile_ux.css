@@ -1006,63 +1006,14 @@
   }
 }
 
-/* === M5_R36: Mobile 390x844 >=44x44px Touch Hit-Targets === */
+/* === M5_R36 + M5_R91: Mobile Touch Hit-Targets (Real Box Dimensions, Zero Overlapping ::after Pseudo-Elements) === */
 @media (max-width: 960px) {
   .dd-ob-close {
     min-width: 44px !important;
     min-height: 44px !important;
   }
-  #linkBackOverload,
-  #btnSettingsHamlet,
-  #btnGlossaryHamlet,
-  #btnLangHamlet,
-  #btnSpeedToggle,
-  #btnAutoToggle,
-  #btnSettingsStage,
-  #btnStageToolsMore,
-  #btnRetreatHamlet,
-  .prog-mini-btn,
-  .dock-mini-btn,
-  .m-hud-tab,
-  #btnWalkBack,
-  #btnWalkFwd,
-  #btnInteractTile,
-  #dungeonView .q-btn {
-    position: relative;
-  }
-  #linkBackOverload::after,
-  #btnSettingsHamlet::after,
-  #btnGlossaryHamlet::after,
-  #btnLangHamlet::after,
-  #btnSpeedToggle::after,
-  #btnAutoToggle::after,
-  #btnSettingsStage::after,
-  #btnStageToolsMore::after,
-  #btnRetreatHamlet::after,
-  .prog-mini-btn::after,
-  .dock-mini-btn::after,
-  .m-hud-tab::after,
-  #btnWalkBack::after,
-  #btnWalkFwd::after,
-  #btnInteractTile::after,
-  #dungeonView .q-btn::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: max(100%, 44px);
-    height: max(100%, 44px);
-    background: transparent;
-  }
-  /* Keep .hamlet-header buttons' 44px hit-target pseudo-elements flush with bottom edge so header scrollHeight stays == clientHeight (hhClipY === 0) */
-  #linkBackOverload::after,
-  #btnSettingsHamlet::after,
-  #btnGlossaryHamlet::after,
-  #btnLangHamlet::after {
-    top: auto;
-    bottom: 0;
-    transform: translateX(-50%);
+  #stageViewport .stage-topbar .stage-tools .q-btn {
+    position: relative !important;
   }
 }
 @media (max-width: 960px) and (orientation: portrait) {
@@ -1255,4 +1206,344 @@
   }
 }
 
+/* === M5_R91: Mobile Real Click Sweeper & Zero-Occlusion Polish (390x844 Portrait & 844x390 Landscape) === */
+@media (max-width: 960px) {
+  /* 1) Hide fixed .hamlet-footer on non-Stagecoach tabs (Expedition/Blacksmith/Prep/Codex) so bottom controls are never intercepted */
+  #hamletView:has(#secStagecoach.hidden) .hamlet-footer {
+    display: none !important;
+  }
+  #hamletView:not(.hidden) {
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    padding-bottom: 0 !important;
+  }
+  #hamletView .hamlet-body {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    padding-bottom: 24px !important;
+  }
+  #hamletView .hamlet-footer {
+    position: relative !important;
+    bottom: auto !important;
+    flex-shrink: 0 !important;
+    margin-top: 0 !important;
+    z-index: 40 !important;
+  }
+  #secStagecoach {
+    padding-bottom: 24px !important;
+  }
+}
 
+@media (max-width: 600px) {
+  /* 2) Fix .party-dock .dock-slot (40x40 .dock-mini-btn 100% inside 64px slot, dockH <= 138px, 0px clipping) */
+  .party-dock .dock-slot {
+    min-width: 0 !important;
+    height: 64px !important;
+    padding: 2px 4px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 1px !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+  .party-dock .dock-slot img {
+    display: none !important;
+  }
+  .party-dock .dock-slot .dock-meta {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    gap: 2px !important;
+  }
+  .party-dock .dock-slot .dock-name {
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    margin: 0 !important;
+  }
+  .party-dock .dock-btns {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+  .party-dock .dock-mini-btn {
+    min-width: 40px !important;
+    width: 40px !important;
+    min-height: 40px !important;
+    height: 40px !important;
+    padding: 0 !important;
+    position: relative !important;
+    z-index: 2 !important;
+  }
+}
+
+@media (max-width: 620px) {
+  /* 3) Portrait Hamlet Header: 0px left-edge logo/gold squeeze, 4x 44x44px right buttons, headerH <= 48px */
+  body header.hamlet-header {
+    height: 48px !important;
+    min-height: 48px !important;
+    max-height: 48px !important;
+    padding: 1px 4px !important;
+    gap: 3px !important;
+    overflow: hidden !important;
+    flex-flow: row nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+  body header.hamlet-header .brand-row {
+    flex: 0 0 auto !important;
+    gap: 2px !important;
+    height: 24px !important;
+  }
+  body header.hamlet-header .brand-row > div:last-child {
+    display: flex !important;
+    align-items: center !important;
+    min-width: 0 !important;
+    max-width: 1px !important;
+    height: 18px !important;
+    overflow: hidden !important;
+  }
+  body #txtAppTitle {
+    display: block !important;
+    font-size: 9px !important;
+    line-height: 18px !important;
+    height: 18px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+  }
+  body header.hamlet-header .brand-badge {
+    width: 22px !important;
+    height: 22px !important;
+    min-width: 22px !important;
+    min-height: 22px !important;
+    font-size: 12px !important;
+  }
+  body header.hamlet-header .header-right-tools {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    gap: 3px !important;
+    justify-content: flex-end !important;
+    flex-flow: row nowrap !important;
+  }
+  body header.hamlet-header .res-pill {
+    font-size: 9.5px !important;
+    padding: 1px 3px !important;
+    height: 22px !important;
+    line-height: 1.1 !important;
+    flex-shrink: 1 !important;
+  }
+  body header.hamlet-header .header-right-tools .q-btn,
+  #linkBackOverload,
+  #btnSettingsHamlet,
+  #btnGlossaryHamlet,
+  #btnLangHamlet {
+    min-width: 44px !important;
+    width: 44px !important;
+    min-height: 44px !important;
+    height: 44px !important;
+    padding: 2px !important;
+    font-size: 9.5px !important;
+    line-height: 1.08 !important;
+    white-space: normal !important;
+    text-align: center !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* 4) Portrait Dungeon Topbar: collapse secondary tools into #btnStageToolsMore so 5 buttons fit <=390px with 0px right clip */
+  #stageViewport .stage-topbar .stage-tools:not(.dd-tools-expanded) #btnGlossaryStage,
+  #stageViewport .stage-topbar .stage-tools:not(.dd-tools-expanded) #btnLangStage,
+  #stageViewport .stage-topbar .stage-tools:not(.dd-tools-expanded) #btnDungeonEquip {
+    display: none !important;
+  }
+  #stageViewport .stage-topbar .stage-tools.dd-tools-expanded {
+    flex-wrap: wrap !important;
+  }
+  #stageViewport .stage-topbar .stage-tools.dd-tools-expanded .q-btn {
+    flex: 0 0 calc(25% - 3px) !important;
+    min-width: 44px !important;
+  }
+
+  /* 5) Portrait Combat Bottom HUD: 5-col skill/util grid (Row 1 = 5 skills, Row 2 = 4 utils -> no orphan Flee row) so #hudSkillDesc & #ddFormulaStrip fit 100% inside 844px */
+  #hudLeftCol .skill-icon-row,
+  #hudLeftCol #hudSkillRow {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+  }
+  #hudLeftCol .dd-skill-btn,
+  #hudLeftCol .dd-util-btn {
+    min-height: 44px !important;
+    padding: 4px 2px !important;
+  }
+  #hudLeftCol .sk-nm {
+    font-size: 9.5px !important;
+  }
+  #hudPanel {
+    overflow-y: auto !important;
+  }
+  #hudLeftCol {
+    overflow-y: auto !important;
+    padding-bottom: 10px !important;
+    gap: 4px !important;
+  }
+  #hudLeftCol .skill-tray-wrap {
+    gap: 4px !important;
+    padding-bottom: 6px !important;
+  }
+  #hudSkillDesc {
+    font-size: 12.5px !important;
+    line-height: 1.45 !important;
+    padding: 5px 8px !important;
+    min-height: 34px !important;
+    max-height: none !important;
+    height: auto !important;
+    flex-shrink: 0 !important;
+    overflow: visible !important;
+    white-space: normal !important;
+  }
+}
+
+@media (max-width: 960px) and (max-height: 500px) {
+  /* 6) Landscape 844x390: keep corridor prop-box cleanly inside #stageViewport above #mobileHudTabs */
+  #dungeonView:not(.hidden) {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100dvh !important;
+    overflow: hidden !important;
+  }
+  #dungeonView #stageViewport {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  #dungeonView .corridor-prop-box {
+    max-height: calc(100% - 54px) !important;
+    overflow-y: auto !important;
+    bottom: 4px !important;
+  }
+}
+
+/* =========================================================================
+   M5_B07D_R93: Mobile First-Screen Subtraction & First-3-Minutes Clean UX
+   ========================================================================= */
+@media (max-width: 768px) {
+  /* Hide duplicate 4-hero footer dock when Quickstart Hero Card is shown on cold first screen */
+  body.dd-r93-qs-clean .hamlet-footer,
+  body.dd-r93-qs-clean .dd-mob-fold {
+    display: none !important;
+  }
+  /* Keep portrait combat #ddFormulaStrip to 1 crisp line so zero half-clipped second pill peeks at bottom edge */
+  #dungeonView #ddFormulaStrip > :nth-child(n+2) {
+    display: none !important;
+  }
+  #dungeonView #ddFormulaStrip {
+    margin-top: 2px !important;
+    padding: 2px 6px !important;
+  }
+  /* Clean breathable 1-tap fold container for secondary admin/telemetry panels */
+  .dd-mob-fold {
+    margin: 6px 0 8px !important;
+    background: rgba(24, 18, 46, 0.86) !important;
+    border: 1px solid rgba(139, 122, 204, 0.38) !important;
+    border-radius: 11px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+  .dd-mob-fold > summary.dd-mob-fold-sum {
+    list-style: none !important;
+    cursor: pointer !important;
+    padding: 10px 12px !important;
+    min-height: 44px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    font-size: 12.5px !important;
+    font-weight: 800 !important;
+    color: #e9e0ff !important;
+    user-select: none !important;
+  }
+  .dd-mob-fold > summary.dd-mob-fold-sum::-webkit-details-marker {
+    display: none !important;
+  }
+  .dd-mob-fold > summary.dd-mob-fold-sum::after {
+    content: '▾';
+    font-size: 13px;
+    color: #a5b4fc;
+    margin-left: 8px;
+  }
+  .dd-mob-fold[open] > summary.dd-mob-fold-sum::after {
+    content: '▴';
+  }
+  .dd-mob-fold:not([open]) > .dd-mob-fold-body {
+    display: none !important;
+  }
+  .dd-mob-fold[open] > .dd-mob-fold-body {
+    padding: 4px 8px 10px !important;
+    border-top: 1px solid rgba(139, 122, 204, 0.22) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+  /* Prevent fixed .hamlet-footer from bisecting bottom hero cards on Stagecoach */
+  #secStagecoach {
+    padding-bottom: 220px !important;
+  }
+  /* Compact Expedition header & supply bar so Region Map #1 appears on Screen 1 */
+  #secExpedition #ddSquadPowerBar {
+    padding: 8px 10px !important;
+    margin-bottom: 6px !important;
+  }
+  #secExpedition .section-bar {
+    padding: 6px 2px 4px !important;
+    margin-bottom: 6px !important;
+  }
+  #secExpedition .section-bar .sub,
+  #secExpedition .section-bar p {
+    display: none !important;
+  }
+  #secExpedition #ddSupplyPresetBar {
+    padding: 8px 10px !important;
+    margin-bottom: 8px !important;
+  }
+  #secExpedition #ddSupplyPresetBar .dd-supply-preset-desc {
+    display: none !important;
+  }
+  /* Compact Guild intro clutter so Hero Selector & Evolution Matrix sit near top */
+  #secGuild .section-bar .sub,
+  #secGuild #ddGuildSquadUpgradeBar {
+    padding: 8px 10px !important;
+  }
+  #secGuild .section-bar .sub {
+    display: none !important;
+  }
+
+  /* Prevent #narrationBanner from colliding with right-side mech toast stack (top:164px) */
+  #dungeonView #narrationBanner {
+    top: 100px !important;
+    font-size: 12px !important;
+    padding: 5px 12px !important;
+  }
+  /* Hide floating status/unit hover popovers whenever a modal is open */
+  body:has(.modal-backdrop:not(.hidden)) #ddStatusHoverPop,
+  body:has(#unitDetailModal:not(.hidden)) #ddStatusHoverPop {
+    display: none !important;
+  }
+
+}

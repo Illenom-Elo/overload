@@ -93,7 +93,7 @@
       uniqueMechId: 'med_m01',
       hook: 'on_kill',
       name: '冥王双叉摄魂',
-      descZh: '击杀赐予最残血队友 +12 护盾并自身增伤 +16%（2T），代价火把 -8',
+      descZh: '击杀赐予最残血队友 +12 护盾并自身增伤 +16%（2回合），代价火把 -8',
       run(state, ctx) {
         const { unit } = ctx;
         const lowest = (state.heroes || []).filter((h) => !h.dead).sort((a, b) => (a.hp || 0) - (b.hp || 0))[0];
@@ -102,7 +102,7 @@
         }
         pushMod(unit, 'dmgPct', 16, 2, '冥王魂祭', 'med_m01:dmg');
         safeTorch(state, -8);
-        logMech(state, '🔱 [冥王双叉摄魂] 击杀赐予最残血队友 +12 护盾并自身增伤 +16%（2T），代价火把 -8！');
+        logMech(state, '🔱 [冥王双叉摄魂] 击杀赐予最残血队友 +12 护盾并自身增伤 +16%（2回合），代价火把 -8！');
         return { triggered: true };
       }
     },
@@ -148,14 +148,14 @@
       uniqueMechId: 'med_m04',
       hook: 'on_hurt',
       name: '万妖之父炎甲',
-      descZh: '受击灼烧攻击者并破甲 -12%（2T），自身 1T 闪避 -10',
+      descZh: '受击灼烧攻击者并破甲 -12%（2回合），自身1回合闪避 -10',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
         addDot(attacker, 'burn', 4, 2);
         pushMod(attacker, 'prot', -12, 2, '提丰熔甲', 'med_m04:prot');
         pushMod(unit, 'dodge', -10, 1, '炎甲沉重', 'med_m04:dodge');
-        logMech(state, '🌋 [万妖之父炎甲] 受击灼烧攻击者并破甲 -12%（2T），自身 1T 闪避 -10！');
+        logMech(state, '🌋 [万妖之父炎甲] 受击灼烧攻击者并破甲 -12%（2回合），自身1回合闪避 -10！');
         return { triggered: true };
       }
     },
@@ -181,7 +181,7 @@
       uniqueMechId: 'med_m06',
       hook: 'on_hit',
       name: '蛇发女妖石化瞳',
-      descZh: '凝视前排目标令其速 -5、闪 -15（2T），自身后退 1 格',
+      descZh: '凝视前排目标令其速 -5、闪 -15（2回合），自身后退 1 格',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -189,7 +189,7 @@
         pushMod(target, 'spd', -5, 2, '石化凝滞', 'med_m06:spd');
         pushMod(target, 'dodge', -15, 2, '石化僵直', 'med_m06:dodge');
         safeMove(state, unit, 1);
-        logMech(state, '🐍 [蛇发女妖石化瞳] 凝视前排目标令其速 -5、闪 -15（2T），自身后退 1 格！');
+        logMech(state, '🐍 [蛇发女妖石化瞳] 凝视前排目标令其速 -5、闪 -15（2回合），自身后退 1 格！');
         return { triggered: true };
       }
     },
@@ -215,7 +215,7 @@
       uniqueMechId: 'med_m08',
       hook: 'on_hurt',
       name: '勒拿七头断再生',
-      descZh: '残血受击自回 +8 HP 并反喷剧毒，代价 1T 攻击 -10%',
+      descZh: '残血受击自回 +8 HP 并反喷剧毒，代价1回合攻击 -10%',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if ((unit.hp || 0) > (unit.maxHp || 50) * 0.45) return null;
@@ -224,7 +224,7 @@
           addDot(attacker, 'blight', 4, 2);
         }
         pushMod(unit, 'dmgPct', -10, 1, '再生虚弱', 'med_m08:dmg');
-        logMech(state, '🐉 [勒拿七头断再生] 残血受击自回 +8 HP 并反喷剧毒，代价 1T 攻击 -10%！');
+        logMech(state, '🐉 [勒拿七头断再生] 残血受击自回 +8 HP 并反喷剧毒，代价1回合攻击 -10%！');
         return { triggered: true };
       }
     },
@@ -233,13 +233,13 @@
       uniqueMechId: 'med_m09',
       hook: 'on_turn_start',
       name: '血战之神嗜血令',
-      descZh: '前排起手增伤 +22%（1T），代价自挂 1T 流血',
+      descZh: '前排起手增伤 +22%（1回合），代价自挂1回合流血',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) > 2) return null;
         pushMod(unit, 'dmgPct', 22, 1, '阿瑞斯血怒', 'med_m09:dmg');
         addDot(unit, 'bleed', 2, 1);
-        logMech(state, '🩸 [血战之神嗜血令] 前排起手增伤 +22%（1T），代价自挂 1T 流血！');
+        logMech(state, '🩸 [血战之神嗜血令] 前排起手增伤 +22%（1回合），代价自挂1回合流血！');
         return { triggered: true };
       }
     },
@@ -270,7 +270,7 @@
       uniqueMechId: 'med_l11',
       hook: 'on_turn_start',
       name: '黑日圆盘灼耀',
-      descZh: '高亮献祭火把 -10，全队获得 +8 命中（1T）',
+      descZh: '高亮献祭火把 -10，全队获得 +8 命中（1回合）',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) < 70) return null;
@@ -278,7 +278,7 @@
         (state.heroes || []).forEach((h) => {
           if (!h.dead) pushMod(h, 'acc', 8, 1, '拉神日耀', 'med_l11:acc');
         });
-        logMech(state, '☀️ [黑日圆盘灼耀] 高亮献祭火把 -10，全队获得 +8 命中（1T）！');
+        logMech(state, '☀️ [黑日圆盘灼耀] 高亮献祭火把 -10，全队获得 +8 命中（1回合）！');
         return { triggered: true };
       }
     },
@@ -287,13 +287,13 @@
       uniqueMechId: 'med_l12',
       hook: 'on_kill',
       name: '塞赫麦特狮血狂饮',
-      descZh: '击杀回血 +7 且暴击 +12%（2T），自身 +5 压力',
+      descZh: '击杀回血 +7 且暴击 +12%（2回合），自身 +5 压力',
       run(state, ctx) {
         const { unit } = ctx;
         safeHeal(state, unit, 7);
         pushMod(unit, 'crit', 12, 2, '狮神嗜血', 'med_l12:crit');
         safeStress(state, unit, 5, '狮血狂躁');
-        logMech(state, '🦁 [塞赫麦特狮血狂饮] 击杀回血 +7 且暴击 +12%（2T），自身 +5 压力！');
+        logMech(state, '🦁 [塞赫麦特狮血狂饮] 击杀回血 +7 且暴击 +12%（2回合），自身 +5 压力！');
         return { triggered: true };
       }
     },
@@ -302,7 +302,7 @@
       uniqueMechId: 'med_l13',
       hook: 'on_reaction',
       name: '托特禁忌密录',
-      descZh: '触发反应使自身全技能 CD -1，代价承压 +4',
+      descZh: '触发反应使自身全技能冷却 -1，代价承压 +4',
       run(state, ctx) {
         const { unit } = ctx;
         if (unit.cooldowns && typeof unit.cooldowns === 'object') {
@@ -311,7 +311,7 @@
           });
         }
         safeStress(state, unit, 4, '禁忌真知');
-        logMech(state, '📜 [托特禁忌密录] 触发反应使自身全技能 CD -1，代价承压 +4！');
+        logMech(state, '📜 [托特禁忌密录] 触发反应使自身全技能冷却 -1，代价承压 +4！');
         return { triggered: true };
       }
     },
@@ -320,13 +320,13 @@
       uniqueMechId: 'med_l14',
       hook: 'on_hurt',
       name: '斯巴达青铜方阵',
-      descZh: '1 号位受击获得 +9 护盾，代价 1T 速度 -2',
+      descZh: '1 号位受击获得 +9 护盾，代价1回合速度 -2',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) !== 1) return null;
         unit.shield = Math.min(Math.round((unit.maxHp || 50) * 0.6), (unit.shield || 0) + 9);
         pushMod(unit, 'spd', -2, 1, '方阵固守', 'med_l14:spd');
-        logMech(state, '🛡️ [斯巴达青铜方阵] 1 号位受击获得 +9 护盾，代价 1T 速度 -2！');
+        logMech(state, '🛡️ [斯巴达青铜方阵] 1 号位受击获得 +9 护盾，代价1回合速度 -2！');
         return { triggered: true };
       }
     },
@@ -335,7 +335,7 @@
       uniqueMechId: 'med_l15',
       hook: 'on_hit',
       name: '科佩弯刀勾裂',
-      descZh: '击碎目标全部护盾并挂流血（3/2T），自身 1T 闪避 -5',
+      descZh: '击碎目标全部护盾并挂流血（每回合3点·2回合），自身1回合闪避 -5',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -343,7 +343,7 @@
         target.shield = 0;
         addDot(target, 'bleed', 3, 2);
         pushMod(unit, 'dodge', -5, 1, '弯刀贴身', 'med_l15:dodge');
-        logMech(state, '🌙 [科佩弯刀勾裂] 击碎目标全部护盾并挂流血（3/2T），自身 1T 闪避 -5！');
+        logMech(state, '🌙 [科佩弯刀勾裂] 击碎目标全部护盾并挂流血（每回合3点·2回合），自身1回合闪避 -5！');
         return { triggered: true };
       }
     },
@@ -352,14 +352,14 @@
       uniqueMechId: 'med_l16',
       hook: 'on_turn_start',
       name: '安卡十字逆死门',
-      descZh: '垂危起手回血 +11 并减压 6，代价 1T 伤害 -12%',
+      descZh: '垂危起手回血 +11 并减压 6，代价1回合伤害 -12%',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.hp || 0) > (unit.maxHp || 50) * 0.25) return null;
         safeHeal(state, unit, 11);
         safeStress(state, unit, -6, '安卡庇佑');
         pushMod(unit, 'dmgPct', -12, 1, '生命透支', 'med_l16:dmg');
-        logMech(state, '☥ [安卡十字逆死门] 垂危起手回血 +11 并减压 6，代价 1T 伤害 -12%！');
+        logMech(state, '☥ [安卡十字逆死门] 垂危起手回血 +11 并减压 6，代价1回合伤害 -12%！');
         return { triggered: true };
       }
     },
@@ -368,14 +368,14 @@
       uniqueMechId: 'med_l17',
       hook: 'on_kill',
       name: '卡诺匹斯圣罐储魂',
-      descZh: '击杀为全队减压 4，自身 1T 速度 -2',
+      descZh: '击杀为全队减压 4，自身1回合速度 -2',
       run(state, ctx) {
         const { unit } = ctx;
         (state.heroes || []).forEach((h) => {
           if (!h.dead) safeStress(state, h, -4, '圣罐安魂');
         });
         pushMod(unit, 'spd', -2, 1, '圣罐负重', 'med_l17:spd');
-        logMech(state, '🏺 [卡诺匹斯圣罐储魂] 击杀为全队减压 4，自身 1T 速度 -2！');
+        logMech(state, '🏺 [卡诺匹斯圣罐储魂] 击杀为全队减压 4，自身1回合速度 -2！');
         return { triggered: true };
       }
     },

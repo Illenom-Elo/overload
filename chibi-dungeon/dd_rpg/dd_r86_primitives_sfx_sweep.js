@@ -72,22 +72,22 @@
   const SKILL_SWEEP_PATCHES = {
     gpt_4: {
       heroId: 'gpt_dragon',
-      desc: '全队加甲增伤减压，展开2T龙威格',
+      desc: '发出龙威咆哮，为全队提升护甲、增加伤害并减轻压力，同时展开2回合龙威地形。',
       primitiveHook: 'tileZone+bombDetonate',
     },
     grk_4: {
       heroId: 'grok_vamp',
-      desc: '透支10%血高伤速反击，结2T血契链',
+      desc: '消耗自身10%生命发动高伤狂斩并获得反击架势，同时与目标建立2回合血契链接。',
       primitiveHook: 'unitLink+sacrifice',
     },
     sd_2: {
       heroId: 'sd_seed',
-      desc: '后2剧毒并铺2T毒网格，冻电联携眩晕',
+      desc: '向敌方后排2人施加剧毒并铺设2回合毒网格；目标同时带有冻结与感电时触发眩晕。',
       primitiveHook: 'tileZone+statusCombo',
     },
     lla_4: {
       heroId: 'llama_alpaca',
-      desc: '友军+32%伤+12%暴结血咒链，前移1格',
+      desc: '赋予队友32%伤害加成与12%暴击率并建立血咒链接，施放后自身向前移动1格。',
       primitiveHook: 'unitLink+selfMove',
     },
   };

@@ -1,4 +1,4 @@
-/* M5_B00B_R75 Auto-generated bundle: dd_core_data.bundle.js (27 modules) */
+/* M5_B07D_R93_MOBILE_FIRST_SCREEN_SUBTRACTION Auto-generated bundle: dd_core_data.bundle.js (27 modules) */
 
 /* === MODULE: dd_rpg/dd_icon_atlas.js === */
 /* M5_R40 Icon Sprite-Sheet Atlas Resolver (446 loose icons -> 10 WebP sheets, Zero-MO) */
@@ -1972,8 +1972,8 @@
     },
     "fixedPassive": {
       "id": "ds_leper_radiance",
-      "name": "潮墙",
-      "desc": "立潮墙格与队友护链，敌击受反震击退1格"
+      "name": "沧澜潮墙护",
+      "desc": "展开【潮墙格】并与队友建立护链，敌人攻击该格时会受反震并被击退1格。"
     },
     "skills": [
       {
@@ -2001,7 +2001,7 @@
             "bank": 8
           }
         ],
-        "desc": "重劈单体击退1格，触发目标位地形"
+        "desc": "重劈单个敌人并将其击退1格，同时立刻触发目标所在格位的地形效果。"
       },
       {
         "id": "ds_2",
@@ -2036,7 +2036,7 @@
             "dur": 3
           }
         ],
-        "desc": "立2T潮墙格与全队护盾，受击反震击退"
+        "desc": "在脚下立起持续2回合的【潮墙格】并为全队施加护盾，敌人攻击该格会受反震击退。"
       },
       {
         "id": "ds_3",
@@ -2071,7 +2071,7 @@
             "dur": 2
           }
         ],
-        "desc": "援护2T立潮墙格与护链，受击反震击退"
+        "desc": "援护指定队友2回合，同时展开【潮墙格】与守护链接，敌人攻击时会受反震击退。"
       },
       {
         "id": "ds_4",
@@ -2108,7 +2108,7 @@
             "dur": 3
           }
         ],
-        "desc": "自身回血，抽蓄潮为全队减压提抗"
+        "desc": "恢复自身生命，并抽取积蓄的潮汐能量为全队减轻压力、提升异常抗性。"
       },
       {
         "id": "ds_5",
@@ -2141,7 +2141,7 @@
             "dur": 2
           }
         ],
-        "desc": "扫前排2人并冻结，每命中蓄6潮"
+        "desc": "横扫敌方前排2名敌人并施加冻结，每命中1名目标可积蓄6点潮汐能量。"
       }
     ]
   },
@@ -2150,7 +2150,7 @@
     "id": "gpt_dragon",
     "zh_name": "GPT 龙娘",
     "classZh": "前排 · 防御龙",
-    "modArchetype": "重装龙盾·反击破甲灼烧前排（固定技能：龙息）",
+    "modArchetype": "重装龙盾·反击破甲灼烧前排（炽翼滞空域）",
     "sprite": "../assets/dd_heroes/4k/gpt_dragon.webp",
     "degradedSprite": "../assets/sprites/char_ds_work.webp",
     "canDegrade": true,
@@ -2177,8 +2177,8 @@
     "fixedSkillId": "gpt_1",
     "fixedPassive": {
       "id": "gpt_dragon_heat",
-      "name": "龙翼",
-      "desc": "滞空免疫近战铺熔岩格，俯冲砸地眩晕引爆"
+      "name": "炽翼滞空域",
+      "desc": "升空进入【滞空】态免疫近战并在敌方脚下铺设熔岩格，俯冲砸地可眩晕并引爆熔岩。"
     },
     "skills": [
       {
@@ -2214,7 +2214,7 @@
             "torch": 10
           }
         ],
-        "desc": "烧前排2人升空免近战，铺设熔岩格"
+        "desc": "喷吐龙息灼烧敌方前排2名敌人，同时升空进入【滞空】免疫近战并在目标脚下铺设熔岩格。"
       },
       {
         "id": "gpt_2",
@@ -2250,7 +2250,7 @@
             "dmgMod": 1.55
           }
         ],
-        "desc": "升空滞空免近战，获高护甲反击2回合"
+        "desc": "振翼升空进入【滞空】免疫近战攻击，并获得高额护甲与持续2回合的反击架势。"
       },
       {
         "id": "gpt_3",
@@ -2277,7 +2277,7 @@
             "pushAmt": 2
           }
         ],
-        "desc": "滞空俯冲砸地眩晕前排，引爆熔岩炸弹"
+        "desc": "从【滞空】俯冲砸击地面，眩晕敌方前排并立刻引爆场上的熔岩炸弹。"
       },
       {
         "id": "gpt_4",
@@ -2309,7 +2309,7 @@
             "dur": 3
           }
         ],
-        "desc": "全队加甲增伤减压，展开2T龙威格"
+        "desc": "发出龙威咆哮，为全队提升护甲、增加伤害并减轻压力，同时展开2回合龙威地形。"
       },
       {
         "id": "gpt_5",
@@ -2339,7 +2339,7 @@
             "dmgPerHeat": 0.15
           }
         ],
-        "desc": "滞空前冲俯冲砸地，眩晕并引爆熔岩格"
+        "desc": "在【滞空】态向前突进并俯冲砸地，眩晕目标且引爆目标脚下的熔岩格。"
       }
     ],
     "degradedSkills": [
@@ -2429,7 +2429,7 @@
     "id": "claude_flame",
     "zh_name": "Claude 向日葵娘",
     "classZh": "火焰魔法师",
-    "modArchetype": "禁忌烈焰·焚书引爆灼烧法师（固定技能：焚书）",
+    "modArchetype": "禁忌烈焰·灼炬引爆灼烧法师（灼炬圣焰誓）",
     "sprite": "../assets/dd_heroes/4k/claude_flame.webp",
     "degradedSprite": "../assets/sprites/char_ds_work.webp",
     "canDegrade": true,
@@ -2456,8 +2456,8 @@
     "fixedSkillId": "cla_1",
     "fixedPassive": {
       "id": "claude_sunlit_vow",
-      "name": "圣焰",
-      "desc": "烧火把打无甲神罚铺日冕格，燃血强亮火把"
+      "name": "灼炬圣焰誓",
+      "desc": "消耗火把释放无视护甲的烈焰惩罚并铺设日冕格，也可燃血大幅提升火把亮度。"
     },
     "skills": [
       {
@@ -2494,7 +2494,7 @@
             "splashDmg": 6
           }
         ],
-        "desc": "烧火把-20无甲神罚，高光铺日冕格"
+        "desc": "消耗20点火把，对目标降下无视护甲的烈焰惩罚；【高光】状态下额外铺设日冕格。"
       },
       {
         "id": "cla_2",
@@ -2527,7 +2527,7 @@
             "bonusPct": 0.25
           }
         ],
-        "desc": "烧后排2人，高光增伤并叠圣焰"
+        "desc": "向敌方后排2名敌人倾泻烈焰，【高光】状态下提高伤害并叠加圣焰层数。"
       },
       {
         "id": "cla_3",
@@ -2563,7 +2563,7 @@
             "targetTorch": 80
           }
         ],
-        "desc": "燃血10%点火把+30，破隐减压"
+        "desc": "燃烧自身10%生命，立刻点亮火把提升30点亮度，同时破除敌方潜行并减轻压力。"
       },
       {
         "id": "cla_4",
@@ -2593,7 +2593,7 @@
             "vowBonus": 0.15
           }
         ],
-        "desc": "烧火把-25无甲爆伤，高光铺日冕格"
+        "desc": "消耗25点火把引爆无视护甲的烈焰冲击，【高光】状态下额外在目标格铺设日冕格。"
       },
       {
         "id": "cla_5",
@@ -2630,7 +2630,7 @@
             "torch": 12
           }
         ],
-        "desc": "燃血10%点火把+20，全队减压"
+        "desc": "燃烧自身10%生命点亮火把提升20点亮度，并为全队施加温暖护佑、减轻压力。"
       }
     ],
     "degradedSkills": [
@@ -2662,7 +2662,7 @@
             "chance": 70
           }
         ],
-        "desc": "降智弱化技：失去焚书，只能擦出微弱火星。"
+        "desc": "降智弱化技：失去焚典日冕罚，只能擦出微弱火星。"
       },
       {
         "id": "cla_d2",
@@ -2702,7 +2702,7 @@
     "id": "gemini_cat",
     "zh_name": "Gemini 星辰猫娘",
     "classZh": "神秘 · 盗贼",
-    "modArchetype": "星界双影·分身连击潜行刺客（固定技能：分身）",
+    "modArchetype": "星界双影·分身连击潜行刺客（星界昼夜相）",
     "sprite": "../assets/dd_heroes/4k/gemini_cat.webp",
     "degradedSprite": "../assets/sprites/char_ds_work.webp",
     "canDegrade": true,
@@ -2729,8 +2729,8 @@
     "fixedSkillId": "gem_1",
     "fixedPassive": {
       "id": "gemini_twin_phase",
-      "name": "昼夜",
-      "desc": "施法翻转昼(穿甲)/夜(折射)，触发切相共鸣"
+      "name": "星界昼夜相",
+      "desc": "每次施法会在【昼阳】（穿甲增速）与【夜幕】（折射潜行）间切换，触发切相共鸣。"
     },
     "skills": [
       {
@@ -2764,7 +2764,7 @@
             "dodgeVal": 18
           }
         ],
-        "desc": "3回合分身连击+2回合潜行，切相"
+        "desc": "召唤持续3回合的星界分身协同连击，自身进入2回合【潜行】并翻转昼夜相位。"
       },
       {
         "id": "gem_2",
@@ -2794,7 +2794,7 @@
             "voidChance": 120
           }
         ],
-        "desc": "切昼阳态破护卫降甲，穿甲挂虚空"
+        "desc": "切换至【昼阳】态突刺目标，破除护卫、降低护甲，并无视部分护甲施加虚空印记。"
       },
       {
         "id": "gem_3",
@@ -2824,7 +2824,7 @@
             "shockChance": 120
           }
         ],
-        "desc": "切夜幕态潜行1T，埋维度折叠雷"
+        "desc": "切换至【夜幕】态获得1回合【潜行】，并在目标脚下埋设维度折叠定时雷。"
       },
       {
         "id": "gem_4",
@@ -2854,7 +2854,7 @@
             "dur": 3
           }
         ],
-        "desc": "前突2格挂流血，昼增速夜加闪避"
+        "desc": "向前突进2格并施加流血；【昼阳】态提升自身速度，【夜幕】态提升自身闪避。"
       },
       {
         "id": "gem_5",
@@ -2888,7 +2888,7 @@
             "count": 1
           }
         ],
-        "desc": "拉敌并结双子星索链，40%共伤"
+        "desc": "将目标拉近并建立双子星索链接，使两名相连敌人共享40%所受伤害。"
       }
     ],
     "degradedSkills": [
@@ -2956,7 +2956,7 @@
     "id": "grok_vamp",
     "zh_name": "Grok 吸血鬼娘",
     "classZh": "吸血鬼 · 恶女",
-    "modArchetype": "猩红庭院恶女·毒舌诅咒吸血狂战（固定技能：恶语）",
+    "modArchetype": "猩红庭院恶女·毒舌诅咒吸血狂战（猩红鲜血链）",
     "sprite": "../assets/dd_heroes/4k/grok_vamp.webp",
     "degradedSprite": "../assets/sprites/char_ds_work.webp",
     "canDegrade": true,
@@ -2984,8 +2984,8 @@
     "fixedSkillId": "grk_1",
     "fixedPassive": {
       "id": "grok_blood_chalice",
-      "name": "血链",
-      "desc": "结鲜血链接45%共伤吸血，燃血低血处决"
+      "name": "猩红鲜血链",
+      "desc": "与敌人建立【鲜血链接】，共享45%伤害并吸取生命；燃血在低生命时触发强力处决。"
     },
     "skills": [
       {
@@ -3018,7 +3018,7 @@
             "dur": 3
           }
         ],
-        "desc": "降甲闪并结鲜血链接，45%共伤吸血"
+        "desc": "以毒舌诅咒降低目标护甲与闪避，并建立【鲜血链接】，共享45%伤害并吸取生命。"
       },
       {
         "id": "grk_2",
@@ -3052,7 +3052,7 @@
             "stealRatio": 0.55
           }
         ],
-        "desc": "透支12%血强流血，低血触发处决吸血"
+        "desc": "消耗自身12%生命撕咬目标施加高额流血；自身生命较低时触发处决斩杀并吸血。"
       },
       {
         "id": "grk_3",
@@ -3087,7 +3087,7 @@
             "stealRatio": 0.35
           }
         ],
-        "desc": "全体流血并结鲜血链接，共伤吸血"
+        "desc": "对敌方全体施加流血效果，并建立【鲜血链接】实现共伤与生命吸取。"
       },
       {
         "id": "grk_4",
@@ -3119,7 +3119,7 @@
             "riposteMod": 0.9
           }
         ],
-        "desc": "透支10%血高伤速反击，结2T血契链"
+        "desc": "消耗自身10%生命发动高伤狂斩并获得反击架势，同时与目标建立2回合血契链接。"
       },
       {
         "id": "grk_5",
@@ -3151,7 +3151,7 @@
             "stressHeal": 6
           }
         ],
-        "desc": "透支12%血处决并埋凝血定时咒"
+        "desc": "消耗自身12%生命对低血目标发动处决打击，并在其身上埋设凝血定时诅咒。"
       }
     ],
     "degradedSkills": [
@@ -3245,7 +3245,7 @@
     "fixedPassive": {
       "id": "sd_catalyst",
       "name": "元素催化链",
-      "desc": "元素反应伤+35%，反应残余元素自动向相邻活敌溢出1层"
+      "desc": "触发的元素反应伤害提升35%，反应后残余的元素会自动向相邻存活敌人溢出1层。"
     },
     "skills": [
       {
@@ -3281,7 +3281,7 @@
             "chance": 175
           }
         ],
-        "desc": "感电冻结触超导，目标格铺设2T超导地表"
+        "desc": "投掷霜雷爆弹同时施加感电与冻结触发超导反应，并在目标格铺设2回合超导地表。"
       },
       {
         "id": "sd_2",
@@ -3310,7 +3310,7 @@
             "chance": 130
           }
         ],
-        "desc": "后2剧毒并铺2T毒网格，冻电联携眩晕",
+        "desc": "向敌方后排2人施加剧毒并铺设2回合毒网格；目标同时带有冻结与感电时触发眩晕。",
         "cooldown": 2
       },
       {
@@ -3348,7 +3348,7 @@
             "val": -10
           }
         ],
-        "desc": "元素扩散全体并埋2T瘟疫延时罐(可推爆)"
+        "desc": "将元素异常扩散至敌方全体，并埋设2回合瘟疫延时罐，可通过推拉位移提前引爆。"
       },
       {
         "id": "sd_4",
@@ -3381,7 +3381,7 @@
             "chance": 120
           }
         ],
-        "desc": "乱序虚空极性互换重算 · 敌速+2",
+        "desc": "打乱敌方站位并施加虚空，互换目标身上的元素极性重新结算反应，但会令敌人速度提升2点。",
         "cooldown": 1
       },
       {
@@ -3422,7 +3422,7 @@
             "mult": 1.5
           }
         ],
-        "desc": "灼烧破甲引爆并结2敌过载导电链(40%共伤)",
+        "desc": "引爆灼烧与破甲造成高额伤害，并连接2名敌人形成过载导电链，共享40%伤害。",
         "cooldown": 1
       }
     ]
@@ -3459,8 +3459,8 @@
     "fixedSkillId": "mmx_passive",
     "fixedPassive": {
           "id": "mmx_double_beat",
-          "name": "【固定】双拍音律变奏",
-          "desc": "和弦/强音交替；换技连携(-4压/+4HP)"
+          "name": "双拍音律奏",
+          "desc": "在【和弦】与【强音】节拍间交替施法；切换技能触发音律连携，减轻4点压力并回复4点生命。"
     },
     "skills": [
           {
@@ -3484,7 +3484,7 @@
                 "crit": 8,
                 "stress": 0,
                 "effects": [{"type": "conchBeat"}],
-                "desc": "和弦标2T-8压；强音30穿+25伤击退"
+                "desc": "【和弦】施加2回合【标记】并减轻8点压力；【强音】无视30%护甲、增伤25%并击退目标。"
           },
           {
                 "id": "mmx_2",
@@ -3515,7 +3515,7 @@
                             "max": 14
                       }
                 ],
-                "desc": "治疗队友并在其格展开2T音域格，和弦净DoT"
+                "desc": "治疗指定队友并在其脚下展开2回合音域格；【和弦】状态下额外净化目标身上的持续伤害。"
           },
           {
                 "id": "mmx_3",
@@ -3538,7 +3538,7 @@
                 "stress": 0,
                 "cooldown": 1,
                 "effects": [{"type": "conchCrescendo"}],
-                "desc": "前排双目标并切强拍激昂态，强音易伤破甲"
+                "desc": "打击敌方前排2人并切换为强拍激昂态；【强音】状态下额外施加易伤与破甲。"
           },
           {
                 "id": "mmx_4",
@@ -3577,7 +3577,7 @@
                       },
           {"type": "stressHeal", "val": 5, "harmonyOnly": true}
                 ],
-                "desc": "全体感电减速；和弦全-5压；强音+25伤+暴"
+                "desc": "对敌方全体施加感电与减速；【和弦】为全队减轻5点压力，【强音】增伤25%并提高暴击。"
           },
           {
                 "id": "mmx_5",
@@ -3614,7 +3614,7 @@
                             "val": 10
                       }
                 ],
-                "desc": "友+16甲2T反击并埋1T延迟和弦，强音震敌"
+                "desc": "为队友提供16%护甲与2回合反击，并埋设1回合延迟和弦；【强音】状态下额外震荡敌人。"
           }
     ],
     "degradedSkills": [
@@ -3711,8 +3711,8 @@
     "fixedSkillId": "kim_passive",
     "fixedPassive": {
       "id": "kim_bounty_gold",
-      "name": "【固定】月影追猎契约",
-      "desc": "杀标记+120G/全CD清零/标顺延2T/暴+15%"
+      "name": "月影追猎契",
+      "desc": "击杀带有【标记】的敌人时获得120金币、重置全部冷却、标记顺延2回合且暴击率提升15%。"
     },
     "skills": [
       {
@@ -3748,7 +3748,7 @@
             "conditional": "marked"
           }
         ],
-        "desc": "标穿甲+65%·破隐再+25%·未标-15%"
+        "desc": "攻击带有【标记】的目标时无视65%护甲，【破隐】再增伤25%（攻击未标记目标伤害降低15%）。"
       },
       {
         "id": "kim_2",
@@ -3793,7 +3793,7 @@
             "val": true
           }
         ],
-        "desc": "4T标+破甲降甲25%+反潜追刃减速"
+        "desc": "为目标施加4回合【标记】与25%破甲，同时破除潜行、追击利刃并降低目标速度。"
       },
       {
         "id": "kim_3",
@@ -3827,7 +3827,7 @@
             "chance": 115
           }
         ],
-        "desc": "后2敌感电流血·打标暴+15%延标1T"
+        "desc": "向敌方后排2人齐射新月弹幕施加感电与流血；命中【标记】目标时暴击+15%并延长标记1回合。"
       },
       {
         "id": "kim_4",
@@ -3866,7 +3866,7 @@
             "chance": 120
           }
         ],
-        "desc": "光+28·反潜降闪破隐挂2T标·自闪-10",
+        "desc": "发射照明弹提升28点火把亮度，破除敌方潜行、降低闪避并施加2回合【标记】，自身闪避暂时降低10%。",
         "cooldown": 1
       },
       {
@@ -3903,7 +3903,7 @@
             "chance": 150
           }
         ],
-        "desc": "眩晕+后撤2格+2T标·撤后排速+3",
+        "desc": "眩晕目标并施加2回合【标记】，随后向后撤退2格；退至后排时自身速度提升3点。",
         "cooldown": 1
       }
     ],
@@ -3994,8 +3994,8 @@
     "fixedSkillId": "glm_passive",
     "fixedPassive": {
       "id": "glm_fox_steal",
-      "name": "【固定】九尾窃术 · 暗夜学者",
-      "desc": "命中50%偷金，低光(<=35)与潜行破隐强化窃益共享"
+      "name": "九尾窃魂术",
+      "desc": "攻击命中时有50%概率偷取金币；处于【暗光】（火把≤35）或【破隐】时强化窃取增益并全队共享。"
     },
     "skills": [
       {
@@ -4040,7 +4040,7 @@
             "max": 70
           }
         ],
-        "desc": "光-12虚空衰变 · 暗窃益亮禁偷"
+        "desc": "降低12点火把亮度并施加虚空与衰变；【暗光】状态下可窃取敌方增益，【高光】下无法窃取。"
       },
       {
         "id": "glm_2",
@@ -4081,7 +4081,7 @@
             "chance": 120
           }
         ],
-        "desc": "光-25致盲虚空 · 暗2T潜行队+6压"
+        "desc": "大幅降低25点火把亮度并施加致盲与虚空；【暗光】状态下获得2回合【潜行】，但全队增加6点压力。"
       },
       {
         "id": "glm_3",
@@ -4119,7 +4119,7 @@
             "conditional": "nonStealthed"
           }
         ],
-        "desc": "窃益偷金 · 破隐必暴穿甲50%共享"
+        "desc": "窃取目标增益并偷取金币；从【潜行】发动【破隐】一击时必定暴击、无视50%护甲并与全队共享增益。"
       },
       {
         "id": "glm_4",
@@ -4150,7 +4150,7 @@
             "type": "glmMistVeil"
           }
         ],
-        "desc": "光-10全队闪+14 · 暗+暴偏折亮+8",
+        "desc": "降低10点火把亮度并为全队提升14%闪避；【暗光】下额外提升暴击与偏折，【高光】下改为全队闪避+8%。",
         "cooldown": 3
       },
       {
@@ -4182,7 +4182,7 @@
             "delta": 1
           }
         ],
-        "desc": "冻结退1格 · 虚空/暗破护反+潜行",
+        "desc": "冻结目标并将其击退1格；对带有虚空的目标或在【暗光】下可破除护卫与反击，自身进入【潜行】。",
         "cooldown": 1
       }
     ],
@@ -4248,7 +4248,7 @@
     "id": "qwen_summon",
     "zh_name": "通义千问 Qwen",
     "classZh": "召唤师",
-    "modArchetype": "灵阵机群指挥官（固定技能：召唤数量 +2）",
+    "modArchetype": "灵阵机群指挥官（蜂哨双生阵·召唤上限4）",
     "sprite": "../assets/dd_heroes/4k/qwen_summon.webp",
     "degradedSprite": "../assets/sprites/char_ds_work.webp",
     "canDegrade": true,
@@ -4275,8 +4275,8 @@
     "fixedSkillId": "qwn_1",
     "fixedPassive": {
       "id": "qwn_summon_ecology",
-      "name": "【固定】蜂哨双生生态",
-      "desc": "感电机蜂与烈焰哨兵共存(上限4)，联动双元素与献祭"
+      "name": "蜂哨双生阵",
+      "desc": "可同时召唤感电机蜂与烈焰哨兵（总上限4只），两者共存时触发双元素联动与献祭收益。"
     },
     "skills": [
       {
@@ -4310,7 +4310,7 @@
             "elem": "shock"
           }
         ],
-        "desc": "召2感电机蜂；有哨兵时超频全体电击"
+        "desc": "召唤2只感电机蜂协同作战；若场上已有烈焰哨兵，则立刻超频对敌方全体发动电击。"
       },
       {
         "id": "qwn_2",
@@ -4344,7 +4344,7 @@
             "chance": 130
           }
         ],
-        "desc": "全召唤集火+标记；蜂哨共存触发双元素"
+        "desc": "号令全部召唤物集火并施加【标记】；感电机蜂与烈焰哨兵共存时触发双元素连携打击。"
       },
       {
         "id": "qwn_3",
@@ -4376,7 +4376,7 @@
             "elem": "burn"
           }
         ],
-        "desc": "召2烈焰哨兵；满4只献祭最旧转全队护甲"
+        "desc": "召唤2座烈焰哨兵；若召唤物已达4只上限，则献祭最早的1只转化为全队护甲。"
       },
       {
         "id": "qwn_4",
@@ -4409,7 +4409,7 @@
             "fallbackMax": 5
           }
         ],
-        "desc": "献祭1召唤大奶+清流血灼烧；无召唤微回退1"
+        "desc": "献祭1只召唤物大幅治疗队友并清除流血与灼烧；若场上没有召唤物则微幅回复并后撤1格。"
       },
       {
         "id": "qwn_5",
@@ -4438,7 +4438,7 @@
             "dmgPerSummon": 18
           }
         ],
-        "desc": "引爆全召唤分效；无召唤亦可打基础伤"
+        "desc": "引爆场上全部召唤物，按机蜂与哨兵类型分别触发爆发效果；无召唤物时也可造成基础伤害。"
       }
     ],
     "degradedSkills": [
@@ -4529,8 +4529,8 @@
     },
     "fixedPassive": {
       "id": "wnx_porcelain_tier",
-      "name": "青花瓷裂三态",
-      "desc": "按血线切完好(>70%)/冰裂/碎瓷(<35%)，控血换质变"
+      "name": "青花瓷裂态",
+      "desc": "随生命比例切换【完好】（>70%）、【冰裂】与【碎瓷】（<35%）三态，控血可引发技能质变。"
     },
     "skills": [
       {
@@ -4571,7 +4571,7 @@
             "chance": 135
           }
         ],
-        "desc": "切碎瓷破釜全灼烧，铺前排碎瓷刺格",
+        "desc": "主动切换至【碎瓷】态破釜沉舟，对敌方全体施加灼烧并在敌方前排铺设碎瓷尖刺格。",
         "cooldown": 3
       },
       {
@@ -4608,7 +4608,7 @@
             "max": 75
           }
         ],
-        "desc": "流血拾金；完好加甲，冰裂/碎瓷吸血双倍金"
+        "desc": "投掷瓷片施加流血并拾取金币；【完好】态提升自身护甲，【冰裂】或【碎瓷】态改为吸血并获得双倍金币。"
       },
       {
         "id": "wnx_3",
@@ -4640,7 +4640,7 @@
             "dur": 2
           }
         ],
-        "desc": "全队加闪避；冰裂/碎瓷额外全队1T反击",
+        "desc": "展开青花烟幕为全队提升闪避；处于【冰裂】或【碎瓷】态时额外赋予全队1回合反击架势。",
         "cooldown": 2
       },
       {
@@ -4666,7 +4666,7 @@
             "type": "porcelainStrike"
           }
         ],
-        "desc": "完好晕推/碎瓷斩杀，埋镇窑闷烧雷"
+        "desc": "【完好】态可眩晕并击退目标，【碎瓷】态转为高额斩杀，同时在目标格埋设镇窑闷烧雷。"
       },
       {
         "id": "wnx_5",
@@ -4697,7 +4697,7 @@
             "stressHeal": 12
           }
         ],
-        "desc": "切完好釉面清DoT，与残血结护阵链",
+        "desc": "切换回【完好】釉面状态并清除自身全部持续伤害，同时与残血队友建立护阵链接。",
         "cooldown": 2
       }
     ]
@@ -4733,7 +4733,7 @@
     "fixedPassive": {
       "id": "mis_fencer_tempo",
       "name": "法棍剑舞步",
-      "desc": "真换位亮锋芒(暴+12闪+10)·反击流血·2回未动闪-8"
+      "desc": "每次真实换位都会点亮【锋芒】（暴击+12%、闪避+10%），反击附带流血；连续2回合未移动则闪避-8%。"
     },
     "skills": [
       {
@@ -4767,7 +4767,7 @@
             "dmgMod": 1
           }
         ],
-        "desc": "前移1+2T反击流血·进1-2位反1.25×"
+        "desc": "向前突进1格并获得2回合反击（反击附带流血）；踏入1至2号位时反击伤害提升至1.25倍。"
       },
       {
         "id": "mis_2",
@@ -4807,7 +4807,7 @@
             "conditional": "stepEdge"
           }
         ],
-        "desc": "重流血·有锋芒穿甲前移1·原地-20%",
+        "desc": "发动华丽连刺施加高额流血；持有【锋芒】时无视护甲并前移1格，原地施放则伤害降低20%。",
         "cooldown": 2
       },
       {
@@ -4835,7 +4835,7 @@
             "val": true
           }
         ],
-        "desc": "穿甲·1位半血/流血断头+55%必暴退1",
+        "desc": "无视护甲发动终结斩击；位于1号位攻击半血或流血目标时增伤55%且必定暴击，随后后退1格。",
         "cooldown": 3
       },
       {
@@ -4868,7 +4868,7 @@
             "dur": 2
           }
         ],
-        "desc": "后撤2+2T闪18·途经友闪10·退后亮锋芒",
+        "desc": "优雅向后撤退2格并获得2回合18%闪避，途经队友获得10%闪避，撤退后点亮【锋芒】。",
         "cooldown": 1
       },
       {
@@ -4905,7 +4905,7 @@
             "val": true
           }
         ],
-        "desc": "减压10+暴15%+清减速·强移1格亮锋芒",
+        "desc": "凝神减轻10点压力、提升15%暴击并清除减速效果，同时强制移动1格以点亮【锋芒】。",
         "cooldown": 3
       }
     ]
@@ -4940,8 +4940,8 @@
     },
     "fixedPassive": {
           "id": "lla_pact_exchange",
-          "name": "诅咒契约代价交换",
-          "desc": "自承压力/血/DoT换强咒，可转嫁自身DoT反噬敌方"
+          "name": "咒契代价换",
+          "desc": "通过自身承受压力、生命损耗或持续伤害换取强力诅咒，并能将自身全部持续伤害反噬给敌人。"
     },
     "skills": [
           {
@@ -4981,7 +4981,7 @@
                             "chance": 140
                       }
                 ],
-                "desc": "自承+8压拉晕衰变；压力>=40附易伤穿甲40%"
+                "desc": "自身增加8点压力，拉近并眩晕目标且施加衰变；自身压力≥40时额外附加易伤并无视40%护甲。"
           },
           {
                 "id": "lla_2",
@@ -5025,7 +5025,7 @@
                             "chance": 130
                       }
                 ],
-                "desc": "自扣12%血挂流血，换全敌降全抗虚空+破甲12%"
+                "desc": "自身消耗12%生命并承受流血，换取敌方全体全抗性下降、施加虚空并破甲12%。"
           },
           {
                 "id": "lla_3",
@@ -5073,7 +5073,7 @@
                             "stacks": 1
                       }
                 ],
-                "desc": "奶队友并吸其全DoT转嫁自身，按层数真伤敌方"
+                "desc": "治疗指定队友并吸收其身上的全部持续伤害转移到自身，同时按吸收层数对敌人造成真实伤害。"
           },
           {
                 "id": "lla_4",
@@ -5110,7 +5110,7 @@
                             "dur": 2
                       }
                 ],
-                "desc": "友军+32%伤+12%暴结血咒链，前移1格"
+                "desc": "赋予队友32%伤害加成与12%暴击率并建立血咒链接，施放后自身向前移动1格。"
           },
           {
                 "id": "lla_5",
@@ -5147,7 +5147,7 @@
                             "chance": 125
                       }
                 ],
-                "desc": "剧毒衰变；转嫁自身全DoT给敌加真伤，高压泄压"
+                "desc": "对目标施加剧毒与衰变，将自身承受的全部持续伤害反噬给敌人并附带真实伤害，高压时可泄压。"
           }
     ]
   },
@@ -5181,8 +5181,8 @@
     },
     "fixedPassive": {
       "id": "lct_iron_will",
-      "name": "钢铁心智 · 巨兽克星",
-      "desc": "承压-40%·2格+25%·Boss+45%·小怪-8命"
+      "name": "钢志猎兽心",
+      "desc": "承受压力降低40%，对大型与首领敌人伤害大幅提升（巨兽+25%、首领+45%），但对普通小怪命中降低8%。"
     },
     "skills": [
       {
@@ -5222,7 +5222,7 @@
             "conditional": "giant"
           }
         ],
-        "desc": "破甲·巨兽/Boss穿甲+45%·断蓄力必暴"
+        "desc": "重弩贯射并施加破甲；对巨兽与首领目标无视护甲且增伤45%，打断敌人蓄力时必定暴击。"
       },
       {
         "id": "lct_2",
@@ -5275,7 +5275,7 @@
             "chance": 200
           }
         ],
-        "desc": "减压24+甲20%+2T反击，结后排固守掩护链",
+        "desc": "自身减轻24点压力、获得20%护甲与2回合反击，并与后排队友建立固守掩护链接。",
         "cooldown": 2
       },
       {
@@ -5314,7 +5314,7 @@
             "chance": 120
           }
         ],
-        "desc": "流血冰晕并埋3T寒铁捕兽夹，小怪拉前1格",
+        "desc": "投掷寒铁夹造成流血、冻结与眩晕，并在目标格埋设3回合寒铁捕兽夹，顺势将小怪拉前1格。",
         "cooldown": 2
       },
       {
@@ -5358,7 +5358,7 @@
             "val": true
           }
         ],
-        "desc": "全队减压10光+18暴+8·危局抗压·伤-15%",
+        "desc": "点亮篝火为全队减轻10点压力、提升18点火把亮度与8%暴击，危局中强化抗压，但自身伤害暂时降低15%。",
         "cooldown": 3
       },
       {
@@ -5387,7 +5387,7 @@
             "chance": 145
           }
         ],
-        "desc": "重流血并强推2格，触发路径陷阱与推拉雷",
+        "desc": "挥动猎刀施加高额流血并强力击退目标2格，强制触发沿途的地形陷阱与推拉雷。",
         "cooldown": 1
       }
     ]
@@ -5422,8 +5422,8 @@
     },
     "fixedPassive": {
       "id": "mim_charm_finale",
-      "name": "兔耳失神协奏",
-      "desc": "敌魅惑攻友或被乱序换位:全队减压4挂2T破绽"
+      "name": "兔耳失神奏",
+      "desc": "每当敌人被【魅惑】攻击同伴或被强行乱序换位时，全队减轻4点压力并为该敌人施加2回合【破绽】。"
     },
     "skills": [
       {
@@ -5460,7 +5460,7 @@
             "chance": 130
           }
         ],
-        "desc": "魅惑1T倒戈+25%+衰变·免疫挂破绽-20攻"
+        "desc": "施加1回合【魅惑】令敌人倒戈攻击同伴（伤害+25%）并附带衰变；若目标免疫魅惑则施加【破绽】并降攻20%。"
       },
       {
         "id": "mim_2",
@@ -5505,7 +5505,7 @@
             "val": true
           }
         ],
-        "desc": "单友减压16速5暴12·打魅惑/破绽穿30%",
+        "desc": "为单个队友减轻16点压力、提升5点速度与12%暴击，并使其攻击【魅惑】或【破绽】目标时无视30%护甲。",
         "cooldown": 1
       },
       {
@@ -5545,7 +5545,7 @@
             "delta": -1
           }
         ],
-        "desc": "中2敌流血降闪+前跳1·强换2敌触破绽"
+        "desc": "向敌方中间2名敌人投掷飞刀施加流血与降闪避，自身前跳1格并强行互换2名敌人位置触发【破绽】。"
       },
       {
         "id": "mim_4",
@@ -5585,7 +5585,7 @@
             "chance": 120
           }
         ],
-        "desc": "全降命乱序虚空·换位挂破绽·魅惑必暴",
+        "desc": "降低敌方全体命中、打乱敌阵顺序并施加虚空，每次换位均挂上【破绽】，对【魅惑】目标必定暴击。",
         "cooldown": 1
       },
       {
@@ -5629,7 +5629,7 @@
             "dur": 2
           }
         ],
-        "desc": "穿甲跃回4位·按目标与全场破绽爆发",
+        "desc": "无视护甲发动终曲爆发并跃回4号位，依据目标及敌方全场的【破绽】层数造成巨额伤害。",
         "cooldown": 2
       }
     ]
@@ -8106,7 +8106,7 @@
       uniqueMechId: 'yomi_m01',
       hook: 'on_hit',
       name: '八首噬血斩',
-      descZh: '命中流血目标溅射邻敌40%伤害(至少2点)并挂流血(3/2T)；目标无流血则反噬+4压力',
+      descZh: '命中流血目标溅射邻敌40%伤害(至少2点)并挂流血(每回合3点·2回合)；目标无流血则反噬+4压力',
       run(state, ctx) {
         const { unit, target, dmg } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -8183,7 +8183,7 @@
       uniqueMechId: 'yomi_m05',
       hook: 'on_turn_start',
       name: '黄泉污秽转生',
-      descZh: '转化 1 层持续伤为 +10 护盾与 +3 速度，代价 1T 受疗 -15%',
+      descZh: '转化 1 层持续伤为 +10 护盾与 +3 速度，代价1回合受疗 -15%',
       run(state, ctx) {
         const { unit } = ctx;
         if (!Array.isArray(unit.dots) || unit.dots.length === 0) return null;
@@ -8191,7 +8191,7 @@
         unit.shield = Math.min(Math.round((unit.maxHp || 50) * 0.6), (unit.shield || 0) + 10);
         pushMod(unit, 'spd', 3, 1, '污秽疾行', 'yomi_m05:spd');
         pushMod(unit, 'healRecvPct', -15, 1, '污秽受疗衰减', 'yomi_m05:heal');
-        logMech(state, '🪦 [黄泉污秽转生] 转化 1 层持续伤为 +10 护盾与 +3 速度，代价 1T 受疗 -15%！');
+        logMech(state, '🪦 [黄泉污秽转生] 转化 1 层持续伤为 +10 护盾与 +3 速度，代价1回合受疗 -15%！');
         return { triggered: true };
       }
     },
@@ -8200,7 +8200,7 @@
       uniqueMechId: 'yomi_m06',
       hook: 'on_kill',
       name: '雷暴追步',
-      descZh: '击杀前移 1 格、闪避 +18 并全技能 CD -1，代价 1T 护甲 -10%',
+      descZh: '击杀前移 1 格、闪避 +18 并全技能冷却 -1，代价1回合护甲 -10%',
       run(state, ctx) {
         const { unit } = ctx;
         safeMove(state, unit, -1);
@@ -8211,7 +8211,7 @@
           });
         }
         pushMod(unit, 'prot', -10, 1, '雷暴突进破绽', 'yomi_m06:prot');
-        logMech(state, '⚡ [雷暴追步] 击杀前移 1 格、闪避 +18 并全技能 CD -1，代价 1T 护甲 -10%！');
+        logMech(state, '⚡ [雷暴追步] 击杀前移 1 格、闪避 +18 并全技能冷却 -1，代价1回合护甲 -10%！');
         return { triggered: true };
       }
     },
@@ -8239,7 +8239,7 @@
       uniqueMechId: 'yomi_m08',
       hook: 'on_hit',
       name: '天鼓连锁雷',
-      descZh: '暴击感电并连锁后排 7 点雷电真伤，自身 1T 速度 -2',
+      descZh: '暴击感电并连锁后排 7 点雷电真伤，自身1回合速度 -2',
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!isCrit) return null;
@@ -8253,7 +8253,7 @@
           dealTrueDmg(living[0], 7);
         }
         pushMod(unit, 'spd', -2, 1, '天鼓余震', 'yomi_m08:spd');
-        logMech(state, '🥁 [天鼓连锁雷] 暴击感电并连锁后排 7 点雷电真伤，自身 1T 速度 -2！');
+        logMech(state, '🥁 [天鼓连锁雷] 暴击感电并连锁后排 7 点雷电真伤，自身1回合速度 -2！');
         return { triggered: true };
       }
     },
@@ -8262,7 +8262,7 @@
       uniqueMechId: 'yomi_m09',
       hook: 'on_turn_start',
       name: '黑风移阵',
-      descZh: '奇数回合护佑 1 号位闪避 +12 并减压 6，自身 1T 闪避 -8',
+      descZh: '奇数回合护佑 1 号位闪避 +12 并减压 6，自身1回合闪避 -8',
       run(state, ctx) {
         const { unit } = ctx;
         if (((state.round || 1) % 2) !== 1 || (unit.rank || 1) < 3) return null;
@@ -8271,7 +8271,7 @@
         pushMod(front, 'dodge', 12, 1, '黑风护前', 'yomi_m09:frontDodge');
         safeStress(state, front, -6, '黑风抚慰');
         pushMod(unit, 'dodge', -8, 1, '风袋空虚', 'yomi_m09:selfDodge');
-        logMech(state, '🌪️ [黑风移阵] 奇数回合护佑 1 号位闪避 +12 并减压 6，自身 1T 闪避 -8！');
+        logMech(state, '🌪️ [黑风移阵] 奇数回合护佑 1 号位闪避 +12 并减压 6，自身1回合闪避 -8！');
         return { triggered: true };
       }
     },
@@ -8322,7 +8322,7 @@
       uniqueMechId: 'yomi_l12',
       hook: 'on_hit',
       name: '赤鬼震慑',
-      descZh: '震退标记/眩晕目标 1 格并破甲 -10%，自身 1T 闪避 -6',
+      descZh: '震退标记/眩晕目标 1 格并破甲 -10%，自身1回合闪避 -6',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -8331,7 +8331,7 @@
         safeMove(state, target, 1);
         pushMod(target, 'prot', -10, 2, '赤鬼碎甲', 'yomi_l12:prot');
         pushMod(unit, 'dodge', -6, 1, '重棒收势', 'yomi_l12:dodge');
-        logMech(state, '👹 [赤鬼震慑] 震退标记/眩晕目标 1 格并破甲 -10%，自身 1T 闪避 -6！');
+        logMech(state, '👹 [赤鬼震慑] 震退标记/眩晕目标 1 格并破甲 -10%，自身1回合闪避 -6！');
         return { triggered: true };
       }
     },
@@ -8340,14 +8340,14 @@
       uniqueMechId: 'yomi_l13',
       hook: 'on_turn_start',
       name: '白面伪装',
-      descZh: '首回合进入 1T 潜行且暴击 +15%',
+      descZh: '首回合进入1回合潜行且暴击 +15%',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.round || 1) === 1 && !unit._foxMaskUsed) {
           unit._foxMaskUsed = true;
           unit.stealth = Math.max(unit.stealth || 0, 1);
           pushMod(unit, 'crit', 15, 1, '白面伏击', 'yomi_l13:crit');
-          logMech(state, '🎭 [白面伪装] 首回合进入 1T 潜行且暴击 +15%！');
+          logMech(state, '🎭 [白面伪装] 首回合进入1回合潜行且暴击 +15%！');
           return { triggered: true };
         }
         if ((state.round || 1) > 1 && !(unit.stealth > 0) && !unit._foxMaskBroken) {
@@ -8398,14 +8398,14 @@
       uniqueMechId: 'yomi_l16',
       hook: 'on_hurt',
       name: '黑甲武士反斩',
-      descZh: '前排近身受击进入 1T 反击且增伤 +8%，代价速度 -2',
+      descZh: '前排近身受击进入1回合反击且增伤 +8%，代价速度 -2',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || (attacker.rank || 1) > 2) return null;
         unit.riposteTurns = Math.max(unit.riposteTurns || 0, 1);
         pushMod(unit, 'dmgPct', 8, 1, '武士架势', 'yomi_l16:dmg');
         pushMod(unit, 'spd', -2, 1, '重甲沉步', 'yomi_l16:spd');
-        logMech(state, '🛡️ [黑甲武士反斩] 前排近身受击进入 1T 反击且增伤 +8%，代价速度 -2！');
+        logMech(state, '🛡️ [黑甲武士反斩] 前排近身受击进入1回合反击且增伤 +8%，代价速度 -2！');
         return { triggered: true };
       }
     },
@@ -8414,14 +8414,14 @@
       uniqueMechId: 'yomi_l17',
       hook: 'on_hit',
       name: '络新妇缚丝',
-      descZh: '拉拽后排目标前移 1 格并减速 -4（2T）',
+      descZh: '拉拽后排目标前移 1 格并减速 -4（2回合）',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
         if ((target.rank || 1) >= 3) {
           pushMod(target, 'spd', -4, 2, '蛛丝缠足', 'yomi_l17:spd');
           safeMove(state, target, -1);
-          logMech(state, '🕷️ [络新妇缚丝] 拉拽后排目标前移 1 格并减速 -4（2T）！');
+          logMech(state, '🕷️ [络新妇缚丝] 拉拽后排目标前移 1 格并减速 -4（2回合）！');
           return { triggered: true };
         }
         if ((target.rank || 1) === 1) {
@@ -8436,14 +8436,14 @@
       uniqueMechId: 'yomi_l18',
       hook: 'on_reaction',
       name: '封魔咒印',
-      descZh: '反应封魔令目标降攻 -18%（2T）并自减压 5，消耗火把 -4',
+      descZh: '反应封魔令目标降攻 -18%（2回合）并自减压 5，消耗火把 -4',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
         pushMod(target, 'dmgPct', -18, 2, '封魔抑攻', 'yomi_l18:dmg');
         safeStress(state, unit, -5, '封魔安神');
         safeTorch(state, -4);
-        logMech(state, '📜 [封魔咒印] 反应封魔令目标降攻 -18%（2T）并自减压 5，消耗火把 -4！');
+        logMech(state, '📜 [封魔咒印] 反应封魔令目标降攻 -18%（2回合）并自减压 5，消耗火把 -4！');
         return { triggered: true };
       }
     },
@@ -8634,7 +8634,7 @@
       uniqueMechId: 'med_m01',
       hook: 'on_kill',
       name: '冥王双叉摄魂',
-      descZh: '击杀赐予最残血队友 +12 护盾并自身增伤 +16%（2T），代价火把 -8',
+      descZh: '击杀赐予最残血队友 +12 护盾并自身增伤 +16%（2回合），代价火把 -8',
       run(state, ctx) {
         const { unit } = ctx;
         const lowest = (state.heroes || []).filter((h) => !h.dead).sort((a, b) => (a.hp || 0) - (b.hp || 0))[0];
@@ -8643,7 +8643,7 @@
         }
         pushMod(unit, 'dmgPct', 16, 2, '冥王魂祭', 'med_m01:dmg');
         safeTorch(state, -8);
-        logMech(state, '🔱 [冥王双叉摄魂] 击杀赐予最残血队友 +12 护盾并自身增伤 +16%（2T），代价火把 -8！');
+        logMech(state, '🔱 [冥王双叉摄魂] 击杀赐予最残血队友 +12 护盾并自身增伤 +16%（2回合），代价火把 -8！');
         return { triggered: true };
       }
     },
@@ -8689,14 +8689,14 @@
       uniqueMechId: 'med_m04',
       hook: 'on_hurt',
       name: '万妖之父炎甲',
-      descZh: '受击灼烧攻击者并破甲 -12%（2T），自身 1T 闪避 -10',
+      descZh: '受击灼烧攻击者并破甲 -12%（2回合），自身1回合闪避 -10',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
         addDot(attacker, 'burn', 4, 2);
         pushMod(attacker, 'prot', -12, 2, '提丰熔甲', 'med_m04:prot');
         pushMod(unit, 'dodge', -10, 1, '炎甲沉重', 'med_m04:dodge');
-        logMech(state, '🌋 [万妖之父炎甲] 受击灼烧攻击者并破甲 -12%（2T），自身 1T 闪避 -10！');
+        logMech(state, '🌋 [万妖之父炎甲] 受击灼烧攻击者并破甲 -12%（2回合），自身1回合闪避 -10！');
         return { triggered: true };
       }
     },
@@ -8722,7 +8722,7 @@
       uniqueMechId: 'med_m06',
       hook: 'on_hit',
       name: '蛇发女妖石化瞳',
-      descZh: '凝视前排目标令其速 -5、闪 -15（2T），自身后退 1 格',
+      descZh: '凝视前排目标令其速 -5、闪 -15（2回合），自身后退 1 格',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -8730,7 +8730,7 @@
         pushMod(target, 'spd', -5, 2, '石化凝滞', 'med_m06:spd');
         pushMod(target, 'dodge', -15, 2, '石化僵直', 'med_m06:dodge');
         safeMove(state, unit, 1);
-        logMech(state, '🐍 [蛇发女妖石化瞳] 凝视前排目标令其速 -5、闪 -15（2T），自身后退 1 格！');
+        logMech(state, '🐍 [蛇发女妖石化瞳] 凝视前排目标令其速 -5、闪 -15（2回合），自身后退 1 格！');
         return { triggered: true };
       }
     },
@@ -8756,7 +8756,7 @@
       uniqueMechId: 'med_m08',
       hook: 'on_hurt',
       name: '勒拿七头断再生',
-      descZh: '残血受击自回 +8 HP 并反喷剧毒，代价 1T 攻击 -10%',
+      descZh: '残血受击自回 +8 HP 并反喷剧毒，代价1回合攻击 -10%',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if ((unit.hp || 0) > (unit.maxHp || 50) * 0.45) return null;
@@ -8765,7 +8765,7 @@
           addDot(attacker, 'blight', 4, 2);
         }
         pushMod(unit, 'dmgPct', -10, 1, '再生虚弱', 'med_m08:dmg');
-        logMech(state, '🐉 [勒拿七头断再生] 残血受击自回 +8 HP 并反喷剧毒，代价 1T 攻击 -10%！');
+        logMech(state, '🐉 [勒拿七头断再生] 残血受击自回 +8 HP 并反喷剧毒，代价1回合攻击 -10%！');
         return { triggered: true };
       }
     },
@@ -8774,13 +8774,13 @@
       uniqueMechId: 'med_m09',
       hook: 'on_turn_start',
       name: '血战之神嗜血令',
-      descZh: '前排起手增伤 +22%（1T），代价自挂 1T 流血',
+      descZh: '前排起手增伤 +22%（1回合），代价自挂1回合流血',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) > 2) return null;
         pushMod(unit, 'dmgPct', 22, 1, '阿瑞斯血怒', 'med_m09:dmg');
         addDot(unit, 'bleed', 2, 1);
-        logMech(state, '🩸 [血战之神嗜血令] 前排起手增伤 +22%（1T），代价自挂 1T 流血！');
+        logMech(state, '🩸 [血战之神嗜血令] 前排起手增伤 +22%（1回合），代价自挂1回合流血！');
         return { triggered: true };
       }
     },
@@ -8811,7 +8811,7 @@
       uniqueMechId: 'med_l11',
       hook: 'on_turn_start',
       name: '黑日圆盘灼耀',
-      descZh: '高亮献祭火把 -10，全队获得 +8 命中（1T）',
+      descZh: '高亮献祭火把 -10，全队获得 +8 命中（1回合）',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) < 70) return null;
@@ -8819,7 +8819,7 @@
         (state.heroes || []).forEach((h) => {
           if (!h.dead) pushMod(h, 'acc', 8, 1, '拉神日耀', 'med_l11:acc');
         });
-        logMech(state, '☀️ [黑日圆盘灼耀] 高亮献祭火把 -10，全队获得 +8 命中（1T）！');
+        logMech(state, '☀️ [黑日圆盘灼耀] 高亮献祭火把 -10，全队获得 +8 命中（1回合）！');
         return { triggered: true };
       }
     },
@@ -8828,13 +8828,13 @@
       uniqueMechId: 'med_l12',
       hook: 'on_kill',
       name: '塞赫麦特狮血狂饮',
-      descZh: '击杀回血 +7 且暴击 +12%（2T），自身 +5 压力',
+      descZh: '击杀回血 +7 且暴击 +12%（2回合），自身 +5 压力',
       run(state, ctx) {
         const { unit } = ctx;
         safeHeal(state, unit, 7);
         pushMod(unit, 'crit', 12, 2, '狮神嗜血', 'med_l12:crit');
         safeStress(state, unit, 5, '狮血狂躁');
-        logMech(state, '🦁 [塞赫麦特狮血狂饮] 击杀回血 +7 且暴击 +12%（2T），自身 +5 压力！');
+        logMech(state, '🦁 [塞赫麦特狮血狂饮] 击杀回血 +7 且暴击 +12%（2回合），自身 +5 压力！');
         return { triggered: true };
       }
     },
@@ -8843,7 +8843,7 @@
       uniqueMechId: 'med_l13',
       hook: 'on_reaction',
       name: '托特禁忌密录',
-      descZh: '触发反应使自身全技能 CD -1，代价承压 +4',
+      descZh: '触发反应使自身全技能冷却 -1，代价承压 +4',
       run(state, ctx) {
         const { unit } = ctx;
         if (unit.cooldowns && typeof unit.cooldowns === 'object') {
@@ -8852,7 +8852,7 @@
           });
         }
         safeStress(state, unit, 4, '禁忌真知');
-        logMech(state, '📜 [托特禁忌密录] 触发反应使自身全技能 CD -1，代价承压 +4！');
+        logMech(state, '📜 [托特禁忌密录] 触发反应使自身全技能冷却 -1，代价承压 +4！');
         return { triggered: true };
       }
     },
@@ -8861,13 +8861,13 @@
       uniqueMechId: 'med_l14',
       hook: 'on_hurt',
       name: '斯巴达青铜方阵',
-      descZh: '1 号位受击获得 +9 护盾，代价 1T 速度 -2',
+      descZh: '1 号位受击获得 +9 护盾，代价1回合速度 -2',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) !== 1) return null;
         unit.shield = Math.min(Math.round((unit.maxHp || 50) * 0.6), (unit.shield || 0) + 9);
         pushMod(unit, 'spd', -2, 1, '方阵固守', 'med_l14:spd');
-        logMech(state, '🛡️ [斯巴达青铜方阵] 1 号位受击获得 +9 护盾，代价 1T 速度 -2！');
+        logMech(state, '🛡️ [斯巴达青铜方阵] 1 号位受击获得 +9 护盾，代价1回合速度 -2！');
         return { triggered: true };
       }
     },
@@ -8876,7 +8876,7 @@
       uniqueMechId: 'med_l15',
       hook: 'on_hit',
       name: '科佩弯刀勾裂',
-      descZh: '击碎目标全部护盾并挂流血（3/2T），自身 1T 闪避 -5',
+      descZh: '击碎目标全部护盾并挂流血（每回合3点·2回合），自身1回合闪避 -5',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -8884,7 +8884,7 @@
         target.shield = 0;
         addDot(target, 'bleed', 3, 2);
         pushMod(unit, 'dodge', -5, 1, '弯刀贴身', 'med_l15:dodge');
-        logMech(state, '🌙 [科佩弯刀勾裂] 击碎目标全部护盾并挂流血（3/2T），自身 1T 闪避 -5！');
+        logMech(state, '🌙 [科佩弯刀勾裂] 击碎目标全部护盾并挂流血（每回合3点·2回合），自身1回合闪避 -5！');
         return { triggered: true };
       }
     },
@@ -8893,14 +8893,14 @@
       uniqueMechId: 'med_l16',
       hook: 'on_turn_start',
       name: '安卡十字逆死门',
-      descZh: '垂危起手回血 +11 并减压 6，代价 1T 伤害 -12%',
+      descZh: '垂危起手回血 +11 并减压 6，代价1回合伤害 -12%',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.hp || 0) > (unit.maxHp || 50) * 0.25) return null;
         safeHeal(state, unit, 11);
         safeStress(state, unit, -6, '安卡庇佑');
         pushMod(unit, 'dmgPct', -12, 1, '生命透支', 'med_l16:dmg');
-        logMech(state, '☥ [安卡十字逆死门] 垂危起手回血 +11 并减压 6，代价 1T 伤害 -12%！');
+        logMech(state, '☥ [安卡十字逆死门] 垂危起手回血 +11 并减压 6，代价1回合伤害 -12%！');
         return { triggered: true };
       }
     },
@@ -8909,14 +8909,14 @@
       uniqueMechId: 'med_l17',
       hook: 'on_kill',
       name: '卡诺匹斯圣罐储魂',
-      descZh: '击杀为全队减压 4，自身 1T 速度 -2',
+      descZh: '击杀为全队减压 4，自身1回合速度 -2',
       run(state, ctx) {
         const { unit } = ctx;
         (state.heroes || []).forEach((h) => {
           if (!h.dead) safeStress(state, h, -4, '圣罐安魂');
         });
         pushMod(unit, 'spd', -2, 1, '圣罐负重', 'med_l17:spd');
-        logMech(state, '🏺 [卡诺匹斯圣罐储魂] 击杀为全队减压 4，自身 1T 速度 -2！');
+        logMech(state, '🏺 [卡诺匹斯圣罐储魂] 击杀为全队减压 4，自身1回合速度 -2！');
         return { triggered: true };
       }
     },
@@ -9136,7 +9136,7 @@
       uniqueMechId: 'rly_m02',
       hook: 'on_hit',
       name: '海德深渊潮蚀',
-      descZh: '对冻结/虚空目标附加剧毒（5/2T）并自回 +6 HP，火把 -6',
+      descZh: '对冻结/虚空目标附加剧毒（每回合5点·2回合）并自回 +6 HP，火把 -6',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -9144,7 +9144,7 @@
         addDot(target, 'blight', 5, 2);
         safeHeal(state, unit, 6);
         safeTorch(state, -6);
-        logMech(state, '🌊 [海德深渊潮蚀] 对冻结/虚空目标附加剧毒（5/2T）并自回 +6 HP，火把 -6！');
+        logMech(state, '🌊 [海德深渊潮蚀] 对冻结/虚空目标附加剧毒（每回合5点·2回合）并自回 +6 HP，火把 -6！');
         return { triggered: true };
       }
     },
@@ -9153,7 +9153,7 @@
       uniqueMechId: 'rly_m03',
       hook: 'on_turn_start',
       name: '黄衣之王疯语',
-      descZh: '高压 ≥55 烙印敌方易伤 +25%（2T），自身额外 +4 压力',
+      descZh: '高压 ≥55 烙印敌方易伤 +25%（2回合），自身额外 +4 压力',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.stress || 0) < 55) return null;
@@ -9163,7 +9163,7 @@
         victim.marked = true;
         pushMod(victim, 'dmgTakenPct', 25, 2, '黄印易伤', 'rly_m03:vuln');
         safeStress(state, unit, 4, '黄衣凝视');
-        logMech(state, '👑 [黄衣之王疯语] 高压 >=55 烙印敌方易伤 +25%（2T），自身额外 +4 压力！');
+        logMech(state, '👑 [黄衣之王疯语] 高压 >=55 烙印敌方易伤 +25%（2回合），自身额外 +4 压力！');
         return { triggered: true };
       }
     },
@@ -9226,7 +9226,7 @@
       uniqueMechId: 'rly_m07',
       hook: 'on_reaction',
       name: '万物归一门扉',
-      descZh: '反应撕开时空裂隙追加 12 真伤并自身全 CD -1，承压 +6',
+      descZh: '反应撕开时空裂隙追加 12 真伤并自身全部冷却 -1，承压 +6',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -9237,7 +9237,7 @@
           });
         }
         safeStress(state, unit, 6, '时空门扉反噬');
-        logMech(state, '🚪 [万物归一门扉] 反应撕开时空裂隙追加 12 真伤并自身全 CD -1，承压 +6！');
+        logMech(state, '🚪 [万物归一门扉] 反应撕开时空裂隙追加 12 真伤并自身全部冷却 -1，承压 +6！');
         return { triggered: true };
       }
     },
@@ -9283,7 +9283,7 @@
       uniqueMechId: 'rly_m10',
       hook: 'on_hit',
       name: '风行者极寒割裂',
-      descZh: '暴击附加冻结并将目标吹退 1 格，自身 1T 护甲 -10%',
+      descZh: '暴击附加冻结并将目标吹退 1 格，自身1回合护甲 -10%',
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!target || target.dead || target.isCorpse || !isCrit) return null;
@@ -9291,7 +9291,7 @@
         target.elements.freeze = Math.max(target.elements.freeze || 0, 2);
         safeMove(state, target, 1);
         pushMod(unit, 'prot', -10, 1, '极风失衡', 'rly_m10:prot');
-        logMech(state, '❄️ [风行者极寒割裂] 暴击附加冻结并将目标吹退 1 格，自身 1T 护甲 -10%！');
+        logMech(state, '❄️ [风行者极寒割裂] 暴击附加冻结并将目标吹退 1 格，自身1回合护甲 -10%！');
         return { triggered: true };
       }
     },
@@ -9301,7 +9301,7 @@
       uniqueMechId: 'rly_l11',
       hook: 'on_turn_start',
       name: '死灵残页禁咒',
-      descZh: '起手为敌方前排挂虚空（2T），穿戴者 +5 压力',
+      descZh: '起手为敌方前排挂虚空（2回合），穿戴者 +5 压力',
       run(state, ctx) {
         const { unit } = ctx;
         const living = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse);
@@ -9310,7 +9310,7 @@
         if (!target.elements) target.elements = {};
         target.elements.curse = Math.max(target.elements.curse || 0, 2);
         safeStress(state, unit, 5, '诵读死灵之书');
-        logMech(state, '📖 [死灵残页禁咒] 起手为敌方前排挂虚空（2T），穿戴者 +5 压力！');
+        logMech(state, '📖 [死灵残页禁咒] 起手为敌方前排挂虚空（2回合），穿戴者 +5 压力！');
         return { triggered: true };
       }
     },
@@ -9319,7 +9319,7 @@
       uniqueMechId: 'rly_l12',
       hook: 'on_hit',
       name: '黑曜触须缠绞',
-      descZh: '将后排目标拉前 1 格并挂流血，自身 1T 闪避 -5',
+      descZh: '将后排目标拉前 1 格并挂流血，自身1回合闪避 -5',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -9327,7 +9327,7 @@
         safeMove(state, target, -1);
         addDot(target, 'bleed', 3, 2);
         pushMod(unit, 'dodge', -5, 1, '触须伸展', 'rly_l12:dodge');
-        logMech(state, '🦑 [黑曜触须缠绞] 将后排目标拉前 1 格并挂流血，自身 1T 闪避 -5！');
+        logMech(state, '🦑 [黑曜触须缠绞] 将后排目标拉前 1 格并挂流血，自身1回合闪避 -5！');
         return { triggered: true };
       }
     },
@@ -9336,14 +9336,14 @@
       uniqueMechId: 'rly_l13',
       hook: 'on_hurt',
       name: '非欧魔方折跃',
-      descZh: '受击空间折跃换位并获 1T 闪避 +16，自身 +3 压力',
+      descZh: '受击空间折跃换位并获1回合闪避 +16，自身 +3 压力',
       run(state, ctx) {
         const { unit } = ctx;
         const oldRank = unit.rank || 1;
         safeMove(state, unit, oldRank <= 2 ? 1 : -1);
         pushMod(unit, 'dodge', 16, 1, '空间折跃', 'rly_l13:dodge');
         safeStress(state, unit, 3, '几何晕眩');
-        logMech(state, '🧊 [非欧魔方折跃] 受击空间折跃换位并获 1T 闪避 +16，自身 +3 压力！');
+        logMech(state, '🧊 [非欧魔方折跃] 受击空间折跃换位并获1回合闪避 +16，自身 +3 压力！');
         return { triggered: true };
       }
     },
@@ -9368,13 +9368,13 @@
       uniqueMechId: 'rly_l15',
       hook: 'on_kill',
       name: '黄印狂热加速',
-      descZh: '击杀提速 +4 且暴击 +10%（2T），承压 +6',
+      descZh: '击杀提速 +4 且暴击 +10%（2回合），承压 +6',
       run(state, ctx) {
         const { unit } = ctx;
         pushMod(unit, 'spd', 4, 2, '黄印狂热', 'rly_l15:spd');
         pushMod(unit, 'crit', 10, 2, '黄印锐目', 'rly_l15:crit');
         safeStress(state, unit, 6, '黄印共振');
-        logMech(state, '⚜️ [黄印狂热加速] 击杀提速 +4 且暴击 +10%（2T），承压 +6！');
+        logMech(state, '⚜️ [黄印狂热加速] 击杀提速 +4 且暴击 +10%（2回合），承压 +6！');
         return { triggered: true };
       }
     },
@@ -9625,13 +9625,13 @@
       uniqueMechId: 'ac_m02',
       hook: 'on_attack_pre',
       name: '水牛魔皇狂冲',
-      descZh: '前排重撞击退目标 1 格且增伤 +25%，代价 1T 闪避 -12',
+      descZh: '前排重撞击退目标 1 格且增伤 +25%，代价1回合闪避 -12',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse || (unit.rank || 1) > 2) return null;
         safeMove(state, target, 1);
         pushMod(unit, 'dodge', -12, 1, '冲锋失衡', 'ac_m02:dodge');
-        logMech(state, '🐂 [水牛魔皇狂冲] 前排重撞击退目标 1 格且增伤 +25%，代价 1T 闪避 -12！');
+        logMech(state, '🐂 [水牛魔皇狂冲] 前排重撞击退目标 1 格且增伤 +25%，代价1回合闪避 -12！');
         return { triggered: true, dmgMul: 1.25 };
       }
     },
@@ -9640,7 +9640,7 @@
       uniqueMechId: 'ac_m03',
       hook: 'on_reaction',
       name: '旱灾雷龙焦土',
-      descZh: '反应灼烧敌全体并火把 +10，自身 2T 受疗 -20%',
+      descZh: '反应灼烧敌全体并火把 +10，自身2回合受疗 -20%',
       run(state, ctx) {
         const { unit } = ctx;
         (state.enemies || []).forEach((e) => {
@@ -9648,7 +9648,7 @@
         });
         safeTorch(state, 10);
         pushMod(unit, 'healRecvPct', -20, 2, '旱魃干涸', 'ac_m03:heal');
-        logMech(state, '🌩️ [旱灾雷龙焦土] 反应灼烧敌全体并火把 +10，自身 2T 受疗 -20%！');
+        logMech(state, '🌩️ [旱灾雷龙焦土] 反应灼烧敌全体并火把 +10，自身2回合受疗 -20%！');
         return { triggered: true };
       }
     },
@@ -9657,13 +9657,13 @@
       uniqueMechId: 'ac_m04',
       hook: 'on_kill',
       name: '迦梨黑母血舞',
-      descZh: '击杀增伤 +24% / 速 +3（2T），代价护甲 -12%',
+      descZh: '击杀增伤 +24% / 速 +3（2回合），代价护甲 -12%',
       run(state, ctx) {
         const { unit } = ctx;
         pushMod(unit, 'dmgPct', 24, 2, '黑母狂舞', 'ac_m04:dmg');
         pushMod(unit, 'spd', 3, 2, '血舞迅步', 'ac_m04:spd');
         pushMod(unit, 'prot', -12, 2, '忘我裸身', 'ac_m04:prot');
-        logMech(state, '🩸 [迦梨黑母血舞] 击杀增伤 +24% / 速 +3（2T），代价护甲 -12%！');
+        logMech(state, '🩸 [迦梨黑母血舞] 击杀增伤 +24% / 速 +3（2回合），代价护甲 -12%！');
         return { triggered: true };
       }
     },
@@ -9689,14 +9689,14 @@
       uniqueMechId: 'ac_m06',
       hook: 'on_turn_start',
       name: '罗睺蚀日疾步',
-      descZh: '吞噬火把 -15 换取 1T 速度 +5 与暴击 +12%',
+      descZh: '吞噬火把 -15 换取1回合速度 +5 与暴击 +12%',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) < 55) return null;
         safeTorch(state, -15);
         pushMod(unit, 'spd', 5, 1, '蚀日掠影', 'ac_m06:spd');
         pushMod(unit, 'crit', 12, 1, '蚀日断首', 'ac_m06:crit');
-        logMech(state, '🌒 [罗睺蚀日疾步] 吞噬火把 -15 换取 1T 速度 +5 与暴击 +12%！');
+        logMech(state, '🌒 [罗睺蚀日疾步] 吞噬火把 -15 换取1回合速度 +5 与暴击 +12%！');
         return { triggered: true };
       }
     },
@@ -9705,7 +9705,7 @@
       uniqueMechId: 'ac_m07',
       hook: 'on_hit',
       name: '计都彗尾毒蚀',
-      descZh: '命中后排挂剧毒（5/3T）与降命 -12，反噬自身 3 HP',
+      descZh: '命中后排挂剧毒（每回合5点·3回合）与降命 -12，反噬自身 3 HP',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -9713,7 +9713,7 @@
         addDot(target, 'blight', 5, 3);
         pushMod(target, 'acc', -12, 2, '彗尾迷雾', 'ac_m07:acc');
         unit.hp = Math.max(1, (unit.hp || 1) - 3);
-        logMech(state, '☄️ [计都彗尾毒蚀] 命中后排挂剧毒（5/3T）与降命 -12，反噬自身 3 HP！');
+        logMech(state, '☄️ [计都彗尾毒蚀] 命中后排挂剧毒（每回合5点·3回合）与降命 -12，反噬自身 3 HP！');
         return { triggered: true };
       }
     },
@@ -9722,13 +9722,13 @@
       uniqueMechId: 'ac_m08',
       hook: 'on_hurt',
       name: '黄金阿修罗战意',
-      descZh: '受击激发 1T 反击且暴击 +15%（2T），自身 +6 压力',
+      descZh: '受击激发1回合反击且暴击 +15%（2回合），自身 +6 压力',
       run(state, ctx) {
         const { unit } = ctx;
         pushMod(unit, 'crit', 15, 2, '阿修罗战意', 'ac_m08:crit');
         unit.riposteTurns = Math.max(unit.riposteTurns || 0, 1);
         safeStress(state, unit, 6, '修罗怒火');
-        logMech(state, '🔥 [黄金阿修罗战意] 受击激发 1T 反击且暴击 +15%（2T），自身 +6 压力！');
+        logMech(state, '🔥 [黄金阿修罗战意] 受击激发1回合反击且暴击 +15%（2回合），自身 +6 压力！');
         return { triggered: true };
       }
     },
@@ -9786,13 +9786,13 @@
       uniqueMechId: 'ac_l12',
       hook: 'on_reaction',
       name: '七首玉毒雾弥散',
-      descZh: '反应追加剧毒（4/2T），自身 1T 闪避 -5',
+      descZh: '反应追加剧毒（每回合4点·2回合），自身1回合闪避 -5',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
         addDot(target, 'blight', 4, 2);
         pushMod(unit, 'dodge', -5, 1, '玉雾滞身', 'ac_l12:dodge');
-        logMech(state, '💚 [七首玉毒雾弥散] 反应追加剧毒（4/2T），自身 1T 闪避 -5！');
+        logMech(state, '💚 [七首玉毒雾弥散] 反应追加剧毒（每回合4点·2回合），自身1回合闪避 -5！');
         return { triggered: true };
       }
     },
@@ -9834,7 +9834,7 @@
       uniqueMechId: 'ac_l15',
       hook: 'on_turn_start',
       name: '青金石楔形密律',
-      descZh: '首回合全队速度 +2（2T），消耗火把 -5',
+      descZh: '首回合全队速度 +2（2回合），消耗火把 -5',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.round || 1) !== 1) return null;
@@ -9842,7 +9842,7 @@
           if (!h.dead) pushMod(h, 'spd', 2, 2, '苏美尔律令', 'ac_l15:spd');
         });
         safeTorch(state, -5);
-        logMech(state, '🪨 [青金石楔形密律] 首回合全队速度 +2（2T），消耗火把 -5！');
+        logMech(state, '🪨 [青金石楔形密律] 首回合全队速度 +2（2回合），消耗火把 -5！');
         return { triggered: true };
       }
     },
@@ -9851,13 +9851,13 @@
       uniqueMechId: 'ac_l16',
       hook: 'on_attack_pre',
       name: '黄金战轮回旋斩',
-      descZh: '专克中排（2–3 号位）增伤 +20%，自身 1T 护甲 -6%',
+      descZh: '专克中排（2–3 号位）增伤 +20%，自身1回合护甲 -6%',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
         if ((target.rank || 1) !== 2 && (target.rank || 1) !== 3) return null;
         pushMod(unit, 'prot', -6, 1, '投轮空门', 'ac_l16:prot');
-        logMech(state, '☸️ [黄金战轮回旋斩] 专克中排（2–3 号位）增伤 +20%，自身 1T 护甲 -6%！');
+        logMech(state, '☸️ [黄金战轮回旋斩] 专克中排（2–3 号位）增伤 +20%，自身1回合护甲 -6%！');
         return { triggered: true, dmgMul: 1.20 };
       }
     },
@@ -9866,14 +9866,14 @@
       uniqueMechId: 'ac_l17',
       hook: 'on_turn_start',
       name: '拉玛苏门神庇佑',
-      descZh: '为残血队友赋予 +15% 护甲（1T），自身攻击 -10%',
+      descZh: '为残血队友赋予 +15% 护甲（1回合），自身攻击 -10%',
       run(state, ctx) {
         const { unit } = ctx;
         const low = (state.heroes || []).find((h) => !h.dead && (h.hp || 0) <= (h.maxHp || 50) * 0.4);
         if (!low) return null;
         pushMod(low, 'prot', 15, 1, '翼牛守护', 'ac_l17:prot');
         pushMod(unit, 'dmgPct', -10, 1, '分神护佑', 'ac_l17:dmg');
-        logMech(state, '🪽 [拉玛苏门神庇佑] 为残血队友赋予 +15% 护甲（1T），自身攻击 -10%！');
+        logMech(state, '🪽 [拉玛苏门神庇佑] 为残血队友赋予 +15% 护甲（1回合），自身攻击 -10%！');
         return { triggered: true };
       }
     },
@@ -9882,13 +9882,13 @@
       uniqueMechId: 'ac_l18',
       hook: 'on_kill',
       name: '那伽毒匕淬刃',
-      descZh: '击杀回血 +5 且闪避 +14（2T），自身 +4 压力',
+      descZh: '击杀回血 +5 且闪避 +14（2回合），自身 +4 压力',
       run(state, ctx) {
         const { unit } = ctx;
         pushMod(unit, 'dodge', 14, 2, '那伽蛇步', 'ac_l18:dodge');
         safeHeal(state, unit, 5);
         safeStress(state, unit, 4, '蛇血腥气');
-        logMech(state, '🗡️ [那伽毒匕淬刃] 击杀回血 +5 且闪避 +14（2T），自身 +4 压力！');
+        logMech(state, '🗡️ [那伽毒匕淬刃] 击杀回血 +5 且闪避 +14（2回合），自身 +4 压力！');
         return { triggered: true };
       }
     },
@@ -10090,14 +10090,14 @@
       uniqueMechId: 'me_m02',
       hook: 'on_hurt',
       name: '烟雾镜幻影反蚀',
-      descZh: '受击遁入 1T 潜行并令攻击者失明（命 -16），火把 -8',
+      descZh: '受击遁入1回合潜行并令攻击者失明（命 -16），火把 -8',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
         unit.stealth = Math.max(unit.stealth || 0, 1);
         pushMod(attacker, 'acc', -16, 2, '烟雾镜迷障', 'me_m02:acc');
         safeTorch(state, -8);
-        logMech(state, '🪞 [烟雾镜幻影反蚀] 受击遁入 1T 潜行并令攻击者失明（命 -16），火把 -8！');
+        logMech(state, '🪞 [烟雾镜幻影反蚀] 受击遁入1回合潜行并令攻击者失明（命 -16），火把 -8！');
         return { triggered: true };
       }
     },
@@ -10106,7 +10106,7 @@
       uniqueMechId: 'me_m03',
       hook: 'on_kill',
       name: '米克特兰骸骨税',
-      descZh: '击杀全技能 CD -1 且全队获 +6 护盾，自身 +5 压力',
+      descZh: '击杀全技能冷却 -1 且全队获 +6 护盾，自身 +5 压力',
       run(state, ctx) {
         const { unit } = ctx;
         if (unit.cooldowns && typeof unit.cooldowns === 'object') {
@@ -10118,7 +10118,7 @@
           if (!h.dead) h.shield = Math.min(Math.round((h.maxHp || 50) * 0.6), (h.shield || 0) + 6);
         });
         safeStress(state, unit, 5, '冥界骨税');
-        logMech(state, '💀 [米克特兰骸骨税] 击杀全技能 CD -1 且全队获 +6 护盾，自身 +5 压力！');
+        logMech(state, '💀 [米克特兰骸骨税] 击杀全技能冷却 -1 且全队获 +6 护盾，自身 +5 压力！');
         return { triggered: true };
       }
     },
@@ -10127,14 +10127,14 @@
       uniqueMechId: 'me_m04',
       hook: 'on_turn_start',
       name: '血阳战神献心燃',
-      descZh: '献祭 5 HP 换取火把 +15 与 1T 增伤 +24%',
+      descZh: '献祭 5 HP 换取火把 +15 与1回合增伤 +24%',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.hp || 0) <= 8) return null;
         unit.hp = Math.max(1, (unit.hp || 1) - 5);
         safeTorch(state, 15);
         pushMod(unit, 'dmgPct', 24, 1, '血阳献祭', 'me_m04:dmg');
-        logMech(state, '☀️ [血阳战神献心燃] 献祭 5 HP 换取火把 +15 与 1T 增伤 +24%！');
+        logMech(state, '☀️ [血阳战神献心燃] 献祭 5 HP 换取火把 +15 与1回合增伤 +24%！');
         return { triggered: true };
       }
     },
@@ -10143,14 +10143,14 @@
       uniqueMechId: 'me_m05',
       hook: 'on_hurt',
       name: '蛇裙大地毒棘',
-      descZh: '受击反挂剧毒与流血（2T），自身 1T 速度 -3',
+      descZh: '受击反挂剧毒与流血（2回合），自身1回合速度 -3',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
         addDot(attacker, 'blight', 4, 2);
         addDot(attacker, 'bleed', 3, 2);
         pushMod(unit, 'spd', -3, 1, '蛇裙盘地', 'me_m05:spd');
-        logMech(state, '🐍 [蛇裙大地毒棘] 受击反挂剧毒与流血（2T），自身 1T 速度 -3！');
+        logMech(state, '🐍 [蛇裙大地毒棘] 受击反挂剧毒与流血（2回合），自身1回合速度 -3！');
         return { triggered: true };
       }
     },
@@ -10159,7 +10159,7 @@
       uniqueMechId: 'me_m06',
       hook: 'on_hit',
       name: '西巴尔巴暗影步',
-      descZh: '暗光命中后换位并获 1T 闪避 +16，自身 +3 压力',
+      descZh: '暗光命中后换位并获1回合闪避 +16，自身 +3 压力',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -10167,7 +10167,7 @@
         safeMove(state, unit, (unit.rank || 1) <= 2 ? 1 : -1);
         pushMod(unit, 'dodge', 16, 1, '西巴尔巴幻步', 'me_m06:dodge');
         safeStress(state, unit, 3, '幽冥错步');
-        logMech(state, '👣 [西巴尔巴暗影步] 暗光命中后换位并获 1T 闪避 +16，自身 +3 压力！');
+        logMech(state, '👣 [西巴尔巴暗影步] 暗光命中后换位并获1回合闪避 +16，自身 +3 压力！');
         return { triggered: true };
       }
     },
@@ -10176,7 +10176,7 @@
       uniqueMechId: 'me_m07',
       hook: 'on_reaction',
       name: '玛雅飓风卷阵',
-      descZh: '反应吹退敌方全员并降闪 -10（2T），自身 1T 命中 -6',
+      descZh: '反应吹退敌方全员并降闪 -10（2回合），自身1回合命中 -6',
       run(state, ctx) {
         const { unit } = ctx;
         const living = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse);
@@ -10185,7 +10185,7 @@
           pushMod(e, 'dodge', -10, 2, '飓风失衡', 'me_m07:dodge');
         });
         pushMod(unit, 'acc', -6, 1, '风暴乱目', 'me_m07:acc');
-        logMech(state, '🌪️ [玛雅飓风卷阵] 反应吹退敌方全员并降闪 -10（2T），自身 1T 命中 -6！');
+        logMech(state, '🌪️ [玛雅飓风卷阵] 反应吹退敌方全员并降闪 -10（2回合），自身1回合命中 -6！');
         return { triggered: true };
       }
     },
@@ -10194,7 +10194,7 @@
       uniqueMechId: 'me_m08',
       hook: 'on_turn_start',
       name: '腐朽铃冠冥唱',
-      descZh: '残血起手摇铃令敌全体降攻 -16%（1T），自身 +5 压力',
+      descZh: '残血起手摇铃令敌全体降攻 -16%（1回合），自身 +5 压力',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.hp || 0) > (unit.maxHp || 50) * 0.45) return null;
@@ -10202,7 +10202,7 @@
           if (!e.dead && !e.isCorpse) pushMod(e, 'dmgPct', -16, 1, '腐朽铃音', 'me_m08:dmg');
         });
         safeStress(state, unit, 5, '丧铃共鸣');
-        logMech(state, '🔔 [腐朽铃冠冥唱] 残血起手摇铃令敌全体降攻 -16%（1T），自身 +5 压力！');
+        logMech(state, '🔔 [腐朽铃冠冥唱] 残血起手摇铃令敌全体降攻 -16%（1回合），自身 +5 压力！');
         return { triggered: true };
       }
     },
@@ -10246,13 +10246,13 @@
       uniqueMechId: 'me_l11',
       hook: 'on_hit',
       name: '黑曜锯剑裂伤',
-      descZh: '暴击造成重流血（5/3T），自身 1T 护甲 -6%',
+      descZh: '暴击造成重流血（每回合5点·3回合），自身1回合护甲 -6%',
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!target || target.dead || target.isCorpse || !isCrit) return null;
         addDot(target, 'bleed', 5, 3);
         pushMod(unit, 'prot', -6, 1, '黑曜崩刃', 'me_l11:prot');
-        logMech(state, '🗡️ [黑曜锯剑裂伤] 暴击造成重流血（5/3T），自身 1T 护甲 -6%！');
+        logMech(state, '🗡️ [黑曜锯剑裂伤] 暴击造成重流血（每回合5点·3回合），自身1回合护甲 -6%！');
         return { triggered: true };
       }
     },
@@ -10293,13 +10293,13 @@
       uniqueMechId: 'me_l14',
       hook: 'on_hurt',
       name: '翡翠葬面镇魂',
-      descZh: '高压受击自减压 7，代价 1T 速度 -2',
+      descZh: '高压受击自减压 7，代价1回合速度 -2',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.stress || 0) < 35) return null;
         safeStress(state, unit, -7, '葬玉镇魂');
         pushMod(unit, 'spd', -2, 1, '玉面凝滞', 'me_l14:spd');
-        logMech(state, '🟢 [翡翠葬面镇魂] 高压受击自减压 7，代价 1T 速度 -2！');
+        logMech(state, '🟢 [翡翠葬面镇魂] 高压受击自减压 7，代价1回合速度 -2！');
         return { triggered: true };
       }
     },
@@ -10323,7 +10323,7 @@
       uniqueMechId: 'me_l16',
       hook: 'on_turn_start',
       name: '血祭圣杯共饮',
-      descZh: '吸净队友流血换取自身 +18% 伤害（2T），自身 +4 压力',
+      descZh: '吸净队友流血换取自身 +18% 伤害（2回合），自身 +4 压力',
       run(state, ctx) {
         const { unit } = ctx;
         const bleedingAlly = (state.heroes || []).find((h) => !h.dead && Array.isArray(h.dots) && h.dots.some((d) => d.type === 'bleed'));
@@ -10331,7 +10331,7 @@
         bleedingAlly.dots = bleedingAlly.dots.filter((d) => d.type !== 'bleed');
         pushMod(unit, 'dmgPct', 18, 2, '圣杯饮血', 'me_l16:dmg');
         safeStress(state, unit, 4, '圣杯血誓');
-        logMech(state, '🏆 [血祭圣杯共饮] 吸净队友流血换取自身 +18% 伤害（2T），自身 +4 压力！');
+        logMech(state, '🏆 [血祭圣杯共饮] 吸净队友流血换取自身 +18% 伤害（2回合），自身 +4 压力！');
         return { triggered: true };
       }
     },
@@ -10340,14 +10340,14 @@
       uniqueMechId: 'me_l17',
       hook: 'on_hurt',
       name: '雄鹰金羽振翼',
-      descZh: '前排受击后撤 1 格并获 +8 护盾，代价 1T 命中 -5',
+      descZh: '前排受击后撤 1 格并获 +8 护盾，代价1回合命中 -5',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) > 2) return null;
         safeMove(state, unit, 1);
         unit.shield = Math.min(Math.round((unit.maxHp || 50) * 0.6), (unit.shield || 0) + 8);
         pushMod(unit, 'acc', -5, 1, '振翼后撤', 'me_l17:acc');
-        logMech(state, '🦅 [雄鹰金羽振翼] 前排受击后撤 1 格并获 +8 护盾，代价 1T 命中 -5！');
+        logMech(state, '🦅 [雄鹰金羽振翼] 前排受击后撤 1 格并获 +8 护盾，代价1回合命中 -5！');
         return { triggered: true };
       }
     },
@@ -10374,14 +10374,14 @@
       uniqueMechId: 'me_l19',
       hook: 'on_hit',
       name: '绿松石火蛇噬炎',
-      descZh: '明光命中附加灼烧（4/2T），消耗火把 -5',
+      descZh: '明光命中附加灼烧（每回合4点·2回合），消耗火把 -5',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
         if ((state.torch == null ? 60 : state.torch) < 60) return null;
         addDot(target, 'burn', 4, 2);
         safeTorch(state, -5);
-        logMech(state, '🔥 [绿松石火蛇噬炎] 明光命中附加灼烧（4/2T），消耗火把 -5！');
+        logMech(state, '🔥 [绿松石火蛇噬炎] 明光命中附加灼烧（每回合4点·2回合），消耗火把 -5！');
         return { triggered: true };
       }
     },
@@ -10567,7 +10567,7 @@
       uniqueMechId: 'nf_m02',
       hook: 'on_hit',
       name: '耶梦加得环世毒',
-      descZh: '剧毒蔓延至相邻敌人，自身 1T 速度 -2',
+      descZh: '剧毒蔓延至相邻敌人，自身1回合速度 -2',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -10575,7 +10575,7 @@
         const adj = (state.enemies || []).find((e) => !e.dead && !e.isCorpse && Math.abs((e.rank || 1) - (target.rank || 1)) === 1);
         if (adj) addDot(adj, 'blight', 3, 2);
         pushMod(unit, 'spd', -2, 1, '巨蟒盘绕', 'nf_m02:spd');
-        logMech(state, '🐍 [耶梦加得环世毒] 剧毒蔓延至相邻敌人，自身 1T 速度 -2！');
+        logMech(state, '🐍 [耶梦加得环世毒] 剧毒蔓延至相邻敌人，自身1回合速度 -2！');
         return { triggered: true };
       }
     },
@@ -10584,7 +10584,7 @@
       uniqueMechId: 'nf_m03',
       hook: 'on_kill',
       name: '海拉冥霜收魂',
-      descZh: '击杀令存活敌全员陷入冻结（2T），火把 -8',
+      descZh: '击杀令存活敌全员陷入冻结（2回合），火把 -8',
       run(state, ctx) {
         const { unit } = ctx;
         (state.enemies || []).forEach((e) => {
@@ -10594,7 +10594,7 @@
           }
         });
         safeTorch(state, -8);
-        logMech(state, '❄️ [海拉冥霜收魂] 击杀令存活敌全员陷入冻结（2T），火把 -8！');
+        logMech(state, '❄️ [海拉冥霜收魂] 击杀令存活敌全员陷入冻结（2回合），火把 -8！');
         return { triggered: true };
       }
     },
@@ -10603,14 +10603,14 @@
       uniqueMechId: 'nf_m04',
       hook: 'on_hurt',
       name: '苏尔特尔烬甲爆',
-      descZh: '受击反烧攻击者（5/2T）并回火把 +6，自灼 3 HP',
+      descZh: '受击反烧攻击者（每回合5点·2回合）并回火把 +6，自灼 3 HP',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
         addDot(attacker, 'burn', 5, 2);
         safeTorch(state, 6);
         unit.hp = Math.max(1, (unit.hp || 1) - 3);
-        logMech(state, '🔥 [苏尔特尔烬甲爆] 受击反烧攻击者（5/2T）并回火把 +6，自灼 3 HP！');
+        logMech(state, '🔥 [苏尔特尔烬甲爆] 受击反烧攻击者（每回合5点·2回合）并回火把 +6，自灼 3 HP！');
         return { triggered: true };
       }
     },
@@ -10666,7 +10666,7 @@
       uniqueMechId: 'nf_m08',
       hook: 'on_hit',
       name: '堕落雷神链锤',
-      descZh: '暴击感电并击退目标 1 格，自身 1T 闪避 -8',
+      descZh: '暴击感电并击退目标 1 格，自身1回合闪避 -8',
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!target || target.dead || target.isCorpse || !isCrit) return null;
@@ -10674,7 +10674,7 @@
         target.elements.shock = Math.max(target.elements.shock || 0, 2);
         safeMove(state, target, 1);
         pushMod(unit, 'dodge', -8, 1, '雷锤僵直', 'nf_m08:dodge');
-        logMech(state, '⚡ [堕落雷神链锤] 暴击感电并击退目标 1 格，自身 1T 闪避 -8！');
+        logMech(state, '⚡ [堕落雷神链锤] 暴击感电并击退目标 1 格，自身1回合闪避 -8！');
         return { triggered: true };
       }
     },
@@ -10683,14 +10683,14 @@
       uniqueMechId: 'nf_m09',
       hook: 'on_turn_start',
       name: '洛基诡计换影',
-      descZh: '偶数回合起手换位并潜行 1T，自身 +4 压力',
+      descZh: '偶数回合起手换位并潜行 1回合，自身 +4 压力',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.round || 1) % 2 !== 0) return null;
         safeMove(state, unit, (unit.rank || 1) <= 2 ? 1 : -1);
         unit.stealth = Math.max(unit.stealth || 0, 1);
         safeStress(state, unit, 4, '诡计反噬');
-        logMech(state, '🃏 [洛基诡计换影] 偶数回合起手换位并潜行 1T，自身 +4 压力！');
+        logMech(state, '🃏 [洛基诡计换影] 偶数回合起手换位并潜行 1回合，自身 +4 压力！');
         return { triggered: true };
       }
     },
@@ -10699,13 +10699,13 @@
       uniqueMechId: 'nf_m10',
       hook: 'on_kill',
       name: '法夫纳贪金龙息',
-      descZh: '击杀掠金 +80G 且增伤 +15%（2T），承压 +6',
+      descZh: '击杀掠金 +80G 且增伤 +15%（2回合），承压 +6',
       run(state, ctx) {
         const { unit } = ctx;
         state.bonusGold = (state.bonusGold || 0) + 80;
         pushMod(unit, 'dmgPct', 15, 2, '龙金贪欲', 'nf_m10:dmg');
         safeStress(state, unit, 6, '龙咒贪念');
-        logMech(state, '💰 [法夫纳贪金龙息] 击杀掠金 +80G 且增伤 +15%（2T），承压 +6！');
+        logMech(state, '💰 [法夫纳贪金龙息] 击杀掠金 +80G 且增伤 +15%（2回合），承压 +6！');
         return { triggered: true };
       }
     },
@@ -10731,13 +10731,13 @@
       uniqueMechId: 'nf_l12',
       hook: 'on_turn_start',
       name: '黑神暗球吸光',
-      descZh: '吞光 -10 换取 1T 暴击 +12%',
+      descZh: '吞光 -10 换取1回合暴击 +12%',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) < 40) return null;
         safeTorch(state, -10);
         pushMod(unit, 'crit', 12, 1, '暗球凝神', 'nf_l12:crit');
-        logMech(state, '⚫ [黑神暗球吸光] 吞光 -10 换取 1T 暴击 +12%！');
+        logMech(state, '⚫ [黑神暗球吸光] 吞光 -10 换取1回合暴击 +12%！');
         return { triggered: true };
       }
     },
@@ -10746,13 +10746,13 @@
       uniqueMechId: 'nf_l13',
       hook: 'on_attack_pre',
       name: '莫拉娜冬镰收割',
-      descZh: '对冻结目标增伤 +22%，自身 1T 护甲 -6%',
+      descZh: '对冻结目标增伤 +22%，自身1回合护甲 -6%',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
         if (!target.elements || !(target.elements.freeze > 0)) return null;
         pushMod(unit, 'prot', -6, 1, '冬镰寒脆', 'nf_l13:prot');
-        logMech(state, '❄️ [莫拉娜冬镰收割] 对冻结目标增伤 +22%，自身 1T 护甲 -6%！');
+        logMech(state, '❄️ [莫拉娜冬镰收割] 对冻结目标增伤 +22%，自身1回合护甲 -6%！');
         return { triggered: true, dmgMul: 1.22 };
       }
     },
@@ -10761,13 +10761,13 @@
       uniqueMechId: 'nf_l14',
       hook: 'on_reaction',
       name: '佩伦雷斧劈雷',
-      descZh: '反应追加 7 点雷电真伤，自身 1T 速度 -2',
+      descZh: '反应追加 7 点雷电真伤，自身1回合速度 -2',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
         dealTrueDmg(target, 7);
         pushMod(unit, 'spd', -2, 1, '雷斧后坐', 'nf_l14:spd');
-        logMech(state, '🪓 [佩伦雷斧劈雷] 反应追加 7 点雷电真伤，自身 1T 速度 -2！');
+        logMech(state, '🪓 [佩伦雷斧劈雷] 反应追加 7 点雷电真伤，自身1回合速度 -2！');
         return { triggered: true };
       }
     },
@@ -10792,13 +10792,13 @@
       uniqueMechId: 'nf_l16',
       hook: 'on_hit',
       name: '冰霜渡鸦啄目',
-      descZh: '命中后排降命 -12（2T），火把 -3',
+      descZh: '命中后排降命 -12（2回合），火把 -3',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse || (target.rank || 1) < 3) return null;
         pushMod(target, 'acc', -12, 2, '渡鸦盲目', 'nf_l16:acc');
         safeTorch(state, -3);
-        logMech(state, '🐦‍⬛ [冰霜渡鸦啄目] 命中后排降命 -12（2T），火把 -3！');
+        logMech(state, '🐦‍⬛ [冰霜渡鸦啄目] 命中后排降命 -12（2回合），火把 -3！');
         return { triggered: true };
       }
     },
@@ -10838,14 +10838,14 @@
       uniqueMechId: 'nf_l19',
       hook: 'on_kill',
       name: '冻土骨哨集结',
-      descZh: '击杀吹哨令全队速 +2（1T），自身 +3 压力',
+      descZh: '击杀吹哨令全队速 +2（1回合），自身 +3 压力',
       run(state, ctx) {
         const { unit } = ctx;
         (state.heroes || []).forEach((h) => {
           if (!h.dead) pushMod(h, 'spd', 2, 1, '骨哨疾号', 'nf_l19:spd');
         });
         safeStress(state, unit, 3, '凄厉哨音');
-        logMech(state, '🦴 [冻土骨哨集结] 击杀吹哨令全队速 +2（1T），自身 +3 压力！');
+        logMech(state, '🦴 [冻土骨哨集结] 击杀吹哨令全队速 +2（1回合），自身 +3 压力！');
         return { triggered: true };
       }
     },
@@ -11048,14 +11048,14 @@
       uniqueMechId: 'cm_m03',
       hook: 'on_turn_start',
       name: '科尔努诺斯森佑',
-      descZh: '起手为受伤队友各回 +4 HP，自身 1T 攻击 -12%',
+      descZh: '起手为受伤队友各回 +4 HP，自身1回合攻击 -12%',
       run(state, ctx) {
         const { unit } = ctx;
         const hurtAllies = (state.heroes || []).filter((h) => !h.dead && (h.hp || 0) < (h.maxHp || 50));
         if (hurtAllies.length === 0) return null;
         hurtAllies.forEach((h) => safeHeal(state, h, 4));
         pushMod(unit, 'dmgPct', -12, 1, '自然静谧', 'cm_m03:dmg');
-        logMech(state, '🦌 [科尔努诺斯森佑] 起手为受伤队友各回 +4 HP，自身 1T 攻击 -12%！');
+        logMech(state, '🦌 [科尔努诺斯森佑] 起手为受伤队友各回 +4 HP，自身1回合攻击 -12%！');
         return { triggered: true };
       }
     },
@@ -11116,14 +11116,14 @@
       uniqueMechId: 'cm_m07',
       hook: 'on_reaction',
       name: '死王暴君威压',
-      descZh: '反应削弱目标攻击 -22%（2T）并追加 9 真伤，自身 +5 压力',
+      descZh: '反应削弱目标攻击 -22%（2回合）并追加 9 真伤，自身 +5 压力',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
         pushMod(target, 'dmgPct', -22, 2, '死王慑服', 'cm_m07:dmg');
         dealTrueDmg(target, 9);
         safeStress(state, unit, 5, '暴君冷血');
-        logMech(state, '👑 [死王暴君威压] 反应削弱目标攻击 -22%（2T）并追加 9 真伤，自身 +5 压力！');
+        logMech(state, '👑 [死王暴君威压] 反应削弱目标攻击 -22%（2回合）并追加 9 真伤，自身 +5 压力！');
         return { triggered: true };
       }
     },
@@ -11149,7 +11149,7 @@
       uniqueMechId: 'cm_m09',
       hook: 'on_turn_start',
       name: '斯卡哈影枪教导',
-      descZh: '指导前排队友暴击 +12% / 命中 +8，自身 1T 闪避 -8',
+      descZh: '指导前排队友暴击 +12% / 命中 +8，自身1回合闪避 -8',
       run(state, ctx) {
         const { unit } = ctx;
         const front = (state.heroes || []).find((h) => !h.dead && h !== unit && (h.rank || 1) <= 2);
@@ -11157,7 +11157,7 @@
         pushMod(front, 'crit', 12, 1, '影国枪术', 'cm_m09:crit');
         pushMod(front, 'acc', 8, 1, '影枪指点', 'cm_m09:acc');
         pushMod(unit, 'dodge', -8, 1, '示枪破绽', 'cm_m09:dodge');
-        logMech(state, '⚔️ [斯卡哈影枪教导] 指导前排队友暴击 +12% / 命中 +8，自身 1T 闪避 -8！');
+        logMech(state, '⚔️ [斯卡哈影枪教导] 指导前排队友暴击 +12% / 命中 +8，自身1回合闪避 -8！');
         return { triggered: true };
       }
     },
@@ -11166,14 +11166,14 @@
       uniqueMechId: 'cm_m10',
       hook: 'on_hit',
       name: '沼泽海龙酸雾吞',
-      descZh: '暴击喷吐剧毒（5/3T）并蚀甲 -14%，火把 -5',
+      descZh: '暴击喷吐剧毒（每回合5点·3回合）并蚀甲 -14%，火把 -5',
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!target || target.dead || target.isCorpse || !isCrit) return null;
         addDot(target, 'blight', 5, 3);
         pushMod(target, 'prot', -14, 2, '酸雾蚀甲', 'cm_m10:prot');
         safeTorch(state, -5);
-        logMech(state, '🐊 [沼泽海龙酸雾吞] 暴击喷吐剧毒（5/3T）并蚀甲 -14%，火把 -5！');
+        logMech(state, '🐊 [沼泽海龙酸雾吞] 暴击喷吐剧毒（每回合5点·3回合）并蚀甲 -14%，火把 -5！');
         return { triggered: true };
       }
     },
@@ -11183,13 +11183,13 @@
       uniqueMechId: 'cm_l11',
       hook: 'on_hurt',
       name: '班西银梳哀嚎',
-      descZh: '受击发出哀嚎令攻击者减速 -4（2T），自身 +4 压力',
+      descZh: '受击发出哀嚎令攻击者减速 -4（2回合），自身 +4 压力',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
         pushMod(attacker, 'spd', -4, 2, '女妖哀嚎', 'cm_l11:spd');
         safeStress(state, unit, 4, '银梳悲鸣');
-        logMech(state, '🪮 [班西银梳哀嚎] 受击发出哀嚎令攻击者减速 -4（2T），自身 +4 压力！');
+        logMech(state, '🪮 [班西银梳哀嚎] 受击发出哀嚎令攻击者减速 -4（2回合），自身 +4 压力！');
         return { triggered: true };
       }
     },
@@ -11198,13 +11198,13 @@
       uniqueMechId: 'cm_l12',
       hook: 'on_turn_start',
       name: '迷雾圣杯甘露',
-      descZh: '血量 <70% 自饮甘露回血 +7，代价 1T 速度 -2',
+      descZh: '血量 <70% 自饮甘露回血 +7，代价1回合速度 -2',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.hp || 0) >= (unit.maxHp || 50) * 0.7) return null;
         safeHeal(state, unit, 7);
         pushMod(unit, 'spd', -2, 1, '圣杯沉醉', 'cm_l12:spd');
-        logMech(state, '🏆 [迷雾圣杯甘露] 血量 <70% 自饮甘露回血 +7，代价 1T 速度 -2！');
+        logMech(state, '🏆 [迷雾圣杯甘露] 血量 <70% 自饮甘露回血 +7，代价1回合速度 -2！');
         return { triggered: true };
       }
     },
@@ -11261,12 +11261,12 @@
       uniqueMechId: 'cm_l16',
       hook: 'on_reaction',
       name: '凯尔特结戒回响',
-      descZh: '反应编织结戒获 +9 护盾，自身 1T 命中 -5',
+      descZh: '反应编织结戒获 +9 护盾，自身1回合命中 -5',
       run(state, ctx) {
         const { unit } = ctx;
         unit.shield = Math.min(Math.round((unit.maxHp || 50) * 0.6), (unit.shield || 0) + 9);
         pushMod(unit, 'acc', -5, 1, '结戒分神', 'cm_l16:acc');
-        logMech(state, '♾️ [凯尔特结戒回响] 反应编织结戒获 +9 护盾，自身 1T 命中 -5！');
+        logMech(state, '♾️ [凯尔特结戒回响] 反应编织结戒获 +9 护盾，自身1回合命中 -5！');
         return { triggered: true };
       }
     },
@@ -11309,13 +11309,13 @@
       uniqueMechId: 'cm_l19',
       hook: 'on_attack_pre',
       name: '荆棘长弓穿林箭',
-      descZh: '狙击后排（3–4 号位）增伤 +21%，自身 1T 闪避 -6',
+      descZh: '狙击后排（3–4 号位）增伤 +21%，自身1回合闪避 -6',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
         if ((target.rank || 1) < 3) return null;
         pushMod(unit, 'dodge', -6, 1, '拉弓驻足', 'cm_l19:dodge');
-        logMech(state, '🏹 [荆棘长弓穿林箭] 狙击后排（3–4 号位）增伤 +21%，自身 1T 闪避 -6！');
+        logMech(state, '🏹 [荆棘长弓穿林箭] 狙击后排（3–4 号位）增伤 +21%，自身1回合闪避 -6！');
         return { triggered: true, dmgMul: 1.21 };
       }
     },
@@ -11324,7 +11324,7 @@
       uniqueMechId: 'cm_l20',
       hook: 'on_kill',
       name: '德鲁伊鹿颅献祭',
-      descZh: '击杀全技能 CD -1 并回血 +6，自身 +5 压力',
+      descZh: '击杀全技能冷却 -1 并回血 +6，自身 +5 压力',
       run(state, ctx) {
         const { unit } = ctx;
         if (unit.cooldowns && typeof unit.cooldowns === 'object') {
@@ -11334,7 +11334,7 @@
         }
         safeHeal(state, unit, 6);
         safeStress(state, unit, 5, '林神献祭');
-        logMech(state, '🦴 [德鲁伊鹿颅献祭] 击杀全技能 CD -1 并回血 +6，自身 +5 压力！');
+        logMech(state, '🦴 [德鲁伊鹿颅献祭] 击杀全技能冷却 -1 并回血 +6，自身 +5 压力！');
         return { triggered: true };
       }
     }
@@ -11483,8 +11483,8 @@
       uniqueMechId: 'relic_ds_whale',
       hook: 'on_hurt',
       name: '深渊潮汐圣契',
-      descZh: '受击时为全体存活队友提供+10%护甲(1T)，并对攻击者反挂2层冻结',
-      costZh: '自身1T速度-2',
+      descZh: '受击时为全体存活队友提供+10%护甲(1回合)，并对攻击者反挂2层冻结',
+      costZh: '自身1回合速度-2',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         (state.heroes || []).forEach((h) => {
@@ -11495,7 +11495,7 @@
           attacker.elements.freeze = Math.max(attacker.elements.freeze || 0, 2);
         }
         pushMod(unit, 'spd', -2, 1, '玄铁沉锚', 'relic_whale:spd');
-        logMech(state, '🐋 [深渊潮汐圣契] 巨鲸受击为队友护甲 +10% 并反挂冻结，自身 1T 速度 -2！');
+        logMech(state, '🐋 [深渊潮汐圣契] 巨鲸受击为队友护甲 +10% 并反挂冻结，自身1回合速度 -2！');
         return { triggered: true };
       }
     },
@@ -11504,7 +11504,7 @@
       uniqueMechId: 'relic_gpt_dragon',
       hook: 'on_attack_pre',
       name: '暴君龙心王契',
-      descZh: '位于前排(1-2号位)出手前增伤+22%且穿甲+20%(1T)',
+      descZh: '位于前排(1-2号位)出手前增伤+22%且穿甲+20%(1回合)',
       costZh: '自身+4压力',
       run(state, ctx) {
         const { unit, target } = ctx;
@@ -11538,8 +11538,8 @@
       uniqueMechId: 'relic_gemini_cat',
       hook: 'on_reaction',
       name: '双子星棱镜契',
-      descZh: '触发元素反应时对目标追加10点真伤，并获得+12%暴击(1T)',
-      costZh: '自身1T闪避-6',
+      descZh: '触发元素反应时对目标追加10点真伤，并获得+12%暴击(1回合)',
+      costZh: '自身1回合闪避-6',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -11573,7 +11573,7 @@
       uniqueMechId: 'relic_sd_seed',
       hook: 'on_reaction',
       name: '世界树孢子圣契',
-      descZh: '触发元素反应时将孢子溅射至另一名存活敌人并施加剧毒(4/2T)',
+      descZh: '触发元素反应时将孢子溅射至另一名存活敌人并施加剧毒(每回合4点·2回合)',
       costZh: '消耗火把-4',
       run(state, ctx) {
         const { unit, target } = ctx;
@@ -11581,7 +11581,7 @@
         if (others.length === 0) return null;
         addDot(others[0], 'blight', 4, 2);
         safeTorch(state, -4);
-        logMech(state, '🌱 [世界树孢子圣契] 反应孢子溅射另一名敌人挂剧毒（4/2T），火把 -4！');
+        logMech(state, '🌱 [世界树孢子圣契] 反应孢子溅射另一名敌人挂剧毒（每回合4点·2回合），火把 -4！');
         return { triggered: true };
       }
     },
@@ -11591,7 +11591,7 @@
       hook: 'on_turn_start',
       name: '潮音咏叹圣契',
       descZh: '位于后排(3-4号位)起手时为全队有压力队友减压4点',
-      costZh: '自身1T护甲-8%',
+      costZh: '自身1回合护甲-8%',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) < 3) return null;
@@ -11599,7 +11599,7 @@
           if (!h.dead && (h.stress || 0) > 0) safeStress(state, h, -4, '潮音涤荡');
         });
         pushMod(unit, 'prot', -8, 1, '海螺共鸣', 'relic_conch:prot');
-        logMech(state, '🐚 [潮音咏叹圣契] 后排起手全队减压 4，自身 1T 护甲 -8%！');
+        logMech(state, '🐚 [潮音咏叹圣契] 后排起手全队减压 4，自身1回合护甲 -8%！');
         return { triggered: true };
       }
     },
@@ -11608,8 +11608,8 @@
       uniqueMechId: 'relic_kimi_moon',
       hook: 'on_kill',
       name: '长夜银月剑契',
-      descZh: '击杀敌人后锁定下名存活敌人(标记2T且闪避-12)并回复火把+6',
-      costZh: '自身1T护甲-6%',
+      descZh: '击杀敌人后锁定下名存活敌人(标记2回合且闪避-12)并回复火把+6',
+      costZh: '自身1回合护甲-6%',
       run(state, ctx) {
         const { unit } = ctx;
         const next = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse)[0];
@@ -11628,7 +11628,7 @@
       uniqueMechId: 'relic_glm_fox',
       hook: 'on_attack_pre',
       name: '幽冥狐火暗契',
-      descZh: '潜行态或火把≤35出手前增伤+24%且暴击+15%(1T)',
+      descZh: '潜行态或火把≤35出手前增伤+24%且暴击+15%(1回合)',
       costZh: '消耗火把-5',
       run(state, ctx) {
         const { unit } = ctx;
@@ -11663,14 +11663,14 @@
       uniqueMechId: 'relic_wenxin_antique',
       hook: 'on_hurt',
       name: '镇窑青花玉契',
-      descZh: '受击凝成+10护盾(上限60%最大生命)并获得+40%抗移位(2T)',
-      costZh: '自身1T速度-2',
+      descZh: '受击凝成+10护盾(上限60%最大生命)并获得+40%抗移位(2回合)',
+      costZh: '自身1回合速度-2',
       run(state, ctx) {
         const { unit } = ctx;
         unit.shield = Math.min(Math.round((unit.maxHp || 50) * 0.6), (unit.shield || 0) + 10);
         pushMod(unit, 'res_move', 40, 2, '青花镇窑', 'relic_wenxin:resMove');
         pushMod(unit, 'spd', -2, 1, '玉釉沉身', 'relic_wenxin:spd');
-        logMech(state, '🏺 [镇窑青花玉契] 受击凝成 +10 护盾与抗移位 +40%，代价 1T 速度 -2！');
+        logMech(state, '🏺 [镇窑青花玉契] 受击凝成 +10 护盾与抗移位 +40%，代价1回合速度 -2！');
         return { triggered: true };
       }
     },
@@ -11679,15 +11679,15 @@
       uniqueMechId: 'relic_mistral_baguette',
       hook: 'on_hit',
       name: '烤炉骑士剑契',
-      descZh: '暴击命中时追加流血(4/2T)并令自身获得+12闪避(1T)',
-      costZh: '自身1T护甲-6%',
+      descZh: '暴击命中时追加流血(每回合4点·2回合)并令自身获得+12闪避(1回合)',
+      costZh: '自身1回合护甲-6%',
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!target || target.dead || target.isCorpse || !isCrit) return null;
         addDot(target, 'bleed', 4, 2);
         pushMod(unit, 'dodge', 12, 1, '法棍滑步', 'relic_mistral:dodge');
         pushMod(unit, 'prot', -6, 1, '轻甲架势', 'relic_mistral:prot');
-        logMech(state, '🥖 [烤炉骑士剑契] 暴击追加流血（4/2T）并自身闪避 +12，代价护甲 -6%！');
+        logMech(state, '🥖 [烤炉骑士剑契] 暴击追加流血（每回合4点·2回合）并自身闪避 +12，代价护甲 -6%！');
         return { triggered: true };
       }
     },
@@ -11696,7 +11696,7 @@
       uniqueMechId: 'relic_llama_alpaca',
       hook: 'on_turn_start',
       name: '卢恩牧歌星契',
-      descZh: '压力≥35起手时获得+20%增伤与+10命中(1T)',
+      descZh: '压力≥35起手时获得+20%增伤与+10命中(1回合)',
       costZh: '自身+3压力',
       run(state, ctx) {
         const { unit } = ctx;
@@ -11713,8 +11713,8 @@
       uniqueMechId: 'relic_longcat_hunter',
       hook: 'on_attack_pre',
       name: '苍月猎魂狼契',
-      descZh: '瞄准巨型单位/精英/Boss出手前增伤+26%且暴击+14%(1T)',
-      costZh: '自身1T闪避-8',
+      descZh: '瞄准巨型单位/精英/Boss出手前增伤+26%且暴击+14%(1回合)',
+      costZh: '自身1回合闪避-8',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -11732,7 +11732,7 @@
       hook: 'on_hit',
       name: '终幕假面狂契',
       descZh: '命中魅惑或破绽目标时为全体存活队友减压5点',
-      costZh: '自身1T护甲-8%',
+      costZh: '自身1回合护甲-8%',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -11742,7 +11742,7 @@
           if (!h.dead) safeStress(state, h, -5, '终幕欢呼');
         });
         pushMod(unit, 'prot', -8, 1, '谢幕鞠躬', 'relic_mimo:prot');
-        logMech(state, '🎭 [终幕假面狂契] 命中魅惑/破绽目标令全队减压 5，自身 1T 护甲 -8%！');
+        logMech(state, '🎭 [终幕假面狂契] 命中魅惑/破绽目标令全队减压 5，自身1回合护甲 -8%！');
         return { triggered: true };
       }
     }
@@ -11933,7 +11933,7 @@
           const { target } = ctx;
           if (!target || target.dead) return null;
           addDot(target, 'blight', 3, 2);
-          logMech(state, '🌲 [黑森巫木4件] 命中附带 2T 腐毒（3/T）！');
+          logMech(state, '🌲 [黑森巫木4件] 命中附带2回合腐毒（每回合3点）！');
           return { triggered: true };
         }
       },
@@ -11946,7 +11946,7 @@
             if (!e.dead && !e.isCorpse) pushMod(e, 'dodge', -12, 2, '黑森瘴气', 's6_bw:dodge');
           });
           safeStress(state, unit, 3, '巫木低语');
-          logMech(state, '🌲 [黑森巫木6件] 反应弥散瘴气令敌全体降闪 -12（2T），自身 +3 压力！');
+          logMech(state, '🌲 [黑森巫木6件] 反应弥散瘴气令敌全体降闪 -12（2回合），自身 +3 压力！');
           return { triggered: true };
         }
       }
@@ -11972,7 +11972,7 @@
           if (!attacker || attacker.dead) return null;
           dealTrueDmg(attacker, 7);
           pushMod(unit, 'spd', -2, 1, '符阵沉锚', 's6_rune:spd');
-          logMech(state, '🪨 [霜林卢恩6件] 受击引爆护符反伤 7 真伤，自身 1T 速度 -2！');
+          logMech(state, '🪨 [霜林卢恩6件] 受击引爆护符反伤 7 真伤，自身1回合速度 -2！');
           return { triggered: true };
         }
       }
@@ -11987,7 +11987,7 @@
           const { target, isCrit } = ctx;
           if (!target || target.dead || !isCrit) return null;
           addDot(target, 'burn', 4, 2);
-          logMech(state, '👁️ [巴罗尔魔眼4件] 暴击凝视附加灼烧（4/2T）！');
+          logMech(state, '👁️ [巴罗尔魔眼4件] 暴击凝视附加灼烧（每回合4点·2回合）！');
           return { triggered: true };
         }
       },
@@ -12025,7 +12025,7 @@
           if (!hurt) return null;
           hurt.dots.shift();
           pushMod(unit, 'dmgPct', -10, 1, '森灵净疗', 's6_druid:dmg');
-          logMech(state, '🌿 [德鲁伊古林6件] 净化队友 1 层持续伤，自身 1T 攻击 -10%！');
+          logMech(state, '🌿 [德鲁伊古林6件] 净化队友 1 层持续伤，自身1回合攻击 -10%！');
           return { triggered: true };
         }
       }
@@ -12038,7 +12038,7 @@
         run(state, ctx) {
           const { unit } = ctx;
           pushMod(unit, 'dodge', 12, 2, '冬庭幻影', 's4_uns:dodge');
-          logMech(state, '🧚 [冬庭妖精4件] 击杀化雾闪避 +12（2T）！');
+          logMech(state, '🧚 [冬庭妖精4件] 击杀化雾闪避 +12（2回合）！');
           return { triggered: true };
         }
       },
@@ -12050,7 +12050,7 @@
           if (!attacker || attacker.dead) return null;
           pushMod(attacker, 'acc', -15, 2, '妖精戏弄', 's6_uns:acc');
           safeTorch(state, -5);
-          logMech(state, '🧚 [冬庭妖精6件] 受击致盲攻击者（命中 -15，2T），火把 -5！');
+          logMech(state, '🧚 [冬庭妖精6件] 受击致盲攻击者（命中 -15，2回合），火把 -5！');
           return { triggered: true };
         }
       }
@@ -12066,7 +12066,7 @@
           if (!target || target.dead) return null;
           if (!target.elements) target.elements = {};
           target.elements.shock = Math.max(target.elements.shock || 0, 2);
-          logMech(state, '⚡ [奥林匹斯雷霆4件] 命中附加 2T 感电！');
+          logMech(state, '⚡ [奥林匹斯雷霆4件] 命中附加2回合感电！');
           return { triggered: true };
         }
       },
@@ -12185,7 +12185,7 @@
             });
           }
           safeStress(state, unit, 5, '修罗杀意');
-          logMech(state, '🔥 [阿修罗修罗6件] 击杀全技能 CD -1，自身 +5 压力！');
+          logMech(state, '🔥 [阿修罗修罗6件] 击杀全技能冷却 -1，自身 +5 压力！');
           return { triggered: true };
         }
       }
@@ -12199,7 +12199,7 @@
           const { target } = ctx;
           if (!target || target.dead) return null;
           pushMod(target, 'prot', -10, 2, '那伽毒蚀', 's4_naga:prot');
-          logMech(state, '🐍 [那伽蛇神4件] 命中削弱目标护甲 -10%（2T）！');
+          logMech(state, '🐍 [那伽蛇神4件] 命中削弱目标护甲 -10%（2回合）！');
           return { triggered: true };
         }
       },
@@ -12225,7 +12225,7 @@
           const { target } = ctx;
           if (!target || target.dead) return null;
           addDot(target, 'bleed', 3, 2);
-          logMech(state, '🐉 [八岐大蛇4件] 命中撕裂附加流血（3/2T）！');
+          logMech(state, '🐉 [八岐大蛇4件] 命中撕裂附加流血（每回合3点·2回合）！');
           return { triggered: true };
         }
       },
@@ -12237,7 +12237,7 @@
           safeHeal(state, unit, 10);
           pushMod(unit, 'dmgPct', 18, 2, '八首吞噬', 's6_oro:dmg');
           safeStress(state, unit, 5, '蛇怨反噬');
-          logMech(state, '🐉 [八岐大蛇6件] 击杀吞魂回血 +10 且增伤 +18%（2T），自身 +5 压力！');
+          logMech(state, '🐉 [八岐大蛇6件] 击杀吞魂回血 +10 且增伤 +18%（2回合），自身 +5 压力！');
           return { triggered: true };
         }
       }
@@ -12262,7 +12262,7 @@
           const { unit } = ctx;
           unit.stealth = Math.max(unit.stealth || 0, 1);
           safeTorch(state, -6);
-          logMech(state, '🦊 [玉藻妖狐6件] 受击幻化狐火潜行 1T，火把 -6！');
+          logMech(state, '🦊 [玉藻妖狐6件] 受击幻化狐火潜行 1回合，火把 -6！');
           return { triggered: true };
         }
       }
@@ -12368,7 +12368,7 @@
             if (!h.dead) h.shield = Math.min(Math.round((h.maxHp || 50) * 0.6), (h.shield || 0) + 6);
           });
           pushMod(unit, 'spd', -2, 1, '玉甲镇身', 's6_jade:spd');
-          logMech(state, '🟢 [翡翠葬玉6件] 偶数回合全队获 +6 护盾，自身 1T 速度 -2！');
+          logMech(state, '🟢 [翡翠葬玉6件] 偶数回合全队获 +6 护盾，自身1回合速度 -2！');
           return { triggered: true };
         }
       }
@@ -12408,7 +12408,7 @@
           const { target } = ctx;
           if (!target || target.dead) return null;
           target.marked = Math.max(target.marked || 0, 2);
-          logMech(state, '👑 [黄衣之王4件] 命中烙印黄印（2T 标记）！');
+          logMech(state, '👑 [黄衣之王4件] 命中烙印黄印（2回合 标记）！');
           return { triggered: true };
         }
       },
@@ -12450,7 +12450,7 @@
             });
           }
           safeStress(state, unit, 5, '时空裂隙');
-          logMech(state, '🌀 [犹格门扉6件] 每 3 回合全技能 CD -1，自身 +5 压力！');
+          logMech(state, '🌀 [犹格门扉6件] 每 3 回合全技能冷却 -1，自身 +5 压力！');
           return { triggered: true };
         }
       }
@@ -12660,7 +12660,7 @@
       onPhase2(state, boss) {
         boss.stealth = 1;
         livingHeroes(state).forEach((h) => pushMod(h, 'dodge', -10, 2, '鸦群袭目', 'b_cm_mor:dodge'));
-        logMech(state, '🐦‍⬛ [二阶段·鸦群蔽空] Boss 遁入 1T 潜行，英雄全体闪避 -10！');
+        logMech(state, '🐦‍⬛ [二阶段·鸦群蔽空] Boss 遁入1回合潜行，英雄全体闪避 -10！');
         return { triggered: true };
       }
     },
@@ -12714,7 +12714,7 @@
       onPhase2(state, boss) {
         const low = livingHeroes(state).sort((a, b) => (a.hp || 0) - (b.hp || 0))[0];
         if (low) { low.marked = 3; safeStress(state, low, 10, '天平判死'); }
-        logMech(state, '⚖️ [二阶段·天平判死] 锁定最残血英雄 3T 标记并 +10 压力！');
+        logMech(state, '⚖️ [二阶段·天平判死] 锁定最残血英雄3回合标记并 +10 压力！');
         return { triggered: true };
       }
     },
@@ -12727,7 +12727,7 @@
       onPhase2(state, boss) {
         livingHeroes(state).forEach((h) => pushMod(h, 'spd', -3, 2, '石化僵硬', 'b_mh_med:spd'));
         pushMod(boss, 'acc', 12, 2, '蛇发锁目', 'b_mh_med:acc');
-        logMech(state, '🐍 [二阶段·石化死域] 英雄全员减速 -3（2T），Boss 命中 +12！');
+        logMech(state, '🐍 [二阶段·石化死域] 英雄全员减速 -3（2回合），Boss 命中 +12！');
         return { triggered: true };
       }
     },
@@ -12755,7 +12755,7 @@
       onPhase2(state, boss) {
         boss.riposteTurns = Math.max(boss.riposteTurns || 0, 2);
         pushMod(boss, 'dmgPct', 16, 2, '十首狂怒', 'b_ac_rav:dmg');
-        logMech(state, '⚔️ [二阶段·十首反击阵] Boss 开启 2T 反击且增伤 +16%！');
+        logMech(state, '⚔️ [二阶段·十首反击阵] Boss 开启2回合反击且增伤 +16%！');
         return { triggered: true };
       }
     },
@@ -12781,7 +12781,7 @@
       onPhase2(state, boss) {
         livingHeroes(state).forEach((h) => addDot(h, 'bleed', 4, 2));
         pushMod(boss, 'spd', 3, 2, '血母狂步', 'b_ac_kal:spd');
-        logMech(state, '🩸 [二阶段·迦梨血舞] 全队流血（4/2T），Boss 速度 +3！');
+        logMech(state, '🩸 [二阶段·迦梨血舞] 全队流血（每回合4点·2回合），Boss 速度 +3！');
         return { triggered: true };
       }
     },
@@ -12821,7 +12821,7 @@
       onPhase2(state, boss) {
         boss.stealth = 1;
         livingHeroes(state).forEach((h) => safeStress(state, h, 9, '杀生石低语'));
-        logMech(state, '🦊 [二阶段·杀生石幻境] Boss 潜行 1T，全队 +9 压力！');
+        logMech(state, '🦊 [二阶段·杀生石幻境] Boss 潜行 1回合，全队 +9 压力！');
         return { triggered: true };
       }
     },
@@ -12875,7 +12875,7 @@
       onPhase2(state, boss) {
         boss.stealth = 1;
         safeTorch(state, -15);
-        logMech(state, '🪞 [二阶段·暗镜隐匿] Boss 潜行 1T 并压低火把 -15！');
+        logMech(state, '🪞 [二阶段·暗镜隐匿] Boss 潜行1回合并压低火把 -15！');
         return { triggered: true };
       }
     },
@@ -12888,7 +12888,7 @@
       onPhase2(state, boss) {
         safeTorch(state, 18);
         livingHeroes(state).forEach((h) => addDot(h, 'burn', 4, 2));
-        logMech(state, '☀️ [二阶段·血日暴晒] 强燃火把 +18 并令全队灼烧（4/2T）！');
+        logMech(state, '☀️ [二阶段·血日暴晒] 强燃火把 +18 并令全队灼烧（每回合4点·2回合）！');
         return { triggered: true };
       }
     },
@@ -12928,7 +12928,7 @@
       ],
       onPhase2(state, boss) {
         livingHeroes(state).forEach((h) => { h.marked = 2; pushMod(h, 'dodge', -12, 2, '黄印烙身', 'b_ra_has:dodge'); });
-        logMech(state, '👑 [二阶段·黄印遍布] 全队被标记 2T 且闪避 -12！');
+        logMech(state, '👑 [二阶段·黄印遍布] 全队被标记2回合且闪避 -12！');
         return { triggered: true };
       }
     },
@@ -12954,7 +12954,7 @@
       onPhase2(state, boss) {
         livingHeroes(state).forEach((h) => pushMod(h, 'spd', -4, 2, '时空凝滞', 'b_ra_yog:spd'));
         boss.shield = (boss.shield || 0) + 24;
-        logMech(state, '🔮 [二阶段·万物归一] 全队减速 -4（2T），Boss 获 24 时空护盾！');
+        logMech(state, '🔮 [二阶段·万物归一] 全队减速 -4（2回合），Boss 获 24 时空护盾！');
         return { triggered: true };
       }
     }
@@ -13049,7 +13049,7 @@
       if ((state.torch == null ? 60 : state.torch) > 45 || (enemy.stealth || 0) > 0) return null;
       enemy.stealth = 1;
       pushMod(enemy, 'crit', 12, 1, '暗影伏击', 'mp_sa:crit');
-      logMech(state, `👤 [暗影伏击] ${enemy.zh_name || enemy.id} 借暗光遁入 1T 潜行！`);
+      logMech(state, `👤 [暗影伏击] ${enemy.zh_name || enemy.id} 借暗光遁入1回合潜行！`);
       return { triggered: true };
     },
     pack_enrager(state, enemy) {
@@ -13237,14 +13237,14 @@
     ds_whale: {
       branchA: {
         evoId: 'evo_ds_whale_a', name: '深渊回响护卫', hook: 'on_hurt',
-        desc: '受击时将 1 层冻结溅射至攻击者相邻敌人，并赋予自身 1T 反击',
+        desc: '受击时将 1 层冻结溅射至攻击者相邻敌人，并赋予自身1回合反击',
         apply(state, ctx) {
           const { unit, attacker } = ctx;
           if (!attacker || attacker.dead) return null;
           unit.riposteTurns = Math.max(unit.riposteTurns || 0, 1);
           const adj = (state.enemies || []).find((e) => !e.dead && !e.isCorpse && Math.abs((e.rank || 1) - (attacker.rank || 1)) === 1);
           if (adj) { if (!adj.elements) adj.elements = {}; adj.elements.freeze = 2; }
-          logMech(state, '🐋 [进化·深渊回响护卫] 冻结波及相邻敌人并激发 1T 反击！');
+          logMech(state, '🐋 [进化·深渊回响护卫] 冻结波及相邻敌人并激发1回合反击！');
           return { triggered: true };
         }
       },
@@ -13304,7 +13304,7 @@
       },
       branchB: {
         evoId: 'evo_claude_flame_b', name: '辉阳盲目审判', hook: 'on_hit',
-        desc: '高光命中时驱散目标潜行并施加 2T 致盲（命中 -14）',
+        desc: '高光命中时驱散目标潜行并施加2回合致盲（命中 -14）',
         apply(state, ctx) {
           const { target } = ctx;
           if (!target || target.dead || (state.torch == null ? 60 : state.torch) < 65) return null;
@@ -13319,12 +13319,12 @@
     gemini_cat: {
       branchA: {
         evoId: 'evo_gemini_cat_a', name: '双星相位折跃', hook: 'on_reaction',
-        desc: '触发元素反应后自动前/后跃 1 格并赋予自身 1T 潜行',
+        desc: '触发元素反应后自动前/后跃 1 格并赋予自身1回合潜行',
         apply(state, ctx) {
           const { unit } = ctx;
           safeMove(state, unit, (unit.rank || 1) <= 2 ? 1 : -1);
           unit.stealth = Math.max(unit.stealth || 0, 1);
-          logMech(state, '✨ [进化·双星相位折跃] 反应触发相位换位并潜行 1T！');
+          logMech(state, '✨ [进化·双星相位折跃] 反应触发相位换位并潜行 1回合！');
           return { triggered: true };
         }
       },
@@ -13357,7 +13357,7 @@
       },
       branchB: {
         evoId: 'evo_grok_vamp_b', name: '腥红瘟疫传染', hook: 'on_kill',
-        desc: '击杀流血目标时将其流血传染给全体存活敌人（3/2T）',
+        desc: '击杀流血目标时将其流血传染给全体存活敌人（每回合3点·2回合）',
         apply(state, ctx) {
           (state.enemies || []).forEach((e) => { if (!e.dead && !e.isCorpse) addDot(e, 'bleed', 3, 2); });
           logMech(state, '🦇 [进化·腥红瘟疫传染] 击杀将流血扩散至敌方全员！');
@@ -13369,7 +13369,7 @@
     sd_seed: {
       branchA: {
         evoId: 'evo_sd_seed_a', name: '元素残余链爆', hook: 'on_reaction',
-        desc: '反应残余溢出时顺带削弱目标护甲 -14%（2T）并附着感电',
+        desc: '反应残余溢出时顺带削弱目标护甲 -14%（2回合）并附着感电',
         apply(state, ctx) {
           const { target } = ctx;
           if (!target || target.dead) return null;
@@ -13399,7 +13399,7 @@
     minimax_conch: {
       branchA: {
         evoId: 'evo_minimax_conch_a', name: '潮汐逆流拉阵', hook: 'on_hit',
-        desc: '命中后排敌人时将其拉前 1 格并赋予冻结元素（2T）',
+        desc: '命中后排敌人时将其拉前 1 格并赋予冻结元素（2回合）',
         apply(state, ctx) {
           const { target } = ctx;
           if (!target || target.dead || (target.rank || 1) < 3) return null;
@@ -13412,7 +13412,7 @@
       },
       branchB: {
         evoId: 'evo_minimax_conch_b', name: '海螺安魂回声', hook: 'on_turn_start',
-        desc: '若有队友压力 >=45，自动为其减压 8 并赋予 1T +8 护盾',
+        desc: '若有队友压力 >=45，自动为其减压 8 并赋予1回合+8 护盾',
         apply(state, ctx) {
           const ally = (state.heroes || []).find((h) => !h.dead && (h.stress || 0) >= 45);
           if (!ally) return null;
@@ -13440,7 +13440,7 @@
       },
       branchB: {
         evoId: 'evo_kimi_moon_b', name: '双标连环悬赏', hook: 'on_kill',
-        desc: '击杀时同时标记 2 名存活敌人（2T）并掠金 +60G',
+        desc: '击杀时同时标记 2 名存活敌人（2回合）并掠金 +60G',
         apply(state, ctx) {
           const living = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse).slice(0, 2);
           if (!living.length) return null;
@@ -13467,7 +13467,7 @@
       },
       branchB: {
         evoId: 'evo_glm_fox_b', name: '熄灯狐雾遁形', hook: 'on_turn_start',
-        desc: '火把 <=40 起手赋予全队 1T 闪避 +10 且自身自动进潜行',
+        desc: '火把 <=40 起手赋予全队1回合闪避 +10 且自身自动进潜行',
         apply(state, ctx) {
           const { unit } = ctx;
           if ((state.torch == null ? 60 : state.torch) > 40) return null;
@@ -13482,7 +13482,7 @@
     qwen_summon: {
       branchA: {
         evoId: 'evo_qwen_summon_a', name: '矩阵分流拦截', hook: 'on_hurt',
-        desc: '受击时召唤微蜂反击攻击者 7 真伤并挂感电（2T）',
+        desc: '受击时召唤微蜂反击攻击者 7 真伤并挂感电（2回合）',
         apply(state, ctx) {
           const { attacker } = ctx;
           if (!attacker || attacker.dead) return null;
@@ -13539,25 +13539,25 @@
     mistral_baguette: {
       branchA: {
         evoId: 'evo_mistral_baguette_a', name: '华尔兹穿插换位', hook: 'on_hit',
-        desc: '暴击时强制与身前/身后队友换位并双双获得 1T 闪避 +12',
+        desc: '暴击时强制与身前/身后队友换位并双双获得1回合闪避 +12',
         apply(state, ctx) {
           const { unit, isCrit } = ctx;
           if (!isCrit) return null;
           safeMove(state, unit, (unit.rank || 1) <= 2 ? 1 : -1);
           pushMod(unit, 'dodge', 12, 1, '华尔兹滑步', 'evo_mis_a:dodge');
-          logMech(state, '🥖 [进化·华尔兹穿插换位] 暴击换位并获 1T 闪避 +12！');
+          logMech(state, '🥖 [进化·华尔兹穿插换位] 暴击换位并获1回合闪避 +12！');
           return { triggered: true };
         }
       },
       branchB: {
         evoId: 'evo_mistral_baguette_b', name: '断头台连斩刷新', hook: 'on_kill',
-        desc: '1–2 号位击杀敌人时刷新自身所有技能 CD 并恢复 1T 反击',
+        desc: '1–2 号位击杀敌人时刷新自身所有技能冷却 并恢复1回合反击',
         apply(state, ctx) {
           const { unit } = ctx;
           if ((unit.rank || 1) > 2) return null;
           if (unit.cooldowns) Object.keys(unit.cooldowns).forEach((k) => { unit.cooldowns[k] = 0; });
           unit.riposteTurns = Math.max(unit.riposteTurns || 0, 1);
-          logMech(state, '🥖 [进化·断头台连斩刷新] 前排击杀全 CD 清零并获 1T 反击！');
+          logMech(state, '🥖 [进化·断头台连斩刷新] 前排击杀全部冷却 清零并获1回合反击！');
           return { triggered: true };
         }
       }
@@ -13566,7 +13566,7 @@
     llama_alpaca: {
       branchA: {
         evoId: 'evo_llama_alpaca_a', name: '咒缚连锁拖拽', hook: 'on_hit',
-        desc: '高压 >=35 命中时将敌人向前拉 1 格并施加 2T 禁位移锚定',
+        desc: '高压 >=35 命中时将敌人向前拉 1 格并施加2回合禁位移锚定',
         apply(state, ctx) {
           const { unit, target } = ctx;
           if (!target || target.dead || (unit.stress || 0) < 35) return null;
@@ -13593,7 +13593,7 @@
     longcat_hunter: {
       branchA: {
         evoId: 'evo_longcat_hunter_a', name: '破蓄追魂连弩', hook: 'on_hit',
-        desc: '命中体型 >=2 或 Boss 目标时顺带震落其蓄力并附着流血（4/2T）',
+        desc: '命中体型 >=2 或 Boss 目标时顺带震落其蓄力并附着流血（每回合4点·2回合）',
         apply(state, ctx) {
           const { target } = ctx;
           if (!target || target.dead || ((target.size || 1) < 2 && target.tier !== 'boss')) return null;
@@ -13620,13 +13620,13 @@
     mimo_jester: {
       branchA: {
         evoId: 'evo_mimo_jester_a', name: '连锁乱阵傀儡戏', hook: 'on_hit',
-        desc: '命中后强制互换目标与相邻敌人站位并施加 2T 失神破绽（闪避 -15）',
+        desc: '命中后强制互换目标与相邻敌人站位并施加2回合失神破绽（闪避 -15）',
         apply(state, ctx) {
           const { target } = ctx;
           if (!target || target.dead) return null;
           safeMove(state, target, (target.rank || 1) <= 2 ? 1 : -1);
           pushMod(target, 'dodge', -15, 2, '失神破绽', 'evo_mim_a:dodge');
-          logMech(state, '🎭 [进化·连锁乱阵傀儡戏] 强制错位并挂 2T 失神破绽！');
+          logMech(state, '🎭 [进化·连锁乱阵傀儡戏] 强制错位并挂2回合失神破绽！');
           return { triggered: true };
         }
       },
@@ -14960,7 +14960,7 @@
         idx: 3, id: 'mim_s2_finale_pyrotechnics', zh: '谢幕烟火连环爆', icon: '🎆',
         primitive: 'delayed_bomb',
         rule: { fireworkDetonatesAllMarksAndTiles: true, blindBacklineOnDetonate: true },
-        desc: '谢幕礼花雷引爆点燃全香雾格，并令敌后排双格致盲1T。',
+        desc: '谢幕礼花雷引爆点燃全香雾格，并令敌后排双格致盲1回合。',
         synergyHook: '安可态换位技命中带雷敌，提前引爆并续埋1枚。'
       },
       {
@@ -15117,7 +15117,7 @@
           "onEnemyStrike": "push_1_and_recoil"
         }
       },
-      "desc": "【结构突变】沧澜潮幕盾在受护格位立起「潮墙格(2T)」，攻击该格的敌人必被浪涌反震击退1格。",
+      "desc": "【结构突变】沧澜潮幕盾在受护格位立起「潮墙格(2回合)」，攻击该格的敌人必被浪涌反震击退1格。",
       "addEff": {
         "type": "struct_whale_s1_tidewall",
         "structKind": "tile_zone",
@@ -15125,7 +15125,7 @@
       },
       "passive": {
         "zh": "潮墙护阵·构型",
-        "desc": "【结构突变】沧澜潮幕盾在受护格位立起「潮墙格(2T)」，攻击该格的敌人必被浪涌反震击退1格。",
+        "desc": "【结构突变】沧澜潮幕盾在受护格位立起「潮墙格(2回合)」，攻击该格的敌人必被浪涌反震击退1格。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "freeze"
@@ -15189,7 +15189,7 @@
           "splashAdj": true
         }
       },
-      "desc": "【结构突变】极渊寒流扫在目标脚下埋设「潜冰引信(2T)」，倒计时归零冻结目标并波及相邻格位。",
+      "desc": "【结构突变】极渊寒流扫在目标脚下埋设「潜冰引信(2回合)」，倒计时归零冻结目标并波及相邻格位。",
       "addEff": {
         "type": "struct_whale_s1_frost_mine",
         "structKind": "delayed_bomb",
@@ -15197,7 +15197,7 @@
       },
       "passive": {
         "zh": "潜冰延迟雷·构型",
-        "desc": "【结构突变】极渊寒流扫在目标脚下埋设「潜冰引信(2T)」，倒计时归零冻结目标并波及相邻格位。",
+        "desc": "【结构突变】极渊寒流扫在目标脚下埋设「潜冰引信(2回合)」，倒计时归零冻结目标并波及相邻格位。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "freeze"
@@ -15223,7 +15223,7 @@
           "cleanseOnTrigger": true
         }
       },
-      "desc": "【结构突变】苦修代承契与队友建立「同潮链(2T)」，分摊50%直伤并将队友1层异常转为自身护盾。",
+      "desc": "【结构突变】苦修代承契与队友建立「同潮链(2回合)」，分摊50%直伤并将队友1层异常转为自身护盾。",
       "addEff": {
         "type": "struct_whale_s1_martyr_link",
         "structKind": "unit_link",
@@ -15231,7 +15231,7 @@
       },
       "passive": {
         "zh": "同潮承伤链·构型",
-        "desc": "【结构突变】苦修代承契与队友建立「同潮链(2T)」，分摊50%直伤并将队友1层异常转为自身护盾。",
+        "desc": "【结构突变】苦修代承契与队友建立「同潮链(2回合)」，分摊50%直伤并将队友1层异常转为自身护盾。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "freeze"
@@ -15365,7 +15365,7 @@
           "detonateOnPush": true
         }
       },
-      "desc": "【结构突变】逆鳞坠天爆改写为埋设「余烬核(1T)」，若目标在倒计时内被推拉移位则立刻提前引爆。",
+      "desc": "【结构突变】逆鳞坠天爆改写为埋设「余烬核(1回合)」，若目标在倒计时内被推拉移位则立刻提前引爆。",
       "addEff": {
         "type": "struct_dragon_s1_cinder_bomb",
         "structKind": "delayed_bomb",
@@ -15373,7 +15373,7 @@
       },
       "passive": {
         "zh": "余烬延时核·构型",
-        "desc": "【结构突变】逆鳞坠天爆改写为埋设「余烬核(1T)」，若目标在倒计时内被推拉移位则立刻提前引爆。",
+        "desc": "【结构突变】逆鳞坠天爆改写为埋设「余烬核(1回合)」，若目标在倒计时内被推拉移位则立刻提前引爆。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "burn"
@@ -15432,7 +15432,7 @@
           "onEnemyStrike": "inflict_burn"
         }
       },
-      "desc": "【结构突变】腾空龙鳞甲不再单纯叠甲，而在自身格位铺设「熔壳格(2T)」，近战触碰者必吃灼烧。",
+      "desc": "【结构突变】腾空龙鳞甲不再单纯叠甲，而在自身格位铺设「熔壳格(2回合)」，近战触碰者必吃灼烧。",
       "addEff": {
         "type": "struct_dragon_s1_molten_tile",
         "structKind": "tile_zone",
@@ -15440,7 +15440,7 @@
       },
       "passive": {
         "zh": "泄压熔壳格·构型",
-        "desc": "【结构突变】腾空龙鳞甲不再单纯叠甲，而在自身格位铺设「熔壳格(2T)」，近战触碰者必吃灼烧。",
+        "desc": "【结构突变】腾空龙鳞甲不再单纯叠甲，而在自身格位铺设「熔壳格(2回合)」，近战触碰者必吃灼烧。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "burn"
@@ -15535,7 +15535,7 @@
           "onEnter": "burn_and_mark"
         }
       },
-      "desc": "【结构突变】向阳齐燃火在敌方前两格种下「日冕格(2T)」，敌方踏入或被推入时附加灼烧与标记。",
+      "desc": "【结构突变】向阳齐燃火在敌方前两格种下「日冕格(2回合)」，敌方踏入或被推入时附加灼烧与标记。",
       "addEff": {
         "type": "struct_flame_s1_sun_tile",
         "structKind": "tile_zone",
@@ -15543,7 +15543,7 @@
       },
       "passive": {
         "zh": "日冕灼烧格·构型",
-        "desc": "【结构突变】向阳齐燃火在敌方前两格种下「日冕格(2T)」，敌方踏入或被推入时附加灼烧与标记。",
+        "desc": "【结构突变】向阳齐燃火在敌方前两格种下「日冕格(2回合)」，敌方踏入或被推入时附加灼烧与标记。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "burn"
@@ -15569,7 +15569,7 @@
           "scalesWithTorch": true
         }
       },
-      "desc": "【结构突变】圣焰耀斑爆改写为「圣火引信(2T)」，引爆时若火把≥75则额外扩散至敌方全体。",
+      "desc": "【结构突变】圣焰耀斑爆改写为「圣火引信(2回合)」，引爆时若火把≥75则额外扩散至敌方全体。",
       "addEff": {
         "type": "struct_flame_s1_delayed_pyre",
         "structKind": "delayed_bomb",
@@ -15577,7 +15577,7 @@
       },
       "passive": {
         "zh": "延时圣火葬·构型",
-        "desc": "【结构突变】圣焰耀斑爆改写为「圣火引信(2T)」，引爆时若火把≥75则额外扩散至敌方全体。",
+        "desc": "【结构突变】圣焰耀斑爆改写为「圣火引信(2回合)」，引爆时若火把≥75则额外扩散至敌方全体。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "burn"
@@ -15601,7 +15601,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】暖阳心火盾与队友结成「共明链(2T)」，队友每受10点压力即转化为+5全局火把。",
+      "desc": "【结构突变】暖阳心火盾与队友结成「共明链(2回合)」，队友每受10点压力即转化为+5全局火把。",
       "addEff": {
         "type": "struct_flame_s1_hearth_link",
         "structKind": "unit_link",
@@ -15609,7 +15609,7 @@
       },
       "passive": {
         "zh": "暖炉共明链·构型",
-        "desc": "【结构突变】暖阳心火盾与队友结成「共明链(2T)」，队友每受10点压力即转化为+5全局火把。",
+        "desc": "【结构突变】暖阳心火盾与队友结成「共明链(2回合)」，队友每受10点压力即转化为+5全局火把。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "burn"
@@ -15730,7 +15730,7 @@
           "swapOnDetonate": true
         }
       },
-      "desc": "【结构突变】星界幻影袭埋下「维度折叠引信(1T)」，引爆时强制将目标与队尾敌人对调站位。",
+      "desc": "【结构突变】星界幻影袭埋下「维度折叠引信(1回合)」，引爆时强制将目标与队尾敌人对调站位。",
       "addEff": {
         "type": "struct_cat_s1_rift_bomb",
         "structKind": "delayed_bomb",
@@ -15738,7 +15738,7 @@
       },
       "passive": {
         "zh": "维度折叠雷·构型",
-        "desc": "【结构突变】星界幻影袭埋下「维度折叠引信(1T)」，引爆时强制将目标与队尾敌人对调站位。",
+        "desc": "【结构突变】星界幻影袭埋下「维度折叠引信(1回合)」，引爆时强制将目标与队尾敌人对调站位。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "void"
@@ -15763,7 +15763,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】双子维度索将两名敌人绑成「星索链(2T)」，任一目标受元素反应时另一目标同步承受40%溅射。",
+      "desc": "【结构突变】双子维度索将两名敌人绑成「星索链(2回合)」，任一目标受元素反应时另一目标同步承受40%溅射。",
       "addEff": {
         "type": "struct_cat_s1_twin_tether",
         "structKind": "unit_link",
@@ -15771,7 +15771,7 @@
       },
       "passive": {
         "zh": "双子星索链·构型",
-        "desc": "【结构突变】双子维度索将两名敌人绑成「星索链(2T)」，任一目标受元素反应时另一目标同步承受40%溅射。",
+        "desc": "【结构突变】双子维度索将两名敌人绑成「星索链(2回合)」，任一目标受元素反应时另一目标同步承受40%溅射。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "void"
@@ -15798,7 +15798,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】猩红血幕宴将自身与目标绑为「鲜血链接(2T)」：目标掉血自身回血，自身受击45%转嫁目标。",
+      "desc": "【结构突变】猩红血幕宴将自身与目标绑为「鲜血链接(2回合)」：目标掉血自身回血，自身受击45%转嫁目标。",
       "addEff": {
         "type": "struct_vamp_s1_blood_tether",
         "structKind": "unit_link",
@@ -15806,7 +15806,7 @@
       },
       "passive": {
         "zh": "鲜血透支链·构型",
-        "desc": "【结构突变】猩红血幕宴将自身与目标绑为「鲜血链接(2T)」：目标掉血自身回血，自身受击45%转嫁目标。",
+        "desc": "【结构突变】猩红血幕宴将自身与目标绑为「鲜血链接(2回合)」：目标掉血自身回血，自身受击45%转嫁目标。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "bleed"
@@ -15832,7 +15832,7 @@
           "onTurnEnd": "bleed_and_heal_caster"
         }
       },
-      "desc": "【结构突变】绯红恶语咒在目标脚下化出「血池格(2T)」，停留其中的敌人回合末流血并反哺吸血鬼生命。",
+      "desc": "【结构突变】绯红恶语咒在目标脚下化出「血池格(2回合)」，停留其中的敌人回合末流血并反哺吸血鬼生命。",
       "addEff": {
         "type": "struct_vamp_s1_crimson_trap",
         "structKind": "tile_zone",
@@ -15840,7 +15840,7 @@
       },
       "passive": {
         "zh": "血池陷落格·构型",
-        "desc": "【结构突变】绯红恶语咒在目标脚下化出「血池格(2T)」，停留其中的敌人回合末流血并反哺吸血鬼生命。",
+        "desc": "【结构突变】绯红恶语咒在目标脚下化出「血池格(2回合)」，停留其中的敌人回合末流血并反哺吸血鬼生命。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "bleed"
@@ -15865,7 +15865,7 @@
           "detonateAllBleed": true
         }
       },
-      "desc": "【结构突变】圣杯凝血爆改为埋设「凝血定时咒(2T)」，引爆时立刻结算目标身上全部剩余流血层数。",
+      "desc": "【结构突变】圣杯凝血爆改为埋设「凝血定时咒(2回合)」，引爆时立刻结算目标身上全部剩余流血层数。",
       "addEff": {
         "type": "struct_vamp_s1_clot_bomb",
         "structKind": "delayed_bomb",
@@ -15873,7 +15873,7 @@
       },
       "passive": {
         "zh": "凝血延时爆·构型",
-        "desc": "【结构突变】圣杯凝血爆改为埋设「凝血定时咒(2T)」，引爆时立刻结算目标身上全部剩余流血层数。",
+        "desc": "【结构突变】圣杯凝血爆改为埋设「凝血定时咒(2回合)」，引爆时立刻结算目标身上全部剩余流血层数。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "bleed"
@@ -15975,7 +15975,7 @@
           "elem": "shock"
         }
       },
-      "desc": "【结构突变】霜雷超导弹在目标格位铺设「超导地表(2T)」，任意敌方踏入即自动触发霜雷反应。",
+      "desc": "【结构突变】霜雷超导弹在目标格位铺设「超导地表(2回合)」，任意敌方踏入即自动触发霜雷反应。",
       "addEff": {
         "type": "struct_sd_s1_frost_shock_tile",
         "structKind": "tile_zone",
@@ -15983,7 +15983,7 @@
       },
       "passive": {
         "zh": "超导元素格·构型",
-        "desc": "【结构突变】霜雷超导弹在目标格位铺设「超导地表(2T)」，任意敌方踏入即自动触发霜雷反应。",
+        "desc": "【结构突变】霜雷超导弹在目标格位铺设「超导地表(2回合)」，任意敌方踏入即自动触发霜雷反应。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "shock"
@@ -16009,7 +16009,7 @@
           "preventMove": true
         }
       },
-      "desc": "【结构突变】神经毒瘫网在敌方2–3号位织出「封锁毒网(2T)」，禁止站位移动并施加剧毒。",
+      "desc": "【结构突变】神经毒瘫网在敌方2–3号位织出「封锁毒网(2回合)」，禁止站位移动并施加剧毒。",
       "addEff": {
         "type": "struct_sd_s1_toxin_web_tile",
         "structKind": "tile_zone",
@@ -16017,7 +16017,7 @@
       },
       "passive": {
         "zh": "毒网封锁格·构型",
-        "desc": "【结构突变】神经毒瘫网在敌方2–3号位织出「封锁毒网(2T)」，禁止站位移动并施加剧毒。",
+        "desc": "【结构突变】神经毒瘫网在敌方2–3号位织出「封锁毒网(2回合)」，禁止站位移动并施加剧毒。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "shock"
@@ -16042,7 +16042,7 @@
           "spreadDotsToAdj": true
         }
       },
-      "desc": "【结构突变】异变瘟疫罐改写为埋设「瘟疫罐(2T)」，引爆时将目标所有持续异常完整复制给左右相邻格。",
+      "desc": "【结构突变】异变瘟疫罐改写为埋设「瘟疫罐(2回合)」，引爆时将目标所有持续异常完整复制给左右相邻格。",
       "addEff": {
         "type": "struct_sd_s1_plague_bomb",
         "structKind": "delayed_bomb",
@@ -16050,7 +16050,7 @@
       },
       "passive": {
         "zh": "瘟疫延时罐·构型",
-        "desc": "【结构突变】异变瘟疫罐改写为埋设「瘟疫罐(2T)」，引爆时将目标所有持续异常完整复制给左右相邻格。",
+        "desc": "【结构突变】异变瘟疫罐改写为埋设「瘟疫罐(2回合)」，引爆时将目标所有持续异常完整复制给左右相邻格。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "shock"
@@ -16104,7 +16104,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】过载电链爆将相邻两名敌人连成「导电链(2T)」，任一触发元素反应时自动二次传导。",
+      "desc": "【结构突变】过载电链爆将相邻两名敌人连成「导电链(2回合)」，任一触发元素反应时自动二次传导。",
       "addEff": {
         "type": "struct_sd_s1_overload_link",
         "structKind": "unit_link",
@@ -16112,7 +16112,7 @@
       },
       "passive": {
         "zh": "过载导电链·构型",
-        "desc": "【结构突变】过载电链爆将相邻两名敌人连成「导电链(2T)」，任一触发元素反应时自动二次传导。",
+        "desc": "【结构突变】过载电链爆将相邻两名敌人连成「导电链(2回合)」，任一触发元素反应时自动二次传导。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "shock"
@@ -16140,7 +16140,7 @@
           "onAllyAct": "heal_stress_and_echo"
         }
       },
-      "desc": "【结构突变】潮汐咏叹调在我方格位展开「共鸣音域(2T)」，站在此格出手的队友减压并触发音波回响。",
+      "desc": "【结构突变】潮汐咏叹调在我方格位展开「共鸣音域(2回合)」，站在此格出手的队友减压并触发音波回响。",
       "addEff": {
         "type": "struct_mmx_s1_sonic_zone",
         "structKind": "tile_zone",
@@ -16148,7 +16148,7 @@
       },
       "passive": {
         "zh": "共鸣音域格·构型",
-        "desc": "【结构突变】潮汐咏叹调在我方格位展开「共鸣音域(2T)」，站在此格出手的队友减压并触发音波回响。",
+        "desc": "【结构突变】潮汐咏叹调在我方格位展开「共鸣音域(2回合)」，站在此格出手的队友减压并触发音波回响。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "freeze"
@@ -16237,7 +16237,7 @@
           "repeatLastSkillAtHalf": true
         }
       },
-      "desc": "【结构突变】螺壳共鸣章埋下「延迟和弦(1T)」，下回合末自动再回放一次本回合最高元素技。",
+      "desc": "【结构突变】螺壳共鸣章埋下「延迟和弦(1回合)」，下回合末自动再回放一次本回合最高元素技。",
       "addEff": {
         "type": "struct_mmx_s1_echo_bomb",
         "structKind": "delayed_bomb",
@@ -16245,7 +16245,7 @@
       },
       "passive": {
         "zh": "延迟和弦爆·构型",
-        "desc": "【结构突变】螺壳共鸣章埋下「延迟和弦(1T)」，下回合末自动再回放一次本回合最高元素技。",
+        "desc": "【结构突变】螺壳共鸣章埋下「延迟和弦(1回合)」，下回合末自动再回放一次本回合最高元素技。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "freeze"
@@ -16269,7 +16269,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】破浪音波刺同时连结1名队友进入「和声链(2T)」，海螺每次治疗或减压同步共享给连结队友。",
+      "desc": "【结构突变】破浪音波刺同时连结1名队友进入「和声链(2回合)」，海螺每次治疗或减压同步共享给连结队友。",
       "addEff": {
         "type": "struct_mmx_s1_harmony_link",
         "structKind": "unit_link",
@@ -16277,7 +16277,7 @@
       },
       "passive": {
         "zh": "和声共鸣链·构型",
-        "desc": "【结构突变】破浪音波刺同时连结1名队友进入「和声链(2T)」，海螺每次治疗或减压同步共享给连结队友。",
+        "desc": "【结构突变】破浪音波刺同时连结1名队友进入「和声链(2回合)」，海螺每次治疗或减压同步共享给连结队友。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "freeze"
@@ -16345,7 +16345,7 @@
           "executeBelowPct": 25
         }
       },
-      "desc": "【结构突变】银月悬赏印附加「定时处决印(2T)」，倒计时结束时若目标血量低于25%直接斩杀。",
+      "desc": "【结构突变】银月悬赏印附加「定时处决印(2回合)」，倒计时结束时若目标血量低于25%直接斩杀。",
       "addEff": {
         "type": "struct_kimi_s1_bounty_bomb",
         "structKind": "delayed_bomb",
@@ -16353,7 +16353,7 @@
       },
       "passive": {
         "zh": "悬赏定时印·构型",
-        "desc": "【结构突变】银月悬赏印附加「定时处决印(2T)」，倒计时结束时若目标血量低于25%直接斩杀。",
+        "desc": "【结构突变】银月悬赏印附加「定时处决印(2回合)」，倒计时结束时若目标血量低于25%直接斩杀。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "sunder"
@@ -16379,7 +16379,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】月辉照明弹拉升25点全局火把并在敌方后排立起「月光聚光格(2T)」，破除潜行与闪避。",
+      "desc": "【结构突变】月辉照明弹拉升25点全局火把并在敌方后排立起「月光聚光格(2回合)」，破除潜行与闪避。",
       "addEff": {
         "type": "struct_kimi_s1_flare_torch",
         "structKind": "torch_trade",
@@ -16387,7 +16387,7 @@
       },
       "passive": {
         "zh": "信号照明域·构型",
-        "desc": "【结构突变】月辉照明弹拉升25点全局火把并在敌方后排立起「月光聚光格(2T)」，破除潜行与闪避。",
+        "desc": "【结构突变】月辉照明弹拉升25点全局火把并在敌方后排立起「月光聚光格(2回合)」，破除潜行与闪避。",
         "mods": {
           "structKind": "torch_trade",
           "onHitElem": "sunder"
@@ -16443,7 +16443,7 @@
           "onMove": "trigger_snipe"
         }
       },
-      "desc": "【结构突变】新月弹幕射在敌方2–3号位布设「月轮封锁区(2T)」，敌人移出或移入时自动补射一箭。",
+      "desc": "【结构突变】新月弹幕射在敌方2–3号位布设「月轮封锁区(2回合)」，敌人移出或移入时自动补射一箭。",
       "addEff": {
         "type": "struct_kimi_s1_barrage_zone",
         "structKind": "tile_zone",
@@ -16451,7 +16451,7 @@
       },
       "passive": {
         "zh": "新月弹幕区·构型",
-        "desc": "【结构突变】新月弹幕射在敌方2–3号位布设「月轮封锁区(2T)」，敌人移出或移入时自动补射一箭。",
+        "desc": "【结构突变】新月弹幕射在敌方2–3号位布设「月轮封锁区(2回合)」，敌人移出或移入时自动补射一箭。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "sunder"
@@ -16479,7 +16479,7 @@
           "onEnter": "burn_and_blind"
         }
       },
-      "desc": "【结构突变】狐火秘录篇在目标格位铺设「狐火墨阵(2T)」，敌方踏入或换位入格即吃灼烧与致盲。",
+      "desc": "【结构突变】狐火秘录篇在目标格位铺设「狐火墨阵(2回合)」，敌方踏入或换位入格即吃灼烧与致盲。",
       "addEff": {
         "type": "struct_fox_s1_ink_trap",
         "structKind": "tile_zone",
@@ -16487,7 +16487,7 @@
       },
       "passive": {
         "zh": "狐火墨阵格·构型",
-        "desc": "【结构突变】狐火秘录篇在目标格位铺设「狐火墨阵(2T)」，敌方踏入或换位入格即吃灼烧与致盲。",
+        "desc": "【结构突变】狐火秘录篇在目标格位铺设「狐火墨阵(2回合)」，敌方踏入或换位入格即吃灼烧与致盲。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "burn"
@@ -16542,7 +16542,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】九尾窃魂典将目标与自身结成「窃魂链(2T)」，目标获得任何增益时自动转移给狐娘。",
+      "desc": "【结构突变】九尾窃魂典将目标与自身结成「窃魂链(2回合)」，目标获得任何增益时自动转移给狐娘。",
       "addEff": {
         "type": "struct_fox_s1_soul_tether",
         "structKind": "unit_link",
@@ -16550,7 +16550,7 @@
       },
       "passive": {
         "zh": "九尾窃魂链·构型",
-        "desc": "【结构突变】九尾窃魂典将目标与自身结成「窃魂链(2T)」，目标获得任何增益时自动转移给狐娘。",
+        "desc": "【结构突变】九尾窃魂典将目标与自身结成「窃魂链(2回合)」，目标获得任何增益时自动转移给狐娘。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "void"
@@ -16607,7 +16607,7 @@
           "stunOnDetonate": true
         }
       },
-      "desc": "【结构突变】霜尾点穴手在目标体内封入「霜穴引信(2T)」，倒计时归零时冻结并打断蓄力。",
+      "desc": "【结构突变】霜尾点穴手在目标体内封入「霜穴引信(2回合)」，倒计时归零时冻结并打断蓄力。",
       "addEff": {
         "type": "struct_fox_s1_acupoint_bomb",
         "structKind": "delayed_bomb",
@@ -16615,7 +16615,7 @@
       },
       "passive": {
         "zh": "寒霜延时穴·构型",
-        "desc": "【结构突变】霜尾点穴手在目标体内封入「霜穴引信(2T)」，倒计时归零时冻结并打断蓄力。",
+        "desc": "【结构突变】霜尾点穴手在目标体内封入「霜穴引信(2回合)」，倒计时归零时冻结并打断蓄力。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "freeze"
@@ -16643,7 +16643,7 @@
           "onTurnEnd": "shock_pulse"
         }
       },
-      "desc": "【结构突变】感电机蜂阵在敌方前排布设「电蜂巢格(2T)」，每回合末对格内敌人释放感电脉冲。",
+      "desc": "【结构突变】感电机蜂阵在敌方前排布设「电蜂巢格(2回合)」，每回合末对格内敌人释放感电脉冲。",
       "addEff": {
         "type": "struct_qwen_s1_hive_tile",
         "structKind": "tile_zone",
@@ -16651,7 +16651,7 @@
       },
       "passive": {
         "zh": "蜂巢雷域格·构型",
-        "desc": "【结构突变】感电机蜂阵在敌方前排布设「电蜂巢格(2T)」，每回合末对格内敌人释放感电脉冲。",
+        "desc": "【结构突变】感电机蜂阵在敌方前排布设「电蜂巢格(2回合)」，每回合末对格内敌人释放感电脉冲。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "shock"
@@ -16750,7 +16750,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】灵阵献祭愈将濒危队友与机蜂连成「共生链(2T)」，致命伤害优先由机蜂代承。",
+      "desc": "【结构突变】灵阵献祭愈将濒危队友与机蜂连成「共生链(2回合)」，致命伤害优先由机蜂代承。",
       "addEff": {
         "type": "struct_qwen_s1_spirit_link",
         "structKind": "unit_link",
@@ -16758,7 +16758,7 @@
       },
       "passive": {
         "zh": "灵阵共生链·构型",
-        "desc": "【结构突变】灵阵献祭愈将濒危队友与机蜂连成「共生链(2T)」，致命伤害优先由机蜂代承。",
+        "desc": "【结构突变】灵阵献祭愈将濒危队友与机蜂连成「共生链(2回合)」，致命伤害优先由机蜂代承。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "heal"
@@ -16784,7 +16784,7 @@
           "splashAdj": true
         }
       },
-      "desc": "【结构突变】蜂群过载终结改写为埋设「蜂群延时核(1T)」，引爆时将感电扩散至左右相邻格。",
+      "desc": "【结构突变】蜂群过载终结改写为埋设「蜂群延时核(1回合)」，引爆时将感电扩散至左右相邻格。",
       "addEff": {
         "type": "struct_qwen_s1_swarm_bomb",
         "structKind": "delayed_bomb",
@@ -16792,7 +16792,7 @@
       },
       "passive": {
         "zh": "蜂群延时核·构型",
-        "desc": "【结构突变】蜂群过载终结改写为埋设「蜂群延时核(1T)」，引爆时将感电扩散至左右相邻格。",
+        "desc": "【结构突变】蜂群过载终结改写为埋设「蜂群延时核(1回合)」，引爆时将感电扩散至左右相邻格。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "shock"
@@ -16820,7 +16820,7 @@
           "onMove": "bleed_shred"
         }
       },
-      "desc": "【结构突变】青花碎瓷爆在敌方格位撒下「碎瓷片格(2T)」，敌人只要移位或出手即被瓷片割裂流血。",
+      "desc": "【结构突变】青花碎瓷爆在敌方格位撒下「碎瓷片格(2回合)」，敌人只要移位或出手即被瓷片割裂流血。",
       "addEff": {
         "type": "struct_wx_s1_shard_tile",
         "structKind": "tile_zone",
@@ -16828,7 +16828,7 @@
       },
       "passive": {
         "zh": "青花瓷片阵·构型",
-        "desc": "【结构突变】青花碎瓷爆在敌方格位撒下「碎瓷片格(2T)」，敌人只要移位或出手即被瓷片割裂流血。",
+        "desc": "【结构突变】青花碎瓷爆在敌方格位撒下「碎瓷片格(2回合)」，敌人只要移位或出手即被瓷片割裂流血。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "bleed"
@@ -16885,7 +16885,7 @@
           "grantStealthOnEnter": true
         }
       },
-      "desc": "【结构突变】青花烟幕阵在我方后排展开「青花烟幕格(2T)」，格内队友受远程锁定强制偏斜。",
+      "desc": "【结构突变】青花烟幕阵在我方后排展开「青花烟幕格(2回合)」，格内队友受远程锁定强制偏斜。",
       "addEff": {
         "type": "struct_wx_s1_smoke_zone",
         "structKind": "tile_zone",
@@ -16893,7 +16893,7 @@
       },
       "passive": {
         "zh": "青花烟幕域·构型",
-        "desc": "【结构突变】青花烟幕阵在我方后排展开「青花烟幕格(2T)」，格内队友受远程锁定强制偏斜。",
+        "desc": "【结构突变】青花烟幕阵在我方后排展开「青花烟幕格(2回合)」，格内队友受远程锁定强制偏斜。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "light"
@@ -16953,7 +16953,7 @@
           "restoreStanceIntact": true
         }
       },
-      "desc": "【结构突变】釉面重塑在目标身上封窑设下「釉火引信(2T)」，引爆时灼烧目标并令自身重置为完好瓷态。",
+      "desc": "【结构突变】釉面重塑在目标身上封窑设下「釉火引信(2回合)」，引爆时灼烧目标并令自身重置为完好瓷态。",
       "addEff": {
         "type": "struct_wx_s1_glaze_bomb",
         "structKind": "delayed_bomb",
@@ -16961,7 +16961,7 @@
       },
       "passive": {
         "zh": "釉火延时窑·构型",
-        "desc": "【结构突变】釉面重塑在目标身上封窑设下「釉火引信(2T)」，引爆时灼烧目标并令自身重置为完好瓷态。",
+        "desc": "【结构突变】釉面重塑在目标身上封窑设下「釉火引信(2回合)」，引爆时灼烧目标并令自身重置为完好瓷态。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "burn"
@@ -17058,7 +17058,7 @@
           "executeBelowPct": 30
         }
       },
-      "desc": "【结构突变】断头台斩决改为挂上「死刑判决(1T)」，下回合末无视护甲落下斩首处决。",
+      "desc": "【结构突变】断头台斩决改为挂上「死刑判决(1回合)」，下回合末无视护甲落下斩首处决。",
       "addEff": {
         "type": "struct_mis_s1_guillotine_bomb",
         "structKind": "delayed_bomb",
@@ -17066,7 +17066,7 @@
       },
       "passive": {
         "zh": "断头台死刑印·构型",
-        "desc": "【结构突变】断头台斩决改为挂上「死刑判决(1T)」，下回合末无视护甲落下斩首处决。",
+        "desc": "【结构突变】断头台斩决改为挂上「死刑判决(1回合)」，下回合末无视护甲落下斩首处决。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "bleed"
@@ -17093,7 +17093,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】优雅撤步挡切换「剑舞反击态」并在原格留设「格挡圆环(2T)」，敌方近战必吃缴械反刺。",
+      "desc": "【结构突变】优雅撤步挡切换「剑舞反击态」并在原格留设「格挡圆环(2回合)」，敌方近战必吃缴械反刺。",
       "addEff": {
         "type": "struct_mis_s1_parry_stance",
         "structKind": "stance_shift",
@@ -17101,7 +17101,7 @@
       },
       "passive": {
         "zh": "剑舞格挡态·构型",
-        "desc": "【结构突变】优雅撤步挡切换「剑舞反击态」并在原格留设「格挡圆环(2T)」，敌方近战必吃缴械反刺。",
+        "desc": "【结构突变】优雅撤步挡切换「剑舞反击态」并在原格留设「格挡圆环(2回合)」，敌方近战必吃缴械反刺。",
         "mods": {
           "structKind": "stance_shift",
           "onHitElem": "sunder"
@@ -17125,7 +17125,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】凝神剑意步与目标结成「决斗链(2T)」，目标攻击其他队友时法棍猫猫立即跨格拦截反刺。",
+      "desc": "【结构突变】凝神剑意步与目标结成「决斗链(2回合)」，目标攻击其他队友时法棍猫猫立即跨格拦截反刺。",
       "addEff": {
         "type": "struct_mis_s1_duel_link",
         "structKind": "unit_link",
@@ -17133,7 +17133,7 @@
       },
       "passive": {
         "zh": "决斗挑衅链·构型",
-        "desc": "【结构突变】凝神剑意步与目标结成「决斗链(2T)」，目标攻击其他队友时法棍猫猫立即跨格拦截反刺。",
+        "desc": "【结构突变】凝神剑意步与目标结成「决斗链(2回合)」，目标攻击其他队友时法棍猫猫立即跨格拦截反刺。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "sunder"
@@ -17159,7 +17159,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】宿命咒缚链绑定敌我两名单位为「转嫁链(2T)」，我方受异常或压力时自动转嫁给链接敌人。",
+      "desc": "【结构突变】宿命咒缚链绑定敌我两名单位为「转嫁链(2回合)」，我方受异常或压力时自动转嫁给链接敌人。",
       "addEff": {
         "type": "struct_lla_s1_fate_link",
         "structKind": "unit_link",
@@ -17167,7 +17167,7 @@
       },
       "passive": {
         "zh": "宿命转嫁链·构型",
-        "desc": "【结构突变】宿命咒缚链绑定敌我两名单位为「转嫁链(2T)」，我方受异常或压力时自动转嫁给链接敌人。",
+        "desc": "【结构突变】宿命咒缚链绑定敌我两名单位为「转嫁链(2回合)」，我方受异常或压力时自动转嫁给链接敌人。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "curse"
@@ -17193,7 +17193,7 @@
           "stripResist": true
         }
       },
-      "desc": "【结构突变】剥离血咒阵在敌方2–3号位刻下「剥抗血格(2T)」，站在此格的敌人免疫护甲与异常抗性失效。",
+      "desc": "【结构突变】剥离血咒阵在敌方2–3号位刻下「剥抗血格(2回合)」，站在此格的敌人免疫护甲与异常抗性失效。",
       "addEff": {
         "type": "struct_lla_s1_hex_tile",
         "structKind": "tile_zone",
@@ -17201,7 +17201,7 @@
       },
       "passive": {
         "zh": "剥抗血阵格·构型",
-        "desc": "【结构突变】剥离血咒阵在敌方2–3号位刻下「剥抗血格(2T)」，站在此格的敌人免疫护甲与异常抗性失效。",
+        "desc": "【结构突变】剥离血咒阵在敌方2–3号位刻下「剥抗血格(2回合)」，站在此格的敌人免疫护甲与异常抗性失效。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "curse"
@@ -17294,7 +17294,7 @@
           "detonateOnDebuff": true
         }
       },
-      "desc": "【结构突变】厄运反噬爆改为埋下「厄运定时咒(2T)」，期间目标每新增1个减益则倒计时提前1回合引爆。",
+      "desc": "【结构突变】厄运反噬爆改为埋下「厄运定时咒(2回合)」，期间目标每新增1个减益则倒计时提前1回合引爆。",
       "addEff": {
         "type": "struct_lla_s1_doom_bomb",
         "structKind": "delayed_bomb",
@@ -17302,7 +17302,7 @@
       },
       "passive": {
         "zh": "厄运延时咒·构型",
-        "desc": "【结构突变】厄运反噬爆改为埋下「厄运定时咒(2T)」，期间目标每新增1个减益则倒计时提前1回合引爆。",
+        "desc": "【结构突变】厄运反噬爆改为埋下「厄运定时咒(2回合)」，期间目标每新增1个减益则倒计时提前1回合引爆。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "curse"
@@ -17395,7 +17395,7 @@
           "onEnter": "bleed_and_root"
         }
       },
-      "desc": "【结构突变】寒铁捕兽夹在敌方1–3号位埋设「捕兽夹格(3T)」，敌人被推拉入格当场夹伤流血并定身。",
+      "desc": "【结构突变】寒铁捕兽夹在敌方1–3号位埋设「捕兽夹格(3回合)」，敌人被推拉入格当场夹伤流血并定身。",
       "addEff": {
         "type": "struct_lc_s1_bear_trap_tile",
         "structKind": "tile_zone",
@@ -17403,7 +17403,7 @@
       },
       "passive": {
         "zh": "寒铁捕兽格·构型",
-        "desc": "【结构突变】寒铁捕兽夹在敌方1–3号位埋设「捕兽夹格(3T)」，敌人被推拉入格当场夹伤流血并定身。",
+        "desc": "【结构突变】寒铁捕兽夹在敌方1–3号位埋设「捕兽夹格(3回合)」，敌人被推拉入格当场夹伤流血并定身。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "bleed"
@@ -17429,7 +17429,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】守夜篝火谣瞬间点亮30点火把并在我方脚下立起「篝火格(2T)」，格内队友免疫惊吓并回压。",
+      "desc": "【结构突变】守夜篝火谣瞬间点亮30点火把并在我方脚下立起「篝火格(2回合)」，格内队友免疫惊吓并回压。",
       "addEff": {
         "type": "struct_lc_s1_bonfire_torch",
         "structKind": "torch_trade",
@@ -17437,7 +17437,7 @@
       },
       "passive": {
         "zh": "篝火强燃域·构型",
-        "desc": "【结构突变】守夜篝火谣瞬间点亮30点火把并在我方脚下立起「篝火格(2T)」，格内队友免疫惊吓并回压。",
+        "desc": "【结构突变】守夜篝火谣瞬间点亮30点火把并在我方脚下立起「篝火格(2回合)」，格内队友免疫惊吓并回压。",
         "mods": {
           "structKind": "torch_trade",
           "onHitElem": "light"
@@ -17501,7 +17501,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】兔耳魅惑吻将两名敌人连成「魅惑链(2T)」，被魅惑者攻击时偏转伤害溅射给另一名同伴。",
+      "desc": "【结构突变】兔耳魅惑吻将两名敌人连成「魅惑链(2回合)」，被魅惑者攻击时偏转伤害溅射给另一名同伴。",
       "addEff": {
         "type": "struct_mimo_s1_charm_link",
         "structKind": "unit_link",
@@ -17509,7 +17509,7 @@
       },
       "passive": {
         "zh": "魅惑傀儡链·构型",
-        "desc": "【结构突变】兔耳魅惑吻将两名敌人连成「魅惑链(2T)」，被魅惑者攻击时偏转伤害溅射给另一名同伴。",
+        "desc": "【结构突变】兔耳魅惑吻将两名敌人连成「魅惑链(2回合)」，被魅惑者攻击时偏转伤害溅射给另一名同伴。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "curse"
@@ -17599,7 +17599,7 @@
           "onAct": "miss_and_mark"
         }
       },
-      "desc": "【结构突变】迷情香氛影在敌方后排铺设「迷香格(2T)」，格内敌人出手前强制挂标记并大幅失准。",
+      "desc": "【结构突变】迷情香氛影在敌方后排铺设「迷香格(2回合)」，格内敌人出手前强制挂标记并大幅失准。",
       "addEff": {
         "type": "struct_mimo_s1_perfume_tile",
         "structKind": "tile_zone",
@@ -17607,7 +17607,7 @@
       },
       "passive": {
         "zh": "迷香幻雾格·构型",
-        "desc": "【结构突变】迷情香氛影在敌方后排铺设「迷香格(2T)」，格内敌人出手前强制挂标记并大幅失准。",
+        "desc": "【结构突变】迷情香氛影在敌方后排铺设「迷香格(2回合)」，格内敌人出手前强制挂标记并大幅失准。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "void"
@@ -17633,7 +17633,7 @@
           "detonateAllMarks": true
         }
       },
-      "desc": "【结构突变】终曲谢幕爆改为埋下「谢幕礼花弹(2T)」，引爆时同时清算敌方全队标记并强退自身1格。",
+      "desc": "【结构突变】终曲谢幕爆改为埋下「谢幕礼花弹(2回合)」，引爆时同时清算敌方全队标记并强退自身1格。",
       "addEff": {
         "type": "struct_mimo_s1_finale_bomb",
         "structKind": "delayed_bomb",
@@ -17641,7 +17641,7 @@
       },
       "passive": {
         "zh": "谢幕礼花弹·构型",
-        "desc": "【结构突变】终曲谢幕爆改为埋下「谢幕礼花弹(2T)」，引爆时同时清算敌方全队标记并强退自身1格。",
+        "desc": "【结构突变】终曲谢幕爆改为埋下「谢幕礼花弹(2回合)」，引爆时同时清算敌方全队标记并强退自身1格。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "burn"
@@ -17785,10 +17785,10 @@
     "roleTag": "潮墙反震",
     "roleColor": "#38bdf8",
     "statuses": [
-      "🌊 潮墙格 2T反震",
+      "🌊 潮墙格 2回合反震",
       "⬅️ 受击击退1格"
     ],
-    "loopShort": "【潮墙护阵】沧澜潮幕盾在受护格立2T潮墙格，敌方命中该格必吃浪涌反震并击退1格",
+    "loopShort": "【潮墙护阵】沧澜潮幕盾在受护格立2回合潮墙格，敌方命中该格必吃浪涌反震并击退1格",
     "tradeoffShort": "代价：潮墙重锚负重，速度-1",
     "tradeoffMods": {
       "spd": -1
@@ -17811,10 +17811,10 @@
     "roleTag": "潜冰引信",
     "roleColor": "#22d3ee",
     "statuses": [
-      "🧊 潜冰雷 2T延时",
+      "🧊 潜冰雷 2回合延时",
       "❄️ 邻格溅射冻结"
     ],
-    "loopShort": "【潜冰延时】极渊寒流扫在敌脚下埋2T潜冰引信，归零冻结目标并波及左右相邻格位",
+    "loopShort": "【潜冰延时】极渊寒流扫在敌脚下埋2回合潜冰引信，归零冻结目标并波及左右相邻格位",
     "tradeoffShort": "代价：潜冰盲埋校准慢，命中-4",
     "tradeoffMods": {
       "acc": -4
@@ -17827,7 +17827,7 @@
       "🔗 同潮链 50%分伤",
       "🛡️ 异常转护盾"
     ],
-    "loopShort": "【同潮转盾】苦修代承契与队友结2T同潮链分摊50%直伤，并将队友1层异常转为自身护盾",
+    "loopShort": "【同潮转盾】苦修代承契与队友结2回合同潮链分摊50%直伤，并将队友1层异常转为自身护盾",
     "tradeoffShort": "代价：同潮链共担惊惧，受压+8%",
     "tradeoffMods": {
       "stressTakenPct": 8
@@ -17851,9 +17851,9 @@
     "roleColor": "#f97316",
     "statuses": [
       "🦅 滞空态 挡近战",
-      "🌋 熔岩格 2T灼烧"
+      "🌋 熔岩格 2回合灼烧"
     ],
-    "loopShort": "【龙翼升空】炽翼龙息焰升空切换滞空态抵挡近战，并在目标脚下铺设2T持续灼烧的熔岩格",
+    "loopShort": "【龙翼升空】炽翼龙息焰升空切换滞空态抵挡近战，并在目标脚下铺设2回合持续灼烧的熔岩格",
     "tradeoffShort": "代价：滞空迎风目标显眼，闪避-7",
     "tradeoffMods": {
       "dodge": -7
@@ -17876,10 +17876,10 @@
     "roleTag": "余烬引爆",
     "roleColor": "#fb923c",
     "statuses": [
-      "💣 余烬核 1T延时",
+      "💣 余烬核 1回合延时",
       "💥 推拉提前引爆"
     ],
-    "loopShort": "【移位引核】逆鳞坠天爆在目标体内埋设1T余烬核，倒计时内被推拉移位即刻提前引爆",
+    "loopShort": "【移位引核】逆鳞坠天爆在目标体内埋设1回合余烬核，倒计时内被推拉移位即刻提前引爆",
     "tradeoffShort": "代价：余烬蓄势引爆偏慢，速度-1且命中-3",
     "tradeoffMods": {
       "spd": -1,
@@ -17903,10 +17903,10 @@
     "roleTag": "熔壳反灼",
     "roleColor": "#ea580c",
     "statuses": [
-      "🔥 熔壳格 2T护身",
+      "🔥 熔壳格 2回合护身",
       "🛡️ 触碰必吃灼烧"
     ],
-    "loopShort": "【熔壳护格】腾空龙鳞甲在自身脚下铺设2T熔壳格，任何近战触碰龙娘的敌人必吃灼烧",
+    "loopShort": "【熔壳护格】腾空龙鳞甲在自身脚下铺设2回合熔壳格，任何近战触碰龙娘的敌人必吃灼烧",
     "tradeoffShort": "代价：熔壳凝甲倾注守势，直伤-6%",
     "tradeoffMods": {
       "dmgPct": -6
@@ -17942,10 +17942,10 @@
     "roleTag": "日冕灼格",
     "roleColor": "#fbbf24",
     "statuses": [
-      "🌞 日冕格 2T前排",
+      "🌞 日冕格 2回合前排",
       "🎯 踏入灼烧+标记"
     ],
-    "loopShort": "【日冕种格】向阳齐燃火在敌方1-2号位种下2T日冕格，敌方踏入或被推入即挂灼烧与标记",
+    "loopShort": "【日冕种格】向阳齐燃火在敌方1-2号位种下2回合日冕格，敌方踏入或被推入即挂灼烧与标记",
     "tradeoffShort": "代价：日冕立阵步履沉缓，速度-1且闪避-4",
     "tradeoffMods": {
       "spd": -1,
@@ -17956,10 +17956,10 @@
     "roleTag": "圣火延葬",
     "roleColor": "#eab308",
     "statuses": [
-      "🕯️ 圣火引信 2T",
+      "🕯️ 圣火引信 2回合",
       "🔥 高光≥75全扩散"
     ],
-    "loopShort": "【高光延葬】圣焰耀斑爆改写为2T圣火引信，引爆瞬间若火把≥75则额外扩散至敌方全体",
+    "loopShort": "【高光延葬】圣焰耀斑爆改写为2回合圣火引信，引爆瞬间若火把≥75则额外扩散至敌方全体",
     "tradeoffShort": "代价：圣火延葬分散收束，暴击-4%",
     "tradeoffMods": {
       "crit": -4
@@ -17969,10 +17969,10 @@
     "roleTag": "共明压链",
     "roleColor": "#fde047",
     "statuses": [
-      "🔗 共明链 2T队友",
+      "🔗 共明链 2回合队友",
       "🔦 受10压转+5光"
     ],
-    "loopShort": "【压转明光】暖阳心火盾与队友结2T共明链，队友每受10点压力即转化为+5点全局火把",
+    "loopShort": "【压转明光】暖阳心火盾与队友结2回合共明链，队友每受10点压力即转化为+5点全局火把",
     "tradeoffShort": "代价：共明压链分流圣光，治疗效果-15%",
     "tradeoffMods": {
       "healPct": -15
@@ -17995,10 +17995,10 @@
     "roleTag": "夜幕折星雷狙",
     "roleColor": "#818cf8",
     "statuses": [
-      "🌙 夜幕态 1T潜行",
+      "🌙 夜幕态 1回合潜行",
       "🎯 锁定3-4号后排"
     ],
-    "loopShort": "【夜幕折星雷矢】夜幕折星雷切换夜幕形态进入1T潜行，星矢无视前排直锁敌方3-4号后排",
+    "loopShort": "【夜幕折星雷矢】夜幕折星雷切换夜幕形态进入1回合潜行，星矢无视前排直锁敌方3-4号后排",
     "tradeoffShort": "代价：夜幕折星雷狙紧绷心神，受压+10%",
     "tradeoffMods": {
       "stressTakenPct": 10
@@ -18011,7 +18011,7 @@
       "🔄 任意队友换位",
       "🪞 原格星影替身"
     ],
-    "loopShort": "【双相留影】双相星轨步与任意队友互换站位，并在原格留1T星影替身吸收下次单体攻击",
+    "loopShort": "【双相留影】双相星轨步与任意队友互换站位，并在原格留1回合星影替身吸收下次单体攻击",
     "tradeoffShort": "代价：星影分身削薄本体，最大生命-7%",
     "tradeoffMods": {
       "maxHpPct": -7
@@ -18021,10 +18021,10 @@
     "roleTag": "折叠换位",
     "roleColor": "#c084fc",
     "statuses": [
-      "💣 折叠引信 1T",
+      "💣 折叠引信 1回合",
       "🔀 强制队尾对调"
     ],
-    "loopShort": "【维度折爆】星界幻影袭埋下1T维度折叠引信，引爆时强制将目标与队尾敌人对调站位",
+    "loopShort": "【维度折爆】星界幻影袭埋下1回合维度折叠引信，引爆时强制将目标与队尾敌人对调站位",
     "tradeoffShort": "代价：折叠换位轻装卸防，护甲-3",
     "tradeoffMods": {
       "prot": -3
@@ -18037,7 +18037,7 @@
       "🔗 星索链 绑双敌",
       "✨ 反应40%溅射"
     ],
-    "loopShort": "【双子星链】双子维度索将两名敌人绑成2T星索链，任一触发元素反应另一名同步吃40%溅射",
+    "loopShort": "【双子星链】双子维度索将两名敌人绑成2回合星索链，任一触发元素反应另一名同步吃40%溅射",
     "tradeoffShort": "代价：星索分流牵扯单体，直伤-5%",
     "tradeoffMods": {
       "dmgPct": -5
@@ -18047,10 +18047,10 @@
     "roleTag": "血链转嫁",
     "roleColor": "#f43f5e",
     "statuses": [
-      "🩸 鲜血链 2T绑敌",
+      "🩸 鲜血链 2回合绑敌",
       "♻️ 45%受击转嫁"
     ],
-    "loopShort": "【鲜血透支】猩红血幕宴将自身与目标绑为2T鲜血链接：敌掉血己回血，自身受击45%转嫁目标",
+    "loopShort": "【鲜血透支】猩红血幕宴将自身与目标绑为2回合鲜血链接：敌掉血己回血，自身受击45%转嫁目标",
     "tradeoffShort": "代价：鲜血转嫁排斥外疗，治疗效果-18%",
     "tradeoffMods": {
       "healPct": -18
@@ -18060,10 +18060,10 @@
     "roleTag": "血池反哺",
     "roleColor": "#e11d48",
     "statuses": [
-      "🕳️ 血池格 2T流血",
+      "🕳️ 血池格 2回合流血",
       "🩸 回合末反哺回血"
     ],
-    "loopShort": "【血池陷落】绯红恶语咒在目标脚下化出2T血池格，停留敌人回合末必吃流血并反哺吸血鬼生命",
+    "loopShort": "【血池陷落】绯红恶语咒在目标脚下化出2回合血池格，停留敌人回合末必吃流血并反哺吸血鬼生命",
     "tradeoffShort": "代价：血池沸涌畏惧圣焰，灼烧抗性-15%",
     "tradeoffMods": {
       "res_burn": -15
@@ -18073,10 +18073,10 @@
     "roleTag": "凝血延爆",
     "roleColor": "#be123c",
     "statuses": [
-      "💣 凝血咒 2T延时",
+      "💣 凝血咒 2回合延时",
       "💥 结算全层流血"
     ],
-    "loopShort": "【凝血清算】圣杯凝血爆改为埋设2T凝血定时咒，引爆时立刻一次性结算目标全部剩余流血",
+    "loopShort": "【凝血清算】圣杯凝血爆改为埋设2回合凝血定时咒，引爆时立刻一次性结算目标全部剩余流血",
     "tradeoffShort": "代价：凝血蓄咒延迟爆发，速度-1且灼烧抗性-12%",
     "tradeoffMods": {
       "spd": -1,
@@ -18104,7 +18104,7 @@
       "🪝 3位拽前1格",
       "🩸 流血续杯血链"
     ],
-    "loopShort": "【噬喉拖咬】猩红燃血牙探至3号位将猎物拖前1格，若目标正流血则额外为鲜血链接续杯1T",
+    "loopShort": "【噬喉拖咬】猩红燃血牙探至3号位将猎物拖前1格，若目标正流血则额外为鲜血链接续杯1回合",
     "tradeoffShort": "代价：噬喉拽杀透支血契，最大生命-8%",
     "tradeoffMods": {
       "maxHpPct": -8
@@ -18114,10 +18114,10 @@
     "roleTag": "超导地表",
     "roleColor": "#38bdf8",
     "statuses": [
-      "⚡ 超导格 2T地表",
+      "⚡ 超导格 2回合地表",
       "❄️ 踏入自动反应"
     ],
-    "loopShort": "【超导铺场】霜雷超导弹在目标格铺设2T超导地表，任意敌方踏入即自动触发霜雷反应",
+    "loopShort": "【超导铺场】霜雷超导弹在目标格铺设2回合超导地表，任意敌方踏入即自动触发霜雷反应",
     "tradeoffShort": "代价：超导地表易燃反噬，灼烧抗性-14%",
     "tradeoffMods": {
       "res_burn": -14
@@ -18130,7 +18130,7 @@
       "🕸️ 毒网 2-3位禁移",
       "☠️ 强制挂剧毒"
     ],
-    "loopShort": "【毒网封锁】神经毒素网在敌方2-3号位织出2T封锁毒网，禁止站位移动并挂剧毒持续伤",
+    "loopShort": "【毒网封锁】神经毒素网在敌方2-3号位织出2回合封锁毒网，禁止站位移动并挂剧毒持续伤",
     "tradeoffShort": "代价：毒网封位偏重控场，直伤-6%且暴击-3%",
     "tradeoffMods": {
       "dmgPct": -6,
@@ -18141,10 +18141,10 @@
     "roleTag": "瘟疫延罐",
     "roleColor": "#22c55e",
     "statuses": [
-      "🧪 瘟疫罐 2T延时",
+      "🧪 瘟疫罐 2回合延时",
       "☣️ 复制异常给邻格"
     ],
-    "loopShort": "【瘟疫延扩】异变瘟疫罐改为埋2T瘟疫罐，引爆时将目标全套持续异常完整复制给邻格",
+    "loopShort": "【瘟疫延扩】异变瘟疫罐改为埋2回合瘟疫罐，引爆时将目标全套持续异常完整复制给邻格",
     "tradeoffShort": "代价：瘟疫延罐携毒负重，速度-1且护甲-3",
     "tradeoffMods": {
       "spd": -1,
@@ -18169,10 +18169,10 @@
     "roleTag": "过载导链",
     "roleColor": "#f97316",
     "statuses": [
-      "🔗 导电链 邻敌2T",
+      "🔗 导电链 邻敌2回合",
       "⚡ 反应二次传导"
     ],
-    "loopShort": "【过载传导】过载终爆将相邻两敌连成2T导电链，任一触发元素反应时自动二次传导邻敌",
+    "loopShort": "【过载传导】过载终爆将相邻两敌连成2回合导电链，任一触发元素反应时自动二次传导邻敌",
     "tradeoffShort": "代价：过载导链震荡神经，压抗-8",
     "tradeoffMods": {
       "stressResist": -8
@@ -18182,10 +18182,10 @@
     "roleTag": "共鸣音域",
     "roleColor": "#38bdf8",
     "statuses": [
-      "🎵 共鸣格 2T我方",
+      "🎵 共鸣格 2回合我方",
       "🔊 出手减压+回响"
     ],
-    "loopShort": "【音域回响】潮汐咏叹在我方格位展开2T共鸣音域，格内队友出手即减压并触发音波回响",
+    "loopShort": "【音域回响】潮汐咏叹在我方格位展开2回合共鸣音域，格内队友出手即减压并触发音波回响",
     "tradeoffShort": "代价：共鸣音域消耗元气，最大生命-5%",
     "tradeoffMods": {
       "maxHpPct": -5
@@ -18222,10 +18222,10 @@
     "roleTag": "延迟和弦",
     "roleColor": "#818cf8",
     "statuses": [
-      "🎼 延迟和弦 1T",
+      "🎼 延迟和弦 1回合",
       "🔁 自动回放元素技"
     ],
-    "loopShort": "【和弦复奏】贝壳终章埋下1T延迟和弦，下回合末自动再回放一次本回合最高元素技",
+    "loopShort": "【和弦复奏】贝壳终章埋下1回合延迟和弦，下回合末自动再回放一次本回合最高元素技",
     "tradeoffShort": "代价：延迟和弦放慢节拍，速度-1且暴击-3%",
     "tradeoffMods": {
       "spd": -1,
@@ -18236,10 +18236,10 @@
     "roleTag": "和声共链",
     "roleColor": "#34d399",
     "statuses": [
-      "🔗 和声链 2T队友",
+      "🔗 和声链 2回合队友",
       "💚 治疗减压同步享"
     ],
-    "loopShort": "【和声共振】破浪音波刺连结1名队友入2T和声链，海螺每次治疗或减压同步共享给该队友",
+    "loopShort": "【和声共振】破浪音波刺连结1名队友入2回合和声链，海螺每次治疗或减压同步共享给该队友",
     "tradeoffShort": "代价：和声共链专注辅唱，直伤-7%",
     "tradeoffMods": {
       "dmgPct": -7
@@ -18262,10 +18262,10 @@
     "roleTag": "悬赏斩印",
     "roleColor": "#f59e0b",
     "statuses": [
-      "⏳ 处决印 2T延时",
+      "⏳ 处决印 2回合延时",
       "💀 ≤25%血直接斩杀"
     ],
-    "loopShort": "【悬赏处决】银月印记附加2T定时处决印，倒计时结束时若目标血量≤25%直接执行斩杀",
+    "loopShort": "【悬赏处决】银月印记附加2回合定时处决印，倒计时结束时若目标血量≤25%直接执行斩杀",
     "tradeoffShort": "代价：悬赏斩印偏重收尾，暴伤-12%",
     "tradeoffMods": {
       "critDmg": -12
@@ -18278,7 +18278,7 @@
       "🔦 拉升+25火把",
       "🌕 后排聚光破潜行"
     ],
-    "loopShort": "【信号聚光】月光照明弹瞬拉+25全局火把并在敌后排立2T聚光格，彻底破除潜行与闪避",
+    "loopShort": "【信号聚光】月光照明弹瞬拉+25全局火把并在敌后排立2回合聚光格，彻底破除潜行与闪避",
     "tradeoffShort": "代价：月光聚域照亮自身，闪避-8",
     "tradeoffMods": {
       "dodge": -8
@@ -18304,7 +18304,7 @@
       "🌙 2-3位月轮封锁",
       "🏹 移入移出自动补射"
     ],
-    "loopShort": "【月轮封阵】新月齐射在敌方2-3号位布设2T封锁区，敌人移入或移出该区自动补射一箭",
+    "loopShort": "【月轮封阵】新月齐射在敌方2-3号位布设2回合封锁区，敌人移入或移出该区自动补射一箭",
     "tradeoffShort": "代价：新月封区架枪固守，速度-1且直伤-4%",
     "tradeoffMods": {
       "spd": -1,
@@ -18315,10 +18315,10 @@
     "roleTag": "狐火墨阵",
     "roleColor": "#fb923c",
     "statuses": [
-      "🦊 狐火格 2T铺场",
+      "🦊 狐火格 2回合铺场",
       "🔥 踏入灼烧+致盲"
     ],
-    "loopShort": "【墨阵狐火】狐火论文在目标格铺设2T狐火墨阵，敌方踏入或换位入格即吃灼烧与致盲",
+    "loopShort": "【墨阵狐火】狐火论文在目标格铺设2回合狐火墨阵，敌方踏入或换位入格即吃灼烧与致盲",
     "tradeoffShort": "代价：狐火墨阵疏于护体，流血抗性-15%",
     "tradeoffMods": {
       "res_bleed": -15
@@ -18341,10 +18341,10 @@
     "roleTag": "九尾窃链",
     "roleColor": "#a855f7",
     "statuses": [
-      "🔗 窃魂链 2T绑敌",
+      "🔗 窃魂链 2回合绑敌",
       "✨ 敌增益自动转移"
     ],
-    "loopShort": "【秘典窃魂】九尾窃魂与目标结2T窃魂链，目标获得任何护甲或增益时自动转移给狐娘",
+    "loopShort": "【秘典窃魂】九尾窃魂与目标结2回合窃魂链，目标获得任何护甲或增益时自动转移给狐娘",
     "tradeoffShort": "代价：九尾窃链折损体格，最大生命-6%且护甲-3",
     "tradeoffMods": {
       "maxHpPct": -6,
@@ -18368,10 +18368,10 @@
     "roleTag": "寒霜延时",
     "roleColor": "#38bdf8",
     "statuses": [
-      "❄️ 霜穴引信 2T",
+      "❄️ 霜穴引信 2回合",
       "🛑 归零冻结断蓄力"
     ],
-    "loopShort": "【点穴霜爆】寒霜点穴在敌体内封入2T霜穴引信，倒计时归零立刻冻结并打断敌方蓄力",
+    "loopShort": "【点穴霜爆】寒霜点穴在敌体内封入2回合霜穴引信，倒计时归零立刻冻结并打断敌方蓄力",
     "tradeoffShort": "代价：寒霜延时凝滞步态，速度-1且灼烧抗性-10%",
     "tradeoffMods": {
       "spd": -1,
@@ -18382,10 +18382,10 @@
     "roleTag": "蜂巢雷域",
     "roleColor": "#38bdf8",
     "statuses": [
-      "🐝 电蜂巢 2T前排",
+      "🐝 电蜂巢 2回合前排",
       "⚡ 回合末感电脉冲"
     ],
-    "loopShort": "【蜂巢脉冲】感电机蜂在敌方前排布设2T电蜂巢格，每回合末对格内敌人释放感电脉冲",
+    "loopShort": "【蜂巢脉冲】感电机蜂在敌方前排布设2回合电蜂巢格，每回合末对格内敌人释放感电脉冲",
     "tradeoffShort": "代价：蜂巢雷域遥控分心，闪避-5且护甲-3",
     "tradeoffMods": {
       "dodge": -5,
@@ -18423,10 +18423,10 @@
     "roleTag": "灵阵共生",
     "roleColor": "#4ade80",
     "statuses": [
-      "🔗 共生链 2T绑蜂",
+      "🔗 共生链 2回合绑蜂",
       "🛡️ 机蜂代承致死伤"
     ],
-    "loopShort": "【机蜂代死】灵阵急救将濒危队友与机蜂连成2T共生链，致命伤害优先由机蜂代承抵死",
+    "loopShort": "【机蜂代死】灵阵急救将濒危队友与机蜂连成2回合共生链，致命伤害优先由机蜂代承抵死",
     "tradeoffShort": "代价：灵阵共生分流生命，最大生命-5%且治疗效果-12%",
     "tradeoffMods": {
       "maxHpPct": -5,
@@ -18437,10 +18437,10 @@
     "roleTag": "蜂群延核",
     "roleColor": "#22d3ee",
     "statuses": [
-      "💣 蜂群核 1T延时",
+      "💣 蜂群核 1回合延时",
       "⚡ 感电扩散相邻格"
     ],
-    "loopShort": "【过载延核】蜂群终结改为埋设1T蜂群延时核，引爆时将感电电荷同步扩散至左右相邻格",
+    "loopShort": "【过载延核】蜂群终结改为埋设1回合蜂群延时核，引爆时将感电电荷同步扩散至左右相邻格",
     "tradeoffShort": "代价：蜂群延核过载耗神，压抗-6",
     "tradeoffMods": {
       "stressResist": -6
@@ -18450,10 +18450,10 @@
     "roleTag": "青花瓷阵",
     "roleColor": "#60a5fa",
     "statuses": [
-      "🏺 碎瓷格 2T敌阵",
+      "🏺 碎瓷格 2回合敌阵",
       "🩸 移位出手即割血"
     ],
-    "loopShort": "【瓷片割阵】青花爆裂在敌方格位撒下2T碎瓷片格，敌人只要移位或出手即被割裂流血",
+    "loopShort": "【瓷片割阵】青花爆裂在敌方格位撒下2回合碎瓷片格，敌人只要移位或出手即被割裂流血",
     "tradeoffShort": "代价：青花瓷阵碎碴割手，流血抗性-12%",
     "tradeoffMods": {
       "res_bleed": -12
@@ -18476,10 +18476,10 @@
     "roleTag": "青花烟幕",
     "roleColor": "#93c5fd",
     "statuses": [
-      "🌫️ 烟幕格 2T后排",
+      "🌫️ 烟幕格 2回合后排",
       "↗️ 远程锁定强偏斜"
     ],
-    "loopShort": "【烟幕护后】青花烟幕在我方后排展开2T烟幕格，格内队友遭受敌方远程锁定强制偏斜",
+    "loopShort": "【烟幕护后】青花烟幕在我方后排展开2回合烟幕格，格内队友遭受敌方远程锁定强制偏斜",
     "tradeoffShort": "代价：青花烟幕遮蔽视距，命中-4且直伤-4%",
     "tradeoffMods": {
       "acc": -4,
@@ -18504,10 +18504,10 @@
     "roleTag": "釉火延窑",
     "roleColor": "#f97316",
     "statuses": [
-      "🔥 釉火引信 2T",
+      "🔥 釉火引信 2回合",
       "🏺 引爆重置完好态"
     ],
-    "loopShort": "【封窑重釉】釉面重塑在目标身上设下2T釉火引信，引爆灼烧目标并令自身重置完好瓷态",
+    "loopShort": "【封窑重釉】釉面重塑在目标身上设下2回合釉火引信，引爆灼烧目标并令自身重置完好瓷态",
     "tradeoffShort": "代价：釉火延窑陶胎脆化，腐蚀抗性-14%",
     "tradeoffMods": {
       "res_blight": -14
@@ -18545,10 +18545,10 @@
     "roleTag": "断头死刑",
     "roleColor": "#ef4444",
     "statuses": [
-      "⚖️ 死刑印 1T延时",
+      "⚖️ 死刑印 1回合延时",
       "🗡️ 下回合无甲斩首"
     ],
-    "loopShort": "【断头判决】断头台处决改为挂上1T死刑判决，下回合末无视护甲落下斩首处决一击",
+    "loopShort": "【断头判决】断头台处决改为挂上1回合死刑判决，下回合末无视护甲落下斩首处决一击",
     "tradeoffShort": "代价：断头死刑蓄势偏慢，速度-1且命中-4",
     "tradeoffMods": {
       "spd": -1,
@@ -18562,7 +18562,7 @@
       "🛡️ 剑舞反击态",
       "⭕ 原格留格挡圆环"
     ],
-    "loopShort": "【圆环缴械】后撤格挡切剑舞反击态并在原格留2T格挡圆环，敌方近战触碰必吃缴械反刺",
+    "loopShort": "【圆环缴械】后撤格挡切剑舞反击态并在原格留2回合格挡圆环，敌方近战触碰必吃缴械反刺",
     "tradeoffShort": "代价：剑舞格圆以守代攻，直伤-6%且速度-1",
     "tradeoffMods": {
       "dmgPct": -6,
@@ -18573,10 +18573,10 @@
     "roleTag": "决斗拦链",
     "roleColor": "#fb923c",
     "statuses": [
-      "🔗 决斗链 2T挑衅",
+      "🔗 决斗链 2回合挑衅",
       "⚔️ 跨格拦截反刺"
     ],
-    "loopShort": "【决斗约战】剑意凝神与目标结2T决斗链，目标攻击其他队友时法棍立刻跨格拦截反刺",
+    "loopShort": "【决斗约战】剑意凝神与目标结2回合决斗链，目标攻击其他队友时法棍立刻跨格拦截反刺",
     "tradeoffShort": "代价：决斗拦链锁死视野，暴击-4%且闪避-4",
     "tradeoffMods": {
       "crit": -4,
@@ -18587,10 +18587,10 @@
     "roleTag": "宿命转链",
     "roleColor": "#c084fc",
     "statuses": [
-      "🔗 转嫁链 2T敌我",
+      "🔗 转嫁链 2回合敌我",
       "☣️ 异常压力转给敌"
     ],
-    "loopShort": "【宿命转嫁】咒缚锁链绑定敌我两名单位为2T转嫁链，我方受异常或压力时自动转嫁敌人",
+    "loopShort": "【宿命转嫁】咒缚锁链绑定敌我两名单位为2回合转嫁链，我方受异常或压力时自动转嫁敌人",
     "tradeoffShort": "代价：宿命转链反噬灵台，受压+12%",
     "tradeoffMods": {
       "stressTakenPct": 12
@@ -18603,7 +18603,7 @@
       "🩸 剥抗格 2-3位",
       "🚫 护甲与抗性失效"
     ],
-    "loopShort": "【剥抗血阵】血阵在敌方2-3号位刻下2T剥抗血格，站在此格的敌人护甲与异常抗性失效",
+    "loopShort": "【剥抗血阵】血阵在敌方2-3号位刻下2回合剥抗血格，站在此格的敌人护甲与异常抗性失效",
     "tradeoffShort": "代价：剥抗血格献祭血肉，最大生命-8%且流血抗性-12%",
     "tradeoffMods": {
       "maxHpPct": -8,
@@ -18640,10 +18640,10 @@
     "roleTag": "厄运延咒",
     "roleColor": "#9333ea",
     "statuses": [
-      "💣 厄运咒 2T延时",
+      "💣 厄运咒 2回合延时",
       "⏩ 新增减益提前爆"
     ],
-    "loopShort": "【叠衰催爆】厄运爆裂改为埋2T厄运定时咒，期间目标每新增1个减益倒计时提前1T引爆",
+    "loopShort": "【叠衰催爆】厄运爆裂改为埋2回合厄运定时咒，期间目标每新增1个减益倒计时提前1回合引爆",
     "tradeoffShort": "代价：厄运延咒隔绝圣愈，治疗效果-14%",
     "tradeoffMods": {
       "healPct": -14
@@ -18681,10 +18681,10 @@
     "roleTag": "寒铁捕夹",
     "roleColor": "#64748b",
     "statuses": [
-      "🪤 捕兽格 3T流血",
+      "🪤 捕兽格 3回合流血",
       "⛓️ 入格夹伤并定身"
     ],
-    "loopShort": "【铁夹锁位】寒铁重夹在敌1-3号位埋设3T捕兽夹格，敌人被推拉入格当场夹伤流血定身",
+    "loopShort": "【铁夹锁位】寒铁重夹在敌1-3号位埋设3回合捕兽夹格，敌人被推拉入格当场夹伤流血定身",
     "tradeoffShort": "代价：寒铁捕夹俯身布设，暴击-3%且闪避-4",
     "tradeoffMods": {
       "crit": -3,
@@ -18698,7 +18698,7 @@
       "🔥 点亮+30火把",
       "🏕️ 篝火格免惊回压"
     ],
-    "loopShort": "【守夜燃火】篝火鼓舞瞬亮+30火把并在我方脚下立2T篝火格，格内队友免疫惊吓并回压",
+    "loopShort": "【守夜燃火】篝火鼓舞瞬亮+30火把并在我方脚下立2回合篝火格，格内队友免疫惊吓并回压",
     "tradeoffShort": "代价：篝火守夜火光露形，闪避-7且灼烧抗性-12%",
     "tradeoffMods": {
       "dodge": -7,
@@ -18726,7 +18726,7 @@
       "🔗 魅惑链 绑双敌",
       "💘 攻击偏转溅同伴"
     ],
-    "loopShort": "【傀儡互伤】魅惑之吻将两名敌人连成2T魅惑链，被魅惑者攻击时偏转伤害溅射给同伴",
+    "loopShort": "【傀儡互伤】魅惑之吻将两名敌人连成2回合魅惑链，被魅惑者攻击时偏转伤害溅射给同伴",
     "tradeoffShort": "代价：魅惑傀链轻衫戏敌，护甲-5且压抗-6",
     "tradeoffMods": {
       "prot": -5,
@@ -18765,10 +18765,10 @@
     "roleTag": "迷香幻格",
     "roleColor": "#e879f9",
     "statuses": [
-      "🌸 迷香格 2T后排",
+      "🌸 迷香格 2回合后排",
       "🎯 出手前强挂标记"
     ],
-    "loopShort": "【迷香失准】迷情香氛在敌后排铺设2T迷香格，格内敌人出手前强制挂标记并大幅失准",
+    "loopShort": "【迷香失准】迷情香氛在敌后排铺设2回合迷香格，格内敌人出手前强制挂标记并大幅失准",
     "tradeoffShort": "代价：迷香幻格偏重扰乱，直伤-7%且最大生命-5%",
     "tradeoffMods": {
       "dmgPct": -7,
@@ -18779,10 +18779,10 @@
     "roleTag": "谢幕礼花",
     "roleColor": "#f43f5e",
     "statuses": [
-      "🎆 礼花弹 2T延时",
+      "🎆 礼花弹 2回合延时",
       "💥 清算全队标记"
     ],
-    "loopShort": "【谢幕清算】兔女郎谢幕改为埋下2T谢幕礼花弹，引爆时清算敌方全队标记并自身后撤1格",
+    "loopShort": "【谢幕清算】兔女郎谢幕改为埋下2回合谢幕礼花弹，引爆时清算敌方全队标记并自身后撤1格",
     "tradeoffShort": "代价：谢幕礼花压轴蓄爆，速度-1且暴击-5%",
     "tradeoffMods": {
       "spd": -1,
@@ -78684,7 +78684,7 @@
     "passive": {
       "id": "sumerian_boss_passive",
       "name": "天命石板掌控",
-      "desc": "场上每名带减益/诅咒的英雄使其伤害 +10%；二阶段每回合净化自身 1 层 DoT。",
+      "desc": "场上每名带减益/诅咒的英雄使其伤害 +10%；二阶段每回合净化自身 1 层 持续伤害。",
       "phase2Threshold": 0.5
     }
   },
@@ -78925,7 +78925,7 @@
     "passive": {
       "id": "sumerian_boss_passive",
       "name": "天命石板掌控",
-      "desc": "场上每名带减益/诅咒的英雄使其伤害 +10%；二阶段每回合净化自身 1 层 DoT。",
+      "desc": "场上每名带减益/诅咒的英雄使其伤害 +10%；二阶段每回合净化自身 1 层 持续伤害。",
       "phase2Threshold": 0.5
     }
   },
@@ -79167,7 +79167,7 @@
     "passive": {
       "id": "sumerian_boss_passive",
       "name": "天命石板掌控",
-      "desc": "场上每名带减益/诅咒的英雄使其伤害 +10%；二阶段每回合净化自身 1 层 DoT。",
+      "desc": "场上每名带减益/诅咒的英雄使其伤害 +10%；二阶段每回合净化自身 1 层 持续伤害。",
       "phase2Threshold": 0.5
     }
   },
@@ -79411,7 +79411,7 @@
     "passive": {
       "id": "sumerian_boss_passive",
       "name": "天命石板掌控",
-      "desc": "场上每名带减益/诅咒的英雄使其伤害 +10%；二阶段每回合净化自身 1 层 DoT。",
+      "desc": "场上每名带减益/诅咒的英雄使其伤害 +10%；二阶段每回合净化自身 1 层 持续伤害。",
       "phase2Threshold": 0.5
     }
   },
@@ -79662,7 +79662,7 @@
     "passive": {
       "id": "sumerian_boss_passive",
       "name": "天命石板掌控",
-      "desc": "场上每名带减益/诅咒的英雄使其伤害 +10%；二阶段每回合净化自身 1 层 DoT。",
+      "desc": "场上每名带减益/诅咒的英雄使其伤害 +10%；二阶段每回合净化自身 1 层 持续伤害。",
       "phase2Threshold": 0.5
     }
   },
@@ -79912,7 +79912,7 @@
     "passive": {
       "id": "sumerian_boss_passive",
       "name": "天命石板掌控",
-      "desc": "场上每名带减益/诅咒的英雄使其伤害 +10%；二阶段每回合净化自身 1 层 DoT。",
+      "desc": "场上每名带减益/诅咒的英雄使其伤害 +10%；二阶段每回合净化自身 1 层 持续伤害。",
       "phase2Threshold": 0.5
     }
   },
@@ -80163,7 +80163,7 @@
     "passive": {
       "id": "sumerian_boss_passive",
       "name": "天命石板掌控",
-      "desc": "场上每名带减益/诅咒的英雄使其伤害 +10%；二阶段每回合净化自身 1 层 DoT。",
+      "desc": "场上每名带减益/诅咒的英雄使其伤害 +10%；二阶段每回合净化自身 1 层 持续伤害。",
       "phase2Threshold": 0.5
     }
   },
@@ -80410,7 +80410,7 @@
     "passive": {
       "id": "sumerian_boss_passive",
       "name": "天命石板掌控",
-      "desc": "场上每名带减益/诅咒的英雄使其伤害 +10%；二阶段每回合净化自身 1 层 DoT。",
+      "desc": "场上每名带减益/诅咒的英雄使其伤害 +10%；二阶段每回合净化自身 1 层 持续伤害。",
       "phase2Threshold": 0.5
     }
   },
@@ -80663,7 +80663,7 @@
     "passive": {
       "id": "sumerian_boss_passive",
       "name": "天命石板掌控",
-      "desc": "场上每名带减益/诅咒的英雄使其伤害 +10%；二阶段每回合净化自身 1 层 DoT。",
+      "desc": "场上每名带减益/诅咒的英雄使其伤害 +10%；二阶段每回合净化自身 1 层 持续伤害。",
       "phase2Threshold": 0.5
     }
   },
@@ -80910,7 +80910,7 @@
     "passive": {
       "id": "sumerian_boss_passive",
       "name": "天命石板掌控",
-      "desc": "场上每名带减益/诅咒的英雄使其伤害 +10%；二阶段每回合净化自身 1 层 DoT。",
+      "desc": "场上每名带减益/诅咒的英雄使其伤害 +10%；二阶段每回合净化自身 1 层 持续伤害。",
       "phase2Threshold": 0.5
     }
   },
@@ -106572,17 +106572,17 @@
   ];
 
   const PRIMARY_EFFECTS = [
-    { eff: { type: 'bleed', dmg: 4, dur: 3, chance: 115 }, zh: '深层流血(4×3T)' },
-    { eff: { type: 'blight', dmg: 4, dur: 3, chance: 115 }, zh: '剧毒侵蚀(4×3T)' },
-    { eff: { type: 'burn', dmg: 4, dur: 3, chance: 115 }, zh: '业火灼烧(4×3T)' },
-    { eff: { type: 'stun', dur: 1, chance: 72 }, zh: '震荡眩晕(1T)' },
-    { eff: { type: 'mark', dur: 3, chance: 125 }, zh: '处决标记(3T)' },
+    { eff: { type: 'bleed', dmg: 4, dur: 3, chance: 115 }, zh: '深层流血(每回合4点·3回合)' },
+    { eff: { type: 'blight', dmg: 4, dur: 3, chance: 115 }, zh: '剧毒侵蚀(每回合4点·3回合)' },
+    { eff: { type: 'burn', dmg: 4, dur: 3, chance: 115 }, zh: '业火灼烧(每回合4点·3回合)' },
+    { eff: { type: 'stun', dur: 1, chance: 72 }, zh: '震荡眩晕(1回合)' },
+    { eff: { type: 'mark', dur: 3, chance: 125 }, zh: '处决标记(3回合)' },
     { eff: { type: 'pull', delta: -2, chance: 110 }, zh: '强拉乱阵(前拉2格)' },
     { eff: { type: 'push', delta: 2, chance: 110 }, zh: '击退破阵(后推2格)' },
     { eff: { type: 'shuffle', chance: 105 }, zh: '全队阵型洗牌' },
-    { eff: { type: 'bleed', dmg: 5, dur: 2, chance: 110 }, zh: '撕裂重出血(5×2T)' },
-    { eff: { type: 'blight', dmg: 5, dur: 2, chance: 110 }, zh: '蚀骨猛毒(5×2T)' },
-    { eff: { type: 'burn', dmg: 5, dur: 2, chance: 110 }, zh: '熔甲爆燃(5×2T)' },
+    { eff: { type: 'bleed', dmg: 5, dur: 2, chance: 110 }, zh: '撕裂重出血(每回合5点·2回合)' },
+    { eff: { type: 'blight', dmg: 5, dur: 2, chance: 110 }, zh: '蚀骨猛毒(每回合5点·2回合)' },
+    { eff: { type: 'burn', dmg: 5, dur: 2, chance: 110 }, zh: '熔甲爆燃(每回合5点·2回合)' },
   ];
 
   const SECONDARY_EFFECTS = [

@@ -80,95 +80,95 @@
   // shared identically by live dungeon combat AND the paper-doll skill demo!
   const HERO_SKILL_ACTION_MAP = {
     // 1. DS 鲸鱼女仆 (ds_whale)
-    ds_1:  { motion: 'execute', vfx: 'vfx_hero_whale_tide',       elem: 'sunder', labelZh: '💥 巨浪重劈' },
-    ds_2:  { motion: 'heal',    vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '✨ 苦行祝祷' },
-    ds_3:  { motion: 'guard',   vfx: 'vfx_guard',                 elem: 'buff',   labelZh: '🛡️ 深渊承苦' },
-    ds_4:  { motion: 'heal',    vfx: 'vfx_heal',                  elem: 'heal',   labelZh: '💚 净心茶会' },
-    ds_5:  { motion: 'rush',    vfx: 'vfx_ice',                   elem: 'freeze', labelZh: '⚔️ 寒流横扫' },
+    ds_1:  { motion: 'execute', vfx: 'vfx_hero_whale_tide',       elem: 'sunder', labelZh: '💥 惊涛鲸尾斩' },
+    ds_2:  { motion: 'heal',    vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '✨ 沧澜潮幕盾' },
+    ds_3:  { motion: 'guard',   vfx: 'vfx_guard',                 elem: 'buff',   labelZh: '🛡️ 苦修代承契' },
+    ds_4:  { motion: 'heal',    vfx: 'vfx_heal',                  elem: 'heal',   labelZh: '💚 净潮安神茶' },
+    ds_5:  { motion: 'rush',    vfx: 'vfx_ice',                   elem: 'freeze', labelZh: '⚔️ 极渊寒流扫' },
     // 2. GPT 龙娘 (gpt_dragon)
-    gpt_1: { motion: 'cast',    vfx: 'vfx_hero_dragon_breath',    elem: 'burn',   labelZh: '🔥 白龙吐息' },
-    gpt_2: { motion: 'guard',   vfx: 'vfx_guard',                 elem: 'buff',   labelZh: '🛡️ 龙翼铁壁' },
-    gpt_3: { motion: 'rush',    vfx: 'vfx_shield_bash',           elem: 'sunder', labelZh: '⚔️ 裂地龙尾' },
-    gpt_4: { motion: 'heal',    vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '✨ 龙威鼓舞' },
-    gpt_5: { motion: 'rush',    vfx: 'vfx_shield_bash',           elem: 'sunder', labelZh: '⚔️ 逆鳞突进' },
+    gpt_1: { motion: 'cast',    vfx: 'vfx_hero_dragon_breath',    elem: 'burn',   labelZh: '🔥 炽翼龙息焰' },
+    gpt_2: { motion: 'guard',   vfx: 'vfx_guard',                 elem: 'buff',   labelZh: '🛡️ 腾空龙鳞甲' },
+    gpt_3: { motion: 'rush',    vfx: 'vfx_shield_bash',           elem: 'sunder', labelZh: '⚔️ 逆鳞坠天爆' },
+    gpt_4: { motion: 'heal',    vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '✨ 苍穹龙威吼' },
+    gpt_5: { motion: 'rush',    vfx: 'vfx_shield_bash',           elem: 'sunder', labelZh: '⚔️ 裂地逆鳞冲' },
     // 3. Claude 向日葵娘 (claude_flame)
-    cla_1: { motion: 'cast',    vfx: 'vfx_hero_sunflower_flare',  elem: 'burn',   labelZh: '🔥 焚书冥火' },
-    cla_2: { motion: 'cast',    vfx: 'vfx_fire',                  elem: 'burn',   labelZh: '🔥 灰烬火雨' },
-    cla_3: { motion: 'cast',    vfx: 'vfx_light',                 elem: 'burn',   labelZh: '☀️ 烈阳祭坛' },
-    cla_4: { motion: 'detonate',vfx: 'vfx_bomb',                  elem: 'burn',   labelZh: '💥 禁书爆燃' },
-    cla_5: { motion: 'heal',    vfx: 'vfx_heal',                  elem: 'heal',   labelZh: '💚 余烬结界' },
+    cla_1: { motion: 'cast',    vfx: 'vfx_hero_sunflower_flare',  elem: 'burn',   labelZh: '🔥 焚典日冕罚' },
+    cla_2: { motion: 'cast',    vfx: 'vfx_fire',                  elem: 'burn',   labelZh: '🔥 向阳齐燃火' },
+    cla_3: { motion: 'cast',    vfx: 'vfx_light',                 elem: 'burn',   labelZh: '☀️ 燃血明炬照' },
+    cla_4: { motion: 'detonate',vfx: 'vfx_bomb',                  elem: 'burn',   labelZh: '💥 圣焰耀斑爆' },
+    cla_5: { motion: 'heal',    vfx: 'vfx_heal',                  elem: 'heal',   labelZh: '💚 暖阳心火盾' },
     // 4. Gemini 星辰猫娘 (gemini_cat)
-    gem_1: { motion: 'retreat', vfx: 'vfx_status_stealth',        elem: 'void',   labelZh: '🌪️ 星界分身' },
-    gem_2: { motion: 'execute', vfx: 'vfx_hero_twin_prism',       elem: 'void',   labelZh: '💥 虚空背刺' },
-    gem_3: { motion: 'throw',   vfx: 'vfx_thunder',               elem: 'shock',  labelZh: '⚡ 星光妙手' },
-    gem_4: { motion: 'flurry',  vfx: 'vfx_clone_slash',           elem: 'bleed',  labelZh: '⚡ 瞬步连斩' },
-    gem_5: { motion: 'throw',   vfx: 'vfx_void_rift',             elem: 'void',   labelZh: '💣 星索陷阱' },
+    gem_1: { motion: 'retreat', vfx: 'vfx_status_stealth',        elem: 'void',   labelZh: '🌪️ 星界幻影袭' },
+    gem_2: { motion: 'execute', vfx: 'vfx_hero_twin_prism',       elem: 'void',   labelZh: '💥 昼阳破晓刺' },
+    gem_3: { motion: 'throw',   vfx: 'vfx_thunder',               elem: 'shock',  labelZh: '⚡ 夜幕折星雷' },
+    gem_4: { motion: 'flurry',  vfx: 'vfx_clone_slash',           elem: 'bleed',  labelZh: '⚡ 双相星轨步' },
+    gem_5: { motion: 'throw',   vfx: 'vfx_void_rift',             elem: 'void',   labelZh: '💣 双子维度索' },
     // 5. Grok 吸血鬼娘 (grok_vamp)
-    grk_1: { motion: 'cast',    vfx: 'vfx_curse',                 elem: 'curse',  labelZh: '✨ 恶语嘲讽' },
-    grk_2: { motion: 'rush',    vfx: 'vfx_vampire',               elem: 'bleed',  labelZh: '⚔️ 血牙啃噬' },
-    grk_3: { motion: 'cast',    vfx: 'vfx_hero_crimson_bats',     elem: 'bleed',  labelZh: '🦇 蝠群狂宴' },
-    grk_4: { motion: 'guard',   vfx: 'vfx_status_riposte',        elem: 'buff',   labelZh: '🛡️ 猩红变身' },
-    grk_5: { motion: 'execute', vfx: 'vfx_execute',               elem: 'bleed',  labelZh: '💥 虐杀处决' },
+    grk_1: { motion: 'cast',    vfx: 'vfx_curse',                 elem: 'curse',  labelZh: '✨ 绯红恶语咒' },
+    grk_2: { motion: 'rush',    vfx: 'vfx_vampire',               elem: 'bleed',  labelZh: '⚔️ 猩红燃血牙' },
+    grk_3: { motion: 'cast',    vfx: 'vfx_hero_crimson_bats',     elem: 'bleed',  labelZh: '🦇 猩红血幕宴' },
+    grk_4: { motion: 'guard',   vfx: 'vfx_status_riposte',        elem: 'buff',   labelZh: '🛡️ 沸血狂澜斩' },
+    grk_5: { motion: 'execute', vfx: 'vfx_execute',               elem: 'bleed',  labelZh: '💥 圣杯凝血爆' },
     // 6. SD 豆包娘 (sd_seed)
-    sd_1:  { motion: 'throw',   vfx: 'vfx_hero_worldseed_bloom',  elem: 'poison', labelZh: '💣 三元爆弹' },
-    sd_2:  { motion: 'throw',   vfx: 'vfx_poison_splash',         elem: 'poison', labelZh: '💣 神经毒网' },
-    sd_3:  { motion: 'cast',    vfx: 'vfx_reaction',              elem: 'curse',  labelZh: '✨ 瘟疫扩散' },
-    sd_4:  { motion: 'throw',   vfx: 'vfx_push_pull',             elem: 'void',   labelZh: '💣 相位手雷' },
-    sd_5:  { motion: 'detonate',vfx: 'vfx_fire',                  elem: 'burn',   labelZh: '💥 过载引爆' },
+    sd_1:  { motion: 'throw',   vfx: 'vfx_hero_worldseed_bloom',  elem: 'poison', labelZh: '💣 霜雷超导弹' },
+    sd_2:  { motion: 'throw',   vfx: 'vfx_poison_splash',         elem: 'poison', labelZh: '💣 神经毒瘫网' },
+    sd_3:  { motion: 'cast',    vfx: 'vfx_reaction',              elem: 'curse',  labelZh: '✨ 异变瘟疫罐' },
+    sd_4:  { motion: 'throw',   vfx: 'vfx_push_pull',             elem: 'void',   labelZh: '💣 极性反转弹' },
+    sd_5:  { motion: 'detonate',vfx: 'vfx_fire',                  elem: 'burn',   labelZh: '💥 过载电链爆' },
     // 7. MiniMax 海螺娘 (minimax_conch)
-    mmx_1: { motion: 'heal',    vfx: 'vfx_hero_coral_aria',       elem: 'heal',   labelZh: '💚 安魂摇篮' },
-    mmx_2: { motion: 'heal',    vfx: 'vfx_status_cleanse',        elem: 'heal',   labelZh: '💚 圣泉净化' },
-    mmx_3: { motion: 'heal',    vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '✨ 深海加速' },
-    mmx_4: { motion: 'cast',    vfx: 'vfx_conch',                 elem: 'freeze', labelZh: '❄️ 寒潮音波' },
-    mmx_5: { motion: 'guard',   vfx: 'vfx_guard',                 elem: 'buff',   labelZh: '🛡️ 贝壳护盾' },
+    mmx_1: { motion: 'heal',    vfx: 'vfx_hero_coral_aria',       elem: 'heal',   labelZh: '💚 破浪音波刺' },
+    mmx_2: { motion: 'heal',    vfx: 'vfx_status_cleanse',        elem: 'heal',   labelZh: '💚 潮汐咏叹调' },
+    mmx_3: { motion: 'heal',    vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '✨ 珊瑚双拍奏' },
+    mmx_4: { motion: 'cast',    vfx: 'vfx_conch',                 elem: 'freeze', labelZh: '❄️ 海妖寒潮音' },
+    mmx_5: { motion: 'guard',   vfx: 'vfx_guard',                 elem: 'buff',   labelZh: '🛡️ 螺壳共鸣章' },
     // 8. Kimi 月亮女仆 (kimi_moon)
-    kim_1: { motion: 'ranged',  vfx: 'vfx_hero_lunar_crescent',   elem: 'sunder', labelZh: '🎯 月轮狙杀' },
-    kim_2: { motion: 'ranged',  vfx: 'vfx_status_mark',           elem: 'sunder', labelZh: '🎯 悬赏印记' },
-    kim_3: { motion: 'ranged',  vfx: 'vfx_barrage',               elem: 'shock',  labelZh: '🎯 新月齐射' },
-    kim_4: { motion: 'throw',   vfx: 'vfx_light',                 elem: 'light',  labelZh: '☀️ 照明信号' },
-    kim_5: { motion: 'retreat', vfx: 'vfx_arrow',                 elem: 'sunder', labelZh: '🌪️ 撤步钩锁' },
+    kim_1: { motion: 'ranged',  vfx: 'vfx_hero_lunar_crescent',   elem: 'sunder', labelZh: '🎯 月轮赏金狙' },
+    kim_2: { motion: 'ranged',  vfx: 'vfx_status_mark',           elem: 'sunder', labelZh: '🎯 银月悬赏印' },
+    kim_3: { motion: 'ranged',  vfx: 'vfx_barrage',               elem: 'shock',  labelZh: '🎯 新月弹幕射' },
+    kim_4: { motion: 'throw',   vfx: 'vfx_light',                 elem: 'light',  labelZh: '☀️ 月辉照明弹' },
+    kim_5: { motion: 'retreat', vfx: 'vfx_arrow',                 elem: 'sunder', labelZh: '🌪️ 撤步银钩锁' },
     // 9. 智谱 GLM 狐娘 (glm_fox)
-    glm_1: { motion: 'cast',    vfx: 'vfx_hero_foxfire_lantern',  elem: 'burn',   labelZh: '🔥 狐火论文' },
-    glm_2: { motion: 'cast',    vfx: 'vfx_dark',                  elem: 'void',   labelZh: '🌑 熄灯讲座' },
-    glm_3: { motion: 'cast',    vfx: 'vfx_curse',                 elem: 'curse',  labelZh: '✨ 九尾窃魂' },
-    glm_4: { motion: 'guard',   vfx: 'vfx_status_stealth',        elem: 'void',   labelZh: '🛡️ 狐雾幻境' },
-    glm_5: { motion: 'retreat', vfx: 'vfx_ice',                   elem: 'freeze', labelZh: '🌪️ 寒霜扫尾' },
+    glm_1: { motion: 'cast',    vfx: 'vfx_hero_foxfire_lantern',  elem: 'burn',   labelZh: '🔥 狐火秘录篇' },
+    glm_2: { motion: 'cast',    vfx: 'vfx_dark',                  elem: 'void',   labelZh: '🌑 熄灯讲经阵' },
+    glm_3: { motion: 'cast',    vfx: 'vfx_curse',                 elem: 'curse',  labelZh: '✨ 九尾窃魂典' },
+    glm_4: { motion: 'guard',   vfx: 'vfx_status_stealth',        elem: 'void',   labelZh: '🛡️ 幽影狐雾阵' },
+    glm_5: { motion: 'retreat', vfx: 'vfx_ice',                   elem: 'freeze', labelZh: '🌪️ 霜尾点穴手' },
     // 10. 通义千问 Qwen (qwen_summon)
-    qwn_1: { motion: 'cast',    vfx: 'vfx_summon',                elem: 'shock',  labelZh: '⚡ 灵阵召唤' },
-    qwn_2: { motion: 'ranged',  vfx: 'vfx_hero_astral_swarm',     elem: 'shock',  labelZh: '🎯 机群集火' },
-    qwn_3: { motion: 'cast',    vfx: 'vfx_summon',                elem: 'burn',   labelZh: '🔥 哨兵部署' },
-    qwn_4: { motion: 'guard',   vfx: 'vfx_guard',                 elem: 'buff',   labelZh: '🛡️ 超频护盾' },
-    qwn_5: { motion: 'detonate',vfx: 'vfx_bomb',                  elem: 'void',   labelZh: '💥 蜂群核爆' },
+    qwn_1: { motion: 'cast',    vfx: 'vfx_summon',                elem: 'shock',  labelZh: '⚡ 感电机蜂阵' },
+    qwn_2: { motion: 'ranged',  vfx: 'vfx_hero_astral_swarm',     elem: 'shock',  labelZh: '🎯 机群集火令' },
+    qwn_3: { motion: 'cast',    vfx: 'vfx_summon',                elem: 'burn',   labelZh: '🔥 烈焰哨兵阵' },
+    qwn_4: { motion: 'guard',   vfx: 'vfx_guard',                 elem: 'buff',   labelZh: '🛡️ 灵阵献祭愈' },
+    qwn_5: { motion: 'detonate',vfx: 'vfx_bomb',                  elem: 'void',   labelZh: '💥 蜂群过载爆' },
     // 11. 百度文心 (wenxin_antique)
-    wnx_1: { motion: 'detonate',vfx: 'vfx_hero_porcelain_shatter',elem: 'burn',   labelZh: '💥 青花玉碎' },
-    wnx_2: { motion: 'ranged',  vfx: 'vfx_pierce',                elem: 'bleed',  labelZh: '🎯 瓷片暗器' },
-    wnx_3: { motion: 'guard',   vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '🛡️ 藏宝迷雾' },
-    wnx_4: { motion: 'throw',   vfx: 'vfx_bomb',                  elem: 'burn',   labelZh: '💣 火药埋雷' },
-    wnx_5: { motion: 'heal',    vfx: 'vfx_heal',                  elem: 'heal',   labelZh: '💚 秘宝急救' },
+    wnx_1: { motion: 'detonate',vfx: 'vfx_hero_porcelain_shatter',elem: 'burn',   labelZh: '💥 青花碎瓷爆' },
+    wnx_2: { motion: 'ranged',  vfx: 'vfx_pierce',                elem: 'bleed',  labelZh: '🎯 鉴宝飞瓷刃' },
+    wnx_3: { motion: 'guard',   vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '🛡️ 青花烟幕阵' },
+    wnx_4: { motion: 'throw',   vfx: 'vfx_bomb',                  elem: 'burn',   labelZh: '💣 镇窑重击' },
+    wnx_5: { motion: 'heal',    vfx: 'vfx_heal',                  elem: 'heal',   labelZh: '💚 釉面重塑' },
     // 12. Mistral 法棍猫猫 (mistral_baguette)
-    mis_1: { motion: 'rush',    vfx: 'vfx_hero_baguette_fencing', elem: 'bleed',  labelZh: '⚔️ 长棍突刺' },
-    mis_2: { motion: 'flurry',  vfx: 'vfx_bleed_slash',           elem: 'bleed',  labelZh: '⚡ 三连华尔兹' },
-    mis_3: { motion: 'execute', vfx: 'vfx_execute',               elem: 'sunder', labelZh: '💥 断头台斩' },
-    mis_4: { motion: 'retreat', vfx: 'vfx_slash',                 elem: 'sunder', labelZh: '🌪️ 后撤格挡' },
-    mis_5: { motion: 'guard',   vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '🛡️ 剑意凝神' },
+    mis_1: { motion: 'rush',    vfx: 'vfx_hero_baguette_fencing', elem: 'bleed',  labelZh: '⚔️ 恩加德突刺' },
+    mis_2: { motion: 'flurry',  vfx: 'vfx_bleed_slash',           elem: 'bleed',  labelZh: '⚡ 西洋剑连舞' },
+    mis_3: { motion: 'execute', vfx: 'vfx_execute',               elem: 'sunder', labelZh: '💥 断头台斩决' },
+    mis_4: { motion: 'retreat', vfx: 'vfx_slash',                 elem: 'sunder', labelZh: '🌪️ 优雅撤步挡' },
+    mis_5: { motion: 'guard',   vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '🛡️ 凝神剑意步' },
     // 13. Muse 羊驼娘 (llama_alpaca)
-    lla_1: { motion: 'cast',    vfx: 'vfx_push_pull',             elem: 'curse',  labelZh: '✨ 咒缚锁链' },
-    lla_2: { motion: 'cast',    vfx: 'vfx_hero_runic_chord',      elem: 'curse',  labelZh: '✨ 剥离咒阵' },
-    lla_3: { motion: 'heal',    vfx: 'vfx_heal',                  elem: 'heal',   labelZh: '💚 羊绒疗愈' },
-    lla_4: { motion: 'heal',    vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '✨ 咒力灌注' },
-    lla_5: { motion: 'cast',    vfx: 'vfx_poison_splash',         elem: 'poison', labelZh: '☠️ 蚀骨咒怨' },
+    lla_1: { motion: 'cast',    vfx: 'vfx_push_pull',             elem: 'curse',  labelZh: '✨ 宿命咒缚链' },
+    lla_2: { motion: 'cast',    vfx: 'vfx_hero_runic_chord',      elem: 'curse',  labelZh: '✨ 剥离血咒阵' },
+    lla_3: { motion: 'heal',    vfx: 'vfx_heal',                  elem: 'heal',   labelZh: '💚 蚀命转嫁愈' },
+    lla_4: { motion: 'heal',    vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '✨ 血咒灌注契' },
+    lla_5: { motion: 'cast',    vfx: 'vfx_poison_splash',         elem: 'poison', labelZh: '☠️ 厄运反噬爆' },
     // 14. LongCat 龙猫 (longcat_hunter)
-    lct_1: { motion: 'ranged',  vfx: 'vfx_pierce',                elem: 'sunder', labelZh: '🎯 重弩贯杀' },
-    lct_2: { motion: 'guard',   vfx: 'vfx_status_riposte',        elem: 'buff',   labelZh: '🛡️ 钢铁嘲讽' },
-    lct_3: { motion: 'throw',   vfx: 'vfx_stun',                  elem: 'freeze', labelZh: '💣 捕兽夹阵' },
-    lct_4: { motion: 'heal',    vfx: 'vfx_status_stress_heal',    elem: 'heal',   labelZh: '💚 篝火守夜' },
-    lct_5: { motion: 'rush',    vfx: 'vfx_hero_moon_claw',        elem: 'bleed',  labelZh: '⚔️ 猎刀剥皮' },
+    lct_1: { motion: 'ranged',  vfx: 'vfx_pierce',                elem: 'sunder', labelZh: '🎯 猎龙重弩贯' },
+    lct_2: { motion: 'guard',   vfx: 'vfx_status_riposte',        elem: 'buff',   labelZh: '🛡️ 钢志固守阵' },
+    lct_3: { motion: 'throw',   vfx: 'vfx_stun',                  elem: 'freeze', labelZh: '💣 寒铁捕兽夹' },
+    lct_4: { motion: 'heal',    vfx: 'vfx_status_stress_heal',    elem: 'heal',   labelZh: '💚 守夜篝火谣' },
+    lct_5: { motion: 'rush',    vfx: 'vfx_hero_moon_claw',        elem: 'bleed',  labelZh: '⚔️ 猎刀剥皮斩' },
     // 15. MiMo 女仆兔娘 (mimo_jester)
-    mim_1: { motion: 'cast',    vfx: 'vfx_charm',                 elem: 'curse',  labelZh: '💕 魅惑之吻' },
-    mim_2: { motion: 'heal',    vfx: 'vfx_hero_velvet_encore',    elem: 'heal',   labelZh: '✨ 华尔兹安可' },
-    mim_3: { motion: 'flurry',  vfx: 'vfx_bleed_slash',           elem: 'bleed',  labelZh: '⚡ 飞刀乱舞' },
-    mim_4: { motion: 'cast',    vfx: 'vfx_void_rift',             elem: 'void',   labelZh: '🌫️ 迷情香氛' },
-    mim_5: { motion: 'execute', vfx: 'vfx_execute',               elem: 'sunder', labelZh: '💥 谢幕终曲' },
+    mim_1: { motion: 'cast',    vfx: 'vfx_charm',                 elem: 'curse',  labelZh: '💕 兔耳魅惑吻' },
+    mim_2: { motion: 'heal',    vfx: 'vfx_hero_velvet_encore',    elem: 'heal',   labelZh: '✨ 小丑安可舞' },
+    mim_3: { motion: 'flurry',  vfx: 'vfx_bleed_slash',           elem: 'bleed',  labelZh: '⚡ 杂耍飞刀舞' },
+    mim_4: { motion: 'cast',    vfx: 'vfx_void_rift',             elem: 'void',   labelZh: '🌫️ 迷情香氛影' },
+    mim_5: { motion: 'execute', vfx: 'vfx_execute',               elem: 'sunder', labelZh: '💥 终曲谢幕爆' },
   };
 
   function resolveHeroSkillAction(hero, skill) {
@@ -287,7 +287,7 @@
     }
 
     // 4. Elemental & Status-Driven Attacks (now accurately reading skill.effects!)
-    if (el === 'burn' || el === 'fire' || nm.includes('龙息') || nm.includes('焚书') || nm.includes('火') || nm.includes('炎')) return { vfx: 'vfx_fire', motion: 'cast', ranged: true, elem: 'burn' };
+    if (el === 'burn' || el === 'fire' || nm.includes('龙息') || nm.includes('焚典') || nm.includes('火') || nm.includes('炎')) return { vfx: 'vfx_fire', motion: 'cast', ranged: true, elem: 'burn' };
     if (el === 'freeze' || el === 'ice' || nm.includes('冰') || nm.includes('霜') || nm.includes('寒')) return { vfx: 'vfx_ice', motion: 'cast', ranged: true, elem: 'freeze' };
     if (el === 'shock' || el === 'thunder' || nm.includes('雷') || nm.includes('电') || nm.includes('霆')) return { vfx: 'vfx_thunder', motion: 'cast', ranged: true, elem: 'shock' };
     if (el === 'poison' || hasEff('blight') || nm.includes('毒') || nm.includes('疫') || nm.includes('瘴')) {
@@ -1662,6 +1662,9 @@
         if (isBoss) { G.exp = null; combat = null; persist(); showHamlet('secStagecoach'); }
         else { combat = null; setMobileHudCol('hudRightCol'); renderDungeonAll(); }
       };
+      if (window.DDVictoryMvpSummary && typeof window.DDVictoryMvpSummary.injectVictoryCard === 'function') {
+        window.DDVictoryMvpSummary.injectVictoryCard(enemyEl);
+      }
     } else if (combat && combat.status === 'defeat') {
       const _nbD = document.getElementById('narrationBanner'); if (_nbD) _nbD.classList.remove('show');
       enemyEl.innerHTML = `<div class="corridor-prop-box dd-settlement-modal"><div class="prop-card">
@@ -1679,6 +1682,9 @@
         <div class="prop-actions"><button class="q-btn q-btn-coral" id="btnDefeatReturn" style="min-height:44px;min-width:132px;">${isEn() ? '🏰 Hamlet' : '🏰 返回城镇'}</button></div>
       </div></div>`;
       document.getElementById('btnDefeatReturn').onclick = () => { if (combat && !combat._settled) handleCombatFinished(); G.exp = null; combat = null; persist(); showHamlet('secStagecoach'); };
+      if (window.DDCombatTacticalPreview && typeof window.DDCombatTacticalPreview.injectDefeatAdvisor === 'function') {
+        window.DDCombatTacticalPreview.injectDefeatAdvisor(enemyEl);
+      }
       } else {
         renderExplorationProp(enemyEl);
       }
@@ -1713,7 +1719,7 @@
         if (combat && combat.status === 'ongoing' && activeActor && selSkill && !animBusy) {
           const msg = isEn() ? 'Invalid target — select a highlighted target first' : '该目标不在射程内，请先选上方高亮合法目标';
           const descEl = document.getElementById('hudSkillDesc');
-          if (descEl) descEl.innerHTML = `<span><b style="color:var(--gold-hi)">${selSkill.name}</b>: ${selSkill.desc}</span><span style="color:#ff99ac;white-space:nowrap">⚠️ ${msg}</span>`;
+          if (descEl) descEl.innerHTML = `<span><b style="color:var(--gold-hi)">${escapeHtml(selSkill.name)}</b>：${window.DDFormatSkillDescHtml ? window.DDFormatSkillDescHtml(selSkill.desc) : escapeHtml(selSkill.desc || '')}</span><span style="color:#ff99ac;white-space:nowrap">⚠️ ${msg}</span>`;
           showBanner(`⚠️ ${msg}`, true);
           return;
         }
@@ -1746,7 +1752,7 @@
               const dis = used || ac.points < sk.cost;
               return `<button class="camp-skill-btn" data-camp-sk="${sk.id}" ${dis ? 'disabled' : ''}>
                 <div style="font-weight:900;color:#ffe799;">${sk.icon} ${sk.zh}（${sk.cost}点）${used ? ' ✅' : ''}</div>
-                <div style="opacity:.88;margin-top:2px;">${sk.desc}</div>
+                <div style="opacity:.94;margin-top:3px;font-size:12.5px;line-height:1.48;">${window.DDFormatSkillDescHtml ? window.DDFormatSkillDescHtml(sk.desc) : escapeHtml(sk.desc || '')}</div>
               </button>`;
             }).join('')}
           </div>
@@ -1877,6 +1883,9 @@
         document.getElementById('btnPeddlerEquip').onclick = () => openEquipScreen(inspectHeroUid || G.partyUids[0], 'dungeon');
         const lvBtn = document.getElementById('btnPeddlerLeave');
         if (lvBtn) lvBtn.onclick = () => walkForward();
+        if (window.DDStairsAndPeddlerAdvisor && typeof window.DDStairsAndPeddlerAdvisor.enhancePeddlerCard === 'function') {
+          window.DDStairsAndPeddlerAdvisor.enhancePeddlerCard(container, G, exp, { isEn: isEn() });
+        }
         return;
       }
       if (room.type === 'stairs') {
@@ -1915,6 +1924,22 @@
           persist(); showHamlet('secStagecoach');
         };
         document.getElementById('btnStairEquip').onclick = () => openEquipScreen(inspectHeroUid || G.partyUids[0], 'dungeon');
+        if (window.DDStairsAndPeddlerAdvisor && typeof window.DDStairsAndPeddlerAdvisor.enhanceStairsCard === 'function') {
+          window.DDStairsAndPeddlerAdvisor.enhanceStairsCard(container, G, exp, {
+            isEn: isEn(),
+            getHeroMaxHp,
+            onQuickEat: (hero) => {
+              if (!hero || !exp.supplies || (exp.supplies.food || 0) <= 0) return;
+              exp.supplies.food -= 1;
+              exp.hasUsedSupplyOrCamp = true;
+              const maxHp = getHeroMaxHp(hero);
+              const gain = Math.max(4, Math.round(maxHp * 0.25));
+              hero.hp = Math.min(maxHp, (hero.hp || 0) + gain);
+              showBanner(`🍖 ${hero.zh_name} 阶梯补粮恢复 +${gain} HP！`);
+              persist(); renderDungeonAll();
+            }
+          });
+        }
         return;
       }
       if (room.type === 'curio' && !room.cleared) {
@@ -2140,6 +2165,9 @@
         G.partyUids.forEach(uid => { const h = G.roster.find(x => x.uid === uid); if (h) { h.hp = Math.max(1, h.hp - Math.round(getHeroMaxHp(h) * 0.12)); applyExploreStress(h, 10); } });
         showBanner(isEn() ? '💢 Hurt & +10 Stress!' : '💢 负伤且压力 +10！', true); persist(); renderDungeonAll();
       };
+      if (window.DDCorridorHazardIntel && typeof window.DDCorridorHazardIntel.enhanceObstacleCard === 'function') {
+        window.DDCorridorHazardIntel.enhanceObstacleCard(container, G, exp, { isEn: isEn(), getHeroMaxHp });
+      }
       return;
     }
 
@@ -2169,6 +2197,9 @@
         }
         persist(); renderDungeonAll();
       };
+      if (window.DDCorridorHazardIntel && typeof window.DDCorridorHazardIntel.enhanceTrapCard === 'function') {
+        window.DDCorridorHazardIntel.enhanceTrapCard(container, G, { isEn: isEn(), getHeroMaxHp });
+      }
       return;
     }
 
@@ -2205,6 +2236,9 @@
     bar.innerHTML = html;
     bar.querySelectorAll('.ctile.next-step').forEach(el => { el.onclick = walkForward; });
     const db = document.getElementById('btnTrackEnterDest'); if (db) db.onclick = walkForward;
+    if (window.DDCorridorHazardIntel && typeof window.DDCorridorHazardIntel.enhanceCorridorTrackBar === 'function') {
+      window.DDCorridorHazardIntel.enhanceCorridorTrackBar(bar, map, { isEn: isEn(), roomLabelFn: roomLabel });
+    }
   }
 
   function renderPips(ranks, cls, reverse) {
@@ -2249,11 +2283,11 @@
       }
       const hudFp = h.fixedPassive || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].fixedPassive) || null;
       if (hudFp) {
-        chips.push(`<span class="hud-trait-chip is-fixed">🌟${escapeHtml(hudFp.name)}:${escapeHtml(hudFp.desc)}</span>`);
+        chips.push(`<span class="hud-trait-chip is-fixed">🌟${escapeHtml(hudFp.name)}：${window.DDFormatSkillDescHtml ? window.DDFormatSkillDescHtml(hudFp.desc) : escapeHtml(hudFp.desc)}</span>`);
       }
       const hudEvo = (window.DDSkillEvolution && DDSkillEvolution.resolveHeroKit) ? DDSkillEvolution.resolveHeroKit(h) : null;
       if (hudEvo && hudEvo.passive) {
-        chips.push(`<span class="hud-trait-chip is-evo">✨${escapeHtml(hudEvo.passive.zh)}:${escapeHtml(hudEvo.passive.desc)}</span>`);
+        chips.push(`<span class="hud-trait-chip is-evo">✨${escapeHtml(hudEvo.passive.zh)}：${window.DDFormatSkillDescHtml ? window.DDFormatSkillDescHtml(hudEvo.passive.desc) : escapeHtml(hudEvo.passive.desc)}</span>`);
       }
       if (window.DDSystems) {
         (h.posQuirks || []).forEach(q => {
@@ -2320,11 +2354,12 @@
     const _skShortHud = (s) => {
       if (!s) return '';
       const bits = [];
-      if (s.dmgMax > 0) bits.push(`伤${s.dmgMin}-${s.dmgMax}`);
-      if (s.crit >= 10) bits.push(`暴+${s.crit}%`);
-      if (s.cooldown > 0) bits.push(`CD${s.cooldown}`);
-      const meta = bits.length ? `<span style="color:#a5f3fc;font-weight:800;margin-right:4px;">[${bits.join('·')}]</span>` : '';
-      return `<span><b style="color:var(--gold-hi)">${s.name}</b> ${meta}${s.desc || ''}</span>`;
+      if (s.dmgMax > 0) bits.push(`伤害 ${s.dmgMin}-${s.dmgMax}`);
+      if (s.crit >= 10) bits.push(`暴击 +${s.crit}%`);
+      if (s.cooldown > 0) bits.push(`冷却 ${s.cooldown}回合`);
+      const meta = bits.length ? `<span class="sd-hl-meta">[${bits.join(' · ')}]</span>` : '';
+      const descHtml = window.DDFormatSkillDescHtml ? window.DDFormatSkillDescHtml(s.desc || '') : escapeHtml(s.desc || '');
+      return `<span><b style="color:var(--gold-hi)">${escapeHtml(s.name)}</b> ${meta}${descHtml}</span>`;
     };
     if (armedAoeSkillId) {
       const aObj = h.skills.find(x => x.id === armedAoeSkillId);
@@ -2348,7 +2383,7 @@
           if (canAct && cd > 0) reason = isEn() ? `Cooldown: ${cd}T left` : `技能冷却中（剩余 ${cd} 回合）`;
           else if (canAct && !inRank) reason = isEn() ? `Requires rank ${sk.fromRanks.join('/')}` : `站位不符（需站位 ${(sk.fromRanks || []).join('/')} 号位）`;
           else if (canAct && !hasTarget) reason = isEn() ? 'No valid target in range — select another skill' : '当前射程内无合法目标，请先选有效目标或切换技能';
-          descEl.innerHTML = `<span><b style="color:var(--gold-hi)">${sk.name}</b>: ${sk.desc}</span><span style="color:#ff99ac;white-space:nowrap">⚠️ ${reason}</span>`;
+          descEl.innerHTML = `<span><b style="color:var(--gold-hi)">${escapeHtml(sk.name)}</b>：${window.DDFormatSkillDescHtml ? window.DDFormatSkillDescHtml(sk.desc) : escapeHtml(sk.desc || '')}</span><span style="color:#ff99ac;white-space:nowrap">⚠️ ${reason}</span>`;
           showBanner(`⚠️ ${reason}`, true);
           return;
         }
@@ -2379,6 +2414,9 @@
     if (mf) mf.onclick = () => { if (canAct) executeSingleStepAnimated({ action: 'move', delta: -1 }, () => runUntilHeroTurnAnimated()); };
     if (mb) mb.onclick = () => { if (canAct) executeSingleStepAnimated({ action: 'move', delta: 1 }, () => runUntilHeroTurnAnimated()); };
     const ps = document.getElementById('btnHudPass'); if (ps) ps.onclick = () => { if (canAct) executeSingleStepAnimated({ action: 'pass' }, () => runUntilHeroTurnAnimated()); }; if (fl) fl.onclick = () => { if (canAct) executeSingleStepAnimated({ action: 'flee' }, () => runUntilHeroTurnAnimated()); };
+    if (window.DDCombatTacticalPreview && typeof window.DDCombatTacticalPreview.refreshSkillPreview === 'function') {
+      window.DDCombatTacticalPreview.refreshSkillPreview();
+    }
   }
 
   function renderHudCenterPanel() {

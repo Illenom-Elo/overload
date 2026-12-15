@@ -110,7 +110,7 @@
       uniqueMechId: 'rly_m02',
       hook: 'on_hit',
       name: '海德深渊潮蚀',
-      descZh: '对冻结/虚空目标附加剧毒（5/2T）并自回 +6 HP，火把 -6',
+      descZh: '对冻结/虚空目标附加剧毒（每回合5点·2回合）并自回 +6 HP，火把 -6',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -118,7 +118,7 @@
         addDot(target, 'blight', 5, 2);
         safeHeal(state, unit, 6);
         safeTorch(state, -6);
-        logMech(state, '🌊 [海德深渊潮蚀] 对冻结/虚空目标附加剧毒（5/2T）并自回 +6 HP，火把 -6！');
+        logMech(state, '🌊 [海德深渊潮蚀] 对冻结/虚空目标附加剧毒（每回合5点·2回合）并自回 +6 HP，火把 -6！');
         return { triggered: true };
       }
     },
@@ -127,7 +127,7 @@
       uniqueMechId: 'rly_m03',
       hook: 'on_turn_start',
       name: '黄衣之王疯语',
-      descZh: '高压 ≥55 烙印敌方易伤 +25%（2T），自身额外 +4 压力',
+      descZh: '高压 ≥55 烙印敌方易伤 +25%（2回合），自身额外 +4 压力',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.stress || 0) < 55) return null;
@@ -137,7 +137,7 @@
         victim.marked = true;
         pushMod(victim, 'dmgTakenPct', 25, 2, '黄印易伤', 'rly_m03:vuln');
         safeStress(state, unit, 4, '黄衣凝视');
-        logMech(state, '👑 [黄衣之王疯语] 高压 >=55 烙印敌方易伤 +25%（2T），自身额外 +4 压力！');
+        logMech(state, '👑 [黄衣之王疯语] 高压 >=55 烙印敌方易伤 +25%（2回合），自身额外 +4 压力！');
         return { triggered: true };
       }
     },
@@ -200,7 +200,7 @@
       uniqueMechId: 'rly_m07',
       hook: 'on_reaction',
       name: '万物归一门扉',
-      descZh: '反应撕开时空裂隙追加 12 真伤并自身全 CD -1，承压 +6',
+      descZh: '反应撕开时空裂隙追加 12 真伤并自身全部冷却 -1，承压 +6',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -211,7 +211,7 @@
           });
         }
         safeStress(state, unit, 6, '时空门扉反噬');
-        logMech(state, '🚪 [万物归一门扉] 反应撕开时空裂隙追加 12 真伤并自身全 CD -1，承压 +6！');
+        logMech(state, '🚪 [万物归一门扉] 反应撕开时空裂隙追加 12 真伤并自身全部冷却 -1，承压 +6！');
         return { triggered: true };
       }
     },
@@ -257,7 +257,7 @@
       uniqueMechId: 'rly_m10',
       hook: 'on_hit',
       name: '风行者极寒割裂',
-      descZh: '暴击附加冻结并将目标吹退 1 格，自身 1T 护甲 -10%',
+      descZh: '暴击附加冻结并将目标吹退 1 格，自身1回合护甲 -10%',
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!target || target.dead || target.isCorpse || !isCrit) return null;
@@ -265,7 +265,7 @@
         target.elements.freeze = Math.max(target.elements.freeze || 0, 2);
         safeMove(state, target, 1);
         pushMod(unit, 'prot', -10, 1, '极风失衡', 'rly_m10:prot');
-        logMech(state, '❄️ [风行者极寒割裂] 暴击附加冻结并将目标吹退 1 格，自身 1T 护甲 -10%！');
+        logMech(state, '❄️ [风行者极寒割裂] 暴击附加冻结并将目标吹退 1 格，自身1回合护甲 -10%！');
         return { triggered: true };
       }
     },
@@ -275,7 +275,7 @@
       uniqueMechId: 'rly_l11',
       hook: 'on_turn_start',
       name: '死灵残页禁咒',
-      descZh: '起手为敌方前排挂虚空（2T），穿戴者 +5 压力',
+      descZh: '起手为敌方前排挂虚空（2回合），穿戴者 +5 压力',
       run(state, ctx) {
         const { unit } = ctx;
         const living = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse);
@@ -284,7 +284,7 @@
         if (!target.elements) target.elements = {};
         target.elements.curse = Math.max(target.elements.curse || 0, 2);
         safeStress(state, unit, 5, '诵读死灵之书');
-        logMech(state, '📖 [死灵残页禁咒] 起手为敌方前排挂虚空（2T），穿戴者 +5 压力！');
+        logMech(state, '📖 [死灵残页禁咒] 起手为敌方前排挂虚空（2回合），穿戴者 +5 压力！');
         return { triggered: true };
       }
     },
@@ -293,7 +293,7 @@
       uniqueMechId: 'rly_l12',
       hook: 'on_hit',
       name: '黑曜触须缠绞',
-      descZh: '将后排目标拉前 1 格并挂流血，自身 1T 闪避 -5',
+      descZh: '将后排目标拉前 1 格并挂流血，自身1回合闪避 -5',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -301,7 +301,7 @@
         safeMove(state, target, -1);
         addDot(target, 'bleed', 3, 2);
         pushMod(unit, 'dodge', -5, 1, '触须伸展', 'rly_l12:dodge');
-        logMech(state, '🦑 [黑曜触须缠绞] 将后排目标拉前 1 格并挂流血，自身 1T 闪避 -5！');
+        logMech(state, '🦑 [黑曜触须缠绞] 将后排目标拉前 1 格并挂流血，自身1回合闪避 -5！');
         return { triggered: true };
       }
     },
@@ -310,14 +310,14 @@
       uniqueMechId: 'rly_l13',
       hook: 'on_hurt',
       name: '非欧魔方折跃',
-      descZh: '受击空间折跃换位并获 1T 闪避 +16，自身 +3 压力',
+      descZh: '受击空间折跃换位并获1回合闪避 +16，自身 +3 压力',
       run(state, ctx) {
         const { unit } = ctx;
         const oldRank = unit.rank || 1;
         safeMove(state, unit, oldRank <= 2 ? 1 : -1);
         pushMod(unit, 'dodge', 16, 1, '空间折跃', 'rly_l13:dodge');
         safeStress(state, unit, 3, '几何晕眩');
-        logMech(state, '🧊 [非欧魔方折跃] 受击空间折跃换位并获 1T 闪避 +16，自身 +3 压力！');
+        logMech(state, '🧊 [非欧魔方折跃] 受击空间折跃换位并获1回合闪避 +16，自身 +3 压力！');
         return { triggered: true };
       }
     },
@@ -342,13 +342,13 @@
       uniqueMechId: 'rly_l15',
       hook: 'on_kill',
       name: '黄印狂热加速',
-      descZh: '击杀提速 +4 且暴击 +10%（2T），承压 +6',
+      descZh: '击杀提速 +4 且暴击 +10%（2回合），承压 +6',
       run(state, ctx) {
         const { unit } = ctx;
         pushMod(unit, 'spd', 4, 2, '黄印狂热', 'rly_l15:spd');
         pushMod(unit, 'crit', 10, 2, '黄印锐目', 'rly_l15:crit');
         safeStress(state, unit, 6, '黄印共振');
-        logMech(state, '⚜️ [黄印狂热加速] 击杀提速 +4 且暴击 +10%（2T），承压 +6！');
+        logMech(state, '⚜️ [黄印狂热加速] 击杀提速 +4 且暴击 +10%（2回合），承压 +6！');
         return { triggered: true };
       }
     },

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "engine": "overload-auto-studio",
-  "remote_baseline": "29c75bd",
+  "remote_baseline": "adbe833",
   "active_milestone": "M5",
   "completed_milestones": [
     "Baseline(1c76904)",
@@ -93,13 +93,18 @@
     "M5_R43_CHANGELOG_FUNNEL_AND_3WAY_VISUAL_REAUDIT": "done(v5_43_changelog_modal+local_5step_funnel_0net+3way_visual_reaudit+sw20+21_of_21_green)",
     "M5_R44_COMBAT_AUDIO_LAYERING_AND_KEYBOARD_UX": "done(5tier_procedural_webaudio+1_5_esc_shift_hotkeys+focus_visible_ring+hotkey_overlay+sw20+21_of_21_green)",
     "M5_R49_PLAYTHROUGH22_BALANCE_DEFEAT_AND_HUD_FIXES": "done(p0_1_defeat_return_fallback+p0_2_week1_820g_8hl_ai_parity+p1_1_overlap+p1_2_844x390_0small_toast+p1_3_stagecoach_5row+sw_dedup_force_cache+triumph_boss_float_cleanup+21_of_21_green)",
-    "M5_R45_BATTLE_SPEED_PERSIST_AND_COMBAT_LOG_FILTER": "done(speed_1x2x4x_localStorage_persist+ddLogFilterBar_4cats_44px+dd_combat_ux_speed_log_bundled+21_of_21_green)"
+    "M5_R45_BATTLE_SPEED_PERSIST_AND_COMBAT_LOG_FILTER": "done(speed_1x2x4x_localStorage_persist+ddLogFilterBar_4cats_44px+dd_combat_ux_speed_log_bundled+21_of_21_green)",
+    "M5_B07_R79_R81_EXPLORE_EVO_GEAR_UX": "done(r79_torch_tier_intel+r80_sanctuary_evo_advisor+r81_gear_compare_delta+0_mo+43mods_ui_bundle+21_of_21_green)",
+    "M5_B07B_R91_MOBILE_CLICK_AND_NAMING_UNIFY": "done(5_mobile_real_click_fixes+15_5cjk_passives+75_hud_sync+verify_m5_r91_mobile_real_click_pass)",
+    "M5_B07C_R92_SKILL_DESC_READABILITY": "done(75_skills_15_passives_natural_zh+DDFormatSkillDescHtml+12.5_13px_noclip+audit_readability_and_ui_pass)",
+    "M5_B07BC_R91_R92_MOBILE_CLICK_NAMING_READABILITY": "done(p0_cutin_r91_r92_merged_onto_m5_b07+4bundles_rebuilt+0_mo+21_of_21_green)",
+    "M5_B07D_R93_MOBILE_FIRST_SCREEN_SUBTRACTION": "done(mobile_first_screen_subtraction+22file_574str_copy_sweep+7step_real_touch_veto+4bundles_rebuilt+0_mo+21_of_21_green)"
   },
-  "last_round": "M5_B01_R55_R58",
-  "cumulative_zip": "overload_chibi_m5_b01_r55_r58_274contracts_29c75bd.zip",
-  "updated_at_utc": "2026-12-14T23:27:54Z",
-  "base_commit": "29c75bd",
-  "latest_zip": "overload_chibi_m5_b01_r55_r58_274contracts_29c75bd.zip",
+  "last_round": "M5_B07D_R93_MOBILE_FIRST_SCREEN_SUBTRACTION",
+  "cumulative_zip": "overload_chibi_m5_b07d_r93_mobile_first_screen_subtraction_274contracts_adbe833.zip",
+  "updated_at_utc": "2026-12-15T10:29:43Z",
+  "base_commit": "adbe833",
+  "latest_zip": "overload_chibi_m5_b07d_r93_mobile_first_screen_subtraction_274contracts_adbe833.zip",
   "latest_ci": {
     "passed": true,
     "strict_passed": true,
@@ -559,11 +564,12 @@
       "dead_count": 0
     },
     "timestamp": "2026-12-12T15:00:00+09:00",
-    "round": "M5_B01_R55_R58",
+    "round": "M5_B07D_R93_MOBILE_FIRST_SCREEN_SUBTRACTION",
     "rig_pixels_ok": 87,
-    "zip": "overload_chibi_m5_b01_r55_r58_274contracts_29c75bd.zip",
+    "zip": "overload_chibi_m5_b06_r76_r78_combat_feedback_274contracts_adbe833.zip",
     "static_contracts_passed": true,
-    "static_contracts_count": 0
+    "static_contracts_count": 274,
+    "latest_zip": "overload_chibi_m5_b07d_r93_mobile_first_screen_subtraction_274contracts_adbe833.zip"
   },
   "recent_rounds": [
     {
@@ -1258,7 +1264,7 @@
     }
   },
   "last_slot_metrics": {
-    "round": "M5_B01_R55_R58",
+    "round": "H8",
     "slot_type": "hourly_timeboxed_deep_polish",
     "start_utc": "2026-12-10T19:38:02Z",
     "end_utc": "2026-12-10T19:45:05Z",
@@ -1611,11 +1617,11 @@
       "playwright_strict": "21/21"
     }
   ],
-  "latest_round": "M5_B01_R55_R58",
+  "latest_round": "M5_B07D_R93_MOBILE_FIRST_SCREEN_SUBTRACTION",
   "redteam_defects": [],
   "open_defects": [],
   "r23_summary": {
-    "round": "M5_B01_R55_R58",
+    "round": "R23",
     "base_commit": "e99692c",
     "contracts_passed": 234,
     "gates_added": [
@@ -1630,7 +1636,7 @@
     "elapsed_sec": 676
   },
   "h18_summary": {
-    "round": "M5_B01_R55_R58",
+    "round": "H18",
     "base_commit": "e99692c",
     "contracts_passed": 235,
     "cards_landed": [
@@ -1644,7 +1650,7 @@
     "elapsed_sec": 466
   },
   "h19_summary": {
-    "round": "M5_B01_R55_R58",
+    "round": "H19",
     "base_commit": "e99692c",
     "contracts_passed": 237,
     "cards_landed": [
@@ -1655,14 +1661,14 @@
       "H19-5: Locked live behavioral gate h19_dd_tactical_reads_ok in tools/chibi_ci_playwright.py"
     ],
     "elapsed_sec": 244,
-    "latest_zip": "overload_chibi_m5_b01_r55_r58_274contracts_29c75bd.zip"
+    "latest_zip": "overload_chibi_h19_237contracts_e99692c.zip"
   },
   "contracts_total": 274,
   "r24_summary": {
-    "round": "M5_B01_R55_R58",
+    "round": "R24",
     "base_commit": "08a657d",
     "contracts_passed": 239,
-    "latest_zip": "overload_chibi_m5_b01_r55_r58_274contracts_29c75bd.zip",
+    "latest_zip": "overload_chibi_r24_239contracts_08a657d.zip",
     "gates_added": [
       "dom_anchor_integrity_ok(missing=0)",
       "all_7_regions_chp_elite_no_faceroll_ok"
@@ -1674,10 +1680,10 @@
     "elapsed_sec": 187
   },
   "h20_summary": {
-    "round": "M5_B01_R55_R58",
+    "round": "H20",
     "base_commit": "08a657d",
     "contracts_passed": 240,
-    "latest_zip": "overload_chibi_m5_b01_r55_r58_274contracts_29c75bd.zip",
+    "latest_zip": "overload_chibi_h20_240contracts_08a657d.zip",
     "cards_landed": [
       "H20-1: Formation Recovery on hero move (clears displacedTurns, dodge +6 1T, formationRecoveries stat, combat:walk emit)",
       "H20-2: Tactical Pass Brace on hero pass (prot +8% 1T, stress -3)",
@@ -1716,12 +1722,12 @@
   "active_slice_spec": "chibi-dungeon/qa_baseline/SLICE_01_SPEC.md",
   "target_acceptance_window": "2026-12-11T21:00:00+09:00",
   "r25_summary": {
-    "round": "M5_B01_R55_R58",
+    "round": "R25",
     "slot": "half_hour_redteam_slice_audit",
     "base_commit": "08a657d",
     "audited_slice": "SLICE_01_VERTICAL_GOLD",
     "contracts_passed": 243,
-    "latest_zip": "overload_chibi_m5_b01_r55_r58_274contracts_29c75bd.zip",
+    "latest_zip": "overload_chibi_r25_243contracts_08a657d.zip",
     "defects_found_and_closed": [
       "RT-R25-01 (P0): dd_dd_rig_engine.js mobile 390/360px Rank-1 reverse-lunge (-28px/+28px) fixed via calibrated halfGap<=0.064*sw & directional forward-lunge guard; added missing hero/enemy clash action selectors (act-flurry/execute/throw/retreat/detonate-hero, act-boss-ult-enemy); extended activateClashSpotlight to compute dynamic --dd-clash-tgt-tx for ALL .clash-target units in AoE clashes"
     ],
@@ -1730,7 +1736,7 @@
     "elapsed_sec": 425
   },
   "h21_summary": {
-    "round": "M5_B01_R55_R58",
+    "round": "H21",
     "stage": "SLICE_02_CORE_DEPTH",
     "status": "done_awaiting_redteam_gate",
     "cards_completed": [
@@ -1752,11 +1758,11 @@
       "avgDmgTaken": 418
     },
     "contracts_total": 246,
-    "zip": "overload_chibi_m5_b01_r55_r58_274contracts_29c75bd.zip",
+    "zip": "overload_chibi_h21_246contracts_08a657d.zip",
     "updated_at_utc": "2026-12-11T08:50:09Z"
   },
   "r26_summary": {
-    "round": "M5_B01_R55_R58",
+    "round": "R26",
     "stage": "SLICE_02_CORE_DEPTH",
     "status": "done_redteam_verified",
     "defects_found_and_fixed": [
@@ -1774,12 +1780,12 @@
     },
     "dim4_ttkSpread": 1.37,
     "contracts_total": 247,
-    "zip": "overload_chibi_m5_b01_r55_r58_274contracts_29c75bd.zip",
+    "zip": "overload_chibi_r26_247contracts_08a657d.zip",
     "updated_at_utc": "2026-12-11T09:08:08Z"
   },
   "p0_menxia_5_fixes": {
     "status": "done",
-    "round": "M5_B01_R55_R58",
+    "round": "R27",
     "items": [
       "P0-1: dd_event_bus.js 1st in index.html + diag.healthy + auraRes.active + global.G + exact event params",
       "P0-2: spawnKeyPoseOverlay unblocked for Boss/mob/shared poses + DDAudioSfx.playSfx + --co-x/y + vig-virtue + filter-only dd-crit-flash",
@@ -2290,7 +2296,7 @@
     }
   },
   "updated_at": "2026-12-12T16:46:21+09:00",
-  "last_zip": "overload_chibi_m5_b01_r55_r58_274contracts_29c75bd.zip",
+  "last_zip": "overload_chibi_m5_b07d_r93_mobile_first_screen_subtraction_274contracts_adbe833.zip",
   "m4_r53_summary": {
     "slice": "M4_R53_B2_QWEN_WENXIN",
     "heroes_rebuilt": [
@@ -2310,12 +2316,12 @@
       "chibi-dungeon/qa_baseline/studio_state.json"
     ]
   },
-  "current_round": "M5_B01_R55_R58",
+  "current_round": "M5_B07D_R93_MOBILE_FIRST_SCREEN_SUBTRACTION",
   "latest_summary": "M5_R20 Toast ZH & Save Guard (supersedes M5_R19): localized combat:tile_zone_triggered & combat:stage2_awaken toasts to ZH, hardened dd_save_guard.js sanitizeUnit for evoBranch/skillEvolution, 6-scene Action Visual Gate (incl. Sanctuary evoBranch click->localStorage & 1280x800 equip view), GATE 1-5, Dual-Track 31/31, and 21/21 Playwright strict PASS",
   "last_completed_task": "M5_R20 Toast ZH & Save Guard (supersedes M5_R19): localized combat:tile_zone_triggered & combat:stage2_awaken toasts to ZH, hardened dd_save_guard.js sanitizeUnit for evoBranch/skillEvolution, 6-scene Action Visual Gate (incl. Sanctuary evoBranch click->localStorage & 1280x800 equip view), GATE 1-5, Dual-Track 31/31, and 21/21 Playwright strict PASS",
   "m5_r21_primitive_callout_and_save_zh": {
-    "round": "M5_B01_R55_R58",
-    "zip": "overload_chibi_m5_b01_r55_r58_274contracts_29c75bd.zip",
+    "round": "M5_R21_PRIMITIVE_CALLOUT_AND_SAVE_ZH",
+    "zip": "overload_chibi_m5_r21_primitive_callout_and_save_zh_274contracts_ea161fb.zip",
     "index_html_lines": 7160,
     "fixes": [
       "dd_m5_r08_primitives_hud_audio.js: fixed TILE_ZONE_CATALOG lookup + expanded ZONE_KIND_ZH_MAP + added LINK_KIND_ZH_MAP & resolvePrimitiveDetailZh",
@@ -2325,10 +2331,21 @@
     ]
   },
   "m5_r22_p0_12fixes_and_audio_remaster": {
-    "round": "M5_B01_R55_R58",
-    "zip": "overload_chibi_m5_b01_r55_r58_274contracts_29c75bd.zip",
+    "round": "M5_R22_P0_12FIXES_AND_AUDIO_REMASTER",
+    "zip": "overload_chibi_m5_r22_p0_12fixes_and_audio_remaster_274contracts_ea161fb.zip",
     "index_html_lines": 7160,
     "fixes": "All 12 P0/P1/P2 visual/runtime/gate defects + 35-cue WebAudio remaster + M5_R21 primitive/save ZH callouts"
   },
-  "m4_contracts_ok": 274
+  "m4_contracts_ok": 274,
+  "m5_b07d_r93_summary": {
+    "round": "M5_B07D_R93_MOBILE_FIRST_SCREEN_SUBTRACTION",
+    "base_sha": "adbe833",
+    "modules": [
+      "dd_m5_r93_mobile_subtraction.js (mobile <=768px first-screen subtraction & 1-tap <details> folds)",
+      "22-file 574-string full Chinese copy readability sweep (0 \\d+T / 0 DoT / 0 CD\\d+)",
+      "verify_m5_r93_mobile_subtraction.py (7-step real-touch zero-interception veto gate)"
+    ],
+    "contracts_total": 274,
+    "index_html_lines": 441
+  }
 }

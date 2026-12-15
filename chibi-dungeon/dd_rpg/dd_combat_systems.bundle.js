@@ -1,4 +1,4 @@
-/* M5_B00B_R75 Auto-generated bundle: dd_combat_systems.bundle.js (26 modules) */
+/* M5_B07D_R93_MOBILE_FIRST_SCREEN_SUBTRACTION Auto-generated bundle: dd_combat_systems.bundle.js (26 modules) */
 
 /* === MODULE: dd_rpg/dd_monster_region_dewater.js === */
 /* ============================================================================
@@ -25,7 +25,7 @@
       tactics: [
         { eff: { type: 'torchDelta', val: -6 }, zh: '压暗火把-6' },
         { eff: { type: 'debuff', stat: 'dodge', val: -6, dur: 2, chance: 95 }, zh: '削减6闪避' },
-        { eff: { type: 'blight', dmg: 2, dur: 2, chance: 90 }, zh: '深渊腐毒(2×2T)' },
+        { eff: { type: 'blight', dmg: 2, dur: 2, chance: 90 }, zh: '深渊腐毒(每回合2点·2回合)' },
         { eff: { type: 'pull', delta: -1, chance: 85 }, zh: '触手前拉1格' },
       ],
     },
@@ -44,8 +44,8 @@
       suffixes: ['冥枪突', '幽渡退', '方阵压', '冥犬咬', '冥火跃', '冥矢射'],
       tactics: [
         { eff: { type: 'debuff', stat: 'prot', val: -8, dur: 2, chance: 95 }, zh: '破甲-8%' },
-        { eff: { type: 'mark', dur: 2, chance: 95 }, zh: '冥府印记(2T)' },
-        { eff: { type: 'bleed', dmg: 2, dur: 2, chance: 90 }, zh: '青铜撕裂(2×2T)' },
+        { eff: { type: 'mark', dur: 2, chance: 95 }, zh: '冥府印记(2回合)' },
+        { eff: { type: 'bleed', dmg: 2, dur: 2, chance: 90 }, zh: '青铜撕裂(每回合2点·2回合)' },
         { eff: { type: 'push', delta: 1, chance: 85 }, zh: '盾击后推1格' },
       ],
     },
@@ -53,7 +53,7 @@
       prefixes: ['古篆', '玄甲', '青铜', '丹火', '剑冢', '兵俑'],
       suffixes: ['戈戟刺', '偃旗退', '战车冲', '蛊牙咬', '炉火跃', '连弩射'],
       tactics: [
-        { eff: { type: 'burn', dmg: 2, dur: 2, chance: 90 }, zh: '丹火灼烧(2×2T)' },
+        { eff: { type: 'burn', dmg: 2, dur: 2, chance: 90 }, zh: '丹火灼烧(每回合2点·2回合)' },
         { eff: { type: 'debuff', stat: 'dmgPct', val: -10, dur: 2, chance: 90 }, zh: '卸力-10%伤害' },
         { eff: { type: 'selfBuff', stat: 'spd', val: 2, dur: 2 }, zh: '轻身+2速度' },
         { eff: { type: 'push', delta: 1, chance: 85 }, zh: '长戟推阵1格' },
@@ -63,7 +63,7 @@
       prefixes: ['迷雾', '荆棘', '橡木', '古灵', '妖雾', '石环'],
       suffixes: ['荆棘刺', '雾隐退', '鹿角冲', '毒藤咬', '鬼火跃', '棘箭射'],
       tactics: [
-        { eff: { type: 'blight', dmg: 2, dur: 2, chance: 90 }, zh: '毒藤侵蚀(2×2T)' },
+        { eff: { type: 'blight', dmg: 2, dur: 2, chance: 90 }, zh: '毒藤侵蚀(每回合2点·2回合)' },
         { eff: { type: 'debuff', stat: 'dodge', val: -7, dur: 2, chance: 90 }, zh: '缠绕-7闪避' },
         { eff: { type: 'pull', delta: -1, chance: 85 }, zh: '藤蔓拉近1格' },
         { eff: { type: 'torchDelta', val: -5 }, zh: '妖雾蔽光-5火把' },
@@ -73,8 +73,8 @@
       prefixes: ['黄泉', '妖刀', '百鬼', '鬼火', '业障', '怨灵'],
       suffixes: ['拔刀刺', '鬼步退', '鬼车冲', '怨牙咬', '狐火跃', '符矢射'],
       tactics: [
-        { eff: { type: 'bleed', dmg: 2, dur: 2, chance: 95 }, zh: '妖刃流血(2×2T)' },
-        { eff: { type: 'burn', dmg: 2, dur: 2, chance: 90 }, zh: '鬼火灼烧(2×2T)' },
+        { eff: { type: 'bleed', dmg: 2, dur: 2, chance: 95 }, zh: '妖刃流血(每回合2点·2回合)' },
+        { eff: { type: 'burn', dmg: 2, dur: 2, chance: 90 }, zh: '鬼火灼烧(每回合2点·2回合)' },
         { eff: { type: 'debuff', stat: 'spd', val: -2, dur: 2, chance: 90 }, zh: '怨念缚足-2速' },
         { eff: { type: 'torchDelta', val: -5 }, zh: '鬼吹灯-5光照' },
       ],
@@ -83,10 +83,10 @@
       prefixes: ['黑曜', '日蚀', '羽蛇', '血祭', '金字', '太阳'],
       suffixes: ['曜刃刺', '影潜退', '豹影冲', '蛇毒咬', '阳炎跃', '吹箭射'],
       tactics: [
-        { eff: { type: 'bleed', dmg: 2, dur: 2, chance: 75 }, zh: '黑曜割伤(2×2T)' },
-        { eff: { type: 'burn', dmg: 2, dur: 2, chance: 75 }, zh: '日蚀炙烤(2×2T)' },
+        { eff: { type: 'bleed', dmg: 2, dur: 2, chance: 75 }, zh: '黑曜割伤(每回合2点·2回合)' },
+        { eff: { type: 'burn', dmg: 2, dur: 2, chance: 75 }, zh: '日蚀炙烤(每回合2点·2回合)' },
         { eff: { type: 'debuff', stat: 'prot', val: -8, dur: 2, chance: 90 }, zh: '碎甲-8%' },
-        { eff: { type: 'mark', dur: 2, chance: 95 }, zh: '献祭标记(2T)' },
+        { eff: { type: 'mark', dur: 2, chance: 95 }, zh: '献祭标记(2回合)' },
       ],
     },
   };
@@ -700,17 +700,17 @@
  * Completely replaces the legacy "build counter -> spend counter" bars on:
  *   1) ds_whale (NO tidePool build-spend bar!):
  *      -> Real Tile Guard Wall + Recoil Push:
- *         - Casting ds_2 (潮幕盾) or ds_3 (代承苦) deploys a visible `tide_wall`
+ *         - Casting ds_2 (沧澜潮幕盾) or ds_3 (苦修代承契) deploys a visible `tide_wall`
  *           tile zone (2T) on the guarded rank + establishes a `guard_share`
  *           unit link when guarding an ally.
  *         - Any enemy striking the protected hero/tile automatically suffers
  *           recoil damage and is pushed back 1 rank via DDBattlefieldPrimitives.
  *   2) gpt_dragon (NO 0->3 dragonHeat build-spend bar!):
  *      -> True Airborne / Grounded-Dive Dual Stance:
- *         - Casting ds-lift skills gpt_1 (龙息) / gpt_2 (泄压甲) lifts gpt_dragon
+ *         - Casting ds-lift skills gpt_1 (炽翼龙息焰) / gpt_2 (腾空龙鳞甲) lifts gpt_dragon
  *           into `airborne` stance (immune to melee attacks!) and scorches the
  *           target's rank with a visible `magma_strip` tile zone (2T).
- *         - Casting gpt_5 (逆鳞冲) / gpt_3 (逆鳞爆) while `airborne` slams down
+ *         - Casting gpt_5 (裂地逆鳞冲) / gpt_3 (逆鳞坠天爆) while `airborne` slams down
  *           into `grounded_dive` stance: stuns front targets, detonates any
  *           enemy `magma_strip` / `delayedBombs`, and drops melee immunity
  *           (real tactical positioning/risk-reward, zero 0->3 counter bar!).
@@ -888,17 +888,17 @@
  * Completely replaces the legacy "build counter -> spend counter" bars on:
  *   1) claude_flame (NO sunlitVow build-spend bar!):
  *      -> Global Torch Direct Trader:
- *         - cla_1 (焚书) / cla_4 (圣焰爆): directly spends global `state.torch`
+ *         - cla_1 (焚典日冕罚) / cla_4 (圣焰耀斑爆): directly spends global `state.torch`
  *           (-20 / -25 torch) for armor-ignoring Divine Smite (ignoreProt: true,
  *           bonus true damage + visible `solar_flare_tile` when torch >= 60).
- *         - cla_3 (燃血照) / cla_5 (暖炉盾): burns 10% own HP to ignite global
+ *         - cla_3 (燃血明炬照) / cla_5 (暖阳心火盾): burns 10% own HP to ignite global
  *           `state.torch` (+30 torch, strips enemy stealth, relieves ally stress).
  *   2) grok_vamp (NO 0->3 bloodChalices build-spend bar!):
  *      -> Blood Tether Overdraft:
- *         - grk_3 (血幕宴) / grk_1 (恶语): binds Grok & target into a visible
+ *         - grk_3 (猩红血幕宴) / grk_1 (绯红恶语咒): binds Grok & target into a visible
  *           `blood_siphon_transfer` link (ratio 0.45, 2T) via DDBattlefieldPrimitives:
  *           target taking dmg heals Grok, Grok taking dmg transfers 45% to target!
- *         - grk_2 (燃血牙) / grk_5 (血杯爆): spends 12% own HP (high-wire overdraft)
+ *         - grk_2 (猩红燃血牙) / grk_5 (圣杯凝血爆): spends 12% own HP (high-wire overdraft)
  *           for low-HP execution (<= 45% HP triggers bonus bleed + instant siphon
  *           burst / `blood_clot_bomb` detonation), zero personal 0->3 counter bar!
  * ============================================================================ */
@@ -1067,7 +1067,7 @@
       return {
         heroId: 'claude_flame',
         key: 'torchTrader',
-        label: t >= 60 ? ('☀️ 火把充裕(' + t + ')·可烧炬神罚') : ('🕯️ 火把偏暗(' + t + ')·宜燃血照亮'),
+        label: t >= 60 ? ('☀️ 火把充裕(' + t + ')·可烧炬神罚') : ('🕯️ 火把偏暗(' + t + ')·宜燃血明炬照'),
         tone: t >= 60 ? 'ready' : 'warn',
         isLegacyCounterBar: false,
       };
@@ -1103,10 +1103,10 @@
  * Connects true visible dual-stance swapping, tile zones, delayed bombs, and
  * unit links for two signature stance heroes:
  *   1) gemini_cat (昼阳 / 夜幕真双形态):
- *      - gem_2 (昼阳刺) -> shifts to `day_solar` (pierces front+back, strips guard)
- *      - gem_3 (夜幕星) -> shifts to `night_lunar` (grants 1T stealth + plants
+ *      - gem_2 (昼阳破晓刺) -> shifts to `day_solar` (pierces front+back, strips guard)
+ *      - gem_3 (夜幕折星雷) -> shifts to `night_lunar` (grants 1T stealth + plants
  *        `astral_fold_bomb` 1T delayed bomb)
- *      - gem_5 (维度索) -> creates `enemy_echo_damage` link between 2 enemies
+ *      - gem_5 (双子维度索) -> creates `enemy_echo_damage` link between 2 enemies
  *   2) wenxin_antique (完好釉面 / 碎瓷破釜真双形态):
  *      - wnx_1 (青花碎瓷爆裂) -> shifts to `shattered_porcelain` (armor-ignoring
  *        splash + deploys `porcelain_caltrops` tile zones on enemy front ranks)
@@ -1747,22 +1747,22 @@
   const SKILL_SWEEP_PATCHES = {
     gpt_4: {
       heroId: 'gpt_dragon',
-      desc: '全队加甲增伤减压，展开2T龙威格',
+      desc: '发出龙威咆哮，为全队提升护甲、增加伤害并减轻压力，同时展开2回合龙威地形。',
       primitiveHook: 'tileZone+bombDetonate',
     },
     grk_4: {
       heroId: 'grok_vamp',
-      desc: '透支10%血高伤速反击，结2T血契链',
+      desc: '消耗自身10%生命发动高伤狂斩并获得反击架势，同时与目标建立2回合血契链接。',
       primitiveHook: 'unitLink+sacrifice',
     },
     sd_2: {
       heroId: 'sd_seed',
-      desc: '后2剧毒并铺2T毒网格，冻电联携眩晕',
+      desc: '向敌方后排2人施加剧毒并铺设2回合毒网格；目标同时带有冻结与感电时触发眩晕。',
       primitiveHook: 'tileZone+statusCombo',
     },
     lla_4: {
       heroId: 'llama_alpaca',
-      desc: '友军+32%伤+12%暴结血咒链，前移1格',
+      desc: '赋予队友32%伤害加成与12%暴击率并建立血咒链接，施放后自身向前移动1格。',
       primitiveHook: 'unitLink+selfMove',
     },
   };
@@ -1960,7 +1960,7 @@
       mechId: 'dagon_abyssal_tide_altar', nameZh: '深海献祭潮阵', icon: '🌊',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 1, kind: 'dagon_tide_altar', label: '深海潮阵', icon: '🌊', dur: 3, effect: { stressTick: 7, dmgOnStay: 6 } },
-      telegraphZh: '在英雄1号位铺设3T深海潮阵（滞留承压+暗潮蚀血）',
+      telegraphZh: '在英雄1号位铺设3回合深海潮阵（滞留承压+暗潮蚀血）',
       counterplayZh: '换位离开1号位或以位移技能覆盖格区',
       signature: 'tileZone:hero:r1:stress7+dmg6:dagon',
     },
@@ -1968,7 +1968,7 @@
       mechId: 'hydra_brood_umbilical', nameZh: '母神脐带共痛链', icon: '🦑',
       primitive: 'unitLink',
       primSpec: { kind: 'curse_link', label: '脐带共痛链', icon: '🦑', ratio: 0.40, dur: 2, targetRule: 'highestHpHero' },
-      telegraphZh: '与血量最高英雄缔结2T脐带链，分摊40%所受伤害',
+      telegraphZh: '与血量最高英雄缔结2回合脐带链，分摊40%所受伤害',
       counterplayZh: '集火期间对被链英雄套盾或先手净化连线',
       signature: 'unitLink:highestHp:share40:dur2:hydra',
     },
@@ -1976,7 +1976,7 @@
       mechId: 'hastur_yellow_sign_curtain', nameZh: '黄印剧场帷幕', icon: '🎭',
       primitive: 'delayedBomb',
       primSpec: { id: 'yellow_sign_bomb', label: '黄印剧幕咒', icon: '🎭', baseDmg: 13, turns: 2, elem: 'void', detonateOnPush: true },
-      telegraphZh: '在后排英雄身上铭刻2T黄印剧幕咒（推拉即刻引爆）',
+      telegraphZh: '在后排英雄身上铭刻2回合黄印剧幕咒（推拉即刻引爆）',
       counterplayZh: '2回合内净化/高火把压制，切忌误推触发引爆',
       signature: 'delayedBomb:backHero:void13:t2:pushDet:hastur',
     },
@@ -1992,7 +1992,7 @@
       mechId: 'nyarla_thousand_masks_link', nameZh: '千面混沌拟态链', icon: '🃏',
       primitive: 'unitLink',
       primSpec: { kind: 'blood_siphon_transfer', label: '千面拟态链', icon: '🃏', ratio: 0.35, dur: 3, targetRule: 'lowestStressHero' },
-      telegraphZh: '锁定最低压英雄结3T千面链，窃取其增益并反哺自身',
+      telegraphZh: '锁定最低压英雄结3回合千面链，窃取其增益并反哺自身',
       counterplayZh: '控制低压力角色少开长持续增益，优先打断',
       signature: 'unitLink:lowestStress:siphon35:dur3:nyarla',
     },
@@ -2000,7 +2000,7 @@
       mechId: 'shub_black_goat_mire', nameZh: '黑山羊森沼孕格', icon: '🐐',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 2, kind: 'shub_mire_zone', label: '森沼孕格', icon: '🐐', dur: 3, effect: { blightTick: 5, healBlock: true } },
-      telegraphZh: '在英雄2号位滋生3T森沼孕格（剧毒5+抑制受疗）',
+      telegraphZh: '在英雄2号位滋生3回合森沼孕格（剧毒5+抑制受疗）',
       counterplayZh: '及时位移出2号位并用净化解除剧毒',
       signature: 'tileZone:hero:r2:blight5+healBlock:shub',
     },
@@ -2008,7 +2008,7 @@
       mechId: 'yog_spacetime_fold_bomb', nameZh: '门扉时空折叠雷', icon: '🌀',
       primitive: 'delayedBomb',
       primSpec: { id: 'yog_fold_bomb', label: '时空折叠雷', icon: '🌀', baseDmg: 15, turns: 2, elem: 'void', scalesWithTorch: true },
-      telegraphZh: '埋设2T时空折叠雷（随暗度增伤并打乱站位）',
+      telegraphZh: '埋设2回合时空折叠雷（随暗度增伤并打乱站位）',
       counterplayZh: '拉满火把削弱折叠倍率并提前套减伤',
       signature: 'delayedBomb:void15:t2:torchScale:yog',
     },
@@ -2016,7 +2016,7 @@
       mechId: 'azathoth_nuclear_chaos_zone', nameZh: '盲目核沌音域格', icon: '🌌',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 4, kind: 'azathoth_flute_zone', label: '核沌笛域', icon: '🌌', dur: 3, effect: { stressTick: 9, blindChance: 60 } },
-      telegraphZh: '在英雄4号位展开3T核沌笛域（高频增压+致盲）',
+      telegraphZh: '在英雄4号位展开3回合核沌笛域（高频增压+致盲）',
       counterplayZh: '后排前移避开4号位并准备解盲/减压',
       signature: 'tileZone:hero:r4:stress9+blind60:azathoth',
     },
@@ -2025,14 +2025,14 @@
       primitive: 'stance',
       primSpec: { stanceKey: 'whale_bulwark_form', label: '怠惰重力态', protBonus: 25, slowAll: 3 },
       telegraphZh: '切入怠惰重力态（高护甲+全体减速-3）',
-      counterplayZh: '使用穿甲/DoT技能绕过高甲趁其低速集火',
+      counterplayZh: '使用穿甲/持续伤害技能绕过高甲趁其低速集火',
       signature: 'stance:bulwark:prot25+slow3:tsathoggua',
     },
     cth_b10: {
       mechId: 'ithaqua_windwalker_frost_bomb', nameZh: '风行者极寒气压雷', icon: '❄️',
       primitive: 'delayedBomb',
       primSpec: { id: 'ithaqua_frost_bomb', label: '极寒气压雷', icon: '❄️', baseDmg: 12, turns: 1, elem: 'freeze', detonateOnPush: true },
-      telegraphZh: '在前排埋设1T极寒气压雷（次轮冻结爆裂）',
+      telegraphZh: '在前排埋设1回合极寒气压雷（次轮冻结爆裂）',
       counterplayZh: '1回合内拉盾/净化或以推拉提前在护盾期引爆',
       signature: 'delayedBomb:frontHero:freeze12:t1:ithaqua',
     },
@@ -2050,7 +2050,7 @@
       mechId: 'jormungandr_world_coil_link', nameZh: '尘世巨蟒绞杀链', icon: '🐍',
       primitive: 'unitLink',
       primSpec: { kind: 'curse_link', label: '巨蟒绞杀链', icon: '🐍', ratio: 0.45, dur: 2, targetRule: 'frontTwoLink' },
-      telegraphZh: '将英雄前排两格以2T巨蟒绞杀链捆绑共伤+剧毒',
+      telegraphZh: '将英雄前排两格以2回合巨蟒绞杀链捆绑共伤+剧毒',
       counterplayZh: '使用位移拉开前排站位或净化剧毒连线',
       signature: 'unitLink:frontTwo:share45+blight:jormungandr',
     },
@@ -2058,7 +2058,7 @@
       mechId: 'hel_niflheim_frost_grave', nameZh: '赫尔冥霜墓格', icon: '⚰️',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 3, kind: 'hel_frost_grave', label: '冥霜墓格', icon: '⚰️', dur: 3, effect: { freezeTick: 4, grievous: true } },
-      telegraphZh: '在英雄3号位铺设3T冥霜墓格（重伤-45%受疗+霜蚀）',
+      telegraphZh: '在英雄3号位铺设3回合冥霜墓格（重伤-45%受疗+霜蚀）',
       counterplayZh: '将治疗位或残血英雄移出3号位再抬血',
       signature: 'tileZone:hero:r3:freeze4+grievous:hel',
     },
@@ -2066,7 +2066,7 @@
       mechId: 'surtr_muspel_cinder_bomb', nameZh: '穆斯贝尔余烬定时雷', icon: '🔥',
       primitive: 'delayedBomb',
       primSpec: { id: 'surtr_cinder_bomb', label: '余烬破灭雷', icon: '🔥', baseDmg: 16, turns: 2, elem: 'burn', detonateOnPush: false },
-      telegraphZh: '在英雄全体前排埋设2T余烬破灭雷（高额灼烧爆破）',
+      telegraphZh: '在英雄全体前排埋设2回合余烬破灭雷（高额灼烧爆破）',
       counterplayZh: '2回合内叠高火抗/护盾并在引爆前抬满血线',
       signature: 'delayedBomb:frontHero:burn16:t2:surtr',
     },
@@ -2074,7 +2074,7 @@
       mechId: 'nidhogg_yggdrasil_rot_zone', nameZh: '世界树根腐毒格', icon: '🐉',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 1, kind: 'nidhogg_rot_zone', label: '树根腐毒格', icon: '🐉', dur: 3, effect: { blightTick: 6, protShred: 15 } },
-      telegraphZh: '在1号位腐蚀出3T树根腐毒格（剧毒6+破甲15）',
+      telegraphZh: '在1号位腐蚀出3回合树根腐毒格（剧毒6+破甲15）',
       counterplayZh: '前排轮换抗压并用净化清腐毒',
       signature: 'tileZone:hero:r1:blight6+shred15:nidhogg',
     },
@@ -2083,14 +2083,14 @@
       primitive: 'stance',
       primSpec: { stanceKey: 'whale_bulwark_form', label: '始祖冰川态', protBonus: 30, thornsDmg: 6 },
       telegraphZh: '凝结始祖冰川态（高护甲+反伤霜刺）',
-      counterplayZh: '改用DoT与穿甲技能输出，避免低伤多段碰瓷反伤',
+      counterplayZh: '改用持续伤害与穿甲技能输出，避免低伤多段碰瓷反伤',
       signature: 'stance:bulwark:prot30+thorns6:ymir',
     },
     nor_b07: {
       mechId: 'odin_gungnir_oath_link', nameZh: '冈格尼尔誓约必中链', icon: '🔱',
       primitive: 'unitLink',
       primSpec: { kind: 'curse_link', label: '神枪必中链', icon: '🔱', ratio: 0.35, dur: 2, targetRule: 'highestDodgeHero' },
-      telegraphZh: '锁定最高闪避英雄结2T神枪链（无视闪避+标记易伤）',
+      telegraphZh: '锁定最高闪避英雄结2回合神枪链（无视闪避+标记易伤）',
       counterplayZh: '对被锁英雄施加护卫或格挡而非依赖闪避',
       signature: 'unitLink:highestDodge:trueStrike+mark:odin',
     },
@@ -2098,7 +2098,7 @@
       mechId: 'thor_mjolnir_arc_bomb', nameZh: '妙尔尼尔雷锤引信', icon: '⚡',
       primitive: 'delayedBomb',
       primSpec: { id: 'thor_arc_bomb', label: '雷锤过载信', icon: '⚡', baseDmg: 14, turns: 1, elem: 'shock', detonateOnPush: true },
-      telegraphZh: '在随机英雄身畔砸下1T雷锤过载信（感电眩晕爆裂）',
+      telegraphZh: '在随机英雄身畔砸下1回合雷锤过载信（感电眩晕爆裂）',
       counterplayZh: '备好抗晕/护盾，避免同回合位移提前引爆',
       signature: 'delayedBomb:shock14:t1:pushDet:thor',
     },
@@ -2106,7 +2106,7 @@
       mechId: 'loki_trickster_swap_link', nameZh: '诡计邪神错位窃链', icon: '🦊',
       primitive: 'unitLink',
       primSpec: { kind: 'blood_siphon_transfer', label: '错位窃链', icon: '🦊', ratio: 0.30, dur: 2, targetRule: 'backHero' },
-      telegraphZh: '与后排结2T错位窃链，反弹部分减益并扰乱阵型',
+      telegraphZh: '与后排结2回合错位窃链，反弹部分减益并扰乱阵型',
       counterplayZh: '先清连线再上重减益，保持全队站位弹性',
       signature: 'unitLink:backHero:reflectDebuff30:loki',
     },
@@ -2114,7 +2114,7 @@
       mechId: 'fafnir_cursed_hoard_zone', nameZh: '贪婪诅咒金窟格', icon: '🪙',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 2, kind: 'fafnir_hoard_zone', label: '诅咒金窟格', icon: '🪙', dur: 3, effect: { burnTick: 5, stressTick: 5 } },
-      telegraphZh: '在2号位铺满3T诅咒金窟格（龙焰灼烧+贪婪增压）',
+      telegraphZh: '在2号位铺满3回合诅咒金窟格（龙焰灼烧+贪婪增压）',
       counterplayZh: '移出2号位并压低队伍压力避免崩溃',
       signature: 'tileZone:hero:r2:burn5+stress5:fafnir',
     },
@@ -2124,7 +2124,7 @@
       mechId: 'hades_styx_ferry_link', nameZh: '冥河双生渡船链', icon: '⛵',
       primitive: 'unitLink',
       primSpec: { kind: 'blood_siphon_transfer', label: '冥河渡船链', icon: '⛵', ratio: 0.40, dur: 2, targetRule: 'lowestHpHero' },
-      telegraphZh: '将残血英雄与冥王结2T渡船链，持续汲取生命',
+      telegraphZh: '将残血英雄与冥王结2回合渡船链，持续汲取生命',
       counterplayZh: '立刻护卫残血单位并集火打断汲取回合',
       signature: 'unitLink:lowestHp:siphon40:dur2:hades',
     },
@@ -2132,7 +2132,7 @@
       mechId: 'zeus_olympus_thunder_zone', nameZh: '雷霆王座穹顶格', icon: '🌩️',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 3, kind: 'zeus_thunder_zone', label: '雷霆王座格', icon: '🌩️', dur: 2, effect: { shockTick: 6, stunChance: 35 } },
-      telegraphZh: '在3号位降下2T雷霆王座格（高感电+落雷眩晕）',
+      telegraphZh: '在3号位降下2回合雷霆王座格（高感电+落雷眩晕）',
       counterplayZh: '迅速移出3号位或使用电抗/免控护符',
       signature: 'tileZone:hero:r3:shock6+stun35:zeus',
     },
@@ -2140,7 +2140,7 @@
       mechId: 'poseidon_trident_maelstrom_zone', nameZh: '三叉戟漩涡推格', icon: '🔱',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 1, kind: 'poseidon_maelstrom', label: '海皇漩涡格', icon: '🔱', dur: 3, effect: { pushBack: 1, dmgOnStay: 5 } },
-      telegraphZh: '在1号位掀起3T海皇漩涡格（回合末冲退阵型）',
+      telegraphZh: '在1号位掀起3回合海皇漩涡格（回合末冲退阵型）',
       counterplayZh: '安排高位移抗性或突进英雄稳住前排',
       signature: 'tileZone:hero:r1:push1+dmg5:poseidon',
     },
@@ -2148,7 +2148,7 @@
       mechId: 'typhon_storm_caldera_bomb', nameZh: '万妖火山风暴雷', icon: '🌋',
       primitive: 'delayedBomb',
       primSpec: { id: 'typhon_caldera_bomb', label: '火山风暴雷', icon: '🌋', baseDmg: 17, turns: 2, elem: 'burn', detonateOnPush: true },
-      telegraphZh: '在英雄前排埋设2T火山风暴雷（高额火伤+破甲）',
+      telegraphZh: '在英雄前排埋设2回合火山风暴雷（高额火伤+破甲）',
       counterplayZh: '2回合内拉开护盾并避免误触发推拉早爆',
       signature: 'delayedBomb:burn17:t2:pushDet:typhon',
     },
@@ -2164,7 +2164,7 @@
       mechId: 'medusa_gorgon_petrify_bomb', nameZh: '戈尔工石化凝视雷', icon: '🐍',
       primitive: 'delayedBomb',
       primSpec: { id: 'medusa_petrify_bomb', label: '石化凝视印', icon: '🐍', baseDmg: 11, turns: 1, elem: 'void', detonateOnPush: false },
-      telegraphZh: '在单体英雄挂1T石化凝视印（次轮爆发并强眩晕）',
+      telegraphZh: '在单体英雄挂1回合石化凝视印（次轮爆发并强眩晕）',
       counterplayZh: '1回合内净化印记或叠高抗晕/免控',
       signature: 'delayedBomb:void11:t1:stun:medusa',
     },
@@ -2180,7 +2180,7 @@
       mechId: 'lerna_hydra_regen_link', nameZh: '九头蛇断首再生链', icon: '🐉',
       primitive: 'unitLink',
       primSpec: { kind: 'blood_siphon_transfer', label: '断首再生链', icon: '🐉', ratio: 0.35, dur: 3, targetRule: 'frontHero' },
-      telegraphZh: '与前排结3T断首再生链，每回合窃血并叠剧毒',
+      telegraphZh: '与前排结3回合断首再生链，每回合窃血并叠剧毒',
       counterplayZh: '上灼烧/重伤抑制再生并优先斩断连线',
       signature: 'unitLink:frontHero:siphon35+blight:lerna',
     },
@@ -2188,7 +2188,7 @@
       mechId: 'ares_blood_arena_zone', nameZh: '血战角斗死域格', icon: '⚔️',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 1, kind: 'ares_blood_arena', label: '血战角斗格', icon: '⚔️', dur: 3, effect: { bleedTick: 6, bothDmgUp: 20 } },
-      telegraphZh: '在1号位划出3T血战角斗格（双方增伤20%+重流血）',
+      telegraphZh: '在1号位划出3回合血战角斗格（双方增伤20%+重流血）',
       counterplayZh: '利用高爆发前排借势反打或后撤避开流血',
       signature: 'tileZone:hero:r1:bleed6+dmgUp20:ares',
     },
@@ -2196,7 +2196,7 @@
       mechId: 'thanatos_death_toll_bomb', nameZh: '死神丧钟倒数雷', icon: '💀',
       primitive: 'delayedBomb',
       primSpec: { id: 'thanatos_toll_bomb', label: '死神丧钟印', icon: '💀', baseDmg: 18, turns: 2, elem: 'void', detonateAllBleed: true },
-      telegraphZh: '挂2T死神丧钟印（引爆时额外结算目标全部流血）',
+      telegraphZh: '挂2回合死神丧钟印（引爆时额外结算目标全部流血）',
       counterplayZh: '引爆前务必先清干净流血与护盾抬血',
       signature: 'delayedBomb:void18:t2:detBleed:thanatos',
     },
@@ -2214,7 +2214,7 @@
       mechId: 'mahisha_iron_bull_zone', nameZh: '水牛魔皇铁蹄震格', icon: '🐃',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 2, kind: 'mahisha_trample_zone', label: '铁蹄震裂格', icon: '🐃', dur: 2, effect: { dmgOnStay: 7, stunChance: 30 } },
-      telegraphZh: '踏碎2号位形成2T铁蹄震裂格（滞留震伤+眩晕）',
+      telegraphZh: '踏碎2号位形成2回合铁蹄震裂格（滞留震伤+眩晕）',
       counterplayZh: '及时换位离开2号位避开余震',
       signature: 'tileZone:hero:r2:dmg7+stun30:mahisha',
     },
@@ -2222,7 +2222,7 @@
       mechId: 'vritra_drought_thunder_bomb', nameZh: '旱灾雷龙蓄旱雷', icon: '⛈️',
       primitive: 'delayedBomb',
       primSpec: { id: 'vritra_drought_bomb', label: '蓄旱天雷印', icon: '⛈️', baseDmg: 15, turns: 2, elem: 'shock', detonateOnPush: true },
-      telegraphZh: '在后排埋下2T蓄旱天雷印（爆裂同时削减治疗量）',
+      telegraphZh: '在后排埋下2回合蓄旱天雷印（爆裂同时削减治疗量）',
       counterplayZh: '提前解除重伤并在雷爆前套上群体护盾',
       signature: 'delayedBomb:backHero:shock15:t2:vritra',
     },
@@ -2230,7 +2230,7 @@
       mechId: 'kali_blood_dance_zone', nameZh: '黑母迦梨血舞祭格', icon: '🩸',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 1, kind: 'kali_blood_dance', label: '血舞祭坛格', icon: '🩸', dur: 3, effect: { bleedTick: 7, stressTick: 6 } },
-      telegraphZh: '在1号位展开3T血舞祭坛格（重流血7+狂乱增压）',
+      telegraphZh: '在1号位展开3回合血舞祭坛格（重流血7+狂乱增压）',
       counterplayZh: '前排轮换并准备止血与稳压技能',
       signature: 'tileZone:hero:r1:bleed7+stress6:kali',
     },
@@ -2238,7 +2238,7 @@
       mechId: 'yama_karma_noose_link', nameZh: '阎摩业力索魂链', icon: '⛓️',
       primitive: 'unitLink',
       primSpec: { kind: 'curse_link', label: '业力索魂链', icon: '⛓️', ratio: 0.42, dur: 2, targetRule: 'highestDmgHero' },
-      telegraphZh: '锁定最高输出英雄结2T业力链，反弹42%伤害',
+      telegraphZh: '锁定最高输出英雄结2回合业力链，反弹42%伤害',
       counterplayZh: '主C暂停满功率轰炸，改由副手破链或先套减伤',
       signature: 'unitLink:highestDmg:reflect42:dur2:yama',
     },
@@ -2254,8 +2254,8 @@
       mechId: 'ketu_comet_tail_bomb', nameZh: '彗尾暗蛇陨尾雷', icon: '☄️',
       primitive: 'delayedBomb',
       primSpec: { id: 'ketu_comet_bomb', label: '暗蛇陨尾雷', icon: '☄️', baseDmg: 14, turns: 2, elem: 'void', scalesWithTorch: true },
-      telegraphZh: '在随机两位英雄间埋设2T陨尾雷（暗度越高爆伤越重）',
-      counterplayZh: '维持高火把并在2T内净化印记',
+      telegraphZh: '在随机两位英雄间埋设2回合陨尾雷（暗度越高爆伤越重）',
+      counterplayZh: '维持高火把并在2回合内净化印记',
       signature: 'delayedBomb:void14:t2:torchScale:ketu',
     },
     ind_b08: {
@@ -2270,7 +2270,7 @@
       mechId: 'kumbha_slumber_quake_bomb', nameZh: '巨魔醒震延时雷', icon: '🪨',
       primitive: 'delayedBomb',
       primSpec: { id: 'kumbha_quake_bomb', label: '醒震塌方雷', icon: '🪨', baseDmg: 19, turns: 3, elem: 'burn', detonateOnPush: false },
-      telegraphZh: '蓄力3T醒震塌方雷（极高延迟重击，可被眩晕拖延）',
+      telegraphZh: '蓄力3回合醒震塌方雷（极高延迟重击，可被眩晕拖延）',
       counterplayZh: '3回合内集火眩晕或拉满全体格挡硬吃',
       signature: 'delayedBomb:burn19:t3:heavyQuake:kumbha',
     },
@@ -2278,7 +2278,7 @@
       mechId: 'vasuki_churning_venom_zone', nameZh: '婆苏吉搅海毒雾格', icon: '🐍',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 4, kind: 'vasuki_venom_zone', label: '搅海毒雾格', icon: '🐍', dur: 3, effect: { blightTick: 7, blindChance: 40 } },
-      telegraphZh: '在4号位吐出3T搅海毒雾格（重剧毒7+致盲）',
+      telegraphZh: '在4号位吐出3回合搅海毒雾格（重剧毒7+致盲）',
       counterplayZh: '后排前移换位并用解毒药剂净化',
       signature: 'tileZone:hero:r4:blight7+blind40:vasuki',
     },
@@ -2288,7 +2288,7 @@
       mechId: 'balor_evil_eye_beam_bomb', nameZh: '巴罗尔魔眼焦灼雷', icon: '👁️',
       primitive: 'delayedBomb',
       primSpec: { id: 'balor_eye_bomb', label: '魔眼焦灼印', icon: '👁️', baseDmg: 18, turns: 2, elem: 'burn', detonateOnPush: false },
-      telegraphZh: '睁开魔眼锁定前排挂2T焦灼印（高额贯穿爆破）',
+      telegraphZh: '睁开魔眼锁定前排挂2回合焦灼印（高额贯穿爆破）',
       counterplayZh: '致盲巴罗尔或对锁定目标套高额格挡盾',
       signature: 'delayedBomb:frontHero:burn18:t2:balor',
     },
@@ -2296,7 +2296,7 @@
       mechId: 'morrigan_crow_omen_link', nameZh: '莫瑞甘鸦群厄运链', icon: '🐦‍⬛',
       primitive: 'unitLink',
       primSpec: { kind: 'curse_link', label: '鸦群厄运链', icon: '🐦‍⬛', ratio: 0.35, dur: 3, targetRule: 'lowestHpHero' },
-      telegraphZh: '与残血英雄结3T鸦群厄运链（受击增压+放大暴击）',
+      telegraphZh: '与残血英雄结3回合鸦群厄运链（受击增压+放大暴击）',
       counterplayZh: '优先抬高残血英雄血线并清除厄运连线',
       signature: 'unitLink:lowestHp:stress+critAmp:morrigan',
     },
@@ -2304,7 +2304,7 @@
       mechId: 'cernunnos_antler_thorn_zone', nameZh: '鹿角古神荆棘林格', icon: '🦌',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 2, kind: 'cernunnos_thorn_zone', label: '古神荆棘格', icon: '🦌', dur: 3, effect: { bleedTick: 5, rootSlow: 3 } },
-      telegraphZh: '在2号位生长出3T古神荆棘格（流血5+缠绕减速）',
+      telegraphZh: '在2号位生长出3回合古神荆棘格（流血5+缠绕减速）',
       counterplayZh: '移出2号位或以火系技能压制自然荆棘',
       signature: 'tileZone:hero:r2:bleed5+slow3:cernunnos',
     },
@@ -2312,8 +2312,8 @@
       mechId: 'crom_blood_harvest_link', nameZh: '金蛇血祭丰收链', icon: '🐍',
       primitive: 'unitLink',
       primSpec: { kind: 'blood_siphon_transfer', label: '血祭丰收链', icon: '🐍', ratio: 0.45, dur: 2, targetRule: 'highestHpHero' },
-      telegraphZh: '锁定最高血量英雄结2T血祭链，汲取45%伤害转盾',
-      counterplayZh: '上重伤/破盾并在2T内转移火力打断吸血',
+      telegraphZh: '锁定最高血量英雄结2回合血祭链，汲取45%伤害转盾',
+      counterplayZh: '上重伤/破盾并在2回合内转移火力打断吸血',
       signature: 'unitLink:highestHp:siphon45+shield:crom',
     },
     cel_b05: {
@@ -2328,7 +2328,7 @@
       mechId: 'cuchulainn_gaebolg_thorn_bomb', nameZh: '穿刺死棘枪定时雷', icon: '🔱',
       primitive: 'delayedBomb',
       primSpec: { id: 'gaebolg_bomb', label: '死棘倒刺雷', icon: '🔱', baseDmg: 15, turns: 1, elem: 'bleed', detonateAllBleed: true },
-      telegraphZh: '刺入1T死棘倒刺雷（次轮爆发并引爆目标全额流血）',
+      telegraphZh: '刺入1回合死棘倒刺雷（次轮爆发并引爆目标全额流血）',
       counterplayZh: '当回合立刻止血并护卫中枪单位',
       signature: 'delayedBomb:bleed15:t1:detBleed:cuchulainn',
     },
@@ -2336,7 +2336,7 @@
       mechId: 'bres_tyrant_tax_zone', nameZh: '暴君重税枯竭格', icon: '👑',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 3, kind: 'bres_tax_zone', label: '重税枯竭格', icon: '👑', dur: 3, effect: { stressTick: 7, dmgDown: 20 } },
-      telegraphZh: '在3号位施加3T重税枯竭格（降伤20%+持续增压）',
+      telegraphZh: '在3号位施加3回合重税枯竭格（降伤20%+持续增压）',
       counterplayZh: '将主力输出移出3号位避开枯竭惩罚',
       signature: 'tileZone:hero:r3:stress7+dmgDown20:bres',
     },
@@ -2352,7 +2352,7 @@
       mechId: 'lugh_shadow_spear_zone', nameZh: '暗影魔枪穿阵格', icon: '☄️',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 4, kind: 'lugh_spear_zone', label: '暗影枪痕格', icon: '☄️', dur: 2, effect: { dmgOnStay: 8, armorPierce: true } },
-      telegraphZh: '在4号位留下2T暗影枪痕格（无视护甲贯穿灼痛）',
+      telegraphZh: '在4号位留下2回合暗影枪痕格（无视护甲贯穿灼痛）',
       counterplayZh: '后排迅速前移避开枪痕，切勿站桩硬抗',
       signature: 'tileZone:hero:r4:pierceDmg8:lugh',
     },
@@ -2360,7 +2360,7 @@
       mechId: 'olliphast_bog_swallow_bomb', nameZh: '沼泽海龙吞泥雷', icon: '🐊',
       primitive: 'delayedBomb',
       primSpec: { id: 'olliphast_bog_bomb', label: '沼泽吞泥雷', icon: '🐊', baseDmg: 13, turns: 2, elem: 'blight', detonateOnPush: true },
-      telegraphZh: '在前排埋设2T沼泽吞泥雷（推拉即爆并附重剧毒）',
+      telegraphZh: '在前排埋设2回合沼泽吞泥雷（推拉即爆并附重剧毒）',
       counterplayZh: '稳住前排阵型不乱位移，备好群体解毒',
       signature: 'delayedBomb:blight13:t2:pushDet:olliphast',
     },
@@ -2444,7 +2444,7 @@
       mechId: 'orochi_eight_heads_zone', nameZh: '八岐毒雷双域格', icon: '🐍',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 1, kind: 'orochi_dual_zone', label: '八岐毒雷格', icon: '🐍', dur: 3, effect: { blightTick: 5, shockTick: 4 } },
-      telegraphZh: '在1号位交织3T八岐毒雷格（剧毒5+感电4双重侵蚀）',
+      telegraphZh: '在1号位交织3回合八岐毒雷格（剧毒5+感电4双重侵蚀）',
       counterplayZh: '前排移出1号位并以净化解除元素叠加',
       signature: 'tileZone:hero:r1:blight5+shock4:orochi',
     },
@@ -2460,7 +2460,7 @@
       mechId: 'tamamo_killing_stone_bomb', nameZh: '杀生石九尾瘴雷', icon: '🦊',
       primitive: 'delayedBomb',
       primSpec: { id: 'tamamo_stone_bomb', label: '杀生石瘴雷', icon: '🦊', baseDmg: 15, turns: 2, elem: 'blight', detonateOnPush: true },
-      telegraphZh: '在后排埋下2T杀生石瘴雷（爆裂附剧毒与增压）',
+      telegraphZh: '在后排埋下2回合杀生石瘴雷（爆裂附剧毒与增压）',
       counterplayZh: '2回合内净化或高抗毒硬吃，勿误推引爆',
       signature: 'delayedBomb:backHero:blight15:t2:tamamo',
     },
@@ -2468,7 +2468,7 @@
       mechId: 'sutoku_tengu_curse_link', nameZh: '大怨灵天狗怨念链', icon: '👺',
       primitive: 'unitLink',
       primSpec: { kind: 'curse_link', label: '大怨灵诅咒链', icon: '👺', ratio: 0.40, dur: 3, targetRule: 'lowestStressHero' },
-      telegraphZh: '锁定最低压英雄结3T怨念链，将其承受伤害转为全队压力',
+      telegraphZh: '锁定最低压英雄结3回合怨念链，将其承受伤害转为全队压力',
       counterplayZh: '对被链英雄套盾减少实际掉血并带减压位',
       signature: 'unitLink:lowestStress:dmgToStress40:sutoku',
     },
@@ -2476,7 +2476,7 @@
       mechId: 'izanami_yomi_defile_zone', nameZh: '黄泉污秽腐朽格', icon: '☠️',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 3, kind: 'izanami_yomi_zone', label: '黄泉污秽格', icon: '☠️', dur: 3, effect: { grievous: true, blightTick: 6 } },
-      telegraphZh: '在3号位蔓延3T黄泉污秽格（重伤-45%受疗+重剧毒）',
+      telegraphZh: '在3号位蔓延3回合黄泉污秽格（重伤-45%受疗+重剧毒）',
       counterplayZh: '移出3号位再施放群体治疗，备好净化',
       signature: 'tileZone:hero:r3:grievous+blight6:izanami',
     },
@@ -2492,7 +2492,7 @@
       mechId: 'amaterasu_black_eclipse_bomb', nameZh: '黑日蚀天岩户雷', icon: '🌑',
       primitive: 'delayedBomb',
       primSpec: { id: 'amaterasu_eclipse_bomb', label: '黑日蚀灼雷', icon: '🌑', baseDmg: 17, turns: 2, elem: 'burn', scalesWithTorch: true },
-      telegraphZh: '在英雄全体挂2T黑日蚀灼雷（随火把波动触发高爆）',
+      telegraphZh: '在英雄全体挂2回合黑日蚀灼雷（随火把波动触发高爆）',
       counterplayZh: '控制火把亮度并在引爆回合拉满全体护盾',
       signature: 'delayedBomb:burn17:t2:torchScale:amaterasu',
     },
@@ -2500,7 +2500,7 @@
       mechId: 'raijin_sky_drum_zone', nameZh: '天鼓雷神落雷格', icon: '🥁',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 2, kind: 'raijin_drum_zone', label: '天鼓落雷格', icon: '🥁', dur: 2, effect: { shockTick: 7, stunChance: 40 } },
-      telegraphZh: '敲响天鼓在2号位布2T落雷格（高感电+强眩晕）',
+      telegraphZh: '敲响天鼓在2号位布2回合落雷格（高感电+强眩晕）',
       counterplayZh: '立刻位移避开2号位或开启免控',
       signature: 'tileZone:hero:r2:shock7+stun40:raijin',
     },
@@ -2508,7 +2508,7 @@
       mechId: 'fujin_black_gale_zone', nameZh: '黑风袋乱阵飓风格', icon: '💨',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 4, kind: 'fujin_gale_zone', label: '黑风乱阵格', icon: '💨', dur: 3, effect: { shuffleTeam: true, dodgeDown: 15 } },
-      telegraphZh: '在4号位掀起3T黑风乱阵格（打乱站位并降闪避）',
+      telegraphZh: '在4号位掀起3回合黑风乱阵格（打乱站位并降闪避）',
       counterplayZh: '配置多站位兼容技能，防止后排被吹至前排卡手',
       signature: 'tileZone:hero:r4:shuffle+dodgeDown15:fujin',
     },
@@ -2516,7 +2516,7 @@
       mechId: 'otakemaru_three_swords_link', nameZh: '大岳丸三明剑锁链', icon: '⚔️',
       primitive: 'unitLink',
       primSpec: { kind: 'curse_link', label: '三明剑锁链', icon: '⚔️', ratio: 0.38, dur: 2, targetRule: 'highestDmgHero' },
-      telegraphZh: '以三明剑锁定主C结2T剑链（分摊38%伤害+破甲）',
+      telegraphZh: '以三明剑锁定主C结2回合剑链（分摊38%伤害+破甲）',
       counterplayZh: '主C暂转辅助或套高盾，由副手击破Boss护势',
       signature: 'unitLink:highestDmg:share38+shred:otakemaru',
     },
@@ -2526,7 +2526,7 @@
       mechId: 'tiamat_primordial_sea_zone', nameZh: '提亚马特混沌母海格', icon: '🌊',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 1, kind: 'tiamat_sea_zone', label: '混沌母海格', icon: '🌊', dur: 3, effect: { dmgOnStay: 8, stressTick: 6 } },
-      telegraphZh: '在1号位涌出3T混沌母海格（每回合蚀血8+增压6）',
+      telegraphZh: '在1号位涌出3回合混沌母海格（每回合蚀血8+增压6）',
       counterplayZh: '前排轮换抗海潮并用护盾抵消滞留蚀血',
       signature: 'tileZone:hero:r1:dmg8+stress6:tiamat',
     },
@@ -2534,7 +2534,7 @@
       mechId: 'kingu_tablet_destiny_link', nameZh: '天命石板篡权链', icon: '📜',
       primitive: 'unitLink',
       primSpec: { kind: 'blood_siphon_transfer', label: '天命篡权链', icon: '📜', ratio: 0.40, dur: 2, targetRule: 'highestHpHero' },
-      telegraphZh: '以天命石板与高血英雄结2T链，窃取增益并共伤40%',
+      telegraphZh: '以天命石板与高血英雄结2回合链，窃取增益并共伤40%',
       counterplayZh: '2回合内避免对被链者叠高额护盾增益，先清链',
       signature: 'unitLink:highestHp:stealBuff+share40:kingu',
     },
@@ -2542,7 +2542,7 @@
       mechId: 'ereshkigal_kur_cage_bomb', nameZh: '库尔冥府七门雷', icon: '🚪',
       primitive: 'delayedBomb',
       primSpec: { id: 'kur_seven_gates_bomb', label: '库尔七门咒', icon: '🚪', baseDmg: 16, turns: 2, elem: 'void', detonateOnPush: false },
-      telegraphZh: '在英雄身上刻下2T库尔七门咒（爆裂剥离护甲与增益）',
+      telegraphZh: '在英雄身上刻下2回合库尔七门咒（爆裂剥离护甲与增益）',
       counterplayZh: '引爆前先净化咒印，避免全队护甲被一键清零',
       signature: 'delayedBomb:void16:t2:stripBuff:ereshkigal',
     },
@@ -2550,7 +2550,7 @@
       mechId: 'nergal_plague_war_zone', nameZh: '内尔伽勒瘟疫战格', icon: '☣️',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 2, kind: 'nergal_plague_zone', label: '冥战瘟疫格', icon: '☣️', dur: 3, effect: { blightTick: 7, dmgDown: 15 } },
-      telegraphZh: '在2号位扩散3T冥战瘟疫格（重剧毒7+降攻15%）',
+      telegraphZh: '在2号位扩散3回合冥战瘟疫格（重剧毒7+降攻15%）',
       counterplayZh: '及时位移出2号位并携带解毒净化',
       signature: 'tileZone:hero:r2:blight7+dmgDown15:nergal',
     },
@@ -2558,7 +2558,7 @@
       mechId: 'marduk_imhullu_wind_bomb', nameZh: '马尔杜克七恶风雷', icon: '🌪️',
       primitive: 'delayedBomb',
       primSpec: { id: 'marduk_wind_bomb', label: '七恶风压雷', icon: '🌪️', baseDmg: 15, turns: 1, elem: 'shock', detonateOnPush: true },
-      telegraphZh: '在前排埋下1T七恶风压雷（推拉即刻引爆并吹乱阵型）',
+      telegraphZh: '在前排埋下1回合七恶风压雷（推拉即刻引爆并吹乱阵型）',
       counterplayZh: '1回合内稳住前排站位并套上格挡硬吃',
       signature: 'delayedBomb:frontHero:shock15:t1:pushDet:marduk',
     },
@@ -2574,7 +2574,7 @@
       mechId: 'enlil_deluge_decree_zone', nameZh: '恩利尔灭世洪水格', icon: '🌧️',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 3, kind: 'enlil_deluge_zone', label: '灭世洪水格', icon: '🌧️', dur: 3, effect: { pushBack: 1, freezeTick: 5 } },
-      telegraphZh: '在3号位倾泻3T灭世洪水格（冲退站位+霜蚀5）',
+      telegraphZh: '在3号位倾泻3回合灭世洪水格（冲退站位+霜蚀5）',
       counterplayZh: '移出3号位并保持中后排机动性',
       signature: 'tileZone:hero:r3:push1+freeze5:enlil',
     },
@@ -2583,14 +2583,14 @@
       primitive: 'stance',
       primSpec: { stanceKey: 'whale_bulwark_form', label: '星角铁壁态', protBonus: 32, pushOnHit: 2 },
       telegraphZh: '低下星角切入铁壁态（高护甲+冲撞击退2格）',
-      counterplayZh: '穿甲/DoT破防并做好全队位移复位准备',
+      counterplayZh: '穿甲/持续伤害破防并做好全队位移复位准备',
       signature: 'stance:bulwark:prot32+push2:gugalanna',
     },
     sum_b09: {
       mechId: 'apsu_abyss_slumber_link', nameZh: '阿普苏原初深水链', icon: '💧',
       primitive: 'unitLink',
       primSpec: { kind: 'curse_link', label: '原初深水链', icon: '💧', ratio: 0.35, dur: 3, targetRule: 'backHero' },
-      telegraphZh: '与后排英雄结3T深水链（强行拖慢速度并共担压力）',
+      telegraphZh: '与后排英雄结3回合深水链（强行拖慢速度并共担压力）',
       counterplayZh: '加速/净化后排并优先打破深水连线',
       signature: 'unitLink:backHero:slow+stressShare35:apsu',
     },
@@ -2598,7 +2598,7 @@
       mechId: 'humbaba_cedar_roar_bomb', nameZh: '胡姆巴巴杉林嚎雷', icon: '🌲',
       primitive: 'delayedBomb',
       primSpec: { id: 'humbaba_roar_bomb', label: '杉林恐嚎雷', icon: '🌲', baseDmg: 14, turns: 2, elem: 'burn', detonateOnPush: true },
-      telegraphZh: '在前排挂2T杉林恐嚎雷（引爆附全队增压+破甲）',
+      telegraphZh: '在前排挂2回合杉林恐嚎雷（引爆附全队增压+破甲）',
       counterplayZh: '2回合内净化印记并备好全体稳压',
       signature: 'delayedBomb:frontHero:burn14+stress:humbaba',
     },
@@ -2616,7 +2616,7 @@
       mechId: 'set_desert_sandstorm_zone', nameZh: '赛特红沙风暴格', icon: '🏜️',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 2, kind: 'set_sandstorm_zone', label: '红沙风暴格', icon: '🏜️', dur: 3, effect: { blindChance: 55, bleedTick: 5 } },
-      telegraphZh: '在2号位卷起3T红沙风暴格（高频致盲55%+沙蚀流血）',
+      telegraphZh: '在2号位卷起3回合红沙风暴格（高频致盲55%+沙蚀流血）',
       counterplayZh: '移出2号位或以必中技能无视沙暴致盲',
       signature: 'tileZone:hero:r2:blind55+bleed5:set',
     },
@@ -2624,15 +2624,15 @@
       mechId: 'anubis_feather_scale_link', nameZh: '阿努比斯灵魂天平链', icon: '⚖️',
       primitive: 'unitLink',
       primSpec: { kind: 'curse_link', label: '灵魂天平链', icon: '⚖️', ratio: 0.45, dur: 2, targetRule: 'highestDmgHero' },
-      telegraphZh: '以真理之羽锁定高攻英雄结2T天平链，超额输出反噬自身',
-      counterplayZh: '2T内由辅助破盾/上DoT，主C避免单次溢伤反噬',
+      telegraphZh: '以真理之羽锁定高攻英雄结2回合天平链，超额输出反噬自身',
+      counterplayZh: '2回合内由辅助破盾/上持续伤害，主C避免单次溢伤反噬',
       signature: 'unitLink:highestDmg:scaleReflect45:anubis',
     },
     egy_b04: {
       mechId: 'osiris_duat_rebirth_zone', nameZh: '奥西里斯冥土复生格', icon: '🌿',
       primitive: 'tileZone',
       primSpec: { side: 'enemy', rank: 1, kind: 'osiris_rebirth_zone', label: '冥土复生格', icon: '🌿', dur: 3, effect: { enemyHot: 12, cleanseDot: true } },
-      telegraphZh: '在自身脚下展开3T冥土复生格（持续回血+清DoT）',
+      telegraphZh: '在自身脚下展开3回合冥土复生格（持续回血+清持续伤害）',
       counterplayZh: '用推拉把奥西里斯拖离复生格并挂重伤',
       signature: 'tileZone:enemy:r1:hot12+cleanse:osiris',
     },
@@ -2640,7 +2640,7 @@
       mechId: 'ra_solar_corona_bomb', nameZh: '黑日蚀拉神日冕雷', icon: '☀️',
       primitive: 'delayedBomb',
       primSpec: { id: 'ra_corona_bomb', label: '黑日日冕雷', icon: '☀️', baseDmg: 18, turns: 2, elem: 'burn', detonateOnPush: false },
-      telegraphZh: '在英雄中排悬置2T黑日日冕雷（超高灼烧AOE爆裂）',
+      telegraphZh: '在英雄中排悬置2回合黑日日冕雷（超高灼烧AOE爆裂）',
       counterplayZh: '2回合内叠满群体格挡/火抗并在爆前抬血',
       signature: 'delayedBomb:midHero:burn18:t2:ra',
     },
@@ -2656,7 +2656,7 @@
       mechId: 'sobek_nile_deathroll_link', nameZh: '索贝克尼罗死亡翻滚链', icon: '🐊',
       primitive: 'unitLink',
       primSpec: { kind: 'blood_siphon_transfer', label: '死亡翻滚链', icon: '🐊', ratio: 0.40, dur: 2, targetRule: 'frontHero' },
-      telegraphZh: '咬住前排结2T死亡翻滚链（持续流血+强制锁位）',
+      telegraphZh: '咬住前排结2回合死亡翻滚链（持续流血+强制锁位）',
       counterplayZh: '给被咬前排套高护卫盾并迅速集火破口',
       signature: 'unitLink:frontHero:lock+bleed+siphon40:sobek',
     },
@@ -2672,7 +2672,7 @@
       mechId: 'ammit_heart_devour_bomb', nameZh: '阿米特噬心秤砣雷', icon: '🐊',
       primitive: 'delayedBomb',
       primSpec: { id: 'ammit_heart_bomb', label: '噬心审判雷', icon: '🐊', baseDmg: 17, turns: 1, elem: 'void', detonateAllBleed: true },
-      telegraphZh: '对残血英雄埋下1T噬心审判雷（连同流血一并吞噬）',
+      telegraphZh: '对残血英雄埋下1回合噬心审判雷（连同流血一并吞噬）',
       counterplayZh: '当回合立刻止血并抬高残血目标血线',
       signature: 'delayedBomb:lowestHp:void17:t1:detBleed:ammit',
     },
@@ -2680,7 +2680,7 @@
       mechId: 'thoth_forbidden_scroll_zone', nameZh: '托特禁典月蚀格', icon: '🌙',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 4, kind: 'thoth_scroll_zone', label: '禁典月蚀格', icon: '🌙', dur: 3, effect: { cdDelay: 1, stressTick: 7 } },
-      telegraphZh: '在4号位摊开3T禁典月蚀格（延长技能冷却+月蚀增压）',
+      telegraphZh: '在4号位摊开3回合禁典月蚀格（延长技能冷却+月蚀增压）',
       counterplayZh: '辅助/奶妈避开4号位，防止关键急救被卡CD',
       signature: 'tileZone:hero:r4:cdDelay1+stress7:thoth',
     },
@@ -2690,7 +2690,7 @@
       mechId: 'quetzal_sun_calendar_zone', nameZh: '羽蛇神太阳历法格', icon: '🪶',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 1, kind: 'quetzal_sun_zone', label: '太阳历法格', icon: '🪶', dur: 3, effect: { burnTick: 6, bleedTick: 4 } },
-      telegraphZh: '在1号位刻下3T太阳历法格（日灼6+羽刃流血4）',
+      telegraphZh: '在1号位刻下3回合太阳历法格（日灼6+羽刃流血4）',
       counterplayZh: '前排移出1号位并备好净化',
       signature: 'tileZone:hero:r1:burn6+bleed4:quetzal',
     },
@@ -2698,15 +2698,15 @@
       mechId: 'tezcat_obsidian_mirror_link', nameZh: '烟雾黑曜镜影链', icon: '🪞',
       primitive: 'unitLink',
       primSpec: { kind: 'curse_link', label: '黑曜镜影链', icon: '🪞', ratio: 0.45, dur: 2, targetRule: 'highestDmgHero' },
-      telegraphZh: '张开黑曜烟雾镜与主C结2T镜链，折射45%爆发伤害',
-      counterplayZh: '用破镜控制或DoT消耗替代直接核爆',
+      telegraphZh: '张开黑曜烟雾镜与主C结2回合镜链，折射45%爆发伤害',
+      counterplayZh: '用破镜控制或持续伤害消耗替代直接核爆',
       signature: 'unitLink:highestDmg:mirrorReflect45:tezcat',
     },
     azt_b03: {
       mechId: 'mictlan_bone_altar_bomb', nameZh: '米克特兰白骨祭雷', icon: '💀',
       primitive: 'delayedBomb',
       primSpec: { id: 'mictlan_bone_bomb', label: '白骨冥祭雷', icon: '💀', baseDmg: 16, turns: 2, elem: 'void', detonateOnPush: true },
-      telegraphZh: '在后排埋下2T白骨冥祭雷（爆裂附重伤与高额暗伤）',
+      telegraphZh: '在后排埋下2回合白骨冥祭雷（爆裂附重伤与高额暗伤）',
       counterplayZh: '2回合内净化或套盾，切忌推拉提前引爆',
       signature: 'delayedBomb:backHero:void16+grievous:mictlan',
     },
@@ -2722,7 +2722,7 @@
       mechId: 'coatlicue_serpent_skirt_zone', nameZh: '蛇裙大地母神噬格', icon: '🐍',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 2, kind: 'coatlicue_skirt_zone', label: '蛇裙噬地格', icon: '🐍', dur: 3, effect: { blightTick: 6, bleedTick: 5 } },
-      telegraphZh: '在2号位展开3T蛇裙噬地格（剧毒6+流血5双DoT）',
+      telegraphZh: '在2号位展开3回合蛇裙噬地格（剧毒6+流血5双持续伤害）',
       counterplayZh: '迅速移出2号位并用群体解毒止血',
       signature: 'tileZone:hero:r2:blight6+bleed5:coatlicue',
     },
@@ -2730,7 +2730,7 @@
       mechId: 'camazotz_xibalba_bat_link', nameZh: '西巴尔巴血蝠汲链', icon: '🦇',
       primitive: 'unitLink',
       primSpec: { kind: 'blood_siphon_transfer', label: '血蝠吸血链', icon: '🦇', ratio: 0.45, dur: 2, targetRule: 'lowestHpHero' },
-      telegraphZh: '倒挂锁定残血英雄结2T血蝠链，吸血45%并压暗火把',
+      telegraphZh: '倒挂锁定残血英雄结2回合血蝠链，吸血45%并压暗火把',
       counterplayZh: '挂重伤+补火把并立即护卫残血单位',
       signature: 'unitLink:lowestHp:siphon45+torch-:camazotz',
     },
@@ -2738,7 +2738,7 @@
       mechId: 'kukulkan_pyramid_gale_bomb', nameZh: '库库尔坎阶梯风雷', icon: '🌪️',
       primitive: 'delayedBomb',
       primSpec: { id: 'kukulkan_gale_bomb', label: '阶梯飓风雷', icon: '🌪️', baseDmg: 14, turns: 1, elem: 'shock', detonateOnPush: true },
-      telegraphZh: '在前排卷起1T阶梯飓风雷（次轮爆发并击退2格）',
+      telegraphZh: '在前排卷起1回合阶梯飓风雷（次轮爆发并击退2格）',
       counterplayZh: '稳住阵型并备好前排突进复位技能',
       signature: 'delayedBomb:frontHero:shock14+push2:kukulkan',
     },
@@ -2746,7 +2746,7 @@
       mechId: 'ahpuch_bell_rot_zone', nameZh: '阿普奇腐铃死疫格', icon: '🔔',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 3, kind: 'ahpuch_bell_zone', label: '腐铃死疫格', icon: '🔔', dur: 3, effect: { blightTick: 6, stressTick: 7 } },
-      telegraphZh: '在3号位摇响3T腐铃死疫格（剧毒6+丧钟增压7）',
+      telegraphZh: '在3号位摇响3回合腐铃死疫格（剧毒6+丧钟增压7）',
       counterplayZh: '移出3号位并及时解毒减压',
       signature: 'tileZone:hero:r3:blight6+stress7:ahpuch',
     },
@@ -2754,7 +2754,7 @@
       mechId: 'tlaloc_jade_storm_zone', nameZh: '特拉洛克玉雨雷暴格', icon: '⛈️',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 4, kind: 'tlaloc_storm_zone', label: '玉雨雷暴格', icon: '⛈️', dur: 2, effect: { shockTick: 6, freezeTick: 4 } },
-      telegraphZh: '在4号位倾下2T玉雨雷暴格（感电6+冻雨4触发超导）',
+      telegraphZh: '在4号位倾下2回合玉雨雷暴格（感电6+冻雨4触发超导）',
       counterplayZh: '后排前移避开双元素叠加，防被超导连控',
       signature: 'tileZone:hero:r4:shock6+freeze4:tlaloc',
     },
@@ -2762,7 +2762,7 @@
       mechId: 'xipe_flayed_seed_bomb', nameZh: '剥皮之主蜕皮血雷', icon: '🩸',
       primitive: 'delayedBomb',
       primSpec: { id: 'xipe_flayed_bomb', label: '蜕皮血种雷', icon: '🩸', baseDmg: 16, turns: 2, elem: 'bleed', detonateAllBleed: true },
-      telegraphZh: '植入2T蜕皮血种雷（引爆时按全队流血总层数翻倍）',
+      telegraphZh: '植入2回合蜕皮血种雷（引爆时按全队流血总层数翻倍）',
       counterplayZh: '引爆前清空全队流血状态即可大幅削弱伤害',
       signature: 'delayedBomb:bleed16:t2:teamBleedScale:xipe',
     },
@@ -2780,7 +2780,7 @@
       mechId: 'koschei_needle_phylactery_link', nameZh: '科什切伊命针护心链', icon: '🪡',
       primitive: 'unitLink',
       primSpec: { kind: 'curse_link', label: '命针护心链', icon: '🪡', ratio: 0.45, dur: 3, targetRule: 'highestHpHero' },
-      telegraphZh: '将不死命针与高血英雄结3T链，转移45%致命伤',
+      telegraphZh: '将不死命针与高血英雄结3回合链，转移45%致命伤',
       counterplayZh: '先用净化/控场破除命针链再交处决大招',
       signature: 'unitLink:highestHp:phylactery45:koschei',
     },
@@ -2788,7 +2788,7 @@
       mechId: 'babayaga_mortar_cauldron_bomb', nameZh: '芭芭雅嘎铁臼毒锅雷', icon: '🧙‍♀️',
       primitive: 'delayedBomb',
       primSpec: { id: 'babayaga_cauldron_bomb', label: '铁臼沸锅雷', icon: '🧙‍♀️', baseDmg: 15, turns: 2, elem: 'blight', detonateOnPush: true },
-      telegraphZh: '掷出2T铁臼沸锅雷（推拉早爆并泼洒剧毒与致盲）',
+      telegraphZh: '掷出2回合铁臼沸锅雷（推拉早爆并泼洒剧毒与致盲）',
       counterplayZh: '2回合内净化或稳定站位，备好解毒解盲',
       signature: 'delayedBomb:blight15+blind:t2:babayaga',
     },
@@ -2796,7 +2796,7 @@
       mechId: 'perun_oak_thunder_zone', nameZh: '佩伦圣橡雷斧格', icon: '🪓',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 1, kind: 'perun_thunder_zone', label: '圣橡雷斧格', icon: '🪓', dur: 2, effect: { shockTick: 7, protShred: 20 } },
-      telegraphZh: '雷斧劈裂1号位形成2T圣橡雷斧格（感电7+碎甲20）',
+      telegraphZh: '雷斧劈裂1号位形成2回合圣橡雷斧格（感电7+碎甲20）',
       counterplayZh: '前排迅速换位避开碎甲感电格',
       signature: 'tileZone:hero:r1:shock7+shred20:perun',
     },
@@ -2804,7 +2804,7 @@
       mechId: 'veles_underworld_serpent_link', nameZh: '维列斯冥蛇牧魂链', icon: '🐍',
       primitive: 'unitLink',
       primSpec: { kind: 'blood_siphon_transfer', label: '冥蛇牧魂链', icon: '🐍', ratio: 0.38, dur: 3, targetRule: 'backHero' },
-      telegraphZh: '与后排结3T冥蛇牧魂链，汲取治疗并反向增压',
+      telegraphZh: '与后排结3回合冥蛇牧魂链，汲取治疗并反向增压',
       counterplayZh: '先解连线再大奶，避免治疗量被维列斯白嫖',
       signature: 'unitLink:backHero:healSiphon38:veles',
     },
@@ -2812,7 +2812,7 @@
       mechId: 'zmey_trihead_magma_zone', nameZh: '三首火龙熔岩吐息格', icon: '🐲',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 2, kind: 'zmey_magma_zone', label: '三首熔岩格', icon: '🐲', dur: 3, effect: { burnTick: 7, dmgOnStay: 5 } },
-      telegraphZh: '在2号位倾吐3T三首熔岩格（重灼烧7+持续熔伤）',
+      telegraphZh: '在2号位倾吐3回合三首熔岩格（重灼烧7+持续熔伤）',
       counterplayZh: '及时位移出2号位并叠火抗/护盾',
       signature: 'tileZone:hero:r2:burn7+dmg5:zmey',
     },
@@ -2820,7 +2820,7 @@
       mechId: 'viy_iron_eyelid_bomb', nameZh: '维伊铁睑死视雷', icon: '👁️',
       primitive: 'delayedBomb',
       primSpec: { id: 'viy_gaze_bomb', label: '铁睑死视印', icon: '👁️', baseDmg: 20, turns: 2, elem: 'void', detonateOnPush: false },
-      telegraphZh: '撑开铁睑锁定单体挂2T死视印（超高单体秒杀爆裂）',
+      telegraphZh: '撑开铁睑锁定单体挂2回合死视印（超高单体秒杀爆裂）',
       counterplayZh: '2回合内务必对被锁者上护卫+高盾或致盲维伊',
       signature: 'delayedBomb:void20:t2:heavySingle:viy',
     },
@@ -2828,7 +2828,7 @@
       mechId: 'morana_winter_shroud_zone', nameZh: '莫拉娜寒冬尸布格', icon: '❄️',
       primitive: 'tileZone',
       primSpec: { side: 'hero', rank: 3, kind: 'morana_shroud_zone', label: '寒冬尸布格', icon: '❄️', dur: 3, effect: { freezeTick: 6, slowSpd: 4 } },
-      telegraphZh: '在3号位铺开3T寒冬尸布格（重霜蚀6+极寒减速-4）',
+      telegraphZh: '在3号位铺开3回合寒冬尸布格（重霜蚀6+极寒减速-4）',
       counterplayZh: '移出3号位并以火系技能融化寒冬压制',
       signature: 'tileZone:hero:r3:freeze6+slow4:morana',
     },
@@ -2844,7 +2844,7 @@
       mechId: 'svarog_sky_forge_bomb', nameZh: '斯瓦罗格天火铁砧雷', icon: '🔨',
       primitive: 'delayedBomb',
       primSpec: { id: 'svarog_anvil_bomb', label: '天火铁砧雷', icon: '🔨', baseDmg: 17, turns: 2, elem: 'burn', detonateOnPush: true },
-      telegraphZh: '在前排砸下2T天火铁砧雷（爆裂灼烧并熔毁护甲）',
+      telegraphZh: '在前排砸下2回合天火铁砧雷（爆裂灼烧并熔毁护甲）',
       counterplayZh: '2回合内拉高护盾并避免推拉提前引爆',
       signature: 'delayedBomb:frontHero:burn17+shred:svarog',
     },
@@ -2935,67 +2935,67 @@
 
   const REGION_CLUSTER_MATRIX = {
     rlyeh_abyss: {
-      'melee+debuff': { prim: 'tileZone', kind: 'rlyeh_ooze_tile', label: '非欧暗潮格', icon: '🌊', dur: 2, tag: '【格区·非欧暗潮】在目标格铺2T非欧暗潮格（滞留增压）' },
-      'melee+bleed': { prim: 'unitLink', kind: 'blood_siphon_transfer', label: '触须吸血链', icon: '🦑', ratio: 0.30, dur: 2, tag: '【连线·触须吸血】与目标结2T触须链，30%共伤吸血' },
-      'melee+push+stun': { prim: 'delayedBomb', id: 'rlyeh_quake_bomb', label: '深渊压裂雷', icon: '🌀', baseDmg: 10, turns: 2, elem: 'void', detonateOnPush: true, tag: '【定时雷·深渊压裂】埋2T压裂雷，推拉即刻引爆' },
-      'reposition+debuff+selfMove': { prim: 'tileZone', kind: 'rlyeh_mist_tile', label: '星蚀迷雾格', icon: '🌫️', dur: 2, tag: '【格区·星蚀迷雾】移位后在原位留2T迷雾格（致盲）' },
-      'ranged+blight+debuff': { prim: 'delayedBomb', id: 'rlyeh_spore_bomb', label: '腐殖孢子雷', icon: '🦠', baseDmg: 9, turns: 2, elem: 'blight', detonateOnPush: false, tag: '【定时雷·腐殖孢子】挂2T孢子雷，到期爆裂续剧毒' },
-      'stress+debuff': { prim: 'unitLink', kind: 'curse_link', label: '低语共鸣链', icon: '👁️', ratio: 0.25, dur: 2, tag: '【连线·低语共鸣】结2T低语链，承伤按25%转压力' },
-      'stress+torchDelta': { prim: 'tileZone', kind: 'rlyeh_dark_tile', label: '熄火深暗格', icon: '🌑', dur: 2, tag: '【格区·熄火深暗】铺2T深暗格，滞留压低火把' },
+      'melee+debuff': { prim: 'tileZone', kind: 'rlyeh_ooze_tile', label: '非欧暗潮格', icon: '🌊', dur: 2, tag: '【格区·非欧暗潮】在目标格铺2回合非欧暗潮格（滞留增压）' },
+      'melee+bleed': { prim: 'unitLink', kind: 'blood_siphon_transfer', label: '触须吸血链', icon: '🦑', ratio: 0.30, dur: 2, tag: '【连线·触须吸血】与目标结2回合触须链，30%共伤吸血' },
+      'melee+push+stun': { prim: 'delayedBomb', id: 'rlyeh_quake_bomb', label: '深渊压裂雷', icon: '🌀', baseDmg: 10, turns: 2, elem: 'void', detonateOnPush: true, tag: '【定时雷·深渊压裂】埋2回合压裂雷，推拉即刻引爆' },
+      'reposition+debuff+selfMove': { prim: 'tileZone', kind: 'rlyeh_mist_tile', label: '星蚀迷雾格', icon: '🌫️', dur: 2, tag: '【格区·星蚀迷雾】移位后在原位留2回合迷雾格（致盲）' },
+      'ranged+blight+debuff': { prim: 'delayedBomb', id: 'rlyeh_spore_bomb', label: '腐殖孢子雷', icon: '🦠', baseDmg: 9, turns: 2, elem: 'blight', detonateOnPush: false, tag: '【定时雷·腐殖孢子】挂2回合孢子雷，到期爆裂续剧毒' },
+      'stress+debuff': { prim: 'unitLink', kind: 'curse_link', label: '低语共鸣链', icon: '👁️', ratio: 0.25, dur: 2, tag: '【连线·低语共鸣】结2回合低语链，承伤按25%转压力' },
+      'stress+torchDelta': { prim: 'tileZone', kind: 'rlyeh_dark_tile', label: '熄火深暗格', icon: '🌑', dur: 2, tag: '【格区·熄火深暗】铺2回合深暗格，滞留压低火把' },
     },
     northern_frost: {
-      'melee+debuff': { prim: 'tileZone', kind: 'frost_ice_tile', label: '永冻脆甲格', icon: '🧊', dur: 2, tag: '【格区·永冻脆甲】在目标格凝2T冰面（缓速+碎甲）' },
-      'melee+bleed': { prim: 'delayedBomb', id: 'frost_shard_bomb', label: '冰刺冻伤雷', icon: '❄️', baseDmg: 10, turns: 1, elem: 'freeze', detonateAllBleed: true, tag: '【定时雷·冰刺冻伤】埋1T冰刺雷，引爆流血并霜蚀' },
-      'melee+push+stun': { prim: 'tileZone', kind: 'frost_avalanche_tile', label: '雪崩滑落格', icon: '🏔️', dur: 2, tag: '【格区·雪崩滑落】铺2T雪崩格，滞留触发击退' },
-      'reposition+debuff+selfMove': { prim: 'unitLink', kind: 'curse_link', label: '寒风霜锁链', icon: '🌬️', ratio: 0.28, dur: 2, tag: '【连线·寒风霜锁】移位同时结2T霜锁链（拖慢先手）' },
-      'ranged+blight+debuff': { prim: 'tileZone', kind: 'frost_rot_tile', label: '冻腐尸沼格', icon: '☠️', dur: 2, tag: '【格区·冻腐尸沼】在后排铺2T冻腐格（剧毒+重伤）' },
-      'stress+debuff': { prim: 'delayedBomb', id: 'frost_wail_bomb', label: '极夜寒嚎雷', icon: '🐺', baseDmg: 8, turns: 2, elem: 'freeze', scalesWithTorch: true, tag: '【定时雷·极夜寒嚎】挂2T寒嚎雷，低火把增伤' },
-      'stress+torchDelta': { prim: 'unitLink', kind: 'curse_link', label: '霜魂汲火链', icon: '🕯️', ratio: 0.25, dur: 2, tag: '【连线·霜魂汲火】结2T汲火链，持续吞噬火光' },
+      'melee+debuff': { prim: 'tileZone', kind: 'frost_ice_tile', label: '永冻脆甲格', icon: '🧊', dur: 2, tag: '【格区·永冻脆甲】在目标格凝2回合冰面（缓速+碎甲）' },
+      'melee+bleed': { prim: 'delayedBomb', id: 'frost_shard_bomb', label: '冰刺冻伤雷', icon: '❄️', baseDmg: 10, turns: 1, elem: 'freeze', detonateAllBleed: true, tag: '【定时雷·冰刺冻伤】埋1回合冰刺雷，引爆流血并霜蚀' },
+      'melee+push+stun': { prim: 'tileZone', kind: 'frost_avalanche_tile', label: '雪崩滑落格', icon: '🏔️', dur: 2, tag: '【格区·雪崩滑落】铺2回合雪崩格，滞留触发击退' },
+      'reposition+debuff+selfMove': { prim: 'unitLink', kind: 'curse_link', label: '寒风霜锁链', icon: '🌬️', ratio: 0.28, dur: 2, tag: '【连线·寒风霜锁】移位同时结2回合霜锁链（拖慢先手）' },
+      'ranged+blight+debuff': { prim: 'tileZone', kind: 'frost_rot_tile', label: '冻腐尸沼格', icon: '☠️', dur: 2, tag: '【格区·冻腐尸沼】在后排铺2回合冻腐格（剧毒+重伤）' },
+      'stress+debuff': { prim: 'delayedBomb', id: 'frost_wail_bomb', label: '极夜寒嚎雷', icon: '🐺', baseDmg: 8, turns: 2, elem: 'freeze', scalesWithTorch: true, tag: '【定时雷·极夜寒嚎】挂2回合寒嚎雷，低火把增伤' },
+      'stress+torchDelta': { prim: 'unitLink', kind: 'curse_link', label: '霜魂汲火链', icon: '🕯️', ratio: 0.25, dur: 2, tag: '【连线·霜魂汲火】结2回合汲火链，持续吞噬火光' },
     },
     mediterranean_hades: {
-      'melee+debuff': { prim: 'unitLink', kind: 'curse_link', label: '冥河锁足链', icon: '⛓️', ratio: 0.30, dur: 2, tag: '【连线·冥河锁足】结2T冥河链，分摊30%伤害' },
-      'melee+bleed': { prim: 'tileZone', kind: 'hades_ash_tile', label: '灼血冥灰格', icon: '🔥', dur: 2, tag: '【格区·灼血冥灰】铺2T冥灰格，滞留流血+灼烧' },
-      'melee+push+stun': { prim: 'delayedBomb', id: 'hades_pillar_bomb', label: '断柱震雷', icon: '🏛️', baseDmg: 11, turns: 2, elem: 'burn', detonateOnPush: true, tag: '【定时雷·断柱震雷】埋2T断柱雷，推拉即刻坍爆' },
-      'reposition+debuff+selfMove': { prim: 'tileZone', kind: 'hades_styx_tile', label: '斯提克斯泥格', icon: '⛵', dur: 2, tag: '【格区·冥河泥沼】留2T冥河泥格，滞留降闪避' },
-      'ranged+blight+debuff': { prim: 'unitLink', kind: 'blood_siphon_transfer', label: '九头毒汲链', icon: '🐍', ratio: 0.30, dur: 2, tag: '【连线·九头毒汲】结2T毒汲链，窃血并挂剧毒' },
-      'stress+debuff': { prim: 'tileZone', kind: 'hades_lament_tile', label: '亡灵哀歌格', icon: '👻', dur: 2, tag: '【格区·亡灵哀歌】在后排铺2T哀歌格（持续增压）' },
-      'stress+torchDelta': { prim: 'delayedBomb', id: 'hades_eclipse_bomb', label: '黑日冥灯雷', icon: '🌑', baseDmg: 10, turns: 2, elem: 'void', scalesWithTorch: true, tag: '【定时雷·黑日冥灯】挂2T冥灯雷，暗光下引爆增压' },
+      'melee+debuff': { prim: 'unitLink', kind: 'curse_link', label: '冥河锁足链', icon: '⛓️', ratio: 0.30, dur: 2, tag: '【连线·冥河锁足】结2回合冥河链，分摊30%伤害' },
+      'melee+bleed': { prim: 'tileZone', kind: 'hades_ash_tile', label: '灼血冥灰格', icon: '🔥', dur: 2, tag: '【格区·灼血冥灰】铺2回合冥灰格，滞留流血+灼烧' },
+      'melee+push+stun': { prim: 'delayedBomb', id: 'hades_pillar_bomb', label: '断柱震雷', icon: '🏛️', baseDmg: 11, turns: 2, elem: 'burn', detonateOnPush: true, tag: '【定时雷·断柱震雷】埋2回合断柱雷，推拉即刻坍爆' },
+      'reposition+debuff+selfMove': { prim: 'tileZone', kind: 'hades_styx_tile', label: '斯提克斯泥格', icon: '⛵', dur: 2, tag: '【格区·冥河泥沼】留2回合冥河泥格，滞留降闪避' },
+      'ranged+blight+debuff': { prim: 'unitLink', kind: 'blood_siphon_transfer', label: '九头毒汲链', icon: '🐍', ratio: 0.30, dur: 2, tag: '【连线·九头毒汲】结2回合毒汲链，窃血并挂剧毒' },
+      'stress+debuff': { prim: 'tileZone', kind: 'hades_lament_tile', label: '亡灵哀歌格', icon: '👻', dur: 2, tag: '【格区·亡灵哀歌】在后排铺2回合哀歌格（持续增压）' },
+      'stress+torchDelta': { prim: 'delayedBomb', id: 'hades_eclipse_bomb', label: '黑日冥灯雷', icon: '🌑', baseDmg: 10, turns: 2, elem: 'void', scalesWithTorch: true, tag: '【定时雷·黑日冥灯】挂2回合冥灯雷，暗光下引爆增压' },
     },
     ancient_cradle: {
-      'melee+debuff': { prim: 'delayedBomb', id: 'cradle_sand_bomb', label: '流沙暗雷', icon: '🏜️', baseDmg: 10, turns: 2, elem: 'burn', detonateOnPush: true, tag: '【定时雷·流沙暗雷】埋2T流沙雷，推拉早爆致盲' },
-      'melee+bleed': { prim: 'tileZone', kind: 'cradle_glass_tile', label: '灼沙碎晶格', icon: '🔶', dur: 2, tag: '【格区·灼沙碎晶】铺2T碎晶格，滞留重流血' },
-      'melee+push+stun': { prim: 'unitLink', kind: 'curse_link', label: '业力枷锁链', icon: '⚖️', ratio: 0.32, dur: 2, tag: '【连线·业力枷锁】击退同时结2T业力链共担伤害' },
-      'reposition+debuff+selfMove': { prim: 'delayedBomb', id: 'cradle_mirage_bomb', label: '蜃景爆砂雷', icon: '🌀', baseDmg: 9, turns: 1, elem: 'shock', detonateOnPush: true, tag: '【定时雷·蜃景爆砂】移位埋1T爆砂雷，次轮感电' },
-      'ranged+blight+debuff': { prim: 'tileZone', kind: 'cradle_plague_tile', label: '瘟疫泥板格', icon: '☣️', dur: 2, tag: '【格区·瘟疫泥板】在后排铺2T瘟疫格（剧毒+降攻）' },
-      'stress+debuff': { prim: 'unitLink', kind: 'curse_link', label: '神谕压顶链', icon: '📜', ratio: 0.26, dur: 2, tag: '【连线·神谕压顶】结2T神谕链，放大压力惩罚' },
-      'stress+torchDelta': { prim: 'tileZone', kind: 'cradle_dust_tile', label: '遮日沙尘格', icon: '🌪️', dur: 2, tag: '【格区·遮日沙尘】铺2T沙尘格，滞留降火把+致盲' },
+      'melee+debuff': { prim: 'delayedBomb', id: 'cradle_sand_bomb', label: '流沙暗雷', icon: '🏜️', baseDmg: 10, turns: 2, elem: 'burn', detonateOnPush: true, tag: '【定时雷·流沙暗雷】埋2回合流沙雷，推拉早爆致盲' },
+      'melee+bleed': { prim: 'tileZone', kind: 'cradle_glass_tile', label: '灼沙碎晶格', icon: '🔶', dur: 2, tag: '【格区·灼沙碎晶】铺2回合碎晶格，滞留重流血' },
+      'melee+push+stun': { prim: 'unitLink', kind: 'curse_link', label: '业力枷锁链', icon: '⚖️', ratio: 0.32, dur: 2, tag: '【连线·业力枷锁】击退同时结2回合业力链共担伤害' },
+      'reposition+debuff+selfMove': { prim: 'delayedBomb', id: 'cradle_mirage_bomb', label: '蜃景爆砂雷', icon: '🌀', baseDmg: 9, turns: 1, elem: 'shock', detonateOnPush: true, tag: '【定时雷·蜃景爆砂】移位埋1回合爆砂雷，次轮感电' },
+      'ranged+blight+debuff': { prim: 'tileZone', kind: 'cradle_plague_tile', label: '瘟疫泥板格', icon: '☣️', dur: 2, tag: '【格区·瘟疫泥板】在后排铺2回合瘟疫格（剧毒+降攻）' },
+      'stress+debuff': { prim: 'unitLink', kind: 'curse_link', label: '神谕压顶链', icon: '📜', ratio: 0.26, dur: 2, tag: '【连线·神谕压顶】结2回合神谕链，放大压力惩罚' },
+      'stress+torchDelta': { prim: 'tileZone', kind: 'cradle_dust_tile', label: '遮日沙尘格', icon: '🌪️', dur: 2, tag: '【格区·遮日沙尘】铺2回合沙尘格，滞留降火把+致盲' },
     },
     celtic_mists: {
-      'melee+debuff': { prim: 'tileZone', kind: 'celtic_thorn_tile', label: '迷雾荆棘格', icon: '🌿', dur: 2, tag: '【格区·迷雾荆棘】铺2T荆棘格，滞留流血+缠绕' },
-      'melee+bleed': { prim: 'unitLink', kind: 'blood_siphon_transfer', label: '林妖血藤链', icon: '🩸', ratio: 0.32, dur: 2, tag: '【连线·林妖血藤】结2T血藤链，按32%流血吸血' },
-      'melee+push+stun': { prim: 'delayedBomb', id: 'celtic_dolmen_bomb', label: '巨石符文雷', icon: '🪨', baseDmg: 11, turns: 2, elem: 'shock', detonateOnPush: true, tag: '【定时雷·巨石符文】埋2T符文雷，推拉即爆震晕' },
-      'reposition+debuff+selfMove': { prim: 'tileZone', kind: 'celtic_bog_tile', label: '凯尔特泥潭格', icon: '🌫️', dur: 2, tag: '【格区·凯尔特泥潭】留2T泥潭格，滞留减速+剧毒' },
-      'ranged+blight+debuff': { prim: 'delayedBomb', id: 'celtic_fungi_bomb', label: '妖蕈毒囊雷', icon: '🍄', baseDmg: 10, turns: 2, elem: 'blight', detonateOnPush: false, tag: '【定时雷·妖蕈毒囊】挂2T毒囊雷，爆裂扩散枯萎' },
-      'stress+debuff': { prim: 'tileZone', kind: 'celtic_banshee_tile', label: '报丧女妖音格', icon: '🔔', dur: 2, tag: '【格区·报丧音域】铺2T女妖音格，滞留高额增压' },
-      'stress+torchDelta': { prim: 'unitLink', kind: 'curse_link', label: '鬼火迷途链', icon: '🕯️', ratio: 0.28, dur: 2, tag: '【连线·鬼火迷途】结2T鬼火链，持续压暗火把' },
+      'melee+debuff': { prim: 'tileZone', kind: 'celtic_thorn_tile', label: '迷雾荆棘格', icon: '🌿', dur: 2, tag: '【格区·迷雾荆棘】铺2回合荆棘格，滞留流血+缠绕' },
+      'melee+bleed': { prim: 'unitLink', kind: 'blood_siphon_transfer', label: '林妖血藤链', icon: '🩸', ratio: 0.32, dur: 2, tag: '【连线·林妖血藤】结2回合血藤链，按32%流血吸血' },
+      'melee+push+stun': { prim: 'delayedBomb', id: 'celtic_dolmen_bomb', label: '巨石符文雷', icon: '🪨', baseDmg: 11, turns: 2, elem: 'shock', detonateOnPush: true, tag: '【定时雷·巨石符文】埋2回合符文雷，推拉即爆震晕' },
+      'reposition+debuff+selfMove': { prim: 'tileZone', kind: 'celtic_bog_tile', label: '凯尔特泥潭格', icon: '🌫️', dur: 2, tag: '【格区·凯尔特泥潭】留2回合泥潭格，滞留减速+剧毒' },
+      'ranged+blight+debuff': { prim: 'delayedBomb', id: 'celtic_fungi_bomb', label: '妖蕈毒囊雷', icon: '🍄', baseDmg: 10, turns: 2, elem: 'blight', detonateOnPush: false, tag: '【定时雷·妖蕈毒囊】挂2回合毒囊雷，爆裂扩散枯萎' },
+      'stress+debuff': { prim: 'tileZone', kind: 'celtic_banshee_tile', label: '报丧女妖音格', icon: '🔔', dur: 2, tag: '【格区·报丧音域】铺2回合女妖音格，滞留高额增压' },
+      'stress+torchDelta': { prim: 'unitLink', kind: 'curse_link', label: '鬼火迷途链', icon: '🕯️', ratio: 0.28, dur: 2, tag: '【连线·鬼火迷途】结2回合鬼火链，持续压暗火把' },
     },
     yomi_hyakki: {
-      'melee+debuff': { prim: 'delayedBomb', id: 'yomi_lantern_bomb', label: '怨火鬼灯雷', icon: '🏮', baseDmg: 10, turns: 1, elem: 'burn', detonateOnPush: true, tag: '【定时雷·怨火鬼灯】挂1T鬼灯雷，次轮或推拉灼爆' },
-      'melee+bleed': { prim: 'tileZone', kind: 'yomi_blade_tile', label: '妖刀血樱格', icon: '🌸', dur: 2, tag: '【格区·妖刀血樱】铺2T血樱格，滞留流血+破甲' },
-      'melee+push+stun': { prim: 'unitLink', kind: 'curse_link', label: '百鬼缚魂链', icon: '👺', ratio: 0.30, dur: 2, tag: '【连线·百鬼缚魂】击退同时结2T缚魂链共伤' },
-      'reposition+debuff+selfMove': { prim: 'tileZone', kind: 'yomi_paper_tile', label: '咒符结界格', icon: '🎴', dur: 2, tag: '【格区·咒符结界】移位留2T咒符格，滞留感电' },
-      'ranged+blight+debuff': { prim: 'unitLink', kind: 'blood_siphon_transfer', label: '黄泉瘴汲链', icon: '☠️', ratio: 0.30, dur: 2, tag: '【连线·黄泉瘴汲】结2T瘴汲链，附重伤并汲血' },
-      'stress+debuff': { prim: 'delayedBomb', id: 'yomi_bell_bomb', label: '丑时咒铃雷', icon: '🔔', baseDmg: 9, turns: 2, elem: 'void', scalesWithTorch: true, tag: '【定时雷·丑时咒铃】挂2T咒铃雷，暗光引爆增压' },
-      'stress+torchDelta': { prim: 'tileZone', kind: 'yomi_ash_tile', label: '百鬼夜行暗格', icon: '🌑', dur: 2, tag: '【格区·夜行暗格】铺2T夜行暗格，持续吞光增压' },
+      'melee+debuff': { prim: 'delayedBomb', id: 'yomi_lantern_bomb', label: '怨火鬼灯雷', icon: '🏮', baseDmg: 10, turns: 1, elem: 'burn', detonateOnPush: true, tag: '【定时雷·怨火鬼灯】挂1回合鬼灯雷，次轮或推拉灼爆' },
+      'melee+bleed': { prim: 'tileZone', kind: 'yomi_blade_tile', label: '妖刀血樱格', icon: '🌸', dur: 2, tag: '【格区·妖刀血樱】铺2回合血樱格，滞留流血+破甲' },
+      'melee+push+stun': { prim: 'unitLink', kind: 'curse_link', label: '百鬼缚魂链', icon: '👺', ratio: 0.30, dur: 2, tag: '【连线·百鬼缚魂】击退同时结2回合缚魂链共伤' },
+      'reposition+debuff+selfMove': { prim: 'tileZone', kind: 'yomi_paper_tile', label: '咒符结界格', icon: '🎴', dur: 2, tag: '【格区·咒符结界】移位留2回合咒符格，滞留感电' },
+      'ranged+blight+debuff': { prim: 'unitLink', kind: 'blood_siphon_transfer', label: '黄泉瘴汲链', icon: '☠️', ratio: 0.30, dur: 2, tag: '【连线·黄泉瘴汲】结2回合瘴汲链，附重伤并汲血' },
+      'stress+debuff': { prim: 'delayedBomb', id: 'yomi_bell_bomb', label: '丑时咒铃雷', icon: '🔔', baseDmg: 9, turns: 2, elem: 'void', scalesWithTorch: true, tag: '【定时雷·丑时咒铃】挂2回合咒铃雷，暗光引爆增压' },
+      'stress+torchDelta': { prim: 'tileZone', kind: 'yomi_ash_tile', label: '百鬼夜行暗格', icon: '🌑', dur: 2, tag: '【格区·夜行暗格】铺2回合夜行暗格，持续吞光增压' },
     },
     mesoamerica_eclipse: {
-      'melee+debuff': { prim: 'unitLink', kind: 'blood_siphon_transfer', label: '黑曜血祭链', icon: '🩸', ratio: 0.32, dur: 2, tag: '【连线·黑曜血祭】结2T血祭链，32%共伤回血' },
-      'melee+bleed': { prim: 'delayedBomb', id: 'azt_obsidian_bomb', label: '黑曜裂血雷', icon: '🔪', baseDmg: 11, turns: 1, elem: 'bleed', detonateAllBleed: true, tag: '【定时雷·黑曜裂血】埋1T裂血雷，结算目标全流血' },
-      'melee+push+stun': { prim: 'tileZone', kind: 'azt_altar_tile', label: '日蚀祭坛格', icon: '☀️', dur: 2, tag: '【格区·日蚀祭坛】铺2T祭坛格，滞留灼烧+易伤' },
-      'reposition+debuff+selfMove': { prim: 'delayedBomb', id: 'azt_smoke_bomb', label: '烟雾镜爆雷', icon: '🪞', baseDmg: 10, turns: 2, elem: 'void', detonateOnPush: true, tag: '【定时雷·烟雾镜爆】移位埋2T镜爆雷，推拉即爆' },
-      'ranged+blight+debuff': { prim: 'tileZone', kind: 'azt_jungle_tile', label: '毒藤丛林格', icon: '🐍', dur: 2, tag: '【格区·毒藤丛林】后排铺2T毒藤格（剧毒+致盲）' },
-      'stress+debuff': { prim: 'unitLink', kind: 'curse_link', label: '骷髅丧鼓链', icon: '💀', ratio: 0.28, dur: 2, tag: '【连线·骷髅丧鼓】结2T丧鼓链，放大精神压迫' },
-      'stress+torchDelta': { prim: 'delayedBomb', id: 'azt_eclipse_bomb', label: '血月日蚀雷', icon: '🌒', baseDmg: 11, turns: 2, elem: 'burn', scalesWithTorch: true, tag: '【定时雷·血月日蚀】挂2T日蚀雷，低火把高爆' },
+      'melee+debuff': { prim: 'unitLink', kind: 'blood_siphon_transfer', label: '黑曜血祭链', icon: '🩸', ratio: 0.32, dur: 2, tag: '【连线·黑曜血祭】结2回合血祭链，32%共伤回血' },
+      'melee+bleed': { prim: 'delayedBomb', id: 'azt_obsidian_bomb', label: '黑曜裂血雷', icon: '🔪', baseDmg: 11, turns: 1, elem: 'bleed', detonateAllBleed: true, tag: '【定时雷·黑曜裂血】埋1回合裂血雷，结算目标全流血' },
+      'melee+push+stun': { prim: 'tileZone', kind: 'azt_altar_tile', label: '日蚀祭坛格', icon: '☀️', dur: 2, tag: '【格区·日蚀祭坛】铺2回合祭坛格，滞留灼烧+易伤' },
+      'reposition+debuff+selfMove': { prim: 'delayedBomb', id: 'azt_smoke_bomb', label: '烟雾镜爆雷', icon: '🪞', baseDmg: 10, turns: 2, elem: 'void', detonateOnPush: true, tag: '【定时雷·烟雾镜爆】移位埋2回合镜爆雷，推拉即爆' },
+      'ranged+blight+debuff': { prim: 'tileZone', kind: 'azt_jungle_tile', label: '毒藤丛林格', icon: '🐍', dur: 2, tag: '【格区·毒藤丛林】后排铺2回合毒藤格（剧毒+致盲）' },
+      'stress+debuff': { prim: 'unitLink', kind: 'curse_link', label: '骷髅丧鼓链', icon: '💀', ratio: 0.28, dur: 2, tag: '【连线·骷髅丧鼓】结2回合丧鼓链，放大精神压迫' },
+      'stress+torchDelta': { prim: 'delayedBomb', id: 'azt_eclipse_bomb', label: '血月日蚀雷', icon: '🌒', baseDmg: 11, turns: 2, elem: 'burn', scalesWithTorch: true, tag: '【定时雷·血月日蚀】挂2回合日蚀雷，低火把高爆' },
     },
   };
 
@@ -5489,7 +5489,7 @@
     if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
       global.DDEvents.emit('combat:sig_mechanic', { heroId: 'mimo_jester', unitUid: _mimo.uid, mechanic: 'dazedFlaw', kind: reason || 'flaw', val: 1, evoStage: _mimo.evoStage || 0 });
     }
-    logEvent(state, `🎭 [失神破绽] ${enemy.zh_name} 因${reason || '乱序'}陷入2T失神破绽（闪避-15/受伤+20%），全队减压 4！`);
+    logEvent(state, `🎭 [失神破绽] ${enemy.zh_name} 因${reason || '乱序'}陷入2回合失神破绽（闪避-15/受伤+20%），全队减压 4！`);
   }
 
   function shuffleSide(units, rng) {
@@ -6088,11 +6088,11 @@
         target.stealth = 0;
         target.mods.push({ stat: 'dodge', val: -14, dur: 2, label: '破雾暴露' });
         target.vulnerable = Math.max(target.vulnerable || 0, 2);
-        regionBonusZh = '【破雾窗口】破隐+闪避-14+易伤2T';
+        regionBonusZh = '【破雾窗口】破隐+闪避-14+易伤2回合';
       } else if (regId === 'mediterranean_hades') {
         target.mods.push({ stat: 'prot', val: -14, dur: 2, label: '冥盾碎裂' });
         target.vulnerable = Math.max(target.vulnerable || 0, 2);
-        regionBonusZh = '【破盾窗口】额外碎甲-14%+易伤2T';
+        regionBonusZh = '【破盾窗口】额外碎甲-14%+易伤2回合';
       } else if (regId === 'ancient_cradle') {
         target.mods.push({ stat: 'dmgPct', val: -16, dur: 2, label: '业火熄灭' });
         if (state && Array.isArray(state.heroes)) {
@@ -6113,7 +6113,7 @@
       } else if (regId === 'mesoamerica_eclipse') {
         if (state) state.torch = Math.min(100, (Number(state.torch) || 0) + 18);
         target.vulnerable = Math.max(target.vulnerable || 0, 2);
-        regionBonusZh = '【复明窗口】火把+18+易伤2T';
+        regionBonusZh = '【复明窗口】火把+18+易伤2回合';
       } else if (regId === 'rlyeh_abyss') {
         target.mods.push({ stat: 'spd', val: -4, dur: 2, label: '星门封印' });
         target.vulnerable = Math.max(target.vulnerable || 0, 2);
@@ -6122,7 +6122,7 @@
             if (state.heroes[_ri] && !state.heroes[_ri].dead) state.heroes[_ri].stress = Math.max(0, (state.heroes[_ri].stress || 0) - 10);
           }
         }
-        regionBonusZh = '【封门窗口】减速-4+全队减压-10+易伤2T';
+        regionBonusZh = '【封门窗口】减速-4+全队减压-10+易伤2回合';
       }
     }
     if (state && Array.isArray(state.heroes)) {
@@ -7008,7 +7008,7 @@
       const shHeal = Math.max(3, Math.round((actor.maxHp || 30) * 0.08));
       applyHeal(state, actor, shHeal);
     }
-    // Apply residual addSt element/DoT from reaction
+    // Apply residual addSt element/持续伤害 from reaction
     if (matched.addSt && !target.dead && !target.isCorpse) {
       if (matched.addSt === 'burn' || matched.addSt === 'bleed' || matched.addSt === 'poison') {
         const dotType = matched.addSt === 'poison' ? 'blight' : matched.addSt;
@@ -7422,7 +7422,7 @@
       if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
         global.DDEvents.emit('combat:sig_mechanic', { heroId: 'kimi_moon', unitUid: killer.uid, mechanic: 'huntChain', kind: 'kill_reset', val: 1, evoStage: killer.evoStage || 0 });
       }
-      logEvent(state, `🎯 [连杀追猎] ${killer.zh_name} 击杀标记目标 ${target.zh_name}：${killer._activeSkillId !== 'kim_3' ? '+120G、' : ''}全技能CD清零${_nextFoe ? `、标记顺延2T至${_nextFoe.zh_name}` : ''}，并获得下次攻击暴击+15%！`);
+      logEvent(state, `🎯 [连杀追猎] ${killer.zh_name} 击杀标记目标 ${target.zh_name}：${killer._activeSkillId !== 'kim_3' ? '+120G、' : ''}全技能冷却清零${_nextFoe ? `、标记顺延2T至${_nextFoe.zh_name}` : ''}，并获得下次攻击暴击+15%！`);
     }
 
     for (let i = 0; i < state.enemies.length; i++) {
@@ -8323,7 +8323,7 @@
             if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
               global.DDEvents.emit('combat:sig_mechanic', { heroId: 'wenxin_antique', unitUid: actor.uid, mechanic: 'porcelainTier', kind: 'nirvana', val: Math.round(postRatio * 100), evoStage: actor.evoStage || 0 });
             }
-            logEvent(state, `✨ [窑变涅槃] ${actor.zh_name} 从碎瓷态重塑至 ${Math.round(postRatio * 100)}% HP，全队减压 10 并净化自身全部 DoT！`);
+            logEvent(state, `✨ [窑变涅槃] ${actor.zh_name} 从碎瓷态重塑至 ${Math.round(postRatio * 100)}% HP，全队减压 10 并净化自身全部 持续伤害！`);
           } else {
             logEvent(state, `🏺 [釉面重塑] ${actor.zh_name} 回复 ${hAmt} HP 并减压 ${ef.stressHeal || 12}。`);
           }
@@ -8452,12 +8452,12 @@
             pushUniqueMod(actor, { stat: 'prot', val: _pv, dur: (ef.dur || 2) + _supDurAdd, label: '泄压龙甲', sourceKey: 'heatVent:prot' });
           } else if (ef.type === 'heatRoar') {
             const _rd = (ef.dur || 3) + _supDurAdd;
-            if (ef.protVal) pushUniqueMod(target, { stat: 'prot', val: ef.protVal, dur: _rd, label: '龙威吼', sourceKey: 'heatRoar:prot' });
-            if (ef.dmgVal) pushUniqueMod(target, { stat: 'dmgPct', val: ef.dmgVal, dur: _rd, label: '龙威吼', sourceKey: 'heatRoar:dmgPct' });
-            if (ef.stressHeal) applyStress(state, target, -ef.stressHeal, '龙威吼');
+            if (ef.protVal) pushUniqueMod(target, { stat: 'prot', val: ef.protVal, dur: _rd, label: '苍穹龙威吼', sourceKey: 'heatRoar:prot' });
+            if (ef.dmgVal) pushUniqueMod(target, { stat: 'dmgPct', val: ef.dmgVal, dur: _rd, label: '苍穹龙威吼', sourceKey: 'heatRoar:dmgPct' });
+            if (ef.stressHeal) applyStress(state, target, -ef.stressHeal, '苍穹龙威吼');
             if (!actor._b1HeatRoarGain) { actor._b1HeatRoarGain = true; actor.dragonHeat = Math.min(3, (actor.dragonHeat || 0) + 1); }
           } else if (ef.type === 'sunlitHearth') {
-            if (ef.stressHeal) applyStress(state, target, -ef.stressHeal, '暖炉盾');
+            if (ef.stressHeal) applyStress(state, target, -ef.stressHeal, '暖阳心火盾');
             if (!actor._b1HearthTorch) {
               actor._b1HearthTorch = true;
               state.torch = clamp((state.torch != null ? state.torch : 75) + (ef.torch || 12), 0, 100);
@@ -8466,7 +8466,7 @@
           } else if (ef.type === 'twinAstral') {
             actor.cloneEcho = { dur: Math.max(ef.echoDur || 3, actor.cloneEcho ? actor.cloneEcho.dur : 0), ratio: ef.ratio || 0.65 };
             actor.stealth = Math.max(actor.stealth || 0, ef.stealthDur || 2);
-            pushUniqueMod(actor, { stat: 'dodge', val: ef.dodgeVal || 18, dur: (ef.echoDur || 3) + _supDurAdd, label: '星界影', sourceKey: 'twinAstral:dodge' });
+            pushUniqueMod(actor, { stat: 'dodge', val: ef.dodgeVal || 18, dur: (ef.echoDur || 3) + _supDurAdd, label: '星界幻影袭', sourceKey: 'twinAstral:dodge' });
           } else if (ef.type === 'bloodFrenzy') {
             if ((actor.bloodChalices || 0) >= 1) {
               actor.bloodChalices -= 1;
@@ -8475,8 +8475,8 @@
               actor.hp = Math.max(1, actor.hp - Math.max(1, Math.round((actor.maxHp || 40) * 0.06)));
             }
             const _fd = (ef.dur || 3) + _supDurAdd;
-            pushUniqueMod(actor, { stat: 'dmgPct', val: ef.dmgVal || 38, dur: _fd, label: '沸血狂', sourceKey: 'bloodFrenzy:dmgPct' });
-            pushUniqueMod(actor, { stat: 'spd', val: ef.spdVal || 4, dur: _fd, label: '沸血狂', sourceKey: 'bloodFrenzy:spd' });
+            pushUniqueMod(actor, { stat: 'dmgPct', val: ef.dmgVal || 38, dur: _fd, label: '沸血狂澜斩', sourceKey: 'bloodFrenzy:dmgPct' });
+            pushUniqueMod(actor, { stat: 'spd', val: ef.spdVal || 4, dur: _fd, label: '沸血狂澜斩', sourceKey: 'bloodFrenzy:spd' });
             actor.riposte = { dur: 2, dmgMod: ef.riposteMod || 0.9 };
           }
         }
@@ -8501,14 +8501,14 @@
                 const foe = liveFoes[Math.floor(state.rng() * liveFoes.length)];
                 const revDmg = Math.min(16, Math.max(6, Math.round(dotTotal * 1.2)));
                 applyDamage(state, foe, revDmg, { killer: actor, armorPierce: 1, sourceLabel: '蚀命转嫁反伤' });
-                logEvent(state, `🦙 [蚀命转嫁] ${actor.zh_name} 替 ${target.zh_name} 承接 ${allyDots.length} 层 DoT，反手对 ${foe.zh_name} 造成 ${revDmg} 诅咒真伤！`);
+                logEvent(state, `🦙 [蚀命转嫁] ${actor.zh_name} 替 ${target.zh_name} 承接 ${allyDots.length} 层 持续伤害，反手对 ${foe.zh_name} 造成 ${revDmg} 诅咒真伤！`);
               }
               if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
                 global.DDEvents.emit('combat:sig_mechanic', { heroId: 'llama_alpaca', unitUid: actor.uid, mechanic: 'pactExchange', kind: 'absorb', val: allyDots.length, evoStage: actor.evoStage || 0 });
               }
             } else {
               applyStress(state, actor, 6, '无厄承契');
-              logEvent(state, `🦙 [契约代价] ${actor.zh_name} 无 DoT 可吸，自承 +6 压力维持疗愈契约！`);
+              logEvent(state, `🦙 [契约代价] ${actor.zh_name} 无 持续伤害 可吸，自承 +6 压力维持疗愈契约！`);
             }
           } else if (skill.id === 'lla_4') {
             applyStress(state, target, 10, '血咒灌注代价');
@@ -8549,7 +8549,7 @@
               target.vulnerable = 0; target.slow = 0; target.blind = 0; target.grievous = 0; target.marked = 0;
               pushUniqueMod(target, { stat: 'dmgPct', val: 22, dur: 2, label: '强音回响增伤', sourceKey: 'mmx2_forte:dmgPct' });
               state.torch = clamp((state.torch != null ? state.torch : 100) + 8, 0, 100);
-              logEvent(state, `🎼 [强音拍·潮汐咏叹] 清除 ${target.zh_name} 减益，赋予伤害 +22%（2T）并恢复火把 +8！`);
+              logEvent(state, `🎼 [强音拍·潮汐咏叹] 清除 ${target.zh_name} 减益，赋予伤害 +22%（2回合）并恢复火把 +8！`);
             }
             delete target._mmxPreHealRatio;
           } else if (skill.id === 'mmx_5') {
@@ -8559,7 +8559,7 @@
               target.stunned = false;
               target.slow = 0;
               pushUniqueMod(actor, { stat: 'dodge', val: 12, dur: 1, label: '和弦贝壳身法', sourceKey: 'mmx5_harm_self:dodge' });
-              logEvent(state, `🎵 [和弦拍·贝壳共鸣] ${target.zh_name} 获得 2T 反击并清除眩晕/减速，${actor.zh_name} 自身闪避 +12（1T）！`);
+              logEvent(state, `🎵 [和弦拍·贝壳共鸣] ${target.zh_name} 获得2回合反击并清除眩晕/减速，${actor.zh_name} 自身闪避 +12（1回合）！`);
             } else {
               for (let ai = 0; ai < _allAllies.length; ai++) {
                 pushUniqueMod(_allAllies[ai], { stat: 'crit', val: 10, dur: 1, label: '强音终章齐鸣', sourceKey: 'mmx5_forte_all:crit' });
@@ -8570,7 +8570,7 @@
                 const _td = randInt(state.rng, 5, 7);
                 applyDamage(state, _fTargets[fi], _td, { killer: actor, armorPierce: 1, sourceLabel: '强音音波震荡' });
               }
-              logEvent(state, `🎼 [强音拍·贝壳共鸣] ${target.zh_name} 获得 2T 反击，全队暴击 +10%（1T）并震荡敌方前排造成 5-7 真伤！`);
+              logEvent(state, `🎼 [强音拍·贝壳共鸣] ${target.zh_name} 获得2回合反击，全队暴击 +10%（1回合）并震荡敌方前排造成 5-7 真伤！`);
             }
           }
         }
@@ -9056,7 +9056,7 @@
             } else if (actor.side === 'hero' && actor.id === 'mimo_jester' && !actor.isDegraded && skill.id === 'mim_1') {
               applyDazedFlaw(state, target);
               pushUniqueMod(target, { stat: 'dmgPct', val: -20, dur: 2, label: '失神萎靡', sourceKey: 'mim1_fallback:dmgPct' });
-              logEvent(state, `💘 [魅惑转破绽] ${target.zh_name} 免疫/抵抗魅惑，改为强挂 2T 失神破绽并降攻 20%！`);
+              logEvent(state, `💘 [魅惑转破绽] ${target.zh_name} 免疫/抵抗魅惑，改为强挂2回合失神破绽并降攻 20%！`);
             }
           } else if (ef.type === 'mark') {
             target.marked = Math.max(target.marked, ef.dur || 3);
@@ -9074,7 +9074,7 @@
                   logEvent(state, `🌙 [破隐飞刃] ${actor.zh_name} 破除 ${target.zh_name} 潜行，追加 ${_bladeD} 飞刃伤害并减速！`);
                 } else if (skill.id === 'kim_4') {
                   target.marked = Math.max(target.marked || 0, 2);
-                  logEvent(state, `🔦 [照明锁定] ${target.zh_name} 被照明弹破隐，自动挂上 2T 标记！`);
+                  logEvent(state, `🔦 [照明锁定] ${target.zh_name} 被照明弹破隐，自动挂上2回合标记！`);
                 }
               }
             }
@@ -9131,7 +9131,7 @@
               const _wxR2 = actor.hp / Math.max(1, actor.maxHp);
               if (_wxR2 > 0.70) {
                 pushUniqueMod(actor, { stat: 'prot', val: 14, dur: 2, label: '完好釉甲', sourceKey: 'wnx_intact:prot' });
-                logEvent(state, `🏺 [完好护釉] ${actor.zh_name} 完好态获得护甲 +14%（2T），并拾金 ${g}！`);
+                logEvent(state, `🏺 [完好护釉] ${actor.zh_name} 完好态获得护甲 +14%（2回合），并拾金 ${g}！`);
               } else {
                 g *= 2;
                 const drainHp = Math.max(8, Math.round((dmg || 10) * 0.65));
@@ -9374,7 +9374,7 @@
                 if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
                   global.DDEvents.emit('combat:sig_mechanic', { heroId: 'claude_flame', unitUid: actor.uid, mechanic: 'sunlitVow', kind: 'ignite', val: actor.sunlitVow, evoStage: actor.evoStage || 0 });
                 }
-                logEvent(state, `☀️ [燃血照亮] ${actor.zh_name} 扣 ${_cost} HP 强亮火把至 ${state.torch}！`);
+                logEvent(state, `☀️ [燃血明炬照] ${actor.zh_name} 扣 ${_cost} HP 强亮火把至 ${state.torch}！`);
               } else {
                 state.torch = clamp((state.torch || 75) + 18, 0, 100);
                 actor.sunlitVow = Math.min(3, (actor.sunlitVow || 0) + 1);
@@ -9388,7 +9388,7 @@
               target.dots = (target.dots || []).filter((d) => !d || d.type !== 'burn');
               actor.sunlitVow = 0;
               const _detDmg = Math.max(2, Math.round(_rem * ((ef.mult || 1.85) + _vow * (ef.vowBonus || 0.15))));
-              applyDamage(state, target, _detDmg, { killer: actor, armorPierce: true, sourceLabel: '圣焰爆' });
+              applyDamage(state, target, _detDmg, { killer: actor, armorPierce: true, sourceLabel: '圣焰耀斑爆' });
             } else if (_vow > 0) {
               actor.sunlitVow = 0;
               const _vowBase = Math.max(8, Math.round((actor.atk || 14) * (0.55 + _vow * 0.25)));
@@ -9496,7 +9496,7 @@
               if (_tgtAlive) target.marked = Math.max(target.marked || 0, 2);
               const _hi1 = (state.heroes || []).filter((h) => h && !h.dead).sort((a, b) => (b.stress || 0) - (a.stress || 0))[0];
               if (_hi1) applyStress(state, _hi1, -8, '和弦拍·破浪减压');
-              logEvent(state, `🎵 [和弦拍·破浪音波] 标记 ${target.zh_name}（2T），并为 ${_hi1 ? _hi1.zh_name : '队友'} 减压 8！`);
+              logEvent(state, `🎵 [和弦拍·破浪音波] 标记 ${target.zh_name}（2回合），并为 ${_hi1 ? _hi1.zh_name : '队友'} 减压 8！`);
             } else if (_tgtAlive) {
               moveUnitInSide(state.enemies, target, 1);
               logEvent(state, `🎼 [强音拍·破浪音波] 30%穿甲+25%增伤，将 ${target.zh_name} 击退 1 格！`);
@@ -9534,7 +9534,7 @@
               for (let di = 0; di < trDots.length; di++) target.dots.push(trDots[di]);
               const bonusTrue = Math.min(16, trDots.length * 6);
               applyDamage(state, target, bonusTrue, { killer: actor, armorPierce: 1, sourceLabel: '厄运转嫁反噬' });
-              logEvent(state, `🦙 [厄运转嫁] ${actor.zh_name} 将自身 ${trDots.length} 层 DoT 反向转嫁给 ${target.zh_name}，追加 ${bonusTrue} 真伤！`);
+              logEvent(state, `🦙 [厄运转嫁] ${actor.zh_name} 将自身 ${trDots.length} 层 持续伤害 反向转嫁给 ${target.zh_name}，追加 ${bonusTrue} 真伤！`);
               if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
                 global.DDEvents.emit('combat:sig_mechanic', { heroId: 'llama_alpaca', unitUid: actor.uid, mechanic: 'pactExchange', kind: 'reverse', val: trDots.length, evoStage: actor.evoStage || 0 });
               }
@@ -9671,13 +9671,13 @@
             if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
               global.DDEvents.emit('combat:sig_mechanic', { heroId: 'longcat_hunter', unitUid: actor.uid, mechanic: 'giantSlayer', kind: 'interrupt', val: 1, evoStage: actor.evoStage || 0 });
             }
-            logEvent(state, `🏹 [贯杀断蓄] ${actor.zh_name} 必暴打断了 ${target.zh_name} 的蓄力并挂上 2T 易伤！`);
+            logEvent(state, `🏹 [贯杀断蓄] ${actor.zh_name} 必暴打断了 ${target.zh_name} 的蓄力并挂上2回合易伤！`);
           } else if (skill.id === 'lct_3') {
             if ((target.size || 1) >= 2 || target.tier === 'boss') {
               target.anchored = Math.max(target.anchored || 0, 2);
               pushUniqueMod(target, { stat: 'dodge', val: -15, dur: 2, label: '重夹锚定', sourceKey: 'lct3_anchor:dodge' });
               pushUniqueMod(target, { stat: 'spd', val: -4, dur: 2, label: '重夹锚定', sourceKey: 'lct3_anchor:spd' });
-              logEvent(state, `🪤 [重夹锚定] ${target.zh_name} 陷入 2T 锚定（禁位移 / 闪避-15 / 速度-4）！`);
+              logEvent(state, `🪤 [重夹锚定] ${target.zh_name} 陷入2回合锚定（禁位移 / 闪避-15 / 速度-4）！`);
             } else {
               moveUnitInSide(state.enemies, target, -1);
             }
@@ -9743,7 +9743,7 @@
         }
         // Claude Flame passive: burn DoTs deal +25% bonus burn damage on hit
         if (actor.id === 'claude_flame' && !actor.isDegraded && target.dots && target.dots.some(d => d.type === 'burn') && !target.dead) {
-          applyDamage(state, target, Math.max(2, Math.round(dmg * 0.25)), { killer: actor, armorPierce: true, sourceLabel: '焚书灼穿' });
+          applyDamage(state, target, Math.max(2, Math.round(dmg * 0.25)), { killer: actor, armorPierce: true, sourceLabel: '焚典日冕罚' });
         }
         // Llama Alpaca passive: applying any debuff reduces target all resistances by 20%
         if (actor.id === 'llama_alpaca' && !actor.isDegraded && skill.effects && skill.effects.some(e => e.type === 'debuff' || e.type === 'mark' || e.type === 'curse')) {
@@ -9801,7 +9801,7 @@
       if (!_wasCorpse && (target.dead || target.isCorpse) && actor.side === 'hero' && hasEquipTrait(actor, 'kill_frenzy') && !actor.dead) {
         applyStress(state, actor, -14, '斩杀嗜血');
         pushUniqueMod(actor, { stat: 'dmgPct', val: 18, dur: 2, label: '斩杀狂热', sourceKey: 'trait_kill_frenzy:dmgPct' });
-        logEvent(state, `💀 [斩杀嗜血] ${actor.zh_name} 击杀触发狂热：压力 -14，伤害 +18%(2T)！`);
+        logEvent(state, `💀 [斩杀嗜血] ${actor.zh_name} 击杀触发狂热：压力 -14，伤害 +18%(2回合)！`);
       }
       if (!_wasCorpse && (target.dead || target.isCorpse) && actor.side === 'hero') {
         const kgEf = effs.find((e) => e.type === 'killGoldBonus');
@@ -9991,7 +9991,7 @@
       if (actor.id === 'sd_seed') {
         if (skill.id === 'sd_3') {
           pushUniqueMod(actor, { stat: 'spd', val: -3, dur: 1, label: '扩散迟滞', sourceKey: 'sd3_cost:spd' });
-          logEvent(state, `🧪 [扩散代价] ${actor.zh_name} 消耗火把 10 点并自身减速 -3（1T）！`);
+          logEvent(state, `🧪 [扩散代价] ${actor.zh_name} 消耗火把 10 点并自身减速 -3（1回合）！`);
         } else if (skill.id === 'sd_4') {
           const _liveFoes4 = (state.enemies || []).filter((e) => e && !e.dead && !e.isCorpse);
           for (let _fi = 0; _fi < _liveFoes4.length; _fi++) {
@@ -11268,7 +11268,7 @@
         heroId: id, key: 'sunlitVow', value: vow, max: 3, ready: hi, tone: hi ? 'ready' : 'warn',
         icon: hi ? '☀️' : '🕯️',
         label: isEn ? (hi ? `Flame ${vow}/3` : 'Dim') : (hi ? `圣焰 ${vow}/3` : '低光'),
-        desc: isEn ? `Sunlit Flame ${vow}/3` : `圣焰 ${vow}/3（${hi ? '高光激活' : '低光可燃血照亮'}）`
+        desc: isEn ? `Sunlit Flame ${vow}/3` : `圣焰 ${vow}/3（${hi ? '高光激活' : '低光可燃血明炬照'}）`
       };
     }
     if ((id === 'gemini_cat' || id === 'wenxin_antique') && typeof DDB2PrimitivesCatWenxin !== 'undefined' && typeof DDB2PrimitivesCatWenxin.getStanceHudBadge === 'function') {
@@ -11335,7 +11335,7 @@
         heroId: id, key: 'pactBurden', value: dotN, max: 4, ready: readyRev, tone: (dotN > 0 || stV >= 50) ? 'alert' : (stV >= 40 ? 'warn' : 'neutral'),
         icon: '🦙',
         label: isEn ? `DoT${dotN}·S${stV}` : `厄${dotN}·压${stV}`,
-        desc: isEn ? `Pact Burden: ${dotN} DoT / ${stV} Stress (lla_5 reverses all DoTs)` : `契约负载：自身 ${dotN} 层DoT / 压力 ${stV}（厄运反噬可转嫁全DoT）`
+        desc: isEn ? `Pact Burden: ${dotN} DoT / ${stV} Stress (lla_5 reverses all DoTs)` : `契约负载：自身 ${dotN} 层持续伤害 / 压力 ${stV}（厄运反噬可转嫁全持续伤害）`
       };
     }
     if (id === 'wenxin_antique') {

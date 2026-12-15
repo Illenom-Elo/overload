@@ -133,7 +133,7 @@
           const { target } = ctx;
           if (!target || target.dead) return null;
           addDot(target, 'blight', 3, 2);
-          logMech(state, '🌲 [黑森巫木4件] 命中附带 2T 腐毒（3/T）！');
+          logMech(state, '🌲 [黑森巫木4件] 命中附带2回合腐毒（每回合3点）！');
           return { triggered: true };
         }
       },
@@ -146,7 +146,7 @@
             if (!e.dead && !e.isCorpse) pushMod(e, 'dodge', -12, 2, '黑森瘴气', 's6_bw:dodge');
           });
           safeStress(state, unit, 3, '巫木低语');
-          logMech(state, '🌲 [黑森巫木6件] 反应弥散瘴气令敌全体降闪 -12（2T），自身 +3 压力！');
+          logMech(state, '🌲 [黑森巫木6件] 反应弥散瘴气令敌全体降闪 -12（2回合），自身 +3 压力！');
           return { triggered: true };
         }
       }
@@ -172,7 +172,7 @@
           if (!attacker || attacker.dead) return null;
           dealTrueDmg(attacker, 7);
           pushMod(unit, 'spd', -2, 1, '符阵沉锚', 's6_rune:spd');
-          logMech(state, '🪨 [霜林卢恩6件] 受击引爆护符反伤 7 真伤，自身 1T 速度 -2！');
+          logMech(state, '🪨 [霜林卢恩6件] 受击引爆护符反伤 7 真伤，自身1回合速度 -2！');
           return { triggered: true };
         }
       }
@@ -187,7 +187,7 @@
           const { target, isCrit } = ctx;
           if (!target || target.dead || !isCrit) return null;
           addDot(target, 'burn', 4, 2);
-          logMech(state, '👁️ [巴罗尔魔眼4件] 暴击凝视附加灼烧（4/2T）！');
+          logMech(state, '👁️ [巴罗尔魔眼4件] 暴击凝视附加灼烧（每回合4点·2回合）！');
           return { triggered: true };
         }
       },
@@ -225,7 +225,7 @@
           if (!hurt) return null;
           hurt.dots.shift();
           pushMod(unit, 'dmgPct', -10, 1, '森灵净疗', 's6_druid:dmg');
-          logMech(state, '🌿 [德鲁伊古林6件] 净化队友 1 层持续伤，自身 1T 攻击 -10%！');
+          logMech(state, '🌿 [德鲁伊古林6件] 净化队友 1 层持续伤，自身1回合攻击 -10%！');
           return { triggered: true };
         }
       }
@@ -238,7 +238,7 @@
         run(state, ctx) {
           const { unit } = ctx;
           pushMod(unit, 'dodge', 12, 2, '冬庭幻影', 's4_uns:dodge');
-          logMech(state, '🧚 [冬庭妖精4件] 击杀化雾闪避 +12（2T）！');
+          logMech(state, '🧚 [冬庭妖精4件] 击杀化雾闪避 +12（2回合）！');
           return { triggered: true };
         }
       },
@@ -250,7 +250,7 @@
           if (!attacker || attacker.dead) return null;
           pushMod(attacker, 'acc', -15, 2, '妖精戏弄', 's6_uns:acc');
           safeTorch(state, -5);
-          logMech(state, '🧚 [冬庭妖精6件] 受击致盲攻击者（命中 -15，2T），火把 -5！');
+          logMech(state, '🧚 [冬庭妖精6件] 受击致盲攻击者（命中 -15，2回合），火把 -5！');
           return { triggered: true };
         }
       }
@@ -266,7 +266,7 @@
           if (!target || target.dead) return null;
           if (!target.elements) target.elements = {};
           target.elements.shock = Math.max(target.elements.shock || 0, 2);
-          logMech(state, '⚡ [奥林匹斯雷霆4件] 命中附加 2T 感电！');
+          logMech(state, '⚡ [奥林匹斯雷霆4件] 命中附加2回合感电！');
           return { triggered: true };
         }
       },
@@ -385,7 +385,7 @@
             });
           }
           safeStress(state, unit, 5, '修罗杀意');
-          logMech(state, '🔥 [阿修罗修罗6件] 击杀全技能 CD -1，自身 +5 压力！');
+          logMech(state, '🔥 [阿修罗修罗6件] 击杀全技能冷却 -1，自身 +5 压力！');
           return { triggered: true };
         }
       }
@@ -399,7 +399,7 @@
           const { target } = ctx;
           if (!target || target.dead) return null;
           pushMod(target, 'prot', -10, 2, '那伽毒蚀', 's4_naga:prot');
-          logMech(state, '🐍 [那伽蛇神4件] 命中削弱目标护甲 -10%（2T）！');
+          logMech(state, '🐍 [那伽蛇神4件] 命中削弱目标护甲 -10%（2回合）！');
           return { triggered: true };
         }
       },
@@ -425,7 +425,7 @@
           const { target } = ctx;
           if (!target || target.dead) return null;
           addDot(target, 'bleed', 3, 2);
-          logMech(state, '🐉 [八岐大蛇4件] 命中撕裂附加流血（3/2T）！');
+          logMech(state, '🐉 [八岐大蛇4件] 命中撕裂附加流血（每回合3点·2回合）！');
           return { triggered: true };
         }
       },
@@ -437,7 +437,7 @@
           safeHeal(state, unit, 10);
           pushMod(unit, 'dmgPct', 18, 2, '八首吞噬', 's6_oro:dmg');
           safeStress(state, unit, 5, '蛇怨反噬');
-          logMech(state, '🐉 [八岐大蛇6件] 击杀吞魂回血 +10 且增伤 +18%（2T），自身 +5 压力！');
+          logMech(state, '🐉 [八岐大蛇6件] 击杀吞魂回血 +10 且增伤 +18%（2回合），自身 +5 压力！');
           return { triggered: true };
         }
       }
@@ -462,7 +462,7 @@
           const { unit } = ctx;
           unit.stealth = Math.max(unit.stealth || 0, 1);
           safeTorch(state, -6);
-          logMech(state, '🦊 [玉藻妖狐6件] 受击幻化狐火潜行 1T，火把 -6！');
+          logMech(state, '🦊 [玉藻妖狐6件] 受击幻化狐火潜行 1回合，火把 -6！');
           return { triggered: true };
         }
       }
@@ -568,7 +568,7 @@
             if (!h.dead) h.shield = Math.min(Math.round((h.maxHp || 50) * 0.6), (h.shield || 0) + 6);
           });
           pushMod(unit, 'spd', -2, 1, '玉甲镇身', 's6_jade:spd');
-          logMech(state, '🟢 [翡翠葬玉6件] 偶数回合全队获 +6 护盾，自身 1T 速度 -2！');
+          logMech(state, '🟢 [翡翠葬玉6件] 偶数回合全队获 +6 护盾，自身1回合速度 -2！');
           return { triggered: true };
         }
       }
@@ -608,7 +608,7 @@
           const { target } = ctx;
           if (!target || target.dead) return null;
           target.marked = Math.max(target.marked || 0, 2);
-          logMech(state, '👑 [黄衣之王4件] 命中烙印黄印（2T 标记）！');
+          logMech(state, '👑 [黄衣之王4件] 命中烙印黄印（2回合 标记）！');
           return { triggered: true };
         }
       },
@@ -650,7 +650,7 @@
             });
           }
           safeStress(state, unit, 5, '时空裂隙');
-          logMech(state, '🌀 [犹格门扉6件] 每 3 回合全技能 CD -1，自身 +5 压力！');
+          logMech(state, '🌀 [犹格门扉6件] 每 3 回合全技能冷却 -1，自身 +5 压力！');
           return { triggered: true };
         }
       }

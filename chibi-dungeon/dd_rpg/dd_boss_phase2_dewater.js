@@ -22,17 +22,17 @@
   ];
 
   const PRIMARY_EFFECTS = [
-    { eff: { type: 'bleed', dmg: 4, dur: 3, chance: 115 }, zh: '深层流血(4×3T)' },
-    { eff: { type: 'blight', dmg: 4, dur: 3, chance: 115 }, zh: '剧毒侵蚀(4×3T)' },
-    { eff: { type: 'burn', dmg: 4, dur: 3, chance: 115 }, zh: '业火灼烧(4×3T)' },
-    { eff: { type: 'stun', dur: 1, chance: 72 }, zh: '震荡眩晕(1T)' },
-    { eff: { type: 'mark', dur: 3, chance: 125 }, zh: '处决标记(3T)' },
+    { eff: { type: 'bleed', dmg: 4, dur: 3, chance: 115 }, zh: '深层流血(每回合4点·3回合)' },
+    { eff: { type: 'blight', dmg: 4, dur: 3, chance: 115 }, zh: '剧毒侵蚀(每回合4点·3回合)' },
+    { eff: { type: 'burn', dmg: 4, dur: 3, chance: 115 }, zh: '业火灼烧(每回合4点·3回合)' },
+    { eff: { type: 'stun', dur: 1, chance: 72 }, zh: '震荡眩晕(1回合)' },
+    { eff: { type: 'mark', dur: 3, chance: 125 }, zh: '处决标记(3回合)' },
     { eff: { type: 'pull', delta: -2, chance: 110 }, zh: '强拉乱阵(前拉2格)' },
     { eff: { type: 'push', delta: 2, chance: 110 }, zh: '击退破阵(后推2格)' },
     { eff: { type: 'shuffle', chance: 105 }, zh: '全队阵型洗牌' },
-    { eff: { type: 'bleed', dmg: 5, dur: 2, chance: 110 }, zh: '撕裂重出血(5×2T)' },
-    { eff: { type: 'blight', dmg: 5, dur: 2, chance: 110 }, zh: '蚀骨猛毒(5×2T)' },
-    { eff: { type: 'burn', dmg: 5, dur: 2, chance: 110 }, zh: '熔甲爆燃(5×2T)' },
+    { eff: { type: 'bleed', dmg: 5, dur: 2, chance: 110 }, zh: '撕裂重出血(每回合5点·2回合)' },
+    { eff: { type: 'blight', dmg: 5, dur: 2, chance: 110 }, zh: '蚀骨猛毒(每回合5点·2回合)' },
+    { eff: { type: 'burn', dmg: 5, dur: 2, chance: 110 }, zh: '熔甲爆燃(每回合5点·2回合)' },
   ];
 
   const SECONDARY_EFFECTS = [

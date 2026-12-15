@@ -109,14 +109,14 @@
       uniqueMechId: 'me_m02',
       hook: 'on_hurt',
       name: '烟雾镜幻影反蚀',
-      descZh: '受击遁入 1T 潜行并令攻击者失明（命 -16），火把 -8',
+      descZh: '受击遁入1回合潜行并令攻击者失明（命 -16），火把 -8',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
         unit.stealth = Math.max(unit.stealth || 0, 1);
         pushMod(attacker, 'acc', -16, 2, '烟雾镜迷障', 'me_m02:acc');
         safeTorch(state, -8);
-        logMech(state, '🪞 [烟雾镜幻影反蚀] 受击遁入 1T 潜行并令攻击者失明（命 -16），火把 -8！');
+        logMech(state, '🪞 [烟雾镜幻影反蚀] 受击遁入1回合潜行并令攻击者失明（命 -16），火把 -8！');
         return { triggered: true };
       }
     },
@@ -125,7 +125,7 @@
       uniqueMechId: 'me_m03',
       hook: 'on_kill',
       name: '米克特兰骸骨税',
-      descZh: '击杀全技能 CD -1 且全队获 +6 护盾，自身 +5 压力',
+      descZh: '击杀全技能冷却 -1 且全队获 +6 护盾，自身 +5 压力',
       run(state, ctx) {
         const { unit } = ctx;
         if (unit.cooldowns && typeof unit.cooldowns === 'object') {
@@ -137,7 +137,7 @@
           if (!h.dead) h.shield = Math.min(Math.round((h.maxHp || 50) * 0.6), (h.shield || 0) + 6);
         });
         safeStress(state, unit, 5, '冥界骨税');
-        logMech(state, '💀 [米克特兰骸骨税] 击杀全技能 CD -1 且全队获 +6 护盾，自身 +5 压力！');
+        logMech(state, '💀 [米克特兰骸骨税] 击杀全技能冷却 -1 且全队获 +6 护盾，自身 +5 压力！');
         return { triggered: true };
       }
     },
@@ -146,14 +146,14 @@
       uniqueMechId: 'me_m04',
       hook: 'on_turn_start',
       name: '血阳战神献心燃',
-      descZh: '献祭 5 HP 换取火把 +15 与 1T 增伤 +24%',
+      descZh: '献祭 5 HP 换取火把 +15 与1回合增伤 +24%',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.hp || 0) <= 8) return null;
         unit.hp = Math.max(1, (unit.hp || 1) - 5);
         safeTorch(state, 15);
         pushMod(unit, 'dmgPct', 24, 1, '血阳献祭', 'me_m04:dmg');
-        logMech(state, '☀️ [血阳战神献心燃] 献祭 5 HP 换取火把 +15 与 1T 增伤 +24%！');
+        logMech(state, '☀️ [血阳战神献心燃] 献祭 5 HP 换取火把 +15 与1回合增伤 +24%！');
         return { triggered: true };
       }
     },
@@ -162,14 +162,14 @@
       uniqueMechId: 'me_m05',
       hook: 'on_hurt',
       name: '蛇裙大地毒棘',
-      descZh: '受击反挂剧毒与流血（2T），自身 1T 速度 -3',
+      descZh: '受击反挂剧毒与流血（2回合），自身1回合速度 -3',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
         addDot(attacker, 'blight', 4, 2);
         addDot(attacker, 'bleed', 3, 2);
         pushMod(unit, 'spd', -3, 1, '蛇裙盘地', 'me_m05:spd');
-        logMech(state, '🐍 [蛇裙大地毒棘] 受击反挂剧毒与流血（2T），自身 1T 速度 -3！');
+        logMech(state, '🐍 [蛇裙大地毒棘] 受击反挂剧毒与流血（2回合），自身1回合速度 -3！');
         return { triggered: true };
       }
     },
@@ -178,7 +178,7 @@
       uniqueMechId: 'me_m06',
       hook: 'on_hit',
       name: '西巴尔巴暗影步',
-      descZh: '暗光命中后换位并获 1T 闪避 +16，自身 +3 压力',
+      descZh: '暗光命中后换位并获1回合闪避 +16，自身 +3 压力',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -186,7 +186,7 @@
         safeMove(state, unit, (unit.rank || 1) <= 2 ? 1 : -1);
         pushMod(unit, 'dodge', 16, 1, '西巴尔巴幻步', 'me_m06:dodge');
         safeStress(state, unit, 3, '幽冥错步');
-        logMech(state, '👣 [西巴尔巴暗影步] 暗光命中后换位并获 1T 闪避 +16，自身 +3 压力！');
+        logMech(state, '👣 [西巴尔巴暗影步] 暗光命中后换位并获1回合闪避 +16，自身 +3 压力！');
         return { triggered: true };
       }
     },
@@ -195,7 +195,7 @@
       uniqueMechId: 'me_m07',
       hook: 'on_reaction',
       name: '玛雅飓风卷阵',
-      descZh: '反应吹退敌方全员并降闪 -10（2T），自身 1T 命中 -6',
+      descZh: '反应吹退敌方全员并降闪 -10（2回合），自身1回合命中 -6',
       run(state, ctx) {
         const { unit } = ctx;
         const living = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse);
@@ -204,7 +204,7 @@
           pushMod(e, 'dodge', -10, 2, '飓风失衡', 'me_m07:dodge');
         });
         pushMod(unit, 'acc', -6, 1, '风暴乱目', 'me_m07:acc');
-        logMech(state, '🌪️ [玛雅飓风卷阵] 反应吹退敌方全员并降闪 -10（2T），自身 1T 命中 -6！');
+        logMech(state, '🌪️ [玛雅飓风卷阵] 反应吹退敌方全员并降闪 -10（2回合），自身1回合命中 -6！');
         return { triggered: true };
       }
     },
@@ -213,7 +213,7 @@
       uniqueMechId: 'me_m08',
       hook: 'on_turn_start',
       name: '腐朽铃冠冥唱',
-      descZh: '残血起手摇铃令敌全体降攻 -16%（1T），自身 +5 压力',
+      descZh: '残血起手摇铃令敌全体降攻 -16%（1回合），自身 +5 压力',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.hp || 0) > (unit.maxHp || 50) * 0.45) return null;
@@ -221,7 +221,7 @@
           if (!e.dead && !e.isCorpse) pushMod(e, 'dmgPct', -16, 1, '腐朽铃音', 'me_m08:dmg');
         });
         safeStress(state, unit, 5, '丧铃共鸣');
-        logMech(state, '🔔 [腐朽铃冠冥唱] 残血起手摇铃令敌全体降攻 -16%（1T），自身 +5 压力！');
+        logMech(state, '🔔 [腐朽铃冠冥唱] 残血起手摇铃令敌全体降攻 -16%（1回合），自身 +5 压力！');
         return { triggered: true };
       }
     },
@@ -265,13 +265,13 @@
       uniqueMechId: 'me_l11',
       hook: 'on_hit',
       name: '黑曜锯剑裂伤',
-      descZh: '暴击造成重流血（5/3T），自身 1T 护甲 -6%',
+      descZh: '暴击造成重流血（每回合5点·3回合），自身1回合护甲 -6%',
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!target || target.dead || target.isCorpse || !isCrit) return null;
         addDot(target, 'bleed', 5, 3);
         pushMod(unit, 'prot', -6, 1, '黑曜崩刃', 'me_l11:prot');
-        logMech(state, '🗡️ [黑曜锯剑裂伤] 暴击造成重流血（5/3T），自身 1T 护甲 -6%！');
+        logMech(state, '🗡️ [黑曜锯剑裂伤] 暴击造成重流血（每回合5点·3回合），自身1回合护甲 -6%！');
         return { triggered: true };
       }
     },
@@ -312,13 +312,13 @@
       uniqueMechId: 'me_l14',
       hook: 'on_hurt',
       name: '翡翠葬面镇魂',
-      descZh: '高压受击自减压 7，代价 1T 速度 -2',
+      descZh: '高压受击自减压 7，代价1回合速度 -2',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.stress || 0) < 35) return null;
         safeStress(state, unit, -7, '葬玉镇魂');
         pushMod(unit, 'spd', -2, 1, '玉面凝滞', 'me_l14:spd');
-        logMech(state, '🟢 [翡翠葬面镇魂] 高压受击自减压 7，代价 1T 速度 -2！');
+        logMech(state, '🟢 [翡翠葬面镇魂] 高压受击自减压 7，代价1回合速度 -2！');
         return { triggered: true };
       }
     },
@@ -342,7 +342,7 @@
       uniqueMechId: 'me_l16',
       hook: 'on_turn_start',
       name: '血祭圣杯共饮',
-      descZh: '吸净队友流血换取自身 +18% 伤害（2T），自身 +4 压力',
+      descZh: '吸净队友流血换取自身 +18% 伤害（2回合），自身 +4 压力',
       run(state, ctx) {
         const { unit } = ctx;
         const bleedingAlly = (state.heroes || []).find((h) => !h.dead && Array.isArray(h.dots) && h.dots.some((d) => d.type === 'bleed'));
@@ -350,7 +350,7 @@
         bleedingAlly.dots = bleedingAlly.dots.filter((d) => d.type !== 'bleed');
         pushMod(unit, 'dmgPct', 18, 2, '圣杯饮血', 'me_l16:dmg');
         safeStress(state, unit, 4, '圣杯血誓');
-        logMech(state, '🏆 [血祭圣杯共饮] 吸净队友流血换取自身 +18% 伤害（2T），自身 +4 压力！');
+        logMech(state, '🏆 [血祭圣杯共饮] 吸净队友流血换取自身 +18% 伤害（2回合），自身 +4 压力！');
         return { triggered: true };
       }
     },
@@ -359,14 +359,14 @@
       uniqueMechId: 'me_l17',
       hook: 'on_hurt',
       name: '雄鹰金羽振翼',
-      descZh: '前排受击后撤 1 格并获 +8 护盾，代价 1T 命中 -5',
+      descZh: '前排受击后撤 1 格并获 +8 护盾，代价1回合命中 -5',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) > 2) return null;
         safeMove(state, unit, 1);
         unit.shield = Math.min(Math.round((unit.maxHp || 50) * 0.6), (unit.shield || 0) + 8);
         pushMod(unit, 'acc', -5, 1, '振翼后撤', 'me_l17:acc');
-        logMech(state, '🦅 [雄鹰金羽振翼] 前排受击后撤 1 格并获 +8 护盾，代价 1T 命中 -5！');
+        logMech(state, '🦅 [雄鹰金羽振翼] 前排受击后撤 1 格并获 +8 护盾，代价1回合命中 -5！');
         return { triggered: true };
       }
     },
@@ -393,14 +393,14 @@
       uniqueMechId: 'me_l19',
       hook: 'on_hit',
       name: '绿松石火蛇噬炎',
-      descZh: '明光命中附加灼烧（4/2T），消耗火把 -5',
+      descZh: '明光命中附加灼烧（每回合4点·2回合），消耗火把 -5',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
         if ((state.torch == null ? 60 : state.torch) < 60) return null;
         addDot(target, 'burn', 4, 2);
         safeTorch(state, -5);
-        logMech(state, '🔥 [绿松石火蛇噬炎] 明光命中附加灼烧（4/2T），消耗火把 -5！');
+        logMech(state, '🔥 [绿松石火蛇噬炎] 明光命中附加灼烧（每回合4点·2回合），消耗火把 -5！');
         return { triggered: true };
       }
     },

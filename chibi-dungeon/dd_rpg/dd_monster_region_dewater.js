@@ -22,7 +22,7 @@
       tactics: [
         { eff: { type: 'torchDelta', val: -6 }, zh: '压暗火把-6' },
         { eff: { type: 'debuff', stat: 'dodge', val: -6, dur: 2, chance: 95 }, zh: '削减6闪避' },
-        { eff: { type: 'blight', dmg: 2, dur: 2, chance: 90 }, zh: '深渊腐毒(2×2T)' },
+        { eff: { type: 'blight', dmg: 2, dur: 2, chance: 90 }, zh: '深渊腐毒(每回合2点·2回合)' },
         { eff: { type: 'pull', delta: -1, chance: 85 }, zh: '触手前拉1格' },
       ],
     },
@@ -41,8 +41,8 @@
       suffixes: ['冥枪突', '幽渡退', '方阵压', '冥犬咬', '冥火跃', '冥矢射'],
       tactics: [
         { eff: { type: 'debuff', stat: 'prot', val: -8, dur: 2, chance: 95 }, zh: '破甲-8%' },
-        { eff: { type: 'mark', dur: 2, chance: 95 }, zh: '冥府印记(2T)' },
-        { eff: { type: 'bleed', dmg: 2, dur: 2, chance: 90 }, zh: '青铜撕裂(2×2T)' },
+        { eff: { type: 'mark', dur: 2, chance: 95 }, zh: '冥府印记(2回合)' },
+        { eff: { type: 'bleed', dmg: 2, dur: 2, chance: 90 }, zh: '青铜撕裂(每回合2点·2回合)' },
         { eff: { type: 'push', delta: 1, chance: 85 }, zh: '盾击后推1格' },
       ],
     },
@@ -50,7 +50,7 @@
       prefixes: ['古篆', '玄甲', '青铜', '丹火', '剑冢', '兵俑'],
       suffixes: ['戈戟刺', '偃旗退', '战车冲', '蛊牙咬', '炉火跃', '连弩射'],
       tactics: [
-        { eff: { type: 'burn', dmg: 2, dur: 2, chance: 90 }, zh: '丹火灼烧(2×2T)' },
+        { eff: { type: 'burn', dmg: 2, dur: 2, chance: 90 }, zh: '丹火灼烧(每回合2点·2回合)' },
         { eff: { type: 'debuff', stat: 'dmgPct', val: -10, dur: 2, chance: 90 }, zh: '卸力-10%伤害' },
         { eff: { type: 'selfBuff', stat: 'spd', val: 2, dur: 2 }, zh: '轻身+2速度' },
         { eff: { type: 'push', delta: 1, chance: 85 }, zh: '长戟推阵1格' },
@@ -60,7 +60,7 @@
       prefixes: ['迷雾', '荆棘', '橡木', '古灵', '妖雾', '石环'],
       suffixes: ['荆棘刺', '雾隐退', '鹿角冲', '毒藤咬', '鬼火跃', '棘箭射'],
       tactics: [
-        { eff: { type: 'blight', dmg: 2, dur: 2, chance: 90 }, zh: '毒藤侵蚀(2×2T)' },
+        { eff: { type: 'blight', dmg: 2, dur: 2, chance: 90 }, zh: '毒藤侵蚀(每回合2点·2回合)' },
         { eff: { type: 'debuff', stat: 'dodge', val: -7, dur: 2, chance: 90 }, zh: '缠绕-7闪避' },
         { eff: { type: 'pull', delta: -1, chance: 85 }, zh: '藤蔓拉近1格' },
         { eff: { type: 'torchDelta', val: -5 }, zh: '妖雾蔽光-5火把' },
@@ -70,8 +70,8 @@
       prefixes: ['黄泉', '妖刀', '百鬼', '鬼火', '业障', '怨灵'],
       suffixes: ['拔刀刺', '鬼步退', '鬼车冲', '怨牙咬', '狐火跃', '符矢射'],
       tactics: [
-        { eff: { type: 'bleed', dmg: 2, dur: 2, chance: 95 }, zh: '妖刃流血(2×2T)' },
-        { eff: { type: 'burn', dmg: 2, dur: 2, chance: 90 }, zh: '鬼火灼烧(2×2T)' },
+        { eff: { type: 'bleed', dmg: 2, dur: 2, chance: 95 }, zh: '妖刃流血(每回合2点·2回合)' },
+        { eff: { type: 'burn', dmg: 2, dur: 2, chance: 90 }, zh: '鬼火灼烧(每回合2点·2回合)' },
         { eff: { type: 'debuff', stat: 'spd', val: -2, dur: 2, chance: 90 }, zh: '怨念缚足-2速' },
         { eff: { type: 'torchDelta', val: -5 }, zh: '鬼吹灯-5光照' },
       ],
@@ -80,10 +80,10 @@
       prefixes: ['黑曜', '日蚀', '羽蛇', '血祭', '金字', '太阳'],
       suffixes: ['曜刃刺', '影潜退', '豹影冲', '蛇毒咬', '阳炎跃', '吹箭射'],
       tactics: [
-        { eff: { type: 'bleed', dmg: 2, dur: 2, chance: 75 }, zh: '黑曜割伤(2×2T)' },
-        { eff: { type: 'burn', dmg: 2, dur: 2, chance: 75 }, zh: '日蚀炙烤(2×2T)' },
+        { eff: { type: 'bleed', dmg: 2, dur: 2, chance: 75 }, zh: '黑曜割伤(每回合2点·2回合)' },
+        { eff: { type: 'burn', dmg: 2, dur: 2, chance: 75 }, zh: '日蚀炙烤(每回合2点·2回合)' },
         { eff: { type: 'debuff', stat: 'prot', val: -8, dur: 2, chance: 90 }, zh: '碎甲-8%' },
-        { eff: { type: 'mark', dur: 2, chance: 95 }, zh: '献祭标记(2T)' },
+        { eff: { type: 'mark', dur: 2, chance: 95 }, zh: '献祭标记(2回合)' },
       ],
     },
   };

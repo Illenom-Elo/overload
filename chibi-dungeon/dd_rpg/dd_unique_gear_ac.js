@@ -110,13 +110,13 @@
       uniqueMechId: 'ac_m02',
       hook: 'on_attack_pre',
       name: '水牛魔皇狂冲',
-      descZh: '前排重撞击退目标 1 格且增伤 +25%，代价 1T 闪避 -12',
+      descZh: '前排重撞击退目标 1 格且增伤 +25%，代价1回合闪避 -12',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse || (unit.rank || 1) > 2) return null;
         safeMove(state, target, 1);
         pushMod(unit, 'dodge', -12, 1, '冲锋失衡', 'ac_m02:dodge');
-        logMech(state, '🐂 [水牛魔皇狂冲] 前排重撞击退目标 1 格且增伤 +25%，代价 1T 闪避 -12！');
+        logMech(state, '🐂 [水牛魔皇狂冲] 前排重撞击退目标 1 格且增伤 +25%，代价1回合闪避 -12！');
         return { triggered: true, dmgMul: 1.25 };
       }
     },
@@ -125,7 +125,7 @@
       uniqueMechId: 'ac_m03',
       hook: 'on_reaction',
       name: '旱灾雷龙焦土',
-      descZh: '反应灼烧敌全体并火把 +10，自身 2T 受疗 -20%',
+      descZh: '反应灼烧敌全体并火把 +10，自身2回合受疗 -20%',
       run(state, ctx) {
         const { unit } = ctx;
         (state.enemies || []).forEach((e) => {
@@ -133,7 +133,7 @@
         });
         safeTorch(state, 10);
         pushMod(unit, 'healRecvPct', -20, 2, '旱魃干涸', 'ac_m03:heal');
-        logMech(state, '🌩️ [旱灾雷龙焦土] 反应灼烧敌全体并火把 +10，自身 2T 受疗 -20%！');
+        logMech(state, '🌩️ [旱灾雷龙焦土] 反应灼烧敌全体并火把 +10，自身2回合受疗 -20%！');
         return { triggered: true };
       }
     },
@@ -142,13 +142,13 @@
       uniqueMechId: 'ac_m04',
       hook: 'on_kill',
       name: '迦梨黑母血舞',
-      descZh: '击杀增伤 +24% / 速 +3（2T），代价护甲 -12%',
+      descZh: '击杀增伤 +24% / 速 +3（2回合），代价护甲 -12%',
       run(state, ctx) {
         const { unit } = ctx;
         pushMod(unit, 'dmgPct', 24, 2, '黑母狂舞', 'ac_m04:dmg');
         pushMod(unit, 'spd', 3, 2, '血舞迅步', 'ac_m04:spd');
         pushMod(unit, 'prot', -12, 2, '忘我裸身', 'ac_m04:prot');
-        logMech(state, '🩸 [迦梨黑母血舞] 击杀增伤 +24% / 速 +3（2T），代价护甲 -12%！');
+        logMech(state, '🩸 [迦梨黑母血舞] 击杀增伤 +24% / 速 +3（2回合），代价护甲 -12%！');
         return { triggered: true };
       }
     },
@@ -174,14 +174,14 @@
       uniqueMechId: 'ac_m06',
       hook: 'on_turn_start',
       name: '罗睺蚀日疾步',
-      descZh: '吞噬火把 -15 换取 1T 速度 +5 与暴击 +12%',
+      descZh: '吞噬火把 -15 换取1回合速度 +5 与暴击 +12%',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) < 55) return null;
         safeTorch(state, -15);
         pushMod(unit, 'spd', 5, 1, '蚀日掠影', 'ac_m06:spd');
         pushMod(unit, 'crit', 12, 1, '蚀日断首', 'ac_m06:crit');
-        logMech(state, '🌒 [罗睺蚀日疾步] 吞噬火把 -15 换取 1T 速度 +5 与暴击 +12%！');
+        logMech(state, '🌒 [罗睺蚀日疾步] 吞噬火把 -15 换取1回合速度 +5 与暴击 +12%！');
         return { triggered: true };
       }
     },
@@ -190,7 +190,7 @@
       uniqueMechId: 'ac_m07',
       hook: 'on_hit',
       name: '计都彗尾毒蚀',
-      descZh: '命中后排挂剧毒（5/3T）与降命 -12，反噬自身 3 HP',
+      descZh: '命中后排挂剧毒（每回合5点·3回合）与降命 -12，反噬自身 3 HP',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -198,7 +198,7 @@
         addDot(target, 'blight', 5, 3);
         pushMod(target, 'acc', -12, 2, '彗尾迷雾', 'ac_m07:acc');
         unit.hp = Math.max(1, (unit.hp || 1) - 3);
-        logMech(state, '☄️ [计都彗尾毒蚀] 命中后排挂剧毒（5/3T）与降命 -12，反噬自身 3 HP！');
+        logMech(state, '☄️ [计都彗尾毒蚀] 命中后排挂剧毒（每回合5点·3回合）与降命 -12，反噬自身 3 HP！');
         return { triggered: true };
       }
     },
@@ -207,13 +207,13 @@
       uniqueMechId: 'ac_m08',
       hook: 'on_hurt',
       name: '黄金阿修罗战意',
-      descZh: '受击激发 1T 反击且暴击 +15%（2T），自身 +6 压力',
+      descZh: '受击激发1回合反击且暴击 +15%（2回合），自身 +6 压力',
       run(state, ctx) {
         const { unit } = ctx;
         pushMod(unit, 'crit', 15, 2, '阿修罗战意', 'ac_m08:crit');
         unit.riposteTurns = Math.max(unit.riposteTurns || 0, 1);
         safeStress(state, unit, 6, '修罗怒火');
-        logMech(state, '🔥 [黄金阿修罗战意] 受击激发 1T 反击且暴击 +15%（2T），自身 +6 压力！');
+        logMech(state, '🔥 [黄金阿修罗战意] 受击激发1回合反击且暴击 +15%（2回合），自身 +6 压力！');
         return { triggered: true };
       }
     },
@@ -271,13 +271,13 @@
       uniqueMechId: 'ac_l12',
       hook: 'on_reaction',
       name: '七首玉毒雾弥散',
-      descZh: '反应追加剧毒（4/2T），自身 1T 闪避 -5',
+      descZh: '反应追加剧毒（每回合4点·2回合），自身1回合闪避 -5',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
         addDot(target, 'blight', 4, 2);
         pushMod(unit, 'dodge', -5, 1, '玉雾滞身', 'ac_l12:dodge');
-        logMech(state, '💚 [七首玉毒雾弥散] 反应追加剧毒（4/2T），自身 1T 闪避 -5！');
+        logMech(state, '💚 [七首玉毒雾弥散] 反应追加剧毒（每回合4点·2回合），自身1回合闪避 -5！');
         return { triggered: true };
       }
     },
@@ -319,7 +319,7 @@
       uniqueMechId: 'ac_l15',
       hook: 'on_turn_start',
       name: '青金石楔形密律',
-      descZh: '首回合全队速度 +2（2T），消耗火把 -5',
+      descZh: '首回合全队速度 +2（2回合），消耗火把 -5',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.round || 1) !== 1) return null;
@@ -327,7 +327,7 @@
           if (!h.dead) pushMod(h, 'spd', 2, 2, '苏美尔律令', 'ac_l15:spd');
         });
         safeTorch(state, -5);
-        logMech(state, '🪨 [青金石楔形密律] 首回合全队速度 +2（2T），消耗火把 -5！');
+        logMech(state, '🪨 [青金石楔形密律] 首回合全队速度 +2（2回合），消耗火把 -5！');
         return { triggered: true };
       }
     },
@@ -336,13 +336,13 @@
       uniqueMechId: 'ac_l16',
       hook: 'on_attack_pre',
       name: '黄金战轮回旋斩',
-      descZh: '专克中排（2–3 号位）增伤 +20%，自身 1T 护甲 -6%',
+      descZh: '专克中排（2–3 号位）增伤 +20%，自身1回合护甲 -6%',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
         if ((target.rank || 1) !== 2 && (target.rank || 1) !== 3) return null;
         pushMod(unit, 'prot', -6, 1, '投轮空门', 'ac_l16:prot');
-        logMech(state, '☸️ [黄金战轮回旋斩] 专克中排（2–3 号位）增伤 +20%，自身 1T 护甲 -6%！');
+        logMech(state, '☸️ [黄金战轮回旋斩] 专克中排（2–3 号位）增伤 +20%，自身1回合护甲 -6%！');
         return { triggered: true, dmgMul: 1.20 };
       }
     },
@@ -351,14 +351,14 @@
       uniqueMechId: 'ac_l17',
       hook: 'on_turn_start',
       name: '拉玛苏门神庇佑',
-      descZh: '为残血队友赋予 +15% 护甲（1T），自身攻击 -10%',
+      descZh: '为残血队友赋予 +15% 护甲（1回合），自身攻击 -10%',
       run(state, ctx) {
         const { unit } = ctx;
         const low = (state.heroes || []).find((h) => !h.dead && (h.hp || 0) <= (h.maxHp || 50) * 0.4);
         if (!low) return null;
         pushMod(low, 'prot', 15, 1, '翼牛守护', 'ac_l17:prot');
         pushMod(unit, 'dmgPct', -10, 1, '分神护佑', 'ac_l17:dmg');
-        logMech(state, '🪽 [拉玛苏门神庇佑] 为残血队友赋予 +15% 护甲（1T），自身攻击 -10%！');
+        logMech(state, '🪽 [拉玛苏门神庇佑] 为残血队友赋予 +15% 护甲（1回合），自身攻击 -10%！');
         return { triggered: true };
       }
     },
@@ -367,13 +367,13 @@
       uniqueMechId: 'ac_l18',
       hook: 'on_kill',
       name: '那伽毒匕淬刃',
-      descZh: '击杀回血 +5 且闪避 +14（2T），自身 +4 压力',
+      descZh: '击杀回血 +5 且闪避 +14（2回合），自身 +4 压力',
       run(state, ctx) {
         const { unit } = ctx;
         pushMod(unit, 'dodge', 14, 2, '那伽蛇步', 'ac_l18:dodge');
         safeHeal(state, unit, 5);
         safeStress(state, unit, 4, '蛇血腥气');
-        logMech(state, '🗡️ [那伽毒匕淬刃] 击杀回血 +5 且闪避 +14（2T），自身 +4 压力！');
+        logMech(state, '🗡️ [那伽毒匕淬刃] 击杀回血 +5 且闪避 +14（2回合），自身 +4 压力！');
         return { triggered: true };
       }
     },

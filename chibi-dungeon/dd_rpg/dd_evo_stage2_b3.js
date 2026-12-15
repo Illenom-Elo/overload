@@ -112,7 +112,7 @@
         idx: 3, id: 'mim_s2_finale_pyrotechnics', zh: '谢幕烟火连环爆', icon: '🎆',
         primitive: 'delayed_bomb',
         rule: { fireworkDetonatesAllMarksAndTiles: true, blindBacklineOnDetonate: true },
-        desc: '谢幕礼花雷引爆点燃全香雾格，并令敌后排双格致盲1T。',
+        desc: '谢幕礼花雷引爆点燃全香雾格，并令敌后排双格致盲1回合。',
         synergyHook: '安可态换位技命中带雷敌，提前引爆并续埋1枚。'
       },
       {

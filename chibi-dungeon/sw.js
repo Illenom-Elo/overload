@@ -1,5 +1,5 @@
 /* Overload Chibi-Dungeon — PWA Service Worker (M5_R75 Light Install Shell: Zero Cold-Start Double-Fetch) */
-const CACHE_NAME = 'overload-chibi-dungeon-m5b01-v1';
+const CACHE_NAME = 'overload-chibi-dungeon-m5b07d-v1';
 const INSTALL_LIGHT_SHELL = [
   "./manifest.json"
 ];
