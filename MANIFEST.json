@@ -1,0 +1,334 @@
+{
+  "round": 251,
+  "base_sha": "1cc000f",
+  "generated_at": "2026-12-16T00:23:04Z",
+  "file_count": 65,
+  "survivor_index_lines": 27136,
+  "files": [
+    {
+      "path": "assets/survivor_vfx/boss_break_flipbook.webp",
+      "size": 120682,
+      "sha256": "93bd88198c022d3f714fe97087c4d551c82ff077d8f03b543a71b92a55326493"
+    },
+    {
+      "path": "assets/survivor_vfx/boss_warn_ring.webp",
+      "size": 23066,
+      "sha256": "7dd4077f97151a2601bc516a6b58df71251418b36c69dc84bac6e780e4032435"
+    },
+    {
+      "path": "assets/survivor_vfx/crit_hit_flipbook.webp",
+      "size": 83078,
+      "sha256": "0fadb8d2a14869b1846f68bb14a33842c12ac3f29a8ce325bca4c482c27a5bed"
+    },
+    {
+      "path": "assets/survivor_vfx/enemy_bullet_orb.webp",
+      "size": 12088,
+      "sha256": "1b4e9bdd38b7e8f1981349a20d0a429f650debb305044d3799dfbc3721b8ef74"
+    },
+    {
+      "path": "assets/survivor_vfx/graze_arc_flipbook.webp",
+      "size": 127876,
+      "sha256": "e18cf609d147951bd951c962acca156c29403756a47af63ae1c3fd086f63360a"
+    },
+    {
+      "path": "assets/survivor_vfx/hit_spark_flipbook.webp",
+      "size": 9524,
+      "sha256": "8447b8a25f0f5871df1155124405c4259ebd8d78caefe6d8a3bb4c5aff771e34"
+    },
+    {
+      "path": "assets/survivor_vfx/levelup_ring_flipbook.webp",
+      "size": 127308,
+      "sha256": "63446b3045e37183ff4a657ea7c9593de9bac2005ec93dac3128740d6a1f81be"
+    },
+    {
+      "path": "assets/survivor_vfx/shield_pulse_flipbook.webp",
+      "size": 85898,
+      "sha256": "b53b946bc37ce9a2567af3496baa5f64064de0190803417f0753e5902fa45838"
+    },
+    {
+      "path": "assets/survivor_vfx/spr_boss_delta_hive.webp",
+      "size": 32632,
+      "sha256": "8daf3e6de9d571323a8ffc075a43ed4538ca3b21250fae02dff28acfffcc8410"
+    },
+    {
+      "path": "assets/survivor_vfx/spr_boss_omega_fan.webp",
+      "size": 35466,
+      "sha256": "9ea5d25aefb0e4498111a3d50c325fbacc76ee06b8375085110f4ffb2e894ed8"
+    },
+    {
+      "path": "assets/survivor_vfx/spr_boss_psi_gravity.webp",
+      "size": 45720,
+      "sha256": "48a9ee896238f905d0e31da8ca0ddb0c1e8a80a82eac3ced7c9cb874cda38082"
+    },
+    {
+      "path": "assets/survivor_vfx/spr_boss_sigma_prism.webp",
+      "size": 37416,
+      "sha256": "675740c104a0e85bde9afbd8e2bbd2409fcba3bd5d1611a76b2f607e074488e7"
+    },
+    {
+      "path": "assets/survivor_vfx/spr_enemy_healer_totem.webp",
+      "size": 21232,
+      "sha256": "5f7865eb285ad0747bd5e212248239ecda144c124b216c9ace8f1f86d1d04a76"
+    },
+    {
+      "path": "assets/survivor_vfx/spr_enemy_kamikaze.webp",
+      "size": 18678,
+      "sha256": "e25fe25f91c529fdad41bb5213d64663d0786060c89fba8d96e9415dce7b513a"
+    },
+    {
+      "path": "assets/survivor_vfx/spr_enemy_shield_guard.webp",
+      "size": 20566,
+      "sha256": "08ff6b54966eafe904c19f53c6b6998b614404c705393a9404d87d59a906fbc2"
+    },
+    {
+      "path": "assets/survivor_vfx/spr_enemy_sniper.webp",
+      "size": 9600,
+      "sha256": "063c770ea22d7ea178258f7c503392f7cbd399a3700ea948734d1b9d254e2fac"
+    },
+    {
+      "path": "assets/survivor_vfx/spr_enemy_splitter_mother.webp",
+      "size": 18434,
+      "sha256": "07a83ebafddffabd6e717d397b90a788c03423ddbb72771d34d062dbce59bf78"
+    },
+    {
+      "path": "assets/survivor_vfx/spr_enemy_swarmer.webp",
+      "size": 19708,
+      "sha256": "ae3e7ff0e98bd304d433e6796f97ded357f3a2675c24b516508c491ddafccd0a"
+    },
+    {
+      "path": "assets/survivor_vfx/spr_orbit_blade.webp",
+      "size": 10810,
+      "sha256": "a15662356258a2363e9bba211512f4cbfa7f9bce02d7f7989e7e1b15ee521e51"
+    },
+    {
+      "path": "assets/survivor_vfx/spr_pickup_essence.webp",
+      "size": 10992,
+      "sha256": "b3851462cba8b6ec95d62dbcd8434196ac8823e87bc548ec1592c387fb5cad41"
+    },
+    {
+      "path": "assets/survivor_vfx/spr_pickup_gear.webp",
+      "size": 11214,
+      "sha256": "9b21b428158b23ac2e4ffe5893667ffa95224da0aa939e6216abb606cfb4830b"
+    },
+    {
+      "path": "assets/survivor_vfx/spr_pickup_gold.webp",
+      "size": 8878,
+      "sha256": "58af821503337f8a553646bc5f7f3facedeec76472a0122282017aeb1f5ac33a"
+    },
+    {
+      "path": "assets/survivor_vfx/spr_pickup_magnet.webp",
+      "size": 11226,
+      "sha256": "0cdb44c53da58e9f44d25365a976b4cc34736b972acc6fca809ebdcda269bcd7"
+    },
+    {
+      "path": "assets/survivor_vfx/spr_pickup_revive.webp",
+      "size": 13484,
+      "sha256": "95fb36edf1594e889f724f8d390ae7c433e309b202531c67be96aa009ca2f078"
+    },
+    {
+      "path": "assets/survivor_vfx/spr_pickup_shield.webp",
+      "size": 8716,
+      "sha256": "bd9ca9b47937b1d5bb2da50c7c539039af53438436b03f6cd5051c745dda06b7"
+    },
+    {
+      "path": "assets/survivor_vfx/spr_pickup_xp.webp",
+      "size": 8912,
+      "sha256": "5f9c2e78a5312814ce79f3b6e59502a9e734ae5912d164a5830f3e6894e65f34"
+    },
+    {
+      "path": "assets/survivor_vfx/spr_proj_bat.webp",
+      "size": 9976,
+      "sha256": "7fae1d69e92682239f977ecd1703e27fa99caad5549f0725961996b5cb7b0a3e"
+    },
+    {
+      "path": "assets/survivor_vfx/spr_proj_carrot.webp",
+      "size": 5712,
+      "sha256": "eeccbd44e03807a13cf6e77f1f281c810e6fdd2f173cee6de0c7e39db5d52c39"
+    },
+    {
+      "path": "assets/survivor_vfx/spr_proj_cloud.webp",
+      "size": 8360,
+      "sha256": "86005a741895695ba10376717f45d14ed52049dad7b02476b9311f7d45a077eb"
+    },
+    {
+      "path": "assets/survivor_vfx/spr_proj_dragon.webp",
+      "size": 8410,
+      "sha256": "50a948f8237531bc3e118fd11f149970fb4a4d8109163cff80700fbfd64b8399"
+    },
+    {
+      "path": "assets/survivor_vfx/spr_proj_fox.webp",
+      "size": 7264,
+      "sha256": "af92acc788b4ed2428cd76ff89a638f77152b0b3197c5b8560d0a10af1500bea"
+    },
+    {
+      "path": "assets/survivor_vfx/spr_proj_infinity.webp",
+      "size": 7292,
+      "sha256": "fa20b892f6c4295a51ac0cc4fad827b3510909e55a9a347c000cb704c1f53ad2"
+    },
+    {
+      "path": "assets/survivor_vfx/spr_proj_moon.webp",
+      "size": 9618,
+      "sha256": "8508cc3094bdf06f0e3b58335584e57270b2a5e2a3f26bdd3a41d10b545f8e37"
+    },
+    {
+      "path": "assets/survivor_vfx/spr_proj_sunflower.webp",
+      "size": 8254,
+      "sha256": "aaab45731a811a332bf21890fb5691fdb40f1538f86b03fde26bf3c931894bcd"
+    },
+    {
+      "path": "assets/survivor_vfx/synergy_fusion_flipbook.webp",
+      "size": 94396,
+      "sha256": "63325bca755c0a440d1427efc906f83e5ac3aca9c0a40e5dab4d0cd35512592b"
+    },
+    {
+      "path": "assets/survivor_vfx/zone_blackhole_fb.webp",
+      "size": 68658,
+      "sha256": "2c6ee098c66c3cc4729a0859d32fb7f2a763f31262c63e13f57597dd4a56dfa2"
+    },
+    {
+      "path": "assets/survivor_vfx/zone_blizzard_fb.webp",
+      "size": 118876,
+      "sha256": "ba0e14176aea416e73a6a822a17e53c9af136378762efd7c91d6db234387ea60"
+    },
+    {
+      "path": "assets/survivor_vfx/zone_blood_bloom_fb.webp",
+      "size": 97450,
+      "sha256": "c8a2ce01e8b884ce7a849a56d687fdb1103a67be6ae2e1e7820c04859186603a"
+    },
+    {
+      "path": "assets/survivor_vfx/zone_boss_impact_fb.webp",
+      "size": 107960,
+      "sha256": "8d6a317de0c55464055e8b36a55b0f78b365b4008b540584cc5b3342bde92213"
+    },
+    {
+      "path": "assets/survivor_vfx/zone_boss_vortex_fb.webp",
+      "size": 124842,
+      "sha256": "1373706a8fb8bd08fa5805c2e7c708b44255b120aea3d253fdbd58eb1af3e5c7"
+    },
+    {
+      "path": "assets/survivor_vfx/zone_emp_push_fb.webp",
+      "size": 100422,
+      "sha256": "6c897e7cde24ea98271e44ce35b3475e24ee24db9c063ba095a41ac6b9dc0c1b"
+    },
+    {
+      "path": "assets/survivor_vfx/zone_orbital_strike_fb.webp",
+      "size": 126096,
+      "sha256": "2e654695c50b5857419a45c3853bd7b82002bc65ea7349af27aa4e8e31d106ce"
+    },
+    {
+      "path": "assets/survivor_vfx/zone_plasma_nova_fb.webp",
+      "size": 101152,
+      "sha256": "08964d21c23779bcaebcd57a4c433c4b5fe2c8b17fab7ef1f26e33214de93a4d"
+    },
+    {
+      "path": "assets/survivor_vfx/zone_scythe_slash_fb.webp",
+      "size": 46464,
+      "sha256": "80182a0ea44965ba917839fba9cd01f24b758d50240452787adfba2a86e00783"
+    },
+    {
+      "path": "assets/survivor_vfx/zone_slash_fb.webp",
+      "size": 61344,
+      "sha256": "491987eb0a0d1c19afff8587716d296dd61d12805feac503c01bd90418cbdfae"
+    },
+    {
+      "path": "assets/survivor_vfx/zone_thermal_blast_fb.webp",
+      "size": 102540,
+      "sha256": "cd3faf00037a3c2bf7c6cf1f7f9bbd89afbd972692e610eb43c962bd52787962"
+    },
+    {
+      "path": "assets/survivor_vfx/zone_thunder_fb.webp",
+      "size": 112044,
+      "sha256": "840c8791de0f74c356ed281616ea9a1d4fd27437c546bd0d665097222404f4be"
+    },
+    {
+      "path": "assets/survivor_vfx/zone_toxic_cloud_fb.webp",
+      "size": 81470,
+      "sha256": "f27d2f0315e2c8e1f8a8947a251b93e2ce8b8f5f393b472343d03aed3f714e7e"
+    },
+    {
+      "path": "survivor/index.html",
+      "size": 1796253,
+      "sha256": "fe8a9bfa3885f8a719f43b21849a3e260b445227ba6495f43fa6862dfd77a4d8"
+    },
+    {
+      "path": "survivor/modules/sv_audio_feedback.js",
+      "size": 43166,
+      "sha256": "18084c0f2333bb1f5c3c8ff30e5c35316e6944cbdb13e9feb1016982b4c4d883"
+    },
+    {
+      "path": "survivor/modules/sv_autoidle_pro.js",
+      "size": 26419,
+      "sha256": "d05f717379058f2e9e3ac4092feb9bdfc0c8b55907e3e220ea1b86aeaf797e0c"
+    },
+    {
+      "path": "survivor/modules/sv_boss_pacing.js",
+      "size": 72155,
+      "sha256": "10b8c6be87afd886b06ef4a0ba461105e82c3225c15a02dc94c432607308dcad"
+    },
+    {
+      "path": "survivor/modules/sv_build_hud.js",
+      "size": 35482,
+      "sha256": "ea287b934ba5ae67aaad3f1af5fa4e2d39b8d0e695cc5596b482b78621dc0a11"
+    },
+    {
+      "path": "survivor/modules/sv_combat_feel.js",
+      "size": 60730,
+      "sha256": "1f18db13e1f68932cc1141c9ccd745a02d431dbb014172bb965eef14d331ca38"
+    },
+    {
+      "path": "survivor/modules/sv_combat_vfx.js",
+      "size": 72455,
+      "sha256": "d98764dd4df61c8b9f47221f02586a1464544697870fad16023d05dfc77740b7"
+    },
+    {
+      "path": "survivor/modules/sv_funnel_telemetry.js",
+      "size": 18766,
+      "sha256": "96722ab49587047df880d7cb6df522ef247ea50c925447a92dfa8437fd28aa00"
+    },
+    {
+      "path": "survivor/modules/sv_gear_ux.js",
+      "size": 16011,
+      "sha256": "48eed22b2987441c8746f6eeff7307ddb8c324b4acb1c7cf98f68e036bfc5ac4"
+    },
+    {
+      "path": "survivor/modules/sv_graze_overdrive.js",
+      "size": 22962,
+      "sha256": "84fdc23bf3180a0a7ed840fc912a0c1a2dd30f50b5ff22a9327563452f15572d"
+    },
+    {
+      "path": "survivor/modules/sv_levelup_keys.js",
+      "size": 32386,
+      "sha256": "9bf55f8042dd58fb6438a859997a9abcf7820f45642f592a4d7888a85639bdf2"
+    },
+    {
+      "path": "survivor/modules/sv_onboarding.js",
+      "size": 95903,
+      "sha256": "bab33ae05171391a1791cbd4e0aed00bfa907487fd63e4f6f04b305ee89e050e"
+    },
+    {
+      "path": "survivor/modules/sv_postrun_recap.js",
+      "size": 82792,
+      "sha256": "3e371881b0773b1c78af3ae90563dc1679e8ee4748a44259a0aab60e44b63625"
+    },
+    {
+      "path": "survivor/modules/sv_readability.js",
+      "size": 55837,
+      "sha256": "b585c8beba44335fdcbb4826786c5e49cc508f46b6d0865970e8359e57c8092e"
+    },
+    {
+      "path": "survivor/modules/sv_starter_builds.js",
+      "size": 19532,
+      "sha256": "df5696e1fea6cfea8e07e100c655995e2a3654cd68dbbc5fb7b9fbcb9e285497"
+    },
+    {
+      "path": "survivor/modules/sv_synergy_hint.js",
+      "size": 48298,
+      "sha256": "bbf8e739ffd1376b69e8b1e23133952c2b753fb7e736b189557c8841e3c72c2c"
+    },
+    {
+      "path": "tools/survivor_ci_playwright.py",
+      "size": 102215,
+      "sha256": "67bab8d976b8516cbcb84c812468ab4391449bf28fc58725a755f61db641d655"
+    }
+  ]
+}

@@ -15334,16 +15334,16 @@ const ART_ENGINE = (() => {
     char_ds_winter2: '../assets/sprites/char_ds_winter2.webp',
     char_ds_work: '../assets/sprites/char_ds_work.webp',
     char_ds_maid: '../assets/sprites/char_ds_maid.webp',
-    proj_dragon: '../assets/sprites/proj_dragon.svg',
-    proj_sunflower: '../assets/sprites/proj_sunflower.svg',
-    proj_bat: '../assets/sprites/proj_bat.svg',
-    proj_moon: '../assets/sprites/proj_moon.svg',
-    proj_fox: '../assets/sprites/proj_fox.svg',
-    proj_cloud: '../assets/sprites/proj_cloud.svg',
+    proj_dragon: '../assets/survivor_vfx/spr_proj_dragon.webp',
+    proj_sunflower: '../assets/survivor_vfx/spr_proj_sunflower.webp',
+    proj_bat: '../assets/survivor_vfx/spr_proj_bat.webp',
+    proj_moon: '../assets/survivor_vfx/spr_proj_moon.webp',
+    proj_fox: '../assets/survivor_vfx/spr_proj_fox.webp',
+    proj_cloud: '../assets/survivor_vfx/spr_proj_cloud.webp',
     proj_baguette: '../assets/sprites/proj_baguette.svg',
     proj_conch: '../assets/sprites/proj_conch.svg',
-    proj_carrot: '../assets/sprites/proj_carrot.svg',
-    proj_infinity: '../assets/sprites/proj_infinity.svg',
+    proj_carrot: '../assets/survivor_vfx/spr_proj_carrot.webp',
+    proj_infinity: '../assets/survivor_vfx/spr_proj_infinity.webp',
     weapon_baguette_sword: '../assets/sprites/weapon_baguette_sword.webp',
     proj_muse_jolly: '../assets/sprites/proj_muse_jolly.webp',
     proj_longcat_roo: '../assets/sprites/proj_longcat_roo.webp',
@@ -15382,21 +15382,21 @@ const ART_ENGINE = (() => {
     char_mimo_back: '../assets/sprites/char_mimo_back.webp',
     char_mimo_maid_front: '../assets/sprites/char_mimo_maid_front.webp',
     char_mimo_maid_back: '../assets/sprites/char_mimo_maid_back.webp',
-    enemy_swarmer: '../assets/sprites/enemy_swarmer.svg',
-    enemy_kamikaze: '../assets/sprites/enemy_kamikaze.svg',
-    enemy_sniper: '../assets/sprites/enemy_sniper.svg',
-    enemy_shield_guard: '../assets/sprites/enemy_shield_guard.svg',
-    enemy_healer_totem: '../assets/sprites/enemy_healer_totem.svg',
-    enemy_splitter_mother: '../assets/sprites/enemy_splitter_mother.svg',
-    boss_omega_fan: '../assets/sprites/boss_omega_fan.svg',
-    boss_sigma_prism: '../assets/sprites/boss_sigma_prism.svg',
-    boss_psi_gravity: '../assets/sprites/boss_psi_gravity.svg',
-    boss_delta_hive: '../assets/sprites/boss_delta_hive.svg',
+    enemy_swarmer: '../assets/survivor_vfx/spr_enemy_swarmer.webp',
+    enemy_kamikaze: '../assets/survivor_vfx/spr_enemy_kamikaze.webp',
+    enemy_sniper: '../assets/survivor_vfx/spr_enemy_sniper.webp',
+    enemy_shield_guard: '../assets/survivor_vfx/spr_enemy_shield_guard.webp',
+    enemy_healer_totem: '../assets/survivor_vfx/spr_enemy_healer_totem.webp',
+    enemy_splitter_mother: '../assets/survivor_vfx/spr_enemy_splitter_mother.webp',
+    boss_omega_fan: '../assets/survivor_vfx/spr_boss_omega_fan.webp',
+    boss_sigma_prism: '../assets/survivor_vfx/spr_boss_sigma_prism.webp',
+    boss_psi_gravity: '../assets/survivor_vfx/spr_boss_psi_gravity.webp',
+    boss_delta_hive: '../assets/survivor_vfx/spr_boss_delta_hive.webp',
     turret: '../assets/sprites/turret.svg',
-    orbit_blade: '../assets/sprites/orbit_blade.svg',
-    pickup_xp: '../assets/sprites/pickup_xp.svg',
-    pickup_gold: '../assets/sprites/pickup_gold.svg',
-    pickup_magnet: '../assets/sprites/pickup_magnet.svg',
+    orbit_blade: '../assets/survivor_vfx/spr_orbit_blade.webp',
+    pickup_xp: '../assets/survivor_vfx/spr_pickup_xp.webp',
+    pickup_gold: '../assets/survivor_vfx/spr_pickup_gold.webp',
+    pickup_magnet: '../assets/survivor_vfx/spr_pickup_magnet.webp',
     vfx_boss_sigil: '../assets/vfx/vfx_boss_sigil.webp',
     vfx_boss_vortex: '../assets/vfx/vfx_boss_vortex.webp',
     vfx_boss_impact: '../assets/vfx/vfx_boss_impact.webp',
@@ -15463,10 +15463,10 @@ const ART_ENGINE = (() => {
     vfx_e_shockwave_slam: '../assets/vfx/vfx_e_shockwave_slam.webp',
     vfx_rogue_swarm_burst: '../assets/vfx/vfx_rogue_swarm_burst.webp',
     vfx_p_ice_shard_proj: '../assets/vfx/vfx_p_ice_shard_proj.webp',
-    pickup_essence: '../assets/sprites/pickup_essence.svg',
-    pickup_revive: '../assets/sprites/pickup_revive.svg',
-    pickup_shield: '../assets/sprites/pickup_shield.svg',
-    pickup_gear: '../assets/sprites/pickup_gear.svg',
+    pickup_essence: '../assets/survivor_vfx/spr_pickup_essence.webp',
+    pickup_revive: '../assets/survivor_vfx/spr_pickup_revive.webp',
+    pickup_shield: '../assets/survivor_vfx/spr_pickup_shield.webp',
+    pickup_gear: '../assets/survivor_vfx/spr_pickup_gear.webp',
     ob_cryo_spire: '../assets/obstacles/ob_cryo_spire.webp',
     ob_cryo_spire_2: '../assets/obstacles/ob_cryo_spire_2.webp',
     ob_cryo_spire_3: '../assets/obstacles/ob_cryo_spire_3.webp',
@@ -16530,7 +16530,7 @@ function render() {
         ctx.globalAlpha = _bhA * 0.56 * _bhStackFade;
         const _suck = 1.04 - 0.08 * ((state.time * 1.6) % 1);
         const _bs = z.r * 2.15 * _suck;
-        ctx.drawImage(_bhSpr, -_bs * 0.5, -_bs * 0.5, _bs, _bs);
+        (window.__svDrawZoneFb ? window.__svDrawZoneFb(ctx, 'vfx_p_blackhole', _bhSpr, (state.time * 1.4) % 1, -_bs * 0.5, -_bs * 0.5, _bs, _bs) : ctx.drawImage(_bhSpr, -_bs * 0.5, -_bs * 0.5, _bs, _bs));
         ctx.restore();
         ctx.restore();
       } else {
@@ -16902,7 +16902,7 @@ function render() {
           const _rxMul = _isReaction ? (state.zones.length > 34 ? Math.max(0.54, _zMul) : Math.max(0.74, _zMul)) : _zMul;
           ctx.globalAlpha = alpha * (_isReaction ? (_drawKey === 'vfx_p_ring' ? 0.70 : (state.zones.length > 26 ? 0.66 : 0.84)) : 0.52) * _rxMul;
           const _prs = rad * 2.0;
-          ctx.drawImage(_prSpr, -_prs * 0.5, -_prs * 0.5, _prs, _prs);
+          (window.__svDrawZoneFb ? window.__svDrawZoneFb(ctx, _drawKey, _prSpr, prog, -_prs * 0.5, -_prs * 0.5, _prs, _prs) : ctx.drawImage(_prSpr, -_prs * 0.5, -_prs * 0.5, _prs, _prs));
         }
         ctx.restore();
       } else {
@@ -16946,7 +16946,7 @@ function render() {
         ctx.globalAlpha = alpha * 0.92 * _sMul;
         const _sc = 0.82 + 0.18 * Math.pow(prog, 0.45);
         const _pss = z.r * 2.0 * _sc;
-        ctx.drawImage(_psSpr, -_pss * 0.5, -_pss * 0.5, _pss, _pss);
+        (window.__svDrawZoneFb ? window.__svDrawZoneFb(ctx, _sprKey, _psSpr, prog, -_pss * 0.5, -_pss * 0.5, _pss, _pss) : ctx.drawImage(_psSpr, -_pss * 0.5, -_pss * 0.5, _pss, _pss));
         ctx.restore();
       } else {
         ctx.save(); ctx.translate(sx, sy); ctx.rotate(sweepAng); ctx.globalAlpha = alpha * _sMul;
@@ -16978,7 +16978,7 @@ function render() {
         ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = ba * 0.95;
         const bSz = z.r * 2 * sc;
-        ctx.drawImage(bSpr, -bSz * 0.5, -bSz * 0.5, bSz, bSz);
+        (window.__svDrawZoneFb ? window.__svDrawZoneFb(ctx, z.spr || 'vfx_boss_impact', bSpr, prog, -bSz * 0.5, -bSz * 0.5, bSz, bSz) : ctx.drawImage(bSpr, -bSz * 0.5, -bSz * 0.5, bSz, bSz));
         ctx.restore();
       }
     } else if (z.kind === 'death_dissolve') {
@@ -17005,7 +17005,7 @@ function render() {
         ctx.globalCompositeOperation = state.zones.length > 14 ? 'source-over' : 'lighter';
         ctx.globalAlpha = a * (state.zones.length > 26 ? 0.64 : 0.82) * Math.max(0.58, _zMul);
         const _ccSz = (z.r || 16) * 2.0 * (1.0 - 0.22 * a);
-        ctx.drawImage(_ccSpr, -_ccSz * 0.5, -_ccSz * 0.5, _ccSz, _ccSz);
+        (window.__svDrawZoneFb ? window.__svDrawZoneFb(ctx, 'vfx_p_crit_cross', _ccSpr, 1 - a, -_ccSz * 0.5, -_ccSz * 0.5, _ccSz, _ccSz) : ctx.drawImage(_ccSpr, -_ccSz * 0.5, -_ccSz * 0.5, _ccSz, _ccSz));
         ctx.restore();
       }
     } else if (z.kind === 'shield_shatter') {
@@ -17920,7 +17920,7 @@ function render() {
 
   // 9. 玩家弹幕（柔雾星芒光效 · 零逐发 save/restore · 高密度自适应淡化防泛白）
   ctx.save();
-  const _tacFade = state.settings?.tacticalClarity ? 0.45 : 1.0;
+  const _tacFade = (state.settings?.tacticalClarity ? 0.45 : 1.0) * (Number.isFinite(state.settings?.allyVfxOpacity) ? state.settings.allyVfxOpacity : 1.0);
   const _projComp = state.projectiles.length > 32 ? 'source-over' : 'lighter';
   ctx.globalCompositeOperation = _projComp;
   ctx.globalAlpha = clamp(1 - Math.max(0, state.projectiles.length - 36) / 170, 0.32, 0.88) * _tacFade;
@@ -18254,7 +18254,7 @@ function render() {
 
   // 10. 三层高能激光与电弧（高密度自适应淡化防泛白）
   ctx.save();
-  const _beamFade = clamp(1 - Math.max(0, state.beams.length - 12) / 42, 0.28, 0.88) * (state.settings?.tacticalClarity ? 0.45 : 1.0);
+  const _beamFade = clamp(1 - Math.max(0, state.beams.length - 12) / 42, 0.28, 0.88) * (state.settings?.tacticalClarity ? 0.45 : 1.0) * (Number.isFinite(state.settings?.allyVfxOpacity) ? state.settings.allyVfxOpacity : 1.0);
   const _denseBeams = state.beams.length > 10;
   ctx.globalCompositeOperation = _denseBeams ? 'source-over' : 'lighter';
   ctx.lineCap = _denseBeams ? 'butt' : 'round'; ctx.lineJoin = _denseBeams ? 'miter' : 'round';
@@ -18294,7 +18294,7 @@ function render() {
       ctx.rotate(ba);
       ctx.strokeStyle = bm.color;
       ctx.lineWidth = 2.2;
-      ctx.globalAlpha = a * 0.85 * (state.settings?.tacticalClarity ? 0.45 : 1.0);
+      ctx.globalAlpha = a * 0.85 * (state.settings?.tacticalClarity ? 0.45 : 1.0) * (Number.isFinite(state.settings?.allyVfxOpacity) ? state.settings.allyVfxOpacity : 1.0);
       for (let ri = 1; ri <= 5; ri++) {
         ctx.beginPath();
         ctx.ellipse(bLen * (ri / 6), 0, 5.5 * exp, (15 + ri * 1.4) * exp, 0, 0, Math.PI * 2);
@@ -18307,7 +18307,7 @@ function render() {
   const _densePts = state.particles.length > 50 || _lowP;
   for (const pt of state.particles) {
     if (Math.abs(pt.x - state.cam.x) > cullW || Math.abs(pt.y - state.cam.y) > cullH) continue;
-    ctx.fillStyle = pt.color; ctx.globalAlpha = clamp(pt.life * 2.0, 0, 0.92) * (state.settings?.tacticalClarity ? 0.35 : 1.0);
+    ctx.fillStyle = pt.color; ctx.globalAlpha = clamp(pt.life * 2.0, 0, 0.92) * (state.settings?.tacticalClarity ? 0.35 : 1.0) * (Number.isFinite(state.settings?.allyVfxOpacity) ? state.settings.allyVfxOpacity : 1.0);
     const pr = Math.max(1.4, pt.r * 0.76);
     if (_densePts) {
       ctx.fillRect(pt.x - pr, pt.y - pr, pr * 2, pr * 2);
@@ -19022,8 +19022,8 @@ function drawOffscreenIndicators(zoom) {
     if (sx > 12 && sx < W - 12 && sy > 12 && sy < H - 12) continue;
     offscreen.push({ ...t, sx, sy });
   }
-  if (offscreen.length > 6) { offscreen.sort((a, b) => b.prio - a.prio); offscreen.length = 6; }
-  for (const t of offscreen) {
+  const _offList = (typeof window.__svClusterOffscreen === 'function') ? window.__svClusterOffscreen(offscreen, W, H) : offscreen; if (_offList.length > 6) { _offList.sort((a, b) => b.prio - a.prio); _offList.length = 6; }
+  for (const t of _offList) {
     const sx = t.sx, sy = t.sy;
     const ang = Math.atan2(sy - H / 2, sx - W / 2);
     const ix = clamp(W / 2 + Math.cos(ang) * (W / 2 - pad), pad, W - pad);
@@ -22136,7 +22136,7 @@ function openMarket() {
   mkOv.classList.add('show');
   const _autoExit = state.ecoMode || (state.settings.autoMarketBuy && state.settings.autoCurseMode && state.settings.autoCurseMode !== 'off' && (state.settings.marketDelay || 0) > 0);
   if (_autoExit) {
-    let _rem = state.ecoMode ? 2 : Math.max(3, Math.min(8, Math.round(state.settings.marketDelay || 5)));
+    let _rem = state.ecoMode ? 1 : Math.max(2, Math.min(5, Math.round(state.settings.marketDelay || 2)));
     const nb = document.getElementById('btnNextStage');
     if (nb) {
       if (!nb.dataset.origText) nb.dataset.origText = nb.textContent;

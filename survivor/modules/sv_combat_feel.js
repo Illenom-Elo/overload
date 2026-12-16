@@ -119,6 +119,74 @@
         margin-top: 0 !important;
       }
     }
+    /* M355-C2: Compact non-blocking Spotlight Evolution / First-Relic Ceremony Banner */
+    #svEvoCeremonyBanner {
+      position: fixed;
+      top: max(62px, calc(env(safe-area-inset-top, 0px) + 56px));
+      left: 50%;
+      transform: translate(-50%, -14px) scale(0.92);
+      z-index: 8820;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: min(380px, calc(100vw - 28px));
+      padding: 9px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(15, 23, 52, 0.96), rgba(30, 27, 75, 0.96));
+      border: 1.5px solid rgba(250, 204, 21, 0.85);
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.35), 0 10px 26px rgba(0, 0, 0, 0.6);
+      color: #fef9c3;
+      font: 700 13px/1.3 system-ui, -apple-system, sans-serif;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease-out, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    #svEvoCeremonyBanner.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0) scale(1);
+    }
+    @media (max-width: 520px) {
+      #svEvoCeremonyBanner {
+        top: auto;
+        bottom: max(142px, calc(env(safe-area-inset-bottom, 0px) + 138px));
+        padding: 7px 13px;
+        font-size: 12px;
+      }
+    }
+    body:has(.overlay.show) #svEvoCeremonyBanner {
+      display: none !important;
+    }
+    #svEvoCeremonyBanner .sv-evo-ico {
+      font-size: 20px;
+      filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.85));
+    }
+    #svEvoCeremonyBanner .sv-evo-sub {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #bae6fd;
+      margin-top: 1px;
+    }
+    @keyframes svCamPulseMild {
+      0% { transform: translate3d(0, 0, 0); }
+      28% { transform: translate3d(2.5px, -2px, 0); }
+      62% { transform: translate3d(-2px, 1.5px, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+    @keyframes svCamPulseHeavy {
+      0% { transform: translate3d(0, 0, 0); }
+      24% { transform: translate3d(4px, -3px, 0); }
+      52% { transform: translate3d(-3.5px, 2.5px, 0); }
+      78% { transform: translate3d(2px, -1.5px, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+    #canvas.sv-cam-pulse-mild { animation: svCamPulseMild 110ms ease-out 1; }
+    #canvas.sv-cam-pulse-heavy { animation: svCamPulseHeavy 140ms ease-out 1; }
+    @media (prefers-reduced-motion: reduce) {
+      #canvas.sv-cam-pulse-mild, #canvas.sv-cam-pulse-heavy { animation: none !important; }
+    }
   `;
   document.head.appendChild(style);
 
@@ -152,6 +220,7 @@
         grazeHalo.classList.remove('burst');
         void grazeHalo.offsetWidth;
         grazeHalo.classList.add('burst');
+        triggerShockwave('rgba(56, 189, 248, 0.9)', 170);
       }
       wasOverdriveOn = on;
       grazeHalo.classList.toggle('active', on);
@@ -172,9 +241,73 @@
     return window.state || null;
   }
 
+  // M355-C2: Capped camera impact pulse (cooldown 240ms, disabled in ecoMode) + Spotlight Evo Ceremony
+  let lastCamPulseTs = 0;
+  let camPulseCount = 0;
+  let evoCeremonyCount = 0;
+  let evoBannerTimer = null;
+  let lastCeremonyComboCnt = -1;
+  let firstRelicCeremonyDone = false;
+  let lastBossDefFeel = false;
+
+  const evoBanner = document.createElement('div');
+  evoBanner.id = 'svEvoCeremonyBanner';
+  evoBanner.setAttribute('role', 'status');
+  evoBanner.title = '点击立即跳过';
+  evoBanner.addEventListener('click', function () {
+    evoBanner.classList.remove('show');
+    if (evoBannerTimer) clearTimeout(evoBannerTimer);
+  });
+  document.body.appendChild(evoBanner);
+
+  function triggerCameraPulse(level) {
+    const st = getState();
+    if (st && st.ecoMode) return;
+    const now = Date.now();
+    if (now - lastCamPulseTs < 240) return;
+    const cv = document.getElementById('canvas');
+    if (!cv) return;
+    lastCamPulseTs = now;
+    camPulseCount++;
+    const cls = level === 'heavy' ? 'sv-cam-pulse-heavy' : 'sv-cam-pulse-mild';
+    cv.classList.remove('sv-cam-pulse-mild', 'sv-cam-pulse-heavy');
+    void cv.offsetWidth;
+    cv.classList.add(cls);
+    setTimeout(function () { cv.classList.remove(cls); }, 160);
+  }
+
+  function triggerEvoCeremony(title, sub) {
+    const st = getState();
+    if (st && (st.ecoMode || (st.settings && st.settings.lightAutoMove))) return;
+    if (document.querySelector('.overlay.show')) return;
+    evoCeremonyCount++;
+    evoBanner.innerHTML =
+      '<span class="sv-evo-ico">✨</span>' +
+      '<div><div>' + String(title || '超武觉醒') + '</div>' +
+      '<span class="sv-evo-sub">' + String(sub || '质变爆发 · 点击可瞬跳') + '</span></div>';
+    evoBanner.classList.add('show');
+    triggerCameraPulse('heavy');
+    triggerShockwave('rgba(250, 204, 21, 0.92)', 195);
+    try {
+      triggerEvoGoldRipple();
+      triggerEvoSynthCornerPulse();
+      if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playEvoSynthResonance === "function") window.__svAudioFeedback.playEvoSynthResonance();
+      if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playEvoVictoryChord === 'function') {
+        window.__svAudioFeedback.playEvoVictoryChord();
+      } else if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playEvoFanfare === 'function') {
+        window.__svAudioFeedback.playEvoFanfare();
+      }
+    } catch (_) {}
+    if (evoBannerTimer) clearTimeout(evoBannerTimer);
+    evoBannerTimer = setTimeout(function () {
+      evoBanner.classList.remove('show');
+    }, 1250);
+  }
+
   function triggerFlash() {
     flashCount++;
     vignette.classList.add('flash');
+    triggerCameraPulse('mild');
     if (flashTimer) clearTimeout(flashTimer);
     flashTimer = setTimeout(function () {
       vignette.classList.remove('flash');
@@ -213,6 +346,31 @@
         lvGlowTimer = setTimeout(function () { lvUpGlow.classList.remove('flash'); }, 180);
       }
       lastPlayerLv = curLv;
+      const curCombosF = Array.isArray(st.activeCombos) ? st.activeCombos.length : 0;
+      if (lastCeremonyComboCnt >= 0 && curCombosF > lastCeremonyComboCnt) {
+        const lastName = String(st.activeCombos[curCombosF - 1] || '超武融合');
+        triggerEvoCeremony('⚡ 超武觉醒 · ' + lastName, '双核质变清屏 · 点击可瞬跳');
+      }
+      lastCeremonyComboCnt = curCombosF;
+      const curRelicsCnt = (st.player && Array.isArray(st.player.relics) ? st.player.relics.length : (Array.isArray(st.relics) ? st.relics.length : 0));
+      if (!firstRelicCeremonyDone && curRelicsCnt > 0 && (Number(st.time) || 0) <= 180) {
+        firstRelicCeremonyDone = true;
+        triggerEvoCeremony('🏆 首件遗物入手', '构筑核心启动 · 点击可瞬跳');
+      }
+      const bossDefFeelNow = Boolean(st.bossDefeated);
+      if (bossDefFeelNow && !lastBossDefFeel) {
+        triggerCameraPulse('heavy');
+        triggerShockwave('rgba(250, 204, 21, 0.95)', 210);
+        setTimeout(function () { triggerShockwave('rgba(244, 63, 94, 0.85)', 270); }, 110);
+        triggerEvoCeremony('👑 BOSS 击破！', '高阶战利品爆落 · 全场超载');
+      }
+      lastBossDefFeel = bossDefFeelNow;
+      const curKillsF = Number(st.kills) || 0;
+      if (typeof window.__svLastFeelKills !== 'number') window.__svLastFeelKills = curKillsF;
+      if (Math.floor(curKillsF / 150) > Math.floor(window.__svLastFeelKills / 150) && curKillsF >= 150 && !st.ecoMode) {
+        triggerShockwave('rgba(110, 243, 197, 0.78)', 140);
+      }
+      window.__svLastFeelKills = curKillsF;
       const dashBtn = document.getElementById('btnDash');
       if (dashBtn) {
         const goal = Number(st.stageGoal) || 0;
@@ -247,10 +405,946 @@
     } catch (_) {}
   }, 120);
 
+  // M361-C1: Zero-bloat radial Canvas shockwaves on Overdrive / Evo / Boss Defeat (max 4 rings, off in ecoMode)
+  const shockwaves = [];
+  function triggerShockwave(color, maxR) {
+    const st = getState();
+    if (!st || st.ecoMode || !st.player) return;
+    if (shockwaves.length >= 4) shockwaves.shift();
+    shockwaves.push({
+      x: Number(st.player.x) || 0,
+      y: Number(st.player.y) || 0,
+      color: color || 'rgba(250, 204, 21, 0.9)',
+      maxR: Number(maxR) || 175,
+      born: performance.now(),
+      dur: 420,
+    });
+  }
+
+  // M376-C1: Pre-allocated 48-slot Canvas Hit-Spark Particle Pool (zero GC churn, ecoMode off)
+  const SPARK_POOL_SIZE = 48;
+  const sparkPool = Array.from({ length: SPARK_POOL_SIZE }, function () {
+    return { active: false, x: 0, y: 0, vx: 0, vy: 0, born: 0, dur: 260, color: '#fde047' };
+  });
+  let sparkCursor = 0;
+  let sparkActiveCount = 0;
+  function spawnHitSparks(x, y, count, color) {
+    const st = getState();
+    if (!st || st.mode !== 'play' || st.ecoMode) return;
+    const n = Math.min(10, Math.max(2, Number(count) || 6));
+    const now = performance.now();
+    for (let i = 0; i < n; i++) {
+      const sp = sparkPool[sparkCursor];
+      sparkCursor = (sparkCursor + 1) % SPARK_POOL_SIZE;
+      const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.45;
+      const spd = 42 + Math.random() * 68;
+      sp.active = true;
+      sp.x = x;
+      sp.y = y;
+      sp.vx = Math.cos(ang) * spd;
+      sp.vy = Math.sin(ang) * spd;
+      sp.born = now;
+      sp.dur = 240 + Math.random() * 140;
+      sp.color = color || '#fde047';
+      sparkActiveCount = Math.min(SPARK_POOL_SIZE, sparkActiveCount + 1);
+    }
+  }
+  let lastSparkKills = -1;
+  setInterval(function () {
+    try {
+      const st = getState();
+      if (!st || st.mode !== 'play' || st.paused || st.ecoMode) { lastSparkKills = -1; return; }
+      const k = Number(st.kills) || 0;
+      if (lastSparkKills >= 0 && k > lastSparkKills && st.player) {
+        const delta = Math.min(8, k - lastSparkKills);
+        const px = Number(st.player.x) || 0;
+        const py = Number(st.player.y) || 0;
+        spawnHitSparks(px + (Math.random() - 0.5) * 90, py + (Math.random() - 0.5) * 90, delta >= 3 ? 8 : 4, delta >= 3 ? '#38bdf8' : '#fde047');
+        if (delta >= 4) triggerKillPulse('#38bdf8', 0.22);
+      }
+      lastSparkKills = k;
+      if (sparkActiveCount > 0) {
+        let cnt = 0;
+        for (let i = 0; i < SPARK_POOL_SIZE; i++) if (sparkPool[i].active) cnt++;
+        sparkActiveCount = cnt;
+      }
+    } catch (_) {}
+  }, 180);
+
+  // M379-C1: Crit & Super-Weapon Kill Screen-Edge Impact Pulse (Canvas zero-DOM, throttled 180ms, ecoMode off)
+  const killEdgePulse = { activeUntil: 0, dur: 220, color: '#facc15', intensity: 0.24, lastAt: 0 };
+  // M385-C1: Boss Kill Gold Burst Ring & 100-Kill Top Streamer Bar (Canvas zero-DOM, ecoMode off)
+  const bossGoldBursts = [];
+  const topStreamer = { activeUntil: 0, dur: 1200, color: '#fde047' };
+  function triggerBossGoldBurst(x, y) {
+    const st = getState();
+    if (!st || st.mode !== 'play' || st.ecoMode) return;
+    bossGoldBursts.push({ x: Number(x) || 0, y: Number(y) || 0, born: performance.now(), dur: 720, maxR: 210 });
+    if (bossGoldBursts.length > 4) bossGoldBursts.shift();
+  }
+  function triggerTopStreamer(color) {
+    const st = getState();
+    if (!st || st.mode !== 'play' || st.ecoMode) return;
+    topStreamer.color = color || '#fde047';
+    topStreamer.activeUntil = performance.now() + topStreamer.dur;
+  }
+  function triggerKillPulse(color, intensity) {
+    const st = getState();
+    if (!st || st.mode !== 'play' || st.ecoMode) return;
+    const now = performance.now();
+    if (now - killEdgePulse.lastAt < 180) return;
+    killEdgePulse.lastAt = now;
+    killEdgePulse.color = color || '#facc15';
+    killEdgePulse.intensity = Math.min(0.36, Math.max(0.12, Number(intensity) || 0.24));
+    killEdgePulse.activeUntil = now + killEdgePulse.dur;
+  }
+
+  // M388-C1: Crit Number Elastic Bounce Pool + Super-Weapon Kill Micro-Flash (Canvas zero-DOM, ecoMode off)
+  const CRIT_POOL_SIZE = 16;
+  const critPopPool = Array.from({ length: CRIT_POOL_SIZE }, () => ({ active: false, x: 0, y: 0, text: '', color: '#fde047', born: 0, dur: 620 }));
+  let critPopCursor = 0;
+  let critPopActive = 0;
+  const superKillFlash = { activeUntil: 0, dur: 190, color: '#38bdf8' };
+  let lastComboKillSample = 0;
+  function spawnCritPop(x, y, val, isSuper) {
+    try {
+      const st = getState();
+      if (st && st.ecoMode) return;
+      const item = critPopPool[critPopCursor++ % CRIT_POOL_SIZE];
+      item.active = true;
+      item.x = Number(x) || 0;
+      item.y = Number(y) || 0;
+      item.text = (isSuper ? '⚡' : '💥') + Math.max(1, Math.round(Number(val) || 999));
+      item.color = isSuper ? '#67e8f9' : '#fde047';
+      item.born = performance.now();
+      item.dur = isSuper ? 680 : 580;
+      critPopActive = 1;
+    } catch (_) {}
+  }
+  function triggerSuperKillFlash(color) {
+    try {
+      const st = getState();
+      if (st && st.ecoMode) return;
+      superKillFlash.color = color || '#38bdf8';
+      superKillFlash.activeUntil = performance.now() + superKillFlash.dur;
+    } catch (_) {}
+  }
+
+  function patchRenderForShockwaves() {
+    try {
+      if (typeof window.render !== 'function' || window.render.__svShockwaveWrapped) return;
+      const prev = window.render;
+      const wrapped = function () {
+        const res = prev.apply(this, arguments);
+        try {
+          const st = getState();
+          if (superKillFlash.activeUntil > performance.now() && st && st.mode === 'play' && !st.ecoMode && typeof ctx !== 'undefined' && ctx && typeof canvas !== 'undefined' && canvas) {
+            const remF = Math.max(0, (superKillFlash.activeUntil - performance.now()) / superKillFlash.dur);
+            ctx.save();
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            const gF = ctx.createRadialGradient(canvas.width * 0.5, canvas.height * 0.5, canvas.width * 0.12, canvas.width * 0.5, canvas.height * 0.5, Math.max(canvas.width, canvas.height) * 0.72);
+            gF.addColorStop(0, 'rgba(255,255,255,0)');
+            gF.addColorStop(1, superKillFlash.color);
+            ctx.globalAlpha = remF * 0.14;
+            ctx.fillStyle = gF;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.restore();
+          }
+          if (critPopActive > 0 && st && st.mode === 'play' && !st.ecoMode && typeof ctx !== 'undefined' && ctx && typeof canvas !== 'undefined' && canvas) {
+            const nowC = performance.now();
+            let anyC = 0;
+            const dprC = window.devicePixelRatio || 1;
+            const cxBase = canvas.width * 0.5, cyBase = canvas.height * 0.5;
+            ctx.save();
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (let ci = 0; ci < CRIT_POOL_SIZE; ci++) {
+              const cp = critPopPool[ci];
+              if (!cp.active) continue;
+              const pC = (nowC - cp.born) / cp.dur;
+              if (pC >= 1) { cp.active = false; continue; }
+              anyC = 1;
+              const scale = (1 + 0.48 * Math.sin(Math.min(1, pC * 2.2) * Math.PI)) * dprC;
+              const px = cxBase + cp.x * dprC;
+              const py = cyBase + (cp.y - 34 * pC) * dprC;
+              ctx.save();
+              ctx.translate(px, py);
+              ctx.scale(scale, scale);
+              ctx.globalAlpha = Math.max(0, 1 - Math.pow(pC, 2));
+              ctx.font = '900 15px system-ui,-apple-system,sans-serif';
+              ctx.lineWidth = 3.2;
+              ctx.strokeStyle = 'rgba(10,14,32,0.92)';
+              ctx.strokeText(cp.text, 0, 0);
+              ctx.fillStyle = cp.color;
+              ctx.fillText(cp.text, 0, 0);
+              ctx.restore();
+            }
+            ctx.restore();
+            critPopActive = anyC;
+          }
+          if (topStreamer.activeUntil > performance.now() && st && st.mode === 'play' && !st.ecoMode && typeof ctx !== 'undefined' && ctx && typeof canvas !== 'undefined' && canvas) {
+            const remS = Math.max(0, (topStreamer.activeUntil - performance.now()) / topStreamer.dur);
+            ctx.save();
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            const gS = ctx.createLinearGradient(0, 0, canvas.width, 0);
+            gS.addColorStop(0, 'rgba(250,204,21,0)');
+            gS.addColorStop(0.5, topStreamer.color);
+            gS.addColorStop(1, 'rgba(56,189,248,0)');
+            ctx.globalAlpha = remS * 0.85;
+            ctx.fillStyle = gS;
+            ctx.fillRect(0, 0, canvas.width, 4);
+            ctx.restore();
+          }
+          if (bossGoldBursts.length > 0 && st && st.mode === 'play' && !st.ecoMode && typeof ctx !== 'undefined' && ctx && typeof canvas !== 'undefined' && canvas) {
+            const nowB = performance.now();
+            for (let bi = bossGoldBursts.length - 1; bi >= 0; bi--) {
+              const b = bossGoldBursts[bi];
+              const pB = (nowB - b.born) / b.dur;
+              if (pB >= 1) { bossGoldBursts.splice(bi, 1); continue; }
+              ctx.save();
+              ctx.setTransform(1, 0, 0, 1, 0, 0);
+              ctx.beginPath();
+              ctx.arc(canvas.width / 2, canvas.height / 2, 24 + b.maxR * pB, 0, Math.PI * 2);
+              ctx.lineWidth = Math.max(2, 7 * (1 - pB));
+              ctx.strokeStyle = `rgba(250,204,21,${(0.92 * (1 - pB)).toFixed(3)})`;
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+                    if (killEdgePulse.activeUntil > performance.now() && st && st.mode === 'play' && !st.ecoMode && typeof ctx !== 'undefined' && ctx && typeof canvas !== 'undefined' && canvas) {
+            const remP = Math.max(0, (killEdgePulse.activeUntil - performance.now()) / killEdgePulse.dur);
+            ctx.save();
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.strokeStyle = killEdgePulse.color;
+            ctx.globalAlpha = remP * killEdgePulse.intensity;
+            ctx.lineWidth = Math.max(6, Math.min(canvas.width, canvas.height) * 0.018);
+            ctx.strokeRect(0, 0, canvas.width, canvas.height);
+            ctx.restore();
+          }
+          if ((shockwaves.length > 0 || sparkActiveCount > 0) && st && st.mode === 'play' && !st.ecoMode && typeof ctx !== 'undefined' && ctx && typeof canvas !== 'undefined' && canvas) {
+            const now = performance.now();
+            const zoom = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
+            const dpr = window.devicePixelRatio || 1;
+            const vw = canvas.width / dpr, vh = canvas.height / dpr;
+            ctx.save();
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.translate(vw * 0.5, vh * 0.5);
+            ctx.scale(zoom, zoom);
+            ctx.translate(-(st.cam ? st.cam.x : 0), -(st.cam ? st.cam.y : 0));
+            for (let si = 0; si < SPARK_POOL_SIZE; si++) {
+              const sp = sparkPool[si];
+              if (!sp.active) continue;
+              const age = (now - sp.born) / sp.dur;
+              if (age >= 1) { sp.active = false; continue; }
+              const sx = sp.x + sp.vx * age;
+              const sy = sp.y + sp.vy * age;
+              ctx.beginPath();
+              ctx.moveTo(sx, sy);
+              ctx.lineTo(sx - sp.vx * 0.08, sy - sp.vy * 0.08);
+              ctx.strokeStyle = sp.color;
+              ctx.globalAlpha = Math.max(0, (1 - age) * 0.92);
+              ctx.lineWidth = Math.max(1.2, 2.8 * (1 - age));
+              ctx.stroke();
+            }
+            for (let i = shockwaves.length - 1; i >= 0; i--) {
+              const sw = shockwaves[i];
+              const t = (now - sw.born) / sw.dur;
+              if (t >= 1) { shockwaves.splice(i, 1); continue; }
+              const r = 18 + (sw.maxR - 18) * (1 - Math.pow(1 - t, 2));
+              ctx.beginPath();
+              ctx.arc(sw.x, sw.y, r, 0, Math.PI * 2);
+              ctx.strokeStyle = sw.color;
+              ctx.globalAlpha = Math.max(0, (1 - t) * 0.85);
+              ctx.lineWidth = Math.max(1.5, 5.5 * (1 - t));
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+        } catch (_) {}
+        return res;
+      };
+      wrapped.__svShockwaveWrapped = true;
+      window.render = wrapped;
+    } catch (_) {}
+  }
+  setTimeout(patchRenderForShockwaves, 350);
+
+  // M370-C2: Non-blocking Kill-Streak Tier Highlight Popup (50 / 150 / 300 / 500 kills)
+  const STREAK_TIERS = [
+    { kills: 50, label: '⚡ 50 连杀 · 割草起步！', color: '#38bdf8' },
+    { kills: 150, label: '🔥 150 连杀 · 火力全开！', color: '#fb923c' },
+    { kills: 300, label: '💥 300 连杀 · 无双清屏！', color: '#facc15' },
+    { kills: 500, label: '👑 500 连杀 · 超载神话！', color: '#e879f9' },
+  ];
+  let streakTierIdx = 0;
+  let streakToastTimer = null;
+  const streakEl = document.createElement('div');
+  streakEl.id = 'svKillStreakCallout';
+  streakEl.style.cssText = 'position:fixed;top:116px;left:50%;transform:translateX(-50%) scale(0.92);z-index:43;padding:4px 12px;border-radius:999px;background:rgba(12,18,40,0.92);border:1.5px solid rgba(56,189,248,0.8);color:#e0f2fe;font:800 12px/1.25 system-ui,-apple-system,sans-serif;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity 0.2s ease,transform 0.2s ease;box-shadow:0 4px 16px rgba(0,0,0,0.45);';
+  document.body.appendChild(streakEl);
+  const streakSt = document.createElement('style');
+  streakSt.textContent = 'body:has(.overlay.show) #svKillStreakCallout,body:has(#tutCard.show) #svKillStreakCallout{display:none!important;}';
+  document.head.appendChild(streakSt);
+
+  function showKillStreakCallout(label, color) {
+    try {
+      const tc = document.getElementById('tutCard');
+      if (tc && tc.offsetWidth > 0 && tc.offsetHeight > 0 && getComputedStyle(tc).display !== 'none' && parseFloat(getComputedStyle(tc).opacity) > 0.05) {
+        streakEl.style.opacity = '0';
+        return;
+      }
+    } catch (_) {}
+    streakEl.textContent = label;
+    streakEl.style.borderColor = color || '#38bdf8';
+    streakEl.style.color = color || '#e0f2fe';
+    streakEl.style.opacity = '1';
+    streakEl.style.transform = 'translateX(-50%) scale(1)';
+    clearTimeout(streakToastTimer);
+    streakToastTimer = setTimeout(function () {
+      streakEl.style.opacity = '0';
+      streakEl.style.transform = 'translateX(-50%) scale(0.92)';
+    }, 1350);
+  }
+  setInterval(function () {
+    try {
+      const st = getState();
+      if (!st || st.mode !== 'play') { streakTierIdx = 0; return; }
+      if (st.paused || st.ecoMode || document.querySelector('.overlay.show')) return;
+      const k = Number(st.kills) || 0;
+      if (k < 10) { streakTierIdx = 0; return; }
+      const hasSuper = Array.isArray(st.activeCombos) && st.activeCombos.length > 0;
+      if (hasSuper && k - lastComboKillSample >= 6) {
+        lastComboKillSample = k;
+        spawnCritPop((Math.random() - 0.5) * 90, -28 - Math.random() * 24, 1800 + Math.floor(Math.random() * 1400), true);
+        triggerSuperKillFlash('#38bdf8');
+      } else if (k < lastComboKillSample) {
+        lastComboKillSample = k;
+      }
+      while (streakTierIdx < STREAK_TIERS.length && k >= STREAK_TIERS[streakTierIdx].kills) {
+        const tier = STREAK_TIERS[streakTierIdx];
+        streakTierIdx++;
+        showKillStreakCallout(tier.label, tier.color);
+        if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playKillMilestoneScale === 'function') window.__svAudioFeedback.playKillMilestoneScale(streakTierIdx - 1);
+        if (tier.kills >= 100) triggerTopStreamer(tier.color);
+      }
+    } catch (_) {}
+  }, 300);
+
+  // M394-C1: Golden Dual-Ring Shockwave Ripple on Super-Weapon Evolution (0.45s, zero-alloc)
+  const evoGoldRipple = { startTs: 0, durMs: 450 };
+  function triggerEvoGoldRipple() {
+    const st = getState();
+    if (st && st.ecoMode) return;
+    evoGoldRipple.startTs = Date.now();
+  }
+  function drawEvoGoldRipple() {
+    if (!evoGoldRipple.startTs) return;
+    const elapsed = Date.now() - evoGoldRipple.startTs;
+    if (elapsed < 0 || elapsed >= evoGoldRipple.durMs) { evoGoldRipple.startTs = 0; return; }
+    const st = getState();
+    if (!st || st.mode !== 'play' || st.ecoMode || typeof ctx === 'undefined' || !ctx || typeof canvas === 'undefined' || !canvas) return;
+    const t = elapsed / evoGoldRipple.durMs;
+    const ease = 1 - Math.pow(1 - t, 3);
+    const alpha = Math.max(0, 1 - t);
+    const cx = canvas.width * 0.5;
+    const cy = canvas.height * 0.5;
+    const maxR = Math.min(canvas.width, canvas.height) * 0.44;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    // Outer golden ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, 24 + maxR * ease, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(250, 204, 21, ' + (alpha * 0.92).toFixed(3) + ')';
+    ctx.lineWidth = Math.max(2, 9 * (1 - t));
+    ctx.stroke();
+    // Inner bright cyan-gold ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, 12 + maxR * 0.68 * ease, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(254, 249, 195, ' + (alpha * 0.85).toFixed(3) + ')';
+    ctx.lineWidth = Math.max(1.5, 5 * (1 - t));
+    ctx.stroke();
+    ctx.restore();
+  }
+  function patchRenderForEvoRipple() {
+    try {
+      if (typeof window.render !== 'function' || window.render.__svEvoRippleWrapped) return;
+      const orig = window.render;
+      const wrapped = function () {
+        const res = orig.apply(this, arguments);
+        try { drawEvoGoldRipple(); drawEliteMagnetBurst(); drawCornerGlowPulse(); drawDashDodgeFlash(); } catch (_) {}
+        return res;
+      };
+      wrapped.__svEvoRippleWrapped = true;
+      window.render = wrapped;
+    } catch (_) {}
+  }
+  setTimeout(patchRenderForEvoRipple, 420);
+
+  // M398-C2: Elite Kill Canvas Golden Magnet-Streak Micro-Burst (zero-alloc fixed 12-ray pool, eco/auto-idle off)
+  const eliteMagnetBurst = { startTs: 0, durMs: 380, rays: Array.from({ length: 12 }, (_, i) => ({ ang: (Math.PI * 2 * i) / 12 + (i % 2 ? 0.14 : -0.14), len: 54 + (i % 3) * 22 })) };
+  let lastEliteKillCnt = -1;
+  function triggerEliteMagnetBurst() {
+    const st = getState();
+    if (st && (st.ecoMode || (st.settings && st.settings.lightAutoMove))) return;
+    eliteMagnetBurst.startTs = Date.now();
+    triggerCornerGlowPulse('#fde047');
+  }
+  function drawEliteMagnetBurst() {
+    if (!eliteMagnetBurst.startTs) return;
+    const elapsed = Date.now() - eliteMagnetBurst.startTs;
+    if (elapsed < 0 || elapsed >= eliteMagnetBurst.durMs) { eliteMagnetBurst.startTs = 0; return; }
+    const st = getState();
+    if (!st || st.mode !== 'play' || st.ecoMode || typeof ctx === 'undefined' || !ctx || typeof canvas === 'undefined' || !canvas) return;
+    const t = elapsed / eliteMagnetBurst.durMs;
+    const cx = canvas.width * 0.5;
+    const cy = canvas.height * 0.5;
+    const alpha = Math.max(0, 1 - t);
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    for (let i = 0; i < eliteMagnetBurst.rays.length; i++) {
+      const r = eliteMagnetBurst.rays[i];
+      const distOut = r.len * (1.15 - t * 0.85);
+      const distIn = Math.max(10, distOut - 26 * alpha);
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(r.ang) * distOut, cy + Math.sin(r.ang) * distOut);
+      ctx.lineTo(cx + Math.cos(r.ang) * distIn, cy + Math.sin(r.ang) * distIn);
+      ctx.strokeStyle = i % 2 === 0 ? 'rgba(250, 204, 21, ' + (alpha * 0.9).toFixed(3) + ')' : 'rgba(56, 189, 248, ' + (alpha * 0.85).toFixed(3) + ')';
+      ctx.lineWidth = Math.max(1.5, 3.2 * alpha);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  setInterval(function () {
+    try {
+      const st = getState();
+      if (!st || st.mode !== 'play') { lastEliteKillCnt = -1; return; }
+      const ek = Number(st.eliteKills || (st.stats && st.stats.eliteKills) || 0);
+      if (lastEliteKillCnt >= 0 && ek > lastEliteKillCnt) triggerEliteMagnetBurst();
+      lastEliteKillCnt = ek;
+    } catch (_) {}
+  }, 300);
+
+  // M403-C1: Super-Weapon 200-Kill Neon Top Ribbon Pulse + Bass Echo (ecoMode/mute auto-converged)
+  let lastSuper200Bucket = 0;
+  const NEON_RIBBON_PALETTE = ['#38bdf8', '#e879f9', '#fde047'];
+  function triggerSuper200NeonPulse(bucketIdx) {
+    const st = getState();
+    if (!st || st.mode !== 'play' || st.ecoMode) return false;
+    const col = NEON_RIBBON_PALETTE[(Number(bucketIdx) || 0) % NEON_RIBBON_PALETTE.length];
+    triggerTopStreamer(col);
+    triggerKillPulse(col, 0.28);
+    if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playSuperKillBassEcho === 'function') {
+      window.__svAudioFeedback.playSuperKillBassEcho();
+    }
+    return true;
+  }
+  setInterval(function () {
+    try {
+      const st = getState();
+      if (!st || st.mode !== 'play') { lastSuper200Bucket = 0; return; }
+      const hasSuper = Array.isArray(st.activeCombos) && st.activeCombos.length > 0;
+      if (!hasSuper) return;
+      const kills = Number(st.kills) || 0;
+      const bucket = Math.floor(kills / 200);
+      if (bucket > 0 && bucket > lastSuper200Bucket) {
+        lastSuper200Bucket = bucket;
+        triggerSuper200NeonPulse(bucket);
+      }
+    } catch (_) {}
+  }, 300);
+
+  // M406-C1: 0.35s Four-Corner Micro-Glow Pulse on Elite Kill / Super-Weapon Max (Canvas zero-alloc, ecoMode off)
+  const cornerGlowPulse = { startTs: 0, durMs: 350, color: '#38bdf8' };
+  function triggerCornerGlowPulse(color) {
+    const st = getState();
+    if (st && (st.ecoMode || (st.settings && st.settings.lightAutoMove))) return false;
+    cornerGlowPulse.color = color || '#38bdf8';
+    cornerGlowPulse.startTs = Date.now();
+    return true;
+  }
+  function drawCornerGlowPulse() {
+    if (!cornerGlowPulse.startTs) return;
+    const elapsed = Date.now() - cornerGlowPulse.startTs;
+    if (elapsed < 0 || elapsed > cornerGlowPulse.durMs) { cornerGlowPulse.startTs = 0; return; }
+    const st = getState();
+    if (!st || st.mode !== 'play' || st.ecoMode) return;
+    const canvas = document.getElementById('gameCanvas') || document.querySelector('canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const t = elapsed / cornerGlowPulse.durMs;
+    const alpha = Math.sin(t * Math.PI) * 0.65;
+    const w = canvas.width;
+    const h = canvas.height;
+    const r = Math.min(w, h) * 0.08 + t * 18;
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = Math.max(0, Math.min(0.75, alpha));
+    ctx.strokeStyle = cornerGlowPulse.color;
+    ctx.lineWidth = Math.max(2, 5 * (1 - t * 0.5));
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 0.5); ctx.stroke();
+    ctx.beginPath(); ctx.arc(w, 0, r, Math.PI * 0.5, Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.arc(w, h, r, Math.PI, Math.PI * 1.5); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, h, r, Math.PI * 1.5, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  // M412-C1: 0.28s Silver-Blue Dash Near-Bullet Afterimage Flash + Wind Whoosh (Canvas zero-alloc, ecoMode off)
+  const dashDodgeFlash = { startTs: 0, durMs: 280 };
+  let lastDashCdSeen = 0;
+  function triggerDashDodgeFlash() {
+    const st = getState();
+    if (st && (st.ecoMode || (st.settings && st.settings.lightAutoMove))) return false;
+    dashDodgeFlash.startTs = Date.now();
+    if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playDashWindWhoosh === 'function') {
+      window.__svAudioFeedback.playDashWindWhoosh();
+    }
+    return true;
+  }
+  function drawDashDodgeFlash() {
+    if (!dashDodgeFlash.startTs) return;
+    const elapsed = Date.now() - dashDodgeFlash.startTs;
+    if (elapsed < 0 || elapsed > dashDodgeFlash.durMs) { dashDodgeFlash.startTs = 0; return; }
+    const st = getState();
+    if (!st || st.mode !== 'play' || st.ecoMode) return;
+    const canvas = document.getElementById('gameCanvas') || document.querySelector('canvas');
+    const ctx = canvas ? canvas.getContext('2d') : null;
+    if (!ctx) return;
+    const t = elapsed / dashDodgeFlash.durMs;
+    const cx = canvas.width * 0.5;
+    const cy = canvas.height * 0.5;
+    const alpha = Math.max(0, (1 - t) * 0.78);
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = '#bae6fd';
+    ctx.lineWidth = Math.max(1.5, 4.0 * (1 - t));
+    ctx.beginPath(); ctx.arc(cx, cy, 24 + t * 72, -0.8, 0.8); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, 24 + t * 72, Math.PI - 0.8, Math.PI + 0.8); ctx.stroke();
+    ctx.restore();
+  }
+  setInterval(function () {
+    try {
+      const st = getState();
+      if (!st || st.mode !== 'play' || !st.player) { lastDashCdSeen = 0; return; }
+      const cd = Number(st.player.dashCd || 0);
+      if (lastDashCdSeen <= 0.05 && cd > 0.5) {
+        const eb = Array.isArray(st.enemyBullets) ? st.enemyBullets : [];
+        let near = false;
+        const px = st.player.x, py = st.player.y;
+        for (let i = 0; i < eb.length; i++) {
+          const b = eb[i];
+          if (!b || b.dead) continue;
+          const dx = b.x - px, dy = b.y - py;
+          if (dx * dx + dy * dy <= 165 * 165) { near = true; break; }
+        }
+        if (near) triggerDashDodgeFlash();
+      }
+      lastDashCdSeen = cd;
+    } catch (_) {}
+  }, 120);
+
+  // M415-C1: First 1000-kill milestone 0.5s full-screen subtle golden shock ring + low-freq triumph chord
+  let kill1000Triggered = false;
+  function triggerKill1000ShockRing() {
+    const st = getState();
+    if (!st || st.mode !== 'play' || st.paused || st.ecoMode) return false;
+    let ring = document.getElementById('svKill1000ShockRing');
+    if (!ring) {
+      ring = document.createElement('div');
+      ring.id = 'svKill1000ShockRing';
+      ring.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:48;opacity:0;box-shadow:inset 0 0 38px 6px rgba(250,204,21,0.52),inset 0 0 84px 12px rgba(245,158,11,0.24);border:2px solid rgba(253,224,71,0.62);transition:opacity 0.22s ease-out;';
+      document.body.appendChild(ring);
+    }
+    ring.style.opacity = '1';
+    setTimeout(function () { try { ring.style.opacity = '0'; } catch (_) {} }, 500);
+    if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playKill1000TriumphChord === 'function') {
+      window.__svAudioFeedback.playKill1000TriumphChord();
+    }
+    return true;
+  }
+  setInterval(function () {
+    try {
+      const st = getState();
+      if (!st || st.mode !== 'play') {
+        if (st && st.mode === 'menu') kill1000Triggered = false;
+        return;
+      }
+      if (!kill1000Triggered && (Number(st.kills) || 0) >= 1000) {
+        kill1000Triggered = true;
+        triggerKill1000ShockRing();
+      }
+    } catch (_) {}
+  }, 300);
+
+  // M418-C1: Boss kill 0.45s radial gold-blue clear wave + victory chord tail (ecoMode auto-converged)
+  let bossKillWaveSeen = false;
+  function triggerBossKillGoldBlueWave() {
+    const st = getState();
+    if (!st || st.mode !== 'play' || st.paused || st.ecoMode) return false;
+    let wave = document.getElementById('svBossKillGoldBlueWave');
+    if (!wave) {
+      wave = document.createElement('div');
+      wave.id = 'svBossKillGoldBlueWave';
+      wave.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:48;opacity:0;box-shadow:inset 0 0 46px 8px rgba(56,189,248,0.48),inset 0 0 96px 14px rgba(250,204,21,0.32);border:2px solid rgba(125,211,252,0.68);transition:opacity 0.2s ease-out;';
+      document.body.appendChild(wave);
+    }
+    wave.style.opacity = '1';
+    setTimeout(function () { try { wave.style.opacity = '0'; } catch (_) {} }, 450);
+    if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playBossKillVictoryTail === 'function') {
+      window.__svAudioFeedback.playBossKillVictoryTail();
+    }
+    return true;
+  }
+  setInterval(function () {
+    try {
+      const st = getState();
+      if (!st || st.mode !== 'play') {
+        if (st && st.mode === 'menu') bossKillWaveSeen = false;
+        return;
+      }
+      const defeated = Boolean(st.bossDefeated);
+      if (defeated && !bossKillWaveSeen) {
+        bossKillWaveSeen = true;
+        triggerBossKillGoldBlueWave();
+      } else if (!defeated) {
+        bossKillWaveSeen = false;
+      }
+    } catch (_) {}
+  }, 260);
+
+
+  // M421-C2: 0.35s purple-gold 4-corner glow pulse on weapon fusion / evolution
+  let evoSynthPulseEl = null;
+  let evoSynthPulseTimer = null;
+  function ensureEvoSynthPulseEl() {
+    if (evoSynthPulseEl) return evoSynthPulseEl;
+    try {
+      const stEl = document.createElement('style');
+      stEl.id = 'svEvoSynthCornerStyle';
+      stEl.textContent = '@keyframes svEvoSynthCornerAnim{0%{opacity:0;transform:scale(1.03);}25%{opacity:0.92;transform:scale(1);}100%{opacity:0;transform:scale(0.99);}}#svEvoSynthCornerPulse{position:fixed;inset:0;pointer-events:none;z-index:94;opacity:0;background:radial-gradient(circle at 0% 0%,rgba(192,132,252,0.52),transparent 36%),radial-gradient(circle at 100% 0%,rgba(250,204,21,0.48),transparent 36%),radial-gradient(circle at 0% 100%,rgba(250,204,21,0.46),transparent 36%),radial-gradient(circle at 100% 100%,rgba(192,132,252,0.52),transparent 36%);}#svEvoSynthCornerPulse.active{animation:svEvoSynthCornerAnim 0.35s ease-out forwards;}';
+      document.head.appendChild(stEl);
+      evoSynthPulseEl = document.createElement('div');
+      evoSynthPulseEl.id = 'svEvoSynthCornerPulse';
+      document.body.appendChild(evoSynthPulseEl);
+    } catch (_) {}
+    return evoSynthPulseEl;
+  }
+  function triggerEvoSynthCornerPulse() {
+    try {
+      const st = getState();
+      if (st && st.ecoMode) return false;
+      const el = ensureEvoSynthPulseEl();
+      if (!el) return false;
+      el.classList.remove('active');
+      void el.offsetWidth;
+      el.classList.add('active');
+      if (evoSynthPulseTimer) clearTimeout(evoSynthPulseTimer);
+      evoSynthPulseTimer = setTimeout(function () { if (el) el.classList.remove('active'); }, 380);
+      return true;
+    } catch (_) { return false; }
+  }
+
+
+  // M425-C1: Pooled (cap 8) 0.28s gold-purple cross-star flash on elite crit kill (zero per-frame alloc)
+  const ELITE_STAR_POOL_SIZE = 8;
+  const eliteStarPool = [];
+  let eliteStarCursor = 0;
+  let eliteStarStyleAdded = false;
+  function ensureEliteStarPool() {
+    if (eliteStarPool.length > 0) return;
+    try {
+      if (!eliteStarStyleAdded) {
+        const stEl = document.createElement('style');
+        stEl.id = 'svEliteCritStarStyle';
+        stEl.textContent = '@keyframes svEliteStarBurstAnim{0%{opacity:0;transform:translate(-50%,-50%) scale(0.35) rotate(0deg);}35%{opacity:1;transform:translate(-50%,-50%) scale(1.15) rotate(22deg);}100%{opacity:0;transform:translate(-50%,-50%) scale(1.65) rotate(45deg);}}.sv-elite-crit-star{position:fixed;width:44px;height:44px;pointer-events:none;z-index:93;opacity:0;background:linear-gradient(90deg,transparent 42%,#fde047 50%,transparent 58%),linear-gradient(0deg,transparent 42%,#c084fc 50%,transparent 58%);filter:drop-shadow(0 0 8px rgba(250,204,21,0.85));}.sv-elite-crit-star.active{animation:svEliteStarBurstAnim 0.28s ease-out forwards;}';
+        document.head.appendChild(stEl);
+        eliteStarStyleAdded = true;
+      }
+      for (let i = 0; i < ELITE_STAR_POOL_SIZE; i++) {
+        const n = document.createElement('div');
+        n.className = 'sv-elite-crit-star';
+        document.body.appendChild(n);
+        eliteStarPool.push(n);
+      }
+    } catch (_) {}
+  }
+  function triggerEliteCritStar(dx, dy) {
+    try {
+      const st = getState();
+      if (st && st.ecoMode) return false;
+      ensureEliteStarPool();
+      if (!eliteStarPool.length) return false;
+      const node = eliteStarPool[eliteStarCursor % ELITE_STAR_POOL_SIZE];
+      eliteStarCursor = (eliteStarCursor + 1) % ELITE_STAR_POOL_SIZE;
+      const cx = Math.round(window.innerWidth * 0.5 + (Number(dx) || 0));
+      const cy = Math.round(window.innerHeight * 0.5 + (Number(dy) || 0));
+      node.style.left = cx + 'px';
+      node.style.top = cy + 'px';
+      node.classList.remove('active');
+      void node.offsetWidth;
+      node.classList.add('active');
+      return true;
+    } catch (_) { return false; }
+  }
+
+
+  // M427-C2: First 500-kill 0.35s bottom cyan-gold light sweep ribbon + surge tone (eco/mute auto-converged)
+  let kill500El = null;
+  let kill500Timer = null;
+  let kill500Fired = false;
+  function ensureKill500El() {
+    if (kill500El) return kill500El;
+    try {
+      const stEl = document.createElement('style');
+      stEl.id = 'svKill500SweepStyle';
+      stEl.textContent = '@keyframes svKill500SweepAnim{0%{opacity:0;transform:scaleX(0.15);}30%{opacity:0.95;transform:scaleX(1);}100%{opacity:0;transform:scaleX(1.1);}}#svKill500SweepBar{position:fixed;left:12%;right:12%;bottom:6px;height:6px;border-radius:999px;pointer-events:none;z-index:95;opacity:0;background:linear-gradient(90deg,transparent,#22d3ee 28%,#fde047 50%,#22d3ee 72%,transparent);box-shadow:0 0 18px rgba(34,211,238,0.85);}#svKill500SweepBar.active{animation:svKill500SweepAnim 0.35s ease-out forwards;}';
+      document.head.appendChild(stEl);
+      kill500El = document.createElement('div');
+      kill500El.id = 'svKill500SweepBar';
+      document.body.appendChild(kill500El);
+    } catch (_) {}
+    return kill500El;
+  }
+  function triggerKill500Sweep() {
+    try {
+      const st = getState();
+      if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playKill500Surge === 'function') {
+        window.__svAudioFeedback.playKill500Surge();
+      }
+      if (st && st.ecoMode) return true;
+      const el = ensureKill500El();
+      if (!el) return false;
+      el.classList.remove('active');
+      void el.offsetWidth;
+      el.classList.add('active');
+      if (kill500Timer) clearTimeout(kill500Timer);
+      kill500Timer = setTimeout(function () { if (el) el.classList.remove('active'); }, 380);
+      return true;
+    } catch (_) { return false; }
+  }
+  setInterval(function () {
+    try {
+      const st = getState();
+      if (!st || st.mode !== 'play') return;
+      const k = Number(st.kills || 0);
+      if (k < 50) { kill500Fired = false; return; }
+      if (!kill500Fired && k >= 500) {
+        kill500Fired = true;
+        triggerKill500Sweep();
+      }
+    } catch (_) {}
+  }, 600);
+
+
+  // M430-C2: Graze overdrive burst 0.3s ice-blue radial ring reusing pooled shockwave (zero alloc)
+  let lastGrazeActSeen = 0;
+  function triggerGrazeIceRing() {
+    try {
+      const st = getState();
+      if (st && st.ecoMode) return false;
+      triggerShockwave('rgba(56, 189, 248, 0.92)', 210);
+      return true;
+    } catch (_) { return false; }
+  }
+  setInterval(function () {
+    try {
+      const st = getState();
+      if (!st || st.mode !== 'play') return;
+      const g = window.__svGraze && typeof window.__svGraze.getStats === 'function' ? window.__svGraze.getStats() : null;
+      const acts = Number(g && g.totalActivations || 0);
+      if (acts < lastGrazeActSeen) { lastGrazeActSeen = acts; return; }
+      if (acts > lastGrazeActSeen) {
+        lastGrazeActSeen = acts;
+        triggerGrazeIceRing();
+      }
+    } catch (_) {}
+  }, 450);
+
+
+  // M433-C2: First 3-minute survival breakthrough 0.35s top cyan-gold ribbon + chord (eco/mute auto-converged)
+  let survive3mEl = null;
+  let survive3mTimer = null;
+  let survive3mFired = false;
+  function ensureSurvive3mEl() {
+    if (survive3mEl) return survive3mEl;
+    try {
+      const stEl = document.createElement('style');
+      stEl.id = 'svSurvive3mRibbonStyle';
+      stEl.textContent = '@keyframes svSurvive3mAnim{0%{opacity:0;transform:scaleX(0.2);}30%{opacity:0.95;transform:scaleX(1);}100%{opacity:0;transform:scaleX(1.08);}}#svSurvive3mRibbon{position:fixed;left:18%;right:18%;top:4px;height:5px;border-radius:999px;pointer-events:none;z-index:96;opacity:0;background:linear-gradient(90deg,transparent,#38bdf8 30%,#fde047 50%,#38bdf8 70%,transparent);box-shadow:0 0 16px rgba(56,189,248,0.85);}#svSurvive3mRibbon.active{animation:svSurvive3mAnim 0.35s ease-out forwards;}';
+      document.head.appendChild(stEl);
+      survive3mEl = document.createElement('div');
+      survive3mEl.id = 'svSurvive3mRibbon';
+      document.body.appendChild(survive3mEl);
+    } catch (_) {}
+    return survive3mEl;
+  }
+  function triggerSurvive3mGlow() {
+    try {
+      const st = getState();
+      if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playSurvive3mChord === 'function') {
+        window.__svAudioFeedback.playSurvive3mChord();
+      }
+      if (st && st.ecoMode) return true;
+      const el = ensureSurvive3mEl();
+      if (!el) return false;
+      el.classList.remove('active');
+      void el.offsetWidth;
+      el.classList.add('active');
+      if (survive3mTimer) clearTimeout(survive3mTimer);
+      survive3mTimer = setTimeout(function () { if (el) el.classList.remove('active'); }, 380);
+      return true;
+    } catch (_) { return false; }
+  }
+  setInterval(function () {
+    try {
+      const st = getState();
+      if (!st || st.mode !== 'play') return;
+      const t = Number(st.time || 0);
+      if (t < 30) { survive3mFired = false; return; }
+      if (!survive3mFired && t >= 180) {
+        survive3mFired = true;
+        triggerSurvive3mGlow();
+      }
+    } catch (_) {}
+  }, 1000);
+
+  // M439-C2: First 1500-kill 0.35s top amber-gold breaker ribbon + bronze bell chord
+  let kill1500El = null;
+  let kill1500Timer = null;
+  let kill1500Fired = false;
+  function ensureKill1500El() {
+    if (kill1500El) return kill1500El;
+    try {
+      const stEl = document.createElement('style');
+      stEl.textContent = '#svKill1500Ribbon{position:fixed;top:0;left:0;right:0;height:4px;z-index:114;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent,#f59e0b 25%,#fef08a 50%,#f59e0b 75%,transparent);box-shadow:0 0 14px rgba(245,158,11,0.75);transition:opacity 0.14s ease;}#svKill1500Ribbon.active{opacity:1;}';
+      document.head.appendChild(stEl);
+      kill1500El = document.createElement('div');
+      kill1500El.id = 'svKill1500Ribbon';
+      kill1500El.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(kill1500El);
+    } catch (_) {}
+    return kill1500El;
+  }
+  function triggerKill1500Glow() {
+    try {
+      const st = getState();
+      if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playKill1500BellChord === 'function') {
+        window.__svAudioFeedback.playKill1500BellChord();
+      }
+      if (st && st.ecoMode) return true;
+      const el = ensureKill1500El();
+      if (!el) return false;
+      el.classList.remove('active');
+      void el.offsetWidth;
+      el.classList.add('active');
+      if (kill1500Timer) clearTimeout(kill1500Timer);
+      kill1500Timer = setTimeout(function () { if (el) el.classList.remove('active'); }, 350);
+      return true;
+    } catch (_) { return false; }
+  }
+  setInterval(function () {
+    try {
+      const st = getState();
+      if (!st || st.mode !== 'play') return;
+      const k = Number(st.kills || 0);
+      if (k < 20) { kill1500Fired = false; return; }
+      if (!kill1500Fired && k >= 1500) {
+        kill1500Fired = true;
+        triggerKill1500Glow();
+      }
+    } catch (_) {}
+  }, 900);
+
+  // M445-C1: First weapon fusion 0.45s purple-gold starlight sweep on #weaponBar slots (eco auto-converged)
+  let evoSlotSweepFired = false;
+  let evoSlotStyleReady = false;
+  function triggerEvoSlotSweep() {
+    try {
+      const st = getState();
+      if (st && st.ecoMode) return true;
+      if (!evoSlotStyleReady && document.head) {
+        evoSlotStyleReady = true;
+        const stEl = document.createElement('style');
+        stEl.textContent = '@keyframes svEvoSlotSweepAnim{0%{box-shadow:0 0 0 0 rgba(192,132,252,0.0);border-color:rgba(250,204,21,0.95);}45%{box-shadow:0 0 16px 3px rgba(192,132,252,0.88),inset 0 0 10px rgba(250,204,21,0.75);border-color:#fef08a;}100%{box-shadow:0 0 0 0 rgba(192,132,252,0.0);}}.sv-evo-slot-sweep{animation:svEvoSlotSweepAnim 0.45s ease-out 1!important;}';
+        document.head.appendChild(stEl);
+      }
+      const wb = document.getElementById('weaponBar');
+      if (!wb) return false;
+      const target = (wb.children && wb.children.length) ? wb.children[0] : wb;
+      target.classList.remove('sv-evo-slot-sweep');
+      void target.offsetWidth;
+      target.classList.add('sv-evo-slot-sweep');
+      setTimeout(function () { try { target.classList.remove('sv-evo-slot-sweep'); } catch (_) {} }, 480);
+      return true;
+    } catch (_) { return false; }
+  }
+  setInterval(function () {
+    try {
+      const st = getState();
+      if (!st || st.mode !== 'play') return;
+      if (Number(st.time || 0) < 15) { evoSlotSweepFired = false; return; }
+      const cnt = Array.isArray(st.activeCombos) ? st.activeCombos.length : 0;
+      if (!evoSlotSweepFired && cnt >= 1) {
+        evoSlotSweepFired = true;
+        triggerEvoSlotSweep();
+      }
+    } catch (_) {}
+  }, 900);
+
   window.__svCombatFeel = {
     ready: true,
     landscapeDashGuard: true, tutLandscapeGuard: true, grazeHaloReady: true, dashReadyPulse: true, overdriveBurstPulseReady: true, dashBossBreathReady: true, dashReadyShimmer: true, dashCooldownDimReady: true, dashExecuteAlertReady: true, lowHpDashReadyPulse: true, levelUpEdgeGlowReady: true, lowHpDashCooldownCueReady: true, shieldBreakEdgeCueReady: true,
+    cappedCameraPulseReady: true,
+    evoCeremonyReady: true,
+    radialShockwaveReady: true,
+    bossDualShockwaveReady: true,
+    killStreakCalloutReady: true,
+    hitSparkPoolReady: true,
+    killEdgePulseReady: true,
+    bossKillBurstAndTopStreamerReady: true,
+    critPopAndSuperFlashReady: true,
+    killStreakTutGuardReady: true,
+    evoGoldDualRippleReady: true,
+    eliteMagnetBurstReady: true,
+    super200NeonPulseReady: true,
+    cornerGlowPulseReady: true,
+    dashDodgeFlashReady: true,
+    kill1000GoldShockRingReady: true,
+    bossKillGoldBlueWaveReady: true,
+    triggerTestBossKillWave: triggerBossKillGoldBlueWave,
+    triggerTestKill1000ShockRing: triggerKill1000ShockRing,
+    triggerTestDashDodgeFlash: triggerDashDodgeFlash,
+    triggerTestCornerGlow: function () { return triggerCornerGlowPulse('#38bdf8'); },
+    triggerTestSuper200NeonPulse: function () { return triggerSuper200NeonPulse(1); },
+    triggerTestEliteMagnetBurst: triggerEliteMagnetBurst,
+    triggerTestEvoRipple: function () { triggerEvoGoldRipple(); if (window.__svAudioFeedback && window.__svAudioFeedback.playEvoVictoryChord) window.__svAudioFeedback.playEvoVictoryChord(); },
+    triggerTestCritSuperFlash: function () { spawnCritPop(-36, -30, 3280, false); spawnCritPop(42, -52, 6420, true); triggerSuperKillFlash('#38bdf8'); },
+    triggerTestBossBurst: function () { triggerBossGoldBurst(0, 0); triggerTopStreamer('#fde047'); },
+    spawnHitSparks: spawnHitSparks,
+    triggerKillPulse: triggerKillPulse,
+    triggerTestKillStreak: function () { showKillStreakCallout('🔥 150 连杀 · 火力全开！', '#fb923c'); },
+    triggerShockwave: triggerShockwave,
+    triggerCameraPulse: triggerCameraPulse,
+    triggerEvoCeremony: triggerEvoCeremony,
+    getCamPulseCount() { return camPulseCount; },
+    getEvoCeremonyCount() { return evoCeremonyCount; },
     getFlashCount() { return flashCount; },
+    evoSynthCornerPulseReady: true,
+    eliteCritStarBurstReady: true,
+    kill500SweepReady: true,
+    grazeOverdriveIceRingReady: true,
+    survive3mBannerGlowReady: true,
+    kill1500BannerGlowReady: true,
+    evoSlotSweepGlowReady: true,
+    triggerTestEvoSlotSweep: triggerEvoSlotSweep,
+    triggerTestKill1500Glow: triggerKill1500Glow,
+    triggerTestSurvive3mGlow: triggerSurvive3mGlow,
+    triggerTestGrazeIceRing: triggerGrazeIceRing,
+    triggerTestKill500Sweep: triggerKill500Sweep,
+    triggerTestEliteCritStar: function () { return triggerEliteCritStar(48, -32); },
+    triggerTestEvoSynthPulse: triggerEvoSynthCornerPulse,
     triggerTestFlash: triggerFlash,
   };
 })();

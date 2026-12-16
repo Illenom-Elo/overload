@@ -19,10 +19,18 @@
   let savedPickupBonus = 0;
   let lastTickTs = 0;
   let pulseFx = 0;
+  let afterimageRingStart = 0;
+  let grazeSidePulseStart = 0;
+  let grazeChainCount = 0;
+  let bestGrazeChain = 0;
+  let lastGrazeChainTs = 0;
+  let lastGrazeHp = -1;
   let endFadeUntil = 0;
 
   const pulseImg = new Image();
   pulseImg.src = '../assets/survivor_vfx/graze_arc_burst.webp';
+  const pulseFlipImg = new Image();
+  pulseFlipImg.src = '../assets/survivor_vfx/graze_arc_flipbook.webp';
 
   function getGameState() {
     try {
@@ -117,7 +125,7 @@
       box-shadow: 0 0 14px rgba(245, 158, 11, 0.55), inset 0 0 8px rgba(251, 191, 36, 0.28);
     }
     @keyframes svGrazeBurst {
-      0% { transform: translateX(-50%) scale(1.18); box-shadow: 0 0 24px rgba(253, 224, 71, 0.9); }
+      0% { transform: translateX(-50%) scale(1.2); box-shadow: 0 0 28px rgba(253, 224, 71, 0.95), 0 0 12px rgba(56, 189, 248, 0.85); }
       100% { transform: translateX(-50%) scale(1); box-shadow: 0 0 12px rgba(250, 204, 21, 0.45); }
     }
     #svGrazePill.burst-flash {
@@ -158,9 +166,16 @@
       animation: svGrazeGoldFlow 1.1s linear infinite;
       box-shadow: 0 0 8px rgba(253, 224, 71, 0.7);
     }
+    body:has(.overlay.show) #svGrazePill,
+    body:has(#buildModal.show) #svGrazePill {
+      display: none !important;
+    }
     @media (max-width: 900px) {
-      #svGrazePill { top: 44px; font-size: 10px; padding: 3px 8px; }
+      #svGrazePill { top: 64px; font-size: 10px; padding: 3px 8px; }
       #svGrazeBar { width: 42px; }
+    }
+    @media (max-width: 600px) {
+      #svGrazePill { top: 96px; }
     }
   `;
   document.head.appendChild(style);
@@ -172,17 +187,24 @@
 
   function updateHud(active) {
     const inEndFade = active && overdriveLeft <= 0 && charge <= 0 && Date.now() < endFadeUntil;
-    if (!active || (charge <= 0 && overdriveLeft <= 0 && !inEndFade)) {
+    if (!active || document.querySelector('.overlay.show, #buildModal.show') || (charge <= 0 && overdriveLeft <= 0 && !inEndFade)) {
       pill.classList.remove('end-fade');
       pill.style.display = 'none';
       return;
     }
     pill.style.display = 'inline-flex';
 
-    // Avoid overlapping #tutCard if tutorial card is visible in upper half
+    // Avoid overlapping top HUD row on mobile portrait & #tutCard / #svBossPacingPill
     const tutCard = document.getElementById('tutCard');
     const bossPill = document.getElementById('svBossPacingPill');
-    let nextTop = window.innerHeight <= 460 ? 62 : (window.innerWidth <= 900 ? 44 : 56);
+    const fuseBtn = document.getElementById('btnFuseHud');
+    let nextTop = window.innerHeight <= 460 ? 66 : (window.innerWidth <= 600 ? 96 : (window.innerWidth <= 900 ? 64 : 56));
+    if (window.innerWidth <= 600 && fuseBtn && getComputedStyle(fuseBtn).display !== 'none') {
+      const fr = fuseBtn.getBoundingClientRect();
+      if (fr.width > 0 && fr.height > 0 && fr.bottom < window.innerHeight * 0.35) {
+        nextTop = Math.max(nextTop, Math.round(fr.bottom + 8));
+      }
+    }
     if (tutCard && getComputedStyle(tutCard).display !== 'none') {
       const tr = tutCard.getBoundingClientRect();
       if (tr.width > 0 && tr.height > 0 && tr.top < window.innerHeight * 0.45) {
@@ -199,11 +221,17 @@
 
     const txt = document.getElementById('svGrazeTxt');
     const fill = document.getElementById('svGrazeFill');
+    pill.setAttribute('data-overdrive-active', overdriveLeft > 0 ? '1' : '0');
+    pill.setAttribute('data-graze-total', String(totalGrazes || 0));
+    pill.setAttribute('data-graze-activations', String(totalActivations || 0));
+    pill.setAttribute('data-graze-ending', (overdriveLeft > 0 && overdriveLeft <= 1.2) ? '1' : '0');
+    pill.setAttribute('data-streak-tier', String(totalActivations >= 10 ? 3 : (totalActivations >= 5 ? 2 : (totalActivations >= 3 ? 1 : 0))));
     if (overdriveLeft > 0) {
       const ending = overdriveLeft <= 1.2;
       pill.classList.remove('near-ready', 'end-fade');
       pill.classList.add('overdrive');
       pill.classList.toggle('ending', ending);
+      pill.setAttribute('data-near-ready', '0');
       pill.classList.toggle('streak-glow', totalActivations >= 3);
       pill.classList.toggle('master-streak', totalActivations >= 5);
       pill.classList.toggle('high-streak', totalGrazes >= 10);
@@ -229,12 +257,14 @@
       const nearReady = charge >= 80 && charge < 100;
       pill.classList.remove('overdrive', 'ending', 'end-fade');
       pill.classList.toggle('near-ready', nearReady);
+      pill.setAttribute('data-near-ready', nearReady ? '1' : '0');
       const midCharge = charge >= 50 && charge < 80;
       const skilledTag = totalGrazes >= 150 ? ' · 💠弹幕神话' : (totalGrazes >= 100 ? ' · 💎无伤传说' : (totalGrazes >= 50 ? ' · 👑弹幕舞者' : (totalGrazes >= 30 ? ' · ✦身法熟练' : '')));
       const tripleOdTag = totalActivations >= 5 ? ' · ⚡超载宗师' : (totalActivations >= 3 ? ' · ⚡连闪达人' : '');
       const nearFullNudge = (charge >= 85 && charge < 100) ? ' · ⚡差一点超载' : '';
       if (txt) txt.textContent = (nearReady ? `⚡ 即将超载 ${Math.min(99, Math.round(charge))}%` : (midCharge ? `⚡ 擦弹充能中 ${Math.round(charge)}%` : `⚡ 擦弹 ${Math.min(100, Math.round(charge))}%`)) + nearFullNudge + tripleOdTag + skilledTag;
       if (fill) fill.style.width = `${Math.max(0, Math.min(100, charge))}%`;
+      pill.setAttribute('data-graze-charge', String(Math.max(0, Math.min(100, Math.round(charge)))));
     }
   }
 
@@ -273,6 +303,9 @@
       }
 
       const p = st.player;
+      const curHp = Number(p.hp || 0);
+      if (lastGrazeHp > 0 && curHp < lastGrazeHp - 0.5) grazeChainCount = 0;
+      lastGrazeHp = curHp;
       if (overdriveLeft > 0) {
         overdriveLeft = Math.max(0, overdriveLeft - dt);
         applyOverdriveBonus(p);
@@ -309,6 +342,13 @@
         if (d2 >= minD2 && d2 <= maxD2) {
           b._svGrazed = true;
           totalGrazes++;
+          const gNow = performance.now();
+          grazeChainCount = (gNow - lastGrazeChainTs <= 2800) ? (grazeChainCount + 1) : 1;
+          if (grazeChainCount > bestGrazeChain) bestGrazeChain = grazeChainCount;
+          lastGrazeChainTs = gNow;
+          if (grazeChainCount >= 3 && grazeChainCount % 3 === 0 && !st.ecoMode && (gNow - grazeSidePulseStart >= 450)) {
+            grazeSidePulseStart = gNow;
+          }
           grantGrazeXp(3);
           if (overdriveLeft <= 0) {
             charge = Math.min(100, charge + CHARGE_PER_GRAZE);
@@ -322,7 +362,11 @@
                 setTimeout(function () { pill.classList.remove('burst-flash'); }, 400);
               }
               totalActivations++;
+              try { if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playGrazeOverdriveArc === 'function') window.__svAudioFeedback.playGrazeOverdriveArc(); } catch (_) {}
               pulseFx = 1.0;
+              try { if (window.__svCombatVfx && typeof window.__svCombatVfx.spawnFlipbook === 'function') window.__svCombatVfx.spawnFlipbook('grazeArc'); } catch (_) {}
+              afterimageRingStart = performance.now();
+              try { if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playGrazeElectricArcBurst === 'function') window.__svAudioFeedback.playGrazeElectricArcBurst(); } catch (_) {}
               applyOverdriveBonus(p);
             }
           }
@@ -330,21 +374,92 @@
       }
 
       if (pulseFx > 0) {
-        pulseFx = Math.max(0, pulseFx - dt * 1.6);
+        pulseFx = Math.max(0, pulseFx - dt * 1.65);
         const canvas = document.getElementById('gameCanvas') || document.querySelector('canvas');
-        if (canvas && pulseImg.complete && pulseImg.naturalWidth > 0) {
+        const hasFlip = Boolean(pulseFlipImg.complete && pulseFlipImg.naturalWidth > 0);
+        const hasStatic = Boolean(pulseImg.complete && pulseImg.naturalWidth > 0);
+        if (canvas && (hasFlip || hasStatic)) {
           const ctx = canvas.getContext('2d');
           if (ctx && !st.ecoMode) {
             const dpr = window.devicePixelRatio || 1;
             const vw = canvas.width / dpr;
             const vh = canvas.height / dpr;
+            const clarityOn = Boolean(st.settings && st.settings.tacticalClarity);
+            const prog = Math.min(0.9999, Math.max(0, 1 - pulseFx));
             ctx.save();
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            ctx.globalAlpha = pulseFx * 0.55;
-            const size = 90 + (1 - pulseFx) * 190;
-            ctx.drawImage(pulseImg, vw / 2 - size / 2, vh / 2 - size / 2, size, size);
+            if (hasFlip) {
+              const fIdx = Math.min(7, (prog * 8) | 0);
+              const cw = (pulseFlipImg.naturalWidth / 4) | 0;
+              const ch = (pulseFlipImg.naturalHeight / 2) | 0;
+              const size = 180 + prog * 120;
+              if (!clarityOn) ctx.globalCompositeOperation = 'lighter';
+              ctx.globalAlpha = Math.min(1, pulseFx * (clarityOn ? 0.52 : 0.92));
+              ctx.drawImage(pulseFlipImg, (fIdx % 4) * cw, ((fIdx / 4) | 0) * ch, cw, ch, vw / 2 - size / 2, vh / 2 - size / 2, size, size);
+            } else {
+              ctx.globalAlpha = pulseFx * 0.55;
+              const size = 90 + prog * 190;
+              ctx.drawImage(pulseImg, vw / 2 - size / 2, vh / 2 - size / 2, size, size);
+            }
             ctx.restore();
           }
+        }
+      }
+
+      // M409-C1: 0.3s Cyan-Blue Afterimage Ring Pulse on Graze Overdrive Activation (Canvas zero-alloc, ecoMode off)
+      if (afterimageRingStart > 0 && !st.ecoMode) {
+        const ringElapsed = performance.now() - afterimageRingStart;
+        if (ringElapsed >= 0 && ringElapsed <= 300) {
+          const canvas2 = document.getElementById('gameCanvas') || document.querySelector('canvas');
+          const ctx2 = canvas2 ? canvas2.getContext('2d') : null;
+          if (ctx2) {
+            const t = ringElapsed / 300;
+            const dpr2 = window.devicePixelRatio || 1;
+            const vw2 = canvas2.width / dpr2;
+            const vh2 = canvas2.height / dpr2;
+            const rOuter = 26 + t * 92;
+            const rInner = 16 + t * 62;
+            ctx2.save();
+            ctx2.setTransform(dpr2, 0, 0, dpr2, 0, 0);
+            ctx2.globalAlpha = Math.max(0, (1 - t) * 0.82);
+            ctx2.beginPath(); ctx2.arc(vw2 * 0.5, vh2 * 0.5, rOuter, 0, Math.PI * 2);
+            ctx2.strokeStyle = '#38bdf8'; ctx2.lineWidth = Math.max(1.5, 4.2 * (1 - t)); ctx2.stroke();
+            ctx2.beginPath(); ctx2.arc(vw2 * 0.5, vh2 * 0.5, rInner, 0, Math.PI * 2);
+            ctx2.strokeStyle = '#a5f3fc'; ctx2.lineWidth = Math.max(1.0, 2.4 * (1 - t)); ctx2.stroke();
+            ctx2.restore();
+          }
+        } else {
+          afterimageRingStart = 0;
+        }
+      }
+
+      // M436-C2: 0.25s cyan-blue left/right screen edge pulse on 3 consecutive uninterrupted grazes (zero-alloc, eco-safe)
+      if (grazeSidePulseStart > 0 && !st.ecoMode) {
+        const spElapsed = performance.now() - grazeSidePulseStart;
+        if (spElapsed >= 0 && spElapsed <= 250) {
+          const c3 = document.getElementById('gameCanvas') || document.querySelector('canvas');
+          const x3 = c3 ? c3.getContext('2d') : null;
+          if (x3) {
+            const dpr3 = window.devicePixelRatio || 1;
+            const vw3 = c3.width / dpr3;
+            const vh3 = c3.height / dpr3;
+            const fade = Math.sin((1 - spElapsed / 250) * Math.PI * 0.5);
+            const wOuter = Math.max(14, Math.min(34, vw3 * 0.032));
+            const wInner = wOuter * 0.45;
+            x3.save();
+            x3.setTransform(dpr3, 0, 0, dpr3, 0, 0);
+            x3.fillStyle = '#38bdf8';
+            x3.globalAlpha = fade * 0.20;
+            x3.fillRect(0, 0, wOuter, vh3);
+            x3.fillRect(vw3 - wOuter, 0, wOuter, vh3);
+            x3.fillStyle = '#a5f3fc';
+            x3.globalAlpha = fade * 0.34;
+            x3.fillRect(0, 0, wInner, vh3);
+            x3.fillRect(vw3 - wInner, 0, wInner, vh3);
+            x3.restore();
+          }
+        } else {
+          grazeSidePulseStart = 0;
         }
       }
 
@@ -393,12 +508,14 @@
     grazeTenOdBossSlayerTagReady: true,
     grazeMythicOdTagReady: true,
     grazeNearFullCueReady: true,
+    grazeBurstPulseReady: true, grazeAfterimageRingReady: true, grazeTripleSidePulseReady: true, triggerTestGrazeSidePulse: function () { grazeSidePulseStart = performance.now(); return true; }, triggerTestAfterimageRing: function () { afterimageRingStart = performance.now(); if (window.__svAudioFeedback?.playGrazeElectricArcBurst) window.__svAudioFeedback.playGrazeElectricArcBurst(); return true; }, grazeChargeAttrReady: true, grazeOverdriveAttrReady: true, grazeTotalAttrReady: true, grazeActivationsAttrReady: true, grazeEndingAttrReady: true, grazeStreakTierAttrReady: true, grazeNearReadyAttrReady: true,
     getStats() {
       return {
         charge: Math.round(charge),
         overdriveLeft: Number(overdriveLeft.toFixed(2)),
         totalGrazes,
         totalActivations,
+        bestGrazeChain,
       };
     },
   };

@@ -9,7 +9,7 @@
 
   const PREF_KEY = 'sv_auto_clarity_v1';
   const svVfxSprites = {};
-  ['boss_warn_ring', 'crit_starburst', 'hit_spark', 'levelup_ring', 'enemy_bullet_orb', 'shield_pulse_ring'].forEach(function (k) {
+  ['boss_warn_ring', 'crit_starburst', 'hit_spark', 'levelup_ring', 'levelup_ring_flipbook', 'enemy_bullet_orb', 'shield_pulse_ring'].forEach(function (k) {
     const img = new Image();
     img.src = '../assets/survivor_vfx/' + k + '.webp';
     svVfxSprites[k] = img;
@@ -28,7 +28,7 @@
     const style = document.createElement('style');
     style.id = 'svReadabilityStyle';
     style.textContent =
-      '#svClarityBtn{position:fixed;left:12px;top:84px;z-index:8790;min-width:44px;min-height:38px;max-width:calc(100vw - 24px);padding:0 11px;border-radius:999px;border:1px solid rgba(110,243,197,0.45);background:rgba(12,14,34,0.85);color:#cbd5e1;font:600 11.5px/1 system-ui,sans-serif;cursor:pointer;display:none;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 12px rgba(0,0,0,0.4);backdrop-filter:blur(6px);}' + '@media(max-width:480px){#svClarityBtn{max-width:calc(100vw - 120px);}}' +
+      '#svClarityBtn{position:fixed;left:12px;top:84px;z-index:8790;min-width:44px;min-height:40px;max-width:calc(100vw - 24px);padding:0 11px;border-radius:999px;border:1px solid rgba(110,243,197,0.45);background:rgba(12,14,34,0.85);color:#cbd5e1;font:600 11.5px/1 system-ui,sans-serif;cursor:pointer;display:none;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 12px rgba(0,0,0,0.4);backdrop-filter:blur(6px);}' + '@media(max-width:480px){#svClarityBtn{max-width:calc(100vw - 120px);}}' +
       '#svClarityBtn.in-combat{display:flex;}' +
       '@keyframes svClarityGlow{0%,100%{box-shadow:0 4px 12px rgba(0,0,0,0.4),0 0 0 0 rgba(110,243,197,0.35);}50%{box-shadow:0 4px 12px rgba(0,0,0,0.4),0 0 10px 2px rgba(110,243,197,0.45);}}' +
       '#svClarityBtn.active{border-color:#6ef3c5;background:rgba(16,52,64,0.92);color:#ecfeff;animation:svClarityGlow 2.4s ease-in-out infinite;}' +
@@ -50,16 +50,25 @@
       btn.classList.toggle('in-combat', inCombat);
       btn.classList.toggle('active', active);
       btn.classList.toggle('sv-eco', Boolean(typeof state !== 'undefined' && state && state.ecoMode));
+      btn.setAttribute('data-eco-mode', Boolean(typeof state !== 'undefined' && state && state.ecoMode) ? '1' : '0');
       btn.classList.toggle('sv-dense-glow', Boolean(inCombat && active && typeof state !== 'undefined' && state && Array.isArray(state.enemyBullets) && state.enemyBullets.length >= 80 && !state.ecoMode));
       btn.classList.toggle('sv-suggest-pulse', Boolean(inCombat && !active && typeof state !== 'undefined' && state && Array.isArray(state.enemyBullets) && state.enemyBullets.length >= 100 && !state.ecoMode));
       btn.classList.toggle('sv-boss-hint', Boolean(inCombat && !active && typeof state !== 'undefined' && state && state.bossSpawned && !state.bossDefeated && !state.ecoMode));
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.setAttribute('data-clarity-active', active ? '1' : '0');
+      const eBulLen = (typeof state !== 'undefined' && state && Array.isArray(state.enemyBullets)) ? state.enemyBullets.length : 0;
+      const eHordeLen = (typeof state !== 'undefined' && state && Array.isArray(state.enemies)) ? state.enemies.length : 0;
+      const densityTier = (eBulLen >= 150 || eHordeLen >= 500) ? 'extreme' : ((eBulLen >= 80 || eHordeLen >= 250) ? 'dense' : 'normal');
+      btn.setAttribute('data-density-tier', densityTier);
       btn.dataset.clarity = active ? 'on' : 'off';
       btn.dataset.mode = active ? 'clarity' : 'vivid';
       const finePtr = Boolean(window.innerWidth >= 900 && window.innerHeight >= 520 && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
       const bossGuardTxt = (inCombat && active && typeof state !== 'undefined' && state && state.bossSpawned && !state.bossDefeated && !state.ecoMode) ? ' · 🛡Boss护航' : '';
+      btn.setAttribute('data-boss-guard', bossGuardTxt ? '1' : '0');
       const isLowHp = Boolean(inCombat && active && typeof state !== 'undefined' && state && state.player && state.player.maxHp > 0 && (state.player.hp / state.player.maxHp) <= 0.35 && !state.ecoMode);
+      btn.setAttribute('data-lowhp-guard', isLowHp ? '1' : '0');
       const isCrisisBullet = Boolean(isLowHp && Array.isArray(state.enemyBullets) && state.enemyBullets.length >= 60);
+      btn.setAttribute('data-crisis-bullet', isCrisisBullet ? '1' : '0');
       const lowHpGuardTxt = (!bossGuardTxt && isLowHp) ? (isCrisisBullet ? ' · 🛡危局护眼' : ' · 🛡低血护眼') : '';
       const grazeStats = (window.__svGraze && typeof window.__svGraze.getStats === 'function') ? window.__svGraze.getStats() : null;
       const odSyncTxt = (!bossGuardTxt && !lowHpGuardTxt && inCombat && active && grazeStats && grazeStats.overdriveLeft > 0 && typeof state !== 'undefined' && state && !state.ecoMode) ? ' · ⚡超载清晰' : '';
@@ -86,17 +95,67 @@
         btn.textContent = baseLbl + bossGuardTxt + lowHpGuardTxt + odSyncTxt + dualGuardTxt + eyeCareTxt + suggest150Txt + (finePtr ? ' [C]' : '');
       }
       if (inCombat) {
-        const tutRoot = document.getElementById('tutRoot');
-        const tutCard = document.getElementById('tutCard');
-        if (window.innerWidth <= 640 && tutRoot && tutRoot.classList.contains('show') && tutCard) {
-          const r = tutCard.getBoundingClientRect();
-          btn.style.top = (r.height > 0 ? Math.ceil(r.bottom) + 8 : 220) + 'px';
+        if (window.innerWidth <= 640) {
+          let safeBottom = 76;
+          const tutRoot = document.getElementById('tutRoot');
+          const tutCard = document.getElementById('tutCard');
+          if (tutRoot && tutRoot.classList.contains('show') && tutCard) {
+            const tr = tutCard.getBoundingClientRect();
+            if (tr.height > 0) safeBottom = Math.max(safeBottom, tr.bottom);
+          }
+          const hr = document.querySelector('.hud-right');
+          if (hr) {
+            const hrr = hr.getBoundingClientRect();
+            if (hrr.height > 0) safeBottom = Math.max(safeBottom, hrr.bottom);
+          }
+          const em = document.getElementById('enemyModPill');
+          if (em && getComputedStyle(em).display !== 'none') {
+            const emr = em.getBoundingClientRect();
+            if (emr.height > 0) safeBottom = Math.max(safeBottom, emr.bottom);
+          }
+          btn.style.top = (Math.ceil(safeBottom) + 8) + 'px';
         } else {
           btn.style.top = '84px';
+          if (window.innerHeight > 460) {
+            const tutRootD = document.getElementById('tutRoot');
+            const tutCardD = document.getElementById('tutCard');
+            const hcD = document.querySelector('.hud-center');
+            if (tutRootD && tutRootD.classList.contains('show') && tutCardD && hcD) {
+              const hcr = hcD.getBoundingClientRect();
+              if (hcr.height > 0 && hcr.bottom > 66) {
+                tutCardD.style.top = (Math.ceil(hcr.bottom) + 8) + 'px';
+              }
+            }
+          }
         }
+        const bBtnSync = document.getElementById('svBuildHudBtn');
+        if (bBtnSync && bBtnSync.classList.contains('in-combat')) {
+          const crNow = btn.getBoundingClientRect();
+          if (crNow.height > 0) bBtnSync.style.top = Math.round(crNow.bottom + 8) + 'px';
+        }
+        if (window.__svBossPacing && typeof window.__svBossPacing.updatePill === 'function') window.__svBossPacing.updatePill();
       }
     }
 
+    const hudMoreBtn = document.getElementById('btnHudMore');
+    if (hudMoreBtn && !hudMoreBtn.dataset.svClarityBound) {
+      hudMoreBtn.dataset.svClarityBound = '1';
+      function syncClarityAndBuild() {
+        syncBtn();
+        const bBtn = document.getElementById('svBuildHudBtn');
+        if (bBtn) {
+          const cr = btn.getBoundingClientRect();
+          if (cr.height > 0) bBtn.style.top = Math.round(cr.bottom + 8) + 'px';
+        }
+      }
+      hudMoreBtn.addEventListener('click', function () {
+        requestAnimationFrame(function () {
+          syncClarityAndBuild();
+          requestAnimationFrame(syncClarityAndBuild);
+        });
+        setTimeout(syncClarityAndBuild, 80);
+      });
+    }
     btn.addEventListener('click', function () {
       if (typeof state === 'undefined' || !state || !state.settings) return;
       state.settings.tacticalClarity = !state.settings.tacticalClarity;
@@ -257,6 +316,221 @@
               ctx.drawImage(svVfxSprites.boss_warn_ring, e.x - sz * 0.5, e.y - sz * 0.5, sz, sz);
               ctx.restore();
             }
+            // M403-C2: High-Contrast Boss Body Outer Outline Halo under dense bullets (auto-enhanced in clarity mode, zero-alloc)
+            const ebCount = Array.isArray(state.enemyBullets) ? state.enemyBullets.length : 0;
+            const clarityNow = Boolean(state.settings && state.settings.tacticalClarity);
+            if ((hasAliveBoss && (ebCount >= 20 || clarityNow)) || bossOutlineTestUntil > performance.now()) {
+              const nowMs = performance.now();
+              const pulseR = 1 + Math.sin(nowMs * 0.011) * 0.05;
+              const ringW = clarityNow ? 3.8 : 2.4;
+              ctx.save();
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              ctx.translate(vw * 0.5, vh * 0.5);
+              ctx.scale(zoom, zoom);
+              ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
+              let drewBossOutline = false;
+              for (let i = 0, n = state.enemies.length; i < n; i++) {
+                const e = state.enemies[i];
+                if (!e || e.dead || !e.isBoss) continue;
+                drewBossOutline = true;
+                const br = (Math.max(36, e.r || 42) + 7) * pulseR;
+                ctx.beginPath();
+                ctx.arc(e.x, e.y, br + 1.8, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(2, 6, 23, 0.85)';
+                ctx.lineWidth = ringW + 2.4;
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(e.x, e.y, br, 0, Math.PI * 2);
+                ctx.strokeStyle = clarityNow ? '#fde047' : '#fb7185';
+                ctx.lineWidth = ringW;
+                ctx.stroke();
+              }
+              if (!drewBossOutline && bossOutlineTestUntil > nowMs && state.player) {
+                const tx = state.player.x + 120;
+                const ty = state.player.y - 60;
+                const br = 48 * pulseR;
+                ctx.beginPath();
+                ctx.arc(tx, ty, br + 1.8, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(2, 6, 23, 0.85)';
+                ctx.lineWidth = ringW + 2.4;
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(tx, ty, br, 0, Math.PI * 2);
+                ctx.strokeStyle = clarityNow ? '#fde047' : '#fb7185';
+                ctx.lineWidth = ringW;
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+            // M418-C2: High-contrast white core + outer ring for elite/large enemy projectiles in clarity mode (zero-alloc, capped 48)
+            if (clarityNow && Array.isArray(state.enemyBullets) && state.enemyBullets.length > 0) {
+              const ebs = state.enemyBullets;
+              let drawnEliteB = 0;
+              ctx.save();
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              ctx.translate(vw * 0.5, vh * 0.5);
+              ctx.scale(zoom, zoom);
+              ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
+              for (let i = 0; i < ebs.length && drawnEliteB < 48; i++) {
+                const b = ebs[i];
+                if (!b || b.dead) continue;
+                const br = Number(b.r || b.radius || 5);
+                if (!b.isElite && !b.fromBoss && br < 7) continue;
+                drawnEliteB++;
+                ctx.beginPath(); ctx.arc(b.x, b.y, br + 2.2, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(253, 224, 71, 0.92)'; ctx.lineWidth = 1.6; ctx.stroke();
+                ctx.beginPath(); ctx.arc(b.x, b.y, Math.max(2.0, br * 0.42), 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff'; ctx.fill();
+              }
+              ctx.restore();
+            }
+            // M422-C1: High-contrast dashed perimeter outline for ground persistent hazard AoE zones in clarity mode (zero-alloc, capped 24)
+            const hzArr = (Array.isArray(state.hazards) && state.hazards.length) ? state.hazards : ((Array.isArray(state.enemyZones) && state.enemyZones.length) ? state.enemyZones : (Array.isArray(state.groundHazards) ? state.groundHazards : null));
+            const hzTestOn = hazardOutlineTestUntil > performance.now();
+            if ((clarityNow && hzArr && hzArr.length > 0) || hzTestOn) {
+              ctx.save();
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              ctx.translate(vw * 0.5, vh * 0.5);
+              ctx.scale(zoom, zoom);
+              ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
+              ctx.setLineDash(HAZARD_DASH_PATTERN);
+              ctx.lineWidth = 2.0;
+              ctx.strokeStyle = 'rgba(251, 146, 60, 0.92)';
+              if (hzArr) {
+                let drawnHz = 0;
+                for (let hi = 0; hi < hzArr.length && drawnHz < 24; hi++) {
+                  const hz = hzArr[hi];
+                  if (!hz || hz.dead) continue;
+                  const hr = Math.max(16, Number(hz.r || hz.radius || 38));
+                  drawnHz++;
+                  ctx.beginPath(); ctx.arc(hz.x, hz.y, hr, 0, Math.PI * 2); ctx.stroke();
+                }
+              } else if (hzTestOn && state.player) {
+                ctx.beginPath(); ctx.arc(state.player.x + 80, state.player.y, 44, 0, Math.PI * 2); ctx.stroke();
+              }
+              ctx.setLineDash([]);
+              ctx.restore();
+            }
+            // M427-C1: High-contrast red-white Boss telegraph center axis line in clarity mode (zero-alloc)
+            const teleTestOn = bossTelegraphTestUntil > performance.now();
+            if ((clarityNow && hasAliveBoss && state.player) || (teleTestOn && state.player)) {
+              ctx.save();
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              ctx.translate(vw * 0.5, vh * 0.5);
+              ctx.scale(zoom, zoom);
+              ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
+              ctx.setLineDash(TELEGRAPH_AXIS_DASH);
+              let drewTele = false;
+              if (Array.isArray(state.enemies)) {
+                for (let ti = 0; ti < state.enemies.length; ti++) {
+                  const be = state.enemies[ti];
+                  if (!be || be.dead || !be.isBoss) continue;
+                  const winding = Boolean(be.charging || be.casting || be.telegraph > 0 || (Number(be.attackTimer || 0) < 0.45 && Number(be.attackTimer || 0) > 0));
+                  if (!winding && !teleTestOn) continue;
+                  drewTele = true;
+                  ctx.beginPath(); ctx.moveTo(be.x, be.y); ctx.lineTo(state.player.x, state.player.y);
+                  ctx.strokeStyle = 'rgba(244, 63, 94, 0.85)'; ctx.lineWidth = 3.2; ctx.stroke();
+                  ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)'; ctx.lineWidth = 1.2; ctx.stroke();
+                }
+              }
+              if (teleTestOn && !drewTele) {
+                ctx.beginPath(); ctx.moveTo(state.player.x - 120, state.player.y - 60); ctx.lineTo(state.player.x + 60, state.player.y + 30);
+                ctx.strokeStyle = 'rgba(244, 63, 94, 0.88)'; ctx.lineWidth = 3.2; ctx.stroke();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)'; ctx.lineWidth = 1.2; ctx.stroke();
+              }
+              ctx.setLineDash([]);
+              ctx.restore();
+            }
+            // M433-C1: Dash-ready 0.25s cyan-white foot ring flash in readability/clarity pass (zero alloc)
+            if (state.player) {
+              const nowDashMs = performance.now();
+              const curDashCd = Number(state.player.dashCd || state.dashCd || 0);
+              if (prevDashCd > 0.05 && curDashCd <= 0) dashReadyGlowUntil = nowDashMs + 260;
+              prevDashCd = curDashCd;
+              if (dashReadyGlowUntil > nowDashMs) {
+                const frac = 1 - Math.min(1, (dashReadyGlowUntil - nowDashMs) / 260);
+                const rad = 18 + frac * 12;
+                ctx.save();
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                ctx.translate(vw * 0.5, vh * 0.5);
+                ctx.scale(zoom, zoom);
+                ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
+                ctx.beginPath(); ctx.arc(state.player.x, state.player.y, rad, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(186, 230, 253, ' + (0.88 * (1 - frac * 0.65)).toFixed(2) + ')';
+                ctx.lineWidth = 2.4; ctx.stroke();
+                ctx.restore();
+              }
+            }
+            // M439-C1: Clarity mode thin white dotted trail behind homing/elite missiles (zero-alloc, cap 24)
+            const homingTestOn = homingTrailTestUntil > performance.now();
+            if ((clarityNow || homingTestOn) && !state.ecoMode && Array.isArray(state.enemyBullets)) {
+              let drawnTrails = 0;
+              ctx.save();
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              ctx.translate(vw * 0.5, vh * 0.5);
+              ctx.scale(zoom, zoom);
+              ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
+              ctx.setLineDash(HOMING_TRAIL_DASH);
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+              ctx.lineWidth = 1.4;
+              for (let hi = 0; hi < state.enemyBullets.length && drawnTrails < 24; hi++) {
+                const hb = state.enemyBullets[hi];
+                if (!hb || (!hb.homing && !hb.isHoming && !hb.isElite && !hb.fromBoss && !homingTestOn)) continue;
+                const hvx = Number(hb.vx || 0), hvy = Number(hb.vy || 0);
+                const hspd = Math.hypot(hvx, hvy);
+                if (hspd < 1) continue;
+                const nx = hvx / hspd, ny = hvy / hspd;
+                ctx.beginPath();
+                ctx.moveTo(hb.x, hb.y);
+                ctx.lineTo(hb.x - nx * 28, hb.y - ny * 28);
+                ctx.stroke();
+                drawnTrails++;
+              }
+              ctx.setLineDash([]);
+              ctx.restore();
+            }
+            // M442-C2: Clarity mode 0.9s pulsing gold-white ring around uncollected rare chests/pickups (zero-alloc, cap 12)
+            const nowChestMs = performance.now();
+            const chestTestOn = chestRingTestUntil > nowChestMs;
+            if ((clarityNow || chestTestOn) && !state.ecoMode && Array.isArray(state.pickups)) {
+              let drawnChests = 0;
+              const pulse09 = (nowChestMs % 900) / 900;
+              const ringR = 16 + pulse09 * 12;
+              const ringAlpha = (0.85 * (1 - pulse09 * 0.65)).toFixed(2);
+              ctx.save();
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              ctx.translate(vw * 0.5, vh * 0.5);
+              ctx.scale(zoom, zoom);
+              ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
+              for (let ci = 0; ci < state.pickups.length && drawnChests < 12; ci++) {
+                const pk = state.pickups[ci];
+                if (!pk) continue;
+                const isRarePk = pk.type === 'chest' || pk.type === 'relic' || pk.type === 'gear' || pk.type === 'bossChest' || Boolean(pk.rarity || pk.isRare);
+                if (!isRarePk) continue;
+                ctx.beginPath(); ctx.arc(pk.x, pk.y, ringR, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(254, 240, 138, ' + ringAlpha + ')';
+                ctx.lineWidth = 2.0; ctx.stroke();
+                ctx.beginPath(); ctx.arc(pk.x, pk.y, ringR * 0.68, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(255, 255, 255, ' + ringAlpha + ')';
+                ctx.lineWidth = 1.2; ctx.stroke();
+                drawnChests++;
+              }
+              ctx.restore();
+            }
+            // M406-C2: High-Contrast Player Center Hitbox White Core Dot under dense bullets / clarity mode (zero-alloc)
+            if (state.player && (clarityNow || ebCount >= 24 || playerCoreTestUntil > performance.now())) {
+              const px = state.player.x;
+              const py = state.player.y;
+              ctx.save();
+              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+              ctx.translate(vw * 0.5, vh * 0.5);
+              ctx.scale(zoom, zoom);
+              ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
+              ctx.beginPath(); ctx.arc(px, py, 5.4, 0, Math.PI * 2); ctx.fillStyle = 'rgba(2, 6, 23, 0.9)'; ctx.fill();
+              ctx.beginPath(); ctx.arc(px, py, 3.8, 0, Math.PI * 2); ctx.fillStyle = clarityNow ? '#fde047' : '#38bdf8'; ctx.fill();
+              ctx.beginPath(); ctx.arc(px, py, 2.0, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+              ctx.restore();
+            }
             if (hasAliveBoss && state.settings && state.settings.tacticalClarity && state.player) {
               const pPulse = 15 + Math.sin(performance.now() * 0.01) * 2;
               ctx.save();
@@ -285,25 +559,158 @@
             ctx.fillRect(0, 0, vw, 96);
             ctx.restore();
           }
+          // M364-C1: High-contrast outline on lethal nearby enemy bullets (<=115px) + directional near-threat danger arc
+          if (typeof state !== 'undefined' && state && state.mode === 'play' && !state.ecoMode && state.player && Array.isArray(state.enemyBullets) && state.enemyBullets.length > 0 && typeof ctx !== 'undefined' && ctx && typeof canvas !== 'undefined' && canvas) {
+            const pxB = Number(state.player.x) || 0;
+            const pyB = Number(state.player.y) || 0;
+            const ebs = state.enemyBullets;
+            const scanMax = Math.min(ebs.length, 80);
+            let nearestDistSq = 115 * 115;
+            let nearestAng = null;
+            let nearHits = [];
+            for (let bi = 0; bi < scanMax; bi++) {
+              const b = ebs[bi];
+              if (!b) continue;
+              const dx = (Number(b.x) || 0) - pxB;
+              const dy = (Number(b.y) || 0) - pyB;
+              const d2 = dx * dx + dy * dy;
+              if (d2 <= 115 * 115) {
+                nearHits.push(b);
+                if (d2 < nearestDistSq) {
+                  nearestDistSq = d2;
+                  nearestAng = Math.atan2(dy, dx);
+                }
+              }
+            }
+            if (nearHits.length > 0) {
+              const zoomB = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
+              const dprB = window.devicePixelRatio || 1;
+              const vwB = canvas.width / dprB, vhB = canvas.height / dprB;
+              ctx.save();
+              ctx.setTransform(dprB, 0, 0, dprB, 0, 0);
+              ctx.translate(vwB * 0.5, vhB * 0.5);
+              ctx.scale(zoomB, zoomB);
+              ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
+              for (let hi = 0; hi < Math.min(nearHits.length, 16); hi++) {
+                const nb = nearHits[hi];
+                const br = Math.max(5, (Number(nb.r) || 6) + 3.5);
+                ctx.beginPath();
+                ctx.arc(nb.x, nb.y, br, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+                ctx.lineWidth = 1.6;
+                ctx.stroke();
+              }
+              if (nearestAng !== null) {
+                ctx.beginPath();
+                ctx.arc(pxB, pyB, 36, nearestAng - 0.52, nearestAng + 0.52);
+                ctx.strokeStyle = 'rgba(244, 63, 94, 0.9)';
+                ctx.lineWidth = 3.2;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+          }
+          // M356-C1: Diegetic foot Graze-Overdrive progress ring around player (no HUD glance needed, auto-hidden in ecoMode)
+          if (typeof state !== 'undefined' && state && state.mode === 'play' && !state.ecoMode && state.player && typeof ctx !== 'undefined' && ctx && typeof canvas !== 'undefined' && canvas && window.__svGraze && typeof window.__svGraze.getStats === 'function') {
+            const gs = window.__svGraze.getStats();
+            const charge = Math.min(100, Math.max(0, Number(gs && gs.charge) || 0));
+            const odLeft = Math.max(0, Number(gs && gs.overdriveLeft) || 0);
+            if (charge >= 12 || odLeft > 0) {
+              const zoomG = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
+              const dprG = window.devicePixelRatio || 1;
+              const vwG = canvas.width / dprG, vhG = canvas.height / dprG;
+              const rad = 28;
+              ctx.save();
+              ctx.setTransform(dprG, 0, 0, dprG, 0, 0);
+              ctx.translate(vwG * 0.5, vhG * 0.5);
+              ctx.scale(zoomG, zoomG);
+              ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
+              // Subtle track ring
+              ctx.beginPath();
+              ctx.arc(state.player.x, state.player.y, rad, 0, Math.PI * 2);
+              ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+              ctx.lineWidth = 2.4;
+              ctx.stroke();
+              // Active progress / overdrive arc
+              const pct = odLeft > 0 ? Math.min(1, odLeft / 6) : (charge / 100);
+              ctx.beginPath();
+              ctx.arc(state.player.x, state.player.y, rad, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * pct);
+              ctx.strokeStyle = odLeft > 0 ? 'rgba(250, 204, 21, 0.92)' : (charge >= 85 ? 'rgba(251, 191, 36, 0.88)' : 'rgba(56, 189, 248, 0.82)');
+              ctx.lineWidth = odLeft > 0 ? 3.4 : 2.8;
+              ctx.lineCap = 'round';
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+          // M368-C2: Close-range (<=140px) high-risk elite/charger/exploder pulsing crimson threat ring
+          if (typeof state !== 'undefined' && state && state.mode === 'play' && !state.ecoMode && state.player && Array.isArray(state.enemies) && typeof ctx !== 'undefined' && ctx && typeof canvas !== 'undefined' && canvas) {
+            const pxE = Number(state.player.x) || 0;
+            const pyE = Number(state.player.y) || 0;
+            const zoomE = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
+            const dprE = window.devicePixelRatio || 1;
+            const vwE = canvas.width / dprE, vhE = canvas.height / dprE;
+            const pulseE = 0.55 + 0.45 * Math.sin(performance.now() * 0.015);
+            let drawnElites = 0;
+            ctx.save();
+            ctx.setTransform(dprE, 0, 0, dprE, 0, 0);
+            ctx.translate(vwE * 0.5, vhE * 0.5);
+            ctx.scale(zoomE, zoomE);
+            ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
+            ctx.strokeStyle = `rgba(244, 63, 94, ${(0.82 * pulseE).toFixed(3)})`;
+            ctx.lineWidth = 2.4;
+            ctx.setLineDash([5, 4]);
+            for (let i = 0; i < state.enemies.length && drawnElites < 12; i++) {
+              const e = state.enemies[i];
+              if (!e || e.dead || e.hp <= 0) continue;
+              const isHighRisk = Boolean(e.isElite || e.elite || e.isBoss || e.exploder || e.charger || e.type === 'charger' || e.type === 'exploder' || (Number(e.r) || 0) >= 18);
+              if (!isHighRisk) continue;
+              const dxE = (Number(e.x) || 0) - pxE;
+              const dyE = (Number(e.y) || 0) - pyE;
+              if (dxE * dxE + dyE * dyE <= 19600) {
+                const radE = Math.max(16, (Number(e.r) || 14) + 6 + pulseE * 3);
+                ctx.beginPath();
+                ctx.arc(e.x, e.y, radE, 0, Math.PI * 2);
+                ctx.stroke();
+                drawnElites++;
+              }
+            }
+            ctx.setLineDash([]);
+            ctx.restore();
+          }
           // M6-C2: Non-blocking level-up overdrive shockwave ring burst
           if (typeof state !== 'undefined' && state && state.mode === 'play' && state.player && typeof ctx !== 'undefined' && ctx && typeof canvas !== 'undefined' && canvas) {
             const curLv = state.player.lv || 1;
             if (curLv > _lastLv) { _lastLv = curLv; _lvFlashUntil = performance.now() + 650; }
             else if (curLv < _lastLv) { _lastLv = curLv; }
             const nowMs = performance.now();
-            if (nowMs < _lvFlashUntil && svVfxSprites.levelup_ring && svVfxSprites.levelup_ring.complete && svVfxSprites.levelup_ring.naturalWidth > 0) {
-              const t = 1 - ((_lvFlashUntil - nowMs) / 650);
+            const lvFlip = svVfxSprites.levelup_ring_flipbook;
+            const hasLvFlip = Boolean(lvFlip && lvFlip.complete && lvFlip.naturalWidth > 0);
+            const hasLvStatic = Boolean(svVfxSprites.levelup_ring && svVfxSprites.levelup_ring.complete && svVfxSprites.levelup_ring.naturalWidth > 0);
+            if (nowMs < _lvFlashUntil && !state.ecoMode && (hasLvFlip || hasLvStatic)) {
+              const t = Math.min(0.9999, Math.max(0, 1 - ((_lvFlashUntil - nowMs) / 650)));
               const zoom = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
               const dpr = window.devicePixelRatio || 1;
               const vw = canvas.width / dpr, vh = canvas.height / dpr;
-              const sz = 90 + t * 240;
+              const clarityOn = Boolean(state.settings && state.settings.tacticalClarity);
               ctx.save();
               ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
               ctx.translate(vw * 0.5, vh * 0.5);
               ctx.scale(zoom, zoom);
               ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
-              ctx.globalAlpha = Math.max(0, 1 - t) * 0.85;
-              ctx.drawImage(svVfxSprites.levelup_ring, state.player.x - sz * 0.5, state.player.y - sz * 0.5, sz, sz);
+              if (hasLvFlip) {
+                const fIdx = Math.min(7, (t * 8) | 0);
+                const cw = (lvFlip.naturalWidth / 4) | 0;
+                const ch = (lvFlip.naturalHeight / 2) | 0;
+                const sz = 180 + t * 140;
+                if (!clarityOn) ctx.globalCompositeOperation = 'lighter';
+                ctx.globalAlpha = Math.max(0, (t > 0.75 ? (1 - (t - 0.75) / 0.25) : 1)) * (clarityOn ? 0.55 : 0.92);
+                ctx.drawImage(lvFlip, (fIdx % 4) * cw, ((fIdx / 4) | 0) * ch, cw, ch, state.player.x - sz * 0.5, state.player.y - sz * 0.5, sz, sz);
+              } else {
+                const sz = 90 + t * 240;
+                ctx.globalAlpha = Math.max(0, 1 - t) * 0.85;
+                ctx.drawImage(svVfxSprites.levelup_ring, state.player.x - sz * 0.5, state.player.y - sz * 0.5, sz, sz);
+              }
               ctx.restore();
             }
           }
@@ -320,6 +727,15 @@
     window.__svClarityHotkeyBound = true;
     window.addEventListener('keydown', function (e) {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.shiftKey && (e.key === 'c' || e.key === 'C')) {
+        const tagS = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tagS === 'input' || tagS === 'textarea' || tagS === 'select') return;
+        const stS = (typeof state !== 'undefined' && state) ? state : window.state;
+        if (!stS || stS.mode !== 'play' || document.querySelector('.overlay.show')) return;
+        cycleAllyVfxOpacity();
+        e.preventDefault();
+        return;
+      }
       if (e.key !== 'c' && e.key !== 'C') return;
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
@@ -333,11 +749,123 @@
     });
   }
 
+  // M356-C1: Persistent Ally VFX Opacity control (1.0 -> 0.65 -> 0.35) to keep enemy bullets crisp in late game
+  const ALLY_OPACITY_KEY = 'sv_ally_vfx_opacity_v1';
+  const ALLY_OPACITY_STEPS = [1.0, 0.65, 0.35];
+  let allyVfxOpacity = 1.0;
+  try {
+    const savedOp = parseFloat(localStorage.getItem(ALLY_OPACITY_KEY) || '1');
+    if (Number.isFinite(savedOp) && savedOp >= 0.3 && savedOp <= 1.0) allyVfxOpacity = savedOp;
+  } catch (_) {}
+
+  function applyAllyVfxOpacity(val) {
+    const clamped = Math.max(0.3, Math.min(1.0, Number(val) || 1.0));
+    allyVfxOpacity = Math.round(clamped * 100) / 100;
+    try { localStorage.setItem(ALLY_OPACITY_KEY, String(allyVfxOpacity)); } catch (_) {}
+    try {
+      const st = (typeof state !== 'undefined' && state) ? state : window.state;
+      if (st) {
+        st.settings = st.settings || {};
+        st.settings.allyVfxOpacity = allyVfxOpacity;
+      }
+      document.documentElement.style.setProperty('--sv-ally-vfx-opacity', String(allyVfxOpacity));
+      const btn = document.getElementById('svClarityBtn');
+      if (btn) btn.setAttribute('data-ally-opacity', String(Math.round(allyVfxOpacity * 100)));
+    } catch (_) {}
+    return allyVfxOpacity;
+  }
+
+  function cycleAllyVfxOpacity() {
+    const idx = ALLY_OPACITY_STEPS.findIndex(function (v) { return Math.abs(v - allyVfxOpacity) < 0.05; });
+    const next = ALLY_OPACITY_STEPS[(idx + 1) % ALLY_OPACITY_STEPS.length];
+    applyAllyVfxOpacity(next);
+    try {
+      if (typeof showToast === 'function') {
+        showToast('👁 友方特效透明度：' + Math.round(next * 100) + '% (Shift+C)');
+      }
+    } catch (_) {}
+    return next;
+  }
+
+  // RT185-C1: Inject mobile-tappable Ally VFX Opacity pill inside #pauseOverlay next to .ps-tac
+  function syncPauseOpacityBtn() {
+    try {
+      const pov = document.getElementById('pauseOverlay');
+      if (!pov || !pov.classList.contains('show')) return;
+      const tacBtn = pov.querySelector('.ps-tac');
+      if (!tacBtn || !tacBtn.parentElement) return;
+      let opBtn = document.getElementById('svPauseAllyOpacityBtn');
+      if (!opBtn) {
+        opBtn = document.createElement('button');
+        opBtn.type = 'button';
+        opBtn.id = 'svPauseAllyOpacityBtn';
+        opBtn.className = 'pill-opt';
+        opBtn.addEventListener('click', function () {
+          cycleAllyVfxOpacity();
+          syncPauseOpacityBtn();
+        });
+        tacBtn.insertAdjacentElement('afterend', opBtn);
+      }
+      const pct = Math.round(allyVfxOpacity * 100);
+      opBtn.textContent = '友方特效:' + pct + '%';
+      opBtn.classList.toggle('active', pct < 100);
+    } catch (_) {}
+  }
+
+  let _syncingPauseOp = false;
+  function bindPauseOpacityObserver() {
+    const pov = document.getElementById('pauseOverlay');
+    if (pov && typeof MutationObserver !== 'undefined') {
+      new MutationObserver(function () {
+        if (pov.classList.contains('show')) setTimeout(syncPauseOpacityBtn, 20);
+      }).observe(pov, { attributes: true, attributeFilter: ['class'], subtree: false });
+    }
+    const pbp = document.getElementById('pauseBuildPanel');
+    if (pbp && typeof MutationObserver !== 'undefined') {
+      new MutationObserver(function () {
+        if (_syncingPauseOp) return;
+        if (!pov || !pov.classList.contains('show')) return;
+        if (document.getElementById('svPauseAllyOpacityBtn')) return;
+        _syncingPauseOp = true;
+        try { syncPauseOpacityBtn(); } finally { _syncingPauseOp = false; }
+      }).observe(pbp, { childList: true });
+    }
+    // RT186-C1: Long-press (420ms) on #svClarityBtn cycles Ally VFX Opacity in combat on mobile without extra HUD clutter
+    const cbtn = document.getElementById('svClarityBtn');
+    if (cbtn && !cbtn._svLongPressBound) {
+      cbtn._svLongPressBound = true;
+      let lpTimer = null;
+      let lpFired = false;
+      cbtn.addEventListener('pointerdown', function () {
+        lpFired = false;
+        clearTimeout(lpTimer);
+        lpTimer = setTimeout(function () {
+          lpFired = true;
+          cycleAllyVfxOpacity();
+        }, 420);
+      }, { passive: true });
+      const clearLp = function () { clearTimeout(lpTimer); };
+      cbtn.addEventListener('pointerup', clearLp, { passive: true });
+      cbtn.addEventListener('pointercancel', clearLp, { passive: true });
+      cbtn.addEventListener('pointerleave', clearLp, { passive: true });
+      cbtn.addEventListener('click', function (ev) {
+        if (lpFired) {
+          lpFired = false;
+          ev.stopImmediatePropagation();
+          ev.preventDefault();
+        }
+      }, true);
+    }
+  }
+
   function init() {
     injectStyle();
     injectToggle();
     patchRenderForEnemyBulletContrast();
     bindClarityHotkey();
+    applyAllyVfxOpacity(allyVfxOpacity);
+    bindPauseOpacityObserver();
+    mountLowHpVignette();
   }
 
   if (document.readyState === 'loading') {
@@ -346,6 +874,78 @@
     init();
   }
 
+  // M397-C2: Low-HP (<30% HP) Non-Blocking Breathing Edge Vignette (attenuated in ecoMode)
+  let lowHpVigEl = null;
+  let lowHpTestUntil = 0;
+  let bossOutlineTestUntil = 0;
+  let hazardOutlineTestUntil = 0;
+  const HAZARD_DASH_PATTERN = [6, 4];
+  let bossTelegraphTestUntil = 0;
+  const TELEGRAPH_AXIS_DASH = [10, 6];
+  let dashReadyGlowUntil = 0;
+  let homingTrailTestUntil = 0;
+  let chestRingTestUntil = 0;
+  const HOMING_TRAIL_DASH = [3, 4];
+  let prevDashCd = 0;
+  let playerCoreTestUntil = 0;
+  function mountLowHpVignette() {
+    if (lowHpVigEl || !document.body) return;
+    const stEl = document.createElement('style');
+    stEl.textContent = '#svLowHpVignette{position:fixed;inset:0;pointer-events:none;z-index:92;display:none;box-shadow:inset 0 0 64px 16px rgba(225,29,72,0.52);transition:opacity 0.25s ease;}@keyframes svLowHpBreath{0%,100%{opacity:0.42;}50%{opacity:0.88;}}#svLowHpVignette.active{display:block;animation:svLowHpBreath 1.15s ease-in-out infinite;}#svLowHpVignette.eco{box-shadow:inset 0 0 36px 8px rgba(225,29,72,0.28);animation:none;opacity:0.55;}body.sv-clarity-on #eventBanner,body.sv-clarity-on .event-banner{border-color:#fde047!important;box-shadow:0 0 12px rgba(250,204,21,0.55)!important;color:#fef9c3!important;}';
+    document.head.appendChild(stEl);
+    lowHpVigEl = document.createElement('div');
+    lowHpVigEl.id = 'svLowHpVignette';
+    lowHpVigEl.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(lowHpVigEl);
+    setInterval(function () {
+      try {
+        if (!lowHpVigEl) return;
+        const st = (typeof state !== 'undefined' && state) || window.state;
+        const overlayOpen = Boolean(document.querySelector('.overlay.show'));
+        const testOn = lowHpTestUntil > Date.now();
+        const lowHp = Boolean(st && st.mode === 'play' && st.player && Number(st.player.maxHp) > 0 && (Number(st.player.hp) / Number(st.player.maxHp)) < 0.30);
+        if ((testOn || lowHp) && !overlayOpen) {
+          lowHpVigEl.classList.add('active');
+          lowHpVigEl.classList.toggle('eco', Boolean(st && st.ecoMode));
+        } else {
+          lowHpVigEl.classList.remove('active', 'eco');
+        }
+      } catch (_) {}
+    }, 250);
+  }
+
   window.SurvivorModules = window.SurvivorModules || {};
-  window.SurvivorModules.readability = { ready: true, gearBeamReady: true, bossHitboxCue: true, gearBeaconReady: true, portraitTopHudGuardReady: true, hotkeyCReady: true, clarityFlashTipReady: true, clarityBtnStateSyncReady: true, clarityActiveGlowReady: true, bossClarityHintDotReady: true, clarityHighDensityGlowReady: true, claritySuggestPulseReady: true, clarityBossActiveLabelReady: true, clarityLowHpGuardCueReady: true, clarityOverdriveSyncTagReady: true, clarityEcoCompactLabelReady: true, clarityActiveAriaStateReady: true, clarityHighHordeEyeCareReady: true, clarity150BulletSuggestReady: true, clarityDualDensityGuardReady: true, clarityLowHpBulletGuardReady: true, mobileCompactHotkeyCleanReady: true, clarityBossBulletSuggestReady: true, clarityExtremeHordeDenoiseReady: true, clarityBtnOverflowGuardReady: true, vfx: svVfxSprites };
+
+  // M449-C1: Angular de-clustering for offscreen indicators (merges same-label arrows within 14 deg into "精英 ×N")
+  window.__svClusterOffscreen = function (list, W, H) {
+    if (!Array.isArray(list) || list.length <= 1) return list || [];
+    const THRESH = 0.244; // ~14 degrees
+    const out = [];
+    for (let i = 0; i < list.length; i++) {
+      const item = list[i];
+      const ang = Math.atan2(item.sy - H * 0.5, item.sx - W * 0.5);
+      let merged = false;
+      if (item.label === '精英' || item.label === '装备') {
+        for (let j = 0; j < out.length; j++) {
+          const g = out[j];
+          if (g._baseLabel !== item.label) continue;
+          let da = Math.abs(ang - g._ang);
+          if (da > Math.PI) da = Math.PI * 2 - da;
+          if (da <= THRESH) {
+            g._cnt++;
+            g.label = g._baseLabel + ' ×' + g._cnt;
+            g.prio = Math.max(g.prio, item.prio);
+            merged = true;
+            break;
+          }
+        }
+      }
+      if (!merged) {
+        out.push({ x: item.x, y: item.y, sx: item.sx, sy: item.sy, color: item.color, label: item.label, prio: item.prio, _baseLabel: item.label, _ang: ang, _cnt: 1 });
+      }
+    }
+    return out;
+  };
+
+  window.SurvivorModules.readability = { offscreenEliteClusterReady: true, ready: true, gearBeamReady: true, bossHitboxCue: true, gearBeaconReady: true, portraitTopHudGuardReady: true, hotkeyCReady: true, clarityFlashTipReady: true, clarityBtnStateSyncReady: true, clarityActiveGlowReady: true, bossClarityHintDotReady: true, clarityHighDensityGlowReady: true, claritySuggestPulseReady: true, clarityBossActiveLabelReady: true, clarityLowHpGuardCueReady: true, clarityOverdriveSyncTagReady: true, clarityEcoCompactLabelReady: true, clarityActiveAriaStateReady: true, clarityHighHordeEyeCareReady: true, clarity150BulletSuggestReady: true, clarityDualDensityGuardReady: true, clarityLowHpBulletGuardReady: true, mobileCompactHotkeyCleanReady: true, clarityBossBulletSuggestReady: true, clarityExtremeHordeDenoiseReady: true, clarityBtnOverflowGuardReady: true, clarityHudSafeOffsetReady: true, clarityTutDualRafReady: true, clarityActiveAttrReady: true, clarityDensityTierAttrReady: true, clarityBuildSyncGuardReady: true, clarityEcoModeAttrReady: true, clarityBossGuardAttrReady: true, clarityLowHpAttrReady: true, clarityCrisisBulletAttrReady: true, diegeticGrazeRingReady: true, nearBulletDangerArcReady: true, eliteNearPulseRingReady: true, allyVfxOpacityReady: true, allyVfxCanvasWiredReady: true, pauseOpacityToggleReady: true, pauseOpacityPersistReady: true, clarityLongPressOpacityReady: true, lowHpEdgeVignetteReady: true, bossHighContrastOutlineReady: true, playerCoreWhiteDotReady: true, eliteBannerClaritySyncReady: true, eliteBulletWhiteCoreClarityReady: true, hazardDashedOutlineReady: true, bossTelegraphAxisReady: true, dashReadyFootGlowReady: true, homingMissileTrailReady: true, clarityChestPulseRingReady: true, triggerTestChestPulseRing: function () { chestRingTestUntil = performance.now() + 3000; }, triggerTestHomingTrail: function () { homingTrailTestUntil = performance.now() + 3000; }, triggerTestDashReadyGlow: function () { dashReadyGlowUntil = performance.now() + 2600; }, triggerTestBossTelegraphAxis: function () { bossTelegraphTestUntil = performance.now() + 3000; }, triggerTestHazardOutline: function () { hazardOutlineTestUntil = performance.now() + 3000; }, triggerTestPlayerCoreDot: function () { playerCoreTestUntil = performance.now() + 3000; }, triggerTestBossOutline: function () { bossOutlineTestUntil = performance.now() + 3000; }, triggerTestLowHpVignette: function () { lowHpTestUntil = Date.now() + 3000; if (lowHpVigEl) lowHpVigEl.classList.add('active'); }, syncPauseOpacityBtn: syncPauseOpacityBtn, setAllyVfxOpacity: applyAllyVfxOpacity, getAllyVfxOpacity: function () { return allyVfxOpacity; }, cycleAllyVfxOpacity: cycleAllyVfxOpacity, vfx: svVfxSprites };
 })();

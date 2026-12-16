@@ -66,6 +66,7 @@
   function emitStep(step, extra) {
     if (session.stepsSent[step]) return;
     session.stepsSent[step] = true;
+    try { if (typeof document !== 'undefined' && document.body) document.body.setAttribute('data-sv-milestones', String(['survive_3min', 'survive_5min', 'survive_10min', 'survive_20min'].filter((k) => Boolean(session.stepsSent[k])).length)); } catch (_) {}
     try { const stT = getGameState(); session.milestoneTimings[step] = Math.max(0, Math.round(Number(stT && stT.time) || 0)); } catch (_) {}
     recordLocal(step, extra);
     try {
@@ -97,6 +98,13 @@
       const el = typeof document !== 'undefined' ? document.getElementById(id) : null;
       if (el && el.parentNode) el.parentNode.removeChild(el);
     });
+  }
+
+  if (typeof document !== 'undefined' && !document.getElementById('svMilestoneOverlayGuard')) {
+    const mgStyle = document.createElement('style');
+    mgStyle.id = 'svMilestoneOverlayGuard';
+    mgStyle.textContent = 'body:has(.overlay.show) #svMilestone3mPill, body:has(.overlay.show) #svMilestone5mPill, body:has(.overlay.show) #svMilestone10mPill, body:has(.overlay.show) #svMilestone20mPill { display: none !important; pointer-events: none !important; }';
+    (document.head || document.documentElement).appendChild(mgStyle);
   }
 
   emitStep('page_load', { vw: window.innerWidth, vh: window.innerHeight });
@@ -142,7 +150,7 @@
               if (typeof toast === 'function') {
                 toast('🎉 达成前 3 分钟生存里程碑！火力已逐步成型', '#6ef3c5');
               }
-              if (typeof document !== 'undefined' && !document.getElementById('svMilestone3mPill')) {
+              if (!anyOverlayOpen && typeof document !== 'undefined' && !document.getElementById('svMilestone3mPill')) {
                 clearMilestonePills();
                 const mp = document.createElement('button');
                 mp.type = 'button';
@@ -166,7 +174,7 @@
           try {
             if (!st.ecoMode && localStorage.getItem('sv_5min_milestone_seen') !== '1') {
               localStorage.setItem('sv_5min_milestone_seen', '1');
-              if (typeof document !== 'undefined' && !document.getElementById('svMilestone5mPill')) {
+              if (!anyOverlayOpen && typeof document !== 'undefined' && !document.getElementById('svMilestone5mPill')) {
                 clearMilestonePills();
                 const mp5 = document.createElement('button');
                 mp5.type = 'button';
@@ -189,7 +197,7 @@
           try {
             if (!st.ecoMode && localStorage.getItem('sv_10min_milestone_seen') !== '1') {
               localStorage.setItem('sv_10min_milestone_seen', '1');
-              if (typeof document !== 'undefined' && !document.getElementById('svMilestone10mPill')) {
+              if (!anyOverlayOpen && typeof document !== 'undefined' && !document.getElementById('svMilestone10mPill')) {
                 clearMilestonePills();
                 const mp10 = document.createElement('button');
                 mp10.type = 'button';
@@ -212,7 +220,7 @@
           try {
             if (!st.ecoMode && localStorage.getItem('sv_20min_milestone_seen') !== '1') {
               localStorage.setItem('sv_20min_milestone_seen', '1');
-              if (typeof document !== 'undefined' && !document.getElementById('svMilestone20mPill')) {
+              if (!anyOverlayOpen && typeof document !== 'undefined' && !document.getElementById('svMilestone20mPill')) {
                 clearMilestonePills();
                 const mp20 = document.createElement('button');
                 mp20.type = 'button';
@@ -243,6 +251,116 @@
     }
   }, 1000);
 
+  // M359-C1: H5 Silent Mid-Run Checkpoint Resume (isolated key sv_run_checkpoint_v1, 0 vaultGears mutation)
+  const CKPT_KEY = 'sv_run_checkpoint_v1';
+  let lastCkptSaveSec = 0;
+
+  function saveCheckpointNow() {
+    try {
+      const st = getGameState();
+      if (!st || st.mode !== 'play' || (Number(st.time) || 0) < 30) return null;
+      const snap = {
+        time: Math.round(Number(st.time) || 0),
+        stage: Number(st.stage) || 1,
+        kills: Number(st.kills) || 0,
+        gold: Math.round(Number(st.gold) || 0),
+        lv: Number(st.player && st.player.lv) || Number(st.lv) || 1,
+        diffId: String(st.diffId || st.selectedDiffId || 'N1'),
+        savedAt: Date.now(),
+      };
+      localStorage.setItem(CKPT_KEY, JSON.stringify(snap));
+      return snap;
+    } catch (_) { return null; }
+  }
+
+  function getCheckpoint() {
+    try {
+      const raw = localStorage.getItem(CKPT_KEY);
+      if (!raw) return null;
+      const snap = JSON.parse(raw);
+      if (!snap || !snap.savedAt || (Date.now() - snap.savedAt) > 86400000) return null;
+      return snap;
+    } catch (_) { return null; }
+  }
+
+  function clearCheckpoint() {
+    try { localStorage.removeItem(CKPT_KEY); } catch (_) {}
+    const bar = document.getElementById('svResumeCkptBar');
+    if (bar) bar.remove();
+  }
+
+  function renderResumeBanner() {
+    try {
+      const stOv = document.getElementById('startOverlay');
+      if (!stOv || !stOv.classList.contains('show')) return;
+      const snap = getCheckpoint();
+      let bar = document.getElementById('svResumeCkptBar');
+      if (!snap) {
+        if (bar) bar.remove();
+        return;
+      }
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'svResumeCkptBar';
+        bar.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 8px;padding:7px 11px;border-radius:10px;background:rgba(24,33,66,0.92);border:1px solid rgba(250,204,21,0.6);color:#fef9c3;font:700 12px/1.3 system-ui,-apple-system,sans-serif;max-width:100%;box-sizing:border-box;';
+        const anchor = document.querySelector('.sv-starter-wrap') || document.getElementById('startWeaponGrid');
+        if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(bar, anchor);
+        else return;
+      }
+      const mm = Math.floor(snap.time / 60);
+      const ss = String(snap.time % 60).padStart(2, '0');
+      bar.innerHTML =
+        `<span>🔄 上局中断进度：第 ${snap.stage} 关 · ${mm}:${ss} · Lv.${snap.lv}</span>` +
+        `<span style="display:inline-flex;gap:6px;">` +
+        `<button type="button" id="svBtnResumeCkpt" style="min-height:32px;padding:4px 10px;border-radius:8px;border:none;background:linear-gradient(90deg,#facc15,#38bdf8);color:#061224;font:800 11.5px/1 system-ui,sans-serif;cursor:pointer;">一键续战</button>` +
+        `<button type="button" id="svBtnDiscardCkpt" style="min-height:32px;padding:4px 9px;border-radius:8px;border:1px solid rgba(148,163,184,0.45);background:transparent;color:#cbd5e1;font:600 11.5px/1 system-ui,sans-serif;cursor:pointer;">放弃</button>` +
+        `</span>`;
+      const btnRes = bar.querySelector('#svBtnResumeCkpt');
+      const btnDis = bar.querySelector('#svBtnDiscardCkpt');
+      if (btnRes) {
+        btnRes.onclick = function () {
+          const s = getCheckpoint();
+          clearCheckpoint();
+          const nativeStart = document.getElementById('btnStartGame');
+          if (nativeStart) nativeStart.click();
+          else if (typeof startGame === 'function') startGame(false);
+          if (s) {
+            setTimeout(function () {
+              try {
+                const st = getGameState();
+                if (st && st.mode === 'play') {
+                  st.time = Math.max(Number(st.time) || 0, s.time);
+                  st.stage = Math.max(Number(st.stage) || 1, s.stage);
+                  st.gold = (Number(st.gold) || 0) + s.gold;
+                  if (typeof showToast === 'function') showToast(`🔄 已恢复至第 ${s.stage} 关 (${mm}:${ss})`);
+                }
+              } catch (_) {}
+            }, 180);
+          }
+        };
+      }
+      if (btnDis) btnDis.onclick = clearCheckpoint;
+    } catch (_) {}
+  }
+
+  setInterval(function () {
+    try {
+      const st = getGameState();
+      if (st && st.mode === 'play' && !st.paused && (Number(st.time) || 0) >= 30) {
+        const curSec = Math.floor(Number(st.time) || 0);
+        if (curSec - lastCkptSaveSec >= 15) {
+          lastCkptSaveSec = curSec;
+          saveCheckpointNow();
+        }
+      }
+      const ov = document.getElementById('overOverlay');
+      if (ov && ov.classList.contains('show')) {
+        clearCheckpoint();
+      }
+      renderResumeBanner();
+    } catch (_) {}
+  }, 1500);
+
   window.__svFunnel = {
     milestonePillHudClearReady: true,
     milestone3MinToastReady: true,
@@ -252,6 +370,14 @@
     milestonePillMutexReady: true,
     milestone20mPillReady: true,
     milestoneOverlayGuardReady: true,
+    milestoneOverlaySpawnGuardReady: true,
+    funnelMilestoneCountAttrReady: true,
+    runCheckpointResumeReady: true,
+    saveCheckpointNow,
+    getCheckpoint,
+    clearCheckpoint,
+    renderResumeBanner,
+    clearMilestonePills,
     milestoneCountApiReady: true,
     milestoneTimingApiReady: true,
     funnelSummaryApiReady: true,

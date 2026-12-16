@@ -24,13 +24,17 @@
       '#levelOverlay button{min-height:40px!important;padding:6px 10px!important;touch-action:manipulation;white-space:nowrap!important;flex-shrink:0!important;}' +
       '#buildOverlay .ui-detail-toggle,#buildOverlay #btnBuildTabGear,#buildOverlay #btnBuildTabCodex,#buildOverlay #btnCloseBuild{min-height:44px!important;font-size:12.5px!important;padding:0 12px!important;white-space:nowrap!important;}' +
       '#buildOverlay .card, #lootModal .card{word-break:break-word;overflow-wrap:anywhere;}' +
+      '#autoRulesOverlay button,#autoRulesOverlay .pill-opt,#autoRulesOverlay .ui-detail-toggle,#archiveOverlay .ui-detail-toggle,#marketOverlay .ui-detail-toggle{min-height:40px!important;padding-top:6px!important;padding-bottom:6px!important;touch-action:manipulation;}' +
+      '#startOverlay #btnArtModeBadge{min-height:36px!important;padding:6px 12px!important;display:inline-flex!important;align-items:center!important;touch-action:manipulation;}' +
+      '#neonTooltip{display:none!important;opacity:0!important;pointer-events:none!important;}' +
       '}' +
+      'body:has(.overlay.show) #neonTooltip{display:none!important;opacity:0!important;pointer-events:none!important;}' +
       '@media (hover: none) and (pointer: coarse){' +
-      '.tooltip,#hoverTip,.custom-tip,[data-tip]::after,[data-tip]::before{display:none!important;opacity:0!important;pointer-events:none!important;}' +
+      '#neonTooltip,.tooltip,#hoverTip,.custom-tip,[data-tip]::after,[data-tip]::before{display:none!important;opacity:0!important;pointer-events:none!important;}' +
       '}' +
       '.sv-diff-up{color:#6ef3c5!important;font-weight:800;}' +
       '.sv-diff-down{color:#ff6b98!important;font-weight:800;}' +
-      '.sv-vault-set-glow{border-color:rgba(192,132,252,0.72)!important;box-shadow:0 0 14px rgba(192,132,252,0.32),inset 0 0 8px rgba(250,204,21,0.18)!important;}';
+      '.sv-vault-set-glow{border-color:rgba(192,132,252,0.72)!important;box-shadow:0 0 14px rgba(192,132,252,0.32),inset 0 0 8px rgba(250,204,21,0.18)!important;}' + '#buildOverlay .lock-badge,#buildOverlay [data-locked="1"] .badge{background:rgba(250,204,21,0.22)!important;border:1px solid rgba(250,204,21,0.68)!important;color:#fef08a!important;font-weight:800!important;}' + '#buildOverlay .equipped-badge,#buildOverlay .gear-equipped .badge{background:rgba(110,243,197,0.20)!important;border:1px solid rgba(110,243,197,0.65)!important;color:#6ef3c5!important;font-weight:800!important;}';
     document.head.appendChild(style);
   }
 
@@ -59,6 +63,7 @@
       let highTierCount = 0;
       let topNames = [];
       let eqSetResCount = 0;
+      let eqSetOneAway = false;
       let eqCount = 0;
       let upgradeGainCount = 0;
       try {
@@ -80,6 +85,7 @@
             if (sid) eqCounts[sid] = (eqCounts[sid] || 0) + 1;
           });
           eqSetResCount = Object.values(eqCounts).filter((c) => c >= 2).length;
+          eqSetOneAway = Object.values(eqCounts).some((c) => c === 3 || c === 5);
         }
         if (raw && Array.isArray(raw.vaultGears)) {
           const eqMap = (raw.equipped && typeof raw.equipped === 'object') ? raw.equipped : {};
@@ -95,6 +101,15 @@
           topNames = raw.vaultGears.slice(0, 2).map((g) => (g && (g.name || g.slot)) || '暗金').filter(Boolean);
         }
       } catch (_) {}
+      let guardPill = ov.querySelector('#svVaultZeroOverwritePill');
+      if (!guardPill) {
+        guardPill = document.createElement('div');
+        guardPill.id = 'svVaultZeroOverwritePill';
+        guardPill.style.cssText = 'margin:2px 0 4px;padding:2px 8px;border-radius:7px;background:rgba(16,185,129,0.1);border:1px solid rgba(52,211,153,0.42);color:#a7f3d0;font:600 10.5px/1.3 system-ui,sans-serif;display:inline-flex;align-items:center;gap:4px;max-width:100%;flex-wrap:wrap;';
+        if (title.parentNode) title.parentNode.insertBefore(guardPill, title.nextSibling);
+      }
+      guardPill.className = 'sv-vault-zero-pill';
+      guardPill.textContent = '🛡 零覆盖守护 · 仓库 ' + vaultCount + ' 件 / 已装 ' + eqCount + ' 件';
       let b = title.querySelector('.sv-vault-badge');
       if (!b) {
         b = document.createElement('span');
@@ -119,6 +134,11 @@
         }
         if (prev) {
           prev.classList.toggle('sv-vault-set-glow', eqSetResCount > 0);
+          prev.setAttribute('data-vault-locked', String(lockedCount));
+          prev.setAttribute('data-vault-total', String(vaultCount));
+          prev.setAttribute('data-vault-upgrade-gains', String(upgradeGainCount || 0));
+          prev.setAttribute('data-vault-high-tier', String(highTierCount || 0));
+          prev.setAttribute('data-vault-equipped-count', String(eqCount || 0));
           const lockedOnly = prev.getAttribute('data-locked-only') === '1';
           const lockedNames = [];
           try {
@@ -131,8 +151,8 @@
           const highTierSafe = (highTierCount >= 2 && vaultCount > 0 && lockedCount === vaultCount) ? '·💎多件高阶已锁·🔒已锁高配' : ((highTierCount > 0 && lockedCount > 0) ? '·🔒已锁高配' : '');
           const label = (lockedOnly ? '🔒 仅看已锁' : '📦 暗金库预览') + highTierSafe;
           prev.innerHTML =
-            '<span style="line-height:1.5;flex:1 1 220px;">' + label + (upgradeGainCount > 0 ? ' · <em class="sv-vault-upgrade-gain" style="font-style:normal;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.2);border:1px solid rgba(52,211,153,0.62);color:#6ee7b7;">⬆️战力提升×' + upgradeGainCount + '</em>' : '') + '：' + (showNames.length ? showNames.join(' / ') : '无') + (cnt > 2 ? ' 等' + cnt + '件' : '') + (lockedCount === vaultCount && vaultCount > 0 ? ' · <em class="sv-vault-shield-badge" style="font-style:normal;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.55);color:#6ee7b7;">🛡全锁保底</em>' : (highTierCount > lockedCount ? ' · <em class="sv-vault-unlock-warn" style="font-style:normal;padding:1px 6px;border-radius:999px;background:rgba(245,158,11,0.18);border:1px solid rgba(251,191,36,0.55);color:#fde68a;">⚠待锁' + (highTierCount - lockedCount) + '件高阶</em>' : (vaultCount > lockedCount ? ' · <em class="sv-vault-unlocked-cue" style="font-style:normal;color:#94a3b8;">🔓待锁' + (vaultCount - lockedCount) + '件</em>' : ''))) + (eqCount > 0 ? ' · <em style="font-style:normal;color:#c084fc;">穿戴' + eqCount + '件' + (eqSetResCount > 0 ? '/' + eqSetResCount + '套共鸣' : '') + '</em>' : '') + '</span>' +
-            '<button type="button" id="svVaultFilterBtn"' + (lockedCount === 0 && !lockedOnly ? ' disabled' : '') + ' style="margin-left:0;min-height:32px;padding:4px 12px;border-radius:999px;border:1px solid rgba(253,230,138,0.45);background:rgba(15,23,48,0.88);color:#fde68a;font-size:11px;font-weight:700;white-space:nowrap;flex-shrink:0;' + (lockedCount === 0 && !lockedOnly ? 'opacity:0.48;cursor:not-allowed;' : 'cursor:pointer;') + '">' +
+            '<span style="line-height:1.5;flex:1 1 220px;">' + label + (upgradeGainCount > 0 ? ' · <em class="sv-vault-upgrade-gain" style="font-style:normal;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.2);border:1px solid rgba(52,211,153,0.62);color:#6ee7b7;">⬆️战力提升×' + upgradeGainCount + '</em>' : '') + '：' + (showNames.length ? showNames.join(' / ') : '无') + (cnt > 2 ? ' 等' + cnt + '件' : '') + (lockedCount === vaultCount && vaultCount > 0 ? ' · <em class="sv-vault-shield-badge" style="font-style:normal;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.18);border:1px solid rgba(52,211,153,0.55);color:#6ee7b7;">🛡全锁保底</em>' : (highTierCount > lockedCount ? ' · <em class="sv-vault-unlock-warn" style="font-style:normal;padding:1px 6px;border-radius:999px;background:rgba(245,158,11,0.18);border:1px solid rgba(251,191,36,0.55);color:#fde68a;">⚠待锁' + (highTierCount - lockedCount) + '件高阶</em>' : (vaultCount > lockedCount ? ' · <em class="sv-vault-unlocked-cue" style="font-style:normal;color:#94a3b8;">🔓待锁' + (vaultCount - lockedCount) + '件</em>' : ''))) + (eqCount > 0 ? ' · <em style="font-style:normal;color:#c084fc;">穿戴' + eqCount + '件' + (eqSetResCount > 0 ? '/' + eqSetResCount + '套共鸣' : '') + (eqSetOneAway ? '·✨差1件进阶共鸣' : '') + '</em>' : '') + '</span>' +
+            '<button type="button" id="svVaultFilterBtn" data-gear-filter="' + (lockedOnly ? 'locked' : 'all') + '" aria-pressed="' + (lockedOnly ? 'true' : 'false') + '"' + (lockedCount === 0 && !lockedOnly ? ' disabled' : '') + ' style="margin-left:0;min-height:32px;padding:4px 12px;border-radius:999px;border:1px solid rgba(253,230,138,0.45);background:rgba(15,23,48,0.88);color:#fde68a;font-size:11px;font-weight:700;white-space:nowrap;flex-shrink:0;' + (lockedCount === 0 && !lockedOnly ? 'opacity:0.48;cursor:not-allowed;' : 'cursor:pointer;') + '">' +
             (lockedOnly ? '切回全部 (' + vaultCount + ')' : '🔒 仅看已锁 (' + lockedCount + ')') + '</button>';
           const fBtn = prev.querySelector('#svVaultFilterBtn');
           if (fBtn) {
@@ -177,5 +197,5 @@
   }
 
   window.SurvivorModules = window.SurvivorModules || {};
-  window.SurvivorModules.gearUx = { ready: true, vaultBadgeAlwaysOn: true, vaultPreviewReady: true, vaultFilterReady: true, vaultFlexLayoutReady: true, vaultRarityCountReady: true, vaultLockHintReady: true, equippedSetTipReady: true, vaultProtectedCountBadgeReady: true, equippedCountSummaryReady: true, vaultSafeLockBadgeReady: true, vaultEmptyFilterDisableReady: true, vaultLockCountBadgeReady: true, vaultHighTierTipReady: true, vaultSetResonanceGlowReady: true, vaultAllLockedSafeCueReady: true, vaultLockCountBannerReady: true, vaultHighTierLockCueReady: true, vaultResonanceSafeTagReady: true, vaultUnlockedHighTierWarnReady: true, vaultShieldBadgeReady: true, vaultPendingLockCountReady: true, vaultLockSplitCountReady: true, vaultFullEquipGuardTagReady: true, vaultTripleLockShieldTagReady: true, vaultMythicCountTagReady: true, vaultLastUnlockPromptReady: true, vaultAllLockedBadgeReady: true, vaultMultiMythicLockedReady: true, vaultMythicSecuredTagReady: true, vaultCoreSetLockedTagReady: true, vaultTenAllLockedTagReady: true, vaultFiveHighTierAuditCueReady: true, vaultFullResonanceSafeTagReady: true, vaultTwelveAllLockedTagReady: true, vaultThreeHighTierAllLockedReady: true, vaultLockedHighTierTagReady: true, vaultPowerGainTagReady: true, vaultCompactCleanBarReady: true, vaultUnlockedCountCueReady: true, stripTouchTitles: stripTouchTitles };
+  window.SurvivorModules.gearUx = { ready: true, vaultBadgeAlwaysOn: true, vaultPreviewReady: true, vaultFilterReady: true, vaultFlexLayoutReady: true, vaultRarityCountReady: true, vaultLockHintReady: true, equippedSetTipReady: true, vaultProtectedCountBadgeReady: true, equippedCountSummaryReady: true, vaultSafeLockBadgeReady: true, vaultEmptyFilterDisableReady: true, vaultLockCountBadgeReady: true, vaultHighTierTipReady: true, vaultSetResonanceGlowReady: true, vaultAllLockedSafeCueReady: true, vaultLockCountBannerReady: true, vaultHighTierLockCueReady: true, vaultResonanceSafeTagReady: true, vaultUnlockedHighTierWarnReady: true, vaultShieldBadgeReady: true, vaultPendingLockCountReady: true, vaultLockSplitCountReady: true, vaultFullEquipGuardTagReady: true, vaultTripleLockShieldTagReady: true, vaultMythicCountTagReady: true, vaultLastUnlockPromptReady: true, vaultAllLockedBadgeReady: true, vaultMultiMythicLockedReady: true, vaultMythicSecuredTagReady: true, vaultCoreSetLockedTagReady: true, vaultTenAllLockedTagReady: true, vaultFiveHighTierAuditCueReady: true, vaultFullResonanceSafeTagReady: true, vaultTwelveAllLockedTagReady: true, vaultThreeHighTierAllLockedReady: true, vaultLockedHighTierTagReady: true, vaultPowerGainTagReady: true, vaultCompactCleanBarReady: true, vaultUnlockedCountCueReady: true, vaultSetOneAwayCueReady: true, gearLockBadgeContrastReady: true, autoRulesMobileTabsTouchReady: true, marketDetailToggleTouchReady: true, neonTooltipMobileCleanReady: true, artBadgeTouchReady: true, gearFilterAriaReady: true, vaultCountAttrReady: true, vaultUpgradeGainAttrReady: true, vaultHighTierAttrReady: true, vaultEquippedCountAttrReady: true, vaultZeroOverwritePillReady: true, vaultPillDedupCompactReady: true, allOverlaysTouch40Ready: true, stripTouchTitles: stripTouchTitles };
 })();

@@ -60,6 +60,7 @@
       } catch (_) {}
       if (state.ecoMode) ecoPickReceiptUntil = Date.now() + 1500;
       autoPickedCount++;
+      if (typeof window.__svRecordAutoBurst === 'function') window.__svRecordAutoBurst();
       best.click();
       return true;
     } catch (_) {
@@ -84,6 +85,7 @@
         } else if (levelOverlayShownAt > 0) {
           // Native auto-pick closed the overlay cleanly
           autoPickedCount++;
+          if (typeof window.__svRecordAutoBurst === 'function') window.__svRecordAutoBurst();
           levelOverlayShownAt = 0;
         }
       } else {
@@ -233,6 +235,54 @@
   }
 
 
+  const STANCE_STORAGE_KEY = 'overload_sv_idle_stance_v1';
+  function restoreSavedStance() {
+    try {
+      const saved = localStorage.getItem(STANCE_STORAGE_KEY);
+      if (saved === 'chase' || saved === 'kite') {
+        const s = (typeof state !== 'undefined' ? state : window.state);
+        if (s) {
+          s.settings = s.settings || {};
+          s.settings.aiStance = saved;
+        }
+        const chip = document.getElementById('svIdleStanceChip');
+        if (chip) chip.textContent = saved === 'chase' ? '⚔追击' : '🛡风筝';
+        const pEl = document.getElementById('svAutoIdlePill');
+        if (pEl) {
+          pEl.setAttribute('data-ai-stance', saved);
+          pEl.setAttribute('data-stance-persisted', '1');
+          pEl.setAttribute('aria-label', saved === 'chase' ? '自动挂机运行中（已记忆姿态：极限追击）' : '自动挂机运行中（已记忆姿态：稳健风筝）');
+        }
+      }
+    } catch (_) {}
+  }
+
+  function toggleQuickStance() {
+    const s = (typeof state !== 'undefined' ? state : window.state);
+    if (!s) return 'kite';
+    s.settings = s.settings || {};
+    const cur = s.settings.aiStance === 'chase' ? 'chase' : 'kite';
+    const next = cur === 'chase' ? 'kite' : 'chase';
+    s.settings.aiStance = next;
+    try { localStorage.setItem(STANCE_STORAGE_KEY, next); } catch (_) {}
+    try {
+      const chip = document.getElementById('svIdleStanceChip');
+      if (chip) chip.textContent = next === 'chase' ? '⚔追击' : '🛡风筝';
+      const pEl = document.getElementById('svAutoIdlePill');
+      if (pEl) {
+        pEl.setAttribute('data-ai-stance', next);
+        pEl.setAttribute('data-stance-persisted', '1');
+        pEl.setAttribute('aria-label', next === 'chase' ? '自动挂机运行中（已记忆姿态：极限追击）' : '自动挂机运行中（已记忆姿态：稳健风筝）');
+      }
+      if (typeof toast === 'function') toast(next === 'chase' ? '⚔ 挂机姿态：极限追击' : '🛡 挂机姿态：稳健风筝', '#7dd3fc');
+    } catch (_) {}
+    return next;
+  }
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', restoreSavedStance);
+    else setTimeout(restoreSavedStance, 0);
+  }
+
   (function injectAutoIdlePill() {
     if (typeof document === 'undefined' || document.getElementById('svAutoIdlePill')) return;
     const st = document.createElement('style');
@@ -329,6 +379,9 @@
     });
     document.body.appendChild(pill);
     let autoIdleStartedAt = 0;
+  let totalIdleSafeMs = 0;
+  let idleEnabledThisRun = false;
+  let lastIdleTickTs = 0;
     let prevIdleBossDefeated = false;
     let bossClearResumeUntil = 0;
     setInterval(function () {
@@ -347,9 +400,41 @@
       }
       const ovOpen = document.querySelectorAll('.overlay.show').length > 0;
       pill.style.display = (active && !ovOpen) ? 'inline-flex' : 'none';
+      pill.setAttribute('data-auto-active', active ? '1' : '0');
+      pill.setAttribute('data-autopick-count', String(autoPickedCount || 0));
+      pill.setAttribute('data-idle-stance', (s && s.settings && s.settings.aiStance === 'chase') ? 'chase' : 'kite');
+      pill.setAttribute('aria-pressed', active ? 'true' : 'false');
+      if (active) pill.setAttribute('data-auto-picks', String(autoPickedCount || 0));
+      pill.setAttribute('data-idle-minutes', String((active && autoIdleStartedAt) ? Math.floor((Date.now() - autoIdleStartedAt) / 60000) : 0));
+      const nowIdleTs = Date.now();
+      if (st && st.mode === 'play' && Number(st.time || 0) < 3 && totalIdleSafeMs > 0 && !active) {
+        totalIdleSafeMs = 0;
+        idleEnabledThisRun = false;
+      }
+      if (active) {
+        idleEnabledThisRun = true;
+        if (lastIdleTickTs > 0 && nowIdleTs > lastIdleTickTs && (nowIdleTs - lastIdleTickTs) < 5000) {
+          totalIdleSafeMs += (nowIdleTs - lastIdleTickTs);
+        }
+        lastIdleTickTs = nowIdleTs;
+      } else {
+        lastIdleTickTs = 0;
+      }
+      pill.setAttribute('data-eco-mode', Boolean(s && s.ecoMode) ? '1' : '0');
       if (active && !ovOpen && Date.now() > armedAt + 2500) {
         const mins = autoIdleStartedAt ? Math.floor((Date.now() - autoIdleStartedAt) / 60000) : 0;
         const durTxt = mins > 0 ? ` · 已托管${mins}分` : '';
+        const ruleTag = (function () {
+          try {
+            const ar = s && s.autoRules;
+            if (!ar) return '融合优先';
+            if (ar.preferFusion !== false && ar.preferEvo !== false) return '融合进化优先';
+            if (ar.preferSurvivability) return '生存稳健';
+            return '均衡成长';
+          } catch (_) { return '融合优先'; }
+        })();
+        pill.setAttribute('data-rule-summary', ruleTag);
+        pill.title = '自动托管策略：' + ruleTag;
         const isLowHpEvade = Date.now() < lowHpEvadeUntil;
         pill.classList.toggle('idle-lowhp', isLowHpEvade);
         const isMagnetSeek = Date.now() < magnetSeekUntil;
@@ -360,6 +445,7 @@
         const isVeteranCruise = !isLowHpEvade && !isMagnetSeek && autoPickedCount >= 10;
         pill.classList.toggle('idle-veteran', isVeteranCruise);
         const fusedCnt = (s && Array.isArray(s.activeCombos)) ? s.activeCombos.length : 0;
+        pill.setAttribute('data-fused-count', String(fusedCnt));
         const fusedTxt = fusedCnt >= 2 ? ` · 👑双超武托管(${fusedCnt})` : (fusedCnt > 0 ? ` · 神器×${fusedCnt}` : '');
         const magnetTxt = (isMagnetSeek && !isLowHpEvade) ? ' · 🧲自动吸宝' : '';
         const pickTxt = (autoPickedCount > 0 ? (autoPickedCount >= 5 ? ` · 选卡${autoPickedCount}·🛡稳健` : ` · 选卡${autoPickedCount}`) : '') + fusedTxt;
@@ -386,6 +472,38 @@
         else pill.textContent = ((s && s.ecoMode) ? ('🔋 省电托管 · 巡航合神器' + (fusedCnt > 0 ? ' · ⚡超武稳刷' : '')) : '🤖 智能托管 · 巡航合神器') + ecoPickTxt + durTxt + fiveMinSteadyTxt + pickTxt + twentyPicksTxt + magnetPickedTxt + healthyCruiseTxt + noHitCruiseTxt + latePhaseTxt;
       }
     }, 300);
+  })();
+
+  // M278-C2: Consolidated burst auto-pick summary toast
+  (function setupBurstAutoSummary() {
+    if (typeof window === 'undefined' || window.__SV_BURST_SUMMARY_INIT__) return;
+    window.__SV_BURST_SUMMARY_INIT__ = true;
+    let burstCount = 0;
+    let burstEvoCount = 0;
+    let burstFuseCount = 0;
+    let burstTimer = null;
+    window.__svRecordAutoBurst = function (kind) {
+      burstCount++;
+      if (kind === 'evo') burstEvoCount++;
+      else if (kind === 'fuse' || kind === 'fusion') burstFuseCount++;
+      if (burstTimer) clearTimeout(burstTimer);
+      burstTimer = setTimeout(function () {
+        const n = burstCount;
+        const e = burstEvoCount;
+        const f = burstFuseCount;
+        burstCount = 0;
+        burstEvoCount = 0;
+        burstFuseCount = 0;
+        burstTimer = null;
+        if (n >= 2 && typeof toast === 'function') {
+          const extras = [];
+          if (e > 0) extras.push('进化×' + e);
+          if (f > 0) extras.push('融合×' + f);
+          const tag = extras.length ? '（含' + extras.join('/') + '）' : '';
+          toast('⚡ 连升×' + n + tag + ' 极速自选完成', '#6ef3c5');
+        }
+      }, 420);
+    };
   })();
 
   window.SurvivorModules = window.SurvivorModules || {};
@@ -434,8 +552,13 @@
     idleNoHitCruiseTagReady: true,
     idleRelicSeekTagReady: true,
     idlePortraitToastClearReady: true,
-    idleEcoFifteenSteadyReady: true, fastAutoPickBurstReady: true,
+    idleEcoFifteenSteadyReady: true, fastAutoPickBurstReady: true, burstAutoSummaryReady: true, burstToastCoalesceReady: true, idleRuleSummaryReady: true, quickStanceReady: true, idlePickCounterReady: true, idleStancePersistReady: true, idleStanceAriaReady: true, idleActiveAriaReady: true, idleAutoPickAttrReady: true, idleStanceAttrReady: true, idleMinutesAttrReady: true, idleEcoModeAttrReady: true, idleFusedCountAttrReady: true, toggleQuickStance: toggleQuickStance, restoreSavedStance: restoreSavedStance,
     getAutoPickedCount: function () { return autoPickedCount; },
+    wasIdleEnabledThisRun: function () { return Boolean(idleEnabledThisRun || totalIdleSafeMs > 0 || autoIdleStartedAt > 0 || autoPickedCount > 0); },
+    getSafeIdleMinutes: function () {
+      const liveMs = totalIdleSafeMs > 0 ? totalIdleSafeMs : (autoIdleStartedAt > 0 ? Math.max(0, Date.now() - autoIdleStartedAt) : 0);
+      return Number((liveMs / 60000).toFixed(1));
+    },
     scoreLevelCard: scoreLevelCard,
     pickBestAutoCard: pickBestAutoCard,
     benchmark300: benchmark300,

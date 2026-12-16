@@ -88,12 +88,220 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    @media (hover: none), (pointer: coarse) {
-      #svLvTouchHint { display: block; }
+    body:is(:has(#marketOverlay.show), :has(#relicOverlay.show), :has(#curseOverlay.show), :has(#challengeOverlay.show), :has(#pauseOverlay.show), :has(#overOverlay.show), :has(#archiveOverlay.show), :has(#autoRulesOverlay.show), :has(#metaOverlay.show), :has(#cloudSaveOverlay.show), :has(#buildOverlay.show), :has(#lootModal.show), :has(#svFeedbackModal.open), :has(#ecoOverlay.show)) #svFeedbackBtn,
+    body:is(:has(#marketOverlay.show), :has(#relicOverlay.show), :has(#curseOverlay.show), :has(#challengeOverlay.show), :has(#pauseOverlay.show), :has(#overOverlay.show), :has(#archiveOverlay.show), :has(#autoRulesOverlay.show), :has(#metaOverlay.show), :has(#cloudSaveOverlay.show), :has(#buildOverlay.show), :has(#lootModal.show), :has(#svFeedbackModal.open), :has(#ecoOverlay.show)) #svFeedbackFab,
+    body:is(:has(#marketOverlay.show), :has(#relicOverlay.show), :has(#curseOverlay.show), :has(#challengeOverlay.show), :has(#pauseOverlay.show), :has(#overOverlay.show), :has(#archiveOverlay.show), :has(#autoRulesOverlay.show), :has(#metaOverlay.show), :has(#cloudSaveOverlay.show), :has(#buildOverlay.show), :has(#lootModal.show), :has(#svFeedbackModal.open), :has(#ecoOverlay.show)) .sv-fb-btn,
+    body:is(:has(#marketOverlay.show), :has(#relicOverlay.show), :has(#curseOverlay.show), :has(#challengeOverlay.show), :has(#pauseOverlay.show), :has(#overOverlay.show), :has(#archiveOverlay.show), :has(#autoRulesOverlay.show), :has(#metaOverlay.show), :has(#cloudSaveOverlay.show), :has(#buildOverlay.show), :has(#lootModal.show), :has(#svFeedbackModal.open), :has(#ecoOverlay.show)) #svClarityBtn,
+    body:is(:has(#marketOverlay.show), :has(#relicOverlay.show), :has(#curseOverlay.show), :has(#challengeOverlay.show), :has(#pauseOverlay.show), :has(#overOverlay.show), :has(#archiveOverlay.show), :has(#autoRulesOverlay.show), :has(#metaOverlay.show), :has(#cloudSaveOverlay.show), :has(#buildOverlay.show), :has(#lootModal.show), :has(#svFeedbackModal.open), :has(#ecoOverlay.show)) #svBuildHudBtn,
+    body:is(:has(#marketOverlay.show), :has(#relicOverlay.show), :has(#curseOverlay.show), :has(#challengeOverlay.show), :has(#pauseOverlay.show), :has(#overOverlay.show), :has(#archiveOverlay.show), :has(#autoRulesOverlay.show), :has(#metaOverlay.show), :has(#cloudSaveOverlay.show), :has(#buildOverlay.show), :has(#lootModal.show), :has(#svFeedbackModal.open), :has(#ecoOverlay.show)) #svBuildHudPanel,
+    body:is(:has(#marketOverlay.show), :has(#relicOverlay.show), :has(#curseOverlay.show), :has(#challengeOverlay.show), :has(#pauseOverlay.show), :has(#overOverlay.show), :has(#archiveOverlay.show), :has(#autoRulesOverlay.show), :has(#metaOverlay.show), :has(#cloudSaveOverlay.show), :has(#buildOverlay.show), :has(#lootModal.show), :has(#svFeedbackModal.open), :has(#ecoOverlay.show)) #svAutoIdlePill,
+    body:is(:has(#marketOverlay.show), :has(#relicOverlay.show), :has(#curseOverlay.show), :has(#challengeOverlay.show), :has(#pauseOverlay.show), :has(#overOverlay.show), :has(#archiveOverlay.show), :has(#autoRulesOverlay.show), :has(#metaOverlay.show), :has(#cloudSaveOverlay.show), :has(#buildOverlay.show), :has(#lootModal.show), :has(#svFeedbackModal.open), :has(#ecoOverlay.show)) #eventBanner,
+    body:is(:has(#marketOverlay.show), :has(#relicOverlay.show), :has(#curseOverlay.show), :has(#challengeOverlay.show), :has(#pauseOverlay.show), :has(#overOverlay.show), :has(#archiveOverlay.show), :has(#autoRulesOverlay.show), :has(#metaOverlay.show), :has(#cloudSaveOverlay.show), :has(#buildOverlay.show), :has(#lootModal.show), :has(#svFeedbackModal.open), :has(#ecoOverlay.show)) #bossWarnBanner,
+    body:is(:has(#marketOverlay.show), :has(#relicOverlay.show), :has(#curseOverlay.show), :has(#challengeOverlay.show), :has(#pauseOverlay.show), :has(#overOverlay.show), :has(#archiveOverlay.show), :has(#autoRulesOverlay.show), :has(#metaOverlay.show), :has(#cloudSaveOverlay.show), :has(#buildOverlay.show), :has(#lootModal.show), :has(#svFeedbackModal.open), :has(#ecoOverlay.show)) #toastBox {
+      display: none !important;
+      pointer-events: none !important;
     }
-    @media (hover: hover) and (pointer: fine) {
+    @media (min-width: 900px) and (min-height: 520px) {
+      #levelOverlay.show .card > :first-child,
+      #levelOverlay.show .up-card > :first-child,
+      #levelOverlay.show .lv-card > :first-child {
+        padding-right: 32px !important;
+        box-sizing: border-box !important;
+      }
+    }
+    @media (min-width: 1100px) {
+      #hud .hud-right {
+        flex-wrap: nowrap !important;
+        max-width: none !important;
+      }
+      #hud .hud-btn {
+        white-space: nowrap !important;
+      }
+    }
+    @media (hover: none) and (pointer: coarse), (max-width: 920px) {
+      #marketOverlay.show #btnNextStage,
+      #marketOverlay.show .mk-tab,
+      #marketOverlay.show .tab-btn,
+      #marketOverlay.show .btn,
+      #marketOverlay.show .pill-opt,
+      #relicOverlay.show .btn,
+      #relicOverlay.show .pill-opt,
+      #curseOverlay.show .btn,
+      #curseOverlay.show .pill-opt,
+      #challengeOverlay.show .btn,
+      #challengeOverlay.show .pill-opt,
+      #archiveOverlay.show .btn,
+      #archiveOverlay.show .pill-opt,
+      #autoRulesOverlay.show .btn,
+      #autoRulesOverlay.show .pill-opt,
+      #pauseOverlay.show .btn,
+      #overOverlay.show .btn,
+      #metaOverlay.show .btn,
+      #metaOverlay.show button,
+      #cloudSaveOverlay.show .btn,
+      #cloudSaveOverlay.show button {
+        min-height: 40px !important;
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+        box-sizing: border-box;
+      }
+      #startOverlay.show .ui-detail-toggle,
+      #startOverlay.show #btnOpenDdMode,
+      #startOverlay.show #btnStartReplayTut,
+      #startOverlay.show #btnShowMoreDiffs,
+      #startOverlay.show #btnRerollStartW,
+      #startOverlay.show .btn-sm {
+        min-height: 40px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-sizing: border-box;
+      }
+      #hud .hud-btn {
+        min-height: 40px !important;
+        min-width: 40px !important;
+        padding-top: 4px !important;
+        padding-bottom: 4px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-sizing: border-box;
+      }
+      @media (max-width: 960px) and (max-height: 460px) {
+        #tutCard {
+          top: auto !important;
+          bottom: 12px !important;
+          left: auto !important;
+          right: 118px !important;
+          transform: none !important;
+          padding: 6px 10px !important;
+          max-width: min(310px, calc(100vw - 440px)) !important;
+        }
+        #tutCard .tut-body {
+          margin: 3px 0 5px !important;
+          font-size: 11px !important;
+          line-height: 1.3 !important;
+        }
+        #hud .hud-right {
+          flex-wrap: nowrap !important;
+          gap: 3px !important;
+        }
+        #hud .hud-btn {
+          min-height: 40px !important;
+          min-width: 40px !important;
+          padding: 2px 6px !important;
+          font-size: 10.5px !important;
+          white-space: nowrap !important;
+        }
+      }
+      #btnTutSkip,
+      #btnTutNext,
+      #pauseOverlay.show .pill-opt,
+      #pauseOverlay.show .ui-detail-toggle,
+      #startOverlay.show .pill-opt,
+      #startOverlay.show .ui-detail-toggle,
+      #startOverlay.show .btn,
+      #startOverlay.show #btnArtModeBadge,
+      #startOverlay.show #svDiffCollapseBtn,
+      #startOverlay.show .sv-starter-pill,
+      #ecoOverlay.show button,
+      #ecoOverlay.show .btn,
+      #ecoOverlay.show .pill-opt {
+        min-height: 40px !important;
+        padding: 6px 12px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        box-sizing: border-box;
+      }
+      #hud .hud-right.mob-folded .hud-sec-btn {
+        display: none !important;
+      }
+    }
+    @media (max-height: 500px) and (max-width: 960px) {
+      #hud .hud-right.mob-folded .hud-sec-btn {
+        display: none !important;
+      }
+      #hud #btnHudMore {
+        display: inline-flex !important;
+      }
+      #dashSub {
+        display: none !important;
+      }
+    }
+    #lvPlanBox button,
+    #lvPlanBox .btn,
+    #lvPlanBox .pill-opt {
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+    }
+    #levelOverlay.show .evo-card {
+      position: relative;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.28) !important;
+    }
+    #levelOverlay.show .evo-card::after {
+      content: '⚡ 推荐优先拿下超武进化';
+      display: block;
+      margin-top: 6px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(250, 204, 21, 0.16);
+      border: 1px solid rgba(250, 204, 21, 0.45);
+      color: #fef08a;
+      font: 700 10.5px/1.35 system-ui, sans-serif;
+      text-align: center;
+    }
+    @media (max-width: 560px) {
+      #curseOverlay .panel-title {
+        font-size: clamp(14px, 4.1vw, 17px) !important;
+        line-height: 1.32 !important;
+        text-wrap: balance;
+      }
+      #challengeOverlay .card > div:first-child {
+        flex-wrap: wrap !important;
+        gap: 4px 8px !important;
+        align-items: center !important;
+      }
+      #challengeOverlay .card .tag {
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
+      }
+      #marketOverlay details > div {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+        align-items: stretch !important;
+      }
+      #marketOverlay details > div > span:first-child {
+        grid-column: 1 / -1 !important;
+      }
+      #marketOverlay details > div > button {
+        width: 100% !important;
+        justify-content: center !important;
+        text-align: center !important;
+      }
+    }
+    @media (hover: none), (pointer: coarse), (max-width: 768px), (max-height: 460px) {
+      #svLvTouchHint { display: block !important; }
+      .sv-keycap-badge, #svLvKeyFooter { display: none !important; }
+    }
+    @media (hover: hover) and (pointer: fine) and (min-width: 769px) and (min-height: 461px) {
       .sv-keycap-badge { display: inline-block; }
       #svLvKeyFooter { display: block; }
+    }
+
+    #levelOverlay .lv-card:active,
+    #levelOverlay .upgrade-card:active,
+    #levelOverlay .card:active {
+      transform: scale(0.975) !important;
+      border-color: #fde047 !important;
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.55), 0 0 18px rgba(56, 189, 248, 0.45) !important;
+      transition: transform 60ms ease-out, box-shadow 80ms ease-out !important;
+    }
+
+    body:has(#cloudSaveOverlay.show, #metaOverlay.show, #archiveOverlay.show, #autoRulesOverlay.show, #buildOverlay.show, #svFeedbackModal.open) #svQuickStartBar {
+      display: none !important;
+      pointer-events: none !important;
     }
   `;
   document.head.appendChild(style);
@@ -108,6 +316,8 @@
   }
 
   function decorateCards() {
+    const ovK = document.getElementById('levelOverlay');
+    if (ovK) ovK.setAttribute('data-kbd-hints', (window.innerWidth >= 900 && window.innerHeight >= 520) ? '1' : '0');
     const cards = getLevelCards();
     const comboIdxs = [];
     cards.forEach((card, idx) => {
@@ -136,6 +346,11 @@
     if (ov && ov.classList.contains('show')) {
       const rBtn = ov.querySelector('#btnRerollLevel, #btnLvReroll, button[id*="reroll" i]') ||
         Array.from(ov.querySelectorAll('button')).find((b) => (b.textContent || '').includes('刷新') && b.offsetWidth > 0);
+      if (rBtn) {
+        const mLeft = (rBtn.textContent || '').match(/(\d+)/);
+        const rLeft = rBtn.disabled ? 0 : (mLeft ? Number(mLeft[1]) : 1);
+        rBtn.setAttribute('data-reroll-left', String(rLeft));
+      }
       if (rBtn && !rBtn.querySelector('.sv-keycap-inline')) {
         const kb = document.createElement('span');
         kb.className = 'sv-keycap-badge sv-keycap-inline';
@@ -205,9 +420,10 @@
 
   function applyFocus(nextIdx) {
     const cards = getLevelCards();
-    if (!cards.length) { focusedIdx = -1; syncFooterText(); return false; }
+    if (!cards.length) { focusedIdx = -1; const ovF0 = document.getElementById('levelOverlay'); if (ovF0) ovF0.setAttribute('data-focused-idx', '-1'); syncFooterText(); return false; }
     focusedIdx = ((nextIdx % cards.length) + cards.length) % cards.length;
     cards.forEach((c, i) => c.classList.toggle('sv-keycap-focus', i === focusedIdx));
+    const ovF = document.getElementById('levelOverlay'); if (ovF) ovF.setAttribute('data-focused-idx', String(focusedIdx));
     const focusedCard = cards[focusedIdx];
     const isFuseReadyCard = Boolean(focusedCard && (focusedCard.classList.contains('sv-synergy-card-ready') || focusedCard.classList.contains('sv-ready-fusion') || focusedCard.querySelector('.sv-synergy-pulse, .sv-instant-fuse')));
     const isRecCard = Boolean(isFuseReadyCard || (focusedCard && (focusedCard.classList.contains('sv-synergy-card') || focusedCard.classList.contains('sv-synergy-best') || focusedCard.querySelector('.sv-synergy-badge'))));
@@ -332,7 +548,9 @@
         try { decorateCards(); } finally { _decorRunning = false; }
       });
     }
+    if (document.body) document.body.setAttribute('data-levelup-open', ov.classList.contains('show') ? '1' : '0');
     new MutationObserver(function () {
+      if (document.body) document.body.setAttribute('data-levelup-open', ov.classList.contains('show') ? '1' : '0');
       if (ov.classList.contains('show')) {
         scheduleDecorate();
       } else if (focusedIdx >= 0) {
@@ -350,11 +568,53 @@
     }
   }
 
+  // RT201-C2: Mobile Portrait & Landscape Level-Up Compact Fit Guard (zero bottom clip)
+  (function injectLevelCompactStyle() {
+    try {
+      const st = document.createElement('style');
+      st.id = 'svLevelMobileCompactFit';
+      st.textContent = '@media (max-width:520px){#levelOverlay .panel{padding:8px 10px 8px!important;}#levelOverlay .grid-3{gap:6px!important;}#levelOverlay .card{padding:7px 10px!important;gap:3px!important;}#levelOverlay .card canvas,#levelOverlay .card .preview-box,#levelOverlay .card .skill-preview{height:46px!important;max-height:46px!important;}}@media (max-height:460px){#levelOverlay .panel{padding:7px 12px 10px!important;max-height:96vh!important;}#levelOverlay .card{padding:6px 9px!important;gap:3px!important;}#levelOverlay .card canvas,#levelOverlay .card .preview-box,#levelOverlay .card .skill-preview{height:44px!important;max-height:44px!important;}}';
+      document.head.appendChild(st);
+    } catch (_) {}
+  })();
+
+  function syncMobileHudFold() {
+    const hr = document.querySelector('.hud-right');
+    if (hr && (window.innerWidth < 560 || (window.innerHeight <= 500 && window.innerWidth <= 960))) {
+      hr.classList.add('mob-folded');
+    }
+  }
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', observeOverlay);
+    document.addEventListener('DOMContentLoaded', function () { observeOverlay(); syncMobileHudFold(); });
   } else {
     observeOverlay();
+    syncMobileHudFold();
   }
 
-  window.__svLevelupKeys = { ready: true, highContrastBadges: true, touchScrollGuardReady: true, arrowConfirmReady: true, hotkeyRerollReady: true, rerollKeycapBadgeReady: true, levelCardKeycapReady: true, levelKeyPressFeedbackReady: true, mouseClearKeyFocusReady: true, levelOverlayCloseFocusResetReady: true, escClearKeyFocusReady: true, levelKeyConfirmFlashReady: true, levelRerollPulseReady: true, levelArrowNavReady: true, rerollFocusResetReady: true, keyPickConfirmFlashReady: true, escBlurHintReady: true, pickCleanFocusReady: true, keyPickBestComboGlowReady: true, keyFocusFooterSyncReady: true, keyPickFlashReceiptReady: true, keyFooterBestComboTipReady: true, keyFooterRerollHintReady: true, keyFooterSingleCardTipReady: true, keyFooterTwoCardTipReady: true, keyFooterFocusEscTipReady: true, keyFooterEnterRecTipReady: true, keyTabCycleFocusReady: true, keyEnterDirectRecPickReady: true, keyFocusRecHighlightTipReady: true, keyLastRerollWarnTipReady: true, keyFooterInstantFuseTipReady: true, keyFooterLastChanceRerollTipReady: true, keyFooterEnterFuseTipReady: true, keyFooterOverflowGuardReady: true, keyFooterDualRecTipReady: true, keyFooterFinalGambleTipReady: true, levelKeyObserverStormGuardReady: true, mobileTapSelectHintReady: true, triggerIndex, decorateCards, applyFocus };
+  try {
+    const tutFixSt = document.createElement('style');
+    tutFixSt.id = 'svRt220TutLandscapeStyle';
+    tutFixSt.textContent = '@media (max-width:960px) and (max-height:460px){body #tutCard{top:auto!important;bottom:12px!important;left:auto!important;right:162px!important;transform:none!important;max-width:min(310px,calc(100vw - 494px))!important;padding:6px 10px!important;}body #tutCard .tut-body{margin:2px 0 4px!important;font-size:11px!important;line-height:1.25!important;}}';
+    document.head.appendChild(tutFixSt);
+  } catch (_) {}
+  // M459-C2: 180ms mis-tap guard on mobile/compact #levelOverlay.show for trusted user taps only (zero impact on auto-idle/programmatic selection)
+  let lvShowTs = 0;
+  try {
+    const lvOvGuard = document.getElementById('levelOverlay');
+    if (lvOvGuard && typeof MutationObserver !== 'undefined') {
+      new MutationObserver(function () {
+        if (lvOvGuard.classList.contains('show')) lvShowTs = Date.now();
+      }).observe(lvOvGuard, { attributes: true, attributeFilter: ['class'] });
+      lvOvGuard.addEventListener('click', function (e) {
+        if (!e.isTrusted) return;
+        const isCompact = window.innerWidth <= 960 || window.innerHeight <= 500;
+        if (isCompact && lvShowTs > 0 && (Date.now() - lvShowTs) < 180) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+    }
+  } catch (_) {}
+
+  window.__svLevelupKeys = { ready: true, mobileLevelupMistapGuardReady: true, startAllTouch40Ready: true, mobileHudBtnTouch40Ready: true, hudSingleRowLandscapeReady: true, landscapeTutCenterClearReady: true, landscapeTutSpriteClearReady: true, landscapeTutConsumablesClearReady: true, pcKeycapHeaderClearReady: true, pcHudSingleRowReady: true, highContrastBadges: true, touchScrollGuardReady: true, arrowConfirmReady: true, hotkeyRerollReady: true, rerollKeycapBadgeReady: true, levelCardKeycapReady: true, levelKeyPressFeedbackReady: true, mouseClearKeyFocusReady: true, levelOverlayCloseFocusResetReady: true, escClearKeyFocusReady: true, levelKeyConfirmFlashReady: true, levelRerollPulseReady: true, levelArrowNavReady: true, rerollFocusResetReady: true, keyPickConfirmFlashReady: true, escBlurHintReady: true, pickCleanFocusReady: true, keyPickBestComboGlowReady: true, keyFocusFooterSyncReady: true, keyPickFlashReceiptReady: true, keyFooterBestComboTipReady: true, keyFooterRerollHintReady: true, keyFooterSingleCardTipReady: true, keyFooterTwoCardTipReady: true, keyFooterFocusEscTipReady: true, keyFooterEnterRecTipReady: true, keyTabCycleFocusReady: true, keyEnterDirectRecPickReady: true, keyFocusRecHighlightTipReady: true, keyLastRerollWarnTipReady: true, keyFooterInstantFuseTipReady: true, keyFooterLastChanceRerollTipReady: true, keyFooterEnterFuseTipReady: true, keyFooterOverflowGuardReady: true, keyFooterDualRecTipReady: true, keyFooterFinalGambleTipReady: true, levelKeyObserverStormGuardReady: true, mobileTapSelectHintReady: true, marketMobileTouchCleanReady: true, modalSuiteHudCleanReady: true, lvPlanNoWrapReady: true, curseAutoBtnTouchReady: true, curseTitleBalanceReady: true, challengeHeaderWrapReady: true, marketAutoPrepGridReady: true, allModalsZeroBleedReady: true, metaCloudTouchReady: true, buildLootHudCleanReady: true, startMobileTouchCleanReady: true, feedbackModalHudCleanReady: true, hudBtnTouchLiftReady: true, evoCardActionCueReady: true, levelMobileKeycapCleanReady: true, cardTapFeedbackReady: true, quickStartModalZeroBleedReady: true, mobHudFoldRestoreReady: true, landscapeDashSubCleanReady: true, tutPauseTouchReady: true, rerollLeftAttrReady: true, ecoModalCleanTouchReady: true, levelupOpenAttrReady: true, levelFocusedIdxAttrReady: true, levelKbdHintsAttrReady: true, levelMobileCompactFitReady: true, triggerIndex, decorateCards, applyFocus };
 })();

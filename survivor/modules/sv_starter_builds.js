@@ -79,18 +79,20 @@
     }
     @media (max-width: 640px) {
       #svStarterStrip {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
+        flex-wrap: wrap;
+        overflow-x: visible;
         padding-bottom: 2px;
-        padding-right: 18px;
-        -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
-        mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
+        padding-right: 0;
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+      #svStarterStrip > span:first-child {
+        flex: 1 0 100%;
+        margin-bottom: 2px;
       }
       #svStarterStrip::-webkit-scrollbar { display: none; }
-      .sv-starter-pill { min-height: 40px; padding: 6px 11px; }
-      #svStarterScrollArrow { min-width: 36px !important; min-height: 40px !important; }
+      .sv-starter-pill { min-height: 38px; padding: 5px 10px; }
+      #svStarterScrollArrow { display: none !important; }
     }
     #svStarterHint {
       font-size: 11px;
@@ -142,6 +144,17 @@
       #svStarterStrip::-webkit-scrollbar { display: none; }
       .sv-starter-pill { min-height: 36px; padding: 5px 10px; font-size: 11.5px; }
     }
+
+    @media (max-width: 900px), (max-height: 500px) {
+      #startOverlay.show {
+        align-items: flex-start !important;
+        padding-top: 8px !important;
+      }
+      #startOverlay .panel {
+        margin-top: 0 !important;
+        max-height: calc(100vh - 76px) !important;
+      }
+    }
   `;
   document.head.appendChild(style);
 
@@ -190,6 +203,7 @@
       }
       if (hintEl) {
         hintEl.style.color = '#6ef3c5';
+        const stOvM = document.getElementById('startOverlay'); if (stOvM) stOvM.setAttribute('data-matched-weapons', String(matchedNames.length));
         hintEl.textContent = `已命中「${matchedNames.join(' / ')}」· 目标合【${preset.target}】`;
       }
       return 1;
@@ -211,6 +225,7 @@
   function mountStrip() {
     const grid = document.getElementById('startWeaponGrid');
     if (!grid || document.getElementById('svStarterStrip')) return;
+    const stOvCnt = document.getElementById('startOverlay'); if (stOvCnt) stOvCnt.setAttribute('data-preset-count', String(PRESETS.length));
     const strip = document.createElement('div');
     strip.id = 'svStarterStrip';
     strip.innerHTML = '<span id="svStarterLabel" style="white-space:nowrap;flex-shrink:0;">热门融合流派：</span>';
@@ -230,15 +245,73 @@
         : `${preset.label}（${preset.tip}）`;
       btn.appendChild(lblSpan);
       btn.dataset.presetId = preset.id;
+      btn.setAttribute('data-starter-id', preset.id);
+      btn.setAttribute('aria-pressed', 'false');
       btn.addEventListener('click', function () {
         activePreset = preset;
-        strip.querySelectorAll('.sv-starter-pill').forEach((el) => el.classList.remove('active'));
+        strip.querySelectorAll('.sv-starter-pill').forEach((el) => { el.classList.remove('active'); el.setAttribute('aria-pressed', 'false'); });
         btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
+        const stOv = document.getElementById('startOverlay'); if (stOv) stOv.setAttribute('data-selected-starter', preset.id);
         applyPreset(preset, grid, hintEl, true);
+        const tagMap = {
+          railstorm: '⚡ 连锁清屏 · 脉冲+电弧高覆盖推图',
+          bladehive: '🔥 贴脸旋风 · 光刃+蜂群高频割草',
+          frostshatter: '❄ 控场冰爆 · 冻束+冰核稳健推进',
+        };
+        if (hintEl && tagMap[preset.id]) {
+          hintEl.setAttribute('data-starter-tagline', tagMap[preset.id]);
+          hintEl.textContent = tagMap[preset.id];
+        }
       });
       strip.appendChild(btn);
     });
 
+    // M358-C2: 10-Min Turbo Mode quick toggle pill inside starter strip
+    const TURBO_KEY = 'sv_turbo_mode_v1';
+    let turboEnabled = false;
+    try { turboEnabled = localStorage.getItem(TURBO_KEY) === '1'; } catch (_) {}
+    const turboBtn = document.createElement('button');
+    turboBtn.type = 'button';
+    turboBtn.id = 'svTurboModeBtn';
+    turboBtn.className = 'sv-starter-pill';
+    turboBtn.style.cssText = 'border-color:rgba(250,204,21,0.55);color:#fef08a;flex-shrink:0;';
+    function syncTurboUi() {
+      turboBtn.textContent = turboEnabled ? '⚡ 10分极速:开' : '⏱ 10分极速:关';
+      turboBtn.classList.toggle('active', turboEnabled);
+      turboBtn.setAttribute('aria-pressed', turboEnabled ? 'true' : 'false');
+      try {
+        const st = (typeof state !== 'undefined' && state) ? state : window.state;
+        if (st) {
+          st.settings = st.settings || {};
+          st.settings.turbo10m = turboEnabled;
+        }
+      } catch (_) {}
+    }
+    turboBtn.addEventListener('click', function () {
+      turboEnabled = !turboEnabled;
+      try { localStorage.setItem(TURBO_KEY, turboEnabled ? '1' : '0'); } catch (_) {}
+      syncTurboUi();
+    });
+    syncTurboUi();
+    strip.appendChild(turboBtn);
+    // Apply Turbo stageGoal compression & pacing acceleration when run starts
+    setInterval(function () {
+      try {
+        const st = (typeof state !== 'undefined' && state) ? state : window.state;
+        if (!st || st.mode !== 'play' || st.paused) return;
+        st.settings = st.settings || {};
+        st.settings.turbo10m = turboEnabled;
+        if (turboEnabled && st.stageGoal > 0 && !st._svTurboScaledGoal) {
+          st._svTurboScaledGoal = true;
+          st.stageGoal = Math.max(40, Math.round(st.stageGoal * 0.58));
+        }
+      } catch (_) {}
+    }, 800);
+    window.__svTurboApi = {
+      isTurboMode: function () { return turboEnabled; },
+      setTurboMode: function (v) { turboEnabled = Boolean(v); try { localStorage.setItem(TURBO_KEY, turboEnabled ? '1' : '0'); } catch (_) {} syncTurboUi(); }
+    };
     strip.appendChild(hintEl);
     const wrap = document.createElement('div');
     wrap.className = 'sv-starter-wrap';
@@ -275,6 +348,7 @@
     function applyReplayPref() {
       try {
         const pref = (sessionStorage.getItem('sv_replay_weapon_pref') || '').trim();
+        const prefSrc = (sessionStorage.getItem('sv_replay_weapon_pref_src') || '').trim();
         if (!pref || pref === '初始主武') return false;
         const cards = Array.from(grid.children);
         const match = cards.find((c) => (c.innerText || c.textContent || '').includes(pref));
@@ -285,9 +359,11 @@
           if (typeof match.click === 'function') match.click();
           if (hintEl) {
             hintEl.style.color = '#6ef3c5';
-            hintEl.textContent = '⚡ 已沿用上局主力「' + pref + '」';
+            const prefix = prefSrc === 'rec' ? '🧭 已预选推荐主力「' : (prefSrc === 'starter' ? '⚡ 已切换新手稳过主力「' : '⚡ 已沿用上局主力「');
+            hintEl.textContent = prefix + pref + '」';
           }
           sessionStorage.removeItem('sv_replay_weapon_pref');
+          sessionStorage.removeItem('sv_replay_weapon_pref_src');
           return true;
         }
       } catch (_) {}
@@ -349,6 +425,6 @@
     mountStrip();
   }
 
-  window.__svStarterBuilds = {
-    portraitSwipeReady: true, landscapeTouchReady: true, replayPrefSyncReady: true, matchedPillHighlightReady: true, portraitFadeMaskReady: true, scrollArrowHintReady: true, starterFusionTargetReady: true, starterMatchBadgeReady: true, starterPoolHitCountReady: true, starterMatchScrollCueReady: true, starterPickCenterCueReady: true, starterPresetMatchNameCueReady: true, mobileCompactPillReady: true, landscapeCompactPillReady: true, starterCoreAlignedBadgeReady: true, starterMultiPresetPoolTagReady: true, starterAllPresetJackpotTagReady: true, starterVeteranDualPresetTagReady: true, starterStripOverflowGuardReady: true, starterNewbieCopyPresetTagReady: true, starterTargetEvoNameReady: true, ready: true, count: PRESETS.length };
+  window.__svStarterBuilds = { starterPillAriaReady: true, starterSelectedAttrReady: true, starterPresetCountAttrReady: true, starterMatchedWeaponsAttrReady: true, turboModeToggleReady: true, isTurboMode: function () { return Boolean(window.__svTurboApi && window.__svTurboApi.isTurboMode()); }, setTurboMode: function (v) { if (window.__svTurboApi) window.__svTurboApi.setTurboMode(v); },
+    portraitSwipeReady: true, landscapeTouchReady: true, replayPrefSyncReady: true, prefSourceLabelReady: true, matchedPillHighlightReady: true, portraitFadeMaskReady: true, scrollArrowHintReady: true, starterFusionTargetReady: true, starterMatchBadgeReady: true, starterPoolHitCountReady: true, starterMatchScrollCueReady: true, starterPickCenterCueReady: true, starterPresetMatchNameCueReady: true, mobileCompactPillReady: true, landscapeCompactPillReady: true, starterCoreAlignedBadgeReady: true, starterMultiPresetPoolTagReady: true, starterAllPresetJackpotTagReady: true, starterVeteranDualPresetTagReady: true, starterStripOverflowGuardReady: true, starterNewbieCopyPresetTagReady: true, starterTargetEvoNameReady: true, starterStripPortraitNoClipReady: true, ready: true, startPanelNoTopClipReady: true, starterTaglineReady: true, count: PRESETS.length };
 })();

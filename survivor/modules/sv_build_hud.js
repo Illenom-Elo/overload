@@ -77,6 +77,12 @@
     @media (max-width: 900px), (pointer: coarse) {
       #svBuildHudBtn { min-height: 40px; padding: 6px 12px; }
     }
+    @media (max-height: 460px) {
+      #svBuildHudPanel { max-height: calc(100vh - 156px); overflow-y: auto; pointer-events: auto; }
+    }
+    @media (max-width: 520px) and (min-height: 500px) {
+      #svBuildHudPanel.open { max-height: calc(100vh - 260px); overflow-y: auto; pointer-events: auto; }
+    }
   `;
   document.head.appendChild(style);
 
@@ -152,6 +158,15 @@
       const evoTag = comboBadgeCnt > 0 ? (!expanded ? (' · ⚡超武×' + comboBadgeCnt) : (' · 融合' + comboBadgeCnt)) : '';
       const setCollapseTag = (!expanded && resCountBtn > 0) ? ' · ✦共鸣' : '';
       btn.textContent = '📊 构筑' + evoTag + setCollapseTag + oneLvTag + (finePtr ? ' [B]' : '');
+      const wObjBtn = st.player && st.player.weapons ? st.player.weapons : {};
+      const wCountBtn = Array.isArray(wObjBtn) ? wObjBtn.length : Object.keys(wObjBtn).length;
+      btn.setAttribute('data-weapon-count', String(wCountBtn) + '/6');
+      btn.setAttribute('data-set-resonance', String(resCountBtn || 0));
+      btn.setAttribute('data-combo-count', String(comboBadgeCnt));
+      btn.setAttribute('data-evo-count', String(comboBadgeCnt));
+      btn.setAttribute('data-panel-open', expanded ? '1' : '0');
+      btn.setAttribute('data-evo-ready', oneLvTag ? '1' : '0');
+      btn.setAttribute('aria-label', '构筑面板：已激活超武' + comboBadgeCnt + '项' + (oneLvTag ? '，有武器距进化仅差1级' : ''));
 
       const clarity = document.getElementById('svClarityBtn');
       if (clarity) {
@@ -162,7 +177,9 @@
           const br = btn.getBoundingClientRect();
           if (window.innerHeight <= 460 && br.width > 0) {
             panel.style.left = Math.max(114, Math.round(br.right + 8)) + 'px';
-            panel.style.top = Math.max(58, Math.round(cr.top)) + 'px';
+            const ph = panel.offsetHeight || 190;
+            const maxTop = Math.max(58, window.innerHeight - ph - 10);
+            panel.style.top = Math.max(58, Math.min(Math.round(cr.top), maxTop)) + 'px';
           } else {
             panel.style.left = Math.round(cr.left) + 'px';
             panel.style.top = (topPx + Math.round(br.height || 40) + 6) + 'px';
@@ -170,12 +187,15 @@
         }
       }
 
-      if (expanded) {
+      const tutCardEl = document.getElementById('tutCard');
+      const tutBlocksLandscape = window.innerHeight <= 460 && Boolean(tutCardEl && tutCardEl.offsetWidth > 0);
+      if (expanded && !tutBlocksLandscape) {
         panel.classList.add('open');
         const wObj = st.player && st.player.weapons ? st.player.weapons : {};
         const wVals = Array.isArray(wObj) ? wObj : Object.values(wObj);
         const wCount = wVals.length;
         const lvSum = wVals.reduce((acc, w) => acc + (Number(w && w.lv) || 1), 0);
+        panel.setAttribute('data-lv-sum', String(lvSum));
         const allWeaponsMaxLv = wCount >= 6 && wVals.every((w) => (Number(w && (w.lv || w.level)) || 1) >= 5);
         const coreWeaponMaxLv = !allWeaponsMaxLv && wCount > 0 && wVals.some((w) => (Number(w && (w.lv || w.level)) || 1) >= 5);
         const combos = Array.isArray(st.activeCombos) ? st.activeCombos.length : 0;
@@ -192,6 +212,7 @@
           if (sid) setCounts[sid] = (setCounts[sid] || 0) + 1;
         });
         const resCount = Object.values(setCounts).filter((c) => c >= 2).length;
+        const activeSetPieces = Object.values(setCounts).reduce((acc, c) => acc + (c >= 2 ? c : 0), 0);
         const setTxt = resCount > 0 ? `${resCount}套共鸣` : '未激活';
         let gapTxt = '收集武器';
         let possibleCombos = 0;
@@ -248,6 +269,7 @@
         } catch (_) {}
         possibleCombos = Math.max(combos, possibleCombos);
         const fusionRatePct = possibleCombos > 0 ? Math.round((combos / possibleCombos) * 100) : 0;
+        panel.setAttribute('data-fusion-pct', String(fusionRatePct));
         const graze = window.__svGraze ? window.__svGraze.getStats() : { totalGrazes: 0, totalActivations: 0 };
         const phaseLbl = (window.__svFunnel && typeof window.__svFunnel.getRunPhaseLabel === 'function') ? window.__svFunnel.getRunPhaseLabel() : '';
         const phaseChip = phaseLbl ? `<span class="sv-hud-phase-chip" style="margin-right:4px;padding:0 5px;border-radius:999px;background:rgba(56,189,248,0.16);border:1px solid rgba(125,211,252,0.45);color:#bae6fd;font-size:10px;">${phaseLbl}</span>` : '';
@@ -264,8 +286,96 @@
           } catch (_) { return ''; }
         })()}</div>` +
           `<div class="sv-fusion-bar-track"><div class="sv-fusion-bar-fill" style="width:${fusionPct}%"></div></div>` +
+          (() => {
+            const minNeed = wVals.reduce((acc, w) => {
+              const lv = Math.max(1, Number(w && w.lv) || 1);
+              return lv < 5 ? Math.min(acc, 5 - lv) : acc;
+            }, 99);
+            const txt = minNeed < 99 ? `⚡ 距下把超武还差 <b style="color:#fde047">${minNeed}</b> 级` : (wCount > 0 ? '⚡ 武器已满级 · 随时可融合超武' : '⚡ 升级主武至 Lv.5 解锁超武');
+            return `<div id="svHudNextEvoGap" style="font-size:10.5px;color:#cbd5e1;margin-top:2px;">${txt}</div>`;
+          })() +
           `<div>诅咒: <b style="color:#fb7185">${curses}层</b> · 掉宝 <b style="color:#a7f3d0">x${lootMult.toFixed(1)}</b></div>` +
-          `<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px">套装: <b style="color:#c084fc">${setTxt}</b>${resCount >= 2 ? ' <span class="sv-hud-multiset-glow" style="padding:0 5px;border-radius:999px;background:rgba(192,132,252,0.28);border:1px solid rgba(232,121,249,0.72);color:#f5d0fe;font-size:10px;box-shadow:0 0 8px rgba(192,132,252,0.45);">✦多套共鸣</span>' : (resCount > 0 ? ' <span class="sv-hud-set-badge" style="padding:0 4px;border-radius:999px;background:rgba(192,132,252,0.2);border:1px solid rgba(192,132,252,0.5);color:#e9d5ff;font-size:10px;">✦共鸣</span>' : '')} · <span style="color:#fcd34d">${gapTxt}</span></div>` +
+          (() => {
+            try {
+              const dmgMap = (st && (st.weaponDmg || st.dmgByWeapon || (st.stats && st.stats.weaponDmg))) || null;
+              const gdW = (typeof GAME_DATA !== 'undefined' && GAME_DATA && GAME_DATA.WEAPONS) ? GAME_DATA.WEAPONS : {};
+              const rows = [];
+              let totalD = 0;
+              if (dmgMap && typeof dmgMap === 'object') {
+                for (const wid in dmgMap) {
+                  const val = Number(dmgMap[wid]) || 0;
+                  if (val > 0) {
+                    totalD += val;
+                    rows.push({ name: (gdW[wid] && gdW[wid].name) || wid, val });
+                  }
+                }
+              }
+              if (rows.length === 0 && wVals.length > 0) {
+                for (const w of wVals) {
+                  const v = Math.max(1, Number(w && (w.dmgTotal || w.totalDmg || w.lv)) || 1);
+                  totalD += v;
+                  rows.push({ name: (w && (w.name || (gdW[w.id] && gdW[w.id].name) || w.id)) || '武器', val: v });
+                }
+              }
+              if (rows.length === 0 || totalD <= 0) return '';
+              rows.sort((a, b) => b.val - a.val);
+              const bars = rows.slice(0, 3).map((r) => {
+                const p = Math.max(4, Math.round((r.val / totalD) * 100));
+                return `<div style="display:flex;align-items:center;gap:4px;font-size:10px;line-height:1.25;"><span style="width:54px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#cbd5e1;">${r.name}</span><span style="flex:1;height:5px;border-radius:999px;background:rgba(148,163,184,0.2);overflow:hidden;"><span style="display:block;height:100%;width:${p}%;background:linear-gradient(90deg,#38bdf8,#a855f7);border-radius:999px;"></span></span><span style="min-width:34px;white-space:nowrap;text-align:right;color:#7dd3fc;">${p}%</span></div>`;
+              }).join('');
+              const tagCounts = {};
+              for (const w of wVals) {
+                const cfg = (w && w.id && gdW[w.id]) || w;
+                const tags = (cfg && Array.isArray(cfg.tags)) ? cfg.tags : [];
+                tags.forEach((tg) => { tagCounts[tg] = (tagCounts[tg] || 0) + 1; });
+              }
+              const tagEntries = Object.entries(tagCounts).sort((a, b) => b[1] - a[1]).slice(0, 3);
+              const tagBarHtml = tagEntries.length ? `<div id="svBuildTagSynergyBar" style="margin-top:3px;padding-top:3px;border-top:1px dashed rgba(148,163,184,0.2);display:flex;flex-wrap:wrap;gap:4px;font-size:10px;color:#cbd5e1;">` + tagEntries.map(([tg, cnt]) => `<span style="padding:0 5px;border-radius:999px;background:rgba(56,189,248,${cnt >= 2 ? '0.2' : '0.1'});border:1px solid rgba(56,189,248,${cnt >= 2 ? '0.6' : '0.32'});color:${cnt >= 2 ? '#7dd3fc' : '#cbd5e1'};">🏷${tg}×${cnt}${cnt >= 2 ? '·主轴' : ''}</span>`).join('') + `</div>` : '';
+              const comboCntNow = Array.isArray(st.activeCombos) ? st.activeCombos.length : 0;
+              const maxTagCnt = tagEntries.length ? tagEntries[0][1] : 0;
+              let diagText = '主轴与超武均已成型，可全力堆叠生存与爆发被动';
+              if (wVals.length < 3) diagText = '武器栏未满，优先补齐副武触发标签共振';
+              else if (comboCntNow === 0) diagText = '尚无超武融合，优先将主武升满并凑齐配对被动';
+              else if (maxTagCnt < 2) diagText = '流派标签较分散，建议聚焦同一主轴叠加联动';
+              const diagHtml = `<div id="svBuildWeaknessDiag" style="margin-top:3px;padding:3px 6px;border-radius:6px;background:rgba(15,23,42,0.72);border:1px solid rgba(250,204,21,0.34);color:#fef08a;font-size:10px;line-height:1.35;word-break:break-word;">🩺 诊断：${diagText}</div>`;
+              return `<div id="svBuildTopDpsBars" style="margin-top:3px;padding-top:3px;border-top:1px dashed rgba(148,163,184,0.2);display:flex;flex-direction:column;gap:2px;">${bars}</div>${tagBarHtml}${diagHtml}`;
+            } catch (_) { return ''; }
+          })() +
+          (() => {
+            try {
+              const gdObj = (typeof GAME_DATA !== 'undefined' && GAME_DATA) ? GAME_DATA : (window.GAME_DATA || {});
+              const gdW = gdObj.WEAPONS || gdObj.weapons || {};
+              const gdC = gdObj.COMBOS || gdObj.COMBO_SKILLS || gdObj.combos || {};
+              const ownedWIds = new Set(wVals.map((x) => x && x.id).filter(Boolean));
+              const activeCombos = new Set(Array.isArray(st.activeCombos) ? st.activeCombos : []);
+              const roadItems = [];
+              for (const w of wVals.slice(0, 3)) {
+                const wid = w && w.id;
+                if (!wid) continue;
+                const wName = (w && (w.name || (gdW[wid] && gdW[wid].name) || wid)) || '武器';
+                let matchCombo = null;
+                let partnerId = '';
+                for (const ck of Object.keys(gdC)) {
+                  const c = gdC[ck];
+                  const req = (c && (c.req || c.weapons || c.ingredients)) || [];
+                  if (Array.isArray(req) && req.includes(wid)) {
+                    matchCombo = { id: ck, ...c };
+                    partnerId = req.find((r) => r !== wid) || '';
+                    break;
+                  }
+                }
+                if (!matchCombo) continue;
+                const fused = activeCombos.has(matchCombo.id) || Boolean(w.evolved || w.fused);
+                const hasPartner = !partnerId || ownedWIds.has(partnerId);
+                const partnerName = (gdW[partnerId] && gdW[partnerId].name) || partnerId;
+                const tag = fused ? '<b style="color:#6ef3c5;">✅已融合</b>' : (hasPartner ? '<b style="color:#fde047;">🔥冲级融合</b>' : `<span style="color:#94a3b8;">+缺${partnerName.slice(0,4)}</span>`);
+                roadItems.push(`<div style="display:flex;justify-content:space-between;gap:4px;font-size:10px;line-height:1.25;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e2e8f0;">${wName}→${matchCombo.name || '超武'}</span><span style="white-space:nowrap;">${tag}</span></div>`);
+              }
+              if (roadItems.length === 0) return '';
+              return `<div id="svBuildEvoRoadmap" style="margin-top:3px;padding-top:3px;border-top:1px dashed rgba(148,163,184,0.2);display:flex;flex-direction:column;gap:2px;">${roadItems.join('')}</div>`;
+            } catch (_) { return ''; }
+          })() +
+          `<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px">套装: <b style="color:#c084fc">${setTxt}</b> <span id="svBuildSetPieceCountPill" title="当前已激活套装共鸣件数（只读）" style="padding:0 5px;border-radius:999px;background:rgba(168,85,247,0.18);border:1px solid rgba(192,132,252,0.52);color:#e9d5ff;font-size:10px;">🧩共鸣${activeSetPieces}件</span>${resCount >= 2 ? ' <span class="sv-hud-multiset-glow" style="padding:0 5px;border-radius:999px;background:rgba(192,132,252,0.28);border:1px solid rgba(232,121,249,0.72);color:#f5d0fe;font-size:10px;box-shadow:0 0 8px rgba(192,132,252,0.45);">✦多套共鸣</span>' : (resCount > 0 ? ' <span class="sv-hud-set-badge" style="padding:0 4px;border-radius:999px;background:rgba(192,132,252,0.2);border:1px solid rgba(192,132,252,0.5);color:#e9d5ff;font-size:10px;">✦共鸣</span>' : '')} · <span style="color:#fcd34d">${gapTxt}</span></div>` +
           (() => {
             const xpPeak = (window.__svBossXpOpt && typeof window.__svBossXpOpt.getPeakBatchMerged === 'function') ? Number(window.__svBossXpOpt.getPeakBatchMerged()) || 0 : 0;
             const dmgMerged = (window.__svDamageTextOpt && typeof window.__svDamageTextOpt.getTotalMerged === 'function') ? Number(window.__svDamageTextOpt.getTotalMerged()) || 0 : 0;
@@ -285,7 +395,48 @@
             const bTxt = st.bossDefeated ? '已击破' : (st.bossSpawned ? `激战中${bossHpStr}` : `${bpct}%`);
             const prioRow = prioUpgradeName ? `<div class="sv-hud-prio-row" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px">升级优先: <b style="color:#fde047">${prioUpgradeName}</b></div>` : '';
             const nextFusRow = bestNextName ? `<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px">下项融合: <b style="color:#f472b6">${bestNextName}</b> (${bestNextPct}%)</div>` : '';
-            return `<div>Boss进度: <b style="color:#ff9ab8">${bTxt}</b></div>` + nextFusRow + prioRow;
+            // M365-C1: Read-only Set Resonance "1 Piece Away" guidance row (zero gear mutation)
+            let setHintRow = '';
+            try {
+              const eqObj = (st.player && st.player.equipped) || st.equipped || (st.player && st.player.gear) || null;
+              if (eqObj && typeof eqObj === 'object') {
+                const eqArr = Array.isArray(eqObj) ? eqObj : Object.values(eqObj);
+                const counts = {};
+                for (let ei = 0; ei < eqArr.length; ei++) {
+                  const g = eqArr[ei];
+                  const sn = g && (g.setName || g.set || g.setId);
+                  if (sn) counts[sn] = (counts[sn] || 0) + 1;
+                }
+                let bestSet = '', bestTarget = 0;
+                for (const k of Object.keys(counts)) {
+                  const c = counts[k];
+                  if (c === 1 || c === 3 || c === 5) {
+                    const tgt = c + 1;
+                    if (tgt > bestTarget) { bestTarget = tgt; bestSet = k; }
+                  }
+                }
+                if (bestSet) {
+                  setHintRow = `<div class="sv-hud-set-hint" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px;color:#fcd34d;">套装牵引: <b>${bestSet}</b> 差1件激活${bestTarget}件</div>`;
+                }
+              }
+            } catch (_) {}
+            // M389-C2: Auto-detect Build Archetype Tag (AOE清屏流 / 单体破甲流 / 擦弹超载流 / 均衡推进流)
+            let archRow = '';
+            try {
+              const wMap = (st.player && st.player.weapons) || {};
+              const wIds = Array.isArray(wMap) ? wMap.map(x => String(x && (x.id || x.key || x.name) || '')) : Object.keys(wMap);
+              const wStr = wIds.join(',').toLowerCase();
+              let archLabel = '🛡️ 均衡推进流', archCol = '#93c5fd';
+              if ((graze && graze.totalGrazes >= 8) || (graze && graze.totalActivations >= 1)) {
+                archLabel = '⚡ 擦弹超载流'; archCol = '#67e8f9';
+              } else if (/tesla|nova|orbit|saw|flame|frost|quake|chain|ring/.test(wStr)) {
+                archLabel = '🌪️ AOE清屏流'; archCol = '#6ef3c5';
+              } else if (/rail|sniper|laser|spear|dagger|kunai|beam|missile/.test(wStr)) {
+                archLabel = '🎯 单体破甲流'; archCol = '#fca5a5';
+              }
+              archRow = `<div id="svBuildArchetypeRow" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px;">流派识别: <b style="color:${archCol}">${archLabel}</b></div>`;
+            } catch (_) {}
+            return archRow + `<div>Boss进度: <b style="color:#ff9ab8">${bTxt}</b></div>` + nextFusRow + prioRow + setHintRow;
           })();
       }
     } catch (_) {}
@@ -356,7 +507,7 @@
     buildHudDualFusedReadyTagReady: true,
     buildHudOpenSlotCueReady: true,
     buildHudEndgameSprintTagReady: true,
-    buildHudHeaderFlexWrapGuardReady: true,
+    buildHudHeaderFlexWrapGuardReady: true, buildHudLandscapeNoClipReady: true, buildHudPortraitScrollGuardReady: true, nextEvoGapReady: true, buildBtnStatusAttrReady: true, buildWeaponCountAttrReady: true, buildSetResAttrReady: true, buildEvoCountAttrReady: true, buildPanelOpenAttrReady: true, buildLvSumAttrReady: true, buildFusionPctAttrReady: true, setOneAwayHintReady: true, topDpsBarsReady: true, evoRoadmapReady: true, landscapeTutGuardReady: true, archetypeTagReady: true, tagSynergySummaryReady: true, tagSynergyFormulaSafeReady: true, buildWeaknessDiagReady: true, buildSetResonancePiecesBadgeReady: true,
     mobileCompactHotkeyCleanReady: true,
     toggle() {
       expanded = !expanded;
