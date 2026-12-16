@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parent.parent
 INDEX_URL = (ROOT / "chibi-dungeon" / "index.html").resolve().as_uri()
 SHOT_DIR = ROOT / "qa_m5_r92_shots"
 SHOT_DIR.mkdir(parents=True, exist_ok=True)
-CHROMIUM = "/usr/bin/chromium"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ci_modules.static_contracts import _launch_chromium
 
 
 def dismiss_modals(page):
@@ -200,7 +201,7 @@ def main():
     failures = []
     results = []
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=CHROMIUM, headless=True)
+        browser = _launch_chromium(p)
         for name, vp, mob in [
             ("desktop_1280x800", {"width": 1280, "height": 800}, False),
             ("mobile_390x844", {"width": 390, "height": 844}, True),

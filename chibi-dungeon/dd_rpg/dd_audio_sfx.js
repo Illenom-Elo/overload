@@ -221,7 +221,11 @@
     unit_link_bind:    function () { tone(587.33, 440, 0.12, 'triangle', 0.13, 0); tone(880, 1174.66, 0.16, 'sine', 0.12, 0.05); },
     stance_shift:      function () { tone(310, 620, 0.10, 'sine', 0.12, 0); tone(620, 780, 0.09, 'triangle', 0.10, 0.04); },
     stage2_awaken:     function () { tone(392.0, 523.25, 0.14, 'triangle', 0.16, 0); tone(659.25, 783.99, 0.16, 'sine', 0.16, 0.06); tone(1046.5, 1318.5, 0.26, 'sine', 0.18, 0.12); },
-    boss_unique_mech:  function () { tone(98.0, 55.0, 0.30, 'sawtooth', 0.18, 0); tone(220.0, 146.83, 0.24, 'square', 0.12, 0.07); playImpactNoiseSynth(1.1); }
+    boss_unique_mech:  function () { tone(98.0, 55.0, 0.30, 'sawtooth', 0.18, 0); tone(220.0, 146.83, 0.24, 'square', 0.12, 0.07); playImpactNoiseSynth(1.1); },
+    reaction_thermal:  function () { tone(330, 880, 0.16, 'sawtooth', 0.17, 0); tone(659.25, 1318.5, 0.18, 'triangle', 0.16, 0.04); tone(140, 62, 0.20, 'triangle', 0.18, 0.02); playImpactNoiseSynth(1.15); },
+    reaction_arcane:   function () { tone(293.66, 587.33, 0.18, 'sine', 0.16, 0); tone(440.0, 880.0, 0.20, 'triangle', 0.15, 0.05); tone(110.0, 73.42, 0.24, 'sine', 0.18, 0.02); },
+    boss_charge_warn:  function () { tone(146.83, 293.66, 0.26, 'sawtooth', 0.20, 0); tone(155.56, 311.13, 0.26, 'square', 0.13, 0.05); tone(73.42, 55.0, 0.32, 'triangle', 0.22, 0.10); },
+    lethal_execute:    function () { tone(784.0, 220.0, 0.18, 'sawtooth', 0.22, 0); tone(1046.5, 1567.98, 0.22, 'triangle', 0.16, 0.05); tone(82.41, 41.2, 0.28, 'triangle', 0.24, 0.02); playImpactNoiseSynth(1.5); }
   };
 
   function resolveAudioCueForLog(msg) {
@@ -380,9 +384,19 @@
         global.DDEvents.on('combat:hit', function (ev) { playSfx(ev && ev.isCrit ? 'crit' : 'hit'); });
         global.DDEvents.on('combat:dodge', function () { playSfx('dodge'); });
         global.DDEvents.on('combat:reaction', function (ev) {
-          var _sel = selectCombatAudioCue((ev && ev.tier === 'triple') ? 'reaction_triple' : 'reaction_dual', ev);
-          playSfx(_sel.cueKey);
+          if (ev && ev.tier === 'triple') { playSfx('rx_triple'); return; }
+          var reqStr = (ev && Array.isArray(ev.req)) ? ev.req.join(',') : String((ev && ev.name) || '');
+          if (/burn|fire|frost|ice|shock|lightning|熔|超载|超导|感电|蒸|冻结/i.test(reqStr)) {
+            playSfx('reaction_thermal');
+          } else if (/shadow|void|holy|blight|bleed|blood|暗|圣|蚀|毒|血/i.test(reqStr)) {
+            playSfx('reaction_arcane');
+          } else {
+            var _sel = selectCombatAudioCue('reaction_dual', ev);
+            playSfx(_sel.cueKey);
+          }
         });
+        global.DDEvents.on('combat:boss_charge_warn', function () { playSfx('boss_charge_warn'); });
+        global.DDEvents.on('combat:lethal_kill', function (ev) { playSfx((ev && ev.isBoss) ? 'lethal_execute' : 'lethal_execute'); });
         global.DDEvents.on('combat:reaction:triple', function (ev) {
           var _sel = selectCombatAudioCue('reaction_triple', ev);
           playSfx(_sel.cueKey);

@@ -1024,10 +1024,26 @@
         G.pendingResurrection = { week: G.week || 1, candidates: picks };
       }
     }
+    let _earlyReliefG = 0;
+    let _earlyReliefT = 0;
+    const _isEarlyW13 = (Number(G.week) || 1) <= 3;
+    if (ratio < 1 && _isEarlyW13) {
+      if ((G.gold || 0) < 380) {
+        _earlyReliefG = Math.min(260, 380 - (G.gold || 0));
+        G.gold = (G.gold || 0) + _earlyReliefG;
+      }
+      if ((G.torches || 0) < 4) {
+        _earlyReliefT = 4 - (G.torches || 0);
+        G.torches = 4;
+      }
+    }
     const lostG = Math.max(0, Math.round((g / Math.max(0.01, ratio)) - g));
     const restNote = restedNames.length ? ` · 🍺 休养归队：${restedNames.join('、')}` : '';
+    const reliefNote = (_earlyReliefG > 0 || _earlyReliefT > 0)
+      ? (isEn() ? ` · 🛡️ W1–3 Guild Relief +${_earlyReliefG}G${_earlyReliefT > 0 ? ` +${_earlyReliefT}🔥` : ''}` : ` · 🛡️ 新手防破产补助 +${_earlyReliefG}G${_earlyReliefT > 0 ? ` +${_earlyReliefT}火把` : ''}`)
+      : '';
     if (ratio >= 1) showBanner(`🏆 ${reasonLabel}！金币 +${g}G（战利品）· +${o} 精铁 · +${hl} 传家宝 · ${items.length} 件装备${restNote}`);
-    else showBanner(`⚠️ ${reasonLabel}！金币 +${g}G（抢救战利品）${lostG > 0 ? ` / -${lostG}G（撤退修理损耗）` : ''} · +${hl} 传家宝${restNote}`, true);
+    else showBanner(`⚠️ ${reasonLabel}！金币 +${g}G（抢救战利品）${lostG > 0 ? ` / -${lostG}G（撤退修理损耗）` : ''} · +${hl} 传家宝${reliefNote}${restNote}`, true);
   }
 
   function handleCombatFinished() {
@@ -1166,6 +1182,10 @@
       const baseDropChance = encType === 'boss' ? 1.0 : (encType === 'elite' ? 0.75 : 0.35);
       let dropRolls = 0;
       if (Math.random() < baseDropChance) dropRolls += 1;
+      if ((G.week || 1) <= 2 && encType === 'normal' && (G.exp.battlesWon || 0) <= 2 && dropRolls === 0) {
+        dropRolls = 1;
+        addExpLog(isEn() ? '🎁 [Novice Drop Aid] Guaranteed early-week starter gear drop!' : '🎁 [新手启程保底] 前2周首战必掉基础过渡装备！');
+      }
       if (encType === 'boss' && fl >= 2 && Math.random() < 0.40) dropRolls += 1;
       if (combat.torch < 25 && Math.random() < 0.18) dropRolls += 1;
       if (affix && affix.id === 'bloodmoon' && Math.random() < ((encType === 'elite' || encType === 'boss') ? 0.30 : 0.15)) dropRolls += 1;
@@ -1382,7 +1402,7 @@
       if (exp.activeCamp || (_curRoom && _curRoom.camped) || (exp.campedFloors && exp.campedFloors[exp.floor || 1])) { showBanner(isEn() ? '🏕️ Already camped on this floor or room!' : '🏕️ 本层/本房间已扎营过，无法连续生火叠加扎营！', true); return; }
       exp.supplies.firewood--; if (_curRoom) _curRoom.camped = true; exp.campedFloors = exp.campedFloors || {}; exp.campedFloors[exp.floor || 1] = true;
       exp.activeCamp = { points: 12, used: [], guarded: false, roomId: exp.map.roomId };
-      showBanner('🏕️ 点燃篝火！获得 12 点扎营休整点（未启用守夜警戒有 35% 概率触发夜间伏击！）');
+      showBanner(isEn() ? '🏕️ Campfire lit! 12 Respite Points granted (35% ambush risk without Night Watch).' : '🏕️ 点燃篝火！获得 12 点扎营休整点（未启用守夜警戒有 35% 概率触发夜间伏击！）');
     } else { return; }
     exp.hasUsedSupplyOrCamp = true;
     persist(); renderDungeonAll();
@@ -1512,6 +1532,31 @@
           auraHtml += `<img src="${resolveVfxPath(secondaryAura.vfx)}" class="unit-status-aura aura-${secondaryAura.mode}" alt="${secondaryAura.zh}">`;
         }
       }
+      const buildHpPreviewParts = (u, isTargetEnemy) => {
+        if (!isTargetEnemy || !combat || combat.status !== 'ongoing' || !activeActor || !selSkill || isSupSel || !window.DDCombat || typeof DDCombat.previewSkillImpact !== 'function') {
+          return { barHtml: '', tagHtml: '', preview: null };
+        }
+        const pv = DDCombat.previewSkillImpact(combat, activeActor, selSkill, u);
+        if (!pv) return { barHtml: '', tagHtml: '', preview: null };
+        const mh = Math.max(1, u.maxHp || 1);
+        const curPct = Math.max(0, Math.min(100, (u.hp / mh) * 100));
+        const postMinPct = Math.max(0, Math.min(curPct, (pv.postHpMin / mh) * 100));
+        const lossW = Math.max(0, curPct - postMinPct);
+        const barHtml = lossW > 0
+          ? `<div class="dd-hp-preview-loss${pv.lethalGuaranteed ? ' is-lethal' : ''}" style="left:${postMinPct.toFixed(1)}%;width:${lossW.toFixed(1)}%"></div>`
+          : '';
+        const dmgTxt = pv.minDmg === pv.maxDmg ? `-${pv.minDmg}` : `-${pv.minDmg}~${pv.maxDmg}`;
+        let label = dmgTxt;
+        if (pv.lethalGuaranteed) label = isEn() ? `💀 Lethal (${dmgTxt})` : `💀 斩杀 ${dmgTxt}`;
+        else if (pv.lethalPossible) label = isEn() ? `💀 Kill? ${dmgTxt}` : `💀 可斩 ${dmgTxt}`;
+        if (pv.shieldAbsorb > 0) label += ` 🛡️${pv.shieldAbsorb}`;
+        if (pv.dotDmg > 0) label += isEn() ? ` +${pv.dotDmg}/rd` : ` +${pv.dotDmg}/回`;
+        if (pv.reactionName) label += ` ⚡${escapeHtml(pv.reactionName)}`;
+        const tagCls = pv.lethalGuaranteed ? ' is-lethal' : (pv.lethalPossible ? ' is-possible' : '');
+        const tagHtml = `<div class="dd-hp-preview-tag${tagCls}" data-preview-min="${pv.minDmg}" data-preview-max="${pv.maxDmg}">${label}</div>`;
+        return { barHtml, tagHtml, preview: pv };
+      };
+
       const visibleStatuses = activeStatuses.slice(0, 4);
       const overflowCount = activeStatuses.length - visibleStatuses.length;
       const statusBadgesHtml = visibleStatuses.map(s => {
@@ -1520,7 +1565,7 @@
         const ic = s.icon ? `<span class="st-emoji-ic">${s.icon}</span>` : (s.vfx ? `<img src="${resolveVfxPath(s.vfx)}" alt="${lbl}" onerror="this.outerHTML='<span class=st-emoji-ic>✦</span>'">` : '<span class="st-emoji-ic">✦</span>'); const ds = isEn() ? (s.descEn || '') : (s.descZh || ''); return `<span class="st-vfx-badge st-${s.tone}" data-st-label="${lbl}${s.cnt > 0 ? ' (' + s.cnt + ')' : ''}" data-st-desc="${ds}" title="${lbl}${ds ? '：' + ds : ''}">${ic}${cntTag}</span>`;
       }).join('') + (overflowCount > 0 ? `<span class="st-vfx-more" title="${activeStatuses.slice(4).map(s => isEn() ? s.en : s.zh).join(' / ')}">+${overflowCount}</span>` : '');
 
-      return `<div class="${cls}" data-unit-uid="${u.uid}">${arrow}<div class="unit-sprite-wrap"><div class="unit-statuses">${statusBadgesHtml}</div>${auraHtml}${(isHero && !u.isCorpse && window.DDChibiSvg) ? window.DDChibiSvg.renderHeroSvg(u) : `<img src="${u.isCorpse ? resolvePropPath('prop_corpse') : escapeHtml(u.sprite)}" class="unit-sprite" alt="${escapeHtml(u.zh_name)}">`}</div><div class="unit-pedestal"></div><div class="unit-bars"><div class="u-name-tag">${escapeHtml(u.zh_name)}</div><div class="dd-hp-bar"><div class="dd-hp-trail" style="width:${hpPct}%"></div><div class="dd-hp-fill" style="width:${hpPct}%"></div></div>${stressHtml}</div><div class="unit-footer-badges">${(!isHero && Array.isArray(u.affixes) && u.affixes.length && window.DDCombat && DDCombat.DD_ENEMY_AFFIXES) ? `<div class="enemy-affix-row">${u.affixes.map(aid => { const af = DDCombat.DD_ENEMY_AFFIXES[aid]; return af ? `<span class="enemy-affix-badge" title="${escapeHtml(af.desc)}">${af.icon}${escapeHtml(isEn() ? af.en : af.zh)}</span>` : ''; }).join('')}</div>` : ''}${isHero && window.DDCombatTooltip && window.DDCombatTooltip.renderHeroSignatureBadgeHtml ? `<div class="u-sig-mech-row">${window.DDCombatTooltip.renderHeroSignatureBadgeHtml(u, combat, isEn())}</div>` : ''}${(window.DDBattlefieldPrimitives && combat) ? `<div class="u-bf-prim-row">` + (window.DDBattlefieldPrimitives.renderTileZoneBadgeHtml(combat, isHero ? 'hero' : 'enemy', u.rank) || '') + (window.DDBattlefieldPrimitives.renderUnitStanceBadgeHtml(u) || '') + (window.DDBattlefieldPrimitives.renderDelayedBombsBadgeHtml(u) || '') + (window.DDBattlefieldPrimitives.renderUnitLinksBadgeHtml(combat, u) || '') + `</div>` : ''}</div></div>`;
+      return `<div class="${cls}" data-unit-uid="${u.uid}">${arrow}<div class="unit-sprite-wrap"><div class="unit-statuses">${statusBadgesHtml}</div>${auraHtml}${(isHero && !u.isCorpse && window.DDChibiSvg) ? window.DDChibiSvg.renderHeroSvg(u) : `<img src="${u.isCorpse ? resolvePropPath('prop_corpse') : escapeHtml(u.sprite)}" class="unit-sprite" alt="${escapeHtml(u.zh_name)}">`}</div><div class="unit-pedestal"></div>${(() => { const _pv = buildHpPreviewParts(u, cls.includes('targetable') && !isHero); return `<div class="unit-bars">${_pv.tagHtml}<div class="u-name-tag">${escapeHtml(u.zh_name)}</div><div class="dd-hp-bar"><div class="dd-hp-trail" style="width:${hpPct}%"></div><div class="dd-hp-fill" style="width:${hpPct}%"></div>${_pv.barHtml}</div>${stressHtml}</div>`; })()}<div class="unit-footer-badges">${(!isHero && Array.isArray(u.affixes) && u.affixes.length && window.DDCombat && DDCombat.DD_ENEMY_AFFIXES) ? `<div class="enemy-affix-row">${u.affixes.map(aid => { const af = DDCombat.DD_ENEMY_AFFIXES[aid]; return af ? `<span class="enemy-affix-badge" title="${escapeHtml(af.desc)}">${af.icon}${escapeHtml(isEn() ? af.en : af.zh)}</span>` : ''; }).join('')}</div>` : ''}${isHero && window.DDCombatTooltip && window.DDCombatTooltip.renderHeroSignatureBadgeHtml ? `<div class="u-sig-mech-row">${window.DDCombatTooltip.renderHeroSignatureBadgeHtml(u, combat, isEn())}</div>` : ''}${(window.DDBattlefieldPrimitives && combat) ? `<div class="u-bf-prim-row">` + (window.DDBattlefieldPrimitives.renderTileZoneBadgeHtml(combat, isHero ? 'hero' : 'enemy', u.rank) || '') + (window.DDBattlefieldPrimitives.renderUnitStanceBadgeHtml(u) || '') + (window.DDBattlefieldPrimitives.renderDelayedBombsBadgeHtml(u) || '') + (window.DDBattlefieldPrimitives.renderUnitLinksBadgeHtml(combat, u) || '') + `</div>` : ''}</div></div>`;
     }
 
     const heroes = combat
@@ -1564,6 +1609,29 @@
           else { existingArrow.className = arrowCls; existingArrow.textContent = '▼'; }
         } else if (existingArrow) {
           existingArrow.remove();
+        }
+        const _hpBar = el.querySelector('.dd-hp-bar');
+        const _uBars = el.querySelector('.unit-bars');
+        if (_hpBar) _hpBar.querySelectorAll('.dd-hp-preview-loss').forEach(n => n.remove());
+        if (_uBars) _uBars.querySelectorAll('.dd-hp-preview-tag').forEach(n => n.remove());
+        if (isEnTarget && !isHeroSide && activeActor && selSkill && !isSupSel && window.DDCombat && typeof DDCombat.previewSkillImpact === 'function') {
+          const _pv = DDCombat.previewSkillImpact(combat, activeActor, selSkill, u);
+          if (_pv && _hpBar && _uBars) {
+            const _mh = Math.max(1, u.maxHp || 1);
+            const _curP = Math.max(0, Math.min(100, (u.hp / _mh) * 100));
+            const _postP = Math.max(0, Math.min(_curP, (_pv.postHpMin / _mh) * 100));
+            const _lossW = Math.max(0, _curP - _postP);
+            if (_lossW > 0) _hpBar.insertAdjacentHTML('beforeend', `<div class="dd-hp-preview-loss${_pv.lethalGuaranteed ? ' is-lethal' : ''}" style="left:${_postP.toFixed(1)}%;width:${_lossW.toFixed(1)}%"></div>`);
+            const _dmgTxt = _pv.minDmg === _pv.maxDmg ? `-${_pv.minDmg}` : `-${_pv.minDmg}~${_pv.maxDmg}`;
+            let _lbl = _dmgTxt;
+            if (_pv.lethalGuaranteed) _lbl = isEn() ? `💀 Lethal (${_dmgTxt})` : `💀 斩杀 ${_dmgTxt}`;
+            else if (_pv.lethalPossible) _lbl = isEn() ? `💀 Kill? ${_dmgTxt}` : `💀 可斩 ${_dmgTxt}`;
+            if (_pv.shieldAbsorb > 0) _lbl += ` 🛡️${_pv.shieldAbsorb}`;
+            if (_pv.dotDmg > 0) _lbl += isEn() ? ` +${_pv.dotDmg}/rd` : ` +${_pv.dotDmg}/回`;
+            if (_pv.reactionName) _lbl += ` ⚡${escapeHtml(_pv.reactionName)}`;
+            const _tCls = _pv.lethalGuaranteed ? ' is-lethal' : (_pv.lethalPossible ? ' is-possible' : '');
+            _uBars.insertAdjacentHTML('afterbegin', `<div class="dd-hp-preview-tag${_tCls}" data-preview-min="${_pv.minDmg}" data-preview-max="${_pv.maxDmg}">${_lbl}</div>`);
+          }
         }
         if (isHeroSide) {
           const sigEl = el.querySelector('.u-sig-mech-row');
@@ -1627,7 +1695,30 @@
         bossWrap.classList.remove('hidden');
         document.getElementById('bossHpName').textContent = `👑 ${bossU.zh_name}`;
         document.getElementById('bossHpVal').textContent = `${bossU.hp} / ${bossU.maxHp}`;
-        document.getElementById('bossHpFill').style.width = `${Math.max(0, Math.min(100, Math.round((bossU.hp / Math.max(1, bossU.maxHp)) * 100)))}%`;
+        const _bPct = Math.max(0, Math.min(100, Math.round((bossU.hp / Math.max(1, bossU.maxHp)) * 100)));
+        const _bFill = document.getElementById('bossHpFill');
+        _bFill.style.width = `${_bPct}%`;
+        const _bTrack = _bFill.parentElement;
+        if (_bTrack) _bTrack.querySelectorAll('.dd-hp-preview-loss').forEach(n => n.remove());
+        const _oldBTag = document.getElementById('bossHpPreviewTag');
+        if (_oldBTag) _oldBTag.remove();
+        const _bossTargetable = Boolean(activeActor && selSkill && !isSupSel && DDCombat.unitCoversAnyRank(bossU, selSkill.targetRanks) && typeof DDCombat.previewSkillImpact === 'function');
+        if (_bossTargetable) {
+          const _bpv = DDCombat.previewSkillImpact(combat, activeActor, selSkill, bossU);
+          if (_bpv) {
+            const _bmh = Math.max(1, bossU.maxHp || 1);
+            const _bCur = Math.max(0, Math.min(100, (bossU.hp / _bmh) * 100));
+            const _bPost = Math.max(0, Math.min(_bCur, (_bpv.postHpMin / _bmh) * 100));
+            const _bLoss = Math.max(0, _bCur - _bPost);
+            if (_bTrack && _bLoss > 0) {
+              _bTrack.insertAdjacentHTML('beforeend', `<div class="dd-hp-preview-loss${_bpv.lethalGuaranteed ? ' is-lethal' : ''}" style="left:${_bPost.toFixed(1)}%;width:${_bLoss.toFixed(1)}%"></div>`);
+            }
+            const _bDmgTxt = _bpv.minDmg === _bpv.maxDmg ? `-${_bpv.minDmg}` : `-${_bpv.minDmg}~${_bpv.maxDmg}`;
+            const _bLbl = _bpv.lethalGuaranteed ? (isEn() ? `💀 Lethal ${_bDmgTxt}` : `💀 斩杀 ${_bDmgTxt}`) : (_bpv.lethalPossible ? (isEn() ? `💀 Kill? ${_bDmgTxt}` : `💀 可斩 ${_bDmgTxt}`) : _bDmgTxt);
+            const _bValEl = document.getElementById('bossHpVal');
+            if (_bValEl) _bValEl.insertAdjacentHTML('afterend', `<span id="bossHpPreviewTag" class="dd-boss-hp-preview-tag${_bpv.lethalGuaranteed ? ' is-lethal' : ''}">${_bLbl}</span>`);
+          }
+        }
       } else if (bossWrap) { bossWrap.classList.add('hidden'); }
     } else {
       if (bossWrap) bossWrap.classList.add('hidden');
@@ -1652,7 +1743,7 @@
           const bd = gs.delta >= 0 ? 'rgba(126,245,184,0.45)' : 'rgba(255,138,138,0.45)';
           return `<div class="settlement-gold-delta" data-gold-delta="${sign}${Math.abs(gs.delta)}" style="margin:6px 0 4px;padding:4px 10px;border-radius:8px;background:${bg};border:1px solid ${bd};font-size:12px;font-weight:900;color:${col};">🪙 ${sign}${Math.abs(gs.delta)}G（${isEn() ? gs.reasonEn : gs.reasonZh}）<span style="color:#d6cef2;font-weight:600;margin-left:6px;">${isEn() ? 'Total' : '当前'} ${G.gold}G</span></div>`;
         })()}
-        <div class="prop-desc">${isBoss ? '首领已伏诛！全部战利品与传家宝已全额结算带回城镇！' : `战利品已收入待结算袋（安全撤离或斩杀首领后带回）`}</div>
+        <div class="prop-desc">${isBoss ? (isEn() ? 'Boss defeated! All loot and heirlooms have been settled back to the Hamlet!' : '首领已伏诛！全部战利品与传家宝已全额结算带回城镇！') : (isEn() ? 'Loot added to the Pending Bag (extract safely or slay the Boss to keep).' : '战利品已收入待结算袋（安全撤离或斩杀首领后带回）')}</div>
         <div class="prop-actions"><button class="q-btn q-btn-gold" id="btnCloseVictory">${isBoss ? (isEn() ? '🏰 Return' : '🏰 凯旋回城') : (isEn() ? '➡ Continue' : '➡ 继续探索')}</button></div>
       </div></div>`;
       document.getElementById('btnCloseVictory').onclick = (ev) => {
@@ -1744,20 +1835,22 @@
         const ac = exp.activeCamp;
         container.innerHTML = `<div class="corridor-prop-box"><div class="prop-card" style="max-width:620px;width:96%;">
           <img class="prop-art-img" src="${resolvePropPath('prop_camp')}" alt="camp" style="width:74px;height:74px;">
-          <div class="prop-title">🏕️ 篝火扎营 · 剩余休整点：${ac.points} / 12 ${ac.guarded ? '· 👁️ 已守夜防伏击' : '· ⚠️ 未守夜(35%夜袭)'}</div>
-          <div class="prop-lore">“跃动的柴火暂时逼退了石墙外窥伺的阴影。分配这来之不易的 12 点休整时光——若无人守夜，黑夜中的利爪随时可能扑来。”</div>
+          <div class="prop-title">${isEn() ? `🏕️ Campfire · Respite: ${ac.points} / 12 ${ac.guarded ? '· 👁️ Night Watch Active' : '· ⚠️ Unguarded (35% Ambush)'}` : `🏕️ 篝火扎营 · 剩余休整点：${ac.points} / 12 ${ac.guarded ? '· 👁️ 已守夜防伏击' : '· ⚠️ 未守夜(35%夜袭)'}`}</div>
+          <div class="prop-lore">${isEn() ? '"Crackling flames hold back the watching dark. Spend your 12 Respite Points wisely — without a watch, claws strike in the night."' : '“跃动的柴火暂时逼退了石墙外窥伺的阴影。分配这来之不易的 12 点休整时光——若无人守夜，黑夜中的利爪随时可能扑来。”'}</div>
           <div class="camp-skill-grid">
             ${DDSystems.DD_CAMP_SKILLS.map(sk => {
               const used = ac.used.includes(sk.id);
               const dis = used || ac.points < sk.cost;
+              const _skName = isEn() ? (sk.en || sk.zh) : sk.zh;
+              const _skDesc = isEn() ? (sk.descEn || sk.desc || '') : (sk.desc || '');
               return `<button class="camp-skill-btn" data-camp-sk="${sk.id}" ${dis ? 'disabled' : ''}>
-                <div style="font-weight:900;color:#ffe799;">${sk.icon} ${sk.zh}（${sk.cost}点）${used ? ' ✅' : ''}</div>
-                <div style="opacity:.94;margin-top:3px;font-size:12.5px;line-height:1.48;">${window.DDFormatSkillDescHtml ? window.DDFormatSkillDescHtml(sk.desc) : escapeHtml(sk.desc || '')}</div>
+                <div style="font-weight:900;color:#ffe799;">${sk.icon} ${_skName}${isEn() ? ` (${sk.cost} pts)` : `（${sk.cost}点）`}${used ? ' ✅' : ''}</div>
+                <div style="opacity:.94;margin-top:3px;font-size:12.5px;line-height:1.48;">${isEn() ? escapeHtml(_skDesc) : (window.DDFormatSkillDescHtml ? window.DDFormatSkillDescHtml(_skDesc) : escapeHtml(_skDesc))}</div>
               </button>`;
             }).join('')}
           </div>
           <div class="prop-actions">
-            <button class="q-btn q-btn-gold" id="btnFinishCamp">🌙 结束扎营并入睡</button>
+            <button class="q-btn q-btn-gold" id="btnFinishCamp">${isEn() ? '🌙 Finish Camp & Sleep' : '🌙 结束扎营并入睡'}</button>
           </div>
         </div></div>`;
         container.querySelectorAll('[data-camp-sk]').forEach(btn => {
@@ -1787,7 +1880,7 @@
               if (!Array.isArray(exp.campBuffs)) exp.campBuffs = [];
               exp.campBuffs = exp.campBuffs.filter(b => b._skId !== sk.id); exp.campBuffs.push(Object.assign({ _skId: sk.id }, sk.buff));
             }
-            showBanner(`${sk.icon} 施放扎营技能【${sk.zh}】！`);
+            showBanner(isEn() ? `${sk.icon} Used Camp Skill [${sk.en || sk.zh}]!` : `${sk.icon} 施放扎营技能【${sk.zh}】！`);
             persist(); renderDungeonAll();
           };
         });
@@ -1797,12 +1890,12 @@
           exp.torch = Math.max(exp.torch || 0, 75);
           if (!wasGuarded && Math.random() < 0.35) {
             exp.torch = 20;
-            addExpLog('⚠️ 未布置守夜警戒！夜间遭到怪物伏击！');
+            addExpLog(isEn() ? '⚠️ No Night Watch posted! Ambushed in the dark!' : '⚠️ 未布置守夜警戒！夜间遭到怪物伏击！');
             persist();
             startStageCombat('normal', () => {}, { forceAmbush: true });
             return;
           }
-          showBanner(wasGuarded ? '🌙 守夜平安度过黑夜！扎营增益已生效。' : '🌙 安然入眠，全队恢复整备完毕！');
+          showBanner(wasGuarded ? (isEn() ? '🌙 Night Watch kept the camp safe! Buffs active.' : '🌙 守夜平安度过黑夜！扎营增益已生效。') : (isEn() ? '🌙 Rested safely; party is ready to march!' : '🌙 安然入眠，全队恢复整备完毕！'));
           persist(); renderDungeonAll();
         };
         if (window.DDCampfireTriageAdvisor && typeof window.DDCampfireTriageAdvisor.enhanceCampfireCard === 'function') {
@@ -1840,7 +1933,7 @@
                 applied++;
               }
               if (applied > 0) {
-                showBanner(`⚡ 已一键执行 ${applied} 项推荐扎营技能！`);
+                showBanner(isEn() ? `⚡ Applied ${applied} recommended camp skill(s)!` : `⚡ 已一键执行 ${applied} 项推荐扎营技能！`);
                 persist(); renderDungeonAll();
               }
             }
@@ -1849,19 +1942,19 @@
         return;
       }
             if (room.type === 'peddler') {
-        const _pBtn = (k, cost, qty, cls, label, cap) => { const used = (room._bought && room._bought[k]) || 0, sold = used >= cap, tail = sold ? (isEn() ? 'Sold Out' : '已售罄') : (cap === 1 ? `${cost}🪙·限1次` : `${cost}🪙·${cap - used}/${cap}`); return `<button class="q-btn ${cls}${sold ? ' is-sold-out' : ''}" data-buy="${k}:${cost}:${qty}" ${sold ? 'data-sold-out="1" aria-disabled="true" disabled' : ''}>${label} (${tail})</button>`; };
+        const _pBtn = (k, cost, qty, cls, label, cap) => { const used = (room._bought && room._bought[k]) || 0, sold = used >= cap, tail = sold ? (isEn() ? 'Sold Out' : '已售罄') : (cap === 1 ? (isEn() ? `${cost}🪙·Max 1` : `${cost}🪙·限1次`) : `${cost}🪙·${cap - used}/${cap}`); return `<button class="q-btn ${cls}${sold ? ' is-sold-out' : ''}" data-buy="${k}:${cost}:${qty}" ${sold ? 'data-sold-out="1" aria-disabled="true" disabled' : ''}>${label} (${tail})</button>`; };
         container.innerHTML = `
           <div class="corridor-prop-box"><div class="prop-card">
             <img class="prop-art-img" src="${resolvePropPath('prop_merchant')}" alt="peddler">
-            <div class="prop-title">🛒 提灯游商密室（持有 ${G.gold} 🪙）</div>
-            <div class="prop-lore">“兜帽下的双眼在昏黄提灯中微微发亮，他背囊里叮当作响的药瓶与干粮，是深渊里唯一明码标价的生机。”</div>
-            <div class="prop-desc">补充火把、干粮、铁铲、万能钥匙与扎营柴火，为深入下层做好万全准备。</div>
+            <div class="prop-title">${isEn() ? `🛒 Lantern Peddler (Gold: ${G.gold} 🪙)` : `🛒 提灯游商密室（持有 ${G.gold} 🪙）`}</div>
+            <div class="prop-lore">${isEn() ? '"Eyes gleam beneath a lantern-lit hood; his clinking vials and rations are the only honest lifeline in the abyss."' : '“兜帽下的双眼在昏黄提灯中微微发亮，他背囊里叮当作响的药瓶与干粮，是深渊里唯一明码标价的生机。”'}</div>
+            <div class="prop-desc">${isEn() ? 'Restock Torches, Food, Shovels, Skeleton Keys, and Firewood before descending.' : '补充火把、干粮、铁铲、万能钥匙与扎营柴火，为深入下层做好万全准备。'}</div>
             <div class="prop-actions">
-              ${_pBtn('torch', 45, 3, 'q-btn-gold', '🔥 火把×3', 3)}
-              ${_pBtn('food', 40, 4, 'q-btn-mint', '🍖 食物×4', 3)}
-              ${_pBtn('shovel', 50, 2, '', '⛏️ 铁铲×2', 3)}
-              ${_pBtn('key', 180, 2, 'q-btn-gold', '🗝️ 钥匙×2', 1)}
-              ${_pBtn('firewood', 160, 1, '', '🪵 柴火×1', 1)}
+              ${_pBtn('torch', 45, 3, 'q-btn-gold', isEn() ? '🔥 Torch×3' : '🔥 火把×3', 3)}
+              ${_pBtn('food', 40, 4, 'q-btn-mint', isEn() ? '🍖 Food×4' : '🍖 食物×4', 3)}
+              ${_pBtn('shovel', 50, 2, '', isEn() ? '⛏️ Shovel×2' : '⛏️ 铁铲×2', 3)}
+              ${_pBtn('key', 180, 2, 'q-btn-gold', isEn() ? '🗝️ Key×2' : '🗝️ 钥匙×2', 1)}
+              ${_pBtn('firewood', 160, 1, '', isEn() ? '🪵 Firewood×1' : '🪵 柴火×1', 1)}
               <button class="q-btn q-btn-cream" id="btnPeddlerEquip">${isEn() ? '🛡️ Equip' : '🛡️ 整备换装'}</button><button class="q-btn q-btn-gold" id="btnPeddlerLeave">${isEn() ? '➡ Continue' : '➡ 离开继续'}</button>
             </div>
           </div></div>`;
@@ -1872,11 +1965,11 @@
             if (!room._bought) room._bought = {};
             const _cap = (k === 'firewood' || k === 'key') ? 1 : 3;
             if ((room._bought[k] || 0) >= _cap) { b.disabled = true; b.dataset.soldOut = '1'; b.classList.add('is-sold-out'); return; }
-            if (G.gold < Number(cost)) { showBanner('🪙 金币不足！', true); return; }
+            if (G.gold < Number(cost)) { showBanner(isEn() ? '🪙 Not enough gold!' : '🪙 金币不足！', true); return; }
             G.gold -= Number(cost);
             exp.supplies[k] = (exp.supplies[k] || 0) + Number(qty);
             room._bought[k] = (room._bought[k] || 0) + 1;
-            showBanner('🛒 购入补给成功！');
+            showBanner(isEn() ? '🛒 Supply purchased!' : '🛒 购入补给成功！');
             persist(); updateHamletHud(); renderDungeonAll();
           };
         });
@@ -2855,15 +2948,18 @@
     const calcZero = (safe) => Boolean(safe && G.exp && (G.exp.floor || 1) === 1 && !(G.exp.battlesWon > 0) && !(G.exp.roomsExplored > 0) && !G.exp.hasLeftEntry && !G.exp.hasUsedSupplyOrCamp && !G.exp.activeCamp);
     const inSafePreview = calcSafe();
     const isZeroPreview = calcZero(inSafePreview);
+    const earlyRetreatSafe = (Number(G.week) || 1) <= 3;
     openConfirmModal(
       isZeroPreview ? (isEn() ? '🏕️ Cancel Expedition?' : '🏕️ 取消本次远征？') : (inSafePreview ? (isEn() ? '🏕️ Safe Extract?' : '🏕️ 安全撤离回城？') : (isEn() ? '🏳️ Emergency Retreat?' : '🏳️ 确认紧急撤退？')),
       isZeroPreview
         ? (isEn() ? 'No rooms or battles explored yet. Canceling returns 2 torches without advancing the week.' : '尚未离开入口营地或经历战斗，取消远征将退还 2 支火把，不会推进周数或触发休养。')
         : (inSafePreview
           ? (isEn() ? 'You are at a safe room and will bring back 100% of your loot bag.' : '当前位于安全节点，可 100% 带回战利品袋中的所有金币、精铁、传家宝与装备。')
-          : (isEn() ? 'Retreating mid-dungeon forfeits 70% of pending gold and all unsettled gear! Combat casualties and damage remain permanent.' : '半途强退仅能抢救出 30% 金币与传家宝，未结算装备将遗失深渊，且战斗中的伤亡与压力将永久保留！')),
+          : (earlyRetreatSafe
+            ? (isEn() ? '🛡️ W1–3 Newcomer Safeguard: Emergency retreat salvages 65% of pending gold, halves retreat stress, and triggers Guild Anti-Bankruptcy relief up to 380G + 4 torches.' : '🛡️ 新手保底（第1–3周）：紧急撤退可抢救 65% 金币、撤退压力减半；回城若低于 380G 将获公会防破产补助并补足 4 支火把。')
+            : (isEn() ? 'Retreating mid-dungeon forfeits 70% of pending gold and all unsettled gear! Combat casualties and damage remain permanent.' : '半途强退仅能抢救出 30% 金币与传家宝，未结算装备将遗失深渊，且战斗中的伤亡与压力将永久保留！'))),
       () => {
-        if (!G.exp || G.exp._settled) { showHamlet('secStagecoach'); return; } G.exp._settled = true;
+        if (!G.exp || G.exp._settled) { showHamlet('secStagecoach'); return; }
         const inSafeEntry = calcSafe();
         const isZeroProgressCancel = calcZero(inSafeEntry);
         resetDungeonRuntimeTimers();
@@ -2907,13 +3003,20 @@
           }
         }
         if (isZeroProgressCancel) {
+          G.exp._settled = true;
           const refundT = Math.max(0, Number(G.exp.torchesSpent || 0));
           if (refundT > 0) G.torches = Math.min(24, (G.torches || 0) + refundT);
           showBanner(isEn()
             ? `🏕️ Expedition canceled (${refundT} torches refunded, week unchanged).`
             : `🏕️ 尚未深入探索，已取消远征${refundT > 0 ? `并退还 ${refundT} 支火把` : ''}（周数与休养进度不变）。`);
         } else {
-          if (!inSafeEntry) { const _retS = (G.exp && G.exp.activeCamp && !G.exp.activeCamp.guarded) ? 25 : 15; G.partyUids.forEach(uid => { const h = G.roster.find(x => x.uid === uid); if (h) h.stress = Math.min(200, (h.stress || 0) + _retS); }); } settleExpeditionLoot(inSafeEntry ? 1.0 : 0.30, inSafeEntry ? '安全撤离' : '紧急强退');
+          const _w13Ret = (Number(G.week) || 1) <= 3;
+          if (!inSafeEntry) {
+            const _baseRetS = (G.exp && G.exp.activeCamp && !G.exp.activeCamp.guarded) ? 25 : 15;
+            const _retS = _w13Ret ? Math.round(_baseRetS * 0.5) : _baseRetS;
+            G.partyUids.forEach(uid => { const h = G.roster.find(x => x.uid === uid); if (h) h.stress = Math.min(200, (h.stress || 0) + _retS); });
+          }
+          settleExpeditionLoot(inSafeEntry ? 1.0 : (_w13Ret ? 0.65 : 0.30), inSafeEntry ? '安全撤离' : (_w13Ret ? '新手保底撤退' : '紧急强退'));
         }
         G.exp = null; combat = null; persist();
         showHamlet('secStagecoach');

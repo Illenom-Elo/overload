@@ -28,7 +28,9 @@
 
   function previewSquadHeal(G, getMaxHpFn) {
     var disc = getFacilityDiscount(G);
-    var unitCost = Math.round(100 * disc);
+    var earlySafe = (Number(G && G.week) || 1) <= 3;
+    var earlyFree = earlySafe && (Number(G && G.gold) || 0) < 260;
+    var unitCost = earlyFree ? 0 : Math.round(100 * disc * (earlySafe ? 0.5 : 1));
     var squad = getActiveSquad(G);
     var candidates = [];
     for (var i = 0; i < squad.length; i++) {
@@ -78,7 +80,9 @@
 
   function previewSquadAle(G) {
     var disc = getFacilityDiscount(G);
-    var unitCost = Math.round(120 * disc);
+    var earlySafe = (Number(G && G.week) || 1) <= 3;
+    var earlyFree = earlySafe && (Number(G && G.gold) || 0) < 260;
+    var unitCost = earlyFree ? 0 : Math.round(120 * disc * (earlySafe ? 0.5 : 1));
     var squad = getActiveSquad(G);
     var week = (G && G.week) || 1;
     var candidates = [];

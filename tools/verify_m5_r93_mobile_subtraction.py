@@ -18,7 +18,8 @@ REPO = Path(__file__).resolve().parent.parent
 INDEX_URL = (REPO / "chibi-dungeon" / "index.html").resolve().as_uri()
 SHOT_DIR = REPO / "qa_m5_r93_shots"
 SHOT_DIR.mkdir(parents=True, exist_ok=True)
-CHROMIUM = "/usr/bin/chromium"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ci_modules.static_contracts import _launch_chromium
 
 AUDIT_HIT_JS = """(scopeSel) => {
   const root = scopeSel ? document.querySelector(scopeSel) : document;
@@ -94,7 +95,7 @@ def main():
     failures = []
     report = {}
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=CHROMIUM, headless=True)
+        browser = _launch_chromium(p)
 
         # === PART 1: Portrait 390x844 Full 7-Step Real-Click Journey ===
         ctx = browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, device_scale_factor=2)

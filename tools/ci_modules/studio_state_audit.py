@@ -11,7 +11,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-def run_studio_state_metadata_audit(repo_root: Path, expected_contracts_total: int) -> dict:
+def run_studio_state_metadata_audit(repo_root: Path, expected_contracts_total: int, expected_static_contracts: int | None = None) -> dict:
     """Hard Gate: Verify studio_state.json metadata (last_round, contracts_total, latest_zip)
     is strictly self-consistent and matches live CI contract count.
     """
@@ -63,6 +63,46 @@ def run_studio_state_metadata_audit(repo_root: Path, expected_contracts_total: i
         fails.append(f"latest_ci_contracts_total_mismatch(latest_ci={_lci_ct},live={expected_contracts_total})")
     if _lci_m4 is not None and _lci_m4 != expected_contracts_total:
         fails.append(f"latest_ci_m4_contracts_ok_mismatch(m4={_lci_m4},live={expected_contracts_total})")
+    # Hard Gate 1 (R118): 5-key strict ZIP lockstep across top-level and latest_ci
+    _zip_5keys = {
+        "top.latest_zip": str(st.get("latest_zip") or "").strip(),
+        "top.last_zip": str(st.get("last_zip") or "").strip(),
+        "top.cumulative_zip": str(st.get("cumulative_zip") or "").strip(),
+        "latest_ci.zip": str(_lci_chk.get("zip") or "").strip(),
+        "latest_ci.latest_zip": str(_lci_chk.get("latest_zip") or "").strip(),
+    }
+    _zip_missing = [k for k, v in _zip_5keys.items() if not v]
+    if _zip_missing:
+        fails.append(f"zip_5key_missing({','.join(_zip_missing)})")
+    elif len(set(_zip_5keys.values())) != 1:
+        fails.append(f"zip_5key_lockstep_mismatch({_zip_5keys})")
+    # Hard Gate 2 (R118): Zero sandbox paths & unfallback hardcoded chromium binary in chibi tools scripts
+    _forbid_sandbox = "/" + "working_dir/"
+    _forbid_chromium = "/usr/bin/" + "chromium"
+    _tools_dir = repo_root / "tools"
+    _exempt_tools = {"survivor_ci_playwright.py", "balance_audit.py"}
+    if _tools_dir.is_dir():
+        for _fp in sorted(_tools_dir.rglob("*")):
+            if not _fp.is_file() or _fp.suffix not in (".py", ".js"):
+                continue
+            if "__pycache__" in _fp.parts or _fp.name in _exempt_tools:
+                continue
+            try:
+                _src = _fp.read_text(encoding="utf-8", errors="ignore")
+            except Exception:
+                continue
+            _rel = str(_fp.relative_to(repo_root))
+            if _forbid_sandbox in _src:
+                fails.append(f"tools_portability_sandbox_path({_rel})")
+            if _forbid_chromium in _src:
+                fails.append(f"tools_portability_hardcoded_chromium({_rel})")
+    # Hard Gate 3 (R118): Truthful static_contracts_count (238) vs total CI checks (274 = static + runtime)
+    if expected_static_contracts is not None:
+        _lci_sc = _lci_chk.get("static_contracts_count")
+        if _lci_sc != expected_static_contracts:
+            fails.append(f"latest_ci_static_contracts_count_mismatch(state={_lci_sc},live_static={expected_static_contracts})")
+        if "static_contracts_count" in st and st.get("static_contracts_count") != expected_static_contracts:
+            fails.append(f"top_static_contracts_count_mismatch(state={st.get('static_contracts_count')},live_static={expected_static_contracts})")
     if st.get("index_html_lines") != live_idx_lines:
         fails.append(f"index_html_lines_mismatch(state={st.get('index_html_lines')},live={live_idx_lines})")
     # Verify open_defects strictly matches all unclosed items in redteam_defects
@@ -151,6 +191,7 @@ def run_studio_state_metadata_audit(repo_root: Path, expected_contracts_total: i
         "contracts_total": contracts_total,
         "latest_zip": latest_zip,
         "expected_contracts_total": expected_contracts_total,
+        "expected_static_contracts": expected_static_contracts,
         "index_html_lines": live_idx_lines,
         "checks_ok": [] if fails else [f"studio_state_metadata_sync_ok(round={last_round},contracts={contracts_total},zip={latest_zip})"],
         "failures": fails,

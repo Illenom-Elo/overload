@@ -201,20 +201,23 @@ _C1_RIG_HERO_DIR = REPO_ROOT / "assets" / "dd_heroes" / "rig_parts"
 _C1_QA_BASELINE_DIR = _C1_CHIBI_DIR / "qa_baseline"
 
 
-def _launch_chromium(pw):
-    """Launch Chromium/Edge cleanly: honors CHIBI_QA_CHANNEL / CHIBI_QA_EXECUTABLE, else falls back to system chromium."""
+def _launch_chromium(pw, args=None):
+    """Launch Chromium/Edge cleanly: honors CHIBI_QA_CHANNEL / CHIBI_QA_EXECUTABLE, else Playwright default, else shutil.which fallback."""
     chan = os.environ.get("CHIBI_QA_CHANNEL") or None
     exe = os.environ.get("CHIBI_QA_EXECUTABLE") or None
+    kw = {"headless": True}
+    if args:
+        kw["args"] = list(args)
     if chan:
-        return pw.chromium.launch(channel=chan, headless=True)
+        return pw.chromium.launch(channel=chan, **kw)
     if exe and Path(exe).exists():
-        return pw.chromium.launch(executable_path=exe, headless=True)
+        return pw.chromium.launch(executable_path=exe, **kw)
     try:
-        return pw.chromium.launch(headless=True)
+        return pw.chromium.launch(**kw)
     except Exception:
         sys_chrome = shutil.which("chromium") or shutil.which("google-chrome") or shutil.which("chromium-browser")
         if sys_chrome:
-            return pw.chromium.launch(executable_path=sys_chrome, headless=True)
+            return pw.chromium.launch(executable_path=sys_chrome, **kw)
         raise
 
 

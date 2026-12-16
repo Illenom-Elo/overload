@@ -9202,7 +9202,11 @@
     unit_link_bind:    function () { tone(587.33, 440, 0.12, 'triangle', 0.13, 0); tone(880, 1174.66, 0.16, 'sine', 0.12, 0.05); },
     stance_shift:      function () { tone(310, 620, 0.10, 'sine', 0.12, 0); tone(620, 780, 0.09, 'triangle', 0.10, 0.04); },
     stage2_awaken:     function () { tone(392.0, 523.25, 0.14, 'triangle', 0.16, 0); tone(659.25, 783.99, 0.16, 'sine', 0.16, 0.06); tone(1046.5, 1318.5, 0.26, 'sine', 0.18, 0.12); },
-    boss_unique_mech:  function () { tone(98.0, 55.0, 0.30, 'sawtooth', 0.18, 0); tone(220.0, 146.83, 0.24, 'square', 0.12, 0.07); playImpactNoiseSynth(1.1); }
+    boss_unique_mech:  function () { tone(98.0, 55.0, 0.30, 'sawtooth', 0.18, 0); tone(220.0, 146.83, 0.24, 'square', 0.12, 0.07); playImpactNoiseSynth(1.1); },
+    reaction_thermal:  function () { tone(330, 880, 0.16, 'sawtooth', 0.17, 0); tone(659.25, 1318.5, 0.18, 'triangle', 0.16, 0.04); tone(140, 62, 0.20, 'triangle', 0.18, 0.02); playImpactNoiseSynth(1.15); },
+    reaction_arcane:   function () { tone(293.66, 587.33, 0.18, 'sine', 0.16, 0); tone(440.0, 880.0, 0.20, 'triangle', 0.15, 0.05); tone(110.0, 73.42, 0.24, 'sine', 0.18, 0.02); },
+    boss_charge_warn:  function () { tone(146.83, 293.66, 0.26, 'sawtooth', 0.20, 0); tone(155.56, 311.13, 0.26, 'square', 0.13, 0.05); tone(73.42, 55.0, 0.32, 'triangle', 0.22, 0.10); },
+    lethal_execute:    function () { tone(784.0, 220.0, 0.18, 'sawtooth', 0.22, 0); tone(1046.5, 1567.98, 0.22, 'triangle', 0.16, 0.05); tone(82.41, 41.2, 0.28, 'triangle', 0.24, 0.02); playImpactNoiseSynth(1.5); }
   };
 
   function resolveAudioCueForLog(msg) {
@@ -9361,9 +9365,19 @@
         global.DDEvents.on('combat:hit', function (ev) { playSfx(ev && ev.isCrit ? 'crit' : 'hit'); });
         global.DDEvents.on('combat:dodge', function () { playSfx('dodge'); });
         global.DDEvents.on('combat:reaction', function (ev) {
-          var _sel = selectCombatAudioCue((ev && ev.tier === 'triple') ? 'reaction_triple' : 'reaction_dual', ev);
-          playSfx(_sel.cueKey);
+          if (ev && ev.tier === 'triple') { playSfx('rx_triple'); return; }
+          var reqStr = (ev && Array.isArray(ev.req)) ? ev.req.join(',') : String((ev && ev.name) || '');
+          if (/burn|fire|frost|ice|shock|lightning|熔|超载|超导|感电|蒸|冻结/i.test(reqStr)) {
+            playSfx('reaction_thermal');
+          } else if (/shadow|void|holy|blight|bleed|blood|暗|圣|蚀|毒|血/i.test(reqStr)) {
+            playSfx('reaction_arcane');
+          } else {
+            var _sel = selectCombatAudioCue('reaction_dual', ev);
+            playSfx(_sel.cueKey);
+          }
         });
+        global.DDEvents.on('combat:boss_charge_warn', function () { playSfx('boss_charge_warn'); });
+        global.DDEvents.on('combat:lethal_kill', function (ev) { playSfx((ev && ev.isBoss) ? 'lethal_execute' : 'lethal_execute'); });
         global.DDEvents.on('combat:reaction:triple', function (ev) {
           var _sel = selectCombatAudioCue('reaction_triple', ev);
           playSfx(_sel.cueKey);
@@ -12623,10 +12637,11 @@
         isHero = false;
       }
       if (!u || u.dead || u.isCorpse) continue;
+      const _en = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') || (typeof localStorage !== 'undefined' && localStorage.getItem('overload_dd_lang') === 'en');
       const spd = (u.stats && Number.isFinite(u.stats.spd)) ? u.stats.spd : (Number.isFinite(u.spd) ? u.spd : 5);
       out.push({
         uid: u.uid,
-        name: String(u.zh_name || u.id || '单位'),
+        name: _en ? String(u.en_name || u.zh_name || u.id || 'Unit') : String(u.zh_name || u.id || '单位'),
         isHero: isHero,
         isCurrent: out.length === 0,
         spd: spd,
@@ -12656,18 +12671,19 @@
       return { visible: false, count: 0 };
     }
 
+    const _en = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') || (typeof localStorage !== 'undefined' && localStorage.getItem('overload_dd_lang') === 'en');
     strip.style.display = 'flex';
     const pills = entries.map(function (e, idx) {
       const bg = e.isHero ? 'rgba(59,130,246,0.24)' : 'rgba(225,29,72,0.26)';
       const bd = e.isCurrent ? '#fde047' : (e.isHero ? 'rgba(96,165,250,0.55)' : 'rgba(251,113,133,0.55)');
       const tag = e.isCurrent ? '▶ ' : (idx + 1) + '.';
       return (
-        '<span title="' + e.name + ' · 速度 ' + e.spd + ' · HP ' + e.hpPct + '%" ' +
+        '<span title="' + e.name + (_en ? ' · SPD ' : ' · 速度 ') + e.spd + ' · HP ' + e.hpPct + '%" ' +
         'style="display:inline-flex;align-items:center;gap:3px;white-space:nowrap;padding:2px 6px;border-radius:99px;background:' + bg + ';border:1.5px solid ' + bd + ';color:#f8fafc;font-weight:' + (e.isCurrent ? '900' : '700') + ';">' +
         tag + e.name + ' <em style="font-style:normal;color:#fde68a;font-size:10px;">⚡' + e.spd + '</em></span>'
       );
     }).join('');
-    strip.innerHTML = '<span style="color:#c4b5fd;font-weight:800;white-space:nowrap;margin-right:2px;">⏱️ 顺位</span>' + pills;
+    strip.innerHTML = '<span style="color:#c4b5fd;font-weight:800;white-space:nowrap;margin-right:2px;">' + (_en ? '⏱️ Order' : '⏱️ 顺位') + '</span>' + pills;
     return { visible: true, count: entries.length };
   }
 
@@ -13221,7 +13237,9 @@
 
   function previewSquadHeal(G, getMaxHpFn) {
     var disc = getFacilityDiscount(G);
-    var unitCost = Math.round(100 * disc);
+    var earlySafe = (Number(G && G.week) || 1) <= 3;
+    var earlyFree = earlySafe && (Number(G && G.gold) || 0) < 260;
+    var unitCost = earlyFree ? 0 : Math.round(100 * disc * (earlySafe ? 0.5 : 1));
     var squad = getActiveSquad(G);
     var candidates = [];
     for (var i = 0; i < squad.length; i++) {
@@ -13271,7 +13289,9 @@
 
   function previewSquadAle(G) {
     var disc = getFacilityDiscount(G);
-    var unitCost = Math.round(120 * disc);
+    var earlySafe = (Number(G && G.week) || 1) <= 3;
+    var earlyFree = earlySafe && (Number(G && G.gold) || 0) < 260;
+    var unitCost = earlyFree ? 0 : Math.round(120 * disc * (earlySafe ? 0.5 : 1));
     var squad = getActiveSquad(G);
     var week = (G && G.week) || 1;
     var candidates = [];
@@ -18882,7 +18902,7 @@
     } else {
       chips.push('<span class="dd-hazard-chip is-danger">⛏️ ' + (isEn ? 'No Shovels Left' : '无铁铲库存') + '</span>');
     }
-    chips.push('<span class="dd-hazard-chip is-warn">🖐️ ' + (isEn ? ('Hand Dig: -12% HP (~' + info.totalHpLoss + ') & +10 Stress') : ('徒手代价：全队 -12% HP(共约-' + info.totalHpLoss + ') · 压力 +10')) + '</span>');
+    chips.push('<span class="dd-hazard-chip is-warn">🖐️ ' + (isEn ? ('Hand Dig: -12% 生命 (~' + info.totalHpLoss + ') & +10 Stress') : ('徒手代价：全队 -12% 生命（共约-' + info.totalHpLoss + ') · 压力 +10')) + '</span>');
     if (info.atRiskHeroes.length > 0) {
       chips.push('<span class="dd-hazard-chip is-danger">⚠️ ' + (isEn ? ('At Risk: ' + esc(info.atRiskHeroes.join(', '))) : ('高危预警：' + esc(info.atRiskHeroes.join('、')))) + '</span>');
     }
@@ -19003,17 +19023,10 @@
     'holy+dark': '极光湮灭'
   };
 
-  function isEn(snap) {
+  function isEn() {
     try {
-      if (snap && (snap.lang === 'en' || snap.lang === 'zh')) return snap.lang === 'en';
-      if (typeof global.__DD_GET_SAVE_SNAPSHOT__ === 'function') {
-        var s = global.__DD_GET_SAVE_SNAPSHOT__();
-        if (s && (s.lang === 'en' || s.lang === 'zh')) return s.lang === 'en';
-      }
-      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) {
-        return document.documentElement.lang.toLowerCase().indexOf('en') === 0;
-      }
-      return !!(global.localStorage && global.localStorage.getItem('dd_lang') === 'en');
+      return (document.documentElement && document.documentElement.lang === 'en') ||
+        (global.localStorage && global.localStorage.getItem('dd_lang') === 'en');
     } catch (_) {
       return false;
     }
@@ -19534,10 +19547,17 @@
   if (global.__DD_EMBARK_READINESS_BANNER_V1__) return;
   global.__DD_EMBARK_READINESS_BANNER_V1__ = true;
 
-  function isEn() {
+  function isEn(snap) {
     try {
-      return (document.documentElement && document.documentElement.lang === 'en') ||
-        (global.localStorage && global.localStorage.getItem('dd_lang') === 'en');
+      if (snap && (snap.lang === 'en' || snap.lang === 'zh')) return snap.lang === 'en';
+      if (typeof global.__DD_GET_SAVE_SNAPSHOT__ === 'function') {
+        var s = global.__DD_GET_SAVE_SNAPSHOT__();
+        if (s && (s.lang === 'en' || s.lang === 'zh')) return s.lang === 'en';
+      }
+      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) {
+        return document.documentElement.lang.toLowerCase().indexOf('en') === 0;
+      }
+      return !!(global.localStorage && global.localStorage.getItem('dd_lang') === 'en');
     } catch (_) {
       return false;
     }
@@ -20444,3 +20464,4 @@
 
   window.DDM5R93MobileSubtraction = { apply: applyMobileSubtraction };
 })();
+

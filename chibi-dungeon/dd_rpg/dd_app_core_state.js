@@ -781,6 +781,7 @@
     _setTxt('txtTavernSub', '酒馆畅饮可立即降低 25 压力；安排修道院/营地周目休养，可在下一次远征结束后回满生命并降低 80 压力', 'Tavern drinks cut 25 stress immediately; Abbey/Camp rest restores full HP and cuts 80 stress after the next run.');
     _setTxt('txtSanitariumTitle', '🏥 疗养院 · 伤病治疗与抗性药剂', '🏥 Sanitarium · Healing & Tonics');
     _setTxt('txtSanitariumSub', '恢复生命并调配暗黑地牢抗性药剂，使英雄下次远征全抗性 +12%', 'Restore HP and brew resistance tonics granting +12% all resistances on the next expedition.');
+    _setTxt('btnCloseFullMap', '✕ 关闭地图', '✕ Close Map');
     const mlSel = document.getElementById('mapLengthSelect');
     if (mlSel && mlSel.options.length >= 3) {
       mlSel.options[0].textContent = isEn() ? '1F Short (~15m)' : '1层 短途试炼 (约15分钟)';
@@ -1098,7 +1099,12 @@
   }
   function getCraftCost() {
     const bLv = (G.facilities && G.facilities.blacksmith) || 1;
-    return { gold: 240 + (bLv - 1) * 55, ore: 14 + (bLv - 1) * 4, heirlooms: 2 };
+    const wk = (G && G.week) || 1;
+    const used = Math.max(0, Number((G && G._noviceCraftsUsed) || 0));
+    if (wk <= 3 && used < 3) {
+      return { gold: 90, ore: 5, heirlooms: 1, isNoviceDiscount: true, remaining: 3 - used };
+    }
+    return { gold: 240 + (bLv - 1) * 55, ore: 14 + (bLv - 1) * 4, heirlooms: 2, isNoviceDiscount: false, remaining: 0 };
   }
   function getClassRelicCraftCost() {
     return { gold: 320, ore: 18, heirlooms: 4, bossRelics: 1, reqBsLv: 2 };
@@ -1172,6 +1178,7 @@
     G.gold -= goldCost;
     G.forgeOre -= oreCost;
     G.heirlooms = (G.heirlooms || 0) - hlCost;
+    if (cc.isNoviceDiscount) G._noviceCraftsUsed = Math.max(0, Number(G._noviceCraftsUsed || 0)) + 1;
     if (!Array.isArray(G.craftedItems)) G.craftedItems = [];
     G.craftedItems.push(crafted);
     const _autoEquipped = Boolean(hero && hero.equipment && !hero.equipment[slotId]);
@@ -1437,25 +1444,28 @@
     const msHint = document.getElementById('pdForgeMilestoneHint');
     const btnJumpBs = document.getElementById('btnJumpBlacksmith');
     if (slotTitleEl) {
+      const _slotLbl = selSlotObj ? (en ? (selSlotObj.en || selSlotObj.zh) : selSlotObj.zh) : '';
       if (selSlotObj && selIt) {
-        slotTitleEl.textContent = selIt.isCrafted
-          ? `⚒️ 已选【${selSlotObj.zh}】${selIt.name}（+${selEnh}）`
-          : `💀 已选【${selSlotObj.zh}】${selIt.name}（怪物掉落 · 仅可穿戴或作强化素材）`;
+        slotTitleEl.textContent = en
+          ? (selIt.isCrafted ? `⚒️ Selected [${_slotLbl}] ${selIt.name} (+${selEnh})` : `💀 Selected [${_slotLbl}] ${selIt.name} (Drop · Equip or Enhance Mat)`)
+          : (selIt.isCrafted ? `⚒️ 已选【${selSlotObj.zh}】${selIt.name}（+${selEnh}）` : `💀 已选【${selSlotObj.zh}】${selIt.name}（怪物掉落 · 仅可穿戴或作强化素材）`);
       } else if (selSlotObj) {
         const hTh = (typeof DD_HERO_SLOT_THEMES !== 'undefined' && DD_HERO_SLOT_THEMES[hero.id]) ? DD_HERO_SLOT_THEMES[hero.id].styleZh : '角色专属';
-        slotTitleEl.textContent = `🧩 已选【${selSlotObj.zh}】空槽位（${hTh}）— 可从右侧穿戴，或前往铁匠铺定向锻造`;
+        slotTitleEl.textContent = en
+          ? `🧩 Selected [${_slotLbl}] Empty Slot — Equip from Vault or Forge at Blacksmith`
+          : `🧩 已选【${selSlotObj.zh}】空槽位（${hTh}）— 可从右侧穿戴，或前往铁匠铺定向锻造`;
       } else {
-        slotTitleEl.textContent = '⚒️ 装备打造、强化与词条锁洗已集中至【铁匠铺工坊】';
+        slotTitleEl.textContent = en ? '⚒️ Forge, Enhance & Locked Reforge are in [Blacksmith Workbench]' : '⚒️ 装备打造、强化与词条锁洗已集中至【铁匠铺工坊】';
       }
     }
     if (msHint) {
       const routeReadiness = (window.DDSanctuaryUX && typeof window.DDSanctuaryUX.computeThreeRouteReadiness === 'function') ? window.DDSanctuaryUX.computeThreeRouteReadiness(hero) : null;
-      const routeStrip = routeReadiness ? `<div id="pdThreeRouteBar" style="margin-top:4px;font-size:10.5px;color:#cbd5e1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;"><span style="color:#f5c542;font-weight:700;">🧭 三路线成型</span><span class="eq-rune-badge" style="border-color:${routeReadiness.recommendedRoute==='pure_set'?'#f5c542':'#475569'};">纯套装 ${routeReadiness.routes.pure_set}%</span><span class="eq-rune-badge" style="border-color:${routeReadiness.recommendedRoute==='hybrid'?'#22d3ee':'#475569'};">混搭天花板 ${routeReadiness.routes.hybrid}%</span><span class="eq-rune-badge" style="border-color:${routeReadiness.recommendedRoute==='rainbow_mythic'?'#f472b6':'#475569'};">多区神话 ${routeReadiness.routes.rainbow_mythic}%</span><span style="color:#94a3b8;">${escapeHtml(routeReadiness.tipZh)}</span></div>` : '';
+      const routeStrip = routeReadiness ? `<div id="pdThreeRouteBar" style="margin-top:4px;font-size:10.5px;color:#cbd5e1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;"><span style="color:#f5c542;font-weight:700;">${en ? '🧭 3-Route Readiness' : '🧭 三路线成型'}</span><span class="eq-rune-badge" style="border-color:${routeReadiness.recommendedRoute==='pure_set'?'#f5c542':'#475569'};">${en ? 'Pure Set' : '纯套装'} ${routeReadiness.routes.pure_set}%</span><span class="eq-rune-badge" style="border-color:${routeReadiness.recommendedRoute==='hybrid'?'#22d3ee':'#475569'};">${en ? 'Hybrid Cap' : '混搭天花板'} ${routeReadiness.routes.hybrid}%</span><span class="eq-rune-badge" style="border-color:${routeReadiness.recommendedRoute==='rainbow_mythic'?'#f472b6':'#475569'};">${en ? 'Multi-Region Mythic' : '多区神话'} ${routeReadiness.routes.rainbow_mythic}%</span>${en ? '' : `<span style="color:#94a3b8;">${escapeHtml(routeReadiness.tipZh)}</span>`}</div>` : '';
       if (selIt && selIt.isCrafted) {
         const msDesc = (typeof getEnhanceMilestoneDesc === 'function') ? getEnhanceMilestoneDesc(selIt.slot, selEnh) : '';
-        msHint.innerHTML = (msDesc ? `🌟 <b>里程碑：</b>${msDesc}` : '💡 前往铁匠铺强化至 +3 / +5 解锁淬火共鸣与宗师淬炼') + routeStrip;
+        msHint.innerHTML = (msDesc && !en ? `🌟 <b>里程碑：</b>${msDesc}` : (en ? '💡 Enhance to +3 / +5 at Blacksmith for Temper Resonance & Masterwork.' : '💡 前往铁匠铺强化至 +3 / +5 解锁淬火共鸣与宗师淬炼')) + routeStrip;
       } else {
-        msHint.innerHTML = '💡 铁匠铺工坊支持：定向套装/职业圣物锻造 · +1~+5淬炼 · 词条锁洗重铸。' + routeStrip;
+        msHint.innerHTML = (en ? '💡 Blacksmith Workbench: Targeted Set/Relic Forge · +1~+5 Enhance · Locked Reforge.' : '💡 铁匠铺工坊支持：定向套装/职业圣物锻造 · +1~+5淬炼 · 词条锁洗重铸。') + routeStrip;
       }
     }
     if (btnJumpBs) {
@@ -1684,7 +1694,7 @@
       if (sortBy === 'slot') return (a.it.slot || '').localeCompare(b.it.slot || '') || ((rRank[b.it.rarity] || 0) - (rRank[a.it.rarity] || 0));
       return ((b.it.isCrafted ? 1 : 0) - (a.it.isCrafted ? 1 : 0)) || ((rRank[b.it.rarity] || 0) - (rRank[a.it.rarity] || 0));
     });
-    document.getElementById('eqVaultCountLabel').textContent = `筛选 ${filtered.length} / 仓库 ${G.vault.length} 件`;
+    document.getElementById('eqVaultCountLabel').textContent = en ? `Showing ${filtered.length} / Vault ${G.vault.length}` : `筛选 ${filtered.length} / 仓库 ${G.vault.length} 件`;
 
     const eqGrid = document.getElementById('eqVaultGrid');
     const vaultSig = `${hero.id}|${eqSelectedSlotId || ''}|${JSON.stringify(hero.equipment)}|${JSON.stringify(hero.enhanceMap || {})}|${filtered.map(({ idx, it }) => `${idx}:${it.id}:${it.enhanceLv || 0}:${it.durability ?? ''}`).join(',')}`;

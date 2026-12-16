@@ -19,7 +19,8 @@ REPO = Path(__file__).resolve().parent.parent
 INDEX_URL = (REPO / "chibi-dungeon" / "index.html").resolve().as_uri()
 OUT_DIR = Path(os.environ.get("M5_R91_SHOT_DIR", str(REPO / "qa_m5_r91_shots")))
 OUT_DIR.mkdir(parents=True, exist_ok=True)
-CHROMIUM_BIN = "/usr/bin/chromium"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ci_modules.static_contracts import _launch_chromium
 
 AUDIT_VISIBLE_JS = """(scopeSel) => {
   const root = scopeSel ? document.querySelector(scopeSel) : document;
@@ -359,9 +360,7 @@ def main():
             "headless": True,
             "args": ["--no-sandbox", "--disable-gpu", "--allow-file-access-from-files", "--disable-web-security"],
         }
-        if Path(CHROMIUM_BIN).exists():
-            launch_kwargs["executable_path"] = CHROMIUM_BIN
-        browser = p.chromium.launch(**launch_kwargs)
+        browser = _launch_chromium(p, args=launch_kwargs.get("args"))
         try:
             res = {
                 "passed": True,

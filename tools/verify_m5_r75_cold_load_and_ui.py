@@ -24,7 +24,8 @@ CHIBI = REPO / "chibi-dungeon"
 INDEX_URL = (CHIBI / "index.html").resolve().as_uri()
 OUT_DIR = Path(os.environ.get("M5_R75_SHOT_DIR", str(REPO / "qa_m5_r75_shots")))
 OUT_DIR.mkdir(parents=True, exist_ok=True)
-CHROMIUM_BIN = "/usr/bin/chromium"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ci_modules.static_contracts import _launch_chromium
 CORE_BUNDLES = [
     "dd_core_data.bundle.js",
     "dd_combat_systems.bundle.js",
@@ -58,10 +59,7 @@ def run_chromium_checks():
                 "--disable-web-security",
             ],
         }
-        if Path(CHROMIUM_BIN).exists():
-            launch_kwargs["executable_path"] = CHROMIUM_BIN
-
-        browser = p.chromium.launch(**launch_kwargs)
+        browser = _launch_chromium(p, args=launch_kwargs.get("args"))
         try:
             # --- Part A: Cold-Start Core Bundle Request Count + 84-Battle Perf (Desktop 1280x800) ---
             ctx_desk = browser.new_context(viewport={"width": 1280, "height": 800})

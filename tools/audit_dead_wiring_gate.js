@@ -17,8 +17,6 @@ function resolveRepoDir() {
   if (idx >= 0 && process.argv[idx + 1]) return path.resolve(process.argv[idx + 1]);
   const sibling = path.resolve(__dirname, '..', 'chibi-dungeon');
   if (fs.existsSync(path.join(sibling, 'index.html'))) return sibling;
-  const autoStudio = '/working_dir/c_62f44ee79b6c9ef9/repo/chibi-dungeon';
-  if (fs.existsSync(path.join(autoStudio, 'index.html'))) return autoStudio;
   throw new Error('Cannot locate chibi-dungeon repo. Pass --repo <path>.');
 }
 

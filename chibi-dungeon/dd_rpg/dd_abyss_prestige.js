@@ -2,12 +2,21 @@
 (function (global) {
   'use strict';
 
+  function diminishTier(lv, baseRate, softCap) {
+    const n = Math.max(0, Math.floor(Number(lv) || 0));
+    if (n <= 0) return 0;
+    const t1 = Math.min(n, 5) * baseRate;
+    const t2 = Math.max(0, Math.min(n - 5, 5)) * (baseRate * 0.5);
+    const t3 = Math.max(0, n - 10) * (baseRate * 0.25);
+    return Math.min(softCap, Math.round(t1 + t2 + t3));
+  }
+
   const ABYSS_SINKS = [
     {
       id: 'abyss_might',
       icon: '⚔️',
       nameZh: '深渊锋刃',
-      descZh: '每级全队伤害 +2% · 破甲 +1%（无上限）',
+      descZh: '每级全队伤害 +2% · 破甲 +1%（6级起递减，软上限 +20%/+10%）',
       cost(lv) {
         return {
           gold: Math.round(600 * Math.pow(1.28, lv)),
@@ -16,14 +25,14 @@
         };
       },
       bonus(lv) {
-        return { dmgPct: lv * 2, armorPenAdd: lv * 1 };
+        return { dmgPct: diminishTier(lv, 2, 20), armorPenAdd: diminishTier(lv, 1, 10) };
       },
     },
     {
       id: 'abyss_vital',
       icon: '❤️',
       nameZh: '深渊血契',
-      descZh: '每级全队最大生命 +3% · 压力抗性 +1%（无上限）',
+      descZh: '每级全队最大生命 +3% · 压力抗性 +1%（6级起递减，软上限 +30%/+12%）',
       cost(lv) {
         return {
           gold: Math.round(550 * Math.pow(1.28, lv)),
@@ -32,14 +41,14 @@
         };
       },
       bonus(lv) {
-        return { maxHpPct: lv * 3, stressResAdd: lv * 1 };
+        return { maxHpPct: diminishTier(lv, 3, 30), stressResAdd: diminishTier(lv, 1, 12) };
       },
     },
     {
       id: 'abyss_tempo',
       icon: '⚡',
       nameZh: '深渊疾影',
-      descZh: '每级全队暴击 +1.5% · 元素反应伤 +3%（无上限）',
+      descZh: '每级全队暴击 +1.5% · 元素反应伤 +3%（6级起递减，软上限 +12%/+30%）',
       cost(lv) {
         return {
           gold: Math.round(650 * Math.pow(1.28, lv)),
@@ -48,14 +57,14 @@
         };
       },
       bonus(lv) {
-        return { critAdd: Math.round(lv * 1.5), reactDmgPct: lv * 3 };
+        return { critAdd: diminishTier(lv, 1.5, 12), reactDmgPct: diminishTier(lv, 3, 30) };
       },
     },
     {
       id: 'abyss_fortune',
       icon: '💎',
       nameZh: '深渊聚宝',
-      descZh: '每级远征金币与传家宝收益 +4%（无上限）',
+      descZh: '每级远征金币与传家宝收益 +4%（6级起递减，软上限 +40%）',
       cost(lv) {
         return {
           gold: Math.round(700 * Math.pow(1.30, lv)),
@@ -64,7 +73,7 @@
         };
       },
       bonus(lv) {
-        return { lootPct: lv * 4 };
+        return { lootPct: diminishTier(lv, 4, 40) };
       },
     },
   ];

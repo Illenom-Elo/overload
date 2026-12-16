@@ -20560,12 +20560,12 @@
   // CAMPING SKILLS (12-Point Respite + Night Ambush Prevention)
   // =========================================================================
   const DD_CAMP_SKILLS = [
-    { id: 'camp_watch',   zh: '守夜警戒', icon: '👁️', cost: 4, desc: '彻底防止本次扎营触发「夜间伏击战」，全队先攻+2（下4战）', preventAmbush: true, buff: { spd: 2, battles: 4 } },
-    { id: 'camp_feast',   zh: '战地炊事', icon: '🍖', cost: 3, desc: '全队恢复 35% 最大生命，并清除重伤减益', healPct: 0.35, cureInjury: true },
-    { id: 'camp_song',    zh: '篝火歌谣', icon: '🎵', cost: 3, desc: '全队压力 -28，并增进队友羁绊 +1', stressHeal: 28, bondDelta: 1 },
-    { id: 'camp_sharpen', zh: '磨刃祝圣', icon: '⚔️', cost: 4, desc: '全队下 4 场战斗伤害 +18%、暴击 +8%', buff: { dmgPct: 18, crit: 8, battles: 4 } },
-    { id: 'camp_elem',    zh: '炉火冥想', icon: '⚡', cost: 3, desc: '全队下 4 场战斗元素反应伤害 +30%、火把 +25', torch: 25, buff: { reactDmgPct: 30, battles: 4 } },
-    { id: 'camp_clinic',  zh: '战地驱疫', icon: '🧪', cost: 3, desc: '治愈全队所有疾病，并额外回复 15% 生命', cureDisease: true, healPct: 0.15 },
+    { id: 'camp_watch',   zh: '守夜警戒', en: 'Night Watch', icon: '👁️', cost: 4, desc: '彻底防止本次扎营触发「夜间伏击战」，全队先攻+2（下4战）', descEn: 'Prevents Night Ambush during this camp; party SPD +2 (next 4 battles)', preventAmbush: true, buff: { spd: 2, battles: 4 } },
+    { id: 'camp_feast',   zh: '战地炊事', en: 'Field Feast', icon: '🍖', cost: 3, desc: '全队恢复 35% 最大生命，并清除重伤减益', descEn: 'Party heals 35% Max HP and clears Severe Injury', healPct: 0.35, cureInjury: true },
+    { id: 'camp_song',    zh: '篝火歌谣', en: 'Hearth Ballad', icon: '🎵', cost: 3, desc: '全队压力 -28，并增进队友羁绊 +1', descEn: 'Party Stress -28 and increases party Bond +1', stressHeal: 28, bondDelta: 1 },
+    { id: 'camp_sharpen', zh: '磨刃祝圣', en: 'Whet & Bless', icon: '⚔️', cost: 4, desc: '全队下 4 场战斗伤害 +18%、暴击 +8%', descEn: 'Party DMG +18% and CRIT +8% for next 4 battles', buff: { dmgPct: 18, crit: 8, battles: 4 } },
+    { id: 'camp_elem',    zh: '炉火冥想', en: 'Ember Meditation', icon: '⚡', cost: 3, desc: '全队下 4 场战斗元素反应伤害 +30%、火把 +25', descEn: 'Party Reaction DMG +30% (next 4 battles) and Torch +25', torch: 25, buff: { reactDmgPct: 30, battles: 4 } },
+    { id: 'camp_clinic',  zh: '战地驱疫', en: 'Field Triage', icon: '🧪', cost: 3, desc: '治愈全队所有疾病，并额外回复 15% 生命', descEn: 'Cures all party Diseases and restores 15% Max HP', cureDisease: true, healPct: 0.15 },
   ];
 
   // =========================================================================

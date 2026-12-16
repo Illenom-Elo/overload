@@ -86,10 +86,10 @@ def main():
     report = {"passed": False, "url": url, "page_errors": [], "checks": {}, "screenshots": []}
 
     with sync_playwright() as p:
-        exec_path = next((c for c in ("/usr/bin/chromium", "/usr/bin/google-chrome", "/usr/bin/chromium-browser") if os.path.exists(c)), None)
-        browser = p.chromium.launch(
-            headless=True,
-            executable_path=exec_path,
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from ci_modules.static_contracts import _launch_chromium
+        browser = _launch_chromium(
+            p,
             args=["--no-sandbox", "--disable-gpu", "--allow-file-access-from-files", "--disable-web-security"],
         )
         context = browser.new_context(viewport={"width": 1280, "height": 720})

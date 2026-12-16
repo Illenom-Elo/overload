@@ -51,10 +51,16 @@
       [0,1],[1,2],[1,3],[1,4],[2,5],[3,6],[4,5],[4,7],[5,8],[6,7],[6,10],[7,8],[7,9],[9,10],[9,11]
     ];
     const tilePool = ['empty','curio','battle','trap','empty','empty','battle','obstacle','empty','trap'];
+    const _corrSteps = (tot === 1) ? 2 : 3;
+    const _shortEntryPool = ['battle', 'curio', 'battle', 'trap', 'battle'];
     function rollCorridorTiles(edgeIdx) {
       const out = [];
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < _corrSteps; i++) {
         if (i === 0 && edgeIdx === 0) { out.push('empty'); continue; }
+        if (tot === 1 && edgeIdx === 0 && i === 1) {
+          out.push(_shortEntryPool[(fl + Math.floor(_mapRng() * _shortEntryPool.length)) % _shortEntryPool.length]);
+          continue;
+        }
         out.push(tilePool[(edgeIdx * 3 + i * 5 + fl * 2 + Math.floor(_mapRng() * 4)) % tilePool.length]);
       }
       return out;
@@ -337,7 +343,11 @@
     const en = isEn();
     const sanLv = (G.facilities && G.facilities.sanitarium) || 1;
     const disc = Math.max(0.4, 1 - (sanLv - 1) * 0.12);
-    const cDrink = Math.round(120 * disc), cPray = Math.round(160 * disc);
+    const earlySafe = (Number(G.week) || 1) <= 3;
+    const earlyFree = earlySafe && (Number(G.gold) || 0) < 260;
+    const cDrink = earlyFree ? 0 : Math.round(120 * disc * (earlySafe ? 0.5 : 1));
+    const cPray = earlyFree ? 0 : Math.round(160 * disc * (earlySafe ? 0.5 : 1));
+    const earlyTag = earlyFree ? (en ? ' · 🛡️Free' : ' · 🛡️免单') : (earlySafe ? (en ? ' · 🛡️-50%' : ' · 🛡️新手半价') : '');
     grid.innerHTML = G.roster.map(h => {
       ensureHeroRpgFields(h);
       const st = h.stress || 0;
@@ -350,8 +360,8 @@
           </div>
         </div>
         <div class="facility-btns">
-          <button class="q-btn q-btn-gold" data-tav-drink="${h.uid}" ${(st <= 0 || h._drankWeek === G.week || G.gold < cDrink) ? 'disabled' : ''}>${h._drankWeek === G.week ? (en ? '✅ Ale Used This Week' : '✅ 本周已饮酒') : (en ? `🍺 Quick Ale -25 (${cDrink}🪙)` : `🍺 应急畅饮 -25压 (${cDrink}🪙)`)}</button>
-          <button class="q-btn q-btn-mint" data-tav-pray="${h.uid}" ${((G.restingUids || []).includes(h.uid) || G.gold < cPray) ? 'disabled' : ''}>${(G.restingUids || []).includes(h.uid) ? (en ? '⛪ Resting This Week' : '🍺 周目休养中') : (en ? `⛪ Weekly Rest (${cPray}🪙)` : `⛪ 驻留修道院·周目清压 (${cPray}🪙)`)}</button>
+          <button class="q-btn q-btn-gold" data-tav-drink="${h.uid}" ${(st <= 0 || h._drankWeek === G.week || G.gold < cDrink) ? 'disabled' : ''}>${h._drankWeek === G.week ? (en ? '✅ Ale Used This Week' : '✅ 本周已饮酒') : (en ? `🍺 Quick Ale -25 (${cDrink}🪙${earlyTag})` : `🍺 应急畅饮 -25压 (${cDrink}🪙${earlyTag})`)}</button>
+          <button class="q-btn q-btn-mint" data-tav-pray="${h.uid}" ${((G.restingUids || []).includes(h.uid) || G.gold < cPray) ? 'disabled' : ''}>${(G.restingUids || []).includes(h.uid) ? (en ? '⛪ Resting This Week' : '🍺 周目休养中') : (en ? `⛪ Weekly Rest (${cPray}🪙${earlyTag})` : `⛪ 驻留修道院·周目清压 (${cPray}🪙${earlyTag})`)}</button>
         </div>
       </div>`;
     }).join('');
@@ -427,7 +437,7 @@
   function openConfirmModal(title, bodyHtml, onConfirm) {
     const modal = document.getElementById('confirmActionModal');
     if (!modal) { if (onConfirm) onConfirm(); return; }
-    document.getElementById('confirmActionTitle').textContent = title || '⚠️ 确认操作';
+    document.getElementById('confirmActionTitle').textContent = title || (isEn() ? '⚠️ Confirm Action' : '⚠️ 确认操作');
     document.getElementById('confirmActionBody').innerHTML = sanitizeConfirmModalHtml(bodyHtml);
     _confirmCb = onConfirm || null;
     modal.classList.remove('hidden');
@@ -447,7 +457,7 @@
   }
 
   function formatRanksText(ranks) {
-    if (!Array.isArray(ranks) || !ranks.length) return '任意';
+    if (!Array.isArray(ranks) || !ranks.length) return isEn() ? 'Any' : '任意';
     return ranks.map(r => 'R' + r).join('/');
   }
   function formatSkillEffectsSummary(sk) {
@@ -488,23 +498,23 @@
     const st = unit.stats || unit;
     const maxHp = isEnemy ? (unit.maxHp || 30) : (unit.maxHp || getHeroMaxHp(unit));
     const curHp = unit.hp != null ? unit.hp : maxHp;
-    const prefStr = Array.isArray(unit.prefRanks) && unit.prefRanks.length ? unit.prefRanks.map(r => 'R' + r).join(' / ') : '任意';
+    const prefStr = Array.isArray(unit.prefRanks) && unit.prefRanks.length ? unit.prefRanks.map(r => 'R' + r).join(' / ') : (isEn() ? 'Any' : '任意');
     const fpObj = unit.fixedPassive || (DD_HERO_BY_ID[unit.id] && DD_HERO_BY_ID[unit.id].fixedPassive) || null;
     const passiveText = fpObj ? `${fpObj.name ? fpObj.name + '：' : ''}${fpObj.desc || ''}` : (unit.passiveZh || (DD_HERO_BY_ID[unit.id] && DD_HERO_BY_ID[unit.id].passiveZh) || '');
     const resObj = unit.res || st.res || {};
     const resHtml = Object.keys(resObj).length ? `
       <div class="detail-badge-row" style="margin-bottom:10px;">
-        <span class="detail-pill">💫 晕抗 ${resObj.stun || 0}%</span>
-        <span class="detail-pill">🩸 血抗 ${resObj.bleed || 0}%</span>
-        <span class="detail-pill">☠️ 毒抗 ${resObj.blight || 0}%</span>
-        <span class="detail-pill">🔥 火抗 ${resObj.burn || 0}%</span>
-        <span class="detail-pill">📉 弱抗 ${resObj.debuff || 0}%</span>
-        <span class="detail-pill">👣 移抗 ${resObj.move || 0}%</span>
+        <span class="detail-pill">💫 ${isEn() ? 'Stun' : '晕抗'} ${resObj.stun || 0}%</span>
+        <span class="detail-pill">🩸 ${isEn() ? 'Bleed' : '血抗'} ${resObj.bleed || 0}%</span>
+        <span class="detail-pill">☠️ ${isEn() ? 'Blight' : '毒抗'} ${resObj.blight || 0}%</span>
+        <span class="detail-pill">🔥 ${isEn() ? 'Burn' : '火抗'} ${resObj.burn || 0}%</span>
+        <span class="detail-pill">📉 ${isEn() ? 'Debuff' : '弱抗'} ${resObj.debuff || 0}%</span>
+        <span class="detail-pill">👣 ${isEn() ? 'Move' : '移抗'} ${resObj.move || 0}%</span>
       </div>` : '';
     const activeStatuses = collectUnitStatuses(unit);
     const statusHtml = activeStatuses.length ? `
       <div style="margin-bottom:10px;padding:8px 10px;border-radius:10px;background:rgba(16,10,30,0.85);border:1px solid #593e86;">
-        <div style="font-size:11.5px;font-weight:900;color:#ffe082;margin-bottom:6px;">⚡ 当前激活状态（共 ${activeStatuses.length} 项）</div>
+        <div style="font-size:11.5px;font-weight:900;color:#ffe082;margin-bottom:6px;">${isEn() ? `⚡ Active Statuses (${activeStatuses.length})` : `⚡ 当前激活状态（共 ${activeStatuses.length} 项）`}</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           ${activeStatuses.map(s => { const _lbl = (isEn() ? s.en : s.zh) + (s.cnt > 0 ? ' · ' + s.cnt : ''); const _dsc = (isEn() ? s.descEn : s.descZh) || ''; return `<span class="detail-pill" tabindex="0" data-st-label="${escapeHtml(_lbl)}" data-st-desc="${escapeHtml(_dsc)}" style="display:inline-flex;align-items:center;gap:4px;">${s.icon ? `<span>${s.icon}</span>` : `<img src="${resolveVfxPath(s.vfx)}" style="width:16px;height:16px;object-fit:contain;">`}${escapeHtml(_lbl)}</span>`; }).join('')}
         </div>
@@ -614,7 +624,11 @@
     const en = isEn();
     const sanLv = (G.facilities && G.facilities.sanitarium) || 1;
     const disc = Math.max(0.4, 1 - (sanLv - 1) * 0.12);
-    const cHeal = Math.round(100 * disc), cTonic = Math.round(180 * disc);
+    const earlySafe = (Number(G.week) || 1) <= 3;
+    const earlyFree = earlySafe && (Number(G.gold) || 0) < 260;
+    const cHeal = earlyFree ? 0 : Math.round(100 * disc * (earlySafe ? 0.5 : 1));
+    const cTonic = Math.round(180 * disc);
+    const healTag = earlyFree ? (en ? ' · 🛡️Free' : ' · 🛡️免单') : (earlySafe ? (en ? ' · 🛡️-50%' : ' · 🛡️新手半价') : '');
     grid.innerHTML = G.roster.map(h => {
       ensureHeroRpgFields(h);
       const maxHp = getHeroMaxHp(h);
@@ -630,7 +644,7 @@
           </div>
         </div>
         <div class="facility-btns">
-          <button class="q-btn q-btn-mint" data-san-heal="${h.uid}" ${(fullHp || G.gold < cHeal) ? 'disabled' : ''}>${en ? `💉 Full Heal (${cHeal}🪙)` : `💉 伤病全愈 (${cHeal}🪙)`}</button>
+          <button class="q-btn q-btn-mint" data-san-heal="${h.uid}" ${(fullHp || G.gold < cHeal) ? 'disabled' : ''}>${en ? `💉 Full Heal (${cHeal}🪙${healTag})` : `💉 伤病全愈 (${cHeal}🪙${healTag})`}</button>
           <button class="q-btn q-btn-gold" data-san-tonic="${h.uid}" ${(hasTonic || G.gold < cTonic) ? 'disabled' : ''}>${hasTonic ? (en ? '✅ Tonic Ready' : '✅ 药剂已生效') : (en ? `🧪 +12% RES Tonic (${cTonic}🪙)` : `🧪 抗性药剂+12% (${cTonic}🪙)`)}</button>
           ${h.isDegraded ? `<button class="q-btn q-btn-coral" data-san-awaken="${h.uid}" ${G.gold < 400 ? 'disabled' : ''}>${en ? '✨ Awaken Full Form (400🪙)' : '✨ 算力觉醒 · 恢复完整体 (400🪙)'}</button>` : ''}
         </div>
@@ -1017,7 +1031,8 @@
     rg.querySelectorAll('[data-rest-toggle]').forEach(b => {
       b.onclick = () => {
         const uid = b.dataset.restToggle;
-        const restCost = Math.round(160 * sanDisc);
+        const _earlyRestSafe = (Number(G.week) || 1) <= 3;
+        const restCost = (_earlyRestSafe && (Number(G.gold) || 0) < 260) ? 0 : Math.round(160 * sanDisc * (_earlyRestSafe ? 0.5 : 1));
         if (!Array.isArray(G.restingUids)) G.restingUids = [];
         if (!G.restPaidGold || typeof G.restPaidGold !== 'object') G.restPaidGold = {};
         if (G.restingUids.includes(uid)) {
@@ -1367,9 +1382,13 @@
       const _selSlotLabel = _bsSlotName(selSlotObj);
       const setsOpts = `<option value="auto">${_bsEn ? '🎲 Random Regional Set' : '🎲 随机区域套装'}</option>` + DD_SETS.filter(s => !s.isClassSet).map(s => `<option value="${s.id}">${s.zh} (${s.regionZh || ''})</option>`).join('');
       const _ownAllRelic = Boolean(csInfo && Object.values(hero.equipment || {}).concat(G.vault || []).some(id => DD_EQUIP_BY_ID[id] && DD_EQUIP_BY_ID[id].isClassRelic && DD_EQUIP_BY_ID[id].heroRestrict === hero.id && DD_EQUIP_BY_ID[id].slot === 'acc_c') && Object.values(hero.equipment || {}).concat(G.vault || []).some(id => DD_EQUIP_BY_ID[id] && DD_EQUIP_BY_ID[id].isClassRelic && DD_EQUIP_BY_ID[id].heroRestrict === hero.id && DD_EQUIP_BY_ID[id].slot === csInfo.sigSlot));
-      const canCraft = G.gold >= ccNow.gold && (G.forgeOre || 0) >= ccNow.ore && (G.heirlooms || 0) >= (ccNow.heirlooms || 2);
+      const canCraft = G.gold >= ccNow.gold && (G.forgeOre || 0) >= ccNow.ore && (G.heirlooms || 0) >= (ccNow.heirlooms || 1);
+      const noviceBadgeHtml = ccNow.isNoviceDiscount
+        ? `<div class="bs-novice-aid-badge" style="font-size:11.5px;font-weight:800;color:#6ee7b7;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.48);border-radius:8px;padding:5px 9px;margin-bottom:8px;">${_bsEn ? `🆓 Novice Forge Aid (${ccNow.remaining}/3 left · 90🪙+5⚒️+1🏺) — Gear up bare heroes fast!` : `🆓 新手首件锻造特惠（前3周余 ${ccNow.remaining}/3 次 · 仅需 90🪙+5⚒️+1🏺），快速配齐空槽英雄！`}</div>`
+        : '';
       const canRelic = !_ownAllRelic && bsLv >= rcNow.reqBsLv && G.gold >= rcNow.gold && (G.forgeOre || 0) >= rcNow.ore && (G.heirlooms || 0) >= rcNow.heirlooms && (G.bossRelics || 0) >= rcNow.bossRelics;
       bodyEl.innerHTML = `
+        ${noviceBadgeHtml}
         <div class="bs-flow-guide" style="font-size:11px;color:#bae6fd;background:rgba(14,116,144,0.22);border:1px solid rgba(56,189,248,0.4);border-radius:8px;padding:5px 9px;margin-bottom:8px;line-height:1.35;">${_bsEn ? '💡 <b>Quick Forge Flow</b>: Pick a slot → Forge set gear (auto-equips empty slots) → Enhance to +3/+5 or infuse Boss drops (max 2).' : '💡 <b>工坊极速路线</b>：选英雄槽位 → 打造套装（空槽自动穿戴）→ 强化 +3/+5 里程碑或给 Boss 掉落秘法注魂（限2件）'}</div>
         <div style="font-size:12.5px;font-weight:900;color:#fef08a;margin-bottom:6px;">${_bsEn ? `⚒️ Targeted Forge [${_selSlotLabel}] · Regional Set` : `⚒️ 定向锻造【${selSlotObj.zh}】· 区域蓝图套装`}</div>
         <div style="font-size:11px;color:#c7bee6;margin-bottom:8px;">${_bsEn ? 'Town-crafted gear rolls regional 2/4/6-piece set bonuses and traits, ready for enhancement and affix locking.' : '城镇锻造自带区域 2/4/6/8 件套属性与随机机制特质，可进一步在工坊强化与锁洗词条。'}</div>
@@ -1783,6 +1802,7 @@
   }
 
   const STATUS_VFX_MAP = {
+    boss_charge: { icon: '⚡', zh: '高危蓄力', en: 'Charging', descZh: '首领正在蓄力终结技！手动使用【眩晕】或【标记】打断可触发12%破防反噬并施加2回合易伤。', descEn: 'Boss is charging a finisher! Manually interrupt with Stun or Mark for 12% Max HP break damage & 2-turn Vulnerable.', mode: 'crest', tone: 'neg', prio: 99 },
     deaths_door: { vfx: 'vfx_status_deaths_door', zh: '死门濒死', en: "Death's Door", mode: 'crest', tone: 'neg', prio: 100 },
     virtue:      { vfx: 'vfx_virtue',             zh: '美德觉醒', en: 'Virtue',       mode: 'crest', tone: 'pos', prio: 95 },
     affliction:  { vfx: 'vfx_affliction',         zh: '精神折磨', en: 'Affliction',   mode: 'crest', tone: 'neg', prio: 94 },
@@ -1816,6 +1836,7 @@
       if (ex) { ex.cnt = Math.max(ex.cnt || 0, cnt || 0); return; }
       list.push(Object.assign({ key, cnt: cnt || 0 }, cfg));
     };
+    if (u.bossChargeArmed) add('boss_charge', 0);
     if (u.deathsDoor) add('deaths_door', 0);
     if (u.resolveState && u.resolveState.type === 'virtue') add('virtue', 0);
     if (u.resolveState && u.resolveState.type === 'affliction') add('affliction', 0);

@@ -100,11 +100,11 @@
     "M5_B07BC_R91_R92_MOBILE_CLICK_NAMING_READABILITY": "done(p0_cutin_r91_r92_merged_onto_m5_b07+4bundles_rebuilt+0_mo+21_of_21_green)",
     "M5_B07D_R93_MOBILE_FIRST_SCREEN_SUBTRACTION": "done(mobile_first_screen_subtraction+22file_574str_copy_sweep+7step_real_touch_veto+4bundles_rebuilt+0_mo+21_of_21_green)"
   },
-  "last_round": "M5_B07AB_R117_EN_PREP_SUBTITLES_AND_EVO_BRANCHES",
-  "cumulative_zip": "overload_chibi_m5_b07ab_r117_en_prep_subtitles_and_evo_branches_274contracts_09d5b6e.zip",
-  "updated_at_utc": "2026-12-15T10:29:43Z",
+  "last_round": "M5_B07AK_R126_D3_EARLY_GEAR_ONBOARDING_AND_NOVICE_FORGE",
+  "cumulative_zip": "overload_chibi_m5_b07ak_r126_d3_early_gear_onboarding_and_novice_forge_274contracts_09c6af2.zip",
+  "updated_at_utc": "2026-12-16T11:28:19Z",
   "base_commit": "1cc000f",
-  "latest_zip": "overload_chibi_m5_b07ab_r117_en_prep_subtitles_and_evo_branches_274contracts_09d5b6e.zip",
+  "latest_zip": "overload_chibi_m5_b07ak_r126_d3_early_gear_onboarding_and_novice_forge_274contracts_09c6af2.zip",
   "latest_ci": {
     "passed": true,
     "strict_passed": true,
@@ -113,8 +113,8 @@
     "contracts_total": 274,
     "m4_contracts_ok": 274,
     "dead_exports": 0,
-    "event_bus_on": 54,
-    "event_bus_emit": 54,
+    "event_bus_on": 56,
+    "event_bus_emit": 56,
     "event_bus_orphans": 0,
     "index_html_lines": 441,
     "edge_loopback_written": true,
@@ -564,13 +564,17 @@
       "dead_count": 0
     },
     "timestamp": "2026-12-12T15:00:00+09:00",
-    "round": "M5_B07AB_R117_EN_PREP_SUBTITLES_AND_EVO_BRANCHES",
+    "round": "M5_B07AK_R126_D3_EARLY_GEAR_ONBOARDING_AND_NOVICE_FORGE",
     "rig_pixels_ok": 87,
-    "zip": "overload_chibi_m5_b06_r76_r78_combat_feedback_274contracts_adbe833.zip",
+    "zip": "overload_chibi_m5_b07ak_r126_d3_early_gear_onboarding_and_novice_forge_274contracts_09c6af2.zip",
     "static_contracts_passed": true,
-    "static_contracts_count": 274,
-    "latest_zip": "overload_chibi_m5_b07i_r98_landscape_equip_and_detail_touch_274contracts_1cc000f.zip",
-    "base_commit": "1cc000f"
+    "static_contracts_count": 238,
+    "latest_zip": "overload_chibi_m5_b07ak_r126_d3_early_gear_onboarding_and_novice_forge_274contracts_09c6af2.zip",
+    "base_commit": "09c6af2",
+    "runtime_checks_count": 36,
+    "contracts_breakdown": "238 static + 36 runtime",
+    "zip_file": "overload_chibi_m5_b07ak_r126_d3_early_gear_onboarding_and_novice_forge_274contracts_09c6af2.zip",
+    "runtime_contracts_count": 36
   },
   "recent_rounds": [
     {
@@ -1618,7 +1622,7 @@
       "playwright_strict": "21/21"
     }
   ],
-  "latest_round": "M5_B07AB_R117_EN_PREP_SUBTITLES_AND_EVO_BRANCHES",
+  "latest_round": "M5_B07AK_R126_D3_EARLY_GEAR_ONBOARDING_AND_NOVICE_FORGE",
   "redteam_defects": [],
   "open_defects": [],
   "r23_summary": {
@@ -1869,7 +1873,7 @@
       "m960": 4.0,
       "m480": 4.0
     },
-    "effective_foot_px": 60.8,
+    "effective_foot_px": 63.8,
     "floor_band_px": 67.3,
     "checks_ok": [
       "pixel_geometry_mobile_grounding_ok(foot=63.8px<=band=67.3px,pad=3.91%)"
@@ -2297,7 +2301,7 @@
     }
   },
   "updated_at": "2026-12-12T16:46:21+09:00",
-  "last_zip": "overload_chibi_m5_b07ab_r117_en_prep_subtitles_and_evo_branches_274contracts_09d5b6e.zip",
+  "last_zip": "overload_chibi_m5_b07ak_r126_d3_early_gear_onboarding_and_novice_forge_274contracts_09c6af2.zip",
   "m4_r53_summary": {
     "slice": "M4_R53_B2_QWEN_WENXIN",
     "heroes_rebuilt": [
@@ -2317,7 +2321,7 @@
       "chibi-dungeon/qa_baseline/studio_state.json"
     ]
   },
-  "current_round": "M5_B07AB_R117_EN_PREP_SUBTITLES_AND_EVO_BRANCHES",
+  "current_round": "M5_B07AK_R126_D3_EARLY_GEAR_ONBOARDING_AND_NOVICE_FORGE",
   "latest_summary": "M5_R20 Toast ZH & Save Guard (supersedes M5_R19): localized combat:tile_zone_triggered & combat:stage2_awaken toasts to ZH, hardened dd_save_guard.js sanitizeUnit for evoBranch/skillEvolution, 6-scene Action Visual Gate (incl. Sanctuary evoBranch click->localStorage & 1280x800 equip view), GATE 1-5, Dual-Track 31/31, and 21/21 Playwright strict PASS",
   "last_completed_task": "M5_R20 Toast ZH & Save Guard (supersedes M5_R19): localized combat:tile_zone_triggered & combat:stage2_awaken toasts to ZH, hardened dd_save_guard.js sanitizeUnit for evoBranch/skillEvolution, 6-scene Action Visual Gate (incl. Sanctuary evoBranch click->localStorage & 1280x800 equip view), GATE 1-5, Dual-Track 31/31, and 21/21 Playwright strict PASS",
   "m5_r21_primitive_callout_and_save_zh": {
@@ -2349,5 +2353,43 @@
     "contracts_total": 274,
     "index_html_lines": 441
   },
-  "static_contracts_count": 274
+  "static_contracts_count": 238,
+  "m5_b07ai_r124_enemy_hp_damage_preview_ux": {
+    "round": "M5_B07AI_R124_ENEMY_HP_DAMAGE_PREVIEW_UX",
+    "completed_at_utc": "2026-12-16T09:57:01Z",
+    "origin_main_base": "09c6af2",
+    "source_work_order": "M5_B07AJ_R125_ENEMY_HP_DAMAGE_PREVIEW_UX",
+    "changes": [
+      "dd_combat_engine.js + dd_combat_systems.bundle.js: added read-only zero-mutation DDCombat.previewSkillImpact(ctx, actor, skill, target) computing min/max damage, HP loss, shield absorb, DoT, elemental reaction, post-HP, and lethalGuaranteed/lethalPossible",
+      "dd_app_combat_hud.js + dd_app_main.bundle.js: overlaid enemy & top Boss HP bar damage preview (.dd-hp-preview-loss, .dd-hp-preview-tag, .dd-boss-hp-preview-tag) with lethal/shield/DoT/reaction pills and AOE multi-target highlight",
+      "dd_base.css: added non-blocking pointer-events:none HP preview pulse and lethal contrast styles",
+      "tools/verify_m5_r125_hp_damage_preview.py: portable 3-viewport Playwright verification gate (0 hardcoded /working_dir/ paths)"
+    ],
+    "zip": "overload_chibi_m5_b07ai_r124_enemy_hp_damage_preview_ux_274contracts_09c6af2.zip"
+  },
+  "m5_b07aj_r125": {
+    "round": "M5_B07AJ_R125_D4_AUDIO_LAYERS_AND_MONSTER_WEBP_SLIM",
+    "sealed_at_utc": "2026-12-16T11:04:59Z",
+    "base_sha": "09c6af2",
+    "zip": "overload_chibi_m5_b07aj_r125_d4_audio_layers_and_monster_webp_slim_274contracts_09c6af2.zip",
+    "source_prebuilt": "M5_B07AK_R129_D4_AUDIO_LAYERS_AND_MONSTER_WEBP_SLIM",
+    "scorecard_target": "D4_AUDIO_AND_ASSET_WEIGHT",
+    "highlights": [
+      "500/500 monster WebP sprites slimmed in-place (57.11 MB -> 21.81 MB, -61.8% / -35.30 MB) via portable tools/optimize_dd_monster_assets.py with 0 broken refs",
+      "4 layered WebAudio combat SFX cues (reaction_thermal, reaction_arcane, boss_charge_warn, lethal_execute) wired to live DDEvents in dd_audio_sfx.js & dd_combat_engine.js",
+      "Fixed lethal_kill emit placement into enemy-death branch and wired boss_charge_warn on high-week bossChargeArmed + Boss Phase 1/2 telegraphs"
+    ]
+  },
+  "m5_b07ak_r126": {
+    "round": "M5_B07AK_R126_D3_EARLY_GEAR_ONBOARDING_AND_NOVICE_FORGE",
+    "sealed_at_utc": "2026-12-16T11:28:19Z",
+    "base_sha": "09c6af2",
+    "zip": "overload_chibi_m5_b07ak_r126_d3_early_gear_onboarding_and_novice_forge_274contracts_09c6af2.zip",
+    "source_prebuilt": "M5_B07AL_R130_D3_EARLY_GEAR_ONBOARDING_AND_NOVICE_FORGE",
+    "scorecard_target": "D3_EARLY_ECONOMY_AND_GEAR_ONBOARDING",
+    "highlights": [
+      "Weeks 1-3 Blacksmith Novice First-Craft Aid: first 3 town crafts cost 90G + 5 Ore + 1 Heirloom with .bs-novice-aid-badge inside Forge tab (0 home-screen additions); reverts to 240G + 14 Ore + 2 Heirlooms on 4th craft",
+      "Weeks 1-2 first 2 normal expedition battles guaranteed starter gear drop (dropRolls=1) so bare 0/10 heroes gear up smoothly in Week 1-2"
+    ]
+  }
 }

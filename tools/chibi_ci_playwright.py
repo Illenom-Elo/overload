@@ -1947,7 +1947,7 @@ def main():
         m6 = run_dead_logic_callgraph_audit(REPO_ROOT)
         m7 = run_pixel_geometry_grounding_audit(REPO_ROOT)
         base_ok = m4['checks_ok'] + m5.get('checks_ok', []) + m6.get('checks_ok', []) + m7.get('checks_ok', [])
-        m8 = run_studio_state_metadata_audit(REPO_ROOT, expected_contracts_total=len(base_ok) + 1)
+        m8 = run_studio_state_metadata_audit(REPO_ROOT, expected_contracts_total=len(base_ok) + 1, expected_static_contracts=len(m4['checks_ok']))
         all_ok = base_ok + m8.get('checks_ok', [])
         fails = m3['failures'] + m4['failures'] + m5.get('failures', []) + m6.get('failures', []) + m7.get('failures', []) + m8.get('failures', [])
         out = {
@@ -2003,7 +2003,7 @@ def main():
     _m6_pw = run_dead_logic_callgraph_audit(REPO_ROOT)
     _m7_pw = run_pixel_geometry_grounding_audit(REPO_ROOT)
     _m4_pw = c1_audit_static_contracts()
-    _m8_pw = run_studio_state_metadata_audit(REPO_ROOT, expected_contracts_total=len(_m4_pw['checks_ok'] + _m5_pw.get('checks_ok', []) + _m6_pw.get('checks_ok', []) + _m7_pw.get('checks_ok', [])) + 1)
+    _m8_pw = run_studio_state_metadata_audit(REPO_ROOT, expected_contracts_total=len(_m4_pw['checks_ok'] + _m5_pw.get('checks_ok', []) + _m6_pw.get('checks_ok', []) + _m7_pw.get('checks_ok', [])) + 1, expected_static_contracts=len(_m4_pw['checks_ok']))
     results.append({"case": "m5_multiweek_balance_audit", **_m5_pw})
     results.append({"case": "m6_dead_logic_callgraph_audit", **_m6_pw})
     results.append({"case": "m7_pixel_geometry_grounding_audit", **_m7_pw})
@@ -2015,6 +2015,8 @@ def main():
         "total_cases": len(results),
         "failed_cases": [r for r in results if not r["passed"]],
         "results": results,
+        "audit_5dim": _m5_pw,
+        "audit_pixel_grounding": _m7_pw,
     }
     (ARTIFACTS_DIR / "summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"

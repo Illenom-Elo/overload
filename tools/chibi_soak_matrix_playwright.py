@@ -381,7 +381,7 @@ def main():
     if args.repo:
         repo_dir = Path(args.repo).resolve()
     else:
-        repo_dir = Path("/working_dir/c_62f44ee79b6c9ef9/repo/chibi-dungeon")
+        repo_dir = Path(__file__).resolve().parents[1] / "chibi-dungeon"
 
     httpd, port = start_static_server(repo_dir)
     url = f"http://127.0.0.1:{port}/index.html"
@@ -391,8 +391,9 @@ def main():
     try:
         with sync_playwright() as p:
             launch_args = ["--no-sandbox", "--disable-dev-shm-usage"]
-            exe = next((c for c in ("/usr/bin/chromium", "/usr/bin/google-chrome", "/usr/bin/chromium-browser") if os.path.exists(c)), None)
-            browser = p.chromium.launch(headless=True, executable_path=exe, args=launch_args) if exe else p.chromium.launch(headless=True, args=launch_args)
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            from ci_modules.static_contracts import _launch_chromium
+            browser = _launch_chromium(p, args=launch_args)
 
             _probe = browser.new_page()
             try:

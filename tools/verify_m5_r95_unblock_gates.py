@@ -7,15 +7,20 @@
 5) 1280x800 desktop combat 0 \d+T + full hero names in supply triage bar
 """
 import json, os, sys
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-URL = "file:///working_dir/c_ee9ab7adf33b56aa/origin_repro/chibi-dungeon/index.html"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from ci_modules.static_contracts import _launch_chromium
+
+REPO = Path(__file__).resolve().parents[1]
+URL = (REPO / "chibi-dungeon" / "index.html").resolve().as_uri()
 SHOT_DIR = os.environ.get("R95_SHOT_DIR", "")
 
 def main():
     report = {"ok": False, "failures": []}
     with sync_playwright() as p:
-        b = p.chromium.launch(executable_path="/usr/bin/chromium", headless=True, args=["--no-sandbox"])
+        b = _launch_chromium(p, args=["--no-sandbox"])
 
         # 1) 844x390 Landscape: cold dock names + dungeon prop-card + live combat skill row unclipped
         lctx = b.new_context(viewport={"width": 844, "height": 390}, has_touch=True, is_mobile=True)
