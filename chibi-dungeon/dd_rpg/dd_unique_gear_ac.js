@@ -190,7 +190,7 @@
       uniqueMechId: 'ac_m07',
       hook: 'on_hit',
       name: '计都彗尾毒蚀',
-      descZh: '命中后排挂剧毒（每回合5点·3回合）与降命 -12，反噬自身 3 HP',
+      descZh: '命中后排挂剧毒（每回合5点·3回合）与降命 -12，反噬自身 3 生命',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -198,7 +198,7 @@
         addDot(target, 'blight', 5, 3);
         pushMod(target, 'acc', -12, 2, '彗尾迷雾', 'ac_m07:acc');
         unit.hp = Math.max(1, (unit.hp || 1) - 3);
-        logMech(state, '☄️ [计都彗尾毒蚀] 命中后排挂剧毒（每回合5点·3回合）与降命 -12，反噬自身 3 HP！');
+        logMech(state, '☄️ [计都彗尾毒蚀] 命中后排挂剧毒（每回合5点·3回合）与降命 -12，反噬自身 3 生命！');
         return { triggered: true };
       }
     },
@@ -382,13 +382,13 @@
       uniqueMechId: 'ac_l19',
       hook: 'on_turn_start',
       name: '黑曜莲花静心',
-      descZh: '高压 ≥40 自损 3 HP 换取减压 9',
+      descZh: '高压 ≥40 自损 3 生命 换取减压 9',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.stress || 0) < 40) return null;
         safeStress(state, unit, -9, '黑莲净念');
         unit.hp = Math.max(1, (unit.hp || 1) - 3);
-        logMech(state, '🪷 [黑曜莲花静心] 高压 >=40 自损 3 HP 换取减压 9！');
+        logMech(state, '🪷 [黑曜莲花静心] 高压 >=40 自损 3 生命 换取减压 9！');
         return { triggered: true };
       }
     },

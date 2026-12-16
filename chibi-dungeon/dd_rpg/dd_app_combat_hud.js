@@ -1862,7 +1862,7 @@
               ${_pBtn('shovel', 50, 2, '', '⛏️ 铁铲×2', 3)}
               ${_pBtn('key', 180, 2, 'q-btn-gold', '🗝️ 钥匙×2', 1)}
               ${_pBtn('firewood', 160, 1, '', '🪵 柴火×1', 1)}
-              <button class="q-btn q-btn-cream" id="btnPeddlerEquip">🛡️ 整备换装</button><button class="q-btn q-btn-gold" id="btnPeddlerLeave">➡ 离开继续</button>
+              <button class="q-btn q-btn-cream" id="btnPeddlerEquip">${isEn() ? '🛡️ Equip' : '🛡️ 整备换装'}</button><button class="q-btn q-btn-gold" id="btnPeddlerLeave">${isEn() ? '➡ Continue' : '➡ 离开继续'}</button>
             </div>
           </div></div>`;
         container.querySelectorAll('[data-buy]').forEach(b => {
@@ -2335,8 +2335,8 @@
       const ico = (sk.element && SKILL_ELEMENT_ICON[sk.element]) || (isSup ? '🛡️' : '⚔️');
       const dmgStr = (sk.dmgMax > 0) ? `${sk.dmgMin}-${sk.dmgMax}` : (isSup ? '辅助' : '控制');
       const cdBadge = cd > 0
-        ? `<span class="sk-cd-badge" data-cd="${cd}" title="${isEn() ? `Cooldown: ${cd}T left` : `冷却中：剩余 ${cd} 回合`}">${isEn() ? `${cd}T` : `${cd}回合`}</span>`
-        : ((canAct && !inRank) ? `<span class="sk-cd-badge is-rank">${isEn() ? 'Rank' : '站位'}</span>` : (sk.cooldown ? `<span style="position:absolute;top:2px;right:3px;font-size:8.5px;background:#3a2f63;color:#c9bdf2;padding:0 3px;border-radius:4px;">${sk.cooldown}T</span>` : ''));
+        ? `<span class="sk-cd-badge" data-cd="${cd}" title="${isEn() ? `Cooldown: ${cd}T left` : `冷却中：剩余 ${cd} 回合`}">${isEn() ? `${cd}t` : `${cd}回合`}</span>`
+        : ((canAct && !inRank) ? `<span class="sk-cd-badge is-rank">${isEn() ? 'Rank' : '站位'}</span>` : (sk.cooldown ? `<span style="position:absolute;top:2px;right:3px;font-size:8.5px;background:#3a2f63;color:#c9bdf2;padding:0 3px;border-radius:4px;">${isEn() ? `${sk.cooldown}t` : `${sk.cooldown}回合`}</span>` : ''));
       const isSel = cd <= 0 && (selectedSkillId === sk.id || armedAoeSkillId === sk.id);
       return `<button class="dd-skill-btn ${isSel ? 'selected' : ''} ${usable ? '' : 'is-unusable'} ${cd > 0 ? 'on-cd' : ''}" style="position:relative" data-sk="${sk.id}" data-usable="${usable ? '1' : '0'}" data-cd="${cd}">
         ${cdBadge}

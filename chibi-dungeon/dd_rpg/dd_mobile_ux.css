@@ -453,7 +453,13 @@
     flex-shrink: 0 !important;
   }
   .dock-slot .dock-name {
-    display: none !important;
+    display: block !important;
+    font-size: 9.5px !important;
+    line-height: 1.15 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
   }
   .dock-btns {
     display: flex !important;
@@ -1546,4 +1552,641 @@
     display: none !important;
   }
 
+}
+
+/* === M5_R94_UNBLOCK: Landscape Prop-Card + Portrait Select/Logo + Desktop HUD + Cross-View Polish === */
+#secStagecoach:has(#ddPartyPresetBar) #ddPartyPresetsCard {
+  display: none !important;
+}
+@media (min-width: 1024px) {
+  #hudPanel {
+    max-height: 360px !important;
+  }
+  #hudLeftCol {
+    padding: 6px 10px !important;
+    overflow-y: auto !important;
+  }
+  #hudLeftCol .hero-hud-top {
+    padding-bottom: 4px !important;
+  }
+  #hudLeftCol .hud-trait-bar {
+    padding: 3px 8px !important;
+    min-height: 0 !important;
+    margin-bottom: 2px !important;
+  }
+  #hudLeftCol .skill-tray-wrap {
+    justify-content: flex-start !important;
+    gap: 4px !important;
+    padding-top: 2px !important;
+  }
+  #hudMidCol .dd-sup-hero-nm {
+    white-space: normal !important;
+    line-height: 1.15 !important;
+    font-size: 11px !important;
+  }
+  #hudMidCol .dd-turn-pill {
+    max-width: none !important;
+  }
+}
+
+@media (max-width: 960px) and (max-height: 500px) {
+  #dungeonView #stageViewport {
+    flex: 0 0 54% !important;
+    min-height: 206px !important;
+    position: relative !important;
+    z-index: 42 !important;
+    overflow: hidden !important;
+  }
+  #dungeonView #hudPanel {
+    flex: 1 1 46% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    position: relative !important;
+    z-index: 40 !important;
+    overflow: hidden !important;
+  }
+  #dungeonView #stageFloor {
+    top: 44px !important;
+    bottom: 4px !important;
+    padding-bottom: 20px !important;
+  }
+  #dungeonView #heroFormation,
+  #dungeonView #enemyFormation {
+    max-width: 45% !important;
+    min-width: 0 !important;
+  }
+  #dungeonView #enemyFormation:has(.corridor-prop-box) {
+    height: 100% !important;
+    padding-bottom: 0 !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #dungeonView .corridor-prop-box {
+    height: 100% !important;
+    justify-content: center !important;
+    padding-bottom: 2px !important;
+  }
+  #dungeonView .prop-card {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    padding: 6px 10px !important;
+    max-height: 100% !important;
+    min-height: 58px !important;
+    text-align: left !important;
+    overflow: visible !important;
+  }
+  #dungeonView .prop-card .prop-art-img {
+    width: 36px !important;
+    height: 36px !important;
+    flex-shrink: 0 !important;
+  }
+  #dungeonView .prop-card .prop-title {
+    font-size: 12px !important;
+    margin: 0 !important;
+    flex: 1 1 auto !important;
+  }
+  #dungeonView .prop-card .prop-desc,
+  #dungeonView .prop-card .prop-lore {
+    display: none !important;
+  }
+  #dungeonView .prop-card .prop-actions {
+    position: relative !important;
+    z-index: 25 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex !important;
+    gap: 6px !important;
+    flex-shrink: 0 !important;
+  }
+  #dungeonView .prop-card .prop-actions button,
+  #dungeonView .prop-card .q-btn {
+    min-height: 44px !important;
+    padding: 6px 12px !important;
+    position: relative !important;
+    z-index: 25 !important;
+  }
+  .hamlet-footer .dock-slot {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 2px 5px !important;
+  }
+  .hamlet-footer .dock-meta {
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+  }
+  .hamlet-footer .dock-btns {
+    margin-top: 1px !important;
+  }
+}
+
+@media (max-width: 620px) {
+  body header.hamlet-header .brand-row > div:not(.brand-badge) {
+    display: flex !important;
+    width: 1px !important;
+    max-width: 1px !important;
+    height: 18px !important;
+    overflow: hidden !important;
+  }
+  #secExpedition select,
+  #mapLengthSelect,
+  #mapDiffSelect {
+    min-height: 44px !important;
+    height: 44px !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+  }
+  #narrationBanner {
+    left: 10px !important;
+    right: auto !important;
+    top: 138px !important;
+    transform: translateY(-6px) !important;
+    max-width: 186px !important;
+    padding: 4px 10px !important;
+    font-size: 11.5px !important;
+    line-height: 1.3 !important;
+    text-align: left !important;
+    border-radius: 12px !important;
+    pointer-events: none !important;
+  }
+  #narrationBanner.show {
+    transform: translateY(0) !important;
+  }
+  .guild-hero-strip, .guild-hero-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+    overflow: visible !important;
+  }
+  .guild-hero-tab {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 6px 7px !important;
+    gap: 6px !important;
+  }
+  .guild-hero-tab > div {
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  .guild-hero-tab .ght-name,
+  .guild-hero-tab .ght-meta {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+}
+
+/* === M5_R95: Landscape Combat Skill Row Unclipped + Mobile Settings >=44px Touch Targets === */
+@media (max-width: 960px) and (max-height: 500px) {
+  #dungeonView #stageViewport {
+    flex: 0 0 47% !important;
+    min-height: 178px !important;
+  }
+  #dungeonView #hudPanel {
+    flex: 1 1 53% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+  #dungeonView .mobile-hud-tabs {
+    padding: 2px 6px !important;
+    gap: 6px !important;
+  }
+  #dungeonView .mobile-hud-tabs .m-hud-tab {
+    min-height: 32px !important;
+    height: 32px !important;
+    padding: 2px 8px !important;
+    font-size: 11px !important;
+  }
+  #dungeonView #hudLeftCol {
+    padding: 3px 8px !important;
+    gap: 2px !important;
+  }
+  #dungeonView #hudLeftCol .hero-hud-top {
+    padding-bottom: 2px !important;
+    gap: 6px !important;
+  }
+  #dungeonView #hudLeftCol .hud-portrait {
+    width: 30px !important;
+    height: 30px !important;
+  }
+  #dungeonView #hudLeftCol .hud-trait-bar {
+    padding: 2px 6px !important;
+    margin: 0 !important;
+    font-size: 10.5px !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    flex-shrink: 0 !important;
+  }
+  #dungeonView #hudLeftCol .skill-tray-wrap {
+    padding-top: 2px !important;
+    gap: 2px !important;
+    justify-content: flex-start !important;
+  }
+  #dungeonView #hudSkillRow .dd-skill-btn,
+  #dungeonView #hudSkillRow .dd-util-btn {
+    min-height: 54px !important;
+    padding: 3px 4px !important;
+  }
+}
+
+@media (max-width: 620px) {
+  #settingsModal .settings-preset-btn,
+  #ddFeedbackFab,
+  #ddCoachReopen,
+  #ddThemeToggle {
+    min-height: 44px !important;
+  }
+}
+
+/* === M5_R96: Mobile Modals Touch >=44px (#equipScreenView + #fullMapModal) & Landscape FullMap 0-Clip === */
+@media (max-width: 960px) {
+  #btnCloseFullMap {
+    white-space: nowrap !important;
+    min-height: 44px !important;
+    padding: 8px 14px !important;
+    flex-shrink: 0 !important;
+  }
+}
+
+@media (max-width: 960px) and (max-height: 500px) {
+  #fullMapModal .full-map-box {
+    padding: 8px 10px !important;
+    gap: 6px !important;
+    max-height: 96vh !important;
+    height: 96vh !important;
+  }
+  #fullMapModal #fullMapTitle {
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+  }
+  #fullMapModal #ddFloorIntelStrip {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 4px 8px !important;
+    padding: 4px 8px !important;
+  }
+  #fullMapModal #ddFloorIntelStrip .dd-fi-row {
+    gap: 4px !important;
+  }
+  #fullMapModal #ddFloorIntelStrip .dd-fi-chip {
+    font-size: 10px !important;
+    padding: 1px 5px !important;
+  }
+  #fullMapModal #ddFloorIntelStrip .dd-fi-adj-row {
+    gap: 4px !important;
+  }
+  #fullMapModal #ddFloorIntelStrip .dd-floor-adj-btn {
+    min-height: 36px !important;
+    padding: 4px 10px !important;
+    font-size: 11px !important;
+  }
+  #fullMapModal #fullMapSvg {
+    height: 100% !important;
+    max-height: 215px !important;
+    width: 100% !important;
+  }
+}
+
+@media (max-width: 620px) {
+  #equipScreenView #btnCloseEquipScreen {
+    min-height: 44px !important;
+    padding: 8px 14px !important;
+  }
+  #equipScreenView .eq-hero-pill {
+    min-height: 44px !important;
+  }
+  #equipScreenView .pd-view-btn {
+    min-height: 44px !important;
+    padding: 6px 12px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 12px !important;
+  }
+  #equipScreenView .cat-pill {
+    min-height: 44px !important;
+    padding: 8px 12px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 12px !important;
+  }
+  #equipScreenView .pd-slot-sub {
+    font-size: 11.5px !important;
+    line-height: 1.3 !important;
+  }
+}
+#ddStatusHoverPop, #ddStatusHoverPop.visible { pointer-events: none !important; }
+
+/* === M5_R97: Glossary Modal + Hamlet Blacksmith & Stagecoach >=44px Touch & Landscape Glossary Readability === */
+@media (max-width: 960px) {
+  #glossaryModal .dd-glossary-tab {
+    min-height: 44px !important;
+    padding: 8px 12px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+}
+
+@media (max-width: 960px) and (max-height: 500px) {
+  #glossaryModal .modal-card,
+  #glossaryModal > div {
+    max-height: 96vh !important;
+    padding: 8px 12px !important;
+    gap: 6px !important;
+  }
+  #glossaryModal .dd-glossary-tab {
+    min-height: 44px !important;
+    padding: 4px 10px !important;
+    font-size: 11.5px !important;
+  }
+  #glossaryModal .dd-glossary-search-row,
+  #glossaryModal .glossary-filter-row,
+  #glossaryModal .glossary-cats {
+    gap: 4px !important;
+    margin: 2px 0 !important;
+  }
+}
+
+@media (max-width: 620px) {
+  #hamletView select.q-select {
+    min-height: 44px !important;
+  }
+  #secBlacksmith .bs-tab-btn {
+    min-height: 44px !important;
+    padding: 8px 10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #secStagecoach .prog-mini-btn {
+    min-height: 44px !important;
+    min-width: 44px !important;
+    padding: 6px 10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+}
+
+/* === M5_R98: Landscape (844x390) #equipScreenView & #unitDetailModal >=44px Touch Targets === */
+@media (max-width: 960px) {
+  #unitDetailModal #btnCloseUnitDetail {
+    min-height: 44px !important;
+    min-width: 44px !important;
+    padding: 8px 14px !important;
+  }
+  #equipScreenView #btnCloseEquipScreen,
+  #equipScreenView #btnLangEquip,
+  #equipScreenView #btnEqInspectSkills,
+  #equipScreenView #btnEqAutoWear,
+  #equipScreenView #btnEqUnequipAll,
+  #equipScreenView #btnPdDemoAll,
+  #equipScreenView #btnJumpBlacksmith,
+  #equipScreenView #btnEqBatchSalvage {
+    min-height: 44px !important;
+    min-width: 44px !important;
+  }
+  #equipScreenView .eq-hero-pill,
+  #equipScreenView .pd-view-btn,
+  #equipScreenView .cat-pill,
+  #equipScreenView select.q-select {
+    min-height: 44px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #equipScreenView .inv-card .q-btn,
+  #equipScreenView .eq-inv-card .q-btn,
+  #equipScreenView .eq-item-actions .q-btn,
+  #equipScreenView .q-btn.q-btn-coral {
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+}
+
+/* === M5_R99: Compact Portrait (375x667 iPhone SE) Combat Skill Desc 0-Clip Fit === */
+@media (max-width: 620px) and (max-height: 700px) {
+  #dungeonView #stageViewport {
+    flex: 0 0 41% !important;
+    min-height: 232px !important;
+    max-height: 274px !important;
+  }
+  #dungeonView #hudPanel {
+    flex: 1 1 59% !important;
+    min-height: 0 !important;
+  }
+  #dungeonView .mobile-hud-tabs {
+    padding: 3px 6px !important;
+    gap: 5px !important;
+  }
+  #dungeonView .mobile-hud-tabs .m-hud-tab {
+    min-height: 36px !important;
+    height: 36px !important;
+    padding: 2px 6px !important;
+    font-size: 12px !important;
+  }
+  #dungeonView #hudLeftCol {
+    padding: 4px 8px 6px !important;
+    gap: 3px !important;
+  }
+  #dungeonView #hudLeftCol .hero-hud-top {
+    gap: 6px !important;
+    padding-bottom: 2px !important;
+  }
+  #dungeonView #hudLeftCol .hud-portrait {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  #dungeonView #hudLeftCol .hud-trait-bar {
+    padding: 4px 8px !important;
+    font-size: 12px !important;
+    line-height: 1.35 !important;
+    margin: 0 !important;
+  }
+  #dungeonView #hudSkillRow {
+    gap: 4px !important;
+  }
+  #dungeonView #hudSkillRow .dd-skill-btn {
+    min-height: 58px !important;
+    padding: 3px 3px !important;
+  }
+  #dungeonView #hudSkillRow .dd-util-btn {
+    min-height: 44px !important;
+    padding: 3px 4px !important;
+  }
+  #dungeonView #ddFormulaStrip {
+    display: none !important;
+  }
+  #dungeonView .skill-desc-strip,
+  #dungeonView #hudSkillDesc {
+    padding: 5px 8px !important;
+    min-height: 44px !important;
+    margin-top: 2px !important;
+  }
+}
+
+/* === M5_R100: Pure Subtraction — Hide Half-Clipped #ddTacticalPreviewStrip Sliver on 844x390 Landscape & 375x667 Compact Portrait === */
+@media (max-width: 960px) and (max-height: 500px) {
+  #dungeonView #ddTacticalPreviewStrip {
+    display: none !important;
+  }
+}
+@media (max-width: 620px) and (max-height: 700px) {
+  #dungeonView #ddTacticalPreviewStrip {
+    display: none !important;
+  }
+}
+
+/* === M5_R101: Landscape (844x390) #hudRightCol & #hudMidCol Zero-Clip + >=44px Mini-Tabs === */
+@media (max-width: 960px) and (max-height: 500px) {
+  #dungeonView #hudRightCol {
+    padding: 4px 8px !important;
+    gap: 4px !important;
+    overflow-y: auto !important;
+  }
+  #dungeonView #hudRightCol {
+    padding: 2px 8px 4px !important;
+    gap: 3px !important;
+    justify-content: flex-start !important;
+  }
+  #dungeonView #hudRightCol .map-header-row {
+    padding: 0 !important;
+    min-height: 36px !important;
+    margin: 0 !important;
+  }
+  #dungeonView #hudRightCol #btnOpenFullMap {
+    min-height: 36px !important;
+    height: 36px !important;
+  }
+  #dungeonView #hudRightCol #dungeonMapWrap {
+    padding: 2px 4px !important;
+    height: 60px !important;
+    min-height: 56px !important;
+    max-height: 60px !important;
+    flex: 0 0 auto !important;
+  }
+  #dungeonView #hudRightCol #dungeonMapSvg {
+    height: 54px !important;
+    max-height: 54px !important;
+    min-height: 50px !important;
+  }
+  #dungeonView #hudRightCol .map-controls-row {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  #dungeonView #hudRightCol .map-controls-row button {
+    min-height: 44px !important;
+    height: 44px !important;
+  }
+  #dungeonView #hudMidCol {
+    padding: 4px 8px !important;
+    gap: 4px !important;
+    overflow-y: auto !important;
+    max-height: 100% !important;
+  }
+  #dungeonView #hudMidCol .mini-tab {
+    min-height: 44px !important;
+    padding: 6px 8px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #dungeonView #hudMidCol #ddSupplyTriageBar,
+  #dungeonView #hudMidCol .supply-triage-grid {
+    gap: 4px !important;
+  }
+  #dungeonView #hudMidCol .triage-hero-btn {
+    min-height: 38px !important;
+    padding: 4px 6px !important;
+  }
+}
+
+/* === M5_R102: Landscape (844x390) #settingsModal All 16 Controls >=44x44px Touch Compliance === */
+@media (max-width: 960px) {
+  #settingsModal button,
+  #settingsModal select,
+  #settingsModal .settings-preset-btn,
+  #settingsModal #ddFeedbackFab,
+  #settingsModal #ddCoachReopen,
+  #settingsModal #ddThemeToggle {
+    min-height: 44px !important;
+    min-width: 44px !important;
+  }
+}
+
+/* === M5_R103: Landscape (844x390) Hamlet All 4 Tabs (83 Controls) >=44px Touch Compliance === */
+@media (max-width: 960px) {
+  #hamletView section button:not(.dock-mini-btn),
+  #hamletView .hamlet-sec button:not(.dock-mini-btn),
+  #hamletView [id^="sec"] button:not(.dock-mini-btn),
+  #hamletView [id^="sec"] select.q-select {
+    min-height: 44px !important;
+  }
+  #hamletView [id^="sec"] .prog-mini-btn,
+  #hamletView [id^="sec"] .dd-party-save-btn {
+    min-width: 44px !important;
+    min-height: 44px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  #hamletView [id^="sec"] .bs-tab-btn,
+  #hamletView [id^="sec"] .dd-supply-preset-btn,
+  #hamletView [id^="sec"] .dd-party-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+}
+
+/* === M5_R104: Portrait (<=620px) .stage-topbar .region-plate Ellipsis so Long EN Titles Stay 2-Row & Never Overlap #corridorTrackBar === */
+@media (max-width: 620px) {
+  #dungeonView .stage-topbar .region-plate {
+    max-width: calc(100vw - 216px) !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    overflow: hidden !important;
+  }
+  #dungeonView .stage-topbar #stageRegionName {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* === M5_R108: Dungeon Room Overlays (Campfire / Peddler / Curio / Treasure) >=44px Touch & Landscape Scroll Safety === */
+@media (max-width: 960px) {
+  .corridor-prop-box .prop-card button,
+  .corridor-prop-box .prop-card .camp-skill-btn,
+  .corridor-prop-box .prop-card .camp-path-card {
+    min-height: 44px !important;
+  }
+}
+@media (max-width: 960px) and (max-height: 500px) {
+  .corridor-prop-box .prop-card {
+    max-height: calc(100% - 6px) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* === M5_R109: Universal Mobile (<=960px) Modal Button >=44x44px Touch Guarantee (#confirmActionModal, #unitDetailModal, etc.) === */
+@media (max-width: 960px) {
+  .modal-backdrop button,
+  .modal-backdrop select,
+  #confirmActionModal button,
+  #unitDetailModal button {
+    min-height: 44px !important;
+    min-width: 44px !important;
+  }
 }

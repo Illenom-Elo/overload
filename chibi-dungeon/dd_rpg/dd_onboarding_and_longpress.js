@@ -344,7 +344,7 @@
     } catch (_) {}
 
     var squadHtml = heroes.slice(0, 4).map(function (h) {
-      var def = (window.DD_HERO_BY_ID && window.DD_HERO_BY_ID[h.id]) || {};
+      var def = (window.DD_HERO_BY_ID && window.DD_HERO_BY_ID[h.id]) || (window.DDHeroesDB && window.DDHeroesDB.DD_HERO_BY_ID && window.DDHeroesDB.DD_HERO_BY_ID[h.id]) || {};
       var name = en ? (h.en_name || def.en_name || h.zh_name || def.zh_name || 'Hero') : (h.zh_name || def.zh_name || '先锋英雄');
       var role = en ? (h.classEn || def.classEn || h.classZh || 'Vanguard') : (h.classZh || def.classZh || '先锋');
       var rawSprite = h.sprite || def.sprite || '';

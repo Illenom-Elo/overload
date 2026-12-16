@@ -73,7 +73,7 @@
             moveIntoFold(
               el,
               'ddMobFacFold',
-              '🏰 城镇设施升级与招募筛选（点击展开）',
+              ((window.DD_LANG === 'en' || (document.getElementById('btnLangHamlet') && /中文/.test(document.getElementById('btnLangHamlet').textContent || ''))) ? '🏰 Town Upgrades & Filters (Tap to expand)' : '🏰 城镇设施升级与招募筛选（点击展开）'),
               secSc,
               scGrid
             );

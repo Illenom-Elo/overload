@@ -4,12 +4,12 @@
   'use strict';
 
   const DD_ELEMENTS = {
-    burn:   { id: 'burn',   zh: '灼烧', en: 'Burn',   color: '#ff7b38', icon: '🔥', kind: 'dot',    stackDesc: '持续火焰伤害（DoT）' },
+    burn:   { id: 'burn',   zh: '灼烧', en: 'Burn',   color: '#ff7b38', icon: '🔥', kind: 'dot',    stackDesc: '持续火焰伤害' },
     shock:  { id: 'shock',  zh: '感电', en: 'Shock',  color: '#5ce1e6', icon: '⚡', kind: 'nondot', stackDesc: '每层基准：闪避-8 / 受暴击+6%（递减叠加）' },
     freeze: { id: 'freeze', zh: '冻结', en: 'Freeze', color: '#7dd3fc', icon: '❄️', kind: 'nondot', stackDesc: '每层基准：速度-2（≥6层触发眩晕判定并消耗2层）' },
     sunder: { id: 'sunder', zh: '破甲', en: 'Sunder', color: '#ffd166', icon: '🛡️', kind: 'nondot', stackDesc: '每层基准：护甲-10%（递减叠加）' },
-    poison: { id: 'poison', zh: '剧毒', en: 'Poison', color: '#8be87a', icon: '☠️', kind: 'dot',    stackDesc: '持续毒素伤害（DoT）' },
-    bleed:  { id: 'bleed',  zh: '流血', en: 'Bleed',  color: '#ff4d6d', icon: '🩸', kind: 'dot',    stackDesc: '持续流血伤害（DoT）' },
+    poison: { id: 'poison', zh: '剧毒', en: 'Poison', color: '#8be87a', icon: '☠️', kind: 'dot',    stackDesc: '持续毒素伤害' },
+    bleed:  { id: 'bleed',  zh: '流血', en: 'Bleed',  color: '#ff4d6d', icon: '🩸', kind: 'dot',    stackDesc: '持续流血伤害' },
     void:   { id: 'void',   zh: '虚空', en: 'Void',   color: '#c77dff', icon: '🌀', kind: 'nondot', stackDesc: '每层基准：全抗性-10%（递减叠加）' },
     curse:  { id: 'curse',  zh: '衰变', en: 'Curse',  color: '#ff8ec6', icon: '👁️', kind: 'nondot', stackDesc: '每层基准：伤害-8% / 受疗-16%（递减叠加）' }
   };

@@ -84,7 +84,7 @@
       var urgent = bleed || poisonOrBurn || hpPct < 70 || stress >= 60;
       var hDef = (global && global.DD_HERO_BY_ID && (global.DD_HERO_BY_ID[h.heroId] || global.DD_HERO_BY_ID[h.id])) || null;
       var fullName = String((hDef && (hDef.zh_name || hDef.zh || hDef.name)) || h.zh_name || h.zh || h.name || h.heroId || h.id || 'Hero');
-      var shortName = fullName.length > 6 ? fullName.slice(0, 6) : fullName;
+      var shortName = fullName;
       return {
         uid: uid,
         name: fullName,
@@ -126,11 +126,11 @@
       if (activeRow.poisonOrBurn && Number(sup.antivenom || 0) > 0) {
         rec.push('antivenom');
         reasonsZh.push('🧪解毒剂(' + activeRow.shortName + '毒/灼)');
-        reasonsEn.push('🧪Antivenom(' + activeRow.shortName + ' DoT)');
+        reasonsEn.push('🧪Antivenom(' + activeRow.shortName + ' 持续伤害)');
       }
       if (activeRow.hpPct < 75 && Number(sup.food || 0) > 0) {
         rec.push('food');
-        reasonsZh.push('🍖食物(' + activeRow.shortName + ' HP ' + activeRow.hpPct + '%)');
+        reasonsZh.push('🍖食物(' + activeRow.shortName + ' 生命 ' + activeRow.hpPct + '%)');
         reasonsEn.push('🍖Food(' + activeRow.shortName + ' ' + activeRow.hpPct + '%)');
       }
       if (activeRow.stress >= 55 && Number(sup.holywater || 0) > 0) {

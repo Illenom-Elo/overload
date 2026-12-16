@@ -415,7 +415,7 @@
       '<div class="dd-tile-zone-badge" data-tile-zone="' + escHtml(z.kind) + '" data-side="' + escHtml(side) + '" data-rank="' + escHtml(rank) + '" style="background:' + escHtml(col) + '38;border-color:' + escHtml(col) + ';color:#fff7ed;" title="' + escHtml(z.desc) + '">' +
         '<span class="dd-tz-icon">' + escHtml(z.icon) + '</span>' +
         '<span class="dd-tz-label">' + escHtml(z.label) + '</span>' +
-        '<span class="dd-tz-dur">' + escHtml(z.dur) + 'T</span>' +
+        '<span class="dd-tz-dur">' + escHtml(z.dur) + '回合</span>' +
       '</div>'
     );
   }
@@ -535,7 +535,7 @@
     if (!unit || !Array.isArray(unit.delayedBombs) || !unit.delayedBombs.length) return '';
     return unit.delayedBombs.map((b) =>
       '<span class="dd-bomb-badge" data-delayed-bomb="' + escHtml(b.id) + '" data-turns-left="' + escHtml(b.turnsLeft) + '">' +
-        escHtml(b.icon) + ' ' + escHtml(b.label) + '·' + escHtml(b.turnsLeft) + 'T' +
+        escHtml(b.icon) + ' ' + escHtml(b.label) + '·' + escHtml(b.turnsLeft) + '回合' +
       '</span>'
     ).join('');
   }
@@ -614,7 +614,7 @@
     if (!mine.length) return '';
     return mine.map((l) =>
       '<span class="dd-link-badge" data-unit-link="' + escHtml(l.kind) + '" data-link-dur="' + escHtml(l.dur) + '">' +
-        escHtml(l.icon) + ' ' + escHtml(l.label) + '·' + escHtml(l.dur) + 'T' +
+        escHtml(l.icon) + ' ' + escHtml(l.label) + '·' + escHtml(l.dur) + '回合' +
       '</span>'
     ).join('');
   }
@@ -6259,7 +6259,9 @@
       uid,
       id: heroCfg.id || uid,
       zh_name: heroCfg.zh_name || heroCfg.name || '英雄',
+      en_name: heroCfg.en_name || '',
       classZh: heroCfg.classZh || heroCfg.role || '冒险者',
+      classEn: heroCfg.classEn || '',
       variantZh: heroCfg.variantZh || '标准形态',
       isDegraded: !!heroCfg.isDegraded,
       fixedPassive: heroCfg.fixedPassive || null,
@@ -6573,8 +6575,11 @@
         effDiff.hpMul = Math.max(4.5, effDiff.hpMul * (1 - _gap * (1 - _floorHp)));
         effDiff.dmgMul = Math.max(1.45, effDiff.dmgMul * (1 - _gap * (1 - _floorDmg)));
         effDiff.stressMul = Math.max(1.25, (effDiff.stressMul || 1) * (1 - _gap * (1 - _floorStress)));
-        effDiff._eliteDmgScale = 0.68;
+        effDiff._eliteDmgScale = 0.64;
         effDiff._normalDmgScale = 0.64;
+      } else {
+        effDiff._eliteDmgScale = effDiff.id === 'veteran' ? 0.78 : (effDiff.id === 'champion' ? 0.74 : 0.70);
+        effDiff._normalDmgScale = 1.0;
       }
     }
     const cappedTemplates = [];
@@ -12695,26 +12700,27 @@
     var bar = document.getElementById('settingsSaveActions');
     if (!bar || document.getElementById('btnCopyLzSaveCode')) return;
 
+    var _sgEn = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en');
     var btnCopy = document.createElement('button');
     btnCopy.type = 'button';
     btnCopy.id = 'btnCopyLzSaveCode';
     btnCopy.className = 'q-btn q-btn-gold';
-    btnCopy.textContent = '📋 复制短码';
-    btnCopy.title = '生成 LZ 压缩短存档码（OCDS1-...）';
+    btnCopy.textContent = _sgEn ? '📋 Copy Code' : '📋 复制短码';
+    btnCopy.title = _sgEn ? 'Generate LZ short save code (OCDS1-...)' : '生成 LZ 压缩短存档码（OCDS1-...）';
 
     var btnImp = document.createElement('button');
     btnImp.type = 'button';
     btnImp.id = 'btnImportLzSaveCode';
     btnImp.className = 'q-btn';
-    btnImp.textContent = '🔑 短码导入';
-    btnImp.title = '粘贴 OCDS1-... 短码恢复存档';
+    btnImp.textContent = _sgEn ? '🔑 Import Code' : '🔑 短码导入';
+    btnImp.title = _sgEn ? 'Paste OCDS1-... short code to restore save' : '粘贴 OCDS1-... 短码恢复存档';
 
     var btnSnap = document.createElement('button');
     btnSnap.type = 'button';
     btnSnap.id = 'btnToggleIdbSnapshots';
     btnSnap.className = 'q-btn';
-    btnSnap.textContent = '🛡️ 3槽快照';
-    btnSnap.title = '查看 IndexedDB 异步双写 3 槽自动快照';
+    btnSnap.textContent = _sgEn ? '🛡️ 3 Snapshots' : '🛡️ 3槽快照';
+    btnSnap.title = _sgEn ? 'View 3 IndexedDB auto-snapshots' : '查看 IndexedDB 异步双写 3 槽自动快照';
 
     var panel = document.createElement('div');
     panel.id = 'ddM5R38SavePanel';

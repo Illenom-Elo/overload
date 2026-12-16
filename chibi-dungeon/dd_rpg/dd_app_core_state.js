@@ -62,7 +62,7 @@
       turnPrompt: nm => `⚡ 轮到 ${nm}！点选技能再点上方高亮目标`,
       waitEnemy: '敌方行动结算中…',
       explorePrompt: nm => `查看：${nm}（可点补给疗伤，或切至地图走格子）`,
-      roomNames: { start: '入口营地', normal: '前厅战室', treasure: '秘宝侧室', elite: '精英伏击', camp: '篝火密室', boss: '首领圣殿' },
+      roomNames: { start: '入口营地', normal: '前厅战室', treasure: '秘宝侧室', curio: '古代祭坛', peddler: '地牢游商', elite: '精英伏击', camp: '篝火密室', stairs: '深层阶梯', boss: '首领圣殿' },
       glossaryTitle: '📖 地牢与战斗术语说明',
       terms: [
         ['站位点（Rank 1–4 & 技能圆点）', '英雄从右到左为前排 1 号位至后排 4 号位；敌人从左到右为 1–4 号位。技能图标下方「金色圆点 → 红色/绿色圆点」分别代表该技能可释放站位与可命中的目标站位。'],
@@ -132,7 +132,7 @@
       turnPrompt: nm => `⚡ ${nm}'s turn! Pick a skill, then tap a glowing target.`,
       waitEnemy: 'Resolving enemy turn…',
       explorePrompt: nm => `Inspecting ${nm}. Use supplies or switch to Map to walk tiles.`,
-      roomNames: { start: 'Entrance', normal: 'Hall Battle', treasure: 'Secret Vault', elite: 'Elite Ambush', camp: 'Campfire Room', boss: 'Boss Sanctum' },
+      roomNames: { start: 'Entrance', normal: 'Hall Battle', treasure: 'Secret Vault', curio: 'Ancient Shrine', peddler: 'Dungeon Peddler', elite: 'Elite Ambush', camp: 'Campfire Room', stairs: 'Next Floor Stairs', boss: 'Boss Sanctum' },
       glossaryTitle: '📖 Dungeon & Combat Glossary',
       terms: [
         ['Rank Pips (Positions 1–4)', 'Heroes stand Rank 4 (back) to Rank 1 (front); enemies stand Rank 1 to 4. Under each skill, Gold dots show valid launch ranks and Red/Green dots show valid enemy/ally target ranks.'],
@@ -735,6 +735,12 @@
     document.getElementById('btnWalkFwd').textContent = t.walkFwd;
     document.getElementById('btnInteractTile').textContent = t.interact;
     document.getElementById('btnAutoToggle').textContent = autoMode ? t.autoOn : t.autoOff;
+    const _fullMapBtn = document.getElementById('btnOpenFullMap');
+    if (_fullMapBtn) _fullMapBtn.textContent = isEn() ? '🔍 Full Map' : '🔍 大图';
+    const _facSum = document.querySelector('#ddMobFacFold > summary');
+    if (_facSum) _facSum.textContent = isEn() ? '🏰 Town Upgrades & Filters (Tap to expand)' : '🏰 城镇设施升级与招募筛选（点击展开）';
+    if (document.documentElement) document.documentElement.lang = isEn() ? 'en' : 'zh-CN';
+    if (window.DDEmbarkReadinessBanner && typeof window.DDEmbarkReadinessBanner.renderReadiness === 'function') window.DDEmbarkReadinessBanner.renderReadiness();
 
     // Filters & Difficulty dropdowns
     const rf = document.getElementById('vaultRegionFilter');
@@ -762,8 +768,19 @@
     _setTxt('btnJumpBlacksmith', '⚒️ 前往铁匠铺工坊改造', '⚒️ Open Blacksmith Workbench');
     _setTxt('btnEqBatchSalvage', '♻️ 清理低阶', '♻️ Salvage Low-Tier');
     _setTxt('txtGuildTitle', '📜 冒险者公会 · 技能研修与双阶觉醒', '📜 Adventurer Guild · Skills & Awakening');
+    _setTxt('txtBsSelectSlot', '🧩 选择锻造/改造部位（角色专属素材）', '🧩 Select Slot to Forge / Reforge (Hero-Specific Mats)');
+    _setTxt('btnCopyLzSaveCode', '📋 复制短码', '📋 Copy Code');
+    _setTxt('btnImportLzSaveCode', '🔑 短码导入', '🔑 Import Code');
+    _setTxt('btnToggleIdbSnapshots', '🛡️ 3槽快照', '🛡️ 3 Snapshots');
+    const _expFoldSum = document.querySelector('#ddMobExpTelemetryFold > summary');
+    if (_expFoldSum) _expFoldSum.textContent = isEn() ? '📊 Power Check, Milestones & Tips (Tap to expand)' : '📊 战力评估、成就与新手进度（点击展开）';
+    if (window.DDDailySeedAndShare && typeof window.DDDailySeedAndShare.mountExpeditionDailyHub === 'function') window.DDDailySeedAndShare.mountExpeditionDailyHub();
+    _setTxt('txtVaultEquipLabel', '📦 铁匠铺库存穿戴：', '📦 Vault Gear Equip:');
+    _setTxt('txtGuildSub', '参照《暗黑地牢》公会体系：提升英雄技能阶位（Lv.1 → Lv.5），强化技能伤害倍率、精准与治疗', 'Upgrade hero skill tiers (Lv.1 → Lv.5) to boost damage multipliers, accuracy, and healing.');
     _setTxt('txtTavernTitle', '🍺 酒馆与修道院 · 减压休养', '🍺 Tavern & Abbey · Stress Relief');
+    _setTxt('txtTavernSub', '酒馆畅饮可立即降低 25 压力；安排修道院/营地周目休养，可在下一次远征结束后回满生命并降低 80 压力', 'Tavern drinks cut 25 stress immediately; Abbey/Camp rest restores full HP and cuts 80 stress after the next run.');
     _setTxt('txtSanitariumTitle', '🏥 疗养院 · 伤病治疗与抗性药剂', '🏥 Sanitarium · Healing & Tonics');
+    _setTxt('txtSanitariumSub', '恢复生命并调配暗黑地牢抗性药剂，使英雄下次远征全抗性 +12%', 'Restore HP and brew resistance tonics granting +12% all resistances on the next expedition.');
     const mlSel = document.getElementById('mapLengthSelect');
     if (mlSel && mlSel.options.length >= 3) {
       mlSel.options[0].textContent = isEn() ? '1F Short (~15m)' : '1层 短途试炼 (约15分钟)';
@@ -1358,7 +1375,10 @@
       btnPort.onclick = () => { window._pdPreviewMode = 'portrait'; renderEquipScreen(); };
     }
 
-    document.getElementById('pdHeroTitle').textContent = `${hero.zh_name} · ${hero.isDegraded ? (en ? '⚠️Degraded SD' : '⚠️降智SD工作服') : hero.classZh}`;
+    const _heroDef = (DD_HERO_BY_ID && DD_HERO_BY_ID[hero.id]) || {};
+    const _heroName = en ? (hero.en_name || _heroDef.en_name || hero.zh_name) : hero.zh_name;
+    const _heroClass = en ? (hero.classEn || _heroDef.classEn || hero.classZh) : hero.classZh;
+    document.getElementById('pdHeroTitle').textContent = `${_heroName} · ${hero.isDegraded ? (en ? '⚠️Degraded SD' : '⚠️降智SD工作服') : _heroClass}`;
     document.getElementById('pdHeroLvText').textContent = hero.level >= 6
       ? (en ? `${getResolveTitle(6)} · MAX · Skill Lv.${hero.skillLv}/5` : `${getResolveTitle(6)}（满级） · 技能 Lv.${hero.skillLv}/5`)
       : (en ? `${getResolveTitle(hero.level)} · Skill Lv.${hero.skillLv}/5 · EXP ${hero.exp}/${needExp}` : `${getResolveTitle(hero.level)} · 技能阶位 Lv.${hero.skillLv}/5 · 决心经验 ${hero.exp}/${needExp}`);
@@ -1440,7 +1460,7 @@
     }
     if (btnJumpBs) {
       btnJumpBs.disabled = inDungeonEq;
-      btnJumpBs.textContent = inDungeonEq ? '🏰 需回城前往铁匠铺' : `⚒️ 去铁匠铺改造【${selSlotObj ? selSlotObj.zh : '装备'}】`;
+      btnJumpBs.textContent = en ? (inDungeonEq ? '🏰 Return to Town for Forge' : `⚒️ Forge [${selSlotObj ? (selSlotObj.en || selSlotObj.zh) : 'Gear'}]`) : (inDungeonEq ? '🏰 需回城前往铁匠铺' : `⚒️ 去铁匠铺改造【${selSlotObj ? selSlotObj.zh : '装备'}】`);
       btnJumpBs.onclick = () => {
         if (inDungeonEq) return;
         window._bsSelectedHeroUid = hero.uid;
@@ -1465,8 +1485,8 @@
         <div class="pd-slot ${it ? 'filled ' + rCls : ''} ${enh > 0 ? 'enh-tier-' + enh : ''} ${isSel ? 'selected-slot' : ''}" data-pd-slot="${sid}">
           <img class="pd-slot-ico ${it ? '' : 'placeholder'}" src="${it ? it.icon : (typeof getHeroSlotPlaceholder === 'function' ? getHeroSlotPlaceholder(hero.id, sid) : resolveSlotIcon(sl.icon))}" alt="${sl.zh}">
           <div class="pd-slot-info">
-            <div class="pd-slot-label">${sl.zh}</div>
-            <div class="pd-slot-name">${it ? escapeHtml(it.name) : '（空槽位）'}</div>
+            <div class="pd-slot-label">${en ? (sl.en || sl.zh) : sl.zh}</div>
+            <div class="pd-slot-name">${it ? escapeHtml(it.name) : (en ? '(Empty)' : '（空槽位）')}</div>
             <div class="pd-slot-sub">${it ? (it.isCrafted ? `${it.isClassRelic ? `<span class="eq-class-relic-badge" data-set-id="${it.setId || ''}">👑圣物</span>` : `<span class="eq-crafted-badge" data-set-id="${it.setId || ''}">Q版镇锻</span>`} ${traitTag}${it.setZh || ''}${it.infusedSetZh ? ` <span class="eq-infuse-badge" data-set-id="${it.infusedSetId || ''}">🔮${escapeHtml(it.infusedSetZh)}</span>` : ''}` : `<span class="eq-drop-badge">怪物掉落</span>${it.rollQualityPct != null ? ` <span class="eq-rune-badge" style="border-color:#f5c542;color:#fde68a;">🎲${it.rollQualityPct}%</span>` : ''}${it.implicitId ? ` <span class="eq-rune-badge" style="border-color:#c084fc;color:#e9d5ff;" title="${escapeHtml((window.DDCombatTooltip && window.DDCombatTooltip.resolveBossImplicitTooltip) ? window.DDCombatTooltip.resolveBossImplicitTooltip(it).descZh : '')}">👑基底</span>` : ''} ${it.infusedSetZh ? `<span class="eq-infuse-badge" data-set-id="${it.infusedSetId || ''}">🔮${escapeHtml(it.infusedSetZh)}</span>` : '无套装'}`) : (sid === 'acc_c' && typeof DD_CLASS_RELIC_BY_HERO !== 'undefined' && DD_CLASS_RELIC_BY_HERO[hero.id] ? `👑 ${DD_CLASS_RELIC_BY_HERO[hero.id].zh}圣物位` : sl.hint)}</div>
           </div>
           ${it ? `<button class="pd-unequip" data-pd-unequip="${sid}" title="卸下">✕</button>` : ''}

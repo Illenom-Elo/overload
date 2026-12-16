@@ -370,14 +370,14 @@
       uniqueMechId: 'yomi_l15',
       hook: 'on_attack_pre',
       name: '怨勾玉疾袭',
-      descZh: '速度压制 ≥3，增伤 +18% 且暴击 +10%，代价自损 3 HP',
+      descZh: '速度压制 ≥3，增伤 +18% 且暴击 +10%，代价自损 3 生命',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
         if ((unit.spd || 0) - (target.spd || 0) < 3) return null;
         pushMod(unit, 'crit', 10, 1, '勾玉疾影', 'yomi_l15:crit');
         unit.hp = Math.max(1, (unit.hp || 1) - 3);
-        logMech(state, '💨 [怨勾玉疾袭] 速度压制 >=3，增伤 +18% 且暴击 +10%，代价自损 3 HP！');
+        logMech(state, '💨 [怨勾玉疾袭] 速度压制 >=3，增伤 +18% 且暴击 +10%，代价自损 3 生命！');
         return { triggered: true, dmgMul: 1.18 };
       }
     },

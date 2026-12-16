@@ -127,14 +127,14 @@
       uniqueMechId: 'cm_m03',
       hook: 'on_turn_start',
       name: '科尔努诺斯森佑',
-      descZh: '起手为受伤队友各回 +4 HP，自身1回合攻击 -12%',
+      descZh: '起手为受伤队友各回 +4 生命，自身1回合攻击 -12%',
       run(state, ctx) {
         const { unit } = ctx;
         const hurtAllies = (state.heroes || []).filter((h) => !h.dead && (h.hp || 0) < (h.maxHp || 50));
         if (hurtAllies.length === 0) return null;
         hurtAllies.forEach((h) => safeHeal(state, h, 4));
         pushMod(unit, 'dmgPct', -12, 1, '自然静谧', 'cm_m03:dmg');
-        logMech(state, '🦌 [科尔努诺斯森佑] 起手为受伤队友各回 +4 HP，自身1回合攻击 -12%！');
+        logMech(state, '🦌 [科尔努诺斯森佑] 起手为受伤队友各回 +4 生命，自身1回合攻击 -12%！');
         return { triggered: true };
       }
     },
@@ -179,14 +179,14 @@
       uniqueMechId: 'cm_m06',
       hook: 'on_attack_pre',
       name: '狂化魔枪棘刺突',
-      descZh: '前排自损 4 HP 换取增伤 +28% 与穿甲 +25%',
+      descZh: '前排自损 4 生命 换取增伤 +28% 与穿甲 +25%',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
         if ((unit.rank || 1) > 2) return null;
         unit.hp = Math.max(1, (unit.hp || 1) - 4);
         pushMod(unit, 'armorPen', 25, 1, '盖博尔加穿刺', 'cm_m06:pen');
-        logMech(state, '🔱 [狂化魔枪棘刺突] 前排自损 4 HP 换取增伤 +28% 与穿甲 +25%！');
+        logMech(state, '🔱 [狂化魔枪棘刺突] 前排自损 4 生命 换取增伤 +28% 与穿甲 +25%！');
         return { triggered: true, dmgMul: 1.28 };
       }
     },

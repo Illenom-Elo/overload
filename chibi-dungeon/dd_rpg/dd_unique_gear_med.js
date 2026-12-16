@@ -120,7 +120,7 @@
         dealTrueDmg(target, burst);
         target.stunned = true;
         unit.hp = Math.max(1, (unit.hp || 1) - 4);
-        logMech(state, `⚡ [堕落雷霆过载] 引爆感电追加 ${burst} 真伤并击晕，反噬自身 4 HP！`);
+        logMech(state, `⚡ [堕落雷霆过载] 引爆感电追加 ${burst} 真伤并击晕，反噬自身 4 生命！`);
         return { triggered: true };
       }
     },
@@ -215,7 +215,7 @@
       uniqueMechId: 'med_m08',
       hook: 'on_hurt',
       name: '勒拿七头断再生',
-      descZh: '残血受击自回 +8 HP 并反喷剧毒，代价1回合攻击 -10%',
+      descZh: '残血受击自回 +8 生命 并反喷剧毒，代价1回合攻击 -10%',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if ((unit.hp || 0) > (unit.maxHp || 50) * 0.45) return null;
@@ -224,7 +224,7 @@
           addDot(attacker, 'blight', 4, 2);
         }
         pushMod(unit, 'dmgPct', -10, 1, '再生虚弱', 'med_m08:dmg');
-        logMech(state, '🐉 [勒拿七头断再生] 残血受击自回 +8 HP 并反喷剧毒，代价1回合攻击 -10%！');
+        logMech(state, '🐉 [勒拿七头断再生] 残血受击自回 +8 生命 并反喷剧毒，代价1回合攻击 -10%！');
         return { triggered: true };
       }
     },

@@ -504,7 +504,7 @@
           if ((unit.hp || 0) <= 6) return null;
           unit.hp = Math.max(1, (unit.hp || 1) - 3);
           safeTorch(state, 8);
-          logMech(state, '☀️ [血阳祭典4件] 献血 3 HP 燃亮火把 +8！');
+          logMech(state, '☀️ [血阳祭典4件] 献血 3 生命 燃亮火把 +8！');
           return { triggered: true };
         }
       },
@@ -554,7 +554,7 @@
         run(state, ctx) {
           const { unit } = ctx;
           safeHeal(state, unit, 6);
-          logMech(state, '🟢 [翡翠葬玉4件] 反应玉气回春自回 +6 HP！');
+          logMech(state, '🟢 [翡翠葬玉4件] 反应玉气回春自回 +6 生命！');
           return { triggered: true };
         }
       },

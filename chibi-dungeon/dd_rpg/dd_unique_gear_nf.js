@@ -145,14 +145,14 @@
       uniqueMechId: 'nf_m04',
       hook: 'on_hurt',
       name: '苏尔特尔烬甲爆',
-      descZh: '受击反烧攻击者（每回合5点·2回合）并回火把 +6，自灼 3 HP',
+      descZh: '受击反烧攻击者（每回合5点·2回合）并回火把 +6，自灼 3 生命',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
         addDot(attacker, 'burn', 5, 2);
         safeTorch(state, 6);
         unit.hp = Math.max(1, (unit.hp || 1) - 3);
-        logMech(state, '🔥 [苏尔特尔烬甲爆] 受击反烧攻击者（每回合5点·2回合）并回火把 +6，自灼 3 HP！');
+        logMech(state, '🔥 [苏尔特尔烬甲爆] 受击反烧攻击者（每回合5点·2回合）并回火把 +6，自灼 3 生命！');
         return { triggered: true };
       }
     },

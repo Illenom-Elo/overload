@@ -1,5 +1,3 @@
-/* M5_B07D_R93_MOBILE_FIRST_SCREEN_SUBTRACTION Auto-generated bundle: dd_ui_polish.bundle.js (44 modules) */
-
 /* === MODULE: dd_rpg/dd_feedback_reporter.js === */
 /* Overload Chibi-Dungeon Lightweight Player Feedback & Error Reporter (M14/W3-2 Whitelist + Rate-Limit + PII Guard + Full ZH/EN & Keyboard A11y) */
 (function (root) {
@@ -586,7 +584,7 @@
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = guardApi;
   if (root) { root.DDTelemetryGuard = guardApi; root.DDFeedback = guardApi; }
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_onboarding_coach.js === */
 /* Overload Chibi-Dungeon — M12/W3-POST First-3-Minute Contextual Onboarding Coach
@@ -1164,7 +1162,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
   }
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_puppet_juice.js === */
 /* Overload Chibi-Dungeon — M04 Full Puppet Lifecycle, Bespoke 15-Hero Curves, Crit Flash/Scale, Kill Afterimage & 0 Drift
@@ -1831,7 +1829,7 @@
   } else {
     init();
   }
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_vfx_perf_guard.js === */
 /* Overload Chibi-Dungeon — M05/W3-3/W3-POST/W4-4 Banana 3.0 VFX Matrix, Live SFX Pairing, 0% Occlusion & M03 Perf/Leak Guard
@@ -2557,7 +2555,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
   }
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_sanctuary_ux.js === */
 /* Overload Chibi-Dungeon — M11/W3-2 6 Zero-Flicker Sanctuary Themes, Bilingual Parity & Accessible <=2-Tap Mobile UX
@@ -3904,7 +3902,7 @@
     tabs.innerHTML =
       '<button type="button" class="dd-glossary-tab' + (!isRx && !isM5 ? ' active' : '') + '" data-glossary-tab="glossary">' + (en ? '📖 Combat Glossary' : '📖 基础术语说明') + '</button>' +
       '<button type="button" class="dd-glossary-tab' + (isRx ? ' active' : '') + '" data-glossary-tab="reactions">' + (en ? '⚗️ 48 Elemental Reactions' : '⚗️ 48 元素反应图鉴') + '</button>' +
-      '<button type="button" class="dd-glossary-tab' + (isM5 ? ' active' : '') + '" data-glossary-tab="m5_mechs">' + (en ? '⚔️ M5 Tactics & Apex Bosses' : '⚔️ M5 战术原语与关底律') + '</button>';
+      '<button type="button" class="dd-glossary-tab' + (isM5 ? ' active' : '') + '" data-glossary-tab="m5_mechs">' + (en ? '⚔️ Tactics & Apex Bosses' : '⚔️ 战术原语与关底律') + '</button>';
     body.style.display = (isRx || isM5) ? 'none' : '';
     if (isRx) {
       panel.classList.add('active');
@@ -6688,7 +6686,7 @@
   } else {
     init();
   }
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_combat_tooltip.js === */
 /* Overload Chibi-Dungeon — M12/W3-2 In-Combat Real Affix & Damage Formula Inspector
@@ -8978,7 +8976,7 @@
   } else {
     init();
   }
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_audio_sfx.js === */
 /* Overload Chibi-Dungeon — M06 Procedural WebAudio SFX Engine (Gate 6: Anti-Clip <=0.85, Cooldown >=60ms, Max Voices <=4, iOS Unlock)
@@ -9522,7 +9520,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
   }
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_dd_rig_engine.js === */
 /* Overload Chibi-Dungeon — Authentic Darkest Dungeon Key-Pose Swap & Spotlight Clash Engine
@@ -10711,7 +10709,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
   }
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_onboarding_and_longpress.js === */
 /* Overload Chibi-Dungeon — M5_R37
@@ -11060,7 +11058,7 @@
     } catch (_) {}
 
     var squadHtml = heroes.slice(0, 4).map(function (h) {
-      var def = (window.DD_HERO_BY_ID && window.DD_HERO_BY_ID[h.id]) || {};
+      var def = (window.DD_HERO_BY_ID && window.DD_HERO_BY_ID[h.id]) || (window.DDHeroesDB && window.DDHeroesDB.DD_HERO_BY_ID && window.DDHeroesDB.DD_HERO_BY_ID[h.id]) || {};
       var name = en ? (h.en_name || def.en_name || h.zh_name || def.zh_name || 'Hero') : (h.zh_name || def.zh_name || '先锋英雄');
       var role = en ? (h.classEn || def.classEn || h.classZh || 'Vanguard') : (h.classZh || def.classZh || '先锋');
       var rawSprite = h.sprite || def.sprite || '';
@@ -11523,7 +11521,7 @@
   } else {
     setTimeout(init, 40);
   }
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_daily_seed_and_share.js === */
 /* Overload Chibi-Dungeon — M5_R39
@@ -11553,13 +11551,13 @@
   ];
 
   var DEFAULT_REGIONS = [
-    { id: 'ruins', zh_name: '极北霜林 · 黑森冰原' },
-    { id: 'weald', zh_name: '暗影密林 · 腐化荆棘' },
-    { id: 'warrens', zh_name: '赤炎火山 · 熔核坑道' },
-    { id: 'cove', zh_name: '幽冥海渊 · 沉船回廊' },
-    { id: 'courtyard', zh_name: '猩红庭院 · 永夜回廊' },
-    { id: 'farmstead', zh_name: '星界裂隙 · 碎星残垣' },
-    { id: 'darkest', zh_name: '终末神殿 · 虚空王座' }
+    { id: 'ruins', zh_name: '极北霜林 · 黑森冰原', en_name: 'Northern Frost · Blackwood Wastes' },
+    { id: 'weald', zh_name: '暗影密林 · 腐化荆棘', en_name: 'Celtic Mists · Blighted Thorns' },
+    { id: 'warrens', zh_name: '赤炎火山 · 熔核坑道', en_name: 'Hades Caldera · Molten Tunnels' },
+    { id: 'cove', zh_name: '幽冥海渊 · 沉船回廊', en_name: 'Ancient Cradle · Sunken Halls' },
+    { id: 'courtyard', zh_name: '猩红庭院 · 永夜回廊', en_name: 'Yomi Hyakki · Crimson Courtyard' },
+    { id: 'farmstead', zh_name: '星界裂隙 · 碎星残垣', en_name: 'Mesoamerica Eclipse · Astral Rift' },
+    { id: 'darkest', zh_name: '终末神殿 · 虚空王座', en_name: "R'lyeh Abyss · Void Throne" }
   ];
 
   var DEFAULT_HEROES = [
@@ -11628,6 +11626,7 @@
     var mutator = DAILY_MUTATORS[Math.floor(rng() * DAILY_MUTATORS.length)];
     var diffId = rng() < 0.55 ? 'veteran' : 'champion';
     var diffZh = diffId === 'champion' ? '冠军试炼' : '老兵征途';
+    var diffEn = diffId === 'champion' ? 'Champion Trial' : 'Veteran Quest';
 
     // Pick 4 distinct featured heroes deterministically
     var pool = heroes.slice();
@@ -11645,8 +11644,10 @@
       seedCode: 'DAILY-' + compactDate + '-' + seedInt.toString(16).padStart(8, '0').toUpperCase(),
       regionId: region.id,
       regionNameZh: region.zh_name || region.name || region.id,
+      regionNameEn: region.en_name || region.zh_name || region.name || region.id,
       diffId: diffId,
       diffZh: diffZh,
+      diffEn: diffEn,
       mutator: mutator,
       featuredSquad: squad
     };
@@ -12099,33 +12100,47 @@
     return { ok: false, spec: spec };
   }
 
+  function isDailyEn() {
+    try {
+      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') return true;
+      var st = getLiveGameState();
+      if (st && st.lang === 'en') return true;
+      if (root.G && root.G.lang === 'en') return true;
+    } catch (_) {}
+    return false;
+  }
+
   function mountExpeditionDailyHub() {
     if (typeof document === 'undefined') return;
     var secExp = document.getElementById('secExpedition');
-    if (!secExp || document.getElementById('ddM5R39HubCard')) return;
+    if (!secExp) return;
 
+    var _en = isDailyEn();
     var spec = getDailyChallengeSpec();
-    var card = document.createElement('div');
+    var existing = document.getElementById('ddM5R39HubCard');
+    var card = existing || document.createElement('div');
     card.id = 'ddM5R39HubCard';
     card.style.cssText = 'margin:8px 0 12px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#1d1438 0%,#120d24 100%);border:1.5px solid rgba(251,191,36,0.52);color:#f5f0ff;';
     card.innerHTML =
       '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
         '<div>' +
-          '<div style="font-size:14.5px;font-weight:900;color:#fde68a;">📅 UTC 每日固定种子挑战 · ' + escHtml(spec.dateKey) + '</div>' +
-          '<div style="font-size:12px;color:#d8ccf0;margin-top:2px;">种子 <b>' + escHtml(spec.seedCode) + '</b> · 区域：' + escHtml(spec.regionNameZh) + '（' + escHtml(spec.diffZh) + '）· ' + escHtml(spec.mutator.nameZh) + '（' + escHtml(spec.mutator.descZh) + '）</div>' +
+          '<div style="font-size:14.5px;font-weight:900;color:#fde68a;">' + (_en ? ('📅 UTC Daily Fixed-Seed Challenge · ' + escHtml(spec.dateKey)) : ('📅 UTC 每日固定种子挑战 · ' + escHtml(spec.dateKey))) + '</div>' +
+          '<div style="font-size:12px;color:#d8ccf0;margin-top:2px;">' + (_en ? ('Seed <b>' + escHtml(spec.seedCode) + '</b> · Region: ' + escHtml(spec.regionNameEn) + ' (' + escHtml(spec.diffEn) + ') · ' + escHtml(spec.mutator.nameEn || spec.mutator.nameZh) + ' (' + escHtml(spec.mutator.descEn || spec.mutator.descZh) + ')') : ('种子 <b>' + escHtml(spec.seedCode) + '</b> · 区域：' + escHtml(spec.regionNameZh) + '（' + escHtml(spec.diffZh) + '）· ' + escHtml(spec.mutator.nameZh) + '（' + escHtml(spec.mutator.descZh) + '）')) + '</div>' +
         '</div>' +
       '</div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
-        '<button type="button" id="btnLaunchDailySeed" class="q-btn q-btn-coral" style="min-height:44px;">⚔️ 开启今日固定种子挑战</button>' +
-        '<button type="button" id="btnCopyBuildCode" class="q-btn q-btn-gold" style="min-height:44px;">🔗 复制构筑码 (OCD1)</button>' +
-        '<button type="button" id="btnImportBuildCode" class="q-btn" style="min-height:44px;">📥 导入构筑码</button>' +
-        '<button type="button" id="btnExportShareCard" class="q-btn" style="min-height:44px;">📸 生成 9:16 战报长图</button>' +
+        '<button type="button" id="btnLaunchDailySeed" class="q-btn q-btn-coral" style="min-height:44px;">' + (_en ? '⚔️ Start Daily Seed Run' : '⚔️ 开启今日固定种子挑战') + '</button>' +
+        '<button type="button" id="btnCopyBuildCode" class="q-btn q-btn-gold" style="min-height:44px;">' + (_en ? '🔗 Copy Build Code (OCD1)' : '🔗 复制构筑码 (OCD1)') + '</button>' +
+        '<button type="button" id="btnImportBuildCode" class="q-btn" style="min-height:44px;">' + (_en ? '📥 Import Build Code' : '📥 导入构筑码') + '</button>' +
+        '<button type="button" id="btnExportShareCard" class="q-btn" style="min-height:44px;">' + (_en ? '📸 Export 9:16 Run Card' : '📸 生成 9:16 战报长图') + '</button>' +
       '</div>' +
       '<div id="ddM5R39InlineBox" style="display:none;margin-top:8px;padding:8px 10px;border-radius:10px;background:#100b1e;border:1px solid rgba(167,139,250,0.4);font-size:12px;"></div>';
 
-    var grid = document.getElementById('regionMapGrid');
-    if (grid && grid.parentNode === secExp) secExp.insertBefore(card, grid);
-    else secExp.appendChild(card);
+    if (!existing) {
+      var grid = document.getElementById('regionMapGrid');
+      if (grid && grid.parentNode === secExp) secExp.insertBefore(card, grid);
+      else secExp.appendChild(card);
+    }
 
     var box = document.getElementById('ddM5R39InlineBox');
     document.getElementById('btnLaunchDailySeed').onclick = launchDailyChallenge;
@@ -12149,7 +12164,7 @@
     document.getElementById('btnImportBuildCode').onclick = function () {
       box.style.display = 'block';
       box.innerHTML =
-        '<div style="color:#fde68a;font-weight:800;margin-bottom:4px;">📥 粘贴 OCD1-... 构筑分享码：</div>' +
+        '<div style="color:#fde68a;font-weight:800;margin-bottom:4px;">' + (isDailyEn() ? '📥 Paste OCD1-... Build Share Code:' : '📥 粘贴 OCD1-... 构筑分享码：') + '</div>' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
           '<input id="ddBuildCodeIn" type="text" placeholder="OCD1-..." style="flex:1 1 200px;background:#0a0714;color:#f8f5ff;border:1px solid rgba(167,139,250,0.45);border-radius:6px;padding:6px;font-family:monospace;font-size:11px;user-select:text;-webkit-user-select:text;">' +
           '<button type="button" id="btnApplyBuildCode" class="q-btn q-btn-gold" style="min-height:44px;">✅ 一键应用构筑</button>' +
@@ -12199,7 +12214,7 @@
       setTimeout(boot, 100);
     }
   }
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_combat_ux_speed_log.js === */
 /* M5_R45: Combat Speed Persistence & Combat Log Category Filter Bar */
@@ -12358,7 +12373,7 @@
 
   global.DDCombatUxSpeedLog = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_party_presets.js === */
 /* M5_R46: 3-Slot Party Preset Loadouts with 1-Tap Swap */
@@ -12558,7 +12573,7 @@
 
   global.DDPartyPresets = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_turn_order_and_status_ux.js === */
 /* M5_R47: In-Combat Turn-Order Preview Strip & Status Stack Clarity Helper */
@@ -12611,7 +12626,7 @@
       const spd = (u.stats && Number.isFinite(u.stats.spd)) ? u.stats.spd : (Number.isFinite(u.spd) ? u.spd : 5);
       out.push({
         uid: u.uid,
-        name: String(u.zh_name || u.id || '单位').slice(0, 6),
+        name: String(u.zh_name || u.id || '单位'),
         isHero: isHero,
         isCurrent: out.length === 0,
         spd: spd,
@@ -12665,7 +12680,7 @@
 
   global.DDTurnOrderStatusUX = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_squad_power_gear.js === */
 /* M5_R48: Squad Combat Power Readout & 1-Tap Full-Party Auto-Equip */
@@ -12795,12 +12810,13 @@
 
     const totalPower = computeSquadPower(G, eqById);
     const partyLen = Array.isArray(G.partyUids) ? G.partyUids.length : 0;
+    const _en = (G && G.lang === 'en') || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en');
     bar.innerHTML =
       '<div>' +
-        '<div style="font-weight:900;font-size:13.5px;color:#fde047;">⚔️ 当前出战小队综合战力：' + totalPower + '</div>' +
-        '<div style="font-size:11.5px;color:#cbd5e1;margin-top:2px;">已编队 ' + partyLen + '/4 人 · 仓库待分配装备 ' + ((G.vault && G.vault.length) || 0) + ' 件</div>' +
+        '<div style="font-weight:900;font-size:13.5px;color:#fde047;">' + (_en ? ('⚔️ Active Squad Power: ' + totalPower) : ('⚔️ 当前出战小队综合战力：' + totalPower)) + '</div>' +
+        '<div style="font-size:11.5px;color:#cbd5e1;margin-top:2px;">' + (_en ? ('Party ' + partyLen + '/4 · Vault Gear: ' + ((G.vault && G.vault.length) || 0)) : ('已编队 ' + partyLen + '/4 人 · 仓库待分配装备 ' + ((G.vault && G.vault.length) || 0) + ' 件')) + '</div>' +
       '</div>' +
-      '<button type="button" id="btnAutoEquipFullParty" class="q-btn q-btn-gold" style="min-height:44px;min-width:136px;font-size:12.5px;">⚡ 一键全队配装</button>';
+      '<button type="button" id="btnAutoEquipFullParty" class="q-btn q-btn-gold" style="min-height:44px;min-width:136px;font-size:12.5px;">' + (_en ? '⚡ Auto-Equip Party' : '⚡ 一键全队配装') + '</button>';
 
     const btn = document.getElementById('btnAutoEquipFullParty');
     if (btn) {
@@ -12823,7 +12839,7 @@
 
   global.DDSquadPowerGear = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_expedition_readiness_guard.js === */
 /* ============================================================================
@@ -13013,7 +13029,7 @@
     evaluatePartyReadiness: evaluatePartyReadiness,
     renderReadinessGuardBar: renderReadinessGuardBar,
   };
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_vault_batch_salvage.js === */
 /* ============================================================================
@@ -13172,7 +13188,7 @@
     executeBatchSalvage: executeBatchSalvage,
     renderVaultSalvageBar: renderVaultSalvageBar,
   };
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_squad_recovery_bar.js === */
 /* ============================================================================
@@ -13422,7 +13438,7 @@
     renderSanitariumRecoveryBar: renderSanitariumRecoveryBar,
     renderTavernRecoveryBar: renderTavernRecoveryBar,
   };
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_expedition_intel_bar.js === */
 /* ============================================================================
@@ -13578,7 +13594,7 @@
     computeExpeditionPreview: computeExpeditionPreview,
     renderExpeditionIntelBar: renderExpeditionIntelBar,
   };
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_guild_squad_upgrade.js === */
 /* ============================================================================
@@ -13754,7 +13770,7 @@
     executeSquadSkillUpgrade: executeSquadSkillUpgrade,
     renderGuildSquadUpgradeBar: renderGuildSquadUpgradeBar,
   };
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_roster_filter_bar.js === */
 /* ============================================================================
@@ -13969,7 +13985,7 @@
     autoFillHealthySquad: autoFillHealthySquad,
     renderRosterToolbar: renderRosterToolbar,
   };
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_codex_quick_search.js === */
 /**
@@ -13995,6 +14011,13 @@
 
   function isEnglish() {
     try {
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.lang === 'en') return true;
+        var bh = document.getElementById('btnLangHamlet');
+        if (bh && /中文/.test(bh.textContent || '')) return true;
+        var bs = document.getElementById('btnLangStage');
+        if (bs && /中/.test(bs.textContent || '')) return true;
+      }
       return !!(global && global.G && global.G.lang === 'en');
     } catch (_) {
       return false;
@@ -14174,7 +14197,7 @@
     var tabLabel = tab === 'reactions'
       ? (en ? 'Elemental Reactions' : '元素反应')
       : (tab === 'm5_mechs'
-        ? (en ? 'M5 Tactics & Apex Bosses' : 'M5 战术与关底首领')
+        ? (en ? 'Tactics & Apex Bosses' : '战术原语与关底首领')
         : (en ? 'Combat Glossary' : '基础术语'));
 
     if (countEl) {
@@ -14273,7 +14296,7 @@
   };
 
   initBindings();
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_dungeon_loot_summary.js === */
 /**
@@ -14476,7 +14499,7 @@
     renderLootPaneHtml: renderLootPaneHtml,
     syncLootTabBadge: syncLootTabBadge
   };
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_floor_intel_hud.js === */
 /**
@@ -14695,7 +14718,7 @@
     renderFloorIntelHtml: renderFloorIntelHtml,
     mountFloorIntel: mountFloorIntel
   };
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_supply_triage_bar.js === */
 /**
@@ -14784,7 +14807,7 @@
       var urgent = bleed || poisonOrBurn || hpPct < 70 || stress >= 60;
       var hDef = (global && global.DD_HERO_BY_ID && (global.DD_HERO_BY_ID[h.heroId] || global.DD_HERO_BY_ID[h.id])) || null;
       var fullName = String((hDef && (hDef.zh_name || hDef.zh || hDef.name)) || h.zh_name || h.zh || h.name || h.heroId || h.id || 'Hero');
-      var shortName = fullName.length > 6 ? fullName.slice(0, 6) : fullName;
+      var shortName = fullName;
       return {
         uid: uid,
         name: fullName,
@@ -14826,11 +14849,11 @@
       if (activeRow.poisonOrBurn && Number(sup.antivenom || 0) > 0) {
         rec.push('antivenom');
         reasonsZh.push('🧪解毒剂(' + activeRow.shortName + '毒/灼)');
-        reasonsEn.push('🧪Antivenom(' + activeRow.shortName + ' DoT)');
+        reasonsEn.push('🧪Antivenom(' + activeRow.shortName + ' 持续伤害)');
       }
       if (activeRow.hpPct < 75 && Number(sup.food || 0) > 0) {
         rec.push('food');
-        reasonsZh.push('🍖食物(' + activeRow.shortName + ' HP ' + activeRow.hpPct + '%)');
+        reasonsZh.push('🍖食物(' + activeRow.shortName + ' 生命 ' + activeRow.hpPct + '%)');
         reasonsEn.push('🍖Food(' + activeRow.shortName + ' ' + activeRow.hpPct + '%)');
       }
       if (activeRow.stress >= 55 && Number(sup.holywater || 0) > 0) {
@@ -14937,7 +14960,7 @@
     renderTriageBarHtml: renderTriageBarHtml,
     mountSupplyTriage: mountSupplyTriage
   };
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_settings_save_summary.js === */
 /**
@@ -15108,7 +15131,7 @@
     renderSummaryHtml: renderSummaryHtml,
     mount: mount
   };
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_blacksmith_batch_enhance.js === */
 /**
@@ -15369,7 +15392,7 @@
     renderBarHtml: renderBarHtml,
     mount: mount
   };
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_region_card_intel.js === */
 /* M5_R62: Expedition 7-Region Card Boss, Set-Drop & Torch-Drain Tactical Intel
@@ -15668,7 +15691,7 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   }
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_hamlet_facility_preview.js === */
 /* M5_R63: Hamlet Facility Next-Level Preview, Resource Shortage Readout & 44px Touch Upgrade Enhancement
@@ -15890,7 +15913,7 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   }
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_party_synergy_and_rank_bar.js === */
 /* M5_R64: Party Formation Fit, Affiliation Aura Breakdown & One-Tap Optimal Rank Auto-Sort Bar
@@ -16067,8 +16090,10 @@
       items.push({
         id: id,
         zh: def.zh || id,
+        en: def.en || (id === 'order' ? 'Radiant Order' : id === 'chaos' ? 'Abyssal Heresy' : id === 'wild' ? 'Wild Nature' : id),
         icon: def.icon || '✨',
         auraDesc: def.auraDesc || '',
+        auraDescEn: def.auraDescEn || (id === 'order' ? '2+ same faction: Party Stress -10%, Virtue +6%' : id === 'chaos' ? '2+ same faction: Party Reaction +18%, Crit +4%' : id === 'wild' ? '2+ same faction: Party SPD +1, Resist +12%' : ''),
         count: cnt,
         active: active,
         oneAway: cnt === 1,
@@ -16089,8 +16114,10 @@
     var affPills = affInfo.items.map(function (it) {
       var cls = it.active ? 'dd-psr-aff-on' : (it.oneAway ? 'dd-psr-aff-near' : 'dd-psr-aff-off');
       var tag = it.active ? (en ? ' · Active' : ' · 已激活') : (it.oneAway ? (en ? ' · 1 away' : ' · 差1人') : '');
-      return '<span class="dd-psr-pill ' + cls + '" title="' + escHtml(it.auraDesc) + '">' +
-        it.icon + ' ' + escHtml(it.zh) + ' ' + it.count + '/2' + tag +
+      var label = en ? (it.en || it.zh || it.id) : it.zh;
+      var tip = en ? (it.auraDescEn || it.auraDesc) : it.auraDesc;
+      return '<span class="dd-psr-pill ' + cls + '" title="' + escHtml(tip) + '">' +
+        it.icon + ' ' + escHtml(label) + ' ' + it.count + '/2' + tag +
       '</span>';
     }).join('');
 
@@ -16203,7 +16230,7 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   }
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_hero_path_delta_and_party_strip.js === */
 /* M5_R65: Hero Path Party Quick-Switch Strip & Live Stat-Delta Comparison Chips
@@ -16478,7 +16505,7 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   }
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_campfire_triage_advisor.js === */
 /* M5_R66: Dungeon Campfire Squad Triage Strip & One-Tap Smart Camp Plan
@@ -16726,7 +16753,7 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   }
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_blacksmith_reforge_diff.js === */
 /* M5_R67: Blacksmith Affix Reforge Before/After Diff Strip, Affordable Rolls Counter & 44px Lock Pills
@@ -16963,7 +16990,7 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   }
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_prep_ward_polish.js === */
 /* M5_R68: Sanitarium One-Tap Squad Resistance Tonic (+12% RES),
@@ -17304,7 +17331,7 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   }
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_codex_browser.js === */
 /* M5_R69: Interactive 4-Tab Codex Browser (Terms / Equipment Sets / Class Relics / Boss Compendium)
@@ -17643,7 +17670,7 @@
       setTimeout(boot, 0);
     }
   }
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_stagecoach_recruit_advisor.js === */
 /* Overload Chibi-Dungeon — M5_R70 Stagecoach Recruit Advisor
@@ -18245,7 +18272,7 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   }
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_stairs_and_peddler_advisor.js === */
 /* Overload Chibi-Dungeon — M5_R71 Abyss Stairs Risk Advisor & Peddler Stock Bar
@@ -18643,7 +18670,7 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   }
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_corridor_hazard_intel.js === */
 /* Overload Chibi-Dungeon — M5_R72 Corridor Hazard & Track Intel
@@ -18935,7 +18962,7 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   }
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_combat_tactical_preview.js === */
 /* M5_R76: Real-Time Skill Tactical Preview Bar + Post-Defeat Build Diagnostic Advisor (Standalone Additive Module) */
@@ -18976,10 +19003,17 @@
     'holy+dark': '极光湮灭'
   };
 
-  function isEn() {
+  function isEn(snap) {
     try {
-      return (document.documentElement && document.documentElement.lang === 'en') ||
-        (global.localStorage && global.localStorage.getItem('dd_lang') === 'en');
+      if (snap && (snap.lang === 'en' || snap.lang === 'zh')) return snap.lang === 'en';
+      if (typeof global.__DD_GET_SAVE_SNAPSHOT__ === 'function') {
+        var s = global.__DD_GET_SAVE_SNAPSHOT__();
+        if (s && (s.lang === 'en' || s.lang === 'zh')) return s.lang === 'en';
+      }
+      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) {
+        return document.documentElement.lang.toLowerCase().indexOf('en') === 0;
+      }
+      return !!(global.localStorage && global.localStorage.getItem('dd_lang') === 'en');
     } catch (_) {
       return false;
     }
@@ -19305,7 +19339,7 @@
   };
   global.DDCombatTacticalPreview = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_victory_mvp_summary.js === */
 /* M5_R77: Victory Battle Telemetry & MVP Summary Card (Standalone Additive UI Module) */
@@ -19491,7 +19525,7 @@
   };
   global.DDVictoryMvpSummary = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_embark_readiness_banner.js === */
 /* M5_R78: Hamlet Pre-Embark Squad Readiness & Elemental Coverage Strip (Standalone Additive Module) */
@@ -19589,7 +19623,7 @@
       btn.parentNode.insertBefore(bar, btn);
     }
     var r = computeReadiness(customSnap);
-    var en = isEn();
+    var en = isEn(customSnap);
     var pills = [];
     pills.push({
       cls: r.slotsFilled >= 8 ? 'is-ok' : 'is-info',
@@ -19635,7 +19669,7 @@
   };
   global.DDEmbarkReadinessBanner = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_torch_tier_intel.js === */
 /* M5_R79: Dungeon Torch Light-Tier Real-Time Modifiers & Threshold Popover (Standalone Additive Module) */
@@ -19861,7 +19895,7 @@
   };
   global.DDTorchTierIntel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_sanctuary_evo_advisor.js === */
 /* M5_R80: Sanctuary Evolution Progress & Squad Unspent-Evo Advisor (Standalone Additive Module) */
@@ -20016,7 +20050,7 @@
   };
   global.DDSanctuaryEvoAdvisor = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_gear_compare_delta.js === */
 /* M5_R81: Blacksmith Selected-Hero Gear Gap & Vault Item Delta Comparator (Standalone Additive Module) */
@@ -20232,7 +20266,7 @@
   };
   global.DDGearCompareDelta = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-})(typeof window !== 'undefined' ? window : globalThis);;
+})(typeof window !== 'undefined' ? window : globalThis);
 
 /* === MODULE: dd_rpg/dd_m5_r93_mobile_subtraction.js === */
 /* M5_B07D_R93: Mobile First-Screen Subtraction & First-3-Minutes Clean UX
@@ -20310,7 +20344,7 @@
             moveIntoFold(
               el,
               'ddMobFacFold',
-              '🏰 城镇设施升级与招募筛选（点击展开）',
+              ((window.DD_LANG === 'en' || (document.getElementById('btnLangHamlet') && /中文/.test(document.getElementById('btnLangHamlet').textContent || ''))) ? '🏰 Town Upgrades & Filters (Tap to expand)' : '🏰 城镇设施升级与招募筛选（点击展开）'),
               secSc,
               scGrid
             );
@@ -20409,4 +20443,4 @@
   }
 
   window.DDM5R93MobileSubtraction = { apply: applyMobileSubtraction };
-})();;
+})();

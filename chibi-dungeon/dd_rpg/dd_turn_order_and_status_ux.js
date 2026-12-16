@@ -48,7 +48,7 @@
       const spd = (u.stats && Number.isFinite(u.stats.spd)) ? u.stats.spd : (Number.isFinite(u.spd) ? u.spd : 5);
       out.push({
         uid: u.uid,
-        name: String(u.zh_name || u.id || '单位').slice(0, 6),
+        name: String(u.zh_name || u.id || '单位'),
         isHero: isHero,
         isCurrent: out.length === 0,
         spd: spd,

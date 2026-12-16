@@ -4,10 +4,17 @@
   if (global.__DD_EMBARK_READINESS_BANNER_V1__) return;
   global.__DD_EMBARK_READINESS_BANNER_V1__ = true;
 
-  function isEn() {
+  function isEn(snap) {
     try {
-      return (document.documentElement && document.documentElement.lang === 'en') ||
-        (global.localStorage && global.localStorage.getItem('dd_lang') === 'en');
+      if (snap && (snap.lang === 'en' || snap.lang === 'zh')) return snap.lang === 'en';
+      if (typeof global.__DD_GET_SAVE_SNAPSHOT__ === 'function') {
+        var s = global.__DD_GET_SAVE_SNAPSHOT__();
+        if (s && (s.lang === 'en' || s.lang === 'zh')) return s.lang === 'en';
+      }
+      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) {
+        return document.documentElement.lang.toLowerCase().indexOf('en') === 0;
+      }
+      return !!(global.localStorage && global.localStorage.getItem('dd_lang') === 'en');
     } catch (_) {
       return false;
     }
@@ -93,7 +100,7 @@
       btn.parentNode.insertBefore(bar, btn);
     }
     var r = computeReadiness(customSnap);
-    var en = isEn();
+    var en = isEn(customSnap);
     var pills = [];
     pills.push({
       cls: r.slotsFilled >= 8 ? 'is-ok' : 'is-info',

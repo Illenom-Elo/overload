@@ -146,14 +146,14 @@
       uniqueMechId: 'me_m04',
       hook: 'on_turn_start',
       name: '血阳战神献心燃',
-      descZh: '献祭 5 HP 换取火把 +15 与1回合增伤 +24%',
+      descZh: '献祭 5 生命 换取火把 +15 与1回合增伤 +24%',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.hp || 0) <= 8) return null;
         unit.hp = Math.max(1, (unit.hp || 1) - 5);
         safeTorch(state, 15);
         pushMod(unit, 'dmgPct', 24, 1, '血阳献祭', 'me_m04:dmg');
-        logMech(state, '☀️ [血阳战神献心燃] 献祭 5 HP 换取火把 +15 与1回合增伤 +24%！');
+        logMech(state, '☀️ [血阳战神献心燃] 献祭 5 生命 换取火把 +15 与1回合增伤 +24%！');
         return { triggered: true };
       }
     },
@@ -230,14 +230,14 @@
       uniqueMechId: 'me_m09',
       hook: 'on_reaction',
       name: '雷暴玉面暴雨疗',
-      descZh: '反应唤雨回复全队 +6 HP，代价火把 -5',
+      descZh: '反应唤雨回复全队 +6 生命，代价火把 -5',
       run(state, ctx) {
         const { unit } = ctx;
         (state.heroes || []).forEach((h) => {
           if (!h.dead) safeHeal(state, h, 6);
         });
         safeTorch(state, -5);
-        logMech(state, '🌧️ [雷暴玉面暴雨疗] 反应唤雨回复全队 +6 HP，代价火把 -5！');
+        logMech(state, '🌧️ [雷暴玉面暴雨疗] 反应唤雨回复全队 +6 生命，代价火把 -5！');
         return { triggered: true };
       }
     },
@@ -246,7 +246,7 @@
       uniqueMechId: 'me_m10',
       hook: 'on_hit',
       name: '剥皮之主蜕生刃',
-      descZh: '命中流血目标破甲 -12% 并自回 +8 HP，自身 +4 压力',
+      descZh: '命中流血目标破甲 -12% 并自回 +8 生命，自身 +4 压力',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -255,7 +255,7 @@
         safeHeal(state, unit, 8);
         pushMod(target, 'prot', -12, 2, '剥皮失护', 'me_m10:prot');
         safeStress(state, unit, 4, '剥皮仪轨');
-        logMech(state, '🩸 [剥皮之主蜕生刃] 命中流血目标破甲 -12% 并自回 +8 HP，自身 +4 压力！');
+        logMech(state, '🩸 [剥皮之主蜕生刃] 命中流血目标破甲 -12% 并自回 +8 生命，自身 +4 压力！');
         return { triggered: true };
       }
     },

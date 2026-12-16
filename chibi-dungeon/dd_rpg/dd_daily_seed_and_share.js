@@ -25,13 +25,13 @@
   ];
 
   var DEFAULT_REGIONS = [
-    { id: 'ruins', zh_name: '极北霜林 · 黑森冰原' },
-    { id: 'weald', zh_name: '暗影密林 · 腐化荆棘' },
-    { id: 'warrens', zh_name: '赤炎火山 · 熔核坑道' },
-    { id: 'cove', zh_name: '幽冥海渊 · 沉船回廊' },
-    { id: 'courtyard', zh_name: '猩红庭院 · 永夜回廊' },
-    { id: 'farmstead', zh_name: '星界裂隙 · 碎星残垣' },
-    { id: 'darkest', zh_name: '终末神殿 · 虚空王座' }
+    { id: 'ruins', zh_name: '极北霜林 · 黑森冰原', en_name: 'Northern Frost · Blackwood Wastes' },
+    { id: 'weald', zh_name: '暗影密林 · 腐化荆棘', en_name: 'Celtic Mists · Blighted Thorns' },
+    { id: 'warrens', zh_name: '赤炎火山 · 熔核坑道', en_name: 'Hades Caldera · Molten Tunnels' },
+    { id: 'cove', zh_name: '幽冥海渊 · 沉船回廊', en_name: 'Ancient Cradle · Sunken Halls' },
+    { id: 'courtyard', zh_name: '猩红庭院 · 永夜回廊', en_name: 'Yomi Hyakki · Crimson Courtyard' },
+    { id: 'farmstead', zh_name: '星界裂隙 · 碎星残垣', en_name: 'Mesoamerica Eclipse · Astral Rift' },
+    { id: 'darkest', zh_name: '终末神殿 · 虚空王座', en_name: "R'lyeh Abyss · Void Throne" }
   ];
 
   var DEFAULT_HEROES = [
@@ -100,6 +100,7 @@
     var mutator = DAILY_MUTATORS[Math.floor(rng() * DAILY_MUTATORS.length)];
     var diffId = rng() < 0.55 ? 'veteran' : 'champion';
     var diffZh = diffId === 'champion' ? '冠军试炼' : '老兵征途';
+    var diffEn = diffId === 'champion' ? 'Champion Trial' : 'Veteran Quest';
 
     // Pick 4 distinct featured heroes deterministically
     var pool = heroes.slice();
@@ -117,8 +118,10 @@
       seedCode: 'DAILY-' + compactDate + '-' + seedInt.toString(16).padStart(8, '0').toUpperCase(),
       regionId: region.id,
       regionNameZh: region.zh_name || region.name || region.id,
+      regionNameEn: region.en_name || region.zh_name || region.name || region.id,
       diffId: diffId,
       diffZh: diffZh,
+      diffEn: diffEn,
       mutator: mutator,
       featuredSquad: squad
     };
@@ -571,33 +574,47 @@
     return { ok: false, spec: spec };
   }
 
+  function isDailyEn() {
+    try {
+      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') return true;
+      var st = getLiveGameState();
+      if (st && st.lang === 'en') return true;
+      if (root.G && root.G.lang === 'en') return true;
+    } catch (_) {}
+    return false;
+  }
+
   function mountExpeditionDailyHub() {
     if (typeof document === 'undefined') return;
     var secExp = document.getElementById('secExpedition');
-    if (!secExp || document.getElementById('ddM5R39HubCard')) return;
+    if (!secExp) return;
 
+    var _en = isDailyEn();
     var spec = getDailyChallengeSpec();
-    var card = document.createElement('div');
+    var existing = document.getElementById('ddM5R39HubCard');
+    var card = existing || document.createElement('div');
     card.id = 'ddM5R39HubCard';
     card.style.cssText = 'margin:8px 0 12px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#1d1438 0%,#120d24 100%);border:1.5px solid rgba(251,191,36,0.52);color:#f5f0ff;';
     card.innerHTML =
       '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
         '<div>' +
-          '<div style="font-size:14.5px;font-weight:900;color:#fde68a;">📅 UTC 每日固定种子挑战 · ' + escHtml(spec.dateKey) + '</div>' +
-          '<div style="font-size:12px;color:#d8ccf0;margin-top:2px;">种子 <b>' + escHtml(spec.seedCode) + '</b> · 区域：' + escHtml(spec.regionNameZh) + '（' + escHtml(spec.diffZh) + '）· ' + escHtml(spec.mutator.nameZh) + '（' + escHtml(spec.mutator.descZh) + '）</div>' +
+          '<div style="font-size:14.5px;font-weight:900;color:#fde68a;">' + (_en ? ('📅 UTC Daily Fixed-Seed Challenge · ' + escHtml(spec.dateKey)) : ('📅 UTC 每日固定种子挑战 · ' + escHtml(spec.dateKey))) + '</div>' +
+          '<div style="font-size:12px;color:#d8ccf0;margin-top:2px;">' + (_en ? ('Seed <b>' + escHtml(spec.seedCode) + '</b> · Region: ' + escHtml(spec.regionNameEn) + ' (' + escHtml(spec.diffEn) + ') · ' + escHtml(spec.mutator.nameEn || spec.mutator.nameZh) + ' (' + escHtml(spec.mutator.descEn || spec.mutator.descZh) + ')') : ('种子 <b>' + escHtml(spec.seedCode) + '</b> · 区域：' + escHtml(spec.regionNameZh) + '（' + escHtml(spec.diffZh) + '）· ' + escHtml(spec.mutator.nameZh) + '（' + escHtml(spec.mutator.descZh) + '）')) + '</div>' +
         '</div>' +
       '</div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
-        '<button type="button" id="btnLaunchDailySeed" class="q-btn q-btn-coral" style="min-height:44px;">⚔️ 开启今日固定种子挑战</button>' +
-        '<button type="button" id="btnCopyBuildCode" class="q-btn q-btn-gold" style="min-height:44px;">🔗 复制构筑码 (OCD1)</button>' +
-        '<button type="button" id="btnImportBuildCode" class="q-btn" style="min-height:44px;">📥 导入构筑码</button>' +
-        '<button type="button" id="btnExportShareCard" class="q-btn" style="min-height:44px;">📸 生成 9:16 战报长图</button>' +
+        '<button type="button" id="btnLaunchDailySeed" class="q-btn q-btn-coral" style="min-height:44px;">' + (_en ? '⚔️ Start Daily Seed Run' : '⚔️ 开启今日固定种子挑战') + '</button>' +
+        '<button type="button" id="btnCopyBuildCode" class="q-btn q-btn-gold" style="min-height:44px;">' + (_en ? '🔗 Copy Build Code (OCD1)' : '🔗 复制构筑码 (OCD1)') + '</button>' +
+        '<button type="button" id="btnImportBuildCode" class="q-btn" style="min-height:44px;">' + (_en ? '📥 Import Build Code' : '📥 导入构筑码') + '</button>' +
+        '<button type="button" id="btnExportShareCard" class="q-btn" style="min-height:44px;">' + (_en ? '📸 Export 9:16 Run Card' : '📸 生成 9:16 战报长图') + '</button>' +
       '</div>' +
       '<div id="ddM5R39InlineBox" style="display:none;margin-top:8px;padding:8px 10px;border-radius:10px;background:#100b1e;border:1px solid rgba(167,139,250,0.4);font-size:12px;"></div>';
 
-    var grid = document.getElementById('regionMapGrid');
-    if (grid && grid.parentNode === secExp) secExp.insertBefore(card, grid);
-    else secExp.appendChild(card);
+    if (!existing) {
+      var grid = document.getElementById('regionMapGrid');
+      if (grid && grid.parentNode === secExp) secExp.insertBefore(card, grid);
+      else secExp.appendChild(card);
+    }
 
     var box = document.getElementById('ddM5R39InlineBox');
     document.getElementById('btnLaunchDailySeed').onclick = launchDailyChallenge;
@@ -621,7 +638,7 @@
     document.getElementById('btnImportBuildCode').onclick = function () {
       box.style.display = 'block';
       box.innerHTML =
-        '<div style="color:#fde68a;font-weight:800;margin-bottom:4px;">📥 粘贴 OCD1-... 构筑分享码：</div>' +
+        '<div style="color:#fde68a;font-weight:800;margin-bottom:4px;">' + (isDailyEn() ? '📥 Paste OCD1-... Build Share Code:' : '📥 粘贴 OCD1-... 构筑分享码：') + '</div>' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
           '<input id="ddBuildCodeIn" type="text" placeholder="OCD1-..." style="flex:1 1 200px;background:#0a0714;color:#f8f5ff;border:1px solid rgba(167,139,250,0.45);border-radius:6px;padding:6px;font-family:monospace;font-size:11px;user-select:text;-webkit-user-select:text;">' +
           '<button type="button" id="btnApplyBuildCode" class="q-btn q-btn-gold" style="min-height:44px;">✅ 一键应用构筑</button>' +

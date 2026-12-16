@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-15T10:36:03Z",
+  "generated_at_utc": "2026-12-16T01:33:18Z",
   "passed": true,
   "total_cases": 21,
   "cases": [
@@ -157,23 +157,23 @@
       "src": "new_player_pc_1440x900.png"
     },
     "edge_pc_combat.webp": {
-      "kb": 57.4,
+      "kb": 62.9,
       "src": "e2e_frame2_clash.png"
     },
     "edge_mobile_town.webp": {
-      "kb": 36.9,
+      "kb": 37.5,
       "src": "qa_mobile_hamlet.png"
     },
     "edge_mobile_combat.webp": {
-      "kb": 43.6,
+      "kb": 41.4,
       "src": "qa_mobile_combat_375x812.png"
     },
     "edge_mobile_equip.webp": {
-      "kb": 48.2,
+      "kb": 49.4,
       "src": "qa_mobile_equip.png"
     },
     "edge_mobile_landscape.webp": {
-      "kb": 51.4,
+      "kb": 52.6,
       "src": "qa_mobile_landscape_844x390.png"
     }
   },

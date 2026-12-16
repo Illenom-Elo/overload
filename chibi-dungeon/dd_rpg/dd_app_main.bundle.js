@@ -1,4 +1,3 @@
-/* Overload Chibi-Dungeon — M5_B07D_R93_MOBILE_FIRST_SCREEN_SUBTRACTION Split App Bundle (3 modules) */
 /* M5_R41 Module 1/3: Core State, Hamlet UI, Blacksmith & Expedition Setup */
 (function () {
   const SAVE_KEY = 'overload_dd_rpg_save_v1';
@@ -63,7 +62,7 @@
       turnPrompt: nm => `⚡ 轮到 ${nm}！点选技能再点上方高亮目标`,
       waitEnemy: '敌方行动结算中…',
       explorePrompt: nm => `查看：${nm}（可点补给疗伤，或切至地图走格子）`,
-      roomNames: { start: '入口营地', normal: '前厅战室', treasure: '秘宝侧室', elite: '精英伏击', camp: '篝火密室', boss: '首领圣殿' },
+      roomNames: { start: '入口营地', normal: '前厅战室', treasure: '秘宝侧室', curio: '古代祭坛', peddler: '地牢游商', elite: '精英伏击', camp: '篝火密室', stairs: '深层阶梯', boss: '首领圣殿' },
       glossaryTitle: '📖 地牢与战斗术语说明',
       terms: [
         ['站位点（Rank 1–4 & 技能圆点）', '英雄从右到左为前排 1 号位至后排 4 号位；敌人从左到右为 1–4 号位。技能图标下方「金色圆点 → 红色/绿色圆点」分别代表该技能可释放站位与可命中的目标站位。'],
@@ -133,7 +132,7 @@
       turnPrompt: nm => `⚡ ${nm}'s turn! Pick a skill, then tap a glowing target.`,
       waitEnemy: 'Resolving enemy turn…',
       explorePrompt: nm => `Inspecting ${nm}. Use supplies or switch to Map to walk tiles.`,
-      roomNames: { start: 'Entrance', normal: 'Hall Battle', treasure: 'Secret Vault', elite: 'Elite Ambush', camp: 'Campfire Room', boss: 'Boss Sanctum' },
+      roomNames: { start: 'Entrance', normal: 'Hall Battle', treasure: 'Secret Vault', curio: 'Ancient Shrine', peddler: 'Dungeon Peddler', elite: 'Elite Ambush', camp: 'Campfire Room', stairs: 'Next Floor Stairs', boss: 'Boss Sanctum' },
       glossaryTitle: '📖 Dungeon & Combat Glossary',
       terms: [
         ['Rank Pips (Positions 1–4)', 'Heroes stand Rank 4 (back) to Rank 1 (front); enemies stand Rank 1 to 4. Under each skill, Gold dots show valid launch ranks and Red/Green dots show valid enemy/ally target ranks.'],
@@ -736,6 +735,12 @@
     document.getElementById('btnWalkFwd').textContent = t.walkFwd;
     document.getElementById('btnInteractTile').textContent = t.interact;
     document.getElementById('btnAutoToggle').textContent = autoMode ? t.autoOn : t.autoOff;
+    const _fullMapBtn = document.getElementById('btnOpenFullMap');
+    if (_fullMapBtn) _fullMapBtn.textContent = isEn() ? '🔍 Full Map' : '🔍 大图';
+    const _facSum = document.querySelector('#ddMobFacFold > summary');
+    if (_facSum) _facSum.textContent = isEn() ? '🏰 Town Upgrades & Filters (Tap to expand)' : '🏰 城镇设施升级与招募筛选（点击展开）';
+    if (document.documentElement) document.documentElement.lang = isEn() ? 'en' : 'zh-CN';
+    if (window.DDEmbarkReadinessBanner && typeof window.DDEmbarkReadinessBanner.renderReadiness === 'function') window.DDEmbarkReadinessBanner.renderReadiness();
 
     // Filters & Difficulty dropdowns
     const rf = document.getElementById('vaultRegionFilter');
@@ -763,8 +768,19 @@
     _setTxt('btnJumpBlacksmith', '⚒️ 前往铁匠铺工坊改造', '⚒️ Open Blacksmith Workbench');
     _setTxt('btnEqBatchSalvage', '♻️ 清理低阶', '♻️ Salvage Low-Tier');
     _setTxt('txtGuildTitle', '📜 冒险者公会 · 技能研修与双阶觉醒', '📜 Adventurer Guild · Skills & Awakening');
+    _setTxt('txtBsSelectSlot', '🧩 选择锻造/改造部位（角色专属素材）', '🧩 Select Slot to Forge / Reforge (Hero-Specific Mats)');
+    _setTxt('btnCopyLzSaveCode', '📋 复制短码', '📋 Copy Code');
+    _setTxt('btnImportLzSaveCode', '🔑 短码导入', '🔑 Import Code');
+    _setTxt('btnToggleIdbSnapshots', '🛡️ 3槽快照', '🛡️ 3 Snapshots');
+    const _expFoldSum = document.querySelector('#ddMobExpTelemetryFold > summary');
+    if (_expFoldSum) _expFoldSum.textContent = isEn() ? '📊 Power Check, Milestones & Tips (Tap to expand)' : '📊 战力评估、成就与新手进度（点击展开）';
+    if (window.DDDailySeedAndShare && typeof window.DDDailySeedAndShare.mountExpeditionDailyHub === 'function') window.DDDailySeedAndShare.mountExpeditionDailyHub();
+    _setTxt('txtVaultEquipLabel', '📦 铁匠铺库存穿戴：', '📦 Vault Gear Equip:');
+    _setTxt('txtGuildSub', '参照《暗黑地牢》公会体系：提升英雄技能阶位（Lv.1 → Lv.5），强化技能伤害倍率、精准与治疗', 'Upgrade hero skill tiers (Lv.1 → Lv.5) to boost damage multipliers, accuracy, and healing.');
     _setTxt('txtTavernTitle', '🍺 酒馆与修道院 · 减压休养', '🍺 Tavern & Abbey · Stress Relief');
+    _setTxt('txtTavernSub', '酒馆畅饮可立即降低 25 压力；安排修道院/营地周目休养，可在下一次远征结束后回满生命并降低 80 压力', 'Tavern drinks cut 25 stress immediately; Abbey/Camp rest restores full HP and cuts 80 stress after the next run.');
     _setTxt('txtSanitariumTitle', '🏥 疗养院 · 伤病治疗与抗性药剂', '🏥 Sanitarium · Healing & Tonics');
+    _setTxt('txtSanitariumSub', '恢复生命并调配暗黑地牢抗性药剂，使英雄下次远征全抗性 +12%', 'Restore HP and brew resistance tonics granting +12% all resistances on the next expedition.');
     const mlSel = document.getElementById('mapLengthSelect');
     if (mlSel && mlSel.options.length >= 3) {
       mlSel.options[0].textContent = isEn() ? '1F Short (~15m)' : '1层 短途试炼 (约15分钟)';
@@ -1359,7 +1375,10 @@
       btnPort.onclick = () => { window._pdPreviewMode = 'portrait'; renderEquipScreen(); };
     }
 
-    document.getElementById('pdHeroTitle').textContent = `${hero.zh_name} · ${hero.isDegraded ? (en ? '⚠️Degraded SD' : '⚠️降智SD工作服') : hero.classZh}`;
+    const _heroDef = (DD_HERO_BY_ID && DD_HERO_BY_ID[hero.id]) || {};
+    const _heroName = en ? (hero.en_name || _heroDef.en_name || hero.zh_name) : hero.zh_name;
+    const _heroClass = en ? (hero.classEn || _heroDef.classEn || hero.classZh) : hero.classZh;
+    document.getElementById('pdHeroTitle').textContent = `${_heroName} · ${hero.isDegraded ? (en ? '⚠️Degraded SD' : '⚠️降智SD工作服') : _heroClass}`;
     document.getElementById('pdHeroLvText').textContent = hero.level >= 6
       ? (en ? `${getResolveTitle(6)} · MAX · Skill Lv.${hero.skillLv}/5` : `${getResolveTitle(6)}（满级） · 技能 Lv.${hero.skillLv}/5`)
       : (en ? `${getResolveTitle(hero.level)} · Skill Lv.${hero.skillLv}/5 · EXP ${hero.exp}/${needExp}` : `${getResolveTitle(hero.level)} · 技能阶位 Lv.${hero.skillLv}/5 · 决心经验 ${hero.exp}/${needExp}`);
@@ -1441,7 +1460,7 @@
     }
     if (btnJumpBs) {
       btnJumpBs.disabled = inDungeonEq;
-      btnJumpBs.textContent = inDungeonEq ? '🏰 需回城前往铁匠铺' : `⚒️ 去铁匠铺改造【${selSlotObj ? selSlotObj.zh : '装备'}】`;
+      btnJumpBs.textContent = en ? (inDungeonEq ? '🏰 Return to Town for Forge' : `⚒️ Forge [${selSlotObj ? (selSlotObj.en || selSlotObj.zh) : 'Gear'}]`) : (inDungeonEq ? '🏰 需回城前往铁匠铺' : `⚒️ 去铁匠铺改造【${selSlotObj ? selSlotObj.zh : '装备'}】`);
       btnJumpBs.onclick = () => {
         if (inDungeonEq) return;
         window._bsSelectedHeroUid = hero.uid;
@@ -1466,8 +1485,8 @@
         <div class="pd-slot ${it ? 'filled ' + rCls : ''} ${enh > 0 ? 'enh-tier-' + enh : ''} ${isSel ? 'selected-slot' : ''}" data-pd-slot="${sid}">
           <img class="pd-slot-ico ${it ? '' : 'placeholder'}" src="${it ? it.icon : (typeof getHeroSlotPlaceholder === 'function' ? getHeroSlotPlaceholder(hero.id, sid) : resolveSlotIcon(sl.icon))}" alt="${sl.zh}">
           <div class="pd-slot-info">
-            <div class="pd-slot-label">${sl.zh}</div>
-            <div class="pd-slot-name">${it ? escapeHtml(it.name) : '（空槽位）'}</div>
+            <div class="pd-slot-label">${en ? (sl.en || sl.zh) : sl.zh}</div>
+            <div class="pd-slot-name">${it ? escapeHtml(it.name) : (en ? '(Empty)' : '（空槽位）')}</div>
             <div class="pd-slot-sub">${it ? (it.isCrafted ? `${it.isClassRelic ? `<span class="eq-class-relic-badge" data-set-id="${it.setId || ''}">👑圣物</span>` : `<span class="eq-crafted-badge" data-set-id="${it.setId || ''}">Q版镇锻</span>`} ${traitTag}${it.setZh || ''}${it.infusedSetZh ? ` <span class="eq-infuse-badge" data-set-id="${it.infusedSetId || ''}">🔮${escapeHtml(it.infusedSetZh)}</span>` : ''}` : `<span class="eq-drop-badge">怪物掉落</span>${it.rollQualityPct != null ? ` <span class="eq-rune-badge" style="border-color:#f5c542;color:#fde68a;">🎲${it.rollQualityPct}%</span>` : ''}${it.implicitId ? ` <span class="eq-rune-badge" style="border-color:#c084fc;color:#e9d5ff;" title="${escapeHtml((window.DDCombatTooltip && window.DDCombatTooltip.resolveBossImplicitTooltip) ? window.DDCombatTooltip.resolveBossImplicitTooltip(it).descZh : '')}">👑基底</span>` : ''} ${it.infusedSetZh ? `<span class="eq-infuse-badge" data-set-id="${it.infusedSetId || ''}">🔮${escapeHtml(it.infusedSetZh)}</span>` : '无套装'}`) : (sid === 'acc_c' && typeof DD_CLASS_RELIC_BY_HERO !== 'undefined' && DD_CLASS_RELIC_BY_HERO[hero.id] ? `👑 ${DD_CLASS_RELIC_BY_HERO[hero.id].zh}圣物位` : sl.hint)}</div>
           </div>
           ${it ? `<button class="pd-unequip" data-pd-unequip="${sid}" title="卸下">✕</button>` : ''}
@@ -2008,6 +2027,9 @@
     } catch (_eClr) {}
     resetDungeonRuntimeTimers(); if (!G.exp || !G.exp.map) renderDungeonGridMap();
     document.getElementById('dungeonView').classList.add('hidden');
+    if (bannerTimer) { clearTimeout(bannerTimer); bannerTimer = null; }
+    const _nb = document.getElementById('narrationBanner');
+    if (_nb) { _nb.className = ''; _nb.textContent = ''; }
     document.getElementById('hamletView').classList.remove('hidden');
     document.getElementById('tabResumeDungeon').classList.toggle('hidden', !G.exp);
     invalidateHamletTabs();
@@ -2576,7 +2598,7 @@
           <div class="dock-slot filled">
             <img src="${escapeHtml(h.sprite)}" alt="${escapeHtml(h.zh_name)}" style="cursor:pointer" data-dock-inspect="${h.uid}" title="点击查看技能与属性">
             <div class="dock-meta">
-              <div class="dock-name">R${rank} ${escapeHtml(h.zh_name)}${warnPill}</div>
+              <div class="dock-name">R${rank} ${escapeHtml(isEn() ? (h.en_name || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].en_name) || h.zh_name) : h.zh_name)}${warnPill}</div>
               <div class="dock-btns">
                 <button class="dock-mini-btn" data-swap="${rank-1}:${rank}">←</button>
                 <button class="dock-mini-btn" data-swap="${rank-1}:${rank-2}">→</button>
@@ -2699,8 +2721,8 @@
           <div class="card-head">
             <img src="${escapeHtml(h.sprite)}" class="chibi-avatar" style="cursor:pointer" data-coach-inspect="${idx}" title="点击查看完整技能与被动" alt="${escapeHtml(h.zh_name)}">
             <div style="min-width:0;flex:1">
-              <div class="hero-name" style="font-weight:900;font-size:14px;color:#fff5de">${escapeHtml(h.zh_name)} ${aff ? `<span class="prog-pill prog-aff">${aff.icon}${aff.zh}</span>` : ''}</div>
-              <div class="c-sub" style="color:#d6b8ff">${h.classZh} · 招募起步 Lv.${coachLv}</div>
+              <div class="hero-name" style="font-weight:900;font-size:14px;color:#fff5de">${escapeHtml(isEn() ? (h.en_name || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].en_name) || h.zh_name) : h.zh_name)} ${aff ? `<span class="prog-pill prog-aff">${aff.icon}${isEn() ? (aff.en || aff.zh) : aff.zh}</span>` : ''}</div>
+              <div class="c-sub" style="color:#d6b8ff">${isEn() ? `${h.classEn || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].classEn) || h.classZh} · Starts Lv.${coachLv}` : `${h.classZh} · 招募起步 Lv.${coachLv}`}</div>
               <div class="c-sub">HP ${st.maxHp} · DMG ${getHeroDmgRange(h)} · SPD ${st.spd}</div>
             </div>
           </div>
@@ -2799,9 +2821,9 @@
       const pathHtml = `
         <div class="prog-row" style="align-items:center;">
           <span style="font-size:10.5px;font-weight:800;color:#d6b8ff;">🌟 技能流派：</span>
-          <span class="prog-pill ${curEvoSpec ? 'prog-pos' : 'prog-aff'}" title="${curEvoPassive ? curEvoPassive.desc : '战斗中多施放技能累积熟练度后于冒险者工会学习一阶/二阶进阶'}">${curEvoSpec ? `${curEvoSpec.stage === 2 ? '👑二阶' : '✦一阶'}·${curEvoSpec.zh}` : '基础形态 (0/2阶)'}</span>
-          ${curEvoPassive ? `<span class="prog-pill prog-mem" title="${curEvoPassive.desc}">✨${curEvoPassive.zh}</span>` : ''}
-          <button class="prog-mini-btn" style="padding:2px 7px;border-radius:8px;background:#5a3b8c;color:#ffe799;" data-goto-guild="${h.uid}">📜 公会进阶</button>
+          <span class="prog-pill ${curEvoSpec ? 'prog-pos' : 'prog-aff'}" title="${curEvoPassive ? curEvoPassive.desc : (isEn() ? 'Cast skills in combat to build mastery, then unlock Tier 1/2 awakenings at the Guild' : '战斗中多施放技能累积熟练度后于冒险者工会学习一阶/二阶进阶')}">${curEvoSpec ? `${curEvoSpec.stage === 2 ? (isEn() ? '👑T2' : '👑二阶') : (isEn() ? '✦T1' : '✦一阶')}·${isEn() ? (curEvoSpec.en || curEvoSpec.zh) : curEvoSpec.zh}` : (isEn() ? 'Base Form (0/2)' : '基础形态 (0/2阶)')}</span>
+          ${curEvoPassive ? `<span class="prog-pill prog-mem" title="${curEvoPassive.desc}">✨${isEn() ? (curEvoPassive.en || curEvoPassive.zh) : curEvoPassive.zh}</span>` : ''}
+          <button class="prog-mini-btn" style="padding:2px 7px;border-radius:8px;background:#5a3b8c;color:#ffe799;" data-goto-guild="${h.uid}">${isEn() ? '📜 Guild Rank' : '📜 公会进阶'}</button>
         </div>`;
       const fpCard = h.fixedPassive || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].fixedPassive) || null;
       const passiveHtml = (fpCard || curEvoPassive) ? `
@@ -2839,9 +2861,9 @@
           <div class="card-head">
             <img src="${escapeHtml(h.sprite)}" class="chibi-avatar" style="cursor:pointer" data-roster-inspect="${h.uid}" title="点击查看技能与被动" alt="${escapeHtml(h.zh_name)}">
             <div style="min-width:0;flex:1">
-              <div style="font-weight:900;font-size:13.5px">${escapeHtml(h.zh_name)} ${inParty ? `<span class="q-tag qt-party">${t.inParty}</span>` : ''} ${h.isDegraded ? '<span class="prog-pill prog-neg">⚠️算力降频</span>' : ((h.awakened || h.awakenedFromDegrade) ? '<span class="prog-pill prog-pos">✨觉醒完整体</span>' : '')} ${isResting ? '<span class="prog-pill prog-pos">🍺周目休养中</span>' : ''} ${aff ? `<span class="prog-pill prog-aff">${aff.icon}${aff.zh}</span>` : ''}</div>
-              <div class="c-sub">${h.classZh} · Lv.${h.level} · 装备 ${eqCnt}/10 ${curEvoSpec ? `· 🌟${curEvoSpec.zh}` : ''}</div>
-              <div class="c-sub">HP ${h.hp}/${getHeroMaxHp(h)} · 压力 ${h.stress}/200 ${h.injured ? '· 🩹重伤' : ''} ${topBond ? `· 💕${topBond}` : ''}</div>
+              <div style="font-weight:900;font-size:13.5px">${escapeHtml(isEn() ? (h.en_name || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].en_name) || h.zh_name) : h.zh_name)} ${inParty ? `<span class="q-tag qt-party">${t.inParty}</span>` : ''} ${h.isDegraded ? (isEn() ? '<span class="prog-pill prog-neg">⚠️Degraded</span>' : '<span class="prog-pill prog-neg">⚠️算力降频</span>') : ((h.awakened || h.awakenedFromDegrade) ? (isEn() ? '<span class="prog-pill prog-pos">✨Awakened</span>' : '<span class="prog-pill prog-pos">✨觉醒完整体</span>') : '')} ${isResting ? (isEn() ? '<span class="prog-pill prog-pos">🍺Resting</span>' : '<span class="prog-pill prog-pos">🍺周目休养中</span>') : ''} ${aff ? `<span class="prog-pill prog-aff">${aff.icon}${isEn() ? (aff.en || aff.zh) : aff.zh}</span>` : ''}</div>
+              <div class="c-sub">${isEn() ? `${h.classEn || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].classEn) || h.classZh} · Lv.${h.level} · Gear ${eqCnt}/10${curEvoSpec ? ` · 🌟${curEvoSpec.en || curEvoSpec.zh}` : ''}` : `${h.classZh} · Lv.${h.level} · 装备 ${eqCnt}/10 ${curEvoSpec ? `· 🌟${curEvoSpec.zh}` : ''}`}</div>
+              <div class="c-sub">HP ${h.hp}/${getHeroMaxHp(h)} · ${isEn() ? 'Stress' : '压力'} ${h.stress}/200 ${h.injured ? (isEn() ? '· 🩹Injured' : '· 🩹重伤') : ''} ${topBond ? `· 💕${topBond}` : ''}</div>
             </div>
           </div>
           ${pathHtml}
@@ -2849,10 +2871,10 @@
           ${(quirkPills || memPills) ? `<div class="prog-row">${quirkPills}${memPills}</div>` : ''}
           <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;">
             ${(!inParty && !isResting) ? `<button class="q-btn q-btn-mint" data-join="${h.uid}">${t.joinParty}</button>` : ''}
-            <button class="q-btn q-btn-gold" data-roster-inspect="${h.uid}">📖 技能</button>
+            <button class="q-btn q-btn-gold" data-roster-inspect="${h.uid}">${isEn() ? '📖 Skills' : '📖 技能'}</button>
             <button class="q-btn q-btn-cream" data-go-gear="${h.uid}">${t.goGear}</button>
-            <button class="q-btn ${isResting ? 'q-btn-mint' : ''}" data-rest-toggle="${h.uid}">${isResting ? '🍺 取消休养' : `🍺 周目休养(${Math.round(160 * sanDisc)}🪙)`}</button>
-            ${canInscribe ? `<button class="q-btn q-btn-gold" data-inscribe-mem="${h.uid}">✨ 铭刻记忆(150🪙)</button>` : ''}
+            <button class="q-btn ${isResting ? 'q-btn-mint' : ''}" data-rest-toggle="${h.uid}">${isEn() ? (isResting ? '🍺 Cancel Rest' : `🍺 Tavern Rest(${Math.round(160 * sanDisc)}🪙)`) : (isResting ? '🍺 取消休养' : `🍺 周目休养(${Math.round(160 * sanDisc)}🪙)`)}</button>
+            ${canInscribe ? `<button class="q-btn q-btn-gold" data-inscribe-mem="${h.uid}">${isEn() ? '✨ Inscribe Memory(150🪙)' : '✨ 铭刻记忆(150🪙)'}</button>` : ''}
             <button class="q-btn" data-dismiss="${h.uid}">${t.dismiss}</button>
           </div>
         </div>`;
@@ -3145,7 +3167,11 @@
     const t = T();
     const sel = document.getElementById('gearHeroSelect');
     const prev = window._bsSelectedHeroUid || sel.value;
-    sel.innerHTML = G.roster.map(h => `<option value="${escapeHtml(h.uid)}">${escapeHtml(h.zh_name)} (${escapeHtml(h.classZh)})</option>`).join('');
+    sel.innerHTML = G.roster.map(h => {
+      const _hn = isEn() ? (h.en_name || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].en_name) || h.zh_name) : h.zh_name;
+      const _hc = isEn() ? (h.classEn || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].classEn) || h.classZh) : h.classZh;
+      return `<option value="${escapeHtml(h.uid)}">${escapeHtml(_hn)} (${escapeHtml(_hc)})</option>`;
+    }).join('');
     if (prev && G.roster.some(h => h.uid === prev)) sel.value = prev;
     const hero = G.roster.find(h => h.uid === sel.value) || G.roster[0];
     if (!hero) return;
@@ -3163,8 +3189,11 @@
       : `铁匠铺 Lv.${bsLv}/5 · 强化 +${maxEnh} · 精铁 ${G.forgeOre || 0}⚒️ · 传家宝 ${G.heirlooms || 0}🏺 · 首领印记 ${G.bossRelics || 0}💎`;
 
     const bonus = computeEquipmentBonuses(hero.equipment, hero.enhanceMap);
+    const _bsEn = isEn();
+    const _bsSlotName = (s) => _bsEn ? (s.en || s.zh) : s.zh;
+    const _bsHeroName = _bsEn ? (hero.en_name || (DD_HERO_BY_ID[hero.id] && DD_HERO_BY_ID[hero.id].en_name) || hero.zh_name) : hero.zh_name;
     document.getElementById('heroActiveSets').innerHTML =
-      (bonus.activeSets.length ? bonus.activeSets.map(s => `<b style="color:var(--gold-hi)">${s.zh}(${s.count}件)</b>`).join(' · ') : '尚未激活套装');
+      (bonus.activeSets.length ? bonus.activeSets.map(s => `<b style="color:var(--gold-hi)">${s.zh}(${s.count}${_bsEn ? 'pc' : '件'})</b>`).join(' · ') : (_bsEn ? 'No active sets' : '尚未激活套装'));
 
     // Left 10-slot selector using character-matched placeholder art
     const slotOrder = ['hat', 'acc_c', 'weapon_l', 'weapon_r', 'clothes', 'bracer', 'pants', 'shoes', 'acc_l', 'acc_r'];
@@ -3177,8 +3206,8 @@
       return `<button type="button" class="bs-slot-card ${sid === selSlotId ? 'active' : ''}" data-bs-slot="${sid}">
         <div style="position:relative;flex-shrink:0;"><img src="${it ? it.icon : phIcon}" class="${it ? '' : 'placeholder'}" alt="${sl.zh}">${typeof renderLowDurabilityBadge === 'function' ? renderLowDurabilityBadge(it) : ''}</div>
         <div style="min-width:0;flex:1;">
-          <div style="font-size:11px;font-weight:900;color:${sid === selSlotId ? '#fef08a' : '#e4dcf7'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${sl.zh}${enh > 0 ? ` +${enh}` : ''}</div>
-          <div style="font-size:10px;color:${it ? '#c4b5fd' : '#8e84b2'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it ? escapeHtml(it.name) : '（空槽位）'}</div>
+          <div style="font-size:11px;font-weight:900;color:${sid === selSlotId ? '#fef08a' : '#e4dcf7'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${_bsSlotName(sl)}${enh > 0 ? ` +${enh}` : ''}</div>
+          <div style="font-size:10px;color:${it ? '#c4b5fd' : '#8e84b2'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it ? escapeHtml(it.name) : (_bsEn ? '(Empty)' : '（空槽位）')}</div>
         </div>
       </button>`;
     }).join('');
@@ -3219,33 +3248,34 @@
     const csInfo = (typeof DD_CLASS_RELIC_BY_HERO !== 'undefined') ? DD_CLASS_RELIC_BY_HERO[hero.id] : null;
 
     if (window._bsActiveTab === 'forge') {
-      const setsOpts = `<option value="auto">🎲 随机区域套装</option>` + DD_SETS.filter(s => !s.isClassSet).map(s => `<option value="${s.id}">${s.zh} (${s.regionZh || ''})</option>`).join('');
+      const _selSlotLabel = _bsSlotName(selSlotObj);
+      const setsOpts = `<option value="auto">${_bsEn ? '🎲 Random Regional Set' : '🎲 随机区域套装'}</option>` + DD_SETS.filter(s => !s.isClassSet).map(s => `<option value="${s.id}">${s.zh} (${s.regionZh || ''})</option>`).join('');
       const _ownAllRelic = Boolean(csInfo && Object.values(hero.equipment || {}).concat(G.vault || []).some(id => DD_EQUIP_BY_ID[id] && DD_EQUIP_BY_ID[id].isClassRelic && DD_EQUIP_BY_ID[id].heroRestrict === hero.id && DD_EQUIP_BY_ID[id].slot === 'acc_c') && Object.values(hero.equipment || {}).concat(G.vault || []).some(id => DD_EQUIP_BY_ID[id] && DD_EQUIP_BY_ID[id].isClassRelic && DD_EQUIP_BY_ID[id].heroRestrict === hero.id && DD_EQUIP_BY_ID[id].slot === csInfo.sigSlot));
       const canCraft = G.gold >= ccNow.gold && (G.forgeOre || 0) >= ccNow.ore && (G.heirlooms || 0) >= (ccNow.heirlooms || 2);
       const canRelic = !_ownAllRelic && bsLv >= rcNow.reqBsLv && G.gold >= rcNow.gold && (G.forgeOre || 0) >= rcNow.ore && (G.heirlooms || 0) >= rcNow.heirlooms && (G.bossRelics || 0) >= rcNow.bossRelics;
       bodyEl.innerHTML = `
-        <div class="bs-flow-guide" style="font-size:11px;color:#bae6fd;background:rgba(14,116,144,0.22);border:1px solid rgba(56,189,248,0.4);border-radius:8px;padding:5px 9px;margin-bottom:8px;line-height:1.35;">💡 <b>工坊极速路线</b>：选英雄槽位 → 打造套装（空槽自动穿戴）→ 强化 +3/+5 里程碑或给 Boss 掉落秘法注魂（限2件）</div>
-        <div style="font-size:12.5px;font-weight:900;color:#fef08a;margin-bottom:6px;">⚒️ 定向锻造【${selSlotObj.zh}】· 区域蓝图套装</div>
-        <div style="font-size:11px;color:#c7bee6;margin-bottom:8px;">城镇锻造自带区域 2/4/6/8 件套属性与随机机制特质，可进一步在工坊强化与锁洗词条。</div>
+        <div class="bs-flow-guide" style="font-size:11px;color:#bae6fd;background:rgba(14,116,144,0.22);border:1px solid rgba(56,189,248,0.4);border-radius:8px;padding:5px 9px;margin-bottom:8px;line-height:1.35;">${_bsEn ? '💡 <b>Quick Forge Flow</b>: Pick a slot → Forge set gear (auto-equips empty slots) → Enhance to +3/+5 or infuse Boss drops (max 2).' : '💡 <b>工坊极速路线</b>：选英雄槽位 → 打造套装（空槽自动穿戴）→ 强化 +3/+5 里程碑或给 Boss 掉落秘法注魂（限2件）'}</div>
+        <div style="font-size:12.5px;font-weight:900;color:#fef08a;margin-bottom:6px;">${_bsEn ? `⚒️ Targeted Forge [${_selSlotLabel}] · Regional Set` : `⚒️ 定向锻造【${selSlotObj.zh}】· 区域蓝图套装`}</div>
+        <div style="font-size:11px;color:#c7bee6;margin-bottom:8px;">${_bsEn ? 'Town-crafted gear rolls regional 2/4/6-piece set bonuses and traits, ready for enhancement and affix locking.' : '城镇锻造自带区域 2/4/6/8 件套属性与随机机制特质，可进一步在工坊强化与锁洗词条。'}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
           <select id="bsCraftSetSelect" class="q-select" style="flex:1;min-width:180px;">${setsOpts}</select>
-          <button class="q-btn q-btn-mint" id="btnBsCraftSlot" ${canCraft ? '' : 'disabled'}>⚒️ ${!selIt ? '打造并直接穿戴' : '锻造'}【${selSlotObj.zh}】(${ccNow.gold}🪙+${ccNow.ore}⚒️+${ccNow.heirlooms}🏺)</button>
+          <button class="q-btn q-btn-mint" id="btnBsCraftSlot" ${canCraft ? '' : 'disabled'}>${_bsEn ? `⚒️ ${!selIt ? 'Craft & Equip' : 'Forge'} [${_selSlotLabel}] (${ccNow.gold}🪙+${ccNow.ore}⚒️+${ccNow.heirlooms}🏺)` : `⚒️ ${!selIt ? '打造并直接穿戴' : '锻造'}【${selSlotObj.zh}】(${ccNow.gold}🪙+${ccNow.ore}⚒️+${ccNow.heirlooms}🏺)`}</button>
         </div>
         <div style="padding:10px 12px;border-radius:11px;background:rgba(124,45,18,0.28);border:1.5px solid rgba(245,158,11,0.55);">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             ${csInfo ? `<img src="${csInfo.icon}" style="width:42px;height:42px;border-radius:9px;border:1.5px solid #f59e0b;background:#160d26;" alt="${csInfo.zh}">` : ''}
             <div style="flex:1;min-width:180px;">
-              <div style="font-size:12.5px;font-weight:900;color:#fde047;">👑 ${escapeHtml(hero.zh_name)} 专属先祖圣物【${csInfo ? csInfo.zh : '职业圣物'}】</div>
-              <div style="font-size:11px;color:#fed7aa;margin-top:2px;">${csInfo ? csInfo.desc : '2件套激活专属职业质变，含暗黑地牢式高风险高收益词条。'}</div>
+              <div style="font-size:12.5px;font-weight:900;color:#fde047;">${_bsEn ? `👑 ${escapeHtml(_bsHeroName)} Class Relic` : `👑 ${escapeHtml(hero.zh_name)} 专属先祖圣物【${csInfo ? csInfo.zh : '职业圣物'}】`}</div>
+              <div style="font-size:11px;color:#fed7aa;margin-top:2px;">${_bsEn ? '2-piece class relic unlocks signature high-risk, high-reward hero mechanics.' : (csInfo ? csInfo.desc : '2件套激活专属职业质变，含暗黑地牢式高风险高收益词条。')}</div>
             </div>
             <button class="q-btn q-btn-gold" id="btnBsCraftRelic" ${canRelic ? '' : 'disabled'}>
-              ${bsLv < rcNow.reqBsLv ? `🔒 需铁匠铺 Lv.${rcNow.reqBsLv}` : _ownAllRelic ? '✅ 已集齐 2 件圣物' : `👑 锻造圣物 (${rcNow.gold}🪙+${rcNow.ore}⚒️+${rcNow.heirlooms}🏺+${rcNow.bossRelics}💎)`}
+              ${_bsEn ? (bsLv < rcNow.reqBsLv ? `🔒 Needs Forge Lv.${rcNow.reqBsLv}` : _ownAllRelic ? '✅ 2/2 Relics Owned' : `👑 Forge Relic (${rcNow.gold}🪙+${rcNow.ore}⚒️+${rcNow.heirlooms}🏺+${rcNow.bossRelics}💎)`) : (bsLv < rcNow.reqBsLv ? `🔒 需铁匠铺 Lv.${rcNow.reqBsLv}` : _ownAllRelic ? '✅ 已集齐 2 件圣物' : `👑 锻造圣物 (${rcNow.gold}🪙+${rcNow.ore}⚒️+${rcNow.heirlooms}🏺+${rcNow.bossRelics}💎)`)}
             </button>
           </div>
         </div>
         <div style="margin-top:10px;padding:9px 12px;border-radius:10px;background:rgba(30,22,56,0.72);border:1px solid #4c3e7d;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-          <div style="font-size:11px;color:#d8cef2;">🏺 <b>工坊精炼置换</b>：将富余精铁与金币精炼为城镇传家宝（25⚒️ + 1200🪙 → +5🏺）</div>
-          <button class="q-btn q-btn-cream" id="btnBsTradeHeirloom" ${(G.forgeOre || 0) >= 25 && G.gold >= 1200 ? '' : 'disabled'}>🏺 精炼 +5 传家宝</button>
+          <div style="font-size:11px;color:#d8cef2;">${_bsEn ? '🏺 <b>Heirloom Refining</b>: Convert surplus ore and gold into Heirlooms (25⚒️ + 1200🪙 → +5🏺)' : '🏺 <b>工坊精炼置换</b>：将富余精铁与金币精炼为城镇传家宝（25⚒️ + 1200🪙 → +5🏺）'}</div>
+          <button class="q-btn q-btn-cream" id="btnBsTradeHeirloom" ${(G.forgeOre || 0) >= 25 && G.gold >= 1200 ? '' : 'disabled'}>${_bsEn ? '🏺 Refine +5 Heirlooms' : '🏺 精炼 +5 传家宝'}</button>
         </div>`;
       const bCraft = document.getElementById('btnBsCraftSlot');
       if (bCraft) bCraft.onclick = () => {
@@ -3447,6 +3477,9 @@
     if (window.DDExpeditionIntelBar && typeof window.DDExpeditionIntelBar.renderExpeditionIntelBar === 'function') {
       window.DDExpeditionIntelBar.renderExpeditionIntelBar(G, { difficulties: DD_DIFFICULTIES });
     }
+    if (window.DDDailySeedAndShare && typeof window.DDDailySeedAndShare.mountExpeditionDailyHub === 'function') {
+      window.DDDailySeedAndShare.mountExpeditionDailyHub();
+    }
     const t = T();
     document.getElementById('regionMapGrid').innerHTML = DD_REGIONS.map(r => `
       <div class="story-card" style="border-top:5px solid ${r.themeColor};justify-content:space-between;">
@@ -3524,8 +3557,8 @@
     persist();
     showDungeon();
     showBanner(_barebones
-      ? `🎒 金币不足（需 ${_supplyFee}🪙），已零成本轻装踏入【${reg.zh_name}】第 1/${totalFloors} 层！`
-      : `踏入【${reg.zh_name}】第 1/${totalFloors} 层！`);
+      ? (isEn() ? `🎒 Low gold (need ${_supplyFee}🪙) — entered ${reg.en_name || reg.zh_name} F1/${totalFloors} with free emergency supplies!` : `🎒 金币不足（需 ${_supplyFee}🪙），已零成本轻装踏入【${reg.zh_name}】第 1/${totalFloors} 层！`)
+      : (isEn() ? `Entered ${reg.en_name || reg.zh_name} · Floor 1/${totalFloors}!` : `踏入【${reg.zh_name}】第 1/${totalFloors} 层！`));
   }
 
   function addExpLog(msg) {
@@ -5583,7 +5616,7 @@
               ${_pBtn('shovel', 50, 2, '', '⛏️ 铁铲×2', 3)}
               ${_pBtn('key', 180, 2, 'q-btn-gold', '🗝️ 钥匙×2', 1)}
               ${_pBtn('firewood', 160, 1, '', '🪵 柴火×1', 1)}
-              <button class="q-btn q-btn-cream" id="btnPeddlerEquip">🛡️ 整备换装</button><button class="q-btn q-btn-gold" id="btnPeddlerLeave">➡ 离开继续</button>
+              <button class="q-btn q-btn-cream" id="btnPeddlerEquip">${isEn() ? '🛡️ Equip' : '🛡️ 整备换装'}</button><button class="q-btn q-btn-gold" id="btnPeddlerLeave">${isEn() ? '➡ Continue' : '➡ 离开继续'}</button>
             </div>
           </div></div>`;
         container.querySelectorAll('[data-buy]').forEach(b => {
@@ -6056,8 +6089,8 @@
       const ico = (sk.element && SKILL_ELEMENT_ICON[sk.element]) || (isSup ? '🛡️' : '⚔️');
       const dmgStr = (sk.dmgMax > 0) ? `${sk.dmgMin}-${sk.dmgMax}` : (isSup ? '辅助' : '控制');
       const cdBadge = cd > 0
-        ? `<span class="sk-cd-badge" data-cd="${cd}" title="${isEn() ? `Cooldown: ${cd}T left` : `冷却中：剩余 ${cd} 回合`}">${isEn() ? `${cd}T` : `${cd}回合`}</span>`
-        : ((canAct && !inRank) ? `<span class="sk-cd-badge is-rank">${isEn() ? 'Rank' : '站位'}</span>` : (sk.cooldown ? `<span style="position:absolute;top:2px;right:3px;font-size:8.5px;background:#3a2f63;color:#c9bdf2;padding:0 3px;border-radius:4px;">${sk.cooldown}T</span>` : ''));
+        ? `<span class="sk-cd-badge" data-cd="${cd}" title="${isEn() ? `Cooldown: ${cd}T left` : `冷却中：剩余 ${cd} 回合`}">${isEn() ? `${cd}t` : `${cd}回合`}</span>`
+        : ((canAct && !inRank) ? `<span class="sk-cd-badge is-rank">${isEn() ? 'Rank' : '站位'}</span>` : (sk.cooldown ? `<span style="position:absolute;top:2px;right:3px;font-size:8.5px;background:#3a2f63;color:#c9bdf2;padding:0 3px;border-radius:4px;">${isEn() ? `${sk.cooldown}t` : `${sk.cooldown}回合`}</span>` : ''));
       const isSel = cd <= 0 && (selectedSkillId === sk.id || armedAoeSkillId === sk.id);
       return `<button class="dd-skill-btn ${isSel ? 'selected' : ''} ${usable ? '' : 'is-unusable'} ${cd > 0 ? 'on-cd' : ''}" style="position:relative" data-sk="${sk.id}" data-usable="${usable ? '1' : '0'}" data-cd="${cd}">
         ${cdBadge}

@@ -1077,26 +1077,27 @@
     var bar = document.getElementById('settingsSaveActions');
     if (!bar || document.getElementById('btnCopyLzSaveCode')) return;
 
+    var _sgEn = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en');
     var btnCopy = document.createElement('button');
     btnCopy.type = 'button';
     btnCopy.id = 'btnCopyLzSaveCode';
     btnCopy.className = 'q-btn q-btn-gold';
-    btnCopy.textContent = '📋 复制短码';
-    btnCopy.title = '生成 LZ 压缩短存档码（OCDS1-...）';
+    btnCopy.textContent = _sgEn ? '📋 Copy Code' : '📋 复制短码';
+    btnCopy.title = _sgEn ? 'Generate LZ short save code (OCDS1-...)' : '生成 LZ 压缩短存档码（OCDS1-...）';
 
     var btnImp = document.createElement('button');
     btnImp.type = 'button';
     btnImp.id = 'btnImportLzSaveCode';
     btnImp.className = 'q-btn';
-    btnImp.textContent = '🔑 短码导入';
-    btnImp.title = '粘贴 OCDS1-... 短码恢复存档';
+    btnImp.textContent = _sgEn ? '🔑 Import Code' : '🔑 短码导入';
+    btnImp.title = _sgEn ? 'Paste OCDS1-... short code to restore save' : '粘贴 OCDS1-... 短码恢复存档';
 
     var btnSnap = document.createElement('button');
     btnSnap.type = 'button';
     btnSnap.id = 'btnToggleIdbSnapshots';
     btnSnap.className = 'q-btn';
-    btnSnap.textContent = '🛡️ 3槽快照';
-    btnSnap.title = '查看 IndexedDB 异步双写 3 槽自动快照';
+    btnSnap.textContent = _sgEn ? '🛡️ 3 Snapshots' : '🛡️ 3槽快照';
+    btnSnap.title = _sgEn ? 'View 3 IndexedDB auto-snapshots' : '查看 IndexedDB 异步双写 3 槽自动快照';
 
     var panel = document.createElement('div');
     panel.id = 'ddM5R38SavePanel';

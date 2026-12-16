@@ -1029,7 +1029,9 @@
       uid,
       id: heroCfg.id || uid,
       zh_name: heroCfg.zh_name || heroCfg.name || '英雄',
+      en_name: heroCfg.en_name || '',
       classZh: heroCfg.classZh || heroCfg.role || '冒险者',
+      classEn: heroCfg.classEn || '',
       variantZh: heroCfg.variantZh || '标准形态',
       isDegraded: !!heroCfg.isDegraded,
       fixedPassive: heroCfg.fixedPassive || null,
@@ -1343,8 +1345,11 @@
         effDiff.hpMul = Math.max(4.5, effDiff.hpMul * (1 - _gap * (1 - _floorHp)));
         effDiff.dmgMul = Math.max(1.45, effDiff.dmgMul * (1 - _gap * (1 - _floorDmg)));
         effDiff.stressMul = Math.max(1.25, (effDiff.stressMul || 1) * (1 - _gap * (1 - _floorStress)));
-        effDiff._eliteDmgScale = 0.68;
+        effDiff._eliteDmgScale = 0.64;
         effDiff._normalDmgScale = 0.64;
+      } else {
+        effDiff._eliteDmgScale = effDiff.id === 'veteran' ? 0.78 : (effDiff.id === 'champion' ? 0.74 : 0.70);
+        effDiff._normalDmgScale = 1.0;
       }
     }
     const cappedTemplates = [];

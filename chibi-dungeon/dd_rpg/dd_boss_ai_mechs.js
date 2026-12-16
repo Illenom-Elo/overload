@@ -165,7 +165,7 @@
       onPhase2(state, boss) {
         boss.hp = Math.min(boss.maxHp || 100, (boss.hp || 0) + 15);
         livingHeroes(state).forEach((h) => pushMod(h, 'res_move', -30, 2, '荆棘绊足', 'b_cm_dr:rm'));
-        logMech(state, '🌿 [二阶段·古林再生] Boss 回复 15 HP 并削弱英雄抗移位！');
+        logMech(state, '🌿 [二阶段·古林再生] Boss 回复 15 生命 并削弱英雄抗移位！');
         return { triggered: true };
       }
     },
@@ -247,7 +247,7 @@
       onPhase2(state, boss) {
         livingHeroes(state).forEach((h) => addDot(h, 'blight', 3, 2));
         boss.hp = Math.min(boss.maxHp || 100, (boss.hp || 0) + 18);
-        logMech(state, '🌊 [二阶段·原初黑潮] 全队染毒且 Boss 回复 18 HP！');
+        logMech(state, '🌊 [二阶段·原初黑潮] 全队染毒且 Boss 回复 18 生命！');
         return { triggered: true };
       }
     },

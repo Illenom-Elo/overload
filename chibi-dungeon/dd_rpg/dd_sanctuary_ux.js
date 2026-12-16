@@ -1342,7 +1342,7 @@
     tabs.innerHTML =
       '<button type="button" class="dd-glossary-tab' + (!isRx && !isM5 ? ' active' : '') + '" data-glossary-tab="glossary">' + (en ? '📖 Combat Glossary' : '📖 基础术语说明') + '</button>' +
       '<button type="button" class="dd-glossary-tab' + (isRx ? ' active' : '') + '" data-glossary-tab="reactions">' + (en ? '⚗️ 48 Elemental Reactions' : '⚗️ 48 元素反应图鉴') + '</button>' +
-      '<button type="button" class="dd-glossary-tab' + (isM5 ? ' active' : '') + '" data-glossary-tab="m5_mechs">' + (en ? '⚔️ M5 Tactics & Apex Bosses' : '⚔️ M5 战术原语与关底律') + '</button>';
+      '<button type="button" class="dd-glossary-tab' + (isM5 ? ' active' : '') + '" data-glossary-tab="m5_mechs">' + (en ? '⚔️ Tactics & Apex Bosses' : '⚔️ 战术原语与关底律') + '</button>';
     body.style.display = (isRx || isM5) ? 'none' : '';
     if (isRx) {
       panel.classList.add('active');

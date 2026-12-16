@@ -178,7 +178,7 @@
       '<div class="dd-tile-zone-badge" data-tile-zone="' + escHtml(z.kind) + '" data-side="' + escHtml(side) + '" data-rank="' + escHtml(rank) + '" style="background:' + escHtml(col) + '38;border-color:' + escHtml(col) + ';color:#fff7ed;" title="' + escHtml(z.desc) + '">' +
         '<span class="dd-tz-icon">' + escHtml(z.icon) + '</span>' +
         '<span class="dd-tz-label">' + escHtml(z.label) + '</span>' +
-        '<span class="dd-tz-dur">' + escHtml(z.dur) + 'T</span>' +
+        '<span class="dd-tz-dur">' + escHtml(z.dur) + '回合</span>' +
       '</div>'
     );
   }
@@ -298,7 +298,7 @@
     if (!unit || !Array.isArray(unit.delayedBombs) || !unit.delayedBombs.length) return '';
     return unit.delayedBombs.map((b) =>
       '<span class="dd-bomb-badge" data-delayed-bomb="' + escHtml(b.id) + '" data-turns-left="' + escHtml(b.turnsLeft) + '">' +
-        escHtml(b.icon) + ' ' + escHtml(b.label) + '·' + escHtml(b.turnsLeft) + 'T' +
+        escHtml(b.icon) + ' ' + escHtml(b.label) + '·' + escHtml(b.turnsLeft) + '回合' +
       '</span>'
     ).join('');
   }
@@ -377,7 +377,7 @@
     if (!mine.length) return '';
     return mine.map((l) =>
       '<span class="dd-link-badge" data-unit-link="' + escHtml(l.kind) + '" data-link-dur="' + escHtml(l.dur) + '">' +
-        escHtml(l.icon) + ' ' + escHtml(l.label) + '·' + escHtml(l.dur) + 'T' +
+        escHtml(l.icon) + ' ' + escHtml(l.label) + '·' + escHtml(l.dur) + '回合' +
       '</span>'
     ).join('');
   }

@@ -170,7 +170,7 @@
         if (!hasBleed) return null;
         safeHeal(state, unit, 8);
         safeStress(state, unit, 3, '血月渴饮');
-        logMech(state, '🦇 [腥红血月宫廷契] 命中流血目标吸血 +8 HP，自身 +3 压力！');
+        logMech(state, '🦇 [腥红血月宫廷契] 命中流血目标吸血 +8 生命，自身 +3 压力！');
         return { triggered: true };
       }
     },

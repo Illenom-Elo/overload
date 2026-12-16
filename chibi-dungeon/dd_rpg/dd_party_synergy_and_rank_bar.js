@@ -172,8 +172,10 @@
       items.push({
         id: id,
         zh: def.zh || id,
+        en: def.en || (id === 'order' ? 'Radiant Order' : id === 'chaos' ? 'Abyssal Heresy' : id === 'wild' ? 'Wild Nature' : id),
         icon: def.icon || '✨',
         auraDesc: def.auraDesc || '',
+        auraDescEn: def.auraDescEn || (id === 'order' ? '2+ same faction: Party Stress -10%, Virtue +6%' : id === 'chaos' ? '2+ same faction: Party Reaction +18%, Crit +4%' : id === 'wild' ? '2+ same faction: Party SPD +1, Resist +12%' : ''),
         count: cnt,
         active: active,
         oneAway: cnt === 1,
@@ -194,8 +196,10 @@
     var affPills = affInfo.items.map(function (it) {
       var cls = it.active ? 'dd-psr-aff-on' : (it.oneAway ? 'dd-psr-aff-near' : 'dd-psr-aff-off');
       var tag = it.active ? (en ? ' · Active' : ' · 已激活') : (it.oneAway ? (en ? ' · 1 away' : ' · 差1人') : '');
-      return '<span class="dd-psr-pill ' + cls + '" title="' + escHtml(it.auraDesc) + '">' +
-        it.icon + ' ' + escHtml(it.zh) + ' ' + it.count + '/2' + tag +
+      var label = en ? (it.en || it.zh || it.id) : it.zh;
+      var tip = en ? (it.auraDescEn || it.auraDesc) : it.auraDesc;
+      return '<span class="dd-psr-pill ' + cls + '" title="' + escHtml(tip) + '">' +
+        it.icon + ' ' + escHtml(label) + ' ' + it.count + '/2' + tag +
       '</span>';
     }).join('');
 

@@ -13,6 +13,7 @@ const TARGET_FILES = [
   'dd_skill_evolution.js',
   'dd_hero_evo_matrix.js',
   'dd_evo_stage2_b3.js',
+  'dd_reactions.js',
   'dd_relic_mechs.js',
   'dd_set_mechs.js',
   'dd_unique_gear_ac.js',

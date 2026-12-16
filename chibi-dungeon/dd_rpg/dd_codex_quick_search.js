@@ -21,6 +21,13 @@
 
   function isEnglish() {
     try {
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.lang === 'en') return true;
+        var bh = document.getElementById('btnLangHamlet');
+        if (bh && /中文/.test(bh.textContent || '')) return true;
+        var bs = document.getElementById('btnLangStage');
+        if (bs && /中/.test(bs.textContent || '')) return true;
+      }
       return !!(global && global.G && global.G.lang === 'en');
     } catch (_) {
       return false;
@@ -200,7 +207,7 @@
     var tabLabel = tab === 'reactions'
       ? (en ? 'Elemental Reactions' : '元素反应')
       : (tab === 'm5_mechs'
-        ? (en ? 'M5 Tactics & Apex Bosses' : 'M5 战术与关底首领')
+        ? (en ? 'Tactics & Apex Bosses' : '战术原语与关底首领')
         : (en ? 'Combat Glossary' : '基础术语'));
 
     if (countEl) {

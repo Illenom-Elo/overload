@@ -331,9 +331,9 @@
   // E. AFFILIATIONS (Black Reliquary) & PARTY BONDS (DD2 Relationships)
   // =========================================================================
   const DD_AFFILIATIONS = {
-    order:  { id: 'order',  zh: '圣辉秩序', icon: '☀️', color: '#f5b83d', auraDesc: '同阵营≥2人：全队受压-10%、美德率+6%' },
-    chaos:  { id: 'chaos',  zh: '深渊异端', icon: '🔮', color: '#c48aff', auraDesc: '同阵营≥2人：全队元素反应+18%、暴击+4%' },
-    wild:   { id: 'wild',   zh: '秘境自然', icon: '🌿', color: '#4ad295', auraDesc: '同阵营≥2人：全队速度+1、抗性+12%' },
+    order:  { id: 'order',  zh: '圣辉秩序', en: 'Radiant Order', icon: '☀️', color: '#f5b83d', auraDesc: '同阵营≥2人：全队受压-10%、美德率+6%', auraDescEn: '2+ same faction: Party Stress -10%, Virtue +6%' },
+    chaos:  { id: 'chaos',  zh: '深渊异端', en: 'Abyssal Heresy', icon: '🔮', color: '#c48aff', auraDesc: '同阵营≥2人：全队元素反应+18%、暴击+4%', auraDescEn: '2+ same faction: Party Reaction +18%, Crit +4%' },
+    wild:   { id: 'wild',   zh: '秘境自然', en: 'Wild Nature', icon: '🌿', color: '#4ad295', auraDesc: '同阵营≥2人：全队速度+1、抗性+12%', auraDescEn: '2+ same faction: Party SPD +1, Resist +12%' },
   };
 
   function getHeroAffiliation(heroId) {

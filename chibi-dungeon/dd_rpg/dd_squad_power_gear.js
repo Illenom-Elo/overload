@@ -125,12 +125,13 @@
 
     const totalPower = computeSquadPower(G, eqById);
     const partyLen = Array.isArray(G.partyUids) ? G.partyUids.length : 0;
+    const _en = (G && G.lang === 'en') || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en');
     bar.innerHTML =
       '<div>' +
-        '<div style="font-weight:900;font-size:13.5px;color:#fde047;">⚔️ 当前出战小队综合战力：' + totalPower + '</div>' +
-        '<div style="font-size:11.5px;color:#cbd5e1;margin-top:2px;">已编队 ' + partyLen + '/4 人 · 仓库待分配装备 ' + ((G.vault && G.vault.length) || 0) + ' 件</div>' +
+        '<div style="font-weight:900;font-size:13.5px;color:#fde047;">' + (_en ? ('⚔️ Active Squad Power: ' + totalPower) : ('⚔️ 当前出战小队综合战力：' + totalPower)) + '</div>' +
+        '<div style="font-size:11.5px;color:#cbd5e1;margin-top:2px;">' + (_en ? ('Party ' + partyLen + '/4 · Vault Gear: ' + ((G.vault && G.vault.length) || 0)) : ('已编队 ' + partyLen + '/4 人 · 仓库待分配装备 ' + ((G.vault && G.vault.length) || 0) + ' 件')) + '</div>' +
       '</div>' +
-      '<button type="button" id="btnAutoEquipFullParty" class="q-btn q-btn-gold" style="min-height:44px;min-width:136px;font-size:12.5px;">⚡ 一键全队配装</button>';
+      '<button type="button" id="btnAutoEquipFullParty" class="q-btn q-btn-gold" style="min-height:44px;min-width:136px;font-size:12.5px;">' + (_en ? '⚡ Auto-Equip Party' : '⚡ 一键全队配装') + '</button>';
 
     const btn = document.getElementById('btnAutoEquipFullParty');
     if (btn) {

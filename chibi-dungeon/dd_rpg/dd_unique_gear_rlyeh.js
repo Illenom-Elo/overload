@@ -110,7 +110,7 @@
       uniqueMechId: 'rly_m02',
       hook: 'on_hit',
       name: '海德深渊潮蚀',
-      descZh: '对冻结/虚空目标附加剧毒（每回合5点·2回合）并自回 +6 HP，火把 -6',
+      descZh: '对冻结/虚空目标附加剧毒（每回合5点·2回合）并自回 +6 生命，火把 -6',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -118,7 +118,7 @@
         addDot(target, 'blight', 5, 2);
         safeHeal(state, unit, 6);
         safeTorch(state, -6);
-        logMech(state, '🌊 [海德深渊潮蚀] 对冻结/虚空目标附加剧毒（每回合5点·2回合）并自回 +6 HP，火把 -6！');
+        logMech(state, '🌊 [海德深渊潮蚀] 对冻结/虚空目标附加剧毒（每回合5点·2回合）并自回 +6 生命，火把 -6！');
         return { triggered: true };
       }
     },
@@ -184,14 +184,14 @@
       uniqueMechId: 'rly_m06',
       hook: 'on_kill',
       name: '黑山羊血祭孕育',
-      descZh: '击杀献祭自身 5 HP，令全体存活队友回复 +7 HP',
+      descZh: '击杀献祭自身 5 生命，令全体存活队友回复 +7 生命',
       run(state, ctx) {
         const { unit } = ctx;
         (state.heroes || []).forEach((h) => {
           if (!h.dead) safeHeal(state, h, 7);
         });
         unit.hp = Math.max(1, (unit.hp || 1) - 5);
-        logMech(state, '🐐 [黑山羊血祭孕育] 击杀献祭自身 5 HP，令全体存活队友回复 +7 HP！');
+        logMech(state, '🐐 [黑山羊血祭孕育] 击杀献祭自身 5 生命，令全体存活队友回复 +7 生命！');
         return { triggered: true };
       }
     },
