@@ -234,7 +234,7 @@
             }
           } catch (_) {}
         }
-      } else if (st.mode === 'menu' && session.runStarted) {
+      } else if ((st.mode === 'start' || st.mode === 'menu') && session.runStarted) {
         clearMilestonePills();
         session.runStarted = false;
         session.firstLevelUpSec = null;

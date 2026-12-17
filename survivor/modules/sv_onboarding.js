@@ -25,7 +25,9 @@
       '#tutCard .tut-body{font-size:12px!important;line-height:1.45!important;}' +
       '#svDiffCollapseBtn{margin-left:8px;padding:3px 10px;border-radius:999px;border:1px solid rgba(125,211,252,0.4);background:#172042;color:#bae6fd;font:600 11px/1.3 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;}@media (pointer:coarse),(max-width:900px){#svDiffCollapseBtn{min-height:36px;padding:6px 12px;font-size:12px;}}' +
       '#startDiffGrid.sv-diff-compact .diff-desc-txt,#startDiffGrid.sv-diff-compact .diff-desc,#startDiffGrid.sv-diff-compact p,#startDiffGrid.sv-diff-compact small{display:none!important;}' +
-      '#startDiffGrid.sv-diff-compact .card,#startDiffGrid.sv-diff-compact .diff-card{padding-top:6px!important;padding-bottom:6px!important;}' + '@keyframes svRerollCuePulse{0%,100%{box-shadow:0 0 0 0 rgba(250,204,21,0.1);}50%{box-shadow:0 0 0 3px rgba(250,204,21,0.75),0 0 14px rgba(250,204,21,0.5);}}' + '.sv-reroll-cue{animation:svRerollCuePulse 0.85s ease-in-out 1;}' + '.sv-starter-match{position:relative;}' + '@keyframes svDiffActiveGlow{0%,100%{box-shadow:0 0 0 1px rgba(110,243,197,0.45),0 0 10px rgba(110,243,197,0.2);}50%{box-shadow:0 0 0 1.5px rgba(110,243,197,0.85),0 0 16px rgba(110,243,197,0.42);}}' + '#startDiffGrid .diff-card.active,#startDiffGrid .card.active{animation:svDiffActiveGlow 2.4s ease-in-out infinite;}' + '.sv-preset-corner-tag{position:absolute;top:4px;right:6px;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.65);color:#6ee7b7;font-size:10px;line-height:1.2;pointer-events:none;z-index:2;}.sv-preset-full-crown{display:inline-flex;align-items:center;margin-left:4px;padding:0 5px;border-radius:999px;background:rgba(250,204,21,0.22);border:1px solid rgba(250,204,21,0.72);color:#fef08a;font-size:9.5px;font-weight:800;line-height:1.3;white-space:nowrap;}.sv-reroll-hit-chip{display:inline-flex;align-items:center;margin-left:6px;padding:2px 7px;border-radius:999px;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.7);color:#6ee7b7;font:700 10.5px/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:none;}.sv-preset-applied-toast{display:inline-flex;align-items:center;margin-left:6px;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.72);color:#6ee7b7;font:700 10.5px/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:none;}@keyframes svStartReadyPulse{0%,100%{box-shadow:0 4px 14px rgba(56,189,248,0.38);}50%{box-shadow:0 0 0 3px rgba(110,243,197,0.45),0 0 20px rgba(56,189,248,0.65);}}.sv-start-ready-pulse{animation:svStartReadyPulse 2s ease-in-out infinite;}';
+      '#startDiffGrid.sv-diff-compact .card,#startDiffGrid.sv-diff-compact .diff-card{padding-top:6px!important;padding-bottom:6px!important;}' + '@keyframes svRerollCuePulse{0%,100%{box-shadow:0 0 0 0 rgba(250,204,21,0.1);}50%{box-shadow:0 0 0 3px rgba(250,204,21,0.75),0 0 14px rgba(250,204,21,0.5);}}' + '.sv-reroll-cue{animation:svRerollCuePulse 0.85s ease-in-out 1;}' + '.sv-starter-match{position:relative;}' + '@keyframes svDiffActiveGlow{0%,100%{box-shadow:0 0 0 1px rgba(110,243,197,0.45),0 0 10px rgba(110,243,197,0.2);}50%{box-shadow:0 0 0 1.5px rgba(110,243,197,0.85),0 0 16px rgba(110,243,197,0.42);}}' + '#startDiffGrid .diff-card.active,#startDiffGrid .card.active{animation:svDiffActiveGlow 2.4s ease-in-out infinite;}' + '.sv-preset-corner-tag{position:absolute;top:4px;right:6px;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.65);color:#6ee7b7;font-size:10px;line-height:1.2;pointer-events:none;z-index:2;}.sv-preset-full-crown{display:inline-flex;align-items:center;margin-left:4px;padding:0 5px;border-radius:999px;background:rgba(250,204,21,0.22);border:1px solid rgba(250,204,21,0.72);color:#fef08a;font-size:9.5px;font-weight:800;line-height:1.3;white-space:nowrap;}.sv-reroll-hit-chip{display:inline-flex;align-items:center;margin-left:6px;padding:2px 7px;border-radius:999px;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.7);color:#6ee7b7;font:700 10.5px/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:none;}.sv-preset-applied-toast{display:inline-flex;align-items:center;margin-left:6px;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.72);color:#6ee7b7;font:700 10.5px/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:none;}@keyframes svStartReadyPulse{0%,100%{box-shadow:0 4px 14px rgba(56,189,248,0.38);}50%{box-shadow:0 0 0 3px rgba(110,243,197,0.45),0 0 20px rgba(56,189,248,0.65);}}.sv-start-ready-pulse{animation:svStartReadyPulse 2s ease-in-out infinite;}' +
+      '@media (max-width: 540px){[id^="svFirst"],#svLv2GoalCongratsTip,#svOnbUnifiedToast{top:max(114px,calc(env(safe-area-inset-top,0px) + 110px))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:calc(100vw - 24px)!important;width:max-content!important;white-space:normal!important;text-align:center!important;height:auto!important;max-height:48px!important;line-height:1.3!important;padding:5px 12px!important;font-size:11px!important;box-sizing:border-box!important;}}' +
+      '@media (max-height: 460px) and (min-width: 541px){[id^="svFirst"],#svLv2GoalCongratsTip,#svOnbUnifiedToast{top:auto!important;bottom:max(54px,calc(env(safe-area-inset-bottom,0px) + 50px))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:min(440px,calc(100vw - 260px))!important;height:auto!important;line-height:1.3!important;padding:4px 12px!important;font-size:11px!important;}}';
     document.head.appendChild(style);
   }
 
@@ -134,7 +136,7 @@
             } catch (_) {}
           };
           window.addEventListener('keydown', onFirstMove, { passive: true });
-          const joy = document.getElementById('joyZone') || document.getElementById('canvas');
+          const joy = document.getElementById('gameCanvas');
           if (joy) joy.addEventListener('pointerdown', onFirstMove, { passive: true });
         }
         OnboardingGuide.tick = function () {
@@ -154,7 +156,9 @@
                 hdr.appendChild(tag);
               }
             }
-            if (this.active && typeof state !== 'undefined' && state && (state.time || 0) <= 60 && (Number(state.lv) || 1) >= 2 && state.player && Number(state.player.maxHp) > 0 && (Number(state.player.hp) / Number(state.player.maxHp)) >= 0.7) {
+            const _obMaxHp = (typeof state !== 'undefined' && state && state.player) ? Number((state.player.stats && state.player.stats.maxHp) || state.player.maxHp || 0) : 0;
+            const _obLv = (typeof state !== 'undefined' && state) ? Number((state.player && state.player.lv) || state.lv || 1) : 1;
+            if (this.active && typeof state !== 'undefined' && state && (state.time || 0) <= 60 && _obLv >= 2 && state.player && _obMaxHp > 0 && (Number(state.player.hp) / _obMaxHp) >= 0.7) {
               const tc2 = document.getElementById('tutCard');
               if (tc2 && !tc2.querySelector('.sv-tut-early-momentum')) {
                 const mTag = document.createElement('span');
@@ -202,7 +206,7 @@
             if (tok) return multM ? (tok.slice(0, 6) + '·' + multM[0].replace(/\s+/g, '')) : tok.slice(0, 8);
           }
           const st = (typeof state !== 'undefined' && state) ? state : window.state;
-          if (st && st.diffId) return String(st.diffId).toUpperCase().slice(0, 8);
+          if (st && (st.selectedDiffId || st.diffId)) return String(st.selectedDiffId || st.diffId).toUpperCase().slice(0, 8);
         } catch (_) {}
         return '';
       }
@@ -274,7 +278,7 @@
       });
       if (typeof MutationObserver !== 'undefined' && !grid.__svDiffLabelObs) {
         grid.__svDiffLabelObs = true;
-        new MutationObserver(applyState).observe(grid, { attributes: true, attributeFilter: ['class'], subtree: true, childList: true });
+        new MutationObserver(function () { applyState(); if (typeof grid.__svN1Apply === 'function') grid.__svN1Apply(); }).observe(grid, { attributes: true, attributeFilter: ['class'], subtree: true, childList: true });
       }
       header.appendChild(btn);
       applyState();
@@ -296,10 +300,7 @@
         if (titleEl) titleEl.appendChild(badge);
       }
       apply();
-      if (typeof MutationObserver !== 'undefined' && !grid.__svN1Obs) {
-        grid.__svN1Obs = true;
-        new MutationObserver(apply).observe(grid, { childList: true });
-      }
+      grid.__svN1Apply = apply;
     } catch (_) {}
   }
 
@@ -442,7 +443,7 @@
         const st = (typeof state !== 'undefined' && state) ? state : window.state;
         const tutVisible = Boolean(document.getElementById('tutCard') && document.getElementById('tutCard').offsetWidth > 0);
         if (!st || st.mode !== 'play' || st.paused || st.ecoMode || (st.settings && st.settings.lightAutoMove) || document.querySelector('.overlay.show') || tutVisible || microGoalState.done) {
-          if (st && st.mode === 'menu') { microGoalState.step = 1; microGoalState.done = false; microGoalState.lv2Celebrated = false; }
+          if (st && (st.mode === 'start' || st.mode === 'menu')) { microGoalState.step = 1; microGoalState.done = false; microGoalState.lv2Celebrated = false; }
           bar.style.display = 'none';
           return;
         }
@@ -510,919 +511,82 @@
     init();
   }
 
-  // M395-C2: First-Run Lv.3 Weapon Evolution Route Light Tip (auto-dismiss 4s, non-blocking, avoids #tutCard)
-  let evoRouteTipShown = false;
-  let evoRouteTipTimer = null;
-  const evoRouteTip = document.createElement('div');
-  evoRouteTip.id = 'svFirstEvoRouteTip';
-  evoRouteTip.style.cssText = 'position:fixed;bottom:max(98px,calc(env(safe-area-inset-bottom,0px) + 92px));left:50%;transform:translateX(-50%);z-index:116;display:none;pointer-events:none;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.9);border:1px solid rgba(250,204,21,0.68);color:#fef08a;font:700 11px/1.35 system-ui,sans-serif;max-width:min(330px,calc(100vw - 24px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.45);';
-  document.body.appendChild(evoRouteTip);
-  function showFirstEvoRouteTip(weaponLabel) {
-    const tut = document.getElementById('tutCard');
-    if (tut && tut.offsetWidth > 0 && getComputedStyle(tut).display !== 'none') return false;
-    if (document.querySelector('.overlay.show')) return false;
-    evoRouteTipShown = true;
-    if (typeof firstGrazeTip !== 'undefined' && firstGrazeTip) firstGrazeTip.style.display = 'none';
-    const mg1 = document.getElementById('svMicroGoalBar');
-    let safeBot1 = 98;
-    if (mg1 && getComputedStyle(mg1).display !== 'none') {
-      const r1 = mg1.getBoundingClientRect();
-      if (r1.height > 4) safeBot1 = Math.max(safeBot1, Math.ceil(window.innerHeight - r1.top) + 8);
-    }
-    evoRouteTip.style.bottom = safeBot1 + 'px';
-    evoRouteTip.textContent = '✨ ' + (weaponLabel || '主武') + ' 已达 Lv.3！升满配合对应被动即可觉醒超武';
-    evoRouteTip.style.display = 'block';
-    if (evoRouteTipTimer) clearTimeout(evoRouteTipTimer);
-    evoRouteTipTimer = setTimeout(function () { evoRouteTip.style.display = 'none'; }, 4000);
-    return true;
-  }
-  setInterval(function () {
-    if (evoRouteTipShown) return;
-    try {
-      const st = (typeof state !== 'undefined' && state) || window.state;
-      if (!st || st.mode !== 'play' || (Number(st.time) || 0) > 240) return;
-      const ws = st.player && st.player.weapons;
-      if (!ws) return;
-      for (const k of Object.keys(ws)) {
-        const w = ws[k];
-        const lv = typeof w === 'number' ? w : (w && Number(w.lv)) || 0;
-        if (lv >= 3) {
-          showFirstEvoRouteTip((w && w.name) || '主武');
-          break;
-        }
-      }
-    } catch (_) {}
-  }, 800);
-
-  // M401-C2: First-Run 2-Min No-Graze 3.5s Non-Blocking Light Tip (#svFirstGrazeTip, avoids #tutCard & overlays)
-  let firstGrazeTipShown = false;
-  let firstGrazeTipTimer = null;
-  const firstGrazeTip = document.createElement('div');
-  firstGrazeTip.id = 'svFirstGrazeTip';
-  firstGrazeTip.style.cssText = 'position:fixed;bottom:max(98px,calc(env(safe-area-inset-bottom,0px) + 92px));left:50%;transform:translateX(-50%);z-index:116;display:none;pointer-events:none;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.72);color:#bae6fd;font:700 11px/1.35 system-ui,sans-serif;max-width:min(330px,calc(100vw - 24px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.45);';
-  document.body.appendChild(firstGrazeTip);
-  function showFirstGrazeTip() {
-    const tut = document.getElementById('tutCard');
-    if (tut && tut.offsetWidth > 0 && getComputedStyle(tut).display !== 'none') return false;
-    if (document.querySelector('.overlay.show')) return false;
-    firstGrazeTipShown = true;
-    if (typeof evoRouteTip !== 'undefined' && evoRouteTip) evoRouteTip.style.display = 'none';
-    if (typeof chestEvoTip !== 'undefined' && chestEvoTip) chestEvoTip.style.display = 'none';
-    const mg2 = document.getElementById('svMicroGoalBar');
-    let safeBot2 = 98;
-    if (mg2 && getComputedStyle(mg2).display !== 'none') {
-      const r2 = mg2.getBoundingClientRect();
-      if (r2.height > 4) safeBot2 = Math.max(safeBot2, Math.ceil(window.innerHeight - r2.top) + 8);
-    }
-    firstGrazeTip.style.bottom = safeBot2 + 'px';
-    firstGrazeTip.textContent = '⚡ 贴近敌弹擦边可充能超载，满能触发爆发增伤与攻速！';
-    firstGrazeTip.style.display = 'block';
-    if (firstGrazeTipTimer) clearTimeout(firstGrazeTipTimer);
-    firstGrazeTipTimer = setTimeout(function () { firstGrazeTip.style.display = 'none'; }, 3500);
-    return true;
-  }
-  setInterval(function () {
-    if (firstGrazeTipShown) return;
-    try {
-      const st = (typeof state !== 'undefined' && state) || window.state;
-      const sec = Number(st && st.time) || 0;
-      if (!st || st.mode !== 'play' || sec < 115 || sec > 150) return;
-      const gStats = (window.__svGraze && typeof window.__svGraze.getStats === 'function') ? window.__svGraze.getStats() : null;
-      if (gStats && Number(gStats.totalGrazes) === 0) showFirstGrazeTip();
-    } catch (_) {}
-  }, 1000);
-
-  // M407-C2: First-Run First Elite Chest Pickup 3s Light Tip (#svFirstChestEvoTip, mutually exclusive with bottom tips)
-  let firstChestEvoTipShown = false;
-  let firstChestEvoTipTimer = null;
-  const chestEvoTip = document.createElement('div');
-  chestEvoTip.id = 'svFirstChestEvoTip';
-  chestEvoTip.style.cssText = 'position:fixed;bottom:max(98px,calc(env(safe-area-inset-bottom,0px) + 92px));left:50%;transform:translateX(-50%);z-index:116;display:none;pointer-events:none;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(250,204,21,0.75);color:#fef08a;font:700 11px/1.35 system-ui,sans-serif;max-width:min(330px,calc(100vw - 24px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.45);';
-  document.body.appendChild(chestEvoTip);
-  function showFirstChestEvoTip() {
-    const tut = document.getElementById('tutCard');
-    if (tut && tut.offsetWidth > 0 && getComputedStyle(tut).display !== 'none') return false;
-    if (document.querySelector('.overlay.show')) return false;
-    firstChestEvoTipShown = true;
-    if (typeof evoRouteTip !== 'undefined' && evoRouteTip) evoRouteTip.style.display = 'none';
-    if (typeof firstGrazeTip !== 'undefined' && firstGrazeTip) firstGrazeTip.style.display = 'none';
-    const mg3 = document.getElementById('svMicroGoalBar');
-    let safeBot3 = 98;
-    if (mg3 && getComputedStyle(mg3).display !== 'none') {
-      const r3 = mg3.getBoundingClientRect();
-      if (r3.height > 4) safeBot3 = Math.max(safeBot3, Math.ceil(window.innerHeight - r3.top) + 8);
-    }
-    chestEvoTip.style.bottom = safeBot3 + 'px';
-    chestEvoTip.textContent = '🎁 已拾取精英宝箱！点左上角 [构筑] 查看超武融合进度';
-    chestEvoTip.style.display = 'block';
-    if (firstChestEvoTipTimer) clearTimeout(firstChestEvoTipTimer);
-    firstChestEvoTipTimer = setTimeout(function () { chestEvoTip.style.display = 'none'; }, 3000);
-    return true;
-  }
-  setInterval(function () {
-    if (firstChestEvoTipShown) return;
-    try {
-      const st = (typeof state !== 'undefined' && state) || window.state;
-      if (!st || st.mode !== 'play') return;
-      const chests = Number(st.chestsOpened || (st.stats && st.stats.chestsOpened) || 0);
-      if (chests >= 1) showFirstChestEvoTip();
-    } catch (_) {}
-  }, 1000);
-
-  // M422-C2: First-run magnet pickup 2.2s momentum hook tip reusing bottom mutex slot
-  let firstMagnetHookShown = false;
-  let firstMagnetHookTimer = null;
-  const magnetHookTip = document.createElement('div');
-  magnetHookTip.id = 'svFirstMagnetHookTip';
-  magnetHookTip.style.cssText = 'position:fixed;bottom:max(98px,calc(env(safe-area-inset-bottom,0px) + 92px));left:50%;transform:translateX(-50%);z-index:116;display:none;pointer-events:none;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.78);color:#bae6fd;font:700 11px/1.35 system-ui,sans-serif;max-width:min(330px,calc(100vw - 24px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.45);';
-  document.body.appendChild(magnetHookTip);
-  function showFirstMagnetHookTip() {
-    const tut = document.getElementById('tutCard');
-    if (tut && tut.offsetWidth > 0 && getComputedStyle(tut).display !== 'none') return false;
-    if (document.querySelector('.overlay.show')) return false;
-    firstMagnetHookShown = true;
-    if (typeof evoRouteTip !== 'undefined' && evoRouteTip) evoRouteTip.style.display = 'none';
-    if (typeof firstGrazeTip !== 'undefined' && firstGrazeTip) firstGrazeTip.style.display = 'none';
-    if (typeof chestEvoTip !== 'undefined' && chestEvoTip) chestEvoTip.style.display = 'none';
-    const mg4 = document.getElementById('svMicroGoalBar');
-    let safeBot4 = 98;
-    if (mg4 && getComputedStyle(mg4).display !== 'none') {
-      const r4 = mg4.getBoundingClientRect();
-      if (r4.height > 4) safeBot4 = Math.max(safeBot4, Math.ceil(window.innerHeight - r4.top) + 8);
-    }
-    magnetHookTip.style.bottom = safeBot4 + 'px';
-    magnetHookTip.textContent = '🧲 磁铁触发！全场经验瞬间聚拢，连升冲刺超武融合！';
-    magnetHookTip.style.display = 'block';
-    if (firstMagnetHookTimer) clearTimeout(firstMagnetHookTimer);
-    firstMagnetHookTimer = setTimeout(function () { magnetHookTip.style.display = 'none'; }, 2200);
-    return true;
-  }
-  setInterval(function () {
-    if (firstMagnetHookShown) return;
-    try {
-      const st = (typeof state !== 'undefined' && state) || window.state;
-      if (!st || st.mode !== 'play') return;
-      const magHit = Number(st.magnetTime || 0) > 0 || Number((st.stats && st.stats.magnetsCollected) || st.magnetsCollected || 0) >= 1;
-      if (magHit) showFirstMagnetHookTip();
-    } catch (_) {}
-  }, 800);
-
-  // M428-C1: First elite kill 2.2s loot & fusion cue reusing bottom mutex slot
-  let firstEliteKillTipShown = false;
-  let firstEliteKillTipTimer = null;
-  const eliteKillTip = document.createElement('div');
-  eliteKillTip.id = 'svFirstEliteKillHookTip';
-  eliteKillTip.style.cssText = 'position:fixed;bottom:max(98px,calc(env(safe-area-inset-bottom,0px) + 92px));left:50%;transform:translateX(-50%);z-index:116;display:none;pointer-events:none;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(251,191,36,0.82);color:#fef08a;font:700 11px/1.35 system-ui,sans-serif;max-width:min(330px,calc(100vw - 24px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.45);';
-  document.body.appendChild(eliteKillTip);
-  function showFirstEliteKillHookTip() {
-    const tut = document.getElementById('tutCard');
-    if (tut && tut.offsetWidth > 0 && getComputedStyle(tut).display !== 'none') return false;
-    if (document.querySelector('.overlay.show')) return false;
-    firstEliteKillTipShown = true;
-    if (typeof evoRouteTip !== 'undefined' && evoRouteTip) evoRouteTip.style.display = 'none';
-    if (typeof firstGrazeTip !== 'undefined' && firstGrazeTip) firstGrazeTip.style.display = 'none';
-    if (typeof chestEvoTip !== 'undefined' && chestEvoTip) chestEvoTip.style.display = 'none';
-    if (typeof magnetHookTip !== 'undefined' && magnetHookTip) magnetHookTip.style.display = 'none';
-    const mg5 = document.getElementById('svMicroGoalBar');
-    let safeBot5 = 98;
-    if (mg5 && getComputedStyle(mg5).display !== 'none') {
-      const r5 = mg5.getBoundingClientRect();
-      if (r5.height > 4) safeBot5 = Math.max(safeBot5, Math.ceil(window.innerHeight - r5.top) + 8);
-    }
-    eliteKillTip.style.bottom = safeBot5 + 'px';
-    eliteKillTip.textContent = '⚔️ 首杀精英达成！快拾取掉落宝箱加速超武融合！';
-    eliteKillTip.style.display = 'block';
-    if (firstEliteKillTipTimer) clearTimeout(firstEliteKillTipTimer);
-    firstEliteKillTipTimer = setTimeout(function () { eliteKillTip.style.display = 'none'; }, 2200);
-    return true;
-  }
-  setInterval(function () {
-    try {
-      const st = (typeof state !== 'undefined' && state) || window.state;
-      if (!st || st.mode !== 'play') return;
-      if (Number(st.kills || 0) < 5) { firstEliteKillTipShown = false; return; }
-      if (firstEliteKillTipShown) return;
-      const ek = Number(st.eliteKills || (st.stats && st.stats.eliteKills) || 0);
-      if (ek >= 1) showFirstEliteKillHookTip();
-    } catch (_) {}
-  }, 900);
-
-  // M434-C2: First weapon fusion 2.5s celebration tip reusing bottom mutex slot
-  let firstFusionCelebrateShown = false;
-  let firstFusionCelebrateTimer = null;
-  const fusionCelebrateTip = document.createElement('div');
-  fusionCelebrateTip.id = 'svFirstFusionCelebrateTip';
-  fusionCelebrateTip.style.cssText = 'position:fixed;bottom:max(98px,calc(env(safe-area-inset-bottom,0px) + 92px));left:50%;transform:translateX(-50%);z-index:116;display:none;pointer-events:none;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(192,132,252,0.85);color:#f3e8ff;font:700 11px/1.35 system-ui,sans-serif;max-width:min(330px,calc(100vw - 24px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.45);';
-  document.body.appendChild(fusionCelebrateTip);
-  function showFirstFusionCelebrateTip() {
-    const tut = document.getElementById('tutCard');
-    if (tut && tut.offsetWidth > 0 && getComputedStyle(tut).display !== 'none') return false;
-    if (document.querySelector('.overlay.show')) return false;
-    firstFusionCelebrateShown = true;
-    if (typeof evoRouteTip !== 'undefined' && evoRouteTip) evoRouteTip.style.display = 'none';
-    if (typeof firstGrazeTip !== 'undefined' && firstGrazeTip) firstGrazeTip.style.display = 'none';
-    if (typeof chestEvoTip !== 'undefined' && chestEvoTip) chestEvoTip.style.display = 'none';
-    if (typeof magnetHookTip !== 'undefined' && magnetHookTip) magnetHookTip.style.display = 'none';
-    if (typeof eliteKillTip !== 'undefined' && eliteKillTip) eliteKillTip.style.display = 'none';
-    const mg6 = document.getElementById('svMicroGoalBar');
-    let safeBot6 = 98;
-    if (mg6 && getComputedStyle(mg6).display !== 'none') {
-      const r6 = mg6.getBoundingClientRect();
-      if (r6.height > 4) safeBot6 = Math.max(safeBot6, Math.ceil(window.innerHeight - r6.top) + 8);
-    }
-    fusionCelebrateTip.style.bottom = safeBot6 + 'px';
-    fusionCelebrateTip.textContent = '⚡ 首把超武融合达成！火力质变，继续冲刺首领战！';
-    fusionCelebrateTip.style.display = 'block';
-    if (firstFusionCelebrateTimer) clearTimeout(firstFusionCelebrateTimer);
-    firstFusionCelebrateTimer = setTimeout(function () { fusionCelebrateTip.style.display = 'none'; }, 2500);
-    return true;
-  }
-  setInterval(function () {
-    try {
-      const st = (typeof state !== 'undefined' && state) || window.state;
-      if (!st || st.mode !== 'play') return;
-      if (Number(st.time || 0) < 30) { firstFusionCelebrateShown = false; return; }
-      if (firstFusionCelebrateShown) return;
-      const combos = Array.isArray(st.activeCombos) ? st.activeCombos.length : 0;
-      if (combos >= 1) showFirstFusionCelebrateTip();
-    } catch (_) {}
-  }, 1000);
-
-  // M440-C1: First Lv.5 milestone 2.2s build pacing tip reusing bottom mutex slot
-  let firstLv5GuideShown = false;
-  let firstLv5GuideTimer = null;
-  const lv5GuideTip = document.createElement('div');
-  lv5GuideTip.id = 'svFirstLv5GuideTip';
-  lv5GuideTip.style.cssText = 'position:fixed;bottom:max(98px,calc(env(safe-area-inset-bottom,0px) + 92px));left:50%;transform:translateX(-50%);z-index:116;display:none;pointer-events:none;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.82);color:#e0f2fe;font:700 11px/1.35 system-ui,sans-serif;max-width:min(330px,calc(100vw - 24px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.45);';
-  document.body.appendChild(lv5GuideTip);
-  function showFirstLv5GuideTip() {
-    const tut = document.getElementById('tutCard');
-    if (tut && tut.offsetWidth > 0 && getComputedStyle(tut).display !== 'none') return false;
-    if (document.querySelector('.overlay.show')) return false;
-    firstLv5GuideShown = true;
-    if (typeof evoRouteTip !== 'undefined' && evoRouteTip) evoRouteTip.style.display = 'none';
-    if (typeof firstGrazeTip !== 'undefined' && firstGrazeTip) firstGrazeTip.style.display = 'none';
-    if (typeof chestEvoTip !== 'undefined' && chestEvoTip) chestEvoTip.style.display = 'none';
-    if (typeof magnetHookTip !== 'undefined' && magnetHookTip) magnetHookTip.style.display = 'none';
-    if (typeof eliteKillTip !== 'undefined' && eliteKillTip) eliteKillTip.style.display = 'none';
-    if (typeof fusionCelebrateTip !== 'undefined' && fusionCelebrateTip) fusionCelebrateTip.style.display = 'none';
-    const mg7 = document.getElementById('svMicroGoalBar');
-    let safeBot7 = 98;
-    if (mg7 && getComputedStyle(mg7).display !== 'none') {
-      const r7 = mg7.getBoundingClientRect();
-      if (r7.height > 4) safeBot7 = Math.max(safeBot7, Math.ceil(window.innerHeight - r7.top) + 8);
-    }
-    lv5GuideTip.style.bottom = safeBot7 + 'px';
-    lv5GuideTip.textContent = '🎯 Lv.5 节奏节点：优先集齐融合配对，火力将迎首次质变！';
-    lv5GuideTip.style.display = 'block';
-    if (firstLv5GuideTimer) clearTimeout(firstLv5GuideTimer);
-    firstLv5GuideTimer = setTimeout(function () { lv5GuideTip.style.display = 'none'; }, 2200);
-    return true;
-  }
-  setInterval(function () {
-    try {
-      const st = (typeof state !== 'undefined' && state) || window.state;
-      if (!st || st.mode !== 'play' || !st.player) return;
-      const lv = Number(st.player.lv || 1);
-      if (lv <= 1) { firstLv5GuideShown = false; return; }
-      if (!firstLv5GuideShown && lv >= 5) showFirstLv5GuideTip();
-    } catch (_) {}
-  }, 1000);
-
-  // M446-C1: First gear drop 2.2s equip & vault protection tip reusing bottom mutex slot
-  let firstGearDropShown = false;
-  let firstGearDropTimer = null;
-  const gearDropTip = document.createElement('div');
-  gearDropTip.id = 'svFirstGearDropTip';
-  gearDropTip.style.cssText = 'position:fixed;bottom:max(98px,calc(env(safe-area-inset-bottom,0px) + 92px));left:50%;transform:translateX(-50%);z-index:116;display:none;pointer-events:none;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(52,211,153,0.82);color:#d1fae5;font:700 11px/1.35 system-ui,sans-serif;max-width:min(330px,calc(100vw - 24px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.45);';
-  document.body.appendChild(gearDropTip);
-  function showFirstGearDropTip() {
-    const tut = document.getElementById('tutCard');
-    if (tut && tut.offsetWidth > 0 && getComputedStyle(tut).display !== 'none') return false;
-    if (document.querySelector('.overlay.show')) return false;
-    firstGearDropShown = true;
-    if (typeof evoRouteTip !== 'undefined' && evoRouteTip) evoRouteTip.style.display = 'none';
-    if (typeof firstGrazeTip !== 'undefined' && firstGrazeTip) firstGrazeTip.style.display = 'none';
-    if (typeof chestEvoTip !== 'undefined' && chestEvoTip) chestEvoTip.style.display = 'none';
-    if (typeof magnetHookTip !== 'undefined' && magnetHookTip) magnetHookTip.style.display = 'none';
-    if (typeof eliteKillTip !== 'undefined' && eliteKillTip) eliteKillTip.style.display = 'none';
-    if (typeof fusionCelebrateTip !== 'undefined' && fusionCelebrateTip) fusionCelebrateTip.style.display = 'none';
-    if (typeof lv5GuideTip !== 'undefined' && lv5GuideTip) lv5GuideTip.style.display = 'none';
-    const mg8 = document.getElementById('svMicroGoalBar');
-    let safeBot8 = 98;
-    if (mg8 && getComputedStyle(mg8).display !== 'none') {
-      const r8 = mg8.getBoundingClientRect();
-      if (r8.height > 4) safeBot8 = Math.max(safeBot8, Math.ceil(window.innerHeight - r8.top) + 8);
-    }
-    gearDropTip.style.bottom = safeBot8 + 'px';
-    gearDropTip.textContent = '🛡 首件装备入袋！暗金仓库全程只读保护，放心刷宝！';
-    gearDropTip.style.display = 'block';
-    if (firstGearDropTimer) clearTimeout(firstGearDropTimer);
-    firstGearDropTimer = setTimeout(function () { gearDropTip.style.display = 'none'; }, 2200);
-    return true;
-  }
-  setInterval(function () {
-    try {
-      const st = (typeof state !== 'undefined' && state) || window.state;
-      if (!st || st.mode !== 'play') return;
-      if (Number(st.time || 0) < 10) { firstGearDropShown = false; return; }
-      if (firstGearDropShown) return;
-      const dropped = (Array.isArray(st.lootedGears) ? st.lootedGears.length : 0) || (Array.isArray(st.runGears) ? st.runGears.length : 0) || Number(st.gearDropsPicked || 0);
-      if (dropped >= 1) showFirstGearDropTip();
-    } catch (_) {}
-  }, 1000);
-
-  // M456-C1: Early-run (<= 90s) first fusion-pair assembled 2.6s upgrade route tip (bottom mutex slot)
-  let firstFusionPairShown = false;
-  let firstFusionPairTimer = null;
-  const fusionPairTip = document.createElement('div');
-  fusionPairTip.id = 'svFirstFusionPairTip';
-  fusionPairTip.style.cssText = 'position:fixed;bottom:max(98px,calc(env(safe-area-inset-bottom,0px) + 92px));left:50%;transform:translateX(-50%);z-index:116;display:none;pointer-events:none;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(250,204,21,0.85);color:#fef9c3;font:700 11px/1.35 system-ui,sans-serif;max-width:min(330px,calc(100vw - 24px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.45);';
-  document.body.appendChild(fusionPairTip);
-  function showFirstFusionPairTip(pairName) {
-    const tut = document.getElementById('tutCard');
-    if (tut && tut.offsetWidth > 0 && getComputedStyle(tut).display !== 'none') return false;
-    if (document.querySelector('.overlay.show')) return false;
-    firstFusionPairShown = true;
-    if (typeof evoRouteTip !== 'undefined' && evoRouteTip) evoRouteTip.style.display = 'none';
-    if (typeof firstGrazeTip !== 'undefined' && firstGrazeTip) firstGrazeTip.style.display = 'none';
-    if (typeof chestEvoTip !== 'undefined' && chestEvoTip) chestEvoTip.style.display = 'none';
-    if (typeof magnetHookTip !== 'undefined' && magnetHookTip) magnetHookTip.style.display = 'none';
-    if (typeof eliteKillTip !== 'undefined' && eliteKillTip) eliteKillTip.style.display = 'none';
-    if (typeof fusionCelebrateTip !== 'undefined' && fusionCelebrateTip) fusionCelebrateTip.style.display = 'none';
-    if (typeof lv5GuideTip !== 'undefined' && lv5GuideTip) lv5GuideTip.style.display = 'none';
-    if (typeof gearDropTip !== 'undefined' && gearDropTip) gearDropTip.style.display = 'none';
-    const mg9 = document.getElementById('svMicroGoalBar');
-    let safeBot9 = 98;
-    if (mg9 && getComputedStyle(mg9).display !== 'none') {
-      const r9 = mg9.getBoundingClientRect();
-      if (r9.height > 4) safeBot9 = Math.max(safeBot9, Math.ceil(window.innerHeight - r9.top) + 8);
-    }
-    fusionPairTip.style.bottom = safeBot9 + 'px';
-    fusionPairTip.textContent = '✨ 已集齐融合配对' + (pairName ? ('【' + pairName + '】') : '') + '！优先升满即可进化超武';
-    fusionPairTip.style.display = 'block';
-    if (firstFusionPairTimer) clearTimeout(firstFusionPairTimer);
-    firstFusionPairTimer = setTimeout(function () { fusionPairTip.style.display = 'none'; }, 2600);
-    return true;
-  }
-  setInterval(function () {
-    try {
-      const st = (typeof state !== 'undefined' && state) || window.state;
-      if (!st || st.mode !== 'play' || !st.player) return;
-      const t = Number(st.time || 0);
-      if (t < 8) { firstFusionPairShown = false; return; }
-      if (firstFusionPairShown || t > 90) return;
-      if (Array.isArray(st.activeCombos) && st.activeCombos.length > 0) return;
-      const wObj = st.player.weapons || {};
-      const owned = new Set(Array.isArray(wObj) ? wObj.map(x => x && x.id).filter(Boolean) : Object.keys(wObj));
-      if (owned.size < 2) return;
-      const combosList = (typeof GAME_DATA !== 'undefined' && Array.isArray(GAME_DATA.COMBOS)) ? GAME_DATA.COMBOS : [];
-      for (let i = 0; i < combosList.length; i++) {
-        const cb = combosList[i];
-        const reqs = Array.isArray(cb && cb.req) ? cb.req : (Array.isArray(cb && cb.weapons) ? cb.weapons : [cb && cb.w1, cb && cb.w2].filter(Boolean));
-        if (reqs.length >= 2 && reqs.every((r) => owned.has(r))) {
-          showFirstFusionPairTip(cb.name || '');
-          break;
-        }
-      }
-    } catch (_) {}
-  }, 1200);
-
-  // M465-C1: Early-run (<= 120s) first elite encounter 2.4s dodge & loot tip reusing bottom mutex slot
-  let firstEliteEncShown = false;
-  let firstEliteEncTimer = null;
-  const eliteEncTip = document.createElement('div');
-  eliteEncTip.id = 'svFirstEliteEncounterTip';
-  eliteEncTip.style.cssText = 'position:fixed;bottom:max(98px,calc(env(safe-area-inset-bottom,0px) + 92px));left:50%;transform:translateX(-50%);z-index:116;display:none;pointer-events:none;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(251,146,60,0.85);color:#ffedd5;font:700 11px/1.35 system-ui,sans-serif;max-width:min(330px,calc(100vw - 24px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.45);';
-  document.body.appendChild(eliteEncTip);
-  function showFirstEliteEncounterTip() {
-    const tut = document.getElementById('tutCard');
-    if (tut && tut.offsetWidth > 0 && getComputedStyle(tut).display !== 'none') return false;
-    if (document.querySelector('.overlay.show')) return false;
-    firstEliteEncShown = true;
-    if (typeof evoRouteTip !== 'undefined' && evoRouteTip) evoRouteTip.style.display = 'none';
-    if (typeof firstGrazeTip !== 'undefined' && firstGrazeTip) firstGrazeTip.style.display = 'none';
-    if (typeof chestEvoTip !== 'undefined' && chestEvoTip) chestEvoTip.style.display = 'none';
-    if (typeof magnetHookTip !== 'undefined' && magnetHookTip) magnetHookTip.style.display = 'none';
-    if (typeof eliteKillTip !== 'undefined' && eliteKillTip) eliteKillTip.style.display = 'none';
-    if (typeof fusionCelebrateTip !== 'undefined' && fusionCelebrateTip) fusionCelebrateTip.style.display = 'none';
-    if (typeof lv5GuideTip !== 'undefined' && lv5GuideTip) lv5GuideTip.style.display = 'none';
-    if (typeof gearDropTip !== 'undefined' && gearDropTip) gearDropTip.style.display = 'none';
-    if (typeof fusionPairTip !== 'undefined' && fusionPairTip) fusionPairTip.style.display = 'none';
-    const mg10 = document.getElementById('svMicroGoalBar');
-    let safeBot10 = 98;
-    if (mg10 && getComputedStyle(mg10).display !== 'none') {
-      const r10 = mg10.getBoundingClientRect();
-      if (r10.height > 4) safeBot10 = Math.max(safeBot10, Math.ceil(window.innerHeight - r10.top) + 8);
-    }
-    eliteEncTip.style.bottom = safeBot10 + 'px';
-    eliteEncTip.textContent = '⚠ 精英怪现身！保持拉扯走位，击破必掉高阶宝箱与暗金装备';
-    eliteEncTip.style.display = 'block';
-    if (firstEliteEncTimer) clearTimeout(firstEliteEncTimer);
-    firstEliteEncTimer = setTimeout(function () { eliteEncTip.style.display = 'none'; }, 2400);
-    return true;
-  }
-  setInterval(function () {
-    try {
-      const st = (typeof state !== 'undefined' && state) || window.state;
-      if (!st || st.mode !== 'play') return;
-      const t = Number(st.time || 0);
-      if (t < 8) { firstEliteEncShown = false; return; }
-      if (firstEliteEncShown || t > 120 || st.activeBoss) return;
-      if (Array.isArray(st.enemies) && st.enemies.some((e) => e && e.isElite && !e.isBoss && !e.dead && e.hp > 0)) {
-        showFirstEliteEncounterTip();
-      }
-    } catch (_) {}
-  }, 1200);
-
-  // M468-C1: Early-run (<= 150s) first auto-idle activation 2.2s seamless takeover tip (mutex slot)
-  let firstAutoIdleTipShown = false;
-  let firstAutoIdleTipTimer = null;
-  const autoIdleTip = document.createElement('div');
-  autoIdleTip.id = 'svFirstAutoIdleTip';
-  autoIdleTip.style.cssText = 'position:fixed;bottom:max(98px,calc(env(safe-area-inset-bottom,0px) + 92px));left:50%;transform:translateX(-50%);z-index:116;display:none;pointer-events:none;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.85);color:#e0f2fe;font:700 11px/1.35 system-ui,sans-serif;max-width:min(340px,calc(100vw - 24px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.45);';
-  document.body.appendChild(autoIdleTip);
-  function showFirstAutoIdleTip() {
-    const tut = document.getElementById('tutCard');
-    if (tut && tut.offsetWidth > 0 && getComputedStyle(tut).display !== 'none') return false;
-    if (document.querySelector('.overlay.show')) return false;
-    firstAutoIdleTipShown = true;
-    ['evoRouteTip', 'firstGrazeTip', 'chestEvoTip', 'magnetHookTip', 'eliteKillTip', 'fusionCelebrateTip', 'lv5GuideTip', 'gearDropTip', 'fusionPairTip', 'eliteEncTip'].forEach(function (nm) {
-      try { const el = document.getElementById('sv' + nm[0].toUpperCase() + nm.slice(1)); if (el) el.style.display = 'none'; } catch (_) {}
-    });
-    if (typeof eliteEncTip !== 'undefined' && eliteEncTip) eliteEncTip.style.display = 'none';
-    if (typeof fusionPairTip !== 'undefined' && fusionPairTip) fusionPairTip.style.display = 'none';
-    if (typeof evoRouteTip !== 'undefined' && evoRouteTip) evoRouteTip.style.display = 'none';
-    const mg11 = document.getElementById('svMicroGoalBar');
-    let safeBot11 = 98;
-    if (mg11 && getComputedStyle(mg11).display !== 'none') {
-      const r11 = mg11.getBoundingClientRect();
-      if (r11.height > 4) safeBot11 = Math.max(safeBot11, Math.ceil(window.innerHeight - r11.top) + 8);
-    }
-    autoIdleTip.style.bottom = safeBot11 + 'px';
-    autoIdleTip.textContent = '🤖 自动挂机已开启：随时滑动屏幕或按方向键即可无缝接管走位';
-    autoIdleTip.style.display = 'block';
-    if (firstAutoIdleTipTimer) clearTimeout(firstAutoIdleTipTimer);
-    firstAutoIdleTipTimer = setTimeout(function () { autoIdleTip.style.display = 'none'; }, 2200);
-    return true;
-  }
-  setInterval(function () {
-    try {
-      const st = (typeof state !== 'undefined' && state) || window.state;
-      if (!st || st.mode !== 'play') return;
-      const t = Number(st.time || 0);
-      if (t < 4) { firstAutoIdleTipShown = false; return; }
-      if (firstAutoIdleTipShown || t > 150) return;
-      const idleOn = Boolean((st.settings && st.settings.lightAutoMove) || st.ecoMode || st.autoPlay || st.autoIdle || (st.settings && st.settings.autoPlay));
-      if (idleOn) showFirstAutoIdleTip();
-    } catch (_) {}
-  }, 1200);
-
-  // M471-C1: Early-run (<= 180s) first full-HP shield / life-slot pickup 2.2s retention strategy tip (mutex slot)
-  let firstFullHpPickupShown = false;
-  let firstFullHpPickupTimer = null;
-  let prevLifeSlotsSum = 0;
-  let prevFullHpShield = 0;
-  const fullHpPickupTip = document.createElement('div');
-  fullHpPickupTip.id = 'svFirstFullHpPickupTip';
-  fullHpPickupTip.style.cssText = 'position:fixed;bottom:max(98px,calc(env(safe-area-inset-bottom,0px) + 92px));left:50%;transform:translateX(-50%);z-index:116;display:none;pointer-events:none;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(52,211,153,0.85);color:#d1fae5;font:700 11px/1.35 system-ui,sans-serif;max-width:min(350px,calc(100vw - 24px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.45);';
-  document.body.appendChild(fullHpPickupTip);
-  function showFirstFullHpPickupTip() {
-    const tut = document.getElementById('tutCard');
-    if (tut && tut.offsetWidth > 0 && getComputedStyle(tut).display !== 'none') return false;
-    if (document.querySelector('.overlay.show')) return false;
-    firstFullHpPickupShown = true;
-    if (typeof autoIdleTip !== 'undefined' && autoIdleTip) autoIdleTip.style.display = 'none';
-    if (typeof eliteEncTip !== 'undefined' && eliteEncTip) eliteEncTip.style.display = 'none';
-    if (typeof fusionPairTip !== 'undefined' && fusionPairTip) fusionPairTip.style.display = 'none';
-    if (typeof evoRouteTip !== 'undefined' && evoRouteTip) evoRouteTip.style.display = 'none';
-    const mg12 = document.getElementById('svMicroGoalBar');
-    let safeBot12 = 98;
-    if (mg12 && getComputedStyle(mg12).display !== 'none') {
-      const r12 = mg12.getBoundingClientRect();
-      if (r12.height > 4) safeBot12 = Math.max(safeBot12, Math.ceil(window.innerHeight - r12.top) + 8);
-    }
-    fullHpPickupTip.style.bottom = safeBot12 + 'px';
-    fullHpPickupTip.textContent = '🛡 保命与护盾留存：保命核心可存槽防暴毙，满血叠盾可稳接首领爆发';
-    fullHpPickupTip.style.display = 'block';
-    if (firstFullHpPickupTimer) clearTimeout(firstFullHpPickupTimer);
-    firstFullHpPickupTimer = setTimeout(function () { fullHpPickupTip.style.display = 'none'; }, 2200);
-    return true;
-  }
-  setInterval(function () {
-    try {
-      const st = (typeof state !== 'undefined' && state) || window.state;
-      if (!st || st.mode !== 'play' || !st.player) return;
-      const t = Number(st.time || 0);
-      const p = st.player;
-      const ls = p.lifeSlots || {};
-      const curLs = (Number(ls.revive) || 0) + (Number(ls.invuln) || 0);
-      const curShd = Number(p.shield || 0);
-      const maxHp = Number((p.stats && p.stats.maxHp) || p.maxHp || 100);
-      if (t < 4) { firstFullHpPickupShown = false; prevLifeSlotsSum = curLs; prevFullHpShield = curShd; return; }
-      if (!firstFullHpPickupShown && t <= 180) {
-        if (curLs > prevLifeSlotsSum || (p.hp >= maxHp * 0.98 && curShd > prevFullHpShield + 20)) {
-          showFirstFullHpPickupTip();
-        }
-      }
-      prevLifeSlotsSum = curLs;
-      prevFullHpShield = curShd;
-    } catch (_) {}
-  }, 1200);
-
-  // M474-C1: Early-run (<= 180s) first Graze Overdrive activation 2.2s burst tip (mutex slot)
-  let firstGrazeOdTipShown = false;
-  let firstGrazeOdTipTimer = null;
+  // RT310-S1 (M646-P2) [红队·减法]: Consolidated 20 early/mid-run bottom tips & setInterval timers into 1 table-driven 1000ms loop + 1 shared bottom slot (preserves L3-asserted #svFirstGrazeOdTip)
   const grazeOdTip = document.createElement('div');
   grazeOdTip.id = 'svFirstGrazeOdTip';
   grazeOdTip.style.cssText = 'position:fixed;bottom:max(98px,calc(env(safe-area-inset-bottom,0px) + 92px));left:50%;transform:translateX(-50%);z-index:116;display:none;pointer-events:none;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(34,211,238,0.88);color:#cffafe;font:700 11px/1.35 system-ui,sans-serif;max-width:min(345px,calc(100vw - 24px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.45);';
   document.body.appendChild(grazeOdTip);
-  function showFirstGrazeOdTip() {
-    const tut = document.getElementById('tutCard');
-    if (tut && tut.offsetWidth > 0 && getComputedStyle(tut).display !== 'none') return false;
-    if (document.querySelector('.overlay.show')) return false;
-    firstGrazeOdTipShown = true;
-    if (typeof fullHpPickupTip !== 'undefined' && fullHpPickupTip) fullHpPickupTip.style.display = 'none';
-    if (typeof autoIdleTip !== 'undefined' && autoIdleTip) autoIdleTip.style.display = 'none';
-    if (typeof eliteEncTip !== 'undefined' && eliteEncTip) eliteEncTip.style.display = 'none';
-    if (typeof evoRouteTip !== 'undefined' && evoRouteTip) evoRouteTip.style.display = 'none';
-    const mg13 = document.getElementById('svMicroGoalBar');
-    let safeBot13 = 98;
-    if (mg13 && getComputedStyle(mg13).display !== 'none') {
-      const r13 = mg13.getBoundingClientRect();
-      if (r13.height > 4) safeBot13 = Math.max(safeBot13, Math.ceil(window.innerHeight - r13.top) + 8);
-    }
-    grazeOdTip.style.bottom = safeBot13 + 'px';
-    grazeOdTip.textContent = '⚡ 擦弹过载触发！攻速移速全面爆发，贴边擦弹收益翻倍';
-    grazeOdTip.style.display = 'block';
-    if (firstGrazeOdTipTimer) clearTimeout(firstGrazeOdTipTimer);
-    firstGrazeOdTipTimer = setTimeout(function () { grazeOdTip.style.display = 'none'; }, 2200);
-    return true;
-  }
-  setInterval(function () {
-    try {
-      const st = (typeof state !== 'undefined' && state) || window.state;
-      if (!st || st.mode !== 'play') return;
-      const t = Number(st.time || 0);
-      if (t < 4) { firstGrazeOdTipShown = false; return; }
-      if (firstGrazeOdTipShown || t > 180) return;
-      const gs = (window.__svGraze && typeof window.__svGraze.getStats === 'function') ? window.__svGraze.getStats() : null;
-      if (gs && (Number(gs.totalActivations) >= 1 || Number(gs.overdriveLeft) > 0)) {
-        showFirstGrazeOdTip();
-      }
-    } catch (_) {}
-  }, 1200);
 
-  // M477-C1: Early-run (<= 180s) first full-slot (6/6 weapons) 2.2s fusion-focus tip (mutex slot)
-  let firstFullSlotTipShown = false;
-  let firstFullSlotTipTimer = null;
-  const fullSlotTip = document.createElement('div');
-  fullSlotTip.id = 'svFirstFullSlotTip';
-  fullSlotTip.style.cssText = 'position:fixed;bottom:max(98px,calc(env(safe-area-inset-bottom,0px) + 92px));left:50%;transform:translateX(-50%);z-index:116;display:none;pointer-events:none;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(250,204,21,0.88);color:#fef9c3;font:700 11px/1.35 system-ui,sans-serif;max-width:min(345px,calc(100vw - 24px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.45);';
-  document.body.appendChild(fullSlotTip);
-  function showFirstFullSlotTip() {
-    const tut = document.getElementById('tutCard');
-    if (tut && tut.offsetWidth > 0 && getComputedStyle(tut).display !== 'none') return false;
-    if (document.querySelector('.overlay.show')) return false;
-    firstFullSlotTipShown = true;
-    if (typeof grazeOdTip !== 'undefined' && grazeOdTip) grazeOdTip.style.display = 'none';
-    if (typeof fullHpPickupTip !== 'undefined' && fullHpPickupTip) fullHpPickupTip.style.display = 'none';
-    if (typeof autoIdleTip !== 'undefined' && autoIdleTip) autoIdleTip.style.display = 'none';
-    if (typeof eliteEncTip !== 'undefined' && eliteEncTip) eliteEncTip.style.display = 'none';
-    const mg14 = document.getElementById('svMicroGoalBar');
-    let safeBot14 = 98;
-    if (mg14 && getComputedStyle(mg14).display !== 'none') {
-      const r14 = mg14.getBoundingClientRect();
-      if (r14.height > 4) safeBot14 = Math.max(safeBot14, Math.ceil(window.innerHeight - r14.top) + 8);
-    }
-    fullSlotTip.style.bottom = safeBot14 + 'px';
-    fullSlotTip.textContent = '🔥 武器槽位已满(6/6)！优先拉满核心武器等级，冲击融合超武';
-    fullSlotTip.style.display = 'block';
-    if (firstFullSlotTipTimer) clearTimeout(firstFullSlotTipTimer);
-    firstFullSlotTipTimer = setTimeout(function () { fullSlotTip.style.display = 'none'; }, 2200);
-    return true;
-  }
-  setInterval(function () {
-    try {
-      const st = (typeof state !== 'undefined' && state) || window.state;
-      if (!st || st.mode !== 'play' || !st.player) return;
-      const t = Number(st.time || 0);
-      if (t < 4) { firstFullSlotTipShown = false; return; }
-      if (firstFullSlotTipShown || t > 180) return;
-      const wMap = st.player.weapons || {};
-      const actCnt = Array.isArray(wMap)
-        ? wMap.filter((w) => w && !w.mergedInto).length
-        : Object.values(wMap).filter((w) => w && !w.mergedInto).length;
-      if (actCnt >= 6) showFirstFullSlotTip();
-    } catch (_) {}
-  }, 1200);
+  let _bottomOnbTimer = null;
+  const _bottomShown = {};
+  let _prevLifeSlotsSum = 0;
+  let _prevFullHpShield = 0;
 
-  // RT245-C1: Unified mutex clearer covering all 17 early-run bottom tips (fixes ReferenceError in M480/M483/M485)
-  const MUTEX_BOTTOM_TIP_IDS = [
-    'svFirstAutoIdleTip', 'svFirstChestEvoTip', 'svFirstEliteEncounterTip', 'svFirstEliteKillHookTip',
-    'svFirstEssenceTip', 'svFirstEvoRouteTip', 'svFirstFullHpPickupTip', 'svFirstFullSlotTip',
-    'svFirstFusionCelebrateTip', 'svFirstFusionPairTip', 'svFirstGearDropTip', 'svFirstGrazeOdTip',
-    'svFirstGrazeTip', 'svFirstLv5GuideTip', 'svFirstMagnetHookTip', 'svFirstRelicTip', 'svFirstSetBonusTip', 'svFirstAutoIdle50KillTip', 'svFirstStage2Tip', 'svFirstBossEncounterTip', 'svFirstBossDefeatedTip', 'svFirstMarketTip', 'svFirstSurvive3mTip'
-  ];
   function clearMutexBottomTips() {
-    for (let i = 0; i < MUTEX_BOTTOM_TIP_IDS.length; i++) {
-      const el = document.getElementById(MUTEX_BOTTOM_TIP_IDS[i]);
-      if (el) el.style.display = 'none';
-    }
-    return true;
-  }
-
-  // M480-C1: Early-run (<=180s) first Essence pickup 2.2s boost-value tip (shared mutex slot)
-  let firstEssenceTipShown = false;
-  let firstEssenceTipTimer = null;
-  function showFirstEssenceTip() {
-    const _tut = document.getElementById('tutCard');
-    if (_tut && _tut.offsetWidth > 0 && getComputedStyle(_tut).display !== 'none') return false;
-    if (document.querySelector('.overlay.show')) return false;
-    if (firstEssenceTipShown) return false;
-    firstEssenceTipShown = true;
-    clearMutexBottomTips();
-    let essTip = document.getElementById('svFirstEssenceTip');
-    if (!essTip) {
-      essTip = document.createElement('div');
-      essTip.id = 'svFirstEssenceTip';
-      essTip.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:122px;z-index:18;padding:4px 10px;border-radius:999px;background:rgba(15,23,42,0.88);border:1px solid rgba(199,125,255,0.58);color:#e9d5ff;font-size:11px;font-weight:700;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.4);';
-      document.body.appendChild(essTip);
-    }
-    let safeBot15 = 122;
-    const mg15 = document.getElementById('svMicroGoalBar');
-    if (mg15 && mg15.style.display !== 'none') {
-      const r15 = mg15.getBoundingClientRect();
-      if (r15.height > 4) safeBot15 = Math.max(safeBot15, Math.ceil(window.innerHeight - r15.top) + 8);
-    }
-    essTip.style.bottom = safeBot15 + 'px';
-    essTip.textContent = '💎 拾取异能晶核！所有增益同步增幅，优先抢夺精英掉落';
-    essTip.style.display = 'block';
-    if (firstEssenceTipTimer) clearTimeout(firstEssenceTipTimer);
-    firstEssenceTipTimer = setTimeout(function () { essTip.style.display = 'none'; }, 2200);
-    return true;
-  }
-  setInterval(function () {
     try {
-      const st = (typeof state !== 'undefined' && state) || window.state;
-      if (!st || st.mode !== 'play' || !st.player) return;
-      const t = Number(st.time || 0);
-      if (t < 4) { firstEssenceTipShown = false; return; }
-      if (firstEssenceTipShown || t > 180) return;
-      if (Number(st.player.essenceCount || 0) >= 1) showFirstEssenceTip();
+      const b = document.getElementById('svBottomOnbToast');
+      if (b) b.style.display = 'none';
+      if (grazeOdTip) grazeOdTip.style.display = 'none';
+      const mk = document.getElementById('svFirstMarketTip');
+      if (mk) mk.style.display = 'none';
     } catch (_) {}
-  }, 1200);
-
-  // M483-C1: Early-run (<=180s) first 2-piece set bonus activation 2.2s tip (shared mutex slot)
-  let firstSetBonusTipShown = false;
-  let firstSetBonusTipTimer = null;
-  function showFirstSetBonusTip() {
-    const _tut = document.getElementById('tutCard');
-    if (_tut && _tut.offsetWidth > 0 && getComputedStyle(_tut).display !== 'none') return false;
-    if (document.querySelector('.overlay.show')) return false;
-    if (firstSetBonusTipShown) return false;
-    firstSetBonusTipShown = true;
-    clearMutexBottomTips();
-    let setTip = document.getElementById('svFirstSetBonusTip');
-    if (!setTip) {
-      setTip = document.createElement('div');
-      setTip.id = 'svFirstSetBonusTip';
-      setTip.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:122px;z-index:18;padding:4px 10px;border-radius:999px;background:rgba(15,23,42,0.88);border:1px solid rgba(56,189,248,0.58);color:#bae6fd;font-size:11px;font-weight:700;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.4);';
-      document.body.appendChild(setTip);
-    }
-    let safeBot16 = 122;
-    const mg16 = document.getElementById('svMicroGoalBar');
-    if (mg16 && mg16.style.display !== 'none') {
-      const r16 = mg16.getBoundingClientRect();
-      if (r16.height > 4) safeBot16 = Math.max(safeBot16, Math.ceil(window.innerHeight - r16.top) + 8);
-    }
-    setTip.style.bottom = safeBot16 + 'px';
-    setTip.textContent = '✨ 激活 2 件套装羁绊！继续收集同套装触发强力质变效果';
-    setTip.style.display = 'block';
-    if (firstSetBonusTipTimer) clearTimeout(firstSetBonusTipTimer);
-    firstSetBonusTipTimer = setTimeout(function () { setTip.style.display = 'none'; }, 2200);
     return true;
   }
-  setInterval(function () {
-    try {
-      const st = (typeof state !== 'undefined' && state) || window.state;
-      if (!st || st.mode !== 'play' || !st.player) return;
-      const t = Number(st.time || 0);
-      if (t < 4) { firstSetBonusTipShown = false; return; }
-      if (firstSetBonusTipShown || t > 180) return;
-      const sc = st.player.stats && st.player.stats.setCounts;
-      if (sc && Object.values(sc).some((v) => Number(v || 0) >= 2)) showFirstSetBonusTip();
-    } catch (_) {}
-  }, 1200);
 
-  // M485-C1: Early-run (<=180s) first Relic acquired 2.2s build-focus tip (shared mutex slot)
-  let firstRelicTipShown = false;
-  let firstRelicTipTimer = null;
-  function showFirstRelicTip() {
-    const _tut = document.getElementById('tutCard');
-    if (_tut && _tut.offsetWidth > 0 && getComputedStyle(_tut).display !== 'none') return false;
+  function _showBottomTip(key, text, border, color, durationMs, useGrazeSlot) {
+    const tut = document.getElementById('tutCard');
+    if (tut && tut.offsetWidth > 0 && getComputedStyle(tut).display !== 'none') return false;
     if (document.querySelector('.overlay.show')) return false;
-    if (firstRelicTipShown) return false;
-    firstRelicTipShown = true;
+    _bottomShown[key] = true;
     clearMutexBottomTips();
-    let relTip = document.getElementById('svFirstRelicTip');
-    if (!relTip) {
-      relTip = document.createElement('div');
-      relTip.id = 'svFirstRelicTip';
-      relTip.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:122px;z-index:18;padding:4px 10px;border-radius:999px;background:rgba(15,23,42,0.88);border:1px solid rgba(251,191,36,0.58);color:#fef08a;font-size:11px;font-weight:700;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.4);';
-      document.body.appendChild(relTip);
+    let el = useGrazeSlot ? grazeOdTip : document.getElementById('svBottomOnbToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'svBottomOnbToast';
+      el.setAttribute('data-readonly', 'true');
+      el.style.cssText = 'position:fixed;bottom:max(98px,calc(env(safe-area-inset-bottom,0px) + 92px));left:50%;transform:translateX(-50%);z-index:116;display:none;pointer-events:none;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.92);font:700 11px/1.35 system-ui,sans-serif;max-width:min(345px,calc(100vw - 24px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.45);';
+      document.body.appendChild(el);
     }
-    let safeBot17 = 122;
-    const mg17 = document.getElementById('svMicroGoalBar');
-    if (mg17 && mg17.style.display !== 'none') {
-      const r17 = mg17.getBoundingClientRect();
-      if (r17.height > 4) safeBot17 = Math.max(safeBot17, Math.ceil(window.innerHeight - r17.top) + 8);
+    let safeBot = 98;
+    const mg = document.getElementById('svMicroGoalBar');
+    if (mg && getComputedStyle(mg).display !== 'none') {
+      const r = mg.getBoundingClientRect();
+      if (r.height > 4) safeBot = Math.max(safeBot, Math.ceil(window.innerHeight - r.top) + 8);
     }
-    relTip.style.bottom = safeBot17 + 'px';
-    relTip.textContent = '🏛 激活首个核心圣物！围绕圣物特性挑选武器与套装事半功倍';
-    relTip.style.display = 'block';
-    if (firstRelicTipTimer) clearTimeout(firstRelicTipTimer);
-    firstRelicTipTimer = setTimeout(function () { relTip.style.display = 'none'; }, 2200);
+    el.style.bottom = safeBot + 'px';
+    el.style.border = '1px solid ' + border;
+    el.style.color = color;
+    el.textContent = text;
+    el.style.display = 'block';
+    if (_bottomOnbTimer) clearTimeout(_bottomOnbTimer);
+    _bottomOnbTimer = setTimeout(function () { el.style.display = 'none'; }, durationMs || 2200);
     return true;
   }
-  setInterval(function () {
-    try {
-      const st = (typeof state !== 'undefined' && state) || window.state;
-      if (!st || st.mode !== 'play' || !st.player) return;
-      const t = Number(st.time || 0);
-      if (t < 4) { firstRelicTipShown = false; return; }
-      if (firstRelicTipShown || t > 180) return;
-      const rMap = st.player.relics;
-      if (rMap && typeof rMap === 'object' && Object.keys(rMap).some((k) => Boolean(rMap[k]))) showFirstRelicTip();
-    } catch (_) {}
-  }, 1200);
 
-  // M488-C1: Early-run (<=180s) auto-idle / ecoMode 50-kill safe harvest tip (uses unified clearMutexBottomTips)
-  let firstAutoIdle50KillTipShown = false;
-  let firstAutoIdle50KillTipTimer = null;
-  function showFirstAutoIdle50KillTip() {
-    const _tut = document.getElementById('tutCard');
-    if (_tut && _tut.offsetWidth > 0 && getComputedStyle(_tut).display !== 'none') return false;
-    if (document.querySelector('.overlay.show')) return false;
-    if (firstAutoIdle50KillTipShown) return false;
-    firstAutoIdle50KillTipShown = true;
-    clearMutexBottomTips();
-    let tip50 = document.getElementById('svFirstAutoIdle50KillTip');
-    if (!tip50) {
-      tip50 = document.createElement('div');
-      tip50.id = 'svFirstAutoIdle50KillTip';
-      tip50.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:122px;z-index:18;padding:4px 10px;border-radius:999px;background:rgba(15,23,42,0.88);border:1px solid rgba(52,211,153,0.58);color:#a7f3d0;font-size:11px;font-weight:700;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.4);';
-      document.body.appendChild(tip50);
-    }
-    let safeBot18 = 122;
-    const mg18 = document.getElementById('svMicroGoalBar');
-    if (mg18 && mg18.style.display !== 'none') {
-      const r18 = mg18.getBoundingClientRect();
-      if (r18.height > 4) safeBot18 = Math.max(safeBot18, Math.ceil(window.innerHeight - r18.top) + 8);
-    }
-    tip50.style.bottom = safeBot18 + 'px';
-    tip50.textContent = '🤖 自动挂机已稳健斩获 50 杀！随时可手动接管走位或调整选牌偏好';
-    tip50.style.display = 'block';
-    if (firstAutoIdle50KillTipTimer) clearTimeout(firstAutoIdle50KillTipTimer);
-    firstAutoIdle50KillTipTimer = setTimeout(function () { tip50.style.display = 'none'; }, 2200);
-    return true;
-  }
-  setInterval(function () {
-    try {
-      const st = (typeof state !== 'undefined' && state) || window.state;
-      if (!st || st.mode !== 'play') return;
-      const t = Number(st.time || 0);
-      if (t < 4) { firstAutoIdle50KillTipShown = false; return; }
-      if (firstAutoIdle50KillTipShown || t > 180) return;
-      const isAuto = Boolean((st.settings && st.settings.lightAutoMove) || st.ecoMode);
-      if (isAuto && Number(st.kills || 0) >= 50) showFirstAutoIdle50KillTip();
-    } catch (_) {}
-  }, 1200);
+  function showFirstEvoRouteTip(weaponLabel) { return _showBottomTip('evoRoute', '✨ ' + (weaponLabel || '主武') + ' 已达 Lv.3！升满配合对应被动即可觉醒超武', 'rgba(250,204,21,0.68)', '#fef08a', 4000); }
+  function showFirstGrazeTip() { return _showBottomTip('graze', '⚡ 贴近敌弹擦边可充能超载，满能触发爆发增伤与攻速！', 'rgba(56,189,248,0.72)', '#bae6fd', 3500); }
+  function showFirstChestEvoTip() { return _showBottomTip('chestEvo', '🎁 已拾取精英宝箱！点左上角 [构筑] 查看超武融合进度', 'rgba(250,204,21,0.75)', '#fef08a', 3000); }
+  function showFirstMagnetHookTip() { return _showBottomTip('magnet', '🧲 磁铁触发！全场经验瞬间聚拢，连升冲刺超武融合！', 'rgba(56,189,248,0.78)', '#bae6fd', 2200); }
+  function showFirstEliteKillHookTip() { return _showBottomTip('eliteKill', '⚔️ 首杀精英达成！快拾取掉落宝箱加速超武融合！', 'rgba(251,191,36,0.82)', '#fef08a', 2200); }
+  function showFirstFusionCelebrateTip() { return _showBottomTip('fusionCel', '⚡ 首把超武融合达成！火力质变，继续冲刺首领战！', 'rgba(192,132,252,0.85)', '#f3e8ff', 2500); }
+  function showFirstLv5GuideTip() { return _showBottomTip('lv5', '🎯 Lv.5 节奏节点：优先集齐融合配对，火力将迎首次质变！', 'rgba(56,189,248,0.82)', '#e0f2fe', 2200); }
+  function showFirstGearDropTip() { return _showBottomTip('gearDrop', '🛡 首件装备入袋！暗金仓库全程只读保护，放心刷宝！', 'rgba(52,211,153,0.82)', '#d1fae5', 2200); }
+  function showFirstFusionPairTip(pairName) { return _showBottomTip('fusionPair', '✨ 已集齐融合配对' + (pairName ? ('【' + pairName + '】') : '') + '！优先升满即可进化超武', 'rgba(250,204,21,0.85)', '#fef9c3', 2600); }
+  function showFirstEliteEncounterTip() { return _showBottomTip('eliteEnc', '⚠ 精英怪现身！保持拉扯走位，击破必掉高阶宝箱与暗金装备', 'rgba(251,146,60,0.85)', '#ffedd5', 2400); }
+  function showFirstAutoIdleTip() { return _showBottomTip('autoIdle', '🤖 自动挂机已开启：随时滑动屏幕或按方向键即可无缝接管走位', 'rgba(56,189,248,0.85)', '#e0f2fe', 2200); }
+  function showFirstFullHpPickupTip() { return _showBottomTip('fullHp', '🛡 保命与护盾留存：保命核心可存槽防暴毙，满血叠盾可稳接首领爆发', 'rgba(52,211,153,0.85)', '#d1fae5', 2200); }
+  function showFirstGrazeOdTip() { return _showBottomTip('grazeOd', '⚡ 擦弹过载触发！攻速移速全面爆发，贴边擦弹收益翻倍', 'rgba(34,211,238,0.88)', '#cffafe', 2200, true); }
+  function showFirstFullSlotTip() { return _showBottomTip('fullSlot', '🔥 武器槽位已满(6/6)！优先拉满核心武器等级，冲击融合超武', 'rgba(250,204,21,0.88)', '#fef9c3', 2200); }
+  function showFirstEssenceTip() { return _showBottomTip('essence', '💎 拾取异能晶核！所有增益同步增幅，优先抢夺精英掉落', 'rgba(199,125,255,0.58)', '#e9d5ff', 2200); }
+  function showFirstSetBonusTip() { return _showBottomTip('setBonus', '✨ 激活 2 件套装羁绊！继续收集同套装触发强力质变效果', 'rgba(56,189,248,0.58)', '#bae6fd', 2200); }
+  function showFirstRelicTip() { return _showBottomTip('relic', '🏛 激活首个核心圣物！围绕圣物特性挑选武器与套装事半功倍', 'rgba(251,191,36,0.58)', '#fef08a', 2200); }
+  function showFirstAutoIdle50KillTip() { return _showBottomTip('autoIdle50', '🤖 自动挂机已稳健斩获 50 杀！随时可手动接管走位或调整选牌偏好', 'rgba(52,211,153,0.58)', '#a7f3d0', 2200); }
+  function showFirstStage2Tip() { return _showBottomTip('stage2', '🚀 挺进第 2 关！精英与套装掉落升级，优先冲击超武融合与圣物联动', 'rgba(56,189,248,0.62)', '#bae6fd', 2200); }
+  function showFirstBossEncounterTip() { return _showBottomTip('bossEnc', '⚠️ 首领降临！留意脚下预警圈与护盾描边，留好冲刺反打爆发', 'rgba(251,113,133,0.68)', '#fecdd3', 2200); }
+  function showFirstBossDefeatedTip() { return _showBottomTip('bossDef', '🏆 首领击破！快扫清暗金与晶核掉落，准备黑市强化冲刺下关', 'rgba(250,204,21,0.68)', '#fef08a', 2200); }
+  function showFirstSurvive3mTip() { return _showBottomTip('surv3m', '🔥 达成 3 分钟存活！主武器即将成型，准备迎战首领冲击超武融合', 'rgba(52,211,153,0.68)', '#a7f3d0', 2200); }
+  function showFirstSurvive5mTip() { return _showBottomTip('surv5m', '⚡ 5 分钟中局高潮！补齐核心超武与 2 件套词缀，准备迎战高阶首领', 'rgba(192,132,252,0.68)', '#e9d5ff', 2200); }
 
-  // M491-C1: First Stage 2 advance (stage>=2) 2.2s progression pacing tip (unified mutex slot + modal guard)
-  let firstStage2TipShown = false;
-  let firstStage2TipTimer = null;
-  function showFirstStage2Tip() {
-    const _tut = document.getElementById('tutCard');
-    if (_tut && _tut.offsetWidth > 0 && getComputedStyle(_tut).display !== 'none') return false;
-    if (document.querySelector('.overlay.show')) return false;
-    if (firstStage2TipShown) return false;
-    firstStage2TipShown = true;
-    clearMutexBottomTips();
-    let stgTip = document.getElementById('svFirstStage2Tip');
-    if (!stgTip) {
-      stgTip = document.createElement('div');
-      stgTip.id = 'svFirstStage2Tip';
-      stgTip.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:122px;z-index:18;padding:4px 10px;border-radius:999px;background:rgba(15,23,42,0.88);border:1px solid rgba(56,189,248,0.62);color:#bae6fd;font-size:11px;font-weight:700;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.4);';
-      document.body.appendChild(stgTip);
-    }
-    let safeBot19 = 122;
-    const mg19 = document.getElementById('svMicroGoalBar');
-    if (mg19 && mg19.style.display !== 'none') {
-      const r19 = mg19.getBoundingClientRect();
-      if (r19.height > 4) safeBot19 = Math.max(safeBot19, Math.ceil(window.innerHeight - r19.top) + 8);
-    }
-    stgTip.style.bottom = safeBot19 + 'px';
-    stgTip.textContent = '🚀 挺进第 2 关！精英与套装掉落升级，优先冲击超武融合与圣物联动';
-    stgTip.style.display = 'block';
-    if (firstStage2TipTimer) clearTimeout(firstStage2TipTimer);
-    firstStage2TipTimer = setTimeout(function () { stgTip.style.display = 'none'; }, 2200);
-    return true;
-  }
-  setInterval(function () {
-    try {
-      const st = (typeof state !== 'undefined' && state) || window.state;
-      if (!st || st.mode !== 'play') return;
-      const t = Number(st.time || 0);
-      if (t < 4 || Number(st.stage || 1) < 2) { if (t < 4) firstStage2TipShown = false; return; }
-      if (firstStage2TipShown) return;
-      if (Number(st.stage || 1) >= 2) showFirstStage2Tip();
-    } catch (_) {}
-  }, 1200);
-
-  // M494-C1: First Boss encounter (st.activeBoss) 2.2s tactical tip (unified mutex slot 20/20 + modal guard)
-  let firstBossEncounterTipShown = false;
-  let firstBossEncounterTipTimer = null;
-  function showFirstBossEncounterTip() {
-    const _tut = document.getElementById('tutCard');
-    if (_tut && _tut.offsetWidth > 0 && getComputedStyle(_tut).display !== 'none') return false;
-    if (document.querySelector('.overlay.show')) return false;
-    if (firstBossEncounterTipShown) return false;
-    firstBossEncounterTipShown = true;
-    clearMutexBottomTips();
-    let bossTip = document.getElementById('svFirstBossEncounterTip');
-    if (!bossTip) {
-      bossTip = document.createElement('div');
-      bossTip.id = 'svFirstBossEncounterTip';
-      bossTip.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:122px;z-index:18;padding:4px 10px;border-radius:999px;background:rgba(15,23,42,0.90);border:1px solid rgba(251,113,133,0.68);color:#fecdd3;font-size:11px;font-weight:700;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.42);';
-      document.body.appendChild(bossTip);
-    }
-    let safeBot20 = 122;
-    const mg20 = document.getElementById('svMicroGoalBar');
-    if (mg20 && mg20.style.display !== 'none') {
-      const r20 = mg20.getBoundingClientRect();
-      if (r20.height > 4) safeBot20 = Math.max(safeBot20, Math.ceil(window.innerHeight - r20.top) + 8);
-    }
-    bossTip.style.bottom = safeBot20 + 'px';
-    bossTip.textContent = '⚠️ 首领降临！留意脚下预警圈与护盾描边，留好冲刺反打爆发';
-    bossTip.style.display = 'block';
-    if (firstBossEncounterTipTimer) clearTimeout(firstBossEncounterTipTimer);
-    firstBossEncounterTipTimer = setTimeout(function () { bossTip.style.display = 'none'; }, 2200);
-    return true;
-  }
-  setInterval(function () {
-    try {
-      const st = (typeof state !== 'undefined' && state) || window.state;
-      if (!st || st.mode !== 'play') return;
-      const t = Number(st.time || 0);
-      if (t < 4) { firstBossEncounterTipShown = false; return; }
-      if (firstBossEncounterTipShown) return;
-      if (st.activeBoss && !st.activeBoss.dead) showFirstBossEncounterTip();
-    } catch (_) {}
-  }, 1200);
-
-  // M497-C1: First Boss defeated (st.bossDefeated) 2.2s celebration & loot pickup tip (unified mutex slot 21/21 + modal guard)
-  let firstBossDefeatedTipShown = false;
-  let firstBossDefeatedTipTimer = null;
-  function showFirstBossDefeatedTip() {
-    const _tut = document.getElementById('tutCard');
-    if (_tut && _tut.offsetWidth > 0 && getComputedStyle(_tut).display !== 'none') return false;
-    if (document.querySelector('.overlay.show')) return false;
-    if (firstBossDefeatedTipShown) return false;
-    firstBossDefeatedTipShown = true;
-    clearMutexBottomTips();
-    let bdTip = document.getElementById('svFirstBossDefeatedTip');
-    if (!bdTip) {
-      bdTip = document.createElement('div');
-      bdTip.id = 'svFirstBossDefeatedTip';
-      bdTip.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:122px;z-index:18;padding:4px 10px;border-radius:999px;background:rgba(15,23,42,0.90);border:1px solid rgba(250,204,21,0.68);color:#fef08a;font-size:11px;font-weight:700;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.42);';
-      document.body.appendChild(bdTip);
-    }
-    let safeBot21 = 122;
-    const mg21 = document.getElementById('svMicroGoalBar');
-    if (mg21 && mg21.style.display !== 'none') {
-      const r21 = mg21.getBoundingClientRect();
-      if (r21.height > 4) safeBot21 = Math.max(safeBot21, Math.ceil(window.innerHeight - r21.top) + 8);
-    }
-    bdTip.style.bottom = safeBot21 + 'px';
-    bdTip.textContent = '🏆 首领击破！快扫清暗金与晶核掉落，准备黑市强化冲刺下关';
-    bdTip.style.display = 'block';
-    if (firstBossDefeatedTipTimer) clearTimeout(firstBossDefeatedTipTimer);
-    firstBossDefeatedTipTimer = setTimeout(function () { bdTip.style.display = 'none'; }, 2200);
-    return true;
-  }
-  setInterval(function () {
-    try {
-      const st = (typeof state !== 'undefined' && state) || window.state;
-      if (!st || st.mode !== 'play') return;
-      const t = Number(st.time || 0);
-      if (t < 4) { firstBossDefeatedTipShown = false; return; }
-      if (firstBossDefeatedTipShown) return;
-      if (st.bossDefeated === true) showFirstBossDefeatedTip();
-    } catch (_) {}
-  }, 1200);
-
-  // M500-C1: First Market open (#marketOverlay.show) 2.2s non-blocking top-safe shopping tip (mutex 22/22)
   let firstMarketTipShown = false;
   let firstMarketTipTimer = null;
   function showFirstMarketTip() {
@@ -1453,54 +617,482 @@
     }
   } catch (_) {}
 
-  // M503-C1: First 3-minute survival milestone (time>=180s) 2.2s momentum tip (unified mutex slot 23/23 + modal guard)
-  let firstSurvive3mTipShown = false;
-  let firstSurvive3mTipTimer = null;
-  function showFirstSurvive3mTip() {
-    const _tut = document.getElementById('tutCard');
-    if (_tut && _tut.offsetWidth > 0 && getComputedStyle(_tut).display !== 'none') return false;
-    if (document.querySelector('.overlay.show')) return false;
-    if (firstSurvive3mTipShown) return false;
-    firstSurvive3mTipShown = true;
-    clearMutexBottomTips();
-    let s3Tip = document.getElementById('svFirstSurvive3mTip');
-    if (!s3Tip) {
-      s3Tip = document.createElement('div');
-      s3Tip.id = 'svFirstSurvive3mTip';
-      s3Tip.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:122px;z-index:18;padding:4px 10px;border-radius:999px;background:rgba(15,23,42,0.90);border:1px solid rgba(52,211,153,0.68);color:#a7f3d0;font-size:11px;font-weight:700;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.42);';
-      document.body.appendChild(s3Tip);
-    }
-    let safeBot23 = 122;
-    const mg23 = document.getElementById('svMicroGoalBar');
-    if (mg23 && mg23.style.display !== 'none') {
-      const r23 = mg23.getBoundingClientRect();
-      if (r23.height > 4) safeBot23 = Math.max(safeBot23, Math.ceil(window.innerHeight - r23.top) + 8);
-    }
-    s3Tip.style.bottom = safeBot23 + 'px';
-    s3Tip.textContent = '🔥 达成 3 分钟存活！主武器即将成型，准备迎战首领冲击超武融合';
-    s3Tip.style.display = 'block';
-    if (firstSurvive3mTipTimer) clearTimeout(firstSurvive3mTipTimer);
-    firstSurvive3mTipTimer = setTimeout(function () { s3Tip.style.display = 'none'; }, 2200);
-    return true;
-  }
   setInterval(function () {
     try {
       const st = (typeof state !== 'undefined' && state) || window.state;
       if (!st || st.mode !== 'play') return;
       const t = Number(st.time || 0);
-      if (t < 4) { firstSurvive3mTipShown = false; return; }
-      if (firstSurvive3mTipShown) return;
-      if (t >= 180) showFirstSurvive3mTip();
+      const p = st.player;
+      if (t < 4) {
+        for (const k in _bottomShown) _bottomShown[k] = false;
+        if (p) {
+          const ls0 = p.lifeSlots || {};
+          _prevLifeSlotsSum = (Number(ls0.revive) || 0) + (Number(ls0.invuln) || 0);
+          _prevFullHpShield = Number(p.shield || 0);
+        }
+        return;
+      }
+      if (!_bottomShown.bossDef && st.bossDefeated === true) { showFirstBossDefeatedTip(); return; }
+      if (!_bottomShown.bossEnc && st.activeBoss && !st.activeBoss.dead) { showFirstBossEncounterTip(); return; }
+      if (!_bottomShown.fusionCel && t >= 30 && Array.isArray(st.activeCombos) && st.activeCombos.length >= 1) { showFirstFusionCelebrateTip(); return; }
+      if (!_bottomShown.stage2 && Number(st.stage || 1) >= 2) { showFirstStage2Tip(); return; }
+      if (!_bottomShown.surv5m && t >= 300) { showFirstSurvive5mTip(); return; }
+      if (!_bottomShown.surv3m && t >= 180) { showFirstSurvive3mTip(); return; }
+      if (!_bottomShown.grazeOd && t <= 180) {
+        const gs = (window.__svGraze && typeof window.__svGraze.getStats === 'function') ? window.__svGraze.getStats() : null;
+        if (gs && (Number(gs.totalActivations) >= 1 || Number(gs.overdriveLeft) > 0)) { showFirstGrazeOdTip(); return; }
+      }
+      if (!_bottomShown.graze && t >= 115 && t <= 150) {
+        const gStats = (window.__svGraze && typeof window.__svGraze.getStats === 'function') ? window.__svGraze.getStats() : null;
+        if (gStats && Number(gStats.totalGrazes) === 0) { showFirstGrazeTip(); return; }
+      }
+      if (!_bottomShown.chestEvo && Number(st.chestsOpened || (st.stats && st.stats.chestsOpened) || 0) >= 1) { showFirstChestEvoTip(); return; }
+      if (!_bottomShown.magnet && (Number(st.magnetTime || 0) > 0 || Number((st.stats && st.stats.magnetsCollected) || st.magnetsCollected || 0) >= 1)) { showFirstMagnetHookTip(); return; }
+      if (!_bottomShown.eliteKill && Number(st.kills || 0) >= 5 && Number(st.eliteKills || (st.stats && st.stats.eliteKills) || 0) >= 1) { showFirstEliteKillHookTip(); return; }
+      if (!_bottomShown.eliteEnc && t >= 8 && t <= 120 && !st.activeBoss && Array.isArray(st.enemies) && st.enemies.some((e) => e && e.isElite && !e.isBoss && !e.dead && e.hp > 0)) { showFirstEliteEncounterTip(); return; }
+      if (!_bottomShown.gearDrop && t >= 10 && ((Array.isArray(st.lootedGears) ? st.lootedGears.length : 0) || (Array.isArray(st.runGears) ? st.runGears.length : 0) || Number(st.gearDropsPicked || 0)) >= 1) { showFirstGearDropTip(); return; }
+      if (!_bottomShown.autoIdle && t <= 150 && Boolean((st.settings && st.settings.lightAutoMove) || st.ecoMode || st.autoPlay || st.autoIdle || (st.settings && st.settings.autoPlay))) { showFirstAutoIdleTip(); return; }
+      if (!_bottomShown.autoIdle50 && t <= 180 && Boolean((st.settings && st.settings.lightAutoMove) || st.ecoMode) && Number(st.kills || 0) >= 50) { showFirstAutoIdle50KillTip(); return; }
+      if (p) {
+        if (!_bottomShown.lv5 && Number(p.lv || 1) >= 5) { showFirstLv5GuideTip(); return; }
+        if (!_bottomShown.evoRoute && t <= 240 && p.weapons) {
+          for (const k of Object.keys(p.weapons)) {
+            const w = p.weapons[k];
+            const lv = typeof w === 'number' ? w : (w && Number(w.lv)) || 0;
+            if (lv >= 3) { showFirstEvoRouteTip((w && w.name) || '主武'); return; }
+          }
+        }
+        if (!_bottomShown.fusionPair && t >= 8 && t <= 90 && !(Array.isArray(st.activeCombos) && st.activeCombos.length > 0)) {
+          const wObj = p.weapons || {};
+          const owned = new Set(Array.isArray(wObj) ? wObj.map(x => x && x.id).filter(Boolean) : Object.keys(wObj));
+          if (owned.size >= 2) {
+            const combosList = (typeof GAME_DATA !== 'undefined' && Array.isArray(GAME_DATA.COMBOS)) ? GAME_DATA.COMBOS : [];
+            for (let i = 0; i < combosList.length; i++) {
+              const cb = combosList[i];
+              const reqs = Array.isArray(cb && cb.req) ? cb.req : (Array.isArray(cb && cb.weapons) ? cb.weapons : [cb && cb.w1, cb && cb.w2].filter(Boolean));
+              if (reqs.length >= 2 && reqs.every((r) => owned.has(r))) { showFirstFusionPairTip(cb.name || ''); return; }
+            }
+          }
+        }
+        if (!_bottomShown.fullSlot && t <= 180) {
+          const wMap = p.weapons || {};
+          const actCnt = Array.isArray(wMap) ? wMap.filter((w) => w && !w.mergedInto).length : Object.values(wMap).filter((w) => w && !w.mergedInto).length;
+          if (actCnt >= 6) { showFirstFullSlotTip(); return; }
+        }
+        if (!_bottomShown.essence && t <= 180 && Number(p.essenceCount || 0) >= 1) { showFirstEssenceTip(); return; }
+        if (!_bottomShown.setBonus && t <= 180 && p.stats && p.stats.setCounts && Object.values(p.stats.setCounts).some((v) => Number(v || 0) >= 2)) { showFirstSetBonusTip(); return; }
+        if (!_bottomShown.relic && t <= 180 && p.relics && typeof p.relics === 'object' && Object.keys(p.relics).some((k) => Boolean(p.relics[k]))) { showFirstRelicTip(); return; }
+        const ls = p.lifeSlots || {};
+        const curLs = (Number(ls.revive) || 0) + (Number(ls.invuln) || 0);
+        const curShd = Number(p.shield || 0);
+        const maxHp = Number((p.stats && p.stats.maxHp) || p.maxHp || 100);
+        if (!_bottomShown.fullHp && t <= 180 && (curLs > _prevLifeSlotsSum || (p.hp >= maxHp * 0.98 && curShd > _prevFullHpShield + 20))) {
+          showFirstFullHpPickupTip();
+        }
+        _prevLifeSlotsSum = curLs;
+        _prevFullHpShield = curShd;
+      }
+    } catch (_) {}
+  }, 1000);
+
+  // M646 [红队·减法]: Consolidated 4 endgame milestone toasts & timers (M509/M512/M515/M518) into 1 table-driven timer + unified slot
+  const _endgameMilestones = [
+    { key: 'stage3', test: (st) => Number(st.stage || 1) >= 3, text: '🔥 踏入第 3 阶段 · 优先补齐套装与防御词条抗高压！', border: 'rgba(251,146,60,0.62)', color: '#fed7aa' },
+    { key: 'surv10m', test: (st) => Number(st.time || 0) >= 600, text: '🏁 存活满 10 分钟 · 步入终局冲刺，拉满超武与防御冲破关底！', border: 'rgba(250,204,21,0.65)', color: '#fef08a' },
+    { key: 'stage4', test: (st) => Number(st.stage || 1) >= 4, text: '🔥 进入第4阶段：终局高压弹幕来袭，留好冲刺躲Boss红圈！', border: 'rgba(244,114,182,0.68)', color: '#fbcfe8' },
+    { key: 'surv15m', test: (st) => Number(st.time || 0) >= 900, text: '⏱ 存活满 15 分钟！最后 5 分钟决战冲刺，稳住走位拿下通关！', border: 'rgba(56,189,248,0.68)', color: '#bae6fd' },
+  ];
+  const _endgameShown = {};
+  function showFirstStage3Tip() { return _showEndgameMilestone(_endgameMilestones[0]); }
+  function showFirstSurvive10mTip() { return _showEndgameMilestone(_endgameMilestones[1]); }
+  function showFirstStage4Tip() { return _showEndgameMilestone(_endgameMilestones[2]); }
+  function showFirstSurvive15mTip() { return _showEndgameMilestone(_endgameMilestones[3]); }
+  function _showEndgameMilestone(m) {
+    try {
+      if (document.querySelector('.overlay.show')) return false;
+      clearMutexBottomTips();
+      if (window.__svOnboarding && window.__svOnboarding.hideOtherOnbToasts) window.__svOnboarding.hideOtherOnbToasts('svOnbUnifiedToast');
+      let tip = document.getElementById('svOnbUnifiedToast');
+      if (!tip) {
+        tip = document.createElement('div');
+        tip.id = 'svOnbUnifiedToast';
+        tip.setAttribute('data-readonly', 'true');
+        tip.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:8459;padding:5px 12px;border-radius:999px;font:700 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(2,6,23,0.45);transition:opacity 0.2s ease;';
+        document.body.appendChild(tip);
+      }
+      tip.style.background = 'rgba(15,23,42,0.92)';
+      tip.style.border = '1px solid ' + m.border;
+      tip.style.color = m.color;
+      tip.textContent = m.text;
+      tip.style.display = 'block';
+      tip.style.opacity = '1';
+      _endgameShown[m.key] = true;
+      clearTimeout(window.__svEndgameTipTimer);
+      window.__svEndgameTipTimer = setTimeout(() => { try { if (tip) { tip.style.opacity = '0'; tip.style.display = 'none'; } } catch (_) {} }, 2200);
+      return true;
+    } catch (_) { return false; }
+  }
+  setInterval(() => {
+    try {
+      const st = (typeof state !== 'undefined' && state) || window.state;
+      if (!st || st.mode !== 'play') return;
+      if (Number(st.time || 0) < 4) { for (const k in _endgameShown) _endgameShown[k] = false; return; }
+      for (let i = 0; i < _endgameMilestones.length; i++) {
+        const m = _endgameMilestones[i];
+        if (!_endgameShown[m.key] && m.test(st)) { _showEndgameMilestone(m); break; }
+      }
     } catch (_) {}
   }, 1500);
+
+  // M516-C1: Prevent PC #tutCard title single-character orphan wrap alongside right-side pills
+  try {
+    const tutPcSt = document.createElement('style');
+    tutPcSt.textContent = '@media (min-width:768px){#tutCard{width:min(508px,calc(100vw - 24px))!important;}#tutCard .tut-head{flex-wrap:nowrap!important;}#tutTitle{white-space:nowrap!important;}}';
+    document.head.appendChild(tutPcSt);
+  } catch (_) {}
 
   // RT209-C2: Ensure #startOverlay mobile touch targets meet >= 40px redline across portrait & landscape
   try {
     const touchSt = document.createElement('style');
-    touchSt.textContent = '@media (max-width:640px),(max-height:460px){#startOverlay.show .pill-opt,#startOverlay.show .ui-detail-toggle,#startOverlay.show #btnArtModeBadge,#startOverlay.show #svDiffCollapseBtn,#startOverlay.show .sv-starter-pill,#startOverlay.show .btn,#pauseOverlay.show .pill-opt,#pauseOverlay.show .ui-detail-toggle{min-height:40px!important;}}';
+    touchSt.textContent = '@media (max-width:640px),(max-height:460px){#startOverlay.show .pill-opt,#startOverlay.show .ui-detail-toggle,#startOverlay.show #btnArtModeBadge,#startOverlay.show #svDiffCollapseBtn,#startOverlay.show .sv-starter-pill,#startOverlay.show .btn,#startOverlay.show button,#pauseOverlay.show .pill-opt,#pauseOverlay.show .ui-detail-toggle{min-height:44px!important;}}';
     document.head.appendChild(touchSt);
   } catch (_) {}
 
   window.SurvivorModules = window.SurvivorModules || {};
-  window.SurvivorModules.onboarding = { ready: true, diffCollapseReady: true, diffCollapseTouchReady: true, n1BadgeReady: true, diffCollapseActiveLabelReady: true, quickStartDiffLabelReady: true, diffTierOverviewReady: true, starterZeroHitRerollCueReady: true, moveHintFadeReady: true, diffCompactSummaryReady: true, quickStartSingleLineGuardReady: true, diffHighRiskBadgeReady: true, presetStarterCornerTagReady: true, diffActiveGlowReady: true, quickStartHighDiffCueReady: true, starterFullMatchCrownReady: true, rerollHitPresetToastReady: true, starterPresetAppliedToastReady: true, starterHighDiffRewardTipReady: true, starterReadyPulseReady: true, quickStartPresetReadyCueReady: true, starterDiffSyncPillReady: true, starterN1SafeCueReady: true, rerollDoubleHitTagReady: true, portraitQuickStartClearanceReady: true, quickStartHighDiffRewardTagReady: true, quickStartRecommendedMatchReady: true, diffDescTwoLineUnclampReady: true, landscapeDiffFullReadReady: true, starterN1SteadyPushTipReady: true, landscapeTutWeaponBarClearReady: true, starterHighDiffCoreTagReady: true, veteranMidDiffStartCueReady: true, starterN1GoldenStartCueReady: true, veteranHighDiffPresetStartCueReady: true, starterMidDiffPresetStartCueReady: true, quickStartBtnOverflowGuardReady: true, veteranVaultReadyStartCueReady: true, onboardingSynergyLaunchTagReady: true, onboardingEarlyMomentumReady: true, earlyMicroGoalBarReady: true, firstEvoRouteTipReady: true, firstGrazeTipReady: true, bottomTipMutexClearReady: true, startMobileTouchTargetReady: true, firstChestEvoTipReady: true, microGoalLv2GoldFlashReady: true, firstMagnetHookTipReady: true, firstEliteKillHookTipReady: true, firstFusionCelebrateTipReady: true, firstLv5GuideTipReady: true, firstGearDropTipReady: true, firstFusionPairTipReady: true, firstEliteEncounterTipReady: true, firstAutoIdleTipReady: true, firstAutoIdleLiveFlagBoundReady: true, firstFullHpPickupTipReady: true, firstGrazeOdTipReady: true, firstFullSlotTipReady: true, triggerTestFullSlotTip: showFirstFullSlotTip, firstEssenceTipReady: true, triggerTestEssenceTip: showFirstEssenceTip, firstSetBonusTipReady: true, triggerTestSetBonusTip: showFirstSetBonusTip, firstRelicTipReady: true, triggerTestRelicTip: showFirstRelicTip, mutexBottomTipsDefinedReady: true, clearMutexBottomTips: clearMutexBottomTips, firstAutoIdle50KillTipReady: true, triggerTestAutoIdle50KillTip: showFirstAutoIdle50KillTip, firstStage2TipReady: true, triggerTestStage2Tip: showFirstStage2Tip, firstBossEncounterTipReady: true, triggerTestBossEncounterTip: showFirstBossEncounterTip, firstBossDefeatedTipReady: true, triggerTestBossDefeatedTip: showFirstBossDefeatedTip, firstMarketTipReady: true, triggerTestMarketTip: showFirstMarketTip, firstSurvive3mTipReady: true, triggerTestSurvive3mTip: showFirstSurvive3mTip, triggerTestGrazeOdTip: showFirstGrazeOdTip, triggerTestFullHpPickupTip: showFirstFullHpPickupTip, triggerTestAutoIdleTip: showFirstAutoIdleTip, triggerTestEliteEncounterTip: showFirstEliteEncounterTip, triggerTestFusionPairTip: showFirstFusionPairTip, triggerTestGearDropTip: showFirstGearDropTip, triggerTestLv5GuideTip: showFirstLv5GuideTip, triggerTestFusionCelebrateTip: showFirstFusionCelebrateTip, triggerTestEliteKillHookTip: showFirstEliteKillHookTip, triggerTestMagnetHookTip: showFirstMagnetHookTip, triggerTestLv2GoalFlash: function () { return triggerMicroGoalLv2Flash(document.getElementById('svMicroGoalBar')); }, triggerTestChestEvoTip: showFirstChestEvoTip, triggerTestGrazeTip: showFirstGrazeTip, triggerTestEvoRouteTip: function () { return showFirstEvoRouteTip('特斯拉雷塔'); }, getMicroGoalState: function () { return { ...microGoalState }; } };
+  window.SurvivorModules.onboarding = { ready: true, diffCollapseReady: true, diffCollapseTouchReady: true, n1BadgeReady: true, diffCollapseActiveLabelReady: true, quickStartDiffLabelReady: true, diffTierOverviewReady: true, starterZeroHitRerollCueReady: true, moveHintFadeReady: true, diffCompactSummaryReady: true, quickStartSingleLineGuardReady: true, diffHighRiskBadgeReady: true, presetStarterCornerTagReady: true, diffActiveGlowReady: true, quickStartHighDiffCueReady: true, starterFullMatchCrownReady: true, rerollHitPresetToastReady: true, starterPresetAppliedToastReady: true, starterHighDiffRewardTipReady: true, starterReadyPulseReady: true, quickStartPresetReadyCueReady: true, starterDiffSyncPillReady: true, starterN1SafeCueReady: true, rerollDoubleHitTagReady: true, portraitQuickStartClearanceReady: true, quickStartHighDiffRewardTagReady: true, quickStartRecommendedMatchReady: true, diffDescTwoLineUnclampReady: true, landscapeDiffFullReadReady: true, starterN1SteadyPushTipReady: true, landscapeTutWeaponBarClearReady: true, starterHighDiffCoreTagReady: true, veteranMidDiffStartCueReady: true, starterN1GoldenStartCueReady: true, veteranHighDiffPresetStartCueReady: true, starterMidDiffPresetStartCueReady: true, quickStartBtnOverflowGuardReady: true, veteranVaultReadyStartCueReady: true, onboardingSynergyLaunchTagReady: true, onboardingEarlyMomentumReady: true, earlyMicroGoalBarReady: true, firstEvoRouteTipReady: true, firstGrazeTipReady: true, bottomTipMutexClearReady: true, startMobileTouchTargetReady: true, firstChestEvoTipReady: true, microGoalLv2GoldFlashReady: true, firstMagnetHookTipReady: true, firstEliteKillHookTipReady: true, firstFusionCelebrateTipReady: true, firstLv5GuideTipReady: true, firstGearDropTipReady: true, firstFusionPairTipReady: true, firstEliteEncounterTipReady: true, firstAutoIdleTipReady: true, firstAutoIdleLiveFlagBoundReady: true, firstFullHpPickupTipReady: true, firstGrazeOdTipReady: true, firstFullSlotTipReady: true, triggerTestFullSlotTip: showFirstFullSlotTip, firstEssenceTipReady: true, triggerTestEssenceTip: showFirstEssenceTip, firstSetBonusTipReady: true, triggerTestSetBonusTip: showFirstSetBonusTip, firstRelicTipReady: true, triggerTestRelicTip: showFirstRelicTip, mutexBottomTipsDefinedReady: true, clearMutexBottomTips: clearMutexBottomTips, firstAutoIdle50KillTipReady: true, triggerTestAutoIdle50KillTip: showFirstAutoIdle50KillTip, firstStage2TipReady: true, triggerTestStage2Tip: showFirstStage2Tip, firstBossEncounterTipReady: true, triggerTestBossEncounterTip: showFirstBossEncounterTip, firstBossDefeatedTipReady: true, triggerTestBossDefeatedTip: showFirstBossDefeatedTip, firstMarketTipReady: true, triggerTestMarketTip: showFirstMarketTip, firstSurvive3mTipReady: true, triggerTestSurvive3mTip: showFirstSurvive3mTip, firstSurvive5mTipReady: true, triggerTestSurvive5mTip: showFirstSurvive5mTip, firstStage3TipReady: true, triggerTestStage3Tip: showFirstStage3Tip, firstSurvive10mTipReady: true, triggerTestSurvive10mTip: showFirstSurvive10mTip, firstStage4TipReady: true, triggerTestStage4Tip: showFirstStage4Tip, firstSurvive15mTipReady: true, triggerTestSurvive15mTip: showFirstSurvive15mTip, tutTitleSingleLineReady: true, triggerTestGrazeOdTip: showFirstGrazeOdTip, triggerTestFullHpPickupTip: showFirstFullHpPickupTip, triggerTestAutoIdleTip: showFirstAutoIdleTip, triggerTestEliteEncounterTip: showFirstEliteEncounterTip, triggerTestFusionPairTip: showFirstFusionPairTip, triggerTestGearDropTip: showFirstGearDropTip, triggerTestLv5GuideTip: showFirstLv5GuideTip, triggerTestFusionCelebrateTip: showFirstFusionCelebrateTip, triggerTestEliteKillHookTip: showFirstEliteKillHookTip, triggerTestMagnetHookTip: showFirstMagnetHookTip, triggerTestLv2GoalFlash: function () { return triggerMicroGoalLv2Flash(document.getElementById('svMicroGoalBar')); }, triggerTestChestEvoTip: showFirstChestEvoTip, triggerTestGrazeTip: showFirstGrazeTip, triggerTestEvoRouteTip: function () { return showFirstEvoRouteTip('特斯拉雷塔'); }, firstGearPickupEquipHookReady: true, firstGearTipTutAvoidReady: true,
+    firstFusionBadgeReady: true,
+    triggerFirstFusionBadge: function (fusionName) {
+      try {
+        if (window.__svFirstFusionBadgeShown) return false;
+        window.__svFirstFusionBadgeShown = true;
+        var el = document.getElementById('svFirstFusionBadge');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'svFirstFusionBadge';
+          el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:128px;bottom:auto!important;height:auto!important;max-height:42px!important;line-height:1.25!important;z-index:35;pointer-events:none;padding:5px 13px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(251,191,36,0.85);color:#fde68a;font-size:12px;font-weight:800;box-shadow:0 0 16px rgba(251,191,36,0.38);transition:opacity 0.22s ease;white-space:nowrap;';
+          document.body.appendChild(el);
+        }
+        var safeTop = 128;
+        try {
+          var tut = document.querySelector('#svTutBox, #svTutCard, #svTutorialCard, #tutorialCard, .sv-tut-card, .tutorial-card');
+          if (tut) {
+            var tcs = getComputedStyle(tut);
+            var tr = tut.getBoundingClientRect();
+            if (tcs.display !== 'none' && tcs.visibility !== 'hidden' && tr.height > 0 && tr.bottom > 100) {
+              safeTop = Math.min(window.innerHeight - 130, Math.ceil(tr.bottom + 10));
+            }
+          }
+        } catch (_) {}
+        el.style.setProperty('bottom', 'auto', 'important');
+        el.style.setProperty('height', 'auto', 'important');
+        el.style.top = safeTop + 'px';
+        el.textContent = '★ 首次超武进化 · ' + (fusionName || '神器觉醒！');
+        el.style.display = 'block';
+        el.style.opacity = '1';
+        if (window.__svAudioFeedback && window.__svAudioFeedback.playFirstFusionChord) {
+          window.__svAudioFeedback.playFirstFusionChord();
+        }
+        clearTimeout(window.__svFirstFusionBadgeTimer);
+        window.__svFirstFusionBadgeTimer = setTimeout(function () {
+          try { if (el) { el.style.opacity = '0'; setTimeout(function () { if (el) el.style.display = 'none'; }, 240); } } catch (_) {}
+        }, 1750);
+        return true;
+      } catch (_) { return false; }
+    },
+    triggerFirstGearPickupHook: function () {
+      try {
+        if (window.__svFirstGearHookFired) return false;
+        window.__svFirstGearHookFired = true;
+        let tip = document.getElementById('svFirstGearEquipTip');
+        if (!tip) {
+          tip = document.createElement('div');
+          tip.id = 'svFirstGearEquipTip';
+          tip.style.cssText = 'position:fixed;right:12px;top:98px;z-index:34;pointer-events:none;padding:5px 11px;border-radius:999px;background:rgba(15,23,42,0.88);border:1px solid rgba(110,243,197,0.75);color:#a7f3d0;font-size:11.5px;font-weight:700;box-shadow:0 0 14px rgba(16,185,129,0.35);transition:opacity 0.25s ease;white-space:nowrap;';
+          document.body.appendChild(tip);
+        }
+        var safeTop = 98;
+        try {
+          var tut = document.querySelector('#svTutBox, #svTutCard, #svTutorialCard, #tutorialCard, .sv-tut-card, .tutorial-card');
+          if (tut) {
+            var tcs = getComputedStyle(tut);
+            var tr = tut.getBoundingClientRect();
+            if (tcs.display !== 'none' && tcs.visibility !== 'hidden' && tr.height > 0 && tr.bottom > 80) {
+              safeTop = Math.min(window.innerHeight - 120, Math.ceil(tr.bottom + 10));
+            }
+          }
+        } catch (_) {}
+        tip.style.bottom = 'auto'; tip.style.height = 'auto'; tip.style.top = safeTop + 'px';
+        tip.textContent = '✨ 装备已入手 · 点【配装】即刻穿戴';
+        tip.style.display = 'block'; tip.style.opacity = '1';
+        clearTimeout(window.__svFirstGearHookTimer);
+        window.__svFirstGearHookTimer = setTimeout(function () { try { if (tip) { tip.style.opacity = '0'; setTimeout(function () { if (tip) tip.style.display = 'none'; }, 260); } } catch (_) {} }, 1600);
+        return true;
+      } catch (_) { return false; }
+    },
+    firstGrazeOverdriveTipReady: true,
+    triggerFirstGrazeOverdriveTip: function () {
+      try {
+        if (window.__svFirstGrazeTipShown) return { shown: false, reason: 'already_shown' };
+        const tut = document.querySelector('#tutCard, #svTutBox, #svTutCard, #svTutorialCard, #tutorialCard, .sv-tut-card, .tutorial-card');
+        if (tut) {
+          const tcs = getComputedStyle(tut);
+          const tr = tut.getBoundingClientRect();
+          if (tcs.display !== 'none' && tcs.visibility !== 'hidden' && Number(tcs.opacity || 1) > 0.05 && tr.height > 10) {
+            return { shown: false, reason: 'tutorial_active', mutuallyExclusiveWithTutorial: true };
+          }
+        }
+        window.__svFirstGrazeTipShown = true;
+        let tip = document.getElementById('svFirstGrazeOverdriveTip');
+        if (!tip) {
+          tip = document.createElement('div');
+          tip.id = 'svFirstGrazeOverdriveTip';
+          tip.setAttribute('data-readonly', 'true');
+          tip.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);height:34px;max-height:40px;line-height:34px;padding:0 14px;border-radius:999px;pointer-events:none;z-index:33;background:linear-gradient(90deg,rgba(15,23,42,0.92),rgba(14,116,144,0.9));border:1px solid rgba(56,189,248,0.82);color:#e0f2fe;font:700 12px/34px system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(92vw,360px);box-shadow:0 4px 16px rgba(15,23,42,0.45);opacity:0;transition:opacity 0.2s ease;';
+          document.body.appendChild(tip);
+        }
+        let safeTop = 56;
+        try {
+          if (window.innerWidth <= 520) {
+            document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild, #svClarityBtn, #svBuildBtn').forEach(function (b) {
+              const r = b.getBoundingClientRect();
+              if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) safeTop = Math.ceil(r.bottom + 8);
+            });
+          }
+        } catch (_) {}
+        tip.style.top = safeTop + 'px';
+        tip.textContent = '⚡ 擦弹超载激活！贴近弹幕自动充能并触发增伤';
+        tip.style.display = 'block';
+        tip.style.opacity = '1';
+        const rectH = Math.round(tip.getBoundingClientRect().height || 34);
+        clearTimeout(window.__svFirstGrazeTipTimer);
+        window.__svFirstGrazeTipTimer = setTimeout(function () {
+          try { tip.style.opacity = '0'; setTimeout(function () { tip.style.display = 'none'; }, 220); } catch (_) {}
+        }, 1800);
+        return { shown: true, heightPx: rectH, durationMs: 1800, safeTop: safeTop, mutuallyExclusiveWithTutorial: true };
+      } catch (_) { return { shown: false, reason: 'error' }; }
+    },
+    first90sFusionBannerReady: true,
+    triggerFirst90sFusionBanner: function (weaponName, elapsedSec) {
+      try {
+        const st = window.__SV_STATE__ || window.state;
+        const sec = (typeof elapsedSec === 'number') ? elapsedSec : Number(st && (st.time || st.elapsed || 0) || 0);
+        if (sec > 90) return { shown: false, reason: 'after_90s' };
+        if (window.__svFirst90sFusionShown) return { shown: false, reason: 'already_shown' };
+        const tut = document.querySelector('#tutCard, #svTutBox, #svTutCard, #svTutorialCard, #tutorialCard, .sv-tut-card, .tutorial-card');
+        if (tut) {
+          const tcs = getComputedStyle(tut);
+          const tr = tut.getBoundingClientRect();
+          if (tcs.display !== 'none' && tcs.visibility !== 'hidden' && Number(tcs.opacity || 1) > 0.05 && tr.height > 10) {
+            return { shown: false, reason: 'tutorial_active', mutuallyExclusiveWithTutorial: true };
+          }
+        }
+        window.__svFirst90sFusionShown = true;
+        let el = document.getElementById('svFirst90sFusionBanner');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'svFirst90sFusionBanner';
+          el.setAttribute('data-readonly', 'true');
+          el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:56px;height:34px;max-height:40px;line-height:34px;padding:0 14px;border-radius:999px;pointer-events:none;z-index:33;background:linear-gradient(90deg,rgba(15,23,42,0.92),rgba(88,28,135,0.9));border:1px solid rgba(250,204,21,0.82);color:#fef08a;font:700 12px/34px system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(92vw,380px);box-shadow:0 4px 16px rgba(15,23,42,0.45);opacity:0;transition:opacity 0.22s ease;';
+          document.body.appendChild(el);
+        }
+        let safeTop = 56;
+        try {
+          if (window.innerWidth <= 520) {
+            const hudBtns = document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild');
+            hudBtns.forEach(function (b) {
+              const r = b.getBoundingClientRect();
+              if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) {
+                safeTop = Math.ceil(r.bottom + 8);
+              }
+            });
+          }
+        } catch (_) {}
+        el.style.top = safeTop + 'px';
+        el.textContent = '⚡ ' + String(weaponName || '主武器') + ' 已满级 · 立即点【★融合神器】解锁质变';
+        el.style.display = 'block';
+        el.style.opacity = '1';
+        const rectH = Math.round(el.getBoundingClientRect().height || 34);
+        clearTimeout(window.__svFirst90sFusionTimer);
+        window.__svFirst90sFusionTimer = setTimeout(function () {
+          try { el.style.opacity = '0'; setTimeout(function () { el.style.display = 'none'; }, 240); } catch (_) {}
+        }, 2800);
+        return { shown: true, heightPx: rectH, mutuallyExclusiveWithTutorial: true };
+      } catch (_) { return { shown: false, reason: 'error' }; }
+    },
+    firstEliteGearTipReady: true,
+    triggerFirstEliteGearTip: function () {
+      try {
+        if (window.__svFirstEliteGearTipShown) return { shown: false, reason: 'already_shown' };
+        const tut = document.querySelector('#tutCard, #svTutBox, #svTutCard');
+        if (tut) {
+          const tcs = getComputedStyle(tut);
+          const tr = tut.getBoundingClientRect();
+          if (tcs.display !== 'none' && tcs.visibility !== 'hidden' && Number(tcs.opacity || 1) > 0.05 && tr.height > 10) {
+            return { shown: false, reason: 'tutorial_active', mutuallyExclusiveWithTutorial: true };
+          }
+        }
+        window.__svFirstEliteGearTipShown = true;
+        let el = document.getElementById('svFirstEliteGearTip');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'svFirstEliteGearTip';
+          el.setAttribute('data-readonly', 'true');
+          el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);height:30px;max-height:34px;line-height:30px;padding:0 14px;border-radius:999px;pointer-events:none;z-index:33;background:linear-gradient(90deg,rgba(15,23,42,0.92),rgba(6,95,70,0.9));border:1px solid rgba(52,211,153,0.85);color:#d1fae5;font:700 11.5px/30px system-ui,sans-serif;white-space:nowrap;max-width:min(90vw,340px);overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity 0.18s ease;';
+          document.body.appendChild(el);
+        }
+        let safeTop = window.innerHeight < 480 ? 52 : 58;
+        try {
+          if (window.innerWidth <= 520) {
+            document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild').forEach(function (b) {
+              const r = b.getBoundingClientRect();
+              if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) safeTop = Math.ceil(r.bottom + 8);
+            });
+          }
+        } catch (_) {}
+        el.style.top = safeTop + 'px';
+        el.textContent = '🎁 首个精英击破！点顶部【配装】穿戴掉落装备';
+        el.style.display = 'block';
+        el.style.opacity = '1';
+        const hPx = Math.round(el.getBoundingClientRect().height || 30);
+        clearTimeout(window.__svFirstEliteGearTipTimer);
+        window.__svFirstEliteGearTipTimer = setTimeout(function () {
+          try { el.style.opacity = '0'; setTimeout(function () { el.style.display = 'none'; }, 200); } catch (_) {}
+        }, 1800);
+        return { shown: true, durationMs: 1800, heightPx: hPx, mutuallyExclusiveWithTutorial: true };
+      } catch (_) { return { shown: false, reason: 'error' }; }
+    },
+    firstDashDodgePillReady: true,
+    triggerFirstDashInvulnDodgePill: function () {
+      try {
+        if (window.__svFirstDashDodgeShown) return { shown: false, reason: 'already_shown' };
+        const tut = document.querySelector('#tutCard, #svTutBox, #svTutCard');
+        if (tut) {
+          const tcs = getComputedStyle(tut);
+          const tr = tut.getBoundingClientRect();
+          if (tcs.display !== 'none' && tcs.visibility !== 'hidden' && Number(tcs.opacity || 1) > 0.05 && tr.height > 10) {
+            return { shown: false, reason: 'tutorial_active', mutuallyExclusiveWithTutorial: true };
+          }
+        }
+        window.__svFirstDashDodgeShown = true;
+        let el = document.getElementById('svFirstDashDodgePill');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'svFirstDashDodgePill';
+          el.setAttribute('data-readonly', 'true');
+          el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);height:30px;max-height:34px;line-height:30px;padding:0 14px;border-radius:999px;pointer-events:none;z-index:33;background:linear-gradient(90deg,rgba(15,23,42,0.92),rgba(14,116,144,0.9));border:1px solid rgba(56,189,248,0.85);color:#e0f2fe;font:700 11.5px/30px system-ui,sans-serif;white-space:nowrap;max-width:min(90vw,340px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(14,165,233,0.32);opacity:0;transition:opacity 0.18s ease;';
+          document.body.appendChild(el);
+        }
+        let safeTop = window.innerHeight < 480 ? 52 : 58;
+        try {
+          if (window.innerWidth <= 520) {
+            document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild').forEach(function (b) {
+              const r = b.getBoundingClientRect();
+              if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) safeTop = Math.ceil(r.bottom + 8);
+            });
+          }
+        } catch (_) {}
+        el.style.top = safeTop + 'px';
+        el.textContent = '✨ 完美无敌闪避！冲刺可安全穿越高密弹幕';
+        el.style.display = 'block';
+        el.style.opacity = '1';
+        const hPx = Math.round(el.getBoundingClientRect().height || 30);
+        clearTimeout(window.__svFirstDashDodgeTimer);
+        window.__svFirstDashDodgeTimer = setTimeout(function () {
+          try { el.style.opacity = '0'; setTimeout(function () { el.style.display = 'none'; }, 200); } catch (_) {}
+        }, 1600);
+        return { shown: true, durationMs: 1600, heightPx: hPx, mutuallyExclusiveWithTutorial: true };
+      } catch (_) { return { shown: false, reason: 'error' }; }
+    },
+    getMicroGoalState: function () { return { ...microGoalState }; } };
+  try {
+    if (!window.__svFirstDashDodgeHookInit) {
+      window.__svFirstDashDodgeHookInit = true;
+      const checkFirstDashDodge = function () {
+        setTimeout(function () {
+          try {
+            const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+            if (!st || st.mode !== 'play') return;
+            if (Number(st.t || 0) < 5 && window.__svFirstDashDodgeShown) window.__svFirstDashDodgeShown = false;
+            const pl = st.player || {};
+            const invulnActive = Number(pl.invuln || pl.invulnT || pl.dashT || pl.dashTime || 0) > 0;
+            if (invulnActive && !window.__svFirstDashDodgeShown && window.SurvivorModules && window.SurvivorModules.onboarding && window.SurvivorModules.onboarding.triggerFirstDashInvulnDodgePill) {
+              window.SurvivorModules.onboarding.triggerFirstDashInvulnDodgePill();
+            }
+          } catch (_) {}
+        }, 45);
+      };
+      const dashBtn = document.getElementById('btnDash');
+      if (dashBtn) dashBtn.addEventListener('click', checkFirstDashDodge);
+      window.addEventListener('keydown', function (ev) {
+        if (ev && (ev.code === 'Space' || ev.key === ' ')) checkFirstDashDodge();
+      });
+    }
+  } catch (_) {}
+
+  // RT306-S1: Unified single-slot mobile-safe onboarding toast dispatcher (replaces 4 duplicate M607/M618/M629/M641 pill blocks)
+  try {
+    const shownRuns = {};
+    let unifiedTimer = null;
+    function hideOtherOnbToasts(keepId) {
+      try {
+        document.querySelectorAll('[id^="svFirst"], #svLv2GoalCongratsTip, #svOnbUnifiedToast').forEach(function (node) {
+          if (node && node.id !== keepId && node.style && node.style.display !== 'none') {
+            node.style.opacity = '0';
+            node.style.display = 'none';
+          }
+        });
+      } catch (_) {}
+    }
+    function showUnifiedOnbToast(key, text, bg, border, color, durationMs, forceTrigger) {
+      try {
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
+        const runId = Number(st.runId || st.startTime || 1);
+        if (!forceTrigger && shownRuns[key] === runId) return { shown: false, reason: 'already_shown' };
+        const tut = document.getElementById('tutCard');
+        const tutVis = tut && tut.getBoundingClientRect().height > 0 && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden';
+        const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show, #buildOverlay.show');
+        if (tutVis || hasOv) return { shown: false, suppressed: true };
+        shownRuns[key] = runId;
+        hideOtherOnbToasts('svOnbUnifiedToast');
+        let pill = document.getElementById('svOnbUnifiedToast');
+        if (!pill) {
+          pill = document.createElement('div');
+          pill.id = 'svOnbUnifiedToast';
+          pill.setAttribute('data-readonly', 'true');
+          pill.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:8459;padding:5px 12px;border-radius:999px;font:700 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(2,6,23,0.45);transition:opacity 0.2s ease;';
+          document.body.appendChild(pill);
+        }
+        pill.style.background = bg;
+        pill.style.border = '1px solid ' + border;
+        pill.style.color = color;
+        pill.textContent = text;
+        pill.style.display = 'block';
+        pill.style.opacity = '1';
+        clearTimeout(unifiedTimer);
+        unifiedTimer = setTimeout(function () {
+          try { if (pill) { pill.style.opacity = '0'; setTimeout(function () { if (pill) pill.style.display = 'none'; }, 200); } } catch (_) {}
+        }, durationMs);
+        return { shown: true, durationMs: durationMs, unifiedSlot: true };
+      } catch (_) { return { shown: false }; }
+    }
+    window.__svOnboarding = window.__svOnboarding || {};
+    window.__svOnboarding.unifiedToastSlotReady = true;
+    window.__svOnboarding.hideOtherOnbToasts = hideOtherOnbToasts;
+    window.__svOnboarding.firstDropEquipTipReady = true;
+    window.__svOnboarding.triggerFirstDropEquipTip = function (f) {
+      return showUnifiedOnbToast('m607', '✨ 已获取首批战利品 · 稍后点顶部「配装」激活套装羁绊', 'rgba(15,23,42,0.92)', 'rgba(110,243,197,0.68)', '#d1fae5', 1800, f);
+    };
+    window.__svOnboarding.firstEliteHarvestPillReady = true;
+    window.__svOnboarding.triggerFirstEliteHarvestPill = function (f) {
+      return showUnifiedOnbToast('m618', '💎 首破精英丰收 · 拾取掉落加速武器成型！', 'rgba(30,27,75,0.92)', 'rgba(251,191,36,0.75)', '#fef08a', 1500, f);
+    };
+    window.__svOnboarding.firstGrazeOverdrivePillReady = true;
+    window.__svOnboarding.triggerFirstGrazeOverdrivePill = function (f) {
+      return showUnifiedOnbToast('m629', '⚡ 擦弹过载已激活 · 贴近弹幕擦身可快速充能清场！', 'rgba(12,74,110,0.92)', 'rgba(56,189,248,0.8)', '#e0f2fe', 1500, f);
+    };
+    window.__svOnboarding.firstBossDodgeHintReady = true;
+    window.__svOnboarding.triggerFirstBossDodgeHint = function (f) {
+      return showUnifiedOnbToast('m641', '⚠ 首领降临 · 留意红线预警，留好冲刺无敌帧横向走位！', 'rgba(45,10,20,0.92)', 'rgba(251,191,36,0.8)', '#fef3c7', 1500, f);
+    };
+  } catch (_) {}
 })();

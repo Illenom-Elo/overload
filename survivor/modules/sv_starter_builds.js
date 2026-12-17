@@ -246,6 +246,7 @@
       btn.appendChild(lblSpan);
       btn.dataset.presetId = preset.id;
       btn.setAttribute('data-starter-id', preset.id);
+      btn.dataset.archetype = preset.id;
       btn.setAttribute('aria-pressed', 'false');
       btn.addEventListener('click', function () {
         activePreset = preset;
@@ -411,6 +412,7 @@
     grid.addEventListener('click', function () { setTimeout(syncMatchedPresetPills, 20); });
     applyReplayPref();
     setTimeout(syncMatchedPresetPills, 40);
+    setTimeout(function () { if (window.__svStarterBuilds && window.__svStarterBuilds.applyRecommendedArchetypeHighlight) window.__svStarterBuilds.applyRecommendedArchetypeHighlight(); if (window.__svStarterBuilds && window.__svStarterBuilds.renderCareerMilestoneBar) window.__svStarterBuilds.renderCareerMilestoneBar(); }, 80);
     if (typeof MutationObserver !== 'undefined') {
       new MutationObserver(function () {
         if (!applyReplayPref() && activePreset) applyPreset(activePreset, grid, hintEl, false);
@@ -426,5 +428,66 @@
   }
 
   window.__svStarterBuilds = { starterPillAriaReady: true, starterSelectedAttrReady: true, starterPresetCountAttrReady: true, starterMatchedWeaponsAttrReady: true, turboModeToggleReady: true, isTurboMode: function () { return Boolean(window.__svTurboApi && window.__svTurboApi.isTurboMode()); }, setTurboMode: function (v) { if (window.__svTurboApi) window.__svTurboApi.setTurboMode(v); },
-    portraitSwipeReady: true, landscapeTouchReady: true, replayPrefSyncReady: true, prefSourceLabelReady: true, matchedPillHighlightReady: true, portraitFadeMaskReady: true, scrollArrowHintReady: true, starterFusionTargetReady: true, starterMatchBadgeReady: true, starterPoolHitCountReady: true, starterMatchScrollCueReady: true, starterPickCenterCueReady: true, starterPresetMatchNameCueReady: true, mobileCompactPillReady: true, landscapeCompactPillReady: true, starterCoreAlignedBadgeReady: true, starterMultiPresetPoolTagReady: true, starterAllPresetJackpotTagReady: true, starterVeteranDualPresetTagReady: true, starterStripOverflowGuardReady: true, starterNewbieCopyPresetTagReady: true, starterTargetEvoNameReady: true, starterStripPortraitNoClipReady: true, ready: true, startPanelNoTopClipReady: true, starterTaglineReady: true, count: PRESETS.length };
+    portraitSwipeReady: true, landscapeTouchReady: true, replayPrefSyncReady: true, prefSourceLabelReady: true, matchedPillHighlightReady: true, portraitFadeMaskReady: true, scrollArrowHintReady: true, starterFusionTargetReady: true, starterMatchBadgeReady: true, starterPoolHitCountReady: true, starterMatchScrollCueReady: true, starterPickCenterCueReady: true, starterPresetMatchNameCueReady: true, mobileCompactPillReady: true, landscapeCompactPillReady: true, starterCoreAlignedBadgeReady: true, starterMultiPresetPoolTagReady: true, starterAllPresetJackpotTagReady: true, starterVeteranDualPresetTagReady: true, starterStripOverflowGuardReady: true, starterNewbieCopyPresetTagReady: true, starterTargetEvoNameReady: true, starterStripPortraitNoClipReady: true, ready: true, startPanelNoTopClipReady: true, starterTaglineReady: true,
+    recommendedArchetypeHighlightReady: true,
+    rt273StartOverlayAndM547Ready: true,
+    startCareerMilestoneBarReady: true,
+    renderCareerMilestoneBar: function () {
+      try {
+        let meta = {};
+        try { meta = JSON.parse(localStorage.getItem('survivor_meta_v2') || '{}'); } catch (_) {}
+        const runs = Math.max(0, Number(meta.runs) || 0);
+        const tiers = [3, 10, 25, 50, 100];
+        const nextGoal = tiers.find((t) => runs < t) || (Math.ceil((runs + 1) / 50) * 50);
+        const remain = Math.max(0, nextGoal - runs);
+        const pct = Math.min(100, Math.round((runs / nextGoal) * 100));
+        const host = document.getElementById('svStarterStrip') || document.getElementById('startOverlay');
+        if (!host) return { rendered: false, readOnly: true, runs: runs, nextGoal: nextGoal };
+        let bar = document.getElementById('svStartCareerBar');
+        if (!bar) {
+          bar = document.createElement('div');
+          bar.id = 'svStartCareerBar';
+          bar.style.cssText = 'display:inline-flex;align-items:center;gap:6px;max-height:26px;padding:2px 8px;border-radius:999px;background:rgba(15,23,42,0.72);border:1px solid rgba(147,197,253,0.4);color:#cbd5e1;font:600 10.5px/1.2 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;box-sizing:border-box;';
+          host.appendChild(bar);
+        }
+        bar.textContent = '🏅 生涯进度 ' + runs + '/' + nextGoal + ' 局（再战 ' + remain + ' 局解锁新里程碑 · ' + pct + '%）';
+        bar.dataset.readOnly = '1';
+        return { rendered: true, readOnly: true, runs: runs, nextGoal: nextGoal, remain: remain };
+      } catch (_) { return { rendered: false, readOnly: true }; }
+    },
+    applyRecommendedArchetypeHighlight: function () {
+      try {
+        const rawRec = (localStorage.getItem('sv_recommended_next_archetype') || '').trim();
+        const cards = document.querySelectorAll('.sv-starter-pill,[data-preset-id],[data-starter-id],[data-preset],[data-weapon],[data-archetype],.starter-card,.preset-pill');
+        cards.forEach((el) => {
+          if (el.dataset && el.dataset.svRecommended === '1') {
+            el.style.outline = '';
+            delete el.dataset.svRecommended;
+          }
+        });
+        if (!rawRec) return false;
+        const recLow = rawRec.toLowerCase();
+        const aliasMap = {
+          rail: ['rail', 'railstorm', 'rail_sniper', 'pulse_repeater', '磁轨', '脉冲', '电弧'],
+          blade: ['blade', 'bladehive', 'plasma_orbit', 'aegis_hammer', '熔火', '光刃', '蜂群'],
+          frost: ['frost', 'frostshatter', 'frost_beam', 'cryo_core', '极寒', '冻束', '冰核']
+        };
+        let matched = 0;
+        for (let i = 0; i < cards.length; i++) {
+          const c = cards[i];
+          const pid = ((c.dataset && (c.dataset.presetId || c.dataset.starterId || c.dataset.preset || c.dataset.weapon || c.dataset.archetype)) || '').toLowerCase();
+          const aliases = aliasMap[pid] || [];
+          const hit = (pid && (pid === recLow || aliases.some((a) => recLow.includes(a) || a.includes(recLow)))) ||
+            (c.textContent && c.textContent.toLowerCase().includes(recLow));
+          if (hit) {
+            c.style.outline = '2px solid rgba(110,243,197,0.85)';
+            c.dataset.svRecommended = '1';
+            matched++;
+            break;
+          }
+        }
+        return matched > 0;
+      } catch (_) { return false; }
+    },
+    count: PRESETS.length };
 })();

@@ -237,6 +237,68 @@
       syncTutToastGuard();
       const st = getState();
       const anyModal = document.querySelector('.overlay.show');
+      const _bossActiveM520 = Boolean(st && st.mode === 'play' && st.bossSpawned && !st.bossDefeated && st.activeBoss && !st.activeBoss.dead);
+      if (document.body) { const _bwEl = document.getElementById('bossBarWrap'); const _bwVis = Boolean(_bwEl && (_bwEl.classList.contains('show') || (getComputedStyle(_bwEl).display !== 'none' && _bwEl.offsetHeight > 0))); document.body.classList.toggle('sv-boss-active', Boolean(_bossActiveM520 || _bwVis));
+        const _modalOpen = ['levelOverlay','relicOverlay','curseOverlay','marketOverlay'].some(function(mid){ const el = document.getElementById(mid); return Boolean(el && el.classList.contains('show')); });
+        document.body.classList.toggle('sv-modal-open', _modalOpen);
+      }
+      // M530/M531: Track Boss start/defeat TTK samples and fire loot beam on kill
+      try {
+        if (!Array.isArray(window.__svBossTtkSamples)) window.__svBossTtkSamples = [];
+        if (boss && boss.hp > 0) {
+          const _bk = String(boss.id || boss.name || 'boss') + '_' + String(st.stage || 1);
+          if (window.__svActiveBossKey !== _bk) {
+            window.__svActiveBossKey = _bk;
+            window.__svActiveBossStartT = Number(st.elapsed || st.time || 0) || (Date.now() / 1000);
+            window.__svBossExecFiredKey = null;
+          }
+          const _bwExec = document.getElementById('bossBarWrap');
+          const _inExec = Boolean(boss.maxHp > 0 && (boss.hp / boss.maxHp) <= 0.15);
+          if (_bwExec) _bwExec.classList.toggle('sv-boss-exec-pulse', _inExec);
+          if (_inExec && window.__svBossExecFiredKey !== _bk) {
+            window.__svBossExecFiredKey = _bk;
+            let _tgE = document.getElementById('svBossPhaseTelegraph');
+            if (!_tgE) { _tgE = document.createElement('div'); _tgE.id = 'svBossPhaseTelegraph'; document.body.appendChild(_tgE); }
+            _tgE.textContent = '⚡ 斩杀窗口 · 全力收割！';
+            _tgE.style.display = 'block'; _tgE.style.opacity = '1';
+            if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playBossExecuteCue === 'function') window.__svAudioFeedback.playBossExecuteCue();
+            clearTimeout(window.__svBossPhaseTgTimer);
+            window.__svBossPhaseTgTimer = setTimeout(function () { try { if (_tgE) { _tgE.style.opacity = '0'; setTimeout(function () { if (_tgE) _tgE.style.display = 'none'; }, 240); } } catch (_) {} }, 900);
+          }
+        } else if (window.__svActiveBossKey && st.mode === 'play') {
+          const _nowT = Number(st.elapsed || st.time || 0) || (Date.now() / 1000);
+          const _dt = Math.max(0.5, _nowT - (window.__svActiveBossStartT || _nowT));
+          if (_dt < 600) window.__svBossTtkSamples.push(Number(_dt.toFixed(1)));
+          window.__svActiveBossKey = null;
+          if (window.__svCombatVfx && typeof window.__svCombatVfx.triggerBossKillBeam === 'function') {
+            window.__svCombatVfx.triggerBossKillBeam(0.5);
+          }
+        }
+      } catch (_) {}
+      // M526: Boss phase-shift 0.85s audio-visual telegraph
+      try {
+        if (boss && boss.maxHp > 0 && boss.hp > 0) {
+          const _bKey = String(boss.id || boss.name || 'boss') + '_' + String(st.stage || 1);
+          const _hpR = boss.hp / boss.maxHp;
+          const _curPh = Number(boss.phase) || (_hpR <= 0.35 ? 3 : (_hpR <= 0.65 ? 2 : 1));
+          if (window.__svLastBossPhaseKey !== _bKey) {
+            window.__svLastBossPhaseKey = _bKey;
+            window.__svLastBossPhaseNum = _curPh;
+          } else if (_curPh > (window.__svLastBossPhaseNum || 1)) {
+            window.__svLastBossPhaseNum = _curPh;
+            let _tg = document.getElementById('svBossPhaseTelegraph');
+            if (!_tg) { _tg = document.createElement('div'); _tg.id = 'svBossPhaseTelegraph'; document.body.appendChild(_tg); }
+            const _phRoman = _curPh >= 3 ? 'III' : 'II';
+            _tg.textContent = '⚠ BOSS 阶段 ' + _phRoman + ' · 弹幕加速';
+            _tg.style.display = 'block'; _tg.style.opacity = '1';
+            if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playBossPhaseShiftCue === 'function') {
+              window.__svAudioFeedback.playBossPhaseShiftCue(_curPh);
+            }
+            clearTimeout(window.__svBossPhaseTgTimer);
+            window.__svBossPhaseTgTimer = setTimeout(function () { try { if (_tg) { _tg.style.opacity = '0'; setTimeout(function () { if (_tg) _tg.style.display = 'none'; }, 240); } } catch (_) {} }, 850);
+          }
+        }
+      } catch (_) {}
       if (
         !st || st.mode !== 'play' || st.paused ||
         st.ecoMode || (st.settings && st.settings.lightAutoMove) || anyModal
@@ -316,7 +378,7 @@
         const clarityOn = Boolean(st.settings && st.settings.tacticalClarity);
         pill.classList.toggle('rage-clarity', clarityOn);
         pill.setAttribute('data-clarity', clarityOn ? 'on' : 'off');
-        const dashReadyCue = (st.player && Number(st.player.dashCd || 0) <= 0) ? ' · 💨冲刺就绪' : '';
+        const dashReadyCue = (st.player && Number(st.player.dashTimer != null ? st.player.dashTimer : (st.player.dashCd || 0)) <= 0.05) ? ' · 💨冲刺就绪' : '';
         pill.textContent = (clarityOn ? '⚠ 狂暴加速 · 护眼提亮已护航' : '⚠ 狂暴加速 · 弹幕提速（可点清晰提亮）') + dashReadyCue;
         positionBelowTutorial();
         pill.classList.add('show');
@@ -410,7 +472,8 @@
         pill.setAttribute('data-boss-progress-pct', String(pct));
         const fiveSecCue = (remainSec > 0 && remainSec <= 3) ? ' · ⚡3秒迎敌' : ((remainSec > 0 && remainSec <= 5) ? ' · ⚠5秒降临' : '');
         const tenSecCue = (ratio >= 0.90 || (remainSec > 0 && remainSec <= 10)) ? ' · ⚠即将接敌' : '';
-        const pHpRatio = (st && st.player && Number(st.player.maxHp) > 0) ? (Number(st.player.hp) / Number(st.player.maxHp)) : 1;
+        const _bpMaxHp = (st && st.player) ? Number((st.player.stats && st.player.stats.maxHp) || st.player.maxHp || 0) : 0;
+        const pHpRatio = (_bpMaxHp > 0) ? (Number(st.player.hp) / _bpMaxHp) : 1;
         const lowHpDodgeCue = (remainSec > 0 && remainSec <= 10 && pHpRatio < 0.35) ? ' · ⚡残血稳躲' : '';
         pill.textContent = (imminent ? `⚡ BOSS 即刻降临 · ${pct}% · 准备迎战` : (ratio >= 0.95 ? `🔥 BOSS 临门终段 · ${pct}% · 准备迎战` : (urgent ? `⚠ BOSS 即将降临 · ${pct}% · 备好冲刺与超载` : (ratio >= 0.90 ? `⚠ BOSS 即将登场 · ${pct}% · 准备走位` : `⚠ BOSS 即将现身 · 进度 ${pct}%`)))) + (fiveSecCue || tenSecCue) + lowHpDodgeCue;
         positionBelowTutorial();
@@ -516,7 +579,7 @@
       const el = ensureMidrunPill();
       const tutVisMr = Boolean(window.innerHeight <= 460 && document.getElementById('tutCard') && document.getElementById('tutCard').offsetWidth > 0);
       if (!st || st.mode !== 'play' || st.paused || st.ecoMode || tutVisMr || document.querySelector('.overlay.show')) {
-        if (st && st.mode === 'menu') {
+        if (st && (st.mode === 'start' || st.mode === 'menu')) {
           midrunState.active = null;
           midrunState.triggeredNodes = {};
           eliteBounty.triggered = {};
@@ -718,8 +781,9 @@
         midrunState.completedCount++;
         const goldBonus = ev.type === 'beacon' ? 180 : 260;
         if (typeof st.gold === 'number') st.gold += goldBonus;
-        if (st.player && typeof st.player.shield === 'number' && typeof st.player.maxHp === 'number') {
-          st.player.shield = Math.min(st.player.maxHp * 0.6, st.player.shield + 60);
+        const _bpShMaxHp = st.player ? Number((st.player.stats && st.player.stats.maxHp) || st.player.maxHp || 0) : 0;
+          if (st.player && typeof st.player.shield === 'number' && _bpShMaxHp > 0) {
+          st.player.shield = Math.min(_bpShMaxHp * 0.6, st.player.shield + 60);
         }
         el.textContent = `🏆 ${ev.title}完成！+${goldBonus} 金币 & 护盾充能`;
         el.style.borderColor = 'rgba(250,204,21,0.9)';
@@ -1103,7 +1167,6 @@
   let bossPhaseShiftEl = null;
   let bossPhaseShiftTimer = null;
   let lastPhaseShiftBossKey = '';
-  let phaseShiftCueUntil = 0;
   function ensureBossPhaseShiftEl() {
     if (bossPhaseShiftEl) return bossPhaseShiftEl;
     try {
@@ -1120,7 +1183,6 @@
   function triggerBossPhaseShiftCue() {
     try {
       const st = getState();
-      phaseShiftCueUntil = Date.now() + 2200;
       if (pill && (!st || st.mode === 'play')) {
         pill.textContent = '⚡ 首领二阶段狂暴 · 注意弹幕变阵！';
         pill.classList.add('show');
@@ -1307,6 +1369,27 @@
     } catch (_) {}
   }, 400);
 
+  
+  // M520: Mobile portrait Boss HUD single-stack anti-overlap guard (reclaims 65%+ combat viewport on S57+ Boss fights)
+  try {
+    const m520St = document.createElement('style');
+    m520St.id = 'svPortraitBossHudGuardCss';
+    m520St.textContent = '@media (max-width:560px){'
+      + '#svAutoIdlePill{max-width:calc(100vw - 178px)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;padding:4px 9px!important;font-size:11px!important;}'
+      + '#svGrazePill{max-width:min(210px,54vw)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}'
+      + 'body.sv-boss-active #hudMoreMenu{display:none!important;}'
+      + 'body.sv-boss-active #svClarityBtn,body.sv-boss-active #svBuildHudBtn{opacity:0.78!important;transform:scale(0.86)!important;transform-origin:left top!important;max-width:96px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}'
+      + 'body.sv-boss-active #svClarityBtn{top:auto!important;bottom:max(130px,calc(env(safe-area-inset-bottom,0px) + 124px))!important;left:8px!important;}'
+      + 'body.sv-boss-active #svBuildHudBtn{top:auto!important;bottom:max(174px,calc(env(safe-area-inset-bottom,0px) + 168px))!important;left:8px!important;}'
+      + 'body.sv-boss-active #bossBarWrap{z-index:32!important;}'
+      + 'body.sv-boss-active #curseActiveBar{max-height:28px!important;overflow-x:auto!important;overflow-y:hidden!important;flex-wrap:nowrap!important;white-space:nowrap!important;padding:2px 6px!important;gap:4px!important;font-size:10.5px!important;align-items:center!important;}'
+      + '#svBossPhaseTelegraph{position:fixed;left:50%;transform:translateX(-50%);top:134px;z-index:36;pointer-events:none;padding:4px 12px;border-radius:999px;background:rgba(124,45,18,0.88);border:1px solid rgba(251,191,36,0.85);color:#fef3c7;font-size:12px;font-weight:700;letter-spacing:0.3px;box-shadow:0 0 18px rgba(245,158,11,0.45);transition:opacity 0.22s ease;white-space:nowrap;}'
+      + '}';
+    m520St.textContent += 'body.sv-modal-open #svBossPhaseTelegraph,body.sv-modal-open #svClarityBtn,body.sv-modal-open #svBuildHudBtn,body.sv-modal-open #svBuildHudPanel{opacity:0!important;pointer-events:none!important;visibility:hidden!important;}';
+    m520St.textContent += '#bossBarWrap.sv-boss-exec-pulse{box-shadow:0 0 18px rgba(251,191,36,0.75),inset 0 0 10px rgba(244,63,94,0.45)!important;border-color:rgba(251,191,36,0.92)!important;}';
+    document.head.appendChild(m520St);
+  } catch (_) {}
+
   window.__svBossPacing = {
     ready: true,
     bossDefeatedCue: true,
@@ -1344,6 +1427,25 @@
     bossExtremeExecSteadyCueReady: true,
     bossHalfHpPushCueReady: true,
     bossExecuteWindowCueReady: true,
+    bossShieldBreakFeedbackReady: true,
+    triggerBossShieldBreakFeedback: function () {
+      try {
+        let fl = document.getElementById('svBossShieldBreakFlash');
+        if (!fl) {
+          fl = document.createElement('div');
+          fl.id = 'svBossShieldBreakFlash';
+          fl.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:25;background:radial-gradient(circle at 50% 45%,rgba(125,211,252,0.22),rgba(56,189,248,0.06) 55%,transparent 80%);opacity:0;transition:opacity 0.14s ease-out;';
+          document.body.appendChild(fl);
+        }
+        fl.style.opacity = '1';
+        clearTimeout(window.__svBossShieldFlashTimer);
+        window.__svBossShieldFlashTimer = setTimeout(function () { try { if (fl) fl.style.opacity = '0'; } catch (_) {} }, 160);
+        if (window.__svAudioFeedback && window.__svAudioFeedback.playBossShieldBreakCue) {
+          window.__svAudioFeedback.playBossShieldBreakCue();
+        }
+        return true;
+      } catch (_) { return false; }
+    },
     midrunRiskEventsReady: true,
     beaconArrowAndTutGuardReady: true,
     bossPhasePreviewReady: true,
@@ -1406,7 +1508,773 @@
     triggerRageCue() {
       rageUntil = Date.now() + 2200;
       updatePill();
+      try {
+        let ep = document.getElementById('svBossRageEdgePulse');
+        if (!ep) {
+          ep = document.createElement('div');
+          ep.id = 'svBossRageEdgePulse';
+          ep.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:24;box-shadow:inset 0 0 18px 4px rgba(239,68,68,0.45);opacity:0;transition:opacity 0.22s ease;';
+          document.body.appendChild(ep);
+        }
+        ep.style.opacity = '1';
+        clearTimeout(window.__svBossRageEdgeTimer);
+        window.__svBossRageEdgeTimer = setTimeout(function () { try { if (ep) ep.style.opacity = '0'; } catch (_) {} }, 2100);
+      } catch (_) {}
+    },
+    bossRageEdgePulseReady: true,
+    portraitBossHudCompactReady: true,
+    rt263BossHudNoOverlapReady: true,
+    portraitBossCurseCompactReady: true,
+    bossPhaseShiftTelegraphReady: true,
+    levelUpBossHudYieldReady: true,
+    bossExecuteWindowCueReady: true,
+    bossPhaseTelegraphReady: true,
+    eliteSurgeClusterArrowReady: true,
+    triggerEliteSurgeClusterArrows(directions) {
+      try {
+        const dirs = (Array.isArray(directions) && directions.length ? directions : ['E', 'W']).slice(0, 2);
+        let layer = document.getElementById('svEliteSurgeClusterLayer');
+        if (!layer) {
+          layer = document.createElement('div');
+          layer.id = 'svEliteSurgeClusterLayer';
+          layer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:8410;';
+          document.body.appendChild(layer);
+        }
+        layer.innerHTML = '';
+        let safeTopN = 54;
+        let safeLeftW = 14;
+        try {
+          if (window.innerWidth <= 520) {
+            document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild').forEach(function (b) {
+              const r = b.getBoundingClientRect();
+              if (r.width > 0 && r.height > 0 && r.bottom > safeTopN && r.bottom < 160) safeTopN = Math.ceil(r.bottom + 8);
+            });
+          }
+          const midY = Math.round(window.innerHeight * 0.5);
+          document.querySelectorAll('#btnClarity, #btnBuildHud, #minimap, canvas#minimap').forEach(function (b) {
+            const r = b.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0 && r.top <= midY + 26 && r.bottom >= midY - 26 && r.left < 180) {
+              safeLeftW = Math.max(safeLeftW, Math.ceil(r.right + 8));
+            }
+          });
+        } catch (_) {}
+        const posMap = {
+          N: 'top:' + safeTopN + 'px;left:50%;transform:translateX(-50%);',
+          S: 'bottom:78px;left:50%;transform:translateX(-50%);',
+          W: 'left:' + safeLeftW + 'px;top:50%;transform:translateY(-50%);',
+          E: 'right:14px;top:50%;transform:translateY(-50%);'
+        };
+        const iconMap = { N: '▲ 精英潮 5s', S: '▼ 精英潮 5s', W: '◀ 精英潮 5s', E: '精英潮 5s ▶' };
+        dirs.forEach(function (d) {
+          const k = String(d || 'E').toUpperCase()[0];
+          const arrow = document.createElement('div');
+          arrow.className = 'sv-elite-cluster-arrow';
+          arrow.style.cssText = 'position:fixed;' + (posMap[k] || posMap.E) + 'padding:3px 8px;border-radius:999px;background:rgba(127,29,29,0.82);border:1px solid rgba(251,146,60,0.85);color:#fed7aa;font:700 11px/1.2 system-ui,sans-serif;white-space:nowrap;';
+          arrow.textContent = iconMap[k] || iconMap.E;
+          layer.appendChild(arrow);
+        });
+        layer.dataset.arrowCount = String(dirs.length);
+        clearTimeout(window.__svEliteSurgeClusterTimer);
+        window.__svEliteSurgeClusterTimer = setTimeout(function () {
+          try { layer.innerHTML = ''; } catch (_) {}
+        }, 5000);
+        return dirs.length;
+      } catch (_) { return 0; }
+    },
+    triggerBossPhaseTelegraph(phasePct) {
+      try {
+        const pct = Number(phasePct) <= 25 ? 25 : 50;
+        const now = Date.now();
+        if (window.__svBossPhaseTelegraphLastKey === pct && (now - (window.__svBossPhaseTelegraphLastTs || 0)) < 4000) {
+          return false;
+        }
+        window.__svBossPhaseTelegraphLastKey = pct;
+        window.__svBossPhaseTelegraphLastTs = now;
+        let ring = document.getElementById('svBossPhaseTelegraphRing');
+        if (!ring) {
+          ring = document.createElement('div');
+          ring.id = 'svBossPhaseTelegraphRing';
+          ring.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:8420;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 0.16s ease;';
+          const circle = document.createElement('div');
+          circle.className = 'sv-boss-telegraph-circle';
+          circle.style.cssText = 'width:min(66vw,64vh,300px);height:min(66vw,64vh,300px);border-radius:50%;border:2px dashed rgba(251,146,60,0.82);box-shadow:0 0 18px rgba(251,146,60,0.28),inset 0 0 12px rgba(251,146,60,0.16);position:relative;';
+          const safeTag = document.createElement('div');
+          safeTag.className = 'sv-boss-telegraph-safe';
+          safeTag.style.cssText = 'position:absolute;top:-22px;left:50%;transform:translateX(-50%);padding:2px 8px;border-radius:999px;background:rgba(15,23,42,0.88);border:1px solid rgba(110,243,197,0.7);color:#6ef3c5;font:700 11px/1.25 system-ui,sans-serif;white-space:nowrap;';
+          circle.appendChild(safeTag);
+          ring.appendChild(circle);
+          document.body.appendChild(ring);
+        }
+        const safeTag = ring.querySelector('.sv-boss-telegraph-safe');
+        if (safeTag) safeTag.textContent = pct <= 25 ? '⚠ Boss 狂暴转阶段 · 外圈安全区' : '⚠ Boss 半血转阶段 · 走位避让';
+        ring.dataset.phasePct = String(pct);
+        ring.style.opacity = '1';
+        clearTimeout(window.__svBossPhaseTelegraphTimer);
+        window.__svBossPhaseTelegraphTimer = setTimeout(function () {
+          try { ring.style.opacity = '0'; } catch (_) {}
+        }, 1200);
+        return true;
+      } catch (_) { return false; }
+    },
+    waveMilestone3m8mBannerReady: true,
+    triggerWaveMilestoneBanner(minuteMark) {
+      try {
+        const m = Number(minuteMark) === 480 ? 8 : (Number(minuteMark) === 180 ? 3 : Number(minuteMark));
+        if (m !== 3 && m !== 8) return { shown: false, reason: 'invalid_mark' };
+        window.__svWaveMarkFired = window.__svWaveMarkFired || {};
+        if (window.__svWaveMarkFired[m]) return { shown: false, reason: 'already_shown' };
+        const tut = document.querySelector('#tutCard, #svTutBox, #svTutCard');
+        if (tut) {
+          const tcs = getComputedStyle(tut);
+          const tr = tut.getBoundingClientRect();
+          if (tcs.display !== 'none' && tcs.visibility !== 'hidden' && Number(tcs.opacity || 1) > 0.05 && tr.height > 10) {
+            return { shown: false, reason: 'tutorial_active', mutuallyExclusiveWithTutorial: true };
+          }
+        }
+        window.__svWaveMarkFired[m] = true;
+        let el = document.getElementById('svWaveMilestoneBanner');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'svWaveMilestoneBanner';
+          el.setAttribute('data-readonly', 'true');
+          el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);z-index:26;pointer-events:none;padding:4px 14px;border-radius:999px;background:linear-gradient(90deg,rgba(15,23,42,0.92),rgba(124,45,18,0.88));border:1px solid rgba(251,146,60,0.82);color:#ffedd5;font:700 11.5px/1.3 system-ui,sans-serif;white-space:nowrap;max-width:min(90vw,340px);overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity 0.2s ease;';
+          document.body.appendChild(el);
+        }
+        let safeTop = window.innerHeight < 480 ? 52 : 58;
+        try {
+          if (window.innerWidth <= 520) {
+            document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild').forEach(function (b) {
+              const r = b.getBoundingClientRect();
+              if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) safeTop = Math.ceil(r.bottom + 8);
+            });
+          }
+        } catch (_) {}
+        el.style.top = safeTop + 'px';
+        el.textContent = m === 3
+          ? '🔥 3分钟首轮高潮波次逼近 · 优先成型主武器融合'
+          : '⚡ 8分钟精英潮高潮波次 · 留好冲刺与无敌窗口';
+        el.style.opacity = '1';
+        clearTimeout(window.__svWaveMilestoneTimer);
+        window.__svWaveMilestoneTimer = setTimeout(function () {
+          try { el.style.opacity = '0'; } catch (_) {}
+        }, 2400);
+        return { shown: true, mark: m, safeTop: safeTop, mutuallyExclusiveWithTutorial: true };
+      } catch (_) { return { shown: false, reason: 'error' }; }
+    },
+    bossShieldRegenWarnReady: true,
+    triggerBossShieldRegenWarn(bossName) {
+      try {
+        const now = Date.now();
+        if (window.__svBossShieldRegenWarnLastTs && (now - window.__svBossShieldRegenWarnLastTs) < 4000) {
+          return { shown: false, throttled: true };
+        }
+        const tut = document.querySelector('#tutCard, #svTutBox, #svTutCard');
+        if (tut) {
+          const tcs = getComputedStyle(tut);
+          const tr = tut.getBoundingClientRect();
+          if (tcs.display !== 'none' && tcs.visibility !== 'hidden' && Number(tcs.opacity || 1) > 0.05 && tr.height > 10) {
+            return { shown: false, reason: 'tutorial_active', mutuallyExclusiveWithTutorial: true };
+          }
+        }
+        window.__svBossShieldRegenWarnLastTs = now;
+        let el = document.getElementById('svBossShieldRegenWarn');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'svBossShieldRegenWarn';
+          el.setAttribute('data-readonly', 'true');
+          el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);z-index:26;pointer-events:none;height:28px;max-height:32px;line-height:28px;padding:0 12px;border-radius:999px;background:linear-gradient(90deg,rgba(15,23,42,0.92),rgba(8,145,178,0.88));border:1px solid rgba(34,211,238,0.85);color:#cffafe;font:700 11.5px/28px system-ui,sans-serif;white-space:nowrap;max-width:min(88vw,330px);overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity 0.18s ease;';
+          document.body.appendChild(el);
+        }
+        let safeTop = window.innerHeight < 480 ? 52 : 58;
+        try {
+          if (window.innerWidth <= 520) {
+            document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild').forEach(function (b) {
+              const r = b.getBoundingClientRect();
+              if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) safeTop = Math.ceil(r.bottom + 8);
+            });
+          }
+        } catch (_) {}
+        el.style.top = safeTop + 'px';
+        el.textContent = '🛡 ' + String(bossName || 'Boss') + ' 护盾 3 秒后再生 · 留好爆发破盾';
+        el.style.opacity = '1';
+        clearTimeout(window.__svBossShieldRegenWarnTimer);
+        window.__svBossShieldRegenWarnTimer = setTimeout(function () {
+          try { el.style.opacity = '0'; } catch (_) {}
+        }, 2600);
+        return { shown: true, pointerEvents: 'none', mutuallyExclusiveWithTutorial: true };
+      } catch (_) { return { shown: false, reason: 'error' }; }
+    },
+    bossExecute20BadgeReady: true,
+    syncBossExecute20Badge(boss) {
+      try {
+        let el = document.getElementById('svBossExecute20Badge');
+        const hp = boss ? Number(boss.hp || 0) : 0;
+        const maxHp = boss ? Number(boss.maxHp || boss.mhp || 0) : 0;
+        const active = Boolean(boss && hp > 0 && maxHp > 0 && (hp / maxHp) <= 0.20);
+        if (!active) {
+          if (el) el.style.opacity = '0';
+          return { active: false, heightPx: 0 };
+        }
+        const tut = document.querySelector('#tutCard, #svTutBox, #svTutCard');
+        if (tut) {
+          const tcs = getComputedStyle(tut);
+          const tr = tut.getBoundingClientRect();
+          if (tcs.display !== 'none' && tcs.visibility !== 'hidden' && Number(tcs.opacity || 1) > 0.05 && tr.height > 10) {
+            if (el) el.style.opacity = '0';
+            return { active: false, reason: 'tutorial_active', mutuallyExclusiveWithTutorial: true };
+          }
+        }
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'svBossExecute20Badge';
+          el.setAttribute('data-readonly', 'true');
+          el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);z-index:26;pointer-events:none;height:28px;max-height:32px;line-height:28px;padding:0 12px;border-radius:999px;background:linear-gradient(90deg,rgba(127,29,29,0.92),rgba(180,83,9,0.9));border:1px solid rgba(251,191,36,0.88);color:#fef08a;font:700 11.5px/28px system-ui,sans-serif;white-space:nowrap;max-width:min(88vw,320px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 0 14px rgba(245,158,11,0.4);opacity:0;transition:opacity 0.18s ease;';
+          document.body.appendChild(el);
+        }
+        let safeTop = window.innerHeight < 480 ? 52 : 58;
+        try {
+          if (window.innerWidth <= 520) {
+            document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild').forEach(function (b) {
+              const r = b.getBoundingClientRect();
+              if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) safeTop = Math.ceil(r.bottom + 8);
+            });
+          }
+        } catch (_) {}
+        el.style.top = safeTop + 'px';
+        const pct = Math.max(1, Math.round((hp / maxHp) * 100));
+        el.textContent = '⚔ Boss 斩杀线 ' + pct + '% · 火力全开收割！';
+        el.style.opacity = '1';
+        return { active: true, pct: pct, heightPx: Math.round(el.getBoundingClientRect().height || 28), mutuallyExclusiveWithTutorial: true };
+      } catch (_) { return { active: false, heightPx: 0 }; }
+    },
+    endgame15MinSprintReady: true,
+    triggerEndgameSprintWarning(elapsedSec) {
+      try {
+        const sec = Number(elapsedSec);
+        if (!Number.isFinite(sec) || sec < 900) return { shown: false, reason: 'before_15min' };
+        if (window.__svEndgame15MinShown) return { shown: false, reason: 'already_shown' };
+        const tut = document.querySelector('#tutCard, #svTutBox, #svTutCard');
+        if (tut) {
+          const tcs = getComputedStyle(tut);
+          const tr = tut.getBoundingClientRect();
+          if (tcs.display !== 'none' && tcs.visibility !== 'hidden' && Number(tcs.opacity || 1) > 0.05 && tr.height > 10) {
+            return { shown: false, reason: 'tutorial_active', mutuallyExclusiveWithTutorial: true };
+          }
+        }
+        window.__svEndgame15MinShown = true;
+        let el = document.getElementById('svEndgameSprintPill');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'svEndgameSprintPill';
+          el.setAttribute('data-readonly', 'true');
+          el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);z-index:26;pointer-events:none;height:30px;max-height:34px;line-height:30px;padding:0 14px;border-radius:999px;background:linear-gradient(90deg,rgba(15,23,42,0.92),rgba(127,29,29,0.9));border:1px solid rgba(248,113,113,0.85);color:#fecaca;font:700 11.5px/30px system-ui,sans-serif;white-space:nowrap;max-width:min(90vw,350px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 0 16px rgba(239,68,68,0.34);opacity:0;transition:opacity 0.22s ease;';
+          document.body.appendChild(el);
+        }
+        let safeTop = window.innerHeight < 480 ? 52 : 58;
+        try {
+          if (window.innerWidth <= 520) {
+            document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild').forEach(function (b) {
+              const r = b.getBoundingClientRect();
+              if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) safeTop = Math.ceil(r.bottom + 8);
+            });
+          }
+        } catch (_) {}
+        el.style.top = safeTop + 'px';
+        el.textContent = '🚨 15分钟终局冲刺 · Boss 连战预警，留好无敌与冲刺';
+        el.style.opacity = '1';
+        const hPx = Math.round(el.getBoundingClientRect().height || 30);
+        clearTimeout(window.__svEndgameSprintTimer);
+        window.__svEndgameSprintTimer = setTimeout(function () {
+          try { el.style.opacity = '0'; } catch (_) {}
+        }, 3200);
+        return { shown: true, heightPx: hPx, safeTop: safeTop, mutuallyExclusiveWithTutorial: true };
+      } catch (_) { return { shown: false, reason: 'error' }; }
+    },
+    bossPreEntry5sWarmupReady: true,
+    triggerBossPreEntryWarmup(bossName, durationMs) {
+      try {
+        const dur = Math.max(800, Math.min(5000, Number(durationMs || 5000)));
+        let ring = document.getElementById('svBossPreEntryCircle');
+        if (!ring) {
+          ring = document.createElement('div');
+          ring.id = 'svBossPreEntryCircle';
+          ring.setAttribute('data-readonly', 'true');
+          ring.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(60vw,56vh,260px);height:min(60vw,56vh,260px);border-radius:50%;border:2px dashed rgba(251,146,60,0.72);box-shadow:0 0 22px rgba(251,146,60,0.22);pointer-events:none;z-index:24;opacity:0;transition:opacity 0.25s ease;';
+          document.body.appendChild(ring);
+        }
+        ring.style.opacity = '1';
+        clearTimeout(window.__svBossPreEntryRingTimer);
+        window.__svBossPreEntryRingTimer = setTimeout(function () {
+          try { ring.style.opacity = '0'; } catch (_) {}
+        }, dur);
+
+        const tut = document.querySelector('#tutCard, #svTutBox, #svTutCard');
+        let tutVisible = false;
+        if (tut) {
+          const tcs = getComputedStyle(tut);
+          const tr = tut.getBoundingClientRect();
+          tutVisible = tcs.display !== 'none' && tcs.visibility !== 'hidden' && Number(tcs.opacity || 1) > 0.05 && tr.height > 10;
+        }
+        let pillShown = false;
+        let safeTop = window.innerHeight < 480 ? 52 : 58;
+        if (!tutVisible) {
+          let pillEl = document.getElementById('svBossPreEntryPill');
+          if (!pillEl) {
+            pillEl = document.createElement('div');
+            pillEl.id = 'svBossPreEntryPill';
+            pillEl.setAttribute('data-readonly', 'true');
+            pillEl.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);z-index:26;pointer-events:none;padding:4px 14px;border-radius:999px;background:rgba(124,45,18,0.9);border:1px solid rgba(251,146,60,0.85);color:#ffedd5;font:700 11.5px/1.3 system-ui,sans-serif;white-space:nowrap;max-width:min(90vw,340px);overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity 0.22s ease;';
+            document.body.appendChild(pillEl);
+          }
+          try {
+            if (window.innerWidth <= 520) {
+              document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild').forEach(function (b) {
+                const r = b.getBoundingClientRect();
+                if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) safeTop = Math.ceil(r.bottom + 8);
+              });
+            }
+          } catch (_) {}
+          pillEl.style.top = safeTop + 'px';
+          pillEl.textContent = '⚠ 5秒后 ' + String(bossName || '强敌 Boss') + ' 降临 · 保持外圈安全走位';
+          pillEl.style.opacity = '1';
+          pillShown = true;
+          clearTimeout(window.__svBossPreEntryPillTimer);
+          window.__svBossPreEntryPillTimer = setTimeout(function () {
+            try { pillEl.style.opacity = '0'; } catch (_) {}
+          }, dur);
+        }
+        return { active: true, durationMs: dur, pillShown: pillShown, tutDeferred: tutVisible, safeTop: safeTop };
+      } catch (_) { return { active: false, durationMs: 0 }; }
+    },
+    eliteArrowSafeMarginReady: true,
+    getEliteArrowSafeInset() {
+      let leftInsetPx = 14;
+      let topInsetPx = 54;
+      try {
+        if (window.innerWidth <= 520) {
+          document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild').forEach(function (b) {
+            const r = b.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0 && r.bottom > topInsetPx && r.bottom < 160) topInsetPx = Math.ceil(r.bottom + 8);
+          });
+        }
+        const midY = Math.round(window.innerHeight * 0.5);
+        document.querySelectorAll('#btnClarity, #btnBuildHud, #minimap, canvas#minimap').forEach(function (b) {
+          const r = b.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0 && r.top <= midY + 26 && r.bottom >= midY - 26 && r.left < 180) {
+            leftInsetPx = Math.max(leftInsetPx, Math.ceil(r.right + 8));
+          }
+        });
+      } catch (_) {}
+      return { leftInsetPx: leftInsetPx, topInsetPx: topInsetPx, minGapPx: 8 };
+    },
+    firstEliteKillXpPulseReady: true,
+    triggerFirstEliteKillXpPulse(eliteName) {
+      try {
+        if (window.__svFirstEliteKillPulseFired) return { active: false, reason: 'already_fired' };
+        window.__svFirstEliteKillPulseFired = true;
+        window.__svFirstEliteXpMagnetUntil = Date.now() + 2000;
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+        const p = st && st.player ? st.player : null;
+        if (p && typeof p.x === 'number' && typeof p.y === 'number') {
+          const pools = [st.orbs, st.gems].filter(Array.isArray);
+          pools.forEach(function (arr) {
+            for (let i = 0; i < arr.length; i++) {
+              const item = arr[i];
+              if (item && typeof item.x === 'number' && typeof item.y === 'number') {
+                item.magnet = true;
+                item.x += (p.x - item.x) * 0.30;
+                item.y += (p.y - item.y) * 0.30;
+              }
+            }
+          });
+        }
+        let pillEl = document.getElementById('svFirstEliteKillPill');
+        if (!pillEl) {
+          pillEl = document.createElement('div');
+          pillEl.id = 'svFirstEliteKillPill';
+          pillEl.setAttribute('data-readonly', 'true');
+          pillEl.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);z-index:26;pointer-events:none;padding:4px 13px;border-radius:999px;background:linear-gradient(90deg,rgba(15,23,42,0.92),rgba(6,95,70,0.88));border:1px solid rgba(52,211,153,0.8);color:#a7f3d0;font:700 11.5px/1.3 system-ui,sans-serif;white-space:nowrap;max-width:min(90vw,320px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 0 14px rgba(16,185,129,0.32);opacity:0;transition:opacity 0.2s ease;';
+          document.body.appendChild(pillEl);
+        }
+        let safeTop = window.innerHeight < 480 ? 52 : 60;
+        try {
+          if (window.innerWidth <= 520) {
+            document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild').forEach(function (b) {
+              const r = b.getBoundingClientRect();
+              if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) safeTop = Math.ceil(r.bottom + 8);
+            });
+          }
+        } catch (_) {}
+        pillEl.style.top = safeTop + 'px';
+        pillEl.textContent = '⚡ 首杀' + (eliteName ? '·' + String(eliteName) : '精英') + ' · 2秒经验爆发磁吸';
+        pillEl.style.opacity = '1';
+        clearTimeout(window.__svFirstEliteKillTimer);
+        window.__svFirstEliteKillTimer = setTimeout(function () {
+          try { pillEl.style.opacity = '0'; } catch (_) {}
+        }, 2000);
+        return { active: true, durationMs: 2000, safeTop: safeTop };
+      } catch (_) { return { active: false, durationMs: 0 }; }
+    },
+    bossKillLootMagnetReady: true,
+    triggerBossKillLootAfterglow(bossName) {
+      try {
+        const now = Date.now();
+        window.__svBossLootMagnetUntil = now + 3000;
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+        const p = st && st.player ? st.player : null;
+        if (p && typeof p.x === 'number' && typeof p.y === 'number') {
+          const pools = [st.orbs, st.drops, st.pickups, st.gems].filter(Array.isArray);
+          pools.forEach(function (arr) {
+            for (let i = 0; i < arr.length; i++) {
+              const item = arr[i];
+              if (item && typeof item.x === 'number' && typeof item.y === 'number') {
+                item.magnet = true;
+                item.x += (p.x - item.x) * 0.35;
+                item.y += (p.y - item.y) * 0.35;
+              }
+            }
+          });
+        }
+        let banner = document.getElementById('svBossLootAfterglow');
+        if (!banner) {
+          banner = document.createElement('div');
+          banner.id = 'svBossLootAfterglow';
+          banner.setAttribute('data-readonly', 'true');
+          banner.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);z-index:27;pointer-events:none;padding:5px 14px;border-radius:999px;background:linear-gradient(90deg,rgba(15,23,42,0.92),rgba(120,53,15,0.88));border:1px solid rgba(251,191,36,0.82);color:#fef08a;font:700 12px/1.3 system-ui,sans-serif;white-space:nowrap;max-width:min(90vw,340px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 0 18px rgba(251,191,36,0.34);opacity:0;transition:opacity 0.22s ease;';
+          document.body.appendChild(banner);
+        }
+        let safeTop = window.innerHeight < 480 ? 52 : 62;
+        try {
+          if (window.innerWidth <= 520) {
+            const hudBtns = document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild');
+            hudBtns.forEach(function (b) {
+              const r = b.getBoundingClientRect();
+              if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) {
+                safeTop = Math.ceil(r.bottom + 8);
+              }
+            });
+          }
+        } catch (_) {}
+        banner.style.top = safeTop + 'px';
+        banner.textContent = '✨ ' + (bossName ? String(bossName) + ' 击破' : 'Boss 击破') + ' · 3秒全图战利品磁吸清场';
+        banner.style.opacity = '1';
+        clearTimeout(window.__svBossLootAfterglowTimer);
+        window.__svBossLootAfterglowTimer = setTimeout(function () {
+          try { banner.style.opacity = '0'; } catch (_) {}
+        }, 3000);
+        return { active: true, durationMs: 3000, magnetUntil: window.__svBossLootMagnetUntil };
+      } catch (_) { return { active: false, durationMs: 0 }; }
     },
     isVisible() { return pill.classList.contains('show'); },
   };
+
+  if (!window.__svBossShieldWatchInit) {
+    window.__svBossShieldWatchInit = true;
+    let _prevBossSh = 0;
+    setInterval(function () {
+      try {
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+        const boss = st && st.boss && st.boss.hp > 0 ? st.boss : null;
+        const sh = boss ? Math.max(0, Number(boss.shield || boss.armorShield || 0)) : 0;
+        if (_prevBossSh > 0 && sh <= 0 && boss && window.__svBossPacing && window.__svBossPacing.triggerBossShieldBreakFeedback) {
+          window.__svBossPacing.triggerBossShieldBreakFeedback();
+        }
+        _prevBossSh = sh;
+        const curBossHp = boss ? Number(boss.hp || 0) : 0;
+        if (window.__svPrevBossHpForM558 > 0 && curBossHp <= 0 && window.__svBossPacing && window.__svBossPacing.triggerBossKillLootAfterglow) {
+          window.__svBossPacing.triggerBossKillLootAfterglow(window.__svPrevBossNameForM558 || 'Boss');
+        }
+        window.__svPrevBossHpForM558 = curBossHp;
+        if (boss && boss.name) window.__svPrevBossNameForM558 = boss.name;
+        if (st && st.mode === 'play' && window.__svBossPacing && typeof window.__svBossPacing.triggerWaveMilestoneBanner === 'function') {
+          const runT = Number(st.t != null ? st.t : (st.elapsed != null ? st.elapsed : 0));
+          if (runT > 0 && runT < 15) {
+            if (window.__svWaveMarkFired && (window.__svWaveMarkFired[3] || window.__svWaveMarkFired[8])) window.__svWaveMarkFired = {};
+            if (window.__svEndgame15MinShown) window.__svEndgame15MinShown = false;
+          }
+          if (runT >= 180 && runT < 195 && !(window.__svWaveMarkFired && window.__svWaveMarkFired[3])) {
+            window.__svBossPacing.triggerWaveMilestoneBanner(3);
+          } else if (runT >= 480 && runT < 495 && !(window.__svWaveMarkFired && window.__svWaveMarkFired[8])) {
+            window.__svBossPacing.triggerWaveMilestoneBanner(8);
+          } else if (runT >= 900 && runT < 920 && !window.__svEndgame15MinShown && typeof window.__svBossPacing.triggerEndgameSprintWarning === 'function') {
+            window.__svBossPacing.triggerEndgameSprintWarning(runT);
+          }
+          // RT288-A: Wire M583 Boss laser/fan charge 0.9s edge warning to live boss charge state
+          if (boss && (boss.laserCharge > 0 || boss.charging || boss.windup > 0 || boss.telegraphT > 0)) {
+            const nowTs = Date.now();
+            if (!window.__svBossEdgeWarnLastTs || (nowTs - window.__svBossEdgeWarnLastTs) >= 1200) {
+              window.__svBossEdgeWarnLastTs = nowTs;
+              const pl = st.player || { x: 0, y: 0 };
+              const dx = (Number(boss.x) || 0) - (Number(pl.x) || 0);
+              const dy = (Number(boss.y) || 0) - (Number(pl.y) || 0);
+              const side = Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? 'right' : 'left') : (dy >= 0 ? 'bottom' : 'top');
+              if (window.SurvivorModules && window.SurvivorModules.readability && typeof window.SurvivorModules.readability.triggerBossLaserEdgeWarning === 'function') {
+                window.SurvivorModules.readability.triggerBossLaserEdgeWarning(side);
+              }
+            }
+          }
+          // RT288-B: Wire M585 elite kill 260ms burst micro-ring to live elite kill delta
+          const curEliteKills = Number(st.eliteKills || (st.stats && st.stats.eliteKills) || 0);
+          if (window.__svPrevEliteKillsForM585 != null && curEliteKills > window.__svPrevEliteKillsForM585) {
+            if (window.__svCombatFeel && typeof window.__svCombatFeel.triggerEliteKillBurstRing === 'function') {
+              window.__svCombatFeel.triggerEliteKillBurstRing();
+            }
+          }
+          window.__svPrevEliteKillsForM585 = curEliteKills;
+          // M588: Auto-sync Boss <=20% HP execute badge
+          if (window.__svBossPacing && typeof window.__svBossPacing.syncBossExecute20Badge === 'function') {
+            window.__svBossPacing.syncBossExecute20Badge(boss);
+          }
+          // M592: First-run first elite kill gear-equip lightweight tip
+          if (curEliteKills >= 1 && !window.__svFirstEliteGearTipShown && window.SurvivorModules && window.SurvivorModules.onboarding && typeof window.SurvivorModules.onboarding.triggerFirstEliteGearTip === 'function') {
+            window.SurvivorModules.onboarding.triggerFirstEliteGearTip();
+          }
+          // M589: Auto-detect owned weapon reaching max level (>=8) for golden breakthrough chord
+          const pw = st.player && st.player.weapons ? st.player.weapons : st.weapons;
+          if (pw && window.__svAudioFeedback && typeof window.__svAudioFeedback.triggerWeaponMaxBreakthroughAudio === 'function') {
+            window.__svMaxedWeaponsM589 = window.__svMaxedWeaponsM589 || {};
+            const wList = Array.isArray(pw) ? pw : Object.keys(pw).map(function (k) { return Object.assign({ id: k }, pw[k] || {}); });
+            wList.forEach(function (w) {
+              if (!w) return;
+              const wid = String(w.id || w.name || '');
+              const lv = Number(w.lv || w.level || 0);
+              if (wid && lv >= 8 && !window.__svMaxedWeaponsM589[wid]) {
+                window.__svMaxedWeaponsM589[wid] = true;
+                window.__svAudioFeedback.triggerWeaponMaxBreakthroughAudio(w.name || wid);
+              }
+            });
+          }
+          // M591: Auto-sync high-contrast beacon when magnet/heal pickup exists
+          if (window.SurvivorModules && window.SurvivorModules.readability && typeof window.SurvivorModules.readability.syncPickupBeaconHighlight === 'function') {
+            const pks = Array.isArray(st.pickups) ? st.pickups : [];
+            const hasKeyPickup = pks.some(function (pk) { return pk && (pk.type === 'magnet' || pk.type === 'heal' || pk.kind === 'magnet' || pk.kind === 'heal'); });
+            window.SurvivorModules.readability.syncPickupBeaconHighlight(hasKeyPickup);
+          }
+          // M595: Auto-trigger 100/300/500 kill milestone banner
+          const curKills = Number(st.kills || (st.stats && st.stats.kills) || 0);
+          if (runT > 0 && runT < 15 && window.__svKillMilestoneFired) window.__svKillMilestoneFired = {};
+          if (curKills >= 100 && window.__svCombatFeel && typeof window.__svCombatFeel.triggerKillMilestoneBanner === 'function') {
+            window.__svCombatFeel.triggerKillMilestoneBanner(curKills);
+          }
+          // M604: Auto-trigger Boss 5s pre-arrival tactical countdown pill (zero extra timers)
+          const etaSec = Number(st.bossEtaSec || st.nextBossIn || 0);
+          if (!boss && etaSec > 0 && etaSec <= 5 && window.__svBossPacing && typeof window.__svBossPacing.triggerBossPreArrivalCountdown === 'function') {
+            window.__svBossPacing.triggerBossPreArrivalCountdown(etaSec);
+          }
+          // M606: Auto-trigger first weapon fusion golden flash (once per run, zero extra timers)
+          if (st.player && st.player.fusedWeapons && typeof st.player.fusedWeapons === 'object') {
+            const fCnt = Object.keys(st.player.fusedWeapons).length;
+            const rId = Number(st.runId || st.startTime || 1);
+            if (fCnt > 0 && window.__svM606FiredRunId !== rId && window.__svCombatFeel && typeof window.__svCombatFeel.triggerFirstFusionGoldFlash === 'function') {
+              window.__svM606FiredRunId = rId;
+              window.__svCombatFeel.triggerFirstFusionGoldFlash(false);
+            }
+          }
+          // M612: Auto-trigger Boss defeated golden victory pill (zero extra timers)
+          if (boss) { window.__svM612PrevBossName = boss.name || '关卡首领'; }
+          else if (window.__svM612PrevBossName) {
+            const defeatedName = window.__svM612PrevBossName;
+            window.__svM612PrevBossName = '';
+            if (window.__svBossPacing && typeof window.__svBossPacing.triggerBossDefeatedBanner === 'function') {
+              window.__svBossPacing.triggerBossDefeatedBanner(defeatedName);
+              if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playBossDefeatedFanfare === 'function') window.__svAudioFeedback.playBossDefeatedFanfare(false);
+            }
+          }
+          // M596: Auto-trigger Boss shield regeneration 3s pre-warning
+          if (boss && Number(boss.shieldRegenT || 0) > 0 && Number(boss.shieldRegenT || 0) <= 3 && window.__svBossPacing && typeof window.__svBossPacing.triggerBossShieldRegenWarn === 'function') {
+            window.__svBossPacing.triggerBossShieldRegenWarn(boss.name || 'Boss');
+          }
+        }
+      } catch (_) {}
+    }, 180);
+  }
+
+  // M604: Boss 5s pre-arrival top tactical countdown pill (strictly mutex with #tutCard & overlays)
+  try {
+    let m604HideTimer = null;
+    window.__svBossPacing = window.__svBossPacing || {};
+    window.__svBossPacing.bossPreArrivalCountdownReady = true;
+    window.__svBossPacing.triggerBossPreArrivalCountdown = function (sec) {
+      try {
+        const tut = document.getElementById('tutCard');
+        const tutVis = tut && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden';
+        const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
+        if (tutVis || hasOv) return { shown: false, suppressed: true };
+        const n = Math.max(1, Math.min(5, Math.ceil(Number(sec || 5))));
+        let pill = document.getElementById('svM604BossEtaPill');
+        if (!pill) {
+          pill = document.createElement('div');
+          pill.id = 'svM604BossEtaPill';
+          pill.style.cssText = 'position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:8460;padding:4px 12px;border-radius:999px;background:rgba(127,29,29,0.92);border:1px solid rgba(251,113,133,0.78);color:#ffe4e6;font:700 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(127,29,29,0.45);transition:opacity 0.18s ease;';
+          document.body.appendChild(pill);
+        }
+        pill.textContent = '⚠ 高危首领即将入场 · ' + n + 's 准备走位';
+        pill.style.display = 'block';
+        pill.style.opacity = '1';
+        clearTimeout(m604HideTimer);
+        m604HideTimer = setTimeout(function () {
+          try { if (pill) { pill.style.opacity = '0'; setTimeout(function () { if (pill) pill.style.display = 'none'; }, 200); } } catch (_) {}
+        }, 1200);
+        return { shown: true, sec: n };
+      } catch (_) { return { shown: false }; }
+    };
+  } catch (_) {}
+
+  // M612: Boss defeated 1.4s top golden victory pill (mutex with #tutCard & overlays)
+  try {
+    let m612HideTimer = null;
+    window.__svBossPacing = window.__svBossPacing || {};
+    window.__svBossPacing.bossDefeatedBannerReady = true;
+    window.__svBossPacing.triggerBossDefeatedBanner = function (bossName) {
+      try {
+        const tut = document.getElementById('tutCard');
+        const tutVis = tut && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden';
+        const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
+        if (tutVis || hasOv) return { shown: false, suppressed: true };
+        const name = String(bossName || '关卡首领');
+        let pill = document.getElementById('svM612BossVictoryPill');
+        if (!pill) {
+          pill = document.createElement('div');
+          pill.id = 'svM612BossVictoryPill';
+          pill.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:8465;padding:5px 14px;border-radius:999px;background:linear-gradient(90deg,rgba(120,53,15,0.94),rgba(180,83,9,0.94));border:1px solid rgba(253,224,71,0.85);color:#fef9c3;font:700 12.5px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;box-shadow:0 4px 16px rgba(250,204,21,0.35);transition:opacity 0.2s ease;';
+          document.body.appendChild(pill);
+        }
+        pill.textContent = '🏆 击破首领 · ' + name + '！速拾掉落战利品';
+        pill.style.display = 'block';
+        pill.style.opacity = '1';
+        clearTimeout(m612HideTimer);
+        m612HideTimer = setTimeout(function () {
+          try { if (pill) { pill.style.opacity = '0'; setTimeout(function () { if (pill) pill.style.display = 'none'; }, 220); } } catch (_) {}
+        }, 1400);
+        return { shown: true, durationMs: 1400, bossName: name };
+      } catch (_) { return { shown: false }; }
+    };
+  } catch (_) {}
+
+  // M616: Elite-wave / frenzy-wave 3s pre-arrival lightweight top pill (mutex with #tutCard & overlays, zero new timers)
+  try {
+    let m616HideTimer = null;
+    window.__svBossPacing = window.__svBossPacing || {};
+    window.__svBossPacing.eliteWaveCountdownReady = true;
+    window.__svBossPacing.triggerEliteWaveCountdownPill = function (secLeft, waveLabel) {
+      try {
+        const tut = document.getElementById('tutCard');
+        const tutVis = tut && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden';
+        const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
+        if (tutVis || hasOv) return { shown: false, suppressed: true };
+        const n = Math.max(1, Math.min(5, Math.round(Number(secLeft) || 3)));
+        const label = String(waveLabel || '高危精英潮');
+        let pill = document.getElementById('svM616EliteCountdownPill');
+        if (!pill) {
+          pill = document.createElement('div');
+          pill.id = 'svM616EliteCountdownPill';
+          pill.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:8462;padding:5px 13px;border-radius:999px;background:rgba(88,28,135,0.92);border:1px solid rgba(216,180,254,0.8);color:#f3e8ff;font:700 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(147,51,234,0.32);transition:opacity 0.2s ease;';
+          document.body.appendChild(pill);
+        }
+        pill.textContent = '⚡ ' + label + ' · ' + n + 's 后袭来';
+        pill.style.display = 'block';
+        pill.style.opacity = '1';
+        clearTimeout(m616HideTimer);
+        m616HideTimer = setTimeout(function () {
+          try { if (pill) { pill.style.opacity = '0'; setTimeout(function () { if (pill) pill.style.display = 'none'; }, 200); } } catch (_) {}
+        }, 1200);
+        return { shown: true, sec: n, label: label };
+      } catch (_) { return { shown: false }; }
+    };
+  } catch (_) {}
+
+
+  // M623: 5-min / 10-min survival milestone 1.4s top pill (mutex with #tutCard & overlays, zero new timers)
+  try {
+    let m623HideTimer = null;
+    window.__svBossPacing = window.__svBossPacing || {};
+    window.__svBossPacing.survivalMilestonePillReady = true;
+    window.__svBossPacing.triggerSurvivalMilestonePill = function (minuteMark) {
+      try {
+        const m = Number(minuteMark) >= 10 ? 10 : 5;
+        window.__svSurvMilestoneFired = window.__svSurvMilestoneFired || {};
+        if (window.__svSurvMilestoneFired[m]) return { shown: false, reason: 'already_shown', minute: m };
+        const tut = document.getElementById('tutCard');
+        const tutVis = tut && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden';
+        const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
+        if (tutVis || hasOv) return { shown: false, suppressed: true, minute: m };
+        window.__svSurvMilestoneFired[m] = true;
+        let pill = document.getElementById('svM623SurvMilestonePill');
+        if (!pill) {
+          pill = document.createElement('div');
+          pill.id = 'svM623SurvMilestonePill';
+          pill.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:8461;padding:5px 13px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.8);color:#e0f2fe;font:700 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(14,165,233,0.28);transition:opacity 0.2s ease;';
+          document.body.appendChild(pill);
+        }
+        pill.textContent = m >= 10
+          ? '🔥 已坚守 10 分钟 · 全力冲刺终极超武与高阶首领！'
+          : '⏱ 已坚守 5 分钟 · 节奏渐入佳境，优先推进主武融合！';
+        pill.style.display = 'block';
+        pill.style.opacity = '1';
+        clearTimeout(m623HideTimer);
+        m623HideTimer = setTimeout(function () {
+          try { if (pill) { pill.style.opacity = '0'; setTimeout(function () { if (pill) pill.style.display = 'none'; }, 200); } } catch (_) {}
+        }, 1400);
+        return { shown: true, minute: m, durationMs: 1400 };
+      } catch (_) { return { shown: false }; }
+    };
+  } catch (_) {}
+
+
+
+  // M633: Boss <50% HP rage phase 1.3s top warning pill (mutex with #tutCard & overlays, zero permanent timers)
+  try {
+    let m633HideTimer = null;
+    window.__svBossPacing = window.__svBossPacing || {};
+    window.__svBossPacing.bossRagePillReady = true;
+    window.__svBossPacing.triggerBossRagePill = function (bossName) {
+      try {
+        const nm = String(bossName || '首领').slice(0, 16);
+        window.__svBossRageFired = window.__svBossRageFired || {};
+        if (window.__svBossRageFired[nm]) return { shown: false, reason: 'already_shown', boss: nm };
+        const tut = document.getElementById('tutCard');
+        const tutVis = tut && tut.getBoundingClientRect().height > 0 && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden';
+        const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
+        if (tutVis || hasOv) return { shown: false, suppressed: true, boss: nm };
+        window.__svBossRageFired[nm] = true;
+        let pill = document.getElementById('svM633BossRagePill');
+        if (!pill) {
+          pill = document.createElement('div');
+          pill.id = 'svM633BossRagePill';
+          pill.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:8462;padding:5px 13px;border-radius:999px;background:rgba(45,10,20,0.93);border:1px solid rgba(251,113,133,0.85);color:#ffe4e6;font:700 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 16px rgba(244,63,94,0.32);transition:opacity 0.2s ease;';
+          document.body.appendChild(pill);
+        }
+        pill.textContent = '⚠ 首领狂暴：' + nm + ' 血量低于 50%，注意弹幕提速！';
+        pill.style.display = 'block';
+        pill.style.opacity = '1';
+        clearTimeout(m633HideTimer);
+        m633HideTimer = setTimeout(function () {
+          try { if (pill) { pill.style.opacity = '0'; setTimeout(function () { if (pill) pill.style.display = 'none'; }, 200); } } catch (_) {}
+        }, 1300);
+        return { shown: true, boss: nm, durationMs: 1300 };
+      } catch (_) { return { shown: false }; }
+    };
+  } catch (_) {}
+
+
+  // M653 [蓝队·加法]: Zero-DOM Boss critical-HP (<35%) pulse class on existing #bossBar (zero extra strips)
+  try {
+    if (!document.getElementById('svM653BossCritCss')) {
+      const s = document.createElement('style');
+      s.id = 'svM653BossCritCss';
+      s.textContent = '@keyframes svBossCritBarPulse{0%,100%{box-shadow:0 0 0 1px rgba(244,63,94,0.55),0 0 10px rgba(244,63,94,0.28);}50%{box-shadow:0 0 0 2px rgba(251,191,36,0.9),0 0 18px rgba(244,63,94,0.55);}}#bossBar.sv-boss-critical-pulse{animation:svBossCritBarPulse 0.9s ease-in-out infinite;}';
+      document.head.appendChild(s);
+    }
+    window.__svBossPacing = window.__svBossPacing || {};
+    window.__svBossPacing.bossCriticalBarPulseReady = true;
+    window.__svBossPacing.syncBossCriticalBarPulse = function (hpRatio) {
+      try {
+        const bar = document.getElementById('bossBar');
+        if (!bar) return { active: false, zeroDom: true };
+        const crit = typeof hpRatio === 'number' && hpRatio > 0 && hpRatio < 0.35;
+        bar.classList.toggle('sv-boss-critical-pulse', crit);
+        return { active: crit, zeroDom: true };
+      } catch (_) { return { active: false, zeroDom: true }; }
+    };
+  } catch (_) {}
 })();

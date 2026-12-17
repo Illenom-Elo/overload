@@ -233,12 +233,22 @@ def check_balance_sim() -> dict:
         data = json.loads(r.stdout)
     except Exception:
         return {"name": "L2_balance_sim", "passed": False, "error": (r.stdout + r.stderr)[:300]}
+    # M527: Guard M521 (three-archetype) & M522 (N5/N6 endgame curve) calibration against regression
+    idx_txt = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8")
+    cal_checks = {
+        "blood_reaver_base_capped": ("blood_reaver" in idx_txt and "baseDmg: 148" in idx_txt and "_cpHealCd" in idx_txt),
+        "rail_sniper_early_tempo": ("rail_sniper" in idx_txt and "pierce: 8" in idx_txt),
+        "aegis_hammer_late_counter": ("aegis_hammer" in idx_txt and "en.maxHp * 0.0045" in idx_txt),
+        "n5_n6_endgame_slope": ("(s - 30) * 0.016" in idx_txt and "2.45" in idx_txt),
+    }
+    cal_ok = all(cal_checks.values())
     return {
         "name": "L2_balance_sim",
-        "passed": bool(data.get("passed")),
+        "passed": bool(data.get("passed")) and cal_ok,
         "weapons_evaluated": data.get("weapons_evaluated", 0),
         "avg_horde_dps": data.get("avg_horde_dps", 0),
         "max_to_min_horde_ratio": data.get("max_to_min_horde_ratio", 0),
+        "calibration_guards_passed": cal_ok,
     }
 
 

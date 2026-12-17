@@ -388,7 +388,7 @@
               ? '⌨ [1/2] 秒选 · [Enter] 确认'
               : (uniqueBestIdx >= 0
               ? ('★优先按 [' + (uniqueBestIdx + 1) + '] 秒选融合 · [Enter] 直选推荐 · [←/→/A/D] 切换' + rerollTag)
-              : ('⌨ [1/2/3] 秒选 · [←/→/Tab] 切换 · [Enter] 确认' + rerollTag)));
+              : ('⌨ [1/2/3] 秒选 · [←/→/A/D/Tab] 切换 · [Enter] 确认' + rerollTag)));
         }
       }
     }
@@ -414,7 +414,7 @@
   function syncFooterText(txt) {
     try {
       const ft = document.getElementById('svLvKeyFooter');
-      if (ft) ft.textContent = txt || '⌨ [1/2/3] 秒选 · [←/→/A/D] 切换 · [Enter] 确认 · [R] 刷新';
+      if (ft) ft.textContent = txt || '⌨ [1/2/3] 秒选 · [←/→/A/D/Tab] 切换 · [Enter] 确认 · [R] 刷新';
     } catch (_) {}
   }
 
@@ -552,6 +552,7 @@
     new MutationObserver(function () {
       if (document.body) document.body.setAttribute('data-levelup-open', ov.classList.contains('show') ? '1' : '0');
       if (ov.classList.contains('show')) {
+        window.__svLvShowTs = Date.now();
         scheduleDecorate();
       } else if (focusedIdx >= 0) {
         focusedIdx = -1;
@@ -598,15 +599,12 @@
     document.head.appendChild(tutFixSt);
   } catch (_) {}
   // M459-C2: 180ms mis-tap guard on mobile/compact #levelOverlay.show for trusted user taps only (zero impact on auto-idle/programmatic selection)
-  let lvShowTs = 0;
   try {
     const lvOvGuard = document.getElementById('levelOverlay');
-    if (lvOvGuard && typeof MutationObserver !== 'undefined') {
-      new MutationObserver(function () {
-        if (lvOvGuard.classList.contains('show')) lvShowTs = Date.now();
-      }).observe(lvOvGuard, { attributes: true, attributeFilter: ['class'] });
+    if (lvOvGuard) {
       lvOvGuard.addEventListener('click', function (e) {
         if (!e.isTrusted) return;
+        const lvShowTs = Number(window.__svLvShowTs || 0);
         const isCompact = window.innerWidth <= 960 || window.innerHeight <= 500;
         if (isCompact && lvShowTs > 0 && (Date.now() - lvShowTs) < 180) {
           e.preventDefault();

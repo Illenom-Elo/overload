@@ -246,7 +246,8 @@
       const hundredUntouchedTag = totalGrazes >= 100 ? ' · 💫百弹不沾身' : '';
       const tenOdBossSlayerTag = (totalActivations >= 10 && bossActiveNow) ? ' · ⚔十段弑神' : '';
       const mythicOdTag = totalGrazes >= 150 ? ' · 🌌绝世弹幕神话' : '';
-      if (txt) txt.textContent = `${burstHead}${overdriveLeft.toFixed(1)}s (⏱${cdSec}s)` + cntTag + bossClutchTag + eightOdMasterTag + hundredUntouchedTag + tenOdBossSlayerTag + mythicOdTag;
+      const _mobCompactG = window.innerWidth <= 560;
+      if (txt) txt.textContent = _mobCompactG ? `${bossActiveNow ? '⚔Boss擦弹 ' : '⚡擦弹超载 '}${overdriveLeft.toFixed(1)}s` : (`${burstHead}${overdriveLeft.toFixed(1)}s (⏱${cdSec}s)` + cntTag + bossClutchTag + eightOdMasterTag + hundredUntouchedTag + tenOdBossSlayerTag + mythicOdTag);
       if (fill) fill.style.width = `${Math.max(0, Math.min(100, (overdriveLeft / OVERDRIVE_SEC) * 100))}%`;
     } else if (inEndFade) {
       pill.classList.remove('overdrive', 'ending', 'near-ready', 'streak-glow', 'master-streak');
@@ -262,7 +263,8 @@
       const skilledTag = totalGrazes >= 150 ? ' · 💠弹幕神话' : (totalGrazes >= 100 ? ' · 💎无伤传说' : (totalGrazes >= 50 ? ' · 👑弹幕舞者' : (totalGrazes >= 30 ? ' · ✦身法熟练' : '')));
       const tripleOdTag = totalActivations >= 5 ? ' · ⚡超载宗师' : (totalActivations >= 3 ? ' · ⚡连闪达人' : '');
       const nearFullNudge = (charge >= 85 && charge < 100) ? ' · ⚡差一点超载' : '';
-      if (txt) txt.textContent = (nearReady ? `⚡ 即将超载 ${Math.min(99, Math.round(charge))}%` : (midCharge ? `⚡ 擦弹充能中 ${Math.round(charge)}%` : `⚡ 擦弹 ${Math.min(100, Math.round(charge))}%`)) + nearFullNudge + tripleOdTag + skilledTag;
+      const _mobCompactC = window.innerWidth <= 560;
+      if (txt) txt.textContent = _mobCompactC ? `⚡擦弹 ${Math.min(100, Math.round(charge))}%` : ((nearReady ? `⚡ 即将超载 ${Math.min(99, Math.round(charge))}%` : (midCharge ? `⚡ 擦弹充能中 ${Math.round(charge)}%` : `⚡ 擦弹 ${Math.min(100, Math.round(charge))}%`)) + nearFullNudge + tripleOdTag + skilledTag);
       if (fill) fill.style.width = `${Math.max(0, Math.min(100, charge))}%`;
       pill.setAttribute('data-graze-charge', String(Math.max(0, Math.min(100, Math.round(charge)))));
     }
@@ -345,6 +347,9 @@
           const gNow = performance.now();
           grazeChainCount = (gNow - lastGrazeChainTs <= 2800) ? (grazeChainCount + 1) : 1;
           if (grazeChainCount > bestGrazeChain) bestGrazeChain = grazeChainCount;
+          if (grazeChainCount >= 10 && grazeChainCount % 10 === 0 && window.__svAudioFeedback && typeof window.__svAudioFeedback.triggerGraze10ArcAudio === 'function') {
+            try { window.__svAudioFeedback.triggerGraze10ArcAudio(grazeChainCount); } catch (_) {}
+          }
           lastGrazeChainTs = gNow;
           if (grazeChainCount >= 3 && grazeChainCount % 3 === 0 && !st.ecoMode && (gNow - grazeSidePulseStart >= 450)) {
             grazeSidePulseStart = gNow;
@@ -362,6 +367,7 @@
                 setTimeout(function () { pill.classList.remove('burst-flash'); }, 400);
               }
               totalActivations++;
+      if (totalActivations === 1 && window.__svGraze && window.__svGraze.triggerFirstGrazeOdTip) { window.__svGraze.triggerFirstGrazeOdTip(); }
               try { if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playGrazeOverdriveArc === 'function') window.__svAudioFeedback.playGrazeOverdriveArc(); } catch (_) {}
               pulseFx = 1.0;
               try { if (window.__svCombatVfx && typeof window.__svCombatVfx.spawnFlipbook === 'function') window.__svCombatVfx.spawnFlipbook('grazeArc'); } catch (_) {}
@@ -509,6 +515,40 @@
     grazeMythicOdTagReady: true,
     grazeNearFullCueReady: true,
     grazeBurstPulseReady: true, grazeAfterimageRingReady: true, grazeTripleSidePulseReady: true, triggerTestGrazeSidePulse: function () { grazeSidePulseStart = performance.now(); return true; }, triggerTestAfterimageRing: function () { afterimageRingStart = performance.now(); if (window.__svAudioFeedback?.playGrazeElectricArcBurst) window.__svAudioFeedback.playGrazeElectricArcBurst(); return true; }, grazeChargeAttrReady: true, grazeOverdriveAttrReady: true, grazeTotalAttrReady: true, grazeActivationsAttrReady: true, grazeEndingAttrReady: true, grazeStreakTierAttrReady: true, grazeNearReadyAttrReady: true,
+    firstGrazeOdTipReady: true,
+    triggerFirstGrazeOdTip: function () {
+      try {
+        if (window.__svFirstGrazeOdTipShown) return false;
+        window.__svFirstGrazeOdTipShown = true;
+        var tip = document.getElementById('svFirstGrazeOdTip');
+        if (!tip) {
+          tip = document.createElement('div');
+          tip.id = 'svFirstGrazeOdTip';
+          tip.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:132px;bottom:auto!important;height:auto!important;max-height:42px!important;line-height:1.25!important;z-index:34;pointer-events:none;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.9);border:1px solid rgba(250,204,21,0.8);color:#fde047;font-size:11.5px;font-weight:700;box-shadow:0 0 14px rgba(250,204,21,0.35);transition:opacity 0.22s ease;white-space:nowrap;';
+          document.body.appendChild(tip);
+        }
+        var safeTop = 132;
+        try {
+          var tut = document.querySelector('#svTutBox, #svTutCard, #svTutorialCard, #tutorialCard, .sv-tut-card, .tutorial-card');
+          if (tut) {
+            var tcs = getComputedStyle(tut);
+            var tr = tut.getBoundingClientRect();
+            if (tcs.display !== 'none' && tcs.visibility !== 'hidden' && tr.height > 0 && tr.bottom > 110) {
+              safeTop = Math.min(window.innerHeight - 130, Math.ceil(tr.bottom + 12));
+            }
+          }
+        } catch (_) {}
+        tip.style.setProperty('bottom', 'auto', 'important'); tip.style.setProperty('height', 'auto', 'important'); tip.style.top = safeTop + 'px';
+        tip.textContent = '⚡ 擦弹超载激活 · 火力与移速飙升！';
+        tip.style.display = 'block';
+        tip.style.opacity = '1';
+        clearTimeout(window.__svFirstGrazeOdTipTimer);
+        window.__svFirstGrazeOdTipTimer = setTimeout(function () {
+          try { if (tip) { tip.style.opacity = '0'; setTimeout(function () { if (tip) tip.style.display = 'none'; }, 240); } } catch (_) {}
+        }, 1450);
+        return true;
+      } catch (_) { return false; }
+    },
     getStats() {
       return {
         charge: Math.round(charge),

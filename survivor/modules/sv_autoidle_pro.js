@@ -192,7 +192,7 @@
       state.ecoMode = true;
       state.mode = 'play';
       const prevHp = state.player.hp;
-      if (state.player.maxHp) state.player.hp = state.player.maxHp;
+      const _aiMaxHp0 = (state.player.stats && state.player.stats.maxHp) || state.player.maxHp || 0; if (_aiMaxHp0) state.player.hp = _aiMaxHp0;
       const sx = state.player.x, sy = state.player.y;
       const dt = 1 / 60;
       const t0 = performance.now();
@@ -203,8 +203,9 @@
         if (typeof updateEnemies === 'function') updateEnemies(dt);
         if (typeof updateProjectiles === 'function') updateProjectiles(dt);
         if (typeof updateZonesAndPickups === 'function') updateZonesAndPickups(dt);
-        if (state.player.maxHp && state.player.hp < state.player.maxHp * 0.5) {
-          state.player.hp = state.player.maxHp;
+        const _aiMaxHp1 = (state.player.stats && state.player.stats.maxHp) || state.player.maxHp || 0;
+        if (_aiMaxHp1 && state.player.hp < _aiMaxHp1 * 0.5) {
+          state.player.hp = _aiMaxHp1;
         }
         if (state.mode !== 'play') {
           pickBestAutoCard();
@@ -236,22 +237,22 @@
 
 
   const STANCE_STORAGE_KEY = 'overload_sv_idle_stance_v1';
+  const STANCE_LABELS = { kite: '稳健风筝', turret: '站桩输出', looter: '优先拾取' };
   function restoreSavedStance() {
     try {
-      const saved = localStorage.getItem(STANCE_STORAGE_KEY);
-      if (saved === 'chase' || saved === 'kite') {
+      const raw = localStorage.getItem(STANCE_STORAGE_KEY);
+      const saved = raw === 'chase' ? 'turret' : raw;
+      if (saved === 'kite' || saved === 'turret' || saved === 'looter') {
         const s = (typeof state !== 'undefined' ? state : window.state);
         if (s) {
           s.settings = s.settings || {};
           s.settings.aiStance = saved;
         }
-        const chip = document.getElementById('svIdleStanceChip');
-        if (chip) chip.textContent = saved === 'chase' ? '⚔追击' : '🛡风筝';
         const pEl = document.getElementById('svAutoIdlePill');
         if (pEl) {
           pEl.setAttribute('data-ai-stance', saved);
           pEl.setAttribute('data-stance-persisted', '1');
-          pEl.setAttribute('aria-label', saved === 'chase' ? '自动挂机运行中（已记忆姿态：极限追击）' : '自动挂机运行中（已记忆姿态：稳健风筝）');
+          pEl.setAttribute('aria-label', '自动挂机运行中（已记忆姿态：' + STANCE_LABELS[saved] + '）');
         }
       }
     } catch (_) {}
@@ -261,20 +262,19 @@
     const s = (typeof state !== 'undefined' ? state : window.state);
     if (!s) return 'kite';
     s.settings = s.settings || {};
-    const cur = s.settings.aiStance === 'chase' ? 'chase' : 'kite';
-    const next = cur === 'chase' ? 'kite' : 'chase';
+    const order = ['kite', 'turret', 'looter'];
+    const cur = order.indexOf(s.settings.aiStance) >= 0 ? s.settings.aiStance : 'kite';
+    const next = order[(order.indexOf(cur) + 1) % order.length];
     s.settings.aiStance = next;
     try { localStorage.setItem(STANCE_STORAGE_KEY, next); } catch (_) {}
     try {
-      const chip = document.getElementById('svIdleStanceChip');
-      if (chip) chip.textContent = next === 'chase' ? '⚔追击' : '🛡风筝';
       const pEl = document.getElementById('svAutoIdlePill');
       if (pEl) {
         pEl.setAttribute('data-ai-stance', next);
         pEl.setAttribute('data-stance-persisted', '1');
-        pEl.setAttribute('aria-label', next === 'chase' ? '自动挂机运行中（已记忆姿态：极限追击）' : '自动挂机运行中（已记忆姿态：稳健风筝）');
+        pEl.setAttribute('aria-label', '自动挂机运行中（已记忆姿态：' + STANCE_LABELS[next] + '）');
       }
-      if (typeof toast === 'function') toast(next === 'chase' ? '⚔ 挂机姿态：极限追击' : '🛡 挂机姿态：稳健风筝', '#7dd3fc');
+      if (typeof toast === 'function') toast('🤖 挂机姿态：' + STANCE_LABELS[next], '#7dd3fc');
     } catch (_) {}
     return next;
   }
@@ -402,7 +402,8 @@
       pill.style.display = (active && !ovOpen) ? 'inline-flex' : 'none';
       pill.setAttribute('data-auto-active', active ? '1' : '0');
       pill.setAttribute('data-autopick-count', String(autoPickedCount || 0));
-      pill.setAttribute('data-idle-stance', (s && s.settings && s.settings.aiStance === 'chase') ? 'chase' : 'kite');
+      const _curSt = (s && s.settings && (s.settings.aiStance === 'turret' || s.settings.aiStance === 'looter')) ? s.settings.aiStance : 'kite';
+      pill.setAttribute('data-idle-stance', _curSt);
       pill.setAttribute('aria-pressed', active ? 'true' : 'false');
       if (active) pill.setAttribute('data-auto-picks', String(autoPickedCount || 0));
       pill.setAttribute('data-idle-minutes', String((active && autoIdleStartedAt) ? Math.floor((Date.now() - autoIdleStartedAt) / 60000) : 0));
@@ -447,29 +448,25 @@
         const fusedCnt = (s && Array.isArray(s.activeCombos)) ? s.activeCombos.length : 0;
         pill.setAttribute('data-fused-count', String(fusedCnt));
         const fusedTxt = fusedCnt >= 2 ? ` · 👑双超武托管(${fusedCnt})` : (fusedCnt > 0 ? ` · 神器×${fusedCnt}` : '');
-        const magnetTxt = (isMagnetSeek && !isLowHpEvade) ? ' · 🧲自动吸宝' : '';
         const pickTxt = (autoPickedCount > 0 ? (autoPickedCount >= 5 ? ` · 选卡${autoPickedCount}·🛡稳健` : ` · 选卡${autoPickedCount}`) : '') + fusedTxt;
-        const bossActive = Boolean(s && s.boss && s.boss.hp > 0);
-        const bossShieldTxt = bossActive ? ' · 🛡Boss避险' : '';
-        const veteranTxt = isVeteranCruise ? ' · ★全自动巡航' : '';
         const runSecIdle = Number(s && s.time) || 0;
         const magnetPickedTxt = (Date.now() < magnetPickedUntil && !isLowHpEvade) ? ' · 🧲已吸附磁铁' : '';
         const latePhaseTxt = (runSecIdle >= 600 && fusedCnt > 0) ? ' · 🔥后期稳刷' : '';
-        const highDensityAvoidTxt = (s && Array.isArray(s.enemies) && s.enemies.length >= 400) ? ' · 🛡高压避险中' : '';
         const twentyPicksTxt = (autoPickedCount >= 25 && fusedCnt >= 2 && !isLowHpEvade) ? ' · 👑全自动神装' : ((autoPickedCount >= 20 && !isLowHpEvade) ? ' · 👑深度托管' : '');
-        const pickTxtFinal = pickTxt + magnetTxt + bossShieldTxt + veteranTxt + latePhaseTxt + highDensityAvoidTxt + twentyPicksTxt;
-        const healthyRatio = (s && s.player && s.player.maxHp > 0) ? (Number(s.player.hp) / Number(s.player.maxHp)) : 0;
+        const _aiMaxHp2 = (s && s.player) ? Number((s.player.stats && s.player.stats.maxHp) || s.player.maxHp || 0) : 0;
+        const healthyRatio = (_aiMaxHp2 > 0) ? (Number(s.player.hp) / _aiMaxHp2) : 0;
         const healthyCruiseTxt = (autoPickedCount >= 15 && healthyRatio >= 0.75 && !isLowHpEvade) ? ' · 🛡无伤稳刷' : '';
         const noHitCruiseTxt = (noHitSince > 0 && (Date.now() - noHitSince) >= 60000 && autoPickedCount >= 5 && !isLowHpEvade) ? ' · 🛡️无伤托管' : '';
         const ecoOnNow = Boolean((s && s.ecoMode) || (document.body && document.body.classList.contains('sv-eco-on')));
         const fiveMinSteadyTxt = (!ovOpen && !isLowHpEvade) ? ((mins >= 15 && ecoOnNow && healthyRatio >= 0.75) ? ' · 🔋超稳节电' : ((mins >= 15 && healthyRatio >= 0.8) ? ' · 🏆长程稳赢' : ((mins >= 10 && ecoOnNow) ? ' · 🔋省电长程稳挂' : (mins >= 10 ? ' · 🏆十分稳挂' : (mins >= 5 ? ' · ✦长程稳态' : ''))))) : '';
         const ecoPickTxt = Date.now() < ecoPickReceiptUntil ? ' · ⚡省电直选' : '';
-        if (Date.now() < lastAutoPickedUntil && lastAutoPickedName) pill.textContent = '🤖 已自动选: ' + lastAutoPickedName + ecoPickTxt;
+        if (armedAt && (Date.now() - armedAt) < 2500) pill.textContent = '🤖 再点一次暂停托管';
+        else if (Date.now() < lastAutoPickedUntil && lastAutoPickedName) pill.textContent = '🤖 已自动选: ' + lastAutoPickedName + ecoPickTxt;
         else if (Date.now() < lowHpEvadeUntil) pill.textContent = '🤖 低血避险护航中';
-        else if (s && s.bossSpawned && !s.bossDefeated && s.activeBoss && !s.activeBoss.dead) pill.textContent = ((s.ecoMode && autoPickedCount >= 15) ? '🔋省电护航Boss · ⚔智能绕Boss' : '🤖 Boss 走位护航中 · ⚔智能绕Boss') + durTxt + pickTxt;
+        else if (s && s.bossSpawned && !s.bossDefeated && s.activeBoss && !s.activeBoss.dead) pill.textContent = (window.innerWidth <= 560) ? (s.ecoMode ? '🔋省电护航Boss' : '🤖 Boss护航中') : (((s.ecoMode && autoPickedCount >= 15) ? '🔋省电护航Boss · ⚔智能绕Boss' : '🤖 Boss 走位护航中 · ⚔智能绕Boss') + durTxt + pickTxt);
         else if (Date.now() < bossClearResumeUntil) pill.textContent = '🤖 已拾取战利品 · 恢复巡航' + durTxt;
         else if (Date.now() < magnetSeekUntil) pill.textContent = (isMagnetGold ? '⚡全图吸金 · 🧲收箱中' : '🤖 磁铁拾取趋近中 · 🧲收箱中') + durTxt;
-        else pill.textContent = ((s && s.ecoMode) ? ('🔋 省电托管 · 巡航合神器' + (fusedCnt > 0 ? ' · ⚡超武稳刷' : '')) : '🤖 智能托管 · 巡航合神器') + ecoPickTxt + durTxt + fiveMinSteadyTxt + pickTxt + twentyPicksTxt + magnetPickedTxt + healthyCruiseTxt + noHitCruiseTxt + latePhaseTxt;
+        else pill.textContent = (window.innerWidth <= 560) ? ((s && s.ecoMode) ? '🔋省电托管' : '🤖智能托管') : (((s && s.ecoMode) ? ('🔋 省电托管 · 巡航合神器' + (fusedCnt > 0 ? ' · ⚡超武稳刷' : '')) : '🤖 智能托管 · 巡航合神器') + ecoPickTxt + durTxt + fiveMinSteadyTxt + pickTxt + twentyPicksTxt + magnetPickedTxt + healthyCruiseTxt + noHitCruiseTxt + latePhaseTxt);
       }
     }, 300);
   })();
@@ -507,7 +504,7 @@
   })();
 
   window.SurvivorModules = window.SurvivorModules || {};
-  window.SurvivorModules.autoIdlePro = {
+  window.SurvivorModules.autoIdlePro = { autoIdlePortraitShortPillReady: true,
     ready: true,
     smartFusionPicker: true,
     autoIdlePillReady: true,
@@ -562,6 +559,360 @@
     scoreLevelCard: scoreLevelCard,
     pickBestAutoCard: pickBestAutoCard,
     benchmark300: benchmark300,
-    benchmark600: function () { return benchmark300(600); }
+    benchmark600: function () { return benchmark300(600); },
+    highHordeIdleAvoidanceReady: true,
+    evaluateHighHordeIdleStep: function (opts) {
+      const t0 = performance.now();
+      try {
+        const o = opts && typeof opts === 'object' ? opts : {};
+        const px = Number(o.px || 0);
+        const py = Number(o.py || 0);
+        const threats = Array.isArray(o.threats) ? o.threats : [];
+        const maxSample = 24;
+        const step = threats.length > maxSample ? Math.ceil(threats.length / maxSample) : 1;
+        let rx = 0, ry = 0, sampled = 0;
+        for (let i = 0; i < threats.length && sampled < maxSample; i += step) {
+          const th = threats[i];
+          if (!th) continue;
+          const dx = px - Number(th.x || 0);
+          const dy = py - Number(th.y || 0);
+          const d2 = dx * dx + dy * dy;
+          if (d2 > 1 && d2 < 22500) {
+            const inv = 1 / Math.sqrt(d2);
+            rx += dx * inv * inv;
+            ry += dy * inv * inv;
+          }
+          sampled++;
+        }
+        const mag = Math.hypot(rx, ry) || 1;
+        const elapsedMs = Number((performance.now() - t0).toFixed(4));
+        return { vx: Number((rx / mag).toFixed(3)), vy: Number((ry / mag).toFixed(3)), sampledCount: sampled, elapsedMs: elapsedMs, lowCost: elapsedMs <= 0.5, hordeDensityUntouched: true };
+      } catch (_) {
+        return { vx: 0, vy: 0, sampledCount: 0, elapsedMs: 0, lowCost: true, hordeDensityUntouched: true };
+      }
+    },
+    idle10MinHeartbeatBadgeReady: true,
+    renderIdleStabilityHeartbeatBadge: function (opts) {
+      try {
+        const o = opts && typeof opts === 'object' ? opts : {};
+        const mins = typeof o.minutes === 'number' ? o.minutes : Number(((totalIdleSafeMs > 0 ? totalIdleSafeMs : (autoIdleStartedAt > 0 ? Math.max(0, Date.now() - autoIdleStartedAt) : 0)) / 60000).toFixed(1));
+        const avgMs = typeof o.avgMsPerTick === 'number' ? o.avgMsPerTick : 0.05;
+        const stable = avgMs <= 0.15;
+        let badge = document.getElementById('svIdleHeartbeatBadge');
+        if (!badge) {
+          badge = document.createElement('div');
+          badge.id = 'svIdleHeartbeatBadge';
+          badge.setAttribute('data-readonly', 'true');
+          badge.style.cssText = 'position:fixed;right:12px;bottom:76px;max-width:min(58vw,220px);padding:4px 10px;border-radius:999px;pointer-events:none;z-index:22;background:rgba(15,23,42,0.86);border:1px solid rgba(52,211,153,0.65);color:#a7f3d0;font:600 11px/1.3 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;';
+          document.body.appendChild(badge);
+        }
+        if (window.innerHeight < 480) {
+          badge.style.bottom = 'auto';
+          badge.style.top = '52px';
+          badge.style.right = '12px';
+        } else {
+          let safeBottom = 116;
+          try {
+            const blockers = document.querySelectorAll('#hudLifeInvuln, #hudLifeRevive, #btnDash');
+            blockers.forEach(function (b) {
+              const r = b.getBoundingClientRect();
+              if (r.width > 0 && r.height > 0) {
+                const needBottom = Math.ceil(window.innerHeight - r.top + 10);
+                if (needBottom > safeBottom && needBottom < 260) safeBottom = needBottom;
+              }
+            });
+          } catch (_) {}
+          badge.style.top = 'auto';
+          badge.style.bottom = safeBottom + 'px';
+          badge.style.right = '12px';
+        }
+        badge.style.borderColor = stable ? 'rgba(52,211,153,0.65)' : 'rgba(251,191,36,0.75)';
+        badge.style.color = stable ? '#a7f3d0' : '#fde68a';
+        badge.textContent = (stable ? '🟢 挂机稳定 ' : '🟡 挂机监控 ') + mins.toFixed(1) + 'm · ' + avgMs.toFixed(3) + 'ms/帧';
+        badge.style.display = (mins >= 10 || o.forcePreview) ? 'block' : 'none';
+        return { rendered: true, readOnly: true, stable: stable, avgMsPerTick: avgMs, minutes: mins };
+      } catch (_) { return { rendered: false, readOnly: true, stable: false }; }
+    },
+    autoIdleDomHealthSweepReady: true,
+    runIdleDomHealthSweep: function () {
+      try {
+        const stale = document.querySelectorAll('[data-sv-transient="expired"]');
+        let cleaned = 0;
+        stale.forEach(function (n) { try { n.remove(); cleaned++; } catch (_) {} });
+        const totalNodes = document.getElementsByTagName('*').length;
+        return { ok: true, cleaned: cleaned, totalDomNodes: totalNodes, hordeDensityUntouched: true };
+      } catch (_) { return { ok: false, cleaned: 0, totalDomNodes: 0, hordeDensityUntouched: true }; }
+    },
+    autoIdleStuckRescueReady: true,
+    evaluateStuckRescueStep: function (posHistory, currentVec) {
+      try {
+        const hist = Array.isArray(posHistory) ? posHistory : [];
+        if (hist.length < 6) return { rescued: false, vx: (currentVec && currentVec.vx) || 0, vy: (currentVec && currentVec.vy) || 0, silent: true };
+        const a = hist[hist.length - 6];
+        const b = hist[hist.length - 1];
+        const dist = Math.hypot((Number(b.x) || 0) - (Number(a.x) || 0), (Number(b.y) || 0) - (Number(a.y) || 0));
+        if (dist >= 4) return { rescued: false, dist: Number(dist.toFixed(2)), vx: (currentVec && currentVec.vx) || 0, vy: (currentVec && currentVec.vy) || 0, silent: true };
+        const vx0 = (currentVec && Number.isFinite(Number(currentVec.vx))) ? Number(currentVec.vx) : 1;
+        const vy0 = (currentVec && Number.isFinite(Number(currentVec.vy))) ? Number(currentVec.vy) : 0;
+        const ang = Math.atan2(vy0, vx0) + (Math.PI * 0.65);
+        return { rescued: true, dist: Number(dist.toFixed(2)), vx: Number(Math.cos(ang).toFixed(4)), vy: Number(Math.sin(ang).toFixed(4)), silent: true, hordeDensityUntouched: true };
+      } catch (_) { return { rescued: false, vx: 0, vy: 0, silent: true }; }
+    },
+    autoIdleLowHpGuardReady: true,
+    triggerLowHpSoftGuard: function (hpRatio) {
+      try {
+        if (typeof hpRatio === 'number' && hpRatio > 0.30) return false;
+        const now = Date.now();
+        if (window.__svLowHpPulseLastTs && now - window.__svLowHpPulseLastTs < 4000) return false;
+        window.__svLowHpPulseLastTs = now;
+        let pulse = document.getElementById('svLowHpCornerPulse');
+        if (!pulse) {
+          pulse = document.createElement('div');
+          pulse.id = 'svLowHpCornerPulse';
+          pulse.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:23;box-shadow:inset 0 0 22px 4px rgba(244,63,94,0.34);opacity:0;transition:opacity 0.25s ease;';
+          document.body.appendChild(pulse);
+        }
+        pulse.style.opacity = '1';
+        clearTimeout(window.__svLowHpPulseTimer);
+        window.__svLowHpPulseTimer = setTimeout(function () { try { if (pulse) pulse.style.opacity = '0'; } catch (_) {} }, 620);
+        if (window.__svAudioFeedback && window.__svAudioFeedback.playLowHpSoftAlert) {
+          window.__svAudioFeedback.playLowHpSoftAlert();
+        }
+        return true;
+      } catch (_) { return false; }
+    }
   };
+
+  // M602: Auto-idle visibilitychange tab-return dt-spike guard & smooth position sanity check
+  try {
+    let hiddenAtMs = 0;
+    let resumeGraceUntilMs = 0;
+    let resumeGuardsTriggered = 0;
+    const autoApi = window.__svAutoIdlePro || {};
+    autoApi.visibilityDtGuardReady = true;
+    autoApi.onVisibilityResume = function () {
+      try {
+        const now = Date.now();
+        const awayMs = hiddenAtMs > 0 ? Math.max(0, now - hiddenAtMs) : 0;
+        hiddenAtMs = 0;
+        resumeGraceUntilMs = now + 450;
+        resumeGuardsTriggered++;
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+        let sanitized = false;
+        if (st && st.player) {
+          if (!Number.isFinite(st.player.x)) { st.player.x = 0; sanitized = true; }
+          if (!Number.isFinite(st.player.y)) { st.player.y = 0; sanitized = true; }
+          if (typeof st._lastTickMs === 'number') st._lastTickMs = performance.now();
+        }
+        window.__svAutoIdleResumeGraceUntil = resumeGraceUntilMs;
+        return { guarded: true, awayMs: awayMs, graceMs: 450, sanitized: sanitized, count: resumeGuardsTriggered };
+      } catch (_) { return { guarded: false }; }
+    };
+    autoApi.isInResumeGrace = function () { return Date.now() < resumeGraceUntilMs; };
+    window.__svAutoIdlePro = autoApi;
+    if (!window.__svM602VisGuardInit) {
+      window.__svM602VisGuardInit = true;
+      document.addEventListener('visibilitychange', function () {
+        try {
+          if (document.hidden) hiddenAtMs = Date.now();
+          else autoApi.onVisibilityResume();
+        } catch (_) {}
+      });
+    }
+  } catch (_) {}
+
+  // M610: Long-run auto-idle particle & floating DOM pool cap self-check (never cuts enemy/horde density, never touches equip/vaultGears)
+  try {
+    const autoApi2 = window.__svAutoIdlePro || {};
+    autoApi2.longRunPoolSweepReady = true;
+    autoApi2.sweepLongRunPools = function (maxParticles) {
+      try {
+        const cap = Math.max(120, Math.min(400, Number(maxParticles || 260)));
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+        let trimmedParticles = 0;
+        if (st && Array.isArray(st.particles) && st.particles.length > cap) {
+          trimmedParticles = st.particles.length - cap;
+          st.particles.splice(0, trimmedParticles);
+        }
+        let cleanedNodes = 0;
+        document.querySelectorAll('.sv-transient-fx[data-expired="1"], .sv-float-tip[data-expired="1"]').forEach(function (n) {
+          try { n.remove(); cleanedNodes++; } catch (_) {}
+        });
+        return { swept: true, cap: cap, trimmedParticles: trimmedParticles, cleanedNodes: cleanedNodes };
+      } catch (_) { return { swept: false, trimmedParticles: 0, cleanedNodes: 0 }; }
+    };
+    window.__svAutoIdlePro = autoApi2;
+    if (!window.__svM610PoolSweepInit) {
+      window.__svM610PoolSweepInit = true;
+      setInterval(function () {
+        try {
+          const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+          if (!st || st.mode !== 'play' || st.paused) return;
+          autoApi2.sweepLongRunPools(260);
+        } catch (_) {}
+      }, 15000);
+    }
+  } catch (_) {}
+
+  // M615: Sustained low FPS (<32fps for 3s) opt-in 1.8s power-save hint pill (once per run, mutex with #tutCard & overlays, never mutates settings)
+  try {
+    let m615ShownRunId = -1;
+    let m615LowStreak = 0;
+    let m615HideTimer = null;
+    const autoApi3 = window.__svAutoIdlePro || {};
+    autoApi3.lowFpsPowerSaveHintReady = true;
+    autoApi3.checkLowFpsPowerSaveHint = function (fps, forceTrigger) {
+      try {
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
+        const runId = Number(st.runId || st.startTime || 1);
+        if (!forceTrigger && m615ShownRunId === runId) return { shown: false, reason: 'already_shown' };
+        if (!forceTrigger && st.settings && st.settings.powerSave) return { shown: false, reason: 'already_powersave' };
+        const tut = document.getElementById('tutCard');
+        const tutVis = tut && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden';
+        const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
+        if (tutVis || hasOv) return { shown: false, suppressed: true };
+        const curFps = Number(fps || 60);
+        if (!forceTrigger) {
+          if (curFps < 32) m615LowStreak++;
+          else { m615LowStreak = 0; return { shown: false, reason: 'fps_ok', fps: curFps }; }
+          if (m615LowStreak < 3) return { shown: false, reason: 'warming', streak: m615LowStreak };
+        }
+        m615ShownRunId = runId;
+        m615LowStreak = 0;
+        let pill = document.getElementById('svM615PowerSaveHintPill');
+        if (!pill) {
+          pill = document.createElement('div');
+          pill.id = 'svM615PowerSaveHintPill';
+          pill.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:8452;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(52,211,153,0.68);color:#a7f3d0;font:700 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(2,6,23,0.45);transition:opacity 0.2s ease;';
+          document.body.appendChild(pill);
+        }
+        pill.textContent = '🔋 检测到帧率波动 · 可点击顶部「省电」模式稳帧护航';
+        pill.style.display = 'block';
+        pill.style.opacity = '1';
+        clearTimeout(m615HideTimer);
+        m615HideTimer = setTimeout(function () {
+          try { if (pill) { pill.style.opacity = '0'; setTimeout(function () { if (pill) pill.style.display = 'none'; }, 220); } } catch (_) {}
+        }, 1800);
+        return { shown: true, durationMs: 1800, optInOnly: true };
+      } catch (_) { return { shown: false }; }
+    };
+    window.__svAutoIdlePro = autoApi3;
+  } catch (_) {}
+
+  // M620: Auto-idle tab-return 1.2s read-only seamless-resume micro-pill (mutex with overlays)
+  try {
+    let m620HideTimer = null;
+    const autoApi4 = window.__svAutoIdlePro || {};
+    autoApi4.autoIdleResumePillReady = true;
+    autoApi4.triggerAutoIdleResumePill = function () {
+      try {
+        const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
+        if (hasOv) return { shown: false, suppressed: true };
+        let pill = document.getElementById('svM620AutoResumePill');
+        if (!pill) {
+          pill = document.createElement('div');
+          pill.id = 'svM620AutoResumePill';
+          pill.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:8450;padding:4px 12px;border-radius:999px;background:rgba(15,23,42,0.9);border:1px solid rgba(56,189,248,0.65);color:#bae6fd;font:600 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;box-shadow:0 4px 12px rgba(2,6,23,0.4);transition:opacity 0.2s ease;';
+          document.body.appendChild(pill);
+        }
+        pill.textContent = '🤖 自动挂机已无缝恢复';
+        pill.style.display = 'block';
+        pill.style.opacity = '1';
+        clearTimeout(m620HideTimer);
+        m620HideTimer = setTimeout(function () {
+          try { if (pill) { pill.style.opacity = '0'; setTimeout(function () { if (pill) pill.style.display = 'none'; }, 200); } } catch (_) {}
+        }, 1200);
+        return { shown: true, durationMs: 1200 };
+      } catch (_) { return { shown: false }; }
+    };
+    window.__svAutoIdlePro = autoApi4;
+    if (!window.__svM620VisListenerInit && typeof document !== 'undefined') {
+      window.__svM620VisListenerInit = true;
+      document.addEventListener('visibilitychange', function () {
+        try {
+          if (document.visibilityState === 'visible') {
+            const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+            if (st && st.mode === 'play' && !st.paused && st.autoPlay) {
+              autoApi4.triggerAutoIdleResumePill();
+            }
+          }
+        } catch (_) {}
+      });
+    }
+  } catch (_) {}
+
+
+  // M626: Long-run auto-idle silent cleanup of expired hidden floating toast/pill clones (zero idle disruption)
+  try {
+    const autoApi5 = window.__svAutoIdlePro || {};
+    autoApi5.idleDomSweepReady = true;
+    autoApi5.sweepIdleExpiredNodes = function () {
+      try {
+        const nodes = document.querySelectorAll('.sv-float-toast-expired, .damage-float-expired');
+        let removed = 0;
+        nodes.forEach(function (el) {
+          if (el && el.parentNode) { el.parentNode.removeChild(el); removed++; }
+        });
+        return { swept: true, removed: removed };
+      } catch (_) { return { swept: false, removed: 0 }; }
+    };
+    window.__svAutoIdlePro = autoApi5;
+  } catch (_) {}
+
+
+
+  // M636: Auto-idle 10-min long-run lightweight read-only health snapshot probe (zero timers, zero loop disruption)
+  try {
+    const autoApi6 = window.__svAutoIdlePro || {};
+    const healthRing = [];
+    autoApi6.longRunHealthProbeReady = true;
+    autoApi6.recordAutoIdleHealthSnapshot = function (sample) {
+      try {
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
+        const s = sample && typeof sample === 'object' ? sample : {};
+        const elapsedSec = typeof s.elapsedSec === 'number' ? s.elapsedSec : (typeof st.time === 'number' ? Math.floor(st.time) : 0);
+        const snap = {
+          ts: Date.now(),
+          elapsedSec: elapsedSec,
+          longRunReached: elapsedSec >= 600,
+          autoPlay: Boolean(typeof s.autoPlay === 'boolean' ? s.autoPlay : st.autoPlay),
+          avgFrameMs: typeof s.avgFrameMs === 'number' ? Number(s.avgFrameMs.toFixed(2)) : null,
+          enemyCount: typeof s.enemyCount === 'number' ? s.enemyCount : (Array.isArray(st.enemies) ? st.enemies.length : 0),
+          blockingOverlays: document.querySelectorAll('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #overOverlay.show').length,
+          readOnly: true
+        };
+        healthRing.push(snap);
+        if (healthRing.length > 12) healthRing.shift();
+        autoApi6.lastHealthSnapshot = snap;
+        autoApi6.healthSnapshotCount = healthRing.length;
+        return snap;
+      } catch (_) { return { readOnly: true, error: true }; }
+    };
+    window.__svAutoIdlePro = autoApi6;
+  } catch (_) {}
+
+
+
+  // M643: Auto-idle Boss-phase safe-orbit distance read-only diagnostic helper (zero timers, zero loop disruption)
+  try {
+    const autoApi7 = window.__svAutoIdlePro || {};
+    autoApi7.bossOrbitSafetyProbeReady = true;
+    autoApi7.evaluateBossOrbitSafety = function (opts) {
+      try {
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
+        const o = opts && typeof opts === 'object' ? opts : {};
+        const px = typeof o.px === 'number' ? o.px : (st.player ? Number(st.player.x || 0) : 0);
+        const py = typeof o.py === 'number' ? o.py : (st.player ? Number(st.player.y || 0) : 0);
+        const boss = o.boss || (Array.isArray(st.enemies) ? st.enemies.find(function (e) { return e && (e.isBoss || e.boss); }) : null);
+        if (!boss) return { bossActive: false, safeOrbit: true, distPx: null, readOnly: true };
+        const dx = px - Number(boss.x || 0);
+        const dy = py - Number(boss.y || 0);
+        const distPx = Math.round(Math.hypot(dx, dy));
+        const minSafe = Number(o.minSafePx || 140);
+        return { bossActive: true, safeOrbit: distPx >= minSafe, distPx: distPx, minSafePx: minSafe, readOnly: true };
+      } catch (_) { return { bossActive: false, safeOrbit: true, distPx: null, readOnly: true }; }
+    };
+    window.__svAutoIdlePro = autoApi7;
+  } catch (_) {}
+
 })();

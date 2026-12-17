@@ -65,7 +65,8 @@
       const finePtr = Boolean(window.innerWidth >= 900 && window.innerHeight >= 520 && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
       const bossGuardTxt = (inCombat && active && typeof state !== 'undefined' && state && state.bossSpawned && !state.bossDefeated && !state.ecoMode) ? ' · 🛡Boss护航' : '';
       btn.setAttribute('data-boss-guard', bossGuardTxt ? '1' : '0');
-      const isLowHp = Boolean(inCombat && active && typeof state !== 'undefined' && state && state.player && state.player.maxHp > 0 && (state.player.hp / state.player.maxHp) <= 0.35 && !state.ecoMode);
+      const _rdMaxHp0 = (typeof state !== 'undefined' && state && state.player) ? Number((state.player.stats && state.player.stats.maxHp) || state.player.maxHp || 0) : 0;
+      const isLowHp = Boolean(inCombat && active && _rdMaxHp0 > 0 && (state.player.hp / _rdMaxHp0) <= 0.35 && !state.ecoMode);
       btn.setAttribute('data-lowhp-guard', isLowHp ? '1' : '0');
       const isCrisisBullet = Boolean(isLowHp && Array.isArray(state.enemyBullets) && state.enemyBullets.length >= 60);
       btn.setAttribute('data-crisis-bullet', isCrisisBullet ? '1' : '0');
@@ -95,8 +96,16 @@
         btn.textContent = baseLbl + bossGuardTxt + lowHpGuardTxt + odSyncTxt + dualGuardTxt + eyeCareTxt + suggest150Txt + (finePtr ? ' [C]' : '');
       }
       if (inCombat) {
-        if (window.innerWidth <= 640) {
+        const portraitBossDocked = Boolean(window.innerWidth <= 560 && document.body && document.body.classList.contains('sv-boss-active'));
+        if (portraitBossDocked) {
+          btn.style.top = '';
+        } else if (window.innerWidth <= 640) {
           let safeBottom = 76;
+          const bwR = document.getElementById('bossBarWrap');
+          if (bwR && getComputedStyle(bwR).display !== 'none') {
+            const bwr = bwR.getBoundingClientRect();
+            if (bwr.height > 0) safeBottom = Math.max(safeBottom, bwr.bottom);
+          }
           const tutRoot = document.getElementById('tutRoot');
           const tutCard = document.getElementById('tutCard');
           if (tutRoot && tutRoot.classList.contains('show') && tutCard) {
@@ -130,8 +139,12 @@
         }
         const bBtnSync = document.getElementById('svBuildHudBtn');
         if (bBtnSync && bBtnSync.classList.contains('in-combat')) {
-          const crNow = btn.getBoundingClientRect();
-          if (crNow.height > 0) bBtnSync.style.top = Math.round(crNow.bottom + 8) + 'px';
+          if (portraitBossDocked) {
+            bBtnSync.style.top = '';
+          } else {
+            const crNow = btn.getBoundingClientRect();
+            if (crNow.height > 0) bBtnSync.style.top = Math.round(crNow.bottom + 8) + 'px';
+          }
         }
         if (window.__svBossPacing && typeof window.__svBossPacing.updatePill === 'function') window.__svBossPacing.updatePill();
       }
@@ -144,8 +157,12 @@
         syncBtn();
         const bBtn = document.getElementById('svBuildHudBtn');
         if (bBtn) {
-          const cr = btn.getBoundingClientRect();
-          if (cr.height > 0) bBtn.style.top = Math.round(cr.bottom + 8) + 'px';
+          if (window.innerWidth <= 560 && document.body && document.body.classList.contains('sv-boss-active')) {
+            bBtn.style.top = '';
+          } else {
+            const cr = btn.getBoundingClientRect();
+            if (cr.height > 0) bBtn.style.top = Math.round(cr.bottom + 8) + 'px';
+          }
         }
       }
       hudMoreBtn.addEventListener('click', function () {
@@ -444,7 +461,7 @@
             // M433-C1: Dash-ready 0.25s cyan-white foot ring flash in readability/clarity pass (zero alloc)
             if (state.player) {
               const nowDashMs = performance.now();
-              const curDashCd = Number(state.player.dashCd || state.dashCd || 0);
+              const curDashCd = Number(state.player.dashTimer != null ? state.player.dashTimer : (state.player.dashCd || state.dashCd || 0));
               if (prevDashCd > 0.05 && curDashCd <= 0) dashReadyGlowUntil = nowDashMs + 260;
               prevDashCd = curDashCd;
               if (dashReadyGlowUntil > nowDashMs) {
@@ -813,22 +830,16 @@
   }
 
   let _syncingPauseOp = false;
+  // RT310-S3 (M660) [红队·减法]: Consolidated 2 pause MutationObservers into 1 guarded observer on #pauseOverlay
   function bindPauseOpacityObserver() {
     const pov = document.getElementById('pauseOverlay');
     if (pov && typeof MutationObserver !== 'undefined') {
       new MutationObserver(function () {
-        if (pov.classList.contains('show')) setTimeout(syncPauseOpacityBtn, 20);
-      }).observe(pov, { attributes: true, attributeFilter: ['class'], subtree: false });
-    }
-    const pbp = document.getElementById('pauseBuildPanel');
-    if (pbp && typeof MutationObserver !== 'undefined') {
-      new MutationObserver(function () {
-        if (_syncingPauseOp) return;
-        if (!pov || !pov.classList.contains('show')) return;
+        if (_syncingPauseOp || !pov.classList.contains('show')) return;
         if (document.getElementById('svPauseAllyOpacityBtn')) return;
         _syncingPauseOp = true;
         try { syncPauseOpacityBtn(); } finally { _syncingPauseOp = false; }
-      }).observe(pbp, { childList: true });
+      }).observe(pov, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
     }
     // RT186-C1: Long-press (420ms) on #svClarityBtn cycles Ally VFX Opacity in combat on mobile without extra HUD clutter
     const cbtn = document.getElementById('svClarityBtn');
@@ -903,7 +914,8 @@
         const st = (typeof state !== 'undefined' && state) || window.state;
         const overlayOpen = Boolean(document.querySelector('.overlay.show'));
         const testOn = lowHpTestUntil > Date.now();
-        const lowHp = Boolean(st && st.mode === 'play' && st.player && Number(st.player.maxHp) > 0 && (Number(st.player.hp) / Number(st.player.maxHp)) < 0.30);
+        const _rdMaxHp1 = (st && st.player) ? Number((st.player.stats && st.player.stats.maxHp) || st.player.maxHp || 0) : 0;
+        const lowHp = Boolean(st && st.mode === 'play' && _rdMaxHp1 > 0 && (Number(st.player.hp) / _rdMaxHp1) < 0.30);
         if ((testOn || lowHp) && !overlayOpen) {
           lowHpVigEl.classList.add('active');
           lowHpVigEl.classList.toggle('eco', Boolean(st && st.ecoMode));
@@ -918,7 +930,8 @@
 
   // M449-C1: Angular de-clustering for offscreen indicators (merges same-label arrows within 14 deg into "精英 ×N")
   window.__svClusterOffscreen = function (list, W, H) {
-    if (!Array.isArray(list) || list.length <= 1) return list || [];
+    if (!Array.isArray(list) || list.length === 0) return list || [];
+    const minSy = (W <= 560 && H > W) ? 118 : ((H <= 440 && W > H) ? 78 : 0);
     const THRESH = 0.244; // ~14 degrees
     const out = [];
     for (let i = 0; i < list.length; i++) {
@@ -941,11 +954,358 @@
         }
       }
       if (!merged) {
-        out.push({ x: item.x, y: item.y, sx: item.sx, sy: item.sy, color: item.color, label: item.label, prio: item.prio, _baseLabel: item.label, _ang: ang, _cnt: 1 });
+        const safeSy = (minSy > 0 && item.sy < minSy) ? minSy : item.sy;
+        const safeSx = (H <= 440 && W > H && item.sx < 136 && safeSy > 56 && safeSy < 204) ? 136 : item.sx;
+        out.push({ x: item.x, y: item.y, sx: safeSx, sy: safeSy, color: item.color, label: item.label, prio: item.prio, _baseLabel: item.label, _ang: ang, _cnt: 1 });
       }
     }
     return out;
   };
 
-  window.SurvivorModules.readability = { offscreenEliteClusterReady: true, ready: true, gearBeamReady: true, bossHitboxCue: true, gearBeaconReady: true, portraitTopHudGuardReady: true, hotkeyCReady: true, clarityFlashTipReady: true, clarityBtnStateSyncReady: true, clarityActiveGlowReady: true, bossClarityHintDotReady: true, clarityHighDensityGlowReady: true, claritySuggestPulseReady: true, clarityBossActiveLabelReady: true, clarityLowHpGuardCueReady: true, clarityOverdriveSyncTagReady: true, clarityEcoCompactLabelReady: true, clarityActiveAriaStateReady: true, clarityHighHordeEyeCareReady: true, clarity150BulletSuggestReady: true, clarityDualDensityGuardReady: true, clarityLowHpBulletGuardReady: true, mobileCompactHotkeyCleanReady: true, clarityBossBulletSuggestReady: true, clarityExtremeHordeDenoiseReady: true, clarityBtnOverflowGuardReady: true, clarityHudSafeOffsetReady: true, clarityTutDualRafReady: true, clarityActiveAttrReady: true, clarityDensityTierAttrReady: true, clarityBuildSyncGuardReady: true, clarityEcoModeAttrReady: true, clarityBossGuardAttrReady: true, clarityLowHpAttrReady: true, clarityCrisisBulletAttrReady: true, diegeticGrazeRingReady: true, nearBulletDangerArcReady: true, eliteNearPulseRingReady: true, allyVfxOpacityReady: true, allyVfxCanvasWiredReady: true, pauseOpacityToggleReady: true, pauseOpacityPersistReady: true, clarityLongPressOpacityReady: true, lowHpEdgeVignetteReady: true, bossHighContrastOutlineReady: true, playerCoreWhiteDotReady: true, eliteBannerClaritySyncReady: true, eliteBulletWhiteCoreClarityReady: true, hazardDashedOutlineReady: true, bossTelegraphAxisReady: true, dashReadyFootGlowReady: true, homingMissileTrailReady: true, clarityChestPulseRingReady: true, triggerTestChestPulseRing: function () { chestRingTestUntil = performance.now() + 3000; }, triggerTestHomingTrail: function () { homingTrailTestUntil = performance.now() + 3000; }, triggerTestDashReadyGlow: function () { dashReadyGlowUntil = performance.now() + 2600; }, triggerTestBossTelegraphAxis: function () { bossTelegraphTestUntil = performance.now() + 3000; }, triggerTestHazardOutline: function () { hazardOutlineTestUntil = performance.now() + 3000; }, triggerTestPlayerCoreDot: function () { playerCoreTestUntil = performance.now() + 3000; }, triggerTestBossOutline: function () { bossOutlineTestUntil = performance.now() + 3000; }, triggerTestLowHpVignette: function () { lowHpTestUntil = Date.now() + 3000; if (lowHpVigEl) lowHpVigEl.classList.add('active'); }, syncPauseOpacityBtn: syncPauseOpacityBtn, setAllyVfxOpacity: applyAllyVfxOpacity, getAllyVfxOpacity: function () { return allyVfxOpacity; }, cycleAllyVfxOpacity: cycleAllyVfxOpacity, vfx: svVfxSprites };
+  window.SurvivorModules.readability = { offscreenEliteClusterReady: true, playerHitboxCoreGlowReady: true,
+    syncPlayerHitboxCoreGlow: function (opts) {
+      try {
+        const o = opts && typeof opts === 'object' ? opts : {};
+        const clarityOn = Boolean(o.clarityOn);
+        const bullets = Math.max(0, Number(o.bulletCount || 0));
+        const active = clarityOn || bullets >= 40 || Boolean(o.forcePreview);
+        let core = document.getElementById('svPlayerHitboxCoreGlow');
+        if (!core) {
+          core = document.createElement('div');
+          core.id = 'svPlayerHitboxCoreGlow';
+          core.setAttribute('data-readonly', 'true');
+          core.style.cssText = 'position:fixed;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #ffffff;box-shadow:0 0 10px rgba(56,189,248,0.92),inset 0 0 4px #38bdf8;pointer-events:none;z-index:21;opacity:0;transition:opacity 0.14s ease;';
+          document.body.appendChild(core);
+        }
+        core.dataset.clarityBoost = clarityOn ? '1' : '0';
+        core.style.opacity = active ? (clarityOn ? '0.95' : '0.72') : '0';
+        return { active: active, clarityBoost: clarityOn, pointerEvents: 'none' };
+      } catch (_) { return { active: false, clarityBoost: false, pointerEvents: 'none' }; }
+    }, pickupContrastBeaconReady: true, syncPickupBeaconHighlight: function (active, clarityOn) {
+      try {
+        const boost = Boolean(clarityOn || document.body.classList.contains('clarity-on'));
+        let el = document.getElementById('svPickupContrastBeacon');
+        if (!active) {
+          if (el) el.style.opacity = '0';
+          return { active: false, clarityBoost: boost, pointerEvents: 'none' };
+        }
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'svPickupContrastBeacon';
+          el.setAttribute('data-readonly', 'true');
+          el.style.cssText = 'position:fixed;right:14px;bottom:104px;pointer-events:none;z-index:24;padding:3px 9px;border-radius:999px;background:rgba(15,23,42,0.88);border:1px solid rgba(52,211,153,0.82);color:#a7f3d0;font:700 11px/1.3 system-ui,sans-serif;white-space:nowrap;opacity:0;transition:opacity 0.16s ease;';
+          document.body.appendChild(el);
+        }
+        el.style.borderColor = boost ? 'rgba(110,243,197,0.98)' : 'rgba(52,211,153,0.75)';
+        el.style.boxShadow = boost ? '0 0 14px rgba(52,211,153,0.55)' : '0 0 8px rgba(52,211,153,0.28)';
+        el.dataset.clarityBoost = boost ? '1' : '0';
+        el.textContent = '🧲 场上有磁铁/补给';
+        el.style.opacity = '1';
+        return { active: true, clarityBoost: boost, pointerEvents: 'none' };
+      } catch (_) { return { active: false, pointerEvents: 'none' }; }
+    }, bossLaserEdgeWarnReady: true, triggerBossLaserEdgeWarning: function (side, clarityOn) {
+      try {
+        const edge = (side === 'left' || side === 'right' || side === 'bottom') ? side : 'top';
+        const boost = Boolean(clarityOn || document.body.classList.contains('clarity-on'));
+        let el = document.getElementById('svBossLaserEdgeWarn');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'svBossLaserEdgeWarn';
+          el.setAttribute('data-readonly', 'true');
+          el.style.cssText = 'position:fixed;pointer-events:none;z-index:24;opacity:0;transition:opacity 0.14s ease;';
+          document.body.appendChild(el);
+        }
+        const thick = boost ? '6px' : '4px';
+        const col = boost ? 'rgba(248,113,113,0.92)' : 'rgba(248,113,113,0.68)';
+        el.style.left = edge === 'right' ? 'auto' : '0';
+        el.style.right = edge === 'left' ? 'auto' : '0';
+        el.style.top = edge === 'bottom' ? 'auto' : '0';
+        el.style.bottom = edge === 'top' ? 'auto' : '0';
+        el.style.width = (edge === 'left' || edge === 'right') ? thick : '100%';
+        el.style.height = (edge === 'top' || edge === 'bottom') ? thick : '100%';
+        el.style.background = col;
+        el.style.boxShadow = '0 0 18px ' + col;
+        el.dataset.edge = edge;
+        el.dataset.clarityBoost = boost ? '1' : '0';
+        el.style.opacity = '1';
+        clearTimeout(window.__svBossLaserEdgeTimer);
+        window.__svBossLaserEdgeTimer = setTimeout(function () {
+          try { el.style.opacity = '0'; } catch (_) {}
+        }, 900);
+        return { triggered: true, edge: edge, durationMs: 900, clarityBoost: boost, pointerEvents: 'none' };
+      } catch (_) { return { triggered: false }; }
+    }, sniperLaserAimAxisReady: true, triggerSniperAimAxis: function (angleDeg) {
+    try {
+      const deg = Number.isFinite(Number(angleDeg)) ? Number(angleDeg) : 0;
+      let axis = document.getElementById('svSniperAimAxis');
+      if (!axis) {
+        axis = document.createElement('div');
+        axis.id = 'svSniperAimAxis';
+        axis.style.cssText = 'position:fixed;left:50%;top:50%;width:min(76vw,520px);height:0;border-top:2px dashed rgba(248,113,113,0.62);pointer-events:none;z-index:8400;transform-origin:center center;opacity:0;transition:opacity 0.08s ease;';
+        document.body.appendChild(axis);
+      }
+      axis.style.transform = 'translate(-50%,-50%) rotate(' + deg + 'deg)';
+      axis.style.opacity = '0.62';
+      axis.dataset.angle = String(deg);
+      clearTimeout(window.__svSniperAimAxisTimer);
+      window.__svSniperAimAxisTimer = setTimeout(function () {
+        try { axis.style.opacity = '0'; } catch (_) {}
+      }, 600);
+      return true;
+    } catch (_) { return false; }
+  }, landscapeOffscreenTopGuardReady: true, portraitOffscreenTopGuardReady: true, landscapeLeftHudGuardReady: true, ready: true, gearBeamReady: true, bossHitboxCue: true, gearBeaconReady: true, portraitTopHudGuardReady: true, hotkeyCReady: true, clarityFlashTipReady: true, clarityBtnStateSyncReady: true, clarityActiveGlowReady: true, bossClarityHintDotReady: true, clarityHighDensityGlowReady: true, claritySuggestPulseReady: true, clarityBossActiveLabelReady: true, clarityLowHpGuardCueReady: true, clarityOverdriveSyncTagReady: true, clarityEcoCompactLabelReady: true, clarityActiveAriaStateReady: true, clarityHighHordeEyeCareReady: true, clarity150BulletSuggestReady: true, clarityDualDensityGuardReady: true, clarityLowHpBulletGuardReady: true, mobileCompactHotkeyCleanReady: true, clarityBossBulletSuggestReady: true, clarityExtremeHordeDenoiseReady: true, clarityBtnOverflowGuardReady: true, clarityHudSafeOffsetReady: true, clarityTutDualRafReady: true, clarityActiveAttrReady: true, clarityDensityTierAttrReady: true, clarityBuildSyncGuardReady: true, clarityEcoModeAttrReady: true, clarityBossGuardAttrReady: true, clarityLowHpAttrReady: true, clarityCrisisBulletAttrReady: true, diegeticGrazeRingReady: true, nearBulletDangerArcReady: true, eliteNearPulseRingReady: true, allyVfxOpacityReady: true, allyVfxCanvasWiredReady: true, pauseOpacityToggleReady: true, pauseOpacityPersistReady: true, clarityLongPressOpacityReady: true, lowHpEdgeVignetteReady: true, bossHighContrastOutlineReady: true, playerCoreWhiteDotReady: true, eliteBannerClaritySyncReady: true, eliteBulletWhiteCoreClarityReady: true, hazardDashedOutlineReady: true, bossTelegraphAxisReady: true, dashReadyFootGlowReady: true, homingMissileTrailReady: true, clarityChestPulseRingReady: true, triggerTestChestPulseRing: function () { chestRingTestUntil = performance.now() + 3000; }, triggerTestHomingTrail: function () { homingTrailTestUntil = performance.now() + 3000; }, triggerTestDashReadyGlow: function () { dashReadyGlowUntil = performance.now() + 2600; }, triggerTestBossTelegraphAxis: function () { bossTelegraphTestUntil = performance.now() + 3000; }, triggerTestHazardOutline: function () { hazardOutlineTestUntil = performance.now() + 3000; }, triggerTestPlayerCoreDot: function () { playerCoreTestUntil = performance.now() + 3000; }, triggerTestBossOutline: function () { bossOutlineTestUntil = performance.now() + 3000; }, triggerTestLowHpVignette: function () { lowHpTestUntil = Date.now() + 3000; if (lowHpVigEl) lowHpVigEl.classList.add('active'); }, syncPauseOpacityBtn: syncPauseOpacityBtn, setAllyVfxOpacity: applyAllyVfxOpacity, getAllyVfxOpacity: function () { return allyVfxOpacity; }, cycleAllyVfxOpacity: cycleAllyVfxOpacity, vfx: svVfxSprites };
+
+  // M600: Extreme bullet density (>220 enemy projectiles) one-time 1.5s non-blocking clarity mode [C] hint pill (mutually exclusive with #tutCard & overlays)
+  try {
+    let m600ShownRunId = -1;
+    let m600HideTimer = null;
+    function isTutOrOverlayVisibleM600() {
+      const tut = document.getElementById('tutCard');
+      if (tut && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden') return true;
+      return !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
+    }
+    function triggerDenseBulletClarityHint(forceCount) {
+      try {
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
+        const runId = Number(st.runId || st.startTime || 1);
+        const isForce = typeof forceCount === 'number';
+        if (!isForce && m600ShownRunId === runId) return { shown: false, reason: 'already_shown' };
+        if (isTutOrOverlayVisibleM600()) return { shown: false, suppressed: true, reason: 'tut_or_overlay' };
+        const clarityBtn = document.getElementById('svClarityBtn');
+        const clarityOn = (clarityBtn && (clarityBtn.getAttribute('aria-pressed') === 'true' || (clarityBtn.textContent || '').includes(':开')));
+        if (!isForce && clarityOn) return { shown: false, reason: 'already_on' };
+        const bullets = st.eBullets || st.enemyBullets || [];
+        const cnt = isForce ? forceCount : (Array.isArray(bullets) ? bullets.length : 0);
+        if (cnt <= 220) return { shown: false, reason: 'below_threshold', count: cnt };
+        m600ShownRunId = runId;
+        let pill = document.getElementById('svM600ClarityDensePill');
+        if (!pill) {
+          pill = document.createElement('div');
+          pill.id = 'svM600ClarityDensePill';
+          pill.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:8450;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.9);border:1px solid rgba(56,189,248,0.68);color:#bae6fd;font:700 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;box-shadow:0 4px 16px rgba(2,6,23,0.45);transition:opacity 0.2s ease;';
+          document.body.appendChild(pill);
+        }
+        pill.textContent = '👁 弹幕密集（' + cnt + '+）· 建议开启「弹幕清晰 [C]」降噪';
+        pill.style.opacity = '1';
+        pill.style.display = 'block';
+        clearTimeout(m600HideTimer);
+        m600HideTimer = setTimeout(function () {
+          try { if (pill) { pill.style.opacity = '0'; setTimeout(function () { if (pill) pill.style.display = 'none'; }, 220); } } catch (_) {}
+        }, 1500);
+        return { shown: true, count: cnt };
+      } catch (_) { return { shown: false }; }
+    }
+    if (window.SurvivorModules && window.SurvivorModules.readability) {
+      window.SurvivorModules.readability.denseBulletClarityHintReady = true;
+      window.SurvivorModules.readability.triggerDenseBulletClarityHint = triggerDenseBulletClarityHint;
+    }
+    window.__svReadability = window.__svReadability || (window.SurvivorModules && window.SurvivorModules.readability) || {};
+    window.__svReadability.denseBulletClarityHintReady = true;
+    window.__svReadability.triggerDenseBulletClarityHint = triggerDenseBulletClarityHint;
+    if (!window.__svM600DenseWatchInit) {
+      window.__svM600DenseWatchInit = true;
+      setInterval(function () {
+        try {
+          const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+          if (!st || st.mode !== 'play' || st.paused) return;
+          triggerDenseBulletClarityHint();
+        } catch (_) {}
+      }, 900);
+    }
+  } catch (_) {}
+
+  // M609: Boss charge/laser lock translucent escape safe-arc near player (zero hitbox occlusion, synced with clarity mode)
+  try {
+    let m609HideTimer = null;
+    function triggerBossEscapeSafeArc(angleDeg) {
+      try {
+        const deg = Number.isFinite(Number(angleDeg)) ? Math.round(Number(angleDeg)) : 90;
+        const clarityBtn = document.getElementById('svClarityBtn');
+        const clarityOn = Boolean(clarityBtn && (clarityBtn.getAttribute('aria-pressed') === 'true' || (clarityBtn.textContent || '').includes(':开')));
+        let arc = document.getElementById('svM609BossSafeArc');
+        if (!arc) {
+          arc = document.createElement('div');
+          arc.id = 'svM609BossSafeArc';
+          arc.style.cssText = 'position:fixed;left:50%;top:50%;width:92px;height:92px;border-radius:50%;border:3px solid transparent;border-top-color:rgba(110,243,197,0.82);pointer-events:none;z-index:8410;opacity:0;transition:opacity 0.12s ease;box-sizing:border-box;';
+          document.body.appendChild(arc);
+        }
+        arc.style.borderTopColor = clarityOn ? 'rgba(56,189,248,0.95)' : 'rgba(110,243,197,0.82)';
+        arc.style.transform = 'translate(-50%,-50%) rotate(' + deg + 'deg)';
+        arc.style.opacity = '1';
+        arc.dataset.angle = String(deg);
+        clearTimeout(m609HideTimer);
+        m609HideTimer = setTimeout(function () {
+          try { if (arc) arc.style.opacity = '0'; } catch (_) {}
+        }, 650);
+        return { shown: true, angle: deg, clarityEnhanced: clarityOn };
+      } catch (_) { return { shown: false }; }
+    }
+    window.__svReadability = window.__svReadability || (window.SurvivorModules && window.SurvivorModules.readability) || {};
+    window.__svReadability.bossEscapeSafeArcReady = true;
+    window.__svReadability.triggerBossEscapeSafeArc = triggerBossEscapeSafeArc;
+    if (window.SurvivorModules && window.SurvivorModules.readability) {
+      window.SurvivorModules.readability.bossEscapeSafeArcReady = true;
+      window.SurvivorModules.readability.triggerBossEscapeSafeArc = triggerBossEscapeSafeArc;
+    }
+  } catch (_) {}
+
+  // RT296-C (M620): Low-HP (<30%) soft amber edge vignette pulse (clarity-synced, mutex with #tutCard & overlays)
+  try {
+    function updateLowHpAmberPulse(hpRatioOverride) {
+      try {
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+        const p = st && st.player;
+        const ratio = Number.isFinite(Number(hpRatioOverride))
+          ? Number(hpRatioOverride)
+          : (p && p.maxHp > 0 ? (Number(p.hp) / Number(p.maxHp)) : 1);
+        const tut = document.getElementById('tutCard');
+        const tutVis = tut && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden';
+        const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
+        const active = ratio > 0 && ratio < 0.30 && !tutVis && !hasOv;
+        let vig = document.getElementById('svRT296CLowHpAmber');
+        if (!active) {
+          if (vig) vig.style.opacity = '0';
+          return { active: false, ratio: Number(ratio.toFixed(3)), suppressed: Boolean(tutVis || hasOv) };
+        }
+        const clarityBtn = document.getElementById('svClarityBtn');
+        const clarityOn = Boolean(clarityBtn && (clarityBtn.getAttribute('aria-pressed') === 'true' || (clarityBtn.textContent || '').includes(':开')));
+        if (!vig) {
+          vig = document.createElement('div');
+          vig.id = 'svRT296CLowHpAmber';
+          vig.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:8380;transition:opacity 0.25s ease;box-sizing:border-box;';
+          document.body.appendChild(vig);
+        }
+        const alpha = clarityOn ? 0.16 : 0.28;
+        vig.style.boxShadow = 'inset 0 0 38px rgba(245,158,11,' + alpha + ')';
+        vig.style.opacity = '1';
+        return { active: true, ratio: Number(ratio.toFixed(3)), clarityToned: clarityOn };
+      } catch (_) { return { active: false }; }
+    }
+    window.__svReadability = window.__svReadability || (window.SurvivorModules && window.SurvivorModules.readability) || {};
+    window.__svReadability.lowHpAmberPulseReady = true;
+    window.__svReadability.updateLowHpAmberPulse = updateLowHpAmberPulse;
+    if (window.SurvivorModules && window.SurvivorModules.readability) {
+      window.SurvivorModules.readability.lowHpAmberPulseReady = true;
+      window.SurvivorModules.readability.updateLowHpAmberPulse = updateLowHpAmberPulse;
+    }
+    if (!window.__svRT296CLowHpWatchInit) {
+      window.__svRT296CLowHpWatchInit = true;
+      setInterval(function () {
+        try {
+          const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+          if (!st || st.mode !== 'play' || st.paused) {
+            const vig = document.getElementById('svRT296CLowHpAmber');
+            if (vig) vig.style.opacity = '0';
+            return;
+          }
+          updateLowHpAmberPulse();
+        } catch (_) {}
+      }, 450);
+    }
+  } catch (_) {}
+
+
+  // M631: Clarity-mode toggle 1.1s lightweight top feedback pill (mutex with #tutCard & overlays)
+  try {
+    let m631HideTimer = null;
+    function triggerClarityTogglePill(enabledOverride) {
+      try {
+        const tut = document.getElementById('tutCard');
+        const tutVis = tut && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden';
+        const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
+        if (tutVis || hasOv) return { shown: false, suppressed: true };
+        const btn = document.getElementById('svClarityBtn');
+        const isOn = typeof enabledOverride === 'boolean'
+          ? enabledOverride
+          : Boolean(btn && (btn.getAttribute('aria-pressed') === 'true' || (btn.textContent || '').includes(':开')));
+        let pill = document.getElementById('svM631ClarityTogglePill');
+        if (!pill) {
+          pill = document.createElement('div');
+          pill.id = 'svM631ClarityTogglePill';
+          pill.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:8458;padding:4px 12px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(56,189,248,0.72);color:#e0f2fe;font:700 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;box-shadow:0 4px 12px rgba(2,6,23,0.4);transition:opacity 0.18s ease;';
+          document.body.appendChild(pill);
+        }
+        pill.textContent = isOn ? '👁 弹幕清晰模式已开启 · 高亮危险弹道' : '👁 弹幕清晰模式已恢复标准视觉';
+        pill.style.display = 'block';
+        pill.style.opacity = '1';
+        clearTimeout(m631HideTimer);
+        m631HideTimer = setTimeout(function () {
+          try { if (pill) { pill.style.opacity = '0'; setTimeout(function () { if (pill) pill.style.display = 'none'; }, 180); } } catch (_) {}
+        }, 1100);
+        return { shown: true, enabled: isOn, durationMs: 1100 };
+      } catch (_) { return { shown: false }; }
+    }
+    window.__svReadability = window.__svReadability || (window.SurvivorModules && window.SurvivorModules.readability) || {};
+    window.__svReadability.clarityTogglePillReady = true;
+    window.__svReadability.triggerClarityTogglePill = triggerClarityTogglePill;
+    if (window.SurvivorModules && window.SurvivorModules.readability) {
+      window.SurvivorModules.readability.clarityTogglePillReady = true;
+      window.SurvivorModules.readability.triggerClarityTogglePill = triggerClarityTogglePill;
+    }
+    if (!window.__svM631ClarityClickBound && typeof document !== 'undefined') {
+      window.__svM631ClarityClickBound = true;
+      document.addEventListener('click', function (ev) {
+        try {
+          if (ev && ev.target && ev.target.closest && ev.target.closest('#svClarityBtn')) {
+            setTimeout(function () { triggerClarityTogglePill(); }, 40);
+          }
+        } catch (_) {}
+      }, true);
+    }
+  } catch (_) {}
+
+
+
+  // RT304-B (M637): Clarity Mode Boss high-risk projectile outer-edge contrast style helper (zero horde reduction)
+  try {
+    function getBossDangerRingStyle(clarityOverride) {
+      try {
+        const btn = document.getElementById('svClarityBtn');
+        const clarityOn = typeof clarityOverride === 'boolean'
+          ? clarityOverride
+          : Boolean(btn && (btn.getAttribute('aria-pressed') === 'true' || (btn.textContent || '').includes(':开')));
+        return {
+          clarityOn: clarityOn,
+          ringStroke: clarityOn ? 'rgba(255,245,157,0.92)' : 'rgba(251,113,133,0.72)',
+          outerHalo: clarityOn ? 'rgba(244,63,94,0.88)' : 'rgba(244,63,94,0.45)',
+          lineWidth: clarityOn ? 2.6 : 1.6,
+          hordeDensityUntouched: true,
+          readOnly: true
+        };
+      } catch (_) { return { clarityOn: false, ringStroke: 'rgba(251,113,133,0.72)', lineWidth: 1.6, hordeDensityUntouched: true, readOnly: true }; }
+    }
+    window.__svReadability = window.__svReadability || (window.SurvivorModules && window.SurvivorModules.readability) || {};
+    window.__svReadability.bossDangerRingContrastReady = true;
+    window.__svReadability.getBossDangerRingStyle = getBossDangerRingStyle;
+    if (window.SurvivorModules && window.SurvivorModules.readability) {
+      window.SurvivorModules.readability.bossDangerRingContrastReady = true;
+      window.SurvivorModules.readability.getBossDangerRingStyle = getBossDangerRingStyle;
+    }
+  } catch (_) {}
+
+
+  // M658 [蓝队·加法]: Zero-DOM Clarity Mode high-contrast enemy-bullet separation profile (zero horde reduction)
+  try {
+    function getBulletClarityProfile(clarityOverride) {
+      const btn = document.getElementById('svClarityBtn');
+      const clarityOn = typeof clarityOverride === 'boolean'
+        ? clarityOverride
+        : Boolean(btn && (btn.getAttribute('aria-pressed') === 'true' || (btn.textContent || '').includes(':开')));
+      return {
+        clarityOn: clarityOn,
+        enemyOutlinePx: clarityOn ? 2.2 : 1.0,
+        enemyCoreBoost: clarityOn ? 1.25 : 1.0,
+        allyVfxAlphaCap: clarityOn ? 0.42 : 0.85,
+        hordeDensityUntouched: true,
+        zeroDom: true
+      };
+    }
+    window.__svReadability = window.__svReadability || {};
+    window.__svReadability.bulletClarityProfileReady = true;
+    window.__svReadability.getBulletClarityProfile = getBulletClarityProfile;
+    if (window.SurvivorModules && window.SurvivorModules.readability) {
+      window.SurvivorModules.readability.bulletClarityProfileReady = true;
+      window.SurvivorModules.readability.getBulletClarityProfile = getBulletClarityProfile;
+    }
+  } catch (_) {}
 })();

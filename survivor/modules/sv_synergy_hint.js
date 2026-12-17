@@ -7,6 +7,25 @@
 (function () {
   'use strict';
 
+  // M644 [红队·减法]: Shared single-observer-per-node registry (replaces 12 scattered MutationObservers)
+  const _synWatchers = new Map();
+  function watchSynNode(el, obsOpts, cb) {
+    if (!el || typeof MutationObserver === 'undefined' || typeof cb !== 'function') return;
+    let entry = _synWatchers.get(el);
+    if (!entry) {
+      entry = { cbs: [] };
+      const obs = new MutationObserver(function () {
+        for (let i = 0; i < entry.cbs.length; i++) {
+          try { entry.cbs[i](el); } catch (_) {}
+        }
+      });
+      obs.observe(el, obsOpts);
+      entry.obs = obs;
+      _synWatchers.set(el, entry);
+    }
+    entry.cbs.push(cb);
+  }
+
   const style = document.createElement('style');
   style.textContent = `
     .sv-synergy-chip {
@@ -179,7 +198,7 @@
       } catch (_) {}
       // M474-C2: Active set-piece count micro-badge in level-up header (shown only when >=2 pieces, read-only)
       try {
-        const gearsLv = (st && st.player && st.player.equippedGears) || (st && st.equippedGears) || {};
+        const gearsLv = (st && st.player && (st.player.equip || st.player.equippedGears)) || (st && st.equippedGears) || {};
         const gArrLv = Array.isArray(gearsLv) ? gearsLv : Object.values(gearsLv || {});
         const setMapLv = {};
         for (let gi = 0; gi < gArrLv.length; gi++) {
@@ -545,6 +564,26 @@
             sp.textContent += ` · 🧩套装×${activeSetN}`;
           }
         } catch (_) {}
+        // M506-C2 & M512-C2: Read-only critRate & defense (damageReduction/dodge) micro-badges matching index.html:8678-8680 (never mutates vaultGears)
+        try {
+          const pStS = st && st.player && st.player.stats;
+          if (pStS) {
+            const crRaw = Number(pStS.critRate || 0);
+            const crPct = Math.round(crRaw > 1 ? crRaw : crRaw * 100);
+            if (crPct >= 1 && !sp.textContent.includes('🎯暴击')) {
+              sp.textContent += ` · 🎯暴击${crPct}%`;
+            }
+            const drPct = Math.round(Number(pStS.damageReduction || 0) * 100);
+            const dgPct = Math.round(Number(pStS.dodge || 0));
+            if ((drPct >= 1 || dgPct >= 1) && !sp.textContent.includes('🛡减')) {
+              sp.textContent += ` · 🛡减${drPct}%/闪${dgPct}%`;
+            }
+            const msVal = Math.round(Number(pStS.moveSpeed || 0));
+            if (msVal >= 1 && !sp.textContent.includes('👟移速')) {
+              sp.textContent += ` · 👟移速${msVal}`;
+            }
+          }
+        } catch (_) {}
         if (ownedIds.size >= 6 && instantFuseCount > 0 && !sp.textContent.includes('满槽直融')) {
           sp.textContent += ' · 🔥满槽直融';
         }
@@ -560,14 +599,14 @@
             const recs = (typeof COMBO_RECIPES !== 'undefined' && Array.isArray(COMBO_RECIPES)) ? COMBO_RECIPES : [];
             const activeSet = new Set(Array.isArray(st.activeCombos) ? st.activeCombos : []);
             const lvMap = {};
-            (Array.isArray(st.weapons) ? st.weapons : []).forEach((w) => { if (w && w.id) lvMap[w.id] = Number(w.lv || w.level || 1); });
+            const _wSrc = (st.player && st.player.weapons) || st.weapons; (Array.isArray(_wSrc) ? _wSrc : Object.keys(_wSrc || {}).map((k) => Object.assign({ id: k }, _wSrc[k]))).forEach((w) => { if (w && w.id) lvMap[w.id] = Number(w.lv || w.level || 1); });
             return recs.some((r) => r && !activeSet.has(r.id) && Array.isArray(r.requires) && r.requires.length >= 2 && (lvMap[r.requires[0]] || 0) >= 5 && (lvMap[r.requires[1]] || 0) >= 5);
           } catch (_) { return false; }
         })();
         if (dualLv5Ready && !sp.textContent.includes('双五待融')) {
           sp.textContent += ' · 🔥双五待融';
         }
-        const wLenNow = Array.isArray(st.weapons) ? st.weapons.length : 0;
+        const _wSrcLen = (st.player && st.player.weapons) || st.weapons; const wLenNow = Array.isArray(_wSrcLen) ? _wSrcLen.length : (_wSrcLen && typeof _wSrcLen === 'object' ? Object.keys(_wSrcLen).length : 0);
         if (activeComboLen === 0 && wLenNow >= 6 && !sp.textContent.includes('冲刺首融')) {
           sp.textContent += ' · ⚡冲刺首融';
         }
@@ -655,23 +694,18 @@
       _synAnnotTimer = null;
       if (!ov || !ov.classList.contains('show')) return;
       _synAnnotRunning = true;
-      try { annotateLevelChoices(); } finally { _synAnnotRunning = false; }
+      try {
+        annotateLevelChoices();
+        if (window.__svSynergyHint && typeof window.__svSynergyHint.annotateLevelSetSynergy === 'function') {
+          window.__svSynergyHint.annotateLevelSetSynergy();
+        }
+      } finally { _synAnnotRunning = false; }
     }, 30);
   }
-  if (ov && typeof MutationObserver !== 'undefined') {
-    new MutationObserver(() => {
-      if (ov.classList.contains('show')) {
-        scheduleAnnotateLevelChoices();
-      }
-    }).observe(ov, { attributes: true, attributeFilter: ['class'] });
-    const lvChoices = document.getElementById('lvChoices');
-    if (lvChoices) {
-      new MutationObserver(() => {
-        if (ov.classList.contains('show')) {
-          scheduleAnnotateLevelChoices();
-        }
-      }).observe(lvChoices, { childList: true });
-    }
+  if (ov) {
+    const runLv = function () { if (ov.classList.contains('show')) scheduleAnnotateLevelChoices(); };
+    watchSynNode(ov, { attributes: true, attributeFilter: ['class', 'style'] }, runLv);
+    watchSynNode(document.getElementById('lvChoices'), { childList: true }, runLv);
   }
 
 
@@ -731,12 +765,9 @@
       remSt.textContent = '@media (max-width:640px),(max-height:460px){#challengeOverlay.show .btn,#curseOverlay.show .btn,#autoRulesOverlay.show .btn,#cloudSaveOverlay.show .btn,#ecoOverlay.show .btn,#autoRulesOverlay.show .pill-opt,#cloudSaveOverlay.show .pill-opt{min-height:40px!important;white-space:nowrap;}}';
       document.head.appendChild(remSt);
     }
-    const mvEl = document.getElementById('marketOverlay');
-    if (mvEl && typeof MutationObserver !== 'undefined') {
-      new MutationObserver(() => {
-        if (mvEl.classList.contains('show')) setTimeout(annotateMarketCards, 60);
-      }).observe(mvEl, { attributes: true, attributeFilter: ['class'] });
-    }
+    watchSynNode(document.getElementById('marketOverlay'), { attributes: true, attributeFilter: ['class', 'style'] }, function (el) {
+      if (el.classList.contains('show')) setTimeout(annotateMarketCards, 60);
+    });
   } catch (_) {}
 
   window.__svSynergyHint = { synergyCardAttrReady: true, synergyChoiceCountAttrReady: true, synergySlotFreeAttrReady: true, synergyMaxLvCountAttrReady: true, synergyEvoReadyCountAttrReady: true,
@@ -776,7 +807,403 @@
     synergyFullSlotInstantFuseTagReady: true,
     synergyObserverStormGuardReady: true,
     synergyOneLvEvoSprintTagReady: true,
-    synergyPureBuffRoundTagReady: true, slotSummaryWrapCleanReady: true, evoPassiveHintGuardReady: true, slotSummaryFusedCountReady: true, upgradeMatchBadgeReady: true, tacticalRolePillReady: true, fusionRecipeProgressBadgeReady: true, buildGapRecommendPillReady: true, buildCompletionProgressReady: true, dpsDirectionAndPreMaxGoldReady: true, slotChipSpacingCleanReady: true, evoGapBadgeReady: true, upgradeTagCountBadgeReady: true, upgradeCornerRoleBadgeReady: true, cornerBadgeNoCollisionReady: true, synergyInlineRouteProgressReady: true, passiveWeaponTagFitBadgeReady: true, lv4MaxFusionGoldBadgeReady: true, marketCoreFitBadgeReady: true, passiveFusionCompleteBadgeReady: true, fullSlotFusionSprintBadgeReady: true, levelupFusionGapBadgeReady: true, levelupSetPieceBadgeReady: true, marketMobileTouchGuardReady: true, overMobileTouchGuardReady: true, auxModalMobileTouchGuardReady: true, remainingModalTouchGuardReady: true, levelupRelicCountBadgeReady: true, levelupEssenceCountBadgeReady: true, levelupActiveSetBadgeReady: true, annotateMarket: annotateMarketCards,
+    synergyPureBuffRoundTagReady: true, slotSummaryWrapCleanReady: true, evoPassiveHintGuardReady: true, slotSummaryFusedCountReady: true, upgradeMatchBadgeReady: true, tacticalRolePillReady: true, fusionRecipeProgressBadgeReady: true, buildGapRecommendPillReady: true, buildCompletionProgressReady: true, dpsDirectionAndPreMaxGoldReady: true, slotChipSpacingCleanReady: true, evoGapBadgeReady: true, upgradeTagCountBadgeReady: true, upgradeCornerRoleBadgeReady: true, cornerBadgeNoCollisionReady: true, synergyInlineRouteProgressReady: true, passiveWeaponTagFitBadgeReady: true, lv4MaxFusionGoldBadgeReady: true, marketCoreFitBadgeReady: true, passiveFusionCompleteBadgeReady: true, fullSlotFusionSprintBadgeReady: true, levelupFusionGapBadgeReady: true, levelupSetPieceBadgeReady: true, marketMobileTouchGuardReady: true, overMobileTouchGuardReady: true, auxModalMobileTouchGuardReady: true, remainingModalTouchGuardReady: true, levelupRelicCountBadgeReady: true, levelupEssenceCountBadgeReady: true, levelupActiveSetBadgeReady: true, levelupCritRateBadgeReady: true, levelupDefenseBadgeReady: true, levelupMoveSpeedBadgeReady: true, annotateMarket: annotateMarketCards,
+    levelCardOneAwayFusionReady: true,
+    rt275StrictFusionCardMatchReady: true,
+    annotateOneAwayFusionCards: function (ownedIds) {
+      try {
+        document.querySelectorAll('#levelOverlay .sv-lvl-one-away-tag').forEach((el) => el.remove());
+        const hint = window.__svBuildHud && window.__svBuildHud.getOneAwayFusionHint
+          ? window.__svBuildHud.getOneAwayFusionHint(ownedIds)
+          : null;
+        if (!hint || !hint.missing) return { annotated: 0, hint: null };
+        const cards = document.querySelectorAll('#levelOverlay .choice-card, #levelOverlay .card, #levelOverlay [data-choice-id], #levelOverlay [data-weapon]');
+        let annotated = 0;
+        const needLow = String(hint.missing).toLowerCase();
+        const aliasMap = {
+          pulse_repeater: ['pulse_repeater', '脉冲主炮', '脉冲'],
+          arc_coil: ['arc_coil', '连锁电弧', '电弧'],
+          plasma_orbit: ['plasma_orbit', '环绕光刃', '光刃'],
+          frost_nova: ['frost_nova', '极寒', '冰核', '冻光束'],
+          rail_sniper: ['rail_sniper', '磁轨', '狙击'],
+          void_lance: ['void_lance', '虚空长枪', '虚空', '裂隙'],
+          aegis_hammer: ['aegis_hammer', '圣盾战锤', '战锤'],
+          solar_flare: ['solar_flare', '炽阳', '烈阳']
+        };
+        const tokens = aliasMap[needLow] || [needLow];
+        for (let i = 0; i < cards.length; i++) {
+          const c = cards[i];
+          const txt = ((c.textContent || '') + ' ' + (c.dataset ? (c.dataset.id || c.dataset.choiceId || c.dataset.weapon || '') : '')).toLowerCase();
+          if (tokens.some((tk) => txt.includes(tk))) {
+            const tag = document.createElement('span');
+            tag.className = 'sv-lvl-one-away-tag';
+            tag.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(250,204,21,0.22);border:1px solid rgba(250,204,21,0.68);color:#fef08a;font:700 10.5px/1.25 system-ui,sans-serif;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;';
+            tag.textContent = '⚡差1件融合·' + (hint.target || hint.label || '');
+            c.appendChild(tag);
+            annotated++;
+          }
+        }
+        return { annotated: annotated, hint: hint };
+      } catch (_) { return { annotated: 0, hint: null }; }
+    },
+    levelSetSynergyMicroBadgeReady: true,
+    annotateLevelSetSynergy: function (activeSets) {
+      try {
+        let rawSets = Array.isArray(activeSets) && activeSets.length ? activeSets.slice() : [];
+        if (!rawSets.length) {
+          const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+          const gearLists = [
+            st && st.player && st.player.equip,
+            st && st.player && st.player.equippedGears,
+            st && st.player && st.player.gears,
+            st && st.equippedGears,
+            st && st.gears
+          ];
+          gearLists.forEach(function (gl) {
+            if (!gl) return;
+            const vals = Array.isArray(gl) ? gl : Object.values(gl);
+            vals.forEach(function (g) {
+              if (!g || typeof g !== 'object') return;
+              if (g.setName) rawSets.push(g.setName);
+              if (g.set) rawSets.push(g.set);
+              if (g.setId) rawSets.push(g.setId);
+            });
+          });
+        }
+        const sets = Array.from(new Set(rawSets.map(function (s) { return String(s || '').trim().toLowerCase(); }).filter(function (s) { return s.length >= 2; })));
+        if (!sets.length) return { annotated: 0, readOnly: true };
+        const ov = document.getElementById('levelOverlay');
+        if (!ov) return { annotated: 0, readOnly: true };
+        ov.querySelectorAll('.sv-lvl-set-syn-badge').forEach(function (n) { n.remove(); });
+        const cards = ov.querySelectorAll('#lvChoices > button, #lvChoices > div, .choice-card, .choice, .level-card, .upgrade-card, #levelChoices > button, #levelChoices > div');
+        let annotated = 0;
+        cards.forEach(function (c) {
+          const txt = ((c.textContent || '') + ' ' + (c.dataset ? (c.dataset.set || c.dataset.tags || '') : '')).toLowerCase();
+          if (sets.some(function (tk) { return txt.includes(tk); })) {
+            const tag = document.createElement('span');
+            tag.className = 'sv-lvl-set-syn-badge';
+            tag.setAttribute('data-readonly', 'true');
+            tag.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.72);color:#a7f3d0;font:700 10.5px/1.25 system-ui,sans-serif;white-space:nowrap;vertical-align:middle;';
+            tag.textContent = '🧩套装协同';
+            c.appendChild(tag);
+            annotated++;
+          }
+        });
+        return { annotated: annotated, readOnly: true };
+      } catch (_) { return { annotated: 0, readOnly: true }; }
+    },
+    marketSynergyHighlightReady: true,
+    annotateMarketSynergyCards: function (ownedWeapons) {
+      try {
+        const ov = document.getElementById('marketOverlay');
+        const panel = ov ? ov.querySelector('.panel') : null;
+        if (!panel) return { rendered: false, readOnly: true, matched: 0 };
+        const st = window.__SV_STATE__ || window.state;
+        const weapons = Array.isArray(ownedWeapons) && ownedWeapons.length ? ownedWeapons : (st && Array.isArray(st.weapons) ? st.weapons.map(function (w) { return String(w.name || w.id || ''); }) : ['磁轨炮', '脉冲主炮']);
+        const tokens = weapons.map(function (w) { return String(w).toLowerCase(); }).filter(Boolean);
+        let matched = 0;
+        const cards = ov.querySelectorAll('.market-item, .shop-card, #marketGrid > div, #marketList > div, .item-card');
+        cards.forEach(function (c) {
+          const txt = (c.textContent || '').toLowerCase();
+          const hit = tokens.some(function (tk) { return tk.length >= 2 && txt.includes(tk); }) || txt.includes('暴击') || txt.includes('攻速') || txt.includes('冷却');
+          if (hit) {
+            matched++;
+            if (!c.querySelector('.sv-market-synergy-tag')) {
+              const badge = document.createElement('span');
+              badge.className = 'sv-market-synergy-tag';
+              badge.setAttribute('data-readonly', 'true');
+              badge.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(250,204,21,0.2);border:1px solid rgba(250,204,21,0.68);color:#fef08a;font:700 10.5px/1.25 system-ui,sans-serif;white-space:nowrap;';
+              badge.textContent = '⚡流派共鸣';
+              c.appendChild(badge);
+            }
+          }
+        });
+        let banner = document.getElementById('svMarketSynergyBanner');
+        if (!banner) {
+          banner = document.createElement('div');
+          banner.id = 'svMarketSynergyBanner';
+          banner.setAttribute('data-readonly', 'true');
+          banner.style.cssText = 'margin:6px 0 4px;padding:6px 10px;border-radius:8px;background:rgba(30,41,59,0.78);border:1px solid rgba(250,204,21,0.42);color:#fef08a;font:700 11.5px/1.35 system-ui,sans-serif;max-width:100%;box-sizing:border-box;';
+          const head = panel.querySelector('.panel-head');
+          if (head && head.nextSibling) panel.insertBefore(banner, head.nextSibling);
+          else panel.appendChild(banner);
+        }
+        banner.textContent = '⚡ 商店共鸣只读高亮 · 当前流派匹配 ' + matched + ' 件关联商品（不改写货币与装备）';
+        return { rendered: true, readOnly: true, matched: matched, weaponCount: tokens.length };
+      } catch (_) { return { rendered: false, readOnly: true, matched: 0 }; }
+    },
+    pauseBuildDiagnosticReady: true,
+    renderPauseBuildDiagnostic: function () {
+      try {
+        const ov = document.getElementById('pauseOverlay');
+        const panel = ov ? (ov.querySelector('.panel') || ov.firstElementChild) : null;
+        if (!panel) return { rendered: false, readOnly: true };
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
+        const pl = st.player || {};
+        const crit = Number(pl.crit || pl.critRate || 0);
+        const spd = Number(pl.speed || pl.spd || 220);
+        const hpRatio = (pl.maxHp > 0) ? (Number(pl.hp || 0) / Number(pl.maxHp)) : 1;
+        let advice = '攻防均衡 · 优先推进主武器融合与套装 4 件质变';
+        if (hpRatio < 0.45) advice = '生存偏紧 · 建议优先补护盾/减伤或留好冲刺无敌帧';
+        else if (crit < 0.25) advice = '暴击偏低 · 下次升级可优先拿暴击/攻速放大输出';
+        else if (spd < 200) advice = '机动偏慢 · 建议补移速以提升高密弹幕走位容错';
+        let strip = document.getElementById('svPauseBuildDiagStrip');
+        if (!strip) {
+          strip = document.createElement('div');
+          strip.id = 'svPauseBuildDiagStrip';
+          strip.setAttribute('data-readonly', 'true');
+          strip.style.cssText = 'margin:6px 0;padding:5px 10px;border-radius:8px;background:rgba(15,23,42,0.82);border:1px solid rgba(125,211,252,0.45);color:#e0f2fe;font:700 11.5px/1.35 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;box-sizing:border-box;';
+          const head = panel.querySelector('.panel-head');
+          if (head && head.nextSibling) panel.insertBefore(strip, head.nextSibling);
+          else panel.insertBefore(strip, panel.firstChild);
+        }
+        strip.textContent = '🧭 流派短板只读诊断 · ' + advice;
+        return { rendered: true, readOnly: true, advice: advice };
+      } catch (_) { return { rendered: false, readOnly: true }; }
+    },
+    curseRiskRewardReady: true,
+    annotateCurseRiskReward: function () {
+      try {
+        const ov = document.getElementById('curseOverlay');
+        if (!ov) return { annotated: 0, readOnly: true };
+        ov.querySelectorAll('.sv-curse-risk-badge').forEach(function (n) { n.remove(); });
+        const cards = ov.querySelectorAll('#curseChoices > button, #curseChoices > div, .choice-card, .curse-card');
+        let annotated = 0;
+        cards.forEach(function (c) {
+          const txt = (c.textContent || '');
+          const isHighRisk = /暴伤|攻击|双倍|狂暴|极限|伤害|\+\d{2,}%/.test(txt);
+          const tag = document.createElement('span');
+          tag.className = 'sv-curse-risk-badge';
+          tag.setAttribute('data-readonly', 'true');
+          tag.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:' + (isHighRisk ? 'rgba(244,63,94,0.22)' : 'rgba(56,189,248,0.2)') + ';border:1px solid ' + (isHighRisk ? 'rgba(251,113,133,0.78)' : 'rgba(125,211,252,0.72)') + ';color:' + (isHighRisk ? '#fecdd3' : '#bae6fd') + ';font:700 10.5px/1.25 system-ui,sans-serif;white-space:nowrap;vertical-align:middle;';
+          tag.textContent = isHighRisk ? '🔥高风险高回报' : '⚖稳健收益';
+          c.appendChild(tag);
+          annotated++;
+        });
+        return { annotated: annotated, readOnly: true };
+      } catch (_) { return { annotated: 0, readOnly: true }; }
+    },
+    relicCoreSynergyReady: true,
+    annotateRelicWeaponSynergy: function (ownedWeapons) {
+      try {
+        const ov = document.getElementById('relicOverlay');
+        if (!ov) return { annotated: 0, readOnly: true };
+        ov.querySelectorAll('.sv-relic-weapon-syn-badge').forEach(function (n) { n.remove(); });
+        let rawW = Array.isArray(ownedWeapons) && ownedWeapons.length ? ownedWeapons.slice() : [];
+        if (!rawW.length) {
+          const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+          const pw = st && st.player && st.player.weapons ? st.player.weapons : (st && st.weapons ? st.weapons : null);
+          if (Array.isArray(pw)) {
+            pw.forEach(function (w) { if (w) rawW.push(w.name || w.id || ''); });
+          } else if (pw && typeof pw === 'object') {
+            Object.keys(pw).forEach(function (k) {
+              const def = (typeof GAME_DATA !== 'undefined' && GAME_DATA.WEAPONS && GAME_DATA.WEAPONS[k]) || null;
+              rawW.push(def && def.name ? def.name : k);
+            });
+          }
+        }
+        const tokens = Array.from(new Set(rawW.map(function (w) { return String(w || '').trim().toLowerCase(); }).filter(function (w) { return w.length >= 2; })));
+        if (!tokens.length) return { annotated: 0, readOnly: true };
+        const cards = ov.querySelectorAll('#relicChoices > button, #relicChoices > div, .choice-card, .relic-card');
+        let annotated = 0;
+        cards.forEach(function (c) {
+          const txt = ((c.textContent || '') + ' ' + (c.dataset ? (c.dataset.weapon || c.dataset.tags || '') : '')).toLowerCase();
+          if (tokens.some(function (tk) { return txt.includes(tk); })) {
+            const tag = document.createElement('span');
+            tag.className = 'sv-relic-weapon-syn-badge';
+            tag.setAttribute('data-readonly', 'true');
+            tag.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(168,85,247,0.24);border:1px solid rgba(192,132,252,0.78);color:#e9d5ff;font:700 10.5px/1.25 system-ui,sans-serif;white-space:nowrap;vertical-align:middle;';
+            tag.textContent = '✨核心武器联动';
+            c.appendChild(tag);
+            annotated++;
+          }
+        });
+        return { annotated: annotated, readOnly: true };
+      } catch (_) { return { annotated: 0, readOnly: true }; }
+    },
     annotate: annotateLevelChoices,
   };
+  try {
+    watchSynNode(document.getElementById('marketOverlay'), { attributes: true, attributeFilter: ['class', 'style'] }, function (el) {
+      const cs = getComputedStyle(el);
+      if (cs.display !== 'none' && cs.visibility !== 'hidden' && window.__svSynergyHint && window.__svSynergyHint.annotateMarketSynergyCards) {
+        window.__svSynergyHint.annotateMarketSynergyCards();
+      }
+    });
+    const rOv = document.getElementById('relicOverlay');
+    const runRelicAnnot = function () {
+      if (rOv && rOv.classList.contains('show') && window.__svSynergyHint && window.__svSynergyHint.annotateRelicWeaponSynergy) {
+        window.__svSynergyHint.annotateRelicWeaponSynergy();
+      }
+    };
+    watchSynNode(rOv, { attributes: true, attributeFilter: ['class', 'style'] }, runRelicAnnot);
+    watchSynNode(document.getElementById('relicChoices'), { childList: true }, runRelicAnnot);
+    const cOv = document.getElementById('curseOverlay');
+    const runCurseAnnot = function () {
+      if (cOv && cOv.classList.contains('show') && window.__svSynergyHint && window.__svSynergyHint.annotateCurseRiskReward) {
+        window.__svSynergyHint.annotateCurseRiskReward();
+      }
+    };
+    watchSynNode(cOv, { attributes: true, attributeFilter: ['class', 'style'] }, runCurseAnnot);
+    watchSynNode(document.getElementById('curseChoices'), { childList: true }, runCurseAnnot);
+    watchSynNode(document.getElementById('pauseOverlay'), { attributes: true, attributeFilter: ['class', 'style'] }, function (el) {
+      if (el.classList.contains('show') && window.__svSynergyHint && window.__svSynergyHint.renderPauseBuildDiagnostic) {
+        window.__svSynergyHint.renderPauseBuildDiagnostic();
+      }
+    });
+  } catch (_) {}
+
+  // M613: Level-up overlay (#levelOverlay) read-only "1 level away from weapon fusion" highlight badge
+  try {
+    window.SurvivorModules = window.SurvivorModules || {};
+    window.SurvivorModules.synergyHint = window.SurvivorModules.synergyHint || {};
+    window.SurvivorModules.synergyHint.oneAwayFusionBadgeReady = true;
+    window.SurvivorModules.synergyHint.annotateLevelOneAwayFusion = function (mockNearNames) {
+      try {
+        const ov = document.getElementById('levelOverlay');
+        if (!ov) return { annotated: 0, readOnly: true };
+        ov.querySelectorAll('.sv-m613-oneaway-badge').forEach(function (n) { n.remove(); });
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
+        const gdWep = (typeof GAME_DATA !== 'undefined' && GAME_DATA && GAME_DATA.WEAPONS) ? GAME_DATA.WEAPONS : {};
+        const nearSet = new Set(Array.isArray(mockNearNames) ? mockNearNames : []);
+        if (!nearSet.size && st.player && st.player.weapons && typeof st.player.weapons === 'object') {
+          Object.entries(st.player.weapons).forEach(function (kv) {
+            const wid = kv[0], w = kv[1];
+            const lv = Number((w && (w.lv || w.level)) || 0);
+            if (lv >= 4 && lv < 6) {
+              const nm = (gdWep[wid] && gdWep[wid].name) ? gdWep[wid].name : wid;
+              if (nm) nearSet.add(nm);
+            }
+          });
+        }
+        const cards = ov.querySelectorAll('#lvChoices > button, #lvChoices > div, .choice-card');
+        let annotated = 0;
+        cards.forEach(function (c) {
+          const txt = c.textContent || '';
+          let hit = false;
+          nearSet.forEach(function (nm) { if (nm && txt.includes(nm)) hit = true; });
+          if (!hit) return;
+          const b = document.createElement('span');
+          b.className = 'sv-m613-oneaway-badge';
+          b.setAttribute('data-readonly', 'true');
+          b.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(250,204,21,0.22);border:1px solid rgba(250,204,21,0.78);color:#fef08a;font:700 10.5px/1.25 system-ui,sans-serif;white-space:nowrap;vertical-align:middle;';
+          b.textContent = '🔥临近满级融合';
+          c.appendChild(b);
+          annotated++;
+        });
+        return { annotated: annotated, readOnly: true };
+      } catch (_) { return { annotated: 0, readOnly: true }; }
+    };
+    // M648 [蓝队·加法]: Reuse existing card border shimmer for 1-step-to-fusion picks (zero new DOM strips)
+    if (!document.getElementById('svM648FusionBorderCss')) {
+      const st = document.createElement('style');
+      st.id = 'svM648FusionBorderCss';
+      st.textContent = '@keyframes svM648GoldSweep{0%,100%{box-shadow:0 0 0 1.5px rgba(250,204,21,0.58),0 0 12px rgba(250,204,21,0.22);}50%{box-shadow:0 0 0 2px rgba(250,204,21,0.92),0 0 18px rgba(56,189,248,0.34);}}#lvChoices .card.sv-m648-fusion-ready{border-color:rgba(250,204,21,0.85)!important;animation:svM648GoldSweep 2.1s ease-in-out infinite;}';
+      document.head.appendChild(st);
+    }
+    watchSynNode(document.getElementById('levelOverlay'), { attributes: true, attributeFilter: ['class', 'style'] }, function (el) {
+      const cs = getComputedStyle(el);
+      if (cs.display !== 'none' && cs.visibility !== 'hidden' && window.SurvivorModules && window.SurvivorModules.synergyHint) {
+        window.SurvivorModules.synergyHint.annotateLevelOneAwayFusion();
+        try {
+          document.querySelectorAll('#lvChoices .card').forEach(function (card) {
+            const hasOneAway = !!card.querySelector('.sv-m613-oneaway-badge, .sv-synergy-chip');
+            card.classList.toggle('sv-m648-fusion-ready', hasOneAway);
+          });
+        } catch (_) {}
+      }
+    });
+  } catch (_) {}
+
+  // M624: Read-only set resonance light badge on #relicOverlay cards (zero gear/vault mutation)
+  try {
+    window.SurvivorModules = window.SurvivorModules || {};
+    window.SurvivorModules.synergyHint = window.SurvivorModules.synergyHint || {};
+    window.SurvivorModules.synergyHint.setResonanceBadgeReady = true;
+    window.SurvivorModules.synergyHint.annotateSetResonanceBadge = function () {
+      try {
+        const ov = document.getElementById('relicOverlay');
+        if (!ov) return { annotated: 0, readOnly: true };
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
+        const eq = (st.player && st.player.equip && typeof st.player.equip === 'object') ? st.player.equip : {};
+        const gdSets = (typeof GAME_DATA !== 'undefined' && GAME_DATA && GAME_DATA.SETS) ? GAME_DATA.SETS : {};
+        const activeNames = [];
+        Object.keys(eq).forEach(function (slot) {
+          const g = eq[slot];
+          if (g && g.setId) {
+            const nm = (gdSets[g.setId] && gdSets[g.setId].name) ? gdSets[g.setId].name : g.setId;
+            if (nm && activeNames.indexOf(nm) === -1) activeNames.push(nm);
+          }
+        });
+        const cards = ov.querySelectorAll('.choice-card, .card, button');
+        let annotated = 0;
+        cards.forEach(function (c) {
+          if (!c || c.querySelector('.sv-m624-res-badge')) return;
+          const txt = c.textContent || '';
+          const matched = activeNames.some(function (nm) { return nm && txt.includes(nm); }) || txt.includes('套装');
+          if (!matched) return;
+          const b = document.createElement('span');
+          b.className = 'sv-m624-res-badge';
+          b.setAttribute('data-readonly', 'true');
+          b.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.2);border:1px solid rgba(52,211,153,0.75);color:#a7f3d0;font:700 10.5px/1.25 system-ui,sans-serif;white-space:nowrap;vertical-align:middle;';
+          b.textContent = '✨套装共鸣';
+          c.appendChild(b);
+          annotated++;
+        });
+        return { annotated: annotated, readOnly: true, activeSetCount: activeNames.length };
+      } catch (_) { return { annotated: 0, readOnly: true }; }
+    };
+    watchSynNode(document.getElementById('relicOverlay'), { attributes: true, attributeFilter: ['class', 'style'] }, function (el) {
+      if (el.classList.contains('show') && window.SurvivorModules.synergyHint.annotateSetResonanceBadge) {
+        window.SurvivorModules.synergyHint.annotateSetResonanceBadge();
+      }
+    });
+  } catch (_) {}
+
+
+
+  // M634: #levelOverlay read-only '🆕新槽位' micro-badge for new weapons when <6 weapon slots filled
+  try {
+    window.SurvivorModules = window.SurvivorModules || {};
+    window.SurvivorModules.synergyHint = window.SurvivorModules.synergyHint || {};
+    window.SurvivorModules.synergyHint.newWeaponSlotBadgeReady = true;
+    window.SurvivorModules.synergyHint.annotateNewWeaponSlotBadge = function () {
+      try {
+        const ov = document.getElementById('levelOverlay');
+        if (!ov) return { annotated: 0, readOnly: true, weaponSlots: 0 };
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
+        const rawW = (st.player && st.player.weapons) ? st.player.weapons : {};
+        const weaps = Array.isArray(rawW)
+          ? rawW.filter(Boolean)
+          : (typeof rawW === 'object' ? Object.keys(rawW).map(function (k) { return rawW[k]; }).filter(function (w) { return w && typeof w === 'object'; }) : []);
+        if (weaps.length >= 6) return { annotated: 0, readOnly: true, weaponSlots: weaps.length };
+        const ownedNames = weaps.map(function (w) { return (w && w.name) ? String(w.name) : ''; }).filter(Boolean);
+        const cards = ov.querySelectorAll('.choice-card, .card');
+        let annotated = 0;
+        cards.forEach(function (c) {
+          if (!c || c.querySelector('.sv-m634-newslot-badge')) return;
+          const txt = c.textContent || '';
+          const isNewWeapon = (txt.includes('新武器') || txt.includes('Lv.1') || txt.includes('解锁')) &&
+            !txt.includes('融合') && !txt.includes('被动') &&
+            !ownedNames.some(function (nm) { return nm && txt.includes(nm); });
+          if (!isNewWeapon) return;
+          const b = document.createElement('span');
+          b.className = 'sv-m634-newslot-badge';
+          b.setAttribute('data-readonly', 'true');
+          b.style.cssText = 'display:inline-block;margin-left:5px;padding:1px 6px;border-radius:999px;background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.7);color:#bae6fd;font:700 10.5px/1.25 system-ui,sans-serif;white-space:nowrap;vertical-align:middle;';
+          b.textContent = '🆕新槽位';
+          const titleEl = c.querySelector('.choice-title, .title, h3, h4, strong') || c;
+          titleEl.appendChild(b);
+          annotated++;
+        });
+        return { annotated: annotated, readOnly: true, weaponSlots: weaps.length };
+      } catch (_) { return { annotated: 0, readOnly: true, weaponSlots: 0 }; }
+    };
+    watchSynNode(document.getElementById('levelOverlay'), { attributes: true, attributeFilter: ['class', 'style'] }, function (el) {
+      if (el.classList.contains('show') && window.SurvivorModules.synergyHint.annotateNewWeaponSlotBadge) {
+        window.SurvivorModules.synergyHint.annotateNewWeaponSlotBadge();
+      }
+    });
+  } catch (_) {}
+
 })();

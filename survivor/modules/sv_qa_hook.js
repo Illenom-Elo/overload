@@ -34,9 +34,9 @@
         snap.running = Boolean(state.running);
         snap.paused = Boolean(state.paused);
         snap.stage = typeof state.stage === 'number' ? state.stage : null;
-        snap.wave = typeof state.wave === 'number' ? state.wave : null;
+        snap.wave = typeof state.stage === 'number' ? state.stage : (typeof state.wave === 'number' ? state.wave : null);
         snap.enemyCount = Array.isArray(state.enemies) ? state.enemies.length : 0;
-        snap.bulletCount = Array.isArray(state.bullets) ? state.bullets.length : 0;
+        snap.bulletCount = (Array.isArray(state.projectiles) ? state.projectiles.length : 0) + (Array.isArray(state.enemyBullets) ? state.enemyBullets.length : 0);
         snap.enemyBulletCount = Array.isArray(state.enemyBullets) ? state.enemyBullets.length : 0;
         snap.ecoMode = Boolean(state.ecoMode);
         if (state.meta && Array.isArray(state.meta.vaultGears)) {

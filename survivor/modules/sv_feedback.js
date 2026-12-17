@@ -37,7 +37,7 @@
       const st = (typeof state !== 'undefined' && state) ? state : null;
       if (st) {
         info.stage = typeof st.stage === 'number' ? st.stage : null;
-        info.wave = typeof st.wave === 'number' ? st.wave : null;
+        info.wave = typeof st.stage === 'number' ? st.stage : (typeof st.wave === 'number' ? st.wave : null);
         info.level = st.player && typeof (st.player.lv ?? st.player.level) === 'number' ? (st.player.lv ?? st.player.level) : null;
         info.fps = typeof st.fps === 'number' ? Math.round(st.fps) : null;
         info.ecoMode = Boolean(st.ecoMode);

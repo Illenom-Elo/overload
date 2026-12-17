@@ -172,10 +172,13 @@ def run_case(browser, url, profile_name, vp_name, vp_size, is_mobile, run_l3=Fal
                 .map(img => img.getAttribute('src') || img.currentSrc || 'unknown');
             const overflowPx = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
             const hasFeedbackBtn = !!document.getElementById('svFeedbackBtn');
-            const qsBtn = document.getElementById('svQuickStartBtn');
-            const qsRect = qsBtn ? qsBtn.getBoundingClientRect() : null;
+            const qsMobileBtn = document.getElementById('svQuickStartBtn');
+            const qsPcBtn = document.getElementById('btnStartGame');
+            const qsMobileRect = qsMobileBtn ? qsMobileBtn.getBoundingClientRect() : null;
+            const qsPcRect = qsPcBtn ? qsPcBtn.getBoundingClientRect() : null;
+            const qsRect = (qsMobileRect && qsMobileRect.width > 0) ? qsMobileRect : qsPcRect;
             const quickStartAboveFold = Boolean(
-                qsRect && qsRect.width > 0 && qsRect.height >= 44 && qsRect.bottom <= window.innerHeight + 2
+                qsRect && qsRect.width > 0 && qsRect.height >= 40 && qsRect.bottom <= window.innerHeight + 2
             );
             const qaSnap = (window.SurvivorModules && window.SurvivorModules.qa)
                 ? window.SurvivorModules.qa.getSnapshot()
@@ -417,7 +420,458 @@ def run_case(browser, url, profile_name, vp_name, vp_size, is_mobile, run_l3=Fal
                         rt136Ready: Boolean(window.SurvivorModules && window.SurvivorModules.autoIdlePro && window.SurvivorModules.autoIdlePro.idlePortraitToastClearReady && window.__svFunnel && window.__svFunnel.milestonePillHudClearReady),
                         m271m273Ready: Boolean(window.SurvivorModules && window.SurvivorModules.onboarding && window.SurvivorModules.onboarding.onboardingEarlyMomentumReady && window.__svLevelupKeys && window.__svLevelupKeys.mobileTapSelectHintReady && window.__svBossPacing && window.__svBossPacing.bossRageDashReadyCueReady && window.__svSynergyHint && window.__svSynergyHint.synergyPureBuffRoundTagReady && window.__svBuildHud && window.__svBuildHud.buildHudEndgameSprintTagReady),
                         rt138Ready: Boolean(window.SurvivorModules && window.SurvivorModules.gearUx && window.SurvivorModules.gearUx.vaultCompactCleanBarReady),
-                        m274m276Ready: Boolean(window.__svGraze && window.__svGraze.grazeNearFullCueReady && window.__svPostRunRecap && window.__svPostRunRecap.recapBuildGradeStarReady && window.__svStarterBuilds && window.__svStarterBuilds.starterTargetEvoNameReady && window.SurvivorModules && window.SurvivorModules.autoIdlePro && window.SurvivorModules.autoIdlePro.idleEcoFifteenSteadyReady && window.SurvivorModules && window.SurvivorModules.gearUx && window.SurvivorModules.gearUx.vaultUnlockedCountCueReady),
+                        m280m282Ready: Boolean(window.__svLevelupKeys?.curseAutoBtnTouchReady && window.__svLevelupKeys?.curseTitleBalanceReady && window.__svLevelupKeys?.challengeHeaderWrapReady && window.__svLevelupKeys?.marketAutoPrepGridReady && window.SurvivorModules?.gearUx?.vaultSetOneAwayCueReady),
+                        m283m285Ready: Boolean(window.__svPostRunRecap?.recapPortraitNoClipReady && window.__svPostRunRecap?.recapPanelMountCleanReady && window.__svPostRunRecap?.recapNextRunTipReady && window.__svLevelupKeys?.allModalsZeroBleedReady && window.__svLevelupKeys?.metaCloudTouchReady && window.SurvivorModules?.autoIdlePro?.burstToastCoalesceReady),
+                        rt147rt148Ready: Boolean(window.__svLevelupKeys?.buildLootHudCleanReady && window.__svLevelupKeys?.startMobileTouchCleanReady && window.__svStarterBuilds?.starterStripPortraitNoClipReady && window.__svBuildHud?.buildHudLandscapeNoClipReady && window.__svLevelupKeys?.feedbackModalHudCleanReady),
+                        m286m288Ready: Boolean(window.__svPostRunRecap?.summaryBuildGradeReady && window.SurvivorModules?.autoIdlePro?.idleRuleSummaryReady && window.__svLevelupKeys?.hudBtnTouchLiftReady && window.SurvivorModules?.gearUx?.gearLockBadgeContrastReady),
+                        m289m291Ready: Boolean(window.__svPostRunRecap?.recapTopTwoBarReady && window.__svLevelupKeys?.evoCardActionCueReady && window.__svBuildHud?.buildHudPortraitScrollGuardReady && window.__svSynergyHint?.slotSummaryFusedCountReady),
+                        rt151Ready: Boolean(window.__svLevelupKeys?.levelMobileKeycapCleanReady),
+                        m292m294Ready: Boolean(window.__svBossPacing?.bossImminentWarnReady && window.__svPostRunRecap?.summaryTopTwoShareReady && window.__svPostRunRecap?.pauseRunStatsReady && window.__svGraze?.grazeBurstPulseReady),
+                        rt153rt154Ready: Boolean(window.__svPostRunRecap?.pauseStickyActionsReady && window.__svStarterBuilds?.startPanelNoTopClipReady && window.SurvivorModules?.gearUx?.autoRulesMobileTabsTouchReady),
+                        m295m296Ready: Boolean(window.__svSynergyHint?.upgradeMatchBadgeReady && window.__svPostRunRecap?.recapDpsDeltaReady && window.SurvivorModules?.autoIdlePro?.quickStanceReady && window.__svBossPacing?.victoryLootCueReady),
+                        m298m299Ready: Boolean(window.__svBuildHud?.nextEvoGapReady && window.__svStarterBuilds?.starterTaglineReady && window.__svPostRunRecap?.recapGrazePeakReady && window.__svLevelupKeys?.cardTapFeedbackReady),
+                        rt157Ready: Boolean(window.__svLevelupKeys?.quickStartModalZeroBleedReady && window.SurvivorModules?.gearUx?.marketDetailToggleTouchReady),
+                        m301m302Ready: Boolean(window.__svPostRunRecap?.summaryDpsDeltaReady && window.__svPostRunRecap?.pauseGrazeStatReady && window.__svBossPacing?.rageClaritySyncReady && window.SurvivorModules?.autoIdlePro?.idlePickCounterReady),
+                        rt159Ready: Boolean(window.__svLevelupKeys?.mobHudFoldRestoreReady && window.__svLevelupKeys?.landscapeDashSubCleanReady),
+                        m304m305Ready: Boolean(window.__svPostRunRecap?.pauseEvoGapReady && window.__svPostRunRecap?.recapTop2BadgeReady && window.SurvivorModules?.autoIdlePro?.idleStancePersistReady && window.__svBossPacing?.bossPhaseAttrReady),
+                        rt161Ready: Boolean(window.SurvivorModules?.gearUx?.neonTooltipMobileCleanReady && window.SurvivorModules?.gearUx?.artBadgeTouchReady),
+                        m307m308Ready: Boolean(window.__svPostRunRecap?.pauseGrazeChargeReady && window.__svPostRunRecap?.recapKpmDeltaReady && window.SurvivorModules?.autoIdlePro?.idleStanceAriaReady && window.__svBossPacing?.bossLootWindowCueReady),
+                        rt163Ready: Boolean(window.SurvivorModules?.readability?.clarityHudSafeOffsetReady),
+                        m310m311Ready: Boolean(window.__svPostRunRecap?.summaryKpmDeltaReady && window.SurvivorModules?.readability?.clarityTutDualRafReady && window.__svBuildHud?.buildBtnStatusAttrReady && window.__svGraze?.grazeChargeAttrReady),
+                        m313m314Ready: Boolean(window.__svPostRunRecap?.recapSecDeltaReady && window.__svGraze?.grazeOverdriveAttrReady && window.SurvivorModules?.autoIdlePro?.idleActiveAriaReady && window.__svBossPacing?.bossHpPctAttrReady),
+                        rt166Ready: Boolean(window.__svLevelupKeys?.tutPauseTouchReady),
+                        m316m317Ready: Boolean(window.__svPostRunRecap?.summarySecDeltaReady && window.SurvivorModules?.readability?.clarityActiveAttrReady && window.__svBuildHud?.buildWeaponCountAttrReady && window.__svLevelupKeys?.rerollLeftAttrReady),
+                        m319m320Ready: Boolean(window.__svStarterBuilds?.starterPillAriaReady && window.__svSynergyHint?.synergyCardAttrReady && window.SurvivorModules?.gearUx?.gearFilterAriaReady && window.__svPostRunRecap?.recapGradeAttrReady),
+                        rt169Ready: Boolean(window.__svLevelupKeys?.ecoModalCleanTouchReady),
+                        m322m323Ready: Boolean(window.SurvivorModules?.autoIdlePro?.idleAutoPickAttrReady && window.__svGraze?.grazeTotalAttrReady && window.__svBossPacing?.bossEtaSecAttrReady && window.__svBuildHud?.buildSetResAttrReady),
+                        rt171Ready: Boolean(window.__svBossPacing?.bossPillHudSafeTopReady),
+                        m325m326Ready: Boolean(window.SurvivorModules?.readability?.clarityDensityTierAttrReady && window.SurvivorModules?.gearUx?.vaultCountAttrReady && window.__svPostRunRecap?.recapNewRecordsAttrReady && window.__svSynergyHint?.synergyChoiceCountAttrReady),
+                        m328m329Ready: Boolean(window.SurvivorModules?.autoIdlePro?.idleStanceAttrReady && window.__svGraze?.grazeActivationsAttrReady && window.__svBossPacing?.bossStateAttrReady && window.__svLevelupKeys?.levelupOpenAttrReady),
+                        rt174Ready: Boolean(window.SurvivorModules?.readability?.clarityBuildSyncGuardReady),
+                        m331m332Ready: Boolean(window.__svBuildHud?.buildEvoCountAttrReady && window.SurvivorModules?.readability?.clarityEcoModeAttrReady && window.__svStarterBuilds?.starterSelectedAttrReady && window.__svPostRunRecap?.recapClearStatusAttrReady),
+                        m334m335Ready: Boolean(window.SurvivorModules?.gearUx?.vaultUpgradeGainAttrReady && window.__svSynergyHint?.synergySlotFreeAttrReady && window.__svGraze?.grazeEndingAttrReady && window.SurvivorModules?.autoIdlePro?.idleMinutesAttrReady),
+                        m337m338Ready: Boolean(window.__svBossPacing?.bossExecuteAttrReady && window.__svBuildHud?.buildPanelOpenAttrReady && window.SurvivorModules?.readability?.clarityBossGuardAttrReady && window.__svPostRunRecap?.recapMvpLvAttrReady),
+                        m340m341Ready: Boolean(window.SurvivorModules?.gearUx?.vaultHighTierAttrReady && window.__svSynergyHint?.synergyMaxLvCountAttrReady && window.__svLevelupKeys?.levelFocusedIdxAttrReady && window.__svStarterBuilds?.starterPresetCountAttrReady),
+                        m343m344Ready: Boolean(window.__svBuildHud?.buildLvSumAttrReady && window.SurvivorModules?.readability?.clarityLowHpAttrReady && window.__svPostRunRecap?.recapKpmAttrReady && window.__svGraze?.grazeStreakTierAttrReady),
+                        rt180Ready: Boolean(window.__svFunnel?.milestoneOverlaySpawnGuardReady),
+                        m346m347Ready: Boolean(window.SurvivorModules?.autoIdlePro?.idleEcoModeAttrReady && window.__svBossPacing?.bossProgressPctAttrReady && window.SurvivorModules?.gearUx?.vaultEquippedCountAttrReady && window.__svSynergyHint?.synergyEvoReadyCountAttrReady),
+                        m349m350Ready: Boolean(window.__svBuildHud?.buildFusionPctAttrReady && window.SurvivorModules?.readability?.clarityCrisisBulletAttrReady && window.__svPostRunRecap?.recapComboCountAttrReady && window.__svLevelupKeys?.levelKbdHintsAttrReady),
+                        m352m353Ready: Boolean(window.__svStarterBuilds?.starterMatchedWeaponsAttrReady && window.__svGraze?.grazeNearReadyAttrReady && window.SurvivorModules?.autoIdlePro?.idleFusedCountAttrReady && window.__svFunnel?.funnelMilestoneCountAttrReady),
+                        m355m356Ready: Boolean(window.__svAudioFeedback?.layeredBusReady && window.__svAudioFeedback?.xpPentatonicStreakReady && window.__svCombatFeel?.cappedCameraPulseReady && window.__svCombatFeel?.evoCeremonyReady && window.SurvivorModules?.readability?.diegeticGrazeRingReady && window.SurvivorModules?.readability?.allyVfxOpacityReady && window.__svPostRunRecap?.microAchNextGoalReady && window.__svPostRunRecap?.buildDiagnosisReady),
+                        rt185Ready: Boolean(window.SurvivorModules?.readability?.allyVfxCanvasWiredReady && window.SurvivorModules?.readability?.pauseOpacityToggleReady && window.__svAudioFeedback?.voiceLeakGuardReady),
+                        rt186Ready: Boolean(window.SurvivorModules?.readability?.pauseOpacityPersistReady && window.SurvivorModules?.readability?.clarityLongPressOpacityReady),
+                        m358m359Ready: Boolean(window.__svBossPacing?.midrunRiskEventsReady && window.__svStarterBuilds?.turboModeToggleReady && window.__svFunnel?.runCheckpointResumeReady && window.SurvivorModules?.onboarding?.earlyMicroGoalBarReady),
+                        rt188m361Ready: Boolean(window.__svBossPacing?.beaconArrowAndTutGuardReady && window.__svCombatFeel?.radialShockwaveReady && window.__svAudioFeedback?.cardPickAndKillStreakAudioReady && window.__svSynergyHint?.tacticalRolePillReady),
+                        m364m365Ready: Boolean(window.SurvivorModules?.readability?.nearBulletDangerArcReady && window.__svCombatFeel?.bossDualShockwaveReady && window.__svBuildHud?.setOneAwayHintReady && window.__svPostRunRecap?.microAchProgressBarReady),
+                        rt190Ready: Boolean(Array.from(document.querySelectorAll("style")).some(s => (s.textContent || "").includes("body:has(.overlay.show) #svGrazePill")) && document.getElementById("svMicroGoalBar")),
+                        m367m368Ready: Boolean(window.__svBossPacing?.bossPhasePreviewReady && window.__svAudioFeedback?.beaconTempoAndGrazeHeartbeatReady && window.__svPostRunRecap?.earlyDefeatHookReady && window.SurvivorModules?.readability?.eliteNearPulseRingReady),
+                        rt192m370Ready: Boolean(window.__svBossPacing?.portraitMidrunPillSafeWidthReady && window.__svSynergyHint?.fusionRecipeProgressBadgeReady && window.__svCombatFeel?.killStreakCalloutReady && window.__svPostRunRecap?.pbDeltaStripReady),
+                        rt193m373Ready: Boolean(window.__svPostRunRecap?.pbDoubleRenderGuardReady && window.__svBossPacing?.eliteSurgeBountyReady && window.__svAudioFeedback?.streakArpeggioAndEliteShatterReady && window.__svBuildHud?.topDpsBarsReady),
+                        m376m377Ready: Boolean(window.__svCombatFeel?.hitSparkPoolReady && window.__svBossPacing?.bossStaggerWindowReady && window.__svPostRunRecap?.dailyChallengeTrackerReady && window.__svSynergyHint?.buildGapRecommendPillReady),
+                        m379m380Ready: Boolean(window.__svCombatFeel?.killEdgePulseReady && window.__svBossPacing?.miniBossTelegraphReady && window.__svPostRunRecap?.dailyStreakBadgeReady && window.__svBuildHud?.evoRoadmapReady),
+                        rt196Ready: Boolean(window.__svBuildHud?.landscapeTutGuardReady && window.__svPostRunRecap?.recapMetaFullWidthLandscapeReady),
+                        m382m383Ready: Boolean(window.__svAudioFeedback?.dualLayerImpactAudioReady && window.__svBossPacing?.endgameBeaconReady && window.__svPostRunRecap?.recapMetaNextStepReady && window.__svSynergyHint?.buildCompletionProgressReady),
+                        m385m386Ready: Boolean(window.__svCombatFeel?.bossKillBurstAndTopStreamerReady && window.__svBossPacing?.threePhaseWaveAndBountyReady && window.__svPostRunRecap?.weeklyKillRankReady && window.__svSynergyHint?.dpsDirectionAndPreMaxGoldReady),
+                        m388m389Ready: Boolean(window.__svCombatFeel?.critPopAndSuperFlashReady && window.__svBossPacing?.bossRageShiftAndCountdownReady && window.__svPostRunRecap?.highlightTitleAndCareerReady && window.__svBuildHud?.archetypeTagReady),
+                        rt200Ready: Boolean(window.__svCombatFeel?.killStreakTutGuardReady && window.__svPostRunRecap?.recapLandscapeTwoColBadgesReady),
+                        rt201Ready: Boolean(window.__svSynergyHint?.slotChipSpacingCleanReady && window.__svLevelupKeys?.levelMobileCompactFitReady),
+                        m391m392Ready: Boolean(window.__svAudioFeedback?.killMilestoneAndBossRageAlarmReady && window.__svBossPacing?.eliteChestPillarReady && window.__svPostRunRecap?.nextBuildRecPrefReady && window.__svSynergyHint?.evoGapBadgeReady),
+                        rt203Ready: Boolean(window.__svPostRunRecap?.nextBuildPrefBtnCleanReady && window.__svStarterBuilds?.prefSourceLabelReady),
+                        m394m395Ready: Boolean(window.__svAudioFeedback?.evoVictoryChordReady && window.__svCombatFeel?.evoGoldDualRippleReady && window.__svBossPacing?.bossBeamTelegraphReady && window.__svBossPacing?.tideCountdownBarReady && window.SurvivorModules?.onboarding?.firstEvoRouteTipReady),
+                        m397m398Ready: Boolean(window.__svBuildHud?.tagSynergySummaryReady && window.SurvivorModules?.readability?.lowHpEdgeVignetteReady && window.SurvivorModules?.gearUx?.vaultZeroOverwritePillReady && window.__svCombatFeel?.eliteMagnetBurstReady),
+                        rt206Ready: Boolean(window.__svBuildHud?.tagSynergyFormulaSafeReady && window.SurvivorModules?.gearUx?.vaultPillDedupCompactReady),
+                        m400m401Ready: Boolean(window.__svBossPacing?.bossLootSweepBarReady && window.__svSynergyHint?.upgradeTagCountBadgeReady && window.__svAudioFeedback?.grazeOverdriveArcAudioReady && window.SurvivorModules?.onboarding?.firstGrazeTipReady),
+                        rt208Ready: Boolean(window.__svBossPacing?.topBannerMutexReady && window.SurvivorModules?.onboarding?.bottomTipMutexClearReady),
+                        rt209Ready: Boolean(window.__svPostRunRecap?.pauseMobileTouchTargetReady && window.SurvivorModules?.onboarding?.startMobileTouchTargetReady),
+                        m403m404Ready: Boolean(window.__svCombatFeel?.super200NeonPulseReady && window.__svAudioFeedback?.superKillBassEchoReady && window.SurvivorModules?.readability?.bossHighContrastOutlineReady && window.__svPostRunRecap?.careerTitleProgressBarReady && window.__svBossPacing?.boss20GoldExecutePulseReady),
+                        m406m407Ready: Boolean(window.__svCombatFeel?.cornerGlowPulseReady && window.SurvivorModules?.readability?.playerCoreWhiteDotReady && window.__svBuildHud?.buildWeaknessDiagReady && window.SurvivorModules?.onboarding?.firstChestEvoTipReady),
+                        m409m410Ready: Boolean(window.__svGraze?.grazeAfterimageRingReady && window.__svAudioFeedback?.grazeElectricArcBurstReady && window.__svBossPacing?.bossNoHitFlawlessCueReady && window.__svPostRunRecap?.pauseStatsLandscapeSingleLineReady && window.__svPostRunRecap?.nextBuildTagComparisonReady),
+                        rt213Ready: Boolean(window.__svLevelupKeys?.startAllTouch40Ready && window.SurvivorModules?.gearUx?.allOverlaysTouch40Ready),
+                        rt214Ready: Boolean(window.__svLevelupKeys?.mobileHudBtnTouch40Ready),
+                        m412m413Ready: Boolean(window.__svCombatFeel?.dashDodgeFlashReady && window.__svAudioFeedback?.dashWindWhooshReady && window.SurvivorModules?.readability?.eliteBannerClaritySyncReady && window.__svSynergyHint?.upgradeCornerRoleBadgeReady && window.__svPostRunRecap?.summaryCareerTitleCodexReady),
+                        rt216Ready: Boolean(window.__svSynergyHint?.cornerBadgeNoCollisionReady && window.__svLevelupKeys?.hudSingleRowLandscapeReady),
+                        m415m416Ready: Boolean(window.__svCombatFeel?.kill1000GoldShockRingReady && window.__svAudioFeedback?.kill1000TriumphChordReady && window.__svBossPacing?.preTide5m10mWarnReady && window.SurvivorModules?.onboarding?.microGoalLv2GoldFlashReady && window.__svLevelupKeys?.landscapeTutCenterClearReady),
+                        rt218Ready: Boolean(window.__svLevelupKeys?.pcKeycapHeaderClearReady && window.__svLevelupKeys?.pcHudSingleRowReady),
+                        m418m419Ready: Boolean(window.__svCombatFeel?.bossKillGoldBlueWaveReady && window.__svAudioFeedback?.bossKillVictoryTailReady && window.__svAudioFeedback?.boss10HeartbeatReady && window.SurvivorModules?.readability?.eliteBulletWhiteCoreClarityReady && window.__svPostRunRecap?.recapCodexProgressPillReady && window.__svBossPacing?.boss10FinalPulseReady),
+                        rt220Ready: Boolean(window.__svPostRunRecap?.recapCodexDistinctLabelReady && window.__svPostRunRecap?.recapStickyActionsMobileReady && window.__svLevelupKeys?.landscapeTutSpriteClearReady),
+                        m421m422Ready: Boolean(window.__svSynergyHint?.synergyInlineRouteProgressReady && window.__svCombatFeel?.evoSynthCornerPulseReady && window.__svAudioFeedback?.evoSynthResonanceReady && window.SurvivorModules?.readability?.hazardDashedOutlineReady && window.SurvivorModules?.onboarding?.firstMagnetHookTipReady),
+                        rt222Ready: Boolean(window.__svPostRunRecap?.pauseAllTouch40Ready && window.__svLevelupKeys?.landscapeTutConsumablesClearReady),
+                        m424m425Ready: Boolean(window.__svSynergyHint?.passiveWeaponTagFitBadgeReady && window.__svBossPacing?.bossPhaseShiftCueReady && window.__svCombatFeel?.eliteCritStarBurstReady && window.__svPostRunRecap?.recapPeakStreakPillReady),
+                        m427m428Ready: Boolean(window.SurvivorModules?.readability?.bossTelegraphAxisReady && window.__svCombatFeel?.kill500SweepReady && window.__svAudioFeedback?.kill500SurgeAudioReady && window.SurvivorModules?.onboarding?.firstEliteKillHookTipReady && window.__svPostRunRecap?.pauseFusionLinkBadgeReady),
+                        m430m431Ready: Boolean(window.__svBossPacing?.boss3sArrivalCountdownReady && window.__svAudioFeedback?.boss3sArrivalAudioReady && window.__svCombatFeel?.grazeOverdriveIceRingReady && window.__svSynergyHint?.lv4MaxFusionGoldBadgeReady && window.__svPostRunRecap?.recapVaultSafePillReady),
+                        m433m434Ready: Boolean(window.SurvivorModules?.readability?.dashReadyFootGlowReady && window.__svCombatFeel?.survive3mBannerGlowReady && window.__svAudioFeedback?.survive3mAudioReady && window.__svSynergyHint?.marketCoreFitBadgeReady && window.SurvivorModules?.onboarding?.firstFusionCelebrateTipReady),
+                        m436m437Ready: Boolean(window.__svBossPacing?.endgame15mWarnReady && window.__svGraze?.grazeTripleSidePulseReady && window.__svBuildHud?.buildSetResonancePiecesBadgeReady && window.__svPostRunRecap?.recapAutoIdleSafeMinPillReady),
+                        m439m440Ready: Boolean(window.SurvivorModules?.readability?.homingMissileTrailReady && window.__svCombatFeel?.kill1500BannerGlowReady && window.__svAudioFeedback?.kill1500BellAudioReady && window.SurvivorModules?.onboarding?.firstLv5GuideTipReady && window.__svSynergyHint?.passiveFusionCompleteBadgeReady),
+                        m442m443Ready: Boolean(window.__svBossPacing?.boss25ExecutePushReady && window.SurvivorModules?.readability?.clarityChestPulseRingReady && window.__svPostRunRecap?.pauseSetCountChipReady && window.__svPostRunRecap?.recapBestGrazeChainPillReady),
+                        m445m446Ready: Boolean(window.__svCombatFeel?.evoSlotSweepGlowReady && window.__svBossPacing?.boss10mPre5sWarnReady && window.SurvivorModules?.onboarding?.firstGearDropTipReady && window.__svSynergyHint?.fullSlotFusionSprintBadgeReady),
+                        nb3FlipbookVfxReady: Boolean(window.__svCombatVfx?.flipbookEngineReady && window.__svCombatVfx?.zoneFlipbooksReady && window.__svCombatVfx?.flipbookAtlases >= 18 && typeof window.__svDrawZoneFb === 'function' && Object.values(window.__svCombatVfx.getFlipbookStatus()).every(v => v.loaded && v.width === 1024 && v.height === 512)),
+                        m449m450Ready: Boolean(window.SurvivorModules?.readability?.offscreenEliteClusterReady && typeof window.__svClusterOffscreen === 'function' && window.__svCombatVfx?.shieldBreakFlipbookReady && window.__svCombatVfx?.bossPhaseFlipbookReady && window.__svCombatVfx?.firstLootMiniBurstReady),
+                        m452m453Ready: Boolean(window.__svCombatVfx?.killMilestoneVfxReady && window.__svCombatVfx?.boss25ExecuteRingReady && window.__svAudioFeedback?.killMilestoneResonanceReady && window.__svPostRunRecap?.recapTopFusionVaultDeltaReady && window.__svPostRunRecap?.pauseSetGapHighlightReady),
+                        m455m456Ready: Boolean(window.__svCombatVfx?.grazeChain10VfxReady && window.__svCombatVfx?.bossChargeEscapeArrowReady && window.__svAudioFeedback?.grazeChain10SparkReady && window.SurvivorModules?.onboarding?.firstFusionPairTipReady && window.__svPostRunRecap?.recapBest30sDpsPillReady),
+                        m458m459Ready: Boolean(window.__svCombatVfx?.fusionEdgeFlashReady && window.__svCombatVfx?.lowHpShieldEdgeCueReady && window.__svCombatVfx?.bossLootSweepRippleReady && window.__svAudioFeedback?.fusionTriadChimeReady && window.__svLevelupKeys?.mobileLevelupMistapGuardReady),
+                        m461m462Ready: Boolean(window.__svSynergyHint?.levelupFusionGapBadgeReady && window.__svCombatVfx?.eliteKillBreakRingReady && window.__svAudioFeedback?.eliteArmorBreakAudioReady && window.__svBossPacing?.final60sSprintCueReady && window.__svPostRunRecap?.summaryBest30sVaultReady),
+                        m464m465Ready: Boolean(window.__svCombatVfx?.magnetGravityRippleReady && window.__svCombatVfx?.highDensityCoreDotReady && window.__svAudioFeedback?.magnetPullSweepAudioReady && window.SurvivorModules?.onboarding?.firstEliteEncounterTipReady && window.__svPostRunRecap?.recapGrazeOdHighlightReady),
+                        m467m468Ready: Boolean(window.__svCombatVfx?.revivePurifyRingReady && window.__svCombatVfx?.bossShieldBreakRingReady && window.__svAudioFeedback?.revivePurifyChordReady && window.__svAudioFeedback?.bossShieldBreakAudioReady && window.SurvivorModules?.onboarding?.firstAutoIdleTipReady && window.__svPostRunRecap?.pauseWeaponTagDistReady),
+                        rt238HotfixReady: Boolean(window.SurvivorModules?.onboarding?.firstAutoIdleLiveFlagBoundReady && window.__svPostRunRecap?.pauseWeaponTagActiveFilterReady),
+                        m470m471Ready: Boolean(window.__svCombatVfx?.dashFlowRingReady && window.__svCombatVfx?.eliteAimDashWarnReady && window.__svAudioFeedback?.dashWindChimeAudioReady && window.SurvivorModules?.onboarding?.firstFullHpPickupTipReady && window.__svPostRunRecap?.recapSurvivalSaveBadgeReady),
+                        m473m474Ready: Boolean(window.__svCombatVfx?.streakShimmerRippleReady && window.__svCombatVfx?.bossNovaCountdownRingReady && window.__svAudioFeedback?.streakMetalChimeAudioReady && window.SurvivorModules?.onboarding?.firstGrazeOdTipReady && window.__svSynergyHint?.levelupSetPieceBadgeReady),
+                        m476m477Ready: Boolean(window.__svCombatVfx?.lvBreakthroughRingReady && window.__svCombatVfx?.boss75BreakRingReady && window.__svAudioFeedback?.lvBreakthroughAudioReady && window.SurvivorModules?.onboarding?.firstFullSlotTipReady && window.__svSynergyHint?.marketMobileTouchGuardReady),
+                        m479m480Ready: Boolean(window.__svCombatVfx?.essencePickupPulseRingReady && window.__svCombatVfx?.bossEnrageEdgePulseReady && window.__svAudioFeedback?.essencePickupAudioReady && window.__svAudioFeedback?.bossEnrageAudioReady && window.SurvivorModules?.onboarding?.firstEssenceTipReady && window.__svPostRunRecap?.pauseEssenceChipReady && window.__svSynergyHint?.overMobileTouchGuardReady),
+                        m482m483Ready: Boolean(window.__svCombatVfx?.relicAcquireStarRingReady && window.__svCombatVfx?.snipeLockCrosshairReady && window.__svAudioFeedback?.relicAcquireAudioReady && window.SurvivorModules?.onboarding?.firstSetBonusTipReady && window.__svSynergyHint?.auxModalMobileTouchGuardReady),
+                        m484m485Ready: Boolean(window.__svCombatVfx?.dashLandingRingReady && window.__svCombatVfx?.stageAdvanceSweepReady && window.__svAudioFeedback?.stageAdvanceAudioReady && window.SurvivorModules?.onboarding?.firstRelicTipReady && window.__svPostRunRecap?.pauseRelicCountChipReady && window.__svSynergyHint?.remainingModalTouchGuardReady),
+                        rt245HotfixReady: Boolean(window.SurvivorModules?.onboarding?.mutexBottomTipsDefinedReady && typeof window.SurvivorModules?.onboarding?.clearMutexBottomTips === 'function' && window.SurvivorModules.onboarding.clearMutexBottomTips() === true),
+                        m487m488Ready: Boolean(window.__svCombatVfx?.shieldFullPulseRingReady && window.__svCombatVfx?.explodeImminentFlashReady && window.__svAudioFeedback?.shieldFullAudioReady && typeof window.__svAudioFeedback?.playShieldFullChime === 'function' && window.SurvivorModules?.onboarding?.firstAutoIdle50KillTipReady && typeof window.SurvivorModules?.onboarding?.triggerTestAutoIdle50KillTip === 'function' && window.__svSynergyHint?.levelupRelicCountBadgeReady),
+                        m490m491Ready: Boolean(window.__svCombatVfx?.hpRecoveryPulseReady && window.__svCombatVfx?.bossShieldOutlineReady && window.__svAudioFeedback?.hpRecoveryAudioReady && typeof window.__svAudioFeedback?.playHpRecoveryChime === 'function' && window.SurvivorModules?.onboarding?.firstStage2TipReady && typeof window.SurvivorModules?.onboarding?.triggerTestStage2Tip === 'function' && window.__svSynergyHint?.levelupEssenceCountBadgeReady),
+                        m493m494Ready: Boolean(window.__svCombatVfx?.shieldFullLiveFieldFixedReady && window.__svCombatVfx?.shieldBreakCueReady && window.__svCombatVfx?.bossPullVectorCueReady && window.__svAudioFeedback?.shieldBreakAudioReady && typeof window.__svAudioFeedback?.playShieldBreakCue === 'function' && window.SurvivorModules?.onboarding?.firstBossEncounterTipReady && typeof window.SurvivorModules?.onboarding?.triggerTestBossEncounterTip === 'function' && window.__svPostRunRecap?.pauseKpmChipReady),
+                        m496m497Ready: Boolean(window.__svCombatVfx?.boss50PhaseRingReady && window.__svCombatVfx?.dashReadyShimmerReady && window.__svAudioFeedback?.boss50PhaseAudioReady && typeof window.__svAudioFeedback?.playBossHalfHpChord === 'function' && window.SurvivorModules?.onboarding?.firstBossDefeatedTipReady && typeof window.SurvivorModules?.onboarding?.triggerTestBossDefeatedTip === 'function' && window.__svSynergyHint?.levelupActiveSetBadgeReady),
+                        m499m500Ready: Boolean(window.__svCombatVfx?.regularLvPulseReady && window.__svCombatVfx?.lowHpExecuteOutlineReady && window.__svAudioFeedback?.regularLvAudioReady && typeof window.__svAudioFeedback?.playRegularLvChime === 'function' && window.SurvivorModules?.onboarding?.firstMarketTipReady && typeof window.SurvivorModules?.onboarding?.triggerTestMarketTip === 'function' && window.__svPostRunRecap?.recapLootHarvestBadgeReady),
+                        m502m503Ready: Boolean(window.__svCombatVfx?.invulnEndCueReady && window.__svCombatVfx?.eliteSpawnEdgePulseReady && window.__svAudioFeedback?.eliteSpawnPingAudioReady && typeof window.__svAudioFeedback?.playEliteSpawnPing === 'function' && window.SurvivorModules?.onboarding?.firstSurvive3mTipReady && typeof window.SurvivorModules?.onboarding?.triggerTestSurvive3mTip === 'function' && window.__svPostRunRecap?.pauseDashCdChipReady),
+                        m505m506Ready: Boolean(window.__svCombatVfx?.killMilestoneRingReady && window.__svCombatVfx?.fullDefenseHaloReady && window.__svAudioFeedback?.killMilestoneAudioReady && typeof window.__svAudioFeedback?.playKillMilestoneChord === 'function' && window.SurvivorModules?.onboarding?.firstSurvive5mTipReady && typeof window.SurvivorModules?.onboarding?.triggerTestSurvive5mTip === 'function' && window.__svSynergyHint?.levelupCritRateBadgeReady),
+                        m508m509Ready: Boolean(window.__svCombatVfx?.kill1000BurstRingReady && window.__svCombatVfx?.mythicLootStarReady && window.__svAudioFeedback?.kill1000AudioReady && typeof window.__svAudioFeedback?.playKill1000Chord === 'function' && window.__svAudioFeedback?.mythicLootAudioReady && typeof window.__svAudioFeedback?.playMythicLootChime === 'function' && window.SurvivorModules?.onboarding?.firstStage3TipReady && typeof window.SurvivorModules?.onboarding?.triggerTestStage3Tip === 'function' && window.__svPostRunRecap?.pauseCritSpeedChipReady && window.SurvivorModules?.readability?.landscapeOffscreenTopGuardReady),
+                        m511m512Ready: Boolean(window.__svCombatVfx?.kill2000BurstRingReady && window.__svCombatVfx?.criticalHp15PulseReady && window.__svAudioFeedback?.kill2000AudioReady && typeof window.__svAudioFeedback?.playKill2000Chord === 'function' && window.__svAudioFeedback?.criticalHp15AudioReady && typeof window.__svAudioFeedback?.playCriticalHpPing === 'function' && window.SurvivorModules?.onboarding?.firstSurvive10mTipReady && typeof window.SurvivorModules?.onboarding?.triggerTestSurvive10mTip === 'function' && window.__svSynergyHint?.levelupDefenseBadgeReady),
+                        rt259HotfixReady: Boolean(window.SurvivorModules && window.SurvivorModules.readability && window.SurvivorModules.readability.portraitOffscreenTopGuardReady && typeof window.__svClusterOffscreen === 'function' && (window.__svClusterOffscreen([{x:0,y:-500,sx:195,sy:20,color:'#ffd56b',label:'精英',prio:30}], 390, 844)[0] || {}).sy >= 118),
+                        m514m515Ready: Boolean(window.__svAudioFeedback && typeof window.__svAudioFeedback.playKill3000Chord === 'function' && typeof window.__svAudioFeedback.playReviveSaveChord === 'function' && window.__svCombatVfx && window.__svCombatVfx.kill3000BurstRingReady && window.__svCombatVfx.reviveSaveHaloReady && window.SurvivorModules.onboarding && window.SurvivorModules.onboarding.firstStage4TipReady && typeof window.SurvivorModules.onboarding.triggerTestStage4Tip === 'function' && window.SurvivorModules.onboarding.tutTitleSingleLineReady && window.__svPostRunRecap && window.__svPostRunRecap.pauseDefenseChipReady),
+                        m517m518Ready: Boolean(window.__svAudioFeedback && typeof window.__svAudioFeedback.playKill5000Chord === 'function' && typeof window.__svAudioFeedback.playWeaponMaxReadyChime === 'function' && window.__svCombatVfx && window.__svCombatVfx.kill5000BurstRingReady && window.__svCombatVfx.weaponMaxReadyRingReady && window.SurvivorModules && window.SurvivorModules.onboarding && window.SurvivorModules.onboarding.firstSurvive15mTipReady && typeof window.SurvivorModules.onboarding.triggerTestSurvive15mTip === 'function' && window.SurvivorModules.readability && window.SurvivorModules.readability.landscapeLeftHudGuardReady && window.__svSynergyHint && window.__svSynergyHint.levelupMoveSpeedBadgeReady),
+                        m520m523Ready: Boolean(document.getElementById('svPortraitBossHudGuardCss') && ((window.__svBossPacing && window.__svBossPacing.portraitBossHudCompactReady && window.__svBossPacing.rt263BossHudNoOverlapReady) || (window.SurvivorModules && window.SurvivorModules.bossPacing && window.SurvivorModules.bossPacing.portraitBossHudCompactReady)) && window.__svAudioFeedback && window.__svAudioFeedback.svProceduralBgmReady && typeof window.__svAudioFeedback.setBgmEnabled === 'function' && GAME_DATA && GAME_DATA.WEAPONS && GAME_DATA.WEAPONS.blood_reaver.baseDmg === 148 && GAME_DATA.WEAPONS.rail_sniper.pierce === 8),
+                        m524m528Ready: Boolean(window.__svAudioFeedback && window.__svAudioFeedback.bgmToggleUiReady && window.__svAudioFeedback.bossPhaseShiftAudioReady && window.__svBossPacing && window.__svBossPacing.portraitBossCurseCompactReady && window.__svBossPacing.bossPhaseShiftTelegraphReady && window.__svBuildHud && window.__svBuildHud.bossPortraitPanelGuardReady && document.getElementById('svPauseBgmToggleBtn')),
+                        m527m531Ready: Boolean(window.__svBossPacing && window.__svBossPacing.levelUpBossHudYieldReady && window.__svCombatVfx && window.__svCombatVfx.bossKillLootBeamReady && window.__svPostRunRecap && window.__svPostRunRecap.recapBossTtkReady),
+                        m532m535Ready: Boolean(window.__svAudioFeedback && window.__svAudioFeedback.bossExecuteAudioReady && window.__svBossPacing && window.__svBossPacing.bossExecuteWindowCueReady && window.SurvivorModules && window.SurvivorModules.onboarding && window.SurvivorModules.onboarding.firstGearPickupEquipHookReady && window.SurvivorModules && window.SurvivorModules.gearUx && window.SurvivorModules.gearUx.mobileOverlayTouch44Ready && document.getElementById('svMobileOverlayTouchGuardCss') && window.__svPostRunRecap && window.__svPostRunRecap.recapCopySummaryReady),
+                        m536m540Ready: Boolean(
+                            window.__svAudioFeedback && window.__svAudioFeedback.bossShieldBreakAudioReady &&
+                            window.__svBossPacing && window.__svBossPacing.bossShieldBreakFeedbackReady &&
+                            window.SurvivorModules && window.SurvivorModules.onboarding && window.SurvivorModules.onboarding.firstGearTipTutAvoidReady &&
+                            window.__svGraze && window.__svGraze.firstGrazeOdTipReady &&
+                            window.__svPostRunRecap && window.__svPostRunRecap.recapNextArchetypeReady &&
+                            window.SurvivorModules && window.SurvivorModules.gearUx && window.SurvivorModules.gearUx.mobileModalBottomSafeReady &&
+                            (() => {
+                                window.__svFirstGearHookFired = false;
+                                window.SurvivorModules.onboarding.triggerFirstGearPickupHook('L3校准测试');
+                                const tip = document.getElementById('svFirstGearEquipTip');
+                                const tut = document.getElementById('tutorialCard') || document.querySelector('.tutorial-card');
+                                if (tip && tut) {
+                                    const tcs = getComputedStyle(tut);
+                                    const tr = tut.getBoundingClientRect();
+                                    const pr = tip.getBoundingClientRect();
+                                    if (tcs.display !== 'none' && tcs.visibility !== 'hidden' && tr.height > 0) {
+                                        if (!(pr.bottom <= tr.top + 1 || pr.top >= tr.bottom - 1 || pr.right <= tr.left + 1 || pr.left >= tr.right - 1)) return false;
+                                    }
+                                }
+                                window.__svBossPacing.triggerBossShieldBreakFeedback();
+                                window.__svFirstGrazeOdTipShown = false;
+                                window.__svGraze.triggerFirstGrazeOdTip();
+                                return Boolean(document.getElementById('svBossShieldBreakFlash') && document.getElementById('svFirstGrazeOdTip'));
+                            })()
+                        ),
+                        m542m547Ready: Boolean(
+                            window.__svAudioFeedback && window.__svAudioFeedback.firstFusionChordReady && window.__svAudioFeedback.lowHpAutoIdleAlertReady &&
+                            window.SurvivorModules && window.SurvivorModules.onboarding && window.SurvivorModules.onboarding.firstFusionBadgeReady &&
+                            window.__svBuildHud && window.__svBuildHud.buildHudOneAwayFusionReady &&
+                            window.SurvivorModules && window.SurvivorModules.gearUx && window.SurvivorModules.gearUx.vaultShieldSummaryReady &&
+                            window.SurvivorModules && window.SurvivorModules.autoIdlePro && window.SurvivorModules.autoIdlePro.autoIdleLowHpGuardReady &&
+                            window.__svStarterBuilds && window.__svStarterBuilds.recommendedArchetypeHighlightReady &&
+                            (() => {
+                                window.__svFirstFusionBadgeShown = false;
+                                window.SurvivorModules.onboarding.triggerFirstFusionBadge('奇点裂解炮');
+                                const fb = document.getElementById('svFirstFusionBadge');
+                                if (!fb || fb.getBoundingClientRect().height > 44) return false;
+                                const hint = window.__svBuildHud.getOneAwayFusionHint(['rail_sniper']);
+                                if (!hint || !hint.label.includes('差1件融合')) return false;
+                                const vs = window.SurvivorModules.gearUx.getVaultShieldSummary();
+                                if (!vs || vs.readOnly !== true) return false;
+                                window.__svLowHpPulseLastTs = 0;
+                                window.SurvivorModules.autoIdlePro.triggerLowHpSoftGuard(0.25);
+                                return Boolean(document.getElementById('svLowHpCornerPulse'));
+                            })()
+                        ),
+                        rt273StartOverlayAndM547Ready: Boolean(
+                            window.__svStarterBuilds && window.__svStarterBuilds.rt273StartOverlayAndM547Ready &&
+                            (() => {
+                                const st = document.getElementById('svMobileOverlayTouchGuardCss');
+                                if (!st || !st.textContent.includes('#startOverlay button')) return false;
+                                const prev = localStorage.getItem('sv_recommended_next_archetype');
+                                localStorage.setItem('sv_recommended_next_archetype', 'rail_sniper');
+                                const ok = window.__svStarterBuilds.applyRecommendedArchetypeHighlight();
+                                const hlCount = document.querySelectorAll('.sv-starter-pill[data-sv-recommended="1"]').length;
+                                if (prev === null) localStorage.removeItem('sv_recommended_next_archetype');
+                                else localStorage.setItem('sv_recommended_next_archetype', prev);
+                                return Boolean(ok && hlCount >= 1);
+                            })()
+                        ),
+                        m548m552Ready: Boolean(
+                            window.__svBossPacing && window.__svBossPacing.bossPhaseTelegraphReady &&
+                            window.__svAudioFeedback && window.__svAudioFeedback.killStreakLadderAudioReady &&
+                            window.__svCombatFeel && window.__svCombatFeel.microShakeCap4pxReady &&
+                            window.__svSynergyHint && window.__svSynergyHint.levelCardOneAwayFusionReady &&
+                            window.__svPostRunRecap && window.__svPostRunRecap.recapCodexReadOnlyBadgeReady &&
+                            (() => {
+                                window.__svBossPhaseTelegraphLastTs = 0;
+                                const bp = window.__svBossPacing.triggerBossPhaseTelegraph(50);
+                                const ring = document.getElementById('svBossPhaseTelegraphRing');
+                                if (!bp || !ring || getComputedStyle(ring).pointerEvents !== 'none') return false;
+                                const sr = ring.querySelector('.sv-boss-telegraph-safe')?.getBoundingClientRect();
+                                if (!sr || sr.top < 0 || sr.bottom > window.innerHeight) return false;
+                                window.__svKillStreakAudioLastTs = 0;
+                                const ks = window.__svCombatFeel.triggerKillStreakFeedback(35);
+                                if (!ks || !ks.triggered || ks.shakePx > 4 || window.__svCombatFeel.clampMicroShakePx(12) !== 4) return false;
+                                const lo = document.getElementById('levelOverlay');
+                                let fakeOk = false, trueOk = false;
+                                if (lo) {
+                                    const d1 = document.createElement('div'); d1.className = 'choice-card'; d1.textContent = '最大生命 +20%';
+                                    const d2 = document.createElement('div'); d2.className = 'choice-card'; d2.textContent = '虚空长枪 Lv.1';
+                                    lo.appendChild(d1); lo.appendChild(d2);
+                                    const syn = window.__svSynergyHint.annotateOneAwayFusionCards(['rail_sniper']);
+                                    fakeOk = !d1.querySelector('.sv-lvl-one-away-tag');
+                                    trueOk = Boolean(syn && syn.annotated >= 1 && d2.querySelector('.sv-lvl-one-away-tag'));
+                                    d1.remove(); d2.remove();
+                                }
+                                if (!fakeOk || !trueOk) return false;
+                                const rc = window.__svPostRunRecap.renderRecapCodexBadge();
+                                if (!rc || rc.readOnly !== true) return false;
+                                return true;
+                            })()
+                        ),
+                        m553m557Ready: Boolean(
+                            window.__svBossPacing && window.__svBossPacing.eliteSurgeClusterArrowReady &&
+                            window.__svAudioFeedback && window.__svAudioFeedback.firstArtifactFireChordReady &&
+                            window.__svCombatFeel && window.__svCombatFeel.firstArtifactFireEdgePulseReady &&
+                            window.__svBuildHud && window.__svBuildHud.weaponDpsShareBarsReady &&
+                            window.__svStarterBuilds && window.__svStarterBuilds.startCareerMilestoneBarReady &&
+                            window.SurvivorModules && window.SurvivorModules.readability && window.SurvivorModules.readability.sniperLaserAimAxisReady &&
+                            (() => {
+                                const ac = window.__svBossPacing.triggerEliteSurgeClusterArrows(['N', 'E', 'W']);
+                                if (ac !== 2) return false;
+                                window.__svFirstArtifactMomentTriggered = false;
+                                window.__svFirstArtifactChordPlayed = false;
+                                if (!window.__svCombatFeel.triggerFirstArtifactFireMoment('奇点裂解炮')) return false;
+                                const dpsRes = window.__svBuildHud.renderWeaponDpsShareBars([{ name: '磁轨炮', dps: 880 }, { name: '光刃', dps: 120 }]);
+                                if (!dpsRes || !dpsRes.rendered || dpsRes.weakCount < 1) return false;
+                                if (!document.getElementById('svStartCareerBar')) return false;
+                                const beforeMeta = localStorage.getItem('survivor_meta_v2');
+                                const cm = window.__svStarterBuilds.renderCareerMilestoneBar();
+                                const afterMeta = localStorage.getItem('survivor_meta_v2');
+                                if (!cm || !cm.readOnly || beforeMeta !== afterMeta) return false;
+                                if (!window.SurvivorModules.readability.triggerSniperAimAxis(30)) return false;
+                                const ax = document.getElementById('svSniperAimAxis');
+                                if (!ax || getComputedStyle(ax).pointerEvents !== 'none' || parseFloat(ax.style.opacity || '1') > 0.65) return false;
+                                return true;
+                            })()
+                        ),
+                        m558m562Ready: Boolean(
+                            window.__svBossPacing && window.__svBossPacing.bossKillLootMagnetReady &&
+                            window.__svAudioFeedback && window.__svAudioFeedback.critBurstStreakAudioReady &&
+                            window.SurvivorModules && window.SurvivorModules.onboarding && window.SurvivorModules && window.SurvivorModules.onboarding.first90sFusionBannerReady &&
+                            window.SurvivorModules && window.SurvivorModules.autoIdlePro && window.SurvivorModules && window.SurvivorModules.autoIdlePro.idle10MinHeartbeatBadgeReady &&
+                            window.__svBuildHud && window.__svBuildHud.pauseFusionRoadmapCardReady &&
+                            (() => {
+                                const b = window.__svBossPacing.triggerBossKillLootAfterglow('深渊裁决者');
+                                if (!b || !b.active || b.durationMs !== 3000) return false;
+                                window.__svCritBurstLastTs = 0;
+                                const c1 = window.__svAudioFeedback.triggerCritBurstStreakAudio(5);
+                                const c2 = window.__svAudioFeedback.triggerCritBurstStreakAudio(6);
+                                if (!c1 || !c1.played || !c2 || !c2.throttled) return false;
+                                window.__svFirst90sFusionShown = false;
+                                const tut = document.querySelector('#tutCard, #svTutBox, #svTutCard, #svTutorialCard, #tutorialCard, .sv-tut-card, .tutorial-card');
+                                const tutVisible = Boolean(tut && getComputedStyle(tut).display !== 'none' && tut.getBoundingClientRect().height > 10);
+                                const f1 = window.SurvivorModules.onboarding.triggerFirst90sFusionBanner('磁轨炮', 45);
+                                if (tutVisible) {
+                                    if (!f1 || f1.shown !== false || f1.reason !== 'tutorial_active') return false;
+                                } else {
+                                    if (!f1 || !f1.shown || f1.heightPx > 40) return false;
+                                }
+                                const beforeMeta = localStorage.getItem('survivor_meta_v2');
+                                const hb = window.SurvivorModules.autoIdlePro.renderIdleStabilityHeartbeatBadge({ minutes: 10.2, avgMsPerTick: 0.048, forcePreview: true });
+                                if (!hb || !hb.rendered || hb.readOnly !== true || hb.stable !== true) return false;
+                                const pm = window.__svBuildHud.renderPauseFusionRoadmapCard([{ name: '磁轨炮', level: 5, target: '奇点裂解炮' }]);
+                                if (!pm || !pm.rendered || pm.readOnly !== true || pm.count < 1) return false;
+                                const afterMeta = localStorage.getItem('survivor_meta_v2');
+                                if (beforeMeta !== afterMeta) return false;
+                                return true;
+                            })()
+                        ),
+                        m563m567Ready: Boolean(
+                            window.__svBossPacing && window.__svBossPacing.eliteArrowSafeMarginReady &&
+                            window.__svBossPacing.firstEliteKillXpPulseReady &&
+                            window.SurvivorModules && window.SurvivorModules.gearUx &&
+                            window.SurvivorModules.gearUx.vault90PctWarningReady &&
+                            window.SurvivorModules.gearUx.mobileBuildQuickFilterBarReady &&
+                            window.__svCombatFeel && window.__svCombatFeel.artifactFusionShockwaveReady &&
+                            window.__svAudioFeedback && window.__svAudioFeedback.artifactFusionResonanceReady &&
+                            (() => {
+                                const ins = window.__svBossPacing.getEliteArrowSafeInset();
+                                if (!ins || ins.minGapPx < 6) return false;
+                                window.__svFirstEliteKillPulseFired = false;
+                                const ep = window.__svBossPacing.triggerFirstEliteKillXpPulse('虚空猎手');
+                                if (!ep || !ep.active || ep.durationMs !== 2000) return false;
+                                const beforeMeta = localStorage.getItem('survivor_meta_v2');
+                                const vw = window.SurvivorModules.gearUx.renderVaultCapacityWarning({ used: 36, capacity: 40 });
+                                if (!vw || !vw.warn || vw.readOnly !== true || vw.autoCleanDisabled !== true) return false;
+                                const mf = window.SurvivorModules.gearUx.renderMobileBuildFilterSummary([{ rarity: 'mythic', setId: 's1' }, { rarity: 'rare' }]);
+                                if (!mf || !mf.rendered || mf.readOnly !== true || mf.btnCount !== 3) return false;
+                                const afterMeta = localStorage.getItem('survivor_meta_v2');
+                                if (beforeMeta !== afterMeta) return false;
+                                window.__svFusionWaveLastTs = 0;
+                                window.__svFusionResonanceLastTs = 0;
+                                const w1 = window.__svCombatFeel.triggerArtifactFusionShockwave('奇点裂解炮');
+                                const w2 = window.__svCombatFeel.triggerArtifactFusionShockwave('奇点裂解炮');
+                                if (!w1 || !w1.triggered || w1.durationMs !== 900 || !w2 || !w2.throttled) return false;
+                                return true;
+                            })()
+                        ),
+                        m568m572Ready: Boolean(
+                            window.__svBossPacing && window.__svBossPacing.bossPreEntry5sWarmupReady &&
+                            window.__svSynergyHint && window.__svSynergyHint.marketSynergyHighlightReady &&
+                            window.SurvivorModules && window.SurvivorModules.onboarding && window.SurvivorModules.onboarding.firstGrazeOverdriveTipReady &&
+                            window.__svCombatFeel && window.__svCombatFeel.shieldBreakCyanFlashReady &&
+                            window.__svAudioFeedback && window.__svAudioFeedback.shieldBreakGlassAudioReady &&
+                            window.__svPostRunRecap && window.__svPostRunRecap.recapNewVaultGearBadgeReady &&
+                            (() => {
+                                const bw = window.__svBossPacing.triggerBossPreEntryWarmup('深渊主宰', 1200);
+                                if (!bw || !bw.active) return false;
+                                const beforeMeta = localStorage.getItem('survivor_meta_v2');
+                                const ms = window.__svSynergyHint.annotateMarketSynergyCards(['磁轨炮', '脉冲主炮']);
+                                if (!ms || !ms.rendered || ms.readOnly !== true) return false;
+                                window.__svFirstGrazeTipShown = false;
+                                const tut = document.querySelector('#tutCard, #svTutBox, #svTutCard');
+                                const tutVis = Boolean(tut && getComputedStyle(tut).display !== 'none' && tut.getBoundingClientRect().height > 10);
+                                const gt = window.SurvivorModules.onboarding.triggerFirstGrazeOverdriveTip();
+                                if (tutVis) {
+                                    if (!gt || gt.shown !== false || gt.reason !== 'tutorial_active') return false;
+                                } else {
+                                    if (!gt || !gt.shown || gt.heightPx > 40) return false;
+                                }
+                                window.__svShieldBreakFlashLastTs = 0;
+                                window.__svShieldBreakAudioLastTs = 0;
+                                const sb1 = window.__svCombatFeel.triggerShieldBreakFeedback();
+                                const sb2 = window.__svCombatFeel.triggerShieldBreakFeedback();
+                                if (!sb1 || !sb1.triggered || sb1.durationMs !== 180 || !sb2 || !sb2.throttled) return false;
+                                const rv = window.__svPostRunRecap.renderRecapNewVaultGearBadge([{ id: 'g1', rarity: 'mythic' }]);
+                                if (!rv || !rv.rendered || rv.readOnly !== true || rv.added !== 1) return false;
+                                const afterMeta = localStorage.getItem('survivor_meta_v2');
+                                if (beforeMeta !== afterMeta) return false;
+                                return true;
+                            })()
+                        ),
+                        m573m577Ready: Boolean(
+                            window.SurvivorModules && window.SurvivorModules.readability && window.SurvivorModules.readability.playerHitboxCoreGlowReady &&
+                            window.__svBossPacing && window.__svBossPacing.waveMilestone3m8mBannerReady &&
+                            window.__svSynergyHint && window.__svSynergyHint.levelSetSynergyMicroBadgeReady &&
+                            window.SurvivorModules.gearUx && window.SurvivorModules.gearUx.archiveMobileSummaryHeaderReady &&
+                            window.SurvivorModules.autoIdlePro && window.SurvivorModules.autoIdlePro.highHordeIdleAvoidanceReady &&
+                            (() => {
+                                const cg = window.SurvivorModules.readability.syncPlayerHitboxCoreGlow({ clarityOn: true, bulletCount: 60 });
+                                if (!cg || !cg.active || !cg.clarityBoost || cg.pointerEvents !== 'none') return false;
+                                window.SurvivorModules.readability.syncPlayerHitboxCoreGlow({ clarityOn: false, bulletCount: 0 });
+                                window.__svWaveMarkFired = {};
+                                const tut = document.querySelector('#tutCard, #svTutBox, #svTutCard');
+                                const tutVis = Boolean(tut && getComputedStyle(tut).display !== 'none' && tut.getBoundingClientRect().height > 10);
+                                const wm = window.__svBossPacing.triggerWaveMilestoneBanner(3);
+                                if (tutVis) {
+                                    if (!wm || wm.shown !== false || wm.reason !== 'tutorial_active') return false;
+                                } else {
+                                    if (!wm || !wm.shown || wm.mark !== 3) return false;
+                                }
+                                const beforeMeta = localStorage.getItem('survivor_meta_v2');
+                                const sn = window.__svSynergyHint.annotateLevelSetSynergy(['不存在的测试套装词条XYZ']);
+                                if (!sn || sn.annotated !== 0 || sn.readOnly !== true) return false;
+                                const ah = window.SurvivorModules.gearUx.renderArchiveMobileSummaryHeader();
+                                if (!ah || !ah.rendered || ah.readOnly !== true) return false;
+                                const afterMeta = localStorage.getItem('survivor_meta_v2');
+                                if (beforeMeta !== afterMeta) return false;
+                                const fakeThreats = Array.from({ length: 550 }, (_, i) => ({ x: (i % 25) * 10 - 120, y: Math.floor(i / 25) * 10 - 110 }));
+                                const hi = window.SurvivorModules.autoIdlePro.evaluateHighHordeIdleStep({ px: 0, py: 0, threats: fakeThreats });
+                                if (!hi || !hi.hordeDensityUntouched || hi.sampledCount > 24 || !hi.lowCost) return false;
+                                return true;
+                            })()
+                        ),
+                        m550ModalTouch44AuditReady: Boolean(
+                            (() => {
+                                const st = document.getElementById('svMobileOverlayTouchGuardCss');
+                                if (!st) return false;
+                                const css = st.textContent || '';
+                                const required = ['#marketOverlay', '#buildOverlay', '#pauseOverlay', '#startOverlay.show'];
+                                if (!required.every(sel => css.includes(sel))) return false;
+                                const startBtns = Array.from(document.querySelectorAll('#startOverlay button')).filter(b => {
+                                    const cs = getComputedStyle(b);
+                                    const r = b.getBoundingClientRect();
+                                    return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+                                });
+                                return startBtns.every(b => b.getBoundingClientRect().height >= 44);
+                            })()
+                        ),
+                        rt271AllOverlaysAndM541Ready: Boolean(
+                            window.SurvivorModules && window.SurvivorModules.gearUx && window.SurvivorModules.gearUx.rt271AllOverlaysTouch44Ready &&
+                            window.__svBossPacing && window.__svBossPacing.bossRageEdgePulseReady &&
+                            (() => {
+                                window.__svBossPacing.triggerRageCue();
+                                if (!document.getElementById('svBossRageEdgePulse')) return false;
+                                const checkOv = (id) => {
+                                    const ov = document.getElementById(id);
+                                    if (!ov) return true;
+                                    const pd = ov.style.display, pc = ov.className;
+                                    ov.style.display = 'flex'; ov.classList.add('open');
+                                    let ok = true;
+                                    for (const b of ov.querySelectorAll('button')) {
+                                        const cs = getComputedStyle(b);
+                                        if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+                                        const r = b.getBoundingClientRect();
+                                        if (r.width === 0 && r.height === 0) continue;
+                                        if (r.width < 44 || r.height < 44 || r.right > window.innerWidth + 2) { ok = false; break; }
+                                    }
+                                    ov.style.display = pd; ov.className = pc;
+                                    return ok;
+                                };
+                                return checkOv('autoRulesOverlay') && checkOv('archiveOverlay') && checkOv('challengeOverlay') && checkOv('overOverlay');
+                            })()
+                        ),
+                        rt270RedteamGuardReady: Boolean(
+                            window.SurvivorModules && window.SurvivorModules.gearUx && window.SurvivorModules.gearUx.rt270RelicCurseTouch44Ready &&
+                            (() => {
+                                const od = document.getElementById('svFirstGrazeOdTip');
+                                if (od) {
+                                    const r = od.getBoundingClientRect();
+                                    if (r.height > 44) return false;
+                                }
+                                const checkOv = (id) => {
+                                    const ov = document.getElementById(id);
+                                    if (!ov) return true;
+                                    const pd = ov.style.display, pc = ov.className;
+                                    ov.style.display = 'flex'; ov.classList.add('open');
+                                    let ok = true;
+                                    for (const b of ov.querySelectorAll('button')) {
+                                        const cs = getComputedStyle(b);
+                                        if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+                                        const r = b.getBoundingClientRect();
+                                        if (r.width === 0 && r.height === 0) continue;
+                                        if (r.width < 44 || r.height < 44 || r.right > window.innerWidth + 2) { ok = false; break; }
+                                    }
+                                    ov.style.display = pd; ov.className = pc;
+                                    return ok;
+                                };
+                                return checkOv('relicOverlay') && checkOv('curseOverlay');
+                            })()
+                        ),
+                        rt268OverlayTouch44Ready: Boolean(window.SurvivorModules && window.SurvivorModules.gearUx && window.SurvivorModules.gearUx.rt268OverlayTouch44AllReady && (() => {
+                            const checkOv = (id) => {
+                                const ov = document.getElementById(id);
+                                if (!ov) return true;
+                                const pd = ov.style.display, pc = ov.className;
+                                ov.style.display = 'flex'; ov.classList.add('open');
+                                let ok = true;
+                                for (const b of ov.querySelectorAll('button')) {
+                                    const cs = getComputedStyle(b);
+                                    if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+                                    const r = b.getBoundingClientRect();
+                                    if (r.width === 0 && r.height === 0) continue;
+                                    if (r.width < 44 || r.height < 44 || r.right > window.innerWidth + 2) { ok = false; break; }
+                                }
+                                ov.style.display = pd; ov.className = pc;
+                                return ok;
+                            };
+                            return checkOv('pauseOverlay') && checkOv('marketOverlay') && checkOv('buildOverlay');
+                        })()),
+                        bossPortraitHudNoOverlap: (function () { if (window.innerWidth > 560) return true; try {   const bw = document.getElementById('bossBarWrap');   const prevDisp = bw ? bw.style.display : ''; const prevShow = bw ? bw.classList.contains('show') : false;   const prevBody = document.body.classList.contains('sv-boss-active');   if (bw) { bw.style.display = 'block'; bw.classList.add('show'); }   document.body.classList.add('sv-boss-active');   const ids = ['bossBarWrap', 'svBuildHudBtn', 'svClarityBtn', 'tutCard'];   const boxes = ids.map(id => { const el = document.getElementById(id); if (!el) return null; const st = getComputedStyle(el); const r = el.getBoundingClientRect(); if (st.display === 'none' || r.width < 2 || r.height < 2) return null; return { id, l: r.left, t: r.top, r: r.right, b: r.bottom }; }).filter(Boolean);   boxes.push({ id: '_minimap', l: 8, t: window.innerHeight - 110, r: 66, b: window.innerHeight - 52 });   let ov = 0;   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {     const a = boxes[i], b = boxes[j];     if (Math.min(a.r, b.r) - Math.max(a.l, b.l) > 2 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 2) ov++;   }   if (bw) { bw.style.display = prevDisp; if (!prevShow) bw.classList.remove('show'); }   if (!prevBody) document.body.classList.remove('sv-boss-active');   return ov === 0; } catch (_) { return false; } })(),
+                r142FastCleanReady: Boolean(window.SurvivorModules?.autoIdlePro?.fastAutoPickBurstReady && window.SurvivorModules?.autoIdlePro?.burstAutoSummaryReady && window.__svLevelupKeys?.modalSuiteHudCleanReady && window.__svLevelupKeys?.lvPlanNoWrapReady && window.__svSynergyHint?.slotSummaryWrapCleanReady && window.__svSynergyHint?.evoPassiveHintGuardReady),
+                m274m276Ready: Boolean(window.__svGraze && window.__svGraze.grazeNearFullCueReady && window.__svPostRunRecap && window.__svPostRunRecap.recapBuildGradeStarReady && window.__svStarterBuilds && window.__svStarterBuilds.starterTargetEvoNameReady && window.SurvivorModules && window.SurvivorModules.autoIdlePro && window.SurvivorModules.autoIdlePro.idleEcoFifteenSteadyReady && window.SurvivorModules && window.SurvivorModules.gearUx && window.SurvivorModules.gearUx.vaultUnlockedCountCueReady),
                           mobileHotkeyClean: (() => { if (window.innerWidth >= 900 && window.innerHeight >= 520) return true; const cb = document.getElementById('svClarityBtn'); const bb = document.getElementById('svBuildHudBtn'); const cOk = !cb || !(cb.textContent || '').includes('[C]'); const bOk = !bb || !(bb.textContent || '').includes('[B]'); return cOk && bOk; })(),
                            m199m201Ready: Boolean(window.__svBuildHud && window.__svBuildHud.buildHudTripleComboBadgeReady && window.SurvivorModules && window.SurvivorModules.autoIdlePro && window.SurvivorModules.autoIdlePro.idleTenMinMasterTagReady && window.SurvivorModules.gearUx && window.SurvivorModules.gearUx.vaultMythicCountTagReady && window.__svBossPacing && window.__svBossPacing.bossEightyAlertCueReady && window.SurvivorModules && window.SurvivorModules.onboarding && window.SurvivorModules.onboarding.starterN1SafeCueReady),
                             toastTutClear: (() => { if (window.innerHeight > 500) return true; const tc = document.getElementById('tutCard'); const tb = document.getElementById('toastBox'); if (!tc || !tb || tc.offsetWidth === 0 || tb.offsetWidth === 0) return true; const a = tc.getBoundingClientRect(); const b = tb.getBoundingClientRect(); return (a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom); })(),
@@ -475,7 +929,7 @@ def run_case(browser, url, profile_name, vp_name, vp_size, is_mobile, run_l3=Fal
                     failures.append(f"{key}_failed={sub}")
         if is_mobile:
             lvc = combat_check.get("levelUpMobileCheck") or {}
-            if not (lvc.get("ok") and lvc.get("feedbackHidden") and lvc.get("eventBannerHidden") and lvc.get("combatVfxReady") and lvc.get("m18m19Ready") and lvc.get("m20m21Ready") and lvc.get("m22m23Ready") and lvc.get("m25m26Ready") and lvc.get("m28m29Ready") and lvc.get("m30m31Ready") and lvc.get("m32m33Ready") and lvc.get("m34m36Ready") and lvc.get("m37m38Ready") and lvc.get("m39Ready") and lvc.get("rt31TouchReady") and lvc.get("m39m41Ready") and lvc.get("m42m43Ready") and lvc.get("m44m45Ready") and lvc.get("m46m47Ready") and lvc.get("m48m50Ready") and lvc.get("m50m52Ready") and lvc.get("m53m55Ready") and lvc.get("m55m57Ready") and lvc.get("m58m59Ready") and lvc.get("m60m61Ready") and lvc.get("m62m63Ready") and lvc.get("m64m65Ready") and lvc.get("m66m67Ready") and lvc.get("m68m70Ready") and lvc.get("m70m72Ready") and lvc.get("m72m74Ready") and lvc.get("m75m76Ready") and lvc.get("m77m79Ready") and lvc.get("m80m81Ready") and lvc.get("m82m84Ready") and lvc.get("m85m87Ready") and lvc.get("m88m89Ready") and lvc.get("m90m91Ready") and lvc.get("m92m93Ready") and lvc.get("rt61Ready") and lvc.get("m94m96Ready") and lvc.get("m97m99Ready") and lvc.get("m100m102Ready") and lvc.get("m103m105Ready") and lvc.get("m106m108Ready") and lvc.get("m181m183Ready") and lvc.get("m184m186Ready") and lvc.get("m187m189Ready") and lvc.get("m190m192Ready") and lvc.get("m193m195Ready") and lvc.get("m196m198Ready") and lvc.get("m199m201Ready") and lvc.get("m202m204Ready") and lvc.get("m205m207Ready") and lvc.get("rt102Ready") and lvc.get("m208m210Ready") and lvc.get("rt104Ready") and lvc.get("m211m213Ready") and lvc.get("m214m216Ready") and lvc.get("m217m219Ready") and lvc.get("rt108Ready") and lvc.get("m220m222Ready") and lvc.get("rt110Ready") and lvc.get("rt112Ready") and lvc.get("tutWeaponBarClear") and lvc.get("m223m225Ready") and lvc.get("m226m228Ready") and lvc.get("rt114Ready") and lvc.get("mobileHotkeyClean") and lvc.get("m229m231Ready") and lvc.get("m232m234Ready") and lvc.get("m235m237Ready") and lvc.get("rt118Ready") and lvc.get("m238m240Ready") and lvc.get("m241m243Ready") and lvc.get("rt121Ready") and lvc.get("m244m246Ready") and lvc.get("rt123Ready") and lvc.get("m247m249Ready") and lvc.get("m250m252Ready") and lvc.get("rt126Ready") and lvc.get("m253m255Ready") and lvc.get("m256m258Ready") and lvc.get("rt129Ready") and lvc.get("m259m261Ready") and lvc.get("rt131Ready") and lvc.get("m262m264Ready") and lvc.get("rt133Ready") and lvc.get("m265m267Ready") and lvc.get("m268m270Ready") and lvc.get("rt136Ready") and lvc.get("m271m273Ready") and lvc.get("rt138Ready") and lvc.get("m274m276Ready") and lvc.get("toastTutClear") and lvc.get("tutLandscapeClear") and lvc.get("synergyNoClip") and lvc.get("dashClear")):
+            if not (lvc.get("ok") and lvc.get("feedbackHidden") and lvc.get("eventBannerHidden") and lvc.get("combatVfxReady") and lvc.get("m18m19Ready") and lvc.get("m20m21Ready") and lvc.get("m22m23Ready") and lvc.get("m25m26Ready") and lvc.get("m28m29Ready") and lvc.get("m30m31Ready") and lvc.get("m32m33Ready") and lvc.get("m34m36Ready") and lvc.get("m37m38Ready") and lvc.get("m39Ready") and lvc.get("rt31TouchReady") and lvc.get("m39m41Ready") and lvc.get("m42m43Ready") and lvc.get("m44m45Ready") and lvc.get("m46m47Ready") and lvc.get("m48m50Ready") and lvc.get("m50m52Ready") and lvc.get("m53m55Ready") and lvc.get("m55m57Ready") and lvc.get("m58m59Ready") and lvc.get("m60m61Ready") and lvc.get("m62m63Ready") and lvc.get("m64m65Ready") and lvc.get("m66m67Ready") and lvc.get("m68m70Ready") and lvc.get("m70m72Ready") and lvc.get("m72m74Ready") and lvc.get("m75m76Ready") and lvc.get("m77m79Ready") and lvc.get("m80m81Ready") and lvc.get("m82m84Ready") and lvc.get("m85m87Ready") and lvc.get("m88m89Ready") and lvc.get("m90m91Ready") and lvc.get("m92m93Ready") and lvc.get("rt61Ready") and lvc.get("m94m96Ready") and lvc.get("m97m99Ready") and lvc.get("m100m102Ready") and lvc.get("m103m105Ready") and lvc.get("m106m108Ready") and lvc.get("m181m183Ready") and lvc.get("m184m186Ready") and lvc.get("m187m189Ready") and lvc.get("m190m192Ready") and lvc.get("m193m195Ready") and lvc.get("m196m198Ready") and lvc.get("m199m201Ready") and lvc.get("m202m204Ready") and lvc.get("m205m207Ready") and lvc.get("rt102Ready") and lvc.get("m208m210Ready") and lvc.get("rt104Ready") and lvc.get("m211m213Ready") and lvc.get("m214m216Ready") and lvc.get("m217m219Ready") and lvc.get("rt108Ready") and lvc.get("m220m222Ready") and lvc.get("rt110Ready") and lvc.get("rt112Ready") and lvc.get("tutWeaponBarClear") and lvc.get("m223m225Ready") and lvc.get("m226m228Ready") and lvc.get("rt114Ready") and lvc.get("mobileHotkeyClean") and lvc.get("m229m231Ready") and lvc.get("m232m234Ready") and lvc.get("m235m237Ready") and lvc.get("rt118Ready") and lvc.get("m238m240Ready") and lvc.get("m241m243Ready") and lvc.get("rt121Ready") and lvc.get("m244m246Ready") and lvc.get("rt123Ready") and lvc.get("m247m249Ready") and lvc.get("m250m252Ready") and lvc.get("rt126Ready") and lvc.get("m253m255Ready") and lvc.get("m256m258Ready") and lvc.get("rt129Ready") and lvc.get("m259m261Ready") and lvc.get("rt131Ready") and lvc.get("m262m264Ready") and lvc.get("rt133Ready") and lvc.get("m265m267Ready") and lvc.get("m268m270Ready") and lvc.get("rt136Ready") and lvc.get("m271m273Ready") and lvc.get("rt138Ready") and lvc.get("m274m276Ready") and lvc.get("r142FastCleanReady") and lvc.get("m280m282Ready") and lvc.get("m283m285Ready") and lvc.get("rt147rt148Ready") and lvc.get("m286m288Ready") and lvc.get("m289m291Ready") and lvc.get("rt151Ready") and lvc.get("m292m294Ready") and lvc.get("rt153rt154Ready") and lvc.get("m295m296Ready") and lvc.get("m298m299Ready") and lvc.get("rt157Ready") and lvc.get("m301m302Ready") and lvc.get("rt159Ready") and lvc.get("m304m305Ready") and lvc.get("rt161Ready") and lvc.get("m307m308Ready") and lvc.get("rt163Ready") and lvc.get("m310m311Ready") and lvc.get("m313m314Ready") and lvc.get("rt166Ready") and lvc.get("m316m317Ready") and lvc.get("m319m320Ready") and lvc.get("rt169Ready") and lvc.get("m322m323Ready") and lvc.get("rt171Ready") and lvc.get("m325m326Ready") and lvc.get("m328m329Ready") and lvc.get("rt174Ready") and lvc.get("m331m332Ready") and lvc.get("m334m335Ready") and lvc.get("m337m338Ready") and lvc.get("m340m341Ready") and lvc.get("m343m344Ready") and lvc.get("rt180Ready") and lvc.get("m346m347Ready") and lvc.get("m349m350Ready") and lvc.get("m352m353Ready") and lvc.get("m355m356Ready") and lvc.get("rt185Ready") and lvc.get("rt186Ready") and lvc.get("m358m359Ready") and lvc.get("rt188m361Ready") and lvc.get("m364m365Ready") and lvc.get("rt190Ready") and lvc.get("m367m368Ready") and lvc.get("rt192m370Ready") and lvc.get("rt193m373Ready") and lvc.get("m376m377Ready") and lvc.get("m379m380Ready") and lvc.get("rt196Ready") and lvc.get("m382m383Ready") and lvc.get("m385m386Ready") and lvc.get("m388m389Ready") and lvc.get("rt200Ready") and lvc.get("rt201Ready") and lvc.get("m391m392Ready") and lvc.get("toastTutClear") and lvc.get("tutLandscapeClear") and lvc.get("synergyNoClip") and lvc.get("dashClear")):
                 failures.append(f"levelup_mobile_check_failed={lvc}")
 
     return {

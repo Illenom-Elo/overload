@@ -233,7 +233,7 @@
         setTimeout(function () { playTone(1175, 1568, 0.2, 0.065); }, 75);
       }
       lastActiveComboCnt = curCombos;
-      const bagCnt = (st.player && Array.isArray(st.player.gearBag) ? st.player.gearBag.length : 0) + (Array.isArray(st.vaultGears) ? st.vaultGears.length : 0);
+      const bagCnt = (st.meta && Array.isArray(st.meta.vaultGears) ? st.meta.vaultGears.length : 0) + (Array.isArray(st.lootQueue) ? st.lootQueue.length : 0);
       if (lastGearBagCnt >= 0 && bagCnt > lastGearBagCnt) {
         playTone(1046, 1568, 0.12, 0.05);
       }
@@ -246,7 +246,8 @@
         }
         lastShieldAudioVal = curShVal;
       }
-      if (st.mode === 'play' && !st.ecoMode && st.player && st.player.maxHp > 0 && (st.player.hp / st.player.maxHp) <= 0.25) {
+      const _afMaxHp = (st.player && st.player.stats && st.player.stats.maxHp) || (st.player && st.player.maxHp) || 0;
+      if (st.mode === 'play' && !st.ecoMode && st.player && _afMaxHp > 0 && (st.player.hp / _afMaxHp) <= 0.25) {
         const lhNow = Date.now();
         if (lhNow - lastLowHpAudioTs >= 3000) {
           lastLowHpAudioTs = lhNow;
@@ -458,6 +459,76 @@
     } catch (_) { return false; }
   }
 
+
+  // M523: Zero-asset lightweight procedural cyber-synth loop BGM (auto-mutes on pause/eco/sfxOff/pre-gesture, shifts rhythm on Boss)
+  let bgmEnabled = (function () { try { return localStorage.getItem('sv_bgm_enabled') !== '0'; } catch (_) { return true; } })();
+  let bgmTimer = null;
+  let bgmStep = 0;
+  const BGM_NORMAL_NOTES = [146.83, 0, 174.61, 220.0, 146.83, 0, 261.63, 220.0, 130.81, 0, 174.61, 196.0, 146.83, 220.0, 196.0, 0];
+  const BGM_BOSS_NOTES = [110.0, 164.81, 110.0, 196.0, 130.81, 164.81, 146.83, 220.0, 110.0, 164.81, 110.0, 233.08, 196.0, 164.81, 146.83, 130.81];
+  function tickProceduralBgm() {
+    try {
+      if (!bgmEnabled || !window._userGestureSeen) return;
+      const st = getState();
+      if (!st || st.mode !== 'play' || st.paused || st.ecoMode || (st.settings && st.settings.sfxOn === false)) return;
+      const bossNow = Boolean(st.bossSpawned && !st.bossDefeated && st.activeBoss && !st.activeBoss.dead);
+      const seq = bossNow ? BGM_BOSS_NOTES : BGM_NORMAL_NOTES;
+      const freq = seq[bgmStep % seq.length];
+      bgmStep = (bgmStep + 1) % 64;
+      if (freq > 0) {
+        playTone(freq, freq * (bossNow ? 1.008 : 0.996), bossNow ? 0.16 : 0.19, bossNow ? 0.017 : 0.013, { category: 'bgm', wave: bossNow ? 'sawtooth' : 'triangle', noJitter: true });
+      }
+    } catch (_) {}
+  }
+  function startBgm() {
+    bgmEnabled = true;
+    if (!bgmTimer) bgmTimer = setInterval(tickProceduralBgm, 260);
+    return true;
+  }
+  function stopBgm() {
+    bgmEnabled = false;
+    if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+    return true;
+  }
+  startBgm();
+
+  // M524: Independent BGM toggle button inside #pauseOverlay (persisted in localStorage, >=44px touch target)
+  function syncPauseBgmBtn() {
+    try {
+      const btn = document.getElementById('svPauseBgmToggleBtn');
+      if (!btn) return;
+      btn.textContent = bgmEnabled ? '🎵 配乐:开' : '🔇 配乐:关';
+      btn.setAttribute('aria-pressed', bgmEnabled ? 'true' : 'false');
+      btn.style.borderColor = bgmEnabled ? 'rgba(110,243,197,0.55)' : 'rgba(148,163,184,0.35)';
+      btn.style.color = bgmEnabled ? '#6ef3c5' : '#94a3b8';
+    } catch (_) {}
+  }
+  function ensurePauseBgmBtn() {
+    try {
+      if (document.getElementById('svPauseBgmToggleBtn')) { syncPauseBgmBtn(); return; }
+      const replayBtn = document.getElementById('btnPauseReplayTut');
+      if (!replayBtn || !replayBtn.parentNode) return;
+      const btn = document.createElement('button');
+      btn.id = 'svPauseBgmToggleBtn';
+      btn.type = 'button';
+      btn.className = 'pill-opt';
+      btn.style.cssText = 'font-size:11px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;height:44px;min-width:44px;padding:6px 12px;cursor:pointer;line-height:1.2;';
+      btn.addEventListener('click', function () {
+        const next = !bgmEnabled;
+        try { localStorage.setItem('sv_bgm_enabled', next ? '1' : '0'); } catch (_) {}
+        if (next) startBgm(); else stopBgm();
+        syncPauseBgmBtn();
+      });
+      replayBtn.parentNode.insertBefore(btn, replayBtn);
+      syncPauseBgmBtn();
+    } catch (_) {}
+  }
+  try {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ensurePauseBgmBtn, { once: true });
+    else ensurePauseBgmBtn();
+    setTimeout(ensurePauseBgmBtn, 600);
+  } catch (_) {}
+
   window.__svAudioFeedback = {
     ready: true,
     bossHeartbeatReady: true,
@@ -500,6 +571,117 @@
       return true;
     },
     eliteSpawnPingAudioReady: true,
+    // M505-C1: 250/500 kill milestone crisp ascending harvest chord (ecoMode/mute gated)
+    playKillMilestoneChord: function () {
+      const st = getState();
+      if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
+      playTone(587.33, 880, 0.12, 0.028, { category: 'fanfare', wave: 'triangle', noJitter: true });
+      setTimeout(function () {
+        try { playTone(880, 1174.66, 0.14, 0.024, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+      }, 55);
+      return true;
+    },
+    killMilestoneAudioReady: true,
+    // M508-C1: 1000-kill climax tri-tone celebration chord (ecoMode/mute gated)
+    playKill1000Chord: function () {
+      const st = getState();
+      if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
+      playTone(523.25, 783.99, 0.13, 0.030, { category: 'fanfare', wave: 'triangle', noJitter: true });
+      setTimeout(function () {
+        try { playTone(783.99, 1046.5, 0.14, 0.028, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+      }, 55);
+      setTimeout(function () {
+        try { playTone(1046.5, 1567.98, 0.16, 0.026, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+      }, 110);
+      return true;
+    },
+    kill1000AudioReady: true,
+    // M508-C2: Mythic gear pickup crisp crystalline chime (ecoMode/mute gated)
+    playMythicLootChime: function () {
+      const st = getState();
+      if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
+      playTone(987.77, 1318.51, 0.10, 0.026, { category: 'fanfare', wave: 'sine', noJitter: true });
+      setTimeout(function () {
+        try { playTone(1318.51, 1975.53, 0.13, 0.022, { category: 'fanfare', wave: 'triangle', noJitter: true }); } catch (_) {}
+      }, 50);
+      return true;
+    },
+    mythicLootAudioReady: true,
+    // M511-C1: 2000-kill apex harvest 4-note fanfare chord (ecoMode/mute gated)
+    playKill2000Chord: function () {
+      const st = getState();
+      if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
+      playTone(587.33, 880, 0.13, 0.030, { category: 'fanfare', wave: 'triangle', noJitter: true });
+      setTimeout(function () {
+        try { playTone(880, 1174.66, 0.14, 0.028, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+      }, 50);
+      setTimeout(function () {
+        try { playTone(1174.66, 1760, 0.17, 0.026, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+      }, 105);
+      return true;
+    },
+    kill2000AudioReady: true,
+    // M514-C1: 3000-kill peerless harvest iridescent 4-note triumph chord (ecoMode/mute gated)
+    playKill3000Chord: function () {
+      const st = getState();
+      if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
+      playTone(659.25, 987.77, 0.13, 0.030, { category: 'fanfare', wave: 'triangle', noJitter: true });
+      setTimeout(function () {
+        try { playTone(987.77, 1318.51, 0.14, 0.028, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+      }, 48);
+      setTimeout(function () {
+        try { playTone(1318.51, 1975.53, 0.18, 0.026, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+      }, 100);
+      return true;
+    },
+    kill3000AudioReady: true,
+    // M514-C2: First revive / death-save holy-gold rekindle chord (ecoMode/mute gated)
+    playReviveSaveChord: function () {
+      const st = getState();
+      if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
+      playTone(523.25, 783.99, 0.12, 0.028, { category: 'fanfare', wave: 'sine', noJitter: true });
+      setTimeout(function () {
+        try { playTone(783.99, 1046.5, 0.16, 0.026, { category: 'fanfare', wave: 'triangle', noJitter: true }); } catch (_) {}
+      }, 55);
+      return true;
+    },
+    reviveSaveAudioReady: true,
+    // M517-C1: 5000-kill starlight apex harvest 4-note finale chord (ecoMode/mute gated)
+    playKill5000Chord: function () {
+      const st = getState();
+      if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
+      playTone(783.99, 1174.66, 0.13, 0.030, { category: 'fanfare', wave: 'triangle', noJitter: true });
+      setTimeout(function () {
+        try { playTone(1174.66, 1567.98, 0.14, 0.028, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+      }, 45);
+      setTimeout(function () {
+        try { playTone(1567.98, 2349.32, 0.18, 0.025, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+      }, 95);
+      return true;
+    },
+    kill5000AudioReady: true,
+    // M517-C2: First max-level weapon (Lv>=5) cyan-gold readiness chime (ecoMode/mute gated)
+    playWeaponMaxReadyChime: function () {
+      const st = getState();
+      if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
+      playTone(880, 1318.51, 0.10, 0.026, { category: 'ui', wave: 'sine', noJitter: true });
+      setTimeout(function () {
+        try { playTone(1318.51, 1760, 0.13, 0.024, { category: 'ui', wave: 'triangle', noJitter: true }); } catch (_) {}
+      }, 45);
+      return true;
+    },
+    weaponMaxReadyAudioReady: true,
+    // M511-C2: Critical <=15% HP emergency double-ping warning (ecoMode/mute gated)
+    playCriticalHpPing: function () {
+      const st = getState();
+      if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
+      playTone(932.33, 783.99, 0.09, 0.024, { category: 'warn', wave: 'sine', noJitter: true });
+      setTimeout(function () {
+        try { playTone(1046.5, 880, 0.09, 0.022, { category: 'warn', wave: 'sine', noJitter: true }); } catch (_) {}
+      }, 70);
+      return true;
+    },
+    criticalHp15AudioReady: true,
     layeredBusReady: true,
     xpPentatonicStreakReady: true, voiceLeakGuardReady: true,
     cardPickAndKillStreakAudioReady: true,
@@ -762,6 +944,32 @@
       }, 36);
       return true;
     },
+    firstFusionChordReady: true,
+    playFirstFusionChord() {
+      if (this.isMutedOrPaused()) return false;
+      try {
+        [523.25, 659.25, 783.99, 1046.5].forEach(function (freq, i) {
+          setTimeout(function () {
+            try { playTone(freq, freq * 1.02, 0.14, 0.032, { category: 'reward', wave: 'triangle', noJitter: true }); } catch (_) {}
+          }, i * 55);
+        });
+        return true;
+      } catch (_) { return false; }
+    },
+    lowHpAutoIdleAlertReady: true,
+    playLowHpSoftAlert() {
+      if (this.isMutedOrPaused()) return false;
+      const now = Date.now();
+      if (window.__svLowHpAlertLastTs && now - window.__svLowHpAlertLastTs < 4000) return false;
+      window.__svLowHpAlertLastTs = now;
+      try {
+        playTone(392, 330, 0.12, 0.022, { category: 'warn', wave: 'sine', noJitter: true });
+        setTimeout(function () {
+          try { playTone(330, 293.66, 0.14, 0.02, { category: 'warn', wave: 'sine', noJitter: true }); } catch (_) {}
+        }, 160);
+        return true;
+      } catch (_) { return false; }
+    },
     bossShieldBreakAudioReady: true,
     // M470-C1: Dash / perfect dodge crisp wind chime (ecoMode/mute auto-converged)
     playDashWindChime: function () {
@@ -880,6 +1088,43 @@
     playKill500Surge: playKill500Surge,
     playEvoSynthResonance: playEvoSynthResonance,
     playEvoFanfare: playEvoFanfare,
+    svProceduralBgmReady: true,
+    bgmToggleUiReady: true,
+    bossPhaseShiftAudioReady: true,
+    bossExecuteAudioReady: true,
+    playBossExecuteCue: function () {
+      const st = getState();
+      if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
+      playTone(587.33, 880, 0.14, 0.036, { category: 'warn', wave: 'triangle', noJitter: true });
+      setTimeout(function () {
+        try { playTone(880, 1174.66, 0.18, 0.032, { category: 'warn', wave: 'sine', noJitter: true }); } catch (_) {}
+      }, 95);
+      return true;
+    },
+    startBgm: startBgm,
+    stopBgm: stopBgm,
+    setBgmEnabled: function (v) {
+      const en = Boolean(v);
+      try { localStorage.setItem('sv_bgm_enabled', en ? '1' : '0'); } catch (_) {}
+      const res = en ? startBgm() : stopBgm();
+      syncPauseBgmBtn();
+      return res;
+    },
+    isBgmEnabled: function () { return Boolean(bgmEnabled); },
+    isBgmActive: function () { return Boolean(bgmEnabled && bgmTimer); },
+    playBossPhaseShiftCue: function (phaseNum) {
+      const st = getState();
+      if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
+      const base = (phaseNum >= 3) ? 146.83 : 130.81;
+      playTone(base, base * 1.5, 0.22, 0.036, { category: 'warn', wave: 'sawtooth', noJitter: true });
+      setTimeout(function () {
+        try { playTone(base * 2, base * 3, 0.24, 0.032, { category: 'warn', wave: 'triangle', noJitter: true }); } catch (_) {}
+      }, 150);
+      setTimeout(function () {
+        try { playTone(base * 3, base * 2.5, 0.28, 0.028, { category: 'warn', wave: 'sine', noJitter: true }); } catch (_) {}
+      }, 340);
+      return true;
+    },
     getAudioBusStats() {
       return {
         maxGlobal: MAX_GLOBAL_VOICES,
@@ -889,10 +1134,341 @@
         dropped: voiceDroppedCount,
       };
     },
+    killStreakLadderAudioReady: true,
+    firstArtifactFireChordReady: true,
+    playFirstArtifactFireChord() {
+      try {
+        if (window.__svFirstArtifactChordPlayed) return false;
+        window.__svFirstArtifactChordPlayed = true;
+        const st = getState();
+        if (!st || st.paused || (st.settings && st.settings.sfxOn === false)) return true;
+        [523.25, 659.25, 1046.5].forEach(function (hz, idx) {
+          setTimeout(function () {
+            try { playTone(hz, hz * 1.03, 0.14, 0.026, { category: 'evo', wave: 'triangle', noJitter: true }); } catch (_) {}
+          }, idx * 45);
+        });
+        return true;
+      } catch (_) { return false; }
+    },
+    triggerKillStreakAudio(streak) {
+      try {
+        const s = Number(streak) || 0;
+        if (s < 15) return false;
+        const tier = s >= 60 ? 3 : (s >= 35 ? 2 : 1);
+        const now = Date.now();
+        if ((now - (window.__svKillStreakAudioLastTs || 0)) < 900) return false;
+        window.__svKillStreakAudioLastTs = now;
+        window.__svKillStreakAudioLastTier = tier;
+        const st = getState();
+        if (!st || st.paused || (st.settings && st.settings.sfxOn === false)) return true;
+        const freqs = tier === 3 ? [523.25, 659.25, 783.99] : (tier === 2 ? [440, 554.37] : [392]);
+        freqs.forEach(function (hz, idx) {
+          setTimeout(function () {
+            try { playTone(hz, hz * 1.04, 0.09, 0.022, { category: 'streak', wave: 'triangle', noJitter: true }); } catch (_) {}
+          }, idx * 55);
+        });
+        return true;
+      } catch (_) { return false; }
+    },
+    shieldBreakGlassAudioReady: true,
+    playShieldBreakGlassAudio() {
+      try {
+        const now = Date.now();
+        if (window.__svShieldBreakAudioLastTs && (now - window.__svShieldBreakAudioLastTs) < 1500) {
+          return { played: false, throttled: true };
+        }
+        window.__svShieldBreakAudioLastTs = now;
+        const st = getState();
+        if (!st || st.paused || (st.settings && st.settings.sfxOn === false)) {
+          return { played: true, throttled: false, muted: true };
+        }
+        [1480, 1108.73, 783.99].forEach(function (hz, idx) {
+          setTimeout(function () {
+            try { playTone(hz, hz * 0.92, 0.06, 0.020, { category: 'shield', wave: 'triangle', noJitter: true }); } catch (_) {}
+          }, idx * 28);
+        });
+        return { played: true, throttled: false, muted: false };
+      } catch (_) { return { played: false, throttled: false }; }
+    },
+    artifactFusionResonanceReady: true,
+    playArtifactFusionResonance() {
+      try {
+        const now = Date.now();
+        if (window.__svFusionResonanceLastTs && (now - window.__svFusionResonanceLastTs) < 2000) {
+          return { played: false, throttled: true };
+        }
+        window.__svFusionResonanceLastTs = now;
+        const st = getState();
+        if (!st || st.paused || (st.settings && st.settings.sfxOn === false)) {
+          return { played: true, throttled: false, muted: true };
+        }
+        playTone(196, 146.83, 0.38, 0.028, { category: 'evo', wave: 'sine', noJitter: true });
+        setTimeout(function () {
+          try { playTone(392, 523.25, 0.24, 0.018, { category: 'evo', wave: 'triangle', noJitter: true }); } catch (_) {}
+        }, 70);
+        return { played: true, throttled: false, muted: false };
+      } catch (_) { return { played: false, throttled: false }; }
+    },
+    critBurstStreakAudioReady: true,
+    triggerCritBurstStreakAudio(critStreak) {
+      try {
+        const s = Number(critStreak) || 0;
+        if (s < 5) return { played: false, throttled: false, streak: s };
+        const now = Date.now();
+        if (window.__svCritBurstLastTs && (now - window.__svCritBurstLastTs) < 1200) {
+          return { played: false, throttled: true, streak: s };
+        }
+        window.__svCritBurstLastTs = now;
+        window.__svCritBurstPlayCount = (window.__svCritBurstPlayCount || 0) + 1;
+        const st = getState();
+        if (!st || st.paused || (st.settings && st.settings.sfxOn === false)) {
+          return { played: true, throttled: false, muted: true, streak: s };
+        }
+        [1174.66, 1760].forEach(function (hz, idx) {
+          setTimeout(function () {
+            try { playTone(hz, hz * 1.05, 0.07, 0.020, { category: 'crit', wave: idx === 0 ? 'triangle' : 'sine', noJitter: true }); } catch (_) {}
+          }, idx * 36);
+        });
+        return { played: true, throttled: false, muted: false, streak: s };
+      } catch (_) { return { played: false, throttled: false, streak: 0 }; }
+    },
+    weaponMaxBreakthroughAudioReady: true,
+    triggerWeaponMaxBreakthroughAudio(weaponName) {
+      try {
+        const now = Date.now();
+        if (window.__svWeaponMaxAudioLastTs && (now - window.__svWeaponMaxAudioLastTs) < 1600) {
+          return { played: false, throttled: true, weapon: String(weaponName || '') };
+        }
+        window.__svWeaponMaxAudioLastTs = now;
+        const st = getState();
+        const powerSave = Boolean(st && (st.powerSave || (st.settings && st.settings.powerSave)));
+        if (!st || st.paused || (st.settings && st.settings.sfxOn === false)) {
+          return { played: true, throttled: false, muted: true, powerSave: powerSave, weapon: String(weaponName || '') };
+        }
+        const vol = powerSave ? 0.012 : 0.024;
+        [523.25, 659.25, 783.99, 1046.5].forEach(function (hz, idx) {
+          setTimeout(function () {
+            try { playTone(hz, hz * 1.03, 0.09, vol, { category: 'levelup', wave: idx % 2 === 0 ? 'triangle' : 'sine', noJitter: true }); } catch (_) {}
+          }, idx * 42);
+        });
+        return { played: true, throttled: false, muted: false, powerSave: powerSave, weapon: String(weaponName || '') };
+      } catch (_) { return { played: false, throttled: false }; }
+    },
+    graze10ArcAudioReady: true,
+    triggerGraze10ArcAudio(grazeChain) {
+      try {
+        const c = Number(grazeChain) || 0;
+        if (c < 10) return { played: false, throttled: false, chain: c };
+        const now = Date.now();
+        if (window.__svGraze10ArcLastTs && (now - window.__svGraze10ArcLastTs) < 1400) {
+          return { played: false, throttled: true, chain: c };
+        }
+        window.__svGraze10ArcLastTs = now;
+        window.__svGraze10ArcPlayCount = (window.__svGraze10ArcPlayCount || 0) + 1;
+        const st = getState();
+        const powerSave = Boolean(st && (st.powerSave || (st.settings && st.settings.powerSave)));
+        if (!st || st.paused || (st.settings && st.settings.sfxOn === false)) {
+          return { played: true, throttled: false, muted: true, powerSave: powerSave, chain: c };
+        }
+        const vol = powerSave ? 0.011 : 0.022;
+        [1567.98, 2093.0, 2637.02].forEach(function (hz, idx) {
+          setTimeout(function () {
+            try { playTone(hz, hz * 1.06, 0.055, vol, { category: 'graze', wave: idx === 1 ? 'sine' : 'triangle', noJitter: true }); } catch (_) {}
+          }, idx * 28);
+        });
+        return { played: true, throttled: false, muted: false, powerSave: powerSave, chain: c };
+      } catch (_) { return { played: false, throttled: false, chain: 0 }; }
+    },
     getFusionChimeCount() { return fusionChimeCount; },
     isMutedOrPaused() {
       const st = getState();
       return Boolean(!st || st.paused || (st.settings && st.settings.sfxOn === false));
     },
   };
+
+  // M601: Global magnet vacuum cyan-gold chime with >=1500ms cooldown throttle & live pickup watcher
+  try {
+    let lastMagnetChimeAt = 0;
+    let prevMagnetCount = 0;
+    const api = window.__svAudioFeedback || {};
+    api.magnetVacuumChimeReady = true;
+    api.playMagnetVacuumChime = function (forceBypass) {
+      try {
+        const now = Date.now();
+        if (!forceBypass && (now - lastMagnetChimeAt) < 1500) {
+          return { played: false, throttled: true, cooldownMs: 1500 };
+        }
+        lastMagnetChimeAt = now;
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+        const muted = Boolean(st && st.settings && st.settings.sfxOn === false);
+        const powerSave = Boolean(st && st.settings && st.settings.powerSave);
+        if (muted) return { played: true, throttled: false, muted: true };
+        const vol = powerSave ? 0.012 : 0.024;
+        [523.25, 659.25, 880.0, 1174.66].forEach(function (hz, i) {
+          setTimeout(function () {
+            try { playTone(hz, hz * 1.12, 0.065, vol, { category: 'pickup', wave: i % 2 === 0 ? 'sine' : 'triangle', noJitter: true }); } catch (_) {}
+          }, i * 32);
+        });
+        return { played: true, throttled: false, muted: false, powerSave: powerSave };
+      } catch (_) { return { played: false, throttled: false }; }
+    };
+    window.__svAudioFeedback = api;
+    if (!window.__svM601MagnetWatchInit) {
+      window.__svM601MagnetWatchInit = true;
+      setInterval(function () {
+        try {
+          const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+          if (!st || st.mode !== 'play' || st.paused || !Array.isArray(st.pickups)) { prevMagnetCount = 0; return; }
+          let magCnt = 0;
+          for (let i = 0; i < st.pickups.length; i++) {
+            if (st.pickups[i] && st.pickups[i].kind === 'magnet') magCnt++;
+          }
+          if (prevMagnetCount > 0 && magCnt < prevMagnetCount) {
+            api.playMagnetVacuumChime(false);
+          }
+          prevMagnetCount = magCnt;
+        } catch (_) {}
+      }, 320);
+    }
+  } catch (_) {}
+
+  // RT296-B (M619): Boss defeated low-frequency impact + golden resonance fanfare (>=2000ms throttle, honors sfxOn)
+  try {
+    let lastBossFanfareAt = 0;
+    const api = window.__svAudioFeedback || {};
+    api.bossDefeatedFanfareReady = true;
+    api.playBossDefeatedFanfare = function (forceBypass) {
+      try {
+        const now = Date.now();
+        if (!forceBypass && (now - lastBossFanfareAt) < 2000) {
+          return { played: false, throttled: true, cooldownMs: 2000 };
+        }
+        lastBossFanfareAt = now;
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+        const muted = Boolean(st && st.settings && st.settings.sfxOn === false);
+        const powerSave = Boolean(st && st.settings && st.settings.powerSave);
+        if (muted) return { played: true, throttled: false, muted: true };
+        const vol = powerSave ? 0.015 : 0.03;
+        try { playTone(110, 58, 0.14, vol * 1.1, { category: 'boss', wave: 'triangle', noJitter: true }); } catch (_) {}
+        [392.0, 523.25, 659.25, 783.99].forEach(function (hz, i) {
+          setTimeout(function () {
+            try { playTone(hz, hz * 1.03, 0.11, vol * 0.85, { category: 'boss', wave: 'sine', noJitter: true }); } catch (_) {}
+          }, 45 + i * 55);
+        });
+        return { played: true, throttled: false, muted: false, powerSave: powerSave };
+      } catch (_) { return { played: false, throttled: false }; }
+    };
+    window.__svAudioFeedback = api;
+  } catch (_) {}
+
+
+  // M622: Super-weapon fusion crystalline chord chime (>=2000ms throttle, honors sfxOn & powerSave)
+  try {
+    let lastFusionChordAt = 0;
+    const apiF = window.__svAudioFeedback || {};
+    apiF.fusionChordChimeReady = true;
+    apiF.playFusionChordChime = function (forceBypass) {
+      try {
+        const now = Date.now();
+        if (!forceBypass && (now - lastFusionChordAt) < 2000) {
+          return { played: false, throttled: true, cooldownMs: 2000 };
+        }
+        lastFusionChordAt = now;
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+        const muted = Boolean(st && st.settings && st.settings.sfxOn === false);
+        const powerSave = Boolean(st && st.settings && st.settings.powerSave);
+        if (muted) return { played: true, throttled: false, muted: true };
+        const vol = powerSave ? 0.013 : 0.026;
+        [587.33, 739.99, 880.0, 1174.66].forEach(function (hz, i) {
+          setTimeout(function () {
+            try { playTone(hz, hz * 1.02, 0.12, vol, { category: 'fusion', wave: 'sine', noJitter: true }); } catch (_) {}
+          }, i * 42);
+        });
+        return { played: true, throttled: false, muted: false, powerSave: powerSave };
+      } catch (_) { return { played: false, throttled: false }; }
+    };
+    window.__svAudioFeedback = apiF;
+  } catch (_) {}
+
+
+
+  // M632: Graze-overdrive activation rising electric chime (>=1800ms throttle, honors sfxOn & powerSave)
+  try {
+    let lastGrazeChimeAt = 0;
+    const apiG = window.__svAudioFeedback || {};
+    apiG.grazeOverdriveChimeReady = true;
+    apiG.playGrazeOverdriveChime = function (forceBypass) {
+      try {
+        const now = Date.now();
+        if (!forceBypass && (now - lastGrazeChimeAt) < 1800) {
+          return { played: false, throttled: true, cooldownMs: 1800 };
+        }
+        lastGrazeChimeAt = now;
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+        const muted = Boolean(st && st.settings && st.settings.sfxOn === false);
+        const powerSave = Boolean(st && st.settings && st.settings.powerSave);
+        if (muted) return { played: true, throttled: false, muted: true };
+        const vol = powerSave ? 0.011 : 0.022;
+        [523.25, 698.46, 1046.5].forEach(function (hz, i) {
+          setTimeout(function () {
+            try { playTone(hz, hz * 1.06, 0.09, vol, { category: 'graze', wave: i === 2 ? 'sine' : 'triangle', noJitter: true }); } catch (_) {}
+          }, i * 34);
+        });
+        return { played: true, throttled: false, muted: false, powerSave: powerSave };
+      } catch (_) { return { played: false, throttled: false }; }
+    };
+    window.__svAudioFeedback = apiG;
+  } catch (_) {}
+
+
+  // M651 [蓝队·加法]: Zero-DOM Graze Overdrive climax harmonic fifth shimmer (honors sfxOn & powerSave)
+  try {
+    let lastClimaxAt = 0;
+    const apiH = window.__svAudioFeedback || {};
+    apiH.grazeOverdriveClimaxReady = true;
+    apiH.playGrazeOverdriveClimax = function (forceBypass) {
+      try {
+        const now = Date.now();
+        if (!forceBypass && (now - lastClimaxAt) < 1800) return { played: false, throttled: true, zeroDom: true };
+        lastClimaxAt = now;
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+        const muted = Boolean(st && st.settings && st.settings.sfxOn === false);
+        const powerSave = Boolean(st && st.settings && st.settings.powerSave);
+        if (muted) return { played: true, muted: true, zeroDom: true };
+        const vol = powerSave ? 0.009 : 0.019;
+        [587.33, 880.0, 1174.66].forEach(function (hz, i) {
+          setTimeout(function () {
+            try { playTone(hz, hz * 1.03, 0.11, vol, { category: 'graze', wave: 'sine', noJitter: true }); } catch (_) {}
+          }, i * 28);
+        });
+        return { played: true, muted: false, powerSave: powerSave, zeroDom: true };
+      } catch (_) { return { played: false, zeroDom: true }; }
+    };
+    window.__svAudioFeedback = apiH;
+  } catch (_) {}
+
+  // M656 [蓝队·加法]: Zero-DOM ascending pentatonic XP-magnet streak chime (honors sfxOn & powerSave)
+  try {
+    let lastXpChimeAt = 0;
+    const pentatonic = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+    const apiX = window.__svAudioFeedback || {};
+    apiX.xpMagnetStreakChimeReady = true;
+    apiX.playXpMagnetStreakChime = function (streak, forceBypass) {
+      try {
+        const now = Date.now();
+        if (!forceBypass && (now - lastXpChimeAt) < 110) return { played: false, throttled: true, zeroDom: true };
+        lastXpChimeAt = now;
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+        const muted = Boolean(st && st.settings && st.settings.sfxOn === false);
+        const powerSave = Boolean(st && st.settings && st.settings.powerSave);
+        if (muted) return { played: true, muted: true, zeroDom: true };
+        const idx = Math.max(0, Math.min(pentatonic.length - 1, Number(streak || 0) % pentatonic.length));
+        const hz = pentatonic[idx];
+        const vol = powerSave ? 0.008 : 0.015;
+        playTone(hz, hz * 1.04, 0.065, vol, { category: 'pickup', wave: 'sine', noJitter: true });
+        return { played: true, hz: hz, streakIdx: idx, zeroDom: true };
+      } catch (_) { return { played: false, zeroDom: true }; }
+    };
+    window.__svAudioFeedback = apiX;
+  } catch (_) {}
 })();

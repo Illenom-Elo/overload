@@ -182,10 +182,10 @@
       78% { transform: translate3d(2px, -1.5px, 0); }
       100% { transform: translate3d(0, 0, 0); }
     }
-    #canvas.sv-cam-pulse-mild { animation: svCamPulseMild 110ms ease-out 1; }
-    #canvas.sv-cam-pulse-heavy { animation: svCamPulseHeavy 140ms ease-out 1; }
+    #gameCanvas.sv-cam-pulse-mild { animation: svCamPulseMild 110ms ease-out 1; }
+    #gameCanvas.sv-cam-pulse-heavy { animation: svCamPulseHeavy 140ms ease-out 1; }
     @media (prefers-reduced-motion: reduce) {
-      #canvas.sv-cam-pulse-mild, #canvas.sv-cam-pulse-heavy { animation: none !important; }
+      #gameCanvas.sv-cam-pulse-mild, #gameCanvas.sv-cam-pulse-heavy { animation: none !important; }
     }
   `;
   document.head.appendChild(style);
@@ -265,14 +265,13 @@
     if (st && st.ecoMode) return;
     const now = Date.now();
     if (now - lastCamPulseTs < 240) return;
-    const cv = document.getElementById('canvas');
+    const cv = document.getElementById('gameCanvas');
     if (!cv) return;
     lastCamPulseTs = now;
     camPulseCount++;
     const cls = level === 'heavy' ? 'sv-cam-pulse-heavy' : 'sv-cam-pulse-mild';
     cv.classList.remove('sv-cam-pulse-mild', 'sv-cam-pulse-heavy');
-    void cv.offsetWidth;
-    cv.classList.add(cls);
+    requestAnimationFrame(function () { cv.classList.add(cls); });
     setTimeout(function () { cv.classList.remove(cls); }, 160);
   }
 
@@ -381,10 +380,10 @@
         dashBtn.classList.toggle('sv-dash-boss-alert', nearBoss && !bossExec);
         dashBtn.classList.toggle('sv-dash-exec-alert', bossExec);
       }
-      const dashCd = Number(st.player.dashCd) || 0;
+      const dashCd = Number(st.player.dashTimer != null ? st.player.dashTimer : (st.player.dashCd || 0)) || 0;
       if (dashBtn) {
         const isBossAlert = dashBtn.classList.contains('sv-dash-boss-alert') || dashBtn.classList.contains('sv-dash-exec-alert');
-        const maxHp = Number(st.player.maxHp) || 0;
+        const maxHp = Number((st.player.stats && st.player.stats.maxHp) || st.player.maxHp || 0) || 0;
         const lowHpReady = !isBossAlert && !st.ecoMode && !(st.settings && st.settings.lightAutoMove) && dashCd <= 0.05 && maxHp > 0 && (hp / maxHp) <= 0.25;
         dashBtn.classList.toggle('sv-dash-lowhp-ready', lowHpReady);
         lowHpEdgeCue.style.opacity = lowHpReady ? '1' : '0';
@@ -928,7 +927,7 @@
     try {
       const st = getState();
       if (!st || st.mode !== 'play' || !st.player) { lastDashCdSeen = 0; return; }
-      const cd = Number(st.player.dashCd || 0);
+      const cd = Number(st.player.dashTimer != null ? st.player.dashTimer : (st.player.dashCd || 0));
       if (lastDashCdSeen <= 0.05 && cd > 0.5) {
         const eb = Array.isArray(st.enemyBullets) ? st.enemyBullets : [];
         let near = false;
@@ -968,7 +967,7 @@
     try {
       const st = getState();
       if (!st || st.mode !== 'play') {
-        if (st && st.mode === 'menu') kill1000Triggered = false;
+        if (st && (st.mode === 'start' || st.mode === 'menu')) kill1000Triggered = false;
         return;
       }
       if (!kill1000Triggered && (Number(st.kills) || 0) >= 1000) {
@@ -1001,7 +1000,7 @@
     try {
       const st = getState();
       if (!st || st.mode !== 'play') {
-        if (st && st.mode === 'menu') bossKillWaveSeen = false;
+        if (st && (st.mode === 'start' || st.mode === 'menu')) bossKillWaveSeen = false;
         return;
       }
       const defeated = Boolean(st.bossDefeated);
@@ -1345,6 +1344,280 @@
     triggerTestKill500Sweep: triggerKill500Sweep,
     triggerTestEliteCritStar: function () { return triggerEliteCritStar(48, -32); },
     triggerTestEvoSynthPulse: triggerEvoSynthCornerPulse,
+    microShakeCap4pxReady: true,
+    firstArtifactFireEdgePulseReady: true,
+    triggerFirstArtifactFireMoment: function (weaponName) {
+      try {
+        if (window.__svFirstArtifactMomentTriggered) return false;
+        window.__svFirstArtifactMomentTriggered = true;
+        let pulse = document.getElementById('svFirstArtifactEdgePulse');
+        if (!pulse) {
+          pulse = document.createElement('div');
+          pulse.id = 'svFirstArtifactEdgePulse';
+          pulse.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:8405;box-shadow:inset 0 0 0 3px rgba(250,204,21,0.72),inset 0 0 22px rgba(250,204,21,0.28);opacity:0;transition:opacity 0.08s ease;';
+          document.body.appendChild(pulse);
+        }
+        pulse.dataset.weapon = String(weaponName || '神器');
+        pulse.style.opacity = '1';
+        clearTimeout(window.__svFirstArtifactPulseTimer);
+        window.__svFirstArtifactPulseTimer = setTimeout(function () {
+          try { pulse.style.opacity = '0'; } catch (_) {}
+        }, 170);
+        if (window.__svAudioFeedback && window.__svAudioFeedback.playFirstArtifactFireChord) {
+          window.__svAudioFeedback.playFirstArtifactFireChord();
+        }
+        return true;
+      } catch (_) { return false; }
+    },
+    clampMicroShakePx: function (px) {
+      const n = Number(px);
+      if (!Number.isFinite(n) || n <= 0) return 0;
+      return Math.min(4, n);
+    },
+    triggerKillStreakFeedback: function (streak) {
+      const s = Number(streak) || 0;
+      if (s < 15) return { triggered: false, shakePx: 0 };
+      const shakePx = this.clampMicroShakePx(s >= 60 ? 4 : (s >= 35 ? 3 : 2));
+      const audioOk = Boolean(window.__svAudioFeedback && window.__svAudioFeedback.triggerKillStreakAudio && window.__svAudioFeedback.triggerKillStreakAudio(s));
+      return { triggered: true, shakePx: shakePx, audioOk: audioOk };
+    },
+    shieldBreakCyanFlashReady: true,
+    triggerShieldBreakFeedback: function () {
+      try {
+        const now = Date.now();
+        if (window.__svShieldBreakFlashLastTs && (now - window.__svShieldBreakFlashLastTs) < 1500) {
+          return { triggered: false, throttled: true, durationMs: 0 };
+        }
+        window.__svShieldBreakFlashLastTs = now;
+        let edge = document.getElementById('svShieldBreakCyanEdge');
+        if (!edge) {
+          edge = document.createElement('div');
+          edge.id = 'svShieldBreakCyanEdge';
+          edge.setAttribute('data-readonly', 'true');
+          edge.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:8404;box-shadow:inset 0 0 0 3px rgba(56,189,248,0.78),inset 0 0 24px rgba(34,211,238,0.32);opacity:0;transition:opacity 0.08s ease;';
+          document.body.appendChild(edge);
+        }
+        edge.style.opacity = '1';
+        clearTimeout(window.__svShieldBreakEdgeTimer);
+        window.__svShieldBreakEdgeTimer = setTimeout(function () {
+          try { edge.style.opacity = '0'; } catch (_) {}
+        }, 180);
+        if (window.__svAudioFeedback && window.__svAudioFeedback.playShieldBreakGlassAudio) {
+          window.__svAudioFeedback.playShieldBreakGlassAudio();
+        }
+        return { triggered: true, throttled: false, durationMs: 180 };
+      } catch (_) { return { triggered: false, throttled: false, durationMs: 0 }; }
+    },
+    artifactFusionShockwaveReady: true,
+    triggerArtifactFusionShockwave: function (artifactName) {
+      try {
+        const now = Date.now();
+        if (window.__svFusionWaveLastTs && (now - window.__svFusionWaveLastTs) < 2000) {
+          return { triggered: false, throttled: true, durationMs: 0 };
+        }
+        window.__svFusionWaveLastTs = now;
+        let ring = document.getElementById('svFusionShockwaveRing');
+        if (!ring) {
+          ring = document.createElement('div');
+          ring.id = 'svFusionShockwaveRing';
+          ring.setAttribute('data-readonly', 'true');
+          ring.style.cssText = 'position:fixed;left:50%;top:50%;width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:50%;pointer-events:none;z-index:8406;border:3px solid rgba(250,204,21,0.88);box-shadow:0 0 28px rgba(250,204,21,0.55),inset 0 0 18px rgba(168,85,247,0.45);transform:scale(0.35);opacity:0;transition:transform 0.9s cubic-bezier(0.16,1,0.3,1),opacity 0.9s ease;';
+          document.body.appendChild(ring);
+        }
+        ring.dataset.artifact = String(artifactName || '神器');
+        ring.style.transition = 'none';
+        ring.style.transform = 'scale(0.35)';
+        ring.style.opacity = '0.95';
+        void ring.offsetWidth;
+        ring.style.transition = 'transform 0.9s cubic-bezier(0.16,1,0.3,1),opacity 0.9s ease';
+        ring.style.transform = 'scale(2.6)';
+        ring.style.opacity = '0';
+        if (window.__svAudioFeedback && window.__svAudioFeedback.playArtifactFusionResonance) {
+          window.__svAudioFeedback.playArtifactFusionResonance();
+        }
+        return { triggered: true, throttled: false, durationMs: 900 };
+      } catch (_) { return { triggered: false, throttled: false, durationMs: 0 }; }
+    },
+    killMilestoneBannerReady: true,
+    triggerKillMilestoneBanner(kills) {
+      try {
+        const k = Number(kills) || 0;
+        const tier = k >= 500 ? 500 : (k >= 300 ? 300 : (k >= 100 ? 100 : 0));
+        if (!tier) return { shown: false, reason: 'below_threshold' };
+        window.__svKillMilestoneFired = window.__svKillMilestoneFired || {};
+        if (window.__svKillMilestoneFired[tier]) return { shown: false, reason: 'already_shown' };
+        const tut = document.querySelector('#tutCard, #svTutBox, #svTutCard');
+        if (tut) {
+          const tcs = getComputedStyle(tut);
+          const tr = tut.getBoundingClientRect();
+          if (tcs.display !== 'none' && tcs.visibility !== 'hidden' && Number(tcs.opacity || 1) > 0.05 && tr.height > 10) {
+            return { shown: false, reason: 'tutorial_active', mutuallyExclusiveWithTutorial: true };
+          }
+        }
+        window.__svKillMilestoneFired[tier] = true;
+        let el = document.getElementById('svKillMilestoneBanner');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'svKillMilestoneBanner';
+          el.setAttribute('data-readonly', 'true');
+          el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);z-index:26;pointer-events:none;height:28px;max-height:30px;line-height:28px;padding:0 12px;border-radius:999px;background:linear-gradient(90deg,rgba(15,23,42,0.92),rgba(146,64,14,0.9));border:1px solid rgba(250,204,21,0.85);color:#fef08a;font:700 11.5px/28px system-ui,sans-serif;white-space:nowrap;max-width:min(88vw,320px);overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity 0.18s ease;';
+          document.body.appendChild(el);
+        }
+        let safeTop = window.innerHeight < 480 ? 52 : 58;
+        try {
+          if (window.innerWidth <= 520) {
+            document.querySelectorAll('#btnPause, #btnFuseHud, #btnEco, #btnBuild').forEach(function (b) {
+              const r = b.getBoundingClientRect();
+              if (r.width > 0 && r.height > 0 && r.bottom > safeTop && r.bottom < 160) safeTop = Math.ceil(r.bottom + 8);
+            });
+          }
+        } catch (_) {}
+        el.style.top = safeTop + 'px';
+        el.textContent = '🔥 达成 ' + tier + ' 连斩！火力势不可挡';
+        el.style.opacity = '1';
+        const hPx = Math.round(el.getBoundingClientRect().height || 28);
+        clearTimeout(window.__svKillMilestoneTimer);
+        window.__svKillMilestoneTimer = setTimeout(function () {
+          try { el.style.opacity = '0'; } catch (_) {}
+        }, 2000);
+        return { shown: true, tier: tier, heightPx: hPx, mutuallyExclusiveWithTutorial: true };
+      } catch (_) { return { shown: false, reason: 'error' }; }
+    },
+    eliteKillBurstRingReady: true,
+    triggerEliteKillBurstRing() {
+      try {
+        const now = Date.now();
+        if (window.__svEliteKillRingLastTs && (now - window.__svEliteKillRingLastTs) < 1000) {
+          return { triggered: false, throttled: true, durationMs: 260 };
+        }
+        window.__svEliteKillRingLastTs = now;
+        let ring = document.getElementById('svEliteKillBurstRing');
+        if (!ring) {
+          ring = document.createElement('div');
+          ring.id = 'svEliteKillBurstRing';
+          ring.setAttribute('data-readonly', 'true');
+          ring.style.cssText = 'position:fixed;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;border-radius:50%;pointer-events:none;z-index:8404;border:2px solid rgba(251,191,36,0.85);box-shadow:0 0 18px rgba(56,189,248,0.45);transform:scale(0.45);opacity:0;transition:transform 0.26s ease-out,opacity 0.26s ease-out;';
+          document.body.appendChild(ring);
+        }
+        ring.style.transition = 'none';
+        ring.style.transform = 'scale(0.45)';
+        ring.style.opacity = '0.9';
+        void ring.offsetWidth;
+        ring.style.transition = 'transform 0.26s ease-out,opacity 0.26s ease-out';
+        ring.style.transform = 'scale(1.65)';
+        ring.style.opacity = '0';
+        return { triggered: true, throttled: false, durationMs: 260, pointerEvents: 'none' };
+      } catch (_) { return { triggered: false, throttled: false, durationMs: 0 }; }
+    },
+    firstFusionGoldFlashReady: true,
+    triggerFirstFusionGoldFlash(forceBypass) {
+      try {
+        const now = Date.now();
+        if (!forceBypass && window.__svM606LastFlashAt && (now - window.__svM606LastFlashAt) < 2000) {
+          return { triggered: false, throttled: true, cooldownMs: 2000 };
+        }
+        window.__svM606LastFlashAt = now;
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+        const powerSave = Boolean(st && st.settings && st.settings.powerSave);
+        let glow = document.getElementById('svM606FusionGoldGlow');
+        if (!glow) {
+          glow = document.createElement('div');
+          glow.id = 'svM606FusionGoldGlow';
+          glow.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:8420;box-shadow:inset 0 0 38px 8px rgba(250,204,21,0.52);opacity:0;transition:opacity 0.16s ease-out;';
+          document.body.appendChild(glow);
+        }
+        glow.style.opacity = powerSave ? '0.42' : '0.88';
+        clearTimeout(window.__svM606GlowTimer);
+        window.__svM606GlowTimer = setTimeout(function () {
+          try { if (glow) glow.style.opacity = '0'; } catch (_) {}
+        }, 320);
+        if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playFusionChordChime === 'function') {
+          try { window.__svAudioFeedback.playFusionChordChime(false); } catch (_) {}
+        }
+        return { triggered: true, throttled: false, durationMs: 320, powerSave: powerSave };
+      } catch (_) { return { triggered: false, throttled: false, durationMs: 0 }; }
+    },
+
+    grazeOverdriveHaloReady: true,
+    triggerGrazeOverdriveCyanHalo: function (forceBypass) {
+      try {
+        const now = Date.now();
+        if (!forceBypass && window.__svM627LastAt && (now - window.__svM627LastAt) < 1800) {
+          return { triggered: false, throttled: true, cooldownMs: 1800 };
+        }
+        window.__svM627LastAt = now;
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+        const powerSave = Boolean(st && st.settings && st.settings.powerSave);
+        const clarityBtn = document.getElementById('svClarityBtn');
+        const clarityOn = Boolean(clarityBtn && (clarityBtn.getAttribute('aria-pressed') === 'true' || (clarityBtn.textContent || '').includes(':开')));
+        let halo = document.getElementById('svM627GrazeCyanHalo');
+        if (!halo) {
+          halo = document.createElement('div');
+          halo.id = 'svM627GrazeCyanHalo';
+          halo.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:8418;box-shadow:inset 0 0 34px 6px rgba(56,189,248,0.48);opacity:0;transition:opacity 0.12s ease-out;';
+          document.body.appendChild(halo);
+        }
+        halo.style.opacity = (powerSave || clarityOn) ? '0.35' : '0.78';
+        clearTimeout(window.__svM627Timer);
+        window.__svM627Timer = setTimeout(function () {
+          try { if (halo) halo.style.opacity = '0'; } catch (_) {}
+        }, 240);
+        return { triggered: true, throttled: false, durationMs: 240, clarityToned: clarityOn };
+      } catch (_) { return { triggered: false, throttled: false, durationMs: 0 }; }
+    },
+
+    bossRagePulseReady: true,
+    triggerBossRageEdgePulse: function (forceBypass) {
+      try {
+        const now = Date.now();
+        if (!forceBypass && window.__svM638LastAt && (now - window.__svM638LastAt) < 2000) {
+          return { triggered: false, throttled: true, cooldownMs: 2000 };
+        }
+        window.__svM638LastAt = now;
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+        const powerSave = Boolean(st && st.settings && st.settings.powerSave);
+        const clarityBtn = document.getElementById('svClarityBtn');
+        const clarityOn = Boolean(clarityBtn && (clarityBtn.getAttribute('aria-pressed') === 'true' || (clarityBtn.textContent || '').includes(':开')));
+        let pulse = document.getElementById('svM638BossRagePulse');
+        if (!pulse) {
+          pulse = document.createElement('div');
+          pulse.id = 'svM638BossRagePulse';
+          pulse.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:8417;box-shadow:inset 0 0 36px 7px rgba(244,63,94,0.45);opacity:0;transition:opacity 0.1s ease-out;';
+          document.body.appendChild(pulse);
+        }
+        pulse.style.opacity = (powerSave || clarityOn) ? '0.32' : '0.72';
+        clearTimeout(window.__svM638Timer);
+        window.__svM638Timer = setTimeout(function () {
+          try { if (pulse) pulse.style.opacity = '0'; } catch (_) {}
+        }, 180);
+        return { triggered: true, throttled: false, durationMs: 180, powerSave: powerSave, clarityToned: clarityOn };
+      } catch (_) { return { triggered: false, throttled: false, durationMs: 0 }; }
+    },
+    // M647 [蓝队·加法]: Zero-DOM Boss shield-break / phase-shift camera breath pulse (auto-attenuated in Clarity/PowerSave)
+    bossPhaseBreathReady: true,
+    triggerBossPhaseBreath: function (forceBypass) {
+      try {
+        const now = Date.now();
+        if (!forceBypass && window.__svM647LastAt && (now - window.__svM647LastAt) < 1800) {
+          return { triggered: false, throttled: true, zeroDom: true };
+        }
+        window.__svM647LastAt = now;
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+        const powerSave = Boolean(st && st.settings && st.settings.powerSave);
+        const clarityBtn = document.getElementById('svClarityBtn');
+        const clarityOn = Boolean(clarityBtn && (clarityBtn.getAttribute('aria-pressed') === 'true' || (clarityBtn.textContent || '').includes(':开')));
+        const cvs = document.getElementById('game') || document.querySelector('canvas');
+        if (!cvs || powerSave) return { triggered: false, skipped: powerSave ? 'powerSave' : 'noCanvas', zeroDom: true };
+        const scale = clarityOn ? 1.009 : 1.018;
+        cvs.style.transition = 'transform 0.08s ease-out';
+        cvs.style.transform = 'scale(' + scale + ')';
+        clearTimeout(window.__svM647Timer);
+        window.__svM647Timer = setTimeout(function () {
+          try { cvs.style.transition = 'transform 0.14s ease-in'; cvs.style.transform = ''; } catch (_) {}
+        }, 85);
+        return { triggered: true, scale: scale, clarityToned: clarityOn, zeroDom: true };
+      } catch (_) { return { triggered: false, zeroDom: true }; }
+    },
     triggerTestFlash: triggerFlash,
   };
 })();

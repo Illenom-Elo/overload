@@ -217,6 +217,24 @@
   let regularLvPulseUntil499 = 0;
   let lastAliveElites502 = 0;
   let eliteSpawnEdgeUntil502 = 0;
+  let lastKillMilestone505 = 0;
+  let killMilestoneUntil505 = 0;
+  let kill1000Triggered508 = false;
+  let kill1000Until508 = 0;
+  let lastLootCount508 = -1;
+  let mythicLootUntil508 = 0;
+  let kill2000Triggered511 = false;
+  let kill2000Until511 = 0;
+  let kill3000Triggered514 = false;
+  let kill3000Until514 = 0;
+  let reviveSaveFirst514 = false;
+  let reviveSaveHaloUntil514 = 0;
+  let kill5000Triggered517 = false;
+  let kill5000Until517 = 0;
+  let weaponMaxTriggered517 = false;
+  let weaponMaxRingUntil517 = 0;
+  let critHp15Armed511 = true;
+  let critHp15Until511 = 0;
   let lastMagnetTimer = 0;
   let lastMagnetsPicked = 0;
   let triggeredCounts = { fusion: 0, bossBreak: 0, grazeArc: 0, levelUp: 0, critHit: 0, shieldPulse: 0, bossPhase: 0 };
@@ -374,7 +392,7 @@
           spawnFlipbook('shieldPulse');
         }
         lastPlayerShield = curShield;
-        const maxSh = (st.player && typeof st.player.maxShield === 'number') ? st.player.maxShield : 0;
+        const maxSh = (st.player) ? Number((st.player.stats && st.player.stats.maxShield) || st.player.maxShield || 0) : 0;
         const isShFull = maxSh > 0 && curShield >= maxSh * 0.99;
         if (isShFull && !wasShieldFull && !st.ecoMode && (st.time || 0) > 5) {
           shieldFullFlashUntil = now + 320;
@@ -420,6 +438,15 @@
         if (((curRevInv > 0.5 && lastReviveInvuln <= 0.05) || (lastReviveSlots > 0 && curRevSlots >= 0 && curRevSlots < lastReviveSlots)) && !st.ecoMode) {
           revivePulseUntil = now + 450;
           reviveSavesThisRun++;
+          if (!reviveSaveFirst514) {
+            reviveSaveFirst514 = true;
+            reviveSaveHaloUntil514 = now + 360;
+            try {
+              if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playReviveSaveChord === 'function') {
+                window.__svAudioFeedback.playReviveSaveChord();
+              }
+            } catch (_) {}
+          }
           try {
             if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playRevivePurifyChord === 'function') {
               window.__svAudioFeedback.playRevivePurifyChord();
@@ -449,7 +476,7 @@
         }
 
         // M470-C1: Dash / perfect dodge 0.32s afterimage flow ring + wind chime
-        if ((st.time || 0) < 4) reviveSavesThisRun = 0;
+        if ((st.time || 0) < 4) { reviveSavesThisRun = 0; reviveSaveFirst514 = false; }
         const curDashAct = Number((st.player && st.player.dashActive) || 0);
         const curDodgeReact = Number((st.player && st.player.dodgeReactBuff) || 0);
         if (((curDashAct > 0.02 && lastDashActive <= 0.01) || (curDodgeReact > lastDodgeReact + 0.1)) && !st.ecoMode && st.player) {
@@ -667,6 +694,143 @@
           lastAliveElites502 = aliveElites502;
         }
 
+        // M505-C1: 250 / 500 kill milestone 0.34s gold-amber harvest ring + chord
+        const curKills505 = Number(st.kills || 0);
+        if ((st.time || 0) < 4) {
+          lastKillMilestone505 = 0;
+        } else {
+          const nextTier505 = curKills505 >= 500 ? 500 : (curKills505 >= 250 ? 250 : 0);
+          if (nextTier505 > lastKillMilestone505) {
+            lastKillMilestone505 = nextTier505;
+            if (!st.ecoMode) {
+              killMilestoneUntil505 = now + 340;
+              try {
+                if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playKillMilestoneChord === 'function') {
+                  window.__svAudioFeedback.playKillMilestoneChord();
+                }
+              } catch (_) {}
+            }
+          }
+        }
+
+        // M508-C1: 1000-kill climax milestone 0.38s violet-gold dual burst ring + tri-tone chord
+        if ((st.time || 0) < 4) {
+          kill1000Triggered508 = false;
+        } else if (!kill1000Triggered508 && Number(st.kills || 0) >= 1000) {
+          kill1000Triggered508 = true;
+          if (!st.ecoMode) {
+            kill1000Until508 = now + 380;
+            try {
+              if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playKill1000Chord === 'function') {
+                window.__svAudioFeedback.playKill1000Chord();
+              }
+            } catch (_) {}
+          }
+        }
+
+        // M508-C2: Read-only mythic gear loot pickup 0.34s amber starburst + chime (never mutates vaultGears)
+        const curLootCnt508 = (st.meta && Array.isArray(st.meta.vaultGears) ? st.meta.vaultGears.length : 0) + (Array.isArray(st.lootQueue) ? st.lootQueue.length : 0);
+        if ((st.time || 0) < 4 || lastLootCount508 < 0) {
+          lastLootCount508 = curLootCnt508;
+        } else if (curLootCnt508 > lastLootCount508) {
+          lastLootCount508 = curLootCnt508;
+          if (!st.ecoMode) {
+            mythicLootUntil508 = now + 340;
+            try {
+              if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playMythicLootChime === 'function') {
+                window.__svAudioFeedback.playMythicLootChime();
+              }
+            } catch (_) {}
+          }
+        } else {
+          lastLootCount508 = curLootCnt508;
+        }
+
+        // M511-C1: 2000-kill apex harvest 0.40s neon gold-violet burst ring + fanfare
+        if ((st.time || 0) < 4) {
+          kill2000Triggered511 = false;
+        } else if (!kill2000Triggered511 && Number(st.kills || 0) >= 2000) {
+          kill2000Triggered511 = true;
+          if (!st.ecoMode) {
+            kill2000Until511 = now + 400;
+            try {
+              if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playKill2000Chord === 'function') {
+                window.__svAudioFeedback.playKill2000Chord();
+              }
+            } catch (_) {}
+          }
+        }
+
+        // M514-C1: 3000-kill peerless harvest 0.42s neon iridescent dual burst ring + triumph chord
+        if ((st.time || 0) < 4) {
+          kill3000Triggered514 = false;
+        } else if (!kill3000Triggered514 && Number(st.kills || 0) >= 3000) {
+          kill3000Triggered514 = true;
+          if (!st.ecoMode) {
+            kill3000Until514 = now + 420;
+            try {
+              if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playKill3000Chord === 'function') {
+                window.__svAudioFeedback.playKill3000Chord();
+              }
+            } catch (_) {}
+          }
+        }
+
+        // M517-C1: 5000-kill starlight apex 0.44s dual burst ring + finale chord
+        if ((st.time || 0) < 4) {
+          kill5000Triggered517 = false;
+          weaponMaxTriggered517 = false;
+        } else {
+          if (!kill5000Triggered517 && Number(st.kills || 0) >= 5000) {
+            kill5000Triggered517 = true;
+            if (!st.ecoMode) {
+              kill5000Until517 = now + 440;
+              try {
+                if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playKill5000Chord === 'function') {
+                  window.__svAudioFeedback.playKill5000Chord();
+                }
+              } catch (_) {}
+            }
+          }
+          // M517-C2: First max-level weapon (Lv>=5) 0.34s cyan-gold readiness pulse ring + chime
+          if (!weaponMaxTriggered517 && st.player && Array.isArray(st.player.weapons)) {
+            const hasMaxW = st.player.weapons.some((w) => w && Number(w.lv || 0) >= 5);
+            if (hasMaxW) {
+              weaponMaxTriggered517 = true;
+              if (!st.ecoMode) {
+                weaponMaxRingUntil517 = now + 340;
+                try {
+                  if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playWeaponMaxReadyChime === 'function') {
+                    window.__svAudioFeedback.playWeaponMaxReadyChime();
+                  }
+                } catch (_) {}
+              }
+            }
+          }
+        }
+
+        // M511-C2: Player HP drops into <=15% execute-danger zone -> 0.26s crimson-ice edge frame pulse + ping
+        const mHp511 = Number((st.player && st.player.stats && st.player.stats.maxHp) || 0);
+        const cHp511 = Number((st.player && st.player.hp) || 0);
+        if ((st.time || 0) < 4 || mHp511 <= 0) {
+          critHp15Armed511 = true;
+        } else {
+          const r511 = cHp511 / mHp511;
+          if (r511 > 0.28) {
+            critHp15Armed511 = true;
+          } else if (critHp15Armed511 && r511 > 0 && r511 <= 0.15) {
+            critHp15Armed511 = false;
+            if (!st.ecoMode) {
+              critHp15Until511 = now + 260;
+              try {
+                if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playCriticalHpPing === 'function') {
+                  window.__svAudioFeedback.playCriticalHpPing();
+                }
+              } catch (_) {}
+            }
+          }
+        }
+
         // M490-C1: Player HP recovers from <=30% back to >=55% -> 0.34s emerald recovery ripple + gentle chime
         const curHp490 = Number((st.player && st.player.hp) || 0);
         const maxHp490 = Number((st.player && st.player.stats && st.player.stats.maxHp) || 0);
@@ -857,8 +1021,9 @@
       }
 
       // M458-C2: Low HP (<=25%) corner crimson pulse + shield-full recovery emerald micro-flash
-      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.player && st.player.maxHp > 0) {
-        const hpRatio = st.player.hp / st.player.maxHp;
+      const _vfxMaxHp = (st.player) ? Number((st.player.stats && st.player.stats.maxHp) || st.player.maxHp || 0) : 0;
+        if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.player && _vfxMaxHp > 0) {
+        const hpRatio = st.player.hp / _vfxMaxHp;
         if (hpRatio > 0 && hpRatio <= 0.25) {
           const hpPulse = 0.55 + 0.45 * Math.sin(now * 0.0085);
           ctx.save();
@@ -1106,6 +1271,192 @@
         ctx.arc(hrx, hry, hrRad, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
+      }
+
+      // M505-C1: 0.34s gold-amber harvest ring on 250/500 kill milestone
+      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < killMilestoneUntil505) {
+        const zoomKm505 = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
+        const kmx505 = vw * 0.5 + (st.player.x - st.cam.x) * zoomKm505;
+        const kmy505 = vh * 0.5 + (st.player.y - st.cam.y) * zoomKm505;
+        const kmp505 = 1 - Math.max(0, (killMilestoneUntil505 - now) / 340);
+        const kmRad505 = (24 + kmp505 * 96) * zoomKm505;
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.globalAlpha = (clarityOn ? 0.32 : 0.60) * (1 - kmp505);
+        ctx.strokeStyle = kmp505 < 0.5 ? '#fbbf24' : '#fb923c';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(kmx505, kmy505, kmRad505, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // M508-C1: 0.38s violet-gold dual burst ring on 1000-kill climax
+      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < kill1000Until508) {
+        const z508 = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
+        const px508 = vw * 0.5 + (st.player.x - st.cam.x) * z508;
+        const py508 = vh * 0.5 + (st.player.y - st.cam.y) * z508;
+        const p508 = 1 - Math.max(0, (kill1000Until508 - now) / 380);
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.globalAlpha = (clarityOn ? 0.34 : 0.64) * (1 - p508);
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(px508, py508, (26 + p508 * 124) * z508, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(px508, py508, (18 + p508 * 86) * z508, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // M508-C2: 0.34s amber starburst ring on mythic gear pickup
+      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < mythicLootUntil508) {
+        const zl508 = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
+        const lx508 = vw * 0.5 + (st.player.x - st.cam.x) * zl508;
+        const ly508 = vh * 0.5 + (st.player.y - st.cam.y) * zl508;
+        const lp508 = 1 - Math.max(0, (mythicLootUntil508 - now) / 340);
+        const lRad508 = (20 + lp508 * 76) * zl508;
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.globalAlpha = (clarityOn ? 0.32 : 0.62) * (1 - lp508);
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(lx508, ly508, lRad508, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let k = 0; k < 4; k++) {
+          const ang = (Math.PI * 0.5) * k + lp508 * 0.45;
+          ctx.beginPath();
+          ctx.moveTo(lx508 + Math.cos(ang) * (lRad508 * 0.72), ly508 + Math.sin(ang) * (lRad508 * 0.72));
+          ctx.lineTo(lx508 + Math.cos(ang) * (lRad508 * 1.15), ly508 + Math.sin(ang) * (lRad508 * 1.15));
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // M511-C1: 0.40s neon gold-violet burst ring on 2000-kill apex
+      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < kill2000Until511) {
+        const z511 = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
+        const px511 = vw * 0.5 + (st.player.x - st.cam.x) * z511;
+        const py511 = vh * 0.5 + (st.player.y - st.cam.y) * z511;
+        const p511 = 1 - Math.max(0, (kill2000Until511 - now) / 400);
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.globalAlpha = (clarityOn ? 0.34 : 0.66) * (1 - p511);
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.arc(px511, py511, (28 + p511 * 140) * z511, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#a855f7';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(px511, py511, (20 + p511 * 98) * z511, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // M514-C1: 0.42s neon iridescent dual burst ring on 3000-kill peerless milestone
+      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < kill3000Until514) {
+        const px514 = (Number(st.player.x || 0) - Number(st.cam.x || 0)) * _zm + vw * 0.5;
+        const py514 = (Number(st.player.y || 0) - Number(st.cam.y || 0)) * _zm + vh * 0.5;
+        const p514 = 1 - Math.max(0, (kill3000Until514 - now) / 420);
+        const a514 = Math.max(0, (1 - p514) * 0.68);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(244,114,182,' + a514.toFixed(3) + ')';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(px514, py514, 34 + p514 * 78, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(56,189,248,' + (a514 * 0.85).toFixed(3) + ')';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(px514, py514, 22 + p514 * 56, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      // M514-C2: 0.36s holy-gold outer rekindle halo on first revive/death-save (zero center clutter)
+      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < reviveSaveHaloUntil514) {
+        const pxR = (Number(st.player.x || 0) - Number(st.cam.x || 0)) * _zm + vw * 0.5;
+        const pyR = (Number(st.player.y || 0) - Number(st.cam.y || 0)) * _zm + vh * 0.5;
+        const pR = 1 - Math.max(0, (reviveSaveHaloUntil514 - now) / 360);
+        const aR = Math.max(0, (1 - pR) * 0.62);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(253,224,71,' + aR.toFixed(3) + ')';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(pxR, pyR, 38 + pR * 52, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      // M517-C1: 0.44s starlight dual burst ring on 5000-kill milestone
+      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < kill5000Until517) {
+        const px517 = (Number(st.player.x || 0) - Number(st.cam.x || 0)) * _zm + vw * 0.5;
+        const py517 = (Number(st.player.y || 0) - Number(st.cam.y || 0)) * _zm + vh * 0.5;
+        const p517 = 1 - Math.max(0, (kill5000Until517 - now) / 440);
+        const a517 = Math.max(0, (1 - p517) * 0.70);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(250,204,21,' + a517.toFixed(3) + ')';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(px517, py517, 36 + p517 * 84, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(192,132,252,' + (a517 * 0.85).toFixed(3) + ')';
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        ctx.arc(px517, py517, 24 + p517 * 60, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      // M517-C2: 0.34s cyan-gold outer readiness pulse ring on first max-level weapon (zero center clutter)
+      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && now < weaponMaxRingUntil517) {
+        const pxW = (Number(st.player.x || 0) - Number(st.cam.x || 0)) * _zm + vw * 0.5;
+        const pyW = (Number(st.player.y || 0) - Number(st.cam.y || 0)) * _zm + vh * 0.5;
+        const pW = 1 - Math.max(0, (weaponMaxRingUntil517 - now) / 340);
+        const aW = Math.max(0, (1 - pW) * 0.62);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(45,212,191,' + aW.toFixed(3) + ')';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(pxW, pyW, 34 + pW * 48, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      // M511-C2: 0.26s crimson-ice emergency thin outer frame pulse at <=15% HP (zero center clutter)
+      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && now < critHp15Until511) {
+        const cp511 = 1 - Math.max(0, (critHp15Until511 - now) / 260);
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.globalAlpha = (clarityOn ? 0.28 : 0.52) * (1 - cp511);
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(3, 3, vw - 6, vh - 6);
+        ctx.restore();
+      }
+
+      // M505-C2: Ultra-subtle safe outer halo when player HP>=99% and Shield>=99% (zero bullet clutter)
+      if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && st.player && st.player.stats) {
+        const mHp505 = Number(st.player.stats.maxHp || 0);
+        const mSh505 = Number(st.player.stats.maxShield || 0);
+        if (mHp505 > 0 && mSh505 > 0 && Number(st.player.hp || 0) >= mHp505 * 0.99 && Number(st.player.shield || 0) >= mSh505 * 0.99) {
+          const zoomFd505 = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
+          const fdx505 = vw * 0.5 + (st.player.x - st.cam.x) * zoomFd505;
+          const fdy505 = vh * 0.5 + (st.player.y - st.cam.y) * zoomFd505;
+          const fdRad505 = 24 * zoomFd505;
+          ctx.save();
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.globalAlpha = clarityOn ? 0.14 : 0.22;
+          ctx.strokeStyle = '#5eead4';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(fdx505, fdy505, fdRad505, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
       }
 
       // M502-C1: Player invuln ending (0 < invuln <= 0.18s) minimal pale-cyan warning ring
@@ -1595,6 +1946,16 @@
     lowHpExecuteOutlineReady: true,
     invulnEndCueReady: true,
     eliteSpawnEdgePulseReady: true,
+    killMilestoneRingReady: true,
+    fullDefenseHaloReady: true,
+    kill1000BurstRingReady: true,
+    mythicLootStarReady: true,
+    kill2000BurstRingReady: true,
+    criticalHp15PulseReady: true,
+    kill3000BurstRingReady: true,
+    reviveSaveHaloReady: true,
+    kill5000BurstRingReady: true,
+    weaponMaxReadyRingReady: true,
     getReviveSaves() { return reviveSavesThisRun; },
     flipbookAtlases: 18,
     zoneMappedKeys: Object.keys(ZONE_KEY_MAP).length,
@@ -1633,6 +1994,29 @@
       });
       return out;
     },
+    // M530: Lightweight Boss kill impact flash + high-contrast golden-cyan loot beam (skipped in ecoMode)
+    triggerBossKillBeam(xRatio) {
+      try {
+        const st = typeof getState === 'function' ? getState() : null;
+        if (st && st.ecoMode) return false;
+        let beam = document.getElementById('svBossLootBeam');
+        if (!beam) {
+          beam = document.createElement('div');
+          beam.id = 'svBossLootBeam';
+          beam.style.cssText = 'position:fixed;top:0;bottom:0;width:54px;margin-left:-27px;pointer-events:none;z-index:26;background:linear-gradient(180deg,rgba(56,189,248,0) 0%,rgba(251,191,36,0.52) 48%,rgba(110,243,197,0.72) 82%,rgba(255,255,255,0) 100%);filter:blur(1px);opacity:0;transition:opacity 0.22s ease;';
+          document.body.appendChild(beam);
+        }
+        const pct = Math.max(18, Math.min(82, Math.round((Number(xRatio) || 0.5) * 100)));
+        beam.style.left = pct + '%';
+        beam.style.opacity = '0.92';
+        clearTimeout(window.__svBossLootBeamTimer);
+        window.__svBossLootBeamTimer = setTimeout(function () {
+          try { if (beam) beam.style.opacity = '0'; } catch (_) {}
+        }, 950);
+        return true;
+      } catch (_) { return false; }
+    },
+    bossKillLootBeamReady: true,
     getStats() {
       return { ...triggeredCounts, active: activeCount };
     },
