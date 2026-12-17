@@ -429,13 +429,88 @@
     return heroes[0];
   }
 
+  function _isBossP1En() {
+    try {
+      if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl && /^en/i.test(dl)) return true;
+        var lb = document.getElementById('btnLangHamlet');
+        if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var raw = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function _titleFromId(id) {
+    return String(id || 'Boss Mechanism')
+      .split('_')
+      .filter(Boolean)
+      .map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); })
+      .join(' ');
+  }
+
+  function _buildEnBossMech(spec) {
+    if (!spec) return null;
+    var nameEn = _titleFromId(spec.mechId);
+    var ps = spec.primSpec || {};
+    var teleEn = '';
+    var counterEn = '';
+    if (spec.primitive === 'tileZone') {
+      var side = ps.side === 'enemy' ? 'Enemy' : 'Hero';
+      var rank = ps.rank || 1;
+      var dur = ps.dur || 2;
+      teleEn = 'Deploys a ' + dur + 'T tile hazard on ' + side + ' Rank ' + rank + ' (' + nameEn + ')';
+      counterEn = 'Reposition off Rank ' + rank + ' or overwrite the tile zone';
+    } else if (spec.primitive === 'unitLink') {
+      var pct = Math.round((ps.ratio || 0.35) * 100);
+      var ldur = ps.dur || 2;
+      teleEn = 'For ' + ldur + 'T, forms a ' + pct + '% fate link (' + nameEn + ')';
+      counterEn = 'Shield the linked hero or cleanse the tether before bursting';
+    } else if (spec.primitive === 'delayedBomb') {
+      var dmg = ps.baseDmg || 12;
+      var turns = ps.turns || 2;
+      var pushNote = ps.detonateOnPush ? ' — detonates immediately if pushed/pulled' : '';
+      teleEn = 'Plants a ' + turns + 'T delayed hex (' + dmg + ' base DMG' + pushNote + ')';
+      counterEn = ps.detonateOnPush ? 'Cleanse before detonation and avoid forced movement' : 'Cleanse or shield target before the countdown expires';
+    } else {
+      var tNote = ps.torchDelta ? ' (Torch ' + (ps.torchDelta > 0 ? '+' : '') + ps.torchDelta + ')' : '';
+      teleEn = 'Shifts into ' + nameEn + ' stance' + tNote;
+      counterEn = 'Adjust Torch light and counter with ranged/status pressure';
+    }
+    return {
+      nameEn: nameEn,
+      telegraphEn: teleEn,
+      counterplayEn: counterEn,
+      labelEn: nameEn
+    };
+  }
+
   function getBossUniqueMechP1(bossId) {
-    return (bossId && BOSS_UNIQUE_MECHS_P1[bossId]) || null;
+    const raw = (bossId && BOSS_UNIQUE_MECHS_P1[bossId]) || null;
+    if (!raw) return null;
+    if (!_isBossP1En()) return raw;
+    const en = _buildEnBossMech(raw);
+    const ps = raw.primSpec ? Object.assign({}, raw.primSpec, { label: en.labelEn }) : raw.primSpec;
+    return Object.assign({}, raw, {
+      nameZh: en.nameEn,
+      nameEn: en.nameEn,
+      telegraphZh: en.telegraphEn,
+      telegraphEn: en.telegraphEn,
+      counterplayZh: en.counterplayEn,
+      counterplayEn: en.counterplayEn,
+      primSpec: ps
+    });
   }
 
   function executeBossUniqueMechP1(state, boss) {
     if (!state || !boss || !BOSS_UNIQUE_MECHS_P1[boss.id]) return null;
-    const spec = BOSS_UNIQUE_MECHS_P1[boss.id];
+    const spec = getBossUniqueMechP1(boss.id);
     const bp = global && global.DDBattlefieldPrimitives;
     let primResult = null;
 
@@ -457,7 +532,11 @@
     }
 
     if (Array.isArray(state.log)) {
-      state.log.push(`${spec.icon} [Boss专属·${spec.nameZh}] ${boss.zh_name || boss.id}：${spec.telegraphZh}`);
+      if (_isBossP1En()) {
+        state.log.push(`${spec.icon} [Boss Unique · ${spec.nameZh}] ${boss.en_name || boss.name || boss.id}: ${spec.telegraphZh}`);
+      } else {
+        state.log.push(`${spec.icon} [Boss专属·${spec.nameZh}] ${boss.zh_name || boss.id}：${spec.telegraphZh}`);
+      }
     }
     if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
       global.DDEvents.emit('combat:boss_unique_mech', {

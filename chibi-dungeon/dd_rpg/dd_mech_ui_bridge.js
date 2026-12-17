@@ -52,7 +52,51 @@
       .replace(/"/g, '&quot;');
   }
 
+  function _isBridgeEn() {
+    try {
+      if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl && /^en/i.test(dl)) return true;
+        var lb = document.getElementById('btnLangHamlet');
+        if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var raw = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  const HOOK_EN = {
+    on_hit: 'On Hit',
+    on_hurt: 'When Hit',
+    on_turn_start: 'Turn Start',
+    on_attack_pre: 'Pre-Attack',
+    on_kill: 'On Kill',
+    on_reaction: 'On Reaction',
+    on_heal: 'On Heal',
+    on_round_end: 'Round End',
+    on_crit: 'On Crit',
+    on_dodge: 'On Dodge',
+    on_stress: 'On Stress',
+    on_ally_hurt: 'Ally Hit',
+  };
+
+  const REGION_EN = {
+    yomi_hyakki: 'Yomi Hyakki',
+    mediterranean: 'Mediterranean',
+    rlyeh: "R'lyeh Abyss",
+    ancient_china: 'Ancient China',
+    middle_east: 'Middle East',
+    northern_frost: 'Northern Frost',
+    central_mountains: 'Central Mountains',
+  };
+
   function hookLabel(hook) {
+    if (_isBridgeEn()) return HOOK_EN[hook] || String(hook || 'Trigger');
     return HOOK_ZH[hook] || String(hook || '触发');
   }
 
@@ -121,11 +165,12 @@
     const map = mod && mod.CLASS_RELIC_MECHS;
     if (!map || !Object.prototype.hasOwnProperty.call(map, setId)) return null;
     const entry = map[setId];
+    const disp = (typeof mod.getRelicMechDisplay === 'function') ? mod.getRelicMechDisplay(setId) : null;
     return {
       setId,
       uniqueMechId: entry.uniqueMechId || setId,
-      name: entry.name || setId,
-      descZh: entry.descZh || '',
+      name: (disp && disp.name) || entry.name || setId,
+      descZh: (disp && disp.desc) || entry.descZh || '',
       costZh: entry.costZh || '',
       hook: entry.hook || 'on_hit',
       hookZh: hookLabel(entry.hook),
@@ -140,21 +185,27 @@
     const entry = map[setId];
     const ddSet = (global && global.DD_SETS && global.DD_SETS[setId]) || null;
     const setZh = (ddSet && (ddSet.zh || ddSet.name)) || '区域套装';
-    const p4Zh = (entry.p4 && (entry.p4.nameZh || entry.p4.name)) || (ddSet && ddSet.p4Title) || (setZh + '·四件套战术特效');
-    const p6Zh = (entry.p6 && (entry.p6.nameZh || entry.p6.name)) || (ddSet && ddSet.p6Title) || (setZh + '·六件套基石律令');
+    const d4 = (typeof mod.getSetMechDisplay === 'function') ? mod.getSetMechDisplay(setId, 'p4') : null;
+    const d6 = (typeof mod.getSetMechDisplay === 'function') ? mod.getSetMechDisplay(setId, 'p6') : null;
+    const p4Zh = (d4 && d4.name) || (entry.p4 && (entry.p4.nameZh || entry.p4.name)) || (ddSet && ddSet.p4Title) || (setZh + '·四件套战术特效');
+    const p6Zh = (d6 && d6.name) || (entry.p6 && (entry.p6.nameZh || entry.p6.name)) || (ddSet && ddSet.p6Title) || (setZh + '·六件套基石律令');
     return {
       setId,
       p4: entry.p4 ? {
         uniqueMechId: entry.p4.uniqueMechId || (setId + '_p4'),
         nameZh: p4Zh,
-        descZh: (entry.p4 && entry.p4.descZh) || '',
+        nameEn: (d4 && d4.nameEn) || p4Zh,
+        descZh: (d4 && d4.desc) || (entry.p4 && entry.p4.descZh) || '',
+        descEn: (d4 && d4.descEn) || (entry.p4 && entry.p4.descZh) || '',
         hook: entry.p4.hook || 'on_hit',
         hookZh: hookLabel(entry.p4.hook),
       } : null,
       p6: entry.p6 ? {
         uniqueMechId: entry.p6.uniqueMechId || (setId + '_p6'),
         nameZh: p6Zh,
-        descZh: (entry.p6 && entry.p6.descZh) || '',
+        nameEn: (d6 && d6.nameEn) || p6Zh,
+        descZh: (d6 && d6.desc) || (entry.p6 && entry.p6.descZh) || '',
+        descEn: (d6 && d6.descEn) || (entry.p6 && entry.p6.descZh) || '',
         hook: entry.p6.hook || 'on_attack_pre',
         hookZh: hookLabel(entry.p6.hook),
       } : null,
@@ -171,7 +222,10 @@
       arch = mod.getBossArchetype(bossOrId, regionId);
     }
     if (!arch) return null;
-    const telegraphs = Array.isArray(arch.telegraphs) ? arch.telegraphs.map((t) => ({
+    const _rawTels = (typeof mod.getBossTelegraphs === 'function')
+      ? mod.getBossTelegraphs(bossOrId, regionId)
+      : (Array.isArray(arch.telegraphs) ? arch.telegraphs : []);
+    const telegraphs = Array.isArray(_rawTels) ? _rawTels.map((t) => ({
       tier: t.tier,
       hpPct: t.hpPct,
       id: t.id,
@@ -199,24 +253,26 @@
     const activeBranch = (heroOrId && typeof heroOrId === 'object' && (heroOrId.evoBranch === 'branchA' || heroOrId.evoBranch === 'branchB'))
       ? heroOrId.evoBranch
       : null;
+    const dA = (typeof mod.getEvoBranchDisplay === 'function') ? mod.getEvoBranchDisplay(heroId, 'branchA') : null;
+    const dB = (typeof mod.getEvoBranchDisplay === 'function') ? mod.getEvoBranchDisplay(heroId, 'branchB') : null;
     return {
       heroId,
       activeBranch,
       branchA: {
         key: 'branchA',
         evoId: pair.branchA.evoId,
-        name: pair.branchA.name,
+        name: (dA && dA.name) || pair.branchA.name,
         hook: pair.branchA.hook,
         hookZh: hookLabel(pair.branchA.hook),
-        desc: pair.branchA.desc,
+        desc: (dA && dA.desc) || pair.branchA.desc,
       },
       branchB: {
         key: 'branchB',
         evoId: pair.branchB.evoId,
-        name: pair.branchB.name,
+        name: (dB && dB.name) || pair.branchB.name,
         hook: pair.branchB.hook,
         hookZh: hookLabel(pair.branchB.hook),
-        desc: pair.branchB.desc,
+        desc: (dB && dB.desc) || pair.branchB.desc,
       },
     };
   }

@@ -10,6 +10,13 @@
   'use strict';
 
   var _lastDiffByItem = {};
+  var STAT_EN = {
+    maxHp: 'Max HP', maxHpPct: 'HP%', dmgPct: 'DMG%', crit: 'CRIT%', acc: 'ACC',
+    spd: 'SPD', prot: 'PROT%', dodge: 'DODGE', healPct: 'HEAL%', reactDmgPct: 'React DMG%',
+    bleedRes: 'Bleed Res', blightRes: 'Blight Res', stunRes: 'Stun Res', moveRes: 'Move Res',
+    debuffRes: 'Debuff Res', deathBlowRes: 'Deathblow Res', stressRes: 'Stress Res',
+    dotDmgPct: 'DoT DMG%', shieldPct: 'Shield%'
+  };
 
   function escHtml(s) {
     return String(s == null ? '' : s)
@@ -136,22 +143,23 @@
     var diffHtml = '';
     if (lastDiff && Array.isArray(lastDiff.entries) && lastDiff.entries.length > 0) {
       var chips = lastDiff.entries.map(function (e) {
+        var dispName = en ? (STAT_EN[e.key] || e.key) : e.name;
         if (e.kind === 'locked') {
-          return '<span class="dd-rf-chip dd-rf-c-lock">🔒 ' + escHtml(e.name) + ' +' + e.after + '</span>';
+          return '<span class="dd-rf-chip dd-rf-c-lock">🔒 ' + escHtml(dispName) + ' +' + e.after + '</span>';
         }
         if (e.kind === 'up') {
-          return '<span class="dd-rf-chip dd-rf-c-pos">📈 ' + escHtml(e.name) + ' ' + e.before + '→' + e.after + ' (+' + e.delta + ')</span>';
+          return '<span class="dd-rf-chip dd-rf-c-pos">📈 ' + escHtml(dispName) + ' ' + e.before + '→' + e.after + ' (+' + e.delta + ')</span>';
         }
         if (e.kind === 'added') {
-          return '<span class="dd-rf-chip dd-rf-c-pos">🆕 ' + escHtml(e.name) + ' +' + e.after + '</span>';
+          return '<span class="dd-rf-chip dd-rf-c-pos">🆕 ' + escHtml(dispName) + ' +' + e.after + '</span>';
         }
         if (e.kind === 'down') {
-          return '<span class="dd-rf-chip dd-rf-c-neg">📉 ' + escHtml(e.name) + ' ' + e.before + '→' + e.after + ' (' + e.delta + ')</span>';
+          return '<span class="dd-rf-chip dd-rf-c-neg">📉 ' + escHtml(dispName) + ' ' + e.before + '→' + e.after + ' (' + e.delta + ')</span>';
         }
         if (e.kind === 'removed') {
-          return '<span class="dd-rf-chip dd-rf-c-neg">❌ ' + escHtml(e.name) + ' -' + e.before + '</span>';
+          return '<span class="dd-rf-chip dd-rf-c-neg">❌ ' + escHtml(dispName) + ' -' + e.before + '</span>';
         }
-        return '<span class="dd-rf-chip dd-rf-c-eq">＝ ' + escHtml(e.name) + ' +' + e.after + '</span>';
+        return '<span class="dd-rf-chip dd-rf-c-eq">＝ ' + escHtml(dispName) + ' +' + e.after + '</span>';
       }).join('');
       diffHtml =
         '<div id="ddBsReforgeDiffBox" class="dd-rf-diff-box">' +

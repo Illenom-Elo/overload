@@ -459,17 +459,18 @@
       modal.style.cssText = 'position:fixed;inset:0;z-index:10950;background:rgba(6,4,14,0.82);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;';
       document.body.appendChild(modal);
     }
+    var _en = (global.G && global.G.lang === 'en') || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en');
     modal.style.display = 'flex';
     modal.innerHTML =
       '<div style="max-width:400px;width:100%;max-height:92dvh;overflow-y:auto;background:#16102b;border:1.5px solid rgba(251,191,36,0.65);border-radius:16px;padding:14px;color:#f8f5ff;box-sizing:border-box;">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">' +
-          '<strong style="color:#fde68a;font-size:15px;">📸 9:16 战报分享长图</strong>' +
+          '<strong style="color:#fde68a;font-size:15px;">' + (_en ? '📸 9:16 Battle Report Card' : '📸 9:16 战报分享长图') + '</strong>' +
           '<button type="button" id="btnCloseShareCard" class="q-btn q-btn-coral" style="min-width:44px;min-height:44px;">✕</button>' +
         '</div>' +
-        '<img id="ddShareCardImg" src="' + dataUrl + '" alt="9:16 战报长图" style="width:100%;height:auto;border-radius:10px;border:1px solid rgba(167,139,250,0.4);display:block;margin-bottom:10px;">' +
+        '<img id="ddShareCardImg" src="' + dataUrl + '" alt="' + (_en ? '9:16 Battle Report Card' : '9:16 战报长图') + '" style="width:100%;height:auto;border-radius:10px;border:1px solid rgba(167,139,250,0.4);display:block;margin-bottom:10px;">' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-          '<a id="btnDownloadSharePng" href="' + dataUrl + '" download="overload_dd_report_' + daily.dateKey.replace(/-/g, '') + '.png" class="q-btn q-btn-gold" style="flex:1 1 160px;text-align:center;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;justify-content:center;">💾 下载 PNG 战报图</a>' +
-          '<button type="button" id="btnCopyCodeFromModal" class="q-btn" style="flex:1 1 130px;min-height:44px;">🔗 复制构筑码</button>' +
+          '<a id="btnDownloadSharePng" href="' + dataUrl + '" download="overload_dd_report_' + daily.dateKey.replace(/-/g, '') + '.png" class="q-btn q-btn-gold" style="flex:1 1 160px;text-align:center;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;justify-content:center;">' + (_en ? '💾 Download PNG Card' : '💾 下载 PNG 战报图') + '</a>' +
+          '<button type="button" id="btnCopyCodeFromModal" class="q-btn" style="flex:1 1 130px;min-height:44px;">' + (_en ? '🔗 Copy Build Code' : '🔗 复制构筑码') + '</button>' +
         '</div>' +
       '</div>';
 
@@ -484,7 +485,7 @@
         if (enc.ok && navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(enc.code).catch(function () {});
         }
-        btnCopy.textContent = enc.ok ? '✅ 已复制 OCD1' : '❌ 生成失败';
+        btnCopy.textContent = enc.ok ? (_en ? '✅ Copied OCD1' : '✅ 已复制 OCD1') : (_en ? '❌ Export Failed' : '❌ 生成失败');
       };
     }
     return { ok: true, width: canvas.width, height: canvas.height, dataUrlLen: dataUrl.length };

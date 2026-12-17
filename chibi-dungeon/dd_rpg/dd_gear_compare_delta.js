@@ -21,6 +21,12 @@
     weapon: '武器', offhand: '副手', helm: '头盔', armor: '护甲',
     gloves: '护手', boots: '战靴', ring: '戒指', amulet: '护符', trinket: '饰品', relic: '圣物'
   };
+  var SLOT_EN = {
+    hat: 'Hat', weapon_l: 'Left Weapon', weapon_r: 'Right Weapon', clothes: 'Armor', pants: 'Greaves',
+    bracer: 'Bracer', shoes: 'Boots', acc_l: 'Left Ring', acc_r: 'Right Ring', acc_c: 'Relic',
+    weapon: 'Weapon', offhand: 'Offhand', helm: 'Helm', armor: 'Armor',
+    gloves: 'Gloves', boots: 'Boots', ring: 'Ring', amulet: 'Amulet', trinket: 'Trinket', relic: 'Relic'
+  };
 
   function isEn() {
     try {
@@ -89,14 +95,14 @@
         filled++;
         var elv = Math.max(0, Number(it.enhance || it.enhanceLv || 0) || 0);
         if (!lowest || elv < lowest.elv) {
-          lowest = { slot: slot, label: en ? slot : (SLOT_ZH[slot] || slot), elv: elv };
+          lowest = { slot: slot, label: en ? (SLOT_EN[slot] || slot) : (SLOT_ZH[slot] || slot), elv: elv };
         }
       } else {
-        emptySlots.push(en ? slot : (SLOT_ZH[slot] || slot));
+        emptySlots.push(en ? (SLOT_EN[slot] || slot) : (SLOT_ZH[slot] || slot));
       }
     }
     return {
-      heroName: heroObj.zh_name || heroObj.name || heroObj.id || 'Hero',
+      heroName: en ? (heroObj.en_name || (global.DD_HERO_BY_ID && global.DD_HERO_BY_ID[heroObj.id] && global.DD_HERO_BY_ID[heroObj.id].en_name) || heroObj.name || heroObj.zh_name || heroObj.id || 'Hero') : (heroObj.zh_name || heroObj.name || heroObj.id || 'Hero'),
       filled: filled,
       totalSlots: totalSlots,
       lowestEnhanceSlot: lowest,

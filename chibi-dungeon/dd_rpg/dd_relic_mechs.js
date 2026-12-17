@@ -78,10 +78,68 @@
     return dealt;
   }
 
+  function _isRelicMechEn() {
+    try {
+      if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl && /^en/i.test(dl)) return true;
+        var lb = document.getElementById('btnLangHamlet');
+        if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var raw = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  const RELIC_MECH_EN_MAP = Object.freeze({
+    relic_ds_whale:         { nameEn: 'Abyssal Tide Covenant',    descEn: 'When hit, condenses tidal ward & reflects abyssal chill' },
+    relic_gpt_dragon:       { nameEn: 'Tyrant Dragonheart Pact',  descEn: 'Pre-attack overheat surge amplifies dragonfire & armor pierce' },
+    relic_claude_flame:     { nameEn: 'Radiant Psalm Covenant',   descEn: 'Turn start radiates sacred flame to calm party Stress & restore Torch' },
+    relic_gemini_cat:       { nameEn: 'Twin-Star Prism Pact',     descEn: 'Elemental reactions refract dual-star resonance & speed boost' },
+    relic_grok_vamp:        { nameEn: 'Crimson Moon Court Pact',  descEn: 'Hits drain blood essence to heal self & deepen Bleed' },
+    relic_sd_seed:          { nameEn: 'World-Tree Spore Pact',    descEn: 'Elemental reactions bloom catalytic spores to shred enemy defenses' },
+    relic_minimax_conch:    { nameEn: 'Tide-Aria Conch Covenant', descEn: 'Turn start resonates harmonic tempo to heal & inspire allies' },
+    relic_kimi_moon:        { nameEn: 'Silver-Moon Blade Pact',   descEn: 'On kill, claims moonlight bounty for crit & cooldown tempo' },
+    relic_glm_fox:          { nameEn: 'Nether Foxfire Pact',      descEn: 'Pre-attack stealth/mark ambush ignites spectral foxfire burst' },
+    relic_qwen_summon:      { nameEn: 'Astral Matrix Swarm Pact', descEn: 'Hits synchronize swarm matrix for bonus follow-up pressure' },
+    relic_wenxin_antique:   { nameEn: 'Kiln Porcelain Jade Pact', descEn: 'When hit, porcelain barrier hardens PROT & counters attacker' },
+    relic_mistral_baguette: { nameEn: 'Hearth-Knight Blade Pact', descEn: 'Hits chain fencing cadence for bonus precision & crit strike' },
+    relic_llama_alpaca:     { nameEn: 'Runic Pastoral Star Pact', descEn: 'Turn start channels runic wards to steady Stress & empower spells' },
+    relic_longcat_hunter:   { nameEn: 'Pale-Moon Wolfhunt Pact',  descEn: 'Pre-attack locks marked prey for lethal boss-slayer damage' },
+    relic_mimo_jester:      { nameEn: 'Finale Mask Encore Pact',  descEn: 'Hits build encore momentum to lower Stress & spike crit tempo' }
+  });
+
+  var _activeRelicMechId = null;
+
   function logMech(state, msg) {
     if (state && Array.isArray(state.log)) {
-      state.log.push({ round: state.round || 1, msg });
+      var outMsg = msg;
+      if (_isRelicMechEn() && _activeRelicMechId && RELIC_MECH_EN_MAP[_activeRelicMechId]) {
+        var m = RELIC_MECH_EN_MAP[_activeRelicMechId];
+        outMsg = '💎 [' + m.nameEn + '] ' + m.descEn + '!';
+      }
+      state.log.push({ round: state.round || 1, msg: outMsg });
     }
+  }
+
+  function getRelicMechDisplay(setId, forceEn) {
+    const entry = CLASS_RELIC_MECHS[setId];
+    if (!entry) return null;
+    const m = RELIC_MECH_EN_MAP[entry.uniqueMechId] || {};
+    const en = typeof forceEn === 'boolean' ? forceEn : _isRelicMechEn();
+    return {
+      uniqueMechId: entry.uniqueMechId,
+      name: en ? (m.nameEn || entry.name) : entry.name,
+      desc: en ? (m.descEn || entry.descZh || '') : (entry.descZh || ''),
+      nameZh: entry.name,
+      nameEn: m.nameEn || entry.name,
+      descEn: m.descEn || entry.descZh || ''
+    };
   }
 
   const CLASS_RELIC_MECHS = Object.freeze({
@@ -377,7 +435,9 @@
         const icdKey = `${entry.uniqueMechId}:${round}`;
         if (unit._relicMechIcd[icdKey]) return;
 
-        const r = entry.run(state, ctx);
+        _activeRelicMechId = entry.uniqueMechId;
+        let r;
+        try { r = entry.run(state, ctx); } finally { _activeRelicMechId = null; }
         if (r && r.triggered) {
           unit._relicMechIcd[icdKey] = true;
           if (state.stats) {
@@ -396,6 +456,8 @@
 
   const api = {
     CLASS_RELIC_MECHS,
+    RELIC_MECH_EN_MAP,
+    getRelicMechDisplay,
     dispatchRelicMech
   };
 

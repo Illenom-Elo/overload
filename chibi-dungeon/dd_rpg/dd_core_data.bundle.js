@@ -8121,9 +8121,64 @@
     return dealt;
   }
 
+  function _isGearEn() {
+    try {
+      if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl && /^en/i.test(dl)) return true;
+        var lb = document.getElementById('btnLangHamlet');
+        if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var raw = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  var _GEAR_HOOK_EN = {
+    on_hit: 'On Hit', on_hurt: 'When Hit', on_turn_start: 'Turn Start',
+    on_attack_pre: 'Pre-Attack', on_kill: 'On Kill', on_reaction: 'On Reaction',
+    on_heal: 'On Heal', on_round_end: 'Round End', on_crit: 'On Crit',
+    on_dodge: 'On Dodge', on_stress: 'On Stress', on_ally_hurt: 'Ally Hit'
+  };
+  var _activeGearItemId = null;
+  var _activeGearHook = null;
+
+  var _GEAR_REG_EN = {
+    yomi_hyakki: 'Yomi', mediterranean_hades: 'Mediterranean', rlyeh_abyss: "R'lyeh",
+    ancient_cradle: 'Ancient Cradle', mesoamerica_eclipse: 'Mesoamerica',
+    northern_frost: 'Northern Frost', celtic_mists: 'Celtic Mists'
+  };
+  function _resolveGearEnName(itemId) {
+    try {
+      if (itemId && global && global.DDI18n && typeof global.DDI18n.equipName === 'function') {
+        var loc = global.DDI18n.equipName(itemId);
+        if (loc && !/[\u4e00-\u9fff]/.test(loc)) return loc;
+      }
+    } catch (_) {}
+    var m = String(itemId || '').match(/^([a-z_]+)_eq_(\d+)$/);
+    if (m) {
+      var reg = _GEAR_REG_EN[m[1]] || m[1].replace(/_/g, ' ');
+      var num = parseInt(m[2], 10);
+      var tier = num <= 10 ? 'Mythic' : 'Legendary';
+      return reg + ' ' + tier + ' Gear #' + m[2];
+    }
+    return String(itemId || 'Unique Gear').replace(/_/g, ' ');
+  }
+
   function logMech(state, msg) {
     if (state && Array.isArray(state.log)) {
-      state.log.push({ round: state.round || 1, msg });
+      var outMsg = msg;
+      if (_isGearEn() && _activeGearItemId) {
+        var gName = _resolveGearEnName(_activeGearItemId);
+        var hLabel = _GEAR_HOOK_EN[_activeGearHook] || 'Passive';
+        outMsg = '✨ [' + gName + '] ' + hLabel + ' unique gear effect triggered!';
+      }
+      state.log.push({ round: state.round || 1, msg: outMsg });
     }
   }
 
@@ -8410,14 +8465,14 @@
       uniqueMechId: 'yomi_l15',
       hook: 'on_attack_pre',
       name: '怨勾玉疾袭',
-      descZh: '速度压制 ≥3，增伤 +18% 且暴击 +10%，代价自损 3 HP',
+      descZh: '速度压制 ≥3，增伤 +18% 且暴击 +10%，代价自损 3 生命',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
         if ((unit.spd || 0) - (target.spd || 0) < 3) return null;
         pushMod(unit, 'crit', 10, 1, '勾玉疾影', 'yomi_l15:crit');
         unit.hp = Math.max(1, (unit.hp || 1) - 3);
-        logMech(state, '💨 [怨勾玉疾袭] 速度压制 >=3，增伤 +18% 且暴击 +10%，代价自损 3 HP！');
+        logMech(state, '💨 [怨勾玉疾袭] 速度压制 >=3，增伤 +18% 且暴击 +10%，代价自损 3 生命！');
         return { triggered: true, dmgMul: 1.18 };
       }
     },
@@ -8539,7 +8594,10 @@
         const icdKey = `${entry.uniqueMechId}:${round}`;
         if (unit._yomiMechIcd[icdKey]) continue;
 
-        const r = entry.run(state, ctx);
+        _activeGearItemId = itemId;
+        _activeGearHook = entry.hook;
+        let r;
+        try { r = entry.run(state, ctx); } finally { _activeGearItemId = null; _activeGearHook = null; }
         if (r && r.triggered) {
           unit._yomiMechIcd[icdKey] = true;
           if (state.stats) {
@@ -8650,9 +8708,64 @@
     return dealt;
   }
 
+  function _isGearEn() {
+    try {
+      if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl && /^en/i.test(dl)) return true;
+        var lb = document.getElementById('btnLangHamlet');
+        if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var raw = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  var _GEAR_HOOK_EN = {
+    on_hit: 'On Hit', on_hurt: 'When Hit', on_turn_start: 'Turn Start',
+    on_attack_pre: 'Pre-Attack', on_kill: 'On Kill', on_reaction: 'On Reaction',
+    on_heal: 'On Heal', on_round_end: 'Round End', on_crit: 'On Crit',
+    on_dodge: 'On Dodge', on_stress: 'On Stress', on_ally_hurt: 'Ally Hit'
+  };
+  var _activeGearItemId = null;
+  var _activeGearHook = null;
+
+  var _GEAR_REG_EN = {
+    yomi_hyakki: 'Yomi', mediterranean_hades: 'Mediterranean', rlyeh_abyss: "R'lyeh",
+    ancient_cradle: 'Ancient Cradle', mesoamerica_eclipse: 'Mesoamerica',
+    northern_frost: 'Northern Frost', celtic_mists: 'Celtic Mists'
+  };
+  function _resolveGearEnName(itemId) {
+    try {
+      if (itemId && global && global.DDI18n && typeof global.DDI18n.equipName === 'function') {
+        var loc = global.DDI18n.equipName(itemId);
+        if (loc && !/[\u4e00-\u9fff]/.test(loc)) return loc;
+      }
+    } catch (_) {}
+    var m = String(itemId || '').match(/^([a-z_]+)_eq_(\d+)$/);
+    if (m) {
+      var reg = _GEAR_REG_EN[m[1]] || m[1].replace(/_/g, ' ');
+      var num = parseInt(m[2], 10);
+      var tier = num <= 10 ? 'Mythic' : 'Legendary';
+      return reg + ' ' + tier + ' Gear #' + m[2];
+    }
+    return String(itemId || 'Unique Gear').replace(/_/g, ' ');
+  }
+
   function logMech(state, msg) {
     if (state && Array.isArray(state.log)) {
-      state.log.push({ round: state.round || 1, msg });
+      var outMsg = msg;
+      if (_isGearEn() && _activeGearItemId) {
+        var gName = _resolveGearEnName(_activeGearItemId);
+        var hLabel = _GEAR_HOOK_EN[_activeGearHook] || 'Passive';
+        outMsg = '✨ [' + gName + '] ' + hLabel + ' unique gear effect triggered!';
+      }
+      state.log.push({ round: state.round || 1, msg: outMsg });
     }
   }
 
@@ -8689,7 +8802,7 @@
         dealTrueDmg(target, burst);
         target.stunned = true;
         unit.hp = Math.max(1, (unit.hp || 1) - 4);
-        logMech(state, `⚡ [堕落雷霆过载] 引爆感电追加 ${burst} 真伤并击晕，反噬自身 4 HP！`);
+        logMech(state, `⚡ [堕落雷霆过载] 引爆感电追加 ${burst} 真伤并击晕，反噬自身 4 生命！`);
         return { triggered: true };
       }
     },
@@ -8784,7 +8897,7 @@
       uniqueMechId: 'med_m08',
       hook: 'on_hurt',
       name: '勒拿七头断再生',
-      descZh: '残血受击自回 +8 HP 并反喷剧毒，代价1回合攻击 -10%',
+      descZh: '残血受击自回 +8 生命 并反喷剧毒，代价1回合攻击 -10%',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if ((unit.hp || 0) > (unit.maxHp || 50) * 0.45) return null;
@@ -8793,7 +8906,7 @@
           addDot(attacker, 'blight', 4, 2);
         }
         pushMod(unit, 'dmgPct', -10, 1, '再生虚弱', 'med_m08:dmg');
-        logMech(state, '🐉 [勒拿七头断再生] 残血受击自回 +8 HP 并反喷剧毒，代价1回合攻击 -10%！');
+        logMech(state, '🐉 [勒拿七头断再生] 残血受击自回 +8 生命 并反喷剧毒，代价1回合攻击 -10%！');
         return { triggered: true };
       }
     },
@@ -9024,7 +9137,10 @@
         const icdKey = `${entry.uniqueMechId}:${round}`;
         if (unit._medMechIcd[icdKey]) continue;
 
-        const r = entry.run(state, ctx);
+        _activeGearItemId = itemId;
+        _activeGearHook = entry.hook;
+        let r;
+        try { r = entry.run(state, ctx); } finally { _activeGearItemId = null; _activeGearHook = null; }
         if (r && r.triggered) {
           unit._medMechIcd[icdKey] = true;
           if (state.stats) {
@@ -9135,9 +9251,64 @@
     return dealt;
   }
 
+  function _isGearEn() {
+    try {
+      if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl && /^en/i.test(dl)) return true;
+        var lb = document.getElementById('btnLangHamlet');
+        if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var raw = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  var _GEAR_HOOK_EN = {
+    on_hit: 'On Hit', on_hurt: 'When Hit', on_turn_start: 'Turn Start',
+    on_attack_pre: 'Pre-Attack', on_kill: 'On Kill', on_reaction: 'On Reaction',
+    on_heal: 'On Heal', on_round_end: 'Round End', on_crit: 'On Crit',
+    on_dodge: 'On Dodge', on_stress: 'On Stress', on_ally_hurt: 'Ally Hit'
+  };
+  var _activeGearItemId = null;
+  var _activeGearHook = null;
+
+  var _GEAR_REG_EN = {
+    yomi_hyakki: 'Yomi', mediterranean_hades: 'Mediterranean', rlyeh_abyss: "R'lyeh",
+    ancient_cradle: 'Ancient Cradle', mesoamerica_eclipse: 'Mesoamerica',
+    northern_frost: 'Northern Frost', celtic_mists: 'Celtic Mists'
+  };
+  function _resolveGearEnName(itemId) {
+    try {
+      if (itemId && global && global.DDI18n && typeof global.DDI18n.equipName === 'function') {
+        var loc = global.DDI18n.equipName(itemId);
+        if (loc && !/[\u4e00-\u9fff]/.test(loc)) return loc;
+      }
+    } catch (_) {}
+    var m = String(itemId || '').match(/^([a-z_]+)_eq_(\d+)$/);
+    if (m) {
+      var reg = _GEAR_REG_EN[m[1]] || m[1].replace(/_/g, ' ');
+      var num = parseInt(m[2], 10);
+      var tier = num <= 10 ? 'Mythic' : 'Legendary';
+      return reg + ' ' + tier + ' Gear #' + m[2];
+    }
+    return String(itemId || 'Unique Gear').replace(/_/g, ' ');
+  }
+
   function logMech(state, msg) {
     if (state && Array.isArray(state.log)) {
-      state.log.push({ round: state.round || 1, msg });
+      var outMsg = msg;
+      if (_isGearEn() && _activeGearItemId) {
+        var gName = _resolveGearEnName(_activeGearItemId);
+        var hLabel = _GEAR_HOOK_EN[_activeGearHook] || 'Passive';
+        outMsg = '✨ [' + gName + '] ' + hLabel + ' unique gear effect triggered!';
+      }
+      state.log.push({ round: state.round || 1, msg: outMsg });
     }
   }
 
@@ -9164,7 +9335,7 @@
       uniqueMechId: 'rly_m02',
       hook: 'on_hit',
       name: '海德深渊潮蚀',
-      descZh: '对冻结/虚空目标附加剧毒（每回合5点·2回合）并自回 +6 HP，火把 -6',
+      descZh: '对冻结/虚空目标附加剧毒（每回合5点·2回合）并自回 +6 生命，火把 -6',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -9172,7 +9343,7 @@
         addDot(target, 'blight', 5, 2);
         safeHeal(state, unit, 6);
         safeTorch(state, -6);
-        logMech(state, '🌊 [海德深渊潮蚀] 对冻结/虚空目标附加剧毒（每回合5点·2回合）并自回 +6 HP，火把 -6！');
+        logMech(state, '🌊 [海德深渊潮蚀] 对冻结/虚空目标附加剧毒（每回合5点·2回合）并自回 +6 生命，火把 -6！');
         return { triggered: true };
       }
     },
@@ -9238,14 +9409,14 @@
       uniqueMechId: 'rly_m06',
       hook: 'on_kill',
       name: '黑山羊血祭孕育',
-      descZh: '击杀献祭自身 5 HP，令全体存活队友回复 +7 HP',
+      descZh: '击杀献祭自身 5 生命，令全体存活队友回复 +7 生命',
       run(state, ctx) {
         const { unit } = ctx;
         (state.heroes || []).forEach((h) => {
           if (!h.dead) safeHeal(state, h, 7);
         });
         unit.hp = Math.max(1, (unit.hp || 1) - 5);
-        logMech(state, '🐐 [黑山羊血祭孕育] 击杀献祭自身 5 HP，令全体存活队友回复 +7 HP！');
+        logMech(state, '🐐 [黑山羊血祭孕育] 击杀献祭自身 5 生命，令全体存活队友回复 +7 生命！');
         return { triggered: true };
       }
     },
@@ -9513,7 +9684,10 @@
         const icdKey = `${entry.uniqueMechId}:${round}`;
         if (unit._rlyehMechIcd[icdKey]) continue;
 
-        const r = entry.run(state, ctx);
+        _activeGearItemId = itemId;
+        _activeGearHook = entry.hook;
+        let r;
+        try { r = entry.run(state, ctx); } finally { _activeGearItemId = null; _activeGearHook = null; }
         if (r && r.triggered) {
           unit._rlyehMechIcd[icdKey] = true;
           if (state.stats) {
@@ -9624,9 +9798,64 @@
     return dealt;
   }
 
+  function _isGearEn() {
+    try {
+      if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl && /^en/i.test(dl)) return true;
+        var lb = document.getElementById('btnLangHamlet');
+        if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var raw = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  var _GEAR_HOOK_EN = {
+    on_hit: 'On Hit', on_hurt: 'When Hit', on_turn_start: 'Turn Start',
+    on_attack_pre: 'Pre-Attack', on_kill: 'On Kill', on_reaction: 'On Reaction',
+    on_heal: 'On Heal', on_round_end: 'Round End', on_crit: 'On Crit',
+    on_dodge: 'On Dodge', on_stress: 'On Stress', on_ally_hurt: 'Ally Hit'
+  };
+  var _activeGearItemId = null;
+  var _activeGearHook = null;
+
+  var _GEAR_REG_EN = {
+    yomi_hyakki: 'Yomi', mediterranean_hades: 'Mediterranean', rlyeh_abyss: "R'lyeh",
+    ancient_cradle: 'Ancient Cradle', mesoamerica_eclipse: 'Mesoamerica',
+    northern_frost: 'Northern Frost', celtic_mists: 'Celtic Mists'
+  };
+  function _resolveGearEnName(itemId) {
+    try {
+      if (itemId && global && global.DDI18n && typeof global.DDI18n.equipName === 'function') {
+        var loc = global.DDI18n.equipName(itemId);
+        if (loc && !/[\u4e00-\u9fff]/.test(loc)) return loc;
+      }
+    } catch (_) {}
+    var m = String(itemId || '').match(/^([a-z_]+)_eq_(\d+)$/);
+    if (m) {
+      var reg = _GEAR_REG_EN[m[1]] || m[1].replace(/_/g, ' ');
+      var num = parseInt(m[2], 10);
+      var tier = num <= 10 ? 'Mythic' : 'Legendary';
+      return reg + ' ' + tier + ' Gear #' + m[2];
+    }
+    return String(itemId || 'Unique Gear').replace(/_/g, ' ');
+  }
+
   function logMech(state, msg) {
     if (state && Array.isArray(state.log)) {
-      state.log.push({ round: state.round || 1, msg });
+      var outMsg = msg;
+      if (_isGearEn() && _activeGearItemId) {
+        var gName = _resolveGearEnName(_activeGearItemId);
+        var hLabel = _GEAR_HOOK_EN[_activeGearHook] || 'Passive';
+        outMsg = '✨ [' + gName + '] ' + hLabel + ' unique gear effect triggered!';
+      }
+      state.log.push({ round: state.round || 1, msg: outMsg });
     }
   }
 
@@ -9733,7 +9962,7 @@
       uniqueMechId: 'ac_m07',
       hook: 'on_hit',
       name: '计都彗尾毒蚀',
-      descZh: '命中后排挂剧毒（每回合5点·3回合）与降命 -12，反噬自身 3 HP',
+      descZh: '命中后排挂剧毒（每回合5点·3回合）与降命 -12，反噬自身 3 生命',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -9741,7 +9970,7 @@
         addDot(target, 'blight', 5, 3);
         pushMod(target, 'acc', -12, 2, '彗尾迷雾', 'ac_m07:acc');
         unit.hp = Math.max(1, (unit.hp || 1) - 3);
-        logMech(state, '☄️ [计都彗尾毒蚀] 命中后排挂剧毒（每回合5点·3回合）与降命 -12，反噬自身 3 HP！');
+        logMech(state, '☄️ [计都彗尾毒蚀] 命中后排挂剧毒（每回合5点·3回合）与降命 -12，反噬自身 3 生命！');
         return { triggered: true };
       }
     },
@@ -9925,13 +10154,13 @@
       uniqueMechId: 'ac_l19',
       hook: 'on_turn_start',
       name: '黑曜莲花静心',
-      descZh: '高压 ≥40 自损 3 HP 换取减压 9',
+      descZh: '高压 ≥40 自损 3 生命 换取减压 9',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.stress || 0) < 40) return null;
         safeStress(state, unit, -9, '黑莲净念');
         unit.hp = Math.max(1, (unit.hp || 1) - 3);
-        logMech(state, '🪷 [黑曜莲花静心] 高压 >=40 自损 3 HP 换取减压 9！');
+        logMech(state, '🪷 [黑曜莲花静心] 高压 >=40 自损 3 生命 换取减压 9！');
         return { triggered: true };
       }
     },
@@ -9979,7 +10208,10 @@
         const icdKey = `${entry.uniqueMechId}:${round}`;
         if (unit._acMechIcd[icdKey]) continue;
 
-        const r = entry.run(state, ctx);
+        _activeGearItemId = itemId;
+        _activeGearHook = entry.hook;
+        let r;
+        try { r = entry.run(state, ctx); } finally { _activeGearItemId = null; _activeGearHook = null; }
         if (r && r.triggered) {
           unit._acMechIcd[icdKey] = true;
           if (state.stats) {
@@ -10090,9 +10322,64 @@
     return dealt;
   }
 
+  function _isGearEn() {
+    try {
+      if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl && /^en/i.test(dl)) return true;
+        var lb = document.getElementById('btnLangHamlet');
+        if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var raw = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  var _GEAR_HOOK_EN = {
+    on_hit: 'On Hit', on_hurt: 'When Hit', on_turn_start: 'Turn Start',
+    on_attack_pre: 'Pre-Attack', on_kill: 'On Kill', on_reaction: 'On Reaction',
+    on_heal: 'On Heal', on_round_end: 'Round End', on_crit: 'On Crit',
+    on_dodge: 'On Dodge', on_stress: 'On Stress', on_ally_hurt: 'Ally Hit'
+  };
+  var _activeGearItemId = null;
+  var _activeGearHook = null;
+
+  var _GEAR_REG_EN = {
+    yomi_hyakki: 'Yomi', mediterranean_hades: 'Mediterranean', rlyeh_abyss: "R'lyeh",
+    ancient_cradle: 'Ancient Cradle', mesoamerica_eclipse: 'Mesoamerica',
+    northern_frost: 'Northern Frost', celtic_mists: 'Celtic Mists'
+  };
+  function _resolveGearEnName(itemId) {
+    try {
+      if (itemId && global && global.DDI18n && typeof global.DDI18n.equipName === 'function') {
+        var loc = global.DDI18n.equipName(itemId);
+        if (loc && !/[\u4e00-\u9fff]/.test(loc)) return loc;
+      }
+    } catch (_) {}
+    var m = String(itemId || '').match(/^([a-z_]+)_eq_(\d+)$/);
+    if (m) {
+      var reg = _GEAR_REG_EN[m[1]] || m[1].replace(/_/g, ' ');
+      var num = parseInt(m[2], 10);
+      var tier = num <= 10 ? 'Mythic' : 'Legendary';
+      return reg + ' ' + tier + ' Gear #' + m[2];
+    }
+    return String(itemId || 'Unique Gear').replace(/_/g, ' ');
+  }
+
   function logMech(state, msg) {
     if (state && Array.isArray(state.log)) {
-      state.log.push({ round: state.round || 1, msg });
+      var outMsg = msg;
+      if (_isGearEn() && _activeGearItemId) {
+        var gName = _resolveGearEnName(_activeGearItemId);
+        var hLabel = _GEAR_HOOK_EN[_activeGearHook] || 'Passive';
+        outMsg = '✨ [' + gName + '] ' + hLabel + ' unique gear effect triggered!';
+      }
+      state.log.push({ round: state.round || 1, msg: outMsg });
     }
   }
 
@@ -10155,14 +10442,14 @@
       uniqueMechId: 'me_m04',
       hook: 'on_turn_start',
       name: '血阳战神献心燃',
-      descZh: '献祭 5 HP 换取火把 +15 与1回合增伤 +24%',
+      descZh: '献祭 5 生命 换取火把 +15 与1回合增伤 +24%',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.hp || 0) <= 8) return null;
         unit.hp = Math.max(1, (unit.hp || 1) - 5);
         safeTorch(state, 15);
         pushMod(unit, 'dmgPct', 24, 1, '血阳献祭', 'me_m04:dmg');
-        logMech(state, '☀️ [血阳战神献心燃] 献祭 5 HP 换取火把 +15 与1回合增伤 +24%！');
+        logMech(state, '☀️ [血阳战神献心燃] 献祭 5 生命 换取火把 +15 与1回合增伤 +24%！');
         return { triggered: true };
       }
     },
@@ -10239,14 +10526,14 @@
       uniqueMechId: 'me_m09',
       hook: 'on_reaction',
       name: '雷暴玉面暴雨疗',
-      descZh: '反应唤雨回复全队 +6 HP，代价火把 -5',
+      descZh: '反应唤雨回复全队 +6 生命，代价火把 -5',
       run(state, ctx) {
         const { unit } = ctx;
         (state.heroes || []).forEach((h) => {
           if (!h.dead) safeHeal(state, h, 6);
         });
         safeTorch(state, -5);
-        logMech(state, '🌧️ [雷暴玉面暴雨疗] 反应唤雨回复全队 +6 HP，代价火把 -5！');
+        logMech(state, '🌧️ [雷暴玉面暴雨疗] 反应唤雨回复全队 +6 生命，代价火把 -5！');
         return { triggered: true };
       }
     },
@@ -10255,7 +10542,7 @@
       uniqueMechId: 'me_m10',
       hook: 'on_hit',
       name: '剥皮之主蜕生刃',
-      descZh: '命中流血目标破甲 -12% 并自回 +8 HP，自身 +4 压力',
+      descZh: '命中流血目标破甲 -12% 并自回 +8 生命，自身 +4 压力',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -10264,7 +10551,7 @@
         safeHeal(state, unit, 8);
         pushMod(target, 'prot', -12, 2, '剥皮失护', 'me_m10:prot');
         safeStress(state, unit, 4, '剥皮仪轨');
-        logMech(state, '🩸 [剥皮之主蜕生刃] 命中流血目标破甲 -12% 并自回 +8 HP，自身 +4 压力！');
+        logMech(state, '🩸 [剥皮之主蜕生刃] 命中流血目标破甲 -12% 并自回 +8 生命，自身 +4 压力！');
         return { triggered: true };
       }
     },
@@ -10456,7 +10743,10 @@
         const icdKey = `${entry.uniqueMechId}:${round}`;
         if (unit._meMechIcd[icdKey]) continue;
 
-        const r = entry.run(state, ctx);
+        _activeGearItemId = itemId;
+        _activeGearHook = entry.hook;
+        let r;
+        try { r = entry.run(state, ctx); } finally { _activeGearItemId = null; _activeGearHook = null; }
         if (r && r.triggered) {
           unit._meMechIcd[icdKey] = true;
           if (state.stats) {
@@ -10567,9 +10857,64 @@
     return dealt;
   }
 
+  function _isGearEn() {
+    try {
+      if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl && /^en/i.test(dl)) return true;
+        var lb = document.getElementById('btnLangHamlet');
+        if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var raw = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  var _GEAR_HOOK_EN = {
+    on_hit: 'On Hit', on_hurt: 'When Hit', on_turn_start: 'Turn Start',
+    on_attack_pre: 'Pre-Attack', on_kill: 'On Kill', on_reaction: 'On Reaction',
+    on_heal: 'On Heal', on_round_end: 'Round End', on_crit: 'On Crit',
+    on_dodge: 'On Dodge', on_stress: 'On Stress', on_ally_hurt: 'Ally Hit'
+  };
+  var _activeGearItemId = null;
+  var _activeGearHook = null;
+
+  var _GEAR_REG_EN = {
+    yomi_hyakki: 'Yomi', mediterranean_hades: 'Mediterranean', rlyeh_abyss: "R'lyeh",
+    ancient_cradle: 'Ancient Cradle', mesoamerica_eclipse: 'Mesoamerica',
+    northern_frost: 'Northern Frost', celtic_mists: 'Celtic Mists'
+  };
+  function _resolveGearEnName(itemId) {
+    try {
+      if (itemId && global && global.DDI18n && typeof global.DDI18n.equipName === 'function') {
+        var loc = global.DDI18n.equipName(itemId);
+        if (loc && !/[\u4e00-\u9fff]/.test(loc)) return loc;
+      }
+    } catch (_) {}
+    var m = String(itemId || '').match(/^([a-z_]+)_eq_(\d+)$/);
+    if (m) {
+      var reg = _GEAR_REG_EN[m[1]] || m[1].replace(/_/g, ' ');
+      var num = parseInt(m[2], 10);
+      var tier = num <= 10 ? 'Mythic' : 'Legendary';
+      return reg + ' ' + tier + ' Gear #' + m[2];
+    }
+    return String(itemId || 'Unique Gear').replace(/_/g, ' ');
+  }
+
   function logMech(state, msg) {
     if (state && Array.isArray(state.log)) {
-      state.log.push({ round: state.round || 1, msg });
+      var outMsg = msg;
+      if (_isGearEn() && _activeGearItemId) {
+        var gName = _resolveGearEnName(_activeGearItemId);
+        var hLabel = _GEAR_HOOK_EN[_activeGearHook] || 'Passive';
+        outMsg = '✨ [' + gName + '] ' + hLabel + ' unique gear effect triggered!';
+      }
+      state.log.push({ round: state.round || 1, msg: outMsg });
     }
   }
 
@@ -10631,14 +10976,14 @@
       uniqueMechId: 'nf_m04',
       hook: 'on_hurt',
       name: '苏尔特尔烬甲爆',
-      descZh: '受击反烧攻击者（每回合5点·2回合）并回火把 +6，自灼 3 HP',
+      descZh: '受击反烧攻击者（每回合5点·2回合）并回火把 +6，自灼 3 生命',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         if (!attacker || attacker.dead || attacker.isCorpse) return null;
         addDot(attacker, 'burn', 5, 2);
         safeTorch(state, 6);
         unit.hp = Math.max(1, (unit.hp || 1) - 3);
-        logMech(state, '🔥 [苏尔特尔烬甲爆] 受击反烧攻击者（每回合5点·2回合）并回火把 +6，自灼 3 HP！');
+        logMech(state, '🔥 [苏尔特尔烬甲爆] 受击反烧攻击者（每回合5点·2回合）并回火把 +6，自灼 3 生命！');
         return { triggered: true };
       }
     },
@@ -10919,7 +11264,10 @@
         const icdKey = `${entry.uniqueMechId}:${round}`;
         if (unit._nfMechIcd[icdKey]) continue;
 
-        const r = entry.run(state, ctx);
+        _activeGearItemId = itemId;
+        _activeGearHook = entry.hook;
+        let r;
+        try { r = entry.run(state, ctx); } finally { _activeGearItemId = null; _activeGearHook = null; }
         if (r && r.triggered) {
           unit._nfMechIcd[icdKey] = true;
           if (state.stats) {
@@ -11030,9 +11378,64 @@
     return dealt;
   }
 
+  function _isGearEn() {
+    try {
+      if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl && /^en/i.test(dl)) return true;
+        var lb = document.getElementById('btnLangHamlet');
+        if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var raw = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  var _GEAR_HOOK_EN = {
+    on_hit: 'On Hit', on_hurt: 'When Hit', on_turn_start: 'Turn Start',
+    on_attack_pre: 'Pre-Attack', on_kill: 'On Kill', on_reaction: 'On Reaction',
+    on_heal: 'On Heal', on_round_end: 'Round End', on_crit: 'On Crit',
+    on_dodge: 'On Dodge', on_stress: 'On Stress', on_ally_hurt: 'Ally Hit'
+  };
+  var _activeGearItemId = null;
+  var _activeGearHook = null;
+
+  var _GEAR_REG_EN = {
+    yomi_hyakki: 'Yomi', mediterranean_hades: 'Mediterranean', rlyeh_abyss: "R'lyeh",
+    ancient_cradle: 'Ancient Cradle', mesoamerica_eclipse: 'Mesoamerica',
+    northern_frost: 'Northern Frost', celtic_mists: 'Celtic Mists'
+  };
+  function _resolveGearEnName(itemId) {
+    try {
+      if (itemId && global && global.DDI18n && typeof global.DDI18n.equipName === 'function') {
+        var loc = global.DDI18n.equipName(itemId);
+        if (loc && !/[\u4e00-\u9fff]/.test(loc)) return loc;
+      }
+    } catch (_) {}
+    var m = String(itemId || '').match(/^([a-z_]+)_eq_(\d+)$/);
+    if (m) {
+      var reg = _GEAR_REG_EN[m[1]] || m[1].replace(/_/g, ' ');
+      var num = parseInt(m[2], 10);
+      var tier = num <= 10 ? 'Mythic' : 'Legendary';
+      return reg + ' ' + tier + ' Gear #' + m[2];
+    }
+    return String(itemId || 'Unique Gear').replace(/_/g, ' ');
+  }
+
   function logMech(state, msg) {
     if (state && Array.isArray(state.log)) {
-      state.log.push({ round: state.round || 1, msg });
+      var outMsg = msg;
+      if (_isGearEn() && _activeGearItemId) {
+        var gName = _resolveGearEnName(_activeGearItemId);
+        var hLabel = _GEAR_HOOK_EN[_activeGearHook] || 'Passive';
+        outMsg = '✨ [' + gName + '] ' + hLabel + ' unique gear effect triggered!';
+      }
+      state.log.push({ round: state.round || 1, msg: outMsg });
     }
   }
 
@@ -11076,14 +11479,14 @@
       uniqueMechId: 'cm_m03',
       hook: 'on_turn_start',
       name: '科尔努诺斯森佑',
-      descZh: '起手为受伤队友各回 +4 HP，自身1回合攻击 -12%',
+      descZh: '起手为受伤队友各回 +4 生命，自身1回合攻击 -12%',
       run(state, ctx) {
         const { unit } = ctx;
         const hurtAllies = (state.heroes || []).filter((h) => !h.dead && (h.hp || 0) < (h.maxHp || 50));
         if (hurtAllies.length === 0) return null;
         hurtAllies.forEach((h) => safeHeal(state, h, 4));
         pushMod(unit, 'dmgPct', -12, 1, '自然静谧', 'cm_m03:dmg');
-        logMech(state, '🦌 [科尔努诺斯森佑] 起手为受伤队友各回 +4 HP，自身1回合攻击 -12%！');
+        logMech(state, '🦌 [科尔努诺斯森佑] 起手为受伤队友各回 +4 生命，自身1回合攻击 -12%！');
         return { triggered: true };
       }
     },
@@ -11128,14 +11531,14 @@
       uniqueMechId: 'cm_m06',
       hook: 'on_attack_pre',
       name: '狂化魔枪棘刺突',
-      descZh: '前排自损 4 HP 换取增伤 +28% 与穿甲 +25%',
+      descZh: '前排自损 4 生命 换取增伤 +28% 与穿甲 +25%',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
         if ((unit.rank || 1) > 2) return null;
         unit.hp = Math.max(1, (unit.hp || 1) - 4);
         pushMod(unit, 'armorPen', 25, 1, '盖博尔加穿刺', 'cm_m06:pen');
-        logMech(state, '🔱 [狂化魔枪棘刺突] 前排自损 4 HP 换取增伤 +28% 与穿甲 +25%！');
+        logMech(state, '🔱 [狂化魔枪棘刺突] 前排自损 4 生命 换取增伤 +28% 与穿甲 +25%！');
         return { triggered: true, dmgMul: 1.28 };
       }
     },
@@ -11392,7 +11795,10 @@
         const icdKey = `${entry.uniqueMechId}:${round}`;
         if (unit._cmMechIcd[icdKey]) continue;
 
-        const r = entry.run(state, ctx);
+        _activeGearItemId = itemId;
+        _activeGearHook = entry.hook;
+        let r;
+        try { r = entry.run(state, ctx); } finally { _activeGearItemId = null; _activeGearHook = null; }
         if (r && r.triggered) {
           unit._cmMechIcd[icdKey] = true;
           if (state.stats) {
@@ -11500,10 +11906,68 @@
     return dealt;
   }
 
+  function _isRelicMechEn() {
+    try {
+      if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl && /^en/i.test(dl)) return true;
+        var lb = document.getElementById('btnLangHamlet');
+        if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var raw = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  const RELIC_MECH_EN_MAP = Object.freeze({
+    relic_ds_whale:         { nameEn: 'Abyssal Tide Covenant',    descEn: 'When hit, condenses tidal ward & reflects abyssal chill' },
+    relic_gpt_dragon:       { nameEn: 'Tyrant Dragonheart Pact',  descEn: 'Pre-attack overheat surge amplifies dragonfire & armor pierce' },
+    relic_claude_flame:     { nameEn: 'Radiant Psalm Covenant',   descEn: 'Turn start radiates sacred flame to calm party Stress & restore Torch' },
+    relic_gemini_cat:       { nameEn: 'Twin-Star Prism Pact',     descEn: 'Elemental reactions refract dual-star resonance & speed boost' },
+    relic_grok_vamp:        { nameEn: 'Crimson Moon Court Pact',  descEn: 'Hits drain blood essence to heal self & deepen Bleed' },
+    relic_sd_seed:          { nameEn: 'World-Tree Spore Pact',    descEn: 'Elemental reactions bloom catalytic spores to shred enemy defenses' },
+    relic_minimax_conch:    { nameEn: 'Tide-Aria Conch Covenant', descEn: 'Turn start resonates harmonic tempo to heal & inspire allies' },
+    relic_kimi_moon:        { nameEn: 'Silver-Moon Blade Pact',   descEn: 'On kill, claims moonlight bounty for crit & cooldown tempo' },
+    relic_glm_fox:          { nameEn: 'Nether Foxfire Pact',      descEn: 'Pre-attack stealth/mark ambush ignites spectral foxfire burst' },
+    relic_qwen_summon:      { nameEn: 'Astral Matrix Swarm Pact', descEn: 'Hits synchronize swarm matrix for bonus follow-up pressure' },
+    relic_wenxin_antique:   { nameEn: 'Kiln Porcelain Jade Pact', descEn: 'When hit, porcelain barrier hardens PROT & counters attacker' },
+    relic_mistral_baguette: { nameEn: 'Hearth-Knight Blade Pact', descEn: 'Hits chain fencing cadence for bonus precision & crit strike' },
+    relic_llama_alpaca:     { nameEn: 'Runic Pastoral Star Pact', descEn: 'Turn start channels runic wards to steady Stress & empower spells' },
+    relic_longcat_hunter:   { nameEn: 'Pale-Moon Wolfhunt Pact',  descEn: 'Pre-attack locks marked prey for lethal boss-slayer damage' },
+    relic_mimo_jester:      { nameEn: 'Finale Mask Encore Pact',  descEn: 'Hits build encore momentum to lower Stress & spike crit tempo' }
+  });
+
+  var _activeRelicMechId = null;
+
   function logMech(state, msg) {
     if (state && Array.isArray(state.log)) {
-      state.log.push({ round: state.round || 1, msg });
+      var outMsg = msg;
+      if (_isRelicMechEn() && _activeRelicMechId && RELIC_MECH_EN_MAP[_activeRelicMechId]) {
+        var m = RELIC_MECH_EN_MAP[_activeRelicMechId];
+        outMsg = '💎 [' + m.nameEn + '] ' + m.descEn + '!';
+      }
+      state.log.push({ round: state.round || 1, msg: outMsg });
     }
+  }
+
+  function getRelicMechDisplay(setId, forceEn) {
+    const entry = CLASS_RELIC_MECHS[setId];
+    if (!entry) return null;
+    const m = RELIC_MECH_EN_MAP[entry.uniqueMechId] || {};
+    const en = typeof forceEn === 'boolean' ? forceEn : _isRelicMechEn();
+    return {
+      uniqueMechId: entry.uniqueMechId,
+      name: en ? (m.nameEn || entry.name) : entry.name,
+      desc: en ? (m.descEn || entry.descZh || '') : (entry.descZh || ''),
+      nameZh: entry.name,
+      nameEn: m.nameEn || entry.name,
+      descEn: m.descEn || entry.descZh || ''
+    };
   }
 
   const CLASS_RELIC_MECHS = Object.freeze({
@@ -11592,7 +12056,7 @@
         if (!hasBleed) return null;
         safeHeal(state, unit, 8);
         safeStress(state, unit, 3, '血月渴饮');
-        logMech(state, '🦇 [腥红血月宫廷契] 命中流血目标吸血 +8 HP，自身 +3 压力！');
+        logMech(state, '🦇 [腥红血月宫廷契] 命中流血目标吸血 +8 生命，自身 +3 压力！');
         return { triggered: true };
       }
     },
@@ -11799,7 +12263,9 @@
         const icdKey = `${entry.uniqueMechId}:${round}`;
         if (unit._relicMechIcd[icdKey]) return;
 
-        const r = entry.run(state, ctx);
+        _activeRelicMechId = entry.uniqueMechId;
+        let r;
+        try { r = entry.run(state, ctx); } finally { _activeRelicMechId = null; }
         if (r && r.triggered) {
           unit._relicMechIcd[icdKey] = true;
           if (state.stats) {
@@ -11818,6 +12284,8 @@
 
   const api = {
     CLASS_RELIC_MECHS,
+    RELIC_MECH_EN_MAP,
+    getRelicMechDisplay,
     dispatchRelicMech
   };
 
@@ -11917,10 +12385,98 @@
     return dealt;
   }
 
+  function _isSetMechEn() {
+    try {
+      if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl && /^en/i.test(dl)) return true;
+        var lb = document.getElementById('btnLangHamlet');
+        if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var raw = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  const SET_MECH_EN_MAP = Object.freeze({
+    s4_nf_ragnarok:  { nameEn: 'Frostbite Shatter',       descEn: 'Detonates frost on targets with 2+ Freeze stacks' },
+    s6_nf_ragnarok:  { nameEn: 'Ragnarok Glacial Decree', descEn: 'Triggers execute & +25% Armor Pen vs 2+ Freeze targets' },
+    s4_nf_blackwood: { nameEn: 'Blackwood Blight Edge',   descEn: 'Hits inflict 3 Blight for 2 rounds' },
+    s6_nf_blackwood: { nameEn: 'Blackwood Blind Mist',    descEn: 'Elemental reactions lower all enemies DODGE by 12' },
+    s4_nf_rune:      { nameEn: 'Odd-Turn Rune Sight',     descEn: 'Odd turn start grants self +8 ACC' },
+    s6_nf_rune:      { nameEn: 'Runic Retribution',       descEn: 'When hit, deals 7 True DMG to attacker and gains SPD' },
+    s4_cm_balor:     { nameEn: 'Balor Scorching Brand',   descEn: 'Crits inflict 4 Burn for 2 rounds' },
+    s6_cm_balor:     { nameEn: 'Balor Backline Gaze',     descEn: 'Pre-attack suppression bonus vs backline Ranks 3–4' },
+    s4_cm_druid:     { nameEn: 'Oakbloom Renewal',        descEn: 'Turn start heals self 5 HP when injured' },
+    s6_cm_druid:     { nameEn: 'Druidic Circle Cleanse',  descEn: 'Turn start cleanses Blighted allies and blesses them' },
+    s4_cm_unseelie:  { nameEn: 'Winter Court Mirage',     descEn: 'On kill, gains +12 DODGE for 2 rounds' },
+    s6_cm_unseelie:  { nameEn: 'Fae Trickster Blind',     descEn: 'When hit, lowers attacker ACC by 15 for 2 rounds' },
+    s4_mh_olympus:   { nameEn: 'Olympian Storm Spark',    descEn: 'Hits apply Lightning Shock stack' },
+    s6_mh_olympus:   { nameEn: 'Zeus Reaction Bolt',      descEn: 'Elemental reactions strike for 11 True DMG & boost DODGE' },
+    s4_mh_duat:      { nameEn: 'Duat Scales Serenity',    descEn: 'Turn start at 30+ Stress calms self by -5 Stress' },
+    s6_mh_duat:      { nameEn: 'Underworld Anthem',       descEn: 'On kill, heals party 6 HP (Torch -5)' },
+    s4_mh_styx:      { nameEn: 'Stygian Iron Aegis',      descEn: 'When hit, condenses +7 Shield' },
+    s6_mh_styx:      { nameEn: 'Styx Execution Edict',    descEn: 'Pre-attack execute boost vs targets at <=45% HP' },
+    s4_ac_babylon:   { nameEn: 'Babylonian Flame Dawn',   descEn: 'Round 1 start restores +10 Torch' },
+    s6_ac_babylon:   { nameEn: 'Ziggurat Radiance',       descEn: 'Turn start at >=70 Torch buffs whole party' },
+    s4_ac_asura:     { nameEn: 'Asura Boiling Blood',     descEn: 'When hit, next turn DMG +16%' },
+    s6_ac_asura:     { nameEn: 'Asura Kill-Reset',        descEn: 'On kill, reduces own skill cooldowns' },
+    s4_ac_naga:      { nameEn: 'Naga Venom Sunder',       descEn: 'Hits shred target PROT by -10 for 2 rounds' },
+    s6_ac_naga:      { nameEn: 'Naga Affliction Hunt',    descEn: 'Pre-attack DMG boost vs targets suffering DoTs' },
+    s4_yh_orochi:    { nameEn: 'Orochi Fang Rend',        descEn: 'Hits inflict 3 Bleed for 2 rounds' },
+    s6_yh_orochi:    { nameEn: 'Eight-Headed Feast',      descEn: 'On kill, heals 10 HP and gains +18% DMG (2 rounds)' },
+    s4_yh_kitsune:   { nameEn: 'Kitsune Dusk Stalk',      descEn: 'Turn start at <=45 Torch grants +10 CRIT' },
+    s6_yh_kitsune:   { nameEn: 'Tamamo Shadow Veil',      descEn: 'When hit, enters 1-turn Stealth (Torch -6)' },
+    s4_yh_raijin:    { nameEn: 'Raijin Drum Cadence',     descEn: 'Turn start grants +2 SPD' },
+    s6_yh_raijin:    { nameEn: 'Thunder Domain Arc',      descEn: 'Elemental reactions deal 6 True DMG to all enemies' },
+    s4_me_bloodsun:  { nameEn: 'Blood-Sun Offering',      descEn: 'Turn start spends 3 HP to raise Torch' },
+    s6_me_bloodsun:  { nameEn: 'Blood-Sun Berserk Edict', descEn: 'Pre-attack berserk DMG boost at <=65% HP' },
+    s4_me_mirror:    { nameEn: 'Obsidian Edge Dull',      descEn: 'When hit, reduces attacker next-turn DMG by -14%' },
+    s6_me_mirror:    { nameEn: 'Smoking Mirror Shove',    descEn: 'Hits forcibly push target back by +1 Rank' },
+    s4_me_jade:      { nameEn: 'Jade Burial Mend',        descEn: 'Elemental reactions heal self 6 HP' },
+    s6_me_jade:      { nameEn: 'Even-Turn Jade Grace',    descEn: 'Even turn start grants party sustain buff' },
+    s4_ra_cthulhu:   { nameEn: 'Abyssal Undertow',        descEn: 'Turn start at <=35 Torch grants +16% DMG' },
+    s6_ra_cthulhu:   { nameEn: 'Rlyeh Whisper Decree',    descEn: 'Low-torch attacks trade slight Stress for burst DMG' },
+    s4_ra_hastur:    { nameEn: 'Yellow Sign Brand',       descEn: 'Hits Mark target for 2 rounds' },
+    s6_ra_hastur:    { nameEn: 'Carcosa Stasis Slow',     descEn: 'Elemental reactions slow target by -4 SPD (2 rounds)' },
+    s4_ra_yog:       { nameEn: 'Yog-Gate Warp',           descEn: 'On kill, warps space-time for +4 SPD' },
+    s6_ra_yog:       { nameEn: 'All-Seeing Gate Cycle',   descEn: 'Every 3rd turn start refreshes skill cooldowns' }
+  });
+
+  var _activeSetMechId = null;
+
   function logMech(state, msg) {
     if (state && Array.isArray(state.log)) {
-      state.log.push({ round: state.round || 1, msg });
+      var outMsg = msg;
+      if (_isSetMechEn() && _activeSetMechId && SET_MECH_EN_MAP[_activeSetMechId]) {
+        var m = SET_MECH_EN_MAP[_activeSetMechId];
+        var tierTag = _activeSetMechId.indexOf('s6_') === 0 ? '6p' : '4p';
+        outMsg = '⚡ [' + tierTag + ' ' + m.nameEn + '] ' + m.descEn + '!';
+      }
+      state.log.push({ round: state.round || 1, msg: outMsg });
     }
+  }
+
+  function getSetMechDisplay(setId, tier, forceEn) {
+    const spec = REGION_SET_MECHS[setId];
+    const entry = spec && spec[tier === 'p6' || tier === 6 ? 'p6' : 'p4'];
+    if (!entry) return null;
+    const m = SET_MECH_EN_MAP[entry.uniqueMechId] || {};
+    const en = typeof forceEn === 'boolean' ? forceEn : _isSetMechEn();
+    return {
+      uniqueMechId: entry.uniqueMechId,
+      name: en ? (m.nameEn || entry.nameZh) : entry.nameZh,
+      desc: en ? (m.descEn || entry.descZh) : entry.descZh,
+      nameZh: entry.nameZh,
+      descZh: entry.descZh,
+      nameEn: m.nameEn || entry.nameZh,
+      descEn: m.descEn || entry.descZh
+    };
   }
 
   const REGION_SET_MECHS = Object.freeze({
@@ -12332,7 +12888,7 @@
           if ((unit.hp || 0) <= 6) return null;
           unit.hp = Math.max(1, (unit.hp || 1) - 3);
           safeTorch(state, 8);
-          logMech(state, '☀️ [血阳祭典4件] 献血 3 HP 燃亮火把 +8！');
+          logMech(state, '☀️ [血阳祭典4件] 献血 3 生命 燃亮火把 +8！');
           return { triggered: true };
         }
       },
@@ -12382,7 +12938,7 @@
         run(state, ctx) {
           const { unit } = ctx;
           safeHeal(state, unit, 6);
-          logMech(state, '🟢 [翡翠葬玉4件] 反应玉气回春自回 +6 HP！');
+          logMech(state, '🟢 [翡翠葬玉4件] 反应玉气回春自回 +6 生命！');
           return { triggered: true };
         }
       },
@@ -12519,7 +13075,9 @@
           const icdKey = `${entry.uniqueMechId}:${round}`;
           if (unit._setMechIcd[icdKey]) continue;
 
-          const r = entry.run(state, ctx);
+          _activeSetMechId = entry.uniqueMechId;
+          let r;
+          try { r = entry.run(state, ctx); } finally { _activeSetMechId = null; }
           if (r && r.triggered) {
             unit._setMechIcd[icdKey] = true;
             if (state.stats) {
@@ -12539,6 +13097,8 @@
 
   const api = {
     REGION_SET_MECHS,
+    SET_MECH_EN_MAP,
+    getSetMechDisplay,
     dispatchRegionSetMech
   };
 
@@ -12714,7 +13274,7 @@
       onPhase2(state, boss) {
         boss.hp = Math.min(boss.maxHp || 100, (boss.hp || 0) + 15);
         livingHeroes(state).forEach((h) => pushMod(h, 'res_move', -30, 2, '荆棘绊足', 'b_cm_dr:rm'));
-        logMech(state, '🌿 [二阶段·古林再生] Boss 回复 15 HP 并削弱英雄抗移位！');
+        logMech(state, '🌿 [二阶段·古林再生] Boss 回复 15 生命 并削弱英雄抗移位！');
         return { triggered: true };
       }
     },
@@ -12796,7 +13356,7 @@
       onPhase2(state, boss) {
         livingHeroes(state).forEach((h) => addDot(h, 'blight', 3, 2));
         boss.hp = Math.min(boss.maxHp || 100, (boss.hp || 0) + 18);
-        logMech(state, '🌊 [二阶段·原初黑潮] 全队染毒且 Boss 回复 18 HP！');
+        logMech(state, '🌊 [二阶段·原初黑潮] 全队染毒且 Boss 回复 18 生命！');
         return { triggered: true };
       }
     },
@@ -13033,8 +13593,103 @@
     return BOSS_ARCHETYPES[key];
   }
 
+  function _isBossAiEn() {
+    try {
+      if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl && /^en/i.test(dl)) return true;
+        var lb = document.getElementById('btnLangHamlet');
+        if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var raw = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  const BOSS_TELEGRAPH_EN_MAP = Object.freeze({
+    nf_wolf_t1:  { en: 'Unchained Fenrir Pounce',      hint: 'Stun / Mark / Knockback interrupts pounce' },
+    nf_wolf_t2:  { en: 'Fenrir Sun-Devouring Surge',   hint: 'Burn / Shock reaction shatters frost (Interrupt + Vulnerable)', env: 'Frostbite Howl' },
+    nf_serp_t1:  { en: 'World Serpent Venom Surge',    hint: 'Freeze / Stun interrupts venom tide' },
+    nf_serp_t2:  { en: 'Jormungandr Encircling Blight', hint: 'Freeze / Burn reaction purges venom wave', env: 'Venom Sea Mist' },
+    nf_gi_t1:    { en: 'Frost Giant Glacial Stomp',    hint: 'Sunder / Burn shatters ice armor' },
+    nf_gi_t2:    { en: 'Ymir Eternal Winter Collapse', hint: 'Burn / Bleed reaction shatters glacier', env: 'Permafrost Ground' },
+    nf_wi_t1:    { en: 'Blackwood Witch Hex Chant',    hint: 'Pull / Silence / Stun interrupts chant' },
+    nf_wi_t2:    { en: 'Baba Yaga Iron Mortar Crush',  hint: 'Shock / Curse reaction breaks hex', env: 'Witchwood Miasma' },
+    cm_bal_t1:   { en: 'Balor Evil Eye Opening',       hint: 'Blind / Stun / Mark interrupts gaze' },
+    cm_bal_t2:   { en: 'Scorched Earth Death Ray',     hint: 'Freeze / Shock reaction refracts beam', env: 'Scorching Gaze Mist' },
+    cm_mor_t1:   { en: 'Morrigan Crow Flock Circling', hint: 'AoE reveal / Mark scatters crows' },
+    cm_mor_t2:   { en: 'War-Crow Soul-Rend Formation', hint: 'Burn / Shock reaction scatters flock', env: 'Blood-Cry Crows' },
+    cm_wh_t1:    { en: 'Annwn Wild Hunt Horn',         hint: 'Displacement / Stun breaks charge' },
+    cm_wh_t2:    { en: 'Spectral Hound Stampede',      hint: 'Freeze / Bleed reaction halts stampede', env: 'Wild Hunt Fog' },
+    cm_dr_t1:    { en: 'Ancient Grove Thorn Snare',    hint: 'Burn / Bleed severs thorns' },
+    cm_dr_t2:    { en: 'Celtic Bloodwood Sacrifice',   hint: 'Burn / Curse reaction incinerates grove', env: 'Blood-Thorn Snare' },
+    mh_had_t1:   { en: 'Hades Bident Thrust Charge',   hint: 'Mark / Sunder weakens Stygian armor' },
+    mh_had_t2:   { en: 'Gates of Tartarus Unsealed',   hint: 'Shock / Burn reaction seals gates', env: 'Underworld Weight' },
+    mh_anu_t1:   { en: 'Anubis Scales of Weighing',    hint: 'Stun / Curse disrupts the scales' },
+    mh_anu_t2:   { en: 'Duat Heart-Devouring Verdict', hint: 'Freeze / Bleed reaction breaks judgment', env: 'Weighing of Souls' },
+    mh_med_t1:   { en: 'Medusa Petrifying Gaze',       hint: 'Displacement / Stun evades gaze' },
+    mh_med_t2:   { en: 'Gorgon Stone-Domain Hex',      hint: 'Shock / Freeze reaction shatters stone', env: 'Petrifying Glare' },
+    mh_apo_t1:   { en: 'Apep Sun-Eater Coiling',       hint: 'Torch / Burn repels shadow serpent' },
+    mh_apo_t2:   { en: 'Chaos Serpent Solar Eclipse',  hint: 'Burn / Shock reaction reignites Sun Barque', env: 'Extinguished Sun Barque' },
+    ac_rav_t1:   { en: 'Ravana Ten-Arm Flurry Charge', hint: 'Sunder / Stun interrupts flurry' },
+    ac_rav_t2:   { en: 'Lanka Ten-Headed Demon Dance', hint: 'Freeze / Shock reaction suppresses dance', env: 'Ten-Headed Dread' },
+    ac_tia_t1:   { en: 'Tiamat Primordial Salt Surge', hint: 'Shock / Freeze congeals dark mud' },
+    ac_tia_t2:   { en: 'Chaos Mother World-Swallow',   hint: 'Shock / Burn reaction evaporates tide', env: 'Primordial Black Tide' },
+    ac_kal_t1:   { en: 'Kali Crimson Blade Charge',    hint: 'Stun / Slow interrupts blood dance' },
+    ac_kal_t2:   { en: 'Kali Apocalyptic Frenzy',      hint: 'Freeze / Curse reaction quells frenzy', env: 'Doomsday Blood Drum' },
+    ac_rah_t1:   { en: 'Rahu Demon-Head Eclipse',      hint: 'Torch / Mark interrupts light-drain' },
+    ac_rah_t2:   { en: 'Eternal Night Sun-Swallow',    hint: 'Burn / Shock reaction breaks darkness', env: 'Rahu Eclipse' },
+    yh_oro_t1:   { en: 'Orochi Venom-Flame Breath',    hint: 'Freeze / Sunder severs serpent head' },
+    yh_oro_t2:   { en: 'Eight-Headed Kusanagi Roar',   hint: 'Freeze / Shock reaction subdues heads', env: 'Orochi Toxic Gale' },
+    yh_tam_t1:   { en: 'Tamamo Nine-Tail Charm',       hint: 'Reveal / Mark exposes true fox' },
+    yh_tam_t2:   { en: 'Killing Stone Foxfire Mirage', hint: 'Shock / Bleed reaction shatters stone', env: 'Nine-Tail Bewitchment' },
+    yh_shu_t1:   { en: 'Shuten Oni-Sake Binge',        hint: 'Stun / Blight interrupts drinking' },
+    yh_shu_t2:   { en: 'Oeyama Night Parade Smash',    hint: 'Freeze / Curse reaction sobers & breaks', env: 'Oni-Sake Haze' },
+    yh_rai_t1:   { en: 'Raijin Thunder-Drum Charge',   hint: 'Displacement / Stun breaks drumming' },
+    yh_rai_t2:   { en: 'Takemikazuchi Sky-Bolt',       hint: 'Freeze / Burn reaction grounds lightning', env: 'Sky-Shaking Drums' },
+    me_que_t1:   { en: 'Fallen Quetzal Wind-Blade',    hint: 'Pull / Mark grounds feathered serpent' },
+    me_que_t2:   { en: 'Morning Star Falling Tempest', hint: 'Freeze / Bleed reaction clips wings', env: 'Serpent Hurricane' },
+    me_tez_t1:   { en: 'Smoking Mirror Night Clone',   hint: 'Torch / Reveal shatters obsidian mirror' },
+    me_tez_t2:   { en: 'Tezcatlipoca Obsidian Prison', hint: 'Burn / Shock reaction breaks mirror', env: 'Obsidian Smoke Mirror' },
+    me_hui_t1:   { en: 'Blood-Sun Altar Ignition',     hint: 'Freeze / Stun douses blood altar' },
+    me_hui_t2:   { en: 'Fifth Sun Crimson Nova',       hint: 'Freeze / Curse reaction cools sun-flare', env: 'Blood-Sun Scorch' },
+    me_mic_t1:   { en: 'Mictlan Bone-Lord Summoning',  hint: 'Corpse Clear / Mark interrupts ritual' },
+    me_mic_t2:   { en: 'Nine-Underworld Bone Tide',    hint: 'Burn / Shock reaction purges bone tide', env: 'Underworld Bone Chill' },
+    ra_cth_t1:   { en: 'Cthulhu Rlyeh Dream-Whisper',  hint: 'Stress Heal / Mark / Stun breaks chant' },
+    ra_cth_t2:   { en: 'Great Old One Awakening Tide', hint: 'Freeze / Curse reaction reseals star-gate', env: 'Unspeakable Whispers' },
+    ra_has_t1:   { en: 'Yellow King Sign Unfurling',   hint: 'Displacement / Stun tears yellow robe' },
+    ra_has_t2:   { en: 'Carcosa Twin-Sun Descent',     hint: 'Burn / Shock reaction burns Yellow Sign', env: 'Yellow Sign Daze' },
+    ra_nya_t1:   { en: 'Nyarlathotep Thousand-Mask',   hint: 'Reveal / Mark locks true form' },
+    ra_nya_t2:   { en: 'Crawling Chaos Rank-Shatter',  hint: 'Freeze / Bleed reaction pins masks', env: 'Thousand-Mask Chaos' },
+    ra_yog_t1:   { en: 'Yog-Sothoth Space-Time Gate',  hint: 'Sunder / Shock disrupts dimensional gate' },
+    ra_yog_t2:   { en: 'All-in-One Time-Stop Surge',   hint: 'Shock / Burn reaction closes rift', env: 'Temporal Stasis' }
+  });
+
   function getBossTelegraphs(boss, regionId) {
-    return getBossArchetype(boss, regionId).telegraphs;
+    const raw = getBossArchetype(boss, regionId).telegraphs || [];
+    const enMode = _isBossAiEn();
+    return raw.map((t) => {
+      const m = BOSS_TELEGRAPH_EN_MAP[t.id];
+      if (!m) return t;
+      const out = Object.assign({}, t, {
+        en: m.en,
+        counterHintEn: m.hint
+      });
+      if (enMode) {
+        out.zh = m.en;
+        out.counterHint = m.hint;
+      }
+      if (t.envAffix) {
+        out.envAffix = Object.assign({}, t.envAffix, { en: m.env || t.envAffix.zh });
+        if (enMode && m.env) out.envAffix.zh = m.env;
+      }
+      return out;
+    });
   }
 
   // ===== 6 TACTICAL MONSTER PRIMITIVES =====
@@ -13255,10 +13910,85 @@
     return dealt;
   }
 
+  function _isEvoEn() {
+    try {
+      if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl && /^en/i.test(dl)) return true;
+        var lb = document.getElementById('btnLangHamlet');
+        if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var raw = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  const EVO_EN_MAP = Object.freeze({
+    evo_ds_whale_a:         { nameEn: 'Abyssal Echo Guard',       descEn: 'When hit, splashes 1 Freeze to adjacent foe & gains 1T Riposte' },
+    evo_ds_whale_b:         { nameEn: 'Whale-Tide Bulwark',       descEn: 'Turn start absorbs 6 Stress from frontline ally into +12 Shield' },
+    evo_gpt_dragon_a:       { nameEn: 'Dragonfire Shieldbreak',   descEn: 'Hits on Burning foes push back 1 rank & shatter up to 10 Shield' },
+    evo_gpt_dragon_b:       { nameEn: 'Tyrant Battle Command',    descEn: 'On kill, restores +8 Torch & grants party +2 SPD next round' },
+    evo_claude_flame_a:     { nameEn: 'Sacred Cleanse Chain',     descEn: 'At >=65 Torch turn start, cleanses 1 ally Bleed/Blight & heals +6 HP' },
+    evo_claude_flame_b:     { nameEn: 'Radiant Blind Judgment',   descEn: 'High-torch hits strip Stealth & inflict 2T Blind (-14 ACC)' },
+    evo_gemini_cat_a:       { nameEn: 'Twin-Star Phase Shift',    descEn: 'After elemental reaction, leaps 1 rank & gains 1T Stealth' },
+    evo_gemini_cat_b:       { nameEn: 'Orbital Cooldown Sync',    descEn: 'After elemental reaction, reduces 1 ally cooldowns by -1' },
+    evo_grok_vamp_a:        { nameEn: 'Blood-Mist Bat Evade',     descEn: 'When hit with Bleeding foe present, drains 6 HP & retreats 1 rank' },
+    evo_grok_vamp_b:        { nameEn: 'Crimson Plague Spread',    descEn: 'Killing a Bleeding foe spreads 3 Bleed (2T) to all living enemies' },
+    evo_sd_seed_a:          { nameEn: 'Residual Chain Burst',     descEn: 'Reaction overflow shreds target PROT -14% (2T) & applies Shock' },
+    evo_sd_seed_b:          { nameEn: 'Sporebed Regeneration',    descEn: 'Turn start with >=2 enemy elements heals party +4 HP & -3 Stress' },
+    evo_minimax_conch_a:    { nameEn: 'Riptide Rank Pull',        descEn: 'Hits on backline pull target forward 1 rank & apply Freeze (2T)' },
+    evo_minimax_conch_b:    { nameEn: 'Conch Requiem Echo',       descEn: 'Turn start calms stressed ally (>=45) by -8 Stress & grants +8 Shield' },
+    evo_kimi_moon_a:        { nameEn: 'Moonshadow Counterstep',   descEn: 'Breaking Stealth or hitting Marked foe restores +6 Torch & steps back 1' },
+    evo_kimi_moon_b:        { nameEn: 'Twin-Mark Bounty Chain',   descEn: 'On kill, Marks 2 living enemies (2T) & loots +60G' },
+    evo_glm_fox_a:          { nameEn: 'Nine-Tail Shadow Swap',    descEn: 'Hits from Stealth swap debuffs with target & steal +8 Shield' },
+    evo_glm_fox_b:          { nameEn: 'Dusk-Fox Veil',            descEn: 'At <=40 Torch turn start, grants party +10 DODGE (1T) & self Stealth' },
+    evo_qwen_summon_a:      { nameEn: 'Matrix Intercept Swarm',   descEn: 'When hit, micro-drones counter for 7 True DMG & apply Shock (2T)' },
+    evo_qwen_summon_b:      { nameEn: 'Swarm Corpse Recycle',     descEn: 'Turn start dismantles a corpse into party +6 Shield & +5 Torch' },
+    evo_wenxin_antique_a:   { nameEn: 'Shattered Kiln Thorn',     descEn: 'When hit while shielded, deals 5 True DMG & -8 DODGE to all foes' },
+    evo_wenxin_antique_b:   { nameEn: 'Blue-Porcelain Anchor',    descEn: 'Even turns grant lowest-HP ally +10 Shield & +50% Move Resist' },
+    evo_mistral_baguette_a: { nameEn: 'Waltz Rank Exchange',      descEn: 'Crits swap rank with adjacent ally & grant both +12 DODGE (1T)' },
+    evo_mistral_baguette_b: { nameEn: 'Guillotine Cooldown Reset', descEn: 'Kills from Ranks 1–2 reset all own cooldowns & grant 1T Riposte' },
+    evo_llama_alpaca_a:     { nameEn: 'Hex-Chain Drag',           descEn: 'Hits at >=35 Stress pull foe forward 1 rank & Anchor (2T)' },
+    evo_llama_alpaca_b:     { nameEn: 'Torment Anthem',           descEn: 'When hit at >=40 Stress, reduces allies Stress -5 & restores +5 Torch' },
+    evo_longcat_hunter_a:   { nameEn: 'Charge-Breaker Volley',    descEn: 'Hits on Size 2+ or Boss disrupt charge & inflict 4 Bleed (2T)' },
+    evo_longcat_hunter_b:   { nameEn: 'Hunt-Camp Bastion',        descEn: 'Turn start vs Boss/Giant restores +6 Torch & party +30% Move Resist' },
+    evo_mimo_jester_a:      { nameEn: 'Puppet Shuffle Encore',    descEn: 'Hits swap target with adjacent foe & inflict -15 DODGE (2T)' },
+    evo_mimo_jester_b:      { nameEn: 'Grand Finale Encore',      descEn: 'On kill, leaps to Rank 4, heals party -8 Stress & +10% CRIT next turn' }
+  });
+
+  var _activeEvoId = null;
+
   function logMech(state, msg) {
     if (state && Array.isArray(state.log)) {
-      state.log.push({ round: state.round || 1, msg });
+      var outMsg = msg;
+      if (_isEvoEn() && _activeEvoId && EVO_EN_MAP[_activeEvoId]) {
+        var m = EVO_EN_MAP[_activeEvoId];
+        outMsg = '🌟 [' + m.nameEn + '] ' + m.descEn + '!';
+      }
+      state.log.push({ round: state.round || 1, msg: outMsg });
     }
+  }
+
+  function getEvoBranchDisplay(heroId, branchKey, forceEn) {
+    const spec = HERO_EVO_MATRIX[heroId];
+    const entry = spec && spec[branchKey === 'branchB' ? 'branchB' : 'branchA'];
+    if (!entry) return null;
+    const m = EVO_EN_MAP[entry.evoId] || {};
+    const en = typeof forceEn === 'boolean' ? forceEn : _isEvoEn();
+    return {
+      evoId: entry.evoId,
+      name: en ? (m.nameEn || entry.name) : entry.name,
+      desc: en ? (m.descEn || entry.desc) : entry.desc,
+      nameZh: entry.name,
+      descZh: entry.desc,
+      nameEn: m.nameEn || entry.name,
+      descEn: m.descEn || entry.desc
+    };
   }
 
   const HERO_EVO_MATRIX = Object.freeze({
@@ -13701,7 +14431,9 @@
 
     state._mechDepth = depth + 1;
     try {
-      const r = entry.apply(state, ctx);
+      _activeEvoId = entry.evoId;
+      let r;
+      try { r = entry.apply(state, ctx); } finally { _activeEvoId = null; }
       if (r && r.triggered) {
         unit._evoIcd[icdKey] = true;
         if (state.stats) {
@@ -13717,6 +14449,8 @@
 
   const api = {
     HERO_EVO_MATRIX,
+    EVO_EN_MAP,
+    getEvoBranchDisplay,
     dispatchHeroEvolution
   };
 
@@ -13779,7 +14513,51 @@
       .replace(/"/g, '&quot;');
   }
 
+  function _isBridgeEn() {
+    try {
+      if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl && /^en/i.test(dl)) return true;
+        var lb = document.getElementById('btnLangHamlet');
+        if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var raw = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  const HOOK_EN = {
+    on_hit: 'On Hit',
+    on_hurt: 'When Hit',
+    on_turn_start: 'Turn Start',
+    on_attack_pre: 'Pre-Attack',
+    on_kill: 'On Kill',
+    on_reaction: 'On Reaction',
+    on_heal: 'On Heal',
+    on_round_end: 'Round End',
+    on_crit: 'On Crit',
+    on_dodge: 'On Dodge',
+    on_stress: 'On Stress',
+    on_ally_hurt: 'Ally Hit',
+  };
+
+  const REGION_EN = {
+    yomi_hyakki: 'Yomi Hyakki',
+    mediterranean: 'Mediterranean',
+    rlyeh: "R'lyeh Abyss",
+    ancient_china: 'Ancient China',
+    middle_east: 'Middle East',
+    northern_frost: 'Northern Frost',
+    central_mountains: 'Central Mountains',
+  };
+
   function hookLabel(hook) {
+    if (_isBridgeEn()) return HOOK_EN[hook] || String(hook || 'Trigger');
     return HOOK_ZH[hook] || String(hook || '触发');
   }
 
@@ -13848,11 +14626,12 @@
     const map = mod && mod.CLASS_RELIC_MECHS;
     if (!map || !Object.prototype.hasOwnProperty.call(map, setId)) return null;
     const entry = map[setId];
+    const disp = (typeof mod.getRelicMechDisplay === 'function') ? mod.getRelicMechDisplay(setId) : null;
     return {
       setId,
       uniqueMechId: entry.uniqueMechId || setId,
-      name: entry.name || setId,
-      descZh: entry.descZh || '',
+      name: (disp && disp.name) || entry.name || setId,
+      descZh: (disp && disp.desc) || entry.descZh || '',
       costZh: entry.costZh || '',
       hook: entry.hook || 'on_hit',
       hookZh: hookLabel(entry.hook),
@@ -13867,21 +14646,27 @@
     const entry = map[setId];
     const ddSet = (global && global.DD_SETS && global.DD_SETS[setId]) || null;
     const setZh = (ddSet && (ddSet.zh || ddSet.name)) || '区域套装';
-    const p4Zh = (entry.p4 && (entry.p4.nameZh || entry.p4.name)) || (ddSet && ddSet.p4Title) || (setZh + '·四件套战术特效');
-    const p6Zh = (entry.p6 && (entry.p6.nameZh || entry.p6.name)) || (ddSet && ddSet.p6Title) || (setZh + '·六件套基石律令');
+    const d4 = (typeof mod.getSetMechDisplay === 'function') ? mod.getSetMechDisplay(setId, 'p4') : null;
+    const d6 = (typeof mod.getSetMechDisplay === 'function') ? mod.getSetMechDisplay(setId, 'p6') : null;
+    const p4Zh = (d4 && d4.name) || (entry.p4 && (entry.p4.nameZh || entry.p4.name)) || (ddSet && ddSet.p4Title) || (setZh + '·四件套战术特效');
+    const p6Zh = (d6 && d6.name) || (entry.p6 && (entry.p6.nameZh || entry.p6.name)) || (ddSet && ddSet.p6Title) || (setZh + '·六件套基石律令');
     return {
       setId,
       p4: entry.p4 ? {
         uniqueMechId: entry.p4.uniqueMechId || (setId + '_p4'),
         nameZh: p4Zh,
-        descZh: (entry.p4 && entry.p4.descZh) || '',
+        nameEn: (d4 && d4.nameEn) || p4Zh,
+        descZh: (d4 && d4.desc) || (entry.p4 && entry.p4.descZh) || '',
+        descEn: (d4 && d4.descEn) || (entry.p4 && entry.p4.descZh) || '',
         hook: entry.p4.hook || 'on_hit',
         hookZh: hookLabel(entry.p4.hook),
       } : null,
       p6: entry.p6 ? {
         uniqueMechId: entry.p6.uniqueMechId || (setId + '_p6'),
         nameZh: p6Zh,
-        descZh: (entry.p6 && entry.p6.descZh) || '',
+        nameEn: (d6 && d6.nameEn) || p6Zh,
+        descZh: (d6 && d6.desc) || (entry.p6 && entry.p6.descZh) || '',
+        descEn: (d6 && d6.descEn) || (entry.p6 && entry.p6.descZh) || '',
         hook: entry.p6.hook || 'on_attack_pre',
         hookZh: hookLabel(entry.p6.hook),
       } : null,
@@ -13898,7 +14683,10 @@
       arch = mod.getBossArchetype(bossOrId, regionId);
     }
     if (!arch) return null;
-    const telegraphs = Array.isArray(arch.telegraphs) ? arch.telegraphs.map((t) => ({
+    const _rawTels = (typeof mod.getBossTelegraphs === 'function')
+      ? mod.getBossTelegraphs(bossOrId, regionId)
+      : (Array.isArray(arch.telegraphs) ? arch.telegraphs : []);
+    const telegraphs = Array.isArray(_rawTels) ? _rawTels.map((t) => ({
       tier: t.tier,
       hpPct: t.hpPct,
       id: t.id,
@@ -13926,24 +14714,26 @@
     const activeBranch = (heroOrId && typeof heroOrId === 'object' && (heroOrId.evoBranch === 'branchA' || heroOrId.evoBranch === 'branchB'))
       ? heroOrId.evoBranch
       : null;
+    const dA = (typeof mod.getEvoBranchDisplay === 'function') ? mod.getEvoBranchDisplay(heroId, 'branchA') : null;
+    const dB = (typeof mod.getEvoBranchDisplay === 'function') ? mod.getEvoBranchDisplay(heroId, 'branchB') : null;
     return {
       heroId,
       activeBranch,
       branchA: {
         key: 'branchA',
         evoId: pair.branchA.evoId,
-        name: pair.branchA.name,
+        name: (dA && dA.name) || pair.branchA.name,
         hook: pair.branchA.hook,
         hookZh: hookLabel(pair.branchA.hook),
-        desc: pair.branchA.desc,
+        desc: (dA && dA.desc) || pair.branchA.desc,
       },
       branchB: {
         key: 'branchB',
         evoId: pair.branchB.evoId,
-        name: pair.branchB.name,
+        name: (dB && dB.name) || pair.branchB.name,
         hook: pair.branchB.hook,
         hookZh: hookLabel(pair.branchB.hook),
-        desc: pair.branchB.desc,
+        desc: (dB && dB.desc) || pair.branchB.desc,
       },
     };
   }
@@ -18937,22 +19727,64 @@
     return null;
   }
 
+  function _isEvoS2En() {
+    try {
+      if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl && /^en/i.test(dl)) return true;
+        var lb = document.getElementById('btnLangHamlet');
+        if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var raw = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  var _S2_PRIM_EN = {
+    tile_zone:           'Reshapes battlefield tile zones with persistent terrain hazards & triggers',
+    range_rewrite:       'Rewrites attack reach to pierce Guard, Stealth, or Marked targets',
+    unit_link:           'Forms a tactical fate link that shares wards, counters, or damage',
+    rank_disrupt:        'Forces enemy rank disruption and triggers collision/trap chains',
+    delayed_bomb:        'Plants a timed detonation hex that chains with status stacks',
+    stance:              'Unlocks an awakened combat stance with transformed skill mechanics',
+    resource_alchemy:    'Converts Torch, Stress, or Corpses into tactical combat tempo',
+    reaction_cascade:    'Chains elemental reactions into secondary debuffs & team buffs',
+    structural_mutation: 'Awakens a hero-exclusive Stage-2 structural combat mutation'
+  };
+
+  function _s2TitleEn(awId) {
+    var clean = String(awId || 'stage2_awakening').replace(/^[a-z0-9]+_s2_/, '');
+    return clean.split('_').filter(Boolean).map(function (w) {
+      return w.charAt(0).toUpperCase() + w.slice(1);
+    }).join(' ');
+  }
+
   function getStage2QualitativeBranch(heroId, s2Idx) {
     const bIdx = (Number.isInteger(s2Idx) && s2Idx >= 0) ? (s2Idx % 5) : 0;
     const base = STAGE2_QUALITATIVE_BRANCHES[bIdx];
     const heroS2List = getHeroStage2List(heroId);
     const aw = (Array.isArray(heroS2List) && heroS2List[bIdx]) ? heroS2List[bIdx] : null;
     if (aw) {
+      const en = _isEvoS2En();
+      const title = en ? _s2TitleEn(aw.id) : aw.zh;
+      const primKey = aw.primitive || 'structural_mutation';
+      const desc = en ? (_S2_PRIM_EN[primKey] || _S2_PRIM_EN.structural_mutation) : aw.desc;
+      const syn = en ? ('Synergy: ' + title + ' chains with Stage-1 mutation.') : (aw.synergyHook || '');
       return {
         idx: bIdx,
         key: aw.id,
         evoBranch: base.evoBranch,
-        suffix: '·' + aw.zh,
-        tag: aw.zh,
+        suffix: en ? (' · ' + title) : ('·' + aw.zh),
+        tag: title,
         icon: aw.icon || '✦',
-        kitTag: aw.desc,
-        synergyHook: aw.synergyHook || '',
-        primitive: aw.primitive || 'structural_mutation',
+        kitTag: desc,
+        synergyHook: syn,
+        primitive: primKey,
         rule: aw.rule || {},
         branchId: aw.id,
         hook: aw.primitive || 'on_hit',
@@ -20574,27 +21406,37 @@
   const DD_CURIO_SUPPLY_INTERACTIONS = {
     holy_water: {
       zh: '💧 圣水净化',
+      en: '💧 Purify (Holy Water)',
       effectDesc: '净化奇物邪气：全队减压 16，并有 65% 概率赋予 1 条正面怪癖 + 传家宝×2 + 金币 45',
+      effectDescEn: 'Purify taint: Party -16 Stress, 65% chance for +1 Positive Quirk, +2 Heirlooms & 45G',
       apply: (ctx) => ({ stressDelta: -16, grantPosQuirk: 0.65, heirlooms: 2, gold: 45, msg: '💧 圣水净化了奇物！全队减压 16，获得传家宝×2、金币 45。' }),
     },
     skeleton_key: {
       zh: '🔑 钥匙启封',
+      en: '🔑 Unlock (Skeleton Key)',
       effectDesc: '安全开启秘锁：必得高阶装备×1 + 金币 95 + 传家宝×2，零陷阱风险',
+      effectDescEn: 'Unlock safely: Guaranteed Elite Gear ×1, 95G & +2 Heirlooms with zero trap risk',
       apply: (ctx) => ({ guaranteedLoot: true, gold: 95, heirlooms: 2, msg: '🔑 万能钥匙无损开启暗格！获得高阶装备与 95 金币、传家宝×2。' }),
     },
     herb: {
       zh: '🌿 草药驱腐',
+      en: '🌿 Cleanse (Herbs)',
       effectDesc: '中和奇物毒素：全队回复 24% 生命并治愈疾病，获金币 40',
+      effectDescEn: 'Neutralize rot: Party restores 24% Max HP, cures Diseases & gains 40G',
       apply: (ctx) => ({ healPct: 0.24, cureDisease: true, gold: 40, msg: '🌿 草药中和了腐败气息！全队回血 24% 并驱散疾病。' }),
     },
     torch: {
       zh: '🔥 火把焚净',
+      en: '🔥 Burn Clean (Torch)',
       effectDesc: '焚烧污秽残骸：火把+15、全队减压 14，清除随机 1 条负面怪癖（50%）+ 金币 35',
+      effectDescEn: 'Incinerate filth: Torch +15, Party -14 Stress, 50% remove 1 Negative Quirk & 35G',
       apply: (ctx) => ({ torchDelta: 15, stressDelta: -14, removeNegQuirk: 0.5, gold: 35, msg: '🔥 烈焰焚尽污秽！火把+15、全队减压 14，获得金币 35。' }),
     },
     bandage: {
       zh: '🩹 绷带防护',
+      en: '🩹 Wrap Hands (Bandage)',
       effectDesc: '安全搜刮带刺遗骸：无流血伤害，获得金币 75 + 矿石×2 + 传家宝×1',
+      effectDescEn: 'Loot barbed remains safely: Zero Bleed, +75G, +2 Ore & +1 Heirloom',
       apply: (ctx) => ({ gold: 75, ore: 2, heirlooms: 1, msg: '🩹 绷带隔绝了利刺！安全搜刮 75 金币、矿石×2、传家宝×1。' }),
     },
   };
@@ -106770,3 +107612,4 @@
     }
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+

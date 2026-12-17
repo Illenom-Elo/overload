@@ -2265,7 +2265,7 @@
         const h = G.roster.find(x => x.uid === b.dataset.tavDrink);
         if (!h || (h.stress || 0) <= 0 || h._drankWeek === G.week || G.gold < cDrink) return;
         G.gold -= cDrink; h.stress = Math.max(0, (h.stress || 0) - 25); if (h.stress <= 0 && h.resolveState && h.resolveState.type === 'affliction') h.resolveState = null; h._drankWeek = G.week;
-        showBanner(`🍺 ${h.zh_name} 应急小酌，压力 -25（每周限 1 次，深度清压请驻留周目休养）。`);
+        showBanner(isEn() ? `🍺 ${h.en_name || h.zh_name} had a quick ale (-25 Stress; 1/week).` : `🍺 ${h.zh_name} 应急小酌，压力 -25（每周限 1 次，深度清压请驻留周目休养）。`);
         persist(); updateHamletHud(); renderTavern();
       };
     });
@@ -2275,7 +2275,7 @@
         const restMax = ((G.facilities && G.facilities.sanitarium) || 1) + 1;
         if (!Array.isArray(G.restingUids)) G.restingUids = [];
         if (!h || G.restingUids.includes(h.uid) || G.gold < cPray) return;
-        if (G.restingUids.length >= restMax) { showBanner(`⛪ 休养槽位已满（${restMax}人），请升级疗养院设施！`, true); return; }
+        if (G.restingUids.length >= restMax) { showBanner(isEn() ? `⛪ Rest slots full (${restMax} max) — upgrade Sanitarium!` : `⛪ 休养槽位已满（${restMax}人），请升级疗养院设施！`, true); return; }
         G.gold -= cPray;
         G.restingUids.push(h.uid);
         G.partyUids = G.partyUids.filter(u => u !== h.uid);
@@ -2375,10 +2375,10 @@
     effs.forEach(ef => {
       const nm = efNames[ef.type];
       if (!nm) return;
-      if (ef.type === 'heal') tags.push(`💚 治疗 ${ef.min || 4}-${ef.max || 8}`);
-      else if (ef.type === 'stressHeal') tags.push(`✨ 减压 ${ef.val || 8}`);
-      else if (ef.type === 'bonusVsMarked') tags.push(`🎯 对标记 +${Math.round((ef.val || 0.5) * 100)}%`);
-      else if (ef.type === 'bleed' || ef.type === 'blight' || ef.type === 'burn') tags.push(`🔥 ${nm} ${ef.dmg || 2}/回合×${ef.dur || 3}`);
+      if (ef.type === 'heal') tags.push(`${_en ? '💚 Heal' : '💚 治疗'} ${ef.min || 4}-${ef.max || 8}`);
+      else if (ef.type === 'stressHeal') tags.push(`${_en ? '✨ Stress' : '✨ 减压'} -${ef.val || 8}`);
+      else if (ef.type === 'bonusVsMarked') tags.push(`${_en ? '🎯 vs Marked' : '🎯 对标记'} +${Math.round((ef.val || 0.5) * 100)}%`);
+      else if (ef.type === 'bleed' || ef.type === 'blight' || ef.type === 'burn') tags.push(`🔥 ${nm} ${ef.dmg || 2}${_en ? '/T×' : '/回合×'}${ef.dur || 3}`);
       else tags.push(`✦ ${nm}`);
     });
     return tags;
@@ -2454,8 +2454,8 @@
     }
         const degradeBanner = (!isEnemy && unit.isDegraded) ? `
       <div style="margin-bottom:10px;padding:8px 10px;border-radius:10px;background:rgba(184,42,78,0.22);border:1.5px solid #e0526c;font-size:12px;color:#ffd0dc;">
-        ⚠️ <b>算力降频 · 工装态</b>：当前为降频状态（HP/伤害小幅受限，战利品金币 +25%）。可前往 <b>🏥 疗养院</b> 花费 400🪙 进行「算力觉醒」，恢复 4K 完整体与满额技能！
-      </div>` : ((!isEnemy && (unit.awakened || unit.awakenedFromDegrade)) ? `<div style="margin-bottom:10px;padding:6px 10px;border-radius:10px;background:rgba(82,224,157,0.16);border:1.5px solid #4ad295;font-size:12px;color:#b8f3d4;">✨ <b>觉醒完整体</b>：已从算力降频觉醒，永久获得暴击 +5% 加成！</div>` : '');
+        ${isEn() ? '⚠️ <b>Compute Throttled · Workwear</b>: Slightly reduced HP/DMG with +25% Loot Gold. Visit the <b>🏥 Sanitarium</b> (400🪙) to Awaken Full Form & skills!' : '⚠️ <b>算力降频 · 工装态</b>：当前为降频状态（HP/伤害小幅受限，战利品金币 +25%）。可前往 <b>🏥 疗养院</b> 花费 400🪙 进行「算力觉醒」，恢复 4K 完整体与满额技能！'}
+      </div>` : ((!isEnemy && (unit.awakened || unit.awakenedFromDegrade)) ? `<div style="margin-bottom:10px;padding:6px 10px;border-radius:10px;background:rgba(82,224,157,0.16);border:1.5px solid #4ad295;font-size:12px;color:#b8f3d4;">${isEn() ? '✨ <b>Awakened Full Form</b>: Awakened from throttled state — permanent +5% CRIT bonus!' : '✨ <b>觉醒完整体</b>：已从算力降频觉醒，永久获得暴击 +5% 加成！'}</div>` : '');
 
     const skillsHtml = (unit.skills || []).map(sk => {
       const isFocus = focusSkillId && sk.id === focusSkillId;
@@ -2464,17 +2464,17 @@
         <div class="detail-skill-card ${isFocus ? 'highlight' : ''}">
           <div class="detail-skill-head">
             <strong style="font-size:13.5px;color:#ffe799;">${sk.name}</strong>
-            <span style="font-size:11px;color:#b8a9de;">站位 ${formatRanksText(sk.fromRanks)} ➔ 目标 ${formatRanksText(sk.targetRanks)}</span>
+            <span style="font-size:11px;color:#b8a9de;">${isEn() ? `Pos ${formatRanksText(sk.fromRanks)} ➔ Target ${formatRanksText(sk.targetRanks)}` : `站位 ${formatRanksText(sk.fromRanks)} ➔ 目标 ${formatRanksText(sk.targetRanks)}`}</span>
           </div>
-          <div style="font-size:12.5px;color:#ede7ff;line-height:1.48;">${window.DDFormatSkillDescHtml ? window.DDFormatSkillDescHtml(sk.desc || '无额外描述') : escapeHtml(sk.desc || '无额外描述')}</div>
+          <div style="font-size:12.5px;color:#ede7ff;line-height:1.48;">${window.DDFormatSkillDescHtml ? window.DDFormatSkillDescHtml(sk.desc || (isEn() ? 'No additional description' : '无额外描述')) : escapeHtml(sk.desc || (isEn() ? 'No additional description' : '无额外描述'))}</div>
           <div class="detail-badge-row">${pills}</div>
         </div>`;
     }).join('');
 
     box.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong style="font-size:16px;color:#ffe799;">📖 ${escapeHtml(unit.zh_name)} · ${isEnemy ? (unit.tier === 'boss' ? '👑 首领' : (unit.tier === 'elite' ? '⭐ 精英' : '敌方单位')) : (unit.classZh || '冒险者')}</strong>
-        <button class="q-btn q-btn-coral" id="btnCloseUnitDetail">✕ 关闭</button>
+        <strong style="font-size:16px;color:#ffe799;">📖 ${escapeHtml(isEn() ? (unit.en_name || unit.zh_name) : unit.zh_name)} · ${isEnemy ? (unit.tier === 'boss' ? (isEn() ? '👑 Boss' : '👑 首领') : (unit.tier === 'elite' ? (isEn() ? '⭐ Elite' : '⭐ 精英') : (isEn() ? 'Enemy' : '敌方单位'))) : (isEn() ? (unit.classEn || unit.classZh || 'Adventurer') : (unit.classZh || '冒险者'))}</strong>
+        <button class="q-btn q-btn-coral" id="btnCloseUnitDetail">${isEn() ? '✕ Close' : '✕ 关闭'}</button>
       </div>
       <div class="detail-hero-top">
         <img src="${escapeHtml(unit.sprite)}" class="detail-hero-img" alt="${escapeHtml(unit.zh_name)}">
@@ -3136,31 +3136,85 @@
           </div>
         </div>`;
     }
+    const _gEn = isEn();
     const listHtml = G.graveyard.length ? `
       <div class="grave-grid">
-        ${G.graveyard.map(g => `
+        ${G.graveyard.map((g, gIdx) => {
+          const gName = _gEn ? (g.en_name || (DD_HERO_BY_ID[g.id] && DD_HERO_BY_ID[g.id].en_name) || g.zh_name) : g.zh_name;
+          const gClass = _gEn ? (g.classEn || (DD_HERO_BY_ID[g.id] && DD_HERO_BY_ID[g.id].classEn) || g.classZh) : g.classZh;
+          const gReg = _gEn ? (g.regionEn || g.regionZh || 'Abyss') : (g.regionZh || '未知深渊');
+          const gCause = _gEn ? (g.causeEn || g.cause || 'Fallen in Abyss') : (g.cause || '深渊阵亡');
+          return `
           <div class="grave-card">
-            <img src="${escapeHtml(g.sprite)}" alt="${escapeHtml(g.zh_name)}">
+            <img src="${escapeHtml(g.sprite)}" alt="${escapeHtml(gName)}">
             <div style="min-width:0;flex:1">
-              <div style="font-weight:900;font-size:12.5px;color:#e6dbf7;">🪦 ${escapeHtml(g.zh_name)} <small style="opacity:.75">Lv.${g.level || 0}</small></div>
-              <div style="font-size:10.5px;color:#b8acd4;">${escapeHtml(g.classZh)} · 第 ${g.weekDied || 1} 周 · ${escapeHtml(g.regionZh || '未知深渊')}</div>
-              <div style="font-size:10.5px;color:#f59aaa;">死因：${escapeHtml(g.cause || '深渊阵亡')}</div>
+              <div style="font-weight:900;font-size:12.5px;color:#e6dbf7;">🪦 ${escapeHtml(gName)} <small style="opacity:.75">Lv.${g.level || 0}</small></div>
+              <div style="font-size:10.5px;color:#b8acd4;">${escapeHtml(gClass)} · ${_gEn ? `Week ${g.weekDied || 1}` : `第 ${g.weekDied || 1} 周`} · ${escapeHtml(gReg)}</div>
+              <div style="font-size:10.5px;color:#f59aaa;">${_gEn ? 'Cause: ' : '死因：'}${escapeHtml(gCause)}</div>
+              <button type="button" class="q-btn" style="margin-top:6px;min-height:44px;padding:6px 10px;font-size:11.5px;" data-grave-card-idx="${gIdx}">${_gEn ? '🖼️ Memorial Card PNG' : '🖼️ 导出纪念卡 PNG'}</button>
             </div>
-          </div>
-        `).join('')}
-      </div>` : `<div style="font-size:12px;color:#9d91b8;font-style:italic;">墓园此刻寂静无声，尚无冒险者长眠于此。愿火把长明，无人倒在濒死之门后。</div>`;
+          </div>`;
+        }).join('')}
+      </div>` : `<div style="font-size:12px;color:#9d91b8;font-style:italic;">${_gEn ? 'The graveyard is quiet. May your torch burn bright so no hero falls past Death\'s Door.' : '墓园此刻寂静无声，尚无冒险者长眠于此。愿火把长明，无人倒在濒死之门后。'}</div>`;
 
     box.innerHTML = `
       ${resHtml}
       <div class="graveyard-head">
         <img src="${resolvePropPath('prop_graveyard')}" alt="graveyard">
         <div>
-          <div style="font-weight:900;font-size:14.5px;color:#e8d6ff;">🪦 城镇英雄墓园（长眠 ${G.graveyard.length} 位）</div>
-          <div style="font-size:11.5px;color:#bfb2db;">铁人永久死亡机制：英雄在濒死之门阵亡后将永久入葬墓园（已铭刻记忆清空）。每次凯旋归来有小概率触发「彼岸回响」复活奇遇。</div>
+          <div style="font-weight:900;font-size:14.5px;color:#e8d6ff;">${_gEn ? `🪦 Hamlet Hero Graveyard (${G.graveyard.length} Fallen)` : `🪦 城镇英雄墓园（长眠 ${G.graveyard.length} 位）`}</div>
+          <div style="font-size:11.5px;color:#bfb2db;">${_gEn ? 'Ironman permadeath: heroes slain past Death\'s Door rest here permanently. Victories carry a rare chance to trigger a Resurrection event.' : '铁人永久死亡机制：英雄在濒死之门阵亡后将永久入葬墓园（已铭刻记忆清空）。每次凯旋归来有小概率触发「彼岸回响」复活奇遇。'}</div>
         </div>
       </div>
       ${listHtml}`;
 
+    const renderMemorialCanvas = (entry) => {
+      const cv = document.createElement('canvas');
+      cv.width = 720; cv.height = 960;
+      const ctx = cv.getContext('2d');
+      const bg = ctx.createLinearGradient(0, 0, 0, 960);
+      bg.addColorStop(0, '#140e24'); bg.addColorStop(0.55, '#1d1433'); bg.addColorStop(1, '#0d0918');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 720, 960);
+      ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 4; ctx.strokeRect(24, 24, 672, 912);
+      ctx.strokeStyle = 'rgba(212,175,55,0.32)'; ctx.lineWidth = 1.5; ctx.strokeRect(38, 38, 644, 884);
+      ctx.fillStyle = '#fde68a'; ctx.font = 'bold 34px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(isEn() ? 'IRONMAN GRAVEYARD MEMORIAL' : '无限超载 · 铁人墓园纪念碑', 360, 104);
+      ctx.fillStyle = '#a78bfa'; ctx.font = '600 20px sans-serif';
+      ctx.fillText(isEn() ? 'IN MEMORY OF THE FALLEN' : '深渊无情 · 铭记每一位倒在濒死之门后的勇者', 360, 144);
+      ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(96, 184, 528, 340);
+      ctx.strokeStyle = 'rgba(245,158,11,0.5)'; ctx.lineWidth = 2; ctx.strokeRect(96, 184, 528, 340);
+      const _enCv = isEn();
+      const _cName = _enCv ? (entry.en_name || (DD_HERO_BY_ID[entry.id] && DD_HERO_BY_ID[entry.id].en_name) || entry.zh_name || 'Fallen Hero') : (entry.zh_name || '无名勇者');
+      const _cClass = _enCv ? (entry.classEn || (DD_HERO_BY_ID[entry.id] && DD_HERO_BY_ID[entry.id].classEn) || entry.classZh || 'Adventurer') : (entry.classZh || '冒险者');
+      const _cReg = _enCv ? (entry.regionEn || entry.regionZh || 'Abyss') : (entry.regionZh || '未知深渊');
+      const _cCause = _enCv ? (entry.causeEn || entry.cause || 'Fallen in Abyss') : (entry.cause || '深渊阵亡');
+      ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 42px sans-serif';
+      ctx.fillText(_cName + ' · Lv.' + (entry.level || 0), 360, 270);
+      ctx.fillStyle = '#c4b5fd'; ctx.font = '600 26px sans-serif';
+      ctx.fillText(_cClass + (_enCv ? '  |  Fallen Week ' + (entry.weekDied || 1) : '  |  第 ' + (entry.weekDied || 1) + ' 周陨落'), 360, 326);
+      ctx.fillStyle = '#93c5fd'; ctx.font = '600 24px sans-serif';
+      ctx.fillText((_enCv ? 'Region: ' : '陨落之地：') + _cReg, 360, 382);
+      ctx.fillStyle = '#fda4af'; ctx.font = 'bold 26px sans-serif';
+      ctx.fillText((_enCv ? 'Fatal Cause: ' : '致命死因：') + _cCause, 360, 448);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'italic 22px sans-serif';
+      ctx.fillText(_enCv ? '"Torches fade, yet resolve endures in the abyss."' : '“火把终会燃尽，唯有战意永存深渊。”', 360, 620);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '600 20px sans-serif';
+      ctx.fillText('OVERLOAD: CHIBI-DUNGEON  ·  dshwake.ltd/overload', 360, 886);
+      return cv;
+    };
+    window.__ddRenderGraveyardMemorialCanvas = renderMemorialCanvas;
+    box.querySelectorAll('[data-grave-card-idx]').forEach(btn => {
+      btn.onclick = () => {
+        const entry = G.graveyard[Number(btn.dataset.graveCardIdx)];
+        if (!entry) return;
+        const cv = renderMemorialCanvas(entry);
+        const a = document.createElement('a');
+        a.download = `memorial_${entry.id || 'hero'}_w${entry.weekDied || 1}.png`;
+        a.href = cv.toDataURL('image/png');
+        a.click();
+        showBanner(isEn() ? `🖼️ Exported Ironman Memorial Card for ${entry.zh_name}!` : `🖼️ 已导出【${entry.zh_name}】铁人墓园纪念卡 PNG！`);
+      };
+    });
     box.querySelectorAll('[data-resurrect-uid]').forEach(btn => {
       btn.onclick = () => {
         const uid = btn.dataset.resurrectUid;
@@ -5007,6 +5061,19 @@
       }
       if (autoMode) scheduleSafe(scheduleAutoExploreStep, Math.round(600 / speedMult));
     } else if (combat.status === 'defeat') {
+      try {
+        const _hs = Array.isArray(combat.heroes) ? combat.heroes : [];
+        const _es = Array.isArray(combat.enemies) ? combat.enemies : [];
+        window.__ddLastCombatDiag = {
+          torch: typeof combat.torch === 'number' ? combat.torch : 100,
+          bossChargeActive: _es.some(e => e && !e.dead && Boolean(e.bossTelegraph || e.bossChargeArmed)),
+          dotDeaths: _hs.filter(h => h && (h.dead || h.hp <= 0) && /流血|灼烧|剧毒|中毒|bleed|burn|blight|dot/i.test(String(h.deathCause || ''))).length,
+          stressDeaths: _hs.filter(h => h && ((h.stress || 0) >= 150 || /压力|心脏|崩溃|stress|heart/i.test(String(h.deathCause || '')))).length,
+          regionZh: regName,
+          week: (G && G.week) || 1,
+          fallenNames: _hs.filter(h => h && h.dead).map(h => h.zh_name || h.id)
+        };
+      } catch (_) {}
       autoMode = false; { const _ab = document.getElementById('btnAutoToggle'); if (_ab) { _ab.classList.remove('active'); _ab.textContent = I18N[G.lang || 'zh'].autoOff; } }
       const _abTxt = document.getElementById('btnAutoToggle'); if (_abTxt) _abTxt.textContent = T().autoOff;
       const _pendingBeforeDefeat = G.exp ? (G.exp.pendingGold || 0) : 0;
@@ -5774,13 +5841,13 @@
         container.innerHTML = `
           <div class="corridor-prop-box"><div class="prop-card">
             <img class="prop-art-img" src="${resolvePropPath('prop_stairs')}" alt="stairs">
-            <div class="prop-title">⬇️ 通往第 ${nextFl}/${exp.totalFloors || 3} 层深渊阶梯</div>
-            <div class="prop-lore">“螺旋石阶没入紫金色的幽暗雾海，潮湿的阴风夹杂着低沉咆哮扑面而来。此刻转身可满载而归，踏下石阶则生死未卜。”</div>
-            <div class="prop-desc">当前战利品袋：<b>${pGold}G · ${pItems} 件装备</b>。${previewAffix ? `<br><span style="color:#ffd166">下层突变预告：${previewAffix.zh}（${previewAffix.desc}）</span>` : ''}</div>
+            <div class="prop-title">${isEn() ? `⬇️ Abyssal Stairs to Floor ${nextFl}/${exp.totalFloors || 3}` : `⬇️ 通往第 ${nextFl}/${exp.totalFloors || 3} 层深渊阶梯`}</div>
+            <div class="prop-lore">${isEn() ? '“Spiral stone steps vanish into violet-gold mist as a damp gale carries a distant roar. Turn back now with full spoils, or descend into the unknown.”' : '“螺旋石阶没入紫金色的幽暗雾海，潮湿的阴风夹杂着低沉咆哮扑面而来。此刻转身可满载而归，踏下石阶则生死未卜。”'}</div>
+            <div class="prop-desc">${isEn() ? `Current Loot Bag: <b>${pGold}G · ${pItems} Gear</b>.` : `当前战利品袋：<b>${pGold}G · ${pItems} 件装备</b>。`}${previewAffix ? `<br><span style="color:#ffd166">${isEn() ? `Next Floor Affix: ${previewAffix.en || previewAffix.zh} (${previewAffix.descEn || previewAffix.desc})` : `下层突变预告：${previewAffix.zh}（${previewAffix.desc}）`}</span>` : ''}</div>
             <div class="prop-actions">
-              <button class="q-btn q-btn-gold" id="btnDescendFloor">⬇️ 贪入第 ${nextFl} 层</button>
-              <button class="q-btn q-btn-mint" id="btnSafeExtract">🏕️ 安全撤离(带走100%)</button>
-              <button class="q-btn" id="btnStairEquip">🛡️ 整备换装</button>
+              <button class="q-btn q-btn-gold" id="btnDescendFloor">${isEn() ? `⬇️ Descend to Floor ${nextFl}` : `⬇️ 贪入第 ${nextFl} 层`}</button>
+              <button class="q-btn q-btn-mint" id="btnSafeExtract">${isEn() ? '🏕️ Safe Extract (Keep 100%)' : '🏕️ 安全撤离(带走100%)'}</button>
+              <button class="q-btn" id="btnStairEquip">${isEn() ? '🛡️ Equip' : '🛡️ 整备换装'}</button>
             </div>
           </div></div>`;
         document.getElementById('btnDescendFloor').onclick = () => {
@@ -5792,8 +5859,8 @@
           exp.supplies.food = (exp.supplies.food || 0) + 4;
           exp.supplies.torch = (exp.supplies.torch || 0) + 3;
           exp.supplies.shovel = (exp.supplies.shovel || 0) + 2;
-          addExpLog(`[深层] 深入第 ${nextFl}/${exp.totalFloors || 3} 层！阶梯补给箱：+4🍖 +3🔥 +2⛏️。${exp.map.affix ? '突变词缀：' + exp.map.affix.zh : ''}`);
-          showBanner(`⬇️ 深入第 ${nextFl} 层（补给 +4🍖 +3🔥 +2⛏️）！${exp.map.affix ? exp.map.affix.zh : ''}`);
+          addExpLog(isEn() ? `[Depths] Descended to Floor ${nextFl}/${exp.totalFloors || 3}! Stairway crate: +4🍖 +3🔥 +2⛏️.${exp.map.affix ? ' Affix: ' + (exp.map.affix.en || exp.map.affix.zh) : ''}` : `[深层] 深入第 ${nextFl}/${exp.totalFloors || 3} 层！阶梯补给箱：+4🍖 +3🔥 +2⛏️。${exp.map.affix ? '突变词缀：' + exp.map.affix.zh : ''}`);
+          showBanner(isEn() ? `⬇️ Descended to Floor ${nextFl} (+4🍖 +3🔥 +2⛏️)!${exp.map.affix ? ' ' + (exp.map.affix.en || exp.map.affix.zh) : ''}` : `⬇️ 深入第 ${nextFl} 层（补给 +4🍖 +3🔥 +2⛏️）！${exp.map.affix ? exp.map.affix.zh : ''}`);
           persist(); renderDungeonAll();
         };
         document.getElementById('btnSafeExtract').onclick = () => {
@@ -5814,7 +5881,7 @@
               const maxHp = getHeroMaxHp(hero);
               const gain = Math.max(4, Math.round(maxHp * 0.25));
               hero.hp = Math.min(maxHp, (hero.hp || 0) + gain);
-              showBanner(`🍖 ${hero.zh_name} 阶梯补粮恢复 +${gain} HP！`);
+              showBanner(isEn() ? `🍖 ${hero.en_name || hero.zh_name} ate rations at the stairs (+${gain} HP)!` : `🍖 ${hero.zh_name} 阶梯补粮恢复 +${gain} HP！`);
               persist(); renderDungeonAll();
             }
           });
@@ -5825,11 +5892,11 @@
         container.innerHTML = `
           <div class="corridor-prop-box"><div class="prop-card">
             <img class="prop-art-img" src="${resolvePropPath((exp.regionId === 'rlyeh_abyss' || exp.regionId === 'mesoamerica_eclipse') ? 'prop_eldrich_totem' : 'prop_altar_mythic')}" alt="shrine">
-            <div class="prop-title">🏛️ 古代祭坛：${room.curio ? room.curio.zh_name : '远古石碑'}</div>
-            <div class="prop-lore">“斑驳的石坛上仍残留着微弱的古老神辉，在无尽黑暗中宛若一盏孤灯，等待着虔诚的旅人献上敬意。”</div>
-            <div class="prop-desc">献礼祈祷可获得全队决心经验、传家宝与神佑战利品（收入待结算战利品袋）。</div>
+            <div class="prop-title">${isEn() ? `🏛️ Ancient Altar: ${room.curio ? (room.curio.en_name || room.curio.zh_name) : 'Ancient Stele'}` : `🏛️ 古代祭坛：${room.curio ? room.curio.zh_name : '远古石碑'}`}</div>
+            <div class="prop-lore">${isEn() ? '“Faint ancient radiance lingers upon the weathered stone altar—a lone lantern in endless dark awaiting a devout offering.”' : '“斑驳的石坛上仍残留着微弱的古老神辉，在无尽黑暗中宛若一盏孤灯，等待着虔诚的旅人献上敬意。”'}</div>
+            <div class="prop-desc">${isEn() ? 'Pray and offer tribute to grant party Resolve EXP, Heirlooms, and blessed loot (added to your Loot Bag).' : '献礼祈祷可获得全队决心经验、传家宝与神佑战利品（收入待结算战利品袋）。'}</div>
             <div class="prop-actions">
-              <button class="q-btn q-btn-gold" id="btnPrayShrine">✨ 献礼祈祷（+EXP & 战利品）</button>
+              <button class="q-btn q-btn-gold" id="btnPrayShrine">${isEn() ? '✨ Pray at Altar (+EXP & Loot)' : '✨ 献礼祈祷（+EXP & 战利品）'}</button>
             </div>
           </div></div>`;
         document.getElementById('btnPrayShrine').onclick = () => {
@@ -5839,7 +5906,7 @@
           addPendingLoot(shGold, shOre, drop ? drop.id : null);
           exp.pendingHeirlooms = (exp.pendingHeirlooms || 0) + 1;
           awardPartyExp(70);
-          showBanner(`✨ 祭坛赐福！全队 +70 EXP、战利品袋 +${shGold}G / +${shOre}⚒️ / +1🏺${drop ? ' / ' + drop.name : ''}`);
+          showBanner(isEn() ? `✨ Altar Blessing! Party +70 EXP, Loot Bag +${shGold}G / +${shOre}⚒️ / +1🏺${drop ? ' / ' + (drop.nameEn || drop.name) : ''}` : `✨ 祭坛赐福！全队 +70 EXP、战利品袋 +${shGold}G / +${shOre}⚒️ / +1🏺${drop ? ' / ' + drop.name : ''}`);
           persist(); renderDungeonAll();
         };
         return;
@@ -5849,7 +5916,7 @@
         container.innerHTML = `<div class="corridor-prop-box"><div class="prop-card">
           <img class="prop-art-img" src="${resolvePropPath('prop_chest')}" alt="chest">
           <div class="prop-title">${isEn() ? 'Secret Treasure Chest' : '秘宝侧室宝箱'}</div>
-          <div class="prop-lore">“一只包铁雕花木箱静静卧在石室角落，锁孔缝隙间隐约透出冷冽的金属光泽与旧时代金币的微芒。”</div>
+          <div class="prop-lore">${isEn() ? '“An iron-bound carved chest rests in the chamber corner, glints of cold steel and old-era gold gleaming through the keyhole.”' : '“一只包铁雕花木箱静静卧在石室角落，锁孔缝隙间隐约透出冷冽的金属光泽与旧时代金币的微芒。”'}</div>
           <div class="prop-actions"><button class="q-btn q-btn-gold" id="btnOpenChest">${isEn() ? '🗝️ Open Chest' : '🗝️ 开启宝箱'}</button></div>
         </div></div>`;
         document.getElementById('btnOpenChest').onclick = () => {
@@ -5903,16 +5970,18 @@
       const supBtns = (window.DDSystems ? supPairs.map(([sid, ikey]) => {
         const inter = DDSystems.DD_CURIO_SUPPLY_INTERACTIONS[ikey];
         const _memRec = (G && G.curioMemory && tile.curio && tile.curio.id && Object.prototype.hasOwnProperty.call(G.curioMemory, tile.curio.id)) ? G.curioMemory[tile.curio.id] : null;
-        const _memBadge = (_memRec && _memRec.optimal === ikey) ? ' ✓已记忆' : ((_memRec && Array.isArray(_memRec.wrongTried) && _memRec.wrongTried.includes(ikey)) ? ' ✗曾反噬' : '');
+        const _memBadge = (_memRec && _memRec.optimal === ikey) ? (isEn() ? ' ✓Known' : ' ✓已记忆') : ((_memRec && Array.isArray(_memRec.wrongTried) && _memRec.wrongTried.includes(ikey)) ? (isEn() ? ' ✗Backfired' : ' ✗曾反噬') : '');
         const _m = _curioPrefs.includes(ikey) ? ' data-curio-match="1"' : '';
-        const _recBadge = _memBadge || (_curioPrefs.includes(ikey) ? ' ★推荐' : '');
-        return inter ? `<button class="q-btn q-btn-gold curio-sup-btn" data-curio-sup="${sid}:${ikey}"${_m}><span>${escapeHtml(inter.zh)}(${exp.supplies[sid]})${_recBadge}</span><small>${escapeHtml(inter.effectDesc)}</small></button>` : '';
+        const _recBadge = _memBadge || (_curioPrefs.includes(ikey) ? (isEn() ? ' ★Match' : ' ★推荐') : '');
+        const _iLabel = (isEn() && inter && inter.en) ? inter.en : (inter ? inter.zh : '');
+        const _iDesc = (isEn() && inter && inter.effectDescEn) ? inter.effectDescEn : (inter ? inter.effectDesc : '');
+        return inter ? `<button class="q-btn q-btn-gold curio-sup-btn" data-curio-sup="${sid}:${ikey}"${_m}><span>${escapeHtml(_iLabel)}(${exp.supplies[sid]})${_recBadge}</span><small>${escapeHtml(_iDesc)}</small></button>` : '';
       }).join('') : '');
       container.innerHTML = `<div class="corridor-prop-box"><div class="prop-card">
         <img class="prop-art-img" src="${resolvePropPath((exp.regionId === 'rlyeh_abyss' || exp.regionId === 'mesoamerica_eclipse') ? 'prop_eldrich_totem' : (exp.regionId === 'celtic_mists' || exp.regionId === 'ancient_cradle' ? 'prop_altar_mythic' : 'prop_curio'))}" alt="curio">
-        <div class="prop-title">🏛️ ${tile.curio.zh_name}</div>
-        <div class="prop-lore">“幽暗走廊边静立着一处奇异遗物。贸然徒手触碰可能招致诅咒或暗伤，但若用对补给道具，往往能化险为夷、收获厚礼。”</div>
-        <div class="prop-desc">${tile.curio.desc || tile.curio.zh_desc || ''}</div>
+        <div class="prop-title">🏛️ ${(isEn() && tile.curio.en_name) ? tile.curio.en_name : tile.curio.zh_name}</div>
+        <div class="prop-lore">${isEn() ? '“A strange relic stands along the shadowed corridor. Bare-handed meddling risks curses or injury, yet the right provision often turns peril into rich spoils.”' : '“幽暗走廊边静立着一处奇异遗物。贸然徒手触碰可能招致诅咒或暗伤，但若用对补给道具，往往能化险为夷、收获厚礼。”'}</div>
+        <div class="prop-desc">${(isEn() && tile.curio.en_desc) ? tile.curio.en_desc : (tile.curio.desc || tile.curio.zh_desc || '')}</div>
         <div class="prop-actions">
           ${supBtns}
           <button class="q-btn q-btn-cream" id="btnCurioTouch">${isEn() ? '✋ Touch' : '✋ 徒手调查'}</button>
@@ -6031,7 +6100,7 @@
       container.innerHTML = `<div class="corridor-prop-box"><div class="prop-card">
         <img class="prop-art-img" src="${resolvePropPath('prop_obstacle')}" alt="obstacle">
         <div class="prop-title">${isEn() ? 'Collapsed Rubble' : '🧱 坍塌瓦砾堆'}</div>
-        <div class="prop-lore">“年久失修的石拱轰然坠落，碎石与腐木彻底封死了去路。用铁铲可安然清障，徒手扒开则会划伤双手并令士气受挫。”</div>
+        <div class="prop-lore">${isEn() ? '“A crumbling stone arch has collapsed across the passage. A shovel clears it safely, while digging by hand bruises the party and shakes morale.”' : '“年久失修的石拱轰然坠落，碎石与腐木彻底封死了去路。用铁铲可安然清障，徒手扒开则会划伤双手并令士气受挫。”'}</div>
         <div class="prop-actions">
           ${hasS ? `<button class="q-btn q-btn-gold" id="btnUseShovel">${isEn() ? '⛏️ Use Shovel' : '⛏️ 铁铲清理'}</button>` : ''}
           <button class="q-btn q-btn-coral" id="btnDigHand">${isEn() ? '🖐️ Dig by Hand' : '🖐️ 徒手挖掘'}</button>
@@ -6054,7 +6123,7 @@
       container.innerHTML = `<div class="corridor-prop-box"><div class="prop-card">
         <img class="prop-art-img" src="${resolvePropPath('prop_trap')}" alt="trap">
         <div class="prop-title">${isEn() ? 'Floor Trap' : '⚙️ 隐蔽机关陷阱'}</div>
-        <div class="prop-lore">“火把摇曳的余光映出石板缝隙中紧绷的铜丝与毒刺。屏住呼吸尝试拆除，成功可振奋士气，失手则必遭毒刺重创。”</div>
+        <div class="prop-lore">${isEn() ? '“Flickering torchlight reveals taut brass wire and poisoned barbs between the flagstones. Disarming steadies morale; failure springs the barbs.”' : '“火把摇曳的余光映出石板缝隙中紧绷的铜丝与毒刺。屏住呼吸尝试拆除，成功可振奋士气，失手则必遭毒刺重创。”'}</div>
         <div class="prop-actions"><button class="q-btn q-btn-gold" id="btnDisarmTrap">${isEn() ? '🔧 Disarm' : '🔧 尝试拆除'}</button></div>
       </div></div>`;
       document.getElementById('btnDisarmTrap').onclick = () => {
@@ -6087,7 +6156,7 @@
     container.innerHTML = `<div class="corridor-prop-box"><div class="prop-card">
       <img class="prop-art-img" src="${resolvePropPath(isLast ? (destRoom.type === 'boss' ? 'prop_boss_door' : 'prop_room_door') : 'prop_supplies')}" alt="door">
       <div class="prop-title">${isLast ? `${destRoom.icon} ${roomLabel(destRoom)}` : (isEn() ? 'Corridor' : '🕯️ 幽暗石廊')}</div>
-      <div class="prop-lore">${isLast ? '“沉重的石门横亘在前，门缝中透出未知的气息。握紧武器，推门步入下一个命运节点。”' : '“潮湿的石砖回荡着沉重的脚步声，火把光芒之外仿佛有无数双眼睛在暗处低语。”'}</div>
+      <div class="prop-lore">${isLast ? (isEn() ? '“A heavy stone door blocks the way ahead, unknown drafts seeping through its seams. Grip your weapons and step into the next chamber.”' : '“沉重的石门横亘在前，门缝中透出未知的气息。握紧武器，推门步入下一个命运节点。”') : (isEn() ? '“Damp flagstones echo with heavy footsteps while unseen eyes whisper just beyond the torchlight.”' : '“潮湿的石砖回荡着沉重的脚步声，火把光芒之外仿佛有无数双眼睛在暗处低语。”')}</div>
       <div class="prop-actions"><button class="q-btn q-btn-gold" id="btnStageStepFwd">${isLast ? (isEn() ? '🚪 Enter Room' : '🚪 推门进入') : T().walkFwd}</button></div>
     </div></div>`;
     document.getElementById('btnStageStepFwd').onclick = walkForward;

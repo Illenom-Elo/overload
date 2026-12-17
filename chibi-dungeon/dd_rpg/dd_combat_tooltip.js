@@ -678,12 +678,21 @@
       if (_r11Html) mechHtml = _r11Html + mechHtml;
     }
     if (global.DDMechUiBridge) {
+      var _enTt = isEnglish();
       var _rm = typeof global.DDMechUiBridge.getRelicMechMeta === 'function' ? global.DDMechUiBridge.getRelicMechMeta(s.id) : null;
       var _sm = !_rm && typeof global.DDMechUiBridge.getSetMechMeta === 'function' ? global.DDMechUiBridge.getSetMechMeta(s.id) : null;
-      if (_rm) desc += ' | 【职业圣契·' + _rm.hookZh + '】' + _rm.name;
+      if (_rm) desc += _enTt ? (' | [Class Relic · ' + _rm.hookZh + '] ' + _rm.name) : (' | 【职业圣契·' + _rm.hookZh + '】' + _rm.name);
       else if (_sm) {
-        if (_sm.p4) desc += ' | 【4件机制·' + _sm.p4.hookZh + '】' + (_sm.p4.nameZh || '四件套战术特效') + (_sm.p4.descZh ? '（' + _sm.p4.descZh + '）' : '');
-        if (_sm.p6) desc += ' | 【6件基石·' + _sm.p6.hookZh + '】' + (_sm.p6.nameZh || '六件套基石律令') + (_sm.p6.descZh ? '（' + _sm.p6.descZh + '）' : '');
+        if (_sm.p4) {
+          desc += _enTt
+            ? (' | [4p Mech · ' + _sm.p4.hookZh + '] ' + (_sm.p4.nameZh || '4p Tactical Effect') + (_sm.p4.descZh ? ' (' + _sm.p4.descZh + ')' : ''))
+            : (' | 【4件机制·' + _sm.p4.hookZh + '】' + (_sm.p4.nameZh || '四件套战术特效') + (_sm.p4.descZh ? '（' + _sm.p4.descZh + '）' : ''));
+        }
+        if (_sm.p6) {
+          desc += _enTt
+            ? (' | [6p Keystone · ' + _sm.p6.hookZh + '] ' + (_sm.p6.nameZh || '6p Keystone Decree') + (_sm.p6.descZh ? ' (' + _sm.p6.descZh + ')' : ''))
+            : (' | 【6件基石·' + _sm.p6.hookZh + '】' + (_sm.p6.nameZh || '六件套基石律令') + (_sm.p6.descZh ? '（' + _sm.p6.descZh + '）' : ''));
+        }
       }
     }
     return { label: title, desc: desc, mechHtml: mechHtml };
@@ -704,7 +713,7 @@
       if (_uH) {
         var _fc = computeUnitHoTSoTForecast(_uH, { forceEn: isEnglish() });
         if (_fc && _fc.summaryText) {
-          return { label: (_uH.zh_name || '持续恢复'), desc: _fc.summaryText };
+          return { label: (isEnglish() ? (_uH.en_name || _uH.zh_name || 'Regen / HoT') : (_uH.zh_name || '持续恢复')), desc: _fc.summaryText };
         }
       }
     }

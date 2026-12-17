@@ -135,7 +135,7 @@
     var recHtml = '';
     if (plan.recommendedSkills.length > 0) {
       var names = plan.recommendedSkills.map(function (sk) {
-        return (sk.icon || '✨') + ' ' + escHtml(sk.zh || sk.id);
+        return (sk.icon || '✨') + ' ' + escHtml(en ? (sk.en || sk.zh || sk.id) : (sk.zh || sk.id));
       }).join(' + ');
       recHtml =
         '<div class="dd-ct-plan-row">' +

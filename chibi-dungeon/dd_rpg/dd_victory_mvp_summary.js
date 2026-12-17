@@ -127,9 +127,42 @@
       '.dd-vmvp-grade.is-A{background:rgba(56,189,248,0.2);color:#bae6fd;border:1px solid rgba(56,189,248,0.5);}',
       '.dd-vmvp-grade.is-B{background:rgba(167,139,250,0.2);color:#ddd6fe;border:1px solid rgba(167,139,250,0.5);}',
       '.dd-vmvp-pills{display:flex;flex-wrap:wrap;gap:4px;}',
-      '.dd-vmvp-pill{display:inline-flex;align-items:center;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);font-size:10.5px;font-weight:700;color:#e0d8fa;white-space:nowrap;}'
+      '.dd-vmvp-pill{display:inline-flex;align-items:center;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);font-size:10.5px;font-weight:700;color:#e0d8fa;white-space:nowrap;}',
+      '.dd-vmvp-nudge{margin-top:6px;padding:5px 8px;border-radius:7px;background:rgba(16,185,129,0.14);border:1px solid rgba(52,211,153,0.42);color:#a7f3d0;font-size:11px;line-height:1.35;font-weight:700;}'
     ].join('\n');
     document.head.appendChild(st);
+  }
+
+  function computeNextStepNudge(saveObj, en) {
+    var g = saveObj;
+    if (!g && typeof global !== 'undefined' && global.localStorage) {
+      try { g = JSON.parse(global.localStorage.getItem('overload_dd_rpg_save_v1') || 'null'); } catch (_) { g = null; }
+    }
+    if (!g || typeof g !== 'object') return '';
+    var wk = Number(g.week || 1);
+    var used = Math.max(0, Number(g._noviceCraftsUsed || 0));
+    if (wk <= 3 && used < 3 && Number(g.forgeOre || 0) >= 5 && Number(g.gold || 0) >= 90) {
+      var rem = 3 - used;
+      return en
+        ? ('⚒️ Next Step: ' + rem + '/3 Novice Forge Aid crafts ready at Blacksmith — gear up bare slots!')
+        : ('⚒️ 回城推荐：铁匠铺尚有 ' + rem + '/3 次新手特惠锻造可用，优先补齐空槽装备！');
+    }
+    var roster = Array.isArray(g.roster) ? g.roster : [];
+    var partyUids = Array.isArray(g.partyUids) ? g.partyUids : [];
+    var highStress = roster.some(function (h) {
+      return h && (!partyUids.length || partyUids.indexOf(h.uid) !== -1) && Number(h.stress || 0) >= 65;
+    });
+    if (highStress) {
+      return en
+        ? '🍺 Next Step: High-stress hero (>=65) in squad — rest at Tavern or Abbey upon return.'
+        : '🍺 回城推荐：小队已有高压力英雄（≥65），凯旋后建议前往酒馆或修道院减压。';
+    }
+    if (Number(g.heirlooms || 0) >= 2 && Number(g.gold || 0) >= 240) {
+      return en
+        ? '✨ Next Step: Enough resources to forge/enhance gear at Blacksmith or unlock Sanctuary evolutions.'
+        : '✨ 回城推荐：资源充裕，可前往铁匠铺锻造强化或圣殿解锁技能进阶。';
+    }
+    return '';
   }
 
   function injectVictoryCard(root, customStats) {
@@ -154,7 +187,7 @@
         '<span class="dd-vmvp-pill">☠️ ' + (en ? 'Kills ' : '击杀 ') + sum.kills + '</span>' +
         '<span class="dd-vmvp-pill">💚 ' + (en ? 'Heals ' : '治疗 ') + sum.heals + '</span>' +
         (sum.deathsDoor > 0 ? ('<span class="dd-vmvp-pill">🕯️ ' + (en ? 'DD Saves ' : '死门抢救 ') + sum.deathsDoor + '</span>') : '') +
-      '</div>';
+      '</div>' + (function () { var n = computeNextStepNudge(null, en); return n ? ('<div class="dd-vmvp-nudge">' + n + '</div>') : ''; })();
     var actions = host.querySelector('.prop-actions');
     if (actions) host.insertBefore(card, actions);
     else host.appendChild(card);
@@ -177,6 +210,7 @@
     getStats: function () { return Object.assign({}, stats); },
     resetStats: resetStats,
     computeSummary: computeSummary,
+    computeNextStepNudge: computeNextStepNudge,
     injectVictoryCard: injectVictoryCard
   };
   global.DDVictoryMvpSummary = api;

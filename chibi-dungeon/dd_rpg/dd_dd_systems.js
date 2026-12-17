@@ -409,27 +409,37 @@
   const DD_CURIO_SUPPLY_INTERACTIONS = {
     holy_water: {
       zh: '💧 圣水净化',
+      en: '💧 Purify (Holy Water)',
       effectDesc: '净化奇物邪气：全队减压 16，并有 65% 概率赋予 1 条正面怪癖 + 传家宝×2 + 金币 45',
+      effectDescEn: 'Purify taint: Party -16 Stress, 65% chance for +1 Positive Quirk, +2 Heirlooms & 45G',
       apply: (ctx) => ({ stressDelta: -16, grantPosQuirk: 0.65, heirlooms: 2, gold: 45, msg: '💧 圣水净化了奇物！全队减压 16，获得传家宝×2、金币 45。' }),
     },
     skeleton_key: {
       zh: '🔑 钥匙启封',
+      en: '🔑 Unlock (Skeleton Key)',
       effectDesc: '安全开启秘锁：必得高阶装备×1 + 金币 95 + 传家宝×2，零陷阱风险',
+      effectDescEn: 'Unlock safely: Guaranteed Elite Gear ×1, 95G & +2 Heirlooms with zero trap risk',
       apply: (ctx) => ({ guaranteedLoot: true, gold: 95, heirlooms: 2, msg: '🔑 万能钥匙无损开启暗格！获得高阶装备与 95 金币、传家宝×2。' }),
     },
     herb: {
       zh: '🌿 草药驱腐',
+      en: '🌿 Cleanse (Herbs)',
       effectDesc: '中和奇物毒素：全队回复 24% 生命并治愈疾病，获金币 40',
+      effectDescEn: 'Neutralize rot: Party restores 24% Max HP, cures Diseases & gains 40G',
       apply: (ctx) => ({ healPct: 0.24, cureDisease: true, gold: 40, msg: '🌿 草药中和了腐败气息！全队回血 24% 并驱散疾病。' }),
     },
     torch: {
       zh: '🔥 火把焚净',
+      en: '🔥 Burn Clean (Torch)',
       effectDesc: '焚烧污秽残骸：火把+15、全队减压 14，清除随机 1 条负面怪癖（50%）+ 金币 35',
+      effectDescEn: 'Incinerate filth: Torch +15, Party -14 Stress, 50% remove 1 Negative Quirk & 35G',
       apply: (ctx) => ({ torchDelta: 15, stressDelta: -14, removeNegQuirk: 0.5, gold: 35, msg: '🔥 烈焰焚尽污秽！火把+15、全队减压 14，获得金币 35。' }),
     },
     bandage: {
       zh: '🩹 绷带防护',
+      en: '🩹 Wrap Hands (Bandage)',
       effectDesc: '安全搜刮带刺遗骸：无流血伤害，获得金币 75 + 矿石×2 + 传家宝×1',
+      effectDescEn: 'Loot barbed remains safely: Zero Bleed, +75G, +2 Ore & +1 Heirloom',
       apply: (ctx) => ({ gold: 75, ore: 2, heirlooms: 1, msg: '🩹 绷带隔绝了利刺！安全搜刮 75 金币、矿石×2、传家宝×1。' }),
     },
   };

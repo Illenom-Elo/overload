@@ -45,6 +45,53 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  function _isBpEn() {
+    try {
+      if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl && /^en/i.test(dl)) return true;
+        var lb = document.getElementById('btnLangHamlet');
+        if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var raw = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  const TILE_ZONE_EN = Object.freeze({
+    tide_wall:          { label: 'Tide Wall',         desc: 'Knocks back melee attacker 1 rank when hit' },
+    magma_strip:        { label: 'Magma Strip',       desc: 'Inflicts Burn on entry or stay' },
+    molten_shell:       { label: 'Molten Shell',      desc: 'Melee attackers suffer guaranteed Burn' },
+    solar_flare_tile:   { label: 'Solar Flare',       desc: 'Inflicts Burn + Mark on entry' },
+    crimson_pool:       { label: 'Crimson Pool',      desc: 'Inflicts Bleed at round end & heals caster' },
+    superconduct_tile:  { label: 'Superconduct Tile', desc: 'Applies Shock + Freeze on entry' },
+    resonance_stage:    { label: 'Resonance Stage',   desc: 'Allies acting here heal Stress + Echo' },
+    iron_bear_trap:     { label: 'Iron Bear Trap',    desc: 'Heavy Bleed + Mark on entry or push' },
+    porcelain_caltrops: { label: 'Porcelain Caltrops', desc: 'Inflicts Bleed on movement entry' },
+    charm_perfume_tile: { label: 'Charm Mist',        desc: 'Actions here apply Vulnerable' },
+    crescent_killzone:  { label: 'Crescent Killzone', desc: 'Triggers follow-up shot on move in/out' }
+  });
+
+  const STANCE_EN = Object.freeze({
+    airborne:            { label: 'Airborne',          skillPrefix: '[Air] ' },
+    grounded_dive:       { label: 'Grounded Dive',     skillPrefix: '[Dive] ' },
+    day_solar:           { label: 'Solar Day',         skillPrefix: '[Solar] ' },
+    night_lunar:         { label: 'Lunar Night',       skillPrefix: '[Lunar] ' },
+    intact_glaze:        { label: 'Intact Glaze',      skillPrefix: '[Glaze] ' },
+    shattered_porcelain: { label: 'Shattered Kiln',    skillPrefix: '[Shatter] ' },
+    bat_swarm:           { label: 'Bat Swarm',         skillPrefix: '[Swarm] ' },
+    forte_allegro:       { label: 'Forte Allegro',     skillPrefix: '[Forte] ' },
+    encore_spotlight:    { label: 'Encore Spotlight',  skillPrefix: '[Encore] ' },
+    dragon_airborne:     { label: 'Dragon Soar',       skillPrefix: '[Soar] ' },
+    twin_night_veil:     { label: 'Twin Night Veil',   skillPrefix: '[Veil] ' },
+    whale_bulwark_form:  { label: 'Bulwark Form',      skillPrefix: '[Bulwark] ' }
+  });
+
   function ensureState(state) {
     if (!state) return;
     if (!state.tileZones) state.tileZones = { hero: {}, enemy: {} };
@@ -80,7 +127,9 @@
     const sKey = side === 'hero' ? 'hero' : 'enemy';
     const r = Math.max(1, Math.min(4, Number(rank) || 1));
     const kind = (spec && spec.kind) || 'iron_bear_trap';
-    const meta = TILE_ZONE_CATALOG[kind] || { label: kind, icon: '✦', color: '#38bdf8', desc: '格位效果' };
+    const _rawTz = TILE_ZONE_CATALOG[kind] || { label: kind, icon: '✦', color: '#38bdf8', desc: _isBpEn() ? 'Tile Effect' : '格位效果' };
+    const _enTz = _isBpEn() ? TILE_ZONE_EN[kind] : null;
+    const meta = _enTz ? Object.assign({}, _rawTz, _enTz) : _rawTz;
     const zone = {
       kind,
       side: sKey,
@@ -192,7 +241,8 @@
     unit.stance = stanceKey;
     if (stanceKey === 'airborne' || stanceKey === 'dragon_airborne') unit.airborneBlockCharges = 1;
     const meta = STANCE_CATALOG[stanceKey];
-    const res = { ok: true, unitUid: unit.uid, prev, stance: stanceKey, label: meta.label, meleeImmune: !!meta.meleeImmune };
+    const _stLabel = (_isBpEn() && STANCE_EN[stanceKey]) ? STANCE_EN[stanceKey].label : meta.label;
+    const res = { ok: true, unitUid: unit.uid, prev, stance: stanceKey, label: _stLabel, meleeImmune: !!meta.meleeImmune };
     if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') global.DDEvents.emit('combat:stance_changed', res);
     return res;
   }
@@ -241,7 +291,7 @@
     if (!Array.isArray(target.delayedBombs)) target.delayedBombs = [];
     const bomb = {
       id: (spec && spec.id) || ('bomb_' + Date.now()),
-      label: (spec && spec.label) || '定时引信',
+      label: (spec && spec.label) || (_isBpEn() ? 'Delayed Fuse' : '定时引信'),
       icon: (spec && spec.icon) || '💣',
       turnsLeft: Math.max(1, Number((spec && spec.turns) || 2)),
       ownerUid: (spec && spec.ownerUid) || '',
@@ -311,7 +361,7 @@
     const link = {
       id: kind + ':' + srcUnit.uid + ':' + dstUnit.uid,
       kind,
-      label: (spec && spec.label) || (kind === 'blood_siphon_transfer' ? '鲜血链接' : (kind === 'guard_share' ? '同潮护链' : '咒缚链接')),
+      label: (spec && spec.label) || (_isBpEn() ? (kind === 'blood_siphon_transfer' ? 'Blood Siphon Link' : (kind === 'guard_share' ? 'Tide Guard Link' : 'Curse Tether')) : (kind === 'blood_siphon_transfer' ? '鲜血链接' : (kind === 'guard_share' ? '同潮护链' : '咒缚链接'))),
       icon: (spec && spec.icon) || (kind === 'blood_siphon_transfer' ? '🩸' : '⛓️'),
       srcUid: srcUnit.uid,
       dstUid: dstUnit.uid,

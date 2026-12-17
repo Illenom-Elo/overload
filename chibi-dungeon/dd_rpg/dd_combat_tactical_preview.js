@@ -35,6 +35,23 @@
     'dark+holy': '极光湮灭',
     'holy+dark': '极光湮灭'
   };
+  var REACTION_HINTS_EN = {
+    'fire+ice': 'Melt Burst',
+    'ice+fire': 'Melt Burst',
+    'fire+frost': 'Melt Burst',
+    'frost+fire': 'Melt Burst',
+    'fire+lightning': 'Overload Shock',
+    'lightning+fire': 'Overload Shock',
+    'ice+lightning': 'Superconduct Shred',
+    'lightning+ice': 'Superconduct Shred',
+    'frost+lightning': 'Superconduct Shred',
+    'bleed+poison': 'Toxic Hemorrhage',
+    'poison+bleed': 'Toxic Hemorrhage',
+    'bleed+blight': 'Blight Hemorrhage',
+    'blight+bleed': 'Blight Hemorrhage',
+    'dark+holy': 'Aurora Annihilation',
+    'holy+dark': 'Aurora Annihilation'
+  };
 
   function isEn() {
     try {
@@ -74,7 +91,7 @@
       var m = /(\d+)\s*\/\s*(\d+)/.exec(hpText);
       var hp = m ? parseInt(m[1], 10) : 0;
       var maxHp = m ? parseInt(m[2], 10) : 0;
-      var name = ((el.querySelector('.unit-name, .u-name') || {}).textContent || '').trim() || ('敌方#' + (i + 1));
+      var name = ((el.querySelector('.unit-name, .u-name') || {}).textContent || '').trim() || (isEn() ? ('Enemy #' + (i + 1)) : ('敌方#' + (i + 1)));
       var badgeTxt = (el.textContent || '');
       var elems = [];
       if (/灼|🔥|burn|fire/i.test(badgeTxt)) elems.push('fire');
@@ -143,7 +160,7 @@
           for (var k = 0; k < e.elems.length; k++) {
             var key = skillObj.element + '+' + e.elems[k];
             if (REACTION_HINTS[key]) {
-              reactionHit = { name: REACTION_HINTS[key], target: e.name };
+              reactionHit = { name: en ? (REACTION_HINTS_EN[key] || REACTION_HINTS[key]) : REACTION_HINTS[key], target: e.name };
               break;
             }
           }
@@ -259,7 +276,9 @@
       '.dd-tp-pill.is-warn{background:rgba(248,113,113,0.18);color:#fecaca;border:1px solid rgba(248,113,113,0.45);}',
       '.dd-defeat-advisor{margin:8px 0 6px;padding:8px 10px;border-radius:10px;background:rgba(22,16,44,0.88);border:1px solid rgba(251,191,36,0.38);text-align:left;font-size:11.5px;line-height:1.45;color:#f1ebff;box-sizing:border-box;max-width:100%;}',
       '.dd-defeat-advisor-title{font-weight:900;color:#fcd34d;margin-bottom:4px;font-size:12px;}',
-      '.dd-defeat-advisor-item{margin:3px 0;color:#e2dcf8;}'
+      '.dd-defeat-advisor-item{margin:3px 0;color:#e2dcf8;}',
+      '.dd-wipe-root-cause{margin:0 0 6px;padding:6px 8px;border-radius:7px;background:rgba(244,63,94,0.16);border:1px solid rgba(251,113,133,0.48);color:#ffe4e6;font-size:11.5px;line-height:1.4;}',
+      '.dd-wipe-root-cause b{color:#fda4af;}'
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -310,6 +329,33 @@
     return renderPreviewForBtn(active);
   }
 
+  function diagnoseWipeRootCause(diag, en) {
+    var d = diag || (typeof window !== 'undefined' && window.__ddLastCombatDiag) || {};
+    if (d.bossChargeActive) {
+      return en
+        ? '⚡ <b>Root Cause: Uninterrupted Boss Charge</b> — Stun, displace, or trigger an elemental reaction during charge turns.'
+        : '⚡ <b>团灭主因：Boss 高危蓄力未打断</b> — 蓄力回合优先使用眩晕、位移或元素反应破甲打断。';
+    }
+    if ((d.stressDeaths || 0) > 0) {
+      return en
+        ? '🧠 <b>Root Cause: Stress Collapse / Heart Attack</b> — Rest at Tavern/Abbey and bring a stress-healer + torches.'
+        : '🧠 <b>团灭主因：压力崩溃 / 心脏骤停</b> — 回城酒馆或修道院减压，出征带齐减压技能与火把。';
+    }
+    if ((d.dotDeaths || 0) > 0) {
+      return en
+        ? '🩸 <b>Root Cause: Bleed / Burn / Blight DoT</b> — Pack Bandages & Antivenom and cleanse DoTs before Death\'s Door.'
+        : '🩸 <b>团灭主因：流血/灼烧/剧毒持续失血</b> — 出征带齐绷带与解毒剂，濒死门前优先净化持续伤害。';
+    }
+    if (typeof d.torch === 'number' && d.torch < 25) {
+      return en
+        ? '🕯️ <b>Root Cause: Pitch-Dark Shadow Surge (Torch ' + d.torch + ')</b> — Keep torch >=50 to prevent enemy crit & damage spikes.'
+        : '🕯️ <b>团灭主因：火把熄灭触发暗影增伤（火光 ' + d.torch + '）</b> — 进房前补足火光至 50 以上避免暴击惩罚。';
+    }
+    return en
+      ? '🛡️ <b>Root Cause: Frontline Burst / Gear Gap</b> — Use Novice Forge Aid to fill empty slots and focus backline threats first.'
+      : '🛡️ <b>团灭主因：前排承伤与装备覆盖缺口</b> — 优先在铁匠铺补齐空槽装备，战斗中先集火后排威胁。';
+  }
+
   function injectDefeatAdvisor(root) {
     if (typeof document === 'undefined') return false;
     var host = (root || document).querySelector('.dd-settlement-modal .prop-card');
@@ -317,13 +363,15 @@
     if (!host.querySelector('#btnDefeatReturn')) return false;
     if (host.querySelector('.dd-defeat-advisor')) return true;
     ensureStyle();
-    var tips = diagnoseDefeat(null, { en: isEn() });
-    if (!tips.length) return false;
+    var enFlag = isEn();
+    var rootLine = diagnoseWipeRootCause(null, enFlag);
+    var tips = diagnoseDefeat(null, { en: enFlag });
     var box = document.createElement('div');
     box.className = 'dd-defeat-advisor';
     box.innerHTML = '<div class="dd-defeat-advisor-title">' +
-      (isEn() ? '🧭 Defeat Diagnostic Advisor' : '🧭 战败复盘与提战建议') +
+      (enFlag ? '🧭 Defeat Diagnostic Advisor' : '🧭 战败复盘与一语诊断') +
       '</div>' +
+      '<div class="dd-wipe-root-cause">' + rootLine + '</div>' +
       tips.map(function (t) { return '<div class="dd-defeat-advisor-item">' + t + '</div>'; }).join('');
     var actions = host.querySelector('.prop-actions');
     if (actions) host.insertBefore(box, actions);
@@ -360,6 +408,7 @@
     version: 'm5_r76_v1',
     analyzeSkill: analyzeSkill,
     diagnoseDefeat: diagnoseDefeat,
+    diagnoseWipeRootCause: diagnoseWipeRootCause,
     refreshSkillPreview: refreshSkillPreview,
     injectDefeatAdvisor: injectDefeatAdvisor
   };

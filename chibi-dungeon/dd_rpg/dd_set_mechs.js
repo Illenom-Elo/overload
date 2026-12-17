@@ -89,10 +89,98 @@
     return dealt;
   }
 
+  function _isSetMechEn() {
+    try {
+      if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl && /^en/i.test(dl)) return true;
+        var lb = document.getElementById('btnLangHamlet');
+        if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var raw = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  const SET_MECH_EN_MAP = Object.freeze({
+    s4_nf_ragnarok:  { nameEn: 'Frostbite Shatter',       descEn: 'Detonates frost on targets with 2+ Freeze stacks' },
+    s6_nf_ragnarok:  { nameEn: 'Ragnarok Glacial Decree', descEn: 'Triggers execute & +25% Armor Pen vs 2+ Freeze targets' },
+    s4_nf_blackwood: { nameEn: 'Blackwood Blight Edge',   descEn: 'Hits inflict 3 Blight for 2 rounds' },
+    s6_nf_blackwood: { nameEn: 'Blackwood Blind Mist',    descEn: 'Elemental reactions lower all enemies DODGE by 12' },
+    s4_nf_rune:      { nameEn: 'Odd-Turn Rune Sight',     descEn: 'Odd turn start grants self +8 ACC' },
+    s6_nf_rune:      { nameEn: 'Runic Retribution',       descEn: 'When hit, deals 7 True DMG to attacker and gains SPD' },
+    s4_cm_balor:     { nameEn: 'Balor Scorching Brand',   descEn: 'Crits inflict 4 Burn for 2 rounds' },
+    s6_cm_balor:     { nameEn: 'Balor Backline Gaze',     descEn: 'Pre-attack suppression bonus vs backline Ranks 3–4' },
+    s4_cm_druid:     { nameEn: 'Oakbloom Renewal',        descEn: 'Turn start heals self 5 HP when injured' },
+    s6_cm_druid:     { nameEn: 'Druidic Circle Cleanse',  descEn: 'Turn start cleanses Blighted allies and blesses them' },
+    s4_cm_unseelie:  { nameEn: 'Winter Court Mirage',     descEn: 'On kill, gains +12 DODGE for 2 rounds' },
+    s6_cm_unseelie:  { nameEn: 'Fae Trickster Blind',     descEn: 'When hit, lowers attacker ACC by 15 for 2 rounds' },
+    s4_mh_olympus:   { nameEn: 'Olympian Storm Spark',    descEn: 'Hits apply Lightning Shock stack' },
+    s6_mh_olympus:   { nameEn: 'Zeus Reaction Bolt',      descEn: 'Elemental reactions strike for 11 True DMG & boost DODGE' },
+    s4_mh_duat:      { nameEn: 'Duat Scales Serenity',    descEn: 'Turn start at 30+ Stress calms self by -5 Stress' },
+    s6_mh_duat:      { nameEn: 'Underworld Anthem',       descEn: 'On kill, heals party 6 HP (Torch -5)' },
+    s4_mh_styx:      { nameEn: 'Stygian Iron Aegis',      descEn: 'When hit, condenses +7 Shield' },
+    s6_mh_styx:      { nameEn: 'Styx Execution Edict',    descEn: 'Pre-attack execute boost vs targets at <=45% HP' },
+    s4_ac_babylon:   { nameEn: 'Babylonian Flame Dawn',   descEn: 'Round 1 start restores +10 Torch' },
+    s6_ac_babylon:   { nameEn: 'Ziggurat Radiance',       descEn: 'Turn start at >=70 Torch buffs whole party' },
+    s4_ac_asura:     { nameEn: 'Asura Boiling Blood',     descEn: 'When hit, next turn DMG +16%' },
+    s6_ac_asura:     { nameEn: 'Asura Kill-Reset',        descEn: 'On kill, reduces own skill cooldowns' },
+    s4_ac_naga:      { nameEn: 'Naga Venom Sunder',       descEn: 'Hits shred target PROT by -10 for 2 rounds' },
+    s6_ac_naga:      { nameEn: 'Naga Affliction Hunt',    descEn: 'Pre-attack DMG boost vs targets suffering DoTs' },
+    s4_yh_orochi:    { nameEn: 'Orochi Fang Rend',        descEn: 'Hits inflict 3 Bleed for 2 rounds' },
+    s6_yh_orochi:    { nameEn: 'Eight-Headed Feast',      descEn: 'On kill, heals 10 HP and gains +18% DMG (2 rounds)' },
+    s4_yh_kitsune:   { nameEn: 'Kitsune Dusk Stalk',      descEn: 'Turn start at <=45 Torch grants +10 CRIT' },
+    s6_yh_kitsune:   { nameEn: 'Tamamo Shadow Veil',      descEn: 'When hit, enters 1-turn Stealth (Torch -6)' },
+    s4_yh_raijin:    { nameEn: 'Raijin Drum Cadence',     descEn: 'Turn start grants +2 SPD' },
+    s6_yh_raijin:    { nameEn: 'Thunder Domain Arc',      descEn: 'Elemental reactions deal 6 True DMG to all enemies' },
+    s4_me_bloodsun:  { nameEn: 'Blood-Sun Offering',      descEn: 'Turn start spends 3 HP to raise Torch' },
+    s6_me_bloodsun:  { nameEn: 'Blood-Sun Berserk Edict', descEn: 'Pre-attack berserk DMG boost at <=65% HP' },
+    s4_me_mirror:    { nameEn: 'Obsidian Edge Dull',      descEn: 'When hit, reduces attacker next-turn DMG by -14%' },
+    s6_me_mirror:    { nameEn: 'Smoking Mirror Shove',    descEn: 'Hits forcibly push target back by +1 Rank' },
+    s4_me_jade:      { nameEn: 'Jade Burial Mend',        descEn: 'Elemental reactions heal self 6 HP' },
+    s6_me_jade:      { nameEn: 'Even-Turn Jade Grace',    descEn: 'Even turn start grants party sustain buff' },
+    s4_ra_cthulhu:   { nameEn: 'Abyssal Undertow',        descEn: 'Turn start at <=35 Torch grants +16% DMG' },
+    s6_ra_cthulhu:   { nameEn: 'Rlyeh Whisper Decree',    descEn: 'Low-torch attacks trade slight Stress for burst DMG' },
+    s4_ra_hastur:    { nameEn: 'Yellow Sign Brand',       descEn: 'Hits Mark target for 2 rounds' },
+    s6_ra_hastur:    { nameEn: 'Carcosa Stasis Slow',     descEn: 'Elemental reactions slow target by -4 SPD (2 rounds)' },
+    s4_ra_yog:       { nameEn: 'Yog-Gate Warp',           descEn: 'On kill, warps space-time for +4 SPD' },
+    s6_ra_yog:       { nameEn: 'All-Seeing Gate Cycle',   descEn: 'Every 3rd turn start refreshes skill cooldowns' }
+  });
+
+  var _activeSetMechId = null;
+
   function logMech(state, msg) {
     if (state && Array.isArray(state.log)) {
-      state.log.push({ round: state.round || 1, msg });
+      var outMsg = msg;
+      if (_isSetMechEn() && _activeSetMechId && SET_MECH_EN_MAP[_activeSetMechId]) {
+        var m = SET_MECH_EN_MAP[_activeSetMechId];
+        var tierTag = _activeSetMechId.indexOf('s6_') === 0 ? '6p' : '4p';
+        outMsg = '⚡ [' + tierTag + ' ' + m.nameEn + '] ' + m.descEn + '!';
+      }
+      state.log.push({ round: state.round || 1, msg: outMsg });
     }
+  }
+
+  function getSetMechDisplay(setId, tier, forceEn) {
+    const spec = REGION_SET_MECHS[setId];
+    const entry = spec && spec[tier === 'p6' || tier === 6 ? 'p6' : 'p4'];
+    if (!entry) return null;
+    const m = SET_MECH_EN_MAP[entry.uniqueMechId] || {};
+    const en = typeof forceEn === 'boolean' ? forceEn : _isSetMechEn();
+    return {
+      uniqueMechId: entry.uniqueMechId,
+      name: en ? (m.nameEn || entry.nameZh) : entry.nameZh,
+      desc: en ? (m.descEn || entry.descZh) : entry.descZh,
+      nameZh: entry.nameZh,
+      descZh: entry.descZh,
+      nameEn: m.nameEn || entry.nameZh,
+      descEn: m.descEn || entry.descZh
+    };
   }
 
   const REGION_SET_MECHS = Object.freeze({
@@ -691,7 +779,9 @@
           const icdKey = `${entry.uniqueMechId}:${round}`;
           if (unit._setMechIcd[icdKey]) continue;
 
-          const r = entry.run(state, ctx);
+          _activeSetMechId = entry.uniqueMechId;
+          let r;
+          try { r = entry.run(state, ctx); } finally { _activeSetMechId = null; }
           if (r && r.triggered) {
             unit._setMechIcd[icdKey] = true;
             if (state.stats) {
@@ -711,6 +801,8 @@
 
   const api = {
     REGION_SET_MECHS,
+    SET_MECH_EN_MAP,
+    getSetMechDisplay,
     dispatchRegionSetMech
   };
 

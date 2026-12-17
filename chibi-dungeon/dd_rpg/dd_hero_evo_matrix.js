@@ -67,10 +67,85 @@
     return dealt;
   }
 
+  function _isEvoEn() {
+    try {
+      if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl && /^en/i.test(dl)) return true;
+        var lb = document.getElementById('btnLangHamlet');
+        if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var raw = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  const EVO_EN_MAP = Object.freeze({
+    evo_ds_whale_a:         { nameEn: 'Abyssal Echo Guard',       descEn: 'When hit, splashes 1 Freeze to adjacent foe & gains 1T Riposte' },
+    evo_ds_whale_b:         { nameEn: 'Whale-Tide Bulwark',       descEn: 'Turn start absorbs 6 Stress from frontline ally into +12 Shield' },
+    evo_gpt_dragon_a:       { nameEn: 'Dragonfire Shieldbreak',   descEn: 'Hits on Burning foes push back 1 rank & shatter up to 10 Shield' },
+    evo_gpt_dragon_b:       { nameEn: 'Tyrant Battle Command',    descEn: 'On kill, restores +8 Torch & grants party +2 SPD next round' },
+    evo_claude_flame_a:     { nameEn: 'Sacred Cleanse Chain',     descEn: 'At >=65 Torch turn start, cleanses 1 ally Bleed/Blight & heals +6 HP' },
+    evo_claude_flame_b:     { nameEn: 'Radiant Blind Judgment',   descEn: 'High-torch hits strip Stealth & inflict 2T Blind (-14 ACC)' },
+    evo_gemini_cat_a:       { nameEn: 'Twin-Star Phase Shift',    descEn: 'After elemental reaction, leaps 1 rank & gains 1T Stealth' },
+    evo_gemini_cat_b:       { nameEn: 'Orbital Cooldown Sync',    descEn: 'After elemental reaction, reduces 1 ally cooldowns by -1' },
+    evo_grok_vamp_a:        { nameEn: 'Blood-Mist Bat Evade',     descEn: 'When hit with Bleeding foe present, drains 6 HP & retreats 1 rank' },
+    evo_grok_vamp_b:        { nameEn: 'Crimson Plague Spread',    descEn: 'Killing a Bleeding foe spreads 3 Bleed (2T) to all living enemies' },
+    evo_sd_seed_a:          { nameEn: 'Residual Chain Burst',     descEn: 'Reaction overflow shreds target PROT -14% (2T) & applies Shock' },
+    evo_sd_seed_b:          { nameEn: 'Sporebed Regeneration',    descEn: 'Turn start with >=2 enemy elements heals party +4 HP & -3 Stress' },
+    evo_minimax_conch_a:    { nameEn: 'Riptide Rank Pull',        descEn: 'Hits on backline pull target forward 1 rank & apply Freeze (2T)' },
+    evo_minimax_conch_b:    { nameEn: 'Conch Requiem Echo',       descEn: 'Turn start calms stressed ally (>=45) by -8 Stress & grants +8 Shield' },
+    evo_kimi_moon_a:        { nameEn: 'Moonshadow Counterstep',   descEn: 'Breaking Stealth or hitting Marked foe restores +6 Torch & steps back 1' },
+    evo_kimi_moon_b:        { nameEn: 'Twin-Mark Bounty Chain',   descEn: 'On kill, Marks 2 living enemies (2T) & loots +60G' },
+    evo_glm_fox_a:          { nameEn: 'Nine-Tail Shadow Swap',    descEn: 'Hits from Stealth swap debuffs with target & steal +8 Shield' },
+    evo_glm_fox_b:          { nameEn: 'Dusk-Fox Veil',            descEn: 'At <=40 Torch turn start, grants party +10 DODGE (1T) & self Stealth' },
+    evo_qwen_summon_a:      { nameEn: 'Matrix Intercept Swarm',   descEn: 'When hit, micro-drones counter for 7 True DMG & apply Shock (2T)' },
+    evo_qwen_summon_b:      { nameEn: 'Swarm Corpse Recycle',     descEn: 'Turn start dismantles a corpse into party +6 Shield & +5 Torch' },
+    evo_wenxin_antique_a:   { nameEn: 'Shattered Kiln Thorn',     descEn: 'When hit while shielded, deals 5 True DMG & -8 DODGE to all foes' },
+    evo_wenxin_antique_b:   { nameEn: 'Blue-Porcelain Anchor',    descEn: 'Even turns grant lowest-HP ally +10 Shield & +50% Move Resist' },
+    evo_mistral_baguette_a: { nameEn: 'Waltz Rank Exchange',      descEn: 'Crits swap rank with adjacent ally & grant both +12 DODGE (1T)' },
+    evo_mistral_baguette_b: { nameEn: 'Guillotine Cooldown Reset', descEn: 'Kills from Ranks 1–2 reset all own cooldowns & grant 1T Riposte' },
+    evo_llama_alpaca_a:     { nameEn: 'Hex-Chain Drag',           descEn: 'Hits at >=35 Stress pull foe forward 1 rank & Anchor (2T)' },
+    evo_llama_alpaca_b:     { nameEn: 'Torment Anthem',           descEn: 'When hit at >=40 Stress, reduces allies Stress -5 & restores +5 Torch' },
+    evo_longcat_hunter_a:   { nameEn: 'Charge-Breaker Volley',    descEn: 'Hits on Size 2+ or Boss disrupt charge & inflict 4 Bleed (2T)' },
+    evo_longcat_hunter_b:   { nameEn: 'Hunt-Camp Bastion',        descEn: 'Turn start vs Boss/Giant restores +6 Torch & party +30% Move Resist' },
+    evo_mimo_jester_a:      { nameEn: 'Puppet Shuffle Encore',    descEn: 'Hits swap target with adjacent foe & inflict -15 DODGE (2T)' },
+    evo_mimo_jester_b:      { nameEn: 'Grand Finale Encore',      descEn: 'On kill, leaps to Rank 4, heals party -8 Stress & +10% CRIT next turn' }
+  });
+
+  var _activeEvoId = null;
+
   function logMech(state, msg) {
     if (state && Array.isArray(state.log)) {
-      state.log.push({ round: state.round || 1, msg });
+      var outMsg = msg;
+      if (_isEvoEn() && _activeEvoId && EVO_EN_MAP[_activeEvoId]) {
+        var m = EVO_EN_MAP[_activeEvoId];
+        outMsg = '🌟 [' + m.nameEn + '] ' + m.descEn + '!';
+      }
+      state.log.push({ round: state.round || 1, msg: outMsg });
     }
+  }
+
+  function getEvoBranchDisplay(heroId, branchKey, forceEn) {
+    const spec = HERO_EVO_MATRIX[heroId];
+    const entry = spec && spec[branchKey === 'branchB' ? 'branchB' : 'branchA'];
+    if (!entry) return null;
+    const m = EVO_EN_MAP[entry.evoId] || {};
+    const en = typeof forceEn === 'boolean' ? forceEn : _isEvoEn();
+    return {
+      evoId: entry.evoId,
+      name: en ? (m.nameEn || entry.name) : entry.name,
+      desc: en ? (m.descEn || entry.desc) : entry.desc,
+      nameZh: entry.name,
+      descZh: entry.desc,
+      nameEn: m.nameEn || entry.name,
+      descEn: m.descEn || entry.desc
+    };
   }
 
   const HERO_EVO_MATRIX = Object.freeze({
@@ -513,7 +588,9 @@
 
     state._mechDepth = depth + 1;
     try {
-      const r = entry.apply(state, ctx);
+      _activeEvoId = entry.evoId;
+      let r;
+      try { r = entry.apply(state, ctx); } finally { _activeEvoId = null; }
       if (r && r.triggered) {
         unit._evoIcd[icdKey] = true;
         if (state.stats) {
@@ -529,6 +606,8 @@
 
   const api = {
     HERO_EVO_MATRIX,
+    EVO_EN_MAP,
+    getEvoBranchDisplay,
     dispatchHeroEvolution
   };
 

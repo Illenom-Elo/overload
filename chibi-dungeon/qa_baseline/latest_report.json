@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-16T11:44:13Z",
+  "generated_at_utc": "2026-12-17T00:08:41Z",
   "passed": true,
   "total_cases": 21,
   "cases": [
@@ -157,23 +157,23 @@
       "src": "new_player_pc_1440x900.png"
     },
     "edge_pc_combat.webp": {
-      "kb": 62.8,
+      "kb": 62.6,
       "src": "e2e_frame2_clash.png"
     },
     "edge_mobile_town.webp": {
-      "kb": 37.3,
+      "kb": 36.8,
       "src": "qa_mobile_hamlet.png"
     },
     "edge_mobile_combat.webp": {
-      "kb": 44.9,
+      "kb": 44.0,
       "src": "qa_mobile_combat_375x812.png"
     },
     "edge_mobile_equip.webp": {
-      "kb": 49.4,
+      "kb": 48.8,
       "src": "qa_mobile_equip.png"
     },
     "edge_mobile_landscape.webp": {
-      "kb": 51.9,
+      "kb": 53.4,
       "src": "qa_mobile_landscape_844x390.png"
     }
   },
@@ -603,17 +603,17 @@
     "sprite_count": 18,
     "avg_sprite_pad_pct": 3.81,
     "max_sprite_pad_pct": 3.91,
-    "min_bg_floor_pct": 7.0,
-    "avg_bg_floor_pct": 15.0,
+    "min_bg_floor_pct": 7.2,
+    "avg_bg_floor_pct": 17.9,
     "stage_floor_bottom_px": {
       "m900": 4.0,
       "m960": 4.0,
       "m480": 4.0
     },
     "effective_foot_px": 63.8,
-    "floor_band_px": 67.3,
+    "floor_band_px": 80.4,
     "checks_ok": [
-      "pixel_geometry_mobile_grounding_ok(foot=63.8px<=band=67.3px,pad=3.91%)"
+      "pixel_geometry_mobile_grounding_ok(foot=63.8px<=band=80.4px,pad=3.91%)"
     ],
     "failures": []
   }

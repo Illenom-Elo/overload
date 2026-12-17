@@ -81,9 +81,64 @@
     return dealt;
   }
 
+  function _isGearEn() {
+    try {
+      if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl && /^en/i.test(dl)) return true;
+        var lb = document.getElementById('btnLangHamlet');
+        if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var raw = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  var _GEAR_HOOK_EN = {
+    on_hit: 'On Hit', on_hurt: 'When Hit', on_turn_start: 'Turn Start',
+    on_attack_pre: 'Pre-Attack', on_kill: 'On Kill', on_reaction: 'On Reaction',
+    on_heal: 'On Heal', on_round_end: 'Round End', on_crit: 'On Crit',
+    on_dodge: 'On Dodge', on_stress: 'On Stress', on_ally_hurt: 'Ally Hit'
+  };
+  var _activeGearItemId = null;
+  var _activeGearHook = null;
+
+  var _GEAR_REG_EN = {
+    yomi_hyakki: 'Yomi', mediterranean_hades: 'Mediterranean', rlyeh_abyss: "R'lyeh",
+    ancient_cradle: 'Ancient Cradle', mesoamerica_eclipse: 'Mesoamerica',
+    northern_frost: 'Northern Frost', celtic_mists: 'Celtic Mists'
+  };
+  function _resolveGearEnName(itemId) {
+    try {
+      if (itemId && global && global.DDI18n && typeof global.DDI18n.equipName === 'function') {
+        var loc = global.DDI18n.equipName(itemId);
+        if (loc && !/[\u4e00-\u9fff]/.test(loc)) return loc;
+      }
+    } catch (_) {}
+    var m = String(itemId || '').match(/^([a-z_]+)_eq_(\d+)$/);
+    if (m) {
+      var reg = _GEAR_REG_EN[m[1]] || m[1].replace(/_/g, ' ');
+      var num = parseInt(m[2], 10);
+      var tier = num <= 10 ? 'Mythic' : 'Legendary';
+      return reg + ' ' + tier + ' Gear #' + m[2];
+    }
+    return String(itemId || 'Unique Gear').replace(/_/g, ' ');
+  }
+
   function logMech(state, msg) {
     if (state && Array.isArray(state.log)) {
-      state.log.push({ round: state.round || 1, msg });
+      var outMsg = msg;
+      if (_isGearEn() && _activeGearItemId) {
+        var gName = _resolveGearEnName(_activeGearItemId);
+        var hLabel = _GEAR_HOOK_EN[_activeGearHook] || 'Passive';
+        outMsg = '✨ [' + gName + '] ' + hLabel + ' unique gear effect triggered!';
+      }
+      state.log.push({ round: state.round || 1, msg: outMsg });
     }
   }
 
@@ -433,7 +488,10 @@
         const icdKey = `${entry.uniqueMechId}:${round}`;
         if (unit._nfMechIcd[icdKey]) continue;
 
-        const r = entry.run(state, ctx);
+        _activeGearItemId = itemId;
+        _activeGearHook = entry.hook;
+        let r;
+        try { r = entry.run(state, ctx); } finally { _activeGearItemId = null; _activeGearHook = null; }
         if (r && r.triggered) {
           unit._nfMechIcd[icdKey] = true;
           if (state.stats) {

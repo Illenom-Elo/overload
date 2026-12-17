@@ -11,6 +11,8 @@
 
   const KW_PRIM = /(潮墙格?|熔岩格?|熔壳格?|日冕格?|血池格?|超导地表|超导格?|音域格?|迷雾格?|碎瓷尖刺格?|碎瓷格?|捕兽夹|泥沼格?|香雾格?|剑域格?|蜂巢格?|滞空态?|夜幕态?|昼阳态?|潜行|引信|延迟雷|定时咒|定时印|血链|护链|星索链|导电链|和声链|窃魂链|掩护链|转嫁链|牵丝链|契约链|同步链|护卫|反击|斩杀|打断)/g;
   const KW_CTRL = /(流血|剧毒|灼烧|冻结|寒霜|感电|麻痹|眩晕|定身|致盲|沉默|破甲|护盾|压力|火把|死门|虚弱|易伤)/g;
+  const KW_PRIM_EN = /\b(Zone|Tile|Trap|Tether|Chain|Fuse|Bomb|Guard|Counter|Execute|Interrupt|Airborne|Stealth|Stance|Keystone)\b/gi;
+  const KW_CTRL_EN = /\b(Bleed|Poison|Burn|Freeze|Frost|Shock|Stun|Root|Blind|Silence|Armor|Shield|Stress|Torch|Death's Door|Vulnerable|Weak)\b/gi;
   const KW_NUM = /([+\-≥≤]?\d+(?:\.\d+)?(?:%|回合|层|格|点|T|次)?)/g;
 
   function escHtml(s) {
@@ -59,7 +61,9 @@
       return '\u0001K' + key + '\u0002';
     };
     safe = safe.replace(KW_PRIM, (m) => stash('dd-kw-prim', m));
+    safe = safe.replace(KW_PRIM_EN, (m) => stash('dd-kw-prim', m));
     safe = safe.replace(KW_CTRL, (m) => stash('dd-kw-ctrl', m));
+    safe = safe.replace(KW_CTRL_EN, (m) => stash('dd-kw-ctrl', m));
     safe = safe.replace(KW_NUM, (m) => stash('dd-kw-num', m));
     return safe.replace(/\u0001K([A-Z]+)\u0002/g, (_, k) => tokens[fromAlpha(k)] || '');
   }

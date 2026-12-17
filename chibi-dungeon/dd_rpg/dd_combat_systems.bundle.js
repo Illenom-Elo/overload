@@ -282,6 +282,53 @@
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  function _isBpEn() {
+    try {
+      if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl && /^en/i.test(dl)) return true;
+        var lb = document.getElementById('btnLangHamlet');
+        if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var raw = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  const TILE_ZONE_EN = Object.freeze({
+    tide_wall:          { label: 'Tide Wall',         desc: 'Knocks back melee attacker 1 rank when hit' },
+    magma_strip:        { label: 'Magma Strip',       desc: 'Inflicts Burn on entry or stay' },
+    molten_shell:       { label: 'Molten Shell',      desc: 'Melee attackers suffer guaranteed Burn' },
+    solar_flare_tile:   { label: 'Solar Flare',       desc: 'Inflicts Burn + Mark on entry' },
+    crimson_pool:       { label: 'Crimson Pool',      desc: 'Inflicts Bleed at round end & heals caster' },
+    superconduct_tile:  { label: 'Superconduct Tile', desc: 'Applies Shock + Freeze on entry' },
+    resonance_stage:    { label: 'Resonance Stage',   desc: 'Allies acting here heal Stress + Echo' },
+    iron_bear_trap:     { label: 'Iron Bear Trap',    desc: 'Heavy Bleed + Mark on entry or push' },
+    porcelain_caltrops: { label: 'Porcelain Caltrops', desc: 'Inflicts Bleed on movement entry' },
+    charm_perfume_tile: { label: 'Charm Mist',        desc: 'Actions here apply Vulnerable' },
+    crescent_killzone:  { label: 'Crescent Killzone', desc: 'Triggers follow-up shot on move in/out' }
+  });
+
+  const STANCE_EN = Object.freeze({
+    airborne:            { label: 'Airborne',          skillPrefix: '[Air] ' },
+    grounded_dive:       { label: 'Grounded Dive',     skillPrefix: '[Dive] ' },
+    day_solar:           { label: 'Solar Day',         skillPrefix: '[Solar] ' },
+    night_lunar:         { label: 'Lunar Night',       skillPrefix: '[Lunar] ' },
+    intact_glaze:        { label: 'Intact Glaze',      skillPrefix: '[Glaze] ' },
+    shattered_porcelain: { label: 'Shattered Kiln',    skillPrefix: '[Shatter] ' },
+    bat_swarm:           { label: 'Bat Swarm',         skillPrefix: '[Swarm] ' },
+    forte_allegro:       { label: 'Forte Allegro',     skillPrefix: '[Forte] ' },
+    encore_spotlight:    { label: 'Encore Spotlight',  skillPrefix: '[Encore] ' },
+    dragon_airborne:     { label: 'Dragon Soar',       skillPrefix: '[Soar] ' },
+    twin_night_veil:     { label: 'Twin Night Veil',   skillPrefix: '[Veil] ' },
+    whale_bulwark_form:  { label: 'Bulwark Form',      skillPrefix: '[Bulwark] ' }
+  });
+
   function ensureState(state) {
     if (!state) return;
     if (!state.tileZones) state.tileZones = { hero: {}, enemy: {} };
@@ -317,7 +364,9 @@
     const sKey = side === 'hero' ? 'hero' : 'enemy';
     const r = Math.max(1, Math.min(4, Number(rank) || 1));
     const kind = (spec && spec.kind) || 'iron_bear_trap';
-    const meta = TILE_ZONE_CATALOG[kind] || { label: kind, icon: '✦', color: '#38bdf8', desc: '格位效果' };
+    const _rawTz = TILE_ZONE_CATALOG[kind] || { label: kind, icon: '✦', color: '#38bdf8', desc: _isBpEn() ? 'Tile Effect' : '格位效果' };
+    const _enTz = _isBpEn() ? TILE_ZONE_EN[kind] : null;
+    const meta = _enTz ? Object.assign({}, _rawTz, _enTz) : _rawTz;
     const zone = {
       kind,
       side: sKey,
@@ -429,7 +478,8 @@
     unit.stance = stanceKey;
     if (stanceKey === 'airborne' || stanceKey === 'dragon_airborne') unit.airborneBlockCharges = 1;
     const meta = STANCE_CATALOG[stanceKey];
-    const res = { ok: true, unitUid: unit.uid, prev, stance: stanceKey, label: meta.label, meleeImmune: !!meta.meleeImmune };
+    const _stLabel = (_isBpEn() && STANCE_EN[stanceKey]) ? STANCE_EN[stanceKey].label : meta.label;
+    const res = { ok: true, unitUid: unit.uid, prev, stance: stanceKey, label: _stLabel, meleeImmune: !!meta.meleeImmune };
     if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') global.DDEvents.emit('combat:stance_changed', res);
     return res;
   }
@@ -478,7 +528,7 @@
     if (!Array.isArray(target.delayedBombs)) target.delayedBombs = [];
     const bomb = {
       id: (spec && spec.id) || ('bomb_' + Date.now()),
-      label: (spec && spec.label) || '定时引信',
+      label: (spec && spec.label) || (_isBpEn() ? 'Delayed Fuse' : '定时引信'),
       icon: (spec && spec.icon) || '💣',
       turnsLeft: Math.max(1, Number((spec && spec.turns) || 2)),
       ownerUid: (spec && spec.ownerUid) || '',
@@ -548,7 +598,7 @@
     const link = {
       id: kind + ':' + srcUnit.uid + ':' + dstUnit.uid,
       kind,
-      label: (spec && spec.label) || (kind === 'blood_siphon_transfer' ? '鲜血链接' : (kind === 'guard_share' ? '同潮护链' : '咒缚链接')),
+      label: (spec && spec.label) || (_isBpEn() ? (kind === 'blood_siphon_transfer' ? 'Blood Siphon Link' : (kind === 'guard_share' ? 'Tide Guard Link' : 'Curse Tether')) : (kind === 'blood_siphon_transfer' ? '鲜血链接' : (kind === 'guard_share' ? '同潮护链' : '咒缚链接'))),
       icon: (spec && spec.icon) || (kind === 'blood_siphon_transfer' ? '🩸' : '⛓️'),
       srcUid: srcUnit.uid,
       dstUid: dstUnit.uid,
@@ -2378,13 +2428,88 @@
     return heroes[0];
   }
 
+  function _isBossP1En() {
+    try {
+      if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl && /^en/i.test(dl)) return true;
+        var lb = document.getElementById('btnLangHamlet');
+        if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var raw = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function _titleFromId(id) {
+    return String(id || 'Boss Mechanism')
+      .split('_')
+      .filter(Boolean)
+      .map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); })
+      .join(' ');
+  }
+
+  function _buildEnBossMech(spec) {
+    if (!spec) return null;
+    var nameEn = _titleFromId(spec.mechId);
+    var ps = spec.primSpec || {};
+    var teleEn = '';
+    var counterEn = '';
+    if (spec.primitive === 'tileZone') {
+      var side = ps.side === 'enemy' ? 'Enemy' : 'Hero';
+      var rank = ps.rank || 1;
+      var dur = ps.dur || 2;
+      teleEn = 'Deploys a ' + dur + 'T tile hazard on ' + side + ' Rank ' + rank + ' (' + nameEn + ')';
+      counterEn = 'Reposition off Rank ' + rank + ' or overwrite the tile zone';
+    } else if (spec.primitive === 'unitLink') {
+      var pct = Math.round((ps.ratio || 0.35) * 100);
+      var ldur = ps.dur || 2;
+      teleEn = 'For ' + ldur + 'T, forms a ' + pct + '% fate link (' + nameEn + ')';
+      counterEn = 'Shield the linked hero or cleanse the tether before bursting';
+    } else if (spec.primitive === 'delayedBomb') {
+      var dmg = ps.baseDmg || 12;
+      var turns = ps.turns || 2;
+      var pushNote = ps.detonateOnPush ? ' — detonates immediately if pushed/pulled' : '';
+      teleEn = 'Plants a ' + turns + 'T delayed hex (' + dmg + ' base DMG' + pushNote + ')';
+      counterEn = ps.detonateOnPush ? 'Cleanse before detonation and avoid forced movement' : 'Cleanse or shield target before the countdown expires';
+    } else {
+      var tNote = ps.torchDelta ? ' (Torch ' + (ps.torchDelta > 0 ? '+' : '') + ps.torchDelta + ')' : '';
+      teleEn = 'Shifts into ' + nameEn + ' stance' + tNote;
+      counterEn = 'Adjust Torch light and counter with ranged/status pressure';
+    }
+    return {
+      nameEn: nameEn,
+      telegraphEn: teleEn,
+      counterplayEn: counterEn,
+      labelEn: nameEn
+    };
+  }
+
   function getBossUniqueMechP1(bossId) {
-    return (bossId && BOSS_UNIQUE_MECHS_P1[bossId]) || null;
+    const raw = (bossId && BOSS_UNIQUE_MECHS_P1[bossId]) || null;
+    if (!raw) return null;
+    if (!_isBossP1En()) return raw;
+    const en = _buildEnBossMech(raw);
+    const ps = raw.primSpec ? Object.assign({}, raw.primSpec, { label: en.labelEn }) : raw.primSpec;
+    return Object.assign({}, raw, {
+      nameZh: en.nameEn,
+      nameEn: en.nameEn,
+      telegraphZh: en.telegraphEn,
+      telegraphEn: en.telegraphEn,
+      counterplayZh: en.counterplayEn,
+      counterplayEn: en.counterplayEn,
+      primSpec: ps
+    });
   }
 
   function executeBossUniqueMechP1(state, boss) {
     if (!state || !boss || !BOSS_UNIQUE_MECHS_P1[boss.id]) return null;
-    const spec = BOSS_UNIQUE_MECHS_P1[boss.id];
+    const spec = getBossUniqueMechP1(boss.id);
     const bp = global && global.DDBattlefieldPrimitives;
     let primResult = null;
 
@@ -2406,7 +2531,11 @@
     }
 
     if (Array.isArray(state.log)) {
-      state.log.push(`${spec.icon} [Boss专属·${spec.nameZh}] ${boss.zh_name || boss.id}：${spec.telegraphZh}`);
+      if (_isBossP1En()) {
+        state.log.push(`${spec.icon} [Boss Unique · ${spec.nameZh}] ${boss.en_name || boss.name || boss.id}: ${spec.telegraphZh}`);
+      } else {
+        state.log.push(`${spec.icon} [Boss专属·${spec.nameZh}] ${boss.zh_name || boss.id}：${spec.telegraphZh}`);
+      }
     }
     if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
       global.DDEvents.emit('combat:boss_unique_mech', {
@@ -2862,13 +2991,88 @@
     return heroes[0];
   }
 
+  function _isBossP2En() {
+    try {
+      if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl && /^en/i.test(dl)) return true;
+        var lb = document.getElementById('btnLangHamlet');
+        if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var raw = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function _titleFromId(id) {
+    return String(id || 'Boss Mechanism')
+      .split('_')
+      .filter(Boolean)
+      .map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); })
+      .join(' ');
+  }
+
+  function _buildEnBossMech(spec) {
+    if (!spec) return null;
+    var nameEn = _titleFromId(spec.mechId);
+    var ps = spec.primSpec || {};
+    var teleEn = '';
+    var counterEn = '';
+    if (spec.primitive === 'tileZone') {
+      var side = ps.side === 'enemy' ? 'Enemy' : 'Hero';
+      var rank = ps.rank || 1;
+      var dur = ps.dur || 2;
+      teleEn = 'Deploys a ' + dur + 'T tile hazard on ' + side + ' Rank ' + rank + ' (' + nameEn + ')';
+      counterEn = 'Reposition off Rank ' + rank + ' or overwrite the tile zone';
+    } else if (spec.primitive === 'unitLink') {
+      var pct = Math.round((ps.ratio || 0.35) * 100);
+      var ldur = ps.dur || 2;
+      teleEn = 'For ' + ldur + 'T, forms a ' + pct + '% fate link (' + nameEn + ')';
+      counterEn = 'Shield the linked hero or cleanse the tether before bursting';
+    } else if (spec.primitive === 'delayedBomb') {
+      var dmg = ps.baseDmg || 12;
+      var turns = ps.turns || 2;
+      var pushNote = ps.detonateOnPush ? ' — detonates immediately if pushed/pulled' : '';
+      teleEn = 'Plants a ' + turns + 'T delayed hex (' + dmg + ' base DMG' + pushNote + ')';
+      counterEn = ps.detonateOnPush ? 'Cleanse before detonation and avoid forced movement' : 'Cleanse or shield target before the countdown expires';
+    } else {
+      var tNote = ps.torchDelta ? ' (Torch ' + (ps.torchDelta > 0 ? '+' : '') + ps.torchDelta + ')' : '';
+      teleEn = 'Shifts into ' + nameEn + ' stance' + tNote;
+      counterEn = 'Adjust Torch light and counter with ranged/status pressure';
+    }
+    return {
+      nameEn: nameEn,
+      telegraphEn: teleEn,
+      counterplayEn: counterEn,
+      labelEn: nameEn
+    };
+  }
+
   function getBossUniqueMechP2(bossId) {
-    return (bossId && BOSS_UNIQUE_MECHS_P2[bossId]) || null;
+    const raw = (bossId && BOSS_UNIQUE_MECHS_P2[bossId]) || null;
+    if (!raw) return null;
+    if (!_isBossP2En()) return raw;
+    const en = _buildEnBossMech(raw);
+    const ps = raw.primSpec ? Object.assign({}, raw.primSpec, { label: en.labelEn }) : raw.primSpec;
+    return Object.assign({}, raw, {
+      nameZh: en.nameEn,
+      nameEn: en.nameEn,
+      telegraphZh: en.telegraphEn,
+      telegraphEn: en.telegraphEn,
+      counterplayZh: en.counterplayEn,
+      counterplayEn: en.counterplayEn,
+      primSpec: ps
+    });
   }
 
   function executeBossUniqueMechP2(state, boss) {
     if (!state || !boss || !BOSS_UNIQUE_MECHS_P2[boss.id]) return null;
-    const spec = BOSS_UNIQUE_MECHS_P2[boss.id];
+    const spec = getBossUniqueMechP2(boss.id);
     const bp = global && global.DDBattlefieldPrimitives;
     let primResult = null;
 
@@ -2890,7 +3094,11 @@
     }
 
     if (Array.isArray(state.log)) {
-      state.log.push(`${spec.icon} [Boss专属·${spec.nameZh}] ${boss.zh_name || boss.id}：${spec.telegraphZh}`);
+      if (_isBossP2En()) {
+        state.log.push(`${spec.icon} [Boss Unique · ${spec.nameZh}] ${boss.en_name || boss.name || boss.id}: ${spec.telegraphZh}`);
+      } else {
+        state.log.push(`${spec.icon} [Boss专属·${spec.nameZh}] ${boss.zh_name || boss.id}：${spec.telegraphZh}`);
+      }
     }
     if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
       global.DDEvents.emit('combat:boss_unique_mech', {
@@ -3245,10 +3453,14 @@
     crit:            { hitstopMs: 65, fontSizePx: 22, color: '#fde047', scalePeak: 1.32, shakeClass: 'dd-shake-heavy' },
     primitive_burst: { hitstopMs: 80, fontSizePx: 24, color: '#38bdf8', scalePeak: 1.38, shakeClass: 'dd-shake-heavy' },
     stage2_awaken:   { hitstopMs: 95, fontSizePx: 26, color: '#facc15', scalePeak: 1.46, shakeClass: 'dd-shake-crit' },
+    boss_charge:     { hitstopMs: 55, fontSizePx: 20, color: '#fb7185', scalePeak: 1.28, shakeClass: 'dd-shake-light' },
+    lethal_execute:  { hitstopMs: 85, fontSizePx: 25, color: '#fde047', scalePeak: 1.44, shakeClass: 'dd-shake-crit' },
   };
 
   function classifyImpactTier(ctx) {
     const c = ctx || {};
+    if (c.isLethalExecute) return 'lethal_execute';
+    if (c.isBossCharge) return 'boss_charge';
     if (c.isStage2Awaken) return 'stage2_awaken';
     if (c.isPrimitiveBurst || c.isBombDetonate) return 'primitive_burst';
     if (c.isCrit) return 'crit';
@@ -3287,16 +3499,20 @@
   function renderBossCounterplayStripHtml(boss) {
     if (!boss || (!boss.id && !boss.bossId)) return '';
     const spec = lookupBossUniqueSpec(boss.id || boss.bossId);
-    if (!spec || (!spec.telegraphZh && !spec.counterplayZh)) return '';
-    const mechHtml = spec.telegraphZh
-      ? '<div class="dd-m5-cp-mech">⚡ 机制：' + escHtml(spec.telegraphZh) + '</div>'
+    if (!spec || (!spec.telegraphZh && !spec.counterplayZh && !spec.telegraphEn && !spec.counterplayEn)) return '';
+    const en = isEnDoc();
+    const title = en ? (spec.nameEn || spec.nameZh || '') : (spec.nameZh || spec.nameEn || '');
+    const mechTxt = en ? (spec.telegraphEn || spec.telegraphZh || '') : (spec.telegraphZh || spec.telegraphEn || '');
+    const tipTxt = en ? (spec.counterplayEn || spec.counterplayZh || '') : (spec.counterplayZh || spec.counterplayEn || '');
+    const mechHtml = mechTxt
+      ? '<div class="dd-m5-cp-mech">' + (en ? '⚡ Mech: ' : '⚡ 机制：') + escHtml(mechTxt) + '</div>'
       : '';
-    const tipHtml = spec.counterplayZh
-      ? '<div class="dd-m5-cp-tip">💡 反制：' + escHtml(spec.counterplayZh) + '</div>'
+    const tipHtml = tipTxt
+      ? '<div class="dd-m5-cp-tip">' + (en ? '💡 Counter: ' : '💡 反制：') + escHtml(tipTxt) + '</div>'
       : '';
     return (
       '<div class="dd-m5-counterplay-strip" data-boss-counterplay="' + escHtml(spec.mechId) + '">' +
-        '<div class="dd-m5-cp-head"><span class="dd-m5-cp-badge">' + escHtml(spec.icon || '⚠️') + ' ' + escHtml(spec.nameZh) + '</span></div>' +
+        '<div class="dd-m5-cp-head"><span class="dd-m5-cp-badge">' + escHtml(spec.icon || '⚠️') + ' ' + escHtml(title) + '</span></div>' +
         mechHtml +
         tipHtml +
       '</div>'
@@ -3311,6 +3527,13 @@
     '.dd-m5-cp-badge{font-weight:800;color:#fde047;white-space:nowrap;}',
     '.dd-m5-cp-mech{color:#fca5a5;word-break:break-word;}',
     '.dd-m5-cp-tip{color:#e2e8f0;word-break:break-word;}',
+    '@keyframes ddM5ChargePulse{0%{opacity:0;transform:scale(0.92)}35%{opacity:1;transform:scale(1.03)}100%{opacity:0;transform:scale(1.08)}}',
+    '@keyframes ddM5LethalFlash{0%{opacity:0;transform:scale(0.85)}25%{opacity:1;transform:scale(1.04)}100%{opacity:0;transform:scale(1.12)}}',
+    '.dd-m5-charge-ring{position:absolute;inset:-4px;border-radius:12px;border:2.5px solid #fb7185;box-shadow:0 0 18px rgba(244,63,94,0.72);pointer-events:none;z-index:12;animation:ddM5ChargePulse 880ms ease-out forwards;}',
+    '.dd-m5-lethal-flash{position:absolute;inset:-4px;border-radius:12px;background:radial-gradient(circle,rgba(253,224,71,0.36),rgba(244,63,94,0.22) 60%,transparent 80%);border:2px solid #fde047;pointer-events:none;z-index:12;animation:ddM5LethalFlash 520ms ease-out forwards;}',
+    '.dd-m5-callout-pill{position:absolute;left:50%;top:6px;transform:translateX(-50%);padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:900;white-space:nowrap;pointer-events:none;z-index:14;text-shadow:0 1px 4px rgba(0,0,0,0.9);animation:ddM5PopNum 860ms cubic-bezier(0.16,1,0.3,1) forwards;}',
+    '.dd-m5-callout-pill.is-charge{background:rgba(159,18,57,0.92);color:#ffe4e6;border:1px solid #fb7185;}',
+    '.dd-m5-callout-pill.is-lethal{background:rgba(120,53,15,0.94);color:#fef08a;border:1px solid #fde047;}',
   ].join('\n');
 
   function injectPolishStyles(doc) {
@@ -3323,9 +3546,59 @@
     return true;
   }
 
+  function isEnDoc() {
+    try {
+      if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+        var lb = document.getElementById('btnLangHamlet');
+        if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
+      }
+      if (global && global.localStorage) {
+        if (global.localStorage.getItem('dd_lang') === 'en') return true;
+        var raw = global.localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function spawnCombatMomentFeedback(kind, payload) {
+    if (typeof document === 'undefined') return false;
+    injectPolishStyles(document);
+    const uid = payload && payload.u && payload.u.uid;
+    let host = uid ? document.querySelector('#enemyFormation .dd-unit[data-unit-uid="' + String(uid).replace(/"/g, '') + '"]') : null;
+    if (!host) host = document.querySelector('#enemyFormation .dd-unit');
+    if (!host) return false;
+    const isCharge = kind === 'boss_charge';
+    const fx = document.createElement('div');
+    fx.className = isCharge ? 'dd-m5-charge-ring' : 'dd-m5-lethal-flash';
+    host.appendChild(fx);
+    const pill = document.createElement('div');
+    pill.className = 'dd-m5-callout-pill ' + (isCharge ? 'is-charge' : 'is-lethal');
+    const en = isEnDoc();
+    pill.textContent = isCharge
+      ? (en ? '⚠️ BOSS CHARGE!' : '⚠️ 高危蓄力!')
+      : (en ? '⚡ EXECUTED!' : '⚡ 斩杀!');
+    host.appendChild(pill);
+    setTimeout(function () {
+      try { fx.remove(); } catch (_) {}
+      try { pill.remove(); } catch (_) {}
+    }, isCharge ? 920 : 600);
+    return true;
+  }
+
+  function bindCombatMomentBus() {
+    if (!global.DDEvents || typeof global.DDEvents.on !== 'function' || global.__DD_M5_R133_MOMENT_BUS__) return;
+    global.__DD_M5_R133_MOMENT_BUS__ = true;
+    global.DDEvents.on('combat:boss_charge_warn', function (ev) { spawnCombatMomentFeedback('boss_charge', ev); });
+    global.DDEvents.on('combat:lethal_kill', function (ev) { spawnCombatMomentFeedback('lethal_execute', ev); });
+  }
+
   if (typeof document !== 'undefined') {
     injectPolishStyles(document);
   }
+  bindCombatMomentBus();
 
   const api = {
     IMPACT_TIERS,
@@ -3335,6 +3608,7 @@
     lookupBossUniqueSpec,
     renderBossCounterplayStripHtml,
     injectPolishStyles,
+    spawnCombatMomentFeedback,
   };
 
   global.DDM5CombatFeelPolish = api;
@@ -4557,6 +4831,8 @@
 
   const KW_PRIM = /(潮墙格?|熔岩格?|熔壳格?|日冕格?|血池格?|超导地表|超导格?|音域格?|迷雾格?|碎瓷尖刺格?|碎瓷格?|捕兽夹|泥沼格?|香雾格?|剑域格?|蜂巢格?|滞空态?|夜幕态?|昼阳态?|潜行|引信|延迟雷|定时咒|定时印|血链|护链|星索链|导电链|和声链|窃魂链|掩护链|转嫁链|牵丝链|契约链|同步链|护卫|反击|斩杀|打断)/g;
   const KW_CTRL = /(流血|剧毒|灼烧|冻结|寒霜|感电|麻痹|眩晕|定身|致盲|沉默|破甲|护盾|压力|火把|死门|虚弱|易伤)/g;
+  const KW_PRIM_EN = /\b(Zone|Tile|Trap|Tether|Chain|Fuse|Bomb|Guard|Counter|Execute|Interrupt|Airborne|Stealth|Stance|Keystone)\b/gi;
+  const KW_CTRL_EN = /\b(Bleed|Poison|Burn|Freeze|Frost|Shock|Stun|Root|Blind|Silence|Armor|Shield|Stress|Torch|Death's Door|Vulnerable|Weak)\b/gi;
   const KW_NUM = /([+\-≥≤]?\d+(?:\.\d+)?(?:%|回合|层|格|点|T|次)?)/g;
 
   function escHtml(s) {
@@ -4605,7 +4881,9 @@
       return '\u0001K' + key + '\u0002';
     };
     safe = safe.replace(KW_PRIM, (m) => stash('dd-kw-prim', m));
+    safe = safe.replace(KW_PRIM_EN, (m) => stash('dd-kw-prim', m));
     safe = safe.replace(KW_CTRL, (m) => stash('dd-kw-ctrl', m));
+    safe = safe.replace(KW_CTRL_EN, (m) => stash('dd-kw-ctrl', m));
     safe = safe.replace(KW_NUM, (m) => stash('dd-kw-num', m));
     return safe.replace(/\u0001K([A-Z]+)\u0002/g, (_, k) => tokens[fromAlpha(k)] || '');
   }

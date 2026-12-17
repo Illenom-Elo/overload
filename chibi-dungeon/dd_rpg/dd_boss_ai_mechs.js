@@ -484,8 +484,103 @@
     return BOSS_ARCHETYPES[key];
   }
 
+  function _isBossAiEn() {
+    try {
+      if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl && /^en/i.test(dl)) return true;
+        var lb = document.getElementById('btnLangHamlet');
+        if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var raw = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  const BOSS_TELEGRAPH_EN_MAP = Object.freeze({
+    nf_wolf_t1:  { en: 'Unchained Fenrir Pounce',      hint: 'Stun / Mark / Knockback interrupts pounce' },
+    nf_wolf_t2:  { en: 'Fenrir Sun-Devouring Surge',   hint: 'Burn / Shock reaction shatters frost (Interrupt + Vulnerable)', env: 'Frostbite Howl' },
+    nf_serp_t1:  { en: 'World Serpent Venom Surge',    hint: 'Freeze / Stun interrupts venom tide' },
+    nf_serp_t2:  { en: 'Jormungandr Encircling Blight', hint: 'Freeze / Burn reaction purges venom wave', env: 'Venom Sea Mist' },
+    nf_gi_t1:    { en: 'Frost Giant Glacial Stomp',    hint: 'Sunder / Burn shatters ice armor' },
+    nf_gi_t2:    { en: 'Ymir Eternal Winter Collapse', hint: 'Burn / Bleed reaction shatters glacier', env: 'Permafrost Ground' },
+    nf_wi_t1:    { en: 'Blackwood Witch Hex Chant',    hint: 'Pull / Silence / Stun interrupts chant' },
+    nf_wi_t2:    { en: 'Baba Yaga Iron Mortar Crush',  hint: 'Shock / Curse reaction breaks hex', env: 'Witchwood Miasma' },
+    cm_bal_t1:   { en: 'Balor Evil Eye Opening',       hint: 'Blind / Stun / Mark interrupts gaze' },
+    cm_bal_t2:   { en: 'Scorched Earth Death Ray',     hint: 'Freeze / Shock reaction refracts beam', env: 'Scorching Gaze Mist' },
+    cm_mor_t1:   { en: 'Morrigan Crow Flock Circling', hint: 'AoE reveal / Mark scatters crows' },
+    cm_mor_t2:   { en: 'War-Crow Soul-Rend Formation', hint: 'Burn / Shock reaction scatters flock', env: 'Blood-Cry Crows' },
+    cm_wh_t1:    { en: 'Annwn Wild Hunt Horn',         hint: 'Displacement / Stun breaks charge' },
+    cm_wh_t2:    { en: 'Spectral Hound Stampede',      hint: 'Freeze / Bleed reaction halts stampede', env: 'Wild Hunt Fog' },
+    cm_dr_t1:    { en: 'Ancient Grove Thorn Snare',    hint: 'Burn / Bleed severs thorns' },
+    cm_dr_t2:    { en: 'Celtic Bloodwood Sacrifice',   hint: 'Burn / Curse reaction incinerates grove', env: 'Blood-Thorn Snare' },
+    mh_had_t1:   { en: 'Hades Bident Thrust Charge',   hint: 'Mark / Sunder weakens Stygian armor' },
+    mh_had_t2:   { en: 'Gates of Tartarus Unsealed',   hint: 'Shock / Burn reaction seals gates', env: 'Underworld Weight' },
+    mh_anu_t1:   { en: 'Anubis Scales of Weighing',    hint: 'Stun / Curse disrupts the scales' },
+    mh_anu_t2:   { en: 'Duat Heart-Devouring Verdict', hint: 'Freeze / Bleed reaction breaks judgment', env: 'Weighing of Souls' },
+    mh_med_t1:   { en: 'Medusa Petrifying Gaze',       hint: 'Displacement / Stun evades gaze' },
+    mh_med_t2:   { en: 'Gorgon Stone-Domain Hex',      hint: 'Shock / Freeze reaction shatters stone', env: 'Petrifying Glare' },
+    mh_apo_t1:   { en: 'Apep Sun-Eater Coiling',       hint: 'Torch / Burn repels shadow serpent' },
+    mh_apo_t2:   { en: 'Chaos Serpent Solar Eclipse',  hint: 'Burn / Shock reaction reignites Sun Barque', env: 'Extinguished Sun Barque' },
+    ac_rav_t1:   { en: 'Ravana Ten-Arm Flurry Charge', hint: 'Sunder / Stun interrupts flurry' },
+    ac_rav_t2:   { en: 'Lanka Ten-Headed Demon Dance', hint: 'Freeze / Shock reaction suppresses dance', env: 'Ten-Headed Dread' },
+    ac_tia_t1:   { en: 'Tiamat Primordial Salt Surge', hint: 'Shock / Freeze congeals dark mud' },
+    ac_tia_t2:   { en: 'Chaos Mother World-Swallow',   hint: 'Shock / Burn reaction evaporates tide', env: 'Primordial Black Tide' },
+    ac_kal_t1:   { en: 'Kali Crimson Blade Charge',    hint: 'Stun / Slow interrupts blood dance' },
+    ac_kal_t2:   { en: 'Kali Apocalyptic Frenzy',      hint: 'Freeze / Curse reaction quells frenzy', env: 'Doomsday Blood Drum' },
+    ac_rah_t1:   { en: 'Rahu Demon-Head Eclipse',      hint: 'Torch / Mark interrupts light-drain' },
+    ac_rah_t2:   { en: 'Eternal Night Sun-Swallow',    hint: 'Burn / Shock reaction breaks darkness', env: 'Rahu Eclipse' },
+    yh_oro_t1:   { en: 'Orochi Venom-Flame Breath',    hint: 'Freeze / Sunder severs serpent head' },
+    yh_oro_t2:   { en: 'Eight-Headed Kusanagi Roar',   hint: 'Freeze / Shock reaction subdues heads', env: 'Orochi Toxic Gale' },
+    yh_tam_t1:   { en: 'Tamamo Nine-Tail Charm',       hint: 'Reveal / Mark exposes true fox' },
+    yh_tam_t2:   { en: 'Killing Stone Foxfire Mirage', hint: 'Shock / Bleed reaction shatters stone', env: 'Nine-Tail Bewitchment' },
+    yh_shu_t1:   { en: 'Shuten Oni-Sake Binge',        hint: 'Stun / Blight interrupts drinking' },
+    yh_shu_t2:   { en: 'Oeyama Night Parade Smash',    hint: 'Freeze / Curse reaction sobers & breaks', env: 'Oni-Sake Haze' },
+    yh_rai_t1:   { en: 'Raijin Thunder-Drum Charge',   hint: 'Displacement / Stun breaks drumming' },
+    yh_rai_t2:   { en: 'Takemikazuchi Sky-Bolt',       hint: 'Freeze / Burn reaction grounds lightning', env: 'Sky-Shaking Drums' },
+    me_que_t1:   { en: 'Fallen Quetzal Wind-Blade',    hint: 'Pull / Mark grounds feathered serpent' },
+    me_que_t2:   { en: 'Morning Star Falling Tempest', hint: 'Freeze / Bleed reaction clips wings', env: 'Serpent Hurricane' },
+    me_tez_t1:   { en: 'Smoking Mirror Night Clone',   hint: 'Torch / Reveal shatters obsidian mirror' },
+    me_tez_t2:   { en: 'Tezcatlipoca Obsidian Prison', hint: 'Burn / Shock reaction breaks mirror', env: 'Obsidian Smoke Mirror' },
+    me_hui_t1:   { en: 'Blood-Sun Altar Ignition',     hint: 'Freeze / Stun douses blood altar' },
+    me_hui_t2:   { en: 'Fifth Sun Crimson Nova',       hint: 'Freeze / Curse reaction cools sun-flare', env: 'Blood-Sun Scorch' },
+    me_mic_t1:   { en: 'Mictlan Bone-Lord Summoning',  hint: 'Corpse Clear / Mark interrupts ritual' },
+    me_mic_t2:   { en: 'Nine-Underworld Bone Tide',    hint: 'Burn / Shock reaction purges bone tide', env: 'Underworld Bone Chill' },
+    ra_cth_t1:   { en: 'Cthulhu Rlyeh Dream-Whisper',  hint: 'Stress Heal / Mark / Stun breaks chant' },
+    ra_cth_t2:   { en: 'Great Old One Awakening Tide', hint: 'Freeze / Curse reaction reseals star-gate', env: 'Unspeakable Whispers' },
+    ra_has_t1:   { en: 'Yellow King Sign Unfurling',   hint: 'Displacement / Stun tears yellow robe' },
+    ra_has_t2:   { en: 'Carcosa Twin-Sun Descent',     hint: 'Burn / Shock reaction burns Yellow Sign', env: 'Yellow Sign Daze' },
+    ra_nya_t1:   { en: 'Nyarlathotep Thousand-Mask',   hint: 'Reveal / Mark locks true form' },
+    ra_nya_t2:   { en: 'Crawling Chaos Rank-Shatter',  hint: 'Freeze / Bleed reaction pins masks', env: 'Thousand-Mask Chaos' },
+    ra_yog_t1:   { en: 'Yog-Sothoth Space-Time Gate',  hint: 'Sunder / Shock disrupts dimensional gate' },
+    ra_yog_t2:   { en: 'All-in-One Time-Stop Surge',   hint: 'Shock / Burn reaction closes rift', env: 'Temporal Stasis' }
+  });
+
   function getBossTelegraphs(boss, regionId) {
-    return getBossArchetype(boss, regionId).telegraphs;
+    const raw = getBossArchetype(boss, regionId).telegraphs || [];
+    const enMode = _isBossAiEn();
+    return raw.map((t) => {
+      const m = BOSS_TELEGRAPH_EN_MAP[t.id];
+      if (!m) return t;
+      const out = Object.assign({}, t, {
+        en: m.en,
+        counterHintEn: m.hint
+      });
+      if (enMode) {
+        out.zh = m.en;
+        out.counterHint = m.hint;
+      }
+      if (t.envAffix) {
+        out.envAffix = Object.assign({}, t.envAffix, { en: m.env || t.envAffix.zh });
+        if (enMode && m.env) out.envAffix.zh = m.env;
+      }
+      return out;
+    });
   }
 
   // ===== 6 TACTICAL MONSTER PRIMITIVES =====

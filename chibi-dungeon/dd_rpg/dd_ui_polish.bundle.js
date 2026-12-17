@@ -7369,12 +7369,21 @@
       if (_r11Html) mechHtml = _r11Html + mechHtml;
     }
     if (global.DDMechUiBridge) {
+      var _enTt = isEnglish();
       var _rm = typeof global.DDMechUiBridge.getRelicMechMeta === 'function' ? global.DDMechUiBridge.getRelicMechMeta(s.id) : null;
       var _sm = !_rm && typeof global.DDMechUiBridge.getSetMechMeta === 'function' ? global.DDMechUiBridge.getSetMechMeta(s.id) : null;
-      if (_rm) desc += ' | 【职业圣契·' + _rm.hookZh + '】' + _rm.name;
+      if (_rm) desc += _enTt ? (' | [Class Relic · ' + _rm.hookZh + '] ' + _rm.name) : (' | 【职业圣契·' + _rm.hookZh + '】' + _rm.name);
       else if (_sm) {
-        if (_sm.p4) desc += ' | 【4件机制·' + _sm.p4.hookZh + '】' + (_sm.p4.nameZh || '四件套战术特效') + (_sm.p4.descZh ? '（' + _sm.p4.descZh + '）' : '');
-        if (_sm.p6) desc += ' | 【6件基石·' + _sm.p6.hookZh + '】' + (_sm.p6.nameZh || '六件套基石律令') + (_sm.p6.descZh ? '（' + _sm.p6.descZh + '）' : '');
+        if (_sm.p4) {
+          desc += _enTt
+            ? (' | [4p Mech · ' + _sm.p4.hookZh + '] ' + (_sm.p4.nameZh || '4p Tactical Effect') + (_sm.p4.descZh ? ' (' + _sm.p4.descZh + ')' : ''))
+            : (' | 【4件机制·' + _sm.p4.hookZh + '】' + (_sm.p4.nameZh || '四件套战术特效') + (_sm.p4.descZh ? '（' + _sm.p4.descZh + '）' : ''));
+        }
+        if (_sm.p6) {
+          desc += _enTt
+            ? (' | [6p Keystone · ' + _sm.p6.hookZh + '] ' + (_sm.p6.nameZh || '6p Keystone Decree') + (_sm.p6.descZh ? ' (' + _sm.p6.descZh + ')' : ''))
+            : (' | 【6件基石·' + _sm.p6.hookZh + '】' + (_sm.p6.nameZh || '六件套基石律令') + (_sm.p6.descZh ? '（' + _sm.p6.descZh + '）' : ''));
+        }
       }
     }
     return { label: title, desc: desc, mechHtml: mechHtml };
@@ -7395,7 +7404,7 @@
       if (_uH) {
         var _fc = computeUnitHoTSoTForecast(_uH, { forceEn: isEnglish() });
         if (_fc && _fc.summaryText) {
-          return { label: (_uH.zh_name || '持续恢复'), desc: _fc.summaryText };
+          return { label: (isEnglish() ? (_uH.en_name || _uH.zh_name || 'Regen / HoT') : (_uH.zh_name || '持续恢复')), desc: _fc.summaryText };
         }
       }
     }
@@ -11999,17 +12008,18 @@
       modal.style.cssText = 'position:fixed;inset:0;z-index:10950;background:rgba(6,4,14,0.82);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;';
       document.body.appendChild(modal);
     }
+    var _en = (global.G && global.G.lang === 'en') || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en');
     modal.style.display = 'flex';
     modal.innerHTML =
       '<div style="max-width:400px;width:100%;max-height:92dvh;overflow-y:auto;background:#16102b;border:1.5px solid rgba(251,191,36,0.65);border-radius:16px;padding:14px;color:#f8f5ff;box-sizing:border-box;">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">' +
-          '<strong style="color:#fde68a;font-size:15px;">📸 9:16 战报分享长图</strong>' +
+          '<strong style="color:#fde68a;font-size:15px;">' + (_en ? '📸 9:16 Battle Report Card' : '📸 9:16 战报分享长图') + '</strong>' +
           '<button type="button" id="btnCloseShareCard" class="q-btn q-btn-coral" style="min-width:44px;min-height:44px;">✕</button>' +
         '</div>' +
-        '<img id="ddShareCardImg" src="' + dataUrl + '" alt="9:16 战报长图" style="width:100%;height:auto;border-radius:10px;border:1px solid rgba(167,139,250,0.4);display:block;margin-bottom:10px;">' +
+        '<img id="ddShareCardImg" src="' + dataUrl + '" alt="' + (_en ? '9:16 Battle Report Card' : '9:16 战报长图') + '" style="width:100%;height:auto;border-radius:10px;border:1px solid rgba(167,139,250,0.4);display:block;margin-bottom:10px;">' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-          '<a id="btnDownloadSharePng" href="' + dataUrl + '" download="overload_dd_report_' + daily.dateKey.replace(/-/g, '') + '.png" class="q-btn q-btn-gold" style="flex:1 1 160px;text-align:center;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;justify-content:center;">💾 下载 PNG 战报图</a>' +
-          '<button type="button" id="btnCopyCodeFromModal" class="q-btn" style="flex:1 1 130px;min-height:44px;">🔗 复制构筑码</button>' +
+          '<a id="btnDownloadSharePng" href="' + dataUrl + '" download="overload_dd_report_' + daily.dateKey.replace(/-/g, '') + '.png" class="q-btn q-btn-gold" style="flex:1 1 160px;text-align:center;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;justify-content:center;">' + (_en ? '💾 Download PNG Card' : '💾 下载 PNG 战报图') + '</a>' +
+          '<button type="button" id="btnCopyCodeFromModal" class="q-btn" style="flex:1 1 130px;min-height:44px;">' + (_en ? '🔗 Copy Build Code' : '🔗 复制构筑码') + '</button>' +
         '</div>' +
       '</div>';
 
@@ -12024,7 +12034,7 @@
         if (enc.ok && navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(enc.code).catch(function () {});
         }
-        btnCopy.textContent = enc.ok ? '✅ 已复制 OCD1' : '❌ 生成失败';
+        btnCopy.textContent = enc.ok ? (_en ? '✅ Copied OCD1' : '✅ 已复制 OCD1') : (_en ? '❌ Export Failed' : '❌ 生成失败');
       };
     }
     return { ok: true, width: canvas.width, height: canvas.height, dataUrlLen: dataUrl.length };
@@ -16665,7 +16675,7 @@
     var recHtml = '';
     if (plan.recommendedSkills.length > 0) {
       var names = plan.recommendedSkills.map(function (sk) {
-        return (sk.icon || '✨') + ' ' + escHtml(sk.zh || sk.id);
+        return (sk.icon || '✨') + ' ' + escHtml(en ? (sk.en || sk.zh || sk.id) : (sk.zh || sk.id));
       }).join(' + ');
       recHtml =
         '<div class="dd-ct-plan-row">' +
@@ -16788,6 +16798,13 @@
   'use strict';
 
   var _lastDiffByItem = {};
+  var STAT_EN = {
+    maxHp: 'Max HP', maxHpPct: 'HP%', dmgPct: 'DMG%', crit: 'CRIT%', acc: 'ACC',
+    spd: 'SPD', prot: 'PROT%', dodge: 'DODGE', healPct: 'HEAL%', reactDmgPct: 'React DMG%',
+    bleedRes: 'Bleed Res', blightRes: 'Blight Res', stunRes: 'Stun Res', moveRes: 'Move Res',
+    debuffRes: 'Debuff Res', deathBlowRes: 'Deathblow Res', stressRes: 'Stress Res',
+    dotDmgPct: 'DoT DMG%', shieldPct: 'Shield%'
+  };
 
   function escHtml(s) {
     return String(s == null ? '' : s)
@@ -16914,22 +16931,23 @@
     var diffHtml = '';
     if (lastDiff && Array.isArray(lastDiff.entries) && lastDiff.entries.length > 0) {
       var chips = lastDiff.entries.map(function (e) {
+        var dispName = en ? (STAT_EN[e.key] || e.key) : e.name;
         if (e.kind === 'locked') {
-          return '<span class="dd-rf-chip dd-rf-c-lock">🔒 ' + escHtml(e.name) + ' +' + e.after + '</span>';
+          return '<span class="dd-rf-chip dd-rf-c-lock">🔒 ' + escHtml(dispName) + ' +' + e.after + '</span>';
         }
         if (e.kind === 'up') {
-          return '<span class="dd-rf-chip dd-rf-c-pos">📈 ' + escHtml(e.name) + ' ' + e.before + '→' + e.after + ' (+' + e.delta + ')</span>';
+          return '<span class="dd-rf-chip dd-rf-c-pos">📈 ' + escHtml(dispName) + ' ' + e.before + '→' + e.after + ' (+' + e.delta + ')</span>';
         }
         if (e.kind === 'added') {
-          return '<span class="dd-rf-chip dd-rf-c-pos">🆕 ' + escHtml(e.name) + ' +' + e.after + '</span>';
+          return '<span class="dd-rf-chip dd-rf-c-pos">🆕 ' + escHtml(dispName) + ' +' + e.after + '</span>';
         }
         if (e.kind === 'down') {
-          return '<span class="dd-rf-chip dd-rf-c-neg">📉 ' + escHtml(e.name) + ' ' + e.before + '→' + e.after + ' (' + e.delta + ')</span>';
+          return '<span class="dd-rf-chip dd-rf-c-neg">📉 ' + escHtml(dispName) + ' ' + e.before + '→' + e.after + ' (' + e.delta + ')</span>';
         }
         if (e.kind === 'removed') {
-          return '<span class="dd-rf-chip dd-rf-c-neg">❌ ' + escHtml(e.name) + ' -' + e.before + '</span>';
+          return '<span class="dd-rf-chip dd-rf-c-neg">❌ ' + escHtml(dispName) + ' -' + e.before + '</span>';
         }
-        return '<span class="dd-rf-chip dd-rf-c-eq">＝ ' + escHtml(e.name) + ' +' + e.after + '</span>';
+        return '<span class="dd-rf-chip dd-rf-c-eq">＝ ' + escHtml(dispName) + ' +' + e.after + '</span>';
       }).join('');
       diffHtml =
         '<div id="ddBsReforgeDiffBox" class="dd-rf-diff-box">' +
@@ -19022,6 +19040,23 @@
     'dark+holy': '极光湮灭',
     'holy+dark': '极光湮灭'
   };
+  var REACTION_HINTS_EN = {
+    'fire+ice': 'Melt Burst',
+    'ice+fire': 'Melt Burst',
+    'fire+frost': 'Melt Burst',
+    'frost+fire': 'Melt Burst',
+    'fire+lightning': 'Overload Shock',
+    'lightning+fire': 'Overload Shock',
+    'ice+lightning': 'Superconduct Shred',
+    'lightning+ice': 'Superconduct Shred',
+    'frost+lightning': 'Superconduct Shred',
+    'bleed+poison': 'Toxic Hemorrhage',
+    'poison+bleed': 'Toxic Hemorrhage',
+    'bleed+blight': 'Blight Hemorrhage',
+    'blight+bleed': 'Blight Hemorrhage',
+    'dark+holy': 'Aurora Annihilation',
+    'holy+dark': 'Aurora Annihilation'
+  };
 
   function isEn() {
     try {
@@ -19061,7 +19096,7 @@
       var m = /(\d+)\s*\/\s*(\d+)/.exec(hpText);
       var hp = m ? parseInt(m[1], 10) : 0;
       var maxHp = m ? parseInt(m[2], 10) : 0;
-      var name = ((el.querySelector('.unit-name, .u-name') || {}).textContent || '').trim() || ('敌方#' + (i + 1));
+      var name = ((el.querySelector('.unit-name, .u-name') || {}).textContent || '').trim() || (isEn() ? ('Enemy #' + (i + 1)) : ('敌方#' + (i + 1)));
       var badgeTxt = (el.textContent || '');
       var elems = [];
       if (/灼|🔥|burn|fire/i.test(badgeTxt)) elems.push('fire');
@@ -19130,7 +19165,7 @@
           for (var k = 0; k < e.elems.length; k++) {
             var key = skillObj.element + '+' + e.elems[k];
             if (REACTION_HINTS[key]) {
-              reactionHit = { name: REACTION_HINTS[key], target: e.name };
+              reactionHit = { name: en ? (REACTION_HINTS_EN[key] || REACTION_HINTS[key]) : REACTION_HINTS[key], target: e.name };
               break;
             }
           }
@@ -19246,7 +19281,9 @@
       '.dd-tp-pill.is-warn{background:rgba(248,113,113,0.18);color:#fecaca;border:1px solid rgba(248,113,113,0.45);}',
       '.dd-defeat-advisor{margin:8px 0 6px;padding:8px 10px;border-radius:10px;background:rgba(22,16,44,0.88);border:1px solid rgba(251,191,36,0.38);text-align:left;font-size:11.5px;line-height:1.45;color:#f1ebff;box-sizing:border-box;max-width:100%;}',
       '.dd-defeat-advisor-title{font-weight:900;color:#fcd34d;margin-bottom:4px;font-size:12px;}',
-      '.dd-defeat-advisor-item{margin:3px 0;color:#e2dcf8;}'
+      '.dd-defeat-advisor-item{margin:3px 0;color:#e2dcf8;}',
+      '.dd-wipe-root-cause{margin:0 0 6px;padding:6px 8px;border-radius:7px;background:rgba(244,63,94,0.16);border:1px solid rgba(251,113,133,0.48);color:#ffe4e6;font-size:11.5px;line-height:1.4;}',
+      '.dd-wipe-root-cause b{color:#fda4af;}'
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -19297,6 +19334,33 @@
     return renderPreviewForBtn(active);
   }
 
+  function diagnoseWipeRootCause(diag, en) {
+    var d = diag || (typeof window !== 'undefined' && window.__ddLastCombatDiag) || {};
+    if (d.bossChargeActive) {
+      return en
+        ? '⚡ <b>Root Cause: Uninterrupted Boss Charge</b> — Stun, displace, or trigger an elemental reaction during charge turns.'
+        : '⚡ <b>团灭主因：Boss 高危蓄力未打断</b> — 蓄力回合优先使用眩晕、位移或元素反应破甲打断。';
+    }
+    if ((d.stressDeaths || 0) > 0) {
+      return en
+        ? '🧠 <b>Root Cause: Stress Collapse / Heart Attack</b> — Rest at Tavern/Abbey and bring a stress-healer + torches.'
+        : '🧠 <b>团灭主因：压力崩溃 / 心脏骤停</b> — 回城酒馆或修道院减压，出征带齐减压技能与火把。';
+    }
+    if ((d.dotDeaths || 0) > 0) {
+      return en
+        ? '🩸 <b>Root Cause: Bleed / Burn / Blight DoT</b> — Pack Bandages & Antivenom and cleanse DoTs before Death\'s Door.'
+        : '🩸 <b>团灭主因：流血/灼烧/剧毒持续失血</b> — 出征带齐绷带与解毒剂，濒死门前优先净化持续伤害。';
+    }
+    if (typeof d.torch === 'number' && d.torch < 25) {
+      return en
+        ? '🕯️ <b>Root Cause: Pitch-Dark Shadow Surge (Torch ' + d.torch + ')</b> — Keep torch >=50 to prevent enemy crit & damage spikes.'
+        : '🕯️ <b>团灭主因：火把熄灭触发暗影增伤（火光 ' + d.torch + '）</b> — 进房前补足火光至 50 以上避免暴击惩罚。';
+    }
+    return en
+      ? '🛡️ <b>Root Cause: Frontline Burst / Gear Gap</b> — Use Novice Forge Aid to fill empty slots and focus backline threats first.'
+      : '🛡️ <b>团灭主因：前排承伤与装备覆盖缺口</b> — 优先在铁匠铺补齐空槽装备，战斗中先集火后排威胁。';
+  }
+
   function injectDefeatAdvisor(root) {
     if (typeof document === 'undefined') return false;
     var host = (root || document).querySelector('.dd-settlement-modal .prop-card');
@@ -19304,13 +19368,15 @@
     if (!host.querySelector('#btnDefeatReturn')) return false;
     if (host.querySelector('.dd-defeat-advisor')) return true;
     ensureStyle();
-    var tips = diagnoseDefeat(null, { en: isEn() });
-    if (!tips.length) return false;
+    var enFlag = isEn();
+    var rootLine = diagnoseWipeRootCause(null, enFlag);
+    var tips = diagnoseDefeat(null, { en: enFlag });
     var box = document.createElement('div');
     box.className = 'dd-defeat-advisor';
     box.innerHTML = '<div class="dd-defeat-advisor-title">' +
-      (isEn() ? '🧭 Defeat Diagnostic Advisor' : '🧭 战败复盘与提战建议') +
+      (enFlag ? '🧭 Defeat Diagnostic Advisor' : '🧭 战败复盘与一语诊断') +
       '</div>' +
+      '<div class="dd-wipe-root-cause">' + rootLine + '</div>' +
       tips.map(function (t) { return '<div class="dd-defeat-advisor-item">' + t + '</div>'; }).join('');
     var actions = host.querySelector('.prop-actions');
     if (actions) host.insertBefore(box, actions);
@@ -19347,6 +19413,7 @@
     version: 'm5_r76_v1',
     analyzeSkill: analyzeSkill,
     diagnoseDefeat: diagnoseDefeat,
+    diagnoseWipeRootCause: diagnoseWipeRootCause,
     refreshSkillPreview: refreshSkillPreview,
     injectDefeatAdvisor: injectDefeatAdvisor
   };
@@ -19484,9 +19551,42 @@
       '.dd-vmvp-grade.is-A{background:rgba(56,189,248,0.2);color:#bae6fd;border:1px solid rgba(56,189,248,0.5);}',
       '.dd-vmvp-grade.is-B{background:rgba(167,139,250,0.2);color:#ddd6fe;border:1px solid rgba(167,139,250,0.5);}',
       '.dd-vmvp-pills{display:flex;flex-wrap:wrap;gap:4px;}',
-      '.dd-vmvp-pill{display:inline-flex;align-items:center;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);font-size:10.5px;font-weight:700;color:#e0d8fa;white-space:nowrap;}'
+      '.dd-vmvp-pill{display:inline-flex;align-items:center;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);font-size:10.5px;font-weight:700;color:#e0d8fa;white-space:nowrap;}',
+      '.dd-vmvp-nudge{margin-top:6px;padding:5px 8px;border-radius:7px;background:rgba(16,185,129,0.14);border:1px solid rgba(52,211,153,0.42);color:#a7f3d0;font-size:11px;line-height:1.35;font-weight:700;}'
     ].join('\n');
     document.head.appendChild(st);
+  }
+
+  function computeNextStepNudge(saveObj, en) {
+    var g = saveObj;
+    if (!g && typeof global !== 'undefined' && global.localStorage) {
+      try { g = JSON.parse(global.localStorage.getItem('overload_dd_rpg_save_v1') || 'null'); } catch (_) { g = null; }
+    }
+    if (!g || typeof g !== 'object') return '';
+    var wk = Number(g.week || 1);
+    var used = Math.max(0, Number(g._noviceCraftsUsed || 0));
+    if (wk <= 3 && used < 3 && Number(g.forgeOre || 0) >= 5 && Number(g.gold || 0) >= 90) {
+      var rem = 3 - used;
+      return en
+        ? ('⚒️ Next Step: ' + rem + '/3 Novice Forge Aid crafts ready at Blacksmith — gear up bare slots!')
+        : ('⚒️ 回城推荐：铁匠铺尚有 ' + rem + '/3 次新手特惠锻造可用，优先补齐空槽装备！');
+    }
+    var roster = Array.isArray(g.roster) ? g.roster : [];
+    var partyUids = Array.isArray(g.partyUids) ? g.partyUids : [];
+    var highStress = roster.some(function (h) {
+      return h && (!partyUids.length || partyUids.indexOf(h.uid) !== -1) && Number(h.stress || 0) >= 65;
+    });
+    if (highStress) {
+      return en
+        ? '🍺 Next Step: High-stress hero (>=65) in squad — rest at Tavern or Abbey upon return.'
+        : '🍺 回城推荐：小队已有高压力英雄（≥65），凯旋后建议前往酒馆或修道院减压。';
+    }
+    if (Number(g.heirlooms || 0) >= 2 && Number(g.gold || 0) >= 240) {
+      return en
+        ? '✨ Next Step: Enough resources to forge/enhance gear at Blacksmith or unlock Sanctuary evolutions.'
+        : '✨ 回城推荐：资源充裕，可前往铁匠铺锻造强化或圣殿解锁技能进阶。';
+    }
+    return '';
   }
 
   function injectVictoryCard(root, customStats) {
@@ -19511,7 +19611,7 @@
         '<span class="dd-vmvp-pill">☠️ ' + (en ? 'Kills ' : '击杀 ') + sum.kills + '</span>' +
         '<span class="dd-vmvp-pill">💚 ' + (en ? 'Heals ' : '治疗 ') + sum.heals + '</span>' +
         (sum.deathsDoor > 0 ? ('<span class="dd-vmvp-pill">🕯️ ' + (en ? 'DD Saves ' : '死门抢救 ') + sum.deathsDoor + '</span>') : '') +
-      '</div>';
+      '</div>' + (function () { var n = computeNextStepNudge(null, en); return n ? ('<div class="dd-vmvp-nudge">' + n + '</div>') : ''; })();
     var actions = host.querySelector('.prop-actions');
     if (actions) host.insertBefore(card, actions);
     else host.appendChild(card);
@@ -19534,6 +19634,7 @@
     getStats: function () { return Object.assign({}, stats); },
     resetStats: resetStats,
     computeSummary: computeSummary,
+    computeNextStepNudge: computeNextStepNudge,
     injectVictoryCard: injectVictoryCard
   };
   global.DDVictoryMvpSummary = api;
@@ -20096,6 +20197,12 @@
     weapon: '武器', offhand: '副手', helm: '头盔', armor: '护甲',
     gloves: '护手', boots: '战靴', ring: '戒指', amulet: '护符', trinket: '饰品', relic: '圣物'
   };
+  var SLOT_EN = {
+    hat: 'Hat', weapon_l: 'Left Weapon', weapon_r: 'Right Weapon', clothes: 'Armor', pants: 'Greaves',
+    bracer: 'Bracer', shoes: 'Boots', acc_l: 'Left Ring', acc_r: 'Right Ring', acc_c: 'Relic',
+    weapon: 'Weapon', offhand: 'Offhand', helm: 'Helm', armor: 'Armor',
+    gloves: 'Gloves', boots: 'Boots', ring: 'Ring', amulet: 'Amulet', trinket: 'Trinket', relic: 'Relic'
+  };
 
   function isEn() {
     try {
@@ -20164,14 +20271,14 @@
         filled++;
         var elv = Math.max(0, Number(it.enhance || it.enhanceLv || 0) || 0);
         if (!lowest || elv < lowest.elv) {
-          lowest = { slot: slot, label: en ? slot : (SLOT_ZH[slot] || slot), elv: elv };
+          lowest = { slot: slot, label: en ? (SLOT_EN[slot] || slot) : (SLOT_ZH[slot] || slot), elv: elv };
         }
       } else {
-        emptySlots.push(en ? slot : (SLOT_ZH[slot] || slot));
+        emptySlots.push(en ? (SLOT_EN[slot] || slot) : (SLOT_ZH[slot] || slot));
       }
     }
     return {
-      heroName: heroObj.zh_name || heroObj.name || heroObj.id || 'Hero',
+      heroName: en ? (heroObj.en_name || (global.DD_HERO_BY_ID && global.DD_HERO_BY_ID[heroObj.id] && global.DD_HERO_BY_ID[heroObj.id].en_name) || heroObj.name || heroObj.zh_name || heroObj.id || 'Hero') : (heroObj.zh_name || heroObj.name || heroObj.id || 'Hero'),
       filled: filled,
       totalSlots: totalSlots,
       lowestEnhanceSlot: lowest,

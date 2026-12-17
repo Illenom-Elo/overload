@@ -3822,22 +3822,64 @@
     return null;
   }
 
+  function _isEvoS2En() {
+    try {
+      if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl && /^en/i.test(dl)) return true;
+        var lb = document.getElementById('btnLangHamlet');
+        if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var raw = localStorage.getItem('overload_dd_rpg_save_v1');
+        if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  var _S2_PRIM_EN = {
+    tile_zone:           'Reshapes battlefield tile zones with persistent terrain hazards & triggers',
+    range_rewrite:       'Rewrites attack reach to pierce Guard, Stealth, or Marked targets',
+    unit_link:           'Forms a tactical fate link that shares wards, counters, or damage',
+    rank_disrupt:        'Forces enemy rank disruption and triggers collision/trap chains',
+    delayed_bomb:        'Plants a timed detonation hex that chains with status stacks',
+    stance:              'Unlocks an awakened combat stance with transformed skill mechanics',
+    resource_alchemy:    'Converts Torch, Stress, or Corpses into tactical combat tempo',
+    reaction_cascade:    'Chains elemental reactions into secondary debuffs & team buffs',
+    structural_mutation: 'Awakens a hero-exclusive Stage-2 structural combat mutation'
+  };
+
+  function _s2TitleEn(awId) {
+    var clean = String(awId || 'stage2_awakening').replace(/^[a-z0-9]+_s2_/, '');
+    return clean.split('_').filter(Boolean).map(function (w) {
+      return w.charAt(0).toUpperCase() + w.slice(1);
+    }).join(' ');
+  }
+
   function getStage2QualitativeBranch(heroId, s2Idx) {
     const bIdx = (Number.isInteger(s2Idx) && s2Idx >= 0) ? (s2Idx % 5) : 0;
     const base = STAGE2_QUALITATIVE_BRANCHES[bIdx];
     const heroS2List = getHeroStage2List(heroId);
     const aw = (Array.isArray(heroS2List) && heroS2List[bIdx]) ? heroS2List[bIdx] : null;
     if (aw) {
+      const en = _isEvoS2En();
+      const title = en ? _s2TitleEn(aw.id) : aw.zh;
+      const primKey = aw.primitive || 'structural_mutation';
+      const desc = en ? (_S2_PRIM_EN[primKey] || _S2_PRIM_EN.structural_mutation) : aw.desc;
+      const syn = en ? ('Synergy: ' + title + ' chains with Stage-1 mutation.') : (aw.synergyHook || '');
       return {
         idx: bIdx,
         key: aw.id,
         evoBranch: base.evoBranch,
-        suffix: '·' + aw.zh,
-        tag: aw.zh,
+        suffix: en ? (' · ' + title) : ('·' + aw.zh),
+        tag: title,
         icon: aw.icon || '✦',
-        kitTag: aw.desc,
-        synergyHook: aw.synergyHook || '',
-        primitive: aw.primitive || 'structural_mutation',
+        kitTag: desc,
+        synergyHook: syn,
+        primitive: primKey,
         rule: aw.rule || {},
         branchId: aw.id,
         hook: aw.primitive || 'on_hit',
