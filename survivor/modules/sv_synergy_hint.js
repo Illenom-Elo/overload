@@ -1098,7 +1098,7 @@
     if (!document.getElementById('svM648FusionBorderCss')) {
       const st = document.createElement('style');
       st.id = 'svM648FusionBorderCss';
-      st.textContent = '@keyframes svM648GoldSweep{0%,100%{box-shadow:0 0 0 1.5px rgba(250,204,21,0.58),0 0 12px rgba(250,204,21,0.22);}50%{box-shadow:0 0 0 2px rgba(250,204,21,0.92),0 0 18px rgba(56,189,248,0.34);}}#lvChoices .card.sv-m648-fusion-ready{border-color:rgba(250,204,21,0.85)!important;animation:svM648GoldSweep 2.1s ease-in-out infinite;}';
+      st.textContent = '@keyframes svM648GoldSweep{0%,100%{box-shadow:0 0 0 1.5px rgba(250,204,21,0.58),0 0 12px rgba(250,204,21,0.22);}50%{box-shadow:0 0 0 2px rgba(250,204,21,0.92),0 0 18px rgba(56,189,248,0.34);}}#lvChoices .card.sv-m648-fusion-ready{border-color:rgba(250,204,21,0.85)!important;animation:svM648GoldSweep 2.1s ease-in-out infinite;}#lvChoices .card.sv-m671-synergy-route{border-left:3px solid rgba(56,189,248,0.92)!important;box-shadow:inset 3px 0 12px rgba(56,189,248,0.20);}';
       document.head.appendChild(st);
     }
     watchSynNode(document.getElementById('levelOverlay'), { attributes: true, attributeFilter: ['class', 'style'] }, function (el) {
@@ -1109,6 +1109,9 @@
           document.querySelectorAll('#lvChoices .card').forEach(function (card) {
             const hasOneAway = !!card.querySelector('.sv-m613-oneaway-badge, .sv-synergy-chip');
             card.classList.toggle('sv-m648-fusion-ready', hasOneAway);
+            const txt = (card.textContent || '');
+            const isSynRoute = !hasOneAway && /极寒|冻束|冰核|圣盾战锤|战锤|毒液|蚀毒/.test(txt);
+            card.classList.toggle('sv-m671-synergy-route', isSynRoute);
           });
         } catch (_) {}
       }

@@ -11,6 +11,7 @@
   'use strict';
   if (typeof window === 'undefined' || window.__SV_STARTER_BUILDS_INIT__) return;
   window.__SV_STARTER_BUILDS_INIT__ = true;
+  function _readMetaSafeSb() { try { return JSON.parse(localStorage.getItem('survivor_meta_v2') || '{}') || {}; } catch (_) { return {}; } }
 
   const PRESETS = [
     { id: 'rail', label: '⚡ 磁轨雷暴', tip: '脉冲主炮 + 连锁电弧', shortTip: '脉冲+电弧', target: '磁轨雷暴', keywords: ['脉冲主炮', '连锁电弧'] },
@@ -405,7 +406,7 @@
         });
         const lbl = strip.querySelector('#svStarterLabel');
         let isVetStarter = false;
-        try { const rm = JSON.parse(localStorage.getItem('survivor_meta_v2') || '{}'); isVetStarter = Boolean((Array.isArray(rm.vaultGears) && rm.vaultGears.length > 0) || (Number(rm.runs) || 0) >= 3); } catch (_) {}
+        const rm = _readMetaSafeSb(); isVetStarter = Boolean((Array.isArray(rm.vaultGears) && rm.vaultGears.length > 0) || (Number(rm.runs) || 0) >= 3);
         if (lbl) lbl.textContent = poolHits >= 3 ? `热门融合流派(${poolHits}/${PRESETS.length}·👑全流派天胡)：` : (poolHits >= 2 ? `热门融合流派(${poolHits}/${PRESETS.length}·${isVetStarter ? '⚔老兵双线开荒' : '✨新手直抄'})：` : (poolHits > 0 ? `热门融合流派(${poolHits}/${PRESETS.length}${!isVetStarter ? '·✨新手直抄' : ''})：` : '热门融合流派：'));
       } catch (_) {}
     }
@@ -434,8 +435,7 @@
     startCareerMilestoneBarReady: true,
     renderCareerMilestoneBar: function () {
       try {
-        let meta = {};
-        try { meta = JSON.parse(localStorage.getItem('survivor_meta_v2') || '{}'); } catch (_) {}
+        const meta = _readMetaSafeSb();
         const runs = Math.max(0, Number(meta.runs) || 0);
         const tiers = [3, 10, 25, 50, 100];
         const nextGoal = tiers.find((t) => runs < t) || (Math.ceil((runs + 1) / 50) * 50);

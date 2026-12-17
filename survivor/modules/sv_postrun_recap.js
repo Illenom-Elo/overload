@@ -8,6 +8,7 @@
   'use strict';
   if (typeof window === 'undefined' || window.__SV_POSTRUN_RECAP_INIT__) return;
   window.__SV_POSTRUN_RECAP_INIT__ = true;
+  function _readMetaSafePr() { try { return JSON.parse(localStorage.getItem('survivor_meta_v2') || '{}') || {}; } catch (_) { return {}; } }
 
   // M645 [红队·减法]: Shared single-observer-per-overlay registry (replaces 7 duplicate MutationObservers)
   const _recapWatchers = new Map();
@@ -114,17 +115,12 @@
       #pauseOverlay button, #pauseOverlay .btn { min-width: 40px !important; min-height: 40px !important; touch-action: manipulation; }
     }
     @media (max-width: 900px), (max-height: 520px) {
+      /* M679 [红队·减法]: Normal-flow actions prevent sticky bar from overlapping micro-achievement text on 360px screens */
       #overOverlay #svPostRunRecap { overflow: visible !important; }
       #overOverlay .sv-recap-actions {
-        position: sticky !important;
-        bottom: 0 !important;
-        z-index: 9 !important;
-        background: linear-gradient(180deg, rgba(13, 18, 38, 0.88) 0%, rgba(13, 18, 38, 0.98) 30%) !important;
-        backdrop-filter: blur(8px);
-        border-top: 1px solid rgba(148, 163, 184, 0.28);
-        padding: 8px 6px 6px !important;
-        margin: 8px -6px -4px !important;
-        border-radius: 0 0 10px 10px;
+        position: static !important;
+        padding: 6px 0 2px !important;
+        margin: 8px 0 4px !important;
       }
     }
     @media (max-height: 460px) {
@@ -1136,8 +1132,7 @@
     renderRecapCodexBadge: function (container) {
       try {
         const host = container || document.getElementById('svRecapCopyBtn')?.parentElement || document.getElementById('svPostRunRecap');
-        let meta = {};
-        try { meta = JSON.parse(localStorage.getItem('survivor_meta_v2') || '{}'); } catch (_) {}
+        const meta = _readMetaSafePr();
         const vaultCnt = Array.isArray(meta.vaultGears) ? meta.vaultGears.length : 0;
         const unlockedCnt = Array.isArray(meta.unlockedWeapons) ? meta.unlockedWeapons.length : (Array.isArray(meta.codex) ? meta.codex.length : 0);
         if (!host) return { rendered: false, readOnly: true, vaultCnt: vaultCnt, unlockedCnt: unlockedCnt };
@@ -1165,8 +1160,7 @@
       try {
         const panel = document.querySelector('#overOverlay .panel') || document.getElementById('svPostRunRecap');
         const list = Array.isArray(newGears) ? newGears : [];
-        let meta = {};
-        try { meta = JSON.parse(localStorage.getItem('survivor_meta_v2') || '{}'); } catch (_) {}
+        const meta = _readMetaSafePr();
         const vaultTotal = Array.isArray(meta.vaultGears) ? meta.vaultGears.length : 0;
         const added = list.length;
         if (!panel) return { rendered: false, readOnly: true, added: added, vaultTotal: vaultTotal };

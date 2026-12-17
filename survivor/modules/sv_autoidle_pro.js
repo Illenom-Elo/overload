@@ -175,7 +175,6 @@
     } catch (_) {}
   }
 
-  setInterval(checkAutoIdleAntiStuck, 500);
 
   function benchmark300(stepsCount) {
     try {
@@ -384,7 +383,19 @@
   let lastIdleTickTs = 0;
     let prevIdleBossDefeated = false;
     let bossClearResumeUntil = 0;
+    let _m666AiTick = 0;
+    // M666 [红队·减法]: Unified 300ms auto-idle loop (merged anti-stuck & 15s pool sweep, -2 setIntervals)
     setInterval(function () {
+      _m666AiTick++;
+      if (_m666AiTick % 2 === 0) { try { checkAutoIdleAntiStuck(); } catch (_) {} }
+      if (_m666AiTick % 50 === 0) {
+        try {
+          const stSw = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+          if (stSw && stSw.mode === 'play' && !stSw.paused && window.__svAutoIdlePro && typeof window.__svAutoIdlePro.sweepLongRunPools === 'function') {
+            window.__svAutoIdlePro.sweepLongRunPools(260);
+          }
+        } catch (_) {}
+      }
       const s = (typeof state !== 'undefined' ? state : window.state);
       const active = Boolean(s && s.mode === 'play' && ((s.settings && s.settings.lightAutoMove) || s.ecoMode));
       const curBossDef = Boolean(s && s.bossDefeated);
@@ -742,16 +753,7 @@
       } catch (_) { return { swept: false, trimmedParticles: 0, cleanedNodes: 0 }; }
     };
     window.__svAutoIdlePro = autoApi2;
-    if (!window.__svM610PoolSweepInit) {
-      window.__svM610PoolSweepInit = true;
-      setInterval(function () {
-        try {
-          const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
-          if (!st || st.mode !== 'play' || st.paused) return;
-          autoApi2.sweepLongRunPools(260);
-        } catch (_) {}
-      }, 15000);
-    }
+    window.__svM610PoolSweepInit = true;
   } catch (_) {}
 
   // M615: Sustained low FPS (<32fps for 3s) opt-in 1.8s power-save hint pill (once per run, mutex with #tutCard & overlays, never mutates settings)
@@ -913,6 +915,27 @@
       } catch (_) { return { bossActive: false, safeOrbit: true, distPx: null, readOnly: true }; }
     };
     window.__svAutoIdlePro = autoApi7;
+  } catch (_) {}
+
+
+  // M661 [蓝队·加法]: Zero-DOM smooth steering damping during dense Boss fan-bullet waves (prevents jitter, read-only pure vector math)
+  try {
+    const autoApi8 = window.__svAutoIdlePro || {};
+    const _steerState = { vx: 0, vy: 0 };
+    autoApi8.bossFanSteerDampingReady = true;
+    autoApi8.computeDampedBossFanSteer = function (rawVx, rawVy, bulletDensity) {
+      const rx = Number.isFinite(Number(rawVx)) ? Number(rawVx) : 0;
+      const ry = Number.isFinite(Number(rawVy)) ? Number(rawVy) : 0;
+      const dens = Math.max(0, Number(bulletDensity) || 0);
+      const alpha = dens >= 12 ? 0.32 : (dens >= 6 ? 0.48 : 0.72);
+      const nx = _steerState.vx + (rx - _steerState.vx) * alpha;
+      const ny = _steerState.vy + (ry - _steerState.vy) * alpha;
+      const mag = Math.hypot(nx, ny);
+      _steerState.vx = mag > 1 ? nx / mag : nx;
+      _steerState.vy = mag > 1 ? ny / mag : ny;
+      return { vx: Number(_steerState.vx.toFixed(4)), vy: Number(_steerState.vy.toFixed(4)), alpha: alpha, damped: dens >= 6 };
+    };
+    window.__svAutoIdlePro = autoApi8;
   } catch (_) {}
 
 })();

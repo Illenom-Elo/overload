@@ -289,6 +289,7 @@ button, .card, .pill-opt, .w-slot, .tab-btn, .eco-q-btn { touch-action: manipula
   .desk-only-hint { display: none !important; }
   .lv-op-btn { min-height: 32px; padding: 4px 8px; }
   .hud-right.mob-folded .hud-sec-btn { display: none !important; }
+  @media (max-width: 420px) { .hud-right.mob-folded #btnBuild, .hud-right.mob-folded #btnMarket { display: none !important; } }
   #btnHudMore { display: inline-flex !important; }
   /* 移动端默认隐藏次要状态胶囊（怪属性倍率、诅咒/狂赌/印记/波次标签、组合技折叠按钮），点「更多▾」一键展开，彻底释放上方战斗视野 */
   #hud:not(.mob-hud-expanded) #enemyModPill,
@@ -1699,7 +1700,6 @@ body.ui-compact .combo-prev-full{display:none !important;}
           </div>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
             <button type="button" class="ui-detail-toggle" title="切换简略/详细数值显示（快捷键 Alt）">简略模式 ⇄ 详数</button>
-            <a id="btnOpenDdMode" href="dd_mode.html" class="pill-opt" style="font-size:11px;border-color:rgba(212,175,55,0.75);color:#ffd166;text-decoration:none;font-weight:700;">🏰 暗黑地牢模式</a>
             <button id="btnStartReplayTut" type="button" class="pill-opt" style="font-size:11px;border-color:rgba(110,243,197,0.55);color:#6ef3c5;">🎓 新手教程</button>
             <button id="btnArtModeBadge" type="button" class="art-status-badge" title="点击在外置高清美术与内置几何兜底模式间切换">🎨 美术资源: 加载中...</button>
           </div>
@@ -2476,7 +2476,7 @@ const GAME_DATA = {
       id: 'venom_spitter', name: '腐蚀毒炮', icon: '☣', color: '#8be87a',
       tags: ['弹道', '范围'],
       desc: '发射高能剧毒酸液弹，命中后留下腐蚀毒潭削减治疗并持续熔毁敌群。',
-      baseDmg: 74, cd: 0.42, speed: 760, pierce: 2, count: 1, range: 520,
+      baseDmg: 102, cd: 0.38, speed: 760, pierce: 2, count: 1, range: 520,
       lv3: [
         { id: 'acid_pool', name: '强酸腐蚀池', desc: '命中必定生成持续3秒的友善腐蚀毒潭叠加剧毒与破甲', addTags: [] },
         { id: 'venom_fan', name: '三联毒液弹', desc: '单轮弹道+2形成扇形齐射，叠加剧毒与流血', addTags: [] },
@@ -2635,7 +2635,7 @@ const GAME_DATA = {
     },
     cryo_beam: {
       id: 'cryo_beam', name: '极寒冻光束', icon: '❄', color: '#7ce8ff',
-      tags: ['射线', '范围'], cd: 0.62, baseDmg: 62, range: 920,
+      tags: ['射线', '范围'], cd: 0.56, baseDmg: 76, range: 920,
       desc: '高频穿透极寒冷冻光束，极速叠满冻结引爆高频碎冰伤害',
       lv3: [
         { id: 'twin_cryo',        name: '双束冻光', desc: '额外发射1道极寒光束锁定次近目标', addTags: [] },
@@ -2737,7 +2737,7 @@ const GAME_DATA = {
 ,
     aegis_hammer: {
       id: 'aegis_hammer', name: '圣盾脉冲锤', icon: '🛡', color: '#6ef3c5',
-      tags: ['近战', '范围'], cd: 0.95, baseDmg: 96, radius: 205, range: 340,
+      tags: ['近战', '范围'], cd: 0.95, baseDmg: 112, radius: 205, range: 340,
       desc: '近身砸出脉冲反震波叠[破甲]+[感电]并回6%护盾；受击自动免费反击(0.9s冷却)',
       lv3: [
         { id: 'ah_thorns',     name: '荆棘反震波', desc: '反击伤害+65%并附加2层流血', addTags: [] },
@@ -10414,7 +10414,7 @@ function updateWeapons(dt) {
       aoeDamage(p.x, p.y, rad, dmg + shdBonus + hpBonus, cfg.name, cfg.color, 'sunder', 2);
       forEachEnemyNear(p.x, p.y, rad, (en) => {
         applyStatus(en, 'shock', hasWBr(w, 'evo3', 'ah_shock_slam') ? 2 : 1);
-        if (hasWBr(w, 'evo3', 'ah_thorns') || hasWBr(w, 'evo9', 'ah_omega_blood')) applyStatus(en, 'bleed', 2); if (w.lv >= 5 && !en.dead) dealDamage(en, Math.min(dmg * 1.6, (en.isBoss ? en.maxHp * 0.0045 : en.maxHp * 0.035) * (1 + (s.damageReduction || 0))), cfg.name, { color: '#6ef3c5', ignoreFront: true, noCrit: true });
+        if (hasWBr(w, 'evo3', 'ah_thorns') || hasWBr(w, 'evo9', 'ah_omega_blood')) applyStatus(en, 'bleed', 2); if (w.lv >= 5 && !en.dead) dealDamage(en, Math.min(dmg * 2.5, (en.isBoss ? en.maxHp * 0.008 : en.maxHp * 0.035) * (1 + (s.damageReduction || 0))), cfg.name, { color: '#6ef3c5', ignoreFront: true, noCrit: true });
         if (hasWBr(w, 'evo6', 'ah_gravity_slam') && !en.isBoss && !en.isNeutralZoneBoss) { const dx = p.x - en.x, dy = p.y - en.y, d = Math.hypot(dx, dy) || 1; en.x += (dx / d) * Math.min(85, d * 0.45); en.y += (dy / d) * Math.min(85, d * 0.45); applyEnemyFreeze(en, 0.6); }
       });
       gainShield(Math.round(s.maxShield * 0.06));
@@ -16113,6 +16113,8 @@ function render() {
   const p = state.player;
   const camX = state.cam.x, camY = state.cam.y;
   const zoom = _isPrev ? Math.min(W / 380, H / 155) : (GAME_DATA.VIEWS[state.viewIdx].zoom * (W < H ? 0.78 : 1));
+  if (!_isPrev && state.cam) state.cam.zoom = zoom;
+  if (!window.getActiveZoom) window.getActiveZoom = () => (state.cam && state.cam.zoom) || 0.86;
   const sx = (!_isPrev && state.cam.shake > 0) ? rand(-state.cam.shake, state.cam.shake) : 0;
   const sy = (!_isPrev && state.cam.shake > 0) ? rand(-state.cam.shake, state.cam.shake) : 0;
 
@@ -16440,7 +16442,9 @@ function render() {
   const _tacZone = !!state.settings?.tacticalClarity;
   let _fZoneCnt = 0, _bhCnt = 0, _slCntFrame = 0, _bhDrawn = 0, _fjDrawn = 0;
   for (let zi = 0; zi < state.zones.length; zi++) { const zk = state.zones[zi].kind; if (zk === 'blackhole') _bhCnt++; else if (zk === 'slash') _slCntFrame++; if (zk !== 'enemy_fire' && zk !== 'enemy_poison' && zk !== 'enemy_flame_jet' && zk !== 'prism_crystal' && zk !== 'boss_burst' && zk !== 'death_dissolve') _fZoneCnt++; }
-  const _fZoneFade = clamp(1 - Math.max(0, _fZoneCnt - 6) / 28, 0.32, 0.85) * (_tacZone ? 0.38 : 1.0);
+  let _nearAllyZones = 0; const _pzx = state.player ? state.player.x : 0, _pzy = state.player ? state.player.y : 0; for (let zi = 0; zi < state.zones.length; zi++) { const z0 = state.zones[zi]; if (z0 && z0.kind !== 'enemy_fire' && z0.kind !== 'enemy_poison' && z0.kind !== 'enemy_flame_jet' && z0.kind !== 'prism_crystal' && z0.kind !== 'boss_burst' && z0.kind !== 'death_dissolve' && Math.hypot(z0.x - _pzx, z0.y - _pzy) <= 280) _nearAllyZones++; }
+  const _defAllyOp = (window.innerWidth <= 780) ? 0.6 : 0.85; const _allyOp = Number.isFinite(state.settings?.allyVfxOpacity) ? state.settings.allyVfxOpacity : _defAllyOp; const _nearDamp = _nearAllyZones >= 3 ? (1 / Math.sqrt(_nearAllyZones)) : 1.0;
+  const _fZoneFade = clamp(1 - Math.max(0, _fZoneCnt - 6) / 28, 0.32, 0.85) * (_tacZone ? 0.38 : 1.0) * _allyOp * _nearDamp;
   const _bhStackFade = _bhCnt > 2 ? Math.max(0.24, 1 / Math.pow(_bhCnt - 1, 0.56)) : 1.0;
   const _slStackFadeFrame = _slCntFrame > 2 ? Math.max(0.42, 1 / Math.pow(_slCntFrame - 1, 0.48)) : 1.0;
   let _vfxRingDrawn = 0, _vfxDissolveDrawn = 0, _vfxMuzzleDrawn = 0, _vfxCritDrawn = 0, _vfxSlashDrawn = 0;
@@ -16465,7 +16469,7 @@ function render() {
       ctx.save(); ctx.translate(z.x, z.y);
       if (_bhSpr) {
         ctx.save(); ctx.rotate(-state.time * 2.0);
-        ctx.globalCompositeOperation = (_bhCnt > 2 || state.zones.length > 14) ? 'source-over' : 'lighter';
+        ctx.globalCompositeOperation = ((z.r || 0) > 90 || _bhCnt > 2 || state.zones.length > 14) ? 'source-over' : 'lighter'; ctx.globalAlpha = Math.min(ctx.globalAlpha, 0.45 * _allyOp);
         ctx.globalAlpha = _bhA * 0.56 * _bhStackFade;
         const _suck = 1.04 - 0.08 * ((state.time * 1.6) % 1);
         const _bs = z.r * 2.15 * _suck;
@@ -16681,7 +16685,7 @@ function render() {
       if (isEnemy) {
         const _pfSpr = ART_ENGINE.get(z.vfxSpr || 'vfx_mage_meteor_flare');
         if (_pfSpr) {
-          ctx.save(); if (state.zones.length <= 16) { ctx.rotate(-state.time * 0.7); ctx.globalCompositeOperation = 'lighter'; }
+          ctx.save(); if (state.zones.length <= 16) { ctx.rotate(-state.time * 0.7); ctx.globalCompositeOperation = (z.r || 0) > 90 ? 'source-over' : 'lighter'; if ((z.r || 0) > 90) ctx.globalAlpha = Math.min(ctx.globalAlpha, 0.45 * _allyOp); }
           ctx.globalAlpha = alpha * 0.62;
           const _pfs = z.r * 2.15;
           ctx.drawImage(_pfSpr, -_pfs * 0.5, -_pfs * 0.5, _pfs, _pfs);
@@ -16698,7 +16702,7 @@ function render() {
         // 我方火海：通透发光焰莲贴图（lighter控低透明度，去死板圆框）
         const _pfSpr = ART_ENGINE.get('vfx_p_fire');
         if (_pfSpr) {
-          ctx.save(); if (state.zones.length <= 16) { ctx.rotate(state.time * 0.75); ctx.globalCompositeOperation = 'lighter'; }
+          ctx.save(); if (state.zones.length <= 16) { ctx.rotate(state.time * 0.75); ctx.globalCompositeOperation = (z.r || 0) > 90 ? 'source-over' : 'lighter'; if ((z.r || 0) > 90) ctx.globalAlpha = Math.min(ctx.globalAlpha, 0.45 * _allyOp); }
           ctx.globalAlpha = alpha * 0.48 * _zMul;
           const _pfs = z.r * 2.15;
           ctx.drawImage(_pfSpr, -_pfs * 0.5, -_pfs * 0.5, _pfs, _pfs);
@@ -17859,7 +17863,7 @@ function render() {
 
   // 9. 玩家弹幕（柔雾星芒光效 · 零逐发 save/restore · 高密度自适应淡化防泛白）
   ctx.save();
-  const _tacFade = (state.settings?.tacticalClarity ? 0.45 : 1.0) * (Number.isFinite(state.settings?.allyVfxOpacity) ? state.settings.allyVfxOpacity : 1.0);
+  const _tacFade = (state.settings?.tacticalClarity ? 0.45 : 1.0) * (Number.isFinite(state.settings?.allyVfxOpacity) ? state.settings.allyVfxOpacity : (window.innerWidth <= 780 ? 0.6 : 1.0));
   const _projComp = state.projectiles.length > 32 ? 'source-over' : 'lighter';
   ctx.globalCompositeOperation = _projComp;
   ctx.globalAlpha = clamp(1 - Math.max(0, state.projectiles.length - 36) / 170, 0.32, 0.88) * _tacFade;
@@ -18193,7 +18197,7 @@ function render() {
 
   // 10. 三层高能激光与电弧（高密度自适应淡化防泛白）
   ctx.save();
-  const _beamFade = clamp(1 - Math.max(0, state.beams.length - 12) / 42, 0.28, 0.88) * (state.settings?.tacticalClarity ? 0.45 : 1.0) * (Number.isFinite(state.settings?.allyVfxOpacity) ? state.settings.allyVfxOpacity : 1.0);
+  const _beamFade = clamp(1 - Math.max(0, state.beams.length - 12) / 42, 0.28, 0.88) * (state.settings?.tacticalClarity ? 0.45 : 1.0) * (Number.isFinite(state.settings?.allyVfxOpacity) ? state.settings.allyVfxOpacity : (window.innerWidth <= 780 ? 0.6 : 1.0));
   const _denseBeams = state.beams.length > 10;
   ctx.globalCompositeOperation = _denseBeams ? 'source-over' : 'lighter';
   ctx.lineCap = _denseBeams ? 'butt' : 'round'; ctx.lineJoin = _denseBeams ? 'miter' : 'round';
@@ -18233,7 +18237,7 @@ function render() {
       ctx.rotate(ba);
       ctx.strokeStyle = bm.color;
       ctx.lineWidth = 2.2;
-      ctx.globalAlpha = a * 0.85 * (state.settings?.tacticalClarity ? 0.45 : 1.0) * (Number.isFinite(state.settings?.allyVfxOpacity) ? state.settings.allyVfxOpacity : 1.0);
+      ctx.globalAlpha = a * 0.85 * (state.settings?.tacticalClarity ? 0.45 : 1.0) * (Number.isFinite(state.settings?.allyVfxOpacity) ? state.settings.allyVfxOpacity : (window.innerWidth <= 780 ? 0.6 : 1.0));
       for (let ri = 1; ri <= 5; ri++) {
         ctx.beginPath();
         ctx.ellipse(bLen * (ri / 6), 0, 5.5 * exp, (15 + ri * 1.4) * exp, 0, 0, Math.PI * 2);
@@ -18246,7 +18250,7 @@ function render() {
   const _densePts = state.particles.length > 50 || _lowP;
   for (const pt of state.particles) {
     if (Math.abs(pt.x - state.cam.x) > cullW || Math.abs(pt.y - state.cam.y) > cullH) continue;
-    ctx.fillStyle = pt.color; ctx.globalAlpha = clamp(pt.life * 2.0, 0, 0.92) * (state.settings?.tacticalClarity ? 0.35 : 1.0) * (Number.isFinite(state.settings?.allyVfxOpacity) ? state.settings.allyVfxOpacity : 1.0);
+    ctx.fillStyle = pt.color; ctx.globalAlpha = clamp(pt.life * 2.0, 0, 0.92) * (state.settings?.tacticalClarity ? 0.35 : 1.0) * (Number.isFinite(state.settings?.allyVfxOpacity) ? state.settings.allyVfxOpacity : (window.innerWidth <= 780 ? 0.6 : 1.0));
     const pr = Math.max(1.4, pt.r * 0.76);
     if (_densePts) {
       ctx.fillRect(pt.x - pr, pt.y - pr, pr * 2, pr * 2);
@@ -26846,6 +26850,16 @@ document.querySelectorAll('#marketTabs .tab-btn').forEach(b => {
 
 // (9) 全局标签浮窗提示系统（支持真实尺寸测量、底部自动上翻、移动端原生 title 兜底与滚动隐藏）
 const tipEl = document.getElementById('neonTooltip');
+function positionNeonTip(anchorRect, cx, cy) {
+  if (!tipEl) return;
+  tipEl.style.display = 'block';
+  const tw = tipEl.offsetWidth || 200, th = tipEl.offsetHeight || 42;
+  let x = anchorRect ? (anchorRect.left + anchorRect.width * 0.5 - tw * 0.5) : ((cx || 0) + 14);
+  let y = anchorRect ? (anchorRect.bottom + 8) : ((cy || 0) + 16);
+  if (y + th > window.innerHeight - 10) y = anchorRect ? (anchorRect.top - th - 8) : ((cy || 0) - th - 14);
+  tipEl.style.left = Math.max(8, Math.min(window.innerWidth - tw - 8, x)) + 'px';
+  tipEl.style.top = Math.max(8, Math.min(window.innerHeight - th - 8, y)) + 'px';
+}
 document.addEventListener('mouseover', e => {
   const tgt = e.target.closest('[data-tip]');
   if (tgt && tgt.dataset.tip) { tipEl.textContent = tgt.dataset.tip; positionNeonTip(null, e.clientX, e.clientY); }

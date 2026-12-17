@@ -297,10 +297,9 @@
       const cw = (sheet.naturalWidth / COLS) | 0;
       const ch = (sheet.naturalHeight / ROWS) | 0;
       if (cw > 0 && ch > 0) {
-        if (clarityOn) {
-          ctx.globalCompositeOperation = 'source-over';
-          ctx.globalAlpha = ctx.globalAlpha * 0.76;
-        }
+        const _allyOpFb = Number.isFinite(st && st.settings && st.settings.allyVfxOpacity) ? st.settings.allyVfxOpacity : (window.innerWidth <= 780 ? 0.6 : 0.85);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = Math.min(ctx.globalAlpha, 0.45) * _allyOpFb * (clarityOn ? 0.76 : 1.0);
         ctx.drawImage(sheet, (fIdx % COLS) * cw, ((fIdx / COLS) | 0) * ch, cw, ch, dx, dy, dw, dh);
         return;
       }
@@ -930,16 +929,18 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         let cx = vw * 0.5 + fx.ox;
         let cy = vh * 0.5 + fx.oy;
+        let drawSize = size;
         if (fx.worldMode && st.cam) {
           const zoom = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
           cx = vw * 0.5 + (fx.wx - st.cam.x) * zoom;
           cy = vh * 0.5 + (fx.wy - st.cam.y) * zoom;
+          drawSize = size * zoom;
         }
         if (cfg.sheet.complete && cfg.sheet.naturalWidth > 0) {
-          drawFlipbookFrame(ctx, cfg.sheet, frameIdx, cx, cy, size, alpha, useAdditive, fx.rot);
+          drawFlipbookFrame(ctx, cfg.sheet, frameIdx, cx, cy, drawSize, alpha, useAdditive, fx.rot);
         } else if (cfg.fallback && cfg.fallback.complete && cfg.fallback.naturalWidth > 0) {
           ctx.globalAlpha = alpha * 0.72;
-          ctx.drawImage(cfg.fallback, cx - size * 0.5, cy - size * 0.5, size, size);
+          ctx.drawImage(cfg.fallback, cx - drawSize * 0.5, cy - drawSize * 0.5, drawSize, drawSize);
         }
         ctx.restore();
       }
@@ -1370,12 +1371,12 @@
         ctx.strokeStyle = 'rgba(244,114,182,' + a514.toFixed(3) + ')';
         ctx.lineWidth = 2.6;
         ctx.beginPath();
-        ctx.arc(px514, py514, 34 + p514 * 78, 0, Math.PI * 2);
+        ctx.arc(px514, py514, (34 + p514 * 78) * _zm, 0, Math.PI * 2);
         ctx.stroke();
         ctx.strokeStyle = 'rgba(56,189,248,' + (a514 * 0.85).toFixed(3) + ')';
         ctx.lineWidth = 1.8;
         ctx.beginPath();
-        ctx.arc(px514, py514, 22 + p514 * 56, 0, Math.PI * 2);
+        ctx.arc(px514, py514, (22 + p514 * 56) * _zm, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
@@ -1389,7 +1390,7 @@
         ctx.strokeStyle = 'rgba(253,224,71,' + aR.toFixed(3) + ')';
         ctx.lineWidth = 2.4;
         ctx.beginPath();
-        ctx.arc(pxR, pyR, 38 + pR * 52, 0, Math.PI * 2);
+        ctx.arc(pxR, pyR, (38 + pR * 52) * _zm, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
@@ -1403,12 +1404,12 @@
         ctx.strokeStyle = 'rgba(250,204,21,' + a517.toFixed(3) + ')';
         ctx.lineWidth = 2.6;
         ctx.beginPath();
-        ctx.arc(px517, py517, 36 + p517 * 84, 0, Math.PI * 2);
+        ctx.arc(px517, py517, (36 + p517 * 84) * _zm, 0, Math.PI * 2);
         ctx.stroke();
         ctx.strokeStyle = 'rgba(192,132,252,' + (a517 * 0.85).toFixed(3) + ')';
         ctx.lineWidth = 1.9;
         ctx.beginPath();
-        ctx.arc(px517, py517, 24 + p517 * 60, 0, Math.PI * 2);
+        ctx.arc(px517, py517, (24 + p517 * 60) * _zm, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
@@ -1422,7 +1423,7 @@
         ctx.strokeStyle = 'rgba(45,212,191,' + aW.toFixed(3) + ')';
         ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.arc(pxW, pyW, 34 + pW * 48, 0, Math.PI * 2);
+        ctx.arc(pxW, pyW, (34 + pW * 48) * _zm, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }

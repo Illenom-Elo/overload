@@ -96,7 +96,7 @@
         btn.textContent = baseLbl + bossGuardTxt + lowHpGuardTxt + odSyncTxt + dualGuardTxt + eyeCareTxt + suggest150Txt + (finePtr ? ' [C]' : '');
       }
       if (inCombat) {
-        const portraitBossDocked = Boolean(window.innerWidth <= 560 && document.body && document.body.classList.contains('sv-boss-active'));
+        const portraitBossDocked = Boolean(window.innerWidth <= 560 && window.innerHeight > 460);
         if (portraitBossDocked) {
           btn.style.top = '';
         } else if (window.innerWidth <= 640) {
@@ -157,7 +157,7 @@
         syncBtn();
         const bBtn = document.getElementById('svBuildHudBtn');
         if (bBtn) {
-          if (window.innerWidth <= 560 && document.body && document.body.classList.contains('sv-boss-active')) {
+          if (window.innerWidth <= 560 && window.innerHeight > 460) {
             bBtn.style.top = '';
           } else {
             const cr = btn.getBoundingClientRect();
@@ -908,22 +908,7 @@
     lowHpVigEl.id = 'svLowHpVignette';
     lowHpVigEl.setAttribute('aria-hidden', 'true');
     document.body.appendChild(lowHpVigEl);
-    setInterval(function () {
-      try {
-        if (!lowHpVigEl) return;
-        const st = (typeof state !== 'undefined' && state) || window.state;
-        const overlayOpen = Boolean(document.querySelector('.overlay.show'));
-        const testOn = lowHpTestUntil > Date.now();
-        const _rdMaxHp1 = (st && st.player) ? Number((st.player.stats && st.player.stats.maxHp) || st.player.maxHp || 0) : 0;
-        const lowHp = Boolean(st && st.mode === 'play' && _rdMaxHp1 > 0 && (Number(st.player.hp) / _rdMaxHp1) < 0.30);
-        if ((testOn || lowHp) && !overlayOpen) {
-          lowHpVigEl.classList.add('active');
-          lowHpVigEl.classList.toggle('eco', Boolean(st && st.ecoMode));
-        } else {
-          lowHpVigEl.classList.remove('active', 'eco');
-        }
-      } catch (_) {}
-    }, 250);
+    // M674 [红队·减法]: lowHpVigEl watcher folded into unified readability loop (-1 setInterval)
   }
 
   window.SurvivorModules = window.SurvivorModules || {};
@@ -1102,16 +1087,7 @@
     window.__svReadability = window.__svReadability || (window.SurvivorModules && window.SurvivorModules.readability) || {};
     window.__svReadability.denseBulletClarityHintReady = true;
     window.__svReadability.triggerDenseBulletClarityHint = triggerDenseBulletClarityHint;
-    if (!window.__svM600DenseWatchInit) {
-      window.__svM600DenseWatchInit = true;
-      setInterval(function () {
-        try {
-          const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
-          if (!st || st.mode !== 'play' || st.paused) return;
-          triggerDenseBulletClarityHint();
-        } catch (_) {}
-      }, 900);
-    }
+
   } catch (_) {}
 
   // M609: Boss charge/laser lock translucent escape safe-arc near player (zero hitbox occlusion, synced with clarity mode)
@@ -1188,17 +1164,31 @@
       window.SurvivorModules.readability.lowHpAmberPulseReady = true;
       window.SurvivorModules.readability.updateLowHpAmberPulse = updateLowHpAmberPulse;
     }
+    // M665 [红队·减法]: Consolidated M600 dense-bullet & M620 low-HP watchers into 1 shared 450ms interval
     if (!window.__svRT296CLowHpWatchInit) {
       window.__svRT296CLowHpWatchInit = true;
+      window.__svM600DenseWatchInit = true;
+      let _rdTick = 0;
       setInterval(function () {
         try {
           const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+          if (lowHpVigEl) {
+            const ovOp = Boolean(document.querySelector('.overlay.show'));
+            const testOn = lowHpTestUntil > Date.now();
+            const _mHpV = (st && st.player) ? Number((st.player.stats && st.player.stats.maxHp) || st.player.maxHp || 0) : 0;
+            const isLowV = Boolean(st && st.mode === 'play' && _mHpV > 0 && (Number(st.player.hp) / _mHpV) < 0.30);
+            lowHpVigEl.classList.toggle('active', Boolean((testOn || isLowV) && !ovOp));
+            lowHpVigEl.classList.toggle('eco', Boolean((testOn || isLowV) && !ovOp && st && st.ecoMode));
+          }
           if (!st || st.mode !== 'play' || st.paused) {
             const vig = document.getElementById('svRT296CLowHpAmber');
             if (vig) vig.style.opacity = '0';
             return;
           }
           updateLowHpAmberPulse();
+          if ((++_rdTick & 1) === 0 && window.__svReadability && window.__svReadability.triggerDenseBulletClarityHint) {
+            window.__svReadability.triggerDenseBulletClarityHint();
+          }
         } catch (_) {}
       }, 450);
     }

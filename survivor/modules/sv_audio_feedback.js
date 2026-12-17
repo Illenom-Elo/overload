@@ -278,6 +278,19 @@
           window.__svLastBeaconStep = 0;
         }
       }
+      // M666 [红队·减法]: Folded M601 magnet vacuum watcher into primary audio loop (-1 setInterval)
+      if (Array.isArray(st.pickups)) {
+        let magCnt = 0;
+        for (let i = 0; i < st.pickups.length; i++) {
+          if (st.pickups[i] && st.pickups[i].kind === 'magnet') magCnt++;
+        }
+        if (window.__svPrevMagCntM666 > 0 && magCnt < window.__svPrevMagCntM666 && window.__svAudioFeedback && typeof window.__svAudioFeedback.playMagnetVacuumChime === 'function') {
+          window.__svAudioFeedback.playMagnetVacuumChime(false);
+        }
+        window.__svPrevMagCntM666 = magCnt;
+      } else {
+        window.__svPrevMagCntM666 = 0;
+      }
       if (!window.__svGraze) return;
       const g = window.__svGraze.getStats();
       const nowMs = Date.now();
@@ -512,7 +525,8 @@
       btn.id = 'svPauseBgmToggleBtn';
       btn.type = 'button';
       btn.className = 'pill-opt';
-      btn.style.cssText = 'font-size:11px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;height:44px;min-width:44px;padding:6px 12px;cursor:pointer;line-height:1.2;';
+      if (replayBtn.parentNode && replayBtn.parentNode.style) { replayBtn.parentNode.style.flexWrap = 'wrap'; replayBtn.parentNode.style.justifyContent = 'flex-end'; }
+      btn.style.cssText = 'font-size:11px;display:inline-flex!important;visibility:visible!important;flex-shrink:0;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;height:44px;min-width:84px;padding:6px 12px;cursor:pointer;line-height:1.2;white-space:nowrap;';
       btn.addEventListener('click', function () {
         const next = !bgmEnabled;
         try { localStorage.setItem('sv_bgm_enabled', next ? '1' : '0'); } catch (_) {}
@@ -535,6 +549,7 @@
     overdriveHarmonicReady: true,
     fusionChimeReady: true,
     hotkeyMReady: true,
+    ensurePauseBgmBtn: ensurePauseBgmBtn,
     bossExecuteAudioReady: true,
     grazeEndingAudioReady: true,
     bossVictoryAudioReady: true,
@@ -1313,23 +1328,7 @@
       } catch (_) { return { played: false, throttled: false }; }
     };
     window.__svAudioFeedback = api;
-    if (!window.__svM601MagnetWatchInit) {
-      window.__svM601MagnetWatchInit = true;
-      setInterval(function () {
-        try {
-          const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
-          if (!st || st.mode !== 'play' || st.paused || !Array.isArray(st.pickups)) { prevMagnetCount = 0; return; }
-          let magCnt = 0;
-          for (let i = 0; i < st.pickups.length; i++) {
-            if (st.pickups[i] && st.pickups[i].kind === 'magnet') magCnt++;
-          }
-          if (prevMagnetCount > 0 && magCnt < prevMagnetCount) {
-            api.playMagnetVacuumChime(false);
-          }
-          prevMagnetCount = magCnt;
-        } catch (_) {}
-      }, 320);
-    }
+    window.__svM601MagnetWatchInit = true;
   } catch (_) {}
 
   // RT296-B (M619): Boss defeated low-frequency impact + golden resonance fanfare (>=2000ms throttle, honors sfxOn)
@@ -1337,6 +1336,22 @@
     let lastBossFanfareAt = 0;
     const api = window.__svAudioFeedback || {};
     api.bossDefeatedFanfareReady = true;
+    // M670 [蓝队·加法]: Boss shield-break low-freq sub-thump + crystalline shatter chord (>=1500ms throttle, zero DOM)
+    let lastShieldShatterAt = 0;
+    api.bossShieldShatterReady = true;
+    api.playBossShieldShatter = function (forceBypass) {
+      try {
+        const now = Date.now();
+        if (!forceBypass && (now - lastShieldShatterAt) < 1500) return { played: false, throttled: true };
+        lastShieldShatterAt = now;
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+        if (st && st.settings && st.settings.sfxOn === false) return { played: true, muted: true };
+        const vol = (st && st.settings && st.settings.powerSave) ? 0.016 : 0.034;
+        try { playTone(128, 52, 0.16, vol * 1.15, { category: 'boss', wave: 'triangle', noJitter: true }); } catch (_) {}
+        setTimeout(function () { try { playTone(1046.5, 1567.98, 0.09, vol * 0.78, { category: 'boss', wave: 'sine', noJitter: true }); } catch (_) {} }, 28);
+        return { played: true, throttled: false };
+      } catch (_) { return { played: false }; }
+    };
     api.playBossDefeatedFanfare = function (forceBypass) {
       try {
         const now = Date.now();

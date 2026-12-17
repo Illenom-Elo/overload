@@ -107,6 +107,10 @@
     (document.head || document.documentElement).appendChild(mgStyle);
   }
 
+  // M359-C1: H5 Silent Mid-Run Checkpoint Resume (isolated key sv_run_checkpoint_v1, 0 vaultGears mutation)
+  const CKPT_KEY = 'sv_run_checkpoint_v1';
+  let lastCkptSaveSec = 0;
+
   emitStep('page_load', { vw: window.innerWidth, vh: window.innerHeight });
 
   setInterval(function () {
@@ -246,14 +250,23 @@
         session.stepsSent.survive_10min = false;
         session.stepsSent.survive_20min = false;
       }
+      // M680 [红队·减法]: Folded checkpoint save & resume banner tick into primary 1000ms loop (-1 setInterval)
+      if (st.mode === 'play' && !st.paused && (Number(st.time) || 0) >= 30) {
+        const curSecCk = Math.floor(Number(st.time) || 0);
+        if (curSecCk - lastCkptSaveSec >= 15) {
+          lastCkptSaveSec = curSecCk;
+          saveCheckpointNow();
+        }
+      }
+      const ovCk = document.getElementById('overOverlay');
+      if (ovCk && ovCk.classList.contains('show')) clearCheckpoint();
+      renderResumeBanner();
     } catch (_) {
       // Fail-safe
     }
   }, 1000);
 
-  // M359-C1: H5 Silent Mid-Run Checkpoint Resume (isolated key sv_run_checkpoint_v1, 0 vaultGears mutation)
-  const CKPT_KEY = 'sv_run_checkpoint_v1';
-  let lastCkptSaveSec = 0;
+  // M359-C1: H5 Silent Mid-Run Checkpoint Resume (constants hoisted above primary loop by M680)
 
   function saveCheckpointNow() {
     try {
@@ -343,23 +356,7 @@
     } catch (_) {}
   }
 
-  setInterval(function () {
-    try {
-      const st = getGameState();
-      if (st && st.mode === 'play' && !st.paused && (Number(st.time) || 0) >= 30) {
-        const curSec = Math.floor(Number(st.time) || 0);
-        if (curSec - lastCkptSaveSec >= 15) {
-          lastCkptSaveSec = curSec;
-          saveCheckpointNow();
-        }
-      }
-      const ov = document.getElementById('overOverlay');
-      if (ov && ov.classList.contains('show')) {
-        clearCheckpoint();
-      }
-      renderResumeBanner();
-    } catch (_) {}
-  }, 1500);
+  // M680 [红队·减法]: Merged duplicate 1500ms checkpoint/resume setInterval into primary 1000ms loop (-1 setInterval)
 
   window.__svFunnel = {
     milestonePillHudClearReady: true,

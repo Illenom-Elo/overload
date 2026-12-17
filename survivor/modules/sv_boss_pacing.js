@@ -291,6 +291,10 @@
             const _phRoman = _curPh >= 3 ? 'III' : 'II';
             _tg.textContent = '⚠ BOSS 阶段 ' + _phRoman + ' · 弹幕加速';
             _tg.style.display = 'block'; _tg.style.opacity = '1';
+            // M675 [蓝队·加法]: Boss phase-shift Canvas radial shockwave (warm-gold P2 / crimson P3, ecoMode auto-converged, 0 DOM)
+            if (window.__svCombatFeel && typeof window.__svCombatFeel.triggerShockwave === 'function') {
+              window.__svCombatFeel.triggerShockwave(_curPh >= 3 ? 'rgba(244, 63, 94, 0.92)' : 'rgba(250, 204, 21, 0.92)', _curPh >= 3 ? 260 : 210);
+            }
             if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playBossPhaseShiftCue === 'function') {
               window.__svAudioFeedback.playBossPhaseShiftCue(_curPh);
             }
@@ -1160,7 +1164,35 @@
       }
     } catch (_) {}
   }
-  setInterval(function () { updatePill(); tickMidrunEvents(); tickBossBeamTelegraph(); tickTideCountdownBar(); tickBossLootSweep(); tickFinal60sSprint(); }, 250);
+  // RT311-S2 (M663) [红队·减法]: Consolidated 5 boss-phase/countdown setIntervals into master 250ms loop
+  function tickBossMilestones() {
+    try {
+      const st = getState();
+      if (!st || st.mode !== 'play') { lastEndgame15mWarnSec = -1; lastBoss10mWarnSec = -1; return; }
+      const sec = Math.floor(Number(st.time) || 0);
+      if (Array.isArray(st.enemies)) {
+        for (let i = 0; i < st.enemies.length; i++) {
+          const e = st.enemies[i];
+          if (!e || e.dead || !e.isBoss || !(Number(e.maxHp) > 0)) continue;
+          const ratio = Number(e.hp) / Number(e.maxHp);
+          const baseKey = String(e.id || e.name || 'boss') + '_' + Math.round(Number(e.maxHp));
+          if (ratio <= 0.5 && ratio > 0.12 && lastPhaseShiftBossKey !== baseKey) { lastPhaseShiftBossKey = baseKey; triggerBossPhaseShiftCue(); }
+          const key25 = baseKey + '_25';
+          if (ratio <= 0.25 && ratio > 0.10 && lastBoss25Key !== key25) { lastBoss25Key = key25; triggerBoss25ExecutePush(); }
+        }
+      }
+      const eta = Number(pill && pill.getAttribute('data-boss-eta-sec'));
+      if (eta >= 1 && eta <= 3 && eta !== lastBoss3sTickSec) { lastBoss3sTickSec = eta; triggerBoss3sArrivalCue(eta); }
+      else if (eta > 5 || eta <= 0) lastBoss3sTickSec = -1;
+
+      if (sec >= 595 && sec < 600) { const l10 = 600 - sec; if (l10 !== lastBoss10mWarnSec) { lastBoss10mWarnSec = l10; triggerBoss10mPre5sCue(l10); } }
+      else if (sec < 590 || sec >= 605) { lastBoss10mWarnSec = -1; if (pill && pill.hasAttribute('data-boss-10m-warn')) pill.removeAttribute('data-boss-10m-warn'); }
+
+      if (sec >= 890 && sec < 900) { const l15 = 900 - sec; if (l15 !== lastEndgame15mWarnSec) { lastEndgame15mWarnSec = l15; triggerEndgame15mWarnCue(l15); } }
+      else if (sec < 885 || sec >= 905) { lastEndgame15mWarnSec = -1; if (pill && pill.hasAttribute('data-endgame-15m-warn')) pill.removeAttribute('data-endgame-15m-warn'); }
+    } catch (_) {}
+  }
+  setInterval(function () { updatePill(); tickMidrunEvents(); tickBossBeamTelegraph(); tickTideCountdownBar(); tickBossLootSweep(); tickFinal60sSprint(); tickBossMilestones(); }, 250);
 
 
   // M424-C2: Boss <=50% phase-shift 0.3s warm-gold micro-pulse + top callout (eco/mute auto-converged)
@@ -1203,22 +1235,7 @@
       return true;
     } catch (_) { return false; }
   }
-  setInterval(function () {
-    try {
-      const st = getState();
-      if (!st || st.mode !== 'play' || !Array.isArray(st.enemies)) return;
-      for (let i = 0; i < st.enemies.length; i++) {
-        const e = st.enemies[i];
-        if (!e || e.dead || !e.isBoss || !(Number(e.maxHp) > 0)) continue;
-        const ratio = Number(e.hp) / Number(e.maxHp);
-        const key = String(e.id || e.name || 'boss') + '_' + Math.round(Number(e.maxHp));
-        if (ratio <= 0.5 && ratio > 0.12 && lastPhaseShiftBossKey !== key) {
-          lastPhaseShiftBossKey = key;
-          triggerBossPhaseShiftCue();
-        }
-      }
-    } catch (_) {}
-  }, 500);
+
 
 
   // M430-C1: Boss 3s arrival countdown pill + low-freq tick (eco/mute auto-converged)
@@ -1237,19 +1254,7 @@
       return true;
     } catch (_) { return false; }
   }
-  setInterval(function () {
-    try {
-      const st = getState();
-      if (!st || st.mode !== 'play') return;
-      const eta = Number(pill && pill.getAttribute('data-boss-eta-sec'));
-      if (eta >= 1 && eta <= 3 && eta !== lastBoss3sTickSec) {
-        lastBoss3sTickSec = eta;
-        triggerBoss3sArrivalCue(eta);
-      } else if (eta > 5 || eta <= 0) {
-        lastBoss3sTickSec = -1;
-      }
-    } catch (_) {}
-  }, 350);
+
 
   // M436-C1: 15-minute endgame elite tide 10s warning reusing top pill (zero new modal)
   let lastEndgame15mWarnSec = -1;
@@ -1268,23 +1273,7 @@
       return true;
     } catch (_) { return false; }
   }
-  setInterval(function () {
-    try {
-      const st = getState();
-      if (!st || st.mode !== 'play') { lastEndgame15mWarnSec = -1; return; }
-      const sec = Math.floor(Number(st.time) || 0);
-      if (sec >= 890 && sec < 900) {
-        const left = 900 - sec;
-        if (left !== lastEndgame15mWarnSec) {
-          lastEndgame15mWarnSec = left;
-          triggerEndgame15mWarnCue(left);
-        }
-      } else if (sec < 885 || sec >= 905) {
-        lastEndgame15mWarnSec = -1;
-        if (pill && pill.hasAttribute('data-endgame-15m-warn')) pill.removeAttribute('data-endgame-15m-warn');
-      }
-    } catch (_) {}
-  }, 400);
+
 
   // M442-C1: Boss <=25% HP execute push callout + 0.25s crimson-gold pulse border (eco auto-converged)
   let boss25EdgeEl = null;
@@ -1317,22 +1306,7 @@
       return true;
     } catch (_) { return false; }
   }
-  setInterval(function () {
-    try {
-      const st = getState();
-      if (!st || st.mode !== 'play' || !Array.isArray(st.enemies)) return;
-      for (let i = 0; i < st.enemies.length; i++) {
-        const e = st.enemies[i];
-        if (!e || e.dead || !e.isBoss || !(Number(e.maxHp) > 0)) continue;
-        const ratio = Number(e.hp) / Number(e.maxHp);
-        const key = String(e.id || e.name || 'boss') + '_25_' + Math.round(Number(e.maxHp));
-        if (ratio <= 0.25 && ratio > 0.10 && lastBoss25Key !== key) {
-          lastBoss25Key = key;
-          triggerBoss25ExecutePush();
-        }
-      }
-    } catch (_) {}
-  }, 500);
+
 
   // M445-C2: 10-minute mid-run Boss 5s countdown warning reusing top pill (zero new modal)
   let lastBoss10mWarnSec = -1;
@@ -1351,23 +1325,7 @@
       return true;
     } catch (_) { return false; }
   }
-  setInterval(function () {
-    try {
-      const st = getState();
-      if (!st || st.mode !== 'play') { lastBoss10mWarnSec = -1; return; }
-      const sec = Math.floor(Number(st.time) || 0);
-      if (sec >= 595 && sec < 600) {
-        const left = 600 - sec;
-        if (left !== lastBoss10mWarnSec) {
-          lastBoss10mWarnSec = left;
-          triggerBoss10mPre5sCue(left);
-        }
-      } else if (sec < 590 || sec >= 605) {
-        lastBoss10mWarnSec = -1;
-        if (pill && pill.hasAttribute('data-boss-10m-warn')) pill.removeAttribute('data-boss-10m-warn');
-      }
-    } catch (_) {}
-  }, 400);
+
 
   
   // M520: Mobile portrait Boss HUD single-stack anti-overlap guard (reclaims 65%+ combat viewport on S57+ Boss fights)
@@ -1378,9 +1336,10 @@
       + '#svAutoIdlePill{max-width:calc(100vw - 178px)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;padding:4px 9px!important;font-size:11px!important;}'
       + '#svGrazePill{max-width:min(210px,54vw)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}'
       + 'body.sv-boss-active #hudMoreMenu{display:none!important;}'
-      + 'body.sv-boss-active #svClarityBtn,body.sv-boss-active #svBuildHudBtn{opacity:0.78!important;transform:scale(0.86)!important;transform-origin:left top!important;max-width:96px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}'
-      + 'body.sv-boss-active #svClarityBtn{top:auto!important;bottom:max(130px,calc(env(safe-area-inset-bottom,0px) + 124px))!important;left:8px!important;}'
-      + 'body.sv-boss-active #svBuildHudBtn{top:auto!important;bottom:max(174px,calc(env(safe-area-inset-bottom,0px) + 168px))!important;left:8px!important;}'
+      + '#svClarityBtn,#svBuildHudBtn{top:auto!important;left:8px!important;max-width:min(176px,calc(100vw - 136px))!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;}'
+      + '#svClarityBtn{bottom:max(130px,calc(env(safe-area-inset-bottom,0px) + 124px))!important;}'
+      + '#svBuildHudBtn{bottom:max(176px,calc(env(safe-area-inset-bottom,0px) + 170px))!important;}'
+      + 'body.sv-boss-active #svClarityBtn,body.sv-boss-active #svBuildHudBtn{opacity:0.86!important;}'
       + 'body.sv-boss-active #bossBarWrap{z-index:32!important;}'
       + 'body.sv-boss-active #curseActiveBar{max-height:28px!important;overflow-x:auto!important;overflow-y:hidden!important;flex-wrap:nowrap!important;white-space:nowrap!important;padding:2px 6px!important;gap:4px!important;font-size:10.5px!important;align-items:center!important;}'
       + '#svBossPhaseTelegraph{position:fixed;left:50%;transform:translateX(-50%);top:134px;z-index:36;pointer-events:none;padding:4px 12px;border-radius:999px;background:rgba(124,45,18,0.88);border:1px solid rgba(251,191,36,0.85);color:#fef3c7;font-size:12px;font-weight:700;letter-spacing:0.3px;box-shadow:0 0 18px rgba(245,158,11,0.45);transition:opacity 0.22s ease;white-space:nowrap;}'
@@ -1440,7 +1399,12 @@
         fl.style.opacity = '1';
         clearTimeout(window.__svBossShieldFlashTimer);
         window.__svBossShieldFlashTimer = setTimeout(function () { try { if (fl) fl.style.opacity = '0'; } catch (_) {} }, 160);
-        if (window.__svAudioFeedback && window.__svAudioFeedback.playBossShieldBreakCue) {
+        if (window.__svCombatFeel && typeof window.__svCombatFeel.triggerShockwave === 'function') {
+          window.__svCombatFeel.triggerShockwave('rgba(56, 189, 248, 0.95)', 240);
+        }
+        if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playBossShieldShatter === 'function') {
+          window.__svAudioFeedback.playBossShieldShatter();
+        } else if (window.__svAudioFeedback && window.__svAudioFeedback.playBossShieldBreakCue) {
           window.__svAudioFeedback.playBossShieldBreakCue();
         }
         return true;

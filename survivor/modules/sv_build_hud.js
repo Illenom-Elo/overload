@@ -192,7 +192,7 @@
       btn.setAttribute('data-evo-ready', oneLvTag ? '1' : '0');
       btn.setAttribute('aria-label', '构筑面板：已激活超武' + comboBadgeCnt + '项' + (oneLvTag ? '，有武器距进化仅差1级' : ''));
 
-      const portraitBossDocked = Boolean(window.innerWidth <= 560 && document.body && document.body.classList.contains('sv-boss-active'));
+      const portraitBossDocked = Boolean(window.innerWidth <= 560 && window.innerHeight > 460);
       const clarity = document.getElementById('svClarityBtn');
       if (portraitBossDocked) {
         btn.style.top = '';

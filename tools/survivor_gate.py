@@ -238,7 +238,7 @@ def check_balance_sim() -> dict:
     cal_checks = {
         "blood_reaver_base_capped": ("blood_reaver" in idx_txt and "baseDmg: 148" in idx_txt and "_cpHealCd" in idx_txt),
         "rail_sniper_early_tempo": ("rail_sniper" in idx_txt and "pierce: 8" in idx_txt),
-        "aegis_hammer_late_counter": ("aegis_hammer" in idx_txt and "en.maxHp * 0.0045" in idx_txt),
+        "aegis_hammer_late_counter": ("aegis_hammer" in idx_txt and "en.maxHp * 0.008" in idx_txt),
         "n5_n6_endgame_slope": ("(s - 30) * 0.016" in idx_txt and "2.45" in idx_txt),
     }
     cal_ok = all(cal_checks.values())

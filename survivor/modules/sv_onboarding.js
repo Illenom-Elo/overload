@@ -193,8 +193,12 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.id = 'svDiffCollapseBtn';
+      // RT311-S3 (M664) [红队·减法]: Default compact diff cards on mobile portrait (<=430px) to prevent bottom mode chip clipping above quick-start bar
       let compact = false;
-      try { compact = localStorage.getItem('sv_diff_compact_v1') === '1'; } catch (_) {}
+      try {
+        const savedCompact = localStorage.getItem('sv_diff_compact_v1');
+        compact = savedCompact === null ? (window.innerWidth <= 430 && window.innerHeight > window.innerWidth) : (savedCompact === '1');
+      } catch (_) {}
       function getSelectedDiffLabel() {
         try {
           const sel = grid.querySelector('.selected, .active, [aria-pressed="true"], [data-selected="1"]');
@@ -514,7 +518,7 @@
   // RT310-S1 (M646-P2) [红队·减法]: Consolidated 20 early/mid-run bottom tips & setInterval timers into 1 table-driven 1000ms loop + 1 shared bottom slot (preserves L3-asserted #svFirstGrazeOdTip)
   const grazeOdTip = document.createElement('div');
   grazeOdTip.id = 'svFirstGrazeOdTip';
-  grazeOdTip.style.cssText = 'position:fixed;bottom:max(98px,calc(env(safe-area-inset-bottom,0px) + 92px));left:50%;transform:translateX(-50%);z-index:116;display:none;pointer-events:none;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(34,211,238,0.88);color:#cffafe;font:700 11px/1.35 system-ui,sans-serif;max-width:min(345px,calc(100vw - 24px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.45);';
+  grazeOdTip.style.cssText = 'position:fixed;bottom:max(98px,calc(env(safe-area-inset-bottom,0px) + 92px));left:50%;transform:translateX(-50%);z-index:116;display:none;pointer-events:none;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(34,211,238,0.88);color:#cffafe;font:700 11px/1.35 system-ui,sans-serif;max-width:min(300px,calc(100vw - 150px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.45);';
   document.body.appendChild(grazeOdTip);
 
   let _bottomOnbTimer = null;
@@ -548,11 +552,13 @@
       document.body.appendChild(el);
     }
     let safeBot = 98;
-    const mg = document.getElementById('svMicroGoalBar');
-    if (mg && getComputedStyle(mg).display !== 'none') {
-      const r = mg.getBoundingClientRect();
-      if (r.height > 4) safeBot = Math.max(safeBot, Math.ceil(window.innerHeight - r.top) + 8);
-    }
+    ['svMicroGoalBar', 'svAutoIdlePill'].forEach(function (bid) {
+      const elB = document.getElementById(bid);
+      if (elB && getComputedStyle(elB).display !== 'none') {
+        const r = elB.getBoundingClientRect();
+        if (r.height > 4 && r.top > window.innerHeight * 0.45) safeBot = Math.max(safeBot, Math.ceil(window.innerHeight - r.top) + 10);
+      }
+    });
     el.style.bottom = safeBot + 'px';
     el.style.border = '1px solid ' + border;
     el.style.color = color;
@@ -625,6 +631,7 @@
       const p = st.player;
       if (t < 4) {
         for (const k in _bottomShown) _bottomShown[k] = false;
+        if (typeof _endgameShown === 'object' && _endgameShown) { for (const ek in _endgameShown) _endgameShown[ek] = false; }
         if (p) {
           const ls0 = p.lifeSlots || {};
           _prevLifeSlotsSum = (Number(ls0.revive) || 0) + (Number(ls0.invuln) || 0);
@@ -637,6 +644,7 @@
       if (!_bottomShown.fusionCel && t >= 30 && Array.isArray(st.activeCombos) && st.activeCombos.length >= 1) { showFirstFusionCelebrateTip(); return; }
       if (!_bottomShown.stage2 && Number(st.stage || 1) >= 2) { showFirstStage2Tip(); return; }
       if (!_bottomShown.surv5m && t >= 300) { showFirstSurvive5mTip(); return; }
+      if (typeof _endgameMilestones !== 'undefined' && Array.isArray(_endgameMilestones)) { for (let ei = 0; ei < _endgameMilestones.length; ei++) { const em = _endgameMilestones[ei]; if (!_endgameShown[em.key] && em.test(st)) { _showEndgameMilestone(em); break; } } }
       if (!_bottomShown.surv3m && t >= 180) { showFirstSurvive3mTip(); return; }
       if (!_bottomShown.grazeOd && t <= 180) {
         const gs = (window.__svGraze && typeof window.__svGraze.getStats === 'function') ? window.__svGraze.getStats() : null;
@@ -732,17 +740,7 @@
       return true;
     } catch (_) { return false; }
   }
-  setInterval(() => {
-    try {
-      const st = (typeof state !== 'undefined' && state) || window.state;
-      if (!st || st.mode !== 'play') return;
-      if (Number(st.time || 0) < 4) { for (const k in _endgameShown) _endgameShown[k] = false; return; }
-      for (let i = 0; i < _endgameMilestones.length; i++) {
-        const m = _endgameMilestones[i];
-        if (!_endgameShown[m.key] && m.test(st)) { _showEndgameMilestone(m); break; }
-      }
-    } catch (_) {}
-  }, 1500);
+  // M677 [红队·减法]: endgame milestones watcher folded into primary onboarding loop (-1 setInterval)
 
   // M516-C1: Prevent PC #tutCard title single-character orphan wrap alongside right-side pills
   try {

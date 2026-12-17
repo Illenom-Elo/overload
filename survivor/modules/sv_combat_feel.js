@@ -211,21 +211,7 @@
   let lastPlayerLv = null;
   let lvGlowTimer = null;
   let wasOverdriveOn = false;
-  setInterval(function () {
-    try {
-      const st = getState();
-      const g = window.__svGraze ? window.__svGraze.getStats() : null;
-      const on = Boolean(st && st.mode === 'play' && !st.ecoMode && g && g.overdriveLeft > 0);
-      if (on && !wasOverdriveOn) {
-        grazeHalo.classList.remove('burst');
-        void grazeHalo.offsetWidth;
-        grazeHalo.classList.add('burst');
-        triggerShockwave('rgba(56, 189, 248, 0.9)', 170);
-      }
-      wasOverdriveOn = on;
-      grazeHalo.classList.toggle('active', on);
-    } catch (_) {}
-  }, 160);
+
 
   let lastHp = null;
   let lastShield = null;
@@ -313,9 +299,20 @@
     }, 220);
   }
 
+  // RT313-S2 (M669) [红队·减法]: Merged grazeHalo overdrive watcher into primary combat-feel loop (-1 setInterval)
   setInterval(function () {
     try {
       const st = getState();
+      const _g = window.__svGraze ? window.__svGraze.getStats() : null;
+      const _odOn = Boolean(st && st.mode === 'play' && !st.ecoMode && _g && _g.overdriveLeft > 0);
+      if (_odOn && !wasOverdriveOn) {
+        grazeHalo.classList.remove('burst');
+        void grazeHalo.offsetWidth;
+        grazeHalo.classList.add('burst');
+        triggerShockwave('rgba(56, 189, 248, 0.9)', 170);
+      }
+      wasOverdriveOn = _odOn;
+      grazeHalo.classList.toggle('active', _odOn);
       if (!st || st.mode !== 'play' || st.paused || !st.player) {
         lastHp = null;
         lastShield = null;
@@ -401,6 +398,38 @@
           db.classList.add('sv-dash-ready');
         }
       }
+      // M672 [红队·减法]: Folded hitSparks & dashDodge watchers into primary 120ms loop (-2 setIntervals)
+      if (!st.ecoMode) {
+        const kSp = Number(st.kills) || 0;
+        if (typeof lastSparkKills === 'number' && lastSparkKills >= 0 && kSp > lastSparkKills && typeof spawnHitSparks === 'function') {
+          const dSp = Math.min(8, kSp - lastSparkKills);
+          spawnHitSparks((Number(st.player.x) || 0) + (Math.random() - 0.5) * 90, (Number(st.player.y) || 0) + (Math.random() - 0.5) * 90, dSp >= 3 ? 8 : 4, dSp >= 3 ? '#38bdf8' : '#fde047');
+          if (dSp >= 4 && typeof triggerKillPulse === 'function') triggerKillPulse('#38bdf8', 0.22);
+        }
+        lastSparkKills = kSp;
+        if (typeof sparkActiveCount === 'number' && sparkActiveCount > 0 && Array.isArray(sparkPool)) {
+          let cnt = 0;
+          for (let i = 0; i < sparkPool.length; i++) if (sparkPool[i].active) cnt++;
+          sparkActiveCount = cnt;
+        }
+      } else {
+        lastSparkKills = -1;
+      }
+      if (typeof lastDashCdSeen === 'number') {
+        if (lastDashCdSeen <= 0.05 && dashCd > 0.5 && typeof triggerDashDodgeFlash === 'function') {
+          const eb = Array.isArray(st.enemyBullets) ? st.enemyBullets : [];
+          let near = false;
+          const px = st.player.x, py = st.player.y;
+          for (let i = 0; i < eb.length; i++) {
+            const b = eb[i];
+            if (!b || b.dead) continue;
+            const dx = b.x - px, dy = b.y - py;
+            if (dx * dx + dy * dy <= 165 * 165) { near = true; break; }
+          }
+          if (near) triggerDashDodgeFlash();
+        }
+        lastDashCdSeen = dashCd;
+      }
     } catch (_) {}
   }, 120);
 
@@ -449,26 +478,7 @@
     }
   }
   let lastSparkKills = -1;
-  setInterval(function () {
-    try {
-      const st = getState();
-      if (!st || st.mode !== 'play' || st.paused || st.ecoMode) { lastSparkKills = -1; return; }
-      const k = Number(st.kills) || 0;
-      if (lastSparkKills >= 0 && k > lastSparkKills && st.player) {
-        const delta = Math.min(8, k - lastSparkKills);
-        const px = Number(st.player.x) || 0;
-        const py = Number(st.player.y) || 0;
-        spawnHitSparks(px + (Math.random() - 0.5) * 90, py + (Math.random() - 0.5) * 90, delta >= 3 ? 8 : 4, delta >= 3 ? '#38bdf8' : '#fde047');
-        if (delta >= 4) triggerKillPulse('#38bdf8', 0.22);
-      }
-      lastSparkKills = k;
-      if (sparkActiveCount > 0) {
-        let cnt = 0;
-        for (let i = 0; i < SPARK_POOL_SIZE; i++) if (sparkPool[i].active) cnt++;
-        sparkActiveCount = cnt;
-      }
-    } catch (_) {}
-  }, 180);
+  // M672: hitSparks watcher folded into primary 120ms loop
 
   // M379-C1: Crit & Super-Weapon Kill Screen-Edge Impact Pulse (Canvas zero-DOM, throttled 180ms, ecoMode off)
   const killEdgePulse = { activeUntil: 0, dur: 220, color: '#facc15', intensity: 0.24, lastAt: 0 };
@@ -705,30 +715,7 @@
       streakEl.style.transform = 'translateX(-50%) scale(0.92)';
     }, 1350);
   }
-  setInterval(function () {
-    try {
-      const st = getState();
-      if (!st || st.mode !== 'play') { streakTierIdx = 0; return; }
-      if (st.paused || st.ecoMode || document.querySelector('.overlay.show')) return;
-      const k = Number(st.kills) || 0;
-      if (k < 10) { streakTierIdx = 0; return; }
-      const hasSuper = Array.isArray(st.activeCombos) && st.activeCombos.length > 0;
-      if (hasSuper && k - lastComboKillSample >= 6) {
-        lastComboKillSample = k;
-        spawnCritPop((Math.random() - 0.5) * 90, -28 - Math.random() * 24, 1800 + Math.floor(Math.random() * 1400), true);
-        triggerSuperKillFlash('#38bdf8');
-      } else if (k < lastComboKillSample) {
-        lastComboKillSample = k;
-      }
-      while (streakTierIdx < STREAK_TIERS.length && k >= STREAK_TIERS[streakTierIdx].kills) {
-        const tier = STREAK_TIERS[streakTierIdx];
-        streakTierIdx++;
-        showKillStreakCallout(tier.label, tier.color);
-        if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playKillMilestoneScale === 'function') window.__svAudioFeedback.playKillMilestoneScale(streakTierIdx - 1);
-        if (tier.kills >= 100) triggerTopStreamer(tier.color);
-      }
-    } catch (_) {}
-  }, 300);
+  // M672: killStreak watcher folded into unified 300ms loop
 
   // M394-C1: Golden Dual-Ring Shockwave Ripple on Super-Weapon Evolution (0.45s, zero-alloc)
   const evoGoldRipple = { startTs: 0, durMs: 450 };
@@ -814,15 +801,7 @@
     }
     ctx.restore();
   }
-  setInterval(function () {
-    try {
-      const st = getState();
-      if (!st || st.mode !== 'play') { lastEliteKillCnt = -1; return; }
-      const ek = Number(st.eliteKills || (st.stats && st.stats.eliteKills) || 0);
-      if (lastEliteKillCnt >= 0 && ek > lastEliteKillCnt) triggerEliteMagnetBurst();
-      lastEliteKillCnt = ek;
-    } catch (_) {}
-  }, 300);
+
 
   // M403-C1: Super-Weapon 200-Kill Neon Top Ribbon Pulse + Bass Echo (ecoMode/mute auto-converged)
   let lastSuper200Bucket = 0;
@@ -838,20 +817,7 @@
     }
     return true;
   }
-  setInterval(function () {
-    try {
-      const st = getState();
-      if (!st || st.mode !== 'play') { lastSuper200Bucket = 0; return; }
-      const hasSuper = Array.isArray(st.activeCombos) && st.activeCombos.length > 0;
-      if (!hasSuper) return;
-      const kills = Number(st.kills) || 0;
-      const bucket = Math.floor(kills / 200);
-      if (bucket > 0 && bucket > lastSuper200Bucket) {
-        lastSuper200Bucket = bucket;
-        triggerSuper200NeonPulse(bucket);
-      }
-    } catch (_) {}
-  }, 300);
+
 
   // M406-C1: 0.35s Four-Corner Micro-Glow Pulse on Elite Kill / Super-Weapon Max (Canvas zero-alloc, ecoMode off)
   const cornerGlowPulse = { startTs: 0, durMs: 350, color: '#38bdf8' };
@@ -923,26 +889,7 @@
     ctx.beginPath(); ctx.arc(cx, cy, 24 + t * 72, Math.PI - 0.8, Math.PI + 0.8); ctx.stroke();
     ctx.restore();
   }
-  setInterval(function () {
-    try {
-      const st = getState();
-      if (!st || st.mode !== 'play' || !st.player) { lastDashCdSeen = 0; return; }
-      const cd = Number(st.player.dashTimer != null ? st.player.dashTimer : (st.player.dashCd || 0));
-      if (lastDashCdSeen <= 0.05 && cd > 0.5) {
-        const eb = Array.isArray(st.enemyBullets) ? st.enemyBullets : [];
-        let near = false;
-        const px = st.player.x, py = st.player.y;
-        for (let i = 0; i < eb.length; i++) {
-          const b = eb[i];
-          if (!b || b.dead) continue;
-          const dx = b.x - px, dy = b.y - py;
-          if (dx * dx + dy * dy <= 165 * 165) { near = true; break; }
-        }
-        if (near) triggerDashDodgeFlash();
-      }
-      lastDashCdSeen = cd;
-    } catch (_) {}
-  }, 120);
+  // M672: dashDodge watcher folded into primary 120ms loop
 
   // M415-C1: First 1000-kill milestone 0.5s full-screen subtle golden shock ring + low-freq triumph chord
   let kill1000Triggered = false;
@@ -963,19 +910,7 @@
     }
     return true;
   }
-  setInterval(function () {
-    try {
-      const st = getState();
-      if (!st || st.mode !== 'play') {
-        if (st && (st.mode === 'start' || st.mode === 'menu')) kill1000Triggered = false;
-        return;
-      }
-      if (!kill1000Triggered && (Number(st.kills) || 0) >= 1000) {
-        kill1000Triggered = true;
-        triggerKill1000ShockRing();
-      }
-    } catch (_) {}
-  }, 300);
+
 
   // M418-C1: Boss kill 0.45s radial gold-blue clear wave + victory chord tail (ecoMode auto-converged)
   let bossKillWaveSeen = false;
@@ -996,22 +931,7 @@
     }
     return true;
   }
-  setInterval(function () {
-    try {
-      const st = getState();
-      if (!st || st.mode !== 'play') {
-        if (st && (st.mode === 'start' || st.mode === 'menu')) bossKillWaveSeen = false;
-        return;
-      }
-      const defeated = Boolean(st.bossDefeated);
-      if (defeated && !bossKillWaveSeen) {
-        bossKillWaveSeen = true;
-        triggerBossKillGoldBlueWave();
-      } else if (!defeated) {
-        bossKillWaveSeen = false;
-      }
-    } catch (_) {}
-  }, 260);
+
 
 
   // M421-C2: 0.35s purple-gold 4-corner glow pulse on weapon fusion / evolution
@@ -1123,18 +1043,7 @@
       return true;
     } catch (_) { return false; }
   }
-  setInterval(function () {
-    try {
-      const st = getState();
-      if (!st || st.mode !== 'play') return;
-      const k = Number(st.kills || 0);
-      if (k < 50) { kill500Fired = false; return; }
-      if (!kill500Fired && k >= 500) {
-        kill500Fired = true;
-        triggerKill500Sweep();
-      }
-    } catch (_) {}
-  }, 600);
+
 
 
   // M430-C2: Graze overdrive burst 0.3s ice-blue radial ring reusing pooled shockwave (zero alloc)
@@ -1147,19 +1056,7 @@
       return true;
     } catch (_) { return false; }
   }
-  setInterval(function () {
-    try {
-      const st = getState();
-      if (!st || st.mode !== 'play') return;
-      const g = window.__svGraze && typeof window.__svGraze.getStats === 'function' ? window.__svGraze.getStats() : null;
-      const acts = Number(g && g.totalActivations || 0);
-      if (acts < lastGrazeActSeen) { lastGrazeActSeen = acts; return; }
-      if (acts > lastGrazeActSeen) {
-        lastGrazeActSeen = acts;
-        triggerGrazeIceRing();
-      }
-    } catch (_) {}
-  }, 450);
+
 
 
   // M433-C2: First 3-minute survival breakthrough 0.35s top cyan-gold ribbon + chord (eco/mute auto-converged)
@@ -1196,18 +1093,7 @@
       return true;
     } catch (_) { return false; }
   }
-  setInterval(function () {
-    try {
-      const st = getState();
-      if (!st || st.mode !== 'play') return;
-      const t = Number(st.time || 0);
-      if (t < 30) { survive3mFired = false; return; }
-      if (!survive3mFired && t >= 180) {
-        survive3mFired = true;
-        triggerSurvive3mGlow();
-      }
-    } catch (_) {}
-  }, 1000);
+
 
   // M439-C2: First 1500-kill 0.35s top amber-gold breaker ribbon + bronze bell chord
   let kill1500El = null;
@@ -1243,18 +1129,7 @@
       return true;
     } catch (_) { return false; }
   }
-  setInterval(function () {
-    try {
-      const st = getState();
-      if (!st || st.mode !== 'play') return;
-      const k = Number(st.kills || 0);
-      if (k < 20) { kill1500Fired = false; return; }
-      if (!kill1500Fired && k >= 1500) {
-        kill1500Fired = true;
-        triggerKill1500Glow();
-      }
-    } catch (_) {}
-  }, 900);
+
 
   // M445-C1: First weapon fusion 0.45s purple-gold starlight sweep on #weaponBar slots (eco auto-converged)
   let evoSlotSweepFired = false;
@@ -1279,18 +1154,75 @@
       return true;
     } catch (_) { return false; }
   }
+
+
+  // RT311-S1 (M662) [红队·减法]: Consolidated 9 milestone/combat-feel setIntervals into 1 unified 300ms poll loop
   setInterval(function () {
     try {
       const st = getState();
-      if (!st || st.mode !== 'play') return;
-      if (Number(st.time || 0) < 15) { evoSlotSweepFired = false; return; }
-      const cnt = Array.isArray(st.activeCombos) ? st.activeCombos.length : 0;
-      if (!evoSlotSweepFired && cnt >= 1) {
-        evoSlotSweepFired = true;
-        triggerEvoSlotSweep();
+      if (!st || st.mode !== 'play') {
+        lastEliteKillCnt = -1;
+        lastSuper200Bucket = 0;
+        if (st && (st.mode === 'start' || st.mode === 'menu')) {
+          kill1000Triggered = false;
+          bossKillWaveSeen = false;
+        }
+        return;
+      }
+      const kills = Number(st.kills || 0);
+      const t = Number(st.time || 0);
+      const ek = Number(st.eliteKills || (st.stats && st.stats.eliteKills) || 0);
+      if (lastEliteKillCnt >= 0 && ek > lastEliteKillCnt) triggerEliteMagnetBurst();
+      lastEliteKillCnt = ek;
+
+      const comboCnt = Array.isArray(st.activeCombos) ? st.activeCombos.length : 0;
+      if (comboCnt > 0) {
+        const bucket = Math.floor(kills / 200);
+        if (bucket > 0 && bucket > lastSuper200Bucket) {
+          lastSuper200Bucket = bucket;
+          triggerSuper200NeonPulse(bucket);
+        }
+      }
+      if (kills < 50) kill500Fired = false;
+      else if (!kill500Fired && kills >= 500) { kill500Fired = true; triggerKill500Sweep(); }
+      if (!kill1000Triggered && kills >= 1000) { kill1000Triggered = true; triggerKill1000ShockRing(); }
+      if (kills < 20) kill1500Fired = false;
+      else if (!kill1500Fired && kills >= 1500) { kill1500Fired = true; triggerKill1500Glow(); }
+
+      const defeated = Boolean(st.bossDefeated);
+      if (defeated && !bossKillWaveSeen) { bossKillWaveSeen = true; triggerBossKillGoldBlueWave(); }
+      else if (!defeated) bossKillWaveSeen = false;
+
+      const g = window.__svGraze && typeof window.__svGraze.getStats === 'function' ? window.__svGraze.getStats() : null;
+      const acts = Number(g && g.totalActivations || 0);
+      if (acts < lastGrazeActSeen) lastGrazeActSeen = acts;
+      else if (acts > lastGrazeActSeen) { lastGrazeActSeen = acts; triggerGrazeIceRing(); }
+
+      if (t < 30) survive3mFired = false;
+      else if (!survive3mFired && t >= 180) { survive3mFired = true; triggerSurvive3mGlow(); }
+      if (t < 15) evoSlotSweepFired = false;
+      else if (!evoSlotSweepFired && comboCnt >= 1) { evoSlotSweepFired = true; triggerEvoSlotSweep(); }
+      if (!st.paused && !st.ecoMode && !document.querySelector('.overlay.show')) {
+        if (kills < 10) { streakTierIdx = 0; }
+        else {
+          if (comboCnt > 0 && kills - lastComboKillSample >= 6) {
+            lastComboKillSample = kills;
+            spawnCritPop((Math.random() - 0.5) * 90, -28 - Math.random() * 24, 1800 + Math.floor(Math.random() * 1400), true);
+            triggerSuperKillFlash('#38bdf8');
+          } else if (kills < lastComboKillSample) {
+            lastComboKillSample = kills;
+          }
+          while (streakTierIdx < STREAK_TIERS.length && kills >= STREAK_TIERS[streakTierIdx].kills) {
+            const tier = STREAK_TIERS[streakTierIdx];
+            streakTierIdx++;
+            showKillStreakCallout(tier.label, tier.color);
+            if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playKillMilestoneScale === 'function') window.__svAudioFeedback.playKillMilestoneScale(streakTierIdx - 1);
+            if (tier.kills >= 100) triggerTopStreamer(tier.color);
+          }
+        }
       }
     } catch (_) {}
-  }, 900);
+  }, 300);
 
   window.__svCombatFeel = {
     ready: true,
@@ -1298,6 +1230,7 @@
     cappedCameraPulseReady: true,
     evoCeremonyReady: true,
     radialShockwaveReady: true,
+    triggerShockwave: triggerShockwave,
     bossDualShockwaveReady: true,
     killStreakCalloutReady: true,
     hitSparkPoolReady: true,

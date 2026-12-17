@@ -146,7 +146,6 @@
         box-sizing: border-box;
       }
       #startOverlay.show .ui-detail-toggle,
-      #startOverlay.show #btnOpenDdMode,
       #startOverlay.show #btnStartReplayTut,
       #startOverlay.show #btnShowMoreDiffs,
       #startOverlay.show #btnRerollStartW,

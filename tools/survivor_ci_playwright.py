@@ -949,6 +949,153 @@ def run_case(browser, url, profile_name, vp_name, vp_size, is_mobile, run_l3=Fal
     }
 
 
+
+
+def run_l3_plus_audit(browser, url: str) -> dict:
+    """L3+ Hard Audit Gate (360x800 narrow Android, 3-view zoom sync, desktop hover, whiteout overexposure, pause/over UI)."""
+    failures = []
+    details = {}
+
+    # 1. Desktop 1440x900: 3-view zoom sync + [data-tip] hover zero ReferenceError
+    ctx_pc = browser.new_context(viewport={"width": 1440, "height": 900})
+    page_pc = ctx_pc.new_page()
+    pc_errors = []
+    page_pc.on("pageerror", lambda e: pc_errors.append(str(e)))
+    page_pc.goto(url, wait_until="domcontentloaded")
+    page_pc.wait_for_timeout(600)
+    page_pc.evaluate("() => { const b = document.getElementById('btnStartGame') || document.getElementById('btnMobQuickStart'); if (b) b.click(); }")
+    page_pc.wait_for_timeout(500)
+    pc_res = page_pc.evaluate("""() => {
+      const zooms = {};
+      for (let i = 0; i < 3; i++) {
+        state.viewIdx = i;
+        if (typeof render === 'function') render();
+        zooms[GAME_DATA.VIEWS[i].id] = {
+          expected: GAME_DATA.VIEWS[i].zoom,
+          camZoom: state.cam ? Number(state.cam.zoom) : null,
+          activeZoom: typeof window.getActiveZoom === 'function' ? Number(window.getActiveZoom()) : null
+        };
+      }
+      const el = document.createElement('button');
+      el.setAttribute('data-tip', 'L3+悬停测试');
+      el.style.cssText = 'position:fixed;left:200px;top:200px;z-index:99999;';
+      document.body.appendChild(el);
+      el.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, clientX: 210, clientY: 210 }));
+      el.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: 220, clientY: 220 }));
+      const tip = document.getElementById('neonTooltip');
+      const hoverOk = Boolean(tip && tip.style.display === 'block' && tip.textContent === 'L3+悬停测试');
+      el.remove();
+      if (tip) tip.style.display = 'none';
+      return { zooms, hoverOk };
+    }""")
+    ctx_pc.close()
+    if pc_errors:
+        failures.append(f"l3_plus_pc_errors: {pc_errors[:3]}")
+    if not pc_res.get("hoverOk"):
+        failures.append("l3_plus_desktop_hover_failed")
+    for vid, zinfo in (pc_res.get("zooms") or {}).items():
+        if zinfo["camZoom"] != zinfo["expected"] or zinfo["activeZoom"] != zinfo["expected"]:
+            failures.append(f"l3_plus_zoom_desync_{vid}: {zinfo}")
+    details["pc"] = pc_res
+
+    # 2. Android 360x800: single-row <=5 toolbar, bottom-left dock, pause BGM >0x0, overOverlay hide, multi-zone whiteout <15%
+    ctx_mob = browser.new_context(viewport={"width": 360, "height": 800}, has_touch=True, is_mobile=True)
+    page_mob = ctx_mob.new_page()
+    mob_errors = []
+    page_mob.on("pageerror", lambda e: mob_errors.append(str(e)))
+    page_mob.goto(url, wait_until="domcontentloaded")
+    page_mob.wait_for_timeout(600)
+    page_mob.evaluate("() => { const b = document.getElementById('btnMobQuickStart') || document.getElementById('btnStartGame'); if (b) b.click(); }")
+    page_mob.wait_for_timeout(600)
+    page_mob.evaluate("() => { const b = document.getElementById('btnTutSkip'); if (b) b.click(); }")
+    page_mob.wait_for_timeout(300)
+    mob_res = page_mob.evaluate("""() => {
+      const visBtns = Array.from(document.querySelectorAll('.hud-right button')).filter(b => getComputedStyle(b).display !== 'none' && b.getBoundingClientRect().width > 0);
+      const rows = new Set(visBtns.map(b => Math.round(b.getBoundingClientRect().top / 6))).size;
+      const cl = document.getElementById('svClarityBtn');
+      const bh = document.getElementById('svBuildHudBtn');
+      const clR = cl ? cl.getBoundingClientRect() : null;
+      const bhR = bh ? bh.getBoundingClientRect() : null;
+      const bhMaxW = bh ? parseFloat(getComputedStyle(bh).maxWidth) || 0 : 0;
+
+      // Multi-zone whiteout overexposure check (6 overlapping friendly zones at default tacticalClarity: false)
+      let overexposedPct = 0;
+      try {
+        if (state && state.settings) state.settings.tacticalClarity = false;
+        const px = state.player ? state.player.x : 0;
+        const py = state.player ? state.player.y : 0;
+        for (let i = 0; i < 6; i++) {
+          state.zones.push({ kind: i % 2 === 0 ? 'blackhole' : 'friendly_fire', x: px + (i - 2.5) * 14, y: py + (i - 2.5) * 10, r: 120, life: 2.0, maxLife: 2.0, color: '#38bdf8' });
+        }
+        if (typeof render === 'function') render();
+        const cv = document.getElementById('gameCanvas') || document.querySelector('canvas');
+        if (cv && cv.width >= 160 && cv.height >= 160) {
+          const c2 = cv.getContext('2d');
+          const sx = Math.floor(cv.width * 0.5 - 80);
+          const sy = Math.floor(cv.height * 0.5 - 80);
+          const img = c2.getImageData(sx, sy, 160, 160).data;
+          let hot = 0, tot = 160 * 160;
+          for (let j = 0; j < img.length; j += 4) {
+            const lum = 0.299 * img[j] + 0.587 * img[j + 1] + 0.114 * img[j + 2];
+            if (lum > 235) hot++;
+          }
+          overexposedPct = Number(((hot / tot) * 100).toFixed(2));
+        }
+      } catch (_) {}
+
+      // Pause BGM button check
+      document.getElementById('pauseOverlay').classList.add('show');
+      if (window.__svAudioFeedback && window.__svAudioFeedback.ensurePauseBgmBtn) window.__svAudioFeedback.ensurePauseBgmBtn();
+      const bgm = document.getElementById('svPauseBgmToggleBtn');
+      const bgmR = bgm ? bgm.getBoundingClientRect() : null;
+      document.getElementById('pauseOverlay').classList.remove('show');
+
+      // OverOverlay hides bossBarWrap & comboHudBar + >=70px bottom padding
+      document.getElementById('bossBarWrap').style.display = 'flex';
+      document.getElementById('comboHudBar').style.display = 'flex';
+      document.getElementById('overOverlay').classList.add('show');
+      const bwHidden = getComputedStyle(document.getElementById('bossBarWrap')).display === 'none';
+      const cbHidden = getComputedStyle(document.getElementById('comboHudBar')).display === 'none';
+      const overPad = parseFloat(getComputedStyle(document.querySelector('#overOverlay .panel')).paddingBottom) || 0;
+      document.getElementById('overOverlay').classList.remove('show');
+
+      return {
+        toolbarCount: visBtns.length,
+        toolbarRows: rows,
+        clarityTop: clR ? Math.round(clR.top) : 0,
+        buildTop: bhR ? Math.round(bhR.top) : 0,
+        buildMaxWidth: Math.round(bhMaxW),
+        overexposedPct: overexposedPct,
+        pauseBgmW: bgmR ? Math.round(bgmR.width) : 0,
+        pauseBgmH: bgmR ? Math.round(bgmR.height) : 0,
+        bwHidden, cbHidden, overPad: Math.round(overPad)
+      };
+    }""")
+    ctx_mob.close()
+    if mob_errors:
+        failures.append(f"l3_plus_mob_errors: {mob_errors[:3]}")
+    if mob_res["toolbarCount"] > 5 or mob_res["toolbarRows"] > 1:
+        failures.append(f"l3_plus_360_toolbar_wrap: count={mob_res['toolbarCount']} rows={mob_res['toolbarRows']}")
+    if mob_res["clarityTop"] < 500 or mob_res["buildTop"] < 460:
+        failures.append(f"l3_plus_360_capsules_not_docked: cl={mob_res['clarityTop']} bh={mob_res['buildTop']}")
+    if mob_res["buildMaxWidth"] < 140:
+        failures.append(f"l3_plus_360_build_truncated: maxWidth={mob_res['buildMaxWidth']}")
+    if mob_res["overexposedPct"] >= 15.0:
+        failures.append(f"l3_plus_whiteout_overexposure: {mob_res['overexposedPct']}%")
+    if mob_res["pauseBgmW"] <= 0 or mob_res["pauseBgmH"] <= 0:
+        failures.append(f"l3_plus_pause_bgm_zero: {mob_res['pauseBgmW']}x{mob_res['pauseBgmH']}")
+    if not (mob_res["bwHidden"] and mob_res["cbHidden"]) or mob_res["overPad"] < 70:
+        failures.append(f"l3_plus_over_overlay_leak: bw={mob_res['bwHidden']} cb={mob_res['cbHidden']} pad={mob_res['overPad']}")
+    details["mob_360x800"] = mob_res
+
+    return {
+        "case": "l3_plus_hard_audit/pc_1440x900+android_360x800",
+        "passed": len(failures) == 0,
+        "failures": failures,
+        "details": details,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--l3", action="store_true", help="Enable ?qa=1 L3 active combat hook mode")
@@ -978,6 +1125,8 @@ def main():
                 for vp_name, vp_size, is_mobile in VIEWPORTS:
                     res = run_case(browser, url, profile_name, vp_name, vp_size, is_mobile, run_l3=args.l3)
                     results.append(res)
+            if args.l3:
+                results.append(run_l3_plus_audit(browser, url))
             browser.close()
     finally:
         if httpd:
