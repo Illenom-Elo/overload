@@ -379,7 +379,7 @@
     const info = getHeroEvoBranches(hero);
     if (!info) return '';
     const uid = (hero && (hero.uid || hero.id)) || info.heroId;
-    const _isEn = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') || (global && global.state && global.state.lang === 'en');
+    const _isEn = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') || (global && (global.DD_LANG === 'en' || (global.state && global.state.lang === 'en'))) || (typeof localStorage !== 'undefined' && localStorage.getItem('dd_lang') === 'en');
     const renderCard = (b) => {
       const isSelected = info.activeBranch === b.key;
       const brLbl = b.key === 'branchA' ? (_isEn ? 'Branch A' : '分支 A') : (_isEn ? 'Branch B' : '分支 B');

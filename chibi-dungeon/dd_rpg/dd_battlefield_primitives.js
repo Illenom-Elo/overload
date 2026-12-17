@@ -224,10 +224,11 @@
     if (!z) return '';
     const col = z.color || '#38bdf8';
     return (
-      '<div class="dd-tile-zone-badge" data-tile-zone="' + escHtml(z.kind) + '" data-side="' + escHtml(side) + '" data-rank="' + escHtml(rank) + '" style="background:' + escHtml(col) + '38;border-color:' + escHtml(col) + ';color:#fff7ed;" title="' + escHtml(z.desc) + '">' +
+      '<div class="dd-tile-zone-badge" data-tile-zone="' + escHtml(z.kind) + '" data-side="' + escHtml(side) + '" data-rank="' + escHtml(rank) + '" style="background:' + escHtml(col) + '38;border-color:' + escHtml(col) + ';color:#fff7ed;" title="' + escHtml(z.label + ': ' + z.desc) + '">' +
         '<span class="dd-tz-icon">' + escHtml(z.icon) + '</span>' +
         '<span class="dd-tz-label">' + escHtml(z.label) + '</span>' +
         '<span class="dd-tz-dur">' + escHtml(z.dur) + '回合</span>' +
+        '<span class="dd-pb-num dd-tz-num">' + escHtml(z.dur) + '</span>' +
       '</div>'
     );
   }
@@ -279,8 +280,8 @@
       labelTxt = ch > 0 ? ('滞空(挡近战×' + ch + ')') : '滞空(已消耗)';
     }
     return (
-      '<span class="dd-stance-badge" data-unit-stance="' + escHtml(unit.stance) + '" style="background:' + escHtml(meta.color) + '2e;border-color:' + escHtml(meta.color) + ';color:#fff7ed;">' +
-        escHtml(meta.icon) + ' ' + escHtml(labelTxt) +
+      '<span class="dd-stance-badge" data-unit-stance="' + escHtml(unit.stance) + '" style="background:' + escHtml(meta.color) + '2e;border-color:' + escHtml(meta.color) + ';color:#fff7ed;" title="' + escHtml(labelTxt) + '">' +
+        '<span class="dd-pb-ico">' + escHtml(meta.icon) + '</span><span class="dd-pb-lbl"> ' + escHtml(labelTxt) + '</span>' +
       '</span>'
     );
   }
@@ -347,8 +348,8 @@
   function renderDelayedBombsBadgeHtml(unit) {
     if (!unit || !Array.isArray(unit.delayedBombs) || !unit.delayedBombs.length) return '';
     return unit.delayedBombs.map((b) =>
-      '<span class="dd-bomb-badge" data-delayed-bomb="' + escHtml(b.id) + '" data-turns-left="' + escHtml(b.turnsLeft) + '">' +
-        escHtml(b.icon) + ' ' + escHtml(b.label) + '·' + escHtml(b.turnsLeft) + '回合' +
+      '<span class="dd-bomb-badge" data-delayed-bomb="' + escHtml(b.id) + '" data-turns-left="' + escHtml(b.turnsLeft) + '" title="' + escHtml(b.label + '·' + b.turnsLeft + '回合') + '">' +
+        '<span class="dd-pb-ico">' + escHtml(b.icon) + '</span><span class="dd-pb-lbl"> ' + escHtml(b.label) + '·</span><span class="dd-pb-num">' + escHtml(b.turnsLeft) + '</span><span class="dd-pb-unit">回合</span>' +
       '</span>'
     ).join('');
   }
@@ -426,8 +427,8 @@
     const mine = state.links.filter((l) => l.srcUid === unit.uid || l.dstUid === unit.uid);
     if (!mine.length) return '';
     return mine.map((l) =>
-      '<span class="dd-link-badge" data-unit-link="' + escHtml(l.kind) + '" data-link-dur="' + escHtml(l.dur) + '">' +
-        escHtml(l.icon) + ' ' + escHtml(l.label) + '·' + escHtml(l.dur) + '回合' +
+      '<span class="dd-link-badge" data-unit-link="' + escHtml(l.kind) + '" data-link-dur="' + escHtml(l.dur) + '" title="' + escHtml(l.label + '·' + l.dur + '回合') + '">' +
+        '<span class="dd-pb-ico">🔗</span><span class="dd-pb-lbl"> ' + escHtml(l.label) + '·</span><span class="dd-pb-num">' + escHtml(l.dur) + '</span><span class="dd-pb-unit">回合</span>' +
       '</span>'
     ).join('');
   }

@@ -72,22 +72,17 @@
   const SKILL_SWEEP_PATCHES = {
     gpt_4: {
       heroId: 'gpt_dragon',
-      desc: '发出龙威咆哮，为全队提升护甲、增加伤害并减轻压力，同时展开2回合龙威地形。',
+      desc: '发出震耳龙吼，为全队提升护甲、伤害并减压，同时铺设2回合龙威地形。',
       primitiveHook: 'tileZone+bombDetonate',
     },
     grk_4: {
       heroId: 'grok_vamp',
-      desc: '消耗自身10%生命发动高伤狂斩并获得反击架势，同时与目标建立2回合血契链接。',
+      desc: '消耗自身10%生命发动狂斩并获得反击架势，与目标建立2回合血契链接。',
       primitiveHook: 'unitLink+sacrifice',
-    },
-    sd_2: {
-      heroId: 'sd_seed',
-      desc: '向敌方后排2人施加剧毒并铺设2回合毒网格；目标同时带有冻结与感电时触发眩晕。',
-      primitiveHook: 'tileZone+statusCombo',
     },
     lla_4: {
       heroId: 'llama_alpaca',
-      desc: '赋予队友32%伤害加成与12%暴击率并建立血咒链接，施放后自身向前移动1格。',
+      desc: '赋予队友32%伤害加成与12%暴击并建立血咒链接，施放后自身前移1格。',
       primitiveHook: 'unitLink+selfMove',
     },
   };
@@ -146,23 +141,6 @@
       return { skillId: 'grk_4', kind: 'sacrifice_only', hpPaid: cost };
     }
 
-    if (skill.id === 'sd_2') {
-      const rank = (target && target.rank) || 3;
-      const zone = bp.deployTileZone(state, 'enemy', rank, {
-        kind: 'neuro_toxin_web',
-        label: '神经毒网格',
-        icon: '🕸️',
-        dur: 2,
-        ownerUid: actor.uid,
-        effect: { blightDmg: 3, slowSpd: 2 },
-      });
-      let comboStun = false;
-      if (target && (target.freeze > 0 || target.shock > 0 || (target.dots || []).some(d => d.type === 'freeze' || d.type === 'shock'))) {
-        target.stunned = true;
-        comboStun = true;
-      }
-      return { skillId: 'sd_2', kind: 'tile_zone', zone, comboStun };
-    }
 
     if (skill.id === 'lla_4') {
       if (target && target.uid !== actor.uid) {

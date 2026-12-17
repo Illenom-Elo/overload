@@ -1,9 +1,11 @@
+/* Red/Blue R143 Rebuilt bundle: dd_core_data.bundle.js (27 modules) */
+
 /* === MODULE: dd_rpg/dd_icon_atlas.js === */
 /* M5_R40 Icon Sprite-Sheet Atlas Resolver (446 loose icons -> 10 WebP sheets, Zero-MO) */
 (function () {
   'use strict';
   const TRANSPARENT_GIF = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-  const ATLAS_MAP = {"../assets/dd_equipment/ancient_cradle/eq_01.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:0,0","../assets/dd_equipment/ancient_cradle/eq_02.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:1,0","../assets/dd_equipment/ancient_cradle/eq_03.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:2,0","../assets/dd_equipment/ancient_cradle/eq_04.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:3,0","../assets/dd_equipment/ancient_cradle/eq_05.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:4,0","../assets/dd_equipment/ancient_cradle/eq_06.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:5,0","../assets/dd_equipment/ancient_cradle/eq_07.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:6,0","../assets/dd_equipment/ancient_cradle/eq_08.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:7,0","../assets/dd_equipment/ancient_cradle/eq_09.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:8,0","../assets/dd_equipment/ancient_cradle/eq_10.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:9,0","../assets/dd_equipment/ancient_cradle/eq_11.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:0,1","../assets/dd_equipment/ancient_cradle/eq_12.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:1,1","../assets/dd_equipment/ancient_cradle/eq_13.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:2,1","../assets/dd_equipment/ancient_cradle/eq_14.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:3,1","../assets/dd_equipment/ancient_cradle/eq_15.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:4,1","../assets/dd_equipment/ancient_cradle/eq_16.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:5,1","../assets/dd_equipment/ancient_cradle/eq_17.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:6,1","../assets/dd_equipment/ancient_cradle/eq_18.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:7,1","../assets/dd_equipment/ancient_cradle/eq_19.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:8,1","../assets/dd_equipment/ancient_cradle/eq_20.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:9,1","../assets/dd_equipment/ancient_cradle/eq_21.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:0,2","../assets/dd_equipment/ancient_cradle/eq_22.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:1,2","../assets/dd_equipment/ancient_cradle/eq_23.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:2,2","../assets/dd_equipment/ancient_cradle/eq_24.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:3,2","../assets/dd_equipment/ancient_cradle/eq_25.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:4,2","../assets/dd_equipment/ancient_cradle/eq_26.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:5,2","../assets/dd_equipment/ancient_cradle/eq_27.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:6,2","../assets/dd_equipment/ancient_cradle/eq_28.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:7,2","../assets/dd_equipment/ancient_cradle/eq_29.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:8,2","../assets/dd_equipment/ancient_cradle/eq_30.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:9,2","../assets/dd_equipment/ancient_cradle/eq_31.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:0,3","../assets/dd_equipment/ancient_cradle/eq_32.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:1,3","../assets/dd_equipment/ancient_cradle/eq_33.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:2,3","../assets/dd_equipment/ancient_cradle/eq_34.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:3,3","../assets/dd_equipment/ancient_cradle/eq_35.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:4,3","../assets/dd_equipment/ancient_cradle/eq_36.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:5,3","../assets/dd_equipment/ancient_cradle/eq_37.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:6,3","../assets/dd_equipment/ancient_cradle/eq_38.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:7,3","../assets/dd_equipment/ancient_cradle/eq_39.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:8,3","../assets/dd_equipment/ancient_cradle/eq_40.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:9,3","../assets/dd_equipment/ancient_cradle/eq_41.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:0,4","../assets/dd_equipment/ancient_cradle/eq_42.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:1,4","../assets/dd_equipment/ancient_cradle/eq_43.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:2,4","../assets/dd_equipment/ancient_cradle/eq_44.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:3,4","../assets/dd_equipment/ancient_cradle/eq_45.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:4,4","../assets/dd_equipment/ancient_cradle/eq_46.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:5,4","../assets/dd_equipment/ancient_cradle/eq_47.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:6,4","../assets/dd_equipment/ancient_cradle/eq_48.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:7,4","../assets/dd_equipment/ancient_cradle/eq_49.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:8,4","../assets/dd_equipment/ancient_cradle/eq_50.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:9,4","../assets/dd_equipment/celtic_mists/eq_01.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:0,0","../assets/dd_equipment/celtic_mists/eq_02.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:1,0","../assets/dd_equipment/celtic_mists/eq_03.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:2,0","../assets/dd_equipment/celtic_mists/eq_04.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:3,0","../assets/dd_equipment/celtic_mists/eq_05.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:4,0","../assets/dd_equipment/celtic_mists/eq_06.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:5,0","../assets/dd_equipment/celtic_mists/eq_07.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:6,0","../assets/dd_equipment/celtic_mists/eq_08.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:7,0","../assets/dd_equipment/celtic_mists/eq_09.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:8,0","../assets/dd_equipment/celtic_mists/eq_10.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:9,0","../assets/dd_equipment/celtic_mists/eq_11.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:0,1","../assets/dd_equipment/celtic_mists/eq_12.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:1,1","../assets/dd_equipment/celtic_mists/eq_13.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:2,1","../assets/dd_equipment/celtic_mists/eq_14.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:3,1","../assets/dd_equipment/celtic_mists/eq_15.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:4,1","../assets/dd_equipment/celtic_mists/eq_16.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:5,1","../assets/dd_equipment/celtic_mists/eq_17.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:6,1","../assets/dd_equipment/celtic_mists/eq_18.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:7,1","../assets/dd_equipment/celtic_mists/eq_19.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:8,1","../assets/dd_equipment/celtic_mists/eq_20.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:9,1","../assets/dd_equipment/celtic_mists/eq_21.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:0,2","../assets/dd_equipment/celtic_mists/eq_22.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:1,2","../assets/dd_equipment/celtic_mists/eq_23.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:2,2","../assets/dd_equipment/celtic_mists/eq_24.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:3,2","../assets/dd_equipment/celtic_mists/eq_25.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:4,2","../assets/dd_equipment/celtic_mists/eq_26.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:5,2","../assets/dd_equipment/celtic_mists/eq_27.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:6,2","../assets/dd_equipment/celtic_mists/eq_28.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:7,2","../assets/dd_equipment/celtic_mists/eq_29.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:8,2","../assets/dd_equipment/celtic_mists/eq_30.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:9,2","../assets/dd_equipment/celtic_mists/eq_31.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:0,3","../assets/dd_equipment/celtic_mists/eq_32.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:1,3","../assets/dd_equipment/celtic_mists/eq_33.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:2,3","../assets/dd_equipment/celtic_mists/eq_34.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:3,3","../assets/dd_equipment/celtic_mists/eq_35.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:4,3","../assets/dd_equipment/celtic_mists/eq_36.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:5,3","../assets/dd_equipment/celtic_mists/eq_37.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:6,3","../assets/dd_equipment/celtic_mists/eq_38.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:7,3","../assets/dd_equipment/celtic_mists/eq_39.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:8,3","../assets/dd_equipment/celtic_mists/eq_40.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:9,3","../assets/dd_equipment/celtic_mists/eq_41.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:0,4","../assets/dd_equipment/celtic_mists/eq_42.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:1,4","../assets/dd_equipment/celtic_mists/eq_43.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:2,4","../assets/dd_equipment/celtic_mists/eq_44.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:3,4","../assets/dd_equipment/celtic_mists/eq_45.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:4,4","../assets/dd_equipment/celtic_mists/eq_46.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:5,4","../assets/dd_equipment/celtic_mists/eq_47.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:6,4","../assets/dd_equipment/celtic_mists/eq_48.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:7,4","../assets/dd_equipment/celtic_mists/eq_49.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:8,4","../assets/dd_equipment/celtic_mists/eq_50.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:9,4","../assets/dd_equipment/mediterranean_hades/eq_01.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:0,0","../assets/dd_equipment/mediterranean_hades/eq_02.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:1,0","../assets/dd_equipment/mediterranean_hades/eq_03.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:2,0","../assets/dd_equipment/mediterranean_hades/eq_04.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:3,0","../assets/dd_equipment/mediterranean_hades/eq_05.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:4,0","../assets/dd_equipment/mediterranean_hades/eq_06.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:5,0","../assets/dd_equipment/mediterranean_hades/eq_07.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:6,0","../assets/dd_equipment/mediterranean_hades/eq_08.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:7,0","../assets/dd_equipment/mediterranean_hades/eq_09.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:8,0","../assets/dd_equipment/mediterranean_hades/eq_10.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:9,0","../assets/dd_equipment/mediterranean_hades/eq_11.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:0,1","../assets/dd_equipment/mediterranean_hades/eq_12.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:1,1","../assets/dd_equipment/mediterranean_hades/eq_13.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:2,1","../assets/dd_equipment/mediterranean_hades/eq_14.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:3,1","../assets/dd_equipment/mediterranean_hades/eq_15.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:4,1","../assets/dd_equipment/mediterranean_hades/eq_16.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:5,1","../assets/dd_equipment/mediterranean_hades/eq_17.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:6,1","../assets/dd_equipment/mediterranean_hades/eq_18.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:7,1","../assets/dd_equipment/mediterranean_hades/eq_19.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:8,1","../assets/dd_equipment/mediterranean_hades/eq_20.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:9,1","../assets/dd_equipment/mediterranean_hades/eq_21.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:0,2","../assets/dd_equipment/mediterranean_hades/eq_22.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:1,2","../assets/dd_equipment/mediterranean_hades/eq_23.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:2,2","../assets/dd_equipment/mediterranean_hades/eq_24.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:3,2","../assets/dd_equipment/mediterranean_hades/eq_25.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:4,2","../assets/dd_equipment/mediterranean_hades/eq_26.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:5,2","../assets/dd_equipment/mediterranean_hades/eq_27.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:6,2","../assets/dd_equipment/mediterranean_hades/eq_28.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:7,2","../assets/dd_equipment/mediterranean_hades/eq_29.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:8,2","../assets/dd_equipment/mediterranean_hades/eq_30.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:9,2","../assets/dd_equipment/mediterranean_hades/eq_31.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:0,3","../assets/dd_equipment/mediterranean_hades/eq_32.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:1,3","../assets/dd_equipment/mediterranean_hades/eq_33.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:2,3","../assets/dd_equipment/mediterranean_hades/eq_34.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:3,3","../assets/dd_equipment/mediterranean_hades/eq_35.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:4,3","../assets/dd_equipment/mediterranean_hades/eq_36.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:5,3","../assets/dd_equipment/mediterranean_hades/eq_37.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:6,3","../assets/dd_equipment/mediterranean_hades/eq_38.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:7,3","../assets/dd_equipment/mediterranean_hades/eq_39.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:8,3","../assets/dd_equipment/mediterranean_hades/eq_40.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:9,3","../assets/dd_equipment/mediterranean_hades/eq_41.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:0,4","../assets/dd_equipment/mediterranean_hades/eq_42.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:1,4","../assets/dd_equipment/mediterranean_hades/eq_43.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:2,4","../assets/dd_equipment/mediterranean_hades/eq_44.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:3,4","../assets/dd_equipment/mediterranean_hades/eq_45.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:4,4","../assets/dd_equipment/mediterranean_hades/eq_46.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:5,4","../assets/dd_equipment/mediterranean_hades/eq_47.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:6,4","../assets/dd_equipment/mediterranean_hades/eq_48.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:7,4","../assets/dd_equipment/mediterranean_hades/eq_49.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:8,4","../assets/dd_equipment/mediterranean_hades/eq_50.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:9,4","../assets/dd_equipment/mesoamerica_eclipse/eq_01.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:0,0","../assets/dd_equipment/mesoamerica_eclipse/eq_02.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:1,0","../assets/dd_equipment/mesoamerica_eclipse/eq_03.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:2,0","../assets/dd_equipment/mesoamerica_eclipse/eq_04.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:3,0","../assets/dd_equipment/mesoamerica_eclipse/eq_05.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:4,0","../assets/dd_equipment/mesoamerica_eclipse/eq_06.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:5,0","../assets/dd_equipment/mesoamerica_eclipse/eq_07.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:6,0","../assets/dd_equipment/mesoamerica_eclipse/eq_08.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:7,0","../assets/dd_equipment/mesoamerica_eclipse/eq_09.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:8,0","../assets/dd_equipment/mesoamerica_eclipse/eq_10.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:9,0","../assets/dd_equipment/mesoamerica_eclipse/eq_11.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:0,1","../assets/dd_equipment/mesoamerica_eclipse/eq_12.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:1,1","../assets/dd_equipment/mesoamerica_eclipse/eq_13.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:2,1","../assets/dd_equipment/mesoamerica_eclipse/eq_14.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:3,1","../assets/dd_equipment/mesoamerica_eclipse/eq_15.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:4,1","../assets/dd_equipment/mesoamerica_eclipse/eq_16.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:5,1","../assets/dd_equipment/mesoamerica_eclipse/eq_17.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:6,1","../assets/dd_equipment/mesoamerica_eclipse/eq_18.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:7,1","../assets/dd_equipment/mesoamerica_eclipse/eq_19.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:8,1","../assets/dd_equipment/mesoamerica_eclipse/eq_20.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:9,1","../assets/dd_equipment/mesoamerica_eclipse/eq_21.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:0,2","../assets/dd_equipment/mesoamerica_eclipse/eq_22.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:1,2","../assets/dd_equipment/mesoamerica_eclipse/eq_23.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:2,2","../assets/dd_equipment/mesoamerica_eclipse/eq_24.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:3,2","../assets/dd_equipment/mesoamerica_eclipse/eq_25.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:4,2","../assets/dd_equipment/mesoamerica_eclipse/eq_26.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:5,2","../assets/dd_equipment/mesoamerica_eclipse/eq_27.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:6,2","../assets/dd_equipment/mesoamerica_eclipse/eq_28.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:7,2","../assets/dd_equipment/mesoamerica_eclipse/eq_29.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:8,2","../assets/dd_equipment/mesoamerica_eclipse/eq_30.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:9,2","../assets/dd_equipment/mesoamerica_eclipse/eq_31.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:0,3","../assets/dd_equipment/mesoamerica_eclipse/eq_32.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:1,3","../assets/dd_equipment/mesoamerica_eclipse/eq_33.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:2,3","../assets/dd_equipment/mesoamerica_eclipse/eq_34.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:3,3","../assets/dd_equipment/mesoamerica_eclipse/eq_35.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:4,3","../assets/dd_equipment/mesoamerica_eclipse/eq_36.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:5,3","../assets/dd_equipment/mesoamerica_eclipse/eq_37.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:6,3","../assets/dd_equipment/mesoamerica_eclipse/eq_38.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:7,3","../assets/dd_equipment/mesoamerica_eclipse/eq_39.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:8,3","../assets/dd_equipment/mesoamerica_eclipse/eq_40.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:9,3","../assets/dd_equipment/mesoamerica_eclipse/eq_41.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:0,4","../assets/dd_equipment/mesoamerica_eclipse/eq_42.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:1,4","../assets/dd_equipment/mesoamerica_eclipse/eq_43.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:2,4","../assets/dd_equipment/mesoamerica_eclipse/eq_44.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:3,4","../assets/dd_equipment/mesoamerica_eclipse/eq_45.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:4,4","../assets/dd_equipment/mesoamerica_eclipse/eq_46.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:5,4","../assets/dd_equipment/mesoamerica_eclipse/eq_47.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:6,4","../assets/dd_equipment/mesoamerica_eclipse/eq_48.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:7,4","../assets/dd_equipment/mesoamerica_eclipse/eq_49.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:8,4","../assets/dd_equipment/mesoamerica_eclipse/eq_50.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:9,4","../assets/dd_equipment/northern_frost/eq_01.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:0,0","../assets/dd_equipment/northern_frost/eq_02.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:1,0","../assets/dd_equipment/northern_frost/eq_03.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:2,0","../assets/dd_equipment/northern_frost/eq_04.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:3,0","../assets/dd_equipment/northern_frost/eq_05.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:4,0","../assets/dd_equipment/northern_frost/eq_06.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:5,0","../assets/dd_equipment/northern_frost/eq_07.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:6,0","../assets/dd_equipment/northern_frost/eq_08.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:7,0","../assets/dd_equipment/northern_frost/eq_09.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:8,0","../assets/dd_equipment/northern_frost/eq_10.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:9,0","../assets/dd_equipment/northern_frost/eq_11.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:0,1","../assets/dd_equipment/northern_frost/eq_12.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:1,1","../assets/dd_equipment/northern_frost/eq_13.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:2,1","../assets/dd_equipment/northern_frost/eq_14.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:3,1","../assets/dd_equipment/northern_frost/eq_15.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:4,1","../assets/dd_equipment/northern_frost/eq_16.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:5,1","../assets/dd_equipment/northern_frost/eq_17.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:6,1","../assets/dd_equipment/northern_frost/eq_18.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:7,1","../assets/dd_equipment/northern_frost/eq_19.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:8,1","../assets/dd_equipment/northern_frost/eq_20.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:9,1","../assets/dd_equipment/northern_frost/eq_21.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:0,2","../assets/dd_equipment/northern_frost/eq_22.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:1,2","../assets/dd_equipment/northern_frost/eq_23.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:2,2","../assets/dd_equipment/northern_frost/eq_24.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:3,2","../assets/dd_equipment/northern_frost/eq_25.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:4,2","../assets/dd_equipment/northern_frost/eq_26.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:5,2","../assets/dd_equipment/northern_frost/eq_27.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:6,2","../assets/dd_equipment/northern_frost/eq_28.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:7,2","../assets/dd_equipment/northern_frost/eq_29.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:8,2","../assets/dd_equipment/northern_frost/eq_30.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:9,2","../assets/dd_equipment/northern_frost/eq_31.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:0,3","../assets/dd_equipment/northern_frost/eq_32.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:1,3","../assets/dd_equipment/northern_frost/eq_33.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:2,3","../assets/dd_equipment/northern_frost/eq_34.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:3,3","../assets/dd_equipment/northern_frost/eq_35.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:4,3","../assets/dd_equipment/northern_frost/eq_36.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:5,3","../assets/dd_equipment/northern_frost/eq_37.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:6,3","../assets/dd_equipment/northern_frost/eq_38.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:7,3","../assets/dd_equipment/northern_frost/eq_39.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:8,3","../assets/dd_equipment/northern_frost/eq_40.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:9,3","../assets/dd_equipment/northern_frost/eq_41.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:0,4","../assets/dd_equipment/northern_frost/eq_42.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:1,4","../assets/dd_equipment/northern_frost/eq_43.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:2,4","../assets/dd_equipment/northern_frost/eq_44.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:3,4","../assets/dd_equipment/northern_frost/eq_45.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:4,4","../assets/dd_equipment/northern_frost/eq_46.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:5,4","../assets/dd_equipment/northern_frost/eq_47.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:6,4","../assets/dd_equipment/northern_frost/eq_48.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:7,4","../assets/dd_equipment/northern_frost/eq_49.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:8,4","../assets/dd_equipment/northern_frost/eq_50.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:9,4","../assets/dd_equipment/rlyeh_abyss/eq_01.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:0,0","../assets/dd_equipment/rlyeh_abyss/eq_02.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:1,0","../assets/dd_equipment/rlyeh_abyss/eq_03.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:2,0","../assets/dd_equipment/rlyeh_abyss/eq_04.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:3,0","../assets/dd_equipment/rlyeh_abyss/eq_05.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:4,0","../assets/dd_equipment/rlyeh_abyss/eq_06.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:5,0","../assets/dd_equipment/rlyeh_abyss/eq_07.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:6,0","../assets/dd_equipment/rlyeh_abyss/eq_08.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:7,0","../assets/dd_equipment/rlyeh_abyss/eq_09.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:8,0","../assets/dd_equipment/rlyeh_abyss/eq_10.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:9,0","../assets/dd_equipment/rlyeh_abyss/eq_11.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:0,1","../assets/dd_equipment/rlyeh_abyss/eq_12.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:1,1","../assets/dd_equipment/rlyeh_abyss/eq_13.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:2,1","../assets/dd_equipment/rlyeh_abyss/eq_14.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:3,1","../assets/dd_equipment/rlyeh_abyss/eq_15.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:4,1","../assets/dd_equipment/rlyeh_abyss/eq_16.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:5,1","../assets/dd_equipment/rlyeh_abyss/eq_17.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:6,1","../assets/dd_equipment/rlyeh_abyss/eq_18.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:7,1","../assets/dd_equipment/rlyeh_abyss/eq_19.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:8,1","../assets/dd_equipment/rlyeh_abyss/eq_20.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:9,1","../assets/dd_equipment/rlyeh_abyss/eq_21.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:0,2","../assets/dd_equipment/rlyeh_abyss/eq_22.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:1,2","../assets/dd_equipment/rlyeh_abyss/eq_23.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:2,2","../assets/dd_equipment/rlyeh_abyss/eq_24.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:3,2","../assets/dd_equipment/rlyeh_abyss/eq_25.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:4,2","../assets/dd_equipment/rlyeh_abyss/eq_26.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:5,2","../assets/dd_equipment/rlyeh_abyss/eq_27.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:6,2","../assets/dd_equipment/rlyeh_abyss/eq_28.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:7,2","../assets/dd_equipment/rlyeh_abyss/eq_29.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:8,2","../assets/dd_equipment/rlyeh_abyss/eq_30.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:9,2","../assets/dd_equipment/rlyeh_abyss/eq_31.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:0,3","../assets/dd_equipment/rlyeh_abyss/eq_32.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:1,3","../assets/dd_equipment/rlyeh_abyss/eq_33.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:2,3","../assets/dd_equipment/rlyeh_abyss/eq_34.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:3,3","../assets/dd_equipment/rlyeh_abyss/eq_35.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:4,3","../assets/dd_equipment/rlyeh_abyss/eq_36.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:5,3","../assets/dd_equipment/rlyeh_abyss/eq_37.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:6,3","../assets/dd_equipment/rlyeh_abyss/eq_38.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:7,3","../assets/dd_equipment/rlyeh_abyss/eq_39.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:8,3","../assets/dd_equipment/rlyeh_abyss/eq_40.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:9,3","../assets/dd_equipment/rlyeh_abyss/eq_41.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:0,4","../assets/dd_equipment/rlyeh_abyss/eq_42.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:1,4","../assets/dd_equipment/rlyeh_abyss/eq_43.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:2,4","../assets/dd_equipment/rlyeh_abyss/eq_44.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:3,4","../assets/dd_equipment/rlyeh_abyss/eq_45.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:4,4","../assets/dd_equipment/rlyeh_abyss/eq_46.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:5,4","../assets/dd_equipment/rlyeh_abyss/eq_47.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:6,4","../assets/dd_equipment/rlyeh_abyss/eq_48.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:7,4","../assets/dd_equipment/rlyeh_abyss/eq_49.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:8,4","../assets/dd_equipment/rlyeh_abyss/eq_50.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:9,4","../assets/dd_equipment/yomi_hyakki/eq_01.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:0,0","../assets/dd_equipment/yomi_hyakki/eq_02.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:1,0","../assets/dd_equipment/yomi_hyakki/eq_03.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:2,0","../assets/dd_equipment/yomi_hyakki/eq_04.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:3,0","../assets/dd_equipment/yomi_hyakki/eq_05.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:4,0","../assets/dd_equipment/yomi_hyakki/eq_06.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:5,0","../assets/dd_equipment/yomi_hyakki/eq_07.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:6,0","../assets/dd_equipment/yomi_hyakki/eq_08.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:7,0","../assets/dd_equipment/yomi_hyakki/eq_09.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:8,0","../assets/dd_equipment/yomi_hyakki/eq_10.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:9,0","../assets/dd_equipment/yomi_hyakki/eq_11.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:0,1","../assets/dd_equipment/yomi_hyakki/eq_12.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:1,1","../assets/dd_equipment/yomi_hyakki/eq_13.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:2,1","../assets/dd_equipment/yomi_hyakki/eq_14.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:3,1","../assets/dd_equipment/yomi_hyakki/eq_15.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:4,1","../assets/dd_equipment/yomi_hyakki/eq_16.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:5,1","../assets/dd_equipment/yomi_hyakki/eq_17.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:6,1","../assets/dd_equipment/yomi_hyakki/eq_18.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:7,1","../assets/dd_equipment/yomi_hyakki/eq_19.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:8,1","../assets/dd_equipment/yomi_hyakki/eq_20.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:9,1","../assets/dd_equipment/yomi_hyakki/eq_21.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:0,2","../assets/dd_equipment/yomi_hyakki/eq_22.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:1,2","../assets/dd_equipment/yomi_hyakki/eq_23.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:2,2","../assets/dd_equipment/yomi_hyakki/eq_24.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:3,2","../assets/dd_equipment/yomi_hyakki/eq_25.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:4,2","../assets/dd_equipment/yomi_hyakki/eq_26.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:5,2","../assets/dd_equipment/yomi_hyakki/eq_27.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:6,2","../assets/dd_equipment/yomi_hyakki/eq_28.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:7,2","../assets/dd_equipment/yomi_hyakki/eq_29.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:8,2","../assets/dd_equipment/yomi_hyakki/eq_30.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:9,2","../assets/dd_equipment/yomi_hyakki/eq_31.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:0,3","../assets/dd_equipment/yomi_hyakki/eq_32.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:1,3","../assets/dd_equipment/yomi_hyakki/eq_33.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:2,3","../assets/dd_equipment/yomi_hyakki/eq_34.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:3,3","../assets/dd_equipment/yomi_hyakki/eq_35.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:4,3","../assets/dd_equipment/yomi_hyakki/eq_36.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:5,3","../assets/dd_equipment/yomi_hyakki/eq_37.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:6,3","../assets/dd_equipment/yomi_hyakki/eq_38.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:7,3","../assets/dd_equipment/yomi_hyakki/eq_39.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:8,3","../assets/dd_equipment/yomi_hyakki/eq_40.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:9,3","../assets/dd_equipment/yomi_hyakki/eq_41.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:0,4","../assets/dd_equipment/yomi_hyakki/eq_42.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:1,4","../assets/dd_equipment/yomi_hyakki/eq_43.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:2,4","../assets/dd_equipment/yomi_hyakki/eq_44.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:3,4","../assets/dd_equipment/yomi_hyakki/eq_45.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:4,4","../assets/dd_equipment/yomi_hyakki/eq_46.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:5,4","../assets/dd_equipment/yomi_hyakki/eq_47.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:6,4","../assets/dd_equipment/yomi_hyakki/eq_48.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:7,4","../assets/dd_equipment/yomi_hyakki/eq_49.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:8,4","../assets/dd_equipment/yomi_hyakki/eq_50.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:9,4","../assets/dd_equipment_q/ancient_cradle/acc_c.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:0,0","../assets/dd_equipment_q/ancient_cradle/acc_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:1,0","../assets/dd_equipment_q/ancient_cradle/acc_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:2,0","../assets/dd_equipment_q/ancient_cradle/bracer.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:3,0","../assets/dd_equipment_q/ancient_cradle/clothes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:4,0","../assets/dd_equipment_q/ancient_cradle/hat.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:5,0","../assets/dd_equipment_q/ancient_cradle/pants.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:6,0","../assets/dd_equipment_q/ancient_cradle/shoes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:7,0","../assets/dd_equipment_q/ancient_cradle/weapon_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:8,0","../assets/dd_equipment_q/ancient_cradle/weapon_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:9,0","../assets/dd_equipment_q/celtic_mists/acc_c.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:0,1","../assets/dd_equipment_q/celtic_mists/acc_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:1,1","../assets/dd_equipment_q/celtic_mists/acc_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:2,1","../assets/dd_equipment_q/celtic_mists/bracer.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:3,1","../assets/dd_equipment_q/celtic_mists/clothes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:4,1","../assets/dd_equipment_q/celtic_mists/hat.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:5,1","../assets/dd_equipment_q/celtic_mists/pants.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:6,1","../assets/dd_equipment_q/celtic_mists/shoes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:7,1","../assets/dd_equipment_q/celtic_mists/weapon_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:8,1","../assets/dd_equipment_q/celtic_mists/weapon_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:9,1","../assets/dd_equipment_q/mediterranean_hades/acc_c.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:0,2","../assets/dd_equipment_q/mediterranean_hades/acc_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:1,2","../assets/dd_equipment_q/mediterranean_hades/acc_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:2,2","../assets/dd_equipment_q/mediterranean_hades/bracer.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:3,2","../assets/dd_equipment_q/mediterranean_hades/clothes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:4,2","../assets/dd_equipment_q/mediterranean_hades/hat.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:5,2","../assets/dd_equipment_q/mediterranean_hades/pants.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:6,2","../assets/dd_equipment_q/mediterranean_hades/shoes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:7,2","../assets/dd_equipment_q/mediterranean_hades/weapon_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:8,2","../assets/dd_equipment_q/mediterranean_hades/weapon_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:9,2","../assets/dd_equipment_q/mesoamerica_eclipse/acc_c.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:0,3","../assets/dd_equipment_q/mesoamerica_eclipse/acc_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:1,3","../assets/dd_equipment_q/mesoamerica_eclipse/acc_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:2,3","../assets/dd_equipment_q/mesoamerica_eclipse/bracer.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:3,3","../assets/dd_equipment_q/mesoamerica_eclipse/clothes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:4,3","../assets/dd_equipment_q/mesoamerica_eclipse/hat.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:5,3","../assets/dd_equipment_q/mesoamerica_eclipse/pants.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:6,3","../assets/dd_equipment_q/mesoamerica_eclipse/shoes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:7,3","../assets/dd_equipment_q/mesoamerica_eclipse/weapon_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:8,3","../assets/dd_equipment_q/mesoamerica_eclipse/weapon_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:9,3","../assets/dd_equipment_q/northern_frost/acc_c.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:0,4","../assets/dd_equipment_q/northern_frost/acc_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:1,4","../assets/dd_equipment_q/northern_frost/acc_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:2,4","../assets/dd_equipment_q/northern_frost/bracer.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:3,4","../assets/dd_equipment_q/northern_frost/clothes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:4,4","../assets/dd_equipment_q/northern_frost/hat.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:5,4","../assets/dd_equipment_q/northern_frost/pants.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:6,4","../assets/dd_equipment_q/northern_frost/shoes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:7,4","../assets/dd_equipment_q/northern_frost/weapon_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:8,4","../assets/dd_equipment_q/northern_frost/weapon_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:9,4","../assets/dd_equipment_q/rlyeh_abyss/acc_c.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:0,5","../assets/dd_equipment_q/rlyeh_abyss/acc_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:1,5","../assets/dd_equipment_q/rlyeh_abyss/acc_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:2,5","../assets/dd_equipment_q/rlyeh_abyss/bracer.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:3,5","../assets/dd_equipment_q/rlyeh_abyss/clothes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:4,5","../assets/dd_equipment_q/rlyeh_abyss/hat.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:5,5","../assets/dd_equipment_q/rlyeh_abyss/pants.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:6,5","../assets/dd_equipment_q/rlyeh_abyss/shoes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:7,5","../assets/dd_equipment_q/rlyeh_abyss/weapon_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:8,5","../assets/dd_equipment_q/rlyeh_abyss/weapon_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:9,5","../assets/dd_equipment_q/yomi_hyakki/acc_c.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:0,6","../assets/dd_equipment_q/yomi_hyakki/acc_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:1,6","../assets/dd_equipment_q/yomi_hyakki/acc_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:2,6","../assets/dd_equipment_q/yomi_hyakki/bracer.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:3,6","../assets/dd_equipment_q/yomi_hyakki/clothes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:4,6","../assets/dd_equipment_q/yomi_hyakki/hat.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:5,6","../assets/dd_equipment_q/yomi_hyakki/pants.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:6,6","../assets/dd_equipment_q/yomi_hyakki/shoes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:7,6","../assets/dd_equipment_q/yomi_hyakki/weapon_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:8,6","../assets/dd_equipment_q/yomi_hyakki/weapon_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:9,6","../assets/dd_slot_icons/slot_acc_c.webp":"../assets/dd_atlases/atlas_slot_icons.webp#dd_tile=5x2:0,0","../assets/dd_slot_icons/slot_acc_l.webp":"../assets/dd_atlases/atlas_slot_icons.webp#dd_tile=5x2:1,0","../assets/dd_slot_icons/slot_acc_r.webp":"../assets/dd_atlases/atlas_slot_icons.webp#dd_tile=5x2:2,0","../assets/dd_slot_icons/slot_bracer.webp":"../assets/dd_atlases/atlas_slot_icons.webp#dd_tile=5x2:3,0","../assets/dd_slot_icons/slot_clothes.webp":"../assets/dd_atlases/atlas_slot_icons.webp#dd_tile=5x2:4,0","../assets/dd_slot_icons/slot_hat.webp":"../assets/dd_atlases/atlas_slot_icons.webp#dd_tile=5x2:0,1","../assets/dd_slot_icons/slot_pants.webp":"../assets/dd_atlases/atlas_slot_icons.webp#dd_tile=5x2:1,1","../assets/dd_slot_icons/slot_shoes.webp":"../assets/dd_atlases/atlas_slot_icons.webp#dd_tile=5x2:2,1","../assets/dd_slot_icons/slot_weapon_l.webp":"../assets/dd_atlases/atlas_slot_icons.webp#dd_tile=5x2:3,1","../assets/dd_slot_icons/slot_weapon_r.webp":"../assets/dd_atlases/atlas_slot_icons.webp#dd_tile=5x2:4,1","../assets/dd_class_relics/relic_boss_seal.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:0,0","../assets/dd_class_relics/relic_claude_flame.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:1,0","../assets/dd_class_relics/relic_ds_whale.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:2,0","../assets/dd_class_relics/relic_gemini_cat.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:3,0","../assets/dd_class_relics/relic_glm_fox.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:0,1","../assets/dd_class_relics/relic_gpt_dragon.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:1,1","../assets/dd_class_relics/relic_grok_vamp.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:2,1","../assets/dd_class_relics/relic_kimi_moon.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:3,1","../assets/dd_class_relics/relic_llama_alpaca.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:0,2","../assets/dd_class_relics/relic_longcat_hunter.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:1,2","../assets/dd_class_relics/relic_mimo_jester.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:2,2","../assets/dd_class_relics/relic_minimax_conch.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:3,2","../assets/dd_class_relics/relic_mistral_baguette.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:0,3","../assets/dd_class_relics/relic_qwen_summon.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:1,3","../assets/dd_class_relics/relic_sd_seed.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:2,3","../assets/dd_class_relics/relic_wenxin_antique.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:3,3"};
+  const ATLAS_MAP = {"../assets/dd_equipment/ancient_cradle/eq_01.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:0,0","../assets/dd_equipment/ancient_cradle/eq_02.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:1,0","../assets/dd_equipment/ancient_cradle/eq_03.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:2,0","../assets/dd_equipment/ancient_cradle/eq_04.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:3,0","../assets/dd_equipment/ancient_cradle/eq_05.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:4,0","../assets/dd_equipment/ancient_cradle/eq_06.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:5,0","../assets/dd_equipment/ancient_cradle/eq_07.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:6,0","../assets/dd_equipment/ancient_cradle/eq_08.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:7,0","../assets/dd_equipment/ancient_cradle/eq_09.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:8,0","../assets/dd_equipment/ancient_cradle/eq_10.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:9,0","../assets/dd_equipment/ancient_cradle/eq_11.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:0,1","../assets/dd_equipment/ancient_cradle/eq_12.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:1,1","../assets/dd_equipment/ancient_cradle/eq_13.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:2,1","../assets/dd_equipment/ancient_cradle/eq_14.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:3,1","../assets/dd_equipment/ancient_cradle/eq_15.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:4,1","../assets/dd_equipment/ancient_cradle/eq_16.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:5,1","../assets/dd_equipment/ancient_cradle/eq_17.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:6,1","../assets/dd_equipment/ancient_cradle/eq_18.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:7,1","../assets/dd_equipment/ancient_cradle/eq_19.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:8,1","../assets/dd_equipment/ancient_cradle/eq_20.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:9,1","../assets/dd_equipment/ancient_cradle/eq_21.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:0,2","../assets/dd_equipment/ancient_cradle/eq_22.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:1,2","../assets/dd_equipment/ancient_cradle/eq_23.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:2,2","../assets/dd_equipment/ancient_cradle/eq_24.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:3,2","../assets/dd_equipment/ancient_cradle/eq_25.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:4,2","../assets/dd_equipment/ancient_cradle/eq_26.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:5,2","../assets/dd_equipment/ancient_cradle/eq_27.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:6,2","../assets/dd_equipment/ancient_cradle/eq_28.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:7,2","../assets/dd_equipment/ancient_cradle/eq_29.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:8,2","../assets/dd_equipment/ancient_cradle/eq_30.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:9,2","../assets/dd_equipment/ancient_cradle/eq_31.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:0,3","../assets/dd_equipment/ancient_cradle/eq_32.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:1,3","../assets/dd_equipment/ancient_cradle/eq_33.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:2,3","../assets/dd_equipment/ancient_cradle/eq_34.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:3,3","../assets/dd_equipment/ancient_cradle/eq_35.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:4,3","../assets/dd_equipment/ancient_cradle/eq_36.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:5,3","../assets/dd_equipment/ancient_cradle/eq_37.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:6,3","../assets/dd_equipment/ancient_cradle/eq_38.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:7,3","../assets/dd_equipment/ancient_cradle/eq_39.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:8,3","../assets/dd_equipment/ancient_cradle/eq_40.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:9,3","../assets/dd_equipment/ancient_cradle/eq_41.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:0,4","../assets/dd_equipment/ancient_cradle/eq_42.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:1,4","../assets/dd_equipment/ancient_cradle/eq_43.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:2,4","../assets/dd_equipment/ancient_cradle/eq_44.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:3,4","../assets/dd_equipment/ancient_cradle/eq_45.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:4,4","../assets/dd_equipment/ancient_cradle/eq_46.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:5,4","../assets/dd_equipment/ancient_cradle/eq_47.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:6,4","../assets/dd_equipment/ancient_cradle/eq_48.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:7,4","../assets/dd_equipment/ancient_cradle/eq_49.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:8,4","../assets/dd_equipment/ancient_cradle/eq_50.webp":"../assets/dd_atlases/atlas_eq_ancient_cradle.webp#dd_tile=10x5:9,4","../assets/dd_equipment/celtic_mists/eq_01.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:0,0","../assets/dd_equipment/celtic_mists/eq_02.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:1,0","../assets/dd_equipment/celtic_mists/eq_03.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:2,0","../assets/dd_equipment/celtic_mists/eq_04.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:3,0","../assets/dd_equipment/celtic_mists/eq_05.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:4,0","../assets/dd_equipment/celtic_mists/eq_06.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:5,0","../assets/dd_equipment/celtic_mists/eq_07.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:6,0","../assets/dd_equipment/celtic_mists/eq_08.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:7,0","../assets/dd_equipment/celtic_mists/eq_09.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:8,0","../assets/dd_equipment/celtic_mists/eq_10.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:9,0","../assets/dd_equipment/celtic_mists/eq_11.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:0,1","../assets/dd_equipment/celtic_mists/eq_12.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:1,1","../assets/dd_equipment/celtic_mists/eq_13.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:2,1","../assets/dd_equipment/celtic_mists/eq_14.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:3,1","../assets/dd_equipment/celtic_mists/eq_15.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:4,1","../assets/dd_equipment/celtic_mists/eq_16.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:5,1","../assets/dd_equipment/celtic_mists/eq_17.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:6,1","../assets/dd_equipment/celtic_mists/eq_18.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:7,1","../assets/dd_equipment/celtic_mists/eq_19.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:8,1","../assets/dd_equipment/celtic_mists/eq_20.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:9,1","../assets/dd_equipment/celtic_mists/eq_21.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:0,2","../assets/dd_equipment/celtic_mists/eq_22.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:1,2","../assets/dd_equipment/celtic_mists/eq_23.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:2,2","../assets/dd_equipment/celtic_mists/eq_24.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:3,2","../assets/dd_equipment/celtic_mists/eq_25.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:4,2","../assets/dd_equipment/celtic_mists/eq_26.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:5,2","../assets/dd_equipment/celtic_mists/eq_27.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:6,2","../assets/dd_equipment/celtic_mists/eq_28.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:7,2","../assets/dd_equipment/celtic_mists/eq_29.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:8,2","../assets/dd_equipment/celtic_mists/eq_30.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:9,2","../assets/dd_equipment/celtic_mists/eq_31.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:0,3","../assets/dd_equipment/celtic_mists/eq_32.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:1,3","../assets/dd_equipment/celtic_mists/eq_33.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:2,3","../assets/dd_equipment/celtic_mists/eq_34.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:3,3","../assets/dd_equipment/celtic_mists/eq_35.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:4,3","../assets/dd_equipment/celtic_mists/eq_36.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:5,3","../assets/dd_equipment/celtic_mists/eq_37.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:6,3","../assets/dd_equipment/celtic_mists/eq_38.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:7,3","../assets/dd_equipment/celtic_mists/eq_39.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:8,3","../assets/dd_equipment/celtic_mists/eq_40.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:9,3","../assets/dd_equipment/celtic_mists/eq_41.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:0,4","../assets/dd_equipment/celtic_mists/eq_42.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:1,4","../assets/dd_equipment/celtic_mists/eq_43.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:2,4","../assets/dd_equipment/celtic_mists/eq_44.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:3,4","../assets/dd_equipment/celtic_mists/eq_45.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:4,4","../assets/dd_equipment/celtic_mists/eq_46.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:5,4","../assets/dd_equipment/celtic_mists/eq_47.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:6,4","../assets/dd_equipment/celtic_mists/eq_48.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:7,4","../assets/dd_equipment/celtic_mists/eq_49.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:8,4","../assets/dd_equipment/celtic_mists/eq_50.webp":"../assets/dd_atlases/atlas_eq_celtic_mists.webp#dd_tile=10x5:9,4","../assets/dd_equipment/mediterranean_hades/eq_01.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:0,0","../assets/dd_equipment/mediterranean_hades/eq_02.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:1,0","../assets/dd_equipment/mediterranean_hades/eq_03.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:2,0","../assets/dd_equipment/mediterranean_hades/eq_04.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:3,0","../assets/dd_equipment/mediterranean_hades/eq_05.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:4,0","../assets/dd_equipment/mediterranean_hades/eq_06.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:5,0","../assets/dd_equipment/mediterranean_hades/eq_07.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:6,0","../assets/dd_equipment/mediterranean_hades/eq_08.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:7,0","../assets/dd_equipment/mediterranean_hades/eq_09.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:8,0","../assets/dd_equipment/mediterranean_hades/eq_10.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:9,0","../assets/dd_equipment/mediterranean_hades/eq_11.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:0,1","../assets/dd_equipment/mediterranean_hades/eq_12.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:1,1","../assets/dd_equipment/mediterranean_hades/eq_13.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:2,1","../assets/dd_equipment/mediterranean_hades/eq_14.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:3,1","../assets/dd_equipment/mediterranean_hades/eq_15.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:4,1","../assets/dd_equipment/mediterranean_hades/eq_16.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:5,1","../assets/dd_equipment/mediterranean_hades/eq_17.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:6,1","../assets/dd_equipment/mediterranean_hades/eq_18.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:7,1","../assets/dd_equipment/mediterranean_hades/eq_19.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:8,1","../assets/dd_equipment/mediterranean_hades/eq_20.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:9,1","../assets/dd_equipment/mediterranean_hades/eq_21.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:0,2","../assets/dd_equipment/mediterranean_hades/eq_22.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:1,2","../assets/dd_equipment/mediterranean_hades/eq_23.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:2,2","../assets/dd_equipment/mediterranean_hades/eq_24.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:3,2","../assets/dd_equipment/mediterranean_hades/eq_25.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:4,2","../assets/dd_equipment/mediterranean_hades/eq_26.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:5,2","../assets/dd_equipment/mediterranean_hades/eq_27.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:6,2","../assets/dd_equipment/mediterranean_hades/eq_28.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:7,2","../assets/dd_equipment/mediterranean_hades/eq_29.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:8,2","../assets/dd_equipment/mediterranean_hades/eq_30.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:9,2","../assets/dd_equipment/mediterranean_hades/eq_31.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:0,3","../assets/dd_equipment/mediterranean_hades/eq_32.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:1,3","../assets/dd_equipment/mediterranean_hades/eq_33.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:2,3","../assets/dd_equipment/mediterranean_hades/eq_34.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:3,3","../assets/dd_equipment/mediterranean_hades/eq_35.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:4,3","../assets/dd_equipment/mediterranean_hades/eq_36.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:5,3","../assets/dd_equipment/mediterranean_hades/eq_37.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:6,3","../assets/dd_equipment/mediterranean_hades/eq_38.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:7,3","../assets/dd_equipment/mediterranean_hades/eq_39.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:8,3","../assets/dd_equipment/mediterranean_hades/eq_40.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:9,3","../assets/dd_equipment/mediterranean_hades/eq_41.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:0,4","../assets/dd_equipment/mediterranean_hades/eq_42.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:1,4","../assets/dd_equipment/mediterranean_hades/eq_43.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:2,4","../assets/dd_equipment/mediterranean_hades/eq_44.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:3,4","../assets/dd_equipment/mediterranean_hades/eq_45.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:4,4","../assets/dd_equipment/mediterranean_hades/eq_46.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:5,4","../assets/dd_equipment/mediterranean_hades/eq_47.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:6,4","../assets/dd_equipment/mediterranean_hades/eq_48.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:7,4","../assets/dd_equipment/mediterranean_hades/eq_49.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:8,4","../assets/dd_equipment/mediterranean_hades/eq_50.webp":"../assets/dd_atlases/atlas_eq_mediterranean_hades.webp#dd_tile=10x5:9,4","../assets/dd_equipment/mesoamerica_eclipse/eq_01.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:0,0","../assets/dd_equipment/mesoamerica_eclipse/eq_02.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:1,0","../assets/dd_equipment/mesoamerica_eclipse/eq_03.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:2,0","../assets/dd_equipment/mesoamerica_eclipse/eq_04.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:3,0","../assets/dd_equipment/mesoamerica_eclipse/eq_05.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:4,0","../assets/dd_equipment/mesoamerica_eclipse/eq_06.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:5,0","../assets/dd_equipment/mesoamerica_eclipse/eq_07.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:6,0","../assets/dd_equipment/mesoamerica_eclipse/eq_08.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:7,0","../assets/dd_equipment/mesoamerica_eclipse/eq_09.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:8,0","../assets/dd_equipment/mesoamerica_eclipse/eq_10.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:9,0","../assets/dd_equipment/mesoamerica_eclipse/eq_11.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:0,1","../assets/dd_equipment/mesoamerica_eclipse/eq_12.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:1,1","../assets/dd_equipment/mesoamerica_eclipse/eq_13.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:2,1","../assets/dd_equipment/mesoamerica_eclipse/eq_14.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:3,1","../assets/dd_equipment/mesoamerica_eclipse/eq_15.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:4,1","../assets/dd_equipment/mesoamerica_eclipse/eq_16.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:5,1","../assets/dd_equipment/mesoamerica_eclipse/eq_17.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:6,1","../assets/dd_equipment/mesoamerica_eclipse/eq_18.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:7,1","../assets/dd_equipment/mesoamerica_eclipse/eq_19.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:8,1","../assets/dd_equipment/mesoamerica_eclipse/eq_20.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:9,1","../assets/dd_equipment/mesoamerica_eclipse/eq_21.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:0,2","../assets/dd_equipment/mesoamerica_eclipse/eq_22.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:1,2","../assets/dd_equipment/mesoamerica_eclipse/eq_23.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:2,2","../assets/dd_equipment/mesoamerica_eclipse/eq_24.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:3,2","../assets/dd_equipment/mesoamerica_eclipse/eq_25.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:4,2","../assets/dd_equipment/mesoamerica_eclipse/eq_26.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:5,2","../assets/dd_equipment/mesoamerica_eclipse/eq_27.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:6,2","../assets/dd_equipment/mesoamerica_eclipse/eq_28.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:7,2","../assets/dd_equipment/mesoamerica_eclipse/eq_29.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:8,2","../assets/dd_equipment/mesoamerica_eclipse/eq_30.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:9,2","../assets/dd_equipment/mesoamerica_eclipse/eq_31.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:0,3","../assets/dd_equipment/mesoamerica_eclipse/eq_32.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:1,3","../assets/dd_equipment/mesoamerica_eclipse/eq_33.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:2,3","../assets/dd_equipment/mesoamerica_eclipse/eq_34.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:3,3","../assets/dd_equipment/mesoamerica_eclipse/eq_35.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:4,3","../assets/dd_equipment/mesoamerica_eclipse/eq_36.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:5,3","../assets/dd_equipment/mesoamerica_eclipse/eq_37.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:6,3","../assets/dd_equipment/mesoamerica_eclipse/eq_38.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:7,3","../assets/dd_equipment/mesoamerica_eclipse/eq_39.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:8,3","../assets/dd_equipment/mesoamerica_eclipse/eq_40.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:9,3","../assets/dd_equipment/mesoamerica_eclipse/eq_41.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:0,4","../assets/dd_equipment/mesoamerica_eclipse/eq_42.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:1,4","../assets/dd_equipment/mesoamerica_eclipse/eq_43.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:2,4","../assets/dd_equipment/mesoamerica_eclipse/eq_44.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:3,4","../assets/dd_equipment/mesoamerica_eclipse/eq_45.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:4,4","../assets/dd_equipment/mesoamerica_eclipse/eq_46.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:5,4","../assets/dd_equipment/mesoamerica_eclipse/eq_47.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:6,4","../assets/dd_equipment/mesoamerica_eclipse/eq_48.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:7,4","../assets/dd_equipment/mesoamerica_eclipse/eq_49.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:8,4","../assets/dd_equipment/mesoamerica_eclipse/eq_50.webp":"../assets/dd_atlases/atlas_eq_mesoamerica_eclipse.webp#dd_tile=10x5:9,4","../assets/dd_equipment/northern_frost/eq_01.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:0,0","../assets/dd_equipment/northern_frost/eq_02.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:1,0","../assets/dd_equipment/northern_frost/eq_03.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:2,0","../assets/dd_equipment/northern_frost/eq_04.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:3,0","../assets/dd_equipment/northern_frost/eq_05.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:4,0","../assets/dd_equipment/northern_frost/eq_06.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:5,0","../assets/dd_equipment/northern_frost/eq_07.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:6,0","../assets/dd_equipment/northern_frost/eq_08.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:7,0","../assets/dd_equipment/northern_frost/eq_09.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:8,0","../assets/dd_equipment/northern_frost/eq_10.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:9,0","../assets/dd_equipment/northern_frost/eq_11.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:0,1","../assets/dd_equipment/northern_frost/eq_12.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:1,1","../assets/dd_equipment/northern_frost/eq_13.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:2,1","../assets/dd_equipment/northern_frost/eq_14.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:3,1","../assets/dd_equipment/northern_frost/eq_15.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:4,1","../assets/dd_equipment/northern_frost/eq_16.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:5,1","../assets/dd_equipment/northern_frost/eq_17.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:6,1","../assets/dd_equipment/northern_frost/eq_18.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:7,1","../assets/dd_equipment/northern_frost/eq_19.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:8,1","../assets/dd_equipment/northern_frost/eq_20.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:9,1","../assets/dd_equipment/northern_frost/eq_21.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:0,2","../assets/dd_equipment/northern_frost/eq_22.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:1,2","../assets/dd_equipment/northern_frost/eq_23.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:2,2","../assets/dd_equipment/northern_frost/eq_24.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:3,2","../assets/dd_equipment/northern_frost/eq_25.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:4,2","../assets/dd_equipment/northern_frost/eq_26.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:5,2","../assets/dd_equipment/northern_frost/eq_27.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:6,2","../assets/dd_equipment/northern_frost/eq_28.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:7,2","../assets/dd_equipment/northern_frost/eq_29.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:8,2","../assets/dd_equipment/northern_frost/eq_30.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:9,2","../assets/dd_equipment/northern_frost/eq_31.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:0,3","../assets/dd_equipment/northern_frost/eq_32.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:1,3","../assets/dd_equipment/northern_frost/eq_33.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:2,3","../assets/dd_equipment/northern_frost/eq_34.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:3,3","../assets/dd_equipment/northern_frost/eq_35.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:4,3","../assets/dd_equipment/northern_frost/eq_36.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:5,3","../assets/dd_equipment/northern_frost/eq_37.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:6,3","../assets/dd_equipment/northern_frost/eq_38.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:7,3","../assets/dd_equipment/northern_frost/eq_39.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:8,3","../assets/dd_equipment/northern_frost/eq_40.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:9,3","../assets/dd_equipment/northern_frost/eq_41.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:0,4","../assets/dd_equipment/northern_frost/eq_42.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:1,4","../assets/dd_equipment/northern_frost/eq_43.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:2,4","../assets/dd_equipment/northern_frost/eq_44.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:3,4","../assets/dd_equipment/northern_frost/eq_45.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:4,4","../assets/dd_equipment/northern_frost/eq_46.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:5,4","../assets/dd_equipment/northern_frost/eq_47.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:6,4","../assets/dd_equipment/northern_frost/eq_48.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:7,4","../assets/dd_equipment/northern_frost/eq_49.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:8,4","../assets/dd_equipment/northern_frost/eq_50.webp":"../assets/dd_atlases/atlas_eq_northern_frost.webp#dd_tile=10x5:9,4","../assets/dd_equipment/rlyeh_abyss/eq_01.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:0,0","../assets/dd_equipment/rlyeh_abyss/eq_02.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:1,0","../assets/dd_equipment/rlyeh_abyss/eq_03.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:2,0","../assets/dd_equipment/rlyeh_abyss/eq_04.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:3,0","../assets/dd_equipment/rlyeh_abyss/eq_05.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:4,0","../assets/dd_equipment/rlyeh_abyss/eq_06.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:5,0","../assets/dd_equipment/rlyeh_abyss/eq_07.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:6,0","../assets/dd_equipment/rlyeh_abyss/eq_08.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:7,0","../assets/dd_equipment/rlyeh_abyss/eq_09.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:8,0","../assets/dd_equipment/rlyeh_abyss/eq_10.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:9,0","../assets/dd_equipment/rlyeh_abyss/eq_11.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:0,1","../assets/dd_equipment/rlyeh_abyss/eq_12.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:1,1","../assets/dd_equipment/rlyeh_abyss/eq_13.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:2,1","../assets/dd_equipment/rlyeh_abyss/eq_14.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:3,1","../assets/dd_equipment/rlyeh_abyss/eq_15.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:4,1","../assets/dd_equipment/rlyeh_abyss/eq_16.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:5,1","../assets/dd_equipment/rlyeh_abyss/eq_17.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:6,1","../assets/dd_equipment/rlyeh_abyss/eq_18.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:7,1","../assets/dd_equipment/rlyeh_abyss/eq_19.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:8,1","../assets/dd_equipment/rlyeh_abyss/eq_20.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:9,1","../assets/dd_equipment/rlyeh_abyss/eq_21.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:0,2","../assets/dd_equipment/rlyeh_abyss/eq_22.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:1,2","../assets/dd_equipment/rlyeh_abyss/eq_23.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:2,2","../assets/dd_equipment/rlyeh_abyss/eq_24.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:3,2","../assets/dd_equipment/rlyeh_abyss/eq_25.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:4,2","../assets/dd_equipment/rlyeh_abyss/eq_26.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:5,2","../assets/dd_equipment/rlyeh_abyss/eq_27.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:6,2","../assets/dd_equipment/rlyeh_abyss/eq_28.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:7,2","../assets/dd_equipment/rlyeh_abyss/eq_29.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:8,2","../assets/dd_equipment/rlyeh_abyss/eq_30.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:9,2","../assets/dd_equipment/rlyeh_abyss/eq_31.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:0,3","../assets/dd_equipment/rlyeh_abyss/eq_32.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:1,3","../assets/dd_equipment/rlyeh_abyss/eq_33.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:2,3","../assets/dd_equipment/rlyeh_abyss/eq_34.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:3,3","../assets/dd_equipment/rlyeh_abyss/eq_35.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:4,3","../assets/dd_equipment/rlyeh_abyss/eq_36.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:5,3","../assets/dd_equipment/rlyeh_abyss/eq_37.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:6,3","../assets/dd_equipment/rlyeh_abyss/eq_38.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:7,3","../assets/dd_equipment/rlyeh_abyss/eq_39.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:8,3","../assets/dd_equipment/rlyeh_abyss/eq_40.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:9,3","../assets/dd_equipment/rlyeh_abyss/eq_41.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:0,4","../assets/dd_equipment/rlyeh_abyss/eq_42.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:1,4","../assets/dd_equipment/rlyeh_abyss/eq_43.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:2,4","../assets/dd_equipment/rlyeh_abyss/eq_44.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:3,4","../assets/dd_equipment/rlyeh_abyss/eq_45.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:4,4","../assets/dd_equipment/rlyeh_abyss/eq_46.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:5,4","../assets/dd_equipment/rlyeh_abyss/eq_47.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:6,4","../assets/dd_equipment/rlyeh_abyss/eq_48.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:7,4","../assets/dd_equipment/rlyeh_abyss/eq_49.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:8,4","../assets/dd_equipment/rlyeh_abyss/eq_50.webp":"../assets/dd_atlases/atlas_eq_rlyeh_abyss.webp#dd_tile=10x5:9,4","../assets/dd_equipment/yomi_hyakki/eq_01.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:0,0","../assets/dd_equipment/yomi_hyakki/eq_02.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:1,0","../assets/dd_equipment/yomi_hyakki/eq_03.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:2,0","../assets/dd_equipment/yomi_hyakki/eq_04.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:3,0","../assets/dd_equipment/yomi_hyakki/eq_05.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:4,0","../assets/dd_equipment/yomi_hyakki/eq_06.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:5,0","../assets/dd_equipment/yomi_hyakki/eq_07.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:6,0","../assets/dd_equipment/yomi_hyakki/eq_08.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:7,0","../assets/dd_equipment/yomi_hyakki/eq_09.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:8,0","../assets/dd_equipment/yomi_hyakki/eq_10.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:9,0","../assets/dd_equipment/yomi_hyakki/eq_11.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:0,1","../assets/dd_equipment/yomi_hyakki/eq_12.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:1,1","../assets/dd_equipment/yomi_hyakki/eq_13.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:2,1","../assets/dd_equipment/yomi_hyakki/eq_14.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:3,1","../assets/dd_equipment/yomi_hyakki/eq_15.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:4,1","../assets/dd_equipment/yomi_hyakki/eq_16.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:5,1","../assets/dd_equipment/yomi_hyakki/eq_17.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:6,1","../assets/dd_equipment/yomi_hyakki/eq_18.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:7,1","../assets/dd_equipment/yomi_hyakki/eq_19.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:8,1","../assets/dd_equipment/yomi_hyakki/eq_20.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:9,1","../assets/dd_equipment/yomi_hyakki/eq_21.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:0,2","../assets/dd_equipment/yomi_hyakki/eq_22.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:1,2","../assets/dd_equipment/yomi_hyakki/eq_23.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:2,2","../assets/dd_equipment/yomi_hyakki/eq_24.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:3,2","../assets/dd_equipment/yomi_hyakki/eq_25.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:4,2","../assets/dd_equipment/yomi_hyakki/eq_26.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:5,2","../assets/dd_equipment/yomi_hyakki/eq_27.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:6,2","../assets/dd_equipment/yomi_hyakki/eq_28.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:7,2","../assets/dd_equipment/yomi_hyakki/eq_29.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:8,2","../assets/dd_equipment/yomi_hyakki/eq_30.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:9,2","../assets/dd_equipment/yomi_hyakki/eq_31.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:0,3","../assets/dd_equipment/yomi_hyakki/eq_32.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:1,3","../assets/dd_equipment/yomi_hyakki/eq_33.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:2,3","../assets/dd_equipment/yomi_hyakki/eq_34.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:3,3","../assets/dd_equipment/yomi_hyakki/eq_35.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:4,3","../assets/dd_equipment/yomi_hyakki/eq_36.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:5,3","../assets/dd_equipment/yomi_hyakki/eq_37.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:6,3","../assets/dd_equipment/yomi_hyakki/eq_38.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:7,3","../assets/dd_equipment/yomi_hyakki/eq_39.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:8,3","../assets/dd_equipment/yomi_hyakki/eq_40.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:9,3","../assets/dd_equipment/yomi_hyakki/eq_41.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:0,4","../assets/dd_equipment/yomi_hyakki/eq_42.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:1,4","../assets/dd_equipment/yomi_hyakki/eq_43.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:2,4","../assets/dd_equipment/yomi_hyakki/eq_44.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:3,4","../assets/dd_equipment/yomi_hyakki/eq_45.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:4,4","../assets/dd_equipment/yomi_hyakki/eq_46.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:5,4","../assets/dd_equipment/yomi_hyakki/eq_47.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:6,4","../assets/dd_equipment/yomi_hyakki/eq_48.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:7,4","../assets/dd_equipment/yomi_hyakki/eq_49.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:8,4","../assets/dd_equipment/yomi_hyakki/eq_50.webp":"../assets/dd_atlases/atlas_eq_yomi_hyakki.webp#dd_tile=10x5:9,4","../assets/dd_equipment_q/ancient_cradle/acc_c.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:0,0","../assets/dd_equipment_q/ancient_cradle/acc_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:1,0","../assets/dd_equipment_q/ancient_cradle/acc_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:2,0","../assets/dd_equipment_q/ancient_cradle/bracer.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:3,0","../assets/dd_equipment_q/ancient_cradle/clothes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:4,0","../assets/dd_equipment_q/ancient_cradle/hat.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:5,0","../assets/dd_equipment_q/ancient_cradle/pants.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:6,0","../assets/dd_equipment_q/ancient_cradle/shoes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:7,0","../assets/dd_equipment_q/ancient_cradle/weapon_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:8,0","../assets/dd_equipment_q/ancient_cradle/weapon_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:9,0","../assets/dd_equipment_q/celtic_mists/acc_c.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:0,1","../assets/dd_equipment_q/celtic_mists/acc_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:1,1","../assets/dd_equipment_q/celtic_mists/acc_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:2,1","../assets/dd_equipment_q/celtic_mists/bracer.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:3,1","../assets/dd_equipment_q/celtic_mists/clothes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:4,1","../assets/dd_equipment_q/celtic_mists/hat.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:5,1","../assets/dd_equipment_q/celtic_mists/pants.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:6,1","../assets/dd_equipment_q/celtic_mists/shoes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:7,1","../assets/dd_equipment_q/celtic_mists/weapon_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:8,1","../assets/dd_equipment_q/celtic_mists/weapon_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:9,1","../assets/dd_equipment_q/mediterranean_hades/acc_c.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:0,2","../assets/dd_equipment_q/mediterranean_hades/acc_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:1,2","../assets/dd_equipment_q/mediterranean_hades/acc_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:2,2","../assets/dd_equipment_q/mediterranean_hades/bracer.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:3,2","../assets/dd_equipment_q/mediterranean_hades/clothes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:4,2","../assets/dd_equipment_q/mediterranean_hades/hat.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:5,2","../assets/dd_equipment_q/mediterranean_hades/pants.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:6,2","../assets/dd_equipment_q/mediterranean_hades/shoes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:7,2","../assets/dd_equipment_q/mediterranean_hades/weapon_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:8,2","../assets/dd_equipment_q/mediterranean_hades/weapon_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:9,2","../assets/dd_equipment_q/mesoamerica_eclipse/acc_c.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:0,3","../assets/dd_equipment_q/mesoamerica_eclipse/acc_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:1,3","../assets/dd_equipment_q/mesoamerica_eclipse/acc_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:2,3","../assets/dd_equipment_q/mesoamerica_eclipse/bracer.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:3,3","../assets/dd_equipment_q/mesoamerica_eclipse/clothes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:4,3","../assets/dd_equipment_q/mesoamerica_eclipse/hat.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:5,3","../assets/dd_equipment_q/mesoamerica_eclipse/pants.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:6,3","../assets/dd_equipment_q/mesoamerica_eclipse/shoes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:7,3","../assets/dd_equipment_q/mesoamerica_eclipse/weapon_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:8,3","../assets/dd_equipment_q/mesoamerica_eclipse/weapon_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:9,3","../assets/dd_equipment_q/northern_frost/acc_c.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:0,4","../assets/dd_equipment_q/northern_frost/acc_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:1,4","../assets/dd_equipment_q/northern_frost/acc_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:2,4","../assets/dd_equipment_q/northern_frost/bracer.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:3,4","../assets/dd_equipment_q/northern_frost/clothes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:4,4","../assets/dd_equipment_q/northern_frost/hat.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:5,4","../assets/dd_equipment_q/northern_frost/pants.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:6,4","../assets/dd_equipment_q/northern_frost/shoes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:7,4","../assets/dd_equipment_q/northern_frost/weapon_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:8,4","../assets/dd_equipment_q/northern_frost/weapon_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:9,4","../assets/dd_equipment_q/rlyeh_abyss/acc_c.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:0,5","../assets/dd_equipment_q/rlyeh_abyss/acc_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:1,5","../assets/dd_equipment_q/rlyeh_abyss/acc_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:2,5","../assets/dd_equipment_q/rlyeh_abyss/bracer.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:3,5","../assets/dd_equipment_q/rlyeh_abyss/clothes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:4,5","../assets/dd_equipment_q/rlyeh_abyss/hat.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:5,5","../assets/dd_equipment_q/rlyeh_abyss/pants.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:6,5","../assets/dd_equipment_q/rlyeh_abyss/shoes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:7,5","../assets/dd_equipment_q/rlyeh_abyss/weapon_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:8,5","../assets/dd_equipment_q/rlyeh_abyss/weapon_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:9,5","../assets/dd_equipment_q/yomi_hyakki/acc_c.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:0,6","../assets/dd_equipment_q/yomi_hyakki/acc_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:1,6","../assets/dd_equipment_q/yomi_hyakki/acc_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:2,6","../assets/dd_equipment_q/yomi_hyakki/bracer.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:3,6","../assets/dd_equipment_q/yomi_hyakki/clothes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:4,6","../assets/dd_equipment_q/yomi_hyakki/hat.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:5,6","../assets/dd_equipment_q/yomi_hyakki/pants.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:6,6","../assets/dd_equipment_q/yomi_hyakki/shoes.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:7,6","../assets/dd_equipment_q/yomi_hyakki/weapon_l.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:8,6","../assets/dd_equipment_q/yomi_hyakki/weapon_r.webp":"../assets/dd_atlases/atlas_eq_q.webp#dd_tile=10x7:9,6","../assets/dd_slot_icons/slot_acc_c.webp":"../assets/dd_atlases/atlas_slot_icons.webp#dd_tile=5x2:0,0","../assets/dd_slot_icons/slot_acc_l.webp":"../assets/dd_atlases/atlas_slot_icons.webp#dd_tile=5x2:1,0","../assets/dd_slot_icons/slot_acc_r.webp":"../assets/dd_atlases/atlas_slot_icons.webp#dd_tile=5x2:2,0","../assets/dd_slot_icons/slot_bracer.webp":"../assets/dd_atlases/atlas_slot_icons.webp#dd_tile=5x2:3,0","../assets/dd_slot_icons/slot_clothes.webp":"../assets/dd_atlases/atlas_slot_icons.webp#dd_tile=5x2:4,0","../assets/dd_slot_icons/slot_hat.webp":"../assets/dd_atlases/atlas_slot_icons.webp#dd_tile=5x2:0,1","../assets/dd_slot_icons/slot_pants.webp":"../assets/dd_atlases/atlas_slot_icons.webp#dd_tile=5x2:1,1","../assets/dd_slot_icons/slot_shoes.webp":"../assets/dd_atlases/atlas_slot_icons.webp#dd_tile=5x2:2,1","../assets/dd_slot_icons/slot_weapon_l.webp":"../assets/dd_atlases/atlas_slot_icons.webp#dd_tile=5x2:3,1","../assets/dd_slot_icons/slot_weapon_r.webp":"../assets/dd_atlases/atlas_slot_icons.webp#dd_tile=5x2:4,1","../assets/dd_class_relics/relic_boss_seal.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:0,0","../assets/dd_class_relics/relic_claude_flame.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:1,0","../assets/dd_class_relics/relic_ds_whale.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:2,0","../assets/dd_class_relics/relic_gemini_cat.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:3,0","../assets/dd_class_relics/relic_glm_fox.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:0,1","../assets/dd_class_relics/relic_gpt_dragon.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:1,1","../assets/dd_class_relics/relic_grok_vamp.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:2,1","../assets/dd_class_relics/relic_kimi_moon.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:3,1","../assets/dd_class_relics/relic_llama_alpaca.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:0,2","../assets/dd_class_relics/relic_mimo_jester.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:2,2","../assets/dd_class_relics/relic_minimax_conch.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:3,2","../assets/dd_class_relics/relic_mistral_baguette.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:0,3","../assets/dd_class_relics/relic_qwen_summon.webp":"../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:1,3"};
   const TILE_RE = /^([^#]+)#dd_tile=(\d+)x(\d+):(\d+),(\d+)$/;
 
   function resolveAtlasUrl(path) {
@@ -124,6 +126,7 @@
     }
   }
 })();
+
 
 /* === MODULE: dd_rpg/dd_regions.js === */
 // Auto-generated by build_dd_monster_system.py — 7 Mythological Regions for Overload DD Mode
@@ -1123,7 +1126,7 @@
   const DD_REGION_BY_ID = Object.create(null);
   for (let i = 0; i < DD_REGIONS.length; i++) DD_REGION_BY_ID[DD_REGIONS[i].id] = DD_REGIONS[i];
   const DD_DIFFICULTIES = {
-    apprentice: { id: 'apprentice', zh: '学徒 (Lv.1)', hpMul: 7.20, dmgMul: 1.65, accAdd: 2, dodgeAdd: 2, protAdd: 2, resAdd: 0, spdAdd: 0, stressMul: 1.35, lootMul: 1.0 },
+    apprentice: { id: 'apprentice', zh: '学徒 (Lv.1)', hpMul: 9.05, dmgMul: 2.65, accAdd: 7, dodgeAdd: 4, protAdd: 4, resAdd: 0, spdAdd: 0, stressMul: 1.62, lootMul: 1.0 },
     veteran:    { id: 'veteran',    zh: '老兵 (Lv.3)', hpMul: 8.95, dmgMul: 3.65, accAdd: 12, dodgeAdd: 8, protAdd: 14, resAdd: 8, spdAdd: 3, stressMul: 2.62, lootMul: 1.35 },
     champion:   { id: 'champion',   zh: '冠军 (Lv.5)', hpMul: 12.65, dmgMul: 8.85, accAdd: 26, dodgeAdd: 17, protAdd: 19, resAdd: 22, spdAdd: 9, stressMul: 3.05, lootMul: 1.75 },
     darkest:    { id: 'darkest',    zh: '极暗 (Lv.6)', hpMul: 15.00, dmgMul: 16.80, accAdd: 40, dodgeAdd: 18, protAdd: 24, resAdd: 44, spdAdd: 12, stressMul: 3.60, lootMul: 2.25 }
@@ -1341,6 +1344,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) Object.assign(global, api);
 })(typeof window !== 'undefined' ? window : globalThis);
+
 
 /* === MODULE: dd_rpg/dd_reactions.js === */
 // Overload Chibi-Dungeon — Strict Attachment-Order 48 Elemental Reactions (8 Anchors x [3 Dual + 3 Triple])
@@ -1919,6 +1923,7 @@
   }
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_heroes_db.js === */
 // Auto-generated — Exact 15 User-Specified Heroes + DS 3 Q-Chibi Variants + 8 Degraded SD Workwear Variants
 (function(global){
@@ -1972,13 +1977,14 @@
     },
     "fixedPassive": {
       "id": "ds_leper_radiance",
-      "name": "沧澜潮墙护",
+      "name": "巨鲸潮墙护",
       "desc": "展开【潮墙格】并与队友建立护链，敌人攻击该格时会受反震并被击退1格。"
     },
     "skills": [
       {
         "id": "ds_1",
-        "name": "惊涛鲸尾斩",
+        "name": "甩尾拍浪击",
+        "icon": "🐋",
         "type": "melee",
         "element": null,
         "fromRanks": [
@@ -2001,11 +2007,12 @@
             "bank": 8
           }
         ],
-        "desc": "重劈单个敌人并将其击退1格，同时立刻触发目标所在格位的地形效果。"
+        "desc": "重劈单个敌人并将其击退1格，同时立刻触发目标脚下的地形效果。"
       },
       {
         "id": "ds_2",
-        "name": "沧澜潮幕盾",
+        "name": "水幕潮墙盾",
+        "icon": "🌊",
         "type": "buff",
         "element": null,
         "fromRanks": [
@@ -2036,11 +2043,12 @@
             "dur": 3
           }
         ],
-        "desc": "在脚下立起持续2回合的【潮墙格】并为全队施加护盾，敌人攻击该格会受反震击退。"
+        "desc": "脚下立起2回合【潮墙格】并给全队加护盾，敌人攻击该格会受反震击退。"
       },
       {
         "id": "ds_3",
-        "name": "苦修代承契",
+        "name": "挺身护主链",
+        "icon": "🛡️",
         "type": "buff",
         "element": null,
         "fromRanks": [
@@ -2071,11 +2079,12 @@
             "dur": 2
           }
         ],
-        "desc": "援护指定队友2回合，同时展开【潮墙格】与守护链接，敌人攻击时会受反震击退。"
+        "desc": "援护指定队友2回合，同时立起【潮墙格】与守护链，反震并击退攻击者。"
       },
       {
         "id": "ds_4",
-        "name": "净潮安神茶",
+        "name": "海盐安神茶",
+        "icon": "🍵",
         "type": "heal",
         "element": null,
         "fromRanks": [
@@ -2108,11 +2117,12 @@
             "dur": 3
           }
         ],
-        "desc": "恢复自身生命，并抽取积蓄的潮汐能量为全队减轻压力、提升异常抗性。"
+        "desc": "恢复自身生命，消耗积蓄的潮汐能量为全队减轻压力并提升异常抗性。"
       },
       {
         "id": "ds_5",
-        "name": "极渊寒流扫",
+        "name": "深海寒流扫",
+        "icon": "❄️",
         "type": "melee",
         "element": "freeze",
         "fromRanks": [
@@ -2179,13 +2189,14 @@
     "fixedSkillId": "gpt_1",
     "fixedPassive": {
       "id": "gpt_dragon_heat",
-      "name": "炽翼滞空域",
-      "desc": "升空进入【滞空】态免疫近战并在敌方脚下铺设熔岩格，俯冲砸地可眩晕并引爆熔岩。"
+      "name": "振翼升空态",
+      "desc": "升空进入【滞空】免疫近战并在敌脚下铺设熔岩格，俯冲砸地可眩晕引爆熔岩。"
     },
     "skills": [
       {
         "id": "gpt_1",
-        "name": "炽翼龙息焰",
+        "name": "喷火龙息扫",
+        "icon": "🔥",
         "type": "ranged",
         "element": "sunder",
         "elemChance": 30,
@@ -2216,11 +2227,12 @@
             "torch": 10
           }
         ],
-        "desc": "喷吐龙息灼烧敌方前排2名敌人，同时升空进入【滞空】免疫近战并在目标脚下铺设熔岩格。"
+        "desc": "喷吐龙息灼烧敌方前排2人，升空进入【滞空】免疫近战并铺设熔岩格。"
       },
       {
         "id": "gpt_2",
-        "name": "腾空龙鳞甲",
+        "name": "展翼硬鳞甲",
+        "icon": "🪽",
         "type": "buff",
         "element": null,
         "fromRanks": [
@@ -2252,11 +2264,12 @@
             "dmgMod": 1.55
           }
         ],
-        "desc": "振翼升空进入【滞空】免疫近战攻击，并获得高额护甲与持续2回合的反击架势。"
+        "desc": "振翼升空进入【滞空】免疫近战攻击，并获得高额护甲与2回合反击架势。"
       },
       {
         "id": "gpt_3",
-        "name": "逆鳞坠天爆",
+        "name": "俯冲砸地爆",
+        "icon": "☄️",
         "type": "melee",
         "element": null,
         "fromRanks": [
@@ -2283,7 +2296,8 @@
       },
       {
         "id": "gpt_4",
-        "name": "苍穹龙威吼",
+        "name": "巨龙震地吼",
+        "icon": "📢",
         "type": "buff",
         "element": null,
         "fromRanks": [
@@ -2311,11 +2325,12 @@
             "dur": 3
           }
         ],
-        "desc": "发出龙威咆哮，为全队提升护甲、增加伤害并减轻压力，同时展开2回合龙威地形。"
+        "desc": "发出震耳龙吼，为全队提升护甲、伤害并减压，同时铺设2回合龙威地形。"
       },
       {
         "id": "gpt_5",
-        "name": "裂地逆鳞冲",
+        "name": "裂地冲锋撞",
+        "icon": "💥",
         "type": "melee",
         "element": null,
         "fromRanks": [
@@ -2341,7 +2356,7 @@
             "dmgPerHeat": 0.15
           }
         ],
-        "desc": "在【滞空】态向前突进并俯冲砸地，眩晕目标且引爆目标脚下的熔岩格。"
+        "desc": "在【滞空】态向前俯冲猛撞，眩晕目标并立刻引爆目标脚下的熔岩格。"
       }
     ],
     "degradedSkills": [
@@ -2429,7 +2444,7 @@
   {
     "num": 3,
     "id": "claude_flame",
-    "zh_name": "Claude 向日葵娘",
+    "zh_name": "克劳德",
     "en_name": "Claude Sunflower",
     "classZh": "火焰魔法师",
     "classEn": "Pyromancer",
@@ -2460,13 +2475,14 @@
     "fixedSkillId": "cla_1",
     "fixedPassive": {
       "id": "claude_sunlit_vow",
-      "name": "灼炬圣焰誓",
+      "name": "燃炬向阳火",
       "desc": "消耗火把释放无视护甲的烈焰惩罚并铺设日冕格，也可燃血大幅提升火把亮度。"
     },
     "skills": [
       {
         "id": "cla_1",
-        "name": "焚典日冕罚",
+        "name": "烧炬日冕罚",
+        "icon": "☀️",
         "type": "ranged",
         "element": "burn",
         "fromRanks": [
@@ -2498,11 +2514,12 @@
             "splashDmg": 6
           }
         ],
-        "desc": "消耗20点火把，对目标降下无视护甲的烈焰惩罚；【高光】状态下额外铺设日冕格。"
+        "desc": "消耗20点火把降下无视护甲的烈焰惩罚；【高光】状态下额外铺设日冕格。"
       },
       {
         "id": "cla_2",
-        "name": "向阳齐燃火",
+        "name": "向阳花瓣火",
+        "icon": "🌻",
         "type": "ranged",
         "element": "burn",
         "fromRanks": [
@@ -2531,11 +2548,12 @@
             "bonusPct": 0.25
           }
         ],
-        "desc": "向敌方后排2名敌人倾泻烈焰，【高光】状态下提高伤害并叠加圣焰层数。"
+        "desc": "向敌方后排2名敌人倾泻灼热花瓣，【高光】状态下提高伤害并叠圣焰。"
       },
       {
         "id": "cla_3",
-        "name": "燃血明炬照",
+        "name": "燃血点亮灯",
+        "icon": "🕯️",
         "type": "ranged",
         "element": "burn",
         "fromRanks": [
@@ -2567,11 +2585,12 @@
             "targetTorch": 80
           }
         ],
-        "desc": "燃烧自身10%生命，立刻点亮火把提升30点亮度，同时破除敌方潜行并减轻压力。"
+        "desc": "消耗自身10%生命点亮火把提升30点亮度，破除敌方潜行并减轻压力。"
       },
       {
         "id": "cla_4",
-        "name": "圣焰耀斑爆",
+        "name": "火炬耀斑爆",
+        "icon": "💥",
         "type": "ranged",
         "element": "burn",
         "fromRanks": [
@@ -2597,11 +2616,12 @@
             "vowBonus": 0.15
           }
         ],
-        "desc": "消耗25点火把引爆无视护甲的烈焰冲击，【高光】状态下额外在目标格铺设日冕格。"
+        "desc": "消耗25点火把引爆无视护甲的烈焰冲击，【高光】状态下铺设日冕格。"
       },
       {
         "id": "cla_5",
-        "name": "暖阳心火盾",
+        "name": "暖阳护心盾",
+        "icon": "🛡️",
         "type": "buff",
         "element": null,
         "fromRanks": [
@@ -2634,7 +2654,7 @@
             "torch": 12
           }
         ],
-        "desc": "燃烧自身10%生命点亮火把提升20点亮度，并为全队施加温暖护佑、减轻压力。"
+        "desc": "消耗自身10%生命提升20点火把亮度，并为全队施加暖阳护佑、减轻压力。"
       }
     ],
     "degradedSkills": [
@@ -2735,13 +2755,14 @@
     "fixedSkillId": "gem_1",
     "fixedPassive": {
       "id": "gemini_twin_phase",
-      "name": "星界昼夜相",
-      "desc": "每次施法会在【昼阳】（穿甲增速）与【夜幕】（折射潜行）间切换，触发切相共鸣。"
+      "name": "昼夜双相猫",
+      "desc": "每次施法在【昼阳】（穿甲增速）与【夜幕】（潜行）间切换，触发切相共鸣。"
     },
     "skills": [
       {
         "id": "gem_1",
-        "name": "星界幻影袭",
+        "name": "猫影分身扑",
+        "icon": "🐱",
         "type": "buff",
         "element": null,
         "fromRanks": [
@@ -2770,11 +2791,12 @@
             "dodgeVal": 18
           }
         ],
-        "desc": "召唤持续3回合的星界分身协同连击，自身进入2回合【潜行】并翻转昼夜相位。"
+        "desc": "召唤3回合猫影分身协同连击，自身进入2回合【潜行】并翻转昼夜相位。"
       },
       {
         "id": "gem_2",
-        "name": "昼阳破晓刺",
+        "name": "白昼破甲爪",
+        "icon": "🗡️",
         "type": "melee",
         "element": "void",
         "fromRanks": [
@@ -2800,11 +2822,12 @@
             "voidChance": 120
           }
         ],
-        "desc": "切换至【昼阳】态突刺目标，破除护卫、降低护甲，并无视部分护甲施加虚空印记。"
+        "desc": "切换【昼阳】态利爪突刺，破除护卫、降低护甲并无视部分护甲挂虚空。"
       },
       {
         "id": "gem_3",
-        "name": "夜幕折星雷",
+        "name": "暗夜折光雷",
+        "icon": "💣",
         "type": "ranged",
         "element": "shock",
         "fromRanks": [
@@ -2830,11 +2853,12 @@
             "shockChance": 120
           }
         ],
-        "desc": "切换至【夜幕】态获得1回合【潜行】，并在目标脚下埋设维度折叠定时雷。"
+        "desc": "切换【夜幕】态获得1回合【潜行】，并在目标脚下埋设维度折叠定时雷。"
       },
       {
         "id": "gem_4",
-        "name": "双相星轨步",
+        "name": "猫步连抓冲",
+        "icon": "🐾",
         "type": "melee",
         "element": "bleed",
         "fromRanks": [
@@ -2860,11 +2884,12 @@
             "dur": 3
           }
         ],
-        "desc": "向前突进2格并施加流血；【昼阳】态提升自身速度，【夜幕】态提升自身闪避。"
+        "desc": "向前突进2格并施加流血；【昼阳】态提升自身速度，【夜幕】态提升闪避。"
       },
       {
         "id": "gem_5",
-        "name": "双子维度索",
+        "name": "双星牵引索",
+        "icon": "🔗",
         "type": "ranged",
         "element": "void",
         "fromRanks": [
@@ -2960,7 +2985,7 @@
   {
     "num": 5,
     "id": "grok_vamp",
-    "zh_name": "Grok 吸血鬼娘",
+    "zh_name": "Grok 吸血鬼",
     "en_name": "Grok Vampire",
     "classZh": "吸血鬼 · 恶女",
     "classEn": "Vampire · Crimson",
@@ -2992,13 +3017,14 @@
     "fixedSkillId": "grk_1",
     "fixedPassive": {
       "id": "grok_blood_chalice",
-      "name": "猩红鲜血链",
-      "desc": "与敌人建立【鲜血链接】，共享45%伤害并吸取生命；燃血在低生命时触发强力处决。"
+      "name": "血契共伤链",
+      "desc": "与敌人建立【鲜血链接】共享45%伤害并吸血；燃血在低生命时触发强力处决。"
     },
     "skills": [
       {
         "id": "grk_1",
-        "name": "绯红恶语咒",
+        "name": "毒舌降甲咒",
+        "icon": "🗯️",
         "type": "ranged",
         "element": "curse",
         "fromRanks": [
@@ -3026,11 +3052,12 @@
             "dur": 3
           }
         ],
-        "desc": "以毒舌诅咒降低目标护甲与闪避，并建立【鲜血链接】，共享45%伤害并吸取生命。"
+        "desc": "以毒舌诅咒降低目标护甲与闪避，并建立【鲜血链接】共伤45%且吸血。"
       },
       {
         "id": "grk_2",
-        "name": "猩红燃血牙",
+        "name": "燃血利牙咬",
+        "icon": "🦷",
         "type": "melee",
         "element": "bleed",
         "fromRanks": [
@@ -3060,11 +3087,12 @@
             "stealRatio": 0.55
           }
         ],
-        "desc": "消耗自身12%生命撕咬目标施加高额流血；自身生命较低时触发处决斩杀并吸血。"
+        "desc": "消耗自身12%生命撕咬目标施加高额流血，低血时触发处决斩杀并吸血。"
       },
       {
         "id": "grk_3",
-        "name": "猩红血幕宴",
+        "name": "红酒血幕洒",
+        "icon": "🍷",
         "type": "ranged",
         "element": "bleed",
         "fromRanks": [
@@ -3095,11 +3123,12 @@
             "stealRatio": 0.35
           }
         ],
-        "desc": "对敌方全体施加流血效果，并建立【鲜血链接】实现共伤与生命吸取。"
+        "desc": "向敌方全体泼洒血幕施加流血，并建立【鲜血链接】实现共伤与吸血。"
       },
       {
         "id": "grk_4",
-        "name": "沸血狂澜斩",
+        "name": "沸血反击斩",
+        "icon": "⚔️",
         "type": "buff",
         "element": null,
         "fromRanks": [
@@ -3127,11 +3156,12 @@
             "riposteMod": 0.9
           }
         ],
-        "desc": "消耗自身10%生命发动高伤狂斩并获得反击架势，同时与目标建立2回合血契链接。"
+        "desc": "消耗自身10%生命发动狂斩并获得反击架势，与目标建立2回合血契链接。"
       },
       {
         "id": "grk_5",
-        "name": "圣杯凝血爆",
+        "name": "血杯凝血爆",
+        "icon": "🏆",
         "type": "melee",
         "element": null,
         "fromRanks": [
@@ -3159,7 +3189,7 @@
             "stressHeal": 6
           }
         ],
-        "desc": "消耗自身12%生命对低血目标发动处决打击，并在其身上埋设凝血定时诅咒。"
+        "desc": "消耗自身12%生命处决低血目标，并在其身上埋设凝血定时诅咒。"
       }
     ],
     "degradedSkills": [
@@ -3223,221 +3253,6 @@
     ]
   },
   {
-    "num": 6,
-    "id": "sd_seed",
-    "zh_name": "SD 豆包娘",
-    "en_name": "SD Doubao",
-    "classZh": "异常 · 控制",
-    "classEn": "Status · Control",
-    "modArchetype": "元素反应链发动机 · 相邻元素溢出与极性互换",
-    "sprite": "../assets/dd_heroes/4k/sd_seed.webp",
-    "canDegrade": false,
-    "prefRanks": [
-      2,
-      3,
-      4
-    ],
-    "stats": {
-      "maxHp": 42,
-      "dodge": 16,
-      "prot": 6,
-      "spd": 10,
-      "deathblowResist": 67
-    },
-    "res": {
-      "stun": 45,
-      "blight": 65,
-      "bleed": 40,
-      "burn": 45,
-      "debuff": 70,
-      "move": 40
-    },
-    "fixedPassive": {
-      "id": "sd_catalyst",
-      "name": "元素催化链",
-      "desc": "触发的元素反应伤害提升35%，反应后残余的元素会自动向相邻存活敌人溢出1层。"
-    },
-    "skills": [
-      {
-        "id": "sd_1",
-        "name": "霜雷超导弹",
-        "type": "ranged",
-        "fromRanks": [
-          2,
-          3,
-          4
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "single",
-        "acc": 96,
-        "dmgMin": 4,
-        "dmgMax": 8,
-        "crit": 12,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "shock",
-            "dur": 3,
-            "chance": 175
-          },
-          {
-            "type": "freeze",
-            "dur": 3,
-            "chance": 175
-          }
-        ],
-        "desc": "投掷霜雷爆弹同时施加感电与冻结触发超导反应，并在目标格铺设2回合超导地表。"
-      },
-      {
-        "id": "sd_2",
-        "name": "神经毒瘫网",
-        "type": "ranged",
-        "fromRanks": [
-          3,
-          4
-        ],
-        "targetRanks": [
-          2,
-          3,
-          4
-        ],
-        "targetScope": "back2",
-        "acc": 95,
-        "dmgMin": 4,
-        "dmgMax": 8,
-        "crit": 6,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "blight",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 130
-          }
-        ],
-        "desc": "向敌方后排2人施加剧毒并铺设2回合毒网格；目标同时带有冻结与感电时触发眩晕。",
-        "cooldown": 2
-      },
-      {
-        "id": "sd_3",
-        "name": "异变瘟疫罐",
-        "type": "ranged",
-        "fromRanks": [
-          3,
-          4
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "all",
-        "acc": 94,
-        "dmgMin": 3,
-        "dmgMax": 6,
-        "crit": 5,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "spreadElements",
-            "val": true
-          },
-          {
-            "type": "curse",
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -10
-          }
-        ],
-        "desc": "将元素异常扩散至敌方全体，并埋设2回合瘟疫延时罐，可通过推拉位移提前引爆。"
-      },
-      {
-        "id": "sd_4",
-        "name": "极性反转弹",
-        "type": "ranged",
-        "fromRanks": [
-          3,
-          4
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "all",
-        "acc": 92,
-        "dmgMin": 4,
-        "dmgMax": 7,
-        "crit": 6,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "shuffle",
-            "chance": 130
-          },
-          {
-            "type": "void",
-            "dur": 3,
-            "chance": 120
-          }
-        ],
-        "desc": "打乱敌方站位并施加虚空，互换目标身上的元素极性重新结算反应，但会令敌人速度提升2点。",
-        "cooldown": 1
-      },
-      {
-        "id": "sd_5",
-        "name": "过载电链爆",
-        "type": "ranged",
-        "fromRanks": [
-          1,
-          2,
-          3
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "single",
-        "acc": 100,
-        "dmgMin": 9,
-        "dmgMax": 13,
-        "crit": 15,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "burn",
-            "dmg": 3,
-            "dur": 3,
-            "chance": 135
-          },
-          {
-            "type": "sunder",
-            "dur": 3,
-            "chance": 135
-          },
-          {
-            "type": "detonateDot",
-            "mult": 1.5
-          }
-        ],
-        "desc": "引爆灼烧与破甲造成高额伤害，并连接2名敌人形成过载导电链，共享40%伤害。",
-        "cooldown": 1
-      }
-    ]
-  },
-  {
     "num": 7,
     "id": "minimax_conch",
     "zh_name": "MiniMax 海螺娘",
@@ -3471,13 +3286,14 @@
     "fixedSkillId": "mmx_passive",
     "fixedPassive": {
           "id": "mmx_double_beat",
-          "name": "双拍音律奏",
-          "desc": "在【和弦】与【强音】节拍间交替施法；切换技能触发音律连携，减轻4点压力并回复4点生命。"
+          "name": "双拍节拍奏",
+          "desc": "在【和弦】与【强音】节拍间交替施法；换技触发音律连携，减压4点并回血4点。"
     },
     "skills": [
           {
                 "id": "mmx_1",
-                "name": "破浪音波刺",
+                "name": "海螺音波刺",
+        "icon": "🐚",
                 "type": "ranged",
                 "fromRanks": [
                       2,
@@ -3496,11 +3312,12 @@
                 "crit": 8,
                 "stress": 0,
                 "effects": [{"type": "conchBeat"}],
-                "desc": "【和弦】施加2回合【标记】并减轻8点压力；【强音】无视30%护甲、增伤25%并击退目标。"
+                "desc": "【和弦】挂2回合【标记】并减压8点；【强音】无视30%护甲增伤并击退。"
           },
           {
                 "id": "mmx_2",
-                "name": "潮汐咏叹调",
+                "name": "潮声回血曲",
+        "icon": "💧",
                 "type": "heal",
                 "fromRanks": [
                       2,
@@ -3527,11 +3344,12 @@
                             "max": 14
                       }
                 ],
-                "desc": "治疗指定队友并在其脚下展开2回合音域格；【和弦】状态下额外净化目标身上的持续伤害。"
+                "desc": "治疗指定队友并铺设2回合音域格；【和弦】状态下额外净化持续伤害。"
           },
           {
                 "id": "mmx_3",
-                "name": "珊瑚双拍奏",
+                "name": "珊瑚双拍击",
+        "icon": "🪸",
                 "type": "ranged",
                 "fromRanks": [
                       2,
@@ -3550,11 +3368,12 @@
                 "stress": 0,
                 "cooldown": 1,
                 "effects": [{"type": "conchCrescendo"}],
-                "desc": "打击敌方前排2人并切换为强拍激昂态；【强音】状态下额外施加易伤与破甲。"
+                "desc": "打击敌方前排2人并切换为强拍激昂态；【强音】下额外施加易伤与破甲。"
           },
           {
                 "id": "mmx_4",
-                "name": "海妖寒潮音",
+                "name": "寒潮海妖歌",
+        "icon": "🎵",
                 "type": "ranged",
                 "fromRanks": [
                       2,
@@ -3589,11 +3408,12 @@
                       },
           {"type": "stressHeal", "val": 5, "harmonyOnly": true}
                 ],
-                "desc": "对敌方全体施加感电与减速；【和弦】为全队减轻5点压力，【强音】增伤25%并提高暴击。"
+                "desc": "对敌方全体施加感电与减速；【和弦】全队减压5点，【强音】增伤提暴。"
           },
           {
                 "id": "mmx_5",
-                "name": "螺壳共鸣章",
+                "name": "螺壳共鸣盾",
+        "icon": "🛡️",
                 "type": "buff",
                 "fromRanks": [
                       1,
@@ -3626,7 +3446,7 @@
                             "val": 10
                       }
                 ],
-                "desc": "为队友提供16%护甲与2回合反击，并埋设1回合延迟和弦；【强音】状态下额外震荡敌人。"
+                "desc": "为队友加16%护甲与2回合反击并埋延迟和弦；【强音】额外震荡敌人。"
           }
     ],
     "degradedSkills": [
@@ -3725,13 +3545,14 @@
     "fixedSkillId": "kim_passive",
     "fixedPassive": {
       "id": "kim_bounty_gold",
-      "name": "月影追猎契",
-      "desc": "击杀带有【标记】的敌人时获得120金币、重置全部冷却、标记顺延2回合且暴击率提升15%。"
+      "name": "月影赏金猎",
+      "desc": "击杀【标记】敌人获120金币、重置全部冷却、标记顺延2回合且暴击提升15%。"
     },
     "skills": [
       {
         "id": "kim_1",
-        "name": "月轮赏金狙",
+        "name": "月轮狙击枪",
+        "icon": "🎯",
         "isFixed": true,
         "type": "ranged",
         "fromRanks": [
@@ -3762,11 +3583,12 @@
             "conditional": "marked"
           }
         ],
-        "desc": "攻击带有【标记】的目标时无视65%护甲，【破隐】再增伤25%（攻击未标记目标伤害降低15%）。"
+        "desc": "攻击【标记】目标无视65%护甲，【破隐】再增伤25%，未标记减伤15%。"
       },
       {
         "id": "kim_2",
-        "name": "银月悬赏印",
+        "name": "银月悬赏标",
+        "icon": "🌙",
         "type": "ranged",
         "fromRanks": [
           3,
@@ -3807,11 +3629,12 @@
             "val": true
           }
         ],
-        "desc": "为目标施加4回合【标记】与25%破甲，同时破除潜行、追击利刃并降低目标速度。"
+        "desc": "施加4回合【标记】与25%破甲，同时破除潜行、追击利刃并降低目标速度。"
       },
       {
         "id": "kim_3",
-        "name": "新月弹幕射",
+        "name": "新月连射弹",
+        "icon": "🏹",
         "type": "ranged",
         "fromRanks": [
           3,
@@ -3841,11 +3664,12 @@
             "chance": 115
           }
         ],
-        "desc": "向敌方后排2人齐射新月弹幕施加感电与流血；命中【标记】目标时暴击+15%并延长标记1回合。"
+        "desc": "齐射敌方后排2人挂感电与流血；命中【标记】暴击+15%并延标1回合。"
       },
       {
         "id": "kim_4",
-        "name": "月辉照明弹",
+        "name": "月光照明弹",
+        "icon": "🔦",
         "type": "ranged",
         "fromRanks": [
           3,
@@ -3880,12 +3704,13 @@
             "chance": 120
           }
         ],
-        "desc": "发射照明弹提升28点火把亮度，破除敌方潜行、降低闪避并施加2回合【标记】，自身闪避暂时降低10%。",
+        "desc": "提升28点火把亮度，破隐、降闪并挂2回合【标记】，自身闪避暂降10%。",
         "cooldown": 1
       },
       {
         "id": "kim_5",
-        "name": "撤步银钩锁",
+        "name": "银钩后撤拉",
+        "icon": "🪝",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -3917,7 +3742,7 @@
             "chance": 150
           }
         ],
-        "desc": "眩晕目标并施加2回合【标记】，随后向后撤退2格；退至后排时自身速度提升3点。",
+        "desc": "眩晕目标并挂2回合【标记】，随后向后撤退2格，退至后排速度提升3点。",
         "cooldown": 1
       }
     ],
@@ -3978,7 +3803,7 @@
   {
     "num": 9,
     "id": "glm_fox",
-    "zh_name": "智谱 GLM 狐娘",
+    "zh_name": "GLM 狐狸",
     "en_name": "GLM Fox",
     "classZh": "学者 · 低亮加成",
     "classEn": "Scholar · Low-Light",
@@ -4010,13 +3835,14 @@
     "fixedSkillId": "glm_passive",
     "fixedPassive": {
       "id": "glm_fox_steal",
-      "name": "九尾窃魂术",
-      "desc": "攻击命中时有50%概率偷取金币；处于【暗光】（火把≤35）或【破隐】时强化窃取增益并全队共享。"
+      "name": "暗光窃宝尾",
+      "desc": "攻击命中50%概率偷金币；处于【暗光】或【破隐】时强化窃取增益并全队共享。"
     },
     "skills": [
       {
         "id": "glm_1",
-        "name": "狐火秘录篇",
+        "name": "狐火暗卷袭",
+        "icon": "🦊",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -4056,11 +3882,12 @@
             "max": 70
           }
         ],
-        "desc": "降低12点火把亮度并施加虚空与衰变；【暗光】状态下可窃取敌方增益，【高光】下无法窃取。"
+        "desc": "降12点火把并挂虚空与衰变；【暗光】下窃取敌方增益，【高光】无法窃取。"
       },
       {
         "id": "glm_2",
-        "name": "熄灯讲经阵",
+        "name": "吹灯隐身阵",
+        "icon": "🏮",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -4075,8 +3902,8 @@
         ],
         "targetScope": "all",
         "acc": 92,
-        "dmgMin": 5,
-        "dmgMax": 9,
+        "dmgMin": 9,
+        "dmgMax": 14,
         "crit": 12,
         "stress": 0,
         "effects": [
@@ -4097,11 +3924,12 @@
             "chance": 120
           }
         ],
-        "desc": "大幅降低25点火把亮度并施加致盲与虚空；【暗光】状态下获得2回合【潜行】，但全队增加6点压力。"
+        "desc": "降25点火把并挂致盲与虚空；【暗光】得2回合【潜行】，但全队增压6点。"
       },
       {
         "id": "glm_3",
-        "name": "九尾窃魂典",
+        "name": "九尾偷钱手",
+        "icon": "💰",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -4135,11 +3963,12 @@
             "conditional": "nonStealthed"
           }
         ],
-        "desc": "窃取目标增益并偷取金币；从【潜行】发动【破隐】一击时必定暴击、无视50%护甲并与全队共享增益。"
+        "desc": "窃取增益并偷金币；【破隐】必暴、无视50%护甲并与全队共享所窃增益。"
       },
       {
         "id": "glm_4",
-        "name": "幽影狐雾阵",
+        "name": "狐雾闪避幕",
+        "icon": "🌫️",
         "type": "buff",
         "fromRanks": [
           2,
@@ -4166,12 +3995,13 @@
             "type": "glmMistVeil"
           }
         ],
-        "desc": "降低10点火把亮度并为全队提升14%闪避；【暗光】下额外提升暴击与偏折，【高光】下改为全队闪避+8%。",
+        "desc": "降10点火把并给全队+14%闪避；【暗光】额外提暴偏折，【高光】闪避+8%。",
         "cooldown": 3
       },
       {
         "id": "glm_5",
-        "name": "霜尾点穴手",
+        "name": "霜尾点穴掌",
+        "icon": "❄️",
         "type": "melee",
         "fromRanks": [
           1,
@@ -4198,7 +4028,7 @@
             "delta": 1
           }
         ],
-        "desc": "冻结目标并将其击退1格；对带有虚空的目标或在【暗光】下可破除护卫与反击，自身进入【潜行】。",
+        "desc": "冻结并击退1格；对虚空目标或【暗光】下破护卫与反击，自身进入【潜行】。",
         "cooldown": 1
       }
     ],
@@ -4262,7 +4092,7 @@
   {
     "num": 10,
     "id": "qwen_summon",
-    "zh_name": "通义千问 Qwen",
+    "zh_name": "qwen 千问大小姐",
     "en_name": "Qwen Summoner",
     "classZh": "召唤师",
     "classEn": "Summoner",
@@ -4293,13 +4123,14 @@
     "fixedSkillId": "qwn_1",
     "fixedPassive": {
       "id": "qwn_summon_ecology",
-      "name": "蜂哨双生阵",
-      "desc": "可同时召唤感电机蜂与烈焰哨兵（总上限4只），两者共存时触发双元素联动与献祭收益。"
+      "name": "蜂哨双召阵",
+      "desc": "同时召唤感电机蜂与烈焰哨兵（上限4只），两者共存触发双元素联动与献祭收益。"
     },
     "skills": [
       {
         "id": "qwn_1",
-        "name": "感电机蜂阵",
+        "name": "放飞感电蜂",
+        "icon": "🐝",
         "isFixed": true,
         "type": "buff",
         "fromRanks": [
@@ -4328,11 +4159,12 @@
             "elem": "shock"
           }
         ],
-        "desc": "召唤2只感电机蜂协同作战；若场上已有烈焰哨兵，则立刻超频对敌方全体发动电击。"
+        "desc": "召唤2只感电机蜂协同作战；若场上已有烈焰哨兵，则立刻超频电击敌方全体。"
       },
       {
         "id": "qwn_2",
         "name": "机群集火令",
+        "icon": "📡",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -4362,11 +4194,12 @@
             "chance": 130
           }
         ],
-        "desc": "号令全部召唤物集火并施加【标记】；感电机蜂与烈焰哨兵共存时触发双元素连携打击。"
+        "desc": "号令全部召唤物集火并挂【标记】；机蜂与哨兵共存时触发双元素连携。"
       },
       {
         "id": "qwn_3",
-        "name": "烈焰哨兵阵",
+        "name": "架设烈焰塔",
+        "icon": "🗼",
         "type": "buff",
         "fromRanks": [
           2,
@@ -4394,11 +4227,12 @@
             "elem": "burn"
           }
         ],
-        "desc": "召唤2座烈焰哨兵；若召唤物已达4只上限，则献祭最早的1只转化为全队护甲。"
+        "desc": "召唤2座烈焰哨兵；若召唤物已达4只上限，献祭最早1只转化为全队护甲。"
       },
       {
         "id": "qwn_4",
-        "name": "灵阵献祭愈",
+        "name": "拆机急救愈",
+        "icon": "💚",
         "type": "heal",
         "fromRanks": [
           1,
@@ -4427,11 +4261,12 @@
             "fallbackMax": 5
           }
         ],
-        "desc": "献祭1只召唤物大幅治疗队友并清除流血与灼烧；若场上没有召唤物则微幅回复并后撤1格。"
+        "desc": "献祭1只召唤物大幅治疗队友并清流血灼烧；无召唤物时微回并后撤1格。"
       },
       {
         "id": "qwn_5",
-        "name": "蜂群过载爆",
+        "name": "蜂群自爆波",
+        "icon": "💣",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -4456,7 +4291,7 @@
             "dmgPerSummon": 18
           }
         ],
-        "desc": "引爆场上全部召唤物，按机蜂与哨兵类型分别触发爆发效果；无召唤物时也可造成基础伤害。"
+        "desc": "引爆场上全部召唤物，按机蜂与哨兵分别触发爆发；无召唤物也可造成基础伤。"
       }
     ],
     "degradedSkills": [
@@ -4517,212 +4352,6 @@
     ]
   },
   {
-    "num": 11,
-    "id": "wenxin_antique",
-    "zh_name": "百度文心",
-    "en_name": "Wenxin Antiquarian",
-    "classZh": "古董 · 自爆",
-    "classEn": "Antiquarian · Detonate",
-    "modArchetype": "古董商×玉碎爆破手（高额寻宝掉落 + 玉碎全屏核爆）",
-    "sprite": "../assets/dd_heroes/4k/wenxin_antique.webp",
-    "canDegrade": false,
-    "prefRanks": [
-      1,
-      2,
-      3,
-      4
-    ],
-    "stats": {
-      "maxHp": 44,
-      "dodge": 18,
-      "prot": 8,
-      "spd": 7,
-      "deathblowResist": 85
-    },
-    "res": {
-      "stun": 45,
-      "blight": 45,
-      "bleed": 45,
-      "burn": 70,
-      "debuff": 50,
-      "move": 40
-    },
-    "fixedPassive": {
-      "id": "wnx_porcelain_tier",
-      "name": "青花瓷裂态",
-      "desc": "随生命比例切换【完好】（>70%）、【冰裂】与【碎瓷】（<35%）三态，控血可引发技能质变。"
-    },
-    "skills": [
-      {
-        "id": "wnx_1",
-        "name": "青花碎瓷爆",
-        "isFixed": true,
-        "type": "ranged",
-        "fromRanks": [
-          1,
-          2
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "all",
-        "acc": 100,
-        "dmgMin": 11,
-        "dmgMax": 17,
-        "crit": 18,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "selfSacrifice",
-            "hpPct": 0.4
-          },
-          {
-            "type": "burn",
-            "dmg": 5,
-            "dur": 3,
-            "chance": 135
-          },
-          {
-            "type": "sunder",
-            "dur": 3,
-            "chance": 135
-          }
-        ],
-        "desc": "主动切换至【碎瓷】态破釜沉舟，对敌方全体施加灼烧并在敌方前排铺设碎瓷尖刺格。",
-        "cooldown": 3
-      },
-      {
-        "id": "wnx_2",
-        "name": "鉴宝飞瓷刃",
-        "type": "ranged",
-        "fromRanks": [
-          1,
-          2,
-          3
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "single",
-        "acc": 94,
-        "dmgMin": 7,
-        "dmgMax": 11,
-        "crit": 12,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "bleed",
-            "dmg": 3,
-            "dur": 3,
-            "chance": 120
-          },
-          {
-            "type": "stealGold",
-            "min": 35,
-            "max": 75
-          }
-        ],
-        "desc": "投掷瓷片施加流血并拾取金币；【完好】态提升自身护甲，【冰裂】或【碎瓷】态改为吸血并获得双倍金币。"
-      },
-      {
-        "id": "wnx_3",
-        "name": "青花烟幕阵",
-        "type": "buff",
-        "fromRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "all_allies",
-        "acc": 100,
-        "dmgMin": 0,
-        "dmgMax": 0,
-        "crit": 0,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "buff",
-            "stat": "dodge",
-            "val": 14,
-            "dur": 2
-          }
-        ],
-        "desc": "展开青花烟幕为全队提升闪避；处于【冰裂】或【碎瓷】态时额外赋予全队1回合反击架势。",
-        "cooldown": 2
-      },
-      {
-        "id": "wnx_4",
-        "name": "镇窑重击",
-        "type": "melee",
-        "fromRanks": [
-          1,
-          2
-        ],
-        "targetRanks": [
-          1,
-          2
-        ],
-        "targetScope": "single",
-        "acc": 95,
-        "dmgMin": 9,
-        "dmgMax": 14,
-        "crit": 10,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "porcelainStrike"
-          }
-        ],
-        "desc": "【完好】态可眩晕并击退目标，【碎瓷】态转为高额斩杀，同时在目标格埋设镇窑闷烧雷。"
-      },
-      {
-        "id": "wnx_5",
-        "name": "釉面重塑",
-        "type": "heal",
-        "fromRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "self",
-        "acc": 100,
-        "dmgMin": 0,
-        "dmgMax": 0,
-        "crit": 0,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "porcelainReforge",
-            "healPct": 0.38,
-            "stressHeal": 12
-          }
-        ],
-        "desc": "切换回【完好】釉面状态并清除自身全部持续伤害，同时与残血队友建立护阵链接。",
-        "cooldown": 2
-      }
-    ]
-  },
-  {
     "num": 12,
     "id": "mistral_baguette",
     "zh_name": "Mistral 法棍猫猫",
@@ -4754,13 +4383,14 @@
     },
     "fixedPassive": {
       "id": "mis_fencer_tempo",
-      "name": "法棍剑舞步",
-      "desc": "每次真实换位都会点亮【锋芒】（暴击+12%、闪避+10%），反击附带流血；连续2回合未移动则闪避-8%。"
+      "name": "法棍剑步舞",
+      "desc": "每次真实换位点亮【锋芒】（暴击+12%闪避+10%）并带流血反击；久不移动降闪。"
     },
     "skills": [
       {
         "id": "mis_1",
-        "name": "恩加德突刺",
+        "name": "法棍架势刺",
+        "icon": "🥖",
         "type": "melee",
         "fromRanks": [
           2,
@@ -4789,11 +4419,12 @@
             "dmgMod": 1
           }
         ],
-        "desc": "向前突进1格并获得2回合反击（反击附带流血）；踏入1至2号位时反击伤害提升至1.25倍。"
+        "desc": "向前突进1格并获2回合流血反击；踏入1至2号位时反击伤害提升至1.25倍。"
       },
       {
         "id": "mis_2",
-        "name": "西洋剑连舞",
+        "name": "西洋剑连刺",
+        "icon": "🤺",
         "type": "melee",
         "fromRanks": [
           1,
@@ -4829,12 +4460,13 @@
             "conditional": "stepEdge"
           }
         ],
-        "desc": "发动华丽连刺施加高额流血；持有【锋芒】时无视护甲并前移1格，原地施放则伤害降低20%。",
+        "desc": "发动连刺施加高额流血；持有【锋芒】时破甲并前移1格，原地施放减伤20%。",
         "cooldown": 2
       },
       {
         "id": "mis_3",
-        "name": "断头台斩决",
+        "name": "高空斩首劈",
+        "icon": "🪓",
         "type": "melee",
         "fromRanks": [
           1,
@@ -4857,12 +4489,13 @@
             "val": true
           }
         ],
-        "desc": "无视护甲发动终结斩击；位于1号位攻击半血或流血目标时增伤55%且必定暴击，随后后退1格。",
+        "desc": "无视护甲发动终结斩击；1号位打半血或流血目标增伤55%必暴，随后后退1格。",
         "cooldown": 3
       },
       {
         "id": "mis_4",
-        "name": "优雅撤步挡",
+        "name": "优雅后撤步",
+        "icon": "💃",
         "type": "melee",
         "fromRanks": [
           1,
@@ -4890,12 +4523,13 @@
             "dur": 2
           }
         ],
-        "desc": "优雅向后撤退2格并获得2回合18%闪避，途经队友获得10%闪避，撤退后点亮【锋芒】。",
+        "desc": "向后撤退2格并获2回合18%闪避，途经队友获10%闪避，撤退后点亮【锋芒】。",
         "cooldown": 1
       },
       {
         "id": "mis_5",
-        "name": "凝神剑意步",
+        "name": "调息换步式",
+        "icon": "🧘",
         "type": "buff",
         "fromRanks": [
           1,
@@ -4927,7 +4561,7 @@
             "val": true
           }
         ],
-        "desc": "凝神减轻10点压力、提升15%暴击并清除减速效果，同时强制移动1格以点亮【锋芒】。",
+        "desc": "减轻10点压力、提升15%暴击并清除减速，同时强制移动1格以点亮【锋芒】。",
         "cooldown": 3
       }
     ]
@@ -4948,11 +4582,11 @@
       4
     ],
     "stats": {
-      "maxHp": 48,
-      "dodge": 16,
-      "prot": 13,
+      "maxHp": 54,
+      "dodge": 17,
+      "prot": 15,
       "spd": 7,
-      "deathblowResist": 70
+      "deathblowResist": 72
     },
     "res": {
       "stun": 45,
@@ -4964,13 +4598,14 @@
     },
     "fixedPassive": {
           "id": "lla_pact_exchange",
-          "name": "咒契代价换",
-          "desc": "通过自身承受压力、生命损耗或持续伤害换取强力诅咒，并能将自身全部持续伤害反噬给敌人。"
+          "name": "承伤反咒契",
+          "desc": "以自身压力、生命或持续伤害换取强力诅咒，并将自身全部持续伤害反噬给敌人。"
     },
     "skills": [
           {
                 "id": "lla_1",
-                "name": "宿命咒缚链",
+                "name": "拉人衰变链",
+        "icon": "⛓️",
                 "type": "ranged",
                 "fromRanks": [
                       2,
@@ -4985,8 +4620,8 @@
                 ],
                 "targetScope": "single",
                 "acc": 94,
-                "dmgMin": 5,
-                "dmgMax": 8,
+                "dmgMin": 10,
+                "dmgMax": 15,
                 "crit": 8,
                 "stress": 0,
                 "effects": [
@@ -5005,11 +4640,12 @@
                             "chance": 140
                       }
                 ],
-                "desc": "自身增加8点压力，拉近并眩晕目标且施加衰变；自身压力≥40时额外附加易伤并无视40%护甲。"
+                "desc": "自身增压8点，拉近眩晕目标并挂衰变；自身压力≥40时附易伤并破甲40%。"
           },
           {
                 "id": "lla_2",
-                "name": "剥离血咒阵",
+                "name": "割血破抗阵",
+        "icon": "🩸",
                 "type": "ranged",
                 "fromRanks": [
                       3,
@@ -5023,8 +4659,8 @@
                 ],
                 "targetScope": "all",
                 "acc": 93,
-                "dmgMin": 3,
-                "dmgMax": 5,
+                "dmgMin": 8,
+                "dmgMax": 12,
                 "crit": 5,
                 "stress": 0,
                 "cooldown": 3,
@@ -5049,11 +4685,12 @@
                             "chance": 130
                       }
                 ],
-                "desc": "自身消耗12%生命并承受流血，换取敌方全体全抗性下降、施加虚空并破甲12%。"
+                "desc": "自身消耗12%生命并承流血，换取敌方全体降抗、挂虚空并破甲12%。"
           },
           {
                 "id": "lla_3",
-                "name": "蚀命转嫁愈",
+                "name": "吸毒转嫁愈",
+        "icon": "💚",
                 "type": "heal",
                 "fromRanks": [
                       3,
@@ -5097,11 +4734,12 @@
                             "stacks": 1
                       }
                 ],
-                "desc": "治疗指定队友并吸收其身上的全部持续伤害转移到自身，同时按吸收层数对敌人造成真实伤害。"
+                "desc": "治疗队友并将目标全部持续伤害吸至自身，再按吸收层数对敌人造成真实伤害。"
           },
           {
                 "id": "lla_4",
-                "name": "血咒灌注契",
+                "name": "血咒增伤契",
+        "icon": "🔥",
                 "type": "buff",
                 "fromRanks": [
                       3,
@@ -5134,11 +4772,12 @@
                             "dur": 2
                       }
                 ],
-                "desc": "赋予队友32%伤害加成与12%暴击率并建立血咒链接，施放后自身向前移动1格。"
+                "desc": "赋予队友32%伤害加成与12%暴击并建立血咒链接，施放后自身前移1格。"
           },
           {
                 "id": "lla_5",
-                "name": "厄运反噬爆",
+                "name": "甩毒反噬爆",
+        "icon": "☠️",
                 "type": "ranged",
                 "fromRanks": [
                       1,
@@ -5153,8 +4792,8 @@
                 ],
                 "targetScope": "single",
                 "acc": 94,
-                "dmgMin": 6,
-                "dmgMax": 9,
+                "dmgMin": 12,
+                "dmgMax": 18,
                 "crit": 8,
                 "stress": 0,
                 "cooldown": 2,
@@ -5171,251 +4810,8 @@
                             "chance": 125
                       }
                 ],
-                "desc": "对目标施加剧毒与衰变，将自身承受的全部持续伤害反噬给敌人并附带真实伤害，高压时可泄压。"
+                "desc": "挂剧毒与衰变，将自身全部持续伤害反噬给敌人并附真伤，高压时可顺势泄压。"
           }
-    ]
-  },
-  {
-    "num": 14,
-    "id": "longcat_hunter",
-    "zh_name": "LongCat 龙猫",
-    "en_name": "LongCat Hunter",
-    "classZh": "抗压 · 巨兽猎手",
-    "classEn": "Resolve · Boss Hunter",
-    "modArchetype": "孤胆巨兽猎人·巨兽/Boss专精与蓄力打断抗压核心",
-    "sprite": "../assets/dd_heroes/4k/longcat_hunter.webp",
-    "canDegrade": false,
-    "prefRanks": [
-      1,
-      2,
-      3
-    ],
-    "stats": {
-      "maxHp": 42,
-      "dodge": 14,
-      "prot": 8,
-      "spd": 8,
-      "deathblowResist": 78
-    },
-    "res": {
-      "stun": 55,
-      "blight": 50,
-      "bleed": 55,
-      "burn": 45,
-      "debuff": 65,
-      "move": 60
-    },
-    "fixedPassive": {
-      "id": "lct_iron_will",
-      "name": "钢志猎兽心",
-      "desc": "承受压力降低40%，对大型与首领敌人伤害大幅提升（巨兽+25%、首领+45%），但对普通小怪命中降低8%。"
-    },
-    "skills": [
-      {
-        "id": "lct_1",
-        "name": "猎龙重弩贯",
-        "type": "ranged",
-        "fromRanks": [
-          2,
-          3,
-          4
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "single",
-        "acc": 98,
-        "dmgMin": 12,
-        "dmgMax": 19,
-        "crit": 18,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "bonusVsBoss",
-            "val": 0.45
-          },
-          {
-            "type": "sunder",
-            "dur": 3,
-            "chance": 135
-          },
-          {
-            "type": "armorPierce",
-            "val": true,
-            "conditional": "giant"
-          }
-        ],
-        "desc": "重弩贯射并施加破甲；对巨兽与首领目标无视护甲且增伤45%，打断敌人蓄力时必定暴击。"
-      },
-      {
-        "id": "lct_2",
-        "name": "钢志固守阵",
-        "type": "buff",
-        "fromRanks": [
-          1,
-          2,
-          3
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "self",
-        "acc": 100,
-        "dmgMin": 0,
-        "dmgMax": 0,
-        "crit": 0,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "stressHeal",
-            "val": 24
-          },
-          {
-            "type": "buff",
-            "stat": "prot",
-            "val": 20,
-            "dur": 2
-          },
-          {
-            "type": "riposte",
-            "dur": 2,
-            "dmgMod": 0.9
-          },
-          {
-            "type": "buff",
-            "stat": "res_move",
-            "val": 50,
-            "dur": 2
-          },
-          {
-            "type": "debuff",
-            "stat": "spd",
-            "val": -3,
-            "dur": 2,
-            "chance": 200
-          }
-        ],
-        "desc": "自身减轻24点压力、获得20%护甲与2回合反击，并与后排队友建立固守掩护链接。",
-        "cooldown": 2
-      },
-      {
-        "id": "lct_3",
-        "name": "寒铁捕兽夹",
-        "type": "ranged",
-        "fromRanks": [
-          2,
-          3
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3
-        ],
-        "targetScope": "single",
-        "acc": 96,
-        "dmgMin": 8,
-        "dmgMax": 13,
-        "crit": 12,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 130
-          },
-          {
-            "type": "freeze",
-            "dur": 2,
-            "chance": 125
-          },
-          {
-            "type": "stun",
-            "chance": 120
-          }
-        ],
-        "desc": "投掷寒铁夹造成流血、冻结与眩晕，并在目标格埋设3回合寒铁捕兽夹，顺势将小怪拉前1格。",
-        "cooldown": 2
-      },
-      {
-        "id": "lct_4",
-        "name": "守夜篝火谣",
-        "type": "heal",
-        "fromRanks": [
-          1,
-          2,
-          3
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "all_allies",
-        "acc": 100,
-        "dmgMin": 0,
-        "dmgMax": 0,
-        "crit": 0,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "stressHeal",
-            "val": 10
-          },
-          {
-            "type": "torchDelta",
-            "val": 18
-          },
-          {
-            "type": "buff",
-            "stat": "crit",
-            "val": 8,
-            "dur": 3
-          },
-          {
-            "type": "lctBonfireWatch",
-            "val": true
-          }
-        ],
-        "desc": "点亮篝火为全队减轻10点压力、提升18点火把亮度与8%暴击，危局中强化抗压，但自身伤害暂时降低15%。",
-        "cooldown": 3
-      },
-      {
-        "id": "lct_5",
-        "name": "猎刀剥皮斩",
-        "type": "melee",
-        "fromRanks": [
-          1,
-          2
-        ],
-        "targetRanks": [
-          1,
-          2
-        ],
-        "targetScope": "single",
-        "acc": 96,
-        "dmgMin": 10,
-        "dmgMax": 16,
-        "crit": 16,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "bleed",
-            "dmg": 7,
-            "dur": 3,
-            "chance": 145
-          }
-        ],
-        "desc": "挥动猎刀施加高额流血并强力击退目标2格，强制触发沿途的地形陷阱与推拉雷。",
-        "cooldown": 1
-      }
     ]
   },
   {
@@ -5434,11 +4830,11 @@
       4
     ],
     "stats": {
-      "maxHp": 47,
+      "maxHp": 51,
       "dodge": 28,
-      "prot": 10,
+      "prot": 12,
       "spd": 11,
-      "deathblowResist": 67
+      "deathblowResist": 70
     },
     "res": {
       "stun": 35,
@@ -5450,13 +4846,14 @@
     },
     "fixedPassive": {
       "id": "mim_charm_finale",
-      "name": "兔耳失神奏",
-      "desc": "每当敌人被【魅惑】攻击同伴或被强行乱序换位时，全队减轻4点压力并为该敌人施加2回合【破绽】。"
+      "name": "兔耳扰阵奏",
+      "desc": "敌人被【魅惑】攻击同伴或强行乱序换位时，全队减压4点并为其挂2回合【破绽】。"
     },
     "skills": [
       {
         "id": "mim_1",
-        "name": "兔耳魅惑吻",
+        "name": "兔耳飞吻魅",
+        "icon": "💋",
         "isFixed": true,
         "type": "ranged",
         "fromRanks": [
@@ -5488,11 +4885,12 @@
             "chance": 130
           }
         ],
-        "desc": "施加1回合【魅惑】令敌人倒戈攻击同伴（伤害+25%）并附带衰变；若目标免疫魅惑则施加【破绽】并降攻20%。"
+        "desc": "施加1回合【魅惑】令敌倒戈（伤+25%）并挂衰变；免疫时挂【破绽】降攻20%。"
       },
       {
         "id": "mim_2",
-        "name": "小丑安可舞",
+        "name": "小丑加拍舞",
+        "icon": "🎭",
         "type": "buff",
         "fromRanks": [
           2,
@@ -5533,12 +4931,13 @@
             "val": true
           }
         ],
-        "desc": "为单个队友减轻16点压力、提升5点速度与12%暴击，并使其攻击【魅惑】或【破绽】目标时无视30%护甲。",
+        "desc": "为队友减压16点、速度+5、暴击+12%，并使其打【魅惑/破绽】破甲30%。",
         "cooldown": 1
       },
       {
         "id": "mim_3",
-        "name": "杂耍飞刀舞",
+        "name": "杂耍飞刀抛",
+        "icon": "🗡️",
         "type": "melee",
         "fromRanks": [
           2,
@@ -5573,11 +4972,12 @@
             "delta": -1
           }
         ],
-        "desc": "向敌方中间2名敌人投掷飞刀施加流血与降闪避，自身前跳1格并强行互换2名敌人位置触发【破绽】。"
+        "desc": "向敌方中排2人掷飞刀挂流血降闪，自身前跳1格并互换2名敌人位置挂【破绽】。"
       },
       {
         "id": "mim_4",
-        "name": "迷情香氛影",
+        "name": "迷魂香水雾",
+        "icon": "🌸",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -5613,12 +5013,13 @@
             "chance": 120
           }
         ],
-        "desc": "降低敌方全体命中、打乱敌阵顺序并施加虚空，每次换位均挂上【破绽】，对【魅惑】目标必定暴击。",
+        "desc": "降敌方全体命中、打乱站位并挂虚空，每次换位挂【破绽】，打【魅惑】必暴。",
         "cooldown": 1
       },
       {
         "id": "mim_5",
-        "name": "终曲谢幕爆",
+        "name": "谢幕引爆跳",
+        "icon": "🎆",
         "type": "melee",
         "fromRanks": [
           1,
@@ -5657,7 +5058,7 @@
             "dur": 2
           }
         ],
-        "desc": "无视护甲发动终曲爆发并跃回4号位，依据目标及敌方全场的【破绽】层数造成巨额伤害。",
+        "desc": "无视护甲爆发并跃回4号位，依据目标与敌方全场的【破绽】层数造成巨额伤害。",
         "cooldown": 2
       }
     ]
@@ -5762,13 +5163,11 @@
   }
 
 
-  const _HERO_SEC_BASE = {"ds_whale": {"critDmg": 150, "armorPen": 10, "statusPotency": 10, "procRate": 5, "skillHaste": 8}, "gpt_dragon": {"critDmg": 155, "armorPen": 12, "statusPotency": 8, "procRate": 5, "skillHaste": 5}, "claude_flame": {"critDmg": 155, "armorPen": 6, "statusPotency": 18, "procRate": 8, "skillHaste": 8}, "gemini_cat": {"critDmg": 165, "armorPen": 8, "statusPotency": 6, "procRate": 14, "skillHaste": 10}, "grok_vamp": {"critDmg": 160, "armorPen": 8, "statusPotency": 16, "procRate": 10, "skillHaste": 6}, "sd_seed": {"critDmg": 150, "armorPen": 5, "statusPotency": 22, "procRate": 12, "skillHaste": 8}, "minimax_conch": {"critDmg": 150, "armorPen": 4, "statusPotency": 28, "procRate": 20, "skillHaste": 15}, "kimi_moon": {"critDmg": 170, "armorPen": 15, "statusPotency": 5, "procRate": 8, "skillHaste": 6}, "glm_fox": {"critDmg": 155, "armorPen": 6, "statusPotency": 18, "procRate": 10, "skillHaste": 10}, "qwen_summon": {"critDmg": 150, "armorPen": 8, "statusPotency": 14, "procRate": 14, "skillHaste": 12}, "wenxin_antique": {"critDmg": 155, "armorPen": 6, "statusPotency": 14, "procRate": 12, "skillHaste": 8}, "mistral_baguette": {"critDmg": 165, "armorPen": 14, "statusPotency": 8, "procRate": 12, "skillHaste": 8}, "llama_alpaca": {"critDmg": 145, "armorPen": 4, "statusPotency": 20, "procRate": 10, "skillHaste": 12}, "longcat_hunter": {"critDmg": 160, "armorPen": 16, "statusPotency": 8, "procRate": 6, "skillHaste": 6}, "mimo_jester": {"critDmg": 160, "armorPen": 6, "statusPotency": 12, "procRate": 15, "skillHaste": 14}};
+  const _HERO_SEC_BASE = {"ds_whale": {"critDmg": 150, "armorPen": 10, "statusPotency": 10, "procRate": 5, "skillHaste": 8}, "gpt_dragon": {"critDmg": 155, "armorPen": 12, "statusPotency": 8, "procRate": 5, "skillHaste": 5}, "claude_flame": {"critDmg": 155, "armorPen": 6, "statusPotency": 18, "procRate": 8, "skillHaste": 8}, "gemini_cat": {"critDmg": 165, "armorPen": 8, "statusPotency": 6, "procRate": 14, "skillHaste": 10}, "grok_vamp": {"critDmg": 160, "armorPen": 8, "statusPotency": 16, "procRate": 10, "skillHaste": 6}, "minimax_conch": {"critDmg": 150, "armorPen": 4, "statusPotency": 28, "procRate": 20, "skillHaste": 15}, "kimi_moon": {"critDmg": 170, "armorPen": 15, "statusPotency": 5, "procRate": 8, "skillHaste": 6}, "glm_fox": {"critDmg": 155, "armorPen": 6, "statusPotency": 18, "procRate": 10, "skillHaste": 10}, "qwen_summon": {"critDmg": 150, "armorPen": 8, "statusPotency": 14, "procRate": 14, "skillHaste": 12}, "mistral_baguette": {"critDmg": 165, "armorPen": 14, "statusPotency": 8, "procRate": 12, "skillHaste": 8}, "llama_alpaca": {"critDmg": 145, "armorPen": 4, "statusPotency": 20, "procRate": 10, "skillHaste": 12}, "mimo_jester": {"critDmg": 160, "armorPen": 6, "statusPotency": 12, "procRate": 15, "skillHaste": 14}};
   const _C9_SK_SUPPORT_ADAPT = {
     minimax_conch:  { effectDurBonus: 1, effectStackBonus: 0 },
     llama_alpaca:   { effectDurBonus: 1, effectStackBonus: 1, hot: { val: 3, dur: 3 }, sot: { val: 6, dur: 3 } },
-    ds_whale:       { effectDurBonus: 1, effectStackBonus: 0, hot: { val: 4, dur: 3 }, sot: null },
-    wenxin_antique: { effectDurBonus: 1, effectStackBonus: 1, hot: null, sot: { val: 5, dur: 3 } },
-    sd_seed:        { effectDurBonus: 0, effectStackBonus: 1, hot: null, sot: null }
+    ds_whale:       { effectDurBonus: 1, effectStackBonus: 0, hot: { val: 4, dur: 3 }, sot: null }
   };
   if (Array.isArray(DD_HEROES)) {
     DD_HEROES.forEach(h => {
@@ -6042,6 +5441,7 @@
   if (global) Object.assign(global, api);
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_equip_svg.js === */
 /* ============================================================================
  * Overload Darkest-Dungeon Mode — Cel-Shaded Q-Chibi Equipment SVG Icon Engine
@@ -6079,15 +5479,12 @@
     claude_flame:     { bg1: '#d97706', bg2: '#451a03', main: '#facc15', hi: '#fef9c3', accent: '#ea580c', rim: '#fde047', motif: 'sunflower' },
     gemini_cat:       { bg1: '#9d174d', bg2: '#1e1b4b', main: '#f9a8d4', hi: '#67e8f9', accent: '#db2777', rim: '#fbcfe8', motif: 'catstar' },
     grok_vamp:        { bg1: '#881337', bg2: '#1f050d', main: '#fda4af', hi: '#fff1f2', accent: '#e11d48', rim: '#fb7185', motif: 'bat' },
-    sd_seed:          { bg1: '#15803d', bg2: '#052e16', main: '#86efac', hi: '#fef08a', accent: '#22c55e', rim: '#bbf7d0', motif: 'flask' },
     minimax_conch:    { bg1: '#0f766e', bg2: '#042f2e', main: '#fbcfe8', hi: '#ffffff', accent: '#2dd4bf', rim: '#99f6e4', motif: 'conch' },
     kimi_moon:        { bg1: '#6d28d9', bg2: '#1e103d', main: '#fde047', hi: '#f5f3ff', accent: '#a855f7', rim: '#e9d5ff', motif: 'moon' },
     glm_fox:          { bg1: '#4338ca', bg2: '#18181b', main: '#fdba74', hi: '#ffffff', accent: '#7dd3fc', rim: '#fed7aa', motif: 'fox' },
     qwen_summon:      { bg1: '#3730a3', bg2: '#0f172a', main: '#67e8f9', hi: '#ffffff', accent: '#818cf8', rim: '#a5b4fc', motif: 'drone' },
-    wenxin_antique:   { bg1: '#1d4ed8', bg2: '#172554', main: '#eff6ff', hi: '#fde68a', accent: '#2563eb', rim: '#93c5fd', motif: 'porcelain' },
     mistral_baguette: { bg1: '#b45309', bg2: '#1e3a8a', main: '#fbbf24', hi: '#fef9c3', accent: '#dc2626', rim: '#fde047', motif: 'baguette' },
     llama_alpaca:     { bg1: '#4d7c0f', bg2: '#2e1065', main: '#f5f5f4', hi: '#bef264', accent: '#a855f7', rim: '#d9f99d', motif: 'bell' },
-    longcat_hunter:   { bg1: '#15803d', bg2: '#14532d', main: '#facc15', hi: '#ecfdf5', accent: '#34d399', rim: '#fde047', motif: 'crossbow' },
     mimo_jester:      { bg1: '#be123c', bg2: '#2e1065', main: '#fb7185', hi: '#ffffff', accent: '#fde047', rim: '#fda4af', motif: 'bunny' },
   };
 
@@ -6183,11 +5580,6 @@
                   <line x1="22" y1="78" x2="80" y2="20" stroke="${p.accent}" stroke-width="2.4" stroke-linecap="round"/>
                   <path d="M24,62 C32,58 44,68 40,78" fill="none" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/>
                   <circle cx="32" cy="68" r="6" fill="${p.accent}" stroke="#1b1429" stroke-width="2.5"/>`;
-        case 'sd_seed':
-          return `<circle cx="50" cy="58" r="24" fill="${p.main}" stroke="#1b1429" stroke-width="3.5"/>
-                  <rect x="42" y="24" width="16" height="12" rx="3" fill="#78350f" stroke="#1b1429" stroke-width="3"/>
-                  <circle cx="44" cy="54" r="6" fill="${p.hi}"/>
-                  <path d="M50,24 Q60,12 72,16" fill="none" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/>`;
         case 'minimax_conch':
           return `<path d="M22,64 C32,30 66,18 80,36 C86,52 68,78 40,78 Z" fill="${p.main}" stroke="#1b1429" stroke-width="3.5" stroke-linejoin="round"/>
                   <path d="M40,62 C48,44 64,40 70,52" fill="none" stroke="${p.accent}" stroke-width="4" stroke-linecap="round"/>
@@ -6204,10 +5596,6 @@
           return `<polygon points="50,16 80,50 50,84 20,50" fill="${p.accent}" stroke="#1b1429" stroke-width="3.5" stroke-linejoin="round"/>
                   <circle cx="50" cy="50" r="14" fill="${p.main}" stroke="#1b1429" stroke-width="3"/>
                   <circle cx="50" cy="50" r="6" fill="${p.hi}"/>`;
-        case 'wenxin_antique':
-          return `<ellipse cx="50" cy="56" rx="22" ry="26" fill="${p.main}" stroke="#1b1429" stroke-width="3.5"/>
-                  <path d="M30,52 Q50,40 70,52 Q50,68 30,52 Z" fill="${p.accent}"/>
-                  <rect x="40" y="22" width="20" height="10" rx="3" fill="${p.main}" stroke="#1b1429" stroke-width="3"/>`;
         case 'mistral_baguette':
           return `<path d="M22,74 L72,22 C80,18 86,26 80,34 L32,82 Z" fill="${p.main}" stroke="#1b1429" stroke-width="3.5" stroke-linejoin="round"/>
                   <line x1="40" y1="58" x2="48" y2="48" stroke="${p.hi}" stroke-width="3.2" stroke-linecap="round"/>
@@ -6217,10 +5605,6 @@
           return `<path d="M30,66 C30,36 70,36 70,66 L76,74 L24,74 Z" fill="${p.main}" stroke="#1b1429" stroke-width="3.5" stroke-linejoin="round"/>
                   <circle cx="50" cy="76" r="7" fill="${p.hi}" stroke="#1b1429" stroke-width="2.6"/>
                   <circle cx="50" cy="24" r="6" fill="${p.accent}" stroke="#1b1429" stroke-width="2.6"/>`;
-        case 'longcat_hunter':
-          return `<rect x="20" y="44" width="56" height="12" rx="4" fill="#57534e" stroke="#1b1429" stroke-width="3.2"/>
-                  <path d="M56,20 C76,34 76,66 56,80" fill="none" stroke="${p.main}" stroke-width="6" stroke-linecap="round"/>
-                  <line x1="36" y1="50" x2="84" y2="50" stroke="${p.accent}" stroke-width="4.5" stroke-linecap="round"/>`;
         case 'mimo_jester':
           return `<ellipse cx="38" cy="30" rx="8" ry="20" transform="rotate(-16 38 30)" fill="${p.hi}" stroke="#1b1429" stroke-width="3"/>
                   <ellipse cx="62" cy="30" rx="8" ry="20" transform="rotate(16 62 30)" fill="${p.hi}" stroke="#1b1429" stroke-width="3"/>
@@ -6317,6 +5701,7 @@
     renderEquipTierFrameBadge: renderEquipTierFrameBadge
   };
 })(typeof window !== 'undefined' ? window : globalThis);
+
 
 /* === MODULE: dd_rpg/dd_equipment_db.js === */
 // Auto-generated — 350 Regional Equipment Items (7x50: 20 Boss + 15 Elite + 15 Normal) + 10 Distinct Body-Part Slots (5L+5R) + 21 Sets
@@ -6936,15 +6321,12 @@
     claude_flame: 'dot_catalyst',
     gemini_cat: 'first_strike',
     grok_vamp: 'crit_siphon',
-    sd_seed: 'dot_catalyst',
     minimax_conch: 'radiant_grace',
     kimi_moon: 'sniper_perch',
     glm_fox: 'dark_omen',
     qwen_summon: 'dot_catalyst',
-    wenxin_antique: 'deaths_defiance',
     mistral_baguette: 'riposte_master',
     llama_alpaca: 'radiant_grace',
-    longcat_hunter: 'sniper_perch',
     mimo_jester: 'kill_frenzy',
   };
 
@@ -7118,15 +6500,12 @@
     claude_flame:     { region: 'mesoamerica_eclipse', accent: '#f59e0b', styleZh: '烈阳法典圣装' },
     gemini_cat:       { region: 'yomi_hyakki',         accent: '#818cf8', styleZh: '星辰幻影轻装' },
     grok_vamp:        { region: 'rlyeh_abyss',         accent: '#f43f5e', styleZh: '猩红血族礼装' },
-    sd_seed:          { region: 'celtic_mists',        accent: '#4ade80', styleZh: '异界炼金行装' },
     minimax_conch:    { region: 'ancient_cradle',      accent: '#2dd4bf', styleZh: '珊瑚潮声礼服' },
     kimi_moon:        { region: 'northern_frost',      accent: '#c084fc', styleZh: '银月猎手战装' },
     glm_fox:          { region: 'yomi_hyakki',         accent: '#a78bfa', styleZh: '九尾狐火法袍' },
     qwen_summon:      { region: 'ancient_cradle',      accent: '#60a5fa', styleZh: '星阵机枢法装' },
-    wenxin_antique:   { region: 'ancient_cradle',      accent: '#fcd34d', styleZh: '青花秘宝仪装' },
     mistral_baguette: { region: 'mediterranean_hades', accent: '#fbbf24', styleZh: '决斗剑士礼装' },
     llama_alpaca:     { region: 'celtic_mists',        accent: '#a3e635', styleZh: '咒缚绒羽秘装' },
-    longcat_hunter:   { region: 'northern_frost',      accent: '#34d399', styleZh: '猎龙重弩战甲' },
     mimo_jester:      { region: 'mesoamerica_eclipse', accent: '#fb7185', styleZh: '绯红剧团戏服' },
   };
 
@@ -7338,17 +6717,6 @@
       desc: '【腥红领主专属2件】吸血+18%/伤害+22%/暴击+12%，以血养战永不停歇'
     },
     {
-      heroId: 'sd_seed', heroZh: '世界树之种', setId: 'set_cls_sd_seed', zh: '世界树孢子圣契', elem: 'poison',
-      icon: '../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:2,3', sigSlot: 'weapon_r',
-      amuletName: '世界树·翡翠母株圣核', sigName: '世界树·腐殖荆棘法杖',
-      amuletStats: { reactDmgPct: 26, res_blight: 30, spd: -2 },
-      sigStats: { maxHp: 14, healPct: 16, onHitElem: 'poison', dodge: -6 },
-      b2: { reactDmgPct: 38, healPct: 20, maxHp: 14 },
-      classFx: 'cls_seed_bloom',
-      tradeoffZh: '代价：速度-2 / 闪避-6（换取恐怖的元素反应与剧毒滋养）',
-      desc: '【世界树之种专属2件】元素反应+38%/治疗+20%/生命+14，催化全队元素引爆'
-    },
-    {
       heroId: 'minimax_conch', heroZh: '珊瑚海螺歌姬', setId: 'set_cls_minimax_conch', zh: '潮音咏叹圣契', elem: 'freeze',
       icon: '../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:3,2', sigSlot: 'acc_r',
       amuletName: '潮音·珍珠珊瑚法螺', sigName: '潮音·深海回响耳坠',
@@ -7393,17 +6761,6 @@
       desc: '【星穹机蜂师专属2件】伤害+20%/元素反应+32%/命中+12，蜂群覆盖全域战场'
     },
     {
-      heroId: 'wenxin_antique', heroZh: '青花古瓷行者', setId: 'set_cls_wenxin_antique', zh: '镇窑青花玉契', elem: 'void',
-      icon: '../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:3,3', sigSlot: 'acc_l',
-      amuletName: '镇窑·冰裂青花玉玺', sigName: '镇窑·御赐碎瓷金戒',
-      amuletStats: { goldBonus: 35, deathblowResist: 15, prot: -6 },
-      sigStats: { dmgPct: 24, acc: 8, onHitElem: 'void', maxHp: -8 },
-      b2: { goldBonus: 45, deathblowResist: 15, dmgPct: 24 },
-      classFx: 'cls_wenxin_porcelain',
-      tradeoffZh: '代价：生命-8 / 护甲-6%（脆弱瓷躯换取暴利劫掠与玉碎爆发）',
-      desc: '【青花古瓷行者专属2件】金币+45%/死门抗性+15%/伤害+24%，绝境玉碎反杀'
-    },
-    {
       heroId: 'mistral_baguette', heroZh: '法棍剑圣', setId: 'set_cls_mistral_baguette', zh: '烤炉骑士剑契', elem: 'sunder',
       icon: '../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:0,3', sigSlot: 'weapon_l',
       amuletName: '剑圣·金麦骑士纹章', sigName: '剑圣·圣窑硬化长法棍',
@@ -7424,17 +6781,6 @@
       classFx: 'cls_llama_chord',
       tradeoffZh: '代价：直伤-8% / 护甲-5%（换取全队先手提速与美德共鸣）',
       desc: '【卢恩羊驼乐师专属2件】速度+5/抗压+22%/治疗+20%，以卢恩乐章掌控节奏'
-    },
-    {
-      heroId: 'longcat_hunter', heroZh: '苍月孤狼猎手', setId: 'set_cls_longcat_hunter', zh: '苍月猎魂狼契', elem: 'bleed',
-      icon: '../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:1,2', sigSlot: 'weapon_l',
-      amuletName: '猎魂·苍月银狼獠牙', sigName: '猎魂·绝影长爪猎刃',
-      amuletStats: { bonusVsMarked: 40, crit: 12, maxHp: -8 },
-      sigStats: { dmgPct: 20, acc: 12, onHitElem: 'bleed', prot: -6 },
-      b2: { bonusVsMarked: 55, crit: 16, dmgPct: 18 },
-      classFx: 'cls_longcat_hunt',
-      tradeoffZh: '代价：生命-8 / 护甲-6%（换取对标记目标的毁灭级狙杀）',
-      desc: '【苍月孤狼猎手专属2件】标记增伤+55%/暴击+16%/伤害+18%，锁定即终结'
     },
     {
       heroId: 'mimo_jester', heroZh: '天鹅绒丑角', setId: 'set_cls_mimo_jester', zh: '终幕假面狂契', elem: 'curse',
@@ -8037,6 +7383,7 @@
   if (global) Object.assign(global, api);
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_unique_gear_yomi.js === */
 /* ============================================================================
  * dd_unique_gear_yomi.js — Yomi Hyakki (黄泉百鬼) 20 Independent Unique Gear Mechs
@@ -8624,6 +7971,7 @@
   if (global) global.DDUniqueGearYomi = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_unique_gear_med.js === */
 /* ============================================================================
  * dd_unique_gear_med.js — Mediterranean Hades (地中海冥河) 20 Independent Gear Mechs
@@ -9166,6 +8514,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDUniqueGearMed = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
 
 /* === MODULE: dd_rpg/dd_unique_gear_rlyeh.js === */
 /* ============================================================================
@@ -9714,6 +9063,7 @@
   if (global) global.DDUniqueGearRlyeh = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_unique_gear_ac.js === */
 /* ============================================================================
  * dd_unique_gear_ac.js — Ancient Cradle (两河圣域·须弥魔狱) 20 Independent Gear Mechs
@@ -10237,6 +9587,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDUniqueGearAc = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
 
 /* === MODULE: dd_rpg/dd_unique_gear_me.js === */
 /* ============================================================================
@@ -10773,6 +10124,7 @@
   if (global) global.DDUniqueGearMe = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_unique_gear_nf.js === */
 /* ============================================================================
  * dd_unique_gear_nf.js — Northern Frost (极北霜林) 20 Independent Gear Mechs
@@ -11293,6 +10645,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDUniqueGearNf = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
 
 /* === MODULE: dd_rpg/dd_unique_gear_cm.js === */
 /* ============================================================================
@@ -11825,6 +11178,7 @@
   if (global) global.DDUniqueGearCm = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_relic_mechs.js === */
 /* ============================================================================
  * dd_relic_mechs.js — Stage 3 Round 1: 15 Hero Class Relic Sets Independent Mechs
@@ -11930,15 +11284,12 @@
     relic_claude_flame:     { nameEn: 'Radiant Psalm Covenant',   descEn: 'Turn start radiates sacred flame to calm party Stress & restore Torch' },
     relic_gemini_cat:       { nameEn: 'Twin-Star Prism Pact',     descEn: 'Elemental reactions refract dual-star resonance & speed boost' },
     relic_grok_vamp:        { nameEn: 'Crimson Moon Court Pact',  descEn: 'Hits drain blood essence to heal self & deepen Bleed' },
-    relic_sd_seed:          { nameEn: 'World-Tree Spore Pact',    descEn: 'Elemental reactions bloom catalytic spores to shred enemy defenses' },
     relic_minimax_conch:    { nameEn: 'Tide-Aria Conch Covenant', descEn: 'Turn start resonates harmonic tempo to heal & inspire allies' },
     relic_kimi_moon:        { nameEn: 'Silver-Moon Blade Pact',   descEn: 'On kill, claims moonlight bounty for crit & cooldown tempo' },
     relic_glm_fox:          { nameEn: 'Nether Foxfire Pact',      descEn: 'Pre-attack stealth/mark ambush ignites spectral foxfire burst' },
     relic_qwen_summon:      { nameEn: 'Astral Matrix Swarm Pact', descEn: 'Hits synchronize swarm matrix for bonus follow-up pressure' },
-    relic_wenxin_antique:   { nameEn: 'Kiln Porcelain Jade Pact', descEn: 'When hit, porcelain barrier hardens PROT & counters attacker' },
     relic_mistral_baguette: { nameEn: 'Hearth-Knight Blade Pact', descEn: 'Hits chain fencing cadence for bonus precision & crit strike' },
     relic_llama_alpaca:     { nameEn: 'Runic Pastoral Star Pact', descEn: 'Turn start channels runic wards to steady Stress & empower spells' },
-    relic_longcat_hunter:   { nameEn: 'Pale-Moon Wolfhunt Pact',  descEn: 'Pre-attack locks marked prey for lethal boss-slayer damage' },
     relic_mimo_jester:      { nameEn: 'Finale Mask Encore Pact',  descEn: 'Hits build encore momentum to lower Stress & spike crit tempo' }
   });
 
@@ -12061,22 +11412,6 @@
       }
     },
 
-    set_cls_sd_seed: {
-      uniqueMechId: 'relic_sd_seed',
-      hook: 'on_reaction',
-      name: '世界树孢子圣契',
-      descZh: '触发元素反应时将孢子溅射至另一名存活敌人并施加剧毒(每回合4点·2回合)',
-      costZh: '消耗火把-4',
-      run(state, ctx) {
-        const { unit, target } = ctx;
-        const others = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse && e !== target);
-        if (others.length === 0) return null;
-        addDot(others[0], 'blight', 4, 2);
-        safeTorch(state, -4);
-        logMech(state, '🌱 [世界树孢子圣契] 反应孢子溅射另一名敌人挂剧毒（每回合4点·2回合），火把 -4！');
-        return { triggered: true };
-      }
-    },
 
     set_cls_minimax_conch: {
       uniqueMechId: 'relic_minimax_conch',
@@ -12151,21 +11486,6 @@
       }
     },
 
-    set_cls_wenxin_antique: {
-      uniqueMechId: 'relic_wenxin_antique',
-      hook: 'on_hurt',
-      name: '镇窑青花玉契',
-      descZh: '受击凝成+10护盾(上限60%最大生命)并获得+40%抗移位(2回合)',
-      costZh: '自身1回合速度-2',
-      run(state, ctx) {
-        const { unit } = ctx;
-        unit.shield = Math.min(Math.round((unit.maxHp || 50) * 0.6), (unit.shield || 0) + 10);
-        pushMod(unit, 'res_move', 40, 2, '青花镇窑', 'relic_wenxin:resMove');
-        pushMod(unit, 'spd', -2, 1, '玉釉沉身', 'relic_wenxin:spd');
-        logMech(state, '🏺 [镇窑青花玉契] 受击凝成 +10 护盾与抗移位 +40%，代价1回合速度 -2！');
-        return { triggered: true };
-      }
-    },
 
     set_cls_mistral_baguette: {
       uniqueMechId: 'relic_mistral_baguette',
@@ -12201,23 +11521,6 @@
       }
     },
 
-    set_cls_longcat_hunter: {
-      uniqueMechId: 'relic_longcat_hunter',
-      hook: 'on_attack_pre',
-      name: '苍月猎魂狼契',
-      descZh: '瞄准巨型单位/精英/Boss出手前增伤+26%且暴击+14%(1回合)',
-      costZh: '自身1回合闪避-8',
-      run(state, ctx) {
-        const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        const isGiant = (target.size || 1) >= 2 || !!target.isBoss || !!target.isElite;
-        if (!isGiant) return null;
-        pushMod(unit, 'crit', 14, 1, '猎魂锁喉', 'relic_longcat:crit');
-        pushMod(unit, 'dodge', -8, 1, '架弩稳姿', 'relic_longcat:dodge');
-        logMech(state, '🏹 [苍月猎魂狼契] 瞄准巨兽/Boss 增伤 +26% 且暴击 +14%，代价闪避 -8！');
-        return { triggered: true, dmgMul: 1.26 };
-      }
-    },
 
     set_cls_mimo_jester: {
       uniqueMechId: 'relic_mimo_jester',
@@ -12292,6 +11595,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDRelicMechs = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
 
 /* === MODULE: dd_rpg/dd_set_mechs.js === */
 /* ============================================================================
@@ -13106,6 +12410,7 @@
   if (global) global.DDSetMechs = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_boss_ai_mechs.js === */
 /* ============================================================================
  * dd_boss_ai_mechs.js — Stage 4 Standalone Boss & Monster Tactical AI Module
@@ -13840,6 +13145,7 @@
   if (global) global.DDBossAiMechs = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_hero_evo_matrix.js === */
 /* ============================================================================
  * dd_skill_evolution.js — Stage 5 Standalone Skill Evolution Matrix
@@ -13939,8 +13245,6 @@
     evo_gemini_cat_b:       { nameEn: 'Orbital Cooldown Sync',    descEn: 'After elemental reaction, reduces 1 ally cooldowns by -1' },
     evo_grok_vamp_a:        { nameEn: 'Blood-Mist Bat Evade',     descEn: 'When hit with Bleeding foe present, drains 6 HP & retreats 1 rank' },
     evo_grok_vamp_b:        { nameEn: 'Crimson Plague Spread',    descEn: 'Killing a Bleeding foe spreads 3 Bleed (2T) to all living enemies' },
-    evo_sd_seed_a:          { nameEn: 'Residual Chain Burst',     descEn: 'Reaction overflow shreds target PROT -14% (2T) & applies Shock' },
-    evo_sd_seed_b:          { nameEn: 'Sporebed Regeneration',    descEn: 'Turn start with >=2 enemy elements heals party +4 HP & -3 Stress' },
     evo_minimax_conch_a:    { nameEn: 'Riptide Rank Pull',        descEn: 'Hits on backline pull target forward 1 rank & apply Freeze (2T)' },
     evo_minimax_conch_b:    { nameEn: 'Conch Requiem Echo',       descEn: 'Turn start calms stressed ally (>=45) by -8 Stress & grants +8 Shield' },
     evo_kimi_moon_a:        { nameEn: 'Moonshadow Counterstep',   descEn: 'Breaking Stealth or hitting Marked foe restores +6 Torch & steps back 1' },
@@ -13949,14 +13253,10 @@
     evo_glm_fox_b:          { nameEn: 'Dusk-Fox Veil',            descEn: 'At <=40 Torch turn start, grants party +10 DODGE (1T) & self Stealth' },
     evo_qwen_summon_a:      { nameEn: 'Matrix Intercept Swarm',   descEn: 'When hit, micro-drones counter for 7 True DMG & apply Shock (2T)' },
     evo_qwen_summon_b:      { nameEn: 'Swarm Corpse Recycle',     descEn: 'Turn start dismantles a corpse into party +6 Shield & +5 Torch' },
-    evo_wenxin_antique_a:   { nameEn: 'Shattered Kiln Thorn',     descEn: 'When hit while shielded, deals 5 True DMG & -8 DODGE to all foes' },
-    evo_wenxin_antique_b:   { nameEn: 'Blue-Porcelain Anchor',    descEn: 'Even turns grant lowest-HP ally +10 Shield & +50% Move Resist' },
     evo_mistral_baguette_a: { nameEn: 'Waltz Rank Exchange',      descEn: 'Crits swap rank with adjacent ally & grant both +12 DODGE (1T)' },
     evo_mistral_baguette_b: { nameEn: 'Guillotine Cooldown Reset', descEn: 'Kills from Ranks 1–2 reset all own cooldowns & grant 1T Riposte' },
     evo_llama_alpaca_a:     { nameEn: 'Hex-Chain Drag',           descEn: 'Hits at >=35 Stress pull foe forward 1 rank & Anchor (2T)' },
     evo_llama_alpaca_b:     { nameEn: 'Torment Anthem',           descEn: 'When hit at >=40 Stress, reduces allies Stress -5 & restores +5 Torch' },
-    evo_longcat_hunter_a:   { nameEn: 'Charge-Breaker Volley',    descEn: 'Hits on Size 2+ or Boss disrupt charge & inflict 4 Bleed (2T)' },
-    evo_longcat_hunter_b:   { nameEn: 'Hunt-Camp Bastion',        descEn: 'Turn start vs Boss/Giant restores +6 Torch & party +30% Move Resist' },
     evo_mimo_jester_a:      { nameEn: 'Puppet Shuffle Encore',    descEn: 'Hits swap target with adjacent foe & inflict -15 DODGE (2T)' },
     evo_mimo_jester_b:      { nameEn: 'Grand Finale Encore',      descEn: 'On kill, leaps to Rank 4, heals party -8 Stress & +10% CRIT next turn' }
   });
@@ -14124,35 +13424,6 @@
       }
     },
 
-    sd_seed: {
-      branchA: {
-        evoId: 'evo_sd_seed_a', name: '元素残余链爆', hook: 'on_reaction',
-        desc: '反应残余溢出时顺带削弱目标护甲 -14%（2回合）并附着感电',
-        apply(state, ctx) {
-          const { target } = ctx;
-          if (!target || target.dead) return null;
-          pushMod(target, 'prot', -14, 2, '催化蚀甲', 'evo_sd_a:prot');
-          if (!target.elements) target.elements = {};
-          target.elements.shock = 2;
-          logMech(state, '🌱 [进化·元素残余链爆] 反应追加蚀甲 -14% 与感电！');
-          return { triggered: true };
-        }
-      },
-      branchB: {
-        evoId: 'evo_sd_seed_b', name: '孢子温床回生', hook: 'on_turn_start',
-        desc: '每回合初若敌方有 >=2 个不同元素附着，全队回血 +4 且减压 3',
-        apply(state, ctx) {
-          const elems = new Set();
-          (state.enemies || []).forEach((e) => {
-            if (!e.dead && e.elements) Object.keys(e.elements).forEach((k) => { if (e.elements[k] > 0) elems.add(k); });
-          });
-          if (elems.size < 2) return null;
-          (state.heroes || []).forEach((h) => { if (!h.dead) { safeHeal(state, h, 4); safeStress(state, h, -3, '孢子温床'); } });
-          logMech(state, '🌱 [进化·孢子温床回生] 双元素共鸣令全队回血 +4 / 减压 3！');
-          return { triggered: true };
-        }
-      }
-    },
 
     minimax_conch: {
       branchA: {
@@ -14267,32 +13538,6 @@
       }
     },
 
-    wenxin_antique: {
-      branchA: {
-        evoId: 'evo_wenxin_antique_a', name: '碎瓷震荡反甲', hook: 'on_hurt',
-        desc: '受击时若护盾存在，崩瓷对全体敌人造成 5 真伤并降闪 -8',
-        apply(state, ctx) {
-          const { unit } = ctx;
-          if (!(unit.shield > 0)) return null;
-          (state.enemies || []).forEach((e) => { if (!e.dead && !e.isCorpse) { dealTrueDmg(e, 5); pushMod(e, 'dodge', -8, 1, '碎瓷划伤', 'evo_wnx_a:dodge'); } });
-          logMech(state, '🏺 [进化·碎瓷震荡反甲] 护盾崩瓷溅射敌全体 5 真伤！');
-          return { triggered: true };
-        }
-      },
-      branchB: {
-        evoId: 'evo_wenxin_antique_b', name: '青花古韵定心', hook: 'on_turn_start',
-        desc: '偶数回合自动为最残血队友套 +10 护盾并赋予抗移位 +50%',
-        apply(state, ctx) {
-          if ((state.round || 1) % 2 !== 0) return null;
-          const low = (state.heroes || []).filter((h) => !h.dead).sort((a, b) => (a.hp || 0) - (b.hp || 0))[0];
-          if (!low) return null;
-          low.shield = Math.min(Math.round((low.maxHp || 50) * 0.6), (low.shield || 0) + 10);
-          pushMod(low, 'res_move', 50, 1, '青花镇位', 'evo_wnx_b:rm');
-          logMech(state, '🏺 [进化·青花古韵定心] 偶数回合为残血队友套 +10 护盾并抗移位！');
-          return { triggered: true };
-        }
-      }
-    },
 
     mistral_baguette: {
       branchA: {
@@ -14348,32 +13593,6 @@
       }
     },
 
-    longcat_hunter: {
-      branchA: {
-        evoId: 'evo_longcat_hunter_a', name: '破蓄追魂连弩', hook: 'on_hit',
-        desc: '命中体型 >=2 或 Boss 目标时顺带震落其蓄力并附着流血（每回合4点·2回合）',
-        apply(state, ctx) {
-          const { target } = ctx;
-          if (!target || target.dead || ((target.size || 1) < 2 && target.tier !== 'boss')) return null;
-          if (target.bossTelegraph) target.bossTelegraph = null;
-          addDot(target, 'bleed', 4, 2);
-          logMech(state, '🏹 [进化·破蓄追魂连弩] 巨兽目标流血并瓦解蓄力！');
-          return { triggered: true };
-        }
-      },
-      branchB: {
-        evoId: 'evo_longcat_hunter_b', name: '猎场篝火铁壁', hook: 'on_turn_start',
-        desc: '场上有 Boss 或巨兽时，回合初自动回火把 +6 且全队抗移位 +30%',
-        apply(state, ctx) {
-          const hasGiant = (state.enemies || []).some((e) => !e.dead && !e.isCorpse && ((e.size || 1) >= 2 || e.tier === 'boss'));
-          if (!hasGiant) return null;
-          safeTorch(state, 6);
-          (state.heroes || []).forEach((h) => { if (!h.dead) pushMod(h, 'res_move', 30, 1, '猎场扎营', 'evo_lct_b:rm'); });
-          logMech(state, '🏹 [进化·猎场篝火铁壁] 面对巨兽回光 +6 且全队抗移位 +30%！');
-          return { triggered: true };
-        }
-      }
-    },
 
     mimo_jester: {
       branchA: {
@@ -14457,6 +13676,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDHeroEvoMatrix = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
 
 /* === MODULE: dd_rpg/dd_mech_ui_bridge.js === */
 /* ============================================================================
@@ -14840,7 +14060,7 @@
     const info = getHeroEvoBranches(hero);
     if (!info) return '';
     const uid = (hero && (hero.uid || hero.id)) || info.heroId;
-    const _isEn = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') || (global && global.state && global.state.lang === 'en');
+    const _isEn = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') || (global && (global.DD_LANG === 'en' || (global.state && global.state.lang === 'en'))) || (typeof localStorage !== 'undefined' && localStorage.getItem('dd_lang') === 'en');
     const renderCard = (b) => {
       const isSelected = info.activeBranch === b.key;
       const brLbl = b.key === 'branchA' ? (_isEn ? 'Branch A' : '分支 A') : (_isEn ? 'Branch B' : '分支 B');
@@ -14899,6 +14119,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDMechUiBridge = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
 
 /* === MODULE: dd_rpg/dd_mech_feedback_bridge.js === */
 /* ============================================================================
@@ -15020,6 +14241,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDMechFeedbackBridge = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
 
 /* === MODULE: dd_rpg/dd_build_synergy_radar.js === */
 /* ============================================================================
@@ -15193,6 +14415,7 @@
   if (global) global.DDBuildSynergyRadar = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_evo_stage2_b1.js === */
 /* ============================================================================
  * dd_evo_stage2_b1.js — M4_R83 Full 5x5=25 Evolution Restoration (B1: 5 Heroes)
@@ -15267,7 +14490,7 @@
         primitive: 'tile_zone',
         rule: { magmaPersistOnDetonate: true, meltEnemyProt: 15 },
         desc: '熔岩/熔壳引爆后留1回合余烬地表，站立敌护甲归0。',
-        synergyHook: '苍穹龙威吼洗牌敌阵时，踩过熔岩格敌额外吃1灼烧。'
+        synergyHook: '巨龙震地吼洗牌敌阵时，踩过熔岩格敌额外吃1灼烧。'
       },
       {
         idx: 3, id: 'dragon_s2_supernova_fuse', zh: '超新星连环核', icon: '💣',
@@ -15280,7 +14503,7 @@
         idx: 4, id: 'dragon_s2_sovereign_roar_break', zh: '龙皇威压破警', icon: '👑',
         primitive: 'rank_disrupt',
         rule: { roarInterruptsBossTelegraph: true, forceEnemyBacklineFront: true },
-        desc: '苍穹龙威吼/俯冲打断Boss预告，将敌4号位拖至1号位。',
+        desc: '巨龙震地吼/俯冲打断Boss预告，将敌4号位拖至1号位。',
         synergyHook: '打断预告后龙娘立刻免费升空进入滞空态。'
       },
     ],
@@ -15364,7 +14587,7 @@
         primitive: 'unit_link',
         rule: { allowDualBloodLinks: true, redirectFatalToLinkedEnemy: true },
         desc: '血链上限升至2敌；触发死门伤害由血链目标代承1次。',
-        synergyHook: '猩红燃血牙拖拽或血池跳字时，双血链同步回血。'
+        synergyHook: '燃血利牙咬拖拽或血池跳字时，双血链同步回血。'
       },
       {
         idx: 1, id: 'vamp_s2_sanguine_lake', zh: '永夜血湖领域', icon: '🦇',
@@ -15431,10 +14654,11 @@
   if (global) global.DDEvoStage2B1 = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_evo_stage2_b2.js === */
 /* ============================================================================
  * dd_evo_stage2_b2.js — M4_R84 Full 5x5=25 Evolution Restoration (B2: 5 Heroes)
- * Heroes: sd_seed, minimax_conch, kimi_moon, glm_fox, wenxin_antique
+ * Heroes: minimax_conch, kimi_moon, glm_fox
  * 5 Heroes x 5 Exclusive Stage-1 Structural Mutations x 5 Hero-Exclusive
  * Stage-2 Ultimate Awakenings = 125/125 Zero-Homogenization Combos!
  * HARD INVARIANTS:
@@ -15445,43 +14669,6 @@
   'use strict';
 
   const HERO_STAGE2_AWAKENINGS_B2 = {
-    sd_seed: [
-      {
-        idx: 0, id: 'sd_s2_supergrid_cascade', zh: '超导格网级联', icon: '⚡',
-        primitive: 'tile_zone',
-        rule: { superconductChainAllEnemyTiles: true, refreshTileOnReaction: true },
-        desc: '任意敌触发元素反应时，全场超导地表放电且持续+1。',
-        synergyHook: '极性弹换1/4号位瞬间，双超导地表二次连爆。'
-      },
-      {
-        idx: 1, id: 'sd_s2_neuro_quarantine', zh: '神经隔离封锁域', icon: '🕸️',
-        primitive: 'tile_zone',
-        rule: { webBlocksBossMoveAndBuff: true, spreadBlightOnBlockedMove: true },
-        desc: '毒网升为隔离域，敌换位或上增益失败向邻格溅剧毒。',
-        synergyHook: '毒网与超导格并存时，站立敌回合末必吃麻痹。'
-      },
-      {
-        idx: 2, id: 'sd_s2_pandemic_reactor', zh: '瘟疫反应堆核心', icon: '🧪',
-        primitive: 'delayed_bomb',
-        rule: { plagueBombCopiesAllDotsAndBombs: true, detonateOnReaction: true },
-        desc: '目标触发反应时提前爆瘟疫罐，全持续异常复至邻格。',
-        synergyHook: '导电链传导反应瞬间，连环引爆链上全部瘟疫罐。'
-      },
-      {
-        idx: 3, id: 'sd_s2_magnetic_inversion', zh: '磁极逆转全排换', icon: '🧲',
-        primitive: 'rank_disrupt',
-        rule: { polarityInvertFullLineup: true, triggerAllTileZonesOnSwap: true },
-        desc: '极性反转弹将敌1–4号位整体倒序翻转，结算全部地表。',
-        synergyHook: '翻转后在敌新1号与4号位各补1回合超导地表。'
-      },
-      {
-        idx: 4, id: 'sd_s2_arc_conduit_web', zh: '电弧全域导电网', icon: '🔋',
-        primitive: 'unit_link',
-        rule: { conductorLinksUpToThree: true, mirrorStatusDurationPlus1: true },
-        desc: '导电链扩至串联3敌，链上元素反应沿电网向两端传导。',
-        synergyHook: '链上目标吃瘟疫罐或超导格时，其余连结敌同吃。'
-      },
-    ],
     minimax_conch: [
       {
         idx: 0, id: 'mmx_s2_grand_amphitheater', zh: '深海剧场全阵音域', icon: '🐚',
@@ -15590,44 +14777,7 @@
         primitive: 'rank_disrupt',
         rule: { acupointBlocksEnemyTelegraph: true, pushTriggersAllTraps: true },
         desc: '寒霜点穴打断蓄力预告并封脉1回合，击退触发全陷阱。',
-        synergyHook: '打断预告后立刻刷新狐娘潜行与1回合迷雾格。'
-      },
-    ],
-    wenxin_antique: [
-      {
-        idx: 0, id: 'wnx_s2_blue_white_cataclysm', zh: '青花碎玉破釜阵', icon: '💥',
-        primitive: 'stance_shift',
-        rule: { shatteredAllSkillsIgnoreProt: true, shatterDeploysThreeCaltrops: true },
-        desc: '碎瓷态全技无视甲与盾，切入瞬间敌1–3号铺碎瓷尖刺。',
-        synergyHook: '碎瓷态闷烧雷引爆时同步触发全部碎瓷尖刺格。'
-      },
-      {
-        idx: 1, id: 'wnx_s2_imperial_glaze_bastion', zh: '官窑金缮不破阵', icon: '🏺',
-        primitive: 'stance_shift',
-        rule: { intactGlazeGrantsTeamShield: true, cleanseConvertsToGuard: true },
-        desc: '切回完好态每清1层异常赐全队盾，并护卫2脆皮队友。',
-        synergyHook: '完好态鉴宝镖剥除的敌方增益直接转为釉面盾。'
-      },
-      {
-        idx: 2, id: 'wnx_s2_porcelain_minefield', zh: '碎瓷剑冢尖刺阵', icon: '💠',
-        primitive: 'tile_zone',
-        rule: { caltropsRootAndBleedStack: true, persistTwoTriggers: true },
-        desc: '碎瓷尖刺格可连触2次不消散，踩踏叠流血并定身。',
-        synergyHook: '敌在碎瓷格内吃闷烧雷引爆，触发双倍流血结算。'
-      },
-      {
-        idx: 3, id: 'wnx_s2_dragon_kiln_detonator', zh: '龙窑千度闷烧核', icon: '🔥',
-        primitive: 'delayed_bomb',
-        rule: { kilnBombShattersAllShields: true, stunAdjOnDetonate: true },
-        desc: '闷烧雷引爆清空目标及邻格全盾，并令主目标与邻敌晕。',
-        synergyHook: '文心切入碎瓷态瞬间，立即手动引爆全闷烧雷。'
-      },
-      {
-        idx: 4, id: 'wnx_s2_collector_pierce_seal', zh: '鉴宝封脉贯阵术', icon: '🎯',
-        primitive: 'range_rewrite',
-        rule: { appraiseStripsAllPositives: true, pierceAllMarkedEnemies: true },
-        desc: '鉴宝镖额外穿透全带标或碎瓷格敌，清空护卫与反击。',
-        synergyHook: '每剥离1个敌方增益，脚下补撒1回合碎瓷尖刺。'
+        synergyHook: '打断预告后立刻刷新GLM 狐狸潜行与1回合迷雾格。'
       },
     ],
   };
@@ -15666,10 +14816,11 @@
   if (global) global.DDEvoStage2B2 = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_evo_stage2_b3.js === */
 /* ============================================================================
  * dd_evo_stage2_b3.js — M4_R85 Full 5x5=25 Evolution Restoration (B3: 5 Heroes)
- * Heroes: longcat_hunter, llama_alpaca, mimo_jester, mistral_baguette, qwen_summon
+ * Heroes: llama_alpaca, mimo_jester, mistral_baguette, qwen_summon
  * Completes the FULL 15 x 5 x 5 = 375 Zero-Homogenization Skill Evolution Matrix:
  *   75 Unique Stage-1 Structural Mutations x 75 Unique Hero-Exclusive Stage-2
  *   Ultimate Awakenings = 375/375 Distinct Mechanism Combos!
@@ -15681,43 +14832,6 @@
   'use strict';
 
   const HERO_STAGE2_AWAKENINGS_B3 = {
-    longcat_hunter: [
-      {
-        idx: 0, id: 'lct_s2_iron_snare_network', zh: '寒铁连环捕兽网', icon: '🪤',
-        primitive: 'tile_zone',
-        rule: { bearTrapReplantsOnSnap: 1, trapRootBlocksBossMove: true },
-        desc: '捕兽夹咬合原地复位1次，定身阻断精英/Boss换位。',
-        synergyHook: '猎刀推敌入夹触发双倍流血，免费刷新手弩标记。'
-      },
-      {
-        idx: 1, id: 'lct_s2_execution_crossbow', zh: '猎首破甲重弩阵', icon: '🏹',
-        primitive: 'range_rewrite',
-        rule: { crossbowPiercesMarkedTargets: true, ignoreGuardAndStealth: true },
-        desc: '重弩瞄准无视护卫潜行，额外贯穿全带标或定身敌人。',
-        synergyHook: '贯穿命中倒计时陷阱目标，引爆其全部流血层数。'
-      },
-      {
-        idx: 2, id: 'lct_s2_sentinel_overwatch', zh: '守夜铁壁反击链', icon: '🛡️',
-        primitive: 'unit_link',
-        rule: { coverLinkTriggersCounterCrossbow: true, redirectStunToHunter: true },
-        desc: '掩护链期间后排受护队友遇袭，龙猫提前打出反击弩。',
-        synergyHook: '反击弩命中后在攻击者脚下丢1回合微型捕兽夹。'
-      },
-      {
-        idx: 3, id: 'lct_s2_flaying_push_chain', zh: '剥皮强推踏雷阵', icon: '🔪',
-        primitive: 'rank_disrupt',
-        rule: { pushTriggersEveryIntermediateTile: true, shatterProtOnWallHit: true },
-        desc: '猎刀强推2格结算沿途每格陷阱，撞4号底墙护甲清0。',
-        synergyHook: '撞墙碎甲瞬间引爆目标全部延迟雷与流血伤害。'
-      },
-      {
-        idx: 4, id: 'lct_s2_bloodhound_tripwire', zh: '血猎绊索定时雷', icon: '💣',
-        primitive: 'delayed_bomb',
-        rule: { plantTripwireBombOnMark: true, detonateOnEnemyAction: true },
-        desc: '附加标记同步埋1回合绊索雷，敌行动前引爆施流血。',
-        synergyHook: '绊索雷引爆后将目标击退1格，使其踩入捕兽夹。'
-      },
-    ],
     llama_alpaca: [
       {
         idx: 0, id: 'lla_s2_karmic_reflection_web', zh: '业力反噬双生链', icon: '🦙',
@@ -15902,6 +15016,7 @@
   if (global) global.DDEvoStage2B3 = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_skill_evolution.js === */
 // dd_skill_evolution.js — 2-Stage Skill-Frequency Style Evolution System
 // 15 Heroes × 5 Stage-1 Styles × 5 Stage-2 Ultimate Awakenings = 25 Unique Full-Kit + Passive Styles per Hero (375 Total)
@@ -15938,7 +15053,7 @@
           "onEnemyStrike": "push_1_and_recoil"
         }
       },
-      "desc": "【结构突变】沧澜潮幕盾在受护格位立起「潮墙格(2回合)」，攻击该格的敌人必被浪涌反震击退1格。",
+      "desc": "【结构突变】水幕潮墙盾在受护格位立起「潮墙格(2回合)」，攻击该格的敌人必被浪涌反震击退1格。",
       "addEff": {
         "type": "struct_whale_s1_tidewall",
         "structKind": "tile_zone",
@@ -15946,7 +15061,7 @@
       },
       "passive": {
         "zh": "潮墙护阵·构型",
-        "desc": "【结构突变】沧澜潮幕盾在受护格位立起「潮墙格(2回合)」，攻击该格的敌人必被浪涌反震击退1格。",
+        "desc": "【结构突变】水幕潮墙盾在受护格位立起「潮墙格(2回合)」，攻击该格的敌人必被浪涌反震击退1格。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "freeze"
@@ -16010,7 +15125,7 @@
           "splashAdj": true
         }
       },
-      "desc": "【结构突变】极渊寒流扫在目标脚下埋设「潜冰引信(2回合)」，倒计时归零冻结目标并波及相邻格位。",
+      "desc": "【结构突变】深海深海寒流扫在目标脚下埋设「潜冰引信(2回合)」，倒计时归零冻结目标并波及相邻格位。",
       "addEff": {
         "type": "struct_whale_s1_frost_mine",
         "structKind": "delayed_bomb",
@@ -16018,7 +15133,7 @@
       },
       "passive": {
         "zh": "潜冰延迟雷·构型",
-        "desc": "【结构突变】极渊寒流扫在目标脚下埋设「潜冰引信(2回合)」，倒计时归零冻结目标并波及相邻格位。",
+        "desc": "【结构突变】深海深海寒流扫在目标脚下埋设「潜冰引信(2回合)」，倒计时归零冻结目标并波及相邻格位。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "freeze"
@@ -16152,7 +15267,7 @@
           "chance": 110
         }
       },
-      "desc": "【结构突变】裂地逆鳞冲从空中俯冲砸地切换「接地形态」，改写为前排双格重砸眩晕但自身解除近战免疫。",
+      "desc": "【结构突变】裂地冲锋撞从空中俯冲砸地切换「接地形态」，改写为前排双格重砸眩晕但自身解除近战免疫。",
       "addEff": {
         "type": "struct_dragon_s1_meteor_dive",
         "structKind": "stance_shift",
@@ -16160,7 +15275,7 @@
       },
       "passive": {
         "zh": "俯冲砸地态·构型",
-        "desc": "【结构突变】裂地逆鳞冲从空中俯冲砸地切换「接地形态」，改写为前排双格重砸眩晕但自身解除近战免疫。",
+        "desc": "【结构突变】裂地冲锋撞从空中俯冲砸地切换「接地形态」，改写为前排双格重砸眩晕但自身解除近战免疫。",
         "mods": {
           "structKind": "stance_shift",
           "onHitElem": "burn"
@@ -16219,7 +15334,7 @@
           "chance": 115
         }
       },
-      "desc": "【结构突变】苍穹龙威吼强制打乱敌方全体1–4号站位顺序，并打断所有后排蓄力预警。",
+      "desc": "【结构突变】巨龙震地吼强制打乱敌方全体1–4号站位顺序，并打断所有后排蓄力预警。",
       "addEff": {
         "type": "struct_dragon_s1_roar_scatter",
         "structKind": "rank_disrupt",
@@ -16227,7 +15342,7 @@
       },
       "passive": {
         "zh": "龙威碎阵吼·构型",
-        "desc": "【结构突变】苍穹龙威吼强制打乱敌方全体1–4号站位顺序，并打断所有后排蓄力预警。",
+        "desc": "【结构突变】巨龙震地吼强制打乱敌方全体1–4号站位顺序，并打断所有后排蓄力预警。",
         "mods": {
           "structKind": "rank_disrupt",
           "onHitElem": "burn"
@@ -16584,7 +15699,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】双子维度索将两名敌人绑成「星索链(2回合)」，任一目标受元素反应时另一目标同步承受40%溅射。",
+      "desc": "【结构突变】双星牵引索将两名敌人绑成「星索链(2回合)」，任一目标受元素反应时另一目标同步承受40%溅射。",
       "addEff": {
         "type": "struct_cat_s1_twin_tether",
         "structKind": "unit_link",
@@ -16592,7 +15707,7 @@
       },
       "passive": {
         "zh": "双子星索链·构型",
-        "desc": "【结构突变】双子维度索将两名敌人绑成「星索链(2回合)」，任一目标受元素反应时另一目标同步承受40%溅射。",
+        "desc": "【结构突变】双星牵引索将两名敌人绑成「星索链(2回合)」，任一目标受元素反应时另一目标同步承受40%溅射。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "void"
@@ -16619,7 +15734,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】猩红血幕宴将自身与目标绑为「鲜血链接(2回合)」：目标掉血自身回血，自身受击45%转嫁目标。",
+      "desc": "【结构突变】红酒血幕洒将自身与目标绑为「鲜血链接(2回合)」：目标掉血自身回血，自身受击45%转嫁目标。",
       "addEff": {
         "type": "struct_vamp_s1_blood_tether",
         "structKind": "unit_link",
@@ -16627,7 +15742,7 @@
       },
       "passive": {
         "zh": "鲜血透支链·构型",
-        "desc": "【结构突变】猩红血幕宴将自身与目标绑为「鲜血链接(2回合)」：目标掉血自身回血，自身受击45%转嫁目标。",
+        "desc": "【结构突变】红酒血幕洒将自身与目标绑为「鲜血链接(2回合)」：目标掉血自身回血，自身受击45%转嫁目标。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "bleed"
@@ -16722,7 +15837,7 @@
         ],
         "pushSelfBack": 2
       },
-      "desc": "【结构突变】沸血狂澜斩切换「蝠群形态」并后撤2格，期间所有咬击改写为全排远程血蝠穿透。",
+      "desc": "【结构突变】沸血反击斩切换「蝠群形态」并后撤2格，期间所有咬击改写为全排远程血蝠穿透。",
       "addEff": {
         "type": "struct_vamp_s1_bat_stance",
         "structKind": "stance_shift",
@@ -16730,7 +15845,7 @@
       },
       "passive": {
         "zh": "蝠群虚化态·构型",
-        "desc": "【结构突变】沸血狂澜斩切换「蝠群形态」并后撤2格，期间所有咬击改写为全排远程血蝠穿透。",
+        "desc": "【结构突变】沸血反击斩切换「蝠群形态」并后撤2格，期间所有咬击改写为全排远程血蝠穿透。",
         "mods": {
           "structKind": "stance_shift",
           "onHitElem": "bleed"
@@ -16760,7 +15875,7 @@
           "chance": 115
         }
       },
-      "desc": "【结构突变】猩红燃血牙改写为可咬击3号位并将猎物拖前1格，若目标处于流血则额外触发鲜血链接续杯。",
+      "desc": "【结构突变】燃血利牙咬改写为可咬击3号位并将猎物拖前1格，若目标处于流血则额外触发鲜血链接续杯。",
       "addEff": {
         "type": "struct_vamp_s1_fang_pull",
         "structKind": "rank_disrupt",
@@ -16768,175 +15883,10 @@
       },
       "passive": {
         "zh": "噬喉拽杀牙·构型",
-        "desc": "【结构突变】猩红燃血牙改写为可咬击3号位并将猎物拖前1格，若目标处于流血则额外触发鲜血链接续杯。",
+        "desc": "【结构突变】燃血利牙咬改写为可咬击3号位并将猎物拖前1格，若目标处于流血则额外触发鲜血链接续杯。",
         "mods": {
           "structKind": "rank_disrupt",
           "onHitElem": "bleed"
-        }
-      }
-    }
-  ],
-  "sd_seed": [
-    {
-      "id": "sd_s1_frost_shock_tile",
-      "zh": "超导元素格",
-      "icon": "⚡",
-      "color": "#38bdf8",
-      "elem": "shock",
-      "tag": "格位结界",
-      "prefix": "超导·",
-      "doctrine": "cleave_vanguard",
-      "structKind": "tile_zone",
-      "targetSkillIdx": 0,
-      "mutation": {
-        "deployTileZone": {
-          "side": "enemy",
-          "kind": "superconduct_tile",
-          "dur": 2,
-          "elem": "shock"
-        }
-      },
-      "desc": "【结构突变】霜雷超导弹在目标格位铺设「超导地表(2回合)」，任意敌方踏入即自动触发霜雷反应。",
-      "addEff": {
-        "type": "struct_sd_s1_frost_shock_tile",
-        "structKind": "tile_zone",
-        "mutationId": "sd_s1_frost_shock_tile"
-      },
-      "passive": {
-        "zh": "超导元素格·构型",
-        "desc": "【结构突变】霜雷超导弹在目标格位铺设「超导地表(2回合)」，任意敌方踏入即自动触发霜雷反应。",
-        "mods": {
-          "structKind": "tile_zone",
-          "onHitElem": "shock"
-        }
-      }
-    },
-    {
-      "id": "sd_s1_toxin_web_tile",
-      "zh": "毒网封锁格",
-      "icon": "🕸️",
-      "color": "#22c55e",
-      "elem": "shock",
-      "tag": "格位结界",
-      "prefix": "毒网·",
-      "doctrine": "sniper_pierce",
-      "structKind": "tile_zone",
-      "targetSkillIdx": 1,
-      "mutation": {
-        "deployTileZone": {
-          "side": "enemy",
-          "kind": "neuro_web_tile",
-          "dur": 2,
-          "preventMove": true
-        }
-      },
-      "desc": "【结构突变】神经毒瘫网在敌方2–3号位织出「封锁毒网(2回合)」，禁止站位移动并施加剧毒。",
-      "addEff": {
-        "type": "struct_sd_s1_toxin_web_tile",
-        "structKind": "tile_zone",
-        "mutationId": "sd_s1_toxin_web_tile"
-      },
-      "passive": {
-        "zh": "毒网封锁格·构型",
-        "desc": "【结构突变】神经毒瘫网在敌方2–3号位织出「封锁毒网(2回合)」，禁止站位移动并施加剧毒。",
-        "mods": {
-          "structKind": "tile_zone",
-          "onHitElem": "shock"
-        }
-      }
-    },
-    {
-      "id": "sd_s1_plague_bomb",
-      "zh": "瘟疫延时罐",
-      "icon": "🧪",
-      "color": "#84cc16",
-      "elem": "shock",
-      "tag": "延迟引信",
-      "prefix": "瘟疫·",
-      "doctrine": "element_catalyst",
-      "structKind": "delayed_bomb",
-      "targetSkillIdx": 2,
-      "mutation": {
-        "plantBomb": {
-          "id": "plague_canister",
-          "turns": 2,
-          "spreadDotsToAdj": true
-        }
-      },
-      "desc": "【结构突变】异变瘟疫罐改写为埋设「瘟疫罐(2回合)」，引爆时将目标所有持续异常完整复制给左右相邻格。",
-      "addEff": {
-        "type": "struct_sd_s1_plague_bomb",
-        "structKind": "delayed_bomb",
-        "mutationId": "sd_s1_plague_bomb"
-      },
-      "passive": {
-        "zh": "瘟疫延时罐·构型",
-        "desc": "【结构突变】异变瘟疫罐改写为埋设「瘟疫罐(2回合)」，引爆时将目标所有持续异常完整复制给左右相邻格。",
-        "mods": {
-          "structKind": "delayed_bomb",
-          "onHitElem": "shock"
-        }
-      }
-    },
-    {
-      "id": "sd_s1_polarity_swap",
-      "zh": "极性换位弹",
-      "icon": "🧲",
-      "color": "#a855f7",
-      "elem": "shock",
-      "tag": "强制换位",
-      "prefix": "极性·",
-      "doctrine": "guardian_bastion",
-      "structKind": "rank_disrupt",
-      "targetSkillIdx": 3,
-      "mutation": {
-        "targetScopeOverride": "front_and_back",
-        "swapTargetRanks": true
-      },
-      "desc": "【结构突变】极性反转弹强制将敌方1号位与4号位互换，并把两格元素地表一并触发。",
-      "addEff": {
-        "type": "struct_sd_s1_polarity_swap",
-        "structKind": "rank_disrupt",
-        "mutationId": "sd_s1_polarity_swap"
-      },
-      "passive": {
-        "zh": "极性换位弹·构型",
-        "desc": "【结构突变】极性反转弹强制将敌方1号位与4号位互换，并把两格元素地表一并触发。",
-        "mods": {
-          "structKind": "rank_disrupt",
-          "onHitElem": "shock"
-        }
-      }
-    },
-    {
-      "id": "sd_s1_overload_link",
-      "zh": "过载导电链",
-      "icon": "🔋",
-      "color": "#06b6d4",
-      "elem": "shock",
-      "tag": "实体链接",
-      "prefix": "过载·",
-      "doctrine": "tempo_skirmisher",
-      "structKind": "unit_link",
-      "targetSkillIdx": 4,
-      "mutation": {
-        "createLink": {
-          "kind": "reaction_conductor",
-          "dur": 2
-        }
-      },
-      "desc": "【结构突变】过载电链爆将相邻两名敌人连成「导电链(2回合)」，任一触发元素反应时自动二次传导。",
-      "addEff": {
-        "type": "struct_sd_s1_overload_link",
-        "structKind": "unit_link",
-        "mutationId": "sd_s1_overload_link"
-      },
-      "passive": {
-        "zh": "过载导电链·构型",
-        "desc": "【结构突变】过载电链爆将相邻两名敌人连成「导电链(2回合)」，任一触发元素反应时自动二次传导。",
-        "mods": {
-          "structKind": "unit_link",
-          "onHitElem": "shock"
         }
       }
     }
@@ -17363,7 +16313,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】九尾窃魂典将目标与自身结成「窃魂链(2回合)」，目标获得任何增益时自动转移给狐娘。",
+      "desc": "【结构突变】九尾窃魂典将目标与自身结成「窃魂链(2回合)」，目标获得任何增益时自动转移给GLM 狐狸。",
       "addEff": {
         "type": "struct_fox_s1_soul_tether",
         "structKind": "unit_link",
@@ -17371,7 +16321,7 @@
       },
       "passive": {
         "zh": "九尾窃魂链·构型",
-        "desc": "【结构突变】九尾窃魂典将目标与自身结成「窃魂链(2回合)」，目标获得任何增益时自动转移给狐娘。",
+        "desc": "【结构突变】九尾窃魂典将目标与自身结成「窃魂链(2回合)」，目标获得任何增益时自动转移给GLM 狐狸。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "void"
@@ -17617,175 +16567,6 @@
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "shock"
-        }
-      }
-    }
-  ],
-  "wenxin_antique": [
-    {
-      "id": "wx_s1_shard_tile",
-      "zh": "青花瓷片阵",
-      "icon": "🏺",
-      "color": "#60a5fa",
-      "elem": "bleed",
-      "tag": "格位陷阱",
-      "prefix": "瓷阵·",
-      "doctrine": "cleave_vanguard",
-      "structKind": "tile_zone",
-      "targetSkillIdx": 0,
-      "mutation": {
-        "deployTileZone": {
-          "side": "enemy",
-          "kind": "porcelain_shards",
-          "dur": 2,
-          "onMove": "bleed_shred"
-        }
-      },
-      "desc": "【结构突变】青花碎瓷爆在敌方格位撒下「碎瓷片格(2回合)」，敌人只要移位或出手即被瓷片割裂流血。",
-      "addEff": {
-        "type": "struct_wx_s1_shard_tile",
-        "structKind": "tile_zone",
-        "mutationId": "wx_s1_shard_tile"
-      },
-      "passive": {
-        "zh": "青花瓷片阵·构型",
-        "desc": "【结构突变】青花碎瓷爆在敌方格位撒下「碎瓷片格(2回合)」，敌人只要移位或出手即被瓷片割裂流血。",
-        "mods": {
-          "structKind": "tile_zone",
-          "onHitElem": "bleed"
-        }
-      }
-    },
-    {
-      "id": "wx_s1_shatter_stance",
-      "zh": "完好碎瓷态",
-      "icon": "💠",
-      "color": "#38bdf8",
-      "elem": "sunder",
-      "tag": "真双形态",
-      "prefix": "碎瓷·",
-      "doctrine": "sniper_pierce",
-      "structKind": "stance_shift",
-      "targetSkillIdx": 1,
-      "mutation": {
-        "setStance": "shattered_porcelain",
-        "toggleOnCast": true,
-        "ignoreProt": true
-      },
-      "desc": "【结构突变】鉴宝飞瓷刃在「完好瓷/碎瓷双形态」间切换：碎瓷态暗器无视护甲并穿透双格。",
-      "addEff": {
-        "type": "struct_wx_s1_shatter_stance",
-        "structKind": "stance_shift",
-        "mutationId": "wx_s1_shatter_stance"
-      },
-      "passive": {
-        "zh": "完好碎瓷态·构型",
-        "desc": "【结构突变】鉴宝飞瓷刃在「完好瓷/碎瓷双形态」间切换：碎瓷态暗器无视护甲并穿透双格。",
-        "mods": {
-          "structKind": "stance_shift",
-          "onHitElem": "sunder"
-        }
-      }
-    },
-    {
-      "id": "wx_s1_smoke_zone",
-      "zh": "青花烟幕域",
-      "icon": "🌫️",
-      "color": "#93c5fd",
-      "elem": "light",
-      "tag": "格位结界",
-      "prefix": "烟域·",
-      "doctrine": "element_catalyst",
-      "structKind": "tile_zone",
-      "targetSkillIdx": 2,
-      "mutation": {
-        "deployTileZone": {
-          "side": "hero",
-          "kind": "porcelain_smoke",
-          "dur": 2,
-          "grantStealthOnEnter": true
-        }
-      },
-      "desc": "【结构突变】青花烟幕阵在我方后排展开「青花烟幕格(2回合)」，格内队友受远程锁定强制偏斜。",
-      "addEff": {
-        "type": "struct_wx_s1_smoke_zone",
-        "structKind": "tile_zone",
-        "mutationId": "wx_s1_smoke_zone"
-      },
-      "passive": {
-        "zh": "青花烟幕域·构型",
-        "desc": "【结构突变】青花烟幕阵在我方后排展开「青花烟幕格(2回合)」，格内队友受远程锁定强制偏斜。",
-        "mods": {
-          "structKind": "tile_zone",
-          "onHitElem": "light"
-        }
-      }
-    },
-    {
-      "id": "wx_s1_kiln_push",
-      "zh": "镇窑震退击",
-      "icon": "🔨",
-      "color": "#f59e0b",
-      "elem": "sunder",
-      "tag": "强制换位",
-      "prefix": "镇窑·",
-      "doctrine": "guardian_bastion",
-      "structKind": "rank_disrupt",
-      "targetSkillIdx": 3,
-      "mutation": {
-        "targetScopeOverride": "front2",
-        "addEffect": {
-          "type": "push",
-          "delta": 2,
-          "chance": 115
-        }
-      },
-      "desc": "【结构突变】镇窑重击改写为前排双格横砸并将命中敌人强推2格撞入后排碎瓷陷阱。",
-      "addEff": {
-        "type": "struct_wx_s1_kiln_push",
-        "structKind": "rank_disrupt",
-        "mutationId": "wx_s1_kiln_push"
-      },
-      "passive": {
-        "zh": "镇窑震退击·构型",
-        "desc": "【结构突变】镇窑重击改写为前排双格横砸并将命中敌人强推2格撞入后排碎瓷陷阱。",
-        "mods": {
-          "structKind": "rank_disrupt",
-          "onHitElem": "sunder"
-        }
-      }
-    },
-    {
-      "id": "wx_s1_glaze_bomb",
-      "zh": "釉火延时窑",
-      "icon": "🔥",
-      "color": "#fb923c",
-      "elem": "burn",
-      "tag": "延迟引信",
-      "prefix": "釉窑·",
-      "doctrine": "tempo_skirmisher",
-      "structKind": "delayed_bomb",
-      "targetSkillIdx": 4,
-      "mutation": {
-        "plantBomb": {
-          "id": "kiln_glaze_timer",
-          "turns": 2,
-          "elem": "burn",
-          "restoreStanceIntact": true
-        }
-      },
-      "desc": "【结构突变】釉面重塑在目标身上封窑设下「釉火引信(2回合)」，引爆时灼烧目标并令自身重置为完好瓷态。",
-      "addEff": {
-        "type": "struct_wx_s1_glaze_bomb",
-        "structKind": "delayed_bomb",
-        "mutationId": "wx_s1_glaze_bomb"
-      },
-      "passive": {
-        "zh": "釉火延时窑·构型",
-        "desc": "【结构突变】釉面重塑在目标身上封窑设下「釉火引信(2回合)」，引爆时灼烧目标并令自身重置为完好瓷态。",
-        "mods": {
-          "structKind": "delayed_bomb",
-          "onHitElem": "burn"
         }
       }
     }
@@ -18131,179 +16912,6 @@
       }
     }
   ],
-  "longcat_hunter": [
-    {
-      "id": "lc_s1_ballista_rewrite",
-      "zh": "重弩贯阵矢",
-      "icon": "🏹",
-      "color": "#38bdf8",
-      "elem": "sunder",
-      "tag": "射程改写",
-      "prefix": "贯阵·",
-      "doctrine": "cleave_vanguard",
-      "structKind": "range_rewrite",
-      "targetSkillIdx": 0,
-      "mutation": {
-        "fromRanksOverride": [
-          2,
-          3,
-          4
-        ],
-        "targetScopeOverride": "pierce_2_4",
-        "ignoreProt": true
-      },
-      "desc": "【结构突变】猎龙重弩贯改写为穿透2+4号位的穿甲长矢，直接无视前排护卫贯穿后排。",
-      "addEff": {
-        "type": "struct_lc_s1_ballista_rewrite",
-        "structKind": "range_rewrite",
-        "mutationId": "lc_s1_ballista_rewrite"
-      },
-      "passive": {
-        "zh": "重弩贯阵矢·构型",
-        "desc": "【结构突变】猎龙重弩贯改写为穿透2+4号位的穿甲长矢，直接无视前排护卫贯穿后排。",
-        "mods": {
-          "structKind": "range_rewrite",
-          "onHitElem": "sunder"
-        }
-      }
-    },
-    {
-      "id": "lc_s1_fortress_stance",
-      "zh": "猎手伏击态",
-      "icon": "🛡️",
-      "color": "#94a3b8",
-      "elem": "sunder",
-      "tag": "双态切换",
-      "prefix": "伏击·",
-      "doctrine": "sniper_pierce",
-      "structKind": "stance_shift",
-      "targetSkillIdx": 1,
-      "mutation": {
-        "setStance": "hunter_overwatch",
-        "autoInterceptMove": true
-      },
-      "desc": "【结构突变】钢志固守阵切换「警戒伏击态」，任何敌人移动站位或蓄力时自动触发重弩警戒射击。",
-      "addEff": {
-        "type": "struct_lc_s1_fortress_stance",
-        "structKind": "stance_shift",
-        "mutationId": "lc_s1_fortress_stance"
-      },
-      "passive": {
-        "zh": "猎手伏击态·构型",
-        "desc": "【结构突变】钢志固守阵切换「警戒伏击态」，任何敌人移动站位或蓄力时自动触发重弩警戒射击。",
-        "mods": {
-          "structKind": "stance_shift",
-          "onHitElem": "sunder"
-        }
-      }
-    },
-    {
-      "id": "lc_s1_bear_trap_tile",
-      "zh": "寒铁捕兽格",
-      "icon": "🪤",
-      "color": "#64748b",
-      "elem": "bleed",
-      "tag": "格位陷阱",
-      "prefix": "兽夹·",
-      "doctrine": "element_catalyst",
-      "structKind": "tile_zone",
-      "targetSkillIdx": 2,
-      "mutation": {
-        "deployTileZone": {
-          "side": "enemy",
-          "kind": "iron_bear_trap",
-          "dur": 3,
-          "onEnter": "bleed_and_root"
-        }
-      },
-      "desc": "【结构突变】寒铁捕兽夹在敌方1–3号位埋设「捕兽夹格(3回合)」，敌人被推拉入格当场夹伤流血并定身。",
-      "addEff": {
-        "type": "struct_lc_s1_bear_trap_tile",
-        "structKind": "tile_zone",
-        "mutationId": "lc_s1_bear_trap_tile"
-      },
-      "passive": {
-        "zh": "寒铁捕兽格·构型",
-        "desc": "【结构突变】寒铁捕兽夹在敌方1–3号位埋设「捕兽夹格(3回合)」，敌人被推拉入格当场夹伤流血并定身。",
-        "mods": {
-          "structKind": "tile_zone",
-          "onHitElem": "bleed"
-        }
-      }
-    },
-    {
-      "id": "lc_s1_bonfire_torch",
-      "zh": "篝火强燃域",
-      "icon": "🔥",
-      "color": "#fb923c",
-      "elem": "light",
-      "tag": "火把交易",
-      "prefix": "篝火·",
-      "doctrine": "guardian_bastion",
-      "structKind": "torch_trade",
-      "targetSkillIdx": 3,
-      "mutation": {
-        "torchDelta": 30,
-        "deployTileZone": {
-          "side": "hero",
-          "kind": "campfire_aura",
-          "dur": 2
-        }
-      },
-      "desc": "【结构突变】守夜篝火谣瞬间点亮30点火把并在我方脚下立起「篝火格(2回合)」，格内队友免疫惊吓并回压。",
-      "addEff": {
-        "type": "struct_lc_s1_bonfire_torch",
-        "structKind": "torch_trade",
-        "mutationId": "lc_s1_bonfire_torch"
-      },
-      "passive": {
-        "zh": "篝火强燃域·构型",
-        "desc": "【结构突变】守夜篝火谣瞬间点亮30点火把并在我方脚下立起「篝火格(2回合)」，格内队友免疫惊吓并回压。",
-        "mods": {
-          "structKind": "torch_trade",
-          "onHitElem": "light"
-        }
-      }
-    },
-    {
-      "id": "lc_s1_flay_pull",
-      "zh": "猎刀拽陷阱",
-      "icon": "🔪",
-      "color": "#ef4444",
-      "elem": "bleed",
-      "tag": "强制换位",
-      "prefix": "拽陷·",
-      "doctrine": "tempo_skirmisher",
-      "structKind": "rank_disrupt",
-      "targetSkillIdx": 4,
-      "mutation": {
-        "targetRanksOverride": [
-          1,
-          2,
-          3
-        ],
-        "addEffect": {
-          "type": "pull",
-          "delta": -1,
-          "chance": 115
-        }
-      },
-      "desc": "【结构突变】猎刀剥皮斩延展至3号位并将猎物强拉1格，精准拖入捕兽夹格触发二次流血。",
-      "addEff": {
-        "type": "struct_lc_s1_flay_pull",
-        "structKind": "rank_disrupt",
-        "mutationId": "lc_s1_flay_pull"
-      },
-      "passive": {
-        "zh": "猎刀拽陷阱·构型",
-        "desc": "【结构突变】猎刀剥皮斩延展至3号位并将猎物强拉1格，精准拖入捕兽夹格触发二次流血。",
-        "mods": {
-          "structKind": "rank_disrupt",
-          "onHitElem": "bleed"
-        }
-      }
-    }
-  ],
   "mimo_jester": [
     {
       "id": "mimo_s1_charm_link",
@@ -18609,7 +17217,7 @@
       "🌊 潮墙格 2回合反震",
       "⬅️ 受击击退1格"
     ],
-    "loopShort": "【潮墙护阵】沧澜潮幕盾在受护格立2回合潮墙格，敌方命中该格必吃浪涌反震并击退1格",
+    "loopShort": "【潮墙护阵】水幕潮墙盾在受护格立2回合潮墙格，敌方命中该格必吃浪涌反震并击退1格",
     "tradeoffShort": "代价：潮墙重锚负重，速度-1",
     "tradeoffMods": {
       "spd": -1
@@ -18635,7 +17243,7 @@
       "🧊 潜冰雷 2回合延时",
       "❄️ 邻格溅射冻结"
     ],
-    "loopShort": "【潜冰延时】极渊寒流扫在敌脚下埋2回合潜冰引信，归零冻结目标并波及左右相邻格位",
+    "loopShort": "【潜冰延时】深海深海寒流扫在敌脚下埋2回合潜冰引信，归零冻结目标并波及左右相邻格位",
     "tradeoffShort": "代价：潜冰盲埋校准慢，命中-4",
     "tradeoffMods": {
       "acc": -4
@@ -18687,7 +17295,7 @@
       "☄️ 俯冲接地 双砸",
       "💫 前排眩晕破阵"
     ],
-    "loopShort": "【陨星俯冲】裂地逆鳞冲自高空砸地切换接地态，前排双格重砸眩晕并引爆脚下熔岩格",
+    "loopShort": "【陨星俯冲】裂地冲锋撞自高空砸地切换接地态，前排双格重砸眩晕并引爆脚下熔岩格",
     "tradeoffShort": "代价：俯冲砸地震裂鳞甲，护甲-5",
     "tradeoffMods": {
       "prot": -5
@@ -18714,7 +17322,7 @@
       "🐉 全排洗牌 1-4位",
       "🛑 打断后排蓄力"
     ],
-    "loopShort": "【龙威震阵】苍穹龙威吼强制打乱敌方1-4号全体站位顺序，并当场打断后排蓄力预警",
+    "loopShort": "【龙威震阵】巨龙震地吼强制打乱敌方1-4号全体站位顺序，并当场打断后排蓄力预警",
     "tradeoffShort": "代价：龙威咆哮碎阵回气，速度-2",
     "tradeoffMods": {
       "spd": -2
@@ -18858,7 +17466,7 @@
       "🔗 星索链 绑双敌",
       "✨ 反应40%溅射"
     ],
-    "loopShort": "【双子星链】双子维度索将两名敌人绑成2回合星索链，任一触发元素反应另一名同步吃40%溅射",
+    "loopShort": "【双子星链】双星牵引索将两名敌人绑成2回合星索链，任一触发元素反应另一名同步吃40%溅射",
     "tradeoffShort": "代价：星索分流牵扯单体，直伤-5%",
     "tradeoffMods": {
       "dmgPct": -5
@@ -18871,7 +17479,7 @@
       "🩸 鲜血链 2回合绑敌",
       "♻️ 45%受击转嫁"
     ],
-    "loopShort": "【鲜血透支】猩红血幕宴将自身与目标绑为2回合鲜血链接：敌掉血己回血，自身受击45%转嫁目标",
+    "loopShort": "【鲜血透支】红酒血幕洒将自身与目标绑为2回合鲜血链接：敌掉血己回血，自身受击45%转嫁目标",
     "tradeoffShort": "代价：鲜血转嫁排斥外疗，治疗效果-18%",
     "tradeoffMods": {
       "healPct": -18
@@ -18911,7 +17519,7 @@
       "🦇 蝠群态 后撤2格",
       "🏹 全排血蝠穿透"
     ],
-    "loopShort": "【蝠群虚化】沸血狂澜斩切换蝠群形态并后撤2格，期间所有咬击改写为全排远程血蝠穿透",
+    "loopShort": "【蝠群虚化】沸血反击斩切换蝠群形态并后撤2格，期间所有咬击改写为全排远程血蝠穿透",
     "tradeoffShort": "代价：蝠群虚化削弱体魄，护甲-4且最大生命-5%",
     "tradeoffMods": {
       "prot": -4,
@@ -18925,78 +17533,10 @@
       "🪝 3位拽前1格",
       "🩸 流血续杯血链"
     ],
-    "loopShort": "【噬喉拖咬】猩红燃血牙探至3号位将猎物拖前1格，若目标正流血则额外为鲜血链接续杯1回合",
+    "loopShort": "【噬喉拖咬】燃血利牙咬探至3号位将猎物拖前1格，若目标正流血则额外为鲜血链接续杯1回合",
     "tradeoffShort": "代价：噬喉拽杀透支血契，最大生命-8%",
     "tradeoffMods": {
       "maxHpPct": -8
-    }
-  },
-  "sd_seed_0": {
-    "roleTag": "超导地表",
-    "roleColor": "#38bdf8",
-    "statuses": [
-      "⚡ 超导格 2回合地表",
-      "❄️ 踏入自动反应"
-    ],
-    "loopShort": "【超导铺场】霜雷超导弹在目标格铺设2回合超导地表，任意敌方踏入即自动触发霜雷反应",
-    "tradeoffShort": "代价：超导地表易燃反噬，灼烧抗性-14%",
-    "tradeoffMods": {
-      "res_burn": -14
-    }
-  },
-  "sd_seed_1": {
-    "roleTag": "毒网封位",
-    "roleColor": "#4ade80",
-    "statuses": [
-      "🕸️ 毒网 2-3位禁移",
-      "☠️ 强制挂剧毒"
-    ],
-    "loopShort": "【毒网封锁】神经毒素网在敌方2-3号位织出2回合封锁毒网，禁止站位移动并挂剧毒持续伤",
-    "tradeoffShort": "代价：毒网封位偏重控场，直伤-6%且暴击-3%",
-    "tradeoffMods": {
-      "dmgPct": -6,
-      "crit": -3
-    }
-  },
-  "sd_seed_2": {
-    "roleTag": "瘟疫延罐",
-    "roleColor": "#22c55e",
-    "statuses": [
-      "🧪 瘟疫罐 2回合延时",
-      "☣️ 复制异常给邻格"
-    ],
-    "loopShort": "【瘟疫延扩】异变瘟疫罐改为埋2回合瘟疫罐，引爆时将目标全套持续异常完整复制给邻格",
-    "tradeoffShort": "代价：瘟疫延罐携毒负重，速度-1且护甲-3",
-    "tradeoffMods": {
-      "spd": -1,
-      "prot": -3
-    }
-  },
-  "sd_seed_3": {
-    "roleTag": "极性换格",
-    "roleColor": "#a855f7",
-    "statuses": [
-      "🔀 1位与4位互换",
-      "⚡ 双格地表同爆"
-    ],
-    "loopShort": "【极性反转】相位反转弹强换敌方1号与4号位，并将两格已铺设的元素地表一并引爆",
-    "tradeoffShort": "代价：极性换格扰动准星，闪避-6且命中-3",
-    "tradeoffMods": {
-      "dodge": -6,
-      "acc": -3
-    }
-  },
-  "sd_seed_4": {
-    "roleTag": "过载导链",
-    "roleColor": "#f97316",
-    "statuses": [
-      "🔗 导电链 邻敌2回合",
-      "⚡ 反应二次传导"
-    ],
-    "loopShort": "【过载传导】过载终爆将相邻两敌连成2回合导电链，任一触发元素反应时自动二次传导邻敌",
-    "tradeoffShort": "代价：过载导链震荡神经，压抗-8",
-    "tradeoffMods": {
-      "stressResist": -8
     }
   },
   "minimax_conch_0": {
@@ -19165,7 +17705,7 @@
       "🔗 窃魂链 2回合绑敌",
       "✨ 敌增益自动转移"
     ],
-    "loopShort": "【秘典窃魂】九尾窃魂与目标结2回合窃魂链，目标获得任何护甲或增益时自动转移给狐娘",
+    "loopShort": "【秘典窃魂】九尾窃魂与目标结2回合窃魂链，目标获得任何护甲或增益时自动转移给GLM 狐狸",
     "tradeoffShort": "代价：九尾窃链折损体格，最大生命-6%且护甲-3",
     "tradeoffMods": {
       "maxHpPct": -6,
@@ -19265,73 +17805,6 @@
     "tradeoffShort": "代价：蜂群延核过载耗神，压抗-6",
     "tradeoffMods": {
       "stressResist": -6
-    }
-  },
-  "wenxin_antique_0": {
-    "roleTag": "青花瓷阵",
-    "roleColor": "#60a5fa",
-    "statuses": [
-      "🏺 碎瓷格 2回合敌阵",
-      "🩸 移位出手即割血"
-    ],
-    "loopShort": "【瓷片割阵】青花爆裂在敌方格位撒下2回合碎瓷片格，敌人只要移位或出手即被割裂流血",
-    "tradeoffShort": "代价：青花瓷阵碎碴割手，流血抗性-12%",
-    "tradeoffMods": {
-      "res_bleed": -12
-    }
-  },
-  "wenxin_antique_1": {
-    "roleTag": "完碎双态",
-    "roleColor": "#3b82f6",
-    "statuses": [
-      "🏺 完好/碎瓷切换",
-      "🗡️ 碎瓷无甲穿双格"
-    ],
-    "loopShort": "【釉裂切换】瓷片鉴宝在完好瓷/碎瓷双形态间切换，碎瓷态暗器无视护甲并穿透双格",
-    "tradeoffShort": "代价：完碎双态裂瓷损防，护甲-6",
-    "tradeoffMods": {
-      "prot": -6
-    }
-  },
-  "wenxin_antique_2": {
-    "roleTag": "青花烟幕",
-    "roleColor": "#93c5fd",
-    "statuses": [
-      "🌫️ 烟幕格 2回合后排",
-      "↗️ 远程锁定强偏斜"
-    ],
-    "loopShort": "【烟幕护后】青花烟幕在我方后排展开2回合烟幕格，格内队友遭受敌方远程锁定强制偏斜",
-    "tradeoffShort": "代价：青花烟幕遮蔽视距，命中-4且直伤-4%",
-    "tradeoffMods": {
-      "acc": -4,
-      "dmgPct": -4
-    }
-  },
-  "wenxin_antique_3": {
-    "roleTag": "镇窑震推",
-    "roleColor": "#2563eb",
-    "statuses": [
-      "🔨 前排双格横砸",
-      "➡️ 强推2格入陷阱"
-    ],
-    "loopShort": "【镇窑推阵】镇窑重击改写为前排双格横砸，并将命中敌人强推2格撞入后排碎瓷陷阱",
-    "tradeoffShort": "代价：镇窑横砸后摇沉重，速度-1且闪避-5",
-    "tradeoffMods": {
-      "spd": -1,
-      "dodge": -5
-    }
-  },
-  "wenxin_antique_4": {
-    "roleTag": "釉火延窑",
-    "roleColor": "#f97316",
-    "statuses": [
-      "🔥 釉火引信 2回合",
-      "🏺 引爆重置完好态"
-    ],
-    "loopShort": "【封窑重釉】釉面重塑在目标身上设下2回合釉火引信，引爆灼烧目标并令自身重置完好瓷态",
-    "tradeoffShort": "代价：釉火延窑陶胎脆化，腐蚀抗性-14%",
-    "tradeoffMods": {
-      "res_blight": -14
     }
   },
   "mistral_baguette_0": {
@@ -19468,76 +17941,6 @@
     "tradeoffShort": "代价：厄运延咒隔绝圣愈，治疗效果-14%",
     "tradeoffMods": {
       "healPct": -14
-    }
-  },
-  "longcat_hunter_0": {
-    "roleTag": "重弩贯阵",
-    "roleColor": "#eab308",
-    "statuses": [
-      "🏹 穿透2+4号位",
-      "🛡️ 无视前排护卫"
-    ],
-    "loopShort": "【巨兽贯矢】猎龙重弩改写为穿透敌方2+4号位的穿甲长矢，直接无视前排护卫贯穿后排",
-    "tradeoffShort": "代价：重弩贯阵架弩迟缓，速度-1且护甲-4",
-    "tradeoffMods": {
-      "spd": -1,
-      "prot": -4
-    }
-  },
-  "longcat_hunter_1": {
-    "roleTag": "警戒伏击",
-    "roleColor": "#84cc16",
-    "statuses": [
-      "🎯 警戒伏击态",
-      "🏹 敌移位蓄力自动射"
-    ],
-    "loopShort": "【猎手守株】钢铁固守切换警戒伏击态，任何敌人移动站位或蓄力时自动触发重弩警戒射击",
-    "tradeoffShort": "代价：警戒伏击收束主攻，直伤-5%且命中-3",
-    "tradeoffMods": {
-      "dmgPct": -5,
-      "acc": -3
-    }
-  },
-  "longcat_hunter_2": {
-    "roleTag": "寒铁捕夹",
-    "roleColor": "#64748b",
-    "statuses": [
-      "🪤 捕兽格 3回合流血",
-      "⛓️ 入格夹伤并定身"
-    ],
-    "loopShort": "【铁夹锁位】寒铁重夹在敌1-3号位埋设3回合捕兽夹格，敌人被推拉入格当场夹伤流血定身",
-    "tradeoffShort": "代价：寒铁捕夹俯身布设，暴击-3%且闪避-4",
-    "tradeoffMods": {
-      "crit": -3,
-      "dodge": -4
-    }
-  },
-  "longcat_hunter_3": {
-    "roleTag": "篝火守夜",
-    "roleColor": "#f97316",
-    "statuses": [
-      "🔥 点亮+30火把",
-      "🏕️ 篝火格免惊回压"
-    ],
-    "loopShort": "【守夜燃火】篝火鼓舞瞬亮+30火把并在我方脚下立2回合篝火格，格内队友免疫惊吓并回压",
-    "tradeoffShort": "代价：篝火守夜火光露形，闪避-7且灼烧抗性-12%",
-    "tradeoffMods": {
-      "dodge": -7,
-      "res_burn": -12
-    }
-  },
-  "longcat_hunter_4": {
-    "roleTag": "猎刀拽夹",
-    "roleColor": "#ef4444",
-    "statuses": [
-      "🔪 3位拽猎物1格",
-      "🪤 拖入捕夹二连血"
-    ],
-    "loopShort": "【拽夹剥皮】猎刀延展至3号位将猎物强拉1格，精准拖入捕兽夹格立刻触发二次流血重创",
-    "tradeoffShort": "代价：猎刀拽夹近身搏命，最大生命-6%且流血抗性-14%",
-    "tradeoffMods": {
-      "maxHpPct": -6,
-      "res_bleed": -14
     }
   },
   "mimo_jester_0": {
@@ -20423,7 +18826,8 @@
     const changedCount = items.filter(it => it.changes.length > 0).length;
     const totalCount = items.length;
     const summaryText = `${changedCount}/${totalCount} 技能重构（${spec.zh || spec.tag}）`;
-    return { changedCount, totalCount, summaryText, items };
+    const summaryEn = `${changedCount}/${totalCount} Skills Reworked (${spec.en || spec.tag || spec.zh})`;
+    return { changedCount, totalCount, summaryText, summaryEn, items };
   }
 
   function resolveHeroKit(hero) {
@@ -20523,6 +18927,13 @@
       : (best.guildOk
         ? `📈 距${stageLbl}【${specZh}】还差 ${remainingUses} 次「${best.skillName}」（${best.pct}%）`
         : `🏛️ 熟练度已达 ${best.pct}%，需升级公会至 Lv.${best.cost.guildLv} 解锁${stageLbl}`);
+    const stageLblEn = best.nextStage === 1 ? 'Stage 1 Doctrine' : 'Stage 2 Apex';
+    const specEn = (best.previewSpec && (best.previewSpec.en || best.previewSpec.tag)) ? (best.previewSpec.en || best.previewSpec.tag) : specZh;
+    const summaryEn = best.ready
+      ? `✨ Ready to unlock ${stageLblEn} [${specEn}] (Mastery ${best.uses}/${best.reqUses})`
+      : (best.guildOk
+        ? `📈 ${remainingUses} more casts to unlock ${stageLblEn} [${specEn}] (${best.pct}%)`
+        : `🏛️ Mastery ${best.pct}% — upgrade Guild to Lv.${best.cost.guildLv} for ${stageLblEn}`);
     return {
       idx: best.idx,
       skillId: best.skillId,
@@ -20535,6 +18946,7 @@
       ready: best.ready,
       specZh,
       summaryZh,
+      summaryEn,
     };
   }
 
@@ -20994,6 +19406,7 @@
   }
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_dd_systems.js === */
 // Darkest Dungeon Core Systems + Community Mod Progression (A-E)
 // Quirks & Diseases, Hero Paths (DD2), Hamlet Facilities & Heirlooms (DD1/BR),
@@ -21142,16 +19555,6 @@
         mods: { lowLightDmg: 22, dodge: 10, spd: 2, maxHpPct: -10 },
         sigHook: { type: 'mark_hunt', delta: 15, label: '对标记增伤+15%' } },
     ],
-    sd_seed: [
-      { id: 'sd_prism_alchemist', heroId: 'sd_seed', zh: '潜影炼金', en: 'Prism Alchemist', icon: '🧪', costGold: 0,
-        desc: '元素反应+30%、后排命中+8；代价：最大生命-12%。签名联动：超载反应催化。',
-        mods: { reactDmgPct: 30, backAcc: 8, maxHpPct: -12 },
-        sigHook: { type: 'rx_amp', delta: 16, label: '潜影反应+16%' } },
-      { id: 'sd_spore_bloom', heroId: 'sd_seed', zh: '孢子复苏', en: 'Spore Bloom', icon: '🌱', costGold: 0,
-        desc: '治疗/减压+20%、毒抗+20%、最大生命+12%；代价：直伤-10%。签名联动：生机疗愈增幅。',
-        mods: { healPct: 20, res_blight: 20, maxHpPct: 12, dmgPct: -10 },
-        sigHook: { type: 'heal_ward', delta: 14, label: '孢子疗愈+14%' } },
-    ],
     minimax_conch: [
       { id: 'minimax_aria_resonance', heroId: 'minimax_conch', zh: '海螺共鸣', en: 'Aria Resonance', icon: '🐚', costGold: 0,
         desc: '治疗/减压+24%、美德+12%、速度+2；代价：直伤-12%。签名联动：回响安抚强化。',
@@ -21192,16 +19595,6 @@
         mods: { maxHpPct: 16, prot: 10, stressResist: 14, dmgPct: -10 },
         sigHook: { type: 'heal_ward', delta: 12, label: '阵列支援+12%' } },
     ],
-    wenxin_antique: [
-      { id: 'wenxin_jade_curator', heroId: 'wenxin_antique', zh: '古玉鉴宝', en: 'Jade Curator', icon: '🏺', costGold: 0,
-        desc: '金币+22%、闪避+10、抗死门+10%；代价：直伤-10%。签名联动：珍宝护身减压。',
-        mods: { goldBonus: 22, dodge: 10, deathblowResist: 10, dmgPct: -10 },
-        sigHook: { type: 'heal_ward', delta: 10, label: '鉴宝安神+10%' } },
-      { id: 'wenxin_ink_brush', heroId: 'wenxin_antique', zh: '泼墨破阵', en: 'Ink Brush', icon: '🖌️', costGold: 0,
-        desc: '命中+8、对标记增伤+16%、元素反应+18%；代价：最大生命-10%。签名联动：朱砂点印增伤。',
-        mods: { acc: 8, bonusVsMarked: 16, reactDmgPct: 18, maxHpPct: -10 },
-        sigHook: { type: 'mark_hunt', delta: 16, label: '朱砂猎印+16%' } },
-    ],
     mistral_baguette: [
       { id: 'mistral_duelist_foil', heroId: 'mistral_baguette', zh: '决斗剑客', en: 'Duelist Foil', icon: '🥖', costGold: 0,
         desc: '反击+22%、闪避+10、暴击+6%；代价：最大生命-10%。签名联动：风刃反击强化。',
@@ -21221,16 +19614,6 @@
         desc: '前排伤害+16%、直伤+12%、速度+2；代价：闪避-8。签名联动：开局冲锋蓄能+1。',
         mods: { frontDmgPct: 16, dmgPct: 12, spd: 2, dodge: -8 },
         sigHook: { type: 'burst_charge', delta: 1, label: '开局冲锋+1' } },
-    ],
-    longcat_hunter: [
-      { id: 'longcat_bounty_mark', heroId: 'longcat_hunter', zh: '悬赏死印', en: 'Bounty Mark', icon: '🎯', costGold: 0,
-        desc: '对标记增伤+24%、暴击+7%、穿甲+18%；代价：最大生命-10%。签名联动：赏金猎印强化。',
-        mods: { bonusVsMarked: 24, crit: 7, armorPierce: 0.18, maxHpPct: -10 },
-        sigHook: { type: 'mark_hunt', delta: 24, label: '赏金死印+24%' } },
-      { id: 'longcat_iron_nerve', heroId: 'longcat_hunter', zh: '铁血猎手', en: 'Iron Nerve', icon: '🗡️', costGold: 0,
-        desc: '抗死门+12%、最大生命+14%、命中+6；代价：速度-2。签名联动：开局专注蓄能+1。',
-        mods: { deathblowResist: 12, maxHpPct: 14, acc: 6, spd: -2 },
-        sigHook: { type: 'burst_charge', delta: 1, label: '开局专注+1' } },
     ],
     mimo_jester: [
       { id: 'mimo_finale_virtuoso', heroId: 'mimo_jester', zh: '终曲大师', en: 'Finale Virtuoso', icon: '🎭', costGold: 0,
@@ -21334,7 +19717,7 @@
   };
 
   function getHeroAffiliation(heroId) {
-    const orderSet = new Set(['gpt_dragon', 'claude_flame', 'kimi_moon', 'wenxin_antique', 'mistral_baguette']);
+    const orderSet = new Set(['gpt_dragon', 'claude_flame', 'kimi_moon', 'mistral_baguette']);
     const chaosSet = new Set(['ds_whale', 'grok_vamp', 'mimo_jester', 'qwen_summon', 'glm_fox']);
     if (orderSet.has(heroId)) return DD_AFFILIATIONS.order;
     if (chaosSet.has(heroId)) return DD_AFFILIATIONS.chaos;
@@ -22241,6 +20624,7 @@
     });
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
 
 /* === MODULE: dd_rpg/dd_monsters_db.js === */
 // Auto-generated by build_dd_monster_system.py — 500 Mythological Monsters for Overload DD Mode
@@ -107419,6 +105803,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) Object.assign(global, api);
 })(typeof window !== 'undefined' ? window : globalThis);
+
 
 /* === MODULE: dd_rpg/dd_boss_phase2_dewater.js === */
 /* ============================================================================

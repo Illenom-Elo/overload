@@ -995,7 +995,7 @@
   const DD_REGION_BY_ID = Object.create(null);
   for (let i = 0; i < DD_REGIONS.length; i++) DD_REGION_BY_ID[DD_REGIONS[i].id] = DD_REGIONS[i];
   const DD_DIFFICULTIES = {
-    apprentice: { id: 'apprentice', zh: '学徒 (Lv.1)', hpMul: 7.20, dmgMul: 1.65, accAdd: 2, dodgeAdd: 2, protAdd: 2, resAdd: 0, spdAdd: 0, stressMul: 1.35, lootMul: 1.0 },
+    apprentice: { id: 'apprentice', zh: '学徒 (Lv.1)', hpMul: 9.05, dmgMul: 2.65, accAdd: 7, dodgeAdd: 4, protAdd: 4, resAdd: 0, spdAdd: 0, stressMul: 1.62, lootMul: 1.0 },
     veteran:    { id: 'veteran',    zh: '老兵 (Lv.3)', hpMul: 8.95, dmgMul: 3.65, accAdd: 12, dodgeAdd: 8, protAdd: 14, resAdd: 8, spdAdd: 3, stressMul: 2.62, lootMul: 1.35 },
     champion:   { id: 'champion',   zh: '冠军 (Lv.5)', hpMul: 12.65, dmgMul: 8.85, accAdd: 26, dodgeAdd: 17, protAdd: 19, resAdd: 22, spdAdd: 9, stressMul: 3.05, lootMul: 1.75 },
     darkest:    { id: 'darkest',    zh: '极暗 (Lv.6)', hpMul: 15.00, dmgMul: 16.80, accAdd: 40, dodgeAdd: 18, protAdd: 24, resAdd: 44, spdAdd: 12, stressMul: 3.60, lootMul: 2.25 }

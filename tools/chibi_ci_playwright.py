@@ -84,7 +84,7 @@ def collect_dom_metrics(page):
                 .map(img => img.getAttribute('src') || img.currentSrc || 'unknown');
             const overflowPx = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
             const hasFeedbackFab = !!document.getElementById('ddFeedbackFab');
-            const rigOk = !!(window.DDRigEngine && Object.keys(window.DDRigEngine.HERO_RIG_MAP || {}).length === 15);
+            const rigOk = !!(window.DDRigEngine && Object.keys(window.DDRigEngine.HERO_RIG_MAP || {}).length === 12);
             const sfx = window.DDAudioSfx || null;
             const sfxOk = !!(sfx && sfx.MAX_PEAK_GAIN <= 0.85 && sfx.CATEGORY_COOLDOWN_MS >= 60 && sfx.MAX_CONCURRENT_VOICES <= 4);
             return {
@@ -257,7 +257,7 @@ def run_first_3min_e2e(browser, url):
                 return { heroCount, bossCount, mobHurtCount, vfxCount, townVfxVisible };
             }"""
         )
-        if w4_check["heroCount"] < 15 or w4_check["bossCount"] < 7 or w4_check["mobHurtCount"] < 4 or w4_check["vfxCount"] < 31 or not w4_check["townVfxVisible"]:
+        if w4_check["heroCount"] < 12 or w4_check["bossCount"] < 7 or w4_check["mobHurtCount"] < 4 or w4_check["vfxCount"] < 31 or not w4_check["townVfxVisible"]:
             failures.append(f"w4_runtime_check_failed={w4_check}")
         else:
             steps_completed.append("w4_rig_and_visible_vfx_ok")
@@ -1618,8 +1618,7 @@ def run_w_m1_card3_mobile_ux_geometry(browser, url: str) -> dict:
                 const navSlots = Array.from(document.querySelectorAll('.estate-nav .nav-primary-slot')).filter(el => el.offsetParent !== null);
                 const navRects = navSlots.map(el => el.getBoundingClientRect());
                 const enOverflow = en ? Math.max(0, en.scrollWidth - en.clientWidth) : 999;
-                const backEl = document.getElementById('linkBackOverload');
-                const backInHeader = !!(backEl && backEl.closest('.hamlet-header'));
+                const backRemoved = !document.getElementById('linkBackOverload');
                 let xssSanitizedOk = false;
                 if (typeof window.__DD_SANITIZE_CONFIRM_HTML__ === 'function') {
                     const out = String(window.__DD_SANITIZE_CONFIRM_HTML__('<img src=x onerror=alert(1)><script>evil()</script><b>Safe</b><br><i>Hi</i>'));
@@ -1632,7 +1631,7 @@ def run_w_m1_card3_mobile_ux_geometry(browser, url: str) -> dict:
                     nav5Count: navSlots.length,
                     nav5Overflow: Math.round(enOverflow * 10) / 10,
                     nav5MinH: navRects.length ? Math.round(Math.min(...navRects.map(r => r.height)) * 10) / 10 : 0,
-                    backInHeader,
+                    backRemoved,
                     xssSanitizedOk,
                     p1_2_scTop: scR ? Math.round(scR.top * 10) / 10 : -1,
                     p1_2_scBottom: scR ? Math.round(scR.bottom * 10) / 10 : -1,
@@ -1660,7 +1659,7 @@ def run_w_m1_card3_mobile_ux_geometry(browser, url: str) -> dict:
                 failures.append(f"{tag}:p1_3_dock=({town['p1_3_minW']}x{town['p1_3_minH']},gap={town['p1_3_minGap']})")
             if town["p1_4_qlH"] < 44:
                 failures.append(f"{tag}:p1_4_quick_launch_h={town['p1_4_qlH']}<44")
-            if town["nav5Count"] != 5 or town["nav5Overflow"] > 1 or town["nav5MinH"] < 44 or (not town["backInHeader"]):
+            if town["nav5Count"] != 5 or town["nav5Overflow"] > 1 or town["nav5MinH"] < 44 or (not town["backRemoved"]):
                 failures.append(f"{tag}:m4_r52_nav5=(cnt={town['nav5Count']},ov={town['nav5Overflow']},minH={town['nav5MinH']},backHdr={town['backInHeader']})")
             if not town["xssSanitizedOk"]:
                 failures.append(f"{tag}:m4_r52_dom_xss_sanitizer_failed")
@@ -1699,6 +1698,10 @@ def run_w_m1_card3_mobile_ux_geometry(browser, url: str) -> dict:
             page.wait_for_timeout(250)
             entered = _enter_real_mobile_combat(page, want_boss=False)
             page.wait_for_timeout(500)
+            try:
+                page.wait_for_function("() => !document.querySelector('#stageFloor.dd-clash-active, .dd-unit.clash-attacker, .dd-unit.anim-clash, .dd-unit.anim-lunge') && !(window.G && window.G.combat && window.G.combat.animBusy)", timeout=4000)
+            except Exception:
+                pass
             combat = page.evaluate("""() => {
                 const row = document.querySelector('#hudSkillRow');
                 const cs = row ? getComputedStyle(row) : { display: '' };
@@ -1769,7 +1772,243 @@ def run_w_m1_card3_mobile_ux_geometry(browser, url: str) -> dict:
             if tag == "landscape_844x390":
                 if combat["display"] != "grid" or combat["btnCount"] < 9 or combat["minBtnH"] < 42:
                     failures.append(f"{tag}:p1_6_combat_skillrow={combat}(entered={entered})")
-            vp_reports[tag] = {"town": town, "equip": equip, "combat": combat}
+            mid_combat = None
+            if tag == "portrait_390x844" and entered:
+                mid_combat = page.evaluate("""() => {
+                    const G = window.__DD_LIVE_G__ || window.G;
+                    const st = G && G.combat;
+                    if (st && window.DDBattlefieldPrimitives) {
+                        const bp = window.DDBattlefieldPrimitives;
+                        if (bp.ensureState) bp.ensureState(st);
+                        const hz = (st.heroes || []).filter(u => u && u.hp > 0);
+                        const ez = (st.enemies || []).filter(u => u && u.hp > 0);
+                        if (hz[0] && bp.applyTileZone) bp.applyTileZone(st, 'hero', hz[0].pos || 1, { id: 'corona', name: '日冕格', icon: '☀️', turns: 2 });
+                        if (hz[1] && bp.applyTileZone) bp.applyTileZone(st, 'hero', hz[1].pos || 2, { id: 'tide', name: '潮汐格', icon: '🌊', turns: 2 });
+                        if (hz[0] && ez[0] && bp.applyLink) bp.applyLink(st, hz[0], ez[0], { id: 'blood_link', name: '血链接', icon: '🔗', turns: 2 });
+                        if (ez[0] && bp.plantBomb) bp.plantBomb(st, ez[0], { id: 'ember_bomb', name: '余烬时炸', icon: '💣', turns: 2 });
+                        if (hz[0] && Array.isArray(hz[0].skills)) {
+                            hz[0].skills.forEach((sk, idx) => { if (idx >= 1) sk.cd = idx; });
+                        }
+                        if (typeof window.renderCombat === 'function') window.renderCombat();
+                    }
+                    const floor = document.getElementById('stageFloor');
+                    const floorRect = floor ? floor.getBoundingClientRect() : null;
+                    const unitFooters = Array.from(document.querySelectorAll('#stageFloor .dd-unit')).map(u => {
+                        const fb = u.querySelector('.unit-footer-badges');
+                        const badges = fb ? Array.from(fb.querySelectorAll('.u-sig-badge, .dd-tile-zone-badge, .dd-link-badge, .dd-bomb-badge, .dd-affix-badge')).filter(el => el.offsetParent !== null) : [];
+                        const rects = badges.map(b => b.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0);
+                        const ur = u.getBoundingClientRect();
+                        return { ur, rects, badges };
+                    }).filter(x => x.ur.width > 0).sort((a, b) => a.ur.left - b.ur.left);
+                    let maxBottomOverflowPx = 0;
+                    let adjacentOverlapCount = 0;
+                    let badgeTextClipCount = 0;
+                    for (let i = 0; i < unitFooters.length; i++) {
+                        const cur = unitFooters[i];
+                        for (const b of cur.badges) {
+                            if (b.scrollWidth > b.clientWidth + 2) badgeTextClipCount++;
+                        }
+                        for (const r of cur.rects) {
+                            if (floorRect && r.bottom > floorRect.bottom + 1.5) {
+                                maxBottomOverflowPx = Math.max(maxBottomOverflowPx, Math.round((r.bottom - floorRect.bottom) * 10) / 10);
+                            }
+                        }
+                        if (i > 0 && unitFooters[i - 1].rects.length && cur.rects.length) {
+                            const prevMaxR = Math.max(...unitFooters[i - 1].rects.map(r => r.right));
+                            const currMinL = Math.min(...cur.rects.map(r => r.left));
+                            if (prevMaxR > currMinL + 0.5) adjacentOverlapCount++;
+                        }
+                    }
+                    let cdIconOverlapCount = 0;
+                    let cdChecked = 0;
+                    const skBtns = Array.from(document.querySelectorAll('#hudSkillRow .dd-skill-btn')).filter(el => el.offsetParent !== null);
+                    for (const btn of skBtns) {
+                        const ico = btn.querySelector('.sk-ico');
+                        const cdEl = btn.querySelector('.sk-cd-badge, .sk-cd-meta');
+                        if (!ico || !cdEl) continue;
+                        const ir = ico.getBoundingClientRect();
+                        const cr = cdEl.getBoundingClientRect();
+                        if (ir.width <= 0 || cr.width <= 0) continue;
+                        cdChecked++;
+                        const horiz = !(ir.right <= cr.left + 0.5 || ir.left >= cr.right - 0.5);
+                        const vert = !(ir.bottom <= cr.top + 0.5 || ir.top >= cr.bottom - 0.5);
+                        if (horiz && vert) cdIconOverlapCount++;
+                    }
+                    // Red Team R144 Hard Gates:
+                    // 1) VFX horizon anchor (|vfxCenterY - unitRowCenterY| <= 48px) + topbar boundary + normal-blend
+                    // 2) AOE multi-target crit callout zero-overlap (0 area overlap across active .float-callout)
+                    // 3) Top-right mechanism floating bars strictly <= 1 globally (including evo_branch + primitive_callout)
+                    const aliveUnits = Array.from(document.querySelectorAll('#stageFloor .dd-unit:not(.dead), #stageFloor .unit:not(.dead)'))
+                        .map(u => ({ el: u, r: u.getBoundingClientRect() }))
+                        .filter(x => x.r.width > 4 && x.r.height > 4);
+                    const unitRowCenterY = aliveUnits.length
+                        ? aliveUnits.reduce((acc, x) => acc + (x.r.top + x.r.bottom) * 0.5, 0) / aliveUnits.length
+                        : 0;
+                    let vfxTopIntrusionPx = 0;
+                    let vfxDirtyEdge = false;
+                    let vfxNormalBlendOk = false;
+                    let eventVfxDeltaY = 999;
+                    let burstVfxDeltaY = 999;
+                    let inkBurstDeltaY = 999;
+                    if (window.DDVfxPerfGuard && typeof window.DDVfxPerfGuard.spawnEventVfx === 'function') {
+                        const vEl = window.DDVfxPerfGuard.spawnEventVfx('crit_execute') || window.DDVfxPerfGuard.spawnEventVfx('resonance_cascade') || window.DDVfxPerfGuard.spawnEventVfx('armor_sunder');
+                        if (vEl && vEl.getBoundingClientRect) {
+                            const vr = vEl.getBoundingClientRect();
+                            const vCenterY = (vr.top + vr.bottom) * 0.5;
+                            eventVfxDeltaY = unitRowCenterY > 0 ? Math.round(Math.abs(vCenterY - unitRowCenterY) * 10) / 10 : 999;
+                            const vcs = getComputedStyle(vEl);
+                            if (vcs.mixBlendMode === 'screen' && /drop-shadow/i.test(vcs.filter || '')) vfxDirtyEdge = true;
+                            let barBottom = 0;
+                            document.querySelectorAll('#dungeonTopBar, .stage-topbar').forEach(b => {
+                                const bcs = getComputedStyle(b);
+                                if (bcs.display === 'none' || bcs.visibility === 'hidden') return;
+                                const br = b.getBoundingClientRect();
+                                if (br.height > 0 && br.bottom > barBottom) barBottom = br.bottom;
+                            });
+                            if (barBottom > 0 && vr.top < barBottom - 0.5) {
+                                vfxTopIntrusionPx = Math.round((barBottom - vr.top) * 10) / 10;
+                            }
+                            vEl.remove();
+                        }
+                    }
+                    const firstEnemyUnit = document.querySelector('#enemyFormation .dd-unit');
+                    if (firstEnemyUnit) {
+                        const bImg = document.createElement('img');
+                        bImg.className = 'vfx-img-burst';
+                        bImg.src = '../assets/dd_vfx/vfx_hero_sunflower_flare.webp';
+                        bImg.style.animation = 'none';
+                        bImg.style.opacity = '0.96';
+                        firstEnemyUnit.appendChild(bImg);
+                        const br = bImg.getBoundingClientRect();
+                        const bCenterY = (br.top + br.bottom) * 0.5;
+                        burstVfxDeltaY = unitRowCenterY > 0 ? Math.round(Math.abs(bCenterY - unitRowCenterY) * 10) / 10 : 999;
+                        const bcs = getComputedStyle(bImg);
+                        const maskVal = (bcs.maskImage || bcs.webkitMaskImage || 'none').toLowerCase();
+                        vfxNormalBlendOk = (bcs.mixBlendMode === 'normal') && (maskVal === 'none' || maskVal === '');
+                        if (bcs.mixBlendMode === 'screen' && /drop-shadow/i.test(bcs.filter || '')) vfxDirtyEdge = true;
+                    }
+                    if (window.DDRigEngine && typeof window.DDRigEngine.spawnComicImpactBurst === 'function') {
+                        const inkEl = window.DDRigEngine.spawnComicImpactBurst('../assets/dd_heroes/rig_parts/dd_fx_comic_slash.webp', null, firstEnemyUnit || null);
+                        if (inkEl && inkEl.getBoundingClientRect) {
+                            const ir = inkEl.getBoundingClientRect();
+                            const iCenterY = (ir.top + ir.bottom) * 0.5;
+                            inkBurstDeltaY = unitRowCenterY > 0 ? Math.round(Math.abs(iCenterY - unitRowCenterY) * 10) / 10 : 999;
+                            let barBottomI = 0;
+                            document.querySelectorAll('#dungeonTopBar, .stage-topbar').forEach(b => {
+                                const bcs = getComputedStyle(b);
+                                if (bcs.display === 'none' || bcs.visibility === 'hidden') return;
+                                const br = b.getBoundingClientRect();
+                                if (br.height > 0 && br.bottom > barBottomI) barBottomI = br.bottom;
+                            });
+                            if (barBottomI > 0 && ir.top < barBottomI - 0.5) {
+                                vfxTopIntrusionPx = Math.max(vfxTopIntrusionPx, Math.round((barBottomI - ir.top) * 10) / 10);
+                            }
+                            inkEl.remove();
+                        }
+                    }
+                    // Hard Gate 2: AOE multi-target crit floating text zero-overlap
+                    const enemyUids = Array.from(document.querySelectorAll('#enemyFormation .dd-unit[data-unit-uid]'))
+                        .map(el => el.getAttribute('data-unit-uid'))
+                        .filter(Boolean);
+                    const targetUids = enemyUids.length >= 2 ? enemyUids.slice(0, 2) : aliveUnits.slice(0, 2).map(x => x.el.getAttribute('data-unit-uid')).filter(Boolean);
+                    if (typeof window.__DD_SPAWN_CALLOUT__ === 'function' && targetUids.length >= 2) {
+                        const cl = document.getElementById('stageCalloutLayer');
+                        if (cl) { cl.querySelectorAll('.float-callout').forEach(n => { n._coBox = null; n.remove(); }); cl._coCnt = Object.create(null); }
+                        window.__DD_SPAWN_CALLOUT__(targetUids[0], '暴击! -14', 'crit');
+                        window.__DD_SPAWN_CALLOUT__(targetUids[1], '暴击! -14', 'crit');
+                    }
+                    const calloutRects = Array.from(document.querySelectorAll('#stageCalloutLayer .float-callout, .float-callout'))
+                        .filter(el => el.offsetParent !== null && getComputedStyle(el).display !== 'none')
+                        .map(el => {
+                            el.style.animation = 'none';
+                            el.style.opacity = '1';
+                            return el.getBoundingClientRect();
+                        })
+                        .filter(r => r.width > 1 && r.height > 1);
+                    let aoeCalloutOverlapCount = 0;
+                    for (let ci = 0; ci < calloutRects.length; ci++) {
+                        for (let cj = ci + 1; cj < calloutRects.length; cj++) {
+                            const a = calloutRects[ci], b = calloutRects[cj];
+                            const ovW = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+                            const ovH = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+                            if (ovW > 0.5 && ovH > 0.5) aoeCalloutOverlapCount++;
+                        }
+                    }
+                    // Hard Gate 3: Top-right mechanism floating bars strictly <= 1 globally (evo_branch + primitive_callout)
+                    if (window.DDEvents && typeof window.DDEvents.emit === 'function') {
+                        const evoHtml = (window.DDMechFeedbackBridge && typeof window.DDMechFeedbackBridge.renderMechToastHtml === 'function')
+                            ? window.DDMechFeedbackBridge.renderMechToastHtml({ mechId: 'evo_mmx_test', category: 'evo_branch', categoryZh: '分支进化', color: '#34d399', name: 'MiniMax 海螺娘', hookZh: '回合开始' })
+                            : '<div class="dd-mech-toast dd-mech-toast-evo_branch" data-mech-id="evo_mmx_test"><span class="dd-mech-toast-cat">分支进化</span> <strong>MiniMax 海螺娘</strong> <span>[回合开始]</span></div>';
+                        window.DDEvents.emit('ui:mech_toast', { categoryZh: '分支进化', name: 'MiniMax 海螺娘', hookZh: '回合开始', html: evoHtml });
+                        window.DDEvents.emit('ui:primitive_callout', { cueKey: 'stance_shift_test', tier: 'medium', text: '形态切换 · 强拍激昂' });
+                        window.DDEvents.emit('ui:primitive_callout', { cueKey: 'stance_shift_test', tier: 'medium', text: '形态切换 · 强拍激昂' });
+                    }
+                    const toastSet = new Set();
+                    document.querySelectorAll('#ddMechToastHost .dd-mech-toast, .dd-mech-toast-host .dd-mech-toast, .dd-mech-toast-evo_branch, .dd-primitive-callout, [data-mech-id]').forEach(el => {
+                        if (el.offsetParent === null) return;
+                        const cs = getComputedStyle(el);
+                        if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) return;
+                        const r = el.getBoundingClientRect();
+                        if (r.width > 4 && r.height > 4) toastSet.add(el);
+                    });
+                    const toastNodes = Array.from(toastSet);
+                    const activeFloatingBars = toastNodes.length;
+                    let toastOverlapSpriteOrCast = 0;
+                    const spriteBoxes = Array.from(document.querySelectorAll('#stageFloor .dd-unit .unit-sprite-wrap, #stageFloor .cast-tag')).map(el => el.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0);
+                    for (const tn of toastNodes) {
+                        const tr = tn.getBoundingClientRect();
+                        for (const sr of spriteBoxes) {
+                            const hx = !(tr.right <= sr.left + 1 || tr.left >= sr.right - 1);
+                            const vy = !(tr.bottom <= sr.top + 1 || tr.top >= sr.bottom - 1);
+                            if (hx && vy) toastOverlapSpriteOrCast++;
+                        }
+                    }
+                    return {
+                        unitCount: unitFooters.length,
+                        maxBottomOverflowPx,
+                        adjacentOverlapCount,
+                        badgeTextClipCount,
+                        cdChecked,
+                        cdIconOverlapCount,
+                        vfxTopIntrusionPx,
+                        vfxDirtyEdge,
+                        vfxNormalBlendOk,
+                        eventVfxDeltaY,
+                        burstVfxDeltaY,
+                        inkBurstDeltaY,
+                        aoeCalloutCount: calloutRects.length,
+                        aoeCalloutOverlapCount,
+                        activeFloatingBars,
+                        toastOverlapSpriteOrCast,
+                    };
+                }""")
+                try:
+                    raw_png = ARTIFACTS_DIR / "qa_mobile_midcombat.png"
+                    page.screenshot(path=str(raw_png), full_page=False)
+                    from PIL import Image
+                    webp_out = REPO_ROOT / "chibi-dungeon" / "qa_baseline" / "edge_mobile_midcombat.webp"
+                    Image.open(raw_png).convert("RGB").save(webp_out, "WEBP", quality=82, method=4)
+                except Exception as _img_err:
+                    failures.append(f"{tag}:midcombat_screenshot_error={_img_err}")
+                if (
+                    mid_combat["unitCount"] < 4
+                    or mid_combat["maxBottomOverflowPx"] > 1.0
+                    or mid_combat["adjacentOverlapCount"] > 0
+                    or mid_combat["badgeTextClipCount"] > 0
+                    or mid_combat["cdIconOverlapCount"] > 0
+                    or mid_combat["vfxTopIntrusionPx"] > 0
+                    or mid_combat["vfxDirtyEdge"]
+                    or (not mid_combat.get("vfxNormalBlendOk", False))
+                    or mid_combat.get("eventVfxDeltaY", 999) > 48
+                    or mid_combat.get("burstVfxDeltaY", 999) > 48
+                    or mid_combat.get("inkBurstDeltaY", 999) > 48
+                    or mid_combat.get("aoeCalloutCount", 0) < 2
+                    or mid_combat.get("aoeCalloutOverlapCount", 1) > 0
+                    or mid_combat["activeFloatingBars"] > 1
+                    or mid_combat["toastOverlapSpriteOrCast"] > 0
+                ):
+                    failures.append(f"{tag}:r144_midcombat_geometry_collision={mid_combat}")
+            vp_reports[tag] = {"town": town, "equip": equip, "combat": combat, "mid_combat": mid_combat}
         finally:
             ctx.close()
     # Also audit desktop_1440x900 combat overlay collision & .u-sig-badge bottom zero-clip
@@ -1781,8 +2020,7 @@ def run_w_m1_card3_mobile_ux_geometry(browser, url: str) -> dict:
         d_town_nav = d_page.evaluate("""() => {
             const slots = Array.from(document.querySelectorAll('.estate-nav .nav-primary-slot')).filter(el => el.offsetParent !== null);
             const tops = new Set(slots.map(el => Math.round(el.offsetTop)));
-            const backEl = document.getElementById('linkBackOverload');
-            const backInHeader = !!(backEl && backEl.closest('.hamlet-header'));
+            const backRemoved = !document.getElementById('linkBackOverload');
             const prepBtn = document.getElementById('tabPrepHub');
             if (prepBtn) prepBtn.click();
             const subnav = document.getElementById('hamletPrepSubnav');
@@ -1808,14 +2046,14 @@ def run_w_m1_card3_mobile_ux_geometry(browser, url: str) -> dict:
                 const activeCard = document.querySelector('#campHeroPathsSection .camp-path-card.active');
                 pathSwitchOk = !!(activeCard && activeCard.getAttribute('data-camp-path-id') === pid);
             }
-            return { slotCount: slots.length, rowCount: tops.size, backInHeader, prepVisible, prepTabsOk, codexOpened, prepHiddenAfter, pathCardCount: pathCards.length, pathSwitchOk };
+            return { slotCount: slots.length, rowCount: tops.size, backRemoved, prepVisible, prepTabsOk, codexOpened, prepHiddenAfter, pathCardCount: pathCards.length, pathSwitchOk };
         }""")
-        if d_town_nav["slotCount"] != 5 or d_town_nav["rowCount"] != 1 or (not d_town_nav["backInHeader"]) or (not d_town_nav["prepVisible"]) or (not d_town_nav["prepTabsOk"]) or (not d_town_nav["codexOpened"]) or (not d_town_nav["prepHiddenAfter"]) or d_town_nav["pathCardCount"] < 3 or (not d_town_nav["pathSwitchOk"]):
+        if d_town_nav["slotCount"] != 5 or d_town_nav["rowCount"] != 1 or (not d_town_nav["backRemoved"]) or (not d_town_nav["prepVisible"]) or (not d_town_nav["prepTabsOk"]) or (not d_town_nav["codexOpened"]) or (not d_town_nav["prepHiddenAfter"]) or d_town_nav["pathCardCount"] < 3 or (not d_town_nav["pathSwitchOk"]):
             failures.append(f"desktop_1440x900:m4_r52_nav5={d_town_nav}")
         d_entered = _enter_real_mobile_combat(d_page, want_boss=False)
         d_page.wait_for_timeout(500)
         try:
-            d_page.wait_for_function("() => !document.querySelector('.dd-unit.anim-clash, .dd-unit.anim-lunge')", timeout=600)
+            d_page.wait_for_function("() => !document.querySelector('#stageFloor.dd-clash-active, .dd-unit.clash-attacker, .dd-unit.anim-clash, .dd-unit.anim-lunge') && !(window.G && window.G.combat && window.G.combat.animBusy)", timeout=4000)
         except Exception:
             pass
         d_combat = d_page.evaluate("""() => {

@@ -34,15 +34,12 @@
     claude_flame:     { bg1: '#d97706', bg2: '#451a03', main: '#facc15', hi: '#fef9c3', accent: '#ea580c', rim: '#fde047', motif: 'sunflower' },
     gemini_cat:       { bg1: '#9d174d', bg2: '#1e1b4b', main: '#f9a8d4', hi: '#67e8f9', accent: '#db2777', rim: '#fbcfe8', motif: 'catstar' },
     grok_vamp:        { bg1: '#881337', bg2: '#1f050d', main: '#fda4af', hi: '#fff1f2', accent: '#e11d48', rim: '#fb7185', motif: 'bat' },
-    sd_seed:          { bg1: '#15803d', bg2: '#052e16', main: '#86efac', hi: '#fef08a', accent: '#22c55e', rim: '#bbf7d0', motif: 'flask' },
     minimax_conch:    { bg1: '#0f766e', bg2: '#042f2e', main: '#fbcfe8', hi: '#ffffff', accent: '#2dd4bf', rim: '#99f6e4', motif: 'conch' },
     kimi_moon:        { bg1: '#6d28d9', bg2: '#1e103d', main: '#fde047', hi: '#f5f3ff', accent: '#a855f7', rim: '#e9d5ff', motif: 'moon' },
     glm_fox:          { bg1: '#4338ca', bg2: '#18181b', main: '#fdba74', hi: '#ffffff', accent: '#7dd3fc', rim: '#fed7aa', motif: 'fox' },
     qwen_summon:      { bg1: '#3730a3', bg2: '#0f172a', main: '#67e8f9', hi: '#ffffff', accent: '#818cf8', rim: '#a5b4fc', motif: 'drone' },
-    wenxin_antique:   { bg1: '#1d4ed8', bg2: '#172554', main: '#eff6ff', hi: '#fde68a', accent: '#2563eb', rim: '#93c5fd', motif: 'porcelain' },
     mistral_baguette: { bg1: '#b45309', bg2: '#1e3a8a', main: '#fbbf24', hi: '#fef9c3', accent: '#dc2626', rim: '#fde047', motif: 'baguette' },
     llama_alpaca:     { bg1: '#4d7c0f', bg2: '#2e1065', main: '#f5f5f4', hi: '#bef264', accent: '#a855f7', rim: '#d9f99d', motif: 'bell' },
-    longcat_hunter:   { bg1: '#15803d', bg2: '#14532d', main: '#facc15', hi: '#ecfdf5', accent: '#34d399', rim: '#fde047', motif: 'crossbow' },
     mimo_jester:      { bg1: '#be123c', bg2: '#2e1065', main: '#fb7185', hi: '#ffffff', accent: '#fde047', rim: '#fda4af', motif: 'bunny' },
   };
 
@@ -138,11 +135,6 @@
                   <line x1="22" y1="78" x2="80" y2="20" stroke="${p.accent}" stroke-width="2.4" stroke-linecap="round"/>
                   <path d="M24,62 C32,58 44,68 40,78" fill="none" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/>
                   <circle cx="32" cy="68" r="6" fill="${p.accent}" stroke="#1b1429" stroke-width="2.5"/>`;
-        case 'sd_seed':
-          return `<circle cx="50" cy="58" r="24" fill="${p.main}" stroke="#1b1429" stroke-width="3.5"/>
-                  <rect x="42" y="24" width="16" height="12" rx="3" fill="#78350f" stroke="#1b1429" stroke-width="3"/>
-                  <circle cx="44" cy="54" r="6" fill="${p.hi}"/>
-                  <path d="M50,24 Q60,12 72,16" fill="none" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/>`;
         case 'minimax_conch':
           return `<path d="M22,64 C32,30 66,18 80,36 C86,52 68,78 40,78 Z" fill="${p.main}" stroke="#1b1429" stroke-width="3.5" stroke-linejoin="round"/>
                   <path d="M40,62 C48,44 64,40 70,52" fill="none" stroke="${p.accent}" stroke-width="4" stroke-linecap="round"/>
@@ -159,10 +151,6 @@
           return `<polygon points="50,16 80,50 50,84 20,50" fill="${p.accent}" stroke="#1b1429" stroke-width="3.5" stroke-linejoin="round"/>
                   <circle cx="50" cy="50" r="14" fill="${p.main}" stroke="#1b1429" stroke-width="3"/>
                   <circle cx="50" cy="50" r="6" fill="${p.hi}"/>`;
-        case 'wenxin_antique':
-          return `<ellipse cx="50" cy="56" rx="22" ry="26" fill="${p.main}" stroke="#1b1429" stroke-width="3.5"/>
-                  <path d="M30,52 Q50,40 70,52 Q50,68 30,52 Z" fill="${p.accent}"/>
-                  <rect x="40" y="22" width="20" height="10" rx="3" fill="${p.main}" stroke="#1b1429" stroke-width="3"/>`;
         case 'mistral_baguette':
           return `<path d="M22,74 L72,22 C80,18 86,26 80,34 L32,82 Z" fill="${p.main}" stroke="#1b1429" stroke-width="3.5" stroke-linejoin="round"/>
                   <line x1="40" y1="58" x2="48" y2="48" stroke="${p.hi}" stroke-width="3.2" stroke-linecap="round"/>
@@ -172,10 +160,6 @@
           return `<path d="M30,66 C30,36 70,36 70,66 L76,74 L24,74 Z" fill="${p.main}" stroke="#1b1429" stroke-width="3.5" stroke-linejoin="round"/>
                   <circle cx="50" cy="76" r="7" fill="${p.hi}" stroke="#1b1429" stroke-width="2.6"/>
                   <circle cx="50" cy="24" r="6" fill="${p.accent}" stroke="#1b1429" stroke-width="2.6"/>`;
-        case 'longcat_hunter':
-          return `<rect x="20" y="44" width="56" height="12" rx="4" fill="#57534e" stroke="#1b1429" stroke-width="3.2"/>
-                  <path d="M56,20 C76,34 76,66 56,80" fill="none" stroke="${p.main}" stroke-width="6" stroke-linecap="round"/>
-                  <line x1="36" y1="50" x2="84" y2="50" stroke="${p.accent}" stroke-width="4.5" stroke-linecap="round"/>`;
         case 'mimo_jester':
           return `<ellipse cx="38" cy="30" rx="8" ry="20" transform="rotate(-16 38 30)" fill="${p.hi}" stroke="#1b1429" stroke-width="3"/>
                   <ellipse cx="62" cy="30" rx="8" ry="20" transform="rotate(16 62 30)" fill="${p.hi}" stroke="#1b1429" stroke-width="3"/>

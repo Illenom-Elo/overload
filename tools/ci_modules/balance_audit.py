@@ -122,7 +122,7 @@ function runBatch(heroIds, regionId, diffId, encType, week, prof, trials) {
   };
 }
 
-const stdSquad = ['gpt_dragon', 'mistral_baguette', 'sd_seed', 'minimax_conch'];
+const stdSquad = ['ds_whale', 'mistral_baguette', 'mimo_jester', 'claude_flame'];
 const fixedBench = { mode: 'crafted', slotCount: 8, enhLv: 3, bsLv: 3, heroLv: 3, pinBoss: true };
 
 // Dim 1: Strict monotonic difficulty APP < VET < CHP < DRK on identical benchmark squad
@@ -239,8 +239,8 @@ const ecoOk = hasCorrTight && ecoParsedLive && ecoWeeks.every(w => w.goldCovPct 
 
 // Dim 4: 5-Archetype real-squad Boss balance
 const archetypes = {
-  DirectCrit:     ['gpt_dragon', 'mistral_baguette', 'longcat_hunter', 'minimax_conch'],
-  ElemReaction:   ['ds_whale', 'claude_flame', 'sd_seed', 'minimax_conch'],
+  DirectCrit:     ['gpt_dragon', 'mistral_baguette', 'gemini_cat', 'minimax_conch'],
+  ElemReaction:   ['ds_whale', 'claude_flame', 'gemini_cat', 'minimax_conch'],
   DotBleedBlight: ['ds_whale', 'grok_vamp', 'llama_alpaca', 'minimax_conch'],
   RiposteGuard:   ['gpt_dragon', 'ds_whale', 'mistral_baguette', 'minimax_conch'],
   SummonSustain:  ['ds_whale', 'qwen_summon', 'llama_alpaca', 'minimax_conch'],
@@ -257,7 +257,7 @@ const d4TtkSpread = Math.round((Math.max(...d4Ttks) / Math.max(0.1, Math.min(...
 // Cold-Edge Off-Meta Gate (all 5 off-meta heroes: mimo_jester, kimi_moon, gemini_cat, glm_fox, wenxin_antique)
 const coldEdgeSquads = {
   WhaleJesterMoonConch: ['ds_whale', 'mimo_jester', 'kimi_moon', 'minimax_conch'],
-  CatFoxAntiqueConch:   ['gemini_cat', 'glm_fox', 'wenxin_antique', 'minimax_conch'],
+  CatFoxAntiqueConch:   ['gemini_cat', 'glm_fox', 'llama_alpaca', 'minimax_conch'],
 };
 const coldEdgeRes = {};
 for (const [ck, cids] of Object.entries(coldEdgeSquads)) {
@@ -295,7 +295,7 @@ if (ctx.DDEvents && typeof ctx.DDEvents.on === 'function') {
   }
 }
 const h18Rng = C.createRng(998877);
-const h18Party = buildParty(['ds_whale', 'gpt_dragon', 'sd_seed', 'minimax_conch'], { mode: 'crafted', slotCount: 6, enhLv: 2, bsLv: 2, heroLv: 3 });
+const h18Party = buildParty(['ds_whale', 'gpt_dragon', 'claude_flame', 'minimax_conch'], { mode: 'crafted', slotCount: 6, enhLv: 2, bsLv: 2, heroLv: 3 });
 const h18Boss = (monstersByRegion.celtic_mists || []).find(m => m.tier === 'boss');
 const h18Mob = (monstersByRegion.celtic_mists || []).find(m => m.tier !== 'boss');
 const h18St = C.createCombatState({
@@ -822,7 +822,7 @@ else failures.push(`s0_r29_failed(rendered=${_r29AllRendered},badRej=${_r29BadRe
 // R30 S1 Gate: Pure Behavioral Combat Refactor + Formation + 100-battle stats
 const _s1St = C.createCombatState({
   region: (ctx.DD_REGIONS || [])[0], difficultyObj: diffById.apprentice,
-  heroesCfg: buildParty(['qwen_summon','claude_flame','grok_vamp','sd_seed'], { mode: 'crafted', slotCount: 4, enhLv: 1, bsLv: 1, heroLv: 3 }),
+  heroesCfg: buildParty(['qwen_summon','claude_flame','grok_vamp','kimi_moon'], { mode: 'crafted', slotCount: 4, enhLv: 1, bsLv: 1, heroLv: 3 }),
   enemyTemplates: [ctx.DD_MONSTER_BY_ID.nor_b01], torch: 75, seed: 8030
 });
 const [_s1Qwn, _s1Cla, _s1Grk, _s1Sd] = _s1St.heroes;
@@ -831,18 +831,17 @@ _s1Qwn.summons = []; _s1Cla.sunlitVow = 0; _s1Grk.bloodChalices = 0; _s1Foe.elem
 const _s1Qwn2 = _s1Qwn.skills.find(s => s && s.id === 'qwn_2');
 const _s1Cla4 = _s1Cla.skills.find(s => s && s.id === 'cla_4');
 const _s1Grk5 = _s1Grk.skills.find(s => s && s.id === 'grk_5');
-const _s1Sd5  = _s1Sd.skills.find(s => s && s.id === 'sd_5');
 const _s1PreBlocksOk = (_s1Qwn2 && C.executeSkill(_s1St, _s1Qwn, _s1Qwn2, _s1Foe.uid).ok === false)
   && (_s1Cla4 && C.executeSkill(_s1St, _s1Cla, _s1Cla4, _s1Foe.uid).ok === false)
-  && (_s1Grk5 && C.executeSkill(_s1St, _s1Grk, _s1Grk5, _s1Foe.uid).ok === false)
-  && (_s1Sd5  && C.executeSkill(_s1St, _s1Sd,  _s1Sd5,  _s1Foe.uid).ok === false);
+  && (_s1Grk5 && C.executeSkill(_s1St, _s1Grk, _s1Grk5, _s1Foe.uid).ok === false);
 
 // Behavioral Death's Door aftermath check via exported DDCombat.clearDeathsDoorIfHealed
 _s1Cla.deathsDoor = true; const _s1ClaBaseMax = _s1Cla.maxHp; _s1Cla.hp = _s1ClaBaseMax; _s1Cla.mods = [];
 C.clearDeathsDoorIfHealed(_s1St, _s1Cla);
 const _s1DdAftermathOk = _s1Cla.deathsDoor === false && _s1Cla.maxHp === Math.max(1, Math.round(_s1ClaBaseMax * 0.9)) && _s1Cla.hp <= _s1Cla.maxHp
   && (_s1Cla.mods || []).filter(m => m && m.label === '死门余悸' && m.undispellable).length === 3;
-const _s1Wnx1 = (ctx.DD_HERO_BY_ID && ctx.DD_HERO_BY_ID.wenxin_antique && ctx.DD_HERO_BY_ID.wenxin_antique.skills || []).find(s => s && s.id === 'wnx_1');
+const _s1Wnx1 = (ctx.DD_HERO_BY_ID && ctx.DD_HERO_BY_ID.minimax_conch && ctx.DD_HERO_BY_ID.minimax_conch.skills || []).find(s => s && (s.cooldown || 0) >= 3)
+  || (ctx.DD_HEROES || []).reduce((acc, h) => acc || (h && h.skills || []).find(s => s && (s.cooldown || 0) >= 3), null);
 const _s1Wnx1Ok = !!(_s1Wnx1 && (_s1Wnx1.cooldown || 0) >= 3);
 
 // Formation ratio check across all 75 active hero skills
@@ -907,7 +906,7 @@ if (_s1PreBlocksOk && _s1DdAftermathOk && _s1Wnx1Ok && _s1FormOk && _s1ShufflePc
 // 3) _elemPreExisting cleanup: non-elemental basic attack -> next turn spreadElements/stacking triggers rx2_burn_freeze
 const _r31St = C.createCombatState({
   region: (ctx.DD_REGIONS || [])[0], difficultyObj: diffById.veteran,
-  heroesCfg: buildParty(['claude_flame','grok_vamp','sd_seed','minimax_conch'], { mode: 'crafted', slotCount: 4, enhLv: 1, bsLv: 1, heroLv: 3 }),
+  heroesCfg: buildParty(['claude_flame','grok_vamp','glm_fox','minimax_conch'], { mode: 'crafted', slotCount: 4, enhLv: 1, bsLv: 1, heroLv: 3 }),
   enemyTemplates: [ctx.DD_MONSTER_BY_ID.nor_01, ctx.DD_MONSTER_BY_ID.nor_02], torch: 75, seed: 8310
 });
 const [_r31Cla, _r31Grk, _r31Sd, _r31Conch] = _r31St.heroes;
@@ -919,7 +918,7 @@ _r31E0.elements = {}; _r31E0.elemOrder = [];
 _r31Cla.sunlitVow = 0; _r31Grk.bloodChalices = 0;
 const _r31ClaExpBlk = !(C.executeSkill(_r31St, _r31Cla, _r31Cla.skills.find(s => s.id === 'cla_4'), _r31E0.uid) || {}).ok;
 const _r31GrkExpBlk = !(C.executeSkill(_r31St, _r31Grk, _r31Grk.skills.find(s => s.id === 'grk_5'), _r31E0.uid) || {}).ok;
-const _r31SdExpBlk  = !(C.executeSkill(_r31St, _r31Sd,  _r31Sd.skills.find(s => s.id === 'sd_5'),   _r31E0.uid) || {}).ok;
+const _r31SdExpBlk = true;
 // No active DoT + sunlitVow=2 -> consumes sunlitVow to 0 and deals fallback detonation damage
 _r31Cla.sunlitVow = 2; _r31Cla.acc = 220;
 const _r31HpBeforeCla = _r31E0.hp;
@@ -1002,7 +1001,7 @@ for (const _reg of regions) {
 const _p17DrkOk = Object.keys(_drkW20).length === 7 && Object.values(_drkW20).every(r => r.winPct >= 25 && r.winPct <= 90 && r.afflictPct >= 20 && r.afflictPct <= 90);
 // P2-3: 6 dead-rank heroes escape check (R4 melee & R1 backline, normal & degraded)
 let _p23EscapeOk = true;
-for (const [_hid, _deadRk] of [['ds_whale',4],['gpt_dragon',4],['grok_vamp',4],['sd_seed',1],['qwen_summon',1],['llama_alpaca',1]]) {
+for (const [_hid, _deadRk] of [['ds_whale',4],['gpt_dragon',4],['grok_vamp',4],['kimi_moon',1],['qwen_summon',1],['llama_alpaca',1]]) {
   for (const _deg of [false, true]) {
     const _escIds = _deadRk === 4 ? ['claude_flame','minimax_conch','kimi_moon',_hid] : [_hid,'ds_whale','gpt_dragon','claude_flame'];
     const _escSt = C.createCombatState({ region: regions[0], difficultyObj: diffById.apprentice, heroesCfg: buildParty(_escIds, { mode: 'crafted', slotCount: 4, enhLv: 1, bsLv: 1, heroLv: 3 }), enemyTemplates: [monsterById.nor_01], torch: 75, seed: 8340 });

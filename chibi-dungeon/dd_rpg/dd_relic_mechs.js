@@ -102,15 +102,12 @@
     relic_claude_flame:     { nameEn: 'Radiant Psalm Covenant',   descEn: 'Turn start radiates sacred flame to calm party Stress & restore Torch' },
     relic_gemini_cat:       { nameEn: 'Twin-Star Prism Pact',     descEn: 'Elemental reactions refract dual-star resonance & speed boost' },
     relic_grok_vamp:        { nameEn: 'Crimson Moon Court Pact',  descEn: 'Hits drain blood essence to heal self & deepen Bleed' },
-    relic_sd_seed:          { nameEn: 'World-Tree Spore Pact',    descEn: 'Elemental reactions bloom catalytic spores to shred enemy defenses' },
     relic_minimax_conch:    { nameEn: 'Tide-Aria Conch Covenant', descEn: 'Turn start resonates harmonic tempo to heal & inspire allies' },
     relic_kimi_moon:        { nameEn: 'Silver-Moon Blade Pact',   descEn: 'On kill, claims moonlight bounty for crit & cooldown tempo' },
     relic_glm_fox:          { nameEn: 'Nether Foxfire Pact',      descEn: 'Pre-attack stealth/mark ambush ignites spectral foxfire burst' },
     relic_qwen_summon:      { nameEn: 'Astral Matrix Swarm Pact', descEn: 'Hits synchronize swarm matrix for bonus follow-up pressure' },
-    relic_wenxin_antique:   { nameEn: 'Kiln Porcelain Jade Pact', descEn: 'When hit, porcelain barrier hardens PROT & counters attacker' },
     relic_mistral_baguette: { nameEn: 'Hearth-Knight Blade Pact', descEn: 'Hits chain fencing cadence for bonus precision & crit strike' },
     relic_llama_alpaca:     { nameEn: 'Runic Pastoral Star Pact', descEn: 'Turn start channels runic wards to steady Stress & empower spells' },
-    relic_longcat_hunter:   { nameEn: 'Pale-Moon Wolfhunt Pact',  descEn: 'Pre-attack locks marked prey for lethal boss-slayer damage' },
     relic_mimo_jester:      { nameEn: 'Finale Mask Encore Pact',  descEn: 'Hits build encore momentum to lower Stress & spike crit tempo' }
   });
 
@@ -233,22 +230,6 @@
       }
     },
 
-    set_cls_sd_seed: {
-      uniqueMechId: 'relic_sd_seed',
-      hook: 'on_reaction',
-      name: '世界树孢子圣契',
-      descZh: '触发元素反应时将孢子溅射至另一名存活敌人并施加剧毒(每回合4点·2回合)',
-      costZh: '消耗火把-4',
-      run(state, ctx) {
-        const { unit, target } = ctx;
-        const others = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse && e !== target);
-        if (others.length === 0) return null;
-        addDot(others[0], 'blight', 4, 2);
-        safeTorch(state, -4);
-        logMech(state, '🌱 [世界树孢子圣契] 反应孢子溅射另一名敌人挂剧毒（每回合4点·2回合），火把 -4！');
-        return { triggered: true };
-      }
-    },
 
     set_cls_minimax_conch: {
       uniqueMechId: 'relic_minimax_conch',
@@ -323,21 +304,6 @@
       }
     },
 
-    set_cls_wenxin_antique: {
-      uniqueMechId: 'relic_wenxin_antique',
-      hook: 'on_hurt',
-      name: '镇窑青花玉契',
-      descZh: '受击凝成+10护盾(上限60%最大生命)并获得+40%抗移位(2回合)',
-      costZh: '自身1回合速度-2',
-      run(state, ctx) {
-        const { unit } = ctx;
-        unit.shield = Math.min(Math.round((unit.maxHp || 50) * 0.6), (unit.shield || 0) + 10);
-        pushMod(unit, 'res_move', 40, 2, '青花镇窑', 'relic_wenxin:resMove');
-        pushMod(unit, 'spd', -2, 1, '玉釉沉身', 'relic_wenxin:spd');
-        logMech(state, '🏺 [镇窑青花玉契] 受击凝成 +10 护盾与抗移位 +40%，代价1回合速度 -2！');
-        return { triggered: true };
-      }
-    },
 
     set_cls_mistral_baguette: {
       uniqueMechId: 'relic_mistral_baguette',
@@ -373,23 +339,6 @@
       }
     },
 
-    set_cls_longcat_hunter: {
-      uniqueMechId: 'relic_longcat_hunter',
-      hook: 'on_attack_pre',
-      name: '苍月猎魂狼契',
-      descZh: '瞄准巨型单位/精英/Boss出手前增伤+26%且暴击+14%(1回合)',
-      costZh: '自身1回合闪避-8',
-      run(state, ctx) {
-        const { unit, target } = ctx;
-        if (!target || target.dead || target.isCorpse) return null;
-        const isGiant = (target.size || 1) >= 2 || !!target.isBoss || !!target.isElite;
-        if (!isGiant) return null;
-        pushMod(unit, 'crit', 14, 1, '猎魂锁喉', 'relic_longcat:crit');
-        pushMod(unit, 'dodge', -8, 1, '架弩稳姿', 'relic_longcat:dodge');
-        logMech(state, '🏹 [苍月猎魂狼契] 瞄准巨兽/Boss 增伤 +26% 且暴击 +14%，代价闪避 -8！');
-        return { triggered: true, dmgMul: 1.26 };
-      }
-    },
 
     set_cls_mimo_jester: {
       uniqueMechId: 'relic_mimo_jester',

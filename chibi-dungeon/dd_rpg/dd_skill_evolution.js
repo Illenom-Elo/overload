@@ -33,7 +33,7 @@
           "onEnemyStrike": "push_1_and_recoil"
         }
       },
-      "desc": "【结构突变】沧澜潮幕盾在受护格位立起「潮墙格(2回合)」，攻击该格的敌人必被浪涌反震击退1格。",
+      "desc": "【结构突变】水幕潮墙盾在受护格位立起「潮墙格(2回合)」，攻击该格的敌人必被浪涌反震击退1格。",
       "addEff": {
         "type": "struct_whale_s1_tidewall",
         "structKind": "tile_zone",
@@ -41,7 +41,7 @@
       },
       "passive": {
         "zh": "潮墙护阵·构型",
-        "desc": "【结构突变】沧澜潮幕盾在受护格位立起「潮墙格(2回合)」，攻击该格的敌人必被浪涌反震击退1格。",
+        "desc": "【结构突变】水幕潮墙盾在受护格位立起「潮墙格(2回合)」，攻击该格的敌人必被浪涌反震击退1格。",
         "mods": {
           "structKind": "tile_zone",
           "onHitElem": "freeze"
@@ -105,7 +105,7 @@
           "splashAdj": true
         }
       },
-      "desc": "【结构突变】极渊寒流扫在目标脚下埋设「潜冰引信(2回合)」，倒计时归零冻结目标并波及相邻格位。",
+      "desc": "【结构突变】深海深海寒流扫在目标脚下埋设「潜冰引信(2回合)」，倒计时归零冻结目标并波及相邻格位。",
       "addEff": {
         "type": "struct_whale_s1_frost_mine",
         "structKind": "delayed_bomb",
@@ -113,7 +113,7 @@
       },
       "passive": {
         "zh": "潜冰延迟雷·构型",
-        "desc": "【结构突变】极渊寒流扫在目标脚下埋设「潜冰引信(2回合)」，倒计时归零冻结目标并波及相邻格位。",
+        "desc": "【结构突变】深海深海寒流扫在目标脚下埋设「潜冰引信(2回合)」，倒计时归零冻结目标并波及相邻格位。",
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "freeze"
@@ -247,7 +247,7 @@
           "chance": 110
         }
       },
-      "desc": "【结构突变】裂地逆鳞冲从空中俯冲砸地切换「接地形态」，改写为前排双格重砸眩晕但自身解除近战免疫。",
+      "desc": "【结构突变】裂地冲锋撞从空中俯冲砸地切换「接地形态」，改写为前排双格重砸眩晕但自身解除近战免疫。",
       "addEff": {
         "type": "struct_dragon_s1_meteor_dive",
         "structKind": "stance_shift",
@@ -255,7 +255,7 @@
       },
       "passive": {
         "zh": "俯冲砸地态·构型",
-        "desc": "【结构突变】裂地逆鳞冲从空中俯冲砸地切换「接地形态」，改写为前排双格重砸眩晕但自身解除近战免疫。",
+        "desc": "【结构突变】裂地冲锋撞从空中俯冲砸地切换「接地形态」，改写为前排双格重砸眩晕但自身解除近战免疫。",
         "mods": {
           "structKind": "stance_shift",
           "onHitElem": "burn"
@@ -314,7 +314,7 @@
           "chance": 115
         }
       },
-      "desc": "【结构突变】苍穹龙威吼强制打乱敌方全体1–4号站位顺序，并打断所有后排蓄力预警。",
+      "desc": "【结构突变】巨龙震地吼强制打乱敌方全体1–4号站位顺序，并打断所有后排蓄力预警。",
       "addEff": {
         "type": "struct_dragon_s1_roar_scatter",
         "structKind": "rank_disrupt",
@@ -322,7 +322,7 @@
       },
       "passive": {
         "zh": "龙威碎阵吼·构型",
-        "desc": "【结构突变】苍穹龙威吼强制打乱敌方全体1–4号站位顺序，并打断所有后排蓄力预警。",
+        "desc": "【结构突变】巨龙震地吼强制打乱敌方全体1–4号站位顺序，并打断所有后排蓄力预警。",
         "mods": {
           "structKind": "rank_disrupt",
           "onHitElem": "burn"
@@ -679,7 +679,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】双子维度索将两名敌人绑成「星索链(2回合)」，任一目标受元素反应时另一目标同步承受40%溅射。",
+      "desc": "【结构突变】双星牵引索将两名敌人绑成「星索链(2回合)」，任一目标受元素反应时另一目标同步承受40%溅射。",
       "addEff": {
         "type": "struct_cat_s1_twin_tether",
         "structKind": "unit_link",
@@ -687,7 +687,7 @@
       },
       "passive": {
         "zh": "双子星索链·构型",
-        "desc": "【结构突变】双子维度索将两名敌人绑成「星索链(2回合)」，任一目标受元素反应时另一目标同步承受40%溅射。",
+        "desc": "【结构突变】双星牵引索将两名敌人绑成「星索链(2回合)」，任一目标受元素反应时另一目标同步承受40%溅射。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "void"
@@ -714,7 +714,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】猩红血幕宴将自身与目标绑为「鲜血链接(2回合)」：目标掉血自身回血，自身受击45%转嫁目标。",
+      "desc": "【结构突变】红酒血幕洒将自身与目标绑为「鲜血链接(2回合)」：目标掉血自身回血，自身受击45%转嫁目标。",
       "addEff": {
         "type": "struct_vamp_s1_blood_tether",
         "structKind": "unit_link",
@@ -722,7 +722,7 @@
       },
       "passive": {
         "zh": "鲜血透支链·构型",
-        "desc": "【结构突变】猩红血幕宴将自身与目标绑为「鲜血链接(2回合)」：目标掉血自身回血，自身受击45%转嫁目标。",
+        "desc": "【结构突变】红酒血幕洒将自身与目标绑为「鲜血链接(2回合)」：目标掉血自身回血，自身受击45%转嫁目标。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "bleed"
@@ -817,7 +817,7 @@
         ],
         "pushSelfBack": 2
       },
-      "desc": "【结构突变】沸血狂澜斩切换「蝠群形态」并后撤2格，期间所有咬击改写为全排远程血蝠穿透。",
+      "desc": "【结构突变】沸血反击斩切换「蝠群形态」并后撤2格，期间所有咬击改写为全排远程血蝠穿透。",
       "addEff": {
         "type": "struct_vamp_s1_bat_stance",
         "structKind": "stance_shift",
@@ -825,7 +825,7 @@
       },
       "passive": {
         "zh": "蝠群虚化态·构型",
-        "desc": "【结构突变】沸血狂澜斩切换「蝠群形态」并后撤2格，期间所有咬击改写为全排远程血蝠穿透。",
+        "desc": "【结构突变】沸血反击斩切换「蝠群形态」并后撤2格，期间所有咬击改写为全排远程血蝠穿透。",
         "mods": {
           "structKind": "stance_shift",
           "onHitElem": "bleed"
@@ -855,7 +855,7 @@
           "chance": 115
         }
       },
-      "desc": "【结构突变】猩红燃血牙改写为可咬击3号位并将猎物拖前1格，若目标处于流血则额外触发鲜血链接续杯。",
+      "desc": "【结构突变】燃血利牙咬改写为可咬击3号位并将猎物拖前1格，若目标处于流血则额外触发鲜血链接续杯。",
       "addEff": {
         "type": "struct_vamp_s1_fang_pull",
         "structKind": "rank_disrupt",
@@ -863,175 +863,10 @@
       },
       "passive": {
         "zh": "噬喉拽杀牙·构型",
-        "desc": "【结构突变】猩红燃血牙改写为可咬击3号位并将猎物拖前1格，若目标处于流血则额外触发鲜血链接续杯。",
+        "desc": "【结构突变】燃血利牙咬改写为可咬击3号位并将猎物拖前1格，若目标处于流血则额外触发鲜血链接续杯。",
         "mods": {
           "structKind": "rank_disrupt",
           "onHitElem": "bleed"
-        }
-      }
-    }
-  ],
-  "sd_seed": [
-    {
-      "id": "sd_s1_frost_shock_tile",
-      "zh": "超导元素格",
-      "icon": "⚡",
-      "color": "#38bdf8",
-      "elem": "shock",
-      "tag": "格位结界",
-      "prefix": "超导·",
-      "doctrine": "cleave_vanguard",
-      "structKind": "tile_zone",
-      "targetSkillIdx": 0,
-      "mutation": {
-        "deployTileZone": {
-          "side": "enemy",
-          "kind": "superconduct_tile",
-          "dur": 2,
-          "elem": "shock"
-        }
-      },
-      "desc": "【结构突变】霜雷超导弹在目标格位铺设「超导地表(2回合)」，任意敌方踏入即自动触发霜雷反应。",
-      "addEff": {
-        "type": "struct_sd_s1_frost_shock_tile",
-        "structKind": "tile_zone",
-        "mutationId": "sd_s1_frost_shock_tile"
-      },
-      "passive": {
-        "zh": "超导元素格·构型",
-        "desc": "【结构突变】霜雷超导弹在目标格位铺设「超导地表(2回合)」，任意敌方踏入即自动触发霜雷反应。",
-        "mods": {
-          "structKind": "tile_zone",
-          "onHitElem": "shock"
-        }
-      }
-    },
-    {
-      "id": "sd_s1_toxin_web_tile",
-      "zh": "毒网封锁格",
-      "icon": "🕸️",
-      "color": "#22c55e",
-      "elem": "shock",
-      "tag": "格位结界",
-      "prefix": "毒网·",
-      "doctrine": "sniper_pierce",
-      "structKind": "tile_zone",
-      "targetSkillIdx": 1,
-      "mutation": {
-        "deployTileZone": {
-          "side": "enemy",
-          "kind": "neuro_web_tile",
-          "dur": 2,
-          "preventMove": true
-        }
-      },
-      "desc": "【结构突变】神经毒瘫网在敌方2–3号位织出「封锁毒网(2回合)」，禁止站位移动并施加剧毒。",
-      "addEff": {
-        "type": "struct_sd_s1_toxin_web_tile",
-        "structKind": "tile_zone",
-        "mutationId": "sd_s1_toxin_web_tile"
-      },
-      "passive": {
-        "zh": "毒网封锁格·构型",
-        "desc": "【结构突变】神经毒瘫网在敌方2–3号位织出「封锁毒网(2回合)」，禁止站位移动并施加剧毒。",
-        "mods": {
-          "structKind": "tile_zone",
-          "onHitElem": "shock"
-        }
-      }
-    },
-    {
-      "id": "sd_s1_plague_bomb",
-      "zh": "瘟疫延时罐",
-      "icon": "🧪",
-      "color": "#84cc16",
-      "elem": "shock",
-      "tag": "延迟引信",
-      "prefix": "瘟疫·",
-      "doctrine": "element_catalyst",
-      "structKind": "delayed_bomb",
-      "targetSkillIdx": 2,
-      "mutation": {
-        "plantBomb": {
-          "id": "plague_canister",
-          "turns": 2,
-          "spreadDotsToAdj": true
-        }
-      },
-      "desc": "【结构突变】异变瘟疫罐改写为埋设「瘟疫罐(2回合)」，引爆时将目标所有持续异常完整复制给左右相邻格。",
-      "addEff": {
-        "type": "struct_sd_s1_plague_bomb",
-        "structKind": "delayed_bomb",
-        "mutationId": "sd_s1_plague_bomb"
-      },
-      "passive": {
-        "zh": "瘟疫延时罐·构型",
-        "desc": "【结构突变】异变瘟疫罐改写为埋设「瘟疫罐(2回合)」，引爆时将目标所有持续异常完整复制给左右相邻格。",
-        "mods": {
-          "structKind": "delayed_bomb",
-          "onHitElem": "shock"
-        }
-      }
-    },
-    {
-      "id": "sd_s1_polarity_swap",
-      "zh": "极性换位弹",
-      "icon": "🧲",
-      "color": "#a855f7",
-      "elem": "shock",
-      "tag": "强制换位",
-      "prefix": "极性·",
-      "doctrine": "guardian_bastion",
-      "structKind": "rank_disrupt",
-      "targetSkillIdx": 3,
-      "mutation": {
-        "targetScopeOverride": "front_and_back",
-        "swapTargetRanks": true
-      },
-      "desc": "【结构突变】极性反转弹强制将敌方1号位与4号位互换，并把两格元素地表一并触发。",
-      "addEff": {
-        "type": "struct_sd_s1_polarity_swap",
-        "structKind": "rank_disrupt",
-        "mutationId": "sd_s1_polarity_swap"
-      },
-      "passive": {
-        "zh": "极性换位弹·构型",
-        "desc": "【结构突变】极性反转弹强制将敌方1号位与4号位互换，并把两格元素地表一并触发。",
-        "mods": {
-          "structKind": "rank_disrupt",
-          "onHitElem": "shock"
-        }
-      }
-    },
-    {
-      "id": "sd_s1_overload_link",
-      "zh": "过载导电链",
-      "icon": "🔋",
-      "color": "#06b6d4",
-      "elem": "shock",
-      "tag": "实体链接",
-      "prefix": "过载·",
-      "doctrine": "tempo_skirmisher",
-      "structKind": "unit_link",
-      "targetSkillIdx": 4,
-      "mutation": {
-        "createLink": {
-          "kind": "reaction_conductor",
-          "dur": 2
-        }
-      },
-      "desc": "【结构突变】过载电链爆将相邻两名敌人连成「导电链(2回合)」，任一触发元素反应时自动二次传导。",
-      "addEff": {
-        "type": "struct_sd_s1_overload_link",
-        "structKind": "unit_link",
-        "mutationId": "sd_s1_overload_link"
-      },
-      "passive": {
-        "zh": "过载导电链·构型",
-        "desc": "【结构突变】过载电链爆将相邻两名敌人连成「导电链(2回合)」，任一触发元素反应时自动二次传导。",
-        "mods": {
-          "structKind": "unit_link",
-          "onHitElem": "shock"
         }
       }
     }
@@ -1458,7 +1293,7 @@
           "dur": 2
         }
       },
-      "desc": "【结构突变】九尾窃魂典将目标与自身结成「窃魂链(2回合)」，目标获得任何增益时自动转移给狐娘。",
+      "desc": "【结构突变】九尾窃魂典将目标与自身结成「窃魂链(2回合)」，目标获得任何增益时自动转移给GLM 狐狸。",
       "addEff": {
         "type": "struct_fox_s1_soul_tether",
         "structKind": "unit_link",
@@ -1466,7 +1301,7 @@
       },
       "passive": {
         "zh": "九尾窃魂链·构型",
-        "desc": "【结构突变】九尾窃魂典将目标与自身结成「窃魂链(2回合)」，目标获得任何增益时自动转移给狐娘。",
+        "desc": "【结构突变】九尾窃魂典将目标与自身结成「窃魂链(2回合)」，目标获得任何增益时自动转移给GLM 狐狸。",
         "mods": {
           "structKind": "unit_link",
           "onHitElem": "void"
@@ -1712,175 +1547,6 @@
         "mods": {
           "structKind": "delayed_bomb",
           "onHitElem": "shock"
-        }
-      }
-    }
-  ],
-  "wenxin_antique": [
-    {
-      "id": "wx_s1_shard_tile",
-      "zh": "青花瓷片阵",
-      "icon": "🏺",
-      "color": "#60a5fa",
-      "elem": "bleed",
-      "tag": "格位陷阱",
-      "prefix": "瓷阵·",
-      "doctrine": "cleave_vanguard",
-      "structKind": "tile_zone",
-      "targetSkillIdx": 0,
-      "mutation": {
-        "deployTileZone": {
-          "side": "enemy",
-          "kind": "porcelain_shards",
-          "dur": 2,
-          "onMove": "bleed_shred"
-        }
-      },
-      "desc": "【结构突变】青花碎瓷爆在敌方格位撒下「碎瓷片格(2回合)」，敌人只要移位或出手即被瓷片割裂流血。",
-      "addEff": {
-        "type": "struct_wx_s1_shard_tile",
-        "structKind": "tile_zone",
-        "mutationId": "wx_s1_shard_tile"
-      },
-      "passive": {
-        "zh": "青花瓷片阵·构型",
-        "desc": "【结构突变】青花碎瓷爆在敌方格位撒下「碎瓷片格(2回合)」，敌人只要移位或出手即被瓷片割裂流血。",
-        "mods": {
-          "structKind": "tile_zone",
-          "onHitElem": "bleed"
-        }
-      }
-    },
-    {
-      "id": "wx_s1_shatter_stance",
-      "zh": "完好碎瓷态",
-      "icon": "💠",
-      "color": "#38bdf8",
-      "elem": "sunder",
-      "tag": "真双形态",
-      "prefix": "碎瓷·",
-      "doctrine": "sniper_pierce",
-      "structKind": "stance_shift",
-      "targetSkillIdx": 1,
-      "mutation": {
-        "setStance": "shattered_porcelain",
-        "toggleOnCast": true,
-        "ignoreProt": true
-      },
-      "desc": "【结构突变】鉴宝飞瓷刃在「完好瓷/碎瓷双形态」间切换：碎瓷态暗器无视护甲并穿透双格。",
-      "addEff": {
-        "type": "struct_wx_s1_shatter_stance",
-        "structKind": "stance_shift",
-        "mutationId": "wx_s1_shatter_stance"
-      },
-      "passive": {
-        "zh": "完好碎瓷态·构型",
-        "desc": "【结构突变】鉴宝飞瓷刃在「完好瓷/碎瓷双形态」间切换：碎瓷态暗器无视护甲并穿透双格。",
-        "mods": {
-          "structKind": "stance_shift",
-          "onHitElem": "sunder"
-        }
-      }
-    },
-    {
-      "id": "wx_s1_smoke_zone",
-      "zh": "青花烟幕域",
-      "icon": "🌫️",
-      "color": "#93c5fd",
-      "elem": "light",
-      "tag": "格位结界",
-      "prefix": "烟域·",
-      "doctrine": "element_catalyst",
-      "structKind": "tile_zone",
-      "targetSkillIdx": 2,
-      "mutation": {
-        "deployTileZone": {
-          "side": "hero",
-          "kind": "porcelain_smoke",
-          "dur": 2,
-          "grantStealthOnEnter": true
-        }
-      },
-      "desc": "【结构突变】青花烟幕阵在我方后排展开「青花烟幕格(2回合)」，格内队友受远程锁定强制偏斜。",
-      "addEff": {
-        "type": "struct_wx_s1_smoke_zone",
-        "structKind": "tile_zone",
-        "mutationId": "wx_s1_smoke_zone"
-      },
-      "passive": {
-        "zh": "青花烟幕域·构型",
-        "desc": "【结构突变】青花烟幕阵在我方后排展开「青花烟幕格(2回合)」，格内队友受远程锁定强制偏斜。",
-        "mods": {
-          "structKind": "tile_zone",
-          "onHitElem": "light"
-        }
-      }
-    },
-    {
-      "id": "wx_s1_kiln_push",
-      "zh": "镇窑震退击",
-      "icon": "🔨",
-      "color": "#f59e0b",
-      "elem": "sunder",
-      "tag": "强制换位",
-      "prefix": "镇窑·",
-      "doctrine": "guardian_bastion",
-      "structKind": "rank_disrupt",
-      "targetSkillIdx": 3,
-      "mutation": {
-        "targetScopeOverride": "front2",
-        "addEffect": {
-          "type": "push",
-          "delta": 2,
-          "chance": 115
-        }
-      },
-      "desc": "【结构突变】镇窑重击改写为前排双格横砸并将命中敌人强推2格撞入后排碎瓷陷阱。",
-      "addEff": {
-        "type": "struct_wx_s1_kiln_push",
-        "structKind": "rank_disrupt",
-        "mutationId": "wx_s1_kiln_push"
-      },
-      "passive": {
-        "zh": "镇窑震退击·构型",
-        "desc": "【结构突变】镇窑重击改写为前排双格横砸并将命中敌人强推2格撞入后排碎瓷陷阱。",
-        "mods": {
-          "structKind": "rank_disrupt",
-          "onHitElem": "sunder"
-        }
-      }
-    },
-    {
-      "id": "wx_s1_glaze_bomb",
-      "zh": "釉火延时窑",
-      "icon": "🔥",
-      "color": "#fb923c",
-      "elem": "burn",
-      "tag": "延迟引信",
-      "prefix": "釉窑·",
-      "doctrine": "tempo_skirmisher",
-      "structKind": "delayed_bomb",
-      "targetSkillIdx": 4,
-      "mutation": {
-        "plantBomb": {
-          "id": "kiln_glaze_timer",
-          "turns": 2,
-          "elem": "burn",
-          "restoreStanceIntact": true
-        }
-      },
-      "desc": "【结构突变】釉面重塑在目标身上封窑设下「釉火引信(2回合)」，引爆时灼烧目标并令自身重置为完好瓷态。",
-      "addEff": {
-        "type": "struct_wx_s1_glaze_bomb",
-        "structKind": "delayed_bomb",
-        "mutationId": "wx_s1_glaze_bomb"
-      },
-      "passive": {
-        "zh": "釉火延时窑·构型",
-        "desc": "【结构突变】釉面重塑在目标身上封窑设下「釉火引信(2回合)」，引爆时灼烧目标并令自身重置为完好瓷态。",
-        "mods": {
-          "structKind": "delayed_bomb",
-          "onHitElem": "burn"
         }
       }
     }
@@ -2226,179 +1892,6 @@
       }
     }
   ],
-  "longcat_hunter": [
-    {
-      "id": "lc_s1_ballista_rewrite",
-      "zh": "重弩贯阵矢",
-      "icon": "🏹",
-      "color": "#38bdf8",
-      "elem": "sunder",
-      "tag": "射程改写",
-      "prefix": "贯阵·",
-      "doctrine": "cleave_vanguard",
-      "structKind": "range_rewrite",
-      "targetSkillIdx": 0,
-      "mutation": {
-        "fromRanksOverride": [
-          2,
-          3,
-          4
-        ],
-        "targetScopeOverride": "pierce_2_4",
-        "ignoreProt": true
-      },
-      "desc": "【结构突变】猎龙重弩贯改写为穿透2+4号位的穿甲长矢，直接无视前排护卫贯穿后排。",
-      "addEff": {
-        "type": "struct_lc_s1_ballista_rewrite",
-        "structKind": "range_rewrite",
-        "mutationId": "lc_s1_ballista_rewrite"
-      },
-      "passive": {
-        "zh": "重弩贯阵矢·构型",
-        "desc": "【结构突变】猎龙重弩贯改写为穿透2+4号位的穿甲长矢，直接无视前排护卫贯穿后排。",
-        "mods": {
-          "structKind": "range_rewrite",
-          "onHitElem": "sunder"
-        }
-      }
-    },
-    {
-      "id": "lc_s1_fortress_stance",
-      "zh": "猎手伏击态",
-      "icon": "🛡️",
-      "color": "#94a3b8",
-      "elem": "sunder",
-      "tag": "双态切换",
-      "prefix": "伏击·",
-      "doctrine": "sniper_pierce",
-      "structKind": "stance_shift",
-      "targetSkillIdx": 1,
-      "mutation": {
-        "setStance": "hunter_overwatch",
-        "autoInterceptMove": true
-      },
-      "desc": "【结构突变】钢志固守阵切换「警戒伏击态」，任何敌人移动站位或蓄力时自动触发重弩警戒射击。",
-      "addEff": {
-        "type": "struct_lc_s1_fortress_stance",
-        "structKind": "stance_shift",
-        "mutationId": "lc_s1_fortress_stance"
-      },
-      "passive": {
-        "zh": "猎手伏击态·构型",
-        "desc": "【结构突变】钢志固守阵切换「警戒伏击态」，任何敌人移动站位或蓄力时自动触发重弩警戒射击。",
-        "mods": {
-          "structKind": "stance_shift",
-          "onHitElem": "sunder"
-        }
-      }
-    },
-    {
-      "id": "lc_s1_bear_trap_tile",
-      "zh": "寒铁捕兽格",
-      "icon": "🪤",
-      "color": "#64748b",
-      "elem": "bleed",
-      "tag": "格位陷阱",
-      "prefix": "兽夹·",
-      "doctrine": "element_catalyst",
-      "structKind": "tile_zone",
-      "targetSkillIdx": 2,
-      "mutation": {
-        "deployTileZone": {
-          "side": "enemy",
-          "kind": "iron_bear_trap",
-          "dur": 3,
-          "onEnter": "bleed_and_root"
-        }
-      },
-      "desc": "【结构突变】寒铁捕兽夹在敌方1–3号位埋设「捕兽夹格(3回合)」，敌人被推拉入格当场夹伤流血并定身。",
-      "addEff": {
-        "type": "struct_lc_s1_bear_trap_tile",
-        "structKind": "tile_zone",
-        "mutationId": "lc_s1_bear_trap_tile"
-      },
-      "passive": {
-        "zh": "寒铁捕兽格·构型",
-        "desc": "【结构突变】寒铁捕兽夹在敌方1–3号位埋设「捕兽夹格(3回合)」，敌人被推拉入格当场夹伤流血并定身。",
-        "mods": {
-          "structKind": "tile_zone",
-          "onHitElem": "bleed"
-        }
-      }
-    },
-    {
-      "id": "lc_s1_bonfire_torch",
-      "zh": "篝火强燃域",
-      "icon": "🔥",
-      "color": "#fb923c",
-      "elem": "light",
-      "tag": "火把交易",
-      "prefix": "篝火·",
-      "doctrine": "guardian_bastion",
-      "structKind": "torch_trade",
-      "targetSkillIdx": 3,
-      "mutation": {
-        "torchDelta": 30,
-        "deployTileZone": {
-          "side": "hero",
-          "kind": "campfire_aura",
-          "dur": 2
-        }
-      },
-      "desc": "【结构突变】守夜篝火谣瞬间点亮30点火把并在我方脚下立起「篝火格(2回合)」，格内队友免疫惊吓并回压。",
-      "addEff": {
-        "type": "struct_lc_s1_bonfire_torch",
-        "structKind": "torch_trade",
-        "mutationId": "lc_s1_bonfire_torch"
-      },
-      "passive": {
-        "zh": "篝火强燃域·构型",
-        "desc": "【结构突变】守夜篝火谣瞬间点亮30点火把并在我方脚下立起「篝火格(2回合)」，格内队友免疫惊吓并回压。",
-        "mods": {
-          "structKind": "torch_trade",
-          "onHitElem": "light"
-        }
-      }
-    },
-    {
-      "id": "lc_s1_flay_pull",
-      "zh": "猎刀拽陷阱",
-      "icon": "🔪",
-      "color": "#ef4444",
-      "elem": "bleed",
-      "tag": "强制换位",
-      "prefix": "拽陷·",
-      "doctrine": "tempo_skirmisher",
-      "structKind": "rank_disrupt",
-      "targetSkillIdx": 4,
-      "mutation": {
-        "targetRanksOverride": [
-          1,
-          2,
-          3
-        ],
-        "addEffect": {
-          "type": "pull",
-          "delta": -1,
-          "chance": 115
-        }
-      },
-      "desc": "【结构突变】猎刀剥皮斩延展至3号位并将猎物强拉1格，精准拖入捕兽夹格触发二次流血。",
-      "addEff": {
-        "type": "struct_lc_s1_flay_pull",
-        "structKind": "rank_disrupt",
-        "mutationId": "lc_s1_flay_pull"
-      },
-      "passive": {
-        "zh": "猎刀拽陷阱·构型",
-        "desc": "【结构突变】猎刀剥皮斩延展至3号位并将猎物强拉1格，精准拖入捕兽夹格触发二次流血。",
-        "mods": {
-          "structKind": "rank_disrupt",
-          "onHitElem": "bleed"
-        }
-      }
-    }
-  ],
   "mimo_jester": [
     {
       "id": "mimo_s1_charm_link",
@@ -2704,7 +2197,7 @@
       "🌊 潮墙格 2回合反震",
       "⬅️ 受击击退1格"
     ],
-    "loopShort": "【潮墙护阵】沧澜潮幕盾在受护格立2回合潮墙格，敌方命中该格必吃浪涌反震并击退1格",
+    "loopShort": "【潮墙护阵】水幕潮墙盾在受护格立2回合潮墙格，敌方命中该格必吃浪涌反震并击退1格",
     "tradeoffShort": "代价：潮墙重锚负重，速度-1",
     "tradeoffMods": {
       "spd": -1
@@ -2730,7 +2223,7 @@
       "🧊 潜冰雷 2回合延时",
       "❄️ 邻格溅射冻结"
     ],
-    "loopShort": "【潜冰延时】极渊寒流扫在敌脚下埋2回合潜冰引信，归零冻结目标并波及左右相邻格位",
+    "loopShort": "【潜冰延时】深海深海寒流扫在敌脚下埋2回合潜冰引信，归零冻结目标并波及左右相邻格位",
     "tradeoffShort": "代价：潜冰盲埋校准慢，命中-4",
     "tradeoffMods": {
       "acc": -4
@@ -2782,7 +2275,7 @@
       "☄️ 俯冲接地 双砸",
       "💫 前排眩晕破阵"
     ],
-    "loopShort": "【陨星俯冲】裂地逆鳞冲自高空砸地切换接地态，前排双格重砸眩晕并引爆脚下熔岩格",
+    "loopShort": "【陨星俯冲】裂地冲锋撞自高空砸地切换接地态，前排双格重砸眩晕并引爆脚下熔岩格",
     "tradeoffShort": "代价：俯冲砸地震裂鳞甲，护甲-5",
     "tradeoffMods": {
       "prot": -5
@@ -2809,7 +2302,7 @@
       "🐉 全排洗牌 1-4位",
       "🛑 打断后排蓄力"
     ],
-    "loopShort": "【龙威震阵】苍穹龙威吼强制打乱敌方1-4号全体站位顺序，并当场打断后排蓄力预警",
+    "loopShort": "【龙威震阵】巨龙震地吼强制打乱敌方1-4号全体站位顺序，并当场打断后排蓄力预警",
     "tradeoffShort": "代价：龙威咆哮碎阵回气，速度-2",
     "tradeoffMods": {
       "spd": -2
@@ -2953,7 +2446,7 @@
       "🔗 星索链 绑双敌",
       "✨ 反应40%溅射"
     ],
-    "loopShort": "【双子星链】双子维度索将两名敌人绑成2回合星索链，任一触发元素反应另一名同步吃40%溅射",
+    "loopShort": "【双子星链】双星牵引索将两名敌人绑成2回合星索链，任一触发元素反应另一名同步吃40%溅射",
     "tradeoffShort": "代价：星索分流牵扯单体，直伤-5%",
     "tradeoffMods": {
       "dmgPct": -5
@@ -2966,7 +2459,7 @@
       "🩸 鲜血链 2回合绑敌",
       "♻️ 45%受击转嫁"
     ],
-    "loopShort": "【鲜血透支】猩红血幕宴将自身与目标绑为2回合鲜血链接：敌掉血己回血，自身受击45%转嫁目标",
+    "loopShort": "【鲜血透支】红酒血幕洒将自身与目标绑为2回合鲜血链接：敌掉血己回血，自身受击45%转嫁目标",
     "tradeoffShort": "代价：鲜血转嫁排斥外疗，治疗效果-18%",
     "tradeoffMods": {
       "healPct": -18
@@ -3006,7 +2499,7 @@
       "🦇 蝠群态 后撤2格",
       "🏹 全排血蝠穿透"
     ],
-    "loopShort": "【蝠群虚化】沸血狂澜斩切换蝠群形态并后撤2格，期间所有咬击改写为全排远程血蝠穿透",
+    "loopShort": "【蝠群虚化】沸血反击斩切换蝠群形态并后撤2格，期间所有咬击改写为全排远程血蝠穿透",
     "tradeoffShort": "代价：蝠群虚化削弱体魄，护甲-4且最大生命-5%",
     "tradeoffMods": {
       "prot": -4,
@@ -3020,78 +2513,10 @@
       "🪝 3位拽前1格",
       "🩸 流血续杯血链"
     ],
-    "loopShort": "【噬喉拖咬】猩红燃血牙探至3号位将猎物拖前1格，若目标正流血则额外为鲜血链接续杯1回合",
+    "loopShort": "【噬喉拖咬】燃血利牙咬探至3号位将猎物拖前1格，若目标正流血则额外为鲜血链接续杯1回合",
     "tradeoffShort": "代价：噬喉拽杀透支血契，最大生命-8%",
     "tradeoffMods": {
       "maxHpPct": -8
-    }
-  },
-  "sd_seed_0": {
-    "roleTag": "超导地表",
-    "roleColor": "#38bdf8",
-    "statuses": [
-      "⚡ 超导格 2回合地表",
-      "❄️ 踏入自动反应"
-    ],
-    "loopShort": "【超导铺场】霜雷超导弹在目标格铺设2回合超导地表，任意敌方踏入即自动触发霜雷反应",
-    "tradeoffShort": "代价：超导地表易燃反噬，灼烧抗性-14%",
-    "tradeoffMods": {
-      "res_burn": -14
-    }
-  },
-  "sd_seed_1": {
-    "roleTag": "毒网封位",
-    "roleColor": "#4ade80",
-    "statuses": [
-      "🕸️ 毒网 2-3位禁移",
-      "☠️ 强制挂剧毒"
-    ],
-    "loopShort": "【毒网封锁】神经毒素网在敌方2-3号位织出2回合封锁毒网，禁止站位移动并挂剧毒持续伤",
-    "tradeoffShort": "代价：毒网封位偏重控场，直伤-6%且暴击-3%",
-    "tradeoffMods": {
-      "dmgPct": -6,
-      "crit": -3
-    }
-  },
-  "sd_seed_2": {
-    "roleTag": "瘟疫延罐",
-    "roleColor": "#22c55e",
-    "statuses": [
-      "🧪 瘟疫罐 2回合延时",
-      "☣️ 复制异常给邻格"
-    ],
-    "loopShort": "【瘟疫延扩】异变瘟疫罐改为埋2回合瘟疫罐，引爆时将目标全套持续异常完整复制给邻格",
-    "tradeoffShort": "代价：瘟疫延罐携毒负重，速度-1且护甲-3",
-    "tradeoffMods": {
-      "spd": -1,
-      "prot": -3
-    }
-  },
-  "sd_seed_3": {
-    "roleTag": "极性换格",
-    "roleColor": "#a855f7",
-    "statuses": [
-      "🔀 1位与4位互换",
-      "⚡ 双格地表同爆"
-    ],
-    "loopShort": "【极性反转】相位反转弹强换敌方1号与4号位，并将两格已铺设的元素地表一并引爆",
-    "tradeoffShort": "代价：极性换格扰动准星，闪避-6且命中-3",
-    "tradeoffMods": {
-      "dodge": -6,
-      "acc": -3
-    }
-  },
-  "sd_seed_4": {
-    "roleTag": "过载导链",
-    "roleColor": "#f97316",
-    "statuses": [
-      "🔗 导电链 邻敌2回合",
-      "⚡ 反应二次传导"
-    ],
-    "loopShort": "【过载传导】过载终爆将相邻两敌连成2回合导电链，任一触发元素反应时自动二次传导邻敌",
-    "tradeoffShort": "代价：过载导链震荡神经，压抗-8",
-    "tradeoffMods": {
-      "stressResist": -8
     }
   },
   "minimax_conch_0": {
@@ -3260,7 +2685,7 @@
       "🔗 窃魂链 2回合绑敌",
       "✨ 敌增益自动转移"
     ],
-    "loopShort": "【秘典窃魂】九尾窃魂与目标结2回合窃魂链，目标获得任何护甲或增益时自动转移给狐娘",
+    "loopShort": "【秘典窃魂】九尾窃魂与目标结2回合窃魂链，目标获得任何护甲或增益时自动转移给GLM 狐狸",
     "tradeoffShort": "代价：九尾窃链折损体格，最大生命-6%且护甲-3",
     "tradeoffMods": {
       "maxHpPct": -6,
@@ -3360,73 +2785,6 @@
     "tradeoffShort": "代价：蜂群延核过载耗神，压抗-6",
     "tradeoffMods": {
       "stressResist": -6
-    }
-  },
-  "wenxin_antique_0": {
-    "roleTag": "青花瓷阵",
-    "roleColor": "#60a5fa",
-    "statuses": [
-      "🏺 碎瓷格 2回合敌阵",
-      "🩸 移位出手即割血"
-    ],
-    "loopShort": "【瓷片割阵】青花爆裂在敌方格位撒下2回合碎瓷片格，敌人只要移位或出手即被割裂流血",
-    "tradeoffShort": "代价：青花瓷阵碎碴割手，流血抗性-12%",
-    "tradeoffMods": {
-      "res_bleed": -12
-    }
-  },
-  "wenxin_antique_1": {
-    "roleTag": "完碎双态",
-    "roleColor": "#3b82f6",
-    "statuses": [
-      "🏺 完好/碎瓷切换",
-      "🗡️ 碎瓷无甲穿双格"
-    ],
-    "loopShort": "【釉裂切换】瓷片鉴宝在完好瓷/碎瓷双形态间切换，碎瓷态暗器无视护甲并穿透双格",
-    "tradeoffShort": "代价：完碎双态裂瓷损防，护甲-6",
-    "tradeoffMods": {
-      "prot": -6
-    }
-  },
-  "wenxin_antique_2": {
-    "roleTag": "青花烟幕",
-    "roleColor": "#93c5fd",
-    "statuses": [
-      "🌫️ 烟幕格 2回合后排",
-      "↗️ 远程锁定强偏斜"
-    ],
-    "loopShort": "【烟幕护后】青花烟幕在我方后排展开2回合烟幕格，格内队友遭受敌方远程锁定强制偏斜",
-    "tradeoffShort": "代价：青花烟幕遮蔽视距，命中-4且直伤-4%",
-    "tradeoffMods": {
-      "acc": -4,
-      "dmgPct": -4
-    }
-  },
-  "wenxin_antique_3": {
-    "roleTag": "镇窑震推",
-    "roleColor": "#2563eb",
-    "statuses": [
-      "🔨 前排双格横砸",
-      "➡️ 强推2格入陷阱"
-    ],
-    "loopShort": "【镇窑推阵】镇窑重击改写为前排双格横砸，并将命中敌人强推2格撞入后排碎瓷陷阱",
-    "tradeoffShort": "代价：镇窑横砸后摇沉重，速度-1且闪避-5",
-    "tradeoffMods": {
-      "spd": -1,
-      "dodge": -5
-    }
-  },
-  "wenxin_antique_4": {
-    "roleTag": "釉火延窑",
-    "roleColor": "#f97316",
-    "statuses": [
-      "🔥 釉火引信 2回合",
-      "🏺 引爆重置完好态"
-    ],
-    "loopShort": "【封窑重釉】釉面重塑在目标身上设下2回合釉火引信，引爆灼烧目标并令自身重置完好瓷态",
-    "tradeoffShort": "代价：釉火延窑陶胎脆化，腐蚀抗性-14%",
-    "tradeoffMods": {
-      "res_blight": -14
     }
   },
   "mistral_baguette_0": {
@@ -3563,76 +2921,6 @@
     "tradeoffShort": "代价：厄运延咒隔绝圣愈，治疗效果-14%",
     "tradeoffMods": {
       "healPct": -14
-    }
-  },
-  "longcat_hunter_0": {
-    "roleTag": "重弩贯阵",
-    "roleColor": "#eab308",
-    "statuses": [
-      "🏹 穿透2+4号位",
-      "🛡️ 无视前排护卫"
-    ],
-    "loopShort": "【巨兽贯矢】猎龙重弩改写为穿透敌方2+4号位的穿甲长矢，直接无视前排护卫贯穿后排",
-    "tradeoffShort": "代价：重弩贯阵架弩迟缓，速度-1且护甲-4",
-    "tradeoffMods": {
-      "spd": -1,
-      "prot": -4
-    }
-  },
-  "longcat_hunter_1": {
-    "roleTag": "警戒伏击",
-    "roleColor": "#84cc16",
-    "statuses": [
-      "🎯 警戒伏击态",
-      "🏹 敌移位蓄力自动射"
-    ],
-    "loopShort": "【猎手守株】钢铁固守切换警戒伏击态，任何敌人移动站位或蓄力时自动触发重弩警戒射击",
-    "tradeoffShort": "代价：警戒伏击收束主攻，直伤-5%且命中-3",
-    "tradeoffMods": {
-      "dmgPct": -5,
-      "acc": -3
-    }
-  },
-  "longcat_hunter_2": {
-    "roleTag": "寒铁捕夹",
-    "roleColor": "#64748b",
-    "statuses": [
-      "🪤 捕兽格 3回合流血",
-      "⛓️ 入格夹伤并定身"
-    ],
-    "loopShort": "【铁夹锁位】寒铁重夹在敌1-3号位埋设3回合捕兽夹格，敌人被推拉入格当场夹伤流血定身",
-    "tradeoffShort": "代价：寒铁捕夹俯身布设，暴击-3%且闪避-4",
-    "tradeoffMods": {
-      "crit": -3,
-      "dodge": -4
-    }
-  },
-  "longcat_hunter_3": {
-    "roleTag": "篝火守夜",
-    "roleColor": "#f97316",
-    "statuses": [
-      "🔥 点亮+30火把",
-      "🏕️ 篝火格免惊回压"
-    ],
-    "loopShort": "【守夜燃火】篝火鼓舞瞬亮+30火把并在我方脚下立2回合篝火格，格内队友免疫惊吓并回压",
-    "tradeoffShort": "代价：篝火守夜火光露形，闪避-7且灼烧抗性-12%",
-    "tradeoffMods": {
-      "dodge": -7,
-      "res_burn": -12
-    }
-  },
-  "longcat_hunter_4": {
-    "roleTag": "猎刀拽夹",
-    "roleColor": "#ef4444",
-    "statuses": [
-      "🔪 3位拽猎物1格",
-      "🪤 拖入捕夹二连血"
-    ],
-    "loopShort": "【拽夹剥皮】猎刀延展至3号位将猎物强拉1格，精准拖入捕兽夹格立刻触发二次流血重创",
-    "tradeoffShort": "代价：猎刀拽夹近身搏命，最大生命-6%且流血抗性-14%",
-    "tradeoffMods": {
-      "maxHpPct": -6,
-      "res_bleed": -14
     }
   },
   "mimo_jester_0": {
@@ -4518,7 +3806,8 @@
     const changedCount = items.filter(it => it.changes.length > 0).length;
     const totalCount = items.length;
     const summaryText = `${changedCount}/${totalCount} 技能重构（${spec.zh || spec.tag}）`;
-    return { changedCount, totalCount, summaryText, items };
+    const summaryEn = `${changedCount}/${totalCount} Skills Reworked (${spec.en || spec.tag || spec.zh})`;
+    return { changedCount, totalCount, summaryText, summaryEn, items };
   }
 
   function resolveHeroKit(hero) {
@@ -4618,6 +3907,13 @@
       : (best.guildOk
         ? `📈 距${stageLbl}【${specZh}】还差 ${remainingUses} 次「${best.skillName}」（${best.pct}%）`
         : `🏛️ 熟练度已达 ${best.pct}%，需升级公会至 Lv.${best.cost.guildLv} 解锁${stageLbl}`);
+    const stageLblEn = best.nextStage === 1 ? 'Stage 1 Doctrine' : 'Stage 2 Apex';
+    const specEn = (best.previewSpec && (best.previewSpec.en || best.previewSpec.tag)) ? (best.previewSpec.en || best.previewSpec.tag) : specZh;
+    const summaryEn = best.ready
+      ? `✨ Ready to unlock ${stageLblEn} [${specEn}] (Mastery ${best.uses}/${best.reqUses})`
+      : (best.guildOk
+        ? `📈 ${remainingUses} more casts to unlock ${stageLblEn} [${specEn}] (${best.pct}%)`
+        : `🏛️ Mastery ${best.pct}% — upgrade Guild to Lv.${best.cost.guildLv} for ${stageLblEn}`);
     return {
       idx: best.idx,
       skillId: best.skillId,
@@ -4630,6 +3926,7 @@
       ready: best.ready,
       specZh,
       summaryZh,
+      summaryEn,
     };
   }
 

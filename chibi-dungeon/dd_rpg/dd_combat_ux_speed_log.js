@@ -6,11 +6,20 @@
   const LS_LOG_FILTER_KEY = 'dd_log_filter_pref_v1';
   const VALID_SPEEDS = [1, 2, 4];
   const LOG_CATS = [
-    { id: 'all', labelZh: '全部' },
-    { id: 'damage', labelZh: '⚔️ 伤害' },
-    { id: 'reaction', labelZh: '⚡ 反应' },
-    { id: 'boss', labelZh: '👑 首领' },
+    { id: 'all', labelZh: '全部', labelEn: 'All' },
+    { id: 'damage', labelZh: '⚔️ 伤害', labelEn: '⚔️ Damage' },
+    { id: 'reaction', labelZh: '⚡ 反应', labelEn: '⚡ Reactions' },
+    { id: 'boss', labelZh: '👑 首领', labelEn: '👑 Boss' },
   ];
+  function _isEn() {
+    try {
+      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') return true;
+      if (global.localStorage && global.localStorage.getItem('dd_lang') === 'en') return true;
+      if (global.__DD_LANG__ === 'en') return true;
+    } catch (_) {}
+    return false;
+  }
+
 
   let _mem = Object.create(null);
   let _activeCat = 'all';
@@ -103,7 +112,7 @@
       return (
         '<button type="button" class="q-btn ' + (active ? 'q-btn-gold' : '') + '" data-log-cat="' + c.id + '" ' +
         'style="min-height:44px;min-width:68px;padding:0 10px;font-size:11.5px;flex:1 1 auto;">' +
-        c.labelZh + ' (' + counts[c.id] + ')</button>'
+        (_isEn() ? c.labelEn : c.labelZh) + ' (' + counts[c.id] + ')</button>'
       );
     }).join('');
 

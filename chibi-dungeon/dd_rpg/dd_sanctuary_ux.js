@@ -746,7 +746,7 @@
       var diffClosed = en ? ' (Click to expand 5-skill diff)' : '（点击展开5技重构明细）';
       var diffOpen = en ? ' (Click to collapse)' : '（点击收起）';
       var diffHtml = (ev.nextStage > 0 && ev.kitPreview && ev.kitPreview.items && ev.kitPreview.items.length)
-        ? '<details class="guild-kit-diff"><summary style="color:#fde68a;font-weight:800;cursor:pointer;">🔄 ' + esc(ev.kitPreview.summaryText) + '<span class="gk-hint-closed">' + diffClosed + '</span><span class="gk-hint-open">' + diffOpen + '</span></summary>' +
+        ? '<details class="guild-kit-diff"><summary style="color:#fde68a;font-weight:800;cursor:pointer;">🔄 ' + esc(en ? (ev.kitPreview.summaryEn || ev.kitPreview.summaryText) : ev.kitPreview.summaryText) + '<span class="gk-hint-closed">' + diffClosed + '</span><span class="gk-hint-open">' + diffOpen + '</span></summary>' +
           ev.kitPreview.items.filter(function (it) { return it.changes && it.changes.length; }).slice(0, 5).map(function (it) {
             return '<div class="guild-kit-diff-item"><span style="color:#a5f3fc;">• ' + esc(it.baseName) + '</span><span>→ ' + esc(it.changes.join(' · ')) + '</span></div>';
           }).join('') + '</details>'
@@ -756,7 +756,7 @@
         '<div class="guild-bc-head">' +
           '<div><div class="guild-bc-title">' + esc(ev.nextStage > 0 && pSpec ? pSpec.zh : ev.skillName) + rolePill + '</div>' +
           '<div style="font-size:11px;color:#93c5fd;margin-top:2px;">' + (en ? 'Trigger Skill: ' : '触发技：') + esc(ev.skillName) + ' (' + ev.uses + '/' + ev.reqUses + ')</div></div>' +
-          '<button class="q-btn ' + (canLearn ? 'q-btn-mint' : '') + '" style="padding:4px 9px;font-size:11px;white-space:nowrap;" data-guild-evo="' + esc(h.uid) + ':' + ev.idx + ':' + ev.nextStage + '"' + (canLearn ? '' : ' disabled') + '>' + btnTxt + '</button>' +
+          '<button class="q-btn ' + (canLearn ? 'q-btn-mint' : '') + '" style="min-height:44px;padding:6px 12px;font-size:12px;white-space:nowrap;" data-guild-evo="' + esc(h.uid) + ':' + ev.idx + ':' + ev.nextStage + '"' + (canLearn ? '' : ' disabled') + '>' + btnTxt + '</button>' +
         '</div>' +
         buildTipHtml + loopHtml + statusChips + synHtml + tradeHtml +
         '<div class="pd-sk-bar"><i style="width:' + ev.pct + '%"></i></div>' +
@@ -771,7 +771,7 @@
       ? global.DDSkillEvolution.recommendNextEvolutionTarget(h, guildLv)
       : null;
     var evoRecHtml = (evoRec && evoRec.summaryZh)
-      ? '<div id="guildEvoNextHint" style="margin:0 0 8px 0;padding:6px 10px;border-radius:8px;background:rgba(30,24,52,0.85);border:1px solid ' + (evoRec.ready ? '#4ade80' : 'rgba(250,204,21,0.35)') + ';font-size:11.5px;color:' + (evoRec.ready ? '#86efac' : '#fde68a') + ';font-weight:700;">' + esc(evoRec.summaryZh) + '</div>'
+      ? '<div id="guildEvoNextHint" style="margin:0 0 8px 0;padding:6px 10px;border-radius:8px;background:rgba(30,24,52,0.85);border:1px solid ' + (evoRec.ready ? '#4ade80' : 'rgba(250,204,21,0.35)') + ';font-size:11.5px;color:' + (evoRec.ready ? '#86efac' : '#fde68a') + ';font-weight:700;">' + esc(en ? (evoRec.summaryEn || evoRec.summaryZh) : evoRec.summaryZh) + '</div>'
       : '';
     var evoMatrixHtml = (global.DDMechUiBridge && typeof global.DDMechUiBridge.renderHeroEvoMatrixPanelHtml === 'function')
       ? ('<div class="dd-guild-evo-matrix-section" style="margin:8px 0;">' +

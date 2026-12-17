@@ -51,6 +51,7 @@
         pending.push({
           uid: h.uid || h.id,
           name: h.zh_name || h.name || h.id || ('Hero#' + (j + 1)),
+          nameEn: h.en_name || h.enName || h.name || h.id || ('Hero#' + (j + 1)),
           level: Math.max(1, Number(h.level) || 1)
         });
       }
@@ -120,7 +121,7 @@
           : ('✨ 队伍进化 ' + info.evolved + '/' + info.total);
         var hintTxt = info.topPending
           ? (en
-            ? ('Priority: ' + info.topPending.name + ' (Lv.' + info.topPending.level + ')')
+            ? ('Priority: ' + (info.topPending.nameEn || info.topPending.name) + ' (Lv.' + info.topPending.level + ')')
             : ('优先圣殿进化：' + info.topPending.name + '（Lv.' + info.topPending.level + '）'))
           : (en ? 'All squad heroes evolved!' : '当前小队全员已激活圣殿进化！');
         bar.innerHTML =

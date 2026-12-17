@@ -111,7 +111,7 @@ def main():
                 pass
         page.evaluate(r"""() => {
             const cards = Array.from(document.querySelectorAll('.stagecoach-card, .roster-card, .hero-card, div'));
-            const vampCard = cards.find(el => el.children && el.children.length <= 6 && /Grok\\s*吸血鬼娘/.test(el.textContent || '') && el.querySelector('button'));
+            const vampCard = cards.find(el => el.children && el.children.length <= 6 && /Grok\\s*吸血鬼/.test(el.textContent || '') && el.querySelector('button'));
             if (vampCard) {
                 const btn = Array.from(vampCard.querySelectorAll('button')).find(b => /招募/.test(b.textContent || ''));
                 if (btn) btn.click();
@@ -782,7 +782,7 @@ def main():
             }
             if (Math.min(ew, eh) < 44) {
               small++;
-              if (['linkBackOverload','btnSettingsHamlet','btnGlossaryHamlet','btnLangHamlet'].includes(b.id)) topbarSmall++;
+              if (['btnSettingsHamlet','btnGlossaryHamlet','btnLangHamlet'].includes(b.id)) topbarSmall++;
             }
           }
           const bs = getComputedStyle(document.body);
@@ -893,7 +893,7 @@ def main():
             // P1-1: 0 evo_qualitative_branch raw English leak in longcat_hunter S2 preview
             let rawEvoLeak = false;
             if (window.DDSkillEvolution && window.DDSkillEvolution.transformHeroSkills && window.DD_HEROES_DB) {
-                const lc = window.DD_HEROES_DB.find(h => h.id === 'longcat_hunter');
+                const lc = window.DD_HEROES_DB.find(h => h.id === 'kimi_moon');
                 if (lc && Array.isArray(lc.skills)) {
                     const out = window.DDSkillEvolution.transformHeroSkills(lc.skills, { stage: 2, s1Idx: 0, s2Idx: 0, s2CatalystIdx: 0, addEff2: { type: 'evo_qualitative_branch', branchId: 'b1' } });
                     const txt = JSON.stringify(out.map(s => s._evoDiffSummary || s.desc || ''));
@@ -907,7 +907,7 @@ def main():
             // P1-A: Verify 0 front_and_back / pierce_* raw scope leak on sd_seed
             let rawScopeLeak = false;
             if (window.DDSkillEvolution && window.DDSkillEvolution.transformHeroSkills && window.DD_HEROES_DB) {
-                const sd = window.DD_HEROES_DB.find(h => h.id === 'sd_seed');
+                const sd = window.DD_HEROES_DB.find(h => h.id === 'claude_flame');
                 if (sd && Array.isArray(sd.skills)) {
                     const out = window.DDSkillEvolution.transformHeroSkills(sd.skills, { stage: 1, targetScopeOverride: 'front_and_back', s1Idx: 0 });
                     const sTxt = JSON.stringify(out.map(s => s._evoDiffSummary || s.desc || ''));
@@ -1131,7 +1131,7 @@ def main():
     ta = report["checks"].get("triple_audit_21", {})
     if ta.get("kpSnapOpacityZero"):
         failures.append("p0_1_ddKeyposeSnap_still_uses_opacity_0")
-    if ta.get("heroRigCount", 0) < 15 or ta.get("genericHurtCount", 99) != 0:
+    if ta.get("heroRigCount", 0) < 12 or ta.get("genericHurtCount", 99) != 0:
         failures.append(f"p0_2_generic_hero_hurt_pose_found={ta.get('genericHurtCount')}")
     if not ta.get("hasAppState"):
         failures.append("p0_3_window_DDAppState_missing")

@@ -6,6 +6,15 @@
  */
 (function (global) {
   'use strict';
+  function _isEnTip() {
+    try { return (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') || (typeof localStorage !== 'undefined' && localStorage.getItem('dd_lang') === 'en'); } catch (_) { return false; }
+  }
+  function _unitName(u, fb) {
+    if (!u) return fb || '';
+    var en = _isEnTip();
+    return String(en ? (u.en_name || u.en || u.name_en || u.zh_name || u.name || u.id || fb || '') : (u.zh_name || u.name || u.en_name || u.id || fb || ''));
+  }
+
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
   if (window.__DD_COMBAT_TOOLTIP_LOADED__) return;
   window.__DD_COMBAT_TOOLTIP_LOADED__ = true;
@@ -730,7 +739,7 @@
         var _afTip = resolveEnemyAffixCounterTooltip(_enObj);
         if (_afTip && _afTip.summaryText) {
           return {
-            label: (_enObj.zh_name || affixId || '词缀反制'),
+            label: _unitName(_enObj, affixId || (_isEnTip() ? 'Affix Counter' : '词缀反制')),
             desc: _afTip.summaryText
           };
         }
@@ -753,7 +762,7 @@
           ? global.DDM5CombatFeelPolish.renderBossCounterplayStripHtml(enemy) : '';
         var primHtml = (global.DDM5PrimitivesHudAudio && typeof global.DDM5PrimitivesHudAudio.renderUnitPrimitivesTooltipHtml === 'function')
           ? global.DDM5PrimitivesHudAudio.renderUnitPrimitivesTooltipHtml(liveC, enemy) : '';
-        var titleStr = (enemy.isBoss || enemy.tier === 'boss' ? '👑 ' : '⚔️ ') + (enemy.zh_name || enemy.name || enemy.id || '敌方单位') +
+        var titleStr = (enemy.isBoss || enemy.tier === 'boss' ? '👑 ' : '⚔️ ') + _unitName(enemy, _isEnTip() ? 'Enemy' : '敌方单位') +
           '  HP ' + Math.max(0, Math.round(enemy.hp || 0)) + '/' + Math.max(1, Math.round(enemy.maxHp || 1));
         var richHtml = apexHtml + cpHtml + primHtml;
         if (richHtml) return { label: titleStr, desc: '', html: richHtml };
@@ -1329,7 +1338,7 @@
     var resolveRisk = [];
     for (var i = 0; i < list.length; i++) {
       var u = list[i];
-      var nm = String(u.zh_name || u.name || u.id || (isEn ? 'Hero' : '英雄'));
+      var nm = _unitName(u, isEn ? 'Hero' : '英雄');
       var hp = Number(u.hp);
       var maxHp = Math.max(1, Number(u.maxHp || (u.stats && u.stats.maxHp) || 1));
       var stress = Number(u.stress || 0);
@@ -1400,7 +1409,7 @@
         skillId: null,
         skillName: isEn ? 'Move' : '换位',
         targetUid: actor.uid || actor.id || null,
-        targetName: String(actor.zh_name || actor.name || actor.id || ''),
+        targetName: _unitName(actor, ''),
         reasonZh: '🔄 当前 ' + actor.rank + ' 号位无可用技能 · 优先【换位】归位' + prefTxt,
         reasonEn: '🔄 Out of position (Rank ' + actor.rank + ') · Reposition to restore skills',
         text: isEn
@@ -1432,7 +1441,7 @@
     if (urgentAlly) {
       var healSk = skills.find(function (s) { return _hasEff(s, ['heal', 'healAll', 'hot', 'guard']); });
       if (healSk) {
-        var an = String(urgentAlly.zh_name || urgentAlly.name || urgentAlly.id || '队友');
+        var an = _unitName(urgentAlly, _isEnTip() ? 'Ally' : '队友');
         var sn = isEn ? (healSk.en || healSk.name || healSk.id) : (healSk.zh || healSk.name || healSk.id);
         return {
           priority: 'rescue',
@@ -1455,7 +1464,7 @@
     if (stressedAlly) {
       var calmSk = skills.find(function (s) { return _hasEff(s, ['stressHeal', 'sot']); });
       if (calmSk) {
-        var cn = String(stressedAlly.zh_name || stressedAlly.name || stressedAlly.id || '队友');
+        var cn = _unitName(stressedAlly, _isEnTip() ? 'Ally' : '队友');
         var csn = isEn ? (calmSk.en || calmSk.name || calmSk.id) : (calmSk.zh || calmSk.name || calmSk.id);
         return {
           priority: 'stress_relief',
@@ -1475,7 +1484,7 @@
     if (teleFoe) {
       var cntSk = skills.find(function (s) { return _hasEff(s, ['stun', 'pull', 'push', 'guard', 'blind', 'mark', 'sunder']); });
       if (cntSk) {
-        var fn = String(teleFoe.zh_name || teleFoe.name || teleFoe.id || '强敌');
+        var fn = _unitName(teleFoe, _isEnTip() ? 'Enemy' : '强敌');
         var fsn = isEn ? (cntSk.en || cntSk.name || cntSk.id) : (cntSk.zh || cntSk.name || cntSk.id);
         return {
           priority: 'counter_telegraph',
@@ -1500,7 +1509,7 @@
           skillId: torchSk.id,
           skillName: tsn,
           targetUid: actor.uid || actor.id || null,
-          targetName: String(actor.zh_name || actor.name || actor.id || ''),
+          targetName: _unitName(actor, ''),
           reasonZh: '🕯 漆黑高压（火把 ' + Math.round(opts.torch) + '）· 用「' + tsn + '」补火稳住压力',
           reasonEn: '🕯 Pitch Black (Torch ' + Math.round(opts.torch) + ') · Cast ' + tsn + ' to restore light',
           text: isEn
@@ -1534,7 +1543,7 @@
         reactionId: bestRx.rx.id || null,
         reactionName: rxName,
         targetUid: tgtFoe ? (tgtFoe.uid || tgtFoe.id || null) : null,
-        targetName: tgtFoe ? String(tgtFoe.zh_name || tgtFoe.name || tgtFoe.id || '') : '',
+        targetName: tgtFoe ? _unitName(tgtFoe, '') : '',
         reasonZh: '⚡ 施放「' + rsn + '」引爆' + tierTagZh + '【' + rxName + '】',
         reasonEn: '⚡ Cast ' + rsn + ' to trigger ' + tierTagEn + ' [' + rxName + ']',
         text: isEn ? ('⚡ Cast ' + rsn + ' to trigger ' + tierTagEn + ' [' + rxName + ']') : ('⚡ 施放「' + rsn + '」引爆' + tierTagZh + '【' + rxName + '】')
@@ -1546,7 +1555,7 @@
       var atkSk = skills.find(function (s) { return s.type !== 'heal' && s.type !== 'buff' && s.type !== 'guard'; }) || skills[0];
       var lowFoe = aliveFoes.slice().sort(function (a, b) { return (Number(a.hp) || 0) - (Number(b.hp) || 0); })[0];
       var asn = isEn ? (atkSk.en || atkSk.name || atkSk.id) : (atkSk.zh || atkSk.name || atkSk.id);
-      var lfn = String(lowFoe.zh_name || lowFoe.name || lowFoe.id || '目标');
+      var lfn = _unitName(lowFoe, _isEnTip() ? 'Target' : '目标');
       return {
         priority: 'focus_fire',
         skillId: atkSk.id,
@@ -1615,7 +1624,7 @@
 
       return {
         uid: e.uid || e.id || ('enemy_' + idx),
-        name: String(e.zh_name || e.name || e.id || ('Enemy ' + (idx + 1))),
+        name: _unitName(e, 'Enemy ' + (idx + 1)),
         rank: Number(e.rank || (idx + 1)),
         hpPct: hpPct,
         score: score,
@@ -1873,8 +1882,8 @@
             var tri = resolveRx(seq.concat([me]));
             if (tri) {
               followUps.push({
-                heroName: String(mate.zh_name || mate.name || mate.id || 'Ally'),
-                skillName: String(sk.zh_name || sk.name || sk.id || ''),
+                heroName: _unitName(mate, 'Ally'),
+                skillName: _unitName(sk, ''),
                 elem: me,
                 tripleId: tri.id || tri.key || null,
                 tripleNameZh: String(tri.zh || tri.nameZh || tri.name || ''),
@@ -1928,7 +1937,7 @@
         var spd = Number.isFinite(Number(rawSpd)) ? Math.max(0, Math.min(99, Number(rawSpd))) : 5;
         list.push({
           uid: String(u.uid || u.id || (side + '_' + i)),
-          name: String(u.zh_name || u.name || u.id || 'Unit'),
+          name: _unitName(u, 'Unit'),
           side: side,
           spd: spd,
           isTelegraphing: !!(u.telegraph || u.chargingSkill || u.nextTelegraph)
@@ -2249,7 +2258,9 @@
     if (!b) return '';
     var safeLbl = String(b.label || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     var safeDesc = String(b.desc || '').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-    return '<span class="u-sig-badge sig-' + b.tone + '" data-st-label="' + safeLbl + '" data-st-desc="' + safeDesc + '" title="' + safeDesc + '">' + b.icon + ' ' + safeLbl + '</span>';
+    var _numM = String(b.label || '').match(/\d+(?:\/\d+)?/);
+    var _shortNum = _numM ? _numM[0].split('/')[0] : '';
+    return '<span class="u-sig-badge sig-' + b.tone + '" data-st-label="' + safeLbl + '" data-st-desc="' + safeDesc + '" title="' + safeDesc + '">' + b.icon + '<span class="u-sig-txt"> ' + safeLbl + '</span>' + (_shortNum ? '<span class="u-sig-num">' + _shortNum + '</span>' : '') + '</span>';
   }
 
   global.DDCombatTooltip = {

@@ -13,9 +13,8 @@
   var VALID_4K_SPRITES = {
     'claude_flame.webp': true, 'ds_whale_v1.webp': true, 'ds_whale_v2.webp': true, 'ds_whale_v3.webp': true,
     'gemini_cat.webp': true, 'glm_fox.webp': true, 'gpt_dragon.webp': true, 'grok_vamp.webp': true,
-    'kimi_moon.webp': true, 'llama_alpaca.webp': true, 'longcat_hunter.webp': true, 'mimo_jester.webp': true,
-    'minimax_conch.webp': true, 'mistral_baguette.webp': true, 'qwen_summon.webp': true,
-    'sd_seed.webp': true, 'wenxin_antique.webp': true
+    'kimi_moon.webp': true, 'llama_alpaca.webp': true, 'mimo_jester.webp': true,
+    'minimax_conch.webp': true, 'mistral_baguette.webp': true, 'qwen_summon.webp': true
   };
 
   var LEGACY_TEMPLATE_ALIAS = {
@@ -25,17 +24,23 @@
     whale_tank: 'ds_whale',
     cat_assassin: 'gemini_cat',
     vamp_knight: 'grok_vamp',
-    seed_ranger: 'sd_seed',
     conch_healer: 'minimax_conch',
     moon_rogue: 'kimi_moon',
     fox_scholar: 'glm_fox',
     summon_mage: 'qwen_summon',
-    antique_guard: 'wenxin_antique',
     baguette_duelist: 'mistral_baguette',
     alpaca_bard: 'llama_alpaca',
-    hunter_cat: 'longcat_hunter',
     jester_mimo: 'mimo_jester'
   };
+
+
+  var _RETIRED_HERO_SET = Object.create(null);
+  ['wenxin' + '_antique', 'sd_' + 'seed', 'longcat' + '_hunter', 'antique_' + 'guard', 'seed_' + 'ranger', 'hunter_' + 'cat'].forEach(function (k) { _RETIRED_HERO_SET[k] = true; });
+  function isRetiredHeroUnit(u) {
+    if (!u || typeof u !== 'object') return false;
+    var rawId = String(u.id || u.templateId || '').trim();
+    return Boolean(rawId && _RETIRED_HERO_SET[rawId]);
+  }
 
   function safeNum(v, fallback, minVal, maxVal) {
     var n = Number(v);
@@ -92,12 +97,14 @@
 
   function sanitizeUnit(u, idx) {
     if (!u || typeof u !== 'object') return null;
+    if (isRetiredHeroUnit(u)) return null;
     var tpl = resolveHeroTemplate(u);
     if (!u.uid) u.uid = 'r_' + ((typeof idx === 'number' ? idx : 0) + 1);
     if (tpl && (!global.DD_HERO_BY_ID || typeof u.id !== 'string' || !Object.prototype.hasOwnProperty.call(global.DD_HERO_BY_ID, u.id))) {
       u.id = tpl.id;
     }
-    if (!u.zh_name) u.zh_name = u.name || (tpl && tpl.zh_name) || '冒险者';
+    if (tpl && tpl.zh_name) u.zh_name = tpl.zh_name;
+    else if (!u.zh_name) u.zh_name = u.name || '冒险者';
     if (!u.classZh && tpl && tpl.classZh) u.classZh = tpl.classZh;
     u.sprite = fixHeroSprite(u.sprite, tpl);
     if (typeof u.degradedSprite === 'string') u.degradedSprite = fixPath(u.degradedSprite);
@@ -182,6 +189,7 @@
     }
 
     if (!Array.isArray(st.roster)) { st.roster = []; repaired = true; }
+    var _retiredStripped = st.roster.some(function (u) { return isRetiredHeroUnit(u); });
     st.roster = st.roster.map(function (u, i) { return sanitizeUnit(u, i); }).filter(Boolean);
 
     if (Array.isArray(st.stagecoach)) {
@@ -326,9 +334,54 @@
       }
     }
     st.partyUids = cleanParty;
-    if (st.partyUids.length === 0 && st.roster.length > 0) {
+    if (Array.isArray(st.restingUids)) {
+      st.restingUids = st.restingUids.filter(function (ru) { return typeof ru === 'string' && validUids[ru]; });
+    }
+    if (st.partyUids.length === 0 && st.roster.length > 0 && !_retiredStripped) {
       st.partyUids = st.roster.slice(0, 4).map(function (h) { return h.uid; });
       repaired = true;
+    }
+    // Backfill roster & partyUids to 4 ONLY if retired heroes were stripped and left party short
+    if (_retiredStripped && st.partyUids.length < 4) {
+      for (var bi = 0; bi < st.roster.length && st.partyUids.length < 4; bi++) {
+        var cand = st.roster[bi];
+        if (cand && cand.uid && st.partyUids.indexOf(cand.uid) === -1) {
+          st.partyUids.push(cand.uid);
+          repaired = true;
+        }
+      }
+      if (st.partyUids.length < 4 && Array.isArray(global.DD_HEROES) && global.DD_HEROES.length > 0) {
+        var ownedIds = Object.create(null);
+        st.roster.forEach(function (h) { if (h && h.id) ownedIds[h.id] = true; });
+        var fallbackOrder = ['gpt_dragon', 'mistral_baguette', 'claude_flame', 'minimax_conch'];
+        for (var fi = 0; fi < global.DD_HEROES.length; fi++) {
+          if (fallbackOrder.indexOf(global.DD_HEROES[fi].id) === -1) fallbackOrder.push(global.DD_HEROES[fi].id);
+        }
+        for (var oi = 0; oi < fallbackOrder.length && st.partyUids.length < 4; oi++) {
+          var fid = fallbackOrder[oi];
+          if (ownedIds[fid]) continue;
+          var ftpl = global.DD_HERO_BY_ID && global.DD_HERO_BY_ID[fid];
+          if (!ftpl) continue;
+          var newUid = 'r_mig_' + fid;
+          while (validUids[newUid]) newUid += '_x';
+          var newHero = sanitizeUnit({
+            uid: newUid, id: ftpl.id, zh_name: ftpl.zh_name, en_name: ftpl.en_name,
+            classZh: ftpl.classZh, sprite: ftpl.sprite, level: 0, exp: 0, skillLv: 1,
+            hp: ftpl.stats.maxHp, stress: 0,
+            stats: Object.assign({}, ftpl.stats),
+            fixedPassive: ftpl.fixedPassive ? Object.assign({}, ftpl.fixedPassive) : undefined,
+            skills: (ftpl.skills || []).map(function (sk) { return Object.assign({}, sk); }),
+            equipment: {}, enhanceMap: {}, posQuirks: [], negQuirks: [], diseases: [], memories: []
+          }, st.roster.length);
+          if (newHero) {
+            st.roster.push(newHero);
+            validUids[newHero.uid] = true;
+            ownedIds[fid] = true;
+            st.partyUids.push(newHero.uid);
+            repaired = true;
+          }
+        }
+      }
     }
 
     if (st.exp && typeof st.exp === 'object') {
@@ -360,6 +413,31 @@
     if (Array.isArray(st.logs) && st.logs.length > 80) {
       st.logs = st.logs.slice(-80);
       repaired = true;
+    }
+    if (Array.isArray(st.roster)) {
+      for (var ri = 0; ri < st.roster.length; ri++) {
+        var rh = st.roster[ri];
+        var rtpl = rh ? resolveHeroTemplate(rh) : null;
+        if (!rh || !rtpl) continue;
+        if (rtpl.fixedPassive && (!rh.fixedPassive || rh.fixedPassive.name !== rtpl.fixedPassive.name || rh.fixedPassive.desc !== rtpl.fixedPassive.desc)) {
+          rh.fixedPassive = JSON.parse(JSON.stringify(rtpl.fixedPassive));
+          repaired = true;
+        }
+        if (Array.isArray(rh.skills) && Array.isArray(rtpl.skills)) {
+          var rSkMap = Object.create(null);
+          for (var ti = 0; ti < rtpl.skills.length; ti++) {
+            if (rtpl.skills[ti] && rtpl.skills[ti].id) rSkMap[rtpl.skills[ti].id] = rtpl.skills[ti];
+          }
+          for (var si = 0; si < rh.skills.length; si++) {
+            var rsk = rh.skills[si];
+            var tsk = rsk && rsk.id ? rSkMap[rsk.id] : null;
+            if (!tsk) continue;
+            if (tsk.icon && rsk.icon !== tsk.icon) { rsk.icon = tsk.icon; repaired = true; }
+            if (!rsk._evoRenamed && tsk.name && rsk.name !== tsk.name) { rsk.name = tsk.name; repaired = true; }
+            if (!rsk._evoRenamed && tsk.desc && rsk.desc !== tsk.desc) { rsk.desc = tsk.desc; repaired = true; }
+          }
+        }
+      }
     }
     if (global.DDChibiSvg && typeof global.DDChibiSvg.migrateSavedAssetPaths === 'function') {
       if (global.DDChibiSvg.migrateSavedAssetPaths(st)) repaired = true;

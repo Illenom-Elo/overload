@@ -145,16 +145,6 @@
         mods: { lowLightDmg: 22, dodge: 10, spd: 2, maxHpPct: -10 },
         sigHook: { type: 'mark_hunt', delta: 15, label: '对标记增伤+15%' } },
     ],
-    sd_seed: [
-      { id: 'sd_prism_alchemist', heroId: 'sd_seed', zh: '潜影炼金', en: 'Prism Alchemist', icon: '🧪', costGold: 0,
-        desc: '元素反应+30%、后排命中+8；代价：最大生命-12%。签名联动：超载反应催化。',
-        mods: { reactDmgPct: 30, backAcc: 8, maxHpPct: -12 },
-        sigHook: { type: 'rx_amp', delta: 16, label: '潜影反应+16%' } },
-      { id: 'sd_spore_bloom', heroId: 'sd_seed', zh: '孢子复苏', en: 'Spore Bloom', icon: '🌱', costGold: 0,
-        desc: '治疗/减压+20%、毒抗+20%、最大生命+12%；代价：直伤-10%。签名联动：生机疗愈增幅。',
-        mods: { healPct: 20, res_blight: 20, maxHpPct: 12, dmgPct: -10 },
-        sigHook: { type: 'heal_ward', delta: 14, label: '孢子疗愈+14%' } },
-    ],
     minimax_conch: [
       { id: 'minimax_aria_resonance', heroId: 'minimax_conch', zh: '海螺共鸣', en: 'Aria Resonance', icon: '🐚', costGold: 0,
         desc: '治疗/减压+24%、美德+12%、速度+2；代价：直伤-12%。签名联动：回响安抚强化。',
@@ -195,16 +185,6 @@
         mods: { maxHpPct: 16, prot: 10, stressResist: 14, dmgPct: -10 },
         sigHook: { type: 'heal_ward', delta: 12, label: '阵列支援+12%' } },
     ],
-    wenxin_antique: [
-      { id: 'wenxin_jade_curator', heroId: 'wenxin_antique', zh: '古玉鉴宝', en: 'Jade Curator', icon: '🏺', costGold: 0,
-        desc: '金币+22%、闪避+10、抗死门+10%；代价：直伤-10%。签名联动：珍宝护身减压。',
-        mods: { goldBonus: 22, dodge: 10, deathblowResist: 10, dmgPct: -10 },
-        sigHook: { type: 'heal_ward', delta: 10, label: '鉴宝安神+10%' } },
-      { id: 'wenxin_ink_brush', heroId: 'wenxin_antique', zh: '泼墨破阵', en: 'Ink Brush', icon: '🖌️', costGold: 0,
-        desc: '命中+8、对标记增伤+16%、元素反应+18%；代价：最大生命-10%。签名联动：朱砂点印增伤。',
-        mods: { acc: 8, bonusVsMarked: 16, reactDmgPct: 18, maxHpPct: -10 },
-        sigHook: { type: 'mark_hunt', delta: 16, label: '朱砂猎印+16%' } },
-    ],
     mistral_baguette: [
       { id: 'mistral_duelist_foil', heroId: 'mistral_baguette', zh: '决斗剑客', en: 'Duelist Foil', icon: '🥖', costGold: 0,
         desc: '反击+22%、闪避+10、暴击+6%；代价：最大生命-10%。签名联动：风刃反击强化。',
@@ -224,16 +204,6 @@
         desc: '前排伤害+16%、直伤+12%、速度+2；代价：闪避-8。签名联动：开局冲锋蓄能+1。',
         mods: { frontDmgPct: 16, dmgPct: 12, spd: 2, dodge: -8 },
         sigHook: { type: 'burst_charge', delta: 1, label: '开局冲锋+1' } },
-    ],
-    longcat_hunter: [
-      { id: 'longcat_bounty_mark', heroId: 'longcat_hunter', zh: '悬赏死印', en: 'Bounty Mark', icon: '🎯', costGold: 0,
-        desc: '对标记增伤+24%、暴击+7%、穿甲+18%；代价：最大生命-10%。签名联动：赏金猎印强化。',
-        mods: { bonusVsMarked: 24, crit: 7, armorPierce: 0.18, maxHpPct: -10 },
-        sigHook: { type: 'mark_hunt', delta: 24, label: '赏金死印+24%' } },
-      { id: 'longcat_iron_nerve', heroId: 'longcat_hunter', zh: '铁血猎手', en: 'Iron Nerve', icon: '🗡️', costGold: 0,
-        desc: '抗死门+12%、最大生命+14%、命中+6；代价：速度-2。签名联动：开局专注蓄能+1。',
-        mods: { deathblowResist: 12, maxHpPct: 14, acc: 6, spd: -2 },
-        sigHook: { type: 'burst_charge', delta: 1, label: '开局专注+1' } },
     ],
     mimo_jester: [
       { id: 'mimo_finale_virtuoso', heroId: 'mimo_jester', zh: '终曲大师', en: 'Finale Virtuoso', icon: '🎭', costGold: 0,
@@ -337,7 +307,7 @@
   };
 
   function getHeroAffiliation(heroId) {
-    const orderSet = new Set(['gpt_dragon', 'claude_flame', 'kimi_moon', 'wenxin_antique', 'mistral_baguette']);
+    const orderSet = new Set(['gpt_dragon', 'claude_flame', 'kimi_moon', 'mistral_baguette']);
     const chaosSet = new Set(['ds_whale', 'grok_vamp', 'mimo_jester', 'qwen_summon', 'glm_fox']);
     if (orderSet.has(heroId)) return DD_AFFILIATIONS.order;
     if (chaosSet.has(heroId)) return DD_AFFILIATIONS.chaos;

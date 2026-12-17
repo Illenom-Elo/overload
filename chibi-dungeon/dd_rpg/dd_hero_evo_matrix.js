@@ -96,8 +96,6 @@
     evo_gemini_cat_b:       { nameEn: 'Orbital Cooldown Sync',    descEn: 'After elemental reaction, reduces 1 ally cooldowns by -1' },
     evo_grok_vamp_a:        { nameEn: 'Blood-Mist Bat Evade',     descEn: 'When hit with Bleeding foe present, drains 6 HP & retreats 1 rank' },
     evo_grok_vamp_b:        { nameEn: 'Crimson Plague Spread',    descEn: 'Killing a Bleeding foe spreads 3 Bleed (2T) to all living enemies' },
-    evo_sd_seed_a:          { nameEn: 'Residual Chain Burst',     descEn: 'Reaction overflow shreds target PROT -14% (2T) & applies Shock' },
-    evo_sd_seed_b:          { nameEn: 'Sporebed Regeneration',    descEn: 'Turn start with >=2 enemy elements heals party +4 HP & -3 Stress' },
     evo_minimax_conch_a:    { nameEn: 'Riptide Rank Pull',        descEn: 'Hits on backline pull target forward 1 rank & apply Freeze (2T)' },
     evo_minimax_conch_b:    { nameEn: 'Conch Requiem Echo',       descEn: 'Turn start calms stressed ally (>=45) by -8 Stress & grants +8 Shield' },
     evo_kimi_moon_a:        { nameEn: 'Moonshadow Counterstep',   descEn: 'Breaking Stealth or hitting Marked foe restores +6 Torch & steps back 1' },
@@ -106,14 +104,10 @@
     evo_glm_fox_b:          { nameEn: 'Dusk-Fox Veil',            descEn: 'At <=40 Torch turn start, grants party +10 DODGE (1T) & self Stealth' },
     evo_qwen_summon_a:      { nameEn: 'Matrix Intercept Swarm',   descEn: 'When hit, micro-drones counter for 7 True DMG & apply Shock (2T)' },
     evo_qwen_summon_b:      { nameEn: 'Swarm Corpse Recycle',     descEn: 'Turn start dismantles a corpse into party +6 Shield & +5 Torch' },
-    evo_wenxin_antique_a:   { nameEn: 'Shattered Kiln Thorn',     descEn: 'When hit while shielded, deals 5 True DMG & -8 DODGE to all foes' },
-    evo_wenxin_antique_b:   { nameEn: 'Blue-Porcelain Anchor',    descEn: 'Even turns grant lowest-HP ally +10 Shield & +50% Move Resist' },
     evo_mistral_baguette_a: { nameEn: 'Waltz Rank Exchange',      descEn: 'Crits swap rank with adjacent ally & grant both +12 DODGE (1T)' },
     evo_mistral_baguette_b: { nameEn: 'Guillotine Cooldown Reset', descEn: 'Kills from Ranks 1–2 reset all own cooldowns & grant 1T Riposte' },
     evo_llama_alpaca_a:     { nameEn: 'Hex-Chain Drag',           descEn: 'Hits at >=35 Stress pull foe forward 1 rank & Anchor (2T)' },
     evo_llama_alpaca_b:     { nameEn: 'Torment Anthem',           descEn: 'When hit at >=40 Stress, reduces allies Stress -5 & restores +5 Torch' },
-    evo_longcat_hunter_a:   { nameEn: 'Charge-Breaker Volley',    descEn: 'Hits on Size 2+ or Boss disrupt charge & inflict 4 Bleed (2T)' },
-    evo_longcat_hunter_b:   { nameEn: 'Hunt-Camp Bastion',        descEn: 'Turn start vs Boss/Giant restores +6 Torch & party +30% Move Resist' },
     evo_mimo_jester_a:      { nameEn: 'Puppet Shuffle Encore',    descEn: 'Hits swap target with adjacent foe & inflict -15 DODGE (2T)' },
     evo_mimo_jester_b:      { nameEn: 'Grand Finale Encore',      descEn: 'On kill, leaps to Rank 4, heals party -8 Stress & +10% CRIT next turn' }
   });
@@ -281,35 +275,6 @@
       }
     },
 
-    sd_seed: {
-      branchA: {
-        evoId: 'evo_sd_seed_a', name: '元素残余链爆', hook: 'on_reaction',
-        desc: '反应残余溢出时顺带削弱目标护甲 -14%（2回合）并附着感电',
-        apply(state, ctx) {
-          const { target } = ctx;
-          if (!target || target.dead) return null;
-          pushMod(target, 'prot', -14, 2, '催化蚀甲', 'evo_sd_a:prot');
-          if (!target.elements) target.elements = {};
-          target.elements.shock = 2;
-          logMech(state, '🌱 [进化·元素残余链爆] 反应追加蚀甲 -14% 与感电！');
-          return { triggered: true };
-        }
-      },
-      branchB: {
-        evoId: 'evo_sd_seed_b', name: '孢子温床回生', hook: 'on_turn_start',
-        desc: '每回合初若敌方有 >=2 个不同元素附着，全队回血 +4 且减压 3',
-        apply(state, ctx) {
-          const elems = new Set();
-          (state.enemies || []).forEach((e) => {
-            if (!e.dead && e.elements) Object.keys(e.elements).forEach((k) => { if (e.elements[k] > 0) elems.add(k); });
-          });
-          if (elems.size < 2) return null;
-          (state.heroes || []).forEach((h) => { if (!h.dead) { safeHeal(state, h, 4); safeStress(state, h, -3, '孢子温床'); } });
-          logMech(state, '🌱 [进化·孢子温床回生] 双元素共鸣令全队回血 +4 / 减压 3！');
-          return { triggered: true };
-        }
-      }
-    },
 
     minimax_conch: {
       branchA: {
@@ -424,32 +389,6 @@
       }
     },
 
-    wenxin_antique: {
-      branchA: {
-        evoId: 'evo_wenxin_antique_a', name: '碎瓷震荡反甲', hook: 'on_hurt',
-        desc: '受击时若护盾存在，崩瓷对全体敌人造成 5 真伤并降闪 -8',
-        apply(state, ctx) {
-          const { unit } = ctx;
-          if (!(unit.shield > 0)) return null;
-          (state.enemies || []).forEach((e) => { if (!e.dead && !e.isCorpse) { dealTrueDmg(e, 5); pushMod(e, 'dodge', -8, 1, '碎瓷划伤', 'evo_wnx_a:dodge'); } });
-          logMech(state, '🏺 [进化·碎瓷震荡反甲] 护盾崩瓷溅射敌全体 5 真伤！');
-          return { triggered: true };
-        }
-      },
-      branchB: {
-        evoId: 'evo_wenxin_antique_b', name: '青花古韵定心', hook: 'on_turn_start',
-        desc: '偶数回合自动为最残血队友套 +10 护盾并赋予抗移位 +50%',
-        apply(state, ctx) {
-          if ((state.round || 1) % 2 !== 0) return null;
-          const low = (state.heroes || []).filter((h) => !h.dead).sort((a, b) => (a.hp || 0) - (b.hp || 0))[0];
-          if (!low) return null;
-          low.shield = Math.min(Math.round((low.maxHp || 50) * 0.6), (low.shield || 0) + 10);
-          pushMod(low, 'res_move', 50, 1, '青花镇位', 'evo_wnx_b:rm');
-          logMech(state, '🏺 [进化·青花古韵定心] 偶数回合为残血队友套 +10 护盾并抗移位！');
-          return { triggered: true };
-        }
-      }
-    },
 
     mistral_baguette: {
       branchA: {
@@ -505,32 +444,6 @@
       }
     },
 
-    longcat_hunter: {
-      branchA: {
-        evoId: 'evo_longcat_hunter_a', name: '破蓄追魂连弩', hook: 'on_hit',
-        desc: '命中体型 >=2 或 Boss 目标时顺带震落其蓄力并附着流血（每回合4点·2回合）',
-        apply(state, ctx) {
-          const { target } = ctx;
-          if (!target || target.dead || ((target.size || 1) < 2 && target.tier !== 'boss')) return null;
-          if (target.bossTelegraph) target.bossTelegraph = null;
-          addDot(target, 'bleed', 4, 2);
-          logMech(state, '🏹 [进化·破蓄追魂连弩] 巨兽目标流血并瓦解蓄力！');
-          return { triggered: true };
-        }
-      },
-      branchB: {
-        evoId: 'evo_longcat_hunter_b', name: '猎场篝火铁壁', hook: 'on_turn_start',
-        desc: '场上有 Boss 或巨兽时，回合初自动回火把 +6 且全队抗移位 +30%',
-        apply(state, ctx) {
-          const hasGiant = (state.enemies || []).some((e) => !e.dead && !e.isCorpse && ((e.size || 1) >= 2 || e.tier === 'boss'));
-          if (!hasGiant) return null;
-          safeTorch(state, 6);
-          (state.heroes || []).forEach((h) => { if (!h.dead) pushMod(h, 'res_move', 30, 1, '猎场扎营', 'evo_lct_b:rm'); });
-          logMech(state, '🏹 [进化·猎场篝火铁壁] 面对巨兽回光 +6 且全队抗移位 +30%！');
-          return { triggered: true };
-        }
-      }
-    },
 
     mimo_jester: {
       branchA: {

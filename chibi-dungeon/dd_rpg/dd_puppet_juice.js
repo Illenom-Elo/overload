@@ -20,19 +20,18 @@
     qwen_summon:      { archetype: 'astral_pulse', curve: 'cubic-bezier(0.16, 0.88, 0.30, 1.00)', durMul: 0.98, glow: '#a855f7' },
     grok_vamp:        { archetype: 'crimson_dash', curve: 'cubic-bezier(0.08, 0.98, 0.16, 1.02)', durMul: 0.84, glow: '#be123c' },
     glm_fox:          { archetype: 'lantern_step', curve: 'cubic-bezier(0.14, 0.92, 0.26, 1.03)', durMul: 0.92, glow: '#38bdf8' },
-    wenxin_antique:   { archetype: 'porcelain_arc',curve: 'cubic-bezier(0.20, 0.88, 0.28, 1.00)', durMul: 1.04, glow: '#f59e0b' },
-    sd_seed:          { archetype: 'bloom_spring', curve: 'cubic-bezier(0.18, 0.94, 0.24, 1.06)', durMul: 0.96, glow: '#22c55e' },
     minimax_conch:    { archetype: 'aria_wave',    curve: 'cubic-bezier(0.22, 0.82, 0.30, 1.00)', durMul: 1.02, glow: '#f472b6' },
     mistral_baguette: { archetype: 'fencing_snap', curve: 'cubic-bezier(0.09, 0.98, 0.15, 1.02)', durMul: 0.85, glow: '#ef4444' },
     llama_alpaca:     { archetype: 'runic_hop',    curve: 'cubic-bezier(0.16, 0.94, 0.22, 1.05)', durMul: 0.95, glow: '#38bdf8' },
     mimo_jester:      { archetype: 'jester_flip',  curve: 'cubic-bezier(0.12, 0.98, 0.20, 1.08)', durMul: 0.86, glow: '#fbbf24' },
-    longcat_hunter:   { archetype: 'claw_lunge',   curve: 'cubic-bezier(0.10, 0.96, 0.18, 1.03)', durMul: 0.88, glow: '#f59e0b' }
   };
 
+  // M6_B04_R167: Darkest Dungeon comic-panel 3-tier Pose Hold + Spotlight Zoom
   var HITSTOP_TIERS = {
-    light: { freezeMs: 32, shakeCls: 'dd-shake-light', shakeMs: 150 },
-    heavy: { freezeMs: 64, shakeCls: 'dd-shake-heavy', shakeMs: 250 },
-    crit:  { freezeMs: 92, shakeCls: 'dd-shake-crit',  shakeMs: 340 }
+    light: { holdMs: 400, freezeMs: 400, zoomScale: 1.0,  spotlight: false, shakeCls: 'dd-shake-light', shakeMs: 180 },
+    heavy: { holdMs: 440, freezeMs: 440, zoomScale: 1.03, spotlight: false, shakeCls: 'dd-shake-heavy', shakeMs: 240 },
+    crit:  { holdMs: 760, freezeMs: 760, zoomScale: 1.07, spotlight: true,  shakeCls: 'dd-shake-crit',  shakeMs: 320 },
+    kill:  { holdMs: 840, freezeMs: 840, zoomScale: 1.08, spotlight: true,  shakeCls: 'dd-shake-crit',  shakeMs: 340 }
   };
 
   var LIFECYCLE_EVENTS = ['attack', 'cast', 'hit', 'crit', 'death', 'virtue', 'affliction'];
@@ -66,9 +65,9 @@
         'animation-duration:calc(0.60s * var(--hero-dur-mul,1) / var(--anim-speed,1))!important;' +
       '}' +
       '.dd-hitstop-freeze,.dd-hitstop-freeze *{animation-play-state:paused!important;}' +
-      '@keyframes ddShakeLight{0%,100%{transform:translate3d(0,0,0)}30%{transform:translate3d(-2px,1px,0)}65%{transform:translate3d(2px,-1px,0)}}' +
-      '@keyframes ddShakeHeavy{0%,100%{transform:translate3d(0,0,0)}22%{transform:translate3d(-5px,2px,0)}52%{transform:translate3d(5px,-2px,0)}78%{transform:translate3d(-3px,1px,0)}}' +
-      '@keyframes ddShakeCrit{0%,100%{transform:translate3d(0,0,0)}18%{transform:translate3d(-8px,3px,0) rotate(-0.4deg)}42%{transform:translate3d(8px,-3px,0) rotate(0.4deg)}68%{transform:translate3d(-5px,2px,0)}85%{transform:translate3d(3px,-1px,0)}}' +
+      '@keyframes ddShakeLight{0%,100%{transform:translate3d(0,0,0) scale(var(--dd-zoom-scale,1))}30%{transform:translate3d(-2px,1px,0) scale(var(--dd-zoom-scale,1))}65%{transform:translate3d(2px,-1px,0) scale(var(--dd-zoom-scale,1))}}' +
+      '@keyframes ddShakeHeavy{0%,100%{transform:translate3d(0,0,0) scale(var(--dd-zoom-scale,1))}22%{transform:translate3d(-5px,2px,0) scale(var(--dd-zoom-scale,1))}52%{transform:translate3d(5px,-2px,0) scale(var(--dd-zoom-scale,1))}78%{transform:translate3d(-3px,1px,0) scale(var(--dd-zoom-scale,1))}}' +
+      '@keyframes ddShakeCrit{0%,100%{transform:translate3d(0,0,0) scale(var(--dd-zoom-scale,1))}18%{transform:translate3d(-8px,3px,0) rotate(-0.4deg) scale(var(--dd-zoom-scale,1))}42%{transform:translate3d(8px,-3px,0) rotate(0.4deg) scale(var(--dd-zoom-scale,1))}68%{transform:translate3d(-5px,2px,0) scale(var(--dd-zoom-scale,1))}85%{transform:translate3d(3px,-1px,0) scale(var(--dd-zoom-scale,1))}}' +
       '@keyframes ddCritFlashScale{0%{filter:brightness(1)}22%{filter:brightness(1.85) saturate(1.35) drop-shadow(0 0 18px #fde047)}60%{filter:brightness(1.25)}100%{filter:brightness(1)}}' +
       '@keyframes ddKillAfterimage{0%{opacity:0.72;transform:translate3d(0,0,0) scale(1.04);filter:brightness(1.5) saturate(0.4)}100%{opacity:0;transform:translate3d(26px,-18px,0) scale(1.18);filter:brightness(0.6) saturate(0)}}' +
       '@keyframes ddVirtueAwaken{0%{transform:translate3d(0,0,0) scale(1);filter:brightness(1)}35%{transform:translate3d(0,-14px,0) scale(1.12);filter:brightness(1.65) drop-shadow(0 0 22px #facc15)}100%{transform:translate3d(0,0,0) scale(1);filter:brightness(1)}}' +
@@ -104,40 +103,179 @@
   }
 
   var shakeTimer = null;
-  function triggerTieredImpact(tier, targetEl) {
+  var spotlightTimer = null;
+  var spotlightRecoverTimer = null;
+
+  function clearSpotlightState() {
+    try {
+      var cam = document.getElementById('stageCamera');
+      if (cam && cam.classList) {
+        cam.classList.remove('dd-spotlight-zoom', 'dd-spotlight-recover', 'dd-shake-light', 'dd-shake-heavy', 'dd-shake-crit');
+        if (cam.style) {
+          cam.style.removeProperty('--dd-zoom-scale');
+          cam.style.removeProperty('--dd-zoom-origin');
+          if (!cam.classList.contains('action-focus')) cam.style.transform = '';
+          cam.style.transformOrigin = '';
+        }
+      }
+      var floor = document.getElementById('stageFloor');
+      if (floor && floor.classList) floor.classList.remove('dd-dd-spotlight');
+      var vig = document.getElementById('ddImpactVignette');
+      if (vig && vig.classList) vig.classList.remove('vig-dd-spotlight', 'vig-dd-kill');
+    } catch (_) {}
+  }
+
+  function triggerTieredImpact(tier, targetEl, attackerEl) {
     var spec = (typeof tier === 'string' && Object.prototype.hasOwnProperty.call(HITSTOP_TIERS, tier)) ? HITSTOP_TIERS[tier] : HITSTOP_TIERS.light;
     var spd = getSpeedMult();
-    var freezeMs = Math.max(16, Math.round(spec.freezeMs / spd));
+    var reduced = !!(global && global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var holdMs = Math.max(160, Math.round((spec.holdMs || spec.freezeMs || 400) / spd));
     var shakeMs = Math.max(80, Math.round(spec.shakeMs / spd));
+    var recoverMs = Math.min(220, Math.max(120, Math.round(220 / spd)));
+
+    var atkEl = attackerEl || null;
+    if (!atkEl && typeof document !== 'undefined') {
+      try { atkEl = document.querySelector('.dd-unit.clash-attacker'); } catch (_) {}
+    }
+    if (atkEl === targetEl) atkEl = null;
 
     if (targetEl && targetEl.classList) {
       if (targetEl._ddHitstopTimer) { clearTimeout(targetEl._ddHitstopTimer); targetEl._ddHitstopTimer = null; }
-      targetEl.classList.add('dd-hitstop-freeze');
-      if (tier === 'crit') {
+      if (targetEl._ddHoldRecoverTimer) { clearTimeout(targetEl._ddHoldRecoverTimer); targetEl._ddHoldRecoverTimer = null; }
+      try {
+        targetEl.classList.remove('dd-hit-platinum', 'dd-hit-knockback-r', 'dd-hit-knockback-l', 'dd-pose-hold-tgt-r', 'dd-pose-hold-tgt-l', 'dd-pose-hold-focus');
+        void targetEl.offsetWidth;
+        targetEl.classList.add('dd-hit-platinum', 'dd-pose-hold-focus');
+        setTimeout(function () { try { targetEl.classList.remove('dd-hit-platinum'); } catch (_) {} }, 95);
+        if (!reduced) {
+          var isHeroTgt = targetEl.classList.contains('hero-unit') || !!(targetEl.closest && targetEl.closest('#heroLine'));
+          var holdTgtCls = isHeroTgt ? 'dd-pose-hold-tgt-l' : 'dd-pose-hold-tgt-r';
+          if (targetEl.style) targetEl.style.setProperty('--dd-hold-ms', holdMs + 'ms');
+          targetEl.classList.add(holdTgtCls);
+        }
+      } catch (_) {}
+      if (tier === 'crit' || tier === 'kill') {
         targetEl.classList.remove('dd-crit-flash');
         void targetEl.offsetWidth;
         targetEl.classList.add('dd-crit-flash');
-        scheduleDriftReset(targetEl, 360);
       }
       targetEl._ddHitstopTimer = setTimeout(function () {
         targetEl._ddHitstopTimer = null;
-        try { targetEl.classList.remove('dd-hitstop-freeze'); } catch (_) {}
-      }, freezeMs);
+        try {
+          targetEl.classList.remove('dd-hitstop-freeze', 'dd-pose-hold-tgt-r', 'dd-pose-hold-tgt-l', 'dd-pose-hold-focus', 'dd-hit-knockback-r', 'dd-hit-knockback-l');
+          if (targetEl.style) {
+            targetEl.style.removeProperty('--dd-hold-ms');
+            targetEl.style.transform = '';
+          }
+        } catch (_) {}
+      }, holdMs);
+      scheduleDriftReset(targetEl, Math.round((holdMs + recoverMs + 40) * spd));
+    }
+
+    if (atkEl && atkEl.classList) {
+      if (atkEl._ddAtkHoldTimer) { clearTimeout(atkEl._ddAtkHoldTimer); atkEl._ddAtkHoldTimer = null; }
+      try {
+        atkEl.classList.remove('dd-pose-hold-atk-r', 'dd-pose-hold-atk-l', 'dd-pose-hold-focus');
+        void atkEl.offsetWidth;
+        atkEl.classList.add('dd-pose-hold-focus');
+        if (!reduced) {
+          var isHeroAtk = atkEl.classList.contains('hero-unit') || !!(atkEl.closest && atkEl.closest('#heroLine'));
+          var holdAtkCls = isHeroAtk ? 'dd-pose-hold-atk-r' : 'dd-pose-hold-atk-l';
+          if (atkEl.style) atkEl.style.setProperty('--dd-hold-ms', holdMs + 'ms');
+          atkEl.classList.add(holdAtkCls);
+        }
+      } catch (_) {}
+      atkEl._ddAtkHoldTimer = setTimeout(function () {
+        atkEl._ddAtkHoldTimer = null;
+        try {
+          atkEl.classList.remove('dd-pose-hold-atk-r', 'dd-pose-hold-atk-l', 'dd-pose-hold-focus');
+          if (atkEl.style) {
+            atkEl.style.removeProperty('--dd-hold-ms');
+            atkEl.style.transform = '';
+          }
+        } catch (_) {}
+      }, holdMs);
+      scheduleDriftReset(atkEl, Math.round((holdMs + recoverMs + 40) * spd));
     }
 
     var cam = document.getElementById('stageCamera');
-    if (cam && cam.classList) {
+    if (cam && cam.classList && !reduced) {
+      var zScale = (spec.zoomScale && spec.zoomScale > 1.0) ? spec.zoomScale : 1.0;
+      if (zScale > 1.0) {
+        var originX = 50;
+        try {
+          if (targetEl && targetEl.getBoundingClientRect && cam.getBoundingClientRect) {
+            var cr = cam.getBoundingClientRect();
+            var tr = targetEl.getBoundingClientRect();
+            if (cr.width > 0 && tr.width > 0) {
+              var relX = ((tr.left + tr.width * 0.5) - cr.left) / cr.width * 100;
+              originX = Math.round(Math.max(30, Math.min(70, relX)));
+            }
+          }
+        } catch (_) {}
+        if (cam.style) {
+          cam.style.setProperty('--dd-zoom-scale', String(zScale));
+          cam.style.setProperty('--dd-zoom-origin', originX + '% 72%');
+          cam.style.transformOrigin = originX + '% 72%';
+        }
+        cam.classList.remove('dd-spotlight-recover');
+        cam.classList.add('dd-spotlight-zoom');
+      }
+
+      if (spec.spotlight) {
+        var floor = document.getElementById('stageFloor');
+        if (floor && floor.classList) floor.classList.add('dd-dd-spotlight');
+        var vp = document.getElementById('stageViewport');
+        if (vp) {
+          var vig = document.getElementById('ddImpactVignette');
+          if (!vig) {
+            vig = document.createElement('div');
+            vig.id = 'ddImpactVignette';
+            vig.setAttribute('aria-hidden', 'true');
+            vp.appendChild(vig);
+          }
+          vig.classList.remove('vig-dd-spotlight', 'vig-dd-kill');
+          void vig.offsetWidth;
+          vig.classList.add(tier === 'kill' ? 'vig-dd-kill' : 'vig-dd-spotlight');
+        }
+      }
+
       cam.classList.remove('dd-shake-light', 'dd-shake-heavy', 'dd-shake-crit');
       void cam.offsetWidth;
       cam.classList.add(spec.shakeCls);
       if (shakeTimer) clearTimeout(shakeTimer);
       shakeTimer = setTimeout(function () {
+        shakeTimer = null;
         try {
           cam.classList.remove('dd-shake-light', 'dd-shake-heavy', 'dd-shake-crit');
-          if (!cam.classList.contains('action-focus')) cam.style.transform = '';
+          if (!cam.classList.contains('dd-spotlight-zoom') && !cam.classList.contains('action-focus')) {
+            cam.style.transform = '';
+          }
         } catch (_) {}
       }, shakeMs);
+
+      if (zScale > 1.0 || spec.spotlight) {
+        if (spotlightTimer) clearTimeout(spotlightTimer);
+        if (spotlightRecoverTimer) clearTimeout(spotlightRecoverTimer);
+        spotlightTimer = setTimeout(function () {
+          spotlightTimer = null;
+          try {
+            cam.classList.remove('dd-spotlight-zoom', 'dd-shake-light', 'dd-shake-heavy', 'dd-shake-crit');
+            cam.classList.add('dd-spotlight-recover');
+            if (cam.style) cam.style.removeProperty('--dd-zoom-scale');
+            var fl = document.getElementById('stageFloor');
+            if (fl && fl.classList) fl.classList.remove('dd-dd-spotlight');
+            var vg = document.getElementById('ddImpactVignette');
+            if (vg && vg.classList) vg.classList.remove('vig-dd-spotlight', 'vig-dd-kill');
+          } catch (_) {}
+          spotlightRecoverTimer = setTimeout(function () {
+            spotlightRecoverTimer = null;
+            clearSpotlightState();
+          }, recoverMs);
+        }, holdMs);
+      }
     }
+    return { tier: tier || 'light', holdMs: holdMs, zoomScale: (spec.zoomScale || 1.0), spotlight: !!spec.spotlight, recoverMs: recoverMs };
   }
 
   function spawnKillAfterimage(unitEl) {
@@ -157,6 +295,24 @@
         }
       }
       unitEl.appendChild(ghost);
+      // M6 Pillar 5: 6 rising soul-ember micro-particles (<= 520ms auto-cleanup, zero DOM leak)
+      try {
+        var emberColors = ['#a855f7', '#38bdf8', '#fde047', '#f472b6', '#c084fc', '#e2e8f0'];
+        for (var ei = 0; ei < 6; ei++) {
+          var em = document.createElement('span');
+          em.className = 'dd-soul-ember';
+          em.setAttribute('aria-hidden', 'true');
+          em.setAttribute('data-vfx-ts', String(Date.now()));
+          var ex = 24 + Math.round((ei / 5) * 52) + ((ei % 2 === 0) ? -4 : 4);
+          var ey = 56 + (ei % 3) * 10;
+          var dx = ((ei % 2 === 0) ? -1 : 1) * (8 + (ei * 3));
+          em.style.cssText = 'left:' + ex + '%;top:' + ey + '%;--dx:' + dx + 'px;background:' + emberColors[ei % emberColors.length] + ';animation-delay:' + (ei * 24) + 'ms;';
+          unitEl.appendChild(em);
+          (function (node) {
+            setTimeout(function () { try { if (node && node.parentNode) node.remove(); } catch (_) {} }, 520);
+          })(em);
+        }
+      } catch (_) {}
       var lifeMs = Math.max(140, Math.round(400 / getSpeedMult()));
       setTimeout(function () {
         try { if (ghost.parentNode) ghost.remove(); } catch (_) {}
@@ -191,13 +347,15 @@
         vig.setAttribute('aria-hidden', 'true');
         vp.appendChild(vig);
       }
-      vig.classList.remove('vig-crit', 'vig-hurt', 'vig-virtue');
+      vig.classList.remove('vig-crit', 'vig-hurt', 'vig-virtue', 'vig-phase2');
       void vig.offsetWidth;
-      vig.classList.add(kind === 'crit' ? 'vig-crit' : (kind === 'virtue' ? 'vig-virtue' : 'vig-hurt'));
+      var vCls = kind === 'crit' ? 'vig-crit' : (kind === 'virtue' ? 'vig-virtue' : (kind === 'phase2' || kind === 'awaken' ? 'vig-phase2' : 'vig-hurt'));
+      vig.classList.add(vCls);
       if (_vigTimer) clearTimeout(_vigTimer);
+      var holdMs = (vCls === 'vig-phase2') ? 580 : 300;
       _vigTimer = setTimeout(function () {
-        try { vig.classList.remove('vig-crit', 'vig-hurt', 'vig-virtue'); } catch (_) {}
-      }, Math.max(120, Math.round(300 / getSpeedMult())));
+        try { vig.classList.remove('vig-crit', 'vig-hurt', 'vig-virtue', 'vig-phase2'); } catch (_) {}
+      }, Math.max(140, Math.round(holdMs / getSpeedMult())));
       return true;
     } catch (_) { return false; }
   }
@@ -242,7 +400,9 @@
     'act-flurry-hero', 'act-execute-hero', 'act-throw-hero', 'act-retreat-hero',
     'act-detonate-hero', 'act-boss-ult-enemy', 'act-boss-phase2', 'act-support',
     'dd-crit-flash', 'dd-virtue-awaken', 'dd-afflict-shudder', 'dd-hitstop-freeze',
-    'dd-cue-shield', 'dd-cue-break', 'dd-cue-bleed', 'dd-cue-blight'
+    'dd-cue-shield', 'dd-cue-break', 'dd-cue-bleed', 'dd-cue-blight',
+    'dd-hit-platinum', 'dd-hit-knockback-r', 'dd-hit-knockback-l',
+    'dd-pose-hold-tgt-r', 'dd-pose-hold-tgt-l', 'dd-pose-hold-atk-r', 'dd-pose-hold-atk-l', 'dd-pose-hold-focus'
   ];
 
   function scheduleDriftReset(el, baseMs) {
@@ -378,24 +538,25 @@
         global.DDEvents.on('combat:hit', function (ev) {
           var el = ev && ev.el;
           if (!el) return;
+          var atkEl = (ev && ev.attackerEl) || null;
           var autoCue = resolveStatusCueFromUnit(ev && ev.u);
           if (autoCue) triggerStatusCue(el, autoCue);
-          if (ev.isCrit) {
-            triggerTieredImpact('crit', el);
+          var isBossOrUlt = !!(ev.isUlt || ev.isBossSkill || (atkEl && atkEl.classList && atkEl.classList.contains('boss-unit')));
+          if (ev.isCrit || isBossOrUlt) {
+            triggerTieredImpact('crit', el, atkEl);
             triggerImpactVignette('crit');
-            scheduleDriftReset(el, 720);
           } else {
             var cam = document.getElementById('stageCamera');
             var isHeavy = !!(ev.isHeavy || (cam && cam.classList && cam.classList.contains('clash-heavy')));
-            triggerTieredImpact(isHeavy ? 'heavy' : 'light', el);
+            triggerTieredImpact(isHeavy ? 'heavy' : 'light', el, atkEl);
             if (el.classList && el.classList.contains('hero-unit')) triggerImpactVignette('hurt');
-            scheduleDriftReset(el, 620);
           }
         });
         global.DDEvents.on('combat:kill', function (ev) {
           var el = ev && ev.el;
           if (el && !el.getAttribute('data-afterimage-fired')) {
             el.setAttribute('data-afterimage-fired', '1');
+            triggerTieredImpact('kill', el, (ev && ev.attackerEl) || null);
             spawnKillAfterimage(el);
           }
         });
@@ -599,7 +760,7 @@
     var spec = resolveBossPhase2DramaSpec(payload, opts);
     try {
       if (spec.vignette && typeof triggerImpactVignette === 'function') triggerImpactVignette(spec.vignette);
-      if (spec.shakeTier !== 'none' && typeof triggerTieredImpact === 'function') triggerTieredImpact(spec.shakeTier);
+      if (typeof triggerImpactVignette === 'function') triggerImpactVignette('phase2'); if (spec.shakeTier !== 'none' && typeof triggerTieredImpact === 'function') triggerTieredImpact(spec.shakeTier);
     } catch (_) {}
     return spec;
   }
@@ -639,6 +800,7 @@
     HITSTOP_TIERS: HITSTOP_TIERS,
     LIFECYCLE_EVENTS: LIFECYCLE_EVENTS,
     triggerTieredImpact: triggerTieredImpact,
+    clearSpotlightState: clearSpotlightState,
     spawnKillAfterimage: spawnKillAfterimage,
     triggerResolveAwakening: triggerResolveAwakening,
     triggerLifecycle: triggerLifecycle,
@@ -655,7 +817,7 @@
     computeReactionImpactFeel: computeReactionImpactFeel
   };
 
-  var _cleanupJuice = function () { if (shakeTimer) { clearTimeout(shakeTimer); shakeTimer = null; } if (_vigTimer) { clearTimeout(_vigTimer); _vigTimer = null; } };
+  var _cleanupJuice = function () { if (shakeTimer) { clearTimeout(shakeTimer); shakeTimer = null; } if (_vigTimer) { clearTimeout(_vigTimer); _vigTimer = null; } if (spotlightTimer) { clearTimeout(spotlightTimer); spotlightTimer = null; } if (spotlightRecoverTimer) { clearTimeout(spotlightRecoverTimer); spotlightRecoverTimer = null; } };
   if (typeof window.addEventListener === 'function') { window.addEventListener('beforeunload', _cleanupJuice); window.addEventListener('pagehide', _cleanupJuice); }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

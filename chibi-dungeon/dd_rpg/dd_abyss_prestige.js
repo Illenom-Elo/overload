@@ -2,6 +2,15 @@
 (function (global) {
   'use strict';
 
+  function isEnLang() {
+    try {
+      if (global.DD_LANG === 'en') return true;
+      if (typeof localStorage !== 'undefined' && localStorage.getItem('dd_lang') === 'en') return true;
+      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') return true;
+    } catch (_) {}
+    return false;
+  }
+
   function diminishTier(lv, baseRate, softCap) {
     const n = Math.max(0, Math.floor(Number(lv) || 0));
     if (n <= 0) return 0;
@@ -16,7 +25,9 @@
       id: 'abyss_might',
       icon: '⚔️',
       nameZh: '深渊锋刃',
+      nameEn: 'Abyssal Edge',
       descZh: '每级全队伤害 +2% · 破甲 +1%（6级起递减，软上限 +20%/+10%）',
+      descEn: 'Party DMG +2% · Armor Pen +1% per Lv (diminishes Lv.6+, cap +20%/+10%)',
       cost(lv) {
         return {
           gold: Math.round(600 * Math.pow(1.28, lv)),
@@ -32,7 +43,9 @@
       id: 'abyss_vital',
       icon: '❤️',
       nameZh: '深渊血契',
+      nameEn: 'Abyssal Bloodpact',
       descZh: '每级全队最大生命 +3% · 压力抗性 +1%（6级起递减，软上限 +30%/+12%）',
+      descEn: 'Party Max HP +3% · Stress Res +1% per Lv (diminishes Lv.6+, cap +30%/+12%)',
       cost(lv) {
         return {
           gold: Math.round(550 * Math.pow(1.28, lv)),
@@ -48,7 +61,9 @@
       id: 'abyss_tempo',
       icon: '⚡',
       nameZh: '深渊疾影',
+      nameEn: 'Abyssal Swiftshadow',
       descZh: '每级全队暴击 +1.5% · 元素反应伤 +3%（6级起递减，软上限 +12%/+30%）',
+      descEn: 'Party CRIT +1.5% · Reaction DMG +3% per Lv (diminishes Lv.6+, cap +12%/+30%)',
       cost(lv) {
         return {
           gold: Math.round(650 * Math.pow(1.28, lv)),
@@ -64,7 +79,9 @@
       id: 'abyss_fortune',
       icon: '💎',
       nameZh: '深渊聚宝',
+      nameEn: 'Abyssal Treasury',
       descZh: '每级远征金币与传家宝收益 +4%（6级起递减，软上限 +40%）',
+      descEn: 'Expedition Gold & Heirlooms +4% per Lv (diminishes Lv.6+, cap +40%)',
       cost(lv) {
         return {
           gold: Math.round(700 * Math.pow(1.30, lv)),
@@ -79,14 +96,132 @@
   ];
 
   const LEGACY_TALENTS = [
-    { id: 'ancestral_blood', icon: '🩸', nameZh: '先祖血脉', maxLv: 5, costPerLv: 1, descZh: '每级全队最大生命 +6%' },
-    { id: 'abyss_pierce', icon: '🗡️', nameZh: '深渊破壁', maxLv: 5, costPerLv: 1, descZh: '每级全队伤害 +5% · 暴击 +2%' },
-    { id: 'first_strike_momentum', icon: '⚡', nameZh: '初战蓄势', maxLv: 3, costPerLv: 2, descZh: '每级全队速度 +1 · 精准 +4' },
-    { id: 'eternal_sanctity', icon: '🛡️', nameZh: '永恒镇定', maxLv: 5, costPerLv: 1, descZh: '每级压力抗性 +5% · 开局护盾 +4%' },
-    { id: 'guild_dividend', icon: '👑', nameZh: '公会红利', maxLv: 5, costPerLv: 1, descZh: '每级远征金币与传家宝 +10%' },
+    { id: 'ancestral_blood', icon: '🩸', nameZh: '先祖血脉', nameEn: 'Ancestral Blood', maxLv: 5, costPerLv: 1, descZh: '每级全队最大生命 +6%', descEn: 'Party Max HP +6% per Lv' },
+    { id: 'abyss_pierce', icon: '🗡️', nameZh: '深渊破壁', nameEn: 'Abyssal Pierce', maxLv: 5, costPerLv: 1, descZh: '每级全队伤害 +5% · 暴击 +2%', descEn: 'Party DMG +5% · CRIT +2% per Lv' },
+    { id: 'first_strike_momentum', icon: '⚡', nameZh: '初战蓄势', nameEn: 'First-Strike Momentum', maxLv: 3, costPerLv: 2, descZh: '每级全队速度 +1 · 精准 +4', descEn: 'Party SPD +1 · ACC +4 per Lv' },
+    { id: 'eternal_sanctity', icon: '🛡️', nameZh: '永恒镇定', nameEn: 'Eternal Sanctity', maxLv: 5, costPerLv: 1, descZh: '每级压力抗性 +5% · 开局护盾 +4%', descEn: 'Stress Res +5% · Start Shield +4% per Lv' },
+    { id: 'guild_dividend', icon: '👑', nameZh: '公会红利', nameEn: 'Guild Dividend', maxLv: 5, costPerLv: 1, descZh: '每级远征金币与传家宝 +10%', descEn: 'Expedition Gold & Heirlooms +10% per Lv' },
   ];
 
   const PRESTIGE_REQ_CLEARS = 3;
+
+  // Blue-Team 90+ D3 Economy: Surplus Heirlooms/Ore -> Gold & Abyssal Forge Direct Offset + Veteran Stagecoach Recruit
+  const SURPLUS_EXCHANGE_RATES = {
+    heirlooms: { cost: 5, gold: 350, icon: '🏺', zh: '传家宝', en: 'Heirlooms' },
+    forgeOre:  { cost: 15, gold: 300, icon: '⚒️', zh: '精铁', en: 'Ore' },
+  };
+  const FORGE_OFFSET_RATES = {
+    heirloomGoldValue: 75,
+    oreGoldValue: 22,
+  };
+  const VETERAN_RECRUIT_TIERS = {
+    2: { level: 2, heirlooms: 6, minWeek: 4, minCoachLv: 2, quirks: 1, zh: '老兵 Lv.2', en: 'Veteran Lv.2' },
+    3: { level: 3, heirlooms: 12, minWeek: 10, minCoachLv: 3, quirks: 2, zh: '老兵 Lv.3', en: 'Veteran Lv.3' },
+  };
+
+  function exchangeSurplusToGold(G, resourceType, batches) {
+    ensureState(G);
+    const rate = SURPLUS_EXCHANGE_RATES[resourceType];
+    const n = Math.max(1, Math.floor(Number(batches) || 1));
+    if (!G || !rate) return { ok: false, reason: '无效资源类型' };
+    const need = rate.cost * n;
+    const have = Math.max(0, Number(G[resourceType]) || 0);
+    if (have < need) return { ok: false, reason: rate.zh + '不足', need: need, have: have };
+    G[resourceType] = have - need;
+    const gain = rate.gold * n;
+    G.gold = Math.max(0, Number(G.gold) || 0) + gain;
+    return { ok: true, resourceType: resourceType, spent: need, goldGained: gain, batches: n };
+  }
+
+  function computeAbyssUpgradePlan(G, sinkId) {
+    ensureState(G);
+    const spec = getSinkSpec(sinkId);
+    if (!G || !spec) return { ok: false, reason: '无效熔炉槽位' };
+    const lv = Number(G.abyssForge[sinkId]) || 0;
+    const c = spec.cost(lv);
+    const haveGold = Math.max(0, Number(G.gold) || 0);
+    const haveOre = Math.max(0, Number(G.forgeOre) || 0);
+    const haveH = Math.max(0, Number(G.heirlooms) || 0);
+    if (haveGold >= c.gold && haveOre >= c.forgeOre && haveH >= c.heirlooms) {
+      return { ok: true, baseCost: c, goldSpent: c.gold, oreSpent: c.forgeOre, heirloomsSpent: c.heirlooms, offsetGold: 0, offsetHeirlooms: 0, offsetOre: 0, usedOffset: false };
+    }
+    const H_VAL = FORGE_OFFSET_RATES.heirloomGoldValue; // 75G
+    const O_VAL = FORGE_OFFSET_RATES.oreGoldValue;      // 22G
+    // Allow Heirlooms <-> Ore mutual offset and Heirlooms/Ore -> Gold offset, without draining operational Gold below 600G when compensating missing materials
+    let goldSpent = Math.min(haveGold, c.gold);
+    let oreSpent = Math.min(haveOre, c.forgeOre);
+    let heirloomsSpent = Math.min(haveH, c.heirlooms);
+    let remOre = haveOre - oreSpent;
+    let remH = haveH - heirloomsSpent;
+
+    const missingMat = (c.forgeOre - oreSpent) > 0 || (c.heirlooms - heirloomsSpent) > 0;
+    if (missingMat && haveGold < c.gold) {
+      return { ok: false, reason: '基础材料不足', baseCost: c, goldSpent: c.gold, oreSpent: c.forgeOre, heirloomsSpent: c.heirlooms, offsetGold: 0, offsetHeirlooms: 0, offsetOre: 0, usedOffset: false };
+    }
+
+    let shortfallVal = (c.gold - goldSpent) + (c.forgeOre - oreSpent) * O_VAL + (c.heirlooms - heirloomsSpent) * H_VAL;
+    let offsetHeirlooms = 0;
+    let offsetOre = 0;
+
+    if (shortfallVal > 0 && remH > 0) {
+      const useH = Math.min(remH, Math.ceil(shortfallVal / H_VAL));
+      heirloomsSpent += useH;
+      remH -= useH;
+      offsetHeirlooms = useH;
+      shortfallVal = Math.max(0, shortfallVal - useH * H_VAL);
+    }
+    if (shortfallVal > 0 && remOre > 0) {
+      const useO = Math.min(remOre, Math.ceil(shortfallVal / O_VAL));
+      oreSpent += useO;
+      remOre -= useO;
+      offsetOre = useO;
+      shortfallVal = Math.max(0, shortfallVal - useO * O_VAL);
+    }
+    if (shortfallVal > 0) {
+      return { ok: false, reason: '资源不足（含传家宝/精铁直抵）', baseCost: c, goldSpent: goldSpent, oreSpent: oreSpent, heirloomsSpent: heirloomsSpent, offsetGold: 0, offsetHeirlooms: offsetHeirlooms, offsetOre: offsetOre, usedOffset: true };
+    }
+    return {
+      ok: true,
+      baseCost: c,
+      goldSpent: goldSpent,
+      oreSpent: oreSpent,
+      heirloomsSpent: heirloomsSpent,
+      offsetGold: Math.max(0, c.gold - goldSpent),
+      offsetHeirlooms: offsetHeirlooms,
+      offsetOre: offsetOre,
+      usedOffset: true,
+    };
+  }
+
+  function getVeteranRecruitSpec(G, tierLv) {
+    const spec = VETERAN_RECRUIT_TIERS[Number(tierLv)];
+    if (!spec) return null;
+    const week = (G && Number(G.week)) || 1;
+    const coachLv = (G && G.facilities && Number(G.facilities.stagecoach)) || 1;
+    const hasGrave = !!(G && Array.isArray(G.graveyard) && G.graveyard.length > 0);
+    const hasChamp = !!(G && Number(G.championClears) > 0);
+    const unlocked = (spec.level === 2)
+      ? (week >= spec.minWeek || coachLv >= spec.minCoachLv || hasGrave)
+      : (week >= spec.minWeek || coachLv >= spec.minCoachLv || hasChamp);
+    const affordable = unlocked && ((G && Number(G.heirlooms)) || 0) >= spec.heirlooms;
+    return Object.assign({}, spec, { unlocked: unlocked, affordable: affordable });
+  }
+
+  function recruitVeteranHero(G, hero, tierLv) {
+    ensureState(G);
+    const spec = getVeteranRecruitSpec(G, tierLv);
+    if (!G || !hero || !spec) return { ok: false, reason: '无效老兵征召档位' };
+    if (!spec.unlocked) return { ok: false, reason: '尚未解锁 ' + spec.zh };
+    if ((G.heirlooms || 0) < spec.heirlooms) return { ok: false, reason: '传家宝不足', need: spec.heirlooms };
+    G.heirlooms = Math.max(0, (G.heirlooms || 0) - spec.heirlooms);
+    hero.level = Math.max(Number(hero.level) || 1, spec.level);
+    hero.skillLevel = Math.max(Number(hero.skillLevel) || 1, spec.level);
+    hero.stress = 0;
+    if (hero.stats && Number.isFinite(hero.stats.maxHp)) {
+      hero.hp = hero.stats.maxHp;
+    }
+    return { ok: true, level: hero.level, heirloomsSpent: spec.heirlooms, quirks: spec.quirks };
+  }
 
   function ensureState(G) {
     if (!G || typeof G !== 'object') return null;
@@ -125,15 +260,15 @@
     const spec = getSinkSpec(sinkId);
     if (!G || !spec) return { ok: false, reason: '无效熔炉槽位' };
     const lv = Number(G.abyssForge[sinkId]) || 0;
-    const c = spec.cost(lv);
-    if ((G.gold || 0) < c.gold || (G.forgeOre || 0) < c.forgeOre || (G.heirlooms || 0) < c.heirlooms) {
-      return { ok: false, reason: '资源不足', cost: c };
+    const plan = computeAbyssUpgradePlan(G, sinkId);
+    if (!plan.ok) {
+      return { ok: false, reason: plan.reason || '资源不足', cost: plan.baseCost, plan: plan };
     }
-    G.gold = Math.max(0, (G.gold || 0) - c.gold);
-    G.forgeOre = Math.max(0, (G.forgeOre || 0) - c.forgeOre);
-    G.heirlooms = Math.max(0, (G.heirlooms || 0) - c.heirlooms);
+    G.gold = Math.max(0, (G.gold || 0) - plan.goldSpent);
+    G.forgeOre = Math.max(0, (G.forgeOre || 0) - plan.oreSpent);
+    G.heirlooms = Math.max(0, (G.heirlooms || 0) - plan.heirloomsSpent);
     G.abyssForge[sinkId] = lv + 1;
-    return { ok: true, sinkId: sinkId, newLevel: lv + 1, cost: c };
+    return { ok: true, sinkId: sinkId, newLevel: lv + 1, cost: plan.baseCost, plan: plan };
   }
 
   function computePrestigeReward(G) {
@@ -263,9 +398,11 @@
     }
     const totalLv = getTotalAbyssLevels(G);
     if ((totalLv > 0 || (G.prestige && G.prestige.rank > 0)) && Array.isArray(combatState.log)) {
+      const _enLog = isEnLang();
       combatState.log.push(
-        '🔥 [深渊熔炉 Lv.' + totalLv + ' / 荣耀阶级 ' + ((G.prestige && G.prestige.rank) || 0) + '] ' +
-        '伤害+' + b.dmgPct + '% · 生命+' + b.maxHpPct + '% · 暴击+' + b.critAdd + '% · 收益×' + b.lootMul
+        _enLog
+          ? ('🔥 [Abyssal Forge Lv.' + totalLv + ' / Prestige ' + ((G.prestige && G.prestige.rank) || 0) + '] DMG+' + b.dmgPct + '% · HP+' + b.maxHpPct + '% · CRIT+' + b.critAdd + '% · Loot×' + b.lootMul)
+          : ('🔥 [深渊熔炉 Lv.' + totalLv + ' / 荣耀阶级 ' + ((G.prestige && G.prestige.rank) || 0) + '] 伤害+' + b.dmgPct + '% · 生命+' + b.maxHpPct + '% · 暴击+' + b.critAdd + '% · 收益×' + b.lootMul)
       );
     }
     return b;
@@ -300,24 +437,35 @@
       card.style.cssText = 'margin:14px 0 8px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#1b1236 0%,#120d26 100%);border:1.5px solid rgba(168,85,247,0.52);color:#f5f0ff;';
       secGuild.appendChild(card);
     }
+    const en = isEnLang();
     const b = computeCombatBonuses(G);
     const ready = canPrestige(G);
     const rew = computePrestigeReward(G);
 
     const sinksHtml = ABYSS_SINKS.map(function (s) {
       const lv = G.abyssForge[s.id] || 0;
-      const c = s.cost(lv);
-      const afford = (G.gold || 0) >= c.gold && (G.forgeOre || 0) >= c.forgeOre && (G.heirlooms || 0) >= c.heirlooms;
-      const costParts = [c.gold + '🪙'];
-      if (c.forgeOre > 0) costParts.push(c.forgeOre + '⛏️');
-      if (c.heirlooms > 0) costParts.push(c.heirlooms + '🏺');
+      const plan = computeAbyssUpgradePlan(G, s.id);
+      const c = plan.baseCost || s.cost(lv);
+      const afford = !!plan.ok;
+      const isOffset = afford && (!!plan.usedOffset || plan.offsetGold > 0);
+      const costParts = [];
+      if (isOffset) {
+        if (plan.goldSpent > 0) costParts.push(plan.goldSpent + '🪙');
+        if (plan.oreSpent > 0) costParts.push(plan.oreSpent + '⚒️');
+        if (plan.heirloomsSpent > 0) costParts.push(plan.heirloomsSpent + '🏺');
+      } else {
+        costParts.push(c.gold + '🪙');
+        if (c.forgeOre > 0) costParts.push(c.forgeOre + '⚒️');
+        if (c.heirlooms > 0) costParts.push(c.heirlooms + '🏺');
+      }
+      const btnText = (en ? (isOffset ? 'Offset (' : 'Upgrade (') : (isOffset ? '直抵强化 (' : '强化 (')) + costParts.join('+') + ')';
       return (
         '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.10);">' +
           '<div style="min-width:170px;flex:1;">' +
-            '<div style="font-weight:800;font-size:13px;color:#fde68a;">' + s.icon + ' ' + s.nameZh + ' <span style="color:#c4b5fd;">Lv.' + lv + '</span></div>' +
-            '<div style="font-size:11.5px;color:#cbd5e1;margin-top:2px;">' + s.descZh + '</div>' +
+            '<div style="font-weight:800;font-size:13px;color:#fde68a;">' + s.icon + ' ' + (en ? (s.nameEn || s.nameZh) : s.nameZh) + ' <span style="color:#c4b5fd;">Lv.' + lv + '</span></div>' +
+            '<div style="font-size:11.5px;color:#cbd5e1;margin-top:2px;">' + (en ? (s.descEn || s.descZh) : s.descZh) + '</div>' +
           '</div>' +
-          '<button type="button" class="q-btn ' + (afford ? 'q-btn-gold' : '') + '" data-abyss-up="' + s.id + '" style="min-height:44px;min-width:118px;font-size:12px;">强化 (' + costParts.join('+') + ')</button>' +
+          '<button type="button" class="q-btn ' + (afford ? 'q-btn-gold' : '') + '" data-abyss-up="' + s.id + '" style="min-height:44px;min-width:118px;font-size:12px;">' + btnText + '</button>' +
         '</div>'
       );
     }).join('');
@@ -329,11 +477,11 @@
       return (
         '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,0.04);border:1px solid rgba(250,204,21,0.22);">' +
           '<div style="min-width:170px;flex:1;">' +
-            '<div style="font-weight:800;font-size:12.5px;color:#fef08a;">' + t.icon + ' ' + t.nameZh + ' (' + lv + '/' + t.maxLv + ')</div>' +
-            '<div style="font-size:11.5px;color:#cbd5e1;">' + t.descZh + '</div>' +
+            '<div style="font-weight:800;font-size:12.5px;color:#fef08a;">' + t.icon + ' ' + (en ? (t.nameEn || t.nameZh) : t.nameZh) + ' (' + lv + '/' + t.maxLv + ')</div>' +
+            '<div style="font-size:11.5px;color:#cbd5e1;">' + (en ? (t.descEn || t.descZh) : t.descZh) + '</div>' +
           '</div>' +
           '<button type="button" class="q-btn ' + (afford ? 'q-btn-coral' : '') + '" data-legacy-up="' + t.id + '" style="min-height:44px;min-width:104px;font-size:12px;"' + (maxed ? ' disabled' : '') + '>' +
-            (maxed ? '已满级' : ('升级 (' + t.costPerLv + '👑)')) +
+            (maxed ? (en ? 'MAX' : '已满级') : ((en ? 'Upgrade (' : '升级 (') + t.costPerLv + '👑)')) +
           '</button>' +
         '</div>'
       );
@@ -342,22 +490,33 @@
     card.innerHTML =
       '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">' +
         '<div>' +
-          '<div style="font-size:15px;font-weight:900;color:#e9d5ff;">🔥 深渊无尽熔炉 & 👑 荣耀传承（无上限终局成长）</div>' +
-          '<div style="font-size:12px;color:#cbd5e1;margin-top:2px;">当前总加成：伤害+' + b.dmgPct + '% · 生命+' + b.maxHpPct + '% · 暴击+' + b.critAdd + '% · 速度+' + b.spdAdd + ' · 收益×' + b.lootMul + '</div>' +
+          '<div style="font-size:15px;font-weight:900;color:#e9d5ff;">' + (en ? '🔥 Abyssal Forge & 👑 Prestige (Surplus Heirlooms/Ore Offset Gold)' : '🔥 深渊无尽熔炉 & 👑 荣耀传承（支持溢出传家宝/精铁直抵金币）') + '</div>' +
+          '<div style="font-size:12px;color:#cbd5e1;margin-top:2px;">' + (en ? ('Total Bonus: DMG+' + b.dmgPct + '% · HP+' + b.maxHpPct + '% · CRIT+' + b.critAdd + '% · SPD+' + b.spdAdd + ' · Loot×' + b.lootMul) : ('当前总加成：伤害+' + b.dmgPct + '% · 生命+' + b.maxHpPct + '% · 暴击+' + b.critAdd + '% · 速度+' + b.spdAdd + ' · 收益×' + b.lootMul)) + '</div>' +
+        '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+          '<button type="button" class="q-btn ' + ((G.heirlooms || 0) >= 5 ? 'q-btn-mint' : '') + '" data-abyss-ex="heirlooms" style="min-height:44px;font-size:12px;padding:6px 12px;"' + ((G.heirlooms || 0) >= 5 ? '' : ' disabled') + '>' + (en ? '🏺 5 Heirlooms→350🪙' : '🏺 5传家宝→350🪙') + '</button>' +
+          '<button type="button" class="q-btn ' + ((G.forgeOre || 0) >= 15 ? 'q-btn-mint' : '') + '" data-abyss-ex="forgeOre" style="min-height:44px;font-size:12px;padding:6px 12px;"' + ((G.forgeOre || 0) >= 15 ? '' : ' disabled') + '>' + (en ? '⚒️ 15 Ore→300🪙' : '⚒️ 15精铁→300🪙') + '</button>' +
         '</div>' +
       '</div>' +
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-bottom:12px;">' + sinksHtml + '</div>' +
       '<div style="padding:10px 12px;border-radius:12px;background:rgba(88,28,135,0.26);border:1px solid rgba(250,204,21,0.38);">' +
         '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
           '<div>' +
-            '<div style="font-weight:900;font-size:13.5px;color:#fde047;">👑 荣耀阶级 ' + G.prestige.rank + ' · 可用荣耀印记：' + G.prestige.points + '</div>' +
-            '<div style="font-size:11.5px;color:#e2e8f0;margin-top:2px;">冠军/暗黑首领击杀进度：' + G.championClears + '/' + PRESTIGE_REQ_CLEARS + '（达标后软重置周目与仓库，永久保留传承天赋并获得 +' + rew + ' 荣耀印记）</div>' +
+            '<div style="font-weight:900;font-size:13.5px;color:#fde047;">' + (en ? ('👑 Prestige Rank ' + G.prestige.rank + ' · Legacy Seals: ' + G.prestige.points) : ('👑 荣耀阶级 ' + G.prestige.rank + ' · 可用荣耀印记：' + G.prestige.points)) + '</div>' +
+            '<div style="font-size:11.5px;color:#e2e8f0;margin-top:2px;">' + (en ? ('Champion/Darkest Boss Clears: ' + G.championClears + '/' + PRESTIGE_REQ_CLEARS + ' (Soft-resets campaign & vault, keeps Legacy Talents permanently and grants +' + rew + ' Seals)') : ('冠军/暗黑首领击杀进度：' + G.championClears + '/' + PRESTIGE_REQ_CLEARS + '（达标后软重置周目与仓库，永久保留传承天赋并获得 +' + rew + ' 荣耀印记）')) + '</div>' +
           '</div>' +
-          '<button type="button" id="btnTriggerPrestigeReset" class="q-btn ' + (ready ? 'q-btn-coral' : '') + '" style="min-height:44px;min-width:152px;font-size:12.5px;"' + (ready ? '' : ' disabled') + '>👑 荣耀软重置 (+' + rew + '印记)</button>' +
+          '<button type="button" id="btnTriggerPrestigeReset" class="q-btn ' + (ready ? 'q-btn-coral' : '') + '" style="min-height:44px;min-width:152px;font-size:12.5px;"' + (ready ? '' : ' disabled') + '>' + (en ? ('👑 Prestige Reset (+' + rew + ' Seals)') : ('👑 荣耀软重置 (+' + rew + '印记)')) + '</button>' +
         '</div>' +
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:7px;">' + talentsHtml + '</div>' +
       '</div>';
 
+    card.querySelectorAll('[data-abyss-ex]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const res = exchangeSurplusToGold(G, btn.getAttribute('data-abyss-ex'), 1);
+        if (res.ok) persistLive();
+        renderAbyssPrestigePanel();
+      });
+    });
     card.querySelectorAll('[data-abyss-up]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         const res = upgradeAbyssSink(G, btn.getAttribute('data-abyss-up'));
@@ -391,6 +550,12 @@
         if (typeof setTimeout === 'function') setTimeout(renderAbyssPrestigePanel, 40);
       });
     }
+    const langBtn = document.getElementById('btnLangHamlet');
+    if (langBtn) {
+      langBtn.addEventListener('click', function () {
+        if (typeof setTimeout === 'function') setTimeout(renderAbyssPrestigePanel, 60);
+      });
+    }
 
   }
 
@@ -407,6 +572,13 @@
     LEGACY_TALENTS: LEGACY_TALENTS,
     PRESTIGE_REQ_CLEARS: PRESTIGE_REQ_CLEARS,
     ensureState: ensureState,
+    SURPLUS_EXCHANGE_RATES: SURPLUS_EXCHANGE_RATES,
+    FORGE_OFFSET_RATES: FORGE_OFFSET_RATES,
+    VETERAN_RECRUIT_TIERS: VETERAN_RECRUIT_TIERS,
+    exchangeSurplusToGold: exchangeSurplusToGold,
+    computeAbyssUpgradePlan: computeAbyssUpgradePlan,
+    getVeteranRecruitSpec: getVeteranRecruitSpec,
+    recruitVeteranHero: recruitVeteranHero,
     upgradeAbyssSink: upgradeAbyssSink,
     computePrestigeReward: computePrestigeReward,
     canPrestige: canPrestige,

@@ -66,7 +66,7 @@
       glossaryTitle: '📖 地牢与战斗术语说明',
       terms: [
         ['站位点（Rank 1–4 & 技能圆点）', '英雄从右到左为前排 1 号位至后排 4 号位；敌人从左到右为 1–4 号位。技能图标下方「金色圆点 → 红色/绿色圆点」分别代表该技能可释放站位与可命中的目标站位。'],
-        ['火把光照（Torchlight 0–100）', '每走一格走廊基础消耗约 4 点光照（随区域与迷雾浮动，进入新房间消耗 4 点）。光照高时我方更安全、侦查率高；光照低（昏暗/幽影/永夜）时敌方更凶猛，但掉落与暴击更高（GLM 狐娘享有低亮额外加成）。点击顶部火把或按 T 可 +25 光照。'],
+        ['火把光照（Torchlight 0–100）', '每走一格走廊基础消耗约 4 点光照（随区域与迷雾浮动，进入新房间消耗 4 点）。光照高时我方更安全、侦查率高；光照低（昏暗/幽影/永夜）时敌方更凶猛，但掉落与暴击更高（GLM GLM 狐狸享有低亮额外加成）。点击顶部火把或按 T 可 +25 光照。'],
         ['压力 / 决心 / 死门（Stress & Death\'s Door）', '英雄压力满 100 时触发决心检定（美德增益或折磨减益），达 200 触发心脏病。生命归 0 时不会立刻阵亡，而是进入「死门」状态，再次受击才会进行致死检定。'],
         ['48 种元素反应（Elemental Reactions）', '完整继承《无限超载》8 元素体系（灼烧/冻结/感电/剧毒/流血/破甲/衰变/虚空）。敌方同时附着 2 种或 3 种元素时立即引爆双元素/三元素共鸣反应，造成巨额伤害或强力控制。'],
         ['10 格装备、2/4/6/8 镇锻套装与职业圣物', '每位英雄可佩戴主副手/防具/饰品共 10 格装备（帽子与武器专注命中/伤害，不提供暴击率；暴击由护腕、饰品、套装与职业圣物提供）。怪物掉落装备作为淬炼强化素材；城镇铁匠铺可定向锻造区域 2/4/6/8 套装与职业先祖圣物，并支持锁词条洗练。'],
@@ -385,7 +385,7 @@
         }
       }
     } catch (e) { console.warn('[DD loadSave] Failed to restore save:', e); }
-    const starterIds = ['gpt_dragon', 'mistral_baguette', 'sd_seed', 'minimax_conch'];
+    const starterIds = ['gpt_dragon', 'mistral_baguette', 'claude_flame', 'minimax_conch'];
     const roster = starterIds.map((id, i) => {
       const inst = recruitHeroInstance(id, () => 0.99);
       inst.uid = 'r_' + (i + 1);
@@ -442,7 +442,7 @@
       hero.injured = true;
       hero.stress = 170;
       addExpLog(`💔 ${hero.zh_name} 探索高压心脏骤停！生命骤降至 1 并负伤！`);
-      showBanner(`💔 ${hero.zh_name} 压力爆表触发心脏骤停！`, true);
+      showBanner(isEn() ? `💔 ${hero.en_name || hero.zh_name} suffered a Heart Attack from max Stress!` : `💔 ${hero.zh_name} 压力爆表触发心脏骤停！`, true);
     }
     return delta;
   }
@@ -681,7 +681,7 @@
       _saveDirty = false;
     } catch (e) {
       if (e && (e.name === 'QuotaExceededError' || e.code === 22)) {
-        try { showBanner('⚠️ 浏览器本地存储空间已满，请先清理低阶装备或导出存档备份！', true); } catch (_) {}
+        try { showBanner(isEn() ? '⚠️ Browser storage is full. Salvage low-tier gear or export a save backup!' : '⚠️ 浏览器本地存储空间已满，请先清理低阶装备或导出存档备份！', true); } catch (_) {}
       }
     }
   }
@@ -701,8 +701,6 @@
   function applyLanguageUI() {
     const t = T();
     document.getElementById('txtAppTitle').textContent = t.appTitle;
-    const backEl = document.getElementById('linkBackOverload');
-    if (backEl) backEl.textContent = t.backOverload;
     document.getElementById('tabStagecoach').textContent = isEn() ? '🏕️ Camp' : '🏕️ 营地';
     document.getElementById('tabBlacksmith').textContent = isEn() ? '⚒️ Forge' : '⚒️ 锻造';
     const _prepHubBtn = document.getElementById('tabPrepHub');
@@ -919,7 +917,7 @@
       debuff: Math.min(160, (base.debuff || 35) + lv * 10 + (b.res_debuff || 0) + tonic),
       move: Math.min(160, (base.move || 35) + lv * 10 + (b.res_move || 0) + tonic),
       deathblow: Math.min(90, Math.max(35, (h.stats.deathblowResist || 75) + lv * 2 + (b.deathblowResist || 0) + (pm.deathblowResist || 0))),
-      virtue: Math.min(75, (h.id === 'longcat_hunter' ? 50 : 25) + (b.virtueBonus || 0) + (pm.virtueBonus || 0)),
+      virtue: Math.min(75, 25 + (b.virtueBonus || 0) + (pm.virtueBonus || 0)),
     };
   }
   function ensureHeroRpgFields(h) {
@@ -992,7 +990,28 @@
   if (!G.saveId) { G.saveId = genSaveId(); anyMigrated = true; }
   if (typeof G.saveSeq !== 'number') { G.saveSeq = 0; anyMigrated = true; }
   if (typeof registerCraftedItems === 'function' && G.craftedItems.length) registerCraftedItems(G.craftedItems);
-  G.roster.forEach(h => { if (ensureHeroRpgFields(h)) anyMigrated = true; });
+  G.roster.forEach(h => {
+    if (ensureHeroRpgFields(h)) anyMigrated = true;
+    const tpl = h && DD_HERO_BY_ID && DD_HERO_BY_ID[h.id];
+    if (tpl) {
+      if (tpl.fixedPassive && (!h.fixedPassive || h.fixedPassive.name !== tpl.fixedPassive.name || h.fixedPassive.desc !== tpl.fixedPassive.desc)) {
+        h.fixedPassive = JSON.parse(JSON.stringify(tpl.fixedPassive));
+        anyMigrated = true;
+      }
+      if (Array.isArray(h.skills) && Array.isArray(tpl.skills)) {
+        const tplSkById = Object.create(null);
+        tpl.skills.forEach(ts => { if (ts && ts.id) tplSkById[ts.id] = ts; });
+        h.skills.forEach(sk => {
+          const ts = sk && sk.id ? tplSkById[sk.id] : null;
+          if (!ts) return;
+          if (!sk.icon && ts.icon) { sk.icon = ts.icon; anyMigrated = true; }
+          else if (ts.icon && sk.icon !== ts.icon) { sk.icon = ts.icon; anyMigrated = true; }
+          if (!sk._evoRenamed && ts.name && sk.name !== ts.name) { sk.name = ts.name; anyMigrated = true; }
+          if (!sk._evoRenamed && ts.desc && sk.desc !== ts.desc) { sk.desc = ts.desc; anyMigrated = true; }
+        });
+      }
+    }
+  });
   if (!G._starterGearV2Granted && G.vault.length <= 14) {
     ['northern_frost', 'celtic_mists'].forEach(rid => {
       for (let i = 0; i < 10; i++) {
@@ -1044,7 +1063,7 @@
     const it = DD_EQUIP_BY_ID[eqId];
     if (!it) return;
     if (it.heroRestrict && hero && it.heroRestrict !== hero.id) {
-      showBanner(`🔒 【${it.name}】为【${it.heroRestrictZh || it.heroRestrict}】职业专属圣物，当前英雄无法穿戴！`, true);
+      showBanner(isEn() ? `🔒 [${it.en_name || it.name}] is exclusive to ${it.heroRestrict || it.heroRestrictZh} and cannot be equipped by this hero!` : `🔒 【${it.name}】为【${it.heroRestrictZh || it.heroRestrict}】职业专属圣物，当前英雄无法穿戴！`, true);
       return;
     }
     if (!canEquipInSlot(it, targetSlotId, hero ? hero.id : null)) return;
@@ -1117,13 +1136,13 @@
     const eqIt = eqId ? DD_EQUIP_BY_ID[eqId] : null;
     if (!eqIt) return;
     if (!eqIt.isCrafted) {
-      showBanner('⚠️ 怪物掉落装备不可强化！仅城镇打造的【Q版镇锻】装备支持强化与套装效果。', true);
+      showBanner(isEn() ? '⚠️ Monster-drop gear cannot be enhanced! Only town-forged gear supports enhancement & set bonuses.' : '⚠️ 怪物掉落装备不可强化！仅城镇打造的【Q版镇锻】装备支持强化与套装效果。', true);
       return;
     }
     const maxEnh = getBlacksmithMaxEnhance();
     const curLv = Math.min(5, Math.max(0, Number(eqIt.enhanceLv != null ? eqIt.enhanceLv : (hero.enhanceMap[eqIt.id] || 0))));
     if (curLv >= maxEnh) {
-      showBanner(`⚒️ 已达当前铁匠铺上限 (+${maxEnh})，请先升级城镇铁匠铺设施！`, true);
+      showBanner(isEn() ? `⚒️ Reached current Blacksmith cap (+${maxEnh}). Upgrade the Blacksmith first!` : `⚒️ 已达当前铁匠铺上限 (+${maxEnh})，请先升级城镇铁匠铺设施！`, true);
       return;
     }
     const goldCost = 100 + curLv * 85;
@@ -1132,7 +1151,7 @@
     const useOreFallback = (matIdx === -1);
     const totalOreNeed = oreCost + (useOreFallback ? 8 : 0);
     if (G.gold < goldCost) {
-      showBanner(`⚠️ 金币不足（需要 ${goldCost}G）！`, true);
+      showBanner(isEn() ? `⚠️ Not enough Gold (need ${goldCost}G)!` : `⚠️ 金币不足（需要 ${goldCost}G）！`, true);
       return;
     }
     if ((G.forgeOre || 0) < totalOreNeed) {
@@ -1152,7 +1171,7 @@
       if (ci) ci.enhanceLv = curLv + 1;
     }
     hero.hp = Math.min(getHeroMaxHp(hero), hero.hp + 4);
-    showBanner(`🔨 强化成功！【${eqIt.name}】升至 +${curLv + 1}（消耗 ${goldCost}G${totalOreNeed > 0 ? ` + ${totalOreNeed}⚒️` : ''}${sacIt ? ` + 素材「${sacIt.name}」` : '（精铁替代素材）'}）`);
+    showBanner(isEn() ? `🔨 Enhanced [${eqIt.en_name || eqIt.name}] to +${curLv + 1} (cost ${goldCost}G${totalOreNeed > 0 ? ` + ${totalOreNeed}⚒️` : ''}${sacIt ? ` + fodder [${sacIt.en_name || sacIt.name}]` : ' (Ore substitute)'})` : `🔨 强化成功！【${eqIt.name}】升至 +${curLv + 1}（消耗 ${goldCost}G${totalOreNeed > 0 ? ` + ${totalOreNeed}⚒️` : ''}${sacIt ? ` + 素材「${sacIt.name}」` : '（精铁替代素材）'}）`);
     persist();
     if (!document.getElementById('equipScreenView').classList.contains('hidden')) renderEquipScreen();
   }
@@ -1161,7 +1180,7 @@
     const cc = getCraftCost();
     const goldCost = cc.gold, oreCost = cc.ore, hlCost = cc.heirlooms || 2;
     if (G.gold < goldCost || (G.forgeOre || 0) < oreCost || (G.heirlooms || 0) < hlCost) {
-      showBanner(`⚠️ 打造套装装备需要 ${goldCost}🪙 + ${oreCost}⚒️ + ${hlCost}🏺 传家宝！`, true);
+      showBanner(isEn() ? `⚠️ Forging Set Gear requires ${goldCost}🪙 + ${oreCost}⚒️ + ${hlCost}🏺 Heirlooms!` : `⚠️ 打造套装装备需要 ${goldCost}🪙 + ${oreCost}⚒️ + ${hlCost}🏺 传家宝！`, true);
       return;
     }
     const slotId = (eqSelectedSlotId && DD_SLOT_BY_ID[eqSelectedSlotId]) ? eqSelectedSlotId : 'weapon_l';
@@ -1198,15 +1217,15 @@
   function craftClassRelicForHero(hero) {
     if (!hero || typeof craftClassRelicEquipment !== 'function' || typeof DD_CLASS_RELIC_BY_HERO === 'undefined') return;
     const cs = DD_CLASS_RELIC_BY_HERO[hero.id];
-    if (!cs) { showBanner('⚠️ 未找到该英雄的职业圣物图谱！', true); return; }
+    if (!cs) { showBanner(isEn() ? '⚠️ Class Relic blueprint not found for this hero!' : '⚠️ 未找到该英雄的职业圣物图谱！', true); return; }
     const bLv = (G.facilities && G.facilities.blacksmith) || 1;
     const cost = getClassRelicCraftCost();
     if (bLv < cost.reqBsLv) {
-      showBanner(`🔒 锻造职业专属先祖圣物需将城镇「铁匠铺」升级至 Lv.${cost.reqBsLv}！`, true);
+      showBanner(isEn() ? `🔒 Forging Ancestral Class Relics requires Blacksmith Lv.${cost.reqBsLv}!` : `🔒 锻造职业专属先祖圣物需将城镇「铁匠铺」升级至 Lv.${cost.reqBsLv}！`, true);
       return;
     }
     if (G.gold < cost.gold || (G.forgeOre || 0) < cost.ore || (G.heirlooms || 0) < cost.heirlooms || (G.bossRelics || 0) < cost.bossRelics) {
-      showBanner(`⚠️ 需要 ${cost.gold}🪙 + ${cost.ore}⚒️ + ${cost.heirlooms}🏺 + ${cost.bossRelics}💎 首领印记（讨伐区域首领掉落）！`, true);
+      showBanner(isEn() ? `⚠️ Requires ${cost.gold}🪙 + ${cost.ore}⚒️ + ${cost.heirlooms}🏺 + ${cost.bossRelics}💎 Boss Seals (dropped by Region Bosses)!` : `⚠️ 需要 ${cost.gold}🪙 + ${cost.ore}⚒️ + ${cost.heirlooms}🏺 + ${cost.bossRelics}💎 首领印记（讨伐区域首领掉落）！`, true);
       return;
     }
     // Smartly pick whichever of the 2 class pieces the hero doesn't own yet
@@ -1220,7 +1239,7 @@
       if (it && it.isClassRelic && it.heroRestrict === hero.id) ownedSlots.add(it.slot);
     });
     if (ownedSlots.has('acc_c') && ownedSlots.has(cs.sigSlot)) {
-      showBanner(`👑 ${hero.zh_name} 已集齐两件先祖圣物！`);
+      showBanner(isEn() ? `👑 ${hero.en_name || hero.zh_name} already owns both Ancestral Relics!` : `👑 ${hero.zh_name} 已集齐两件先祖圣物！`);
       return;
     }
     let targetSlot = 'acc_c';
@@ -1237,7 +1256,7 @@
     G.craftedItems.push(crafted);
     G.vault.unshift(crafted.id);
     eqCatFilter = 'all';
-    showBanner(`👑 先祖职业圣物锻造成功！【${crafted.name}】（${cs.zh} 2件套组件）已入库！`);
+    showBanner(isEn() ? `👑 Ancestral Class Relic forged: [${crafted.en_name || crafted.name}] (${cs.en || cs.zh} 2pc set) added to Vault!` : `👑 先祖职业圣物锻造成功！【${crafted.name}】（${cs.zh} 2件套组件）已入库！`);
     persist();
     if (!document.getElementById('equipScreenView').classList.contains('hidden')) renderEquipScreen();
   }
@@ -1274,10 +1293,7 @@
     gemini_cat:       { bg: '../assets/dd_eq_bg/eq_bg_gemini_prism.webp',     accent: '#f9a8d4', border: '#db2777', glow: 'rgba(244,114,182,0.48)', header: 'linear-gradient(180deg, rgba(58,18,56,0.92), rgba(30,10,34,0.94))',  panel: 'linear-gradient(180deg, rgba(44,14,44,0.78), rgba(22,8,26,0.88))',  slot: 'rgba(36,12,38,0.84)',  emblem: '🔮', zh: '双子星棱殿 · 幻彩镜台', en: 'Twin-Star Prism Dais' },
     grok_vamp:        { bg: '../assets/dd_eq_bg/eq_bg_grok_vamp.webp',   accent: '#fda4af', border: '#be123c', glow: 'rgba(244,63,94,0.50)',   header: 'linear-gradient(180deg, rgba(56,12,24,0.92), rgba(28,7,14,0.94))',   panel: 'linear-gradient(180deg, rgba(42,10,18,0.78), rgba(20,5,10,0.88))',  slot: 'rgba(34,8,16,0.84)',   emblem: '🦇', zh: '猩红古堡 · 永夜血厅',   en: 'Crimson Manor Hall' },
     mimo_jester:      { bg: '../assets/dd_eq_bg/eq_bg_mimo_theater.webp',     accent: '#fb7185', border: '#9f1239', glow: 'rgba(251,113,133,0.50)', header: 'linear-gradient(180deg, rgba(52,14,32,0.92), rgba(26,8,18,0.94))',   panel: 'linear-gradient(180deg, rgba(38,10,24,0.78), rgba(18,6,14,0.88))',  slot: 'rgba(32,9,20,0.84)',   emblem: '🎭', zh: '天鹅绒暗夜剧场 · 绯红帷幕', en: 'Nocturne Velvet Stage' },
-    sd_seed:          { bg: '../assets/dd_eq_bg/eq_bg_sd_seed.webp',     accent: '#86efac', border: '#16a34a', glow: 'rgba(74,222,128,0.46)',  header: 'linear-gradient(180deg, rgba(12,48,26,0.92), rgba(7,26,16,0.94))',   panel: 'linear-gradient(180deg, rgba(10,36,20,0.78), rgba(6,20,12,0.88))',  slot: 'rgba(8,30,18,0.84)',   emblem: '🌿', zh: '翡翠灵林 · 万物之根',   en: 'Emerald World-Root Glade' },
     llama_alpaca:     { bg: '../assets/dd_eq_bg/eq_bg_llama_meadow.webp',     accent: '#bef264', border: '#65a30d', glow: 'rgba(163,230,53,0.46)',  header: 'linear-gradient(180deg, rgba(28,48,14,0.92), rgba(16,28,8,0.94))',   panel: 'linear-gradient(180deg, rgba(22,36,12,0.78), rgba(12,20,7,0.88))',  slot: 'rgba(18,30,10,0.84)',  emblem: '🦙', zh: '卢恩星光草原 · 游侠牧场', en: 'Starlit Runic Meadow' },
-    longcat_hunter:   { bg: '../assets/dd_eq_bg/eq_bg_longcat_canopy.webp',   accent: '#6ee7b7', border: '#059669', glow: 'rgba(52,211,153,0.46)',  header: 'linear-gradient(180deg, rgba(10,46,36,0.92), rgba(6,26,22,0.94))',   panel: 'linear-gradient(180deg, rgba(8,36,28,0.78), rgba(5,20,16,0.88))',   slot: 'rgba(7,30,24,0.84)',   emblem: '🏹', zh: '苍月树冠猎坛 · 月影古林', en: 'Moonshadow Canopy Altar' },
-    wenxin_antique:   { bg: '../assets/dd_eq_bg/eq_bg_wenxin_antique.webp',    accent: '#fde68a', border: '#b45309', glow: 'rgba(251,191,36,0.48)',  header: 'linear-gradient(180deg, rgba(58,34,12,0.92), rgba(30,18,7,0.94))',   panel: 'linear-gradient(180deg, rgba(44,26,10,0.78), rgba(22,13,6,0.88))',  slot: 'rgba(36,21,8,0.84)',   emblem: '🏺', zh: '鎏金青花藏阁 · 丹青古殿', en: 'Gilded Porcelain Pavilion' },
     glm_fox:          { bg: '../assets/dd_eq_bg/eq_bg_glm_lantern.webp',      accent: '#fdba74', border: '#c2410c', glow: 'rgba(251,146,60,0.48)',  header: 'linear-gradient(180deg, rgba(64,28,14,0.92), rgba(34,14,8,0.94))',   panel: 'linear-gradient(180deg, rgba(48,20,10,0.78), rgba(24,10,6,0.88))',  slot: 'rgba(38,16,9,0.84)',   emblem: '🦊', zh: '朱灯狐影竹院 · 幽火回廊', en: 'Foxfire Lantern Courtyard' },
     mistral_baguette: { bg: '../assets/dd_eq_bg/eq_bg_mistral_baguette.webp',  accent: '#fef08a', border: '#a16207', glow: 'rgba(250,204,21,0.48)',  header: 'linear-gradient(180deg, rgba(54,38,14,0.92), rgba(28,20,8,0.94))',   panel: 'linear-gradient(180deg, rgba(40,28,11,0.78), rgba(20,14,6,0.88))',  slot: 'rgba(34,24,10,0.84)',  emblem: '🥖', zh: '鎏金骑士庭院 · 烘炉圣堂', en: 'Gilded Hearth Courtyard' }
   };
@@ -1537,7 +1553,7 @@
       const evoPassive = evoKit ? evoKit.passive : null;
       const nextReq = evoStage === 0 ? 6 : 14;
       const counts = hero.skillUseCounts || {};
-      const fpObj = hero.fixedPassive || (DD_HERO_BY_ID[hero.id] && DD_HERO_BY_ID[hero.id].fixedPassive) || null;
+      const fpObj = (DD_HERO_BY_ID[hero.id] && DD_HERO_BY_ID[hero.id].fixedPassive) || hero.fixedPassive || null;
       const pdQuirkChips = window.DDSystems ? [
         ...(hero.posQuirks || []).map(q => {
           const def = DDSystems.DD_QUIRK_BY_ID[q.id];
@@ -1772,7 +1788,7 @@
     }, (idx) => {
       const it = DD_EQUIP_BY_ID[G.vault[idx]];
       if (it && (it.rarity === 'mythic' || it.rarity === 'legendary' || (it.enhanceLv || 0) > 0)) {
-        openConfirmModal('♻️ 确认分解高阶装备', `确定要分解【${it.name}】(${it.rarityZh}${(it.enhanceLv || 0) > 0 ? ' +' + it.enhanceLv : ''}) 吗？分解后无法撤销。`, () => salvageVaultItem(idx));
+        openConfirmModal(isEn() ? '♻️ Confirm High-Tier Salvage' : '♻️ 确认分解高阶装备', isEn() ? `Salvage [${it.en_name || it.name}] (${it.rarity}${(it.enhanceLv || 0) > 0 ? ' +' + it.enhanceLv : ''})? This cannot be undone.` : `确定要分解【${it.name}】(${it.rarityZh}${(it.enhanceLv || 0) > 0 ? ' +' + it.enhanceLv : ''}) 吗？分解后无法撤销。`, () => salvageVaultItem(idx));
       } else salvageVaultItem(idx);
     });
   }
@@ -1799,8 +1815,8 @@
         kept.push(id);
       }
     });
-    if (!count) { showBanner('仓库中已无多余低阶装备可清理（已保护已穿戴/锁定/遗物/强化/锻造装及 5 件素材）'); return; }
-    openConfirmModal('♻️ 确认批量分解低阶装备', `即将分解 ${count} 件低阶未锁定普通掉落装（自动保留 ${reservedFodder} 件强化素材，绝不误删已穿戴/锁定/职业遗物/已强化装备），预计获得 +${goldSum}G 与 +${oreSum} 精铁。确认执行？`, () => { G.vault = kept; G.gold += goldSum; G.forgeOre = (G.forgeOre || 0) + oreSum; persist(); renderEquipScreen(); showBanner(`♻️ 批量分解 ${count} 件低阶装备（保留 ${reservedFodder} 件素材），获得 +${goldSum}G 与 +${oreSum} 精铁！`); });
+    if (!count) { showBanner(isEn() ? 'No spare low-tier gear to salvage (equipped/locked/relic/enhanced/crafted gear & 5 fodder kept).' : '仓库中已无多余低阶装备可清理（已保护已穿戴/锁定/遗物/强化/锻造装及 5 件素材）'); return; }
+    openConfirmModal(isEn() ? '♻️ Confirm Batch Salvage' : '♻️ 确认批量分解低阶装备', isEn() ? `Salvage ${count} unlocked low-tier items (${reservedFodder} fodder auto-kept; equipped/locked/relic/enhanced items protected) for +${goldSum}G and +${oreSum} Ore?` : `即将分解 ${count} 件低阶未锁定普通掉落装（自动保留 ${reservedFodder} 件强化素材，绝不误删已穿戴/锁定/职业遗物/已强化装备），预计获得 +${goldSum}G 与 +${oreSum} 精铁。确认执行？`, () => { G.vault = kept; G.gold += goldSum; G.forgeOre = (G.forgeOre || 0) + oreSum; persist(); renderEquipScreen(); showBanner(isEn() ? `♻️ Batch salvaged ${count} low-tier items (${reservedFodder} fodder kept): +${goldSum}G, +${oreSum} Ore!` : `♻️ 批量分解 ${count} 件低阶装备（保留 ${reservedFodder} 件素材），获得 +${goldSum}G 与 +${oreSum} 精铁！`); });
   };
   document.getElementById('btnEqAutoWear').onclick = () => {
     const hero = G.roster.find(h => h.uid === eqSelectedHeroUid);

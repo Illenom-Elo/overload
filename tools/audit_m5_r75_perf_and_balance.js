@@ -148,8 +148,8 @@ function main() {
   const meso = regions.find((r) => r.id === 'mesoamerica_eclipse');
   const squads = [
     ['ds_whale', 'claude_flame', 'gemini_cat', 'grok_vamp'],
-    ['gpt_dragon', 'sd_seed', 'kimi_moon', 'glm_fox'],
-    ['qwen_summon', 'minimax_conch', 'wenxin_antique', 'mistral_baguette'],
+    ['gpt_dragon', 'minimax_conch', 'kimi_moon', 'glm_fox'],
+    ['qwen_summon', 'minimax_conch', 'ds_whale', 'mistral_baguette'],
   ];
   let mesoWins = 0;
   let mesoTotal = 0;

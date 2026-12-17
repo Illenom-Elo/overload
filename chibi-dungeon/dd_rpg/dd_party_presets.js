@@ -5,6 +5,16 @@
   const LS_PRESETS_KEY = 'dd_party_presets_v1';
   const MAX_SLOTS = 3;
   const DEFAULT_NAMES = ['预设一 · 攻坚队', '预设二 · 速刷队', '预设三 · 备战组'];
+  const DEFAULT_NAMES_EN = ['Preset 1 · Boss Push', 'Preset 2 · Speed Farm', 'Preset 3 · Reserve'];
+  function _isEn() {
+    try {
+      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') return true;
+      if (global.localStorage && global.localStorage.getItem('dd_lang') === 'en') return true;
+      if (global.__DD_LANG__ === 'en') return true;
+    } catch (_) {}
+    return false;
+  }
+
 
   let _mem = Object.create(null);
 
@@ -63,11 +73,11 @@
     const roster = typeof api.getRoster === 'function' ? (api.getRoster() || []) : [];
     const names = uids.map(function (u) {
       const h = roster.find(function (x) { return x && x.uid === u; });
-      return h ? (h.zh_name || h.id || u) : u;
+      return h ? (_isEn() ? (h.en_name || h.zh_name || h.id || u) : (h.zh_name || h.id || u)) : u;
     });
     const slots = loadPresets();
     slots[idx] = {
-      name: String(customName || (slots[idx] && slots[idx].name) || DEFAULT_NAMES[idx]).slice(0, 24),
+      name: String(customName || (slots[idx] && slots[idx].name) || (_isEn() ? DEFAULT_NAMES_EN[idx] : DEFAULT_NAMES[idx])).slice(0, 24),
       uids: uids,
       names: names,
       savedAt: Date.now(),
@@ -138,19 +148,22 @@
     );
     card.style.display = isOnboardingNew ? 'none' : '';
 
+    const en = _isEn();
     const slots = loadPresets();
     const rowsHtml = [0, 1, 2].map(function (i) {
       const s = slots[i];
-      const members = s ? (s.names && s.names.length ? s.names.join(' · ') : s.uids.length + ' 名英雄') : '空槽位（可将当前出战小队一键存入）';
+      const defName = en ? DEFAULT_NAMES_EN[i] : DEFAULT_NAMES[i];
+      const dispName = s ? (en && DEFAULT_NAMES.indexOf(s.name) >= 0 ? DEFAULT_NAMES_EN[DEFAULT_NAMES.indexOf(s.name)] : s.name) : defName;
+      const members = s ? (s.names && s.names.length ? s.names.join(' · ') : (en ? s.uids.length + ' hero(es)' : s.uids.length + ' 名英雄')) : (en ? 'Empty slot (save current party in 1 tap)' : '空槽位（可将当前出战小队一键存入）');
       return (
         '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.10);">' +
           '<div style="min-width:170px;flex:1;">' +
-            '<div style="font-weight:800;font-size:13px;color:#fde68a;">' + (s ? s.name : DEFAULT_NAMES[i]) + '</div>' +
+            '<div style="font-weight:800;font-size:13px;color:#fde68a;">' + dispName + '</div>' +
             '<div style="font-size:11.5px;color:#cbd5e1;margin-top:2px;">' + members + '</div>' +
           '</div>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-            '<button type="button" class="q-btn" data-preset-save="' + i + '" style="min-height:44px;min-width:66px;font-size:12px;">💾 存入</button>' +
-            '<button type="button" class="q-btn ' + (s ? 'q-btn-gold' : '') + '" data-preset-apply="' + i + '" style="min-height:44px;min-width:86px;font-size:12px;"' + (s ? '' : ' disabled') + '>⚔️ 一键上阵</button>' +
+            '<button type="button" class="q-btn" data-preset-save="' + i + '" style="min-height:44px;min-width:66px;font-size:12px;">' + (en ? '💾 Save' : '💾 存入') + '</button>' +
+            '<button type="button" class="q-btn ' + (s ? 'q-btn-gold' : '') + '" data-preset-apply="' + i + '" style="min-height:44px;min-width:86px;font-size:12px;"' + (s ? '' : ' disabled') + '>' + (en ? '⚔️ Deploy' : '⚔️ 一键上阵') + '</button>' +
             (s ? '<button type="button" class="q-btn q-btn-coral" data-preset-clear="' + i + '" style="min-height:44px;min-width:56px;font-size:12px;">✕</button>' : '') +
           '</div>' +
         '</div>'
@@ -159,7 +172,7 @@
 
     card.innerHTML =
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
-        '<strong style="font-size:13.5px;color:#fde047;">🛡️ 4 人出战阵容预设（3 槽位一键切换）</strong>' +
+        '<strong style="font-size:13.5px;color:#fde047;">' + (en ? '🛡️ 4-Hero Party Presets (3-Slot 1-Tap Swap)' : '🛡️ 4 人出战阵容预设（3 槽位一键切换）') + '</strong>' +
       '</div>' +
       '<div style="display:grid;gap:8px;">' + rowsHtml + '</div>';
 

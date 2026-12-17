@@ -14,15 +14,70 @@
     div.textContent = text; const _pup = el.querySelector('.chibi4k-puppet'); const _cSig = _pup && HERO_SIGNATURE_VFX[_pup.dataset.heroId]; if (_cSig && _cSig.colors) { div.style.borderColor = _cSig.colors[0]; div.style.boxShadow = `0 0 12px ${_cSig.colors[0]}66`; }
     if (window.DDEvents) { DDEvents.emit('vfx:callout', { el: div, unitUid: unitUid }); if (cls === 'heal') DDEvents.emit('combat:heal', {}); else if (cls === 'stress') DDEvents.emit('combat:stress', {}); }
     const ox = existing > 0 ? (existing % 2 === 1 ? 14 : -14) : 0, oy = existing > 0 ? (-existing * 22) : 0;
+    if (!_usePool) host.appendChild(div);
     if (useLayer) {
-      const cx = Math.min(Math.max(52, Math.round(uRect.left - vRect.left + uRect.width * 0.5)), Math.max(52, Math.round(vRect.width - 52)));
-      const cy = Math.max(54, Math.round(uRect.top - vRect.top + uRect.height * 0.08));
       div.style.left = '0'; div.style.top = '0';
-      div.style.setProperty('--co-x', `${cx + ox}px`); div.style.setProperty('--co-y', `${cy + oy}px`);
+      const _rawW = Math.max(div.offsetWidth || 0, String(text || '').length * (cls === 'crit' ? 14 : 11) + 12);
+      const _rawH = Math.max(div.offsetHeight || 0, cls === 'crit' ? 28 : 22);
+      const _bw = Math.ceil(_rawW * 1.28) + 6;
+      const _bh = Math.ceil(_rawH * 1.28) + 6;
+      const _halfW = Math.ceil(_bw * 0.5);
+      let _cx = Math.round(uRect.left - vRect.left + uRect.width * 0.5) + ox;
+      _cx = Math.min(Math.max(_halfW + 4, _cx), Math.max(_halfW + 4, Math.floor(vRect.width - _halfW) - 4));
+      const _tbEl = document.querySelector('#stageViewport .stage-topbar');
+      const _tbFloor = Math.max(44, (_tbEl && _tbEl.getBoundingClientRect ? Math.ceil(_tbEl.getBoundingClientRect().bottom - vRect.top) + 4 : 54));
+      let _cy = Math.max(_tbFloor, Math.round(uRect.top - vRect.top + uRect.height * 0.08) + oy);
+      const _occ = [];
+      const _liveNodes = host.querySelectorAll ? host.querySelectorAll('.float-callout') : [];
+      for (let _i = 0; _i < _liveNodes.length; _i++) {
+        const _o = _liveNodes[_i];
+        if (_o === div || !_o.isConnected) continue;
+        if (_o.style && _o.style.display === 'none') continue;
+        if (_o._coBox) {
+          _occ.push(_o._coBox);
+        } else if (_o.getBoundingClientRect) {
+          const _or = _o.getBoundingClientRect();
+          if (_or.width > 1 && _or.height > 1) {
+            _occ.push({
+              l: _or.left - vRect.left - 3,
+              r: _or.right - vRect.left + 3,
+              t: _or.top - vRect.top - 3,
+              b: _or.bottom - vRect.top + 3,
+            });
+          }
+        }
+      }
+      const _hitsAny = (x, y) => {
+        const l = x - _halfW, r = x + _halfW, t = y - 3, b = y + _bh;
+        for (let _j = 0; _j < _occ.length; _j++) {
+          const o = _occ[_j];
+          if (!(r <= o.l || l >= o.r || b <= o.t || t >= o.b)) return true;
+        }
+        return false;
+      };
+      if (_occ.length && _hitsAny(_cx, _cy)) {
+        let _placed = false;
+        const _stepY = _bh + 4;
+        for (let _k = 1; _k <= 10; _k++) {
+          const _upY = _cy - _k * _stepY;
+          if (_upY >= _tbFloor && !_hitsAny(_cx, _upY)) { _cy = _upY; _placed = true; break; }
+          const _dnY = _cy + _k * _stepY;
+          if (_dnY + _bh <= vRect.height - 4 && !_hitsAny(_cx, _dnY)) { _cy = _dnY; _placed = true; break; }
+        }
+        if (!_placed) {
+          for (let _s = 1; _s <= 4 && !_placed; _s++) {
+            for (const _dir of [-1, 1]) {
+              const _tx = Math.min(Math.max(_halfW + 4, _cx + _dir * _s * (_bw * 0.55)), Math.max(_halfW + 4, Math.floor(vRect.width - _halfW) - 4));
+              if (!_hitsAny(_tx, _cy)) { _cx = Math.round(_tx); _placed = true; break; }
+            }
+          }
+        }
+      }
+      div._coBox = { l: _cx - _halfW, r: _cx + _halfW, t: _cy - 3, b: _cy + _bh };
+      div.style.setProperty('--co-x', `${_cx}px`); div.style.setProperty('--co-y', `${_cy}px`);
     } else if (existing > 0) {
       div.style.setProperty('--co-x', `${ox}px`); div.style.setProperty('--co-y', `${oy}px`);
     }
-    if (!_usePool) host.appendChild(div);
     if (_usePool && useLayer && typeof window.DDObjectPools.spawnBurst === 'function') {
       const _pCol = (_cSig && _cSig.colors && _cSig.colors[0]) || (cls === 'heal' ? '#4ade80' : (cls === 'crit' ? '#fde047' : '#f8fafc'));
       const _bx = Math.min(Math.max(52, Math.round(uRect.left - vRect.left + uRect.width * 0.5)), Math.max(52, Math.round(vRect.width - 52)));
@@ -30,12 +85,14 @@
       window.DDObjectPools.spawnBurst(_bx, _by, _pCol, cls === 'crit' ? 14 : 8, document.getElementById('stageViewport'));
     }
     const _coTimer = setTimeout(() => {
+      div._coBox = null;
       if (_usePool) window.DDObjectPools.releaseCallout(div);
       else div.remove();
       cntMap[unitUid] = Math.max(0, (cntMap[unitUid] || 1) - 1);
     }, Math.round(1080 / Math.max(1, speedMult)));
     if (_usePool) div._poolTimer = _coTimer;
   }
+  if (typeof window !== 'undefined') window.__DD_SPAWN_CALLOUT__ = spawnCallout;
 
   function resolveVfxPath(name) {
     const p = `../assets/dd_vfx/${name}.webp`;
@@ -52,15 +109,12 @@
     claude_flame:     { vfx: 'vfx_hero_sunflower_flare',   shape: 'petal',    colors: ['#fde047', '#fb923c', '#fef9c3'], motion: 'cast',   elem: 'burn'   },
     gemini_cat:       { vfx: 'vfx_hero_twin_prism',        shape: 'star',     colors: ['#f472b6', '#c084fc', '#67e8f9'], motion: 'rush',   elem: 'shock'  },
     grok_vamp:        { vfx: 'vfx_hero_crimson_bats',      shape: 'bat',      colors: ['#f43f5e', '#9f1239', '#fda4af'], motion: 'ranged', elem: 'bleed'  },
-    sd_seed:          { vfx: 'vfx_hero_worldseed_bloom',   shape: 'prism',    colors: ['#4ade80', '#38bdf8', '#fde047'], motion: 'cast',   elem: 'poison' },
     minimax_conch:    { vfx: 'vfx_hero_coral_aria',        shape: 'ring',     colors: ['#2dd4bf', '#99f6e4', '#38bdf8'], motion: 'support',elem: 'heal'   },
     kimi_moon:        { vfx: 'vfx_hero_lunar_crescent',    shape: 'crescent', colors: ['#d8b4fe', '#f5f3ff', '#9333ea'], motion: 'ranged', elem: 'sunder' },
     glm_fox:          { vfx: 'vfx_hero_foxfire_lantern',   shape: 'orb',      colors: ['#fb923c', '#c084fc', '#fef08a'], motion: 'cast',   elem: 'curse'  },
     qwen_summon:      { vfx: 'vfx_hero_astral_swarm',      shape: 'rune',     colors: ['#818cf8', '#38bdf8', '#e0e7ff'], motion: 'cast',   elem: 'shock'  },
-    wenxin_antique:   { vfx: 'vfx_hero_porcelain_shatter', shape: 'shard',    colors: ['#60a5fa', '#fef3c7', '#fbbf24'], motion: 'slam',   elem: 'void'   },
     mistral_baguette: { vfx: 'vfx_hero_baguette_fencing',  shape: 'spark',    colors: ['#fde047', '#f59e0b', '#ffffff'], motion: 'rush',   elem: 'sunder' },
     llama_alpaca:     { vfx: 'vfx_hero_runic_chord',       shape: 'note',     colors: ['#a3e635', '#4ade80', '#fef08a'], motion: 'ranged', elem: 'shock'  },
-    longcat_hunter:   { vfx: 'vfx_hero_moon_claw',         shape: 'claw',     colors: ['#34d399', '#fef08a', '#059669'], motion: 'rush',   elem: 'bleed'  },
     mimo_jester:      { vfx: 'vfx_hero_velvet_encore',     shape: 'heart',    colors: ['#fb7185', '#f472b6', '#fde047'], motion: 'cast',   elem: 'curse'  },
   };
 
@@ -80,95 +134,77 @@
   // shared identically by live dungeon combat AND the paper-doll skill demo!
   const HERO_SKILL_ACTION_MAP = {
     // 1. DS 鲸鱼女仆 (ds_whale)
-    ds_1:  { motion: 'execute', vfx: 'vfx_hero_whale_tide',       elem: 'sunder', labelZh: '💥 惊涛鲸尾斩' },
-    ds_2:  { motion: 'heal',    vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '✨ 沧澜潮幕盾' },
-    ds_3:  { motion: 'guard',   vfx: 'vfx_guard',                 elem: 'buff',   labelZh: '🛡️ 苦修代承契' },
-    ds_4:  { motion: 'heal',    vfx: 'vfx_heal',                  elem: 'heal',   labelZh: '💚 净潮安神茶' },
-    ds_5:  { motion: 'rush',    vfx: 'vfx_ice',                   elem: 'freeze', labelZh: '⚔️ 极渊寒流扫' },
+    ds_1:  { motion: 'execute', vfx: 'vfx_hero_whale_tide',       elem: 'sunder', labelZh: '🐋 甩尾拍浪击' },
+    ds_2:  { motion: 'heal',    vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '🌊 水幕潮墙盾' },
+    ds_3:  { motion: 'guard',   vfx: 'vfx_guard',                 elem: 'buff',   labelZh: '🛡️ 挺身护主链' },
+    ds_4:  { motion: 'heal',    vfx: 'vfx_heal',                  elem: 'heal',   labelZh: '🍵 海盐安神茶' },
+    ds_5:  { motion: 'rush',    vfx: 'vfx_ice',                   elem: 'freeze', labelZh: '❄️ 深海寒流扫' },
     // 2. GPT 龙娘 (gpt_dragon)
-    gpt_1: { motion: 'cast',    vfx: 'vfx_hero_dragon_breath',    elem: 'burn',   labelZh: '🔥 炽翼龙息焰' },
-    gpt_2: { motion: 'guard',   vfx: 'vfx_guard',                 elem: 'buff',   labelZh: '🛡️ 腾空龙鳞甲' },
-    gpt_3: { motion: 'rush',    vfx: 'vfx_shield_bash',           elem: 'sunder', labelZh: '⚔️ 逆鳞坠天爆' },
-    gpt_4: { motion: 'heal',    vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '✨ 苍穹龙威吼' },
-    gpt_5: { motion: 'rush',    vfx: 'vfx_shield_bash',           elem: 'sunder', labelZh: '⚔️ 裂地逆鳞冲' },
-    // 3. Claude 向日葵娘 (claude_flame)
-    cla_1: { motion: 'cast',    vfx: 'vfx_hero_sunflower_flare',  elem: 'burn',   labelZh: '🔥 焚典日冕罚' },
-    cla_2: { motion: 'cast',    vfx: 'vfx_fire',                  elem: 'burn',   labelZh: '🔥 向阳齐燃火' },
-    cla_3: { motion: 'cast',    vfx: 'vfx_light',                 elem: 'burn',   labelZh: '☀️ 燃血明炬照' },
-    cla_4: { motion: 'detonate',vfx: 'vfx_bomb',                  elem: 'burn',   labelZh: '💥 圣焰耀斑爆' },
-    cla_5: { motion: 'heal',    vfx: 'vfx_heal',                  elem: 'heal',   labelZh: '💚 暖阳心火盾' },
+    gpt_1: { motion: 'cast',    vfx: 'vfx_hero_dragon_breath',    elem: 'burn',   labelZh: '🔥 喷火龙息扫' },
+    gpt_2: { motion: 'guard',   vfx: 'vfx_guard',                 elem: 'buff',   labelZh: '🪽 展翼硬鳞甲' },
+    gpt_3: { motion: 'rush',    vfx: 'vfx_shield_bash',           elem: 'sunder', labelZh: '☄️ 俯冲砸地爆' },
+    gpt_4: { motion: 'heal',    vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '📢 巨龙震地吼' },
+    gpt_5: { motion: 'rush',    vfx: 'vfx_shield_bash',           elem: 'sunder', labelZh: '💥 裂地冲锋撞' },
+    // 3. 克劳德 (claude_flame)
+    cla_1: { motion: 'cast',    vfx: 'vfx_hero_sunflower_flare',  elem: 'burn',   labelZh: '☀️ 烧炬日冕罚' },
+    cla_2: { motion: 'cast',    vfx: 'vfx_fire',                  elem: 'burn',   labelZh: '🌻 向阳花瓣火' },
+    cla_3: { motion: 'cast',    vfx: 'vfx_light',                 elem: 'burn',   labelZh: '🕯️ 燃血点亮灯' },
+    cla_4: { motion: 'detonate',vfx: 'vfx_bomb',                  elem: 'burn',   labelZh: '💥 火炬耀斑爆' },
+    cla_5: { motion: 'heal',    vfx: 'vfx_heal',                  elem: 'heal',   labelZh: '🛡️ 暖阳护心盾' },
     // 4. Gemini 星辰猫娘 (gemini_cat)
-    gem_1: { motion: 'retreat', vfx: 'vfx_status_stealth',        elem: 'void',   labelZh: '🌪️ 星界幻影袭' },
-    gem_2: { motion: 'execute', vfx: 'vfx_hero_twin_prism',       elem: 'void',   labelZh: '💥 昼阳破晓刺' },
-    gem_3: { motion: 'throw',   vfx: 'vfx_thunder',               elem: 'shock',  labelZh: '⚡ 夜幕折星雷' },
-    gem_4: { motion: 'flurry',  vfx: 'vfx_clone_slash',           elem: 'bleed',  labelZh: '⚡ 双相星轨步' },
-    gem_5: { motion: 'throw',   vfx: 'vfx_void_rift',             elem: 'void',   labelZh: '💣 双子维度索' },
-    // 5. Grok 吸血鬼娘 (grok_vamp)
-    grk_1: { motion: 'cast',    vfx: 'vfx_curse',                 elem: 'curse',  labelZh: '✨ 绯红恶语咒' },
-    grk_2: { motion: 'rush',    vfx: 'vfx_vampire',               elem: 'bleed',  labelZh: '⚔️ 猩红燃血牙' },
-    grk_3: { motion: 'cast',    vfx: 'vfx_hero_crimson_bats',     elem: 'bleed',  labelZh: '🦇 猩红血幕宴' },
-    grk_4: { motion: 'guard',   vfx: 'vfx_status_riposte',        elem: 'buff',   labelZh: '🛡️ 沸血狂澜斩' },
-    grk_5: { motion: 'execute', vfx: 'vfx_execute',               elem: 'bleed',  labelZh: '💥 圣杯凝血爆' },
-    // 6. SD 豆包娘 (sd_seed)
-    sd_1:  { motion: 'throw',   vfx: 'vfx_hero_worldseed_bloom',  elem: 'poison', labelZh: '💣 霜雷超导弹' },
-    sd_2:  { motion: 'throw',   vfx: 'vfx_poison_splash',         elem: 'poison', labelZh: '💣 神经毒瘫网' },
-    sd_3:  { motion: 'cast',    vfx: 'vfx_reaction',              elem: 'curse',  labelZh: '✨ 异变瘟疫罐' },
-    sd_4:  { motion: 'throw',   vfx: 'vfx_push_pull',             elem: 'void',   labelZh: '💣 极性反转弹' },
-    sd_5:  { motion: 'detonate',vfx: 'vfx_fire',                  elem: 'burn',   labelZh: '💥 过载电链爆' },
+    gem_1: { motion: 'retreat', vfx: 'vfx_status_stealth',        elem: 'void',   labelZh: '🐱 猫影分身扑' },
+    gem_2: { motion: 'execute', vfx: 'vfx_hero_twin_prism',       elem: 'void',   labelZh: '🗡️ 白昼破甲爪' },
+    gem_3: { motion: 'throw',   vfx: 'vfx_thunder',               elem: 'shock',  labelZh: '💣 暗夜折光雷' },
+    gem_4: { motion: 'flurry',  vfx: 'vfx_clone_slash',           elem: 'bleed',  labelZh: '🐾 猫步连抓冲' },
+    gem_5: { motion: 'throw',   vfx: 'vfx_void_rift',             elem: 'void',   labelZh: '🔗 双星牵引索' },
+    // 5. Grok 吸血鬼 (grok_vamp)
+    grk_1: { motion: 'cast',    vfx: 'vfx_curse',                 elem: 'curse',  labelZh: '🗯️ 毒舌降甲咒' },
+    grk_2: { motion: 'rush',    vfx: 'vfx_vampire',               elem: 'bleed',  labelZh: '🦷 燃血利牙咬' },
+    grk_3: { motion: 'cast',    vfx: 'vfx_hero_crimson_bats',     elem: 'bleed',  labelZh: '🍷 红酒血幕洒' },
+    grk_4: { motion: 'guard',   vfx: 'vfx_status_riposte',        elem: 'buff',   labelZh: '⚔️ 沸血反击斩' },
+    grk_5: { motion: 'execute', vfx: 'vfx_execute',               elem: 'bleed',  labelZh: '🏆 血杯凝血爆' },
     // 7. MiniMax 海螺娘 (minimax_conch)
-    mmx_1: { motion: 'heal',    vfx: 'vfx_hero_coral_aria',       elem: 'heal',   labelZh: '💚 破浪音波刺' },
-    mmx_2: { motion: 'heal',    vfx: 'vfx_status_cleanse',        elem: 'heal',   labelZh: '💚 潮汐咏叹调' },
-    mmx_3: { motion: 'heal',    vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '✨ 珊瑚双拍奏' },
-    mmx_4: { motion: 'cast',    vfx: 'vfx_conch',                 elem: 'freeze', labelZh: '❄️ 海妖寒潮音' },
-    mmx_5: { motion: 'guard',   vfx: 'vfx_guard',                 elem: 'buff',   labelZh: '🛡️ 螺壳共鸣章' },
+    mmx_1: { motion: 'heal',    vfx: 'vfx_hero_coral_aria',       elem: 'heal',   labelZh: '🐚 海螺音波刺' },
+    mmx_2: { motion: 'heal',    vfx: 'vfx_status_cleanse',        elem: 'heal',   labelZh: '💧 潮声回血曲' },
+    mmx_3: { motion: 'heal',    vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '🪸 珊瑚双拍击' },
+    mmx_4: { motion: 'cast',    vfx: 'vfx_conch',                 elem: 'freeze', labelZh: '🎵 寒潮海妖歌' },
+    mmx_5: { motion: 'guard',   vfx: 'vfx_guard',                 elem: 'buff',   labelZh: '🛡️ 螺壳共鸣盾' },
     // 8. Kimi 月亮女仆 (kimi_moon)
-    kim_1: { motion: 'ranged',  vfx: 'vfx_hero_lunar_crescent',   elem: 'sunder', labelZh: '🎯 月轮赏金狙' },
-    kim_2: { motion: 'ranged',  vfx: 'vfx_status_mark',           elem: 'sunder', labelZh: '🎯 银月悬赏印' },
-    kim_3: { motion: 'ranged',  vfx: 'vfx_barrage',               elem: 'shock',  labelZh: '🎯 新月弹幕射' },
-    kim_4: { motion: 'throw',   vfx: 'vfx_light',                 elem: 'light',  labelZh: '☀️ 月辉照明弹' },
-    kim_5: { motion: 'retreat', vfx: 'vfx_arrow',                 elem: 'sunder', labelZh: '🌪️ 撤步银钩锁' },
-    // 9. 智谱 GLM 狐娘 (glm_fox)
-    glm_1: { motion: 'cast',    vfx: 'vfx_hero_foxfire_lantern',  elem: 'burn',   labelZh: '🔥 狐火秘录篇' },
-    glm_2: { motion: 'cast',    vfx: 'vfx_dark',                  elem: 'void',   labelZh: '🌑 熄灯讲经阵' },
-    glm_3: { motion: 'cast',    vfx: 'vfx_curse',                 elem: 'curse',  labelZh: '✨ 九尾窃魂典' },
-    glm_4: { motion: 'guard',   vfx: 'vfx_status_stealth',        elem: 'void',   labelZh: '🛡️ 幽影狐雾阵' },
-    glm_5: { motion: 'retreat', vfx: 'vfx_ice',                   elem: 'freeze', labelZh: '🌪️ 霜尾点穴手' },
-    // 10. 通义千问 Qwen (qwen_summon)
-    qwn_1: { motion: 'cast',    vfx: 'vfx_summon',                elem: 'shock',  labelZh: '⚡ 感电机蜂阵' },
-    qwn_2: { motion: 'ranged',  vfx: 'vfx_hero_astral_swarm',     elem: 'shock',  labelZh: '🎯 机群集火令' },
-    qwn_3: { motion: 'cast',    vfx: 'vfx_summon',                elem: 'burn',   labelZh: '🔥 烈焰哨兵阵' },
-    qwn_4: { motion: 'guard',   vfx: 'vfx_guard',                 elem: 'buff',   labelZh: '🛡️ 灵阵献祭愈' },
-    qwn_5: { motion: 'detonate',vfx: 'vfx_bomb',                  elem: 'void',   labelZh: '💥 蜂群过载爆' },
-    // 11. 百度文心 (wenxin_antique)
-    wnx_1: { motion: 'detonate',vfx: 'vfx_hero_porcelain_shatter',elem: 'burn',   labelZh: '💥 青花碎瓷爆' },
-    wnx_2: { motion: 'ranged',  vfx: 'vfx_pierce',                elem: 'bleed',  labelZh: '🎯 鉴宝飞瓷刃' },
-    wnx_3: { motion: 'guard',   vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '🛡️ 青花烟幕阵' },
-    wnx_4: { motion: 'throw',   vfx: 'vfx_bomb',                  elem: 'burn',   labelZh: '💣 镇窑重击' },
-    wnx_5: { motion: 'heal',    vfx: 'vfx_heal',                  elem: 'heal',   labelZh: '💚 釉面重塑' },
+    kim_1: { motion: 'ranged',  vfx: 'vfx_hero_lunar_crescent',   elem: 'sunder', labelZh: '🎯 月轮狙击枪' },
+    kim_2: { motion: 'ranged',  vfx: 'vfx_status_mark',           elem: 'sunder', labelZh: '🌙 银月悬赏标' },
+    kim_3: { motion: 'ranged',  vfx: 'vfx_barrage',               elem: 'shock',  labelZh: '🏹 新月连射弹' },
+    kim_4: { motion: 'throw',   vfx: 'vfx_light',                 elem: 'light',  labelZh: '🔦 月光照明弹' },
+    kim_5: { motion: 'retreat', vfx: 'vfx_arrow',                 elem: 'sunder', labelZh: '🪝 银钩后撤拉' },
+    // 9. GLM 狐狸 (glm_fox)
+    glm_1: { motion: 'cast',    vfx: 'vfx_hero_foxfire_lantern',  elem: 'burn',   labelZh: '🦊 狐火暗卷袭' },
+    glm_2: { motion: 'cast',    vfx: 'vfx_dark',                  elem: 'void',   labelZh: '🏮 吹灯隐身阵' },
+    glm_3: { motion: 'cast',    vfx: 'vfx_curse',                 elem: 'curse',  labelZh: '💰 九尾偷钱手' },
+    glm_4: { motion: 'guard',   vfx: 'vfx_status_stealth',        elem: 'void',   labelZh: '🌫️ 狐雾闪避幕' },
+    glm_5: { motion: 'retreat', vfx: 'vfx_ice',                   elem: 'freeze', labelZh: '❄️ 霜尾点穴掌' },
+    // 10. qwen 千问大小姐 (qwen_summon)
+    qwn_1: { motion: 'cast',    vfx: 'vfx_summon',                elem: 'shock',  labelZh: '🐝 放飞感电蜂' },
+    qwn_2: { motion: 'ranged',  vfx: 'vfx_hero_astral_swarm',     elem: 'shock',  labelZh: '📡 机群集火令' },
+    qwn_3: { motion: 'cast',    vfx: 'vfx_summon',                elem: 'burn',   labelZh: '🗼 架设烈焰塔' },
+    qwn_4: { motion: 'guard',   vfx: 'vfx_guard',                 elem: 'buff',   labelZh: '💚 拆机急救愈' },
+    qwn_5: { motion: 'detonate',vfx: 'vfx_bomb',                  elem: 'void',   labelZh: '💣 蜂群自爆波' },
     // 12. Mistral 法棍猫猫 (mistral_baguette)
-    mis_1: { motion: 'rush',    vfx: 'vfx_hero_baguette_fencing', elem: 'bleed',  labelZh: '⚔️ 恩加德突刺' },
-    mis_2: { motion: 'flurry',  vfx: 'vfx_bleed_slash',           elem: 'bleed',  labelZh: '⚡ 西洋剑连舞' },
-    mis_3: { motion: 'execute', vfx: 'vfx_execute',               elem: 'sunder', labelZh: '💥 断头台斩决' },
-    mis_4: { motion: 'retreat', vfx: 'vfx_slash',                 elem: 'sunder', labelZh: '🌪️ 优雅撤步挡' },
-    mis_5: { motion: 'guard',   vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '🛡️ 凝神剑意步' },
+    mis_1: { motion: 'rush',    vfx: 'vfx_hero_baguette_fencing', elem: 'bleed',  labelZh: '🥖 法棍架势刺' },
+    mis_2: { motion: 'flurry',  vfx: 'vfx_bleed_slash',           elem: 'bleed',  labelZh: '🤺 西洋剑连刺' },
+    mis_3: { motion: 'execute', vfx: 'vfx_execute',               elem: 'sunder', labelZh: '🪓 高空斩首劈' },
+    mis_4: { motion: 'retreat', vfx: 'vfx_slash',                 elem: 'sunder', labelZh: '💃 优雅后撤步' },
+    mis_5: { motion: 'guard',   vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '🧘 调息换步式' },
     // 13. Muse 羊驼娘 (llama_alpaca)
-    lla_1: { motion: 'cast',    vfx: 'vfx_push_pull',             elem: 'curse',  labelZh: '✨ 宿命咒缚链' },
-    lla_2: { motion: 'cast',    vfx: 'vfx_hero_runic_chord',      elem: 'curse',  labelZh: '✨ 剥离血咒阵' },
-    lla_3: { motion: 'heal',    vfx: 'vfx_heal',                  elem: 'heal',   labelZh: '💚 蚀命转嫁愈' },
-    lla_4: { motion: 'heal',    vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '✨ 血咒灌注契' },
-    lla_5: { motion: 'cast',    vfx: 'vfx_poison_splash',         elem: 'poison', labelZh: '☠️ 厄运反噬爆' },
-    // 14. LongCat 龙猫 (longcat_hunter)
-    lct_1: { motion: 'ranged',  vfx: 'vfx_pierce',                elem: 'sunder', labelZh: '🎯 猎龙重弩贯' },
-    lct_2: { motion: 'guard',   vfx: 'vfx_status_riposte',        elem: 'buff',   labelZh: '🛡️ 钢志固守阵' },
-    lct_3: { motion: 'throw',   vfx: 'vfx_stun',                  elem: 'freeze', labelZh: '💣 寒铁捕兽夹' },
-    lct_4: { motion: 'heal',    vfx: 'vfx_status_stress_heal',    elem: 'heal',   labelZh: '💚 守夜篝火谣' },
-    lct_5: { motion: 'rush',    vfx: 'vfx_hero_moon_claw',        elem: 'bleed',  labelZh: '⚔️ 猎刀剥皮斩' },
+    lla_1: { motion: 'cast',    vfx: 'vfx_push_pull',             elem: 'curse',  labelZh: '⛓️ 拉人衰变链' },
+    lla_2: { motion: 'cast',    vfx: 'vfx_hero_runic_chord',      elem: 'curse',  labelZh: '🩸 割血破抗阵' },
+    lla_3: { motion: 'heal',    vfx: 'vfx_heal',                  elem: 'heal',   labelZh: '💚 吸毒转嫁愈' },
+    lla_4: { motion: 'heal',    vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '🔥 血咒增伤契' },
+    lla_5: { motion: 'cast',    vfx: 'vfx_poison_splash',         elem: 'poison', labelZh: '☠️ 甩毒反噬爆' },
     // 15. MiMo 女仆兔娘 (mimo_jester)
-    mim_1: { motion: 'cast',    vfx: 'vfx_charm',                 elem: 'curse',  labelZh: '💕 兔耳魅惑吻' },
-    mim_2: { motion: 'heal',    vfx: 'vfx_hero_velvet_encore',    elem: 'heal',   labelZh: '✨ 小丑安可舞' },
-    mim_3: { motion: 'flurry',  vfx: 'vfx_bleed_slash',           elem: 'bleed',  labelZh: '⚡ 杂耍飞刀舞' },
-    mim_4: { motion: 'cast',    vfx: 'vfx_void_rift',             elem: 'void',   labelZh: '🌫️ 迷情香氛影' },
-    mim_5: { motion: 'execute', vfx: 'vfx_execute',               elem: 'sunder', labelZh: '💥 终曲谢幕爆' },
+    mim_1: { motion: 'cast',    vfx: 'vfx_charm',                 elem: 'curse',  labelZh: '💋 兔耳飞吻魅' },
+    mim_2: { motion: 'heal',    vfx: 'vfx_hero_velvet_encore',    elem: 'heal',   labelZh: '🎭 小丑加拍舞' },
+    mim_3: { motion: 'flurry',  vfx: 'vfx_bleed_slash',           elem: 'bleed',  labelZh: '🗡️ 杂耍飞刀抛' },
+    mim_4: { motion: 'cast',    vfx: 'vfx_void_rift',             elem: 'void',   labelZh: '🌸 迷魂香水雾' },
+    mim_5: { motion: 'execute', vfx: 'vfx_execute',               elem: 'sunder', labelZh: '🎆 谢幕引爆跳' },
   };
 
   function resolveHeroSkillAction(hero, skill) {
@@ -259,7 +295,6 @@
     if (sig && actor && actor.side === 'hero') {
       const heroMotion = hasEff('selfSacrifice') ? 'slam'
         : (isRanged ? (sig.motion === 'cast' ? 'cast' : 'ranged') : sig.motion);
-      if (aid === 'wenxin_antique' && hasEff('selfSacrifice')) return { vfx: 'vfx_hero_porcelain_shatter', motion: 'slam', ranged: true, elem: el || 'burn', heroId: aid };
       if (aid === 'gpt_dragon' && (nm.includes('盾') || nm.includes('撞'))) return { vfx: 'vfx_shield_bash', motion: 'rush', ranged: false, elem: el || 'sunder', heroId: aid };
       return { vfx: sig.vfx, motion: heroMotion, ranged: isRanged || heroMotion === 'ranged', elem: el || sig.elem, heroId: aid };
     }
@@ -384,6 +419,11 @@
         ring.style.height = `${rSz}px`;
         layer.appendChild(ring);
         setTimeout(() => ring.remove(), Math.round(450 / Math.max(1, speedMult)));
+      }
+      if (!isStatus && window.DDVfxPerfGuard && typeof window.DDVfxPerfGuard.spawnComposite3LayerAccents === 'function') {
+        const _hSig3 = Object.values(HERO_SIGNATURE_VFX).find(x => x.vfx === vfxName);
+        const _col3 = (_hSig3 && _hSig3.colors && _hSig3.colors[0]) || (fromEnemy ? '#f43f5e' : '#facc15');
+        window.DDVfxPerfGuard.spawnComposite3LayerAccents(layer, false, cx, cy, sz, _col3, speedMult);
       }
     }
     (useLayer ? layer : el).appendChild(img);
@@ -584,6 +624,13 @@
           aEl.classList.remove('act-rush-hero','act-rush-enemy','act-flurry-hero','act-execute-hero','act-throw-hero','act-retreat-hero','act-detonate-hero','act-cast-hero','act-cast-enemy','act-slam-hero','act-slam-enemy','act-ranged-hero','act-ranged-enemy','act-guard-hero','act-guard-enemy','act-pounce-enemy','act-roar-enemy','act-boss-ult-enemy','act-boss-phase2','act-move-fwd','act-move-back','act-move-fwd-enemy','act-move-back-enemy','act-support');
           void aEl.offsetWidth;
           aEl.classList.add(appliedActCls); if (appliedActCls === 'act-support' && window.DDEvents) DDEvents.emit('combat:support', { el: aEl, isBuff: Boolean(vfxSpec && vfxSpec.motion !== 'heal') });
+          if (appliedActCls !== 'act-support' && window.DDHeroMotionVfxOverhaul) {
+            if (actor.side === 'hero' && typeof window.DDHeroMotionVfxOverhaul.triggerHeroAttackMotion === 'function') {
+              window.DDHeroMotionVfxOverhaul.triggerHeroAttackMotion(aEl, actor.id);
+            } else if (actor.side === 'enemy' && typeof window.DDHeroMotionVfxOverhaul.triggerEnemyAttackMotion === 'function') {
+              window.DDHeroMotionVfxOverhaul.triggerEnemyAttackMotion(aEl, Boolean(actor.isBoss || actor.tier === 'boss'), Boolean(vfxSpec && (vfxSpec.motion === 'slam' || vfxSpec.motion === 'boss_ult')));
+            }
+          }
         }
       }
       let _firstTgtEl = null; clashTargetUids.forEach(uid => { const tEl = document.querySelector(`[data-unit-uid="${uid}"]`); if (tEl) { tEl.classList.add('clash-target'); if (!_firstTgtEl) _firstTgtEl = tEl; } }); if (window.DDEvents) DDEvents.emit('combat:clash:start', { attackerEl: aEl, targetEl: _firstTgtEl });
@@ -719,7 +766,7 @@
           if (bEl) { bEl.classList.remove('act-boss-phase2'); void bEl.offsetWidth; bEl.classList.add('act-boss-phase2'); if (window.DDEvents) DDEvents.emit('combat:boss_phase2', { el: bEl, e }); }
           spawnVfxBurst(e.uid, 'vfx_boss_phase2_enrage', true);
           spawnCanvasElementVfx(e.uid, 'burn', true, true, null, e.region || null);
-          showBanner(`🔥 【首领狂暴二阶段】${e.zh_name} 觉醒释放深渊威压！`, true);
+          showBanner(isEn() ? `🔥 [Boss Phase 2 Enrage] ${e.en_name || e.zh_name} unleashes Abyssal Might!` : `🔥 【首领狂暴二阶段】${e.zh_name} 觉醒释放深渊威压！`, true);
         }
       });
       movedUnits.forEach(u => {
@@ -891,7 +938,7 @@
           room._autoPaused = true;
           autoMode = false; { const _ab = document.getElementById('btnAutoToggle'); if (_ab) { _ab.classList.remove('active'); _ab.textContent = I18N[G.lang || 'zh'].autoOff; } }
           document.getElementById('btnAutoToggle').textContent = T().autoOff;
-          showBanner(room.type === 'peddler' ? '🛒 抵达地牢游商，托管已暂停供您选购！' : '⬇️ 抵达深层阶梯，托管已暂停供您整备下层！');
+          showBanner(isEn() ? (room.type === 'peddler' ? '🛒 Reached Dungeon Peddler — Auto paused for shopping!' : '⬇️ Reached Deep Stairs — Auto paused to prepare for descent!') : (room.type === 'peddler' ? '🛒 抵达地牢游商，托管已暂停供您选购！' : '⬇️ 抵达深层阶梯，托管已暂停供您整备下层！'));
           return;
         }
         // Auto-interact with chest / shrine / curio in current room
@@ -1042,8 +1089,8 @@
     const reliefNote = (_earlyReliefG > 0 || _earlyReliefT > 0)
       ? (isEn() ? ` · 🛡️ W1–3 Guild Relief +${_earlyReliefG}G${_earlyReliefT > 0 ? ` +${_earlyReliefT}🔥` : ''}` : ` · 🛡️ 新手防破产补助 +${_earlyReliefG}G${_earlyReliefT > 0 ? ` +${_earlyReliefT}火把` : ''}`)
       : '';
-    if (ratio >= 1) showBanner(`🏆 ${reasonLabel}！金币 +${g}G（战利品）· +${o} 精铁 · +${hl} 传家宝 · ${items.length} 件装备${restNote}`);
-    else showBanner(`⚠️ ${reasonLabel}！金币 +${g}G（抢救战利品）${lostG > 0 ? ` / -${lostG}G（撤退修理损耗）` : ''} · +${hl} 传家宝${reliefNote}${restNote}`, true);
+    if (ratio >= 1) showBanner(isEn() ? `🏆 ${reasonLabel}! +${g}G (Loot) · +${o} Ore · +${hl} Heirlooms · ${items.length} Gear${restNote}` : `🏆 ${reasonLabel}！金币 +${g}G（战利品）· +${o} 精铁 · +${hl} 传家宝 · ${items.length} 件装备${restNote}`);
+    else showBanner(isEn() ? `⚠️ ${reasonLabel}! +${g}G (Salvaged)${lostG > 0 ? ` / -${lostG}G (Retreat repair)` : ''} · +${hl} Heirlooms${reliefNote}${restNote}` : `⚠️ ${reasonLabel}！金币 +${g}G（抢救战利品）${lostG > 0 ? ` / -${lostG}G（撤退修理损耗）` : ''} · +${hl} 传家宝${reliefNote}${restNote}`, true);
   }
 
   function handleCombatFinished() {
@@ -1099,7 +1146,7 @@
       G.partyUids = G.partyUids.filter(u => !fallenUids.includes(u));
       G.roster = G.roster.filter(h => !fallenUids.includes(h.uid));
       G.restingUids = (G.restingUids || []).filter(u => !fallenUids.includes(u));
-      showBanner(`⚰️ 永久阵亡！${fallenUids.length} 位英雄已安葬至城镇墓园！`, true);
+      showBanner(isEn() ? `⚰️ Permadeath! ${fallenUids.length} hero(es) laid to rest in the Graveyard!` : `⚰️ 永久阵亡！${fallenUids.length} 位英雄已安葬至城镇墓园！`, true);
     }
     if (combat.status === 'victory') {
       const _pendingGoldBefore = G.exp.pendingGold || 0;
@@ -2194,7 +2241,7 @@
               addExpLog(`✨ 圣火净化了 ${h.zh_name} 的负面怪癖【${qDef ? qDef.zh : qId}】！`);
             }
           }
-          showBanner(res.msg + (drop ? ` 获得【${drop.name}】！` : ''));
+          showBanner(res.msg + (drop ? (isEn() ? ` Obtained [${drop.en_name || drop.name}]!` : ` 获得【${drop.name}】！`) : ''));
           addExpLog(res.msg);
           persist(); renderDungeonAll();
         };
@@ -2237,7 +2284,7 @@
           if (cGold || cOre || drop) addPendingLoot(cGold, cOre, drop ? drop.id : null);
           addExpLog(`🗿 [奇物·${tile.curio ? tile.curio.zh_name : '未知'}] ${txtOut}${drop ? ' · 获 ' + drop.name : ''}`);
           const isBad = Boolean(eff.ambush || eff.hpPct < 0 || eff.stress > 0 || eff.torch < 0 || eff.torchSet === 0);
-          showBanner(`${isBad ? '😱' : '✨'} 奇物触发【${txtOut}】${drop ? ' · 获 ' + drop.name : ''}！`, isBad);
+          showBanner(isEn() ? `${isBad ? '😱' : '✨'} Curio [${txtOut}]${drop ? ' · Got ' + (drop.en_name || drop.name) : ''}!` : `${isBad ? '😱' : '✨'} 奇物触发【${txtOut}】${drop ? ' · 获 ' + drop.name : ''}！`, isBad);
           persist();
           if (eff.ambush) {
             startStageCombat(eff.ambush === 'elite' ? 'elite' : 'normal', () => {}, { forceAmbush: true });
@@ -2248,7 +2295,7 @@
         }
         const drop = Math.random() < 0.35 ? rollLootDrop(exp.regionId, 'normal', null) : null;
         addPendingLoot(drop ? 28 : 45, 0, drop ? drop.id : null);
-        showBanner(`🎁 奇物收获（${txtOut}）${drop ? ' & ' + drop.name : ''}！`);
+        showBanner(isEn() ? `🎁 Curio reward (${txtOut})${drop ? ' & ' + (drop.en_name || drop.name) : ''}!` : `🎁 奇物收获（${txtOut}）${drop ? ' & ' + drop.name : ''}！`);
         persist(); renderDungeonAll();
       };
       document.getElementById('btnCurioSkip').onclick = () => { if (tile.resolved) return; tile.resolved = true; persist(); renderDungeonAll(); };
@@ -2389,7 +2436,11 @@
         const rDesc = h.resolveState.desc ? `·${h.resolveState.desc}` : '';
         chips.push(`<span class="hud-trait-chip ${isV ? 'is-virtue' : 'is-affliction'}">${isV ? '✨美德' : '😱折磨'}:${escapeHtml(h.resolveState.zh)}${escapeHtml(rDesc)}</span>`);
       }
-      const hudFp = h.fixedPassive || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].fixedPassive) || null;
+      const hudFp = (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].fixedPassive) || h.fixedPassive || null;
+      if (combat && window.DDCombatTooltip && typeof window.DDCombatTooltip.renderHeroSignatureBadgeHtml === 'function') {
+        const sigStateHtml = window.DDCombatTooltip.renderHeroSignatureBadgeHtml(h, combat, isEn());
+        if (sigStateHtml) chips.push(`<span class="hud-trait-chip is-sig-live">${sigStateHtml}</span>`);
+      }
       if (hudFp) {
         chips.push(`<span class="hud-trait-chip is-fixed">🌟${escapeHtml(hudFp.name)}：${window.DDFormatSkillDescHtml ? window.DDFormatSkillDescHtml(hudFp.desc) : escapeHtml(hudFp.desc)}</span>`);
       }
@@ -2440,15 +2491,16 @@
       const inRank = !combat || DDCombat.unitCoversAnyRank(h, sk.fromRanks);
       const usable = canAct && inRank && cd <= 0 && hasValidTarget(sk);
       const isSup = sk.type === 'heal' || sk.type === 'buff' || sk.targetScope === 'self' || sk.targetScope === 'ally' || sk.targetScope === 'all_allies';
-      const ico = (sk.element && SKILL_ELEMENT_ICON[sk.element]) || (isSup ? '🛡️' : '⚔️');
+      const tplHero = DD_HERO_BY_ID[h.id];
+      const tplSk = tplHero && Array.isArray(tplHero.skills) ? tplHero.skills.find(x => x && x.id === sk.id) : null;
+      const ico = sk.icon || (tplSk && tplSk.icon) || (sk.element && SKILL_ELEMENT_ICON[sk.element]) || (isSup ? '🛡️' : '⚔️');
       const dmgStr = (sk.dmgMax > 0) ? `${sk.dmgMin}-${sk.dmgMax}` : (isSup ? '辅助' : '控制');
       const cdBadge = cd > 0
-        ? `<span class="sk-cd-badge" data-cd="${cd}" title="${isEn() ? `Cooldown: ${cd}T left` : `冷却中：剩余 ${cd} 回合`}">${isEn() ? `${cd}t` : `${cd}回合`}</span>`
-        : ((canAct && !inRank) ? `<span class="sk-cd-badge is-rank">${isEn() ? 'Rank' : '站位'}</span>` : (sk.cooldown ? `<span style="position:absolute;top:2px;right:3px;font-size:8.5px;background:#3a2f63;color:#c9bdf2;padding:0 3px;border-radius:4px;">${isEn() ? `${sk.cooldown}t` : `${sk.cooldown}回合`}</span>` : ''));
+        ? `<span class="sk-cd-badge" data-cd="${cd}" title="${isEn() ? `Cooldown: ${cd}T left` : `冷却中：剩余 ${cd} 回合`}">${isEn() ? `${cd}t` : `${cd}回`}</span>`
+        : ((canAct && !inRank) ? `<span class="sk-cd-badge is-rank">${isEn() ? 'Rank' : '站位'}</span>` : (sk.cooldown ? `<span class="sk-cd-meta" title="${isEn() ? `Cooldown: ${sk.cooldown}T` : `冷却：${sk.cooldown} 回合`}">${isEn() ? `${sk.cooldown}t` : `${sk.cooldown}回`}</span>` : ''));
       const isSel = cd <= 0 && (selectedSkillId === sk.id || armedAoeSkillId === sk.id);
       return `<button class="dd-skill-btn ${isSel ? 'selected' : ''} ${usable ? '' : 'is-unusable'} ${cd > 0 ? 'on-cd' : ''}" style="position:relative" data-sk="${sk.id}" data-usable="${usable ? '1' : '0'}" data-cd="${cd}">
-        ${cdBadge}
-        <div class="sk-ico">${ico}</div>
+        <div class="sk-top-row"><div class="sk-ico">${ico}</div>${cdBadge}</div>
         <div class="sk-nm">${(window.DDBattlefieldPrimitives && typeof window.DDBattlefieldPrimitives.transformSkillForStance === 'function' ? (window.DDBattlefieldPrimitives.transformSkillForStance(h, sk).displayName || sk.name) : sk.name)}</div>
         <div class="sk-dmg">${dmgStr}</div>
         <div class="sk-pips-row">${renderPips(sk.fromRanks, 'f', true)}→${renderPips(sk.targetRanks, isSup ? 'a' : 't')}</div>
@@ -2671,10 +2723,10 @@
   document.getElementById('glossaryModal').onclick = e => { if (e.target.id === 'glossaryModal') document.getElementById('glossaryModal').classList.add('hidden'); };
 
   document.getElementById('btnRefreshCoach').onclick = () => {
-    if (G.gold < 80) { showBanner('⚠️ 紧急加派驿站马车需要 80 金币！', true); return; }
+    if (G.gold < 80) { showBanner(isEn() ? '⚠️ Emergency Stagecoach refresh requires 80 Gold!' : '⚠️ 紧急加派驿站马车需要 80 金币！', true); return; }
     G.gold -= 80; updateHamletHud();
     G.stagecoach = rollStagecoachBatch(5);
-    showBanner('🐴 已花费 80G 召来新一批冒险者（不跳过周目休养计时）。');
+    showBanner(isEn() ? '🐴 Spent 80G to summon fresh recruits (weekly rest timer unaffected).' : '🐴 已花费 80G 召来新一批冒险者（不跳过周目休养计时）。');
     persist(); renderStagecoach();
   };
   function validateAndImportSaveObject(parsed) {
@@ -2698,7 +2750,7 @@
       return { ok: false, msg: isEn() ? '⛔ Cross-device import cannot overwrite an active profile. Reset local save first.' : '⛔ 允许跨设备转移，但不允许覆盖已有进度！请在新设备导入或先重置本机存档。' };
     }
     parsed.roster = parsed.roster.filter(h => h && typeof h === 'object' && typeof h.uid === 'string' && typeof h.id === 'string');
-    if (parsed.roster.length === 0) return { ok: false, msg: '❌ 存档缺少有效英雄数据，导入已取消！' };
+    if (parsed.roster.length === 0) return { ok: false, msg: isEn() ? '❌ Save file has no valid hero roster. Import cancelled.' : '❌ 存档缺少有效英雄数据，导入已取消！' };
     if (!Array.isArray(parsed.vault)) parsed.vault = [];
     parsed.vault = parsed.vault.filter(id => typeof id === 'string');
     if (!Array.isArray(parsed.partyUids)) parsed.partyUids = [];
@@ -2752,7 +2804,7 @@
     try {
       localStorage.setItem(SAVE_KEY, JSON.stringify(parsed, (k, v) => (k === 'icon' && typeof v === 'string' && v.startsWith('data:image/svg+xml')) ? '' : v));
     } catch (e) {
-      return { ok: false, msg: '❌ 浏览器存储写入失败（空间不足或无权限），导入已取消！' };
+      return { ok: false, msg: isEn() ? '❌ Browser storage write failed (quota or permission). Import cancelled.' : '❌ 浏览器存储写入失败（空间不足或无权限），导入已取消！' };
     }
     writeHwmSeq(parsed.saveId, parsed.saveSeq);
     if (_persistTimer) { clearTimeout(_persistTimer); _persistTimer = null; }
@@ -2788,31 +2840,72 @@
     a.href = url; a.download = `overload_dd_save_w${G.week || 1}_seq${G.saveSeq}.json`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showBanner(`💾 已导出带防 SL 密钥的转移存档（序号 #${G.saveSeq} · 仅允许跨设备转移，禁止覆盖回档）！`);
+    showBanner(isEn() ? `💾 Exported anti-SL transfer save (Seq #${G.saveSeq} · cross-device transfer only, no rollback)!` : `💾 已导出带防 SL 密钥的转移存档（序号 #${G.saveSeq} · 仅允许跨设备转移，禁止覆盖回档）！`);
   };
   let _saveImportGuardFailed = false;
   if (window.DDEvents && typeof window.DDEvents.on === 'function') {
     window.DDEvents.on('audio:play', (ev) => {
       try { if (ev && ev.cueKey && window.DDAudio && typeof window.DDAudio.playSfx === 'function') window.DDAudio.playSfx(ev.cueKey, ev); } catch (_eAudio) {}
     });
+    const _pushUnifiedMechToast = (dedupText, buildNode, ttlMs) => {
+      if (typeof document === 'undefined') return;
+      const _dvT = document.getElementById('dungeonView');
+      if (!_dvT || _dvT.classList.contains('hidden')) return;
+      let host = document.getElementById('ddMechToastHost');
+      if (!host) {
+        host = document.createElement('div');
+        host.id = 'ddMechToastHost';
+        host.className = 'dd-mech-toast-host';
+        document.body.appendChild(host);
+      }
+      const normKey = String(dedupText || '').replace(/\s+/g, ' ').trim();
+      const nowMs = Date.now();
+      const maxVisible = 1;
+      if (normKey) {
+        const existing = Array.from(host.children).find((el) => {
+          if (!el || !el.getAttribute) return false;
+          const k = el.getAttribute('data-toast-key') || '';
+          const ts = Number(el.getAttribute('data-toast-ts') || 0);
+          return k === normKey && (nowMs - ts <= 2400);
+        });
+        if (existing) {
+          const nextCnt = (Number(existing.getAttribute('data-toast-cnt') || 1) || 1) + 1;
+          existing.setAttribute('data-toast-cnt', String(nextCnt));
+          existing.setAttribute('data-toast-ts', String(nowMs));
+          let badge = existing.querySelector('.dd-mech-toast-cnt');
+          if (!badge) {
+            badge = document.createElement('span');
+            badge.className = 'dd-mech-toast-cnt';
+            existing.appendChild(badge);
+          }
+          badge.textContent = '×' + nextCnt;
+          if (existing._rmTimer) clearTimeout(existing._rmTimer);
+          existing._rmTimer = setTimeout(() => { try { if (existing.parentNode) existing.parentNode.removeChild(existing); } catch (_e) {} }, ttlMs || 2000);
+          return;
+        }
+      }
+      const node = buildNode();
+      if (!node) return;
+      if (normKey) node.setAttribute('data-toast-key', normKey);
+      node.setAttribute('data-toast-cnt', '1');
+      node.setAttribute('data-toast-ts', String(nowMs));
+      host.appendChild(node);
+      while (host.children.length > maxVisible) {
+        const first = host.firstElementChild;
+        if (first && first._rmTimer) clearTimeout(first._rmTimer);
+        host.removeChild(first);
+      }
+      node._rmTimer = setTimeout(() => { try { if (node.parentNode) node.parentNode.removeChild(node); } catch (_e) {} }, ttlMs || 2000);
+    };
     window.DDEvents.on('ui:mech_toast', (payload) => {
       try {
-        if (!payload || !payload.html || typeof document === 'undefined') return;
-        const _dvT = document.getElementById('dungeonView'); if (!_dvT || _dvT.classList.contains('hidden')) return;
-        let host = document.getElementById('ddMechToastHost');
-        if (!host) {
-          host = document.createElement('div');
-          host.id = 'ddMechToastHost';
-          host.className = 'dd-mech-toast-host';
-          document.body.appendChild(host);
-        }
-        const wrap = document.createElement('div');
-        wrap.innerHTML = payload.html;
-        const node = wrap.firstElementChild;
-        if (!node) return;
-        host.appendChild(node);
-        while (host.children.length > 3) host.removeChild(host.firstElementChild);
-        setTimeout(() => { try { if (node.parentNode) node.parentNode.removeChild(node); } catch (_e) {} }, 2200);
+        if (!payload || !payload.html) return;
+        const key = (payload.categoryZh || '') + ' ' + (payload.name || '') + ' ' + (payload.hookZh || '');
+        _pushUnifiedMechToast(key, () => {
+          const wrap = document.createElement('div');
+          wrap.innerHTML = payload.html;
+          return wrap.firstElementChild;
+        }, 2100);
       } catch (_eToast) {}
     });
     window.DDEvents.on('combat:boss_unique_mech', (ev) => {
@@ -2823,28 +2916,20 @@
     window.DDEvents.on('combat:stage2_awaken', (ev) => { try { if (ev && ev.stage2Id && typeof window.DDEvents.emit === 'function') window.DDEvents.emit('ui:primitive_callout', { cueKey: 'stage2_' + ev.stage2Id, tier: 'high', text: (window.DDM5PrimitivesHudAudio && DDM5PrimitivesHudAudio.formatStage2AwakenCalloutZh) ? DDM5PrimitivesHudAudio.formatStage2AwakenCalloutZh(ev) : ('✨ 二阶觉醒：' + (ev.nameZh || '终极觉醒')) }); } catch (_e) {} });
     window.DDEvents.on('ui:primitive_callout', (c) => {
       try {
-        if (!c || !c.text || typeof document === 'undefined') return;
-        const _dvP = document.getElementById('dungeonView'); if (!_dvP || _dvP.classList.contains('hidden')) return;
-        let host = document.getElementById('ddMechToastHost');
-        if (!host) {
-          host = document.createElement('div');
-          host.id = 'ddMechToastHost';
-          host.className = 'dd-mech-toast-host';
-          document.body.appendChild(host);
-        }
-        const node = document.createElement('div');
-        node.className = 'dd-mech-toast dd-primitive-callout tier-' + String(c.tier || 'medium');
-        node.setAttribute('data-primitive-cue', String(c.cueKey || ''));
-        node.textContent = String(c.text);
-        host.appendChild(node);
-        while (host.children.length > 3) host.removeChild(host.firstElementChild);
-        setTimeout(() => { try { if (node.parentNode) node.parentNode.removeChild(node); } catch (_e) {} }, 2000);
+        if (!c || !c.text) return;
+        _pushUnifiedMechToast(String(c.text), () => {
+          const node = document.createElement('div');
+          node.className = 'dd-mech-toast dd-primitive-callout tier-' + String(c.tier || 'medium');
+          node.setAttribute('data-primitive-cue', String(c.cueKey || ''));
+          node.textContent = String(c.text);
+          return node;
+        }, 1900);
       } catch (_ePrimCallout) {}
     });
     window.DDEvents.on('save:import_done', (ev) => {
       if (ev && !ev.ok && ev.error && typeof showBanner === 'function') {
         _saveImportGuardFailed = true;
-        showBanner('⚠️ 存档校验异常：' + String(ev.errorZh || (window.DDSaveGuard && DDSaveGuard.formatSaveErrorZh ? DDSaveGuard.formatSaveErrorZh(ev.error) : ev.error)), true);
+        showBanner((isEn() ? '⚠️ Save validation error: ' : '⚠️ 存档校验异常：') + String(isEn() ? (ev.error || ev.errorZh) : (ev.errorZh || (window.DDSaveGuard && DDSaveGuard.formatSaveErrorZh ? DDSaveGuard.formatSaveErrorZh(ev.error) : ev.error))), true);
       } else if (ev && ev.ok && typeof updateHamletHud === 'function') {
         _saveImportGuardFailed = false;
         updateHamletHud();
@@ -2866,7 +2951,7 @@
           const res = validateAndImportSaveObject(parsed);
           if (!_saveImportGuardFailed) showBanner(res.msg, !res.ok);
         } catch (err) {
-          showBanner('❌ 存档 JSON 解析失败，未覆盖现有进度', true);
+          showBanner(isEn() ? '❌ Save JSON parse failed; existing progress unchanged.' : '❌ 存档 JSON 解析失败，未覆盖现有进度', true);
         }
       };
       reader.readAsText(file);
@@ -2885,7 +2970,7 @@
         window._bsSelectedHeroUid = null; window._bsLockStatKey = null; eqSelectedHeroUid = null;
         if (typeof DD_EQUIP_BY_ID === 'object') { Object.keys(DD_EQUIP_BY_ID).forEach(k => { if (DD_EQUIP_BY_ID[k] && DD_EQUIP_BY_ID[k].isCrafted) delete DD_EQUIP_BY_ID[k]; }); }
         bgScrollPx = 0; const _fmRst = document.getElementById('fullMapModal'); if (_fmRst) _fmRst.classList.add('hidden'); applyModSettingsToRuntime(); applyLanguageUI(); renderDungeonGridMap(); showHamlet('secStagecoach');
-        showBanner('🔄 已开启全新铁人周目！');
+        showBanner(isEn() ? '🔄 Started a fresh Ironman campaign!' : '🔄 已开启全新铁人周目！');
       }
     );
   };
@@ -3047,17 +3132,6 @@
     const h = G.roster.find(x => x.uid === eqSelectedHeroUid) || G.roster[0];
     if (h) openUnitDetailModal(h);
   };
-  const backLink = document.getElementById('linkBackOverload');
-  if (backLink) backLink.onclick = (e) => {
-    if (G.exp) {
-      e.preventDefault();
-      openConfirmModal(
-        isEn() ? '↩ Return to Classic Overload?' : '↩ 返回原版《无限超载》？',
-        isEn() ? 'Your RPG expedition is auto-saved and can be resumed later.' : '当前地牢远征进度已自动铁人存档，下次进入可继续探险。确认返回原版割草模式？',
-        () => { persist(); window.location.href = backLink.getAttribute('href') || 'index.html'; }
-      );
-    }
-  };
 
   document.getElementById('mTabSkills').onclick = () => setMobileHudCol('hudLeftCol');
   document.getElementById('mTabMap').onclick = () => setMobileHudCol('hudRightCol');
@@ -3120,6 +3194,7 @@
         btn = document.elementsFromPoint(e.clientX, e.clientY).find(n => n.tagName === 'BUTTON' && n.disabled) || null;
       }
       if (btn && (btn.dataset.soldOut === '1' || btn.classList.contains('is-sold-out') || /售罄|sold\s*out/i.test(btn.textContent || ''))) { e.preventDefault(); e.stopPropagation(); return; }
+      if (!btn || btn.id === 'btnBsSellHeirlooms' || btn.id === 'btnBsSellOre' || btn.hasAttribute('data-abyss-ex') || btn.hasAttribute('data-abyss-up') || btn.hasAttribute('data-hire-vet')) return;
       if (!isBuyAction(btn)) return;
       const cost = parseGoldCost(btn) || parseGoldCost(btn.closest('.q-card, .eq-item-card, .shop-item, .bs-item, .supply-row'));
       if (cost > 0 && G.gold < cost) {

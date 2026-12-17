@@ -394,7 +394,7 @@ try {
     uniqueStage2Synergies: s2SynSet.size,
     tradeoffParityPass,
     runtimeTradeoffApplied,
-    ok: checked75 === 75 && checkedS2 === 75 && s2SynSet.size === 75 && tradeoffParityPass === 75 && runtimeTradeoffApplied && g4Errs.length === 0,
+    ok: checked75 === 60 && checkedS2 === 60 && s2SynSet.size === 60 && tradeoffParityPass === 60 && runtimeTradeoffApplied && g4Errs.length === 0,
     errors: g4Errs.slice(0, 20),
   };
   if (!report.gate4_stage1_dehomo.ok) {

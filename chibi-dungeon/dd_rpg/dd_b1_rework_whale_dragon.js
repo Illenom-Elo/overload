@@ -3,7 +3,7 @@
  * Completely replaces the legacy "build counter -> spend counter" bars on:
  *   1) ds_whale (NO tidePool build-spend bar!):
  *      -> Real Tile Guard Wall + Recoil Push:
- *         - Casting ds_2 (沧澜潮幕盾) or ds_3 (苦修代承契) deploys a visible `tide_wall`
+ *         - Casting ds_2 (水幕潮墙盾) or ds_3 (苦修代承契) deploys a visible `tide_wall`
  *           tile zone (2T) on the guarded rank + establishes a `guard_share`
  *           unit link when guarding an ally.
  *         - Any enemy striking the protected hero/tile automatically suffers
@@ -13,7 +13,7 @@
  *         - Casting ds-lift skills gpt_1 (炽翼龙息焰) / gpt_2 (腾空龙鳞甲) lifts gpt_dragon
  *           into `airborne` stance (immune to melee attacks!) and scorches the
  *           target's rank with a visible `magma_strip` tile zone (2T).
- *         - Casting gpt_5 (裂地逆鳞冲) / gpt_3 (逆鳞坠天爆) while `airborne` slams down
+ *         - Casting gpt_5 (裂地冲锋撞) / gpt_3 (逆鳞坠天爆) while `airborne` slams down
  *           into `grounded_dive` stance: stuns front targets, detonates any
  *           enemy `magma_strip` / `delayedBombs`, and drops melee immunity
  *           (real tactical positioning/risk-reward, zero 0->3 counter bar!).

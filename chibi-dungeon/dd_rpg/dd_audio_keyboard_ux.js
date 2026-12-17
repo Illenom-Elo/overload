@@ -12,6 +12,15 @@
 
   let _ctx = null;
   let _cueCount = 0;
+  function _isEn() {
+    try {
+      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') return true;
+      if (global.localStorage && global.localStorage.getItem('dd_lang') === 'en') return true;
+      if (global.__DD_LANG__ === 'en') return true;
+    } catch (_) {}
+    return false;
+  }
+
 
   function isMuted() {
     try {
@@ -129,36 +138,44 @@
 
   function ensureHotkeyOverlay() {
     if (typeof document === 'undefined') return null;
+    const en = _isEn();
+    const langTag = en ? 'en' : 'zh';
     let ov = document.getElementById('ddHotkeyOverlay');
-    if (ov) return ov;
-    ov = document.createElement('div');
-    ov.id = 'ddHotkeyOverlay';
-    ov.className = 'modal-backdrop hidden';
-    ov.style.cssText = 'position:fixed;inset:0;z-index:9995;background:rgba(8,6,18,0.82);display:none;align-items:center;justify-content:center;padding:12px;';
-    ov.innerHTML =
-      '<div style="width:min(440px,94vw);border-radius:16px;background:linear-gradient(160deg,#1a1233 0%,#100b22 100%);border:1.5px solid rgba(250,204,21,0.52);color:#f8fafc;overflow:hidden;">' +
-        '<div style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid rgba(255,255,255,0.12);">' +
-          '<strong style="font-size:15px;color:#fde68a;">⌨️ 键鼠快捷键与音频分层说明</strong>' +
-          '<button type="button" id="btnCloseHotkeyOverlay" class="q-btn q-btn-coral" style="min-height:44px;min-width:44px;padding:0 12px;">✕</button>' +
-        '</div>' +
-        '<div style="padding:12px 14px;font-size:12.5px;line-height:1.65;">' +
-          '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08);"><span><kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">1</kbd> – <kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">5</kbd></span><span>战斗中快速选中第 1–5 号技能</span></div>' +
-          '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08);"><span><kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">Esc</kbd></span><span>关闭当前最顶层弹窗 / 面板</span></div>' +
-          '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08);"><span><kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">Shift + ?</kbd></span><span>打开 / 关闭本快捷键速查表</span></div>' +
-          '<div style="margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(168,85,247,0.16);border:1px solid rgba(168,85,247,0.35);font-size:12px;color:#e9d5ff;">🔊 已启用零外链 WebAudio 分层音效：普攻/暴击/元素反应/首领转阶段/胜利各自独立声部，切后台自动静音。</div>' +
-        '</div>' +
-      '</div>';
-    document.body.appendChild(ov);
-    document.getElementById('btnCloseHotkeyOverlay').addEventListener('click', function () {
-      ov.classList.add('hidden');
-      ov.style.display = 'none';
-    });
-    ov.addEventListener('click', function (ev) {
-      if (ev.target === ov) {
+    const isNew = !ov;
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'ddHotkeyOverlay';
+      ov.className = 'modal-backdrop hidden';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:9995;background:rgba(8,6,18,0.82);display:none;align-items:center;justify-content:center;padding:12px;';
+      document.body.appendChild(ov);
+      ov.addEventListener('click', function (ev) {
+        if (ev.target === ov) {
+          ov.classList.add('hidden');
+          ov.style.display = 'none';
+        }
+      });
+    }
+    if (isNew || ov.dataset.lang !== langTag) {
+      ov.dataset.lang = langTag;
+      ov.innerHTML =
+        '<div style="width:min(440px,94vw);border-radius:16px;background:linear-gradient(160deg,#1a1233 0%,#100b22 100%);border:1.5px solid rgba(250,204,21,0.52);color:#f8fafc;overflow:hidden;">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid rgba(255,255,255,0.12);">' +
+            '<strong style="font-size:15px;color:#fde68a;">' + (en ? '⌨️ Hotkeys & Layered WebAudio Guide' : '⌨️ 键鼠快捷键与音频分层说明') + '</strong>' +
+            '<button type="button" id="btnCloseHotkeyOverlay" class="q-btn q-btn-coral" style="min-height:44px;min-width:44px;padding:0 12px;">✕</button>' +
+          '</div>' +
+          '<div style="padding:12px 14px;font-size:12.5px;line-height:1.65;">' +
+            '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08);"><span><kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">1</kbd> – <kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">5</kbd></span><span>' + (en ? 'Quick-select combat skills 1–5' : '战斗中快速选中第 1–5 号技能') + '</span></div>' +
+            '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08);"><span><kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">Esc</kbd></span><span>' + (en ? 'Close active top modal / panel' : '关闭当前最顶层弹窗 / 面板') + '</span></div>' +
+            '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.08);"><span><kbd style="padding:2px 6px;border-radius:6px;background:#312e81;color:#fde68a;">Shift + ?</kbd></span><span>' + (en ? 'Toggle this hotkey cheat sheet' : '打开 / 关闭本快捷键速查表') + '</span></div>' +
+            '<div style="margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(168,85,247,0.16);border:1px solid rgba(168,85,247,0.35);font-size:12px;color:#e9d5ff;">' + (en ? '🔊 Zero-external WebAudio layering active: distinct voices for Hit / Crit / Reaction / Boss Phase / Victory; auto-mutes in background tabs.' : '🔊 已启用零外链 WebAudio 分层音效：普攻/暴击/元素反应/首领转阶段/胜利各自独立声部，切后台自动静音。') + '</div>' +
+          '</div>' +
+        '</div>';
+      const closeBtn = document.getElementById('btnCloseHotkeyOverlay');
+      if (closeBtn) closeBtn.addEventListener('click', function () {
         ov.classList.add('hidden');
         ov.style.display = 'none';
-      }
-    });
+      });
+    }
     return ov;
   }
 
@@ -212,7 +229,7 @@
     btn.id = 'btnOpenHotkeyOverlay';
     btn.className = 'q-btn';
     btn.style.cssText = 'min-height:44px;min-width:104px;font-size:12px;';
-    btn.textContent = '⌨️ 快捷键';
+    btn.textContent = _isEn() ? '⌨️ Keys' : '⌨️ 快捷键';
     btn.addEventListener('click', function () { toggleHotkeyOverlay(true); });
     bar.appendChild(btn);
   }

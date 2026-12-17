@@ -1,6 +1,6 @@
 /* ============================================================================
  * dd_evo_stage2_b3.js — M4_R85 Full 5x5=25 Evolution Restoration (B3: 5 Heroes)
- * Heroes: longcat_hunter, llama_alpaca, mimo_jester, mistral_baguette, qwen_summon
+ * Heroes: llama_alpaca, mimo_jester, mistral_baguette, qwen_summon
  * Completes the FULL 15 x 5 x 5 = 375 Zero-Homogenization Skill Evolution Matrix:
  *   75 Unique Stage-1 Structural Mutations x 75 Unique Hero-Exclusive Stage-2
  *   Ultimate Awakenings = 375/375 Distinct Mechanism Combos!
@@ -12,43 +12,6 @@
   'use strict';
 
   const HERO_STAGE2_AWAKENINGS_B3 = {
-    longcat_hunter: [
-      {
-        idx: 0, id: 'lct_s2_iron_snare_network', zh: '寒铁连环捕兽网', icon: '🪤',
-        primitive: 'tile_zone',
-        rule: { bearTrapReplantsOnSnap: 1, trapRootBlocksBossMove: true },
-        desc: '捕兽夹咬合原地复位1次，定身阻断精英/Boss换位。',
-        synergyHook: '猎刀推敌入夹触发双倍流血，免费刷新手弩标记。'
-      },
-      {
-        idx: 1, id: 'lct_s2_execution_crossbow', zh: '猎首破甲重弩阵', icon: '🏹',
-        primitive: 'range_rewrite',
-        rule: { crossbowPiercesMarkedTargets: true, ignoreGuardAndStealth: true },
-        desc: '重弩瞄准无视护卫潜行，额外贯穿全带标或定身敌人。',
-        synergyHook: '贯穿命中倒计时陷阱目标，引爆其全部流血层数。'
-      },
-      {
-        idx: 2, id: 'lct_s2_sentinel_overwatch', zh: '守夜铁壁反击链', icon: '🛡️',
-        primitive: 'unit_link',
-        rule: { coverLinkTriggersCounterCrossbow: true, redirectStunToHunter: true },
-        desc: '掩护链期间后排受护队友遇袭，龙猫提前打出反击弩。',
-        synergyHook: '反击弩命中后在攻击者脚下丢1回合微型捕兽夹。'
-      },
-      {
-        idx: 3, id: 'lct_s2_flaying_push_chain', zh: '剥皮强推踏雷阵', icon: '🔪',
-        primitive: 'rank_disrupt',
-        rule: { pushTriggersEveryIntermediateTile: true, shatterProtOnWallHit: true },
-        desc: '猎刀强推2格结算沿途每格陷阱，撞4号底墙护甲清0。',
-        synergyHook: '撞墙碎甲瞬间引爆目标全部延迟雷与流血伤害。'
-      },
-      {
-        idx: 4, id: 'lct_s2_bloodhound_tripwire', zh: '血猎绊索定时雷', icon: '💣',
-        primitive: 'delayed_bomb',
-        rule: { plantTripwireBombOnMark: true, detonateOnEnemyAction: true },
-        desc: '附加标记同步埋1回合绊索雷，敌行动前引爆施流血。',
-        synergyHook: '绊索雷引爆后将目标击退1格，使其踩入捕兽夹。'
-      },
-    ],
     llama_alpaca: [
       {
         idx: 0, id: 'lla_s2_karmic_reflection_web', zh: '业力反噬双生链', icon: '🦙',

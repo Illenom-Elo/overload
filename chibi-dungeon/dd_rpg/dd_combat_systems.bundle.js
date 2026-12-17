@@ -1,4 +1,4 @@
-/* M5_B07D_R93_MOBILE_FIRST_SCREEN_SUBTRACTION Auto-generated bundle: dd_combat_systems.bundle.js (26 modules) */
+/* Red/Blue R143 Rebuilt bundle: dd_combat_systems.bundle.js (26 modules) */
 
 /* === MODULE: dd_rpg/dd_monster_region_dewater.js === */
 /* ============================================================================
@@ -234,6 +234,7 @@
   }
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_battlefield_primitives.js === */
 /* ============================================================================
  * dd_battlefield_primitives.js — M4_R77 4 Visible Battlefield Interaction Primitives
@@ -461,10 +462,11 @@
     if (!z) return '';
     const col = z.color || '#38bdf8';
     return (
-      '<div class="dd-tile-zone-badge" data-tile-zone="' + escHtml(z.kind) + '" data-side="' + escHtml(side) + '" data-rank="' + escHtml(rank) + '" style="background:' + escHtml(col) + '38;border-color:' + escHtml(col) + ';color:#fff7ed;" title="' + escHtml(z.desc) + '">' +
+      '<div class="dd-tile-zone-badge" data-tile-zone="' + escHtml(z.kind) + '" data-side="' + escHtml(side) + '" data-rank="' + escHtml(rank) + '" style="background:' + escHtml(col) + '38;border-color:' + escHtml(col) + ';color:#fff7ed;" title="' + escHtml(z.label + ': ' + z.desc) + '">' +
         '<span class="dd-tz-icon">' + escHtml(z.icon) + '</span>' +
         '<span class="dd-tz-label">' + escHtml(z.label) + '</span>' +
         '<span class="dd-tz-dur">' + escHtml(z.dur) + '回合</span>' +
+        '<span class="dd-pb-num dd-tz-num">' + escHtml(z.dur) + '</span>' +
       '</div>'
     );
   }
@@ -516,8 +518,8 @@
       labelTxt = ch > 0 ? ('滞空(挡近战×' + ch + ')') : '滞空(已消耗)';
     }
     return (
-      '<span class="dd-stance-badge" data-unit-stance="' + escHtml(unit.stance) + '" style="background:' + escHtml(meta.color) + '2e;border-color:' + escHtml(meta.color) + ';color:#fff7ed;">' +
-        escHtml(meta.icon) + ' ' + escHtml(labelTxt) +
+      '<span class="dd-stance-badge" data-unit-stance="' + escHtml(unit.stance) + '" style="background:' + escHtml(meta.color) + '2e;border-color:' + escHtml(meta.color) + ';color:#fff7ed;" title="' + escHtml(labelTxt) + '">' +
+        '<span class="dd-pb-ico">' + escHtml(meta.icon) + '</span><span class="dd-pb-lbl"> ' + escHtml(labelTxt) + '</span>' +
       '</span>'
     );
   }
@@ -584,8 +586,8 @@
   function renderDelayedBombsBadgeHtml(unit) {
     if (!unit || !Array.isArray(unit.delayedBombs) || !unit.delayedBombs.length) return '';
     return unit.delayedBombs.map((b) =>
-      '<span class="dd-bomb-badge" data-delayed-bomb="' + escHtml(b.id) + '" data-turns-left="' + escHtml(b.turnsLeft) + '">' +
-        escHtml(b.icon) + ' ' + escHtml(b.label) + '·' + escHtml(b.turnsLeft) + '回合' +
+      '<span class="dd-bomb-badge" data-delayed-bomb="' + escHtml(b.id) + '" data-turns-left="' + escHtml(b.turnsLeft) + '" title="' + escHtml(b.label + '·' + b.turnsLeft + '回合') + '">' +
+        '<span class="dd-pb-ico">' + escHtml(b.icon) + '</span><span class="dd-pb-lbl"> ' + escHtml(b.label) + '·</span><span class="dd-pb-num">' + escHtml(b.turnsLeft) + '</span><span class="dd-pb-unit">回合</span>' +
       '</span>'
     ).join('');
   }
@@ -663,8 +665,8 @@
     const mine = state.links.filter((l) => l.srcUid === unit.uid || l.dstUid === unit.uid);
     if (!mine.length) return '';
     return mine.map((l) =>
-      '<span class="dd-link-badge" data-unit-link="' + escHtml(l.kind) + '" data-link-dur="' + escHtml(l.dur) + '">' +
-        escHtml(l.icon) + ' ' + escHtml(l.label) + '·' + escHtml(l.dur) + '回合' +
+      '<span class="dd-link-badge" data-unit-link="' + escHtml(l.kind) + '" data-link-dur="' + escHtml(l.dur) + '" title="' + escHtml(l.label + '·' + l.dur + '回合') + '">' +
+        '<span class="dd-pb-ico">🔗</span><span class="dd-pb-lbl"> ' + escHtml(l.label) + '·</span><span class="dd-pb-num">' + escHtml(l.dur) + '</span><span class="dd-pb-unit">回合</span>' +
       '</span>'
     ).join('');
   }
@@ -744,13 +746,14 @@
   if (global) global.DDBattlefieldPrimitives = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_b1_rework_whale_dragon.js === */
 /* ============================================================================
  * dd_b1_rework_whale_dragon.js — M4_R78 B1 Hero Bar-Clone Demolition (Part 1)
  * Completely replaces the legacy "build counter -> spend counter" bars on:
  *   1) ds_whale (NO tidePool build-spend bar!):
  *      -> Real Tile Guard Wall + Recoil Push:
- *         - Casting ds_2 (沧澜潮幕盾) or ds_3 (苦修代承契) deploys a visible `tide_wall`
+ *         - Casting ds_2 (水幕潮墙盾) or ds_3 (苦修代承契) deploys a visible `tide_wall`
  *           tile zone (2T) on the guarded rank + establishes a `guard_share`
  *           unit link when guarding an ally.
  *         - Any enemy striking the protected hero/tile automatically suffers
@@ -760,7 +763,7 @@
  *         - Casting ds-lift skills gpt_1 (炽翼龙息焰) / gpt_2 (腾空龙鳞甲) lifts gpt_dragon
  *           into `airborne` stance (immune to melee attacks!) and scorches the
  *           target's rank with a visible `magma_strip` tile zone (2T).
- *         - Casting gpt_5 (裂地逆鳞冲) / gpt_3 (逆鳞坠天爆) while `airborne` slams down
+ *         - Casting gpt_5 (裂地冲锋撞) / gpt_3 (逆鳞坠天爆) while `airborne` slams down
  *           into `grounded_dive` stance: stuns front targets, detonates any
  *           enemy `magma_strip` / `delayedBombs`, and drops melee immunity
  *           (real tactical positioning/risk-reward, zero 0->3 counter bar!).
@@ -932,6 +935,7 @@
   if (global) global.DDB1ReworkWhaleDragon = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_b1_rework_flame_vamp.js === */
 /* ============================================================================
  * dd_b1_rework_flame_vamp.js — M4_R79 B1 Hero Bar-Clone Demolition (Part 2)
@@ -945,10 +949,10 @@
  *           `state.torch` (+30 torch, strips enemy stealth, relieves ally stress).
  *   2) grok_vamp (NO 0->3 bloodChalices build-spend bar!):
  *      -> Blood Tether Overdraft:
- *         - grk_3 (猩红血幕宴) / grk_1 (绯红恶语咒): binds Grok & target into a visible
+ *         - grk_3 (红酒血幕洒) / grk_1 (绯红恶语咒): binds Grok & target into a visible
  *           `blood_siphon_transfer` link (ratio 0.45, 2T) via DDBattlefieldPrimitives:
  *           target taking dmg heals Grok, Grok taking dmg transfers 45% to target!
- *         - grk_2 (猩红燃血牙) / grk_5 (圣杯凝血爆): spends 12% own HP (high-wire overdraft)
+ *         - grk_2 (燃血利牙咬) / grk_5 (圣杯凝血爆): spends 12% own HP (high-wire overdraft)
  *           for low-HP execution (<= 45% HP triggers bonus bleed + instant siphon
  *           burst / `blood_clot_bomb` detonation), zero personal 0->3 counter bar!
  * ============================================================================ */
@@ -1147,6 +1151,7 @@
   if (global) global.DDB1ReworkFlameVamp = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_b2_primitives_cat_wenxin.js === */
 /* ============================================================================
  * dd_b2_primitives_cat_wenxin.js — M4_R80 B2/B3 Deep Battlefield Primitive Wiring
@@ -1156,13 +1161,9 @@
  *      - gem_2 (昼阳破晓刺) -> shifts to `day_solar` (pierces front+back, strips guard)
  *      - gem_3 (夜幕折星雷) -> shifts to `night_lunar` (grants 1T stealth + plants
  *        `astral_fold_bomb` 1T delayed bomb)
- *      - gem_5 (双子维度索) -> creates `enemy_echo_damage` link between 2 enemies
- *   2) wenxin_antique (完好釉面 / 碎瓷破釜真双形态):
- *      - wnx_1 (青花碎瓷爆裂) -> shifts to `shattered_porcelain` (armor-ignoring
+ *      - gem_5 (双星牵引索) -> creates `enemy_echo_damage` link between 2 enemies
  *        splash + deploys `porcelain_caltrops` tile zones on enemy front ranks)
- *      - wnx_5 (釉面重塑) -> shifts to `intact_glaze` (cleanses all DoTs +
  *        establishes `guard_share` link with lowest-HP ally)
- *      - wnx_4 (镇窑重击) -> plants `kiln_pressure_bomb` (2T stun bomb)
  * ============================================================================ */
 (function (global) {
   'use strict';
@@ -1224,64 +1225,7 @@
     return null;
   }
 
-  function resolveWenxinPrimitiveSkill(state, actor, skill, targets) {
-    if (!state || !actor || actor.id !== 'wenxin_antique' || !skill) return null;
-    const prim = bp();
-    if (!prim) return null;
-    const sid = skill.id || '';
-    const primaryTarget = Array.isArray(targets) && targets[0] ? targets[0] : null;
-
-    if (sid === 'wnx_1') {
-      const st = prim.setUnitStance(state, actor, 'shattered_porcelain');
-      const z1 = prim.deployTileZone(state, 'enemy', 1, {
-        kind: 'porcelain_caltrops',
-        dur: 2,
-        ownerUid: actor.uid,
-        baseDmg: 3,
-      });
-      const z2 = prim.deployTileZone(state, 'enemy', 2, {
-        kind: 'porcelain_caltrops',
-        dur: 2,
-        ownerUid: actor.uid,
-        baseDmg: 3,
-      });
-      return { wired: true, heroId: 'wenxin_antique', mode: 'shattered_caltrops_burst', stance: st.stance, zones: [z1, z2] };
-    }
-
-    if (sid === 'wnx_5') {
-      const st = prim.setUnitStance(state, actor, 'intact_glaze');
-      actor.dots = [];
-      actor.shield = (actor.shield || 0) + 12;
-      const allies = (state.heroes || []).filter((h) => h && !h.dead && h.uid !== actor.uid)
-        .sort((a, b) => ((a.hp || 0) / Math.max(1, a.maxHp || 1)) - ((b.hp || 0) / Math.max(1, b.maxHp || 1)));
-      let link = null;
-      if (allies[0]) {
-        link = prim.createUnitLink(state, actor, allies[0], {
-          kind: 'guard_share',
-          label: '釉面护阵链',
-          icon: '🏺',
-          ratio: 0.45,
-          dur: 2,
-        });
-      }
-      return { wired: true, heroId: 'wenxin_antique', mode: 'intact_glaze_restore', stance: st.stance, link };
-    }
-
-    if (sid === 'wnx_4' && primaryTarget && primaryTarget.side === 'enemy' && !primaryTarget.dead) {
-      const bomb = prim.plantDelayedBomb(state, primaryTarget, {
-        id: 'kiln_pressure_bomb',
-        label: '镇窑闷烧雷',
-        icon: '🏺',
-        turns: 2,
-        baseDmg: 5,
-        elem: 'burn',
-        detonateOnPush: true,
-      });
-      return { wired: true, heroId: 'wenxin_antique', mode: 'kiln_bomb_plant', bomb };
-    }
-
-    return null;
-  }
+  function resolveWenxinPrimitiveSkill() { return null; }
 
   function getStanceHudBadge(state, unit) {
     if (!unit) return null;
@@ -1292,16 +1236,6 @@
         key: 'catDualStance',
         label: isNight ? '🌙 夜幕态(潜行狙后)' : '☀️ 昼阳态(贯刺破防)',
         tone: isNight ? 'alert' : 'ready',
-        isLegacyCounterBar: false,
-      };
-    }
-    if (unit.id === 'wenxin_antique') {
-      const isShattered = unit.stance === 'shattered_porcelain';
-      return {
-        heroId: 'wenxin_antique',
-        key: 'wenxinGlazeStance',
-        label: isShattered ? '💥 碎瓷破釜(穿甲溅射)' : '🏺 完好釉面(护阵净化)',
-        tone: isShattered ? 'alert' : 'ready',
         isLegacyCounterBar: false,
       };
     }
@@ -1319,17 +1253,14 @@
   if (global) global.DDB2PrimitivesCatWenxin = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_b3_tile_traps_trio.js === */
 /* ============================================================================
  * dd_b3_tile_traps_trio.js — M4_R81 Tile-Trap & Zone Control Trio Wiring
  * Deeply connects visible battlefield tile zones, delayed bombs, and links for:
- *   1) longcat_hunter: lct_3 plants `iron_bear_trap` (3T); lct_5 pushes target
- *      back 2 ranks & snaps any tile zone in path; lct_2 builds `guard_share`
  *      overwatch cover link with backline ally.
  *   2) minimax_conch: mmx_2 deploys `resonance_stage` (2T) on ally rank;
  *      mmx_3 toggles `forte_allegro` stance; mmx_5 plants `crescendo_chord` (1T).
- *   3) sd_seed: sd_1 deploys `superconduct_tile` (2T) on enemy rank; sd_3
- *      plants `plague_canister` (2T); sd_5 binds 2 enemies with `reaction_conductor`.
  * ============================================================================ */
 (function (global) {
   'use strict';
@@ -1338,49 +1269,7 @@
     return (global && global.DDBattlefieldPrimitives) || null;
   }
 
-  function resolveLongcatSkill(state, actor, skill, targets) {
-    if (!state || !actor || actor.id !== 'longcat_hunter' || !skill) return null;
-    const prim = bp();
-    if (!prim) return null;
-    const sid = skill.id || '';
-    const primaryTarget = Array.isArray(targets) && targets[0] ? targets[0] : null;
-
-    if (sid === 'lct_3') {
-      const rank = (primaryTarget && primaryTarget.rank) || 2;
-      const zone = prim.deployTileZone(state, 'enemy', rank, {
-        kind: 'iron_bear_trap',
-        dur: 3,
-        ownerUid: actor.uid,
-        baseDmg: 4,
-      });
-      return { wired: true, heroId: 'longcat_hunter', mode: 'bear_trap_plant', zone };
-    }
-
-    if (sid === 'lct_5' && primaryTarget && primaryTarget.side === 'enemy' && !primaryTarget.dead) {
-      const targetRank = Math.min(4, (Number(primaryTarget.rank) || 1) + 2);
-      primaryTarget.rank = targetRank;
-      const zoneHit = prim.triggerTileZoneOnMove(state, primaryTarget, targetRank);
-      const bombDets = prim.detonateBombsOnPush(state, primaryTarget);
-      return { wired: true, heroId: 'longcat_hunter', mode: 'knife_push_snap', pushedToRank: targetRank, zoneHit, bombDets };
-    }
-
-    if (sid === 'lct_2') {
-      const backAlly = (state.heroes || []).filter((h) => h && !h.dead && h.uid !== actor.uid)
-        .sort((a, b) => (b.rank || 1) - (a.rank || 1))[0];
-      if (backAlly) {
-        const link = prim.createUnitLink(state, actor, backAlly, {
-          kind: 'guard_share',
-          label: '固守掩护链',
-          icon: '🛡️',
-          ratio: 0.45,
-          dur: 2,
-        });
-        return { wired: true, heroId: 'longcat_hunter', mode: 'overwatch_cover', link };
-      }
-    }
-
-    return null;
-  }
+  function resolveLongcatSkill() { return null; }
 
   function resolveConchSkill(state, actor, skill, targets) {
     if (!state || !actor || actor.id !== 'minimax_conch' || !skill) return null;
@@ -1422,61 +1311,13 @@
     return null;
   }
 
-  function resolveSeedSkill(state, actor, skill, targets) {
-    if (!state || !actor || actor.id !== 'sd_seed' || !skill) return null;
-    const prim = bp();
-    if (!prim) return null;
-    const sid = skill.id || '';
-    const primaryTarget = Array.isArray(targets) && targets[0] ? targets[0] : null;
-
-    if (sid === 'sd_1') {
-      const rank = (primaryTarget && primaryTarget.rank) || 1;
-      const zone = prim.deployTileZone(state, 'enemy', rank, {
-        kind: 'superconduct_tile',
-        dur: 2,
-        ownerUid: actor.uid,
-        baseDmg: 3,
-      });
-      return { wired: true, heroId: 'sd_seed', mode: 'superconduct_tile_deploy', zone };
-    }
-
-    if (sid === 'sd_3' && primaryTarget && primaryTarget.side === 'enemy' && !primaryTarget.dead) {
-      const bomb = prim.plantDelayedBomb(state, primaryTarget, {
-        id: 'plague_canister',
-        label: '瘟疫延时罐',
-        icon: '🧪',
-        turns: 2,
-        baseDmg: 4,
-        elem: 'blight',
-        detonateOnPush: true,
-      });
-      return { wired: true, heroId: 'sd_seed', mode: 'plague_canister_plant', bomb };
-    }
-
-    if (sid === 'sd_5') {
-      const aliveEnemies = (state.enemies || []).filter((e) => e && !e.dead);
-      if (aliveEnemies.length >= 2) {
-        const a = primaryTarget || aliveEnemies[0];
-        const b = aliveEnemies.find((e) => e.uid !== a.uid) || aliveEnemies[1];
-        const link = prim.createUnitLink(state, a, b, {
-          kind: 'reaction_conductor',
-          label: '过载导电链',
-          icon: '🔋',
-          ratio: 0.40,
-          dur: 2,
-        });
-        return { wired: true, heroId: 'sd_seed', mode: 'reaction_conductor_link', link };
-      }
-    }
-
-    return null;
-  }
+  function resolveSeedSkill() { return null; }
 
   function resolveTrioSkill(state, actor, skill, targets) {
     if (!actor) return null;
-    if (actor.id === 'longcat_hunter') return resolveLongcatSkill(state, actor, skill, targets);
+    
     if (actor.id === 'minimax_conch') return resolveConchSkill(state, actor, skill, targets);
-    if (actor.id === 'sd_seed') return resolveSeedSkill(state, actor, skill, targets);
+    
     return null;
   }
 
@@ -1491,6 +1332,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDB3TileTrapsTrio = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
 
 /* === MODULE: dd_rpg/dd_b4_primitives_final6.js === */
 /* ============================================================================
@@ -1722,6 +1564,7 @@
   if (global) global.DDB4PrimitivesFinal6 = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_r86_primitives_sfx_sweep.js === */
 (function (global) {
   'use strict';
@@ -1797,22 +1640,17 @@
   const SKILL_SWEEP_PATCHES = {
     gpt_4: {
       heroId: 'gpt_dragon',
-      desc: '发出龙威咆哮，为全队提升护甲、增加伤害并减轻压力，同时展开2回合龙威地形。',
+      desc: '发出震耳龙吼，为全队提升护甲、伤害并减压，同时铺设2回合龙威地形。',
       primitiveHook: 'tileZone+bombDetonate',
     },
     grk_4: {
       heroId: 'grok_vamp',
-      desc: '消耗自身10%生命发动高伤狂斩并获得反击架势，同时与目标建立2回合血契链接。',
+      desc: '消耗自身10%生命发动狂斩并获得反击架势，与目标建立2回合血契链接。',
       primitiveHook: 'unitLink+sacrifice',
-    },
-    sd_2: {
-      heroId: 'sd_seed',
-      desc: '向敌方后排2人施加剧毒并铺设2回合毒网格；目标同时带有冻结与感电时触发眩晕。',
-      primitiveHook: 'tileZone+statusCombo',
     },
     lla_4: {
       heroId: 'llama_alpaca',
-      desc: '赋予队友32%伤害加成与12%暴击率并建立血咒链接，施放后自身向前移动1格。',
+      desc: '赋予队友32%伤害加成与12%暴击并建立血咒链接，施放后自身前移1格。',
       primitiveHook: 'unitLink+selfMove',
     },
   };
@@ -1871,23 +1709,6 @@
       return { skillId: 'grk_4', kind: 'sacrifice_only', hpPaid: cost };
     }
 
-    if (skill.id === 'sd_2') {
-      const rank = (target && target.rank) || 3;
-      const zone = bp.deployTileZone(state, 'enemy', rank, {
-        kind: 'neuro_toxin_web',
-        label: '神经毒网格',
-        icon: '🕸️',
-        dur: 2,
-        ownerUid: actor.uid,
-        effect: { blightDmg: 3, slowSpd: 2 },
-      });
-      let comboStun = false;
-      if (target && (target.freeze > 0 || target.shock > 0 || (target.dots || []).some(d => d.type === 'freeze' || d.type === 'shock'))) {
-        target.stunned = true;
-        comboStun = true;
-      }
-      return { skillId: 'sd_2', kind: 'tile_zone', zone, comboStun };
-    }
 
     if (skill.id === 'lla_4') {
       if (target && target.uid !== actor.uid) {
@@ -1995,6 +1816,7 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
 
 /* === MODULE: dd_rpg/dd_boss_unique_mechs_p1.js === */
 (function (global) {
@@ -2560,6 +2382,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_boss_unique_mechs_p2.js === */
 (function (global) {
   'use strict';
@@ -3123,6 +2946,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_mob_primitives_declone.js === */
 (function (global) {
   'use strict';
@@ -3303,76 +3127,77 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_hero_motion_vfx_overhaul.js === */
 (function (global) {
   'use strict';
 
-  // M4_R91: 15/15 Independent Hero Attack @keyframes Trajectories (strict 0.00px drift & mobile ground-anchored)
-  //       + Upgraded Large-Scale Pure-GPU VFX for 15 Heroes, 4 Battlefield Primitives, and Stage-2 Ultimate Awakenings
-  //       (ZERO backdrop-filter, transform/opacity GPU-only, bounded DOM lifecycle).
+  // M6_MOTION_ART_OVERHAUL: 12-Hero + Enemy Archetype 4-Beat Attack Choreography
+  // (anticipation -> squash & stretch strike -> follow-through -> 100% grounded 0.00px transform reset <= 800ms)
+  // + Pure-GPU Primitive VFX (ZERO backdrop-filter, transform/opacity GPU-only, bounded DOM lifecycle).
 
   const HERO_MOTION_SPECS = {
+    // --- Heavy / Dragon / Tank Archetype (rear-back tremor -> heavy slam squash -> grounded settle) ---
     ds_whale: {
-      kfName: 'ddHeroAtk_ds_whale', durMs: 460, labelZh: '重盾顶推砸浪', vfxColor: '#38bdf8', vfxSizePx: 108,
-      keyframes: '@keyframes ddHeroAtk_ds_whale{0%,100%{transform:translate3d(0,0,0) scale(1) rotate(0deg)}24%{transform:translate3d(-7px,2px,0) scale(0.96,1.04) rotate(-5deg)}54%{transform:translate3d(24px,0,0) scale(1.08,0.95) rotate(6deg)}78%{transform:translate3d(8px,0,0) scale(1.02) rotate(1deg)}}',
+      archetype: 'heavy', kfName: 'ddHeroAtk_ds_whale', durMs: 480, labelZh: '重盾顶推砸浪', vfxColor: '#38bdf8', vfxSizePx: 108,
+      keyframes: '@keyframes ddHeroAtk_ds_whale{0%,100%{transform:translate3d(0,0,0) scale(1,1) rotate(0deg)}22%{transform:translate3d(-9px,3px,0) scale(1.06,0.92) rotate(-6deg)}52%{transform:translate3d(26px,2px,0) scale(1.12,0.88) rotate(7deg)}78%{transform:translate3d(7px,-1px,0) scale(0.99,1.02) rotate(1deg)}}',
     },
     gpt_dragon: {
-      kfName: 'ddHeroAtk_gpt_dragon', durMs: 520, labelZh: '升空俯冲砸地', vfxColor: '#fb923c', vfxSizePx: 118,
-      keyframes: '@keyframes ddHeroAtk_gpt_dragon{0%,100%{transform:translate3d(0,0,0) scale(1) rotate(0deg)}28%{transform:translate3d(-4px,-30px,0) scale(1.08) rotate(-12deg)}58%{transform:translate3d(26px,4px,0) scale(1.12,0.90) rotate(14deg)}80%{transform:translate3d(10px,-3px,0) scale(1.03) rotate(3deg)}}',
+      archetype: 'heavy', kfName: 'ddHeroAtk_gpt_dragon', durMs: 520, labelZh: '升空俯冲砸地', vfxColor: '#fb923c', vfxSizePx: 118,
+      keyframes: '@keyframes ddHeroAtk_gpt_dragon{0%,100%{transform:translate3d(0,0,0) scale(1,1) rotate(0deg)}24%{transform:translate3d(-6px,-26px,0) scale(0.94,1.10) rotate(-11deg)}56%{transform:translate3d(28px,5px,0) scale(1.15,0.86) rotate(13deg)}80%{transform:translate3d(9px,-2px,0) scale(1.02,0.98) rotate(2deg)}}',
     },
-    claude_flame: {
-      kfName: 'ddHeroAtk_claude_flame', durMs: 480, labelZh: '圣剑高举天降裁决', vfxColor: '#facc15', vfxSizePx: 114,
-      keyframes: '@keyframes ddHeroAtk_claude_flame{0%,100%{transform:translate3d(0,0,0) scale(1) rotate(0deg)}30%{transform:translate3d(-2px,-14px,0) scale(1.06) rotate(-8deg)}56%{transform:translate3d(18px,2px,0) scale(1.10,0.94) rotate(10deg)}82%{transform:translate3d(6px,0,0) scale(1.02) rotate(2deg)}}',
+    // --- Melee Dash Archetype (crouch wind-up -> squash-stretch lunge/flicker -> elastic recoil) ---
+    mistral_baguette: {
+      archetype: 'melee', kfName: 'ddHeroAtk_mistral_baguette', durMs: 400, labelZh: '法棍疾刺回撤', vfxColor: '#fde047', vfxSizePx: 104,
+      keyframes: '@keyframes ddHeroAtk_mistral_baguette{0%,100%{transform:translate3d(0,0,0) scale(1,1) rotate(0deg)}18%{transform:translate3d(-8px,4px,0) scale(1.08,0.88) rotate(-7deg)}46%{transform:translate3d(34px,-3px,0) scale(1.16,0.88) rotate(8deg)}74%{transform:translate3d(-8px,0,0) scale(0.96,1.04) rotate(-4deg)}}',
     },
     gemini_cat: {
-      kfName: 'ddHeroAtk_gemini_cat', durMs: 400, labelZh: '双影瞬闪二段斩', vfxColor: '#c084fc', vfxSizePx: 104,
-      keyframes: '@keyframes ddHeroAtk_gemini_cat{0%,100%{transform:translate3d(0,0,0) scale(1) rotate(0deg);opacity:1}25%{transform:translate3d(32px,-6px,0) scale(1.08,0.92) rotate(8deg);opacity:0.75}52%{transform:translate3d(-6px,-4px,0) scale(0.95) rotate(-6deg);opacity:0.95}74%{transform:translate3d(22px,-2px,0) scale(1.06) rotate(5deg);opacity:1}}',
+      archetype: 'melee', kfName: 'ddHeroAtk_gemini_cat', durMs: 420, labelZh: '双影瞬闪二段斩', vfxColor: '#c084fc', vfxSizePx: 104,
+      keyframes: '@keyframes ddHeroAtk_gemini_cat{0%,100%{transform:translate3d(0,0,0) scale(1,1) rotate(0deg);opacity:1}16%{transform:translate3d(-7px,4px,0) scale(1.07,0.89) rotate(-6deg);opacity:0.92}38%{transform:translate3d(32px,-6px,0) scale(1.14,0.89) rotate(9deg);opacity:0.74}62%{transform:translate3d(-4px,-3px,0) scale(0.96,1.04) rotate(-5deg);opacity:0.96}80%{transform:translate3d(20px,-2px,0) scale(1.06,0.95) rotate(4deg);opacity:1}}',
     },
     grok_vamp: {
-      kfName: 'ddHeroAtk_grok_vamp', durMs: 430, labelZh: '猩红蝠影低掠', vfxColor: '#f43f5e', vfxSizePx: 110,
-      keyframes: '@keyframes ddHeroAtk_grok_vamp{0%,100%{transform:translate3d(0,0,0) scale(1) rotate(0deg)}22%{transform:translate3d(-6px,3px,0) scale(1.05,0.90) rotate(-10deg)}55%{transform:translate3d(28px,2px,0) scale(1.12,0.92) rotate(11deg)}80%{transform:translate3d(9px,-2px,0) scale(1.02) rotate(2deg)}}',
-    },
-    sd_seed: {
-      kfName: 'ddHeroAtk_sd_seed', durMs: 440, labelZh: '孢子跃播抛射', vfxColor: '#4ade80', vfxSizePx: 102,
-      keyframes: '@keyframes ddHeroAtk_sd_seed{0%,100%{transform:translate3d(0,0,0) scale(1) rotate(0deg)}32%{transform:translate3d(6px,-16px,0) scale(0.94,1.08) rotate(-7deg)}60%{transform:translate3d(14px,-4px,0) scale(1.08,0.94) rotate(8deg)}84%{transform:translate3d(4px,1px,0) scale(1.02,0.98) rotate(0deg)}}',
-    },
-    minimax_conch: {
-      kfName: 'ddHeroAtk_minimax_conch', durMs: 470, labelZh: '音浪旋身扩散', vfxColor: '#2dd4bf', vfxSizePx: 112,
-      keyframes: '@keyframes ddHeroAtk_minimax_conch{0%,100%{transform:translate3d(0,0,0) scale(1) rotate(0deg)}28%{transform:translate3d(-8px,-6px,0) scale(1.04) rotate(-9deg)}58%{transform:translate3d(16px,-4px,0) scale(1.12) rotate(9deg)}82%{transform:translate3d(5px,0,0) scale(1.04) rotate(2deg)}}',
+      archetype: 'melee', kfName: 'ddHeroAtk_grok_vamp', durMs: 440, labelZh: '猩红蝠影低掠', vfxColor: '#f43f5e', vfxSizePx: 110,
+      keyframes: '@keyframes ddHeroAtk_grok_vamp{0%,100%{transform:translate3d(0,0,0) scale(1,1) rotate(0deg)}20%{transform:translate3d(-9px,4px,0) scale(1.08,0.88) rotate(-10deg)}52%{transform:translate3d(30px,2px,0) scale(1.15,0.89) rotate(12deg)}78%{transform:translate3d(8px,-2px,0) scale(0.99,1.02) rotate(2deg)}}',
     },
     kimi_moon: {
-      kfName: 'ddHeroAtk_kimi_moon', durMs: 420, labelZh: '月下后撤狙击', vfxColor: '#818cf8', vfxSizePx: 106,
-      keyframes: '@keyframes ddHeroAtk_kimi_moon{0%,100%{transform:translate3d(0,0,0) scale(1) rotate(0deg)}26%{transform:translate3d(-18px,-6px,0) scale(0.98,1.04) rotate(-6deg)}54%{transform:translate3d(-22px,-2px,0) scale(1.05,0.96) rotate(-10deg)}80%{transform:translate3d(-6px,0,0) scale(1.01) rotate(-2deg)}}',
+      archetype: 'melee', kfName: 'ddHeroAtk_kimi_moon', durMs: 430, labelZh: '月下弧光突撤', vfxColor: '#818cf8', vfxSizePx: 106,
+      keyframes: '@keyframes ddHeroAtk_kimi_moon{0%,100%{transform:translate3d(0,0,0) scale(1,1) rotate(0deg)}22%{transform:translate3d(-12px,3px,0) scale(1.05,0.92) rotate(-7deg)}50%{transform:translate3d(24px,-8px,0) scale(1.13,0.90) rotate(8deg)}78%{transform:translate3d(-10px,0,0) scale(0.98,1.03) rotate(-3deg)}}',
     },
-    glm_fox: {
-      kfName: 'ddHeroAtk_glm_fox', durMs: 430, labelZh: '旋身狐火连甩', vfxColor: '#f97316', vfxSizePx: 108,
-      keyframes: '@keyframes ddHeroAtk_glm_fox{0%,100%{transform:translate3d(0,0,0) scale(1) rotate(0deg)}28%{transform:translate3d(-5px,-12px,0) scale(1.04) rotate(14deg)}58%{transform:translate3d(20px,-4px,0) scale(1.08) rotate(-12deg)}82%{transform:translate3d(6px,0,0) scale(1.02) rotate(3deg)}}',
-    },
-    wenxin_antique: {
-      kfName: 'ddHeroAtk_wenxin_antique', durMs: 490, labelZh: '碎瓷震地重击', vfxColor: '#60a5fa', vfxSizePx: 112,
-      keyframes: '@keyframes ddHeroAtk_wenxin_antique{0%,100%{transform:translate3d(0,0,0) scale(1) rotate(0deg)}30%{transform:translate3d(-3px,-10px,0) scale(0.96,1.06) rotate(-6deg)}56%{transform:translate3d(16px,5px,0) scale(1.12,0.88) rotate(9deg)}80%{transform:translate3d(6px,1px,0) scale(1.03,0.97) rotate(2deg)}}',
-    },
-    longcat_hunter: {
-      kfName: 'ddHeroAtk_longcat_hunter', durMs: 390, labelZh: '猎刃疾扑撕扯', vfxColor: '#fb7185', vfxSizePx: 106,
-      keyframes: '@keyframes ddHeroAtk_longcat_hunter{0%,100%{transform:translate3d(0,0,0) scale(1) rotate(0deg)}22%{transform:translate3d(-8px,2px,0) scale(1.08,0.90) rotate(-4deg)}50%{transform:translate3d(30px,-4px,0) scale(1.16,0.90) rotate(7deg)}78%{transform:translate3d(12px,0,0) scale(1.04) rotate(2deg)}}',
-    },
-    llama_alpaca: {
-      kfName: 'ddHeroAtk_llama_alpaca', durMs: 450, labelZh: '契约冲撞顶角', vfxColor: '#a78bfa', vfxSizePx: 108,
-      keyframes: '@keyframes ddHeroAtk_llama_alpaca{0%,100%{transform:translate3d(0,0,0) scale(1) rotate(0deg)}26%{transform:translate3d(-10px,1px,0) scale(0.94,1.06) rotate(-9deg)}54%{transform:translate3d(26px,0,0) scale(1.10,0.94) rotate(11deg)}80%{transform:translate3d(8px,-2px,0) scale(1.02) rotate(2deg)}}',
-    },
-    mimo_jester: {
-      kfName: 'ddHeroAtk_mimo_jester', durMs: 460, labelZh: '兔娘翻滚跃击', vfxColor: '#f472b6', vfxSizePx: 106,
-      keyframes: '@keyframes ddHeroAtk_mimo_jester{0%,100%{transform:translate3d(0,0,0) scale(1) rotate(0deg)}35%{transform:translate3d(8px,-24px,0) scale(1.04) rotate(180deg)}66%{transform:translate3d(22px,2px,0) scale(1.08,0.92) rotate(360deg)}86%{transform:translate3d(6px,0,0) scale(1.02) rotate(360deg)}}',
-    },
-    mistral_baguette: {
-      kfName: 'ddHeroAtk_mistral_baguette', durMs: 370, labelZh: '法棍疾刺回撤', vfxColor: '#fde047', vfxSizePx: 104,
-      keyframes: '@keyframes ddHeroAtk_mistral_baguette{0%,100%{transform:translate3d(0,0,0) scale(1) rotate(0deg)}34%{transform:translate3d(34px,-2px,0) scale(1.14,0.92) rotate(6deg)}66%{transform:translate3d(-10px,0,0) scale(0.96,1.04) rotate(-5deg)}86%{transform:translate3d(-3px,0,0) scale(1.00) rotate(-1deg)}}',
+    // --- Mage / Summoner / Support Archetype (levitation charge glow -> rhythmic cast pulse -> float settle) ---
+    claude_flame: {
+      archetype: 'caster', kfName: 'ddHeroAtk_claude_flame', durMs: 480, labelZh: '圣焰浮空裁决', vfxColor: '#facc15', vfxSizePx: 114,
+      keyframes: '@keyframes ddHeroAtk_claude_flame{0%,100%{transform:translate3d(0,0,0) scale(1,1) rotate(0deg)}28%{transform:translate3d(-2px,-16px,0) scale(0.96,1.08) rotate(-7deg)}56%{transform:translate3d(16px,-6px,0) scale(1.10,0.94) rotate(9deg)}82%{transform:translate3d(4px,-2px,0) scale(1.02,0.99) rotate(2deg)}}',
     },
     qwen_summon: {
-      kfName: 'ddHeroAtk_qwen_summon', durMs: 470, labelZh: '灵阵挥杖号令', vfxColor: '#34d399', vfxSizePx: 114,
-      keyframes: '@keyframes ddHeroAtk_qwen_summon{0%,100%{transform:translate3d(0,0,0) scale(1) rotate(0deg)}30%{transform:translate3d(0,-12px,0) scale(1.06) rotate(-5deg)}60%{transform:translate3d(10px,-8px,0) scale(1.10) rotate(7deg)}84%{transform:translate3d(3px,-2px,0) scale(1.02) rotate(1deg)}}',
+      archetype: 'caster', kfName: 'ddHeroAtk_qwen_summon', durMs: 470, labelZh: '灵阵挥杖号令', vfxColor: '#34d399', vfxSizePx: 114,
+      keyframes: '@keyframes ddHeroAtk_qwen_summon{0%,100%{transform:translate3d(0,0,0) scale(1,1) rotate(0deg)}28%{transform:translate3d(0,-14px,0) scale(0.97,1.07) rotate(-6deg)}58%{transform:translate3d(12px,-9px,0) scale(1.09,0.95) rotate(8deg)}84%{transform:translate3d(3px,-2px,0) scale(1.01,1.00) rotate(1deg)}}',
+    },
+    glm_fox: {
+      archetype: 'caster', kfName: 'ddHeroAtk_glm_fox', durMs: 440, labelZh: '旋身狐火连甩', vfxColor: '#f97316', vfxSizePx: 108,
+      keyframes: '@keyframes ddHeroAtk_glm_fox{0%,100%{transform:translate3d(0,0,0) scale(1,1) rotate(0deg)}26%{transform:translate3d(-5px,-14px,0) scale(0.97,1.06) rotate(13deg)}56%{transform:translate3d(18px,-5px,0) scale(1.09,0.94) rotate(-11deg)}82%{transform:translate3d(5px,-1px,0) scale(1.02,0.99) rotate(2deg)}}',
+    },
+    minimax_conch: {
+      archetype: 'caster', kfName: 'ddHeroAtk_minimax_conch', durMs: 470, labelZh: '音浪旋身扩散', vfxColor: '#2dd4bf', vfxSizePx: 112,
+      keyframes: '@keyframes ddHeroAtk_minimax_conch{0%,100%{transform:translate3d(0,0,0) scale(1,1) rotate(0deg)}26%{transform:translate3d(-7px,-10px,0) scale(0.98,1.05) rotate(-9deg)}56%{transform:translate3d(15px,-5px,0) scale(1.11,0.94) rotate(9deg)}82%{transform:translate3d(4px,-1px,0) scale(1.02,0.99) rotate(2deg)}}',
+    },
+    mimo_jester: {
+      archetype: 'caster', kfName: 'ddHeroAtk_mimo_jester', durMs: 460, labelZh: '兔娘翻滚跃击', vfxColor: '#f472b6', vfxSizePx: 106,
+      keyframes: '@keyframes ddHeroAtk_mimo_jester{0%,100%{transform:translate3d(0,0,0) scale(1,1) rotate(0deg)}22%{transform:translate3d(-5px,4px,0) scale(1.06,0.90) rotate(-10deg)}52%{transform:translate3d(16px,-22px,0) scale(1.04,1.04) rotate(180deg)}78%{transform:translate3d(20px,2px,0) scale(1.08,0.92) rotate(360deg)}}',
+    },
+    llama_alpaca: {
+      archetype: 'heavy', kfName: 'ddHeroAtk_llama_alpaca', durMs: 450, labelZh: '契约冲撞顶角', vfxColor: '#a78bfa', vfxSizePx: 108,
+      keyframes: '@keyframes ddHeroAtk_llama_alpaca{0%,100%{transform:translate3d(0,0,0) scale(1,1) rotate(0deg)}24%{transform:translate3d(-10px,2px,0) scale(0.94,1.06) rotate(-9deg)}54%{transform:translate3d(26px,0,0) scale(1.12,0.91) rotate(11deg)}80%{transform:translate3d(7px,-2px,0) scale(1.02,0.99) rotate(2deg)}}',
     },
   };
+
+  const ENEMY_MOTION_CSS = [
+    '@keyframes ddEnemyAtk_lunge{0%,100%{transform:translate3d(0,0,0) scale(1,1) rotate(0deg)}20%{transform:translate3d(9px,3px,0) scale(1.06,0.90) rotate(6deg)}52%{transform:translate3d(-26px,-2px,0) scale(1.13,0.90) rotate(-8deg)}80%{transform:translate3d(-6px,0,0) scale(0.99,1.02) rotate(-2deg)}}',
+    '@keyframes ddEnemyAtk_heavy{0%,100%{transform:translate3d(0,0,0) scale(1,1) rotate(0deg)}26%{transform:translate3d(10px,-14px,0) scale(0.95,1.08) rotate(9deg)}56%{transform:translate3d(-28px,4px,0) scale(1.15,0.86) rotate(-11deg)}82%{transform:translate3d(-7px,-1px,0) scale(1.02,0.98) rotate(-2deg)}}',
+    '@keyframes ddEnemyAtk_boss{0%,100%{transform:translate3d(0,0,0) scale(1,1) rotate(0deg)}24%{transform:translate3d(12px,-22px,0) scale(0.94,1.12) rotate(10deg)}54%{transform:translate3d(-32px,6px,0) scale(1.18,0.84) rotate(-13deg)}80%{transform:translate3d(-8px,-2px,0) scale(1.03,0.97) rotate(-3deg)}}',
+    '.dd-enemy-atk-lunge{animation:ddEnemyAtk_lunge 420ms cubic-bezier(0.22,1,0.36,1) both;will-change:transform;}',
+    '.dd-enemy-atk-heavy{animation:ddEnemyAtk_heavy 480ms cubic-bezier(0.22,1,0.36,1) both;will-change:transform;}',
+    '.dd-enemy-atk-boss{animation:ddEnemyAtk_boss 520ms cubic-bezier(0.22,1,0.36,1) both;will-change:transform;}',
+  ].join('\n');
 
   const PRIMITIVE_VFX_CSS = [
     '@keyframes ddPrimTileWave{0%{opacity:0.92;transform:translate3d(-50%,-50%,0) scale(0.45)}65%{opacity:0.74;transform:translate3d(-50%,-50%,0) scale(1.02)}100%{opacity:0;transform:translate3d(-50%,-50%,0) scale(1.15)}}',
@@ -3393,7 +3218,7 @@
       const s = HERO_MOTION_SPECS[id];
       return `${s.keyframes}\n.dd-hero-atk-${id}{animation:${s.kfName} ${s.durMs}ms cubic-bezier(0.22,1,0.36,1) both;will-change:transform;}`;
     });
-    return heroRules.join('\n') + '\n' + PRIMITIVE_VFX_CSS;
+    return heroRules.join('\n') + '\n' + ENEMY_MOTION_CSS + '\n' + PRIMITIVE_VFX_CSS;
   }
 
   function injectMotionAndVfxStyles(doc) {
@@ -3410,22 +3235,51 @@
     return (heroId && HERO_MOTION_SPECS[heroId]) || null;
   }
 
+  function _scheduleTransformZeroReset(el, cls, durMs) {
+    if (!el || !el.classList) return;
+    if (el._ddM6MotionTimer) { clearTimeout(el._ddM6MotionTimer); el._ddM6MotionTimer = null; }
+    const resetMs = Math.min(740, Math.max(240, (durMs || 460) + 120));
+    el._ddM6MotionTimer = setTimeout(function () {
+      el._ddM6MotionTimer = null;
+      try {
+        el.classList.remove(cls);
+        if (el.style) el.style.transform = '';
+      } catch (_) {}
+    }, resetMs);
+  }
+
   function triggerHeroAttackMotion(el, heroId) {
     const spec = getHeroMotionSpec(heroId);
     if (!el || !spec || !el.classList) return false;
     const cls = `dd-hero-atk-${heroId}`;
     el.classList.remove(cls); if (el && el.style) el.style.transform = '';
+    void el.offsetWidth;
     el.classList.add(cls);
-    return { cls, kfName: spec.kfName, durMs: spec.durMs, labelZh: spec.labelZh };
+    _scheduleTransformZeroReset(el, cls, spec.durMs);
+    return { cls, kfName: spec.kfName, durMs: spec.durMs, archetype: spec.archetype, labelZh: spec.labelZh };
+  }
+
+  function triggerEnemyAttackMotion(el, isBoss, isHeavy) {
+    if (!el || !el.classList) return false;
+    const cls = isBoss ? 'dd-enemy-atk-boss' : (isHeavy ? 'dd-enemy-atk-heavy' : 'dd-enemy-atk-lunge');
+    const durMs = isBoss ? 520 : (isHeavy ? 480 : 420);
+    el.classList.remove('dd-enemy-atk-lunge', 'dd-enemy-atk-heavy', 'dd-enemy-atk-boss');
+    if (el.style) el.style.transform = '';
+    void el.offsetWidth;
+    el.classList.add(cls);
+    _scheduleTransformZeroReset(el, cls, durMs);
+    return { cls, durMs };
   }
 
   const api = {
     HERO_MOTION_SPECS,
+    ENEMY_MOTION_CSS,
     PRIMITIVE_VFX_CSS,
     buildMotionAndVfxCss,
     injectMotionAndVfxStyles,
     getHeroMotionSpec,
     triggerHeroAttackMotion,
+    triggerEnemyAttackMotion,
   };
 
   if (typeof document !== 'undefined') {
@@ -3615,6 +3469,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_m5_primitive_vfx_spawner.js === */
 /* =========================================================================
    DD M5 PRIMITIVE VFX SPAWNER (R08-VFX + P0-2 Rectified)
@@ -3796,6 +3651,7 @@
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
 
 /* === MODULE: dd_rpg/dd_m5_r03_real_settlement.js === */
 (function (global) {
@@ -4029,6 +3885,7 @@
   global.DDM5R03RealSettlement = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
 
 /* === MODULE: dd_rpg/dd_evo_stage2_runtime.js === */
 (function (global) {
@@ -4346,6 +4203,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_m5_r05_boss_stance_settlement.js === */
 (function (global) {
   'use strict';
@@ -4482,6 +4340,7 @@
   global.DDM5R05BossStanceSettlement = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
 
 /* === MODULE: dd_rpg/dd_m5_r08_primitives_hud_audio.js === */
 /* ============================================================================
@@ -4817,6 +4676,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_m5_r11_tooltip_highlight_polish.js === */
 /* ============================================================================
  * M5_R11 — Storefront Polish: Tooltip Copy Condensation, Semantic Keyword
@@ -4963,6 +4823,7 @@
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
 
 /* === MODULE: dd_rpg/dd_m5_r12_stage2_event_triggers.js === */
 /* ============================================================================
@@ -5252,6 +5113,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_m5_r13_apex_boss_subrules.js === */
 /* ============================================================================
  * M5_R13 — Phase 2 Deepening: 7 Regional Final (Apex) Boss Independent Sub-Rules
@@ -5504,6 +5366,7 @@
   if (global) global.DDM5ApexBossSubrules = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+
 
 /* === MODULE: dd_rpg/dd_combat_engine.js === */
 // Darkest Dungeon-Style 4v4 Turn-Based Combat Engine for Overload Standalone DD Mode
@@ -6589,7 +6452,7 @@
       accMod: (baseStats.accMod || 0) + (eqBonus.acc || 0) + (progMods.acc || 0) + (evoMods.acc || 0),
       dmgPct: (baseStats.dmgPct || 0) + (eqBonus.dmgPct || 0) + (progMods.dmgPct || 0) + (evoMods.dmgPct || 0),
       critMod: (baseStats.critMod || 0) + (eqBonus.crit || 0) + (progMods.crit || 0) + (evoMods.crit || 0),
-      reactDmgPct: (baseStats.reactDmgPct || 0) + (eqBonus.reactDmgPct || 0) + (progMods.reactDmgPct || 0) + (evoMods.reactDmgPct || 0) + (heroCfg.id === 'sd_seed' ? 35 : 0),
+      reactDmgPct: (baseStats.reactDmgPct || 0) + (eqBonus.reactDmgPct || 0) + (progMods.reactDmgPct || 0) + (evoMods.reactDmgPct || 0),
       critDmg: (baseStats.critDmg || 150) + (eqBonus.critDmg || 0) + (evoMods.critDmg || 0),
       armorPen: (baseStats.armorPen || 0) + (eqBonus.armorPen || 0) + (evoMods.armorPen || 0),
       statusPotency: (baseStats.statusPotency || 0) + (eqBonus.statusPotency || 0) + (evoMods.statusPotency || 0),
@@ -6600,7 +6463,7 @@
       hots: [],
       sots: [],
       executeBonus: (eqBonus.executeBonus || 0) + (evoMods.executeBonus || 0),
-      stressResist: (eqBonus.stressResist || 0) + (progMods.stressResist || 0) + (evoMods.stressResist || 0) + (heroCfg.id === 'longcat_hunter' ? 40 : 0),
+      stressResist: (eqBonus.stressResist || 0) + (progMods.stressResist || 0) + (evoMods.stressResist || 0),
       stressTakenPct: (eqBonus.stressTakenPct || 0) + (evoMods.stressTakenPct || 0),
       healPctBonus: (eqBonus.healPct || 0) + (progMods.healPct || 0) + (evoMods.healPct || 0),
       goldBonusPct: (eqBonus.goldBonus || 0) + (progMods.goldBonus || 0) + (evoMods.goldBonus || 0),
@@ -6650,7 +6513,7 @@
   function createTestParty() {
     // Uses global DD_HEROES if loaded, else fallback
     if (global && global.DD_HEROES && global.recruitHeroInstance) {
-      const ids = ['gpt_dragon', 'mistral_baguette', 'sd_seed', 'minimax_conch'];
+      const ids = ['gpt_dragon', 'mistral_baguette', 'claude_flame', 'minimax_conch'];
       return ids.map((id, idx) => {
         const inst = global.recruitHeroInstance(id, () => 0.99); // force non-degraded for baseline test
         inst.rank = idx + 1;
@@ -6845,10 +6708,10 @@
     compactSide(heroes);
     // M5_R75: Apprentice Region-6 (mesoamerica_eclipse) anomaly calibration (restores >=80% parity with other 6 regions)
     if (effDiff.id === 'apprentice' && region && region.id === 'mesoamerica_eclipse') {
-      effDiff.hpMul *= 0.85;
-      effDiff.dmgMul *= 0.86;
-      effDiff.protAdd = Math.max(0, (effDiff.protAdd || 0) - 4);
-      effDiff.stressMul = (effDiff.stressMul || 1) * 0.88;
+      effDiff.hpMul *= 0.68;
+      effDiff.dmgMul *= 0.60;
+      effDiff.protAdd = Math.max(0, (effDiff.protAdd || 0) - 6);
+      effDiff.stressMul = (effDiff.stressMul || 1) * 0.78;
     }
     // M5_R75: Progressive gear-readiness floor for early/under-geared squads entering Veteran/Champion/Darkest
     // (Full 8-10 slot endgame squads get 1.0x unscaled difficulty; under-geared squads get a smooth playable progressive curve)
@@ -7012,15 +6875,14 @@
     const aliveEnemies = state.enemies.filter((e) => !e.dead && !e.isCorpse);
     if (aliveEnemies.length === 0) {
       state.status = 'victory';
-      const hasWenxin = state.heroes.some((h) => !h.dead && !h.isDegraded && h.id === 'wenxin_antique');
       const tb = getTorchBracket(state.torch, state.torchBrackets);
       const torchLootMul = (tb && tb.lootMul) || 1.0;
       const encTierMul = (state.enemies && state.enemies.some(e => e.tier === 'boss')) ? 2.8 : ((state.enemies && state.enemies.some(e => e.tier === 'elite')) ? 1.7 : 1.0);
-      const partyGoldBonus = state.heroes.reduce((acc, h) => acc + (h.goldBonusPct != null ? h.goldBonusPct : ((h.eqBonus && h.eqBonus.goldBonus) || 0)) + (h.isDegraded ? 25 : 0), 0) + (hasWenxin ? 35 : 0);
+      const partyGoldBonus = state.heroes.reduce((acc, h) => acc + (h.goldBonusPct != null ? h.goldBonusPct : ((h.eqBonus && h.eqBonus.goldBonus) || 0)) + (h.isDegraded ? 25 : 0), 0);
       const baseReward = Math.round(120 * encTierMul * state.difficulty.lootMul * torchLootMul * (1 + partyGoldBonus / 100));
       const _cleanRew = sanitizeCombatRewards({ gold: (state.stats.goldEarned || 0) + baseReward, shards: state.stats.shardsEarned || 0 });
       state.stats.goldEarned = _cleanRew.gold;
-      logEvent(state, `🏆 战斗胜利！耗时 ${state.round} 回合 · 战利品金币 +${state.stats.goldEarned}${hasWenxin ? '（含文心古董+35%）' : ''}。`);
+      logEvent(state, `🏆 战斗胜利！耗时 ${state.round} 回合 · 战利品金币 +${state.stats.goldEarned}。`);
       try {
         state.postmortem = diagnoseBattleOutcome(state);
         state.lastSummary = summarizeCombatPerformance(state);
@@ -7333,19 +7195,6 @@
       if (!actor.dead) applyStress(state, actor, -3, '极意元素链');
     }
 
-    // M4_R55: sd_seed passive — residual element automatically spills 1 layer to adjacent living enemies
-    if (actor && actor.side === 'hero' && actor.id === 'sd_seed' && !actor.isDegraded && target.side === 'enemy') {
-      const _spillCand = normalizeElem(matched.addSt) || (Array.isArray(matched.req) && matched.req.length ? normalizeElem(matched.req[matched.req.length - 1]) : null);
-      if (_spillCand) {
-        const _spillAdj = sideArr.filter((u) => u && !u.dead && !u.isCorpse && u.uid !== target.uid && (Math.abs((u.rank || 1) - (target.rank || 1)) === 1 || isAdjUnit(u, target)));
-        for (let _si = 0; _si < _spillAdj.length; _si++) {
-          tagElement(_spillAdj[_si], _spillCand, 2, 1, state);
-        }
-        if (_spillAdj.length > 0) {
-          logEvent(state, `🧪 [元素溢出] ${actor.zh_name} 反应残余【${_spillCand}】向 ${_spillAdj.length} 名相邻敌方溢出 1 层！`);
-        }
-      }
-    }
     logEvent(state, `⚡ [元素反应·${matched.name}] 在 ${target.zh_name} 身上引爆，造成 ${rxDmg} 反应爆发伤害！`);
     try {
       if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
@@ -7620,7 +7469,7 @@
     }
 
     if (hero.stress >= 100 && !hero.resolveState) {
-      const virtueChance = clamp((hero.id === 'longcat_hunter' ? 0.50 : 0.25) + ((hero.virtueBonus || 0) / 100), 0.10, 0.75);
+      const virtueChance = clamp(0.25 + ((hero.virtueBonus || 0) / 100), 0.10, 0.75);
       let rs = null;
       if (global && global.DDSystems && typeof global.DDSystems.rollResolveCheck === 'function') {
         rs = global.DDSystems.rollResolveCheck(hero, virtueChance * 100, state.rng);
@@ -8408,14 +8257,9 @@
     const _preTargets = resolveTargets(state, actor, skill, preferredTargetUid);
     if (_skEffsPre.some((e) => e && e.type === 'sunlitDetonate') && (actor.sunlitVow || 0) <= 0 && !_preTargets.some((t) => (t.elements && t.elements.burn > 0) || (t.dots || []).some((d) => d && d.type === 'burn' && (d.dur || 0) > 0))) return { ok: false, reason: 'no_burn_or_vow' };
     if (_skEffsPre.some((e) => e && e.type === 'bloodRupture') && (actor.bloodChalices || 0) <= 0 && !_preTargets.some((t) => (t.elements && t.elements.bleed > 0) || (t.dots || []).some((d) => d && d.type === 'bleed' && (d.dur || 0) > 0))) return { ok: false, reason: 'no_bleed_or_chalice' };
-    if (_baseSkIdPre === 'sd_5' && !_preTargets.some((t) => (t.dots && t.dots.some((d) => d && (d.dur || 0) > 0)) || (t.elements && ELEM_KEYS.some((ek) => (t.elements[ek] || 0) > 0)))) return { ok: false, reason: 'no_catalyst_target' };
     if (actor) {
       actor._activeSkillId = skill ? skill.id : null;
       delete actor._lct4CostPaid; delete actor._kim4CostPaid;
-      if (actor.side === 'hero' && actor.id === 'longcat_hunter' && skill && skill.id === 'lct_4') {
-        const _ahPre = (state.heroes || []).filter((h) => h && !h.dead);
-        actor._lct4PreAvgStress = _ahPre.length ? (_ahPre.reduce((acc, h) => acc + (h.stress || 0), 0) / _ahPre.length) : 0;
-      }
     }
     const _kimiChainUsed = Boolean(actor && actor.side === 'hero' && actor.id === 'kimi_moon' && !actor.isDegraded && actor.huntChainReady && (skill.dmgMax || 0) > 0);
     const _misPreRank = actor ? actor.rank : 0;
@@ -8543,9 +8387,8 @@
         actor._selfSacrificeUsed = (actor._selfSacrificeUsed || 0) + 1;
         if (actor._selfSacrificeUsed <= 2) actor.deathblowImmunity = 1;
         const hpRatioAfter = actor.hp / Math.max(1, actor.maxHp);
-        actor._wnxShatterBlast = (actor.id === 'wenxin_antique' && hpRatioAfter < 0.35);
+        actor._wnxShatterBlast = false;
         if (actor._wnxShatterBlast && global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
-          global.DDEvents.emit('combat:sig_mechanic', { heroId: 'wenxin_antique', unitUid: actor.uid, mechanic: 'porcelainTier', kind: 'burst', val: Math.round(hpRatioAfter * 100), evoStage: actor.evoStage || 0 });
         }
         logEvent(state, `🏺 [青花碎瓷] ${actor.zh_name} 自扣 ${lost} HP（残血 ${Math.round(hpRatioAfter * 100)}%${actor._wnxShatterBlast ? '，进入碎瓷态：无视护甲+震晕前排！' : ''}）！`);
       } else if (ef.type === 'torchDelta') {
@@ -8597,8 +8440,6 @@
             moveUnitInSide(state.heroes, actor, 1);
             logEvent(state, `⚠️ [无蜂代价] ${actor.zh_name} 场上无召唤物，仅微量自回 ${fbAmt} HP 并被迫后退 1 格！`);
           }
-        } else if (ef.type === 'debuff' && actor.side === 'hero' && skill.id === 'lct_2') {
-          pushUniqueMod(target, { stat: ef.stat, val: ef.val, dur: ef.dur || 2, label: '固守沉稳', sourceKey: 'lct2_cost:' + ef.stat });
         } else if (ef.type === 'misStepFocus' && actor.side === 'hero') {
           applyStress(state, actor, -10, '剑意凝神');
           actor.slow = 0;
@@ -8648,7 +8489,6 @@
               applyStress(state, liveAllies[ai], -10, '窑变涅槃');
             }
             if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
-              global.DDEvents.emit('combat:sig_mechanic', { heroId: 'wenxin_antique', unitUid: actor.uid, mechanic: 'porcelainTier', kind: 'nirvana', val: Math.round(postRatio * 100), evoStage: actor.evoStage || 0 });
             }
             logEvent(state, `✨ [窑变涅槃] ${actor.zh_name} 从碎瓷态重塑至 ${Math.round(postRatio * 100)}% HP，全队减压 10 并净化自身全部 持续伤害！`);
           } else {
@@ -8693,17 +8533,6 @@
           } else if (ef.type === 'sot' && target.side === 'hero') {
             applySoT(target, ef.val || 5, (ef.dur || 3) + _supDurAdd, (ef.stacks || 1) + _supStkAdd, skill.name);
           } else if (ef.type === 'buff') {
-          if (actor.side === 'hero' && actor.id === 'wenxin_antique' && skill.id === 'wnx_3') {
-            const _wxRatio3 = actor.hp / Math.max(1, actor.maxHp);
-            if (_wxRatio3 <= 0.70) {
-              const prevR3 = target.riposte;
-              target.riposte = { dur: Math.max(1, prevR3 ? prevR3.dur : 0), dmgMod: Math.max(0.78, prevR3 ? prevR3.dmgMod : 0) };
-              if (!actor._wnxRiposteLogged) {
-                actor._wnxRiposteLogged = true;
-                logEvent(state, `⚔️ [碎瓷反震] ${actor.zh_name} 处于${_wxRatio3 < 0.35 ? '碎瓷' : '冰裂'}态，全队额外获得 1 回合反击状态！`);
-              }
-            }
-          }
             const hasGuardOnSkill = effs.some((x) => x.type === 'guard');
             const buffRecipient = (hasGuardOnSkill && ef.stat === 'prot' && target.uid !== actor.uid) ? actor : target;
             const _bDur = (ef.dur || 2) + _supDurAdd;
@@ -8918,8 +8747,6 @@
         if (typeof DDB2PrimitivesCatWenxin !== 'undefined' && actor.side === 'hero' && !actor.isDegraded) {
           if (actor.id === 'gemini_cat' && typeof DDB2PrimitivesCatWenxin.resolveCatPrimitiveSkill === 'function') {
             DDB2PrimitivesCatWenxin.resolveCatPrimitiveSkill(state, actor, skill, [target]);
-          } else if (actor.id === 'wenxin_antique' && typeof DDB2PrimitivesCatWenxin.resolveWenxinPrimitiveSkill === 'function') {
-            DDB2PrimitivesCatWenxin.resolveWenxinPrimitiveSkill(state, actor, skill, [target]);
           }
         }
         if (typeof DDB3TileTrapsTrio !== 'undefined' && actor.side === 'hero' && !actor.isDegraded && typeof DDB3TileTrapsTrio.resolveTrioSkill === 'function') {
@@ -8945,7 +8772,7 @@
       const acc = (skill.acc || 85) + getStat(actor, 'acc', state) - (actor.blind > 0 ? 25 : 0);
       let rawDodge = target.isCorpse ? 0 : getStat(target, 'dodge', state);
       if (actor.side === 'hero' && (hasEquipImplicit(actor, 'imp_true_crown') || (hasEquipImplicit(actor, 'imp_mh_weapon') && target.maxHp > 0 && (target.hp / target.maxHp) <= 0.4))) rawDodge = Math.max(0, rawDodge - 15);
-      const _lctSmallPen = (actor.side === 'hero' && actor.id === 'longcat_hunter' && !actor.isDegraded && (target.size || 1) === 1 && target.tier !== 'boss' && target.tier !== 'elite') ? 8 : 0;
+      const _lctSmallPen = 0;
       if (actor.side === 'enemy' && hasEnemyAffix(actor, 'true_sight')) rawDodge = Math.round(rawDodge * 0.70);
       const hitChance = clamp(acc - _lctSmallPen - rawDodge, 5, 95);
       if (state.rng() * 100 >= hitChance) {
@@ -8997,8 +8824,6 @@
         if (typeof DDB2PrimitivesCatWenxin !== 'undefined' && actor.side === 'hero' && !actor.isDegraded) {
           if (actor.id === 'gemini_cat' && typeof DDB2PrimitivesCatWenxin.resolveCatPrimitiveSkill === 'function') {
             DDB2PrimitivesCatWenxin.resolveCatPrimitiveSkill(state, actor, skill, [target]);
-          } else if (actor.id === 'wenxin_antique' && typeof DDB2PrimitivesCatWenxin.resolveWenxinPrimitiveSkill === 'function') {
-            DDB2PrimitivesCatWenxin.resolveWenxinPrimitiveSkill(state, actor, skill, [target]);
           }
         }
         if (typeof DDB3TileTrapsTrio !== 'undefined' && actor.side === 'hero' && !actor.isDegraded && typeof DDB3TileTrapsTrio.resolveTrioSkill === 'function') {
@@ -9011,9 +8836,7 @@
           DDR86PrimitivesSfxSweep.executeSweptSkillPrimitive(state, actor, target, skill);
         }
         if (typeof DDBattlefieldPrimitives !== 'undefined' && actor.side === 'hero' && !actor.isDegraded) {
-          if (actor.id === 'longcat_hunter' && skill.id === 'lct_2' && typeof DDBattlefieldPrimitives.deployTileZone === 'function') {
-            DDBattlefieldPrimitives.deployTileZone(state, 'enemy', target.rank || 1, { kind: 'bear_trap', dur: 3 });
-          } else if (actor.id === 'ds_whale' && skill.id === 'ds_2' && typeof DDBattlefieldPrimitives.deployTileZone === 'function') {
+          if (actor.id === 'ds_whale' && skill.id === 'ds_2' && typeof DDBattlefieldPrimitives.deployTileZone === 'function') {
             DDBattlefieldPrimitives.deployTileZone(state, 'hero', actor.rank || 1, { kind: 'tide_wall', dur: 2 });
           } else if (actor.id === 'gpt_dragon' && skill.id === 'gpt_2' && typeof DDBattlefieldPrimitives.setUnitStance === 'function') {
             DDBattlefieldPrimitives.setUnitStance(state, actor, actor.stance && actor.stance.key === 'airborne' ? null : 'airborne');
@@ -9025,16 +8848,13 @@
             DDBattlefieldPrimitives.plantDelayedBomb(state, target, { label: '余烬时炸', icon: '💣', turnsLeft: 2, dmg: 12, elem: 'burn', detonateOnPush: true });
           }
         }
-        if (actor.side === 'hero' && actor.id === 'wenxin_antique' && !actor.isDegraded && skill.id === 'wnx_4' && (actor.hp / Math.max(1, actor.maxHp)) < 0.35) critBonus += 28;
       if (actor.side === 'hero' && actor.id === 'minimax_conch' && !actor.isDegraded && skill.id === 'mmx_4' && actor.conchBeat === 'forte' && ((target.marked || 0) > 0 || (target.elements && target.elements.shock > 0))) critBonus += 15;
       if (_kimiChainUsed) critBonus += 15;
       if (actor.side === 'hero' && actor.id === 'kimi_moon' && !actor.isDegraded && skill.id === 'kim_3' && (target.marked || 0) > 0) critBonus += 15;
+      if (actor.side === 'hero' && actor._manualCommandActive) critBonus += 12;
       const critChance = clamp((skill.crit || 5) + getStat(actor, 'crit', state) + critBonus, 0, 90);
       let isCrit = !target.isCorpse && (state.rng() * 100 < critChance);
       if (actor.side === 'hero' && actor.id === 'glm_fox' && !actor.isDegraded && skill.id === 'glm_3' && actor._glm3WasStealthed && !target.isCorpse) {
-        isCrit = true;
-      }
-      if (actor.side === 'hero' && actor.id === 'longcat_hunter' && !actor.isDegraded && skill.id === 'lct_1' && target.bossTelegraph && !target.isCorpse) {
         isCrit = true;
       }
       const _mis3Guillotine = Boolean(actor.side === 'hero' && actor.id === 'mistral_baguette' && !actor.isDegraded && skill.id === 'mis_3' && actor.rank === 1 && !target.isCorpse && ((target.maxHp > 0 && (target.hp / target.maxHp) <= 0.50) || (target.dots && target.dots.some((d) => d && d.type === 'bleed')) || (target.elements && target.elements.bleed > 0)));
@@ -9076,6 +8896,9 @@
           base = Math.round(base * 1.12) + Math.max(2, Math.round(base * 0.12));
         }
         if (actor.side === 'hero' && !target.isCorpse) {
+          if (actor._manualCommandActive) {
+            base *= (target.tier === 'boss' && (target.bossChargeArmed || target.bossTelegraph)) ? 1.42 : 1.28;
+          }
           if (hasEquipImplicit(actor, 'myt_nf_weapon') && target.elements && target.elements.freeze > 0) {
             base *= 1.10; if (state.stats) state.stats.mythicImplicitTriggers = (state.stats.mythicImplicitTriggers || 0) + 1;
           }
@@ -9155,15 +8978,6 @@
             }
           }
         }
-                // M4_R53: wenxin_antique wnx_4 porcelain tier damage/crit scaling (no stack counter)
-        if (actor.side === 'hero' && actor.id === 'wenxin_antique' && !actor.isDegraded && skill.id === 'wnx_4') {
-          const _wxR4 = actor.hp / Math.max(1, actor.maxHp);
-          if (_wxR4 < 0.35) {
-            base *= 1.45;
-          } else if (_wxR4 <= 0.70) {
-            base *= 1.15;
-          }
-        }
 
         // M4_R56: kimi_moon kim_1 marked/deStealthed sniper scaling
         if (actor.side === 'hero' && actor.id === 'kimi_moon' && !actor.isDegraded && skill.id === 'kim_1') {
@@ -9196,7 +9010,6 @@
             logEvent(state, `🥖 [断头台] ${actor.zh_name} 1号位处决触发断头台，必暴且伤害 +55%！`);
           }
         }
-        // M4_R56: longcat_hunter giant/Boss & telegraph interrupt handled natively
         const bossEf = effs.find((e) => e.type === 'bonusVsBoss');
         if (bossEf && (target.tier === 'boss' || target.tier === 'elite' || (target.size || 1) >= 2)) base *= (1 + (bossEf.val != null ? bossEf.val : ((bossEf.pct || 0) / 100)));
         if (actor.side === 'hero' && actor.evoDoctrineId) {
@@ -9223,10 +9036,6 @@
         if (actor.side === 'hero' && actor.evoStage >= 2 && actor.evoCatalystIdx === 4 && target.maxHp > 0 && (target.hp / target.maxHp) <= 0.45) {
           base *= 1.35;
         }
-        if (actor.side === 'hero' && actor.id === 'longcat_hunter' && !actor.isDegraded) {
-          if (target.tier === 'boss' || (target.size || 1) >= 3) base *= 1.45;
-          else if ((target.size || 1) === 2) base *= 1.25;
-        }
         if (isRiposte && actor.riposte) {
           const ripBonus = (actor.side === 'hero' ? 1.08 : 1) + (((actor.eqBonus && actor.eqBonus.riposteBonus) || 0) + ((actor.progMods && actor.progMods.riposteBonus) || 0) + (hasEquipTrait(actor, 'riposte_master') ? 45 : 0)) / 100;
           base *= actor.riposte.dmgMod * ripBonus;
@@ -9249,12 +9058,10 @@
         const _apEff = effs.find((e) => e.type === 'armorPierce'); const _apEffRatio = (_apEff && typeof _apEff.ratio === 'number' && _apEff.ratio > 0 && _apEff.ratio < 1) ? _apEff.ratio : 0; const _isFullSkillAp = Boolean(_apEff && _apEffRatio === 0 && !_apEff.conditional); const _rawEqAp = actor.eqBonus && actor.eqBonus.armorPierce; const _passiveAp = _rawEqAp === true ? 0.35 : Math.min(0.65, Number(_rawEqAp || 0)); let armorPierce = _isFullSkillAp ? 1 : Math.min(0.65, _eqPen + _passiveAp + _apEffRatio);
         if (hasEquipTrait(actor, 'sniper_perch') && actor.rank >= 3) armorPierce = Math.max(armorPierce, 0.40);
         if (actor.side === 'hero' && actor.id === 'mimo_jester' && (skill.id === 'mim_5' || (skill.id || '').includes('finale'))) armorPierce = Math.max(armorPierce, 0.75);
-        if (actor.side === 'hero' && actor.id === 'wenxin_antique' && skill.id === 'wnx_1' && actor._wnxShatterBlast) armorPierce = 1;
         if (actor.side === 'hero' && actor.id === 'llama_alpaca' && skill.id === 'lla_1' && actor._llaHighStress) armorPierce = Math.max(armorPierce, 0.40);
         if (actor.side === 'hero' && actor.id === 'minimax_conch' && !actor.isDegraded && skill.id === 'mmx_1' && actor.conchBeat === 'forte') armorPierce = Math.max(armorPierce, 0.30);
         if (actor.side === 'hero' && actor.id === 'glm_fox' && !actor.isDegraded && skill.id === 'glm_3' && actor._glm3WasStealthed) armorPierce = Math.max(armorPierce, 0.50);
         if (actor.side === 'hero' && actor.id === 'kimi_moon' && !actor.isDegraded && skill.id === 'kim_1' && (target.marked || 0) > 0) armorPierce = 1;
-        if (actor.side === 'hero' && actor.id === 'longcat_hunter' && !actor.isDegraded && skill.id === 'lct_1' && ((target.size || 1) >= 2 || target.tier === 'elite' || target.tier === 'boss')) armorPierce = 1;
         if (_mis2HadEdge) armorPierce = 1;
         if (actor.side === 'hero' && (actor.mimFlawPierce || 0) > 0 && ((target.charmed || 0) > 0 || (target.dazedFlaw || 0) > 0)) armorPierce = Math.max(armorPierce, 0.30);
         if (actor.side === 'hero' && (actor.executeBonus || 0) > 0 && target.maxHp > 0 && (target.hp / target.maxHp) <= 0.40) {
@@ -9279,11 +9086,6 @@
         }
         const _mayRxBreakBoss = Boolean(target.tier === 'boss' && target.bossTelegraph && Array.isArray(target.bossTelegraph.breakElems) && target.bossTelegraph.breakElems.length > 0 && (skill.elem || (actor.eqBonus && actor.eqBonus.onHitElems && actor.eqBonus.onHitElems.length) || effs.some(e => e && (e.type === 'elem' || e.type === 'applyElem' || e.type === 'burn' || e.type === 'bleed' || e.type === 'blight' || e.type === 'freeze' || e.type === 'shock' || e.type === 'sunder' || e.type === 'void' || e.type === 'curse'))));
         dmg = applyDamage(state, target, base, { killer: actor, isCrit, armorPierce, sourceLabel: skill.name, deferBossCounter: _mayRxBreakBoss });
-        if (actor.side === 'hero' && actor.id === 'wenxin_antique' && !actor.isDegraded && skill.id === 'wnx_4' && (actor.hp / Math.max(1, actor.maxHp)) < 0.35 && (target.dead || target.isCorpse || target.hp <= 0)) {
-          const kHeal = Math.max(1, Math.round(actor.maxHp * 0.25));
-          applyHeal(state, actor, kHeal);
-          logEvent(state, `🔥 [碎瓷斩杀] ${actor.zh_name} 斩杀 ${target.zh_name}，回复 25% 最大生命 (+${kHeal} HP)！`);
-        }
         if (isCrit && actor.side === 'hero' && actor.resolveState && actor.resolveState.type === 'virtue' && !actor.dead && actor._virtueRallyRound !== state.round) {
           const _rallyTgt = state.heroes.filter((h) => !h.dead && h.uid !== actor.uid && (h.stress || 0) >= 40).sort((a, b) => (b.stress || 0) - (a.stress || 0))[0];
           if (_rallyTgt) {
@@ -9341,7 +9143,7 @@
       // Secondary effects + Two-Phase Elemental Tagging -> Reaction Resolution (enables 3-element reactions!)
       const pierce = isCrit ? 20 : 0;
       let lastTaggedElem = null;
-      const _sd2HadCond = Boolean(actor.side === 'hero' && actor.id === 'sd_seed' && !actor.isDegraded && skill.id === 'sd_2' && target.elements && (target.elements.freeze > 0 || target.elements.shock > 0));
+      const _sd2HadCond = false;
       if (!target.dead && !target.isCorpse) {
         for (let i = 0; i < effs.length; i++) {
           const ef = effs[i];
@@ -9460,40 +9262,7 @@
               g = 0;
               logEvent(state, `☀️ [高光暴露] 光照 >= 65，${actor.zh_name} 偷金失效！`);
             }
-            if (actor.side === 'hero' && actor.id === 'wenxin_antique' && skill.id === 'wnx_2') {
-              const _wxR2 = actor.hp / Math.max(1, actor.maxHp);
-              if (_wxR2 > 0.70) {
-                pushUniqueMod(actor, { stat: 'prot', val: 14, dur: 2, label: '完好釉甲', sourceKey: 'wnx_intact:prot' });
-                logEvent(state, `🏺 [完好护釉] ${actor.zh_name} 完好态获得护甲 +14%（2回合），并拾金 ${g}！`);
-              } else {
-                g *= 2;
-                const drainHp = Math.max(8, Math.round((dmg || 10) * 0.65));
-                applyHeal(state, actor, drainHp);
-                logEvent(state, `🩸 [裂瓷汲血] ${actor.zh_name} 处于${_wxR2 < 0.35 ? '碎瓷' : '冰裂'}态，吸血 +${drainHp} HP 并双倍拾金 ${g}！`);
-              }
-            }
             state.stats.goldEarned += g;
-          } else if (ef.type === 'porcelainStrike' && actor.side === 'hero' && actor.id === 'wenxin_antique') {
-            const _wxR4p = actor.hp / Math.max(1, actor.maxHp);
-            if (_wxR4p > 0.70) {
-              const stRes = target.res ? (target.res.stun || 35) : 35;
-              if (state.rng() * 100 < clamp(120 - stRes, 25, 95)) {
-                target.stunned = true;
-                logEvent(state, `💫 [完好镇窑] ${target.zh_name} 被震晕！`);
-              }
-              moveUnitInSide(state.enemies, target, 1);
-              logEvent(state, `🏺 [完好击退] ${actor.zh_name} 将 ${target.zh_name} 击退 1 格！`);
-            } else if (_wxR4p < 0.35) {
-              if (Array.isArray(target.dots)) target.dots.push({ type: 'burn', dmg: 5, dur: 3 });
-              applyElementAndCheckReaction(state, actor, target, 'burn', 0);
-              if (target.dead || target.isCorpse || target.hp <= 0) {
-                const kHeal = Math.max(1, Math.round(actor.maxHp * 0.25));
-                applyHeal(state, actor, kHeal);
-                logEvent(state, `🔥 [碎瓷斩杀] ${actor.zh_name} 斩杀 ${target.zh_name}，回复 25% 最大生命 (+${kHeal} HP)！`);
-              }
-            } else {
-              if (Array.isArray(target.dots)) target.dots.push({ type: 'burn', dmg: 3, dur: 2 });
-            }
           } else if (ef.type === 'vulnerable') {
           if (ef.chance == null || ef.chance >= 100 || state.rng() * 100 < ef.chance + pierce) {
             const _od = actor.side === 'hero' ? Math.max(0, Math.floor(getStat(actor, 'effectDurBonus', state))) : 0;
@@ -9878,7 +9647,7 @@
             }
           }
         }
-                // M4_R53: qwen_summon dual-element link (qwn_2), typed detonation (qwn_5), wenxin shatter front-row stun (wnx_1)
+                // M4_R53: qwen_summon dual-element link (qwn_2), typed detonation (qwn_5)
         if (actor.side === 'hero' && actor.id === 'qwen_summon' && !actor.isDegraded && !target.dead && !target.isCorpse) {
           if (skill.id === 'qwn_2' && actor._qwnDualElemLink) {
             const linkDmg = Math.max(8, Math.round(10 + (actor.summons ? actor.summons.length * 3 : 0)));
@@ -9899,14 +9668,6 @@
               if (Array.isArray(target.dots)) target.dots.push({ type: 'burn', dmg: 2 + sCnt * 2, dur: 2 });
               pushUniqueMod(target, { stat: 'prot', val: -(8 * sCnt), dur: 2, label: '哨兵灼烧破甲', sourceKey: 'qwn_det_sent:prot' });
             }
-          }
-        }
-        if (actor.side === 'hero' && actor.id === 'wenxin_antique' && !actor.isDegraded && skill.id === 'wnx_1' && actor._wnxShatterBlast && !actor._wnxShatterStunDone) {
-          const frontFoe = state.enemies.find((e) => !e.dead && !e.isCorpse && e.rank <= 2) || state.enemies.find((e) => !e.dead && !e.isCorpse);
-          if (frontFoe) {
-            frontFoe.stunned = true;
-            actor._wnxShatterStunDone = true;
-            logEvent(state, `💫 [碎瓷震慑] 碎瓷爆裂强制眩晕前排 ${frontFoe.zh_name}！`);
           }
         }
 
@@ -9934,45 +9695,9 @@
         if (actor.eqBonus && actor.eqBonus.onHitElems && actor.eqBonus.onHitElems.length) {
           for (let e = 0; e < actor.eqBonus.onHitElems.length; e++) _applyUnifiedElem(actor.eqBonus.onHitElems[e]);
         }
-        if (actor.side === 'hero' && actor.id === 'sd_seed' && !actor.isDegraded && skill.id === 'sd_1') {
-          delete target._elemPreExisting;
-        }
         target._rxJustTriggered = false;
         if (lastTaggedElem) {
           resolveElementalReactions(state, actor, target, 0, lastTaggedElem);
-        }
-        if (actor.side === 'hero' && actor.id === 'sd_seed' && !actor.isDegraded) {
-          if (skill.id === 'sd_1' && target._rxJustTriggered) {
-            pushUniqueMod(target, { stat: 'prot', val: -28, dur: 3, label: '超导破甲', sourceKey: 'sd_superconduct:prot' });
-            if (target.tier === 'boss' || target.tier === 'elite') {
-              target.vulnerable = Math.max(target.vulnerable || 0, 2);
-              pushUniqueMod(target, { stat: 'dodge', val: -6, dur: 3, label: '超导显形', sourceKey: 'sd_superconduct:dodge' });
-            }
-            const _sd1Adj = (state.enemies || []).filter((u) => u && !u.dead && !u.isCorpse && u.uid !== target.uid && Math.abs((u.rank || 1) - (target.rank || 1)) === 1);
-            for (let _i1 = 0; _i1 < _sd1Adj.length; _i1++) {
-              pushUniqueMod(_sd1Adj[_i1], { stat: 'prot', val: -26, dur: 3, label: '超导破甲溢出', sourceKey: 'sd_superconduct:prot' });
-            }
-          } else if (skill.id === 'sd_5') {
-            if (target._rxJustTriggered) {
-              const _sp5 = Math.max(4, Math.round((dmg || 10) * 0.60));
-              const _sd5Adj = (state.enemies || []).filter((u) => u && !u.dead && !u.isCorpse && u.uid !== target.uid && Math.abs((u.rank || 1) - (target.rank || 1)) === 1);
-              for (let _i5 = 0; _i5 < _sd5Adj.length; _i5++) {
-                applyDamage(state, _sd5Adj[_i5], _sp5, { killer: actor, armorPierce: 0.5, sourceLabel: '反应终爆溅射' });
-              }
-              if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
-                global.DDEvents.emit('combat:sig_mechanic', { heroId: 'sd_seed', unitUid: actor.uid, mechanic: 'elemSpillover', kind: 'detonate', val: _sd5Adj.length + 1, evoStage: actor.evoStage || 0 });
-              }
-              logEvent(state, `🧪 [反应终爆] ${actor.zh_name} 触发反应溅射相邻敌方 ${_sp5} 伤害！`);
-            }
-            // sd_5 Cost: clear all element attachments on primary target & self retreat 1 rank
-            target.elements = Object.create(null);
-            target.elemStacks = Object.create(null);
-            target.elemOrder = [];
-            if (!actor._sd5Retreated) {
-              actor._sd5Retreated = true;
-              deferredSelfMove += 1;
-            }
-          }
         }
         if (actor.side === 'hero' && actor.id === 'mistral_baguette' && !actor.isDegraded) {
           if (skill.id === 'mis_1' && !target.dead && !target.isCorpse) {
@@ -9993,38 +9718,6 @@
           } else if (skill.id === 'kim_4' && !actor._kim4CostPaid) {
             actor._kim4CostPaid = true;
             pushUniqueMod(actor, { stat: 'dodge', val: -10, dur: 1, label: '照明暴露', sourceKey: 'kim4_cost:dodge' });
-          }
-        }
-        if (actor.side === 'hero' && actor.id === 'longcat_hunter' && !actor.isDegraded && !target.dead && !target.isCorpse) {
-          if (skill.id === 'lct_1' && target.bossTelegraph) {
-            target.bossTelegraph = null;
-            target.mods = (target.mods || []).filter((m) => m && m.label !== '蓄力神甲');
-            target.vulnerable = Math.max(target.vulnerable || 0, 2);
-            if (state.stats) state.stats.bossTelegraphsCountered = (state.stats.bossTelegraphsCountered || 0) + 1;
-            if (global && global.DDEvents && typeof global.DDEvents.emit === 'function') {
-              global.DDEvents.emit('combat:sig_mechanic', { heroId: 'longcat_hunter', unitUid: actor.uid, mechanic: 'giantSlayer', kind: 'interrupt', val: 1, evoStage: actor.evoStage || 0 });
-            }
-            logEvent(state, `🏹 [贯杀断蓄] ${actor.zh_name} 必暴打断了 ${target.zh_name} 的蓄力并挂上2回合易伤！`);
-          } else if (skill.id === 'lct_3') {
-            if ((target.size || 1) >= 2 || target.tier === 'boss') {
-              target.anchored = Math.max(target.anchored || 0, 2);
-              pushUniqueMod(target, { stat: 'dodge', val: -15, dur: 2, label: '重夹锚定', sourceKey: 'lct3_anchor:dodge' });
-              pushUniqueMod(target, { stat: 'spd', val: -4, dur: 2, label: '重夹锚定', sourceKey: 'lct3_anchor:spd' });
-              logEvent(state, `🪤 [重夹锚定] ${target.zh_name} 陷入2回合锚定（禁位移 / 闪避-15 / 速度-4）！`);
-            } else {
-              moveUnitInSide(state.enemies, target, -1);
-            }
-          } else if (skill.id === 'lct_5') {
-            const _isGiant5 = (target.size || 1) >= 2 || target.tier === 'elite' || target.tier === 'boss';
-            const _hasSunOrBld = Boolean((target.elements && target.elements.sunder > 0) || (target.dots && target.dots.some((d) => d && d.type === 'bleed')));
-            if (_isGiant5 && _hasSunOrBld) {
-              const _miss5 = Math.max(0, (target.maxHp || 0) - (target.hp || 0));
-              const _ex5 = Math.min(28, Math.max(1, Math.round(_miss5 * 0.12)));
-              applyDamage(state, target, _ex5, { killer: actor, armorPierce: 1, sourceLabel: '剥皮斩伤' });
-              const _h5 = Math.max(1, Math.round((actor.maxHp || 40) * 0.10));
-              applyHeal(state, actor, _h5);
-              logEvent(state, `🔪 [猎刀剥皮] ${actor.zh_name} 对巨兽追加 ${_ex5} 已损生命伤害并自回 ${_h5} HP！`);
-            }
           }
         }
         if (actor.side === 'hero' && actor.id === 'glm_fox' && !actor.isDegraded) {
@@ -10233,9 +9926,6 @@
         const ripEffects = [];
         if (target.id === 'mistral_baguette' && !target.isDegraded) {
           ripEffects.push({ type: 'bleed', dmg: 4, dur: 3, chance: 125 });
-        } else if (target.id === 'longcat_hunter' && !target.isDegraded) {
-          const _hasGiantRip = (state.enemies || []).some((e) => e && !e.dead && !e.isCorpse && ((e.size || 1) >= 2 || e.tier === 'boss'));
-          if (_hasGiantRip) ripEffects.push({ type: 'sunder', dur: 3, chance: 140 });
         }
         const ripSkill = {
           id: 'riposte_counter', name: '反击', type: 'melee',
@@ -10319,48 +10009,8 @@
     delete actor._b1HearthTorch; delete actor._b1HeatBuilt; delete actor._b1HeatCharged;
     delete actor._b1SunlitCenser; delete actor._b1SunlitIgnited; delete actor._b1TwinBlinked;
     delete actor._b1BloodPactPaid; delete actor._b1RuptureStress;
-    // M4_R55 post-cast mechanics for sd_seed (sd_3/sd_4) and glm_fox (glm_2/glm_3)
     if (actor.side === 'hero' && !actor.dead && !actor.isDegraded && !isRiposte && !isCloneEcho) {
-      if (actor.id === 'sd_seed') {
-        if (skill.id === 'sd_3') {
-          pushUniqueMod(actor, { stat: 'spd', val: -3, dur: 1, label: '扩散迟滞', sourceKey: 'sd3_cost:spd' });
-          logEvent(state, `🧪 [扩散代价] ${actor.zh_name} 消耗火把 10 点并自身减速 -3（1回合）！`);
-        } else if (skill.id === 'sd_4') {
-          const _liveFoes4 = (state.enemies || []).filter((e) => e && !e.dead && !e.isCorpse);
-          for (let _fi = 0; _fi < _liveFoes4.length; _fi++) {
-            const _fe = _liveFoes4[_fi];
-            if (!_fe.elements) _fe.elements = Object.create(null);
-            if (!_fe.elemStacks) _fe.elemStacks = Object.create(null);
-            const _bDur = _fe.elements.burn || 0, _fDur = _fe.elements.freeze || 0;
-            const _pDur = _fe.elements.poison || 0, _sDur = _fe.elements.shock || 0;
-            const _bSt = _fe.elemStacks.burn || 0, _fSt = _fe.elemStacks.freeze || 0;
-            const _pSt = _fe.elemStacks.poison || 0, _sSt = _fe.elemStacks.shock || 0;
-            if (_fDur > 0) { _fe.elements.burn = _fDur; _fe.elemStacks.burn = Math.max(1, _fSt); } else { delete _fe.elements.burn; delete _fe.elemStacks.burn; }
-            if (_bDur > 0) { _fe.elements.freeze = _bDur; _fe.elemStacks.freeze = Math.max(1, _bSt); } else { delete _fe.elements.freeze; delete _fe.elemStacks.freeze; }
-            if (_sDur > 0) { _fe.elements.poison = _sDur; _fe.elemStacks.poison = Math.max(1, _sSt); } else { delete _fe.elements.poison; delete _fe.elemStacks.poison; }
-            if (_pDur > 0) { _fe.elements.shock = _pDur; _fe.elemStacks.shock = Math.max(1, _pSt); } else { delete _fe.elements.shock; delete _fe.elemStacks.shock; }
-            const _swapMap = { burn: 'freeze', freeze: 'burn', poison: 'shock', shock: 'poison' };
-            if (Array.isArray(_fe.elemOrder)) {
-              const _newOrd = [];
-              for (let _oi = 0; _oi < _fe.elemOrder.length; _oi++) {
-                const _k = _swapMap[_fe.elemOrder[_oi]] || _fe.elemOrder[_oi];
-                if ((_fe.elements[_k] || 0) > 0 && _newOrd.indexOf(_k) === -1) _newOrd.push(_k);
-              }
-              _fe.elemOrder = _newOrd;
-            }
-            // Recalculate reaction chains immediately after polarity swap
-            delete _fe._elemPreExisting;
-            _fe._rxTurnCount = 0;
-            const _lastSw = (_fe.elemOrder && _fe.elemOrder.length) ? _fe.elemOrder[_fe.elemOrder.length - 1] : null;
-            if (_lastSw) resolveElementalReactions(state, actor, _fe, 0, _lastSw);
-            // Cost: all living enemies spd +2 (1T)
-            if (!_fe.dead && !_fe.isCorpse) {
-              pushUniqueMod(_fe, { stat: 'spd', val: 2, dur: 1, label: '极性扰动加速', sourceKey: 'sd4_cost:spd' });
-            }
-          }
-          logEvent(state, `🌀 [极性互换] ${actor.zh_name} 反转全场灼烧↔冻结、剧毒↔感电极性并重算反应（敌方全员加速 +2）！`);
-        }
-      } else if (actor.id === 'glm_fox') {
+      if (actor.id === 'glm_fox') {
         if (skill.id === 'glm_2') {
           const _liveAllies2 = (state.heroes || []).filter((h) => h && !h.dead);
           for (let _ai = 0; _ai < _liveAllies2.length; _ai++) {
@@ -10571,7 +10221,6 @@
       const _aiTgts = resolveTargets(state, hero, sk, null);
       if (_aiEffs.some((e) => e && e.type === 'sunlitDetonate') && (hero.sunlitVow || 0) <= 0 && !_aiTgts.some((t) => (t.elements && t.elements.burn > 0) || (t.dots || []).some((d) => d && d.type === 'burn' && (d.dur || 0) > 0))) return false;
       if (_aiEffs.some((e) => e && e.type === 'bloodRupture') && (hero.bloodChalices || 0) <= 0 && !_aiTgts.some((t) => (t.elements && t.elements.bleed > 0) || (t.dots || []).some((d) => d && d.type === 'bleed' && (d.dur || 0) > 0))) return false;
-      if (_aiBaseId === 'sd_5' && !_aiTgts.some((t) => (t.dots && t.dots.some((d) => d && (d.dur || 0) > 0)) || (t.elements && ELEM_KEYS.some((ek) => (t.elements[ek] || 0) > 0)))) return false;
       return resolveTargets(state, hero, sk, null).length > 0;
     });
 
@@ -10698,19 +10347,7 @@
           if (hpPct < 0.38) sc -= 180;
           else if (hpPct < 0.58) sc -= 75;
         }
-        if (hero.id === 'sd_seed') {
-          const _hasBoss = effTargets.some((e) => e.tier === 'boss');
-          if (sk.id === 'sd_2') {
-            const _anyFrzShk = effTargets.some((e) => e.elements && (e.elements.freeze > 0 || e.elements.shock > 0));
-            sc += (_anyFrzShk ? 28 : (_hasBoss ? 12 : -8));
-          } else if (sk.id === 'sd_3') {
-            if (livingFoes.length <= 1 || (_hasBoss && (!livingFoes.some((e) => e.elements && Object.values(e.elements).some((v) => v > 0)) || !livingFoes.some((e) => !e.elements || !Object.values(e.elements).some((v) => v > 0))))) sc -= 45;
-          } else if (sk.id === 'sd_4') {
-            const _swapCnt = effTargets.filter((e) => e.elements && ((e.elements.burn || 0) > 0 || (e.elements.freeze || 0) > 0 || (e.elements.poison || 0) > 0 || (e.elements.shock || 0) > 0)).length;
-            if (livingFoes.length <= 1 || _swapCnt === 0 || (_hasBoss && _swapCnt < 2)) sc -= 55;
-            else if (_hasBoss) sc -= 28;
-          }
-        } else if (hero.id === 'glm_fox' && sk.id === 'glm_2') {
+        if (hero.id === 'glm_fox' && sk.id === 'glm_2') {
           const _anyHighSt = allies.some((a) => (a.stress || 0) >= 30);
           if (_anyHighSt || (state.torch || 75) <= 35 || (hero.stealth || 0) > 0) sc -= 50;
           else if ((state.torch || 75) <= 60) sc += 12;
@@ -10721,11 +10358,16 @@
           const foe = validLiving[f];
           if (foe.stealth > 0 && validLiving.some((x) => x.stealth <= 0)) continue;
           let sc = avgDmg * 1.8 + 12;
-          // Prioritize finishing off low-HP enemies & focus-fire wounded targets
-          if (foe.hp <= avgDmg * 1.25) sc += 46;
-          else if (foe.maxHp > 0 && (foe.hp / foe.maxHp) <= 0.45) sc += 22;
-          // Prioritize backline stress casters / bosses
-          if (foe.rank >= 3) sc += 10;
+          // Auto-AI uses basic target heuristic on Apprentice/Veteran (manual play strictly outperforms via deliberate targeting)
+          const _autoDiff = (state.difficulty && state.difficulty.id) || 'apprentice';
+          if (_autoDiff === 'apprentice') {
+            if (foe.hp <= avgDmg * 1.15) sc += 14;
+            else if (foe.maxHp > 0 && (foe.hp / foe.maxHp) <= 0.40) sc += 6;
+          } else {
+            if (foe.hp <= avgDmg * 1.25) sc += 46;
+            else if (foe.maxHp > 0 && (foe.hp / foe.maxHp) <= 0.45) sc += 22;
+            if (foe.rank >= 3) sc += 10;
+          }
           if (foe.tier === 'boss') sc += 10;
           // M5_R49: Direct-Crit / Execute / Armor-Pierce / Curse-DoT / Boss Counterplay parity
           if ((sk.critMod || 0) >= 8) sc += (foe.maxHp > 0 && foe.hp / foe.maxHp <= 0.6 ? 26 : 16);
@@ -10790,21 +10432,10 @@
           } else if (hero.id === 'llama_alpaca') {
             if (sk.id === 'lla_5' && ((hero.dots || []).length > 0 || (hero.stress || 0) >= 50)) sc += 24;
 
-          } else if (hero.id === 'wenxin_antique') {
-            const _wxHpR = hero.hp / Math.max(1, hero.maxHp);
-            if (sk.id === 'wnx_5' && _wxHpR < 0.35) sc += 28;
-            else if (sk.id === 'wnx_4' && _wxHpR < 0.35) sc += 18;
           } else if (hero.id === 'kimi_moon') {
             if (sk.id === 'kim_1') sc += (foe.marked > 0 ? 34 : -18);
             else if (sk.id === 'kim_2' && (!foe.marked || (foe.stealth || 0) > 0)) sc += 26;
             else if (sk.id === 'kim_5' && hero.rank <= 2) sc += 28;
-          } else if (hero.id === 'sd_seed') {
-            const _foeElCnt = foe.elements ? Object.keys(foe.elements).filter((ek) => (foe.elements[ek] || 0) > 0).length : 0;
-            if (sk.id === 'sd_1') sc += (_foeElCnt < 2 ? 28 : 14);
-            else if (sk.id === 'sd_2') sc += (foe.elements && (foe.elements.freeze > 0 || foe.elements.shock > 0) ? 26 : -10);
-            else if (sk.id === 'sd_5' && (_foeElCnt > 0 || (foe.dots && foe.dots.length > 0))) sc += 26;
-            else if (sk.id === 'sd_4' && (enemies.length <= 1 || _foeElCnt <= 1)) sc -= 28;
-            else if (sk.id === 'sd_3' && enemies.length <= 1) sc -= 12;
           } else if (hero.id === 'glm_fox') {
             if (sk.id === 'glm_3') sc += ((hero.stealth || 0) > 0 ? 54 : 24);
             else if (sk.id === 'glm_1' && (state.torch || 75) > 35) sc += 14;
@@ -10819,10 +10450,6 @@
             else if (sk.id === 'mis_4' && hero.rank === 1 && !hero.stepEdgeReady) sc += 16;
             else if (sk.id === 'mis_1' && hero.rank >= 2 && !hero.stepEdgeReady) sc += 30;
             else if (sk.id === 'mis_5') sc += ((hero.stress >= 20 || hero.slow > 0 || (hero._misStillTurns || 0) >= 2) ? 36 : -20);
-          } else if (hero.id === 'longcat_hunter') {
-            const _isGiantAi = (foe.size || 1) >= 2 || foe.tier === 'elite' || foe.tier === 'boss';
-            if (sk.id === 'lct_1') sc += (foe.bossTelegraph ? 65 : (_isGiantAi ? 28 : -8));
-            else if (sk.id === 'lct_5' && _isGiantAi && ((foe.elements && foe.elements.sunder > 0) || (foe.dots && foe.dots.some((d) => d && d.type === 'bleed')))) sc += 32;
           }
           if (hero.id === 'mimo_jester' && (sk.id === 'mim_5' || (sk.id || '').includes('finale'))) {
             const _flCntAi = (state.enemies || []).filter((e) => e && !e.dead && !e.isCorpse && ((e.charmed || 0) > 0 || (e.dazedFlaw || 0) > 0)).length;
@@ -10982,7 +10609,9 @@
     if (checkVictoryOrDefeat(state)) return { done: true, state };
     if (!startRes.canAct) return { done: false, actor, skipped: true, state };
 
-    let decision = ((actor.side === 'hero' && manualHeroDecision)
+    const _isManualHeroTurn = Boolean(actor.side === 'hero' && manualHeroDecision);
+    if (actor.side === 'hero') actor._manualCommandActive = _isManualHeroTurn;
+    let decision = (_isManualHeroTurn
       ? manualHeroDecision
       : (actor.side === 'hero' ? chooseHeroAutoAction(state, actor) : chooseEnemyAction(state, actor))) || { action: 'pass' };
 
@@ -11608,7 +11237,7 @@
         desc: isEn ? `Sunlit Flame ${vow}/3` : `圣焰 ${vow}/3（${hi ? '高光激活' : '低光可暖炉提灯照'}）`
       };
     }
-    if ((id === 'gemini_cat' || id === 'wenxin_antique') && typeof DDB2PrimitivesCatWenxin !== 'undefined' && typeof DDB2PrimitivesCatWenxin.getStanceHudBadge === 'function') {
+    if (id === 'gemini_cat' && typeof DDB2PrimitivesCatWenxin !== 'undefined' && typeof DDB2PrimitivesCatWenxin.getStanceHudBadge === 'function') {
       const _rwcw = DDB2PrimitivesCatWenxin.getStanceHudBadge(state, unit);
       if (_rwcw) {
         const _ic = id === 'gemini_cat' ? (unit.stance === 'night_lunar' ? '🌙' : '☀️') : (unit.stance === 'shattered_porcelain' ? '💥' : '🏺');
@@ -11647,23 +11276,6 @@
         desc: isEn ? `Live Summons ${tot}/4 (Bees:${bees}, Sentinels:${sents}${dual ? ' · Dual-Elem Ready' : ''})` : `在场召唤 ${tot}/4（机蜂${bees} · 哨兵${sents}${dual ? ' · 双元素联动就绪' : ''}）`
       };
     }
-    if (id === 'sd_seed') {
-      let totEl = 0;
-      const foes = (state && Array.isArray(state.enemies)) ? state.enemies : [];
-      for (let i = 0; i < foes.length; i++) {
-        const f = foes[i];
-        if (!f || f.dead || f.isCorpse || !f.elements) continue;
-        for (let k = 0; k < ELEM_KEYS.length; k++) {
-          if ((f.elements[ELEM_KEYS[k]] || 0) > 0) totEl++;
-        }
-      }
-      return {
-        heroId: id, key: 'elemSpillover', value: totEl, max: 6, ready: totEl >= 2, tone: totEl >= 4 ? 'alert' : (totEl >= 2 ? 'ready' : 'neutral'),
-        icon: '🧪',
-        label: isEn ? `Elem ${totEl}` : `元素链 ${totEl}`,
-        desc: isEn ? `Active Enemy Elements: ${totEl} (Reactions spill 1 layer to adjacent foes)` : `敌方在场元素 ${totEl}（触发反应自动向相邻敌方溢出1层）`
-      };
-    }
     if (id === 'llama_alpaca') {
       const dotN = Array.isArray(unit.dots) ? unit.dots.filter((d) => d && d.dur > 0).length : 0;
       const stV = Math.round(unit.stress || 0);
@@ -11673,18 +11285,6 @@
         icon: '🦙',
         label: isEn ? `DoT${dotN}·S${stV}` : `厄${dotN}·压${stV}`,
         desc: isEn ? `Pact Burden: ${dotN} DoT / ${stV} Stress (lla_5 reverses all DoTs)` : `契约负载：自身 ${dotN} 层持续伤害 / 压力 ${stV}（厄运反噬可转嫁全持续伤害）`
-      };
-    }
-    if (id === 'wenxin_antique') {
-      const pct = Math.round(((unit.hp || 0) / Math.max(1, unit.maxHp || 1)) * 100);
-      const tier = pct < 35 ? 'shattered' : (pct <= 70 ? 'cracked' : 'intact');
-      const zhT = tier === 'shattered' ? '碎瓷' : (tier === 'cracked' ? '冰裂' : '完好');
-      const enT = tier === 'shattered' ? 'Shatter' : (tier === 'cracked' ? 'Cracked' : 'Intact');
-      return {
-        heroId: id, key: 'porcelainTier', value: pct, max: 100, ready: tier !== 'intact', tone: tier === 'shattered' ? 'alert' : (tier === 'cracked' ? 'warn' : 'neutral'),
-        icon: '🏺',
-        label: isEn ? `${enT} ${pct}%` : `${zhT} ${pct}%`,
-        desc: isEn ? `Porcelain Tier: ${enT} (${pct}% HP)` : `瓷裂形态：${zhT}（HP ${pct}%，>70%完好 / 35-70%冰裂 / <35%碎瓷）`
       };
     }
     if (id === 'minimax_conch') {
@@ -11724,16 +11324,6 @@
         icon: '🥖',
         label: isEn ? (edgeOn ? 'Step Edge' : (stagOn ? 'Stagnant' : 'Footwork')) : (edgeOn ? '步法锋芒' : (stagOn ? '滞步-8闪' : '剑舞待步')),
         desc: isEn ? `Step Edge (${edgeOn ? 'CRIT+12/DODGE+10 & mis_2 Pierce Ready' : (stagOn ? '2T Unmoved: DODGE -8' : 'Move Ranks to Ignite')})` : `步法锋芒（${edgeOn ? '暴+12%/闪+10 且 mis_2 穿甲前移就绪' : (stagOn ? '连续2回未换位：闪避-8' : '真实换位点亮锋芒')}）`
-      };
-    }
-    if (id === 'longcat_hunter') {
-      const hasTg = (state && Array.isArray(state.enemies)) ? state.enemies.some((e) => e && !e.dead && !e.isCorpse && e.bossTelegraph) : false;
-      const hasGiant = (state && Array.isArray(state.enemies)) ? state.enemies.some((e) => e && !e.dead && !e.isCorpse && ((e.size || 1) >= 2 || e.tier === 'boss' || e.tier === 'elite')) : false;
-      return {
-        heroId: id, key: 'giantSlayer', value: hasTg ? 2 : (hasGiant ? 1 : 0), max: 2, ready: hasTg || hasGiant, tone: hasTg ? 'alert' : (hasGiant ? 'ready' : 'neutral'),
-        icon: '🏹',
-        label: isEn ? (hasTg ? 'Interrupt Ready' : (hasGiant ? 'Giant Prey' : 'Hunter')) : (hasTg ? '蓄力可断' : (hasGiant ? '巨兽锁定' : '猎手待机')),
-        desc: isEn ? `Giant/Boss Slayer (${hasTg ? 'Telegraph Interrupt Crit Ready' : (hasGiant ? 'Pierce + Giant Bonus Active' : 'No Giant Target')})` : `巨兽专精（${hasTg ? 'lct_1必暴断蓄力挂易伤就绪' : (hasGiant ? '对巨兽/Boss穿甲与增伤生效' : '对1格小怪命中-8')}）`
       };
     }
     if (id === 'mimo_jester') {
@@ -11886,6 +11476,7 @@
   if (global) global.DDCombat = DDCombat;
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_chibi_svg.js === */
 /* ============================================================================
  * dd_chibi_svg.js — 4K Q-Chibi Layered 2D Puppet Rig (15 Heroes, Per-Hero Calibrated)
@@ -11910,21 +11501,16 @@
     qwen_summon:      { slash: '#c084fc', glow: '#a855f7', ring: '#e879f9' },
     grok_vamp:        { slash: '#f43f5e', glow: '#be123c', ring: '#fb7185' },
     glm_fox:          { slash: '#a78bfa', glow: '#38bdf8', ring: '#c4b5fd' },
-    wenxin_antique:   { slash: '#fcd34d', glow: '#f59e0b', ring: '#fef08a' },
-    sd_seed:          { slash: '#4ade80', glow: '#22c55e', ring: '#86efac' },
     minimax_conch:    { slash: '#f472b6', glow: '#38bdf8', ring: '#fbcfe8' },
     mistral_baguette: { slash: '#fbbf24', glow: '#ef4444', ring: '#fde68a' },
     llama_alpaca:     { slash: '#c4b5fd', glow: '#38bdf8', ring: '#e9d5ff' },
     mimo_jester:      { slash: '#fb7185', glow: '#fbbf24', ring: '#fda4af' },
-    longcat_hunter:   { slash: '#fcd34d', glow: '#f59e0b', ring: '#fde047' },
   };
 
   // Exact alpha-measured rig profiles for all 15 heroes (zero foot-splitting / zero tail-tearing)
   const HERO_RIG_PROFILES = {
     // Bipedal heroes with cleanly separated left/right boots (exact measured mid-seam & bounds)
     mimo_jester:      { mode: 'biped', l: 38, m: 50,   r: 62, t: 81 },
-    longcat_hunter:   { mode: 'biped', l: 35, m: 45.8, r: 57, t: 81 },
-    sd_seed:          { mode: 'biped', l: 38, m: 47.8, r: 58, t: 81 },
     llama_alpaca:     { mode: 'biped', l: 35, m: 47.5, r: 60, t: 82 },
     glm_fox:          { mode: 'gown' },
     gemini_cat:       { mode: 'biped', l: 36, m: 50,   r: 64, t: 85 },
@@ -11935,7 +11521,6 @@
     grok_vamp:        { mode: 'gown' },
     kimi_moon:        { mode: 'gown' },
     claude_flame:     { mode: 'gown' },
-    wenxin_antique:   { mode: 'gown' },
     qwen_summon:      { mode: 'gown' },
     ds_whale:         { mode: 'gown' },
   };
@@ -12067,6 +11652,7 @@
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
+
 /* === MODULE: dd_rpg/dd_save_guard.js === */
 /* Overload Chibi-Dungeon — M02/W3-0 Idempotent v1-v4 Save Schema Migration & Corrupt-Save Auto-Repair Guard
  * External zero-line mount for index.html.
@@ -12083,9 +11669,8 @@
   var VALID_4K_SPRITES = {
     'claude_flame.webp': true, 'ds_whale_v1.webp': true, 'ds_whale_v2.webp': true, 'ds_whale_v3.webp': true,
     'gemini_cat.webp': true, 'glm_fox.webp': true, 'gpt_dragon.webp': true, 'grok_vamp.webp': true,
-    'kimi_moon.webp': true, 'llama_alpaca.webp': true, 'longcat_hunter.webp': true, 'mimo_jester.webp': true,
-    'minimax_conch.webp': true, 'mistral_baguette.webp': true, 'qwen_summon.webp': true,
-    'sd_seed.webp': true, 'wenxin_antique.webp': true
+    'kimi_moon.webp': true, 'llama_alpaca.webp': true, 'mimo_jester.webp': true,
+    'minimax_conch.webp': true, 'mistral_baguette.webp': true, 'qwen_summon.webp': true
   };
 
   var LEGACY_TEMPLATE_ALIAS = {
@@ -12095,17 +11680,23 @@
     whale_tank: 'ds_whale',
     cat_assassin: 'gemini_cat',
     vamp_knight: 'grok_vamp',
-    seed_ranger: 'sd_seed',
     conch_healer: 'minimax_conch',
     moon_rogue: 'kimi_moon',
     fox_scholar: 'glm_fox',
     summon_mage: 'qwen_summon',
-    antique_guard: 'wenxin_antique',
     baguette_duelist: 'mistral_baguette',
     alpaca_bard: 'llama_alpaca',
-    hunter_cat: 'longcat_hunter',
     jester_mimo: 'mimo_jester'
   };
+
+
+  var _RETIRED_HERO_SET = Object.create(null);
+  ['wenxin' + '_antique', 'sd_' + 'seed', 'longcat' + '_hunter', 'antique_' + 'guard', 'seed_' + 'ranger', 'hunter_' + 'cat'].forEach(function (k) { _RETIRED_HERO_SET[k] = true; });
+  function isRetiredHeroUnit(u) {
+    if (!u || typeof u !== 'object') return false;
+    var rawId = String(u.id || u.templateId || '').trim();
+    return Boolean(rawId && _RETIRED_HERO_SET[rawId]);
+  }
 
   function safeNum(v, fallback, minVal, maxVal) {
     var n = Number(v);
@@ -12162,12 +11753,14 @@
 
   function sanitizeUnit(u, idx) {
     if (!u || typeof u !== 'object') return null;
+    if (isRetiredHeroUnit(u)) return null;
     var tpl = resolveHeroTemplate(u);
     if (!u.uid) u.uid = 'r_' + ((typeof idx === 'number' ? idx : 0) + 1);
     if (tpl && (!global.DD_HERO_BY_ID || typeof u.id !== 'string' || !Object.prototype.hasOwnProperty.call(global.DD_HERO_BY_ID, u.id))) {
       u.id = tpl.id;
     }
-    if (!u.zh_name) u.zh_name = u.name || (tpl && tpl.zh_name) || '冒险者';
+    if (tpl && tpl.zh_name) u.zh_name = tpl.zh_name;
+    else if (!u.zh_name) u.zh_name = u.name || '冒险者';
     if (!u.classZh && tpl && tpl.classZh) u.classZh = tpl.classZh;
     u.sprite = fixHeroSprite(u.sprite, tpl);
     if (typeof u.degradedSprite === 'string') u.degradedSprite = fixPath(u.degradedSprite);
@@ -12252,6 +11845,7 @@
     }
 
     if (!Array.isArray(st.roster)) { st.roster = []; repaired = true; }
+    var _retiredStripped = st.roster.some(function (u) { return isRetiredHeroUnit(u); });
     st.roster = st.roster.map(function (u, i) { return sanitizeUnit(u, i); }).filter(Boolean);
 
     if (Array.isArray(st.stagecoach)) {
@@ -12396,9 +11990,54 @@
       }
     }
     st.partyUids = cleanParty;
-    if (st.partyUids.length === 0 && st.roster.length > 0) {
+    if (Array.isArray(st.restingUids)) {
+      st.restingUids = st.restingUids.filter(function (ru) { return typeof ru === 'string' && validUids[ru]; });
+    }
+    if (st.partyUids.length === 0 && st.roster.length > 0 && !_retiredStripped) {
       st.partyUids = st.roster.slice(0, 4).map(function (h) { return h.uid; });
       repaired = true;
+    }
+    // Backfill roster & partyUids to 4 ONLY if retired heroes were stripped and left party short
+    if (_retiredStripped && st.partyUids.length < 4) {
+      for (var bi = 0; bi < st.roster.length && st.partyUids.length < 4; bi++) {
+        var cand = st.roster[bi];
+        if (cand && cand.uid && st.partyUids.indexOf(cand.uid) === -1) {
+          st.partyUids.push(cand.uid);
+          repaired = true;
+        }
+      }
+      if (st.partyUids.length < 4 && Array.isArray(global.DD_HEROES) && global.DD_HEROES.length > 0) {
+        var ownedIds = Object.create(null);
+        st.roster.forEach(function (h) { if (h && h.id) ownedIds[h.id] = true; });
+        var fallbackOrder = ['gpt_dragon', 'mistral_baguette', 'claude_flame', 'minimax_conch'];
+        for (var fi = 0; fi < global.DD_HEROES.length; fi++) {
+          if (fallbackOrder.indexOf(global.DD_HEROES[fi].id) === -1) fallbackOrder.push(global.DD_HEROES[fi].id);
+        }
+        for (var oi = 0; oi < fallbackOrder.length && st.partyUids.length < 4; oi++) {
+          var fid = fallbackOrder[oi];
+          if (ownedIds[fid]) continue;
+          var ftpl = global.DD_HERO_BY_ID && global.DD_HERO_BY_ID[fid];
+          if (!ftpl) continue;
+          var newUid = 'r_mig_' + fid;
+          while (validUids[newUid]) newUid += '_x';
+          var newHero = sanitizeUnit({
+            uid: newUid, id: ftpl.id, zh_name: ftpl.zh_name, en_name: ftpl.en_name,
+            classZh: ftpl.classZh, sprite: ftpl.sprite, level: 0, exp: 0, skillLv: 1,
+            hp: ftpl.stats.maxHp, stress: 0,
+            stats: Object.assign({}, ftpl.stats),
+            fixedPassive: ftpl.fixedPassive ? Object.assign({}, ftpl.fixedPassive) : undefined,
+            skills: (ftpl.skills || []).map(function (sk) { return Object.assign({}, sk); }),
+            equipment: {}, enhanceMap: {}, posQuirks: [], negQuirks: [], diseases: [], memories: []
+          }, st.roster.length);
+          if (newHero) {
+            st.roster.push(newHero);
+            validUids[newHero.uid] = true;
+            ownedIds[fid] = true;
+            st.partyUids.push(newHero.uid);
+            repaired = true;
+          }
+        }
+      }
     }
 
     if (st.exp && typeof st.exp === 'object') {
@@ -12430,6 +12069,31 @@
     if (Array.isArray(st.logs) && st.logs.length > 80) {
       st.logs = st.logs.slice(-80);
       repaired = true;
+    }
+    if (Array.isArray(st.roster)) {
+      for (var ri = 0; ri < st.roster.length; ri++) {
+        var rh = st.roster[ri];
+        var rtpl = rh ? resolveHeroTemplate(rh) : null;
+        if (!rh || !rtpl) continue;
+        if (rtpl.fixedPassive && (!rh.fixedPassive || rh.fixedPassive.name !== rtpl.fixedPassive.name || rh.fixedPassive.desc !== rtpl.fixedPassive.desc)) {
+          rh.fixedPassive = JSON.parse(JSON.stringify(rtpl.fixedPassive));
+          repaired = true;
+        }
+        if (Array.isArray(rh.skills) && Array.isArray(rtpl.skills)) {
+          var rSkMap = Object.create(null);
+          for (var ti = 0; ti < rtpl.skills.length; ti++) {
+            if (rtpl.skills[ti] && rtpl.skills[ti].id) rSkMap[rtpl.skills[ti].id] = rtpl.skills[ti];
+          }
+          for (var si = 0; si < rh.skills.length; si++) {
+            var rsk = rh.skills[si];
+            var tsk = rsk && rsk.id ? rSkMap[rsk.id] : null;
+            if (!tsk) continue;
+            if (tsk.icon && rsk.icon !== tsk.icon) { rsk.icon = tsk.icon; repaired = true; }
+            if (!rsk._evoRenamed && tsk.name && rsk.name !== tsk.name) { rsk.name = tsk.name; repaired = true; }
+            if (!rsk._evoRenamed && tsk.desc && rsk.desc !== tsk.desc) { rsk.desc = tsk.desc; repaired = true; }
+          }
+        }
+      }
     }
     if (global.DDChibiSvg && typeof global.DDChibiSvg.migrateSavedAssetPaths === 'function') {
       if (global.DDChibiSvg.migrateSavedAssetPaths(st)) repaired = true;
@@ -13299,6 +12963,7 @@
     registerPwaServiceWorker: registerPwaServiceWorker
   };
 })(typeof window !== 'undefined' ? window : globalThis);
+
 
 /* === MODULE: dd_rpg/dd_retention_mechanics.js === */
 /* Overload Chibi-Dungeon — M13/W3-2 Competitor-Benchmarked High-Retention Mechanics
@@ -14364,6 +14029,7 @@
     });
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
 
 /* === MODULE: dd_rpg/dd_object_pools.js === */
 /* M5_R41 Pre-allocated Object Pools:

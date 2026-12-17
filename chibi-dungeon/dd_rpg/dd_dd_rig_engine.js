@@ -30,11 +30,8 @@
     pose_gemini_cat_clash:        '../assets/dd_heroes/rig_parts/pose_gemini_cat_clash.webp',
     pose_qwen_summon_clash:       '../assets/dd_heroes/rig_parts/pose_qwen_summon_clash.webp',
     pose_grok_vamp_clash:         '../assets/dd_heroes/rig_parts/pose_grok_vamp_clash.webp',
-    pose_longcat_hunter_clash:    '../assets/dd_heroes/rig_parts/pose_longcat_hunter_clash.webp',
     pose_mistral_baguette_clash:  '../assets/dd_heroes/rig_parts/pose_mistral_baguette_clash.webp',
-    pose_wenxin_antique_clash:    '../assets/dd_heroes/rig_parts/pose_wenxin_antique_clash.webp',
     pose_llama_alpaca_clash:      '../assets/dd_heroes/rig_parts/pose_llama_alpaca_clash.webp',
-    pose_sd_seed_clash:           '../assets/dd_heroes/rig_parts/pose_sd_seed_clash.webp',
     pose_kimi_moon_clash:         '../assets/dd_heroes/rig_parts/pose_kimi_moon_clash.webp',
     pose_mimo_jester_clash:       '../assets/dd_heroes/rig_parts/pose_mimo_jester_clash.webp',
     // Phase M1-1: Starter-4 2-frame Darkest Dungeon side-profile march sprites
@@ -42,8 +39,6 @@
     pose_gpt_dragon_walk_b:       '../assets/dd_heroes/rig_parts/pose_gpt_dragon_walk_b.webp',
     pose_mistral_baguette_walk_a: '../assets/dd_heroes/rig_parts/pose_mistral_baguette_walk_a.webp',
     pose_mistral_baguette_walk_b: '../assets/dd_heroes/rig_parts/pose_mistral_baguette_walk_b.webp',
-    pose_sd_seed_walk_a:          '../assets/dd_heroes/rig_parts/pose_sd_seed_walk_a.webp',
-    pose_sd_seed_walk_b:          '../assets/dd_heroes/rig_parts/pose_sd_seed_walk_b.webp',
     pose_minimax_conch_walk_a:    '../assets/dd_heroes/rig_parts/pose_minimax_conch_walk_a.webp',
     pose_minimax_conch_walk_b:    '../assets/dd_heroes/rig_parts/pose_minimax_conch_walk_b.webp',
     // Phase M1-2: 4 additional heroes 2-frame Darkest Dungeon side-profile march sprites
@@ -60,10 +55,6 @@
     pose_qwen_summon_walk_b:      '../assets/dd_heroes/rig_parts/pose_qwen_summon_walk_b.webp',
     pose_grok_vamp_walk_a:        '../assets/dd_heroes/rig_parts/pose_grok_vamp_walk_a.webp',
     pose_grok_vamp_walk_b:        '../assets/dd_heroes/rig_parts/pose_grok_vamp_walk_b.webp',
-    pose_longcat_hunter_walk_a:   '../assets/dd_heroes/rig_parts/pose_longcat_hunter_walk_a.webp',
-    pose_longcat_hunter_walk_b:   '../assets/dd_heroes/rig_parts/pose_longcat_hunter_walk_b.webp',
-    pose_wenxin_antique_walk_a:   '../assets/dd_heroes/rig_parts/pose_wenxin_antique_walk_a.webp',
-    pose_wenxin_antique_walk_b:   '../assets/dd_heroes/rig_parts/pose_wenxin_antique_walk_b.webp',
     pose_llama_alpaca_walk_a:     '../assets/dd_heroes/rig_parts/pose_llama_alpaca_walk_a.webp',
     pose_llama_alpaca_walk_b:     '../assets/dd_heroes/rig_parts/pose_llama_alpaca_walk_b.webp',
     pose_kimi_moon_walk_a:        '../assets/dd_heroes/rig_parts/pose_kimi_moon_walk_a.webp',
@@ -72,7 +63,6 @@
     pose_mimo_jester_walk_b:      '../assets/dd_heroes/rig_parts/pose_mimo_jester_walk_b.webp',
     pose_gpt_dragon_hurt:         '../assets/dd_heroes/rig_parts/pose_gpt_dragon_hurt.webp',
     pose_mistral_baguette_hurt:   '../assets/dd_heroes/rig_parts/pose_mistral_baguette_hurt.webp',
-    pose_sd_seed_hurt:            '../assets/dd_heroes/rig_parts/pose_sd_seed_hurt.webp',
     pose_minimax_conch_hurt:      '../assets/dd_heroes/rig_parts/pose_minimax_conch_hurt.webp',
     pose_claude_flame_hurt:       '../assets/dd_heroes/rig_parts/pose_claude_flame_hurt.webp',
     pose_gemini_cat_hurt:         '../assets/dd_heroes/rig_parts/pose_gemini_cat_hurt.webp',
@@ -80,8 +70,6 @@
     pose_glm_fox_hurt:            '../assets/dd_heroes/rig_parts/pose_glm_fox_hurt.webp',
     pose_qwen_summon_hurt:        '../assets/dd_heroes/rig_parts/pose_qwen_summon_hurt.webp',
     pose_grok_vamp_hurt:          '../assets/dd_heroes/rig_parts/pose_grok_vamp_hurt.webp',
-    pose_longcat_hunter_hurt:     '../assets/dd_heroes/rig_parts/pose_longcat_hunter_hurt.webp',
-    pose_wenxin_antique_hurt:     '../assets/dd_heroes/rig_parts/pose_wenxin_antique_hurt.webp',
     pose_llama_alpaca_hurt:       '../assets/dd_heroes/rig_parts/pose_llama_alpaca_hurt.webp',
     pose_kimi_moon_hurt:          '../assets/dd_heroes/rig_parts/pose_kimi_moon_hurt.webp',
     pose_mimo_jester_hurt:        '../assets/dd_heroes/rig_parts/pose_mimo_jester_hurt.webp',
@@ -91,15 +79,12 @@
     pose_kimi_moon_charge:        '../assets/dd_heroes/rig_parts/pose_kimi_moon_charge.webp',
     pose_minimax_conch_charge:    '../assets/dd_heroes/rig_parts/pose_minimax_conch_charge.webp',
     pose_mistral_baguette_charge: '../assets/dd_heroes/rig_parts/pose_mistral_baguette_charge.webp',
-    pose_sd_seed_charge:          '../assets/dd_heroes/rig_parts/pose_sd_seed_charge.webp',
     pose_ds_whale_charge:         '../assets/dd_heroes/rig_parts/pose_ds_whale_charge.webp',
     pose_qwen_summon_charge:         '../assets/dd_heroes/rig_parts/pose_qwen_summon_charge.webp',
     pose_grok_vamp_charge:         '../assets/dd_heroes/rig_parts/pose_grok_vamp_charge.webp',
     pose_glm_fox_charge:         '../assets/dd_heroes/rig_parts/pose_glm_fox_charge.webp',
-    pose_wenxin_antique_charge:         '../assets/dd_heroes/rig_parts/pose_wenxin_antique_charge.webp',
     pose_llama_alpaca_charge:         '../assets/dd_heroes/rig_parts/pose_llama_alpaca_charge.webp',
     pose_mimo_jester_charge:         '../assets/dd_heroes/rig_parts/pose_mimo_jester_charge.webp',
-    pose_longcat_hunter_charge:         '../assets/dd_heroes/rig_parts/pose_longcat_hunter_charge.webp',
     pose_melee_knight_attack:     '../assets/dd_heroes/rig_parts/pose_melee_knight_attack.webp',
     pose_caster_robe_cast:        '../assets/dd_heroes/rig_parts/pose_caster_robe_cast.webp',
     pose_agile_striker_attack:    '../assets/dd_heroes/rig_parts/pose_agile_striker_attack.webp',
@@ -192,11 +177,8 @@
     gemini_cat:       { archetype: 'agile_striker',   bespoke: 'twin_star_cat_blade',  weaponStyle: 'twin_daggers',    keyPoses: { attack: RIG_ASSETS.pose_gemini_cat_clash,       cast: RIG_ASSETS.pose_gemini_cat_clash,       hurt: RIG_ASSETS.pose_gemini_cat_hurt } },
     qwen_summon:      { archetype: 'caster_robe',     bespoke: 'astral_wolf_summon',   weaponStyle: 'astral_grimoire', keyPoses: { attack: RIG_ASSETS.pose_qwen_summon_clash,      cast: RIG_ASSETS.pose_qwen_summon_clash,      hurt: RIG_ASSETS.pose_qwen_summon_hurt } },
     grok_vamp:        { archetype: 'agile_striker',   bespoke: 'crimson_vamp_claws',   weaponStyle: 'crimson_claws',   keyPoses: { attack: RIG_ASSETS.pose_grok_vamp_clash,        cast: RIG_ASSETS.pose_grok_vamp_clash,        hurt: RIG_ASSETS.pose_grok_vamp_hurt } },
-    longcat_hunter:   { archetype: 'melee_knight',    bespoke: 'tabby_greataxe_cleave',weaponStyle: 'great_axe',       keyPoses: { attack: RIG_ASSETS.pose_longcat_hunter_clash,   cast: RIG_ASSETS.pose_longcat_hunter_clash,   hurt: RIG_ASSETS.pose_longcat_hunter_hurt } },
     mistral_baguette: { archetype: 'melee_knight',    bespoke: 'gilded_rapier_lunge',  weaponStyle: 'rapier_blade',    keyPoses: { attack: RIG_ASSETS.pose_mistral_baguette_clash, cast: RIG_ASSETS.pose_mistral_baguette_clash, hurt: RIG_ASSETS.pose_mistral_baguette_hurt } },
-    wenxin_antique:   { archetype: 'melee_knight',    bespoke: 'bronze_censer_swing',  weaponStyle: 'censer_relic',    keyPoses: { attack: RIG_ASSETS.pose_wenxin_antique_clash,   cast: RIG_ASSETS.pose_wenxin_antique_clash,   hurt: RIG_ASSETS.pose_wenxin_antique_hurt } },
     llama_alpaca:     { archetype: 'caster_robe',     bespoke: 'runic_chime_alpaca',   weaponStyle: 'runic_chime',     keyPoses: { attack: RIG_ASSETS.pose_llama_alpaca_clash,     cast: RIG_ASSETS.pose_llama_alpaca_clash,     hurt: RIG_ASSETS.pose_llama_alpaca_hurt } },
-    sd_seed:          { archetype: 'caster_robe',     bespoke: 'spore_orb_alchemist',  weaponStyle: 'spore_orb',       keyPoses: { attack: RIG_ASSETS.pose_sd_seed_clash,          cast: RIG_ASSETS.pose_sd_seed_clash,          hurt: RIG_ASSETS.pose_sd_seed_hurt } },
     kimi_moon:        { archetype: 'agile_striker',   bespoke: 'lunar_rifle_marksman', weaponStyle: 'lunar_rifle',     keyPoses: { attack: RIG_ASSETS.pose_kimi_moon_clash,        cast: RIG_ASSETS.pose_kimi_moon_clash,        hurt: RIG_ASSETS.pose_kimi_moon_hurt } },
     mimo_jester:      { archetype: 'agile_striker',   bespoke: 'harlequin_dirk_finale',weaponStyle: 'jester_dirk',     keyPoses: { attack: RIG_ASSETS.pose_mimo_jester_clash,      cast: RIG_ASSETS.pose_mimo_jester_clash,      hurt: RIG_ASSETS.pose_mimo_jester_hurt } }
   });
@@ -213,14 +195,11 @@
 
   var HERO_MOTION_NUANCES = Object.freeze({
     gpt_dragon:       { profile: 'heavy_cleave',    dur: 540, arcPx: 14, tiltDeg: 7.5,  scale: 1.25, txMul: 1.08 },
-    longcat_hunter:   { profile: 'heavy_cleave',    dur: 510, arcPx: 18, tiltDeg: 9.0,  scale: 1.23, txMul: 1.12 },
-    wenxin_antique:   { profile: 'heavy_cleave',    dur: 560, arcPx: 10, tiltDeg: 5.5,  scale: 1.20, txMul: 0.96 },
     mistral_baguette: { profile: 'agile_dash',      dur: 430, arcPx: 6,  tiltDeg: 10.5, scale: 1.21, txMul: 1.18 },
     grok_vamp:        { profile: 'agile_dash',      dur: 455, arcPx: 12, tiltDeg: 8.5,  scale: 1.24, txMul: 1.14 },
     glm_fox:          { profile: 'agile_dash',      dur: 470, arcPx: 15, tiltDeg: -6.5, scale: 1.19, txMul: 1.04 },
     claude_flame:     { profile: 'occult_levitate', dur: 530, arcPx: 16, tiltDeg: -4.0, scale: 1.18, txMul: 0.88 },
     qwen_summon:      { profile: 'occult_levitate', dur: 500, arcPx: 13, tiltDeg: -5.5, scale: 1.17, txMul: 0.92 },
-    sd_seed:          { profile: 'occult_levitate', dur: 485, arcPx: 11, tiltDeg: 4.5,  scale: 1.16, txMul: 0.94 },
     llama_alpaca:     { profile: 'occult_levitate', dur: 550, arcPx: 9,  tiltDeg: -7.0, scale: 1.15, txMul: 0.86 },
     gemini_cat:       { profile: 'twin_blink',      dur: 410, arcPx: 17, tiltDeg: 11.5, scale: 1.22, txMul: 1.20 },
     mimo_jester:      { profile: 'twin_blink',      dur: 445, arcPx: 20, tiltDeg: -9.5, scale: 1.23, txMul: 1.15 },
@@ -404,7 +383,7 @@
       '.walking-fwd .dd-unit .unit-sprite-wrap,.walking-back .dd-unit .unit-sprite-wrap{animation:ddRigWalkBob 0.52s ease-in-out infinite!important;}',
       '@keyframes ddInkBurstSnap{0%{opacity:0;transform:scale(0.55) rotate(-8deg);}18%{opacity:0.62;transform:scale(1.12) rotate(0deg);}78%{opacity:0.58;transform:scale(1.16) rotate(2deg);}100%{opacity:0;transform:scale(1.24) rotate(4deg);}}',
       '@keyframes ddKeyposeSnap{0%{opacity:1;transform:scale(0.92) rotate(-4deg);}18%{opacity:1;transform:scale(1.12) rotate(0deg);}78%{opacity:1;transform:scale(1.14) rotate(2deg);}100%{opacity:1;transform:scale(1.04) rotate(0deg);}}',
-      '.dd-rig-ink-burst{position:absolute;left:50%;top:40%;width:136px;height:136px;margin:-68px 0 0 -68px;opacity:0.62;-webkit-mask-image:radial-gradient(circle,rgba(0,0,0,0.32) 0%,rgba(0,0,0,0.92) 56%,rgba(0,0,0,0) 100%);mask-image:radial-gradient(circle,rgba(0,0,0,0.32) 0%,rgba(0,0,0,0.92) 56%,rgba(0,0,0,0) 100%);pointer-events:none;z-index:52;object-fit:contain;animation:ddInkBurstSnap calc(0.54s / var(--anim-speed,1)) cubic-bezier(0.14,0.96,0.22,1) forwards;}',
+      '.dd-rig-ink-burst{position:absolute;left:50%;top:76%;width:136px;height:136px;margin:-68px 0 0 -68px;opacity:0.62;-webkit-mask-image:radial-gradient(circle,rgba(0,0,0,0.32) 0%,rgba(0,0,0,0.92) 56%,rgba(0,0,0,0) 100%);mask-image:radial-gradient(circle,rgba(0,0,0,0.32) 0%,rgba(0,0,0,0.92) 56%,rgba(0,0,0,0) 100%);pointer-events:none;z-index:52;object-fit:contain;animation:ddInkBurstSnap calc(0.54s / var(--anim-speed,1)) cubic-bezier(0.14,0.96,0.22,1) forwards;}',
       '@keyframes ddResolveCrownPop{0%{opacity:0;transform:translate3d(-50%,14px,0) scale(0.42);}22%{opacity:1;transform:translate3d(-50%,-10px,0) scale(1.10);}80%{opacity:1;transform:translate3d(-50%,-14px,0) scale(1.14);}100%{opacity:0;transform:translate3d(-50%,-22px,0) scale(1.20);}}',
       '.dd-rig-resolve-crown{position:absolute;left:50%;top:-46px;width:136px;height:136px;pointer-events:none;z-index:62;object-fit:contain;animation:ddResolveCrownPop calc(0.88s / var(--anim-speed,1)) cubic-bezier(0.14,0.96,0.22,1) forwards;}',
       '.dd-rig-keypose-overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;z-index:6;opacity:1;animation:ddKeyposeSnap calc(0.54s / var(--anim-speed,1)) cubic-bezier(0.14,0.96,0.22,1) forwards;}#stageFloor.dd-clash-active .dd-unit.clash-attacker{z-index:54!important;}#stageFloor.dd-clash-active .dd-unit:not(.clash-attacker):not(.clash-target) .u-name-tag{opacity:0.45;}',
@@ -474,7 +453,7 @@
     } catch (_) {}
   }
 
-  function spawnComicImpactBurst(assetUrl, hostEl) {
+  function spawnComicImpactBurst(assetUrl, hostEl, targetEl) {
     if (!hasDoc || !assetUrl) return null;
     try {
       var host = hostEl || document.getElementById('stageViewport') || document.getElementById('stageFloor') || document.body;
@@ -486,6 +465,40 @@
       img.setAttribute('data-vfx-ts', String(Date.now()));
       img.onerror = function () { try { if (img && img.remove) img.remove(); } catch (_) {} };
       img.src = assetUrl;
+      var hostRect = host.getBoundingClientRect ? host.getBoundingClientRect() : null;
+      if (hostRect && hostRect.width > 0 && hostRect.height > 0) {
+        var aliveUnits = document.querySelectorAll('#stageFloor .dd-unit:not(.dead), #stageFloor .unit:not(.dead)');
+        var sumY = 0, cntY = 0;
+        for (var ui = 0; ui < aliveUnits.length; ui++) {
+          var ur = aliveUnits[ui].getBoundingClientRect();
+          if (ur.width > 4 && ur.height > 4) { sumY += (ur.top + ur.bottom) * 0.5; cntY++; }
+        }
+        var combatLineY = cntY > 0 ? ((sumY / cntY) - hostRect.top) : (hostRect.height * 0.78);
+        var tgt = targetEl || document.querySelector('#stageFloor .dd-unit.clash-target') || null;
+        var cx = hostRect.width * 0.5;
+        var cy = combatLineY;
+        if (tgt && tgt.getBoundingClientRect) {
+          var tr = tgt.getBoundingClientRect();
+          if (tr.width > 4 && tr.height > 4) {
+            cx = (tr.left + tr.width * 0.5) - hostRect.left;
+            cy = (tr.top + tr.height * 0.5) - hostRect.top;
+          }
+        }
+        var barBottom = 0;
+        var bars = document.querySelectorAll('#dungeonTopBar, .stage-topbar');
+        for (var bi = 0; bi < bars.length; bi++) {
+          var bcs = window.getComputedStyle ? window.getComputedStyle(bars[bi]) : null;
+          if (bcs && (bcs.display === 'none' || bcs.visibility === 'hidden')) continue;
+          var br = bars[bi].getBoundingClientRect();
+          if (br.height > 0 && br.bottom > barBottom) barBottom = br.bottom;
+        }
+        var topSafe = barBottom > 0 ? Math.max(0, barBottom - hostRect.top) + 66 : 66;
+        cy = Math.max(combatLineY - 20, Math.min(combatLineY + 20, cy));
+        cy = Math.max(topSafe, Math.min(hostRect.height - 44, cy));
+        cx = Math.max(54, Math.min(hostRect.width - 54, cx));
+        img.style.left = Math.round(cx) + 'px';
+        img.style.top = Math.round(cy) + 'px';
+      }
       host.appendChild(img);
       setTimeout(function () { try { if (img && img.remove) img.remove(); } catch (_) {} }, Math.max(150, Math.round(600 / getAnimSpeed())));
       return img;
@@ -497,15 +510,12 @@
     minimax_conch: RIG_ASSETS.pose_minimax_conch_cast,
     gpt_dragon: RIG_ASSETS.pose_gpt_dragon_attack,
     mistral_baguette: RIG_ASSETS.pose_mistral_baguette_clash,
-    sd_seed: RIG_ASSETS.pose_sd_seed_clash,
     claude_flame: RIG_ASSETS.pose_claude_flame_clash,
     gemini_cat: RIG_ASSETS.pose_gemini_cat_clash,
     ds_whale: RIG_ASSETS.pose_ds_whale_cast,
     glm_fox: RIG_ASSETS.pose_glm_fox_cast,
     qwen_summon: RIG_ASSETS.pose_qwen_summon_clash,
     grok_vamp: RIG_ASSETS.pose_grok_vamp_clash,
-    longcat_hunter: RIG_ASSETS.pose_longcat_hunter_clash,
-    wenxin_antique: RIG_ASSETS.pose_wenxin_antique_clash,
     llama_alpaca: RIG_ASSETS.pose_llama_alpaca_clash,
     kimi_moon: RIG_ASSETS.pose_kimi_moon_clash,
     mimo_jester: RIG_ASSETS.pose_mimo_jester_clash
@@ -515,7 +525,6 @@
   var VERIFIED_WALK_POSES = Object.freeze({
     gpt_dragon:       Object.freeze([RIG_ASSETS.pose_gpt_dragon_walk_a,       RIG_ASSETS.pose_gpt_dragon_walk_b]),
     mistral_baguette: Object.freeze([RIG_ASSETS.pose_mistral_baguette_walk_a, RIG_ASSETS.pose_mistral_baguette_walk_b]),
-    sd_seed:          Object.freeze([RIG_ASSETS.pose_sd_seed_walk_a,          RIG_ASSETS.pose_sd_seed_walk_b]),
     minimax_conch:    Object.freeze([RIG_ASSETS.pose_minimax_conch_walk_a,    RIG_ASSETS.pose_minimax_conch_walk_b]),
     claude_flame:     Object.freeze([RIG_ASSETS.pose_claude_flame_walk_a,     RIG_ASSETS.pose_claude_flame_walk_b]),
     gemini_cat:       Object.freeze([RIG_ASSETS.pose_gemini_cat_walk_a,       RIG_ASSETS.pose_gemini_cat_walk_b]),
@@ -523,8 +532,6 @@
     glm_fox:          Object.freeze([RIG_ASSETS.pose_glm_fox_walk_a,          RIG_ASSETS.pose_glm_fox_walk_b]),
     qwen_summon:      Object.freeze([RIG_ASSETS.pose_qwen_summon_walk_a,      RIG_ASSETS.pose_qwen_summon_walk_b]),
     grok_vamp:        Object.freeze([RIG_ASSETS.pose_grok_vamp_walk_a,        RIG_ASSETS.pose_grok_vamp_walk_b]),
-    longcat_hunter:   Object.freeze([RIG_ASSETS.pose_longcat_hunter_walk_a,   RIG_ASSETS.pose_longcat_hunter_walk_b]),
-    wenxin_antique:   Object.freeze([RIG_ASSETS.pose_wenxin_antique_walk_a,   RIG_ASSETS.pose_wenxin_antique_walk_b]),
     llama_alpaca:     Object.freeze([RIG_ASSETS.pose_llama_alpaca_walk_a,     RIG_ASSETS.pose_llama_alpaca_walk_b]),
     kimi_moon:        Object.freeze([RIG_ASSETS.pose_kimi_moon_walk_a,        RIG_ASSETS.pose_kimi_moon_walk_b]),
     mimo_jester:      Object.freeze([RIG_ASSETS.pose_mimo_jester_walk_a,      RIG_ASSETS.pose_mimo_jester_walk_b])
@@ -534,7 +541,6 @@
   var VERIFIED_HURT_POSES = Object.freeze({
     gpt_dragon:       RIG_ASSETS.pose_gpt_dragon_hurt,
     mistral_baguette: RIG_ASSETS.pose_mistral_baguette_hurt,
-    sd_seed:          RIG_ASSETS.pose_sd_seed_hurt,
     minimax_conch:    RIG_ASSETS.pose_minimax_conch_hurt,
     claude_flame:     RIG_ASSETS.pose_claude_flame_hurt,
     gemini_cat:       RIG_ASSETS.pose_gemini_cat_hurt,
@@ -542,8 +548,6 @@
     glm_fox:          RIG_ASSETS.pose_glm_fox_hurt,
     qwen_summon:      RIG_ASSETS.pose_qwen_summon_hurt,
     grok_vamp:        RIG_ASSETS.pose_grok_vamp_hurt,
-    longcat_hunter:   RIG_ASSETS.pose_longcat_hunter_hurt,
-    wenxin_antique:   RIG_ASSETS.pose_wenxin_antique_hurt,
     llama_alpaca:     RIG_ASSETS.pose_llama_alpaca_hurt,
     kimi_moon:        RIG_ASSETS.pose_kimi_moon_hurt,
     mimo_jester:      RIG_ASSETS.pose_mimo_jester_hurt
@@ -557,15 +561,12 @@
     kimi_moon:        RIG_ASSETS.pose_kimi_moon_charge,
     minimax_conch:    RIG_ASSETS.pose_minimax_conch_charge,
     mistral_baguette: RIG_ASSETS.pose_mistral_baguette_charge,
-    sd_seed:          RIG_ASSETS.pose_sd_seed_charge,
     ds_whale:         RIG_ASSETS.pose_ds_whale_charge,
     qwen_summon: RIG_ASSETS.pose_qwen_summon_charge,
     grok_vamp: RIG_ASSETS.pose_grok_vamp_charge,
     glm_fox: RIG_ASSETS.pose_glm_fox_charge,
-    wenxin_antique: RIG_ASSETS.pose_wenxin_antique_charge,
     llama_alpaca: RIG_ASSETS.pose_llama_alpaca_charge,
     mimo_jester: RIG_ASSETS.pose_mimo_jester_charge,
-    longcat_hunter: RIG_ASSETS.pose_longcat_hunter_charge
   });
 
   function syncWalkOverlays(rootEl) {
@@ -924,7 +925,7 @@
         curTgt.style.setProperty('--dd-clash-tgt-tx', curGeo.targetTx + 'px');
         curTgt.style.setProperty('--dd-clash-tgt-recoil', curGeo.targetRecoilTx + 'px');
       }
-      spawnComicImpactBurst(resolveImpactBurstAsset(attackerEl, rig, isBoss, targetEl));
+      spawnComicImpactBurst(resolveImpactBurstAsset(attackerEl, rig, isBoss, targetEl), null, targetEl || (targets && targets[0]) || null);
     }
 
     var tgt = targetEl || (hasDoc && document.querySelector('#stageFloor .dd-unit.clash-target'));
@@ -1117,7 +1118,7 @@
     var chibiCount = Object.keys(VERIFIED_CHIBI_POSES || {}).length;
     var heroMapCount = Object.keys(HERO_RIG_MAP || {}).length;
     return {
-      ok: walkCount >= 15 && hurtCount >= 15 && chibiCount >= 15 && heroMapCount >= 15,
+      ok: walkCount >= 12 && hurtCount >= 12 && chibiCount >= 12 && heroMapCount >= 12,
       walkCount: walkCount,
       hurtCount: hurtCount,
       chibiCount: chibiCount,

@@ -30,8 +30,8 @@ const BANNED_PATTERNS = [
 
 const failures = [];
 const heroes = loadHeroes(DB_PATH);
-if (heroes.length !== 15) {
-  failures.push(`expected_15_heroes_got_${heroes.length}`);
+if (heroes.length !== 12) {
+  failures.push(`expected_12_heroes_got_${heroes.length}`);
 }
 
 let skillCount = 0;
@@ -69,8 +69,8 @@ for (const h of heroes) {
   }
 }
 
-if (skillCount !== 75) failures.push(`expected_75_skills_got_${skillCount}`);
-if (passiveCount !== 15) failures.push(`expected_15_passives_got_${passiveCount}`);
+if (skillCount !== 60) failures.push(`expected_60_skills_got_${skillCount}`);
+if (passiveCount !== 12) failures.push(`expected_12_passives_got_${passiveCount}`);
 
 // Verify bundle parity
 const coreBundleSrc = fs.readFileSync(CORE_BUNDLE, 'utf8');

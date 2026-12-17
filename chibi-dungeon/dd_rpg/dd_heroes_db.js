@@ -50,13 +50,14 @@
     },
     "fixedPassive": {
       "id": "ds_leper_radiance",
-      "name": "沧澜潮墙护",
+      "name": "巨鲸潮墙护",
       "desc": "展开【潮墙格】并与队友建立护链，敌人攻击该格时会受反震并被击退1格。"
     },
     "skills": [
       {
         "id": "ds_1",
-        "name": "惊涛鲸尾斩",
+        "name": "甩尾拍浪击",
+        "icon": "🐋",
         "type": "melee",
         "element": null,
         "fromRanks": [
@@ -79,11 +80,12 @@
             "bank": 8
           }
         ],
-        "desc": "重劈单个敌人并将其击退1格，同时立刻触发目标所在格位的地形效果。"
+        "desc": "重劈单个敌人并将其击退1格，同时立刻触发目标脚下的地形效果。"
       },
       {
         "id": "ds_2",
-        "name": "沧澜潮幕盾",
+        "name": "水幕潮墙盾",
+        "icon": "🌊",
         "type": "buff",
         "element": null,
         "fromRanks": [
@@ -114,11 +116,12 @@
             "dur": 3
           }
         ],
-        "desc": "在脚下立起持续2回合的【潮墙格】并为全队施加护盾，敌人攻击该格会受反震击退。"
+        "desc": "脚下立起2回合【潮墙格】并给全队加护盾，敌人攻击该格会受反震击退。"
       },
       {
         "id": "ds_3",
-        "name": "苦修代承契",
+        "name": "挺身护主链",
+        "icon": "🛡️",
         "type": "buff",
         "element": null,
         "fromRanks": [
@@ -149,11 +152,12 @@
             "dur": 2
           }
         ],
-        "desc": "援护指定队友2回合，同时展开【潮墙格】与守护链接，敌人攻击时会受反震击退。"
+        "desc": "援护指定队友2回合，同时立起【潮墙格】与守护链，反震并击退攻击者。"
       },
       {
         "id": "ds_4",
-        "name": "净潮安神茶",
+        "name": "海盐安神茶",
+        "icon": "🍵",
         "type": "heal",
         "element": null,
         "fromRanks": [
@@ -186,11 +190,12 @@
             "dur": 3
           }
         ],
-        "desc": "恢复自身生命，并抽取积蓄的潮汐能量为全队减轻压力、提升异常抗性。"
+        "desc": "恢复自身生命，消耗积蓄的潮汐能量为全队减轻压力并提升异常抗性。"
       },
       {
         "id": "ds_5",
-        "name": "极渊寒流扫",
+        "name": "深海寒流扫",
+        "icon": "❄️",
         "type": "melee",
         "element": "freeze",
         "fromRanks": [
@@ -257,13 +262,14 @@
     "fixedSkillId": "gpt_1",
     "fixedPassive": {
       "id": "gpt_dragon_heat",
-      "name": "炽翼滞空域",
-      "desc": "升空进入【滞空】态免疫近战并在敌方脚下铺设熔岩格，俯冲砸地可眩晕并引爆熔岩。"
+      "name": "振翼升空态",
+      "desc": "升空进入【滞空】免疫近战并在敌脚下铺设熔岩格，俯冲砸地可眩晕引爆熔岩。"
     },
     "skills": [
       {
         "id": "gpt_1",
-        "name": "炽翼龙息焰",
+        "name": "喷火龙息扫",
+        "icon": "🔥",
         "type": "ranged",
         "element": "sunder",
         "elemChance": 30,
@@ -294,11 +300,12 @@
             "torch": 10
           }
         ],
-        "desc": "喷吐龙息灼烧敌方前排2名敌人，同时升空进入【滞空】免疫近战并在目标脚下铺设熔岩格。"
+        "desc": "喷吐龙息灼烧敌方前排2人，升空进入【滞空】免疫近战并铺设熔岩格。"
       },
       {
         "id": "gpt_2",
-        "name": "腾空龙鳞甲",
+        "name": "展翼硬鳞甲",
+        "icon": "🪽",
         "type": "buff",
         "element": null,
         "fromRanks": [
@@ -330,11 +337,12 @@
             "dmgMod": 1.55
           }
         ],
-        "desc": "振翼升空进入【滞空】免疫近战攻击，并获得高额护甲与持续2回合的反击架势。"
+        "desc": "振翼升空进入【滞空】免疫近战攻击，并获得高额护甲与2回合反击架势。"
       },
       {
         "id": "gpt_3",
-        "name": "逆鳞坠天爆",
+        "name": "俯冲砸地爆",
+        "icon": "☄️",
         "type": "melee",
         "element": null,
         "fromRanks": [
@@ -361,7 +369,8 @@
       },
       {
         "id": "gpt_4",
-        "name": "苍穹龙威吼",
+        "name": "巨龙震地吼",
+        "icon": "📢",
         "type": "buff",
         "element": null,
         "fromRanks": [
@@ -389,11 +398,12 @@
             "dur": 3
           }
         ],
-        "desc": "发出龙威咆哮，为全队提升护甲、增加伤害并减轻压力，同时展开2回合龙威地形。"
+        "desc": "发出震耳龙吼，为全队提升护甲、伤害并减压，同时铺设2回合龙威地形。"
       },
       {
         "id": "gpt_5",
-        "name": "裂地逆鳞冲",
+        "name": "裂地冲锋撞",
+        "icon": "💥",
         "type": "melee",
         "element": null,
         "fromRanks": [
@@ -419,7 +429,7 @@
             "dmgPerHeat": 0.15
           }
         ],
-        "desc": "在【滞空】态向前突进并俯冲砸地，眩晕目标且引爆目标脚下的熔岩格。"
+        "desc": "在【滞空】态向前俯冲猛撞，眩晕目标并立刻引爆目标脚下的熔岩格。"
       }
     ],
     "degradedSkills": [
@@ -507,7 +517,7 @@
   {
     "num": 3,
     "id": "claude_flame",
-    "zh_name": "Claude 向日葵娘",
+    "zh_name": "克劳德",
     "en_name": "Claude Sunflower",
     "classZh": "火焰魔法师",
     "classEn": "Pyromancer",
@@ -538,13 +548,14 @@
     "fixedSkillId": "cla_1",
     "fixedPassive": {
       "id": "claude_sunlit_vow",
-      "name": "灼炬圣焰誓",
+      "name": "燃炬向阳火",
       "desc": "消耗火把释放无视护甲的烈焰惩罚并铺设日冕格，也可燃血大幅提升火把亮度。"
     },
     "skills": [
       {
         "id": "cla_1",
-        "name": "焚典日冕罚",
+        "name": "烧炬日冕罚",
+        "icon": "☀️",
         "type": "ranged",
         "element": "burn",
         "fromRanks": [
@@ -576,11 +587,12 @@
             "splashDmg": 6
           }
         ],
-        "desc": "消耗20点火把，对目标降下无视护甲的烈焰惩罚；【高光】状态下额外铺设日冕格。"
+        "desc": "消耗20点火把降下无视护甲的烈焰惩罚；【高光】状态下额外铺设日冕格。"
       },
       {
         "id": "cla_2",
-        "name": "向阳齐燃火",
+        "name": "向阳花瓣火",
+        "icon": "🌻",
         "type": "ranged",
         "element": "burn",
         "fromRanks": [
@@ -609,11 +621,12 @@
             "bonusPct": 0.25
           }
         ],
-        "desc": "向敌方后排2名敌人倾泻烈焰，【高光】状态下提高伤害并叠加圣焰层数。"
+        "desc": "向敌方后排2名敌人倾泻灼热花瓣，【高光】状态下提高伤害并叠圣焰。"
       },
       {
         "id": "cla_3",
-        "name": "燃血明炬照",
+        "name": "燃血点亮灯",
+        "icon": "🕯️",
         "type": "ranged",
         "element": "burn",
         "fromRanks": [
@@ -645,11 +658,12 @@
             "targetTorch": 80
           }
         ],
-        "desc": "燃烧自身10%生命，立刻点亮火把提升30点亮度，同时破除敌方潜行并减轻压力。"
+        "desc": "消耗自身10%生命点亮火把提升30点亮度，破除敌方潜行并减轻压力。"
       },
       {
         "id": "cla_4",
-        "name": "圣焰耀斑爆",
+        "name": "火炬耀斑爆",
+        "icon": "💥",
         "type": "ranged",
         "element": "burn",
         "fromRanks": [
@@ -675,11 +689,12 @@
             "vowBonus": 0.15
           }
         ],
-        "desc": "消耗25点火把引爆无视护甲的烈焰冲击，【高光】状态下额外在目标格铺设日冕格。"
+        "desc": "消耗25点火把引爆无视护甲的烈焰冲击，【高光】状态下铺设日冕格。"
       },
       {
         "id": "cla_5",
-        "name": "暖阳心火盾",
+        "name": "暖阳护心盾",
+        "icon": "🛡️",
         "type": "buff",
         "element": null,
         "fromRanks": [
@@ -712,7 +727,7 @@
             "torch": 12
           }
         ],
-        "desc": "燃烧自身10%生命点亮火把提升20点亮度，并为全队施加温暖护佑、减轻压力。"
+        "desc": "消耗自身10%生命提升20点火把亮度，并为全队施加暖阳护佑、减轻压力。"
       }
     ],
     "degradedSkills": [
@@ -813,13 +828,14 @@
     "fixedSkillId": "gem_1",
     "fixedPassive": {
       "id": "gemini_twin_phase",
-      "name": "星界昼夜相",
-      "desc": "每次施法会在【昼阳】（穿甲增速）与【夜幕】（折射潜行）间切换，触发切相共鸣。"
+      "name": "昼夜双相猫",
+      "desc": "每次施法在【昼阳】（穿甲增速）与【夜幕】（潜行）间切换，触发切相共鸣。"
     },
     "skills": [
       {
         "id": "gem_1",
-        "name": "星界幻影袭",
+        "name": "猫影分身扑",
+        "icon": "🐱",
         "type": "buff",
         "element": null,
         "fromRanks": [
@@ -848,11 +864,12 @@
             "dodgeVal": 18
           }
         ],
-        "desc": "召唤持续3回合的星界分身协同连击，自身进入2回合【潜行】并翻转昼夜相位。"
+        "desc": "召唤3回合猫影分身协同连击，自身进入2回合【潜行】并翻转昼夜相位。"
       },
       {
         "id": "gem_2",
-        "name": "昼阳破晓刺",
+        "name": "白昼破甲爪",
+        "icon": "🗡️",
         "type": "melee",
         "element": "void",
         "fromRanks": [
@@ -878,11 +895,12 @@
             "voidChance": 120
           }
         ],
-        "desc": "切换至【昼阳】态突刺目标，破除护卫、降低护甲，并无视部分护甲施加虚空印记。"
+        "desc": "切换【昼阳】态利爪突刺，破除护卫、降低护甲并无视部分护甲挂虚空。"
       },
       {
         "id": "gem_3",
-        "name": "夜幕折星雷",
+        "name": "暗夜折光雷",
+        "icon": "💣",
         "type": "ranged",
         "element": "shock",
         "fromRanks": [
@@ -908,11 +926,12 @@
             "shockChance": 120
           }
         ],
-        "desc": "切换至【夜幕】态获得1回合【潜行】，并在目标脚下埋设维度折叠定时雷。"
+        "desc": "切换【夜幕】态获得1回合【潜行】，并在目标脚下埋设维度折叠定时雷。"
       },
       {
         "id": "gem_4",
-        "name": "双相星轨步",
+        "name": "猫步连抓冲",
+        "icon": "🐾",
         "type": "melee",
         "element": "bleed",
         "fromRanks": [
@@ -938,11 +957,12 @@
             "dur": 3
           }
         ],
-        "desc": "向前突进2格并施加流血；【昼阳】态提升自身速度，【夜幕】态提升自身闪避。"
+        "desc": "向前突进2格并施加流血；【昼阳】态提升自身速度，【夜幕】态提升闪避。"
       },
       {
         "id": "gem_5",
-        "name": "双子维度索",
+        "name": "双星牵引索",
+        "icon": "🔗",
         "type": "ranged",
         "element": "void",
         "fromRanks": [
@@ -1038,7 +1058,7 @@
   {
     "num": 5,
     "id": "grok_vamp",
-    "zh_name": "Grok 吸血鬼娘",
+    "zh_name": "Grok 吸血鬼",
     "en_name": "Grok Vampire",
     "classZh": "吸血鬼 · 恶女",
     "classEn": "Vampire · Crimson",
@@ -1070,13 +1090,14 @@
     "fixedSkillId": "grk_1",
     "fixedPassive": {
       "id": "grok_blood_chalice",
-      "name": "猩红鲜血链",
-      "desc": "与敌人建立【鲜血链接】，共享45%伤害并吸取生命；燃血在低生命时触发强力处决。"
+      "name": "血契共伤链",
+      "desc": "与敌人建立【鲜血链接】共享45%伤害并吸血；燃血在低生命时触发强力处决。"
     },
     "skills": [
       {
         "id": "grk_1",
-        "name": "绯红恶语咒",
+        "name": "毒舌降甲咒",
+        "icon": "🗯️",
         "type": "ranged",
         "element": "curse",
         "fromRanks": [
@@ -1104,11 +1125,12 @@
             "dur": 3
           }
         ],
-        "desc": "以毒舌诅咒降低目标护甲与闪避，并建立【鲜血链接】，共享45%伤害并吸取生命。"
+        "desc": "以毒舌诅咒降低目标护甲与闪避，并建立【鲜血链接】共伤45%且吸血。"
       },
       {
         "id": "grk_2",
-        "name": "猩红燃血牙",
+        "name": "燃血利牙咬",
+        "icon": "🦷",
         "type": "melee",
         "element": "bleed",
         "fromRanks": [
@@ -1138,11 +1160,12 @@
             "stealRatio": 0.55
           }
         ],
-        "desc": "消耗自身12%生命撕咬目标施加高额流血；自身生命较低时触发处决斩杀并吸血。"
+        "desc": "消耗自身12%生命撕咬目标施加高额流血，低血时触发处决斩杀并吸血。"
       },
       {
         "id": "grk_3",
-        "name": "猩红血幕宴",
+        "name": "红酒血幕洒",
+        "icon": "🍷",
         "type": "ranged",
         "element": "bleed",
         "fromRanks": [
@@ -1173,11 +1196,12 @@
             "stealRatio": 0.35
           }
         ],
-        "desc": "对敌方全体施加流血效果，并建立【鲜血链接】实现共伤与生命吸取。"
+        "desc": "向敌方全体泼洒血幕施加流血，并建立【鲜血链接】实现共伤与吸血。"
       },
       {
         "id": "grk_4",
-        "name": "沸血狂澜斩",
+        "name": "沸血反击斩",
+        "icon": "⚔️",
         "type": "buff",
         "element": null,
         "fromRanks": [
@@ -1205,11 +1229,12 @@
             "riposteMod": 0.9
           }
         ],
-        "desc": "消耗自身10%生命发动高伤狂斩并获得反击架势，同时与目标建立2回合血契链接。"
+        "desc": "消耗自身10%生命发动狂斩并获得反击架势，与目标建立2回合血契链接。"
       },
       {
         "id": "grk_5",
-        "name": "圣杯凝血爆",
+        "name": "血杯凝血爆",
+        "icon": "🏆",
         "type": "melee",
         "element": null,
         "fromRanks": [
@@ -1237,7 +1262,7 @@
             "stressHeal": 6
           }
         ],
-        "desc": "消耗自身12%生命对低血目标发动处决打击，并在其身上埋设凝血定时诅咒。"
+        "desc": "消耗自身12%生命处决低血目标，并在其身上埋设凝血定时诅咒。"
       }
     ],
     "degradedSkills": [
@@ -1301,221 +1326,6 @@
     ]
   },
   {
-    "num": 6,
-    "id": "sd_seed",
-    "zh_name": "SD 豆包娘",
-    "en_name": "SD Doubao",
-    "classZh": "异常 · 控制",
-    "classEn": "Status · Control",
-    "modArchetype": "元素反应链发动机 · 相邻元素溢出与极性互换",
-    "sprite": "../assets/dd_heroes/4k/sd_seed.webp",
-    "canDegrade": false,
-    "prefRanks": [
-      2,
-      3,
-      4
-    ],
-    "stats": {
-      "maxHp": 42,
-      "dodge": 16,
-      "prot": 6,
-      "spd": 10,
-      "deathblowResist": 67
-    },
-    "res": {
-      "stun": 45,
-      "blight": 65,
-      "bleed": 40,
-      "burn": 45,
-      "debuff": 70,
-      "move": 40
-    },
-    "fixedPassive": {
-      "id": "sd_catalyst",
-      "name": "元素催化链",
-      "desc": "触发的元素反应伤害提升35%，反应后残余的元素会自动向相邻存活敌人溢出1层。"
-    },
-    "skills": [
-      {
-        "id": "sd_1",
-        "name": "霜雷超导弹",
-        "type": "ranged",
-        "fromRanks": [
-          2,
-          3,
-          4
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "single",
-        "acc": 96,
-        "dmgMin": 4,
-        "dmgMax": 8,
-        "crit": 12,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "shock",
-            "dur": 3,
-            "chance": 175
-          },
-          {
-            "type": "freeze",
-            "dur": 3,
-            "chance": 175
-          }
-        ],
-        "desc": "投掷霜雷爆弹同时施加感电与冻结触发超导反应，并在目标格铺设2回合超导地表。"
-      },
-      {
-        "id": "sd_2",
-        "name": "神经毒瘫网",
-        "type": "ranged",
-        "fromRanks": [
-          3,
-          4
-        ],
-        "targetRanks": [
-          2,
-          3,
-          4
-        ],
-        "targetScope": "back2",
-        "acc": 95,
-        "dmgMin": 4,
-        "dmgMax": 8,
-        "crit": 6,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "blight",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 130
-          }
-        ],
-        "desc": "向敌方后排2人施加剧毒并铺设2回合毒网格；目标同时带有冻结与感电时触发眩晕。",
-        "cooldown": 2
-      },
-      {
-        "id": "sd_3",
-        "name": "异变瘟疫罐",
-        "type": "ranged",
-        "fromRanks": [
-          3,
-          4
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "all",
-        "acc": 94,
-        "dmgMin": 3,
-        "dmgMax": 6,
-        "crit": 5,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "spreadElements",
-            "val": true
-          },
-          {
-            "type": "curse",
-            "dur": 3,
-            "chance": 115
-          },
-          {
-            "type": "torchDelta",
-            "val": -10
-          }
-        ],
-        "desc": "将元素异常扩散至敌方全体，并埋设2回合瘟疫延时罐，可通过推拉位移提前引爆。"
-      },
-      {
-        "id": "sd_4",
-        "name": "极性反转弹",
-        "type": "ranged",
-        "fromRanks": [
-          3,
-          4
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "all",
-        "acc": 92,
-        "dmgMin": 4,
-        "dmgMax": 7,
-        "crit": 6,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "shuffle",
-            "chance": 130
-          },
-          {
-            "type": "void",
-            "dur": 3,
-            "chance": 120
-          }
-        ],
-        "desc": "打乱敌方站位并施加虚空，互换目标身上的元素极性重新结算反应，但会令敌人速度提升2点。",
-        "cooldown": 1
-      },
-      {
-        "id": "sd_5",
-        "name": "过载电链爆",
-        "type": "ranged",
-        "fromRanks": [
-          1,
-          2,
-          3
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "single",
-        "acc": 100,
-        "dmgMin": 9,
-        "dmgMax": 13,
-        "crit": 15,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "burn",
-            "dmg": 3,
-            "dur": 3,
-            "chance": 135
-          },
-          {
-            "type": "sunder",
-            "dur": 3,
-            "chance": 135
-          },
-          {
-            "type": "detonateDot",
-            "mult": 1.5
-          }
-        ],
-        "desc": "引爆灼烧与破甲造成高额伤害，并连接2名敌人形成过载导电链，共享40%伤害。",
-        "cooldown": 1
-      }
-    ]
-  },
-  {
     "num": 7,
     "id": "minimax_conch",
     "zh_name": "MiniMax 海螺娘",
@@ -1549,13 +1359,14 @@
     "fixedSkillId": "mmx_passive",
     "fixedPassive": {
           "id": "mmx_double_beat",
-          "name": "双拍音律奏",
-          "desc": "在【和弦】与【强音】节拍间交替施法；切换技能触发音律连携，减轻4点压力并回复4点生命。"
+          "name": "双拍节拍奏",
+          "desc": "在【和弦】与【强音】节拍间交替施法；换技触发音律连携，减压4点并回血4点。"
     },
     "skills": [
           {
                 "id": "mmx_1",
-                "name": "破浪音波刺",
+                "name": "海螺音波刺",
+        "icon": "🐚",
                 "type": "ranged",
                 "fromRanks": [
                       2,
@@ -1574,11 +1385,12 @@
                 "crit": 8,
                 "stress": 0,
                 "effects": [{"type": "conchBeat"}],
-                "desc": "【和弦】施加2回合【标记】并减轻8点压力；【强音】无视30%护甲、增伤25%并击退目标。"
+                "desc": "【和弦】挂2回合【标记】并减压8点；【强音】无视30%护甲增伤并击退。"
           },
           {
                 "id": "mmx_2",
-                "name": "潮汐咏叹调",
+                "name": "潮声回血曲",
+        "icon": "💧",
                 "type": "heal",
                 "fromRanks": [
                       2,
@@ -1605,11 +1417,12 @@
                             "max": 14
                       }
                 ],
-                "desc": "治疗指定队友并在其脚下展开2回合音域格；【和弦】状态下额外净化目标身上的持续伤害。"
+                "desc": "治疗指定队友并铺设2回合音域格；【和弦】状态下额外净化持续伤害。"
           },
           {
                 "id": "mmx_3",
-                "name": "珊瑚双拍奏",
+                "name": "珊瑚双拍击",
+        "icon": "🪸",
                 "type": "ranged",
                 "fromRanks": [
                       2,
@@ -1628,11 +1441,12 @@
                 "stress": 0,
                 "cooldown": 1,
                 "effects": [{"type": "conchCrescendo"}],
-                "desc": "打击敌方前排2人并切换为强拍激昂态；【强音】状态下额外施加易伤与破甲。"
+                "desc": "打击敌方前排2人并切换为强拍激昂态；【强音】下额外施加易伤与破甲。"
           },
           {
                 "id": "mmx_4",
-                "name": "海妖寒潮音",
+                "name": "寒潮海妖歌",
+        "icon": "🎵",
                 "type": "ranged",
                 "fromRanks": [
                       2,
@@ -1667,11 +1481,12 @@
                       },
           {"type": "stressHeal", "val": 5, "harmonyOnly": true}
                 ],
-                "desc": "对敌方全体施加感电与减速；【和弦】为全队减轻5点压力，【强音】增伤25%并提高暴击。"
+                "desc": "对敌方全体施加感电与减速；【和弦】全队减压5点，【强音】增伤提暴。"
           },
           {
                 "id": "mmx_5",
-                "name": "螺壳共鸣章",
+                "name": "螺壳共鸣盾",
+        "icon": "🛡️",
                 "type": "buff",
                 "fromRanks": [
                       1,
@@ -1704,7 +1519,7 @@
                             "val": 10
                       }
                 ],
-                "desc": "为队友提供16%护甲与2回合反击，并埋设1回合延迟和弦；【强音】状态下额外震荡敌人。"
+                "desc": "为队友加16%护甲与2回合反击并埋延迟和弦；【强音】额外震荡敌人。"
           }
     ],
     "degradedSkills": [
@@ -1803,13 +1618,14 @@
     "fixedSkillId": "kim_passive",
     "fixedPassive": {
       "id": "kim_bounty_gold",
-      "name": "月影追猎契",
-      "desc": "击杀带有【标记】的敌人时获得120金币、重置全部冷却、标记顺延2回合且暴击率提升15%。"
+      "name": "月影赏金猎",
+      "desc": "击杀【标记】敌人获120金币、重置全部冷却、标记顺延2回合且暴击提升15%。"
     },
     "skills": [
       {
         "id": "kim_1",
-        "name": "月轮赏金狙",
+        "name": "月轮狙击枪",
+        "icon": "🎯",
         "isFixed": true,
         "type": "ranged",
         "fromRanks": [
@@ -1840,11 +1656,12 @@
             "conditional": "marked"
           }
         ],
-        "desc": "攻击带有【标记】的目标时无视65%护甲，【破隐】再增伤25%（攻击未标记目标伤害降低15%）。"
+        "desc": "攻击【标记】目标无视65%护甲，【破隐】再增伤25%，未标记减伤15%。"
       },
       {
         "id": "kim_2",
-        "name": "银月悬赏印",
+        "name": "银月悬赏标",
+        "icon": "🌙",
         "type": "ranged",
         "fromRanks": [
           3,
@@ -1885,11 +1702,12 @@
             "val": true
           }
         ],
-        "desc": "为目标施加4回合【标记】与25%破甲，同时破除潜行、追击利刃并降低目标速度。"
+        "desc": "施加4回合【标记】与25%破甲，同时破除潜行、追击利刃并降低目标速度。"
       },
       {
         "id": "kim_3",
-        "name": "新月弹幕射",
+        "name": "新月连射弹",
+        "icon": "🏹",
         "type": "ranged",
         "fromRanks": [
           3,
@@ -1919,11 +1737,12 @@
             "chance": 115
           }
         ],
-        "desc": "向敌方后排2人齐射新月弹幕施加感电与流血；命中【标记】目标时暴击+15%并延长标记1回合。"
+        "desc": "齐射敌方后排2人挂感电与流血；命中【标记】暴击+15%并延标1回合。"
       },
       {
         "id": "kim_4",
-        "name": "月辉照明弹",
+        "name": "月光照明弹",
+        "icon": "🔦",
         "type": "ranged",
         "fromRanks": [
           3,
@@ -1958,12 +1777,13 @@
             "chance": 120
           }
         ],
-        "desc": "发射照明弹提升28点火把亮度，破除敌方潜行、降低闪避并施加2回合【标记】，自身闪避暂时降低10%。",
+        "desc": "提升28点火把亮度，破隐、降闪并挂2回合【标记】，自身闪避暂降10%。",
         "cooldown": 1
       },
       {
         "id": "kim_5",
-        "name": "撤步银钩锁",
+        "name": "银钩后撤拉",
+        "icon": "🪝",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -1995,7 +1815,7 @@
             "chance": 150
           }
         ],
-        "desc": "眩晕目标并施加2回合【标记】，随后向后撤退2格；退至后排时自身速度提升3点。",
+        "desc": "眩晕目标并挂2回合【标记】，随后向后撤退2格，退至后排速度提升3点。",
         "cooldown": 1
       }
     ],
@@ -2056,7 +1876,7 @@
   {
     "num": 9,
     "id": "glm_fox",
-    "zh_name": "智谱 GLM 狐娘",
+    "zh_name": "GLM 狐狸",
     "en_name": "GLM Fox",
     "classZh": "学者 · 低亮加成",
     "classEn": "Scholar · Low-Light",
@@ -2088,13 +1908,14 @@
     "fixedSkillId": "glm_passive",
     "fixedPassive": {
       "id": "glm_fox_steal",
-      "name": "九尾窃魂术",
-      "desc": "攻击命中时有50%概率偷取金币；处于【暗光】（火把≤35）或【破隐】时强化窃取增益并全队共享。"
+      "name": "暗光窃宝尾",
+      "desc": "攻击命中50%概率偷金币；处于【暗光】或【破隐】时强化窃取增益并全队共享。"
     },
     "skills": [
       {
         "id": "glm_1",
-        "name": "狐火秘录篇",
+        "name": "狐火暗卷袭",
+        "icon": "🦊",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -2134,11 +1955,12 @@
             "max": 70
           }
         ],
-        "desc": "降低12点火把亮度并施加虚空与衰变；【暗光】状态下可窃取敌方增益，【高光】下无法窃取。"
+        "desc": "降12点火把并挂虚空与衰变；【暗光】下窃取敌方增益，【高光】无法窃取。"
       },
       {
         "id": "glm_2",
-        "name": "熄灯讲经阵",
+        "name": "吹灯隐身阵",
+        "icon": "🏮",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -2153,8 +1975,8 @@
         ],
         "targetScope": "all",
         "acc": 92,
-        "dmgMin": 5,
-        "dmgMax": 9,
+        "dmgMin": 9,
+        "dmgMax": 14,
         "crit": 12,
         "stress": 0,
         "effects": [
@@ -2175,11 +1997,12 @@
             "chance": 120
           }
         ],
-        "desc": "大幅降低25点火把亮度并施加致盲与虚空；【暗光】状态下获得2回合【潜行】，但全队增加6点压力。"
+        "desc": "降25点火把并挂致盲与虚空；【暗光】得2回合【潜行】，但全队增压6点。"
       },
       {
         "id": "glm_3",
-        "name": "九尾窃魂典",
+        "name": "九尾偷钱手",
+        "icon": "💰",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -2213,11 +2036,12 @@
             "conditional": "nonStealthed"
           }
         ],
-        "desc": "窃取目标增益并偷取金币；从【潜行】发动【破隐】一击时必定暴击、无视50%护甲并与全队共享增益。"
+        "desc": "窃取增益并偷金币；【破隐】必暴、无视50%护甲并与全队共享所窃增益。"
       },
       {
         "id": "glm_4",
-        "name": "幽影狐雾阵",
+        "name": "狐雾闪避幕",
+        "icon": "🌫️",
         "type": "buff",
         "fromRanks": [
           2,
@@ -2244,12 +2068,13 @@
             "type": "glmMistVeil"
           }
         ],
-        "desc": "降低10点火把亮度并为全队提升14%闪避；【暗光】下额外提升暴击与偏折，【高光】下改为全队闪避+8%。",
+        "desc": "降10点火把并给全队+14%闪避；【暗光】额外提暴偏折，【高光】闪避+8%。",
         "cooldown": 3
       },
       {
         "id": "glm_5",
-        "name": "霜尾点穴手",
+        "name": "霜尾点穴掌",
+        "icon": "❄️",
         "type": "melee",
         "fromRanks": [
           1,
@@ -2276,7 +2101,7 @@
             "delta": 1
           }
         ],
-        "desc": "冻结目标并将其击退1格；对带有虚空的目标或在【暗光】下可破除护卫与反击，自身进入【潜行】。",
+        "desc": "冻结并击退1格；对虚空目标或【暗光】下破护卫与反击，自身进入【潜行】。",
         "cooldown": 1
       }
     ],
@@ -2340,7 +2165,7 @@
   {
     "num": 10,
     "id": "qwen_summon",
-    "zh_name": "通义千问 Qwen",
+    "zh_name": "qwen 千问大小姐",
     "en_name": "Qwen Summoner",
     "classZh": "召唤师",
     "classEn": "Summoner",
@@ -2371,13 +2196,14 @@
     "fixedSkillId": "qwn_1",
     "fixedPassive": {
       "id": "qwn_summon_ecology",
-      "name": "蜂哨双生阵",
-      "desc": "可同时召唤感电机蜂与烈焰哨兵（总上限4只），两者共存时触发双元素联动与献祭收益。"
+      "name": "蜂哨双召阵",
+      "desc": "同时召唤感电机蜂与烈焰哨兵（上限4只），两者共存触发双元素联动与献祭收益。"
     },
     "skills": [
       {
         "id": "qwn_1",
-        "name": "感电机蜂阵",
+        "name": "放飞感电蜂",
+        "icon": "🐝",
         "isFixed": true,
         "type": "buff",
         "fromRanks": [
@@ -2406,11 +2232,12 @@
             "elem": "shock"
           }
         ],
-        "desc": "召唤2只感电机蜂协同作战；若场上已有烈焰哨兵，则立刻超频对敌方全体发动电击。"
+        "desc": "召唤2只感电机蜂协同作战；若场上已有烈焰哨兵，则立刻超频电击敌方全体。"
       },
       {
         "id": "qwn_2",
         "name": "机群集火令",
+        "icon": "📡",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -2440,11 +2267,12 @@
             "chance": 130
           }
         ],
-        "desc": "号令全部召唤物集火并施加【标记】；感电机蜂与烈焰哨兵共存时触发双元素连携打击。"
+        "desc": "号令全部召唤物集火并挂【标记】；机蜂与哨兵共存时触发双元素连携。"
       },
       {
         "id": "qwn_3",
-        "name": "烈焰哨兵阵",
+        "name": "架设烈焰塔",
+        "icon": "🗼",
         "type": "buff",
         "fromRanks": [
           2,
@@ -2472,11 +2300,12 @@
             "elem": "burn"
           }
         ],
-        "desc": "召唤2座烈焰哨兵；若召唤物已达4只上限，则献祭最早的1只转化为全队护甲。"
+        "desc": "召唤2座烈焰哨兵；若召唤物已达4只上限，献祭最早1只转化为全队护甲。"
       },
       {
         "id": "qwn_4",
-        "name": "灵阵献祭愈",
+        "name": "拆机急救愈",
+        "icon": "💚",
         "type": "heal",
         "fromRanks": [
           1,
@@ -2505,11 +2334,12 @@
             "fallbackMax": 5
           }
         ],
-        "desc": "献祭1只召唤物大幅治疗队友并清除流血与灼烧；若场上没有召唤物则微幅回复并后撤1格。"
+        "desc": "献祭1只召唤物大幅治疗队友并清流血灼烧；无召唤物时微回并后撤1格。"
       },
       {
         "id": "qwn_5",
-        "name": "蜂群过载爆",
+        "name": "蜂群自爆波",
+        "icon": "💣",
         "type": "ranged",
         "fromRanks": [
           1,
@@ -2534,7 +2364,7 @@
             "dmgPerSummon": 18
           }
         ],
-        "desc": "引爆场上全部召唤物，按机蜂与哨兵类型分别触发爆发效果；无召唤物时也可造成基础伤害。"
+        "desc": "引爆场上全部召唤物，按机蜂与哨兵分别触发爆发；无召唤物也可造成基础伤。"
       }
     ],
     "degradedSkills": [
@@ -2595,212 +2425,6 @@
     ]
   },
   {
-    "num": 11,
-    "id": "wenxin_antique",
-    "zh_name": "百度文心",
-    "en_name": "Wenxin Antiquarian",
-    "classZh": "古董 · 自爆",
-    "classEn": "Antiquarian · Detonate",
-    "modArchetype": "古董商×玉碎爆破手（高额寻宝掉落 + 玉碎全屏核爆）",
-    "sprite": "../assets/dd_heroes/4k/wenxin_antique.webp",
-    "canDegrade": false,
-    "prefRanks": [
-      1,
-      2,
-      3,
-      4
-    ],
-    "stats": {
-      "maxHp": 44,
-      "dodge": 18,
-      "prot": 8,
-      "spd": 7,
-      "deathblowResist": 85
-    },
-    "res": {
-      "stun": 45,
-      "blight": 45,
-      "bleed": 45,
-      "burn": 70,
-      "debuff": 50,
-      "move": 40
-    },
-    "fixedPassive": {
-      "id": "wnx_porcelain_tier",
-      "name": "青花瓷裂态",
-      "desc": "随生命比例切换【完好】（>70%）、【冰裂】与【碎瓷】（<35%）三态，控血可引发技能质变。"
-    },
-    "skills": [
-      {
-        "id": "wnx_1",
-        "name": "青花碎瓷爆",
-        "isFixed": true,
-        "type": "ranged",
-        "fromRanks": [
-          1,
-          2
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "all",
-        "acc": 100,
-        "dmgMin": 11,
-        "dmgMax": 17,
-        "crit": 18,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "selfSacrifice",
-            "hpPct": 0.4
-          },
-          {
-            "type": "burn",
-            "dmg": 5,
-            "dur": 3,
-            "chance": 135
-          },
-          {
-            "type": "sunder",
-            "dur": 3,
-            "chance": 135
-          }
-        ],
-        "desc": "主动切换至【碎瓷】态破釜沉舟，对敌方全体施加灼烧并在敌方前排铺设碎瓷尖刺格。",
-        "cooldown": 3
-      },
-      {
-        "id": "wnx_2",
-        "name": "鉴宝飞瓷刃",
-        "type": "ranged",
-        "fromRanks": [
-          1,
-          2,
-          3
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "single",
-        "acc": 94,
-        "dmgMin": 7,
-        "dmgMax": 11,
-        "crit": 12,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "bleed",
-            "dmg": 3,
-            "dur": 3,
-            "chance": 120
-          },
-          {
-            "type": "stealGold",
-            "min": 35,
-            "max": 75
-          }
-        ],
-        "desc": "投掷瓷片施加流血并拾取金币；【完好】态提升自身护甲，【冰裂】或【碎瓷】态改为吸血并获得双倍金币。"
-      },
-      {
-        "id": "wnx_3",
-        "name": "青花烟幕阵",
-        "type": "buff",
-        "fromRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "all_allies",
-        "acc": 100,
-        "dmgMin": 0,
-        "dmgMax": 0,
-        "crit": 0,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "buff",
-            "stat": "dodge",
-            "val": 14,
-            "dur": 2
-          }
-        ],
-        "desc": "展开青花烟幕为全队提升闪避；处于【冰裂】或【碎瓷】态时额外赋予全队1回合反击架势。",
-        "cooldown": 2
-      },
-      {
-        "id": "wnx_4",
-        "name": "镇窑重击",
-        "type": "melee",
-        "fromRanks": [
-          1,
-          2
-        ],
-        "targetRanks": [
-          1,
-          2
-        ],
-        "targetScope": "single",
-        "acc": 95,
-        "dmgMin": 9,
-        "dmgMax": 14,
-        "crit": 10,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "porcelainStrike"
-          }
-        ],
-        "desc": "【完好】态可眩晕并击退目标，【碎瓷】态转为高额斩杀，同时在目标格埋设镇窑闷烧雷。"
-      },
-      {
-        "id": "wnx_5",
-        "name": "釉面重塑",
-        "type": "heal",
-        "fromRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "self",
-        "acc": 100,
-        "dmgMin": 0,
-        "dmgMax": 0,
-        "crit": 0,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "porcelainReforge",
-            "healPct": 0.38,
-            "stressHeal": 12
-          }
-        ],
-        "desc": "切换回【完好】釉面状态并清除自身全部持续伤害，同时与残血队友建立护阵链接。",
-        "cooldown": 2
-      }
-    ]
-  },
-  {
     "num": 12,
     "id": "mistral_baguette",
     "zh_name": "Mistral 法棍猫猫",
@@ -2832,13 +2456,14 @@
     },
     "fixedPassive": {
       "id": "mis_fencer_tempo",
-      "name": "法棍剑舞步",
-      "desc": "每次真实换位都会点亮【锋芒】（暴击+12%、闪避+10%），反击附带流血；连续2回合未移动则闪避-8%。"
+      "name": "法棍剑步舞",
+      "desc": "每次真实换位点亮【锋芒】（暴击+12%闪避+10%）并带流血反击；久不移动降闪。"
     },
     "skills": [
       {
         "id": "mis_1",
-        "name": "恩加德突刺",
+        "name": "法棍架势刺",
+        "icon": "🥖",
         "type": "melee",
         "fromRanks": [
           2,
@@ -2867,11 +2492,12 @@
             "dmgMod": 1
           }
         ],
-        "desc": "向前突进1格并获得2回合反击（反击附带流血）；踏入1至2号位时反击伤害提升至1.25倍。"
+        "desc": "向前突进1格并获2回合流血反击；踏入1至2号位时反击伤害提升至1.25倍。"
       },
       {
         "id": "mis_2",
-        "name": "西洋剑连舞",
+        "name": "西洋剑连刺",
+        "icon": "🤺",
         "type": "melee",
         "fromRanks": [
           1,
@@ -2907,12 +2533,13 @@
             "conditional": "stepEdge"
           }
         ],
-        "desc": "发动华丽连刺施加高额流血；持有【锋芒】时无视护甲并前移1格，原地施放则伤害降低20%。",
+        "desc": "发动连刺施加高额流血；持有【锋芒】时破甲并前移1格，原地施放减伤20%。",
         "cooldown": 2
       },
       {
         "id": "mis_3",
-        "name": "断头台斩决",
+        "name": "高空斩首劈",
+        "icon": "🪓",
         "type": "melee",
         "fromRanks": [
           1,
@@ -2935,12 +2562,13 @@
             "val": true
           }
         ],
-        "desc": "无视护甲发动终结斩击；位于1号位攻击半血或流血目标时增伤55%且必定暴击，随后后退1格。",
+        "desc": "无视护甲发动终结斩击；1号位打半血或流血目标增伤55%必暴，随后后退1格。",
         "cooldown": 3
       },
       {
         "id": "mis_4",
-        "name": "优雅撤步挡",
+        "name": "优雅后撤步",
+        "icon": "💃",
         "type": "melee",
         "fromRanks": [
           1,
@@ -2968,12 +2596,13 @@
             "dur": 2
           }
         ],
-        "desc": "优雅向后撤退2格并获得2回合18%闪避，途经队友获得10%闪避，撤退后点亮【锋芒】。",
+        "desc": "向后撤退2格并获2回合18%闪避，途经队友获10%闪避，撤退后点亮【锋芒】。",
         "cooldown": 1
       },
       {
         "id": "mis_5",
-        "name": "凝神剑意步",
+        "name": "调息换步式",
+        "icon": "🧘",
         "type": "buff",
         "fromRanks": [
           1,
@@ -3005,7 +2634,7 @@
             "val": true
           }
         ],
-        "desc": "凝神减轻10点压力、提升15%暴击并清除减速效果，同时强制移动1格以点亮【锋芒】。",
+        "desc": "减轻10点压力、提升15%暴击并清除减速，同时强制移动1格以点亮【锋芒】。",
         "cooldown": 3
       }
     ]
@@ -3026,11 +2655,11 @@
       4
     ],
     "stats": {
-      "maxHp": 48,
-      "dodge": 16,
-      "prot": 13,
+      "maxHp": 54,
+      "dodge": 17,
+      "prot": 15,
       "spd": 7,
-      "deathblowResist": 70
+      "deathblowResist": 72
     },
     "res": {
       "stun": 45,
@@ -3042,13 +2671,14 @@
     },
     "fixedPassive": {
           "id": "lla_pact_exchange",
-          "name": "咒契代价换",
-          "desc": "通过自身承受压力、生命损耗或持续伤害换取强力诅咒，并能将自身全部持续伤害反噬给敌人。"
+          "name": "承伤反咒契",
+          "desc": "以自身压力、生命或持续伤害换取强力诅咒，并将自身全部持续伤害反噬给敌人。"
     },
     "skills": [
           {
                 "id": "lla_1",
-                "name": "宿命咒缚链",
+                "name": "拉人衰变链",
+        "icon": "⛓️",
                 "type": "ranged",
                 "fromRanks": [
                       2,
@@ -3063,8 +2693,8 @@
                 ],
                 "targetScope": "single",
                 "acc": 94,
-                "dmgMin": 5,
-                "dmgMax": 8,
+                "dmgMin": 10,
+                "dmgMax": 15,
                 "crit": 8,
                 "stress": 0,
                 "effects": [
@@ -3083,11 +2713,12 @@
                             "chance": 140
                       }
                 ],
-                "desc": "自身增加8点压力，拉近并眩晕目标且施加衰变；自身压力≥40时额外附加易伤并无视40%护甲。"
+                "desc": "自身增压8点，拉近眩晕目标并挂衰变；自身压力≥40时附易伤并破甲40%。"
           },
           {
                 "id": "lla_2",
-                "name": "剥离血咒阵",
+                "name": "割血破抗阵",
+        "icon": "🩸",
                 "type": "ranged",
                 "fromRanks": [
                       3,
@@ -3101,8 +2732,8 @@
                 ],
                 "targetScope": "all",
                 "acc": 93,
-                "dmgMin": 3,
-                "dmgMax": 5,
+                "dmgMin": 8,
+                "dmgMax": 12,
                 "crit": 5,
                 "stress": 0,
                 "cooldown": 3,
@@ -3127,11 +2758,12 @@
                             "chance": 130
                       }
                 ],
-                "desc": "自身消耗12%生命并承受流血，换取敌方全体全抗性下降、施加虚空并破甲12%。"
+                "desc": "自身消耗12%生命并承流血，换取敌方全体降抗、挂虚空并破甲12%。"
           },
           {
                 "id": "lla_3",
-                "name": "蚀命转嫁愈",
+                "name": "吸毒转嫁愈",
+        "icon": "💚",
                 "type": "heal",
                 "fromRanks": [
                       3,
@@ -3175,11 +2807,12 @@
                             "stacks": 1
                       }
                 ],
-                "desc": "治疗指定队友并吸收其身上的全部持续伤害转移到自身，同时按吸收层数对敌人造成真实伤害。"
+                "desc": "治疗队友并将目标全部持续伤害吸至自身，再按吸收层数对敌人造成真实伤害。"
           },
           {
                 "id": "lla_4",
-                "name": "血咒灌注契",
+                "name": "血咒增伤契",
+        "icon": "🔥",
                 "type": "buff",
                 "fromRanks": [
                       3,
@@ -3212,11 +2845,12 @@
                             "dur": 2
                       }
                 ],
-                "desc": "赋予队友32%伤害加成与12%暴击率并建立血咒链接，施放后自身向前移动1格。"
+                "desc": "赋予队友32%伤害加成与12%暴击并建立血咒链接，施放后自身前移1格。"
           },
           {
                 "id": "lla_5",
-                "name": "厄运反噬爆",
+                "name": "甩毒反噬爆",
+        "icon": "☠️",
                 "type": "ranged",
                 "fromRanks": [
                       1,
@@ -3231,8 +2865,8 @@
                 ],
                 "targetScope": "single",
                 "acc": 94,
-                "dmgMin": 6,
-                "dmgMax": 9,
+                "dmgMin": 12,
+                "dmgMax": 18,
                 "crit": 8,
                 "stress": 0,
                 "cooldown": 2,
@@ -3249,251 +2883,8 @@
                             "chance": 125
                       }
                 ],
-                "desc": "对目标施加剧毒与衰变，将自身承受的全部持续伤害反噬给敌人并附带真实伤害，高压时可泄压。"
+                "desc": "挂剧毒与衰变，将自身全部持续伤害反噬给敌人并附真伤，高压时可顺势泄压。"
           }
-    ]
-  },
-  {
-    "num": 14,
-    "id": "longcat_hunter",
-    "zh_name": "LongCat 龙猫",
-    "en_name": "LongCat Hunter",
-    "classZh": "抗压 · 巨兽猎手",
-    "classEn": "Resolve · Boss Hunter",
-    "modArchetype": "孤胆巨兽猎人·巨兽/Boss专精与蓄力打断抗压核心",
-    "sprite": "../assets/dd_heroes/4k/longcat_hunter.webp",
-    "canDegrade": false,
-    "prefRanks": [
-      1,
-      2,
-      3
-    ],
-    "stats": {
-      "maxHp": 42,
-      "dodge": 14,
-      "prot": 8,
-      "spd": 8,
-      "deathblowResist": 78
-    },
-    "res": {
-      "stun": 55,
-      "blight": 50,
-      "bleed": 55,
-      "burn": 45,
-      "debuff": 65,
-      "move": 60
-    },
-    "fixedPassive": {
-      "id": "lct_iron_will",
-      "name": "钢志猎兽心",
-      "desc": "承受压力降低40%，对大型与首领敌人伤害大幅提升（巨兽+25%、首领+45%），但对普通小怪命中降低8%。"
-    },
-    "skills": [
-      {
-        "id": "lct_1",
-        "name": "猎龙重弩贯",
-        "type": "ranged",
-        "fromRanks": [
-          2,
-          3,
-          4
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "single",
-        "acc": 98,
-        "dmgMin": 12,
-        "dmgMax": 19,
-        "crit": 18,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "bonusVsBoss",
-            "val": 0.45
-          },
-          {
-            "type": "sunder",
-            "dur": 3,
-            "chance": 135
-          },
-          {
-            "type": "armorPierce",
-            "val": true,
-            "conditional": "giant"
-          }
-        ],
-        "desc": "重弩贯射并施加破甲；对巨兽与首领目标无视护甲且增伤45%，打断敌人蓄力时必定暴击。"
-      },
-      {
-        "id": "lct_2",
-        "name": "钢志固守阵",
-        "type": "buff",
-        "fromRanks": [
-          1,
-          2,
-          3
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "self",
-        "acc": 100,
-        "dmgMin": 0,
-        "dmgMax": 0,
-        "crit": 0,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "stressHeal",
-            "val": 24
-          },
-          {
-            "type": "buff",
-            "stat": "prot",
-            "val": 20,
-            "dur": 2
-          },
-          {
-            "type": "riposte",
-            "dur": 2,
-            "dmgMod": 0.9
-          },
-          {
-            "type": "buff",
-            "stat": "res_move",
-            "val": 50,
-            "dur": 2
-          },
-          {
-            "type": "debuff",
-            "stat": "spd",
-            "val": -3,
-            "dur": 2,
-            "chance": 200
-          }
-        ],
-        "desc": "自身减轻24点压力、获得20%护甲与2回合反击，并与后排队友建立固守掩护链接。",
-        "cooldown": 2
-      },
-      {
-        "id": "lct_3",
-        "name": "寒铁捕兽夹",
-        "type": "ranged",
-        "fromRanks": [
-          2,
-          3
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3
-        ],
-        "targetScope": "single",
-        "acc": 96,
-        "dmgMin": 8,
-        "dmgMax": 13,
-        "crit": 12,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "bleed",
-            "dmg": 4,
-            "dur": 3,
-            "chance": 130
-          },
-          {
-            "type": "freeze",
-            "dur": 2,
-            "chance": 125
-          },
-          {
-            "type": "stun",
-            "chance": 120
-          }
-        ],
-        "desc": "投掷寒铁夹造成流血、冻结与眩晕，并在目标格埋设3回合寒铁捕兽夹，顺势将小怪拉前1格。",
-        "cooldown": 2
-      },
-      {
-        "id": "lct_4",
-        "name": "守夜篝火谣",
-        "type": "heal",
-        "fromRanks": [
-          1,
-          2,
-          3
-        ],
-        "targetRanks": [
-          1,
-          2,
-          3,
-          4
-        ],
-        "targetScope": "all_allies",
-        "acc": 100,
-        "dmgMin": 0,
-        "dmgMax": 0,
-        "crit": 0,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "stressHeal",
-            "val": 10
-          },
-          {
-            "type": "torchDelta",
-            "val": 18
-          },
-          {
-            "type": "buff",
-            "stat": "crit",
-            "val": 8,
-            "dur": 3
-          },
-          {
-            "type": "lctBonfireWatch",
-            "val": true
-          }
-        ],
-        "desc": "点亮篝火为全队减轻10点压力、提升18点火把亮度与8%暴击，危局中强化抗压，但自身伤害暂时降低15%。",
-        "cooldown": 3
-      },
-      {
-        "id": "lct_5",
-        "name": "猎刀剥皮斩",
-        "type": "melee",
-        "fromRanks": [
-          1,
-          2
-        ],
-        "targetRanks": [
-          1,
-          2
-        ],
-        "targetScope": "single",
-        "acc": 96,
-        "dmgMin": 10,
-        "dmgMax": 16,
-        "crit": 16,
-        "stress": 0,
-        "effects": [
-          {
-            "type": "bleed",
-            "dmg": 7,
-            "dur": 3,
-            "chance": 145
-          }
-        ],
-        "desc": "挥动猎刀施加高额流血并强力击退目标2格，强制触发沿途的地形陷阱与推拉雷。",
-        "cooldown": 1
-      }
     ]
   },
   {
@@ -3512,11 +2903,11 @@
       4
     ],
     "stats": {
-      "maxHp": 47,
+      "maxHp": 51,
       "dodge": 28,
-      "prot": 10,
+      "prot": 12,
       "spd": 11,
-      "deathblowResist": 67
+      "deathblowResist": 70
     },
     "res": {
       "stun": 35,
@@ -3528,13 +2919,14 @@
     },
     "fixedPassive": {
       "id": "mim_charm_finale",
-      "name": "兔耳失神奏",
-      "desc": "每当敌人被【魅惑】攻击同伴或被强行乱序换位时，全队减轻4点压力并为该敌人施加2回合【破绽】。"
+      "name": "兔耳扰阵奏",
+      "desc": "敌人被【魅惑】攻击同伴或强行乱序换位时，全队减压4点并为其挂2回合【破绽】。"
     },
     "skills": [
       {
         "id": "mim_1",
-        "name": "兔耳魅惑吻",
+        "name": "兔耳飞吻魅",
+        "icon": "💋",
         "isFixed": true,
         "type": "ranged",
         "fromRanks": [
@@ -3566,11 +2958,12 @@
             "chance": 130
           }
         ],
-        "desc": "施加1回合【魅惑】令敌人倒戈攻击同伴（伤害+25%）并附带衰变；若目标免疫魅惑则施加【破绽】并降攻20%。"
+        "desc": "施加1回合【魅惑】令敌倒戈（伤+25%）并挂衰变；免疫时挂【破绽】降攻20%。"
       },
       {
         "id": "mim_2",
-        "name": "小丑安可舞",
+        "name": "小丑加拍舞",
+        "icon": "🎭",
         "type": "buff",
         "fromRanks": [
           2,
@@ -3611,12 +3004,13 @@
             "val": true
           }
         ],
-        "desc": "为单个队友减轻16点压力、提升5点速度与12%暴击，并使其攻击【魅惑】或【破绽】目标时无视30%护甲。",
+        "desc": "为队友减压16点、速度+5、暴击+12%，并使其打【魅惑/破绽】破甲30%。",
         "cooldown": 1
       },
       {
         "id": "mim_3",
-        "name": "杂耍飞刀舞",
+        "name": "杂耍飞刀抛",
+        "icon": "🗡️",
         "type": "melee",
         "fromRanks": [
           2,
@@ -3651,11 +3045,12 @@
             "delta": -1
           }
         ],
-        "desc": "向敌方中间2名敌人投掷飞刀施加流血与降闪避，自身前跳1格并强行互换2名敌人位置触发【破绽】。"
+        "desc": "向敌方中排2人掷飞刀挂流血降闪，自身前跳1格并互换2名敌人位置挂【破绽】。"
       },
       {
         "id": "mim_4",
-        "name": "迷情香氛影",
+        "name": "迷魂香水雾",
+        "icon": "🌸",
         "type": "ranged",
         "fromRanks": [
           2,
@@ -3691,12 +3086,13 @@
             "chance": 120
           }
         ],
-        "desc": "降低敌方全体命中、打乱敌阵顺序并施加虚空，每次换位均挂上【破绽】，对【魅惑】目标必定暴击。",
+        "desc": "降敌方全体命中、打乱站位并挂虚空，每次换位挂【破绽】，打【魅惑】必暴。",
         "cooldown": 1
       },
       {
         "id": "mim_5",
-        "name": "终曲谢幕爆",
+        "name": "谢幕引爆跳",
+        "icon": "🎆",
         "type": "melee",
         "fromRanks": [
           1,
@@ -3735,7 +3131,7 @@
             "dur": 2
           }
         ],
-        "desc": "无视护甲发动终曲爆发并跃回4号位，依据目标及敌方全场的【破绽】层数造成巨额伤害。",
+        "desc": "无视护甲爆发并跃回4号位，依据目标与敌方全场的【破绽】层数造成巨额伤害。",
         "cooldown": 2
       }
     ]
@@ -3840,13 +3236,11 @@
   }
 
 
-  const _HERO_SEC_BASE = {"ds_whale": {"critDmg": 150, "armorPen": 10, "statusPotency": 10, "procRate": 5, "skillHaste": 8}, "gpt_dragon": {"critDmg": 155, "armorPen": 12, "statusPotency": 8, "procRate": 5, "skillHaste": 5}, "claude_flame": {"critDmg": 155, "armorPen": 6, "statusPotency": 18, "procRate": 8, "skillHaste": 8}, "gemini_cat": {"critDmg": 165, "armorPen": 8, "statusPotency": 6, "procRate": 14, "skillHaste": 10}, "grok_vamp": {"critDmg": 160, "armorPen": 8, "statusPotency": 16, "procRate": 10, "skillHaste": 6}, "sd_seed": {"critDmg": 150, "armorPen": 5, "statusPotency": 22, "procRate": 12, "skillHaste": 8}, "minimax_conch": {"critDmg": 150, "armorPen": 4, "statusPotency": 28, "procRate": 20, "skillHaste": 15}, "kimi_moon": {"critDmg": 170, "armorPen": 15, "statusPotency": 5, "procRate": 8, "skillHaste": 6}, "glm_fox": {"critDmg": 155, "armorPen": 6, "statusPotency": 18, "procRate": 10, "skillHaste": 10}, "qwen_summon": {"critDmg": 150, "armorPen": 8, "statusPotency": 14, "procRate": 14, "skillHaste": 12}, "wenxin_antique": {"critDmg": 155, "armorPen": 6, "statusPotency": 14, "procRate": 12, "skillHaste": 8}, "mistral_baguette": {"critDmg": 165, "armorPen": 14, "statusPotency": 8, "procRate": 12, "skillHaste": 8}, "llama_alpaca": {"critDmg": 145, "armorPen": 4, "statusPotency": 20, "procRate": 10, "skillHaste": 12}, "longcat_hunter": {"critDmg": 160, "armorPen": 16, "statusPotency": 8, "procRate": 6, "skillHaste": 6}, "mimo_jester": {"critDmg": 160, "armorPen": 6, "statusPotency": 12, "procRate": 15, "skillHaste": 14}};
+  const _HERO_SEC_BASE = {"ds_whale": {"critDmg": 150, "armorPen": 10, "statusPotency": 10, "procRate": 5, "skillHaste": 8}, "gpt_dragon": {"critDmg": 155, "armorPen": 12, "statusPotency": 8, "procRate": 5, "skillHaste": 5}, "claude_flame": {"critDmg": 155, "armorPen": 6, "statusPotency": 18, "procRate": 8, "skillHaste": 8}, "gemini_cat": {"critDmg": 165, "armorPen": 8, "statusPotency": 6, "procRate": 14, "skillHaste": 10}, "grok_vamp": {"critDmg": 160, "armorPen": 8, "statusPotency": 16, "procRate": 10, "skillHaste": 6}, "minimax_conch": {"critDmg": 150, "armorPen": 4, "statusPotency": 28, "procRate": 20, "skillHaste": 15}, "kimi_moon": {"critDmg": 170, "armorPen": 15, "statusPotency": 5, "procRate": 8, "skillHaste": 6}, "glm_fox": {"critDmg": 155, "armorPen": 6, "statusPotency": 18, "procRate": 10, "skillHaste": 10}, "qwen_summon": {"critDmg": 150, "armorPen": 8, "statusPotency": 14, "procRate": 14, "skillHaste": 12}, "mistral_baguette": {"critDmg": 165, "armorPen": 14, "statusPotency": 8, "procRate": 12, "skillHaste": 8}, "llama_alpaca": {"critDmg": 145, "armorPen": 4, "statusPotency": 20, "procRate": 10, "skillHaste": 12}, "mimo_jester": {"critDmg": 160, "armorPen": 6, "statusPotency": 12, "procRate": 15, "skillHaste": 14}};
   const _C9_SK_SUPPORT_ADAPT = {
     minimax_conch:  { effectDurBonus: 1, effectStackBonus: 0 },
     llama_alpaca:   { effectDurBonus: 1, effectStackBonus: 1, hot: { val: 3, dur: 3 }, sot: { val: 6, dur: 3 } },
-    ds_whale:       { effectDurBonus: 1, effectStackBonus: 0, hot: { val: 4, dur: 3 }, sot: null },
-    wenxin_antique: { effectDurBonus: 1, effectStackBonus: 1, hot: null, sot: { val: 5, dur: 3 } },
-    sd_seed:        { effectDurBonus: 0, effectStackBonus: 1, hot: null, sot: null }
+    ds_whale:       { effectDurBonus: 1, effectStackBonus: 0, hot: { val: 4, dur: 3 }, sot: null }
   };
   if (Array.isArray(DD_HEROES)) {
     DD_HEROES.forEach(h => {

@@ -115,7 +115,7 @@ def run_portrait_390(browser):
       const nav = document.querySelector('nav.estate-nav');
       const badge = document.querySelector('.brand-badge');
       const pills = Array.from(document.querySelectorAll('.hamlet-header .res-pill'));
-      const btns = ['#linkBackOverload', '#btnSettingsHamlet', '#btnGlossaryHamlet', '#btnLangHamlet'].map(s => {
+      const btns = ['#btnSettingsHamlet', '#btnGlossaryHamlet', '#btnLangHamlet'].map(s => {
         const el = document.querySelector(s);
         const r = el.getBoundingClientRect();
         const hit = document.elementFromPoint(r.left + r.width/2, r.top + r.height/2);

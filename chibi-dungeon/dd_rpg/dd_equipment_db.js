@@ -615,15 +615,12 @@
     claude_flame: 'dot_catalyst',
     gemini_cat: 'first_strike',
     grok_vamp: 'crit_siphon',
-    sd_seed: 'dot_catalyst',
     minimax_conch: 'radiant_grace',
     kimi_moon: 'sniper_perch',
     glm_fox: 'dark_omen',
     qwen_summon: 'dot_catalyst',
-    wenxin_antique: 'deaths_defiance',
     mistral_baguette: 'riposte_master',
     llama_alpaca: 'radiant_grace',
-    longcat_hunter: 'sniper_perch',
     mimo_jester: 'kill_frenzy',
   };
 
@@ -797,15 +794,12 @@
     claude_flame:     { region: 'mesoamerica_eclipse', accent: '#f59e0b', styleZh: '烈阳法典圣装' },
     gemini_cat:       { region: 'yomi_hyakki',         accent: '#818cf8', styleZh: '星辰幻影轻装' },
     grok_vamp:        { region: 'rlyeh_abyss',         accent: '#f43f5e', styleZh: '猩红血族礼装' },
-    sd_seed:          { region: 'celtic_mists',        accent: '#4ade80', styleZh: '异界炼金行装' },
     minimax_conch:    { region: 'ancient_cradle',      accent: '#2dd4bf', styleZh: '珊瑚潮声礼服' },
     kimi_moon:        { region: 'northern_frost',      accent: '#c084fc', styleZh: '银月猎手战装' },
     glm_fox:          { region: 'yomi_hyakki',         accent: '#a78bfa', styleZh: '九尾狐火法袍' },
     qwen_summon:      { region: 'ancient_cradle',      accent: '#60a5fa', styleZh: '星阵机枢法装' },
-    wenxin_antique:   { region: 'ancient_cradle',      accent: '#fcd34d', styleZh: '青花秘宝仪装' },
     mistral_baguette: { region: 'mediterranean_hades', accent: '#fbbf24', styleZh: '决斗剑士礼装' },
     llama_alpaca:     { region: 'celtic_mists',        accent: '#a3e635', styleZh: '咒缚绒羽秘装' },
-    longcat_hunter:   { region: 'northern_frost',      accent: '#34d399', styleZh: '猎龙重弩战甲' },
     mimo_jester:      { region: 'mesoamerica_eclipse', accent: '#fb7185', styleZh: '绯红剧团戏服' },
   };
 
@@ -1017,17 +1011,6 @@
       desc: '【腥红领主专属2件】吸血+18%/伤害+22%/暴击+12%，以血养战永不停歇'
     },
     {
-      heroId: 'sd_seed', heroZh: '世界树之种', setId: 'set_cls_sd_seed', zh: '世界树孢子圣契', elem: 'poison',
-      icon: '../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:2,3', sigSlot: 'weapon_r',
-      amuletName: '世界树·翡翠母株圣核', sigName: '世界树·腐殖荆棘法杖',
-      amuletStats: { reactDmgPct: 26, res_blight: 30, spd: -2 },
-      sigStats: { maxHp: 14, healPct: 16, onHitElem: 'poison', dodge: -6 },
-      b2: { reactDmgPct: 38, healPct: 20, maxHp: 14 },
-      classFx: 'cls_seed_bloom',
-      tradeoffZh: '代价：速度-2 / 闪避-6（换取恐怖的元素反应与剧毒滋养）',
-      desc: '【世界树之种专属2件】元素反应+38%/治疗+20%/生命+14，催化全队元素引爆'
-    },
-    {
       heroId: 'minimax_conch', heroZh: '珊瑚海螺歌姬', setId: 'set_cls_minimax_conch', zh: '潮音咏叹圣契', elem: 'freeze',
       icon: '../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:3,2', sigSlot: 'acc_r',
       amuletName: '潮音·珍珠珊瑚法螺', sigName: '潮音·深海回响耳坠',
@@ -1072,17 +1055,6 @@
       desc: '【星穹机蜂师专属2件】伤害+20%/元素反应+32%/命中+12，蜂群覆盖全域战场'
     },
     {
-      heroId: 'wenxin_antique', heroZh: '青花古瓷行者', setId: 'set_cls_wenxin_antique', zh: '镇窑青花玉契', elem: 'void',
-      icon: '../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:3,3', sigSlot: 'acc_l',
-      amuletName: '镇窑·冰裂青花玉玺', sigName: '镇窑·御赐碎瓷金戒',
-      amuletStats: { goldBonus: 35, deathblowResist: 15, prot: -6 },
-      sigStats: { dmgPct: 24, acc: 8, onHitElem: 'void', maxHp: -8 },
-      b2: { goldBonus: 45, deathblowResist: 15, dmgPct: 24 },
-      classFx: 'cls_wenxin_porcelain',
-      tradeoffZh: '代价：生命-8 / 护甲-6%（脆弱瓷躯换取暴利劫掠与玉碎爆发）',
-      desc: '【青花古瓷行者专属2件】金币+45%/死门抗性+15%/伤害+24%，绝境玉碎反杀'
-    },
-    {
       heroId: 'mistral_baguette', heroZh: '法棍剑圣', setId: 'set_cls_mistral_baguette', zh: '烤炉骑士剑契', elem: 'sunder',
       icon: '../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:0,3', sigSlot: 'weapon_l',
       amuletName: '剑圣·金麦骑士纹章', sigName: '剑圣·圣窑硬化长法棍',
@@ -1103,17 +1075,6 @@
       classFx: 'cls_llama_chord',
       tradeoffZh: '代价：直伤-8% / 护甲-5%（换取全队先手提速与美德共鸣）',
       desc: '【卢恩羊驼乐师专属2件】速度+5/抗压+22%/治疗+20%，以卢恩乐章掌控节奏'
-    },
-    {
-      heroId: 'longcat_hunter', heroZh: '苍月孤狼猎手', setId: 'set_cls_longcat_hunter', zh: '苍月猎魂狼契', elem: 'bleed',
-      icon: '../assets/dd_atlases/atlas_class_relics.webp#dd_tile=4x4:1,2', sigSlot: 'weapon_l',
-      amuletName: '猎魂·苍月银狼獠牙', sigName: '猎魂·绝影长爪猎刃',
-      amuletStats: { bonusVsMarked: 40, crit: 12, maxHp: -8 },
-      sigStats: { dmgPct: 20, acc: 12, onHitElem: 'bleed', prot: -6 },
-      b2: { bonusVsMarked: 55, crit: 16, dmgPct: 18 },
-      classFx: 'cls_longcat_hunt',
-      tradeoffZh: '代价：生命-8 / 护甲-6%（换取对标记目标的毁灭级狙杀）',
-      desc: '【苍月孤狼猎手专属2件】标记增伤+55%/暴击+16%/伤害+18%，锁定即终结'
     },
     {
       heroId: 'mimo_jester', heroZh: '天鹅绒丑角', setId: 'set_cls_mimo_jester', zh: '终幕假面狂契', elem: 'curse',

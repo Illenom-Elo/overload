@@ -71,7 +71,7 @@
       if (isRankFit(heroes[r], rank)) {
         currentFitCount++;
       } else {
-        misplacedNames.push('R' + rank + ' ' + (heroes[r].zh_name || heroes[r].id || 'Hero'));
+        var _enRank = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en'); misplacedNames.push('R' + rank + ' ' + (_enRank ? (heroes[r].en_name || heroes[r].zh_name || heroes[r].id || 'Hero') : (heroes[r].zh_name || heroes[r].id || 'Hero')));
       }
     }
 

@@ -31,8 +31,8 @@ const skillNameById = new Map();
 let totalSkills = 0;
 let totalPassives = 0;
 
-if (heroes.length !== 15) {
-  failures.push(`Expected 15 heroes, got ${heroes.length}`);
+if (heroes.length !== 12) {
+  failures.push(`Expected 12 heroes, got ${heroes.length}`);
 }
 
 for (const h of heroes) {
@@ -92,7 +92,7 @@ while ((hm = hudActionRe.exec(hudSrc)) !== null) {
     }
   }
 }
-if (hudSyncedCount !== 75) {
+if (hudSyncedCount !== 60) {
   failures.push(`Expected 75 HERO_SKILL_ACTION_MAP entries in dd_app_combat_hud.js, found ${hudSyncedCount}`);
 }
 
@@ -141,7 +141,7 @@ for (const rel of checkedFiles) {
 }
 
 const report = {
-  passed: failures.length === 0 && totalSkills === 75 && seenSkills.size === 75 && totalPassives === 15 && seenPassives.size === 15 && hudSyncedCount === 75 && staleHits === 0,
+  passed: failures.length === 0 && totalSkills === 60 && seenSkills.size === 60 && totalPassives === 12 && seenPassives.size === 12 && hudSyncedCount === 60 && staleHits === 0,
   heroCount: heroes.length,
   totalSkills,
   uniqueSkillNames: seenSkills.size,

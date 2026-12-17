@@ -1,6 +1,6 @@
 /* ============================================================================
  * dd_evo_stage2_b2.js — M4_R84 Full 5x5=25 Evolution Restoration (B2: 5 Heroes)
- * Heroes: sd_seed, minimax_conch, kimi_moon, glm_fox, wenxin_antique
+ * Heroes: minimax_conch, kimi_moon, glm_fox
  * 5 Heroes x 5 Exclusive Stage-1 Structural Mutations x 5 Hero-Exclusive
  * Stage-2 Ultimate Awakenings = 125/125 Zero-Homogenization Combos!
  * HARD INVARIANTS:
@@ -11,43 +11,6 @@
   'use strict';
 
   const HERO_STAGE2_AWAKENINGS_B2 = {
-    sd_seed: [
-      {
-        idx: 0, id: 'sd_s2_supergrid_cascade', zh: '超导格网级联', icon: '⚡',
-        primitive: 'tile_zone',
-        rule: { superconductChainAllEnemyTiles: true, refreshTileOnReaction: true },
-        desc: '任意敌触发元素反应时，全场超导地表放电且持续+1。',
-        synergyHook: '极性弹换1/4号位瞬间，双超导地表二次连爆。'
-      },
-      {
-        idx: 1, id: 'sd_s2_neuro_quarantine', zh: '神经隔离封锁域', icon: '🕸️',
-        primitive: 'tile_zone',
-        rule: { webBlocksBossMoveAndBuff: true, spreadBlightOnBlockedMove: true },
-        desc: '毒网升为隔离域，敌换位或上增益失败向邻格溅剧毒。',
-        synergyHook: '毒网与超导格并存时，站立敌回合末必吃麻痹。'
-      },
-      {
-        idx: 2, id: 'sd_s2_pandemic_reactor', zh: '瘟疫反应堆核心', icon: '🧪',
-        primitive: 'delayed_bomb',
-        rule: { plagueBombCopiesAllDotsAndBombs: true, detonateOnReaction: true },
-        desc: '目标触发反应时提前爆瘟疫罐，全持续异常复至邻格。',
-        synergyHook: '导电链传导反应瞬间，连环引爆链上全部瘟疫罐。'
-      },
-      {
-        idx: 3, id: 'sd_s2_magnetic_inversion', zh: '磁极逆转全排换', icon: '🧲',
-        primitive: 'rank_disrupt',
-        rule: { polarityInvertFullLineup: true, triggerAllTileZonesOnSwap: true },
-        desc: '极性反转弹将敌1–4号位整体倒序翻转，结算全部地表。',
-        synergyHook: '翻转后在敌新1号与4号位各补1回合超导地表。'
-      },
-      {
-        idx: 4, id: 'sd_s2_arc_conduit_web', zh: '电弧全域导电网', icon: '🔋',
-        primitive: 'unit_link',
-        rule: { conductorLinksUpToThree: true, mirrorStatusDurationPlus1: true },
-        desc: '导电链扩至串联3敌，链上元素反应沿电网向两端传导。',
-        synergyHook: '链上目标吃瘟疫罐或超导格时，其余连结敌同吃。'
-      },
-    ],
     minimax_conch: [
       {
         idx: 0, id: 'mmx_s2_grand_amphitheater', zh: '深海剧场全阵音域', icon: '🐚',
@@ -156,44 +119,7 @@
         primitive: 'rank_disrupt',
         rule: { acupointBlocksEnemyTelegraph: true, pushTriggersAllTraps: true },
         desc: '寒霜点穴打断蓄力预告并封脉1回合，击退触发全陷阱。',
-        synergyHook: '打断预告后立刻刷新狐娘潜行与1回合迷雾格。'
-      },
-    ],
-    wenxin_antique: [
-      {
-        idx: 0, id: 'wnx_s2_blue_white_cataclysm', zh: '青花碎玉破釜阵', icon: '💥',
-        primitive: 'stance_shift',
-        rule: { shatteredAllSkillsIgnoreProt: true, shatterDeploysThreeCaltrops: true },
-        desc: '碎瓷态全技无视甲与盾，切入瞬间敌1–3号铺碎瓷尖刺。',
-        synergyHook: '碎瓷态闷烧雷引爆时同步触发全部碎瓷尖刺格。'
-      },
-      {
-        idx: 1, id: 'wnx_s2_imperial_glaze_bastion', zh: '官窑金缮不破阵', icon: '🏺',
-        primitive: 'stance_shift',
-        rule: { intactGlazeGrantsTeamShield: true, cleanseConvertsToGuard: true },
-        desc: '切回完好态每清1层异常赐全队盾，并护卫2脆皮队友。',
-        synergyHook: '完好态鉴宝镖剥除的敌方增益直接转为釉面盾。'
-      },
-      {
-        idx: 2, id: 'wnx_s2_porcelain_minefield', zh: '碎瓷剑冢尖刺阵', icon: '💠',
-        primitive: 'tile_zone',
-        rule: { caltropsRootAndBleedStack: true, persistTwoTriggers: true },
-        desc: '碎瓷尖刺格可连触2次不消散，踩踏叠流血并定身。',
-        synergyHook: '敌在碎瓷格内吃闷烧雷引爆，触发双倍流血结算。'
-      },
-      {
-        idx: 3, id: 'wnx_s2_dragon_kiln_detonator', zh: '龙窑千度闷烧核', icon: '🔥',
-        primitive: 'delayed_bomb',
-        rule: { kilnBombShattersAllShields: true, stunAdjOnDetonate: true },
-        desc: '闷烧雷引爆清空目标及邻格全盾，并令主目标与邻敌晕。',
-        synergyHook: '文心切入碎瓷态瞬间，立即手动引爆全闷烧雷。'
-      },
-      {
-        idx: 4, id: 'wnx_s2_collector_pierce_seal', zh: '鉴宝封脉贯阵术', icon: '🎯',
-        primitive: 'range_rewrite',
-        rule: { appraiseStripsAllPositives: true, pierceAllMarkedEnemies: true },
-        desc: '鉴宝镖额外穿透全带标或碎瓷格敌，清空护卫与反击。',
-        synergyHook: '每剥离1个敌方增益，脚下补撒1回合碎瓷尖刺。'
+        synergyHook: '打断预告后立刻刷新GLM 狐狸潜行与1回合迷雾格。'
       },
     ],
   };

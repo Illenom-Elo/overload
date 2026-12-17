@@ -71,7 +71,7 @@
         primitive: 'tile_zone',
         rule: { magmaPersistOnDetonate: true, meltEnemyProt: 15 },
         desc: '熔岩/熔壳引爆后留1回合余烬地表，站立敌护甲归0。',
-        synergyHook: '苍穹龙威吼洗牌敌阵时，踩过熔岩格敌额外吃1灼烧。'
+        synergyHook: '巨龙震地吼洗牌敌阵时，踩过熔岩格敌额外吃1灼烧。'
       },
       {
         idx: 3, id: 'dragon_s2_supernova_fuse', zh: '超新星连环核', icon: '💣',
@@ -84,7 +84,7 @@
         idx: 4, id: 'dragon_s2_sovereign_roar_break', zh: '龙皇威压破警', icon: '👑',
         primitive: 'rank_disrupt',
         rule: { roarInterruptsBossTelegraph: true, forceEnemyBacklineFront: true },
-        desc: '苍穹龙威吼/俯冲打断Boss预告，将敌4号位拖至1号位。',
+        desc: '巨龙震地吼/俯冲打断Boss预告，将敌4号位拖至1号位。',
         synergyHook: '打断预告后龙娘立刻免费升空进入滞空态。'
       },
     ],
@@ -168,7 +168,7 @@
         primitive: 'unit_link',
         rule: { allowDualBloodLinks: true, redirectFatalToLinkedEnemy: true },
         desc: '血链上限升至2敌；触发死门伤害由血链目标代承1次。',
-        synergyHook: '猩红燃血牙拖拽或血池跳字时，双血链同步回血。'
+        synergyHook: '燃血利牙咬拖拽或血池跳字时，双血链同步回血。'
       },
       {
         idx: 1, id: 'vamp_s2_sanguine_lake', zh: '永夜血湖领域', icon: '🦇',

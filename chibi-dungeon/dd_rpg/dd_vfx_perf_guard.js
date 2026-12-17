@@ -16,7 +16,7 @@
   if (hasWindow && window.__DD_VFX_PERF_GUARD_LOADED__) return;
   if (hasWindow) window.__DD_VFX_PERF_GUARD_LOADED__ = true;
 
-  var VFX_SELECTORS = '.vfx-img-burst, .vfx-impact-ring, .vfx-projectile, .cast-tag, .callout, .dd-callout, .dd-kill-afterimage, .dd-m5-float-num, .dd-sig-vfx';
+  var VFX_SELECTORS = '.vfx-img-burst, .vfx-impact-ring, .vfx-projectile, .dd-vfx-l1-halo, .dd-vfx-l3-spark, .dd-soul-ember, .cast-tag, .callout, .dd-callout, .dd-kill-afterimage, .dd-m5-float-num, .dd-sig-vfx';
   var _activeSigVfxNodes = [];
   var MAX_ACTIVE_SIG_VFX = 16;
   var _cachedAnimSpeed = { val: 1, ts: 0 };
@@ -163,6 +163,61 @@
     return { host: document.body, fixed: true };
   }
 
+  function spawnComposite3LayerAccents(host, isFixed, cx, cy, baseSz, accentColor, spd) {
+    if (!hasDoc || !host) return null;
+    try {
+      var nowTs = String(Date.now());
+      var speed = (spd && spd >= 1 && spd <= 4) ? spd : 1;
+      var posMode = isFixed ? 'fixed' : 'absolute';
+      var col = accentColor || '#facc15';
+      // Strict mobile DOM cap: <= 3 active L1 halos, <= 18 active L3 sparks (anti-jank / Red Team gate)
+      var existingHalos = document.querySelectorAll('.dd-vfx-l1-halo');
+      if (existingHalos && existingHalos.length >= 3) {
+        for (var hi = 0; hi <= existingHalos.length - 3; hi++) {
+          try { if (existingHalos[hi] && existingHalos[hi].remove) existingHalos[hi].remove(); } catch (_) {}
+        }
+      }
+      // Layer 1: Ground Perspective Halo (scaleY(0.38) flattened ellipse at character feet)
+      var halo = document.createElement('div');
+      halo.className = 'dd-vfx-l1-halo';
+      halo.setAttribute('aria-hidden', 'true');
+      halo.setAttribute('data-vfx-ts', nowTs);
+      var haloW = Math.round(Math.max(54, Math.min(118, (baseSz || 80) * 1.12)));
+      var haloY = Math.round(cy + Math.min(22, (baseSz || 80) * 0.24));
+      halo.style.cssText = 'position:' + posMode + ';left:' + Math.round(cx) + 'px;top:' + haloY + 'px;width:' + haloW + 'px;height:' + haloW + 'px;--vfx-col:' + col + ';z-index:32;pointer-events:none;';
+      host.appendChild(halo);
+      setTimeout(function () { try { if (halo && halo.parentNode) halo.remove(); } catch (_) {} }, Math.max(180, Math.round(420 / speed)));
+
+      // Layer 3: 7 Lightweight Pure-GPU Sparks / Slash Particles (<= 400ms auto-cleanup, zero DOM leak)
+      var existingSparks = document.querySelectorAll('.dd-vfx-l3-spark');
+      if (existingSparks && existingSparks.length >= 12) {
+        for (var xi = 0; xi < existingSparks.length - 11; xi++) {
+          try { if (existingSparks[xi] && existingSparks[xi].remove) existingSparks[xi].remove(); } catch (_) {}
+        }
+      }
+      var sparkCount = 7;
+      for (var si = 0; si < sparkCount; si++) {
+        var sp = document.createElement('span');
+        sp.className = 'dd-vfx-l3-spark';
+        sp.setAttribute('aria-hidden', 'true');
+        sp.setAttribute('data-vfx-ts', nowTs);
+        var ang = (-65 + si * (130 / (sparkCount - 1)) + ((si % 2 === 0) ? 180 : 0)) * (Math.PI / 180);
+        var dist = Math.round(26 + (si % 3) * 14);
+        var tx = Math.round(Math.cos(ang) * dist);
+        var ty = Math.round(Math.sin(ang) * dist * 0.65);
+        var deg = Math.round(Math.atan2(ty, tx) * (180 / Math.PI));
+        sp.style.cssText = 'position:' + posMode + ';left:' + Math.round(cx) + 'px;top:' + Math.round(cy) + 'px;--tx:' + tx + 'px;--ty:' + ty + 'px;--rot:' + deg + 'deg;--vfx-col:' + col + ';z-index:36;pointer-events:none;';
+        host.appendChild(sp);
+        (function (node) {
+          setTimeout(function () { try { if (node && node.parentNode) node.remove(); } catch (_) {} }, Math.max(150, Math.round(400 / speed)));
+        })(sp);
+      }
+      return { halo: halo, sparkCount: sparkCount };
+    } catch (_) {
+      return null;
+    }
+  }
+
   function spawnEventVfx(eventKey, hostEl) {
     var k = String(eventKey || '').toLowerCase();
     var name = resolveEventVfx(k);
@@ -195,17 +250,74 @@
       var hW = (hRect && hRect.width > 40) ? hRect.width : (window.innerWidth || 960);
       var hH = (hRect && hRect.height > 40) ? hRect.height : (window.innerHeight || 540);
       var topPad = 0;
+      var absTopFloor = 0;
       try {
-        var tb = document.querySelector('.stage-topbar');
-        if (tb && tb.getBoundingClientRect && hRect) {
-          var tbR = tb.getBoundingClientRect();
-          if (tbR.bottom > hRect.top && tbR.top < hRect.bottom) topPad = Math.max(0, Math.round(tbR.bottom - hRect.top));
+        var bars = [document.querySelector('.stage-topbar')];
+        for (var bi = 0; bi < bars.length; bi++) {
+          var bEl = bars[bi];
+          if (bEl && bEl.getBoundingClientRect) {
+            var bR = bEl.getBoundingClientRect();
+            if (bR.height > 0 && bR.bottom > absTopFloor) absTopFloor = Math.ceil(bR.bottom) + 4;
+            if (hRect && bR.bottom > hRect.top && bR.top < hRect.bottom) {
+              topPad = Math.max(topPad, Math.ceil(bR.bottom - hRect.top) + 4);
+            }
+          }
         }
       } catch (_) {}
-      var safeH = Math.max(80, hH - topPad);
-      var sz = Math.round(Math.max(108, Math.min(184, Math.min(hW * 0.42, safeH * 0.58))));
-      var cy = Math.round(topPad + safeH * 0.46);
-      var posCss = target.fixed ? ('position:fixed;left:50%;top:' + Math.max(Math.round(sz * 0.55) + 8, Math.round((window.innerHeight || 540) * 0.46)) + 'px;z-index:210;') : ('position:absolute;left:50%;top:' + Math.max(Math.round(topPad + sz * 0.52), cy) + 'px;z-index:50;');
+      var isNarrowMob = (window.innerWidth || 960) <= 640;
+      var safeH = Math.max(72, hH - topPad);
+      var maxSz = isNarrowMob ? 88 : 164;
+      var minSz = isNarrowMob ? 64 : 104;
+      var sz = Math.round(Math.max(minSz, Math.min(maxSz, Math.min(hW * (isNarrowMob ? 0.24 : 0.38), safeH * 0.52))));
+      var minLocalTop = Math.round(topPad + sz * 0.52);
+      var minFixedTop = Math.round(absTopFloor + sz * 0.52);
+      var anchorAbsX = hRect ? (hRect.left + hW * 0.5) : ((window.innerWidth || 960) * 0.5);
+      var anchorAbsY = hRect ? (hRect.top + topPad + safeH * 0.78) : ((window.innerHeight || 540) * 0.76);
+      try {
+        var unitEls = Array.prototype.slice.call(document.querySelectorAll('#stageViewport [data-unit-uid], #combatStage [data-unit-uid], .combat-stage .unit, .unit[data-unit-uid]')).filter(function (el) {
+          if (!el || !el.getBoundingClientRect) return false;
+          var r = el.getBoundingClientRect();
+          return r.width > 8 && r.height > 8;
+        });
+        var combatLineY = null;
+        if (unitEls.length > 0) {
+          var ys = unitEls.map(function (el) { var r = el.getBoundingClientRect(); return r.top + r.height * 0.44; }).sort(function (a, b) { return a - b; });
+          combatLineY = ys[Math.floor(ys.length / 2)];
+          var xs = unitEls.map(function (el) { var r = el.getBoundingClientRect(); return r.left + r.width * 0.5; });
+          anchorAbsX = xs.reduce(function (a, b) { return a + b; }, 0) / xs.length;
+          anchorAbsY = combatLineY;
+        }
+        var pickedUnit = null;
+        if (hostEl && hostEl.matches && hostEl.matches('[data-unit-uid], .unit')) pickedUnit = hostEl;
+        if (!pickedUnit && unitEls.length > 0) {
+          var isHeroEvt = /guard_aegis|stress_heal|deaths_door|hero_levelup|camp_rest/i.test(k);
+          var isEnemyEvt = /crit_execute|stun_stars|armor_sunder|bleed_blight|debuff_mark|boss_charge|boss_phase2|telegraph_/i.test(k);
+          pickedUnit = document.querySelector('.unit.hurt, .unit.hit-flash, [data-unit-uid].hurt, [data-unit-uid].hit-flash')
+            || (isEnemyEvt ? document.querySelector('#enemyLine [data-unit-uid]:not(.dead), .enemy-side .unit:not(.dead)') : null)
+            || (isHeroEvt ? document.querySelector('#heroLine [data-unit-uid].active-turn, #heroLine [data-unit-uid]:not(.dead), .hero-side .unit:not(.dead)') : null)
+            || document.querySelector('[data-unit-uid].active-turn, .unit.active-turn');
+        }
+        if (pickedUnit && pickedUnit.getBoundingClientRect) {
+          var pr = pickedUnit.getBoundingClientRect();
+          if (pr.width > 8 && pr.height > 8) {
+            anchorAbsX = pr.left + pr.width * 0.5;
+            anchorAbsY = pr.top + pr.height * 0.44;
+          }
+        }
+        if (combatLineY !== null) {
+          anchorAbsY = Math.max(combatLineY - 20, Math.min(combatLineY + 20, anchorAbsY));
+        }
+      } catch (_) {}
+      var posCss = '';
+      if (target.fixed) {
+        var fx = Math.round(Math.max(sz * 0.5 + 8, Math.min((window.innerWidth || 960) - sz * 0.5 - 8, anchorAbsX)));
+        var fy = Math.round(Math.max(minFixedTop, Math.min((window.innerHeight || 540) - sz * 0.35, anchorAbsY)));
+        posCss = 'position:fixed;left:' + fx + 'px;top:' + fy + 'px;z-index:34;';
+      } else {
+        var lx = Math.round(Math.max(sz * 0.5 + 8, Math.min(hW - sz * 0.5 - 8, anchorAbsX - (hRect ? hRect.left : 0))));
+        var ly = Math.round(Math.max(minLocalTop, Math.min(hH - sz * 0.35, anchorAbsY - (hRect ? hRect.top : 0))));
+        posCss = 'position:absolute;left:' + lx + 'px;top:' + ly + 'px;z-index:34;';
+      }
       img.style.cssText = posCss + 'width:' + sz + 'px;height:' + sz + 'px;transform:translate(-50%,-50%);pointer-events:none;object-fit:contain;animation:ddEventVfxPop calc(0.68s / var(--anim-speed,1)) ease-out forwards;';
       try {
         var activeVfx = document.querySelectorAll('.dd-event-vfx');
@@ -216,7 +328,14 @@
         }
       } catch (_) {}
       host.appendChild(img);
-      setTimeout(function () { try { if (img && img.remove) img.remove(); } catch (_) {} }, Math.max(200, Math.round(720 / spd)));
+      try {
+        var elemColor = /fire|burn|flame|explode|boss_phase2|overdrive/i.test(k) ? '#fb923c'
+          : (/ice|frost|freeze|blizzard|stun/i.test(k) ? '#38bdf8'
+          : (/heal|virtue|camp_rest|levelup|guard_aegis/i.test(k) ? '#34d399'
+          : (/bleed|crit_execute|deaths_door|curse|debuff/i.test(k) ? '#f43f5e' : '#facc15')));
+        spawnComposite3LayerAccents(host, target.fixed, target.fixed ? fx : lx, target.fixed ? fy : ly, sz, elemColor, spd);
+      } catch (_) {}
+      setTimeout(function () { try { if (img && img.remove) img.remove(); } catch (_) {} }, Math.max(200, Math.round(680 / spd)));
       return img;
     } catch (_) {
       return null;
@@ -231,7 +350,7 @@
     style.textContent =
       '@keyframes ddEventVfxPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.45);}24%{opacity:1;transform:translate(-50%,-50%) scale(1.08);}100%{opacity:0;transform:translate(-50%,-50%) scale(1.22);}}' +
       '.vfx-img-burst,.vfx-impact-ring,.vfx-projectile{pointer-events:none!important;z-index:48!important;}' +
-      '.vfx-img-burst.big,.vfx-img-burst.crit-overlay{z-index:50!important;transform-origin:50% 42%!important;}' +
+      '.vfx-img-burst.big,.vfx-img-burst.crit-overlay{z-index:34!important;transform-origin:50% 42%!important;}#dungeonTopBar{position:relative;z-index:96!important;}#stageViewport{overflow:hidden!important;}' +
       '.vfx-img-burst.dd-event-vfx{pointer-events:none!important;}' +
       '.unit-bars,.dd-unit-bars,.dd-hp-bar,.dd-stress-bar,.unit-meta,.unit-name{position:relative;z-index:70!important;}' +
       '#bossHpBarWrap{z-index:92!important;}' +
@@ -618,14 +737,11 @@
     gemini_cat:       { id: 'sig_twin',     shape: 'eclipse_arc',    color: '#8b7bff', evoColor: '#ffd166', maxSizePx: 40, durationMs: 380 },
     grok_vamp:        { id: 'sig_chalice',  shape: 'crimson_drop',   color: '#d91e41', evoColor: '#fb7185', maxSizePx: 38, durationMs: 420 },
     qwen_summon:      { id: 'sig_swarm',    shape: 'hex_ring',       color: '#6366f1', evoColor: '#a5b4fc', maxSizePx: 42, durationMs: 410 },
-    sd_seed:          { id: 'sig_catalyst', shape: 'alch_ring',      color: '#a855f7', evoColor: '#e9d5ff', maxSizePx: 42, durationMs: 400 },
     llama_alpaca:     { id: 'sig_hexpact',  shape: 'rune_halo',      color: '#14b8a6', evoColor: '#99f6e4', maxSizePx: 40, durationMs: 420 },
-    wenxin_antique:   { id: 'sig_kiln',     shape: 'porcelain_ring', color: '#3b82f6', evoColor: '#93c5fd', maxSizePx: 42, durationMs: 430 },
     minimax_conch:    { id: 'sig_conch',    shape: 'sonar_wave',     color: '#fb923c', evoColor: '#fed7aa', maxSizePx: 42, durationMs: 420 },
     kimi_moon:        { id: 'sig_bounty',   shape: 'lunar_cross',    color: '#e2e8f0', evoColor: '#f8fafc', maxSizePx: 40, durationMs: 390 },
     glm_fox:          { id: 'sig_fox',      shape: 'fox_flame',      color: '#38bdf8', evoColor: '#bae6fd', maxSizePx: 40, durationMs: 400 },
     mistral_baguette: { id: 'sig_tempo',    shape: 'rapier_arc',     color: '#f59e0b', evoColor: '#fef08a', maxSizePx: 40, durationMs: 380 },
-    longcat_hunter:   { id: 'sig_trophy',   shape: 'hunter_sigil',   color: '#84cc16', evoColor: '#d9f99d', maxSizePx: 42, durationMs: 410 },
     mimo_jester:      { id: 'sig_encore',   shape: 'curtain_star',   color: '#ec4899', evoColor: '#fbcfe8', maxSizePx: 44, durationMs: 430 }
   });
 
@@ -693,6 +809,7 @@
     matchLogEventKey: matchLogEventKey,
     maybeTriggerLogEventVfx: maybeTriggerLogEventVfx,
     spawnEventVfx: spawnEventVfx,
+      spawnComposite3LayerAccents: spawnComposite3LayerAccents,
     sweepLeakedVfx: sweepLeakedVfx,
     TACTICAL_CRESCENDOS: TACTICAL_CRESCENDOS,
     resolveCrescendoSpec: resolveCrescendoSpec,

@@ -94,7 +94,7 @@
         rank: p + 1,
         uid: h.uid,
         id: h.id,
-        name: h.zh_name || h.id,
+        name: ((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') ? (h.en_name || h.zh_name || h.id) : (h.zh_name || h.id)),
         pathId: pathObj.id,
         pathName: pathObj.zh || pathObj.id,
         pathIcon: pathObj.icon || '🧭',

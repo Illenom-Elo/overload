@@ -252,7 +252,7 @@
       window.DDGuildSquadUpgrade.renderGuildSquadUpgradeBar(G, {
         onUpgraded: (res) => {
           if (res && res.count > 0) {
-            showBanner(`📜 已为 ${res.count} 名出征英雄提升技能阶位 +1（花费 ${res.spent}🪙）。`);
+            showBanner(isEn() ? `📜 Upgraded skill rank +1 for ${res.count} party hero(es) (cost ${res.spent}🪙).` : `📜 已为 ${res.count} 名出征英雄提升技能阶位 +1（花费 ${res.spent}🪙）。`);
             persist(); updateHamletHud(); renderGuild();
           }
         }
@@ -269,7 +269,7 @@
         const h = G.roster.find(x => x.uid === b.dataset.guildUp);
         const curGLv = (G.facilities && G.facilities.guild) || 1;
         const gDisc = Math.max(0.5, 1 - (curGLv - 1) * 0.10);
-        if (!h || h.skillLv >= curGLv) { showBanner(`📜 需升级城镇「英雄公会」至 Lv.${h.skillLv + 1} 解锁更高技能阶位！`, true); return; }
+        if (!h || h.skillLv >= curGLv) { showBanner(isEn() ? `📜 Upgrade the Guild to Lv.${h.skillLv + 1} to unlock higher skill ranks!` : `📜 需升级城镇「英雄公会」至 Lv.${h.skillLv + 1} 解锁更高技能阶位！`, true); return; }
         const cost = Math.round((150 + (h.skillLv - 1) * 90) * gDisc);
         if (G.gold < cost) return;
         G.gold -= cost; h.skillLv++;
@@ -285,7 +285,7 @@
         if (!h) return;
         const res = DDMechUiBridge.selectHeroEvoBranch(h, branchKey);
         if (!res || !res.ok) return;
-        showBanner(`✨ 【${h.zh_name || h.id}】已切换机制进化分支：【${res.evo.name}】！`);
+        showBanner(isEn() ? `✨ [${h.en_name || h.zh_name || h.id}] switched evolution branch to [${res.evo.en_name || res.evo.name}]!` : `✨ 【${h.zh_name || h.id}】已切换机制进化分支：【${res.evo.name}】！`);
         persist(); updateHamletHud(); renderGuild();
       };
     });
@@ -302,11 +302,11 @@
         const evos = DDSkillEvolution.getAvailableEvolutions(h, curGLv);
         const ev = evos[idx];
         if (!ev || ev.nextStage !== nextStage || !ev.ready) {
-          showBanner('⚠️ 技能熟练度或公会等级尚未达到进阶条件！', true);
+          showBanner(isEn() ? '⚠️ Skill rank or Guild level does not meet promotion requirements!' : '⚠️ 技能熟练度或公会等级尚未达到进阶条件！', true);
           return;
         }
         if (G.gold < ev.cost.gold || (G.heirlooms || 0) < ev.cost.heirlooms) {
-          showBanner(`⚠️ 需要 ${ev.cost.gold}🪙 + ${ev.cost.heirlooms}🏺 传家宝！`, true);
+          showBanner(isEn() ? `⚠️ Requires ${ev.cost.gold}🪙 + ${ev.cost.heirlooms}🏺 Heirlooms!` : `⚠️ 需要 ${ev.cost.gold}🪙 + ${ev.cost.heirlooms}🏺 传家宝！`, true);
           return;
         }
         G.gold -= ev.cost.gold;
@@ -319,7 +319,7 @@
         const kit = DDSkillEvolution.resolveHeroKit(h);
         if (kit && kit.skills && kit.skills.length) h.skills = kit.skills;
         h.hp = Math.min(getHeroMaxHp(h), h.hp);
-        showBanner(`👑 【${h.zh_name}】在冒险者工会完成${nextStage === 1 ? '一阶' : '二阶终极'}进阶！习得【${kit.spec.zh}】与流派被动「${kit.passive.zh}」，全部5个技能风格已重构！`);
+        showBanner(isEn() ? `👑 [${h.en_name || h.zh_name}] completed ${nextStage === 1 ? 'Tier-1' : 'Tier-2 Ultimate'} promotion! Unlocked [${kit.spec.en || kit.spec.zh}] & passive [${kit.passive.en || kit.passive.zh}]!` : `👑 【${h.zh_name}】在冒险者工会完成${nextStage === 1 ? '一阶' : '二阶终极'}进阶！习得【${kit.spec.zh}】与流派被动「${kit.passive.zh}」，全部5个技能风格已重构！`);
         persist(); updateHamletHud(); renderGuild();
       };
     });
@@ -334,7 +334,7 @@
       window.DDSquadRecoveryBar.renderTavernRecoveryBar(G, {
         onRecovered: (res) => {
           if (res && res.count > 0) {
-            showBanner(`🍺 已为 ${res.count} 名出征英雄应急减压 -25（花费 ${res.spent}🪙）。`);
+            showBanner(isEn() ? `🍺 Emergency Stress Relief -25 applied to ${res.count} hero(es) (cost ${res.spent}🪙).` : `🍺 已为 ${res.count} 名出征英雄应急减压 -25（花费 ${res.spent}🪙）。`);
             persist(); updateHamletHud(); renderTavern();
           }
         }
@@ -384,7 +384,7 @@
         G.gold -= cPray;
         G.restingUids.push(h.uid);
         G.partyUids = G.partyUids.filter(u => u !== h.uid);
-        showBanner(`⛪ ${h.zh_name} 已驻留修道院（下周自动满血、压力 -80 并痊愈），请轮换其他英雄出征！`);
+        showBanner(isEn() ? `⛪ ${h.en_name || h.zh_name} is resting at the Abbey (full HP, -80 Stress & cured next week). Rotate another hero in!` : `⛪ ${h.zh_name} 已驻留修道院（下周自动满血、压力 -80 并痊愈），请轮换其他英雄出征！`);
         persist(); updateHamletHud(); renderTavern();
       };
     });
@@ -499,7 +499,7 @@
     const maxHp = isEnemy ? (unit.maxHp || 30) : (unit.maxHp || getHeroMaxHp(unit));
     const curHp = unit.hp != null ? unit.hp : maxHp;
     const prefStr = Array.isArray(unit.prefRanks) && unit.prefRanks.length ? unit.prefRanks.map(r => 'R' + r).join(' / ') : (isEn() ? 'Any' : '任意');
-    const fpObj = unit.fixedPassive || (DD_HERO_BY_ID[unit.id] && DD_HERO_BY_ID[unit.id].fixedPassive) || null;
+    const fpObj = (DD_HERO_BY_ID[unit.id] && DD_HERO_BY_ID[unit.id].fixedPassive) || unit.fixedPassive || null;
     const passiveText = fpObj ? `${fpObj.name ? fpObj.name + '：' : ''}${fpObj.desc || ''}` : (unit.passiveZh || (DD_HERO_BY_ID[unit.id] && DD_HERO_BY_ID[unit.id].passiveZh) || '');
     const resObj = unit.res || st.res || {};
     const resHtml = Object.keys(resObj).length ? `
@@ -615,7 +615,7 @@
         getHeroMaxHp,
         onRecovered: (res) => {
           if (res && res.count > 0) {
-            showBanner(`💉 已为 ${res.count} 名出征英雄伤病全愈（花费 ${res.spent}🪙）。`);
+            showBanner(isEn() ? `💉 Fully healed injuries & diseases for ${res.count} party hero(es) (cost ${res.spent}🪙).` : `💉 已为 ${res.count} 名出征英雄伤病全愈（花费 ${res.spent}🪙）。`);
             persist(); updateHamletHud(); renderSanitarium();
           }
         }
@@ -673,7 +673,7 @@
         G.gold -= 400;
         if (typeof awakenDegradedHero === 'function') awakenDegradedHero(h);
         h.hp = getHeroMaxHp(h);
-        showBanner(`✨ 【${h.zh_name}】算力觉醒成功！恢复 4K 完整体与全部技能，永久暴击 +5%！`);
+        showBanner(isEn() ? `✨ [${h.en_name || h.zh_name}] Compute Awakening complete! Restored full 4K form & all skills, permanent +5% CRIT!` : `✨ 【${h.zh_name}】算力觉醒成功！恢复 4K 完整体与全部技能，永久暴击 +5%！`);
         persist(); updateHamletHud(); renderSanitarium(); renderStagecoach();
       };
     });
@@ -707,7 +707,7 @@
         window.DDPartySynergyRankBar.renderPartySynergyBar(G, {
           ddSystems: window.DDSystems,
           onSorted: (res) => {
-            showBanner(`🎯 已一键排布最优站位（${res.currentFitCount}→${res.optimalFitCount}/${res.partyCount} 契合）！`);
+            showBanner(isEn() ? `🎯 Auto-arranged optimal party ranks (${res.currentFitCount}→${res.optimalFitCount}/${res.partyCount} fit)!` : `🎯 已一键排布最优站位（${res.currentFitCount}→${res.optimalFitCount}/${res.partyCount} 契合）！`);
             persist(); updateHamletHud(); renderStagecoach();
           }
         });
@@ -770,7 +770,7 @@
       window.DDPartySynergyRankBar.renderPartySynergyBar(G, {
         ddSystems: window.DDSystems,
         onSorted: (res) => {
-          showBanner(`🎯 已一键排布最优站位（${res.currentFitCount}→${res.optimalFitCount}/${res.partyCount} 契合）！`);
+          showBanner(isEn() ? `🎯 Auto-arranged optimal party ranks (${res.currentFitCount}→${res.optimalFitCount}/${res.partyCount} fit)!` : `🎯 已一键排布最优站位（${res.currentFitCount}→${res.optimalFitCount}/${res.partyCount} 契合）！`);
           persist(); updateHamletHud(); renderStagecoach();
         }
       });
@@ -819,7 +819,7 @@
         G.gold -= c.gold;
         G.heirlooms = (G.heirlooms || 0) - c.heirlooms;
         G.facilities[fid] = lv + 1;
-        showBanner(`🏰 【${f.zh}】已升级至 Lv.${lv + 1}！`);
+        showBanner(isEn() ? `🏰 [${f.en || f.zh}] upgraded to Lv.${lv + 1}!` : `🏰 【${f.zh}】已升级至 Lv.${lv + 1}！`);
         persist(); updateHamletHud(); renderStagecoach();
       };
     });
@@ -857,7 +857,22 @@
             </div>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:4px;">${skTags}</div>
-          <button class="q-btn q-btn-gold" data-hire-idx="${idx}" ${cantAfford ? 'disabled' : ''}>${btnLabel}</button>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
+            <button class="q-btn q-btn-gold" style="flex:1;min-width:120px;" data-hire-idx="${idx}" ${cantAfford ? 'disabled' : ''}>${btnLabel}</button>
+            ${(function () {
+              if (!window.DDAbyssPrestige || typeof window.DDAbyssPrestige.getVeteranRecruitSpec !== 'function') return '';
+              const v2 = window.DDAbyssPrestige.getVeteranRecruitSpec(G, 2);
+              const v3 = window.DDAbyssPrestige.getVeteranRecruitSpec(G, 3);
+              let out = '';
+              if (v2 && v2.unlocked) {
+                out += `<button class="q-btn ${v2.affordable ? 'q-btn-mint' : ''}" style="font-size:12px;min-height:44px;padding:6px 10px;" data-hire-vet="${idx}:2" ${v2.affordable ? '' : 'disabled'} title="${isEn() ? 'Recruit Veteran Lv.2 using Heirlooms (0 Gold)' : '消耗传家宝直接征召 Lv.2 老兵（0 金币，防破产重练）'}">${isEn() ? '🎖️ Vet Lv.2 (6🏺)' : '🎖️ 老兵Lv.2 (6🏺)'}</button>`;
+              }
+              if (v3 && v3.unlocked) {
+                out += `<button class="q-btn ${v3.affordable ? 'q-btn-coral' : ''}" style="font-size:12px;min-height:44px;padding:6px 10px;" data-hire-vet="${idx}:3" ${v3.affordable ? '' : 'disabled'} title="${isEn() ? 'Recruit Veteran Lv.3 using Heirlooms (0 Gold)' : '消耗传家宝直接征召 Lv.3 老兵（0 金币，直通中期）'}">${isEn() ? '🎖️ Vet Lv.3 (12🏺)' : '🎖️ 老兵Lv.3 (12🏺)'}</button>`;
+              }
+              return out;
+            })()}
+          </div>
         </div>`;
     }).join('') : `<div class="story-card"><div class="c-sub">${t.coachEmpty}</div></div>`;
 
@@ -866,7 +881,7 @@
         const curCoachLv = (G.facilities && G.facilities.stagecoach) || 1;
         const reqCost = (G.roster.length < 4 && G.gold < (160 + (curCoachLv - 1) * 55)) ? 0 : (160 + (curCoachLv - 1) * 55);
         if (reqCost > 0 && G.gold < reqCost) {
-          showBanner(`⚠️ 招募该英雄需要 ${reqCost} 金币！`, true);
+          showBanner(isEn() ? `⚠️ Recruiting this hero requires ${reqCost} Gold!` : `⚠️ 招募该英雄需要 ${reqCost} 金币！`, true);
           return;
         }
         const hired = G.stagecoach.splice(Number(b.dataset.hireIdx), 1)[0];
@@ -890,10 +905,46 @@
         G.roster.push(hired);
         if (G.partyUids.length < 4) G.partyUids.push(hired.uid);
         if (hired.isDegraded) {
-          showBanner(`⚠️ 【入营露馅】${hired.zh_name} 招募入营后竟变成了【DS 穿工作服顶包】（金币 +25%）！可在疗养院 400G 觉醒恢复完整体！`, true);
+          showBanner(isEn() ? `⚠️ [Swapped!] ${hired.en_name || hired.zh_name} turned out to be a Work-Uniform Stand-in (+25% Gold)! Awaken at Sanitarium for 400G.` : `⚠️ 【入营露馅】${hired.zh_name} 招募入营后竟变成了【DS 穿工作服顶包】（金币 +25%）！可在疗养院 400G 觉醒恢复完整体！`, true);
         } else {
-          showBanner(`🤝 已招募【${hired.zh_name}】入营！点击头像可随时查看技能详情。`);
+          showBanner(isEn() ? `🤝 Recruited [${hired.en_name || hired.zh_name}]! Tap portrait anytime to inspect skills.` : `🤝 已招募【${hired.zh_name}】入营！点击头像可随时查看技能详情。`);
         }
+        persist(); updateHamletHud(); renderStagecoach();
+      };
+    });
+    document.getElementById('stagecoachGrid').querySelectorAll('[data-hire-vet]').forEach(b => {
+      b.onclick = () => {
+        if (!window.DDAbyssPrestige || typeof window.DDAbyssPrestige.recruitVeteranHero !== 'function') return;
+        const parts = String(b.dataset.hireVet || '').split(':');
+        const idx = Number(parts[0]);
+        const tierLv = Number(parts[1]) || 2;
+        const peek = G.stagecoach[idx];
+        if (!peek) return;
+        const spec = window.DDAbyssPrestige.getVeteranRecruitSpec(G, tierLv);
+        if (!spec || !spec.affordable) {
+          showBanner(isEn() ? `⚠️ Need ${spec ? spec.heirlooms : 6} Heirlooms for Veteran recruit!` : `⚠️ 传家宝不足（需 ${spec ? spec.heirlooms : 6}🏺）！`, true);
+          return;
+        }
+        const hired = G.stagecoach.splice(idx, 1)[0];
+        if (!hired) return;
+        const res = window.DDAbyssPrestige.recruitVeteranHero(G, hired, tierLv);
+        if (!res.ok) { G.stagecoach.splice(idx, 0, hired); showBanner('⚠️ ' + res.reason, true); return; }
+        hired.uid = 'r_' + (G.nextUid++);
+        ensureHeroRpgFields(hired);
+        if (window.DDSystems) {
+          const wantPos = Math.min(3, res.quirks || 1);
+          while (hired.posQuirks.length < wantPos) {
+            const q = DDSystems.rollRandomQuirk(DDSystems.DD_POS_QUIRKS, hired.posQuirks.map(x => x.id));
+            if (!q) break;
+            hired.posQuirks.push({ id: q.id, locked: false });
+          }
+        }
+        hired.hp = getHeroMaxHp(hired); hired.stress = 0;
+        G.roster.push(hired);
+        if (G.partyUids.length < 4) G.partyUids.push(hired.uid);
+        showBanner(isEn()
+          ? `🎖️ Veteran ${hired.en_name || hired.zh_name} (Lv.${hired.level}) recruited for ${res.heirloomsSpent}🏺 (0 Gold)!`
+          : `🎖️ 消耗 ${res.heirloomsSpent}🏺 征召老兵【${hired.zh_name}】(Lv.${hired.level} · 满血零压入营)！`);
         persist(); updateHamletHud(); renderStagecoach();
       };
     });
@@ -932,7 +983,7 @@
         getHeroMaxHp,
         onSquadFilled: (res) => {
           if (res && res.added > 0) {
-            showBanner(`⚡ 已按健康度优先补齐 ${res.added} 名出征队员（当前 ${res.partyCount}/4 人）。`);
+            showBanner(isEn() ? `⚡ Auto-filled ${res.added} healthiest hero(es) (${res.partyCount}/4 in party).` : `⚡ 已按健康度优先补齐 ${res.added} 名出征队员（当前 ${res.partyCount}/4 人）。`);
             persist(); updateHamletHud(); renderStagecoach();
           }
         },
@@ -955,7 +1006,7 @@
           ${curEvoPassive ? `<span class="prog-pill prog-mem" title="${curEvoPassive.desc}">✨${isEn() ? (curEvoPassive.en || curEvoPassive.zh) : curEvoPassive.zh}</span>` : ''}
           <button class="prog-mini-btn" style="padding:2px 7px;border-radius:8px;background:#5a3b8c;color:#ffe799;" data-goto-guild="${h.uid}">${isEn() ? '📜 Guild Rank' : '📜 公会进阶'}</button>
         </div>`;
-      const fpCard = h.fixedPassive || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].fixedPassive) || null;
+      const fpCard = (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].fixedPassive) || h.fixedPassive || null;
       const passiveHtml = (fpCard || curEvoPassive) ? `
         <div class="trait-inline-box">
           ${fpCard ? `<div class="trait-fixed-line">🌟 <b>原生被动【${escapeHtml(fpCard.name)}】</b>：${escapeHtml(fpCard.desc)}</div>` : ''}
@@ -1038,16 +1089,16 @@
         if (G.restingUids.includes(uid)) {
           G.restingUids = G.restingUids.filter(u => u !== uid);
           const refund = Number(G.restPaidGold[uid] || 0);
-          if (refund > 0) { G.gold += refund; delete G.restPaidGold[uid]; showBanner(`🍺 已取消休养并全额退还 ${refund}G！`); }
-          else { showBanner('🍺 已取消周目休养！'); }
+          if (refund > 0) { G.gold += refund; delete G.restPaidGold[uid]; showBanner(isEn() ? `🍺 Cancelled rest and refunded ${refund}G!` : `🍺 已取消休养并全额退还 ${refund}G！`); }
+          else { showBanner(isEn() ? '🍺 Cancelled weekly rest!' : '🍺 已取消周目休养！'); }
         } else {
-          if (G.restingUids.length >= restMax) { showBanner(`🍺 疗养院/酒馆休养槽位已满（${restMax}人），请升级设施！`, true); return; }
-          if (G.gold < restCost) { showBanner(`⚠️ 安排周目休养需要 ${restCost} 金币！`, true); return; }
+          if (G.restingUids.length >= restMax) { showBanner(isEn() ? `🍺 Rest slots full (${restMax}). Upgrade facility for more slots!` : `🍺 疗养院/酒馆休养槽位已满（${restMax}人），请升级设施！`, true); return; }
+          if (G.gold < restCost) { showBanner(isEn() ? `⚠️ Weekly rest requires ${restCost} Gold!` : `⚠️ 安排周目休养需要 ${restCost} 金币！`, true); return; }
           G.gold -= restCost;
           G.restPaidGold[uid] = restCost;
           G.restingUids.push(uid);
           G.partyUids = G.partyUids.filter(u => u !== uid);
-          showBanner(`🍺 已花费 ${restCost}G 安排周目休养（下一次远征结束自动满血、减压80并治愈重伤与疾病）！`);
+          showBanner(isEn() ? `🍺 Scheduled weekly rest for ${restCost}G (full HP, -80 Stress & cures after next expedition)!` : `🍺 已花费 ${restCost}G 安排周目休养（下一次远征结束自动满血、减压80并治愈重伤与疾病）！`);
         }
         persist(); updateHamletHud(); renderStagecoach();
       };
@@ -1061,12 +1112,12 @@
         const h = G.roster.find(x => x.uid === uid);
         if (!h) return;
         const lockedCnt = (h.posQuirks || []).filter(x => x && x.locked).length;
-        if (lockedCnt >= 3) { showBanner('🔒 每名英雄最多同时锁定 3 个正面怪癖（可先点击「解」释放槽位）！', true); return; }
-        if (G.gold < lockCost) { showBanner(`⚠️ 锁定怪癖需要 ${lockCost} 金币！`, true); return; }
+        if (lockedCnt >= 3) { showBanner(isEn() ? '🔒 Max 3 locked positive quirks per hero (unlock one first to free a slot)!' : '🔒 每名英雄最多同时锁定 3 个正面怪癖（可先点击「解」释放槽位）！', true); return; }
+        if (G.gold < lockCost) { showBanner(isEn() ? `⚠️ Locking a quirk requires ${lockCost} Gold!` : `⚠️ 锁定怪癖需要 ${lockCost} 金币！`, true); return; }
         const q = (h.posQuirks || []).find(x => x.id === qid);
         if (!q || q.locked) return;
         G.gold -= lockCost; q.locked = true;
-        showBanner(`🔒 已锁定正面怪癖（${lockedCnt + 1}/3）！`);
+        showBanner(isEn() ? `🔒 Locked positive quirk (${lockedCnt + 1}/3)!` : `🔒 已锁定正面怪癖（${lockedCnt + 1}/3）！`);
         persist(); updateHamletHud(); renderStagecoach();
       };
     });
@@ -1078,7 +1129,7 @@
         const q = (h.posQuirks || []).find(x => x.id === qid);
         if (!q || !q.locked) return;
         q.locked = false;
-        showBanner('🔓 已解除正面怪癖锁定！');
+        showBanner(isEn() ? '🔓 Unlocked positive quirk!' : '🔓 已解除正面怪癖锁定！');
         persist(); updateHamletHud(); renderStagecoach();
       };
     });
@@ -1086,10 +1137,10 @@
       b.onclick = () => {
         const [uid, qid] = b.dataset.remQ.split(':');
         const h = G.roster.find(x => x.uid === uid);
-        if (!h || G.gold < remCost) { showBanner(`⚠️ 移除负面怪癖需要 ${remCost} 金币！`, true); return; }
+        if (!h || G.gold < remCost) { showBanner(isEn() ? `⚠️ Removing a negative quirk requires ${remCost} Gold!` : `⚠️ 移除负面怪癖需要 ${remCost} 金币！`, true); return; }
         G.gold -= remCost;
         h.negQuirks = (h.negQuirks || []).filter(x => (typeof x === 'string' ? x : x.id) !== qid);
-        showBanner(`✨ 负面怪癖已成功移除！`);
+        showBanner(isEn() ? '✨ Negative quirk removed!' : `✨ 负面怪癖已成功移除！`);
         persist(); updateHamletHud(); renderStagecoach();
       };
     });
@@ -1097,10 +1148,10 @@
       b.onclick = () => {
         const [uid, did] = b.dataset.cureD.split(':');
         const h = G.roster.find(x => x.uid === uid);
-        if (!h || G.gold < cureCost) { showBanner(`⚠️ 治愈疾病需要 ${cureCost} 金币！`, true); return; }
+        if (!h || G.gold < cureCost) { showBanner(isEn() ? `⚠️ Curing disease requires ${cureCost} Gold!` : `⚠️ 治愈疾病需要 ${cureCost} 金币！`, true); return; }
         G.gold -= cureCost;
         h.diseases = (h.diseases || []).filter(x => (typeof x === 'string' ? x : x.id) !== did);
-        showBanner(`💊 疾病已治愈！`);
+        showBanner(isEn() ? '💊 Disease cured!' : `💊 疾病已治愈！`);
         persist(); updateHamletHud(); renderStagecoach();
       };
     });
@@ -1108,13 +1159,13 @@
       b.onclick = () => {
         const h = G.roster.find(x => x.uid === b.dataset.inscribeMem);
         if (!h || !window.DDSystems) return;
-        if (G.gold < 150) { showBanner('⚠️ 铭刻英雄记忆需要 150 金币！', true); return; }
+        if (G.gold < 150) { showBanner(isEn() ? '⚠️ Engraving a Hero Memory requires 150 Gold!' : '⚠️ 铭刻英雄记忆需要 150 金币！', true); return; }
         const avail = DDSystems.DD_MEMORIES.filter(m => !(h.memories || []).includes(m.id));
         if (!avail.length) return;
         const pick = avail[Math.floor(Math.random() * avail.length)];
         G.gold -= 150;
         h.memories.push(pick.id);
-        showBanner(`🧠 ${h.zh_name} 铭刻永久记忆【${pick.zh}】(${pick.desc})！阵亡后将清零。`);
+        showBanner(isEn() ? `🧠 ${h.en_name || h.zh_name} engraved permanent memory [${pick.en || pick.zh}] (${pick.en_desc || pick.desc})! Lost upon death.` : `🧠 ${h.zh_name} 铭刻永久记忆【${pick.zh}】(${pick.desc})！阵亡后将清零。`);
         persist(); updateHamletHud(); renderStagecoach();
       };
     });
@@ -1124,9 +1175,10 @@
         const h = G.roster.find(x => x.uid === uid);
         if (!h) return;
         const eqCount = Object.values(h.equipment || {}).filter(Boolean).length;
+        const hDisp = isEn() ? (h.en_name || h.zh_name) : h.zh_name;
         openConfirmModal(
-          '⚠️ 确认遣散英雄',
-          `确定要遣散 <b>${h.zh_name}</b> (Lv.${h.level}) 吗？${eqCount > 0 ? `<br>其已穿戴的 <b>${eqCount} 件装备</b> 将自动卸下并退回仓库。` : ''}`,
+          isEn() ? '⚠️ Confirm Dismiss Hero' : '⚠️ 确认遣散英雄',
+          isEn() ? `Dismiss <b>${hDisp}</b> (Lv.${h.level})?${eqCount > 0 ? `<br><b>${eqCount} equipped item(s)</b> will be safely returned to the Vault.` : ''}` : `确定要遣散 <b>${h.zh_name}</b> (Lv.${h.level}) 吗？${eqCount > 0 ? `<br>其已穿戴的 <b>${eqCount} 件装备</b> 将自动卸下并退回仓库。` : ''}`,
           () => {
             if (h.equipment) {
               Object.keys(h.equipment).forEach(sk => {
@@ -1136,7 +1188,7 @@
             G.partyUids = G.partyUids.filter(u => u !== uid);
             G.restingUids = (G.restingUids || []).filter(u => u !== uid);
             G.roster = G.roster.filter(x => x.uid !== uid);
-            showBanner(`👋 已遣散 ${h.zh_name}${eqCount > 0 ? `，${eqCount} 件装备已安全退回仓库` : ''}。`);
+            showBanner(isEn() ? `👋 Dismissed ${hDisp}${eqCount > 0 ? ` (${eqCount} item(s) returned to Vault)` : ''}.` : `👋 已遣散 ${h.zh_name}${eqCount > 0 ? `，${eqCount} 件装备已安全退回仓库` : ''}。`);
             persist(); updateHamletHud(); renderStagecoach();
           }
         );
@@ -1198,7 +1250,7 @@
         hero.heroPath = pid;
         G.heroPaths[hero.id] = pid;
         const pDef = DDSystems.resolveHeroPath(hero.id, pid);
-        showBanner(`🧭 ${hero.zh_name} 已切换道途：${pDef.zh}`);
+        showBanner(isEn() ? `🧭 ${hero.en_name || hero.zh_name} switched Hero Path: ${pDef.en || pDef.zh}` : `🧭 ${hero.zh_name} 已切换道途：${pDef.zh}`);
         persist();
         renderCampHeroPathsSection();
       };
@@ -1335,14 +1387,14 @@
         revived.stress = 45;
         G.roster.push(revived);
         G.pendingResurrection = null;
-        showBanner(`🕯️ 彼岸回响！【${revived.zh_name}】冲破冥雾重返营地（保留决心 Lv.${revived.level}）！`);
+        showBanner(isEn() ? `🕯️ Beyond Echo! [${revived.en_name || revived.zh_name}] returned to Hamlet (Resolve Lv.${revived.level} kept)!` : `🕯️ 彼岸回响！【${revived.zh_name}】冲破冥雾重返营地（保留决心 Lv.${revived.level}）！`);
         persist(); updateHamletHud(); renderStagecoach();
       };
     });
     const dec = document.getElementById('btnDeclineResurrect');
     if (dec) dec.onclick = () => {
       G.pendingResurrection = null;
-      showBanner('🕯️ 魂火缓缓熄灭，亡魂重归安宁。');
+      showBanner(isEn() ? '🕯️ The soul flame fades; the fallen rest in peace.' : '🕯️ 魂火缓缓熄灭，亡魂重归安宁。');
       persist(); renderStagecoach();
     };
     if (window.DDPartyPresets && typeof window.DDPartyPresets.renderPresetBar === 'function') window.DDPartyPresets.renderPresetBar();
@@ -1462,9 +1514,13 @@
             </button>
           </div>
         </div>
-        <div style="margin-top:10px;padding:9px 12px;border-radius:10px;background:rgba(30,22,56,0.72);border:1px solid #4c3e7d;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-          <div style="font-size:11px;color:#d8cef2;">${_bsEn ? '🏺 <b>Heirloom Refining</b>: Convert surplus ore and gold into Heirlooms (25⚒️ + 1200🪙 → +5🏺)' : '🏺 <b>工坊精炼置换</b>：将富余精铁与金币精炼为城镇传家宝（25⚒️ + 1200🪙 → +5🏺）'}</div>
-          <button class="q-btn q-btn-cream" id="btnBsTradeHeirloom" ${(G.forgeOre || 0) >= 25 && G.gold >= 1200 ? '' : 'disabled'}>${_bsEn ? '🏺 Refine +5 Heirlooms' : '🏺 精炼 +5 传家宝'}</button>
+        <div style="margin-top:10px;padding:9px 12px;border-radius:10px;background:rgba(30,22,56,0.72);border:1px solid #4c3e7d;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div style="font-size:11px;color:#d8cef2;flex:1;min-width:190px;">${_bsEn ? '🏺 <b>Surplus Exchange</b>: Refine Heirlooms or liquidate surplus Heirlooms/Ore into Gold.' : '🏺 <b>工坊置换与变现</b>：精炼传家宝，或一键将溢出传家宝/精铁折现为金币。'}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button class="q-btn q-btn-mint" id="btnBsSellHeirlooms" style="min-height:44px;" ${(G.heirlooms || 0) >= 5 ? '' : 'disabled'}>${_bsEn ? '🏺 5 Heirlooms → 350🪙' : '🏺 5传家宝→350🪙'}</button>
+            <button class="q-btn q-btn-mint" id="btnBsSellOre" style="min-height:44px;" ${(G.forgeOre || 0) >= 15 ? '' : 'disabled'}>${_bsEn ? '⚒️ 15 Ore → 300🪙' : '⚒️ 15精铁→300🪙'}</button>
+            <button class="q-btn q-btn-cream" id="btnBsTradeHeirloom" ${(G.forgeOre || 0) >= 25 && G.gold >= 1200 ? '' : 'disabled'}>${_bsEn ? '🏺 Refine +5 Heirlooms' : '🏺 精炼 +5 传家宝'}</button>
+          </div>
         </div>`;
       const bCraft = document.getElementById('btnBsCraftSlot');
       if (bCraft) bCraft.onclick = () => {
@@ -1477,12 +1533,28 @@
       };
       const bRelic = document.getElementById('btnBsCraftRelic');
       if (bRelic) bRelic.onclick = () => { craftClassRelicForHero(hero); updateHamletHud(); renderBlacksmith(); };
+      const bSellH = document.getElementById('btnBsSellHeirlooms');
+      if (bSellH) bSellH.onclick = () => {
+        if (!window.DDAbyssPrestige || typeof window.DDAbyssPrestige.exchangeSurplusToGold !== 'function') return;
+        const res = window.DDAbyssPrestige.exchangeSurplusToGold(G, 'heirlooms', 1);
+        if (!res.ok) return;
+        persist(); updateHamletHud(); renderBlacksmith();
+        showBanner(isEn() ? `🏺 Exchanged ${res.spent} Heirlooms → +${res.goldGained}🪙!` : `🏺 传家宝变现完成！消耗 ${res.spent}🏺，获得 +${res.goldGained}🪙！`);
+      };
+      const bSellO = document.getElementById('btnBsSellOre');
+      if (bSellO) bSellO.onclick = () => {
+        if (!window.DDAbyssPrestige || typeof window.DDAbyssPrestige.exchangeSurplusToGold !== 'function') return;
+        const res = window.DDAbyssPrestige.exchangeSurplusToGold(G, 'forgeOre', 1);
+        if (!res.ok) return;
+        persist(); updateHamletHud(); renderBlacksmith();
+        showBanner(isEn() ? `⚒️ Exchanged ${res.spent} Ore → +${res.goldGained}🪙!` : `⚒️ 精铁变现完成！消耗 ${res.spent}⚒️，获得 +${res.goldGained}🪙！`);
+      };
       const bTrade = document.getElementById('btnBsTradeHeirloom');
       if (bTrade) bTrade.onclick = () => {
         if ((G.forgeOre || 0) < 25 || G.gold < 1200) return;
         G.forgeOre -= 25; G.gold -= 1200; G.heirlooms = (G.heirlooms || 0) + 5;
         persist(); updateHamletHud(); renderBlacksmith();
-        showBanner('🏺 精炼完成！消耗 25⚒️ + 1200🪙，获得 +5🏺 传家宝！');
+        showBanner(isEn() ? '🏺 Refined! Spent 25⚒️ + 1200🪙 for +5🏺 Heirlooms!' : '🏺 精炼完成！消耗 25⚒️ + 1200🪙，获得 +5🏺 传家宝！');
       };
     } else if (window._bsActiveTab === 'enhance') {
       const matCnt = countMonsterDropMaterials();
@@ -1546,7 +1618,7 @@
             ? window.DDBlacksmithReforgeDiff.cloneNumericStats(selIt.stats)
             : Object.assign({}, selIt.stats || {});
           const rfRes = reforgeCraftedEquipment(selIt, { lockStatKey: lockKey, blacksmithLv: bsLv });
-          if (!rfRes || rfRes.error) { showBanner((rfRes && rfRes.error) || '❌ 重铸失败，未扣除资源', true); return; }
+          if (!rfRes || rfRes.error) { showBanner((rfRes && rfRes.error) || (isEn() ? '❌ Reforge failed; no resources spent' : '❌ 重铸失败，未扣除资源'), true); return; }
           if (window.DDBlacksmithReforgeDiff && typeof window.DDBlacksmithReforgeDiff.recordReforgeResult === 'function') {
             window.DDBlacksmithReforgeDiff.recordReforgeResult(selIt.id, _rfBefore, selIt.stats, lockKey, STAT_ZH);
           }
@@ -1555,7 +1627,7 @@
           if (_ciIdx !== -1) G.craftedItems[_ciIdx] = selIt;
           clampHeroHp(hero);
           persist(); updateHamletHud(); renderBlacksmith();
-          showBanner(`🎲 重铸完成！${lockKey ? `已锁定【${STAT_ZH[lockKey] || lockKey}】` : '词条已刷新'}`);
+          showBanner(isEn() ? `🎲 Reforge complete! ${lockKey ? `Locked [${lockKey}]` : 'Affixes rerolled'}` : `🎲 重铸完成！${lockKey ? `已锁定【${STAT_ZH[lockKey] || lockKey}】` : '词条已刷新'}`);
         };
         if (window.DDBlacksmithReforgeDiff && typeof window.DDBlacksmithReforgeDiff.enhanceReforgePanel === 'function') {
           window.DDBlacksmithReforgeDiff.enhanceReforgePanel(G, selIt, lockKey, STAT_ZH);
@@ -1583,7 +1655,7 @@
         const setId = document.getElementById('bsInfuseSetSelect')?.value;
         if (!selIt || !setId || G.gold < 280 || (G.forgeOre || 0) < 12 || (G.heirlooms || 0) < 2) return;
         const res = infuseSetOnDrop(selIt, setId);
-        if (!res || res.error) { showBanner((res && res.error) || '❌ 注魂失败', true); return; }
+        if (!res || res.error) { showBanner((res && res.error) || (isEn() ? '❌ Soul Infusion failed' : '❌ 注魂失败'), true); return; }
         const targetIt = res.item || selIt;
         if (targetIt.id !== selIt.id) hero.equipment[selSlotId] = targetIt.id;
         G.gold -= 280; G.forgeOre -= 12; G.heirlooms -= 2;
@@ -1591,7 +1663,7 @@
         const _ci = G.craftedItems.findIndex(x => x && x.id === targetIt.id);
         if (_ci === -1) G.craftedItems.push(targetIt); else G.craftedItems[_ci] = targetIt;
         persist(); updateHamletHud(); renderBlacksmith();
-        showBanner(`🔮 秘法注魂成功！【${targetIt.name}】已注入【${targetIt.infusedSetZh}】套装灵魂！`);
+        showBanner(isEn() ? `🔮 Soul Infusion succeeded! [${targetIt.en_name || targetIt.name}] infused with [${targetIt.infusedSetEn || targetIt.infusedSetZh}] set soul!` : `🔮 秘法注魂成功！【${targetIt.name}】已注入【${targetIt.infusedSetZh}】套装灵魂！`);
       };
     }
 
@@ -1601,7 +1673,7 @@
         onSalvaged: (res) => {
           if (res && res.count > 0) {
             persist(); updateHamletHud(); renderBlacksmith();
-            showBanner(`♻️ 批量分解完成！共分解 ${res.count} 件闲置装备，获得 +${res.goldGain}G · +${res.oreGain} 精铁！`);
+            showBanner(isEn() ? `♻️ Batch salvage complete! Salvaged ${res.count} spare item(s) for +${res.goldGain}G · +${res.oreGain} Ore!` : `♻️ 批量分解完成！共分解 ${res.count} 件闲置装备，获得 +${res.goldGain}G · +${res.oreGain} 精铁！`);
           }
         },
       });
@@ -1637,7 +1709,7 @@
         const it = DD_EQUIP_BY_ID[eqId];
         const compatSlots = getCompatibleSlots(it).filter(s => canEquipInSlot(it, s, hero.id));
         const targetSlot = compatSlots.find(s => !hero.equipment[s]) || compatSlots[0];
-        if (!it || !targetSlot) { showBanner('⛔ 该装备仅限专属英雄穿戴！', true); return; }
+        if (!it || !targetSlot) { showBanner(isEn() ? '⛔ This item is restricted to its signature hero!' : '⛔ 该装备仅限专属英雄穿戴！', true); return; }
         G.vault.splice(idx, 1);
         if (hero.equipment[targetSlot]) G.vault.push(hero.equipment[targetSlot]);
         hero.equipment[targetSlot] = eqId;
@@ -1655,8 +1727,8 @@
         onApplied: (res) => {
           (G.partyUids || []).forEach(u => { const h = G.roster.find(x => x.uid === u); if (h) clampHeroHp(h); });
           persist(); updateHamletHud();
-          if (res && res.slotsChanged > 0) showBanner(`⚡ 一键全队配装完成！更新 ${res.heroesUpdated} 人 ${res.slotsChanged} 件装备，小队战力 +${res.powerDelta}（${res.powerBefore} → ${res.powerAfter}）`);
-          else showBanner('⚡ 当前出战小队已穿戴仓库最优装备！');
+          if (res && res.slotsChanged > 0) showBanner(isEn() ? `⚡ Squad Auto-Equip complete! Updated ${res.slotsChanged} item(s) across ${res.heroesUpdated} hero(es), Power +${res.powerDelta} (${res.powerBefore} → ${res.powerAfter})` : `⚡ 一键全队配装完成！更新 ${res.heroesUpdated} 人 ${res.slotsChanged} 件装备，小队战力 +${res.powerDelta}（${res.powerBefore} → ${res.powerAfter}）`);
+          else showBanner(isEn() ? '⚡ Active party is already wearing the best gear in Vault!' : '⚡ 当前出战小队已穿戴仓库最优装备！');
         },
       });
     }
@@ -1697,7 +1769,7 @@
     // Anti-softlock: auto-fill party if empty; if roster is completely wiped, issue free emergency recruits
     if (!Array.isArray(G.partyUids) || G.partyUids.length === 0) {
       if (!Array.isArray(G.roster) || G.roster.length === 0) {
-        G.roster = ['gpt_dragon', 'mistral_baguette', 'sd_seed', 'minimax_conch'].map((id) => {
+        G.roster = ['gpt_dragon', 'mistral_baguette', 'claude_flame', 'minimax_conch'].map((id) => {
           const inst = recruitHeroInstance(id, () => 0.99);
           inst.uid = 'r_' + (G.nextUid++);
           inst.hp = inst.stats.maxHp; inst.stress = 0;

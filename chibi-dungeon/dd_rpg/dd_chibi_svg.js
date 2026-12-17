@@ -21,21 +21,16 @@
     qwen_summon:      { slash: '#c084fc', glow: '#a855f7', ring: '#e879f9' },
     grok_vamp:        { slash: '#f43f5e', glow: '#be123c', ring: '#fb7185' },
     glm_fox:          { slash: '#a78bfa', glow: '#38bdf8', ring: '#c4b5fd' },
-    wenxin_antique:   { slash: '#fcd34d', glow: '#f59e0b', ring: '#fef08a' },
-    sd_seed:          { slash: '#4ade80', glow: '#22c55e', ring: '#86efac' },
     minimax_conch:    { slash: '#f472b6', glow: '#38bdf8', ring: '#fbcfe8' },
     mistral_baguette: { slash: '#fbbf24', glow: '#ef4444', ring: '#fde68a' },
     llama_alpaca:     { slash: '#c4b5fd', glow: '#38bdf8', ring: '#e9d5ff' },
     mimo_jester:      { slash: '#fb7185', glow: '#fbbf24', ring: '#fda4af' },
-    longcat_hunter:   { slash: '#fcd34d', glow: '#f59e0b', ring: '#fde047' },
   };
 
   // Exact alpha-measured rig profiles for all 15 heroes (zero foot-splitting / zero tail-tearing)
   const HERO_RIG_PROFILES = {
     // Bipedal heroes with cleanly separated left/right boots (exact measured mid-seam & bounds)
     mimo_jester:      { mode: 'biped', l: 38, m: 50,   r: 62, t: 81 },
-    longcat_hunter:   { mode: 'biped', l: 35, m: 45.8, r: 57, t: 81 },
-    sd_seed:          { mode: 'biped', l: 38, m: 47.8, r: 58, t: 81 },
     llama_alpaca:     { mode: 'biped', l: 35, m: 47.5, r: 60, t: 82 },
     glm_fox:          { mode: 'gown' },
     gemini_cat:       { mode: 'biped', l: 36, m: 50,   r: 64, t: 85 },
@@ -46,7 +41,6 @@
     grok_vamp:        { mode: 'gown' },
     kimi_moon:        { mode: 'gown' },
     claude_flame:     { mode: 'gown' },
-    wenxin_antique:   { mode: 'gown' },
     qwen_summon:      { mode: 'gown' },
     ds_whale:         { mode: 'gown' },
   };

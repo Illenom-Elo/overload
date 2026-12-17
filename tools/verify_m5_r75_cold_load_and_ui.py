@@ -179,7 +179,7 @@ def run_chromium_checks():
             mpage.wait_for_timeout(500)
 
             hamlet_check = mpage.evaluate("""() => {
-                const btns = Array.from(document.querySelectorAll('.hamlet-header .header-right-tools button, .hamlet-header .header-right-tools .q-btn, #linkBackOverload'))
+                const btns = Array.from(document.querySelectorAll('.hamlet-header .header-right-tools button, .hamlet-header .header-right-tools .q-btn, #btnSettingsHamlet'))
                     .filter(el => {
                         const cs = getComputedStyle(el);
                         const r = el.getBoundingClientRect();

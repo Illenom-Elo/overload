@@ -277,14 +277,15 @@
     transform: translateX(-50%) !important;
     z-index: 31 !important;
     white-space: nowrap !important;
-    max-width: none !important;
-    overflow: visible !important;
+    max-width: calc(100% - 4px) !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
     display: inline-flex !important;
     align-items: center !important;
-    gap: 2px !important;
-    height: 16px !important;
-    font-size: 9.5px !important;
-    padding: 0 6px !important;
+    gap: 1px !important;
+    height: 15px !important;
+    font-size: 8.5px !important;
+    padding: 0 3px !important;
     border-radius: 999px !important;
     background: rgba(24, 18, 42, 0.94) !important;
     border: 1px solid rgba(250, 204, 21, 0.58) !important;
@@ -539,13 +540,6 @@
     font-size: 8.5px;
     padding: 0 3px;
   }
-  .dd-tooltip,
-  #ddTooltip,
-  .combat-tooltip {
-    max-width: calc(100vw - 12px);
-    max-height: 54vh;
-    font-size: 11px;
-  }
   .guild-branch-card {
     padding: 6px 7px;
   }
@@ -560,15 +554,7 @@
     gap: 4px !important;
     padding: 4px 6px !important;
   }
-  #stageViewport .stage-topbar .topbar-actions,
-  #stageViewport .stage-topbar .tb-right {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    gap: 4px !important;
-    max-width: 100% !important;
-  }
-  #btnDungeonEquip, #btnAutoBattle, #btnSpeedToggle, #btnSettings, #btnLang {
+  #btnDungeonEquip, #btnSpeedToggle, #btnSettings, #btnLang {
     position: static !important;
     flex-shrink: 0 !important;
     min-width: 28px !important;
@@ -576,8 +562,7 @@
     padding: 2px 6px !important;
     margin: 0 !important;
     box-sizing: border-box !important;
-  }
-  /* Reserve full bottom clearance above .party-dock so Sanctuary cards are never bisected */
+  }  /* Reserve full bottom clearance above .party-dock so Sanctuary cards are never bisected */
   #hamletView, .hamlet-body, #secSanctuary, #secGuild {
     padding-bottom: 185px !important;
     box-sizing: border-box !important;
@@ -706,11 +691,6 @@
     top: 102px !important;
     width: min(76vw, 290px) !important;
     padding: 3px 8px 4px !important;
-  }
-  .dd-resonance-chain-badge, #ddResonanceChainBadge {
-    top: 146px !important;
-    font-size: 10px !important;
-    padding: 2px 6px !important;
   }
   /* P1-5: Campfire #btnFinishCamp never overlaps camp skill buttons */
   .prop-card:has(.camp-skill-grid) {
@@ -843,14 +823,9 @@
     gap: 3px !important;
     min-height: 28px !important;
   }
-  #secSanctuary .section-desc,
-  #secSanctuary .sanc-intro,
-  #secSanctuary .sanctuary-intro,
-  #secSanctuary > p,
-  #secSanctuary .panel-head p {
+  #secSanctuary > p {
     display: none !important;
-  }
-  #secSanctuary {
+  }  #secSanctuary {
     padding-top: 4px !important;
     min-height: 140px !important;
   }
@@ -948,10 +923,6 @@
     white-space: normal !important;
     max-width: 100% !important;
   }
-  #secSanctuary .sanc-hero-bar, #secSanctuary .sanctuary-header {
-    padding: 2px 4px !important;
-    margin-bottom: 4px !important;
-  }
 }
 
 /* === M5_R26_AUTO_STUDIO_DOCK_2X2_DUAL_INVARIANT (w_m1_card3 40x40 + dockH<=140 + maxSlotRight<=391 + noBadWrap) === */
@@ -981,25 +952,20 @@
   .party-dock .party-slot img {
     display: none !important;
   }
-  .party-dock .slot-name,
-  .party-dock .party-slot-name {
+  .party-dock .slot-name {
     font-size: 10px !important;
     line-height: 1.15 !important;
     max-width: 100% !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
     white-space: nowrap !important;
-  }
-  .party-dock .dock-actions,
-  .party-dock .dock-btns,
-  .dock-btns {
+  }  .party-dock .dock-btns, .dock-btns {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 12px !important;
     margin-left: 0 !important;
-  }
-  .dock-mini-btn {
+  }  .dock-mini-btn {
     min-width: 40px !important;
     width: 40px !important;
     min-height: 40px !important;
@@ -1054,27 +1020,19 @@
     gap: 6px !important;
     padding: 2px 8px !important;
   }
-  body header.hamlet-header .hamlet-brand,
   body header.hamlet-header .brand-title {
     min-width: 0 !important;
     flex: 1 1 auto !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
     white-space: nowrap !important;
-  }
-  body header.hamlet-header .header-right-tools {
+  }  body header.hamlet-header .header-right-tools {
     display: flex !important;
     flex-wrap: nowrap !important;
     align-items: center !important;
     gap: 4px !important;
   }
-  body header.hamlet-header .header-right-tools .q-btn,
-  #linkBackOverload,
-  #btnSettingsHamlet,
-  #btnGlossaryHamlet,
-  #btnLangHamlet,
-  #btnAudioHamlet,
-  #btnHelpHamlet {
+  body header.hamlet-header .header-right-tools .q-btn, #btnSettingsHamlet, #btnGlossaryHamlet, #btnLangHamlet {
     min-width: 44px !important;
     min-height: 44px !important;
     height: 44px !important;
@@ -1086,8 +1044,7 @@
     line-height: 1.1 !important;
     box-sizing: border-box !important;
     white-space: nowrap !important;
-  }
-}
+  }}
 
 @media (max-width: 620px) {
   #stageViewport .stage-topbar {
@@ -1140,7 +1097,7 @@
     z-index: 92 !important;
   }
   .dd-mech-toast-host {
-    top: 164px !important;
+    top: 110px !important;
     right: 8px !important;
     left: auto !important;
     max-width: 210px !important;
@@ -1362,7 +1319,6 @@
     flex-shrink: 1 !important;
   }
   body header.hamlet-header .header-right-tools .q-btn,
-  #linkBackOverload,
   #btnSettingsHamlet,
   #btnGlossaryHamlet,
   #btnLangHamlet {
@@ -1533,9 +1489,6 @@
     padding: 8px 10px !important;
     margin-bottom: 8px !important;
   }
-  #secExpedition #ddSupplyPresetBar .dd-supply-preset-desc {
-    display: none !important;
-  }
   /* Compact Guild intro clutter so Hero Selector & Evolution Matrix sit near top */
   #secGuild .section-bar .sub,
   #secGuild #ddGuildSquadUpgradeBar {
@@ -1588,9 +1541,6 @@
     white-space: normal !important;
     line-height: 1.15 !important;
     font-size: 11px !important;
-  }
-  #hudMidCol .dd-turn-pill {
-    max-width: none !important;
   }
 }
 
@@ -1723,13 +1673,12 @@
   #narrationBanner.show {
     transform: translateY(0) !important;
   }
-  .guild-hero-strip, .guild-hero-tabs {
+  .guild-hero-strip {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 6px !important;
     overflow: visible !important;
-  }
-  .guild-hero-tab {
+  }  .guild-hero-tab {
     width: 100% !important;
     min-width: 0 !important;
     padding: 6px 7px !important;
@@ -1756,16 +1705,6 @@
     flex: 1 1 53% !important;
     min-height: 0 !important;
     max-height: none !important;
-  }
-  #dungeonView .mobile-hud-tabs {
-    padding: 2px 6px !important;
-    gap: 6px !important;
-  }
-  #dungeonView .mobile-hud-tabs .m-hud-tab {
-    min-height: 32px !important;
-    height: 32px !important;
-    padding: 2px 8px !important;
-    font-size: 11px !important;
   }
   #dungeonView #hudLeftCol {
     padding: 3px 8px !important;
@@ -1914,12 +1853,6 @@
     padding: 4px 10px !important;
     font-size: 11.5px !important;
   }
-  #glossaryModal .dd-glossary-search-row,
-  #glossaryModal .glossary-filter-row,
-  #glossaryModal .glossary-cats {
-    gap: 4px !important;
-    margin: 2px 0 !important;
-  }
 }
 
 @media (max-width: 620px) {
@@ -1970,14 +1903,10 @@
     align-items: center !important;
     justify-content: center !important;
   }
-  #equipScreenView .inv-card .q-btn,
-  #equipScreenView .eq-inv-card .q-btn,
-  #equipScreenView .eq-item-actions .q-btn,
   #equipScreenView .q-btn.q-btn-coral {
     min-width: 44px !important;
     min-height: 44px !important;
-  }
-}
+  }}
 
 /* === M5_R99: Compact Portrait (375x667 iPhone SE) Combat Skill Desc 0-Clip Fit === */
 @media (max-width: 620px) and (max-height: 700px) {
@@ -1989,16 +1918,6 @@
   #dungeonView #hudPanel {
     flex: 1 1 59% !important;
     min-height: 0 !important;
-  }
-  #dungeonView .mobile-hud-tabs {
-    padding: 3px 6px !important;
-    gap: 5px !important;
-  }
-  #dungeonView .mobile-hud-tabs .m-hud-tab {
-    min-height: 36px !important;
-    height: 36px !important;
-    padding: 2px 6px !important;
-    font-size: 12px !important;
   }
   #dungeonView #hudLeftCol {
     padding: 4px 8px 6px !important;
@@ -2114,15 +2033,9 @@
     align-items: center !important;
     justify-content: center !important;
   }
-  #dungeonView #hudMidCol #ddSupplyTriageBar,
-  #dungeonView #hudMidCol .supply-triage-grid {
+  #dungeonView #hudMidCol #ddSupplyTriageBar {
     gap: 4px !important;
-  }
-  #dungeonView #hudMidCol .triage-hero-btn {
-    min-height: 38px !important;
-    padding: 4px 6px !important;
-  }
-}
+  }}
 
 /* === M5_R102: Landscape (844x390) #settingsModal All 16 Controls >=44x44px Touch Compliance === */
 @media (max-width: 960px) {
@@ -2139,13 +2052,9 @@
 
 /* === M5_R103: Landscape (844x390) Hamlet All 4 Tabs (83 Controls) >=44px Touch Compliance === */
 @media (max-width: 960px) {
-  #hamletView section button:not(.dock-mini-btn),
-  #hamletView .hamlet-sec button:not(.dock-mini-btn),
-  #hamletView [id^="sec"] button:not(.dock-mini-btn),
-  #hamletView [id^="sec"] select.q-select {
+  #hamletView section button:not(.dock-mini-btn), #hamletView [id^="sec"] button:not(.dock-mini-btn), #hamletView [id^="sec"] select.q-select {
     min-height: 44px !important;
-  }
-  #hamletView [id^="sec"] .prog-mini-btn,
+  }  #hamletView [id^="sec"] .prog-mini-btn,
   #hamletView [id^="sec"] .dd-party-save-btn {
     min-width: 44px !important;
     min-height: 44px !important;

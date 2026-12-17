@@ -10,10 +10,10 @@
  *           `state.torch` (+30 torch, strips enemy stealth, relieves ally stress).
  *   2) grok_vamp (NO 0->3 bloodChalices build-spend bar!):
  *      -> Blood Tether Overdraft:
- *         - grk_3 (猩红血幕宴) / grk_1 (绯红恶语咒): binds Grok & target into a visible
+ *         - grk_3 (红酒血幕洒) / grk_1 (绯红恶语咒): binds Grok & target into a visible
  *           `blood_siphon_transfer` link (ratio 0.45, 2T) via DDBattlefieldPrimitives:
  *           target taking dmg heals Grok, Grok taking dmg transfers 45% to target!
- *         - grk_2 (猩红燃血牙) / grk_5 (圣杯凝血爆): spends 12% own HP (high-wire overdraft)
+ *         - grk_2 (燃血利牙咬) / grk_5 (圣杯凝血爆): spends 12% own HP (high-wire overdraft)
  *           for low-HP execution (<= 45% HP triggers bonus bleed + instant siphon
  *           burst / `blood_clot_bomb` detonation), zero personal 0->3 counter bar!
  * ============================================================================ */
