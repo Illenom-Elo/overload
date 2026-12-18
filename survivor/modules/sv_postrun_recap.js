@@ -6,6 +6,23 @@
  */
 (function () {
   'use strict';
+  // R361 BP-R361-2 [红队·减法]: Single cached #overOverlay lookup
+  let _cachedOverOv = null;
+  function _getOverOverlay() { return (_cachedOverOv && _cachedOverOv.isConnected) ? _cachedOverOv : (_cachedOverOv = document.getElementById('overOverlay')); }
+  // R368 [红队·减法]: Connected-node DOM cache for post-run recap lookups
+  const _prElCache = Object.create(null);
+  function _prGetEl(id) {
+    const c = _prElCache[id];
+    if (c && c.isConnected) return c;
+    const el = document.getElementById(id);
+    if (el && el.isConnected) _prElCache[id] = el;
+    return el;
+  }
+  // M713 [红队·减法]: Fold module dynamic <style> tags into shared window.__svInjectCss
+  function _svCss(css) {
+    if (typeof window.__svInjectCss === 'function') { window.__svInjectCss(css); return; }
+    const s = document.createElement('style'); s.textContent = css; (document.head || document.documentElement).appendChild(s);
+  }
   if (typeof window === 'undefined' || window.__SV_POSTRUN_RECAP_INIT__) return;
   window.__SV_POSTRUN_RECAP_INIT__ = true;
   function _readMetaSafePr() { try { return JSON.parse(localStorage.getItem('survivor_meta_v2') || '{}') || {}; } catch (_) { return {}; } }
@@ -32,8 +49,7 @@
     entry.cbs.push(cb);
   }
 
-  const style = document.createElement('style');
-  style.textContent = `
+  _svCss(`
     #svPostRunRecap {
       margin: 10px 0;
       padding: 10px 12px;
@@ -156,8 +172,7 @@
         min-height: 34px !important;
       }
     }
-  `;
-  document.head.appendChild(style);
+  `);
 
   function getState() {
     try {
@@ -322,11 +337,10 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyDiffPrefIfAny);
   else setTimeout(applyDiffPrefIfAny, 60);
 
+  let _recapGridCssInjected = false;
   function renderRecap() {
-    const recapGridSt = document.createElement('style');
-  recapGridSt.textContent = '.sv-recap-meta-badges-grid{display:grid;grid-template-columns:1fr;gap:4px;margin-top:4px;}.sv-recap-meta-badges-grid>div{margin-top:0!important;}@media (min-width:680px){.sv-recap-meta-badges-grid{grid-template-columns:1fr 1fr;gap:4px 6px;}}@media (max-height:460px){#svRecapMetaGoalBox{padding:6px 8px!important;margin-top:5px!important;font-size:10.5px!important;}#svPostRunRecap{padding:8px 10px!important;}}.sv-recap-nextbuild-row{margin-top:4px;padding:6px 9px;border-radius:8px;background:rgba(16,185,129,0.1);border:1px solid rgba(52,211,153,0.38);color:#d1fae5;font-size:11px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}.sv-recap-pref-btn{padding:5px 12px;min-height:28px;border-radius:8px;border:1px solid rgba(52,211,153,0.65);background:rgba(16,185,129,0.22);color:#ecfdf5;font:700 11px/1.25 system-ui,sans-serif;cursor:pointer;white-space:nowrap;flex-shrink:0;}@media (max-width:640px),(max-height:460px){.sv-recap-pref-btn{min-height:40px;padding:7px 14px;font-size:11.5px;border-radius:8px;}#pauseOverlay .pill-opt,#pauseOverlay .ui-detail-toggle{min-height:40px!important;display:inline-flex;align-items:center;justify-content:center;}}';
-  document.head.appendChild(recapGridSt);
-  const ov = document.getElementById('overOverlay');
+    if (!_recapGridCssInjected) { _recapGridCssInjected = true; _svCss('.sv-recap-meta-badges-grid{display:grid;grid-template-columns:1fr;gap:4px;margin-top:4px;}.sv-recap-meta-badges-grid>div{margin-top:0!important;}@media (min-width:680px){.sv-recap-meta-badges-grid{grid-template-columns:1fr 1fr;gap:4px 6px;}}@media (max-height:460px){#svRecapMetaGoalBox{padding:6px 8px!important;margin-top:5px!important;font-size:10.5px!important;}#svPostRunRecap{padding:8px 10px!important;}}.sv-recap-nextbuild-row{margin-top:4px;padding:6px 9px;border-radius:8px;background:rgba(16,185,129,0.1);border:1px solid rgba(52,211,153,0.38);color:#d1fae5;font-size:11px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}.sv-recap-pref-btn{padding:5px 12px;min-height:28px;border-radius:8px;border:1px solid rgba(52,211,153,0.65);background:rgba(16,185,129,0.22);color:#ecfdf5;font:700 11px/1.25 system-ui,sans-serif;cursor:pointer;white-space:nowrap;flex-shrink:0;}@media (max-width:640px),(max-height:460px){.sv-recap-pref-btn{min-height:40px;padding:7px 14px;font-size:11.5px;border-radius:8px;}#pauseOverlay .pill-opt,#pauseOverlay .ui-detail-toggle{min-height:40px!important;display:inline-flex;align-items:center;justify-content:center;}}'); }
+  const ov = _getOverOverlay();
     if (!ov || !ov.classList.contains('show')) return;
     const panel = ov.querySelector('.panel') || ov.firstElementChild;
     if (!panel) return;
@@ -338,7 +352,7 @@
     const combos = Array.isArray(st && st.activeCombos) ? st.activeCombos.length : 0;
     const graze = window.__svGraze ? window.__svGraze.getStats() : { totalGrazes: 0, totalActivations: 0 };
 
-    let box = document.getElementById('svPostRunRecap');
+    let box = _prGetEl('svPostRunRecap');
     if (!box) {
       box = document.createElement('div');
       box.id = 'svPostRunRecap';
@@ -362,6 +376,26 @@
       }
     });
     let newRecCount = 0;
+      // R370 BP-R370-1 [蓝队·加法]: Bilingual 'Next Meta Breakthrough' shard progress bar & >=44px Gene Lab CTA (read-only, zero vaultGears touch)
+      let metaGoalHtml = '';
+      try {
+        const _enMg = Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
+        let curShards = 0;
+        try {
+          const rawM = localStorage.getItem('overload_survivor_meta_v1') || localStorage.getItem('sv_meta_v1') || '{}';
+          const mData = JSON.parse(rawM);
+          curShards = Math.max(0, Number(mData.shards != null ? mData.shards : (mData.gold != null ? mData.gold : 0)) || 0);
+        } catch (_) {}
+        const tiers = [30, 60, 120, 240, 480];
+        const nextTier = tiers.find(t => t > curShards) || 480;
+        const pctMg = Math.min(100, Math.round((curShards / nextTier) * 100));
+        const remMg = Math.max(0, nextTier - curShards);
+        const goalTxt = remMg === 0
+          ? (_enMg ? '✨ Gene Lab Breakthrough Ready!' : '✨ 基因库已满足突破条件！')
+          : (_enMg ? `🎯 Next Gene Goal: ◆${remMg} Shards left (${curShards}/${nextTier})` : `🎯 下个基因突破：还差 ◆${remMg} 碎片（${curShards}/${nextTier}）`);
+        const btnLbl = _enMg ? '🧬 Gene Lab' : '🧬 基因库';
+        metaGoalHtml = `<div id="svRecapMetaGoalCard" style="margin-top:5px;padding:6px 8px;border-radius:8px;background:rgba(16,185,129,0.10);border:1px solid rgba(52,211,153,0.38);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;box-sizing:border-box;max-width:100%;"><div style="flex:1;min-width:140px;display:flex;flex-direction:column;gap:4px;"><span style="font-size:11px;font-weight:700;color:#a7f3d0;">${goalTxt}</span><span style="display:block;width:100%;height:5px;border-radius:999px;background:rgba(148,163,184,0.25);overflow:hidden;"><span style="display:block;height:100%;width:${pctMg}%;background:linear-gradient(90deg,#34d399,#fde047);border-radius:999px;"></span></span></div><button type="button" id="svRecapMetaJumpBtn" class="btn btn-sm" style="min-height:44px;min-width:44px;padding:0 12px;border-radius:8px;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.65);color:#ecfdf5;font-size:12px;font-weight:700;white-space:nowrap;">${btnLbl}</button></div>`;
+      } catch (_) {}
     box.innerHTML =
       `<div class="sv-recap-title" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;overflow-wrap:anywhere;max-width:100%;">⚡ 本局超载高光复盘 <span style="margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(110,243,197,0.16);border:1px solid rgba(110,243,197,0.4);color:#6ef3c5;font-size:10.5px;">${String((st && (st.selectedDiffId || st.diffId || st.diff)) || 'N1').toUpperCase()}</span><span style="margin-left:5px;padding:1px 6px;border-radius:999px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.4);color:#7dd3fc;font-size:10.5px;">Lv.${Math.max(1, Math.round(Number(st && st.player && st.player.lv) || 1))}</span>${(() => { try { const ph = (window.__svFunnel && typeof window.__svFunnel.getRunPhaseLabel === 'function') ? window.__svFunnel.getRunPhaseLabel() : ''; return ph ? `<span class="sv-recap-phase-badge" style="margin-left:5px;padding:1px 6px;border-radius:999px;background:rgba(192,132,252,0.16);border:1px solid rgba(192,132,252,0.45);color:#e9d5ff;font-size:10.5px;">${ph}</span>` : ''; } catch (_) { return ''; } })()}${combos > 0 ? `<span class="sv-recap-evo-honor" style="margin-left:5px;padding:1px 6px;border-radius:999px;background:rgba(250,204,21,0.18);border:1px solid rgba(250,204,21,0.55);color:#fef08a;font-size:10.5px;">⚡超武成型×${combos}</span>` : ''}${(sec >= 1200 || Boolean(st && st.bossDefeated)) ? '<span class="sv-recap-clear-crown" style="margin-left:5px;padding:1px 7px;border-radius:999px;background:linear-gradient(90deg,rgba(16,185,129,0.28),rgba(250,204,21,0.28));border:1px solid rgba(250,204,21,0.68);color:#fef08a;font-size:10.5px;">🏆通关达成</span>' : ''}${((sec >= 1200 || Boolean(st && st.bossDefeated)) && st && st.player && Number(st.player.maxHp) > 0 && (Number(st.player.hp) / Number(st.player.maxHp)) >= 0.8) ? '<span class="sv-recap-ironwall-clear" style="margin-left:5px;padding:1px 6px;border-radius:999px;background:rgba(56,189,248,0.2);border:1px solid rgba(56,189,248,0.62);color:#bae6fd;font-size:10.5px;">🛡铁壁通关</span>' : ''}${((sec >= 1200 || Boolean(st && st.bossDefeated)) && combos >= 2) ? '<span class="sv-recap-dual-fusion-clear" style="margin-left:5px;padding:1px 6px;border-radius:999px;background:rgba(250,204,21,0.24);border:1px solid rgba(250,204,21,0.72);color:#fef08a;font-size:10.5px;">⚡双神通关</span>' : ''}${((sec >= 1200 || Boolean(st && st.bossDefeated)) && ((window.__svGraze && typeof window.__svGraze.getStats === 'function' && Number(window.__svGraze.getStats().totalGrazes) >= 50) || Number(st && st.totalGrazes) >= 50)) ? '<span class="sv-recap-agile-clear" style="margin-left:5px;padding:1px 6px;border-radius:999px;background:rgba(34,211,238,0.22);border:1px solid rgba(34,211,238,0.68);color:#a5f3fc;font-size:10.5px;">💎灵巧通关</span>' : ''}${Boolean(st && st.bossDefeated) ? '<span class="sv-recap-boss-slayer" style="margin-left:5px;padding:1px 6px;border-radius:999px;background:rgba(244,63,94,0.22);border:1px solid rgba(251,113,133,0.65);color:#fecdd3;font-size:10.5px;">⚔Boss猎手</span>' : ''}${((/^N[3-6]/.test(String((st && (st.selectedDiffId || st.diffId || st.diff)) || 'N1').toUpperCase()) && (sec >= 1200 || Boolean(st && st.bossDefeated))) || sec >= 900) ? '<span class="sv-recap-highdiff-battle" style="margin-left:5px;padding:1px 6px;border-radius:999px;background:rgba(249,115,22,0.22);border:1px solid rgba(251,146,60,0.65);color:#fed7aa;font-size:10.5px;">🔥高难鏖战</span>' : ''}${(kills >= 5000 && (sec >= 1200 || Boolean(st && st.bossDefeated))) ? '<span class="sv-recap-5k-slayer" style="margin-left:5px;padding:1px 6px;border-radius:999px;background:rgba(250,204,21,0.24);border:1px solid rgba(250,204,21,0.72);color:#fef08a;font-size:10.5px;">👑五千斩神</span>' : ''}${(combos >= 3 && (sec >= 1200 || Boolean(st && st.bossDefeated))) ? '<span class="sv-recap-triple-fusion-clear" style="margin-left:5px;padding:1px 6px;border-radius:999px;background:rgba(244,114,182,0.22);border:1px solid rgba(244,114,182,0.68);color:#fbcfe8;font-size:10.5px;">👑三神制霸</span>' : ''}${(graze.totalGrazes >= 80 && (sec >= 1200 || Boolean(st && st.bossDefeated))) ? '<span class="sv-recap-graze-king" style="margin-left:5px;padding:1px 6px;border-radius:999px;background:rgba(56,189,248,0.22);border:1px solid rgba(56,189,248,0.68);color:#bae6fd;font-size:10.5px;">💨百弹身法王</span>' : ''}${(kills >= 8000 && (sec >= 1200 || Boolean(st && st.bossDefeated))) ? '<span class="sv-recap-8k-peerless" style="margin-left:5px;padding:1px 6px;border-radius:999px;background:linear-gradient(90deg,rgba(250,204,21,0.28),rgba(244,114,182,0.28));border:1px solid rgba(250,204,21,0.72);color:#fef08a;font-size:10.5px;">🏆八千无双</span>' : ''}${((sec >= 1200 || Boolean(st && st.bossDefeated)) && ((window.SurvivorModules && window.SurvivorModules.autoIdlePro && typeof window.SurvivorModules.autoIdlePro.getAutoPickedCount === 'function' && Number(window.SurvivorModules.autoIdlePro.getAutoPickedCount()) >= 10))) ? '<span class="sv-recap-autoidle-clear" style="margin-left:5px;padding:1px 6px;border-radius:999px;background:rgba(52,211,153,0.22);border:1px solid rgba(52,211,153,0.68);color:#a7f3d0;font-size:10.5px;">🤖全自动通关</span>' : ''}${(() => { try { const totalW = (typeof GAME_DATA !== 'undefined' && GAME_DATA && GAME_DATA.WEAPONS) ? Object.keys(GAME_DATA.WEAPONS).length : 24; let unlockedW = 0; const svRaw = localStorage.getItem('overload_save_v1') || localStorage.getItem('sv_save_v1'); if (svRaw) { const sv = JSON.parse(svRaw); const uw = (sv && (sv.unlockedWeapons || (sv.codex && sv.codex.weapons))); if (Array.isArray(uw)) unlockedW = uw.length; else if (uw && typeof uw === 'object') unlockedW = Object.keys(uw).length; } const runW = (st && st.player && st.player.weapons) ? (Array.isArray(st.player.weapons) ? st.player.weapons.length : Object.keys(st.player.weapons).length) : 0; const shown = Math.min(totalW, Math.max(unlockedW, runW, 1)); return `<span class="sv-recap-codex-pill" title="已解锁武器图鉴 ${shown}/${totalW}" style="margin-left:5px;padding:1px 6px;border-radius:999px;background:rgba(99,102,241,0.2);border:1px solid rgba(129,140,248,0.62);color:#c7d2fe;font-size:10.5px;">📖武库 ${shown}/${totalW}</span>`; } catch (_) { return ''; } })()}${(() => { try { const pk = Math.max(0, Math.round(Number((st && (st.bestKillStreak || st.maxKillStreak || st.maxCombo)) || kills || 0))); return `<span class="sv-recap-streak-pill" title="本局最高连斩波峰（只读）" style="margin-left:5px;padding:1px 6px;border-radius:999px;background:rgba(249,115,22,0.18);border:1px solid rgba(251,146,60,0.58);color:#fed7aa;font-size:10.5px;">🔥连斩峰值 ${pk}</span>`; } catch (_) { return ''; } })()}${(() => { try { let vc = 0; const rawM = localStorage.getItem('io_v3_meta'); if (rawM) { const m = JSON.parse(rawM); if (m && Array.isArray(m.vaultGears)) vc = m.vaultGears.length; } const newG = Math.max(0, Number(st && st.stats && st.stats.gearPicked) || 0); const deltaTxt = newG > 0 ? ` (+${newG})` : ''; const topFused = (Array.isArray(st && st.activeCombos) && st.activeCombos.length) ? (st.activeCombos[st.activeCombos.length - 1].name || st.activeCombos[st.activeCombos.length - 1].id || '') : ''; const fusedTag = topFused ? `<span class="sv-recap-top-fusion-pill" title="本局最高阶融合超武徽记" style="margin-left:5px;padding:1px 6px;border-radius:999px;background:rgba(250,204,21,0.2);border:1px solid rgba(250,204,21,0.62);color:#fef08a;font-size:10.5px;">👑${topFused}</span>` : ''; return `${fusedTag}<span class="sv-recap-vault-safe-pill" title="暗金仓库只读保护中，本局零覆盖" style="margin-left:5px;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(52,211,153,0.55);color:#a7f3d0;font-size:10.5px;">🔒暗金守护 ${vc}件${deltaTxt}</span>`; } catch (_) { return ''; } })()}${(() => { try { const ai = window.SurvivorModules && window.SurvivorModules.autoIdlePro; const used = Boolean((ai && typeof ai.wasIdleEnabledThisRun === 'function' && ai.wasIdleEnabledThisRun()) || (st && (st.autoIdle || st.autoIdleEnabled))); if (!used) return ''; const mins = (ai && typeof ai.getSafeIdleMinutes === 'function') ? Number(ai.getSafeIdleMinutes()) || 0 : 0; const minTxt = mins >= 1 ? mins.toFixed(1) : (mins > 0 ? '<1' : '0.0'); return `<span class="sv-recap-idle-safe-pill" title="本局自动挂机安全运行分钟数（只读）" style="margin-left:5px;padding:1px 6px;border-radius:999px;background:rgba(56,189,248,0.16);border:1px solid rgba(125,211,252,0.55);color:#bae6fd;font-size:10.5px;">🤖挂机安全 ${minTxt}分</span>`; } catch (_) { return ''; } })()}${(() => { try { const gs = window.__svGraze && typeof window.__svGraze.getStats === 'function' ? window.__svGraze.getStats() : null; const bc = Number(gs && gs.bestGrazeChain) || 0; if (bc < 3) return ''; return `<span class="sv-recap-graze-chain-pill" title="本局最高连续无伤擦弹波峰（只读）" style="margin-left:5px;padding:1px 6px;border-radius:999px;background:rgba(34,211,238,0.18);border:1px solid rgba(103,232,249,0.58);color:#a5f3fc;font-size:10.5px;">⚡连擦峰值 ${bc}</span>`; } catch (_) { return ''; } })()}${(() => { try { const burst30 = Math.max(0, Math.round(Number(st && (st.best30sDps || st.peakDps)) || (sec > 0 ? (Number(st && st.stats && st.stats.totalDmg || 0) / Math.max(1, Math.min(sec, 30))) : 0))); if (burst30 <= 0) return ''; const prev30 = Number(localStorage.getItem('sv_best30s_dps_v1') || 0) || 0; const isNew30 = burst30 > prev30; if (isNew30) { try { localStorage.setItem('sv_best30s_dps_v1', String(burst30)); } catch (_) {} } const tag30 = isNew30 ? ' 🏆新高' : (prev30 > 0 ? ` (史高${prev30})` : ''); return `<span class="sv-recap-best30s-dps-pill" title="本局最佳30秒爆发DPS（独立键只读保护）" style="margin-left:5px;padding:1px 6px;border-radius:999px;background:rgba(251,146,60,0.18);border:1px solid rgba(251,146,60,0.58);color:#fed7aa;font-size:10.5px;">⚡30s爆发 ${burst30}/秒${tag30}</span>`; } catch (_) { return ''; } })()}${(() => { try { const acts = Number(graze && graze.totalActivations) || 0; const gTot = Number(graze && graze.totalGrazes) || 0; if (acts < 1 && gTot < 10) return ''; const gLabel = acts >= 1 ? `🌀擦弹过载 ×${acts}` : `🌀身法擦弹 ${gTot}次`; return `<span class="sv-recap-graze-od-pill" title="本局身法擦弹与过载触发统计（只读）" style="margin-left:5px;padding:1px 6px;border-radius:999px;background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.58);color:#bae6fd;font-size:10.5px;">${gLabel}</span>`; } catch (_) { return ''; } })()}${(() => { try { const revCnt = (window.__svCombatVfx && typeof window.__svCombatVfx.getReviveSaves === 'function') ? Number(window.__svCombatVfx.getReviveSaves()) || 0 : 0; const bcS = Number((graze && graze.bestGrazeChain) || 0); if (revCnt < 1 && bcS < 5) return ''; const svTxt = revCnt >= 1 ? `✨绝境保命×${revCnt}` : `✨极限连擦×${bcS}`; return `<span class="sv-recap-survival-badge" title="本局保命与高阶身法高光（只读，不修改仓库）" style="margin-left:5px;padding:1px 6px;border-radius:999px;background:rgba(250,204,21,0.18);border:1px solid rgba(250,204,21,0.58);color:#fef08a;font-size:10.5px;">${svTxt}</span>`; } catch (_) { return ''; } })()}${(() => { try { const essR = Number((st && st.player && st.player.essenceCount) || 0); const rObjR = st && st.player && st.player.relics; const relR = (rObjR && typeof rObjR === 'object') ? Object.keys(rObjR).filter((k) => Boolean(rObjR[k])).length : 0; if (essR < 1 && relR < 1) return ''; const partsR = []; if (essR >= 1) partsR.push(`💎晶核×${essR}`); if (relR >= 1) partsR.push(`🏛圣物×${relR}`); return `<span class="sv-recap-loot-harvest-badge" title="本局晶核与圣物收获（只读，零写入仓库）" style="margin-left:5px;padding:1px 6px;border-radius:999px;background:rgba(168,85,247,0.18);border:1px solid rgba(192,132,252,0.55);color:#e9d5ff;font-size:10.5px;">${partsR.join('·')}</span>`; } catch (_) { return ''; } })()}</div>` +
       (() => {
@@ -536,11 +570,12 @@
         let canMeta = false;
         try {
           const mObj = (typeof meta !== 'undefined' && meta) || window.meta || null;
-          canMeta = Number((mObj && (mObj.gold != null ? mObj.gold : mObj.shards)) || 0) >= 120 && Boolean(document.getElementById('btnMeta') || document.getElementById('metaOverlay'));
+          canMeta = Number((mObj && (mObj.gold != null ? mObj.gold : mObj.shards)) || 0) >= 120 && Boolean(_prGetEl('btnMeta') || _prGetEl('metaOverlay'));
         } catch (_) {}
-        return '<div class="sv-recap-actions"><button type="button" id="svCopyRecapBtn">📋 复制战报摘要</button>' +
-          (canMeta ? '<button type="button" id="svRecapMetaBtn" style="min-height:44px;padding:6px 10px;border-radius:9px;border:1px solid rgba(110,243,197,0.5);background:rgba(16,185,129,0.18);color:#6ef3c5;font:700 12px/1.2 system-ui,sans-serif;cursor:pointer;">🧬 强化基因</button>' : '') +
-          '<button type="button" id="svRecapReplayBtn">⚡ 一键再来同流派</button></div>';
+        const _enAct = !!(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
+        return '<div class="sv-recap-actions"><button type="button" id="svCopyRecapBtn">' + (_enAct ? '📋 Copy Summary' : '📋 复制战报摘要') + '</button>' +
+          (canMeta ? '<button type="button" id="svRecapMetaBtn" style="min-height:44px;padding:6px 10px;border-radius:9px;border:1px solid rgba(110,243,197,0.5);background:rgba(16,185,129,0.18);color:#6ef3c5;font:700 12px/1.2 system-ui,sans-serif;cursor:pointer;">' + (_enAct ? '🧬 Gene Lab' : '🧬 强化基因') + '</button>' : '') +
+          '<button type="button" id="svRecapReplayBtn">' + (_enAct ? '⚡ Replay Same Build' : '⚡ 一键再来同流派') + '</button></div>';
       })();
 
     box.setAttribute('data-new-records', String(newRecCount));
@@ -840,28 +875,45 @@
         const rCombos = Array.isArray(st && st.activeCombos) ? st.activeCombos.length : 0;
         const rSec = Math.max(1, Number(st && st.time) || 1);
         const rKpm = ((Number(st && st.kills) || 0) / rSec) * 60;
-        let recDesc = 'AOE连锁清屏 · 易合成超武';
-        let recTags = '🏷电弧·范围';
-        if (rCombos === 0) { recWeaponName = '特斯拉雷塔'; recDesc = 'AOE清屏稳健 · 冲刺首把超武'; recTags = '🏷电弧·范围'; }
-        else if (rKpm < 90) { recWeaponName = '棱镜折射激光'; recDesc = '高速折射连锁 · 拉升割草效率'; recTags = '🏷光束·连锁'; }
-        else { recWeaponName = '电磁狙击枪'; recDesc = '高伤单体破甲 · 速杀狂暴Boss'; recTags = '🏷穿透·破甲'; }
+        const _enRec = Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
+        let recLabel = '特斯拉雷塔', recDesc = 'AOE连锁清屏 · 易合成超武', recTags = '🏷电弧·范围';
+        if (rCombos === 0) {
+          recWeaponName = '特斯拉雷塔';
+          recLabel = _enRec ? 'Tesla Coil' : '特斯拉雷塔';
+          recDesc = _enRec ? 'Steady AOE clear · Fast first fusion' : 'AOE清屏稳健 · 冲刺首把超武';
+          recTags = _enRec ? '🏷Arc·AOE' : '🏷电弧·范围';
+        } else if (rKpm < 90) {
+          recWeaponName = '棱镜折射激光';
+          recLabel = _enRec ? 'Prism Laser' : '棱镜折射激光';
+          recDesc = _enRec ? 'High-speed chain beam · Boost KPM' : '高速折射连锁 · 拉升割草效率';
+          recTags = _enRec ? '🏷Beam·Chain' : '🏷光束·连锁';
+        } else {
+          recWeaponName = '电磁狙击枪';
+          recLabel = _enRec ? 'Rail Sniper' : '电磁狙击枪';
+          recDesc = _enRec ? 'High-burst pierce · Melt enraged Boss' : '高伤单体破甲 · 速杀狂暴Boss';
+          recTags = _enRec ? '🏷Pierce·Boss' : '🏷穿透·破甲';
+        }
         const curPref = sessionStorage.getItem('sv_replay_weapon_pref') || '';
         const isPicked = curPref === recWeaponName;
-        nextBuildRecHtml = `<div id="svRecapNextBuildRecRow" class="sv-recap-nextbuild-row"><span>🧭 下局推荐 <b style="color:#6ee7b7;">${recWeaponName}</b> <span id="svRecapNextBuildTags" style="padding:0 5px;border-radius:999px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.45);color:#7dd3fc;font-size:9.5px;white-space:nowrap;">${recTags}</span> · <span style="color:#a7f3d0;">${recDesc}</span></span><button id="svRecapPrefPickBtn" class="sv-recap-pref-btn" type="button">${isPicked ? '✓ 已预选' : '一键预选'}</button></div>`;
+        const lblNext = _enRec ? 'Next Build' : '下局推荐';
+        const lblPick = _enRec ? (isPicked ? '✓ Preset On' : 'One-Tap Preset') : (isPicked ? '✓ 已预选' : '一键预选');
+        nextBuildRecHtml = `<div id="svRecapNextBuildRecRow" class="sv-recap-nextbuild-row"><span>🧭 ${lblNext} <b style="color:#6ee7b7;">${recLabel}</b> <span id="svRecapNextBuildTags" style="padding:0 5px;border-radius:999px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.45);color:#7dd3fc;font-size:9.5px;white-space:nowrap;">${recTags}</span> · <span style="color:#a7f3d0;">${recDesc}</span></span><button id="svRecapPrefPickBtn" class="sv-recap-pref-btn" type="button">${lblPick}</button></div>`;
       } catch (_) {}
-      metaBox.innerHTML = `${goalLine}<div style="color:#bae6fd;margin-top:2px;">${diagText}</div>${progressBarHtml}${pbStripHtml}<div id="svRecapMetaBadgesGrid" class="sv-recap-meta-badges-grid">${dailyHtml}${streakHtml}${weeklyHtml}${titleHtml}</div>${nextBuildRecHtml}${metaNextHtml}${earlyHookHtml}`;
+      const _enDet = Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
+      metaBox.innerHTML = `${goalLine}<div style="color:#bae6fd;margin-top:2px;">${diagText}</div>${progressBarHtml}${nextBuildRecHtml}${metaGoalHtml}<details id="svRecapMoreDetails" style="margin-top:5px;"><summary style="cursor:pointer;font-size:11px;color:#94a3b8;user-select:none;">${_enDet ? '▸ Run Stats & Challenges' : '▸ 展开战绩与挑战明细'}</summary>${pbStripHtml}<div id="svRecapMetaBadgesGrid" class="sv-recap-meta-badges-grid">${dailyHtml}${streakHtml}${weeklyHtml}${titleHtml}</div>${metaNextHtml}${earlyHookHtml}</details>`;
       const prefBtn = metaBox.querySelector('#svRecapPrefPickBtn');
       if (prefBtn) {
         prefBtn.addEventListener('click', function () {
           try { sessionStorage.setItem('sv_replay_weapon_pref', recWeaponName); sessionStorage.setItem('sv_replay_weapon_pref_src', 'rec'); } catch (_) {}
-          prefBtn.textContent = '✓ 已预选';
+          const _enNow = Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
+          prefBtn.textContent = _enNow ? '✓ Preset On' : '✓ 已预选';
         });
       }
       const swBtn = metaBox.querySelector('#svRecapStarterSwitchBtn');
       if (swBtn) {
         swBtn.addEventListener('click', function () {
           try { sessionStorage.setItem('sv_replay_weapon_pref', '特斯拉雷塔'); sessionStorage.setItem('sv_replay_weapon_pref_src', 'starter'); } catch (_) {}
-          const restartBtn = document.getElementById('btnRestartOver');
+          const restartBtn = _prGetEl('btnRestartOver');
           if (restartBtn) restartBtn.click();
           else if (typeof startGame === 'function') startGame(false);
         });
@@ -874,10 +926,23 @@
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).catch(() => {});
         }
-        copyBtn.textContent = '✓ 已复制战报摘要';
+        copyBtn.textContent = (window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en') ? '✓ Copied Summary' : '✓ 已复制战报摘要';
         setTimeout(() => {
-          copyBtn.textContent = '📋 复制战报摘要';
+          copyBtn.textContent = (window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en') ? '📋 Copy Summary' : '📋 复制战报摘要';
         }, 1800);
+      });
+    }
+    const metaJumpBtn = box.querySelector('#svRecapMetaJumpBtn');
+    if (metaJumpBtn && !metaJumpBtn._svMetaBound) {
+      metaJumpBtn._svMetaBound = true;
+      metaJumpBtn.addEventListener('click', function () {
+        try {
+          const ov = _getOverOverlay();
+          if (ov) ov.classList.remove('show');
+          const nativeMetaBtn = _prGetEl('btnMeta');
+          if (nativeMetaBtn) nativeMetaBtn.click();
+          else { const mOv = _prGetEl('metaOverlay'); if (mOv) mOv.classList.add('show'); }
+        } catch (_) {}
       });
     }
     const metaBtn = box.querySelector('#svRecapMetaBtn');
@@ -885,12 +950,12 @@
       metaBtn._svMetaBound = true;
       metaBtn.addEventListener('click', function () {
         try {
-          const ov = document.getElementById('overOverlay');
+          const ov = _getOverOverlay();
           if (ov) ov.classList.remove('show');
-          const nativeMetaBtn = document.getElementById('btnMeta');
+          const nativeMetaBtn = _prGetEl('btnMeta');
           if (nativeMetaBtn) nativeMetaBtn.click();
           else {
-            const mOv = document.getElementById('metaOverlay');
+            const mOv = _prGetEl('metaOverlay');
             if (mOv) mOv.classList.add('show');
           }
         } catch (_) {}
@@ -904,7 +969,7 @@
           const diffKey = st && (st.selectedDiffId || st.diffId || st.diff || st.difficulty);
           if (diffKey) sessionStorage.setItem('sv_replay_diff_pref', String(diffKey));
         } catch (_) {}
-        const restartBtn = document.getElementById('btnRestartOver');
+        const restartBtn = _prGetEl('btnRestartOver');
         if (restartBtn) restartBtn.click();
         else if (typeof startGame === 'function') startGame(false);
       });
@@ -915,13 +980,11 @@
 
   // M410-C1: Landscape (max-height:460px) single-line compact #svPauseRunStats so buttons never get pushed down
   try {
-    const pStatSt = document.createElement('style');
-    pStatSt.textContent = '@media (max-height:460px){#svPauseRunStats{flex-wrap:nowrap!important;overflow-x:auto!important;white-space:nowrap!important;justify-content:flex-start!important;padding:3px 8px!important;margin:4px 0!important;font-size:10.5px!important;gap:6px 8px!important;scrollbar-width:none;}}';
-    document.head.appendChild(pStatSt);
+    _svCss('@media (max-height:460px){#svPauseRunStats{flex-wrap:nowrap!important;overflow-x:auto!important;white-space:nowrap!important;justify-content:flex-start!important;padding:3px 8px!important;margin:4px 0!important;font-size:10.5px!important;gap:6px 8px!important;scrollbar-width:none;}}');
   } catch (_) {}
 
   function renderPauseStats() {
-    const pov = document.getElementById('pauseOverlay');
+    const pov = _prGetEl('pauseOverlay');
     if (!pov || !pov.classList.contains('show')) return;
     const panel = pov.querySelector('.panel') || pov.firstElementChild;
     if (!panel) return;
@@ -938,7 +1001,7 @@
       strip = document.createElement('div');
       strip.id = 'svPauseRunStats';
       strip.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;margin:8px 0 6px;padding:6px 10px;border-radius:9px;background:rgba(15,23,48,0.82);border:1px solid rgba(125,211,252,0.3);color:#cbd5e1;font:700 11.5px/1.35 system-ui,-apple-system,sans-serif;max-width:100%;box-sizing:border-box;';
-      const buildBox = document.getElementById('pauseBuildPanel');
+      const buildBox = _prGetEl('pauseBuildPanel');
       if (buildBox && buildBox.parentNode === panel) panel.insertBefore(strip, buildBox);
       else panel.appendChild(strip);
     }
@@ -1077,7 +1140,12 @@
         }
       }
     } catch (_) {}
-    strip.innerHTML = `<span>⏱ ${mm}:${ss}</span><span>⚔ 击杀 <b style="color:#fde047">${kills}</b></span><span>🔫 武器 <b style="color:#7dd3fc">${wCnt}/6</b></span><span>⚡ 超武 <b style="color:#6ef3c5">${combos}</b></span>${gHtml}${evoGapHtml}${fusionLinkHtml}${pauseSetHtml}${pauseTagDistHtml}${pauseEssenceHtml}${pauseRelicHtml}${pauseKpmHtml}${pauseDashHtml}${pauseCritSpdHtml}${pauseDefHtml}`;
+    // M728 [红队·减法]: Collapse 10 secondary pause telemetry chips into <details id="svPauseMoreStats"> for clean 360x800 pause view
+    const _pauseExtraHtml = `${gHtml}${fusionLinkHtml}${pauseSetHtml}${pauseTagDistHtml}${pauseEssenceHtml}${pauseRelicHtml}${pauseKpmHtml}${pauseDashHtml}${pauseCritSpdHtml}${pauseDefHtml}`;
+    const _pauseDetailsHtml = _pauseExtraHtml
+      ? `<details id="svPauseMoreStats" style="width:100%;margin-top:2px;"><summary style="cursor:pointer;font-size:11px;color:#94a3b8;list-style:none;user-select:none;text-align:center;">▸ 展开局内属性明细</summary><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:5px 8px;margin-top:5px;">${_pauseExtraHtml}</div></details>`
+      : '';
+    strip.innerHTML = `<span>⏱ ${mm}:${ss}</span><span>⚔ 击杀 <b style="color:#fde047">${kills}</b></span><span>🔫 武器 <b style="color:#7dd3fc">${wCnt}/6</b></span><span>⚡ 超武 <b style="color:#6ef3c5">${combos}</b></span>${evoGapHtml}${_pauseDetailsHtml}`;
     const resumeBtn = document.getElementById('btnResume');
     if (resumeBtn && resumeBtn.parentElement) resumeBtn.parentElement.classList.add('sv-pause-sticky-actions');
   }
@@ -1089,7 +1157,7 @@
     renderRecap = function () {
       const res = _origRenderRecapM531.apply(this, arguments);
       try {
-        const host = document.getElementById('svRecapBadges') || document.getElementById('svPostRunRecap');
+        const host = _prGetEl('svRecapBadges') || _prGetEl('svPostRunRecap');
         if (host && !document.getElementById('svRecapBossTtkChip')) {
           const arr = Array.isArray(window.__svBossTtkSamples) ? window.__svBossTtkSamples : [];
           const avg = arr.length ? (arr.reduce(function (a, b) { return a + (Number(b) || 0); }, 0) / arr.length).toFixed(1) : null;
@@ -1099,25 +1167,8 @@
           chip.textContent = avg ? ('⚔ Boss均耗时 ' + avg + 's') : '⚔ Boss首战待破';
           host.appendChild(chip);
         }
-        if (host && !document.getElementById('svRecapCopyBtn')) {
-          const cp = document.createElement('button');
-          cp.id = 'svRecapCopyBtn';
-          cp.type = 'button';
-          cp.className = 'pill-opt';
-          cp.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:6px 12px;font-size:11.5px;margin:4px 0 2px 4px;border-color:rgba(56,189,248,0.6);color:#bae6fd;cursor:pointer;';
-          cp.textContent = '📋 复制战绩';
-          cp.addEventListener('click', function () {
-            try {
-              const baseTxt = typeof buildSummaryText === 'function' ? buildSummaryText() : '无限超载弹幕生存战绩';
-              const arr = Array.isArray(window.__svBossTtkSamples) ? window.__svBossTtkSamples : [];
-              const avg = arr.length ? (' | Boss均耗时 ' + (arr.reduce(function(a,b){return a+(Number(b)||0);},0)/arr.length).toFixed(1) + 's') : '';
-              const full = String(baseTxt) + avg;
-              if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(full).catch(function(){});
-              cp.textContent = '✅ 已复制战绩';
-              setTimeout(function () { try { cp.textContent = '📋 复制战绩'; } catch (_) {} }, 1800);
-            } catch (_) {}
-          });
-          host.appendChild(cp);
+        // R373 [红队·减法]: Deduplicated #svRecapCopyBtn (kept single #svCopyRecapBtn); still mount Next Archetype CTA
+        if (host) {
           try { if (window.__svPostRunRecap && window.__svPostRunRecap.ensureNextArchetypeBtn) window.__svPostRunRecap.ensureNextArchetypeBtn(host, ''); } catch (_) {}
         }
       } catch (_) {}
@@ -1137,10 +1188,10 @@
     recapNextArchetypeReady: true,
     getRecommendedNextArchetype: function (curId) {
       const pool = [
-        { id: 'rail_sniper', label: '电磁狙击流', desc: '高穿透远程清屏' },
-        { id: 'plasma_orbit', label: '星环护体流', desc: '近身环绕割草' },
-        { id: 'aegis_hammer', label: '雷盾反击流', desc: '硬抗弹幕反杀' },
-        { id: 'pulse_repeater', label: '脉冲速射流', desc: '高射速均衡开荒' }
+        { id: 'rail_sniper', label: '电磁狙击流', labelEn: 'Railgun Sniper', desc: '高穿透远程清屏' },
+        { id: 'plasma_orbit', label: '星环护体流', labelEn: 'Plasma Orbit', desc: '近身环绕割草' },
+        { id: 'aegis_hammer', label: '雷盾反击流', labelEn: 'Aegis Counter', desc: '硬抗弹幕反杀' },
+        { id: 'pulse_repeater', label: '脉冲速射流', labelEn: 'Pulse Repeater', desc: '高射速均衡开荒' }
       ];
       for (let i = 0; i < pool.length; i++) {
         if (pool[i].id !== curId) return pool[i];
@@ -1149,7 +1200,7 @@
     },
     ensureNextArchetypeBtn: function (container, curWeaponId) {
       try {
-        const host = container || document.getElementById('svRecapCopyBtn')?.parentElement;
+        const host = container || _prGetEl('svCopyRecapBtn')?.parentElement || _prGetEl('svPostRunRecap');
         if (!host) return false;
         let btn = document.getElementById('svRecapNextArchetypeBtn');
         const rec = this.getRecommendedNextArchetype(curWeaponId || '');
@@ -1167,14 +1218,17 @@
           });
           host.appendChild(btn);
         }
-        btn.textContent = '🚀 下局试玩：' + rec.label;
+        const _enNx = !!(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
+        btn.textContent = _enNx ? ('🚀 Next Run: ' + (rec.labelEn || rec.id)) : ('🚀 下局试玩：' + rec.label);
+        btn.dataset.labelZh = '🚀 下局试玩：' + rec.label;
+        btn.dataset.labelEn = '🚀 Next Run: ' + (rec.labelEn || rec.id);
         btn.dataset.archetype = rec.id;
         return true;
       } catch (_) { return false; }
     }, getMicroAchievements: function () { try { return JSON.parse(localStorage.getItem('sv_micro_ach_v1') || '{}'); } catch (_) { return {}; } }, recapCodexReadOnlyBadgeReady: true,
     renderRecapCodexBadge: function (container) {
       try {
-        const host = container || document.getElementById('svRecapCopyBtn')?.parentElement || document.getElementById('svPostRunRecap');
+        const host = container || _prGetEl('svCopyRecapBtn')?.parentElement || _prGetEl('svPostRunRecap');
         const meta = _readMetaSafePr();
         const vaultCnt = Array.isArray(meta.vaultGears) ? meta.vaultGears.length : 0;
         const unlockedCnt = Array.isArray(meta.unlockedWeapons) ? meta.unlockedWeapons.length : (Array.isArray(meta.codex) ? meta.codex.length : 0);
@@ -1187,13 +1241,14 @@
           badge.style.cssText = 'min-height:44px;min-width:44px;padding:6px 12px;border-radius:10px;border:1px solid rgba(147,197,253,0.55);background:rgba(30,58,138,0.28);color:#dbeafe;font:700 12px/1.25 system-ui,sans-serif;white-space:nowrap;cursor:pointer;';
           badge.addEventListener('click', function () {
             try {
-              const archBtn = document.getElementById('btnOpenArchive');
+              const archBtn = _prGetEl('btnOpenArchive');
               if (archBtn) archBtn.click();
             } catch (_) {}
           });
           host.appendChild(badge);
         }
-        badge.textContent = '📖 图鉴 ' + unlockedCnt + ' · 🛡金库只读守护 ' + vaultCnt + '件';
+        const _enCx = !!(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
+        badge.textContent = _enCx ? ('📖 Codex ' + unlockedCnt + ' · 🛡 Vault ' + vaultCnt) : ('📖 图鉴 ' + unlockedCnt + ' · 🛡 仓库 ' + vaultCnt + ' 件');
         badge.dataset.readOnly = '1';
         return { rendered: true, readOnly: true, vaultCnt: vaultCnt, unlockedCnt: unlockedCnt };
       } catch (_) { return { rendered: false, readOnly: true, vaultCnt: 0, unlockedCnt: 0 }; }
@@ -1201,7 +1256,7 @@
     recapNewVaultGearBadgeReady: true,
     renderRecapNewVaultGearBadge: function (newGears) {
       try {
-        const panel = document.querySelector('#overOverlay .panel') || document.getElementById('svPostRunRecap');
+        const panel = document.querySelector('#overOverlay .panel') || _prGetEl('svPostRunRecap');
         const list = Array.isArray(newGears) ? newGears : [];
         const meta = _readMetaSafePr();
         const vaultTotal = Array.isArray(meta.vaultGears) ? meta.vaultGears.length : 0;
@@ -1218,8 +1273,8 @@
           else panel.appendChild(badge);
         }
         badge.textContent = added > 0
-          ? ('🛡 本局新增入库神装 ' + added + ' 件 · 仓库共守护 ' + vaultTotal + ' 件（只读锁定）')
-          : ('🛡 仓库神装只读守护 ' + vaultTotal + ' 件 · 本局零损耗');
+          ? ('🛡 本局新增入库神装 ' + added + ' 件 · 仓库共藏 ' + vaultTotal + ' 件')
+          : ('🛡 仓库共藏神装 ' + vaultTotal + ' 件');
         return { rendered: true, readOnly: true, added: added, vaultTotal: vaultTotal };
       } catch (_) { return { rendered: false, readOnly: true, added: 0, vaultTotal: 0 }; }
     },
@@ -1240,7 +1295,7 @@
     window.__svPostRunRecap.overDpsChampionStripReady = true;
     window.__svPostRunRecap.renderOverDpsChampionStrip = function (mockData) {
       try {
-        const ov = document.getElementById('overOverlay');
+        const ov = _getOverOverlay();
         const panel = ov ? (ov.querySelector('.panel') || ov.firstElementChild) : null;
         if (!panel) return { rendered: false, readOnly: true };
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
@@ -1314,12 +1369,14 @@
     window.__svPostRunRecap.overPeakPowerStripReady = true;
     function renderOverCompactSummary() {
       try {
-        const ov = document.getElementById('overOverlay');
+        const ov = _getOverOverlay();
         if (!ov) return { rendered: false, readOnly: true };
         const panel = ov.querySelector('.panel') || ov;
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
-        const graze = (window.__svGrazeOverdrive && typeof window.__svGrazeOverdrive.getStats === 'function')
-          ? window.__svGrazeOverdrive.getStats() : { bestGrazeChain: 0 };
+        const _gMod = (window.__svGraze && typeof window.__svGraze.getStats === 'function')
+          ? window.__svGraze
+          : ((window.__svGrazeOverdrive && typeof window.__svGrazeOverdrive.getStats === 'function') ? window.__svGrazeOverdrive : null);
+        const graze = _gMod ? _gMod.getStats() : { bestGrazeChain: 0 };
         const bestChain = Number(graze.bestGrazeChain || 0);
         const bossKills = Number((st.stats && st.stats.bossKills) || st.bossKills || 0);
         const sec = Math.max(0, Math.round(Number(st.time || st.elapsed || 0)));
@@ -1354,6 +1411,90 @@
     window.__svPostRunRecap.renderOverPeakPowerStrip = renderOverCompactSummary;
     watchRecapOverlay('overOverlay', function (el) {
       if (el.classList.contains('show')) renderOverCompactSummary();
+    });
+  } catch (_) {}
+
+  // R352 [蓝队·加法] BP-R352-2: Next Meta Milestone Gap Preview in #overOverlay & #metaOverlay (zero timers, zero start-screen bloat)
+  try {
+    function computeNextMetaMilestone() {
+      const st = (typeof state !== 'undefined' && state) ? state : window.state;
+      const gd = (typeof GAME_DATA !== 'undefined' && GAME_DATA) ? GAME_DATA : window.GAME_DATA;
+      if (!st || !st.meta || !gd || !Array.isArray(gd.META_UPGRADES)) return null;
+      const shards = Math.max(0, Math.floor(Number(st.meta.shards) || 0));
+      const lvMap = (st.meta.lv && typeof st.meta.lv === 'object') ? st.meta.lv : {};
+      let best = null;
+      for (let i = 0; i < gd.META_UPGRADES.length; i++) {
+        const u = gd.META_UPGRADES[i];
+        if (!u || !u.id) continue;
+        const lv = Math.max(0, Math.floor(Number(lvMap[u.id]) || 0));
+        const maxLv = Number(u.max) || 1;
+        if (lv >= maxLv) continue;
+        let cost = 0;
+        if (typeof getMetaUpgradeCost === 'function') {
+          cost = Math.max(1, Math.floor(Number(getMetaUpgradeCost(u, lv)) || 0));
+        } else {
+          cost = Math.max(1, Math.floor((Number(u.baseCost) || 20) * Math.pow(Number(u.costScale) || 1.35, lv)));
+        }
+        const gap = Math.max(0, cost - shards);
+        if (!best || gap < best.gap || (gap === best.gap && cost < best.cost)) {
+          best = { id: u.id, name: String(u.name || u.id), lv: lv, nextLv: lv + 1, cost: cost, shards: shards, gap: gap };
+        }
+      }
+      return best;
+    }
+    function renderNextMetaMilestoneIn(overlayId, anchorSelector) {
+      try {
+        const ov = document.getElementById(overlayId);
+        if (!ov || !ov.classList.contains('show')) return null;
+        const info = computeNextMetaMilestone();
+        if (!info) return null;
+        const barId = overlayId === 'metaOverlay' ? 'svMetaMilestoneBar' : 'svOverMilestoneBar';
+        let bar = document.getElementById(barId);
+        if (!bar) {
+          bar = document.createElement('div');
+          bar.id = barId;
+          bar.style.cssText = 'margin:6px 0 8px;padding:6px 11px;border-radius:10px;background:rgba(20,16,46,0.88);border:1px solid rgba(196,149,255,0.42);color:#e9d5ff;font:600 12px/1.4 system-ui,sans-serif;max-width:100%;box-sizing:border-box;word-break:break-word;text-align:left;';
+          const anchor = ov.querySelector(anchorSelector);
+          if (anchor && anchor.parentNode) anchor.insertAdjacentElement('beforebegin', bar);
+          else {
+            const panel = ov.querySelector('.panel') || ov;
+            panel.appendChild(bar);
+          }
+        }
+        const _isEnMs = Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
+        if (info.gap === 0) {
+          bar.style.borderColor = 'rgba(110,243,197,0.62)';
+          bar.style.color = '#a7f3d0';
+          bar.textContent = _isEnMs
+            ? ('🧬 Gene Lab Upgrade Ready: ' + info.name + ' Lv.' + info.lv + '→' + info.nextLv + ' (Cost ◆' + info.cost + ' · Have ◆' + info.shards + ')')
+            : ('🧬 基因库可立即升级：「' + info.name + '」Lv.' + info.lv + '→' + info.nextLv + '（消耗 ◆' + info.cost + ' · 当前 ◆' + info.shards + '）');
+        } else {
+          bar.style.borderColor = 'rgba(196,149,255,0.42)';
+          bar.style.color = '#e9d5ff';
+          bar.textContent = _isEnMs
+            ? ('🎯 Next Meta Goal: ' + info.name + ' Lv.' + info.lv + '→' + info.nextLv + ' — ◆' + info.gap + ' Shards needed (' + info.shards + '/' + info.cost + ')')
+            : ('🎯 下一局外目标：「' + info.name + '」Lv.' + info.lv + '→' + info.nextLv + '，还差 ◆' + info.gap + ' 基因碎片（' + info.shards + '/' + info.cost + '）');
+        }
+        return info;
+      } catch (_) { return null; }
+    }
+    window.SurvivorModules = window.SurvivorModules || {};
+    window.SurvivorModules.postrunRecap = window.SurvivorModules.postrunRecap || {};
+    window.SurvivorModules.postrunRecap.renderNextMetaMilestone = function () {
+      return {
+        over: renderNextMetaMilestoneIn('overOverlay', '#overBody'),
+        meta: renderNextMetaMilestoneIn('metaOverlay', '#metaGrid')
+      };
+    };
+    // R354 BP-R354-1 [红队·减法]: Route overOverlay/metaOverlay watch through shared window.__svObserveDom (-2 MO)
+    ['overOverlay', 'metaOverlay'].forEach(function (oid) {
+      const el = document.getElementById(oid);
+      if (!el || typeof window.__svObserveDom !== 'function') return;
+      window.__svObserveDom(el, { attributes: true, attributeFilter: ['class'] }, function () {
+        if (el.classList.contains('show')) {
+          renderNextMetaMilestoneIn(oid, oid === 'metaOverlay' ? '#metaGrid' : '#overBody');
+        }
+      });
     });
   } catch (_) {}
 })();

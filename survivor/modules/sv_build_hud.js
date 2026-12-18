@@ -6,6 +6,13 @@
  */
 (function () {
   'use strict';
+  // M719 [红队·减法]: Fold module dynamic <style> into shared #svSharedModuleCss
+  function _svCss(css) {
+    if (typeof window.__svInjectCss === 'function') { window.__svInjectCss(css); return; }
+    let s = document.getElementById('svSharedModuleCss');
+    if (!s) { s = document.createElement('style'); s.id = 'svSharedModuleCss'; (document.head || document.documentElement).appendChild(s); }
+    s.textContent += '\n' + css;
+  }
 
   // M649 + M704 [红队·减法]: Route overlay watch through shared window.__svObserveDom (-1 MO)
   const _bhWatchers = new Map();
@@ -31,11 +38,20 @@
   if (typeof window === 'undefined' || window.__SV_BUILD_HUD_INIT__) return;
   window.__SV_BUILD_HUD_INIT__ = true;
 
+  // R366 BP-R366-2 [红队·减法]: Connected-node DOM cache for Build HUD lookups
+  const _bhElCache = Object.create(null);
+  function _bhGetEl(id) {
+    const c = _bhElCache[id];
+    if (c && c.isConnected) return c;
+    const el = document.getElementById(id);
+    if (el && el.isConnected) _bhElCache[id] = el;
+    return el;
+  }
+
   let expanded = false;
   try { expanded = sessionStorage.getItem('sv_build_hud_open') === '1'; } catch (_) {}
 
-  const style = document.createElement('style');
-  style.textContent = `
+  _svCss(`
     #svBuildHudBtn {
       position: fixed;
       left: 12px;
@@ -105,8 +121,7 @@
     @media (max-width: 520px) and (min-height: 500px) {
       #svBuildHudPanel.open { max-height: calc(100vh - 260px); overflow-y: auto; pointer-events: auto; }
     }
-  `;
-  document.head.appendChild(style);
+  `);
 
   const btn = document.createElement('button');
   btn.type = 'button';
@@ -191,11 +206,11 @@
       btn.setAttribute('aria-label', '构筑面板：已激活超武' + comboBadgeCnt + '项' + (oneLvTag ? '，有武器距进化仅差1级' : ''));
 
       const portraitBossDocked = Boolean(window.innerWidth <= 560 && window.innerHeight > 460);
-      const clarity = document.getElementById('svClarityBtn');
+      const clarity = _bhGetEl('svClarityBtn');
       if (portraitBossDocked) {
         btn.style.top = '';
         const brDock = btn.getBoundingClientRect();
-        const bwEl = document.getElementById('bossBarWrap');
+        const bwEl = _bhGetEl('bossBarWrap');
         const bwBottom = (bwEl && getComputedStyle(bwEl).display !== 'none') ? Math.round(bwEl.getBoundingClientRect().bottom) : 128;
         const minTop = Math.max(112, bwBottom + 6);
         const availH = Math.max(120, Math.round((brDock.top || 630) - minTop - 8));
@@ -222,7 +237,7 @@
         }
       }
 
-      const tutCardEl = document.getElementById('tutCard');
+      const tutCardEl = _bhGetEl('tutCard');
       const tutBlocksLandscape = window.innerHeight <= 460 && Boolean(tutCardEl && tutCardEl.offsetWidth > 0);
       if (expanded && !tutBlocksLandscape) {
         panel.classList.add('open');
@@ -561,8 +576,8 @@
     function onOutsideTapM528(ev) {
       if (!expanded) return;
       const t = ev.target;
-      const pEl = document.getElementById('svBuildHudPanel');
-      const bEl = document.getElementById('svBuildHudBtn');
+      const pEl = _bhGetEl('svBuildHudPanel');
+      const bEl = _bhGetEl('svBuildHudBtn');
       if (!t || (pEl && pEl.contains(t)) || (bEl && bEl.contains(t))) return;
       expanded = false;
       if (pEl) pEl.classList.remove('open');
@@ -579,22 +594,24 @@
     window.__svBuildHud.buildHudOneAwayFusionReady = true;
     window.__svBuildHud.getOneAwayFusionHint = function (ownedIds) {
       const list = Array.isArray(ownedIds) ? ownedIds : [];
+      const isEn = Boolean((window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en') || (typeof localStorage !== 'undefined' && localStorage.getItem('sv_lang_v1') === 'en'));
       const pairs = [
-        ['pulse_repeater', 'arc_coil', '雷霆脉冲炮'],
-        ['plasma_orbit', 'frost_nova', '极寒星环'],
-        ['rail_sniper', 'void_lance', '奇点裂解炮'],
-        ['aegis_hammer', 'solar_flare', '炽阳神锤']
+        ['pulse_repeater', 'arc_coil', '雷霆脉冲炮', 'Thunder Pulse'],
+        ['plasma_orbit', 'frost_nova', '极寒星环', 'Frost Halo'],
+        ['rail_sniper', 'void_lance', '奇点裂解炮', 'Singularity Lance'],
+        ['aegis_hammer', 'solar_flare', '炽阳神锤', 'Solar Aegis']
       ];
       for (let i = 0; i < pairs.length; i++) {
-        const a = pairs[i][0], b = pairs[i][1], name = pairs[i][2];
+        const a = pairs[i][0], b = pairs[i][1], name = isEn ? pairs[i][3] : pairs[i][2];
+        const prefix = isEn ? '★ 1-Away Fusion: ' : '★ 差1件融合：';
         const hasA = list.includes(a), hasB = list.includes(b);
-        if (hasA && !hasB) return { missing: b, target: name, label: '★ 差1件融合：' + name };
-        if (hasB && !hasA) return { missing: a, target: name, label: '★ 差1件融合：' + name };
+        if (hasA && !hasB) return { missing: b, target: name, label: prefix + name };
+        if (hasB && !hasA) return { missing: a, target: name, label: prefix + name };
       }
       return null;
     };
     window.__svBuildHud.renderOneAwayTag = function (ownedIds) {
-      const panel = document.getElementById('svBuildHudPanel');
+      const panel = _bhGetEl('svBuildHudPanel');
       if (!panel) return false;
       let tag = document.getElementById('svBuildOneAwayTag');
       const hint = window.__svBuildHud.getOneAwayFusionHint(ownedIds);
@@ -615,7 +632,7 @@
     window.__svBuildHud.weaponDpsShareBarsReady = true;
     window.__svBuildHud.renderWeaponDpsShareBars = function (entries) {
       try {
-        const panel = document.getElementById('svBuildHudPanel');
+        const panel = _bhGetEl('svBuildHudPanel');
         if (!panel) return { rendered: false, count: 0 };
         const list = (Array.isArray(entries) ? entries : []).filter((e) => e && e.name);
         let box = document.getElementById('svBuildDpsShareList');
@@ -662,16 +679,23 @@
     window.__svBuildHud.pauseFusionRoadmapCardReady = true;
     window.__svBuildHud.renderPauseFusionRoadmapCard = function (weapons) {
       try {
-        const panel = document.querySelector('#pauseOverlay .panel') || document.getElementById('pauseOverlay');
+        const panel = document.querySelector('#pauseOverlay .panel') || _bhGetEl('pauseOverlay');
         if (!panel) return { rendered: false, readOnly: true, count: 0 };
         let card = document.getElementById('svPauseFusionRoadmap');
         if (!card) {
           card = document.createElement('div');
           card.id = 'svPauseFusionRoadmap';
           card.setAttribute('data-readonly', 'true');
-          card.style.cssText = 'margin:8px 0 6px;padding:8px 10px;border-radius:10px;background:rgba(15,23,42,0.72);border:1px solid rgba(110,243,197,0.32);text-align:left;max-width:100%;box-sizing:border-box;';
-          const anchor = panel.children && panel.children.length > 1 ? panel.children[1] : null;
-          if (anchor) panel.insertBefore(card, anchor); else panel.appendChild(card);
+          card.style.cssText = 'margin:6px 0 4px;padding:7px 9px;border-radius:10px;background:rgba(15,23,42,0.72);border:1px solid rgba(110,243,197,0.32);text-align:left;max-width:100%;box-sizing:border-box;';
+        }
+        const moreHost = document.getElementById('svPauseMoreStats');
+        const buildBox = document.getElementById('pauseBuildPanel');
+        if (moreHost) {
+          if (card.parentNode !== moreHost) moreHost.appendChild(card);
+        } else if (buildBox && buildBox.parentNode === panel) {
+          if (card.parentNode !== panel || card.previousElementSibling !== buildBox) buildBox.insertAdjacentElement('afterend', card);
+        } else if (card.parentNode !== panel) {
+          panel.appendChild(card);
         }
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
         const gdWep = (typeof GAME_DATA !== 'undefined' && GAME_DATA && GAME_DATA.WEAPONS) ? GAME_DATA.WEAPONS : {};
@@ -697,7 +721,7 @@
         card.innerHTML = '';
         const hdr = document.createElement('div');
         hdr.style.cssText = 'font:700 11.5px/1.3 system-ui,sans-serif;color:#6ef3c5;margin-bottom:5px;display:flex;justify-content:space-between;align-items:center;';
-        hdr.textContent = '★ 实时武器融合路线速览（只读）';
+        hdr.textContent = '★ 武器融合路线速览';
         card.appendChild(hdr);
         rows.forEach(function (r) {
           const lv = Number(r.level || 1);
@@ -729,7 +753,7 @@
     window.__svBuildHud.buildSetProgressReady = true;
     window.__svBuildHud.renderBuildSetProgressStrip = function (mockEquip) {
       try {
-        const ov = document.getElementById('buildOverlay');
+        const ov = _bhGetEl('buildOverlay');
         const panel = ov ? (ov.querySelector('.panel') || ov.firstElementChild) : null;
         if (!panel) return { rendered: false, readOnly: true, sets: 0 };
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
@@ -740,7 +764,7 @@
           if (g && g.set) counts[g.set] = (counts[g.set] || 0) + 1;
         });
         const sorted = Object.entries(counts).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3);
-        let box = document.getElementById('svBuildSetProgressStrip');
+        let box = _bhGetEl('svBuildSetProgressStrip');
         if (!box) {
           box = document.createElement('div');
           box.id = 'svBuildSetProgressStrip';
@@ -751,7 +775,7 @@
           else panel.insertBefore(box, panel.firstChild);
         }
         if (!sorted.length) {
-          box.textContent = '🧩 套装羁绊进度（只读）：尚未穿戴套装 · 凑齐同套装 2 / 4 / 6 件激活质变';
+          box.textContent = '🧩 套装羁绊进度：尚未穿戴套装 · 凑齐同套装 2 / 4 / 6 件激活质变';
         } else {
           const parts = sorted.map(function (kv) {
             const sid = kv[0], cnt = kv[1];
@@ -760,7 +784,7 @@
             const tag = cnt >= 6 ? '6/6满' : (cnt + '/' + nextTier + '件');
             return sname + ' ' + tag;
           });
-          box.textContent = '🧩 套装进度（只读）：' + parts.join(' · ');
+          box.textContent = '🧩 套装进度：' + parts.join(' · ');
         }
         return { rendered: true, readOnly: true, sets: sorted.length, text: box.textContent };
       } catch (_) { return { rendered: false, readOnly: true, sets: 0 }; }
@@ -776,7 +800,7 @@
     window.__svBuildHud.pauseEvoGapStripReady = true;
     window.__svBuildHud.renderPauseEvoGapStrip = function () {
       try {
-        const ov = document.getElementById('pauseOverlay');
+        const ov = _bhGetEl('pauseOverlay');
         if (!ov) return { rendered: false, readOnly: true, count: 0 };
         const panel = ov.querySelector('.panel') || ov;
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
@@ -794,23 +818,13 @@
           }
         });
         nearList.sort(function (a, b) { return a.gap - b.gap; });
-        let strip = document.getElementById('svM617PauseEvoGapStrip');
-        if (!strip) {
-          strip = document.createElement('div');
-          strip.id = 'svM617PauseEvoGapStrip';
-          strip.setAttribute('data-readonly', 'true');
-          strip.style.cssText = 'margin:6px 0;padding:5px 10px;border-radius:10px;background:rgba(15,23,42,0.78);border:1px solid rgba(251,191,36,0.42);color:#fde68a;font:600 12px/1.35 system-ui,sans-serif;max-width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
-          const head = panel.querySelector('.panel-head, h2, h3');
-          if (head && head.parentNode === panel) head.insertAdjacentElement('afterend', strip);
-          else panel.insertBefore(strip, panel.firstChild);
-        }
-        if (nearList.length === 0) {
-          strip.textContent = '🔥 进化规划（只读）：当前武器均在成长中，优先堆高核心主武冲刺满级融合';
-        } else {
-          const txt = nearList.slice(0, 3).map(function (it) { return it.name + '(差' + it.gap + '级满)'; }).join(' · ');
-          strip.textContent = '🔥 临近满级进化（只读）：' + txt;
-        }
-        return { rendered: true, readOnly: true, count: nearList.length, text: strip.textContent };
+        // R350 [红队·减法]: Remove redundant #svM617PauseEvoGapStrip above pause title (covered by #svPauseFusionRoadmap)
+        const oldStrip = document.getElementById('svM617PauseEvoGapStrip');
+        if (oldStrip) oldStrip.remove();
+        const summaryTxt = nearList.length === 0
+          ? '🔥 进化规划：当前武器均在成长中，优先堆高核心主武冲刺满级融合'
+          : ('🔥 临近满级进化：' + nearList.slice(0, 3).map(function (it) { return it.name + '(差' + it.gap + '级满)'; }).join(' · '));
+        return { rendered: true, readOnly: true, count: nearList.length, text: summaryTxt };
       } catch (_) { return { rendered: false, readOnly: true, count: 0 }; }
     };
     watchBuildOverlay('pauseOverlay', function (el) {
@@ -827,7 +841,7 @@
     window.__svBuildHud.buildSetResonanceTagReady = true;
     function renderBuildCompactStatus() {
       try {
-        const ov = document.getElementById('buildOverlay');
+        const ov = _bhGetEl('buildOverlay');
         if (!ov) return { rendered: false, readOnly: true, slots: 0, supers: 0, activeSets: 0, totalSetPieces: 0 };
         const panel = ov.querySelector('.panel') || ov;
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
@@ -852,7 +866,7 @@
           box.id = 'svBuildCompactStatusStrip';
           box.setAttribute('data-readonly', 'true');
           box.style.cssText = 'margin:4px 0 6px;padding:5px 10px;border-radius:10px;background:rgba(15,23,42,0.8);border:1px solid rgba(56,189,248,0.42);color:#bae6fd;font:600 11.5px/1.35 system-ui,sans-serif;max-width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
-          const anchor = document.getElementById('svBuildSetProgressStrip') || panel.querySelector('.panel-head, h2, h3');
+          const anchor = _bhGetEl('svBuildSetProgressStrip') || panel.querySelector('.panel-head, h2, h3');
           if (anchor && anchor.parentNode === panel) anchor.insertAdjacentElement('afterend', box);
           else panel.insertBefore(box, panel.firstChild);
         }

@@ -4,12 +4,19 @@
  * - Renders high-contrast white-core + neon-crimson warning halo over enemyBullets when clarity mode is active
  */
 (function () {
+  // M719 [红队·减法]: Fold module dynamic <style> into shared #svSharedModuleCss
+  function _svCss(css) {
+    if (typeof window.__svInjectCss === 'function') { window.__svInjectCss(css); return; }
+    let s = document.getElementById('svSharedModuleCss');
+    if (!s) { s = document.createElement('style'); s.id = 'svSharedModuleCss'; (document.head || document.documentElement).appendChild(s); }
+    s.textContent += '\n' + css;
+  }
   if (typeof window === 'undefined' || window.__SV_READABILITY_INIT__) return;
   window.__SV_READABILITY_INIT__ = true;
 
   const PREF_KEY = 'sv_auto_clarity_v1';
   const svVfxSprites = {};
-  ['boss_warn_ring', 'crit_starburst', 'hit_spark', 'levelup_ring', 'levelup_ring_flipbook', 'enemy_bullet_orb', 'shield_pulse_ring'].forEach(function (k) {
+  ['boss_warn_ring', 'crit_starburst', 'hit_spark', 'levelup_ring', 'levelup_ring_flipbook', 'shield_pulse_ring'].forEach(function (k) {
     const img = new Image();
     img.src = '../assets/survivor_vfx/' + k + '.webp';
     svVfxSprites[k] = img;
@@ -23,18 +30,18 @@
     if (raw === '0') autoClarity = false;
   } catch (_) {}
 
+  let _readCssInjected = false;
   function injectStyle() {
-    if (document.getElementById('svReadabilityStyle')) return;
-    const style = document.createElement('style');
-    style.id = 'svReadabilityStyle';
-    style.textContent =
+    if (_readCssInjected) return;
+    _readCssInjected = true;
+    _svCss(
       '#svClarityBtn{position:fixed;left:12px;top:84px;z-index:8790;min-width:44px;min-height:40px;max-width:calc(100vw - 24px);padding:0 11px;border-radius:999px;border:1px solid rgba(110,243,197,0.45);background:rgba(12,14,34,0.85);color:#cbd5e1;font:600 11.5px/1 system-ui,sans-serif;cursor:pointer;display:none;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 12px rgba(0,0,0,0.4);backdrop-filter:blur(6px);}' + '@media(max-width:480px){#svClarityBtn{max-width:calc(100vw - 120px);}}' +
       '#svClarityBtn.in-combat{display:flex;}' +
       '@keyframes svClarityGlow{0%,100%{box-shadow:0 4px 12px rgba(0,0,0,0.4),0 0 0 0 rgba(110,243,197,0.35);}50%{box-shadow:0 4px 12px rgba(0,0,0,0.4),0 0 10px 2px rgba(110,243,197,0.45);}}' +
       '#svClarityBtn.active{border-color:#6ef3c5;background:rgba(16,52,64,0.92);color:#ecfeff;animation:svClarityGlow 2.4s ease-in-out infinite;}' +
-      '#svClarityBtn.active.sv-eco{animation:none;}' + '#svClarityBtn.active.sv-dense-glow{border-color:#38bdf8;box-shadow:0 0 18px rgba(56,189,248,0.68),inset 0 0 8px rgba(125,211,252,0.28);}' + '#svClarityBtn.sv-suggest-pulse{animation:svClarityGlow 1.3s ease-in-out infinite;border-color:#38bdf8;color:#e0f2fe;}' + '#svClarityBtn.sv-suggest-150{border-color:#fb7185;box-shadow:0 0 12px rgba(251,113,133,0.55);color:#ffe4e6;}' + '#svClarityBtn.sv-boss-hint::after{content:"";position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:#ff2a5f;box-shadow:0 0 8px rgba(255,42,95,0.9);pointer-events:none;}';
-    // Unified 4-corner in-game HUD layout (PC / Mobile Portrait / Mobile Landscape)
-    style.textContent += ''
+      '#svClarityBtn.active.sv-eco{animation:none;}' + '#svClarityBtn.active.sv-dense-glow{border-color:#38bdf8;box-shadow:0 0 18px rgba(56,189,248,0.68),inset 0 0 8px rgba(125,211,252,0.28);}' + '#svClarityBtn.sv-suggest-pulse{animation:svClarityGlow 1.3s ease-in-out infinite;border-color:#38bdf8;color:#e0f2fe;}' + '#svClarityBtn.sv-suggest-150{border-color:#fb7185;box-shadow:0 0 12px rgba(251,113,133,0.55);color:#ffe4e6;}' + '#svClarityBtn.sv-boss-hint::after{content:"";position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:#ff2a5f;box-shadow:0 0 8px rgba(255,42,95,0.9);pointer-events:none;}'
+      // Unified 4-corner in-game HUD layout (PC / Mobile Portrait / Mobile Landscape)
+      + ''
       + '@media (min-width:901px) and (min-height:461px){'
       + '#svGrazePill{left:14px!important;top:80px!important;transform:none!important;font-size:10.5px!important;padding:3px 9px!important;}'
       + '#svClarityBtn{top:auto!important;bottom:74px!important;left:120px!important;min-height:34px!important;padding:0 10px!important;font-size:11px!important;}'
@@ -51,15 +58,15 @@
       + '@media (max-width:560px) and (min-height:500px){'
       + '#svGrazePill{left:8px!important;top:auto!important;bottom:max(216px,calc(env(safe-area-inset-bottom,0px) + 212px))!important;transform:none!important;font-size:9.5px!important;padding:2px 7px!important;}'
       + '#hud .mobile-actions{margin-bottom:38px!important;}'
-      + '#svFeedbackBtn{right:6px!important;bottom:6px!important;min-width:36px!important;min-height:36px!important;padding:0 8px!important;font-size:10.5px!important;opacity:0.56;}'
+      + '#hudFps{display:none!important;}#svFeedbackBtn{right:6px!important;bottom:6px!important;min-width:36px!important;min-height:36px!important;padding:0 8px!important;font-size:10.5px!important;opacity:0.56;}'
+      + '#toastBox{left:84px!important;right:108px!important;bottom:max(118px,calc(env(safe-area-inset-bottom,0px) + 114px))!important;max-width:calc(100vw - 192px)!important;}'
       + '}'
       + '@media (max-height:460px){'
       + '#svGrazePill{left:10px!important;top:64px!important;transform:none!important;font-size:9.5px!important;padding:2px 7px!important;}'
       + '#svClarityBtn{top:auto!important;bottom:58px!important;left:108px!important;min-height:34px!important;padding:0 9px!important;font-size:10.5px!important;}'
       + '#svBuildHudBtn{top:auto!important;bottom:58px!important;left:228px!important;min-height:34px!important;padding:0 9px!important;font-size:10.5px!important;}'
       + '#svBuildHudPanel{top:auto!important;bottom:96px!important;left:108px!important;}'
-      + '}';
-    document.head.appendChild(style);
+      + '}');
   }
 
   function injectToggle() {
@@ -89,7 +96,8 @@
       btn.dataset.clarity = active ? 'on' : 'off';
       btn.dataset.mode = active ? 'clarity' : 'vivid';
       const finePtr = Boolean(window.innerWidth >= 900 && window.innerHeight >= 520 && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
-      const bossGuardTxt = (inCombat && active && typeof state !== 'undefined' && state && state.bossSpawned && !state.bossDefeated && !state.ecoMode) ? ' · 🛡Boss护航' : '';
+      const _narrowMob = window.innerWidth <= 560;
+      const bossGuardTxt = (!_narrowMob && inCombat && active && typeof state !== 'undefined' && state && state.bossSpawned && !state.bossDefeated && !state.ecoMode) ? ' · 🛡Boss护航' : '';
       btn.setAttribute('data-boss-guard', bossGuardTxt ? '1' : '0');
       const _rdMaxHp0 = (typeof state !== 'undefined' && state && state.player) ? Number((state.player.stats && state.player.stats.maxHp) || state.player.maxHp || 0) : 0;
       const isLowHp = Boolean(inCombat && active && _rdMaxHp0 > 0 && (state.player.hp / _rdMaxHp0) <= 0.35 && !state.ecoMode);
@@ -255,10 +263,12 @@
         }
         const res = origRender.apply(this, arguments);
         try {
+          const _svHasBossR352 = Boolean(typeof state !== 'undefined' && state && (state.boss || (state.activeBoss && !state.activeBoss.dead) || (Array.isArray(state.enemies) && state.enemies.some(e => e && e.isBoss && e.hp > 0))));
+          const _svDenseBulletsR352 = Boolean(typeof state !== 'undefined' && state && Array.isArray(state.enemyBullets) && state.enemyBullets.length >= 20);
           if (
             typeof state !== 'undefined' && state &&
             state.mode === 'play' &&
-            state.settings && state.settings.tacticalClarity &&
+            ((state.settings && state.settings.tacticalClarity) || _svHasBossR352 || _svDenseBulletsR352) &&
             Array.isArray(state.enemyBullets) && state.enemyBullets.length > 0 &&
             typeof ctx !== 'undefined' && ctx &&
             typeof canvas !== 'undefined' && canvas
@@ -267,6 +277,8 @@
             const dpr = window.devicePixelRatio || 1;
             const vw = canvas.width / dpr;
             const vh = canvas.height / dpr;
+            const camX = state.cam ? state.cam.x : 0;
+            const camY = state.cam ? state.cam.y : 0;
             const cullW = (vw / zoom) * 0.56 + 60;
             const cullH = (vh / zoom) * 0.56 + 60;
 
@@ -274,26 +286,60 @@
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.translate(vw * 0.5, vh * 0.5);
             ctx.scale(zoom, zoom);
-            ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
+            ctx.translate(-camX, -camY);
             ctx.globalCompositeOperation = 'source-over';
             ctx.lineWidth = 2.2;
             ctx.strokeStyle = '#ff2a5f';
             ctx.fillStyle = '#ffffff';
 
+            // R359 BP-R359-2 [红队·减法]: Unified zero-alloc batched Canvas enemyBullets (pruned canDrawOrb + duplicate M418-C2 pass)
             const list = state.enemyBullets;
+            const clarityRingOn = Boolean(state.settings && state.settings.tacticalClarity);
+            const tau = Math.PI * 2;
+            const vis = window.__svEbBatchBuf || (window.__svEbBatchBuf = []);
+            const eVis = window.__svEbEliteBuf || (window.__svEbEliteBuf = []);
+            let vLen = 0;
+            let eLen = 0;
             for (let i = 0, n = list.length; i < n; i++) {
               const eb = list[i];
               if (!eb || eb.dead) continue;
-              if (Math.abs(eb.x - state.cam.x) > cullW || Math.abs(eb.y - state.cam.y) > cullH) continue;
-              const r = Math.max(4, eb.r || 6);
-              const orb = svVfxSprites.enemy_bullet_orb;
-              if (orb && orb.complete && orb.naturalWidth > 0) {
-                const d = (r + 5) * 2;
-                ctx.drawImage(orb, eb.x - d * 0.5, eb.y - d * 0.5, d, d);
-              } else {
-                ctx.beginPath(); ctx.arc(eb.x, eb.y, r + 2, 0, Math.PI * 2); ctx.stroke();
-                ctx.beginPath(); ctx.arc(eb.x, eb.y, Math.max(2, r * 0.42), 0, Math.PI * 2); ctx.fill();
+              if (Math.abs(eb.x - camX) > cullW || Math.abs(eb.y - camY) > cullH) continue;
+              const br = Math.max(4, eb.r || eb.radius || 6);
+              vis[vLen++] = eb.x;
+              vis[vLen++] = eb.y;
+              vis[vLen++] = br;
+              if (clarityRingOn && eLen < 144 && (eb.isElite || eb.fromBoss || br >= 7)) {
+                eVis[eLen++] = eb.x;
+                eVis[eLen++] = eb.y;
+                eVis[eLen++] = br + 2.4;
               }
+            }
+            if (vLen > 0) {
+              ctx.beginPath();
+              for (let j = 0; j < vLen; j += 3) {
+                const x = vis[j], y = vis[j + 1], or = vis[j + 2] + 1.8;
+                ctx.moveTo(x + or, y);
+                ctx.arc(x, y, or, 0, tau);
+              }
+              ctx.stroke();
+              if (eLen > 0) {
+                ctx.strokeStyle = 'rgba(253, 224, 71, 0.92)';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                for (let j = 0; j < eLen; j += 3) {
+                  const x = eVis[j], y = eVis[j + 1], er = eVis[j + 2];
+                  ctx.moveTo(x + er, y);
+                  ctx.arc(x, y, er, 0, tau);
+                }
+                ctx.stroke();
+              }
+              ctx.beginPath();
+              for (let j = 0; j < vLen; j += 3) {
+                const x = vis[j], y = vis[j + 1], cr = Math.max(3.0, vis[j + 2] * 0.52);
+                ctx.moveTo(x + cr, y);
+                ctx.arc(x, y, cr, 0, tau);
+              }
+              ctx.fill();
             }
             ctx.restore();
           }
@@ -344,50 +390,83 @@
             const zoom = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
             const dpr = window.devicePixelRatio || 1;
             const vw = canvas.width / dpr, vh = canvas.height / dpr;
-            let hasAliveBoss = false;
-            for (let i = 0; i < state.enemies.length; i++) {
-              const e = state.enemies[i];
-              if (!e || e.dead || !e.isBoss) continue;
-              hasAliveBoss = true;
-              const pulse = 1 + Math.sin(performance.now() * 0.008) * 0.08;
-              const sz = Math.max(120, (e.r || 42) * 3.4) * pulse;
-              ctx.save();
-              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-              ctx.translate(vw * 0.5, vh * 0.5);
-              ctx.scale(zoom, zoom);
-              ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
-              ctx.globalAlpha = 0.72;
-              ctx.drawImage(svVfxSprites.boss_warn_ring, e.x - sz * 0.5, e.y - sz * 0.5, sz, sz);
-              ctx.restore();
-            }
-            // M403-C2: High-Contrast Boss Body Outer Outline Halo under dense bullets (auto-enhanced in clarity mode, zero-alloc)
+            // R358 BP-R358-2/3 (M748 + M745): Merged single world-transform pass for Boss warn ring, Boss high-contrast outline, and Elite/Boss telegraph phase rings
+            const nowMs = performance.now();
             const ebCount = Array.isArray(state.enemyBullets) ? state.enemyBullets.length : 0;
             const clarityNow = Boolean(state.settings && state.settings.tacticalClarity);
-            if ((hasAliveBoss && (ebCount >= 20 || clarityNow)) || bossOutlineTestUntil > performance.now()) {
-              const nowMs = performance.now();
-              const pulseR = 1 + Math.sin(nowMs * 0.011) * 0.05;
-              const ringW = clarityNow ? 3.8 : 2.4;
+            let hasAliveBoss = false;
+            let hasTelegraph = false;
+            for (let i = 0, n = state.enemies.length; i < n; i++) {
+              const e = state.enemies[i];
+              if (!e || e.dead) continue;
+              if (e.isBoss) hasAliveBoss = true;
+              if (e.telegraph && (e.isBoss || e.isElite)) hasTelegraph = true;
+            }
+            // R360 BP-R360-2 [红队·减法]: Consolidated 8 consecutive world-space setTransform blocks into 1 shared pass
+            let _worldOpen = false;
+            const _ensureWorld = function () {
+              if (_worldOpen) return;
+              _worldOpen = true;
               ctx.save();
               ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
               ctx.translate(vw * 0.5, vh * 0.5);
               ctx.scale(zoom, zoom);
               ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
+            };
+            if (hasAliveBoss || hasTelegraph || bossOutlineTestUntil > nowMs) {
+              const pulse = 1 + Math.sin(nowMs * 0.008) * 0.08;
+              const pulseR = 1 + Math.sin(nowMs * 0.011) * 0.05;
+              const ringW = clarityNow ? 3.8 : 2.4;
+              _ensureWorld();
               let drewBossOutline = false;
               for (let i = 0, n = state.enemies.length; i < n; i++) {
                 const e = state.enemies[i];
-                if (!e || e.dead || !e.isBoss) continue;
-                drewBossOutline = true;
-                const br = (Math.max(36, e.r || 42) + 7) * pulseR;
-                ctx.beginPath();
-                ctx.arc(e.x, e.y, br + 1.8, 0, Math.PI * 2);
-                ctx.strokeStyle = 'rgba(2, 6, 23, 0.85)';
-                ctx.lineWidth = ringW + 2.4;
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.arc(e.x, e.y, br, 0, Math.PI * 2);
-                ctx.strokeStyle = clarityNow ? '#fde047' : '#fb7185';
-                ctx.lineWidth = ringW;
-                ctx.stroke();
+                if (!e || e.dead) continue;
+                if (e.isBoss) {
+                  const sz = Math.max(120, (e.r || 42) * 3.4) * pulse;
+                  ctx.globalAlpha = 0.72;
+                  ctx.drawImage(svVfxSprites.boss_warn_ring, e.x - sz * 0.5, e.y - sz * 0.5, sz, sz);
+                  ctx.globalAlpha = 1;
+                  if (ebCount >= 20 || clarityNow || bossOutlineTestUntil > nowMs) {
+                    drewBossOutline = true;
+                    const br = (Math.max(36, e.r || 42) + 7) * pulseR;
+                    ctx.beginPath();
+                    ctx.arc(e.x, e.y, br + 1.8, 0, Math.PI * 2);
+                    ctx.strokeStyle = 'rgba(2, 6, 23, 0.85)';
+                    ctx.lineWidth = ringW + 2.4;
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(e.x, e.y, br, 0, Math.PI * 2);
+                    ctx.strokeStyle = clarityNow ? '#fde047' : '#fb7185';
+                    ctx.lineWidth = ringW;
+                    ctx.stroke();
+                  }
+                }
+                if (e.telegraph && (e.isBoss || e.isElite)) {
+                  const tg = e.telegraph;
+                  const frac = tg.maxT > 0 ? Math.max(0, Math.min(1, 1 - (tg.t || 0) / tg.maxT)) : 0.5;
+                  const drawRimCircle = function (cx, cy, rad) {
+                    if (!(rad > 12)) return;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, rad + 1.8, 0, Math.PI * 2);
+                    ctx.strokeStyle = 'rgba(2, 6, 23, 0.86)';
+                    ctx.lineWidth = 4.2;
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+                    ctx.strokeStyle = frac > 0.72 ? '#ff2a5f' : '#fde047';
+                    ctx.lineWidth = 2.2;
+                    ctx.stroke();
+                  };
+                  if (Array.isArray(tg.spots)) {
+                    for (let si = 0; si < tg.spots.length; si++) {
+                      const sp = tg.spots[si];
+                      if (sp) drawRimCircle(sp.x, sp.y, sp.r || 42);
+                    }
+                  } else if (tg.r) {
+                    drawRimCircle(tg.tx != null ? tg.tx : e.x, tg.ty != null ? tg.ty : e.y, tg.r);
+                  }
+                }
               }
               if (!drewBossOutline && bossOutlineTestUntil > nowMs && state.player) {
                 const tx = state.player.x + 120;
@@ -404,39 +483,12 @@
                 ctx.lineWidth = ringW;
                 ctx.stroke();
               }
-              ctx.restore();
-            }
-            // M418-C2: High-contrast white core + outer ring for elite/large enemy projectiles in clarity mode (zero-alloc, capped 48)
-            if (clarityNow && Array.isArray(state.enemyBullets) && state.enemyBullets.length > 0) {
-              const ebs = state.enemyBullets;
-              let drawnEliteB = 0;
-              ctx.save();
-              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-              ctx.translate(vw * 0.5, vh * 0.5);
-              ctx.scale(zoom, zoom);
-              ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
-              for (let i = 0; i < ebs.length && drawnEliteB < 48; i++) {
-                const b = ebs[i];
-                if (!b || b.dead) continue;
-                const br = Number(b.r || b.radius || 5);
-                if (!b.isElite && !b.fromBoss && br < 7) continue;
-                drawnEliteB++;
-                ctx.beginPath(); ctx.arc(b.x, b.y, br + 2.2, 0, Math.PI * 2);
-                ctx.strokeStyle = 'rgba(253, 224, 71, 0.92)'; ctx.lineWidth = 1.6; ctx.stroke();
-                ctx.beginPath(); ctx.arc(b.x, b.y, Math.max(2.0, br * 0.42), 0, Math.PI * 2);
-                ctx.fillStyle = '#ffffff'; ctx.fill();
-              }
-              ctx.restore();
             }
             // M422-C1: High-contrast dashed perimeter outline for ground persistent hazard AoE zones in clarity mode (zero-alloc, capped 24)
             const hzArr = (Array.isArray(state.hazards) && state.hazards.length) ? state.hazards : ((Array.isArray(state.enemyZones) && state.enemyZones.length) ? state.enemyZones : (Array.isArray(state.groundHazards) ? state.groundHazards : null));
-            const hzTestOn = hazardOutlineTestUntil > performance.now();
+            const hzTestOn = hazardOutlineTestUntil > nowMs;
             if ((clarityNow && hzArr && hzArr.length > 0) || hzTestOn) {
-              ctx.save();
-              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-              ctx.translate(vw * 0.5, vh * 0.5);
-              ctx.scale(zoom, zoom);
-              ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
+              _ensureWorld();
               ctx.setLineDash(HAZARD_DASH_PATTERN);
               ctx.lineWidth = 2.0;
               ctx.strokeStyle = 'rgba(251, 146, 60, 0.92)';
@@ -453,16 +505,11 @@
                 ctx.beginPath(); ctx.arc(state.player.x + 80, state.player.y, 44, 0, Math.PI * 2); ctx.stroke();
               }
               ctx.setLineDash([]);
-              ctx.restore();
             }
             // M427-C1: High-contrast red-white Boss telegraph center axis line in clarity mode (zero-alloc)
-            const teleTestOn = bossTelegraphTestUntil > performance.now();
+            const teleTestOn = bossTelegraphTestUntil > nowMs;
             if ((clarityNow && hasAliveBoss && state.player) || (teleTestOn && state.player)) {
-              ctx.save();
-              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-              ctx.translate(vw * 0.5, vh * 0.5);
-              ctx.scale(zoom, zoom);
-              ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
+              _ensureWorld();
               ctx.setLineDash(TELEGRAPH_AXIS_DASH);
               let drewTele = false;
               if (Array.isArray(state.enemies)) {
@@ -483,37 +530,30 @@
                 ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)'; ctx.lineWidth = 1.2; ctx.stroke();
               }
               ctx.setLineDash([]);
-              ctx.restore();
             }
             // M433-C1: Dash-ready 0.25s cyan-white foot ring flash in readability/clarity pass (zero alloc)
             if (state.player) {
-              const nowDashMs = performance.now();
               const curDashCd = Number(state.player.dashTimer != null ? state.player.dashTimer : (state.player.dashCd || state.dashCd || 0));
-              if (prevDashCd > 0.05 && curDashCd <= 0) dashReadyGlowUntil = nowDashMs + 260;
+              if (prevDashCd > 0.05 && curDashCd <= 0) dashReadyGlowUntil = nowMs + 260;
               prevDashCd = curDashCd;
-              if (dashReadyGlowUntil > nowDashMs) {
-                const frac = 1 - Math.min(1, (dashReadyGlowUntil - nowDashMs) / 260);
+              if (dashReadyGlowUntil > nowMs) {
+                const frac = 1 - Math.min(1, (dashReadyGlowUntil - nowMs) / 260);
                 const rad = 18 + frac * 12;
+                _ensureWorld();
                 ctx.save();
-                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                ctx.translate(vw * 0.5, vh * 0.5);
-                ctx.scale(zoom, zoom);
-                ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
-                ctx.beginPath(); ctx.arc(state.player.x, state.player.y, rad, 0, Math.PI * 2);
-                ctx.strokeStyle = 'rgba(186, 230, 253, ' + (0.88 * (1 - frac * 0.65)).toFixed(2) + ')';
-                ctx.lineWidth = 2.4; ctx.stroke();
+                ctx.translate(state.player.x, state.player.y + (state.player.r || 15) * 2.85);
+                ctx.scale(1, 0.44);
+                ctx.beginPath(); ctx.arc(0, 0, rad * 1.45, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(125, 211, 252, ' + (0.76 * (1 - frac * 0.65)).toFixed(2) + ')';
+                ctx.lineWidth = 2.6; ctx.stroke();
                 ctx.restore();
               }
             }
             // M439-C1: Clarity mode thin white dotted trail behind homing/elite missiles (zero-alloc, cap 24)
-            const homingTestOn = homingTrailTestUntil > performance.now();
+            const homingTestOn = homingTrailTestUntil > nowMs;
             if ((clarityNow || homingTestOn) && !state.ecoMode && Array.isArray(state.enemyBullets)) {
               let drawnTrails = 0;
-              ctx.save();
-              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-              ctx.translate(vw * 0.5, vh * 0.5);
-              ctx.scale(zoom, zoom);
-              ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
+              _ensureWorld();
               ctx.setLineDash(HOMING_TRAIL_DASH);
               ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
               ctx.lineWidth = 1.4;
@@ -531,21 +571,15 @@
                 drawnTrails++;
               }
               ctx.setLineDash([]);
-              ctx.restore();
             }
             // M442-C2: Clarity mode 0.9s pulsing gold-white ring around uncollected rare chests/pickups (zero-alloc, cap 12)
-            const nowChestMs = performance.now();
-            const chestTestOn = chestRingTestUntil > nowChestMs;
+            const chestTestOn = chestRingTestUntil > nowMs;
             if ((clarityNow || chestTestOn) && !state.ecoMode && Array.isArray(state.pickups)) {
               let drawnChests = 0;
-              const pulse09 = (nowChestMs % 900) / 900;
+              const pulse09 = (nowMs % 900) / 900;
               const ringR = 16 + pulse09 * 12;
               const ringAlpha = (0.85 * (1 - pulse09 * 0.65)).toFixed(2);
-              ctx.save();
-              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-              ctx.translate(vw * 0.5, vh * 0.5);
-              ctx.scale(zoom, zoom);
-              ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
+              _ensureWorld();
               for (let ci = 0; ci < state.pickups.length && drawnChests < 12; ci++) {
                 const pk = state.pickups[ci];
                 if (!pk) continue;
@@ -559,36 +593,34 @@
                 ctx.lineWidth = 1.2; ctx.stroke();
                 drawnChests++;
               }
-              ctx.restore();
             }
             // M406-C2: High-Contrast Player Center Hitbox White Core Dot under dense bullets / clarity mode (zero-alloc)
-            if (state.player && (clarityNow || ebCount >= 24 || playerCoreTestUntil > performance.now())) {
+            if (state.player && (clarityNow || ebCount >= 20 || hasAliveBoss || playerCoreTestUntil > nowMs)) {
               const px = state.player.x;
-              const py = state.player.y;
+              const pyCenter = state.player.y;
+              const py = pyCenter + (state.player.r || 15) * 2.85;
+              _ensureWorld();
+              ctx.beginPath(); ctx.arc(px, pyCenter, 13.5, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(4, 8, 20, 0.92)'; ctx.lineWidth = 4.2; ctx.stroke();
+              ctx.beginPath(); ctx.arc(px, pyCenter, 10.2, 0, Math.PI * 2); ctx.strokeStyle = clarityNow ? '#ffd56b' : '#7dd3fc'; ctx.lineWidth = 2.0; ctx.stroke();
+              ctx.beginPath(); ctx.arc(px, pyCenter, 3.4, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
               ctx.save();
-              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-              ctx.translate(vw * 0.5, vh * 0.5);
-              ctx.scale(zoom, zoom);
-              ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
-              ctx.beginPath(); ctx.arc(px, py, 5.4, 0, Math.PI * 2); ctx.fillStyle = 'rgba(2, 6, 23, 0.9)'; ctx.fill();
-              ctx.beginPath(); ctx.arc(px, py, 3.8, 0, Math.PI * 2); ctx.fillStyle = clarityNow ? '#fde047' : '#38bdf8'; ctx.fill();
-              ctx.beginPath(); ctx.arc(px, py, 2.0, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+              ctx.translate(px, py); ctx.scale(1, 0.44);
+              ctx.beginPath(); ctx.arc(0, 0, 8.5, 0, Math.PI * 2); ctx.fillStyle = 'rgba(5, 9, 22, 0.78)'; ctx.fill();
+              ctx.beginPath(); ctx.arc(0, 0, 5.8, 0, Math.PI * 2); ctx.fillStyle = clarityNow ? '#ffd56b' : '#38bdf8'; ctx.fill();
+              ctx.beginPath(); ctx.arc(0, 0, 2.6, 0, Math.PI * 2); ctx.fillStyle = '#e0f7ff'; ctx.fill();
               ctx.restore();
             }
             if (hasAliveBoss && state.settings && state.settings.tacticalClarity && state.player) {
-              const pPulse = 15 + Math.sin(performance.now() * 0.01) * 2;
+              const pPulse = 28 + Math.sin(nowMs * 0.01) * 3;
+              _ensureWorld();
               ctx.save();
-              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-              ctx.translate(vw * 0.5, vh * 0.5);
-              ctx.scale(zoom, zoom);
-              ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
-              ctx.strokeStyle = 'rgba(110, 243, 197, 0.52)';
-              ctx.lineWidth = 1.6;
-              ctx.beginPath(); ctx.arc(state.player.x, state.player.y, pPulse, 0, Math.PI * 2); ctx.stroke();
-              ctx.fillStyle = '#ffffff';
-              ctx.beginPath(); ctx.arc(state.player.x, state.player.y, 3.2, 0, Math.PI * 2); ctx.fill();
+              ctx.translate(state.player.x, state.player.y + (state.player.r || 15) * 2.85); ctx.scale(1, 0.44);
+              ctx.strokeStyle = 'rgba(110, 243, 197, 0.54)';
+              ctx.lineWidth = 2.0;
+              ctx.beginPath(); ctx.arc(0, 0, pPulse, 0, Math.PI * 2); ctx.stroke();
               ctx.restore();
             }
+            if (_worldOpen) ctx.restore();
           }
           // M50-C2: Portrait top-HUD soft separation band in clarity mode so off-screen indicators never clash with top buttons
           if (typeof state !== 'undefined' && state && state.mode === 'play' && state.settings && state.settings.tacticalClarity && typeof ctx !== 'undefined' && ctx && typeof canvas !== 'undefined' && canvas && window.innerWidth < 520) {
@@ -603,159 +635,153 @@
             ctx.fillRect(0, 0, vw, 96);
             ctx.restore();
           }
-          // M364-C1: High-contrast outline on lethal nearby enemy bullets (<=115px) + directional near-threat danger arc
-          if (typeof state !== 'undefined' && state && state.mode === 'play' && !state.ecoMode && state.player && Array.isArray(state.enemyBullets) && state.enemyBullets.length > 0 && typeof ctx !== 'undefined' && ctx && typeof canvas !== 'undefined' && canvas) {
-            const pxB = Number(state.player.x) || 0;
-            const pyB = Number(state.player.y) || 0;
-            const ebs = state.enemyBullets;
-            const scanMax = Math.min(ebs.length, 80);
-            let nearestDistSq = 115 * 115;
-            let nearestAng = null;
-            let nearHits = [];
-            for (let bi = 0; bi < scanMax; bi++) {
-              const b = ebs[bi];
-              if (!b) continue;
-              const dx = (Number(b.x) || 0) - pxB;
-              const dy = (Number(b.y) || 0) - pyB;
-              const d2 = dx * dx + dy * dy;
-              if (d2 <= 115 * 115) {
-                nearHits.push(b);
-                if (d2 < nearestDistSq) {
-                  nearestDistSq = d2;
-                  nearestAng = Math.atan2(dy, dx);
-                }
-              }
-            }
-            if (nearHits.length > 0) {
-              const zoomB = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-              const dprB = window.devicePixelRatio || 1;
-              const vwB = canvas.width / dprB, vhB = canvas.height / dprB;
-              ctx.save();
-              ctx.setTransform(dprB, 0, 0, dprB, 0, 0);
-              ctx.translate(vwB * 0.5, vhB * 0.5);
-              ctx.scale(zoomB, zoomB);
-              ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
-              for (let hi = 0; hi < Math.min(nearHits.length, 16); hi++) {
-                const nb = nearHits[hi];
-                const br = Math.max(5, (Number(nb.r) || 6) + 3.5);
-                ctx.beginPath();
-                ctx.arc(nb.x, nb.y, br, 0, Math.PI * 2);
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
-                ctx.lineWidth = 1.6;
-                ctx.stroke();
-              }
-              if (nearestAng !== null) {
-                ctx.beginPath();
-                ctx.arc(pxB, pyB, 36, nearestAng - 0.52, nearestAng + 0.52);
-                ctx.strokeStyle = 'rgba(244, 63, 94, 0.9)';
-                ctx.lineWidth = 3.2;
-                ctx.lineCap = 'round';
-                ctx.stroke();
-              }
-              ctx.restore();
-            }
-          }
-          // M356-C1: Diegetic foot Graze-Overdrive progress ring around player (no HUD glance needed, auto-hidden in ecoMode)
-          if (typeof state !== 'undefined' && state && state.mode === 'play' && !state.ecoMode && state.player && typeof ctx !== 'undefined' && ctx && typeof canvas !== 'undefined' && canvas && window.__svGraze && typeof window.__svGraze.getStats === 'function') {
-            const gs = window.__svGraze.getStats();
-            const charge = Math.min(100, Math.max(0, Number(gs && gs.charge) || 0));
-            const odLeft = Math.max(0, Number(gs && gs.overdriveLeft) || 0);
-            if (charge >= 12 || odLeft > 0) {
-              const zoomG = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-              const dprG = window.devicePixelRatio || 1;
-              const vwG = canvas.width / dprG, vhG = canvas.height / dprG;
-              const rad = 28;
-              ctx.save();
-              ctx.setTransform(dprG, 0, 0, dprG, 0, 0);
-              ctx.translate(vwG * 0.5, vhG * 0.5);
-              ctx.scale(zoomG, zoomG);
-              ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
-              // Subtle track ring
-              ctx.beginPath();
-              ctx.arc(state.player.x, state.player.y, rad, 0, Math.PI * 2);
-              ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
-              ctx.lineWidth = 2.4;
-              ctx.stroke();
-              // Active progress / overdrive arc
-              const pct = odLeft > 0 ? Math.min(1, odLeft / 6) : (charge / 100);
-              ctx.beginPath();
-              ctx.arc(state.player.x, state.player.y, rad, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * pct);
-              ctx.strokeStyle = odLeft > 0 ? 'rgba(250, 204, 21, 0.92)' : (charge >= 85 ? 'rgba(251, 191, 36, 0.88)' : 'rgba(56, 189, 248, 0.82)');
-              ctx.lineWidth = odLeft > 0 ? 3.4 : 2.8;
-              ctx.lineCap = 'round';
-              ctx.stroke();
-              ctx.restore();
-            }
-          }
-          // M368-C2: Close-range (<=140px) high-risk elite/charger/exploder pulsing crimson threat ring
-          if (typeof state !== 'undefined' && state && state.mode === 'play' && !state.ecoMode && state.player && Array.isArray(state.enemies) && typeof ctx !== 'undefined' && ctx && typeof canvas !== 'undefined' && canvas) {
-            const pxE = Number(state.player.x) || 0;
-            const pyE = Number(state.player.y) || 0;
-            const zoomE = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-            const dprE = window.devicePixelRatio || 1;
-            const vwE = canvas.width / dprE, vhE = canvas.height / dprE;
-            const pulseE = 0.55 + 0.45 * Math.sin(performance.now() * 0.015);
-            let drawnElites = 0;
-            ctx.save();
-            ctx.setTransform(dprE, 0, 0, dprE, 0, 0);
-            ctx.translate(vwE * 0.5, vhE * 0.5);
-            ctx.scale(zoomE, zoomE);
-            ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
-            ctx.strokeStyle = `rgba(244, 63, 94, ${(0.82 * pulseE).toFixed(3)})`;
-            ctx.lineWidth = 2.4;
-            ctx.setLineDash([5, 4]);
-            for (let i = 0; i < state.enemies.length && drawnElites < 12; i++) {
-              const e = state.enemies[i];
-              if (!e || e.dead || e.hp <= 0) continue;
-              const isHighRisk = Boolean(e.isElite || e.elite || e.isBoss || e.exploder || e.charger || e.type === 'charger' || e.type === 'exploder' || (Number(e.r) || 0) >= 18);
-              if (!isHighRisk) continue;
-              const dxE = (Number(e.x) || 0) - pxE;
-              const dyE = (Number(e.y) || 0) - pyE;
-              if (dxE * dxE + dyE * dyE <= 19600) {
-                const radE = Math.max(16, (Number(e.r) || 14) + 6 + pulseE * 3);
-                ctx.beginPath();
-                ctx.arc(e.x, e.y, radE, 0, Math.PI * 2);
-                ctx.stroke();
-                drawnElites++;
-              }
-            }
-            ctx.setLineDash([]);
-            ctx.restore();
-          }
-          // M6-C2: Non-blocking level-up overdrive shockwave ring burst
+          // R362 BP-R362-3 [红队·减法]: Hoisted shared camera/scale + single lazy world-space transform across near-bullet arc, graze foot ring, close-range elite ring & level-up ring (zero per-frame array alloc)
           if (typeof state !== 'undefined' && state && state.mode === 'play' && state.player && typeof ctx !== 'undefined' && ctx && typeof canvas !== 'undefined' && canvas) {
             const curLv = state.player.lv || 1;
-            if (curLv > _lastLv) { _lastLv = curLv; _lvFlashUntil = performance.now() + 650; }
+            const nowPost = performance.now();
+            if (curLv > _lastLv) { _lastLv = curLv; _lvFlashUntil = nowPost + 650; }
             else if (curLv < _lastLv) { _lastLv = curLv; }
-            const nowMs = performance.now();
-            const lvFlip = svVfxSprites.levelup_ring_flipbook;
-            const hasLvFlip = Boolean(lvFlip && lvFlip.complete && lvFlip.naturalWidth > 0);
-            const hasLvStatic = Boolean(svVfxSprites.levelup_ring && svVfxSprites.levelup_ring.complete && svVfxSprites.levelup_ring.naturalWidth > 0);
-            if (nowMs < _lvFlashUntil && !state.ecoMode && (hasLvFlip || hasLvStatic)) {
-              const t = Math.min(0.9999, Math.max(0, 1 - ((_lvFlashUntil - nowMs) / 650)));
-              const zoom = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
-              const dpr = window.devicePixelRatio || 1;
-              const vw = canvas.width / dpr, vh = canvas.height / dpr;
-              const clarityOn = Boolean(state.settings && state.settings.tacticalClarity);
-              ctx.save();
-              ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-              ctx.translate(vw * 0.5, vh * 0.5);
-              ctx.scale(zoom, zoom);
-              ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
-              if (hasLvFlip) {
-                const fIdx = Math.min(7, (t * 8) | 0);
-                const cw = (lvFlip.naturalWidth / 4) | 0;
-                const ch = (lvFlip.naturalHeight / 2) | 0;
-                const sz = 120 + t * 75;
-                ctx.globalCompositeOperation = 'source-over';
-                ctx.globalAlpha = Math.max(0, (t > 0.75 ? (1 - (t - 0.75) / 0.25) : 1)) * (clarityOn ? 0.24 : 0.36);
-                ctx.drawImage(lvFlip, (fIdx % 4) * cw, ((fIdx / 4) | 0) * ch, cw, ch, state.player.x - sz * 0.5, state.player.y - sz * 0.5, sz, sz);
-              } else {
-                const sz = 80 + t * 110;
-                ctx.globalAlpha = Math.max(0, 1 - t) * 0.36;
-                ctx.drawImage(svVfxSprites.levelup_ring, state.player.x - sz * 0.5, state.player.y - sz * 0.5, sz, sz);
+            if (!state.ecoMode) {
+              const pxP = Number(state.player.x) || 0;
+              const pyP = Number(state.player.y) || 0;
+              const prP = Number(state.player.r) || 15;
+              const footY = pyP + prP * 2.85;
+              let _postWorldOpen = false;
+              const _ensurePostWorld = function () {
+                if (_postWorldOpen) return;
+                const zoomP = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
+                const dprP = window.devicePixelRatio || 1;
+                const vwP = canvas.width / dprP, vhP = canvas.height / dprP;
+                ctx.save();
+                ctx.setTransform(dprP, 0, 0, dprP, 0, 0);
+                ctx.translate(vwP * 0.5, vhP * 0.5);
+                ctx.scale(zoomP, zoomP);
+                ctx.translate(-(state.cam ? state.cam.x : 0), -(state.cam ? state.cam.y : 0));
+                _postWorldOpen = true;
+              };
+              // M364-C1: Close-range enemy bullet (<115px) high-contrast white rim + player foot nearest-threat crimson arc
+              const ebs = state.enemyBullets;
+              if (Array.isArray(ebs) && ebs.length > 0) {
+                const scanMax = Math.min(ebs.length, 80);
+                let nearestDistSq = 13225, nearestAng = null;
+                const nearHits = window.__svNearHitsBuf || (window.__svNearHitsBuf = []);
+                nearHits.length = 0;
+                for (let bi = 0; bi < scanMax; bi++) {
+                  const b = ebs[bi];
+                  if (!b) continue;
+                  const dx = (Number(b.x) || 0) - pxP;
+                  const dy = (Number(b.y) || 0) - pyP;
+                  const d2 = dx * dx + dy * dy;
+                  if (d2 <= 13225) {
+                    if (nearHits.length < 16) nearHits.push(b);
+                    if (d2 < nearestDistSq) { nearestDistSq = d2; nearestAng = Math.atan2(dy, dx); }
+                  }
+                }
+                if (nearHits.length > 0) {
+                  _ensurePostWorld();
+                  ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+                  ctx.lineWidth = 1.6;
+                  ctx.beginPath();
+                  for (let hi = 0; hi < nearHits.length; hi++) {
+                    const nb = nearHits[hi];
+                    const br = Math.max(5, (Number(nb.r) || 6) + 3.5);
+                    ctx.moveTo(nb.x + br, nb.y);
+                    ctx.arc(nb.x, nb.y, br, 0, Math.PI * 2);
+                  }
+                  ctx.stroke();
+                  if (nearestAng !== null) {
+                    ctx.save();
+                    ctx.translate(pxP, footY);
+                    ctx.scale(1, 0.44);
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 44, nearestAng - 0.52, nearestAng + 0.52);
+                    ctx.strokeStyle = 'rgba(255, 42, 109, 0.86)';
+                    ctx.lineWidth = 3.6;
+                    ctx.lineCap = 'round';
+                    ctx.stroke();
+                    ctx.restore();
+                  }
+                }
               }
-              ctx.restore();
+              // M356-C1: Diegetic foot Graze-Overdrive progress ring around player
+              if (window.__svGraze && typeof window.__svGraze.getStats === 'function') {
+                const gs = window.__svGraze.getStats();
+                const charge = Math.min(100, Math.max(0, Number(gs && gs.charge) || 0));
+                const odLeft = Math.max(0, Number(gs && gs.overdriveLeft) || 0);
+                if (charge >= 12 || odLeft > 0) {
+                  _ensurePostWorld();
+                  const footRad = Math.max(28, prP * 2.45);
+                  const pct = odLeft > 0 ? Math.min(1, odLeft / 6) : (charge / 100);
+                  ctx.save();
+                  ctx.translate(pxP, footY);
+                  ctx.scale(1, 0.44);
+                  ctx.beginPath();
+                  ctx.arc(0, 0, footRad, 0, Math.PI * 2);
+                  ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+                  ctx.lineWidth = 2.8;
+                  ctx.stroke();
+                  ctx.beginPath();
+                  ctx.arc(0, 0, footRad, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * pct);
+                  ctx.strokeStyle = odLeft > 0 ? 'rgba(250, 204, 21, 0.92)' : (charge >= 85 ? 'rgba(251, 191, 36, 0.88)' : 'rgba(56, 189, 248, 0.82)');
+                  ctx.lineWidth = odLeft > 0 ? 3.4 : 2.8;
+                  ctx.lineCap = 'round';
+                  ctx.stroke();
+                  ctx.restore();
+                }
+              }
+              // M368-C2: Close-range (<=140px) high-risk elite/charger/exploder pulsing crimson threat ring (batched path)
+              if (Array.isArray(state.enemies) && state.enemies.length > 0) {
+                const pulseE = 0.55 + 0.45 * Math.sin(nowPost * 0.015);
+                let drawnElites = 0;
+                for (let i = 0; i < state.enemies.length && drawnElites < 12; i++) {
+                  const e = state.enemies[i];
+                  if (!e || e.dead || e.hp <= 0) continue;
+                  if (!(e.isElite || e.elite || e.isBoss || e.exploder || e.charger || e.type === 'charger' || e.type === 'exploder' || (Number(e.r) || 0) >= 18)) continue;
+                  const dxE = (Number(e.x) || 0) - pxP;
+                  const dyE = (Number(e.y) || 0) - pyP;
+                  if (dxE * dxE + dyE * dyE <= 19600) {
+                    if (drawnElites === 0) {
+                      _ensurePostWorld();
+                      ctx.strokeStyle = `rgba(244, 63, 94, ${(0.82 * pulseE).toFixed(3)})`;
+                      ctx.lineWidth = 2.4;
+                      ctx.setLineDash([5, 4]);
+                      ctx.beginPath();
+                    }
+                    const radE = Math.max(16, (Number(e.r) || 14) + 6 + pulseE * 3);
+                    ctx.moveTo(e.x + radE, e.y);
+                    ctx.arc(e.x, e.y, radE, 0, Math.PI * 2);
+                    drawnElites++;
+                  }
+                }
+                if (drawnElites > 0) { ctx.stroke(); ctx.setLineDash([]); }
+              }
+              // M6-C2: Non-blocking level-up overdrive shockwave ring burst
+              if (nowPost < _lvFlashUntil) {
+                const lvFlip = svVfxSprites.levelup_ring_flipbook;
+                const hasLvFlip = Boolean(lvFlip && lvFlip.complete && lvFlip.naturalWidth > 0);
+                const hasLvStatic = Boolean(svVfxSprites.levelup_ring && svVfxSprites.levelup_ring.complete && svVfxSprites.levelup_ring.naturalWidth > 0);
+                if (hasLvFlip || hasLvStatic) {
+                  _ensurePostWorld();
+                  const t = Math.min(0.9999, Math.max(0, 1 - ((_lvFlashUntil - nowPost) / 650)));
+                  const clarityOn = Boolean(state.settings && state.settings.tacticalClarity);
+                  ctx.save();
+                  if (hasLvFlip) {
+                    const fIdx = Math.min(7, (t * 8) | 0);
+                    const cw = (lvFlip.naturalWidth / 4) | 0;
+                    const ch = (lvFlip.naturalHeight / 2) | 0;
+                    const sz = 120 + t * 75;
+                    ctx.globalCompositeOperation = 'source-over';
+                    ctx.globalAlpha = Math.max(0, (t > 0.75 ? (1 - (t - 0.75) / 0.25) : 1)) * (clarityOn ? 0.24 : 0.36);
+                    ctx.drawImage(lvFlip, (fIdx % 4) * cw, ((fIdx / 4) | 0) * ch, cw, ch, pxP - sz * 0.5, pyP - sz * 0.5, sz, sz);
+                  } else {
+                    const sz = 80 + t * 110;
+                    ctx.globalAlpha = Math.max(0, 1 - t) * 0.36;
+                    ctx.drawImage(svVfxSprites.levelup_ring, pxP - sz * 0.5, pyP - sz * 0.5, sz, sz);
+                  }
+                  ctx.restore();
+                }
+              }
+              if (_postWorldOpen) ctx.restore();
             }
           }
         } catch (_) {}
@@ -862,7 +888,7 @@
     // M702 [红队·减法]: Route #pauseOverlay watch through shared window.__svObserveDom (-1 MO)
     const pov = document.getElementById('pauseOverlay');
     if (pov && typeof window.__svObserveDom === 'function') {
-      window.__svObserveDom(pov, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true }, function () {
+      window.__svObserveDom(pov, { attributes: true, attributeFilter: ['class'] }, function () {
         if (_syncingPauseOp || !pov.classList.contains('show')) return;
         if (document.getElementById('svPauseAllyOpacityBtn')) return;
         _syncingPauseOp = true;
@@ -929,9 +955,7 @@
   let playerCoreTestUntil = 0;
   function mountLowHpVignette() {
     if (lowHpVigEl || !document.body) return;
-    const stEl = document.createElement('style');
-    stEl.textContent = '#svLowHpVignette{position:fixed;inset:0;pointer-events:none;z-index:92;display:none;box-shadow:inset 0 0 64px 16px rgba(225,29,72,0.52);transition:opacity 0.25s ease;}@keyframes svLowHpBreath{0%,100%{opacity:0.42;}50%{opacity:0.88;}}#svLowHpVignette.active{display:block;animation:svLowHpBreath 1.15s ease-in-out infinite;}#svLowHpVignette.eco{box-shadow:inset 0 0 36px 8px rgba(225,29,72,0.28);animation:none;opacity:0.55;}body.sv-clarity-on #eventBanner,body.sv-clarity-on .event-banner{border-color:#fde047!important;box-shadow:0 0 12px rgba(250,204,21,0.55)!important;color:#fef9c3!important;}';
-    document.head.appendChild(stEl);
+    _svCss('#svLowHpVignette{position:fixed;inset:0;pointer-events:none;z-index:92;display:none;box-shadow:inset 0 0 64px 16px rgba(225,29,72,0.52);transition:opacity 0.25s ease;}@keyframes svLowHpBreath{0%,100%{opacity:0.42;}50%{opacity:0.88;}}#svLowHpVignette.active{display:block;animation:svLowHpBreath 1.15s ease-in-out infinite;}#svLowHpVignette.eco{box-shadow:inset 0 0 36px 8px rgba(225,29,72,0.28);animation:none;opacity:0.55;}body.sv-clarity-on #eventBanner,body.sv-clarity-on .event-banner{border-color:#fde047!important;box-shadow:0 0 12px rgba(250,204,21,0.55)!important;color:#fef9c3!important;}');
     lowHpVigEl = document.createElement('div');
     lowHpVigEl.id = 'svLowHpVignette';
     lowHpVigEl.setAttribute('aria-hidden', 'true');

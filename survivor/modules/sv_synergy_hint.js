@@ -6,6 +6,20 @@
  */
 (function () {
   'use strict';
+  // R368 BP-R368-2 [红队·减法]: Connected-node DOM cache for synergy hint lookups
+  const _shElCache = Object.create(null);
+  function _shGetEl(id) {
+    const c = _shElCache[id];
+    if (c && c.isConnected) return c;
+    const el = document.getElementById(id);
+    if (el && el.isConnected) _shElCache[id] = el;
+    return el;
+  }
+  // M713 [红队·减法]: Fold module dynamic <style> tags into shared window.__svInjectCss
+  function _svCss(css) {
+    if (typeof window.__svInjectCss === 'function') { window.__svInjectCss(css); return; }
+    const s = document.createElement('style'); s.textContent = css; (document.head || document.documentElement).appendChild(s);
+  }
 
   // M644 + M705 [红队·减法]: Route node watch through shared window.__svObserveDom (-1 MO)
   const _synWatchers = new Map();
@@ -24,8 +38,7 @@
     entry.cbs.push(cb);
   }
 
-  const style = document.createElement('style');
-  style.textContent = `
+  _svCss(`
     .sv-synergy-chip {
       display: inline-block;
       margin: 4px 0 2px;
@@ -84,8 +97,7 @@
       border-color: rgba(250, 204, 21, 0.78);
       color: #fef08a;
     }
-  `;
-  document.head.appendChild(style);
+  `);
 
   function getState() {
     try {
@@ -102,7 +114,7 @@
   }
 
   function annotateLevelChoices() {
-    const ov = document.getElementById('levelOverlay');
+    const ov = _shGetEl('levelOverlay');
     if (!ov || !ov.classList.contains('show')) return;
     const st = getState();
     const gd = getGameData();
@@ -145,19 +157,25 @@
       const fullSlots = wCnt >= 6;
       slotPill.style.borderColor = fullSlots ? 'rgba(251,146,60,0.72)' : (comboCnt > 0 ? 'rgba(250,204,21,0.58)' : 'rgba(125,211,252,0.38)');
       slotPill.style.color = fullSlots ? '#fed7aa' : (comboCnt > 0 ? '#fef08a' : '#bae6fd');
-      const sprintLv5 = (comboCnt >= 2 && maxLvCnt < wCnt) ? ' · 🔥冲刺全Lv.5满级' : '';
-      const fusedLabel = comboCnt > 0 ? ` · ⚡超武×${comboCnt}${fusedStar}` : ` · 已融合 0 项`;
-      slotPill.textContent = `武器槽位: ${wCnt}/6` + (freeCnt > 0 ? ` · 剩${freeCnt}空位` : ' · 满槽·优先融合进化') + (maxLvCnt > 0 ? ` · 满级${maxLvCnt}` : '') + fusedLabel + sprintLv5;
+      const isEn = !!(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
+      const sprintLv5 = (comboCnt >= 2 && maxLvCnt < wCnt) ? (isEn ? ' · 🔥Sprint All Lv.5' : ' · 🔥冲刺全Lv.5满级') : '';
+      const fusedLabel = comboCnt > 0
+        ? (isEn ? ` · ⚡Fused ×${comboCnt}${fusedStar}` : ` · ⚡超武×${comboCnt}${fusedStar}`)
+        : (isEn ? ' · 0 Fused' : ' · 已融合 0 项');
+      slotPill.textContent = isEn
+        ? (`Weapons: ${wCnt}/6` + (freeCnt > 0 ? ` · ${freeCnt} Free` : ' · Full · Fuse Now') + (maxLvCnt > 0 ? ` · Max ${maxLvCnt}` : '') + fusedLabel + sprintLv5)
+        : (`武器槽位: ${wCnt}/6` + (freeCnt > 0 ? ` · 剩${freeCnt}空位` : ' · 满槽·优先融合进化') + (maxLvCnt > 0 ? ` · 满级${maxLvCnt}` : '') + fusedLabel + sprintLv5);
       try {
-        let fsBadge = document.getElementById('svFullSlotFusionBadge');
+        let fsBadge = _shGetEl('svFullSlotFusionBadge');
         if (freeCnt === 0) {
           if (!fsBadge && slotPill.parentNode) {
             fsBadge = document.createElement('span');
             fsBadge.id = 'svFullSlotFusionBadge';
             fsBadge.style.cssText = 'display:inline-flex;align-items:center;margin-left:6px;padding:1px 7px;border-radius:999px;background:rgba(250,204,21,0.22);border:1px solid rgba(250,204,21,0.72);color:#fef08a;font:700 10.5px/1.3 system-ui,sans-serif;white-space:nowrap;';
-            fsBadge.textContent = '⚡ 满槽冲融合';
             slotPill.insertAdjacentElement('afterend', fsBadge);
-          } else if (fsBadge) {
+          }
+          if (fsBadge) {
+            fsBadge.textContent = isEn ? '⚡ Full · Fuse Now' : '⚡ 满槽冲融合';
             fsBadge.style.display = 'inline-flex';
           }
         } else if (fsBadge) {
@@ -168,7 +186,7 @@
       const compChip = document.createElement('span');
       compChip.id = 'svBuildCompletionChip';
       compChip.style.cssText = 'display:inline-flex;align-items:center;margin:0 2px;padding:1px 6px;border-radius:999px;background:rgba(56,189,248,0.18);border:1px solid rgba(125,211,252,0.45);color:#e0f2fe;font-size:10px;white-space:nowrap;';
-      compChip.textContent = `构筑成型 ${buildCompPct}%`;
+      compChip.textContent = isEn ? `Build ${buildCompPct}%` : `构筑成型 ${buildCompPct}%`;
       slotPill.appendChild(compChip);
       // M421-C1: Inline read-only core synergy route progress chip (exact owned count, zero invented %)
       try {
@@ -190,8 +208,10 @@
         routeChip.id = 'svSynergyRouteChip';
         routeChip.className = 'sv-synergy-route-pill';
         routeChip.style.cssText = 'display:inline-flex;align-items:center;margin:0 2px;padding:1px 6px;border-radius:999px;background:rgba(168,85,247,0.18);border:1px solid rgba(192,132,252,0.52);color:#f3e8ff;font-size:10px;white-space:nowrap;';
-        routeChip.textContent = bestOwned >= bestNeed ? `🔗协同就绪 ${bestOwned}/${bestNeed}` : `🔗核心协同 ${bestOwned}/${bestNeed}`;
-        if (bestName) routeChip.title = `当前最高进度融合路线：${bestName} (${bestOwned}/${bestNeed})`;
+        routeChip.textContent = isEn
+          ? (bestOwned >= bestNeed ? `🔗Synergy Ready ${bestOwned}/${bestNeed}` : `🔗Core Synergy ${bestOwned}/${bestNeed}`)
+          : (bestOwned >= bestNeed ? `🔗协同就绪 ${bestOwned}/${bestNeed}` : `🔗核心协同 ${bestOwned}/${bestNeed}`);
+        if (bestName) routeChip.title = isEn ? `Top synergy route: ${bestName} (${bestOwned}/${bestNeed})` : `当前最高进度融合路线：${bestName} (${bestOwned}/${bestNeed})`;
         slotPill.appendChild(routeChip);
       } catch (_) {}
       // M474-C2: Active set-piece count micro-badge in level-up header (shown only when >=2 pieces, read-only)
@@ -245,7 +265,7 @@
             const g4 = document.createElement('span');
             g4.className = 'sv-lv4-max-ready-pill';
             g4.style.cssText = 'display:inline-flex;align-items:center;margin:2px 4px 2px 0;padding:1px 6px;border-radius:999px;background:rgba(250,204,21,0.22);border:1px solid rgba(250,204,21,0.72);color:#fef08a;font:700 10px/1.25 system-ui,sans-serif;white-space:nowrap;';
-            g4.textContent = '🌟 下级满级·可融合';
+            g4.style.pointerEvents = 'none'; const _en4 = Boolean(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en'); g4.textContent = _en4 ? '🌟 Next Lv: Fusion Ready' : '🌟 下级满级·可融合';
             const hd4 = card.querySelector('.lv-card-head, .lv-card-title, h3, h4') || card.firstElementChild;
             if (hd4 && hd4.parentNode === card) hd4.insertAdjacentElement('afterend', g4);
           }
@@ -310,7 +330,7 @@
           const gb = document.createElement('span');
           gb.className = 'sv-evo-gap-badge';
           gb.style.cssText = 'display:inline-flex;align-items:center;margin:2px 0 2px 4px;padding:1px 6px;border-radius:999px;background:rgba(250,204,21,0.2);border:1px solid rgba(250,204,21,0.72);color:#fef08a;font:700 10px/1.2 system-ui,sans-serif;white-space:nowrap;max-width:100%;';
-          gb.textContent = `🔥 距融合差${gapToMax}级`;
+          gb.style.pointerEvents = 'none'; const _enG = Boolean(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en'); gb.textContent = _enG ? (gapToMax === 1 ? '⚡ 1 Lv to Fusion!' : `🔥 ${gapToMax} Lv to Fusion`) : (gapToMax === 1 ? '⚡ 距超武仅差1级' : `🔥 距融合差${gapToMax}级`);
           const hdE = card.querySelector('.lv-card-head, .lv-card-title, h3, h4') || card.firstElementChild;
           if (hdE && hdE.parentNode === card) hdE.insertAdjacentElement('afterend', gb);
         }
@@ -660,7 +680,7 @@
         }
       }
       if (missingPartnerNames.size > 0) {
-        const boxF = document.getElementById('lvChoices');
+        const boxF = _shGetEl('lvChoices');
         if (boxF) {
           boxF.querySelectorAll('.lv-card, .choice-card, button').forEach((card) => {
             if (!card || card.querySelector('.sv-fusion-complete-pill')) return;
@@ -683,7 +703,7 @@
     return annotated;
   }
 
-  const ov = document.getElementById('levelOverlay');
+  const ov = _shGetEl('levelOverlay');
   let _synAnnotTimer = null;
   let _synAnnotRunning = false;
   function scheduleAnnotateLevelChoices() {
@@ -703,14 +723,14 @@
   if (ov) {
     const runLv = function () { if (ov.classList.contains('show')) scheduleAnnotateLevelChoices(); };
     watchSynNode(ov, { attributes: true, attributeFilter: ['class', 'style'] }, runLv);
-    watchSynNode(document.getElementById('lvChoices'), { childList: true }, runLv);
+    watchSynNode(_shGetEl('lvChoices'), { childList: true }, runLv);
   }
 
 
   // M434-C1: Annotate #marketOverlay shop cards matching owned weapon tags with read-only '🎯 流派核心' badge
   function annotateMarketCards() {
     try {
-      const mv = document.getElementById('marketOverlay');
+      const mv = _shGetEl('marketOverlay');
       if (!mv || !mv.classList.contains('show')) return;
       const st = (typeof state !== 'undefined' && state) || window.state;
       const rawW = st && st.player && st.player.weapons ? st.player.weapons : {};
@@ -736,34 +756,14 @@
   }
   try {
     // M477-C2: Enforce >=40px mobile touch targets & single-line no-clip on #marketOverlay buttons/tabs
-    if (!document.getElementById('svMarketMobileTouchGuardStyle')) {
-      const mkSt = document.createElement('style');
-      mkSt.id = 'svMarketMobileTouchGuardStyle';
-      mkSt.textContent = '@media (max-width:640px),(max-height:460px){#marketOverlay.show .btn,#marketOverlay.show .tab-btn,#marketOverlay.show .ui-detail-toggle,#marketOverlay.show #btnNextStage{min-height:40px!important;white-space:nowrap;}}';
-      document.head.appendChild(mkSt);
-    }
+    _svCss('@media (max-width:640px),(max-height:460px){#marketOverlay.show .btn,#marketOverlay.show .tab-btn,#marketOverlay.show .ui-detail-toggle,#marketOverlay.show #btnNextStage{min-height:40px!important;white-space:nowrap;}}');
     // M481-C1: Enforce >=40px mobile touch targets & single-line no-clip on #overOverlay buttons
-    if (!document.getElementById('svOverMobileTouchGuardStyle')) {
-      const ovSt = document.createElement('style');
-      ovSt.id = 'svOverMobileTouchGuardStyle';
-      ovSt.textContent = '@media (max-width:640px),(max-height:460px){#overOverlay.show .btn,#overOverlay.show .pill-opt,#overOverlay.show #btnRestartOver,#overOverlay.show #btnCancelAutoRestart{min-height:40px!important;white-space:nowrap;}}';
-      document.head.appendChild(ovSt);
-    }
+    _svCss('@media (max-width:640px),(max-height:460px){#overOverlay.show .btn,#overOverlay.show .pill-opt,#overOverlay.show #btnRestartOver,#overOverlay.show #btnCancelAutoRestart{min-height:40px!important;white-space:nowrap;}}');
     // M483-C2: Enforce >=40px mobile touch targets on #relicOverlay, #archiveOverlay, #buildOverlay, #metaOverlay
-    if (!document.getElementById('svAuxModalMobileTouchGuardStyle')) {
-      const auxSt = document.createElement('style');
-      auxSt.id = 'svAuxModalMobileTouchGuardStyle';
-      auxSt.textContent = '@media (max-width:640px),(max-height:460px){#relicOverlay.show .btn,#archiveOverlay.show .btn,#buildOverlay.show .btn,#metaOverlay.show .btn,#metaOverlay.show .tab-btn,#archiveOverlay.show .tab-btn{min-height:40px!important;white-space:nowrap;}}';
-      document.head.appendChild(auxSt);
-    }
+    _svCss('@media (max-width:640px),(max-height:460px){#relicOverlay.show .btn,#archiveOverlay.show .btn,#buildOverlay.show .btn,#metaOverlay.show .btn,#metaOverlay.show .tab-btn,#archiveOverlay.show .tab-btn{min-height:40px!important;white-space:nowrap;}}');
     // M486-C1: Enforce >=40px mobile touch targets on remaining overlays (14/14 full closure)
-    if (!document.getElementById('svRemainingModalTouchGuardStyle')) {
-      const remSt = document.createElement('style');
-      remSt.id = 'svRemainingModalTouchGuardStyle';
-      remSt.textContent = '@media (max-width:640px),(max-height:460px){#challengeOverlay.show .btn,#curseOverlay.show .btn,#autoRulesOverlay.show .btn,#cloudSaveOverlay.show .btn,#ecoOverlay.show .btn,#autoRulesOverlay.show .pill-opt,#cloudSaveOverlay.show .pill-opt{min-height:40px!important;white-space:nowrap;}}';
-      document.head.appendChild(remSt);
-    }
-    watchSynNode(document.getElementById('marketOverlay'), { attributes: true, attributeFilter: ['class', 'style'] }, function (el) {
+    _svCss('@media (max-width:640px),(max-height:460px){#challengeOverlay.show .btn,#curseOverlay.show .btn,#autoRulesOverlay.show .btn,#cloudSaveOverlay.show .btn,#ecoOverlay.show .btn,#autoRulesOverlay.show .pill-opt,#cloudSaveOverlay.show .pill-opt{min-height:40px!important;white-space:nowrap;}}');
+    watchSynNode(_shGetEl('marketOverlay'), { attributes: true, attributeFilter: ['class', 'style'] }, function (el) {
       if (el.classList.contains('show')) setTimeout(annotateMarketCards, 60);
     });
   } catch (_) {}
@@ -870,7 +870,7 @@
         }
         const sets = Array.from(new Set(rawSets.map(function (s) { return String(s || '').trim().toLowerCase(); }).filter(function (s) { return s.length >= 2; })));
         if (!sets.length) return { annotated: 0, readOnly: true };
-        const ov = document.getElementById('levelOverlay');
+        const ov = _shGetEl('levelOverlay');
         if (!ov) return { annotated: 0, readOnly: true };
         ov.querySelectorAll('.sv-lvl-set-syn-badge').forEach(function (n) { n.remove(); });
         const cards = ov.querySelectorAll('#lvChoices > button, #lvChoices > div, .choice-card, .choice, .level-card, .upgrade-card, #levelChoices > button, #levelChoices > div');
@@ -893,7 +893,7 @@
     marketSynergyHighlightReady: true,
     annotateMarketSynergyCards: function (ownedWeapons) {
       try {
-        const ov = document.getElementById('marketOverlay');
+        const ov = _shGetEl('marketOverlay');
         const panel = ov ? ov.querySelector('.panel') : null;
         if (!panel) return { rendered: false, readOnly: true, matched: 0 };
         const st = window.__SV_STATE__ || window.state;
@@ -916,24 +916,30 @@
             }
           }
         });
-        let banner = document.getElementById('svMarketSynergyBanner');
-        if (!banner) {
-          banner = document.createElement('div');
-          banner.id = 'svMarketSynergyBanner';
-          banner.setAttribute('data-readonly', 'true');
-          banner.style.cssText = 'margin:6px 0 4px;padding:6px 10px;border-radius:8px;background:rgba(30,41,59,0.78);border:1px solid rgba(250,204,21,0.42);color:#fef08a;font:700 11.5px/1.35 system-ui,sans-serif;max-width:100%;box-sizing:border-box;';
-          const head = panel.querySelector('.panel-head');
-          if (head && head.nextSibling) panel.insertBefore(banner, head.nextSibling);
-          else panel.appendChild(banner);
+        // M729 [红队·减法]: Only render #svMarketSynergyBanner when matched > 0 (hide 0-match noise strip)
+        let banner = _shGetEl('svMarketSynergyBanner');
+        if (matched <= 0) {
+          if (banner) banner.style.display = 'none';
+        } else {
+          if (!banner) {
+            banner = document.createElement('div');
+            banner.id = 'svMarketSynergyBanner';
+            banner.setAttribute('data-readonly', 'true');
+            banner.style.cssText = 'margin:6px 0 4px;padding:5px 10px;border-radius:8px;background:rgba(30,41,59,0.78);border:1px solid rgba(250,204,21,0.42);color:#fef08a;font:700 11.5px/1.35 system-ui,sans-serif;max-width:100%;box-sizing:border-box;';
+            const head = panel.querySelector('.panel-head');
+            if (head && head.nextSibling) panel.insertBefore(banner, head.nextSibling);
+            else panel.appendChild(banner);
+          }
+          banner.style.display = 'block';
+          banner.textContent = '⚡ 流派共鸣 · 命中 ' + matched + ' 件契合商品';
         }
-        banner.textContent = '⚡ 商店共鸣只读高亮 · 当前流派匹配 ' + matched + ' 件关联商品（不改写货币与装备）';
         return { rendered: true, readOnly: true, matched: matched, weaponCount: tokens.length };
       } catch (_) { return { rendered: false, readOnly: true, matched: 0 }; }
     },
     pauseBuildDiagnosticReady: true,
     renderPauseBuildDiagnostic: function () {
       try {
-        const ov = document.getElementById('pauseOverlay');
+        const ov = _shGetEl('pauseOverlay');
         const panel = ov ? (ov.querySelector('.panel') || ov.firstElementChild) : null;
         if (!panel) return { rendered: false, readOnly: true };
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
@@ -945,24 +951,31 @@
         if (hpRatio < 0.45) advice = '生存偏紧 · 建议优先补护盾/减伤或留好冲刺无敌帧';
         else if (crit < 0.25) advice = '暴击偏低 · 下次升级可优先拿暴击/攻速放大输出';
         else if (spd < 200) advice = '机动偏慢 · 建议补移速以提升高密弹幕走位容错';
-        let strip = document.getElementById('svPauseBuildDiagStrip');
+        // M729 [红队·减法]: Remove QA '只读诊断' jargon and nest #svPauseBuildDiagStrip inside #svPauseMoreStats when available
+        let strip = _shGetEl('svPauseBuildDiagStrip');
+        const moreHost = document.getElementById('svPauseMoreStats');
         if (!strip) {
           strip = document.createElement('div');
           strip.id = 'svPauseBuildDiagStrip';
           strip.setAttribute('data-readonly', 'true');
-          strip.style.cssText = 'margin:6px 0;padding:5px 10px;border-radius:8px;background:rgba(15,23,42,0.82);border:1px solid rgba(125,211,252,0.45);color:#e0f2fe;font:700 11.5px/1.35 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;box-sizing:border-box;';
-          const head = panel.querySelector('.panel-head');
-          if (head && head.nextSibling) panel.insertBefore(strip, head.nextSibling);
-          else panel.insertBefore(strip, panel.firstChild);
+          strip.style.cssText = 'margin:4px 0 2px;padding:4px 9px;border-radius:8px;background:rgba(15,23,42,0.78);border:1px solid rgba(125,211,252,0.38);color:#e0f2fe;font:700 11px/1.35 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;box-sizing:border-box;';
         }
-        strip.textContent = '🧭 流派短板只读诊断 · ' + advice;
+        const buildBox = _shGetEl('pauseBuildPanel');
+        if (moreHost) {
+          if (strip.parentNode !== moreHost) moreHost.appendChild(strip);
+        } else if (buildBox && buildBox.parentNode === panel) {
+          if (strip.parentNode !== panel) buildBox.insertAdjacentElement('afterend', strip);
+        } else if (!strip.parentNode) {
+          panel.appendChild(strip);
+        }
+        strip.textContent = '🧭 构筑建议 · ' + advice;
         return { rendered: true, readOnly: true, advice: advice };
       } catch (_) { return { rendered: false, readOnly: true }; }
     },
     curseRiskRewardReady: true,
     annotateCurseRiskReward: function () {
       try {
-        const ov = document.getElementById('curseOverlay');
+        const ov = _shGetEl('curseOverlay');
         if (!ov) return { annotated: 0, readOnly: true };
         ov.querySelectorAll('.sv-curse-risk-badge').forEach(function (n) { n.remove(); });
         const cards = ov.querySelectorAll('#curseChoices > button, #curseChoices > div, .choice-card, .curse-card');
@@ -984,7 +997,7 @@
     relicCoreSynergyReady: true,
     annotateRelicWeaponSynergy: function (ownedWeapons) {
       try {
-        const ov = document.getElementById('relicOverlay');
+        const ov = _shGetEl('relicOverlay');
         if (!ov) return { annotated: 0, readOnly: true };
         ov.querySelectorAll('.sv-relic-weapon-syn-badge').forEach(function (n) { n.remove(); });
         let rawW = Array.isArray(ownedWeapons) && ownedWeapons.length ? ownedWeapons.slice() : [];
@@ -1022,13 +1035,13 @@
     annotate: annotateLevelChoices,
   };
   try {
-    watchSynNode(document.getElementById('marketOverlay'), { attributes: true, attributeFilter: ['class', 'style'] }, function (el) {
+    watchSynNode(_shGetEl('marketOverlay'), { attributes: true, attributeFilter: ['class', 'style'] }, function (el) {
       const cs = getComputedStyle(el);
       if (cs.display !== 'none' && cs.visibility !== 'hidden' && window.__svSynergyHint && window.__svSynergyHint.annotateMarketSynergyCards) {
         window.__svSynergyHint.annotateMarketSynergyCards();
       }
     });
-    const rOv = document.getElementById('relicOverlay');
+    const rOv = _shGetEl('relicOverlay');
     const runRelicAnnot = function () {
       if (rOv && rOv.classList.contains('show') && window.__svSynergyHint && window.__svSynergyHint.annotateRelicWeaponSynergy) {
         window.__svSynergyHint.annotateRelicWeaponSynergy();
@@ -1036,7 +1049,7 @@
     };
     watchSynNode(rOv, { attributes: true, attributeFilter: ['class', 'style'] }, runRelicAnnot);
     watchSynNode(document.getElementById('relicChoices'), { childList: true }, runRelicAnnot);
-    const cOv = document.getElementById('curseOverlay');
+    const cOv = _shGetEl('curseOverlay');
     const runCurseAnnot = function () {
       if (cOv && cOv.classList.contains('show') && window.__svSynergyHint && window.__svSynergyHint.annotateCurseRiskReward) {
         window.__svSynergyHint.annotateCurseRiskReward();
@@ -1044,7 +1057,7 @@
     };
     watchSynNode(cOv, { attributes: true, attributeFilter: ['class', 'style'] }, runCurseAnnot);
     watchSynNode(document.getElementById('curseChoices'), { childList: true }, runCurseAnnot);
-    watchSynNode(document.getElementById('pauseOverlay'), { attributes: true, attributeFilter: ['class', 'style'] }, function (el) {
+    watchSynNode(_shGetEl('pauseOverlay'), { attributes: true, attributeFilter: ['class', 'style'] }, function (el) {
       if (el.classList.contains('show') && window.__svSynergyHint && window.__svSynergyHint.renderPauseBuildDiagnostic) {
         window.__svSynergyHint.renderPauseBuildDiagnostic();
       }
@@ -1058,7 +1071,7 @@
     window.SurvivorModules.synergyHint.oneAwayFusionBadgeReady = true;
     window.SurvivorModules.synergyHint.annotateLevelOneAwayFusion = function (mockNearNames) {
       try {
-        const ov = document.getElementById('levelOverlay');
+        const ov = _shGetEl('levelOverlay');
         if (!ov) return { annotated: 0, readOnly: true };
         ov.querySelectorAll('.sv-m613-oneaway-badge').forEach(function (n) { n.remove(); });
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
@@ -1085,7 +1098,7 @@
           b.className = 'sv-m613-oneaway-badge';
           b.setAttribute('data-readonly', 'true');
           b.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(250,204,21,0.22);border:1px solid rgba(250,204,21,0.78);color:#fef08a;font:700 10.5px/1.25 system-ui,sans-serif;white-space:nowrap;vertical-align:middle;';
-          b.textContent = '🔥临近满级融合';
+          b.style.pointerEvents = 'none'; const _en613 = Boolean(window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en'); b.textContent = _en613 ? '⚡ 1 Lv to Fusion!' : '🔥临近满级融合';
           c.appendChild(b);
           annotated++;
         });
@@ -1093,13 +1106,8 @@
       } catch (_) { return { annotated: 0, readOnly: true }; }
     };
     // M648 [蓝队·加法]: Reuse existing card border shimmer for 1-step-to-fusion picks (zero new DOM strips)
-    if (!document.getElementById('svM648FusionBorderCss')) {
-      const st = document.createElement('style');
-      st.id = 'svM648FusionBorderCss';
-      st.textContent = '@keyframes svM648GoldSweep{0%,100%{box-shadow:0 0 0 1.5px rgba(250,204,21,0.58),0 0 12px rgba(250,204,21,0.22);}50%{box-shadow:0 0 0 2px rgba(250,204,21,0.92),0 0 18px rgba(56,189,248,0.34);}}#lvChoices .card.sv-m648-fusion-ready{border-color:rgba(250,204,21,0.85)!important;animation:svM648GoldSweep 2.1s ease-in-out infinite;}#lvChoices .card.sv-m671-synergy-route{border-left:3px solid rgba(56,189,248,0.92)!important;box-shadow:inset 3px 0 12px rgba(56,189,248,0.20);}';
-      document.head.appendChild(st);
-    }
-    watchSynNode(document.getElementById('levelOverlay'), { attributes: true, attributeFilter: ['class', 'style'] }, function (el) {
+    _svCss('@keyframes svM648GoldSweep{0%,100%{box-shadow:0 0 0 1.5px rgba(250,204,21,0.58),0 0 12px rgba(250,204,21,0.22);}50%{box-shadow:0 0 0 2px rgba(250,204,21,0.92),0 0 18px rgba(56,189,248,0.34);}}#lvChoices .card.sv-m648-fusion-ready{border-color:rgba(250,204,21,0.85)!important;animation:svM648GoldSweep 2.1s ease-in-out infinite;}#lvChoices .card.sv-m671-synergy-route{border-left:3px solid rgba(56,189,248,0.92)!important;box-shadow:inset 3px 0 12px rgba(56,189,248,0.20);}');
+    watchSynNode(_shGetEl('levelOverlay'), { attributes: true, attributeFilter: ['class', 'style'] }, function (el) {
       const cs = getComputedStyle(el);
       if (cs.display !== 'none' && cs.visibility !== 'hidden' && window.SurvivorModules && window.SurvivorModules.synergyHint) {
         window.SurvivorModules.synergyHint.annotateLevelOneAwayFusion();
@@ -1123,7 +1131,7 @@
     window.SurvivorModules.synergyHint.setResonanceBadgeReady = true;
     window.SurvivorModules.synergyHint.annotateSetResonanceBadge = function () {
       try {
-        const ov = document.getElementById('relicOverlay');
+        const ov = _shGetEl('relicOverlay');
         if (!ov) return { annotated: 0, readOnly: true };
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
         const eq = (st.player && st.player.equip && typeof st.player.equip === 'object') ? st.player.equip : {};
@@ -1154,7 +1162,7 @@
         return { annotated: annotated, readOnly: true, activeSetCount: activeNames.length };
       } catch (_) { return { annotated: 0, readOnly: true }; }
     };
-    watchSynNode(document.getElementById('relicOverlay'), { attributes: true, attributeFilter: ['class', 'style'] }, function (el) {
+    watchSynNode(_shGetEl('relicOverlay'), { attributes: true, attributeFilter: ['class', 'style'] }, function (el) {
       if (el.classList.contains('show') && window.SurvivorModules.synergyHint.annotateSetResonanceBadge) {
         window.SurvivorModules.synergyHint.annotateSetResonanceBadge();
       }
@@ -1170,7 +1178,7 @@
     window.SurvivorModules.synergyHint.newWeaponSlotBadgeReady = true;
     window.SurvivorModules.synergyHint.annotateNewWeaponSlotBadge = function () {
       try {
-        const ov = document.getElementById('levelOverlay');
+        const ov = _shGetEl('levelOverlay');
         if (!ov) return { annotated: 0, readOnly: true, weaponSlots: 0 };
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
         const rawW = (st.player && st.player.weapons) ? st.player.weapons : {};
@@ -1200,7 +1208,7 @@
         return { annotated: annotated, readOnly: true, weaponSlots: weaps.length };
       } catch (_) { return { annotated: 0, readOnly: true, weaponSlots: 0 }; }
     };
-    watchSynNode(document.getElementById('levelOverlay'), { attributes: true, attributeFilter: ['class', 'style'] }, function (el) {
+    watchSynNode(_shGetEl('levelOverlay'), { attributes: true, attributeFilter: ['class', 'style'] }, function (el) {
       if (el.classList.contains('show') && window.SurvivorModules.synergyHint.annotateNewWeaponSlotBadge) {
         window.SurvivorModules.synergyHint.annotateNewWeaponSlotBadge();
       }

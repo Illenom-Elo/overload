@@ -6,6 +6,22 @@
  */
 (function () {
   'use strict';
+  // R369 BP-R369-4 [红队·减法]: Connected-node DOM cache for graze overdrive hot-path lookups
+  const _goElCache = Object.create(null);
+  function _goGetEl(id) {
+    const c = _goElCache[id];
+    if (c && c.isConnected) return c;
+    const el = document.getElementById(id);
+    if (el && el.isConnected) _goElCache[id] = el;
+    return el;
+  }
+  // M719 [红队·减法]: Fold module dynamic <style> into shared #svSharedModuleCss
+  function _svCss(css) {
+    if (typeof window.__svInjectCss === 'function') { window.__svInjectCss(css); return; }
+    let s = document.getElementById('svSharedModuleCss');
+    if (!s) { s = document.createElement('style'); s.id = 'svSharedModuleCss'; (document.head || document.documentElement).appendChild(s); }
+    s.textContent += '\n' + css;
+  }
 
   const GRAZE_MARGIN = 38;
   const CHARGE_PER_GRAZE = 12;
@@ -51,8 +67,7 @@
     } catch (_) {}
   }
 
-  const style = document.createElement('style');
-  style.textContent = `
+  _svCss(`
     #svGrazePill {
       position: fixed;
       left: 50%;
@@ -177,8 +192,7 @@
     @media (max-width: 600px) {
       #svGrazePill { top: 96px; }
     }
-  `;
-  document.head.appendChild(style);
+  `);
 
   const pill = document.createElement('div');
   pill.id = 'svGrazePill';
@@ -195,9 +209,9 @@
     pill.style.display = 'inline-flex';
 
     // Avoid overlapping top HUD row on mobile portrait & #tutCard / #svBossPacingPill
-    const tutCard = document.getElementById('tutCard');
-    const bossPill = document.getElementById('svBossPacingPill');
-    const fuseBtn = document.getElementById('btnFuseHud');
+    const tutCard = _goGetEl('tutCard');
+    const bossPill = _goGetEl('svBossPacingPill');
+    const fuseBtn = _goGetEl('btnFuseHud');
     let nextTop = window.innerHeight <= 460 ? 66 : (window.innerWidth <= 600 ? 96 : (window.innerWidth <= 900 ? 64 : 56));
     if (window.innerWidth <= 600 && fuseBtn && getComputedStyle(fuseBtn).display !== 'none') {
       const fr = fuseBtn.getBoundingClientRect();
@@ -236,8 +250,8 @@
     }
     pill.style.top = `${nextTop}px`;
 
-    const txt = document.getElementById('svGrazeTxt');
-    const fill = document.getElementById('svGrazeFill');
+    const txt = _goGetEl('svGrazeTxt');
+    const fill = _goGetEl('svGrazeFill');
     pill.setAttribute('data-overdrive-active', overdriveLeft > 0 ? '1' : '0');
     pill.setAttribute('data-graze-total', String(totalGrazes || 0));
     pill.setAttribute('data-graze-activations', String(totalActivations || 0));
@@ -287,20 +301,40 @@
     }
   }
 
-  function applyOverdriveBonus(p) {
+  let savedDmgBonus = 0;
+  let savedCritBonus = 0;
+  function _isManualPlay(st) {
+    if (!st || st.ecoMode) return false;
+    if (st.settings && st.settings.autoMove) return false;
+    return true;
+  }
+  function applyOverdriveBonus(p, st) {
     if (!p || savedPickupBonus > 0) return;
     if (typeof p.pickupRange === 'number') {
       p.pickupRange += PICKUP_BONUS;
       savedPickupBonus = PICKUP_BONUS;
     }
+    // M723: Manual-play high-skill Graze Overdrive burst (+35% dmgMult & +15% crit, cleanly restored on exit)
+    if (_isManualPlay(st || getGameState())) {
+      if (typeof p.dmgMult === 'number') { p.dmgMult += 0.35; savedDmgBonus = 0.35; }
+      if (typeof p.crit === 'number') { p.crit += 0.15; savedCritBonus = 0.15; }
+    }
   }
 
   function clearOverdriveBonus(p) {
-    if (!p || savedPickupBonus <= 0) return;
-    if (typeof p.pickupRange === 'number') {
+    if (!p || (savedPickupBonus <= 0 && savedDmgBonus <= 0 && savedCritBonus <= 0)) return;
+    if (savedPickupBonus > 0 && typeof p.pickupRange === 'number') {
       p.pickupRange = Math.max(40, p.pickupRange - savedPickupBonus);
     }
+    if (savedDmgBonus > 0 && typeof p.dmgMult === 'number') {
+      p.dmgMult = Math.max(0.1, p.dmgMult - savedDmgBonus);
+    }
+    if (savedCritBonus > 0 && typeof p.crit === 'number') {
+      p.crit = Math.max(0, p.crit - savedCritBonus);
+    }
     savedPickupBonus = 0;
+    savedDmgBonus = 0;
+    savedCritBonus = 0;
   }
 
   function tick(now) {
@@ -390,7 +424,18 @@
               try { if (window.__svCombatVfx && typeof window.__svCombatVfx.spawnFlipbook === 'function') window.__svCombatVfx.spawnFlipbook('grazeArc'); } catch (_) {}
               afterimageRingStart = performance.now();
               try { if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playGrazeElectricArcBurst === 'function') window.__svAudioFeedback.playGrazeElectricArcBurst(); } catch (_) {}
-              applyOverdriveBonus(p);
+              try { if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playGrazeCounterChime === 'function') window.__svAudioFeedback.playGrazeCounterChime(); } catch (_) {}
+              applyOverdriveBonus(p, st);
+              // M723: Manual Graze Overdrive activation clears nearby enemy bullets within 150px
+              if (_isManualPlay(st)) {
+                const _ebArr = Array.isArray(st.enemyBullets) ? st.enemyBullets : (Array.isArray(st.ebullets) ? st.ebullets : null);
+                if (_ebArr) {
+                  for (let bi = _ebArr.length - 1; bi >= 0; bi--) {
+                    const eb = _ebArr[bi];
+                    if (eb && Math.hypot((eb.x || 0) - p.x, (eb.y || 0) - p.y) <= 150) _ebArr.splice(bi, 1);
+                  }
+                }
+              }
             }
           }
         }
@@ -398,7 +443,7 @@
 
       if (pulseFx > 0) {
         pulseFx = Math.max(0, pulseFx - dt * 1.65);
-        const canvas = document.getElementById('gameCanvas') || document.querySelector('canvas');
+        const canvas = _goGetEl('gameCanvas') || document.querySelector('canvas');
         const hasFlip = Boolean(pulseFlipImg.complete && pulseFlipImg.naturalWidth > 0);
         const hasStatic = Boolean(pulseImg.complete && pulseImg.naturalWidth > 0);
         if (canvas && (hasFlip || hasStatic)) {
@@ -424,6 +469,25 @@
               const size = 75 + prog * 95;
               ctx.drawImage(pulseImg, vw / 2 - size / 2, vh / 2 - size / 2, size, size);
             }
+            // R360 BP-R360-3 [蓝队·加法]: Zero-alloc additive blue-white Graze Counter twin arc burst (capped alpha <= 0.42)
+            ctx.globalCompositeOperation = 'lighter';
+            const arcR = 36 + prog * 88;
+            const arcA = Math.min(0.42, pulseFx * (clarityOn ? 0.30 : 0.42));
+            const rot = prog * 1.45;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = 'rgba(125, 211, 252, ' + arcA.toFixed(2) + ')';
+            ctx.lineWidth = 3.2 * (1 - prog * 0.45);
+            ctx.beginPath();
+            ctx.arc(vw * 0.5, vh * 0.5, arcR, rot, rot + 1.05);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(vw * 0.5, vh * 0.5, arcR, rot + Math.PI, rot + Math.PI + 1.05);
+            ctx.stroke();
+            ctx.strokeStyle = 'rgba(255, 255, 255, ' + (arcA * 0.85).toFixed(2) + ')';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(vw * 0.5, vh * 0.5, arcR + 3, rot + 0.12, rot + 0.88);
+            ctx.stroke();
             ctx.restore();
           }
         }
@@ -433,7 +497,7 @@
       if (afterimageRingStart > 0 && !st.ecoMode) {
         const ringElapsed = performance.now() - afterimageRingStart;
         if (ringElapsed >= 0 && ringElapsed <= 300) {
-          const canvas2 = document.getElementById('gameCanvas') || document.querySelector('canvas');
+          const canvas2 = _goGetEl('gameCanvas') || document.querySelector('canvas');
           const ctx2 = canvas2 ? canvas2.getContext('2d') : null;
           if (ctx2) {
             const t = ringElapsed / 300;
@@ -444,11 +508,19 @@
             const rInner = 16 + t * 62;
             ctx2.save();
             ctx2.setTransform(dpr2, 0, 0, dpr2, 0, 0);
-            ctx2.globalAlpha = Math.max(0, (1 - t) * 0.82);
+            // R370 BP-R370-3 [蓝队·加法]: 45ms zero-alloc cyan-gold dual-ring lighter pulse on Overdrive trigger (capped alpha)
+            if (elapsed <= 45) {
+              ctx2.globalCompositeOperation = 'lighter';
+              ctx2.globalAlpha = 0.32 * (1 - elapsed / 45);
+              ctx2.beginPath(); ctx2.arc(vw2 * 0.5, vh2 * 0.5, rOuter + 14, 0, Math.PI * 2);
+              ctx2.strokeStyle = '#fde047'; ctx2.lineWidth = 3.2; ctx2.stroke();
+            }
+            ctx2.globalCompositeOperation = 'source-over';
+            ctx2.globalAlpha = Math.max(0, (1 - t) * 0.78);
             ctx2.beginPath(); ctx2.arc(vw2 * 0.5, vh2 * 0.5, rOuter, 0, Math.PI * 2);
             ctx2.strokeStyle = '#38bdf8'; ctx2.lineWidth = Math.max(1.5, 4.2 * (1 - t)); ctx2.stroke();
             ctx2.beginPath(); ctx2.arc(vw2 * 0.5, vh2 * 0.5, rInner, 0, Math.PI * 2);
-            ctx2.strokeStyle = '#a5f3fc'; ctx2.lineWidth = Math.max(1.0, 2.4 * (1 - t)); ctx2.stroke();
+            ctx2.strokeStyle = '#fde047'; ctx2.lineWidth = Math.max(1.0, 2.4 * (1 - t)); ctx2.stroke();
             ctx2.restore();
           }
         } else {
@@ -460,7 +532,7 @@
       if (grazeSidePulseStart > 0 && !st.ecoMode) {
         const spElapsed = performance.now() - grazeSidePulseStart;
         if (spElapsed >= 0 && spElapsed <= 250) {
-          const c3 = document.getElementById('gameCanvas') || document.querySelector('canvas');
+          const c3 = _goGetEl('gameCanvas') || document.querySelector('canvas');
           const x3 = c3 ? c3.getContext('2d') : null;
           if (x3) {
             const dpr3 = window.devicePixelRatio || 1;
@@ -546,16 +618,35 @@
         }
         var safeTop = 132;
         try {
-          var tut = document.querySelector('#svTutBox, #svTutCard, #svTutorialCard, #tutorialCard, .sv-tut-card, .tutorial-card');
-          if (tut) {
-            var tcs = getComputedStyle(tut);
-            var tr = tut.getBoundingClientRect();
-            if (tcs.display !== 'none' && tcs.visibility !== 'hidden' && tr.height > 0 && tr.bottom > 110) {
-              safeTop = Math.min(window.innerHeight - 130, Math.ceil(tr.bottom + 12));
+          var blockers = ['#svTutBox, #svTutCard, #svTutorialCard, #tutorialCard, .sv-tut-card, .tutorial-card', '#bossBarWrap', '#svBossSkillDrawer, .boss-skill-drawer'];
+          var bossActive = false;
+          for (var bi = 0; bi < blockers.length; bi++) {
+            var blk = document.querySelector(blockers[bi]);
+            if (!blk) continue;
+            var bcs = getComputedStyle(blk);
+            var br = blk.getBoundingClientRect();
+            if (bcs.display !== 'none' && bcs.visibility !== 'hidden') {
+              if (blk.id === 'bossBarWrap') bossActive = true;
+              if (br.height > 0 && br.bottom > 0) {
+                safeTop = Math.max(safeTop, Math.min(window.innerHeight - 130, Math.ceil(br.bottom + 14)));
+              }
             }
           }
+          var stRef = (typeof state !== 'undefined' && state) ? state : window.state;
+          var isCompactLandscape = window.innerHeight <= 440;
+          if (!isCompactLandscape && (bossActive || (stRef && (stRef.boss || stRef.activeBoss)))) {
+            safeTop = Math.max(safeTop, Math.min(window.innerHeight - 130, 192));
+          }
         } catch (_) {}
-        tip.style.setProperty('bottom', 'auto', 'important'); tip.style.setProperty('height', 'auto', 'important'); tip.style.top = safeTop + 'px';
+        tip.style.setProperty('height', 'auto', 'important');
+        if (window.innerHeight <= 440) {
+          // R354 BP-R354-2 [红队·减法]: Landscape 844x390 anchors graze tip near bottom edge so center 100x100 player box & top Boss bar stay 100% clear
+          tip.style.setProperty('top', 'auto', 'important');
+          tip.style.setProperty('bottom', '16px', 'important');
+        } else {
+          tip.style.setProperty('bottom', 'auto', 'important');
+          tip.style.setProperty('top', safeTop + 'px', 'important');
+        }
         tip.textContent = '⚡ 擦弹超载激活 · 火力与移速飙升！';
         tip.style.display = 'block';
         tip.style.opacity = '1';

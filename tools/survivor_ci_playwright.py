@@ -986,13 +986,49 @@ def run_l3_plus_audit(browser, url: str) -> dict:
       const hoverOk = Boolean(tip && tip.style.display === 'block' && tip.textContent === 'L3+悬停测试');
       el.remove();
       if (tip) tip.style.display = 'none';
-      return { zooms, hoverOk };
+
+      // R350 P1-05: openMarket() null guard when state.player is null
+      let openMarketNullSafe = false;
+      try {
+        const savedPlayer = state.player;
+        const savedMode = state.mode;
+        state.player = null;
+        if (typeof openMarket === 'function') openMarket();
+        state.player = savedPlayer;
+        state.mode = savedMode;
+        openMarketNullSafe = true;
+      } catch (_) { openMarketNullSafe = false; }
+
+      return { zooms, hoverOk, openMarketNullSafe };
     }""")
+    # R350 P1-01: Desktop 1280x720 #enemyModPill must not overlap #btnSpeed / #btnEco
+    page_pc.set_viewport_size({"width": 1280, "height": 720})
+    page_pc.wait_for_timeout(120)
+    pc_1280 = page_pc.evaluate("""() => {
+      const emp = document.getElementById('enemyModPill');
+      const spd = document.getElementById('btnSpeed');
+      if (!emp || !spd) return { ok: true, gap: 999 };
+      const prevDisp = emp.style.display;
+      const prevTxt = emp.textContent;
+      emp.style.display = 'inline-flex';
+      emp.textContent = '敌群词缀：狂暴突袭 + 弹幕分裂 + 极速护盾 + 烈焰光环';
+      const er = emp.getBoundingClientRect();
+      const sr = spd.getBoundingClientRect();
+      const gap = Math.round(sr.left - er.right);
+      emp.style.display = prevDisp;
+      emp.textContent = prevTxt;
+      return { ok: gap >= 4, gap, empRight: Math.round(er.right), speedLeft: Math.round(sr.left) };
+    }""")
+    pc_res["desktop_1280_hud"] = pc_1280
     ctx_pc.close()
     if pc_errors:
         failures.append(f"l3_plus_pc_errors: {pc_errors[:3]}")
     if not pc_res.get("hoverOk"):
         failures.append("l3_plus_desktop_hover_failed")
+    if not pc_res.get("openMarketNullSafe"):
+        failures.append("l3_plus_openMarket_null_crash")
+    if not (pc_res.get("desktop_1280_hud") or {}).get("ok"):
+        failures.append(f"l3_plus_1280_enemyModPill_overlap: {pc_res.get('desktop_1280_hud')}")
     for vid, zinfo in (pc_res.get("zooms") or {}).items():
         if zinfo["camZoom"] != zinfo["expected"] or zinfo["activeZoom"] != zinfo["expected"]:
             failures.append(f"l3_plus_zoom_desync_{vid}: {zinfo}")
@@ -1061,11 +1097,66 @@ def run_l3_plus_audit(browser, url: str) -> dict:
         }
       } catch (_) {}
 
-      // Pause BGM button check
+      // R351 Gate1 44x44px + elementFromPoint on #btnPause
+      const pauseBtn = document.getElementById('btnPause');
+      const pauseBtnR = pauseBtn ? pauseBtn.getBoundingClientRect() : null;
+      let pauseBtnHitOk = false;
+      if (pauseBtn && pauseBtnR && pauseBtnR.width > 0 && pauseBtnR.height > 0) {
+        const ph = document.elementFromPoint(pauseBtnR.left + pauseBtnR.width / 2, pauseBtnR.top + pauseBtnR.height / 2);
+        pauseBtnHitOk = Boolean(ph && (ph === pauseBtn || pauseBtn.contains(ph)));
+      }
+      const pauseBtn44Ok = Boolean(pauseBtnR && pauseBtnR.width >= 44 && pauseBtnR.height >= 44 && pauseBtnHitOk);
+
+      // R351 Gate2 z-index ladder check: .overlay zIndex > #svClarityBtn zIndex
+      const pauseOvZ = parseInt(getComputedStyle(document.getElementById('pauseOverlay')).zIndex, 10) || 0;
+      const clarityZ = cl ? (parseInt(getComputedStyle(cl).zIndex, 10) || 0) : 0;
+      const zLadderOk = pauseOvZ > clarityZ && pauseOvZ >= 9000;
+
+      // R350 P1-03: #svClarityBtn and #svMicroGoalBar zero intersection + elementFromPoint hit-test
+      let clarityMicroOverlap = 0;
+      let clarityHitOk = true;
+      try {
+        if (typeof window.__svMicroGoalTick === 'function') window.__svMicroGoalTick();
+        const mg = document.getElementById('svMicroGoalBar');
+        if (cl && mg && getComputedStyle(cl).display !== 'none' && getComputedStyle(mg).display !== 'none') {
+          const a = cl.getBoundingClientRect();
+          const b = mg.getBoundingClientRect();
+          const ix = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+          const iy = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+          clarityMicroOverlap = Math.round(ix * iy);
+        }
+        if (cl && getComputedStyle(cl).display !== 'none') {
+          const a = cl.getBoundingClientRect();
+          const hit = document.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2);
+          clarityHitOk = Boolean(hit && (hit === cl || cl.contains(hit)));
+        }
+      } catch (_) {}
+
+      // Pause BGM button + R350 P1-04 (zero banners above pause title, title within top 45px, no #svM617PauseEvoGapStrip)
       document.getElementById('pauseOverlay').classList.add('show');
       if (window.__svAudioFeedback && window.__svAudioFeedback.ensurePauseBgmBtn) window.__svAudioFeedback.ensurePauseBgmBtn();
+      if (window.__svBuildHud && window.__svBuildHud.renderPauseFusionRoadmapCard) window.__svBuildHud.renderPauseFusionRoadmapCard();
+      if (window.__svBuildHud && window.__svBuildHud.renderPauseEvoGapStrip) window.__svBuildHud.renderPauseEvoGapStrip();
+      if (window.__svSynergyHint && window.__svSynergyHint.renderPauseBuildDiagStrip) window.__svSynergyHint.renderPauseBuildDiagStrip();
       const bgm = document.getElementById('svPauseBgmToggleBtn');
       const bgmR = bgm ? bgm.getBoundingClientRect() : null;
+      const resBtn = document.getElementById('btnResume');
+      const resBtnR = resBtn ? resBtn.getBoundingClientRect() : null;
+      const resumeBtn44Ok = Boolean(resBtnR && resBtnR.width >= 44 && resBtnR.height >= 44);
+      const pPanel = document.querySelector('#pauseOverlay .panel');
+      const pTitle = pPanel ? pPanel.querySelector('.panel-title') : null;
+      const pPanelR = pPanel ? pPanel.getBoundingClientRect() : null;
+      const pTitleR = pTitle ? pTitle.getBoundingClientRect() : null;
+      const pauseTitleOffset = (pPanelR && pTitleR) ? Math.round(pTitleR.top - pPanelR.top) : 999;
+      let bannersAbovePauseTitle = 0;
+      if (pPanel && pTitleR) {
+        Array.from(pPanel.children).forEach(ch => {
+          if (ch.contains(pTitle)) return;
+          const cr = ch.getBoundingClientRect();
+          if (cr.height > 0 && cr.bottom <= pTitleR.top + 2) bannersAbovePauseTitle++;
+        });
+      }
+      const m617Removed = !document.getElementById('svM617PauseEvoGapStrip');
       document.getElementById('pauseOverlay').classList.remove('show');
 
       // OverOverlay hides bossBarWrap & comboHudBar + >=70px bottom padding + zero [object Object]
@@ -1076,10 +1167,19 @@ def run_l3_plus_audit(browser, url: str) -> dict:
       if (window.SurvivorModules && window.SurvivorModules.postrunRecap && window.SurvivorModules.postrunRecap.renderRecap) {
         try { window.SurvivorModules.postrunRecap.renderRecap(); } catch (_) {}
       }
+      if (window.SurvivorModules && window.SurvivorModules.postrunRecap && window.SurvivorModules.postrunRecap.renderNextMetaMilestone) {
+        try { window.SurvivorModules.postrunRecap.renderNextMetaMilestone(); } catch (_) {}
+      }
       const bwHidden = getComputedStyle(document.getElementById('bossBarWrap')).display === 'none';
       const cbHidden = getComputedStyle(document.getElementById('comboHudBar')).display === 'none';
       const overPad = parseFloat(getComputedStyle(document.querySelector('#overOverlay .panel')).paddingBottom) || 0;
-      const hasObjObj = (document.getElementById('overOverlay').textContent || '').includes('[object Object]');
+      const overTxt = document.getElementById('overOverlay').textContent || '';
+      const hasObjObj = overTxt.includes('[object Object]') || overTxt.includes('NaN') || overTxt.includes('undefined');
+      const milestoneBar = document.getElementById('svOverMilestoneBar');
+      const milestoneOk = Boolean(milestoneBar && milestoneBar.textContent.trim().length > 6 && milestoneBar.getBoundingClientRect().height > 0);
+      const roBtn = document.getElementById('btnRestartOver');
+      const roBtnR = roBtn ? roBtn.getBoundingClientRect() : null;
+      const restartOver44Ok = Boolean(roBtnR && roBtnR.width >= 44 && roBtnR.height >= 44);
       document.getElementById('overOverlay').classList.remove('show');
 
       return {
@@ -1091,9 +1191,425 @@ def run_l3_plus_audit(browser, url: str) -> dict:
         overexposedPct: overexposedPct,
         pauseBgmW: bgmR ? Math.round(bgmR.width) : 0,
         pauseBgmH: bgmR ? Math.round(bgmR.height) : 0,
-        bwHidden, cbHidden, overPad: Math.round(overPad), hasObjObj
+        clarityMicroOverlap, clarityHitOk, pauseBtn44Ok, resumeBtn44Ok, restartOver44Ok, zLadderOk,
+        pauseTitleOffset, bannersAbovePauseTitle, m617Removed,
+        bwHidden, cbHidden, overPad: Math.round(overPad), hasObjObj, milestoneOk
       };
     }""")
+    # R351 Assertion 1 (Anti-Fake-Green): Real Boss bar layout (>20px) + 150ms wait + graze tip clearance (>=6px, no 999 placeholder)
+    page_mob.evaluate("""() => {
+      if (typeof spawnBoss === 'function') { try { spawnBoss(); } catch (_) {} }
+      const bw = document.getElementById('bossBarWrap');
+      if (bw) { bw.style.display = 'flex'; bw.classList.add('active'); }
+      const bn = document.getElementById('bossName');
+      if (bn && !bn.textContent.trim()) bn.textContent = '虚空领主 Mk.3';
+      if (typeof render === 'function') { try { render(); } catch (_) {} }
+    }""")
+    page_mob.wait_for_timeout(150)
+    graze_boss_res = page_mob.evaluate("""() => {
+      const bw = document.getElementById('bossBarWrap');
+      window.__svFirstGrazeOdTipShown = false;
+      if (window.__svGraze && typeof window.__svGraze.triggerFirstGrazeOdTip === 'function') {
+        window.__svGraze.triggerFirstGrazeOdTip();
+      }
+      const gtip = document.getElementById('svFirstGrazeOdTip');
+      const br = bw ? bw.getBoundingClientRect() : { height: 0, bottom: 0 };
+      const gr = gtip ? gtip.getBoundingClientRect() : { height: 0, top: 0 };
+      const gap = Math.round(gr.top - br.bottom);
+      const ok = br.height > 20 && gr.height > 0 && gap >= 6;
+      if (gtip) gtip.style.display = 'none';
+      return { ok, bossH: Math.round(br.height), bossBottom: Math.round(br.bottom), tipH: Math.round(gr.height), tipTop: Math.round(gr.top), gap };
+    }""")
+    mob_res["grazeBossReal"] = graze_boss_res
+
+    # R351 Assertion 3 (Gate #2): Real ESC single-layer modal close (#pauseOverlay -> #btnPauseBuild -> #buildOverlay -> Escape)
+    page_mob.evaluate("""() => {
+      document.getElementById('pauseOverlay').classList.add('show');
+      const b = document.getElementById('btnPauseBuild');
+      if (b) b.click();
+    }""")
+    page_mob.wait_for_timeout(120)
+    esc_before = page_mob.evaluate("() => document.getElementById('buildOverlay').classList.contains('show')")
+    page_mob.keyboard.press("Escape")
+    page_mob.wait_for_timeout(120)
+    esc_after = page_mob.evaluate("() => document.getElementById('buildOverlay').classList.contains('show')")
+    mob_res["escSingleLayerClose"] = {"opened": bool(esc_before), "closedAfterEsc": not bool(esc_after)}
+
+    # R353 M742: #metaOverlay 360x800 close btn >=44x44px + elementFromPoint + milestone bar + zero overflow + ESC close
+    page_mob.evaluate("""() => {
+      if (typeof renderMetaModal === 'function') { try { renderMetaModal(); } catch (_) {} }
+      const mo = document.getElementById('metaOverlay');
+      if (mo) mo.classList.add('show');
+      if (window.SurvivorModules && window.SurvivorModules.postrunRecap && window.SurvivorModules.postrunRecap.renderNextMetaMilestone) {
+        try { window.SurvivorModules.postrunRecap.renderNextMetaMilestone(); } catch (_) {}
+      }
+    }""")
+    page_mob.wait_for_timeout(100)
+    meta_res = page_mob.evaluate("""() => {
+      const mo = document.getElementById('metaOverlay');
+      const panel = mo ? (mo.querySelector('.panel') || mo) : null;
+      const btn = document.getElementById('btnCloseMeta');
+      const br = btn ? btn.getBoundingClientRect() : null;
+      let hitOk = false;
+      if (btn && br && br.width > 0 && br.height > 0) {
+        const hit = document.elementFromPoint(br.left + br.width / 2, br.top + br.height / 2);
+        hitOk = Boolean(hit && (hit === btn || btn.contains(hit)));
+      }
+      const mb = document.getElementById('svMetaMilestoneBar');
+      const txt = mo ? (mo.textContent || '') : '';
+      const badTok = txt.includes('NaN') || txt.includes('undefined') || txt.includes('[object Object]');
+      const overflowPx = panel ? Math.max(0, Math.round(panel.scrollWidth - panel.clientWidth)) : 0;
+      return {
+        btnW: br ? Math.round(br.width) : 0,
+        btnH: br ? Math.round(br.height) : 0,
+        hitOk,
+        milestoneOk: Boolean(mb && mb.textContent.trim().length > 6 && mb.getBoundingClientRect().height > 0),
+        badTok,
+        overflowPx
+      };
+    }""")
+    page_mob.keyboard.press("Escape")
+    page_mob.wait_for_timeout(100)
+    meta_closed = page_mob.evaluate("() => !document.getElementById('metaOverlay').classList.contains('show')")
+    meta_res["closedAfterEsc"] = bool(meta_closed)
+    mob_res["meta360Audit"] = meta_res
+
+    # R354 Gate #2: Pause restart (#btnRestartFromPause) must open body-mounted confirm modal without wiping run; ESC closes only confirm modal
+    page_mob.evaluate("""() => {
+      const ov = document.getElementById('overOverlay');
+      if (ov) ov.classList.remove('show');
+      const po = document.getElementById('pauseOverlay');
+      if (po) po.classList.add('show');
+      if (typeof state !== 'undefined' && state) state.mode = 'pause';
+      const btn = document.getElementById('btnRestartFromPause');
+      if (btn) btn.click();
+    }""")
+    page_mob.wait_for_timeout(120)
+    prc_res = page_mob.evaluate("""() => {
+      const cm = document.getElementById('svModalConfirmOverlay');
+      if (!cm) return { opened: false };
+      const cs = getComputedStyle(cm);
+      const okBtn = cm.querySelector('[data-sv-confirm-ok]');
+      const cancelBtn = cm.querySelector('[data-sv-confirm-cancel]');
+      const okR = okBtn ? okBtn.getBoundingClientRect() : null;
+      const caR = cancelBtn ? cancelBtn.getBoundingClientRect() : null;
+      return {
+        opened: cm.classList.contains('show'),
+        bodyMounted: cm.parentElement === document.body,
+        z: parseInt(cs.zIndex || '0', 10) || 0,
+        stillPaused: Boolean(typeof state !== 'undefined' && state && state.mode === 'pause'),
+        ok44: Boolean(okR && okR.width >= 44 && okR.height >= 44),
+        cancel44: Boolean(caR && caR.width >= 44 && caR.height >= 44),
+      };
+    }""")
+    page_mob.keyboard.press("Escape")
+    page_mob.wait_for_timeout(100)
+    prc_after = page_mob.evaluate("""() => ({
+      confirmClosed: !document.getElementById('svModalConfirmOverlay'),
+      pauseStillOpen: Boolean(document.getElementById('pauseOverlay')?.classList.contains('show')),
+      stillPaused: Boolean(typeof state !== 'undefined' && state && state.mode === 'pause'),
+    })""")
+    prc_res.update(prc_after)
+    mob_res["pauseRestartConfirmAudit"] = prc_res
+    page_mob.evaluate("() => { const po = document.getElementById('pauseOverlay'); if (po) po.classList.remove('show'); if (typeof state !== 'undefined' && state) state.mode = 'play'; }")
+
+    # R351 + R354 Landscape 844x390 Boss bar compact height (<=60px) + Graze tip zero overlap with center 100x100 player box
+    page_mob.set_viewport_size({"width": 844, "height": 390})
+    page_mob.wait_for_timeout(140)
+    land_audit = page_mob.evaluate("""() => {
+      const bw = document.getElementById('bossBarWrap');
+      if (bw) { bw.style.display = 'flex'; bw.classList.add('active'); }
+      window.__svFirstGrazeOdTipShown = false;
+      if (window.__svGraze && typeof window.__svGraze.triggerFirstGrazeOdTip === 'function') {
+        window.__svGraze.triggerFirstGrazeOdTip();
+      }
+      const br = bw ? bw.getBoundingClientRect() : { left: 0, top: 0, right: 0, bottom: 0, height: 0 };
+      const tip = document.getElementById('svFirstGrazeOdTip');
+      const tr = tip ? tip.getBoundingClientRect() : null;
+      const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+      const pBox = { left: cx - 50, top: cy - 50, right: cx + 50, bottom: cy + 50 };
+      const ovArea = (a, b) => {
+        if (!a || !b) return 0;
+        const dx = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+        const dy = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+        return Math.round(dx * dy);
+      };
+      // R354 BP-R354-3: Verify directional cone burst helper + batched enemyBullets
+      let coneOk = false;
+      if (typeof window.__svSpawnBossConeBurst === 'function' && typeof state !== 'undefined' && state && state.player) {
+        const prevEco = state.ecoMode;
+        state.ecoMode = false;
+        const beforeN = Array.isArray(state.particles) ? state.particles.length : 0;
+        coneOk = Boolean(window.__svSpawnBossConeBurst(state.player.x + 120, state.player.y - 40, state.player.x, state.player.y, '#facc15', 24));
+        const afterN = Array.isArray(state.particles) ? state.particles.length : 0;
+        coneOk = coneOk && afterN >= beforeN;
+        state.ecoMode = prevEco;
+      }
+      return {
+        bossBarH: Math.round(br.height),
+        tipVisible: Boolean(tr && tr.height > 0 && tr.width > 0),
+        playerOverlapArea: ovArea(tr, pBox),
+        bossOverlapArea: ovArea(tr, br),
+        tipTop: tr ? Math.round(tr.top) : -1,
+        coneOk,
+      };
+    }""")
+    mob_res["land844BossBarH"] = land_audit["bossBarH"]
+    mob_res["land844GrazeAudit"] = land_audit
+
+    # R355 Gate #4: Runtime CN<->EN bilingual switch (44x44px, elementFromPoint, localStorage persistence, zero NaN/undefined, verbatim ZH restore)
+    page_mob.set_viewport_size({"width": 360, "height": 800})
+    page_mob.wait_for_timeout(120)
+    i18n_res = page_mob.evaluate("""() => {
+      const so = document.getElementById('startOverlay');
+      if (so) so.classList.add('show');
+      const btn = document.getElementById('svLangToggleStart');
+      if (!btn) return { present: false };
+      const r = btn.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      const hitOk = Boolean(hit && (hit === btn || btn.contains(hit)));
+      const zhStart = (document.getElementById('btnStartGame')?.textContent || '').trim();
+      const zhResume = (document.getElementById('btnResume')?.textContent || '').trim();
+      btn.click();
+      const enLang = localStorage.getItem('sv_lang_v1');
+      const enStart = (document.getElementById('btnStartGame')?.textContent || '').trim();
+      const enResume = (document.getElementById('btnResume')?.textContent || '').trim();
+      const enOver = (document.getElementById('btnRestartOver')?.textContent || '').trim();
+      const badTok = [enStart, enResume, enOver].some(t => !t || t.includes('NaN') || t.includes('undefined'));
+      const enMarketNext = (document.getElementById('btnNextStage')?.textContent || '').trim();
+      const enMetaTitle = (document.querySelector('#metaOverlay .panel-title')?.textContent || '').trim();
+      const enHudEco = (document.getElementById('btnEco')?.textContent || '').trim();
+      const enHudBuild = (document.getElementById('btnBuild')?.textContent || '').trim();
+      const _visCjkBtns = (root) => {
+        if (!root) return [];
+        const bad = [];
+        root.querySelectorAll('button').forEach((b) => {
+          if (b.id === 'svLangToggleStart' || b.id === 'svLangTogglePause') return;
+          const r2 = b.getBoundingClientRect();
+          const cs2 = getComputedStyle(b);
+          if (cs2.display === 'none' || cs2.visibility === 'hidden' || Number(cs2.opacity || 1) === 0 || r2.width <= 0 || r2.height <= 0) return;
+          const t = (b.textContent || '').trim();
+          if (/[\u4e00-\u9fff]/.test(t) || /Build:Build|undefined|NaN|\[object/i.test(t)) bad.push((b.id || b.className || 'btn') + ':' + t);
+        });
+        return bad;
+      };
+      const startCjkLeaks = _visCjkBtns(document.body);
+      if (so) so.classList.remove('show');
+      // R356+R358 Red Team: Verify #svLangTogglePause inside #pauseOverlay on 360x800 (44x44px, elementFromPoint, pauseOverflowPx===0, 0 CJK buttons)
+      const po = document.getElementById('pauseOverlay');
+      if (po) po.classList.add('show');
+      if (window.__svI18n && typeof window.__svI18n.applyLang === 'function') window.__svI18n.applyLang('en');
+      const pauseCjkLeaks = _visCjkBtns(po);
+      const pBtn = document.getElementById('svLangTogglePause');
+      const pr = pBtn ? pBtn.getBoundingClientRect() : null;
+      const pHit = (pBtn && pr && pr.width > 0) ? document.elementFromPoint(pr.left + pr.width / 2, pr.top + pr.height / 2) : null;
+      const pHitOk = Boolean(pHit && (pHit === pBtn || pBtn.contains(pHit)));
+      const pauseSummaryCjkLeaks = po ? Array.from(po.querySelectorAll('summary')).filter(function (s) {
+        const st = getComputedStyle(s);
+        return st.display !== 'none' && /[\u4e00-\u9fff]/.test((s.textContent || '').trim());
+      }).map(function (s) { return (s.textContent || '').trim(); }) : [];
+      const pPanel = po ? po.querySelector('.panel') : null;
+      const pOverflowPx = pPanel ? Math.max(0, Math.round(pPanel.scrollWidth - pPanel.clientWidth)) : 0;
+      if (po) po.classList.remove('show');
+      // R362 Red Team (ADV-R361-P1-01): Audit #buildOverlay filter pills & #tutRoot buttons in EN mode on 360x800
+      const bo = document.getElementById('buildOverlay');
+      if (bo) bo.classList.add('show');
+      if (window.SurvivorModules && window.SurvivorModules.gearUx && typeof window.SurvivorModules.gearUx.renderMobileBuildFilterSummary === 'function') {
+        window.SurvivorModules.gearUx.renderMobileBuildFilterSummary([]);
+      }
+      if (window.__svI18n && typeof window.__svI18n.applyLang === 'function') window.__svI18n.applyLang('en');
+      const buildCjkLeaks = _visCjkBtns(bo);
+      const bPanel = bo ? bo.querySelector('.panel') : null;
+      const buildOverflowPx = bPanel ? Math.max(0, Math.round(bPanel.scrollWidth - bPanel.clientWidth)) : 0;
+      if (bo) bo.classList.remove('show');
+      const tutSkipTxt = (document.getElementById('btnTutSkip')?.textContent || '').trim();
+      const tutNextTxt = (document.getElementById('btnTutNext')?.textContent || '').trim();
+      const tutBtnCjkLeaks = [tutSkipTxt, tutNextTxt].filter(function (t) { return /[\u4e00-\u9fff]/.test(t); });
+      // R363 Red Team Gate 1+4: Audit #curseOverlay, #levelOverlay, #relicOverlay, #challengeOverlay in EN mode on 360x800 (0 CJK buttons, 0 <44px buttons, 0 overflow, 0 CJK titles)
+      const secModalCjkLeaks = [];
+      const secModalSmallBtns = [];
+      const secModalOverflow = [];
+      const secModalTitleLeaks = [];
+      const metaCjkLeaks = [];
+      const archiveCjkLeaks = [];
+      const metaArchiveBadgeLeaks = [];
+      for (const sid of ['curseOverlay', 'levelOverlay', 'relicOverlay', 'challengeOverlay', 'metaOverlay', 'archiveOverlay']) {
+        const sov = document.getElementById(sid);
+        if (!sov) continue;
+        sov.classList.add('show');
+        if (window.__svI18n && typeof window.__svI18n.applyLang === 'function') window.__svI18n.applyLang('en');
+        const sp = sov.querySelector('.panel, .panel-sm') || sov;
+        const ovPx = Math.max(0, Math.round(sp.scrollWidth - sp.clientWidth));
+        if (ovPx > 0) secModalOverflow.push(sid + ':' + ovPx);
+        for (const sb of _visCjkBtns(sov)) {
+          secModalCjkLeaks.push(sid + ':' + sb);
+          if (sid === 'metaOverlay') metaCjkLeaks.push(sb);
+          if (sid === 'archiveOverlay') archiveCjkLeaks.push(sb);
+        }
+        if (sid === 'metaOverlay' || sid === 'archiveOverlay') {
+          for (const el of sov.querySelectorAll('#metaShardTxt, #archiveShardPill, span, div, b')) {
+            if (el.children && el.children.length > 0) continue;
+            const st = getComputedStyle(el);
+            if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) === 0) continue;
+            const txt = (el.textContent || '').trim();
+            if (txt && /(◆\s*\d+\s*基因碎片|^基因碎片[:：]|仓库已锁|仓库神装只读守护|下一局外目标|槽位\s*\d+[:：]\s*空|^未获取$|图鉴已解锁|存档武器碎片背包|已装备存档武器槽)/.test(txt)) {
+              metaArchiveBadgeLeaks.push(sid + ':' + txt);
+            }
+          }
+        }
+        for (const sb of sov.querySelectorAll('button')) {
+          const st = getComputedStyle(sb);
+          if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) === 0) continue;
+          const sr = sb.getBoundingClientRect();
+          if (sr.width === 0 || sr.height === 0) continue;
+          if (sr.width < 43.5 || sr.height < 43.5) secModalSmallBtns.push(sid + ':' + (sb.id || sb.textContent.trim()) + ':' + Math.round(sr.width) + 'x' + Math.round(sr.height));
+        }
+        const sh = sov.querySelector('h2, h3, .panel-title');
+        if (sid !== 'metaOverlay' && sid !== 'archiveOverlay' && sh && /[\u4e00-\u9fff]/.test((sh.textContent || '').trim())) secModalTitleLeaks.push(sid + ':' + sh.textContent.trim());
+        sov.classList.remove('show');
+      }
+      // R361/R371/R373 Red Team: Real endGame(false) + #overOverlay EN audit on 360x800 (0 CJK, zero duplicate #svRecapCopyBtn, >=44px CTA, 0 overflow)
+      const oo = document.getElementById('overOverlay');
+      if (window.__svI18n && typeof window.__svI18n.applyLang === 'function') window.__svI18n.applyLang('en');
+      if (typeof endGame === 'function') {
+        try { endGame(false); } catch (_) {}
+      }
+      if (oo) oo.classList.add('show');
+      if (window.SurvivorModules && window.SurvivorModules.postrunRecap && typeof window.SurvivorModules.postrunRecap.renderRecap === 'function') {
+        try { window.SurvivorModules.postrunRecap.renderRecap(); } catch (_) {}
+      }
+      if (window.__svI18n && typeof window.__svI18n.applyLang === 'function') window.__svI18n.applyLang('en');
+      const overCjkLeaks = _visCjkBtns(oo);
+      const dupRecapCopyRemoved = !document.getElementById('svRecapCopyBtn');
+      const oPanel = oo ? oo.querySelector('.panel') : null;
+      const overOverflowPx = oPanel ? Math.max(0, Math.round(oPanel.scrollWidth - oPanel.clientWidth)) : 0;
+      const mgCard = document.getElementById('svRecapMetaGoalCard');
+      const mgBtn = document.getElementById('svRecapMetaJumpBtn');
+      const mgCardTxt = mgCard ? (mgCard.textContent || '').trim() : '';
+      let mgBtnOk = true;
+      if (mgBtn && getComputedStyle(mgBtn).display !== 'none') {
+        const mr = mgBtn.getBoundingClientRect();
+        mgBtnOk = mr.width >= 43.5 && mr.height >= 43.5;
+      }
+      const recapMetaGoalOk = Boolean(!mgCard || (!/[一-鿿]/.test(mgCardTxt) && mgBtnOk));
+      const bossXpZeroAllocOk = Boolean(window.__svBossXpOpt && window.__svBossXpOpt.zeroAllocXpBucketReady);
+      // R372 Red Team Gate 1+2+4: #levelOverlay EN #svSlotSummaryPill zero CJK + #svFeedbackModal >=44px cats & ESC close
+      let levelSlotPillEnOk = true;
+      const lvOv = document.getElementById('levelOverlay');
+      if (lvOv) {
+        lvOv.classList.add('show');
+        if (window.SurvivorModules && window.SurvivorModules.synergyHint && typeof window.SurvivorModules.synergyHint.enhance === 'function') {
+          try { window.SurvivorModules.synergyHint.enhance(); } catch (_) {}
+        }
+        const spEl = document.getElementById('svSlotSummaryPill');
+        if (spEl && (spEl.textContent || '').trim()) {
+          levelSlotPillEnOk = !/[一-鿿]/.test(spEl.textContent);
+        }
+        lvOv.classList.remove('show');
+      }
+      let feedbackModalGateOk = true;
+      const fbM = document.getElementById('svFeedbackModal');
+      if (fbM) {
+        fbM.classList.add('open');
+        const bodyMounted = fbM.parentElement === document.body;
+        const zOk = (parseInt(getComputedStyle(fbM).zIndex, 10) || 0) >= 9600;
+        let cats44 = true;
+        fbM.querySelectorAll('.sv-fb-cat').forEach(function (c) {
+          const r = c.getBoundingClientRect();
+          if (r.height < 43.5 || r.width < 43.5) cats44 = false;
+        });
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        const escClosed = !fbM.classList.contains('open');
+        fbM.classList.remove('open');
+        const fbCjkLeaks = _visCjkBtns(fbM);
+        feedbackModalGateOk = bodyMounted && zOk && cats44 && escClosed && fbCjkLeaks.length === 0;
+      }
+      if (oo) oo.classList.remove('show');
+      const mo = document.getElementById('marketOverlay');
+      if (mo) mo.classList.add('show');
+      if (window.__svI18n && typeof window.__svI18n.applyLang === 'function') window.__svI18n.applyLang('en');
+      const marketCjkLeaks = _visCjkBtns(mo);
+      const mPanel = mo ? mo.querySelector('.panel') : null;
+      const marketOverflowPx = mPanel ? Math.max(0, Math.round(mPanel.scrollWidth - mPanel.clientWidth)) : 0;
+      if (mo) mo.classList.remove('show');
+      const _enOneAway = (window.__svBuildHud && typeof window.__svBuildHud.getOneAwayFusionHint === 'function')
+        ? (window.__svBuildHud.getOneAwayFusionHint(['pulse_repeater'])?.label || '') : '';
+      const oneAwayEnOk = Boolean(_enOneAway.startsWith('★ 1-Away Fusion:') && !/[\u4e00-\u9fff]/.test(_enOneAway));
+      if (po) po.classList.add('show');
+      if (pBtn) pBtn.click(); else btn.click();
+      const backLang = localStorage.getItem('sv_lang_v1');
+      const backStart = (document.getElementById('btnStartGame')?.textContent || '').trim();
+      if (po) po.classList.remove('show');
+      return {
+        present: true,
+        w: Math.round(r.width),
+        h: Math.round(r.height),
+        hitOk,
+        enLang,
+        enStart,
+        enResume,
+        enOver,
+        enMarketNext,
+        enMetaTitle,
+        enHudEco,
+        enHudBuild,
+        pauseLangW: pr ? Math.round(pr.width) : 0,
+        pauseLangH: pr ? Math.round(pr.height) : 0,
+        pauseLangHitOk: pHitOk,
+        pauseOverflowPx: pOverflowPx,
+        startCjkLeaks,
+        pauseCjkLeaks,
+        pauseSummaryCjkLeaks,
+        buildCjkLeaks,
+        buildOverflowPx,
+        tutBtnCjkLeaks,
+        secModalCjkLeaks,
+        secModalSmallBtns,
+        secModalOverflow,
+        secModalTitleLeaks,
+        metaCjkLeaks,
+        archiveCjkLeaks,
+        metaArchiveBadgeLeaks,
+        overCjkLeaks,
+        dupRecapCopyRemoved,
+        recapMetaGoalOk,
+        bossXpZeroAllocOk,
+        levelSlotPillEnOk,
+        feedbackModalGateOk,
+        overOverflowPx,
+        marketCjkLeaks,
+        marketOverflowPx,
+        oneAwayEnOk,
+        badTok,
+        backLang,
+        restoredZh: backStart === zhStart && zhStart.length > 0,
+      };
+    }""")
+    mob_res["i18nGate4Audit"] = i18n_res
+
+    # R357 Red Team Gate #1+#2: #cloudSaveOverlay & #archiveOverlay 360x800 close btn >=44x44px, elementFromPoint, zero overflow, ESC close
+    modal_suite_360 = {}
+    for ov_id, close_id in [("cloudSaveOverlay", "btnCloseCloudSave"), ("archiveOverlay", "btnCloseArchive")]:
+        page_mob.evaluate(f"() => {{ const el = document.getElementById('{ov_id}'); if (el) el.classList.add('show'); }}")
+        page_mob.wait_for_timeout(100)
+        mres = page_mob.evaluate(f"""() => {{
+          const ov = document.getElementById('{ov_id}');
+          const btn = document.getElementById('{close_id}');
+          const box = ov ? (ov.querySelector('.panel, .modal') || ov) : null;
+          const r = btn ? btn.getBoundingClientRect() : null;
+          const hit = (btn && r && r.width > 0) ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null;
+          return {{
+            w: r ? Math.round(r.width) : 0,
+            h: r ? Math.round(r.height) : 0,
+            hitOk: Boolean(hit && (hit === btn || btn.contains(hit))),
+            overflowPx: box ? Math.max(0, Math.round(box.scrollWidth - box.clientWidth)) : 0,
+          }};
+        }}""")
+        page_mob.keyboard.press("Escape")
+        page_mob.wait_for_timeout(100)
+        mres["closedAfterEsc"] = bool(page_mob.evaluate(f"() => !document.getElementById('{ov_id}')?.classList.contains('show')"))
+        modal_suite_360[ov_id] = mres
+    mob_res["modalSuite360Audit"] = modal_suite_360
     ctx_mob.close()
     if mob_errors:
         failures.append(f"l3_plus_mob_errors: {mob_errors[:3]}")
@@ -1111,6 +1627,88 @@ def run_l3_plus_audit(browser, url: str) -> dict:
         failures.append(f"l3_plus_over_overlay_leak: bw={mob_res['bwHidden']} cb={mob_res['cbHidden']} pad={mob_res['overPad']}")
     if mob_res.get("hasObjObj"):
         failures.append("l3_plus_over_object_object_leak")
+    if not mob_res.get("milestoneOk"):
+        failures.append("l3_plus_meta_milestone_bar_missing")
+    gb_real = mob_res.get("grazeBossReal") or {}
+    if not gb_real.get("ok"):
+        failures.append(f"l3_plus_graze_tip_boss_overlap_real: {gb_real}")
+    if not (mob_res.get("pauseBtn44Ok") and mob_res.get("resumeBtn44Ok") and mob_res.get("restartOver44Ok")):
+        failures.append(f"l3_plus_mobile_44px_fail: pause={mob_res.get('pauseBtn44Ok')} resume={mob_res.get('resumeBtn44Ok')} restart={mob_res.get('restartOver44Ok')}")
+    if not mob_res.get("zLadderOk"):
+        failures.append("l3_plus_zindex_ladder_fail")
+    esc_res = mob_res.get("escSingleLayerClose") or {}
+    if not (esc_res.get("opened") and esc_res.get("closedAfterEsc")):
+        failures.append(f"l3_plus_esc_modal_close_fail: {esc_res}")
+    m360 = mob_res.get("meta360Audit") or {}
+    if not (m360.get("btnW", 0) >= 44 and m360.get("btnH", 0) >= 44 and m360.get("hitOk") and m360.get("milestoneOk") and not m360.get("badTok") and m360.get("overflowPx", 99) <= 2 and m360.get("closedAfterEsc")):
+        failures.append(f"l3_plus_meta_360_audit_fail: {m360}")
+    if mob_res.get("land844BossBarH", 0) > 60:
+        failures.append(f"l3_plus_land_844_bossbar_too_tall: h={mob_res.get('land844BossBarH')}")
+    prc = mob_res.get("pauseRestartConfirmAudit") or {}
+    if not (prc.get("opened") and prc.get("bodyMounted") and prc.get("z", 0) >= 9500 and prc.get("stillPaused") and prc.get("ok44") and prc.get("cancel44") and prc.get("confirmClosed") and prc.get("pauseStillOpen")):
+        failures.append(f"l3_plus_pause_restart_confirm_fail: {prc}")
+    lga = mob_res.get("land844GrazeAudit") or {}
+    if not (lga.get("tipVisible") and lga.get("playerOverlapArea", 99) == 0 and lga.get("bossOverlapArea", 99) == 0 and lga.get("coneOk")):
+        failures.append(f"l3_plus_land_844_graze_or_cone_fail: {lga}")
+    i18n_a = mob_res.get("i18nGate4Audit") or {}
+    if not (i18n_a.get("present") and i18n_a.get("w", 0) >= 44 and i18n_a.get("h", 0) >= 44 and i18n_a.get("hitOk") and i18n_a.get("enLang") == "en" and i18n_a.get("enStart") == "Start Overload" and i18n_a.get("enResume") == "Resume" and i18n_a.get("enOver") == "Play Again" and i18n_a.get("enMarketNext") == "Next Stage (Curses) →" and i18n_a.get("enHudEco") == "Eco" and i18n_a.get("enHudBuild") == "Build" and "Gene Lab" in i18n_a.get("enMetaTitle", "") and i18n_a.get("pauseLangW", 0) >= 44 and i18n_a.get("pauseLangH", 0) >= 44 and i18n_a.get("pauseLangHitOk") and i18n_a.get("pauseOverflowPx", 99) == 0 and len(i18n_a.get("startCjkLeaks") or []) == 0 and len(i18n_a.get("pauseCjkLeaks") or []) == 0 and len(i18n_a.get("pauseSummaryCjkLeaks") or []) == 0 and len(i18n_a.get("buildCjkLeaks") or []) == 0 and i18n_a.get("buildOverflowPx", 99) == 0 and len(i18n_a.get("tutBtnCjkLeaks") or []) == 0 and len(i18n_a.get("secModalCjkLeaks") or []) == 0 and len(i18n_a.get("secModalSmallBtns") or []) == 0 and len(i18n_a.get("secModalOverflow") or []) == 0 and len(i18n_a.get("secModalTitleLeaks") or []) == 0 and len(i18n_a.get("metaCjkLeaks") or []) == 0 and len(i18n_a.get("archiveCjkLeaks") or []) == 0 and len(i18n_a.get("metaArchiveBadgeLeaks") or []) == 0 and len(i18n_a.get("overCjkLeaks") or []) == 0 and i18n_a.get("dupRecapCopyRemoved") and len(i18n_a.get("marketCjkLeaks") or []) == 0 and i18n_a.get("overOverflowPx", 99) == 0 and i18n_a.get("marketOverflowPx", 99) == 0 and i18n_a.get("oneAwayEnOk") and i18n_a.get("recapMetaGoalOk") and i18n_a.get("bossXpZeroAllocOk") and i18n_a.get("levelSlotPillEnOk") and i18n_a.get("feedbackModalGateOk") and not i18n_a.get("badTok") and i18n_a.get("backLang") == "zh" and i18n_a.get("restoredZh")):
+        failures.append(f"l3_plus_i18n_gate4_fail: {i18n_a}")
+    ms360 = mob_res.get("modalSuite360Audit") or {}
+    for _ovk in ("cloudSaveOverlay", "archiveOverlay"):
+        _mr = ms360.get(_ovk) or {}
+        if not (_mr.get("w", 0) >= 44 and _mr.get("h", 0) >= 44 and _mr.get("hitOk") and _mr.get("overflowPx", 99) <= 2 and _mr.get("closedAfterEsc")):
+            failures.append(f"l3_plus_{_ovk}_360_fail: {_mr}")
+    # R351 Assertion 4 (Gate #2): Zero native window.confirm/alert/prompt across survivor/
+    import re as _re
+    native_hits = []
+    for _sf in [REPO_ROOT / "survivor" / "index.html", *(REPO_ROOT / "survivor" / "modules").glob("*.js")]:
+        for _ln, _line in enumerate(_sf.read_text(encoding="utf-8").splitlines(), 1):
+            if _line.lstrip().startswith("//"):
+                continue
+            if _re.search(r"\b(window\.)?(confirm|alert|prompt)\s*\(", _line):
+                native_hits.append(f"{_sf.name}:{_ln}")
+    if native_hits:
+        failures.append(f"l3_plus_native_dialog_forbidden: {native_hits[:5]}")
+    # R358 Advisor Assertions: new MutationObserver <= 1 & 100% ?v= lockstep across survivor/modules/*.js
+    mo_hits = []
+    for _mf in (REPO_ROOT / "survivor" / "modules").glob("*.js"):
+        for _ln, _line in enumerate(_mf.read_text(encoding="utf-8").splitlines(), 1):
+            _st_l = _line.lstrip()
+            if _st_l.startswith("//") or _st_l.startswith("*") or _st_l.startswith("/*"):
+                continue
+            if _re.search(r"\bnew\s+MutationObserver\s*\(", _line):
+                mo_hits.append(f"{_mf.name}:{_ln}")
+    if len(mo_hits) > 1:
+        failures.append(f"l3_plus_mutation_observer_bloat: {mo_hits}")
+    _idx_txt = (REPO_ROOT / "survivor" / "index.html").read_text(encoding="utf-8")
+    _v_tags = _re.findall(r'\./modules/sv_[a-z0-9_]+\.js\?v=(r\d+)', _idx_txt)
+    if not _v_tags or len(set(_v_tags)) != 1:
+        failures.append(f"l3_plus_cache_v_mismatch: {sorted(set(_v_tags))}")
+    # R359 Red Team: Ensure unified batched enemyBullets without legacy canDrawOrb / duplicate M418-C2 pass + pauseBgmH >= 44
+    _rd_code = "\n".join(
+        _l for _l in (REPO_ROOT / "survivor" / "modules" / "sv_readability.js").read_text(encoding="utf-8").splitlines()
+        if not _l.lstrip().startswith(("//", "*", "/*"))
+    )
+    if "__svEbBatchBuf" not in _rd_code or "__svEbEliteBuf" not in _rd_code or "canDrawOrb" in _rd_code or "drawnEliteB" in _rd_code:
+        failures.append("l3_plus_unbatched_bullet_regression")
+    if mob_res.get("pauseBgmH", 0) < 44 or mob_res.get("pauseBgmW", 0) < 44:
+        failures.append(f"l3_plus_pause_bgm_btn_lt44: {mob_res.get('pauseBgmW')}x{mob_res.get('pauseBgmH')}")
+    # R360 Advisor Assertions: sv_readability setTransform(dpr,0,0,dpr,0,0) <= 5 & sv_boss_pacing getComputedStyle(tut) === 0
+    _st_hits = _re.findall(r"ctx\.setTransform\(dpr,\s*0,\s*0,\s*dpr,\s*0,\s*0\)", _rd_code)
+    if len(_st_hits) > 4:
+        failures.append(f"l3_plus_readability_settransform_bloat: {len(_st_hits)}")
+    _bp_code = "\n".join(
+        _l for _l in (REPO_ROOT / "survivor" / "modules" / "sv_boss_pacing.js").read_text(encoding="utf-8").splitlines()
+        if not _l.lstrip().startswith(("//", "*", "/*"))
+    )
+    if _re.search(r"getComputedStyle\(\s*tut\s*\)", _bp_code):
+        failures.append("l3_plus_boss_pacing_tut_reflow_regression")
+    if mob_res.get("clarityMicroOverlap", 0) > 0:
+        failures.append(f"l3_plus_clarity_microgoal_overlap: area={mob_res.get('clarityMicroOverlap')}")
+    if not mob_res.get("clarityHitOk", True):
+        failures.append("l3_plus_clarity_btn_intercepted")
+    if mob_res.get("bannersAbovePauseTitle", 0) > 0 or mob_res.get("pauseTitleOffset", 999) > 45 or not mob_res.get("m617Removed", True):
+        failures.append(f"l3_plus_pause_title_stack: above={mob_res.get('bannersAbovePauseTitle')} offset={mob_res.get('pauseTitleOffset')} m617Removed={mob_res.get('m617Removed')}")
     if not start_res["diffHidden"]:
         failures.append("l3_plus_360_start_diff_btn_visible")
     if start_res["wgTop"] >= 540:

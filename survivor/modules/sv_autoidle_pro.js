@@ -5,6 +5,13 @@
  * - Exposes benchmark300() / benchmark600() & scoreLevelCard() for L3 automated soak verification
  */
 (function () {
+  // M719 [红队·减法]: Fold module dynamic <style> into shared #svSharedModuleCss
+  function _svCss(css) {
+    if (typeof window.__svInjectCss === 'function') { window.__svInjectCss(css); return; }
+    let s = document.getElementById('svSharedModuleCss');
+    if (!s) { s = document.createElement('style'); s.id = 'svSharedModuleCss'; (document.head || document.documentElement).appendChild(s); }
+    s.textContent += '\n' + css;
+  }
   if (typeof window === 'undefined' || window.__SV_AUTOIDLE_PRO_INIT__) return;
   window.__SV_AUTOIDLE_PRO_INIT__ = true;
 
@@ -284,8 +291,7 @@
 
   (function injectAutoIdlePill() {
     if (typeof document === 'undefined' || document.getElementById('svAutoIdlePill')) return;
-    const st = document.createElement('style');
-    st.textContent = `
+    _svCss(`
       @keyframes svIdleDotPulse {
         0%, 100% { opacity: 0.45; transform: scale(0.85); }
         50% { opacity: 1; transform: scale(1.15); }
@@ -352,8 +358,7 @@
         color: #fde68a;
         box-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
       }
-    `;
-    document.head.appendChild(st);
+    `);
     const pill = document.createElement('button');
     pill.type = 'button';
     pill.id = 'svAutoIdlePill';
@@ -385,7 +390,8 @@
     let bossClearResumeUntil = 0;
     let _m666AiTick = 0;
     // M666 [红队·减法]: Unified 300ms auto-idle loop (merged anti-stuck & 15s pool sweep, -2 setIntervals)
-    setInterval(function () {
+    // M720 [红队·减法]: Folded 300ms auto-idle loop into shared sv_combat_feel loop (-1 setInterval)
+    window.__svAutoIdleTick = function () {
       _m666AiTick++;
       if (_m666AiTick % 2 === 0) { try { checkAutoIdleAntiStuck(); } catch (_) {} }
       if (_m666AiTick % 50 === 0) {
@@ -419,7 +425,7 @@
       if (active) pill.setAttribute('data-auto-picks', String(autoPickedCount || 0));
       pill.setAttribute('data-idle-minutes', String((active && autoIdleStartedAt) ? Math.floor((Date.now() - autoIdleStartedAt) / 60000) : 0));
       const nowIdleTs = Date.now();
-      if (st && st.mode === 'play' && Number(st.time || 0) < 3 && totalIdleSafeMs > 0 && !active) {
+      if (s && s.mode === 'play' && Number(s.time || 0) < 3 && totalIdleSafeMs > 0 && !active) {
         totalIdleSafeMs = 0;
         idleEnabledThisRun = false;
       }
@@ -479,7 +485,7 @@
         else if (Date.now() < magnetSeekUntil) pill.textContent = (isMagnetGold ? '⚡全图吸金 · 🧲收箱中' : '🤖 磁铁拾取趋近中 · 🧲收箱中') + durTxt;
         else pill.textContent = (window.innerWidth <= 560) ? ((s && s.ecoMode) ? '🔋省电托管' : '🤖智能托管') : (((s && s.ecoMode) ? ('🔋 省电托管 · 巡航合神器' + (fusedCnt > 0 ? ' · ⚡超武稳刷' : '')) : '🤖 智能托管 · 巡航合神器') + ecoPickTxt + durTxt + fiveMinSteadyTxt + pickTxt + twentyPicksTxt + magnetPickedTxt + healthyCruiseTxt + noHitCruiseTxt + latePhaseTxt);
       }
-    }, 300);
+    };
   })();
 
   // M278-C2: Consolidated burst auto-pick summary toast

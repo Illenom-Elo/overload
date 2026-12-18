@@ -9,6 +9,22 @@
  */
 (function () {
   'use strict';
+  // R369 BP-R369-2 [红队·减法]: Connected-node DOM cache for starter build lookups
+  const _sbElCache = Object.create(null);
+  function _sbGetEl(id) {
+    const c = _sbElCache[id];
+    if (c && c.isConnected) return c;
+    const el = document.getElementById(id);
+    if (el && el.isConnected) _sbElCache[id] = el;
+    return el;
+  }
+  // M719 [红队·减法]: Fold module dynamic <style> into shared #svSharedModuleCss
+  function _svCss(css) {
+    if (typeof window.__svInjectCss === 'function') { window.__svInjectCss(css); return; }
+    let s = document.getElementById('svSharedModuleCss');
+    if (!s) { s = document.createElement('style'); s.id = 'svSharedModuleCss'; (document.head || document.documentElement).appendChild(s); }
+    s.textContent += '\n' + css;
+  }
   if (typeof window === 'undefined' || window.__SV_STARTER_BUILDS_INIT__) return;
   window.__SV_STARTER_BUILDS_INIT__ = true;
   function _readMetaSafeSb() { try { return JSON.parse(localStorage.getItem('survivor_meta_v2') || '{}') || {}; } catch (_) { return {}; } }
@@ -21,8 +37,7 @@
 
   let activePreset = null;
 
-  const style = document.createElement('style');
-  style.textContent = `
+  _svCss(`
     #svStarterStrip {
       display: flex;
       flex-wrap: wrap;
@@ -156,11 +171,10 @@
         max-height: calc(100vh - 76px) !important;
       }
     }
-  `;
-  document.head.appendChild(style);
+  `);
 
   function findRerollButton() {
-    const startOverlay = document.getElementById('startOverlay');
+    const startOverlay = _sbGetEl('startOverlay');
     if (!startOverlay) return null;
     const btns = startOverlay.querySelectorAll('button');
     for (let i = 0; i < btns.length; i++) {
@@ -204,7 +218,7 @@
       }
       if (hintEl) {
         hintEl.style.color = '#6ef3c5';
-        const stOvM = document.getElementById('startOverlay'); if (stOvM) stOvM.setAttribute('data-matched-weapons', String(matchedNames.length));
+        const stOvM = _sbGetEl('startOverlay'); if (stOvM) stOvM.setAttribute('data-matched-weapons', String(matchedNames.length));
         hintEl.textContent = `已命中「${matchedNames.join(' / ')}」· 目标合【${preset.target}】`;
       }
       return 1;
@@ -224,9 +238,9 @@
   }
 
   function mountStrip() {
-    const grid = document.getElementById('startWeaponGrid');
-    if (!grid || document.getElementById('svStarterStrip')) return;
-    const stOvCnt = document.getElementById('startOverlay'); if (stOvCnt) stOvCnt.setAttribute('data-preset-count', String(PRESETS.length));
+    const grid = _sbGetEl('startWeaponGrid');
+    if (!grid || _sbGetEl('svStarterStrip')) return;
+    const stOvCnt = _sbGetEl('startOverlay'); if (stOvCnt) stOvCnt.setAttribute('data-preset-count', String(PRESETS.length));
     const strip = document.createElement('div');
     strip.id = 'svStarterStrip';
     strip.innerHTML = '<span id="svStarterLabel" style="white-space:nowrap;flex-shrink:0;">热门融合流派：</span>';
@@ -254,7 +268,7 @@
         strip.querySelectorAll('.sv-starter-pill').forEach((el) => { el.classList.remove('active'); el.setAttribute('aria-pressed', 'false'); });
         btn.classList.add('active');
         btn.setAttribute('aria-pressed', 'true');
-        const stOv = document.getElementById('startOverlay'); if (stOv) stOv.setAttribute('data-selected-starter', preset.id);
+        const stOv = _sbGetEl('startOverlay'); if (stOv) stOv.setAttribute('data-selected-starter', preset.id);
         applyPreset(preset, grid, hintEl, true);
         const tagMap = {
           railstorm: '⚡ 连锁清屏 · 脉冲+电弧高覆盖推图',
@@ -442,9 +456,9 @@
         const nextGoal = tiers.find((t) => runs < t) || (Math.ceil((runs + 1) / 50) * 50);
         const remain = Math.max(0, nextGoal - runs);
         const pct = Math.min(100, Math.round((runs / nextGoal) * 100));
-        const host = document.getElementById('svStarterStrip') || document.getElementById('startOverlay');
+        const host = _sbGetEl('svStarterStrip') || _sbGetEl('startOverlay');
         if (!host) return { rendered: false, readOnly: true, runs: runs, nextGoal: nextGoal };
-        let bar = document.getElementById('svStartCareerBar');
+        let bar = _sbGetEl('svStartCareerBar');
         if (!bar) {
           bar = document.createElement('div');
           bar.id = 'svStartCareerBar';

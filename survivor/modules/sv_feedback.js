@@ -1,5 +1,12 @@
 /* Overload Survivor Mode — Lightweight Player Feedback & Auto-Error Reporter (Plan B: Zero backend conflict) */
 (function () {
+  // M719 [红队·减法]: Fold module dynamic <style> into shared #svSharedModuleCss
+  function _svCss(css) {
+    if (typeof window.__svInjectCss === 'function') { window.__svInjectCss(css); return; }
+    let s = document.getElementById('svSharedModuleCss');
+    if (!s) { s = document.createElement('style'); s.id = 'svSharedModuleCss'; (document.head || document.documentElement).appendChild(s); }
+    s.textContent += '\n' + css;
+  }
   if (typeof window === 'undefined' || window.__SV_FEEDBACK_INIT__) return;
   window.__SV_FEEDBACK_INIT__ = true;
 
@@ -132,9 +139,7 @@
 
   function injectUI() {
     if (document.getElementById('svFeedbackBtn')) return;
-    const style = document.createElement('style');
-    style.id = 'svFeedbackStyle';
-    style.textContent =
+    _svCss(
       '#svFeedbackBtn{position:fixed;right:10px;bottom:10px;z-index:8800;min-width:44px;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid rgba(125,211,252,0.5);background:rgba(12,14,34,0.88);color:#e0f2fe;font:600 12px/1 system-ui,-apple-system,sans-serif;cursor:pointer;display:flex;align-items:center;gap:5px;box-shadow:0 4px 14px rgba(0,0,0,0.45);backdrop-filter:blur(6px);opacity:0.86;transition:opacity .15s,transform .15s;}' +
       '#svFeedbackBtn:hover,#svFeedbackBtn:focus-visible{opacity:1;}' +
       '#svFeedbackBtn:active{transform:scale(0.95);}' +
@@ -143,15 +148,14 @@
       '#svFeedbackCard{width:min(420px,100%);max-width:calc(100vw - 24px);box-sizing:border-box;overflow-wrap:anywhere;max-height:92vh;overflow-y:auto;background:#11152c;border:1px solid rgba(125,211,252,0.45);border-radius:14px;padding:16px;color:#f0f9ff;font-family:system-ui,-apple-system,sans-serif;box-shadow:0 18px 44px rgba(0,0,0,0.65);}' +
       '#svFeedbackCard h3{margin:0 0 10px;font-size:16px;color:#7dd3fc;}' +
       '#svFeedbackCats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}' +
-      '.sv-fb-cat{min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.18);background:#1b2142;color:#cbd5e1;font-size:12px;cursor:pointer;touch-action:manipulation;}' +
+      '.sv-fb-cat{min-height:44px;min-width:44px;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.18);background:#1b2142;color:#cbd5e1;font-size:12px;cursor:pointer;touch-action:manipulation;}' +
       '.sv-fb-cat.active{border-color:#7dd3fc;background:#163452;color:#f0f9ff;font-weight:700;}' +
       '#svFeedbackText{width:100%;box-sizing:border-box;min-height:92px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:#0a0d1d;color:#fff;padding:10px;font-size:13px;resize:vertical;}' +
       '#svFeedbackStatus{min-height:18px;font-size:12px;color:#6ef3c5;margin:8px 0 4px;}' +
       '#svFeedbackActions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;}' +
       '#svFeedbackActions button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid rgba(255,255,255,0.2);cursor:pointer;font-size:13px;}' +
       '#svFeedbackCancel{background:#1e2545;color:#cbd5e1;}' +
-      '#svFeedbackSend{background:#38bdf8;border-color:#7dd3fc;color:#081226;font-weight:700;}';
-    document.head.appendChild(style);
+      '#svFeedbackSend{background:#38bdf8;border-color:#7dd3fc;color:#081226;font-weight:700;}');
 
     const btn = document.createElement('button');
     btn.id = 'svFeedbackBtn';
@@ -182,12 +186,24 @@
 
     document.body.appendChild(btn);
     document.body.appendChild(modal);
-    // M697 [红队·减法]: Fold 300ms feedback visibility poll into unified combat-feel loop (-1 setInterval)
+    // M697/R372 [红队·减法]: Cached modal refs & dirty-checked display write inside unified loop
+    const _lvOv = document.getElementById('levelOverlay');
+    const _bdOv = document.getElementById('buildOverlay');
+    const _ltOv = document.getElementById('lootModal');
+    let _lastBtnDisp = '';
     window.__svFeedbackVisTick = function () {
       try {
-        const blockingHudModal = Boolean(document.querySelector('#levelOverlay.show, #buildOverlay.show, #lootModal.show'));
+        const blockingHudModal = Boolean(
+          (_lvOv && _lvOv.classList.contains('show')) ||
+          (_bdOv && _bdOv.classList.contains('show')) ||
+          (_ltOv && _ltOv.classList.contains('show'))
+        );
         const inActiveCombat = blockingHudModal || (typeof state !== 'undefined' && state && state.mode === 'play' && !document.querySelector('.overlay.show'));
-        btn.style.display = inActiveCombat ? 'none' : 'flex';
+        const nextDisp = inActiveCombat ? 'none' : 'flex';
+        if (nextDisp !== _lastBtnDisp) {
+          _lastBtnDisp = nextDisp;
+          btn.style.display = nextDisp;
+        }
       } catch (_) {}
     };
     window.__svFeedbackVisTick();
@@ -216,6 +232,14 @@
     });
     modal.querySelector('#svFeedbackCancel').addEventListener('click', closeModal);
     modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+    // R372 [红队·门禁2]: Capture-phase ESC closes only #svFeedbackModal when open
+    document.addEventListener('keydown', function (e) {
+      if (e && e.key === 'Escape' && modal.classList.contains('open')) {
+        closeModal();
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    }, true);
 
     sendBtn.addEventListener('click', function () {
       const msg = (txt.value || '').trim();

@@ -118,7 +118,8 @@
     } catch (_) {}
   }, { passive: true });
 
-  setInterval(function () {
+  // M720 [红队·减法]: Folded 150ms audio state poller into shared sv_combat_feel 120ms loop (-1 setInterval)
+  window.__svAudioStateTick = function () {
     try {
       const st = getState();
       const sfxOn = !st || !st.settings || st.settings.sfxOn !== false;
@@ -324,7 +325,7 @@
         }
       }
     } catch (_) {}
-  }, 150);
+  };
 
   function showMuteToast(muted) {
     try {
@@ -333,14 +334,16 @@
         return;
       }
     } catch (_) {}
-    let el = document.getElementById('svAudioMuteToast');
+    // M725 [红队·减法]: Reuse shared #svOnbUnifiedToast instead of creating #svAudioMuteToast
+    let el = document.getElementById('svOnbUnifiedToast');
     if (!el) {
       el = document.createElement('div');
-      el.id = 'svAudioMuteToast';
-      const isNarrow = window.innerWidth <= 900;
-      el.style.cssText = 'position:fixed;' + (isNarrow ? 'bottom:108px;' : 'top:64px;') + 'left:50%;transform:translateX(-50%);z-index:9200;padding:5px 12px;border-radius:999px;background:rgba(10,16,34,0.92);border:1px solid rgba(125,211,252,0.45);color:#e0f2fe;font:700 12px/1.2 system-ui,sans-serif;pointer-events:none;transition:opacity .2s;';
+      el.id = 'svOnbUnifiedToast';
+      el.setAttribute('data-readonly', 'true');
+      el.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:8459;padding:5px 12px;border-radius:999px;background:rgba(10,16,34,0.92);border:1px solid rgba(125,211,252,0.45);color:#e0f2fe;font:700 12px/1.3 system-ui,sans-serif;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;transition:opacity .2s;';
       document.body.appendChild(el);
     }
+    el.style.display = 'block';
     el.textContent = muted ? '🔇 音效已静音 (M)' : '🔊 音效已开启 (M)';
     el.style.opacity = '1';
     clearTimeout(el._hideTimer);
@@ -369,7 +372,7 @@
     try {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false)) return false;
-      const ctx = ensureAudio();
+      const ctx = ensureAudioCtx();
       if (!ctx || ctx.state !== 'running') return false;
       if (activeVoiceMap.global >= MAX_GLOBAL_VOICES) { voiceDroppedCount++; return false; }
       const eco = Boolean(st.ecoMode);
@@ -397,7 +400,7 @@
     try {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false)) return false;
-      const ctx = ensureAudio();
+      const ctx = ensureAudioCtx();
       if (!ctx || ctx.state !== 'running') return false;
       if (activeVoiceMap.global >= MAX_GLOBAL_VOICES) { voiceDroppedCount++; return false; }
       const eco = Boolean(st.ecoMode);
@@ -424,7 +427,7 @@
     try {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false)) return false;
-      const ctx = ensureAudio();
+      const ctx = ensureAudioCtx();
       if (!ctx || ctx.state !== 'running') return false;
       if (activeVoiceMap.global >= MAX_GLOBAL_VOICES) { voiceDroppedCount++; return false; }
       const eco = Boolean(st.ecoMode);
@@ -449,7 +452,7 @@
     try {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false)) return false;
-      const ctx = ensureAudio();
+      const ctx = ensureAudioCtx();
       if (!ctx || ctx.state !== 'running') return false;
       if (activeVoiceMap.global >= MAX_GLOBAL_VOICES) { voiceDroppedCount++; return false; }
       const eco = Boolean(st.ecoMode);
@@ -482,15 +485,58 @@
   // M686 [蓝队·加法]: Boss Phase-2 escalation & Shield-Broken stagger dynamic BGM layers (zero-DOM)
   const BGM_BOSS_P2_NOTES = [110.0, 220.0, 164.81, 233.08, 130.81, 261.63, 196.0, 293.66, 110.0, 220.0, 155.56, 233.08, 196.0, 261.63, 220.0, 164.81];
   const BGM_BOSS_STAGGER_NOTES = [293.66, 369.99, 440.0, 587.33, 329.63, 440.0, 523.25, 659.25];
-  function playBossShieldShatter() {
+  // M717 [蓝队·加法]: Zero-asset procedural WebAudio percussion synth (kick / snare / hi-hat) + adaptive BGM layers
+  let _cachedNoiseBuf = null;
+  function _getNoiseBuf(ac) {
+    if (_cachedNoiseBuf && _cachedNoiseBuf.sampleRate === ac.sampleRate) return _cachedNoiseBuf;
     try {
-      const st = getState();
-      if (!st || st.paused || (st.settings && st.settings.sfxOn === false)) return false;
-      const eco = Boolean(st.ecoMode);
-      playTone(130.81, 55.0, 0.28, eco ? 0.04 : 0.075, { category: 'boss', wave: 'sawtooth', noJitter: true });
-      playTone(587.33, 880.0, 0.22, eco ? 0.03 : 0.055, { category: 'boss', wave: 'triangle', noJitter: true });
-      return true;
-    } catch (_) { return false; }
+      const len = Math.max(1024, Math.floor(ac.sampleRate * 0.09));
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      _cachedNoiseBuf = buf;
+      return buf;
+    } catch (_) { return null; }
+  }
+  function playNoisePerc(kind, volPeak) {
+    const ac = ensureAudioCtx();
+    if (!ac || ac.state !== 'running') return;
+    if (activeVoiceMap.global >= MAX_GLOBAL_VOICES) { voiceDroppedCount++; return; }
+    try {
+      const now = ac.currentTime;
+      const v = Math.max(0.004, Math.min(0.055, Number(volPeak) || 0.016));
+      if (kind === 'kick') {
+        playTone(135, 44, 0.095, v * 1.35, { category: 'bgm', wave: 'sine', noJitter: true });
+        return;
+      }
+      const nBuf = _getNoiseBuf(ac);
+      if (!nBuf) return;
+      const src = ac.createBufferSource();
+      src.buffer = nBuf;
+      const flt = ac.createBiquadFilter();
+      const g = ac.createGain();
+      const isSnare = kind === 'snare' || kind === 'shatter';
+      flt.type = isSnare ? 'bandpass' : 'highpass';
+      flt.frequency.setValueAtTime(kind === 'shatter' ? 3200 : (isSnare ? 1850 : 6800), now);
+      flt.Q.setValueAtTime(isSnare ? 1.4 : 0.9, now);
+      const dur = kind === 'shatter' ? 0.085 : (isSnare ? 0.068 : 0.032);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(v, now + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      src.connect(flt);
+      flt.connect(g);
+      g.connect(ac.destination);
+      activeVoiceMap.global++;
+      let rel = false;
+      function done() { if (!rel) { rel = true; activeVoiceMap.global = Math.max(0, activeVoiceMap.global - 1); } }
+      src.onended = done;
+      setTimeout(done, Math.round((dur + 0.06) * 1000));
+      src.start(now);
+      src.stop(now + dur + 0.01);
+      if (kind === 'snare') {
+        playTone(190, 92, 0.055, v * 0.72, { category: 'bgm', wave: 'triangle', noJitter: true });
+      }
+    } catch (_) {}
   }
   function tickProceduralBgm() {
     try {
@@ -505,22 +551,37 @@
       const freq = seq[bgmStep % seq.length];
       const stepCur = bgmStep;
       bgmStep = (bgmStep + 1) % 64;
+      const powerSave = Boolean(st.settings && st.settings.powerSave);
+      const percScale = powerSave ? 0.55 : 1.0;
+      const pMaxHp = (st.player && st.player.stats && st.player.stats.maxHp) || (st.player && st.player.maxHp) || 0;
+      const lowHpTension = Boolean(st.player && pMaxHp > 0 && (st.player.hp / pMaxHp) <= 0.28);
+      const hordeFrenzy = !bossNow && Boolean((st._svHordeFrenzyUntil && Date.now() < st._svHordeFrenzyUntil) || (window.__svGraze && window.__svGraze.getStats && window.__svGraze.getStats().overdriveLeft > 0));
       if (freq > 0) {
         const wave = bossStagger ? 'triangle' : (bossP2 ? 'sawtooth' : (bossNow ? 'sawtooth' : 'triangle'));
         const dur = bossStagger ? 0.14 : (bossP2 ? 0.13 : (bossNow ? 0.16 : 0.19));
-        const vol = bossStagger ? 0.020 : (bossP2 ? 0.019 : (bossNow ? 0.017 : 0.013));
+        const vol = (bossStagger ? 0.020 : (bossP2 ? 0.019 : (bossNow ? 0.017 : 0.013))) * percScale;
         playTone(freq, freq * (bossP2 ? 1.014 : (bossNow ? 1.008 : 0.996)), dur, vol, { category: 'bgm', wave: wave, noJitter: true });
-        const hordeFrenzy = !bossNow && Boolean((st._svHordeFrenzyUntil && Date.now() < st._svHordeFrenzyUntil) || (window.__svGraze && window.__svGraze.getStats && window.__svGraze.getStats().overdriveLeft > 0));
-        if (bossP2 && (stepCur % 4 === 0)) {
-          playTone(73.42, 55.0, 0.12, 0.020, { category: 'bgm', wave: 'sine', noJitter: true });
-        } else if (hordeFrenzy) {
-          // M687 [蓝队·加法]: Dynamic frenzy sub-bass pulse + upper octave shimmer during intense horde cleaves
-          if (stepCur % 2 === 0) {
-            playTone(98.0, 73.42, 0.11, 0.017, { category: 'bgm', wave: 'sine', noJitter: true });
-          } else if (stepCur % 4 === 3) {
-            playTone(freq * 2, freq * 2.01, 0.08, 0.011, { category: 'bgm', wave: 'triangle', noJitter: true });
-          }
+      }
+      // M717 dynamic percussion & low-HP heartbeat layers (zero-DOM)
+      if (bossStagger) {
+        if ((stepCur & 1) === 0) playNoisePerc('kick', 0.017 * percScale);
+        else playNoisePerc('hat', 0.011 * percScale);
+      } else if (bossP2) {
+        if (stepCur % 4 === 0) playNoisePerc('kick', 0.019 * percScale);
+        else if (stepCur % 8 === 4 || stepCur % 8 === 6) playNoisePerc('snare', 0.014 * percScale);
+        else if ((stepCur & 1) === 1) playNoisePerc('hat', 0.009 * percScale);
+      } else if (bossNow) {
+        if (stepCur % 8 === 0) playNoisePerc('kick', 0.016 * percScale);
+        else if (stepCur % 4 === 2) playNoisePerc('hat', 0.008 * percScale);
+      } else if (hordeFrenzy) {
+        if (stepCur % 4 === 0) playNoisePerc('kick', 0.015 * percScale);
+        else if (stepCur % 2 === 1) playNoisePerc('hat', 0.009 * percScale);
+        if (freq > 0 && stepCur % 4 === 3) {
+          playTone(freq * 2, freq * 2.01, 0.08, 0.011 * percScale, { category: 'bgm', wave: 'triangle', noJitter: true });
         }
+      }
+      if (lowHpTension && !bossStagger && (stepCur % 8 === 0 || stepCur % 8 === 1)) {
+        playTone(stepCur % 8 === 0 ? 84 : 72, 48, 0.085, 0.018 * percScale, { category: 'warn', wave: 'sine', noJitter: true });
       }
     } catch (_) {}
   }
@@ -557,7 +618,7 @@
       btn.type = 'button';
       btn.className = 'pill-opt';
       if (replayBtn.parentNode && replayBtn.parentNode.style) { replayBtn.parentNode.style.flexWrap = 'wrap'; replayBtn.parentNode.style.justifyContent = 'flex-end'; }
-      btn.style.cssText = 'font-size:11px;display:inline-flex!important;visibility:visible!important;flex-shrink:0;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px;height:44px;min-width:84px;padding:6px 12px;cursor:pointer;line-height:1.2;white-space:nowrap;';
+      btn.style.cssText = 'font-size:11px;display:inline-flex!important;visibility:visible!important;flex-shrink:0;align-items:center;justify-content:center;box-sizing:border-box;min-height:44px!important;height:44px!important;max-height:none!important;min-width:84px!important;padding:6px 12px;cursor:pointer;line-height:1.2;white-space:nowrap;';
       btn.addEventListener('click', function () {
         const next = !bgmEnabled;
         try { localStorage.setItem('sv_bgm_enabled', next ? '1' : '0'); } catch (_) {}
@@ -1161,8 +1222,6 @@
       }, 40);
       return true;
     },
-    shieldBreakAudioReady: true,
-
     playSurvive3mChord: playSurvive3mChord,
     playBoss3sCountdownTick: playBoss3sCountdownTick,
     playKill500Surge: playKill500Surge,
@@ -1171,7 +1230,6 @@
     svProceduralBgmReady: true,
     bgmToggleUiReady: true,
     bossPhaseShiftAudioReady: true,
-    bossExecuteAudioReady: true,
     playBossExecuteCue: function () {
       const st = getState();
       if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
@@ -1181,7 +1239,6 @@
       }, 95);
       return true;
     },
-    playBossShieldShatter: playBossShieldShatter,
     bossDynamicBgmReady: true,
     startBgm: startBgm,
     stopBgm: stopBgm,
@@ -1371,7 +1428,6 @@
   // M601: Global magnet vacuum cyan-gold chime with >=1500ms cooldown throttle & live pickup watcher
   try {
     let lastMagnetChimeAt = 0;
-    let prevMagnetCount = 0;
     const api = window.__svAudioFeedback || {};
     api.magnetVacuumChimeReady = true;
     api.playMagnetVacuumChime = function (forceBypass) {
@@ -1406,6 +1462,8 @@
     // M670 [蓝队·加法]: Boss shield-break low-freq sub-thump + crystalline shatter chord (>=1500ms throttle, zero DOM)
     let lastShieldShatterAt = 0;
     api.bossShieldShatterReady = true;
+    api.dynamicPercussionReady = true;
+    api.playNoisePerc = playNoisePerc;
     api.playBossShieldShatter = function (forceBypass) {
       try {
         const now = Date.now();
@@ -1414,8 +1472,9 @@
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
         if (st && st.settings && st.settings.sfxOn === false) return { played: true, muted: true };
         const vol = (st && st.settings && st.settings.powerSave) ? 0.016 : 0.034;
-        try { playTone(128, 52, 0.16, vol * 1.15, { category: 'boss', wave: 'triangle', noJitter: true }); } catch (_) {}
-        setTimeout(function () { try { playTone(1046.5, 1567.98, 0.09, vol * 0.78, { category: 'boss', wave: 'sine', noJitter: true }); } catch (_) {} }, 28);
+        try { playTone(138, 46, 0.22, vol * 1.25, { category: 'boss', wave: 'sawtooth', noJitter: true }); } catch (_) {}
+        try { playNoisePerc('shatter', vol * 0.92); } catch (_) {}
+        setTimeout(function () { try { playTone(1046.5, 1567.98, 0.13, vol * 0.85, { category: 'boss', wave: 'triangle', noJitter: true }); } catch (_) {} }, 28);
         return { played: true, throttled: false };
       } catch (_) { return { played: false }; }
     };
@@ -1549,6 +1608,80 @@
         const vol = powerSave ? 0.008 : 0.015;
         playTone(hz, hz * 1.04, 0.065, vol, { category: 'pickup', wave: 'sine', noJitter: true });
         return { played: true, hz: hz, streakIdx: idx, zeroDom: true };
+      } catch (_) { return { played: false, zeroDom: true }; }
+    };
+    // R354 BP-R354-3 [蓝队·加法] (M739): Zero-DOM dual-frequency heavy impact chord on Boss shield-break & phase transition
+    let lastBossImpactAt = 0;
+    apiX.bossPhaseImpactReady = true;
+    apiX.playBossPhaseImpact = function (kind, forceBypass) {
+      try {
+        const now = Date.now();
+        if (!forceBypass && (now - lastBossImpactAt) < 420) return { played: false, throttled: true, zeroDom: true };
+        lastBossImpactAt = now;
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+        const muted = Boolean(st && st.settings && st.settings.sfxOn === false);
+        const powerSave = Boolean(st && st.settings && st.settings.powerSave);
+        if (muted) return { played: true, muted: true, zeroDom: true };
+        const subVol = powerSave ? 0.022 : 0.048;
+        const hiVol = powerSave ? 0.014 : 0.032;
+        const isBreak = kind === 'break';
+        const isEnrage = kind === 'enrage';
+        playTone(isBreak ? 130 : (isEnrage ? 92 : 110), isEnrage ? 42 : 52, isEnrage ? 0.22 : 0.16, subVol, { category: 'alert', wave: 'triangle', noJitter: true });
+        setTimeout(function () {
+          try {
+            if (isEnrage) {
+              playTone(622.25, 440, 0.16, hiVol, { category: 'alert', wave: 'sawtooth', noJitter: true });
+              setTimeout(function () { try { playTone(880, 587.33, 0.12, hiVol * 0.85, { category: 'alert', wave: 'triangle', noJitter: true }); } catch (_) {} }, 55);
+            } else {
+              playTone(isBreak ? 523.25 : 440, isBreak ? 783.99 : 659.25, 0.14, hiVol, { category: 'fanfare', wave: 'sawtooth', noJitter: true });
+            }
+          } catch (_) {}
+        }, 32);
+        return { played: true, muted: false, powerSave: powerSave, zeroDom: true };
+      } catch (_) { return { played: false, zeroDom: true }; }
+    };
+    // R355 M741 [蓝队·加法]: Zero-DOM Archetype Overcharge WebAudio chord (Summon/Beam/Zone, honors sfxOn & powerSave)
+    let lastArchChordAt = 0;
+    apiX.archetypeOverchargeChordReady = true;
+    apiX.playArchetypeOverchargeChord = function (arch, forceBypass) {
+      try {
+        const now = Date.now();
+        if (!forceBypass && (now - lastArchChordAt) < 1400) return { played: false, throttled: true, zeroDom: true };
+        lastArchChordAt = now;
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+        const muted = Boolean(st && st.settings && st.settings.sfxOn === false);
+        const powerSave = Boolean(st && st.settings && st.settings.powerSave);
+        if (muted) return { played: true, muted: true, zeroDom: true };
+        const vol = powerSave ? 0.009 : 0.02;
+        const cfg = arch === 'beam'
+          ? { f1: 659.25, f2: 987.77, wave: 'sine' }
+          : (arch === 'zone' ? { f1: 293.66, f2: 440.0, wave: 'triangle' } : { f1: 440.0, f2: 659.25, wave: 'triangle' });
+        playTone(cfg.f1, cfg.f1 * 1.03, 0.09, vol, { category: 'fanfare', wave: cfg.wave, noJitter: true });
+        setTimeout(function () {
+          try { playTone(cfg.f2, cfg.f2 * 1.04, 0.11, vol * 0.9, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+        }, 36);
+        return { played: true, arch: arch || 'summon', muted: false, zeroDom: true };
+      } catch (_) { return { played: false, zeroDom: true }; }
+    };
+    // R360 BP-R360-3 [蓝队·加法]: Crisp ascending Graze Counter harmonic chime (zero DOM, honors sfxOn/powerSave)
+    let lastGrazeChimeAt = 0;
+    apiX.grazeCounterChimeReady = true;
+    apiX.playGrazeCounterChime = function (forceBypass) {
+      try {
+        const now = Date.now();
+        if (!forceBypass && (now - lastGrazeChimeAt) < 500) return { played: false, throttled: true, zeroDom: true };
+        lastGrazeChimeAt = now;
+        const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+        if (st && st.settings && st.settings.sfxOn === false) return { played: true, muted: true, zeroDom: true };
+        const vol = (st && st.settings && st.settings.powerSave) ? 0.009 : 0.022;
+        playTone(880.0, 932.3, 0.065, vol, { category: 'fanfare', wave: 'sine', noJitter: true });
+        setTimeout(function () {
+          try { playTone(1108.73, 1174.66, 0.075, vol * 0.9, { category: 'fanfare', wave: 'triangle', noJitter: true }); } catch (_) {}
+        }, 32);
+        setTimeout(function () {
+          try { playTone(1318.51, 1396.91, 0.095, vol * 0.85, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+        }, 68);
+        return { played: true, muted: false, zeroDom: true };
       } catch (_) { return { played: false, zeroDom: true }; }
     };
     window.__svAudioFeedback = apiX;

@@ -6,8 +6,23 @@
  * - Strictly read-only on vaultGears (NEVER auto-equips or overwrites equipped/vault gear)
  */
 (function () {
+  // M713 [红队·减法]: Fold module dynamic <style> tags into shared window.__svInjectCss
+  function _svCss(css) {
+    if (typeof window.__svInjectCss === 'function') { window.__svInjectCss(css); return; }
+    const s = document.createElement('style'); s.textContent = css; (document.head || document.documentElement).appendChild(s);
+  }
   if (typeof window === 'undefined' || window.__SV_GEAR_UX_INIT__) return;
   window.__SV_GEAR_UX_INIT__ = true;
+
+  // R367 BP-R367-2 [红队·减法]: Connected-node DOM cache for gear/modal enhancers
+  const _gxElCache = Object.create(null);
+  function _gxGetEl(id) {
+    const c = _gxElCache[id];
+    if (c && c.isConnected) return c;
+    const el = document.getElementById(id);
+    if (el && el.isConnected) _gxElCache[id] = el;
+    return el;
+  }
   // M673 [红队·减法]: Shared read-only meta parser (zero writes, vaultGears strictly read-only)
   function _readMetaSafe() { try { return JSON.parse(localStorage.getItem('survivor_meta_v2') || '{}') || {}; } catch (_) { return {}; } }
 
@@ -38,11 +53,11 @@
     entry.cbs.push({ fn: cb, always: !!(opts && opts.always) });
   }
 
+  let _gearUxCssInjected = false;
   function injectGearUxStyles() {
-    if (document.getElementById('svGearUxStyle')) return;
-    const style = document.createElement('style');
-    style.id = 'svGearUxStyle';
-    style.textContent =
+    if (_gearUxCssInjected) return;
+    _gearUxCssInjected = true;
+    _svCss(
       '#levelOverlay.show,#buildOverlay.show,#lootModal.show,#pauseOverlay.show{z-index:9200!important;}' +
       'body:has(#levelOverlay.show,#buildOverlay.show,#lootModal.show,#pauseOverlay.show) #eventBanner,body:has(#levelOverlay.show,#buildOverlay.show,#lootModal.show,#pauseOverlay.show) #bossWarnBanner{opacity:0!important;pointer-events:none!important;}' +
       '#pauseOverlay button{white-space:nowrap!important;flex-shrink:0!important;}' + 'body:has(#overOverlay.show) #bossBarWrap,body:has(#overOverlay.show) #comboHudBar{display:none!important;}@media(max-width:780px){#overOverlay.show .panel,#overOverlay.show #overBody{padding-bottom:76px!important;}}' +
@@ -63,8 +78,7 @@
       '}' +
       '.sv-diff-up{color:#6ef3c5!important;font-weight:800;}' +
       '.sv-diff-down{color:#ff6b98!important;font-weight:800;}' +
-      '.sv-vault-set-glow{border-color:rgba(192,132,252,0.72)!important;box-shadow:0 0 14px rgba(192,132,252,0.32),inset 0 0 8px rgba(250,204,21,0.18)!important;}' + '#buildOverlay .lock-badge,#buildOverlay [data-locked="1"] .badge{background:rgba(250,204,21,0.22)!important;border:1px solid rgba(250,204,21,0.68)!important;color:#fef08a!important;font-weight:800!important;}' + '#buildOverlay .equipped-badge,#buildOverlay .gear-equipped .badge{background:rgba(110,243,197,0.20)!important;border:1px solid rgba(110,243,197,0.65)!important;color:#6ef3c5!important;font-weight:800!important;}';
-    document.head.appendChild(style);
+      '.sv-vault-set-glow{border-color:rgba(192,132,252,0.72)!important;box-shadow:0 0 14px rgba(192,132,252,0.32),inset 0 0 8px rgba(250,204,21,0.18)!important;}' + '#buildOverlay .lock-badge,#buildOverlay [data-locked="1"] .badge{background:rgba(250,204,21,0.22)!important;border:1px solid rgba(250,204,21,0.68)!important;color:#fef08a!important;font-weight:800!important;}' + '#buildOverlay .equipped-badge,#buildOverlay .gear-equipped .badge{background:rgba(110,243,197,0.20)!important;border:1px solid rgba(110,243,197,0.65)!important;color:#6ef3c5!important;font-weight:800!important;}');
   }
 
   function stripTouchTitles(root) {
@@ -83,7 +97,7 @@
 
   function injectVaultBadge() {
     try {
-      const ov = document.getElementById('buildOverlay');
+      const ov = _gxGetEl('buildOverlay');
       if (!ov || !ov.classList.contains('show')) return;
       const title = ov.querySelector('.panel-title, h2, h3');
       if (!title) return;
@@ -138,7 +152,7 @@
         if (title.parentNode) title.parentNode.insertBefore(guardPill, title.nextSibling);
       }
       guardPill.className = 'sv-vault-zero-pill';
-      guardPill.textContent = '🛡 零覆盖守护 · 仓库 ' + vaultCount + ' 件 / 已装 ' + eqCount + ' 件';
+      guardPill.textContent = '🎒 仓库 ' + vaultCount + ' 件 / 已装 ' + eqCount + ' 件';
       let b = title.querySelector('.sv-vault-badge');
       if (!b) {
         b = document.createElement('span');
@@ -148,7 +162,7 @@
       }
       const resSafeTag = (vaultCount > 0 && lockedCount === vaultCount && eqSetResCount > 0) ? '·🛡套装共鸣护航' : '';
       const fullEqGuardTag = (eqCount >= 6 && lockedCount >= 1) ? '·👑满装护航' : '';
-      b.textContent = '🔒 暗金库受保护 (' + vaultCount + '件' + (lockedCount > 0 ? ' · 已锁' + lockedCount : '') + (highTierCount > 0 ? ' · 高阶' + highTierCount : '') + resSafeTag + fullEqGuardTag + ')';
+      b.textContent = '✨ 暗金收藏库 (' + vaultCount + '件' + (lockedCount > 0 ? ' · 已锁' + lockedCount : '') + (highTierCount > 0 ? ' · 高阶' + highTierCount : '') + resSafeTag + fullEqGuardTag + ')';
       let prev = ov.querySelector('#svVaultPreviewLine');
       if (vaultCount > 0) {
         if (!prev) {
@@ -228,8 +242,8 @@
         }
         const count = arr.length;
         const lockedCount = arr.filter(function (g) { return g && (g.locked || g.isLocked || g.rarity === 'mythic' || g.rarity === 'legendary'); }).length;
-        return { count: count, lockedCount: lockedCount, readOnly: true, label: '🛡 仓库神装只读保护 · 已守护 ' + count + ' 件' };
-      } catch (_) { return { count: 0, lockedCount: 0, readOnly: true, label: '🛡 仓库神装只读保护' }; }
+        return { count: count, lockedCount: lockedCount, readOnly: true, label: '🛡 暗金仓库 · 已藏 ' + count + ' 件' };
+      } catch (_) { return { count: 0, lockedCount: 0, readOnly: true, label: '🛡 暗金仓库' }; }
     },
     vault90PctWarningReady: true,
     renderVaultCapacityWarning: function (opts) {
@@ -242,7 +256,7 @@
         const warn = ratio >= 0.90;
         const panel = document.querySelector('#buildOverlay .panel');
         if (panel) {
-          let pill = document.getElementById('svVaultCapWarnPill');
+          let pill = _gxGetEl('svVaultCapWarnPill');
           if (!pill) {
             pill = document.createElement('div');
             pill.id = 'svVaultCapWarnPill';
@@ -355,7 +369,7 @@
         const list = Array.isArray(gears) ? gears : (st && Array.isArray(st.vaultGears) ? st.vaultGears : []);
         const hiCount = list.filter(function (g) { return g && (g.rarity === 'mythic' || g.rarity === 'legendary' || g.rarity === 'orange' || g.rarity === 'red'); }).length;
         const setCount = list.filter(function (g) { return g && (g.setId || g.setName || g.set); }).length;
-        let bar = document.getElementById('svMobileBuildFilterBar');
+        let bar = _gxGetEl('svMobileBuildFilterBar');
         if (!bar) {
           bar = document.createElement('div');
           bar.id = 'svMobileBuildFilterBar';
@@ -366,10 +380,11 @@
           else panel.appendChild(bar);
         }
         const activeKey = window.__svMobileBuildFilterKey || 'all';
+        const isEn = Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
         const defs = [
-          { key: 'all', label: '全部 (' + list.length + ')' },
-          { key: 'high', label: '传说/神话 (' + hiCount + ')' },
-          { key: 'set', label: '套装件 (' + setCount + ')' }
+          { key: 'all', label: (isEn ? 'All (' : '全部 (') + list.length + ')' },
+          { key: 'high', label: (isEn ? 'Mythic/Legend (' : '传说/神话 (') + hiCount + ')' },
+          { key: 'set', label: (isEn ? 'Set Gear (' : '套装件 (') + setCount + ')' }
         ];
         bar.innerHTML = '';
         defs.forEach(function (d) {
@@ -473,7 +488,7 @@
         const vaultCount = Array.isArray(meta.vaultGears) ? meta.vaultGears.length : 0;
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
         const gold = Math.floor(Number((st.player && st.player.gold) || st.gold || 0));
-        const ok = _ensureCompactBar({ overlayId: 'marketOverlay', barId: 'svMarketMobileSummaryBar', infoId: 'svMarketMobileSummaryInfo', backBtnId: 'svMarketMobileBackBtn', backText: '← 离开', border: 'rgba(251,191,36,0.42)', color: '#fef3c7', btnBorder: 'rgba(251,191,36,0.65)', btnColor: '#fde68a', closeFn: () => document.getElementById('btnNextStage') || document.getElementById('btnCloseMarket'), text: '🪙 金币 ¥' + gold + ' · 🛡神装库 ' + vaultCount + ' 件只读守护' });
+        const ok = _ensureCompactBar({ overlayId: 'marketOverlay', barId: 'svMarketMobileSummaryBar', infoId: 'svMarketMobileSummaryInfo', backBtnId: 'svMarketMobileBackBtn', backText: (window.__svI18n && window.__svI18n.getLang && window.__svI18n.getLang() === 'en') ? '← Leave' : '← 离开', border: 'rgba(251,191,36,0.42)', color: '#fef3c7', btnBorder: 'rgba(251,191,36,0.65)', btnColor: '#fde68a', closeFn: () => document.getElementById('btnNextStage') || document.getElementById('btnCloseMarket'), text: '🪙 金币 ¥' + gold + ' · 🛡神装库 ' + vaultCount + ' 件只读守护' });
         return { rendered: ok, readOnly: true, gold: gold, vaultCount: vaultCount };
       } catch (_) { return { rendered: false, readOnly: true }; }
     };
@@ -491,7 +506,7 @@
           const pCur = Number((cur && (cur.power || cur.score)) || 0);
           if (pNew > 0 || pCur > 0) deltaVal = Math.round(pNew - pCur);
         }
-        const deltaTxt = (deltaVal !== null) ? ('战力差 ' + (deltaVal >= 0 ? ('+' + deltaVal) : String(deltaVal))) : '只读对比模式';
+        const deltaTxt = (deltaVal !== null) ? ('战力差 ' + (deltaVal >= 0 ? ('+' + deltaVal) : String(deltaVal))) : '装备对比';
         const ok = _ensureCompactBar({ overlayId: 'lootModal', panelSel: '.panel, .modal-card, .card', fallbackSelf: true, prependOnly: true, margin: '4px 0 8px', barId: 'svLootModalMobileHeader', infoId: 'svLootModalMobileInfo', backBtnId: 'svLootModalMobileBackBtn', border: 'rgba(110,243,197,0.42)', color: '#d1fae5', btnBorder: 'rgba(110,243,197,0.68)', btnColor: '#a7f3d0', closeSel: '#btnLootCancel, #btnCloseLoot, .btn-cancel, .btn-close', text: '⚖ ' + deltaTxt + ' · 🛡神装库 ' + vaultCount + ' 件只读守护' });
         return { rendered: ok, readOnly: true, delta: deltaVal, vaultCount: vaultCount };
       } catch (_) { return { rendered: false, readOnly: true }; }
@@ -527,7 +542,7 @@
   try {
     function renderCurseMobileHeader() {
       try {
-        const ov = document.getElementById('curseOverlay');
+        const ov = _gxGetEl('curseOverlay');
         if (!ov) return { rendered: false };
         const panel = ov.querySelector('.panel');
         if (!panel) return { rendered: false };
@@ -543,7 +558,7 @@
         const _mSafe = _readMetaSafe(); const vaultCount = Array.isArray(_mSafe.vaultGears) ? _mSafe.vaultGears.length : 0;
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
         const curseCnt = (st && Array.isArray(st.activeCurses)) ? st.activeCurses.length : 0;
-        bar.textContent = '⚠ 已激活诅咒 ' + curseCnt + ' 项 · 🛡 保险库已锁 ' + vaultCount + ' 件（只读保护）';
+        bar.textContent = '⚠ 已激活诅咒 ' + curseCnt + ' 项 · 🛡 仓库已锁 ' + vaultCount + ' 件';
         ['btnAutoAllCurses', 'btnCurseSelectAll', 'btnCurseConfirm'].forEach(function (id) {
           const b = document.getElementById(id);
           if (b) {
@@ -565,7 +580,7 @@
   try {
     function renderVaultSafeBadgeStrip() {
       try {
-        const ov = document.getElementById('lootModal');
+        const ov = _gxGetEl('lootModal');
         if (!ov) return { rendered: false, readOnly: true, vaultCount: 0 };
         const panel = ov.querySelector('.panel') || ov;
         const _mSafe = _readMetaSafe(); const vaultCount = Array.isArray(_mSafe.vaultGears) ? _mSafe.vaultGears.length : 0;
@@ -593,7 +608,7 @@
   try {
     function renderMetaVaultSummaryStrip() {
       try {
-        const ov = document.getElementById('metaOverlay');
+        const ov = _gxGetEl('metaOverlay');
         if (!ov) return { rendered: false, readOnly: true, vaultCount: 0 };
         const panel = ov.querySelector('.panel') || ov;
         const _mSafeG = _readMetaSafe(); const vaultCount = Array.isArray(_mSafeG.vaultGears) ? _mSafeG.vaultGears.length : 0; const metaGold = (typeof _mSafeG.gold === 'number' && isFinite(_mSafeG.gold)) ? Math.floor(_mSafeG.gold) : null;
@@ -607,7 +622,7 @@
           if (header && header.parentNode === panel) header.insertAdjacentElement('afterend', bar);
           else panel.insertBefore(bar, panel.firstChild);
         }
-        bar.textContent = '🛡 保险库已锁 ' + vaultCount + ' 件装备（受保护）' + (metaGold !== null ? (' · 金币 ' + metaGold) : '');
+        bar.textContent = '🛡 仓库已锁 ' + vaultCount + ' 件装备' + (metaGold !== null ? (' · 金币 ' + metaGold) : '');
         return { rendered: true, readOnly: true, vaultCount: vaultCount, metaGold: metaGold };
       } catch (_) { return { rendered: false, readOnly: true, vaultCount: 0 }; }
     }
@@ -623,7 +638,7 @@
   try {
     function renderMarketVaultSafeTag() {
       try {
-        const ov = document.getElementById('marketOverlay');
+        const ov = _gxGetEl('marketOverlay');
         if (!ov) return { rendered: false, readOnly: true, vaultCount: 0 };
         const panel = ov.querySelector('.panel') || ov;
         const _mSafe = _readMetaSafe(); const vaultCount = Array.isArray(_mSafe.vaultGears) ? _mSafe.vaultGears.length : 0;
@@ -647,4 +662,116 @@
     watchOverlay('marketOverlay', renderMarketVaultSafeTag);
   } catch (_) {}
 
+
+  // R351 [红队·减法]: Unified body-mounted modal prompt/copy dialog (z-index 9600, replaces all native window.prompt calls)
+  window.__svModalPrompt = function (title, defaultVal, readonly) {
+    return new Promise(function (resolve) {
+      try {
+        var old = document.getElementById('svModalPromptOverlay');
+        if (old) old.remove();
+        var ov = document.createElement('div');
+        ov.id = 'svModalPromptOverlay';
+        ov.className = 'overlay show';
+        ov.style.cssText = 'position:fixed;inset:0;z-index:9600;display:flex;align-items:center;justify-content:center;background:rgba(4,8,20,0.78);backdrop-filter:blur(4px);padding:14px;';
+        var box = document.createElement('div');
+        box.style.cssText = 'width:min(460px,94vw);background:rgba(14,20,42,0.98);border:1px solid rgba(110,243,197,0.42);border-radius:14px;padding:16px;color:#e2e8f0;box-shadow:0 16px 40px rgba(0,0,0,0.6);display:flex;flex-direction:column;gap:10px;';
+        var h = document.createElement('div');
+        h.style.cssText = 'font:700 14px/1.4 system-ui,sans-serif;color:#6ef3c5;';
+        h.textContent = String(title || '请输入内容');
+        var ta = document.createElement('textarea');
+        ta.rows = 4;
+        ta.value = defaultVal != null ? String(defaultVal) : '';
+        if (readonly) ta.readOnly = true;
+        ta.style.cssText = 'width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(148,163,184,0.35);background:rgba(8,12,26,0.9);color:#f8fafc;padding:9px 10px;font:500 12px/1.4 monospace;resize:vertical;';
+        var row = document.createElement('div');
+        row.style.cssText = 'display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;';
+        var btnCancel = document.createElement('button');
+        btnCancel.type = 'button';
+        btnCancel.setAttribute('data-sv-prompt-cancel', '1');
+        btnCancel.className = 'btn';
+        btnCancel.style.cssText = 'min-width:44px;min-height:44px;padding:0 14px;';
+        btnCancel.textContent = readonly ? '关闭' : '取消';
+        var btnOk = document.createElement('button');
+        btnOk.type = 'button';
+        btnOk.className = 'btn btn-primary';
+        btnOk.style.cssText = 'min-width:44px;min-height:44px;padding:0 16px;';
+        btnOk.textContent = readonly ? '全选复制' : '确认';
+        var done = function (val) { try { ov.remove(); } catch (_) {} resolve(val); };
+        btnCancel.onclick = function () { done(null); };
+        btnOk.onclick = function () {
+          if (readonly) {
+            try { ta.select(); ta.setSelectionRange(0, ta.value.length); document.execCommand('copy'); } catch (_) {}
+            if (typeof toast === 'function') toast('已复制到剪贴板', '#6ef3c5');
+            done(ta.value);
+          } else {
+            done(ta.value);
+          }
+        };
+        ov.addEventListener('click', function (ev) { if (ev.target === ov) done(null); });
+        row.appendChild(btnCancel);
+        row.appendChild(btnOk);
+        box.appendChild(h);
+        box.appendChild(ta);
+        box.appendChild(row);
+        ov.appendChild(box);
+        document.body.appendChild(ov);
+        setTimeout(function () { try { ta.focus(); if (readonly) ta.select(); } catch (_) {} }, 30);
+      } catch (_) { resolve(null); }
+    });
+  };
+
+  // R354 BP-R354-2 [红队·减法]: Unified body-mounted destructive action confirm modal (z-index 9600, >=44x44px, zero window.confirm)
+  window.__svModalConfirm = function (title, desc, onOk, opts) {
+    return new Promise(function (resolve) {
+      try {
+        var old = document.getElementById('svModalConfirmOverlay');
+        if (old) old.remove();
+        var ov = document.createElement('div');
+        ov.id = 'svModalConfirmOverlay';
+        ov.className = 'overlay show';
+        ov.style.cssText = 'position:fixed;inset:0;z-index:9600;display:flex;align-items:center;justify-content:center;background:rgba(4,8,20,0.8);backdrop-filter:blur(4px);padding:14px;';
+        var box = document.createElement('div');
+        box.style.cssText = 'width:min(420px,92vw);background:rgba(14,20,42,0.98);border:1px solid rgba(251,113,133,0.48);border-radius:14px;padding:18px;color:#e2e8f0;box-shadow:0 18px 44px rgba(0,0,0,0.65);display:flex;flex-direction:column;gap:12px;';
+        var h = document.createElement('div');
+        h.style.cssText = 'font:700 15px/1.4 system-ui,sans-serif;color:#fda4af;';
+        h.textContent = String(title || '确认执行此操作？');
+        var body = document.createElement('div');
+        body.style.cssText = 'font:500 13px/1.55 system-ui,sans-serif;color:#cbd5e1;';
+        body.textContent = String(desc || '此操作将立即生效且无法撤销。');
+        var row = document.createElement('div');
+        row.style.cssText = 'display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:4px;';
+        var btnCancel = document.createElement('button');
+        btnCancel.type = 'button';
+        btnCancel.setAttribute('data-sv-confirm-cancel', '1');
+        btnCancel.className = 'btn';
+        btnCancel.style.cssText = 'min-width:88px;min-height:44px;padding:0 16px;';
+        var isEn = Boolean(window.__svI18n && typeof window.__svI18n.getLang === 'function' && window.__svI18n.getLang() === 'en');
+        if (isEn && title === '确认放弃当前对局？') h.textContent = 'Abandon Current Run?';
+        if (isEn && desc && desc.indexOf('当前波次') >= 0) body.textContent = 'Current wave and run build progress will be reset.';
+        btnCancel.textContent = (opts && opts.cancelText) || (isEn ? 'Cancel' : '取消');
+        var btnOk = document.createElement('button');
+        btnOk.type = 'button';
+        btnOk.setAttribute('data-sv-confirm-ok', '1');
+        btnOk.className = 'btn btn-primary';
+        btnOk.style.cssText = 'min-width:96px;min-height:44px;padding:0 16px;background:linear-gradient(135deg,#f43f5e,#e11d48);border-color:rgba(251,113,133,0.7);color:#fff;';
+        btnOk.textContent = (opts && opts.okText) || (isEn ? 'Abandon Run' : '确认放弃');
+        var done = function (ok) {
+          try { ov.remove(); } catch (_) {}
+          if (ok && typeof onOk === 'function') { try { onOk(); } catch (_) {} }
+          resolve(Boolean(ok));
+        };
+        btnCancel.onclick = function () { done(false); };
+        btnOk.onclick = function () { done(true); };
+        ov.addEventListener('click', function (ev) { if (ev.target === ov) done(false); });
+        row.appendChild(btnCancel);
+        row.appendChild(btnOk);
+        box.appendChild(h);
+        box.appendChild(body);
+        box.appendChild(row);
+        ov.appendChild(box);
+        document.body.appendChild(ov);
+        setTimeout(function () { try { btnCancel.focus(); } catch (_) {} }, 24);
+      } catch (_) { resolve(false); }
+    });
+  };
 })();

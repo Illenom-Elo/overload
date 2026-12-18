@@ -9,9 +9,13 @@
   'use strict';
   if (typeof window === 'undefined' || window.__SV_BOSS_PACING_INIT__) return;
   window.__SV_BOSS_PACING_INIT__ = true;
+  // M708 [红队·减法]: Fold module dynamic <style> tags into shared window.__svInjectCss
+  function _svCss(css) {
+    if (typeof window.__svInjectCss === 'function') { window.__svInjectCss(css); return; }
+    const s = document.createElement('style'); s.textContent = css; (document.head || document.documentElement).appendChild(s);
+  }
 
-  const style = document.createElement('style');
-  style.textContent = `
+  _svCss(`
     #svBossPacingPill {
       position: fixed;
       left: 50%;
@@ -141,8 +145,7 @@
     }
     #svBossPacingPill.execute { background: rgba(58, 12, 22, 0.94); border-color: #fbbf24; color: #fef08a; box-shadow: 0 4px 18px rgba(244, 63, 94, 0.42); }
     #svBossPacingPill.show { display: inline-flex; }
-  `;
-  document.head.appendChild(style);
+  `);
 
   const pill = document.createElement('div');
   pill.id = 'svBossPacingPill';
@@ -191,8 +194,7 @@
 
   function syncTutToastGuard() {
     try {
-      const tut = document.getElementById('tutCard');
-      const vis = Boolean(tut && tut.offsetWidth > 0 && tut.offsetHeight > 0 && getComputedStyle(tut).display !== 'none');
+      const vis = _bpIsTutVis();
       if (document.body) document.body.classList.toggle('sv-tut-visible', vis);
     } catch (_) {}
   }
@@ -232,6 +234,20 @@
     pill.style.top = safeTop + 'px';
   }
 
+  // R357 M747 [红队·减法]: Shared zero-getComputedStyle tutorial visibility helper (-12 redundant style reads)
+  let _bpTutEl = null;
+  function _bpGetTutCard() {
+    if (_bpTutEl && _bpTutEl.isConnected) return _bpTutEl;
+    _bpTutEl = document.getElementById('tutCard');
+    return _bpTutEl;
+  }
+  function _bpIsTutVis() {
+    try {
+      const tut = _bpGetTutCard() || document.querySelector('#svTutBox, #svTutCard');
+      if (!tut || tut.style.display === 'none' || tut.style.visibility === 'hidden') return false;
+      return tut.offsetWidth > 0 && tut.offsetHeight > 0;
+    } catch (_) { return false; }
+  }
   function updatePill() {
     try {
       syncTutToastGuard();
@@ -523,9 +539,7 @@
     el.id = 'svMidrunEventPill';
     el.style.cssText = 'position:fixed;bottom:max(92px,calc(env(safe-area-inset-bottom,0px) + 88px));left:50%;transform:translateX(-50%);z-index:42;padding:6px 13px;border-radius:999px;background:rgba(15,23,52,0.94);border:1.5px solid rgba(56,189,248,0.8);color:#e0f2fe;font:700 11.5px/1.25 system-ui,-apple-system,sans-serif;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 18px rgba(56,189,248,0.28);display:none;';
     document.body.appendChild(el);
-    const stTag = document.createElement('style');
-    stTag.textContent = 'body:has(.overlay.show) #svMidrunEventPill{display:none!important;}@media (max-width:600px){#svMidrunEventPill{bottom:max(118px,calc(env(safe-area-inset-bottom,0px) + 114px))!important;max-width:calc(100vw - 116px)!important;font-size:10.5px!important;padding:5px 10px!important;}}';
-    document.head.appendChild(stTag);
+    _svCss('body:has(.overlay.show) #svMidrunEventPill{display:none!important;}@media (max-width:600px){#svMidrunEventPill{bottom:max(118px,calc(env(safe-area-inset-bottom,0px) + 114px))!important;max-width:calc(100vw - 116px)!important;font-size:10.5px!important;padding:5px 10px!important;}}');
     midrunPill = el;
     return el;
   }
@@ -581,7 +595,7 @@
     try {
       const st = getState();
       const el = ensureMidrunPill();
-      const tutVisMr = Boolean(window.innerHeight <= 460 && document.getElementById('tutCard') && document.getElementById('tutCard').offsetWidth > 0);
+      const tutVisMr = Boolean(window.innerHeight <= 460 && _bpGetTutCard() && _bpGetTutCard().offsetWidth > 0);
       if (!st || st.mode !== 'play' || st.paused || st.ecoMode || tutVisMr || document.querySelector('.overlay.show')) {
         if (st && (st.mode === 'start' || st.mode === 'menu')) {
           midrunState.active = null;
@@ -1089,6 +1103,111 @@
                 ctx.setLineDash([]);
                 ctx.restore();
               }
+              // M716 [蓝队·加法]: Stage-differentiated Boss Flank Weakpoint Sector (pure Canvas, zero DOM)
+              const _shCur = Math.max(0, Number(ab.shield || ab.armorShield || 0));
+              const _shKey = ab.shield != null ? 'shield' : (ab.armorShield != null ? 'armorShield' : null);
+              if (_shCur > 0 && _shKey && Number.isFinite(ab.x) && Number.isFinite(ab.y)) {
+                const _stg = Math.max(1, Number(st.stage || 1));
+                const _twin = (_stg === 3 || _stg === 4);
+                const _spd = _stg >= 5 ? 0.68 : (_twin ? 0.42 : 0.26);
+                const _arcHalf = _stg >= 5 ? 0.50 : 0.62;
+                const _baseAng = ((nowT * _spd) + (_stg * 1.15)) % (Math.PI * 2);
+                const _plW = st.player;
+                let _inWeak = false;
+                if (_plW && Number.isFinite(_plW.x) && Number.isFinite(_plW.y)) {
+                  const _dx = _plW.x - ab.x;
+                  const _dy = _plW.y - ab.y;
+                  const _dist = Math.hypot(_dx, _dy);
+                  if (_dist <= 420) {
+                    const _angP = Math.atan2(_dy, _dx);
+                    const _angDiff = function (a, b) {
+                      let d = (a - b) % (Math.PI * 2);
+                      if (d > Math.PI) d -= Math.PI * 2;
+                      if (d < -Math.PI) d += Math.PI * 2;
+                      return Math.abs(d);
+                    };
+                    _inWeak = _angDiff(_angP, _baseAng) <= _arcHalf || (_twin && _angDiff(_angP, _baseAng + Math.PI) <= _arcHalf);
+                  }
+                }
+                if (_inWeak && typeof ab._svPrevShield === 'number' && _shCur < ab._svPrevShield) {
+                  const _sDelta = ab._svPrevShield - _shCur;
+                  if (_sDelta > 0 && _sDelta < Math.max(500, ab._svPrevShield * 0.45)) {
+                    ab[_shKey] = Math.max(0, _shCur - _sDelta * 0.35);
+                  }
+                }
+                ab._svPrevShield = Number(ab[_shKey] || 0);
+                ab._svWeakFlankActive = _inWeak;
+                const _inR = (ab.r || 42) + 22;
+                const _outR = _inR + (_stg >= 5 ? 30 : 34);
+                const _arcs = _twin ? [_baseAng, _baseAng + Math.PI] : [_baseAng];
+                const _fillCol = _inWeak
+                  ? 'rgba(250, 204, 21, 0.22)'
+                  : (_stg >= 5 ? 'rgba(250, 204, 21, 0.11)' : (_twin ? 'rgba(56, 189, 248, 0.11)' : 'rgba(52, 211, 153, 0.11)'));
+                const _rimCol = _inWeak
+                  ? 'rgba(254, 240, 138, 0.88)'
+                  : (_stg >= 5 ? 'rgba(250, 204, 21, 0.68)' : (_twin ? 'rgba(56, 189, 248, 0.66)' : 'rgba(52, 211, 153, 0.66)'));
+                ctx.save();
+                ctx.setTransform(dprM, 0, 0, dprM, 0, 0);
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.translate(vwM * 0.5, vhM * 0.5);
+                ctx.scale(zoomM, zoomM);
+                ctx.translate(-(st.cam ? st.cam.x : 0), -(st.cam ? st.cam.y : 0));
+                for (let ai = 0; ai < _arcs.length; ai++) {
+                  const _a = _arcs[ai];
+                  if (!st.ecoMode) {
+                    ctx.beginPath();
+                    ctx.arc(ab.x, ab.y, _outR, _a - _arcHalf, _a + _arcHalf);
+                    ctx.arc(ab.x, ab.y, _inR, _a + _arcHalf, _a - _arcHalf, true);
+                    ctx.closePath();
+                    ctx.fillStyle = _fillCol;
+                    ctx.fill();
+                  }
+                  ctx.beginPath();
+                  ctx.arc(ab.x, ab.y, _outR, _a - _arcHalf, _a + _arcHalf);
+                  ctx.strokeStyle = _rimCol;
+                  ctx.lineWidth = _inWeak ? 3.0 : 2.0;
+                  if (st.ecoMode) ctx.setLineDash([6, 5]);
+                  ctx.stroke();
+                  ctx.setLineDash([]);
+                }
+                if (_inWeak) {
+                  ctx.font = '700 11px system-ui,sans-serif';
+                  ctx.textAlign = 'center';
+                  ctx.fillStyle = '#fef08a';
+                  ctx.fillText('弱点破盾 +35%', ab.x + Math.cos(_baseAng) * (_outR + 14), ab.y + Math.sin(_baseAng) * (_outR + 14));
+                }
+                ctx.restore();
+              } else {
+                ab._svPrevShield = 0;
+                ab._svWeakFlankActive = false;
+              }
+              // M716: 0.45s Canvas 2.5D Shatter Burst Ring on Shield Break (pure source-over)
+              if (ab._svShatterRingUntil && nowT < ab._svShatterRingUntil && !st.ecoMode) {
+                const _prog = 1 - Math.max(0, Math.min(1, (ab._svShatterRingUntil - nowT) / 0.45));
+                const _sr = (ab.r || 42) + 20 + _prog * 190;
+                const _sa = (1 - _prog) * 0.72;
+                ctx.save();
+                ctx.setTransform(dprM, 0, 0, dprM, 0, 0);
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.translate(vwM * 0.5, vhM * 0.5);
+                ctx.scale(zoomM, zoomM);
+                ctx.translate(-(st.cam ? st.cam.x : 0), -(st.cam ? st.cam.y : 0));
+                ctx.strokeStyle = 'rgba(125, 211, 252, ' + _sa.toFixed(3) + ')';
+                ctx.lineWidth = Math.max(1.5, 4.5 * (1 - _prog));
+                ctx.beginPath();
+                ctx.arc(ab.x, ab.y, _sr, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.strokeStyle = 'rgba(250, 204, 21, ' + (_sa * 0.9).toFixed(3) + ')';
+                ctx.lineWidth = 2.2;
+                for (let si = 0; si < 8; si++) {
+                  const _ang = si * (Math.PI / 4) + _prog * 0.25;
+                  ctx.beginPath();
+                  ctx.moveTo(ab.x + Math.cos(_ang) * (_sr - 14), ab.y + Math.sin(_ang) * (_sr - 14));
+                  ctx.lineTo(ab.x + Math.cos(_ang) * (_sr + 8), ab.y + Math.sin(_ang) * (_sr + 8));
+                  ctx.stroke();
+                }
+                ctx.restore();
+              }
               // Stagger vulnerability window (+35% base, +55% close-range <=210px or active shield synergy)
               if (ab._svStaggerUntil && nowT < ab._svStaggerUntil) {
                 const plS = st.player;
@@ -1116,6 +1235,15 @@
                 ctx.strokeStyle = boostedStagger ? 'rgba(56, 189, 248, 0.90)' : 'rgba(250, 204, 21, 0.88)';
                 ctx.lineWidth = 4.2;
                 ctx.stroke();
+                if (!st.ecoMode) {
+                  ctx.beginPath();
+                  ctx.setLineDash([6, 6]);
+                  ctx.arc(ab.x, ab.y, 210, 0, Math.PI * 2);
+                  ctx.strokeStyle = boostedStagger ? 'rgba(56, 189, 248, 0.34)' : 'rgba(250, 204, 21, 0.22)';
+                  ctx.lineWidth = 1.6;
+                  ctx.stroke();
+                  ctx.setLineDash([]);
+                }
                 ctx.font = '700 12px system-ui,sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillStyle = boostedStagger ? '#7dd3fc' : '#fef08a';
@@ -1160,8 +1288,7 @@
   function tickTideCountdownBar() {
     try {
       const st = getState();
-      const tut = document.getElementById('tutCard');
-      const tutVis = Boolean(tut && tut.offsetWidth > 0 && getComputedStyle(tut).display !== 'none');
+      const tutVis = _bpIsTutVis();
       const sweepActive = typeof bossLootSweep !== 'undefined' && bossLootSweep.until > Date.now();
       if (!st || st.mode !== 'play' || document.querySelector('.overlay.show') || tutVis || sweepActive) {
         tideBar.style.display = 'none';
@@ -1203,8 +1330,7 @@
   function tickBossLootSweep() {
     try {
       const st = getState();
-      const tut = document.getElementById('tutCard');
-      const tutVis = Boolean(tut && tut.offsetWidth > 0 && getComputedStyle(tut).display !== 'none');
+      const tutVis = _bpIsTutVis();
       if (!st || st.mode !== 'play' || document.querySelector('.overlay.show') || tutVis) {
         sweepBar.style.display = 'none';
         return;
@@ -1287,10 +1413,7 @@
   function ensureBossPhaseShiftEl() {
     if (bossPhaseShiftEl) return bossPhaseShiftEl;
     try {
-      const stEl = document.createElement('style');
-      stEl.id = 'svBossPhaseShiftStyle';
-      stEl.textContent = '@keyframes svBossPhasePulseAnim{0%{opacity:0;}30%{opacity:0.50;}100%{opacity:0;}}#svBossPhaseShiftPulse{position:fixed;inset:0;pointer-events:none;z-index:92;opacity:0;box-shadow:inset 0 0 28px 6px rgba(251,191,36,0.30);}#svBossPhaseShiftPulse.active{animation:svBossPhasePulseAnim 0.3s ease-out forwards;}';
-      document.head.appendChild(stEl);
+      _svCss('@keyframes svBossPhasePulseAnim{0%{opacity:0;}30%{opacity:0.50;}100%{opacity:0;}}#svBossPhaseShiftPulse{position:fixed;inset:0;pointer-events:none;z-index:92;opacity:0;box-shadow:inset 0 0 28px 6px rgba(251,191,36,0.30);}#svBossPhaseShiftPulse.active{animation:svBossPhasePulseAnim 0.3s ease-out forwards;}');
       bossPhaseShiftEl = document.createElement('div');
       bossPhaseShiftEl.id = 'svBossPhaseShiftPulse';
       document.body.appendChild(bossPhaseShiftEl);
@@ -1373,9 +1496,7 @@
       }
       if (st && st.ecoMode) return true;
       if (!boss25EdgeEl && document.body) {
-        const stEl = document.createElement('style');
-        stEl.textContent = '#svBoss25EdgePulse{position:fixed;inset:0;pointer-events:none;z-index:106;opacity:0;box-shadow:inset 0 0 22px 4px rgba(244,63,94,0.32),inset 0 0 12px 2px rgba(250,204,21,0.36);transition:opacity 0.12s ease;}#svBoss25EdgePulse.active{opacity:1;}';
-        document.head.appendChild(stEl);
+        _svCss('#svBoss25EdgePulse{position:fixed;inset:0;pointer-events:none;z-index:106;opacity:0;box-shadow:inset 0 0 22px 4px rgba(244,63,94,0.32),inset 0 0 12px 2px rgba(250,204,21,0.36);transition:opacity 0.12s ease;}#svBoss25EdgePulse.active{opacity:1;}');
         boss25EdgeEl = document.createElement('div');
         boss25EdgeEl.id = 'svBoss25EdgePulse';
         boss25EdgeEl.setAttribute('aria-hidden', 'true');
@@ -1492,14 +1613,24 @@
           bSb._svStaggerMax = 2.4;
           bSb._svStaggerPrevHp = Number(bSb.hp || 0);
           stSb.shake = Math.max(Number(stSb.shake || 0), 8);
-          // M696 [蓝队·加法]: Clear nearby enemy bullets within 170px of staggered Boss to reward aggressive push-in
+          // M696 + M716 [蓝队·加法]: Clear enemy bullets within 220px + shatter burst + dash/graze counterplay refund
+          bSb._svShatterRingUntil = Number(stSb.time || 0) + 0.45;
           if (Array.isArray(stSb.ebullets) && Number.isFinite(bSb.x) && Number.isFinite(bSb.y)) {
             for (let bi = stSb.ebullets.length - 1; bi >= 0; bi--) {
               const eb = stSb.ebullets[bi];
-              if (eb && Math.hypot((eb.x || 0) - bSb.x, (eb.y || 0) - bSb.y) <= 170) {
+              if (eb && Math.hypot((eb.x || 0) - bSb.x, (eb.y || 0) - bSb.y) <= 220) {
                 stSb.ebullets.splice(bi, 1);
               }
             }
+          }
+          if (stSb.player && typeof stSb.player.dashCd === 'number' && stSb.player.dashCd > 0) {
+            stSb.player.dashCd = Math.max(0, stSb.player.dashCd * 0.85);
+          }
+          if (window.__svGraze && typeof window.__svGraze.addCharge === 'function') {
+            try { window.__svGraze.addCharge(18); } catch (_) {}
+          }
+          if (window.__svCombatVfx && typeof window.__svCombatVfx.spawnFlipbook === 'function') {
+            try { window.__svCombatVfx.spawnFlipbook('bossBreak', { wx: bSb.x, wy: bSb.y, scale: 1.05 }); } catch (_) {}
           }
           if (window.__svCombatFeel && typeof window.__svCombatFeel.triggerHitstopPunch === 'function') {
             window.__svCombatFeel.triggerHitstopPunch(82, 1.022);
@@ -1522,6 +1653,12 @@
     portraitMidrunPillSafeWidthReady: true,
     eliteSurgeBountyReady: true,
     bossStaggerWindowReady: true,
+    bossWeakpointFlankReady: true,
+    getBossWeakpointState: function () {
+      const stW = getState();
+      const bW = stW && stW.activeBoss && !stW.activeBoss.dead ? stW.activeBoss : (stW && stW.boss && stW.boss.hp > 0 ? stW.boss : null);
+      return { hasBoss: !!bW, weakFlankActive: Boolean(bW && bW._svWeakFlankActive), staggerActive: Boolean(bW && bW._svStaggerUntil && Number(stW.time || 0) < bW._svStaggerUntil) };
+    },
     miniBossTelegraphReady: true,
     endgameBeaconReady: true,
     threePhaseWaveAndBountyReady: true,
@@ -1597,7 +1734,6 @@
     portraitBossCurseCompactReady: true,
     bossPhaseShiftTelegraphReady: true,
     levelUpBossHudYieldReady: true,
-    bossExecuteWindowCueReady: true,
     bossPhaseTelegraphReady: true,
     eliteSurgeClusterArrowReady: true,
     triggerEliteSurgeClusterArrows(directions) {
@@ -1693,13 +1829,8 @@
         if (m !== 3 && m !== 8) return { shown: false, reason: 'invalid_mark' };
         window.__svWaveMarkFired = window.__svWaveMarkFired || {};
         if (window.__svWaveMarkFired[m]) return { shown: false, reason: 'already_shown' };
-        const tut = document.querySelector('#tutCard, #svTutBox, #svTutCard');
-        if (tut) {
-          const tcs = getComputedStyle(tut);
-          const tr = tut.getBoundingClientRect();
-          if (tcs.display !== 'none' && tcs.visibility !== 'hidden' && Number(tcs.opacity || 1) > 0.05 && tr.height > 10) {
+        if (_bpIsTutVis()) {
             return { shown: false, reason: 'tutorial_active', mutuallyExclusiveWithTutorial: true };
-          }
         }
         window.__svWaveMarkFired[m] = true;
         let el = document.getElementById('svWaveMilestoneBanner');
@@ -1738,13 +1869,8 @@
         if (window.__svBossShieldRegenWarnLastTs && (now - window.__svBossShieldRegenWarnLastTs) < 4000) {
           return { shown: false, throttled: true };
         }
-        const tut = document.querySelector('#tutCard, #svTutBox, #svTutCard');
-        if (tut) {
-          const tcs = getComputedStyle(tut);
-          const tr = tut.getBoundingClientRect();
-          if (tcs.display !== 'none' && tcs.visibility !== 'hidden' && Number(tcs.opacity || 1) > 0.05 && tr.height > 10) {
+        if (_bpIsTutVis()) {
             return { shown: false, reason: 'tutorial_active', mutuallyExclusiveWithTutorial: true };
-          }
         }
         window.__svBossShieldRegenWarnLastTs = now;
         let el = document.getElementById('svBossShieldRegenWarn');
@@ -1785,14 +1911,9 @@
           if (el) el.style.opacity = '0';
           return { active: false, heightPx: 0 };
         }
-        const tut = document.querySelector('#tutCard, #svTutBox, #svTutCard');
-        if (tut) {
-          const tcs = getComputedStyle(tut);
-          const tr = tut.getBoundingClientRect();
-          if (tcs.display !== 'none' && tcs.visibility !== 'hidden' && Number(tcs.opacity || 1) > 0.05 && tr.height > 10) {
+        if (_bpIsTutVis()) {
             if (el) el.style.opacity = '0';
             return { active: false, reason: 'tutorial_active', mutuallyExclusiveWithTutorial: true };
-          }
         }
         if (!el) {
           el = document.createElement('div');
@@ -1823,13 +1944,8 @@
         const sec = Number(elapsedSec);
         if (!Number.isFinite(sec) || sec < 900) return { shown: false, reason: 'before_15min' };
         if (window.__svEndgame15MinShown) return { shown: false, reason: 'already_shown' };
-        const tut = document.querySelector('#tutCard, #svTutBox, #svTutCard');
-        if (tut) {
-          const tcs = getComputedStyle(tut);
-          const tr = tut.getBoundingClientRect();
-          if (tcs.display !== 'none' && tcs.visibility !== 'hidden' && Number(tcs.opacity || 1) > 0.05 && tr.height > 10) {
+        if (_bpIsTutVis()) {
             return { shown: false, reason: 'tutorial_active', mutuallyExclusiveWithTutorial: true };
-          }
         }
         window.__svEndgame15MinShown = true;
         let el = document.getElementById('svEndgameSprintPill');
@@ -1878,13 +1994,7 @@
           try { ring.style.opacity = '0'; } catch (_) {}
         }, dur);
 
-        const tut = document.querySelector('#tutCard, #svTutBox, #svTutCard');
-        let tutVisible = false;
-        if (tut) {
-          const tcs = getComputedStyle(tut);
-          const tr = tut.getBoundingClientRect();
-          tutVisible = tcs.display !== 'none' && tcs.visibility !== 'hidden' && Number(tcs.opacity || 1) > 0.05 && tr.height > 10;
-        }
+        const tutVisible = _bpIsTutVis();
         let pillShown = false;
         let safeTop = window.innerHeight < 480 ? 52 : 58;
         if (!tutVisible) {
@@ -2167,8 +2277,7 @@
     window.__svBossPacing.bossPreArrivalCountdownReady = true;
     window.__svBossPacing.triggerBossPreArrivalCountdown = function (sec) {
       try {
-        const tut = document.getElementById('tutCard');
-        const tutVis = tut && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden';
+        const tutVis = _bpIsTutVis();
         const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
         if (tutVis || hasOv) return { shown: false, suppressed: true };
         const n = Math.max(1, Math.min(5, Math.ceil(Number(sec || 5))));
@@ -2198,8 +2307,7 @@
     window.__svBossPacing.bossDefeatedBannerReady = true;
     window.__svBossPacing.triggerBossDefeatedBanner = function (bossName) {
       try {
-        const tut = document.getElementById('tutCard');
-        const tutVis = tut && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden';
+        const tutVis = _bpIsTutVis();
         const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
         if (tutVis || hasOv) return { shown: false, suppressed: true };
         const name = String(bossName || '关卡首领');
@@ -2229,8 +2337,7 @@
     window.__svBossPacing.eliteWaveCountdownReady = true;
     window.__svBossPacing.triggerEliteWaveCountdownPill = function (secLeft, waveLabel) {
       try {
-        const tut = document.getElementById('tutCard');
-        const tutVis = tut && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden';
+        const tutVis = _bpIsTutVis();
         const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
         if (tutVis || hasOv) return { shown: false, suppressed: true };
         const n = Math.max(1, Math.min(5, Math.round(Number(secLeft) || 3)));
@@ -2265,8 +2372,7 @@
         const m = Number(minuteMark) >= 10 ? 10 : 5;
         window.__svSurvMilestoneFired = window.__svSurvMilestoneFired || {};
         if (window.__svSurvMilestoneFired[m]) return { shown: false, reason: 'already_shown', minute: m };
-        const tut = document.getElementById('tutCard');
-        const tutVis = tut && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden';
+        const tutVis = _bpIsTutVis();
         const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
         if (tutVis || hasOv) return { shown: false, suppressed: true, minute: m };
         window.__svSurvMilestoneFired[m] = true;
@@ -2303,8 +2409,7 @@
         const nm = String(bossName || '首领').slice(0, 16);
         window.__svBossRageFired = window.__svBossRageFired || {};
         if (window.__svBossRageFired[nm]) return { shown: false, reason: 'already_shown', boss: nm };
-        const tut = document.getElementById('tutCard');
-        const tutVis = tut && tut.getBoundingClientRect().height > 0 && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden';
+        const tutVis = _bpIsTutVis();
         const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show');
         if (tutVis || hasOv) return { shown: false, suppressed: true, boss: nm };
         window.__svBossRageFired[nm] = true;
@@ -2331,10 +2436,7 @@
   // M653 [蓝队·加法]: Zero-DOM Boss critical-HP (<35%) pulse class on existing #bossBar (zero extra strips)
   try {
     if (!document.getElementById('svM653BossCritCss')) {
-      const s = document.createElement('style');
-      s.id = 'svM653BossCritCss';
-      s.textContent = '@keyframes svBossCritBarPulse{0%,100%{box-shadow:0 0 0 1px rgba(244,63,94,0.55),0 0 10px rgba(244,63,94,0.28);}50%{box-shadow:0 0 0 2px rgba(251,191,36,0.9),0 0 18px rgba(244,63,94,0.55);}}#bossBar.sv-boss-critical-pulse{animation:svBossCritBarPulse 0.9s ease-in-out infinite;}';
-      document.head.appendChild(s);
+      _svCss('@keyframes svBossCritBarPulse{0%,100%{box-shadow:0 0 0 1px rgba(244,63,94,0.55),0 0 10px rgba(244,63,94,0.28);}50%{box-shadow:0 0 0 2px rgba(251,191,36,0.9),0 0 18px rgba(244,63,94,0.55);}}#bossBar.sv-boss-critical-pulse{animation:svBossCritBarPulse 0.9s ease-in-out infinite;}');
     }
     window.__svBossPacing = window.__svBossPacing || {};
     window.__svBossPacing.bossCriticalBarPulseReady = true;

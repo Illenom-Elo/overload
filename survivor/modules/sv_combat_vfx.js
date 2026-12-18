@@ -89,6 +89,9 @@
   };
 
   // Shared preloaded 4x2 zone flipbooks mapped cleanly to matching skill semantics
+  const ENEMY_BULLET_ORB_IMG = loadImg('../assets/survivor_vfx/enemy_bullet_orb.webp');
+  window.__svEnemyOrbImg = ENEMY_BULLET_ORB_IMG;
+
   const ZONE_SHEETS = {
     blackhole: loadImg('../assets/survivor_vfx/zone_blackhole_fb.webp'),
     orbital: loadImg('../assets/survivor_vfx/zone_orbital_strike_fb.webp'),
@@ -249,6 +252,14 @@
   }
 
   function spawnFlipbook(kind, opts) {
+    const _stFb = getState();
+    const _isPlFb = !(opts && typeof opts.wx === 'number');
+    if (_isPlFb && _stFb && _stFb.player && window.__svPlayerVfxGate && !window.__svPlayerVfxGate(_stFb.player, 'flipbook_' + kind, 0.34)) return;
+    if (!_isPlFb && kind !== 'bossBreak' && opts && !window.__svVfxSpatialGate(opts.wx, opts.wy, 'fb', 0.18)) return;
+    if (kind === 'bossBreak' || kind === 'fusion') {
+      const o = opts || {};
+      spawnDarkRimImpact(o.wx, o.wy, kind === 'bossBreak' ? '#ff6b98' : '#ffd56b', kind === 'bossBreak' ? 180 : 145, 290);
+    }
     const cfg = FLIPBOOKS[kind] || FLIPBOOKS.fusion;
     const resolvedKind = FLIPBOOKS[kind] ? kind : 'fusion';
     const slot = pool[poolCursor];
@@ -267,7 +278,7 @@
     if (triggeredCounts[resolvedKind] !== undefined) triggeredCounts[resolvedKind]++;
   }
 
-  function drawFlipbookFrame(ctx, img, frameIdx, cx, cy, size, alpha, additive, rot) {
+  function drawFlipbookFrame(ctx, img, frameIdx, cx, cy, size, alpha, additive, rot, squashY) {
     const cw = (img.naturalWidth / COLS) | 0;
     const ch = (img.naturalHeight / ROWS) | 0;
     if (cw <= 0 || ch <= 0) return;
@@ -275,10 +286,12 @@
     const row = (frameIdx / COLS) | 0;
     ctx.save();
     ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = additive ? (alpha * 0.72) : alpha;
-    if (rot) {
+    const _fbCrowd = window.__svVfxCrowdBudget ? window.__svVfxCrowdBudget(getState()) : null;
+    ctx.globalAlpha = (additive ? (alpha * 0.72) : alpha) * (_fbCrowd ? _fbCrowd.alphaScale : 1);
+    if (rot || (squashY && squashY < 0.99)) {
       ctx.translate(cx, cy);
-      ctx.rotate(rot);
+      if (squashY && squashY < 0.99) ctx.scale(1, squashY);
+      if (rot) ctx.rotate(rot);
       ctx.drawImage(img, col * cw, row * ch, cw, ch, -size * 0.5, -size * 0.5, size, size);
     } else {
       ctx.drawImage(img, col * cw, row * ch, cw, ch, cx - size * 0.5, cy - size * 0.5, size, size);
@@ -414,9 +427,9 @@
         }
         wasShieldFull = isShFull;
 
-        // M450-C1: Boss 50% phase-shift arcane vortex burst
+        // M450-C1 + R366: Reuse activeBossObj (O(1) instead of duplicate st.enemies.find scan)
         if (hasBossNow && !bossPhaseFired) {
-          const liveBoss = st.enemies.find((e) => e && e.isBoss && !e.dead && e.hp > 0 && e.maxHp > 0);
+          const liveBoss = (activeBossObj && activeBossObj.maxHp > 0) ? activeBossObj : null;
           if (liveBoss && (liveBoss.hp / liveBoss.maxHp) <= 0.5) {
             bossPhaseFired = true;
             if (!st.ecoMode) spawnFlipbook('bossPhase', { wx: liveBoss.x, wy: liveBoss.y });
@@ -950,7 +963,11 @@
           drawSize = size * zoom;
         }
         if (cfg.sheet.complete && cfg.sheet.naturalWidth > 0) {
-          drawFlipbookFrame(ctx, cfg.sheet, frameIdx, cx, cy, drawSize, alpha, useAdditive, fx.rot);
+          const _isPlayerGroundFb = !fx.worldMode && (fx.kind === 'levelUp' || fx.kind === 'shieldPulse' || fx.kind === 'grazeArc' || fx.kind === 'fusion');
+      const _fbZoom = (st && st.cam && Number(st.cam.zoom)) || Number(window.__svLiveZoom) || 0.86;
+      const _pFootOff = _isPlayerGroundFb ? ((st && st.player ? (st.player.r || 15) : 15) * 2.45 * _fbZoom) : 0;
+      const _fbSquashY = _isPlayerGroundFb ? 0.50 : 1;
+      drawFlipbookFrame(ctx, cfg.sheet, frameIdx, cx, cy + _pFootOff, drawSize, alpha, useAdditive, fx.rot, _fbSquashY);
         } else if (cfg.fallback && cfg.fallback.complete && cfg.fallback.naturalWidth > 0) {
           ctx.globalAlpha = alpha * 0.72;
           ctx.drawImage(cfg.fallback, cx - drawSize * 0.5, cy - drawSize * 0.5, drawSize, drawSize);
@@ -1871,7 +1888,9 @@
         ctx.restore();
       }
 
-      // M459-C1: 3.5s world-space golden loot-sweep ripple after Boss defeat
+      renderEnemyHitFlashes(ctx, st, now);
+    renderDarkRimAndAmbient(ctx, st, now);
+    // M459-C1: 3.5s world-space golden loot-sweep ripple after Boss defeat
       if (!st.ecoMode && ctx && vw > 0 && vh > 0 && st.cam && now < bossLootRipple.until) {
         const zoom3 = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
         const rx = vw * 0.5 + (bossLootRipple.wx - st.cam.x) * zoom3;
@@ -1885,6 +1904,32 @@
         ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.arc(rx, ry, rPx, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      // R366 BP-R366-1 [蓝队·增值]: Boss <=25% Enrage pure-Canvas rotating segmented pulse telegraph arc (0-alloc, O(1) st.activeBoss, lighter blend in non-eco)
+      const enrBoss = st.activeBoss || (st.bossSpawned && lastBossPos.valid ? null : null);
+      if (enrBoss && !enrBoss.dead && enrBoss.hp > 0 && enrBoss.maxHp > 0 && (enrBoss.hp / enrBoss.maxHp) <= 0.25 && ctx && vw > 0 && vh > 0 && st.cam) {
+        const zoomE = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
+        const bx = vw * 0.5 + (enrBoss.x - st.cam.x) * zoomE;
+        const by = vh * 0.5 + (enrBoss.y - st.cam.y) * zoomE;
+        const baseR = (Number(enrBoss.r || enrBoss.radius || 36) + 22) * zoomE;
+        const pulse = 0.5 + 0.5 * Math.sin(now * 0.011);
+        const rot = (now * 0.0022) % (Math.PI * 2);
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (!st.ecoMode) ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = (clarityOn ? 0.20 : 0.30) + pulse * 0.06;
+        ctx.strokeStyle = pulse > 0.5 ? '#fb7185' : '#fbbf24';
+        ctx.lineWidth = st.ecoMode ? 1.8 : 2.6;
+        const segs = st.ecoMode ? 2 : 3;
+        const arcSpan = (Math.PI * 2) / segs * 0.58;
+        ctx.beginPath();
+        for (let si = 0; si < segs; si++) {
+          const a0 = rot + (si * Math.PI * 2) / segs;
+          ctx.moveTo(bx + Math.cos(a0) * (baseR + pulse * 7 * zoomE), by + Math.sin(a0) * (baseR + pulse * 7 * zoomE));
+          ctx.arc(bx, by, baseR + pulse * 7 * zoomE, a0, a0 + arcSpan);
+        }
         ctx.stroke();
         ctx.restore();
       }
@@ -1913,6 +1958,794 @@
       if (hookRenderLoop()) clearInterval(hookTimer);
     }, 60);
     setTimeout(function () { clearInterval(hookTimer); }, 6000);
+  }
+
+
+  // =========================================================================
+  // M711: Entity-Embedded VFX Frequency & Concurrency Caps
+  // - Player-centered VFX caps live directly on `player._vfx`
+  // - Enemy-centered VFX caps live directly on `enemy._vfx`
+  // =========================================================================
+  window.__svPlayerVfxGate = function (p, kind, minCd) {
+    try {
+      if (!p) return true;
+      const now = performance.now() * 0.001;
+      const v = p._vfx || (p._vfx = { lastAt: {}, totalRingAt: 0 });
+      const cd = Number.isFinite(minCd) ? minCd : 0.24;
+      const prev = v.lastAt[kind] || -9;
+      if (now - prev < cd) return false;
+      // Global player-centered burst ring anti-stack (max 1 ring burst every 0.18s on player)
+      if (kind === 'ring' || kind === 'flipbook' || kind === 'pulse') {
+        if (now - (v.totalRingAt || -9) < 0.18) return false;
+        v.totalRingAt = now;
+      }
+      v.lastAt[kind] = now;
+      return true;
+    } catch (_) { return true; }
+  };
+
+  // M714: Perceptual Multi-VFX Anti-Stacking & Eye-Comfort Budget
+  // (1) 48px Spatial Cell Gate: prevents stacked mobs in an AOE from blooming 15 flashes on the same pixels
+  const _spatialCells = new Map();
+  window.__svVfxSpatialGate = function (x, y, kind, minCdSec) {
+    const now = performance.now() * 0.001;
+    const cx = Math.floor((Number(x) || 0) / 48);
+    const cy = Math.floor((Number(y) || 0) / 48);
+    const k = (kind || 'hit') + ':' + cx + ',' + cy;
+    const cd = Number(minCdSec) || 0.10;
+    const prev = _spatialCells.get(k) || -99;
+    if (now - prev < cd) return false;
+    _spatialCells.set(k, now);
+    if (_spatialCells.size > 96) {
+      for (const [ck, ct] of _spatialCells) {
+        if (now - ct > 0.6) _spatialCells.delete(ck);
+      }
+      if (_spatialCells.size > 96) _spatialCells.clear();
+    }
+    return true;
+  };
+
+  // (2) + (4) Dynamic Crowding Alpha Decay, Additive ('lighter') Downgrade, & Enemy-Bullet Contrast Priority
+  let _crowdCacheAt = -1;
+  let _crowdCache = { crowd: 0, alphaScale: 1, allowAdditive: true, threatActive: false, playerAuraAlpha: 1 };
+  window.__svVfxCrowdBudget = function (st) {
+    const now = performance.now();
+    if (now - _crowdCacheAt < 45) return _crowdCache;
+    _crowdCacheAt = now;
+    if (!st) return _crowdCache;
+    const zN = Array.isArray(st.zones) ? st.zones.length : 0;
+    const pN = Array.isArray(st.particles) ? st.particles.length : 0;
+    const bN = Array.isArray(st.beams) ? st.beams.length : 0;
+    const prN = Array.isArray(st.projectiles) ? st.projectiles.length : 0;
+    let fbN = 0;
+    for (let i = 0; i < POOL_CAP; i++) if (pool[i] && pool[i].active) fbN++;
+    const rawCrowd = (zN / 18) * 0.34 + (pN / 95) * 0.28 + (bN / 12) * 0.20 + (prN / 45) * 0.10 + (fbN / 5) * 0.18;
+    const crowd = Math.max(0, Math.min(1, rawCrowd));
+    const ebN = Array.isArray(st.enemyBullets) ? st.enemyBullets.length : 0;
+    const threatActive = Boolean(st.bossSpawned || ebN >= 8);
+    // Smooth perceptual alpha compression: 1.0 -> 0.48 under heavy crowding, * 0.78 when enemy bullets/Boss need visual priority
+    const baseAlpha = 1 - crowd * 0.52;
+    const alphaScale = Math.max(0.36, Math.min(1, baseAlpha * (threatActive ? 0.78 : 1.0)));
+    const allowAdditive = (crowd < 0.42) && !threatActive;
+    // (3) Player-surrounding persistent layer compression (embedded on player._vfx.auraAlpha)
+    let playerAuraAlpha = 1.0;
+    const pl = st.player;
+    if (pl) {
+      if (!pl._vfx) pl._vfx = { lastAt: {}, totalRingAt: -99, auraAlpha: 1 };
+      let layers = 0;
+      if ((pl.shield || 0) > 0) layers++;
+      if (Array.isArray(pl.weapons)) {
+        for (let wi = 0; wi < pl.weapons.length; wi++) {
+          const wid = pl.weapons[wi] && pl.weapons[wi].id;
+          if (wid === 'orbit_blade' || wid === 'flame_aura' || wid === 'frost_nova' || wid === 'blood_reaver') layers++;
+        }
+      }
+      if (Array.isArray(st.zones)) {
+        for (let zi = 0; zi < st.zones.length; zi++) {
+          const z = st.zones[zi];
+          if (!z || z.kind === 'enemy_fire' || z.kind === 'enemy_poison' || z.kind === 'boss_burst' || z.kind === 'death_dissolve') continue;
+          const dx = z.x - pl.x, dy = z.y - pl.y;
+          if (dx * dx + dy * dy <= 19600) { layers++; if (layers >= 5) break; }
+        }
+      }
+      const table = [1.0, 1.0, 0.74, 0.54, 0.40, 0.34];
+      playerAuraAlpha = table[Math.min(5, layers)] * (threatActive ? 0.82 : 1.0);
+      pl._vfx.auraAlpha = playerAuraAlpha;
+      pl._vfx.nearLayers = layers;
+    }
+    _crowdCache = { crowd, alphaScale, allowAdditive, threatActive, playerAuraAlpha };
+    return _crowdCache;
+  };
+
+  window.__svPlayerAuraAlpha = function (p, st) {
+    const b = window.__svVfxCrowdBudget(st || getState());
+    return (p && p._vfx && typeof p._vfx.auraAlpha === 'number') ? p._vfx.auraAlpha : b.playerAuraAlpha;
+  };
+
+  window.__svEnemyVfxGate = function (e, kind, minCd) {
+    try {
+      if (!e) return true;
+      const now = performance.now() * 0.001;
+      const v = e._vfx || (e._vfx = { lastAt: {} });
+      const cd = Number.isFinite(minCd) ? minCd : ((e.isBoss || e.isElite) ? 0.08 : 0.14);
+      const prev = v.lastAt[kind] || -9;
+      if (now - prev < cd) return false;
+      v.lastAt[kind] = now;
+      return true;
+    } catch (_) { return true; }
+  };
+
+  // --- M710: Surface-Aligned & Size-Scaled Enemy Hit Impact System ---
+  const hitFlashes = [];
+  const HIT_FLASH_CAP = 24;
+
+  window.__svSpawnEnemyHitImpact = function (e, fromX, fromY, color, isCrit) {
+    try {
+      const st = getState();
+      if (!st || st.ecoMode || !e) return;
+      const now = performance.now();
+      const minGapSec = (e.isBoss || e.isElite) ? 0.075 : 0.12;
+      if (!window.__svEnemyVfxGate(e, 'hit', minGapSec)) return;
+      if (!e.isBoss && !window.__svVfxSpatialGate(e.x, e.y, 'hit', 0.09)) return;
+
+      const er = Math.max(12, Number(e.r) || 18);
+      const dx = (Number.isFinite(fromX) ? fromX : (st.player ? st.player.x : e.x)) - e.x;
+      const dy = (Number.isFinite(fromY) ? fromY : (st.player ? st.player.y : e.y)) - e.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const nx = dx / d, ny = dy / d;
+      // Impact sits on the enemy's facing surface rim (+ slight natural scatter, lower torso so face stays clear)
+      const scatterA = Math.atan2(ny, nx) + (Math.random() - 0.5) * 0.55;
+      const surfDist = er * (0.62 + Math.random() * 0.16);
+      const ix = e.x + Math.cos(scatterA) * surfDist;
+      const iy = e.y + Math.sin(scatterA) * surfDist + er * 0.10;
+
+      // Size-scaled factor: small mobs crisp (0.62), elites medium (1.15), Bosses heavy (1.8-2.3)
+      const sizeScale = Math.max(0.58, Math.min(2.35, er / 22));
+      const baseCol = isCrit ? '#ffd56b' : (color || '#7dd3fc');
+
+      if (Array.isArray(st.particles) && st.particles.length < 130) {
+        const sparkCnt = isCrit ? Math.round(3 + sizeScale * 2.2) : Math.round(1.5 + sizeScale * 1.4);
+        const spdBase = (155 + sizeScale * 65) * (isCrit ? 1.2 : 1.0);
+        for (let i = 0; i < sparkCnt && st.particles.length < 130; i++) {
+          const sa = scatterA + (Math.random() - 0.5) * 1.35;
+          const sp = spdBase * (0.55 + Math.random() * 0.65);
+          st.particles.push({
+            x: ix,
+            y: iy,
+            vx: Math.cos(sa) * sp,
+            vy: Math.sin(sa) * sp,
+            color: (i === 0 && isCrit) ? '#fff1b8' : baseCol,
+            r: Math.max(1.5, Math.min(4.2, (1.7 + sizeScale * 0.85) * (isCrit ? 1.15 : 1))),
+            life: 0.16 + Math.random() * 0.14,
+            shape: 'diamond',
+          });
+        }
+      }
+
+      if (hitFlashes.length >= HIT_FLASH_CAP) hitFlashes.shift();
+      hitFlashes.push({
+        wx: ix,
+        wy: iy,
+        ang: scatterA,
+        maxR: Math.max(11, Math.min(48, er * (isCrit ? 1.18 : 0.86))),
+        color: baseCol,
+        isCrit: Boolean(isCrit),
+        isHeavy: er >= 34,
+        startMs: now,
+        durMs: isCrit ? 190 : 145,
+      });
+    } catch (_) {}
+  };
+
+  function renderEnemyHitFlashes(ctx, st, now) {
+    if (hitFlashes.length === 0 || !st || st.ecoMode) return;
+    const W = ctx.canvas ? ctx.canvas.width : window.innerWidth;
+    const H = ctx.canvas ? ctx.canvas.height : window.innerHeight;
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    const vw = W / dpr, vh = H / dpr;
+    const cam = st.cam || { x: 0, y: 0 };
+    const zoom = Number(st.cam && st.cam.zoom) || Number(window.__svLiveZoom) || 0.86;
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    for (let i = hitFlashes.length - 1; i >= 0; i--) {
+      const hf = hitFlashes[i];
+      const p = (now - hf.startMs) / hf.durMs;
+      if (p >= 1) { hitFlashes.splice(i, 1); continue; }
+      const ease = 1 - Math.pow(1 - p, 2.5);
+      const sx = (hf.wx - cam.x) * zoom + vw * 0.5;
+      const sy = (hf.wy - cam.y) * zoom + vh * 0.5;
+      const rr = (4 + hf.maxR * ease) * zoom;
+      const alpha = Math.pow(1 - p, 1.3);
+      if (hf.isHeavy || hf.isCrit) {
+        ctx.strokeStyle = 'rgba(6, 9, 20, ' + (alpha * 0.42).toFixed(3) + ')';
+        ctx.lineWidth = Math.max(2, 4.5 * (1 - p));
+        ctx.beginPath(); ctx.arc(sx, sy, Math.max(2, rr - 2), 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.strokeStyle = hf.color;
+      ctx.globalAlpha = alpha * (hf.isCrit ? 0.86 : 0.72);
+      ctx.lineWidth = Math.max(1.2, (hf.isCrit ? 2.6 : 1.9) * (1 - p * 0.5));
+      ctx.beginPath();
+      ctx.arc(sx, sy, rr, hf.ang - 1.15, hf.ang + 1.15);
+      ctx.stroke();
+      const cr = rr * 0.52;
+      ctx.beginPath();
+      ctx.moveTo(sx - cr, sy); ctx.lineTo(sx + cr, sy);
+      ctx.moveTo(sx, sy - cr); ctx.lineTo(sx, sy + cr);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // --- Pillar 1: 6 Missing Elemental Status Visuals (ground/flank-only) ---
+  // M700 [蓝队·加法]: High-diff (N4-N6) Elite Affix 2.5D Ground-Plane Visual Identification & Counterplay Bounty
+  function drawEliteAffixGroundSigils(ctx, e, footY, sz, nowSec) {
+    if (!e || !e.isElite || e.isBoss || e.isNeutralZoneBoss || !e.affixes || !e.affixes.length) return;
+    const t = nowSec || (performance.now() * 0.001);
+    const rx = Math.max(16, (sz || e.r * 2 || 28) * 0.62);
+    const primary = e.affixes[0];
+    const isMulti = e.affixes.length >= 2;
+    ctx.save();
+    ctx.translate(e.x, footY);
+    ctx.scale(1, 0.44);
+    ctx.strokeStyle = 'rgba(6, 9, 18, 0.68)';
+    ctx.lineWidth = isMulti ? 4.2 : 3.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, rx, 0, Math.PI * 2);
+    ctx.stroke();
+
+    if (primary === 'shield' || primary === 'barrier_wave') {
+      const col = primary === 'shield' ? 'rgba(125,211,252,0.78)' : 'rgba(56,182,255,0.76)';
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.0;
+      const rot = t * 1.1;
+      for (let i = 0; i < 6; i++) {
+        const a0 = rot + i * (Math.PI / 3) + 0.12;
+        const a1 = rot + (i + 1) * (Math.PI / 3) - 0.12;
+        ctx.beginPath();
+        ctx.arc(0, 0, rx, a0, a1);
+        ctx.stroke();
+      }
+      if (primary === 'barrier_wave') {
+        const pPhase = (t * 0.85) % 0.65;
+        const pR = rx * (0.75 + pPhase);
+        ctx.strokeStyle = 'rgba(56,182,255,' + (0.42 * (1 - pPhase / 0.65)).toFixed(2) + ')';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(0, 0, pR, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else if (primary === 'frenzy' || primary === 'dash_lock') {
+      const isFrenzy = primary === 'frenzy';
+      ctx.strokeStyle = isFrenzy ? 'rgba(255,159,28,0.84)' : 'rgba(255,230,109,0.86)';
+      ctx.lineWidth = 2.1;
+      const count = isFrenzy ? 3 : 4;
+      const rot = isFrenzy ? t * 3.4 : Math.floor(t * 2.5) * (Math.PI / 4);
+      for (let i = 0; i < count; i++) {
+        const a = rot + i * (Math.PI * 2 / count);
+        const cx = Math.cos(a) * rx, cy = Math.sin(a) * rx;
+        ctx.beginPath();
+        if (isFrenzy) {
+          ctx.moveTo(cx - Math.cos(a + 0.6) * 6, cy - Math.sin(a + 0.6) * 6);
+          ctx.lineTo(cx + Math.cos(a) * 5, cy + Math.sin(a) * 5);
+          ctx.lineTo(cx - Math.cos(a - 0.6) * 6, cy - Math.sin(a - 0.6) * 6);
+        } else {
+          ctx.arc(0, 0, rx + 2, a - 0.22, a + 0.22);
+        }
+        ctx.stroke();
+      }
+    } else if (primary === 'vampiric' || primary === 'thorns') {
+      const isVamp = primary === 'vampiric';
+      ctx.strokeStyle = isVamp ? 'rgba(255,107,152,0.80)' : 'rgba(255,77,109,0.84)';
+      ctx.fillStyle = isVamp ? 'rgba(255,107,152,0.85)' : 'rgba(255,77,109,0.85)';
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.arc(0, 0, rx * 0.94, 0, Math.PI * 2);
+      ctx.stroke();
+      const n = isVamp ? 3 : 6;
+      const rot = t * (isVamp ? -1.8 : 0.7);
+      for (let i = 0; i < n; i++) {
+        const a = rot + i * (Math.PI * 2 / n);
+        if (isVamp) {
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * rx, Math.sin(a) * rx, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * (rx - 2), Math.sin(a) * (rx - 2));
+          ctx.lineTo(Math.cos(a) * (rx + 7), Math.sin(a) * (rx + 7));
+          ctx.stroke();
+        }
+      }
+    } else {
+      const isSplit = primary === 'split_death';
+      ctx.strokeStyle = isSplit ? 'rgba(199,125,255,0.82)' : 'rgba(255,89,100,0.84)';
+      ctx.lineWidth = isSplit ? 2.2 : 2.8;
+      const rot = t * (isSplit ? 1.6 : -0.5);
+      const segs = isSplit ? 2 : 4;
+      for (let i = 0; i < segs; i++) {
+        const a0 = rot + i * (Math.PI * 2 / segs) + 0.18;
+        const a1 = rot + (i + 1) * (Math.PI * 2 / segs) - 0.18;
+        ctx.beginPath();
+        ctx.arc(0, 0, rx, a0, a1);
+        ctx.stroke();
+      }
+    }
+
+    if (isMulti) {
+      ctx.strokeStyle = 'rgba(255, 213, 107, 0.78)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.arc(0, 0, rx + 5.5, -t * 0.9, Math.PI * 2 - t * 0.9);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+  }
+
+  window.__svOnEliteAffixKill = function (e, st, toastFn, gainShieldFn) {
+    try {
+      if (!e || !e.isElite || e.isBoss || !e.affixes || !e.affixes.length || !st || !st.player) return null;
+      const p = st.player;
+      const affixCnt = e.affixes.length;
+      const diffNum = Number(st.diffNum || (st.diff && st.diff.num) || 1);
+      const diffScale = diffNum >= 4 ? (1.35 + (diffNum - 4) * 0.30) : 1.0;
+      const goldBonus = Math.round((12 + (st.stage || 1) * 4) * affixCnt * diffScale);
+      st.gold = (st.gold || 0) + goldBonus;
+      if (Array.isArray(st.pickups) && st.pickups.length < 240) {
+        const xpOrbs = Math.min(3, affixCnt);
+        for (let i = 0; i < xpOrbs; i++) {
+          const ang = (Math.PI * 2 * i) / xpOrbs + 0.4;
+          st.pickups.push({ kind: 'xp', x: e.x + Math.cos(ang) * 18, y: e.y + Math.sin(ang) * 18, val: Math.round(14 * diffScale) });
+        }
+      }
+      const primary = e.affixes[0];
+      let counterLabel = '';
+      if (primary === 'shield' || primary === 'barrier_wave' || primary === 'berserk_armor') {
+        if (typeof gainShieldFn === 'function' && p.stats && !p.relics?.speedDemon) {
+          gainShieldFn(Math.max(24, Math.round((p.stats.maxShield || 150) * 0.18)));
+        }
+        counterLabel = '破甲护盾回复';
+      } else if (primary === 'frenzy' || primary === 'dash_lock' || primary === 'split_death') {
+        p.dashCd = 0;
+        if (window.__svGrazeOverdrive && typeof window.__svGrazeOverdrive.addCharge === 'function') {
+          window.__svGrazeOverdrive.addCharge(15);
+        }
+        counterLabel = '冲刺重置';
+      } else {
+        if (p.stats && !p.relics?.glassCannon && !p.relics?.bloodOath) {
+          p.hp = Math.min(p.stats.maxHp || 100, (p.hp || 0) + Math.round((p.stats.maxHp || 100) * 0.10));
+        }
+        if (Array.isArray(st.enemyBullets)) {
+          for (let bi = st.enemyBullets.length - 1; bi >= 0; bi--) {
+            const b = st.enemyBullets[bi];
+            const dx = b.x - e.x, dy = b.y - e.y;
+            if (dx * dx + dy * dy <= 14400) st.enemyBullets.splice(bi, 1);
+          }
+        }
+        counterLabel = '清弹回血';
+      }
+      const allowMsg = typeof window.__svPlayerVfxGate === 'function'
+        ? window.__svPlayerVfxGate(p, 'affix_bounty', 0.85)
+        : true;
+      if (allowMsg && typeof toastFn === 'function') {
+        toastFn(`⚔ 反制精英词缀 · +¥${goldBonus} · ${counterLabel}`, '#ffd56b');
+      }
+      return { goldBonus, counterLabel, affixCnt, diffScale };
+    } catch (_) {
+      return null;
+    }
+  };
+
+  window.__svVfxEnemyStatus = function (ctx, e, footY, sz, t) {
+    if (e && e.isElite && e.affixes && e.affixes.length) drawEliteAffixGroundSigils(ctx, e, footY, sz, t);
+    try {
+      const st = getState();
+      if (!st || st.ecoMode) return;
+      const dense = st.enemies && st.enemies.length > 85 && !e.isBoss && !e.isElite;
+      if (dense) return;
+      const es = e.status;
+      if (!es) return;
+      const er = Math.max(12, e.r || 16);
+      const seed = ((e.x || 0) * 0.13 + (e.y || 0) * 0.07) % 6.283;
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-over';
+      // 1) Burn: rising amber-orange embers along outer flank
+      if ((es.burn || 0) > 0) {
+        for (let i = 0; i < 3; i++) {
+          const ph = (t * 2.4 + i * 0.33 + seed) % 1;
+          const ex = Math.cos(seed + i * 2.1) * er * 0.92;
+          const ey = footY - ph * Math.min(30, sz * 0.42);
+          ctx.fillStyle = i === 0 ? '#ffd27d' : '#ff7b29';
+          ctx.globalAlpha = (1 - ph) * 0.78;
+          ctx.beginPath();
+          ctx.arc(ex, ey, 2.0 + (1 - ph) * 1.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      // 2) Shock: deterministic 40ms crackling cyan micro-arc on outer edge
+      if ((es.shock || 0) > 0) {
+        const tick = Math.floor(t * 25 + seed * 10);
+        const side = (tick & 1) ? 1 : -1;
+        const bx = side * er * 1.05;
+        const by0 = footY - Math.min(26, sz * 0.38);
+        const by1 = footY - 4;
+        const j1 = (((tick * 37) % 11) - 5) * 1.1;
+        const j2 = (((tick * 53) % 11) - 5) * 1.1;
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.lineWidth = 1.6;
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(bx, by0);
+        ctx.lineTo(bx + j1, (by0 + by1) * 0.5 - 3);
+        ctx.lineTo(bx + j2, by1);
+        ctx.stroke();
+      }
+      // 3) Poison: bubbling neon-green spores inside ground foot ellipse
+      if ((es.poison || 0) > 0) {
+        ctx.strokeStyle = '#5ef29e';
+        ctx.lineWidth = 1.3;
+        for (let i = 0; i < 2; i++) {
+          const ph = (t * 1.8 + i * 0.5 + seed) % 1;
+          const px = Math.cos(seed * 1.7 + i * 3.1) * er * 0.78;
+          const py = footY + Math.sin(seed + i * 2.3) * er * 0.24 - ph * 8;
+          ctx.globalAlpha = (1 - ph) * 0.72;
+          ctx.beginPath();
+          ctx.arc(px, py, 1.8 + ph * 3.2, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+      // 4) Bleed: diagonal crimson droplets spraying from lower flank
+      if ((es.bleed || 0) > 0) {
+        ctx.fillStyle = '#f43f5e';
+        for (let i = 0; i < 2; i++) {
+          const ph = (t * 2.8 + i * 0.5 + seed) % 1;
+          const dir = i === 0 ? 1 : -1;
+          const dx = dir * (er * 0.65 + ph * 11);
+          const dy = footY - 10 + ph * ph * 14;
+          ctx.globalAlpha = (1 - ph) * 0.8;
+          ctx.beginPath();
+          ctx.ellipse(dx, dy, 2.3, 1.3, dir * 0.65, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      // 5) Sunder: 3 fractured amber armor-crack arc segments on ground plane
+      if ((es.sunder || 0) > 0) {
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 1.9;
+        ctx.globalAlpha = 0.76;
+        const rot = t * 0.9;
+        for (let i = 0; i < 3; i++) {
+          const a0 = rot + i * 2.094;
+          ctx.beginPath();
+          ctx.ellipse(0, footY, er * 1.36, er * 0.48, 0, a0, a0 + 0.85);
+          ctx.stroke();
+        }
+      }
+      // 6) Curse: slowly contracting dark-violet rune ring on ground plane
+      if ((es.curse || 0) > 0) {
+        const ph = (t * 0.9 + seed) % 1;
+        const sc = 1.52 - ph * 0.36;
+        ctx.strokeStyle = '#a855f7';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.globalAlpha = Math.sin(ph * Math.PI) * 0.72;
+        ctx.beginPath();
+        ctx.ellipse(0, footY, er * sc, er * sc * 0.36, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+    } catch (_) {}
+  };
+
+  // --- Pillar 2: Persistent Fading Ground Decals (below units & zones) ---
+  const DECAL_CAP = 28;
+  const decals = [];
+  let lastDecalScanTime = -1;
+  const stampedZones = new WeakSet();
+
+  function pushDecal(kind, x, y, r, ang) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    // Spatial dedup to avoid muddy overlap
+    for (let i = decals.length - 1; i >= 0; i--) {
+      const d = decals[i];
+      if (d.kind === kind && Math.hypot(d.x - x, d.y - y) < 38) {
+        d.life = Math.max(d.life, d.maxLife * 0.85);
+        return;
+      }
+    }
+    if (decals.length >= DECAL_CAP) decals.shift();
+    const maxLife = kind === 'slash_mark' ? 2.8 : 4.2;
+    decals.push({
+      kind,
+      x,
+      y,
+      r: Math.max(18, Math.min(96, r || 40)),
+      ang: Number.isFinite(ang) ? ang : ((x * 0.03 + y * 0.02) % 6.283),
+      life: maxLife,
+      maxLife,
+    });
+  }
+
+  window.__svVfxDecals = function (ctx, st, cullW, cullH) {
+    try {
+      if (!st || st.ecoMode) return;
+      const now = Number(st.time) || 0;
+      const dt = lastDecalScanTime >= 0 ? Math.max(0, Math.min(0.1, now - lastDecalScanTime)) : 0.016;
+      lastDecalScanTime = now;
+
+      // Harvest newly spawned high-impact zones into subtle floor marks
+      const zones = st.zones;
+      if (Array.isArray(zones)) {
+        for (let i = 0; i < zones.length; i++) {
+          const z = zones[i];
+          if (!z || stampedZones.has(z)) continue;
+          const zk = z.kind || '';
+          if (zk === 'boss_burst' || zk === 'orbital_strike' || zk === 'meteor' || zk === 'enemy_fire' || zk === 'friendly_fire') {
+            stampedZones.add(z);
+            pushDecal('scorch', z.x, z.y, (z.r || 48) * 0.72, z.rot);
+          } else if (zk === 'frost_nova' || zk === 'blizzard' || zk === 'ice_ring') {
+            stampedZones.add(z);
+            pushDecal('frost', z.x, z.y, (z.r || 52) * 0.68, z.rot);
+          } else if (zk === 'friendly_poison' || zk === 'toxic_cloud') {
+            stampedZones.add(z);
+            pushDecal('acid', z.x, z.y, (z.r || 48) * 0.66, z.rot);
+          } else if (zk === 'slash' || zk === 'scythe_slash') {
+            stampedZones.add(z);
+            pushDecal('slash_mark', z.x, z.y, (z.r || 54) * 0.75, z.ang || z.rot || 0);
+          }
+        }
+      }
+
+      if (decals.length === 0) return;
+      const camX = st.cam ? st.cam.x : 0;
+      const camY = st.cam ? st.cam.y : 0;
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-over';
+      for (let i = decals.length - 1; i >= 0; i--) {
+        const d = decals[i];
+        d.life -= dt;
+        if (d.life <= 0) { decals.splice(i, 1); continue; }
+        if (Math.abs(d.x - camX) > cullW + d.r || Math.abs(d.y - camY) > cullH + d.r) continue;
+        const fade = Math.min(1, d.life / (d.maxLife * 0.45));
+        ctx.save();
+        ctx.translate(d.x, d.y);
+        ctx.rotate(d.ang);
+        if (d.kind === 'scorch') {
+          ctx.fillStyle = 'rgba(7, 9, 16, 0.34)';
+          ctx.globalAlpha = fade;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, d.r, d.r * 0.78, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 130, 56, 0.24)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          for (let k = 0; k < 5; k++) {
+            const a = k * 1.256 + 0.3;
+            ctx.moveTo(Math.cos(a) * d.r * 0.18, Math.sin(a) * d.r * 0.14);
+            ctx.lineTo(Math.cos(a) * d.r * 0.92, Math.sin(a) * d.r * 0.72);
+          }
+          ctx.stroke();
+        } else if (d.kind === 'frost') {
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.11)';
+          ctx.globalAlpha = fade;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, d.r, d.r * 0.82, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(186, 230, 253, 0.26)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          for (let k = 0; k < 6; k++) {
+            const a = k * 1.047;
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(a) * d.r * 0.85, Math.sin(a) * d.r * 0.68);
+          }
+          ctx.stroke();
+        } else if (d.kind === 'acid') {
+          ctx.fillStyle = 'rgba(22, 101, 52, 0.24)';
+          ctx.strokeStyle = 'rgba(74, 222, 128, 0.22)';
+          ctx.lineWidth = 1.3;
+          ctx.globalAlpha = fade;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, d.r * 0.92, d.r * 0.68, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (d.kind === 'slash_mark') {
+          ctx.strokeStyle = 'rgba(12, 16, 28, 0.42)';
+          ctx.lineWidth = 3.2;
+          ctx.globalAlpha = fade;
+          ctx.beginPath();
+          ctx.moveTo(-d.r * 0.75, 0);
+          ctx.lineTo(d.r * 0.75, 0);
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(248, 113, 113, 0.22)';
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+    } catch (_) {}
+  };
+
+  // --- Pillar 4: Dark-Rim High-Contrast Impact Shockwaves (0% whiteout) ---
+  const darkRimImpacts = [];
+  let darkDipUntil = 0;
+
+  function spawnDarkRimImpact(wx, wy, color, maxR, duration) {
+    try {
+      const st = getState();
+      if (st && st.ecoMode) return;
+      const now = performance.now();
+      if (darkRimImpacts.length >= 6) darkRimImpacts.shift();
+      darkRimImpacts.push({
+        wx: Number.isFinite(wx) ? wx : (st && st.player ? st.player.x : 0),
+        wy: Number.isFinite(wy) ? wy : (st && st.player ? st.player.y : 0),
+        color: color || '#ffd56b',
+        maxR: Math.max(70, Math.min(260, maxR || 150)),
+        startMs: now,
+        durMs: Math.max(180, Math.min(450, duration || 280)),
+      });
+      darkDipUntil = Math.max(darkDipUntil, now + 135);
+    } catch (_) {}
+  }
+  window.__svTriggerDarkRimImpact = spawnDarkRimImpact;
+
+  // --- Pillar 6: 4-Corner Biome Ambient Particles + Overdrive/Enrage Speed-Lines ---
+  const ambientMotes = [];
+  for (let i = 0; i < 16; i++) {
+    ambientMotes.push({
+      u: (i * 0.6180339) % 1,
+      v: ((i * 0.381966) + 0.17) % 1,
+      sp: 0.45 + (i % 5) * 0.18,
+      sz: 1.5 + (i % 3) * 0.85,
+      ph: i * 1.13,
+    });
+  }
+
+  function renderDarkRimAndAmbient(ctx, st, now) {
+    try {
+      if (!st || st.ecoMode || st.mode !== 'play') return;
+      const W = ctx.canvas ? ctx.canvas.width : window.innerWidth;
+      const H = ctx.canvas ? ctx.canvas.height : window.innerHeight;
+      const dpr = Math.max(1, window.devicePixelRatio || 1);
+      const vw = W / dpr, vh = H / dpr;
+      const cam = st.cam || { x: 0, y: 0 };
+      const zoom = Number(st.cam && st.cam.zoom) || Number(window.__svLiveZoom) || 0.86;
+
+      // 1) Render Dark-Rim Impact Shockwaves
+      if (darkRimImpacts.length > 0 || now < darkDipUntil) {
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.globalCompositeOperation = 'source-over';
+        if (now < darkDipUntil) {
+          const dipFrac = Math.max(0, Math.min(1, (darkDipUntil - now) / 135));
+          const g = ctx.createRadialGradient(vw * 0.5, vh * 0.5, Math.min(vw, vh) * 0.28, vw * 0.5, vh * 0.5, Math.max(vw, vh) * 0.68);
+          g.addColorStop(0, 'rgba(5, 7, 18, 0)');
+          g.addColorStop(1, 'rgba(5, 7, 18, ' + (dipFrac * 0.18).toFixed(3) + ')');
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, vw, vh);
+        }
+        for (let i = darkRimImpacts.length - 1; i >= 0; i--) {
+          const imp = darkRimImpacts[i];
+          const p = (now - imp.startMs) / imp.durMs;
+          if (p >= 1) { darkRimImpacts.splice(i, 1); continue; }
+          const ease = 1 - Math.pow(1 - p, 3);
+          const sx = (imp.wx - cam.x) * zoom + vw * 0.5;
+          const sy = (imp.wy - cam.y) * zoom + vh * 0.5;
+          const rr = (18 + imp.maxR * ease) * zoom;
+          const alpha = Math.pow(1 - p, 1.35);
+          // Dark inner contrast rim (prevents whiteout, amplifies pop)
+          ctx.strokeStyle = 'rgba(6, 9, 20, ' + (alpha * 0.48).toFixed(3) + ')';
+          ctx.lineWidth = Math.max(3, 8 * (1 - p));
+          ctx.beginPath();
+          ctx.arc(sx, sy, Math.max(4, rr - 3.5), 0, Math.PI * 2);
+          ctx.stroke();
+          // Razor-sharp colored outer rim
+          ctx.strokeStyle = imp.color;
+          ctx.globalAlpha = alpha * 0.82;
+          ctx.lineWidth = Math.max(1.5, 3.4 * (1 - p * 0.6));
+          ctx.beginPath();
+          ctx.arc(sx, sy, rr, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 2) Render 4-Corner Biome Ambient Motes (screen-space, ultra-light)
+      const p = st.player;
+      if (!p) return;
+      let biome = 'center';
+      if (p.x < -1250 && p.y < -1250) biome = 'cryo';
+      else if (p.x > 1250 && p.y < -1250) biome = 'magma';
+      else if (p.x < -1250 && p.y > 1250) biome = 'void';
+      else if (p.x > 1250 && p.y > 1250) biome = 'bio';
+
+      const t = now * 0.001;
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.globalCompositeOperation = 'source-over';
+      // R364 BP-R364-2 [红队·减法]: Batched single-path ambient biome motes (14->1 draw call) & O(1) activeBoss enrage check (no 600-enemy scan)
+      const moteCount = biome === 'center' ? 8 : 14;
+      if (biome === 'cryo') {
+        ctx.fillStyle = '#bae6fd';
+        ctx.globalAlpha = 0.24 + 0.05 * Math.sin(t * 2);
+        ctx.beginPath();
+        for (let i = 0; i < moteCount; i++) {
+          const m = ambientMotes[i];
+          const mx = ((m.u + t * 0.035 * m.sp) % 1) * vw;
+          const my = ((m.v + t * 0.085 * m.sp) % 1) * vh;
+          ctx.moveTo(mx + m.sz, my); ctx.arc(mx, my, m.sz, 0, Math.PI * 2);
+        }
+        ctx.fill();
+      } else if (biome === 'magma') {
+        ctx.globalAlpha = 0.28;
+        for (let pass = 0; pass < 2; pass++) {
+          ctx.fillStyle = pass === 0 ? '#fb923c' : '#fde047';
+          for (let i = pass; i < moteCount; i += 2) {
+            const m = ambientMotes[i];
+            const mx = ((m.u + Math.sin(t * 1.4 + m.ph) * 0.015 + 1) % 1) * vw;
+            const my = ((m.v - t * 0.075 * m.sp) % 1 + 1) % 1 * vh;
+            ctx.fillRect(mx, my, m.sz * 1.1, m.sz * 1.6);
+          }
+        }
+      } else if (biome === 'void') {
+        ctx.fillStyle = '#c084fc';
+        ctx.globalAlpha = 0.24 + 0.05 * Math.sin(t * 1.8);
+        ctx.beginPath();
+        for (let i = 0; i < moteCount; i++) {
+          const m = ambientMotes[i];
+          const mx = ((m.u + Math.cos(t * 0.6 + m.ph) * 0.02 + 1) % 1) * vw;
+          const my = ((m.v - t * 0.025 * m.sp) % 1 + 1) % 1 * vh;
+          const r = m.sz * 1.3;
+          ctx.moveTo(mx, my - r); ctx.lineTo(mx + r * 0.7, my); ctx.lineTo(mx, my + r); ctx.lineTo(mx - r * 0.7, my); ctx.closePath();
+        }
+        ctx.fill();
+      } else if (biome === 'bio') {
+        ctx.strokeStyle = '#4ade80';
+        ctx.lineWidth = 1.1;
+        ctx.globalAlpha = 0.24;
+        ctx.beginPath();
+        for (let i = 0; i < moteCount; i++) {
+          const m = ambientMotes[i];
+          const mx = ((m.u + Math.sin(t * 0.9 + m.ph) * 0.018 + 1) % 1) * vw;
+          const my = ((m.v - t * 0.042 * m.sp) % 1 + 1) % 1 * vh;
+          const rr = m.sz * 1.3;
+          ctx.moveTo(mx + rr, my); ctx.arc(mx, my, rr, 0, Math.PI * 2);
+        }
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#94a3b8';
+        ctx.globalAlpha = 0.14;
+        for (let i = 0; i < moteCount; i++) {
+          const m = ambientMotes[i];
+          ctx.fillRect(((m.u + t * 0.01 * m.sp) % 1) * vw, ((m.v + t * 0.015 * m.sp) % 1) * vh, 1.5, 1.5);
+        }
+      }
+
+      // 3) Overdrive / Boss Enrage Outer 12% Edge Speed-Lines (O(1) activeBoss check, zero center occlusion)
+      const overdriveOn = Boolean(window.__svGrazeOverdrive && typeof window.__svGrazeOverdrive.isActive === 'function' && window.__svGrazeOverdrive.isActive());
+      const abV = st.activeBoss;
+      const bossEnraged = Boolean(abV && !abV.dead && abV.maxHp > 0 && (abV.hp / abV.maxHp) <= 0.30);
+      if (overdriveOn || bossEnraged) {
+        const cx = vw * 0.5, cy = vh * 0.5;
+        const maxRad = Math.hypot(cx, cy);
+        ctx.strokeStyle = overdriveOn ? '#38bdf8' : '#fb7185';
+        ctx.lineWidth = 1.2;
+        ctx.globalAlpha = overdriveOn ? 0.18 : 0.15;
+        ctx.beginPath();
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2 + ((Math.floor(t * 12) * 0.17) % 0.5);
+          const rIn = maxRad * (0.86 + ((i * 7) % 3) * 0.02);
+          ctx.moveTo(cx + Math.cos(a) * rIn, cy + Math.sin(a) * rIn);
+          ctx.lineTo(cx + Math.cos(a) * maxRad, cy + Math.sin(a) * maxRad);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    } catch (_) {}
   }
 
   window.__svCombatVfx = {
@@ -2031,8 +2864,61 @@
       } catch (_) { return false; }
     },
     bossKillLootBeamReady: true,
+    vfxUpgrade6PillarsReady: true,
+    vfxCohesionM710Ready: true,
+    freqCapAndEntityVfxReady: true,
+    m700EliteAffixCounterReady: true,
+    perceptualStackGuardReady: true,
+    getHitFlashCount() { return hitFlashes.length; },
+    getDecalCount() { return decals.length; },
+    getEnemyOrbLoaded() { return Boolean(ENEMY_BULLET_ORB_IMG && ENEMY_BULLET_ORB_IMG.complete && ENEMY_BULLET_ORB_IMG.naturalWidth > 0); },
+    // R354 BP-R354-3 [蓝队·加法] (M739): Zero-DOM directional 55-deg cone burst particles for Boss shield-break & phase transitions
+    spawnBossConeBurst(bx, by, px, py, color, count) {
+      try {
+        const st = typeof getState === 'function' ? getState() : null;
+        if (!st || st.ecoMode || !Array.isArray(st.particles)) return false;
+        const baseA = Math.atan2((Number(by) || 0) - (Number(py) || 0), (Number(bx) || 0) - (Number(px) || 0));
+        const halfCone = 0.48; // ~55 deg total spread
+        const n = Math.max(8, Math.min(24, Number(count) || 24));
+        const col = String(color || '#facc15');
+        if (st.particles.length > 260) st.particles.splice(0, Math.min(n, st.particles.length - 220));
+        for (let i = 0; i < n; i++) {
+          const t = (n > 1) ? (i / (n - 1) - 0.5) * 2 : 0;
+          const ang = baseA + t * halfCone + (Math.random() - 0.5) * 0.14;
+          const spd = 210 + Math.random() * 260;
+          st.particles.push({
+            x: Number(bx) || 0,
+            y: Number(by) || 0,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            color: (i % 4 === 0) ? '#fff7d6' : col,
+            r: 2.2 + Math.random() * 2.1,
+            life: 0.22 + Math.random() * 0.16,
+            shape: 'diamond',
+          });
+        }
+        if (hitFlashes.length >= HIT_FLASH_CAP) hitFlashes.shift();
+        hitFlashes.push({
+          wx: Number(bx) || 0,
+          wy: Number(by) || 0,
+          ang: baseA,
+          maxR: 52,
+          color: col,
+          isCrit: true,
+          t: 0,
+          dur: 0.22,
+        });
+        return true;
+      } catch (_) { return false; }
+    },
+    bossConeBurstReady: true,
     getStats() {
       return { ...triggeredCounts, active: activeCount };
     },
+  };
+  window.__svSpawnBossConeBurst = function (bx, by, px, py, color, count) {
+    return window.__svCombatVfx && typeof window.__svCombatVfx.spawnBossConeBurst === 'function'
+      ? window.__svCombatVfx.spawnBossConeBurst(bx, by, px, py, color, count)
+      : false;
   };
 })();

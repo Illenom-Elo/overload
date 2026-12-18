@@ -6,28 +6,71 @@
   if (typeof window === 'undefined' || window.__SV_ONBOARDING_INIT__) return;
   window.__SV_ONBOARDING_INIT__ = true;
 
-  // M694 [红队·减法]: Single shared MutationObserver for #startOverlay, #startDiffGrid, #marketOverlay (-2 MO)
+  // R365 Red Team (ADV-R364-P2-02): Connected-node DOM cache for hot-path onboarding lookups
+  const _obElCache = Object.create(null);
+  function _obGetEl(id) {
+    const c = _obElCache[id];
+    if (c && c.isConnected) return c;
+    const el = document.getElementById(id);
+    if (el && el.isConnected) _obElCache[id] = el;
+    return el;
+  }
+
+  // M694 + M715 (P0 Fix): Single shared MutationObserver with per-watcher opts/subtree/type isolation & re-entrancy guard
   const _obWatchers = [];
+  const _obElOpts = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
   let _obSharedMO = null;
   function _obObserve(el, opts, cb) {
     if (!el || typeof cb !== 'function' || typeof MutationObserver === 'undefined') return;
-    _obWatchers.push({ el: el, cb: cb });
+    const o = opts || { attributes: true };
+    const w = { el: el, cb: cb, opts: o, running: false };
+    _obWatchers.push(w);
     if (!_obSharedMO) {
       _obSharedMO = new MutationObserver(function (muts) {
         const fired = new Set();
         for (let i = 0; i < muts.length; i++) {
-          const t = muts[i].target;
+          const m = muts[i];
+          const t = m.target;
           for (let j = 0; j < _obWatchers.length; j++) {
-            const w = _obWatchers[j];
-            if (!fired.has(w) && (t === w.el || (w.el && typeof w.el.contains === 'function' && w.el.contains(t)))) {
-              fired.add(w);
-              try { w.cb(); } catch (_) {}
+            const ww = _obWatchers[j];
+            if (fired.has(ww) || ww.running) continue;
+            const wo = ww.opts;
+            if (m.type === 'attributes') {
+              if (!wo.attributes) continue;
+              if (Array.isArray(wo.attributeFilter) && wo.attributeFilter.indexOf(m.attributeName) === -1) continue;
+            } else if (m.type === 'childList') {
+              if (!wo.childList) continue;
+            } else if (m.type === 'characterData') {
+              if (!wo.characterData) continue;
             }
+            const targetMatch = wo.subtree
+              ? (t === ww.el || (ww.el && typeof ww.el.contains === 'function' && ww.el.contains(t)))
+              : (t === ww.el);
+            if (!targetMatch) continue;
+            fired.add(ww);
+            ww.running = true;
+            try { ww.cb(); } catch (_) {} finally { ww.running = false; }
           }
         }
       });
     }
-    _obSharedMO.observe(el, opts);
+    let merged = Object.assign({}, o);
+    if (_obElOpts) {
+      const prev = _obElOpts.get(el);
+      if (prev) {
+        merged = {
+          attributes: Boolean(prev.attributes || o.attributes),
+          childList: Boolean(prev.childList || o.childList),
+          subtree: Boolean(prev.subtree || o.subtree),
+          characterData: Boolean(prev.characterData || o.characterData)
+        };
+        if (merged.attributes && Array.isArray(prev.attributeFilter) && Array.isArray(o.attributeFilter)) {
+          merged.attributeFilter = Array.from(new Set(prev.attributeFilter.concat(o.attributeFilter)));
+        }
+      }
+      _obElOpts.set(el, merged);
+    }
+    _obSharedMO.observe(el, merged);
   }
   window.__svObserveDom = _obObserve;
   // M707 [红队·减法]: Shared single <style id="svSharedModuleCss"> injector for module CSS consolidation
@@ -45,11 +88,11 @@
     _svSharedCssEl.appendChild(document.createTextNode('\n' + cssText));
   };
 
+  let _onbCssInjected = false;
   function injectStyles() {
-    if (document.getElementById('svOnboardingStyle')) return;
-    const style = document.createElement('style');
-    style.id = 'svOnboardingStyle';
-    style.textContent =
+    if (_onbCssInjected) return;
+    _onbCssInjected = true;
+    window.__svInjectCss(
       '#svQuickStartBar{display:none;position:fixed;left:12px;right:78px;bottom:10px;z-index:8850;gap:8px;align-items:center;padding:8px 10px;border-radius:14px;background:rgba(12,16,38,0.94);border:1px solid rgba(110,243,197,0.5);box-shadow:0 8px 28px rgba(0,0,0,0.6);backdrop-filter:blur(8px);}' +
       '#svQuickStartBar.visible{display:flex;}' +
       '#svQuickStartBtn{flex:1;min-width:0;min-height:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:none;border-radius:10px;background:linear-gradient(90deg,#38bdf8,#6ef3c5);color:#061224;font:800 14px/1.1 system-ui,-apple-system,sans-serif;cursor:pointer;padding:0 14px;box-shadow:0 4px 14px rgba(56,189,248,0.35);}' +
@@ -66,9 +109,8 @@
       '@media (max-width:480px){html body #startOverlay #svDiffCollapseBtn{display:none!important;}#startOverlay .panel{padding:10px 10px 78px!important;gap:4px!important;}#startHeroBanner{padding:8px 10px!important;margin-bottom:4px!important;gap:6px!important;}#startHeroBanner .start-hero-sub{font-size:11px!important;}html body #startOverlay #btnArtModeBadge,html body #startOverlay.show #btnArtModeBadge{display:none!important;}#startDiffGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;margin:2px 0!important;}#startDiffGrid .card,#startDiffGrid .diff-card{padding:5px 6px!important;min-height:0!important;}#startDiffGrid .card>div:first-child,#startDiffGrid .diff-card>div:first-child{flex-direction:column!important;align-items:flex-start!important;gap:2px!important;}#startDiffGrid .card b,#startDiffGrid .card strong,#startDiffGrid .diff-card b{white-space:nowrap!important;font-size:12px!important;}#startDiffGrid .card .tag,#startDiffGrid .diff-card .tag,#startDiffGrid .badge{font-size:9.5px!important;padding:1px 4px!important;}#startDiffGrid #btnShowMoreDiffs{grid-column:1/-1!important;margin:2px 0 0!important;}.sv-starter-wrap{gap:4px!important;margin:2px 0 4px!important;}.sv-starter-wrap .sv-starter-pill{padding:4px 7px!important;font-size:10.5px!important;}#svCareerProgressPill,#svModeStrip,.sv-starter-wrap [id*="Career"],.sv-starter-wrap [class*="career"]{max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:10px!important;}}' +
       '#startDiffGrid.sv-diff-compact .diff-desc-txt,#startDiffGrid.sv-diff-compact .diff-desc,#startDiffGrid.sv-diff-compact p,#startDiffGrid.sv-diff-compact small{display:none!important;}' +
       '#startDiffGrid.sv-diff-compact .card,#startDiffGrid.sv-diff-compact .diff-card{padding-top:6px!important;padding-bottom:6px!important;}' + '@keyframes svRerollCuePulse{0%,100%{box-shadow:0 0 0 0 rgba(250,204,21,0.1);}50%{box-shadow:0 0 0 3px rgba(250,204,21,0.75),0 0 14px rgba(250,204,21,0.5);}}' + '.sv-reroll-cue{animation:svRerollCuePulse 0.85s ease-in-out 1;}' + '.sv-starter-match{position:relative;}' + '@keyframes svDiffActiveGlow{0%,100%{box-shadow:0 0 0 1px rgba(110,243,197,0.45),0 0 10px rgba(110,243,197,0.2);}50%{box-shadow:0 0 0 1.5px rgba(110,243,197,0.85),0 0 16px rgba(110,243,197,0.42);}}' + '#startDiffGrid .diff-card.active,#startDiffGrid .card.active{animation:svDiffActiveGlow 2.4s ease-in-out infinite;}' + '.sv-preset-corner-tag{position:absolute;top:4px;right:6px;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.65);color:#6ee7b7;font-size:10px;line-height:1.2;pointer-events:none;z-index:2;}.sv-preset-full-crown{display:inline-flex;align-items:center;margin-left:4px;padding:0 5px;border-radius:999px;background:rgba(250,204,21,0.22);border:1px solid rgba(250,204,21,0.72);color:#fef08a;font-size:9.5px;font-weight:800;line-height:1.3;white-space:nowrap;}.sv-reroll-hit-chip{display:inline-flex;align-items:center;margin-left:6px;padding:2px 7px;border-radius:999px;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.7);color:#6ee7b7;font:700 10.5px/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:none;}.sv-preset-applied-toast{display:inline-flex;align-items:center;margin-left:6px;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.72);color:#6ee7b7;font:700 10.5px/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:none;}@keyframes svStartReadyPulse{0%,100%{box-shadow:0 4px 14px rgba(56,189,248,0.38);}50%{box-shadow:0 0 0 3px rgba(110,243,197,0.45),0 0 20px rgba(56,189,248,0.65);}}.sv-start-ready-pulse{animation:svStartReadyPulse 2s ease-in-out infinite;}' +
-      '@media (max-width: 540px){[id^="svFirst"],#svLv2GoalCongratsTip,#svOnbUnifiedToast{top:max(114px,calc(env(safe-area-inset-top,0px) + 110px))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:calc(100vw - 24px)!important;width:max-content!important;white-space:normal!important;text-align:center!important;height:auto!important;max-height:48px!important;line-height:1.3!important;padding:5px 12px!important;font-size:11px!important;box-sizing:border-box!important;}}' +
-      '@media (max-height: 460px) and (min-width: 541px){[id^="svFirst"],#svLv2GoalCongratsTip,#svOnbUnifiedToast{top:auto!important;bottom:max(54px,calc(env(safe-area-inset-bottom,0px) + 50px))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:min(440px,calc(100vw - 260px))!important;height:auto!important;line-height:1.3!important;padding:4px 12px!important;font-size:11px!important;}}';
-    document.head.appendChild(style);
+      '@media (max-width: 540px){[id^="svFirst"],#svOnbUnifiedToast{top:max(114px,calc(env(safe-area-inset-top,0px) + 110px))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:calc(100vw - 24px)!important;width:max-content!important;white-space:normal!important;text-align:center!important;height:auto!important;max-height:48px!important;line-height:1.3!important;padding:5px 12px!important;font-size:11px!important;box-sizing:border-box!important;}}' +
+      '@media (max-height: 460px) and (min-width: 541px){[id^="svFirst"],#svOnbUnifiedToast{top:auto!important;bottom:max(54px,calc(env(safe-area-inset-bottom,0px) + 50px))!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:min(440px,calc(100vw - 260px))!important;height:auto!important;line-height:1.3!important;padding:4px 12px!important;font-size:11px!important;}}');
   }
 
   function injectQuickStartBar() {
@@ -144,7 +186,7 @@
       if (typeof OnboardingGuide === 'undefined' || !OnboardingGuide) return;
       // Shorten verbose tutorial copy to crisp 1-line human-readable hints
       if (Array.isArray(OnboardingGuide.steps) && OnboardingGuide.steps.length >= 5) {
-        OnboardingGuide.steps[0].body = '拖动左下摇杆 / WASD 走位，武器<b>自动开火</b>，空格/冲刺躲弹幕。';
+        OnboardingGuide.steps[0].body = (window.innerWidth <= 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches)) ? '拖动左下摇杆走位，武器<b>自动开火</b>，点右下冲刺躲弹幕。' : '用 <b>WASD / 方向键</b> 走位，武器<b>自动开火</b>，<b>空格</b> 冲刺躲弹幕。';
         OnboardingGuide.steps[1].body = '升级三选一优先拿带 <b>⚡优先 / ★可融合</b> 标记，双武器满级合神器。';
         OnboardingGuide.steps[2].body = '点顶部 <b>配装</b> 穿戴掉落装备，凑 2/4/6 件触发套装质变。';
         OnboardingGuide.steps[3].body = 'Boss 登场注意地面 <b>红色预警圈</b>，及时冲刺躲避。';
@@ -186,7 +228,7 @@
               return;
             }
             if (this.active && typeof state !== 'undefined' && state && (state.time || 0) <= 180 && Array.isArray(state.activeCombos) && state.activeCombos.length > 0) {
-              const tc = document.getElementById('tutCard');
+              const tc = _obGetEl('tutCard');
               if (tc && !tc.querySelector('.sv-tut-synergy-launch')) {
                 const tag = document.createElement('span');
                 tag.className = 'sv-tut-synergy-launch';
@@ -199,7 +241,7 @@
             const _obMaxHp = (typeof state !== 'undefined' && state && state.player) ? Number((state.player.stats && state.player.stats.maxHp) || state.player.maxHp || 0) : 0;
             const _obLv = (typeof state !== 'undefined' && state) ? Number((state.player && state.player.lv) || state.lv || 1) : 1;
             if (this.active && typeof state !== 'undefined' && state && (state.time || 0) <= 60 && _obLv >= 2 && state.player && _obMaxHp > 0 && (Number(state.player.hp) / _obMaxHp) >= 0.7) {
-              const tc2 = document.getElementById('tutCard');
+              const tc2 = _obGetEl('tutCard');
               if (tc2 && !tc2.querySelector('.sv-tut-early-momentum')) {
                 const mTag = document.createElement('span');
                 mTag.className = 'sv-tut-early-momentum';
@@ -271,10 +313,10 @@
           : (isHighRisk ? '收起难度详情 (⚠' + selLabel + ') ▴' : '收起难度详情 (✓新手推荐) ▴');
         const shortLabel = selLabel ? selLabel.split('·')[0] : '';
         const isHighDiff = /^N[4-6]/i.test(shortLabel);
-        let hdTip = document.getElementById('svHighDiffRewardTip');
+        let hdTip = _obGetEl('svOnbUnifiedToast');
         if (isHighDiff && !hdTip && btn.parentNode) {
           hdTip = document.createElement('span');
-          hdTip.id = 'svHighDiffRewardTip';
+          hdTip.id = 'svOnbUnifiedToast'; // M725 [红队·减法]: consolidated svHighDiffRewardTip
           hdTip.style.cssText = 'margin-left:6px;padding:1px 6px;border-radius:999px;background:rgba(251,146,60,0.18);border:1px solid rgba(251,146,60,0.65);color:#fdba74;font:700 10.5px/1.25 system-ui,sans-serif;white-space:nowrap;';
           hdTip.textContent = '⚠高难收益提升';
           btn.insertAdjacentElement('afterend', hdTip);
@@ -466,10 +508,10 @@
         const el = document.getElementById(id);
         if (el) el.style.display = 'none';
       });
-      let tip = document.getElementById('svLv2GoalCongratsTip');
+      let tip = _obGetEl('svOnbUnifiedToast');
       if (!tip) {
         tip = document.createElement('div');
-        tip.id = 'svLv2GoalCongratsTip';
+        tip.id = 'svOnbUnifiedToast'; // M725 [红队·减法]: consolidated svLv2GoalCongratsTip
         tip.style.cssText = 'position:fixed;bottom:max(94px,calc(env(safe-area-inset-bottom,0px) + 90px));left:50%;transform:translateX(-50%);z-index:42;padding:4px 12px;border-radius:999px;background:rgba(24,20,6,0.92);border:1px solid rgba(250,204,21,0.82);color:#fef08a;font:700 11px/1.25 system-ui,-apple-system,sans-serif;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 120px);overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 14px rgba(250,204,21,0.28);display:none;';
         document.body.appendChild(tip);
       }
@@ -483,17 +525,15 @@
     if (document.getElementById('svMicroGoalBar')) return;
     const bar = document.createElement('div');
     bar.id = 'svMicroGoalBar';
-    bar.style.cssText = 'position:fixed;bottom:max(62px,calc(env(safe-area-inset-bottom,0px) + 58px));left:50%;transform:translateX(-50%);z-index:41;padding:4px 12px;border-radius:999px;background:rgba(12,18,40,0.88);border:1px solid rgba(110,243,197,0.55);color:#a7f3d0;font:700 11px/1.25 system-ui,-apple-system,sans-serif;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 140px);overflow:hidden;text-overflow:ellipsis;display:none;transition:opacity 0.25s ease;';
+    bar.style.cssText = 'position:fixed;bottom:max(62px,calc(env(safe-area-inset-bottom,0px) + 58px));left:50%;transform:translateX(-50%);z-index:41;padding:4px 12px;border-radius:999px;background:rgba(12,18,40,0.88);border:1px solid rgba(110,243,197,0.55);color:#a7f3d0;font:700 11px/1.25 system-ui,-apple-system,sans-serif;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 28px);overflow:hidden;text-overflow:ellipsis;display:none;transition:opacity 0.25s ease;';
     document.body.appendChild(bar);
-    const stTag = document.createElement('style');
-    stTag.textContent = 'body:has(.overlay.show) #svMicroGoalBar{display:none!important;}';
-    document.head.appendChild(stTag);
+    window.__svInjectCss('body:has(.overlay.show) #svMicroGoalBar{display:none!important;}@media(max-width:560px){#svMicroGoalBar{bottom:max(114px,calc(env(safe-area-inset-bottom,0px) + 110px))!important;max-width:calc(100vw - 24px)!important;}}');
 
     // M691 [红队·减法]: Folded microGoalBar 350ms poller into unified onboarding loop (-1 setInterval)
     window.__svMicroGoalTick = function () {
       try {
         const st = (typeof state !== 'undefined' && state) ? state : window.state;
-        const tutVisible = Boolean(document.getElementById('tutCard') && document.getElementById('tutCard').offsetWidth > 0);
+        const tutVisible = Boolean(_obGetEl('tutCard') && _obGetEl('tutCard').offsetWidth > 0);
         if (!st || st.mode !== 'play' || st.paused || st.ecoMode || (st.settings && st.settings.lightAutoMove) || document.querySelector('.overlay.show') || tutVisible || microGoalState.done) {
           if (st && (st.mode === 'start' || st.mode === 'menu')) { microGoalState.step = 1; microGoalState.done = false; microGoalState.lv2Celebrated = false; }
           bar.style.display = 'none';
@@ -526,7 +566,22 @@
           microGoalState.step = 4;
           microGoalState.done = true;
           bar.textContent = '✨ 新手三连达成！全速超载！';
-          bar.style.display = 'block';
+          try {
+          if (window.innerWidth <= 560) {
+            var minBot = 114;
+            ['svClarityBtn', 'svBuildHudBtn'].forEach(function (cid) {
+              var ce = document.getElementById(cid);
+              if (!ce) return;
+              var cr = ce.getBoundingClientRect();
+              if (cr.height > 0 && cr.width > 0) {
+                var fromBot = Math.ceil(window.innerHeight - cr.top + 8);
+                if (fromBot > minBot && fromBot < window.innerHeight * 0.45) minBot = fromBot;
+              }
+            });
+            bar.style.setProperty('bottom', minBot + 'px', 'important');
+          }
+        } catch (_) {}
+        bar.style.display = 'block';
           setTimeout(function () { bar.style.display = 'none'; }, 1800);
           return;
           }
@@ -536,7 +591,7 @@
           bar.style.display = 'none';
           return;
         }
-        let nextBottom = 'max(62px,calc(env(safe-area-inset-bottom,0px) + 58px))';
+        let nextBottomPx = window.innerWidth <= 560 ? 114 : 62;
         let toastCleared = '0';
         const tb = document.getElementById('toastBox');
         if (tb && getComputedStyle(tb).display !== 'none') {
@@ -544,12 +599,25 @@
           if (tr.width > 0 && tr.height > 6 && tr.top > window.innerHeight * 0.55) {
             const centerX = window.innerWidth * 0.5;
             if (tr.left < centerX + 110 && tr.right > centerX - 110) {
-              nextBottom = Math.max(96, Math.round(window.innerHeight - tr.top + 8)) + 'px';
+              nextBottomPx = Math.max(nextBottomPx, Math.round(window.innerHeight - tr.top + 8));
               toastCleared = '1';
             }
           }
         }
-        bar.style.bottom = nextBottom;
+        if (window.innerWidth <= 560) {
+          ['svClarityBtn', 'svBuildHudBtn'].forEach(function (cid) {
+            const ce = document.getElementById(cid);
+            if (!ce || getComputedStyle(ce).display === 'none') return;
+            const cr = ce.getBoundingClientRect();
+            if (cr.height > 0 && cr.width > 0) {
+              const fromBot = Math.ceil(window.innerHeight - cr.top + 10);
+              if (fromBot > nextBottomPx && fromBot < window.innerHeight * 0.5) nextBottomPx = fromBot;
+            }
+          });
+          bar.style.setProperty('bottom', nextBottomPx + 'px', 'important');
+        } else {
+          bar.style.bottom = nextBottomPx > 62 ? (nextBottomPx + 'px') : 'max(62px,calc(env(safe-area-inset-bottom,0px) + 58px))';
+        }
         bar.setAttribute('data-toast-cleared', toastCleared);
         bar.style.display = 'block';
       } catch (_) {}
@@ -586,7 +654,7 @@
   }
 
   function _showBottomTip(key, text, border, color, durationMs, useGrazeSlot) {
-    const tut = document.getElementById('tutCard');
+    const tut = _obGetEl('tutCard');
     if (tut && tut.offsetWidth > 0 && getComputedStyle(tut).display !== 'none') return false;
     if (document.querySelector('.overlay.show')) return false;
     _bottomShown[key] = true;
@@ -641,7 +709,7 @@
   function showFirstEliteKillHookTip() { return _showBottomTip('eliteKill', '⚔️ 首杀精英达成！快拾取掉落宝箱加速超武融合！', 'rgba(251,191,36,0.82)', '#fef08a', 2200); }
   function showFirstFusionCelebrateTip() { return _showBottomTip('fusionCel', '⚡ 首把超武融合达成！火力质变，继续冲刺首领战！', 'rgba(192,132,252,0.85)', '#f3e8ff', 2500); }
   function showFirstLv5GuideTip() { return _showBottomTip('lv5', '🎯 Lv.5 节奏节点：优先集齐融合配对，火力将迎首次质变！', 'rgba(56,189,248,0.82)', '#e0f2fe', 2200); }
-  function showFirstGearDropTip() { return _showBottomTip('gearDrop', '🛡 首件装备入袋！暗金仓库全程只读保护，放心刷宝！', 'rgba(52,211,153,0.82)', '#d1fae5', 2200); }
+  function showFirstGearDropTip() { return _showBottomTip('gearDrop', '🛡 首件装备入袋！战利品已安全存入暗金仓库！', 'rgba(52,211,153,0.82)', '#d1fae5', 2200); }
   function showFirstFusionPairTip(pairName) { return _showBottomTip('fusionPair', '✨ 已集齐融合配对' + (pairName ? ('【' + pairName + '】') : '') + '！优先升满即可进化超武', 'rgba(250,204,21,0.85)', '#fef9c3', 2600); }
   function showFirstEliteEncounterTip() { return _showBottomTip('eliteEnc', '⚠ 精英怪现身！保持拉扯走位，击破必掉高阶宝箱与暗金装备', 'rgba(251,146,60,0.85)', '#ffedd5', 2400); }
   function showFirstAutoIdleTip() { return _showBottomTip('autoIdle', '🤖 自动挂机已开启：随时滑动屏幕或按方向键即可无缝接管走位', 'rgba(56,189,248,0.85)', '#e0f2fe', 2200); }
@@ -661,7 +729,7 @@
   let firstMarketTipShown = false;
   let firstMarketTipTimer = null;
   function showFirstMarketTip() {
-    const _tut = document.getElementById('tutCard');
+    const _tut = _obGetEl('tutCard');
     if (_tut && _tut.offsetWidth > 0 && getComputedStyle(_tut).display !== 'none') return false;
     if (firstMarketTipShown) return false;
     firstMarketTipShown = true;
@@ -670,7 +738,7 @@
     if (!mkTip) {
       mkTip = document.createElement('div');
       mkTip.id = 'svFirstMarketTip';
-      mkTip.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:14px;z-index:260;padding:4px 12px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(250,204,21,0.68);color:#fef08a;font-size:11px;font-weight:700;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.45);';
+      mkTip.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom,0px));top:auto;z-index:260;padding:4px 12px;border-radius:999px;background:rgba(15,23,42,0.92);border:1px solid rgba(250,204,21,0.68);color:#fef08a;font-size:11px;font-weight:700;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,0.45);';
       document.body.appendChild(mkTip);
     }
     mkTip.textContent = '🛒 欢迎来到黑市！优先选购补齐套装词缀与核心属性的暗金装备';
@@ -787,7 +855,7 @@
       if (document.querySelector('.overlay.show')) return false;
       clearMutexBottomTips();
       if (window.__svOnboarding && window.__svOnboarding.hideOtherOnbToasts) window.__svOnboarding.hideOtherOnbToasts('svOnbUnifiedToast');
-      let tip = document.getElementById('svOnbUnifiedToast');
+      let tip = _obGetEl('svOnbUnifiedToast');
       if (!tip) {
         tip = document.createElement('div');
         tip.id = 'svOnbUnifiedToast';
@@ -900,10 +968,10 @@
           }
         }
         window.__svFirstGrazeTipShown = true;
-        let tip = document.getElementById('svFirstGrazeOverdriveTip');
+        let tip = _obGetEl('svOnbUnifiedToast');
         if (!tip) {
           tip = document.createElement('div');
-          tip.id = 'svFirstGrazeOverdriveTip';
+          tip.id = 'svOnbUnifiedToast'; // M725 [红队·减法]: consolidated svFirstGrazeOverdriveTip
           tip.setAttribute('data-readonly', 'true');
           tip.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);height:34px;max-height:40px;line-height:34px;padding:0 14px;border-radius:999px;pointer-events:none;z-index:33;background:linear-gradient(90deg,rgba(15,23,42,0.92),rgba(14,116,144,0.9));border:1px solid rgba(56,189,248,0.82);color:#e0f2fe;font:700 12px/34px system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(92vw,360px);box-shadow:0 4px 16px rgba(15,23,42,0.45);opacity:0;transition:opacity 0.2s ease;';
           document.body.appendChild(tip);
@@ -945,10 +1013,10 @@
           }
         }
         window.__svFirst90sFusionShown = true;
-        let el = document.getElementById('svFirst90sFusionBanner');
+        let el = _obGetEl('svOnbUnifiedToast');
         if (!el) {
           el = document.createElement('div');
-          el.id = 'svFirst90sFusionBanner';
+          el.id = 'svOnbUnifiedToast'; // M725 [红队·减法]: consolidated svFirst90sFusionBanner
           el.setAttribute('data-readonly', 'true');
           el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:56px;height:34px;max-height:40px;line-height:34px;padding:0 14px;border-radius:999px;pointer-events:none;z-index:33;background:linear-gradient(90deg,rgba(15,23,42,0.92),rgba(88,28,135,0.9));border:1px solid rgba(250,204,21,0.82);color:#fef08a;font:700 12px/34px system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(92vw,380px);box-shadow:0 4px 16px rgba(15,23,42,0.45);opacity:0;transition:opacity 0.22s ease;';
           document.body.appendChild(el);
@@ -1093,7 +1161,7 @@
     let unifiedTimer = null;
     function hideOtherOnbToasts(keepId) {
       try {
-        document.querySelectorAll('[id^="svFirst"], #svLv2GoalCongratsTip, #svOnbUnifiedToast').forEach(function (node) {
+        document.querySelectorAll('[id^="svFirst"], #svOnbUnifiedToast').forEach(function (node) {
           if (node && node.id !== keepId && node.style && node.style.display !== 'none') {
             node.style.opacity = '0';
             node.style.display = 'none';
@@ -1106,13 +1174,13 @@
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state || {};
         const runId = Number(st.runId || st.startTime || 1);
         if (!forceTrigger && shownRuns[key] === runId) return { shown: false, reason: 'already_shown' };
-        const tut = document.getElementById('tutCard');
+        const tut = _obGetEl('tutCard');
         const tutVis = tut && tut.getBoundingClientRect().height > 0 && getComputedStyle(tut).display !== 'none' && getComputedStyle(tut).visibility !== 'hidden';
         const hasOv = !!document.querySelector('.overlay.show, #levelOverlay.show, #pauseOverlay.show, #marketOverlay.show, #overOverlay.show, #buildOverlay.show');
         if (tutVis || hasOv) return { shown: false, suppressed: true };
         shownRuns[key] = runId;
         hideOtherOnbToasts('svOnbUnifiedToast');
-        let pill = document.getElementById('svOnbUnifiedToast');
+        let pill = _obGetEl('svOnbUnifiedToast');
         if (!pill) {
           pill = document.createElement('div');
           pill.id = 'svOnbUnifiedToast';

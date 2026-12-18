@@ -6,6 +6,13 @@
  */
 (function () {
   'use strict';
+  // M719 [红队·减法]: Fold module dynamic <style> into shared #svSharedModuleCss
+  function _svCss(css) {
+    if (typeof window.__svInjectCss === 'function') { window.__svInjectCss(css); return; }
+    let s = document.getElementById('svSharedModuleCss');
+    if (!s) { s = document.createElement('style'); s.id = 'svSharedModuleCss'; (document.head || document.documentElement).appendChild(s); }
+    s.textContent += '\n' + css;
+  }
 
   const STORAGE_KEY = 'sv_funnel_metrics_v1';
   const MAX_HISTORY = 20;
@@ -93,19 +100,33 @@
     }
     return 'position:fixed;left:50%;top:96px;transform:translateX(-50%);';
   }
+  let _activeMilestonePill = null;
   function clearMilestonePills() {
-    ['svMilestone3mPill', 'svMilestone5mPill', 'svMilestone10mPill', 'svMilestone20mPill'].forEach(function (id) {
-      const el = typeof document !== 'undefined' ? document.getElementById(id) : null;
-      if (el && el.parentNode) el.parentNode.removeChild(el);
-    });
+    if (_activeMilestonePill) {
+      if (_activeMilestonePill.parentNode) _activeMilestonePill.parentNode.removeChild(_activeMilestonePill);
+      _activeMilestonePill = null;
+    }
+  }
+  function showMilestonePill(id, storageKey, bgBorderColorCss, text, ttlMs, toastMsg) {
+    try {
+      if (localStorage.getItem(storageKey) === '1') return;
+      localStorage.setItem(storageKey, '1');
+      if (toastMsg && typeof toast === 'function') toast(toastMsg, '#6ef3c5');
+      if (typeof document === 'undefined' || document.querySelector('.overlay.show')) return;
+      clearMilestonePills();
+      const mp = document.createElement('button');
+      mp.type = 'button';
+      mp.id = id;
+      mp.style.cssText = milestonePosCss() + 'z-index:43;padding:6px 14px;border-radius:999px;' + bgBorderColorCss + 'font:700 11.5px/1.2 system-ui,sans-serif;cursor:pointer;white-space:nowrap;touch-action:manipulation;';
+      mp.textContent = text;
+      mp.addEventListener('click', clearMilestonePills);
+      document.body.appendChild(mp);
+      _activeMilestonePill = mp;
+      setTimeout(function () { if (_activeMilestonePill === mp) clearMilestonePills(); }, ttlMs || 4500);
+    } catch (_) {}
   }
 
-  if (typeof document !== 'undefined' && !document.getElementById('svMilestoneOverlayGuard')) {
-    const mgStyle = document.createElement('style');
-    mgStyle.id = 'svMilestoneOverlayGuard';
-    mgStyle.textContent = 'body:has(.overlay.show) #svMilestone3mPill, body:has(.overlay.show) #svMilestone5mPill, body:has(.overlay.show) #svMilestone10mPill, body:has(.overlay.show) #svMilestone20mPill { display: none !important; pointer-events: none !important; }';
-    (document.head || document.documentElement).appendChild(mgStyle);
-  }
+  if (typeof document !== 'undefined') { _svCss('body:has(.overlay.show) #svMilestone3mPill, body:has(.overlay.show) #svMilestone5mPill, body:has(.overlay.show) #svMilestone10mPill, body:has(.overlay.show) #svMilestone20mPill { display: none !important; pointer-events: none !important; }'); }
 
   // M359-C1: H5 Silent Mid-Run Checkpoint Resume (isolated key sv_run_checkpoint_v1, 0 vaultGears mutation)
   const CKPT_KEY = 'sv_run_checkpoint_v1';
@@ -142,102 +163,27 @@
           });
         }
 
+        const _msPayload = {
+          lv,
+          kills: Number(st.kills) || 0,
+          autoIdle: Boolean(st.settings && (st.settings.lightAutoMove || st.ecoMode)),
+        };
         if (runSec >= 180 && !session.stepsSent.survive_3min) {
           session.survived3Min = true;
-          emitStep('survive_3min', {
-            lv,
-            kills: Number(st.kills) || 0,
-            autoIdle: Boolean(st.settings && (st.settings.lightAutoMove || st.ecoMode)),
-          });
-          try {
-            if (!st.ecoMode && localStorage.getItem('sv_3min_milestone_seen') !== '1') {
-              localStorage.setItem('sv_3min_milestone_seen', '1');
-              if (typeof toast === 'function') {
-                toast('🎉 达成前 3 分钟生存里程碑！火力已逐步成型', '#6ef3c5');
-              }
-              if (!anyOverlayOpen && typeof document !== 'undefined' && !document.getElementById('svMilestone3mPill')) {
-                clearMilestonePills();
-                const mp = document.createElement('button');
-                mp.type = 'button';
-                mp.id = 'svMilestone3mPill';
-                mp.style.cssText = milestonePosCss() + 'z-index:43;padding:6px 14px;border-radius:999px;background:rgba(12,34,28,0.92);border:1px solid rgba(110,243,197,0.75);color:#6ef3c5;font:700 11.5px/1.2 system-ui,sans-serif;cursor:pointer;white-space:nowrap;touch-action:manipulation;';
-                mp.textContent = '🎉 前 3 分钟达成 · 轻点收起';
-                mp.addEventListener('click', function () { mp.remove(); });
-                document.body.appendChild(mp);
-                setTimeout(function () { if (mp.parentNode) mp.remove(); }, 4500);
-              }
-            }
-          } catch (_) {}
+          emitStep('survive_3min', _msPayload);
+          if (!st.ecoMode) showMilestonePill('svMilestone3mPill', 'sv_3min_milestone_seen', 'background:rgba(12,34,28,0.92);border:1px solid rgba(110,243,197,0.75);color:#6ef3c5;', '🎉 前 3 分钟达成 · 轻点收起', 4500, '🎉 达成前 3 分钟生存里程碑！火力已逐步成型');
         }
-
         if (runSec >= 300 && !session.stepsSent.survive_5min) {
-          emitStep('survive_5min', {
-            lv,
-            kills: Number(st.kills) || 0,
-            autoIdle: Boolean(st.settings && (st.settings.lightAutoMove || st.ecoMode)),
-          });
-          try {
-            if (!st.ecoMode && localStorage.getItem('sv_5min_milestone_seen') !== '1') {
-              localStorage.setItem('sv_5min_milestone_seen', '1');
-              if (!anyOverlayOpen && typeof document !== 'undefined' && !document.getElementById('svMilestone5mPill')) {
-                clearMilestonePills();
-                const mp5 = document.createElement('button');
-                mp5.type = 'button';
-                mp5.id = 'svMilestone5mPill';
-                mp5.style.cssText = milestonePosCss() + 'z-index:43;padding:6px 14px;border-radius:999px;background:rgba(30,20,56,0.94);border:1px solid rgba(192,132,252,0.75);color:#e9d5ff;font:700 11.5px/1.2 system-ui,sans-serif;cursor:pointer;white-space:nowrap;touch-action:manipulation;';
-                mp5.textContent = '🔥 达成 5 分钟潮汐突破 · 轻点收起';
-                mp5.addEventListener('click', function () { mp5.remove(); });
-                document.body.appendChild(mp5);
-                setTimeout(function () { if (mp5.parentNode) mp5.remove(); }, 4500);
-              }
-            }
-          } catch (_) {}
+          emitStep('survive_5min', _msPayload);
+          if (!st.ecoMode) showMilestonePill('svMilestone5mPill', 'sv_5min_milestone_seen', 'background:rgba(30,20,56,0.94);border:1px solid rgba(192,132,252,0.75);color:#e9d5ff;', '🔥 达成 5 分钟潮汐突破 · 轻点收起', 4500);
         }
         if (runSec >= 600 && !session.stepsSent.survive_10min) {
-          emitStep('survive_10min', {
-            lv,
-            kills: Number(st.kills) || 0,
-            autoIdle: Boolean(st.settings && (st.settings.lightAutoMove || st.ecoMode)),
-          });
-          try {
-            if (!st.ecoMode && localStorage.getItem('sv_10min_milestone_seen') !== '1') {
-              localStorage.setItem('sv_10min_milestone_seen', '1');
-              if (!anyOverlayOpen && typeof document !== 'undefined' && !document.getElementById('svMilestone10mPill')) {
-                clearMilestonePills();
-                const mp10 = document.createElement('button');
-                mp10.type = 'button';
-                mp10.id = 'svMilestone10mPill';
-                mp10.style.cssText = milestonePosCss() + 'z-index:43;padding:6px 14px;border-radius:999px;background:rgba(46,24,10,0.94);border:1px solid rgba(251,191,36,0.8);color:#fde68a;font:700 11.5px/1.2 system-ui,sans-serif;cursor:pointer;white-space:nowrap;touch-action:manipulation;';
-                mp10.textContent = '👑 达成 10 分钟持久战突破 · 轻点收起';
-                mp10.addEventListener('click', function () { mp10.remove(); });
-                document.body.appendChild(mp10);
-                setTimeout(function () { if (mp10.parentNode) mp10.remove(); }, 4500);
-              }
-            }
-          } catch (_) {}
+          emitStep('survive_10min', _msPayload);
+          if (!st.ecoMode) showMilestonePill('svMilestone10mPill', 'sv_10min_milestone_seen', 'background:rgba(46,24,10,0.94);border:1px solid rgba(251,191,36,0.8);color:#fde68a;', '👑 达成 10 分钟持久战突破 · 轻点收起', 4500);
         }
         if (runSec >= 1200 && !session.stepsSent.survive_20min) {
-          emitStep('survive_20min', {
-            lv,
-            kills: Number(st.kills) || 0,
-            autoIdle: Boolean(st.settings && (st.settings.lightAutoMove || st.ecoMode)),
-          });
-          try {
-            if (!st.ecoMode && localStorage.getItem('sv_20min_milestone_seen') !== '1') {
-              localStorage.setItem('sv_20min_milestone_seen', '1');
-              if (!anyOverlayOpen && typeof document !== 'undefined' && !document.getElementById('svMilestone20mPill')) {
-                clearMilestonePills();
-                const mp20 = document.createElement('button');
-                mp20.type = 'button';
-                mp20.id = 'svMilestone20mPill';
-                mp20.style.cssText = milestonePosCss() + 'z-index:43;padding:6px 14px;border-radius:999px;background:rgba(42,16,38,0.95);border:1px solid rgba(250,204,21,0.9);color:#fef08a;font:800 11.5px/1.2 system-ui,sans-serif;cursor:pointer;white-space:nowrap;touch-action:manipulation;box-shadow:0 4px 18px rgba(250,204,21,0.35);';
-                mp20.textContent = '🏆 达成 20 分钟终局持久战 · 轻点收起';
-                mp20.addEventListener('click', function () { mp20.remove(); });
-                document.body.appendChild(mp20);
-                setTimeout(function () { if (mp20.parentNode) mp20.remove(); }, 5000);
-              }
-            }
-          } catch (_) {}
+          emitStep('survive_20min', _msPayload);
+          if (!st.ecoMode) showMilestonePill('svMilestone20mPill', 'sv_20min_milestone_seen', 'background:rgba(42,16,38,0.95);border:1px solid rgba(250,204,21,0.9);color:#fef08a;box-shadow:0 4px 18px rgba(250,204,21,0.35);', '🏆 达成 20 分钟终局持久战 · 轻点收起', 5000);
         }
       } else if ((st.mode === 'start' || st.mode === 'menu') && session.runStarted) {
         clearMilestonePills();

@@ -6,6 +6,13 @@
  */
 (function () {
   'use strict';
+  // M719 [红队·减法]: Fold module dynamic <style> into shared #svSharedModuleCss
+  function _svCss(css) {
+    if (typeof window.__svInjectCss === 'function') { window.__svInjectCss(css); return; }
+    let s = document.getElementById('svSharedModuleCss');
+    if (!s) { s = document.createElement('style'); s.id = 'svSharedModuleCss'; (document.head || document.documentElement).appendChild(s); }
+    s.textContent += '\n' + css;
+  }
   if (typeof window === 'undefined' || window.__SV_BOSS_XP_OPT_INIT__) return;
   window.__SV_BOSS_XP_OPT_INIT__ = true;
 
@@ -14,9 +21,14 @@
   let totalMerges = 0;
   let peakBatchMerged = 0;
   let mergeBatchCount = 0;
+  // R371 [红队·减法]: Reusable module buffers & cached #bossFill ref (zero per-sweep Map/Array/String/delete-prop GC)
+  let _bossFillEl = null;
+  let _bossTicksInjected = false;
+  const _xpKeptBuf = [];
+  const _xpBucketMap = new Map();
+  const _xpBucketCntMap = new Map();
 
-  const style = document.createElement('style');
-  style.textContent = `
+  _svCss(`
     .sv-boss-ticks {
       position: absolute;
       inset: 0;
@@ -39,13 +51,17 @@
       background: rgba(250, 204, 21, 0.95);
       box-shadow: 0 0 6px rgba(244, 63, 94, 0.85);
     }
-  `;
-  document.head.appendChild(style);
+  `);
 
   function injectBossTicks() {
-    const fill = document.getElementById('bossFill');
+    if (_bossTicksInjected && _bossFillEl && _bossFillEl.isConnected) return;
+    const fill = (_bossFillEl && _bossFillEl.isConnected) ? _bossFillEl : (_bossFillEl = document.getElementById('bossFill'));
     const track = fill ? fill.parentElement : null;
-    if (!track || track.querySelector('.sv-boss-ticks')) return;
+    if (!track) return;
+    if (track.querySelector('.sv-boss-ticks')) {
+      _bossTicksInjected = true;
+      return;
+    }
     if (getComputedStyle(track).position === 'static') {
       track.style.position = 'relative';
     }
@@ -56,6 +72,7 @@
       '<span class="sv-boss-tick phase-rage" style="left:50%"></span>' +
       '<span class="sv-boss-tick" style="left:75%"></span>';
     track.appendChild(wrap);
+    _bossTicksInjected = true;
   }
 
   function getState() {
@@ -80,48 +97,56 @@
     }
 
     const before = pickups.length;
-    const kept = [];
-    const buckets = new Map();
+    _xpKeptBuf.length = 0;
+    _xpBucketMap.clear();
+    _xpBucketCntMap.clear();
 
     for (let i = 0; i < pickups.length; i++) {
       const it = pickups[i];
       if (!it || it.kind !== 'xp' || !Number.isFinite(it.val)) {
-        kept.push(it);
+        _xpKeptBuf.push(it);
         continue;
       }
       // Keep orbs very close to player untouched so magnet pull stays silky smooth
       const dx = it.x - px;
       const dy = it.y - py;
-      if (dx * dx + dy * dy < 160 * 160) {
-        kept.push(it);
+      if (dx * dx + dy * dy < 25600) {
+        _xpKeptBuf.push(it);
         continue;
       }
-      const key = `${Math.floor(it.x / CELL_SIZE)}:${Math.floor(it.y / CELL_SIZE)}`;
-      let b = buckets.get(key);
+      const gx = Math.floor(it.x / CELL_SIZE);
+      const gy = Math.floor(it.y / CELL_SIZE);
+      const key = ((gx + 32768) << 16) | ((gy + 32768) & 0xffff);
+      let b = _xpBucketMap.get(key);
       if (!b) {
-        b = { kind: 'xp', x: it.x, y: it.y, val: it.val, _n: 1 };
-        buckets.set(key, b);
+        b = { kind: 'xp', x: it.x, y: it.y, val: it.val };
+        _xpBucketMap.set(key, b);
+        _xpBucketCntMap.set(key, 1);
       } else {
-        b.x = (b.x * b._n + it.x) / (b._n + 1);
-        b.y = (b.y * b._n + it.y) / (b._n + 1);
+        const n = _xpBucketCntMap.get(key) || 1;
+        const n1 = n + 1;
+        b.x = (b.x * n + it.x) / n1;
+        b.y = (b.y * n + it.y) / n1;
         b.val += it.val;
-        b._n += 1;
+        _xpBucketCntMap.set(key, n1);
       }
     }
 
-    buckets.forEach((b) => {
-      delete b._n;
-      kept.push(b);
+    _xpBucketMap.forEach((b) => {
+      _xpKeptBuf.push(b);
     });
 
-    const merged = before - kept.length;
+    const merged = before - _xpKeptBuf.length;
     if (merged > 0) {
       pickups.length = 0;
-      for (let i = 0; i < kept.length; i++) pickups.push(kept[i]);
+      for (let i = 0; i < _xpKeptBuf.length; i++) pickups.push(_xpKeptBuf[i]);
       totalMerges += merged;
       mergeBatchCount += 1;
       if (merged > peakBatchMerged) peakBatchMerged = merged;
     }
+    _xpKeptBuf.length = 0;
+    _xpBucketMap.clear();
+    _xpBucketCntMap.clear();
     return { merged, before, after: pickups.length };
   }
 
@@ -146,6 +171,7 @@
     ready: true,
     bossTickHighlightReady: true,
     xpBatchPeakStatsReady: true,
+    zeroAllocXpBucketReady: true,
     compactXpPickups,
     getTotalMerges() { return totalMerges; },
     xpTotalMergedStatsReady: true,
