@@ -1,138 +1,148 @@
 # 无限超载 · Overload
 
-Q 版 AI 娘赛博肉鸽割草。单页 HTML5 游戏（`index.html`）＋ 外置美术包（`assets/`）＋ 一支零依赖 Node 数据回传服务（`server_telemetry.js`）。无需构建、无框架依赖，静态托管即可游玩。
+Q 版 AI 娘赛博肉鸽合集：同一仓库承载两款纯静态 HTML5 游戏和一个零依赖 Node 数据回传服务，无需构建、无框架依赖，静态托管即可游玩。
 
 - **在线演示**：<https://dshwake.ltd/overload/>
-- **美术资源映射与来源**：[`ASSETS_ATTRIBUTION_AND_MAP.md`](./ASSETS_ATTRIBUTION_AND_MAP.md)
+- **美术映射与来源**：主模式素材见 [`ASSETS_ATTRIBUTION_AND_MAP.md`](./ASSETS_ATTRIBUTION_AND_MAP.md)；DD 模式素材由 `assets/dd_heroes/heroes_manifest.json`、`assets/dd_monsters/monsters_manifest.json` 等清单管理。
 
 ---
 
-## 玩法
+## 游戏入口
 
-俯视角自动射击的肉鸽幸存者（roguelite survivor）：
+仓库根目录的 [`index.html`](./index.html) 是**游戏大厅**，进入两个子目录游戏：
 
-- 移动躲避、走位拉扯，武器自动索敌开火；升级时三选一，逐步构筑流派。
-- **8 种核心异常**：灼烧 / 感电 / 冻结 / 破甲 / 剧毒 / 流血 / 虚空 / 衰变，各自叠层并触发独立效果。
-- **元素反应**：任意两种异常叠满触发 24 种双元素反应，三种同时触发 24 种三元素反应（合计 48 种，越级爆发）。
-- 逐关推进，每关设有 Boss；杂兵、精英词缀、掉落与黑市随机化。
-- 每局结算获得基因碎片，投入局外「基因」永久变强（18 类科技），形成长线成长。
-- 内置自动／手动瞄准、自动强化等辅助，兼顾手残与硬核。
+| 游戏 | 入口 | 简介 |
+| --- | --- | --- |
+| 无限超载（Survivor） | [`survivor/index.html`](./survivor/index.html) | Q 版 AI 娘俯视角割草肉鸽：走位、构筑、武器融合、局外成长与无尽试炼 |
+| Q版暗黑地牢（Chibi Dungeon） | [`chibi-dungeon/index.html`](./chibi-dungeon/index.html) | Q 版硬核策略肉鸽地下城 RPG：远征、回合制战斗、锻造、觉醒与双语支持 |
+
+- [`dd_mode.html`](./dd_mode.html)：旧入口，自动跳转到 `chibi-dungeon/`。
+- [`games.json`](./games.json)：模式注册表（入口目录、部署路径、staging 与自动晋升参数）。
+
+## 无限超载（Survivor）
+
+- **形态**：单页 HTML5（`survivor/index.html`，约 2.7 万行）＋ 21 个外置模块（`survivor/modules/sv_*.js`），无构建步骤。
+- **玩法**：俯视角自动射击肉鸽。移动躲避，武器自动索敌；升级三选一，构建流派并融合神器；逐关推进，每关 Boss；局外基因永久成长；支持手动/自动瞄准与移动端触控。
+- **页面自述内容规模**：24 武器 · 48 融合神器 · 16 套装；另含暗金装备、图鉴、黑市、无尽试炼、元素反应等系统。
+- **辅助体验**：自动暂停（切屏/失焦）、战斗反馈、流派推荐、战后复盘、新手引导、玩家反馈与遥测上报。
+
+## Q版暗黑地牢（Chibi Dungeon）
+
+- **形态**：`chibi-dungeon/index.html`（约 440 行外壳）＋ `chibi-dungeon/dd_rpg/` 下 110 个脚本/样式文件，由 4 个 bundle（`dd_core_data`、`dd_combat_systems`、`dd_ui_polish`、`dd_app_main`）与单模块脚本组成；支持离线 PWA（`sw.js`、`manifest.json`）。
+- **内容规模**：12 位英雄（`dd_heroes_db.js`）、500 种神话怪物（`dd_monsters_db.js`）、7 大区域（`dd_regions.js`）、100 套 Boss 专属机制（P1+P2）、60 个 Stage-2 觉醒节点（`dd_evo_stage2_b1/b2/b3.js`，25+15+20）。
+- **核心系统**：远征主城、回合制战斗与技能/姿态/元素机制、装备锻造与洗练、遗物与套装、灰烬声望、图鉴、存档守卫、中英双语切换。
+- **质量基线**：`chibi-dungeon/qa_baseline/studio_state.json` 记录当前轮次（`M6_B17_R165_PRIMITIVES_HUD_AUDIO_GAIN_AND_RUNTIME_EN_SYNC`，base `adb56fc`）；`latest_report.json` 记录 21 个浏览器 QA 用例；契约合计 274 项（238 静态 + 36 运行时），像素几何检查 87 项。
 
 ## 操作
 
 | 输入 | 动作 |
 | --- | --- |
-| `WASD` | 移动（方向键随时接管） |
+| `WASD` / 方向键 | 移动 |
 | `Space` | 冲刺 / 闪避 |
 | `V` | 视野切换 |
 | 鼠标 / 自动 | 默认自动瞄准，可切换手动 |
 | 触控 | 移动端：虚拟摇杆 + 触控按钮 |
 
-## 内容规模
-
-| 系统 | 数量 |
-| --- | --- |
-| 基础武器（每把 3 / 6 / 9 级三阶进化） | 24 把 · 216 条进化分支 |
-| 武器组合技 | 48 |
-| 被动升级 | 48 |
-| 装备套装（含神话件） | 16 套 |
-| 遗物升级 ＋ 遗物组合 | 36 ＋ 48 |
-| 核心异常状态 | 8 |
-| 双 / 三元素反应 | 24 / 24 |
-| 局外基因科技 | 18 类 |
-| Boss | 4（白龙娘 / 克劳德 / 吸血鬼 / 哈基米…） |
-| 杂兵 ＋ 精英词缀 | 6 ＋ 8 |
-
-## 本地运行
-
-- **页面**：用任意静态服务器托管本目录即可（或直接双击打开 `index.html`）。
-- **回传服务（可选）**：`node server_telemetry.js`，默认监听 `127.0.0.1:3880`。
+（Chibi Dungeon 以点击/触控操作为主，桌面端与移动端自适应。）
 
 ## 目录结构
 
 ```
-index.html                     # 主模式本体（单页：引擎 / 数据 / UI）
-dd_mode.html                   # DD 模式本体（第二个游戏入口）
-dd_rpg/                        # DD 模式脚本（战斗引擎 / 装备库 / 英雄库 / 区域等）
-server_telemetry.js            # 数据回传 + 统计 + 可选云存档（零依赖 Node）
-tools/balance_audit.py         # 数值审计脚本
-assets/                        # 外置美术包（主模式 99 项 + DD 模式 dd_* 子目录）
-  manifest.json                #   主模式 key → 路径清单，供人工 / 工具核对
-  sprites/  bg/  ui/  textures/  vfx/  obstacles/
-  dd_bg/  dd_equipment/  dd_equipment_q/  dd_eq_bg/  dd_class_relics/
-  dd_heroes/  dd_monsters/  dd_props/  dd_slot_icons/  dd_vfx/
-ASSETS_ATTRIBUTION_AND_MAP.md  # 素材映射与构图来源
+index.html                         # 游戏大厅（链接 survivor/ 与 chibi-dungeon/）
+games.json                         # 模式注册表与 staging/promote 配置
+dd_mode.html                       # 旧入口，重定向到 chibi-dungeon/
+server_telemetry.js                # 零依赖 Node 数据回传/统计/云存档服务
+survivor/                          # 无限超载
+  index.html                       #   单页本体
+  modules/sv_*.js                  #   21 个功能模块
+chibi-dungeon/                     # Q版暗黑地牢
+  index.html                       #   外壳页面
+  manifest.json  sw.js             #   PWA 清单与 Service Worker
+  dd_rpg/                          #   110 个脚本/样式（含 4 个 bundle）
+  qa_baseline/                     #   QA 基线：studio_state.json、latest_report.json、截图
+assets/                            # 外置美术包（共 1184 个文件）
+  manifest.json                    #   无限超载美术 key → 路径清单
+  survivor_vfx/  sprites/  bg/  ui/  textures/  vfx/  obstacles/
+  dd_atlases/  dd_bg/  dd_eq_bg/  dd_heroes/  dd_hero_slots/
+  dd_monsters/  dd_props/  dd_vfx/
+  dd_heroes/heroes_manifest.json   #   英雄贴图清单
+  dd_monsters/monsters_manifest.json
+tools/                             # QA 与门禁脚本（44 个文件）
+  ci_modules/                      #   chibi 审计模块（static_contracts / pixel_grounding / dead_logic / balance / studio_state）
+  chibi_ci_playwright.py           #   Chibi L4 浏览器 QA
+  chibi_soak_matrix_playwright.py  #   Chibi 浸泡矩阵
+  survivor_gate.py                 #   Survivor L1 静态与隔离门禁
+  survivor_ci_playwright.py        #   Survivor L4 浏览器 QA
+  survivor_balance_sim.py  survivor_fuzz_l2.py  survivor_pacing_audit.py  survivor_copy_audit.py
+  verify_*.py  audit_*.js          #   各轮专项回归/审计
+.github/workflows/                 # GitHub Actions：chibi-qa / survivor-qa / survivor-issue-triage
+MANIFEST.json                      # Survivor 累计包清单（当前 round 335，base adb56fc，19 文件）
+MANIFEST.txt                       # 早期 Survivor 累计包清单（r132）
+soak_matrix_report.json            # Chibi 浸泡矩阵报告（根目录副本）
+chibi-dungeon/qa_baseline/
+ASSETS_ATTRIBUTION_AND_MAP.md      # 主模式素材映射、SVG 清单与构图来源
 ```
 
-## 游戏归属
+## 本地运行
 
-本仓库同时承载两个游戏，**同一次 `git pull` 即两游戏一起更新**；归属按下表划分，互不覆盖。
+- **游玩**：用任意静态服务器托管仓库根目录，例如 `python -m http.server 8000`，访问 `http://127.0.0.1:8000/`（大厅）、`/survivor/`、`/chibi-dungeon/`。直接打开各 `index.html` 也可运行（部分浏览器功能如 Service Worker 需要 HTTP）。
+- **回传服务（可选）**：`node server_telemetry.js`，默认监听 `127.0.0.1:3880`。
 
-| 归属 | 入口 | 代码 | 资源 |
-| --- | --- | --- | --- |
-| 主模式《无限超载》 | `index.html` | `server_telemetry.js`、`tools/balance_audit.py` | `assets/manifest.json`、`assets/{bg,sprites,ui,textures,vfx,obstacles}/` |
-| DD 模式 | `dd_mode.html` | `dd_rpg/*.js` | `assets/{dd_bg,dd_equipment,dd_equipment_q,dd_eq_bg,dd_class_relics,dd_heroes,dd_hero_slots,dd_monsters,dd_props,dd_slot_icons,dd_vfx}/`；英雄降级贴图清单见 `assets/dd_heroes/heroes_manifest.json` |
-| 共用 | — | — | `README.md`、`ASSETS_ATTRIBUTION_AND_MAP.md`、`assets/` 根目录 |
+### 环境变量
 
-- 两游戏均为纯静态页面，共用同一站点根路径部署；主模式回传接口前缀为 `/overload/api/`。
-- 新增素材时只改所属游戏的目录与清单，不要跨游戏复用同名文件；主模式素材须同时改 `ASSET_PATHS` 与 `assets/manifest.json`。
+所有部署路径与凭据均通过环境变量注入，不写入仓库。
 
-## 外置美术包
-
-美术包 v1.04-aichan「AI-Chan Full Chibi Edition」共 **99 项**，页面启动时由内置加载器并发拉取。
-
-- 加载器真源是 `index.html` 里的 `ASSET_PATHS`（99 项）——**加素材须同时改 `ASSET_PATHS` 与 `assets/manifest.json`**。
-- 路径全为相对路径，挂在任意子路径（如 `/overload/`）下可直接使用。
-- 任一图 `onerror` 计入失败数；全部失败时自动回落到内置 `procedural_canvas2d` 程序化画法，不会白屏。
-- 强制内置美术：`localStorage.setItem('overload_art_fallback','1')` 后刷新；清除该键恢复外置。
-- 首页横幅右下角有美术状态角标（`Q版动漫美术 (n/99)` 或兜底提示）。
-
-## 数据回传服务
-
-`server_telemetry.js` 提供事件上报、统计查询与可选云存档。所有部署相关路径与凭据均通过环境变量注入，不写入仓库。
-
-| 环境变量 | 示例 | 作用 |
+| 环境变量 | 默认 | 作用 |
 | --- | --- | --- |
 | `PORT` | `3880` | 监听端口 |
 | `DATA_DIR` | `./overload_data` | 数据落盘目录 |
-| `ALLOWED_ORIGIN` | `https://example.com` | 写接口的 Origin / Referer 白名单 |
-| `ADMIN_TOKEN` | 自行生成 | 管理接口口令；设置后统计接口需认证 |
-| `ENABLE_CLOUD_SAVE` | `false` | 云存档读写开关 |
-| `MAX_DAILY_BYTES` | `50MB` | 单日日志上限 |
+| `ALLOWED_ORIGIN` | `https://dshwake.ltd` | 写接口的 Origin / Referer 白名单 |
+| `ADMIN_TOKEN` | 空 | 管理口令；设置后统计接口需认证 |
+| `ENABLE_CLOUD_SAVE` | `true` | 云存档与 6 位设备配对码读写开关（设为 `false` 关闭） |
+| `MAX_DAILY_BYTES` | 内部上限 | 单日日志上限 |
 | `TRUST_PROXY` | `false` | 反向代理后取真实客户端 IP |
 
-接口：
+### 接口（前缀 `/overload/api/`）
 
-- `POST /overload/api/telemetry` — 单条或批量事件上报。
+- `POST /overload/api/telemetry` — 事件上报。
+- `POST /overload/api/feedback` — 玩家反馈上报。
+- `GET  /overload/api/balance-board` — 数值/平衡数据面板。
 - `GET  /overload/api/stats` — 统计查询；设置 `ADMIN_TOKEN` 后需认证。
-- `POST /overload/api/save` — 云存档写入；需 `ENABLE_CLOUD_SAVE=true`。
-- `GET  /overload/api/save/<uid>` — 云存档读取；需 `ENABLE_CLOUD_SAVE=true`。
+- `GET/POST /overload/api/save`、`GET /overload/api/save/<uid>` — 云存档读写。
+- `POST /overload/api/save/pair-create`、`POST /overload/api/save/pair-claim` — 6 位设备配对码。
 
 ### 安全说明
 
-- `ADMIN_TOKEN` 仅通过环境变量或部署密钥管理注入，不要提交到仓库。
-- 云存档使用 `uid + saveSecret` 双重校验，默认关闭。
-- 上报接口仅接受白名单事件，并限制单日数据量。
+- `ADMIN_TOKEN` 仅通过环境变量或部署密钥注入，不提交到仓库。
+- 云存档使用 `uid + saveSecret` 校验并支持配对码，可用 `ENABLE_CLOUD_SAVE=false` 整体关闭。
+- 上报接口仅接受白名单事件并限制单日数据量；维护令牌、备份与部署脚本不入库。
 
-## 更新流程
+## 质量门禁
 
-1. 修改 `index.html`、`assets/` 或 `server_telemetry.js`。
-2. 本地验证后提交到 `main`。
-3. 推送代码；部署环境按需同步并重启回传服务。
+| 范围 | 本地命令 | CI |
+| --- | --- | --- |
+| Chibi 静态契约/像素/死代码/平衡审计 | `python tools/chibi_ci_playwright.py` | `.github/workflows/chibi-qa.yml` |
+| Chibi 浸泡矩阵 | `python tools/chibi_soak_matrix_playwright.py` | — |
+| Survivor L1 静态与隔离 | `python tools/survivor_gate.py` | `.github/workflows/survivor-qa.yml` |
+| Survivor L4 浏览器 QA | `python tools/survivor_ci_playwright.py` | `.github/workflows/survivor-qa.yml` |
+| Survivor 平衡/模糊/节奏/文案审计 | `tools/survivor_balance_sim.py`、`survivor_fuzz_l2.py`、`survivor_pacing_audit.py`、`survivor_copy_audit.py` | — |
 
-### 上游交付规范（避免全量包）
+- Playwright 相关脚本需先安装 `playwright` 及 Chromium。
+- 状态真源：`chibi-dungeon/qa_baseline/studio_state.json`（当前轮次、契约数与历史）、`latest_report.json`（QA 用例结果）；Survivor 累计交付清单见根目录 `MANIFEST.json`。
 
-素材占 100MB 以上且多数不变，上游（Gemini 等生成方）每次应交付「补丁 + 增量素材」，不要发全量快照：
+## 更新与同步流程
 
-1. **基线**：以仓库最近一次 `sync-*` tag 指向的提交为基线（如 `sync-c6e4910`）；每次同步后由维护方打新 tag。
-2. **代码补丁**：`git format-patch --binary --stdout <基线>..HEAD > update_<新HEAD短哈希>.patch`（`--binary` 必须加，否则 webp 变更带不进补丁）。
-3. **增量素材**：只把新增/修改的 webp 等二进制文件按仓库相对路径打成 `assets_delta_<哈希>.zip`，未变化的素材不要重发。
-4. **删除清单**：本次删除的文件路径写入 `deleted.txt`。
-5. **说明**：包内注明基线提交、新 HEAD、改动摘要。
-6. **不带 README**：包内不要包含 `README.md`（仓库维护方文档，如资产地图等），避免每次覆盖仓库版；文档更新由维护方单独提交。
+上游交付方（自动出包）每次交付**仅变更文件**的增量 zip，由维护方合入仓库：
 
-维护方接收流程：`git am --3way` 应用补丁 → 解压增量素材覆盖 → 按 `deleted.txt` 删除 → 逐文件哈希校验 → 两个远端推送同一 SHA。无法产出补丁时，退而交付「仅变更文件的增量 zip + 变更清单 + 删除清单」。
+1. **基线**：以远端 `main` 当前 HEAD / 最近一次 `sync-*` tag 为基线；包内注明 `base_sha`。
+2. **内容核对**：逐文件与远端 blob 比对，确认仅新增/修改预期文件；不覆盖 `README.md`（仓库维护方文档），包内不得包含令牌、备份或部署脚本。
+3. **门禁**：变更 JS 过 `node --check`，Python 过 `py_compile`，图片校验魔数，并按需跑静态契约与 QA 审计（当前基线：静态契约 238 项 + 运行时 36 项通过、rig 像素 87 项通过）。
+4. **提交与双端同步**：用私有索引提交（不写工作区），中文提交信息 `[同步] ...`，打轻量标签 `sync-<7位短哈希>`。
+5. **推送与核验**：同时推送 Gitee `DSH-Elo/overload` 与 GitHub `Illenom-Elo/overload` 的 `main` 与标签，核验两端 `main` / tag SHA 一致（`git ls-remote` + `gh api`）。当前仓库处于双远端同 SHA 状态。
+6. **清单**：Survivor 累计包在根目录 `MANIFEST.json` 记录 `round`、`base_sha`、`created_at`、`engine`、`file_count`、`files`；Chibi 包元数据记录在 `studio_state.json`。
+
+> 历史说明：早期交付规范曾要求 `git format-patch` + `assets_delta_*.zip`，当前实际流程为「按基线的增量 zip 直接合入」，不再依赖补丁文件。
 
 ## 许可与素材
 
-游戏美术来自公开 AI 娘设定集（`ai-chan-sheets` 等）的二次 Q 版化处理，具体来源与版权归属见 [`ASSETS_ATTRIBUTION_AND_MAP.md`](./ASSETS_ATTRIBUTION_AND_MAP.md)。
+游戏美术来自公开 AI 娘设定集（`ai-chan-sheets`、`ai-moe-atlas` 等）的二次 Q 版化处理，具体来源与版权归属见 [`ASSETS_ATTRIBUTION_AND_MAP.md`](./ASSETS_ATTRIBUTION_AND_MAP.md)。
