@@ -272,13 +272,14 @@
   function isEnMode(forceEn) {
     if (typeof forceEn === 'boolean') return forceEn;
     try {
-      if (global && (global.DD_LANG === 'en' || global.__DD_LANG__ === 'en')) return true;
-      if (global && global.DDAppState && global.DDAppState.lang === 'en') return true;
-      if (global && global.G && global.G.lang === 'en') return true;
-      if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+      if (global && global.G && typeof global.G.lang === 'string' && global.G.lang) return /^en/i.test(global.G.lang);
+      if (global && global.DDAppState && typeof global.DDAppState.lang === 'string' && global.DDAppState.lang) return /^en/i.test(global.DDAppState.lang);
+      if (global && typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (global && typeof global.DD_LANG === 'string' && global.DD_LANG) return /^en/i.test(global.DD_LANG);
+      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) return /^en/i.test(document.documentElement.lang);
       if (typeof localStorage !== 'undefined') {
         const stored = localStorage.getItem('overload_dd_lang_v1') || localStorage.getItem('dd_lang');
-        if (stored === 'en') return true;
+        if (stored) return /^en/i.test(stored);
       }
     } catch (_) {}
     return false;

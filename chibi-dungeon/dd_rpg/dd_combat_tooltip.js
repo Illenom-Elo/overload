@@ -7,7 +7,17 @@
 (function (global) {
   'use strict';
   function _isEnTip() {
-    try { return (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') || (typeof localStorage !== 'undefined' && localStorage.getItem('dd_lang') === 'en'); } catch (_) { return false; }
+    try {
+      if (global && global.G && typeof global.G.lang === 'string' && global.G.lang) return /^en/i.test(global.G.lang);
+      if (global && typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (global && typeof global.DD_LANG === 'string' && global.DD_LANG) return /^en/i.test(global.DD_LANG);
+      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) return /^en/i.test(document.documentElement.lang);
+      if (typeof localStorage !== 'undefined') {
+        var saved = localStorage.getItem('overload_dd_lang_v1') || localStorage.getItem('dd_lang');
+        if (saved) return /^en/i.test(saved);
+      }
+    } catch (_) {}
+    return false;
   }
   function _unitName(u, fb) {
     if (!u) return fb || '';
@@ -1127,15 +1137,16 @@
         global.DDEvents.on('combat:turn_start', function (ev) {
           if (!ev || !ev.actor) return;
           try {
-            syncTurnTacticalStrip(ev.actor, ev.allies || [], ev.enemies || [], { forceEn: !!ev.forceEn });
+            var _turnEn = (typeof ev.forceEn === 'boolean') ? ev.forceEn : isEnglish();
+            syncTurnTacticalStrip(ev.actor, ev.allies || [], ev.enemies || [], { forceEn: _turnEn });
             var _sk0 = ev.skill || (ev.actor.skills && ev.actor.skills[0]);
             if (_sk0 && ev.enemies && ev.enemies.length) {
-              var _rec = recommendBestTargetForSkill(_sk0, ev.enemies, !!ev.forceEn);
+              var _rec = recommendBestTargetForSkill(_sk0, ev.enemies, _turnEn);
               var _tgt = (_rec && _rec.target) || ev.enemies[0];
               computeReactionChainPreview(ev.actor, _sk0, _tgt, ev.allies || []);
               if (_tgt && _tgt.elements) {
                 var _ek = Object.keys(_tgt.elements).find(function (k) { return _tgt.elements[k] > 0; });
-                if (_ek) formatAnchorNextTriggerHint(_ek, !!ev.forceEn);
+                if (_ek) formatAnchorNextTriggerHint(_ek, _turnEn);
               }
             }
           } catch (_e) {}
@@ -1261,15 +1272,16 @@
     var roleEn = im.role === 'weapon' ? 'Weapon' : (im.role === 'accessory' ? 'Accessory' : 'Armor');
     var kindZh = isMythic ? '神话词条' : '原生基底';
     var kindEn = isMythic ? 'Mythic Implicit' : 'Implicit';
+    var _enImp = (typeof forceEn === 'boolean') ? forceEn : isEnglish();
     var descZh = (im.desc || '') + '（同基底不叠加，多区域混搭可叠加不同机制）';
-    var descEn = (im.desc || '') + ' [Non-stacking per hero]';
+    var descEn = (im.descEn || im.desc || '') + ' [Non-stacking per hero]';
     return {
       id: im.id,
       region: im.region || '',
       role: im.role || '',
       isMythic: isMythic,
-      label: forceEn ? ((im.icon || '') + ' ' + im.zh + ' (' + roleEn + ' ' + kindEn + ')') : ((im.icon || '') + ' ' + im.zh + ' · ' + roleZh + kindZh),
-      desc: forceEn ? descEn : descZh,
+      label: _enImp ? ((im.icon || '') + ' ' + (im.en || im.zh) + ' (' + roleEn + ' ' + kindEn + ')') : ((im.icon || '') + ' ' + im.zh + ' · ' + roleZh + kindZh),
+      desc: _enImp ? descEn : descZh,
       descZh: descZh
     };
   }
@@ -1743,7 +1755,7 @@
         ? ('🎯 FINISH OFF: ' + _exName + ' (' + Math.ceil(_execEnemy.hp || 1) + ' HP)')
         : ('🎯 斩杀窗口: 集火 ' + _exName + ' (' + Math.ceil(_execEnemy.hp || 1) + ' HP)'));
     }
-    var _isEnH19 = !!(opts && opts.forceEn);
+    var _isEnH19 = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
     var _liveEnemies = (Array.isArray(enemies) ? enemies : []).filter(function (e) { return e && !e.dead && !e.isCorpse; });
     var _doomedEnemy = _liveEnemies.find(function (e) {
       if (!Array.isArray(e.dots) || !e.dots.length || (e.hp || 0) <= 0) return false;
@@ -2006,7 +2018,7 @@
   };
 
   function resolveEnemyAffixCounterTooltip(enemy, opts) {
-    var isEn = !!(opts && opts.forceEn);
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
     if (!enemy || typeof enemy !== 'object') {
       return { ok: false, affixes: [], tips: [], weakestRes: null, bossWarning: '', summaryText: '' };
     }
@@ -2065,7 +2077,7 @@
   }
 
   function computeSkillHoverReactionPreview(skill, target, opts) {
-    var isEn = !!(opts && opts.forceEn);
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
     if (!skill || typeof skill !== 'object' || !target || typeof target !== 'object') {
       return { willTrigger: false, reaction: null, incomingElem: null, activeElems: [], badgeText: '', hintText: '' };
     }
@@ -2133,7 +2145,7 @@
   }
 
   function computeUnitHoTSoTForecast(unit, opts) {
-    var isEn = !!(opts && opts.forceEn);
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
     if (!unit || typeof unit !== 'object') {
       return { ok: false, nextHeal: 0, nextStressHeal: 0, hotTurns: 0, sotTurns: 0, summaryText: '' };
     }

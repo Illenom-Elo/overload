@@ -645,7 +645,7 @@
   }
 
   function evaluateFrameBudgetHealth(frameSamplesMs, opts) {
-    var isEn = !!(opts && opts.forceEn);
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     var samples = Array.isArray(frameSamplesMs)
       ? frameSamplesMs.map(Number).filter(function (v) { return Number.isFinite(v) && v > 0 && v < 1000; })
       : [];

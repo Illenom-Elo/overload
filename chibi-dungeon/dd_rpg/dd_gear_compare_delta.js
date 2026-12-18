@@ -31,13 +31,19 @@
   function isEn() {
     try {
       if (global.G && global.G.lang) return String(global.G.lang).toLowerCase().indexOf('en') === 0;
-      if (global.DD_LANG === 'en' || global.__DD_LANG === 'en') return true;
+      if (typeof global.DD_LANG === 'string') return /^en/i.test(global.DD_LANG);
+      if (typeof global.__DD_LANG === 'string') return /^en/i.test(global.__DD_LANG);
+      if (typeof global.__DD_LANG__ === 'string') return /^en/i.test(global.__DD_LANG__);
       if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl) return /^en/i.test(dl);
         var langBtn = document.getElementById('btnLangHamlet') || document.getElementById('btnLangStage');
         if (langBtn && /中文/.test(langBtn.textContent || '')) return true;
-        if (document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
       }
-      if (global.localStorage && global.localStorage.getItem('dd_lang') === 'en') return true;
+      if (global.localStorage) {
+        var saved = global.localStorage.getItem('dd_lang') || global.localStorage.getItem('overload_dd_lang_v1');
+        if (saved) return /^en/i.test(saved);
+      }
     } catch (_) {}
     return false;
   }

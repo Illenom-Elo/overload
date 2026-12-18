@@ -45,16 +45,18 @@
       maxTotalLv += maxLv;
       if (canUpgrade) upgradableCount++;
 
+      var isEn = (state && typeof state.lang === 'string' && state.lang) ? /^en/i.test(state.lang) : !!(typeof G !== 'undefined' && G && G.lang === 'en');
       plans.push({
         id: f.id,
         zh: f.zh || f.id,
+        en: f.en || f.zh || f.id,
         icon: f.icon || '🏰',
         lv: lv,
         maxLv: maxLv,
         isMax: isMax,
         progressPct: Math.round((lv / maxLv) * 100),
-        curDesc: typeof f.descByLv === 'function' ? String(f.descByLv(lv) || '') : '',
-        nextDesc: (!isMax && typeof f.descByLv === 'function') ? String(f.descByLv(lv + 1) || '') : '',
+        curDesc: (isEn && typeof f.descByLvEn === 'function') ? String(f.descByLvEn(lv) || '') : (typeof f.descByLv === 'function' ? String(f.descByLv(lv) || '') : ''),
+        nextDesc: !isMax ? ((isEn && typeof f.descByLvEn === 'function') ? String(f.descByLvEn(lv + 1) || '') : (typeof f.descByLv === 'function' ? String(f.descByLv(lv + 1) || '') : '')) : '',
         costGold: costGold,
         costHeirlooms: costHeirlooms,
         needGold: needGold,

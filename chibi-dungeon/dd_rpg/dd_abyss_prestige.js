@@ -4,9 +4,14 @@
 
   function isEnLang() {
     try {
-      if (global.DD_LANG === 'en') return true;
-      if (typeof localStorage !== 'undefined' && localStorage.getItem('dd_lang') === 'en') return true;
-      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') return true;
+      if (global && global.G && typeof global.G.lang === 'string' && global.G.lang) return /^en/i.test(global.G.lang);
+      if (global && typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (global && typeof global.DD_LANG === 'string' && global.DD_LANG) return /^en/i.test(global.DD_LANG);
+      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) return /^en/i.test(document.documentElement.lang);
+      if (typeof localStorage !== 'undefined') {
+        const saved = localStorage.getItem('overload_dd_lang_v1') || localStorage.getItem('dd_lang');
+        if (saved) return /^en/i.test(saved);
+      }
     } catch (_) {}
     return false;
   }

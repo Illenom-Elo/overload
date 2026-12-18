@@ -235,7 +235,7 @@
   }
 
   function computeCodexMasteryStats(party, discoveredIds, opts) {
-    const isEn = !!(opts && opts.forceEn);
+    const isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     const discSet = Object.create(null);
     if (Array.isArray(discoveredIds)) {
       for (let i = 0; i < discoveredIds.length; i++) {
@@ -306,7 +306,7 @@
   }
 
   function suggestMissingElementForReaction(partyElements, opts) {
-    const isEn = !!(opts && opts.forceEn);
+    const isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     const haveSet = Object.create(null);
     const baseList = Array.isArray(partyElements) ? partyElements : [];
     for (let i = 0; i < baseList.length; i++) {
@@ -410,7 +410,7 @@
   }
 
   function computeReactionCounterTable(enemyResists, opts) {
-    const isEn = !!(opts && opts.forceEn);
+    const isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     const res = (enemyResists && typeof enemyResists === 'object') ? enemyResists : {};
     const limit = Math.max(1, Math.min(8, (opts && opts.limit != null && Number.isFinite(Number(opts.limit))) ? Math.floor(Number(opts.limit)) : 3));
     const scored = DD_REACTIONS.map(r => {
@@ -456,7 +456,7 @@
 
 
   function recommendBestTripleReactionChain(partyElements, opts) {
-    const isEn = !!(opts && opts.forceEn);
+    const isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     const have = Object.create(null);
     const list = Array.isArray(partyElements) ? partyElements : [];
     for (let i = 0; i < list.length; i++) {
@@ -495,7 +495,7 @@
 
   // H14-9: Fast O(1) lookup of the exact 3 Dual + 3 Triple reactions anchored by an element
   function getReactionsByAnchorElement(anchorElem, opts) {
-    const isEn = !!(opts && opts.forceEn);
+    const isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     const empty = { ok: false, anchor: null, dualCount: 0, tripleCount: 0, totalCount: 0, dual: [], triple: [], summaryText: '' };
     if (typeof anchorElem !== 'string' || !anchorElem || anchorElem === '__proto__' || anchorElem === 'constructor' || anchorElem === 'prototype') {
       return empty;

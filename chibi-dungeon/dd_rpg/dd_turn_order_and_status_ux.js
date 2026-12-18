@@ -5,15 +5,20 @@
   function isEnLocale(opts) {
     if (opts && typeof opts.forceEn === 'boolean') return opts.forceEn;
     try {
-      if (global && typeof global.DD_LANG === 'string') return global.DD_LANG.toLowerCase().indexOf('en') === 0;
-      if (global && typeof global.__DD_LANG === 'string') return global.__DD_LANG.toLowerCase().indexOf('en') === 0;
-      if (global && global.DDLang && typeof global.DDLang.getLang === 'function') return String(global.DDLang.getLang()).toLowerCase().indexOf('en') === 0;
+      if (global && global.G && typeof global.G.lang === 'string' && global.G.lang) return /^en/i.test(global.G.lang);
+      if (global && typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (global && typeof global.DD_LANG === 'string' && global.DD_LANG) return /^en/i.test(global.DD_LANG);
+      if (global && typeof global.__DD_LANG === 'string' && global.__DD_LANG) return /^en/i.test(global.__DD_LANG);
+      if (global && global.DDLang && typeof global.DDLang.getLang === 'function') {
+        var lg = global.DDLang.getLang();
+        if (lg) return /^en/i.test(String(lg));
+      }
       if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) {
-        return String(document.documentElement.lang).toLowerCase().indexOf('en') === 0;
+        return /^en/i.test(document.documentElement.lang);
       }
       if (typeof localStorage !== 'undefined') {
-        var saved = localStorage.getItem('dd_lang') || localStorage.getItem('overload_dd_lang_v1') || localStorage.getItem('overload_dd_lang');
-        if (saved) return String(saved).toLowerCase().indexOf('en') === 0;
+        var saved = localStorage.getItem('overload_dd_lang_v1') || localStorage.getItem('dd_lang') || localStorage.getItem('overload_dd_lang');
+        if (saved) return /^en/i.test(saved);
       }
     } catch (_) {}
     return false;

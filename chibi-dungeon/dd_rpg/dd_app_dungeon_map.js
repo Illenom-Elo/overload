@@ -10,40 +10,40 @@
     ];
     const isFinalFloor = fl >= tot;
     const roomSpecs = [
-      { type: 'start',    zh: `第${fl}层入口`, icon: '🚪', visited: true, cleared: true },
-      { type: 'normal',   zh: '前哨战室',      icon: '⚔️' },
-      { type: 'treasure', zh: '秘宝宝库',      icon: '🎁' },
-      { type: 'curio',    zh: '古代祭坛',      icon: '🏛️' },
-      { type: 'normal',   zh: '回廊交汇',      icon: '⚔️' },
-      { type: 'peddler',  zh: '地牢游商',      icon: '🛒' },
-      { type: 'elite',    zh: '精英伏击室',    icon: '💀' },
-      { type: 'normal',   zh: '中枢石厅',      icon: '⚔️' },
-      { type: 'camp',     zh: '篝火休整室',    icon: '🏕️' },
-      { type: 'elite',    zh: '深渊守卫',      icon: '💀' },
-      { type: 'treasure', zh: '远古藏宝库',    icon: '🎁' },
+      { type: 'start',    zh: `第${fl}层入口`, en: `Floor ${fl} Entrance`, icon: '🚪', visited: true, cleared: true },
+      { type: 'normal',   zh: '前哨战室',      en: 'Outpost Chamber', icon: '⚔️' },
+      { type: 'treasure', zh: '秘宝宝库',      en: 'Relic Vault', icon: '🎁' },
+      { type: 'curio',    zh: '古代祭坛',      en: 'Ancient Altar', icon: '🏛️' },
+      { type: 'normal',   zh: '回廊交汇',      en: 'Corridor Junction', icon: '⚔️' },
+      { type: 'peddler',  zh: '地牢游商',      en: 'Dungeon Peddler', icon: '🛒' },
+      { type: 'elite',    zh: '精英伏击室',    en: 'Elite Ambush', icon: '💀' },
+      { type: 'normal',   zh: '中枢石厅',      en: 'Central Stone Hall', icon: '⚔️' },
+      { type: 'camp',     zh: '篝火休整室',    en: 'Campfire Rest', icon: '🏕️' },
+      { type: 'elite',    zh: '深渊守卫',      en: 'Abyssal Guard', icon: '💀' },
+      { type: 'treasure', zh: '远古藏宝库',    en: 'Ancient Treasury', icon: '🎁' },
       isFinalFloor
-        ? { type: 'boss',   zh: '区域首领圣殿',    icon: '👑' }
-        : { type: 'stairs', zh: `通往第${fl+1}层阶梯`, icon: '⬇️' },
+        ? { type: 'boss',   zh: '区域首领圣殿',    en: 'Boss Sanctum', icon: '👑' }
+        : { type: 'stairs', zh: `通往第${fl+1}层阶梯`, en: `Stairs to F${fl+1}`, icon: '⬇️' },
     ];
     // Procedural shuffle of the 10 middle rooms per floor so 1F/2F/3F feel distinct
     const midSpecs = roomSpecs.slice(1, 11);
-    if (dailySeedSpec && dailySeedSpec.mutator && dailySeedSpec.mutator.id === 'relic_feast') { const _nIdx = midSpecs.findIndex(r => r.type === 'normal'); if (_nIdx !== -1) midSpecs[_nIdx] = { type: 'elite', zh: '秘宝精英室', icon: '💀' }; }
+    if (dailySeedSpec && dailySeedSpec.mutator && dailySeedSpec.mutator.id === 'relic_feast') { const _nIdx = midSpecs.findIndex(r => r.type === 'normal'); if (_nIdx !== -1) midSpecs[_nIdx] = { type: 'elite', zh: '秘宝精英室', en: 'Relic Elite Hall', icon: '💀' }; }
     for (let i = midSpecs.length - 1; i > 0; i--) {
       const j = Math.floor(_mapRng() * (i + 1));
       [midSpecs[i], midSpecs[j]] = [midSpecs[j], midSpecs[i]];
     }
     const orderedSpecs = [roomSpecs[0], ...midSpecs, roomSpecs[11]];
     const FLOOR_AFFIXES = [
-      { id: 'bloodmoon', zh: '🩸 血月狂潮', desc: '全员伤害+15%，精英/首领掉率+30%' },
-      { id: 'fog',       zh: '🌫️ 幽雾迷宫', desc: '火把消耗+20%，全队暴击率+18%' },
-      { id: 'rift',      zh: '⚡ 超载裂隙', desc: '元素反应伤害+35%，敌方速度+2' },
-      { id: 'greed',     zh: '👑 贪婪深渊', desc: '金币收益+45%，敌方生命+15%' },
+      { id: 'bloodmoon', zh: '🩸 血月狂潮', en: '🩸 Bloodmoon Surge', desc: '全员伤害+15%，精英/首领掉率+30%', descEn: 'All DMG +15%, Elite/Boss drops +30%' },
+      { id: 'fog',       zh: '🌫️ 幽雾迷宫', en: '🌫️ Shrouded Labyrinth', desc: '火把消耗+20%，全队暴击率+18%', descEn: 'Torch drain +20%, Party CRIT +18%' },
+      { id: 'rift',      zh: '⚡ 超载裂隙', en: '⚡ Overload Rift', desc: '元素反应伤害+35%，敌方速度+2', descEn: 'Elemental Reactions +35%, Enemy SPD +2' },
+      { id: 'greed',     zh: '👑 贪婪深渊', en: '👑 Abyss of Greed', desc: '金币收益+45%，敌方生命+15%', descEn: 'Gold gain +45%, Enemy HP +15%' },
     ];
     const affix = fl >= 2 ? FLOOR_AFFIXES[Math.floor(_mapRng() * FLOOR_AFFIXES.length)] : null;
     const nextAffix = !isFinalFloor ? FLOOR_AFFIXES[Math.floor(_mapRng() * FLOOR_AFFIXES.length)] : null;
     const rooms = coords.map((c, idx) => ({
       id: c.id, gx: c.gx, gy: c.gy,
-      type: orderedSpecs[idx].type, zh: orderedSpecs[idx].zh, icon: orderedSpecs[idx].icon,
+      type: orderedSpecs[idx].type, zh: orderedSpecs[idx].zh, en: orderedSpecs[idx].en, icon: orderedSpecs[idx].icon,
       visited: !!orderedSpecs[idx].visited, cleared: !!orderedSpecs[idx].cleared,
       curio: pickCurio(),
     }));
@@ -464,16 +464,25 @@
     return ranks.map(r => 'R' + r).join('/');
   }
   function formatSkillEffectsSummary(sk) {
+    const _en = isEn();
     const effs = sk.effects || [];
     const tags = [];
-    if (sk.dmgMax > 0) tags.push(`⚔️ 伤害 ${sk.dmgMin}-${sk.dmgMax}`);
-    if (sk.acc) tags.push(`🎯 精准 ${sk.acc}`);
-    if (sk.crit) tags.push(`💥 暴击 +${sk.crit}%`);
-    if (sk.cooldown) tags.push(`⏳ 冷却 ${sk.cooldown}回合`);
-    if (sk.stress) tags.push(`💢 压力 +${sk.stress}`);
-    const scopeMap = { single: '单体', self: '自身', ally: '单体友军', all_allies: '全体友军', all: '全体敌人', front2: '前排2人', back2: '后排2人' };
+    if (sk.dmgMax > 0) tags.push(`${_en ? '⚔️ DMG' : '⚔️ 伤害'} ${sk.dmgMin}-${sk.dmgMax}`);
+    if (sk.acc) tags.push(`${_en ? '🎯 ACC' : '🎯 精准'} ${sk.acc}`);
+    if (sk.crit) tags.push(`${_en ? '💥 CRIT' : '💥 暴击'} +${sk.crit}%`);
+    if (sk.cooldown) tags.push(_en ? `⏳ CD ${sk.cooldown}T` : `⏳ 冷却 ${sk.cooldown}回合`);
+    if (sk.stress) tags.push(`${_en ? '💢 Stress' : '💢 压力'} +${sk.stress}`);
+    const scopeMap = _en
+      ? { single: 'Single', self: 'Self', ally: '1 Ally', all_allies: 'All Allies', all: 'All Enemies', front2: 'Front 2', back2: 'Back 2' }
+      : { single: '单体', self: '自身', ally: '单体友军', all_allies: '全体友军', all: '全体敌人', front2: '前排2人', back2: '后排2人' };
     tags.push(`📍 ${scopeMap[sk.targetScope || 'single'] || sk.targetScope}`);
-    const efNames = {
+    const efNames = _en ? {
+      bleed: 'Bleed', blight: 'Blight', burn: 'Burn', shock: 'Shock', freeze: 'Freeze', sunder: 'Sunder', void: 'Void', curse: 'Curse',
+      stun: 'Stun', charm: 'Charm', mark: 'Mark', riposte: 'Riposte', guard: 'Guard', stealth: 'Stealth', heal: 'Heal', stressHeal: 'Stress Heal',
+      cureDots: 'Cleanse DoT', armorPierce: 'Armor Pierce', bonusVsMarked: 'vs Marked', bonusVsBoss: 'vs Boss', lifesteal: 'Lifesteal',
+      summon: 'Summon', cloneEcho: 'Clone Echo', detonateDot: 'Detonate Burn', push: 'Push', pull: 'Pull', shuffle: 'Shuffle',
+      selfMove: 'Move', killGoldBonus: 'Kill Bounty', stealGold: 'Steal Gold', stealBuff: 'Steal Buff', purgeBuffs: 'Purge Buffs'
+    } : {
       bleed: '流血', blight: '剧毒', burn: '灼烧', shock: '感电', freeze: '冻结', sunder: '破甲', void: '虚空', curse: '诅咒',
       stun: '眩晕', charm: '魅惑', mark: '标记', riposte: '反击', guard: '援护', stealth: '潜行', heal: '治疗', stressHeal: '减压',
       cureDots: '净化DoT', armorPierce: '穿甲', bonusVsMarked: '对标记增伤', bonusVsBoss: '对首领增伤', lifesteal: '吸血',
@@ -528,24 +537,35 @@
       const mEvoPassive = mEvoKit ? mEvoKit.passive : null;
       const mLines = [];
       if (mEvoPassive) {
-        mLines.push(`<div class="trait-passive-line">✨ <b>流派被动【${escapeHtml(mEvoPassive.zh)}】</b>：${escapeHtml(mEvoPassive.desc)}${mEvoKit.kitSummary ? `（${escapeHtml(mEvoKit.kitSummary)}）` : ''}</div>`);
+        mLines.push(isEn() ? `<div class="trait-passive-line">✨ <b>Path Passive [${escapeHtml(mEvoPassive.en || mEvoPassive.zh)}]</b>: ${escapeHtml(mEvoPassive.descEn || mEvoPassive.desc)}${mEvoKit.kitSummary ? ` (${escapeHtml(mEvoKit.kitSummary)})` : ''}</div>` : `<div class="trait-passive-line">✨ <b>流派被动【${escapeHtml(mEvoPassive.zh)}】</b>：${escapeHtml(mEvoPassive.desc)}${mEvoKit.kitSummary ? `（${escapeHtml(mEvoKit.kitSummary)}）` : ''}</div>`);
       }
-      if (unit.resolveState && unit.resolveState.zh) {
+      if (unit.resolveState && (unit.resolveState.zh || unit.resolveState.en)) {
         const isV = unit.resolveState.type === 'virtue';
-        mLines.push(`<div style="color:${isV ? '#7ef5b8' : '#fda4af'};font-size:11.5px;">${isV ? '✨ <b>美德状态' : '😱 <b>折磨状态'}【${escapeHtml(unit.resolveState.zh)}】</b>${unit.resolveState.desc ? '：' + escapeHtml(unit.resolveState.desc) : ''}</div>`);
+        const rName = isEn() ? (unit.resolveState.en || unit.resolveState.zh) : unit.resolveState.zh;
+        const rDesc = isEn() ? (unit.resolveState.descEn || unit.resolveState.desc) : unit.resolveState.desc;
+        mLines.push(`<div style="color:${isV ? '#7ef5b8' : '#fda4af'};font-size:11.5px;">${isV ? (isEn() ? '✨ <b>Virtue' : '✨ <b>美德状态') : (isEn() ? '😱 <b>Affliction' : '😱 <b>折磨状态')}${isEn() ? ' [' : '【'}${escapeHtml(rName)}${isEn() ? ']</b>' : '】</b>'}${rDesc ? (isEn() ? ': ' : '：') + escapeHtml(rDesc) : ''}</div>`);
       }
       const mPills = window.DDSystems ? [
         ...(unit.posQuirks || []).map(q => {
           const def = DDSystems.DD_QUIRK_BY_ID[q.id];
-          return def ? `<span class="prog-pill prog-pos">${q.locked ? '🔒' : '✦'}${escapeHtml(def.zh)}<span class="trait-pill-desc">(${escapeHtml(def.desc)})</span></span>` : '';
+          if (!def) return '';
+          const qNm = isEn() ? (def.en || def.zh) : def.zh;
+          const qDs = isEn() ? (def.descEn || def.desc) : def.desc;
+          return `<span class="prog-pill prog-pos">${q.locked ? '🔒' : '✦'}${escapeHtml(qNm)}<span class="trait-pill-desc">(${escapeHtml(qDs)})</span></span>`;
         }),
         ...(unit.negQuirks || []).map(q => {
           const def = DDSystems.DD_QUIRK_BY_ID[typeof q === 'string' ? q : q.id];
-          return def ? `<span class="prog-pill prog-neg">✖${escapeHtml(def.zh)}<span class="trait-pill-desc">(${escapeHtml(def.desc)})</span></span>` : '';
+          if (!def) return '';
+          const qNm = isEn() ? (def.en || def.zh) : def.zh;
+          const qDs = isEn() ? (def.descEn || def.desc) : def.desc;
+          return `<span class="prog-pill prog-neg">✖${escapeHtml(qNm)}<span class="trait-pill-desc">(${escapeHtml(qDs)})</span></span>`;
         }),
         ...(unit.diseases || []).map(d => {
           const def = DDSystems.DD_QUIRK_BY_ID[typeof d === 'string' ? d : d.id];
-          return def ? `<span class="prog-pill prog-dis">☣️${escapeHtml(def.zh)}<span class="trait-pill-desc">(${escapeHtml(def.desc)})</span></span>` : '';
+          if (!def) return '';
+          const dNm = isEn() ? (def.en || def.zh) : def.zh;
+          const dDs = isEn() ? (def.descEn || def.desc) : def.desc;
+          return `<span class="prog-pill prog-dis">☣️${escapeHtml(dNm)}<span class="trait-pill-desc">(${escapeHtml(dDs)})</span></span>`;
         }),
       ].filter(Boolean).join('') : '';
       if (mLines.length || mPills) {
@@ -726,10 +746,10 @@
         html += `<div class="dock-slot"><div class="c-sub" style="color:var(--muted);width:100%;text-align:center">${t.emptySlot(rank)}</div></div>`;
       } else {
         const prefOk = !Array.isArray(h.prefRanks) || !h.prefRanks.length || h.prefRanks.includes(rank);
-        const warnPill = prefOk ? '' : `<span class="rank-warn-pill" title="推荐站位 ${h.prefRanks.map(r=>'R'+r).join('/')}">⚠️错位</span>`;
+        const warnPill = prefOk ? '' : (isEn() ? `<span class="rank-warn-pill" title="Preferred Rank ${h.prefRanks.map(r=>'R'+r).join('/')}">⚠️Off-Rank</span>` : `<span class="rank-warn-pill" title="推荐站位 ${h.prefRanks.map(r=>'R'+r).join('/')}">⚠️错位</span>`);
         html += `
           <div class="dock-slot filled">
-            <img src="${escapeHtml(h.sprite)}" alt="${escapeHtml(h.zh_name)}" style="cursor:pointer" data-dock-inspect="${h.uid}" title="点击查看技能与属性">
+            <img src="${escapeHtml(h.sprite)}" alt="${escapeHtml(isEn() ? (h.en_name || h.zh_name) : h.zh_name)}" style="cursor:pointer" data-dock-inspect="${h.uid}" title="${isEn() ? 'Tap to inspect skills & stats' : '点击查看技能与属性'}">
             <div class="dock-meta">
               <div class="dock-name">R${rank} ${escapeHtml(isEn() ? (h.en_name || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].en_name) || h.zh_name) : h.zh_name)}${warnPill}</div>
               <div class="dock-btns">
@@ -786,13 +806,13 @@
     const partyHeroes = G.partyUids.map(u => G.roster.find(x => x.uid === u)).filter(Boolean);
     const aura = DDSystems.computePartyAffiliationAura(partyHeroes); if (window.DDEvents) DDEvents.emit('sanctuary:refresh', { state: G, onResult: (r) => { const c = (window.__ddLiveBusCache = window.__ddLiveBusCache || {}); c.sanctuary = Object.assign(c.sanctuary || {}, r || {}); } });
     const auraText = aura.active.length
-      ? aura.active.map(a => `${a.icon} ${a.zh}（${a.auraDesc}）`).join(' · ')
-      : '同阵营上阵≥2人激活阵营光环';
+      ? aura.active.map(a => isEn() ? `${a.icon} ${a.en || a.zh} (${a.auraDescEn || a.auraDesc})` : `${a.icon} ${a.zh}（${a.auraDesc}）`).join(' · ')
+      : (isEn() ? 'Deploy 2+ heroes of the same faction to activate Faction Aura' : '同阵营上阵≥2人激活阵营光环');
     const restMax = (G.facilities.sanitarium || 1) + 1;
     bar.innerHTML = `
       <div class="hamlet-fac-head">
-        <div style="font-weight:900;font-size:13.5px;color:#ffe799;">🏰 城镇设施升级 · 第 ${G.week || 1} 周 · 🏺 传家宝 ${G.heirlooms || 0} · 🍺 周目休养 ${(G.restingUids || []).length}/${restMax} <span class="ironman-badge">🔒 实时铁人存档 #${G.saveSeq || 0}</span></div>
-        <div style="font-size:11.5px;color:#b8f3d4;">⚡ 小队光环：${auraText}</div>
+        <div style="font-weight:900;font-size:13.5px;color:#ffe799;">${isEn() ? `🏰 Hamlet Facilities · Week ${G.week || 1} · 🏺 Heirlooms ${G.heirlooms || 0} · 🍺 Resting ${(G.restingUids || []).length}/${restMax} <span class="ironman-badge">🔒 Ironman Save #${G.saveSeq || 0}</span>` : `🏰 城镇设施升级 · 第 ${G.week || 1} 周 · 🏺 传家宝 ${G.heirlooms || 0} · 🍺 周目休养 ${(G.restingUids || []).length}/${restMax} <span class="ironman-badge">🔒 实时铁人存档 #${G.saveSeq || 0}</span>`}</div>
+        <div style="font-size:11.5px;color:#b8f3d4;">${isEn() ? '⚡ Party Aura: ' : '⚡ 小队光环：'}${auraText}</div>
       </div>
       <div class="hamlet-fac-grid">
         ${DDSystems.DD_FACILITIES.map(f => {
@@ -800,12 +820,14 @@
           const isMax = lv >= f.maxLv;
           const c = f.cost(lv);
           const canUp = !isMax && G.gold >= c.gold && (G.heirlooms || 0) >= c.heirlooms;
+          const fName = isEn() ? (f.en || f.zh) : f.zh;
+          const fDesc = (isEn() && typeof f.descByLvEn === 'function') ? f.descByLvEn(lv) : f.descByLv(lv);
           return `
             <div class="fac-card">
-              <div class="fac-card-top"><span>${f.icon} ${f.zh}</span><span>Lv.${lv}/${f.maxLv}</span></div>
-              <div class="fac-card-desc">${f.descByLv(lv)}</div>
+              <div class="fac-card-top"><span>${f.icon} ${fName}</span><span>Lv.${lv}/${f.maxLv}</span></div>
+              <div class="fac-card-desc">${fDesc}</div>
               <button class="q-btn ${canUp ? 'q-btn-gold' : ''}" style="margin-top:auto;padding:4px 8px;font-size:11px;" data-up-fac="${f.id}" ${canUp ? '' : 'disabled'}>
-                ${isMax ? '✅ 已满级' : `⬆️ 升至 Lv.${lv + 1} (${c.gold}🪙 + ${c.heirlooms}🏺)`}
+                ${isMax ? (isEn() ? '✅ Max Level' : '✅ 已满级') : (isEn() ? `⬆️ Upgrade to Lv.${lv + 1} (${c.gold}🪙 + ${c.heirlooms}🏺)` : `⬆️ 升至 Lv.${lv + 1} (${c.gold}🪙 + ${c.heirlooms}🏺)`)}
               </button>
             </div>`;
         }).join('')}
@@ -850,7 +872,7 @@
     document.getElementById('stagecoachGrid').innerHTML = coach.length ? coach.map((h, idx) => {
       const st = h.stats;
       const aff = window.DDSystems ? DDSystems.getHeroAffiliation(h.id) : null;
-      const skTags = (h.skills || []).map(s => `<span class="q-tag qt-skill" data-coach-sk="${idx}:${s.id}" title="点击查看「${s.name}」详细效果">${s.name}</span>`).join('');
+      const skTags = (h.skills || []).map(s => { const sNm = isEn() ? (s.en_name || s.nameEn || s.name) : s.name; return `<span class="q-tag qt-skill" data-coach-sk="${idx}:${s.id}" title="${isEn() ? `Tap to view [${sNm}] details` : `点击查看「${sNm}」详细效果`}">${sNm}</span>`; }).join('');
       const cantAfford = hireCost > 0 && G.gold < hireCost;
       const btnLabel = isEmergencyFree
         ? (isEn() ? '🆓 Emergency Hire (Free)' : '🆓 应急征召（不足4人免费）')
@@ -858,7 +880,7 @@
       return `
         <div class="story-card">
           <div class="card-head">
-            <img src="${escapeHtml(h.sprite)}" class="chibi-avatar" style="cursor:pointer" data-coach-inspect="${idx}" title="点击查看完整技能与被动" alt="${escapeHtml(h.zh_name)}">
+            <img src="${escapeHtml(h.sprite)}" class="chibi-avatar" style="cursor:pointer" data-coach-inspect="${idx}" title="${isEn() ? 'Tap to inspect full skills & passives' : '点击查看完整技能与被动'}" alt="${escapeHtml(isEn() ? (h.en_name || h.zh_name) : h.zh_name)}">
             <div style="min-width:0;flex:1">
               <div class="hero-name" style="font-weight:900;font-size:14px;color:#fff5de">${escapeHtml(isEn() ? (h.en_name || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].en_name) || h.zh_name) : h.zh_name)} ${aff ? `<span class="prog-pill prog-aff">${aff.icon}${isEn() ? (aff.en || aff.zh) : aff.zh}</span>` : ''}</div>
               <div class="c-sub" style="color:#d6b8ff">${isEn() ? `${h.classEn || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].classEn) || h.classZh} · Lv.${coachLv}` : `${h.classZh} · 起步 Lv.${coachLv}`}</div>
@@ -1037,37 +1059,47 @@
       const passiveHtml = (fpCard || curEvoPassive) ? `
         <div class="trait-inline-box">
           ${fpCard ? `<div class="trait-fixed-line">🌟 <b>原生被动【${escapeHtml(fpCard.name)}】</b>：${escapeHtml(fpCard.desc)}</div>` : ''}
-          ${curEvoPassive ? `<div class="trait-passive-line">✨ <b>流派被动【${escapeHtml(curEvoPassive.zh)}】</b>：${escapeHtml(curEvoPassive.desc)}</div>` : ''}
+          ${curEvoPassive ? (isEn() ? `<div class="trait-passive-line">✨ <b>Path Passive [${escapeHtml(curEvoPassive.en || curEvoPassive.zh)}]</b>: ${escapeHtml(curEvoPassive.descEn || curEvoPassive.desc)}</div>` : `<div class="trait-passive-line">✨ <b>流派被动【${escapeHtml(curEvoPassive.zh)}】</b>：${escapeHtml(curEvoPassive.desc)}</div>`) : ''}
         </div>` : '';
       const quirkPills = window.DDSystems ? [
         ...(h.posQuirks || []).map(q => {
           const def = DDSystems.DD_QUIRK_BY_ID[q.id]; if (!def) return '';
-          return `<span class="prog-pill prog-pos" title="${escapeHtml(def.desc)}">${q.locked ? '🔒' : '✦'}${escapeHtml(def.zh)}<span class="trait-pill-desc">(${escapeHtml(def.desc)})</span>${q.locked ? `<button class="prog-mini-btn" data-unlock-q="${h.uid}:${q.id}" title="解锁此怪癖（不退还金币）">解</button>` : `<button class="prog-mini-btn" data-lock-q="${h.uid}:${q.id}" title="锁定正面怪癖(${lockCost}G，上限3个)">锁</button>`}</span>`;
+          const qNm = isEn() ? (def.en || def.name || def.zh) : def.zh;
+          const qDesc = isEn() ? (def.descEn || def.desc) : def.desc;
+          return `<span class="prog-pill prog-pos" title="${escapeHtml(qDesc)}">${q.locked ? '🔒' : '✦'}${escapeHtml(qNm)}<span class="trait-pill-desc">(${escapeHtml(qDesc)})</span>${q.locked ? `<button class="prog-mini-btn" data-unlock-q="${h.uid}:${q.id}" title="${isEn() ? 'Unlock quirk (no refund)' : '解锁此怪癖（不退还金币）'}">${isEn() ? 'Unlock' : '解'}</button>` : `<button class="prog-mini-btn" data-lock-q="${h.uid}:${q.id}" title="${isEn() ? `Lock positive quirk (${lockCost}G, max 3)` : `锁定正面怪癖(${lockCost}G，上限3个)`}">${isEn() ? 'Lock' : '锁'}</button>`}</span>`;
         }),
         ...(h.negQuirks || []).map(q => {
           const def = DDSystems.DD_QUIRK_BY_ID[typeof q === 'string' ? q : q.id]; if (!def) return '';
-          return `<span class="prog-pill prog-neg" title="${escapeHtml(def.desc)}">✖${escapeHtml(def.zh)}<span class="trait-pill-desc">(${escapeHtml(def.desc)})</span><button class="prog-mini-btn" data-rem-q="${h.uid}:${def.id}" title="移除负面怪癖(${remCost}G)">除</button></span>`;
+          const qNm = isEn() ? (def.en || def.name || def.zh) : def.zh;
+          const qDesc = isEn() ? (def.descEn || def.desc) : def.desc;
+          return `<span class="prog-pill prog-neg" title="${escapeHtml(qDesc)}">✖${escapeHtml(qNm)}<span class="trait-pill-desc">(${escapeHtml(qDesc)})</span><button class="prog-mini-btn" data-rem-q="${h.uid}:${def.id}" title="${isEn() ? `Remove negative quirk (${remCost}G)` : `移除负面怪癖(${remCost}G)`}">${isEn() ? 'Purge' : '除'}</button></span>`;
         }),
         ...(h.diseases || []).map(d => {
           const def = DDSystems.DD_QUIRK_BY_ID[typeof d === 'string' ? d : d.id]; if (!def) return '';
-          return `<span class="prog-pill prog-dis" title="${escapeHtml(def.desc)}">☣️${escapeHtml(def.zh)}<span class="trait-pill-desc">(${escapeHtml(def.desc)})</span><button class="prog-mini-btn" data-cure-d="${h.uid}:${def.id}" title="治愈疾病(${cureCost}G)">治</button></span>`;
+          const dNm = isEn() ? (def.en || def.name || def.zh) : def.zh;
+          const dDesc = isEn() ? (def.descEn || def.desc) : def.desc;
+          return `<span class="prog-pill prog-dis" title="${escapeHtml(dDesc)}">☣️${escapeHtml(dNm)}<span class="trait-pill-desc">(${escapeHtml(dDesc)})</span><button class="prog-mini-btn" data-cure-d="${h.uid}:${def.id}" title="${isEn() ? `Cure disease (${cureCost}G)` : `治愈疾病(${cureCost}G)`}">${isEn() ? 'Cure' : '治'}</button></span>`;
         }),
       ].join('') : '';
       const memPills = window.DDSystems ? (h.memories || []).map(mid => {
         const def = DDSystems.DD_MEMORY_BY_ID[mid];
-        return def ? `<span class="prog-pill prog-mem" title="${escapeHtml(def.desc)}">🧠${escapeHtml(def.zh)}<span class="trait-pill-desc">(${escapeHtml(def.desc)})</span></span>` : '';
+        if (!def) return '';
+        const mNm = isEn() ? (def.en || def.name || def.zh) : def.zh;
+        const mDesc = isEn() ? (def.descEn || def.desc) : def.desc;
+        return `<span class="prog-pill prog-mem" title="${escapeHtml(mDesc)}">🧠${escapeHtml(mNm)}<span class="trait-pill-desc">(${escapeHtml(mDesc)})</span></span>`;
       }).join('') : '';
       const canInscribe = window.DDSystems && (h.memorySlots || 0) > (h.memories || []).length;
       const topBond = window.DDSystems ? G.partyUids.filter(u => u !== h.uid).map(u => {
         const lv = DDSystems.getBondLevel(G.bonds, h.uid, u);
         const mate = G.roster.find(x => x.uid === u);
-        return (mate && lv !== 0) ? `${mate.zh_name}(${lv > 0 ? '+' + lv : lv})` : '';
+        const mName = mate ? (isEn() ? (mate.en_name || (DD_HERO_BY_ID[mate.id] && DD_HERO_BY_ID[mate.id].en_name) || mate.zh_name) : mate.zh_name) : '';
+        return (mate && lv !== 0) ? `${mName}(${lv > 0 ? '+' + lv : lv})` : '';
       }).filter(Boolean).slice(0, 2).join(' ') : '';
 
       return `
         <div class="story-card" style="${isResting ? 'opacity:0.86;border-color:#4ad295;' : ''}">
           <div class="card-head">
-            <img src="${escapeHtml(h.sprite)}" class="chibi-avatar" style="cursor:pointer" data-roster-inspect="${h.uid}" title="点击查看技能与被动" alt="${escapeHtml(h.zh_name)}">
+            <img src="${escapeHtml(h.sprite)}" class="chibi-avatar" style="cursor:pointer" data-roster-inspect="${h.uid}" title="${isEn() ? 'Tap to inspect skills & passives' : '点击查看技能与被动'}" alt="${escapeHtml(isEn() ? (h.en_name || h.zh_name) : h.zh_name)}">
             <div style="min-width:0;flex:1">
               <div style="font-weight:900;font-size:13.5px">${escapeHtml(isEn() ? (h.en_name || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].en_name) || h.zh_name) : h.zh_name)} ${inParty ? `<span class="q-tag qt-party">${t.inParty}</span>` : ''} ${h.isDegraded ? (isEn() ? '<span class="prog-pill prog-neg">⚠️Degraded</span>' : '<span class="prog-pill prog-neg">⚠️算力降频</span>') : ((h.awakened || h.awakenedFromDegrade) ? (isEn() ? '<span class="prog-pill prog-pos">✨Awakened</span>' : '<span class="prog-pill prog-pos">✨觉醒完整体</span>') : '')} ${isResting ? (isEn() ? '<span class="prog-pill prog-pos">🍺Resting</span>' : '<span class="prog-pill prog-pos">🍺周目休养中</span>') : ''} ${aff ? `<span class="prog-pill prog-aff">${aff.icon}${isEn() ? (aff.en || aff.zh) : aff.zh}</span>` : ''}</div>
               <div class="c-sub">${isEn() ? `${h.classEn || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].classEn) || h.classZh} · Lv.${h.level} · Gear ${eqCnt}/10${curEvoSpec ? ` · 🌟${curEvoSpec.en || curEvoSpec.zh}` : ''}` : `${h.classZh} · Lv.${h.level} · 装备 ${eqCnt}/10 ${curEvoSpec ? `· 🌟${curEvoSpec.zh}` : ''}`}</div>
@@ -1204,7 +1236,7 @@
         const pick = avail[Math.floor(Math.random() * avail.length)];
         G.gold -= 150;
         h.memories.push(pick.id);
-        showBanner(isEn() ? `🧠 ${h.en_name || h.zh_name} engraved permanent memory [${pick.en || pick.zh}] (${pick.en_desc || pick.desc})! Lost upon death.` : `🧠 ${h.zh_name} 铭刻永久记忆【${pick.zh}】(${pick.desc})！阵亡后将清零。`);
+        showBanner(isEn() ? `🧠 ${h.en_name || h.zh_name} engraved permanent memory [${pick.en || pick.zh}] (${pick.descEn || pick.desc})! Lost upon death.` : `🧠 ${h.zh_name} 铭刻永久记忆【${pick.zh}】(${pick.desc})！阵亡后将清零。`);
         persist(); updateHamletHud(); renderStagecoach();
       };
     });
@@ -1251,7 +1283,10 @@
     _campPathHeroUid = hero.uid;
     const paths = DDSystems.getHeroPathsForHero(hero.id);
     const curPath = DDSystems.resolveHeroPath ? DDSystems.resolveHeroPath(hero.id, hero.heroPath || G.heroPaths[hero.id] || 'wanderer').id : (hero.heroPath || 'wanderer');
-    const heroOpts = G.roster.map(h => `<option value="${escapeHtml(h.uid)}" ${h.uid === hero.uid ? 'selected' : ''}>${escapeHtml(h.zh_name || h.id)} · Lv.${h.level || 0}</option>`).join('');
+    const heroOpts = G.roster.map(h => {
+      const hNm = isEn() ? (h.en_name || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].en_name) || h.zh_name || h.id) : (h.zh_name || h.id);
+      return `<option value="${escapeHtml(h.uid)}" ${h.uid === hero.uid ? 'selected' : ''}>${escapeHtml(hNm)} · Lv.${h.level || 0}</option>`;
+    }).join('');
     const cardsHtml = paths.map(p => {
       const isAct = p.id === curPath;
       const pm = DDSystems.computeHeroProgressionMods(Object.assign({}, hero, { heroPath: p.id }));
@@ -1262,17 +1297,17 @@
       const estDodge = (baseStats.dodge || 10) + (pm.dodge || 0);
       const estDmg = (pm.dmgPct || 0);
       const estRx = (pm.reactDmgPct || 0);
-      const sigBadge = (p.sigHook && p.sigHook.label) ? `<div class="camp-path-sig">✦ ${escapeHtml(p.sigHook.label)}</div>` : '';
+      const sigBadge = (p.sigHook && p.sigHook.label) ? `<div class="camp-path-sig">✦ ${escapeHtml(isEn() ? (p.sigHook.labelEn || p.sigHook.label) : p.sigHook.label)}</div>` : '';
       return `<button type="button" class="camp-path-card${isAct ? ' active' : ''}" data-camp-path-id="${escapeHtml(p.id)}" aria-pressed="${isAct ? 'true' : 'false'}">
-        <div class="camp-path-head"><span>${p.icon || '🧭'} ${escapeHtml(isEn() ? (p.en || p.zh) : p.zh)}</span>${isAct ? '<span class="camp-path-tag">已启用</span>' : ''}</div>
-        <div class="camp-path-desc">${escapeHtml(p.desc || '')}</div>
+        <div class="camp-path-head"><span>${p.icon || '🧭'} ${escapeHtml(isEn() ? (p.en || p.zh) : p.zh)}</span>${isAct ? `<span class="camp-path-tag">${isEn() ? 'Active' : '已启用'}</span>` : ''}</div>
+        <div class="camp-path-desc">${escapeHtml(isEn() ? (p.descEn || p.desc || '') : (p.desc || ''))}</div>
         ${sigBadge}
-        <div class="camp-path-preview">HP ${estHp} · 伤 ${estDmg >= 0 ? '+' : ''}${estDmg}% · 甲 ${estProt}% · 速 ${estSpd} · 闪 ${estDodge}${estRx ? ` · 反应+${estRx}%` : ''}</div>
+        <div class="camp-path-preview">${isEn() ? `HP ${estHp} · DMG ${estDmg >= 0 ? '+' : ''}${estDmg}% · PROT ${estProt}% · SPD ${estSpd} · DODGE ${estDodge}${estRx ? ` · RXN+${estRx}%` : ''}` : `HP ${estHp} · 伤 ${estDmg >= 0 ? '+' : ''}${estDmg}% · 甲 ${estProt}% · 速 ${estSpd} · 闪 ${estDodge}${estRx ? ` · 反应+${estRx}%` : ''}`}</div>
       </button>`;
     }).join('');
     box.innerHTML = `<div class="camp-paths-bar">
       <div class="camp-paths-title">${isEn() ? '🧭 Hero Paths · Camp Spec Switcher' : '🧭 英雄道途 · 营地实时构筑切换'}</div>
-      <select id="campPathHeroSelect" class="q-select" aria-label="选择切换道途的英雄">${heroOpts}</select>
+      <select id="campPathHeroSelect" class="q-select" aria-label="${isEn() ? 'Select hero to switch path' : '选择切换道途的英雄'}">${heroOpts}</select>
     </div>
     <div class="camp-paths-grid">${cardsHtml}</div>`;
     const sel = document.getElementById('campPathHeroSelect');
@@ -1474,7 +1509,7 @@
     const _bsSlotName = (s) => _bsEn ? (s.en || s.zh) : s.zh;
     const _bsHeroName = _bsEn ? (hero.en_name || (DD_HERO_BY_ID[hero.id] && DD_HERO_BY_ID[hero.id].en_name) || hero.zh_name) : hero.zh_name;
     document.getElementById('heroActiveSets').innerHTML =
-      (bonus.activeSets.length ? bonus.activeSets.map(s => `<b style="color:var(--gold-hi)">${s.zh}(${s.count}${_bsEn ? 'pc' : '件'})</b>`).join(' · ') : (_bsEn ? 'No active sets' : '尚未激活套装'));
+      (bonus.activeSets.length ? bonus.activeSets.map(s => `<b style="color:var(--gold-hi)">${_bsEn ? (s.en || s.name || s.zh) : s.zh}(${s.count}${_bsEn ? 'pc' : '件'})</b>`).join(' · ') : (_bsEn ? 'No active sets' : '尚未激活套装'));
 
     // Left 10-slot selector using character-matched placeholder art
     const slotOrder = ['hat', 'acc_c', 'weapon_l', 'weapon_r', 'clothes', 'bracer', 'pants', 'shoes', 'acc_l', 'acc_r'];
@@ -1530,7 +1565,7 @@
 
     if (window._bsActiveTab === 'forge') {
       const _selSlotLabel = _bsSlotName(selSlotObj);
-      const setsOpts = `<option value="auto">${_bsEn ? '🎲 Random Regional Set' : '🎲 随机区域套装'}</option>` + DD_SETS.filter(s => !s.isClassSet).map(s => `<option value="${s.id}">${s.zh} (${s.regionZh || ''})</option>`).join('');
+      const setsOpts = `<option value="auto">${_bsEn ? '🎲 Random Regional Set' : '🎲 随机区域套装'}</option>` + DD_SETS.filter(s => !s.isClassSet).map(s => `<option value="${s.id}">${_bsEn ? (s.en || s.name || s.zh) : s.zh} (${_bsEn ? (s.regionEn || s.regionId || '') : (s.regionZh || '')})</option>`).join('');
       const _ownAllRelic = Boolean(csInfo && Object.values(hero.equipment || {}).concat(G.vault || []).some(id => DD_EQUIP_BY_ID[id] && DD_EQUIP_BY_ID[id].isClassRelic && DD_EQUIP_BY_ID[id].heroRestrict === hero.id && DD_EQUIP_BY_ID[id].slot === 'acc_c') && Object.values(hero.equipment || {}).concat(G.vault || []).some(id => DD_EQUIP_BY_ID[id] && DD_EQUIP_BY_ID[id].isClassRelic && DD_EQUIP_BY_ID[id].heroRestrict === hero.id && DD_EQUIP_BY_ID[id].slot === csInfo.sigSlot));
       const canCraft = G.gold >= ccNow.gold && (G.forgeOre || 0) >= ccNow.ore && (G.heirlooms || 0) >= (ccNow.heirlooms || 1);
       const noviceBadgeHtml = ccNow.isNoviceDiscount
@@ -1606,7 +1641,7 @@
       const enhOreBase = selEnh >= 2 ? (selEnh - 1) * 4 : 0;
       const enhOreNeed = enhOreBase + (matCnt === 0 ? 8 : 0);
       if (!selIt || !selIt.isCrafted) {
-        bodyEl.innerHTML = `<div style="padding:14px;color:#c7bee6;font-size:12px;">💡 当前【${selSlotObj.zh}】${selIt ? `穿戴的「${escapeHtml(selIt.name)}」为怪物掉落装备（可在「秘法注魂」中注入套装灵魂）` : '为空槽位'}。请先选择已穿戴的<b>城镇打造装备</b>进行 +1→+5 淬炼强化。</div>`;
+        bodyEl.innerHTML = _bsEn ? `<div style="padding:14px;color:#c7bee6;font-size:12px;">💡 Current [${escapeHtml(_selSlotLabel)}] ${selIt ? `has monster-drop "${escapeHtml(selIt.nameEn || selIt.name)}" (infuse a set soul under Soul Infuse)` : 'is empty'}. Select an equipped <b>Town-Crafted</b> piece to temper +1→+5.</div>` : `<div style="padding:14px;color:#c7bee6;font-size:12px;">💡 当前【${selSlotObj.zh}】${selIt ? `穿戴的「${escapeHtml(selIt.name)}」为怪物掉落装备（可在「秘法注魂」中注入套装灵魂）` : '为空槽位'}。请先选择已穿戴的<b>城镇打造装备</b>进行 +1→+5 淬炼强化。</div>`;
       } else {
         const canEnh = selEnh < maxEnh && G.gold >= enhGold && (G.forgeOre || 0) >= enhOreNeed;
         const ms3 = getEnhanceMilestoneDesc(selIt.slot, 3);
@@ -1620,18 +1655,24 @@
             </div>
           </div>
           <div style="font-size:11px;color:#d8cef2;line-height:1.55;margin-bottom:10px;">
-            <div>${selEnh >= 3 ? '✅' : '🔒'} <b>+3 淬火里程碑：</b>${ms3}</div>
-            <div>${selEnh >= 5 ? '✅' : '🔒'} <b>+5 宗师里程碑：</b>${ms5.split('｜').pop() || ms5}</div>
+            <div>${selEnh >= 3 ? '✅' : '🔒'} <b>${isEn() ? '+3 Temper Milestone:' : '+3 淬火里程碑：'}</b> ${ms3}</div>
+            <div>${selEnh >= 5 ? '✅' : '🔒'} <b>${isEn() ? '+5 Masterwork Milestone:' : '+5 宗师里程碑：'}</b> ${ms5.split('｜').pop() || ms5}</div>
           </div>
           <button class="q-btn q-btn-gold" id="btnBsEnhance" ${canEnh ? '' : 'disabled'}>
-            ${selEnh >= maxEnh ? (selEnh >= 5 ? '✅ 已达满阶 +5' : `🔒 升级铁匠铺解锁 +${selEnh + 1}`) : `🔨 淬炼强化 +${selEnh}→+${selEnh + 1} (${enhGold}🪙${enhOreNeed > 0 ? `+${enhOreNeed}⚒️` : ''}${matCnt > 0 ? ` + 1掉落素材(现${matCnt})` : ' · 无素材自动改用8⚒️'})`}
+            ${selEnh >= maxEnh
+              ? (selEnh >= 5 ? (isEn() ? '✅ Max Tier +5 Reached' : '✅ 已达满阶 +5') : (isEn() ? `🔒 Upgrade Blacksmith to Unlock +${selEnh + 1}` : `🔒 升级铁匠铺解锁 +${selEnh + 1}`))
+              : (isEn()
+                  ? `🔨 Temper +${selEnh}→+${selEnh + 1} (${enhGold}🪙${enhOreNeed > 0 ? `+${enhOreNeed}⚒️` : ''}${matCnt > 0 ? ` + 1 Drop Mat (${matCnt} owned)` : ' · Uses 8⚒️ if no mat'})`
+                  : `🔨 淬炼强化 +${selEnh}→+${selEnh + 1} (${enhGold}🪙${enhOreNeed > 0 ? `+${enhOreNeed}⚒️` : ''}${matCnt > 0 ? ` + 1掉落素材(现${matCnt})` : ' · 无素材自动改用8⚒️'})`)}
           </button>`;
         const bEnh = document.getElementById('btnBsEnhance');
         if (bEnh) bEnh.onclick = () => { eqSelectedSlotId = selSlotId; enhanceSelectedSlot(hero); updateHamletHud(); renderBlacksmith(); };
       }
     } else if (window._bsActiveTab === 'reforge') {
       if (!selIt || !selIt.isCrafted) {
-        bodyEl.innerHTML = `<div style="padding:14px;color:#c7bee6;font-size:12px;">💡 请选择已穿戴的<b>城镇打造装备</b>进行词条锁洗重铸（支持锁定 1 条心仪词条，仅重铸其余词条）。</div>`;
+        bodyEl.innerHTML = isEn()
+          ? `<div style="padding:14px;color:#c7bee6;font-size:12px;">💡 Select an equipped <b>Town-Crafted item</b> to Reforge affixes (supports locking 1 favored affix while rerolling the rest).</div>`
+          : `<div style="padding:14px;color:#c7bee6;font-size:12px;">💡 请选择已穿戴的<b>城镇打造装备</b>进行词条锁洗重铸（支持锁定 1 条心仪词条，仅重铸其余词条）。</div>`;
       } else {
         const _rawLk = window._bsLockStatKey || null;
         const lockKey = (_rawLk && selIt.stats && typeof selIt.stats[_rawLk] === 'number' && selIt.stats[_rawLk] > 0) ? _rawLk : null;
@@ -1639,15 +1680,16 @@
         const rfGold = lockKey ? 110 : 70;
         const rfOre = lockKey ? 6 : 4;
         const canRf = G.gold >= rfGold && (G.forgeOre || 0) >= rfOre;
+        const _statDict = (isEn() && typeof STAT_EN !== 'undefined') ? STAT_EN : STAT_ZH;
         const statEntries = Object.entries(selIt.stats || {}).filter(([k, v]) => typeof v === 'number' && v > 0 && k !== 'stressTakenPct');
         bodyEl.innerHTML = `
-          <div style="font-size:12.5px;font-weight:900;color:#fef08a;margin-bottom:4px;">🎲 词条锁洗重铸 · ${selIt.name}（已重铸 ${selIt.reforgeCount || 0} 次）</div>
-          <div style="font-size:11px;color:#c7bee6;">点击下方任意词条可<b>锁定该词条</b>不被洗掉（锁定额外消耗 +40🪙 +2⚒️；负面平衡词条与基础锚点受系统保护）：</div>
+          <div style="font-size:12.5px;font-weight:900;color:#fef08a;margin-bottom:4px;">${isEn() ? `🎲 Affix Lock & Reforge · ${selIt.en_name || selIt.name} (Reforged ${selIt.reforgeCount || 0}×)` : `🎲 词条锁洗重铸 · ${selIt.name}（已重铸 ${selIt.reforgeCount || 0} 次）`}</div>
+          <div style="font-size:11px;color:#c7bee6;">${isEn() ? 'Tap any affix below to <b>lock it</b> during reforge (+40🪙 +2⚒️ lock cost; drawback & core anchor stats are protected):' : '点击下方任意词条可<b>锁定该词条</b>不被洗掉（锁定额外消耗 +40🪙 +2⚒️；负面平衡词条与基础锚点受系统保护）：'}</div>
           <div class="bs-affix-pills">
-            ${statEntries.map(([k, v]) => `<button type="button" class="bs-affix-pill ${lockKey === k ? 'locked' : ''}" data-lock-stat="${k}">${lockKey === k ? '🔒 ' : '🔓 '}${STAT_ZH[k] || k} +${v}</button>`).join('')}
+            ${statEntries.map(([k, v]) => `<button type="button" class="bs-affix-pill ${lockKey === k ? 'locked' : ''}" data-lock-stat="${k}">${lockKey === k ? '🔒 ' : '🔓 '}${_statDict[k] || k} +${v}</button>`).join('')}
           </div>
           <button class="q-btn q-btn-mint" id="btnBsReforge" ${canRf ? '' : 'disabled'}>
-            🎲 ${lockKey ? `锁定【${STAT_ZH[lockKey] || lockKey}】重铸` : '自由重铸词条'} (${rfGold}🪙 + ${rfOre}⚒️)
+            🎲 ${lockKey ? (isEn() ? `Lock [${_statDict[lockKey] || lockKey}] & Reforge` : `锁定【${STAT_ZH[lockKey] || lockKey}】重铸`) : (isEn() ? 'Free Reforge Affixes' : '自由重铸词条')} (${rfGold}🪙 + ${rfOre}⚒️)
           </button>`;
         bodyEl.querySelectorAll('[data-lock-stat]').forEach(p => {
           p.onclick = () => {
@@ -1664,34 +1706,34 @@
           const rfRes = reforgeCraftedEquipment(selIt, { lockStatKey: lockKey, blacksmithLv: bsLv });
           if (!rfRes || rfRes.error) { showBanner((rfRes && rfRes.error) || (isEn() ? '❌ Reforge failed; no resources spent' : '❌ 重铸失败，未扣除资源'), true); return; }
           if (window.DDBlacksmithReforgeDiff && typeof window.DDBlacksmithReforgeDiff.recordReforgeResult === 'function') {
-            window.DDBlacksmithReforgeDiff.recordReforgeResult(selIt.id, _rfBefore, selIt.stats, lockKey, STAT_ZH);
+            window.DDBlacksmithReforgeDiff.recordReforgeResult(selIt.id, _rfBefore, selIt.stats, lockKey, _statDict);
           }
           G.gold -= rfGold; G.forgeOre -= rfOre;
           const _ciIdx = (G.craftedItems || []).findIndex(x => x && x.id === selIt.id);
           if (_ciIdx !== -1) G.craftedItems[_ciIdx] = selIt;
           clampHeroHp(hero);
           persist(); updateHamletHud(); renderBlacksmith();
-          showBanner(isEn() ? `🎲 Reforge complete! ${lockKey ? `Locked [${lockKey}]` : 'Affixes rerolled'}` : `🎲 重铸完成！${lockKey ? `已锁定【${STAT_ZH[lockKey] || lockKey}】` : '词条已刷新'}`);
+          showBanner(isEn() ? `🎲 Reforge complete! ${lockKey ? `Locked [${_statDict[lockKey] || lockKey}]` : 'Affixes rerolled'}` : `🎲 重铸完成！${lockKey ? `已锁定【${STAT_ZH[lockKey] || lockKey}】` : '词条已刷新'}`);
         };
         if (window.DDBlacksmithReforgeDiff && typeof window.DDBlacksmithReforgeDiff.enhanceReforgePanel === 'function') {
-          window.DDBlacksmithReforgeDiff.enhanceReforgePanel(G, selIt, lockKey, STAT_ZH);
+          window.DDBlacksmithReforgeDiff.enhanceReforgePanel(G, selIt, lockKey, _statDict);
         }
       }
     } else if (window._bsActiveTab === 'abyss') {
-      const setsOpts = DD_SETS.filter(s => !s.isClassSet).map(s => `<option value="${s.id}">${s.zh} (${s.regionZh || ''})</option>`).join('');
+      const setsOpts = DD_SETS.filter(s => !s.isClassSet).map(s => `<option value="${s.id}">${isEn() ? (s.en || s.name || s.zh) : s.zh} (${isEn() ? (s.regionEn || s.regionId || '') : (s.regionZh || '')})</option>`).join('');
       const corrList = (typeof DD_ABYSSAL_CORRUPTIONS !== 'undefined')
         ? (selIt ? DD_ABYSSAL_CORRUPTIONS.filter(c => c.slots.includes(selIt.slot)) : DD_ABYSSAL_CORRUPTIONS)
         : [];
       const canInfuse = Boolean(selIt && !selIt.isCrafted && (selIt.rarity === 'mythic' || selIt.rarity === 'legendary') && typeof infuseSetOnDrop === 'function' && G.gold >= 280 && (G.forgeOre || 0) >= 12 && (G.heirlooms || 0) >= 2);
       bodyEl.innerHTML = `
-        <div style="font-size:12.5px;font-weight:900;color:#a5f3fc;margin-bottom:6px;">🔮 秘法注魂（仅限传说/神话怪物掉落 · 每位英雄最多生效 2 件）</div>
-        <div style="font-size:11px;color:#c7bee6;margin-bottom:8px;">为带【首领固有机制】的掉落装备注入区域套装灵魂，使其参与 2/4/6 件套装凑数，打破打造与掉落的割裂。</div>
-        ${selIt && selIt.implicitZh ? `<div class="eq-implicit-line" style="margin-bottom:8px;"><b>👑 当前固有机制·${escapeHtml(selIt.implicitZh)}</b>：${escapeHtml(selIt.implicitDesc || '')}</div>` : ''}
-        ${selIt && selIt.corruptionZh ? `<div class="eq-corrupt-line" style="margin-bottom:8px;"><b>🕯️ 遗留词条·${escapeHtml(selIt.corruptionZh)}</b>：${escapeHtml(selIt.corruptionDesc || '')}</div>` : ''}
+        <div style="font-size:12.5px;font-weight:900;color:#a5f3fc;margin-bottom:6px;">${isEn() ? '🔮 Arcane Soul Infusion (Legendary/Mythic drops only · Max 2 active per hero)' : '🔮 秘法注魂（仅限传说/神话怪物掉落 · 每位英雄最多生效 2 件）'}</div>
+        <div style="font-size:11px;color:#c7bee6;margin-bottom:8px;">${isEn() ? 'Infuse a regional set soul onto a Boss-implicit drop so it counts toward 2/4/6-piece set bonuses.' : '为带【首领固有机制】的掉落装备注入区域套装灵魂，使其参与 2/4/6 件套装凑数，打破打造与掉落的割裂。'}</div>
+        ${selIt && (selIt.implicitZh || selIt.implicitEn) ? `<div class="eq-implicit-line" style="margin-bottom:8px;"><b>👑 ${isEn() ? 'Current Implicit · ' + escapeHtml(selIt.implicitEn || selIt.implicitZh) : '当前固有机制·' + escapeHtml(selIt.implicitZh)}</b>${isEn() ? ': ' : '：'}${escapeHtml((isEn() ? (selIt.implicitDescEn || selIt.implicitDesc) : selIt.implicitDesc) || '')}</div>` : ''}
+        ${selIt && (selIt.corruptionZh || selIt.corruptionEn) ? `<div class="eq-corrupt-line" style="margin-bottom:8px;"><b>🕯️ ${isEn() ? 'Legacy Affix · ' + escapeHtml(selIt.corruptionEn || selIt.corruptionZh) : '遗留词条·' + escapeHtml(selIt.corruptionZh)}</b>${isEn() ? ': ' : '：'}${escapeHtml((isEn() ? (selIt.corruptionDescEn || selIt.corruptionDesc) : selIt.corruptionDesc) || '')}</div>` : ''}
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
           <select id="bsInfuseSetSelect" class="q-select" style="flex:1;min-width:180px;">${setsOpts}</select>
           <button class="q-btn q-btn-mint" id="btnBsInfuseSet" ${canInfuse ? '' : 'disabled'}>
-            ${!selIt ? '请先穿戴装备' : (selIt.isCrafted ? '镇锻装自带套装' : ((selIt.rarity !== 'mythic' && selIt.rarity !== 'legendary') ? '仅限传说/神话掉落' : '🔮 注入套装灵魂 (280🪙+12⚒️+2🏺)'))}
+            ${!selIt ? (isEn() ? 'Equip an item first' : '请先穿戴装备') : (selIt.isCrafted ? (isEn() ? 'Crafted gear already has a set' : '镇锻装自带套装') : ((selIt.rarity !== 'mythic' && selIt.rarity !== 'legendary') ? (isEn() ? 'Legendary/Mythic drops only' : '仅限传说/神话掉落') : (isEn() ? '🔮 Infuse Set Soul (280🪙+12⚒️+2🏺)' : '🔮 注入套装灵魂 (280🪙+12⚒️+2🏺)')))}
           </button>
         </div>`;
       const bInf = document.getElementById('btnBsInfuseSet');

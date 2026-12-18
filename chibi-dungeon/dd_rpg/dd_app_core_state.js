@@ -697,6 +697,7 @@
 
   function roomLabel(room) {
     const t = T();
+    if (isEn()) return room.en || (t.roomNames && t.roomNames[room.type]) || room.zh;
     return (t.roomNames && t.roomNames[room.type]) || room.zh;
   }
 

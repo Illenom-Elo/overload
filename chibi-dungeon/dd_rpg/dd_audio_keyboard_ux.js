@@ -14,9 +14,14 @@
   let _cueCount = 0;
   function _isEn() {
     try {
-      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') return true;
-      if (global.localStorage && global.localStorage.getItem('dd_lang') === 'en') return true;
-      if (global.__DD_LANG__ === 'en') return true;
+      if (global && global.G && typeof global.G.lang === 'string' && global.G.lang) return /^en/i.test(global.G.lang);
+      if (global && typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (global && typeof global.DD_LANG === 'string' && global.DD_LANG) return /^en/i.test(global.DD_LANG);
+      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) return /^en/i.test(document.documentElement.lang);
+      if (global && global.localStorage) {
+        const saved = global.localStorage.getItem('overload_dd_lang_v1') || global.localStorage.getItem('dd_lang');
+        if (saved) return /^en/i.test(saved);
+      }
     } catch (_) {}
     return false;
   }

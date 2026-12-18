@@ -763,7 +763,7 @@
     var rawR = Number(reactionCount);
     var combo = Number.isFinite(rawC) ? Math.max(0, Math.min(999, Math.floor(rawC))) : 0;
     var rx = Number.isFinite(rawR) ? Math.max(0, Math.min(999, Math.floor(rawR))) : 0;
-    var isEn = !!(opts && opts.forceEn);
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     var score = combo + rx * 2;
     var tier = 'calm';
     var color = '#94a3b8';
@@ -813,7 +813,7 @@
 
   function resolveBossPhase2DramaSpec(payload, opts) {
     var p = (payload && typeof payload === 'object') ? payload : {};
-    var isEn = !!(opts && opts.forceEn);
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     var tier = 'high';
     if (global.DDVfxPerfGuard && typeof global.DDVfxPerfGuard.resolveVfxQualityTier === 'function') {
       try { tier = global.DDVfxPerfGuard.resolveVfxQualityTier(opts || {}).tier || 'high'; } catch (_) {}
@@ -844,7 +844,7 @@
 
   function resolveDeathsDoorSaveSpec(payload, opts) {
     var p = (payload && typeof payload === 'object') ? payload : {};
-    var isEn = !!(opts && opts.forceEn);
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     var heroName = String(p.heroName || p.name || (isEn ? 'Hero' : '英雄')).slice(0, 48);
     return {
       heroName: heroName,

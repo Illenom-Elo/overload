@@ -14,15 +14,23 @@
   function isEnLocale(opts) {
     if (opts && typeof opts.forceEn === 'boolean') return opts.forceEn;
     try {
-      if (global && (global.DD_LANG === 'en' || global.__DD_LANG__ === 'en' || (typeof global.__DD_LANG === 'string' && /^en/i.test(global.__DD_LANG)))) return true;
+      if (global && global.G && typeof global.G.lang === 'string' && global.G.lang) return /^en/i.test(global.G.lang);
+      if (global && global.DDLang && typeof global.DDLang.getLang === 'function') {
+        const lg = global.DDLang.getLang();
+        if (lg) return /^en/i.test(String(lg));
+      }
+      if (global && typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (global && typeof global.__DD_LANG === 'string' && global.__DD_LANG) return /^en/i.test(global.__DD_LANG);
+      if (global && typeof global.DD_LANG === 'string' && global.DD_LANG) return /^en/i.test(global.DD_LANG);
       if (typeof document !== 'undefined') {
+        if (document.documentElement && document.documentElement.lang) return /^en/i.test(document.documentElement.lang);
         const langBtn = document.getElementById('btnLangHamlet') || document.getElementById('btnLangStage');
         if (langBtn && /中文/.test(langBtn.textContent || '')) return true;
       }
-      if (global && global.G && global.G.lang === 'en') return true;
-      if (global && global.DDLang && typeof global.DDLang.getLang === 'function') return /^en/i.test(String(global.DDLang.getLang()));
-      if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
-      if (typeof localStorage !== 'undefined' && (localStorage.getItem('overload_dd_lang_v1') === 'en' || localStorage.getItem('dd_lang') === 'en')) return true;
+      if (typeof localStorage !== 'undefined') {
+        const saved = localStorage.getItem('overload_dd_lang_v1') || localStorage.getItem('dd_lang');
+        if (saved) return /^en/i.test(saved);
+      }
     } catch (_) {}
     return false;
   }

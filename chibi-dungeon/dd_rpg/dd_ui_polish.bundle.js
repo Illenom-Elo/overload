@@ -585,7 +585,6 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = guardApi;
   if (root) { root.DDTelemetryGuard = guardApi; root.DDFeedback = guardApi; }
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_onboarding_coach.js === */
 /* Overload Chibi-Dungeon — M12/W3-POST First-3-Minute Contextual Onboarding Coach
  * Non-blocking, zero backdrop-filter, >=44px touch targets, bilingual ZH/EN.
@@ -685,18 +684,21 @@
 
   function isEnglish() {
     try {
-      if (global && global.__DD_LANG__ === 'en') return true;
-      if (global && global.G && global.G.lang === 'en') return true;
-      if (hasDoc && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+      if (global && global.G && typeof global.G.lang === 'string' && global.G.lang) return /^en/i.test(global.G.lang);
+      if (global && typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (global && typeof global.DD_LANG === 'string' && global.DD_LANG) return /^en/i.test(global.DD_LANG);
+      if (hasDoc && document.documentElement && document.documentElement.lang) return /^en/i.test(document.documentElement.lang);
       if (hasDoc) {
         var ids = ['btnLangHamlet', 'btnLangStage', 'btnLangEquip', 'btnLangToggle'];
         for (var i = 0; i < ids.length; i++) {
           var btn = document.getElementById(ids[i]);
           if (btn && /中文|ZH/i.test(btn.textContent || '')) return true;
+          if (btn && /EN\s*$/i.test((btn.textContent || '').trim())) return false;
         }
       }
       if (typeof localStorage !== 'undefined') {
-        if (localStorage.getItem('overload_dd_lang_v1') === 'en' || localStorage.getItem('dd_lang') === 'en') return true;
+        var saved = localStorage.getItem('overload_dd_lang_v1') || localStorage.getItem('dd_lang');
+        if (saved) return /^en/i.test(saved);
         var rawSave = localStorage.getItem('overload_dd_rpg_save_v1');
         if (rawSave && rawSave.indexOf('"lang":"en"') !== -1) return true;
       }
@@ -1174,7 +1176,6 @@
     else init();
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_puppet_juice.js === */
 /* Overload Chibi-Dungeon — M04 Full Puppet Lifecycle, Bespoke 15-Hero Curves, Crit Flash/Scale, Kill Afterimage & 0 Drift
  * External zero-line mount for index.html. Zero backdrop-filter.
@@ -1941,7 +1942,7 @@
     var rawR = Number(reactionCount);
     var combo = Number.isFinite(rawC) ? Math.max(0, Math.min(999, Math.floor(rawC))) : 0;
     var rx = Number.isFinite(rawR) ? Math.max(0, Math.min(999, Math.floor(rawR))) : 0;
-    var isEn = !!(opts && opts.forceEn);
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     var score = combo + rx * 2;
     var tier = 'calm';
     var color = '#94a3b8';
@@ -1991,7 +1992,7 @@
 
   function resolveBossPhase2DramaSpec(payload, opts) {
     var p = (payload && typeof payload === 'object') ? payload : {};
-    var isEn = !!(opts && opts.forceEn);
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     var tier = 'high';
     if (global.DDVfxPerfGuard && typeof global.DDVfxPerfGuard.resolveVfxQualityTier === 'function') {
       try { tier = global.DDVfxPerfGuard.resolveVfxQualityTier(opts || {}).tier || 'high'; } catch (_) {}
@@ -2022,7 +2023,7 @@
 
   function resolveDeathsDoorSaveSpec(payload, opts) {
     var p = (payload && typeof payload === 'object') ? payload : {};
-    var isEn = !!(opts && opts.forceEn);
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     var heroName = String(p.heroName || p.name || (isEn ? 'Hero' : '英雄')).slice(0, 48);
     return {
       heroName: heroName,
@@ -2080,7 +2081,6 @@
     init();
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_vfx_perf_guard.js === */
 /* Overload Chibi-Dungeon — M05/W3-3/W3-POST/W4-4 Banana 3.0 VFX Matrix, Live SFX Pairing, 0% Occlusion & M03 Perf/Leak Guard
  * External zero-line mount for index.html. Zero backdrop-filter.
@@ -2729,7 +2729,7 @@
   }
 
   function evaluateFrameBudgetHealth(frameSamplesMs, opts) {
-    var isEn = !!(opts && opts.forceEn);
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     var samples = Array.isArray(frameSamplesMs)
       ? frameSamplesMs.map(Number).filter(function (v) { return Number.isFinite(v) && v > 0 && v < 1000; })
       : [];
@@ -2923,7 +2923,6 @@
     else init();
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_sanctuary_ux.js === */
 /* Overload Chibi-Dungeon — M11/W3-2 6 Zero-Flicker Sanctuary Themes, Bilingual Parity & Accessible <=2-Tap Mobile UX
  * External zero-line mount for index.html. Zero backdrop-filter. Zero blocking modals.
@@ -3842,8 +3841,9 @@
     btn.id = 'btnStageToolsMore';
     btn.className = 'q-btn q-btn-dark';
     btn.textContent = '⋯';
-    btn.title = '更多地牢工具';
-    btn.setAttribute('aria-label', '更多地牢工具');
+    var _moreLbl = isEnglish() ? 'More Dungeon Tools' : '更多地牢工具';
+    btn.title = _moreLbl;
+    btn.setAttribute('aria-label', _moreLbl);
     btn.setAttribute('aria-expanded', 'false');
     btn.onclick = function () {
       var open = tools.classList.toggle('dd-tools-expanded');
@@ -4186,18 +4186,30 @@
         yomi_hyakki: '黄泉百鬼',
         mesoamerica_eclipse: '中美洲日蚀'
       }, (global && global.DDMechUiBridge && global.DDMechUiBridge.REGION_ZH) || {});
+      var regionEn = {
+        rlyeh_abyss: "R'lyeh Abyss",
+        northern_frost: 'Northern Frost',
+        mediterranean_hades: 'Mediterranean Hades',
+        ancient_cradle: 'Ancient Cradle',
+        celtic_mists: 'Celtic Mists',
+        yomi_hyakki: 'Yomi Hyakki',
+        mesoamerica_eclipse: 'Mesoamerica Eclipse'
+      };
       var apexIds = Object.keys(apexMap);
       var apexCards = apexIds.map(function (bid) {
         var sp = apexMap[bid];
-        var regLabel = regionZh[sp.region] || sp.region || '';
+        var regLabel = en ? (regionEn[sp.region] || sp.region || '') : (regionZh[sp.region] || sp.region || '');
+        var titleTxt = en ? (sp.titleEn || sp.titleZh) : sp.titleZh;
+        var ruleTxt = en ? (sp.ruleEn || sp.ruleZh) : sp.ruleZh;
+        var counterTxt = en ? (sp.counterEn || sp.counterZh) : sp.counterZh;
         return (
           '<div class="dd-m5-codex-card" style="padding:7px 9px;border-radius:7px;background:rgba(30,14,24,0.9);border:1px solid rgba(248,113,113,0.4);">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;">' +
-              '<strong style="color:#fde68a;font-size:12px;">👑 ' + escHtml(sp.titleZh) + '</strong>' +
+              '<strong style="color:#fde68a;font-size:12px;">👑 ' + escHtml(titleTxt) + '</strong>' +
               '<span style="font-size:10.5px;color:#fca5a5;">' + escHtml(regLabel) + '</span>' +
             '</div>' +
-            '<div style="font-size:11.5px;color:#f1f5f9;line-height:1.38;">' + escHtml(sp.ruleZh) + '</div>' +
-            '<div style="font-size:11px;color:#86efac;margin-top:2px;">💡 反制：' + escHtml(sp.counterZh) + '</div>' +
+            '<div style="font-size:11.5px;color:#f1f5f9;line-height:1.38;">' + escHtml(ruleTxt) + '</div>' +
+            '<div style="font-size:11px;color:#86efac;margin-top:2px;">' + (en ? '💡 Counter: ' : '💡 反制：') + escHtml(counterTxt) + '</div>' +
           '</div>'
         );
       });
@@ -4414,8 +4426,9 @@
     var _elemCovHtml = (_elemCov && _elemCov.summaryText)
       ? '<div class="dd-elem-cov-strip" style="margin:4px 0 0;padding:4px 8px;border-radius:7px;background:rgba(22,18,38,0.88);border:1px solid rgba(56,189,248,0.34);font-size:10.5px;color:#bae6fd;">' + escHtml(_elemCov.summaryText) + '</div>'
       : '';
-    var _bossDossier = (_selReg && typeof global.getRegionBossDossier === 'function') ? global.getRegionBossDossier(_selReg) : null;
-    var _bossCard = (_bossDossier && typeof renderBossDossierHtml === 'function') ? renderBossDossierHtml(_bossDossier) : '';
+    var _bossEn = isEnglish();
+    var _bossDossier = (_selReg && typeof global.getRegionBossDossier === 'function') ? global.getRegionBossDossier(_selReg, { forceEn: _bossEn }) : null;
+    var _bossCard = (_bossDossier && typeof renderBossDossierHtml === 'function') ? renderBossDossierHtml(_bossDossier, { forceEn: _bossEn }) : '';
     var _bossWrapHtml = _bossCard
       ? '<details class="dd-boss-dossier-wrap" style="margin:4px 0 0;font-size:10.5px;color:#fde68a;"><summary style="cursor:pointer;font-weight:800;">' + (isEnglish() ? '💀 Regional Boss Dossier & Exclusive Implicits' : '💀 区域首领档案与专属底材（点击展开）') + '</summary>' + _bossCard + '</details>'
       : '';
@@ -6560,7 +6573,7 @@
   }
 
   function renderEquipCompareHtml(candidateItem, equippedItem, hero, opts) {
-    var isEn = !!(opts && opts.forceEn);
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
     if (!candidateItem || typeof candidateItem !== 'object') return '';
     var cName = _escH13(candidateItem.zh_name || candidateItem.name || candidateItem.id || (isEn ? 'Candidate' : '新装备'));
     var eName = equippedItem && typeof equippedItem === 'object'
@@ -6636,7 +6649,7 @@
   }
 
   function evaluateExpeditionReadiness(party, regionId, difficulty, supplies, opts) {
-    var isEn = !!(opts && opts.forceEn);
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
     var list = Array.isArray(party) ? party.filter(function (h) { return h && typeof h === 'object'; }) : [];
     var diff = typeof difficulty === 'string' ? difficulty : 'apprentice';
     var sup = (supplies && typeof supplies === 'object') ? supplies : {};
@@ -6704,7 +6717,7 @@
   }
 
   function renderExpeditionReadinessHtml(report, opts) {
-    var isEn = !!(opts && opts.forceEn);
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
     if (!report || typeof report !== 'object') return '';
     var st = _escH13(report.status || 'WARN');
     var sc = Number.isFinite(Number(report.score)) ? Math.round(Number(report.score)) : 0;
@@ -6722,7 +6735,7 @@
 
 
   function renderBossDossierHtml(dossier, opts) {
-    var isEn = !!(opts && opts.forceEn);
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
     if (!dossier || typeof dossier !== 'object' || !dossier.ok) return '';
     var bosses = Array.isArray(dossier.bosses) ? dossier.bosses : [];
     var imps = Array.isArray(dossier.bossImplicits) ? dossier.bossImplicits : [];
@@ -6734,7 +6747,7 @@
       return '<span class="dossier-boss-chip">👑 ' + nm + wk + '</span>';
     }).join(' ');
     var impLine = imps.map(function (im) {
-      return '<span class="dossier-imp-chip">✦ ' + _escH13(im.nameZh || im.id) + '</span>';
+      return '<span class="dossier-imp-chip">✦ ' + _escH13(isEn ? (im.nameEn || im.nameZh || im.id) : (im.nameZh || im.id)) + '</span>';
     }).join(' ');
     return '<div class="dd-boss-dossier-card" data-region="' + _escH13(dossier.regionId || '') + '">' +
       '<div class="dossier-head"><strong>' + _escH13(dossier.summaryText || '') + '</strong></div>' +
@@ -7073,7 +7086,6 @@
     init();
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_combat_tooltip.js === */
 /* Overload Chibi-Dungeon — M12/W3-2 In-Combat Real Affix & Damage Formula Inspector
  * External zero-line mount for index.html. Zero backdrop-filter. Zero blocking modals.
@@ -7084,7 +7096,17 @@
 (function (global) {
   'use strict';
   function _isEnTip() {
-    try { return (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') || (typeof localStorage !== 'undefined' && localStorage.getItem('dd_lang') === 'en'); } catch (_) { return false; }
+    try {
+      if (global && global.G && typeof global.G.lang === 'string' && global.G.lang) return /^en/i.test(global.G.lang);
+      if (global && typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (global && typeof global.DD_LANG === 'string' && global.DD_LANG) return /^en/i.test(global.DD_LANG);
+      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) return /^en/i.test(document.documentElement.lang);
+      if (typeof localStorage !== 'undefined') {
+        var saved = localStorage.getItem('overload_dd_lang_v1') || localStorage.getItem('dd_lang');
+        if (saved) return /^en/i.test(saved);
+      }
+    } catch (_) {}
+    return false;
   }
   function _unitName(u, fb) {
     if (!u) return fb || '';
@@ -8204,15 +8226,16 @@
         global.DDEvents.on('combat:turn_start', function (ev) {
           if (!ev || !ev.actor) return;
           try {
-            syncTurnTacticalStrip(ev.actor, ev.allies || [], ev.enemies || [], { forceEn: !!ev.forceEn });
+            var _turnEn = (typeof ev.forceEn === 'boolean') ? ev.forceEn : isEnglish();
+            syncTurnTacticalStrip(ev.actor, ev.allies || [], ev.enemies || [], { forceEn: _turnEn });
             var _sk0 = ev.skill || (ev.actor.skills && ev.actor.skills[0]);
             if (_sk0 && ev.enemies && ev.enemies.length) {
-              var _rec = recommendBestTargetForSkill(_sk0, ev.enemies, !!ev.forceEn);
+              var _rec = recommendBestTargetForSkill(_sk0, ev.enemies, _turnEn);
               var _tgt = (_rec && _rec.target) || ev.enemies[0];
               computeReactionChainPreview(ev.actor, _sk0, _tgt, ev.allies || []);
               if (_tgt && _tgt.elements) {
                 var _ek = Object.keys(_tgt.elements).find(function (k) { return _tgt.elements[k] > 0; });
-                if (_ek) formatAnchorNextTriggerHint(_ek, !!ev.forceEn);
+                if (_ek) formatAnchorNextTriggerHint(_ek, _turnEn);
               }
             }
           } catch (_e) {}
@@ -8338,15 +8361,16 @@
     var roleEn = im.role === 'weapon' ? 'Weapon' : (im.role === 'accessory' ? 'Accessory' : 'Armor');
     var kindZh = isMythic ? '神话词条' : '原生基底';
     var kindEn = isMythic ? 'Mythic Implicit' : 'Implicit';
+    var _enImp = (typeof forceEn === 'boolean') ? forceEn : isEnglish();
     var descZh = (im.desc || '') + '（同基底不叠加，多区域混搭可叠加不同机制）';
-    var descEn = (im.desc || '') + ' [Non-stacking per hero]';
+    var descEn = (im.descEn || im.desc || '') + ' [Non-stacking per hero]';
     return {
       id: im.id,
       region: im.region || '',
       role: im.role || '',
       isMythic: isMythic,
-      label: forceEn ? ((im.icon || '') + ' ' + im.zh + ' (' + roleEn + ' ' + kindEn + ')') : ((im.icon || '') + ' ' + im.zh + ' · ' + roleZh + kindZh),
-      desc: forceEn ? descEn : descZh,
+      label: _enImp ? ((im.icon || '') + ' ' + (im.en || im.zh) + ' (' + roleEn + ' ' + kindEn + ')') : ((im.icon || '') + ' ' + im.zh + ' · ' + roleZh + kindZh),
+      desc: _enImp ? descEn : descZh,
       descZh: descZh
     };
   }
@@ -8820,7 +8844,7 @@
         ? ('🎯 FINISH OFF: ' + _exName + ' (' + Math.ceil(_execEnemy.hp || 1) + ' HP)')
         : ('🎯 斩杀窗口: 集火 ' + _exName + ' (' + Math.ceil(_execEnemy.hp || 1) + ' HP)'));
     }
-    var _isEnH19 = !!(opts && opts.forceEn);
+    var _isEnH19 = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
     var _liveEnemies = (Array.isArray(enemies) ? enemies : []).filter(function (e) { return e && !e.dead && !e.isCorpse; });
     var _doomedEnemy = _liveEnemies.find(function (e) {
       if (!Array.isArray(e.dots) || !e.dots.length || (e.hp || 0) <= 0) return false;
@@ -9083,7 +9107,7 @@
   };
 
   function resolveEnemyAffixCounterTooltip(enemy, opts) {
-    var isEn = !!(opts && opts.forceEn);
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
     if (!enemy || typeof enemy !== 'object') {
       return { ok: false, affixes: [], tips: [], weakestRes: null, bossWarning: '', summaryText: '' };
     }
@@ -9142,7 +9166,7 @@
   }
 
   function computeSkillHoverReactionPreview(skill, target, opts) {
-    var isEn = !!(opts && opts.forceEn);
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
     if (!skill || typeof skill !== 'object' || !target || typeof target !== 'object') {
       return { willTrigger: false, reaction: null, incomingElem: null, activeElems: [], badgeText: '', hintText: '' };
     }
@@ -9210,7 +9234,7 @@
   }
 
   function computeUnitHoTSoTForecast(unit, opts) {
-    var isEn = !!(opts && opts.forceEn);
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
     if (!unit || typeof unit !== 'object') {
       return { ok: false, nextHeal: 0, nextStressHeal: 0, hotTurns: 0, sotTurns: 0, summaryText: '' };
     }
@@ -9395,7 +9419,6 @@
     init();
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_audio_sfx.js === */
 /* Overload Chibi-Dungeon — M06 Procedural WebAudio SFX Engine (Gate 6: Anti-Clip <=0.85, Cooldown >=60ms, Max Voices <=4, iOS Unlock)
  * External zero-line mount for index.html. Zero external audio assets required.
@@ -9983,7 +10006,6 @@
     else init();
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_dd_rig_engine.js === */
 /* Overload Chibi-Dungeon — Authentic Darkest Dungeon Key-Pose Swap & Spotlight Clash Engine
  * External zero-line mount for index.html (0 net lines added, 0 backdrop-filter, dd_chibi_svg.js <= 200).
@@ -11168,7 +11190,6 @@
     else init();
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_onboarding_and_longpress.js === */
 /* Overload Chibi-Dungeon — M5_R37
  * 1) New-save first-screen progressive disclosure (64 -> <=12 visible buttons)
@@ -11196,8 +11217,11 @@
       var api = window.__DD_M5_R37_API__;
       if (api && typeof api.getGameState === 'function') {
         var g = api.getGameState();
-        if (g && g.lang === 'en') return true;
+        if (g && (g.lang === 'en' || g.lang === 'zh')) return g.lang === 'en';
       }
+      if (window.G && typeof window.G.lang === 'string' && window.G.lang) return /^en/i.test(window.G.lang);
+      if (typeof window.__DD_LANG__ === 'string' && window.__DD_LANG__) return /^en/i.test(window.__DD_LANG__);
+      if (document.documentElement && document.documentElement.lang) return /^en/i.test(document.documentElement.lang);
       var btn = document.getElementById('btnLangHamlet');
       if (btn && /(中文|中\s*$)/.test((btn.textContent || '').trim())) return true;
     } catch (_) {}
@@ -11980,7 +12004,6 @@
     setTimeout(init, 40);
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_daily_seed_and_share.js === */
 /* Overload Chibi-Dungeon — M5_R39
  * 1) UTC Daily Fixed-Seed Challenge (Mulberry32 deterministic PRNG + 8 tactical mutators)
@@ -12682,7 +12705,6 @@
     }
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_combat_ux_speed_log.js === */
 /* M5_R45: Combat Speed Persistence & Combat Log Category Filter Bar */
 (function (global) {
@@ -12699,9 +12721,14 @@
   ];
   function _isEn() {
     try {
-      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') return true;
-      if (global.localStorage && global.localStorage.getItem('dd_lang') === 'en') return true;
-      if (global.__DD_LANG__ === 'en') return true;
+      if (global && global.G && typeof global.G.lang === 'string' && global.G.lang) return /^en/i.test(global.G.lang);
+      if (global && typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (global && typeof global.DD_LANG === 'string' && global.DD_LANG) return /^en/i.test(global.DD_LANG);
+      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) return /^en/i.test(document.documentElement.lang);
+      if (global && global.localStorage) {
+        const saved = global.localStorage.getItem('overload_dd_lang_v1') || global.localStorage.getItem('dd_lang');
+        if (saved) return /^en/i.test(saved);
+      }
     } catch (_) {}
     return false;
   }
@@ -12850,7 +12877,6 @@
   global.DDCombatUxSpeedLog = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_party_presets.js === */
 /* M5_R46: 3-Slot Party Preset Loadouts with 1-Tap Swap */
 (function (global) {
@@ -12862,9 +12888,14 @@
   const DEFAULT_NAMES_EN = ['Preset 1 · Boss Push', 'Preset 2 · Speed Farm', 'Preset 3 · Reserve'];
   function _isEn() {
     try {
-      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') return true;
-      if (global.localStorage && global.localStorage.getItem('dd_lang') === 'en') return true;
-      if (global.__DD_LANG__ === 'en') return true;
+      if (global && global.G && typeof global.G.lang === 'string' && global.G.lang) return /^en/i.test(global.G.lang);
+      if (global && typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (global && typeof global.DD_LANG === 'string' && global.DD_LANG) return /^en/i.test(global.DD_LANG);
+      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) return /^en/i.test(document.documentElement.lang);
+      if (global && global.localStorage) {
+        const saved = global.localStorage.getItem('overload_dd_lang_v1') || global.localStorage.getItem('dd_lang');
+        if (saved) return /^en/i.test(saved);
+      }
     } catch (_) {}
     return false;
   }
@@ -13082,7 +13113,6 @@
   global.DDPartyPresets = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_turn_order_and_status_ux.js === */
 /* M5_R47 + M6_B06_R169: In-Combat Turn-Order Preview Strip & Status Stack Clarity Helper (ZH/EN Parity) */
 (function (global) {
@@ -13091,15 +13121,20 @@
   function isEnLocale(opts) {
     if (opts && typeof opts.forceEn === 'boolean') return opts.forceEn;
     try {
-      if (global && typeof global.DD_LANG === 'string') return global.DD_LANG.toLowerCase().indexOf('en') === 0;
-      if (global && typeof global.__DD_LANG === 'string') return global.__DD_LANG.toLowerCase().indexOf('en') === 0;
-      if (global && global.DDLang && typeof global.DDLang.getLang === 'function') return String(global.DDLang.getLang()).toLowerCase().indexOf('en') === 0;
+      if (global && global.G && typeof global.G.lang === 'string' && global.G.lang) return /^en/i.test(global.G.lang);
+      if (global && typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (global && typeof global.DD_LANG === 'string' && global.DD_LANG) return /^en/i.test(global.DD_LANG);
+      if (global && typeof global.__DD_LANG === 'string' && global.__DD_LANG) return /^en/i.test(global.__DD_LANG);
+      if (global && global.DDLang && typeof global.DDLang.getLang === 'function') {
+        var lg = global.DDLang.getLang();
+        if (lg) return /^en/i.test(String(lg));
+      }
       if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) {
-        return String(document.documentElement.lang).toLowerCase().indexOf('en') === 0;
+        return /^en/i.test(document.documentElement.lang);
       }
       if (typeof localStorage !== 'undefined') {
-        var saved = localStorage.getItem('dd_lang') || localStorage.getItem('overload_dd_lang_v1') || localStorage.getItem('overload_dd_lang');
-        if (saved) return String(saved).toLowerCase().indexOf('en') === 0;
+        var saved = localStorage.getItem('overload_dd_lang_v1') || localStorage.getItem('dd_lang') || localStorage.getItem('overload_dd_lang');
+        if (saved) return /^en/i.test(saved);
       }
     } catch (_) {}
     return false;
@@ -13220,7 +13255,6 @@
   global.DDTurnOrderStatusUX = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_squad_power_gear.js === */
 /* M5_R48: Squad Combat Power Readout & 1-Tap Full-Party Auto-Equip */
 (function (global) {
@@ -13379,7 +13413,6 @@
   global.DDSquadPowerGear = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_expedition_readiness_guard.js === */
 /* ============================================================================
    M5_R50: Expedition Readiness Guard & 1-Tap Tavern/Sanitarium Redirect
@@ -13569,7 +13602,6 @@
     renderReadinessGuardBar: renderReadinessGuardBar,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_vault_batch_salvage.js === */
 /* ============================================================================
    M5_R51: Blacksmith Vault Batch-Salvage & Rarity Quick-Filter
@@ -13739,7 +13771,6 @@
     renderVaultSalvageBar: renderVaultSalvageBar,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_squad_recovery_bar.js === */
 /* ============================================================================
    M5_R52: One-Tap Squad Recovery & Cost Preview (Sanitarium + Tavern)
@@ -13993,7 +14024,6 @@
     renderTavernRecoveryBar: renderTavernRecoveryBar,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_expedition_intel_bar.js === */
 /* ============================================================================
    M5_R53: Expedition Difficulty Intel & Supply Fee Preview Bar
@@ -14149,7 +14179,6 @@
     renderExpeditionIntelBar: renderExpeditionIntelBar,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_guild_squad_upgrade.js === */
 /* ============================================================================
    M5_R54: Guild One-Tap Squad Skill Upgrade Bar
@@ -14325,7 +14354,6 @@
     renderGuildSquadUpgradeBar: renderGuildSquadUpgradeBar,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_roster_filter_bar.js === */
 /* ============================================================================
    M5_R55: Roster Filter, Smart Sort & Healthy Squad Auto-Fill Bar
@@ -14540,7 +14568,6 @@
     renderRosterToolbar: renderRosterToolbar,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_codex_quick_search.js === */
 /**
  * Overload: Chibi-Dungeon — M5_R56 Codex Quick Search & Multi-Tab Filter Bar
@@ -14565,14 +14592,17 @@
 
   function isEnglish() {
     try {
+      if (global && global.G && typeof global.G.lang === 'string' && global.G.lang) return /^en/i.test(global.G.lang);
+      if (global && typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (global && typeof global.DD_LANG === 'string' && global.DD_LANG) return /^en/i.test(global.DD_LANG);
       if (typeof document !== 'undefined') {
-        if (document.documentElement && document.documentElement.lang === 'en') return true;
+        if (document.documentElement && document.documentElement.lang) return /^en/i.test(document.documentElement.lang);
         var bh = document.getElementById('btnLangHamlet');
         if (bh && /中文/.test(bh.textContent || '')) return true;
         var bs = document.getElementById('btnLangStage');
         if (bs && /中/.test(bs.textContent || '')) return true;
       }
-      return !!(global && global.G && global.G.lang === 'en');
+      return false;
     } catch (_) {
       return false;
     }
@@ -14851,7 +14881,6 @@
 
   initBindings();
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_dungeon_loot_summary.js === */
 /**
  * Overload: Chibi-Dungeon — M5_R57 Dungeon Loot Haul Summary, Rarity Color-Coding & Live Bag Counter
@@ -15054,7 +15083,6 @@
     syncLootTabBadge: syncLootTabBadge
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_floor_intel_hud.js === */
 /**
  * Overload: Chibi-Dungeon — M5_R58 Dungeon Floor Intel & Adjacent Room Quick-Travel Bar
@@ -15273,7 +15301,6 @@
     mountFloorIntel: mountFloorIntel
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_supply_triage_bar.js === */
 /**
  * Overload: Chibi-Dungeon — M5_R59 Dungeon Supply Target Selector & Smart Triage Strip
@@ -15517,7 +15544,6 @@
     mountSupplyTriage: mountSupplyTriage
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_settings_save_summary.js === */
 /**
  * Overload: Chibi-Dungeon — M5_R60 Settings Save Health Snapshot & Active Mod Impact Summary Bar
@@ -15688,7 +15714,6 @@
     mount: mount
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_blacksmith_batch_enhance.js === */
 /**
  * Overload: Chibi-Dungeon — M5_R61 Blacksmith One-Tap Hero Gear Batch-Enhance (+1 All) Bar
@@ -15949,7 +15974,6 @@
     mount: mount
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_region_card_intel.js === */
 /* M5_R62: Expedition 7-Region Card Boss, Set-Drop & Torch-Drain Tactical Intel
  * Enriches each region card inside #regionMapGrid with:
@@ -16249,7 +16273,6 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_hamlet_facility_preview.js === */
 /* M5_R63: Hamlet Facility Next-Level Preview, Resource Shortage Readout & 44px Touch Upgrade Enhancement
  * Enriches #hamletFacilitiesBar rendered by renderHamletFacilitiesBar():
@@ -16298,16 +16321,18 @@
       maxTotalLv += maxLv;
       if (canUpgrade) upgradableCount++;
 
+      var isEn = (state && typeof state.lang === 'string' && state.lang) ? /^en/i.test(state.lang) : !!(typeof G !== 'undefined' && G && G.lang === 'en');
       plans.push({
         id: f.id,
         zh: f.zh || f.id,
+        en: f.en || f.zh || f.id,
         icon: f.icon || '🏰',
         lv: lv,
         maxLv: maxLv,
         isMax: isMax,
         progressPct: Math.round((lv / maxLv) * 100),
-        curDesc: typeof f.descByLv === 'function' ? String(f.descByLv(lv) || '') : '',
-        nextDesc: (!isMax && typeof f.descByLv === 'function') ? String(f.descByLv(lv + 1) || '') : '',
+        curDesc: (isEn && typeof f.descByLvEn === 'function') ? String(f.descByLvEn(lv) || '') : (typeof f.descByLv === 'function' ? String(f.descByLv(lv) || '') : ''),
+        nextDesc: !isMax ? ((isEn && typeof f.descByLvEn === 'function') ? String(f.descByLvEn(lv + 1) || '') : (typeof f.descByLv === 'function' ? String(f.descByLv(lv + 1) || '') : '')) : '',
         costGold: costGold,
         costHeirlooms: costHeirlooms,
         needGold: needGold,
@@ -16471,7 +16496,6 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_party_synergy_and_rank_bar.js === */
 /* M5_R64: Party Formation Fit, Affiliation Aura Breakdown & One-Tap Optimal Rank Auto-Sort Bar
  * Mounts #ddPartySynergyRankBar right above #rosterGrid (without touching .hamlet-footer height):
@@ -16788,7 +16812,6 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_hero_path_delta_and_party_strip.js === */
 /* M5_R65: Hero Path Party Quick-Switch Strip & Live Stat-Delta Comparison Chips
  * Enriches #campHeroPathsSection rendered by renderCampHeroPathsSection():
@@ -17063,7 +17086,6 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_campfire_triage_advisor.js === */
 /* M5_R66: Dungeon Campfire Squad Triage Strip & One-Tap Smart Camp Plan
  * Enriches the active campfire card inside renderExplorationProp() when exp.activeCamp is open:
@@ -17311,7 +17333,6 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_blacksmith_reforge_diff.js === */
 /* M5_R67: Blacksmith Affix Reforge Before/After Diff Strip, Affordable Rolls Counter & 44px Lock Pills
  * Enriches the 'reforge' sub-tab inside renderBlacksmith():
@@ -17556,7 +17577,6 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_prep_ward_polish.js === */
 /* M5_R68: Sanitarium One-Tap Squad Resistance Tonic (+12% RES),
  * Tavern Weekly Rest Capacity & Stress Risk Triage Strip, Party-First Badges & 44px Facility Touch Targets.
@@ -17897,7 +17917,6 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_codex_browser.js === */
 /* M5_R69: Interactive 4-Tab Codex Browser (Terms / Equipment Sets / Class Relics / Boss Compendium)
  * Upgrades #glossaryModal (#tabCodex / #btnGlossaryHamlet) with:
@@ -18274,7 +18293,6 @@
     }
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_stagecoach_recruit_advisor.js === */
 /* Overload Chibi-Dungeon — M5_R70 Stagecoach Recruit Advisor
  * Pure-data recruit fit scoring against real DD_HEROES/DD_REACTIONS + ownership/role/synergy chips + live filter bar.
@@ -18876,7 +18894,6 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_stairs_and_peddler_advisor.js === */
 /* Overload Chibi-Dungeon — M5_R71 Abyss Stairs Risk Advisor & Peddler Stock Bar
  * Pure-data descent readiness assessment (Safe / Caution / Extract) + 1-tap stair ration heal + peddler live inventory shortage bar.
@@ -19274,7 +19291,6 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_corridor_hazard_intel.js === */
 /* Overload Chibi-Dungeon — M5_R72 Corridor Hazard & Track Intel
  * Pure-data consequence previews for Collapsed Rubble (obstacle), Floor Trap (trap), and Corridor Track progress pill.
@@ -19566,7 +19582,6 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_combat_tactical_preview.js === */
 /* M5_R76: Real-Time Skill Tactical Preview Bar + Post-Defeat Build Diagnostic Advisor (Standalone Additive Module) */
 (function (global) {
@@ -19993,7 +20008,6 @@
   global.DDCombatTacticalPreview = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_victory_mvp_summary.js === */
 /* M5_R77: Victory Battle Telemetry & MVP Summary Card (Standalone Additive UI Module) */
 (function (global) {
@@ -20028,13 +20042,19 @@
   function isEn() {
     try {
       if (global.G && global.G.lang) return String(global.G.lang).toLowerCase().indexOf('en') === 0;
-      if (global.DD_LANG === 'en' || global.__DD_LANG__ === 'en') return true;
+      if (typeof global.DD_LANG === 'string') return /^en/i.test(global.DD_LANG);
+      if (typeof global.__DD_LANG === 'string') return /^en/i.test(global.__DD_LANG);
+      if (typeof global.__DD_LANG__ === 'string') return /^en/i.test(global.__DD_LANG__);
       if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl) return /^en/i.test(dl);
         var langBtn = document.getElementById('btnLangHamlet') || document.getElementById('btnLangStage');
         if (langBtn && /中文/.test(langBtn.textContent || '')) return true;
-        if (document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
       }
-      if (global.localStorage && global.localStorage.getItem('dd_lang') === 'en') return true;
+      if (global.localStorage) {
+        var saved = global.localStorage.getItem('dd_lang') || global.localStorage.getItem('overload_dd_lang_v1');
+        if (saved) return /^en/i.test(saved);
+      }
     } catch (_) {}
     return false;
   }
@@ -20220,7 +20240,6 @@
   global.DDVictoryMvpSummary = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_embark_readiness_banner.js === */
 /* M5_R78: Hamlet Pre-Embark Squad Readiness & Elemental Coverage Strip (Standalone Additive Module) */
 (function (global) {
@@ -20236,12 +20255,20 @@
         if (s && (s.lang === 'en' || s.lang === 'zh')) return s.lang === 'en';
       }
       if (global.G && global.G.lang) return String(global.G.lang).toLowerCase().indexOf('en') === 0;
+      if (typeof global.DD_LANG === 'string') return /^en/i.test(global.DD_LANG);
+      if (typeof global.__DD_LANG === 'string') return /^en/i.test(global.__DD_LANG);
+      if (typeof global.__DD_LANG__ === 'string') return /^en/i.test(global.__DD_LANG__);
       if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl) return /^en/i.test(dl);
         var langBtn = document.getElementById('btnLangHamlet') || document.getElementById('btnLangStage');
         if (langBtn && /中文/.test(langBtn.textContent || '')) return true;
-        if (document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
       }
-      return !!(global.localStorage && global.localStorage.getItem('dd_lang') === 'en');
+      if (global.localStorage) {
+        var saved = global.localStorage.getItem('dd_lang') || global.localStorage.getItem('overload_dd_lang_v1');
+        if (saved) return /^en/i.test(saved);
+      }
+      return false;
     } catch (_) {
       return false;
     }
@@ -20381,7 +20408,6 @@
   global.DDEmbarkReadinessBanner = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_torch_tier_intel.js === */
 /* M5_R79: Dungeon Torch Light-Tier Real-Time Modifiers & Threshold Popover (Standalone Additive Module) */
 (function (global) {
@@ -20455,13 +20481,19 @@
   function isEn() {
     try {
       if (global.G && global.G.lang) return String(global.G.lang).toLowerCase().indexOf('en') === 0;
-      if (global.DD_LANG === 'en' || global.__DD_LANG === 'en') return true;
+      if (typeof global.DD_LANG === 'string') return /^en/i.test(global.DD_LANG);
+      if (typeof global.__DD_LANG === 'string') return /^en/i.test(global.__DD_LANG);
+      if (typeof global.__DD_LANG__ === 'string') return /^en/i.test(global.__DD_LANG__);
       if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl) return /^en/i.test(dl);
         var langBtn = document.getElementById('btnLangHamlet') || document.getElementById('btnLangStage');
         if (langBtn && /中文/.test(langBtn.textContent || '')) return true;
-        if (document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
       }
-      if (global.localStorage && global.localStorage.getItem('dd_lang') === 'en') return true;
+      if (global.localStorage) {
+        var saved = global.localStorage.getItem('dd_lang') || global.localStorage.getItem('overload_dd_lang_v1');
+        if (saved) return /^en/i.test(saved);
+      }
     } catch (_) {}
     return false;
   }
@@ -20612,7 +20644,6 @@
   global.DDTorchTierIntel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_sanctuary_evo_advisor.js === */
 /* M5_R80: Sanctuary Evolution Progress & Squad Unspent-Evo Advisor (Standalone Additive Module) */
 (function (global) {
@@ -20623,13 +20654,19 @@
   function isEn() {
     try {
       if (global.G && global.G.lang) return String(global.G.lang).toLowerCase().indexOf('en') === 0;
-      if (global.DD_LANG === 'en' || global.__DD_LANG === 'en') return true;
+      if (typeof global.DD_LANG === 'string') return /^en/i.test(global.DD_LANG);
+      if (typeof global.__DD_LANG === 'string') return /^en/i.test(global.__DD_LANG);
+      if (typeof global.__DD_LANG__ === 'string') return /^en/i.test(global.__DD_LANG__);
       if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl) return /^en/i.test(dl);
         var langBtn = document.getElementById('btnLangHamlet') || document.getElementById('btnLangStage');
         if (langBtn && /中文/.test(langBtn.textContent || '')) return true;
-        if (document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
       }
-      if (global.localStorage && global.localStorage.getItem('dd_lang') === 'en') return true;
+      if (global.localStorage) {
+        var saved = global.localStorage.getItem('dd_lang') || global.localStorage.getItem('overload_dd_lang_v1');
+        if (saved) return /^en/i.test(saved);
+      }
     } catch (_) {}
     return false;
   }
@@ -20773,7 +20810,6 @@
   global.DDSanctuaryEvoAdvisor = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_gear_compare_delta.js === */
 /* M5_R81: Blacksmith Selected-Hero Gear Gap & Vault Item Delta Comparator (Standalone Additive Module) */
 (function (global) {
@@ -20808,13 +20844,19 @@
   function isEn() {
     try {
       if (global.G && global.G.lang) return String(global.G.lang).toLowerCase().indexOf('en') === 0;
-      if (global.DD_LANG === 'en' || global.__DD_LANG === 'en') return true;
+      if (typeof global.DD_LANG === 'string') return /^en/i.test(global.DD_LANG);
+      if (typeof global.__DD_LANG === 'string') return /^en/i.test(global.__DD_LANG);
+      if (typeof global.__DD_LANG__ === 'string') return /^en/i.test(global.__DD_LANG__);
       if (typeof document !== 'undefined') {
+        var dl = document.documentElement && document.documentElement.lang;
+        if (dl) return /^en/i.test(dl);
         var langBtn = document.getElementById('btnLangHamlet') || document.getElementById('btnLangStage');
         if (langBtn && /中文/.test(langBtn.textContent || '')) return true;
-        if (document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
       }
-      if (global.localStorage && global.localStorage.getItem('dd_lang') === 'en') return true;
+      if (global.localStorage) {
+        var saved = global.localStorage.getItem('dd_lang') || global.localStorage.getItem('overload_dd_lang_v1');
+        if (saved) return /^en/i.test(saved);
+      }
     } catch (_) {}
     return false;
   }
@@ -21007,7 +21049,6 @@
   global.DDGearCompareDelta = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_m5_r93_mobile_subtraction.js === */
 /* M5_B07D_R93: Mobile First-Screen Subtraction & First-3-Minutes Clean UX
  * Strictly mobile-scoped (<= 768px). Preserves 100% of features via 1-tap <details> folds
@@ -21184,7 +21225,6 @@
 
   window.DDM5R93MobileSubtraction = { apply: applyMobileSubtraction };
 })();
-
 /* === MODULE: dd_rpg/dd_abyss_prestige.js === */
 /* M5_R42: Abyssal Uncapped Resource Sink & Post-Champion-3 Prestige Soft-Reset Legacy Talents */
 (function (global) {
@@ -21192,9 +21232,14 @@
 
   function isEnLang() {
     try {
-      if (global.DD_LANG === 'en') return true;
-      if (typeof localStorage !== 'undefined' && localStorage.getItem('dd_lang') === 'en') return true;
-      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') return true;
+      if (global && global.G && typeof global.G.lang === 'string' && global.G.lang) return /^en/i.test(global.G.lang);
+      if (global && typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (global && typeof global.DD_LANG === 'string' && global.DD_LANG) return /^en/i.test(global.DD_LANG);
+      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) return /^en/i.test(document.documentElement.lang);
+      if (typeof localStorage !== 'undefined') {
+        const saved = localStorage.getItem('overload_dd_lang_v1') || localStorage.getItem('dd_lang');
+        if (saved) return /^en/i.test(saved);
+      }
     } catch (_) {}
     return false;
   }
@@ -21794,7 +21839,6 @@
   global.DDAbyssPrestige = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_changelog_and_funnel.js === */
 /* M5_R43 + M6_B18_R181: Bilingual Version Changelog Modal & 100% Local Anonymous Funnel Stats Panel */
 (function (global) {
@@ -22267,7 +22311,6 @@
   global.DDChangelogFunnel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
 /* === MODULE: dd_rpg/dd_audio_keyboard_ux.js === */
 /* M5_R44: Procedural WebAudio Combat Layering & Keyboard Shortcut Accessibility UX */
 (function (global) {
@@ -22285,9 +22328,14 @@
   let _cueCount = 0;
   function _isEn() {
     try {
-      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') return true;
-      if (global.localStorage && global.localStorage.getItem('dd_lang') === 'en') return true;
-      if (global.__DD_LANG__ === 'en') return true;
+      if (global && global.G && typeof global.G.lang === 'string' && global.G.lang) return /^en/i.test(global.G.lang);
+      if (global && typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (global && typeof global.DD_LANG === 'string' && global.DD_LANG) return /^en/i.test(global.DD_LANG);
+      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) return /^en/i.test(document.documentElement.lang);
+      if (global && global.localStorage) {
+        const saved = global.localStorage.getItem('overload_dd_lang_v1') || global.localStorage.getItem('dd_lang');
+        if (saved) return /^en/i.test(saved);
+      }
     } catch (_) {}
     return false;
   }

@@ -24,8 +24,11 @@
       var api = window.__DD_M5_R37_API__;
       if (api && typeof api.getGameState === 'function') {
         var g = api.getGameState();
-        if (g && g.lang === 'en') return true;
+        if (g && (g.lang === 'en' || g.lang === 'zh')) return g.lang === 'en';
       }
+      if (window.G && typeof window.G.lang === 'string' && window.G.lang) return /^en/i.test(window.G.lang);
+      if (typeof window.__DD_LANG__ === 'string' && window.__DD_LANG__) return /^en/i.test(window.__DD_LANG__);
+      if (document.documentElement && document.documentElement.lang) return /^en/i.test(document.documentElement.lang);
       var btn = document.getElementById('btnLangHamlet');
       if (btn && /(中文|中\s*$)/.test((btn.textContent || '').trim())) return true;
     } catch (_) {}

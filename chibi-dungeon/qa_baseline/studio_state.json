@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "engine": "overload-auto-studio",
-  "remote_baseline": "f7b45ff",
+  "remote_baseline": "6bf45a4",
   "active_milestone": "M6",
   "completed_milestones": [
     "Baseline(1c76904)",
@@ -127,11 +127,11 @@
     "M6_B24_R172_DDOOR_HITBOX_AND_LANDSCAPE_HUD": "SEALED on origin/main f7b45ffd: surgically cherry-picked Blue M6_B41_R204 into dd_base.css (Death's Door tremble isolated to inner .chibi4k-puppet/img.unit-sprite for stationary mobile tap hitbox + 844x390 landscape HUD 3-col layout hiding redundant #mobileHudTabs) while preserving P0 #ddSettlementOverlay z-index:2400; synced sw.js/index.html -> m6r172.",
     "M6_B25_R173_60SKILLS_EN_AND_MECH_TOAST_LANDSCAPE": "SEALED on origin/main f7b45ffd: surgically merged Blue M6_B42_R205 (60 hero skills & 12 fixedPassives EN + in-combat HUD EN wiring while preserving 8 sd_work Redline #2 & VFX/settlement) + M6_B43_R206 (844x390 landscape centered .dd-mech-toast-host & settlement hide + dd_mech_feedback_bridge isEnLocale); synced sw.js/index.html -> m6r173."
   },
-  "last_round": "M6_B32_R180_PRIMITIVES_AND_CORE5_LIVE_LANG_SYNC",
-  "cumulative_zip": "overload_chibi_m6_b32_r180_primitives_and_core5_live_lang_sync_274contracts_f7b45ff.zip",
-  "updated_at_utc": "2026-12-18T13:04:14Z",
+  "last_round": "M6_B44_R192_COMBAT_ENGINE_REACTIONS_BOSS_TELEGRAPHS_EN",
+  "cumulative_zip": "overload_chibi_m6_b44_r192_combat_engine_reactions_boss_telegraphs_en_274contracts_6bf45a4.zip",
+  "updated_at_utc": "2026-12-18T17:31:22Z",
   "base_commit": "adb56fc",
-  "latest_zip": "overload_chibi_m6_b32_r180_primitives_and_core5_live_lang_sync_274contracts_f7b45ff.zip",
+  "latest_zip": "overload_chibi_m6_b44_r192_combat_engine_reactions_boss_telegraphs_en_274contracts_6bf45a4.zip",
   "latest_ci": {
     "passed": true,
     "strict_passed": true,
@@ -578,10 +578,10 @@
         "m960": 4.0,
         "m480": 4.0
       },
-      "effective_foot_px": 70.8,
-      "floor_band_px": 78.0,
+      "effective_foot_px": 75.8,
+      "floor_band_px": 80.4,
       "checks_ok": [
-        "pixel_geometry_mobile_grounding_ok(foot=70.8px<=band=78.0px,pad=3.91%)"
+        "pixel_geometry_mobile_grounding_ok(foot=75.8px<=band=80.4px,pad=3.91%)"
       ],
       "failures": []
     },
@@ -591,12 +591,12 @@
       "dead_count": 0
     },
     "timestamp": "2026-12-17T04:05:04Z",
-    "round": "M6_B32_R180_PRIMITIVES_AND_CORE5_LIVE_LANG_SYNC",
+    "round": "M6_B44_R192_COMBAT_ENGINE_REACTIONS_BOSS_TELEGRAPHS_EN",
     "rig_pixels_ok": 87,
-    "zip": "overload_chibi_m6_b32_r180_primitives_and_core5_live_lang_sync_274contracts_f7b45ff.zip",
+    "zip": "overload_chibi_m6_b44_r192_combat_engine_reactions_boss_telegraphs_en_274contracts_6bf45a4.zip",
     "static_contracts_passed": true,
     "static_contracts_count": 238,
-    "latest_zip": "overload_chibi_m6_b32_r180_primitives_and_core5_live_lang_sync_274contracts_f7b45ff.zip",
+    "latest_zip": "overload_chibi_m6_b44_r192_combat_engine_reactions_boss_telegraphs_en_274contracts_6bf45a4.zip",
     "base_commit": "ef3cabf",
     "runtime_checks_count": 36,
     "contracts_breakdown": "238 static + 36 runtime",
@@ -1664,7 +1664,7 @@
       "playwright_strict": "21/21"
     }
   ],
-  "latest_round": "M6_B32_R180_PRIMITIVES_AND_CORE5_LIVE_LANG_SYNC",
+  "latest_round": "M6_B44_R192_COMBAT_ENGINE_REACTIONS_BOSS_TELEGRAPHS_EN",
   "redteam_defects": [],
   "open_defects": [],
   "r23_summary": {
@@ -1905,8 +1905,8 @@
   "audit_pixel_grounding": {
     "passed": true,
     "bg_count": 9,
-    "sprite_count": 18,
-    "avg_sprite_pad_pct": 3.81,
+    "sprite_count": 15,
+    "avg_sprite_pad_pct": 3.79,
     "max_sprite_pad_pct": 3.91,
     "min_bg_floor_pct": 7.2,
     "avg_bg_floor_pct": 17.9,
@@ -1915,10 +1915,10 @@
       "m960": 4.0,
       "m480": 4.0
     },
-    "effective_foot_px": 75.8,
-    "floor_band_px": 80.4,
+    "effective_foot_px": 70.8,
+    "floor_band_px": 78.0,
     "checks_ok": [
-      "pixel_geometry_mobile_grounding_ok(foot=63.8px<=band=80.4px,pad=3.91%)"
+      "pixel_geometry_mobile_grounding_ok(foot=70.8px<=band=78.0px,pad=3.91%)"
     ],
     "failures": []
   },
@@ -2343,7 +2343,7 @@
     }
   },
   "updated_at": "2026-12-17T04:05:04Z",
-  "last_zip": "overload_chibi_m6_b32_r180_primitives_and_core5_live_lang_sync_274contracts_f7b45ff.zip",
+  "last_zip": "overload_chibi_m6_b44_r192_combat_engine_reactions_boss_telegraphs_en_274contracts_6bf45a4.zip",
   "m4_r53_summary": {
     "slice": "M4_R53_B2_QWEN_WENXIN",
     "heroes_rebuilt": [
@@ -2363,7 +2363,7 @@
       "chibi-dungeon/qa_baseline/studio_state.json"
     ]
   },
-  "current_round": "M6_B32_R180_PRIMITIVES_AND_CORE5_LIVE_LANG_SYNC",
+  "current_round": "M6_B44_R192_COMBAT_ENGINE_REACTIONS_BOSS_TELEGRAPHS_EN",
   "latest_summary": "Absorbed Pipeline A R145 + R146 (zero home-screen additions, zero balance changes, zero new exports): localized all 11 battlefield tile zones, 12 unit stances, delayed fuse fallback, and 3 unit-link tether labels in dd_battlefield_primitives.js, and localized all 15 Heroes x 5 Stage-2 Ultimate Awakenings (75/75) in dd_skill_evolution.js getStage2QualitativeBranch using 5-source #btnLangHamlet detection while keeping static catalogs and ZH mode intact. Rebuilt dd_core_data.bundle.js (27 mods) & dd_combat_systems.bundle.js (26 mods), bumped index.html (?v=m5r138, 441 lines). Full Playwright --strict 21/21 + 31/31 balance + 274/274 contracts green.",
   "last_completed_task": "M5_B07AW_R138_EN_BATTLEFIELD_PRIMITIVES_AND_75_STAGE2",
   "m5_r21_primitive_callout_and_save_zh": {
@@ -2713,7 +2713,7 @@
     "vfx_wave_2b"
   ],
   "last_summary": "M6_B25_R173 sealed on origin/main f7b45ffd: surgically merged Blue M6_B42_R205 (60 hero skills & 12 passives EN HUD) + M6_B43_R206 (mech-toast landscape/settlement fix & EN bridge) while preserving all 4 permanent redlines + sw.js Network-First & ?v=m6r173.",
-  "last_updated_utc": "2026-12-18T13:04:14Z",
-  "sw_cache_version": "m6r180",
-  "summary": "M6_B32_R180_PRIMITIVES_AND_CORE5_LIVE_LANG_SYNC sealed on origin/main f7b45ff: merged Blue M6_B55_R218 (dd_battlefield_primitives.js mid-combat live ZH<->EN resync for active tile zones & unit links) and M6_B56_R219 (non-sticky ZH<->EN language detection across 5 core mech modules: dd_relic_mechs, dd_set_mechs, dd_boss_ai_mechs, dd_hero_evo_matrix, dd_skill_evolution), rebuilt dd_core_data.bundle.js & dd_combat_systems.bundle.js, and synced sw.js Network-First <-> index.html ?v=m6r180."
+  "last_updated_utc": "2026-12-18T17:31:22Z",
+  "sw_cache_version": "m6r192",
+  "summary": "M6_B44_R192_COMBAT_ENGINE_REACTIONS_BOSS_TELEGRAPHS_EN sealed on origin/main 6bf45a4 (cumulative over M6_B33_R181..M6_B43_R191): merged Blue M6_B70_R233 (clean superset of B65+B69 on dd_combat_engine.js) adding full EN/ZH localization for all 14 BOSS_PHASE_TELEGRAPHS (7 regions x 2 tiers: .en, .counterHintEn, envAffix.en) and 12 core battle logs (Elemental Reaction detonation, Elemental Chain, Hex Backlash, Interrupt, High-Threat Charge, Tidal Shield/Absorbed, BOSS Telegraph I/II, Phase 2 Awakening, Immortal Bulwark); rebuilt dd_combat_systems.bundle.js from disk and synced sw.js Network-First <-> index.html ?v=m6r192."
 }

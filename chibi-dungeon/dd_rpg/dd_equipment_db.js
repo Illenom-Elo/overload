@@ -1248,7 +1248,7 @@
 
   function formatItemRollQualityBadge(item, opts) {
     if (!item || typeof item !== 'object') return null;
-    const isEn = !!(opts && opts.forceEn);
+    const isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     const rawPct = Number(item.rollPct != null ? item.rollPct : (item.rollQuality != null ? item.rollQuality : computeEquipRollQuality(item)));
     const pct = Number.isFinite(rawPct) ? Math.max(0, Math.min(100, Math.round(rawPct))) : 50;
     let grade = 'B', color = '#94a3b8', labelZh = 'B 待重铸', labelEn = 'B Reforge';
@@ -1268,7 +1268,7 @@
 
   function summarizeEquipPowerProfile(hero, opts) {
     if (!hero || typeof hero !== 'object') return null;
-    const isEn = !!(opts && opts.forceEn);
+    const isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     const eq = hero.equip || hero.equipment || {};
     const slotIds = Object.keys(eq).length ? Object.keys(eq) : ['weapon', 'armor', 'trinket1', 'trinket2'];
     let equippedCount = 0, rollSum = 0, implicitCount = 0, totalScore = 0;
@@ -1313,7 +1313,7 @@
   }
 
   function computeVaultSalvagePlan(vaultItems, equippedIds, opts) {
-    const isEn = !!(opts && opts.forceEn);
+    const isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     const keepRollMin = Math.max(50, Math.min(95, Number((opts && opts.keepRollMin) || 75)));
     const eqSet = Object.create(null);
     if (Array.isArray(equippedIds)) {
@@ -1413,7 +1413,7 @@
   }
 
   function computeTargetFarmAdvisor(hero, opts) {
-    const isEn = !!(opts && opts.forceEn);
+    const isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     const h = (hero && typeof hero === 'object') ? hero : {};
     const heroId = String(h.id || h.heroId || '').trim();
     const roleHint = String((opts && opts.role) || h.role || h.archetype || '').toLowerCase();
@@ -1479,7 +1479,7 @@
 
 
   function detectRosterUpgrades(droppedItems, roster, opts) {
-    const isEn = !!(opts && opts.forceEn);
+    const isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     const drops = Array.isArray(droppedItems) ? droppedItems.filter(it => it && typeof it === 'object') : [];
     const heroes = Array.isArray(roster) ? roster.filter(h => h && typeof h === 'object') : [];
     const upgrades = [];
@@ -1523,7 +1523,7 @@
 
   // H14-6: Compute optimal Best-in-Slot upgrade plan respecting 10-slot compatibility, heroRestrict, 2-item Soul Infuse cap, and non-stacking Boss Implicits
   function computeBestInSlotLoadout(hero, vaultItems, opts) {
-    const isEn = !!(opts && opts.forceEn);
+    const isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     const maxSoulInfused = Math.max(0, Number((opts && opts.maxSoulInfused != null) ? opts.maxSoulInfused : 2));
     const empty = {
       ok: true,

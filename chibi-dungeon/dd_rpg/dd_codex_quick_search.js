@@ -21,14 +21,17 @@
 
   function isEnglish() {
     try {
+      if (global && global.G && typeof global.G.lang === 'string' && global.G.lang) return /^en/i.test(global.G.lang);
+      if (global && typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (global && typeof global.DD_LANG === 'string' && global.DD_LANG) return /^en/i.test(global.DD_LANG);
       if (typeof document !== 'undefined') {
-        if (document.documentElement && document.documentElement.lang === 'en') return true;
+        if (document.documentElement && document.documentElement.lang) return /^en/i.test(document.documentElement.lang);
         var bh = document.getElementById('btnLangHamlet');
         if (bh && /中文/.test(bh.textContent || '')) return true;
         var bs = document.getElementById('btnLangStage');
         if (bs && /中/.test(bs.textContent || '')) return true;
       }
-      return !!(global && global.G && global.G.lang === 'en');
+      return false;
     } catch (_) {
       return false;
     }

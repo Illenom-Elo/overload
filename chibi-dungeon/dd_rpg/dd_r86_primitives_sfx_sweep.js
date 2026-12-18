@@ -7,14 +7,19 @@
   function _isEn() {
     try {
       if (global && global.__DD_TEST_LANG__) return global.__DD_TEST_LANG__ === 'en';
-      if (global && (global.__DD_LANG__ === 'en' || global.__DD_LANG === 'en' || global.DD_LANG === 'en')) return true;
-      if (global && global.G && global.G.lang === 'en') return true;
+      if (global && global.G && typeof global.G.lang === 'string' && global.G.lang) return /^en/i.test(global.G.lang);
+      if (global && typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (global && typeof global.__DD_LANG === 'string' && global.__DD_LANG) return /^en/i.test(global.__DD_LANG);
+      if (global && typeof global.DD_LANG === 'string' && global.DD_LANG) return /^en/i.test(global.DD_LANG);
       if (typeof document !== 'undefined') {
-        if (document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+        if (document.documentElement && document.documentElement.lang) return /^en/i.test(document.documentElement.lang);
         const btn = document.getElementById('btnLangHamlet');
         if (btn && /中文|ZH/i.test(btn.textContent || '')) return true;
       }
-      if (typeof localStorage !== 'undefined' && (/^en/i.test(localStorage.getItem('overload_dd_lang_v1') || '') || /^en/i.test(localStorage.getItem('dd_lang') || ''))) return true;
+      if (typeof localStorage !== 'undefined') {
+        const saved = localStorage.getItem('overload_dd_lang_v1') || localStorage.getItem('dd_lang');
+        if (saved) return /^en/i.test(saved);
+      }
     } catch (_) {}
     return false;
   }

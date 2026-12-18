@@ -1012,7 +1012,7 @@
   function scoutRegionBestiaryProfile(regionId, monstersList, opts) {
     if (typeof regionId !== 'string' || !regionId || !Object.prototype.hasOwnProperty.call(DD_REGION_BY_ID, regionId) || !DD_REGION_BY_ID[regionId]) return null;
     const reg = DD_REGION_BY_ID[regionId];
-    const isEn = !!(opts && opts.forceEn);
+    const isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     const pool = Array.isArray(monstersList) ? monstersList : (Array.isArray(global && global.DD_MONSTERS) ? global.DD_MONSTERS : []);
     const mobs = pool.filter(m => m && m.region === regionId);
     const counts = { normal: 0, elite: 0, boss: 0, total: mobs.length };
@@ -1123,7 +1123,7 @@
   }
 
   function summarizeRegionLootProfile(regionId, opts) {
-    const isEn = !!(opts && opts.forceEn);
+    const isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     const rid = (typeof regionId === 'string' && Object.prototype.hasOwnProperty.call(DD_REGION_BY_ID, regionId)) ? regionId : null;
     if (!rid) {
       return {
@@ -1162,7 +1162,7 @@
 
 
   function getRegionBossDossier(regionId, opts) {
-    const isEn = !!(opts && opts.forceEn);
+    const isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     const rid = (typeof regionId === 'string' && Object.prototype.hasOwnProperty.call(DD_REGION_BY_ID, regionId)) ? regionId : '';
     if (!rid) return { ok: false, regionId: '', bosses: [], bossImplicits: [], weakestResists: [], summaryText: '' };
     const reg = DD_REGION_BY_ID[rid];

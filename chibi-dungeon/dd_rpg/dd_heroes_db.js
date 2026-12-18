@@ -3411,7 +3411,7 @@
     });
   }
   function computeOptimalFormationOrder(party, opts) {
-    const isEn = !!(opts && opts.forceEn);
+    const isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     const heroes = Array.isArray(party) ? party.filter(Boolean).slice(0, 4) : [];
     if (!heroes.length) return null;
 
@@ -3540,7 +3540,7 @@
   }
 
   function summarizeHeroIdentityCard(heroId, opts) {
-    const isEn = !!(opts && opts.forceEn);
+    const isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     const id = (typeof heroId === 'string' && Object.prototype.hasOwnProperty.call(DD_HERO_BY_ID, heroId)) ? heroId : null;
     if (!id) return null;
     const h = DD_HERO_BY_ID[id];
@@ -3589,7 +3589,7 @@
   }
 
   function recommendHeroesForRole(roleKey, opts) {
-    const isEn = !!(opts && opts.forceEn);
+    const isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     const key = String(roleKey || 'direct_crit').trim().toLowerCase();
     const limit = Math.max(1, Math.min(15, (opts && opts.limit != null && Number.isFinite(Number(opts.limit))) ? Math.floor(Number(opts.limit)) : 5));
     const cards = DD_HEROES.map(h => summarizeHeroIdentityCard(h.id, opts)).filter(Boolean);
@@ -3609,7 +3609,7 @@
 
 
   function evaluateRosterRoleBalance(roster, opts) {
-    const isEn = !!(opts && opts.forceEn);
+    const isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     const list = Array.isArray(roster) ? roster.filter(h => h && typeof h === 'object') : [];
     const ownedIds = Object.create(null);
     const buckets = { frontline: 0, burst: 0, element_dot: 0, sustain: 0 };

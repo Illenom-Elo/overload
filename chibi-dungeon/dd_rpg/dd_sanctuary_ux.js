@@ -915,8 +915,9 @@
     btn.id = 'btnStageToolsMore';
     btn.className = 'q-btn q-btn-dark';
     btn.textContent = '⋯';
-    btn.title = '更多地牢工具';
-    btn.setAttribute('aria-label', '更多地牢工具');
+    var _moreLbl = isEnglish() ? 'More Dungeon Tools' : '更多地牢工具';
+    btn.title = _moreLbl;
+    btn.setAttribute('aria-label', _moreLbl);
     btn.setAttribute('aria-expanded', 'false');
     btn.onclick = function () {
       var open = tools.classList.toggle('dd-tools-expanded');
@@ -1259,18 +1260,30 @@
         yomi_hyakki: '黄泉百鬼',
         mesoamerica_eclipse: '中美洲日蚀'
       }, (global && global.DDMechUiBridge && global.DDMechUiBridge.REGION_ZH) || {});
+      var regionEn = {
+        rlyeh_abyss: "R'lyeh Abyss",
+        northern_frost: 'Northern Frost',
+        mediterranean_hades: 'Mediterranean Hades',
+        ancient_cradle: 'Ancient Cradle',
+        celtic_mists: 'Celtic Mists',
+        yomi_hyakki: 'Yomi Hyakki',
+        mesoamerica_eclipse: 'Mesoamerica Eclipse'
+      };
       var apexIds = Object.keys(apexMap);
       var apexCards = apexIds.map(function (bid) {
         var sp = apexMap[bid];
-        var regLabel = regionZh[sp.region] || sp.region || '';
+        var regLabel = en ? (regionEn[sp.region] || sp.region || '') : (regionZh[sp.region] || sp.region || '');
+        var titleTxt = en ? (sp.titleEn || sp.titleZh) : sp.titleZh;
+        var ruleTxt = en ? (sp.ruleEn || sp.ruleZh) : sp.ruleZh;
+        var counterTxt = en ? (sp.counterEn || sp.counterZh) : sp.counterZh;
         return (
           '<div class="dd-m5-codex-card" style="padding:7px 9px;border-radius:7px;background:rgba(30,14,24,0.9);border:1px solid rgba(248,113,113,0.4);">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;">' +
-              '<strong style="color:#fde68a;font-size:12px;">👑 ' + escHtml(sp.titleZh) + '</strong>' +
+              '<strong style="color:#fde68a;font-size:12px;">👑 ' + escHtml(titleTxt) + '</strong>' +
               '<span style="font-size:10.5px;color:#fca5a5;">' + escHtml(regLabel) + '</span>' +
             '</div>' +
-            '<div style="font-size:11.5px;color:#f1f5f9;line-height:1.38;">' + escHtml(sp.ruleZh) + '</div>' +
-            '<div style="font-size:11px;color:#86efac;margin-top:2px;">💡 反制：' + escHtml(sp.counterZh) + '</div>' +
+            '<div style="font-size:11.5px;color:#f1f5f9;line-height:1.38;">' + escHtml(ruleTxt) + '</div>' +
+            '<div style="font-size:11px;color:#86efac;margin-top:2px;">' + (en ? '💡 Counter: ' : '💡 反制：') + escHtml(counterTxt) + '</div>' +
           '</div>'
         );
       });
@@ -1487,8 +1500,9 @@
     var _elemCovHtml = (_elemCov && _elemCov.summaryText)
       ? '<div class="dd-elem-cov-strip" style="margin:4px 0 0;padding:4px 8px;border-radius:7px;background:rgba(22,18,38,0.88);border:1px solid rgba(56,189,248,0.34);font-size:10.5px;color:#bae6fd;">' + escHtml(_elemCov.summaryText) + '</div>'
       : '';
-    var _bossDossier = (_selReg && typeof global.getRegionBossDossier === 'function') ? global.getRegionBossDossier(_selReg) : null;
-    var _bossCard = (_bossDossier && typeof renderBossDossierHtml === 'function') ? renderBossDossierHtml(_bossDossier) : '';
+    var _bossEn = isEnglish();
+    var _bossDossier = (_selReg && typeof global.getRegionBossDossier === 'function') ? global.getRegionBossDossier(_selReg, { forceEn: _bossEn }) : null;
+    var _bossCard = (_bossDossier && typeof renderBossDossierHtml === 'function') ? renderBossDossierHtml(_bossDossier, { forceEn: _bossEn }) : '';
     var _bossWrapHtml = _bossCard
       ? '<details class="dd-boss-dossier-wrap" style="margin:4px 0 0;font-size:10.5px;color:#fde68a;"><summary style="cursor:pointer;font-weight:800;">' + (isEnglish() ? '💀 Regional Boss Dossier & Exclusive Implicits' : '💀 区域首领档案与专属底材（点击展开）') + '</summary>' + _bossCard + '</details>'
       : '';
@@ -3633,7 +3647,7 @@
   }
 
   function renderEquipCompareHtml(candidateItem, equippedItem, hero, opts) {
-    var isEn = !!(opts && opts.forceEn);
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
     if (!candidateItem || typeof candidateItem !== 'object') return '';
     var cName = _escH13(candidateItem.zh_name || candidateItem.name || candidateItem.id || (isEn ? 'Candidate' : '新装备'));
     var eName = equippedItem && typeof equippedItem === 'object'
@@ -3709,7 +3723,7 @@
   }
 
   function evaluateExpeditionReadiness(party, regionId, difficulty, supplies, opts) {
-    var isEn = !!(opts && opts.forceEn);
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
     var list = Array.isArray(party) ? party.filter(function (h) { return h && typeof h === 'object'; }) : [];
     var diff = typeof difficulty === 'string' ? difficulty : 'apprentice';
     var sup = (supplies && typeof supplies === 'object') ? supplies : {};
@@ -3777,7 +3791,7 @@
   }
 
   function renderExpeditionReadinessHtml(report, opts) {
-    var isEn = !!(opts && opts.forceEn);
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
     if (!report || typeof report !== 'object') return '';
     var st = _escH13(report.status || 'WARN');
     var sc = Number.isFinite(Number(report.score)) ? Math.round(Number(report.score)) : 0;
@@ -3795,7 +3809,7 @@
 
 
   function renderBossDossierHtml(dossier, opts) {
-    var isEn = !!(opts && opts.forceEn);
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
     if (!dossier || typeof dossier !== 'object' || !dossier.ok) return '';
     var bosses = Array.isArray(dossier.bosses) ? dossier.bosses : [];
     var imps = Array.isArray(dossier.bossImplicits) ? dossier.bossImplicits : [];
@@ -3807,7 +3821,7 @@
       return '<span class="dossier-boss-chip">👑 ' + nm + wk + '</span>';
     }).join(' ');
     var impLine = imps.map(function (im) {
-      return '<span class="dossier-imp-chip">✦ ' + _escH13(im.nameZh || im.id) + '</span>';
+      return '<span class="dossier-imp-chip">✦ ' + _escH13(isEn ? (im.nameEn || im.nameZh || im.id) : (im.nameZh || im.id)) + '</span>';
     }).join(' ');
     return '<div class="dd-boss-dossier-card" data-region="' + _escH13(dossier.regionId || '') + '">' +
       '<div class="dossier-head"><strong>' + _escH13(dossier.summaryText || '') + '</strong></div>' +

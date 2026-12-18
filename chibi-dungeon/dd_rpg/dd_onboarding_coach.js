@@ -96,18 +96,21 @@
 
   function isEnglish() {
     try {
-      if (global && global.__DD_LANG__ === 'en') return true;
-      if (global && global.G && global.G.lang === 'en') return true;
-      if (hasDoc && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+      if (global && global.G && typeof global.G.lang === 'string' && global.G.lang) return /^en/i.test(global.G.lang);
+      if (global && typeof global.__DD_LANG__ === 'string' && global.__DD_LANG__) return /^en/i.test(global.__DD_LANG__);
+      if (global && typeof global.DD_LANG === 'string' && global.DD_LANG) return /^en/i.test(global.DD_LANG);
+      if (hasDoc && document.documentElement && document.documentElement.lang) return /^en/i.test(document.documentElement.lang);
       if (hasDoc) {
         var ids = ['btnLangHamlet', 'btnLangStage', 'btnLangEquip', 'btnLangToggle'];
         for (var i = 0; i < ids.length; i++) {
           var btn = document.getElementById(ids[i]);
           if (btn && /中文|ZH/i.test(btn.textContent || '')) return true;
+          if (btn && /EN\s*$/i.test((btn.textContent || '').trim())) return false;
         }
       }
       if (typeof localStorage !== 'undefined') {
-        if (localStorage.getItem('overload_dd_lang_v1') === 'en' || localStorage.getItem('dd_lang') === 'en') return true;
+        var saved = localStorage.getItem('overload_dd_lang_v1') || localStorage.getItem('dd_lang');
+        if (saved) return /^en/i.test(saved);
         var rawSave = localStorage.getItem('overload_dd_rpg_save_v1');
         if (rawSave && rawSave.indexOf('"lang":"en"') !== -1) return true;
       }

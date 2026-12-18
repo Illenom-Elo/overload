@@ -3941,7 +3941,7 @@
     const styles = getHeroStage1List(heroId);
     const docs = resolveHeroStage1Doctrines(heroId);
     if (!Array.isArray(styles) || !styles.length) return null;
-    const isEn = !!(opts && opts.forceEn);
+    const isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     const difficulty = (opts && opts.difficulty) || 'apprentice';
     const heroes = Array.isArray(party) ? party.filter(Boolean) : [];
 
@@ -4055,7 +4055,7 @@
 
   function evaluateDoctrineEquipmentSynergy(hero, equipList, opts) {
     if (!hero || typeof hero !== 'object') return null;
-    const isEn = !!(opts && opts.forceEn);
+    const isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     const heroId = hero.id || hero.templateId || '';
     const doctrines = getHeroStage1List(heroId);
     const chosenIdx = (hero.evo && Number.isFinite(Number(hero.evo.stage1Choice))) ? Number(hero.evo.stage1Choice) : 0;
@@ -4137,7 +4137,7 @@
   }
 
   function computePartyDoctrineSynergyMatrix(partyHeroes, opts) {
-    const isEn = !!(opts && opts.forceEn);
+    const isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     const list = Array.isArray(partyHeroes) ? partyHeroes.filter(h => h && typeof h === 'object') : [];
     if (!list.length) {
       return {
@@ -4236,7 +4236,7 @@
 
 
   function getDoctrineBuildCard(heroId, s1Idx, s2Idx, opts) {
-    const isEn = !!(opts && opts.forceEn);
+    const isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     if (typeof heroId !== 'string' || !heroId || heroId === '__proto__' || heroId === 'constructor') {
       return { ok: false, heroId: '', title: '', coreLoop: '', summaryText: '' };
     }
@@ -4272,7 +4272,7 @@
 
   // H14-10: Compute exact cast/gold/heirloom/guildLv deficits to unlock the hero's next Stage-1 or Stage-2 evolution
   function computeEvolutionUnlockRoadmap(hero, guildLv, resources, opts) {
-    const isEn = !!(opts && opts.forceEn);
+    const isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     const gLv = Math.max(1, Math.floor(Number(guildLv) || 1));
     const res = (resources && typeof resources === 'object') ? resources : {};
     const gold = Math.max(0, Number(res.gold || 0));

@@ -1,5 +1,5 @@
 /* Overload Chibi-Dungeon — PWA Service Worker (M6_R173: versioned cache + network-first static assets) */
-const CACHE_NAME = 'overload-chibi-dungeon-m6r180-v1';
+const CACHE_NAME = 'overload-chibi-dungeon-m6r192-v1';
 const INSTALL_LIGHT_SHELL = [
   "./manifest.json"
 ];

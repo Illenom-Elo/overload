@@ -1257,7 +1257,7 @@
             ensureHeroRpgFields(rHero);
             if (rHero.diseases.length < 3) {
               const dis = DDSystems.rollRandomQuirk(DDSystems.DD_DISEASES, rHero.diseases.map(x => typeof x === 'string' ? x : x.id));
-              if (dis) { rHero.diseases.push({ id: dis.id }); addExpLog(`☣️ ${rHero.zh_name} 在激战中感染了疾病【${dis.zh}】！`); }
+              if (dis) { rHero.diseases.push({ id: dis.id }); addExpLog(isEn() ? `☣️ ${rHero.en_name || rHero.zh_name} contracted disease [${dis.en || dis.zh}] in battle!` : `☣️ ${rHero.zh_name} 在激战中感染了疾病【${dis.zh}】！`); }
             }
           }
         }
@@ -1311,8 +1311,8 @@
           });
           const brGain = (G.exp.floor || 1) >= 3 ? 3 : ((G.exp.floor || 1) >= 2 ? 2 : 1);
           G.exp.pendingBossRelics = (G.exp.pendingBossRelics || 0) + brGain;
-          addExpLog(`🧠 斩杀区域首领！生还英雄解锁 +1 永久【英雄记忆】槽位，战利品袋收入 +${brGain}💎【首领印记】（安全撤离或通关后带回城镇）！`);
-          if (G.exp.diffId === 'champion' || G.exp.diffId === 'darkest') { G.championClears = (G.championClears || 0) + 1; addExpLog(`👑 冠军/暗黑首领击杀进度：${G.championClears}/3（满3次可在冒险者工会触发荣耀软重置）！`); }
+          addExpLog(isEn() ? `🧠 Region Boss slain! Surviving heroes unlocked +1 permanent [Hero Memory] slot & Loot Bag gained +${brGain}💎 [Boss Relics] (kept on safe extraction or clear)!` : `🧠 斩杀区域首领！生还英雄解锁 +1 永久【英雄记忆】槽位，战利品袋收入 +${brGain}💎【首领印记】（安全撤离或通关后带回城镇）！`);
+          if (G.exp.diffId === 'champion' || G.exp.diffId === 'darkest') { G.championClears = (G.championClears || 0) + 1; addExpLog(isEn() ? `👑 Champion/Darkest Boss clear progress: ${G.championClears}/3 (at 3 clears, trigger Prestige Soft Reset at the Guild)!` : `👑 冠军/暗黑首领击杀进度：${G.championClears}/3（满3次可在冒险者工会触发荣耀软重置）！`); }
         }
         if (aliveUids.length && Math.random() < 0.24) {
           const rh = G.roster.find(x => x.uid === aliveUids[Math.floor(Math.random() * aliveUids.length)]);
@@ -1323,20 +1323,20 @@
               if (nq) {
                 if (rh.negQuirks.length >= 5) rh.negQuirks.shift();
                 rh.negQuirks.push({ id: nq.id });
-                addExpLog(`😰 ${rh.zh_name} 因高压染上负面怪癖【${nq.zh}】！`);
+                addExpLog(isEn() ? `😰 ${rh.en_name || rh.zh_name} developed negative quirk [${nq.en || nq.zh}] under heavy stress!` : `😰 ${rh.zh_name} 因高压染上负面怪癖【${nq.zh}】！`);
               }
             } else {
               const pq = DDSystems.rollRandomQuirk(DDSystems.DD_POS_QUIRKS, rh.posQuirks.map(x => x.id));
               if (pq) {
                 if (rh.posQuirks.length < 5) {
                   rh.posQuirks.push({ id: pq.id, locked: false });
-                  addExpLog(`✦ ${rh.zh_name} 领悟正面怪癖【${pq.zh}】！`);
+                  addExpLog(isEn() ? `✦ ${rh.en_name || rh.zh_name} gained positive quirk [${pq.en || pq.zh}]!` : `✦ ${rh.zh_name} 领悟正面怪癖【${pq.zh}】！`);
                 } else {
                   const unlockedIdxs = rh.posQuirks.map((q, i) => (q && !q.locked) ? i : -1).filter(i => i >= 0);
                   if (unlockedIdxs.length) {
                     const repIdx = unlockedIdxs[Math.floor(Math.random() * unlockedIdxs.length)];
                     rh.posQuirks[repIdx] = { id: pq.id, locked: false };
-                    addExpLog(`✦ ${rh.zh_name} 领悟正面怪癖【${pq.zh}】（替换了未锁定怪癖）！`);
+                    addExpLog(isEn() ? `✦ ${rh.en_name || rh.zh_name} gained positive quirk [${pq.en || pq.zh}] (replaced an unlocked quirk)!` : `✦ ${rh.zh_name} 领悟正面怪癖【${pq.zh}】（替换了未锁定怪癖）！`);
                   }
                 }
               }
@@ -1344,7 +1344,7 @@
           }
         }
       }
-      addExpLog(`✨ [第${fl}层] 战利品袋 +${goldGain}G · +${oreGain}精铁 · +${hlGain}🏺传家宝 · 全队 +${expGain} EXP！`);
+      addExpLog(isEn() ? `✨ [Floor ${fl}] Loot Bag +${goldGain}G · +${oreGain} Ore · +${hlGain}🏺 Heirlooms · Party +${expGain} EXP!` : `✨ [第${fl}层] 战利品袋 +${goldGain}G · +${oreGain}精铁 · +${hlGain}🏺传家宝 · 全队 +${expGain} EXP！`);
       const bossUnit = combat.enemies.find(e => e.tier === 'boss');
       const encType = combat._encType || 'normal';
       const baseDropChance = encType === 'boss' ? 1.0 : (encType === 'elite' ? 0.75 : 0.35);
@@ -1747,7 +1747,7 @@
         const ic = s.icon ? `<span class="st-emoji-ic">${s.icon}</span>` : (s.vfx ? `<img src="${resolveVfxPath(s.vfx)}" alt="${lbl}" onerror="this.outerHTML='<span class=st-emoji-ic>✦</span>'">` : '<span class="st-emoji-ic">✦</span>'); const ds = isEn() ? (s.descEn || '') : (s.descZh || ''); return `<span class="st-vfx-badge st-${s.tone}" data-st-label="${lbl}${s.cnt > 0 ? ' (' + s.cnt + ')' : ''}" data-st-desc="${ds}" title="${lbl}${ds ? '：' + ds : ''}">${ic}${cntTag}</span>`;
       }).join('') + (overflowCount > 0 ? `<span class="st-vfx-more" title="${activeStatuses.slice(4).map(s => isEn() ? s.en : s.zh).join(' / ')}">+${overflowCount}</span>` : '');
 
-      return `<div class="${cls}" data-unit-uid="${u.uid}">${arrow}<div class="unit-sprite-wrap"><div class="unit-statuses">${statusBadgesHtml}</div>${auraHtml}${(isHero && !u.isCorpse && window.DDChibiSvg) ? window.DDChibiSvg.renderHeroSvg(u) : `<img src="${u.isCorpse ? resolvePropPath('prop_corpse') : escapeHtml(u.sprite)}" class="unit-sprite" alt="${escapeHtml(u.zh_name)}">`}</div><div class="unit-pedestal"></div>${(() => { const _pv = buildHpPreviewParts(u, cls.includes('targetable') && !isHero); return `<div class="unit-bars">${_pv.tagHtml}<div class="u-name-tag">${escapeHtml(u.zh_name)}</div><div class="dd-hp-bar"><div class="dd-hp-trail" style="width:${hpPct}%"></div><div class="dd-hp-fill" style="width:${hpPct}%"></div>${_pv.barHtml}</div>${stressHtml}</div>`; })()}<div class="unit-footer-badges">${(!isHero && Array.isArray(u.affixes) && u.affixes.length && window.DDCombat && DDCombat.DD_ENEMY_AFFIXES) ? `<div class="enemy-affix-row">${u.affixes.map(aid => { const af = DDCombat.DD_ENEMY_AFFIXES[aid]; return af ? `<span class="enemy-affix-badge" title="${escapeHtml(af.desc)}">${af.icon}${escapeHtml(isEn() ? af.en : af.zh)}</span>` : ''; }).join('')}</div>` : ''}${isHero && window.DDCombatTooltip && window.DDCombatTooltip.renderHeroSignatureBadgeHtml ? `<div class="u-sig-mech-row">${window.DDCombatTooltip.renderHeroSignatureBadgeHtml(u, combat, isEn())}</div>` : ''}${(window.DDBattlefieldPrimitives && combat) ? `<div class="u-bf-prim-row">` + (window.DDBattlefieldPrimitives.renderTileZoneBadgeHtml(combat, isHero ? 'hero' : 'enemy', u.rank) || '') + (window.DDBattlefieldPrimitives.renderUnitStanceBadgeHtml(u) || '') + (window.DDBattlefieldPrimitives.renderDelayedBombsBadgeHtml(u) || '') + (window.DDBattlefieldPrimitives.renderUnitLinksBadgeHtml(combat, u) || '') + `</div>` : ''}</div></div>`;
+      return `<div class="${cls}" data-unit-uid="${u.uid}">${arrow}<div class="unit-sprite-wrap"><div class="unit-statuses">${statusBadgesHtml}</div>${auraHtml}${(isHero && !u.isCorpse && window.DDChibiSvg) ? window.DDChibiSvg.renderHeroSvg(u) : `<img src="${u.isCorpse ? resolvePropPath('prop_corpse') : escapeHtml(u.sprite)}" class="unit-sprite" alt="${escapeHtml(u.zh_name)}">`}</div><div class="unit-pedestal"></div>${(() => { const _pv = buildHpPreviewParts(u, cls.includes('targetable') && !isHero); return `<div class="unit-bars">${_pv.tagHtml}<div class="u-name-tag">${escapeHtml(isEn() ? (u.en_name || u.zh_name) : u.zh_name)}</div><div class="dd-hp-bar"><div class="dd-hp-trail" style="width:${hpPct}%"></div><div class="dd-hp-fill" style="width:${hpPct}%"></div>${_pv.barHtml}</div>${stressHtml}</div>`; })()}<div class="unit-footer-badges">${(!isHero && Array.isArray(u.affixes) && u.affixes.length && window.DDCombat && DDCombat.DD_ENEMY_AFFIXES) ? `<div class="enemy-affix-row">${u.affixes.map(aid => { const af = DDCombat.DD_ENEMY_AFFIXES[aid]; return af ? `<span class="enemy-affix-badge" title="${escapeHtml(af.desc)}">${af.icon}${escapeHtml(isEn() ? af.en : af.zh)}</span>` : ''; }).join('')}</div>` : ''}${isHero && window.DDCombatTooltip && window.DDCombatTooltip.renderHeroSignatureBadgeHtml ? `<div class="u-sig-mech-row">${window.DDCombatTooltip.renderHeroSignatureBadgeHtml(u, combat, isEn())}</div>` : ''}${(window.DDBattlefieldPrimitives && combat) ? `<div class="u-bf-prim-row">` + (window.DDBattlefieldPrimitives.renderTileZoneBadgeHtml(combat, isHero ? 'hero' : 'enemy', u.rank) || '') + (window.DDBattlefieldPrimitives.renderUnitStanceBadgeHtml(u) || '') + (window.DDBattlefieldPrimitives.renderDelayedBombsBadgeHtml(u) || '') + (window.DDBattlefieldPrimitives.renderUnitLinksBadgeHtml(combat, u) || '') + `</div>` : ''}</div></div>`;
     }
 
     const heroes = combat
@@ -2408,7 +2408,7 @@
               const removed = h.negQuirks.shift();
               const qId = typeof removed === 'string' ? removed : (removed && removed.id);
               const qDef = window.DDSystems && DDSystems.DD_QUIRK_BY_ID && DDSystems.DD_QUIRK_BY_ID[qId];
-              addExpLog(`✨ 圣火净化了 ${h.zh_name} 的负面怪癖【${qDef ? qDef.zh : qId}】！`);
+              addExpLog(isEn() ? `✨ Sacred flame purged negative quirk [${qDef ? (qDef.en || qDef.zh) : qId}] from ${h.en_name || h.zh_name}!` : `✨ 圣火净化了 ${h.zh_name} 的负面怪癖【${qDef ? qDef.zh : qId}】！`);
             }
           }
           showBanner(res.msg + (drop ? (isEn() ? ` Obtained [${drop.en_name || drop.name}]!` : ` 获得【${drop.name}】！`) : ''));
@@ -2429,7 +2429,7 @@
           if (eff.cureDisease) G.partyUids.forEach(uid => { const h = G.roster.find(x => x.uid === uid); if (h) h.diseases = []; });
           if (eff.removeNegQuirk) {
             const h = G.roster.find(x => G.partyUids.includes(x.uid) && (x.negQuirks || []).length > 0);
-            if (h) { const rem = h.negQuirks.shift(); addExpLog(`✨ 奇物净化了 ${h.zh_name} 的一项负面怪癖！`); }
+            if (h) { const rem = h.negQuirks.shift(); addExpLog(isEn() ? `✨ Curio purged a negative quirk from ${h.en_name || h.zh_name}!` : `✨ 奇物净化了 ${h.zh_name} 的一项负面怪癖！`); }
           }
           if (typeof eff.torchSet === 'number') exp.torch = Math.max(0, Math.min(100, eff.torchSet));
           if (eff.torch) exp.torch = Math.max(0, Math.min(100, (exp.torch || 0) + eff.torch));
@@ -2452,7 +2452,7 @@
           const cGold = eff.gold || (eff.loot ? (drop ? 30 : 48) : 0);
           const cOre = (eff.loot === 'elite' && !drop) ? 1 : 0;
           if (cGold || cOre || drop) addPendingLoot(cGold, cOre, drop ? drop.id : null);
-          addExpLog(`🗿 [奇物·${tile.curio ? tile.curio.zh_name : '未知'}] ${txtOut}${drop ? ' · 获 ' + drop.name : ''}`);
+          addExpLog(isEn() ? `🗿 [Curio · ${tile.curio ? (tile.curio.en_name || tile.curio.zh_name) : 'Unknown'}] ${txtOut}${drop ? ' · Got ' + (drop.en_name || drop.name) : ''}` : `🗿 [奇物·${tile.curio ? tile.curio.zh_name : '未知'}] ${txtOut}${drop ? ' · 获 ' + drop.name : ''}`);
           const isBad = Boolean(eff.ambush || eff.hpPct < 0 || eff.stress > 0 || eff.torch < 0 || eff.torchSet === 0);
           showBanner(isEn() ? `${isBad ? '😱' : '✨'} Curio [${txtOut}]${drop ? ' · Got ' + (drop.en_name || drop.name) : ''}!` : `${isBad ? '😱' : '✨'} 奇物触发【${txtOut}】${drop ? ' · 获 ' + drop.name : ''}！`, isBad);
           persist();
@@ -2509,16 +2509,21 @@
         if (Math.random() < 0.7) { G.partyUids.forEach(uid => { const m = G.roster.find(x => x.uid === uid); if (m) { m.stress = Math.max(0, (m.stress || 0) - 10); if (m.stress <= 0 && m.resolveState && m.resolveState.type === 'affliction') m.resolveState = null; } }); showBanner(isEn() ? '🔧 Disarmed! Party -10 Stress' : '🔧 拆除成功！全队士气振奋，压力 -10'); }
         else {
           let disMsg = '';
+          let disMsgEn = '';
           if (h) {
             h.hp = Math.max(1, h.hp - Math.round(getHeroMaxHp(h) * 0.15));
             applyExploreStress(h, 12);
             if (window.DDSystems && Math.random() < 0.30) {
               ensureHeroRpgFields(h);
               const dis = DDSystems.rollRandomQuirk(DDSystems.DD_DISEASES, h.diseases.map(x => typeof x === 'string' ? x : x.id));
-              if (dis && h.diseases.length < 3) { h.diseases.push({ id: dis.id }); disMsg = ` 并感染【${dis.zh}】！`; }
+              if (dis && h.diseases.length < 3) {
+                h.diseases.push({ id: dis.id });
+                disMsg = ` 并感染【${dis.zh}】！`;
+                disMsgEn = ` & contracted [${dis.en || dis.zh}]!`;
+              }
             }
           }
-          showBanner(isEn() ? '💥 Trap Sprung!' : `💥 踩中毒刺陷阱！负伤且压力 +12${disMsg}`, true);
+          showBanner(isEn() ? `💥 Trap Sprung! Hurt & +12 Stress${disMsgEn}` : `💥 踩中毒刺陷阱！负伤且压力 +12${disMsg}`, true);
         }
         persist(); renderDungeonAll();
       };
@@ -2601,10 +2606,12 @@
     const traitBar = document.getElementById('hudTraitBar');
     if (traitBar) {
       const chips = [];
-      if (h.resolveState && h.resolveState.zh) {
+      if (h.resolveState && (h.resolveState.zh || h.resolveState.en)) {
         const isV = h.resolveState.type === 'virtue';
-        const rDesc = h.resolveState.desc ? `·${h.resolveState.desc}` : '';
-        chips.push(`<span class="hud-trait-chip ${isV ? 'is-virtue' : 'is-affliction'}">${isV ? '✨美德' : '😱折磨'}:${escapeHtml(h.resolveState.zh)}${escapeHtml(rDesc)}</span>`);
+        const rNm = isEn() ? (h.resolveState.en || h.resolveState.zh) : h.resolveState.zh;
+        const rRawDesc = isEn() ? (h.resolveState.descEn || h.resolveState.desc) : h.resolveState.desc;
+        const rDesc = rRawDesc ? `·${rRawDesc}` : '';
+        chips.push(`<span class="hud-trait-chip ${isV ? 'is-virtue' : 'is-affliction'}">${isV ? (isEn() ? '✨Virtue' : '✨美德') : (isEn() ? '😱Affliction' : '😱折磨')}:${escapeHtml(rNm)}${escapeHtml(rDesc)}</span>`);
       }
       const hudFp = (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].fixedPassive) || h.fixedPassive || null;
       if (combat && window.DDCombatTooltip && typeof window.DDCombatTooltip.renderHeroSignatureBadgeHtml === 'function') {
@@ -2623,18 +2630,18 @@
       if (window.DDSystems) {
         (h.posQuirks || []).forEach(q => {
           const def = DDSystems.DD_QUIRK_BY_ID[q.id];
-          if (def) chips.push(`<span class="hud-trait-chip is-pos">✦${escapeHtml(def.zh)}(${escapeHtml(def.desc)})</span>`);
+          if (def) chips.push(`<span class="hud-trait-chip is-pos">✦${escapeHtml(isEn() ? (def.en || def.zh) : def.zh)}(${escapeHtml(isEn() ? (def.descEn || def.desc) : def.desc)})</span>`);
         });
         (h.negQuirks || []).forEach(q => {
           const def = DDSystems.DD_QUIRK_BY_ID[typeof q === 'string' ? q : q.id];
-          if (def) chips.push(`<span class="hud-trait-chip is-neg">✖${escapeHtml(def.zh)}(${escapeHtml(def.desc)})</span>`);
+          if (def) chips.push(`<span class="hud-trait-chip is-neg">✖${escapeHtml(isEn() ? (def.en || def.zh) : def.zh)}(${escapeHtml(isEn() ? (def.descEn || def.desc) : def.desc)})</span>`);
         });
         (h.diseases || []).forEach(d => {
           const def = DDSystems.DD_QUIRK_BY_ID[typeof d === 'string' ? d : d.id];
-          if (def) chips.push(`<span class="hud-trait-chip is-neg">☣️${escapeHtml(def.zh)}(${escapeHtml(def.desc)})</span>`);
+          if (def) chips.push(`<span class="hud-trait-chip is-neg">☣️${escapeHtml(isEn() ? (def.en || def.zh) : def.zh)}(${escapeHtml(isEn() ? (def.descEn || def.desc) : def.desc)})</span>`);
         });
       }
-      traitBar.innerHTML = chips.length ? chips.join('') : '<span style="color:#9a8ec2;font-size:10px;">点击查看英雄被动与状态详情</span>';
+      traitBar.innerHTML = chips.length ? chips.join('') : `<span style="color:#9a8ec2;font-size:10px;">${isEn() ? 'Tap to inspect hero passives & status' : '点击查看英雄被动与状态详情'}</span>`;
       traitBar.onclick = () => openUnitDetailModal(h);
     }
 
@@ -2846,7 +2853,7 @@
       out += `<g data-map-room="${r.id}" style="cursor:${canGo ? 'pointer' : 'default'}">
         <rect x="${p.x - nodeR}" y="${p.y - nodeR}" width="${nodeR*2}" height="${nodeR*2}" rx="${large ? 8 : 5}" fill="${fill}" stroke="${stroke}" stroke-width="${here || canGo ? 2.6 : 1.5}" />
         <text x="${p.x}" y="${p.y + (large ? 6 : 4)}" text-anchor="middle" font-size="${large ? 17 : 10}">${r.icon}</text>
-        ${large ? `<text x="${p.x}" y="${p.y + nodeR + 13}" text-anchor="middle" font-size="10" fill="#dcd4f5">${r.zh}</text>` : ''}
+        ${large ? `<text x="${p.x}" y="${p.y + nodeR + 13}" text-anchor="middle" font-size="10" fill="#dcd4f5">${escapeHtml(isEn() ? (r.en || roomLabel(r)) : r.zh)}</text>` : ''}
       </g>`;
     });
     return out;
@@ -2860,8 +2867,8 @@
     const fl = exp.floor || 1, tot = exp.totalFloors || 3;
     const inBossFight = combat && combat.status === 'ongoing' && combat._encType === 'boss';
     document.getElementById('mapLocationLabel').textContent = inBossFight
-      ? `F${fl}/${tot} · 👑 首领决战`
-      : (map.inRoom ? `F${fl}/${tot} · ${roomLabel(map.rooms[map.roomId])}` : `F${fl}/${tot} · 走廊 ${map.tileIdx + 1}/4`);
+      ? (isEn() ? `F${fl}/${tot} · 👑 Boss Fight` : `F${fl}/${tot} · 👑 首领决战`)
+      : (map.inRoom ? `F${fl}/${tot} · ${roomLabel(map.rooms[map.roomId])}` : (isEn() ? `F${fl}/${tot} · Corridor ${map.tileIdx + 1}/4` : `F${fl}/${tot} · 走廊 ${map.tileIdx + 1}/4`));
     updateTorchVignette(exp.torch);
     document.getElementById('mapProgressLabel').textContent = `${map.rooms.filter(r => r.visited).length}/${map.rooms.length}`;
     svg.setAttribute('viewBox', '0 0 360 150'); svg.dataset.mapKey = `${exp.regionId || ''}:${fl}:${map.inRoom ? 'r' + map.roomId : 'c' + map.corridorId + ':' + map.tileIdx}`;

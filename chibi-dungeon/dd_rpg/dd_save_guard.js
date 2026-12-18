@@ -491,7 +491,7 @@
   }
 
   function diagnoseSaveHealth(rawSave, opts) {
-    var isEn = !!(opts && opts.forceEn);
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     if (!rawSave || typeof rawSave !== 'object' || Array.isArray(rawSave)) {
       return {
         healthy: false,
@@ -698,7 +698,7 @@
   // Removed nonexistent [data-save-export]/[data-save-import] DOM delegate (P0-5)
 
   function computeSaveHealthDashboard(saveObj, opts) {
-    var isEn = !!(opts && opts.forceEn);
+    var isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : (typeof globalThis !== 'undefined' && ((globalThis.G && globalThis.G.lang === 'en') || (globalThis.DDI18n && typeof globalThis.DDI18n.getLang === 'function' && globalThis.DDI18n.getLang() === 'en')));
     var s = (saveObj && typeof saveObj === 'object') ? saveObj : {};
     var diag = diagnoseSaveHealth(s, opts);
     var jsonBytes = 0;
