@@ -447,6 +447,8 @@
     if (modal) modal.classList.add('hidden');
     _confirmCb = null;
   }
+  window.openConfirmModal = openConfirmModal;
+  window.closeConfirmModal = closeConfirmModal;
   {
     const cCancel = document.getElementById('btnConfirmCancel');
     const cOk = document.getElementById('btnConfirmOk');
@@ -759,7 +761,7 @@
         persist(); updateHamletHud(); renderStagecoach();
       };
     });
-    window.__DD_PARTY_API__ = { getPartyUids: () => (G.partyUids || []).slice(), getRoster: () => G.roster || [], getRestingUids: () => G.restingUids || [], applyPartyUids: (uids) => { G.partyUids = uids.slice(0, 4); persist(); updateHamletHud(); renderStagecoach(); } };
+    window.__DD_PARTY_API__ = { getPartyUids: () => (G.partyUids || []).slice(), getRoster: () => G.roster || [], getRestingUids: () => G.restingUids || [], applyPartyUids: (uids) => { const seenH = new Set(); const dedup = []; (uids || []).forEach(u => { if (dedup.length >= 4) return; const h = (G.roster || []).find(x => x && x.uid === u); if (!h || seenH.has(h.id)) return; seenH.add(h.id); dedup.push(u); }); G.partyUids = dedup; persist(); updateHamletHud(); renderStagecoach(); } };
     if (window.DDEmbarkReadinessBanner && typeof window.DDEmbarkReadinessBanner.renderReadiness === 'function') {
       window.DDEmbarkReadinessBanner.renderReadiness(G);
     }
@@ -832,8 +834,14 @@
     const t = T();
     renderHamletFacilitiesBar();
     document.getElementById('txtCoachHeader').textContent = t.coachHeader(G.week || 1);
-    if ((G.roster || []).length < 4 && (!G.stagecoach || G.stagecoach.length === 0)) { G.stagecoach = rollStagecoachBatch(4); persist(true); }
+    const _ownedHeroIds = new Set((G.roster || []).filter(Boolean).map(x => x.id));
+    if (Array.isArray(G.stagecoach)) {
+      const _filteredCoach = G.stagecoach.filter(h => h && !_ownedHeroIds.has(h.id));
+      if (_filteredCoach.length !== G.stagecoach.length) { G.stagecoach = _filteredCoach; persist(true); }
+    }
+    if ((G.roster || []).length < 4 && (!G.stagecoach || G.stagecoach.length === 0)) { G.stagecoach = rollStagecoachBatch(4, G.roster); persist(true); }
     const coach = G.stagecoach || [];
+    const allRosterOwned = _ownedHeroIds.size >= DD_HEROES.length;
     const coachLv = (G.facilities && G.facilities.stagecoach) || 1;
     const baseHireCost = 160 + (coachLv - 1) * 55;
     const isEmergencyFree = G.roster.length < 4 && G.gold < baseHireCost;
@@ -852,9 +860,13 @@
             <img src="${escapeHtml(h.sprite)}" class="chibi-avatar" style="cursor:pointer" data-coach-inspect="${idx}" title="点击查看完整技能与被动" alt="${escapeHtml(h.zh_name)}">
             <div style="min-width:0;flex:1">
               <div class="hero-name" style="font-weight:900;font-size:14px;color:#fff5de">${escapeHtml(isEn() ? (h.en_name || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].en_name) || h.zh_name) : h.zh_name)} ${aff ? `<span class="prog-pill prog-aff">${aff.icon}${isEn() ? (aff.en || aff.zh) : aff.zh}</span>` : ''}</div>
-              <div class="c-sub" style="color:#d6b8ff">${isEn() ? `${h.classEn || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].classEn) || h.classZh} · Starts Lv.${coachLv}` : `${h.classZh} · 招募起步 Lv.${coachLv}`}</div>
-              <div class="c-sub">HP ${st.maxHp} · DMG ${getHeroDmgRange(h)} · SPD ${st.spd}</div>
+              <div class="c-sub" style="color:#d6b8ff">${isEn() ? `${h.classEn || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].classEn) || h.classZh} · Lv.${coachLv}` : `${h.classZh} · 起步 Lv.${coachLv}`}</div>
             </div>
+          </div>
+          <div class="hero-stat-pills">
+            <span class="hero-stat-pill">❤️ HP ${st.maxHp}</span>
+            <span class="hero-stat-pill">⚔️ DMG ${getHeroDmgRange(h)}</span>
+            <span class="hero-stat-pill">⚡ SPD ${st.spd}</span>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:4px;">${skTags}</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
@@ -874,7 +886,7 @@
             })()}
           </div>
         </div>`;
-    }).join('') : `<div class="story-card"><div class="c-sub">${t.coachEmpty}</div></div>`;
+    }).join('') : `<div class="story-card"><div class="c-sub">${allRosterOwned ? (isEn() ? '🏕️ All 12 heroes are already alive in your Hamlet roster.' : '🏕️ 全员已在营地（12 名英雄均已存活在册，无重复角色可招募）。') : t.coachEmpty}</div></div>`;
 
     document.getElementById('stagecoachGrid').querySelectorAll('[data-hire-idx]').forEach(b => {
       b.onclick = () => {
@@ -882,6 +894,14 @@
         const reqCost = (G.roster.length < 4 && G.gold < (160 + (curCoachLv - 1) * 55)) ? 0 : (160 + (curCoachLv - 1) * 55);
         if (reqCost > 0 && G.gold < reqCost) {
           showBanner(isEn() ? `⚠️ Recruiting this hero requires ${reqCost} Gold!` : `⚠️ 招募该英雄需要 ${reqCost} 金币！`, true);
+          return;
+        }
+        const _hirePeek = G.stagecoach[Number(b.dataset.hireIdx)];
+        if (!_hirePeek) return;
+        if ((G.roster || []).some(x => x && x.id === _hirePeek.id)) {
+          G.stagecoach = G.stagecoach.filter(x => x && x.id !== _hirePeek.id);
+          showBanner(isEn() ? `⚠️ ${_hirePeek.en_name || _hirePeek.zh_name} is already alive in your roster!` : `⚠️ 【${_hirePeek.zh_name}】已在营地名册中，不可重复招募！`, true);
+          persist(); renderStagecoach();
           return;
         }
         const hired = G.stagecoach.splice(Number(b.dataset.hireIdx), 1)[0];
@@ -920,6 +940,12 @@
         const tierLv = Number(parts[1]) || 2;
         const peek = G.stagecoach[idx];
         if (!peek) return;
+        if ((G.roster || []).some(x => x && x.id === peek.id)) {
+          G.stagecoach = G.stagecoach.filter(x => x && x.id !== peek.id);
+          showBanner(isEn() ? `⚠️ ${peek.en_name || peek.zh_name} is already alive in your roster!` : `⚠️ 【${peek.zh_name}】已在营地名册中，不可重复征召！`, true);
+          persist(); renderStagecoach();
+          return;
+        }
         const spec = window.DDAbyssPrestige.getVeteranRecruitSpec(G, tierLv);
         if (!spec || !spec.affordable) {
           showBanner(isEn() ? `⚠️ Need ${spec ? spec.heirlooms : 6} Heirlooms for Veteran recruit!` : `⚠️ 传家宝不足（需 ${spec ? spec.heirlooms : 6}🏺）！`, true);
@@ -1044,8 +1070,13 @@
             <div style="min-width:0;flex:1">
               <div style="font-weight:900;font-size:13.5px">${escapeHtml(isEn() ? (h.en_name || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].en_name) || h.zh_name) : h.zh_name)} ${inParty ? `<span class="q-tag qt-party">${t.inParty}</span>` : ''} ${h.isDegraded ? (isEn() ? '<span class="prog-pill prog-neg">⚠️Degraded</span>' : '<span class="prog-pill prog-neg">⚠️算力降频</span>') : ((h.awakened || h.awakenedFromDegrade) ? (isEn() ? '<span class="prog-pill prog-pos">✨Awakened</span>' : '<span class="prog-pill prog-pos">✨觉醒完整体</span>') : '')} ${isResting ? (isEn() ? '<span class="prog-pill prog-pos">🍺Resting</span>' : '<span class="prog-pill prog-pos">🍺周目休养中</span>') : ''} ${aff ? `<span class="prog-pill prog-aff">${aff.icon}${isEn() ? (aff.en || aff.zh) : aff.zh}</span>` : ''}</div>
               <div class="c-sub">${isEn() ? `${h.classEn || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].classEn) || h.classZh} · Lv.${h.level} · Gear ${eqCnt}/10${curEvoSpec ? ` · 🌟${curEvoSpec.en || curEvoSpec.zh}` : ''}` : `${h.classZh} · Lv.${h.level} · 装备 ${eqCnt}/10 ${curEvoSpec ? `· 🌟${curEvoSpec.zh}` : ''}`}</div>
-              <div class="c-sub">HP ${h.hp}/${getHeroMaxHp(h)} · ${isEn() ? 'Stress' : '压力'} ${h.stress}/200 ${h.injured ? (isEn() ? '· 🩹Injured' : '· 🩹重伤') : ''} ${topBond ? `· 💕${topBond}` : ''}</div>
             </div>
+          </div>
+          <div class="hero-stat-pills">
+            <span class="hero-stat-pill">❤️ HP ${h.hp}/${getHeroMaxHp(h)}</span>
+            <span class="hero-stat-pill">🧠 ${isEn() ? 'Stress' : '压力'} ${h.stress}/200</span>
+            ${h.injured ? `<span class="hero-stat-pill" style="color:#fca5a5;">🩹${isEn() ? 'Injured' : '重伤'}</span>` : ''}
+            ${topBond ? `<span class="hero-stat-pill" style="color:#f9a8d4;">💕${topBond}</span>` : ''}
           </div>
           ${pathHtml}
           ${passiveHtml}
@@ -1066,6 +1097,13 @@
       b.onclick = () => {
         if (G.partyUids.length >= 4) return;
         if ((G.restingUids || []).includes(b.dataset.join)) return;
+        const cand = (G.roster || []).find(x => x && x.uid === b.dataset.join);
+        if (!cand) return;
+        const partyHeroIds = new Set(G.partyUids.map(u => { const m = (G.roster || []).find(x => x && x.uid === u); return m ? m.id : null; }).filter(Boolean));
+        if (partyHeroIds.has(cand.id)) {
+          showBanner(isEn() ? `⚠️ ${cand.en_name || cand.zh_name} is already in the active party!` : `⚠️ 【${cand.zh_name}】已在出战编队中，禁止同角色重复上阵！`, true);
+          return;
+        }
         G.partyUids.push(b.dataset.join);
         persist(); updateHamletHud(); renderStagecoach();
       };
@@ -1377,6 +1415,11 @@
         const uid = btn.dataset.resurrectUid;
         const idx = G.graveyard.findIndex(g => g.uid === uid);
         if (idx === -1) return;
+        const peekEntry = G.graveyard[idx];
+        if (peekEntry && (G.roster || []).some(x => x && x.id === peekEntry.id)) {
+          showBanner(isEn() ? `⚠️ ${peekEntry.en_name || peekEntry.zh_name} is already alive in your roster!` : `⚠️ 【${peekEntry.zh_name}】当前已在营地存活，无法重复复活！`, true);
+          return;
+        }
         const entry = G.graveyard.splice(idx, 1)[0];
         const revived = entry.snapshot ? JSON.parse(JSON.stringify(entry.snapshot)) : recruitHeroInstance(entry.id, () => 0.99);
         revived.uid = 'r_' + (G.nextUid++);

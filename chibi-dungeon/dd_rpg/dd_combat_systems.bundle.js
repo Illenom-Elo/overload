@@ -205,6 +205,17 @@
           descsDecloned++;
         }
         seenDescs.add(curDesc);
+        if (!sk.en) {
+          const enScope = sk.targetScope === 'all' ? 'All' : (sk.type === 'heal' || sk.type === 'buff' ? 'Ally' : 'Single');
+          const monEn = String(m.en_name || m.id || ('Mob ' + i)).trim();
+          const skEnBase = String(sk.id || ('Skill ' + (j + 1))).replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+          sk.en = monEn + ' · ' + skEnBase;
+          const enEffs = Array.isArray(sk.effects)
+            ? Array.from(new Set(sk.effects.map((e) => e && e.type).filter(Boolean))).slice(0, 2).join(' + ')
+            : '';
+          const enDmg = (sk.dmgMax > 0) ? (enScope + ' ' + sk.dmgMin + '-' + sk.dmgMax + ' DMG') : (enScope + ' Tactical');
+          sk.enDesc = '[' + monEn + '] ' + enDmg + (enEffs ? (' · ' + enEffs) : '') + (sk.stress > 0 ? (' · Stress +' + sk.stress) : '') + '.';
+        }
       }
     }
 
@@ -233,8 +244,7 @@
     }
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
-
+;
 /* === MODULE: dd_rpg/dd_battlefield_primitives.js === */
 /* ============================================================================
  * dd_battlefield_primitives.js — M4_R77 4 Visible Battlefield Interaction Primitives
@@ -360,8 +370,11 @@
   }
 
   // === PRIMITIVE 1: TILE ZONES / TRAPS ===
-  function deployTileZone(state, side, rank, spec) {
+  function deployTileZone(state, side, rank, spec, durArg, ownerArg) {
     ensureState(state);
+    if (typeof spec === 'string') {
+      spec = { kind: spec, dur: durArg || 2, ownerUid: (ownerArg && (ownerArg.uid || ownerArg.id)) || '' };
+    }
     const sKey = side === 'hero' ? 'hero' : 'enemy';
     const r = Math.max(1, Math.min(4, Number(rank) || 1));
     const kind = (spec && spec.kind) || 'iron_bear_trap';
@@ -465,7 +478,7 @@
       '<div class="dd-tile-zone-badge" data-tile-zone="' + escHtml(z.kind) + '" data-side="' + escHtml(side) + '" data-rank="' + escHtml(rank) + '" style="background:' + escHtml(col) + '38;border-color:' + escHtml(col) + ';color:#fff7ed;" title="' + escHtml(z.label + ': ' + z.desc) + '">' +
         '<span class="dd-tz-icon">' + escHtml(z.icon) + '</span>' +
         '<span class="dd-tz-label">' + escHtml(z.label) + '</span>' +
-        '<span class="dd-tz-dur">' + escHtml(z.dur) + '回合</span>' +
+        '<span class="dd-tz-dur">' + escHtml(z.dur) + (_isBpEn() ? 't' : '回合') + '</span>' +
         '<span class="dd-pb-num dd-tz-num">' + escHtml(z.dur) + '</span>' +
       '</div>'
     );
@@ -473,7 +486,21 @@
 
   // === PRIMITIVE 2: TRUE STANCE / FORM SWAP ===
   function setUnitStance(state, unit, stanceKey) {
-    if (!unit || !stanceKey || !Object.prototype.hasOwnProperty.call(STANCE_CATALOG, stanceKey)) {
+    if (!unit || !stanceKey) return { ok: false, reason: 'invalid_stance' };
+    if (typeof stanceKey === 'object' && stanceKey.id) {
+      const customId = String(stanceKey.id);
+      if (!Object.prototype.hasOwnProperty.call(STANCE_CATALOG, customId)) {
+        STANCE_CATALOG[customId] = {
+          label: stanceKey.label || customId,
+          icon: stanceKey.icon || '✦',
+          color: stanceKey.color || '#38bdf8',
+          meleeImmune: !!stanceKey.meleeImmune,
+          skillPrefix: '【' + (stanceKey.label || customId) + '】',
+        };
+      }
+      stanceKey = customId;
+    }
+    if (!Object.prototype.hasOwnProperty.call(STANCE_CATALOG, stanceKey)) {
       return { ok: false, reason: 'invalid_stance' };
     }
     const prev = unit.stance || null;
@@ -502,20 +529,28 @@
     if (!skill) return skill;
     if (!unit || !unit.stance || !STANCE_CATALOG[unit.stance]) return skill;
     const meta = STANCE_CATALOG[unit.stance];
+    const en = _isBpEn();
+    const enMeta = en && STANCE_EN[unit.stance];
+    const stTag = (enMeta && enMeta.label) || meta.label;
+    const stPref = (enMeta && enMeta.skillPrefix) || (en ? ('[' + stTag + '] ') : meta.skillPrefix);
     return Object.assign({}, skill, {
       stanceActive: unit.stance,
-      stanceTag: meta.label,
-      displayName: meta.skillPrefix + (skill.name || skill.id || ''),
+      stanceTag: stTag,
+      displayName: stPref + (skill.name || skill.id || ''),
     });
   }
 
   function renderUnitStanceBadgeHtml(unit) {
     if (!unit || !unit.stance || !STANCE_CATALOG[unit.stance]) return '';
     const meta = STANCE_CATALOG[unit.stance];
-    let labelTxt = meta.label;
+    const en = _isBpEn();
+    const enMeta = en && STANCE_EN[unit.stance];
+    let labelTxt = (enMeta && enMeta.label) || meta.label;
     if (unit.stance === 'airborne' || unit.stance === 'dragon_airborne') {
       const ch = typeof unit.airborneBlockCharges === 'number' ? Math.max(0, unit.airborneBlockCharges) : 1;
-      labelTxt = ch > 0 ? ('滞空(挡近战×' + ch + ')') : '滞空(已消耗)';
+      labelTxt = en
+        ? (ch > 0 ? ('Airborne (Block×' + ch + ')') : 'Airborne (Spent)')
+        : (ch > 0 ? ('滞空(挡近战×' + ch + ')') : '滞空(已消耗)');
     }
     return (
       '<span class="dd-stance-badge" data-unit-stance="' + escHtml(unit.stance) + '" style="background:' + escHtml(meta.color) + '2e;border-color:' + escHtml(meta.color) + ';color:#fff7ed;" title="' + escHtml(labelTxt) + '">' +
@@ -585,9 +620,10 @@
 
   function renderDelayedBombsBadgeHtml(unit) {
     if (!unit || !Array.isArray(unit.delayedBombs) || !unit.delayedBombs.length) return '';
+    const unitTxt = _isBpEn() ? 't' : '回合';
     return unit.delayedBombs.map((b) =>
-      '<span class="dd-bomb-badge" data-delayed-bomb="' + escHtml(b.id) + '" data-turns-left="' + escHtml(b.turnsLeft) + '" title="' + escHtml(b.label + '·' + b.turnsLeft + '回合') + '">' +
-        '<span class="dd-pb-ico">' + escHtml(b.icon) + '</span><span class="dd-pb-lbl"> ' + escHtml(b.label) + '·</span><span class="dd-pb-num">' + escHtml(b.turnsLeft) + '</span><span class="dd-pb-unit">回合</span>' +
+      '<span class="dd-bomb-badge" data-delayed-bomb="' + escHtml(b.id) + '" data-turns-left="' + escHtml(b.turnsLeft) + '" title="' + escHtml(b.label + '·' + b.turnsLeft + unitTxt) + '">' +
+        '<span class="dd-pb-ico">' + escHtml(b.icon) + '</span><span class="dd-pb-lbl"> ' + escHtml(b.label) + '·</span><span class="dd-pb-num">' + escHtml(b.turnsLeft) + '</span><span class="dd-pb-unit">' + unitTxt + '</span>' +
       '</span>'
     ).join('');
   }
@@ -664,9 +700,10 @@
     if (!state || !unit || !Array.isArray(state.links)) return '';
     const mine = state.links.filter((l) => l.srcUid === unit.uid || l.dstUid === unit.uid);
     if (!mine.length) return '';
+    const unitTxt = _isBpEn() ? 't' : '回合';
     return mine.map((l) =>
-      '<span class="dd-link-badge" data-unit-link="' + escHtml(l.kind) + '" data-link-dur="' + escHtml(l.dur) + '" title="' + escHtml(l.label + '·' + l.dur + '回合') + '">' +
-        '<span class="dd-pb-ico">🔗</span><span class="dd-pb-lbl"> ' + escHtml(l.label) + '·</span><span class="dd-pb-num">' + escHtml(l.dur) + '</span><span class="dd-pb-unit">回合</span>' +
+      '<span class="dd-link-badge" data-unit-link="' + escHtml(l.kind) + '" data-link-dur="' + escHtml(l.dur) + '" title="' + escHtml(l.label + '·' + l.dur + unitTxt) + '">' +
+        '<span class="dd-pb-ico">🔗</span><span class="dd-pb-lbl"> ' + escHtml(l.label) + '·</span><span class="dd-pb-num">' + escHtml(l.dur) + '</span><span class="dd-pb-unit">' + unitTxt + '</span>' +
       '</span>'
     ).join('');
   }
@@ -745,8 +782,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDBattlefieldPrimitives = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-
+;
 /* === MODULE: dd_rpg/dd_b1_rework_whale_dragon.js === */
 /* ============================================================================
  * dd_b1_rework_whale_dragon.js — M4_R78 B1 Hero Bar-Clone Demolition (Part 1)
@@ -770,6 +806,18 @@
  * ============================================================================ */
 (function (global) {
   'use strict';
+
+  function isEnLang(opts) {
+    if (opts && typeof opts.forceEn === 'boolean') return opts.forceEn;
+    try {
+      if (global && (global.DD_LANG === 'en' || global.__DD_LANG === 'en' || global.__DD_LANG__ === 'en')) return true;
+      if (global && global.G && global.G.lang === 'en') return true;
+      if (global && global.DDLang && typeof global.DDLang.getLang === 'function' && /^en/i.test(String(global.DDLang.getLang()))) return true;
+      if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+      if (typeof localStorage !== 'undefined' && (/^en/i.test(localStorage.getItem('overload_dd_lang_v1') || '') || /^en/i.test(localStorage.getItem('dd_lang') || ''))) return true;
+    } catch (_) {}
+    return false;
+  }
 
   function bp() {
     return (global && global.DDBattlefieldPrimitives) || null;
@@ -798,7 +846,7 @@
       if (guardUnit.uid !== actor.uid) {
         link = prim.createUnitLink(state, actor, guardUnit, {
           kind: 'guard_share',
-          label: '潮墙护链',
+          label: isEnLang() ? 'Tide Wall Tether' : '潮墙护链',
           ratio: 0.42,
           dur: 2,
         });
@@ -905,7 +953,7 @@
       return {
         heroId: 'ds_whale',
         key: 'tideWallStance',
-        label: hasWall ? '🌊 潮墙护阵中' : '🌊 待立潮墙',
+        label: isEnLang() ? (hasWall ? '🌊 Tide Wall Active' : '🌊 Tide Wall Ready') : (hasWall ? '🌊 潮墙护阵中' : '🌊 待立潮墙'),
         tone: hasWall ? 'ready' : 'neutral',
         isLegacyCounterBar: false,
       };
@@ -916,7 +964,7 @@
       return {
         heroId: 'gpt_dragon',
         key: 'dragonFlightStance',
-        label: '☄️ 接地态',
+        label: isEnLang() ? '☄️ Grounded' : '☄️ 接地态',
         tone: 'neutral',
         isLegacyCounterBar: false,
       };
@@ -934,8 +982,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDB1ReworkWhaleDragon = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-
+;
 /* === MODULE: dd_rpg/dd_b1_rework_flame_vamp.js === */
 /* ============================================================================
  * dd_b1_rework_flame_vamp.js — M4_R79 B1 Hero Bar-Clone Demolition (Part 2)
@@ -958,6 +1005,18 @@
  * ============================================================================ */
 (function (global) {
   'use strict';
+
+  function isEnLang(opts) {
+    if (opts && typeof opts.forceEn === 'boolean') return opts.forceEn;
+    try {
+      if (global && (global.DD_LANG === 'en' || global.__DD_LANG === 'en' || global.__DD_LANG__ === 'en')) return true;
+      if (global && global.G && global.G.lang === 'en') return true;
+      if (global && global.DDLang && typeof global.DDLang.getLang === 'function' && /^en/i.test(String(global.DDLang.getLang()))) return true;
+      if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+      if (typeof localStorage !== 'undefined' && (/^en/i.test(localStorage.getItem('overload_dd_lang_v1') || '') || /^en/i.test(localStorage.getItem('dd_lang') || ''))) return true;
+    } catch (_) {}
+    return false;
+  }
 
   function bp() {
     return (global && global.DDBattlefieldPrimitives) || null;
@@ -1060,7 +1119,7 @@
       if (!primaryTarget || primaryTarget.side !== 'enemy' || primaryTarget.dead) return null;
       const link = prim.createUnitLink(state, actor, primaryTarget, {
         kind: 'blood_siphon_transfer',
-        label: '鲜血链接',
+        label: isEnLang() ? 'Blood Tether' : '鲜血链接',
         icon: '🩸',
         ratio: 0.45,
         dur: 2,
@@ -1091,7 +1150,7 @@
       if (sid === 'grk_5') {
         bomb = prim.plantDelayedBomb(state, primaryTarget, {
           id: 'blood_clot_bomb',
-          label: '凝血定时咒',
+          label: isEnLang() ? 'Blood Fuse Curse' : '凝血定时咒',
           icon: '🩸',
           turns: 1,
           baseDmg: 4,
@@ -1121,7 +1180,7 @@
       return {
         heroId: 'claude_flame',
         key: 'torchTrader',
-        label: t >= 60 ? ('☀️ 火把充裕(' + t + ')·可烧炬神罚') : ('🕯️ 火把偏暗(' + t + ')·宜燃血明炬照'),
+        label: isEnLang() ? (t >= 60 ? ('☀️ High Torch(' + t + ') · Smite Ready') : ('🕯️ Low Torch(' + t + ') · Ignite Torch')) : (t >= 60 ? ('☀️ 火把充裕(' + t + ')·可烧炬神罚') : ('🕯️ 火把偏暗(' + t + ')·宜燃血明炬照')),
         tone: t >= 60 ? 'ready' : 'warn',
         isLegacyCounterBar: false,
       };
@@ -1132,7 +1191,7 @@
       return {
         heroId: 'grok_vamp',
         key: 'bloodTetherStance',
-        label: hasLink ? '🩸 鲜血链接中(共伤吸血)' : '🩸 待结鲜血链接',
+        label: isEnLang() ? (hasLink ? '🩸 Blood Tether Active (Leech)' : '🩸 Ready to Tether') : (hasLink ? '🩸 鲜血链接中(共伤吸血)' : '🩸 待结鲜血链接'),
         tone: hasLink ? 'alert' : 'neutral',
         isLegacyCounterBar: false,
       };
@@ -1150,8 +1209,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDB1ReworkFlameVamp = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-
+;
 /* === MODULE: dd_rpg/dd_b2_primitives_cat_wenxin.js === */
 /* ============================================================================
  * dd_b2_primitives_cat_wenxin.js — M4_R80 B2/B3 Deep Battlefield Primitive Wiring
@@ -1167,6 +1225,18 @@
  * ============================================================================ */
 (function (global) {
   'use strict';
+
+  function isEnLang(opts) {
+    if (opts && typeof opts.forceEn === 'boolean') return opts.forceEn;
+    try {
+      if (global && (global.DD_LANG === 'en' || global.__DD_LANG === 'en' || global.__DD_LANG__ === 'en')) return true;
+      if (global && global.G && global.G.lang === 'en') return true;
+      if (global && global.DDLang && typeof global.DDLang.getLang === 'function' && /^en/i.test(String(global.DDLang.getLang()))) return true;
+      if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+      if (typeof localStorage !== 'undefined' && (/^en/i.test(localStorage.getItem('overload_dd_lang_v1') || '') || /^en/i.test(localStorage.getItem('dd_lang') || ''))) return true;
+    } catch (_) {}
+    return false;
+  }
 
   function bp() {
     return (global && global.DDBattlefieldPrimitives) || null;
@@ -1195,7 +1265,7 @@
       if (primaryTarget && primaryTarget.side === 'enemy' && !primaryTarget.dead) {
         bomb = prim.plantDelayedBomb(state, primaryTarget, {
           id: 'astral_fold_bomb',
-          label: '维度折叠雷',
+          label: isEnLang() ? 'Rift Fold Bomb' : '维度折叠雷',
           icon: '🌌',
           turns: 1,
           baseDmg: 4,
@@ -1213,7 +1283,7 @@
         const b = aliveEnemies.find((e) => e.uid !== a.uid) || aliveEnemies[1];
         const link = prim.createUnitLink(state, a, b, {
           kind: 'enemy_echo_damage',
-          label: '双子星索链',
+          label: isEnLang() ? 'Twin Star Tether' : '双子星索链',
           icon: '🔗',
           ratio: 0.40,
           dur: 2,
@@ -1234,7 +1304,7 @@
       return {
         heroId: 'gemini_cat',
         key: 'catDualStance',
-        label: isNight ? '🌙 夜幕态(潜行狙后)' : '☀️ 昼阳态(贯刺破防)',
+        label: isEnLang() ? (isNight ? '🌙 Night Stance (Stealth Snipe)' : '☀️ Solar Stance (Armor Pierce)') : (isNight ? '🌙 夜幕态(潜行狙后)' : '☀️ 昼阳态(贯刺破防)'),
         tone: isNight ? 'alert' : 'ready',
         isLegacyCounterBar: false,
       };
@@ -1252,8 +1322,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDB2PrimitivesCatWenxin = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-
+;
 /* === MODULE: dd_rpg/dd_b3_tile_traps_trio.js === */
 /* ============================================================================
  * dd_b3_tile_traps_trio.js — M4_R81 Tile-Trap & Zone Control Trio Wiring
@@ -1264,6 +1333,18 @@
  * ============================================================================ */
 (function (global) {
   'use strict';
+
+  function isEnLang(opts) {
+    if (opts && typeof opts.forceEn === 'boolean') return opts.forceEn;
+    try {
+      if (global && (global.DD_LANG === 'en' || global.__DD_LANG === 'en' || global.__DD_LANG__ === 'en')) return true;
+      if (global && global.G && global.G.lang === 'en') return true;
+      if (global && global.DDLang && typeof global.DDLang.getLang === 'function' && /^en/i.test(String(global.DDLang.getLang()))) return true;
+      if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+      if (typeof localStorage !== 'undefined' && (/^en/i.test(localStorage.getItem('overload_dd_lang_v1') || '') || /^en/i.test(localStorage.getItem('dd_lang') || ''))) return true;
+    } catch (_) {}
+    return false;
+  }
 
   function bp() {
     return (global && global.DDBattlefieldPrimitives) || null;
@@ -1299,7 +1380,7 @@
     if (sid === 'mmx_5' && primaryTarget && primaryTarget.side === 'enemy' && !primaryTarget.dead) {
       const bomb = prim.plantDelayedBomb(state, primaryTarget, {
         id: 'crescendo_chord',
-        label: '延迟和弦',
+        label: isEnLang() ? 'Delayed Chord' : '延迟和弦',
         icon: '🔔',
         turns: 1,
         baseDmg: 4,
@@ -1332,8 +1413,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDB3TileTrapsTrio = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-
+;
 /* === MODULE: dd_rpg/dd_b4_primitives_final6.js === */
 /* ============================================================================
  * dd_b4_primitives_final6.js — M4_R82 Final 6 Heroes Battlefield Primitives
@@ -1355,6 +1435,16 @@
 (function (global) {
   'use strict';
 
+  function _isB4En() {
+    try {
+      if (global && global.__DD_LANG__ === 'en') return true;
+      if (global && global.G && global.G.lang === 'en') return true;
+      if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+      if (typeof localStorage !== 'undefined' && (localStorage.getItem('overload_dd_lang_v1') === 'en' || localStorage.getItem('dd_lang') === 'en')) return true;
+    } catch (_) {}
+    return false;
+  }
+
   function bp() {
     return (global && global.DDBattlefieldPrimitives) || null;
   }
@@ -1371,7 +1461,7 @@
       if (sid === 'lla_1' && primaryTarget && primaryTarget.side === 'enemy' && !primaryTarget.dead) {
         const link = prim.createUnitLink(state, actor, primaryTarget, {
           kind: 'debuff_transfer_chain',
-          label: '宿命转嫁链',
+          label: _isB4En() ? 'Fate Transfer Link' : '宿命转嫁链',
           icon: '🦙',
           ratio: 0.5,
           dur: 2,
@@ -1381,7 +1471,7 @@
       if (sid === 'lla_5' && primaryTarget && primaryTarget.side === 'enemy' && !primaryTarget.dead) {
         const bomb = prim.plantDelayedBomb(state, primaryTarget, {
           id: 'doom_backlash_fuse',
-          label: '厄运延时咒',
+          label: _isB4En() ? 'Doom Backlash Fuse' : '厄运延时咒',
           icon: '💣',
           turns: 2,
           baseDmg: 4,
@@ -1399,7 +1489,7 @@
           const b = enemies.find((e) => e.uid !== a.uid) || enemies[1];
           const link = prim.createUnitLink(state, a, b, {
             kind: 'enemy_friendly_fire',
-            label: '魅惑牵丝链',
+            label: _isB4En() ? 'Charm Puppet Link' : '魅惑牵丝链',
             icon: '🐰',
             ratio: 0.5,
             dur: 2,
@@ -1424,7 +1514,7 @@
       if (sid === 'mim_5' && primaryTarget && primaryTarget.side === 'enemy' && !primaryTarget.dead) {
         const bomb = prim.plantDelayedBomb(state, primaryTarget, {
           id: 'finale_firework_bomb',
-          label: '谢幕礼花雷',
+          label: _isB4En() ? 'Finale Firework Bomb' : '谢幕礼花雷',
           icon: '🎆',
           turns: 1,
           baseDmg: 5,
@@ -1438,10 +1528,10 @@
       if (sid === 'mis_4') {
         const zone = prim.deployTileZone(state, 'hero', actor.rank || 1, {
           kind: 'duelist_parry_tile',
-          label: '剑域格',
+          label: _isB4En() ? 'Parry Stance Tile' : '剑域格',
           icon: '🤺',
           color: '#facc15',
-          desc: '敌方触碰必遭反击并被标记',
+          desc: _isB4En() ? 'Triggers Riposte & Mark on contact' : '敌方触碰必遭反击并被标记',
           dur: 2,
           ownerUid: actor.uid,
           baseDmg: 7,
@@ -1451,7 +1541,7 @@
       if (sid === 'mis_3' && primaryTarget && primaryTarget.side === 'enemy' && !primaryTarget.dead) {
         const bomb = prim.plantDelayedBomb(state, primaryTarget, {
           id: 'guillotine_verdict',
-          label: '断头台预告',
+          label: _isB4En() ? 'Guillotine Verdict' : '断头台预告',
           icon: '🪓',
           turns: 1,
           baseDmg: 10,
@@ -1465,7 +1555,7 @@
       if (sid === 'glm_1' && primaryTarget && primaryTarget.side === 'enemy' && !primaryTarget.dead) {
         const bomb = prim.plantDelayedBomb(state, primaryTarget, {
           id: 'foxfire_thesis_bomb',
-          label: '狐火延时咒',
+          label: _isB4En() ? 'Foxfire Thesis Hex' : '狐火延时咒',
           icon: '🦊',
           turns: 2,
           baseDmg: 4,
@@ -1476,7 +1566,7 @@
       if (sid === 'glm_3' && primaryTarget && primaryTarget.side === 'enemy' && !primaryTarget.dead) {
         const link = prim.createUnitLink(state, actor, primaryTarget, {
           kind: 'buff_siphon_link',
-          label: '九尾窃魂链',
+          label: _isB4En() ? 'Nine-Tail Siphon Link' : '九尾窃魂链',
           icon: '⛓️',
           ratio: 0.4,
           dur: 2,
@@ -1486,10 +1576,10 @@
       if (sid === 'glm_4') {
         const zone = prim.deployTileZone(state, 'hero', actor.rank || 3, {
           kind: 'fox_mist_tile',
-          label: '迷雾格',
+          label: _isB4En() ? 'Fox Mist Tile' : '迷雾格',
           icon: '🌫️',
           color: '#a855f7',
-          desc: '敌方落空反手冻结',
+          desc: _isB4En() ? 'Freezes attackers on miss' : '敌方落空反手冻结',
           dur: 2,
           ownerUid: actor.uid,
           baseDmg: 3,
@@ -1503,10 +1593,10 @@
         const rank = (primaryTarget && primaryTarget.rank) || 1;
         const zone = prim.deployTileZone(state, 'enemy', rank, {
           kind: 'shock_hive_tile',
-          label: '感电蜂巢',
+          label: _isB4En() ? 'Shock Hive Tile' : '感电蜂巢',
           icon: '🐝',
           color: '#38bdf8',
-          desc: '敌方行动自动感电',
+          desc: _isB4En() ? 'Auto-applies Shock when enemies act' : '敌方行动自动感电',
           dur: 2,
           ownerUid: actor.uid,
           baseDmg: 3,
@@ -1516,7 +1606,7 @@
       if (sid === 'qwn_5' && primaryTarget && primaryTarget.side === 'enemy' && !primaryTarget.dead) {
         const bomb = prim.plantDelayedBomb(state, primaryTarget, {
           id: 'swarm_countdown_core',
-          label: '蜂群延时核',
+          label: _isB4En() ? 'Swarm Countdown Core' : '蜂群延时核',
           icon: '💣',
           turns: 1,
           baseDmg: 5,
@@ -1531,7 +1621,7 @@
       if (sid === 'kim_2' && primaryTarget && primaryTarget.side === 'enemy' && !primaryTarget.dead) {
         const bomb = prim.plantDelayedBomb(state, primaryTarget, {
           id: 'silver_bounty_timer',
-          label: '悬赏处决印',
+          label: _isB4En() ? 'Silver Bounty Mark' : '悬赏处决印',
           icon: '🎯',
           turns: 2,
           baseDmg: 4,
@@ -1563,8 +1653,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDB4PrimitivesFinal6 = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-
+;
 /* === MODULE: dd_rpg/dd_r86_primitives_sfx_sweep.js === */
 (function (global) {
   'use strict';
@@ -1572,12 +1661,28 @@
   // M4_R86: 75/75 Base Skill Transition Sweep (0 abolished-bar remnants, 0 pure generic skills)
   //       + 4 Battlefield Primitives Distinct WebAudio SFX & Tiered Callout Juice Bridge.
 
+  function _isEn() {
+    try {
+      if (global && global.__DD_TEST_LANG__) return global.__DD_TEST_LANG__ === 'en';
+      if (global && (global.__DD_LANG__ === 'en' || global.__DD_LANG === 'en' || global.DD_LANG === 'en')) return true;
+      if (global && global.G && global.G.lang === 'en') return true;
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+        const btn = document.getElementById('btnLangHamlet');
+        if (btn && /中文|ZH/i.test(btn.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined' && (/^en/i.test(localStorage.getItem('overload_dd_lang_v1') || '') || /^en/i.test(localStorage.getItem('dd_lang') || ''))) return true;
+    } catch (_) {}
+    return false;
+  }
+
   const PRIMITIVE_SFX_SPECS = {
     tile_deploy: {
       event: 'combat:tile_zone_deployed',
       tier: 'medium',
       icon: '🗺️',
       labelZh: '地形格展开',
+      labelEn: 'Tile Zone Deployed',
       tones: [
         { type: 'triangle', f0: 210, f1: 315, dur: 0.14, gain: 0.14, delay: 0 },
         { type: 'sine', f0: 420, f1: 560, dur: 0.16, gain: 0.10, delay: 0.05 },
@@ -1588,6 +1693,7 @@
       tier: 'high',
       icon: '⚡',
       labelZh: '地形格触发',
+      labelEn: 'Tile Zone Triggered',
       tones: [
         { type: 'sawtooth', f0: 320, f1: 680, dur: 0.12, gain: 0.11, delay: 0 },
         { type: 'triangle', f0: 150, f1: 95, dur: 0.18, gain: 0.14, delay: 0.03 },
@@ -1598,6 +1704,7 @@
       tier: 'medium',
       icon: '🔄',
       labelZh: '形态切换',
+      labelEn: 'Stance Shift',
       tones: [
         { type: 'sine', f0: 280, f1: 620, dur: 0.11, gain: 0.12, delay: 0 },
         { type: 'square', f0: 740, f1: 880, dur: 0.06, gain: 0.07, delay: 0.09 },
@@ -1608,6 +1715,7 @@
       tier: 'medium',
       icon: '💣',
       labelZh: '埋设倒计时雷',
+      labelEn: 'Timed Bomb Planted',
       tones: [
         { type: 'square', f0: 660, f1: 660, dur: 0.05, gain: 0.08, delay: 0 },
         { type: 'square', f0: 880, f1: 880, dur: 0.06, gain: 0.09, delay: 0.08 },
@@ -1618,6 +1726,7 @@
       tier: 'burst',
       icon: '💥',
       labelZh: '定时雷引爆',
+      labelEn: 'Timed Bomb Detonated',
       tones: [
         { type: 'sawtooth', f0: 140, f1: 42, dur: 0.28, gain: 0.19, delay: 0 },
         { type: 'triangle', f0: 520, f1: 110, dur: 0.20, gain: 0.13, delay: 0.02 },
@@ -1629,6 +1738,7 @@
       tier: 'medium',
       icon: '🔗',
       labelZh: '单位连线缔结',
+      labelEn: 'Unit Link Forged',
       tones: [
         { type: 'sine', f0: 392, f1: 587, dur: 0.15, gain: 0.11, delay: 0 },
         { type: 'triangle', f0: 587, f1: 784, dur: 0.18, gain: 0.09, delay: 0.06 },
@@ -1682,7 +1792,7 @@
     if (skill.id === 'gpt_4') {
       const zone = bp.deployTileZone(state, 'hero', actor.rank || 1, {
         kind: 'dragon_roar_magma',
-        label: '灼热龙威格',
+        label: _isEn() ? 'Searing Dragon Zone' : '灼热龙威格',
         icon: '🐉',
         dur: 2,
         ownerUid: actor.uid,
@@ -1699,7 +1809,7 @@
       if (linkTarget) {
         const link = bp.createUnitLink(state, actor, linkTarget, {
           kind: 'blood_siphon_transfer',
-          label: '血契反击链',
+          label: _isEn() ? 'Blood-Pact Riposte Link' : '血契反击链',
           icon: '🩸',
           ratio: 0.35,
           dur: 2,
@@ -1714,7 +1824,7 @@
       if (target && target.uid !== actor.uid) {
         const link = bp.createUnitLink(state, actor, target, {
           kind: 'guard_share',
-          label: '血咒灌注链',
+          label: _isEn() ? 'Blood-Curse Infusion Link' : '血咒灌注链',
           icon: '⛓️',
           ratio: 0.30,
           dur: 2,
@@ -1766,13 +1876,14 @@
       const raw = p.label || p.nameZh || (p.zone && p.zone.label) || (p.link && p.link.label) || (p.bomb && (p.bomb.label || p.bomb.nameZh)) || '';
       detail = (raw && !/^[a-z0-9_]+$/i.test(String(raw).trim())) ? String(raw) : '';
     }
+    const title = _isEn() ? (spec.labelEn || spec.labelZh) : spec.labelZh;
     return {
       cueKey,
       tier: spec.tier,
       icon: spec.icon,
-      title: spec.labelZh,
+      title,
       detail,
-      text: detail ? `${spec.icon} ${spec.labelZh} · ${detail}` : `${spec.icon} ${spec.labelZh}`,
+      text: detail ? `${spec.icon} ${title} · ${detail}` : `${spec.icon} ${title}`,
     };
   }
 
@@ -1816,8 +1927,7 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
-
+;
 /* === MODULE: dd_rpg/dd_boss_unique_mechs_p1.js === */
 (function (global) {
   'use strict';
@@ -2329,6 +2439,51 @@
     });
   }
 
+  function _bossMechTitleEn(mechId) {
+    return String(mechId || '').split('_').filter(Boolean)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  }
+
+  function _attachBossMechEn(entry) {
+    if (!entry || typeof entry !== 'object') return entry;
+    const ps = entry.primSpec || {};
+    if (!entry.nameEn) entry.nameEn = _bossMechTitleEn(entry.mechId);
+    if (!entry.telegraphEn) {
+      if (entry.primitive === 'tileZone') {
+        const rk = ps.rank || 1;
+        const dur = ps.dur || 2;
+        entry.telegraphEn = `Deploys ${dur}T ${entry.nameEn} on Hero Rank ${rk} (penalizes heroes staying on tile).`;
+      } else if (entry.primitive === 'unitLink') {
+        const pct = Math.round((ps.ratio || 0.35) * 100);
+        const dur = ps.dur || 2;
+        entry.telegraphEn = `Binds a ${dur}T ${entry.nameEn} tether transferring ${pct}% damage/pressure.`;
+      } else if (entry.primitive === 'delayedBomb') {
+        const t = ps.turns || 2;
+        const dmg = ps.baseDmg || 10;
+        const elem = ps.elem ? (String(ps.elem).toUpperCase() + ' ') : '';
+        entry.telegraphEn = `Plants a ${t}T ${elem}${entry.nameEn} (${dmg} base DMG${ps.detonateOnPush ? ', detonates on push/pull' : ''}).`;
+      } else {
+        entry.telegraphEn = `Shifts into ${entry.nameEn} Boss Stance, altering defense & counter rules.`;
+      }
+    }
+    if (!entry.counterplayEn) {
+      if (entry.primitive === 'tileZone') {
+        entry.counterplayEn = `Reposition off Rank ${ps.rank || 1} or overwrite with an allied tile zone.`;
+      } else if (entry.primitive === 'unitLink') {
+        entry.counterplayEn = 'Shield or cleanse the tethered hero before focusing the Boss.';
+      } else if (entry.primitive === 'delayedBomb') {
+        entry.counterplayEn = ps.detonateOnPush
+          ? 'Cleanse or guard before detonation; avoid pushing/pulling the marked hero.'
+          : 'Cleanse, guard, or raise Torch before the fuse expires.';
+      } else {
+        entry.counterplayEn = 'Break stance with Stun, Rank Displacement, or an Elemental Reaction.';
+      }
+    }
+    return entry;
+  }
+
+  Object.keys(BOSS_UNIQUE_MECHS_P1).forEach((k) => _attachBossMechEn(BOSS_UNIQUE_MECHS_P1[k]));
+
   function executeBossUniqueMechP1(state, boss) {
     if (!state || !boss || !BOSS_UNIQUE_MECHS_P1[boss.id]) return null;
     const spec = getBossUniqueMechP1(boss.id);
@@ -2337,16 +2492,16 @@
 
     if (bp) {
       if (spec.primitive === 'tileZone') {
-        const _tzSpec = Object.assign({ ownerUid: boss.uid || boss.id }, spec.primSpec);
+        const _tzSpec = Object.assign({ ownerUid: boss.uid || boss.id }, spec.primSpec, _isBossP1En() ? { label: spec.nameEn || spec.primSpec.label } : {});
         primResult = (typeof bp.deployTileZone === 'function' && bp.deployTileZone.length >= 3)
           ? bp.deployTileZone(state, _tzSpec.side || 'hero', _tzSpec.rank || 1, _tzSpec)
           : bp.deployTileZone(state, _tzSpec);
       } else if (spec.primitive === 'delayedBomb') {
         const tgt = pickHeroTarget(state, spec.primSpec.targetRule || 'frontHero');
-        if (tgt) primResult = bp.plantDelayedBomb(state, tgt, Object.assign({ ownerUid: boss.uid || boss.id }, spec.primSpec));
+        if (tgt) primResult = bp.plantDelayedBomb(state, tgt, Object.assign({ ownerUid: boss.uid || boss.id }, spec.primSpec, _isBossP1En() ? { label: spec.nameEn || spec.primSpec.label } : {}));
       } else if (spec.primitive === 'unitLink') {
         const tgt = pickHeroTarget(state, spec.primSpec.targetRule || 'frontHero');
-        if (tgt) primResult = bp.createUnitLink(state, boss, tgt, spec.primSpec);
+        if (tgt) primResult = bp.createUnitLink(state, boss, tgt, Object.assign({}, spec.primSpec, _isBossP1En() ? { label: spec.nameEn || spec.primSpec.label } : {}));
       } else if (spec.primitive === 'stance') {
         primResult = bp.setUnitStance(state, boss, spec.primSpec.stanceKey || 'whale_bulwark_form');
       }
@@ -2354,7 +2509,7 @@
 
     if (Array.isArray(state.log)) {
       if (_isBossP1En()) {
-        state.log.push(`${spec.icon} [Boss Unique · ${spec.nameZh}] ${boss.en_name || boss.name || boss.id}: ${spec.telegraphZh}`);
+        state.log.push(`${spec.icon} [Boss Unique · ${spec.nameEn || spec.nameZh}] ${boss.en_name || boss.name || boss.id}: ${spec.telegraphEn || spec.telegraphZh}`);
       } else {
         state.log.push(`${spec.icon} [Boss专属·${spec.nameZh}] ${boss.zh_name || boss.id}：${spec.telegraphZh}`);
       }
@@ -2366,7 +2521,10 @@
         nameZh: spec.nameZh,
         primitive: spec.primitive,
         telegraphZh: spec.telegraphZh,
+        nameEn: spec.nameEn,
+        telegraphEn: spec.telegraphEn,
         counterplayZh: spec.counterplayZh,
+        counterplayEn: spec.counterplayEn,
       });
     }
     return { triggered: true, mechId: spec.mechId, nameZh: spec.nameZh, primitive: spec.primitive, primResult };
@@ -2381,8 +2539,7 @@
   global.DDBossUniqueMechsP1 = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-
+;
 /* === MODULE: dd_rpg/dd_boss_unique_mechs_p2.js === */
 (function (global) {
   'use strict';
@@ -2893,6 +3050,51 @@
     });
   }
 
+  function _bossMechTitleEn(mechId) {
+    return String(mechId || '').split('_').filter(Boolean)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  }
+
+  function _attachBossMechEn(entry) {
+    if (!entry || typeof entry !== 'object') return entry;
+    const ps = entry.primSpec || {};
+    if (!entry.nameEn) entry.nameEn = _bossMechTitleEn(entry.mechId);
+    if (!entry.telegraphEn) {
+      if (entry.primitive === 'tileZone') {
+        const rk = ps.rank || 1;
+        const dur = ps.dur || 2;
+        entry.telegraphEn = `Deploys ${dur}T ${entry.nameEn} on Hero Rank ${rk} (penalizes heroes staying on tile).`;
+      } else if (entry.primitive === 'unitLink') {
+        const pct = Math.round((ps.ratio || 0.35) * 100);
+        const dur = ps.dur || 2;
+        entry.telegraphEn = `Binds a ${dur}T ${entry.nameEn} tether transferring ${pct}% damage/pressure.`;
+      } else if (entry.primitive === 'delayedBomb') {
+        const t = ps.turns || 2;
+        const dmg = ps.baseDmg || 10;
+        const elem = ps.elem ? (String(ps.elem).toUpperCase() + ' ') : '';
+        entry.telegraphEn = `Plants a ${t}T ${elem}${entry.nameEn} (${dmg} base DMG${ps.detonateOnPush ? ', detonates on push/pull' : ''}).`;
+      } else {
+        entry.telegraphEn = `Shifts into ${entry.nameEn} Boss Stance, altering defense & counter rules.`;
+      }
+    }
+    if (!entry.counterplayEn) {
+      if (entry.primitive === 'tileZone') {
+        entry.counterplayEn = `Reposition off Rank ${ps.rank || 1} or overwrite with an allied tile zone.`;
+      } else if (entry.primitive === 'unitLink') {
+        entry.counterplayEn = 'Shield or cleanse the tethered hero before focusing the Boss.';
+      } else if (entry.primitive === 'delayedBomb') {
+        entry.counterplayEn = ps.detonateOnPush
+          ? 'Cleanse or guard before detonation; avoid pushing/pulling the marked hero.'
+          : 'Cleanse, guard, or raise Torch before the fuse expires.';
+      } else {
+        entry.counterplayEn = 'Break stance with Stun, Rank Displacement, or an Elemental Reaction.';
+      }
+    }
+    return entry;
+  }
+
+  Object.keys(BOSS_UNIQUE_MECHS_P2).forEach((k) => _attachBossMechEn(BOSS_UNIQUE_MECHS_P2[k]));
+
   function executeBossUniqueMechP2(state, boss) {
     if (!state || !boss || !BOSS_UNIQUE_MECHS_P2[boss.id]) return null;
     const spec = getBossUniqueMechP2(boss.id);
@@ -2901,16 +3103,16 @@
 
     if (bp) {
       if (spec.primitive === 'tileZone') {
-        const _tzSpec = Object.assign({ ownerUid: boss.uid || boss.id }, spec.primSpec);
+        const _tzSpec = Object.assign({ ownerUid: boss.uid || boss.id }, spec.primSpec, _isBossP2En() ? { label: spec.nameEn || spec.primSpec.label } : {});
         primResult = (typeof bp.deployTileZone === 'function' && bp.deployTileZone.length >= 3)
           ? bp.deployTileZone(state, _tzSpec.side || 'hero', _tzSpec.rank || 1, _tzSpec)
           : bp.deployTileZone(state, _tzSpec);
       } else if (spec.primitive === 'delayedBomb') {
         const tgt = pickHeroTarget(state, spec.primSpec.targetRule || 'frontHero');
-        if (tgt) primResult = bp.plantDelayedBomb(state, tgt, Object.assign({ ownerUid: boss.uid || boss.id }, spec.primSpec));
+        if (tgt) primResult = bp.plantDelayedBomb(state, tgt, Object.assign({ ownerUid: boss.uid || boss.id }, spec.primSpec, _isBossP2En() ? { label: spec.nameEn || spec.primSpec.label } : {}));
       } else if (spec.primitive === 'unitLink') {
         const tgt = pickHeroTarget(state, spec.primSpec.targetRule || 'frontHero');
-        if (tgt) primResult = bp.createUnitLink(state, boss, tgt, spec.primSpec);
+        if (tgt) primResult = bp.createUnitLink(state, boss, tgt, Object.assign({}, spec.primSpec, _isBossP2En() ? { label: spec.nameEn || spec.primSpec.label } : {}));
       } else if (spec.primitive === 'stance') {
         primResult = bp.setUnitStance(state, boss, spec.primSpec.stanceKey || 'whale_bulwark_form');
       }
@@ -2918,7 +3120,7 @@
 
     if (Array.isArray(state.log)) {
       if (_isBossP2En()) {
-        state.log.push(`${spec.icon} [Boss Unique · ${spec.nameZh}] ${boss.en_name || boss.name || boss.id}: ${spec.telegraphZh}`);
+        state.log.push(`${spec.icon} [Boss Unique · ${spec.nameEn || spec.nameZh}] ${boss.en_name || boss.name || boss.id}: ${spec.telegraphEn || spec.telegraphZh}`);
       } else {
         state.log.push(`${spec.icon} [Boss专属·${spec.nameZh}] ${boss.zh_name || boss.id}：${spec.telegraphZh}`);
       }
@@ -2930,7 +3132,10 @@
         nameZh: spec.nameZh,
         primitive: spec.primitive,
         telegraphZh: spec.telegraphZh,
+        nameEn: spec.nameEn,
+        telegraphEn: spec.telegraphEn,
         counterplayZh: spec.counterplayZh,
+        counterplayEn: spec.counterplayEn,
       });
     }
     return { triggered: true, mechId: spec.mechId, nameZh: spec.nameZh, primitive: spec.primitive, primResult };
@@ -2945,8 +3150,7 @@
   global.DDBossUniqueMechsP2 = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-
+;
 /* === MODULE: dd_rpg/dd_mob_primitives_declone.js === */
 (function (global) {
   'use strict';
@@ -2967,67 +3171,67 @@
 
   const REGION_CLUSTER_MATRIX = {
     rlyeh_abyss: {
-      'melee+debuff': { prim: 'tileZone', kind: 'rlyeh_ooze_tile', label: '非欧暗潮格', icon: '🌊', dur: 2, tag: '【格区·非欧暗潮】在目标格铺2回合非欧暗潮格（滞留增压）' },
-      'melee+bleed': { prim: 'unitLink', kind: 'blood_siphon_transfer', label: '触须吸血链', icon: '🦑', ratio: 0.30, dur: 2, tag: '【连线·触须吸血】与目标结2回合触须链，30%共伤吸血' },
-      'melee+push+stun': { prim: 'delayedBomb', id: 'rlyeh_quake_bomb', label: '深渊压裂雷', icon: '🌀', baseDmg: 10, turns: 2, elem: 'void', detonateOnPush: true, tag: '【定时雷·深渊压裂】埋2回合压裂雷，推拉即刻引爆' },
-      'reposition+debuff+selfMove': { prim: 'tileZone', kind: 'rlyeh_mist_tile', label: '星蚀迷雾格', icon: '🌫️', dur: 2, tag: '【格区·星蚀迷雾】移位后在原位留2回合迷雾格（致盲）' },
-      'ranged+blight+debuff': { prim: 'delayedBomb', id: 'rlyeh_spore_bomb', label: '腐殖孢子雷', icon: '🦠', baseDmg: 9, turns: 2, elem: 'blight', detonateOnPush: false, tag: '【定时雷·腐殖孢子】挂2回合孢子雷，到期爆裂续剧毒' },
-      'stress+debuff': { prim: 'unitLink', kind: 'curse_link', label: '低语共鸣链', icon: '👁️', ratio: 0.25, dur: 2, tag: '【连线·低语共鸣】结2回合低语链，承伤按25%转压力' },
-      'stress+torchDelta': { prim: 'tileZone', kind: 'rlyeh_dark_tile', label: '熄火深暗格', icon: '🌑', dur: 2, tag: '【格区·熄火深暗】铺2回合深暗格，滞留压低火把' },
+      'melee+debuff': { prim: 'tileZone', kind: 'rlyeh_ooze_tile', label: '非欧暗潮格', icon: '🌊', dur: 2, tag: '【格区·非欧暗潮】在目标格铺2回合非欧暗潮格（滞留增压）', enLabel: 'Non-Euclidean Ooze', enTag: '[Tile · Ooze] Deploys 2t Ooze tile (Stress on linger)' },
+      'melee+bleed': { prim: 'unitLink', kind: 'blood_siphon_transfer', label: '触须吸血链', icon: '🦑', ratio: 0.30, dur: 2, tag: '【连线·触须吸血】与目标结2回合触须链，30%共伤吸血', enLabel: 'Tentacle Siphon', enTag: '[Link · Tentacle] 2t link transferring 30% damage as heal' },
+      'melee+push+stun': { prim: 'delayedBomb', id: 'rlyeh_quake_bomb', label: '深渊压裂雷', icon: '🌀', baseDmg: 10, turns: 2, elem: 'void', detonateOnPush: true, tag: '【定时雷·深渊压裂】埋2回合压裂雷，推拉即刻引爆', enLabel: 'Abyssal Fracture Bomb', enTag: '[Bomb · Fracture] 2t bomb; detonates immediately on push/pull' },
+      'reposition+debuff+selfMove': { prim: 'tileZone', kind: 'rlyeh_mist_tile', label: '星蚀迷雾格', icon: '🌫️', dur: 2, tag: '【格区·星蚀迷雾】移位后在原位留2回合迷雾格（致盲）', enLabel: 'Star-Eclipse Mist', enTag: '[Tile · Mist] Leaves 2t Mist tile on move (Blind)' },
+      'ranged+blight+debuff': { prim: 'delayedBomb', id: 'rlyeh_spore_bomb', label: '腐殖孢子雷', icon: '🦠', baseDmg: 9, turns: 2, elem: 'blight', detonateOnPush: false, tag: '【定时雷·腐殖孢子】挂2回合孢子雷，到期爆裂续剧毒', enLabel: 'Rot Spore Bomb', enTag: '[Bomb · Spore] 2t spore bomb; bursts with Blight' },
+      'stress+debuff': { prim: 'unitLink', kind: 'curse_link', label: '低语共鸣链', icon: '👁️', ratio: 0.25, dur: 2, tag: '【连线·低语共鸣】结2回合低语链，承伤按25%转压力', enLabel: 'Whisper Echo Link', enTag: '[Link · Whisper] 2t link converting 25% damage taken to Stress' },
+      'stress+torchDelta': { prim: 'tileZone', kind: 'rlyeh_dark_tile', label: '熄火深暗格', icon: '🌑', dur: 2, tag: '【格区·熄火深暗】铺2回合深暗格，滞留压低火把', enLabel: 'Snuffing Dark Tile', enTag: '[Tile · Snuffing Dark] 2t dark tile draining Torch on linger' },
     },
     northern_frost: {
-      'melee+debuff': { prim: 'tileZone', kind: 'frost_ice_tile', label: '永冻脆甲格', icon: '🧊', dur: 2, tag: '【格区·永冻脆甲】在目标格凝2回合冰面（缓速+碎甲）' },
-      'melee+bleed': { prim: 'delayedBomb', id: 'frost_shard_bomb', label: '冰刺冻伤雷', icon: '❄️', baseDmg: 10, turns: 1, elem: 'freeze', detonateAllBleed: true, tag: '【定时雷·冰刺冻伤】埋1回合冰刺雷，引爆流血并霜蚀' },
-      'melee+push+stun': { prim: 'tileZone', kind: 'frost_avalanche_tile', label: '雪崩滑落格', icon: '🏔️', dur: 2, tag: '【格区·雪崩滑落】铺2回合雪崩格，滞留触发击退' },
-      'reposition+debuff+selfMove': { prim: 'unitLink', kind: 'curse_link', label: '寒风霜锁链', icon: '🌬️', ratio: 0.28, dur: 2, tag: '【连线·寒风霜锁】移位同时结2回合霜锁链（拖慢先手）' },
-      'ranged+blight+debuff': { prim: 'tileZone', kind: 'frost_rot_tile', label: '冻腐尸沼格', icon: '☠️', dur: 2, tag: '【格区·冻腐尸沼】在后排铺2回合冻腐格（剧毒+重伤）' },
-      'stress+debuff': { prim: 'delayedBomb', id: 'frost_wail_bomb', label: '极夜寒嚎雷', icon: '🐺', baseDmg: 8, turns: 2, elem: 'freeze', scalesWithTorch: true, tag: '【定时雷·极夜寒嚎】挂2回合寒嚎雷，低火把增伤' },
-      'stress+torchDelta': { prim: 'unitLink', kind: 'curse_link', label: '霜魂汲火链', icon: '🕯️', ratio: 0.25, dur: 2, tag: '【连线·霜魂汲火】结2回合汲火链，持续吞噬火光' },
+      'melee+debuff': { prim: 'tileZone', kind: 'frost_ice_tile', label: '永冻脆甲格', icon: '🧊', dur: 2, tag: '【格区·永冻脆甲】在目标格凝2回合冰面（缓速+碎甲）', enLabel: 'Permafrost Brittle Tile', enTag: '[Tile · Permafrost] 2t ice tile (Slow + Armor Shred)' },
+      'melee+bleed': { prim: 'delayedBomb', id: 'frost_shard_bomb', label: '冰刺冻伤雷', icon: '❄️', baseDmg: 10, turns: 1, elem: 'freeze', detonateAllBleed: true, tag: '【定时雷·冰刺冻伤】埋1回合冰刺雷，引爆流血并霜蚀', enLabel: 'Icicle Frostbite Bomb', enTag: '[Bomb · Icicle] 1t bomb detonating Bleed with Frost' },
+      'melee+push+stun': { prim: 'tileZone', kind: 'frost_avalanche_tile', label: '雪崩滑落格', icon: '🏔️', dur: 2, tag: '【格区·雪崩滑落】铺2回合雪崩格，滞留触发击退', enLabel: 'Avalanche Slide Tile', enTag: '[Tile · Avalanche] 2t slide tile pushing lingering targets' },
+      'reposition+debuff+selfMove': { prim: 'unitLink', kind: 'curse_link', label: '寒风霜锁链', icon: '🌬️', ratio: 0.28, dur: 2, tag: '【连线·寒风霜锁】移位同时结2回合霜锁链（拖慢先手）', enLabel: 'Frostwind Chain', enTag: '[Link · Frostwind] 2t chain slowing initiative on shift' },
+      'ranged+blight+debuff': { prim: 'tileZone', kind: 'frost_rot_tile', label: '冻腐尸沼格', icon: '☠️', dur: 2, tag: '【格区·冻腐尸沼】在后排铺2回合冻腐格（剧毒+重伤）', enLabel: 'Frost-Rot Bog Tile', enTag: '[Tile · Frost-Rot] 2t backline bog (Blight + Wound)' },
+      'stress+debuff': { prim: 'delayedBomb', id: 'frost_wail_bomb', label: '极夜寒嚎雷', icon: '🐺', baseDmg: 8, turns: 2, elem: 'freeze', scalesWithTorch: true, tag: '【定时雷·极夜寒嚎】挂2回合寒嚎雷，低火把增伤', enLabel: 'Polar Wail Bomb', enTag: '[Bomb · Polar Wail] 2t bomb scaling with low Torch' },
+      'stress+torchDelta': { prim: 'unitLink', kind: 'curse_link', label: '霜魂汲火链', icon: '🕯️', ratio: 0.25, dur: 2, tag: '【连线·霜魂汲火】结2回合汲火链，持续吞噬火光', enLabel: 'Frostsoul Torch Link', enTag: '[Link · Frostsoul] 2t link draining Torch continuously' },
     },
     mediterranean_hades: {
-      'melee+debuff': { prim: 'unitLink', kind: 'curse_link', label: '冥河锁足链', icon: '⛓️', ratio: 0.30, dur: 2, tag: '【连线·冥河锁足】结2回合冥河链，分摊30%伤害' },
-      'melee+bleed': { prim: 'tileZone', kind: 'hades_ash_tile', label: '灼血冥灰格', icon: '🔥', dur: 2, tag: '【格区·灼血冥灰】铺2回合冥灰格，滞留流血+灼烧' },
-      'melee+push+stun': { prim: 'delayedBomb', id: 'hades_pillar_bomb', label: '断柱震雷', icon: '🏛️', baseDmg: 11, turns: 2, elem: 'burn', detonateOnPush: true, tag: '【定时雷·断柱震雷】埋2回合断柱雷，推拉即刻坍爆' },
-      'reposition+debuff+selfMove': { prim: 'tileZone', kind: 'hades_styx_tile', label: '斯提克斯泥格', icon: '⛵', dur: 2, tag: '【格区·冥河泥沼】留2回合冥河泥格，滞留降闪避' },
-      'ranged+blight+debuff': { prim: 'unitLink', kind: 'blood_siphon_transfer', label: '九头毒汲链', icon: '🐍', ratio: 0.30, dur: 2, tag: '【连线·九头毒汲】结2回合毒汲链，窃血并挂剧毒' },
-      'stress+debuff': { prim: 'tileZone', kind: 'hades_lament_tile', label: '亡灵哀歌格', icon: '👻', dur: 2, tag: '【格区·亡灵哀歌】在后排铺2回合哀歌格（持续增压）' },
-      'stress+torchDelta': { prim: 'delayedBomb', id: 'hades_eclipse_bomb', label: '黑日冥灯雷', icon: '🌑', baseDmg: 10, turns: 2, elem: 'void', scalesWithTorch: true, tag: '【定时雷·黑日冥灯】挂2回合冥灯雷，暗光下引爆增压' },
+      'melee+debuff': { prim: 'unitLink', kind: 'curse_link', label: '冥河锁足链', icon: '⛓️', ratio: 0.30, dur: 2, tag: '【连线·冥河锁足】结2回合冥河链，分摊30%伤害', enLabel: 'Styx Shackle Link', enTag: '[Link · Styx Shackle] 2t link sharing 30% damage' },
+      'melee+bleed': { prim: 'tileZone', kind: 'hades_ash_tile', label: '灼血冥灰格', icon: '🔥', dur: 2, tag: '【格区·灼血冥灰】铺2回合冥灰格，滞留流血+灼烧', enLabel: 'Scorched Ash Tile', enTag: '[Tile · Hades Ash] 2t ash tile inflicting Bleed + Burn' },
+      'melee+push+stun': { prim: 'delayedBomb', id: 'hades_pillar_bomb', label: '断柱震雷', icon: '🏛️', baseDmg: 11, turns: 2, elem: 'burn', detonateOnPush: true, tag: '【定时雷·断柱震雷】埋2回合断柱雷，推拉即刻坍爆', enLabel: 'Broken Pillar Bomb', enTag: '[Bomb · Pillar] 2t bomb; collapses on push/pull' },
+      'reposition+debuff+selfMove': { prim: 'tileZone', kind: 'hades_styx_tile', label: '斯提克斯泥格', icon: '⛵', dur: 2, tag: '【格区·冥河泥沼】留2回合冥河泥格，滞留降闪避', enLabel: 'Styx Mire Tile', enTag: '[Tile · Styx Mire] 2t mire tile lowering Dodge' },
+      'ranged+blight+debuff': { prim: 'unitLink', kind: 'blood_siphon_transfer', label: '九头毒汲链', icon: '🐍', ratio: 0.30, dur: 2, tag: '【连线·九头毒汲】结2回合毒汲链，窃血并挂剧毒', enLabel: 'Hydra Venom Link', enTag: '[Link · Hydra Siphon] 2t link stealing HP & applying Blight' },
+      'stress+debuff': { prim: 'tileZone', kind: 'hades_lament_tile', label: '亡灵哀歌格', icon: '👻', dur: 2, tag: '【格区·亡灵哀歌】在后排铺2回合哀歌格（持续增压）', enLabel: 'Wraith Lament Tile', enTag: '[Tile · Lament] 2t backline tile inflicting Stress' },
+      'stress+torchDelta': { prim: 'delayedBomb', id: 'hades_eclipse_bomb', label: '黑日冥灯雷', icon: '🌑', baseDmg: 10, turns: 2, elem: 'void', scalesWithTorch: true, tag: '【定时雷·黑日冥灯】挂2回合冥灯雷，暗光下引爆增压', enLabel: 'Black Sun Lantern Bomb', enTag: '[Bomb · Black Sun] 2t bomb; extra Stress in low Torch' },
     },
     ancient_cradle: {
-      'melee+debuff': { prim: 'delayedBomb', id: 'cradle_sand_bomb', label: '流沙暗雷', icon: '🏜️', baseDmg: 10, turns: 2, elem: 'burn', detonateOnPush: true, tag: '【定时雷·流沙暗雷】埋2回合流沙雷，推拉早爆致盲' },
-      'melee+bleed': { prim: 'tileZone', kind: 'cradle_glass_tile', label: '灼沙碎晶格', icon: '🔶', dur: 2, tag: '【格区·灼沙碎晶】铺2回合碎晶格，滞留重流血' },
-      'melee+push+stun': { prim: 'unitLink', kind: 'curse_link', label: '业力枷锁链', icon: '⚖️', ratio: 0.32, dur: 2, tag: '【连线·业力枷锁】击退同时结2回合业力链共担伤害' },
-      'reposition+debuff+selfMove': { prim: 'delayedBomb', id: 'cradle_mirage_bomb', label: '蜃景爆砂雷', icon: '🌀', baseDmg: 9, turns: 1, elem: 'shock', detonateOnPush: true, tag: '【定时雷·蜃景爆砂】移位埋1回合爆砂雷，次轮感电' },
-      'ranged+blight+debuff': { prim: 'tileZone', kind: 'cradle_plague_tile', label: '瘟疫泥板格', icon: '☣️', dur: 2, tag: '【格区·瘟疫泥板】在后排铺2回合瘟疫格（剧毒+降攻）' },
-      'stress+debuff': { prim: 'unitLink', kind: 'curse_link', label: '神谕压顶链', icon: '📜', ratio: 0.26, dur: 2, tag: '【连线·神谕压顶】结2回合神谕链，放大压力惩罚' },
-      'stress+torchDelta': { prim: 'tileZone', kind: 'cradle_dust_tile', label: '遮日沙尘格', icon: '🌪️', dur: 2, tag: '【格区·遮日沙尘】铺2回合沙尘格，滞留降火把+致盲' },
+      'melee+debuff': { prim: 'delayedBomb', id: 'cradle_sand_bomb', label: '流沙暗雷', icon: '🏜️', baseDmg: 10, turns: 2, elem: 'burn', detonateOnPush: true, tag: '【定时雷·流沙暗雷】埋2回合流沙雷，推拉早爆致盲', enLabel: 'Quicksand Snare Bomb', enTag: '[Bomb · Quicksand] 2t bomb; early Blind burst on push/pull' },
+      'melee+bleed': { prim: 'tileZone', kind: 'cradle_glass_tile', label: '灼沙碎晶格', icon: '🔶', dur: 2, tag: '【格区·灼沙碎晶】铺2回合碎晶格，滞留重流血', enLabel: 'Scorched Glass Tile', enTag: '[Tile · Glass Sand] 2t tile inflicting heavy Bleed' },
+      'melee+push+stun': { prim: 'unitLink', kind: 'curse_link', label: '业力枷锁链', icon: '⚖️', ratio: 0.32, dur: 2, tag: '【连线·业力枷锁】击退同时结2回合业力链共担伤害', enLabel: 'Karma Yoke Link', enTag: '[Link · Karma] 2t link sharing 32% damage on knockback' },
+      'reposition+debuff+selfMove': { prim: 'delayedBomb', id: 'cradle_mirage_bomb', label: '蜃景爆砂雷', icon: '🌀', baseDmg: 9, turns: 1, elem: 'shock', detonateOnPush: true, tag: '【定时雷·蜃景爆砂】移位埋1回合爆砂雷，次轮感电', enLabel: 'Mirage Burst Bomb', enTag: '[Bomb · Mirage] 1t bomb inflicting Shock next round' },
+      'ranged+blight+debuff': { prim: 'tileZone', kind: 'cradle_plague_tile', label: '瘟疫泥板格', icon: '☣️', dur: 2, tag: '【格区·瘟疫泥板】在后排铺2回合瘟疫格（剧毒+降攻）', enLabel: 'Plague Tablet Tile', enTag: '[Tile · Plague Tablet] 2t backline tile (Blight + ATK Down)' },
+      'stress+debuff': { prim: 'unitLink', kind: 'curse_link', label: '神谕压顶链', icon: '📜', ratio: 0.26, dur: 2, tag: '【连线·神谕压顶】结2回合神谕链，放大压力惩罚', enLabel: 'Oracle Burden Link', enTag: '[Link · Oracle] 2t link amplifying Stress penalties' },
+      'stress+torchDelta': { prim: 'tileZone', kind: 'cradle_dust_tile', label: '遮日沙尘格', icon: '🌪️', dur: 2, tag: '【格区·遮日沙尘】铺2回合沙尘格，滞留降火把+致盲', enLabel: 'Sunblot Dust Tile', enTag: '[Tile · Sunblot Dust] 2t tile draining Torch + Blind' },
     },
     celtic_mists: {
-      'melee+debuff': { prim: 'tileZone', kind: 'celtic_thorn_tile', label: '迷雾荆棘格', icon: '🌿', dur: 2, tag: '【格区·迷雾荆棘】铺2回合荆棘格，滞留流血+缠绕' },
-      'melee+bleed': { prim: 'unitLink', kind: 'blood_siphon_transfer', label: '林妖血藤链', icon: '🩸', ratio: 0.32, dur: 2, tag: '【连线·林妖血藤】结2回合血藤链，按32%流血吸血' },
-      'melee+push+stun': { prim: 'delayedBomb', id: 'celtic_dolmen_bomb', label: '巨石符文雷', icon: '🪨', baseDmg: 11, turns: 2, elem: 'shock', detonateOnPush: true, tag: '【定时雷·巨石符文】埋2回合符文雷，推拉即爆震晕' },
-      'reposition+debuff+selfMove': { prim: 'tileZone', kind: 'celtic_bog_tile', label: '凯尔特泥潭格', icon: '🌫️', dur: 2, tag: '【格区·凯尔特泥潭】留2回合泥潭格，滞留减速+剧毒' },
-      'ranged+blight+debuff': { prim: 'delayedBomb', id: 'celtic_fungi_bomb', label: '妖蕈毒囊雷', icon: '🍄', baseDmg: 10, turns: 2, elem: 'blight', detonateOnPush: false, tag: '【定时雷·妖蕈毒囊】挂2回合毒囊雷，爆裂扩散枯萎' },
-      'stress+debuff': { prim: 'tileZone', kind: 'celtic_banshee_tile', label: '报丧女妖音格', icon: '🔔', dur: 2, tag: '【格区·报丧音域】铺2回合女妖音格，滞留高额增压' },
-      'stress+torchDelta': { prim: 'unitLink', kind: 'curse_link', label: '鬼火迷途链', icon: '🕯️', ratio: 0.28, dur: 2, tag: '【连线·鬼火迷途】结2回合鬼火链，持续压暗火把' },
+      'melee+debuff': { prim: 'tileZone', kind: 'celtic_thorn_tile', label: '迷雾荆棘格', icon: '🌿', dur: 2, tag: '【格区·迷雾荆棘】铺2回合荆棘格，滞留流血+缠绕', enLabel: 'Mist Thorn Tile', enTag: '[Tile · Mist Thorn] 2t tile inflicting Bleed + Root' },
+      'melee+bleed': { prim: 'unitLink', kind: 'blood_siphon_transfer', label: '林妖血藤链', icon: '🩸', ratio: 0.32, dur: 2, tag: '【连线·林妖血藤】结2回合血藤链，按32%流血吸血', enLabel: 'Dryad Bloodvine Link', enTag: '[Link · Bloodvine] 2t link siphoning 32% Bleed damage' },
+      'melee+push+stun': { prim: 'delayedBomb', id: 'celtic_dolmen_bomb', label: '巨石符文雷', icon: '🪨', baseDmg: 11, turns: 2, elem: 'shock', detonateOnPush: true, tag: '【定时雷·巨石符文】埋2回合符文雷，推拉即爆震晕', enLabel: 'Dolmen Rune Bomb', enTag: '[Bomb · Dolmen] 2t rune bomb; stuns on push/pull' },
+      'reposition+debuff+selfMove': { prim: 'tileZone', kind: 'celtic_bog_tile', label: '凯尔特泥潭格', icon: '🌫️', dur: 2, tag: '【格区·凯尔特泥潭】留2回合泥潭格，滞留减速+剧毒', enLabel: 'Celtic Bog Tile', enTag: '[Tile · Celtic Bog] 2t bog tile (Slow + Blight)' },
+      'ranged+blight+debuff': { prim: 'delayedBomb', id: 'celtic_fungi_bomb', label: '妖蕈毒囊雷', icon: '🍄', baseDmg: 10, turns: 2, elem: 'blight', detonateOnPush: false, tag: '【定时雷·妖蕈毒囊】挂2回合毒囊雷，爆裂扩散枯萎', enLabel: 'Fae Spore-Sac Bomb', enTag: '[Bomb · Spore-Sac] 2t bomb spreading Blight on burst' },
+      'stress+debuff': { prim: 'tileZone', kind: 'celtic_banshee_tile', label: '报丧女妖音格', icon: '🔔', dur: 2, tag: '【格区·报丧音域】铺2回合女妖音格，滞留高额增压', enLabel: 'Banshee Wail Zone', enTag: '[Tile · Banshee Zone] 2t sound zone inflicting heavy Stress' },
+      'stress+torchDelta': { prim: 'unitLink', kind: 'curse_link', label: '鬼火迷途链', icon: '🕯️', ratio: 0.28, dur: 2, tag: '【连线·鬼火迷途】结2回合鬼火链，持续压暗火把', enLabel: 'Will-o-Wisp Link', enTag: '[Link · Wisp] 2t link steadily dimming Torch' },
     },
     yomi_hyakki: {
-      'melee+debuff': { prim: 'delayedBomb', id: 'yomi_lantern_bomb', label: '怨火鬼灯雷', icon: '🏮', baseDmg: 10, turns: 1, elem: 'burn', detonateOnPush: true, tag: '【定时雷·怨火鬼灯】挂1回合鬼灯雷，次轮或推拉灼爆' },
-      'melee+bleed': { prim: 'tileZone', kind: 'yomi_blade_tile', label: '妖刀血樱格', icon: '🌸', dur: 2, tag: '【格区·妖刀血樱】铺2回合血樱格，滞留流血+破甲' },
-      'melee+push+stun': { prim: 'unitLink', kind: 'curse_link', label: '百鬼缚魂链', icon: '👺', ratio: 0.30, dur: 2, tag: '【连线·百鬼缚魂】击退同时结2回合缚魂链共伤' },
-      'reposition+debuff+selfMove': { prim: 'tileZone', kind: 'yomi_paper_tile', label: '咒符结界格', icon: '🎴', dur: 2, tag: '【格区·咒符结界】移位留2回合咒符格，滞留感电' },
-      'ranged+blight+debuff': { prim: 'unitLink', kind: 'blood_siphon_transfer', label: '黄泉瘴汲链', icon: '☠️', ratio: 0.30, dur: 2, tag: '【连线·黄泉瘴汲】结2回合瘴汲链，附重伤并汲血' },
-      'stress+debuff': { prim: 'delayedBomb', id: 'yomi_bell_bomb', label: '丑时咒铃雷', icon: '🔔', baseDmg: 9, turns: 2, elem: 'void', scalesWithTorch: true, tag: '【定时雷·丑时咒铃】挂2回合咒铃雷，暗光引爆增压' },
-      'stress+torchDelta': { prim: 'tileZone', kind: 'yomi_ash_tile', label: '百鬼夜行暗格', icon: '🌑', dur: 2, tag: '【格区·夜行暗格】铺2回合夜行暗格，持续吞光增压' },
+      'melee+debuff': { prim: 'delayedBomb', id: 'yomi_lantern_bomb', label: '怨火鬼灯雷', icon: '🏮', baseDmg: 10, turns: 1, elem: 'burn', detonateOnPush: true, tag: '【定时雷·怨火鬼灯】挂1回合鬼灯雷，次轮或推拉灼爆', enLabel: 'Onibi Lantern Bomb', enTag: '[Bomb · Onibi] 1t bomb; sears on next turn or push/pull' },
+      'melee+bleed': { prim: 'tileZone', kind: 'yomi_blade_tile', label: '妖刀血樱格', icon: '🌸', dur: 2, tag: '【格区·妖刀血樱】铺2回合血樱格，滞留流血+破甲', enLabel: 'Cursed Sakura Tile', enTag: '[Tile · Blood Sakura] 2t tile (Bleed + Armor Shred)' },
+      'melee+push+stun': { prim: 'unitLink', kind: 'curse_link', label: '百鬼缚魂链', icon: '👺', ratio: 0.30, dur: 2, tag: '【连线·百鬼缚魂】击退同时结2回合缚魂链共伤', enLabel: 'Hyakki Soulbind Link', enTag: '[Link · Soulbind] 2t link sharing 30% damage on push' },
+      'reposition+debuff+selfMove': { prim: 'tileZone', kind: 'yomi_paper_tile', label: '咒符结界格', icon: '🎴', dur: 2, tag: '【格区·咒符结界】移位留2回合咒符格，滞留感电', enLabel: 'Ofuda Barrier Tile', enTag: '[Tile · Ofuda] 2t talisman tile inflicting Shock' },
+      'ranged+blight+debuff': { prim: 'unitLink', kind: 'blood_siphon_transfer', label: '黄泉瘴汲链', icon: '☠️', ratio: 0.30, dur: 2, tag: '【连线·黄泉瘴汲】结2回合瘴汲链，附重伤并汲血', enLabel: 'Yomi Miasma Link', enTag: '[Link · Yomi Miasma] 2t link wounding & siphoning HP' },
+      'stress+debuff': { prim: 'delayedBomb', id: 'yomi_bell_bomb', label: '丑时咒铃雷', icon: '🔔', baseDmg: 9, turns: 2, elem: 'void', scalesWithTorch: true, tag: '【定时雷·丑时咒铃】挂2回合咒铃雷，暗光引爆增压', enLabel: 'Witching Bell Bomb', enTag: '[Bomb · Curse Bell] 2t bomb; extra Stress in darkness' },
+      'stress+torchDelta': { prim: 'tileZone', kind: 'yomi_ash_tile', label: '百鬼夜行暗格', icon: '🌑', dur: 2, tag: '【格区·夜行暗格】铺2回合夜行暗格，持续吞光增压', enLabel: 'Night Parade Dark Tile', enTag: '[Tile · Night Parade] 2t dark tile draining Torch + Stress' },
     },
     mesoamerica_eclipse: {
-      'melee+debuff': { prim: 'unitLink', kind: 'blood_siphon_transfer', label: '黑曜血祭链', icon: '🩸', ratio: 0.32, dur: 2, tag: '【连线·黑曜血祭】结2回合血祭链，32%共伤回血' },
-      'melee+bleed': { prim: 'delayedBomb', id: 'azt_obsidian_bomb', label: '黑曜裂血雷', icon: '🔪', baseDmg: 11, turns: 1, elem: 'bleed', detonateAllBleed: true, tag: '【定时雷·黑曜裂血】埋1回合裂血雷，结算目标全流血' },
-      'melee+push+stun': { prim: 'tileZone', kind: 'azt_altar_tile', label: '日蚀祭坛格', icon: '☀️', dur: 2, tag: '【格区·日蚀祭坛】铺2回合祭坛格，滞留灼烧+易伤' },
-      'reposition+debuff+selfMove': { prim: 'delayedBomb', id: 'azt_smoke_bomb', label: '烟雾镜爆雷', icon: '🪞', baseDmg: 10, turns: 2, elem: 'void', detonateOnPush: true, tag: '【定时雷·烟雾镜爆】移位埋2回合镜爆雷，推拉即爆' },
-      'ranged+blight+debuff': { prim: 'tileZone', kind: 'azt_jungle_tile', label: '毒藤丛林格', icon: '🐍', dur: 2, tag: '【格区·毒藤丛林】后排铺2回合毒藤格（剧毒+致盲）' },
-      'stress+debuff': { prim: 'unitLink', kind: 'curse_link', label: '骷髅丧鼓链', icon: '💀', ratio: 0.28, dur: 2, tag: '【连线·骷髅丧鼓】结2回合丧鼓链，放大精神压迫' },
-      'stress+torchDelta': { prim: 'delayedBomb', id: 'azt_eclipse_bomb', label: '血月日蚀雷', icon: '🌒', baseDmg: 11, turns: 2, elem: 'burn', scalesWithTorch: true, tag: '【定时雷·血月日蚀】挂2回合日蚀雷，低火把高爆' },
+      'melee+debuff': { prim: 'unitLink', kind: 'blood_siphon_transfer', label: '黑曜血祭链', icon: '🩸', ratio: 0.32, dur: 2, tag: '【连线·黑曜血祭】结2回合血祭链，32%共伤回血', enLabel: 'Obsidian Offering Link', enTag: '[Link · Blood Offering] 2t link healing 32% shared damage' },
+      'melee+bleed': { prim: 'delayedBomb', id: 'azt_obsidian_bomb', label: '黑曜裂血雷', icon: '🔪', baseDmg: 11, turns: 1, elem: 'bleed', detonateAllBleed: true, tag: '【定时雷·黑曜裂血】埋1回合裂血雷，结算目标全流血', enLabel: 'Obsidian Rend Bomb', enTag: '[Bomb · Obsidian] 1t bomb detonating all Bleed stacks' },
+      'melee+push+stun': { prim: 'tileZone', kind: 'azt_altar_tile', label: '日蚀祭坛格', icon: '☀️', dur: 2, tag: '【格区·日蚀祭坛】铺2回合祭坛格，滞留灼烧+易伤', enLabel: 'Eclipse Altar Tile', enTag: '[Tile · Eclipse Altar] 2t altar tile (Burn + Vulnerable)' },
+      'reposition+debuff+selfMove': { prim: 'delayedBomb', id: 'azt_smoke_bomb', label: '烟雾镜爆雷', icon: '🪞', baseDmg: 10, turns: 2, elem: 'void', detonateOnPush: true, tag: '【定时雷·烟雾镜爆】移位埋2回合镜爆雷，推拉即爆', enLabel: 'Smoking Mirror Bomb', enTag: '[Bomb · Mirror] 2t bomb; bursts immediately on push/pull' },
+      'ranged+blight+debuff': { prim: 'tileZone', kind: 'azt_jungle_tile', label: '毒藤丛林格', icon: '🐍', dur: 2, tag: '【格区·毒藤丛林】后排铺2回合毒藤格（剧毒+致盲）', enLabel: 'Venom Vine Tile', enTag: '[Tile · Venom Vine] 2t backline tile (Blight + Blind)' },
+      'stress+debuff': { prim: 'unitLink', kind: 'curse_link', label: '骷髅丧鼓链', icon: '💀', ratio: 0.28, dur: 2, tag: '【连线·骷髅丧鼓】结2回合丧鼓链，放大精神压迫', enLabel: 'Skull Drum Link', enTag: '[Link · Skull Drum] 2t link amplifying mental pressure' },
+      'stress+torchDelta': { prim: 'delayedBomb', id: 'azt_eclipse_bomb', label: '血月日蚀雷', icon: '🌒', baseDmg: 11, turns: 2, elem: 'burn', scalesWithTorch: true, tag: '【定时雷·血月日蚀】挂2回合日蚀雷，低火把高爆', enLabel: 'Blood Eclipse Bomb', enTag: '[Bomb · Blood Eclipse] 2t bomb; high burst in low Torch' },
     },
   };
 
@@ -3058,6 +3262,7 @@
         sk.mobPrimitiveSpec = Object.assign({ region: m.region, cluster: sig }, spec);
         sk.effects = (sk.effects || []).concat([{ type: 'mobPrimitive', prim: spec.prim, kind: spec.kind || spec.id, region: m.region }]);
         sk.desc = `${sk.desc || ''} ${spec.tag}`.trim();
+        if (spec.enTag) sk.enDesc = `${sk.enDesc || ''} ${spec.enTag}`.trim();
         refactored++;
         usedRegionCluster.add(`${m.region}|${sig}`);
       }
@@ -3065,11 +3270,23 @@
     return { refactored, uniqueRegionClusters: usedRegionCluster.size };
   }
 
+  function _isMobEn() {
+    try {
+      if (global && (global.__DD_LANG__ === 'en' || global.__DD_LANG === 'en' || global.DD_LANG === 'en')) return true;
+      if (global && global.G && global.G.lang === 'en') return true;
+      if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+      if (typeof localStorage !== 'undefined' && (/^en/i.test(localStorage.getItem('overload_dd_lang_v1') || '') || /^en/i.test(localStorage.getItem('dd_lang') || ''))) return true;
+    } catch (_) {}
+    return false;
+  }
+
   function executeMobPrimitiveSkill(state, actor, target, skill) {
     if (!state || !actor || !skill || !skill.mobPrimitiveSpec) return null;
     const bp = global && global.DDBattlefieldPrimitives;
     if (!bp) return null;
     const spec = skill.mobPrimitiveSpec;
+    const en = _isMobEn();
+    const dispLabel = (en && spec.enLabel) ? spec.enLabel : spec.label;
     const tgt = target || ((state.heroes || []).find(h => h && !h.dead && h.hp > 0));
     let res = null;
     if (spec.prim === 'tileZone') {
@@ -3078,7 +3295,7 @@
         side: 'hero',
         rank: _tzRank,
         kind: spec.kind,
-        label: spec.label,
+        label: dispLabel,
         icon: spec.icon,
         dur: spec.dur || 2,
         ownerUid: actor.uid || actor.id,
@@ -3089,7 +3306,7 @@
     } else if (spec.prim === 'delayedBomb' && tgt) {
       res = bp.plantDelayedBomb(state, tgt, {
         id: spec.id,
-        label: spec.label,
+        label: dispLabel,
         icon: spec.icon,
         baseDmg: spec.baseDmg || 10,
         turns: spec.turns || 2,
@@ -3102,13 +3319,13 @@
     } else if (spec.prim === 'unitLink' && tgt) {
       res = bp.createUnitLink(state, actor, tgt, {
         kind: spec.kind,
-        label: spec.label,
+        label: dispLabel,
         icon: spec.icon,
         ratio: spec.ratio || 0.30,
         dur: spec.dur || 2,
       });
     }
-    return { triggered: !!res, prim: spec.prim, label: spec.label, res };
+    return { triggered: !!res, prim: spec.prim, label: dispLabel, res };
   }
 
   if (global && global.DD_MONSTERS) {
@@ -3126,8 +3343,7 @@
   global.DDMobPrimitivesDeclone = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-
+;
 /* === MODULE: dd_rpg/dd_hero_motion_vfx_overhaul.js === */
 (function (global) {
   'use strict';
@@ -3289,7 +3505,7 @@
   global.DDHeroMotionVfxOverhaul = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_m5_combat_feel_polish.js === */
 (function (global) {
   'use strict';
@@ -3468,8 +3684,7 @@
   global.DDM5CombatFeelPolish = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-
+;
 /* === MODULE: dd_rpg/dd_m5_primitive_vfx_spawner.js === */
 /* =========================================================================
    DD M5 PRIMITIVE VFX SPAWNER (R08-VFX + P0-2 Rectified)
@@ -3651,8 +3866,7 @@
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-
+;
 /* === MODULE: dd_rpg/dd_m5_r03_real_settlement.js === */
 (function (global) {
   'use strict';
@@ -3885,8 +4099,7 @@
   global.DDM5R03RealSettlement = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-
+;
 /* === MODULE: dd_rpg/dd_evo_stage2_runtime.js === */
 (function (global) {
   'use strict';
@@ -3944,13 +4157,68 @@
     return (global && global.DDBattlefieldPrimitives) || null;
   }
 
+  function _isEn() {
+    try {
+      if (global && global.__DD_TEST_LANG__) return global.__DD_TEST_LANG__ === 'en';
+      if (global && (global.__DD_LANG__ === 'en' || global.__DD_LANG === 'en' || global.DD_LANG === 'en')) return true;
+      if (global && global.G && global.G.lang === 'en') return true;
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+        const btn = document.getElementById('btnLangHamlet');
+        if (btn && /中文|ZH/i.test(btn.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined' && (/^en/i.test(localStorage.getItem('overload_dd_lang_v1') || '') || /^en/i.test(localStorage.getItem('dd_lang') || ''))) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  const STAGE2_LABEL_EN = {
+    '觉醒连线': 'Awakened Link',
+    '扩散格区': 'Spread Zone',
+    '延展格区': 'Extended Zone',
+    '双触陷阱': 'Twin-Snap Trap',
+    '再生捕兽夹': 'Replant Bear Trap',
+    '猎杀格': 'Killzone',
+    '联携猎杀格': 'Combo Killzone',
+    '三联碎瓷蒺藜': 'Triple Porcelain Caltrops',
+    '蔓延日冕格': 'Spreading Solar Tile',
+    '永燃熔岩带': 'Eternal Magma Strip',
+    '增殖蜂巢格': 'Swarming Hive Tile',
+    '腐瘴格': 'Miasma Tile',
+    '蔓延血池格': 'Spreading Blood Pool',
+    '狐雾障': 'Fox-Mist Veil',
+    '魅香格': 'Charm Perfume Tile',
+    '共鸣音域': 'Resonance Stage',
+    '刷新反应格': 'Refreshed Reaction Tile',
+    '双反格挡阵': 'Twin-Parry Zone',
+    '连锁引信': 'Chain Fuse',
+    '双响和弦雷': 'Twin-Chord Bomb',
+    '行动引爆雷': 'Action-Trigger Bomb',
+    '爆破回声链': 'Blast Echo Link',
+    '瘟疫复制雷': 'Plague Copy Bomb',
+    '绊索雷': 'Tripwire Bomb',
+    '双生鲜血链': 'Twin Blood Link',
+    '多重链接': 'Multi-Link',
+    '三连指挥链': 'Tri-Conductor Link',
+    '敌阵双缚链': 'Enemy Twin-Bind Link',
+    '延展链': 'Extended Link',
+    '决斗死锁链': 'Duel Lock Link',
+    '蜂群聚巢格': 'Hive Swarm Tile'
+  };
+
+  function _locLabel(zh) {
+    if (!zh) return zh;
+    return _isEn() ? (STAGE2_LABEL_EN[zh] || zh) : zh;
+  }
+
   function ensureTile(state, side, rank, kind, label, dur) {
     const p = bp();
     if (p && typeof p.deployTileZone === 'function') {
-      return p.deployTileZone(state, side, rank, { kind, label, dur: dur || 2, baseDmg: 6 });
+      const locLbl = _locLabel(label);
+      return p.deployTileZone(state, side, rank, { kind, label: locLbl, dur: dur || 2, baseDmg: 6 });
     }
     if (!state.tileZones) state.tileZones = { hero: {}, enemy: {} };
-    const z = { kind, side, rank, label, dur: dur || 2, baseDmg: 6 };
+    const z = { kind, side, rank, label: _locLabel(label), dur: dur || 2, baseDmg: 6 };
     state.tileZones[side][rank] = z;
     return z;
   }
@@ -3959,10 +4227,11 @@
     if (!tgt) return null;
     const p = bp();
     if (p && typeof p.plantDelayedBomb === 'function') {
-      return p.plantDelayedBomb(state, tgt, { id, label, elem: elem || 'burn', baseDmg: baseDmg || 10, turns: turns || 2, detonateOnPush: true });
+      const locLbl = _locLabel(label);
+      return p.plantDelayedBomb(state, tgt, { id, label: locLbl, elem: elem || 'burn', baseDmg: baseDmg || 10, turns: turns || 2, detonateOnPush: true });
     }
     if (!Array.isArray(tgt.delayedBombs)) tgt.delayedBombs = [];
-    const b = { id, label, elem: elem || 'burn', baseDmg: baseDmg || 10, turnsLeft: turns || 2 };
+    const b = { id, label: _locLabel(label), elem: elem || 'burn', baseDmg: baseDmg || 10, turnsLeft: turns || 2 };
     tgt.delayedBombs.push(b);
     return b;
   }
@@ -3971,10 +4240,11 @@
     if (!src || !dst) return null;
     const p = bp();
     if (p && typeof p.createUnitLink === 'function') {
-      return p.createUnitLink(state, src, dst, { kind: kind || 'curse_link', label: label || '觉醒连线', ratio: ratio || 0.35, dur: dur || 2 });
+      const locLbl = _locLabel(label || '觉醒连线');
+      return p.createUnitLink(state, src, dst, { kind: kind || 'curse_link', label: locLbl, ratio: ratio || 0.35, dur: dur || 2 });
     }
     if (!Array.isArray(state.links)) state.links = [];
-    const l = { id: `${kind}:${src.uid}:${dst.uid}`, kind, label, srcUid: src.uid, dstUid: dst.uid, ratio: ratio || 0.35, dur: dur || 2 };
+    const l = { id: `${kind}:${src.uid}:${dst.uid}`, kind, label: _locLabel(label || '觉醒连线'), srcUid: src.uid, dstUid: dst.uid, ratio: ratio || 0.35, dur: dur || 2 };
     state.links.push(l);
     return l;
   }
@@ -4202,8 +4472,7 @@
   global.DDEvoStage2Runtime = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-
+;
 /* === MODULE: dd_rpg/dd_m5_r05_boss_stance_settlement.js === */
 (function (global) {
   'use strict';
@@ -4340,8 +4609,7 @@
   global.DDM5R05BossStanceSettlement = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-
+;
 /* === MODULE: dd_rpg/dd_m5_r08_primitives_hud_audio.js === */
 /* ============================================================================
  * M5_R08 — Battlefield Primitives Live HUD, Tooltip Bridge, Stance Skill Wire & Missing M5 Audio Cues
@@ -4513,21 +4781,21 @@
     const now = Date.now();
     if (lastAudioAt[kind] && (now - lastAudioAt[kind]) < AUDIO_COOLDOWN_MS) return false;
     lastAudioAt[kind] = now;
-    const sfx = global && global.DDAudioSfx;
+    const sfx = global && (global.DDAudioSfx || global.DDAudio);
     if (!sfx || typeof sfx.playSfx !== 'function') return false;
     const CUE_MAP = {
-      boss_unique_mech: ['boss_unique_mech', 'boss_phase2'],
-      stage2_awaken: ['stage2_awaken', 'virtue_chime'],
-      tile_zone_deploy: ['tile_zone_deploy', 'equip'],
-      tile_zone_trigger: ['tile_zone_trigger', 'reaction'],
-      bomb_detonate: ['bomb_detonate', 'crit'],
-      unit_link_bind: ['unit_link_bind', 'shield_block'],
-      stance_shift: ['stance_shift', 'dodge'],
+      boss_unique_mech: ['boss_unique_mech', 'boss_phase2', 1.05],
+      stage2_awaken: ['stage2_awaken', 'virtue_chime', 0.96],
+      tile_zone_deploy: ['tile_zone_deploy', 'equip', 0.78],
+      tile_zone_trigger: ['tile_zone_trigger', 'reaction', 0.88],
+      bomb_detonate: ['bomb_detonate', 'crit', 1.00],
+      unit_link_bind: ['unit_link_bind', 'shield_block', 0.84],
+      stance_shift: ['stance_shift', 'dodge', 0.82],
     };
     const pair = Object.prototype.hasOwnProperty.call(CUE_MAP, kind) ? CUE_MAP[kind] : null;
     if (!pair) return false;
     const key = (Array.isArray(sfx.SFX_KEYS) && sfx.SFX_KEYS.indexOf(pair[0]) !== -1) ? pair[0] : pair[1];
-    sfx.playSfx(key);
+    sfx.playSfx(key, { gainScale: pair[2] });
     return true;
   }
 
@@ -4587,9 +4855,63 @@
     buff_siphon_link: '窃魂夺益链',
   };
 
-  function resolveZoneLabelZh(kind) {
+  const ZONE_KIND_EN_MAP = {
+    magma_tile: 'Magma Tile', scorch_tile: 'Scorch Tile', flame_tile: 'Flame Tile',
+    frost_ice_tile: 'Permafrost Tile', frost_avalanche_tile: 'Avalanche Tile', frost_rot_tile: 'Frostrot Bog',
+    rlyeh_ooze_tile: 'Eldritch Tide', rlyeh_mist_tile: 'Eclipse Mist', rlyeh_dark_tile: 'Abyssal Gloom',
+    hades_ash_tile: 'Ashen Blood Tile', hades_styx_tile: 'Styx Mire', hades_lament_tile: 'Wailing Dirge',
+    cradle_furnace_tile: 'Alchemy Furnace', cradle_halberd_tile: 'Halberd Ward', cradle_jade_tile: 'Jade Seal',
+    celtic_thorn_tile: 'Bramble Snare', celtic_mist_tile: 'Fae Mist', celtic_bog_tile: 'Ancient Bog',
+    yomi_onibi_tile: 'Yomi Will-o-Wisp', yomi_miasma_tile: 'Hyakki Miasma', yomi_blade_tile: 'Cursed Blade Array',
+    meso_obsidian_tile: 'Obsidian Edge', meso_eclipse_tile: 'Solar Scorch', meso_altar_tile: 'Blood Altar',
+    blood_pool: 'Blood Pool', crimson_pool: 'Crimson Pool', neural_mesh: 'Neuro-Toxin Web', neuro_toxin_web: 'Neuro-Toxin Web',
+    shadow_veil: 'Shadow Veil', ember_mine: 'Ember Minefield', sanctum_ward: 'Sanctum Ward', void_rift: 'Void Rift',
+    tide_wall: 'Tide Wall', tidal_wall: 'Tide Wall', sand_quicksand: 'Quicksand Tile', mist_shroud: 'Mist Shroud', obsidian_altar: 'Obsidian Altar', magma_strip: 'Magma Strip', molten_shell: 'Molten Shell', solar_flare_tile: 'Solar Flare',
+    superconduct_tile: 'Superconduct Tile', resonance_stage: 'Resonance Stage', iron_bear_trap: 'Bear Trap', bear_trap: 'Bear Trap',
+    porcelain_caltrops: 'Caltrops', charm_perfume_tile: 'Perfume Mist', crescent_killzone: 'Lunar Killzone',
+    dragon_roar_magma: 'Dragon Roar Magma', duelist_parry_tile: 'Duelist Field', fox_mist_tile: 'Fox Mist', shock_hive_tile: 'Shock Hive',
+  };
+
+  const LINK_KIND_EN_MAP = {
+    blood_siphon_transfer: 'Blood Siphon Link',
+    guard_share: 'Aegis Guard Link',
+    enemy_echo_damage: 'Twin Echo Link',
+    reaction_conductor: 'Overload Conduit',
+    debuff_transfer_chain: 'Fate Transfer Link',
+    enemy_friendly_fire: 'Charm Puppet Link',
+    buff_siphon_link: 'Soul Siphon Link',
+  };
+
+  function isEnMode(forceEn) {
+    if (typeof forceEn === 'boolean') return forceEn;
+    try {
+      if (global && (global.DD_LANG === 'en' || global.__DD_LANG__ === 'en')) return true;
+      if (global && global.DDAppState && global.DDAppState.lang === 'en') return true;
+      if (global && global.G && global.G.lang === 'en') return true;
+      if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+      if (typeof localStorage !== 'undefined') {
+        const stored = localStorage.getItem('overload_dd_lang_v1') || localStorage.getItem('dd_lang');
+        if (stored === 'en') return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function resolveZoneLabelZh(kind, forceEn) {
     const k = String(kind || '');
     if (!k) return '';
+    const en = isEnMode(forceEn);
+    if (en) {
+      const bpEn = global && global.DDBattlefieldPrimitives;
+      if (bpEn) {
+        const catEn = bpEn.TILE_ZONE_CATALOG || bpEn.TILE_ZONE_DEFS || bpEn.ZONE_DEFS;
+        if (catEn && catEn[k] && catEn[k].labelEn && !/[\u4e00-\u9fff]/.test(String(catEn[k].labelEn))) {
+          return String(catEn[k].labelEn);
+        }
+      }
+      if (Object.prototype.hasOwnProperty.call(ZONE_KIND_EN_MAP, k)) return ZONE_KIND_EN_MAP[k];
+      return k.replace(/_/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+    }
     const bp = global && global.DDBattlefieldPrimitives;
     if (bp) {
       const cat = bp.TILE_ZONE_CATALOG || bp.TILE_ZONE_DEFS || bp.ZONE_DEFS;
@@ -4599,8 +4921,44 @@
     return '';
   }
 
-  function resolvePrimitiveDetailZh(cueKey, payload) {
+  function resolvePrimitiveDetailZh(cueKey, payload, forceEn) {
     const p = (payload && typeof payload === 'object') ? payload : {};
+    const en = isEnMode(forceEn);
+    if (en) {
+      const directEn = p.labelEn || p.zoneLabelEn || p.nameEn
+        || (p.zone && (p.zone.labelEn || p.zone.nameEn))
+        || (p.link && (p.link.labelEn || p.link.nameEn))
+        || (p.bomb && (p.bomb.labelEn || p.bomb.nameEn))
+        || '';
+      if (directEn && !/[\u4e00-\u9fff]/.test(String(directEn))) return String(directEn);
+      const zKindEn = p.zoneKind || (p.zone && p.zone.kind) || p.kind || '';
+      if (cueKey === 'tile_deploy' || cueKey === 'tile_trigger' || zKindEn) {
+        const bpD = global && global.DDBattlefieldPrimitives;
+        const catD = bpD && (bpD.TILE_ZONE_CATALOG || bpD.TILE_ZONE_DEFS || bpD.ZONE_DEFS);
+        if (catD && catD[zKindEn] && catD[zKindEn].labelEn && !/[\u4e00-\u9fff]/.test(String(catD[zKindEn].labelEn))) {
+          return String(catD[zKindEn].labelEn);
+        }
+        if (Object.prototype.hasOwnProperty.call(ZONE_KIND_EN_MAP, zKindEn)) {
+          return ZONE_KIND_EN_MAP[zKindEn];
+        }
+      }
+      const stKeyEn = p.stance || p.newStance || p.to || p.kind || '';
+      if (stKeyEn && global && global.DDBattlefieldPrimitives && global.DDBattlefieldPrimitives.STANCE_CATALOG) {
+        const stMetaEn = global.DDBattlefieldPrimitives.STANCE_CATALOG[stKeyEn];
+        if (stMetaEn && stMetaEn.labelEn && !/[\u4e00-\u9fff]/.test(String(stMetaEn.labelEn))) {
+          return String(stMetaEn.labelEn);
+        }
+      }
+      const lKindEn = (p.link && p.link.kind) || p.linkKind || p.kind || '';
+      if (lKindEn && Object.prototype.hasOwnProperty.call(LINK_KIND_EN_MAP, lKindEn)) {
+        return LINK_KIND_EN_MAP[lKindEn];
+      }
+      if (cueKey === 'bomb_plant' || cueKey === 'bomb_detonate') return 'Timed Bomb';
+      if (cueKey === 'link_forge') return 'Tactical Link';
+      if (cueKey === 'stance_morph') return 'Combat Stance';
+      if (cueKey === 'tile_deploy' || cueKey === 'tile_trigger') return 'Tactical Zone';
+      return '';
+    }
     const direct = p.label || p.zoneLabel || p.nameZh
       || (p.zone && (p.zone.label || p.zone.nameZh))
       || (p.link && (p.link.label || p.link.nameZh))
@@ -4609,7 +4967,7 @@
     if (direct && !/^[a-z0-9_]+$/i.test(String(direct).trim())) return String(direct);
     const zKind = p.zoneKind || (p.zone && p.zone.kind) || p.kind || '';
     if (cueKey === 'tile_deploy' || cueKey === 'tile_trigger' || zKind) {
-      const zZh = resolveZoneLabelZh(zKind);
+      const zZh = resolveZoneLabelZh(zKind, false);
       if (zZh) return zZh;
     }
     const stKey = p.stance || p.newStance || p.to || p.kind || '';
@@ -4628,18 +4986,45 @@
     return '';
   }
 
-  function formatTileZoneCalloutZh(ev) {
-    if (!ev || typeof ev !== 'object') return '⚡ 格区触发';
+  function formatTileZoneCalloutZh(ev, forceEn) {
+    const en = isEnMode(forceEn);
+    if (!ev || typeof ev !== 'object') return en ? '⚡ Zone Triggered' : '⚡ 格区触发';
     const kind = String(ev.zoneKind || ev.kind || '');
+    if (en) {
+      let labelEn = ev.labelEn || ev.zoneLabelEn || '';
+      if (!labelEn) labelEn = resolveZoneLabelZh(kind, true);
+      if (!labelEn || /[\u4e00-\u9fff]/.test(labelEn)) labelEn = 'Tactical Zone';
+      return '⚡ Zone Triggered: ' + labelEn;
+    }
     let label = ev.label || ev.zoneLabel || '';
-    if (!label) label = resolveZoneLabelZh(kind);
+    if (!label) label = resolveZoneLabelZh(kind, false);
     if (!label) label = '战术格区';
     return '⚡ 格区触发：' + label;
   }
 
-  function formatStage2AwakenCalloutZh(ev) {
-    if (!ev || typeof ev !== 'object') return '✨ 二阶觉醒';
+  function formatStage2AwakenCalloutZh(ev, forceEn) {
+    const en = isEnMode(forceEn);
+    if (!ev || typeof ev !== 'object') return en ? '✨ Stage 2 Awakening' : '✨ 二阶觉醒';
     const s2Id = String(ev.stage2Id || ev.id || '');
+    if (en) {
+      let titleEn = ev.nameEn || ev.en || '';
+      if (!titleEn && global && global.DDSkillEvolution && typeof global.DDSkillEvolution.getHeroStage2List === 'function') {
+        const tryHeroes = ev.heroId
+          ? [ev.heroId]
+          : (Array.isArray(global.DD_HEROES) ? global.DD_HEROES.map(function (h) { return h && h.id; }).filter(Boolean) : []);
+        for (let i = 0; i < tryHeroes.length && !titleEn; i++) {
+          const list = global.DDSkillEvolution.getHeroStage2List(tryHeroes[i]) || [];
+          for (let j = 0; j < list.length; j++) {
+            if (list[j] && list[j].id === s2Id && (list[j].en || list[j].nameEn)) {
+              titleEn = list[j].en || list[j].nameEn;
+              break;
+            }
+          }
+        }
+      }
+      if (!titleEn || /[\u4e00-\u9fff]/.test(titleEn)) titleEn = 'Ultimate Awakening';
+      return '✨ Stage 2 Awakening: ' + titleEn;
+    }
     let title = ev.nameZh || ev.zh || '';
     if (!title && global && global.DDSkillEvolution && typeof global.DDSkillEvolution.getHeroStage2List === 'function') {
       const tryHeroes = ev.heroId
@@ -4675,8 +5060,7 @@
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-
+;
 /* === MODULE: dd_rpg/dd_m5_r11_tooltip_highlight_polish.js === */
 /* ============================================================================
  * M5_R11 — Storefront Polish: Tooltip Copy Condensation, Semantic Keyword
@@ -4689,8 +5073,8 @@
 
   const STYLE_ID = 'dd-m5-r11-storefront-polish-style';
 
-  const KW_PRIM = /(潮墙格?|熔岩格?|熔壳格?|日冕格?|血池格?|超导地表|超导格?|音域格?|迷雾格?|碎瓷尖刺格?|碎瓷格?|捕兽夹|泥沼格?|香雾格?|剑域格?|蜂巢格?|滞空态?|夜幕态?|昼阳态?|潜行|引信|延迟雷|定时咒|定时印|血链|护链|星索链|导电链|和声链|窃魂链|掩护链|转嫁链|牵丝链|契约链|同步链|护卫|反击|斩杀|打断)/g;
-  const KW_CTRL = /(流血|剧毒|灼烧|冻结|寒霜|感电|麻痹|眩晕|定身|致盲|沉默|破甲|护盾|压力|火把|死门|虚弱|易伤)/g;
+  const KW_PRIM = /(潮墙格?|熔岩格?|熔壳格?|日冕格?|血池格?|超导地表|超导格?|音域格?|迷雾格?|碎瓷尖刺格?|碎瓷格?|捕兽夹|泥沼格?|香雾格?|剑域格?|蜂巢格?|滞空态?|夜幕态?|昼阳态?|潜行|引信|延迟雷|定时咒|定时印|血链|护链|星索链|导电链|和声链|窃魂链|掩护链|转嫁链|牵丝链|契约链|同步链|护卫|反击|斩杀|打断|\b(?:Tide Wall|Magma Tile|Blood Pool|Quicksand|Mist Veil|Mist Shroud|Obsidian Altar|Frost Aegis|Solar Flare|Eclipse|Airborne|Stealth|Riposte|Guard|Execute|Interrupt|Tile Zone|Delayed Bomb|Soul Scale|Tether|Link)\b)/gi;
+  const KW_CTRL = /(流血|剧毒|灼烧|冻结|寒霜|感电|麻痹|眩晕|定身|致盲|沉默|破甲|护盾|压力|火把|死门|虚弱|易伤|\b(?:Bleed|Blight|Burn|Freeze|Frost|Shock|Stun|Root|Blind|Silence|Mark|Armor|Shield|Stress|Torch|Death's Door|Weak|Vulnerable|True DMG|DMG)\b)/gi;
   const KW_PRIM_EN = /\b(Zone|Tile|Trap|Tether|Chain|Fuse|Bomb|Guard|Counter|Execute|Interrupt|Airborne|Stealth|Stance|Keystone)\b/gi;
   const KW_CTRL_EN = /\b(Bleed|Poison|Burn|Freeze|Frost|Shock|Stun|Root|Blind|Silence|Armor|Shield|Stress|Torch|Death's Door|Vulnerable|Weak)\b/gi;
   const KW_NUM = /([+\-≥≤]?\d+(?:\.\d+)?(?:%|回合|层|格|点|T|次)?)/g;
@@ -4823,8 +5207,7 @@
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-
+;
 /* === MODULE: dd_rpg/dd_m5_r12_stage2_event_triggers.js === */
 /* ============================================================================
  * M5_R12 — Phase 2 Deepening: True Event-Driven Stage-2 Conditional Triggers
@@ -4836,6 +5219,18 @@
  * ============================================================================ */
 (function (global) {
   'use strict';
+
+  function isEnLang(opts) {
+    if (opts && typeof opts.forceEn === 'boolean') return opts.forceEn;
+    try {
+      if (global && (global.DD_LANG === 'en' || global.__DD_LANG === 'en' || global.__DD_LANG__ === 'en')) return true;
+      if (global && global.G && global.G.lang === 'en') return true;
+      if (global && global.DDLang && typeof global.DDLang.getLang === 'function' && /^en/i.test(String(global.DDLang.getLang()))) return true;
+      if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+      if (typeof localStorage !== 'undefined' && (/^en/i.test(localStorage.getItem('overload_dd_lang_v1') || '') || /^en/i.test(localStorage.getItem('dd_lang') || ''))) return true;
+    } catch (_) {}
+    return false;
+  }
 
   let wired = false;
   let reentryDepth = 0;
@@ -4875,7 +5270,7 @@
         e.hp = Math.max(0, (e.hp || 0) - dmg);
         if (e.hp <= 0) e.dead = true;
         count++;
-        if (Array.isArray(state.log)) state.log.push(`⚡ [二阶事件触发·${reasonLabel}] ${b.label || '延时雷'}提前引爆，对${e.name || e.id}造成${dmg}点伤害`);
+        if (Array.isArray(state.log)) state.log.push(isEnLang() ? `⚡ [Stage-2 Trigger · ${reasonLabel}] ${b.label || 'Fuse Bomb'} detonated early on ${e.en_name || e.name || e.id} for ${dmg} DMG` : `⚡ [二阶事件触发·${reasonLabel}] ${b.label || '延时雷'}提前引爆，对${e.name || e.id}造成${dmg}点伤害`);
       }
       if (bp && global.DDEvents && typeof global.DDEvents.emit === 'function') {
         global.DDEvents.emit('combat:bomb_detonated', { state, target: e, count: bombs.length, reason: reasonLabel });
@@ -4899,7 +5294,7 @@
         const rule = getHeroStage2Rule(h);
         if (!rule) continue;
         if (rule.detonateOnReaction) {
-          fired += detonateAllEnemyBombs(state, [h], '元素反应引爆');
+          fired += detonateAllEnemyBombs(state, [h], isEnLang() ? 'Reaction Detonation' : '元素反应引爆');
         }
         if (rule.refreshTileOnReaction && state.tileZones && state.tileZones.enemy) {
           for (const rk of Object.keys(state.tileZones.enemy)) {
@@ -4923,7 +5318,7 @@
         const rule = getHeroStage2Rule(h);
         if (!rule) continue;
         if (rule.detonateOnStanceSwap) {
-          fired += detonateAllEnemyBombs(state, [h], '形态切换引爆');
+          fired += detonateAllEnemyBombs(state, [h], isEnLang() ? 'Stance Swap Detonation' : '形态切换引爆');
         }
         if (rule.triggerAllTileZonesOnSwap && state.tileZones && state.tileZones.enemy) {
           for (const e of livingEnemies(state)) {
@@ -4977,7 +5372,7 @@
         if (rule.foxfireSpreadsOnDetonate && bp && typeof bp.plantDelayedBomb === 'function' && payload && payload.target) {
           const adj = livingEnemies(state).find((e) => e.uid !== payload.target.uid);
           if (adj) {
-            bp.plantDelayedBomb(state, adj, { id: 'foxfire_spread', label: '次生狐火', icon: '🦊', turns: 1, baseDmg: 10, elem: 'burn' });
+            bp.plantDelayedBomb(state, adj, { id: 'foxfire_spread', label: isEnLang() ? 'Secondary Foxfire' : '次生狐火', icon: '🦊', turns: 1, baseDmg: 10, elem: 'burn' });
             fired++;
           }
         }
@@ -5005,7 +5400,7 @@
           fired++;
         }
         if (rule.detonateOnPush && Array.isArray(target.delayedBombs) && target.delayedBombs.length) {
-          fired += detonateAllEnemyBombs(state, [h], '推拉撞击引爆');
+          fired += detonateAllEnemyBombs(state, [h], isEnLang() ? 'Knockback Detonation' : '推拉撞击引爆');
         }
       }
       return fired;
@@ -5027,7 +5422,7 @@
         if (rule.bombChainReplantOnKill && bp && typeof bp.plantDelayedBomb === 'function') {
           const next = livingEnemies(state)[0];
           if (next) {
-            bp.plantDelayedBomb(state, next, { id: 'chain_replant_bomb', label: '续埋余烬核', icon: '💥', turns: 1, baseDmg: 12, elem: 'burn' });
+            bp.plantDelayedBomb(state, next, { id: 'chain_replant_bomb', label: isEnLang() ? 'Chained Ember Core' : '续埋余烬核', icon: '💥', turns: 1, baseDmg: 12, elem: 'burn' });
             fired++;
           }
         }
@@ -5054,7 +5449,7 @@
       for (const h of livingHeroes(state)) {
         const rule = getHeroStage2Rule(h);
         if (rule && rule.detonateOnAllySummonAct) {
-          fired += detonateAllEnemyBombs(state, [h], '蜂巢召唤协同引爆');
+          fired += detonateAllEnemyBombs(state, [h], isEnLang() ? 'Hive Summon Detonation' : '蜂巢召唤协同引爆');
         }
       }
       return fired;
@@ -5112,8 +5507,7 @@
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-
+;
 /* === MODULE: dd_rpg/dd_m5_r13_apex_boss_subrules.js === */
 /* ============================================================================
  * M5_R13 — Phase 2 Deepening: 7 Regional Final (Apex) Boss Independent Sub-Rules
@@ -5125,12 +5519,27 @@
 (function (global) {
   'use strict';
 
+  function isEnLang(opts) {
+    if (opts && typeof opts.forceEn === 'boolean') return opts.forceEn;
+    try {
+      if (global && (global.DD_LANG === 'en' || global.__DD_LANG === 'en' || global.__DD_LANG__ === 'en')) return true;
+      if (global && global.G && global.G.lang === 'en') return true;
+      if (global && global.DDLang && typeof global.DDLang.getLang === 'function' && /^en/i.test(String(global.DDLang.getLang()))) return true;
+      if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+      if (typeof localStorage !== 'undefined' && (/^en/i.test(localStorage.getItem('overload_dd_lang_v1') || '') || /^en/i.test(localStorage.getItem('dd_lang') || ''))) return true;
+    } catch (_) {}
+    return false;
+  }
+
   const APEX_BOSS_SUBRULES = {
     cth_b10: {
       region: 'rlyeh_abyss',
       titleZh: '深渊潮汐审判',
+      titleEn: 'Abyssal Tide Judgment',
       ruleZh: '每回合吸取8火把并布潮墙；火把<50时前排+6压。',
+      ruleEn: 'Drains 8 Torch/turn & deploys Tide Wall; Frontline +6 Stress if Torch <50.',
       counterZh: '维持火把≥50可震碎Boss15%护甲。',
+      counterEn: 'Keep Torch ≥50 to shatter 15% Boss Armor.',
       execute(state, boss) {
         const bp = global && global.DDBattlefieldPrimitives;
         const round = Number(state && state.round) || 1;
@@ -5140,46 +5549,53 @@
         }
         if (state.torch >= 50) {
           boss.prot = Math.max(0, (boss.prot || 0) - 15);
-          if (Array.isArray(state.log)) state.log.push({ msg: '🌊 [关底律·深渊潮汐审判] 队伍高火把反制潮汐，Boss护甲碎裂-15%！', kind: 'boss' });
+          if (Array.isArray(state.log)) state.log.push({ msg: isEnLang() ? '🌊 [Apex Law · Abyssal Tide] High Torch countered the tide — Boss Armor -15%!' : '🌊 [关底律·深渊潮汐审判] 队伍高火把反制潮汐，Boss护甲碎裂-15%！', kind: 'boss' });
           return 'countered_prot_shatter';
         }
         for (const h of (state.heroes || [])) {
           if (h && !h.dead && h.hp > 0 && (h.rank || 1) <= 2) h.stress = Math.min(200, (h.stress || 0) + 6);
         }
-        if (Array.isArray(state.log)) state.log.push({ msg: '🌊 [关底律·深渊潮汐审判] 低火把引发深渊潮压，前排压力+6！', kind: 'boss' });
+        if (Array.isArray(state.log)) state.log.push({ msg: isEnLang() ? '🌊 [Apex Law · Abyssal Tide] Low Torch surged abyssal pressure — Frontline Stress +6!' : '🌊 [关底律·深渊潮汐审判] 低火把引发深渊潮压，前排压力+6！', kind: 'boss' });
         return 'tidal_pressure';
       }
     },
     sla_b10: {
       region: 'northern_frost',
       titleZh: '霜契冰封律',
+      titleEn: 'Frostpact Ice Decree',
       ruleZh: '对最低血英雄埋2回合霜印雷并切冰甲态(+15护甲)。',
+      ruleEn: 'Plants 2T Frost Bomb on lowest-HP hero & enters Frost Aegis (+15 Armor).',
       counterZh: '破态或位移可反震Boss18点寒霜反噬。',
+      counterEn: 'Break stance or displace Boss for 18 Frost backlash DMG.',
       execute(state, boss) {
         const bp = global && global.DDBattlefieldPrimitives;
         const heroes = (state.heroes || []).filter((h) => h && !h.dead && h.hp > 0);
         if (heroes.length && bp && typeof bp.plantDelayedBomb === 'function') {
           heroes.sort((a, b) => (a.hp || 0) - (b.hp || 0));
-          bp.plantDelayedBomb(state, heroes[0], { id: 'apex_frost_seal', label: '霜契冰印', icon: '❄️', turns: 2, baseDmg: 16, elem: 'frost' });
+          bp.plantDelayedBomb(state, heroes[0], { id: 'apex_frost_seal', label: isEnLang() ? 'Frost Seal Bomb' : '霜契冰印', icon: '❄️', turns: 2, baseDmg: 16, elem: 'frost' });
         }
-        if (boss.stance && boss.stance.id !== 'frost_aegis') {
+        const _bossStId = typeof boss.stance === 'string' ? boss.stance : (boss.stance && boss.stance.id);
+        if (_bossStId && _bossStId !== 'frost_aegis') {
           boss.hp = Math.max(1, (boss.hp || 50) - 18);
-          if (Array.isArray(state.log)) state.log.push({ msg: '❄️ [关底律·霜契冰封律] 冰甲态被破，寒霜反噬Boss 18点伤害！', kind: 'boss' });
+          if (Array.isArray(state.log)) state.log.push({ msg: isEnLang() ? '❄️ [Apex Law · Frostpact] Frost Aegis broken — 18 Frost backlash DMG to Boss!' : '❄️ [关底律·霜契冰封律] 冰甲态被破，寒霜反噬Boss 18点伤害！', kind: 'boss' });
           return 'countered_frost_recoil';
         }
         if (bp && typeof bp.setUnitStance === 'function') {
-          bp.setUnitStance(state, boss, { id: 'frost_aegis', label: '霜甲态', icon: '🧊', dur: 2, protBonus: 15 });
+          bp.setUnitStance(state, boss, { id: 'frost_aegis', label: isEnLang() ? 'Frost Aegis' : '霜甲态', icon: '🧊', dur: 2, protBonus: 15 });
         }
         boss.prot = Math.min(80, (boss.prot || 0) + 15);
-        if (Array.isArray(state.log)) state.log.push({ msg: '❄️ [关底律·霜契冰封律] Boss凝结霜甲态并在低血英雄身下埋设霜印雷！', kind: 'boss' });
+        if (Array.isArray(state.log)) state.log.push({ msg: isEnLang() ? '❄️ [Apex Law · Frostpact] Boss entered Frost Aegis & planted Frost Seal Bomb!' : '❄️ [关底律·霜契冰封律] Boss凝结霜甲态并在低血英雄身下埋设霜印雷！', kind: 'boss' });
         return 'frost_seal_planted';
       }
     },
     egy_b10: {
       region: 'mediterranean_hades',
       titleZh: '冥秤灵魂裁决',
+      titleEn: 'Soul Scale Verdict',
       ruleZh: '连接最高与最低血英雄形成冥秤血链，失衡则双人+5压。',
+      ruleEn: 'Tethers highest & lowest HP heroes; imbalance deals +5 Stress to both.',
       counterZh: '双人血量均≥60%则反破冥秤，全队减压12。',
+      counterEn: 'Keep both ≥60% HP to break the scale and heal -12 Party Stress.',
       execute(state, boss) {
         const bp = global && global.DDBattlefieldPrimitives;
         const heroes = (state.heroes || []).filter((h) => h && !h.dead && h.hp > 0);
@@ -5194,12 +5610,12 @@
           const highPct = (high.hp || 0) / Math.max(1, high.maxHp || 1);
           if (lowPct >= 0.6 && highPct >= 0.6) {
             for (const h of heroes) h.stress = Math.max(0, (h.stress || 0) - 12);
-            if (Array.isArray(state.log)) state.log.push({ msg: '⚖️ [关底律·冥秤灵魂裁决] 队伍血线稳健反破冥秤，全队减压12！', kind: 'boss' });
+            if (Array.isArray(state.log)) state.log.push({ msg: isEnLang() ? '⚖️ [Apex Law · Soul Scale] Balanced HP broke the scale — Party Stress -12!' : '⚖️ [关底律·冥秤灵魂裁决] 队伍血线稳健反破冥秤，全队减压12！', kind: 'boss' });
             return 'countered_scale_balanced';
           }
           low.stress = Math.min(200, (low.stress || 0) + 5);
           high.stress = Math.min(200, (high.stress || 0) + 5);
-          if (Array.isArray(state.log)) state.log.push({ msg: '⚖️ [关底律·冥秤灵魂裁决] 冥秤失衡，灵魂链双端压力+5！', kind: 'boss' });
+          if (Array.isArray(state.log)) state.log.push({ msg: isEnLang() ? '⚖️ [Apex Law · Soul Scale] Scale tipped — tethered heroes Stress +5!' : '⚖️ [关底律·冥秤灵魂裁决] 冥秤失衡，灵魂链双端压力+5！', kind: 'boss' });
           return 'soul_scale_imbalance';
         }
         boss.prot = Math.min(80, (boss.prot || 0) + 5);
@@ -5209,8 +5625,11 @@
     sum_b10: {
       region: 'ancient_cradle',
       titleZh: '星象泥板律令',
+      titleEn: 'Astral Tablet Edict',
       ruleZh: '每回合轮换前/后排禁行区并布流沙格，滞留者降速。',
+      ruleEn: 'Rotates Front/Back forbidden zone with Quicksand; staying lowers SPD.',
       counterZh: '换位躲开禁行区可获星象破绽(Boss易伤+15%)。',
+      counterEn: 'Reposition out of the zone to expose Boss (+15% Vuln).',
       execute(state, boss) {
         const bp = global && global.DDBattlefieldPrimitives;
         const round = Number(state && state.round) || 1;
@@ -5223,42 +5642,48 @@
         const caught = heroes.filter((h) => forbidFront ? (h.rank || 1) <= 2 : (h.rank || 1) >= 3);
         if (!caught.length) {
           boss.vuln = Math.max(boss.vuln || 0, 2);
-          if (Array.isArray(state.log)) state.log.push({ msg: '📜 [关底律·星象泥板律令] 全队避开泥板禁区，Boss暴露易伤！', kind: 'boss' });
+          if (Array.isArray(state.log)) state.log.push({ msg: isEnLang() ? '📜 [Apex Law · Astral Edict] Party dodged forbidden zone — Boss exposed!' : '📜 [关底律·星象泥板律令] 全队避开泥板禁区，Boss暴露易伤！', kind: 'boss' });
           return 'countered_edict_dodged';
         }
         for (const h of caught) h.spdMod = Math.max(-4, (h.spdMod || 0) - 1);
-        if (Array.isArray(state.log)) state.log.push({ msg: `📜 [关底律·星象泥板律令] ${forbidFront ? '前排' : '后排'}禁行律令生效，${caught.length}名英雄降速！`, kind: 'boss' });
+        if (Array.isArray(state.log)) state.log.push({ msg: isEnLang() ? `📜 [Apex Law · Astral Edict] ${forbidFront ? 'Frontline' : 'Backline'} forbidden — ${caught.length} hero(es) slowed!` : `📜 [关底律·星象泥板律令] ${forbidFront ? '前排' : '后排'}禁行律令生效，${caught.length}名英雄降速！`, kind: 'boss' });
         return 'edict_enforced';
       }
     },
     cel_b10: {
       region: 'celtic_mists',
       titleZh: '迷雾幻境法则',
+      titleEn: 'Mist Mirage Law',
       ruleZh: '切迷雾态并布迷雾格提升闪避，隐匿身形。',
+      ruleEn: 'Enters Mist Veil & deploys Mist Zone to boost Dodge.',
       counterZh: '标记或元素反应可驱散迷雾并使Boss护甲-15。',
+      counterEn: 'Mark or trigger an Elemental Reaction to dispel Mist (-15 Boss Armor).',
       execute(state, boss) {
         const bp = global && global.DDBattlefieldPrimitives;
         if (boss.marked || boss.markTurns > 0) {
           boss.prot = Math.max(0, (boss.prot || 0) - 15);
-          if (Array.isArray(state.log)) state.log.push({ msg: '🌫️ [关底律·迷雾幻境法则] 标记识破迷雾真身，Boss护甲-15！', kind: 'boss' });
+          if (Array.isArray(state.log)) state.log.push({ msg: isEnLang() ? '🌫️ [Apex Law · Mist Mirage] Mark pierced the mist — Boss Armor -15!' : '🌫️ [关底律·迷雾幻境法则] 标记识破迷雾真身，Boss护甲-15！', kind: 'boss' });
           return 'countered_mist_revealed';
         }
         if (bp && typeof bp.setUnitStance === 'function') {
-          bp.setUnitStance(state, boss, { id: 'mist_veil', label: '迷雾态', icon: '🌫️', dur: 2, dodgeBonus: 15 });
+          bp.setUnitStance(state, boss, { id: 'mist_veil', label: isEnLang() ? 'Mist Veil' : '迷雾态', icon: '🌫️', dur: 2, dodgeBonus: 15 });
         }
         if (bp && typeof bp.deployTileZone === 'function') {
           bp.deployTileZone(state, 'enemy', boss.rank || 1, 'mist_shroud', 2, boss);
         }
         boss.dodge = Math.min(80, (boss.dodge || 0) + 10);
-        if (Array.isArray(state.log)) state.log.push({ msg: '🌫️ [关底律·迷雾幻境法则] Boss隐入迷雾态，闪避提升！', kind: 'boss' });
+        if (Array.isArray(state.log)) state.log.push({ msg: isEnLang() ? '🌫️ [Apex Law · Mist Mirage] Boss vanished into Mist Veil — Dodge up!' : '🌫️ [关底律·迷雾幻境法则] Boss隐入迷雾态，闪避提升！', kind: 'boss' });
         return 'mist_veil_active';
       }
     },
     jpn_b10: {
       region: 'yomi_hyakki',
       titleZh: '百鬼夜行怨律',
+      titleEn: 'Night Parade Grudge',
       ruleZh: '统计英雄异常数叠加怨符；≥2层则在后排埋百鬼丧钟雷。',
+      ruleEn: 'Stacks Grudge per hero debuff; ≥2 stacks plants Oni Bell Bomb on backline.',
       counterZh: '净化异常使层数归零可令Boss破甲-10。',
+      counterEn: 'Cleanse debuffs to 0 stacks to shred -10 Boss Armor.',
       execute(state, boss) {
         const bp = global && global.DDBattlefieldPrimitives;
         const heroes = (state.heroes || []).filter((h) => h && !h.dead && h.hp > 0);
@@ -5269,13 +5694,13 @@
         boss._apexCurseStacks = debuffs;
         if (debuffs === 0) {
           boss.prot = Math.max(0, (boss.prot || 0) - 10);
-          if (Array.isArray(state.log)) state.log.push({ msg: '🏮 [关底律·百鬼夜行怨律] 队伍洁净无异常，怨律反噬Boss破甲-10！', kind: 'boss' });
+          if (Array.isArray(state.log)) state.log.push({ msg: isEnLang() ? '🏮 [Apex Law · Night Grudge] Cleansed party backlashed grudge — Boss Armor -10!' : '🏮 [关底律·百鬼夜行怨律] 队伍洁净无异常，怨律反噬Boss破甲-10！', kind: 'boss' });
           return 'countered_clean_party';
         }
         if (debuffs >= 2 && bp && typeof bp.plantDelayedBomb === 'function') {
           const back = heroes.slice().sort((a, b) => (b.rank || 1) - (a.rank || 1))[0];
-          if (back) bp.plantDelayedBomb(state, back, { id: 'apex_oni_bell', label: '百鬼丧钟', icon: '🔔', turns: 2, baseDmg: 18, elem: 'curse' });
-          if (Array.isArray(state.log)) state.log.push({ msg: '🏮 [关底律·百鬼夜行怨律] 怨符叠满，后排被埋百鬼丧钟雷！', kind: 'boss' });
+          if (back) bp.plantDelayedBomb(state, back, { id: 'apex_oni_bell', label: isEnLang() ? 'Oni Bell Bomb' : '百鬼丧钟', icon: '🔔', turns: 2, baseDmg: 18, elem: 'curse' });
+          if (Array.isArray(state.log)) state.log.push({ msg: isEnLang() ? '🏮 [Apex Law · Night Grudge] Grudge capped — Oni Bell Bomb planted on backline!' : '🏮 [关底律·百鬼夜行怨律] 怨符叠满，后排被埋百鬼丧钟雷！', kind: 'boss' });
           return 'oni_bell_planted';
         }
         boss.atkMod = (boss.atkMod || 0) + 4;
@@ -5285,27 +5710,30 @@
     azt_b10: {
       region: 'mesoamerica_eclipse',
       titleZh: '黑曜日蚀祭坛',
+      titleEn: 'Obsidian Eclipse Altar',
       ruleZh: '奇数日蚀态吸6火把并布黑曜祭坛；偶数切耀斑态。',
+      ruleEn: 'Odd rounds: Eclipse drains 6 Torch & raises Altar; Even rounds: Solar Flare.',
       counterZh: '在耀斑态攻击可引爆祭坛对Boss造成22点真伤。',
+      counterEn: 'Attack during Solar Flare to detonate Altar for 22 True DMG to Boss.',
       execute(state, boss) {
         const bp = global && global.DDBattlefieldPrimitives;
         const round = Number(state && state.round) || 1;
         const isEclipse = (round % 2 === 1);
         if (bp && typeof bp.setUnitStance === 'function') {
           bp.setUnitStance(state, boss, isEclipse
-            ? { id: 'eclipse_dark', label: '日蚀态', icon: '🌑', dur: 1 }
-            : { id: 'solar_flare', label: '耀斑态', icon: '☀️', dur: 1 });
+            ? { id: 'eclipse_dark', label: isEnLang() ? 'Eclipse' : '日蚀态', icon: '🌑', dur: 1 }
+            : { id: 'solar_flare', label: isEnLang() ? 'Solar Flare' : '耀斑态', icon: '☀️', dur: 1 });
         }
         if (isEclipse) {
           state.torch = Math.max(0, (state.torch != null ? state.torch : 60) - 6);
           if (bp && typeof bp.deployTileZone === 'function') {
             bp.deployTileZone(state, 'enemy', boss.rank || 1, 'obsidian_altar', 2, boss);
           }
-          if (Array.isArray(state.log)) state.log.push({ msg: '🌑 [关底律·黑曜日蚀祭坛] 日蚀降临，火把-6并升起黑曜祭坛！', kind: 'boss' });
+          if (Array.isArray(state.log)) state.log.push({ msg: isEnLang() ? '🌑 [Apex Law · Eclipse Altar] Eclipse fell — Torch -6 & Obsidian Altar raised!' : '🌑 [关底律·黑曜日蚀祭坛] 日蚀降临，火把-6并升起黑曜祭坛！', kind: 'boss' });
           return 'eclipse_altar_raised';
         }
         boss.hp = Math.max(1, (boss.hp || 50) - 22);
-        if (Array.isArray(state.log)) state.log.push({ msg: '☀️ [关底律·黑曜日蚀祭坛] 耀斑过载引爆黑曜祭坛，Boss受22点真伤！', kind: 'boss' });
+        if (Array.isArray(state.log)) state.log.push({ msg: isEnLang() ? '☀️ [Apex Law · Eclipse Altar] Solar Flare detonated Altar — 22 True DMG to Boss!' : '☀️ [关底律·黑曜日蚀祭坛] 耀斑过载引爆黑曜祭坛，Boss受22点真伤！', kind: 'boss' });
         return 'solar_flare_overload';
       }
     }
@@ -5343,16 +5771,20 @@
     return { bossId: enemy.id, titleZh: spec.titleZh, outcome, isCountered };
   }
 
-  function renderApexBossSubruleTooltipHtml(enemy) {
+  function renderApexBossSubruleTooltipHtml(enemy, opts) {
     const spec = getApexBossSubrule(enemy);
     if (!spec) return '';
+    const en = isEnLang(opts);
     const hl = global && global.DDM5TooltipHighlightPolish && typeof global.DDM5TooltipHighlightPolish.highlightKeywordsHtml === 'function'
       ? global.DDM5TooltipHighlightPolish.highlightKeywordsHtml
       : (s) => String(s || '');
+    const ttl = en ? (spec.titleEn || spec.titleZh) : spec.titleZh;
+    const rule = en ? (spec.ruleEn || spec.ruleZh) : spec.ruleZh;
+    const counter = en ? (spec.counterEn || spec.counterZh) : spec.counterZh;
     return '<div class="dd-apex-subrule-box" data-apex-boss="' + (enemy.id || '') + '" style="margin-top:4px;padding:4px 6px;border-radius:4px;background:rgba(212,175,55,0.12);border:1px solid rgba(212,175,55,0.4);font-size:10.5px;line-height:1.35;">' +
-      '<div style="font-weight:700;color:#fde68a;">👑 关底独立子规则 · ' + spec.titleZh + '</div>' +
-      '<div>' + hl(spec.ruleZh) + '</div>' +
-      '<div style="color:#86efac;">💡 反制：' + hl(spec.counterZh) + '</div>' +
+      '<div style="font-weight:700;color:#fde68a;">' + (en ? '👑 Apex Boss Law · ' : '👑 关底独立子规则 · ') + ttl + '</div>' +
+      '<div>' + hl(rule) + '</div>' +
+      '<div style="color:#86efac;">' + (en ? '💡 Counter: ' : '💡 反制：') + hl(counter) + '</div>' +
       '</div>';
   }
 
@@ -5366,8 +5798,7 @@
   if (global) global.DDM5ApexBossSubrules = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-
+;
 /* === MODULE: dd_rpg/dd_combat_engine.js === */
 // Darkest Dungeon-Style 4v4 Turn-Based Combat Engine for Overload Standalone DD Mode
 // Includes: 48 Overload Elemental Reactions, 15 Hero Mod Mechanics, 6-Slot Equipment & Sets,
@@ -8765,7 +9196,7 @@
 
       // Offensive resolution
       if (typeof DDBattlefieldPrimitives !== 'undefined' && typeof DDBattlefieldPrimitives.isMeleeBlockedByStance === 'function' && DDBattlefieldPrimitives.isMeleeBlockedByStance(target, skill)) {
-        logEvent(state, `🪽 [姿态规避] ${target.zh_name} 处于【${(target.stance && target.stance.label) || '滞空'}】姿态，免疫了 ${actor.zh_name} 的近战「${skill.name}」！`);
+        const _stKey = typeof target.stance === 'string' ? target.stance : (target.stance && (target.stance.key || target.stance.id)); const _stMeta = _stKey && typeof DDBattlefieldPrimitives !== 'undefined' && DDBattlefieldPrimitives.STANCE_CATALOG ? DDBattlefieldPrimitives.STANCE_CATALOG[_stKey] : null; logEvent(state, `🪽 [姿态规避] ${target.zh_name} 处于【${(_stMeta && _stMeta.label) || (target.stance && target.stance.label) || '滞空'}】姿态，免疫了 ${actor.zh_name} 的近战「${skill.name}」！`);
         hits.push({ targetUid: target.uid, hit: false, blockedByStance: true });
         continue;
       }
@@ -8839,13 +9270,13 @@
           if (actor.id === 'ds_whale' && skill.id === 'ds_2' && typeof DDBattlefieldPrimitives.deployTileZone === 'function') {
             DDBattlefieldPrimitives.deployTileZone(state, 'hero', actor.rank || 1, { kind: 'tide_wall', dur: 2 });
           } else if (actor.id === 'gpt_dragon' && skill.id === 'gpt_2' && typeof DDBattlefieldPrimitives.setUnitStance === 'function') {
-            DDBattlefieldPrimitives.setUnitStance(state, actor, actor.stance && actor.stance.key === 'airborne' ? null : 'airborne');
+            DDBattlefieldPrimitives.setUnitStance(state, actor, (actor.stance === 'airborne' || (actor.stance && actor.stance.key === 'airborne')) ? 'grounded_dive' : 'airborne');
           } else if (actor.id === 'grok_vamp' && skill.id === 'grk_2' && !target.dead && !target.isCorpse && typeof DDBattlefieldPrimitives.createUnitLink === 'function') {
             DDBattlefieldPrimitives.createUnitLink(state, actor, target, { kind: 'blood_siphon_transfer', ratio: 0.45, dur: 2 });
           } else if (actor.id === 'llama_alpaca' && skill.id === 'lla_2' && !target.dead && !target.isCorpse && typeof DDBattlefieldPrimitives.createUnitLink === 'function') {
             DDBattlefieldPrimitives.createUnitLink(state, actor, target, { kind: 'debuff_transfer_chain', dur: 2 });
           } else if (actor.id === 'claude_flame' && skill.id === 'cla_3' && !target.dead && !target.isCorpse && typeof DDBattlefieldPrimitives.plantDelayedBomb === 'function') {
-            DDBattlefieldPrimitives.plantDelayedBomb(state, target, { label: '余烬时炸', icon: '💣', turnsLeft: 2, dmg: 12, elem: 'burn', detonateOnPush: true });
+            const _claEn = (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')); DDBattlefieldPrimitives.plantDelayedBomb(state, target, { id: 'claude_ember_fuse', label: _claEn ? 'Ember Fuse' : '余烬时炸', icon: '💣', turns: 2, baseDmg: 12, elem: 'burn', detonateOnPush: true });
           }
         }
       if (actor.side === 'hero' && actor.id === 'minimax_conch' && !actor.isDegraded && skill.id === 'mmx_4' && actor.conchBeat === 'forte' && ((target.marked || 0) > 0 || (target.elements && target.elements.shock > 0))) critBonus += 15;
@@ -11475,8 +11906,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = DDCombat;
   if (global) global.DDCombat = DDCombat;
 })(typeof window !== 'undefined' ? window : globalThis);
-
-
+;
 /* === MODULE: dd_rpg/dd_chibi_svg.js === */
 /* ============================================================================
  * dd_chibi_svg.js — 4K Q-Chibi Layered 2D Puppet Rig (15 Heroes, Per-Hero Calibrated)
@@ -11651,8 +12081,7 @@
     HERO_RIG_PROFILES,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-
-
+;
 /* === MODULE: dd_rpg/dd_save_guard.js === */
 /* Overload Chibi-Dungeon — M02/W3-0 Idempotent v1-v4 Save Schema Migration & Corrupt-Save Auto-Repair Guard
  * External zero-line mount for index.html.
@@ -11963,6 +12392,50 @@
       cleanCrafted.push(c);
     }
     st.craftedItems = cleanCrafted;
+
+    // M6_B08_R156: Deduplicate legacy saves containing duplicate hero.id (keep strongest, refund gear to vault)
+    if (Array.isArray(st.roster) && st.roster.length > 1) {
+      var byHeroId = Object.create(null);
+      var dedupRoster = [];
+      var scoreHero = function (h) {
+        var eqCnt = (h && h.equipment && typeof h.equipment === 'object') ? Object.keys(h.equipment).filter(function (k) { return Boolean(h.equipment[k]); }).length : 0;
+        return (Number(h && h.level) || 1) * 100 + eqCnt * 10 + (Number(h && h.xp) || 0) * 0.01;
+      };
+      var refundGear = function (dup) {
+        if (!dup || !dup.equipment || typeof dup.equipment !== 'object') return;
+        if (!Array.isArray(st.vault)) st.vault = [];
+        Object.keys(dup.equipment).forEach(function (slot) {
+          var eqId = dup.equipment[slot];
+          if (typeof eqId === 'string' && eqId.trim()) st.vault.push(eqId.trim());
+        });
+      };
+      for (var ri = 0; ri < st.roster.length; ri++) {
+        var rh = st.roster[ri];
+        if (!rh || !rh.id) continue;
+        if (byHeroId[rh.id] === undefined) {
+          byHeroId[rh.id] = dedupRoster.length;
+          dedupRoster.push(rh);
+        } else {
+          var prevIdx = byHeroId[rh.id];
+          var prevH = dedupRoster[prevIdx];
+          if (scoreHero(rh) > scoreHero(prevH)) {
+            refundGear(prevH);
+            dedupRoster[prevIdx] = rh;
+          } else {
+            refundGear(rh);
+          }
+          repaired = true;
+        }
+      }
+      if (dedupRoster.length !== st.roster.length) {
+        st.roster = dedupRoster;
+      }
+      if (Array.isArray(st.stagecoach)) {
+        var scLen = st.stagecoach.length;
+        st.stagecoach = st.stagecoach.filter(function (sh) { return sh && byHeroId[sh.id] === undefined; });
+        if (st.stagecoach.length !== scLen) repaired = true;
+      }
+    }
 
     var validUids = Object.create(null);
     st.roster.forEach(function (h, idx) {
@@ -12842,7 +13315,16 @@
     bar.appendChild(btnSnap);
     bar.appendChild(panel);
 
+    var _isSgEn = function () {
+      return Boolean((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') || (typeof window !== 'undefined' && window.DDAppState && window.DDAppState.G && window.DDAppState.G.lang === 'en'));
+    };
+    var _confirmSg = function (title, body, onOk) {
+      if (typeof window.openConfirmModal === 'function') window.openConfirmModal(title, body, onOk);
+      else if (typeof onOk === 'function') onOk();
+    };
+
     btnCopy.onclick = function () {
+      var en = _isSgEn();
       var snapObj = (typeof window.__DD_GET_SAVE_SNAPSHOT__ === 'function')
         ? window.__DD_GET_SAVE_SNAPSHOT__()
         : (function () { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (_) { return {}; } })();
@@ -12860,21 +13342,25 @@
         }
       } catch (_) {}
       panel.innerHTML =
-        '<div style="font-weight:800;color:#fde68a;margin-bottom:6px;">✅ LZ 短码已生成（压缩率 ' + enc.savedPct + '% · ' + enc.codeLength + ' 字符）' + (copied ? ' · 已复制' : '') + '</div>' +
+        '<div style="font-weight:800;color:#fde68a;margin-bottom:6px;">' + (en
+          ? ('✅ LZ Code Generated (saved ' + enc.savedPct + '% · ' + enc.codeLength + ' chars)' + (copied ? ' · Copied' : ''))
+          : ('✅ LZ 短码已生成（压缩率 ' + enc.savedPct + '% · ' + enc.codeLength + ' 字符）' + (copied ? ' · 已复制' : ''))) + '</div>' +
         '<textarea id="ddLzCodeOutput" readonly rows="3" style="width:100%;box-sizing:border-box;background:#0e0a1c;color:#e9d5ff;border:1px solid rgba(167,139,250,0.4);border-radius:8px;padding:6px;font-size:11px;font-family:monospace;user-select:text;-webkit-user-select:text;"></textarea>';
       var ta = document.getElementById('ddLzCodeOutput');
       if (ta) { ta.value = enc.code; ta.select(); }
     };
 
     btnImp.onclick = function () {
+      var en = _isSgEn();
       panel.style.display = 'block';
       panel.innerHTML =
-        '<div style="font-weight:800;color:#fde68a;margin-bottom:6px;">🔑 粘贴 OCDS1-... 短码导入存档：</div>' +
-        '<textarea id="ddLzCodeInput" rows="3" placeholder="粘贴以 OCDS1- 开头的短存档码..." style="width:100%;box-sizing:border-box;background:#0e0a1c;color:#f8f5ff;border:1px solid rgba(167,139,250,0.45);border-radius:8px;padding:6px;font-size:11px;font-family:monospace;user-select:text;-webkit-user-select:text;"></textarea>' +
-        '<div style="display:flex;gap:8px;align-items:center;margin-top:6px;"><button type="button" class="q-btn q-btn-gold" id="btnApplyLzCode">✅ 验证并恢复</button><span id="ddLzImportMsg" style="font-size:11.5px;color:#cbd5e1;"></span></div>';
+        '<div style="font-weight:800;color:#fde68a;margin-bottom:6px;">' + (en ? '🔑 Paste OCDS1-... short code to import save:' : '🔑 粘贴 OCDS1-... 短码导入存档：') + '</div>' +
+        '<textarea id="ddLzCodeInput" rows="3" placeholder="' + (en ? 'Paste short save code starting with OCDS1-...' : '粘贴以 OCDS1- 开头的短存档码...') + '" style="width:100%;box-sizing:border-box;background:#0e0a1c;color:#f8f5ff;border:1px solid rgba(167,139,250,0.45);border-radius:8px;padding:6px;font-size:11px;font-family:monospace;user-select:text;-webkit-user-select:text;"></textarea>' +
+        '<div style="display:flex;gap:8px;align-items:center;margin-top:6px;"><button type="button" class="q-btn q-btn-gold" id="btnApplyLzCode">' + (en ? '✅ Verify & Restore' : '✅ 验证并恢复') + '</button><span id="ddLzImportMsg" style="font-size:11.5px;color:#cbd5e1;"></span></div>';
       var applyBtn = document.getElementById('btnApplyLzCode');
       if (applyBtn) {
         applyBtn.onclick = function () {
+          var enNow = _isSgEn();
           var inp = document.getElementById('ddLzCodeInput');
           var msgEl = document.getElementById('ddLzImportMsg');
           var dec = decodeLzSaveCode(inp ? inp.value : '');
@@ -12882,40 +13368,56 @@
             if (msgEl) { msgEl.style.color = '#fca5a5'; msgEl.textContent = '❌ ' + dec.error; }
             return;
           }
-          var res = (typeof window.__DD_VALIDATE_IMPORT__ === 'function')
-            ? window.__DD_VALIDATE_IMPORT__(dec.state)
-            : { ok: true, msg: '✅ 短码存档已恢复！' };
-          if (msgEl) {
-            msgEl.style.color = res.ok ? '#86efac' : '#fca5a5';
-            msgEl.textContent = res.msg || (res.ok ? '✅ 短码导入成功！' : '❌ 导入校验失败');
-          }
+          _confirmSg(
+            enNow ? '🔑 Overwrite Save with Short Code?' : '🔑 确认用短码覆盖当前存档？',
+            enNow ? 'Restoring this OCDS1 short code will overwrite your current campaign progress.' : '确认导入该 OCDS1 短码并覆盖当前营地与远征进度？',
+            function () {
+              var res = (typeof window.__DD_VALIDATE_IMPORT__ === 'function')
+                ? window.__DD_VALIDATE_IMPORT__(dec.state)
+                : { ok: true, msg: enNow ? '✅ Short-code save restored!' : '✅ 短码存档已恢复！' };
+              if (msgEl) {
+                msgEl.style.color = res.ok ? '#86efac' : '#fca5a5';
+                msgEl.textContent = res.msg || (res.ok ? (enNow ? '✅ Import succeeded!' : '✅ 短码导入成功！') : (enNow ? '❌ Validation failed' : '❌ 导入校验失败'));
+              }
+            }
+          );
         };
       }
     };
 
     btnSnap.onclick = function () {
+      var en = _isSgEn();
       panel.style.display = 'block';
-      panel.innerHTML = '<div style="color:#cbd5e1;">正在读取 IndexedDB 3 槽自动快照...</div>';
+      panel.innerHTML = '<div style="color:#cbd5e1;">' + (en ? 'Loading IndexedDB 3-slot auto-snapshots...' : '正在读取 IndexedDB 3 槽自动快照...') + '</div>';
       listIndexedDbSnapshots().then(function (snaps) {
+        var enNow = _isSgEn();
         if (!snaps.length) {
-          panel.innerHTML = '<div style="color:#fde68a;">🛡️ IndexedDB 异步双写已就绪，首次推进或保存后将自动生成 3 槽滚动快照。</div>';
+          panel.innerHTML = '<div style="color:#fde68a;">' + (enNow ? '🛡️ IndexedDB mirror is ready. 3 rolling snapshots will appear after your next save.' : '🛡️ IndexedDB 异步双写已就绪，首次推进或保存后将自动生成 3 槽滚动快照。') + '</div>';
           return;
         }
         var rows = snaps.map(function (s, idx) {
           var tStr = new Date(s.ts || Date.now()).toLocaleTimeString();
           var m = s.meta || {};
           return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;margin-top:4px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(167,139,250,0.28);">' +
-            '<span><b>槽位 #' + (idx + 1) + '</b> · 第 ' + (m.week || 1) + ' 周 · 🪙' + (m.gold || 0) + ' · 英雄 ' + (m.rosterCount || 0) + ' · ' + tStr + '</span>' +
-            '<button type="button" class="q-btn" data-restore-snap="' + s.slot + '">恢复</button></div>';
+            '<span><b>' + (enNow ? ('Slot #' + (idx + 1)) : ('槽位 #' + (idx + 1))) + '</b> · ' + (enNow ? ('Week ' + (m.week || 1)) : ('第 ' + (m.week || 1) + ' 周')) + ' · 🪙' + (m.gold || 0) + ' · ' + (enNow ? ('Heroes ' + (m.rosterCount || 0)) : ('英雄 ' + (m.rosterCount || 0))) + ' · ' + tStr + '</span>' +
+            '<button type="button" class="q-btn" data-restore-snap="' + s.slot + '">' + (enNow ? 'Restore' : '恢复') + '</button></div>';
         }).join('');
-        panel.innerHTML = '<div style="font-weight:800;color:#fde68a;margin-bottom:4px;">🛡️ IndexedDB 异步双写快照（共 ' + snaps.length + '/3 槽）</div>' + rows;
+        panel.innerHTML = '<div style="font-weight:800;color:#fde68a;margin-bottom:4px;">' + (enNow ? ('🛡️ IndexedDB Auto-Snapshots (' + snaps.length + '/3 slots)') : ('🛡️ IndexedDB 异步双写快照（共 ' + snaps.length + '/3 槽）')) + '</div>' + rows;
         panel.querySelectorAll('[data-restore-snap]').forEach(function (b) {
           b.onclick = function () {
-            restoreIndexedDbSnapshot(b.getAttribute('data-restore-snap')).then(function (r) {
-              panel.innerHTML = r.ok
-                ? '<div style="color:#86efac;font-weight:800;">✅ 已从 IndexedDB 快照恢复存档！</div>'
-                : '<div style="color:#fca5a5;">❌ ' + (r.error || '恢复失败') + '</div>';
-            });
+            var slotKey = b.getAttribute('data-restore-snap');
+            var enC = _isSgEn();
+            _confirmSg(
+              enC ? '🛡️ Restore Snapshot?' : '🛡️ 确认回滚到此快照？',
+              enC ? 'Restoring this snapshot will overwrite your current save state.' : '回滚此 IndexedDB 快照将覆盖当前存档进度，确认执行？',
+              function () {
+                restoreIndexedDbSnapshot(slotKey).then(function (r) {
+                  panel.innerHTML = r.ok
+                    ? '<div style="color:#86efac;font-weight:800;">' + (enC ? '✅ Restored save from IndexedDB snapshot!' : '✅ 已从 IndexedDB 快照恢复存档！') + '</div>'
+                    : '<div style="color:#fca5a5;">❌ ' + (r.error || (enC ? 'Restore failed' : '恢复失败')) + '</div>';
+                });
+              }
+            );
           };
         });
       });
@@ -12963,8 +13465,7 @@
     registerPwaServiceWorker: registerPwaServiceWorker
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-
-
+;
 /* === MODULE: dd_rpg/dd_retention_mechanics.js === */
 /* Overload Chibi-Dungeon — M13/W3-2 Competitor-Benchmarked High-Retention Mechanics
  * 1. Overload Resonance Chain (超载共振链): Elemental reaction & boss-counter combo cascade with anti-snowball cap.
@@ -14029,8 +14530,7 @@
     });
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
-
+;
 /* === MODULE: dd_rpg/dd_object_pools.js === */
 /* M5_R41 Pre-allocated Object Pools:
  * 1) 24-node pre-allocated DOM float-callout pool (zero per-hit createElement/remove churn)
@@ -14258,4 +14758,4 @@
   global.DDObjectPools = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;

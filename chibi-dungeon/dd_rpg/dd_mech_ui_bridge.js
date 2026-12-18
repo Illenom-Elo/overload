@@ -109,6 +109,30 @@
     return '';
   }
 
+  function _slugToTitleEn(slug) {
+    return String(slug || '').replace(/^(yomi|med|rlyeh|ac|me|nf|cm|set_cls|boss)_/i, '')
+      .split('_').filter(Boolean)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  }
+
+  function _resolveGearEnName(id, entry) {
+    if (entry && entry.nameEn) return entry.nameEn;
+    try {
+      if (global && global.DDI18n && typeof global.DDI18n.equipName === 'function') {
+        const loc = global.DDI18n.equipName(id);
+        if (loc && !/[\u4e00-\u9fff]/.test(loc)) return loc;
+      }
+    } catch (_) {}
+    return _slugToTitleEn((entry && entry.uniqueMechId) || id);
+  }
+
+  function _resolveGearEnDesc(entry, region) {
+    if (entry && entry.descEn) return entry.descEn;
+    const hEn = HOOK_EN[(entry && entry.hook) || 'on_hit'] || 'Trigger';
+    const rEn = REGION_EN[region] || region || 'Dungeon';
+    return hEn + ': triggers ' + _slugToTitleEn((entry && entry.uniqueMechId) || '') + ' (' + rEn + ' unique effect).';
+  }
+
   function getGearMechMeta(itemOrId) {
     const id = extractItemId(itemOrId);
     if (!id) return null;
@@ -122,11 +146,15 @@
           id,
           uniqueMechId: entry.uniqueMechId || id,
           name: entry.name || id,
+          nameEn: _resolveGearEnName(id, entry),
           descZh: entry.descZh || '',
+          descEn: _resolveGearEnDesc(entry, region),
           hook: entry.hook || 'on_hit',
           hookZh: hookLabel(entry.hook),
+          hookEn: HOOK_EN[entry.hook] || String(entry.hook || 'Trigger'),
           region,
           regionZh: REGION_ZH[region] || region,
+          regionEn: REGION_EN[region] || region,
         };
       }
     }
@@ -148,11 +176,15 @@
           id,
           uniqueMechId: entry.uniqueMechId || id,
           name: entry.name || id,
+          nameEn: _resolveGearEnName(id, entry),
           descZh: entry.descZh || '',
+          descEn: _resolveGearEnDesc(entry, region),
           hook: entry.hook || 'on_hit',
           hookZh: hookLabel(entry.hook),
+          hookEn: HOOK_EN[entry.hook] || String(entry.hook || 'Trigger'),
           region,
           regionZh: REGION_ZH[region] || region,
+          regionEn: REGION_EN[region] || region,
         });
       }
     }
@@ -170,10 +202,14 @@
       setId,
       uniqueMechId: entry.uniqueMechId || setId,
       name: (disp && disp.name) || entry.name || setId,
+      nameEn: (disp && disp.nameEn) || entry.nameEn || _slugToTitleEn(entry.uniqueMechId || setId),
       descZh: (disp && disp.desc) || entry.descZh || '',
+      descEn: (disp && disp.descEn) || entry.descEn || '',
       costZh: entry.costZh || '',
+      costEn: entry.costEn || '',
       hook: entry.hook || 'on_hit',
       hookZh: hookLabel(entry.hook),
+      hookEn: HOOK_EN[entry.hook] || String(entry.hook || 'Trigger'),
     };
   }
 
@@ -230,9 +266,11 @@
       hpPct: t.hpPct,
       id: t.id,
       zh: t.zh,
+      en: t.en || _slugToTitleEn(t.id),
       counterHint: t.counterHint || '',
+      counterHintEn: t.counterHintEn || '',
       breakElems: Array.isArray(t.breakElems) ? t.breakElems.slice() : [],
-      envAffix: t.envAffix ? Object.assign({}, t.envAffix) : null,
+      envAffix: t.envAffix ? Object.assign({}, t.envAffix, { en: (t.envAffix.en || _slugToTitleEn(t.envAffix.id)) }) : null,
     })) : [];
     return {
       id: arch.id,
@@ -308,26 +346,35 @@
   function renderGearMechBadgeHtml(itemOrId) {
     const m = getGearMechMeta(itemOrId);
     if (!m) return '';
-    const descPart = m.descZh ? ('：' + escHtml(m.descZh)) : '';
+    const en = _isBridgeEn();
+    const hookTxt = en ? (m.hookEn || hookLabel(m.hook) || m.hookZh) : m.hookZh;
+    const nameTxt = en ? (m.nameEn || m.name) : m.name;
+    const rawDesc = en ? (m.descEn || m.descZh) : m.descZh;
+    const descPart = rawDesc ? ((en ? ': ' : '：') + escHtml(rawDesc)) : '';
     return (
       '<div class="dd-mech-badge dd-mech-gear" data-mech-id="' + escHtml(m.uniqueMechId) + '">' +
-        '<span class="dd-mech-tag">【独有机制 · ' + escHtml(m.hookZh) + '】</span>' +
-        '<strong class="dd-mech-name">' + escHtml(m.name) + '</strong>' +
+        '<span class="dd-mech-tag">' + (en ? '[Unique Mech · ' : '【独有机制 · ') + escHtml(hookTxt) + (en ? ']' : '】') + '</span>' +
+        '<strong class="dd-mech-name">' + escHtml(nameTxt) + '</strong>' +
         (descPart ? '<span class="dd-mech-desc">' + descPart + '</span>' : '') +
       '</div>'
     );
   }
 
   function renderSetOrRelicMechHtml(setId, pieceCount) {
+    const en = _isBridgeEn();
     const relic = getRelicMechMeta(setId);
     if (relic) {
       const active = (pieceCount == null || pieceCount >= 2);
-      const descPart = relic.descZh ? ('：' + escHtml(relic.descZh)) : '';
-      const costPart = relic.costZh ? ('<span class="dd-mech-cost" style="color:#fda4af;margin-left:4px;">⚠️ 代价：' + escHtml(relic.costZh) + '</span>') : '';
+      const hookTxt = en ? (relic.hookEn || hookLabel(relic.hook) || relic.hookZh) : relic.hookZh;
+      const nameTxt = en ? (relic.nameEn || relic.name) : relic.name;
+      const rawDesc = en ? (relic.descEn || relic.descZh) : relic.descZh;
+      const rawCost = en ? (relic.costEn || relic.costZh) : relic.costZh;
+      const descPart = rawDesc ? ((en ? ': ' : '：') + escHtml(rawDesc)) : '';
+      const costPart = rawCost ? ('<span class="dd-mech-cost" style="color:#fda4af;margin-left:4px;">' + (en ? '⚠️ Cost: ' : '⚠️ 代价：') + escHtml(rawCost) + '</span>') : '';
       return (
         '<div class="dd-mech-badge dd-mech-relic' + (active ? ' is-active' : '') + '" data-mech-id="' + escHtml(relic.uniqueMechId) + '">' +
-          '<span class="dd-mech-tag">【职业圣契 · ' + escHtml(relic.hookZh) + '】</span>' +
-          '<strong class="dd-mech-name">' + escHtml(relic.name) + '</strong>' +
+          '<span class="dd-mech-tag">' + (en ? '[Class Relic · ' : '【职业圣契 · ') + escHtml(hookTxt) + (en ? ']' : '】') + '</span>' +
+          '<strong class="dd-mech-name">' + escHtml(nameTxt) + '</strong>' +
           (descPart ? '<span class="dd-mech-desc">' + descPart + '</span>' : '') +
           costPart +
         '</div>'
@@ -338,19 +385,25 @@
     const parts = [];
     if (sm.p4) {
       const on4 = (pieceCount == null || pieceCount >= 4);
+      const h4 = en ? (sm.p4.hookEn || hookLabel(sm.p4.hook) || sm.p4.hookZh) : sm.p4.hookZh;
+      const n4 = en ? (sm.p4.nameEn || sm.p4.nameZh || '4p Tactical Effect') : (sm.p4.nameZh || '四件套战术特效');
+      const d4 = en ? (sm.p4.descEn || sm.p4.descZh) : sm.p4.descZh;
       parts.push(
         '<div class="dd-mech-badge dd-mech-set4' + (on4 ? ' is-active' : '') + '" data-mech-id="' + escHtml(sm.p4.uniqueMechId) + '">' +
-          '<span class="dd-mech-tag">【4件机制 · ' + escHtml(sm.p4.hookZh) + '】</span>' +
-          '<span class="dd-mech-name">' + escHtml(sm.p4.nameZh || '四件套战术特效') + (sm.p4.descZh ? '：' + escHtml(sm.p4.descZh) : '') + '</span>' +
+          '<span class="dd-mech-tag">' + (en ? '[4p Mech · ' : '【4件机制 · ') + escHtml(h4) + (en ? ']' : '】') + '</span>' +
+          '<span class="dd-mech-name">' + escHtml(n4) + (d4 ? (en ? ': ' : '：') + escHtml(d4) : '') + '</span>' +
         '</div>'
       );
     }
     if (sm.p6) {
       const on6 = (pieceCount == null || pieceCount >= 6);
+      const h6 = en ? (sm.p6.hookEn || hookLabel(sm.p6.hook) || sm.p6.hookZh) : sm.p6.hookZh;
+      const n6 = en ? (sm.p6.nameEn || sm.p6.nameZh || '6p Keystone Decree') : (sm.p6.nameZh || '六件套基石律令');
+      const d6 = en ? (sm.p6.descEn || sm.p6.descZh) : sm.p6.descZh;
       parts.push(
         '<div class="dd-mech-badge dd-mech-set6' + (on6 ? ' is-active' : '') + '" data-mech-id="' + escHtml(sm.p6.uniqueMechId) + '">' +
-          '<span class="dd-mech-tag">【6件基石 · ' + escHtml(sm.p6.hookZh) + '】</span>' +
-          '<span class="dd-mech-name">' + escHtml(sm.p6.nameZh || '六件套基石律令') + (sm.p6.descZh ? '：' + escHtml(sm.p6.descZh) : '') + '</span>' +
+          '<span class="dd-mech-tag">' + (en ? '[6p Keystone · ' : '【6件基石 · ') + escHtml(h6) + (en ? ']' : '】') + '</span>' +
+          '<span class="dd-mech-name">' + escHtml(n6) + (d6 ? (en ? ': ' : '：') + escHtml(d6) : '') + '</span>' +
         '</div>'
       );
     }
@@ -360,15 +413,24 @@
   function renderBossTelegraphPreviewHtml(bossOrId, regionId) {
     const b = getBossMechMeta(bossOrId, regionId);
     if (!b || !b.telegraphs.length) return '';
+    const en = _isBridgeEn();
+    const BREAK_ELEM_ZH = { burn: '灼烧', shock: '感电', freeze: '冻结', bleed: '流血', curse: '诅咒' };
+    const BREAK_ELEM_EN = { burn: 'Burn', shock: 'Shock', freeze: 'Freeze', bleed: 'Bleed', curse: 'Curse' };
     const rows = b.telegraphs.map((t) => {
-      const envTxt = t.envAffix ? (' · 领域[' + escHtml(t.envAffix.zh) + ']') : '';
-      const BREAK_ELEM_ZH = { burn: '灼烧', shock: '感电', freeze: '冻结', bleed: '流血', curse: '诅咒' };
-      const brkTxt = t.breakElems.length ? (' · 破盾元素[' + escHtml(t.breakElems.map((e) => BREAK_ELEM_ZH[e] || e).join('/')) + ']') : '';
+      const envTxt = t.envAffix
+        ? (en ? (' · Domain[' + escHtml(t.envAffix.en || t.envAffix.zh) + ']') : (' · 领域[' + escHtml(t.envAffix.zh) + ']'))
+        : '';
+      const brkMap = en ? BREAK_ELEM_EN : BREAK_ELEM_ZH;
+      const brkTxt = t.breakElems.length
+        ? (en ? (' · Break[' + escHtml(t.breakElems.map((e) => brkMap[e] || e).join('/')) + ']') : (' · 破盾元素[' + escHtml(t.breakElems.map((e) => brkMap[e] || e).join('/')) + ']'))
+        : '';
+      const titleTxt = en ? (t.en || t.zh || t.id) : t.zh;
+      const hintTxt = en ? (t.counterHintEn || t.counterHint) : t.counterHint;
       return (
         '<div class="dd-boss-telegraph-row" data-telegraph-id="' + escHtml(t.id) + '">' +
           '<span class="dd-boss-tier">T' + escHtml(t.tier) + ' (' + Math.round((t.hpPct || 0) * 100) + '%HP)</span> ' +
-          '<strong>' + escHtml(t.zh) + '</strong>' +
-          '<div class="dd-boss-counter">反制：' + escHtml(t.counterHint) + envTxt + brkTxt + '</div>' +
+          '<strong>' + escHtml(titleTxt) + '</strong>' +
+          '<div class="dd-boss-counter">' + (en ? 'Counter: ' : '反制：') + escHtml(hintTxt) + envTxt + brkTxt + '</div>' +
         '</div>'
       );
     }).join('');
@@ -420,6 +482,7 @@
 
   const api = {
     HOOK_ZH,
+    HOOK_EN,
     REGION_ZH,
     getGearMechMeta,
     getAllGearMechMetas,

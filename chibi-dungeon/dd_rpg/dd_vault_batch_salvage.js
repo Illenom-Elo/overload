@@ -140,8 +140,19 @@
     var btn = document.getElementById('btnBatchSalvageVault');
     if (btn) {
       btn.onclick = function () {
-        var res = executeBatchSalvage(G, eqById, global._ddSalvageMaxTier || 'rare');
-        if (typeof o.onSalvaged === 'function') o.onSalvaged(res);
+        var runSalvage = function () {
+          var res = executeBatchSalvage(G, eqById, global._ddSalvageMaxTier || 'rare');
+          if (typeof o.onSalvaged === 'function') o.onSalvaged(res);
+        };
+        if (typeof global.openConfirmModal === 'function') {
+          global.openConfirmModal(
+            isEn ? '♻️ Confirm Batch Vault Salvage?' : '♻️ 确认批量分解仓库低阶装备？',
+            isEn ? ('Salvage ' + prev.count + ' unprotected low-tier items for +' + prev.gold + 'G and +' + prev.ore + ' Ore?') : ('即将批量分解 ' + prev.count + ' 件未保护装备，预计获得 +' + prev.gold + '🪙 与 +' + prev.ore + ' 精铁，确认执行？'),
+            runSalvage
+          );
+        } else {
+          runSalvage();
+        }
       };
     }
     return prev;

@@ -2126,3 +2126,7 @@
     white-space: nowrap !important;
   }
 }
+
+/* M6_B08_R156_MOBILE_BANNER_Z */
+#narrationBanner { z-index: 3000 !important; }
+#confirmActionModal { z-index: 2500 !important; }

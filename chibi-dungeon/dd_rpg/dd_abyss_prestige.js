@@ -211,6 +211,7 @@
     ensureState(G);
     const spec = getVeteranRecruitSpec(G, tierLv);
     if (!G || !hero || !spec) return { ok: false, reason: '无效老兵征召档位' };
+    if (Array.isArray(G.roster) && G.roster.some(function (x) { return x && x.id === hero.id; })) return { ok: false, reason: '该英雄已在营地名册中，不可重复征召' };
     if (!spec.unlocked) return { ok: false, reason: '尚未解锁 ' + spec.zh };
     if ((G.heirlooms || 0) < spec.heirlooms) return { ok: false, reason: '传家宝不足', need: spec.heirlooms };
     G.heirlooms = Math.max(0, (G.heirlooms || 0) - spec.heirlooms);
@@ -534,9 +535,20 @@
     const resetBtn = card.querySelector('#btnTriggerPrestigeReset');
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
-        const res = performPrestigeReset(G);
-        if (res.ok) persistLive();
-        renderAbyssPrestigePanel();
+        const runReset = function () {
+          const res = performPrestigeReset(G);
+          if (res.ok) persistLive();
+          renderAbyssPrestigePanel();
+        };
+        if (typeof global.openConfirmModal === 'function') {
+          global.openConfirmModal(
+            en ? '👑 Confirm Prestige Soft-Reset?' : '👑 确认执行荣耀软重置？',
+            en ? 'Campaign progress and vault will be soft-reset while keeping Legacy Talents and granting Legacy Seals.' : '将软重置当前周目进度与仓库，永久保留传承天赋并获得荣耀印记，确认执行？',
+            runReset
+          );
+        } else {
+          runReset();
+        }
       });
     }
   }

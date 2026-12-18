@@ -20,6 +20,18 @@
 (function (global) {
   'use strict';
 
+  function isEnLang(opts) {
+    if (opts && typeof opts.forceEn === 'boolean') return opts.forceEn;
+    try {
+      if (global && (global.DD_LANG === 'en' || global.__DD_LANG === 'en' || global.__DD_LANG__ === 'en')) return true;
+      if (global && global.G && global.G.lang === 'en') return true;
+      if (global && global.DDLang && typeof global.DDLang.getLang === 'function' && /^en/i.test(String(global.DDLang.getLang()))) return true;
+      if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+      if (typeof localStorage !== 'undefined' && (/^en/i.test(localStorage.getItem('overload_dd_lang_v1') || '') || /^en/i.test(localStorage.getItem('dd_lang') || ''))) return true;
+    } catch (_) {}
+    return false;
+  }
+
   function bp() {
     return (global && global.DDBattlefieldPrimitives) || null;
   }
@@ -121,7 +133,7 @@
       if (!primaryTarget || primaryTarget.side !== 'enemy' || primaryTarget.dead) return null;
       const link = prim.createUnitLink(state, actor, primaryTarget, {
         kind: 'blood_siphon_transfer',
-        label: '鲜血链接',
+        label: isEnLang() ? 'Blood Tether' : '鲜血链接',
         icon: '🩸',
         ratio: 0.45,
         dur: 2,
@@ -152,7 +164,7 @@
       if (sid === 'grk_5') {
         bomb = prim.plantDelayedBomb(state, primaryTarget, {
           id: 'blood_clot_bomb',
-          label: '凝血定时咒',
+          label: isEnLang() ? 'Blood Fuse Curse' : '凝血定时咒',
           icon: '🩸',
           turns: 1,
           baseDmg: 4,
@@ -182,7 +194,7 @@
       return {
         heroId: 'claude_flame',
         key: 'torchTrader',
-        label: t >= 60 ? ('☀️ 火把充裕(' + t + ')·可烧炬神罚') : ('🕯️ 火把偏暗(' + t + ')·宜燃血明炬照'),
+        label: isEnLang() ? (t >= 60 ? ('☀️ High Torch(' + t + ') · Smite Ready') : ('🕯️ Low Torch(' + t + ') · Ignite Torch')) : (t >= 60 ? ('☀️ 火把充裕(' + t + ')·可烧炬神罚') : ('🕯️ 火把偏暗(' + t + ')·宜燃血明炬照')),
         tone: t >= 60 ? 'ready' : 'warn',
         isLegacyCounterBar: false,
       };
@@ -193,7 +205,7 @@
       return {
         heroId: 'grok_vamp',
         key: 'bloodTetherStance',
-        label: hasLink ? '🩸 鲜血链接中(共伤吸血)' : '🩸 待结鲜血链接',
+        label: isEnLang() ? (hasLink ? '🩸 Blood Tether Active (Leech)' : '🩸 Ready to Tether') : (hasLink ? '🩸 鲜血链接中(共伤吸血)' : '🩸 待结鲜血链接'),
         tone: hasLink ? 'alert' : 'neutral',
         isLegacyCounterBar: false,
       };

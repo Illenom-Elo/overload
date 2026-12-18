@@ -13,6 +13,18 @@
 (function (global) {
   'use strict';
 
+  function isEnLang(opts) {
+    if (opts && typeof opts.forceEn === 'boolean') return opts.forceEn;
+    try {
+      if (global && (global.DD_LANG === 'en' || global.__DD_LANG === 'en' || global.__DD_LANG__ === 'en')) return true;
+      if (global && global.G && global.G.lang === 'en') return true;
+      if (global && global.DDLang && typeof global.DDLang.getLang === 'function' && /^en/i.test(String(global.DDLang.getLang()))) return true;
+      if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+      if (typeof localStorage !== 'undefined' && (/^en/i.test(localStorage.getItem('overload_dd_lang_v1') || '') || /^en/i.test(localStorage.getItem('dd_lang') || ''))) return true;
+    } catch (_) {}
+    return false;
+  }
+
   function bp() {
     return (global && global.DDBattlefieldPrimitives) || null;
   }
@@ -40,7 +52,7 @@
       if (primaryTarget && primaryTarget.side === 'enemy' && !primaryTarget.dead) {
         bomb = prim.plantDelayedBomb(state, primaryTarget, {
           id: 'astral_fold_bomb',
-          label: '维度折叠雷',
+          label: isEnLang() ? 'Rift Fold Bomb' : '维度折叠雷',
           icon: '🌌',
           turns: 1,
           baseDmg: 4,
@@ -58,7 +70,7 @@
         const b = aliveEnemies.find((e) => e.uid !== a.uid) || aliveEnemies[1];
         const link = prim.createUnitLink(state, a, b, {
           kind: 'enemy_echo_damage',
-          label: '双子星索链',
+          label: isEnLang() ? 'Twin Star Tether' : '双子星索链',
           icon: '🔗',
           ratio: 0.40,
           dur: 2,
@@ -79,7 +91,7 @@
       return {
         heroId: 'gemini_cat',
         key: 'catDualStance',
-        label: isNight ? '🌙 夜幕态(潜行狙后)' : '☀️ 昼阳态(贯刺破防)',
+        label: isEnLang() ? (isNight ? '🌙 Night Stance (Stealth Snipe)' : '☀️ Solar Stance (Armor Pierce)') : (isNight ? '🌙 夜幕态(潜行狙后)' : '☀️ 昼阳态(贯刺破防)'),
         tone: isNight ? 'alert' : 'ready',
         isLegacyCounterBar: false,
       };

@@ -1004,7 +1004,22 @@ def run_l3_plus_audit(browser, url: str) -> dict:
     mob_errors = []
     page_mob.on("pageerror", lambda e: mob_errors.append(str(e)))
     page_mob.goto(url, wait_until="domcontentloaded")
-    page_mob.wait_for_timeout(600)
+    page_mob.wait_for_timeout(650)
+    start_res = page_mob.evaluate("""() => {
+      const diffBtn = document.getElementById('svDiffCollapseBtn');
+      const diffHidden = !diffBtn || getComputedStyle(diffBtn).display === 'none' || diffBtn.getBoundingClientRect().width === 0;
+      const wg = document.getElementById('startWeaponGrid');
+      const wgTop = wg ? Math.round(wg.getBoundingClientRect().top) : 999;
+      const qs = document.getElementById('svQuickStartBtn');
+      const qsOverflow = qs ? Math.round(qs.scrollWidth - qs.clientWidth) : 0;
+      const qsText = qs ? (qs.textContent || '').trim() : '';
+      const sub = document.querySelector('.start-hero-sub');
+      const subText = sub ? (sub.textContent || '').trim() : '';
+      return { diffHidden, wgTop, qsOverflow, qsText, subText };
+    }""")
+    if os.environ.get("SV_L3_SHOTS") == "1":
+        os.makedirs("/working_dir/c_f77c0867a7158892/artifacts/file_generation/ttl=63d/intermediate", exist_ok=True)
+        page_mob.screenshot(path="/working_dir/c_f77c0867a7158892/artifacts/file_generation/ttl=63d/intermediate/r321_start_360x800.png")
     page_mob.evaluate("() => { const b = document.getElementById('btnMobQuickStart') || document.getElementById('btnStartGame'); if (b) b.click(); }")
     page_mob.wait_for_timeout(600)
     page_mob.evaluate("() => { const b = document.getElementById('btnTutSkip'); if (b) b.click(); }")
@@ -1026,6 +1041,9 @@ def run_l3_plus_audit(browser, url: str) -> dict:
         const py = state.player ? state.player.y : 0;
         for (let i = 0; i < 6; i++) {
           state.zones.push({ kind: i % 2 === 0 ? 'blackhole' : 'friendly_fire', x: px + (i - 2.5) * 14, y: py + (i - 2.5) * 10, r: 120, life: 2.0, maxLife: 2.0, color: '#38bdf8' });
+        }
+        for (let i = 0; i < 4; i++) {
+          state.zones.push({ kind: 'nova', x: px + (i - 1.5) * 8, y: py + (i - 1.5) * 6, r: 165, life: 0.35, maxLife: 0.45, color: '#38bdf8' });
         }
         if (typeof render === 'function') render();
         const cv = document.getElementById('gameCanvas') || document.querySelector('canvas');
@@ -1050,13 +1068,18 @@ def run_l3_plus_audit(browser, url: str) -> dict:
       const bgmR = bgm ? bgm.getBoundingClientRect() : null;
       document.getElementById('pauseOverlay').classList.remove('show');
 
-      // OverOverlay hides bossBarWrap & comboHudBar + >=70px bottom padding
+      // OverOverlay hides bossBarWrap & comboHudBar + >=70px bottom padding + zero [object Object]
+      state.activeCombos = [{ id: 'test_combo', name: '电磁风暴' }];
       document.getElementById('bossBarWrap').style.display = 'flex';
       document.getElementById('comboHudBar').style.display = 'flex';
       document.getElementById('overOverlay').classList.add('show');
+      if (window.SurvivorModules && window.SurvivorModules.postrunRecap && window.SurvivorModules.postrunRecap.renderRecap) {
+        try { window.SurvivorModules.postrunRecap.renderRecap(); } catch (_) {}
+      }
       const bwHidden = getComputedStyle(document.getElementById('bossBarWrap')).display === 'none';
       const cbHidden = getComputedStyle(document.getElementById('comboHudBar')).display === 'none';
       const overPad = parseFloat(getComputedStyle(document.querySelector('#overOverlay .panel')).paddingBottom) || 0;
+      const hasObjObj = (document.getElementById('overOverlay').textContent || '').includes('[object Object]');
       document.getElementById('overOverlay').classList.remove('show');
 
       return {
@@ -1068,7 +1091,7 @@ def run_l3_plus_audit(browser, url: str) -> dict:
         overexposedPct: overexposedPct,
         pauseBgmW: bgmR ? Math.round(bgmR.width) : 0,
         pauseBgmH: bgmR ? Math.round(bgmR.height) : 0,
-        bwHidden, cbHidden, overPad: Math.round(overPad)
+        bwHidden, cbHidden, overPad: Math.round(overPad), hasObjObj
       };
     }""")
     ctx_mob.close()
@@ -1086,6 +1109,15 @@ def run_l3_plus_audit(browser, url: str) -> dict:
         failures.append(f"l3_plus_pause_bgm_zero: {mob_res['pauseBgmW']}x{mob_res['pauseBgmH']}")
     if not (mob_res["bwHidden"] and mob_res["cbHidden"]) or mob_res["overPad"] < 70:
         failures.append(f"l3_plus_over_overlay_leak: bw={mob_res['bwHidden']} cb={mob_res['cbHidden']} pad={mob_res['overPad']}")
+    if mob_res.get("hasObjObj"):
+        failures.append("l3_plus_over_object_object_leak")
+    if not start_res["diffHidden"]:
+        failures.append("l3_plus_360_start_diff_btn_visible")
+    if start_res["wgTop"] >= 540:
+        failures.append(f"l3_plus_360_start_weapon_grid_too_low: top={start_res['wgTop']}")
+    if start_res["qsOverflow"] > 2:
+        failures.append(f"l3_plus_360_start_cta_overflow: overflow={start_res['qsOverflow']} text={start_res['qsText']}")
+    details["mob_360x800_start"] = start_res
     details["mob_360x800"] = mob_res
 
     return {

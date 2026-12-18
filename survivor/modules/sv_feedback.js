@@ -182,13 +182,15 @@
 
     document.body.appendChild(btn);
     document.body.appendChild(modal);
-    setInterval(function () {
+    // M697 [红队·减法]: Fold 300ms feedback visibility poll into unified combat-feel loop (-1 setInterval)
+    window.__svFeedbackVisTick = function () {
       try {
         const blockingHudModal = Boolean(document.querySelector('#levelOverlay.show, #buildOverlay.show, #lootModal.show'));
         const inActiveCombat = blockingHudModal || (typeof state !== 'undefined' && state && state.mode === 'play' && !document.querySelector('.overlay.show'));
         btn.style.display = inActiveCombat ? 'none' : 'flex';
       } catch (_) {}
-    }, 300);
+    };
+    window.__svFeedbackVisTick();
 
     let selectedCat = '手感与爽感';
     modal.querySelectorAll('.sv-fb-cat').forEach(function (el) {

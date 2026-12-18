@@ -6,6 +6,45 @@
   if (typeof window === 'undefined' || window.__SV_ONBOARDING_INIT__) return;
   window.__SV_ONBOARDING_INIT__ = true;
 
+  // M694 [红队·减法]: Single shared MutationObserver for #startOverlay, #startDiffGrid, #marketOverlay (-2 MO)
+  const _obWatchers = [];
+  let _obSharedMO = null;
+  function _obObserve(el, opts, cb) {
+    if (!el || typeof cb !== 'function' || typeof MutationObserver === 'undefined') return;
+    _obWatchers.push({ el: el, cb: cb });
+    if (!_obSharedMO) {
+      _obSharedMO = new MutationObserver(function (muts) {
+        const fired = new Set();
+        for (let i = 0; i < muts.length; i++) {
+          const t = muts[i].target;
+          for (let j = 0; j < _obWatchers.length; j++) {
+            const w = _obWatchers[j];
+            if (!fired.has(w) && (t === w.el || (w.el && typeof w.el.contains === 'function' && w.el.contains(t)))) {
+              fired.add(w);
+              try { w.cb(); } catch (_) {}
+            }
+          }
+        }
+      });
+    }
+    _obSharedMO.observe(el, opts);
+  }
+  window.__svObserveDom = _obObserve;
+  // M707 [红队·减法]: Shared single <style id="svSharedModuleCss"> injector for module CSS consolidation
+  let _svSharedCssEl = null;
+  window.__svInjectCss = function (cssText) {
+    if (!cssText || typeof document === 'undefined') return;
+    if (!_svSharedCssEl) {
+      _svSharedCssEl = document.getElementById('svSharedModuleCss');
+      if (!_svSharedCssEl) {
+        _svSharedCssEl = document.createElement('style');
+        _svSharedCssEl.id = 'svSharedModuleCss';
+        (document.head || document.documentElement).appendChild(_svSharedCssEl);
+      }
+    }
+    _svSharedCssEl.appendChild(document.createTextNode('\n' + cssText));
+  };
+
   function injectStyles() {
     if (document.getElementById('svOnboardingStyle')) return;
     const style = document.createElement('style');
@@ -24,6 +63,7 @@
       '#tutCard{pointer-events:auto;max-width:min(360px,calc(100vw - 24px))!important;padding:10px 12px!important;border-radius:12px!important;backdrop-filter:blur(8px);opacity:0.94;}' +
       '#tutCard .tut-body{font-size:12px!important;line-height:1.45!important;}' +
       '#svDiffCollapseBtn{margin-left:8px;padding:3px 10px;border-radius:999px;border:1px solid rgba(125,211,252,0.4);background:#172042;color:#bae6fd;font:600 11px/1.3 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;}@media (pointer:coarse),(max-width:900px){#svDiffCollapseBtn{min-height:36px;padding:6px 12px;font-size:12px;}}' +
+      '@media (max-width:480px){html body #startOverlay #svDiffCollapseBtn{display:none!important;}#startOverlay .panel{padding:10px 10px 78px!important;gap:4px!important;}#startHeroBanner{padding:8px 10px!important;margin-bottom:4px!important;gap:6px!important;}#startHeroBanner .start-hero-sub{font-size:11px!important;}html body #startOverlay #btnArtModeBadge,html body #startOverlay.show #btnArtModeBadge{display:none!important;}#startDiffGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;margin:2px 0!important;}#startDiffGrid .card,#startDiffGrid .diff-card{padding:5px 6px!important;min-height:0!important;}#startDiffGrid .card>div:first-child,#startDiffGrid .diff-card>div:first-child{flex-direction:column!important;align-items:flex-start!important;gap:2px!important;}#startDiffGrid .card b,#startDiffGrid .card strong,#startDiffGrid .diff-card b{white-space:nowrap!important;font-size:12px!important;}#startDiffGrid .card .tag,#startDiffGrid .diff-card .tag,#startDiffGrid .badge{font-size:9.5px!important;padding:1px 4px!important;}#startDiffGrid #btnShowMoreDiffs{grid-column:1/-1!important;margin:2px 0 0!important;}.sv-starter-wrap{gap:4px!important;margin:2px 0 4px!important;}.sv-starter-wrap .sv-starter-pill{padding:4px 7px!important;font-size:10.5px!important;}#svCareerProgressPill,#svModeStrip,.sv-starter-wrap [id*="Career"],.sv-starter-wrap [class*="career"]{max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:10px!important;}}' +
       '#startDiffGrid.sv-diff-compact .diff-desc-txt,#startDiffGrid.sv-diff-compact .diff-desc,#startDiffGrid.sv-diff-compact p,#startDiffGrid.sv-diff-compact small{display:none!important;}' +
       '#startDiffGrid.sv-diff-compact .card,#startDiffGrid.sv-diff-compact .diff-card{padding-top:6px!important;padding-bottom:6px!important;}' + '@keyframes svRerollCuePulse{0%,100%{box-shadow:0 0 0 0 rgba(250,204,21,0.1);}50%{box-shadow:0 0 0 3px rgba(250,204,21,0.75),0 0 14px rgba(250,204,21,0.5);}}' + '.sv-reroll-cue{animation:svRerollCuePulse 0.85s ease-in-out 1;}' + '.sv-starter-match{position:relative;}' + '@keyframes svDiffActiveGlow{0%,100%{box-shadow:0 0 0 1px rgba(110,243,197,0.45),0 0 10px rgba(110,243,197,0.2);}50%{box-shadow:0 0 0 1.5px rgba(110,243,197,0.85),0 0 16px rgba(110,243,197,0.42);}}' + '#startDiffGrid .diff-card.active,#startDiffGrid .card.active{animation:svDiffActiveGlow 2.4s ease-in-out infinite;}' + '.sv-preset-corner-tag{position:absolute;top:4px;right:6px;padding:1px 6px;border-radius:999px;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.65);color:#6ee7b7;font-size:10px;line-height:1.2;pointer-events:none;z-index:2;}.sv-preset-full-crown{display:inline-flex;align-items:center;margin-left:4px;padding:0 5px;border-radius:999px;background:rgba(250,204,21,0.22);border:1px solid rgba(250,204,21,0.72);color:#fef08a;font-size:9.5px;font-weight:800;line-height:1.3;white-space:nowrap;}.sv-reroll-hit-chip{display:inline-flex;align-items:center;margin-left:6px;padding:2px 7px;border-radius:999px;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.7);color:#6ee7b7;font:700 10.5px/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:none;}.sv-preset-applied-toast{display:inline-flex;align-items:center;margin-left:6px;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,0.22);border:1px solid rgba(52,211,153,0.72);color:#6ee7b7;font:700 10.5px/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:none;}@keyframes svStartReadyPulse{0%,100%{box-shadow:0 4px 14px rgba(56,189,248,0.38);}50%{box-shadow:0 0 0 3px rgba(110,243,197,0.45),0 0 20px rgba(56,189,248,0.65);}}.sv-start-ready-pulse{animation:svStartReadyPulse 2s ease-in-out infinite;}' +
       '@media (max-width: 540px){[id^="svFirst"],#svLv2GoalCongratsTip,#svOnbUnifiedToast{top:max(114px,calc(env(safe-area-inset-top,0px) + 110px))!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;max-width:calc(100vw - 24px)!important;width:max-content!important;white-space:normal!important;text-align:center!important;height:auto!important;max-height:48px!important;line-height:1.3!important;padding:5px 12px!important;font-size:11px!important;box-sizing:border-box!important;}}' +
@@ -36,7 +76,7 @@
     const bar = document.createElement('div');
     bar.id = 'svQuickStartBar';
     bar.innerHTML =
-      '<button type="button" id="svQuickStartBtn">⚡ 立即开爽 · 启动超载</button>' +
+      '<button type="button" id="svQuickStartBtn">⚡ 立即开爽 (N1)</button>' +
       '<button type="button" id="svQuickScrollBtn">选武器</button>';
     document.body.appendChild(bar);
 
@@ -77,8 +117,8 @@
     }
 
     const overlay = document.getElementById('startOverlay');
-    if (overlay && typeof MutationObserver !== 'undefined') {
-      new MutationObserver(syncBarVisibility).observe(overlay, { attributes: true, attributeFilter: ['class'] });
+    if (overlay) {
+      _obObserve(overlay, { attributes: true, attributeFilter: ['class'] }, syncBarVisibility);
     }
     const nativeBtn = document.getElementById('btnStartGame');
     if (nativeBtn && typeof IntersectionObserver !== 'undefined') {
@@ -190,6 +230,10 @@
       if (!grid || document.getElementById('svDiffCollapseBtn')) return;
       const header = grid.previousElementSibling;
       if (!header) return;
+      if (window.innerWidth <= 480) {
+        grid.classList.add('sv-diff-compact');
+        return;
+      }
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.id = 'svDiffCollapseBtn';
@@ -252,7 +296,7 @@
           let vetLockedCnt = 0;
           try { const rmv = JSON.parse(localStorage.getItem('survivor_meta_v2') || '{}'); if (Array.isArray(rmv.vaultGears)) vetLockedCnt = rmv.vaultGears.filter((g) => g && g.locked).length; } catch (_) {}
           const extraTag = isHighDiff ? ((isVeteranSave && hasRecMatch) ? '·🔥高难流派直冲' : (hasStartWeapon ? '·高难·高收益' : '·高难就绪')) : ((isVeteranSave && isMidDiff) ? '·⚔老兵进阶' : ((isVeteranSave && vetLockedCnt >= 2 && isN1Short) ? '·🛡神装就绪' : ((!isVeteranSave && isMidDiff && hasRecMatch) ? '·⚔进阶流派开荒' : ((!isVeteranSave && isN1Short && hasRecMatch) ? '·★黄金开局' : (hasRecMatch ? '·推荐开局' : '')))));
-          qsBtn.textContent = shortLabel ? ('⚡ 立即开爽 (' + shortLabel + extraTag + ') · 启动超载') : '⚡ 立即开爽 · 启动超载';
+          qsBtn.textContent = (window.innerWidth <= 480) ? (shortLabel ? ('⚡ 立即开爽 (' + shortLabel + ')') : '⚡ 立即开爽') : (shortLabel ? ('⚡ 立即开爽 (' + shortLabel + extraTag + ') · 启动超载') : '⚡ 立即开爽 · 启动超载');
         }
         try {
           const sbBar = document.querySelector('#svStarterPresetBar, .sv-starter-bar');
@@ -280,9 +324,12 @@
           if (b) b.classList.add('sv-start-ready-pulse');
         });
       });
-      if (typeof MutationObserver !== 'undefined' && !grid.__svDiffLabelObs) {
+      if (!grid.__svDiffLabelObs) {
         grid.__svDiffLabelObs = true;
-        new MutationObserver(function () { applyState(); if (typeof grid.__svN1Apply === 'function') grid.__svN1Apply(); }).observe(grid, { attributes: true, attributeFilter: ['class'], subtree: true, childList: true });
+        _obObserve(grid, { attributes: true, attributeFilter: ['class'], subtree: true, childList: true }, function () {
+          applyState();
+          if (typeof grid.__svN1Apply === 'function') grid.__svN1Apply();
+        });
       }
       header.appendChild(btn);
       applyState();
@@ -442,7 +489,8 @@
     stTag.textContent = 'body:has(.overlay.show) #svMicroGoalBar{display:none!important;}';
     document.head.appendChild(stTag);
 
-    setInterval(function () {
+    // M691 [红队·减法]: Folded microGoalBar 350ms poller into unified onboarding loop (-1 setInterval)
+    window.__svMicroGoalTick = function () {
       try {
         const st = (typeof state !== 'undefined' && state) ? state : window.state;
         const tutVisible = Boolean(document.getElementById('tutCard') && document.getElementById('tutCard').offsetWidth > 0);
@@ -505,7 +553,7 @@
         bar.setAttribute('data-toast-cleared', toastCleared);
         bar.style.display = 'block';
       } catch (_) {}
-    }, 350);
+    };
   }
   setTimeout(startMicroGoalTracker, 250);
 
@@ -560,6 +608,23 @@
       }
     });
     el.style.bottom = safeBot + 'px';
+    if (window.innerWidth <= 640) {
+      let leftSafe = 144;
+      const clBtn = document.getElementById('svClarityBtn');
+      if (clBtn && getComputedStyle(clBtn).display !== 'none') {
+        const cr = clBtn.getBoundingClientRect();
+        if (cr.width > 0) leftSafe = Math.max(leftSafe, Math.ceil(cr.right) + 8);
+      }
+      el.style.left = leftSafe + 'px';
+      el.style.right = '10px';
+      el.style.transform = 'none';
+      el.style.maxWidth = 'calc(100vw - ' + (leftSafe + 10) + 'px)';
+    } else {
+      el.style.left = '50%';
+      el.style.right = 'auto';
+      el.style.transform = 'translateX(-50%)';
+      el.style.maxWidth = 'min(345px, calc(100vw - 24px))';
+    }
     el.style.border = '1px solid ' + border;
     el.style.color = color;
     el.textContent = text;
@@ -616,15 +681,17 @@
   }
   try {
     const _mkOv = document.getElementById('marketOverlay');
-    if (_mkOv && typeof MutationObserver !== 'undefined') {
-      new MutationObserver(function () {
+    if (_mkOv) {
+      _obObserve(_mkOv, { attributes: true, attributeFilter: ['class'] }, function () {
         if (_mkOv.classList.contains('show') && !firstMarketTipShown) showFirstMarketTip();
-      }).observe(_mkOv, { attributes: true, attributeFilter: ['class'] });
+      });
     }
   } catch (_) {}
 
-  setInterval(function () {
+  // M701 [红队·减法]: Export onboarding/milestone loop into unified combat-feel clock (-1 setInterval)
+  window.__svOnboardingTick = function () {
     try {
+      if (typeof window.__svMicroGoalTick === 'function') window.__svMicroGoalTick();
       const st = (typeof state !== 'undefined' && state) || window.state;
       if (!st || st.mode !== 'play') return;
       const t = Number(st.time || 0);
@@ -701,7 +768,7 @@
         _prevFullHpShield = curShd;
       }
     } catch (_) {}
-  }, 1000);
+  };
 
   // M646 [红队·减法]: Consolidated 4 endgame milestone toasts & timers (M509/M512/M515/M518) into 1 table-driven timer + unified slot
   const _endgameMilestones = [
@@ -742,19 +809,12 @@
   }
   // M677 [红队·减法]: endgame milestones watcher folded into primary onboarding loop (-1 setInterval)
 
-  // M516-C1: Prevent PC #tutCard title single-character orphan wrap alongside right-side pills
+  // M516-C1 + M707 [红队·减法]: Fold PC #tutCard style into shared window.__svInjectCss (-1 <style>)
   try {
-    const tutPcSt = document.createElement('style');
-    tutPcSt.textContent = '@media (min-width:768px){#tutCard{width:min(508px,calc(100vw - 24px))!important;}#tutCard .tut-head{flex-wrap:nowrap!important;}#tutTitle{white-space:nowrap!important;}}';
-    document.head.appendChild(tutPcSt);
+    window.__svInjectCss('@media (min-width:768px){#tutCard{width:min(508px,calc(100vw - 24px))!important;}#tutCard .tut-head{flex-wrap:nowrap!important;}#tutTitle{white-space:nowrap!important;}}');
   } catch (_) {}
 
-  // RT209-C2: Ensure #startOverlay mobile touch targets meet >= 40px redline across portrait & landscape
-  try {
-    const touchSt = document.createElement('style');
-    touchSt.textContent = '@media (max-width:640px),(max-height:460px){#startOverlay.show .pill-opt,#startOverlay.show .ui-detail-toggle,#startOverlay.show #btnArtModeBadge,#startOverlay.show #svDiffCollapseBtn,#startOverlay.show .sv-starter-pill,#startOverlay.show .btn,#startOverlay.show button,#pauseOverlay.show .pill-opt,#pauseOverlay.show .ui-detail-toggle{min-height:44px!important;}}';
-    document.head.appendChild(touchSt);
-  } catch (_) {}
+  // M689 [红队·减法]: Removed duplicate 44px touchSt stylesheet (already enforced by sv_gear_ux.js st44)
 
   window.SurvivorModules = window.SurvivorModules || {};
   window.SurvivorModules.onboarding = { ready: true, diffCollapseReady: true, diffCollapseTouchReady: true, n1BadgeReady: true, diffCollapseActiveLabelReady: true, quickStartDiffLabelReady: true, diffTierOverviewReady: true, starterZeroHitRerollCueReady: true, moveHintFadeReady: true, diffCompactSummaryReady: true, quickStartSingleLineGuardReady: true, diffHighRiskBadgeReady: true, presetStarterCornerTagReady: true, diffActiveGlowReady: true, quickStartHighDiffCueReady: true, starterFullMatchCrownReady: true, rerollHitPresetToastReady: true, starterPresetAppliedToastReady: true, starterHighDiffRewardTipReady: true, starterReadyPulseReady: true, quickStartPresetReadyCueReady: true, starterDiffSyncPillReady: true, starterN1SafeCueReady: true, rerollDoubleHitTagReady: true, portraitQuickStartClearanceReady: true, quickStartHighDiffRewardTagReady: true, quickStartRecommendedMatchReady: true, diffDescTwoLineUnclampReady: true, landscapeDiffFullReadReady: true, starterN1SteadyPushTipReady: true, landscapeTutWeaponBarClearReady: true, starterHighDiffCoreTagReady: true, veteranMidDiffStartCueReady: true, starterN1GoldenStartCueReady: true, veteranHighDiffPresetStartCueReady: true, starterMidDiffPresetStartCueReady: true, quickStartBtnOverflowGuardReady: true, veteranVaultReadyStartCueReady: true, onboardingSynergyLaunchTagReady: true, onboardingEarlyMomentumReady: true, earlyMicroGoalBarReady: true, firstEvoRouteTipReady: true, firstGrazeTipReady: true, bottomTipMutexClearReady: true, startMobileTouchTargetReady: true, firstChestEvoTipReady: true, microGoalLv2GoldFlashReady: true, firstMagnetHookTipReady: true, firstEliteKillHookTipReady: true, firstFusionCelebrateTipReady: true, firstLv5GuideTipReady: true, firstGearDropTipReady: true, firstFusionPairTipReady: true, firstEliteEncounterTipReady: true, firstAutoIdleTipReady: true, firstAutoIdleLiveFlagBoundReady: true, firstFullHpPickupTipReady: true, firstGrazeOdTipReady: true, firstFullSlotTipReady: true, triggerTestFullSlotTip: showFirstFullSlotTip, firstEssenceTipReady: true, triggerTestEssenceTip: showFirstEssenceTip, firstSetBonusTipReady: true, triggerTestSetBonusTip: showFirstSetBonusTip, firstRelicTipReady: true, triggerTestRelicTip: showFirstRelicTip, mutexBottomTipsDefinedReady: true, clearMutexBottomTips: clearMutexBottomTips, firstAutoIdle50KillTipReady: true, triggerTestAutoIdle50KillTip: showFirstAutoIdle50KillTip, firstStage2TipReady: true, triggerTestStage2Tip: showFirstStage2Tip, firstBossEncounterTipReady: true, triggerTestBossEncounterTip: showFirstBossEncounterTip, firstBossDefeatedTipReady: true, triggerTestBossDefeatedTip: showFirstBossDefeatedTip, firstMarketTipReady: true, triggerTestMarketTip: showFirstMarketTip, firstSurvive3mTipReady: true, triggerTestSurvive3mTip: showFirstSurvive3mTip, firstSurvive5mTipReady: true, triggerTestSurvive5mTip: showFirstSurvive5mTip, firstStage3TipReady: true, triggerTestStage3Tip: showFirstStage3Tip, firstSurvive10mTipReady: true, triggerTestSurvive10mTip: showFirstSurvive10mTip, firstStage4TipReady: true, triggerTestStage4Tip: showFirstStage4Tip, firstSurvive15mTipReady: true, triggerTestSurvive15mTip: showFirstSurvive15mTip, tutTitleSingleLineReady: true, triggerTestGrazeOdTip: showFirstGrazeOdTip, triggerTestFullHpPickupTip: showFirstFullHpPickupTip, triggerTestAutoIdleTip: showFirstAutoIdleTip, triggerTestEliteEncounterTip: showFirstEliteEncounterTip, triggerTestFusionPairTip: showFirstFusionPairTip, triggerTestGearDropTip: showFirstGearDropTip, triggerTestLv5GuideTip: showFirstLv5GuideTip, triggerTestFusionCelebrateTip: showFirstFusionCelebrateTip, triggerTestEliteKillHookTip: showFirstEliteKillHookTip, triggerTestMagnetHookTip: showFirstMagnetHookTip, triggerTestLv2GoalFlash: function () { return triggerMicroGoalLv2Flash(document.getElementById('svMicroGoalBar')); }, triggerTestChestEvoTip: showFirstChestEvoTip, triggerTestGrazeTip: showFirstGrazeTip, triggerTestEvoRouteTip: function () { return showFirstEvoRouteTip('特斯拉雷塔'); }, firstGearPickupEquipHookReady: true, firstGearTipTutAvoidReady: true,

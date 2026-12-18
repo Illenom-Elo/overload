@@ -26,65 +26,65 @@
     fusion: {
       sheet: loadImg('../assets/survivor_vfx/synergy_fusion_flipbook.webp'),
       fallback: loadImg('../assets/survivor_vfx/synergy_fusion_flare.webp'),
-      duration: 0.68,
-      baseSize: 250,
-      growSize: 120,
-      alpha: 0.94,
-      additive: true,
+      duration: 0.62,
+      baseSize: 150,
+      growSize: 70,
+      alpha: 0.42,
+      additive: false,
     },
     bossBreak: {
       sheet: loadImg('../assets/survivor_vfx/boss_break_flipbook.webp'),
       fallback: loadImg('../assets/survivor_vfx/boss_break_shock.webp'),
-      duration: 0.74,
-      baseSize: 280,
-      growSize: 150,
-      alpha: 0.96,
-      additive: true,
+      duration: 0.68,
+      baseSize: 175,
+      growSize: 85,
+      alpha: 0.44,
+      additive: false,
     },
     grazeArc: {
       sheet: loadImg('../assets/survivor_vfx/graze_arc_flipbook.webp'),
       fallback: loadImg('../assets/survivor_vfx/graze_arc_burst.webp'),
-      duration: 0.54,
-      baseSize: 195,
-      growSize: 105,
-      alpha: 0.9,
-      additive: true,
+      duration: 0.46,
+      baseSize: 115,
+      growSize: 55,
+      alpha: 0.36,
+      additive: false,
     },
     levelUp: {
       sheet: loadImg('../assets/survivor_vfx/levelup_ring_flipbook.webp'),
       fallback: loadImg('../assets/survivor_vfx/levelup_ring.webp'),
-      duration: 0.64,
-      baseSize: 225,
-      growSize: 115,
-      alpha: 0.92,
-      additive: true,
+      duration: 0.56,
+      baseSize: 135,
+      growSize: 65,
+      alpha: 0.38,
+      additive: false,
     },
     shieldPulse: {
       sheet: loadImg('../assets/survivor_vfx/shield_pulse_flipbook.webp'),
       fallback: loadImg('../assets/survivor_vfx/shield_pulse_ring.webp'),
-      duration: 0.52,
-      baseSize: 185,
-      growSize: 95,
-      alpha: 0.9,
-      additive: true,
+      duration: 0.46,
+      baseSize: 115,
+      growSize: 55,
+      alpha: 0.38,
+      additive: false,
     },
     bossPhase: {
       sheet: loadImg('../assets/survivor_vfx/zone_boss_vortex_fb.webp'),
       fallback: loadImg('../assets/survivor_vfx/boss_break_shock.webp'),
-      duration: 0.72,
-      baseSize: 270,
-      growSize: 135,
-      alpha: 0.92,
-      additive: true,
+      duration: 0.64,
+      baseSize: 170,
+      growSize: 80,
+      alpha: 0.42,
+      additive: false,
     },
     critHit: {
       sheet: loadImg('../assets/survivor_vfx/crit_hit_flipbook.webp'),
       fallback: loadImg('../assets/survivor_vfx/crit_starburst.webp'),
-      duration: 0.44,
-      baseSize: 140,
-      growSize: 75,
-      alpha: 0.92,
-      additive: true,
+      duration: 0.38,
+      baseSize: 92,
+      growSize: 48,
+      alpha: 0.40,
+      additive: false,
     },
   };
 
@@ -174,6 +174,7 @@
   let shieldFullFlashUntil = 0;
   let wasShieldFull = false;
   let bossLootRipple = { until: 0, wx: 0, wy: 0 };
+  let lastBossPos = { x: 0, y: 0, valid: false };
   let eliteBreakRingUntil = 0;
   let magnetRippleUntil = 0;
   let lastReviveInvuln = 0;
@@ -273,8 +274,8 @@
     const col = frameIdx % COLS;
     const row = (frameIdx / COLS) | 0;
     ctx.save();
-    if (additive) ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = alpha;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = additive ? (alpha * 0.72) : alpha;
     if (rot) {
       ctx.translate(cx, cy);
       ctx.rotate(rot);
@@ -291,20 +292,25 @@
     const st = getState();
     const clarityOn = Boolean(st && st.settings && st.settings.tacticalClarity);
     const ecoOn = Boolean(st && st.ecoMode);
+    const _allyOpFb = Number.isFinite(st && st.settings && st.settings.allyVfxOpacity) ? st.settings.allyVfxOpacity : (window.innerWidth <= 780 ? 0.50 : 0.68);
+    const _fbCap = clarityOn ? 0.28 : 0.38;
     if (!ecoOn && sheet && sheet.complete && sheet.naturalWidth > 0) {
       const p = Math.min(0.9999, Math.max(0, prog || 0));
       const fIdx = Math.min(FRAMES - 1, (p * FRAMES) | 0);
       const cw = (sheet.naturalWidth / COLS) | 0;
       const ch = (sheet.naturalHeight / ROWS) | 0;
       if (cw > 0 && ch > 0) {
-        const _allyOpFb = Number.isFinite(st && st.settings && st.settings.allyVfxOpacity) ? st.settings.allyVfxOpacity : (window.innerWidth <= 780 ? 0.6 : 0.85);
         ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = Math.min(ctx.globalAlpha, 0.45) * _allyOpFb * (clarityOn ? 0.76 : 1.0);
+        ctx.globalAlpha = Math.min(ctx.globalAlpha, _fbCap) * _allyOpFb;
         ctx.drawImage(sheet, (fIdx % COLS) * cw, ((fIdx / COLS) | 0) * ch, cw, ch, dx, dy, dw, dh);
         return;
       }
     }
-    if (fallbackSpr) ctx.drawImage(fallbackSpr, dx, dy, dw, dh);
+    if (fallbackSpr) {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = Math.min(ctx.globalAlpha, _fbCap) * _allyOpFb;
+      ctx.drawImage(fallbackSpr, dx, dy, dw, dh);
+    }
   };
 
   function stepAndRenderVfx() {
@@ -329,6 +335,7 @@
         shieldFullFlashUntil = 0;
         wasShieldFull = false;
         bossLootRipple.until = 0;
+        lastBossPos.valid = false;
         eliteBreakRingUntil = 0;
         magnetRippleUntil = 0;
         lastMagnetTimer = 0;
@@ -353,18 +360,27 @@
         }
         lastComboCount = comboLen;
 
-        const hasBossNow = Boolean(
-          st.bossSpawned &&
-          Array.isArray(st.enemies) &&
-          st.enemies.some((e) => e && e.isBoss && !e.dead && e.hp > 0)
-        );
+        const activeBossObj = (st.bossSpawned && Array.isArray(st.enemies))
+          ? st.enemies.find((e) => e && e.isBoss && !e.dead && e.hp > 0)
+          : null;
+        const hasBossNow = Boolean(activeBossObj);
+        if (activeBossObj && Number.isFinite(activeBossObj.x) && Number.isFinite(activeBossObj.y)) {
+          lastBossPos.x = activeBossObj.x;
+          lastBossPos.y = activeBossObj.y;
+          lastBossPos.valid = true;
+        }
         if (hadLiveBoss && !hasBossNow && st.bossSpawned) {
-          spawnFlipbook('bossBreak');
-          if (!st.ecoMode && st.player) {
-            bossLootRipple.until = now + 3500;
-            bossLootRipple.wx = st.player.x;
-            bossLootRipple.wy = st.player.y;
+          if (lastBossPos.valid) {
+            spawnFlipbook('bossBreak', { wx: lastBossPos.x, wy: lastBossPos.y });
+          } else {
+            spawnFlipbook('bossBreak');
           }
+          if (!st.ecoMode && (lastBossPos.valid || st.player)) {
+            bossLootRipple.until = now + 3500;
+            bossLootRipple.wx = lastBossPos.valid ? lastBossPos.x : st.player.x;
+            bossLootRipple.wy = lastBossPos.valid ? lastBossPos.y : st.player.y;
+          }
+          lastBossPos.valid = false;
         }
         hadLiveBoss = hasBossNow;
 
@@ -413,7 +429,6 @@
         const curGearPicked = (st.stats && typeof st.stats.gearPicked === 'number') ? st.stats.gearPicked : 0;
         if (curGearPicked > lastGearPicked && (st.time || 0) <= 180 && firstLootBurstCount < 3 && !st.ecoMode) {
           firstLootBurstCount++;
-          spawnFlipbook('levelUp', { scale: 0.62, duration: 0.44 });
         }
         lastGearPicked = curGearPicked;
 
@@ -858,7 +873,6 @@
           if (curKills >= ms && lastKillMilestone < ms) {
             lastKillMilestone = ms;
             if (!st.ecoMode) {
-              spawnFlipbook('critHit', { scale: ms >= 500 ? 1.25 : 1.05, duration: 0.42 });
               try {
                 if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playKillMilestoneResonance === 'function') {
                   window.__svAudioFeedback.playKillMilestoneResonance(ms);
@@ -878,7 +892,6 @@
           if (gTier > lastGrazeTier && gTier >= 1) {
             lastGrazeTier = gTier;
             if (!st.ecoMode) {
-              spawnFlipbook('grazeArc', { scale: 0.92, duration: 0.36 });
               if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playGrazeChain10Spark === 'function') {
                 window.__svAudioFeedback.playGrazeChain10Spark();
               }
@@ -957,7 +970,7 @@
           const rad = Math.max(44, ((execBoss.r || 38) + 14 + pulse * 6) * zoom);
           ctx.save();
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.globalAlpha = (clarityOn ? 0.52 : 0.78) * (0.72 + 0.28 * pulse);
+          ctx.globalAlpha = (clarityOn ? 0.28 : 0.44) * (0.72 + 0.28 * pulse);
           ctx.strokeStyle = pulse > 0.5 ? '#fbbf24' : '#f43f5e';
           ctx.lineWidth = 2.5;
           ctx.setLineDash([10, 6]);
@@ -1015,7 +1028,7 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         const grad = ctx.createRadialGradient(vw * 0.5, vh * 0.5, Math.min(vw, vh) * 0.34, vw * 0.5, vh * 0.5, Math.hypot(vw, vh) * 0.56);
         grad.addColorStop(0, 'rgba(250,204,21,0)');
-        grad.addColorStop(1, 'rgba(250,204,21,' + ((clarityOn ? 0.16 : 0.28) * rem).toFixed(3) + ')');
+        grad.addColorStop(1, 'rgba(250,204,21,' + ((clarityOn ? 0.08 : 0.14) * rem).toFixed(3) + ')');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, vw, vh);
         ctx.restore();
@@ -1031,7 +1044,7 @@
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           const rGrad = ctx.createRadialGradient(vw * 0.5, vh * 0.5, Math.min(vw, vh) * 0.36, vw * 0.5, vh * 0.5, Math.hypot(vw, vh) * 0.55);
           rGrad.addColorStop(0, 'rgba(244,63,94,0)');
-          rGrad.addColorStop(1, 'rgba(244,63,94,' + ((clarityOn ? 0.14 : 0.24) * hpPulse).toFixed(3) + ')');
+          rGrad.addColorStop(1, 'rgba(244,63,94,' + ((clarityOn ? 0.09 : 0.15) * hpPulse).toFixed(3) + ')');
           ctx.fillStyle = rGrad;
           ctx.fillRect(0, 0, vw, vh);
           ctx.restore();
@@ -1041,7 +1054,7 @@
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           const gGrad = ctx.createRadialGradient(vw * 0.5, vh * 0.5, Math.min(vw, vh) * 0.38, vw * 0.5, vh * 0.5, Math.hypot(vw, vh) * 0.55);
           gGrad.addColorStop(0, 'rgba(52,211,153,0)');
-          gGrad.addColorStop(1, 'rgba(52,211,153,' + ((clarityOn ? 0.12 : 0.20) * sRem).toFixed(3) + ')');
+          gGrad.addColorStop(1, 'rgba(52,211,153,' + ((clarityOn ? 0.06 : 0.11) * sRem).toFixed(3) + ')');
           ctx.fillStyle = gGrad;
           ctx.fillRect(0, 0, vw, vh);
           ctx.restore();
@@ -1057,9 +1070,9 @@
         const lRad = (26 + lp * 135) * zoomL;
         ctx.save();
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.36 : 0.68) * (1 - lp);
+        ctx.globalAlpha = (clarityOn ? 0.24 : 0.42) * (1 - lp);
         ctx.strokeStyle = lp < 0.5 ? '#34d399' : '#facc15';
-        ctx.lineWidth = 2.8;
+        ctx.lineWidth = 2.0;
         ctx.beginPath();
         ctx.arc(lx, ly, lRad, 0, Math.PI * 2);
         ctx.stroke();
@@ -1093,9 +1106,9 @@
         const eRad = (22 + ep * 118) * zoomE;
         ctx.save();
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.34 : 0.66) * (1 - ep);
+        ctx.globalAlpha = (clarityOn ? 0.22 : 0.40) * (1 - ep);
         ctx.strokeStyle = ep < 0.5 ? '#c77dff' : '#fde047';
-        ctx.lineWidth = 2.6;
+        ctx.lineWidth = 1.9;
         ctx.beginPath();
         ctx.arc(ex, ey, eRad, 0, Math.PI * 2);
         ctx.stroke();
@@ -1124,9 +1137,9 @@
         const rRad = (24 + rp * 124) * zoomR;
         ctx.save();
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.35 : 0.68) * (1 - rp);
+        ctx.globalAlpha = (clarityOn ? 0.22 : 0.40) * (1 - rp);
         ctx.strokeStyle = rp < 0.5 ? '#fbbf24' : '#fef08a';
-        ctx.lineWidth = 2.6;
+        ctx.lineWidth = 1.9;
         ctx.beginPath();
         ctx.arc(rx, ry, rRad, 0, Math.PI * 2);
         ctx.stroke();
@@ -1812,9 +1825,9 @@
         const mr = Math.max(16, (165 * (1 - mp)) * zoomM);
         ctx.save();
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.34 : 0.62) * (1 - mp * 0.65);
+        ctx.globalAlpha = (clarityOn ? 0.22 : 0.38) * (1 - mp * 0.65);
         ctx.strokeStyle = mp < 0.5 ? '#818cf8' : '#38bdf8';
-        ctx.lineWidth = 2.4;
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.arc(mx, my, mr, 0, Math.PI * 2);
         ctx.stroke();
@@ -1849,9 +1862,9 @@
         const er = 34 + ep * 88;
         ctx.save();
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.globalAlpha = (clarityOn ? 0.34 : 0.62) * (1 - ep);
+        ctx.globalAlpha = (clarityOn ? 0.22 : 0.38) * (1 - ep);
         ctx.strokeStyle = ep < 0.5 ? '#38bdf8' : '#fde047';
-        ctx.lineWidth = 2.4;
+        ctx.lineWidth = 1.8;
         ctx.beginPath();
         ctx.arc(vw * 0.5, vh * 0.5, er, 0, Math.PI * 2);
         ctx.stroke();

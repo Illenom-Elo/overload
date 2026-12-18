@@ -178,8 +178,18 @@
 
     card.querySelectorAll('[data-preset-save]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        saveCurrentToSlot(Number(btn.getAttribute('data-preset-save')));
-        renderPresetBar();
+        const idx = Number(btn.getAttribute('data-preset-save'));
+        const curSlots = loadPresets();
+        const doSave = function () { saveCurrentToSlot(idx); renderPresetBar(); };
+        if (curSlots[idx] && typeof global.openConfirmModal === 'function') {
+          global.openConfirmModal(
+            en ? '💾 Overwrite Party Preset?' : '💾 确认覆盖已有阵容预设？',
+            en ? ('Overwrite preset slot #' + (idx + 1) + ' with your current party?') : ('槽位 #' + (idx + 1) + ' 已有阵容预设，确认用当前出战小队覆盖？'),
+            doSave
+          );
+        } else {
+          doSave();
+        }
       });
     });
     card.querySelectorAll('[data-preset-apply]').forEach(function (btn) {
@@ -190,8 +200,17 @@
     });
     card.querySelectorAll('[data-preset-clear]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        clearSlot(Number(btn.getAttribute('data-preset-clear')));
-        renderPresetBar();
+        const idx = Number(btn.getAttribute('data-preset-clear'));
+        const doClear = function () { clearSlot(idx); renderPresetBar(); };
+        if (typeof global.openConfirmModal === 'function') {
+          global.openConfirmModal(
+            en ? '🗑️ Clear Party Preset?' : '🗑️ 确认清空该阵容预设？',
+            en ? ('Clear saved party preset slot #' + (idx + 1) + '?') : ('确认清空阵容预设槽位 #' + (idx + 1) + '？'),
+            doClear
+          );
+        } else {
+          doClear();
+        }
       });
     });
     return card;

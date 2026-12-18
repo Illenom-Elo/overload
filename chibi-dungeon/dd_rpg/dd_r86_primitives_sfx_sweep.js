@@ -4,12 +4,28 @@
   // M4_R86: 75/75 Base Skill Transition Sweep (0 abolished-bar remnants, 0 pure generic skills)
   //       + 4 Battlefield Primitives Distinct WebAudio SFX & Tiered Callout Juice Bridge.
 
+  function _isEn() {
+    try {
+      if (global && global.__DD_TEST_LANG__) return global.__DD_TEST_LANG__ === 'en';
+      if (global && (global.__DD_LANG__ === 'en' || global.__DD_LANG === 'en' || global.DD_LANG === 'en')) return true;
+      if (global && global.G && global.G.lang === 'en') return true;
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+        const btn = document.getElementById('btnLangHamlet');
+        if (btn && /中文|ZH/i.test(btn.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined' && (/^en/i.test(localStorage.getItem('overload_dd_lang_v1') || '') || /^en/i.test(localStorage.getItem('dd_lang') || ''))) return true;
+    } catch (_) {}
+    return false;
+  }
+
   const PRIMITIVE_SFX_SPECS = {
     tile_deploy: {
       event: 'combat:tile_zone_deployed',
       tier: 'medium',
       icon: '🗺️',
       labelZh: '地形格展开',
+      labelEn: 'Tile Zone Deployed',
       tones: [
         { type: 'triangle', f0: 210, f1: 315, dur: 0.14, gain: 0.14, delay: 0 },
         { type: 'sine', f0: 420, f1: 560, dur: 0.16, gain: 0.10, delay: 0.05 },
@@ -20,6 +36,7 @@
       tier: 'high',
       icon: '⚡',
       labelZh: '地形格触发',
+      labelEn: 'Tile Zone Triggered',
       tones: [
         { type: 'sawtooth', f0: 320, f1: 680, dur: 0.12, gain: 0.11, delay: 0 },
         { type: 'triangle', f0: 150, f1: 95, dur: 0.18, gain: 0.14, delay: 0.03 },
@@ -30,6 +47,7 @@
       tier: 'medium',
       icon: '🔄',
       labelZh: '形态切换',
+      labelEn: 'Stance Shift',
       tones: [
         { type: 'sine', f0: 280, f1: 620, dur: 0.11, gain: 0.12, delay: 0 },
         { type: 'square', f0: 740, f1: 880, dur: 0.06, gain: 0.07, delay: 0.09 },
@@ -40,6 +58,7 @@
       tier: 'medium',
       icon: '💣',
       labelZh: '埋设倒计时雷',
+      labelEn: 'Timed Bomb Planted',
       tones: [
         { type: 'square', f0: 660, f1: 660, dur: 0.05, gain: 0.08, delay: 0 },
         { type: 'square', f0: 880, f1: 880, dur: 0.06, gain: 0.09, delay: 0.08 },
@@ -50,6 +69,7 @@
       tier: 'burst',
       icon: '💥',
       labelZh: '定时雷引爆',
+      labelEn: 'Timed Bomb Detonated',
       tones: [
         { type: 'sawtooth', f0: 140, f1: 42, dur: 0.28, gain: 0.19, delay: 0 },
         { type: 'triangle', f0: 520, f1: 110, dur: 0.20, gain: 0.13, delay: 0.02 },
@@ -61,6 +81,7 @@
       tier: 'medium',
       icon: '🔗',
       labelZh: '单位连线缔结',
+      labelEn: 'Unit Link Forged',
       tones: [
         { type: 'sine', f0: 392, f1: 587, dur: 0.15, gain: 0.11, delay: 0 },
         { type: 'triangle', f0: 587, f1: 784, dur: 0.18, gain: 0.09, delay: 0.06 },
@@ -114,7 +135,7 @@
     if (skill.id === 'gpt_4') {
       const zone = bp.deployTileZone(state, 'hero', actor.rank || 1, {
         kind: 'dragon_roar_magma',
-        label: '灼热龙威格',
+        label: _isEn() ? 'Searing Dragon Zone' : '灼热龙威格',
         icon: '🐉',
         dur: 2,
         ownerUid: actor.uid,
@@ -131,7 +152,7 @@
       if (linkTarget) {
         const link = bp.createUnitLink(state, actor, linkTarget, {
           kind: 'blood_siphon_transfer',
-          label: '血契反击链',
+          label: _isEn() ? 'Blood-Pact Riposte Link' : '血契反击链',
           icon: '🩸',
           ratio: 0.35,
           dur: 2,
@@ -146,7 +167,7 @@
       if (target && target.uid !== actor.uid) {
         const link = bp.createUnitLink(state, actor, target, {
           kind: 'guard_share',
-          label: '血咒灌注链',
+          label: _isEn() ? 'Blood-Curse Infusion Link' : '血咒灌注链',
           icon: '⛓️',
           ratio: 0.30,
           dur: 2,
@@ -198,13 +219,14 @@
       const raw = p.label || p.nameZh || (p.zone && p.zone.label) || (p.link && p.link.label) || (p.bomb && (p.bomb.label || p.bomb.nameZh)) || '';
       detail = (raw && !/^[a-z0-9_]+$/i.test(String(raw).trim())) ? String(raw) : '';
     }
+    const title = _isEn() ? (spec.labelEn || spec.labelZh) : spec.labelZh;
     return {
       cueKey,
       tier: spec.tier,
       icon: spec.icon,
-      title: spec.labelZh,
+      title,
       detail,
-      text: detail ? `${spec.icon} ${spec.labelZh} · ${detail}` : `${spec.icon} ${spec.labelZh}`,
+      text: detail ? `${spec.icon} ${title} · ${detail}` : `${spec.icon} ${title}`,
     };
   }
 

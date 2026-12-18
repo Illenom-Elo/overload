@@ -54,13 +54,68 @@
     return (global && global.DDBattlefieldPrimitives) || null;
   }
 
+  function _isEn() {
+    try {
+      if (global && global.__DD_TEST_LANG__) return global.__DD_TEST_LANG__ === 'en';
+      if (global && (global.__DD_LANG__ === 'en' || global.__DD_LANG === 'en' || global.DD_LANG === 'en')) return true;
+      if (global && global.G && global.G.lang === 'en') return true;
+      if (typeof document !== 'undefined') {
+        if (document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+        const btn = document.getElementById('btnLangHamlet');
+        if (btn && /中文|ZH/i.test(btn.textContent || '')) return true;
+      }
+      if (typeof localStorage !== 'undefined' && (/^en/i.test(localStorage.getItem('overload_dd_lang_v1') || '') || /^en/i.test(localStorage.getItem('dd_lang') || ''))) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  const STAGE2_LABEL_EN = {
+    '觉醒连线': 'Awakened Link',
+    '扩散格区': 'Spread Zone',
+    '延展格区': 'Extended Zone',
+    '双触陷阱': 'Twin-Snap Trap',
+    '再生捕兽夹': 'Replant Bear Trap',
+    '猎杀格': 'Killzone',
+    '联携猎杀格': 'Combo Killzone',
+    '三联碎瓷蒺藜': 'Triple Porcelain Caltrops',
+    '蔓延日冕格': 'Spreading Solar Tile',
+    '永燃熔岩带': 'Eternal Magma Strip',
+    '增殖蜂巢格': 'Swarming Hive Tile',
+    '腐瘴格': 'Miasma Tile',
+    '蔓延血池格': 'Spreading Blood Pool',
+    '狐雾障': 'Fox-Mist Veil',
+    '魅香格': 'Charm Perfume Tile',
+    '共鸣音域': 'Resonance Stage',
+    '刷新反应格': 'Refreshed Reaction Tile',
+    '双反格挡阵': 'Twin-Parry Zone',
+    '连锁引信': 'Chain Fuse',
+    '双响和弦雷': 'Twin-Chord Bomb',
+    '行动引爆雷': 'Action-Trigger Bomb',
+    '爆破回声链': 'Blast Echo Link',
+    '瘟疫复制雷': 'Plague Copy Bomb',
+    '绊索雷': 'Tripwire Bomb',
+    '双生鲜血链': 'Twin Blood Link',
+    '多重链接': 'Multi-Link',
+    '三连指挥链': 'Tri-Conductor Link',
+    '敌阵双缚链': 'Enemy Twin-Bind Link',
+    '延展链': 'Extended Link',
+    '决斗死锁链': 'Duel Lock Link',
+    '蜂群聚巢格': 'Hive Swarm Tile'
+  };
+
+  function _locLabel(zh) {
+    if (!zh) return zh;
+    return _isEn() ? (STAGE2_LABEL_EN[zh] || zh) : zh;
+  }
+
   function ensureTile(state, side, rank, kind, label, dur) {
     const p = bp();
     if (p && typeof p.deployTileZone === 'function') {
-      return p.deployTileZone(state, side, rank, { kind, label, dur: dur || 2, baseDmg: 6 });
+      const locLbl = _locLabel(label);
+      return p.deployTileZone(state, side, rank, { kind, label: locLbl, dur: dur || 2, baseDmg: 6 });
     }
     if (!state.tileZones) state.tileZones = { hero: {}, enemy: {} };
-    const z = { kind, side, rank, label, dur: dur || 2, baseDmg: 6 };
+    const z = { kind, side, rank, label: _locLabel(label), dur: dur || 2, baseDmg: 6 };
     state.tileZones[side][rank] = z;
     return z;
   }
@@ -69,10 +124,11 @@
     if (!tgt) return null;
     const p = bp();
     if (p && typeof p.plantDelayedBomb === 'function') {
-      return p.plantDelayedBomb(state, tgt, { id, label, elem: elem || 'burn', baseDmg: baseDmg || 10, turns: turns || 2, detonateOnPush: true });
+      const locLbl = _locLabel(label);
+      return p.plantDelayedBomb(state, tgt, { id, label: locLbl, elem: elem || 'burn', baseDmg: baseDmg || 10, turns: turns || 2, detonateOnPush: true });
     }
     if (!Array.isArray(tgt.delayedBombs)) tgt.delayedBombs = [];
-    const b = { id, label, elem: elem || 'burn', baseDmg: baseDmg || 10, turnsLeft: turns || 2 };
+    const b = { id, label: _locLabel(label), elem: elem || 'burn', baseDmg: baseDmg || 10, turnsLeft: turns || 2 };
     tgt.delayedBombs.push(b);
     return b;
   }
@@ -81,10 +137,11 @@
     if (!src || !dst) return null;
     const p = bp();
     if (p && typeof p.createUnitLink === 'function') {
-      return p.createUnitLink(state, src, dst, { kind: kind || 'curse_link', label: label || '觉醒连线', ratio: ratio || 0.35, dur: dur || 2 });
+      const locLbl = _locLabel(label || '觉醒连线');
+      return p.createUnitLink(state, src, dst, { kind: kind || 'curse_link', label: locLbl, ratio: ratio || 0.35, dur: dur || 2 });
     }
     if (!Array.isArray(state.links)) state.links = [];
-    const l = { id: `${kind}:${src.uid}:${dst.uid}`, kind, label, srcUid: src.uid, dstUid: dst.uid, ratio: ratio || 0.35, dur: dur || 2 };
+    const l = { id: `${kind}:${src.uid}:${dst.uid}`, kind, label: _locLabel(label || '觉醒连线'), srcUid: src.uid, dstUid: dst.uid, ratio: ratio || 0.35, dur: dur || 2 };
     state.links.push(l);
     return l;
   }

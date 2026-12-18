@@ -534,7 +534,7 @@
     const ov = document.getElementById('levelOverlay');
     attachTouchScrollGuard(ov);
     attachMouseFocusClear(ov);
-    if (!ov || typeof MutationObserver === 'undefined') return;
+    if (!ov || typeof window.__svObserveDom !== 'function') return;
     let _decorRafPending = false;
     let _decorRunning = false;
     function scheduleDecorate() {
@@ -548,8 +548,12 @@
       });
     }
     if (document.body) document.body.setAttribute('data-levelup-open', ov.classList.contains('show') ? '1' : '0');
-    new MutationObserver(function () {
-      if (document.body) document.body.setAttribute('data-levelup-open', ov.classList.contains('show') ? '1' : '0');
+    // M689 + M707 [红队·减法]: Route #levelOverlay + #lvChoices through shared window.__svObserveDom (-1 MO; 1 shared MO across all modules)
+    const lvChoices = document.getElementById('lvChoices');
+    window.__svObserveDom(ov, { attributes: true, attributeFilter: ['class'] }, function () {
+      if (document.body) {
+        document.body.setAttribute('data-levelup-open', ov.classList.contains('show') ? '1' : '0');
+      }
       if (ov.classList.contains('show')) {
         window.__svLvShowTs = Date.now();
         scheduleDecorate();
@@ -557,14 +561,11 @@
         focusedIdx = -1;
         ov.querySelectorAll('.sv-keycap-focus').forEach((c) => c.classList.remove('sv-keycap-focus'));
       }
-    }).observe(ov, { attributes: true, attributeFilter: ['class'] });
-    const lvChoices = document.getElementById('lvChoices');
+    });
     if (lvChoices) {
-      new MutationObserver(function () {
-        if (ov.classList.contains('show')) {
-          scheduleDecorate();
-        }
-      }).observe(lvChoices, { childList: true });
+      window.__svObserveDom(lvChoices, { childList: true }, function () {
+        if (ov.classList.contains('show')) scheduleDecorate();
+      });
     }
   }
 

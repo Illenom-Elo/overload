@@ -21,6 +21,18 @@
 (function (global) {
   'use strict';
 
+  function isEnLang(opts) {
+    if (opts && typeof opts.forceEn === 'boolean') return opts.forceEn;
+    try {
+      if (global && (global.DD_LANG === 'en' || global.__DD_LANG === 'en' || global.__DD_LANG__ === 'en')) return true;
+      if (global && global.G && global.G.lang === 'en') return true;
+      if (global && global.DDLang && typeof global.DDLang.getLang === 'function' && /^en/i.test(String(global.DDLang.getLang()))) return true;
+      if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+      if (typeof localStorage !== 'undefined' && (/^en/i.test(localStorage.getItem('overload_dd_lang_v1') || '') || /^en/i.test(localStorage.getItem('dd_lang') || ''))) return true;
+    } catch (_) {}
+    return false;
+  }
+
   function bp() {
     return (global && global.DDBattlefieldPrimitives) || null;
   }
@@ -48,7 +60,7 @@
       if (guardUnit.uid !== actor.uid) {
         link = prim.createUnitLink(state, actor, guardUnit, {
           kind: 'guard_share',
-          label: '潮墙护链',
+          label: isEnLang() ? 'Tide Wall Tether' : '潮墙护链',
           ratio: 0.42,
           dur: 2,
         });
@@ -155,7 +167,7 @@
       return {
         heroId: 'ds_whale',
         key: 'tideWallStance',
-        label: hasWall ? '🌊 潮墙护阵中' : '🌊 待立潮墙',
+        label: isEnLang() ? (hasWall ? '🌊 Tide Wall Active' : '🌊 Tide Wall Ready') : (hasWall ? '🌊 潮墙护阵中' : '🌊 待立潮墙'),
         tone: hasWall ? 'ready' : 'neutral',
         isLegacyCounterBar: false,
       };
@@ -166,7 +178,7 @@
       return {
         heroId: 'gpt_dragon',
         key: 'dragonFlightStance',
-        label: '☄️ 接地态',
+        label: isEnLang() ? '☄️ Grounded' : '☄️ 接地态',
         tone: 'neutral',
         isLegacyCounterBar: false,
       };

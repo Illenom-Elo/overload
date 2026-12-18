@@ -517,7 +517,7 @@
   {
     "num": 3,
     "id": "claude_flame",
-    "zh_name": "克劳德",
+    "zh_name": "Claude 克劳德",
     "en_name": "Claude Sunflower",
     "classZh": "火焰魔法师",
     "classEn": "Pyromancer",

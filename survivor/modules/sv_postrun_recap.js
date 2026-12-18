@@ -10,16 +10,16 @@
   window.__SV_POSTRUN_RECAP_INIT__ = true;
   function _readMetaSafePr() { try { return JSON.parse(localStorage.getItem('survivor_meta_v2') || '{}') || {}; } catch (_) { return {}; } }
 
-  // M645 [红队·减法]: Shared single-observer-per-overlay registry (replaces 7 duplicate MutationObservers)
+  // M645 + M704 [红队·减法]: Route overlay watch through shared window.__svObserveDom (-1 MO)
   const _recapWatchers = new Map();
   function watchRecapOverlay(id, cb) {
-    if (typeof MutationObserver === 'undefined' || !id || typeof cb !== 'function') return;
+    if (!id || typeof cb !== 'function' || typeof window.__svObserveDom !== 'function') return;
     const el = document.getElementById(id);
     if (!el) return;
     let entry = _recapWatchers.get(id);
     if (!entry) {
       entry = { cbs: [] };
-      const obs = new MutationObserver(function () {
+      window.__svObserveDom(el, { attributes: true, attributeFilter: ['class', 'style'] }, function () {
         const cs = getComputedStyle(el);
         const vis = el.classList.contains('show') || (cs.display !== 'none' && cs.visibility !== 'hidden');
         if (!vis) return;
@@ -27,8 +27,6 @@
           try { entry.cbs[i](el); } catch (_) {}
         }
       });
-      obs.observe(el, { attributes: true, attributeFilter: ['class', 'style'] });
-      entry.obs = obs;
       _recapWatchers.set(id, entry);
     }
     entry.cbs.push(cb);
@@ -196,7 +194,7 @@
       const ac = Array.isArray(st && st.activeCombos) ? st.activeCombos : [];
       if (ac.length) {
         const gdC = (typeof GAME_DATA !== 'undefined' && GAME_DATA && (GAME_DATA.COMBO_SKILLS || GAME_DATA.COMBOS)) || {};
-        const cNames = ac.map((id) => (gdC[id] && gdC[id].name) || id).filter(Boolean);
+        const cNames = ac.map((c) => { const cid = (c && typeof c === 'object') ? (c.id || c.name || '') : c; return (c && typeof c === 'object' && c.name) || (gdC[cid] && gdC[cid].name) || (typeof cid === 'string' ? cid : ''); }).filter(Boolean);
         if (cNames.length) comboDetail = `(${cNames.slice(0, 3).join('·')}${cNames.length > 3 ? '等' : ''})`;
       }
     } catch (_) {}
@@ -451,7 +449,7 @@
           const ac = Array.isArray(st && st.activeCombos) ? st.activeCombos : [];
           if (ac.length) {
             const gdC = (typeof GAME_DATA !== 'undefined' && GAME_DATA && (GAME_DATA.COMBO_SKILLS || GAME_DATA.COMBOS)) || {};
-            const names = ac.map((id) => (gdC[id] && gdC[id].name) || id).filter(Boolean);
+            const names = ac.map((c) => { const cid = (c && typeof c === 'object') ? (c.id || c.name || '') : c; return (c && typeof c === 'object' && c.name) || (gdC[cid] && gdC[cid].name) || (typeof cid === 'string' ? cid : ''); }).filter(Boolean);
             if (names.length) comboNamesStr = ' <span style="color:#f9a8d4;font-size:11px">(' + names.slice(0, 2).join('·') + (names.length > 2 ? '等' : '') + ')</span>';
           }
         } catch (_) {}
@@ -507,14 +505,43 @@
         return `<div>擦弹超载: <b>${graze.totalActivations} 次</b>${isBestOd ? ' <span style="color:#38bdf8;font-size:11px">⚡ 新高</span>' : bestOdRef}</div>`;
       })() +
       (() => {
-        let tip = '💡 构筑已成型，点「一键再来同流派」可直接冲击更高难度与记录';
-        if (sec < 120) tip = '💡 开局前 2 分钟优先拿范围/移速与经验磁铁，稳步滚起雪球';
-        else if (combos === 0) tip = '💡 下局优先凑齐 1 组超武融合，清屏效率可翻倍';
-        else if ((graze.totalActivations || 0) === 0) tip = '💡 贴近弹幕边缘触发「极限擦弹」，可免费激活超载爆发';
-        else if (wList.length < 4) tip = '💡 前中期尽快铺满 4+ 武器槽，割草效率会显著抬升';
-        return `<div id="svRecapNextTip" style="grid-column:1/-1;margin-top:2px;padding:5px 8px;border-radius:7px;background:rgba(56,189,248,0.10);border:1px solid rgba(125,211,252,0.28);color:#bae6fd;font-size:11.5px;line-height:1.35;">${tip}</div>`;
+        // M688 [蓝队·加法]: Compute concrete next progression milestone + meta-upgrade readiness (read-only)
+        let metaGold = 0;
+        try {
+          const mObj = (typeof meta !== 'undefined' && meta) || window.meta || null;
+          metaGold = Number((mObj && (mObj.gold != null ? mObj.gold : mObj.shards)) || 0) || 0;
+        } catch (_) {}
+        const curDiffId = String((st && st.selectedDiffId) || 'n1').toUpperCase();
+        const isCleared = (sec >= 1200 || Boolean(st && st.bossDefeated));
+        let tip = '🎯 构筑已成型，点「一键再来同流派」直接冲刺更高记录';
+        if (isCleared) {
+          const dNum = parseInt(curDiffId.replace(/[^0-9]/g, ''), 10) || 1;
+          tip = dNum < 6
+            ? `🏆 ${curDiffId} 已通关！下局可直接挑战 N${dNum + 1} 难度解锁更高收益`
+            : '👑 终局巅峰已通关！可冲击无尽极限 DPS 与更高连杀记录';
+        } else if (metaGold >= 120) {
+          tip = `🧬 局外基因可强化（持有 ${Math.floor(metaGold)} 金币）：先点下方「强化基因」再开局更稳`;
+        } else if (sec < 180) {
+          tip = `🎯 距「3分钟里程碑」仅差 ${Math.max(1, 180 - sec)} 秒：前期优先范围/移速与磁铁滚雪球`;
+        } else if (combos === 0) {
+          tip = '⚡ 下局锁定 1 组「超武融合」即可翻倍清屏效率，突破中期怪潮';
+        } else if (sec < 600) {
+          tip = `🎯 距「10分钟持久战神」差 ${Math.max(1, 600 - sec)} 秒：补齐套装与破盾强袭可稳推 Boss`;
+        } else {
+          tip = `🔥 距「20分钟通关里程碑」仅差 ${Math.max(1, 1200 - sec)} 秒：点「一键再来同流派」一鼓作气拿下！`;
+        }
+        return `<div id="svRecapNextTip" data-meta-gold="${Math.floor(metaGold)}" style="grid-column:1/-1;margin-top:2px;padding:5px 8px;border-radius:7px;background:rgba(56,189,248,0.10);border:1px solid rgba(125,211,252,0.28);color:#bae6fd;font-size:11.5px;line-height:1.35;">${tip}</div>`;
       })() +
-      '<div class="sv-recap-actions"><button type="button" id="svCopyRecapBtn">📋 复制战报摘要</button><button type="button" id="svRecapReplayBtn">⚡ 一键再来同流派</button></div>';
+      (() => {
+        let canMeta = false;
+        try {
+          const mObj = (typeof meta !== 'undefined' && meta) || window.meta || null;
+          canMeta = Number((mObj && (mObj.gold != null ? mObj.gold : mObj.shards)) || 0) >= 120 && Boolean(document.getElementById('btnMeta') || document.getElementById('metaOverlay'));
+        } catch (_) {}
+        return '<div class="sv-recap-actions"><button type="button" id="svCopyRecapBtn">📋 复制战报摘要</button>' +
+          (canMeta ? '<button type="button" id="svRecapMetaBtn" style="min-height:44px;padding:6px 10px;border-radius:9px;border:1px solid rgba(110,243,197,0.5);background:rgba(16,185,129,0.18);color:#6ef3c5;font:700 12px/1.2 system-ui,sans-serif;cursor:pointer;">🧬 强化基因</button>' : '') +
+          '<button type="button" id="svRecapReplayBtn">⚡ 一键再来同流派</button></div>';
+      })();
 
     box.setAttribute('data-new-records', String(newRecCount));
     box.setAttribute('data-clear-status', (sec >= 1200 || Boolean(st && st.bossDefeated)) ? 'clear' : 'defeat');
@@ -851,6 +878,22 @@
         setTimeout(() => {
           copyBtn.textContent = '📋 复制战报摘要';
         }, 1800);
+      });
+    }
+    const metaBtn = box.querySelector('#svRecapMetaBtn');
+    if (metaBtn && !metaBtn._svMetaBound) {
+      metaBtn._svMetaBound = true;
+      metaBtn.addEventListener('click', function () {
+        try {
+          const ov = document.getElementById('overOverlay');
+          if (ov) ov.classList.remove('show');
+          const nativeMetaBtn = document.getElementById('btnMeta');
+          if (nativeMetaBtn) nativeMetaBtn.click();
+          else {
+            const mOv = document.getElementById('metaOverlay');
+            if (mOv) mOv.classList.add('show');
+          }
+        } catch (_) {}
       });
     }
     const replayBtn = box.querySelector('#svRecapReplayBtn');
@@ -1244,7 +1287,7 @@
           row = document.createElement('div');
           row.id = 'svOverDpsChampionStrip';
           row.setAttribute('data-readonly', 'true');
-          row.style.cssText = 'margin:6px 0 8px;padding:6px 10px;border-radius:10px;background:linear-gradient(90deg,rgba(251,191,36,0.16),rgba(56,189,248,0.12));border:1px solid rgba(251,191,36,0.48);color:#fef3c7;font:700 12px/1.35 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;box-sizing:border-box;text-align:left;';
+          row.style.cssText = 'margin:6px 0 8px;padding:6px 10px;border-radius:10px;background:linear-gradient(90deg,rgba(251,191,36,0.16),rgba(56,189,248,0.12));border:1px solid rgba(251,191,36,0.48);color:#fef3c7;font:700 12px/1.35 system-ui,sans-serif;white-space:normal;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box;text-align:left;';
           const head = panel.querySelector('.panel-head, h2, h3');
           if (head && head.nextSibling) panel.insertBefore(row, head.nextSibling);
           else panel.insertBefore(row, panel.firstChild);

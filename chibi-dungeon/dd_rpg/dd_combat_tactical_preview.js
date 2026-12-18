@@ -373,8 +373,10 @@
       '</div>' +
       '<div class="dd-wipe-root-cause">' + rootLine + '</div>' +
       tips.map(function (t) { return '<div class="dd-defeat-advisor-item">' + t + '</div>'; }).join('');
+    var bodyWrap = host.querySelector('.prop-card-body');
     var actions = host.querySelector('.prop-actions');
-    if (actions) host.insertBefore(box, actions);
+    if (bodyWrap) bodyWrap.appendChild(box);
+    else if (actions) host.insertBefore(box, actions);
     else host.appendChild(box);
     return true;
   }

@@ -131,7 +131,8 @@
     injectBossTicks();
   }
 
-  setInterval(function () {
+  // M695 [红队·减法]: Export tick hook into unified combat-feel loop (-1 setInterval)
+  window.__svBossXpTick = function () {
     try {
       injectBossTicks();
       const st = getState();
@@ -139,7 +140,7 @@
         compactXpPickups(st.pickups, st.player);
       }
     } catch (_) {}
-  }, 500);
+  };
 
   window.__svBossXpOpt = {
     ready: true,

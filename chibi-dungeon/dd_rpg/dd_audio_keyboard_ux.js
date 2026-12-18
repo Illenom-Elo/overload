@@ -82,6 +82,12 @@
 
   function closeTopModal() {
     if (typeof document === 'undefined') return false;
+    const confirmM = document.getElementById('confirmActionModal');
+    if (confirmM && !confirmM.classList.contains('hidden')) {
+      if (typeof global.closeConfirmModal === 'function') global.closeConfirmModal();
+      else confirmM.classList.add('hidden');
+      return true;
+    }
     const overlay = document.getElementById('ddHotkeyOverlay');
     if (overlay && !overlay.classList.contains('hidden')) {
       overlay.classList.add('hidden');
@@ -100,7 +106,7 @@
     const closeMap = [
       ['settingsModal', 'btnCloseSettings'],
       ['fullMapModal', 'btnCloseFullMap'],
-      ['equipModal', 'btnCloseEquip'],
+      ['equipScreenView', 'btnCloseEquipScreen'],
     ];
     for (let i = 0; i < closeMap.length; i++) {
       const m = document.getElementById(closeMap[i][0]);
@@ -116,7 +122,7 @@
 
   function hasAnyOpenModal() {
     if (typeof document === 'undefined') return false;
-    const ids = ['ddHotkeyOverlay', 'ddChangelogFunnelModal', 'settingsModal', 'fullMapModal', 'equipModal'];
+    const ids = ['confirmActionModal', 'ddHotkeyOverlay', 'ddChangelogFunnelModal', 'ddShareCardModal', 'settingsModal', 'fullMapModal', 'equipScreenView'];
     return ids.some(function (id) {
       const el = document.getElementById(id);
       return Boolean(el && !el.classList.contains('hidden'));
@@ -197,7 +203,9 @@
   function handleKeydown(ev) {
     if (!ev || isEditableTarget(ev.target)) return { handled: false };
     if (ev.key === 'Escape') {
+      if (ev.defaultPrevented) return { handled: false };
       const closed = closeTopModal();
+      if (closed) { if (typeof ev.preventDefault === 'function') ev.preventDefault(); if (typeof ev.stopImmediatePropagation === 'function') ev.stopImmediatePropagation(); }
       return { handled: closed, action: 'close_modal' };
     }
     if (ev.key === '?' || (ev.shiftKey && ev.key === '/')) {

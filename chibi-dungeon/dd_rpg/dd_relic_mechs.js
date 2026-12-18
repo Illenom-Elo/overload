@@ -146,6 +146,7 @@
       name: '深渊潮汐圣契',
       descZh: '受击时为全体存活队友提供+10%护甲(1回合)，并对攻击者反挂2层冻结',
       costZh: '自身1回合速度-2',
+      costEn: 'Self -2 SPD (1T)',
       run(state, ctx) {
         const { unit, attacker } = ctx;
         (state.heroes || []).forEach((h) => {
@@ -167,6 +168,7 @@
       name: '暴君龙心王契',
       descZh: '位于前排(1-2号位)出手前增伤+22%且穿甲+20%(1回合)',
       costZh: '自身+4压力',
+      costEn: 'Self +4 Stress',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -184,6 +186,7 @@
       name: '辉阳诗篇圣契',
       descZh: '火把≥65起手时为当前最残血队友回复+7生命',
       costZh: '消耗火把-5',
+      costEn: 'Consumes -5 Torch',
       run(state, ctx) {
         const { unit } = ctx;
         if ((state.torch == null ? 60 : state.torch) < 65) return null;
@@ -201,6 +204,7 @@
       name: '双子星棱镜契',
       descZh: '触发元素反应时对目标追加10点真伤，并获得+12%暴击(1回合)',
       costZh: '自身1回合闪避-6',
+      costEn: 'Self -6 Dodge (1T)',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -218,6 +222,7 @@
       name: '腥红血月宫廷契',
       descZh: '命中处于流血状态的目标时吸取+8生命',
       costZh: '自身+3压力',
+      costEn: 'Self +3 Stress',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -237,6 +242,7 @@
       name: '潮音咏叹圣契',
       descZh: '位于后排(3-4号位)起手时为全队有压力队友减压4点',
       costZh: '自身1回合护甲-8%',
+      costEn: 'Self -8% PROT (1T)',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.rank || 1) < 3) return null;
@@ -255,6 +261,7 @@
       name: '长夜银月剑契',
       descZh: '击杀敌人后锁定下名存活敌人(标记2回合且闪避-12)并回复火把+6',
       costZh: '自身1回合护甲-6%',
+      costEn: 'Self -6% PROT (1T)',
       run(state, ctx) {
         const { unit } = ctx;
         const next = (state.enemies || []).filter((e) => !e.dead && !e.isCorpse)[0];
@@ -275,6 +282,7 @@
       name: '幽冥狐火暗契',
       descZh: '潜行态或火把≤35出手前增伤+24%且暴击+15%(1回合)',
       costZh: '消耗火把-5',
+      costEn: 'Consumes -5 Torch',
       run(state, ctx) {
         const { unit } = ctx;
         if (!(unit.stealth > 0) && (state.torch == null ? 60 : state.torch) > 35) return null;
@@ -291,6 +299,7 @@
       name: '星穹矩阵蜂契',
       descZh: '命中挂2层感电，场上≥2名敌人时遥控蜂群追加电击敌后排6点真伤',
       costZh: '自身+3压力',
+      costEn: 'Self +3 Stress',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;
@@ -311,6 +320,7 @@
       name: '烤炉骑士剑契',
       descZh: '暴击命中时追加流血(每回合4点·2回合)并令自身获得+12闪避(1回合)',
       costZh: '自身1回合护甲-6%',
+      costEn: 'Self -6% PROT (1T)',
       run(state, ctx) {
         const { unit, target, isCrit } = ctx;
         if (!target || target.dead || target.isCorpse || !isCrit) return null;
@@ -328,6 +338,7 @@
       name: '卢恩牧歌星契',
       descZh: '压力≥35起手时获得+20%增伤与+10命中(1回合)',
       costZh: '自身+3压力',
+      costEn: 'Self +3 Stress',
       run(state, ctx) {
         const { unit } = ctx;
         if ((unit.stress || 0) < 35) return null;
@@ -346,6 +357,7 @@
       name: '终幕假面狂契',
       descZh: '命中魅惑或破绽目标时为全体存活队友减压5点',
       costZh: '自身1回合护甲-8%',
+      costEn: 'Self -8% PROT (1T)',
       run(state, ctx) {
         const { unit, target } = ctx;
         if (!target || target.dead || target.isCorpse) return null;

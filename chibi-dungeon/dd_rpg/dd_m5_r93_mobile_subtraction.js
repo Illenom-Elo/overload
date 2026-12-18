@@ -89,7 +89,7 @@
             moveIntoFold(
               el,
               'ddMobRosterToolsFold',
-              '⚙️ 编队预设与花名册筛选（点击展开）',
+              ((window.DD_LANG === 'en' || window.__DD_LANG === 'en' || (document.documentElement && /^en/i.test(document.documentElement.lang || '')) || (document.getElementById('btnLangHamlet') && /中文/.test(document.getElementById('btnLangHamlet').textContent || ''))) ? '⚙️ Party Presets & Roster Filters (Tap to expand)' : '⚙️ 编队预设与花名册筛选（点击展开）'),
               secSc,
               rosterGrid
             );
@@ -115,7 +115,7 @@
           moveIntoFold(
             el,
             'ddMobExpTelemetryFold',
-            '📊 战力评估、成就与新手进度（点击展开）',
+            ((window.DD_LANG === 'en' || window.__DD_LANG === 'en' || (document.documentElement && /^en/i.test(document.documentElement.lang || '')) || (document.getElementById('btnLangHamlet') && /中文/.test(document.getElementById('btnLangHamlet').textContent || ''))) ? '📊 Power Rating, Achievements & Guide (Tap to expand)' : '📊 战力评估、成就与新手进度（点击展开）'),
             secExp,
             anchorBefore
           );

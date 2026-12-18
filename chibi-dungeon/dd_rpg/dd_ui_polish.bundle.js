@@ -587,7 +587,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = guardApi;
   if (root) { root.DDTelemetryGuard = guardApi; root.DDFeedback = guardApi; }
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_onboarding_coach.js === */
 /* Overload Chibi-Dungeon — M12/W3-POST First-3-Minute Contextual Onboarding Coach
  * Non-blocking, zero backdrop-filter, >=44px touch targets, bilingual ZH/EN.
@@ -1165,7 +1165,7 @@
     else init();
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_puppet_juice.js === */
 /* Overload Chibi-Dungeon — M04 Full Puppet Lifecycle, Bespoke 15-Hero Curves, Crit Flash/Scale, Kill Afterimage & 0 Drift
  * External zero-line mount for index.html. Zero backdrop-filter.
@@ -1195,12 +1195,12 @@
     mimo_jester:      { archetype: 'jester_flip',  curve: 'cubic-bezier(0.12, 0.98, 0.20, 1.08)', durMul: 0.86, glow: '#fbbf24' },
   };
 
-  // M6_B04_R167: Darkest Dungeon comic-panel 3-tier Pose Hold + Spotlight Zoom
+  // M6_B07_R155: True Darkest Dungeon 1v1/1vN Focus Freeze-Frame + Storyboard Banner + Banana VFX Peak Hold
   var HITSTOP_TIERS = {
-    light: { holdMs: 400, freezeMs: 400, zoomScale: 1.0,  spotlight: false, shakeCls: 'dd-shake-light', shakeMs: 180 },
-    heavy: { holdMs: 440, freezeMs: 440, zoomScale: 1.03, spotlight: false, shakeCls: 'dd-shake-heavy', shakeMs: 240 },
-    crit:  { holdMs: 760, freezeMs: 760, zoomScale: 1.07, spotlight: true,  shakeCls: 'dd-shake-crit',  shakeMs: 320 },
-    kill:  { holdMs: 840, freezeMs: 840, zoomScale: 1.08, spotlight: true,  shakeCls: 'dd-shake-crit',  shakeMs: 340 }
+    light: { holdMs: 660,  freezeMs: 660,  zoomScale: 1.04, unitScale: 1.22, spotlight: true, shakeCls: 'dd-shake-light', shakeMs: 180 },
+    heavy: { holdMs: 700,  freezeMs: 700,  zoomScale: 1.06, unitScale: 1.24, spotlight: true, shakeCls: 'dd-shake-heavy', shakeMs: 240 },
+    crit:  { holdMs: 980,  freezeMs: 980,  zoomScale: 1.08, unitScale: 1.26, spotlight: true, shakeCls: 'dd-shake-crit',  shakeMs: 320 },
+    kill:  { holdMs: 1060, freezeMs: 1060, zoomScale: 1.09, unitScale: 1.28, spotlight: true, shakeCls: 'dd-shake-crit',  shakeMs: 340 }
   };
 
   var LIFECYCLE_EVENTS = ['attack', 'cast', 'hit', 'crit', 'death', 'virtue', 'affliction'];
@@ -1291,14 +1291,54 @@
       if (floor && floor.classList) floor.classList.remove('dd-dd-spotlight');
       var vig = document.getElementById('ddImpactVignette');
       if (vig && vig.classList) vig.classList.remove('vig-dd-spotlight', 'vig-dd-kill');
+      var sb = document.getElementById('ddStoryboardBanner');
+      if (sb && sb.parentNode) sb.parentNode.removeChild(sb);
     } catch (_) {}
   }
 
-  function triggerTieredImpact(tier, targetEl, attackerEl) {
+  function showStoryboardBanner(skillLabel, tier) {
+    try {
+      var vp = document.getElementById('stageViewport');
+      if (!vp) return null;
+      var text = String(skillLabel || '').trim();
+      if (!text && global.__DD_LAST_CAST_LABEL__ && (Date.now() - (global.__DD_LAST_CAST_LABEL__.ts || 0)) < 2500) {
+        text = String(global.__DD_LAST_CAST_LABEL__.text || '').trim();
+      }
+      if (!text) {
+        text = (tier === 'kill') ? '☠️ 终结一击' : (tier === 'crit' ? '💥 暴击破阵' : '⚔️ 战技释放');
+      }
+      var sb = document.getElementById('ddStoryboardBanner');
+      if (!sb) {
+        sb = document.createElement('div');
+        sb.id = 'ddStoryboardBanner';
+        vp.appendChild(sb);
+      }
+      var badge = (tier === 'kill') ? ' · ☠️ 击杀!' : (tier === 'crit' ? ' · 💥 暴击!' : '');
+      sb.className = 'dd-storyboard-banner' + (tier === 'crit' ? ' is-crit' : (tier === 'kill' ? ' is-kill' : ''));
+      sb.textContent = text + badge;
+      var vpR = vp.getBoundingClientRect();
+      var barBottom = vpR.top + 48;
+      var bars = document.querySelectorAll('#dungeonTopBar, .stage-topbar');
+      for (var i = 0; i < bars.length; i++) {
+        var bcs = getComputedStyle(bars[i]);
+        if (bcs.display === 'none' || bcs.visibility === 'hidden') continue;
+        var br = bars[i].getBoundingClientRect();
+        if (br.height > 0 && br.bottom > barBottom) barBottom = br.bottom;
+      }
+      var safeTop = Math.max(4, Math.round(barBottom - vpR.top + 4));
+      sb.style.top = safeTop + 'px';
+      return sb;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function triggerTieredImpact(tier, targetEl, attackerEl, opts) {
     var spec = (typeof tier === 'string' && Object.prototype.hasOwnProperty.call(HITSTOP_TIERS, tier)) ? HITSTOP_TIERS[tier] : HITSTOP_TIERS.light;
     var spd = getSpeedMult();
     var reduced = !!(global && global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    var holdMs = Math.max(160, Math.round((spec.holdMs || spec.freezeMs || 400) / spd));
+    var holdMs = Math.max(220, Math.round((spec.holdMs || spec.freezeMs || 660) / spd));
+    var unitScale = spec.unitScale || 1.22;
     var shakeMs = Math.max(80, Math.round(spec.shakeMs / spd));
     var recoverMs = Math.min(220, Math.max(120, Math.round(220 / spd)));
 
@@ -1319,7 +1359,10 @@
         if (!reduced) {
           var isHeroTgt = targetEl.classList.contains('hero-unit') || !!(targetEl.closest && targetEl.closest('#heroLine'));
           var holdTgtCls = isHeroTgt ? 'dd-pose-hold-tgt-l' : 'dd-pose-hold-tgt-r';
-          if (targetEl.style) targetEl.style.setProperty('--dd-hold-ms', holdMs + 'ms');
+          if (targetEl.style) {
+            targetEl.style.setProperty('--dd-hold-ms', holdMs + 'ms');
+            targetEl.style.setProperty('--dd-focus-scale', String(unitScale));
+          }
           targetEl.classList.add(holdTgtCls);
         }
       } catch (_) {}
@@ -1334,6 +1377,7 @@
           targetEl.classList.remove('dd-hitstop-freeze', 'dd-pose-hold-tgt-r', 'dd-pose-hold-tgt-l', 'dd-pose-hold-focus', 'dd-hit-knockback-r', 'dd-hit-knockback-l');
           if (targetEl.style) {
             targetEl.style.removeProperty('--dd-hold-ms');
+            targetEl.style.removeProperty('--dd-focus-scale');
             targetEl.style.transform = '';
           }
         } catch (_) {}
@@ -1350,7 +1394,10 @@
         if (!reduced) {
           var isHeroAtk = atkEl.classList.contains('hero-unit') || !!(atkEl.closest && atkEl.closest('#heroLine'));
           var holdAtkCls = isHeroAtk ? 'dd-pose-hold-atk-r' : 'dd-pose-hold-atk-l';
-          if (atkEl.style) atkEl.style.setProperty('--dd-hold-ms', holdMs + 'ms');
+          if (atkEl.style) {
+            atkEl.style.setProperty('--dd-hold-ms', holdMs + 'ms');
+            atkEl.style.setProperty('--dd-focus-scale', String(unitScale));
+          }
           atkEl.classList.add(holdAtkCls);
         }
       } catch (_) {}
@@ -1360,6 +1407,7 @@
           atkEl.classList.remove('dd-pose-hold-atk-r', 'dd-pose-hold-atk-l', 'dd-pose-hold-focus');
           if (atkEl.style) {
             atkEl.style.removeProperty('--dd-hold-ms');
+            atkEl.style.removeProperty('--dd-focus-scale');
             atkEl.style.transform = '';
           }
         } catch (_) {}
@@ -1394,6 +1442,7 @@
       if (spec.spotlight) {
         var floor = document.getElementById('stageFloor');
         if (floor && floor.classList) floor.classList.add('dd-dd-spotlight');
+        showStoryboardBanner(opts && opts.skillName, tier);
         var vp = document.getElementById('stageViewport');
         if (vp) {
           var vig = document.getElementById('ddImpactVignette');
@@ -1436,6 +1485,8 @@
             if (fl && fl.classList) fl.classList.remove('dd-dd-spotlight');
             var vg = document.getElementById('ddImpactVignette');
             if (vg && vg.classList) vg.classList.remove('vig-dd-spotlight', 'vig-dd-kill');
+            var sbEnd = document.getElementById('ddStoryboardBanner');
+            if (sbEnd && sbEnd.parentNode) sbEnd.parentNode.removeChild(sbEnd);
           } catch (_) {}
           spotlightRecoverTimer = setTimeout(function () {
             spotlightRecoverTimer = null;
@@ -1444,7 +1495,7 @@
         }, holdMs);
       }
     }
-    return { tier: tier || 'light', holdMs: holdMs, zoomScale: (spec.zoomScale || 1.0), spotlight: !!spec.spotlight, recoverMs: recoverMs };
+    return { tier: tier || 'light', holdMs: holdMs, zoomScale: (spec.zoomScale || 1.0), unitScale: unitScale, spotlight: !!spec.spotlight, recoverMs: recoverMs };
   }
 
   function spawnKillAfterimage(unitEl) {
@@ -1994,7 +2045,7 @@
     init();
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_vfx_perf_guard.js === */
 /* Overload Chibi-Dungeon — M05/W3-3/W3-POST/W4-4 Banana 3.0 VFX Matrix, Live SFX Pairing, 0% Occlusion & M03 Perf/Leak Guard
  * External zero-line mount for index.html. Zero backdrop-filter.
@@ -2837,7 +2888,7 @@
     else init();
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_sanctuary_ux.js === */
 /* Overload Chibi-Dungeon — M11/W3-2 6 Zero-Flicker Sanctuary Themes, Bilingual Parity & Accessible <=2-Tap Mobile UX
  * External zero-line mount for index.html. Zero backdrop-filter. Zero blocking modals.
@@ -4987,7 +5038,15 @@
         var skBtns = document.querySelectorAll('#hudSkillRow [data-sk]:not([disabled])');
         if (skBtns && skBtns[act.index]) skBtns[act.index].click();
       } else if (act.action === 'close_modal') {
-        var modalIds = ['confirmActionModal', 'unitDetailModal', 'glossaryModal', 'settingsModal', 'fullMapModal'];
+        if (ev && ev.defaultPrevented) return;
+        var _cm = document.getElementById('confirmActionModal');
+        if (_cm && !_cm.classList.contains('hidden')) {
+          if (typeof window.closeConfirmModal === 'function') window.closeConfirmModal();
+          else _cm.classList.add('hidden');
+          if (ev) { ev.preventDefault(); ev.stopImmediatePropagation(); }
+          return;
+        }
+        var modalIds = ['unitDetailModal', 'glossaryModal', 'settingsModal', 'fullMapModal'];
         for (var mi = 0; mi < modalIds.length; mi++) {
           var mEl = document.getElementById(modalIds[mi]);
           if (mEl && mEl.classList && !mEl.classList.contains('hidden')) {
@@ -6968,7 +7027,7 @@
     init();
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_combat_tooltip.js === */
 /* Overload Chibi-Dungeon — M12/W3-2 In-Combat Real Affix & Damage Formula Inspector
  * External zero-line mount for index.html. Zero backdrop-filter. Zero blocking modals.
@@ -7638,13 +7697,14 @@
       }
     }
     if (!s) return null;
-    var title = '🛡️ ' + (s.zh || s.id) + (s.regionZh ? ' · ' + s.regionZh : '');
-    var desc = s.desc || '';
+    var _enSet = isEnglish();
+    var title = '🛡️ ' + (_enSet ? (s.en || s.zh || s.id) : (s.zh || s.id)) + (_enSet ? (s.regionEn ? ' · ' + s.regionEn : '') : (s.regionZh ? ' · ' + s.regionZh : ''));
+    var desc = (_enSet ? (s.enDesc || s.descEn || s.desc) : s.desc) || '';
     if (!desc) {
       var parts = [];
-      if (s.b2) parts.push('2件：已激活属性加成');
-      if (s.b4) parts.push('4件：中阶套装共鸣');
-      if (s.b6) parts.push('6件：终极套装特效');
+      if (s.b2) parts.push(_enSet ? '2pc: Stat Bonus Active' : '2件：已激活属性加成');
+      if (s.b4) parts.push(_enSet ? '4pc: Mid-Tier Set Resonance' : '4件：中阶套装共鸣');
+      if (s.b6) parts.push(_enSet ? '6pc: Ultimate Set Effect' : '6件：终极套装特效');
       desc = parts.join(' | ');
     }
     var mechHtml = (global.DDMechUiBridge && typeof global.DDMechUiBridge.renderSetOrRelicMechHtml === 'function')
@@ -7739,7 +7799,7 @@
         var richHtml = apexHtml + cpHtml + primHtml;
         if (richHtml) return { label: titleStr, desc: '', html: richHtml };
         var wk = formatEnemyWeaknessSummary(enemy);
-        return { label: titleStr, desc: (wk && wk.summaryText) ? wk.summaryText : '点击查看完整属性与技能详情' };
+        return { label: titleStr, desc: (wk && wk.summaryText) ? wk.summaryText : (_isEnTip() ? 'Click for full stats & skills' : '点击查看完整属性与技能详情') };
       }
     }
     var lbl = el.getAttribute('data-st-label') || '';
@@ -7922,8 +7982,10 @@
       }
     }
     var fullText = wk && wk.summaryText ? (phaseTag + ' · ' + wk.summaryText) : phaseTag;
-    if (uMech && uMech.nameZh) {
-      fullText += ' · ' + (uMech.icon || '👑') + ' ' + uMech.nameZh + (uMech.counterplayZh ? ('（应对：' + uMech.counterplayZh + '）') : '');
+    if (uMech && (uMech.nameZh || uMech.nameEn)) {
+      var _umName = en ? (uMech.nameEn || uMech.nameZh) : (uMech.nameZh || uMech.nameEn);
+      var _umCp = en ? (uMech.counterplayEn || uMech.counterplayZh) : uMech.counterplayZh;
+      fullText += ' · ' + (uMech.icon || '👑') + ' ' + _umName + (_umCp ? (en ? (' (Counter: ' + _umCp + ')') : ('（应对：' + _umCp + '）')) : '');
     }
     return {
       isBoss: true,
@@ -8209,10 +8271,11 @@
     if (global.DDMechUiBridge && typeof global.DDMechUiBridge.getGearMechMeta === 'function') {
       var _gm = global.DDMechUiBridge.getGearMechMeta(impOrItem);
       if (_gm) {
+        var _enGm = Boolean(forceEn || isEnglish());
         return {
           id: _gm.uniqueMechId,
-          label: '【独有机制 · ' + _gm.hookZh + '】' + _gm.name,
-          desc: _gm.regionZh + ' · ' + _gm.name,
+          label: _enGm ? ('[Unique Mech · ' + (_gm.hookEn || _gm.hook || _gm.hookZh) + '] ' + (_gm.nameEn || _gm.name)) : ('【独有机制 · ' + _gm.hookZh + '】' + _gm.name),
+          desc: (_enGm ? (_gm.regionEn || _gm.region || _gm.regionZh) : _gm.regionZh) + ' · ' + (_enGm ? (_gm.nameEn || _gm.name) : _gm.name),
           badgeHtml: global.DDMechUiBridge.renderGearMechBadgeHtml(impOrItem)
         };
       }
@@ -8752,7 +8815,7 @@
     var _tgBoss = _liveEnemies.find(function (e) { return e && (e.tier === 'boss' || e.isBoss) && e.bossTelegraph; });
     if (_tgBoss && _tgBoss.bossTelegraph) {
       var _tbn = _isEnH19 ? (_tgBoss.en_name || _tgBoss.zh_name || 'Boss') : (_tgBoss.zh_name || _tgBoss.en_name || 'Boss');
-      var _tgn = _tgBoss.bossTelegraph.zh || _tgBoss.bossTelegraph.id || '蓄力';
+      var _tgn = _isEnH19 ? (_tgBoss.bossTelegraph.en || _tgBoss.bossTelegraph.id || 'Charge') : (_tgBoss.bossTelegraph.zh || _tgBoss.bossTelegraph.id || '蓄力');
       parts.push(_isEnH19
         ? ('⚡ TELEGRAPH: ' + _tbn + ' · ' + _tgn + ' (stun/move to expose!)')
         : ('⚡ 蓄力预警: ' + _tbn + ' · ' + _tgn + '（眩晕/位移打断→破绽易伤）'));
@@ -9191,10 +9254,14 @@
       var clsKey = unit.id ? ('set_cls_' + unit.id) : '';
       var clsSpec = (clsKey && global.DDRelicMechs && global.DDRelicMechs.CLASS_RELIC_MECHS && global.DDRelicMechs.CLASS_RELIC_MECHS[clsKey]) || null;
       if (clsSpec && clsSpec.name && eqMap && Object.keys(eqMap).some(function (k) { return eqMap[k] && eqMap[k].setId === clsKey; })) {
-        var relicDesc = clsSpec.descZh || clsSpec.desc || '';
-        var relicCost = clsSpec.costZh ? (' · 代价：' + clsSpec.costZh) : '';
+        var _enRel = isEnglish();
+        var relicName = _enRel ? (clsSpec.nameEn || clsSpec.name) : clsSpec.name;
+        var relicDesc = _enRel ? (clsSpec.descEn || clsSpec.desc || clsSpec.descZh || '') : (clsSpec.descZh || clsSpec.desc || '');
+        var relicCost = _enRel
+          ? (clsSpec.costEn ? (' · Cost: ' + clsSpec.costEn) : '')
+          : (clsSpec.costZh ? (' · 代价：' + clsSpec.costZh) : '');
         if (relicDesc) {
-          blocks.push('<div style="margin-top:4px;font-size:11px;color:#c4b5fd;">🏺 <b>' + escHtml(clsSpec.name) + '</b>：' + escHtml(relicDesc + relicCost) + '</div>');
+          blocks.push('<div style="margin-top:4px;font-size:11px;color:#c4b5fd;">🏺 <b>' + escHtml(relicName) + '</b>' + (_enRel ? ': ' : '：') + escHtml(relicDesc + relicCost) + '</div>');
         } else if (global.DDMechUiBridge && typeof global.DDMechUiBridge.renderSetOrRelicMechHtml === 'function') {
           var rHtml = global.DDMechUiBridge.renderSetOrRelicMechHtml(clsKey, null);
           if (rHtml) blocks.push('<div style="margin-top:4px;font-size:11px;color:#c4b5fd;">' + rHtml + '</div>');
@@ -9278,7 +9345,7 @@
     init();
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_audio_sfx.js === */
 /* Overload Chibi-Dungeon — M06 Procedural WebAudio SFX Engine (Gate 6: Anti-Clip <=0.85, Cooldown >=60ms, Max Voices <=4, iOS Unlock)
  * External zero-line mount for index.html. Zero external audio assets required.
@@ -9427,6 +9494,9 @@
     return !!bus;
   }
 
+  var _activeGainScale = 1.0;
+  var _activePitchMul = 1.0;
+
   function tone(freqStart, freqEnd, dur, type, vol, delay) {
     if (activeVoices >= MAX_CONCURRENT_VOICES) return false;
     var bus = ensureBus();
@@ -9441,12 +9511,14 @@
     try {
       var safeDelay = Math.max(0, Number.isFinite(delay) ? delay : 0);
       var safeDur = Math.max(0.025, Number.isFinite(dur) ? dur : 0.08);
-      var safeStart = Math.max(40, Number.isFinite(freqStart) ? freqStart : 220);
-      var safeEnd = Number.isFinite(freqEnd) ? Math.max(40, freqEnd) : 0;
+      var pMul = _activePitchMul;
+      var gScale = _activeGainScale;
+      var safeStart = Math.min(12000, Math.max(40, (Number.isFinite(freqStart) ? freqStart : 220) * pMul));
+      var safeEnd = Number.isFinite(freqEnd) ? Math.min(12000, Math.max(40, freqEnd * pMul)) : 0;
       var now = ctx.currentTime + safeDelay;
       var osc = ctx.createOscillator();
       var g = ctx.createGain();
-      var safeVol = Math.min(0.42, Math.max(0.01, Number.isFinite(vol) ? vol : 0.16));
+      var safeVol = Math.min(0.42, Math.max(0.01, (Number.isFinite(vol) ? vol : 0.16) * gScale));
       osc.type = type || 'triangle';
       osc.frequency.setValueAtTime(safeStart, now);
       if (safeEnd && safeEnd !== safeStart) {
@@ -9471,6 +9543,9 @@
   var SFX_LIBRARY = {
     hit:             function () { tone(190, 72, 0.11, 'sawtooth', 0.18, 0); tone(110, 52, 0.09, 'triangle', 0.16, 0.01); playImpactNoiseSynth(1.0); },
     crit:            function () { tone(520, 140, 0.18, 'sawtooth', 0.22, 0); tone(880, 440, 0.14, 'square', 0.14, 0.02); tone(95, 42, 0.22, 'triangle', 0.24, 0.03); playImpactNoiseSynth(1.4); },
+    hit_heavy:       function () { tone(140, 48, 0.18, 'triangle', 0.24, 0); tone(240, 88, 0.13, 'sawtooth', 0.18, 0.01); playImpactNoiseSynth(1.25); },
+    crit_spotlight:  function () { tone(110, 42, 0.32, 'triangle', 0.28, 0); tone(660, 440, 0.26, 'sine', 0.19, 0.02); playImpactNoiseSynth(1.45); },
+    kill_execute:    function () { tone(92, 40, 0.42, 'triangle', 0.28, 0); tone(784, 1174.66, 0.28, 'sine', 0.15, 0.18); playImpactNoiseSynth(1.5); },
     heal:            function () { tone(523.25, 659.25, 0.16, 'sine', 0.14, 0); tone(659.25, 783.99, 0.20, 'sine', 0.14, 0.07); },
     stress:          function () { tone(233.08, 220.0, 0.24, 'sawtooth', 0.13, 0); tone(246.94, 210.0, 0.26, 'triangle', 0.12, 0.02); },
     deaths_door:     function () { tone(78, 52, 0.28, 'sine', 0.26, 0); tone(74, 48, 0.30, 'sine', 0.22, 0.22); },
@@ -9567,7 +9642,13 @@
     sig_burst: 'stage2_awaken',
     block: 'shield_block',
     kill: 'crit',
-    charge: 'resonance_burst'
+    charge: 'resonance_burst',
+    reaction_triple: 'rx_triple',
+    reaction_dual: 'reaction',
+    mythic_drop: 'relic_drop',
+    loot_epic: 'relic_drop',
+    affliction: 'affliction_toll',
+    stress_heal: 'camp_rest'
   };
   function resolveSfxKey(name) {
     if (typeof name !== 'string' || !name) return '';
@@ -9581,7 +9662,7 @@
     if (name.indexOf('bomb_') === 0) return 'bomb_detonate';
     return name;
   }
-  function playSfx(name) {
+  function playSfx(name, opts) {
     name = resolveSfxKey(name);
     if (isMuted()) return false;
     if (typeof document !== 'undefined' && document.hidden) return false;
@@ -9594,11 +9675,20 @@
     if (lastPlayTs[name] && (nowMs - lastPlayTs[name]) < CATEGORY_COOLDOWN_MS) return false;
     if (activeVoices >= MAX_CONCURRENT_VOICES) return false;
     lastPlayTs[name] = nowMs;
+    var prevGain = _activeGainScale;
+    var prevPitch = _activePitchMul;
+    if (opts && typeof opts === 'object') {
+      if (Number.isFinite(opts.gainScale)) _activeGainScale = Math.min(1.35, Math.max(0.25, opts.gainScale));
+      if (Number.isFinite(opts.pitchMul)) _activePitchMul = Math.min(1.55, Math.max(0.65, opts.pitchMul));
+    }
     try {
       fn();
       return true;
     } catch (_) {
       return false;
+    } finally {
+      _activeGainScale = prevGain;
+      _activePitchMul = prevPitch;
     }
   }
 
@@ -9663,7 +9753,12 @@
 
       // Combat event SFX via explicit DDEvents bus (zero MutationObserver)
       if (global.DDEvents && typeof global.DDEvents.on === 'function') {
-        global.DDEvents.on('combat:hit', function (ev) { playSfx(ev && ev.isCrit ? 'crit' : 'hit'); });
+        global.DDEvents.on('combat:hit', function (ev) {
+          if (ev && (ev.isCrit || ev.isUlt || ev.isBossSkill)) playSfx('crit_spotlight');
+          else if (ev && ev.isHeavy) playSfx('hit_heavy');
+          else playSfx('hit');
+        });
+        global.DDEvents.on('combat:kill', function () { playSfx('kill_execute'); });
         global.DDEvents.on('combat:dodge', function () { playSfx('dodge'); });
         global.DDEvents.on('combat:reaction', function (ev) {
           if (ev && ev.tier === 'triple') { playSfx('rx_triple'); return; }
@@ -9678,7 +9773,7 @@
           }
         });
         global.DDEvents.on('combat:boss_charge_warn', function () { playSfx('boss_charge_warn'); });
-        global.DDEvents.on('combat:lethal_kill', function (ev) { playSfx((ev && ev.isBoss) ? 'lethal_execute' : 'lethal_execute'); });
+        global.DDEvents.on('combat:lethal_kill', function () { playSfx('lethal_execute'); });
         global.DDEvents.on('combat:reaction:triple', function (ev) {
           var _sel = selectCombatAudioCue('reaction_triple', ev);
           playSfx(_sel.cueKey);
@@ -9695,7 +9790,7 @@
         global.DDEvents.on('combat:support', function (ev) { playSfx(ev && ev.isBuff ? 'shield_block' : 'heal'); });
         global.DDEvents.on('combat:resolve', function (ev) { playSfx(ev && ev.isVirtue ? 'virtue_chime' : 'affliction_toll'); });
         global.DDEvents.on('combat:victory', function () { playSfx('victory'); });
-        global.DDEvents.on('combat:boss_telegraph_broken', function () { playSfx(Object.prototype.hasOwnProperty.call(SFX_LIBRARY, 'reaction_triple') ? 'reaction_triple' : 'virtue_chime'); });
+        global.DDEvents.on('combat:boss_telegraph_broken', function () { playSfx('rx_triple', { gainScale: 1.05 }); });
         global.DDEvents.on('combat:unit_displaced', function () { playSfx('dodge'); });
         global.DDEvents.on('combat:virtue_rally', function () { playSfx('virtue_chime'); });
         global.DDEvents.on('combat:encounter_surprise', function (ev) { playSfx(ev && ev.ambushed ? 'affliction_toll' : 'virtue_chime'); });
@@ -9736,6 +9831,9 @@
 
   var COMBAT_EVENT_CUE_MAP = {
     boss_phase2: ['boss_phase2', 'boss_roar', 'crit', 'hit'],
+    hit_heavy: ['hit_heavy', 'hit'],
+    crit_spotlight: ['crit_spotlight', 'crit', 'hit'],
+    kill_execute: ['kill_execute', 'crit_spotlight', 'crit', 'hit'],
     deaths_door_save: ['deaths_door_save', 'virtue', 'heal', 'buff'],
     reaction_triple: ['rx_triple', 'reaction_triple', 'reaction', 'crit'],
     reaction_dual: ['rx_dual', 'reaction_dual', 'reaction', 'hit'],
@@ -9833,7 +9931,7 @@
     else init();
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_dd_rig_engine.js === */
 /* Overload Chibi-Dungeon — Authentic Darkest Dungeon Key-Pose Swap & Spotlight Clash Engine
  * External zero-line mount for index.html (0 net lines added, 0 backdrop-filter, dd_chibi_svg.js <= 200).
@@ -11023,7 +11121,7 @@
     else init();
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_onboarding_and_longpress.js === */
 /* Overload Chibi-Dungeon — M5_R37
  * 1) New-save first-screen progressive disclosure (64 -> <=12 visible buttons)
@@ -11835,7 +11933,7 @@
     setTimeout(init, 40);
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_daily_seed_and_share.js === */
 /* Overload Chibi-Dungeon — M5_R39
  * 1) UTC Daily Fixed-Seed Challenge (Mulberry32 deterministic PRNG + 8 tactical mutators)
@@ -11876,7 +11974,7 @@
   var DEFAULT_HEROES = [
     { id: 'gpt_dragon', zh_name: 'GPT 龙娘', classZh: '前排 · 防御龙' },
     { id: 'mistral_baguette', zh_name: 'Mistral 法棍猫猫', classZh: '剑士' },
-    { id: 'claude_flame', zh_name: '克劳德', classZh: '火焰 · 魔法师' },
+    { id: 'claude_flame', zh_name: 'Claude 克劳德', classZh: '火焰 · 魔法师' },
     { id: 'minimax_conch', zh_name: 'MiniMax 海螺娘', classZh: '减压 · 辅助' },
     { id: 'claude_flame', zh_name: 'Claude 烈焰巫女', classZh: '元素 · 爆发' },
     { id: 'grok_vamp', zh_name: 'Grok 血族领主', classZh: '吸血 · 突袭' },
@@ -12529,7 +12627,7 @@
     }
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_combat_ux_speed_log.js === */
 /* M5_R45: Combat Speed Persistence & Combat Log Category Filter Bar */
 (function (global) {
@@ -12697,7 +12795,7 @@
   global.DDCombatUxSpeedLog = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_party_presets.js === */
 /* M5_R46: 3-Slot Party Preset Loadouts with 1-Tap Swap */
 (function (global) {
@@ -12879,8 +12977,18 @@
 
     card.querySelectorAll('[data-preset-save]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        saveCurrentToSlot(Number(btn.getAttribute('data-preset-save')));
-        renderPresetBar();
+        const idx = Number(btn.getAttribute('data-preset-save'));
+        const curSlots = loadPresets();
+        const doSave = function () { saveCurrentToSlot(idx); renderPresetBar(); };
+        if (curSlots[idx] && typeof global.openConfirmModal === 'function') {
+          global.openConfirmModal(
+            en ? '💾 Overwrite Party Preset?' : '💾 确认覆盖已有阵容预设？',
+            en ? ('Overwrite preset slot #' + (idx + 1) + ' with your current party?') : ('槽位 #' + (idx + 1) + ' 已有阵容预设，确认用当前出战小队覆盖？'),
+            doSave
+          );
+        } else {
+          doSave();
+        }
       });
     });
     card.querySelectorAll('[data-preset-apply]').forEach(function (btn) {
@@ -12891,8 +12999,17 @@
     });
     card.querySelectorAll('[data-preset-clear]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        clearSlot(Number(btn.getAttribute('data-preset-clear')));
-        renderPresetBar();
+        const idx = Number(btn.getAttribute('data-preset-clear'));
+        const doClear = function () { clearSlot(idx); renderPresetBar(); };
+        if (typeof global.openConfirmModal === 'function') {
+          global.openConfirmModal(
+            en ? '🗑️ Clear Party Preset?' : '🗑️ 确认清空该阵容预设？',
+            en ? ('Clear saved party preset slot #' + (idx + 1) + '?') : ('确认清空阵容预设槽位 #' + (idx + 1) + '？'),
+            doClear
+          );
+        } else {
+          doClear();
+        }
       });
     });
     return card;
@@ -12910,42 +13027,67 @@
   global.DDPartyPresets = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_turn_order_and_status_ux.js === */
-/* M5_R47: In-Combat Turn-Order Preview Strip & Status Stack Clarity Helper */
+/* M5_R47 + M6_B06_R169: In-Combat Turn-Order Preview Strip & Status Stack Clarity Helper (ZH/EN Parity) */
 (function (global) {
   'use strict';
 
-  const STATUS_META = {
-    burn: { icon: '🔥', nameZh: '灼烧', descZh: '回合初受到火焰持续伤害' },
-    bleed: { icon: '🩸', nameZh: '流血', descZh: '回合初受到流血持续伤害' },
-    blight: { icon: '☠️', nameZh: '枯萎', descZh: '回合初受到毒素持续伤害' },
-    stun: { icon: '💫', nameZh: '眩晕', descZh: '跳过下一次行动' },
-    guard: { icon: '🛡️', nameZh: '援护', descZh: '替友方承担攻击并减伤' },
-    riposte: { icon: '⚔️', nameZh: '反击', descZh: '受击时立即反打一次' },
-    mark: { icon: '🎯', nameZh: '标记', descZh: '成为集火目标并承受额外伤害' },
-    slow: { icon: '❄️', nameZh: '减速', descZh: '速度降低，行动次序延后' },
-    vuln: { icon: '💔', nameZh: '易伤', descZh: '受到的伤害提高' },
-  };
-
-  function formatStatusBadgeDetail(statusObj) {
-    if (!statusObj || typeof statusObj !== 'object') return '';
-    const key = String(statusObj.type || statusObj.id || '').toLowerCase();
-    const meta = STATUS_META[key] || { icon: '✨', nameZh: statusObj.nameZh || key || '状态', descZh: '持续生效中' };
-    const stacks = Number(statusObj.stacks || statusObj.val || 0);
-    const turns = Number(statusObj.turns || statusObj.dur || 0);
-    const parts = [meta.icon + ' ' + meta.nameZh];
-    if (stacks > 0) parts.push('×' + stacks);
-    const notes = [];
-    if (turns > 0) notes.push(turns + '回合');
-    if (Number(statusObj.dmg) > 0) notes.push('每回合' + statusObj.dmg + '伤');
-    else if (meta.descZh) notes.push(meta.descZh);
-    return parts.join('') + (notes.length ? '（' + notes.join(' · ') + '）' : '');
+  function isEnLocale(opts) {
+    if (opts && typeof opts.forceEn === 'boolean') return opts.forceEn;
+    try {
+      if (global && typeof global.__DD_LANG === 'string') return global.__DD_LANG.toLowerCase().indexOf('en') === 0;
+      if (global && global.DDLang && typeof global.DDLang.getLang === 'function') return String(global.DDLang.getLang()).toLowerCase().indexOf('en') === 0;
+      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) {
+        return String(document.documentElement.lang).toLowerCase().indexOf('en') === 0;
+      }
+      if (typeof localStorage !== 'undefined') {
+        var saved = localStorage.getItem('dd_lang') || localStorage.getItem('overload_dd_lang');
+        if (saved) return String(saved).toLowerCase().indexOf('en') === 0;
+      }
+    } catch (_) {}
+    return false;
   }
 
-  function buildTurnOrderEntries(combat, limit) {
+  const STATUS_META = {
+    burn:    { icon: '🔥', nameZh: '灼烧', nameEn: 'Burn',    descZh: '回合初受到火焰持续伤害',   descEn: 'Takes Fire DoT at turn start' },
+    bleed:   { icon: '🩸', nameZh: '流血', nameEn: 'Bleed',   descZh: '回合初受到流血持续伤害',   descEn: 'Takes Bleed DoT at turn start' },
+    blight:  { icon: '☠️', nameZh: '枯萎', nameEn: 'Blight',  descZh: '回合初受到毒素持续伤害',   descEn: 'Takes Blight DoT at turn start' },
+    stun:    { icon: '💫', nameZh: '眩晕', nameEn: 'Stun',    descZh: '跳过下一次行动',           descEn: 'Skips next action' },
+    guard:   { icon: '🛡️', nameZh: '援护', nameEn: 'Guard',   descZh: '替友方承担攻击并减伤',     descEn: 'Intercepts ally hits with DMG reduction' },
+    riposte: { icon: '⚔️', nameZh: '反击', nameEn: 'Riposte', descZh: '受击时立即反打一次',       descEn: 'Counterattacks immediately when hit' },
+    mark:    { icon: '🎯', nameZh: '标记', nameEn: 'Mark',    descZh: '成为集火目标并承受额外伤害', descEn: 'Focused target taking bonus DMG' },
+    slow:    { icon: '❄️', nameZh: '减速', nameEn: 'Slow',    descZh: '速度降低，行动次序延后',   descEn: 'Lower SPD, delayed turn order' },
+    vuln:    { icon: '💔', nameZh: '易伤', nameEn: 'Vuln',    descZh: '受到的伤害提高',           descEn: 'Takes increased incoming DMG' },
+  };
+
+  function formatStatusBadgeDetail(statusObj, opts) {
+    if (!statusObj || typeof statusObj !== 'object') return '';
+    const en = isEnLocale(opts);
+    const key = String(statusObj.type || statusObj.id || '').toLowerCase();
+    const meta = STATUS_META[key] || {
+      icon: '✨',
+      nameZh: statusObj.nameZh || key || '状态',
+      nameEn: statusObj.nameEn || key || 'Status',
+      descZh: '持续生效中',
+      descEn: 'Active effect',
+    };
+    const stacks = Number(statusObj.stacks || statusObj.val || 0);
+    const turns = Number(statusObj.turns || statusObj.dur || 0);
+    const label = en ? (meta.nameEn || meta.nameZh) : meta.nameZh;
+    const parts = [meta.icon + ' ' + label];
+    if (stacks > 0) parts.push('×' + stacks);
+    const notes = [];
+    if (turns > 0) notes.push(en ? (turns + 'T') : (turns + '回合'));
+    if (Number(statusObj.dmg) > 0) notes.push(en ? (statusObj.dmg + ' DMG/T') : ('每回合' + statusObj.dmg + '伤'));
+    else if (en ? meta.descEn : meta.descZh) notes.push(en ? meta.descEn : meta.descZh);
+    return parts.join('') + (notes.length ? (en ? ' (' + notes.join(' · ') + ')' : '（' + notes.join(' · ') + '）') : '');
+  }
+
+  function buildTurnOrderEntries(combat, limit, opts) {
     limit = limit || 6;
     if (!combat || combat.status !== 'ongoing' || !Array.isArray(combat.turnQueue)) return [];
+    const en = isEnLocale(opts);
     const heroes = Array.isArray(combat.heroes) ? combat.heroes : [];
     const enemies = Array.isArray(combat.enemies) ? combat.enemies : [];
     const out = [];
@@ -12959,11 +13101,13 @@
         isHero = false;
       }
       if (!u || u.dead || u.isCorpse) continue;
-      const _en = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') || (typeof localStorage !== 'undefined' && localStorage.getItem('overload_dd_lang') === 'en');
       const spd = (u.stats && Number.isFinite(u.stats.spd)) ? u.stats.spd : (Number.isFinite(u.spd) ? u.spd : 5);
+      const dispName = en
+        ? String(u.en_name || u.name_en || u.enName || u.zh_name || u.id || 'Unit')
+        : String(u.zh_name || u.id || '单位');
       out.push({
         uid: u.uid,
-        name: _en ? String(u.en_name || u.zh_name || u.id || 'Unit') : String(u.zh_name || u.id || '单位'),
+        name: dispName,
         isHero: isHero,
         isCurrent: out.length === 0,
         spd: spd,
@@ -12973,7 +13117,7 @@
     return out;
   }
 
-  function renderTurnOrderStrip(combat) {
+  function renderTurnOrderStrip(combat, opts) {
     if (typeof document === 'undefined') return null;
     const host = document.getElementById('hudCenterCol');
     if (!host) return null;
@@ -12986,26 +13130,27 @@
       host.insertBefore(strip, host.firstChild);
     }
 
-    const entries = buildTurnOrderEntries(combat, 6);
+    const en = isEnLocale(opts);
+    const entries = buildTurnOrderEntries(combat, 6, opts);
     if (!entries.length) {
       strip.style.display = 'none';
       strip.innerHTML = '';
       return { visible: false, count: 0 };
     }
 
-    const _en = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') || (typeof localStorage !== 'undefined' && localStorage.getItem('overload_dd_lang') === 'en');
     strip.style.display = 'flex';
+    const spdLbl = en ? 'SPD ' : '速度 ';
     const pills = entries.map(function (e, idx) {
       const bg = e.isHero ? 'rgba(59,130,246,0.24)' : 'rgba(225,29,72,0.26)';
       const bd = e.isCurrent ? '#fde047' : (e.isHero ? 'rgba(96,165,250,0.55)' : 'rgba(251,113,133,0.55)');
       const tag = e.isCurrent ? '▶ ' : (idx + 1) + '.';
       return (
-        '<span title="' + e.name + (_en ? ' · SPD ' : ' · 速度 ') + e.spd + ' · HP ' + e.hpPct + '%" ' +
+        '<span title="' + e.name + ' · ' + spdLbl + e.spd + ' · HP ' + e.hpPct + '%" ' +
         'style="display:inline-flex;align-items:center;gap:3px;white-space:nowrap;padding:2px 6px;border-radius:99px;background:' + bg + ';border:1.5px solid ' + bd + ';color:#f8fafc;font-weight:' + (e.isCurrent ? '900' : '700') + ';">' +
         tag + e.name + ' <em style="font-style:normal;color:#fde68a;font-size:10px;">⚡' + e.spd + '</em></span>'
       );
     }).join('');
-    strip.innerHTML = '<span style="color:#c4b5fd;font-weight:800;white-space:nowrap;margin-right:2px;">' + (_en ? '⏱️ Order' : '⏱️ 顺位') + '</span>' + pills;
+    strip.innerHTML = '<span style="color:#c4b5fd;font-weight:800;white-space:nowrap;margin-right:2px;">' + (en ? '⏱️ Order' : '⏱️ 顺位') + '</span>' + pills;
     return { visible: true, count: entries.length };
   }
 
@@ -13019,7 +13164,7 @@
   global.DDTurnOrderStatusUX = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_squad_power_gear.js === */
 /* M5_R48: Squad Combat Power Readout & 1-Tap Full-Party Auto-Equip */
 (function (global) {
@@ -13178,7 +13323,7 @@
   global.DDSquadPowerGear = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_expedition_readiness_guard.js === */
 /* ============================================================================
    M5_R50: Expedition Readiness Guard & 1-Tap Tavern/Sanitarium Redirect
@@ -13368,7 +13513,7 @@
     renderReadinessGuardBar: renderReadinessGuardBar,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_vault_batch_salvage.js === */
 /* ============================================================================
    M5_R51: Blacksmith Vault Batch-Salvage & Rarity Quick-Filter
@@ -13512,8 +13657,19 @@
     var btn = document.getElementById('btnBatchSalvageVault');
     if (btn) {
       btn.onclick = function () {
-        var res = executeBatchSalvage(G, eqById, global._ddSalvageMaxTier || 'rare');
-        if (typeof o.onSalvaged === 'function') o.onSalvaged(res);
+        var runSalvage = function () {
+          var res = executeBatchSalvage(G, eqById, global._ddSalvageMaxTier || 'rare');
+          if (typeof o.onSalvaged === 'function') o.onSalvaged(res);
+        };
+        if (typeof global.openConfirmModal === 'function') {
+          global.openConfirmModal(
+            isEn ? '♻️ Confirm Batch Vault Salvage?' : '♻️ 确认批量分解仓库低阶装备？',
+            isEn ? ('Salvage ' + prev.count + ' unprotected low-tier items for +' + prev.gold + 'G and +' + prev.ore + ' Ore?') : ('即将批量分解 ' + prev.count + ' 件未保护装备，预计获得 +' + prev.gold + '🪙 与 +' + prev.ore + ' 精铁，确认执行？'),
+            runSalvage
+          );
+        } else {
+          runSalvage();
+        }
       };
     }
     return prev;
@@ -13527,7 +13683,7 @@
     renderVaultSalvageBar: renderVaultSalvageBar,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_squad_recovery_bar.js === */
 /* ============================================================================
    M5_R52: One-Tap Squad Recovery & Cost Preview (Sanitarium + Tavern)
@@ -13781,7 +13937,7 @@
     renderTavernRecoveryBar: renderTavernRecoveryBar,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_expedition_intel_bar.js === */
 /* ============================================================================
    M5_R53: Expedition Difficulty Intel & Supply Fee Preview Bar
@@ -13937,7 +14093,7 @@
     renderExpeditionIntelBar: renderExpeditionIntelBar,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_guild_squad_upgrade.js === */
 /* ============================================================================
    M5_R54: Guild One-Tap Squad Skill Upgrade Bar
@@ -14113,7 +14269,7 @@
     renderGuildSquadUpgradeBar: renderGuildSquadUpgradeBar,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_roster_filter_bar.js === */
 /* ============================================================================
    M5_R55: Roster Filter, Smart Sort & Healthy Squad Auto-Fill Bar
@@ -14328,7 +14484,7 @@
     renderRosterToolbar: renderRosterToolbar,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_codex_quick_search.js === */
 /**
  * Overload: Chibi-Dungeon — M5_R56 Codex Quick Search & Multi-Tab Filter Bar
@@ -14639,7 +14795,7 @@
 
   initBindings();
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_dungeon_loot_summary.js === */
 /**
  * Overload: Chibi-Dungeon — M5_R57 Dungeon Loot Haul Summary, Rarity Color-Coding & Live Bag Counter
@@ -14842,7 +14998,7 @@
     syncLootTabBadge: syncLootTabBadge
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_floor_intel_hud.js === */
 /**
  * Overload: Chibi-Dungeon — M5_R58 Dungeon Floor Intel & Adjacent Room Quick-Travel Bar
@@ -15061,7 +15217,7 @@
     mountFloorIntel: mountFloorIntel
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_supply_triage_bar.js === */
 /**
  * Overload: Chibi-Dungeon — M5_R59 Dungeon Supply Target Selector & Smart Triage Strip
@@ -15303,7 +15459,7 @@
     mountSupplyTriage: mountSupplyTriage
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_settings_save_summary.js === */
 /**
  * Overload: Chibi-Dungeon — M5_R60 Settings Save Health Snapshot & Active Mod Impact Summary Bar
@@ -15474,7 +15630,7 @@
     mount: mount
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_blacksmith_batch_enhance.js === */
 /**
  * Overload: Chibi-Dungeon — M5_R61 Blacksmith One-Tap Hero Gear Batch-Enhance (+1 All) Bar
@@ -15735,7 +15891,7 @@
     mount: mount
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_region_card_intel.js === */
 /* M5_R62: Expedition 7-Region Card Boss, Set-Drop & Torch-Drain Tactical Intel
  * Enriches each region card inside #regionMapGrid with:
@@ -16034,7 +16190,7 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_hamlet_facility_preview.js === */
 /* M5_R63: Hamlet Facility Next-Level Preview, Resource Shortage Readout & 44px Touch Upgrade Enhancement
  * Enriches #hamletFacilitiesBar rendered by renderHamletFacilitiesBar():
@@ -16256,7 +16412,7 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_party_synergy_and_rank_bar.js === */
 /* M5_R64: Party Formation Fit, Affiliation Aura Breakdown & One-Tap Optimal Rank Auto-Sort Bar
  * Mounts #ddPartySynergyRankBar right above #rosterGrid (without touching .hamlet-footer height):
@@ -16573,7 +16729,7 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_hero_path_delta_and_party_strip.js === */
 /* M5_R65: Hero Path Party Quick-Switch Strip & Live Stat-Delta Comparison Chips
  * Enriches #campHeroPathsSection rendered by renderCampHeroPathsSection():
@@ -16848,7 +17004,7 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_campfire_triage_advisor.js === */
 /* M5_R66: Dungeon Campfire Squad Triage Strip & One-Tap Smart Camp Plan
  * Enriches the active campfire card inside renderExplorationProp() when exp.activeCamp is open:
@@ -17096,7 +17252,7 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_blacksmith_reforge_diff.js === */
 /* M5_R67: Blacksmith Affix Reforge Before/After Diff Strip, Affordable Rolls Counter & 44px Lock Pills
  * Enriches the 'reforge' sub-tab inside renderBlacksmith():
@@ -17341,7 +17497,7 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_prep_ward_polish.js === */
 /* M5_R68: Sanitarium One-Tap Squad Resistance Tonic (+12% RES),
  * Tavern Weekly Rest Capacity & Stress Risk Triage Strip, Party-First Badges & 44px Facility Touch Targets.
@@ -17682,7 +17838,7 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_codex_browser.js === */
 /* M5_R69: Interactive 4-Tab Codex Browser (Terms / Equipment Sets / Class Relics / Boss Compendium)
  * Upgrades #glossaryModal (#tabCodex / #btnGlossaryHamlet) with:
@@ -17728,16 +17884,22 @@
       };
     }) : [];
 
+    var enMode = Boolean(s.isEn || (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')));
     var rawSets = Array.isArray(s.DD_SETS) ? s.DD_SETS : [];
     var sets = rawSets.filter(Boolean).map(function (it) {
       var tags = [];
-      if (it.regionZh) tags.push(it.regionZh);
-      else if (it.isClassSet) tags.push('职业专属');
+      if (enMode) {
+        if (it.regionEn || it.region) tags.push(it.regionEn || String(it.region).replace(/_/g, ' '));
+        else if (it.isClassSet) tags.push('Class Exclusive');
+      } else {
+        if (it.regionZh) tags.push(it.regionZh);
+        else if (it.isClassSet) tags.push('职业专属');
+      }
       if (it.elem) tags.push(String(it.elem).toUpperCase());
       return {
         id: it.id || '',
-        title: it.zh || it.en || it.id || '套装',
-        desc: it.desc || '',
+        title: enMode ? (it.en || it.zh || it.id || 'Set') : (it.zh || it.en || it.id || '套装'),
+        desc: enMode ? (it.enDesc || it.descEn || it.desc || '') : (it.desc || ''),
         tags: tags,
       };
     });
@@ -17747,15 +17909,15 @@
     var relics = relicKeys.map(function (k) {
       var it = relicObj[k] || {};
       var pieces = [];
-      if (it.amuletName) pieces.push('护符：' + it.amuletName);
-      if (it.sigName) pieces.push('信物：' + it.sigName);
-      var desc = (pieces.length ? (pieces.join(' · ') + ' — ') : '') + (it.desc || '2件套激活英雄专属质变机制。');
+      if (it.amuletName) pieces.push((enMode ? 'Amulet: ' : '护符：') + (enMode ? (it.amuletNameEn || it.amuletName) : it.amuletName));
+      if (it.sigName) pieces.push((enMode ? 'Signet: ' : '信物：') + (enMode ? (it.sigNameEn || it.sigName) : it.sigName));
+      var desc = (pieces.length ? (pieces.join(' · ') + ' — ') : '') + (enMode ? (it.enDesc || it.descEn || it.desc || '2pc activates hero signature mechanic.') : (it.desc || '2件套激活英雄专属质变机制。'));
       var tags = [];
-      if (it.heroZh) tags.push(it.heroZh);
+      if (enMode ? (it.heroEn || it.heroZh) : it.heroZh) tags.push(enMode ? (it.heroEn || it.heroZh) : it.heroZh);
       if (it.elem) tags.push(String(it.elem).toUpperCase());
       return {
         id: it.setId || k,
-        title: it.zh || k,
+        title: enMode ? (it.en || it.zh || k) : (it.zh || k),
         desc: desc,
         tags: tags,
       };
@@ -17765,19 +17927,22 @@
     var bosses = rawMonsters.filter(function (m) {
       return m && (m.tier === 'boss' || m.isBoss || m.archetype === 'apex_boss');
     }).map(function (m) {
-      var regName = regionMap[m.region] || m.factionZh || m.region || '';
+      var regName = enMode
+        ? (m.regionEn || (m.region ? String(m.region).replace(/_/g, ' ') : ''))
+        : (regionMap[m.region] || m.factionZh || m.region || '');
       var tags = [];
       if (regName) tags.push(regName);
-      if (m.archetypeZh) tags.push(m.archetypeZh);
-      if (m.actionsPerTurn && m.actionsPerTurn > 1) tags.push(m.actionsPerTurn + '动/回合');
+      if (enMode ? (m.archetypeEn || m.archetype) : m.archetypeZh) tags.push(enMode ? (m.archetypeEn || m.archetype) : m.archetypeZh);
+      if (m.actionsPerTurn && m.actionsPerTurn > 1) tags.push(m.actionsPerTurn + (enMode ? ' Act/T' : '动/回合'));
       var skNames = Array.isArray(m.skills)
-        ? m.skills.slice(0, 3).map(function (sk) { return sk && (sk.zh || sk.name || sk.id); }).filter(Boolean)
+        ? m.skills.slice(0, 3).map(function (sk) { return sk && (enMode ? (sk.en || sk.nameEn || sk.name || sk.id) : (sk.zh || sk.name || sk.id)); }).filter(Boolean)
         : [];
-      var desc = (m.en_name ? (m.en_name + ' · ') : '') +
-        (skNames.length ? ('代表技能：' + skNames.join(' / ')) : (m.factionZh || '区域首领'));
+      var desc = enMode
+        ? (skNames.length ? ('Signature Skills: ' + skNames.join(' / ')) : (m.factionEn || 'Regional Boss'))
+        : ((m.en_name ? (m.en_name + ' · ') : '') + (skNames.length ? ('代表技能：' + skNames.join(' / ')) : (m.factionZh || '区域首领')));
       return {
         id: m.id || '',
-        title: m.zh_name || m.en_name || m.id || 'Boss',
+        title: enMode ? (m.en_name || m.zh_name || m.id || 'Boss') : (m.zh_name || m.en_name || m.id || 'Boss'),
         desc: desc,
         tags: tags,
       };
@@ -18021,7 +18186,7 @@
     }
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_stagecoach_recruit_advisor.js === */
 /* Overload Chibi-Dungeon — M5_R70 Stagecoach Recruit Advisor
  * Pure-data recruit fit scoring against real DD_HEROES/DD_REACTIONS + ownership/role/synergy chips + live filter bar.
@@ -18623,7 +18788,7 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_stairs_and_peddler_advisor.js === */
 /* Overload Chibi-Dungeon — M5_R71 Abyss Stairs Risk Advisor & Peddler Stock Bar
  * Pure-data descent readiness assessment (Safe / Caution / Extract) + 1-tap stair ration heal + peddler live inventory shortage bar.
@@ -19021,7 +19186,7 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_corridor_hazard_intel.js === */
 /* Overload Chibi-Dungeon — M5_R72 Corridor Hazard & Track Intel
  * Pure-data consequence previews for Collapsed Rubble (obstacle), Floor Trap (trap), and Corridor Track progress pill.
@@ -19313,7 +19478,7 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_combat_tactical_preview.js === */
 /* M5_R76: Real-Time Skill Tactical Preview Bar + Post-Defeat Build Diagnostic Advisor (Standalone Additive Module) */
 (function (global) {
@@ -19690,8 +19855,10 @@
       '</div>' +
       '<div class="dd-wipe-root-cause">' + rootLine + '</div>' +
       tips.map(function (t) { return '<div class="dd-defeat-advisor-item">' + t + '</div>'; }).join('');
+    var bodyWrap = host.querySelector('.prop-card-body');
     var actions = host.querySelector('.prop-actions');
-    if (actions) host.insertBefore(box, actions);
+    if (bodyWrap) bodyWrap.appendChild(box);
+    else if (actions) host.insertBefore(box, actions);
     else host.appendChild(box);
     return true;
   }
@@ -19732,7 +19899,7 @@
   global.DDCombatTacticalPreview = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_victory_mvp_summary.js === */
 /* M5_R77: Victory Battle Telemetry & MVP Summary Card (Standalone Additive UI Module) */
 (function (global) {
@@ -19952,7 +20119,7 @@
   global.DDVictoryMvpSummary = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_embark_readiness_banner.js === */
 /* M5_R78: Hamlet Pre-Embark Squad Readiness & Elemental Coverage Strip (Standalone Additive Module) */
 (function (global) {
@@ -20103,7 +20270,7 @@
   global.DDEmbarkReadinessBanner = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_torch_tier_intel.js === */
 /* M5_R79: Dungeon Torch Light-Tier Real-Time Modifiers & Threshold Popover (Standalone Additive Module) */
 (function (global) {
@@ -20329,7 +20496,7 @@
   global.DDTorchTierIntel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_sanctuary_evo_advisor.js === */
 /* M5_R80: Sanctuary Evolution Progress & Squad Unspent-Evo Advisor (Standalone Additive Module) */
 (function (global) {
@@ -20485,7 +20652,7 @@
   global.DDSanctuaryEvoAdvisor = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_gear_compare_delta.js === */
 /* M5_R81: Blacksmith Selected-Hero Gear Gap & Vault Item Delta Comparator (Standalone Additive Module) */
 (function (global) {
@@ -20707,7 +20874,7 @@
   global.DDGearCompareDelta = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_m5_r93_mobile_subtraction.js === */
 /* M5_B07D_R93: Mobile First-Screen Subtraction & First-3-Minutes Clean UX
  * Strictly mobile-scoped (<= 768px). Preserves 100% of features via 1-tap <details> folds
@@ -20800,7 +20967,7 @@
             moveIntoFold(
               el,
               'ddMobRosterToolsFold',
-              '⚙️ 编队预设与花名册筛选（点击展开）',
+              ((window.DD_LANG === 'en' || window.__DD_LANG === 'en' || (document.documentElement && /^en/i.test(document.documentElement.lang || '')) || (document.getElementById('btnLangHamlet') && /中文/.test(document.getElementById('btnLangHamlet').textContent || ''))) ? '⚙️ Party Presets & Roster Filters (Tap to expand)' : '⚙️ 编队预设与花名册筛选（点击展开）'),
               secSc,
               rosterGrid
             );
@@ -20826,7 +20993,7 @@
           moveIntoFold(
             el,
             'ddMobExpTelemetryFold',
-            '📊 战力评估、成就与新手进度（点击展开）',
+            ((window.DD_LANG === 'en' || window.__DD_LANG === 'en' || (document.documentElement && /^en/i.test(document.documentElement.lang || '')) || (document.getElementById('btnLangHamlet') && /中文/.test(document.getElementById('btnLangHamlet').textContent || ''))) ? '📊 Power Rating, Achievements & Guide (Tap to expand)' : '📊 战力评估、成就与新手进度（点击展开）'),
             secExp,
             anchorBefore
           );
@@ -20884,7 +21051,7 @@
 
   window.DDM5R93MobileSubtraction = { apply: applyMobileSubtraction };
 })();
-
+;
 /* === MODULE: dd_rpg/dd_abyss_prestige.js === */
 /* M5_R42: Abyssal Uncapped Resource Sink & Post-Champion-3 Prestige Soft-Reset Legacy Talents */
 (function (global) {
@@ -21099,6 +21266,7 @@
     ensureState(G);
     const spec = getVeteranRecruitSpec(G, tierLv);
     if (!G || !hero || !spec) return { ok: false, reason: '无效老兵征召档位' };
+    if (Array.isArray(G.roster) && G.roster.some(function (x) { return x && x.id === hero.id; })) return { ok: false, reason: '该英雄已在营地名册中，不可重复征召' };
     if (!spec.unlocked) return { ok: false, reason: '尚未解锁 ' + spec.zh };
     if ((G.heirlooms || 0) < spec.heirlooms) return { ok: false, reason: '传家宝不足', need: spec.heirlooms };
     G.heirlooms = Math.max(0, (G.heirlooms || 0) - spec.heirlooms);
@@ -21422,9 +21590,20 @@
     const resetBtn = card.querySelector('#btnTriggerPrestigeReset');
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
-        const res = performPrestigeReset(G);
-        if (res.ok) persistLive();
-        renderAbyssPrestigePanel();
+        const runReset = function () {
+          const res = performPrestigeReset(G);
+          if (res.ok) persistLive();
+          renderAbyssPrestigePanel();
+        };
+        if (typeof global.openConfirmModal === 'function') {
+          global.openConfirmModal(
+            en ? '👑 Confirm Prestige Soft-Reset?' : '👑 确认执行荣耀软重置？',
+            en ? 'Campaign progress and vault will be soft-reset while keeping Legacy Talents and granting Legacy Seals.' : '将软重置当前周目进度与仓库，永久保留传承天赋并获得荣耀印记，确认执行？',
+            runReset
+          );
+        } else {
+          runReset();
+        }
       });
     }
   }
@@ -21481,9 +21660,9 @@
   global.DDAbyssPrestige = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_changelog_and_funnel.js === */
-/* M5_R43: Version Changelog Modal & 100% Local Anonymous Funnel Stats Panel */
+/* M5_R43 + M6_B18_R181: Bilingual Version Changelog Modal & 100% Local Anonymous Funnel Stats Panel */
 (function (global) {
   'use strict';
 
@@ -21492,74 +21671,129 @@
   const LS_FUNNEL = 'dd_local_funnel_v1';
   const SESSION_BOOT_TS = Date.now();
 
+  function _isCfEn() {
+    try {
+      if (global && global.__DD_LANG__ === 'en') return true;
+      if (global && global.G && global.G.lang === 'en') return true;
+      if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+      if (typeof localStorage !== 'undefined' && (localStorage.getItem('overload_dd_lang_v1') === 'en' || localStorage.getItem('dd_lang') === 'en')) return true;
+    } catch (_) {}
+    return false;
+  }
+
   const CHANGELOG_ENTRIES = [
     {
       version: 'v5.43',
       tag: '最新',
+      tagEn: 'Latest',
       titleZh: '版本更新日志 & 本地匿名漏斗统计 + 三端视觉复检',
+      titleEn: 'Changelog Modal, Local Anonymous Funnel & 3-Viewport QA',
       itemsZh: [
         '新增版本更新日志弹窗与新版本未读提示，方便随时查阅迭代内容。',
         '新增 100% 本地离线匿名漏斗统计面板（零网络上报），记录首战耗时与 5 步转化里程碑，支持一键清空。',
         '完成竖屏手机（390×844）、横屏手机（844×390）与桌面端（1280×800）三端全流程实机视觉复检。',
       ],
+      itemsEn: [
+        'Added version changelog modal with unread badge so patch notes are always one tap away.',
+        'Added 100% offline local funnel stats (zero network calls) tracking time-to-first-battle and 5 core milestones with one-click reset.',
+        'Verified full gameplay across mobile portrait (390×844), mobile landscape (844×390), and desktop (1280×800).',
+      ],
     },
     {
       version: 'v5.42',
       tag: '终局循环',
+      tagEn: 'Endgame',
       titleZh: '深渊熔炉无上限消耗 & 冠军 3 通荣耀软重置',
+      titleEn: 'Uncapped Abyss Forge Sinks & 3-Clear Prestige Soft Reset',
       itemsZh: [
         '冒险者工会新增 4 项无上限深渊熔炉强化（深渊锋刃/血契/疾影/聚宝），指数消耗冗余金币、精铁与传家宝。',
         '击败冠军/暗黑首领满 3 次可触发荣耀软重置，永久保留并解锁 5 项先祖传承天赋。',
+      ],
+      itemsEn: [
+        'Added 4 uncapped Abyss Forge upgrades in the Guild to sink surplus Gold, Ore, and Heirlooms.',
+        'Clear Champion/Darkest Bosses 3 times to unlock Prestige Soft Reset and 5 permanent Legacy talents.',
       ],
     },
     {
       version: 'v5.41',
       tag: '性能架构',
+      tagEn: 'Perf',
       titleZh: '零 GC 浮字/粒子对象池 & 主入口模块解耦',
+      titleEn: 'Zero-GC Float/Particle Pools & Modular App Split',
       itemsZh: [
         '24 节点预分配 DOM 浮字池与 180 槽位扁平 Canvas 粒子池上线，切后台/空闲自动暂停。',
         '主入口 index.html 从 7,172 行精简至 442 行，核心状态、地牢地图与战斗 HUD 彻底解耦。',
+      ],
+      itemsEn: [
+        'Shipped 24-node DOM floating-text pool and 180-slot Canvas particle pool with automatic background pause.',
+        'Slimmed index.html from 7,172 lines to 442 lines by decoupling core state, dungeon map, and combat HUD.',
       ],
     },
     {
       version: 'v5.40',
       tag: '加载提速',
+      tagEn: 'Speed',
       titleZh: '脚本打包、背景图重压缩与 WebP 图标图集合并',
+      titleEn: 'Script Bundling, Background Compression & WebP Atlases',
       itemsZh: [
         '首屏同步脚本合并至 5 个以内请求，5 张超大图压缩至 220KB 以内，446 张散碎图标合并为 10 张 WebP 图集。',
+      ],
+      itemsEn: [
+        'Consolidated startup scripts to <=5 bundles, compressed hero backdrops under 220KB, and packed 446 icons into 10 WebP atlases.',
       ],
     },
     {
       version: 'v5.39',
       tag: '每日挑战',
+      tagEn: 'Daily',
       titleZh: '确定性每日种子、8 套战术词缀与战报长图分享',
+      titleEn: 'Deterministic Daily Seed, 8 Tactical Mutators & Share Cards',
       itemsZh: [
         '接入 Mulberry32 确定性随机数驱动同日同图同遭遇，8 套每日词缀全部接入真实战斗结算。',
         '支持 OCD1 构筑分享码与 540×960 战报长图导出。',
+      ],
+      itemsEn: [
+        'Powered shared daily runs via Mulberry32 PRNG with 8 combat-active tactical mutators.',
+        'Added OCD1 build share codes and 540×960 battle report image export.',
       ],
     },
     {
       version: 'v5.38',
       tag: '离线安全',
+      tagEn: 'Offline',
       titleZh: 'PWA 离线缓存、IndexedDB 三槽位快照与 LZ77 存档码',
+      titleEn: 'PWA Offline Cache, 3-Slot IndexedDB Snapshots & LZ77 Codes',
       itemsZh: [
         'Service Worker 完整预缓存启动资源与图集，支持断网游玩与三槽位历史快照回滚。',
+      ],
+      itemsEn: [
+        'Service Worker precaches startup assets and atlases for full offline play with 3-slot snapshot rollback.',
       ],
     },
     {
       version: 'v5.37',
       tag: '首屏体验',
+      tagEn: 'Onboarding',
       titleZh: '新档渐进解锁、1 键 3 秒进首战与长按详情抽屉',
+      titleEn: 'Progressive Unlock, 1-Tap First Battle & Long-Press Drawer',
       itemsZh: [
         '首屏按钮精简至 12 个以内，新增 1 键直达首战与 350ms 长按悬浮详情抽屉。',
+      ],
+      itemsEn: [
+        'Streamlined first-screen controls to <=12 actions with 1-tap battle entry and a 350ms long-press detail drawer.',
       ],
     },
     {
       version: 'v5.36',
       tag: '触控手感',
+      tagEn: 'Touch UX',
       titleZh: '移动端 44px 实体热区、防误触保护与 120Hz 帧率适配',
+      titleEn: '44px Mobile Hit Targets, Mistap Guards & 120Hz Timing Fix',
       itemsZh: [
         '全界面按钮物理热区不小于 44×44px 且零重叠，切后台自动静音暂停，修复高刷屏动画倍速问题。',
+      ],
+      itemsEn: [
+        'Enforced >=44×44px zero-overlap touch targets, auto-mute on tab hide, and delta-time normalization for 120Hz displays.',
       ],
     },
   ];
@@ -21658,11 +21892,11 @@
       raw: f,
       avgFirstBattleMs: avgFirstBattleMs,
       steps: [
-        { id: 'sessions', labelZh: '启动会话', count: f.sessions, ratePct: f.sessions > 0 ? 100 : 0 },
-        { id: 'first_battle', labelZh: '首战开打', count: f.firstBattleSessions, ratePct: pct(f.firstBattleSessions) },
-        { id: 'battle_win', labelZh: '战斗获胜', count: f.battlesWon, ratePct: pct(Math.min(f.sessions, f.battlesWon)) },
-        { id: 'boss_slain', labelZh: '斩杀首领', count: f.bossesSlain, ratePct: pct(Math.min(f.sessions, f.bossesSlain)) },
-        { id: 'prestige', labelZh: '荣耀转生', count: f.prestigeResets, ratePct: pct(Math.min(f.sessions, f.prestigeResets)) },
+        { id: 'sessions', labelZh: '启动会话', labelEn: 'Sessions Started', count: f.sessions, ratePct: f.sessions > 0 ? 100 : 0 },
+        { id: 'first_battle', labelZh: '首战开打', labelEn: 'First Battle Entered', count: f.firstBattleSessions, ratePct: pct(f.firstBattleSessions) },
+        { id: 'battle_win', labelZh: '战斗获胜', labelEn: 'Battles Won', count: f.battlesWon, ratePct: pct(Math.min(f.sessions, f.battlesWon)) },
+        { id: 'boss_slain', labelZh: '斩杀首领', labelEn: 'Bosses Slain', count: f.bossesSlain, ratePct: pct(Math.min(f.sessions, f.bossesSlain)) },
+        { id: 'prestige', labelZh: '荣耀转生', labelEn: 'Prestige Resets', count: f.prestigeResets, ratePct: pct(Math.min(f.sessions, f.prestigeResets)) },
       ],
     };
   }
@@ -21680,35 +21914,51 @@
     if (typeof document === 'undefined') return;
     const btn = document.getElementById('btnOpenChangelogFunnel');
     if (!btn) return;
+    const en = _isCfEn();
     const unread = hasUnreadChangelog();
+    const lbl = en ? '📜 Log/Stats' : '📜 日志/统计';
     btn.innerHTML = unread
-      ? '📜 日志/统计 <span style="display:inline-block;padding:1px 5px;border-radius:99px;background:#f43f5e;color:#fff;font-size:10px;font-weight:900;margin-left:3px;">NEW</span>'
-      : '📜 日志/统计 (' + CURRENT_VERSION + ')';
+      ? lbl + ' <span style="display:inline-block;padding:1px 5px;border-radius:99px;background:#f43f5e;color:#fff;font-size:10px;font-weight:900;margin-left:3px;">NEW</span>'
+      : lbl + ' (' + CURRENT_VERSION + ')';
   }
 
   let _activeTab = 'changelog';
 
   function renderModalContent() {
     if (typeof document === 'undefined') return;
+    const en = _isCfEn();
     const body = document.getElementById('ddChangelogFunnelBody');
     const tabLog = document.getElementById('ddTabChangelog');
     const tabFun = document.getElementById('ddTabFunnel');
+    const titleEl = document.getElementById('ddChangelogModalTitle');
     if (!body) return;
 
-    if (tabLog) tabLog.className = 'q-btn ' + (_activeTab === 'changelog' ? 'q-btn-gold' : '');
-    if (tabFun) tabFun.className = 'q-btn ' + (_activeTab === 'funnel' ? 'q-btn-gold' : '');
+    if (titleEl) {
+      titleEl.textContent = en
+        ? ('📜 Changelog & Local Stats (' + CURRENT_VERSION + ')')
+        : ('📜 版本日志 & 本地漏斗 (' + CURRENT_VERSION + ')');
+    }
+    if (tabLog) {
+      tabLog.className = 'q-btn ' + (_activeTab === 'changelog' ? 'q-btn-gold' : '');
+      tabLog.textContent = en ? '📜 Changelog' : '📜 更新日志';
+    }
+    if (tabFun) {
+      tabFun.className = 'q-btn ' + (_activeTab === 'funnel' ? 'q-btn-gold' : '');
+      tabFun.textContent = en ? '📊 Local Funnel' : '📊 本地漏斗统计';
+    }
 
     if (_activeTab === 'changelog') {
       body.innerHTML = CHANGELOG_ENTRIES.map(function (entry) {
-        const lis = entry.itemsZh.map(function (t) {
+        const list = en ? (entry.itemsEn || entry.itemsZh) : entry.itemsZh;
+        const lis = list.map(function (t) {
           return '<li style="margin:4px 0;line-height:1.45;color:#e2e8f0;">' + t + '</li>';
         }).join('');
         return (
           '<div style="padding:11px 12px;margin-bottom:10px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(168,85,247,0.34);">' +
             '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">' +
               '<span style="padding:2px 8px;border-radius:99px;background:#7c3aed;color:#fff;font-weight:900;font-size:11.5px;">' + entry.version + '</span>' +
-              '<span style="padding:2px 7px;border-radius:99px;background:rgba(250,204,21,0.18);color:#fde047;font-weight:800;font-size:11px;">' + entry.tag + '</span>' +
-              '<strong style="font-size:13.5px;color:#fff;">' + entry.titleZh + '</strong>' +
+              '<span style="padding:2px 7px;border-radius:99px;background:rgba(250,204,21,0.18);color:#fde047;font-weight:800;font-size:11px;">' + (en ? (entry.tagEn || entry.tag) : entry.tag) + '</span>' +
+              '<strong style="font-size:13.5px;color:#fff;">' + (en ? (entry.titleEn || entry.titleZh) : entry.titleZh) + '</strong>' +
             '</div>' +
             '<ul style="margin:0;padding-left:18px;font-size:12px;">' + lis + '</ul>' +
           '</div>'
@@ -21717,13 +21967,13 @@
     } else {
       const sum = getFunnelSummary();
       const f = sum.raw;
-      const avgSec = sum.avgFirstBattleMs > 0 ? (sum.avgFirstBattleMs / 1000).toFixed(1) + 's' : '暂无';
+      const avgSec = sum.avgFirstBattleMs > 0 ? (sum.avgFirstBattleMs / 1000).toFixed(1) + 's' : (en ? 'N/A' : '暂无');
       const bars = sum.steps.map(function (st) {
         return (
           '<div style="margin-bottom:9px;">' +
             '<div style="display:flex;justify-content:space-between;font-size:12px;color:#e2e8f0;margin-bottom:4px;">' +
-              '<span>' + st.labelZh + '</span>' +
-              '<span style="font-weight:800;color:#fde68a;">' + st.count + ' 次 (' + st.ratePct + '%)</span>' +
+              '<span>' + (en ? (st.labelEn || st.labelZh) : st.labelZh) + '</span>' +
+              '<span style="font-weight:800;color:#fde68a;">' + st.count + (en ? ' (' : ' 次 (') + st.ratePct + '%)</span>' +
             '</div>' +
             '<div style="height:10px;border-radius:99px;background:rgba(255,255,255,0.10);overflow:hidden;">' +
               '<div style="height:100%;width:' + st.ratePct + '%;background:linear-gradient(90deg,#8b5cf6,#ec4899);border-radius:99px;"></div>' +
@@ -21733,26 +21983,42 @@
       }).join('');
       body.innerHTML =
         '<div style="padding:10px 12px;border-radius:12px;background:rgba(16,185,129,0.12);border:1px solid rgba(52,211,153,0.35);font-size:12px;color:#a7f3d0;margin-bottom:12px;">' +
-          '🔒 100% 本地匿名统计：仅保存在当前浏览器 localStorage，零网络请求、零隐私上报。' +
+          (en
+            ? '🔒 100% Local Anonymous Stats: stored only in your browser localStorage — zero network requests, zero tracking.'
+            : '🔒 100% 本地匿名统计：仅保存在当前浏览器 localStorage，零网络请求、零隐私上报。') +
         '</div>' +
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px;">' +
-          '<div style="padding:9px;border-radius:10px;background:rgba(255,255,255,0.05);text-align:center;"><div style="font-size:11px;color:#cbd5e1;">平均进首战耗时</div><div style="font-size:16px;font-weight:900;color:#fde047;">' + avgSec + '</div></div>' +
-          '<div style="padding:9px;border-radius:10px;background:rgba(255,255,255,0.05);text-align:center;"><div style="font-size:11px;color:#cbd5e1;">累计战斗场次</div><div style="font-size:16px;font-weight:900;color:#93c5fd;">' + f.battlesStarted + '</div></div>' +
-          '<div style="padding:9px;border-radius:10px;background:rgba(255,255,255,0.05);text-align:center;"><div style="font-size:11px;color:#cbd5e1;">远征结算次数</div><div style="font-size:16px;font-weight:900;color:#86efac;">' + f.expeditionsSettled + '</div></div>' +
+          '<div style="padding:9px;border-radius:10px;background:rgba(255,255,255,0.05);text-align:center;"><div style="font-size:11px;color:#cbd5e1;">' + (en ? 'Avg Time to 1st Battle' : '平均进首战耗时') + '</div><div style="font-size:16px;font-weight:900;color:#fde047;">' + avgSec + '</div></div>' +
+          '<div style="padding:9px;border-radius:10px;background:rgba(255,255,255,0.05);text-align:center;"><div style="font-size:11px;color:#cbd5e1;">' + (en ? 'Total Battles' : '累计战斗场次') + '</div><div style="font-size:16px;font-weight:900;color:#93c5fd;">' + f.battlesStarted + '</div></div>' +
+          '<div style="padding:9px;border-radius:10px;background:rgba(255,255,255,0.05);text-align:center;"><div style="font-size:11px;color:#cbd5e1;">' + (en ? 'Expeditions Settled' : '远征结算次数') + '</div><div style="font-size:16px;font-weight:900;color:#86efac;">' + f.expeditionsSettled + '</div></div>' +
         '</div>' +
         '<div style="padding:11px 12px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.10);margin-bottom:12px;">' +
-          '<div style="font-weight:900;font-size:13px;color:#f5f0ff;margin-bottom:8px;">📊 5 步核心转化漏斗</div>' +
+          '<div style="font-weight:900;font-size:13px;color:#f5f0ff;margin-bottom:8px;">' + (en ? '📊 5-Step Core Funnel' : '📊 5 步核心转化漏斗') + '</div>' +
           bars +
         '</div>' +
         '<div style="display:flex;justify-content:flex-end;">' +
-          '<button type="button" id="btnResetLocalFunnel" class="q-btn q-btn-coral" style="min-height:44px;min-width:136px;font-size:12.5px;">🗑️ 清空本地统计</button>' +
+          '<button type="button" id="btnResetLocalFunnel" class="q-btn q-btn-coral" style="min-height:44px;min-width:136px;font-size:12.5px;">' + (en ? '🗑️ Clear Local Stats' : '🗑️ 清空本地统计') + '</button>' +
         '</div>';
 
       const resetBtn = document.getElementById('btnResetLocalFunnel');
       if (resetBtn) {
         resetBtn.addEventListener('click', function () {
-          resetFunnel();
-          renderModalContent();
+          const isEnNow = _isCfEn();
+          const doReset = function () {
+            resetFunnel();
+            renderModalContent();
+          };
+          if (typeof global.openConfirmModal === 'function') {
+            global.openConfirmModal(
+              isEnNow ? '🗑️ Clear Local Telemetry?' : '🗑️ 确认清空本地统计？',
+              isEnNow
+                ? 'This clears local funnel counters (battles, expeditions, sessions). Your game save is unaffected.'
+                : '将清空本地游玩转化统计（战斗场次、远征结算与会话计数），不影响游戏存档。',
+              doReset
+            );
+          } else {
+            doReset();
+          }
         });
       }
     }
@@ -21763,19 +22029,20 @@
     let modal = document.getElementById('ddChangelogFunnelModal');
     if (modal) return modal;
 
+    const en = _isCfEn();
     modal = document.createElement('div');
     modal.id = 'ddChangelogFunnelModal';
     modal.className = 'modal-backdrop hidden';
-    modal.style.cssText = 'position:fixed;inset:0;z-index:9990;background:rgba(8,6,18,0.82);display:flex;align-items:center;justify-content:center;padding:12px;';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:1200;background:rgba(8,6,18,0.82);display:flex;align-items:center;justify-content:center;padding:12px;';
     modal.innerHTML =
       '<div style="width:min(560px,96vw);max-height:86vh;display:flex;flex-direction:column;border-radius:16px;background:linear-gradient(160deg,#1a1233 0%,#100b22 100%);border:1.5px solid rgba(168,85,247,0.55);color:#f8fafc;overflow:hidden;">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 14px;border-bottom:1px solid rgba(255,255,255,0.12);">' +
-          '<strong style="font-size:15px;color:#fde68a;">📜 版本日志 & 本地漏斗 (' + CURRENT_VERSION + ')</strong>' +
+          '<strong id="ddChangelogModalTitle" style="font-size:15px;color:#fde68a;">' + (en ? ('📜 Changelog & Local Stats (' + CURRENT_VERSION + ')') : ('📜 版本日志 & 本地漏斗 (' + CURRENT_VERSION + ')')) + '</strong>' +
           '<button type="button" id="btnCloseChangelogFunnel" class="q-btn q-btn-coral" style="min-height:44px;min-width:44px;padding:0 12px;">✕</button>' +
         '</div>' +
         '<div style="display:flex;gap:8px;padding:10px 14px 6px;">' +
-          '<button type="button" id="ddTabChangelog" class="q-btn q-btn-gold" style="min-height:44px;flex:1;font-size:12.5px;">📜 更新日志</button>' +
-          '<button type="button" id="ddTabFunnel" class="q-btn" style="min-height:44px;flex:1;font-size:12.5px;">📊 本地漏斗统计</button>' +
+          '<button type="button" id="ddTabChangelog" class="q-btn q-btn-gold" style="min-height:44px;flex:1;font-size:12.5px;">' + (en ? '📜 Changelog' : '📜 更新日志') + '</button>' +
+          '<button type="button" id="ddTabFunnel" class="q-btn" style="min-height:44px;flex:1;font-size:12.5px;">' + (en ? '📊 Local Funnel' : '📊 本地漏斗统计') + '</button>' +
         '</div>' +
         '<div id="ddChangelogFunnelBody" style="padding:10px 14px 14px;overflow-y:auto;flex:1;"></div>' +
       '</div>';
@@ -21833,6 +22100,12 @@
     recordEvent('session_start');
     if (typeof document !== 'undefined') {
       mountSettingsEntryButton();
+      const langBtn = document.getElementById('btnLangHamlet');
+      if (langBtn) {
+        langBtn.addEventListener('click', function () {
+          if (typeof setTimeout === 'function') setTimeout(updateBadgeVisual, 60);
+        });
+      }
     }
   }
 
@@ -21860,7 +22133,7 @@
   global.DDChangelogFunnel = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-
+;
 /* === MODULE: dd_rpg/dd_audio_keyboard_ux.js === */
 /* M5_R44: Procedural WebAudio Combat Layering & Keyboard Shortcut Accessibility UX */
 (function (global) {
@@ -21946,6 +22219,12 @@
 
   function closeTopModal() {
     if (typeof document === 'undefined') return false;
+    const confirmM = document.getElementById('confirmActionModal');
+    if (confirmM && !confirmM.classList.contains('hidden')) {
+      if (typeof global.closeConfirmModal === 'function') global.closeConfirmModal();
+      else confirmM.classList.add('hidden');
+      return true;
+    }
     const overlay = document.getElementById('ddHotkeyOverlay');
     if (overlay && !overlay.classList.contains('hidden')) {
       overlay.classList.add('hidden');
@@ -21964,7 +22243,7 @@
     const closeMap = [
       ['settingsModal', 'btnCloseSettings'],
       ['fullMapModal', 'btnCloseFullMap'],
-      ['equipModal', 'btnCloseEquip'],
+      ['equipScreenView', 'btnCloseEquipScreen'],
     ];
     for (let i = 0; i < closeMap.length; i++) {
       const m = document.getElementById(closeMap[i][0]);
@@ -21980,7 +22259,7 @@
 
   function hasAnyOpenModal() {
     if (typeof document === 'undefined') return false;
-    const ids = ['ddHotkeyOverlay', 'ddChangelogFunnelModal', 'settingsModal', 'fullMapModal', 'equipModal'];
+    const ids = ['confirmActionModal', 'ddHotkeyOverlay', 'ddChangelogFunnelModal', 'ddShareCardModal', 'settingsModal', 'fullMapModal', 'equipScreenView'];
     return ids.some(function (id) {
       const el = document.getElementById(id);
       return Boolean(el && !el.classList.contains('hidden'));
@@ -22061,7 +22340,9 @@
   function handleKeydown(ev) {
     if (!ev || isEditableTarget(ev.target)) return { handled: false };
     if (ev.key === 'Escape') {
+      if (ev.defaultPrevented) return { handled: false };
       const closed = closeTopModal();
+      if (closed) { if (typeof ev.preventDefault === 'function') ev.preventDefault(); if (typeof ev.stopImmediatePropagation === 'function') ev.stopImmediatePropagation(); }
       return { handled: closed, action: 'close_modal' };
     }
     if (ev.key === '?' || (ev.shiftKey && ev.key === '/')) {
@@ -22130,3 +22411,4 @@
   global.DDAudioKeyboardUX = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
+;

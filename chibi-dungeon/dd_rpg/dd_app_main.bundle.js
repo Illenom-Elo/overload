@@ -1,4 +1,4 @@
-/* Overload Chibi-Dungeon — M6_B01_R149 Split App Bundle (3 modules) */
+/* Overload Chibi-Dungeon — M6_B08_R156 Split App Bundle (3 modules) */
 
 /* M5_R41 Module 1/3: Core State, Hamlet UI, Blacksmith & Expedition Setup */
 (function () {
@@ -172,8 +172,10 @@
 
   const SKILL_ELEMENT_ICON = { burn: '🔥', fire: '🔥', freeze: '❄️', ice: '❄️', shock: '⚡', thunder: '⚡', poison: '☠️', bleed: '🩸', sunder: '🔨', void: '🌀', curse: '🔮', water: '💧', wind: '🌪️', nature: '🌿', light: '✨', dark: '🌑' };
 
-  function rollStagecoachBatch(count) {
-    const pool = [...DD_HEROES];
+  function rollStagecoachBatch(count, rosterOverride) {
+    const activeRoster = Array.isArray(rosterOverride) ? rosterOverride : ((typeof G !== 'undefined' && G && Array.isArray(G.roster)) ? G.roster : []);
+    const ownedIds = new Set(activeRoster.filter(Boolean).map(h => h.id));
+    const pool = DD_HEROES.filter(h => h && !ownedIds.has(h.id));
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       const t = pool[i]; pool[i] = pool[j]; pool[j] = t;
@@ -381,8 +383,9 @@
           if (!parsed.week) parsed.week = 1;
           if (!parsed.lang) parsed.lang = 'zh';
           if (typeof parsed.forgeOre !== 'number') parsed.forgeOre = 36;
-          if (!Array.isArray(parsed.stagecoach)) parsed.stagecoach = rollStagecoachBatch(5);
-          parsed.roster.forEach(r => { if (r.id === 'llama_alpaca') r.zh_name = 'Muse 羊驼娘'; });
+          if (!Array.isArray(parsed.stagecoach)) parsed.stagecoach = rollStagecoachBatch(5, parsed.roster);
+          else { const _own = new Set((parsed.roster || []).filter(Boolean).map(x => x.id)); parsed.stagecoach = parsed.stagecoach.filter(h => h && !_own.has(h.id)); }
+          parsed.roster.forEach(r => { if (r.id === 'llama_alpaca') r.zh_name = 'Muse 羊驼娘'; if (r.id === 'claude_flame') r.zh_name = 'Claude 克劳德'; });
           return parsed;
         }
       }
@@ -398,7 +401,7 @@
     const vault = [];
     for (let i = 0; i < 6; i++) vault.push(DD_EQUIP_BY_REGION.northern_frost[i].id);
     for (let i = 0; i < 6; i++) vault.push(DD_EQUIP_BY_REGION.celtic_mists[i + 20].id);
-    return { saveId: 'dd_init_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8), saveSeq: 0, _starterGearV2Granted: true, gold: 820, forgeOre: 18, heirlooms: 8, bossRelics: 0, torches: 12, nextUid: 10, week: 1, lang: 'zh', facilities: { blacksmith: 1, guild: 1, sanitarium: 1, stagecoach: 1 }, craftedItems: [], bonds: {}, restingUids: [], graveyard: [], pendingResurrection: null, stagecoach: rollStagecoachBatch(5), roster, partyUids: roster.map(r => r.uid), vault, exp: null };
+    return { saveId: 'dd_init_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8), saveSeq: 0, _starterGearV2Granted: true, gold: 820, forgeOre: 18, heirlooms: 8, bossRelics: 0, torches: 12, nextUid: 10, week: 1, lang: 'zh', facilities: { blacksmith: 1, guild: 1, sanitarium: 1, stagecoach: 1 }, craftedItems: [], bonds: {}, restingUids: [], graveyard: [], pendingResurrection: null, stagecoach: rollStagecoachBatch(5, roster), roster, partyUids: roster.map(r => r.uid), vault, exp: null };
   }
 
   let G = loadSave();
@@ -2360,6 +2363,8 @@
     if (modal) modal.classList.add('hidden');
     _confirmCb = null;
   }
+  window.openConfirmModal = openConfirmModal;
+  window.closeConfirmModal = closeConfirmModal;
   {
     const cCancel = document.getElementById('btnConfirmCancel');
     const cOk = document.getElementById('btnConfirmOk');
@@ -2672,7 +2677,7 @@
         persist(); updateHamletHud(); renderStagecoach();
       };
     });
-    window.__DD_PARTY_API__ = { getPartyUids: () => (G.partyUids || []).slice(), getRoster: () => G.roster || [], getRestingUids: () => G.restingUids || [], applyPartyUids: (uids) => { G.partyUids = uids.slice(0, 4); persist(); updateHamletHud(); renderStagecoach(); } };
+    window.__DD_PARTY_API__ = { getPartyUids: () => (G.partyUids || []).slice(), getRoster: () => G.roster || [], getRestingUids: () => G.restingUids || [], applyPartyUids: (uids) => { const seenH = new Set(); const dedup = []; (uids || []).forEach(u => { if (dedup.length >= 4) return; const h = (G.roster || []).find(x => x && x.uid === u); if (!h || seenH.has(h.id)) return; seenH.add(h.id); dedup.push(u); }); G.partyUids = dedup; persist(); updateHamletHud(); renderStagecoach(); } };
     if (window.DDEmbarkReadinessBanner && typeof window.DDEmbarkReadinessBanner.renderReadiness === 'function') {
       window.DDEmbarkReadinessBanner.renderReadiness(G);
     }
@@ -2745,8 +2750,14 @@
     const t = T();
     renderHamletFacilitiesBar();
     document.getElementById('txtCoachHeader').textContent = t.coachHeader(G.week || 1);
-    if ((G.roster || []).length < 4 && (!G.stagecoach || G.stagecoach.length === 0)) { G.stagecoach = rollStagecoachBatch(4); persist(true); }
+    const _ownedHeroIds = new Set((G.roster || []).filter(Boolean).map(x => x.id));
+    if (Array.isArray(G.stagecoach)) {
+      const _filteredCoach = G.stagecoach.filter(h => h && !_ownedHeroIds.has(h.id));
+      if (_filteredCoach.length !== G.stagecoach.length) { G.stagecoach = _filteredCoach; persist(true); }
+    }
+    if ((G.roster || []).length < 4 && (!G.stagecoach || G.stagecoach.length === 0)) { G.stagecoach = rollStagecoachBatch(4, G.roster); persist(true); }
     const coach = G.stagecoach || [];
+    const allRosterOwned = _ownedHeroIds.size >= DD_HEROES.length;
     const coachLv = (G.facilities && G.facilities.stagecoach) || 1;
     const baseHireCost = 160 + (coachLv - 1) * 55;
     const isEmergencyFree = G.roster.length < 4 && G.gold < baseHireCost;
@@ -2765,9 +2776,13 @@
             <img src="${escapeHtml(h.sprite)}" class="chibi-avatar" style="cursor:pointer" data-coach-inspect="${idx}" title="点击查看完整技能与被动" alt="${escapeHtml(h.zh_name)}">
             <div style="min-width:0;flex:1">
               <div class="hero-name" style="font-weight:900;font-size:14px;color:#fff5de">${escapeHtml(isEn() ? (h.en_name || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].en_name) || h.zh_name) : h.zh_name)} ${aff ? `<span class="prog-pill prog-aff">${aff.icon}${isEn() ? (aff.en || aff.zh) : aff.zh}</span>` : ''}</div>
-              <div class="c-sub" style="color:#d6b8ff">${isEn() ? `${h.classEn || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].classEn) || h.classZh} · Starts Lv.${coachLv}` : `${h.classZh} · 招募起步 Lv.${coachLv}`}</div>
-              <div class="c-sub">HP ${st.maxHp} · DMG ${getHeroDmgRange(h)} · SPD ${st.spd}</div>
+              <div class="c-sub" style="color:#d6b8ff">${isEn() ? `${h.classEn || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].classEn) || h.classZh} · Lv.${coachLv}` : `${h.classZh} · 起步 Lv.${coachLv}`}</div>
             </div>
+          </div>
+          <div class="hero-stat-pills">
+            <span class="hero-stat-pill">❤️ HP ${st.maxHp}</span>
+            <span class="hero-stat-pill">⚔️ DMG ${getHeroDmgRange(h)}</span>
+            <span class="hero-stat-pill">⚡ SPD ${st.spd}</span>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:4px;">${skTags}</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
@@ -2787,7 +2802,7 @@
             })()}
           </div>
         </div>`;
-    }).join('') : `<div class="story-card"><div class="c-sub">${t.coachEmpty}</div></div>`;
+    }).join('') : `<div class="story-card"><div class="c-sub">${allRosterOwned ? (isEn() ? '🏕️ All 12 heroes are already alive in your Hamlet roster.' : '🏕️ 全员已在营地（12 名英雄均已存活在册，无重复角色可招募）。') : t.coachEmpty}</div></div>`;
 
     document.getElementById('stagecoachGrid').querySelectorAll('[data-hire-idx]').forEach(b => {
       b.onclick = () => {
@@ -2795,6 +2810,14 @@
         const reqCost = (G.roster.length < 4 && G.gold < (160 + (curCoachLv - 1) * 55)) ? 0 : (160 + (curCoachLv - 1) * 55);
         if (reqCost > 0 && G.gold < reqCost) {
           showBanner(isEn() ? `⚠️ Recruiting this hero requires ${reqCost} Gold!` : `⚠️ 招募该英雄需要 ${reqCost} 金币！`, true);
+          return;
+        }
+        const _hirePeek = G.stagecoach[Number(b.dataset.hireIdx)];
+        if (!_hirePeek) return;
+        if ((G.roster || []).some(x => x && x.id === _hirePeek.id)) {
+          G.stagecoach = G.stagecoach.filter(x => x && x.id !== _hirePeek.id);
+          showBanner(isEn() ? `⚠️ ${_hirePeek.en_name || _hirePeek.zh_name} is already alive in your roster!` : `⚠️ 【${_hirePeek.zh_name}】已在营地名册中，不可重复招募！`, true);
+          persist(); renderStagecoach();
           return;
         }
         const hired = G.stagecoach.splice(Number(b.dataset.hireIdx), 1)[0];
@@ -2833,6 +2856,12 @@
         const tierLv = Number(parts[1]) || 2;
         const peek = G.stagecoach[idx];
         if (!peek) return;
+        if ((G.roster || []).some(x => x && x.id === peek.id)) {
+          G.stagecoach = G.stagecoach.filter(x => x && x.id !== peek.id);
+          showBanner(isEn() ? `⚠️ ${peek.en_name || peek.zh_name} is already alive in your roster!` : `⚠️ 【${peek.zh_name}】已在营地名册中，不可重复征召！`, true);
+          persist(); renderStagecoach();
+          return;
+        }
         const spec = window.DDAbyssPrestige.getVeteranRecruitSpec(G, tierLv);
         if (!spec || !spec.affordable) {
           showBanner(isEn() ? `⚠️ Need ${spec ? spec.heirlooms : 6} Heirlooms for Veteran recruit!` : `⚠️ 传家宝不足（需 ${spec ? spec.heirlooms : 6}🏺）！`, true);
@@ -2957,8 +2986,13 @@
             <div style="min-width:0;flex:1">
               <div style="font-weight:900;font-size:13.5px">${escapeHtml(isEn() ? (h.en_name || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].en_name) || h.zh_name) : h.zh_name)} ${inParty ? `<span class="q-tag qt-party">${t.inParty}</span>` : ''} ${h.isDegraded ? (isEn() ? '<span class="prog-pill prog-neg">⚠️Degraded</span>' : '<span class="prog-pill prog-neg">⚠️算力降频</span>') : ((h.awakened || h.awakenedFromDegrade) ? (isEn() ? '<span class="prog-pill prog-pos">✨Awakened</span>' : '<span class="prog-pill prog-pos">✨觉醒完整体</span>') : '')} ${isResting ? (isEn() ? '<span class="prog-pill prog-pos">🍺Resting</span>' : '<span class="prog-pill prog-pos">🍺周目休养中</span>') : ''} ${aff ? `<span class="prog-pill prog-aff">${aff.icon}${isEn() ? (aff.en || aff.zh) : aff.zh}</span>` : ''}</div>
               <div class="c-sub">${isEn() ? `${h.classEn || (DD_HERO_BY_ID[h.id] && DD_HERO_BY_ID[h.id].classEn) || h.classZh} · Lv.${h.level} · Gear ${eqCnt}/10${curEvoSpec ? ` · 🌟${curEvoSpec.en || curEvoSpec.zh}` : ''}` : `${h.classZh} · Lv.${h.level} · 装备 ${eqCnt}/10 ${curEvoSpec ? `· 🌟${curEvoSpec.zh}` : ''}`}</div>
-              <div class="c-sub">HP ${h.hp}/${getHeroMaxHp(h)} · ${isEn() ? 'Stress' : '压力'} ${h.stress}/200 ${h.injured ? (isEn() ? '· 🩹Injured' : '· 🩹重伤') : ''} ${topBond ? `· 💕${topBond}` : ''}</div>
             </div>
+          </div>
+          <div class="hero-stat-pills">
+            <span class="hero-stat-pill">❤️ HP ${h.hp}/${getHeroMaxHp(h)}</span>
+            <span class="hero-stat-pill">🧠 ${isEn() ? 'Stress' : '压力'} ${h.stress}/200</span>
+            ${h.injured ? `<span class="hero-stat-pill" style="color:#fca5a5;">🩹${isEn() ? 'Injured' : '重伤'}</span>` : ''}
+            ${topBond ? `<span class="hero-stat-pill" style="color:#f9a8d4;">💕${topBond}</span>` : ''}
           </div>
           ${pathHtml}
           ${passiveHtml}
@@ -2979,6 +3013,13 @@
       b.onclick = () => {
         if (G.partyUids.length >= 4) return;
         if ((G.restingUids || []).includes(b.dataset.join)) return;
+        const cand = (G.roster || []).find(x => x && x.uid === b.dataset.join);
+        if (!cand) return;
+        const partyHeroIds = new Set(G.partyUids.map(u => { const m = (G.roster || []).find(x => x && x.uid === u); return m ? m.id : null; }).filter(Boolean));
+        if (partyHeroIds.has(cand.id)) {
+          showBanner(isEn() ? `⚠️ ${cand.en_name || cand.zh_name} is already in the active party!` : `⚠️ 【${cand.zh_name}】已在出战编队中，禁止同角色重复上阵！`, true);
+          return;
+        }
         G.partyUids.push(b.dataset.join);
         persist(); updateHamletHud(); renderStagecoach();
       };
@@ -3290,6 +3331,11 @@
         const uid = btn.dataset.resurrectUid;
         const idx = G.graveyard.findIndex(g => g.uid === uid);
         if (idx === -1) return;
+        const peekEntry = G.graveyard[idx];
+        if (peekEntry && (G.roster || []).some(x => x && x.id === peekEntry.id)) {
+          showBanner(isEn() ? `⚠️ ${peekEntry.en_name || peekEntry.zh_name} is already alive in your roster!` : `⚠️ 【${peekEntry.zh_name}】当前已在营地存活，无法重复复活！`, true);
+          return;
+        }
         const entry = G.graveyard.splice(idx, 1)[0];
         const revived = entry.snapshot ? JSON.parse(JSON.stringify(entry.snapshot)) : recruitHeroInstance(entry.id, () => 0.99);
         revived.uid = 'r_' + (G.nextUid++);
@@ -4076,7 +4122,7 @@
     gpt_3: { motion: 'rush',    vfx: 'vfx_shield_bash',           elem: 'sunder', labelZh: '☄️ 俯冲砸地爆' },
     gpt_4: { motion: 'heal',    vfx: 'vfx_status_buff',           elem: 'buff',   labelZh: '📢 巨龙震地吼' },
     gpt_5: { motion: 'rush',    vfx: 'vfx_shield_bash',           elem: 'sunder', labelZh: '💥 裂地冲锋撞' },
-    // 3. 克劳德 (claude_flame)
+    // 3. Claude 克劳德 (claude_flame)
     cla_1: { motion: 'cast',    vfx: 'vfx_hero_sunflower_flare',  elem: 'burn',   labelZh: '☀️ 烧炬日冕罚' },
     cla_2: { motion: 'cast',    vfx: 'vfx_fire',                  elem: 'burn',   labelZh: '🌻 向阳花瓣火' },
     cla_3: { motion: 'cast',    vfx: 'vfx_light',                 elem: 'burn',   labelZh: '🕯️ 燃血点亮灯' },
@@ -4358,7 +4404,7 @@
       }
     }
     (useLayer ? layer : el).appendChild(img);
-    setTimeout(() => img.remove(), Math.round((isStatus ? 640 : 580) / Math.max(1, speedMult)));
+    setTimeout(() => img.remove(), Math.round((isStatus ? 720 : ((isBig || isCritOv) ? 1020 : 760)) / Math.max(1, speedMult)));
   }
 
   function spawnStatusVfxQueue(unitUid, vfxNames, baseDelay) {
@@ -4380,6 +4426,7 @@
     const div = document.createElement('div');
     div.className = 'cast-skill-tag' + (isEnemy ? ' enemy' : '');
     div.textContent = text;
+    try { window.__DD_LAST_CAST_LABEL__ = { text: String(text || ''), isEnemy: !!isEnemy, ts: Date.now() }; } catch (_) {}
     if (useLayer) {
       const cx = Math.min(Math.max(64, Math.round(uRect.left - vRect.left + uRect.width * 0.5)), Math.max(64, Math.round(vRect.width - 64)));
       div.style.left = `${cx}px`;
@@ -4994,7 +5041,8 @@
     if (hasSubstantialProgress && ratio >= 1 && Array.isArray(G.graveyard) && G.graveyard.length > 0 && !G.pendingResurrection) {
       const resChance = G.graveyard.length >= 3 ? 0.20 : 0.14;
       if (Math.random() < resChance) {
-        const pool = [...G.graveyard];
+        const _aliveIds = new Set((G.roster || []).filter(Boolean).map(h => h.id));
+        const pool = G.graveyard.filter(g => g && !_aliveIds.has(g.id));
         const picks = [];
         while (pool.length && picks.length < 3) {
           picks.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
@@ -5441,6 +5489,7 @@
     }
 
     document.getElementById('stageCamera').classList.toggle('combat-zoom', Boolean(combat && combat.status === 'ongoing'));
+    try { window.__DD_LIVE_COMBAT__ = combat; window.__DD_RENDER_STAGE_ONLY__ = renderStageUnitsOnly; } catch (_) {}
 
     const torch = combat ? combat.torch : exp.torch;
     const tb = DDCombat.getTorchBracket(torch, DD_TORCH_BRACKETS);
@@ -5749,18 +5798,26 @@
       }
     } else if (combat && combat.status === 'defeat') {
       const _nbD = document.getElementById('narrationBanner'); if (_nbD) _nbD.classList.remove('show');
+      try {
+        document.querySelectorAll('#ddMechToastHost .dd-mech-toast, .dd-mech-toast-host .dd-mech-toast, .dd-primitive-callout, .dd-ambush-banner, #ddStoryboardBanner, #ddResonancePill, #ddOverheatPill').forEach(el => {
+          if (el.id === 'ddResonancePill' || el.id === 'ddOverheatPill') el.style.display = 'none';
+          else el.remove();
+        });
+      } catch (_) {}
       enemyEl.innerHTML = `<div class="corridor-prop-box dd-settlement-modal"><div class="prop-card">
-        <div class="prop-icon-big">💀</div>
-        <div class="prop-title">${isEn() ? 'Retreated' : '远征受挫'}</div>
-        ${(() => {
-          const gs = combat._goldSummary || { delta: 0, loot: 0, loss: 0, reasonZh: '撤退与修理损耗', reasonEn: 'Retreat & Repair' };
-          const sign = gs.delta < 0 ? '-' : '+';
-          const col = gs.delta < 0 ? '#ff8a8a' : '#7ef5b8';
-          const bg = gs.delta < 0 ? 'rgba(255,138,138,0.14)' : 'rgba(126,245,184,0.14)';
-          const bd = gs.delta < 0 ? 'rgba(255,138,138,0.45)' : 'rgba(126,245,184,0.45)';
-          const salvNote = gs.loss > 0 && gs.loot > 0 ? ` · <span style="color:#7ef5b8;">+${gs.loot}G（${isEn() ? 'Salvaged' : '抢救战利品'}）</span>` : '';
-          return `<div class="settlement-gold-delta" data-gold-delta="${sign}${Math.abs(gs.delta)}" style="margin:6px 0 4px;padding:4px 10px;border-radius:8px;background:${bg};border:1px solid ${bd};font-size:12px;font-weight:900;color:${col};">🪙 ${sign}${Math.abs(gs.delta)}G（${isEn() ? gs.reasonEn : gs.reasonZh}）${salvNote}<span style="color:#d6cef2;font-weight:600;margin-left:6px;">${isEn() ? 'Total' : '当前'} ${G.gold}G</span></div>`;
-        })()}
+        <div class="prop-card-body">
+          <div class="prop-icon-big">💀</div>
+          <div class="prop-title">${isEn() ? 'Retreated' : '远征受挫'}</div>
+          ${(() => {
+            const gs = combat._goldSummary || { delta: 0, loot: 0, loss: 0, reasonZh: '撤退与修理损耗', reasonEn: 'Retreat & Repair' };
+            const sign = gs.delta < 0 ? '-' : '+';
+            const col = gs.delta < 0 ? '#ff8a8a' : '#7ef5b8';
+            const bg = gs.delta < 0 ? 'rgba(255,138,138,0.14)' : 'rgba(126,245,184,0.14)';
+            const bd = gs.delta < 0 ? 'rgba(255,138,138,0.45)' : 'rgba(126,245,184,0.45)';
+            const salvNote = gs.loss > 0 && gs.loot > 0 ? ` · <span style="color:#7ef5b8;">+${gs.loot}G（${isEn() ? 'Salvaged' : '抢救战利品'}）</span>` : '';
+            return `<div class="settlement-gold-delta" data-gold-delta="${sign}${Math.abs(gs.delta)}" style="margin:6px 0 4px;padding:4px 10px;border-radius:8px;background:${bg};border:1px solid ${bd};font-size:12px;font-weight:900;color:${col};">🪙 ${sign}${Math.abs(gs.delta)}G（${isEn() ? gs.reasonEn : gs.reasonZh}）${salvNote}<span style="color:#d6cef2;font-weight:600;margin-left:6px;">${isEn() ? 'Total' : '当前'} ${G.gold}G</span></div>`;
+          })()}
+        </div>
         <div class="prop-actions"><button class="q-btn q-btn-coral" id="btnDefeatReturn" style="min-height:44px;min-width:132px;">${isEn() ? '🏰 Hamlet' : '🏰 返回城镇'}</button></div>
       </div></div>`;
       document.getElementById('btnDefeatReturn').onclick = () => { if (combat && !combat._settled) handleCombatFinished(); G.exp = null; combat = null; persist(); showHamlet('secStagecoach'); };
@@ -6877,10 +6934,16 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(String(reader.result || ''));
-          _saveImportGuardFailed = false;
-          if (window.DDEvents && typeof window.DDEvents.emit === 'function') window.DDEvents.emit('save:import_request', { raw: JSON.stringify(parsed) });
-          const res = validateAndImportSaveObject(parsed);
-          if (!_saveImportGuardFailed) showBanner(res.msg, !res.ok);
+          openConfirmModal(
+            isEn() ? '📥 Overwrite Current Save?' : '📥 确认导入并覆盖当前存档？',
+            isEn() ? 'Importing this JSON save will overwrite your current campaign progress.' : '导入该 JSON 存档将覆盖当前营地与远征进度，确认继续？',
+            () => {
+              _saveImportGuardFailed = false;
+              if (window.DDEvents && typeof window.DDEvents.emit === 'function') window.DDEvents.emit('save:import_request', { raw: JSON.stringify(parsed) });
+              const res = validateAndImportSaveObject(parsed);
+              if (!_saveImportGuardFailed) showBanner(res.msg, !res.ok);
+            }
+          );
         } catch (err) {
           showBanner(isEn() ? '❌ Save JSON parse failed; existing progress unchanged.' : '❌ 存档 JSON 解析失败，未覆盖现有进度', true);
         }
@@ -6900,7 +6963,10 @@
         G = loadSave(); combat = null;
         window._bsSelectedHeroUid = null; window._bsLockStatKey = null; eqSelectedHeroUid = null;
         if (typeof DD_EQUIP_BY_ID === 'object') { Object.keys(DD_EQUIP_BY_ID).forEach(k => { if (DD_EQUIP_BY_ID[k] && DD_EQUIP_BY_ID[k].isCrafted) delete DD_EQUIP_BY_ID[k]; }); }
-        bgScrollPx = 0; const _fmRst = document.getElementById('fullMapModal'); if (_fmRst) _fmRst.classList.add('hidden'); applyModSettingsToRuntime(); applyLanguageUI(); renderDungeonGridMap(); showHamlet('secStagecoach');
+        bgScrollPx = 0;
+        const _fmRst = document.getElementById('fullMapModal'); if (_fmRst) _fmRst.classList.add('hidden');
+        const _smRst = document.getElementById('settingsModal'); if (_smRst) _smRst.classList.add('hidden');
+        applyModSettingsToRuntime(); applyLanguageUI(); renderDungeonGridMap(); showHamlet('secStagecoach');
         showBanner(isEn() ? '🔄 Started a fresh Ironman campaign!' : '🔄 已开启全新铁人周目！');
       }
     );
@@ -7140,23 +7206,32 @@
     const _isEditEl = (el) => Boolean(el && (el.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/i.test(el.tagName || '') || (el.closest && el.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="textbox"]'))));
     if (e.isComposing || _isEditEl(e.target) || _isEditEl(document.activeElement)) return;
     if (e.key === 'Escape') {
+      const _stopEsc = () => { e.preventDefault(); e.stopImmediatePropagation(); };
       const cModal = document.getElementById('confirmActionModal');
-      if (cModal && !cModal.classList.contains('hidden')) { closeConfirmModal(); return; }
+      if (cModal && !cModal.classList.contains('hidden')) { closeConfirmModal(); _stopEsc(); return; }
+      const hkModal = document.getElementById('ddHotkeyOverlay');
+      if (hkModal && !hkModal.classList.contains('hidden')) { hkModal.classList.add('hidden'); hkModal.style.display = 'none'; _stopEsc(); return; }
+      const clModal = document.getElementById('ddChangelogFunnelModal');
+      if (clModal && !clModal.classList.contains('hidden')) { if (window.DDChangelogFunnel && typeof window.DDChangelogFunnel.closeModal === 'function') window.DDChangelogFunnel.closeModal(); else clModal.classList.add('hidden'); _stopEsc(); return; }
+      const shModal = document.getElementById('ddShareCardModal');
+      if (shModal && !shModal.classList.contains('hidden') && shModal.style.display !== 'none') { shModal.classList.add('hidden'); shModal.style.display = 'none'; _stopEsc(); return; }
+      const fbModal = document.getElementById('ddFeedbackModal');
+      if (fbModal && fbModal.classList.contains('open')) { fbModal.classList.remove('open'); _stopEsc(); return; }
       const uModal = document.getElementById('unitDetailModal');
-      if (uModal && !uModal.classList.contains('hidden')) { uModal.classList.add('hidden'); return; }
+      if (uModal && !uModal.classList.contains('hidden')) { uModal.classList.add('hidden'); _stopEsc(); return; }
       const fmModal = document.getElementById('fullMapModal');
-      if (fmModal && !fmModal.classList.contains('hidden')) { fmModal.classList.add('hidden'); return; }
+      if (fmModal && !fmModal.classList.contains('hidden')) { fmModal.classList.add('hidden'); _stopEsc(); return; }
       const stModal = document.getElementById('settingsModal');
-      if (stModal && !stModal.classList.contains('hidden')) { stModal.classList.add('hidden'); return; }
+      if (stModal && !stModal.classList.contains('hidden')) { stModal.classList.add('hidden'); _stopEsc(); return; }
       const glModal = document.getElementById('glossaryModal');
-      if (glModal && !glModal.classList.contains('hidden')) { glModal.classList.add('hidden'); return; }
+      if (glModal && !glModal.classList.contains('hidden')) { glModal.classList.add('hidden'); _stopEsc(); return; }
       const eqView = document.getElementById('equipScreenView');
-      if (eqView && !eqView.classList.contains('hidden')) { closeEquipScreen(); return; }
-      if (selectedSkillId || armedAoeSkillId) { selectedSkillId = null; armedAoeSkillId = null; renderDungeonAll(); return; }
+      if (eqView && !eqView.classList.contains('hidden')) { closeEquipScreen(); _stopEsc(); return; }
+      if (selectedSkillId || armedAoeSkillId) { selectedSkillId = null; armedAoeSkillId = null; renderDungeonAll(); _stopEsc(); return; }
       return;
     }
-    const anyModalOpen = ['confirmActionModal','unitDetailModal','fullMapModal','glossaryModal','settingsModal','equipScreenView','battleReportModal','ddFeedbackModal']
-      .some(id => { const el = document.getElementById(id); return el && (id === 'ddFeedbackModal' ? el.classList.contains('open') : !el.classList.contains('hidden')); });
+    const anyModalOpen = ['confirmActionModal','ddHotkeyOverlay','ddChangelogFunnelModal','ddShareCardModal','unitDetailModal','fullMapModal','glossaryModal','settingsModal','equipScreenView','battleReportModal','ddFeedbackModal']
+      .some(id => { const el = document.getElementById(id); return el && (id === 'ddFeedbackModal' ? el.classList.contains('open') : (!el.classList.contains('hidden') && el.style.display !== 'none')); });
     if (anyModalOpen) return;
     if (document.getElementById('dungeonView').classList.contains('hidden')) return;
     const isMoveKey = (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight' || e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'w' || e.key === 'W' || e.key === 's' || e.key === 'S');

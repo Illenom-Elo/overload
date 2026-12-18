@@ -94,7 +94,7 @@ const EXPECTED_NAMES = {
   glm_fox: 'GLM 狐狸',
   qwen_summon: 'qwen 千问大小姐',
   grok_vamp: 'Grok 吸血鬼',
-  claude_flame: '克劳德',
+  claude_flame: 'Claude 克劳德',
 };
 const renameMismatches = [];
 for (const [id, want] of Object.entries(EXPECTED_NAMES)) {
@@ -109,6 +109,11 @@ for (const f of fs.readdirSync(DD)) {
   for (const ln of LEGACY_NAMES) {
     if (s.includes(ln)) legacyNameHits.push(`${f}:${ln}`);
   }
+}
+for (const f of fs.readdirSync(DD)) {
+  if (!f.endsWith('.js') || f.endsWith('.bundle.js')) continue;
+  const s = readText(path.join(DD, f));
+  if (/(?<!Claude )克劳德/.test(s)) legacyNameHits.push(`${f}:bare_克劳德`);
 }
 const gate4Pass = renameMismatches.length === 0 && legacyNameHits.length === 0;
 

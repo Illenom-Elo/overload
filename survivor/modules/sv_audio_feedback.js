@@ -479,17 +479,48 @@
   let bgmStep = 0;
   const BGM_NORMAL_NOTES = [146.83, 0, 174.61, 220.0, 146.83, 0, 261.63, 220.0, 130.81, 0, 174.61, 196.0, 146.83, 220.0, 196.0, 0];
   const BGM_BOSS_NOTES = [110.0, 164.81, 110.0, 196.0, 130.81, 164.81, 146.83, 220.0, 110.0, 164.81, 110.0, 233.08, 196.0, 164.81, 146.83, 130.81];
+  // M686 [蓝队·加法]: Boss Phase-2 escalation & Shield-Broken stagger dynamic BGM layers (zero-DOM)
+  const BGM_BOSS_P2_NOTES = [110.0, 220.0, 164.81, 233.08, 130.81, 261.63, 196.0, 293.66, 110.0, 220.0, 155.56, 233.08, 196.0, 261.63, 220.0, 164.81];
+  const BGM_BOSS_STAGGER_NOTES = [293.66, 369.99, 440.0, 587.33, 329.63, 440.0, 523.25, 659.25];
+  function playBossShieldShatter() {
+    try {
+      const st = getState();
+      if (!st || st.paused || (st.settings && st.settings.sfxOn === false)) return false;
+      const eco = Boolean(st.ecoMode);
+      playTone(130.81, 55.0, 0.28, eco ? 0.04 : 0.075, { category: 'boss', wave: 'sawtooth', noJitter: true });
+      playTone(587.33, 880.0, 0.22, eco ? 0.03 : 0.055, { category: 'boss', wave: 'triangle', noJitter: true });
+      return true;
+    } catch (_) { return false; }
+  }
   function tickProceduralBgm() {
     try {
       if (!bgmEnabled || !window._userGestureSeen) return;
       const st = getState();
       if (!st || st.mode !== 'play' || st.paused || st.ecoMode || (st.settings && st.settings.sfxOn === false)) return;
-      const bossNow = Boolean(st.bossSpawned && !st.bossDefeated && st.activeBoss && !st.activeBoss.dead);
-      const seq = bossNow ? BGM_BOSS_NOTES : BGM_NORMAL_NOTES;
+      const ab = (st.bossSpawned && !st.bossDefeated && st.activeBoss && !st.activeBoss.dead) ? st.activeBoss : null;
+      const bossNow = Boolean(ab);
+      const bossStagger = Boolean(ab && ab._svStaggerUntil && Number(st.time || 0) < ab._svStaggerUntil);
+      const bossP2 = Boolean(ab && !bossStagger && ((ab.phase && ab.phase >= 2) || (ab.maxHp > 0 && (ab.hp / ab.maxHp) <= 0.50)));
+      const seq = bossStagger ? BGM_BOSS_STAGGER_NOTES : (bossP2 ? BGM_BOSS_P2_NOTES : (bossNow ? BGM_BOSS_NOTES : BGM_NORMAL_NOTES));
       const freq = seq[bgmStep % seq.length];
+      const stepCur = bgmStep;
       bgmStep = (bgmStep + 1) % 64;
       if (freq > 0) {
-        playTone(freq, freq * (bossNow ? 1.008 : 0.996), bossNow ? 0.16 : 0.19, bossNow ? 0.017 : 0.013, { category: 'bgm', wave: bossNow ? 'sawtooth' : 'triangle', noJitter: true });
+        const wave = bossStagger ? 'triangle' : (bossP2 ? 'sawtooth' : (bossNow ? 'sawtooth' : 'triangle'));
+        const dur = bossStagger ? 0.14 : (bossP2 ? 0.13 : (bossNow ? 0.16 : 0.19));
+        const vol = bossStagger ? 0.020 : (bossP2 ? 0.019 : (bossNow ? 0.017 : 0.013));
+        playTone(freq, freq * (bossP2 ? 1.014 : (bossNow ? 1.008 : 0.996)), dur, vol, { category: 'bgm', wave: wave, noJitter: true });
+        const hordeFrenzy = !bossNow && Boolean((st._svHordeFrenzyUntil && Date.now() < st._svHordeFrenzyUntil) || (window.__svGraze && window.__svGraze.getStats && window.__svGraze.getStats().overdriveLeft > 0));
+        if (bossP2 && (stepCur % 4 === 0)) {
+          playTone(73.42, 55.0, 0.12, 0.020, { category: 'bgm', wave: 'sine', noJitter: true });
+        } else if (hordeFrenzy) {
+          // M687 [蓝队·加法]: Dynamic frenzy sub-bass pulse + upper octave shimmer during intense horde cleaves
+          if (stepCur % 2 === 0) {
+            playTone(98.0, 73.42, 0.11, 0.017, { category: 'bgm', wave: 'sine', noJitter: true });
+          } else if (stepCur % 4 === 3) {
+            playTone(freq * 2, freq * 2.01, 0.08, 0.011, { category: 'bgm', wave: 'triangle', noJitter: true });
+          }
+        }
       }
     } catch (_) {}
   }
@@ -570,6 +601,40 @@
       return true;
     },
     boss50PhaseAudioReady: true,
+    // M687 [蓝队·加法]: Elite execution sub-bass punch, horde cleave impact, and fusion climax harmonic swell
+    playEliteSubPunch: function () {
+      const st = getState();
+      if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
+      playTone(110, 48, 0.13, 0.044, { category: 'combat', wave: 'sine', noJitter: true });
+      playTone(880, 440, 0.075, 0.024, { category: 'combat', wave: 'triangle', noJitter: true });
+      return true;
+    },
+    playCleaverImpact: function () {
+      const st = getState();
+      if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
+      playTone(130.81, 65.41, 0.11, 0.036, { category: 'combat', wave: 'sine', noJitter: true });
+      return true;
+    },
+    playFusionClimaxChord: function () {
+      const st = getState();
+      if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
+      playTone(130.81, 130.81, 0.24, 0.038, { category: 'fanfare', wave: 'sine', noJitter: true });
+      playTone(523.25, 659.25, 0.16, 0.030, { category: 'fanfare', wave: 'triangle', noJitter: true });
+      setTimeout(function () {
+        try { playTone(783.99, 1046.5, 0.20, 0.032, { category: 'fanfare', wave: 'sine', noJitter: true }); } catch (_) {}
+      }, 70);
+      return true;
+    },
+    m687ImpactAudioReady: true,
+    // M693 [蓝队·加法]: Metallic defensive counter-pulse chime on shield absorb/break
+    playAegisCounterChime: function (isBreak) {
+      const st = getState();
+      if (!st || st.paused || (st.settings && st.settings.sfxOn === false) || st.ecoMode) return false;
+      playTone(isBreak ? 164.81 : 220, isBreak ? 82.41 : 130.81, 0.12, 0.036, { category: 'combat', wave: 'triangle', noJitter: true });
+      playTone(isBreak ? 987.77 : 783.99, isBreak ? 1318.5 : 1046.5, 0.09, 0.022, { category: 'combat', wave: 'sine', noJitter: true });
+      return true;
+    },
+    m693AegisAudioReady: true,
     // M499-C1: Regular level-up crisp ascending golden chime (ecoMode/mute gated)
     playRegularLvChime: function () {
       const st = getState();
@@ -1116,6 +1181,8 @@
       }, 95);
       return true;
     },
+    playBossShieldShatter: playBossShieldShatter,
+    bossDynamicBgmReady: true,
     startBgm: startBgm,
     stopBgm: stopBgm,
     setBgmEnabled: function (v) {

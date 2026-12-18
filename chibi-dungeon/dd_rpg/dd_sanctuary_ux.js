@@ -2146,7 +2146,15 @@
         var skBtns = document.querySelectorAll('#hudSkillRow [data-sk]:not([disabled])');
         if (skBtns && skBtns[act.index]) skBtns[act.index].click();
       } else if (act.action === 'close_modal') {
-        var modalIds = ['confirmActionModal', 'unitDetailModal', 'glossaryModal', 'settingsModal', 'fullMapModal'];
+        if (ev && ev.defaultPrevented) return;
+        var _cm = document.getElementById('confirmActionModal');
+        if (_cm && !_cm.classList.contains('hidden')) {
+          if (typeof window.closeConfirmModal === 'function') window.closeConfirmModal();
+          else _cm.classList.add('hidden');
+          if (ev) { ev.preventDefault(); ev.stopImmediatePropagation(); }
+          return;
+        }
+        var modalIds = ['unitDetailModal', 'glossaryModal', 'settingsModal', 'fullMapModal'];
         for (var mi = 0; mi < modalIds.length; mi++) {
           var mEl = document.getElementById(modalIds[mi]);
           if (mEl && mEl.classList && !mEl.classList.contains('hidden')) {

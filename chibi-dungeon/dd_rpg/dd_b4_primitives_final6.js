@@ -18,6 +18,16 @@
 (function (global) {
   'use strict';
 
+  function _isB4En() {
+    try {
+      if (global && global.__DD_LANG__ === 'en') return true;
+      if (global && global.G && global.G.lang === 'en') return true;
+      if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+      if (typeof localStorage !== 'undefined' && (localStorage.getItem('overload_dd_lang_v1') === 'en' || localStorage.getItem('dd_lang') === 'en')) return true;
+    } catch (_) {}
+    return false;
+  }
+
   function bp() {
     return (global && global.DDBattlefieldPrimitives) || null;
   }
@@ -34,7 +44,7 @@
       if (sid === 'lla_1' && primaryTarget && primaryTarget.side === 'enemy' && !primaryTarget.dead) {
         const link = prim.createUnitLink(state, actor, primaryTarget, {
           kind: 'debuff_transfer_chain',
-          label: '宿命转嫁链',
+          label: _isB4En() ? 'Fate Transfer Link' : '宿命转嫁链',
           icon: '🦙',
           ratio: 0.5,
           dur: 2,
@@ -44,7 +54,7 @@
       if (sid === 'lla_5' && primaryTarget && primaryTarget.side === 'enemy' && !primaryTarget.dead) {
         const bomb = prim.plantDelayedBomb(state, primaryTarget, {
           id: 'doom_backlash_fuse',
-          label: '厄运延时咒',
+          label: _isB4En() ? 'Doom Backlash Fuse' : '厄运延时咒',
           icon: '💣',
           turns: 2,
           baseDmg: 4,
@@ -62,7 +72,7 @@
           const b = enemies.find((e) => e.uid !== a.uid) || enemies[1];
           const link = prim.createUnitLink(state, a, b, {
             kind: 'enemy_friendly_fire',
-            label: '魅惑牵丝链',
+            label: _isB4En() ? 'Charm Puppet Link' : '魅惑牵丝链',
             icon: '🐰',
             ratio: 0.5,
             dur: 2,
@@ -87,7 +97,7 @@
       if (sid === 'mim_5' && primaryTarget && primaryTarget.side === 'enemy' && !primaryTarget.dead) {
         const bomb = prim.plantDelayedBomb(state, primaryTarget, {
           id: 'finale_firework_bomb',
-          label: '谢幕礼花雷',
+          label: _isB4En() ? 'Finale Firework Bomb' : '谢幕礼花雷',
           icon: '🎆',
           turns: 1,
           baseDmg: 5,
@@ -101,10 +111,10 @@
       if (sid === 'mis_4') {
         const zone = prim.deployTileZone(state, 'hero', actor.rank || 1, {
           kind: 'duelist_parry_tile',
-          label: '剑域格',
+          label: _isB4En() ? 'Parry Stance Tile' : '剑域格',
           icon: '🤺',
           color: '#facc15',
-          desc: '敌方触碰必遭反击并被标记',
+          desc: _isB4En() ? 'Triggers Riposte & Mark on contact' : '敌方触碰必遭反击并被标记',
           dur: 2,
           ownerUid: actor.uid,
           baseDmg: 7,
@@ -114,7 +124,7 @@
       if (sid === 'mis_3' && primaryTarget && primaryTarget.side === 'enemy' && !primaryTarget.dead) {
         const bomb = prim.plantDelayedBomb(state, primaryTarget, {
           id: 'guillotine_verdict',
-          label: '断头台预告',
+          label: _isB4En() ? 'Guillotine Verdict' : '断头台预告',
           icon: '🪓',
           turns: 1,
           baseDmg: 10,
@@ -128,7 +138,7 @@
       if (sid === 'glm_1' && primaryTarget && primaryTarget.side === 'enemy' && !primaryTarget.dead) {
         const bomb = prim.plantDelayedBomb(state, primaryTarget, {
           id: 'foxfire_thesis_bomb',
-          label: '狐火延时咒',
+          label: _isB4En() ? 'Foxfire Thesis Hex' : '狐火延时咒',
           icon: '🦊',
           turns: 2,
           baseDmg: 4,
@@ -139,7 +149,7 @@
       if (sid === 'glm_3' && primaryTarget && primaryTarget.side === 'enemy' && !primaryTarget.dead) {
         const link = prim.createUnitLink(state, actor, primaryTarget, {
           kind: 'buff_siphon_link',
-          label: '九尾窃魂链',
+          label: _isB4En() ? 'Nine-Tail Siphon Link' : '九尾窃魂链',
           icon: '⛓️',
           ratio: 0.4,
           dur: 2,
@@ -149,10 +159,10 @@
       if (sid === 'glm_4') {
         const zone = prim.deployTileZone(state, 'hero', actor.rank || 3, {
           kind: 'fox_mist_tile',
-          label: '迷雾格',
+          label: _isB4En() ? 'Fox Mist Tile' : '迷雾格',
           icon: '🌫️',
           color: '#a855f7',
-          desc: '敌方落空反手冻结',
+          desc: _isB4En() ? 'Freezes attackers on miss' : '敌方落空反手冻结',
           dur: 2,
           ownerUid: actor.uid,
           baseDmg: 3,
@@ -166,10 +176,10 @@
         const rank = (primaryTarget && primaryTarget.rank) || 1;
         const zone = prim.deployTileZone(state, 'enemy', rank, {
           kind: 'shock_hive_tile',
-          label: '感电蜂巢',
+          label: _isB4En() ? 'Shock Hive Tile' : '感电蜂巢',
           icon: '🐝',
           color: '#38bdf8',
-          desc: '敌方行动自动感电',
+          desc: _isB4En() ? 'Auto-applies Shock when enemies act' : '敌方行动自动感电',
           dur: 2,
           ownerUid: actor.uid,
           baseDmg: 3,
@@ -179,7 +189,7 @@
       if (sid === 'qwn_5' && primaryTarget && primaryTarget.side === 'enemy' && !primaryTarget.dead) {
         const bomb = prim.plantDelayedBomb(state, primaryTarget, {
           id: 'swarm_countdown_core',
-          label: '蜂群延时核',
+          label: _isB4En() ? 'Swarm Countdown Core' : '蜂群延时核',
           icon: '💣',
           turns: 1,
           baseDmg: 5,
@@ -194,7 +204,7 @@
       if (sid === 'kim_2' && primaryTarget && primaryTarget.side === 'enemy' && !primaryTarget.dead) {
         const bomb = prim.plantDelayedBomb(state, primaryTarget, {
           id: 'silver_bounty_timer',
-          label: '悬赏处决印',
+          label: _isB4En() ? 'Silver Bounty Mark' : '悬赏处决印',
           icon: '🎯',
           turns: 2,
           baseDmg: 4,

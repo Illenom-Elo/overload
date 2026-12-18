@@ -162,6 +162,33 @@
     ],
   };
 
+  const _PRIM_EN_DESC = {
+    tile_zone: 'Upgrades battlefield tile zones with wider reach and extended duration.',
+    rank_disrupt: 'Turns forced push/pull movement into multi-trigger hazard & root combos.',
+    delayed_bomb: 'Accelerates delayed explosive fuses and chains splash status effects.',
+    unit_link: 'Expands tactical unit tethers to mirror buffs, cleanses, or damage.',
+    stance: 'Unlocks an upgraded combat stance that rewrites core skill behavior.',
+    torch_trade: 'Converts Torch light swings into high-impact tactical tempo advantages.',
+  };
+
+  function _enTitleFromS2Id(id) {
+    const clean = String(id || '').replace(/^[a-z0-9]+_s2_/, '');
+    return clean.split('_').filter(Boolean).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  }
+
+  function _attachEnStage2(node) {
+    if (!node || typeof node !== 'object') return node;
+    if (!node.en) node.en = _enTitleFromS2Id(node.id);
+    if (!node.enDesc) {
+      const ruleKeys = node.rule ? Object.keys(node.rule).slice(0, 2).map((k) => k.replace(/([A-Z])/g, ' $1').trim()).join(', ') : '';
+      node.enDesc = (_PRIM_EN_DESC[node.primitive] || 'Awakens an exclusive Stage-2 battlefield mechanic.') + (ruleKeys ? (' [' + ruleKeys + ']') : '');
+    }
+    if (!node.enSynergyHook) {
+      node.enSynergyHook = 'Synergizes with Stage-1 mutation to trigger ' + node.en + ' battlefield combos.';
+    }
+    return node;
+  }
+
   function getHeroStage2List(heroId) {
     if (!heroId || !Object.prototype.hasOwnProperty.call(HERO_STAGE2_AWAKENINGS_B3, heroId)) return [];
     return HERO_STAGE2_AWAKENINGS_B3[heroId];
@@ -184,6 +211,8 @@
       rule: Object.assign({}, s1Spec.mutation || {}, s2.rule || {}),
     };
   }
+
+  Object.keys(HERO_STAGE2_AWAKENINGS_B3).forEach((hk) => { (HERO_STAGE2_AWAKENINGS_B3[hk] || []).forEach(_attachEnStage2); });
 
   const api = {
     VERSION: 'm4_r85_stage2_b3_125combos',

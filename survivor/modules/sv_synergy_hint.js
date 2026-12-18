@@ -7,20 +7,18 @@
 (function () {
   'use strict';
 
-  // M644 [红队·减法]: Shared single-observer-per-node registry (replaces 12 scattered MutationObservers)
+  // M644 + M705 [红队·减法]: Route node watch through shared window.__svObserveDom (-1 MO)
   const _synWatchers = new Map();
   function watchSynNode(el, obsOpts, cb) {
-    if (!el || typeof MutationObserver === 'undefined' || typeof cb !== 'function') return;
+    if (!el || typeof cb !== 'function' || typeof window.__svObserveDom !== 'function') return;
     let entry = _synWatchers.get(el);
     if (!entry) {
       entry = { cbs: [] };
-      const obs = new MutationObserver(function () {
+      window.__svObserveDom(el, obsOpts, function () {
         for (let i = 0; i < entry.cbs.length; i++) {
           try { entry.cbs[i](el); } catch (_) {}
         }
       });
-      obs.observe(el, obsOpts);
-      entry.obs = obs;
       _synWatchers.set(el, entry);
     }
     entry.cbs.push(cb);

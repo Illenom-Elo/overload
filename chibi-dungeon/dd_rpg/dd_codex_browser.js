@@ -42,16 +42,22 @@
       };
     }) : [];
 
+    var enMode = Boolean(s.isEn || (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')));
     var rawSets = Array.isArray(s.DD_SETS) ? s.DD_SETS : [];
     var sets = rawSets.filter(Boolean).map(function (it) {
       var tags = [];
-      if (it.regionZh) tags.push(it.regionZh);
-      else if (it.isClassSet) tags.push('职业专属');
+      if (enMode) {
+        if (it.regionEn || it.region) tags.push(it.regionEn || String(it.region).replace(/_/g, ' '));
+        else if (it.isClassSet) tags.push('Class Exclusive');
+      } else {
+        if (it.regionZh) tags.push(it.regionZh);
+        else if (it.isClassSet) tags.push('职业专属');
+      }
       if (it.elem) tags.push(String(it.elem).toUpperCase());
       return {
         id: it.id || '',
-        title: it.zh || it.en || it.id || '套装',
-        desc: it.desc || '',
+        title: enMode ? (it.en || it.zh || it.id || 'Set') : (it.zh || it.en || it.id || '套装'),
+        desc: enMode ? (it.enDesc || it.descEn || it.desc || '') : (it.desc || ''),
         tags: tags,
       };
     });
@@ -61,15 +67,15 @@
     var relics = relicKeys.map(function (k) {
       var it = relicObj[k] || {};
       var pieces = [];
-      if (it.amuletName) pieces.push('护符：' + it.amuletName);
-      if (it.sigName) pieces.push('信物：' + it.sigName);
-      var desc = (pieces.length ? (pieces.join(' · ') + ' — ') : '') + (it.desc || '2件套激活英雄专属质变机制。');
+      if (it.amuletName) pieces.push((enMode ? 'Amulet: ' : '护符：') + (enMode ? (it.amuletNameEn || it.amuletName) : it.amuletName));
+      if (it.sigName) pieces.push((enMode ? 'Signet: ' : '信物：') + (enMode ? (it.sigNameEn || it.sigName) : it.sigName));
+      var desc = (pieces.length ? (pieces.join(' · ') + ' — ') : '') + (enMode ? (it.enDesc || it.descEn || it.desc || '2pc activates hero signature mechanic.') : (it.desc || '2件套激活英雄专属质变机制。'));
       var tags = [];
-      if (it.heroZh) tags.push(it.heroZh);
+      if (enMode ? (it.heroEn || it.heroZh) : it.heroZh) tags.push(enMode ? (it.heroEn || it.heroZh) : it.heroZh);
       if (it.elem) tags.push(String(it.elem).toUpperCase());
       return {
         id: it.setId || k,
-        title: it.zh || k,
+        title: enMode ? (it.en || it.zh || k) : (it.zh || k),
         desc: desc,
         tags: tags,
       };
@@ -79,19 +85,22 @@
     var bosses = rawMonsters.filter(function (m) {
       return m && (m.tier === 'boss' || m.isBoss || m.archetype === 'apex_boss');
     }).map(function (m) {
-      var regName = regionMap[m.region] || m.factionZh || m.region || '';
+      var regName = enMode
+        ? (m.regionEn || (m.region ? String(m.region).replace(/_/g, ' ') : ''))
+        : (regionMap[m.region] || m.factionZh || m.region || '');
       var tags = [];
       if (regName) tags.push(regName);
-      if (m.archetypeZh) tags.push(m.archetypeZh);
-      if (m.actionsPerTurn && m.actionsPerTurn > 1) tags.push(m.actionsPerTurn + '动/回合');
+      if (enMode ? (m.archetypeEn || m.archetype) : m.archetypeZh) tags.push(enMode ? (m.archetypeEn || m.archetype) : m.archetypeZh);
+      if (m.actionsPerTurn && m.actionsPerTurn > 1) tags.push(m.actionsPerTurn + (enMode ? ' Act/T' : '动/回合'));
       var skNames = Array.isArray(m.skills)
-        ? m.skills.slice(0, 3).map(function (sk) { return sk && (sk.zh || sk.name || sk.id); }).filter(Boolean)
+        ? m.skills.slice(0, 3).map(function (sk) { return sk && (enMode ? (sk.en || sk.nameEn || sk.name || sk.id) : (sk.zh || sk.name || sk.id)); }).filter(Boolean)
         : [];
-      var desc = (m.en_name ? (m.en_name + ' · ') : '') +
-        (skNames.length ? ('代表技能：' + skNames.join(' / ')) : (m.factionZh || '区域首领'));
+      var desc = enMode
+        ? (skNames.length ? ('Signature Skills: ' + skNames.join(' / ')) : (m.factionEn || 'Regional Boss'))
+        : ((m.en_name ? (m.en_name + ' · ') : '') + (skNames.length ? ('代表技能：' + skNames.join(' / ')) : (m.factionZh || '区域首领')));
       return {
         id: m.id || '',
-        title: m.zh_name || m.en_name || m.id || 'Boss',
+        title: enMode ? (m.en_name || m.zh_name || m.id || 'Boss') : (m.zh_name || m.en_name || m.id || 'Boss'),
         desc: desc,
         tags: tags,
       };

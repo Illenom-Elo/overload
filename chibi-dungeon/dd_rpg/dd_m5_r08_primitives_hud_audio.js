@@ -168,21 +168,21 @@
     const now = Date.now();
     if (lastAudioAt[kind] && (now - lastAudioAt[kind]) < AUDIO_COOLDOWN_MS) return false;
     lastAudioAt[kind] = now;
-    const sfx = global && global.DDAudioSfx;
+    const sfx = global && (global.DDAudioSfx || global.DDAudio);
     if (!sfx || typeof sfx.playSfx !== 'function') return false;
     const CUE_MAP = {
-      boss_unique_mech: ['boss_unique_mech', 'boss_phase2'],
-      stage2_awaken: ['stage2_awaken', 'virtue_chime'],
-      tile_zone_deploy: ['tile_zone_deploy', 'equip'],
-      tile_zone_trigger: ['tile_zone_trigger', 'reaction'],
-      bomb_detonate: ['bomb_detonate', 'crit'],
-      unit_link_bind: ['unit_link_bind', 'shield_block'],
-      stance_shift: ['stance_shift', 'dodge'],
+      boss_unique_mech: ['boss_unique_mech', 'boss_phase2', 1.05],
+      stage2_awaken: ['stage2_awaken', 'virtue_chime', 0.96],
+      tile_zone_deploy: ['tile_zone_deploy', 'equip', 0.78],
+      tile_zone_trigger: ['tile_zone_trigger', 'reaction', 0.88],
+      bomb_detonate: ['bomb_detonate', 'crit', 1.00],
+      unit_link_bind: ['unit_link_bind', 'shield_block', 0.84],
+      stance_shift: ['stance_shift', 'dodge', 0.82],
     };
     const pair = Object.prototype.hasOwnProperty.call(CUE_MAP, kind) ? CUE_MAP[kind] : null;
     if (!pair) return false;
     const key = (Array.isArray(sfx.SFX_KEYS) && sfx.SFX_KEYS.indexOf(pair[0]) !== -1) ? pair[0] : pair[1];
-    sfx.playSfx(key);
+    sfx.playSfx(key, { gainScale: pair[2] });
     return true;
   }
 
@@ -242,9 +242,63 @@
     buff_siphon_link: '窃魂夺益链',
   };
 
-  function resolveZoneLabelZh(kind) {
+  const ZONE_KIND_EN_MAP = {
+    magma_tile: 'Magma Tile', scorch_tile: 'Scorch Tile', flame_tile: 'Flame Tile',
+    frost_ice_tile: 'Permafrost Tile', frost_avalanche_tile: 'Avalanche Tile', frost_rot_tile: 'Frostrot Bog',
+    rlyeh_ooze_tile: 'Eldritch Tide', rlyeh_mist_tile: 'Eclipse Mist', rlyeh_dark_tile: 'Abyssal Gloom',
+    hades_ash_tile: 'Ashen Blood Tile', hades_styx_tile: 'Styx Mire', hades_lament_tile: 'Wailing Dirge',
+    cradle_furnace_tile: 'Alchemy Furnace', cradle_halberd_tile: 'Halberd Ward', cradle_jade_tile: 'Jade Seal',
+    celtic_thorn_tile: 'Bramble Snare', celtic_mist_tile: 'Fae Mist', celtic_bog_tile: 'Ancient Bog',
+    yomi_onibi_tile: 'Yomi Will-o-Wisp', yomi_miasma_tile: 'Hyakki Miasma', yomi_blade_tile: 'Cursed Blade Array',
+    meso_obsidian_tile: 'Obsidian Edge', meso_eclipse_tile: 'Solar Scorch', meso_altar_tile: 'Blood Altar',
+    blood_pool: 'Blood Pool', crimson_pool: 'Crimson Pool', neural_mesh: 'Neuro-Toxin Web', neuro_toxin_web: 'Neuro-Toxin Web',
+    shadow_veil: 'Shadow Veil', ember_mine: 'Ember Minefield', sanctum_ward: 'Sanctum Ward', void_rift: 'Void Rift',
+    tide_wall: 'Tide Wall', tidal_wall: 'Tide Wall', sand_quicksand: 'Quicksand Tile', mist_shroud: 'Mist Shroud', obsidian_altar: 'Obsidian Altar', magma_strip: 'Magma Strip', molten_shell: 'Molten Shell', solar_flare_tile: 'Solar Flare',
+    superconduct_tile: 'Superconduct Tile', resonance_stage: 'Resonance Stage', iron_bear_trap: 'Bear Trap', bear_trap: 'Bear Trap',
+    porcelain_caltrops: 'Caltrops', charm_perfume_tile: 'Perfume Mist', crescent_killzone: 'Lunar Killzone',
+    dragon_roar_magma: 'Dragon Roar Magma', duelist_parry_tile: 'Duelist Field', fox_mist_tile: 'Fox Mist', shock_hive_tile: 'Shock Hive',
+  };
+
+  const LINK_KIND_EN_MAP = {
+    blood_siphon_transfer: 'Blood Siphon Link',
+    guard_share: 'Aegis Guard Link',
+    enemy_echo_damage: 'Twin Echo Link',
+    reaction_conductor: 'Overload Conduit',
+    debuff_transfer_chain: 'Fate Transfer Link',
+    enemy_friendly_fire: 'Charm Puppet Link',
+    buff_siphon_link: 'Soul Siphon Link',
+  };
+
+  function isEnMode(forceEn) {
+    if (typeof forceEn === 'boolean') return forceEn;
+    try {
+      if (global && (global.DD_LANG === 'en' || global.__DD_LANG__ === 'en')) return true;
+      if (global && global.DDAppState && global.DDAppState.lang === 'en') return true;
+      if (global && global.G && global.G.lang === 'en') return true;
+      if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+      if (typeof localStorage !== 'undefined') {
+        const stored = localStorage.getItem('overload_dd_lang_v1') || localStorage.getItem('dd_lang');
+        if (stored === 'en') return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function resolveZoneLabelZh(kind, forceEn) {
     const k = String(kind || '');
     if (!k) return '';
+    const en = isEnMode(forceEn);
+    if (en) {
+      const bpEn = global && global.DDBattlefieldPrimitives;
+      if (bpEn) {
+        const catEn = bpEn.TILE_ZONE_CATALOG || bpEn.TILE_ZONE_DEFS || bpEn.ZONE_DEFS;
+        if (catEn && catEn[k] && catEn[k].labelEn && !/[\u4e00-\u9fff]/.test(String(catEn[k].labelEn))) {
+          return String(catEn[k].labelEn);
+        }
+      }
+      if (Object.prototype.hasOwnProperty.call(ZONE_KIND_EN_MAP, k)) return ZONE_KIND_EN_MAP[k];
+      return k.replace(/_/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+    }
     const bp = global && global.DDBattlefieldPrimitives;
     if (bp) {
       const cat = bp.TILE_ZONE_CATALOG || bp.TILE_ZONE_DEFS || bp.ZONE_DEFS;
@@ -254,8 +308,44 @@
     return '';
   }
 
-  function resolvePrimitiveDetailZh(cueKey, payload) {
+  function resolvePrimitiveDetailZh(cueKey, payload, forceEn) {
     const p = (payload && typeof payload === 'object') ? payload : {};
+    const en = isEnMode(forceEn);
+    if (en) {
+      const directEn = p.labelEn || p.zoneLabelEn || p.nameEn
+        || (p.zone && (p.zone.labelEn || p.zone.nameEn))
+        || (p.link && (p.link.labelEn || p.link.nameEn))
+        || (p.bomb && (p.bomb.labelEn || p.bomb.nameEn))
+        || '';
+      if (directEn && !/[\u4e00-\u9fff]/.test(String(directEn))) return String(directEn);
+      const zKindEn = p.zoneKind || (p.zone && p.zone.kind) || p.kind || '';
+      if (cueKey === 'tile_deploy' || cueKey === 'tile_trigger' || zKindEn) {
+        const bpD = global && global.DDBattlefieldPrimitives;
+        const catD = bpD && (bpD.TILE_ZONE_CATALOG || bpD.TILE_ZONE_DEFS || bpD.ZONE_DEFS);
+        if (catD && catD[zKindEn] && catD[zKindEn].labelEn && !/[\u4e00-\u9fff]/.test(String(catD[zKindEn].labelEn))) {
+          return String(catD[zKindEn].labelEn);
+        }
+        if (Object.prototype.hasOwnProperty.call(ZONE_KIND_EN_MAP, zKindEn)) {
+          return ZONE_KIND_EN_MAP[zKindEn];
+        }
+      }
+      const stKeyEn = p.stance || p.newStance || p.to || p.kind || '';
+      if (stKeyEn && global && global.DDBattlefieldPrimitives && global.DDBattlefieldPrimitives.STANCE_CATALOG) {
+        const stMetaEn = global.DDBattlefieldPrimitives.STANCE_CATALOG[stKeyEn];
+        if (stMetaEn && stMetaEn.labelEn && !/[\u4e00-\u9fff]/.test(String(stMetaEn.labelEn))) {
+          return String(stMetaEn.labelEn);
+        }
+      }
+      const lKindEn = (p.link && p.link.kind) || p.linkKind || p.kind || '';
+      if (lKindEn && Object.prototype.hasOwnProperty.call(LINK_KIND_EN_MAP, lKindEn)) {
+        return LINK_KIND_EN_MAP[lKindEn];
+      }
+      if (cueKey === 'bomb_plant' || cueKey === 'bomb_detonate') return 'Timed Bomb';
+      if (cueKey === 'link_forge') return 'Tactical Link';
+      if (cueKey === 'stance_morph') return 'Combat Stance';
+      if (cueKey === 'tile_deploy' || cueKey === 'tile_trigger') return 'Tactical Zone';
+      return '';
+    }
     const direct = p.label || p.zoneLabel || p.nameZh
       || (p.zone && (p.zone.label || p.zone.nameZh))
       || (p.link && (p.link.label || p.link.nameZh))
@@ -264,7 +354,7 @@
     if (direct && !/^[a-z0-9_]+$/i.test(String(direct).trim())) return String(direct);
     const zKind = p.zoneKind || (p.zone && p.zone.kind) || p.kind || '';
     if (cueKey === 'tile_deploy' || cueKey === 'tile_trigger' || zKind) {
-      const zZh = resolveZoneLabelZh(zKind);
+      const zZh = resolveZoneLabelZh(zKind, false);
       if (zZh) return zZh;
     }
     const stKey = p.stance || p.newStance || p.to || p.kind || '';
@@ -283,18 +373,45 @@
     return '';
   }
 
-  function formatTileZoneCalloutZh(ev) {
-    if (!ev || typeof ev !== 'object') return '⚡ 格区触发';
+  function formatTileZoneCalloutZh(ev, forceEn) {
+    const en = isEnMode(forceEn);
+    if (!ev || typeof ev !== 'object') return en ? '⚡ Zone Triggered' : '⚡ 格区触发';
     const kind = String(ev.zoneKind || ev.kind || '');
+    if (en) {
+      let labelEn = ev.labelEn || ev.zoneLabelEn || '';
+      if (!labelEn) labelEn = resolveZoneLabelZh(kind, true);
+      if (!labelEn || /[\u4e00-\u9fff]/.test(labelEn)) labelEn = 'Tactical Zone';
+      return '⚡ Zone Triggered: ' + labelEn;
+    }
     let label = ev.label || ev.zoneLabel || '';
-    if (!label) label = resolveZoneLabelZh(kind);
+    if (!label) label = resolveZoneLabelZh(kind, false);
     if (!label) label = '战术格区';
     return '⚡ 格区触发：' + label;
   }
 
-  function formatStage2AwakenCalloutZh(ev) {
-    if (!ev || typeof ev !== 'object') return '✨ 二阶觉醒';
+  function formatStage2AwakenCalloutZh(ev, forceEn) {
+    const en = isEnMode(forceEn);
+    if (!ev || typeof ev !== 'object') return en ? '✨ Stage 2 Awakening' : '✨ 二阶觉醒';
     const s2Id = String(ev.stage2Id || ev.id || '');
+    if (en) {
+      let titleEn = ev.nameEn || ev.en || '';
+      if (!titleEn && global && global.DDSkillEvolution && typeof global.DDSkillEvolution.getHeroStage2List === 'function') {
+        const tryHeroes = ev.heroId
+          ? [ev.heroId]
+          : (Array.isArray(global.DD_HEROES) ? global.DD_HEROES.map(function (h) { return h && h.id; }).filter(Boolean) : []);
+        for (let i = 0; i < tryHeroes.length && !titleEn; i++) {
+          const list = global.DDSkillEvolution.getHeroStage2List(tryHeroes[i]) || [];
+          for (let j = 0; j < list.length; j++) {
+            if (list[j] && list[j].id === s2Id && (list[j].en || list[j].nameEn)) {
+              titleEn = list[j].en || list[j].nameEn;
+              break;
+            }
+          }
+        }
+      }
+      if (!titleEn || /[\u4e00-\u9fff]/.test(titleEn)) titleEn = 'Ultimate Awakening';
+      return '✨ Stage 2 Awakening: ' + titleEn;
+    }
     let title = ev.nameZh || ev.zh || '';
     if (!title && global && global.DDSkillEvolution && typeof global.DDSkillEvolution.getHeroStage2List === 'function') {
       const tryHeroes = ev.heroId

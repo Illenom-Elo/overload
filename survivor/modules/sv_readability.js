@@ -33,6 +33,32 @@
       '@keyframes svClarityGlow{0%,100%{box-shadow:0 4px 12px rgba(0,0,0,0.4),0 0 0 0 rgba(110,243,197,0.35);}50%{box-shadow:0 4px 12px rgba(0,0,0,0.4),0 0 10px 2px rgba(110,243,197,0.45);}}' +
       '#svClarityBtn.active{border-color:#6ef3c5;background:rgba(16,52,64,0.92);color:#ecfeff;animation:svClarityGlow 2.4s ease-in-out infinite;}' +
       '#svClarityBtn.active.sv-eco{animation:none;}' + '#svClarityBtn.active.sv-dense-glow{border-color:#38bdf8;box-shadow:0 0 18px rgba(56,189,248,0.68),inset 0 0 8px rgba(125,211,252,0.28);}' + '#svClarityBtn.sv-suggest-pulse{animation:svClarityGlow 1.3s ease-in-out infinite;border-color:#38bdf8;color:#e0f2fe;}' + '#svClarityBtn.sv-suggest-150{border-color:#fb7185;box-shadow:0 0 12px rgba(251,113,133,0.55);color:#ffe4e6;}' + '#svClarityBtn.sv-boss-hint::after{content:"";position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:#ff2a5f;box-shadow:0 0 8px rgba(255,42,95,0.9);pointer-events:none;}';
+    // Unified 4-corner in-game HUD layout (PC / Mobile Portrait / Mobile Landscape)
+    style.textContent += ''
+      + '@media (min-width:901px) and (min-height:461px){'
+      + '#svGrazePill{left:14px!important;top:80px!important;transform:none!important;font-size:10.5px!important;padding:3px 9px!important;}'
+      + '#svClarityBtn{top:auto!important;bottom:74px!important;left:120px!important;min-height:34px!important;padding:0 10px!important;font-size:11px!important;}'
+      + '#svBuildHudBtn{top:auto!important;bottom:74px!important;left:256px!important;min-height:34px!important;padding:0 10px!important;font-size:11px!important;}'
+      + '#svBuildHudPanel{top:auto!important;bottom:114px!important;left:120px!important;max-height:52vh!important;overflow-y:auto!important;}'
+      + '#pcDmgPanel{right:14px!important;top:52px!important;width:248px!important;background:rgba(8,13,28,0.74)!important;}'
+      + '#pcDmgPanel .dmg-p-title,#pcDmgPanel .dmg-p-btn{white-space:nowrap!important;}'
+      + '#toastBox{bottom:108px!important;right:14px!important;}'
+      + '#enemyModPill{opacity:0.72!important;font-size:9.5px!important;padding:1px 8px!important;}'
+      + '#hud .mobile-actions{margin-right:92px!important;}'
+      + '#svFeedbackBtn{opacity:0.58;min-height:36px!important;min-width:36px!important;padding:0 10px!important;font-size:11px!important;}'
+      + '#svFeedbackBtn:hover{opacity:1!important;}'
+      + '}'
+      + '@media (max-width:560px) and (min-height:500px){'
+      + '#svGrazePill{left:8px!important;top:auto!important;bottom:max(216px,calc(env(safe-area-inset-bottom,0px) + 212px))!important;transform:none!important;font-size:9.5px!important;padding:2px 7px!important;}'
+      + '#hud .mobile-actions{margin-bottom:38px!important;}'
+      + '#svFeedbackBtn{right:6px!important;bottom:6px!important;min-width:36px!important;min-height:36px!important;padding:0 8px!important;font-size:10.5px!important;opacity:0.56;}'
+      + '}'
+      + '@media (max-height:460px){'
+      + '#svGrazePill{left:10px!important;top:64px!important;transform:none!important;font-size:9.5px!important;padding:2px 7px!important;}'
+      + '#svClarityBtn{top:auto!important;bottom:58px!important;left:108px!important;min-height:34px!important;padding:0 9px!important;font-size:10.5px!important;}'
+      + '#svBuildHudBtn{top:auto!important;bottom:58px!important;left:228px!important;min-height:34px!important;padding:0 9px!important;font-size:10.5px!important;}'
+      + '#svBuildHudPanel{top:auto!important;bottom:96px!important;left:108px!important;}'
+      + '}';
     document.head.appendChild(style);
   }
 
@@ -203,8 +229,8 @@
       syncBtn();
     });
 
-    // Lightweight 500ms poller for combat visibility & auto-clarity under extreme density
-    setInterval(function () {
+    // M685 [红队·减法]: Folded 500ms clarity poller into unified readability loop (-1 setInterval)
+    window.__svSyncClarityTick = function () {
       try {
         if (typeof state !== 'undefined' && state && state.mode === 'play' && state.settings) {
           if (autoClarity && !state.settings.tacticalClarity && Array.isArray(state.projectiles) && state.projectiles.length >= 60) {
@@ -213,7 +239,7 @@
         }
         syncBtn();
       } catch (_) {}
-    }, 500);
+    };
     syncBtn();
   }
 
@@ -222,8 +248,9 @@
       if (typeof render !== 'function' || render.__svClarityWrapped) return;
       const origRender = render;
       const wrapped = function () {
-        if (typeof state !== 'undefined' && state && state.mode === 'play' && state.settings && state.settings.tacticalClarity && Array.isArray(state.enemies) && state.enemies.length >= 300 && typeof state.flashAlpha === 'number') {
-          const cap = state.enemies.length >= 500 ? 0.15 : 0.25;
+        if (typeof state !== 'undefined' && state && state.mode === 'play' && typeof state.flashAlpha === 'number' && state.flashAlpha > 0) {
+          const denseE = Array.isArray(state.enemies) && state.enemies.length >= 300;
+          const cap = (state.settings && state.settings.tacticalClarity) ? (denseE ? 0.08 : 0.12) : (denseE ? 0.11 : 0.15);
           if (state.flashAlpha > cap) state.flashAlpha = cap;
         }
         const res = origRender.apply(this, arguments);
@@ -719,13 +746,13 @@
                 const fIdx = Math.min(7, (t * 8) | 0);
                 const cw = (lvFlip.naturalWidth / 4) | 0;
                 const ch = (lvFlip.naturalHeight / 2) | 0;
-                const sz = 180 + t * 140;
-                if (!clarityOn) ctx.globalCompositeOperation = 'lighter';
-                ctx.globalAlpha = Math.max(0, (t > 0.75 ? (1 - (t - 0.75) / 0.25) : 1)) * (clarityOn ? 0.55 : 0.92);
+                const sz = 120 + t * 75;
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.globalAlpha = Math.max(0, (t > 0.75 ? (1 - (t - 0.75) / 0.25) : 1)) * (clarityOn ? 0.24 : 0.36);
                 ctx.drawImage(lvFlip, (fIdx % 4) * cw, ((fIdx / 4) | 0) * ch, cw, ch, state.player.x - sz * 0.5, state.player.y - sz * 0.5, sz, sz);
               } else {
-                const sz = 90 + t * 240;
-                ctx.globalAlpha = Math.max(0, 1 - t) * 0.85;
+                const sz = 80 + t * 110;
+                ctx.globalAlpha = Math.max(0, 1 - t) * 0.36;
                 ctx.drawImage(svVfxSprites.levelup_ring, state.player.x - sz * 0.5, state.player.y - sz * 0.5, sz, sz);
               }
               ctx.restore();
@@ -832,14 +859,15 @@
   let _syncingPauseOp = false;
   // RT310-S3 (M660) [红队·减法]: Consolidated 2 pause MutationObservers into 1 guarded observer on #pauseOverlay
   function bindPauseOpacityObserver() {
+    // M702 [红队·减法]: Route #pauseOverlay watch through shared window.__svObserveDom (-1 MO)
     const pov = document.getElementById('pauseOverlay');
-    if (pov && typeof MutationObserver !== 'undefined') {
-      new MutationObserver(function () {
+    if (pov && typeof window.__svObserveDom === 'function') {
+      window.__svObserveDom(pov, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true }, function () {
         if (_syncingPauseOp || !pov.classList.contains('show')) return;
         if (document.getElementById('svPauseAllyOpacityBtn')) return;
         _syncingPauseOp = true;
         try { syncPauseOpacityBtn(); } finally { _syncingPauseOp = false; }
-      }).observe(pov, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
+      });
     }
     // RT186-C1: Long-press (420ms) on #svClarityBtn cycles Ally VFX Opacity in combat on mobile without extra HUD clutter
     const cbtn = document.getElementById('svClarityBtn');
@@ -1169,9 +1197,11 @@
       window.__svRT296CLowHpWatchInit = true;
       window.__svM600DenseWatchInit = true;
       let _rdTick = 0;
-      setInterval(function () {
+      // M701 [红队·减法]: Export readability/low-HP watcher into unified combat-feel clock (-1 setInterval)
+      window.__svReadabilityTick = function () {
         try {
           const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
+          if (typeof window.__svSyncClarityTick === 'function') window.__svSyncClarityTick();
           if (lowHpVigEl) {
             const ovOp = Boolean(document.querySelector('.overlay.show'));
             const testOn = lowHpTestUntil > Date.now();
@@ -1190,7 +1220,7 @@
             window.__svReadability.triggerDenseBulletClarityHint();
           }
         } catch (_) {}
-      }, 450);
+      };
     }
   } catch (_) {}
 

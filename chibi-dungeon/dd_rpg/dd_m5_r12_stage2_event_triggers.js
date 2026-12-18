@@ -9,6 +9,18 @@
 (function (global) {
   'use strict';
 
+  function isEnLang(opts) {
+    if (opts && typeof opts.forceEn === 'boolean') return opts.forceEn;
+    try {
+      if (global && (global.DD_LANG === 'en' || global.__DD_LANG === 'en' || global.__DD_LANG__ === 'en')) return true;
+      if (global && global.G && global.G.lang === 'en') return true;
+      if (global && global.DDLang && typeof global.DDLang.getLang === 'function' && /^en/i.test(String(global.DDLang.getLang()))) return true;
+      if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+      if (typeof localStorage !== 'undefined' && (/^en/i.test(localStorage.getItem('overload_dd_lang_v1') || '') || /^en/i.test(localStorage.getItem('dd_lang') || ''))) return true;
+    } catch (_) {}
+    return false;
+  }
+
   let wired = false;
   let reentryDepth = 0;
   const MAX_REENTRY = 2;
@@ -47,7 +59,7 @@
         e.hp = Math.max(0, (e.hp || 0) - dmg);
         if (e.hp <= 0) e.dead = true;
         count++;
-        if (Array.isArray(state.log)) state.log.push(`⚡ [二阶事件触发·${reasonLabel}] ${b.label || '延时雷'}提前引爆，对${e.name || e.id}造成${dmg}点伤害`);
+        if (Array.isArray(state.log)) state.log.push(isEnLang() ? `⚡ [Stage-2 Trigger · ${reasonLabel}] ${b.label || 'Fuse Bomb'} detonated early on ${e.en_name || e.name || e.id} for ${dmg} DMG` : `⚡ [二阶事件触发·${reasonLabel}] ${b.label || '延时雷'}提前引爆，对${e.name || e.id}造成${dmg}点伤害`);
       }
       if (bp && global.DDEvents && typeof global.DDEvents.emit === 'function') {
         global.DDEvents.emit('combat:bomb_detonated', { state, target: e, count: bombs.length, reason: reasonLabel });
@@ -71,7 +83,7 @@
         const rule = getHeroStage2Rule(h);
         if (!rule) continue;
         if (rule.detonateOnReaction) {
-          fired += detonateAllEnemyBombs(state, [h], '元素反应引爆');
+          fired += detonateAllEnemyBombs(state, [h], isEnLang() ? 'Reaction Detonation' : '元素反应引爆');
         }
         if (rule.refreshTileOnReaction && state.tileZones && state.tileZones.enemy) {
           for (const rk of Object.keys(state.tileZones.enemy)) {
@@ -95,7 +107,7 @@
         const rule = getHeroStage2Rule(h);
         if (!rule) continue;
         if (rule.detonateOnStanceSwap) {
-          fired += detonateAllEnemyBombs(state, [h], '形态切换引爆');
+          fired += detonateAllEnemyBombs(state, [h], isEnLang() ? 'Stance Swap Detonation' : '形态切换引爆');
         }
         if (rule.triggerAllTileZonesOnSwap && state.tileZones && state.tileZones.enemy) {
           for (const e of livingEnemies(state)) {
@@ -149,7 +161,7 @@
         if (rule.foxfireSpreadsOnDetonate && bp && typeof bp.plantDelayedBomb === 'function' && payload && payload.target) {
           const adj = livingEnemies(state).find((e) => e.uid !== payload.target.uid);
           if (adj) {
-            bp.plantDelayedBomb(state, adj, { id: 'foxfire_spread', label: '次生狐火', icon: '🦊', turns: 1, baseDmg: 10, elem: 'burn' });
+            bp.plantDelayedBomb(state, adj, { id: 'foxfire_spread', label: isEnLang() ? 'Secondary Foxfire' : '次生狐火', icon: '🦊', turns: 1, baseDmg: 10, elem: 'burn' });
             fired++;
           }
         }
@@ -177,7 +189,7 @@
           fired++;
         }
         if (rule.detonateOnPush && Array.isArray(target.delayedBombs) && target.delayedBombs.length) {
-          fired += detonateAllEnemyBombs(state, [h], '推拉撞击引爆');
+          fired += detonateAllEnemyBombs(state, [h], isEnLang() ? 'Knockback Detonation' : '推拉撞击引爆');
         }
       }
       return fired;
@@ -199,7 +211,7 @@
         if (rule.bombChainReplantOnKill && bp && typeof bp.plantDelayedBomb === 'function') {
           const next = livingEnemies(state)[0];
           if (next) {
-            bp.plantDelayedBomb(state, next, { id: 'chain_replant_bomb', label: '续埋余烬核', icon: '💥', turns: 1, baseDmg: 12, elem: 'burn' });
+            bp.plantDelayedBomb(state, next, { id: 'chain_replant_bomb', label: isEnLang() ? 'Chained Ember Core' : '续埋余烬核', icon: '💥', turns: 1, baseDmg: 12, elem: 'burn' });
             fired++;
           }
         }
@@ -226,7 +238,7 @@
       for (const h of livingHeroes(state)) {
         const rule = getHeroStage2Rule(h);
         if (rule && rule.detonateOnAllySummonAct) {
-          fired += detonateAllEnemyBombs(state, [h], '蜂巢召唤协同引爆');
+          fired += detonateAllEnemyBombs(state, [h], isEnLang() ? 'Hive Summon Detonation' : '蜂巢召唤协同引爆');
         }
       }
       return fired;

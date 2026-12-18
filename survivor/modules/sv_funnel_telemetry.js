@@ -113,7 +113,8 @@
 
   emitStep('page_load', { vw: window.innerWidth, vh: window.innerHeight });
 
-  setInterval(function () {
+  // M699 [红队·减法]: Export telemetry/checkpoint tick hook into unified combat-feel loop (-1 setInterval)
+  window.__svFunnelTick = function () {
     try {
       const st = getGameState();
       if (!st) return;
@@ -264,7 +265,7 @@
     } catch (_) {
       // Fail-safe
     }
-  }, 1000);
+  };
 
   // M359-C1: H5 Silent Mid-Run Checkpoint Resume (constants hoisted above primary loop by M680)
 

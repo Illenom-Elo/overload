@@ -170,8 +170,10 @@
 
   const SKILL_ELEMENT_ICON = { burn: '🔥', fire: '🔥', freeze: '❄️', ice: '❄️', shock: '⚡', thunder: '⚡', poison: '☠️', bleed: '🩸', sunder: '🔨', void: '🌀', curse: '🔮', water: '💧', wind: '🌪️', nature: '🌿', light: '✨', dark: '🌑' };
 
-  function rollStagecoachBatch(count) {
-    const pool = [...DD_HEROES];
+  function rollStagecoachBatch(count, rosterOverride) {
+    const activeRoster = Array.isArray(rosterOverride) ? rosterOverride : ((typeof G !== 'undefined' && G && Array.isArray(G.roster)) ? G.roster : []);
+    const ownedIds = new Set(activeRoster.filter(Boolean).map(h => h.id));
+    const pool = DD_HEROES.filter(h => h && !ownedIds.has(h.id));
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       const t = pool[i]; pool[i] = pool[j]; pool[j] = t;
@@ -379,8 +381,9 @@
           if (!parsed.week) parsed.week = 1;
           if (!parsed.lang) parsed.lang = 'zh';
           if (typeof parsed.forgeOre !== 'number') parsed.forgeOre = 36;
-          if (!Array.isArray(parsed.stagecoach)) parsed.stagecoach = rollStagecoachBatch(5);
-          parsed.roster.forEach(r => { if (r.id === 'llama_alpaca') r.zh_name = 'Muse 羊驼娘'; });
+          if (!Array.isArray(parsed.stagecoach)) parsed.stagecoach = rollStagecoachBatch(5, parsed.roster);
+          else { const _own = new Set((parsed.roster || []).filter(Boolean).map(x => x.id)); parsed.stagecoach = parsed.stagecoach.filter(h => h && !_own.has(h.id)); }
+          parsed.roster.forEach(r => { if (r.id === 'llama_alpaca') r.zh_name = 'Muse 羊驼娘'; if (r.id === 'claude_flame') r.zh_name = 'Claude 克劳德'; });
           return parsed;
         }
       }
@@ -396,7 +399,7 @@
     const vault = [];
     for (let i = 0; i < 6; i++) vault.push(DD_EQUIP_BY_REGION.northern_frost[i].id);
     for (let i = 0; i < 6; i++) vault.push(DD_EQUIP_BY_REGION.celtic_mists[i + 20].id);
-    return { saveId: 'dd_init_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8), saveSeq: 0, _starterGearV2Granted: true, gold: 820, forgeOre: 18, heirlooms: 8, bossRelics: 0, torches: 12, nextUid: 10, week: 1, lang: 'zh', facilities: { blacksmith: 1, guild: 1, sanitarium: 1, stagecoach: 1 }, craftedItems: [], bonds: {}, restingUids: [], graveyard: [], pendingResurrection: null, stagecoach: rollStagecoachBatch(5), roster, partyUids: roster.map(r => r.uid), vault, exp: null };
+    return { saveId: 'dd_init_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8), saveSeq: 0, _starterGearV2Granted: true, gold: 820, forgeOre: 18, heirlooms: 8, bossRelics: 0, torches: 12, nextUid: 10, week: 1, lang: 'zh', facilities: { blacksmith: 1, guild: 1, sanitarium: 1, stagecoach: 1 }, craftedItems: [], bonds: {}, restingUids: [], graveyard: [], pendingResurrection: null, stagecoach: rollStagecoachBatch(5, roster), roster, partyUids: roster.map(r => r.uid), vault, exp: null };
   }
 
   let G = loadSave();

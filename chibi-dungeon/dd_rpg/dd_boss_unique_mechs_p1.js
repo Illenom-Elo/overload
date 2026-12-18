@@ -508,6 +508,51 @@
     });
   }
 
+  function _bossMechTitleEn(mechId) {
+    return String(mechId || '').split('_').filter(Boolean)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  }
+
+  function _attachBossMechEn(entry) {
+    if (!entry || typeof entry !== 'object') return entry;
+    const ps = entry.primSpec || {};
+    if (!entry.nameEn) entry.nameEn = _bossMechTitleEn(entry.mechId);
+    if (!entry.telegraphEn) {
+      if (entry.primitive === 'tileZone') {
+        const rk = ps.rank || 1;
+        const dur = ps.dur || 2;
+        entry.telegraphEn = `Deploys ${dur}T ${entry.nameEn} on Hero Rank ${rk} (penalizes heroes staying on tile).`;
+      } else if (entry.primitive === 'unitLink') {
+        const pct = Math.round((ps.ratio || 0.35) * 100);
+        const dur = ps.dur || 2;
+        entry.telegraphEn = `Binds a ${dur}T ${entry.nameEn} tether transferring ${pct}% damage/pressure.`;
+      } else if (entry.primitive === 'delayedBomb') {
+        const t = ps.turns || 2;
+        const dmg = ps.baseDmg || 10;
+        const elem = ps.elem ? (String(ps.elem).toUpperCase() + ' ') : '';
+        entry.telegraphEn = `Plants a ${t}T ${elem}${entry.nameEn} (${dmg} base DMG${ps.detonateOnPush ? ', detonates on push/pull' : ''}).`;
+      } else {
+        entry.telegraphEn = `Shifts into ${entry.nameEn} Boss Stance, altering defense & counter rules.`;
+      }
+    }
+    if (!entry.counterplayEn) {
+      if (entry.primitive === 'tileZone') {
+        entry.counterplayEn = `Reposition off Rank ${ps.rank || 1} or overwrite with an allied tile zone.`;
+      } else if (entry.primitive === 'unitLink') {
+        entry.counterplayEn = 'Shield or cleanse the tethered hero before focusing the Boss.';
+      } else if (entry.primitive === 'delayedBomb') {
+        entry.counterplayEn = ps.detonateOnPush
+          ? 'Cleanse or guard before detonation; avoid pushing/pulling the marked hero.'
+          : 'Cleanse, guard, or raise Torch before the fuse expires.';
+      } else {
+        entry.counterplayEn = 'Break stance with Stun, Rank Displacement, or an Elemental Reaction.';
+      }
+    }
+    return entry;
+  }
+
+  Object.keys(BOSS_UNIQUE_MECHS_P1).forEach((k) => _attachBossMechEn(BOSS_UNIQUE_MECHS_P1[k]));
+
   function executeBossUniqueMechP1(state, boss) {
     if (!state || !boss || !BOSS_UNIQUE_MECHS_P1[boss.id]) return null;
     const spec = getBossUniqueMechP1(boss.id);
@@ -516,16 +561,16 @@
 
     if (bp) {
       if (spec.primitive === 'tileZone') {
-        const _tzSpec = Object.assign({ ownerUid: boss.uid || boss.id }, spec.primSpec);
+        const _tzSpec = Object.assign({ ownerUid: boss.uid || boss.id }, spec.primSpec, _isBossP1En() ? { label: spec.nameEn || spec.primSpec.label } : {});
         primResult = (typeof bp.deployTileZone === 'function' && bp.deployTileZone.length >= 3)
           ? bp.deployTileZone(state, _tzSpec.side || 'hero', _tzSpec.rank || 1, _tzSpec)
           : bp.deployTileZone(state, _tzSpec);
       } else if (spec.primitive === 'delayedBomb') {
         const tgt = pickHeroTarget(state, spec.primSpec.targetRule || 'frontHero');
-        if (tgt) primResult = bp.plantDelayedBomb(state, tgt, Object.assign({ ownerUid: boss.uid || boss.id }, spec.primSpec));
+        if (tgt) primResult = bp.plantDelayedBomb(state, tgt, Object.assign({ ownerUid: boss.uid || boss.id }, spec.primSpec, _isBossP1En() ? { label: spec.nameEn || spec.primSpec.label } : {}));
       } else if (spec.primitive === 'unitLink') {
         const tgt = pickHeroTarget(state, spec.primSpec.targetRule || 'frontHero');
-        if (tgt) primResult = bp.createUnitLink(state, boss, tgt, spec.primSpec);
+        if (tgt) primResult = bp.createUnitLink(state, boss, tgt, Object.assign({}, spec.primSpec, _isBossP1En() ? { label: spec.nameEn || spec.primSpec.label } : {}));
       } else if (spec.primitive === 'stance') {
         primResult = bp.setUnitStance(state, boss, spec.primSpec.stanceKey || 'whale_bulwark_form');
       }
@@ -533,7 +578,7 @@
 
     if (Array.isArray(state.log)) {
       if (_isBossP1En()) {
-        state.log.push(`${spec.icon} [Boss Unique · ${spec.nameZh}] ${boss.en_name || boss.name || boss.id}: ${spec.telegraphZh}`);
+        state.log.push(`${spec.icon} [Boss Unique · ${spec.nameEn || spec.nameZh}] ${boss.en_name || boss.name || boss.id}: ${spec.telegraphEn || spec.telegraphZh}`);
       } else {
         state.log.push(`${spec.icon} [Boss专属·${spec.nameZh}] ${boss.zh_name || boss.id}：${spec.telegraphZh}`);
       }
@@ -545,7 +590,10 @@
         nameZh: spec.nameZh,
         primitive: spec.primitive,
         telegraphZh: spec.telegraphZh,
+        nameEn: spec.nameEn,
+        telegraphEn: spec.telegraphEn,
         counterplayZh: spec.counterplayZh,
+        counterplayEn: spec.counterplayEn,
       });
     }
     return { triggered: true, mechId: spec.mechId, nameZh: spec.nameZh, primitive: spec.primitive, primResult };

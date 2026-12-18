@@ -122,8 +122,11 @@
   }
 
   // === PRIMITIVE 1: TILE ZONES / TRAPS ===
-  function deployTileZone(state, side, rank, spec) {
+  function deployTileZone(state, side, rank, spec, durArg, ownerArg) {
     ensureState(state);
+    if (typeof spec === 'string') {
+      spec = { kind: spec, dur: durArg || 2, ownerUid: (ownerArg && (ownerArg.uid || ownerArg.id)) || '' };
+    }
     const sKey = side === 'hero' ? 'hero' : 'enemy';
     const r = Math.max(1, Math.min(4, Number(rank) || 1));
     const kind = (spec && spec.kind) || 'iron_bear_trap';
@@ -227,7 +230,7 @@
       '<div class="dd-tile-zone-badge" data-tile-zone="' + escHtml(z.kind) + '" data-side="' + escHtml(side) + '" data-rank="' + escHtml(rank) + '" style="background:' + escHtml(col) + '38;border-color:' + escHtml(col) + ';color:#fff7ed;" title="' + escHtml(z.label + ': ' + z.desc) + '">' +
         '<span class="dd-tz-icon">' + escHtml(z.icon) + '</span>' +
         '<span class="dd-tz-label">' + escHtml(z.label) + '</span>' +
-        '<span class="dd-tz-dur">' + escHtml(z.dur) + '回合</span>' +
+        '<span class="dd-tz-dur">' + escHtml(z.dur) + (_isBpEn() ? 't' : '回合') + '</span>' +
         '<span class="dd-pb-num dd-tz-num">' + escHtml(z.dur) + '</span>' +
       '</div>'
     );
@@ -235,7 +238,21 @@
 
   // === PRIMITIVE 2: TRUE STANCE / FORM SWAP ===
   function setUnitStance(state, unit, stanceKey) {
-    if (!unit || !stanceKey || !Object.prototype.hasOwnProperty.call(STANCE_CATALOG, stanceKey)) {
+    if (!unit || !stanceKey) return { ok: false, reason: 'invalid_stance' };
+    if (typeof stanceKey === 'object' && stanceKey.id) {
+      const customId = String(stanceKey.id);
+      if (!Object.prototype.hasOwnProperty.call(STANCE_CATALOG, customId)) {
+        STANCE_CATALOG[customId] = {
+          label: stanceKey.label || customId,
+          icon: stanceKey.icon || '✦',
+          color: stanceKey.color || '#38bdf8',
+          meleeImmune: !!stanceKey.meleeImmune,
+          skillPrefix: '【' + (stanceKey.label || customId) + '】',
+        };
+      }
+      stanceKey = customId;
+    }
+    if (!Object.prototype.hasOwnProperty.call(STANCE_CATALOG, stanceKey)) {
       return { ok: false, reason: 'invalid_stance' };
     }
     const prev = unit.stance || null;
@@ -264,20 +281,28 @@
     if (!skill) return skill;
     if (!unit || !unit.stance || !STANCE_CATALOG[unit.stance]) return skill;
     const meta = STANCE_CATALOG[unit.stance];
+    const en = _isBpEn();
+    const enMeta = en && STANCE_EN[unit.stance];
+    const stTag = (enMeta && enMeta.label) || meta.label;
+    const stPref = (enMeta && enMeta.skillPrefix) || (en ? ('[' + stTag + '] ') : meta.skillPrefix);
     return Object.assign({}, skill, {
       stanceActive: unit.stance,
-      stanceTag: meta.label,
-      displayName: meta.skillPrefix + (skill.name || skill.id || ''),
+      stanceTag: stTag,
+      displayName: stPref + (skill.name || skill.id || ''),
     });
   }
 
   function renderUnitStanceBadgeHtml(unit) {
     if (!unit || !unit.stance || !STANCE_CATALOG[unit.stance]) return '';
     const meta = STANCE_CATALOG[unit.stance];
-    let labelTxt = meta.label;
+    const en = _isBpEn();
+    const enMeta = en && STANCE_EN[unit.stance];
+    let labelTxt = (enMeta && enMeta.label) || meta.label;
     if (unit.stance === 'airborne' || unit.stance === 'dragon_airborne') {
       const ch = typeof unit.airborneBlockCharges === 'number' ? Math.max(0, unit.airborneBlockCharges) : 1;
-      labelTxt = ch > 0 ? ('滞空(挡近战×' + ch + ')') : '滞空(已消耗)';
+      labelTxt = en
+        ? (ch > 0 ? ('Airborne (Block×' + ch + ')') : 'Airborne (Spent)')
+        : (ch > 0 ? ('滞空(挡近战×' + ch + ')') : '滞空(已消耗)');
     }
     return (
       '<span class="dd-stance-badge" data-unit-stance="' + escHtml(unit.stance) + '" style="background:' + escHtml(meta.color) + '2e;border-color:' + escHtml(meta.color) + ';color:#fff7ed;" title="' + escHtml(labelTxt) + '">' +
@@ -347,9 +372,10 @@
 
   function renderDelayedBombsBadgeHtml(unit) {
     if (!unit || !Array.isArray(unit.delayedBombs) || !unit.delayedBombs.length) return '';
+    const unitTxt = _isBpEn() ? 't' : '回合';
     return unit.delayedBombs.map((b) =>
-      '<span class="dd-bomb-badge" data-delayed-bomb="' + escHtml(b.id) + '" data-turns-left="' + escHtml(b.turnsLeft) + '" title="' + escHtml(b.label + '·' + b.turnsLeft + '回合') + '">' +
-        '<span class="dd-pb-ico">' + escHtml(b.icon) + '</span><span class="dd-pb-lbl"> ' + escHtml(b.label) + '·</span><span class="dd-pb-num">' + escHtml(b.turnsLeft) + '</span><span class="dd-pb-unit">回合</span>' +
+      '<span class="dd-bomb-badge" data-delayed-bomb="' + escHtml(b.id) + '" data-turns-left="' + escHtml(b.turnsLeft) + '" title="' + escHtml(b.label + '·' + b.turnsLeft + unitTxt) + '">' +
+        '<span class="dd-pb-ico">' + escHtml(b.icon) + '</span><span class="dd-pb-lbl"> ' + escHtml(b.label) + '·</span><span class="dd-pb-num">' + escHtml(b.turnsLeft) + '</span><span class="dd-pb-unit">' + unitTxt + '</span>' +
       '</span>'
     ).join('');
   }
@@ -426,9 +452,10 @@
     if (!state || !unit || !Array.isArray(state.links)) return '';
     const mine = state.links.filter((l) => l.srcUid === unit.uid || l.dstUid === unit.uid);
     if (!mine.length) return '';
+    const unitTxt = _isBpEn() ? 't' : '回合';
     return mine.map((l) =>
-      '<span class="dd-link-badge" data-unit-link="' + escHtml(l.kind) + '" data-link-dur="' + escHtml(l.dur) + '" title="' + escHtml(l.label + '·' + l.dur + '回合') + '">' +
-        '<span class="dd-pb-ico">🔗</span><span class="dd-pb-lbl"> ' + escHtml(l.label) + '·</span><span class="dd-pb-num">' + escHtml(l.dur) + '</span><span class="dd-pb-unit">回合</span>' +
+      '<span class="dd-link-badge" data-unit-link="' + escHtml(l.kind) + '" data-link-dur="' + escHtml(l.dur) + '" title="' + escHtml(l.label + '·' + l.dur + unitTxt) + '">' +
+        '<span class="dd-pb-ico">🔗</span><span class="dd-pb-lbl"> ' + escHtml(l.label) + '·</span><span class="dd-pb-num">' + escHtml(l.dur) + '</span><span class="dd-pb-unit">' + unitTxt + '</span>' +
       '</span>'
     ).join('');
   }

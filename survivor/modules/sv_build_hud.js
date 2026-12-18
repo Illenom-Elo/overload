@@ -7,16 +7,16 @@
 (function () {
   'use strict';
 
-  // M649 [红队·减法]: Shared single-observer-per-overlay registry (replaces 5 duplicate MutationObservers)
+  // M649 + M704 [红队·减法]: Route overlay watch through shared window.__svObserveDom (-1 MO)
   const _bhWatchers = new Map();
   function watchBuildOverlay(id, cb) {
-    if (typeof MutationObserver === 'undefined' || !id || typeof cb !== 'function') return;
+    if (!id || typeof cb !== 'function' || typeof window.__svObserveDom !== 'function') return;
     const el = document.getElementById(id);
     if (!el) return;
     let entry = _bhWatchers.get(id);
     if (!entry) {
       entry = { cbs: [] };
-      const obs = new MutationObserver(function () {
+      window.__svObserveDom(el, { attributes: true, attributeFilter: ['class', 'style'] }, function () {
         const cs = getComputedStyle(el);
         const vis = el.classList.contains('show') || (cs.display !== 'none' && cs.visibility !== 'hidden');
         if (!vis) return;
@@ -24,8 +24,6 @@
           try { entry.cbs[i](el); } catch (_) {}
         }
       });
-      obs.observe(el, { attributes: true, attributeFilter: ['class', 'style'] });
-      entry.obs = obs;
       _bhWatchers.set(id, entry);
     }
     entry.cbs.push(cb);
@@ -479,7 +477,9 @@
     } catch (_) {}
   }
 
-  setInterval(syncHud, 400);
+  // M699 [红队·减法]: Export syncHud hook into unified combat-feel loop (-1 setInterval)
+  window.__svBuildHudTick = syncHud;
+  syncHud();
 
   window.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey) return;

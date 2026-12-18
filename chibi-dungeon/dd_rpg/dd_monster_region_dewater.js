@@ -202,6 +202,17 @@
           descsDecloned++;
         }
         seenDescs.add(curDesc);
+        if (!sk.en) {
+          const enScope = sk.targetScope === 'all' ? 'All' : (sk.type === 'heal' || sk.type === 'buff' ? 'Ally' : 'Single');
+          const monEn = String(m.en_name || m.id || ('Mob ' + i)).trim();
+          const skEnBase = String(sk.id || ('Skill ' + (j + 1))).replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+          sk.en = monEn + ' · ' + skEnBase;
+          const enEffs = Array.isArray(sk.effects)
+            ? Array.from(new Set(sk.effects.map((e) => e && e.type).filter(Boolean))).slice(0, 2).join(' + ')
+            : '';
+          const enDmg = (sk.dmgMax > 0) ? (enScope + ' ' + sk.dmgMin + '-' + sk.dmgMax + ' DMG') : (enScope + ' Tactical');
+          sk.enDesc = '[' + monEn + '] ' + enDmg + (enEffs ? (' · ' + enEffs) : '') + (sk.stress > 0 ? (' · Stress +' + sk.stress) : '') + '.';
+        }
       }
     }
 

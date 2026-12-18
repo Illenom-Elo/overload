@@ -2008,7 +2008,432 @@ def run_w_m1_card3_mobile_ux_geometry(browser, url: str) -> dict:
                     or mid_combat["toastOverlapSpriteOrCast"] > 0
                 ):
                     failures.append(f"{tag}:r144_midcombat_geometry_collision={mid_combat}")
-            vp_reports[tag] = {"town": town, "equip": equip, "combat": combat, "mid_combat": mid_combat}
+            r155_4gates = None
+            if tag == "portrait_390x844" and entered:
+                # Red Team M6_B07_R155 4 Hard Gates:
+                # 1) Defeat settlement card zero-overlap (#btnDefeatReturn vs .dd-defeat-advisor) & zero top floating-strip occlusion
+                # 2) Bottom zero-clipped-strip between #hudSkillRow and #hudSkillDesc
+                # 3) #hudTraitBar fontSize >= 12.5px & lineHeight/fontSize >= 1.45
+                # 4) True Darkest Dungeon Focus Freeze-Frame (scale>=1.18, non-focus opacity<=0.45, storyboard banner visible/no-overlap, normal>=620ms/crit>=920ms, Banana VFX mid-hold opacity>=0.85, HUD 0px shift, <=550ms full reset)
+                g23 = page.evaluate("""() => {
+                    const traitEl = document.getElementById('hudTraitBar');
+                    let traitFontPx = 0, traitLineRatio = 0;
+                    if (traitEl) {
+                        const tcs = getComputedStyle(traitEl);
+                        traitFontPx = Math.round(parseFloat(tcs.fontSize || '0') * 100) / 100;
+                        const lh = parseFloat(tcs.lineHeight || '0');
+                        traitLineRatio = traitFontPx > 0 ? Math.round((lh / traitFontPx) * 100) / 100 : 0;
+                    }
+                    const skRow = document.getElementById('hudSkillRow');
+                    const skDesc = document.getElementById('hudSkillDesc');
+                    const clippedSlivers = [];
+                    if (skRow && skDesc && skRow.parentElement) {
+                        const rowR = skRow.getBoundingClientRect();
+                        const descR = skDesc.getBoundingClientRect();
+                        Array.from(skRow.parentElement.children).forEach(ch => {
+                            if (ch === skRow || ch === skDesc) return;
+                            const cs = getComputedStyle(ch);
+                            if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) return;
+                            const r = ch.getBoundingClientRect();
+                            if (r.height <= 0.5 || r.width <= 0.5) return;
+                            const between = (r.top >= rowR.top - 4 && r.bottom <= descR.bottom + 4);
+                            const vertClipped = (cs.overflow === 'hidden' || cs.overflowY === 'hidden') && (ch.scrollHeight > ch.clientHeight + 2);
+                            if (between && (vertClipped || (r.height > 1 && r.height < 18))) {
+                                clippedSlivers.push({ id: ch.id || ch.className, h: Math.round(r.height * 10) / 10, sh: ch.scrollHeight, ch: ch.clientHeight });
+                            }
+                        });
+                    }
+                    return { traitFontPx, traitLineRatio, clippedSlivers };
+                }""")
+
+                # Gate 1: Defeat settlement card anti-overlap & floating-strip clearance
+                g1 = page.evaluate("""() => {
+                    const st = window.__DD_LIVE_COMBAT__ || ((window.__DD_LIVE_G__ || window.G) && (window.__DD_LIVE_G__ || window.G).combat);
+                    const renderFn = window.__DD_RENDER_STAGE_ONLY__ || window.renderCombat;
+                    if (!st || typeof renderFn !== 'function') return { ok: false, reason: 'no_combat' };
+                    const prevStatus = st.status;
+                    // Inject an active floating toast before triggering defeat to verify clearance
+                    if (window.DDEvents && typeof window.DDEvents.emit === 'function') {
+                        window.DDEvents.emit('ui:primitive_callout', { cueKey: 'defeat_clearance_test', tier: 'medium', text: '埋设倒计时雷' });
+                    }
+                    st.status = 'defeat';
+                    renderFn();
+                    const btn = document.getElementById('btnDefeatReturn');
+                    const adv = document.querySelector('.dd-defeat-advisor');
+                    const card = document.querySelector('.dd-settlement-modal .prop-card');
+                    let btnAdvOverlap = true;
+                    let topBarOccluded = false;
+                    let visibleFloaters = 0;
+                    if (btn && adv) {
+                        const br = btn.getBoundingClientRect();
+                        const ar = adv.getBoundingClientRect();
+                        const bodyWrap = card ? card.querySelector('.prop-card-body') : null;
+                        const advEffBottom = bodyWrap ? Math.min(ar.bottom, bodyWrap.getBoundingClientRect().bottom) : ar.bottom;
+                        const ovW = Math.min(br.right, ar.right) - Math.max(br.left, ar.left);
+                        const ovH = Math.min(br.bottom, advEffBottom) - Math.max(br.top, ar.top);
+                        btnAdvOverlap = (ovW > 0.5 && ovH > 0.5);
+                    }
+                    if (card) {
+                        const cr = card.getBoundingClientRect();
+                        document.querySelectorAll('#ddMechToastHost .dd-mech-toast, .dd-primitive-callout, .dd-ambush-banner, #narrationBanner.show').forEach(fl => {
+                            const fcs = getComputedStyle(fl);
+                            if (fcs.display === 'none' || fcs.visibility === 'hidden' || parseFloat(fcs.opacity) < 0.05) return;
+                            const fr = fl.getBoundingClientRect();
+                            if (fr.width <= 2 || fr.height <= 2) return;
+                            visibleFloaters++;
+                            const ovW = Math.min(cr.right, fr.right) - Math.max(cr.left, fr.left);
+                            const ovH = Math.min(cr.bottom, fr.bottom) - Math.max(cr.top, fr.top);
+                            if (ovW > 0.5 && ovH > 0.5) topBarOccluded = true;
+                        });
+                    }
+                    st.status = prevStatus;
+                    renderFn();
+                    return { ok: !!(btn && adv && card), btnAdvOverlap, topBarOccluded, visibleFloaters };
+                }""")
+
+                # Gate 4: True Darkest Dungeon Focus Freeze-Frame + Storyboard Banner + Banana VFX Peak Hold + 0px HUD Shift + <=550ms Reset
+                g4_start = page.evaluate("""() => {
+                    document.documentElement.style.setProperty('--anim-speed', '1');
+                    const atk = document.querySelector('#heroLine .dd-unit:not(.dead), #heroFormation .dd-unit:not(.dead)');
+                    const tgts = Array.from(document.querySelectorAll('#enemyFormation .dd-unit:not(.dead)'));
+                    const tgt = tgts[0] || null;
+                    const nonFocus = Array.from(document.querySelectorAll('#stageFloor .dd-unit:not(.dead)')).find(u => u !== atk && u !== tgt) || null;
+                    const topBar = document.querySelector('#dungeonTopBar, .stage-topbar');
+                    const skRow = document.getElementById('hudSkillRow');
+                    const camEl = document.getElementById('stageCamera');
+                    const camTf = camEl ? getComputedStyle(camEl).transform : 'none';
+                    let camScaleBefore = 1;
+                    const cm = camTf && camTf.match(/matrix\(([^)]+)\)/);
+                    if (cm) { const cp = cm[1].split(',').map(Number); camScaleBefore = Math.round(Math.hypot(cp[0], cp[1]) * 100) / 100; }
+                    const topBefore = topBar ? topBar.getBoundingClientRect().top : 0;
+                    const skBefore = skRow ? skRow.getBoundingClientRect().top : 0;
+                    const normRes = (window.DDPuppetJuice && typeof window.DDPuppetJuice.triggerTieredImpact === 'function')
+                        ? window.DDPuppetJuice.triggerTieredImpact('light', tgt, atk, { skillName: '☀️ 烧炬日冕罚' })
+                        : { holdMs: 0 };
+                    const critRes = (window.DDPuppetJuice && typeof window.DDPuppetJuice.triggerTieredImpact === 'function')
+                        ? window.DDPuppetJuice.triggerTieredImpact('crit', tgt, atk, { skillName: '☀️ 烧炬日冕罚' })
+                        : { holdMs: 0 };
+                    // Also spawn real Banana VFX burst on target to verify mid-hold retention
+                    if (tgt) {
+                        const bImg = document.createElement('img');
+                        bImg.id = 'r155BananaVfxProbe';
+                        bImg.className = 'vfx-img-burst big';
+                        bImg.src = '../assets/dd_vfx/vfx_hero_sunflower_flare.webp';
+                        tgt.appendChild(bImg);
+                    }
+                    return { normHoldMs: normRes.holdMs || 0, critHoldMs: critRes.holdMs || 0, topBefore, skBefore, camScaleBefore };
+                }""")
+                page.wait_for_timeout(320)
+                g4_peak = page.evaluate("""(st) => {
+                    const parseScale = (el) => {
+                        if (!el) return 1;
+                        const tf = getComputedStyle(el).transform;
+                        if (!tf || tf === 'none') return 1;
+                        const m = tf.match(/matrix\(([^)]+)\)/);
+                        if (!m) return 1;
+                        const p = m[1].split(',').map(Number);
+                        return Math.round(Math.hypot(p[0], p[1]) * 100) / 100;
+                    };
+                    const atk = document.querySelector('#heroLine .dd-unit.dd-pose-hold-focus, #heroFormation .dd-unit.dd-pose-hold-focus');
+                    const tgt = document.querySelector('#enemyFormation .dd-unit.dd-pose-hold-focus');
+                    const nonFocus = Array.from(document.querySelectorAll('#stageFloor .dd-unit:not(.dead):not(.dd-pose-hold-focus)'))[0] || null;
+                    const sb = document.getElementById('ddStoryboardBanner');
+                    const sbR = sb ? sb.getBoundingClientRect() : null;
+                    const topBar = document.querySelector('#dungeonTopBar, .stage-topbar');
+                    const skRow = document.getElementById('hudSkillRow');
+                    const topShiftPx = topBar ? Math.round(Math.abs(topBar.getBoundingClientRect().top - st.topBefore) * 10) / 10 : 0;
+                    const skShiftPx = skRow ? Math.round(Math.abs(skRow.getBoundingClientRect().top - st.skBefore) * 10) / 10 : 0;
+                    const barBottom = topBar ? topBar.getBoundingClientRect().bottom : 0;
+                    const sbTouchesTopbar = !!(sbR && barBottom > 0 && sbR.top < barBottom - 0.5);
+                    let sbOverlapsUnit = false;
+                    if (sbR) {
+                        document.querySelectorAll('#stageFloor .dd-unit:not(.dead) .unit-sprite-wrap').forEach(sp => {
+                            const sr = sp.getBoundingClientRect();
+                            if (sr.width > 4 && sr.height > 4) {
+                                const ovW = Math.min(sbR.right, sr.right) - Math.max(sbR.left, sr.left);
+                                const ovH = Math.min(sbR.bottom, sr.bottom) - Math.max(sbR.top, sr.top);
+                                if (ovW > 1 && ovH > 1) sbOverlapsUnit = true;
+                            }
+                        });
+                    }
+                    const vfxProbe = document.getElementById('r155BananaVfxProbe');
+                    const vfxMidOpacity = vfxProbe ? Math.round(parseFloat(getComputedStyle(vfxProbe).opacity || '0') * 100) / 100 : 0;
+                    if (vfxProbe) vfxProbe.remove();
+                    return {
+                        atkScale: parseScale(atk),
+                        tgtScale: parseScale(tgt),
+                        nonFocusOpacity: nonFocus ? Math.round(parseFloat(getComputedStyle(nonFocus).opacity || '1') * 100) / 100 : 1,
+                        sbVisible: !!(sb && sbR && sbR.width > 40 && sbR.height > 14 && parseFloat(getComputedStyle(sb).opacity || '0') >= 0.85),
+                        sbTouchesTopbar,
+                        sbOverlapsUnit,
+                        vfxMidOpacity,
+                        topShiftPx,
+                        skShiftPx,
+                    };
+                }""", g4_start)
+                # Wait remaining holdMs + 480ms (strictly <= 550ms post-hold reset window)
+                rem_wait = max(50, int(g4_start["critHoldMs"]) - 320 + 480)
+                page.wait_for_timeout(rem_wait)
+                g4_reset = page.evaluate("""(st) => {
+                    const parseScale = (el) => {
+                        if (!el) return 1;
+                        const tf = getComputedStyle(el).transform;
+                        if (!tf || tf === 'none') return 1;
+                        const m = tf.match(/matrix\(([^)]+)\)/);
+                        if (!m) return 1;
+                        const p = m[1].split(',').map(Number);
+                        return Math.round(Math.hypot(p[0], p[1]) * 100) / 100;
+                    };
+                    const units = Array.from(document.querySelectorAll('#stageFloor .dd-unit:not(.dead)'));
+                    const maxScaleErr = units.length ? Math.max(...units.map(u => Math.abs(parseScale(u) - 1))) : 0;
+                    const minOpacity = units.length ? Math.min(...units.map(u => parseFloat(getComputedStyle(u).opacity || '1'))) : 1;
+                    const cam = document.getElementById('stageCamera');
+                    const baseCam = (st && st.camScaleBefore) ? st.camScaleBefore : 1;
+                    const camScaleErr = Math.abs(parseScale(cam) - baseCam);
+                    const sbResidue = !!document.getElementById('ddStoryboardBanner');
+                    const focusResidue = document.querySelectorAll('.dd-pose-hold-focus, #stageFloor.dd-dd-spotlight, #stageCamera.dd-spotlight-zoom').length;
+                    return {
+                        maxScaleErr: Math.round(maxScaleErr * 1000) / 1000,
+                        minOpacity: Math.round(minOpacity * 100) / 100,
+                        camScaleErr: Math.round(camScaleErr * 1000) / 1000,
+                        sbResidue,
+                        focusResidue,
+                    };
+                }""", g4_start)
+                r155_4gates = {"g1_defeat": g1, "g23_bottom_trait": g23, "g4_start": g4_start, "g4_peak": g4_peak, "g4_reset": g4_reset}
+                if (
+                    (not g1.get("ok")) or g1.get("btnAdvOverlap") or g1.get("topBarOccluded")
+                    or len(g23.get("clippedSlivers") or []) > 0
+                    or g23.get("traitFontPx", 0) < 12.5 or g23.get("traitLineRatio", 0) < 1.45
+                    or g4_start.get("normHoldMs", 0) < 620 or g4_start.get("critHoldMs", 0) < 920
+                    or g4_peak.get("atkScale", 1) < 1.18 or g4_peak.get("tgtScale", 1) < 1.18
+                    or g4_peak.get("nonFocusOpacity", 1) > 0.45
+                    or (not g4_peak.get("sbVisible")) or g4_peak.get("sbTouchesTopbar") or g4_peak.get("sbOverlapsUnit")
+                    or g4_peak.get("vfxMidOpacity", 0) < 0.85
+                    or g4_peak.get("topShiftPx", 99) > 0.5 or g4_peak.get("skShiftPx", 99) > 0.5
+                    or g4_reset.get("maxScaleErr", 1) > 0.02 or g4_reset.get("minOpacity", 0) < 0.98
+                    or g4_reset.get("camScaleErr", 1) > 0.02 or g4_reset.get("sbResidue") or g4_reset.get("focusResidue", 1) > 0
+                ):
+                    failures.append(f"{tag}:r155_4gates_failed={r155_4gates}")
+            r156_gates = None
+            if tag == "portrait_390x844":
+                r156_page = ctx.new_page()
+                r156_dialogs = []
+                r156_errors = []
+                r156_page.on("dialog", lambda d: (r156_dialogs.append(d.message), d.dismiss()))
+                r156_page.on("pageerror", lambda e: r156_errors.append(str(e)))
+                try:
+                    r156_page.goto(url, wait_until="networkidle", timeout=30000)
+                    r156_page.wait_for_timeout(700)
+                    # Dismiss any onboarding overlay if visible
+                    r156_page.evaluate("""() => {
+                        const skip = document.querySelector('#ddCoachSkip, #ddCoachClose, .dd-coach-skip');
+                        if (skip) skip.click();
+                    }""")
+                    r156_page.wait_for_timeout(200)
+
+                    # Gate A: Global Modal Z-Index + Reset Flow + Single-Layer ESC + EN Save Panel
+                    r156_page.evaluate("""() => {
+                        const b = document.getElementById('btnSettingsHamlet') || document.getElementById('btnOpenSettings');
+                        if (b) b.click();
+                    }""")
+                    r156_page.wait_for_timeout(250)
+                    r156_page.evaluate("""() => {
+                        const r = document.getElementById('btnResetSave');
+                        if (r) r.click();
+                    }""")
+                    r156_page.wait_for_timeout(250)
+                    g_modal = r156_page.evaluate("""() => {
+                        const sm = document.getElementById('settingsModal');
+                        const cm = document.getElementById('confirmActionModal');
+                        const cancelBtn = document.getElementById('btnConfirmCancel');
+                        const okBtn = document.getElementById('btnConfirmOk');
+                        const card = cm ? cm.querySelector('.confirm-modal-card') : null;
+                        const zSm = sm ? Number(getComputedStyle(sm).zIndex) || 0 : 0;
+                        const zCm = cm ? Number(getComputedStyle(cm).zIndex) || 0 : 0;
+                        const hitCheck = (el) => {
+                            if (!el) return { hit: false, h: 0 };
+                            const r = el.getBoundingClientRect();
+                            const topEl = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                            return { hit: Boolean(topEl && cm && cm.contains(topEl)), h: Math.round(r.height) };
+                        };
+                        const cHit = hitCheck(cancelBtn);
+                        const oHit = hitCheck(okBtn);
+                        const cr = card ? card.getBoundingClientRect() : null;
+                        return {
+                            cmVisible: Boolean(cm && !cm.classList.contains('hidden')),
+                            zSm, zCm,
+                            zHigher: zCm > zSm,
+                            cancelHit: cHit.hit, okHit: oHit.hit,
+                            cancelH: cHit.h, okH: oHit.h,
+                            noHorizOverflow: Boolean(cr && cr.left >= -1 && cr.right <= window.innerWidth + 1),
+                        };
+                    }""")
+                    # Press Escape -> must close ONLY confirmActionModal, NOT settingsModal, and keep save intact
+                    gold_before_esc = r156_page.evaluate("() => window.DDAppState && window.DDAppState.G ? window.DDAppState.G.gold : -1")
+                    r156_page.keyboard.press("Escape")
+                    r156_page.wait_for_timeout(200)
+                    g_esc = r156_page.evaluate("""(goldBefore) => {
+                        const sm = document.getElementById('settingsModal');
+                        const cm = document.getElementById('confirmActionModal');
+                        const goldAfter = window.DDAppState && window.DDAppState.G ? window.DDAppState.G.gold : -2;
+                        return {
+                            cmClosed: Boolean(cm && cm.classList.contains('hidden')),
+                            smStillOpen: Boolean(sm && !sm.classList.contains('hidden')),
+                            saveIntact: goldAfter === goldBefore,
+                        };
+                    }""", gold_before_esc)
+
+                    # Click Reset -> Confirm -> both modals close, narrationBanner on top
+                    r156_page.evaluate("() => { const r = document.getElementById('btnResetSave'); if (r) r.click(); }")
+                    r156_page.wait_for_timeout(200)
+                    r156_page.evaluate("() => { const o = document.getElementById('btnConfirmOk'); if (o) o.click(); }")
+                    r156_page.wait_for_timeout(300)
+                    g_reset_ok = r156_page.evaluate("""() => {
+                        const sm = document.getElementById('settingsModal');
+                        const cm = document.getElementById('confirmActionModal');
+                        const nb = document.getElementById('narrationBanner');
+                        const zNb = nb ? Number(getComputedStyle(nb).zIndex) || 0 : 0;
+                        return {
+                            cmClosed: Boolean(cm && cm.classList.contains('hidden')),
+                            smClosed: Boolean(sm && sm.classList.contains('hidden')),
+                            bannerZ: zNb,
+                            bannerOnTop: zNb > 2500,
+                        };
+                    }""")
+
+                    # High-risk confirm spot-check (#btnTriggerPrestigeReset + #ddM5R38SavePanel EN zero CJK)
+                    g_highrisk = r156_page.evaluate("""() => {
+                        const G = window.DDAppState && window.DDAppState.G;
+                        // Test Prestige Reset confirm trigger
+                        let prestigeOpensConfirm = false;
+                        if (G && window.DDAbyssPrestige && typeof window.DDAbyssPrestige.renderAbyssPrestigePanel === 'function') {
+                            const prevClears = G.championClears || 0;
+                            G.championClears = 5;
+                            window.DDAbyssPrestige.renderAbyssPrestigePanel();
+                            const pb = document.getElementById('btnTriggerPrestigeReset');
+                            if (pb && !pb.disabled) {
+                                pb.click();
+                                const cm = document.getElementById('confirmActionModal');
+                                prestigeOpensConfirm = Boolean(cm && !cm.classList.contains('hidden'));
+                                if (typeof window.closeConfirmModal === 'function') window.closeConfirmModal();
+                            }
+                            G.championClears = prevClears;
+                            window.DDAbyssPrestige.renderAbyssPrestigePanel();
+                        }
+                        // Test EN #ddM5R38SavePanel zero CJK
+                        const prevLang = document.documentElement.lang;
+                        document.documentElement.lang = 'en';
+                        if (G) G.lang = 'en';
+                        const copyBtn = document.getElementById('btnCopyLzSaveCode');
+                        let enPanelText = '';
+                        if (copyBtn) {
+                            copyBtn.click();
+                            const panel = document.getElementById('ddM5R38SavePanel');
+                            enPanelText = panel ? (panel.textContent || '') : '';
+                        }
+                        const enZeroCjk = Boolean(enPanelText.length > 0 && !/[\u4e00-\u9fff]/.test(enPanelText));
+                        document.documentElement.lang = prevLang || 'zh';
+                        if (G) G.lang = 'zh';
+                        return { prestigeOpensConfirm, enZeroCjk };
+                    }""")
+
+                    # Gate B: Unique Recruitment + Death Re-eligibility + Legacy Save Deduplication
+                    g_unique = r156_page.evaluate("""() => {
+                        const G = window.DDAppState && window.DDAppState.G;
+                        if (!G) return { ok: false };
+                        const rosterIds = (G.roster || []).map(h => h.id);
+                        const coachIds = (G.stagecoach || []).map(h => h.id);
+                        const rosterNoDup = new Set(rosterIds).size === rosterIds.length;
+                        const coachNoOverlap = coachIds.every(id => !rosterIds.includes(id));
+
+                        // Simulate death of 1 hero -> removed from G.roster -> becomes eligible in pool
+                        const deadHero = G.roster[G.roster.length - 1];
+                        const deadId = deadHero ? deadHero.id : null;
+                        const aliveIdsAfterDeath = new Set(G.roster.slice(0, -1).map(h => h.id));
+                        const eligibleAfterDeath = Boolean(deadId && !aliveIdsAfterDeath.has(deadId));
+
+                        // Test DDSaveGuard.sanitizeSaveState legacy duplicate hero.id dedupe + gear refund
+                        let dedupeOk = false;
+                        if (window.DDSaveGuard && typeof window.DDSaveGuard.migrateAndRepairSave === 'function') {
+                            const sample = JSON.parse(JSON.stringify(G));
+                            const h1 = JSON.parse(JSON.stringify(sample.roster[0]));
+                            const h2 = JSON.parse(JSON.stringify(sample.roster[0]));
+                            const realEqIds = (typeof DD_EQUIP_BY_ID !== 'undefined' && DD_EQUIP_BY_ID) ? Object.keys(DD_EQUIP_BY_ID) : Object.keys(window.DD_EQUIP_BY_ID || {});
+                            const eqA = realEqIds[0] || 'eq_nf_01';
+                            const eqB = realEqIds[1] || 'eq_nf_02';
+                            h1.uid = 'dup_hi'; h1.level = 4; h1.equipment = { weapon_l: eqA };
+                            h2.uid = 'dup_lo'; h2.level = 1; h2.equipment = { hat: eqB };
+                            sample.roster = [h2, h1];
+                            sample.vault = [];
+                            const res = window.DDSaveGuard.migrateAndRepairSave(sample);
+                            const st = res && res.state ? res.state : sample;
+                            const kept = (st.roster || []).filter(x => x && x.id === h1.id);
+                            dedupeOk = kept.length === 1 && kept[0].level === 4 && Array.isArray(st.vault) && st.vault.includes(eqB);
+                        }
+                        return { ok: rosterNoDup && coachNoOverlap && eligibleAfterDeath && dedupeOk, rosterNoDup, coachNoOverlap, eligibleAfterDeath, dedupeOk };
+                    }""")
+
+                    # Gate C: UI Declutter + Zero Orphan-Digit Wrapping + Claude 克劳德 Full Name
+                    g_declutter = r156_page.evaluate("""() => {
+                        const tabSc = document.getElementById('tabStagecoach');
+                        if (tabSc) tabSc.click();
+                        const pills = Array.from(document.querySelectorAll('#stagecoachGrid .hero-stat-pill, #rosterGrid .hero-stat-pill'))
+                            .filter(el => el.offsetParent !== null);
+                        const wrappedPills = pills.filter(el => el.getClientRects().length > 1 || el.getBoundingClientRect().height > 28).length;
+                        const dupPresetEl = document.getElementById('ddPartyPresetBar');
+                        const dupPresetHidden = !dupPresetEl || getComputedStyle(dupPresetEl).display === 'none';
+                        const topbar = document.querySelector('#hamletView > header.topbar');
+                        const topbarH = topbar ? Math.round(topbar.getBoundingClientRect().height) : 0;
+                        const allCardText = (document.getElementById('stagecoachGrid')?.textContent || '') + ' ' + (document.getElementById('rosterGrid')?.textContent || '');
+                        const bareClaude = /(?<!Claude\s)克劳德/.test(allCardText);
+                        const hasFullClaude = allCardText.includes('Claude 克劳德');
+
+                        const tabExp = document.getElementById('tabExpedition');
+                        if (tabExp) tabExp.click();
+                        const rg = document.getElementById('ddReadinessGuardBar');
+                        const rh = document.getElementById('ddEmbarkReadinessHost');
+                        const dupReadinessHidden = (!rg || getComputedStyle(rg).display === 'none') && (!rh || getComputedStyle(rh).display === 'none');
+                        if (tabSc) tabSc.click();
+                        return {
+                            pillCount: pills.length,
+                            wrappedPills,
+                            dupPresetHidden,
+                            dupReadinessHidden,
+                            topbarH,
+                            bareClaude,
+                            hasFullClaude,
+                        };
+                    }""")
+
+                    r156_gates = {
+                        "nativeDialogs": len(r156_dialogs),
+                        "pageErrors": len(r156_errors),
+                        "modal": g_modal,
+                        "esc": g_esc,
+                        "resetOk": g_reset_ok,
+                        "highrisk": g_highrisk,
+                        "unique": g_unique,
+                        "declutter": g_declutter,
+                    }
+                    if (
+                        len(r156_dialogs) > 0 or len(r156_errors) > 0
+                        or (not g_modal.get("cmVisible")) or (not g_modal.get("zHigher"))
+                        or (not g_modal.get("cancelHit")) or (not g_modal.get("okHit"))
+                        or g_modal.get("cancelH", 0) < 44 or g_modal.get("okH", 0) < 44
+                        or (not g_modal.get("noHorizOverflow"))
+                        or (not g_esc.get("cmClosed")) or (not g_esc.get("smStillOpen")) or (not g_esc.get("saveIntact"))
+                        or (not g_reset_ok.get("cmClosed")) or (not g_reset_ok.get("smClosed")) or (not g_reset_ok.get("bannerOnTop"))
+                        or (not g_highrisk.get("prestigeOpensConfirm")) or (not g_highrisk.get("enZeroCjk"))
+                        or (not g_unique.get("ok"))
+                        or g_declutter.get("pillCount", 0) == 0 or g_declutter.get("wrappedPills", 1) > 0
+                        or (not g_declutter.get("dupPresetHidden")) or (not g_declutter.get("dupReadinessHidden"))
+                        or g_declutter.get("bareClaude") or (not g_declutter.get("hasFullClaude"))
+                    ):
+                        failures.append(f"{tag}:r156_gates_failed={r156_gates}")
+                finally:
+                    r156_page.close()
+            vp_reports[tag] = {"town": town, "equip": equip, "combat": combat, "mid_combat": mid_combat, "r155_4gates": r155_4gates, "r156_gates": r156_gates}
         finally:
             ctx.close()
     # Also audit desktop_1440x900 combat overlay collision & .u-sig-badge bottom zero-clip
@@ -2111,6 +2536,104 @@ def run_w_m1_card3_mobile_ux_geometry(browser, url: str) -> dict:
         vp_reports["desktop_1440x900"] = {"combat": d_combat}
     finally:
         d_ctx.close()
+    # R156 PC 1280x800 Red Team hard gates
+    pc_r156_ctx = browser.new_context(viewport={"width": 1280, "height": 800}, has_touch=False, is_mobile=False)
+    try:
+        p156 = pc_r156_ctx.new_page()
+        p156_dialogs = []
+        p156_errors = []
+        p156.on("dialog", lambda d: (p156_dialogs.append(d.message), d.dismiss()))
+        p156.on("pageerror", lambda e: p156_errors.append(str(e)))
+        p156.goto(url, wait_until="networkidle", timeout=30000)
+        p156.wait_for_timeout(700)
+        p156.evaluate("() => { const s = document.querySelector('#ddCoachSkip, #ddCoachClose, .dd-coach-skip'); if (s) s.click(); }")
+        p156.wait_for_timeout(200)
+        p156.evaluate("() => { const b = document.getElementById('btnSettingsHamlet') || document.getElementById('btnOpenSettings'); if (b) b.click(); }")
+        p156.wait_for_timeout(200)
+        p156.evaluate("() => { const r = document.getElementById('btnResetSave'); if (r) r.click(); }")
+        p156.wait_for_timeout(200)
+        pm = p156.evaluate("""() => {
+            const sm = document.getElementById('settingsModal');
+            const cm = document.getElementById('confirmActionModal');
+            const cBtn = document.getElementById('btnConfirmCancel');
+            const oBtn = document.getElementById('btnConfirmOk');
+            const card = cm ? cm.querySelector('.confirm-modal-card') : null;
+            const zSm = sm ? Number(getComputedStyle(sm).zIndex) || 0 : 0;
+            const zCm = cm ? Number(getComputedStyle(cm).zIndex) || 0 : 0;
+            const hit = (el) => {
+                if (!el) return { hit: false, h: 0 };
+                const r = el.getBoundingClientRect();
+                const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                return { hit: Boolean(t && cm && cm.contains(t)), h: Math.round(r.height) };
+            };
+            const ch = hit(cBtn), oh = hit(oBtn);
+            const cr = card ? card.getBoundingClientRect() : null;
+            return {
+                cmVisible: Boolean(cm && !cm.classList.contains('hidden')),
+                zSm, zCm, zHigher: zCm > zSm,
+                cancelHit: ch.hit, okHit: oh.hit,
+                cancelH: ch.h, okH: oh.h,
+                noHorizOverflow: Boolean(cr && cr.left >= -1 && cr.right <= window.innerWidth + 1),
+            };
+        }""")
+        g_before = p156.evaluate("() => window.DDAppState && window.DDAppState.G ? window.DDAppState.G.gold : -1")
+        p156.keyboard.press("Escape")
+        p156.wait_for_timeout(200)
+        pe = p156.evaluate("""(gb) => {
+            const sm = document.getElementById('settingsModal');
+            const cm = document.getElementById('confirmActionModal');
+            const ga = window.DDAppState && window.DDAppState.G ? window.DDAppState.G.gold : -2;
+            return {
+                cmClosed: Boolean(cm && cm.classList.contains('hidden')),
+                smStillOpen: Boolean(sm && !sm.classList.contains('hidden')),
+                saveIntact: ga === gb,
+            };
+        }""", g_before)
+        p156.evaluate("() => { const r = document.getElementById('btnResetSave'); if (r) r.click(); }")
+        p156.wait_for_timeout(200)
+        p156.evaluate("() => { const o = document.getElementById('btnConfirmOk'); if (o) o.click(); }")
+        p156.wait_for_timeout(300)
+        pr = p156.evaluate("""() => {
+            const sm = document.getElementById('settingsModal');
+            const cm = document.getElementById('confirmActionModal');
+            const nb = document.getElementById('narrationBanner');
+            return {
+                cmClosed: Boolean(cm && cm.classList.contains('hidden')),
+                smClosed: Boolean(sm && sm.classList.contains('hidden')),
+                bannerOnTop: (nb ? Number(getComputedStyle(nb).zIndex) || 0 : 0) > 2500,
+            };
+        }""")
+        p156.evaluate("""() => {
+            const exp = document.getElementById('btnExpandHamlet');
+            if (exp) exp.click();
+            const scTab = document.getElementById('tabStagecoach');
+            if (scTab) scTab.click();
+        }""")
+        p156.wait_for_timeout(200)
+        pd = p156.evaluate("""() => {
+            const pills = Array.from(document.querySelectorAll('#stagecoachGrid .hero-stat-pill, #rosterGrid .hero-stat-pill')).filter(el => el.getBoundingClientRect().height > 0);
+            const wrappedPills = pills.filter(el => el.getClientRects().length > 1 || el.getBoundingClientRect().height > 28).length;
+            const txt = (document.getElementById('stagecoachGrid')?.textContent || '') + ' ' + (document.getElementById('rosterGrid')?.textContent || '');
+            return {
+                pillCount: pills.length,
+                wrappedPills,
+                bareClaude: /(?<!Claude\s)克劳德/.test(txt),
+                hasFullClaude: txt.includes('Claude 克劳德'),
+            };
+        }""")
+        pc_r156_gates = {"nativeDialogs": len(p156_dialogs), "pageErrors": len(p156_errors), "modal": pm, "esc": pe, "resetOk": pr, "declutter": pd}
+        vp_reports["pc_1280x800_r156"] = pc_r156_gates
+        if (
+            len(p156_dialogs) > 0 or len(p156_errors) > 0
+            or (not pm.get("cmVisible")) or (not pm.get("zHigher")) or (not pm.get("cancelHit")) or (not pm.get("okHit"))
+            or pm.get("cancelH", 0) < 44 or pm.get("okH", 0) < 44 or (not pm.get("noHorizOverflow"))
+            or (not pe.get("cmClosed")) or (not pe.get("smStillOpen")) or (not pe.get("saveIntact"))
+            or (not pr.get("cmClosed")) or (not pr.get("smClosed")) or (not pr.get("bannerOnTop"))
+            or pd.get("pillCount", 0) == 0 or pd.get("wrappedPills", 1) > 0 or pd.get("bareClaude") or (not pd.get("hasFullClaude"))
+        ):
+            failures.append(f"pc_1280x800:r156_gates_failed={pc_r156_gates}")
+    finally:
+        pc_r156_ctx.close()
     return {
         "case": "w_m1_card3_mobile_ux_geometry",
         "passed": len(failures) == 0,

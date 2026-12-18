@@ -103,14 +103,15 @@
     return { merged, before, after: texts.length };
   }
 
-  setInterval(function () {
+  // M695 [红队·减法]: Export tick hook into unified combat-feel loop (-1 setInterval)
+  window.__svDamageTextTick = function () {
     try {
       const st = getState();
       if (st && st.mode === 'play' && !st.paused && Array.isArray(st.texts)) {
         compactDamageTexts(st.texts);
       }
     } catch (_) {}
-  }, 180);
+  };
 
   window.__svDamageTextOpt = {
     ready: true,

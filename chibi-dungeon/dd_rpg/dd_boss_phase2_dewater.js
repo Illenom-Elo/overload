@@ -148,8 +148,18 @@
     }
     usedNames.add(name);
 
+    const EN_SCOPE_MAP = {'single_snipe': 'Snipes a backline target', 'front_crush': 'Crushes frontline ranks 1-2', 'back_collapse': 'Shakes backline ranks 3-4', 'mid_cleave': 'Cleaves mid-ranks 2-3', 'all_pressure': 'Overwhelms all ranks', 'vanguard_pierce': 'Pierces frontline vanguard', 'tri_sweep': 'Sweeps ranks 1-3', 'rear_wave': 'Sweeps rear ranks 2-4'};
+    const EN_PRI_LIST = ['deep Bleed (4/T · 3T)', 'corrosive Blight (4/T · 3T)', 'hellfire Burn (4/T · 3T)', 'concussive Stun (1T)', 'Execution Mark (3T)', 'Pull 2 ranks forward', 'Push 2 ranks back', 'full party Shuffle', 'heavy Bleed (5/T · 2T)', 'virulent Blight (5/T · 2T)', 'searing Burn (5/T · 2T)'];
+    const EN_SEC_LIST = ['-14% Armor (3T)', '-4 SPD (3T)', '-12 Dodge (3T)', '-6 ACC (2T)', '-6% DMG (2T)', '-18 Torch', '-12 Torch', 'self +8% CRIT (2T)', 'self +3 SPD (2T)', 'self +18% DMG (2T)', 'self +8 ACC (2T)', '2T Riposte stance'];
+    const EN_SUF_LIST = ['Rift Cleaver', 'Soulbind Garrote', 'Marrow Requiem', 'Shatter Verdict', 'Undertow Surge', 'Fatal Decree', 'Discord Resonance', 'Shadow Impale', 'Bloodtide Squall', 'Permafrost Domain', 'Pyre Conflagration', 'Void Echo', 'Dawn Backlash', 'Cinder Cataclysm', 'Nether Reap', 'Starfall Suppression', 'Thunder Judgement', 'Gale Wingbreak'];
+    const bossEnTitle = String(monster.en_name || monster.name || monsterKey).replace(/[·\s]+/g, ' ').trim().slice(0, 18);
+    const sufIdx = TACTICAL_SUFFIXES.indexOf(suffix);
+    const enSuf = EN_SUF_LIST[sufIdx >= 0 ? sufIdx : (seqIndex % EN_SUF_LIST.length)];
+    const secFinalIdx = (secIdx + attempt) % SECONDARY_EFFECTS.length;
     candidate.name = name;
+    candidate.en = '[Phase 2] ' + bossEnTitle + ': ' + enSuf + (nTry > TACTICAL_SUFFIXES.length ? (' #' + nTry) : '');
     candidate.desc = '半血转阶段专属技：' + sp.label + '，附加' + pri.zh + '并触发' + sec.zh + '（CD ' + candidate.cooldown + ' 回合）。';
+    candidate.enDesc = 'Phase-2 signature: ' + (EN_SCOPE_MAP[sp.key] || sp.key) + ', inflicts ' + (EN_PRI_LIST[priIdx] || 'ailment') + ' & ' + (EN_SEC_LIST[secFinalIdx] || 'effect') + ' (CD ' + candidate.cooldown + 'T).';
     return candidate;
   }
 

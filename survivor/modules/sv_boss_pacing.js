@@ -171,7 +171,7 @@
     if (!el) {
       el = document.createElement('div');
       el.id = 'svBoss10ExecPulse';
-      el.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:47;opacity:0;box-shadow:inset 0 0 42px 8px rgba(244,63,94,0.52),inset 0 0 76px 10px rgba(250,204,21,0.22);border:2px solid rgba(251,113,133,0.68);transition:opacity 0.16s ease-out;';
+      el.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:47;opacity:0;box-shadow:inset 0 0 24px 4px rgba(244,63,94,0.30),inset 0 0 42px 5px rgba(250,204,21,0.14);border:1.5px solid rgba(251,113,133,0.40);transition:opacity 0.16s ease-out;';
       document.body.appendChild(el);
     }
     el.style.opacity = '1';
@@ -1041,6 +1041,91 @@
             ctx.setLineDash([]);
             ctx.restore();
           }
+          // M686 [蓝队·加法]: Zero-DOM Canvas Boss Stagger (+35% Vuln) arc & Phase-2 Escalation Ring (zoom-synced, source-over)
+          if (st && st.mode === 'play' && !st.paused && typeof ctx !== 'undefined' && ctx && typeof canvas !== 'undefined' && canvas) {
+            const ab = (st.bossSpawned && !st.bossDefeated && st.activeBoss && !st.activeBoss.dead) ? st.activeBoss : null;
+            if (ab) {
+              const nowT = Number(st.time || 0);
+              const zoomM = (typeof getActiveZoom === 'function') ? getActiveZoom() : 0.86;
+              const dprM = window.devicePixelRatio || 1;
+              const vwM = canvas.width / dprM, vhM = canvas.height / dprM;
+              // Phase-2 escalation shockwave trigger (once per boss)
+              if (!ab._svP2RingFired && ((ab.phase && ab.phase >= 2) || (ab.maxHp > 0 && (ab.hp / ab.maxHp) <= 0.50))) {
+                ab._svP2RingFired = true;
+                ab._svP2RingStart = nowT;
+              }
+              if (ab._svP2RingStart != null && (nowT - ab._svP2RingStart) < 0.95 && !st.ecoMode) {
+                const p2Prog = Math.max(0, Math.min(1, (nowT - ab._svP2RingStart) / 0.95));
+                ctx.save();
+                ctx.setTransform(dprM, 0, 0, dprM, 0, 0);
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.translate(vwM * 0.5, vhM * 0.5);
+                ctx.scale(zoomM, zoomM);
+                ctx.translate(-(st.cam ? st.cam.x : 0), -(st.cam ? st.cam.y : 0));
+                ctx.beginPath();
+                ctx.arc(ab.x, ab.y, (ab.r || 42) + 24 + p2Prog * 165, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(251, 113, 133, ${(0.82 * (1 - p2Prog)).toFixed(3)})`;
+                ctx.lineWidth = 4.5 * (1 - p2Prog * 0.45);
+                ctx.stroke();
+                ctx.restore();
+              }
+              // M696 [蓝队·加法]: Differentiated Boss Phase-2 telegraph cue on Boss (zero DOM, low alpha)
+              if (!st.ecoMode && ab.maxHp > 0 && (ab.hp / ab.maxHp) <= 0.50 && !(ab._svStaggerUntil && nowT < ab._svStaggerUntil)) {
+                const stgOdd = ((Number(st.stage || 1) & 1) === 1);
+                const pulseP2 = 0.5 + 0.5 * Math.sin(nowT * (stgOdd ? 6.2 : 8.4));
+                const pRad = (ab.r || 42) + 14 + pulseP2 * 8;
+                ctx.save();
+                ctx.setTransform(dprM, 0, 0, dprM, 0, 0);
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.translate(vwM * 0.5, vhM * 0.5);
+                ctx.scale(zoomM, zoomM);
+                ctx.translate(-(st.cam ? st.cam.x : 0), -(st.cam ? st.cam.y : 0));
+                ctx.strokeStyle = stgOdd ? 'rgba(251, 113, 133, 0.42)' : 'rgba(192, 132, 252, 0.42)';
+                ctx.lineWidth = 2.0;
+                ctx.setLineDash(stgOdd ? [8, 6] : [4, 5]);
+                ctx.beginPath();
+                ctx.arc(ab.x, ab.y, pRad, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.restore();
+              }
+              // Stagger vulnerability window (+35% base, +55% close-range <=210px or active shield synergy)
+              if (ab._svStaggerUntil && nowT < ab._svStaggerUntil) {
+                const plS = st.player;
+                const dBoss = plS ? Math.hypot((ab.x || 0) - (plS.x || 0), (ab.y || 0) - (plS.y || 0)) : 9999;
+                const hasShieldSyn = Boolean(plS && Number(plS.shield || 0) > 0);
+                const boostedStagger = dBoss <= 210 || hasShieldSyn;
+                const bonusRate = boostedStagger ? 0.55 : 0.35;
+                if (typeof ab._svStaggerPrevHp === 'number' && ab.hp < ab._svStaggerPrevHp) {
+                  const delta = ab._svStaggerPrevHp - ab.hp;
+                  if (delta > 0 && delta < (ab.maxHp || 1e9) * 0.4) {
+                    ab.hp = Math.max(1, ab.hp - delta * bonusRate);
+                  }
+                }
+                ab._svStaggerPrevHp = ab.hp;
+                const rem = Math.max(0, Math.min(1, (ab._svStaggerUntil - nowT) / (ab._svStaggerMax || 2.4)));
+                const rad = (ab.r || 42) + 18;
+                ctx.save();
+                ctx.setTransform(dprM, 0, 0, dprM, 0, 0);
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.translate(vwM * 0.5, vhM * 0.5);
+                ctx.scale(zoomM, zoomM);
+                ctx.translate(-(st.cam ? st.cam.x : 0), -(st.cam ? st.cam.y : 0));
+                ctx.beginPath();
+                ctx.arc(ab.x, ab.y, rad, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * rem);
+                ctx.strokeStyle = boostedStagger ? 'rgba(56, 189, 248, 0.90)' : 'rgba(250, 204, 21, 0.88)';
+                ctx.lineWidth = 4.2;
+                ctx.stroke();
+                ctx.font = '700 12px system-ui,sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = boostedStagger ? '#7dd3fc' : '#fef08a';
+                ctx.fillText(boostedStagger ? '破盾强袭 ×1.55' : '破盾弱点 ×1.35', ab.x, ab.y - rad - 8);
+                ctx.restore();
+              } else {
+                ab._svStaggerPrevHp = ab.hp;
+              }
+            }
+          }
         } catch (_) {}
         return res;
       };
@@ -1192,7 +1277,7 @@
       else if (sec < 885 || sec >= 905) { lastEndgame15mWarnSec = -1; if (pill && pill.hasAttribute('data-endgame-15m-warn')) pill.removeAttribute('data-endgame-15m-warn'); }
     } catch (_) {}
   }
-  setInterval(function () { updatePill(); tickMidrunEvents(); tickBossBeamTelegraph(); tickTideCountdownBar(); tickBossLootSweep(); tickFinal60sSprint(); tickBossMilestones(); }, 250);
+  setInterval(function () { updatePill(); tickMidrunEvents(); tickBossBeamTelegraph(); tickTideCountdownBar(); tickBossLootSweep(); tickFinal60sSprint(); tickBossMilestones(); if (typeof window.__svBossShieldTick === 'function') window.__svBossShieldTick(); }, 250);
 
 
   // M424-C2: Boss <=50% phase-shift 0.3s warm-gold micro-pulse + top callout (eco/mute auto-converged)
@@ -1204,7 +1289,7 @@
     try {
       const stEl = document.createElement('style');
       stEl.id = 'svBossPhaseShiftStyle';
-      stEl.textContent = '@keyframes svBossPhasePulseAnim{0%{opacity:0;}30%{opacity:0.85;}100%{opacity:0;}}#svBossPhaseShiftPulse{position:fixed;inset:0;pointer-events:none;z-index:92;opacity:0;box-shadow:inset 0 0 54px 12px rgba(251,191,36,0.48);}#svBossPhaseShiftPulse.active{animation:svBossPhasePulseAnim 0.3s ease-out forwards;}';
+      stEl.textContent = '@keyframes svBossPhasePulseAnim{0%{opacity:0;}30%{opacity:0.50;}100%{opacity:0;}}#svBossPhaseShiftPulse{position:fixed;inset:0;pointer-events:none;z-index:92;opacity:0;box-shadow:inset 0 0 28px 6px rgba(251,191,36,0.30);}#svBossPhaseShiftPulse.active{animation:svBossPhasePulseAnim 0.3s ease-out forwards;}';
       document.head.appendChild(stEl);
       bossPhaseShiftEl = document.createElement('div');
       bossPhaseShiftEl.id = 'svBossPhaseShiftPulse';
@@ -1289,7 +1374,7 @@
       if (st && st.ecoMode) return true;
       if (!boss25EdgeEl && document.body) {
         const stEl = document.createElement('style');
-        stEl.textContent = '#svBoss25EdgePulse{position:fixed;inset:0;pointer-events:none;z-index:106;opacity:0;box-shadow:inset 0 0 42px 8px rgba(244,63,94,0.55),inset 0 0 18px 3px rgba(250,204,21,0.65);transition:opacity 0.12s ease;}#svBoss25EdgePulse.active{opacity:1;}';
+        stEl.textContent = '#svBoss25EdgePulse{position:fixed;inset:0;pointer-events:none;z-index:106;opacity:0;box-shadow:inset 0 0 22px 4px rgba(244,63,94,0.32),inset 0 0 12px 2px rgba(250,204,21,0.36);transition:opacity 0.12s ease;}#svBoss25EdgePulse.active{opacity:1;}';
         document.head.appendChild(stEl);
         boss25EdgeEl = document.createElement('div');
         boss25EdgeEl.id = 'svBoss25EdgePulse';
@@ -1393,12 +1478,33 @@
         if (!fl) {
           fl = document.createElement('div');
           fl.id = 'svBossShieldBreakFlash';
-          fl.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:25;background:radial-gradient(circle at 50% 45%,rgba(125,211,252,0.22),rgba(56,189,248,0.06) 55%,transparent 80%);opacity:0;transition:opacity 0.14s ease-out;';
+          fl.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:25;background:radial-gradient(circle at 50% 45%,rgba(125,211,252,0.13),rgba(56,189,248,0.03) 55%,transparent 80%);opacity:0;transition:opacity 0.14s ease-out;';
           document.body.appendChild(fl);
         }
         fl.style.opacity = '1';
         clearTimeout(window.__svBossShieldFlashTimer);
         window.__svBossShieldFlashTimer = setTimeout(function () { try { if (fl) fl.style.opacity = '0'; } catch (_) {} }, 160);
+        // M686 [蓝队·加法]: Activate 2.4s Boss Stagger + 1.35x vulnerability window on shield break
+        const stSb = getState();
+        const bSb = stSb && stSb.activeBoss && !stSb.activeBoss.dead ? stSb.activeBoss : (stSb && stSb.boss && stSb.boss.hp > 0 ? stSb.boss : null);
+        if (bSb && stSb) {
+          bSb._svStaggerUntil = Number(stSb.time || 0) + 2.4;
+          bSb._svStaggerMax = 2.4;
+          bSb._svStaggerPrevHp = Number(bSb.hp || 0);
+          stSb.shake = Math.max(Number(stSb.shake || 0), 8);
+          // M696 [蓝队·加法]: Clear nearby enemy bullets within 170px of staggered Boss to reward aggressive push-in
+          if (Array.isArray(stSb.ebullets) && Number.isFinite(bSb.x) && Number.isFinite(bSb.y)) {
+            for (let bi = stSb.ebullets.length - 1; bi >= 0; bi--) {
+              const eb = stSb.ebullets[bi];
+              if (eb && Math.hypot((eb.x || 0) - bSb.x, (eb.y || 0) - bSb.y) <= 170) {
+                stSb.ebullets.splice(bi, 1);
+              }
+            }
+          }
+          if (window.__svCombatFeel && typeof window.__svCombatFeel.triggerHitstopPunch === 'function') {
+            window.__svCombatFeel.triggerHitstopPunch(82, 1.022);
+          }
+        }
         if (window.__svCombatFeel && typeof window.__svCombatFeel.triggerShockwave === 'function') {
           window.__svCombatFeel.triggerShockwave('rgba(56, 189, 248, 0.95)', 240);
         }
@@ -1477,7 +1583,7 @@
         if (!ep) {
           ep = document.createElement('div');
           ep.id = 'svBossRageEdgePulse';
-          ep.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:24;box-shadow:inset 0 0 18px 4px rgba(239,68,68,0.45);opacity:0;transition:opacity 0.22s ease;';
+          ep.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:24;box-shadow:inset 0 0 14px 2px rgba(239,68,68,0.28);opacity:0;transition:opacity 0.22s ease;';
           document.body.appendChild(ep);
         }
         ep.style.opacity = '1';
@@ -1932,10 +2038,11 @@
     isVisible() { return pill.classList.contains('show'); },
   };
 
+  // M690 [红队·减法]: Folded boss shield/milestone watcher into primary 250ms loop (-1 setInterval)
   if (!window.__svBossShieldWatchInit) {
     window.__svBossShieldWatchInit = true;
     let _prevBossSh = 0;
-    setInterval(function () {
+    window.__svBossShieldTick = function () {
       try {
         const st = (typeof state !== 'undefined' && state) || window.__SV_STATE__ || window.state;
         const boss = st && st.boss && st.boss.hp > 0 ? st.boss : null;
@@ -2050,7 +2157,7 @@
           }
         }
       } catch (_) {}
-    }, 180);
+    };
   }
 
   // M604: Boss 5s pre-arrival top tactical countdown pill (strictly mutex with #tutCard & overlays)

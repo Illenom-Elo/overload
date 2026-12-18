@@ -37,7 +37,7 @@
   var DEFAULT_HEROES = [
     { id: 'gpt_dragon', zh_name: 'GPT 龙娘', classZh: '前排 · 防御龙' },
     { id: 'mistral_baguette', zh_name: 'Mistral 法棍猫猫', classZh: '剑士' },
-    { id: 'claude_flame', zh_name: '克劳德', classZh: '火焰 · 魔法师' },
+    { id: 'claude_flame', zh_name: 'Claude 克劳德', classZh: '火焰 · 魔法师' },
     { id: 'minimax_conch', zh_name: 'MiniMax 海螺娘', classZh: '减压 · 辅助' },
     { id: 'claude_flame', zh_name: 'Claude 烈焰巫女', classZh: '元素 · 爆发' },
     { id: 'grok_vamp', zh_name: 'Grok 血族领主', classZh: '吸血 · 突袭' },

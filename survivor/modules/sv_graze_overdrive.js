@@ -217,6 +217,23 @@
         nextTop = Math.max(nextTop, Math.round(br.bottom + 6));
       }
     }
+    // M683a: Avoid overlapping #eventBanner, #bossBarWrap, and expanded .hud-right second row
+    ['eventBanner', 'bossBarWrap'].forEach(function (oid) {
+      const oel = document.getElementById(oid);
+      if (oel && getComputedStyle(oel).display !== 'none' && getComputedStyle(oel).visibility !== 'hidden') {
+        const or = oel.getBoundingClientRect();
+        if (or.width > 8 && or.height > 4 && or.bottom > 0 && or.top < window.innerHeight * 0.45) {
+          nextTop = Math.max(nextTop, Math.round(or.bottom + 6));
+        }
+      }
+    });
+    const hudR = document.querySelector('.hud-right');
+    if (hudR && getComputedStyle(hudR).display !== 'none') {
+      const hr = hudR.getBoundingClientRect();
+      if (hr.height > 54 && hr.bottom > 0 && hr.bottom < window.innerHeight * 0.45) {
+        nextTop = Math.max(nextTop, Math.round(hr.bottom + 6));
+      }
+    }
     pill.style.top = `${nextTop}px`;
 
     const txt = document.getElementById('svGrazeTxt');
@@ -398,13 +415,13 @@
               const fIdx = Math.min(7, (prog * 8) | 0);
               const cw = (pulseFlipImg.naturalWidth / 4) | 0;
               const ch = (pulseFlipImg.naturalHeight / 2) | 0;
-              const size = 180 + prog * 120;
-              if (!clarityOn) ctx.globalCompositeOperation = 'lighter';
-              ctx.globalAlpha = Math.min(1, pulseFx * (clarityOn ? 0.52 : 0.92));
+              const size = 115 + prog * 65;
+              ctx.globalCompositeOperation = 'source-over';
+              ctx.globalAlpha = Math.min(0.36, pulseFx * (clarityOn ? 0.24 : 0.36));
               ctx.drawImage(pulseFlipImg, (fIdx % 4) * cw, ((fIdx / 4) | 0) * ch, cw, ch, vw / 2 - size / 2, vh / 2 - size / 2, size, size);
             } else {
-              ctx.globalAlpha = pulseFx * 0.55;
-              const size = 90 + prog * 190;
+              ctx.globalAlpha = pulseFx * 0.30;
+              const size = 75 + prog * 95;
               ctx.drawImage(pulseImg, vw / 2 - size / 2, vh / 2 - size / 2, size, size);
             }
             ctx.restore();

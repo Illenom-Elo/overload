@@ -666,13 +666,14 @@
       }
     }
     if (!s) return null;
-    var title = '🛡️ ' + (s.zh || s.id) + (s.regionZh ? ' · ' + s.regionZh : '');
-    var desc = s.desc || '';
+    var _enSet = isEnglish();
+    var title = '🛡️ ' + (_enSet ? (s.en || s.zh || s.id) : (s.zh || s.id)) + (_enSet ? (s.regionEn ? ' · ' + s.regionEn : '') : (s.regionZh ? ' · ' + s.regionZh : ''));
+    var desc = (_enSet ? (s.enDesc || s.descEn || s.desc) : s.desc) || '';
     if (!desc) {
       var parts = [];
-      if (s.b2) parts.push('2件：已激活属性加成');
-      if (s.b4) parts.push('4件：中阶套装共鸣');
-      if (s.b6) parts.push('6件：终极套装特效');
+      if (s.b2) parts.push(_enSet ? '2pc: Stat Bonus Active' : '2件：已激活属性加成');
+      if (s.b4) parts.push(_enSet ? '4pc: Mid-Tier Set Resonance' : '4件：中阶套装共鸣');
+      if (s.b6) parts.push(_enSet ? '6pc: Ultimate Set Effect' : '6件：终极套装特效');
       desc = parts.join(' | ');
     }
     var mechHtml = (global.DDMechUiBridge && typeof global.DDMechUiBridge.renderSetOrRelicMechHtml === 'function')
@@ -767,7 +768,7 @@
         var richHtml = apexHtml + cpHtml + primHtml;
         if (richHtml) return { label: titleStr, desc: '', html: richHtml };
         var wk = formatEnemyWeaknessSummary(enemy);
-        return { label: titleStr, desc: (wk && wk.summaryText) ? wk.summaryText : '点击查看完整属性与技能详情' };
+        return { label: titleStr, desc: (wk && wk.summaryText) ? wk.summaryText : (_isEnTip() ? 'Click for full stats & skills' : '点击查看完整属性与技能详情') };
       }
     }
     var lbl = el.getAttribute('data-st-label') || '';
@@ -950,8 +951,10 @@
       }
     }
     var fullText = wk && wk.summaryText ? (phaseTag + ' · ' + wk.summaryText) : phaseTag;
-    if (uMech && uMech.nameZh) {
-      fullText += ' · ' + (uMech.icon || '👑') + ' ' + uMech.nameZh + (uMech.counterplayZh ? ('（应对：' + uMech.counterplayZh + '）') : '');
+    if (uMech && (uMech.nameZh || uMech.nameEn)) {
+      var _umName = en ? (uMech.nameEn || uMech.nameZh) : (uMech.nameZh || uMech.nameEn);
+      var _umCp = en ? (uMech.counterplayEn || uMech.counterplayZh) : uMech.counterplayZh;
+      fullText += ' · ' + (uMech.icon || '👑') + ' ' + _umName + (_umCp ? (en ? (' (Counter: ' + _umCp + ')') : ('（应对：' + _umCp + '）')) : '');
     }
     return {
       isBoss: true,
@@ -1237,10 +1240,11 @@
     if (global.DDMechUiBridge && typeof global.DDMechUiBridge.getGearMechMeta === 'function') {
       var _gm = global.DDMechUiBridge.getGearMechMeta(impOrItem);
       if (_gm) {
+        var _enGm = Boolean(forceEn || isEnglish());
         return {
           id: _gm.uniqueMechId,
-          label: '【独有机制 · ' + _gm.hookZh + '】' + _gm.name,
-          desc: _gm.regionZh + ' · ' + _gm.name,
+          label: _enGm ? ('[Unique Mech · ' + (_gm.hookEn || _gm.hook || _gm.hookZh) + '] ' + (_gm.nameEn || _gm.name)) : ('【独有机制 · ' + _gm.hookZh + '】' + _gm.name),
+          desc: (_enGm ? (_gm.regionEn || _gm.region || _gm.regionZh) : _gm.regionZh) + ' · ' + (_enGm ? (_gm.nameEn || _gm.name) : _gm.name),
           badgeHtml: global.DDMechUiBridge.renderGearMechBadgeHtml(impOrItem)
         };
       }
@@ -1780,7 +1784,7 @@
     var _tgBoss = _liveEnemies.find(function (e) { return e && (e.tier === 'boss' || e.isBoss) && e.bossTelegraph; });
     if (_tgBoss && _tgBoss.bossTelegraph) {
       var _tbn = _isEnH19 ? (_tgBoss.en_name || _tgBoss.zh_name || 'Boss') : (_tgBoss.zh_name || _tgBoss.en_name || 'Boss');
-      var _tgn = _tgBoss.bossTelegraph.zh || _tgBoss.bossTelegraph.id || '蓄力';
+      var _tgn = _isEnH19 ? (_tgBoss.bossTelegraph.en || _tgBoss.bossTelegraph.id || 'Charge') : (_tgBoss.bossTelegraph.zh || _tgBoss.bossTelegraph.id || '蓄力');
       parts.push(_isEnH19
         ? ('⚡ TELEGRAPH: ' + _tbn + ' · ' + _tgn + ' (stun/move to expose!)')
         : ('⚡ 蓄力预警: ' + _tbn + ' · ' + _tgn + '（眩晕/位移打断→破绽易伤）'));
@@ -2219,10 +2223,14 @@
       var clsKey = unit.id ? ('set_cls_' + unit.id) : '';
       var clsSpec = (clsKey && global.DDRelicMechs && global.DDRelicMechs.CLASS_RELIC_MECHS && global.DDRelicMechs.CLASS_RELIC_MECHS[clsKey]) || null;
       if (clsSpec && clsSpec.name && eqMap && Object.keys(eqMap).some(function (k) { return eqMap[k] && eqMap[k].setId === clsKey; })) {
-        var relicDesc = clsSpec.descZh || clsSpec.desc || '';
-        var relicCost = clsSpec.costZh ? (' · 代价：' + clsSpec.costZh) : '';
+        var _enRel = isEnglish();
+        var relicName = _enRel ? (clsSpec.nameEn || clsSpec.name) : clsSpec.name;
+        var relicDesc = _enRel ? (clsSpec.descEn || clsSpec.desc || clsSpec.descZh || '') : (clsSpec.descZh || clsSpec.desc || '');
+        var relicCost = _enRel
+          ? (clsSpec.costEn ? (' · Cost: ' + clsSpec.costEn) : '')
+          : (clsSpec.costZh ? (' · 代价：' + clsSpec.costZh) : '');
         if (relicDesc) {
-          blocks.push('<div style="margin-top:4px;font-size:11px;color:#c4b5fd;">🏺 <b>' + escHtml(clsSpec.name) + '</b>：' + escHtml(relicDesc + relicCost) + '</div>');
+          blocks.push('<div style="margin-top:4px;font-size:11px;color:#c4b5fd;">🏺 <b>' + escHtml(relicName) + '</b>' + (_enRel ? ': ' : '：') + escHtml(relicDesc + relicCost) + '</div>');
         } else if (global.DDMechUiBridge && typeof global.DDMechUiBridge.renderSetOrRelicMechHtml === 'function') {
           var rHtml = global.DDMechUiBridge.renderSetOrRelicMechHtml(clsKey, null);
           if (rHtml) blocks.push('<div style="margin-top:4px;font-size:11px;color:#c4b5fd;">' + rHtml + '</div>');

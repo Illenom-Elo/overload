@@ -717,6 +717,37 @@
     return null;
   }
 
+  const _ELEM_EN_AI = {
+    burn: 'Burn', shock: 'Shock', freeze: 'Freeze', bleed: 'Bleed', blight: 'Blight', curse: 'Curse', void: 'Void', sunder: 'Sunder',
+  };
+
+  function _slugTitleEn(id) {
+    return String(id || '').replace(/^[a-z]{2,3}_/, '').split('_').filter(Boolean)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  }
+
+  function _enrichTelegraphEn(t) {
+    if (!t || typeof t !== 'object') return t;
+    const enTitle = t.en || _slugTitleEn(t.id);
+    const elems = Array.isArray(t.breakElems) && t.breakElems.length
+      ? t.breakElems.map((e) => _ELEM_EN_AI[e] || e).join('/')
+      : 'Stun/Move';
+    const counterHintEn = t.counterHintEn || (t.tier >= 2
+      ? ('Break with ' + elems + ' reaction to interrupt & expose!')
+      : ('Stun, displace, or trigger ' + elems + ' to interrupt.'));
+    const envAffix = t.envAffix
+      ? Object.assign({}, t.envAffix, { en: t.envAffix.en || _slugTitleEn(t.envAffix.id) })
+      : t.envAffix;
+    return Object.assign({}, t, { en: enTitle, counterHintEn: counterHintEn, envAffix: envAffix });
+  }
+
+  Object.keys(BOSS_ARCHETYPES).forEach((ak) => {
+    const arch = BOSS_ARCHETYPES[ak];
+    if (arch && Array.isArray(arch.telegraphs)) {
+      arch.telegraphs = arch.telegraphs.map(_enrichTelegraphEn);
+    }
+  });
+
   const api = {
     BOSS_ARCHETYPES,
     REGION_ARCHETYPE_LIST,

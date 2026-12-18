@@ -297,8 +297,8 @@
     });
     syncTurboUi();
     strip.appendChild(turboBtn);
-    // Apply Turbo stageGoal compression & pacing acceleration when run starts
-    setInterval(function () {
+    // M697 [红队·减法]: Fold 800ms Turbo pacing poll into unified combat-feel loop (-1 setInterval)
+    window.__svTurboTick = function () {
       try {
         const st = (typeof state !== 'undefined' && state) ? state : window.state;
         if (!st || st.mode !== 'play' || st.paused) return;
@@ -309,7 +309,7 @@
           st.stageGoal = Math.max(40, Math.round(st.stageGoal * 0.58));
         }
       } catch (_) {}
-    }, 800);
+    };
     window.__svTurboApi = {
       isTurboMode: function () { return turboEnabled; },
       setTurboMode: function (v) { turboEnabled = Boolean(v); try { localStorage.setItem(TURBO_KEY, turboEnabled ? '1' : '0'); } catch (_) {} syncTurboUi(); }
@@ -414,11 +414,12 @@
     applyReplayPref();
     setTimeout(syncMatchedPresetPills, 40);
     setTimeout(function () { if (window.__svStarterBuilds && window.__svStarterBuilds.applyRecommendedArchetypeHighlight) window.__svStarterBuilds.applyRecommendedArchetypeHighlight(); if (window.__svStarterBuilds && window.__svStarterBuilds.renderCareerMilestoneBar) window.__svStarterBuilds.renderCareerMilestoneBar(); }, 80);
-    if (typeof MutationObserver !== 'undefined') {
-      new MutationObserver(function () {
+    // M702 [红队·减法]: Route #startWeaponGrid watch through shared window.__svObserveDom (-1 MO)
+    if (typeof window.__svObserveDom === 'function') {
+      window.__svObserveDom(grid, { childList: true }, function () {
         if (!applyReplayPref() && activePreset) applyPreset(activePreset, grid, hintEl, false);
         setTimeout(syncMatchedPresetPills, 20);
-      }).observe(grid, { childList: true });
+      });
     }
   }
 

@@ -11,18 +11,21 @@
   // M673 [红队·减法]: Shared read-only meta parser (zero writes, vaultGears strictly read-only)
   function _readMetaSafe() { try { return JSON.parse(localStorage.getItem('survivor_meta_v2') || '{}') || {}; } catch (_) { return {}; } }
 
-  // RT306-S2: Shared single-observer-per-overlay registry (replaces 15 scattered MutationObservers)
+  // RT306-S2 + M705 [红队·减法]: Route overlay watch through shared window.__svObserveDom (-1 MO)
   const _overlayWatchers = new Map();
   function watchOverlay(overlayId, cb, opts) {
-    if (typeof MutationObserver === 'undefined' || !overlayId || typeof cb !== 'function') return;
+    if (!overlayId || typeof cb !== 'function' || typeof window.__svObserveDom !== 'function') return;
     const el = document.getElementById(overlayId);
     if (!el) return;
     let entry = _overlayWatchers.get(overlayId);
     if (!entry) {
       entry = { el: el, cbs: [] };
-      const obs = new MutationObserver(function () {
+      window.__svObserveDom(el, { attributes: true, attributeFilter: ['class', 'style'] }, function () {
         const cs = getComputedStyle(el);
         const vis = el.classList.contains('show') || (cs.display !== 'none' && cs.visibility !== 'hidden');
+        if (vis && (('ontouchstart' in window) || (navigator.maxTouchPoints > 0))) {
+          try { stripTouchTitles(el); } catch (_) {}
+        }
         for (let i = 0; i < entry.cbs.length; i++) {
           try {
             const item = entry.cbs[i];
@@ -30,8 +33,6 @@
           } catch (_) {}
         }
       });
-      obs.observe(el, { attributes: true, attributeFilter: ['class', 'style'] });
-      entry.obs = obs;
       _overlayWatchers.set(overlayId, entry);
     }
     entry.cbs.push({ fn: cb, always: !!(opts && opts.always) });
@@ -198,18 +199,7 @@
     stripTouchTitles(document);
     injectVaultBadge();
     watchOverlay('buildOverlay', injectVaultBadge, { always: true });
-    const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) ||
-      (window.matchMedia && window.matchMedia('(hover: none)').matches);
-    if (isTouch && typeof MutationObserver !== 'undefined' && document.body) {
-      let timer = null;
-      new MutationObserver(function () {
-        if (timer) return;
-        timer = setTimeout(function () {
-          timer = null;
-          stripTouchTitles(document);
-        }, 120);
-      }).observe(document.body, { childList: true, subtree: true });
-    }
+    // M692 [红队·减法]: Removed heavy document.body subtree MutationObserver (-1 MO); stripTouchTitles now runs on init + overlay show
   }
 
   if (document.readyState === 'loading') {

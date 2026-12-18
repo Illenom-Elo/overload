@@ -145,6 +145,9 @@
     return !!bus;
   }
 
+  var _activeGainScale = 1.0;
+  var _activePitchMul = 1.0;
+
   function tone(freqStart, freqEnd, dur, type, vol, delay) {
     if (activeVoices >= MAX_CONCURRENT_VOICES) return false;
     var bus = ensureBus();
@@ -159,12 +162,14 @@
     try {
       var safeDelay = Math.max(0, Number.isFinite(delay) ? delay : 0);
       var safeDur = Math.max(0.025, Number.isFinite(dur) ? dur : 0.08);
-      var safeStart = Math.max(40, Number.isFinite(freqStart) ? freqStart : 220);
-      var safeEnd = Number.isFinite(freqEnd) ? Math.max(40, freqEnd) : 0;
+      var pMul = _activePitchMul;
+      var gScale = _activeGainScale;
+      var safeStart = Math.min(12000, Math.max(40, (Number.isFinite(freqStart) ? freqStart : 220) * pMul));
+      var safeEnd = Number.isFinite(freqEnd) ? Math.min(12000, Math.max(40, freqEnd * pMul)) : 0;
       var now = ctx.currentTime + safeDelay;
       var osc = ctx.createOscillator();
       var g = ctx.createGain();
-      var safeVol = Math.min(0.42, Math.max(0.01, Number.isFinite(vol) ? vol : 0.16));
+      var safeVol = Math.min(0.42, Math.max(0.01, (Number.isFinite(vol) ? vol : 0.16) * gScale));
       osc.type = type || 'triangle';
       osc.frequency.setValueAtTime(safeStart, now);
       if (safeEnd && safeEnd !== safeStart) {
@@ -189,6 +194,9 @@
   var SFX_LIBRARY = {
     hit:             function () { tone(190, 72, 0.11, 'sawtooth', 0.18, 0); tone(110, 52, 0.09, 'triangle', 0.16, 0.01); playImpactNoiseSynth(1.0); },
     crit:            function () { tone(520, 140, 0.18, 'sawtooth', 0.22, 0); tone(880, 440, 0.14, 'square', 0.14, 0.02); tone(95, 42, 0.22, 'triangle', 0.24, 0.03); playImpactNoiseSynth(1.4); },
+    hit_heavy:       function () { tone(140, 48, 0.18, 'triangle', 0.24, 0); tone(240, 88, 0.13, 'sawtooth', 0.18, 0.01); playImpactNoiseSynth(1.25); },
+    crit_spotlight:  function () { tone(110, 42, 0.32, 'triangle', 0.28, 0); tone(660, 440, 0.26, 'sine', 0.19, 0.02); playImpactNoiseSynth(1.45); },
+    kill_execute:    function () { tone(92, 40, 0.42, 'triangle', 0.28, 0); tone(784, 1174.66, 0.28, 'sine', 0.15, 0.18); playImpactNoiseSynth(1.5); },
     heal:            function () { tone(523.25, 659.25, 0.16, 'sine', 0.14, 0); tone(659.25, 783.99, 0.20, 'sine', 0.14, 0.07); },
     stress:          function () { tone(233.08, 220.0, 0.24, 'sawtooth', 0.13, 0); tone(246.94, 210.0, 0.26, 'triangle', 0.12, 0.02); },
     deaths_door:     function () { tone(78, 52, 0.28, 'sine', 0.26, 0); tone(74, 48, 0.30, 'sine', 0.22, 0.22); },
@@ -285,7 +293,13 @@
     sig_burst: 'stage2_awaken',
     block: 'shield_block',
     kill: 'crit',
-    charge: 'resonance_burst'
+    charge: 'resonance_burst',
+    reaction_triple: 'rx_triple',
+    reaction_dual: 'reaction',
+    mythic_drop: 'relic_drop',
+    loot_epic: 'relic_drop',
+    affliction: 'affliction_toll',
+    stress_heal: 'camp_rest'
   };
   function resolveSfxKey(name) {
     if (typeof name !== 'string' || !name) return '';
@@ -299,7 +313,7 @@
     if (name.indexOf('bomb_') === 0) return 'bomb_detonate';
     return name;
   }
-  function playSfx(name) {
+  function playSfx(name, opts) {
     name = resolveSfxKey(name);
     if (isMuted()) return false;
     if (typeof document !== 'undefined' && document.hidden) return false;
@@ -312,11 +326,20 @@
     if (lastPlayTs[name] && (nowMs - lastPlayTs[name]) < CATEGORY_COOLDOWN_MS) return false;
     if (activeVoices >= MAX_CONCURRENT_VOICES) return false;
     lastPlayTs[name] = nowMs;
+    var prevGain = _activeGainScale;
+    var prevPitch = _activePitchMul;
+    if (opts && typeof opts === 'object') {
+      if (Number.isFinite(opts.gainScale)) _activeGainScale = Math.min(1.35, Math.max(0.25, opts.gainScale));
+      if (Number.isFinite(opts.pitchMul)) _activePitchMul = Math.min(1.55, Math.max(0.65, opts.pitchMul));
+    }
     try {
       fn();
       return true;
     } catch (_) {
       return false;
+    } finally {
+      _activeGainScale = prevGain;
+      _activePitchMul = prevPitch;
     }
   }
 
@@ -381,7 +404,12 @@
 
       // Combat event SFX via explicit DDEvents bus (zero MutationObserver)
       if (global.DDEvents && typeof global.DDEvents.on === 'function') {
-        global.DDEvents.on('combat:hit', function (ev) { playSfx(ev && ev.isCrit ? 'crit' : 'hit'); });
+        global.DDEvents.on('combat:hit', function (ev) {
+          if (ev && (ev.isCrit || ev.isUlt || ev.isBossSkill)) playSfx('crit_spotlight');
+          else if (ev && ev.isHeavy) playSfx('hit_heavy');
+          else playSfx('hit');
+        });
+        global.DDEvents.on('combat:kill', function () { playSfx('kill_execute'); });
         global.DDEvents.on('combat:dodge', function () { playSfx('dodge'); });
         global.DDEvents.on('combat:reaction', function (ev) {
           if (ev && ev.tier === 'triple') { playSfx('rx_triple'); return; }
@@ -396,7 +424,7 @@
           }
         });
         global.DDEvents.on('combat:boss_charge_warn', function () { playSfx('boss_charge_warn'); });
-        global.DDEvents.on('combat:lethal_kill', function (ev) { playSfx((ev && ev.isBoss) ? 'lethal_execute' : 'lethal_execute'); });
+        global.DDEvents.on('combat:lethal_kill', function () { playSfx('lethal_execute'); });
         global.DDEvents.on('combat:reaction:triple', function (ev) {
           var _sel = selectCombatAudioCue('reaction_triple', ev);
           playSfx(_sel.cueKey);
@@ -413,7 +441,7 @@
         global.DDEvents.on('combat:support', function (ev) { playSfx(ev && ev.isBuff ? 'shield_block' : 'heal'); });
         global.DDEvents.on('combat:resolve', function (ev) { playSfx(ev && ev.isVirtue ? 'virtue_chime' : 'affliction_toll'); });
         global.DDEvents.on('combat:victory', function () { playSfx('victory'); });
-        global.DDEvents.on('combat:boss_telegraph_broken', function () { playSfx(Object.prototype.hasOwnProperty.call(SFX_LIBRARY, 'reaction_triple') ? 'reaction_triple' : 'virtue_chime'); });
+        global.DDEvents.on('combat:boss_telegraph_broken', function () { playSfx('rx_triple', { gainScale: 1.05 }); });
         global.DDEvents.on('combat:unit_displaced', function () { playSfx('dodge'); });
         global.DDEvents.on('combat:virtue_rally', function () { playSfx('virtue_chime'); });
         global.DDEvents.on('combat:encounter_surprise', function (ev) { playSfx(ev && ev.ambushed ? 'affliction_toll' : 'virtue_chime'); });
@@ -454,6 +482,9 @@
 
   var COMBAT_EVENT_CUE_MAP = {
     boss_phase2: ['boss_phase2', 'boss_roar', 'crit', 'hit'],
+    hit_heavy: ['hit_heavy', 'hit'],
+    crit_spotlight: ['crit_spotlight', 'crit', 'hit'],
+    kill_execute: ['kill_execute', 'crit_spotlight', 'crit', 'hit'],
     deaths_door_save: ['deaths_door_save', 'virtue', 'heal', 'buff'],
     reaction_triple: ['rx_triple', 'reaction_triple', 'reaction', 'crit'],
     reaction_dual: ['rx_dual', 'reaction_dual', 'reaction', 'hit'],

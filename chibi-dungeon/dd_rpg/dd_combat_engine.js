@@ -3394,7 +3394,7 @@
 
       // Offensive resolution
       if (typeof DDBattlefieldPrimitives !== 'undefined' && typeof DDBattlefieldPrimitives.isMeleeBlockedByStance === 'function' && DDBattlefieldPrimitives.isMeleeBlockedByStance(target, skill)) {
-        logEvent(state, `🪽 [姿态规避] ${target.zh_name} 处于【${(target.stance && target.stance.label) || '滞空'}】姿态，免疫了 ${actor.zh_name} 的近战「${skill.name}」！`);
+        const _stKey = typeof target.stance === 'string' ? target.stance : (target.stance && (target.stance.key || target.stance.id)); const _stMeta = _stKey && typeof DDBattlefieldPrimitives !== 'undefined' && DDBattlefieldPrimitives.STANCE_CATALOG ? DDBattlefieldPrimitives.STANCE_CATALOG[_stKey] : null; logEvent(state, `🪽 [姿态规避] ${target.zh_name} 处于【${(_stMeta && _stMeta.label) || (target.stance && target.stance.label) || '滞空'}】姿态，免疫了 ${actor.zh_name} 的近战「${skill.name}」！`);
         hits.push({ targetUid: target.uid, hit: false, blockedByStance: true });
         continue;
       }
@@ -3468,13 +3468,13 @@
           if (actor.id === 'ds_whale' && skill.id === 'ds_2' && typeof DDBattlefieldPrimitives.deployTileZone === 'function') {
             DDBattlefieldPrimitives.deployTileZone(state, 'hero', actor.rank || 1, { kind: 'tide_wall', dur: 2 });
           } else if (actor.id === 'gpt_dragon' && skill.id === 'gpt_2' && typeof DDBattlefieldPrimitives.setUnitStance === 'function') {
-            DDBattlefieldPrimitives.setUnitStance(state, actor, actor.stance && actor.stance.key === 'airborne' ? null : 'airborne');
+            DDBattlefieldPrimitives.setUnitStance(state, actor, (actor.stance === 'airborne' || (actor.stance && actor.stance.key === 'airborne')) ? 'grounded_dive' : 'airborne');
           } else if (actor.id === 'grok_vamp' && skill.id === 'grk_2' && !target.dead && !target.isCorpse && typeof DDBattlefieldPrimitives.createUnitLink === 'function') {
             DDBattlefieldPrimitives.createUnitLink(state, actor, target, { kind: 'blood_siphon_transfer', ratio: 0.45, dur: 2 });
           } else if (actor.id === 'llama_alpaca' && skill.id === 'lla_2' && !target.dead && !target.isCorpse && typeof DDBattlefieldPrimitives.createUnitLink === 'function') {
             DDBattlefieldPrimitives.createUnitLink(state, actor, target, { kind: 'debuff_transfer_chain', dur: 2 });
           } else if (actor.id === 'claude_flame' && skill.id === 'cla_3' && !target.dead && !target.isCorpse && typeof DDBattlefieldPrimitives.plantDelayedBomb === 'function') {
-            DDBattlefieldPrimitives.plantDelayedBomb(state, target, { label: '余烬时炸', icon: '💣', turnsLeft: 2, dmg: 12, elem: 'burn', detonateOnPush: true });
+            const _claEn = (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')); DDBattlefieldPrimitives.plantDelayedBomb(state, target, { id: 'claude_ember_fuse', label: _claEn ? 'Ember Fuse' : '余烬时炸', icon: '💣', turns: 2, baseDmg: 12, elem: 'burn', detonateOnPush: true });
           }
         }
       if (actor.side === 'hero' && actor.id === 'minimax_conch' && !actor.isDegraded && skill.id === 'mmx_4' && actor.conchBeat === 'forte' && ((target.marked || 0) > 0 || (target.elements && target.elements.shock > 0))) critBonus += 15;

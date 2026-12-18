@@ -18,7 +18,7 @@
       z-index: 39;
       pointer-events: none;
       opacity: 0;
-      background: radial-gradient(circle at center, rgba(225, 29, 72, 0) 56%, rgba(225, 29, 72, 0.42) 100%);
+      background: radial-gradient(circle at center, rgba(225, 29, 72, 0) 56%, rgba(225, 29, 72, 0.24) 100%);
       transition: opacity 160ms ease-out;
     }
     #svHitVignette.flash { opacity: 1; transition: opacity 40ms ease-in; }
@@ -28,7 +28,7 @@
       z-index: 38;
       pointer-events: none;
       opacity: 0;
-      background: radial-gradient(circle at center, rgba(110, 243, 197, 0) 64%, rgba(110, 243, 197, 0.28) 100%);
+      background: radial-gradient(circle at center, rgba(110, 243, 197, 0) 64%, rgba(110, 243, 197, 0.16) 100%);
       transition: opacity 180ms ease-out;
     }
     #svLvUpGlow.flash { opacity: 1; transition: opacity 40ms ease-in; }
@@ -38,7 +38,7 @@
       z-index: 38;
       pointer-events: none;
       opacity: 0;
-      background: radial-gradient(circle at center, rgba(56, 189, 248, 0) 62%, rgba(56, 189, 248, 0.24) 90%, rgba(250, 204, 21, 0.34) 100%);
+      background: radial-gradient(circle at center, rgba(56, 189, 248, 0) 62%, rgba(56, 189, 248, 0.14) 90%, rgba(250, 204, 21, 0.18) 100%);
       transition: opacity 220ms ease-out;
     }
     @keyframes svGrazeBurstAnim {
@@ -198,11 +198,11 @@
   document.body.appendChild(grazeHalo);
   const lowHpEdgeCue = document.createElement('div');
   lowHpEdgeCue.id = 'svLowHpDashCue';
-  lowHpEdgeCue.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:37;opacity:0;transition:opacity 0.2s ease;box-shadow:inset 0 0 28px rgba(56,189,248,0.45);';
+  lowHpEdgeCue.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:37;opacity:0;transition:opacity 0.2s ease;box-shadow:inset 0 0 18px rgba(56,189,248,0.26);';
   document.body.appendChild(lowHpEdgeCue);
   const shieldBreakCue = document.createElement('div');
   shieldBreakCue.id = 'svShieldBreakCue';
-  shieldBreakCue.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:37;opacity:0;transition:opacity 0.22s ease-out;box-shadow:inset 0 0 34px 4px rgba(125,211,252,0.55);';
+  shieldBreakCue.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:37;opacity:0;transition:opacity 0.22s ease-out;box-shadow:inset 0 0 20px 2px rgba(125,211,252,0.30);';
   document.body.appendChild(shieldBreakCue);
 
   const lvUpGlow = document.createElement('div');
@@ -245,6 +245,32 @@
     if (evoBannerTimer) clearTimeout(evoBannerTimer);
   });
   document.body.appendChild(evoBanner);
+
+  let lastHitstopTs = 0;
+  let hitstopCount = 0;
+  function triggerHitstopPunch(ms, scalePeak) {
+    const st = getState();
+    if (st && st.ecoMode) return false;
+    const now = Date.now();
+    if (now - lastHitstopTs < 280) return false;
+    const cv = document.getElementById('gameCanvas');
+    if (!cv) return false;
+    lastHitstopTs = now;
+    hitstopCount++;
+    const dur = Math.max(45, Math.min(90, Number(ms) || 60));
+    const peak = Math.max(1.008, Math.min(1.022, Number(scalePeak) || 1.015));
+    try {
+      cv.style.transition = 'transform ' + Math.round(dur * 0.45) + 'ms cubic-bezier(0.2,0.9,0.2,1)';
+      cv.style.transform = 'scale(' + peak.toFixed(3) + ')';
+      setTimeout(function () {
+        try {
+          cv.style.transition = 'transform ' + Math.round(dur * 0.85) + 'ms ease-out';
+          cv.style.transform = '';
+        } catch (_) {}
+      }, Math.round(dur * 0.55));
+    } catch (_) {}
+    return true;
+  }
 
   function triggerCameraPulse(level) {
     const st = getState();
@@ -299,8 +325,30 @@
     }, 220);
   }
 
-  // RT313-S2 (M669) [红队·减法]: Merged grazeHalo overdrive watcher into primary combat-feel loop (-1 setInterval)
+  // RT313-S2 (M669) + M690 + M695 [红队·减法]: Unified combat-feel + milestone + damageText/xpOpt loop (-3 setIntervals)
+  let _cfTick = 0;
+  let _cleaveWindowKills = -1;
+  let _cleaveWindowTs = 0;
+  let _lastEliteFeelKills = -1;
   setInterval(function () {
+    ++_cfTick;
+    if ((_cfTick & 1) === 0) {
+      if (typeof window.__svCombatMilestoneTick === 'function') window.__svCombatMilestoneTick();
+      if (typeof window.__svDamageTextTick === 'function') window.__svDamageTextTick();
+    }
+    if ((_cfTick & 3) === 0) {
+      if (typeof window.__svBossXpTick === 'function') window.__svBossXpTick();
+      if (typeof window.__svReadabilityTick === 'function') window.__svReadabilityTick();
+    }
+    if ((_cfTick % 3) === 0) {
+      if (typeof window.__svFeedbackVisTick === 'function') window.__svFeedbackVisTick();
+      if (typeof window.__svBuildHudTick === 'function') window.__svBuildHudTick();
+    }
+    if ((_cfTick % 6) === 0 && typeof window.__svTurboTick === 'function') window.__svTurboTick();
+    if ((_cfTick & 7) === 0) {
+      if (typeof window.__svFunnelTick === 'function') window.__svFunnelTick();
+      if (typeof window.__svOnboardingTick === 'function') window.__svOnboardingTick();
+    }
     try {
       const st = getState();
       const _g = window.__svGraze ? window.__svGraze.getStats() : null;
@@ -328,10 +376,54 @@
       lastHp = hp;
       const curShield = Number(st.player.shield);
       if (Number.isFinite(curShield)) {
-        if (lastShield !== null && lastShield > 0.5 && curShield <= 0.1 && !st.ecoMode) {
+        const isShBreak = Boolean(lastShield !== null && lastShield > 0.5 && curShield <= 0.1);
+        const isShAbsorb = Boolean(lastShield !== null && !isShBreak && curShield < lastShield - 1.5);
+        if (isShBreak && !st.ecoMode) {
           shieldBreakCue.style.opacity = '1';
           if (shieldBreakTimer) clearTimeout(shieldBreakTimer);
           shieldBreakTimer = setTimeout(function () { shieldBreakCue.style.opacity = '0'; }, 240);
+        }
+        // M693 [蓝队·加法]: Aegis Counter-Pulse retaliation on shield absorb/break (boosts defensive builds in S16+ hordes)
+        if ((isShBreak || isShAbsorb) && Array.isArray(st.enemies) && st.enemies.length > 0) {
+          const nowAegis = Date.now();
+          if (isShBreak || (nowAegis - (window.__svLastAegisPulseTs || 0)) >= 650) {
+            window.__svLastAegisPulseTs = nowAegis;
+            window.__svAegisPulseCount = (window.__svAegisPulseCount || 0) + 1;
+            const pA = st.player;
+            const maxSh = Math.max(20, Number((pA.stats && pA.stats.maxShield) || pA.maxShield || lastShield || 40));
+            const stgMult = 1 + Math.max(0, Number(st.stage || 1) - 1) * 0.25;
+            const pulseRad = isShBreak ? 255 : 195;
+            const baseDmg = Math.round((maxSh * (isShBreak ? 2.4 : 1.35) + (Number(pA.lv) || 1) * 18) * stgMult);
+            let hits = 0;
+            for (let ei = 0; ei < st.enemies.length; ei++) {
+              const en = st.enemies[ei];
+              if (!en || en.dead || !(en.hp > 0)) continue;
+              const dx = (en.x || 0) - (pA.x || 0);
+              const dy = (en.y || 0) - (pA.y || 0);
+              const d = Math.hypot(dx, dy);
+              if (d <= pulseRad) {
+                hits++;
+                if (en.shield > 0) {
+                  en.shield = Math.max(0, en.shield - baseDmg * 1.5);
+                } else {
+                  const capDmg = en.isBoss ? Math.min(baseDmg, Math.max(40, (en.maxHp || 1000) * 0.04)) : baseDmg;
+                  en.hp = Math.max(en.isBoss ? 1 : 0, en.hp - capDmg);
+                }
+                if (!en.isBoss && d > 1) {
+                  const push = isShBreak ? 42 : 28;
+                  en.x += (dx / d) * push;
+                  en.y += (dy / d) * push;
+                }
+              }
+            }
+            if (hits > 0 && !st.ecoMode) {
+              triggerShockwave('rgba(125, 211, 252, 0.72)', isShBreak ? 190 : 145);
+              if (isShBreak) triggerHitstopPunch(62, 1.016);
+              if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playAegisCounterChime === 'function') {
+                window.__svAudioFeedback.playAegisCounterChime(isShBreak);
+              }
+            }
+          }
         }
         lastShield = curShield;
       }
@@ -344,10 +436,23 @@
       lastPlayerLv = curLv;
       const curCombosF = Array.isArray(st.activeCombos) ? st.activeCombos.length : 0;
       if (lastCeremonyComboCnt >= 0 && curCombosF > lastCeremonyComboCnt) {
-        const lastName = String(st.activeCombos[curCombosF - 1] || '超武融合');
+        const _lc = st.activeCombos[curCombosF - 1]; const lastName = String((_lc && typeof _lc === 'object' ? (_lc.name || _lc.id) : _lc) || '超武融合');
+        triggerHitstopPunch(80, 1.020);
+        if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playFusionClimaxChord === 'function') {
+          window.__svAudioFeedback.playFusionClimaxChord();
+        }
         triggerEvoCeremony('⚡ 超武觉醒 · ' + lastName, '双核质变清屏 · 点击可瞬跳');
       }
       lastCeremonyComboCnt = curCombosF;
+      // M687 [蓝队·加法]: Elite execution tactile hitstop + sub-bass punch
+      const curEkFeel = Number((st.stats && st.stats.eliteKills) != null ? st.stats.eliteKills : st.eliteKills) || 0;
+      if (_lastEliteFeelKills >= 0 && curEkFeel > _lastEliteFeelKills && !st.ecoMode) {
+        triggerHitstopPunch(58, 1.015);
+        if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playEliteSubPunch === 'function') {
+          window.__svAudioFeedback.playEliteSubPunch();
+        }
+      }
+      _lastEliteFeelKills = curEkFeel;
       const curRelicsCnt = (st.player && Array.isArray(st.player.relics) ? st.player.relics.length : (Array.isArray(st.relics) ? st.relics.length : 0));
       if (!firstRelicCeremonyDone && curRelicsCnt > 0 && (Number(st.time) || 0) <= 180) {
         firstRelicCeremonyDone = true;
@@ -365,6 +470,20 @@
       if (typeof window.__svLastFeelKills !== 'number') window.__svLastFeelKills = curKillsF;
       if (Math.floor(curKillsF / 150) > Math.floor(window.__svLastFeelKills / 150) && curKillsF >= 150 && !st.ecoMode) {
         triggerShockwave('rgba(110, 243, 197, 0.78)', 140);
+      }
+      // M687 [蓝队·加法]: Horde cleave burst detector (>=12 kills in <=1.2s) -> crisp micro-punch + sub thump
+      const nowCleave = Date.now();
+      if (_cleaveWindowKills < 0 || curKillsF < _cleaveWindowKills || (nowCleave - _cleaveWindowTs) > 1200) {
+        _cleaveWindowKills = curKillsF;
+        _cleaveWindowTs = nowCleave;
+      } else if ((curKillsF - _cleaveWindowKills) >= 12 && !st.ecoMode) {
+        _cleaveWindowKills = curKillsF;
+        _cleaveWindowTs = nowCleave;
+        st._svHordeFrenzyUntil = nowCleave + 4200;
+        triggerHitstopPunch(48, 1.012);
+        if (window.__svAudioFeedback && typeof window.__svAudioFeedback.playCleaverImpact === 'function') {
+          window.__svAudioFeedback.playCleaverImpact();
+        }
       }
       window.__svLastFeelKills = curKillsF;
       const dashBtn = document.getElementById('btnDash');
@@ -900,7 +1019,7 @@
     if (!ring) {
       ring = document.createElement('div');
       ring.id = 'svKill1000ShockRing';
-      ring.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:48;opacity:0;box-shadow:inset 0 0 38px 6px rgba(250,204,21,0.52),inset 0 0 84px 12px rgba(245,158,11,0.24);border:2px solid rgba(253,224,71,0.62);transition:opacity 0.22s ease-out;';
+      ring.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:48;opacity:0;box-shadow:inset 0 0 22px 3px rgba(250,204,21,0.28),inset 0 0 42px 6px rgba(245,158,11,0.14);border:1.5px solid rgba(253,224,71,0.38);transition:opacity 0.22s ease-out;';
       document.body.appendChild(ring);
     }
     ring.style.opacity = '1';
@@ -921,7 +1040,7 @@
     if (!wave) {
       wave = document.createElement('div');
       wave.id = 'svBossKillGoldBlueWave';
-      wave.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:48;opacity:0;box-shadow:inset 0 0 46px 8px rgba(56,189,248,0.48),inset 0 0 96px 14px rgba(250,204,21,0.32);border:2px solid rgba(125,211,252,0.68);transition:opacity 0.2s ease-out;';
+      wave.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:48;opacity:0;box-shadow:inset 0 0 24px 4px rgba(56,189,248,0.26),inset 0 0 46px 6px rgba(250,204,21,0.16);border:1.5px solid rgba(125,211,252,0.38);transition:opacity 0.2s ease-out;';
       document.body.appendChild(wave);
     }
     wave.style.opacity = '1';
@@ -942,7 +1061,7 @@
     try {
       const stEl = document.createElement('style');
       stEl.id = 'svEvoSynthCornerStyle';
-      stEl.textContent = '@keyframes svEvoSynthCornerAnim{0%{opacity:0;transform:scale(1.03);}25%{opacity:0.92;transform:scale(1);}100%{opacity:0;transform:scale(0.99);}}#svEvoSynthCornerPulse{position:fixed;inset:0;pointer-events:none;z-index:94;opacity:0;background:radial-gradient(circle at 0% 0%,rgba(192,132,252,0.52),transparent 36%),radial-gradient(circle at 100% 0%,rgba(250,204,21,0.48),transparent 36%),radial-gradient(circle at 0% 100%,rgba(250,204,21,0.46),transparent 36%),radial-gradient(circle at 100% 100%,rgba(192,132,252,0.52),transparent 36%);}#svEvoSynthCornerPulse.active{animation:svEvoSynthCornerAnim 0.35s ease-out forwards;}';
+      stEl.textContent = '@keyframes svEvoSynthCornerAnim{0%{opacity:0;transform:scale(1.03);}25%{opacity:0.52;transform:scale(1);}100%{opacity:0;transform:scale(0.99);}}#svEvoSynthCornerPulse{position:fixed;inset:0;pointer-events:none;z-index:94;opacity:0;background:radial-gradient(circle at 0% 0%,rgba(192,132,252,0.52),transparent 36%),radial-gradient(circle at 100% 0%,rgba(250,204,21,0.48),transparent 36%),radial-gradient(circle at 0% 100%,rgba(250,204,21,0.46),transparent 36%),radial-gradient(circle at 100% 100%,rgba(192,132,252,0.52),transparent 36%);}#svEvoSynthCornerPulse.active{animation:svEvoSynthCornerAnim 0.35s ease-out forwards;}';
       document.head.appendChild(stEl);
       evoSynthPulseEl = document.createElement('div');
       evoSynthPulseEl.id = 'svEvoSynthCornerPulse';
@@ -1156,8 +1275,8 @@
   }
 
 
-  // RT311-S1 (M662) [红队·减法]: Consolidated 9 milestone/combat-feel setIntervals into 1 unified 300ms poll loop
-  setInterval(function () {
+  // M690 [红队·减法]: Folded 300ms milestone loop into unified combat-feel tick (-1 setInterval)
+  window.__svCombatMilestoneTick = function () {
     try {
       const st = getState();
       if (!st || st.mode !== 'play') {
@@ -1222,7 +1341,7 @@
         }
       }
     } catch (_) {}
-  }, 300);
+  };
 
   window.__svCombatFeel = {
     ready: true,
@@ -1259,6 +1378,9 @@
     triggerTestKillStreak: function () { showKillStreakCallout('🔥 150 连杀 · 火力全开！', '#fb923c'); },
     triggerShockwave: triggerShockwave,
     triggerCameraPulse: triggerCameraPulse,
+    triggerHitstopPunch: triggerHitstopPunch,
+    hitstopPunchReady: true,
+    getHitstopCount() { return hitstopCount; },
     triggerEvoCeremony: triggerEvoCeremony,
     getCamPulseCount() { return camPulseCount; },
     getEvoCeremonyCount() { return evoCeremonyCount; },
@@ -1287,7 +1409,7 @@
         if (!pulse) {
           pulse = document.createElement('div');
           pulse.id = 'svFirstArtifactEdgePulse';
-          pulse.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:8405;box-shadow:inset 0 0 0 3px rgba(250,204,21,0.72),inset 0 0 22px rgba(250,204,21,0.28);opacity:0;transition:opacity 0.08s ease;';
+          pulse.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:8405;box-shadow:inset 0 0 0 2px rgba(250,204,21,0.42),inset 0 0 14px rgba(250,204,21,0.16);opacity:0;transition:opacity 0.08s ease;';
           document.body.appendChild(pulse);
         }
         pulse.dataset.weapon = String(weaponName || '神器');
@@ -1327,7 +1449,7 @@
           edge = document.createElement('div');
           edge.id = 'svShieldBreakCyanEdge';
           edge.setAttribute('data-readonly', 'true');
-          edge.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:8404;box-shadow:inset 0 0 0 3px rgba(56,189,248,0.78),inset 0 0 24px rgba(34,211,238,0.32);opacity:0;transition:opacity 0.08s ease;';
+          edge.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:8404;box-shadow:inset 0 0 0 2px rgba(56,189,248,0.44),inset 0 0 14px rgba(34,211,238,0.18);opacity:0;transition:opacity 0.08s ease;';
           document.body.appendChild(edge);
         }
         edge.style.opacity = '1';
@@ -1456,7 +1578,7 @@
         if (!glow) {
           glow = document.createElement('div');
           glow.id = 'svM606FusionGoldGlow';
-          glow.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:8420;box-shadow:inset 0 0 38px 8px rgba(250,204,21,0.52);opacity:0;transition:opacity 0.16s ease-out;';
+          glow.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:8420;box-shadow:inset 0 0 20px 4px rgba(250,204,21,0.26);opacity:0;transition:opacity 0.16s ease-out;';
           document.body.appendChild(glow);
         }
         glow.style.opacity = powerSave ? '0.42' : '0.88';
@@ -1487,7 +1609,7 @@
         if (!halo) {
           halo = document.createElement('div');
           halo.id = 'svM627GrazeCyanHalo';
-          halo.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:8418;box-shadow:inset 0 0 34px 6px rgba(56,189,248,0.48);opacity:0;transition:opacity 0.12s ease-out;';
+          halo.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:8418;box-shadow:inset 0 0 18px 3px rgba(56,189,248,0.26);opacity:0;transition:opacity 0.12s ease-out;';
           document.body.appendChild(halo);
         }
         halo.style.opacity = (powerSave || clarityOn) ? '0.35' : '0.78';
@@ -1515,7 +1637,7 @@
         if (!pulse) {
           pulse = document.createElement('div');
           pulse.id = 'svM638BossRagePulse';
-          pulse.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:8417;box-shadow:inset 0 0 36px 7px rgba(244,63,94,0.45);opacity:0;transition:opacity 0.1s ease-out;';
+          pulse.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:8417;box-shadow:inset 0 0 20px 3px rgba(244,63,94,0.26);opacity:0;transition:opacity 0.1s ease-out;';
           document.body.appendChild(pulse);
         }
         pulse.style.opacity = (powerSave || clarityOn) ? '0.32' : '0.72';

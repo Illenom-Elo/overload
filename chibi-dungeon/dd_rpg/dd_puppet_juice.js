@@ -26,12 +26,12 @@
     mimo_jester:      { archetype: 'jester_flip',  curve: 'cubic-bezier(0.12, 0.98, 0.20, 1.08)', durMul: 0.86, glow: '#fbbf24' },
   };
 
-  // M6_B04_R167: Darkest Dungeon comic-panel 3-tier Pose Hold + Spotlight Zoom
+  // M6_B07_R155: True Darkest Dungeon 1v1/1vN Focus Freeze-Frame + Storyboard Banner + Banana VFX Peak Hold
   var HITSTOP_TIERS = {
-    light: { holdMs: 400, freezeMs: 400, zoomScale: 1.0,  spotlight: false, shakeCls: 'dd-shake-light', shakeMs: 180 },
-    heavy: { holdMs: 440, freezeMs: 440, zoomScale: 1.03, spotlight: false, shakeCls: 'dd-shake-heavy', shakeMs: 240 },
-    crit:  { holdMs: 760, freezeMs: 760, zoomScale: 1.07, spotlight: true,  shakeCls: 'dd-shake-crit',  shakeMs: 320 },
-    kill:  { holdMs: 840, freezeMs: 840, zoomScale: 1.08, spotlight: true,  shakeCls: 'dd-shake-crit',  shakeMs: 340 }
+    light: { holdMs: 660,  freezeMs: 660,  zoomScale: 1.04, unitScale: 1.22, spotlight: true, shakeCls: 'dd-shake-light', shakeMs: 180 },
+    heavy: { holdMs: 700,  freezeMs: 700,  zoomScale: 1.06, unitScale: 1.24, spotlight: true, shakeCls: 'dd-shake-heavy', shakeMs: 240 },
+    crit:  { holdMs: 980,  freezeMs: 980,  zoomScale: 1.08, unitScale: 1.26, spotlight: true, shakeCls: 'dd-shake-crit',  shakeMs: 320 },
+    kill:  { holdMs: 1060, freezeMs: 1060, zoomScale: 1.09, unitScale: 1.28, spotlight: true, shakeCls: 'dd-shake-crit',  shakeMs: 340 }
   };
 
   var LIFECYCLE_EVENTS = ['attack', 'cast', 'hit', 'crit', 'death', 'virtue', 'affliction'];
@@ -122,14 +122,54 @@
       if (floor && floor.classList) floor.classList.remove('dd-dd-spotlight');
       var vig = document.getElementById('ddImpactVignette');
       if (vig && vig.classList) vig.classList.remove('vig-dd-spotlight', 'vig-dd-kill');
+      var sb = document.getElementById('ddStoryboardBanner');
+      if (sb && sb.parentNode) sb.parentNode.removeChild(sb);
     } catch (_) {}
   }
 
-  function triggerTieredImpact(tier, targetEl, attackerEl) {
+  function showStoryboardBanner(skillLabel, tier) {
+    try {
+      var vp = document.getElementById('stageViewport');
+      if (!vp) return null;
+      var text = String(skillLabel || '').trim();
+      if (!text && global.__DD_LAST_CAST_LABEL__ && (Date.now() - (global.__DD_LAST_CAST_LABEL__.ts || 0)) < 2500) {
+        text = String(global.__DD_LAST_CAST_LABEL__.text || '').trim();
+      }
+      if (!text) {
+        text = (tier === 'kill') ? '☠️ 终结一击' : (tier === 'crit' ? '💥 暴击破阵' : '⚔️ 战技释放');
+      }
+      var sb = document.getElementById('ddStoryboardBanner');
+      if (!sb) {
+        sb = document.createElement('div');
+        sb.id = 'ddStoryboardBanner';
+        vp.appendChild(sb);
+      }
+      var badge = (tier === 'kill') ? ' · ☠️ 击杀!' : (tier === 'crit' ? ' · 💥 暴击!' : '');
+      sb.className = 'dd-storyboard-banner' + (tier === 'crit' ? ' is-crit' : (tier === 'kill' ? ' is-kill' : ''));
+      sb.textContent = text + badge;
+      var vpR = vp.getBoundingClientRect();
+      var barBottom = vpR.top + 48;
+      var bars = document.querySelectorAll('#dungeonTopBar, .stage-topbar');
+      for (var i = 0; i < bars.length; i++) {
+        var bcs = getComputedStyle(bars[i]);
+        if (bcs.display === 'none' || bcs.visibility === 'hidden') continue;
+        var br = bars[i].getBoundingClientRect();
+        if (br.height > 0 && br.bottom > barBottom) barBottom = br.bottom;
+      }
+      var safeTop = Math.max(4, Math.round(barBottom - vpR.top + 4));
+      sb.style.top = safeTop + 'px';
+      return sb;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function triggerTieredImpact(tier, targetEl, attackerEl, opts) {
     var spec = (typeof tier === 'string' && Object.prototype.hasOwnProperty.call(HITSTOP_TIERS, tier)) ? HITSTOP_TIERS[tier] : HITSTOP_TIERS.light;
     var spd = getSpeedMult();
     var reduced = !!(global && global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    var holdMs = Math.max(160, Math.round((spec.holdMs || spec.freezeMs || 400) / spd));
+    var holdMs = Math.max(220, Math.round((spec.holdMs || spec.freezeMs || 660) / spd));
+    var unitScale = spec.unitScale || 1.22;
     var shakeMs = Math.max(80, Math.round(spec.shakeMs / spd));
     var recoverMs = Math.min(220, Math.max(120, Math.round(220 / spd)));
 
@@ -150,7 +190,10 @@
         if (!reduced) {
           var isHeroTgt = targetEl.classList.contains('hero-unit') || !!(targetEl.closest && targetEl.closest('#heroLine'));
           var holdTgtCls = isHeroTgt ? 'dd-pose-hold-tgt-l' : 'dd-pose-hold-tgt-r';
-          if (targetEl.style) targetEl.style.setProperty('--dd-hold-ms', holdMs + 'ms');
+          if (targetEl.style) {
+            targetEl.style.setProperty('--dd-hold-ms', holdMs + 'ms');
+            targetEl.style.setProperty('--dd-focus-scale', String(unitScale));
+          }
           targetEl.classList.add(holdTgtCls);
         }
       } catch (_) {}
@@ -165,6 +208,7 @@
           targetEl.classList.remove('dd-hitstop-freeze', 'dd-pose-hold-tgt-r', 'dd-pose-hold-tgt-l', 'dd-pose-hold-focus', 'dd-hit-knockback-r', 'dd-hit-knockback-l');
           if (targetEl.style) {
             targetEl.style.removeProperty('--dd-hold-ms');
+            targetEl.style.removeProperty('--dd-focus-scale');
             targetEl.style.transform = '';
           }
         } catch (_) {}
@@ -181,7 +225,10 @@
         if (!reduced) {
           var isHeroAtk = atkEl.classList.contains('hero-unit') || !!(atkEl.closest && atkEl.closest('#heroLine'));
           var holdAtkCls = isHeroAtk ? 'dd-pose-hold-atk-r' : 'dd-pose-hold-atk-l';
-          if (atkEl.style) atkEl.style.setProperty('--dd-hold-ms', holdMs + 'ms');
+          if (atkEl.style) {
+            atkEl.style.setProperty('--dd-hold-ms', holdMs + 'ms');
+            atkEl.style.setProperty('--dd-focus-scale', String(unitScale));
+          }
           atkEl.classList.add(holdAtkCls);
         }
       } catch (_) {}
@@ -191,6 +238,7 @@
           atkEl.classList.remove('dd-pose-hold-atk-r', 'dd-pose-hold-atk-l', 'dd-pose-hold-focus');
           if (atkEl.style) {
             atkEl.style.removeProperty('--dd-hold-ms');
+            atkEl.style.removeProperty('--dd-focus-scale');
             atkEl.style.transform = '';
           }
         } catch (_) {}
@@ -225,6 +273,7 @@
       if (spec.spotlight) {
         var floor = document.getElementById('stageFloor');
         if (floor && floor.classList) floor.classList.add('dd-dd-spotlight');
+        showStoryboardBanner(opts && opts.skillName, tier);
         var vp = document.getElementById('stageViewport');
         if (vp) {
           var vig = document.getElementById('ddImpactVignette');
@@ -267,6 +316,8 @@
             if (fl && fl.classList) fl.classList.remove('dd-dd-spotlight');
             var vg = document.getElementById('ddImpactVignette');
             if (vg && vg.classList) vg.classList.remove('vig-dd-spotlight', 'vig-dd-kill');
+            var sbEnd = document.getElementById('ddStoryboardBanner');
+            if (sbEnd && sbEnd.parentNode) sbEnd.parentNode.removeChild(sbEnd);
           } catch (_) {}
           spotlightRecoverTimer = setTimeout(function () {
             spotlightRecoverTimer = null;
@@ -275,7 +326,7 @@
         }, holdMs);
       }
     }
-    return { tier: tier || 'light', holdMs: holdMs, zoomScale: (spec.zoomScale || 1.0), spotlight: !!spec.spotlight, recoverMs: recoverMs };
+    return { tier: tier || 'light', holdMs: holdMs, zoomScale: (spec.zoomScale || 1.0), unitScale: unitScale, spotlight: !!spec.spotlight, recoverMs: recoverMs };
   }
 
   function spawnKillAfterimage(unitEl) {

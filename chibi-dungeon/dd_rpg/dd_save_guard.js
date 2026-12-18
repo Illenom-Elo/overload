@@ -308,6 +308,50 @@
     }
     st.craftedItems = cleanCrafted;
 
+    // M6_B08_R156: Deduplicate legacy saves containing duplicate hero.id (keep strongest, refund gear to vault)
+    if (Array.isArray(st.roster) && st.roster.length > 1) {
+      var byHeroId = Object.create(null);
+      var dedupRoster = [];
+      var scoreHero = function (h) {
+        var eqCnt = (h && h.equipment && typeof h.equipment === 'object') ? Object.keys(h.equipment).filter(function (k) { return Boolean(h.equipment[k]); }).length : 0;
+        return (Number(h && h.level) || 1) * 100 + eqCnt * 10 + (Number(h && h.xp) || 0) * 0.01;
+      };
+      var refundGear = function (dup) {
+        if (!dup || !dup.equipment || typeof dup.equipment !== 'object') return;
+        if (!Array.isArray(st.vault)) st.vault = [];
+        Object.keys(dup.equipment).forEach(function (slot) {
+          var eqId = dup.equipment[slot];
+          if (typeof eqId === 'string' && eqId.trim()) st.vault.push(eqId.trim());
+        });
+      };
+      for (var ri = 0; ri < st.roster.length; ri++) {
+        var rh = st.roster[ri];
+        if (!rh || !rh.id) continue;
+        if (byHeroId[rh.id] === undefined) {
+          byHeroId[rh.id] = dedupRoster.length;
+          dedupRoster.push(rh);
+        } else {
+          var prevIdx = byHeroId[rh.id];
+          var prevH = dedupRoster[prevIdx];
+          if (scoreHero(rh) > scoreHero(prevH)) {
+            refundGear(prevH);
+            dedupRoster[prevIdx] = rh;
+          } else {
+            refundGear(rh);
+          }
+          repaired = true;
+        }
+      }
+      if (dedupRoster.length !== st.roster.length) {
+        st.roster = dedupRoster;
+      }
+      if (Array.isArray(st.stagecoach)) {
+        var scLen = st.stagecoach.length;
+        st.stagecoach = st.stagecoach.filter(function (sh) { return sh && byHeroId[sh.id] === undefined; });
+        if (st.stagecoach.length !== scLen) repaired = true;
+      }
+    }
+
     var validUids = Object.create(null);
     st.roster.forEach(function (h, idx) {
       if (!h) return;
@@ -1186,7 +1230,16 @@
     bar.appendChild(btnSnap);
     bar.appendChild(panel);
 
+    var _isSgEn = function () {
+      return Boolean((typeof document !== 'undefined' && document.documentElement && document.documentElement.lang === 'en') || (typeof window !== 'undefined' && window.DDAppState && window.DDAppState.G && window.DDAppState.G.lang === 'en'));
+    };
+    var _confirmSg = function (title, body, onOk) {
+      if (typeof window.openConfirmModal === 'function') window.openConfirmModal(title, body, onOk);
+      else if (typeof onOk === 'function') onOk();
+    };
+
     btnCopy.onclick = function () {
+      var en = _isSgEn();
       var snapObj = (typeof window.__DD_GET_SAVE_SNAPSHOT__ === 'function')
         ? window.__DD_GET_SAVE_SNAPSHOT__()
         : (function () { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (_) { return {}; } })();
@@ -1204,21 +1257,25 @@
         }
       } catch (_) {}
       panel.innerHTML =
-        '<div style="font-weight:800;color:#fde68a;margin-bottom:6px;">✅ LZ 短码已生成（压缩率 ' + enc.savedPct + '% · ' + enc.codeLength + ' 字符）' + (copied ? ' · 已复制' : '') + '</div>' +
+        '<div style="font-weight:800;color:#fde68a;margin-bottom:6px;">' + (en
+          ? ('✅ LZ Code Generated (saved ' + enc.savedPct + '% · ' + enc.codeLength + ' chars)' + (copied ? ' · Copied' : ''))
+          : ('✅ LZ 短码已生成（压缩率 ' + enc.savedPct + '% · ' + enc.codeLength + ' 字符）' + (copied ? ' · 已复制' : ''))) + '</div>' +
         '<textarea id="ddLzCodeOutput" readonly rows="3" style="width:100%;box-sizing:border-box;background:#0e0a1c;color:#e9d5ff;border:1px solid rgba(167,139,250,0.4);border-radius:8px;padding:6px;font-size:11px;font-family:monospace;user-select:text;-webkit-user-select:text;"></textarea>';
       var ta = document.getElementById('ddLzCodeOutput');
       if (ta) { ta.value = enc.code; ta.select(); }
     };
 
     btnImp.onclick = function () {
+      var en = _isSgEn();
       panel.style.display = 'block';
       panel.innerHTML =
-        '<div style="font-weight:800;color:#fde68a;margin-bottom:6px;">🔑 粘贴 OCDS1-... 短码导入存档：</div>' +
-        '<textarea id="ddLzCodeInput" rows="3" placeholder="粘贴以 OCDS1- 开头的短存档码..." style="width:100%;box-sizing:border-box;background:#0e0a1c;color:#f8f5ff;border:1px solid rgba(167,139,250,0.45);border-radius:8px;padding:6px;font-size:11px;font-family:monospace;user-select:text;-webkit-user-select:text;"></textarea>' +
-        '<div style="display:flex;gap:8px;align-items:center;margin-top:6px;"><button type="button" class="q-btn q-btn-gold" id="btnApplyLzCode">✅ 验证并恢复</button><span id="ddLzImportMsg" style="font-size:11.5px;color:#cbd5e1;"></span></div>';
+        '<div style="font-weight:800;color:#fde68a;margin-bottom:6px;">' + (en ? '🔑 Paste OCDS1-... short code to import save:' : '🔑 粘贴 OCDS1-... 短码导入存档：') + '</div>' +
+        '<textarea id="ddLzCodeInput" rows="3" placeholder="' + (en ? 'Paste short save code starting with OCDS1-...' : '粘贴以 OCDS1- 开头的短存档码...') + '" style="width:100%;box-sizing:border-box;background:#0e0a1c;color:#f8f5ff;border:1px solid rgba(167,139,250,0.45);border-radius:8px;padding:6px;font-size:11px;font-family:monospace;user-select:text;-webkit-user-select:text;"></textarea>' +
+        '<div style="display:flex;gap:8px;align-items:center;margin-top:6px;"><button type="button" class="q-btn q-btn-gold" id="btnApplyLzCode">' + (en ? '✅ Verify & Restore' : '✅ 验证并恢复') + '</button><span id="ddLzImportMsg" style="font-size:11.5px;color:#cbd5e1;"></span></div>';
       var applyBtn = document.getElementById('btnApplyLzCode');
       if (applyBtn) {
         applyBtn.onclick = function () {
+          var enNow = _isSgEn();
           var inp = document.getElementById('ddLzCodeInput');
           var msgEl = document.getElementById('ddLzImportMsg');
           var dec = decodeLzSaveCode(inp ? inp.value : '');
@@ -1226,40 +1283,56 @@
             if (msgEl) { msgEl.style.color = '#fca5a5'; msgEl.textContent = '❌ ' + dec.error; }
             return;
           }
-          var res = (typeof window.__DD_VALIDATE_IMPORT__ === 'function')
-            ? window.__DD_VALIDATE_IMPORT__(dec.state)
-            : { ok: true, msg: '✅ 短码存档已恢复！' };
-          if (msgEl) {
-            msgEl.style.color = res.ok ? '#86efac' : '#fca5a5';
-            msgEl.textContent = res.msg || (res.ok ? '✅ 短码导入成功！' : '❌ 导入校验失败');
-          }
+          _confirmSg(
+            enNow ? '🔑 Overwrite Save with Short Code?' : '🔑 确认用短码覆盖当前存档？',
+            enNow ? 'Restoring this OCDS1 short code will overwrite your current campaign progress.' : '确认导入该 OCDS1 短码并覆盖当前营地与远征进度？',
+            function () {
+              var res = (typeof window.__DD_VALIDATE_IMPORT__ === 'function')
+                ? window.__DD_VALIDATE_IMPORT__(dec.state)
+                : { ok: true, msg: enNow ? '✅ Short-code save restored!' : '✅ 短码存档已恢复！' };
+              if (msgEl) {
+                msgEl.style.color = res.ok ? '#86efac' : '#fca5a5';
+                msgEl.textContent = res.msg || (res.ok ? (enNow ? '✅ Import succeeded!' : '✅ 短码导入成功！') : (enNow ? '❌ Validation failed' : '❌ 导入校验失败'));
+              }
+            }
+          );
         };
       }
     };
 
     btnSnap.onclick = function () {
+      var en = _isSgEn();
       panel.style.display = 'block';
-      panel.innerHTML = '<div style="color:#cbd5e1;">正在读取 IndexedDB 3 槽自动快照...</div>';
+      panel.innerHTML = '<div style="color:#cbd5e1;">' + (en ? 'Loading IndexedDB 3-slot auto-snapshots...' : '正在读取 IndexedDB 3 槽自动快照...') + '</div>';
       listIndexedDbSnapshots().then(function (snaps) {
+        var enNow = _isSgEn();
         if (!snaps.length) {
-          panel.innerHTML = '<div style="color:#fde68a;">🛡️ IndexedDB 异步双写已就绪，首次推进或保存后将自动生成 3 槽滚动快照。</div>';
+          panel.innerHTML = '<div style="color:#fde68a;">' + (enNow ? '🛡️ IndexedDB mirror is ready. 3 rolling snapshots will appear after your next save.' : '🛡️ IndexedDB 异步双写已就绪，首次推进或保存后将自动生成 3 槽滚动快照。') + '</div>';
           return;
         }
         var rows = snaps.map(function (s, idx) {
           var tStr = new Date(s.ts || Date.now()).toLocaleTimeString();
           var m = s.meta || {};
           return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;margin-top:4px;border-radius:8px;background:rgba(255,255,255,0.05);border:1px solid rgba(167,139,250,0.28);">' +
-            '<span><b>槽位 #' + (idx + 1) + '</b> · 第 ' + (m.week || 1) + ' 周 · 🪙' + (m.gold || 0) + ' · 英雄 ' + (m.rosterCount || 0) + ' · ' + tStr + '</span>' +
-            '<button type="button" class="q-btn" data-restore-snap="' + s.slot + '">恢复</button></div>';
+            '<span><b>' + (enNow ? ('Slot #' + (idx + 1)) : ('槽位 #' + (idx + 1))) + '</b> · ' + (enNow ? ('Week ' + (m.week || 1)) : ('第 ' + (m.week || 1) + ' 周')) + ' · 🪙' + (m.gold || 0) + ' · ' + (enNow ? ('Heroes ' + (m.rosterCount || 0)) : ('英雄 ' + (m.rosterCount || 0))) + ' · ' + tStr + '</span>' +
+            '<button type="button" class="q-btn" data-restore-snap="' + s.slot + '">' + (enNow ? 'Restore' : '恢复') + '</button></div>';
         }).join('');
-        panel.innerHTML = '<div style="font-weight:800;color:#fde68a;margin-bottom:4px;">🛡️ IndexedDB 异步双写快照（共 ' + snaps.length + '/3 槽）</div>' + rows;
+        panel.innerHTML = '<div style="font-weight:800;color:#fde68a;margin-bottom:4px;">' + (enNow ? ('🛡️ IndexedDB Auto-Snapshots (' + snaps.length + '/3 slots)') : ('🛡️ IndexedDB 异步双写快照（共 ' + snaps.length + '/3 槽）')) + '</div>' + rows;
         panel.querySelectorAll('[data-restore-snap]').forEach(function (b) {
           b.onclick = function () {
-            restoreIndexedDbSnapshot(b.getAttribute('data-restore-snap')).then(function (r) {
-              panel.innerHTML = r.ok
-                ? '<div style="color:#86efac;font-weight:800;">✅ 已从 IndexedDB 快照恢复存档！</div>'
-                : '<div style="color:#fca5a5;">❌ ' + (r.error || '恢复失败') + '</div>';
-            });
+            var slotKey = b.getAttribute('data-restore-snap');
+            var enC = _isSgEn();
+            _confirmSg(
+              enC ? '🛡️ Restore Snapshot?' : '🛡️ 确认回滚到此快照？',
+              enC ? 'Restoring this snapshot will overwrite your current save state.' : '回滚此 IndexedDB 快照将覆盖当前存档进度，确认执行？',
+              function () {
+                restoreIndexedDbSnapshot(slotKey).then(function (r) {
+                  panel.innerHTML = r.ok
+                    ? '<div style="color:#86efac;font-weight:800;">' + (enC ? '✅ Restored save from IndexedDB snapshot!' : '✅ 已从 IndexedDB 快照恢复存档！') + '</div>'
+                    : '<div style="color:#fca5a5;">❌ ' + (r.error || (enC ? 'Restore failed' : '恢复失败')) + '</div>';
+                });
+              }
+            );
           };
         });
       });

@@ -11,13 +11,34 @@
 (function (global) {
   'use strict';
 
+  function isEnLocale(opts) {
+    if (opts && typeof opts.forceEn === 'boolean') return opts.forceEn;
+    try {
+      if (global && (global.__DD_LANG__ === 'en' || (typeof global.__DD_LANG === 'string' && /^en/i.test(global.__DD_LANG)))) return true;
+      if (global && global.G && global.G.lang === 'en') return true;
+      if (global && global.DDLang && typeof global.DDLang.getLang === 'function') return /^en/i.test(String(global.DDLang.getLang()));
+      if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+      if (typeof localStorage !== 'undefined' && (localStorage.getItem('overload_dd_lang_v1') === 'en' || localStorage.getItem('dd_lang') === 'en')) return true;
+    } catch (_) {}
+    return false;
+  }
+
   const CATEGORY_META = {
-    gear: { label: '独有装备', color: '#f5b942', defaultCue: 'crit', gain: 0.72 },
-    relic: { label: '职业圣契', color: '#c084fc', defaultCue: 'virtue_chime', gain: 0.80 },
-    set4: { label: '4件套装', color: '#38bdf8', defaultCue: 'hit', gain: 0.70 },
-    set6: { label: '6件基石', color: '#fb7185', defaultCue: 'reaction', gain: 0.86 },
-    boss_telegraph: { label: 'Boss预告', color: '#ef4444', defaultCue: 'telegraph_warn', gain: 0.92 },
-    evo_branch: { label: '分支进化', color: '#34d399', defaultCue: 'stage2_awaken', gain: 0.84 },
+    gear:           { label: '独有装备', labelEn: 'Unique Gear',   color: '#f5b942', defaultCue: 'crit', gain: 0.72 },
+    relic:          { label: '职业圣契', labelEn: 'Class Relic',   color: '#c084fc', defaultCue: 'virtue_chime', gain: 0.80 },
+    set4:           { label: '4件套装',  labelEn: '4pc Set',       color: '#38bdf8', defaultCue: 'hit', gain: 0.70 },
+    set6:           { label: '6件基石',  labelEn: '6pc Keystone',  color: '#fb7185', defaultCue: 'reaction', gain: 0.86 },
+    boss_telegraph: { label: 'Boss预告', labelEn: 'Boss Telegraph', color: '#ef4444', defaultCue: 'telegraph_warn', gain: 0.92 },
+    evo_branch:     { label: '分支进化', labelEn: 'Evo Branch',    color: '#34d399', defaultCue: 'stage2_awaken', gain: 0.84 },
+  };
+
+  const HOOK_EN_MAP = {
+    on_hit: 'On Hit',
+    on_hurt: 'On Hurt',
+    on_kill: 'On Kill',
+    on_reaction: 'Reaction',
+    on_turn_start: 'Turn Start',
+    on_attack_pre: 'Pre-Attack',
   };
 
   const HOOK_CUE_MAP = {
@@ -37,15 +58,18 @@
     return { cueKey: HOOK_CUE_MAP[hook] || cat.defaultCue, gainScale: cat.gain };
   }
 
-  function renderMechToastHtml(payload) {
+  function renderMechToastHtml(payload, opts) {
     if (!payload) return '';
+    const en = isEnLocale(opts || payload);
     const esc = (s) => String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const catTxt = en ? (payload.categoryEn || payload.categoryZh) : payload.categoryZh;
+    const hookTxt = en ? (payload.hookEn || payload.hookZh) : payload.hookZh;
     return (
       '<div class="dd-mech-toast dd-mech-toast-' + esc(payload.category) + '" data-mech-id="' + esc(payload.mechId) + '" style="border-left:3px solid ' + esc(payload.color) + ';">' +
-        '<span class="dd-mech-toast-cat">' + esc(payload.categoryZh) + '</span> ' +
+        '<span class="dd-mech-toast-cat">' + esc(catTxt) + '</span> ' +
         '<strong class="dd-mech-toast-name">' + esc(payload.name) + '</strong>' +
-        (payload.hookZh ? ' <span class="dd-mech-toast-hook">[' + esc(payload.hookZh) + ']</span>' : '') +
+        (hookTxt ? ' <span class="dd-mech-toast-hook">[' + esc(hookTxt) + ']</span>' : '') +
       '</div>'
     );
   }
@@ -72,20 +96,23 @@
     const hookZh = opts.hookZh || (bridge && bridge.HOOK_ZH && bridge.HOOK_ZH[opts.hook]) || '';
     const audio = resolveCue(category, opts.hook);
 
+    const hookEn = opts.hookEn || (bridge && bridge.HOOK_EN && bridge.HOOK_EN[opts.hook]) || HOOK_EN_MAP[opts.hook] || '';
     const payload = {
       mechId: String(opts.mechId),
       category,
       categoryZh: cat.label,
+      categoryEn: cat.labelEn || cat.label,
       color: cat.color,
-      name: String(opts.name || opts.mechId),
+      name: String((isEnLocale(opts) && opts.nameEn) ? opts.nameEn : (opts.name || opts.mechId)),
       hook: opts.hook || '',
       hookZh,
+      hookEn,
       sfxCue: audio.cueKey,
       gainScale: audio.gainScale,
       round,
       actorUid: opts.actorUid || '',
     };
-    payload.html = renderMechToastHtml(payload);
+    payload.html = renderMechToastHtml(payload, opts);
 
     if (state) {
       if (!Array.isArray(state.mechToasts)) state.mechToasts = [];
