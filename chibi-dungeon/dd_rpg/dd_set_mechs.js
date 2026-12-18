@@ -92,14 +92,20 @@
   function _isSetMechEn() {
     try {
       if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (typeof window !== 'undefined') {
+        if (typeof window.DD_LANG === 'string') return /^en/i.test(window.DD_LANG);
+        if (typeof window.__DD_LANG === 'string') return /^en/i.test(window.__DD_LANG);
+        if (typeof window.__DD_LANG__ === 'string') return /^en/i.test(window.__DD_LANG__);
+      }
       if (typeof document !== 'undefined') {
         var dl = document.documentElement && document.documentElement.lang;
-        if (dl && /^en/i.test(dl)) return true;
+        if (dl) return /^en/i.test(dl);
         var lb = document.getElementById('btnLangHamlet');
         if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
       }
       if (typeof localStorage !== 'undefined') {
-        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var savedLang = localStorage.getItem('dd_lang') || localStorage.getItem('overload_dd_lang_v1');
+        if (savedLang) return /^en/i.test(savedLang);
         var raw = localStorage.getItem('overload_dd_rpg_save_v1');
         if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
       }

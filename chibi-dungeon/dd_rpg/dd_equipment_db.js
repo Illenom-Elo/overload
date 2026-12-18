@@ -1494,7 +1494,7 @@
       let bestMatch = null;
       for (let j = 0; j < heroes.length; j++) {
         const h = heroes[j];
-        const eq = (h.equip && typeof h.equip === 'object') ? h.equip : {};
+        const eq = (h.equipment && typeof h.equipment === 'object') ? h.equipment : ((h.equip && typeof h.equip === 'object') ? h.equip : {});
         const cur = eq[slot] || null;
         const curScore = cur ? scoreEquipStats(cur.stats) : 0;
         const delta = Math.round((newScore - (Number.isFinite(curScore) ? curScore : 0)) * 10) / 10;
@@ -1537,7 +1537,7 @@
       summaryText: isEn ? '✅ Current loadout is already optimal' : '✅ 当前配装已达仓库最优'
     };
     if (!hero || typeof hero !== 'object') return empty;
-    const eq = (hero.equip && typeof hero.equip === 'object') ? hero.equip : {};
+    const eq = (hero.equipment && typeof hero.equipment === 'object') ? hero.equipment : ((hero.equip && typeof hero.equip === 'object') ? hero.equip : {});
     const vault = Array.isArray(vaultItems) ? vaultItems.filter((it) => it && typeof it === 'object') : [];
     const slotIds = Array.isArray(DD_EQUIP_SLOTS)
       ? DD_EQUIP_SLOTS.map((s) => (typeof s === 'string' ? s : s.id)).filter(Boolean)

@@ -61,11 +61,11 @@
     pose_kimi_moon_walk_b:        '../assets/dd_heroes/rig_parts/pose_kimi_moon_walk_b.webp',
     pose_mimo_jester_walk_a:      '../assets/dd_heroes/rig_parts/pose_mimo_jester_walk_a.webp',
     pose_mimo_jester_walk_b:      '../assets/dd_heroes/rig_parts/pose_mimo_jester_walk_b.webp',
-    pose_gpt_dragon_hurt:         '../assets/dd_heroes/rig_parts/pose_gpt_dragon_hurt.webp',
-    pose_mistral_baguette_hurt:   '../assets/dd_heroes/rig_parts/pose_mistral_baguette_hurt.webp',
+    pose_gpt_dragon_hurt:         '../assets/dd_heroes/4k/gpt_dragon.webp',
+    pose_mistral_baguette_hurt:   '../assets/dd_heroes/4k/mistral_baguette.webp',
     pose_minimax_conch_hurt:      '../assets/dd_heroes/rig_parts/pose_minimax_conch_hurt.webp',
-    pose_claude_flame_hurt:       '../assets/dd_heroes/rig_parts/pose_claude_flame_hurt.webp',
-    pose_gemini_cat_hurt:         '../assets/dd_heroes/rig_parts/pose_gemini_cat_hurt.webp',
+    pose_claude_flame_hurt:       '../assets/dd_heroes/4k/claude_flame.webp',
+    pose_gemini_cat_hurt:         '../assets/dd_heroes/4k/gemini_cat.webp',
     pose_ds_whale_hurt:           '../assets/dd_heroes/rig_parts/pose_ds_whale_hurt.webp',
     pose_glm_fox_hurt:            '../assets/dd_heroes/rig_parts/pose_glm_fox_hurt.webp',
     pose_qwen_summon_hurt:        '../assets/dd_heroes/rig_parts/pose_qwen_summon_hurt.webp',
@@ -80,11 +80,6 @@
     pose_minimax_conch_charge:    '../assets/dd_heroes/rig_parts/pose_minimax_conch_charge.webp',
     pose_mistral_baguette_charge: '../assets/dd_heroes/rig_parts/pose_mistral_baguette_charge.webp',
     pose_ds_whale_charge:         '../assets/dd_heroes/rig_parts/pose_ds_whale_charge.webp',
-    pose_qwen_summon_charge:         '../assets/dd_heroes/rig_parts/pose_qwen_summon_charge.webp',
-    pose_grok_vamp_charge:         '../assets/dd_heroes/rig_parts/pose_grok_vamp_charge.webp',
-    pose_glm_fox_charge:         '../assets/dd_heroes/rig_parts/pose_glm_fox_charge.webp',
-    pose_llama_alpaca_charge:         '../assets/dd_heroes/rig_parts/pose_llama_alpaca_charge.webp',
-    pose_mimo_jester_charge:         '../assets/dd_heroes/rig_parts/pose_mimo_jester_charge.webp',
     pose_melee_knight_attack:     '../assets/dd_heroes/rig_parts/pose_melee_knight_attack.webp',
     pose_caster_robe_cast:        '../assets/dd_heroes/rig_parts/pose_caster_robe_cast.webp',
     pose_agile_striker_attack:    '../assets/dd_heroes/rig_parts/pose_agile_striker_attack.webp',
@@ -173,13 +168,13 @@
     ds_whale:         { archetype: 'bespoke_special', bespoke: 'heavy_whale_tail',     weaponStyle: 'anchor_staff',    keyPoses: { attack: RIG_ASSETS.pose_ds_whale_cast,          cast: RIG_ASSETS.pose_ds_whale_cast,          hurt: RIG_ASSETS.pose_ds_whale_hurt } },
     glm_fox:          { archetype: 'bespoke_special', bespoke: 'multi_tail_lantern',   weaponStyle: 'foxfire_lantern', keyPoses: { attack: RIG_ASSETS.pose_glm_fox_cast,           cast: RIG_ASSETS.pose_glm_fox_cast,           hurt: RIG_ASSETS.pose_glm_fox_hurt } },
     minimax_conch:    { archetype: 'bespoke_special', bespoke: 'giant_conch_halo',     weaponStyle: 'spiral_conch',    keyPoses: { attack: RIG_ASSETS.pose_minimax_conch_cast,     cast: RIG_ASSETS.pose_minimax_conch_cast,     hurt: RIG_ASSETS.pose_minimax_conch_hurt } },
-    claude_flame:     { archetype: 'caster_robe',     bespoke: 'solar_flame_scholar',  weaponStyle: 'solar_staff',     keyPoses: { attack: RIG_ASSETS.pose_claude_flame_clash,     cast: RIG_ASSETS.pose_claude_flame_clash,     hurt: RIG_ASSETS.pose_claude_flame_hurt } },
+    claude_flame:     { archetype: 'caster_robe',     bespoke: 'solar_flame_scholar',  weaponStyle: 'solar_grimoire',     keyPoses: { attack: RIG_ASSETS.pose_claude_flame_clash,     cast: RIG_ASSETS.pose_claude_flame_clash,     hurt: RIG_ASSETS.pose_claude_flame_hurt } },
     gemini_cat:       { archetype: 'agile_striker',   bespoke: 'twin_star_cat_blade',  weaponStyle: 'twin_daggers',    keyPoses: { attack: RIG_ASSETS.pose_gemini_cat_clash,       cast: RIG_ASSETS.pose_gemini_cat_clash,       hurt: RIG_ASSETS.pose_gemini_cat_hurt } },
-    qwen_summon:      { archetype: 'caster_robe',     bespoke: 'astral_wolf_summon',   weaponStyle: 'astral_grimoire', keyPoses: { attack: RIG_ASSETS.pose_qwen_summon_clash,      cast: RIG_ASSETS.pose_qwen_summon_clash,      hurt: RIG_ASSETS.pose_qwen_summon_hurt } },
-    grok_vamp:        { archetype: 'agile_striker',   bespoke: 'crimson_vamp_claws',   weaponStyle: 'crimson_claws',   keyPoses: { attack: RIG_ASSETS.pose_grok_vamp_clash,        cast: RIG_ASSETS.pose_grok_vamp_clash,        hurt: RIG_ASSETS.pose_grok_vamp_hurt } },
-    mistral_baguette: { archetype: 'melee_knight',    bespoke: 'gilded_rapier_lunge',  weaponStyle: 'rapier_blade',    keyPoses: { attack: RIG_ASSETS.pose_mistral_baguette_clash, cast: RIG_ASSETS.pose_mistral_baguette_clash, hurt: RIG_ASSETS.pose_mistral_baguette_hurt } },
+    qwen_summon:      { archetype: 'caster_robe',     bespoke: 'astral_wolf_summon',   weaponStyle: 'astral_fan', keyPoses: { attack: RIG_ASSETS.pose_qwen_summon_clash,      cast: RIG_ASSETS.pose_qwen_summon_clash,      hurt: RIG_ASSETS.pose_qwen_summon_hurt } },
+    grok_vamp:        { archetype: 'agile_striker',   bespoke: 'crimson_vamp_claws',   weaponStyle: 'crimson_battleaxe',   keyPoses: { attack: RIG_ASSETS.pose_grok_vamp_clash,        cast: RIG_ASSETS.pose_grok_vamp_clash,        hurt: RIG_ASSETS.pose_grok_vamp_hurt } },
+    mistral_baguette: { archetype: 'melee_knight',    bespoke: 'gilded_rapier_lunge',  weaponStyle: 'baguette_blade',    keyPoses: { attack: RIG_ASSETS.pose_mistral_baguette_clash, cast: RIG_ASSETS.pose_mistral_baguette_clash, hurt: RIG_ASSETS.pose_mistral_baguette_hurt } },
     llama_alpaca:     { archetype: 'caster_robe',     bespoke: 'runic_chime_alpaca',   weaponStyle: 'runic_chime',     keyPoses: { attack: RIG_ASSETS.pose_llama_alpaca_clash,     cast: RIG_ASSETS.pose_llama_alpaca_clash,     hurt: RIG_ASSETS.pose_llama_alpaca_hurt } },
-    kimi_moon:        { archetype: 'agile_striker',   bespoke: 'lunar_rifle_marksman', weaponStyle: 'lunar_rifle',     keyPoses: { attack: RIG_ASSETS.pose_kimi_moon_clash,        cast: RIG_ASSETS.pose_kimi_moon_clash,        hurt: RIG_ASSETS.pose_kimi_moon_hurt } },
+    kimi_moon:        { archetype: 'agile_striker',   bespoke: 'lunar_rifle_marksman', weaponStyle: 'lunar_flute',     keyPoses: { attack: RIG_ASSETS.pose_kimi_moon_clash,        cast: RIG_ASSETS.pose_kimi_moon_clash,        hurt: RIG_ASSETS.pose_kimi_moon_hurt } },
     mimo_jester:      { archetype: 'agile_striker',   bespoke: 'harlequin_dirk_finale',weaponStyle: 'jester_dirk',     keyPoses: { attack: RIG_ASSETS.pose_mimo_jester_clash,      cast: RIG_ASSETS.pose_mimo_jester_clash,      hurt: RIG_ASSETS.pose_mimo_jester_hurt } }
   });
 
@@ -387,7 +382,12 @@
       '@keyframes ddResolveCrownPop{0%{opacity:0;transform:translate3d(-50%,14px,0) scale(0.42);}22%{opacity:1;transform:translate3d(-50%,-10px,0) scale(1.10);}80%{opacity:1;transform:translate3d(-50%,-14px,0) scale(1.14);}100%{opacity:0;transform:translate3d(-50%,-22px,0) scale(1.20);}}',
       '.dd-rig-resolve-crown{position:absolute;left:50%;top:-46px;width:136px;height:136px;pointer-events:none;z-index:62;object-fit:contain;animation:ddResolveCrownPop calc(0.88s / var(--anim-speed,1)) cubic-bezier(0.14,0.96,0.22,1) forwards;}',
       '.dd-rig-keypose-overlay{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;pointer-events:none;z-index:6;opacity:1;animation:ddKeyposeSnap calc(0.54s / var(--anim-speed,1)) cubic-bezier(0.14,0.96,0.22,1) forwards;}#stageFloor.dd-clash-active .dd-unit.clash-attacker{z-index:54!important;}#stageFloor.dd-clash-active .dd-unit:not(.clash-attacker):not(.clash-target) .u-name-tag{opacity:0.45;}',
-      '.unit-sprite-wrap.dd-keypose-active .chibi4k-rig,.unit-sprite-wrap.dd-keypose-active .dd-rig-walk-layer,.unit-sprite-wrap.dd-keypose-active > img.unit-sprite,.unit-sprite-wrap.dd-keypose-active .chibi4k-puppet > *:not(.dd-rig-keypose-overlay){opacity:0!important;visibility:hidden!important;}',
+      '.unit-sprite-wrap.dd-keypose-active .chibi4k-rig,.unit-sprite-wrap.dd-keypose-active .dd-rig-walk-layer,.unit-sprite-wrap.dd-keypose-active > img.unit-sprite,.unit-sprite-wrap.dd-keypose-active .chibi4k-puppet > *:not(.dd-rig-keypose-overlay):not(.chibi4k-prop-grimoire){opacity:0!important;visibility:hidden!important;}',
+      '@keyframes ddClaudeGrimoireFloat{0%,100%{transform:translate3d(0,0,0) rotate(-3deg);}50%{transform:translate3d(0,-4.5px,0) rotate(2.5deg);}}',
+      '@keyframes ddClaudePageFlip{0%,100%{transform:scaleX(1) skewY(0deg);opacity:0.92;}45%{transform:scaleX(0.32) skewY(-8deg);opacity:0.98;}55%{transform:scaleX(-0.78) skewY(5deg);opacity:0.86;}}',
+      '.chibi4k-prop-grimoire{position:absolute;right:1%;top:37%;width:35%;height:35%;pointer-events:none;z-index:8;filter:drop-shadow(0 2px 6px rgba(249,115,22,0.62));animation:ddClaudeGrimoireFloat 2.4s ease-in-out infinite;transform-origin:center center;}',
+      '.chibi4k-prop-grimoire .grimoire-page-flip{transform-box:fill-box;transform-origin:left center;animation:ddClaudePageFlip 3.2s ease-in-out infinite;}',
+      '.unit-sprite-wrap.dd-grimoire-pose-hide .chibi4k-prop-grimoire,.dd-unit.dead .chibi4k-prop-grimoire,.dd-unit.corpse .chibi4k-prop-grimoire{opacity:0!important;visibility:hidden!important;}',
       '@media (prefers-reduced-motion:reduce){#stageCamera.dd-rig-clash,.dd-unit,.dd-rig-ink-burst,.dd-rig-resolve-crown{animation:none!important;transition:none!important;}}'
     ].join('');
     style.textContent += '\n@media (max-width:640px){#stageFloor.dd-clash-active .dd-unit.clash-attacker{--dd-clash-scale:1.10;--dd-clash-scale-peak:1.12;}#stageFloor.dd-clash-active .dd-unit.clash-target{--dd-clash-tgt-scale:1.05;}.dd-rig-ink-burst{width:128px!important;height:128px!important;margin:-64px 0 0 -64px!important;}}';
@@ -445,7 +445,7 @@
   function restoreUnitBaseOpacity(wrap) {
     if (!wrap || !wrap.querySelectorAll) return;
     try {
-      if (wrap.classList) wrap.classList.remove('dd-keypose-active');
+      if (wrap.classList) { wrap.classList.remove('dd-keypose-active'); wrap.classList.remove('dd-grimoire-pose-hide'); }
       var imgs = wrap.querySelectorAll('img:not(.dd-rig-keypose-overlay):not(.dd-rig-walk-frame)');
       for (var i = 0; i < imgs.length; i++) {
         if (imgs[i] && imgs[i].style) { imgs[i].style.opacity = ''; imgs[i].style.visibility = ''; }
@@ -561,12 +561,7 @@
     kimi_moon:        RIG_ASSETS.pose_kimi_moon_charge,
     minimax_conch:    RIG_ASSETS.pose_minimax_conch_charge,
     mistral_baguette: RIG_ASSETS.pose_mistral_baguette_charge,
-    ds_whale:         RIG_ASSETS.pose_ds_whale_charge,
-    qwen_summon: RIG_ASSETS.pose_qwen_summon_charge,
-    grok_vamp: RIG_ASSETS.pose_grok_vamp_charge,
-    glm_fox: RIG_ASSETS.pose_glm_fox_charge,
-    llama_alpaca: RIG_ASSETS.pose_llama_alpaca_charge,
-    mimo_jester: RIG_ASSETS.pose_mimo_jester_charge,
+    ds_whale:         RIG_ASSETS.pose_ds_whale_charge
   });
 
   function syncWalkOverlays(rootEl) {
@@ -637,7 +632,7 @@
       ov.setAttribute('aria-hidden', 'true');
       var baseImgs = wrap.querySelectorAll ? wrap.querySelectorAll('img:not(.dd-rig-keypose-overlay):not(.dd-rig-walk-frame)') : [];
       var dimBase = function () {
-        if (wrap.classList) wrap.classList.add('dd-keypose-active');
+        if (wrap.classList) { wrap.classList.add('dd-keypose-active'); if (/pose_claude_flame_(?:clash|charge)\.webp(?:$|[?#])/i.test(poseAssetUrl)) wrap.classList.add('dd-grimoire-pose-hide'); else wrap.classList.remove('dd-grimoire-pose-hide'); }
         for (var i = 0; i < baseImgs.length; i++) {
           if (baseImgs[i] && baseImgs[i].style) baseImgs[i].style.opacity = '0';
         }
@@ -760,7 +755,7 @@
     var weapon = rig && rig.weaponStyle;
     if (isCastCls || archId === 'caster_robe' || archId === 'eldritch_float' ||
         weapon === 'anchor_staff' || weapon === 'foxfire_lantern' || weapon === 'spiral_conch' ||
-        weapon === 'solar_staff' || weapon === 'astral_grimoire' || weapon === 'runic_chime' || weapon === 'spore_orb') {
+        weapon === 'solar_grimoire' || weapon === 'astral_fan' || weapon === 'runic_chime' || weapon === 'spore_orb') {
       return RIG_ASSETS.comic_spell_burst;
     }
     return RIG_ASSETS.comic_slash;

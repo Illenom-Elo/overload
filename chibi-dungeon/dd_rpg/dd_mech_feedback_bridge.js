@@ -14,7 +14,11 @@
   function isEnLocale(opts) {
     if (opts && typeof opts.forceEn === 'boolean') return opts.forceEn;
     try {
-      if (global && (global.__DD_LANG__ === 'en' || (typeof global.__DD_LANG === 'string' && /^en/i.test(global.__DD_LANG)))) return true;
+      if (global && (global.DD_LANG === 'en' || global.__DD_LANG__ === 'en' || (typeof global.__DD_LANG === 'string' && /^en/i.test(global.__DD_LANG)))) return true;
+      if (typeof document !== 'undefined') {
+        const langBtn = document.getElementById('btnLangHamlet') || document.getElementById('btnLangStage');
+        if (langBtn && /中文/.test(langBtn.textContent || '')) return true;
+      }
       if (global && global.G && global.G.lang === 'en') return true;
       if (global && global.DDLang && typeof global.DDLang.getLang === 'function') return /^en/i.test(String(global.DDLang.getLang()));
       if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;

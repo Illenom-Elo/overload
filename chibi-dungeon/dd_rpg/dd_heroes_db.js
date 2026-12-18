@@ -51,12 +51,16 @@
     "fixedPassive": {
       "id": "ds_leper_radiance",
       "name": "巨鲸潮墙护",
+      "en_name": "Tidewall Guard",
+      "en_desc": "Deploys a Tidewall tile & guardian link; attackers suffer counter-shock and 1-rank knockback.",
       "desc": "展开【潮墙格】并与队友建立护链，敌人攻击该格时会受反震并被击退1格。"
     },
     "skills": [
       {
         "id": "ds_1",
         "name": "甩尾拍浪击",
+        "en_name": "Tide Tail Slam",
+        "en_desc": "Heavy strike knocking target back 1 rank and instantly triggering tile terrain.",
         "icon": "🐋",
         "type": "melee",
         "element": null,
@@ -85,6 +89,8 @@
       {
         "id": "ds_2",
         "name": "水幕潮墙盾",
+        "en_name": "Tidewall Aegis",
+        "en_desc": "Raises a 2T Tidewall tile & party shield; attackers take counter-shock and knockback.",
         "icon": "🌊",
         "type": "buff",
         "element": null,
@@ -121,6 +127,8 @@
       {
         "id": "ds_3",
         "name": "挺身护主链",
+        "en_name": "Guardian Chain",
+        "en_desc": "Guards an ally for 2T with Tidewall & link, reflecting shock and knockback to attackers.",
         "icon": "🛡️",
         "type": "buff",
         "element": null,
@@ -157,6 +165,8 @@
       {
         "id": "ds_4",
         "name": "海盐安神茶",
+        "en_name": "Sea-Salt Tea",
+        "en_desc": "Heals self HP and spends Tide Charge to soothe party Stress and boost status resist.",
         "icon": "🍵",
         "type": "heal",
         "element": null,
@@ -195,6 +205,8 @@
       {
         "id": "ds_5",
         "name": "深海寒流扫",
+        "en_name": "Abyssal Freeze",
+        "en_desc": "Sweeps enemy front 2 ranks with Freeze, gaining 6 Tide Charge per target hit.",
         "icon": "❄️",
         "type": "melee",
         "element": "freeze",
@@ -237,7 +249,7 @@
     "classEn": "Vanguard · Tank",
     "modArchetype": "重装龙盾·反击破甲灼烧前排（炽翼滞空域）",
     "sprite": "../assets/dd_heroes/4k/gpt_dragon.webp",
-    "degradedSprite": "../assets/sprites/char_ds_work.webp",
+    "degradedSprite": "../assets/dd_heroes/sd_work/sd_work_gpt_dragon.webp",
     "canDegrade": true,
     "degradeChance": 0.14,
     "prefRanks": [
@@ -263,12 +275,16 @@
     "fixedPassive": {
       "id": "gpt_dragon_heat",
       "name": "振翼升空态",
+      "en_name": "Soaring Drake",
+      "en_desc": "Ascends Airborne (melee immune) and lays Lava tiles; dive slams stun and detonate Lava.",
       "desc": "升空进入【滞空】免疫近战并在敌脚下铺设熔岩格，俯冲砸地可眩晕引爆熔岩。"
     },
     "skills": [
       {
         "id": "gpt_1",
         "name": "喷火龙息扫",
+        "en_name": "Flame Breath",
+        "en_desc": "Scorches enemy front 2 ranks, ascends Airborne (melee immune), and lays Lava tiles.",
         "icon": "🔥",
         "type": "ranged",
         "element": "sunder",
@@ -305,6 +321,8 @@
       {
         "id": "gpt_2",
         "name": "展翼硬鳞甲",
+        "en_name": "Dragon Scales",
+        "en_desc": "Ascends Airborne (melee immune) while gaining heavy Armor and 2T Riposte.",
         "icon": "🪽",
         "type": "buff",
         "element": null,
@@ -342,6 +360,8 @@
       {
         "id": "gpt_3",
         "name": "俯冲砸地爆",
+        "en_name": "Meteor Dive",
+        "en_desc": "Dives from Airborne to stun enemy front ranks and detonate all active Lava bombs.",
         "icon": "☄️",
         "type": "melee",
         "element": null,
@@ -370,6 +390,8 @@
       {
         "id": "gpt_4",
         "name": "巨龙震地吼",
+        "en_name": "Draconic Roar",
+        "en_desc": "Boosts party Armor & DMG, reduces Stress, and lays 2T Dragon Aura terrain.",
         "icon": "📢",
         "type": "buff",
         "element": null,
@@ -403,6 +425,8 @@
       {
         "id": "gpt_5",
         "name": "裂地冲锋撞",
+        "en_name": "Rift Charge",
+        "en_desc": "Dives forward while Airborne to stun target and detonate the Lava tile beneath them.",
         "icon": "💥",
         "type": "melee",
         "element": null,
@@ -523,7 +547,7 @@
     "classEn": "Pyromancer",
     "modArchetype": "禁忌烈焰·灼炬引爆灼烧法师（灼炬圣焰誓）",
     "sprite": "../assets/dd_heroes/4k/claude_flame.webp",
-    "degradedSprite": "../assets/sprites/char_ds_work.webp",
+    "degradedSprite": "../assets/dd_heroes/sd_work/sd_work_claude_flame.webp",
     "canDegrade": true,
     "degradeChance": 0.14,
     "prefRanks": [
@@ -549,12 +573,16 @@
     "fixedPassive": {
       "id": "claude_sunlit_vow",
       "name": "燃炬向阳火",
+      "en_name": "Sunlit Pyre",
+      "en_desc": "Burns Torch for armor-piercing Solar smites & Corona tiles, or spends HP to surge Torch.",
       "desc": "消耗火把释放无视护甲的烈焰惩罚并铺设日冕格，也可燃血大幅提升火把亮度。"
     },
     "skills": [
       {
         "id": "cla_1",
         "name": "烧炬日冕罚",
+        "en_name": "Corona Smite",
+        "en_desc": "Spends 20 Torch for armor-piercing fire; High Light also lays a Corona tile.",
         "icon": "☀️",
         "type": "ranged",
         "element": "burn",
@@ -592,6 +620,8 @@
       {
         "id": "cla_2",
         "name": "向阳花瓣火",
+        "en_name": "Sunpetal Rain",
+        "en_desc": "Showers enemy back 2 ranks with searing petals; High Light boosts DMG & Holy Burn.",
         "icon": "🌻",
         "type": "ranged",
         "element": "burn",
@@ -626,6 +656,8 @@
       {
         "id": "cla_3",
         "name": "燃血点亮灯",
+        "en_name": "Blood Kindle",
+        "en_desc": "Spends 10% HP to raise Torch by 30, reveal Stealth, and relieve Stress.",
         "icon": "🕯️",
         "type": "ranged",
         "element": "burn",
@@ -663,6 +695,8 @@
       {
         "id": "cla_4",
         "name": "火炬耀斑爆",
+        "en_name": "Solar Flare",
+        "en_desc": "Spends 25 Torch to unleash armor-piercing blast; High Light lays a Corona tile.",
         "icon": "💥",
         "type": "ranged",
         "element": "burn",
@@ -694,6 +728,8 @@
       {
         "id": "cla_5",
         "name": "暖阳护心盾",
+        "en_name": "Warmth Ward",
+        "en_desc": "Spends 10% HP to raise Torch by 20, shield the party with Sun Ward, and soothe Stress.",
         "icon": "🛡️",
         "type": "buff",
         "element": null,
@@ -803,7 +839,7 @@
     "classEn": "Occult · Rogue",
     "modArchetype": "星界双影·分身连击潜行刺客（星界昼夜相）",
     "sprite": "../assets/dd_heroes/4k/gemini_cat.webp",
-    "degradedSprite": "../assets/sprites/char_ds_work.webp",
+    "degradedSprite": "../assets/dd_heroes/sd_work/sd_work_gemini_cat.webp",
     "canDegrade": true,
     "degradeChance": 0.14,
     "prefRanks": [
@@ -829,12 +865,16 @@
     "fixedPassive": {
       "id": "gemini_twin_phase",
       "name": "昼夜双相猫",
+      "en_name": "Twin Phase",
+      "en_desc": "Alternates Day (armor-pierce + SPD) and Night (Stealth) each cast, triggering phase resonance.",
       "desc": "每次施法在【昼阳】（穿甲增速）与【夜幕】（潜行）间切换，触发切相共鸣。"
     },
     "skills": [
       {
         "id": "gem_1",
         "name": "猫影分身扑",
+        "en_name": "Shadow Clone",
+        "en_desc": "Summons a 3T Cat Clone for follow-ups, enters 2T Stealth, and flips Day/Night phase.",
         "icon": "🐱",
         "type": "buff",
         "element": null,
@@ -869,6 +909,8 @@
       {
         "id": "gem_2",
         "name": "白昼破甲爪",
+        "en_name": "Daybreak Claw",
+        "en_desc": "Shifts to Day phase to break Guard, shred Armor, pierce defenses, and apply Void.",
         "icon": "🗡️",
         "type": "melee",
         "element": "void",
@@ -900,6 +942,8 @@
       {
         "id": "gem_3",
         "name": "暗夜折光雷",
+        "en_name": "Nightfall Mine",
+        "en_desc": "Shifts to Night phase for 1T Stealth and plants a delayed Void Fold mine under target.",
         "icon": "💣",
         "type": "ranged",
         "element": "shock",
@@ -931,6 +975,8 @@
       {
         "id": "gem_4",
         "name": "猫步连抓冲",
+        "en_name": "Pounce Slash",
+        "en_desc": "Dashes forward 2 ranks inflicting Bleed; Day grants SPD, Night grants Dodge.",
         "icon": "🐾",
         "type": "melee",
         "element": "bleed",
@@ -962,6 +1008,8 @@
       {
         "id": "gem_5",
         "name": "双星牵引索",
+        "en_name": "Twin Star Tether",
+        "en_desc": "Pulls target closer and links two foes to share 40% of all damage taken.",
         "icon": "🔗",
         "type": "ranged",
         "element": "void",
@@ -1064,7 +1112,7 @@
     "classEn": "Vampire · Crimson",
     "modArchetype": "猩红庭院恶女·毒舌诅咒吸血狂战（猩红鲜血链）",
     "sprite": "../assets/dd_heroes/4k/grok_vamp.webp",
-    "degradedSprite": "../assets/sprites/char_ds_work.webp",
+    "degradedSprite": "../assets/dd_heroes/sd_work/sd_work_grok_vamp.webp",
     "canDegrade": true,
     "degradeChance": 0.14,
     "prefRanks": [
@@ -1091,12 +1139,16 @@
     "fixedPassive": {
       "id": "grok_blood_chalice",
       "name": "血契共伤链",
+      "en_name": "Blood Pact",
+      "en_desc": "Links foes via Blood Tether (45% shared DMG + lifesteal); blood-burn executes low-HP targets.",
       "desc": "与敌人建立【鲜血链接】共享45%伤害并吸血；燃血在低生命时触发强力处决。"
     },
     "skills": [
       {
         "id": "grk_1",
         "name": "毒舌降甲咒",
+        "en_name": "Venom Mockery",
+        "en_desc": "Curses target with Armor & Dodge shred and applies Blood Tether (45% shared DMG + drain).",
         "icon": "🗯️",
         "type": "ranged",
         "element": "curse",
@@ -1130,6 +1182,8 @@
       {
         "id": "grk_2",
         "name": "燃血利牙咬",
+        "en_name": "Crimson Fang",
+        "en_desc": "Spends 12% HP for heavy Bleed bite; executes low-HP foes and drains HP.",
         "icon": "🦷",
         "type": "melee",
         "element": "bleed",
@@ -1165,6 +1219,8 @@
       {
         "id": "grk_3",
         "name": "红酒血幕洒",
+        "en_name": "Blood Curtain",
+        "en_desc": "Drenches all foes in Bleed and links them via Blood Tether for shared DMG & lifesteal.",
         "icon": "🍷",
         "type": "ranged",
         "element": "bleed",
@@ -1201,6 +1257,8 @@
       {
         "id": "grk_4",
         "name": "沸血反击斩",
+        "en_name": "Boiling Riposte",
+        "en_desc": "Spends 10% HP for a savage slash, gains Riposte, and establishes 2T Blood Tether.",
         "icon": "⚔️",
         "type": "buff",
         "element": null,
@@ -1234,6 +1292,8 @@
       {
         "id": "grk_5",
         "name": "血杯凝血爆",
+        "en_name": "Chalice Burst",
+        "en_desc": "Spends 12% HP to execute a wounded foe and plant a delayed Blood-Clot curse.",
         "icon": "🏆",
         "type": "melee",
         "element": null,
@@ -1334,7 +1394,7 @@
     "classEn": "Stress Heal · Support",
     "modArchetype": "双拍音律节奏师（和弦/强音交替变奏，换技触发音律连携）",
     "sprite": "../assets/dd_heroes/4k/minimax_conch.webp",
-    "degradedSprite": "../assets/sprites/char_ds_work.webp",
+    "degradedSprite": "../assets/dd_heroes/sd_work/sd_work_minimax_conch.webp",
     "canDegrade": true,
     "degradeChance": 0.14,
     "prefRanks": [
@@ -1360,12 +1420,16 @@
     "fixedPassive": {
           "id": "mmx_double_beat",
           "name": "双拍节拍奏",
+      "en_name": "Dual Cadence",
+      "en_desc": "Alternates Chord & Forte beats; switching skills chains harmony for -4 Stress and +4 HP.",
           "desc": "在【和弦】与【强音】节拍间交替施法；换技触发音律连携，减压4点并回血4点。"
     },
     "skills": [
           {
                 "id": "mmx_1",
                 "name": "海螺音波刺",
+        "en_name": "Conch Sonic",
+        "en_desc": "Chord: 2T Mark & -8 Stress. Forte: ignores 30% Armor, bonus DMG, and knockback.",
         "icon": "🐚",
                 "type": "ranged",
                 "fromRanks": [
@@ -1390,6 +1454,8 @@
           {
                 "id": "mmx_2",
                 "name": "潮声回血曲",
+        "en_name": "Tidal Melody",
+        "en_desc": "Heals an ally and lays 2T Acoustic tile; Chord also cleanses DoTs.",
         "icon": "💧",
                 "type": "heal",
                 "fromRanks": [
@@ -1422,6 +1488,8 @@
           {
                 "id": "mmx_3",
                 "name": "珊瑚双拍击",
+        "en_name": "Coral Doublet",
+        "en_desc": "Strikes enemy front 2 ranks and shifts to Forte; Forte also applies Vulnerable & Armor shred.",
         "icon": "🪸",
                 "type": "ranged",
                 "fromRanks": [
@@ -1446,6 +1514,8 @@
           {
                 "id": "mmx_4",
                 "name": "寒潮海妖歌",
+        "en_name": "Siren Chant",
+        "en_desc": "Shocks & slows all foes; Chord heals 5 party Stress, Forte boosts DMG & CRIT.",
         "icon": "🎵",
                 "type": "ranged",
                 "fromRanks": [
@@ -1486,6 +1556,8 @@
           {
                 "id": "mmx_5",
                 "name": "螺壳共鸣盾",
+        "en_name": "Shell Resonance",
+        "en_desc": "Grants ally +16% Armor, 2T Riposte, and delayed chord; Forte also staggers foes.",
         "icon": "🛡️",
                 "type": "buff",
                 "fromRanks": [
@@ -1593,7 +1665,7 @@
     "classEn": "Ranged · Bounty",
     "modArchetype": "月影赏金猎人·标记反潜破隐与击杀连环刷新冷却",
     "sprite": "../assets/dd_heroes/4k/kimi_moon.webp",
-    "degradedSprite": "../assets/sprites/char_ds_work.webp",
+    "degradedSprite": "../assets/dd_heroes/sd_work/sd_work_kimi_moon.webp",
     "canDegrade": true,
     "degradeChance": 0.14,
     "prefRanks": [
@@ -1619,12 +1691,16 @@
     "fixedPassive": {
       "id": "kim_bounty_gold",
       "name": "月影赏金猎",
+      "en_name": "Lunar Bounty",
+      "en_desc": "Killing Marked foes grants 120G, resets all cooldowns, spreads Mark (2T), and +15% CRIT.",
       "desc": "击杀【标记】敌人获120金币、重置全部冷却、标记顺延2回合且暴击提升15%。"
     },
     "skills": [
       {
         "id": "kim_1",
         "name": "月轮狙击枪",
+        "en_name": "Lunar Snipe",
+        "en_desc": "Ignores 65% Armor vs Marked (+25% DMG on Stealth Break); -15% DMG if unmarked.",
         "icon": "🎯",
         "isFixed": true,
         "type": "ranged",
@@ -1661,6 +1737,8 @@
       {
         "id": "kim_2",
         "name": "银月悬赏标",
+        "en_name": "Silver Bounty",
+        "en_desc": "Applies 4T Mark & 25% Armor shred, reveals Stealth, triggers follow-up, and slows target.",
         "icon": "🌙",
         "type": "ranged",
         "fromRanks": [
@@ -1707,6 +1785,8 @@
       {
         "id": "kim_3",
         "name": "新月连射弹",
+        "en_name": "Crescent Volley",
+        "en_desc": "Fires at enemy back 2 ranks with Shock & Bleed; +15% CRIT & +1T Mark vs Marked.",
         "icon": "🏹",
         "type": "ranged",
         "fromRanks": [
@@ -1742,6 +1822,8 @@
       {
         "id": "kim_4",
         "name": "月光照明弹",
+        "en_name": "Moon Flare",
+        "en_desc": "Raises Torch +28, reveals Stealth, lowers enemy Dodge, and Marks (2T); self -10% Dodge.",
         "icon": "🔦",
         "type": "ranged",
         "fromRanks": [
@@ -1783,6 +1865,8 @@
       {
         "id": "kim_5",
         "name": "银钩后撤拉",
+        "en_name": "Silver Grapple",
+        "en_desc": "Stuns & Marks (2T), then leaps back 2 ranks; gains +3 SPD when retreating to backline.",
         "icon": "🪝",
         "type": "ranged",
         "fromRanks": [
@@ -1882,7 +1966,7 @@
     "classEn": "Scholar · Low-Light",
     "modArchetype": "暗火潜行窃魂学者 · 低光阈值与破隐共享增益",
     "sprite": "../assets/dd_heroes/4k/glm_fox.webp",
-    "degradedSprite": "../assets/sprites/char_ds_work.webp",
+    "degradedSprite": "../assets/dd_heroes/sd_work/sd_work_glm_fox.webp",
     "canDegrade": true,
     "degradeChance": 0.14,
     "prefRanks": [
@@ -1909,12 +1993,16 @@
     "fixedPassive": {
       "id": "glm_fox_steal",
       "name": "暗光窃宝尾",
+      "en_name": "Shadow Pilfer",
+      "en_desc": "50% chance to steal Gold on hit; in Low Light or Stealth Break, steals buffs for the whole party.",
       "desc": "攻击命中50%概率偷金币；处于【暗光】或【破隐】时强化窃取增益并全队共享。"
     },
     "skills": [
       {
         "id": "glm_1",
         "name": "狐火暗卷袭",
+        "en_name": "Foxfire Scroll",
+        "en_desc": "Dims Torch -12 and inflicts Void & Decay; steals buffs in Low Light (none in High Light).",
         "icon": "🦊",
         "type": "ranged",
         "fromRanks": [
@@ -1960,6 +2048,8 @@
       {
         "id": "glm_2",
         "name": "吹灯隐身阵",
+        "en_name": "Snuff Veil",
+        "en_desc": "Dims Torch -25 and inflicts Blind & Void; Low Light grants 2T Stealth (+6 party Stress).",
         "icon": "🏮",
         "type": "ranged",
         "fromRanks": [
@@ -2002,6 +2092,8 @@
       {
         "id": "glm_3",
         "name": "九尾偷钱手",
+        "en_name": "Nine-Tail Heist",
+        "en_desc": "Steals buffs & Gold; Stealth Break guarantees CRIT, ignores 50% Armor, and shares buffs.",
         "icon": "💰",
         "type": "ranged",
         "fromRanks": [
@@ -2041,6 +2133,8 @@
       {
         "id": "glm_4",
         "name": "狐雾闪避幕",
+        "en_name": "Fox Mist",
+        "en_desc": "Dims Torch -10 and gives party +14% Dodge; Low Light adds CRIT deflect, High Light +8% Dodge.",
         "icon": "🌫️",
         "type": "buff",
         "fromRanks": [
@@ -2074,6 +2168,8 @@
       {
         "id": "glm_5",
         "name": "霜尾点穴掌",
+        "en_name": "Frost Palm",
+        "en_desc": "Freezes & knocks back 1 rank; breaks Guard/Riposte vs Void or in Low Light and Stealths.",
         "icon": "❄️",
         "type": "melee",
         "fromRanks": [
@@ -2171,7 +2267,7 @@
     "classEn": "Summoner",
     "modArchetype": "灵阵机群指挥官（蜂哨双生阵·召唤上限4）",
     "sprite": "../assets/dd_heroes/4k/qwen_summon.webp",
-    "degradedSprite": "../assets/sprites/char_ds_work.webp",
+    "degradedSprite": "../assets/dd_heroes/sd_work/sd_work_qwen_summon.webp",
     "canDegrade": true,
     "degradeChance": 0.14,
     "prefRanks": [
@@ -2197,12 +2293,16 @@
     "fixedPassive": {
       "id": "qwn_summon_ecology",
       "name": "蜂哨双召阵",
+      "en_name": "Swarm Matrix",
+      "en_desc": "Summons Volt Bees & Flame Sentries (max 4); coexisting summons trigger dual-element combos.",
       "desc": "同时召唤感电机蜂与烈焰哨兵（上限4只），两者共存触发双元素联动与献祭收益。"
     },
     "skills": [
       {
         "id": "qwn_1",
         "name": "放飞感电蜂",
+        "en_name": "Deploy Volt Bees",
+        "en_desc": "Summons 2 Volt Bees; if Flame Sentries exist, instantly overclocks Shock across all foes.",
         "icon": "🐝",
         "isFixed": true,
         "type": "buff",
@@ -2237,6 +2337,8 @@
       {
         "id": "qwn_2",
         "name": "机群集火令",
+        "en_name": "Swarm Focus",
+        "en_desc": "Commands all summons to focus-fire & Mark; Bees + Sentries trigger dual-element combo.",
         "icon": "📡",
         "type": "ranged",
         "fromRanks": [
@@ -2272,6 +2374,8 @@
       {
         "id": "qwn_3",
         "name": "架设烈焰塔",
+        "en_name": "Flame Sentry",
+        "en_desc": "Deploys 2 Flame Sentries; at 4-summon cap, sacrifices oldest summon for party Armor.",
         "icon": "🗼",
         "type": "buff",
         "fromRanks": [
@@ -2305,6 +2409,8 @@
       {
         "id": "qwn_4",
         "name": "拆机急救愈",
+        "en_name": "Salvage Repair",
+        "en_desc": "Sacrifices 1 summon to heavily heal an ally & cleanse Bleed/Burn; else minor heal + step back.",
         "icon": "💚",
         "type": "heal",
         "fromRanks": [
@@ -2339,6 +2445,8 @@
       {
         "id": "qwn_5",
         "name": "蜂群自爆波",
+        "en_name": "Swarm Detonate",
+        "en_desc": "Detonates all summons for Bee/Sentry bursts; deals base damage even without summons.",
         "icon": "💣",
         "type": "ranged",
         "fromRanks": [
@@ -2457,12 +2565,16 @@
     "fixedPassive": {
       "id": "mis_fencer_tempo",
       "name": "法棍剑步舞",
+      "en_name": "Baguette Footwork",
+      "en_desc": "Moving ignites Blade Edge (+12% CRIT, +10% Dodge) & bleed riposte; staying still lowers Dodge.",
       "desc": "每次真实换位点亮【锋芒】（暴击+12%闪避+10%）并带流血反击；久不移动降闪。"
     },
     "skills": [
       {
         "id": "mis_1",
         "name": "法棍架势刺",
+        "en_name": "Baguette Lunge",
+        "en_desc": "Advances 1 rank with 2T Bleed Riposte; deals 1.25x Riposte DMG from ranks 1-2.",
         "icon": "🥖",
         "type": "melee",
         "fromRanks": [
@@ -2497,6 +2609,8 @@
       {
         "id": "mis_2",
         "name": "西洋剑连刺",
+        "en_name": "Rapier Flurry",
+        "en_desc": "Multi-thrust inflicting heavy Bleed; Blade Edge shreds Armor & advances 1 (-20% DMG if stationary).",
         "icon": "🤺",
         "type": "melee",
         "fromRanks": [
@@ -2539,6 +2653,8 @@
       {
         "id": "mis_3",
         "name": "高空斩首劈",
+        "en_name": "Sky Guillotine",
+        "en_desc": "Armor-piercing finisher; from rank 1 vs half-HP or Bleeding foes, +55% DMG & guaranteed CRIT, then steps back.",
         "icon": "🪓",
         "type": "melee",
         "fromRanks": [
@@ -2568,6 +2684,8 @@
       {
         "id": "mis_4",
         "name": "优雅后撤步",
+        "en_name": "Graceful Backstep",
+        "en_desc": "Retreats 2 ranks for 2T +18% Dodge, grants passed allies +10% Dodge, and ignites Blade Edge.",
         "icon": "💃",
         "type": "melee",
         "fromRanks": [
@@ -2602,6 +2720,8 @@
       {
         "id": "mis_5",
         "name": "调息换步式",
+        "en_name": "Poise Footwork",
+        "en_desc": "Heals 10 Stress, +15% CRIT, cleanses Slow, and forces a 1-rank step to ignite Blade Edge.",
         "icon": "🧘",
         "type": "buff",
         "fromRanks": [
@@ -2672,12 +2792,16 @@
     "fixedPassive": {
           "id": "lla_pact_exchange",
           "name": "承伤反咒契",
+      "en_name": "Hex Exchange",
+      "en_desc": "Trades own Stress, HP, or DoTs for potent hexes and reflects all self-DoTs back at foes.",
           "desc": "以自身压力、生命或持续伤害换取强力诅咒，并将自身全部持续伤害反噬给敌人。"
     },
     "skills": [
           {
                 "id": "lla_1",
                 "name": "拉人衰变链",
+        "en_name": "Decay Chain",
+        "en_desc": "Takes +8 Stress to pull, stun & Decay target; at >=40 Stress also applies Vulnerable & 40% Armor shred.",
         "icon": "⛓️",
                 "type": "ranged",
                 "fromRanks": [
@@ -2718,6 +2842,8 @@
           {
                 "id": "lla_2",
                 "name": "割血破抗阵",
+        "en_name": "Blood Hex Array",
+        "en_desc": "Spends 12% HP & self-Bleeds to shred all foes Resist, inflict Void, and -12% Armor.",
         "icon": "🩸",
                 "type": "ranged",
                 "fromRanks": [
@@ -2763,6 +2889,8 @@
           {
                 "id": "lla_3",
                 "name": "吸毒转嫁愈",
+        "en_name": "Venom Siphon",
+        "en_desc": "Heals ally, absorbs all their DoTs onto self, and deals True DMG to foes per stack absorbed.",
         "icon": "💚",
                 "type": "heal",
                 "fromRanks": [
@@ -2812,6 +2940,8 @@
           {
                 "id": "lla_4",
                 "name": "血咒增伤契",
+        "en_name": "Blood Oath Buff",
+        "en_desc": "Grants ally +32% DMG & +12% CRIT with Blood Oath link, then steps forward 1 rank.",
         "icon": "🔥",
                 "type": "buff",
                 "fromRanks": [
@@ -2850,6 +2980,8 @@
           {
                 "id": "lla_5",
                 "name": "甩毒反噬爆",
+        "en_name": "Plague Backlash",
+        "en_desc": "Inflicts Blight & Decay, reflects all self-DoTs to foes with True DMG, and vents Stress at high Stress.",
         "icon": "☠️",
                 "type": "ranged",
                 "fromRanks": [
@@ -2920,12 +3052,16 @@
     "fixedPassive": {
       "id": "mim_charm_finale",
       "name": "兔耳扰阵奏",
+      "en_name": "Encore Mischief",
+      "en_desc": "When Charmed foes strike allies or get shuffled, party heals 4 Stress and foes gain Exposed (2T).",
       "desc": "敌人被【魅惑】攻击同伴或强行乱序换位时，全队减压4点并为其挂2回合【破绽】。"
     },
     "skills": [
       {
         "id": "mim_1",
         "name": "兔耳飞吻魅",
+        "en_name": "Charm Kiss",
+        "en_desc": "Charms foe (1T) to strike allies (+25% DMG) + Decay; if immune, applies Exposed & -20% ATK.",
         "icon": "💋",
         "isFixed": true,
         "type": "ranged",
@@ -2963,6 +3099,8 @@
       {
         "id": "mim_2",
         "name": "小丑加拍舞",
+        "en_name": "Jester Encore",
+        "en_desc": "Heals ally 16 Stress, +5 SPD, +12% CRIT, and 30% Armor pierce vs Charmed/Exposed foes.",
         "icon": "🎭",
         "type": "buff",
         "fromRanks": [
@@ -3010,6 +3148,8 @@
       {
         "id": "mim_3",
         "name": "杂耍飞刀抛",
+        "en_name": "Juggling Knives",
+        "en_desc": "Throws knives at middle 2 ranks (Bleed + Dodge down), hops forward 1, and swaps 2 foes (Exposed).",
         "icon": "🗡️",
         "type": "melee",
         "fromRanks": [
@@ -3050,6 +3190,8 @@
       {
         "id": "mim_4",
         "name": "迷魂香水雾",
+        "en_name": "Trance Perfume",
+        "en_desc": "Lowers all foes ACC, shuffles ranks & inflicts Void; each shift applies Exposed (CRIT vs Charmed).",
         "icon": "🌸",
         "type": "ranged",
         "fromRanks": [
@@ -3092,6 +3234,8 @@
       {
         "id": "mim_5",
         "name": "谢幕引爆跳",
+        "en_name": "Curtain Finale",
+        "en_desc": "Armor-piercing burst leaping to rank 4, scaling huge DMG from all Exposed stacks on the field.",
         "icon": "🎆",
         "type": "melee",
         "fromRanks": [

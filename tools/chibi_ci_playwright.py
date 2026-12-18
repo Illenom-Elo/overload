@@ -1237,6 +1237,7 @@ from ci_modules.balance_audit import run_multiweek_balance_audit
 from ci_modules.dead_logic_audit import run_dead_logic_callgraph_audit
 from ci_modules.pixel_grounding_audit import run_pixel_geometry_grounding_audit
 from ci_modules.studio_state_audit import run_studio_state_metadata_audit
+from ci_modules.vfx_motion_upgrade_gate import run_vfx_motion_static_gate, run_vfx_motion_runtime_gate, run_settlement_toplayer_gate
 
 def run_c1_4module_qa_report_only(browser, url: str, artifacts_dir: Path, report_only: bool = False) -> dict:
     """Consolidated 4-module QA gate (Level-1 report-only by default)."""
@@ -2433,7 +2434,17 @@ def run_w_m1_card3_mobile_ux_geometry(browser, url: str) -> dict:
                         failures.append(f"{tag}:r156_gates_failed={r156_gates}")
                 finally:
                     r156_page.close()
-            vp_reports[tag] = {"town": town, "equip": equip, "combat": combat, "mid_combat": mid_combat, "r155_4gates": r155_4gates, "r156_gates": r156_gates}
+            vfx_motion_gate = None
+            if tag == "portrait_390x844" and entered:
+                vfx_motion_gate = run_vfx_motion_runtime_gate(page, "mobile_390x844")
+                if not vfx_motion_gate.get("passed"):
+                    failures.append(f"{tag}:vfx_motion_upgrade_gate_failed={vfx_motion_gate.get('failures')}")
+            settlement_toplayer_gate = None
+            if tag in ("portrait_390x844", "landscape_844x390") and entered:
+                settlement_toplayer_gate = run_settlement_toplayer_gate(page, tag, ctx=ctx, url=url, enter_combat_fn=_enter_real_mobile_combat)
+                if not settlement_toplayer_gate.get("passed"):
+                    failures.append(f"{tag}:p0_settlement_toplayer_gate_failed={settlement_toplayer_gate.get('failures')}")
+            vp_reports[tag] = {"town": town, "equip": equip, "combat": combat, "mid_combat": mid_combat, "r155_4gates": r155_4gates, "r156_gates": r156_gates, "vfx_motion_gate": vfx_motion_gate, "settlement_toplayer_gate": settlement_toplayer_gate}
         finally:
             ctx.close()
     # Also audit desktop_1440x900 combat overlay collision & .u-sig-badge bottom zero-clip
@@ -2533,7 +2544,14 @@ def run_w_m1_card3_mobile_ux_geometry(browser, url: str) -> dict:
         # Negative sample self-test: minBadgeGapPx < 0 MUST fail hard
         if _check_sig_badge_gap_ok({"minBadgeGapPx": -1.5}) or (not _check_sig_badge_gap_ok({"minBadgeGapPx": 0.0})):
             failures.append("sig_badge_gap_negative_selftest_failed")
-        vp_reports["desktop_1440x900"] = {"combat": d_combat}
+        pc_vfx_motion_gate = run_vfx_motion_runtime_gate(d_page, "pc_1440x900")
+        if not pc_vfx_motion_gate.get("passed"):
+            failures.append(f"desktop_1440x900:vfx_motion_upgrade_gate_failed={pc_vfx_motion_gate.get('failures')}")
+        static_vfx_motion_gate = run_vfx_motion_static_gate(REPO_ROOT, min_512_count=33)
+        if not static_vfx_motion_gate.get("passed"):
+            failures.append(f"static:vfx_motion_upgrade_gate_failed={static_vfx_motion_gate.get('failures')}")
+        vp_reports["desktop_1440x900"] = {"combat": d_combat, "vfx_motion_gate": pc_vfx_motion_gate}
+        vp_reports["vfx_motion_static_gate"] = static_vfx_motion_gate
     finally:
         d_ctx.close()
     # R156 PC 1280x800 Red Team hard gates

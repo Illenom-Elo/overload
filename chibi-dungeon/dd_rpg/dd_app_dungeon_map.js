@@ -141,6 +141,7 @@
     try {
       const mth = document.getElementById('ddMechToastHost'); if (mth) mth.innerHTML = '';
       const ct = document.getElementById('ddCoachToast'); if (ct) ct.classList.remove('visible');
+      if (typeof window._ddClearSettlementOverlay === 'function') window._ddClearSettlementOverlay();
       const shp = document.getElementById('ddStatusHoverPop'); if (shp) { shp.classList.remove('visible'); shp.setAttribute('aria-hidden', 'true'); }
       const tt = document.getElementById('ddTouchTooltip'); if (tt) tt.classList.remove('open');
       const bw = document.getElementById('bossHpBarWrap'); if (bw) bw.classList.add('hidden');

@@ -50,6 +50,9 @@
       if (global && global.G && typeof global.G.lang === 'string') {
         return global.G.lang === 'en';
       }
+      if (global && (global.DD_LANG === 'en' || global.__DD_LANG__ === 'en')) return true;
+      if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+      if (typeof localStorage !== 'undefined' && localStorage.getItem('dd_lang') === 'en') return true;
       var ids = ['btnLangHamlet', 'btnLangEquip', 'btnLangStage'];
       for (var i = 0; i < ids.length; i++) {
         var btn = document.getElementById(ids[i]);
@@ -811,6 +814,7 @@
 
   function showStatusPopover(badgeEl, pin) {
     if (!badgeEl) return;
+    if (typeof document !== 'undefined' && document.body && document.body.classList.contains('dd-settlement-open')) { hideStatusPopover(true); return; }
     var info = resolvePillTooltip(badgeEl);
     if (!info || (!info.label && !info.desc && !info.html)) return;
     var pop = ensureStatusPopover();
@@ -1695,7 +1699,7 @@
       return h && !h.dead && !h.isCorpse && (h.deathsDoor || (h.hp || 0) <= 0);
     });
     if (_ddHero) {
-      var _isEnDd = !!(opts && opts.forceEn);
+      var _isEnDd = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
       var _ddName = _isEnDd ? (_ddHero.en_name || _ddHero.zh_name || 'Hero') : (_ddHero.zh_name || _ddHero.en_name || '英雄');
       parts.push(_isEnDd
         ? ('☠️ DEATH\'S DOOR: Heal ' + _ddName + ' NOW!')
@@ -1705,7 +1709,7 @@
       return h && !h.dead && !h.isCorpse && (h.stress || 0) >= 165;
     });
     if (_haHero) {
-      var _isEnHa = !!(opts && opts.forceEn);
+      var _isEnHa = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
       var _haName = _isEnHa ? (_haHero.en_name || _haHero.zh_name || 'Hero') : (_haHero.zh_name || _haHero.en_name || '英雄');
       parts.push(_isEnHa
         ? ('💔 HEART ATTACK RISK: ' + _haName + ' (' + Math.round(_haHero.stress || 0) + '/200)')
@@ -1723,7 +1727,7 @@
       return Array.isArray(e.prefRanks) && e.prefRanks.length > 0 && e.prefRanks.indexOf(e.rank) === -1;
     });
     if (_oopEnemy) {
-      var _isEnOop = !!(opts && opts.forceEn);
+      var _isEnOop = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
       var _oopName = _isEnOop ? (_oopEnemy.en_name || _oopEnemy.zh_name || 'Enemy') : (_oopEnemy.zh_name || _oopEnemy.en_name || '敌方');
       parts.push(_isEnOop
         ? ('🔀 OUT OF POS: ' + _oopName + '(R' + (_oopEnemy.rank || 1) + ') -8 ACC/-8 DODGE')
@@ -1733,7 +1737,7 @@
       return e && !e.dead && !e.isCorpse && (e.maxHp || 0) > 0 && ((e.hp || 0) / e.maxHp) <= 0.25 && (e.hp || 0) > 0;
     });
     if (_execEnemy) {
-      var _isEnEx = !!(opts && opts.forceEn);
+      var _isEnEx = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : isEnglish();
       var _exName = _isEnEx ? (_execEnemy.en_name || _execEnemy.zh_name || 'Enemy') : (_execEnemy.zh_name || _execEnemy.en_name || '敌方');
       parts.push(_isEnEx
         ? ('🎯 FINISH OFF: ' + _exName + ' (' + Math.ceil(_execEnemy.hp || 1) + ' HP)')
@@ -2201,7 +2205,7 @@
       if (impSum) {
         blocks.push('<div style="margin-top:4px;font-size:11px;color:#fde68a;">👑 <b>' + escHtml(en ? 'Boss Mythic Implicits' : '神话隐含词缀') + '</b>：' + escHtml(impSum) + '</div>');
       }
-      var eqMap = (unit.equips && typeof unit.equips === 'object') ? unit.equips : null;
+      var eqMap = (unit.equipment && typeof unit.equipment === 'object') ? unit.equipment : ((unit.equips && typeof unit.equips === 'object') ? unit.equips : ((unit.equip && typeof unit.equip === 'object') ? unit.equip : null));
       if (eqMap && global.DDMechUiBridge && typeof global.DDMechUiBridge.renderSetOrRelicMechHtml === 'function') {
         try {
           var setCnt = {};

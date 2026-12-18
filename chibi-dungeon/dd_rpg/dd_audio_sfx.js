@@ -289,6 +289,7 @@
 
   var SFX_ALIASES = {
     buff: 'virtue_chime',
+    virtue: 'virtue_chime',
     telegraph: 'telegraph_warn',
     sig_burst: 'stage2_awaken',
     block: 'shield_block',
@@ -393,9 +394,9 @@
       document.addEventListener('click', function (ev) {
         var t = ev && ev.target && ev.target.closest ? ev.target.closest('button') : null;
         if (!t || t.disabled) return;
-        if (t.hasAttribute('data-forge') || /锻造|淬炼|洗练|Forge|Enhance/i.test(t.textContent || '')) {
+        if (t.hasAttribute('data-forge') || /锻造|淬炼|洗练|重铸|强化|Forge|Enhance|Reforge/i.test(t.textContent || '')) {
           playSfx('forge');
-        } else if (t.hasAttribute('data-equip') || /穿戴|卸下|Equip/i.test(t.textContent || '')) {
+        } else if (t.hasAttribute('data-equip') || /穿戴|卸下|Equip|Unequip/i.test(t.textContent || '')) {
           playSfx('equip');
         } else {
           playSfx('ui_click');
@@ -476,7 +477,8 @@
       ? HERO_SIG_AUDIO_CUES[heroId] : null;
     if (!entry) return { heroId: String(heroId || ''), cueKey: 'buff', pitchMul: 1.0, ok: false };
     var want = (typeof kind === 'string' && Object.prototype.hasOwnProperty.call(SIG_BURST_KINDS, kind)) ? entry.burstKey : entry.cueKey;
-    var chosen = Object.prototype.hasOwnProperty.call(SFX_LIBRARY, want) ? want : 'buff';
+    var resolved = resolveSfxKey(want);
+    var chosen = Object.prototype.hasOwnProperty.call(SFX_LIBRARY, resolved) ? resolved : 'virtue_chime';
     return { heroId: heroId, cueKey: chosen, pitchMul: entry.pitchMul, label: entry.label, ok: true };
   }
 
@@ -564,7 +566,7 @@
       try {
         if (!ev || !ev.heroId) return;
         var cue = selectHeroSignatureAudioCue(ev.heroId, ev.kind);
-        if (cue && cue.ok) playSfx(cue.cueKey, { gainScale: (ev.kind && Object.prototype.hasOwnProperty.call(SIG_BURST_KINDS, ev.kind)) ? 0.92 : 0.72 });
+        if (cue && cue.ok) playSfx(cue.cueKey, { gainScale: (ev.kind && Object.prototype.hasOwnProperty.call(SIG_BURST_KINDS, ev.kind)) ? 0.92 : 0.72, pitchMul: cue.pitchMul });
       } catch (_e) {}
     });
     global.DDEvents.on('audio:status', function (ev) {

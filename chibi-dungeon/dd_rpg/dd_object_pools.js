@@ -104,20 +104,9 @@
     const host = stageEl || document.getElementById('stageViewport');
     if (!host) return null;
     if (!_canvas || !_canvas.isConnected) {
-      _canvas = document.getElementById('ddParticleCanvas');
-      if (!_canvas) {
-        _canvas = document.createElement('canvas');
-        _canvas.id = 'ddParticleCanvas';
-        _canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:18;';
-        host.appendChild(_canvas);
-      }
+      _canvas = document.getElementById('stageVfxCanvas');
+      if (!_canvas) return null;
       _ctx = _canvas.getContext('2d');
-    }
-    const w = host.clientWidth || 390;
-    const h = host.clientHeight || 300;
-    if (_canvas.width !== w || _canvas.height !== h) {
-      _canvas.width = w;
-      _canvas.height = h;
     }
     return _canvas;
   }

@@ -651,7 +651,9 @@
     if (rawAmt <= 0) return 0;
     const grievMul = (unit.grievous > 0 && !(opts && opts.ignoreGrievous)) ? 0.55 : 1;
     const dailyHealMul = (state && state.dailySeed && state.dailySeed.mutator && state.dailySeed.mutator.id === 'blood_pact') ? 1.20 : 1;
-    const fatigueHealMul = (state && state.round >= 12) ? Math.max(0.15, 1 - (state.round - 11) * 0.15) : 1;
+    const _isEliteHealFatigue = Boolean(state && (state._encType === 'elite' || (Array.isArray(state.enemies) && state.enemies.some(u => u && !u.dead && u.tier === 'elite'))));
+    const _healFatStart = _isEliteHealFatigue ? 8 : 12;
+    const fatigueHealMul = (state && state.round >= _healFatStart) ? Math.max(0.15, 1 - (state.round - (_healFatStart - 1)) * (_isEliteHealFatigue ? 0.16 : 0.15)) : 1;
     const amt = Math.max(1, Math.round(rawAmt * grievMul * dailyHealMul * fatigueHealMul));
     const maxHp = Math.max(1, Number(unit.maxHp) || 40);
     const before = Number(unit.hp) || 0;
@@ -1335,6 +1337,25 @@
     const rng = createRng(seed);
     const heroes = heroesCfg.slice(0, 4).map((h, i) => instantiateHero(h, `hero_${i + 1}`, computeEquipmentBonuses));
     compactSide(heroes);
+    // M6_B45_R208: Week 0/1 Apprentice fresh-squad opening pacing calibration (3-5 round clear, no 243-HP wall)
+    let _week1OpeningGuard = false;
+    if (effDiff.id === 'apprentice' && Number(gameWeek || 1) <= 1 && !safeOpts.isBoss && heroes.length > 0) {
+      let _w1EqSlots = 0;
+      for (let _hi = 0; _hi < heroesCfg.length && _hi < 4; _hi++) {
+        const _eqObj = heroesCfg[_hi] && heroesCfg[_hi].equipment;
+        if (_eqObj && typeof _eqObj === 'object') {
+          _w1EqSlots += Object.keys(_eqObj).filter((k) => !!_eqObj[k]).length;
+        }
+      }
+      const _w1AvgEq = _w1EqSlots / Math.min(4, heroesCfg.length);
+      const _hasBossTpl = (enemyTemplates || []).some((t) => t && t.tier === 'boss');
+      if (_w1AvgEq < 2 && !_hasBossTpl) {
+        effDiff.hpMul *= 0.62;
+        effDiff.dmgMul *= 0.75;
+        effDiff.stressMul = (effDiff.stressMul || 1) * 0.85;
+        _week1OpeningGuard = true;
+      }
+    }
     // M5_R75: Apprentice Region-6 (mesoamerica_eclipse) anomaly calibration (restores >=80% parity with other 6 regions)
     if (effDiff.id === 'apprentice' && region && region.id === 'mesoamerica_eclipse') {
       effDiff.hpMul *= 0.68;
@@ -1398,6 +1419,7 @@
 
     const state = {
       dailySeed: safeOpts.dailySeed || null,
+      _week1OpeningGuard: !!_week1OpeningGuard,
       round: 0,
       torch: clamp(torch, 0, 100),
       region,
@@ -1971,19 +1993,30 @@
         e.mods.push({ stat: 'prot', val: -Math.min(60, (state.round - 9) * 20), dur: 1, label: '护甲崩解' });
         e.mods.push({ stat: 'dodge', val: -Math.min(45, (state.round - 9) * 15), dur: 1, label: '破绽暴露' });
         for (let _sh = 0; _sh < aliveHeroes.length; _sh++) aliveHeroes[_sh].mods.push({ stat: 'dmgPct', val: _ramp + 20, dur: 1, label: '决死共鸣' });
-      } else if (e.tier !== 'boss' && state.round >= 12) {
-        const _fatStep = state.round - 11;
-        const _fatDmg = Math.min(250, _fatStep * 30);
-        const _fatShred = Math.min(75, _fatStep * 15);
-        e.mods.push({ stat: 'dmgPct', val: _fatDmg, dur: 1, label: '持久战疲劳' });
+      } else if (e.tier !== 'boss' && state.round >= ((state._encType === 'elite' || aliveEnemies.some(u => u && u.tier === 'elite')) ? 8 : 12)) {
+        const _isEliteClose = state._encType === 'elite' || aliveEnemies.some(u => u && u.tier === 'elite');
+        const _fatStart = _isEliteClose ? 8 : 12;
+        const _fatStep = state.round - (_fatStart - 1);
+        const _fatDmg = _isEliteClose ? Math.min(200, _fatStep * 22) : Math.min(250, _fatStep * 30);
+        const _fatShred = _isEliteClose ? Math.min(90, _fatStep * 20) : Math.min(75, _fatStep * 15);
+        const _fatDodgeShred = _isEliteClose ? Math.min(80, _fatStep * 18) : _fatShred;
+        e.mods.push({ stat: 'dmgPct', val: _fatDmg, dur: 1, label: _isEliteClose ? '精英力竭破绽' : '持久战疲劳' });
         e.mods.push({ stat: 'prot', val: -_fatShred, dur: 1, label: '疲劳破甲' });
-        e.mods.push({ stat: 'dodge', val: -_fatShred, dur: 1, label: '疲劳失衡' });
+        e.mods.push({ stat: 'dodge', val: -_fatDodgeShred, dur: 1, label: '疲劳失衡' });
         if ((e.shield || 0) > 0) e.shield = Math.floor(e.shield * 0.5);
+        if (_isEliteClose && state.round >= 10 && !e.dead && !e.isCorpse && e.hp > 1) {
+          const _erode = Math.max(6, Math.round((e.maxHp || 100) * Math.min(0.18, 0.06 + (state.round - 10) * 0.025)));
+          e.hp = Math.max(1, e.hp - _erode);
+        }
         if (i === 0) {
+          const _heroCloseDmg = _isEliteClose ? Math.min(420, _fatStep * 45 + 30) : (_fatDmg + 25);
+          const _heroCloseAcc = _isEliteClose ? Math.min(60, _fatStep * 14) : Math.min(45, _fatStep * 10);
+          const _heroCloseCrit = _isEliteClose ? Math.min(40, _fatStep * 8) : 0;
           for (let _sh = 0; _sh < aliveHeroes.length; _sh++) {
-            aliveHeroes[_sh].mods.push({ stat: 'dmgPct', val: _fatDmg + 25, dur: 1, label: '持久战决意' });
-            aliveHeroes[_sh].mods.push({ stat: 'acc', val: Math.min(45, _fatStep * 10), dur: 1, label: '破局专注' });
-            if ((aliveHeroes[_sh].shield || 0) > 0) aliveHeroes[_sh].shield = Math.floor(aliveHeroes[_sh].shield * 0.5);
+            aliveHeroes[_sh].mods.push({ stat: 'dmgPct', val: _heroCloseDmg, dur: 1, label: _isEliteClose ? '收官处决' : '持久战决意' });
+            aliveHeroes[_sh].mods.push({ stat: 'acc', val: _heroCloseAcc, dur: 1, label: '破局专注' });
+            if (_heroCloseCrit > 0) aliveHeroes[_sh].mods.push({ stat: 'crit', val: _heroCloseCrit, dur: 1, label: '收官破绽' });
+            if (state.round >= 12 && (aliveHeroes[_sh].shield || 0) > 0) aliveHeroes[_sh].shield = Math.floor(aliveHeroes[_sh].shield * 0.5);
           }
         }
       }
@@ -2362,6 +2395,13 @@
     }
     if (target.side === 'hero' && isCrit && !isDot && target.eqBonus && target.eqBonus.critTakenPct > 0) {
       dmg = Math.max(1, Math.round(dmg * (1 + target.eqBonus.critTakenPct / 100)));
+    }
+    // M6_B45_R208: Week 0/1 Apprentice R1-R3 Lv.1 anti-oneshot crit/hit cap (prevents 50-DMG crit instant Death's Door)
+    if (state && state._week1OpeningGuard && (state.round || 0) <= 3 && !isDot && target.side === 'hero' && (target.level || 0) <= 1 && killer && killer.side === 'enemy') {
+      const _w1Cap = Math.max(1, Math.floor((target.maxHp || 36) * 0.58));
+      if (dmg > _w1Cap) {
+        dmg = _w1Cap;
+      }
     }
 
     if (target.side === 'hero') {

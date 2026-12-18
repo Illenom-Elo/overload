@@ -591,7 +591,7 @@
   function computeBossImplicitSynergyTips(party, opts) {
     const isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : detectIsEnglish();
     const heroes = Array.isArray(party) ? party.filter(Boolean) : [];
-    const slots = ['weapon', 'armor', 'trinket1', 'trinket2'];
+    const defaultSlots = ['hat', 'weapon_l', 'clothes', 'bracer', 'acc_l', 'weapon_r', 'pants', 'shoes', 'acc_r', 'acc_c', 'weapon', 'armor', 'trinket1', 'trinket2'];
     const partyElems = Object.create(null);
     const alias = { blight: 'poison', stun: 'shock', mark: 'curse', slow: 'freeze', blind: 'void' };
     for (let i = 0; i < heroes.length; i++) {
@@ -614,15 +614,17 @@
     const duplicateWarnings = [];
     for (let hi = 0; hi < heroes.length; hi++) {
       const h = heroes[hi];
-      const hName = String(h.zh_name || h.name || h.id || '英雄');
-      const eq = h.equip || h.equipment || {};
-      for (let si = 0; si < slots.length; si++) {
-        const it = eq[slots[si]];
-        if (!it || !it.bossImplicit) continue;
-        const imp = it.bossImplicit;
+      const hName = isEn ? String(h.en_name || h.name || h.zh_name || h.id || 'Hero') : String(h.zh_name || h.name || h.id || '英雄');
+      const eq = (h.equipment && typeof h.equipment === 'object' && Object.keys(h.equipment).length > 0) ? h.equipment : ((h.equip && typeof h.equip === 'object') ? h.equip : (h.equipment || {}));
+      const slotKeys = Object.keys(eq).length > 0 ? Object.keys(eq) : defaultSlots;
+      for (let si = 0; si < slotKeys.length; si++) {
+        const it = eq[slotKeys[si]];
+        if (!it || typeof it !== 'object') continue;
+        const imp = it.bossImplicit || it.implicitId;
+        if (!imp) continue;
         const impId = typeof imp === 'string' ? imp : (imp.id || imp.key || '');
         if (!impId) continue;
-        const impName = typeof imp === 'object' ? String(imp.zh || imp.name || impId) : impId;
+        const impName = typeof imp === 'object' ? String(isEn ? (imp.en || imp.name || imp.zh || impId) : (imp.zh || imp.name || impId)) : impId;
         if (seenImp[impId]) {
           duplicateWarnings.push({
             impId,

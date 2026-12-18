@@ -1,5 +1,3 @@
-/* Red/Blue R143 Rebuilt bundle: dd_combat_systems.bundle.js (26 modules) */
-
 /* === MODULE: dd_rpg/dd_monster_region_dewater.js === */
 /* ============================================================================
  * dd_monster_region_dewater.js — M4_R72 Non-Boss & Elite Monster Regional
@@ -244,7 +242,7 @@
     }
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-;
+
 /* === MODULE: dd_rpg/dd_battlefield_primitives.js === */
 /* ============================================================================
  * dd_battlefield_primitives.js — M4_R77 4 Visible Battlefield Interaction Primitives
@@ -296,14 +294,18 @@
   function _isBpEn() {
     try {
       if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (global && typeof global.DD_LANG === 'string') return /^en/i.test(global.DD_LANG);
+      if (global && typeof global.__DD_LANG === 'string') return /^en/i.test(global.__DD_LANG);
+      if (global && typeof global.__DD_LANG__ === 'string') return /^en/i.test(global.__DD_LANG__);
       if (typeof document !== 'undefined') {
         var dl = document.documentElement && document.documentElement.lang;
-        if (dl && /^en/i.test(dl)) return true;
+        if (dl) return /^en/i.test(dl);
         var lb = document.getElementById('btnLangHamlet');
         if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
       }
       if (typeof localStorage !== 'undefined') {
-        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var savedLang = localStorage.getItem('dd_lang') || localStorage.getItem('overload_dd_lang_v1');
+        if (savedLang) return /^en/i.test(savedLang);
         var raw = localStorage.getItem('overload_dd_rpg_save_v1');
         if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
       }
@@ -473,12 +475,17 @@
     if (!state || !state.tileZones || !state.tileZones[side]) return '';
     const z = state.tileZones[side][rank];
     if (!z) return '';
+    const en = _isBpEn();
+    const catZh = TILE_ZONE_CATALOG[z.kind] || null;
+    const catEn = TILE_ZONE_EN[z.kind] || null;
+    const zLabel = (en && catEn) ? catEn.label : ((!en && catZh) ? catZh.label : z.label);
+    const zDesc = (en && catEn) ? catEn.desc : ((!en && catZh) ? catZh.desc : z.desc);
     const col = z.color || '#38bdf8';
     return (
-      '<div class="dd-tile-zone-badge" data-tile-zone="' + escHtml(z.kind) + '" data-side="' + escHtml(side) + '" data-rank="' + escHtml(rank) + '" style="background:' + escHtml(col) + '38;border-color:' + escHtml(col) + ';color:#fff7ed;" title="' + escHtml(z.label + ': ' + z.desc) + '">' +
+      '<div class="dd-tile-zone-badge" data-tile-zone="' + escHtml(z.kind) + '" data-side="' + escHtml(side) + '" data-rank="' + escHtml(rank) + '" style="background:' + escHtml(col) + '38;border-color:' + escHtml(col) + ';color:#fff7ed;" title="' + escHtml(zLabel + ': ' + zDesc) + '">' +
         '<span class="dd-tz-icon">' + escHtml(z.icon) + '</span>' +
-        '<span class="dd-tz-label">' + escHtml(z.label) + '</span>' +
-        '<span class="dd-tz-dur">' + escHtml(z.dur) + (_isBpEn() ? 't' : '回合') + '</span>' +
+        '<span class="dd-tz-label">' + escHtml(zLabel) + '</span>' +
+        '<span class="dd-tz-dur">' + escHtml(z.dur) + (en ? 't' : '回合') + '</span>' +
         '<span class="dd-pb-num dd-tz-num">' + escHtml(z.dur) + '</span>' +
       '</div>'
     );
@@ -696,16 +703,27 @@
     return events;
   }
 
+  const LINK_DEFAULT_LABELS = {
+    blood_siphon_transfer: ['鲜血链接', 'Blood Siphon Link'],
+    guard_share:           ['同潮护链', 'Tide Guard Link'],
+    curse_link:            ['咒缚链接', 'Curse Tether'],
+    debuff_transfer_chain: ['咒缚链接', 'Curse Tether'],
+  };
   function renderUnitLinksBadgeHtml(state, unit) {
     if (!state || !unit || !Array.isArray(state.links)) return '';
     const mine = state.links.filter((l) => l.srcUid === unit.uid || l.dstUid === unit.uid);
     if (!mine.length) return '';
-    const unitTxt = _isBpEn() ? 't' : '回合';
-    return mine.map((l) =>
-      '<span class="dd-link-badge" data-unit-link="' + escHtml(l.kind) + '" data-link-dur="' + escHtml(l.dur) + '" title="' + escHtml(l.label + '·' + l.dur + unitTxt) + '">' +
-        '<span class="dd-pb-ico">🔗</span><span class="dd-pb-lbl"> ' + escHtml(l.label) + '·</span><span class="dd-pb-num">' + escHtml(l.dur) + '</span><span class="dd-pb-unit">' + unitTxt + '</span>' +
-      '</span>'
-    ).join('');
+    const en = _isBpEn();
+    const unitTxt = en ? 't' : '回合';
+    return mine.map((l) => {
+      const pair = LINK_DEFAULT_LABELS[l.kind];
+      const lbl = (pair && (l.label === pair[0] || l.label === pair[1])) ? pair[en ? 1 : 0] : l.label;
+      return (
+        '<span class="dd-link-badge" data-unit-link="' + escHtml(l.kind) + '" data-link-dur="' + escHtml(l.dur) + '" title="' + escHtml(lbl + '·' + l.dur + unitTxt) + '">' +
+          '<span class="dd-pb-ico">🔗</span><span class="dd-pb-lbl"> ' + escHtml(lbl) + '·</span><span class="dd-pb-num">' + escHtml(l.dur) + '</span><span class="dd-pb-unit">' + unitTxt + '</span>' +
+        '</span>'
+      );
+    }).join('');
   }
 
   // === ROUND-END MAINTENANCE ===
@@ -782,7 +800,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDBattlefieldPrimitives = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-;
+
 /* === MODULE: dd_rpg/dd_b1_rework_whale_dragon.js === */
 /* ============================================================================
  * dd_b1_rework_whale_dragon.js — M4_R78 B1 Hero Bar-Clone Demolition (Part 1)
@@ -982,7 +1000,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDB1ReworkWhaleDragon = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-;
+
 /* === MODULE: dd_rpg/dd_b1_rework_flame_vamp.js === */
 /* ============================================================================
  * dd_b1_rework_flame_vamp.js — M4_R79 B1 Hero Bar-Clone Demolition (Part 2)
@@ -1209,7 +1227,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDB1ReworkFlameVamp = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-;
+
 /* === MODULE: dd_rpg/dd_b2_primitives_cat_wenxin.js === */
 /* ============================================================================
  * dd_b2_primitives_cat_wenxin.js — M4_R80 B2/B3 Deep Battlefield Primitive Wiring
@@ -1322,7 +1340,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDB2PrimitivesCatWenxin = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-;
+
 /* === MODULE: dd_rpg/dd_b3_tile_traps_trio.js === */
 /* ============================================================================
  * dd_b3_tile_traps_trio.js — M4_R81 Tile-Trap & Zone Control Trio Wiring
@@ -1413,7 +1431,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDB3TileTrapsTrio = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-;
+
 /* === MODULE: dd_rpg/dd_b4_primitives_final6.js === */
 /* ============================================================================
  * dd_b4_primitives_final6.js — M4_R82 Final 6 Heroes Battlefield Primitives
@@ -1653,7 +1671,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.DDB4PrimitivesFinal6 = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-;
+
 /* === MODULE: dd_rpg/dd_r86_primitives_sfx_sweep.js === */
 (function (global) {
   'use strict';
@@ -1927,7 +1945,7 @@
     module.exports = api;
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-;
+
 /* === MODULE: dd_rpg/dd_boss_unique_mechs_p1.js === */
 (function (global) {
   'use strict';
@@ -2539,7 +2557,7 @@
   global.DDBossUniqueMechsP1 = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-;
+
 /* === MODULE: dd_rpg/dd_boss_unique_mechs_p2.js === */
 (function (global) {
   'use strict';
@@ -3150,7 +3168,7 @@
   global.DDBossUniqueMechsP2 = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-;
+
 /* === MODULE: dd_rpg/dd_mob_primitives_declone.js === */
 (function (global) {
   'use strict';
@@ -3343,7 +3361,7 @@
   global.DDMobPrimitivesDeclone = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-;
+
 /* === MODULE: dd_rpg/dd_hero_motion_vfx_overhaul.js === */
 (function (global) {
   'use strict';
@@ -3432,7 +3450,7 @@
   function buildMotionAndVfxCss() {
     const heroRules = Object.keys(HERO_MOTION_SPECS).map(function (id) {
       const s = HERO_MOTION_SPECS[id];
-      return `${s.keyframes}\n.dd-hero-atk-${id}{animation:${s.kfName} ${s.durMs}ms cubic-bezier(0.22,1,0.36,1) both;will-change:transform;}`;
+      return `${s.keyframes}\n.dd-unit.dd-hero-atk-${id},.dd-hero-atk-${id}{animation:${s.kfName} ${s.durMs}ms cubic-bezier(0.22,1,0.36,1) both;will-change:transform;}`;
     });
     return heroRules.join('\n') + '\n' + ENEMY_MOTION_CSS + '\n' + PRIMITIVE_VFX_CSS;
   }
@@ -3505,7 +3523,7 @@
   global.DDHeroMotionVfxOverhaul = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-;
+
 /* === MODULE: dd_rpg/dd_m5_combat_feel_polish.js === */
 (function (global) {
   'use strict';
@@ -3684,7 +3702,7 @@
   global.DDM5CombatFeelPolish = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-;
+
 /* === MODULE: dd_rpg/dd_m5_primitive_vfx_spawner.js === */
 /* =========================================================================
    DD M5 PRIMITIVE VFX SPAWNER (R08-VFX + P0-2 Rectified)
@@ -3866,7 +3884,7 @@
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-;
+
 /* === MODULE: dd_rpg/dd_m5_r03_real_settlement.js === */
 (function (global) {
   'use strict';
@@ -4099,7 +4117,7 @@
   global.DDM5R03RealSettlement = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-;
+
 /* === MODULE: dd_rpg/dd_evo_stage2_runtime.js === */
 (function (global) {
   'use strict';
@@ -4472,7 +4490,7 @@
   global.DDEvoStage2Runtime = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-;
+
 /* === MODULE: dd_rpg/dd_m5_r05_boss_stance_settlement.js === */
 (function (global) {
   'use strict';
@@ -4609,7 +4627,7 @@
   global.DDM5R05BossStanceSettlement = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-;
+
 /* === MODULE: dd_rpg/dd_m5_r08_primitives_hud_audio.js === */
 /* ============================================================================
  * M5_R08 — Battlefield Primitives Live HUD, Tooltip Bridge, Stance Skill Wire & Missing M5 Audio Cues
@@ -5060,7 +5078,7 @@
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-;
+
 /* === MODULE: dd_rpg/dd_m5_r11_tooltip_highlight_polish.js === */
 /* ============================================================================
  * M5_R11 — Storefront Polish: Tooltip Copy Condensation, Semantic Keyword
@@ -5207,7 +5225,7 @@
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-;
+
 /* === MODULE: dd_rpg/dd_m5_r12_stage2_event_triggers.js === */
 /* ============================================================================
  * M5_R12 — Phase 2 Deepening: True Event-Driven Stage-2 Conditional Triggers
@@ -5507,7 +5525,7 @@
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-;
+
 /* === MODULE: dd_rpg/dd_m5_r13_apex_boss_subrules.js === */
 /* ============================================================================
  * M5_R13 — Phase 2 Deepening: 7 Regional Final (Apex) Boss Independent Sub-Rules
@@ -5798,7 +5816,7 @@
   if (global) global.DDM5ApexBossSubrules = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-;
+
 /* === MODULE: dd_rpg/dd_combat_engine.js === */
 // Darkest Dungeon-Style 4v4 Turn-Based Combat Engine for Overload Standalone DD Mode
 // Includes: 48 Overload Elemental Reactions, 15 Hero Mod Mechanics, 6-Slot Equipment & Sets,
@@ -6453,7 +6471,9 @@
     if (rawAmt <= 0) return 0;
     const grievMul = (unit.grievous > 0 && !(opts && opts.ignoreGrievous)) ? 0.55 : 1;
     const dailyHealMul = (state && state.dailySeed && state.dailySeed.mutator && state.dailySeed.mutator.id === 'blood_pact') ? 1.20 : 1;
-    const fatigueHealMul = (state && state.round >= 12) ? Math.max(0.15, 1 - (state.round - 11) * 0.15) : 1;
+    const _isEliteHealFatigue = Boolean(state && (state._encType === 'elite' || (Array.isArray(state.enemies) && state.enemies.some(u => u && !u.dead && u.tier === 'elite'))));
+    const _healFatStart = _isEliteHealFatigue ? 8 : 12;
+    const fatigueHealMul = (state && state.round >= _healFatStart) ? Math.max(0.15, 1 - (state.round - (_healFatStart - 1)) * (_isEliteHealFatigue ? 0.16 : 0.15)) : 1;
     const amt = Math.max(1, Math.round(rawAmt * grievMul * dailyHealMul * fatigueHealMul));
     const maxHp = Math.max(1, Number(unit.maxHp) || 40);
     const before = Number(unit.hp) || 0;
@@ -7137,6 +7157,25 @@
     const rng = createRng(seed);
     const heroes = heroesCfg.slice(0, 4).map((h, i) => instantiateHero(h, `hero_${i + 1}`, computeEquipmentBonuses));
     compactSide(heroes);
+    // M6_B45_R208: Week 0/1 Apprentice fresh-squad opening pacing calibration (3-5 round clear, no 243-HP wall)
+    let _week1OpeningGuard = false;
+    if (effDiff.id === 'apprentice' && Number(gameWeek || 1) <= 1 && !safeOpts.isBoss && heroes.length > 0) {
+      let _w1EqSlots = 0;
+      for (let _hi = 0; _hi < heroesCfg.length && _hi < 4; _hi++) {
+        const _eqObj = heroesCfg[_hi] && heroesCfg[_hi].equipment;
+        if (_eqObj && typeof _eqObj === 'object') {
+          _w1EqSlots += Object.keys(_eqObj).filter((k) => !!_eqObj[k]).length;
+        }
+      }
+      const _w1AvgEq = _w1EqSlots / Math.min(4, heroesCfg.length);
+      const _hasBossTpl = (enemyTemplates || []).some((t) => t && t.tier === 'boss');
+      if (_w1AvgEq < 2 && !_hasBossTpl) {
+        effDiff.hpMul *= 0.62;
+        effDiff.dmgMul *= 0.75;
+        effDiff.stressMul = (effDiff.stressMul || 1) * 0.85;
+        _week1OpeningGuard = true;
+      }
+    }
     // M5_R75: Apprentice Region-6 (mesoamerica_eclipse) anomaly calibration (restores >=80% parity with other 6 regions)
     if (effDiff.id === 'apprentice' && region && region.id === 'mesoamerica_eclipse') {
       effDiff.hpMul *= 0.68;
@@ -7200,6 +7239,7 @@
 
     const state = {
       dailySeed: safeOpts.dailySeed || null,
+      _week1OpeningGuard: !!_week1OpeningGuard,
       round: 0,
       torch: clamp(torch, 0, 100),
       region,
@@ -7773,19 +7813,30 @@
         e.mods.push({ stat: 'prot', val: -Math.min(60, (state.round - 9) * 20), dur: 1, label: '护甲崩解' });
         e.mods.push({ stat: 'dodge', val: -Math.min(45, (state.round - 9) * 15), dur: 1, label: '破绽暴露' });
         for (let _sh = 0; _sh < aliveHeroes.length; _sh++) aliveHeroes[_sh].mods.push({ stat: 'dmgPct', val: _ramp + 20, dur: 1, label: '决死共鸣' });
-      } else if (e.tier !== 'boss' && state.round >= 12) {
-        const _fatStep = state.round - 11;
-        const _fatDmg = Math.min(250, _fatStep * 30);
-        const _fatShred = Math.min(75, _fatStep * 15);
-        e.mods.push({ stat: 'dmgPct', val: _fatDmg, dur: 1, label: '持久战疲劳' });
+      } else if (e.tier !== 'boss' && state.round >= ((state._encType === 'elite' || aliveEnemies.some(u => u && u.tier === 'elite')) ? 8 : 12)) {
+        const _isEliteClose = state._encType === 'elite' || aliveEnemies.some(u => u && u.tier === 'elite');
+        const _fatStart = _isEliteClose ? 8 : 12;
+        const _fatStep = state.round - (_fatStart - 1);
+        const _fatDmg = _isEliteClose ? Math.min(200, _fatStep * 22) : Math.min(250, _fatStep * 30);
+        const _fatShred = _isEliteClose ? Math.min(90, _fatStep * 20) : Math.min(75, _fatStep * 15);
+        const _fatDodgeShred = _isEliteClose ? Math.min(80, _fatStep * 18) : _fatShred;
+        e.mods.push({ stat: 'dmgPct', val: _fatDmg, dur: 1, label: _isEliteClose ? '精英力竭破绽' : '持久战疲劳' });
         e.mods.push({ stat: 'prot', val: -_fatShred, dur: 1, label: '疲劳破甲' });
-        e.mods.push({ stat: 'dodge', val: -_fatShred, dur: 1, label: '疲劳失衡' });
+        e.mods.push({ stat: 'dodge', val: -_fatDodgeShred, dur: 1, label: '疲劳失衡' });
         if ((e.shield || 0) > 0) e.shield = Math.floor(e.shield * 0.5);
+        if (_isEliteClose && state.round >= 10 && !e.dead && !e.isCorpse && e.hp > 1) {
+          const _erode = Math.max(6, Math.round((e.maxHp || 100) * Math.min(0.18, 0.06 + (state.round - 10) * 0.025)));
+          e.hp = Math.max(1, e.hp - _erode);
+        }
         if (i === 0) {
+          const _heroCloseDmg = _isEliteClose ? Math.min(420, _fatStep * 45 + 30) : (_fatDmg + 25);
+          const _heroCloseAcc = _isEliteClose ? Math.min(60, _fatStep * 14) : Math.min(45, _fatStep * 10);
+          const _heroCloseCrit = _isEliteClose ? Math.min(40, _fatStep * 8) : 0;
           for (let _sh = 0; _sh < aliveHeroes.length; _sh++) {
-            aliveHeroes[_sh].mods.push({ stat: 'dmgPct', val: _fatDmg + 25, dur: 1, label: '持久战决意' });
-            aliveHeroes[_sh].mods.push({ stat: 'acc', val: Math.min(45, _fatStep * 10), dur: 1, label: '破局专注' });
-            if ((aliveHeroes[_sh].shield || 0) > 0) aliveHeroes[_sh].shield = Math.floor(aliveHeroes[_sh].shield * 0.5);
+            aliveHeroes[_sh].mods.push({ stat: 'dmgPct', val: _heroCloseDmg, dur: 1, label: _isEliteClose ? '收官处决' : '持久战决意' });
+            aliveHeroes[_sh].mods.push({ stat: 'acc', val: _heroCloseAcc, dur: 1, label: '破局专注' });
+            if (_heroCloseCrit > 0) aliveHeroes[_sh].mods.push({ stat: 'crit', val: _heroCloseCrit, dur: 1, label: '收官破绽' });
+            if (state.round >= 12 && (aliveHeroes[_sh].shield || 0) > 0) aliveHeroes[_sh].shield = Math.floor(aliveHeroes[_sh].shield * 0.5);
           }
         }
       }
@@ -8164,6 +8215,13 @@
     }
     if (target.side === 'hero' && isCrit && !isDot && target.eqBonus && target.eqBonus.critTakenPct > 0) {
       dmg = Math.max(1, Math.round(dmg * (1 + target.eqBonus.critTakenPct / 100)));
+    }
+    // M6_B45_R208: Week 0/1 Apprentice R1-R3 Lv.1 anti-oneshot crit/hit cap (prevents 50-DMG crit instant Death's Door)
+    if (state && state._week1OpeningGuard && (state.round || 0) <= 3 && !isDot && target.side === 'hero' && (target.level || 0) <= 1 && killer && killer.side === 'enemy') {
+      const _w1Cap = Math.max(1, Math.floor((target.maxHp || 36) * 0.58));
+      if (dmg > _w1Cap) {
+        dmg = _w1Cap;
+      }
     }
 
     if (target.side === 'hero') {
@@ -11906,7 +11964,7 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = DDCombat;
   if (global) global.DDCombat = DDCombat;
 })(typeof window !== 'undefined' ? window : globalThis);
-;
+
 /* === MODULE: dd_rpg/dd_chibi_svg.js === */
 /* ============================================================================
  * dd_chibi_svg.js — 4K Q-Chibi Layered 2D Puppet Rig (15 Heroes, Per-Hero Calibrated)
@@ -11997,6 +12055,21 @@
     return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
+  function renderClaudeGrimoireSvg() {
+    return '<svg class="chibi4k-prop-grimoire" viewBox="0 0 64 64" aria-hidden="true">'
+      + '<defs><radialGradient id="ddClaudeBookAura" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fde047" stop-opacity="0.72"/><stop offset="60%" stop-color="#f97316" stop-opacity="0.28"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/></radialGradient>'
+      + '<linearGradient id="ddClaudeCover" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#9a3412"/><stop offset="100%" stop-color="#451a03"/></linearGradient>'
+      + '<linearGradient id="ddClaudePage" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fffbeb"/><stop offset="100%" stop-color="#fde68a"/></linearGradient></defs>'
+      + '<circle cx="32" cy="34" r="28" fill="url(#ddClaudeBookAura)"/><g class="grimoire-body">'
+      + '<path d="M10 22 Q22 17 32 23 Q42 17 54 22 L51 48 Q41 44 32 49 Q23 44 13 48 Z" fill="url(#ddClaudeCover)" stroke="#fbbf24" stroke-width="2.2" stroke-linejoin="round"/>'
+      + '<path d="M14 23 Q23 19 32 24 L32 45 Q23 41 16 44 Z" fill="url(#ddClaudePage)" stroke="#f59e0b" stroke-width="1"/>'
+      + '<path d="M50 23 Q41 19 32 24 L32 45 Q41 41 48 44 Z" fill="url(#ddClaudePage)" stroke="#f59e0b" stroke-width="1"/>'
+      + '<path class="grimoire-page-flip" d="M32 24 Q40 16 47 21 L45 41 Q39 38 32 45 Z" fill="#fffef5" fill-opacity="0.92" stroke="#fbbf24" stroke-width="1"/>'
+      + '<path d="M18 29 L28 30 M18 34 L27 35 M19 39 L26 40" stroke="#ea580c" stroke-width="1.3" stroke-linecap="round" opacity="0.72"/>'
+      + '<g class="grimoire-sunflower" transform="translate(32,35)"><g fill="#facc15" stroke="#b45309" stroke-width="0.6"><ellipse cx="0" cy="-7" rx="2.1" ry="3.4"/><ellipse cx="0" cy="7" rx="2.1" ry="3.4"/><ellipse cx="-7" cy="0" rx="3.4" ry="2.1"/><ellipse cx="7" cy="0" rx="3.4" ry="2.1"/><ellipse cx="-5" cy="-5" rx="2.2" ry="3.1" transform="rotate(-45 -5 -5)"/><ellipse cx="5" cy="-5" rx="2.2" ry="3.1" transform="rotate(45 5 -5)"/><ellipse cx="-5" cy="5" rx="2.2" ry="3.1" transform="rotate(45 -5 5)"/><ellipse cx="5" cy="5" rx="2.2" ry="3.1" transform="rotate(-45 5 5)"/></g><circle cx="0" cy="0" r="4.2" fill="#ea580c" stroke="#fef08a" stroke-width="1.2"/><circle cx="0" cy="0" r="1.8" fill="#fef08a"/></g>'
+      + '<circle class="grimoire-spark" cx="22" cy="14" r="1.8" fill="#fde047"/><circle class="grimoire-spark" cx="44" cy="12" r="1.5" fill="#fb923c"/></g></svg>';
+  }
+
   function renderHeroSvg(heroOrId) {
     const hero = (heroOrId && typeof heroOrId === 'object') ? heroOrId : { id: heroOrId || 'gpt_dragon' };
     const rawId = hero.id || hero.heroId;
@@ -12031,7 +12104,7 @@
 <div class="unit-sprite chibi4k-puppet" data-hero-id="${escapeAttr(id)}" data-rig-mode="${prof.mode}" style="--hero-slash:${acc.slash};--hero-glow:${acc.glow};--hero-ring:${acc.ring};">
   <div class="chibi4k-shadow"></div>
   <div class="chibi4k-rig">${rigInner}
-  </div>
+  </div>${(id === 'claude_flame' && !hero.isDegraded) ? renderClaudeGrimoireSvg() : ''}
   <svg class="chibi4k-fx-overlay" viewBox="0 0 200 220" style="filter:drop-shadow(0 0 7px ${acc.glow});" aria-hidden="true">
     <g class="chibi-dust" opacity="0">
       <circle cx="52" cy="196" r="6" fill="${acc.ring}" fill-opacity="0.62"/>
@@ -12081,7 +12154,7 @@
     HERO_RIG_PROFILES,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-;
+
 /* === MODULE: dd_rpg/dd_save_guard.js === */
 /* Overload Chibi-Dungeon — M02/W3-0 Idempotent v1-v4 Save Schema Migration & Corrupt-Save Auto-Repair Guard
  * External zero-line mount for index.html.
@@ -12815,19 +12888,35 @@
   }
 
 
-  function computeSaveIntegrityChecklist(saveState) {
+  function isSaveGuardEn(opts) {
+    try {
+      if (opts && typeof opts.forceEn === 'boolean') return opts.forceEn;
+      if (opts && opts.lang) return opts.lang === 'en';
+      if (global && global.__DD_LANG__ === 'en') return true;
+      if (global && global.G && global.G.lang === 'en') return true;
+      if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+      if (typeof localStorage !== 'undefined' && (localStorage.getItem('overload_dd_lang_v1') === 'en' || localStorage.getItem('dd_lang') === 'en')) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  function computeSaveIntegrityChecklist(saveState, opts) {
+    var en = isSaveGuardEn(opts);
     var st = (saveState && typeof saveState === 'object') ? saveState : null;
-    if (!st) return { healthy: false, score: 0, checks: [{ id: 'save_object', ok: false, label: '存档对象缺失' }] };
+    if (!st) return { healthy: false, score: 0, checks: [{ id: 'save_object', ok: false, labelZh: '存档对象缺失', labelEn: 'Save object missing', label: en ? 'Save object missing' : '存档对象缺失' }] };
     var roster = Array.isArray(st.roster) ? st.roster : [];
     var vault = Array.isArray(st.vault) ? st.vault : [];
-    var checks = [
-      { id: 'integrity_block', ok: !!(st._integrity && typeof st._integrity === 'object'), label: '完整性签名块存在' },
-      { id: 'economy_finite', ok: Number.isFinite(Number(st.gold != null ? st.gold : 0)) && Number(st.gold != null ? st.gold : 0) >= 0 && Number.isFinite(Number(st.forgeOre != null ? st.forgeOre : 0)) && Number(st.forgeOre != null ? st.forgeOre : 0) >= 0, label: '金币与锻造矿石非负有限' },
-      { id: 'roster_clean', ok: roster.every(function (h) { return h && typeof h === 'object' && (h.hp === undefined || Number.isFinite(Number(h.hp))) && (h.stress === undefined || (Number.isFinite(Number(h.stress)) && Number(h.stress) >= 0 && Number(h.stress) <= 200)); }), label: '英雄生命与压力数值健康（保留装备加成）' },
-      { id: 'vault_clean', ok: vault.every(function (it) { return it && typeof it === 'object' && (it.enhance === undefined || Number.isFinite(Number(it.enhance))) && (it.durability === undefined || Number.isFinite(Number(it.durability))); }), label: '仓库装备强化与耐久无NaN' },
-      { id: 'week_valid', ok: st.week === undefined || (Number.isFinite(Number(st.week)) && Number(st.week) >= 1), label: '周数计数有效' },
-      { id: 'no_proto_settings', ok: !(st.settings && (Object.prototype.hasOwnProperty.call(st.settings, '__proto__') || Object.prototype.hasOwnProperty.call(st.settings, 'constructor'))), label: '设置对象无原型链污染' }
+    var rawChecks = [
+      { id: 'integrity_block', ok: !!(st._integrity && typeof st._integrity === 'object'), labelZh: '完整性签名块存在', labelEn: 'Integrity checksum block present' },
+      { id: 'economy_finite', ok: Number.isFinite(Number(st.gold != null ? st.gold : 0)) && Number(st.gold != null ? st.gold : 0) >= 0 && Number.isFinite(Number(st.forgeOre != null ? st.forgeOre : 0)) && Number(st.forgeOre != null ? st.forgeOre : 0) >= 0, labelZh: '金币与锻造矿石非负有限', labelEn: 'Gold and Forge Ore are finite & non-negative' },
+      { id: 'roster_clean', ok: roster.every(function (h) { return h && typeof h === 'object' && (h.hp === undefined || Number.isFinite(Number(h.hp))) && (h.stress === undefined || (Number.isFinite(Number(h.stress)) && Number(h.stress) >= 0 && Number(h.stress) <= 200)); }), labelZh: '英雄生命与压力数值健康（保留装备加成）', labelEn: 'Hero HP & Stress values valid (gear bonuses preserved)' },
+      { id: 'vault_clean', ok: vault.every(function (it) { return it && typeof it === 'object' && (it.enhance === undefined || Number.isFinite(Number(it.enhance))) && (it.durability === undefined || Number.isFinite(Number(it.durability))); }), labelZh: '仓库装备强化与耐久无NaN', labelEn: 'Vault gear enhance & durability free of NaN' },
+      { id: 'week_valid', ok: st.week === undefined || (Number.isFinite(Number(st.week)) && Number(st.week) >= 1), labelZh: '周数计数有效', labelEn: 'Campaign week counter valid' },
+      { id: 'no_proto_settings', ok: !(st.settings && (Object.prototype.hasOwnProperty.call(st.settings, '__proto__') || Object.prototype.hasOwnProperty.call(st.settings, 'constructor'))), labelZh: '设置对象无原型链污染', labelEn: 'Settings object free of prototype pollution' }
     ];
+    var checks = rawChecks.map(function (c) {
+      return { id: c.id, ok: c.ok, labelZh: c.labelZh, labelEn: c.labelEn, label: en ? c.labelEn : c.labelZh };
+    });
     var okCnt = checks.filter(function (c) { return c.ok; }).length;
     var score = Math.round((okCnt / checks.length) * 100);
     return { healthy: okCnt === checks.length, score: score, passedCount: okCnt, totalCount: checks.length, checks: checks };
@@ -12847,8 +12936,12 @@
     global.DDEvents.on('save:import_request', function (ev) {
       try {
         var res = importSaveSnapshot((ev && (ev.raw || ev.payload || ev.snapshot)) || null);
-        if (res && !res.ok && !res.errorZh) res.errorZh = formatSaveErrorZh(res.error);
-        global.DDEvents.emit('save:import_done', res || { ok: false, error: 'import_returned_empty', errorZh: formatSaveErrorZh('import_returned_empty') });
+        if (res && !res.ok) {
+          if (!res.errorZh) res.errorZh = formatSaveErrorZh(res.error);
+          if (!res.errorEn) res.errorEn = formatSaveErrorEn(res.error);
+          res.errorText = isSaveGuardEn() ? res.errorEn : res.errorZh;
+        }
+        global.DDEvents.emit('save:import_done', res || { ok: false, error: 'import_returned_empty', errorZh: formatSaveErrorZh('import_returned_empty'), errorEn: formatSaveErrorEn('import_returned_empty'), errorText: formatSaveError('import_returned_empty') });
       } catch (err) {
         var msg = (err && err.message) ? err.message : String(err || 'import_exception');
         if (typeof console !== 'undefined' && console && typeof console.error === 'function') console.error('[DDSaveGuard] save:import_request failed:', msg);
@@ -12897,6 +12990,31 @@
     if (/json|syntax|parse|unexpected/i.test(msg)) return '存档格式损坏或内容不完整，请检查是否复制了完整短码/JSON。';
     if (/checksum|corrupt|invalid/i.test(msg)) return '存档短码校验失败，数据可能被截断或篡改。';
     return /^[a-z0-9_]+$/i.test(msg) ? '存档校验异常（格式或签名无效）' : ('存档处理失败：' + msg);
+  }
+
+  var SAVE_ERROR_EN_MAP = {
+    empty_input: 'Save data is empty; please select a valid JSON save file',
+    payload_too_large: 'Save payload exceeds the 512KB limit; import rejected',
+    invalid_json: 'Save file is not valid JSON',
+    invalid_root: 'Save structure invalid: missing root object',
+    checksum_mismatch: 'Save integrity checksum failed; file may be corrupted or modified',
+    import_returned_empty: 'Save import returned no valid state',
+    import_exception: 'An error occurred while importing the save',
+    export_exception: 'An error occurred while exporting the save'
+  };
+
+  function formatSaveErrorEn(err) {
+    var msg = (err && err.message) ? String(err.message) : String(err == null ? '' : err).trim();
+    if (!msg) return 'Unknown save validation error';
+    if (Object.prototype.hasOwnProperty.call(SAVE_ERROR_EN_MAP, msg)) return SAVE_ERROR_EN_MAP[msg];
+    if (/quota|exceeded|storage/i.test(msg)) return 'Browser storage quota exceeded; clear old cache or back up with a short save code.';
+    if (/json|syntax|parse|unexpected/i.test(msg)) return 'Save format is corrupted or truncated; verify the full code/JSON was copied.';
+    if (/checksum|corrupt|invalid/i.test(msg)) return 'Save checksum verification failed; data may be truncated or tampered with.';
+    return /^[a-z0-9_]+$/i.test(msg) ? 'Save validation failed (invalid format or signature)' : ('Save operation failed: ' + msg);
+  }
+
+  function formatSaveError(err, opts) {
+    return isSaveGuardEn(opts) ? formatSaveErrorEn(err) : formatSaveErrorZh(err);
   }
 
   // Self-contained UTF-8 <-> Uint8Array
@@ -13456,6 +13574,8 @@
     computeSaveHealthDashboard: computeSaveHealthDashboard,
     computeSaveIntegrityChecklist: computeSaveIntegrityChecklist,
     formatSaveErrorZh: formatSaveErrorZh,
+    formatSaveErrorEn: formatSaveErrorEn,
+    formatSaveError: formatSaveError,
     encodeLzSaveCode: encodeLzSaveCode,
     decodeLzSaveCode: decodeLzSaveCode,
     writeIndexedDbMirror: writeIndexedDbMirror,
@@ -13465,7 +13585,7 @@
     registerPwaServiceWorker: registerPwaServiceWorker
   };
 })(typeof window !== 'undefined' ? window : globalThis);
-;
+
 /* === MODULE: dd_rpg/dd_retention_mechanics.js === */
 /* Overload Chibi-Dungeon — M13/W3-2 Competitor-Benchmarked High-Retention Mechanics
  * 1. Overload Resonance Chain (超载共振链): Elemental reaction & boss-counter combo cascade with anti-snowball cap.
@@ -14060,7 +14180,7 @@
   function computeBossImplicitSynergyTips(party, opts) {
     const isEn = (opts && typeof opts.forceEn === 'boolean') ? opts.forceEn : detectIsEnglish();
     const heroes = Array.isArray(party) ? party.filter(Boolean) : [];
-    const slots = ['weapon', 'armor', 'trinket1', 'trinket2'];
+    const defaultSlots = ['hat', 'weapon_l', 'clothes', 'bracer', 'acc_l', 'weapon_r', 'pants', 'shoes', 'acc_r', 'acc_c', 'weapon', 'armor', 'trinket1', 'trinket2'];
     const partyElems = Object.create(null);
     const alias = { blight: 'poison', stun: 'shock', mark: 'curse', slow: 'freeze', blind: 'void' };
     for (let i = 0; i < heroes.length; i++) {
@@ -14083,15 +14203,17 @@
     const duplicateWarnings = [];
     for (let hi = 0; hi < heroes.length; hi++) {
       const h = heroes[hi];
-      const hName = String(h.zh_name || h.name || h.id || '英雄');
-      const eq = h.equip || h.equipment || {};
-      for (let si = 0; si < slots.length; si++) {
-        const it = eq[slots[si]];
-        if (!it || !it.bossImplicit) continue;
-        const imp = it.bossImplicit;
+      const hName = isEn ? String(h.en_name || h.name || h.zh_name || h.id || 'Hero') : String(h.zh_name || h.name || h.id || '英雄');
+      const eq = (h.equipment && typeof h.equipment === 'object' && Object.keys(h.equipment).length > 0) ? h.equipment : ((h.equip && typeof h.equip === 'object') ? h.equip : (h.equipment || {}));
+      const slotKeys = Object.keys(eq).length > 0 ? Object.keys(eq) : defaultSlots;
+      for (let si = 0; si < slotKeys.length; si++) {
+        const it = eq[slotKeys[si]];
+        if (!it || typeof it !== 'object') continue;
+        const imp = it.bossImplicit || it.implicitId;
+        if (!imp) continue;
         const impId = typeof imp === 'string' ? imp : (imp.id || imp.key || '');
         if (!impId) continue;
-        const impName = typeof imp === 'object' ? String(imp.zh || imp.name || impId) : impId;
+        const impName = typeof imp === 'object' ? String(isEn ? (imp.en || imp.name || imp.zh || impId) : (imp.zh || imp.name || impId)) : impId;
         if (seenImp[impId]) {
           duplicateWarnings.push({
             impId,
@@ -14530,7 +14652,7 @@
     });
   }
 })(typeof window !== 'undefined' ? window : globalThis);
-;
+
 /* === MODULE: dd_rpg/dd_object_pools.js === */
 /* M5_R41 Pre-allocated Object Pools:
  * 1) 24-node pre-allocated DOM float-callout pool (zero per-hit createElement/remove churn)
@@ -14638,20 +14760,9 @@
     const host = stageEl || document.getElementById('stageViewport');
     if (!host) return null;
     if (!_canvas || !_canvas.isConnected) {
-      _canvas = document.getElementById('ddParticleCanvas');
-      if (!_canvas) {
-        _canvas = document.createElement('canvas');
-        _canvas.id = 'ddParticleCanvas';
-        _canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:18;';
-        host.appendChild(_canvas);
-      }
+      _canvas = document.getElementById('stageVfxCanvas');
+      if (!_canvas) return null;
       _ctx = _canvas.getContext('2d');
-    }
-    const w = host.clientWidth || 390;
-    const h = host.clientHeight || 300;
-    if (_canvas.width !== w || _canvas.height !== h) {
-      _canvas.width = w;
-      _canvas.height = h;
     }
     return _canvas;
   }
@@ -14758,4 +14869,3 @@
   global.DDObjectPools = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-;

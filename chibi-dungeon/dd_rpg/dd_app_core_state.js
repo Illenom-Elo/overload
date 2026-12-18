@@ -66,7 +66,7 @@
       glossaryTitle: '📖 地牢与战斗术语说明',
       terms: [
         ['站位点（Rank 1–4 & 技能圆点）', '英雄从右到左为前排 1 号位至后排 4 号位；敌人从左到右为 1–4 号位。技能图标下方「金色圆点 → 红色/绿色圆点」分别代表该技能可释放站位与可命中的目标站位。'],
-        ['火把光照（Torchlight 0–100）', '每走一格走廊基础消耗约 4 点光照（随区域与迷雾浮动，进入新房间消耗 4 点）。光照高时我方更安全、侦查率高；光照低（昏暗/幽影/永夜）时敌方更凶猛，但掉落与暴击更高（GLM GLM 狐狸享有低亮额外加成）。点击顶部火把或按 T 可 +25 光照。'],
+        ['火把光照（Torchlight 0–100）', '每走一格走廊基础消耗约 4 点光照（随区域与迷雾浮动，进入新房间消耗 4 点）。光照高时我方更安全、侦查率高；光照低（昏暗/幽影/永夜）时敌方更凶猛，但掉落与暴击更高（GLM 狐狸享有低亮额外加成）。点击顶部火把或按 T 可 +25 光照。'],
         ['压力 / 决心 / 死门（Stress & Death\'s Door）', '英雄压力满 100 时触发决心检定（美德增益或折磨减益），达 200 触发心脏病。生命归 0 时不会立刻阵亡，而是进入「死门」状态，再次受击才会进行致死检定。'],
         ['48 种元素反应（Elemental Reactions）', '完整继承《无限超载》8 元素体系（灼烧/冻结/感电/剧毒/流血/破甲/衰变/虚空）。敌方同时附着 2 种或 3 种元素时立即引爆双元素/三元素共鸣反应，造成巨额伤害或强力控制。'],
         ['10 格装备、2/4/6/8 镇锻套装与职业圣物', '每位英雄可佩戴主副手/防具/饰品共 10 格装备（帽子与武器专注命中/伤害，不提供暴击率；暴击由护腕、饰品、套装与职业圣物提供）。怪物掉落装备作为淬炼强化素材；城镇铁匠铺可定向锻造区域 2/4/6/8 套装与职业先祖圣物，并支持锁词条洗练。'],
@@ -740,7 +740,12 @@
     if (_fullMapBtn) _fullMapBtn.textContent = isEn() ? '🔍 Full Map' : '🔍 大图';
     const _facSum = document.querySelector('#ddMobFacFold > summary');
     if (_facSum) _facSum.textContent = isEn() ? '🏰 Town Upgrades & Filters (Tap to expand)' : '🏰 城镇设施升级与招募筛选（点击展开）';
-    if (document.documentElement) document.documentElement.lang = isEn() ? 'en' : 'zh-CN';
+    const _curLang = isEn() ? 'en' : 'zh';
+    if (document.documentElement) document.documentElement.lang = _curLang === 'en' ? 'en' : 'zh-CN';
+    window.DD_LANG = _curLang;
+    window.__DD_LANG = _curLang;
+    window.__DD_LANG__ = _curLang;
+    try { localStorage.setItem('dd_lang', _curLang); localStorage.setItem('overload_dd_lang_v1', _curLang); } catch (_) {}
     if (window.DDEmbarkReadinessBanner && typeof window.DDEmbarkReadinessBanner.renderReadiness === 'function') window.DDEmbarkReadinessBanner.renderReadiness();
 
     // Filters & Difficulty dropdowns
@@ -864,8 +869,20 @@
     critDmg: '爆伤%', armorPen: '破甲%', statusPotency: '异常效能%', procRate: '触发率%', skillHaste: '极速%',
     critTakenPct: '受暴增伤%', rxSelfStress: '反应自压', actSelfHpPct: '行动自损HP%',
   };
+  const STAT_EN = {
+    dmgPct: 'DMG%', crit: 'CRIT%', acc: 'ACC', maxHp: 'Max HP', prot: 'PROT%',
+    dodge: 'DODGE', spd: 'SPD', reactDmgPct: 'React DMG%', stressResist: 'Stress Res%',
+    stressTakenPct: 'Stress Taken%', res_bleed: 'Bleed Res%', res_blight: 'Blight Res%', res_burn: 'Burn Res%',
+    res_stun: 'Stun Res%', res_debuff: 'Debuff Res%', res_move: 'Move Res%', virtueBonus: 'Virtue%', lowLightCrit: 'Low-Light CRIT%',
+    goldBonus: 'Gold%', healPct: 'Heal%', lifesteal: 'Lifesteal', deathblowResist: 'Deathblow Res%', lowLightDmg: 'Low-Light DMG%',
+    riposteBonus: 'Riposte DMG%', bonusVsMarked: 'vs Marked%', armorPierce: 'Armor Pierce', executeBonus: 'Execute%',
+    critDmg: 'CRIT DMG%', armorPen: 'Armor Pen%', statusPotency: 'Status Potency%', procRate: 'Proc Rate%', skillHaste: 'Haste%',
+    critTakenPct: 'CRIT Taken%', rxSelfStress: 'React Self-Stress', actSelfHpPct: 'Action Self-HP%', onHitElem: 'Imbue Elem'
+  };
   function formatStatsZh(st, item) {
-    const mapExt = Object.assign({ onHitElem: '附魔元素', stressTakenPct: '承压', res_bleed: '流血抗', res_blight: '瘟疫抗', res_burn: '灼烧抗', res_stun: '眩晕抗' }, STAT_ZH);
+    const mapExt = isEn()
+      ? STAT_EN
+      : Object.assign({ onHitElem: '附魔元素', stressTakenPct: '承压', res_bleed: '流血抗', res_blight: '瘟疫抗', res_burn: '灼烧抗', res_stun: '眩晕抗' }, STAT_ZH);
     const rq = (item && typeof computeEquipRollQuality === 'function') ? computeEquipRollQuality(item) : null;
     return Object.entries(st || {}).filter(([, v]) => v !== 0 && v !== '' && v != null).map(([k, v]) => {
       if (typeof v !== 'number') return `${mapExt[k] || k}:${v}`;

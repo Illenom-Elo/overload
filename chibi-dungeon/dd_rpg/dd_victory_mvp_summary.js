@@ -30,11 +30,16 @@
 
   function isEn() {
     try {
-      return (document.documentElement && document.documentElement.lang === 'en') ||
-        (global.localStorage && global.localStorage.getItem('dd_lang') === 'en');
-    } catch (_) {
-      return false;
-    }
+      if (global.G && global.G.lang) return String(global.G.lang).toLowerCase().indexOf('en') === 0;
+      if (global.DD_LANG === 'en' || global.__DD_LANG__ === 'en') return true;
+      if (typeof document !== 'undefined') {
+        var langBtn = document.getElementById('btnLangHamlet') || document.getElementById('btnLangStage');
+        if (langBtn && /中文/.test(langBtn.textContent || '')) return true;
+        if (document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+      }
+      if (global.localStorage && global.localStorage.getItem('dd_lang') === 'en') return true;
+    } catch (_) {}
+    return false;
   }
 
   function resolveUnitName(el) {
@@ -188,8 +193,10 @@
         '<span class="dd-vmvp-pill">💚 ' + (en ? 'Heals ' : '治疗 ') + sum.heals + '</span>' +
         (sum.deathsDoor > 0 ? ('<span class="dd-vmvp-pill">🕯️ ' + (en ? 'DD Saves ' : '死门抢救 ') + sum.deathsDoor + '</span>') : '') +
       '</div>' + (function () { var n = computeNextStepNudge(null, en); return n ? ('<div class="dd-vmvp-nudge">' + n + '</div>') : ''; })();
+    var bodyWrap = host.querySelector('.prop-card-body');
     var actions = host.querySelector('.prop-actions');
-    if (actions) host.insertBefore(card, actions);
+    if (bodyWrap) bodyWrap.appendChild(card);
+    else if (actions) host.insertBefore(card, actions);
     else host.appendChild(card);
     return true;
   }

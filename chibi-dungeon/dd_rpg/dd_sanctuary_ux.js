@@ -2985,18 +2985,29 @@
     var _rawBsO = Number(res.ore);
     var gold = Number.isFinite(_rawBsG) ? Math.max(0, Math.min(1e9, _rawBsG)) : 0;
     var ore = Number.isFinite(_rawBsO) ? Math.max(0, Math.min(1e6, _rawBsO)) : 0;
-    var slots = ['weapon', 'armor', 'trinket1', 'trinket2'];
+    var legacySlots = ['weapon', 'armor', 'trinket1', 'trinket2'];
+    var modernSlots = ['weapon_l', 'clothes', 'hat', 'bracer', 'weapon_r', 'pants', 'shoes', 'acc_l', 'acc_r', 'acc_c'];
+    var slotLabels = {
+      hat: ['头盔', 'Helm'], weapon_l: ['主手武器', 'Main Weapon'], clothes: ['胸甲', 'Armor'],
+      bracer: ['护腕', 'Bracer'], acc_l: ['左饰品', 'Left Charm'], weapon_r: ['副手武器', 'Off-Hand'],
+      pants: ['护腿', 'Greaves'], shoes: ['战靴', 'Boots'], acc_r: ['右饰品', 'Right Charm'],
+      acc_c: ['核心圣物', 'Core Relic'], weapon: ['武器', 'Weapon'], armor: ['护甲', 'Armor'],
+      trinket1: ['饰品1', 'Trinket 1'], trinket2: ['饰品2', 'Trinket 2']
+    };
     var rarRank = { common: 1, uncommon: 2, rare: 3, epic: 4, legendary: 5, mythic: 6 };
     var actions = [];
 
     // 1. Free 0-gold upgrades sitting in vault
     for (var hi = 0; hi < heroes.length; hi++) {
       var h = heroes[hi];
-      var hName = String(h.zh_name || h.name || h.id || '英雄');
+      var hNameZh = String(h.zh_name || h.name || h.id || '英雄');
+      var hNameEn = String(h.en_name || h.name || h.zh_name || h.id || 'Hero');
+      var hName = en ? hNameEn : hNameZh;
+      var eq = (h.equipment && typeof h.equipment === 'object' && Object.keys(h.equipment).length > 0) ? h.equipment : ((h.equip && typeof h.equip === 'object') ? h.equip : (h.equipment || {}));
       for (var bi = 0; bi < bag.length; bi++) {
         var cand = bag[bi];
         if (!cand || !cand.slot) continue;
-        var curSlotItem = (h.equip || h.equipment || {})[cand.slot] || null;
+        var curSlotItem = eq[cand.slot] || null;
         var sc = scoreGearUpgradeForHero(cand.stats || cand, (curSlotItem && (curSlotItem.stats || curSlotItem)) || {}, false);
         if (sc && Number(sc.score) >= 5) {
           actions.push({
@@ -3004,22 +3015,24 @@
             heroId: h.id || h.uid || null,
             heroName: hName,
             slot: cand.slot,
-            itemName: String(cand.zh || cand.name || cand.id || 'Gear'),
+            itemName: String(en ? (cand.en || cand.name || cand.zh || cand.id || 'Gear') : (cand.zh || cand.name || cand.id || 'Gear')),
             goldCost: 0,
             oreCost: 0,
             affordable: true,
             roiScore: 1000 + Number(sc.score) * 10,
-            reasonZh: '✨ 免费换装：给 ' + hName + ' 换上仓库【' + (cand.zh || cand.name || cand.id) + '】(+战力 ' + Math.round(sc.score) + ')',
-            reasonEn: '✨ Free Upgrade: Equip [' + (cand.en || cand.name || cand.id) + '] on ' + hName + ' (+' + Math.round(sc.score) + ' score)'
+            reasonZh: '✨ 免费换装：给 ' + hNameZh + ' 换上仓库【' + (cand.zh || cand.name || cand.id) + '】(+战力 ' + Math.round(sc.score) + ')',
+            reasonEn: '✨ Free Upgrade: Equip [' + (cand.en || cand.name || cand.id) + '] on ' + hNameEn + ' (+' + Math.round(sc.score) + ' score)'
           });
         }
       }
 
       // 2. Enhance equipped Legendary/Mythic/Epic gear below +5
-      var eq = h.equip || h.equipment || {};
+      var isLegacyEq = !!(eq.weapon || eq.armor || eq.trinket1 || eq.trinket2) && !eq.weapon_l && !eq.clothes && !eq.hat;
+      var slots = isLegacyEq ? legacySlots : modernSlots;
       var enhMap = h.enhanceMap || {};
       for (var si = 0; si < slots.length; si++) {
         var sl = slots[si];
+        var slLbl = slotLabels[sl] || [sl, sl];
         var cur = eq[sl];
         if (cur && typeof cur === 'object') {
           var rr = rarRank[String(cur.rarity || 'common').toLowerCase()] || 1;
@@ -3034,14 +3047,14 @@
               heroId: h.id || h.uid || null,
               heroName: hName,
               slot: sl,
-              itemName: String(cur.zh || cur.name || cur.id || sl),
+              itemName: String(en ? (cur.en || cur.name || cur.zh || cur.id || slLbl[1]) : (cur.zh || cur.name || cur.id || slLbl[0])),
               currentLevel: lvl,
               goldCost: gCost,
               oreCost: oCost,
               affordable: canAfford,
               roiScore: (canAfford ? 500 : 120) + Math.round((gain / Math.max(50, gCost)) * 1000),
-              reasonZh: '⚒️ 强化主力：' + hName + ' 的【' + (cur.zh || cur.name || sl) + '】+' + lvl + '→+' + (lvl + 1) + ' (' + gCost + 'G/' + oCost + '精铁)',
-              reasonEn: '⚒️ Enhance: ' + hName + "'s [" + (cur.en || cur.name || sl) + '] +' + lvl + '→+' + (lvl + 1) + ' (' + gCost + 'G/' + oCost + ' Ore)'
+              reasonZh: '⚒️ 强化主力：' + hNameZh + ' 的【' + (cur.zh || cur.name || slLbl[0]) + '】+' + lvl + '→+' + (lvl + 1) + ' (' + gCost + 'G/' + oCost + '精铁)',
+              reasonEn: '⚒️ Enhance: ' + hNameEn + "'s [" + (cur.en || cur.name || slLbl[1]) + '] +' + lvl + '→+' + (lvl + 1) + ' (' + gCost + 'G/' + oCost + ' Ore)'
             });
           }
         } else {
@@ -3058,9 +3071,9 @@
             goldCost: cGold,
             oreCost: cOre,
             affordable: cAfford,
-            roiScore: (cAfford ? 650 : 180) + (sl === 'weapon' ? 80 : 40),
-            reasonZh: '🔨 补齐空位：为 ' + hName + ' 打造 ' + sl + ' 槽位装备 (' + cGold + 'G/' + cOre + '精铁)',
-            reasonEn: '🔨 Fill Empty Slot: Craft ' + sl + ' for ' + hName + ' (' + cGold + 'G/' + cOre + ' Ore)'
+            roiScore: (cAfford ? 650 : 180) + ((sl === 'weapon' || sl === 'weapon_l' || sl === 'weapon_r') ? 80 : 40),
+            reasonZh: '🔨 补齐空位：为 ' + hNameZh + ' 打造' + slLbl[0] + '槽位装备 (' + cGold + 'G/' + cOre + '精铁)',
+            reasonEn: '🔨 Fill Empty Slot: Craft ' + slLbl[1] + ' for ' + hNameEn + ' (' + cGold + 'G/' + cOre + ' Ore)'
           });
         }
       }
@@ -3646,7 +3659,7 @@
       deltaHtml.push('<span class="' + cls + '">' + lbl + ' ' + (diff > 0 ? '+' : '') + diff + '</span>');
     }
     var warnings = [];
-    var heroEq = (hero && hero.equip && typeof hero.equip === 'object') ? hero.equip : {};
+    var heroEq = (hero && hero.equipment && typeof hero.equipment === 'object') ? hero.equipment : ((hero && hero.equip && typeof hero.equip === 'object') ? hero.equip : {});
     var candImp = typeof candidateItem.implicitId === 'string' ? candidateItem.implicitId : '';
     if (candImp) {
       var eqSlots = Object.keys(heroEq);
@@ -3712,12 +3725,10 @@
       var h = list[i];
       var stVal = Number.isFinite(Number(h.stress)) ? Number(h.stress) : 0;
       if (stVal >= 60) highStress++;
-      var eq = (h.equip && typeof h.equip === 'object') ? h.equip : {};
+      var eq = (h.equipment && typeof h.equipment === 'object') ? h.equipment : ((h.equip && typeof h.equip === 'object') ? h.equip : {});
       var seenImp = Object.create(null);
-      var coreSlots = ['weapon', 'armor'];
-      for (var cs = 0; cs < coreSlots.length; cs++) {
-        if (!eq[coreSlots[cs]]) emptySlots++;
-      }
+      if (!eq.weapon_l && !eq.weapon_r && !eq.weapon) emptySlots++;
+      if (!eq.clothes && !eq.armor) emptySlots++;
       var eqKeys = Object.keys(eq);
       for (var k = 0; k < eqKeys.length; k++) {
         var it = eq[eqKeys[k]];

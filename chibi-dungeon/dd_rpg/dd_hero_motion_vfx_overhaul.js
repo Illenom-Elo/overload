@@ -85,7 +85,7 @@
   function buildMotionAndVfxCss() {
     const heroRules = Object.keys(HERO_MOTION_SPECS).map(function (id) {
       const s = HERO_MOTION_SPECS[id];
-      return `${s.keyframes}\n.dd-hero-atk-${id}{animation:${s.kfName} ${s.durMs}ms cubic-bezier(0.22,1,0.36,1) both;will-change:transform;}`;
+      return `${s.keyframes}\n.dd-unit.dd-hero-atk-${id},.dd-hero-atk-${id}{animation:${s.kfName} ${s.durMs}ms cubic-bezier(0.22,1,0.36,1) both;will-change:transform;}`;
     });
     return heroRules.join('\n') + '\n' + ENEMY_MOTION_CSS + '\n' + PRIMITIVE_VFX_CSS;
   }

@@ -96,6 +96,9 @@
 
   function isEnglish() {
     try {
+      if (global && global.__DD_LANG__ === 'en') return true;
+      if (global && global.G && global.G.lang === 'en') return true;
+      if (hasDoc && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
       if (hasDoc) {
         var ids = ['btnLangHamlet', 'btnLangStage', 'btnLangEquip', 'btnLangToggle'];
         for (var i = 0; i < ids.length; i++) {
@@ -104,6 +107,7 @@
         }
       }
       if (typeof localStorage !== 'undefined') {
+        if (localStorage.getItem('overload_dd_lang_v1') === 'en' || localStorage.getItem('dd_lang') === 'en') return true;
         var rawSave = localStorage.getItem('overload_dd_rpg_save_v1');
         if (rawSave && rawSave.indexOf('"lang":"en"') !== -1) return true;
       }
@@ -522,16 +526,23 @@
     var g = (saveState && typeof saveState === 'object') ? saveState : {};
     var roster = Array.isArray(g.roster) ? g.roster.filter(Boolean) : [];
     var hasFullSquad = roster.length >= 4;
-    var hasDoctrine = roster.some(function (h) { return h && h.skillEvolution && Number(h.skillEvolution.stage) >= 1; });
+    var hasDoctrine = roster.some(function (h) {
+      return !!(h && ((h.skillEvolution && Number(h.skillEvolution.stage) >= 1) || h.evoBranch === 'branchA' || h.evoBranch === 'branchB'));
+    });
+    var getHeroEq = function (h) {
+      return (h && h.equipment && typeof h.equipment === 'object') ? h.equipment : ((h && h.equip && typeof h.equip === 'object') ? h.equip : null);
+    };
     var hasBossImp = roster.some(function (h) {
-      if (!h || !h.equip || typeof h.equip !== 'object') return false;
-      return Object.keys(h.equip).some(function (k) { return h.equip[k] && h.equip[k].implicitId; });
+      var eq = getHeroEq(h);
+      if (!eq) return false;
+      return Object.keys(eq).some(function (k) { return eq[k] && eq[k].implicitId; });
     });
     var hasSet4 = roster.some(function (h) {
-      if (!h || !h.equip || typeof h.equip !== 'object') return false;
+      var eq = getHeroEq(h);
+      if (!eq) return false;
       var counts = Object.create(null);
-      Object.keys(h.equip).forEach(function (k) {
-        var it = h.equip[k];
+      Object.keys(eq).forEach(function (k) {
+        var it = eq[k];
         if (it && typeof it.setId === 'string' && it.setId) counts[it.setId] = (counts[it.setId] || 0) + 1;
       });
       return Object.keys(counts).some(function (sid) { return counts[sid] >= 4; });

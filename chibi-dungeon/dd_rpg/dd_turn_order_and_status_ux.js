@@ -5,13 +5,14 @@
   function isEnLocale(opts) {
     if (opts && typeof opts.forceEn === 'boolean') return opts.forceEn;
     try {
+      if (global && typeof global.DD_LANG === 'string') return global.DD_LANG.toLowerCase().indexOf('en') === 0;
       if (global && typeof global.__DD_LANG === 'string') return global.__DD_LANG.toLowerCase().indexOf('en') === 0;
       if (global && global.DDLang && typeof global.DDLang.getLang === 'function') return String(global.DDLang.getLang()).toLowerCase().indexOf('en') === 0;
       if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) {
         return String(document.documentElement.lang).toLowerCase().indexOf('en') === 0;
       }
       if (typeof localStorage !== 'undefined') {
-        var saved = localStorage.getItem('dd_lang') || localStorage.getItem('overload_dd_lang');
+        var saved = localStorage.getItem('dd_lang') || localStorage.getItem('overload_dd_lang_v1') || localStorage.getItem('overload_dd_lang');
         if (saved) return String(saved).toLowerCase().indexOf('en') === 0;
       }
     } catch (_) {}

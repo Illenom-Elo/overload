@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "engine": "overload-auto-studio",
-  "remote_baseline": "adb56fc",
+  "remote_baseline": "f7b45ff",
   "active_milestone": "M6",
   "completed_milestones": [
     "Baseline(1c76904)",
@@ -117,13 +117,21 @@
     "M6_B14_R162_HERO_PRIMITIVES_AND_APEX_EN_RUNTIME_SYNC": "SEALED (Red Team 3-way superset merge of Blue M6_B24_R187 B1/B2/B3 hero primitives EN runtime detection [G.lang/__DD_LANG__/overload_dd_lang_v1] while preserving tideWallStance/torchTrader/bloodTetherStance EN labels, plus proactive runtime sync for dd_m5_r12_stage2_event_triggers & dd_m5_r13_apex_boss_subrules; rebuilt dd_combat_systems.bundle.js; bumped ?v=m6r162)",
     "M6_B15_R163_BOSS_100_AND_RUNTIME_PRIMITIVES_EN_PARITY": "SEALED (Merged Blue M6_B26_R189 100/100 Boss unique mechanics P1+P2 full EN parity [nameEn/telegraphEn/counterplayEn/logs] + Red Team 3-way superset merge of Blue M6_B25_R188 runtime EN detection into dd_evo_stage2_runtime, dd_r86_primitives_sfx_sweep & dd_mob_primitives_declone preserving all R156/R157 EN tables; rebuilt dd_combat_systems.bundle.js; bumped ?v=m6r163)",
     "M6_B16_R164_RELIC_BOSS_AI_BRIDGE_EN_AND_AUDIO_DYNAMICS": "SEALED (Merged Blue M6_B27_R190 12/12 relic costEn + 28/28 Boss AI 56 telegraphs EN parity + Red Team 3-way superset merge of M6_B28_R191 dd_mech_ui_bridge EN meta forwarding [preserving R161 bilingual UI renderers] + Red Team 3-way superset merge of M6_B29_R192 dd_audio_sfx dynamic gainScale/pitchMul, 6 aliases, thermal/arcane/boss_charge/lethal cues & boss-break rx_triple [preserving R152 Darkest impact cues]; rebuilt dd_core_data & dd_ui_polish bundles; bumped ?v=m6r164)",
-    "M6_B17_R165_PRIMITIVES_HUD_AUDIO_GAIN_AND_RUNTIME_EN_SYNC": "SEALED (Red Team 3-way superset merge of Blue M6_B30_R193 into dd_m5_r08_primitives_hud_audio.js: added per-cue audio gainScale [0.78-1.05] & DDAudio fallback, expanded runtime EN detection [__DD_LANG__, G.lang, html lang prefix, localStorage], and added DDBattlefieldPrimitives catalog/stance labelEn lookup while preserving R156/R157 curated ZONE_KIND_EN_MAP/LINK_KIND_EN_MAP & forceEn signatures; rebuilt dd_combat_systems.bundle.js; bumped ?v=m6r165)"
+    "M6_B17_R165_PRIMITIVES_HUD_AUDIO_GAIN_AND_RUNTIME_EN_SYNC": "SEALED (Red Team 3-way superset merge of Blue M6_B30_R193 into dd_m5_r08_primitives_hud_audio.js: added per-cue audio gainScale [0.78-1.05] & DDAudio fallback, expanded runtime EN detection [__DD_LANG__, G.lang, html lang prefix, localStorage], and added DDBattlefieldPrimitives catalog/stance labelEn lookup while preserving R156/R157 curated ZONE_KIND_EN_MAP/LINK_KIND_EN_MAP & forceEn signatures; rebuilt dd_combat_systems.bundle.js; bumped ?v=m6r165)",
+    "M6_B18_R166_VFX_MOTION_OVERHAUL_AND_CODEX_EN_PARITY": "SEALED (P0+P1+P2 Cross-Gen VFX & Combat Motion Overhaul + Blue M6_B31_R194 Codex 4-Tab EN Parity + 9 Batch-2 512x512 WebPs [33/114 transparent]: unblocked 6 generic hero action !important rules, shifted Focus pose-hold to 245ms, wired true .dd-hitstop-freeze & speed afterimages, unified #ddParticleCanvas into #stageVfxCanvas with lighter additive blend, Canvas Bezier arc projectiles, slash ribbons, forked lightning, 56ms manga impact frame, elemental hit tint, directional cone splash, real-coord unitLinks/tileZones, and welded PC+Mobile Red Team 4-gate into chibi_ci_playwright.py)",
+    "M6_B19_R167_SW_CACHE_SYNC_HERO_SPRITE_AND_GRIMOIRE": "SEALED on origin/main f7b45ffd: synced sw.js CACHE_NAME (overload-chibi-dungeon-m6r167-v1, Network-First) <-> index.html ?v=m6r167; fixed all 8 heroes degradedSprite -> sd_work_<id>.webp; banned 5 legacy pose_*_charge.webp in dd_dd_rig_engine.js; merged Blue M6_B35_R198 Claude persistent idle grimoire SVG (auto-hide on clash/charge); welded 3 permanent P0 Red Team redlines into Playwright --strict.",
+    "M6_B20_R168_WEAPONSTYLE_CONSISTENCY_AND_CACHE_LOCKSTEP": "SEALED on origin/main f7b45ffd: merged Blue M6_B36_R199 4 hero weaponStyle consistency fixes (qwen_summon astral_fan, grok_vamp crimson_battleaxe, mistral_baguette baguette_blade, kimi_moon lunar_flute) + fixed stale solar_staff/astral_grimoire spell-burst branch in dd_dd_rig_engine.js + synced sw.js/index.html -> m6r168.",
+    "M6_B21_R169_HURT_4K_FALLBACK_AND_CACHE_LOCKSTEP": "SEALED on origin/main f7b45ffd: fell back 4 broken hurt poses (mistral_baguette/gemini_cat/gpt_dragon/claude_flame) to 4k/<id>.webp master sprites + hurt recoil/flash in dd_dd_rig_engine.js (preserving Claude floating grimoire on hurt), welded permanent Redline #4 into Playwright --strict, and synced sw.js/index.html -> m6r169.",
+    "M6_B22_R170_COMBAT_HUD_SUPPLY_EN_PARITY": "SEALED on origin/main f7b45ffd: cherry-picked Blue M6_B38_R201 Combat HUD & Supply Triage EN Parity (dd_supply_triage_bar shortNameEn + Antivenom DoT, dd_combat_tooltip isEnglish/syncTurnTacticalStrip EN, dd_app_combat_hud #hudHeroName & .sk-dmg Support/Control) while preserving all M6_B18-B21 fixes & 4 permanent redlines; synced sw.js/index.html -> m6r170.",
+    "M6_B23_R171_4MODULE_RUNTIME_EN_AND_DEFEAT_PARITY": "SEALED on origin/main f7b45ffd: merged Blue M6_B39_R202 + M6_B40_R203 (unified runtime isEn() across dd_combat_tactical_preview, dd_sanctuary_evo_advisor, dd_victory_mvp_summary, dd_build_synergy_radar + analyzeSkill/diagnoseDefeat/diagnoseWipeRootCause EN fallback) while preserving P0 .prop-card-body mount; synced sw.js/index.html -> m6r171.",
+    "M6_B24_R172_DDOOR_HITBOX_AND_LANDSCAPE_HUD": "SEALED on origin/main f7b45ffd: surgically cherry-picked Blue M6_B41_R204 into dd_base.css (Death's Door tremble isolated to inner .chibi4k-puppet/img.unit-sprite for stationary mobile tap hitbox + 844x390 landscape HUD 3-col layout hiding redundant #mobileHudTabs) while preserving P0 #ddSettlementOverlay z-index:2400; synced sw.js/index.html -> m6r172.",
+    "M6_B25_R173_60SKILLS_EN_AND_MECH_TOAST_LANDSCAPE": "SEALED on origin/main f7b45ffd: surgically merged Blue M6_B42_R205 (60 hero skills & 12 fixedPassives EN + in-combat HUD EN wiring while preserving 8 sd_work Redline #2 & VFX/settlement) + M6_B43_R206 (844x390 landscape centered .dd-mech-toast-host & settlement hide + dd_mech_feedback_bridge isEnLocale); synced sw.js/index.html -> m6r173."
   },
-  "last_round": "M6_B17_R165_PRIMITIVES_HUD_AUDIO_GAIN_AND_RUNTIME_EN_SYNC",
-  "cumulative_zip": "overload_chibi_m6_b17_r165_primitives_hud_audio_gain_and_runtime_en_sync_274contracts_adb56fc.zip",
-  "updated_at_utc": "2026-12-18T00:54:30Z",
+  "last_round": "M6_B32_R180_PRIMITIVES_AND_CORE5_LIVE_LANG_SYNC",
+  "cumulative_zip": "overload_chibi_m6_b32_r180_primitives_and_core5_live_lang_sync_274contracts_f7b45ff.zip",
+  "updated_at_utc": "2026-12-18T13:04:14Z",
   "base_commit": "adb56fc",
-  "latest_zip": "overload_chibi_m6_b17_r165_primitives_hud_audio_gain_and_runtime_en_sync_274contracts_adb56fc.zip",
+  "latest_zip": "overload_chibi_m6_b32_r180_primitives_and_core5_live_lang_sync_274contracts_f7b45ff.zip",
   "latest_ci": {
     "passed": true,
     "strict_passed": true,
@@ -583,12 +591,12 @@
       "dead_count": 0
     },
     "timestamp": "2026-12-17T04:05:04Z",
-    "round": "M6_B17_R165_PRIMITIVES_HUD_AUDIO_GAIN_AND_RUNTIME_EN_SYNC",
+    "round": "M6_B32_R180_PRIMITIVES_AND_CORE5_LIVE_LANG_SYNC",
     "rig_pixels_ok": 87,
-    "zip": "overload_chibi_m6_b17_r165_primitives_hud_audio_gain_and_runtime_en_sync_274contracts_adb56fc.zip",
+    "zip": "overload_chibi_m6_b32_r180_primitives_and_core5_live_lang_sync_274contracts_f7b45ff.zip",
     "static_contracts_passed": true,
     "static_contracts_count": 238,
-    "latest_zip": "overload_chibi_m6_b17_r165_primitives_hud_audio_gain_and_runtime_en_sync_274contracts_adb56fc.zip",
+    "latest_zip": "overload_chibi_m6_b32_r180_primitives_and_core5_live_lang_sync_274contracts_f7b45ff.zip",
     "base_commit": "ef3cabf",
     "runtime_checks_count": 36,
     "contracts_breakdown": "238 static + 36 runtime",
@@ -1656,7 +1664,7 @@
       "playwright_strict": "21/21"
     }
   ],
-  "latest_round": "M6_B17_R165_PRIMITIVES_HUD_AUDIO_GAIN_AND_RUNTIME_EN_SYNC",
+  "latest_round": "M6_B32_R180_PRIMITIVES_AND_CORE5_LIVE_LANG_SYNC",
   "redteam_defects": [],
   "open_defects": [],
   "r23_summary": {
@@ -2335,7 +2343,7 @@
     }
   },
   "updated_at": "2026-12-17T04:05:04Z",
-  "last_zip": "overload_chibi_m6_b17_r165_primitives_hud_audio_gain_and_runtime_en_sync_274contracts_adb56fc.zip",
+  "last_zip": "overload_chibi_m6_b32_r180_primitives_and_core5_live_lang_sync_274contracts_f7b45ff.zip",
   "m4_r53_summary": {
     "slice": "M4_R53_B2_QWEN_WENXIN",
     "heroes_rebuilt": [
@@ -2355,7 +2363,7 @@
       "chibi-dungeon/qa_baseline/studio_state.json"
     ]
   },
-  "current_round": "M6_B17_R165_PRIMITIVES_HUD_AUDIO_GAIN_AND_RUNTIME_EN_SYNC",
+  "current_round": "M6_B32_R180_PRIMITIVES_AND_CORE5_LIVE_LANG_SYNC",
   "latest_summary": "Absorbed Pipeline A R145 + R146 (zero home-screen additions, zero balance changes, zero new exports): localized all 11 battlefield tile zones, 12 unit stances, delayed fuse fallback, and 3 unit-link tether labels in dd_battlefield_primitives.js, and localized all 15 Heroes x 5 Stage-2 Ultimate Awakenings (75/75) in dd_skill_evolution.js getStage2QualitativeBranch using 5-source #btnLangHamlet detection while keeping static catalogs and ZH mode intact. Rebuilt dd_core_data.bundle.js (27 mods) & dd_combat_systems.bundle.js (26 mods), bumped index.html (?v=m5r138, 441 lines). Full Playwright --strict 21/21 + 31/31 balance + 274/274 contracts green.",
   "last_completed_task": "M5_B07AW_R138_EN_BATTLEFIELD_PRIMITIVES_AND_75_STAGE2",
   "m5_r21_primitive_callout_and_save_zh": {
@@ -2700,9 +2708,12 @@
       "Portable Red Team 4-Gate Hard Interceptor (tools/audit_red_team_4gates.js) ready for Blue Team 75-icon/naming/old-save batch"
     ]
   },
-  "origin_main_base": "adb56fc",
+  "origin_main_base": "f7b45ff",
   "m6_vfx_waves_ingested": [
     "vfx_wave_2b"
   ],
-  "last_summary": "M6_B17_R165 sealed on origin/main adb56fc: cumulative R155-R164 + Red Team 3-way superset of Blue M6_B30_R193 (dd_m5_r08_primitives_hud_audio per-cue audio gainScale & DDAudio fallback, expanded runtime EN detection & catalog/stance labelEn lookup preserving R156/R157 curated EN maps & forceEn signatures)."
+  "last_summary": "M6_B25_R173 sealed on origin/main f7b45ffd: surgically merged Blue M6_B42_R205 (60 hero skills & 12 passives EN HUD) + M6_B43_R206 (mech-toast landscape/settlement fix & EN bridge) while preserving all 4 permanent redlines + sw.js Network-First & ?v=m6r173.",
+  "last_updated_utc": "2026-12-18T13:04:14Z",
+  "sw_cache_version": "m6r180",
+  "summary": "M6_B32_R180_PRIMITIVES_AND_CORE5_LIVE_LANG_SYNC sealed on origin/main f7b45ff: merged Blue M6_B55_R218 (dd_battlefield_primitives.js mid-combat live ZH<->EN resync for active tile zones & unit links) and M6_B56_R219 (non-sticky ZH<->EN language detection across 5 core mech modules: dd_relic_mechs, dd_set_mechs, dd_boss_ai_mechs, dd_hero_evo_matrix, dd_skill_evolution), rebuilt dd_core_data.bundle.js & dd_combat_systems.bundle.js, and synced sw.js Network-First <-> index.html ?v=m6r180."
 }

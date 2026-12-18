@@ -85,10 +85,12 @@
       var hDef = (global && global.DD_HERO_BY_ID && (global.DD_HERO_BY_ID[h.heroId] || global.DD_HERO_BY_ID[h.id])) || null;
       var fullName = String((hDef && (hDef.zh_name || hDef.zh || hDef.name)) || h.zh_name || h.zh || h.name || h.heroId || h.id || 'Hero');
       var shortName = fullName;
+      var shortNameEn = String((hDef && (hDef.en_name || hDef.en)) || h.en_name || h.en || fullName);
       return {
         uid: uid,
         name: fullName,
         shortName: shortName,
+        shortNameEn: shortNameEn,
         hp: hp,
         maxHp: maxHp,
         hpPct: hpPct,
@@ -121,22 +123,22 @@
       if (activeRow.bleed && Number(sup.bandage || 0) > 0) {
         rec.push('bandage');
         reasonsZh.push('🩹绷带(' + activeRow.shortName + '流血)');
-        reasonsEn.push('🩹Bandage(' + activeRow.shortName + ' Bleed)');
+        reasonsEn.push('🩹Bandage(' + activeRow.shortNameEn + ' Bleed)');
       }
       if (activeRow.poisonOrBurn && Number(sup.antivenom || 0) > 0) {
         rec.push('antivenom');
         reasonsZh.push('🧪解毒剂(' + activeRow.shortName + '毒/灼)');
-        reasonsEn.push('🧪Antivenom(' + activeRow.shortName + ' 持续伤害)');
+        reasonsEn.push('🧪Antivenom(' + activeRow.shortNameEn + ' DoT)');
       }
       if (activeRow.hpPct < 75 && Number(sup.food || 0) > 0) {
         rec.push('food');
         reasonsZh.push('🍖食物(' + activeRow.shortName + ' 生命 ' + activeRow.hpPct + '%)');
-        reasonsEn.push('🍖Food(' + activeRow.shortName + ' ' + activeRow.hpPct + '%)');
+        reasonsEn.push('🍖Food(' + activeRow.shortNameEn + ' ' + activeRow.hpPct + '%)');
       }
       if (activeRow.stress >= 55 && Number(sup.holywater || 0) > 0) {
         rec.push('holywater');
         reasonsZh.push('🏺圣水(' + activeRow.shortName + ' 压力' + activeRow.stress + ')');
-        reasonsEn.push('🏺HolyWater(' + activeRow.shortName + ' Str ' + activeRow.stress + ')');
+        reasonsEn.push('🏺HolyWater(' + activeRow.shortNameEn + ' Str ' + activeRow.stress + ')');
       }
     }
     if (rows.length > 0 && Number(sup.herbs || 0) > 0) {
@@ -157,7 +159,7 @@
         : ('✅ 目标：' + (activeRow ? activeRow.shortName : '全队') + '（点上方头像可切补给对象）'),
       hintEn: reasonsEn.length
         ? ('💡 Suggested: ' + reasonsEn.slice(0, 2).join(' · '))
-        : ('✅ Target: ' + (activeRow ? activeRow.shortName : 'Party') + ' (tap hero to switch)')
+        : ('✅ Target: ' + (activeRow ? activeRow.shortNameEn : 'Party') + ' (tap hero to switch)')
     };
   }
 
@@ -171,7 +173,7 @@
       return (
         '<button type="button" class="dd-sup-hero-pill' + (isAct ? ' active' : '') + (h.urgent ? ' urgent' : '') + '" data-sup-hero="' + escHtml(h.uid) + '">' +
           '<div class="dd-sup-hero-top">' +
-            '<span class="dd-sup-hero-nm">' + (isAct ? '🎯 ' : '') + escHtml(h.shortName) + '</span>' +
+            '<span class="dd-sup-hero-nm">' + (isAct ? '🎯 ' : '') + escHtml(en ? (h.shortNameEn || h.shortName) : h.shortName) + '</span>' +
             '<span>' + flags + '</span>' +
           '</div>' +
           '<div class="dd-sup-hero-meta">' +

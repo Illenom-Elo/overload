@@ -11,8 +11,11 @@
         var s = global.__DD_GET_SAVE_SNAPSHOT__();
         if (s && (s.lang === 'en' || s.lang === 'zh')) return s.lang === 'en';
       }
-      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) {
-        return document.documentElement.lang.toLowerCase().indexOf('en') === 0;
+      if (global.G && global.G.lang) return String(global.G.lang).toLowerCase().indexOf('en') === 0;
+      if (typeof document !== 'undefined') {
+        var langBtn = document.getElementById('btnLangHamlet') || document.getElementById('btnLangStage');
+        if (langBtn && /中文/.test(langBtn.textContent || '')) return true;
+        if (document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
       }
       return !!(global.localStorage && global.localStorage.getItem('dd_lang') === 'en');
     } catch (_) {
@@ -132,6 +135,13 @@
     if (typeof document === 'undefined') return;
     ensureStyle();
     renderReadiness();
+    if (!global.__ddEmbarkReadinessLangBound) {
+      global.__ddEmbarkReadinessLangBound = true;
+      document.addEventListener('click', function (ev) {
+        var t = ev && ev.target && ev.target.closest ? ev.target.closest('#btnLangHamlet, #btnLangStage, [data-sec="secExpedition"]') : null;
+        if (t) setTimeout(function () { renderReadiness(); }, 30);
+      }, true);
+    }
   }
 
   if (typeof document !== 'undefined') {

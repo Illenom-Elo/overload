@@ -123,10 +123,10 @@
     ensureState(G);
     const rate = SURPLUS_EXCHANGE_RATES[resourceType];
     const n = Math.max(1, Math.floor(Number(batches) || 1));
-    if (!G || !rate) return { ok: false, reason: '无效资源类型' };
+    if (!G || !rate) return { ok: false, reason: isEnLang() ? 'Invalid resource type' : '无效资源类型' };
     const need = rate.cost * n;
     const have = Math.max(0, Number(G[resourceType]) || 0);
-    if (have < need) return { ok: false, reason: rate.zh + '不足', need: need, have: have };
+    if (have < need) return { ok: false, reason: isEnLang() ? ('Not enough ' + (rate.en || rate.zh)) : (rate.zh + '不足'), need: need, have: have };
     G[resourceType] = have - need;
     const gain = rate.gold * n;
     G.gold = Math.max(0, Number(G.gold) || 0) + gain;
@@ -136,7 +136,7 @@
   function computeAbyssUpgradePlan(G, sinkId) {
     ensureState(G);
     const spec = getSinkSpec(sinkId);
-    if (!G || !spec) return { ok: false, reason: '无效熔炉槽位' };
+    if (!G || !spec) return { ok: false, reason: isEnLang() ? 'Invalid Abyss Forge slot' : '无效熔炉槽位' };
     const lv = Number(G.abyssForge[sinkId]) || 0;
     const c = spec.cost(lv);
     const haveGold = Math.max(0, Number(G.gold) || 0);
@@ -156,7 +156,7 @@
 
     const missingMat = (c.forgeOre - oreSpent) > 0 || (c.heirlooms - heirloomsSpent) > 0;
     if (missingMat && haveGold < c.gold) {
-      return { ok: false, reason: '基础材料不足', baseCost: c, goldSpent: c.gold, oreSpent: c.forgeOre, heirloomsSpent: c.heirlooms, offsetGold: 0, offsetHeirlooms: 0, offsetOre: 0, usedOffset: false };
+      return { ok: false, reason: isEnLang() ? 'Insufficient base materials' : '基础材料不足', baseCost: c, goldSpent: c.gold, oreSpent: c.forgeOre, heirloomsSpent: c.heirlooms, offsetGold: 0, offsetHeirlooms: 0, offsetOre: 0, usedOffset: false };
     }
 
     let shortfallVal = (c.gold - goldSpent) + (c.forgeOre - oreSpent) * O_VAL + (c.heirlooms - heirloomsSpent) * H_VAL;
@@ -178,7 +178,7 @@
       shortfallVal = Math.max(0, shortfallVal - useO * O_VAL);
     }
     if (shortfallVal > 0) {
-      return { ok: false, reason: '资源不足（含传家宝/精铁直抵）', baseCost: c, goldSpent: goldSpent, oreSpent: oreSpent, heirloomsSpent: heirloomsSpent, offsetGold: 0, offsetHeirlooms: offsetHeirlooms, offsetOre: offsetOre, usedOffset: true };
+      return { ok: false, reason: isEnLang() ? 'Insufficient resources (including Heirloom/Ore offset)' : '资源不足（含传家宝/精铁直抵）', baseCost: c, goldSpent: goldSpent, oreSpent: oreSpent, heirloomsSpent: heirloomsSpent, offsetGold: 0, offsetHeirlooms: offsetHeirlooms, offsetOre: offsetOre, usedOffset: true };
     }
     return {
       ok: true,
@@ -210,10 +210,10 @@
   function recruitVeteranHero(G, hero, tierLv) {
     ensureState(G);
     const spec = getVeteranRecruitSpec(G, tierLv);
-    if (!G || !hero || !spec) return { ok: false, reason: '无效老兵征召档位' };
-    if (Array.isArray(G.roster) && G.roster.some(function (x) { return x && x.id === hero.id; })) return { ok: false, reason: '该英雄已在营地名册中，不可重复征召' };
-    if (!spec.unlocked) return { ok: false, reason: '尚未解锁 ' + spec.zh };
-    if ((G.heirlooms || 0) < spec.heirlooms) return { ok: false, reason: '传家宝不足', need: spec.heirlooms };
+    if (!G || !hero || !spec) return { ok: false, reason: isEnLang() ? 'Invalid veteran recruit tier' : '无效老兵征召档位' };
+    if (Array.isArray(G.roster) && G.roster.some(function (x) { return x && x.id === hero.id; })) return { ok: false, reason: isEnLang() ? 'Hero is already in your roster' : '该英雄已在营地名册中，不可重复征召' };
+    if (!spec.unlocked) return { ok: false, reason: isEnLang() ? ((spec.en || spec.zh) + ' not yet unlocked') : ('尚未解锁 ' + spec.zh) };
+    if ((G.heirlooms || 0) < spec.heirlooms) return { ok: false, reason: isEnLang() ? 'Not enough Heirlooms' : '传家宝不足', need: spec.heirlooms };
     G.heirlooms = Math.max(0, (G.heirlooms || 0) - spec.heirlooms);
     hero.level = Math.max(Number(hero.level) || 1, spec.level);
     hero.skillLevel = Math.max(Number(hero.skillLevel) || 1, spec.level);
@@ -259,11 +259,11 @@
   function upgradeAbyssSink(G, sinkId) {
     ensureState(G);
     const spec = getSinkSpec(sinkId);
-    if (!G || !spec) return { ok: false, reason: '无效熔炉槽位' };
+    if (!G || !spec) return { ok: false, reason: isEnLang() ? 'Invalid Abyss Forge slot' : '无效熔炉槽位' };
     const lv = Number(G.abyssForge[sinkId]) || 0;
     const plan = computeAbyssUpgradePlan(G, sinkId);
     if (!plan.ok) {
-      return { ok: false, reason: plan.reason || '资源不足', cost: plan.baseCost, plan: plan };
+      return { ok: false, reason: plan.reason || (isEnLang() ? 'Insufficient resources' : '资源不足'), cost: plan.baseCost, plan: plan };
     }
     G.gold = Math.max(0, (G.gold || 0) - plan.goldSpent);
     G.forgeOre = Math.max(0, (G.forgeOre || 0) - plan.oreSpent);
@@ -288,7 +288,7 @@
   function performPrestigeReset(G) {
     ensureState(G);
     if (!canPrestige(G)) {
-      return { ok: false, reason: '需先击败至少 ' + PRESTIGE_REQ_CLEARS + ' 名冠军/暗黑难度首领' };
+      return { ok: false, reason: isEnLang() ? ('Defeat at least ' + PRESTIGE_REQ_CLEARS + ' Champion/Darkest Bosses first') : ('需先击败至少 ' + PRESTIGE_REQ_CLEARS + ' 名冠军/暗黑难度首领') };
     }
     const rewardPts = computePrestigeReward(G);
     G.prestige.rank = (G.prestige.rank || 0) + 1;
@@ -315,6 +315,7 @@
         h.xp = 0;
         h.stress = 0;
         if (h.stats && Number.isFinite(h.stats.maxHp)) h.hp = h.stats.maxHp;
+        h.equipment = {};
         h.equips = {};
       });
     }
@@ -325,10 +326,10 @@
   function upgradeLegacyTalent(G, talentId) {
     ensureState(G);
     const spec = getTalentSpec(talentId);
-    if (!G || !spec) return { ok: false, reason: '无效传承天赋' };
+    if (!G || !spec) return { ok: false, reason: isEnLang() ? 'Invalid Legacy Talent' : '无效传承天赋' };
     const lv = Number(G.prestige.talents[talentId]) || 0;
-    if (lv >= spec.maxLv) return { ok: false, reason: '已达满级' };
-    if ((G.prestige.points || 0) < spec.costPerLv) return { ok: false, reason: '荣耀印记不足' };
+    if (lv >= spec.maxLv) return { ok: false, reason: isEnLang() ? 'Max level reached' : '已达满级' };
+    if ((G.prestige.points || 0) < spec.costPerLv) return { ok: false, reason: isEnLang() ? 'Not enough Legacy Seals' : '荣耀印记不足' };
     G.prestige.points -= spec.costPerLv;
     G.prestige.talents[talentId] = lv + 1;
     return { ok: true, talentId: talentId, newLevel: lv + 1, remainingPoints: G.prestige.points };

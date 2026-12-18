@@ -183,10 +183,36 @@
       if (targetEl._ddHitstopTimer) { clearTimeout(targetEl._ddHitstopTimer); targetEl._ddHitstopTimer = null; }
       if (targetEl._ddHoldRecoverTimer) { clearTimeout(targetEl._ddHoldRecoverTimer); targetEl._ddHoldRecoverTimer = null; }
       try {
-        targetEl.classList.remove('dd-hit-platinum', 'dd-hit-knockback-r', 'dd-hit-knockback-l', 'dd-pose-hold-tgt-r', 'dd-pose-hold-tgt-l', 'dd-pose-hold-focus');
+        targetEl.classList.remove('dd-hit-platinum', 'dd-hit-burn', 'dd-hit-freeze', 'dd-hit-shock', 'dd-hit-void', 'dd-hitstop-freeze', 'dd-hit-knockback-r', 'dd-hit-knockback-l', 'dd-pose-hold-tgt-r', 'dd-pose-hold-tgt-l', 'dd-pose-hold-focus');
         void targetEl.offsetWidth;
-        targetEl.classList.add('dd-hit-platinum', 'dd-pose-hold-focus');
-        setTimeout(function () { try { targetEl.classList.remove('dd-hit-platinum'); } catch (_) {} }, 95);
+        var elemKey = String((opts && opts.elem) || '').toLowerCase();
+        var hitTintCls = (elemKey === 'burn' || elemKey === 'fire') ? 'dd-hit-burn'
+          : ((elemKey === 'freeze' || elemKey === 'ice' || elemKey === 'frost') ? 'dd-hit-freeze'
+          : ((elemKey === 'shock' || elemKey === 'lightning') ? 'dd-hit-shock'
+          : ((elemKey === 'void' || elemKey === 'curse' || elemKey === 'shadow') ? 'dd-hit-void' : 'dd-hit-platinum')));
+        targetEl.classList.add(hitTintCls, 'dd-pose-hold-focus');
+        var freezeDurMs = (tier === 'kill') ? 72 : (tier === 'crit' ? 58 : (tier === 'heavy' ? 44 : 0));
+        if (freezeDurMs > 0 && !reduced) {
+          targetEl.classList.add('dd-hitstop-freeze');
+          if (atkEl && atkEl.classList) atkEl.classList.add('dd-hitstop-freeze');
+          setTimeout(function () {
+            try {
+              targetEl.classList.remove('dd-hitstop-freeze');
+              if (atkEl && atkEl.classList) atkEl.classList.remove('dd-hitstop-freeze');
+            } catch (_) {}
+          }, Math.max(24, Math.round(freezeDurMs / spd)));
+        }
+        if ((tier === 'crit' || tier === 'kill' || tier === 'rx_triple') && !reduced && typeof document !== 'undefined') {
+          var flashOv = document.getElementById('combatFlashOverlay');
+          if (flashOv && flashOv.classList) {
+            flashOv.classList.add('dd-impact-frame');
+            if (typeof window !== 'undefined' && typeof window.__DD_TRIGGER_IMPACT_FRAME__ === 'function') {
+              try { window.__DD_TRIGGER_IMPACT_FRAME__(tier); } catch (_) {}
+            }
+            setTimeout(function () { try { flashOv.classList.remove('dd-impact-frame'); } catch (_) {} }, 56);
+          }
+        }
+        setTimeout(function () { try { targetEl.classList.remove(hitTintCls); } catch (_) {} }, 95);
         if (!reduced) {
           var isHeroTgt = targetEl.classList.contains('hero-unit') || !!(targetEl.closest && targetEl.closest('#heroLine'));
           var holdTgtCls = isHeroTgt ? 'dd-pose-hold-tgt-l' : 'dd-pose-hold-tgt-r';

@@ -35,14 +35,14 @@
   ];
 
   var DEFAULT_HEROES = [
-    { id: 'gpt_dragon', zh_name: 'GPT 龙娘', classZh: '前排 · 防御龙' },
-    { id: 'mistral_baguette', zh_name: 'Mistral 法棍猫猫', classZh: '剑士' },
-    { id: 'claude_flame', zh_name: 'Claude 克劳德', classZh: '火焰 · 魔法师' },
-    { id: 'minimax_conch', zh_name: 'MiniMax 海螺娘', classZh: '减压 · 辅助' },
-    { id: 'claude_flame', zh_name: 'Claude 烈焰巫女', classZh: '元素 · 爆发' },
-    { id: 'grok_vamp', zh_name: 'Grok 血族领主', classZh: '吸血 · 突袭' },
-    { id: 'gemini_cat', zh_name: 'Gemini 星猫刺客', classZh: '连击 · 暴击' },
-    { id: 'ds_whale', zh_name: 'DeepSeek 深渊鲸', classZh: '重装 · 护盾' }
+    { id: 'gpt_dragon', zh_name: 'GPT 龙娘', en_name: 'GPT Dragon', classZh: '前排 · 防御龙', classEn: 'Frontline · Tank' },
+    { id: 'mistral_baguette', zh_name: 'Mistral 法棍猫猫', en_name: 'Mistral Baguette', classZh: '剑士', classEn: 'Duelist' },
+    { id: 'claude_flame', zh_name: 'Claude 克劳德', en_name: 'Claude Flame', classZh: '火焰 · 魔法师', classEn: 'Pyromancer' },
+    { id: 'minimax_conch', zh_name: 'MiniMax 海螺娘', en_name: 'MiniMax Conch', classZh: '减压 · 辅助', classEn: 'Support · Bard' },
+    { id: 'qwen_alch', zh_name: 'Qwen 炼金猫猫', en_name: 'Qwen Alchemist', classZh: '炼金 · 瘟疫', classEn: 'Alchemist · Blight' },
+    { id: 'grok_vamp', zh_name: 'Grok 血族领主', en_name: 'Grok Vampire', classZh: '吸血 · 突袭', classEn: 'Vampire · Raider' },
+    { id: 'gemini_cat', zh_name: 'Gemini 星猫刺客', en_name: 'Gemini Star Cat', classZh: '连击 · 暴击', classEn: 'Assassin · Crit' },
+    { id: 'ds_whale', zh_name: 'DeepSeek 深渊鲸', en_name: 'DeepSeek Whale', classZh: '重装 · 护盾', classEn: 'Heavy · Shield' }
   ];
 
   function escHtml(s) {
@@ -108,7 +108,7 @@
     for (var i = 0; i < 4 && pool.length > 0; i++) {
       var idx = Math.floor(rng() * pool.length);
       var pick = pool.splice(idx, 1)[0];
-      squad.push({ id: pick.id, zh_name: pick.zh_name || pick.name || pick.id });
+      squad.push({ id: pick.id, zh_name: pick.zh_name || pick.name || pick.id, en_name: pick.en_name || pick.name_en || pick.zh_name || pick.id, classZh: pick.classZh || '', classEn: pick.classEn || '' });
     }
 
     var compactDate = dateKey.replace(/-/g, '');
@@ -155,7 +155,7 @@
   function encodeBuildShareCode(stateOpt) {
     var g = stateOpt || getLiveGameState();
     if (!g || !Array.isArray(g.roster)) {
-      return { ok: false, error: '当前无可用小队状态' };
+      return { ok: false, error: isDailyEn() ? 'No active squad state available' : '当前无可用小队状态' };
     }
     var uids = Array.isArray(g.partyUids) && g.partyUids.length
       ? g.partyUids
@@ -181,9 +181,9 @@
         e: h.evoBranch || '',
         q: eqList.slice(0, 6)
       });
-      heroNames.push(h.zh_name || h.id);
+      heroNames.push(isDailyEn() ? (h.en_name || h.name_en || h.zh_name || h.id) : (h.zh_name || h.id));
     }
-    if (!party.length) return { ok: false, error: '队伍为空，无法生成构筑码' };
+    if (!party.length) return { ok: false, error: isDailyEn() ? 'Party is empty; cannot generate build code' : '队伍为空，无法生成构筑码' };
 
     var payload = {
       v: 1,
@@ -199,27 +199,27 @@
       ok: true,
       code: code,
       heroNames: heroNames,
-      summaryZh: '4人构筑：' + heroNames.join(' / ') + '（第 ' + payload.w + ' 周）'
+      summaryZh: isDailyEn() ? ('4-Hero Build: ' + heroNames.join(' / ') + ' (Week ' + payload.w + ')') : ('4人构筑：' + heroNames.join(' / ') + '（第 ' + payload.w + ' 周）')
     };
   }
 
   function decodeBuildShareCode(codeStr) {
     var raw = String(codeStr || '').trim();
     if (!raw || raw.indexOf(BUILD_PREFIX) !== 0) {
-      return { ok: false, error: '构筑码格式无效（需以 OCD1- 开头）' };
+      return { ok: false, error: isDailyEn() ? 'Invalid build code format (must start with OCD1-)' : '构筑码格式无效（需以 OCD1- 开头）' };
     }
     var rest = raw.slice(BUILD_PREFIX.length);
     var dash = rest.indexOf('-');
-    if (dash !== 8) return { ok: false, error: '构筑码校验头损坏' };
+    if (dash !== 8) return { ok: false, error: isDailyEn() ? 'Build code checksum header corrupted' : '构筑码校验头损坏' };
     var chk = rest.slice(0, 8);
     var b64 = rest.slice(9).replace(/\s+/g, '');
     if (fnv1aHex(b64) !== chk) {
-      return { ok: false, error: '构筑码校验和不匹配，请检查是否复制完整' };
+      return { ok: false, error: isDailyEn() ? 'Build code checksum mismatch; please copy the full code' : '构筑码校验和不匹配，请检查是否复制完整' };
     }
     try {
       var parsed = JSON.parse(base64UrlToStr(b64));
       if (!parsed || parsed.v !== 1 || !Array.isArray(parsed.p) || !parsed.p.length) {
-        return { ok: false, error: '构筑码数据结构不完整' };
+        return { ok: false, error: isDailyEn() ? 'Incomplete build code payload' : '构筑码数据结构不完整' };
       }
       var cleanParty = parsed.p.slice(0, 4).map(function (m) {
         return {
@@ -232,16 +232,16 @@
       });
       var byId = root.DD_HERO_BY_ID || {};
       var names = cleanParty.map(function (m) {
-        return (byId[m.id] && byId[m.id].zh_name) || m.id;
+        return isDailyEn() ? ((byId[m.id] && (byId[m.id].en_name || byId[m.id].name_en || byId[m.id].zh_name)) || m.id) : ((byId[m.id] && byId[m.id].zh_name) || m.id);
       });
       return {
         ok: true,
         build: { v: 1, w: Number(parsed.w) || 1, d: String(parsed.d || ''), r: String(parsed.r || 'ruins'), p: cleanParty },
         heroNames: names,
-        summaryZh: '已解析构筑：' + names.join(' / ')
+        summaryZh: (isDailyEn() ? 'Decoded Build: ' : '已解析构筑：') + names.join(' / ')
       };
     } catch (err) {
-      return { ok: false, error: '构筑码解析失败：' + String(err && err.message || err) };
+      return { ok: false, error: (isDailyEn() ? 'Build code decode failed: ' : '构筑码解析失败：') + String(err && err.message || err) };
     }
   }
 
@@ -249,7 +249,7 @@
     var dec = decodeBuildShareCode(codeStr);
     if (!dec.ok) return dec;
     var g = getLiveGameState();
-    if (!g || !Array.isArray(g.roster)) return { ok: false, error: '游戏状态尚未就绪' };
+    if (!g || !Array.isArray(g.roster)) return { ok: false, error: isDailyEn() ? 'Game state not ready yet' : '游戏状态尚未就绪' };
 
     var newUids = [];
     var matchedCount = 0;
@@ -273,7 +273,7 @@
       ok: true,
       matchedCount: matchedCount,
       heroNames: dec.heroNames,
-      summaryZh: '✅ 已导入构筑（匹配 ' + matchedCount + '/' + dec.build.p.length + ' 名在营英雄）：' + dec.heroNames.join(' / ')
+      summaryZh: isDailyEn() ? ('✅ Build imported (' + matchedCount + '/' + dec.build.p.length + ' roster heroes matched): ' + dec.heroNames.join(' / ')) : ('✅ 已导入构筑（匹配 ' + matchedCount + '/' + dec.build.p.length + ' 名在营英雄）：' + dec.heroNames.join(' / '))
     };
   }
 
@@ -319,14 +319,15 @@
     ctx.lineWidth = 1;
     ctx.strokeRect(26, 26, W - 52, H - 52);
 
+    var _en = isDailyEn();
     // 2. Header Banner
     ctx.fillStyle = '#fde68a';
-    ctx.font = 'bold 28px system-ui, -apple-system, sans-serif';
-    ctx.fillText('⚔️ 无限超载 · Q版暗黑地牢', 44, 78);
+    ctx.font = 'bold 26px system-ui, -apple-system, sans-serif';
+    ctx.fillText(_en ? '⚔️ Overload · Chibi-Dungeon' : '⚔️ 无限超载 · Q版暗黑地牢', 44, 78);
 
     ctx.fillStyle = '#c4b5fd';
-    ctx.font = '600 15px system-ui, -apple-system, sans-serif';
-    ctx.fillText('UTC 每日固定种子战报 · ' + daily.dateKey + ' · ' + daily.seedCode, 44, 108);
+    ctx.font = '600 14.5px system-ui, -apple-system, sans-serif';
+    ctx.fillText((_en ? 'UTC Daily Seed Report · ' : 'UTC 每日固定种子战报 · ') + daily.dateKey + ' · ' + daily.seedCode, 44, 108);
 
     // Divider
     ctx.fillStyle = 'rgba(251, 191, 36, 0.38)';
@@ -341,15 +342,19 @@
 
     ctx.fillStyle = '#fbbf24';
     ctx.font = 'bold 17px system-ui, -apple-system, sans-serif';
-    ctx.fillText('今日词缀：' + daily.mutator.nameZh + '  [' + daily.diffZh + ']', 60, 178);
+    ctx.fillText((_en ? ('Mutator: ' + (daily.mutator.nameEn || daily.mutator.nameZh) + '  [' + daily.diffEn + ']') : ('今日词缀：' + daily.mutator.nameZh + '  [' + daily.diffZh + ']')), 60, 178);
     ctx.fillStyle = '#f3e8ff';
     ctx.font = '500 14px system-ui, -apple-system, sans-serif';
-    ctx.fillText('区域：' + daily.regionNameZh, 60, 204);
+    ctx.fillText((_en ? ('Region: ' + daily.regionNameEn) : ('区域：' + daily.regionNameZh)), 60, 204);
     ctx.fillStyle = '#d8b4fe';
-    ctx.fillText(daily.mutator.descZh, 60, 226);
+    ctx.fillText(_en ? (daily.mutator.descEn || daily.mutator.descZh) : daily.mutator.descZh, 60, 226);
 
     // 4. KPI Stats Row (3 cards)
-    var kpis = [
+    var kpis = _en ? [
+      { label: 'WEEK', val: 'Week ' + (g.week || 1) },
+      { label: 'TREASURY', val: '🪙 ' + (g.gold || 650) },
+      { label: 'ROSTER', val: (Array.isArray(g.roster) ? g.roster.length : 4) + ' Heroes' }
+    ] : [
       { label: '当前周数', val: '第 ' + (g.week || 1) + ' 周' },
       { label: '军资储备', val: '🪙 ' + (g.gold || 650) },
       { label: '在营英雄', val: (Array.isArray(g.roster) ? g.roster.length : 4) + ' 位' }
@@ -371,7 +376,7 @@
     // 5. Active 4-Hero Vanguard Squad Section
     ctx.fillStyle = '#fde68a';
     ctx.font = 'bold 18px system-ui, -apple-system, sans-serif';
-    ctx.fillText('🛡️ 4 人远征出战编队与流派', 44, 372);
+    ctx.fillText(_en ? '🛡️ 4-Hero Expedition Vanguard' : '🛡️ 4 人远征出战编队与流派', 44, 372);
 
     var uids = Array.isArray(g.partyUids) && g.partyUids.length ? g.partyUids : [];
     var squad = uids.map(function (u) {
@@ -381,7 +386,7 @@
 
     for (var s = 0; s < 4; s++) {
       var hy = 390 + s * 86;
-      var hero = squad[s] || { zh_name: '待命位', classZh: '自由编队' };
+      var hero = squad[s] || { zh_name: '待命位', en_name: 'Open Slot', classZh: '自由编队', classEn: 'Flex Slot' };
       ctx.fillStyle = 'rgba(255, 255, 255, 0.055)';
       ctx.fillRect(44, hy, W - 88, 74);
       ctx.strokeStyle = 'rgba(167, 139, 250, 0.35)';
@@ -396,13 +401,13 @@
 
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 17px system-ui, -apple-system, sans-serif';
-      ctx.fillText(hero.zh_name || hero.id || '英雄', 114, hy + 34);
+      ctx.fillText(_en ? (hero.en_name || hero.name_en || hero.zh_name || hero.id || 'Hero') : (hero.zh_name || hero.id || '英雄'), 114, hy + 34);
 
       ctx.fillStyle = '#a5b4fc';
       ctx.font = '500 13px system-ui, -apple-system, sans-serif';
-      var subLine = (hero.classZh || '远征先锋') +
+      var subLine = (_en ? (hero.classEn || hero.classZh || 'Vanguard') : (hero.classZh || '远征先锋')) +
         (hero.level != null ? (' · Lv.' + hero.level) : '') +
-        (hero.evoBranch ? (' · 质变:' + (hero.evoBranch === 'branchA' ? '分支A' : '分支B')) : '');
+        (hero.evoBranch ? (_en ? (' · Evo: ' + (hero.evoBranch === 'branchA' ? 'Path A' : 'Path B')) : (' · 质变:' + (hero.evoBranch === 'branchA' ? '分支A' : '分支B'))) : '');
       ctx.fillText(subLine, 114, hy + 56);
     }
 
@@ -414,7 +419,7 @@
 
     ctx.fillStyle = '#fde68a';
     ctx.font = 'bold 15px system-ui, -apple-system, sans-serif';
-    ctx.fillText('🔗 构筑分享码（游戏内“远征”一键导入）', 60, 784);
+    ctx.fillText(_en ? '🔗 Build Share Code (1-Click Import in Expedition)' : '🔗 构筑分享码（游戏内“远征”一键导入）', 60, 784);
 
     ctx.fillStyle = '#e9d5ff';
     ctx.font = '600 12px monospace';
@@ -423,8 +428,8 @@
 
     ctx.fillStyle = '#94a3b8';
     ctx.font = '500 12.5px system-ui, -apple-system, sans-serif';
-    ctx.fillText('扫描/复制同款种子与构筑，挑战今日 UTC 榜单！', 60, 844);
-    ctx.fillText('Overload · Chibi Dark Dungeon · 9:16 战报长图', 60, 872);
+    ctx.fillText(_en ? 'Copy seed & build code to race today\'s UTC board!' : '扫描/复制同款种子与构筑，挑战今日 UTC 榜单！', 60, 844);
+    ctx.fillText(_en ? 'Overload · Chibi Dark Dungeon · 9:16 Run Card' : 'Overload · Chibi Dark Dungeon · 9:16 战报长图', 60, 872);
 
     // Deterministic 7x7 geometric visual fingerprint matrix on bottom-right
     var fpRng = mulberry32(fnv1a32(buildCode));
@@ -546,7 +551,10 @@
       summary.push('生命<50%伤害+28%/暴击+10%');
     }
     if (Array.isArray(combatState.log)) {
-      combatState.log.push('📅 [每日种子 ' + dailySeed.seedCode + '] ' + dailySeed.mutator.nameZh + ' 生效：' + (summary.join('，') || dailySeed.mutator.descZh));
+      var _mEn = isDailyEn();
+      combatState.log.push(_mEn
+        ? ('📅 [Daily Seed ' + dailySeed.seedCode + '] ' + (dailySeed.mutator.nameEn || dailySeed.mutator.nameZh) + ' active: ' + (dailySeed.mutator.descEn || dailySeed.mutator.descZh))
+        : ('📅 [每日种子 ' + dailySeed.seedCode + '] ' + dailySeed.mutator.nameZh + ' 生效：' + (summary.join('，') || dailySeed.mutator.descZh)));
     }
     return { applied: true, mutatorId: mid, summary: summary };
   }
@@ -642,7 +650,7 @@
         '<div style="color:#fde68a;font-weight:800;margin-bottom:4px;">' + (isDailyEn() ? '📥 Paste OCD1-... Build Share Code:' : '📥 粘贴 OCD1-... 构筑分享码：') + '</div>' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
           '<input id="ddBuildCodeIn" type="text" placeholder="OCD1-..." style="flex:1 1 200px;background:#0a0714;color:#f8f5ff;border:1px solid rgba(167,139,250,0.45);border-radius:6px;padding:6px;font-family:monospace;font-size:11px;user-select:text;-webkit-user-select:text;">' +
-          '<button type="button" id="btnApplyBuildCode" class="q-btn q-btn-gold" style="min-height:44px;">✅ 一键应用构筑</button>' +
+          '<button type="button" id="btnApplyBuildCode" class="q-btn q-btn-gold" style="min-height:44px;">' + (isDailyEn() ? '✅ Apply Build' : '✅ 一键应用构筑') + '</button>' +
         '</div>' +
         '<div id="ddBuildImportStatus" style="margin-top:4px;color:#cbd5e1;"></div>';
       var applyBtn = document.getElementById('btnApplyBuildCode');

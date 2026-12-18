@@ -587,6 +587,12 @@
     padding: 2px 6px !important;
     font-size: 11px !important;
   }
+  /* M6_B28_R176: Prevent landscape .u-sig-badge text clipping across all hero labels while preserving >=10px inter-unit gap */
+  #dungeonView .dd-unit .u-sig-badge {
+    max-width: 96px !important;
+    font-size: 7.5px !important;
+    padding: 0 2px !important;
+  }
   .dd-mech-toast-host {
     top: 108px !important;
     max-width: 200px !important;
@@ -1545,21 +1551,36 @@
 }
 
 @media (max-width: 960px) and (max-height: 500px) {
+  #dungeonView #mobileHudTabs {
+    display: none !important;
+  }
   #dungeonView #stageViewport {
-    flex: 0 0 54% !important;
-    min-height: 206px !important;
+    flex: 1 1 auto !important;
+    min-height: 224px !important;
     position: relative !important;
     z-index: 42 !important;
     overflow: hidden !important;
   }
   #dungeonView #hudPanel {
-    flex: 1 1 46% !important;
+    flex: 0 0 156px !important;
+    height: 156px !important;
     min-height: 0 !important;
-    max-height: none !important;
+    max-height: 156px !important;
+    display: flex !important;
+    flex-direction: row !important;
     position: relative !important;
     z-index: 40 !important;
     overflow: hidden !important;
   }
+  #dungeonView #hudPanel .hud-col {
+    display: flex !important;
+    width: auto !important;
+    padding: 4px 6px !important;
+    overflow-y: auto !important;
+  }
+  #dungeonView #hudLeftCol { flex: 2.3 1 0 !important; border-right: 1px solid rgba(148,163,184,0.18) !important; }
+  #dungeonView #hudCenterCol { flex: 1.0 1 0 !important; border-right: 1px solid rgba(148,163,184,0.18) !important; }
+  #dungeonView #hudRightCol { flex: 1.1 1 0 !important; }
   #dungeonView #stageFloor {
     top: 44px !important;
     bottom: 4px !important;
@@ -1695,16 +1716,39 @@
   }
 }
 
-/* === M5_R95: Landscape Combat Skill Row Unclipped + Mobile Settings >=44px Touch Targets === */
+/* === M5_R95 + M6_B41_R204: Landscape Combat Skill Row Unclipped + Reclaimed Stage Height (hud<=184px) === */
 @media (max-width: 960px) and (max-height: 500px) {
   #dungeonView #stageViewport {
-    flex: 0 0 47% !important;
-    min-height: 178px !important;
+    flex: 1 1 auto !important;
+    min-height: 206px !important;
   }
   #dungeonView #hudPanel {
-    flex: 1 1 53% !important;
+    flex: 0 0 180px !important;
+    height: 180px !important;
     min-height: 0 !important;
-    max-height: none !important;
+    max-height: 184px !important;
+  }
+  #dungeonView #hudLeftCol .hero-hud-top {
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    max-height: 36px !important;
+    overflow: hidden !important;
+    padding-bottom: 1px !important;
+  }
+  #dungeonView #hudLeftCol .hud-stat-strip {
+    flex-wrap: nowrap !important;
+    overflow: hidden !important;
+    gap: 3px !important;
+  }
+  #dungeonView #hudLeftCol #hudHeroGear,
+  #dungeonView #hudLeftCol .hud-trait-bar {
+    display: none !important;
+  }
+  #dungeonView #hudLeftCol #hudSkillRow .dd-skill-btn,
+  #dungeonView #hudLeftCol #hudSkillRow .dd-util-btn {
+    min-height: 44px !important;
+    max-height: 48px !important;
+    padding: 2px 3px !important;
   }
   #dungeonView #hudLeftCol {
     padding: 3px 8px !important;
@@ -2130,3 +2174,44 @@
 /* M6_B08_R156_MOBILE_BANNER_Z */
 #narrationBanner { z-index: 3000 !important; }
 #confirmActionModal { z-index: 2500 !important; }
+
+/* M6_B43_R206: Prevent mech toast from overlapping enemy names / corridor arrows on 844x390 landscape & settlement modals */
+body.dd-settlement-open .dd-mech-toast-host { display: none !important; }
+@media (max-width: 960px) and (max-height: 500px) {
+  /* M6_B45_R208: Enemy skill cast tag & storyboard banner clearance below topbar and away from #btnRetreatHamlet */
+  #dungeonView .dd-unit .cast-skill-tag.enemy {
+    top: -16px !important;
+    left: auto !important;
+    right: 4px !important;
+    transform: none !important;
+    max-width: 152px !important;
+    font-size: 10.5px !important;
+    padding: 2px 8px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  #dungeonView #ddStoryboardBanner,
+  #dungeonView .dd-storyboard-banner {
+    top: 46px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    max-width: calc(100vw - 260px) !important;
+    font-size: 11.5px !important;
+    padding: 3px 10px !important;
+  }
+  .dd-mech-toast-host {
+    top: 40px !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    max-width: 300px !important;
+    z-index: 84 !important;
+  }
+  .dd-mech-toast {
+    padding: 2px 7px !important;
+    font-size: 10px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+}

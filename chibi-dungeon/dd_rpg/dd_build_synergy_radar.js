@@ -17,9 +17,14 @@
       if (global && typeof global.__DD_LANG === 'string') return global.__DD_LANG.toLowerCase().indexOf('en') === 0;
       if (global && typeof global.DD_LANG === 'string') return global.DD_LANG.toLowerCase().indexOf('en') === 0;
       if (global && global.DDLang && typeof global.DDLang.getLang === 'function') return String(global.DDLang.getLang()).toLowerCase().indexOf('en') === 0;
-      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) {
-        return String(document.documentElement.lang).toLowerCase().indexOf('en') === 0;
+      if (global && global.G && global.G.lang) return String(global.G.lang).toLowerCase().indexOf('en') === 0;
+      if (global && (global.DD_LANG === 'en' || global.__DD_LANG === 'en')) return true;
+      if (typeof document !== 'undefined') {
+        var langBtn = document.getElementById('btnLangHamlet') || document.getElementById('btnLangStage');
+        if (langBtn && /中文/.test(langBtn.textContent || '')) return true;
+        if (document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
       }
+      if (typeof localStorage !== 'undefined' && localStorage.getItem('dd_lang') === 'en') return true;
     } catch (_) {}
     return false;
   }

@@ -48,14 +48,18 @@
   function _isBpEn() {
     try {
       if (global && global.G && global.G.lang) return global.G.lang === 'en';
+      if (global && typeof global.DD_LANG === 'string') return /^en/i.test(global.DD_LANG);
+      if (global && typeof global.__DD_LANG === 'string') return /^en/i.test(global.__DD_LANG);
+      if (global && typeof global.__DD_LANG__ === 'string') return /^en/i.test(global.__DD_LANG__);
       if (typeof document !== 'undefined') {
         var dl = document.documentElement && document.documentElement.lang;
-        if (dl && /^en/i.test(dl)) return true;
+        if (dl) return /^en/i.test(dl);
         var lb = document.getElementById('btnLangHamlet');
         if (lb && /中文|ZH/i.test(lb.textContent || '')) return true;
       }
       if (typeof localStorage !== 'undefined') {
-        if (localStorage.getItem('dd_lang') === 'en') return true;
+        var savedLang = localStorage.getItem('dd_lang') || localStorage.getItem('overload_dd_lang_v1');
+        if (savedLang) return /^en/i.test(savedLang);
         var raw = localStorage.getItem('overload_dd_rpg_save_v1');
         if (raw && /"lang"\s*:\s*"en"/.test(raw)) return true;
       }
@@ -225,12 +229,17 @@
     if (!state || !state.tileZones || !state.tileZones[side]) return '';
     const z = state.tileZones[side][rank];
     if (!z) return '';
+    const en = _isBpEn();
+    const catZh = TILE_ZONE_CATALOG[z.kind] || null;
+    const catEn = TILE_ZONE_EN[z.kind] || null;
+    const zLabel = (en && catEn) ? catEn.label : ((!en && catZh) ? catZh.label : z.label);
+    const zDesc = (en && catEn) ? catEn.desc : ((!en && catZh) ? catZh.desc : z.desc);
     const col = z.color || '#38bdf8';
     return (
-      '<div class="dd-tile-zone-badge" data-tile-zone="' + escHtml(z.kind) + '" data-side="' + escHtml(side) + '" data-rank="' + escHtml(rank) + '" style="background:' + escHtml(col) + '38;border-color:' + escHtml(col) + ';color:#fff7ed;" title="' + escHtml(z.label + ': ' + z.desc) + '">' +
+      '<div class="dd-tile-zone-badge" data-tile-zone="' + escHtml(z.kind) + '" data-side="' + escHtml(side) + '" data-rank="' + escHtml(rank) + '" style="background:' + escHtml(col) + '38;border-color:' + escHtml(col) + ';color:#fff7ed;" title="' + escHtml(zLabel + ': ' + zDesc) + '">' +
         '<span class="dd-tz-icon">' + escHtml(z.icon) + '</span>' +
-        '<span class="dd-tz-label">' + escHtml(z.label) + '</span>' +
-        '<span class="dd-tz-dur">' + escHtml(z.dur) + (_isBpEn() ? 't' : '回合') + '</span>' +
+        '<span class="dd-tz-label">' + escHtml(zLabel) + '</span>' +
+        '<span class="dd-tz-dur">' + escHtml(z.dur) + (en ? 't' : '回合') + '</span>' +
         '<span class="dd-pb-num dd-tz-num">' + escHtml(z.dur) + '</span>' +
       '</div>'
     );
@@ -448,16 +457,27 @@
     return events;
   }
 
+  const LINK_DEFAULT_LABELS = {
+    blood_siphon_transfer: ['鲜血链接', 'Blood Siphon Link'],
+    guard_share:           ['同潮护链', 'Tide Guard Link'],
+    curse_link:            ['咒缚链接', 'Curse Tether'],
+    debuff_transfer_chain: ['咒缚链接', 'Curse Tether'],
+  };
   function renderUnitLinksBadgeHtml(state, unit) {
     if (!state || !unit || !Array.isArray(state.links)) return '';
     const mine = state.links.filter((l) => l.srcUid === unit.uid || l.dstUid === unit.uid);
     if (!mine.length) return '';
-    const unitTxt = _isBpEn() ? 't' : '回合';
-    return mine.map((l) =>
-      '<span class="dd-link-badge" data-unit-link="' + escHtml(l.kind) + '" data-link-dur="' + escHtml(l.dur) + '" title="' + escHtml(l.label + '·' + l.dur + unitTxt) + '">' +
-        '<span class="dd-pb-ico">🔗</span><span class="dd-pb-lbl"> ' + escHtml(l.label) + '·</span><span class="dd-pb-num">' + escHtml(l.dur) + '</span><span class="dd-pb-unit">' + unitTxt + '</span>' +
-      '</span>'
-    ).join('');
+    const en = _isBpEn();
+    const unitTxt = en ? 't' : '回合';
+    return mine.map((l) => {
+      const pair = LINK_DEFAULT_LABELS[l.kind];
+      const lbl = (pair && (l.label === pair[0] || l.label === pair[1])) ? pair[en ? 1 : 0] : l.label;
+      return (
+        '<span class="dd-link-badge" data-unit-link="' + escHtml(l.kind) + '" data-link-dur="' + escHtml(l.dur) + '" title="' + escHtml(lbl + '·' + l.dur + unitTxt) + '">' +
+          '<span class="dd-pb-ico">🔗</span><span class="dd-pb-lbl"> ' + escHtml(lbl) + '·</span><span class="dd-pb-num">' + escHtml(l.dur) + '</span><span class="dd-pb-unit">' + unitTxt + '</span>' +
+        '</span>'
+      );
+    }).join('');
   }
 
   // === ROUND-END MAINTENANCE ===

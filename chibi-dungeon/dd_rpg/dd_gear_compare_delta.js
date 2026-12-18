@@ -30,11 +30,16 @@
 
   function isEn() {
     try {
-      return (document.documentElement && document.documentElement.lang === 'en') ||
-        (global.localStorage && global.localStorage.getItem('dd_lang') === 'en');
-    } catch (_) {
-      return false;
-    }
+      if (global.G && global.G.lang) return String(global.G.lang).toLowerCase().indexOf('en') === 0;
+      if (global.DD_LANG === 'en' || global.__DD_LANG === 'en') return true;
+      if (typeof document !== 'undefined') {
+        var langBtn = document.getElementById('btnLangHamlet') || document.getElementById('btnLangStage');
+        if (langBtn && /中文/.test(langBtn.textContent || '')) return true;
+        if (document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+      }
+      if (global.localStorage && global.localStorage.getItem('dd_lang') === 'en') return true;
+    } catch (_) {}
+    return false;
   }
 
   function extractStats(item) {
@@ -201,6 +206,13 @@
     if (sel && !sel.__ddGearDeltaBound) {
       sel.__ddGearDeltaBound = true;
       sel.addEventListener('change', function () { renderBlacksmithDeltaBar(); });
+    }
+    if (!global.__ddGearDeltaLangBound) {
+      global.__ddGearDeltaLangBound = true;
+      document.addEventListener('click', function (ev) {
+        var t = ev && ev.target && ev.target.closest ? ev.target.closest('#btnLangHamlet, #btnLangStage, [data-sec="secBlacksmith"], [data-bs-tab]') : null;
+        if (t) setTimeout(function () { renderBlacksmithDeltaBar(); }, 30);
+      }, true);
     }
   }
 

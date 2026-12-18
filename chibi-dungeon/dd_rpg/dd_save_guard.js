@@ -730,19 +730,35 @@
   }
 
 
-  function computeSaveIntegrityChecklist(saveState) {
+  function isSaveGuardEn(opts) {
+    try {
+      if (opts && typeof opts.forceEn === 'boolean') return opts.forceEn;
+      if (opts && opts.lang) return opts.lang === 'en';
+      if (global && global.__DD_LANG__ === 'en') return true;
+      if (global && global.G && global.G.lang === 'en') return true;
+      if (typeof document !== 'undefined' && document.documentElement && /^en/i.test(document.documentElement.lang || '')) return true;
+      if (typeof localStorage !== 'undefined' && (localStorage.getItem('overload_dd_lang_v1') === 'en' || localStorage.getItem('dd_lang') === 'en')) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  function computeSaveIntegrityChecklist(saveState, opts) {
+    var en = isSaveGuardEn(opts);
     var st = (saveState && typeof saveState === 'object') ? saveState : null;
-    if (!st) return { healthy: false, score: 0, checks: [{ id: 'save_object', ok: false, label: '存档对象缺失' }] };
+    if (!st) return { healthy: false, score: 0, checks: [{ id: 'save_object', ok: false, labelZh: '存档对象缺失', labelEn: 'Save object missing', label: en ? 'Save object missing' : '存档对象缺失' }] };
     var roster = Array.isArray(st.roster) ? st.roster : [];
     var vault = Array.isArray(st.vault) ? st.vault : [];
-    var checks = [
-      { id: 'integrity_block', ok: !!(st._integrity && typeof st._integrity === 'object'), label: '完整性签名块存在' },
-      { id: 'economy_finite', ok: Number.isFinite(Number(st.gold != null ? st.gold : 0)) && Number(st.gold != null ? st.gold : 0) >= 0 && Number.isFinite(Number(st.forgeOre != null ? st.forgeOre : 0)) && Number(st.forgeOre != null ? st.forgeOre : 0) >= 0, label: '金币与锻造矿石非负有限' },
-      { id: 'roster_clean', ok: roster.every(function (h) { return h && typeof h === 'object' && (h.hp === undefined || Number.isFinite(Number(h.hp))) && (h.stress === undefined || (Number.isFinite(Number(h.stress)) && Number(h.stress) >= 0 && Number(h.stress) <= 200)); }), label: '英雄生命与压力数值健康（保留装备加成）' },
-      { id: 'vault_clean', ok: vault.every(function (it) { return it && typeof it === 'object' && (it.enhance === undefined || Number.isFinite(Number(it.enhance))) && (it.durability === undefined || Number.isFinite(Number(it.durability))); }), label: '仓库装备强化与耐久无NaN' },
-      { id: 'week_valid', ok: st.week === undefined || (Number.isFinite(Number(st.week)) && Number(st.week) >= 1), label: '周数计数有效' },
-      { id: 'no_proto_settings', ok: !(st.settings && (Object.prototype.hasOwnProperty.call(st.settings, '__proto__') || Object.prototype.hasOwnProperty.call(st.settings, 'constructor'))), label: '设置对象无原型链污染' }
+    var rawChecks = [
+      { id: 'integrity_block', ok: !!(st._integrity && typeof st._integrity === 'object'), labelZh: '完整性签名块存在', labelEn: 'Integrity checksum block present' },
+      { id: 'economy_finite', ok: Number.isFinite(Number(st.gold != null ? st.gold : 0)) && Number(st.gold != null ? st.gold : 0) >= 0 && Number.isFinite(Number(st.forgeOre != null ? st.forgeOre : 0)) && Number(st.forgeOre != null ? st.forgeOre : 0) >= 0, labelZh: '金币与锻造矿石非负有限', labelEn: 'Gold and Forge Ore are finite & non-negative' },
+      { id: 'roster_clean', ok: roster.every(function (h) { return h && typeof h === 'object' && (h.hp === undefined || Number.isFinite(Number(h.hp))) && (h.stress === undefined || (Number.isFinite(Number(h.stress)) && Number(h.stress) >= 0 && Number(h.stress) <= 200)); }), labelZh: '英雄生命与压力数值健康（保留装备加成）', labelEn: 'Hero HP & Stress values valid (gear bonuses preserved)' },
+      { id: 'vault_clean', ok: vault.every(function (it) { return it && typeof it === 'object' && (it.enhance === undefined || Number.isFinite(Number(it.enhance))) && (it.durability === undefined || Number.isFinite(Number(it.durability))); }), labelZh: '仓库装备强化与耐久无NaN', labelEn: 'Vault gear enhance & durability free of NaN' },
+      { id: 'week_valid', ok: st.week === undefined || (Number.isFinite(Number(st.week)) && Number(st.week) >= 1), labelZh: '周数计数有效', labelEn: 'Campaign week counter valid' },
+      { id: 'no_proto_settings', ok: !(st.settings && (Object.prototype.hasOwnProperty.call(st.settings, '__proto__') || Object.prototype.hasOwnProperty.call(st.settings, 'constructor'))), labelZh: '设置对象无原型链污染', labelEn: 'Settings object free of prototype pollution' }
     ];
+    var checks = rawChecks.map(function (c) {
+      return { id: c.id, ok: c.ok, labelZh: c.labelZh, labelEn: c.labelEn, label: en ? c.labelEn : c.labelZh };
+    });
     var okCnt = checks.filter(function (c) { return c.ok; }).length;
     var score = Math.round((okCnt / checks.length) * 100);
     return { healthy: okCnt === checks.length, score: score, passedCount: okCnt, totalCount: checks.length, checks: checks };
@@ -762,8 +778,12 @@
     global.DDEvents.on('save:import_request', function (ev) {
       try {
         var res = importSaveSnapshot((ev && (ev.raw || ev.payload || ev.snapshot)) || null);
-        if (res && !res.ok && !res.errorZh) res.errorZh = formatSaveErrorZh(res.error);
-        global.DDEvents.emit('save:import_done', res || { ok: false, error: 'import_returned_empty', errorZh: formatSaveErrorZh('import_returned_empty') });
+        if (res && !res.ok) {
+          if (!res.errorZh) res.errorZh = formatSaveErrorZh(res.error);
+          if (!res.errorEn) res.errorEn = formatSaveErrorEn(res.error);
+          res.errorText = isSaveGuardEn() ? res.errorEn : res.errorZh;
+        }
+        global.DDEvents.emit('save:import_done', res || { ok: false, error: 'import_returned_empty', errorZh: formatSaveErrorZh('import_returned_empty'), errorEn: formatSaveErrorEn('import_returned_empty'), errorText: formatSaveError('import_returned_empty') });
       } catch (err) {
         var msg = (err && err.message) ? err.message : String(err || 'import_exception');
         if (typeof console !== 'undefined' && console && typeof console.error === 'function') console.error('[DDSaveGuard] save:import_request failed:', msg);
@@ -812,6 +832,31 @@
     if (/json|syntax|parse|unexpected/i.test(msg)) return '存档格式损坏或内容不完整，请检查是否复制了完整短码/JSON。';
     if (/checksum|corrupt|invalid/i.test(msg)) return '存档短码校验失败，数据可能被截断或篡改。';
     return /^[a-z0-9_]+$/i.test(msg) ? '存档校验异常（格式或签名无效）' : ('存档处理失败：' + msg);
+  }
+
+  var SAVE_ERROR_EN_MAP = {
+    empty_input: 'Save data is empty; please select a valid JSON save file',
+    payload_too_large: 'Save payload exceeds the 512KB limit; import rejected',
+    invalid_json: 'Save file is not valid JSON',
+    invalid_root: 'Save structure invalid: missing root object',
+    checksum_mismatch: 'Save integrity checksum failed; file may be corrupted or modified',
+    import_returned_empty: 'Save import returned no valid state',
+    import_exception: 'An error occurred while importing the save',
+    export_exception: 'An error occurred while exporting the save'
+  };
+
+  function formatSaveErrorEn(err) {
+    var msg = (err && err.message) ? String(err.message) : String(err == null ? '' : err).trim();
+    if (!msg) return 'Unknown save validation error';
+    if (Object.prototype.hasOwnProperty.call(SAVE_ERROR_EN_MAP, msg)) return SAVE_ERROR_EN_MAP[msg];
+    if (/quota|exceeded|storage/i.test(msg)) return 'Browser storage quota exceeded; clear old cache or back up with a short save code.';
+    if (/json|syntax|parse|unexpected/i.test(msg)) return 'Save format is corrupted or truncated; verify the full code/JSON was copied.';
+    if (/checksum|corrupt|invalid/i.test(msg)) return 'Save checksum verification failed; data may be truncated or tampered with.';
+    return /^[a-z0-9_]+$/i.test(msg) ? 'Save validation failed (invalid format or signature)' : ('Save operation failed: ' + msg);
+  }
+
+  function formatSaveError(err, opts) {
+    return isSaveGuardEn(opts) ? formatSaveErrorEn(err) : formatSaveErrorZh(err);
   }
 
   // Self-contained UTF-8 <-> Uint8Array
@@ -1371,6 +1416,8 @@
     computeSaveHealthDashboard: computeSaveHealthDashboard,
     computeSaveIntegrityChecklist: computeSaveIntegrityChecklist,
     formatSaveErrorZh: formatSaveErrorZh,
+    formatSaveErrorEn: formatSaveErrorEn,
+    formatSaveError: formatSaveError,
     encodeLzSaveCode: encodeLzSaveCode,
     decodeLzSaveCode: decodeLzSaveCode,
     writeIndexedDbMirror: writeIndexedDbMirror,

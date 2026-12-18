@@ -65,10 +65,11 @@
     if (Array.isArray(state.roster)) {
       for (var r = 0; r < state.roster.length; r++) {
         var h = state.roster[r];
-        if (!h || !h.equip || typeof h.equip !== 'object') continue;
-        var keys = Object.keys(h.equip);
+        var hEq = (h && h.equipment && typeof h.equipment === 'object') ? h.equipment : ((h && h.equip && typeof h.equip === 'object') ? h.equip : null);
+        if (!hEq) continue;
+        var keys = Object.keys(hEq);
         for (var k = 0; k < keys.length; k++) {
-          var eqVal = h.equip[keys[k]];
+          var eqVal = hEq[keys[k]];
           if (!eqVal) continue;
           if (resolveItemRegion(eqVal, equipById) === regionId) count++;
           if (typeof eqVal === 'string' && eqVal.indexOf('crafted_') === 0) seenCrafted[eqVal] = true;
