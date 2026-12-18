@@ -1,5 +1,5 @@
-/* Overload Chibi-Dungeon — PWA Service Worker (M5_R75 Light Install Shell: Zero Cold-Start Double-Fetch) */
-const CACHE_NAME = 'overload-chibi-dungeon-m5b07d-v1';
+/* Overload Chibi-Dungeon — PWA Service Worker (M6_R165: versioned cache + network-first static assets) */
+const CACHE_NAME = 'overload-chibi-dungeon-m6r165-v1';
 const INSTALL_LIGHT_SHELL = [
   "./manifest.json"
 ];
@@ -52,15 +52,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
-        }
-        return res;
-      });
-    })
+    fetch(req).then((res) => {
+      if (res && res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+      }
+      return res;
+    }).catch(() => caches.match(req).then((r) => r || caches.match(req, { ignoreSearch: true })))
   );
 });
